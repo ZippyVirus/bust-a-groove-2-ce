@@ -1,0 +1,55 @@
+# Bust a Groove 2 CE: ending host actions and sound effects (USA) - DuckStation cheat
+#
+# Use together with the "Restore Ending Script" cheat (notes/ending_cheat.txt) and the XA table patch.
+# What it does: adds the loop the US ending update is missing for script slots 6-8 (host actions such as
+# the fire and smoke, plus ending sound effects), the way the Japanese version does at 0x80092CD0-0x80092E0C.
+# The loop goes in 0x800925F0-0x80092704 (old set-up code the ending cheat jumps over) and is called from 0x80092AAC.
+# First line: only apply while overlay #3 is in RAM (same guard as the ending cheat).
+# Checked by emulating the loop with test lists (calls, order, list advance, registers kept). Version 2: adds the nop needed after a load (version 1 broke the host model).
+C0092490 C798
+900925F0 27BDFFE0
+900925F4 AFBF001C
+900925F8 AFB00018
+900925FC AFB10014
+90092600 AFB20010
+90092604 3C10801D
+90092608 26109E78
+9009260C 24110003
+90092610 3C12801D
+90092614 8E050000
+90092618 00000000
+9009261C 8CA30000
+90092620 8E429EA0
+90092624 04600014
+90092628 0043102A
+9009262C 14400012
+90092630 94A40004
+90092634 24020001
+90092638 16220006
+9009263C 2405FFFF
+90092640 00A03025
+90092644 0C00B48C
+90092648 00A03825
+9009264C 10000005
+90092650 00000000
+90092654 00802825
+90092658 3C048006
+9009265C 0C00C180
+90092660 8C840E38
+90092664 8E050000
+90092668 00000000
+9009266C 24A50008
+90092670 1000FFEA
+90092674 AE050000
+90092678 2631FFFF
+9009267C 1620FFE5
+90092680 26100004
+90092684 3C03801D
+90092688 8C639D8C
+9009268C 8FBF001C
+90092690 8FB00018
+90092694 8FB10014
+90092698 8FB20010
+9009269C 03E00008
+900926A0 27BD0020
+90092AAC 0C02497C

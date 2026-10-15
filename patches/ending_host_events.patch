@@ -1,0 +1,61 @@
+# name: Ending host actions and sound effects (script slots 6-8)
+# region: USA
+# file: BUST2.BIN
+# description: The US ending update (overlay #3, 0x800927F8) never reads script slots 6, 7 and 8, so the host's
+#  actions (e.g. the fire when Heat shoots at him) and the ending sound effects never fire. JPN runs three loops
+#  for them at 0x80092CD0-0x80092E0C. This adds one compact loop doing the same with US addresses:
+#  slots 6 and 7 (0x801C9E78/7C): actor method 0x80030600 (JPN 0x8003190C) on the host, *(0x80060E38);
+#  slot 8 (0x801C9E80): sound effect 0x8002D230 (JPN 0x8002E478) with (id, -1, -1, -1). Timer 0x801C9EA0.
+#  Space: 0x800925F0-0x80092704, the old "no ending" set-up code that ending_pointers.patch jumps over
+#  (no other jump/branch/pointer into it in overlay #3). Called from 0x80092AAC (where the slot 5 loop
+#  ends), replacing `lw v1,-0x6274(s1)`; the routine reloads v1 = *(0x801C9D8C) before returning.
+#  REQUIRES ending_pointers.patch (without it the set-up code still runs through this space).
+#  Note: the nop after `lw a1,0(s0)` is required (R3000 load delay); without it the first check of each list
+#  uses the previous a1, which made slot 6 never fire and slot 7 run past its end (seen in DuckStation 2026-10-14).
+# tested: first version (without the nop) failed in DuckStation as described; this version untested.
+@0x66F3C: 8c 91 42 24 -> e0 ff bd 27    ; 800925F0  addiu $sp, $sp, -0x20
+@0x66F40: 98 9d 62 ac -> 1c 00 bf af    ; 800925F4  sw $ra, 0x1c($sp)
+@0x66F44: 1d 80 06 3c -> 18 00 b0 af    ; 800925F8  sw $s0, 0x18($sp)
+@0x66F48: 1d 80 03 3c -> 14 00 b1 af    ; 800925FC  sw $s1, 0x14($sp)
+@0x66F4C: 1d 80 07 3c -> 10 00 b2 af    ; 80092600  sw $s2, 0x10($sp)
+@0x66F50: 1d 80 08 3c -> 1d 80 10 3c    ; 80092604  lui $s0, 0x801d
+@0x66F54: 1d 80 09 3c -> 78 9e 10 26    ; 80092608  addiu $s0, $s0, -0x6188
+@0x66F58: 1d 80 0a 3c -> 03 00 11 24    ; 8009260C  addiu $s1, $zero, 3
+@0x66F5C: 1d 80 0b 3c -> 1d 80 12 3c    ; 80092610  lui $s2, 0x801d
+@0x66F60: 1d 80 0c 3c -> 00 00 05 8e    ; 80092614  lw $a1, ($s0)
+@0x66F64: ff ff 05 24 -> 00 00 00 00    ; 80092618  nop 
+@0x66F68: 0f 00 04 24 -> 00 00 a3 8c    ; 8009261C  lw $v1, ($a1)
+@0x66F6C: 1d 80 02 3c -> a0 9e 42 8e    ; 80092620  lw $v0, -0x6160($s2)
+@0x66F70: a8 9d 42 24 -> 14 00 60 04    ; 80092624  bltz $v1, 0x80092678
+@0x66F74: b4 00 42 24 -> 2a 10 43 00    ; 80092628  slt $v0, $v0, $v1
+@0x66F78: 00 00 45 ac -> 12 00 40 14    ; 8009262C  bnez $v0, 0x80092678
+@0x66F7C: ff ff 84 24 -> 04 00 a4 94    ; 80092630  lhu $a0, 4($a1)
+@0x66F80: fd ff 81 04 -> 01 00 02 24    ; 80092634  addiu $v0, $zero, 1
+@0x66F84: f4 ff 42 24 -> 06 00 22 16    ; 80092638  bne $s1, $v0, 0x80092654
+@0x66F88: 06 00 02 24 -> ff ff 05 24    ; 8009263C  addiu $a1, $zero, -1
+@0x66F8C: 03 00 02 16 -> 25 30 a0 00    ; 80092640  move $a2, $a1
+@0x66F90: 1e 80 02 3c -> 8c b4 00 0c    ; 80092644  jal 0x8002d230
+@0x66F94: 96 49 02 08 -> 25 38 a0 00    ; 80092648  move $a3, $a1
+@0x66F98: dc 5a 42 24 -> 05 00 00 10    ; 8009264C  b 0x80092664
+@0x66F9C: 1e 80 02 3c -> 00 00 00 00    ; 80092650  nop 
+@0x66FA0: 9c 91 42 24 -> 25 28 80 00    ; 80092654  move $a1, $a0
+@0x66FA4: 6c 9e c2 ac -> 06 80 04 3c    ; 80092658  lui $a0, 0x8006
+@0x66FA8: 78 9d e2 24 -> 80 c1 00 0c    ; 8009265C  jal 0x80030600
+@0x66FAC: 68 9d 60 ac -> 38 0e 84 8c    ; 80092660  lw $a0, 0xe38($a0)
+@0x66FB0: 68 9d 63 24 -> 00 00 05 8e    ; 80092664  lw $a1, ($s0)
+@0x66FB4: 78 9d e0 ac -> 00 00 00 00    ; 80092668  nop 
+@0x66FB8: 04 00 40 ac -> 08 00 a5 24    ; 8009266C  addiu $a1, $a1, 8
+@0x66FBC: 04 00 60 ac -> ea ff 00 10    ; 80092670  b 0x8009261c
+@0x66FC0: 08 00 40 ac -> 00 00 05 ae    ; 80092674  sw $a1, ($s0)
+@0x66FC4: 06 00 02 24 -> ff ff 31 26    ; 80092678  addiu $s1, $s1, -1
+@0x66FC8: 04 00 02 16 -> e5 ff 20 16    ; 8009267C  bnez $s1, 0x80092614
+@0x66FCC: 08 00 60 ac -> 04 00 10 26    ; 80092680  addiu $s0, $s0, 4
+@0x66FD0: 1e 80 02 3c -> 1d 80 03 3c    ; 80092684  lui $v1, 0x801d
+@0x66FD4: a6 49 02 08 -> 8c 9d 63 8c    ; 80092688  lw $v1, -0x6274($v1)
+@0x66FD8: 24 5b 42 24 -> 1c 00 bf 8f    ; 8009268C  lw $ra, 0x1c($sp)
+@0x66FDC: 1e 80 02 3c -> 18 00 b0 8f    ; 80092690  lw $s0, 0x18($sp)
+@0x66FE0: 14 92 42 24 -> 14 00 b1 8f    ; 80092694  lw $s1, 0x14($sp)
+@0x66FE4: 70 9e 02 ad -> 10 00 b2 8f    ; 80092698  lw $s2, 0x10($sp)
+@0x66FE8: 06 00 02 24 -> 08 00 e0 03    ; 8009269C  jr $ra
+@0x66FEC: 09 00 02 16 -> 20 00 bd 27    ; 800926A0  addiu $sp, $sp, 0x20
+@0x673F8: 8c 9d 23 8e -> 7c 49 02 0c    ; 80092AAC  jal 0x800925f0

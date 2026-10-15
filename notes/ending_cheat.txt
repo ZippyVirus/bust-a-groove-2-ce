@@ -1,0 +1,57 @@
+# Bust a Groove 2 CE: restore ending script choice (USA) - DuckStation cheat
+#
+# What it does: rewrites the US ending set-up (overlay #3, 0x80092540-0x800925EF) in RAM so it
+# reads the 10 script pointers from the unused per-character tables at 0x80099EAC (table[t][character]),
+# like the Japanese version, instead of hard-coding the "no ending" scripts. Then jumps back to 0x80092708.
+# First line: only apply while overlay #3 is in RAM (the word at 0x80092490 is 0x2484C798 = addiu a0,a0,-0x3868).
+# Checked by emulating the old and new code for all 18 characters (Pander and hidden characters: identical
+# result; characters 0-11: only the 10 pointers differ, and they equal the table). Not yet tested in DuckStation.
+# Limitation: without the XA audio fix the ending freezes after the "Dancing Heroes" sign (waits for track 32+).
+#
+# DuckStation: Cheats for this game -> Add cheat -> type GameShark, activation every frame ("endless loop").
+# Load a save state from BEFORE the last stage ends (the set-up must run after the cheat is on).
+
+C0092490 C798
+90092544 AC609EA0
+90092548 A0609D84
+9009254C A0609D85
+90092550 AC609D8C
+90092554 00104080
+90092558 3C09800A
+9009255C 01284821
+90092560 8D2A9EAC
+90092564 8D2B9EF4
+90092568 AC6A9D88
+9009256C 8D2A9F3C
+90092570 AC6B9D90
+90092574 8D2B9F84
+90092578 AC6A9D94
+9009257C 8D2A9FCC
+90092580 AC6B9D98
+90092584 8D2BA014
+90092588 AC6A9E6C
+9009258C 8D2AA05C
+90092590 AC6B9E70
+90092594 8D2BA0A4
+90092598 AC6A9E78
+9009259C 8D2AA0EC
+900925A0 AC6B9E7C
+900925A4 8D2BA134
+900925A8 AC6A9E80
+900925AC 00000000
+900925B0 AC6B9E74
+900925B4 2405FFFF
+900925B8 2404000F
+900925BC 24629E5C
+900925C0 AC450000
+900925C4 2484FFFF
+900925C8 0481FFFD
+900925CC 2442FFF4
+900925D0 AC609D68
+900925D4 AC609D6C
+900925D8 AC609D70
+900925DC AC609D78
+900925E0 AC609D7C
+900925E4 AC609D80
+900925E8 080249C2
+900925EC 00000000

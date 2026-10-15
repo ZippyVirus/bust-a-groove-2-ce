@@ -1,0 +1,54 @@
+# name: Ending script choice (read per-character tables)
+# region: USA
+# file: BUST2.BIN
+# description: Overlay #3 (BUST2.BIN entry 3) ending set-up 0x80092450. The US build hard-codes the
+#  "no ending" scripts for everyone except character 6. This replaces 0x80092540-0x800925EF with code
+#  that loads the 10 script pointers from table[t][character] at 0x80099EAC (like JPN 0x800927C0),
+#  keeps the original's other stores (0x801C9EA0, 9D84/85, 9D8C, the -1 fill, 9D68-70 and 9D78-80),
+#  then jumps to 0x80092708. Addresses in the comments are RAM addresses; '@' offsets are in BUST2.BIN.
+#  DISABLED (.off) on purpose: on its own the ending freezes waiting for XA tracks 32+ (needs the XA patches).
+# tested: Unicorn emulation of old vs new code for characters 0-17 (6 and 12-17 identical, 0-11 = table values).
+#  Live RAM poke for Heat in DuckStation 2026-10-14: ending show starts ("Dancing Heroes" sign), then waits on audio.
+@0x66E90: 1d 80 02 3c -> a0 9e 60 ac    ; 80092544
+@0x66E94: a0 9e 60 ac -> 84 9d 60 a0    ; 80092548
+@0x66E98: 1d 80 03 3c -> 85 9d 60 a0    ; 8009254C
+@0x66E9C: 84 9d 40 a0 -> 8c 9d 60 ac    ; 80092550
+@0x66EA0: 06 00 02 24 -> 80 40 10 00    ; 80092554
+@0x66EA4: 05 00 02 16 -> 0a 80 09 3c    ; 80092558
+@0x66EA8: 85 9d 60 a0 -> 21 48 28 01    ; 8009255C
+@0x66EAC: 1d 80 03 3c -> ac 9e 2a 8d    ; 80092560
+@0x66EB0: 1e 80 02 3c -> f4 9e 2b 8d    ; 80092564
+@0x66EB4: 5f 49 02 08 -> 88 9d 6a ac    ; 80092568
+@0x66EB8: 78 5a 42 24 -> 3c 9f 2a 8d    ; 8009256C
+@0x66EBC: 1d 80 03 3c -> 90 9d 6b ac    ; 80092570
+@0x66EC0: 1e 80 02 3c -> 84 9f 2b 8d    ; 80092574
+@0x66EC4: 5c 91 42 24 -> 94 9d 6a ac    ; 80092578
+@0x66EC8: 88 9d 62 ac -> cc 9f 2a 8d    ; 8009257C
+@0x66ECC: 1d 80 02 3c -> 98 9d 6b ac    ; 80092580
+@0x66ED0: 06 00 03 24 -> 14 a0 2b 8d    ; 80092584
+@0x66ED4: 05 00 03 16 -> 6c 9e 6a ac    ; 80092588
+@0x66ED8: 8c 9d 40 ac -> 5c a0 2a 8d    ; 8009258C
+@0x66EDC: 1d 80 03 3c -> 70 9e 6b ac    ; 80092590
+@0x66EE0: 1e 80 02 3c -> a4 a0 2b 8d    ; 80092594
+@0x66EE4: 6b 49 02 08 -> 78 9e 6a ac    ; 80092598
+@0x66EE8: 88 5a 42 24 -> ec a0 2a 8d    ; 8009259C
+@0x66EEC: 1d 80 03 3c -> 7c 9e 6b ac    ; 800925A0
+@0x66EF0: 1e 80 02 3c -> 34 a1 2b 8d    ; 800925A4
+@0x66EF4: 6c 91 42 24 -> 80 9e 6a ac    ; 800925A8
+@0x66EF8: 90 9d 62 ac -> 00 00 00 00    ; 800925AC
+@0x66EFC: 06 00 02 24 -> 74 9e 6b ac    ; 800925B0
+@0x66F00: 04 00 02 16 -> ff ff 05 24    ; 800925B4
+@0x66F04: 1d 80 03 3c -> 0f 00 04 24    ; 800925B8
+@0x66F08: 1e 80 02 3c -> 5c 9e 62 24    ; 800925BC
+@0x66F0C: 74 49 02 08 -> 00 00 45 ac    ; 800925C0
+@0x66F10: 90 5a 42 24 -> ff ff 84 24    ; 800925C4
+@0x66F14: 1e 80 02 3c -> fd ff 81 04    ; 800925C8
+@0x66F18: 74 91 42 24 -> f4 ff 42 24    ; 800925CC
+@0x66F1C: 94 9d 62 ac -> 68 9d 60 ac    ; 800925D0
+@0x66F20: 06 00 02 24 -> 6c 9d 60 ac    ; 800925D4
+@0x66F24: 04 00 02 16 -> 70 9d 60 ac    ; 800925D8
+@0x66F28: 1d 80 03 3c -> 78 9d 60 ac    ; 800925DC
+@0x66F2C: 1e 80 02 3c -> 7c 9d 60 ac    ; 800925E0
+@0x66F30: 7d 49 02 08 -> 80 9d 60 ac    ; 800925E4
+@0x66F34: cc 5a 42 24 -> c2 49 02 08    ; 800925E8
+@0x66F38: 1e 80 02 3c -> 00 00 00 00    ; 800925EC

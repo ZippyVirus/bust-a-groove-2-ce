@@ -1,0 +1,11 @@
+# Hidden Motion Viewer (Bust a Groove 2 USA / CE build), DuckStation GameShark, activation every frame
+# On the title screen, hold Select+L1+R1 (only those buttons).
+# C0 = stop unless equal (DuckStation D0 only skips the next line, so two guards need C0).
+C005FD60 010C
+C005E7B4 0007
+8005E6A4 0004
+30060CC4 0001
+90060CC0 00000018
+9005E7B4 00000021
+# Lines 3-6: game type = 4 (1 player), overlay mode = 1, next state = 0x18, state = 0x21 (loader).
+# Live-tested 2026-10-15: entered 3 of 4 times. One failure after ~1 min idle on the title (BIOS SystemError, cause Unknown).

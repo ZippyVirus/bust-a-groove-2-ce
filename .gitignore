@@ -1,0 +1,64 @@
+# Never commit retail game data. Only our own patches, tools and notes belong here.
+
+# Disc images and dumps
+*.bin
+*.BIN
+*.cue
+*.iso
+*.img
+*.chd
+*.ecm
+*.pbp
+*.ccd
+*.sub
+*.mds
+*.mdf
+
+# Executables and extracted game files
+SLUS_*
+SLPS_*
+SCUS_*
+*.EXE
+*.exe
+*.STR
+*.XA
+*.TIM
+*.VAB
+*.SEQ
+extracted/
+original/
+iso/
+build/
+out/
+
+# Saves, memory cards, save states
+*.mcd
+*.mcr
+*.gme
+*.srm
+*.sav
+*.sstate
+savestates/
+memcards/
+
+# Exported assets (textures, audio rips)
+*.png
+*.wav
+exports/
+
+# Third-party tool downloads
+*.zip
+*.whl
+tools/duckstation*/
+tools/ghidra*/
+
+# Ghidra project databases
+*.gpr
+*.rep/
+
+# Python / editor clutter
+__pycache__/
+*.pyc
+.vscode/
+.DS_Store
+Thumbs.db
