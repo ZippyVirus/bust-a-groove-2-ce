@@ -7,5 +7,6 @@
 # tested: DuckStation (MCP fork) 2026-10-16, cold boot, no cheats, Heat's ending: no stub hits boot->title; first
 #  hit at ending timer 0 with ra 0x80094148; jalr target 0x8008FA90 (Heat). At timer 7620 the fire sprite behind
 #  the host is drawn, matching the JPN disc at the same timer; the previous build shows no fire there.
+#  Also restores the cake (timer ~1620), its SFX 0x220B (1608) and the credits flames, all matching JPN.
 #  Only Heat (ID 0) verified at runtime; the other 17 entries are matched statically.
 @0x68A8C: 7b bc 00 0c -> 19 bb 00 0c    ; 80094140  jal 0x8002EC64

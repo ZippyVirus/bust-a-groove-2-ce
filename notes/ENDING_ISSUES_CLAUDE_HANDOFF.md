@@ -174,8 +174,15 @@ dispatches to `8008FA90`. At timer 7620 the fire behind the host matches JPN
 (`jpn_heat_fire_t7620.png`, `ce_effects_heat_fire_t7620.png`); the previous
 build had none (`ce_before_effects_t7620.png`). Published and cold-booted.
 
-Still open: the cake at the start and the smoke at the end were not separately
-checked. IDs 1..17 are untested at runtime.
+Follow-up checks on the published build (Heat), against JPN at matching timers:
+- Cake: thrown at timers ~1600-1680 in both; absent in the pre-fix build.
+- Cake SFX: JPN calls its SFX function with `0x220B` at 1608 (from Heat's cake
+  code) and `0x220A` at 1638 (script slot 8). CE now does both (`8002D230`, ra
+  `80090194` / `8009264C`). The pre-fix build only played `0x220A`: the cake
+  sound is triggered by the per-frame code, which never ran.
+- Fire behind the host at ~7615-7650 and the flames over the character during
+  the credits (~11280-11440) match JPN.
+CG section skipped (stills only). IDs 1..17 are untested at runtime.
 
 Still open: fire/cake/smoke. Heat's handler (`8008F858`, case 0 at timer 0)
 uses the bank-0 list `800956AC`, so these sprites may now be fixed too, but
