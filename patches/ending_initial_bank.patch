@@ -1,0 +1,26 @@
+# name: Ending initial texture bank (subtitles / ending sprites)
+# region: USA
+# file: BUST2.BIN
+# description: When the ending starts (state 1 of the ending update 0x800927F8), JPN loads the character's
+#  first ending texture bank with 0x800921BC(character, 0) at 0x80092B9C, right after the ending resource
+#  load (0x80092974). The US build dropped that call. Its equivalent 0x80091F50 is still present (bank
+#  table 0x80099C24, descriptor-list table 0x80099CFC) and is used by the stage command at 0x80092254,
+#  but that command's bank counter (0x801C9E92) is initialised to 1 at 0x80092738, so bank 0 was never
+#  loaded and its descriptors (e.g. Heat 0x800956AC -> 0x8009570C) stayed unprepared: garbled subtitles.
+#  0x80092940 now jumps to a stub in the free space after ending_host_events.patch (0x800926A4) that
+#  calls 0x80091F50(*(0x80060E30)->character, 0), then does the original `state = 2` store and returns
+#  to 0x80092948. s1 = s3 = 0x80060000 at this point.
+#  REQUIRES ending_pointers.patch (0x800926A4.. is only free because the old set-up code is jumped over).
+# tested: DuckStation (MCP fork) 2026-10-16, cold boot, no cheats, DEBUG -> ENDING VIEWER -> Heat: stub hit from
+#  0x80092940; after the call 0x8009570C was populated and 0x801C9E68 = 0x800956AC. Subtitles rendered cleanly
+#  through the studio, CG and credits; ending returned to title. Fire/cake/smoke effects NOT confirmed.
+@0x6728C: 02 00 02 24 -> a9 49 02 08    ; 80092940  j 0x800926A4
+@0x67290: b8 e7 62 ae -> 00 00 00 00    ; 80092944  nop
+@0x66FF0: 1e 80 03 3c -> 30 0e 24 8e    ; 800926A4  lw $a0, 0xe30($s1)
+@0x66FF4: 1e 80 02 3c -> 00 00 00 00    ; 800926A8  nop
+@0x66FF8: 9c 5b 42 24 -> 04 00 84 90    ; 800926AC  lbu $a0, 4($a0)
+@0x66FFC: 1e 80 03 3c -> d4 47 02 0c    ; 800926B0  jal 0x80091F50
+@0x67000: a4 5b 63 24 -> 21 28 00 00    ; 800926B4  move $a1, $zero
+@0x67004: 78 9e 22 ad -> 02 00 02 24    ; 800926B8  addiu $v0, $zero, 2
+@0x67008: 1e 80 02 3c -> 52 4a 02 08    ; 800926BC  j 0x80092948
+@0x6700C: b8 49 02 08 -> b8 e7 62 ae    ; 800926C0  sw $v0, -0x1848($s3)

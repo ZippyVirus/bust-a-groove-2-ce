@@ -115,3 +115,38 @@ Earlier documents describing the full ending restoration as tested should
 not be read as validation of subtitles or all effects. Prior validation proved
 boss launch, ending routing and music-script progression, with those limits
 already recorded in DEBUG_MENU_IMPLEMENTATION.md.
+
+## 2026-10-16: missing initial bank load found (Claude)
+
+Static JPN/USA comparison of the ending update's state 1 found the skipped
+initialization the section above was looking for. JPN, after the ending resource
+load `80092974`, calls `800921BC(character, 0)` at `80092B9C`, then sets state 2.
+USA (`800927F8`) calls the resource load `8009278C` and sets state 2, but never
+calls the equivalent `80091F50(character, 0)`. The script bank-change command
+(`80092238..80092258`) increments a counter at `801C9E92` that ending init sets
+to 1 (`80092738`), so it only ever loads banks 1+. Bank 0 (Heat: file 314,
+descriptor list `800956AC`, which contains `8009570C`) was never prepared.
+
+New `patches/ending_initial_bank.patch` redirects `80092940` to a stub at
+`800926A4` (free after `ending_host_events.patch`) that performs the JPN call
+and the original state-2 store. Tables checked: all 18 IDs have a bank-0 file
+and descriptor list (IDs 12..17 share file 468 / `801D90FC`).
+
+Runtime test 2026-10-16 (MCP DuckStation fork from
+`tools/duckstation-windows-x64-release`; the AppData stock build has no MCP):
+cold-booted the candidate, no active cheats, Options -> DEBUG -> ENDING VIEWER
+-> Heat. Breakpoint at `800926B0` hit (ra `80092940`). Before the call
+`8009570C` was still the uninitialized source bytes; after it the descriptor
+held UV/size/CLUT/tpage data and `801C9E68` = `800956AC`. Subtitles rendered
+cleanly at every sampled point: the English opening card, the Japanese studio
+lines, CG captions (3-line ones too) and credits. The ending returned to the
+title (state 7). Screenshots: `ending_issue_research/ce_bank0_*.png`.
+Published as `BAG2_build/BAG2CE_USA.cue` (bin SHA256 `28866d47...28de`) and
+cold-booted with the CE card mounted.
+
+Still open: fire/cake/smoke. Heat's handler (`8008F858`, case 0 at timer 0)
+uses the bank-0 list `800956AC`, so these sprites may now be fixed too, but
+2 fps stills of the fire window (host actions 101-106 at timers 1020-1950,
+`ce_bank0_heat_t1026.png`) showed no fire sprite. That's unconfirmed either
+way without a JPN reference capture at the same timers. Next: capture JPN at
+those timers and diff `8008F858` against JPN `8008FA20`.
