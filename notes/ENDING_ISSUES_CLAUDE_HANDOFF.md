@@ -144,6 +144,39 @@ title (state 7). Screenshots: `ending_issue_research/ce_bank0_*.png`.
 Published as `BAG2_build/BAG2CE_USA.cue` (bin SHA256 `28866d47...28de`) and
 cold-booted with the CE card mounted.
 
+## 2026-10-16: per-frame character effects restored (Claude)
+
+Cause: JPN's ending draw code calls `perframe[character]()` every frame
+(JPN `800944DC`, table `8009A558`), gated on fade < 0xFF. The US build removed
+both the call and the table; the US updaters (Heat `8008FA90`, ID 1 `80091340`,
+overlay ones for IDs 2..17) survive but nothing references them. Script events
+still set effect state through the per-character handlers (table `80099900`),
+but nothing animated or drew the effects.
+
+Fix: `ending_effects_table.patch` (exe) puts a stub plus an 18-entry table in
+dead exe function `8002EC64` (no reference in the exe or any overlay; the JPN
+counterpart `8002FEEC` is unreferenced too). `ending_effects_hook.patch` changes
+overlay #3 `80094140` `jal 8002F1EC` to `jal 8002EC64`; the stub calls the
+updater, then tail-jumps to `8002F1EC`. Table entries for IDs 2..17 come from
+instruction matching of the character overlays against JPN (same offset from
+each handler; ID 6 is `jr ra` in both versions).
+
+Reference method: the JPN disc has no DEBUG menu, so its ending was launched
+from the title by writing the same values the viewer writes, at JPN addresses:
+state `8005D3D4`=33, overlay mode `8005F7CC`=3, next state `8005F7C8`=26,
+P1 character `8005E6A0`, with `8005E668`/`8005E6C8` cleared. JPN ending timer is
+`801CA250`. CE used the USA addresses (`8005E7B4`, `80060CC4`, `80060CC0`,
+`8005FB90`, `8005FB58`, `8005FBB8`) and timer `801C9EA0`. Frames were captured
+by pausing at identical timer values.
+
+Runtime result (Heat): the stub is first entered at timer 0 from `80094140` and
+dispatches to `8008FA90`. At timer 7620 the fire behind the host matches JPN
+(`jpn_heat_fire_t7620.png`, `ce_effects_heat_fire_t7620.png`); the previous
+build had none (`ce_before_effects_t7620.png`). Published and cold-booted.
+
+Still open: the cake at the start and the smoke at the end were not separately
+checked. IDs 1..17 are untested at runtime.
+
 Still open: fire/cake/smoke. Heat's handler (`8008F858`, case 0 at timer 0)
 uses the bank-0 list `800956AC`, so these sprites may now be fixed too, but
 2 fps stills of the fire window (host actions 101-106 at timers 1020-1950,

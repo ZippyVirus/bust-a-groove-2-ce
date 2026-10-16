@@ -1,0 +1,47 @@
+# name: Ending per-frame character effects (stub + table)
+# region: USA
+# file: SLUS_011.59
+# description: JPN ending draw code calls perframe[character]() every frame (JPN 0x800944DC, table 0x8009A558); the
+#  US build removed the call and the table, so per-character ending effects (Heat's fire and smoke, etc.) never
+#  update or draw. The US updater functions still exist, unreferenced. This puts a stub at 0x8002EC64 that calls
+#  table[*(0x80060E30)->character] and then tail-jumps to 0x8002F1EC (the call the stub replaces, see
+#  ending_effects_hook.patch), plus the 18-entry table at 0x8002ECA8. Entries were matched to the JPN table by
+#  instruction comparison of the character overlays (same struct 0x8009A338, same offsets from each handler).
+#  Space: function 0x8002EC64-0x8002EFF7 has no call/jump/pointer from the exe or any overlay, and its JPN
+#  counterpart 0x8002FEEC is unreferenced too.
+# tested: see ending_effects_hook.patch.
+8002EC64: a0 ff bd 27 -> e8 ff bd 27    ; addiu $sp, $sp, -0x18
+8002EC68: 84 00 a2 97 -> 14 00 bf af    ; sw $ra, 0x14($sp)
+8002EC6C: 44 00 b3 af -> 06 80 02 3c    ; lui $v0, 0x8006
+8002EC70: 88 00 b3 8f -> 30 0e 42 8c    ; lw $v0, 0xe30($v0)
+8002EC74: 54 00 b7 af -> 03 80 03 3c    ; lui $v1, 0x8003
+8002EC78: 70 00 b7 93 -> 04 00 42 90    ; lbu $v0, 4($v0)
+8002EC7C: 74 00 a3 93 -> 00 00 00 00    ; nop 
+8002EC80: ff 00 84 30 -> 80 10 02 00    ; sll $v0, $v0, 2
+8002EC84: 38 00 b0 af -> 21 10 43 00    ; addu $v0, $v0, $v1
+8002EC88: 06 80 10 3c -> a8 ec 42 8c    ; lw $v0, -0x1358($v0)
+8002EC8C: 50 00 b6 af -> 00 00 00 00    ; nop 
+8002EC90: 7c 00 b6 87 -> 09 f8 40 00    ; jalr $v0
+8002EC94: d0 e4 10 26 -> 00 00 00 00    ; nop 
+8002EC98: 20 00 a4 af -> 14 00 bf 8f    ; lw $ra, 0x14($sp)
+8002EC9C: 21 20 00 02 -> 00 00 00 00    ; nop 
+8002ECA0: 3c 00 b1 af -> 7b bc 00 08    ; j 0x8002f1ec
+8002ECA4: 21 88 e0 00 -> 18 00 bd 27    ; addiu $sp, $sp, 0x18
+8002ECA8: 58 00 be af -> 90 fa 08 80    ; table[0] character ID 0
+8002ECAC: 80 00 be 87 -> 40 13 09 80    ; table[1] character ID 1
+8002ECB0: ff 00 a5 30 -> 58 c1 1d 80    ; table[2] character ID 2
+8002ECB4: 34 00 a2 af -> f0 c5 1c 80    ; table[3] character ID 3
+8002ECB8: 78 00 a2 97 -> 88 cb 1d 80    ; table[4] character ID 4
+8002ECBC: ff 00 c6 30 -> 44 cf 1d 80    ; table[5] character ID 5
+8002ECC0: 5c 00 bf af -> 78 ce 1d 80    ; table[6] character ID 6
+8002ECC4: 4c 00 b5 af -> 28 c8 1c 80    ; table[7] character ID 7
+8002ECC8: 48 00 b4 af -> 4c c8 1d 80    ; table[8] character ID 8
+8002ECCC: 40 00 b2 af -> 5c c6 1c 80    ; table[9] character ID 9
+8002ECD0: 24 00 a5 af -> f0 3c 1d 80    ; table[10] character ID 10
+8002ECD4: 28 00 a6 af -> c4 44 1d 80    ; table[11] character ID 11
+8002ECD8: 2c 00 a3 af -> bc 52 1d 80    ; table[12] character ID 12
+8002ECDC: d3 17 01 0c -> bc 52 1d 80    ; table[13] character ID 13
+8002ECE0: 30 00 a2 af -> bc 52 1d 80    ; table[14] character ID 14
+8002ECE4: f7 17 01 0c -> bc 52 1d 80    ; table[15] character ID 15
+8002ECE8: 21 20 00 02 -> bc 52 1d 80    ; table[16] character ID 16
+8002ECEC: 21 20 20 02 -> bc 52 1d 80    ; table[17] character ID 17
