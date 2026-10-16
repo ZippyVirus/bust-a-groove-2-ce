@@ -1,0 +1,18 @@
+# Shared instructions for Codex and Claude
+
+Read `docs/BUILD_WORKFLOW.md` before building or booting CE.
+Use the project's `BAG2_build` folder as the only disc output root. Do not
+create more sibling build folders. Use its single `candidate` subdirectory for
+work in progress. The top-level `BAG2CE_USA.cue` is the current published CE
+disc; publishing moves the previous one into `BAG2_build/archive/`.
+
+Generate and build with `python tools/ce_build.py build`. Cold-boot and test
+the candidate through native DuckStation MCP at `http://127.0.0.1:2346/mcp`.
+Shut down emulation before `python tools/ce_build.py publish`, then cold-boot
+the published image. Record actual tests and limitations in the handoff notes.
+Do not claim a test passed based only on successful compilation.
+
+Keep the persistent CE memory card at
+`BAG2_build/memorycards/BAG2CE.mcd`. Never reset or replace it during builds.
+Do not use old emulator save states to validate changed disc code.
+Never modify original discs or files under `extracted/`.
