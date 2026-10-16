@@ -1,0 +1,1260 @@
+{
+  "scope": "Static source analysis; xref candidates require manual control-flow review",
+  "sha256": {
+    "exe": "5335763b6d5c21b243ba37afba32ef1278847ca26d1498eefe930f9ee4bd7d4c",
+    "title": "55a7c5cb42d705aaca432d4894af80b1786fde550897df5500f33223c6bd0ae6",
+    "stage": "34b2ac8e67367c31d064234089fdae54c58bebf3a7a3f3ace70170bc6bc5dd0e",
+    "flow": "31cc154083a65698beea50d2ac790dcb9aecf9a3f75d3052aa9ea26efdc70650",
+    "select": "5a2e3e5336e104e9565d209dc99608237db1739b3c81292eea2c78bd054638bb"
+  },
+  "references": [
+    {
+      "region": "exe",
+      "pc": "0x80013724",
+      "target": "0x8005E6A4",
+      "origin": "0x80013720",
+      "instruction": "lhu $v0, -0x195c($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80013EAC",
+      "target": "0x8005E6A4",
+      "origin": "0x80013EA8",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80016BB0",
+      "target": "0x8005E6A4",
+      "origin": "0x80016BAC",
+      "instruction": "lh $v1, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80016BB4",
+      "target": "0x8005E6A4",
+      "origin": "0x80016BAC",
+      "instruction": "lhu $v0, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80017BB8",
+      "target": "0x8005E6A4",
+      "origin": "0x80017BB4",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001E258",
+      "target": "0x8005FB90",
+      "origin": "0x8001E24C",
+      "instruction": "lw $a2, -0x470($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001E27C",
+      "target": "0x8005FB94",
+      "origin": "0x8001E24C",
+      "instruction": "lw $a2, 4($a3)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001E6B0",
+      "target": "0x8005E7B4",
+      "origin": "0x8001E6A4",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001E6BC",
+      "target": "0x80060CC4",
+      "origin": "0x8001E6AC",
+      "instruction": "sb $v0, 0xcc4($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001E6DC",
+      "target": "0x80060CC4",
+      "origin": "0x8001E6CC",
+      "instruction": "sb $v0, 0xcc4($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001E6E4",
+      "target": "0x80060CC0",
+      "origin": "0x8001E6D8",
+      "instruction": "sw $v0, 0xcc0($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001E7D0",
+      "target": "0x8005E6A4",
+      "origin": "0x8001E7B8",
+      "instruction": "sh $zero, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001E834",
+      "target": "0x8005E7B4",
+      "origin": "0x8001E828",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001E980",
+      "target": "0x8005E7B4",
+      "origin": "0x8001E97C",
+      "instruction": "lw $v1, -0x184c($a2)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001EB6C",
+      "target": "0x8005E7B4",
+      "origin": "0x8001EB68",
+      "instruction": "lw $v1, -0x184c($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001EC48",
+      "target": "0x8005E6A4",
+      "origin": "0x8001EC38",
+      "instruction": "sh $zero, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001ECEC",
+      "target": "0x8005E7B4",
+      "origin": "0x8001ECE4",
+      "instruction": "sw $v1, -0x184c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001FEAC",
+      "target": "0x8005FC7C",
+      "origin": "0x8001FEA4",
+      "instruction": "sb $zero, -0x384($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001FF00",
+      "target": "0x8005FB90",
+      "origin": "0x8001FEF8",
+      "instruction": "sw $zero, -0x470($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8001FF18",
+      "target": "0x8005FB94",
+      "origin": "0x8001FEF8",
+      "instruction": "sw $v0, 4($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80024D80",
+      "target": "0x8005E7B4",
+      "origin": "0x80024D74",
+      "instruction": "sw $v0, -0x184c($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80024D88",
+      "target": "0x80060CC4",
+      "origin": "0x80024D7C",
+      "instruction": "sb $s3, 0xcc4($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80024D8C",
+      "target": "0x80060CC0",
+      "origin": "0x80024D84",
+      "instruction": "sw $s2, 0xcc0($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80025714",
+      "target": "0x8005E7B4",
+      "origin": "0x80025708",
+      "instruction": "sw $a0, -0x184c($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80025724",
+      "target": "0x80060CC4",
+      "origin": "0x80025718",
+      "instruction": "sb $a0, 0xcc4($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80025730",
+      "target": "0x80060CC0",
+      "origin": "0x8002572C",
+      "instruction": "sw $a0, 0xcc0($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80027D8C",
+      "target": "0x8005E6A4",
+      "origin": "0x80027D88",
+      "instruction": "lhu $v0, -0x195c($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80027F6C",
+      "target": "0x8005E6A4",
+      "origin": "0x80027F68",
+      "instruction": "lhu $v0, -0x195c($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x800289C4",
+      "target": "0x8005E6A4",
+      "origin": "0x800289C0",
+      "instruction": "lh $v1, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80028A68",
+      "target": "0x8005E6A4",
+      "origin": "0x80028A64",
+      "instruction": "lh $v1, -0x195c($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80029128",
+      "target": "0x8005E6A4",
+      "origin": "0x80029124",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8002A7AC",
+      "target": "0x80060CC4",
+      "origin": "0x8002A7A8",
+      "instruction": "lbu $a0, 0xcc4($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8002A7C4",
+      "target": "0x80060CC0",
+      "origin": "0x8002A7C0",
+      "instruction": "lw $a0, 0xcc0($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8002A7D0",
+      "target": "0x8005E7B4",
+      "origin": "0x8002A7CC",
+      "instruction": "sw $a0, -0x184c($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8002ACA8",
+      "target": "0x8005E6A4",
+      "origin": "0x8002ACA4",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8002AF40",
+      "target": "0x8005E6A4",
+      "origin": "0x8002AF3C",
+      "instruction": "lhu $v0, -0x195c($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8002C8E8",
+      "target": "0x8005E7B4",
+      "origin": "0x8002C8E4",
+      "instruction": "lw $a0, -0x184c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x800310E0",
+      "target": "0x8005E6A4",
+      "origin": "0x800310DC",
+      "instruction": "lh $v1, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x800327C8",
+      "target": "0x8005E6A4",
+      "origin": "0x800327C4",
+      "instruction": "lhu $v0, -0x195c($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x800329F4",
+      "target": "0x8005E6A4",
+      "origin": "0x800329F0",
+      "instruction": "lh $v1, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80032FC8",
+      "target": "0x8005E6A4",
+      "origin": "0x80032FC4",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80033358",
+      "target": "0x8005E6A4",
+      "origin": "0x80033354",
+      "instruction": "lh $v0, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x800334BC",
+      "target": "0x8005E6A4",
+      "origin": "0x800334B8",
+      "instruction": "lh $v1, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80034044",
+      "target": "0x8005E6A4",
+      "origin": "0x80034040",
+      "instruction": "lh $v1, -0x195c($t0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8003424C",
+      "target": "0x8005E6A4",
+      "origin": "0x80034248",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80034354",
+      "target": "0x8005E6A4",
+      "origin": "0x80034350",
+      "instruction": "lh $v1, -0x195c($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80034504",
+      "target": "0x8005E6A4",
+      "origin": "0x80034500",
+      "instruction": "lh $v1, -0x195c($t0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x800345C8",
+      "target": "0x8005E6A4",
+      "origin": "0x800345C4",
+      "instruction": "lh $s2, -0x195c($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x800345CC",
+      "target": "0x8005E6A4",
+      "origin": "0x800345C4",
+      "instruction": "lhu $v1, -0x195c($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x800346C0",
+      "target": "0x8005E6A4",
+      "origin": "0x800346BC",
+      "instruction": "lh $v0, -0x195c($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80034770",
+      "target": "0x8005FC7C",
+      "origin": "0x80034768",
+      "instruction": "lbu $v1, -0x384($v0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x80034D90",
+      "target": "0x8005E6A4",
+      "origin": "0x80034D8C",
+      "instruction": "lhu $v0, -0x195c($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x800354A4",
+      "target": "0x8005E7B4",
+      "origin": "0x80035494",
+      "instruction": "sw $v0, -0x184c($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x800354B0",
+      "target": "0x80060CC4",
+      "origin": "0x800354A0",
+      "instruction": "sb $v0, 0xcc4($v1)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8003553C",
+      "target": "0x8005E7B4",
+      "origin": "0x80035528",
+      "instruction": "sw $v0, -0x184c($a0)"
+    },
+    {
+      "region": "exe",
+      "pc": "0x8003555C",
+      "target": "0x8005E6A4",
+      "origin": "0x80035558",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "title",
+      "pc": "0x8008F920",
+      "target": "0x8005E7B4",
+      "origin": "0x8008F91C",
+      "instruction": "sw $v1, -0x184c($v0)"
+    },
+    {
+      "region": "title",
+      "pc": "0x8008FF2C",
+      "target": "0x8005E7B4",
+      "origin": "0x8008FF20",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x8009016C",
+      "target": "0x8005E7B4",
+      "origin": "0x80090160",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80090260",
+      "target": "0x8005E7B4",
+      "origin": "0x80090258",
+      "instruction": "sw $a0, -0x184c($v0)"
+    },
+    {
+      "region": "title",
+      "pc": "0x8009051C",
+      "target": "0x8005E7B4",
+      "origin": "0x80090514",
+      "instruction": "sw $a0, -0x184c($v0)"
+    },
+    {
+      "region": "title",
+      "pc": "0x800924E4",
+      "target": "0x8005E7B4",
+      "origin": "0x800924D8",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80092548",
+      "target": "0x8005E7B4",
+      "origin": "0x8009253C",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80092550",
+      "target": "0x8005E7B4",
+      "origin": "0x8009253C",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80092784",
+      "target": "0x8005E7B4",
+      "origin": "0x8009277C",
+      "instruction": "sw $a0, -0x184c($v0)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80092FF8",
+      "target": "0x8005E7B4",
+      "origin": "0x80092FEC",
+      "instruction": "sw $v0, -0x184c($a0)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099A94",
+      "target": "0x8005E7B4",
+      "origin": "0x80099A88",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099AA0",
+      "target": "0x80060CC4",
+      "origin": "0x80099A90",
+      "instruction": "sb $v0, 0xcc4($a0)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099AAC",
+      "target": "0x80060CC0",
+      "origin": "0x80099A9C",
+      "instruction": "sw $v0, 0xcc0($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099AD0",
+      "target": "0x8005E7B4",
+      "origin": "0x80099AC4",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099ADC",
+      "target": "0x80060CC4",
+      "origin": "0x80099ACC",
+      "instruction": "sb $v0, 0xcc4($a0)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099AE8",
+      "target": "0x80060CC0",
+      "origin": "0x80099AD8",
+      "instruction": "sw $v0, 0xcc0($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099B0C",
+      "target": "0x8005E7B4",
+      "origin": "0x80099B00",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099B18",
+      "target": "0x80060CC4",
+      "origin": "0x80099B08",
+      "instruction": "sb $v0, 0xcc4($a0)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099B24",
+      "target": "0x80060CC0",
+      "origin": "0x80099B14",
+      "instruction": "sw $v0, 0xcc0($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099B48",
+      "target": "0x8005E7B4",
+      "origin": "0x80099B3C",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099B54",
+      "target": "0x80060CC4",
+      "origin": "0x80099B44",
+      "instruction": "sb $v0, 0xcc4($a0)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099B60",
+      "target": "0x80060CC0",
+      "origin": "0x80099B50",
+      "instruction": "sw $v0, 0xcc0($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099B90",
+      "target": "0x8005E7B4",
+      "origin": "0x80099B80",
+      "instruction": "sw $v0, -0x184c($a0)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099B9C",
+      "target": "0x80060CC4",
+      "origin": "0x80099B8C",
+      "instruction": "sb $zero, 0xcc4($v1)"
+    },
+    {
+      "region": "title",
+      "pc": "0x80099EF0",
+      "target": "0x8005E7B4",
+      "origin": "0x80099EE8",
+      "instruction": "lw $a0, -0x184c($v0)"
+    },
+    {
+      "region": "stage",
+      "pc": "0x80092460",
+      "target": "0x8005E6A4",
+      "origin": "0x80092454",
+      "instruction": "sh $v0, -0x195c($v1)"
+    },
+    {
+      "region": "stage",
+      "pc": "0x800924B4",
+      "target": "0x8005FB90",
+      "origin": "0x800924B0",
+      "instruction": "lw $s0, -0x470($v0)"
+    },
+    {
+      "region": "stage",
+      "pc": "0x800924CC",
+      "target": "0x8005FB94",
+      "origin": "0x800924C8",
+      "instruction": "lw $s0, -0x46c($v0)"
+    },
+    {
+      "region": "stage",
+      "pc": "0x80092780",
+      "target": "0x8005E7B4",
+      "origin": "0x80092778",
+      "instruction": "sw $a0, -0x184c($v0)"
+    },
+    {
+      "region": "stage",
+      "pc": "0x80095298",
+      "target": "0x8005E7B4",
+      "origin": "0x8009528C",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "stage",
+      "pc": "0x800952B8",
+      "target": "0x80060CC4",
+      "origin": "0x80095294",
+      "instruction": "sb $v0, 0xcc4($a2)"
+    },
+    {
+      "region": "stage",
+      "pc": "0x800952D0",
+      "target": "0x80060CC0",
+      "origin": "0x800952C8",
+      "instruction": "sw $v0, 0xcc0($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8008F8AC",
+      "target": "0x8005E6A4",
+      "origin": "0x8008F8A0",
+      "instruction": "lh $v0, -0x195c($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80093ADC",
+      "target": "0x8005E6A4",
+      "origin": "0x80093AD8",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80096338",
+      "target": "0x8005FC7C",
+      "origin": "0x8009632C",
+      "instruction": "lbu $v0, -0x384($a2)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80096500",
+      "target": "0x8005FB90",
+      "origin": "0x800964F4",
+      "instruction": "lw $a1, -0x470($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80096524",
+      "target": "0x8005FB94",
+      "origin": "0x800964F4",
+      "instruction": "lw $a1, 4($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80096AE4",
+      "target": "0x8005E7B4",
+      "origin": "0x80096AD8",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80096AF0",
+      "target": "0x80060CC4",
+      "origin": "0x80096AE0",
+      "instruction": "sb $v0, 0xcc4($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80096AFC",
+      "target": "0x80060CC0",
+      "origin": "0x80096AEC",
+      "instruction": "sw $v0, 0xcc0($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80096B8C",
+      "target": "0x8005FC7C",
+      "origin": "0x80096B88",
+      "instruction": "lbu $a0, -0x384($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80096BC0",
+      "target": "0x8005E7B4",
+      "origin": "0x80096BB8",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80096D94",
+      "target": "0x8005E7B4",
+      "origin": "0x80096D88",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80096DA0",
+      "target": "0x80060CC4",
+      "origin": "0x80096D90",
+      "instruction": "sb $v0, 0xcc4($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80096DEC",
+      "target": "0x80060CC0",
+      "origin": "0x80096DE4",
+      "instruction": "sw $v0, 0xcc0($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x800972E0",
+      "target": "0x8005E6A4",
+      "origin": "0x800972C0",
+      "instruction": "sh $s0, -0x195c($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009738C",
+      "target": "0x8005E6A4",
+      "origin": "0x80097388",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009766C",
+      "target": "0x8005E7B4",
+      "origin": "0x80097660",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80097678",
+      "target": "0x80060CC4",
+      "origin": "0x80097668",
+      "instruction": "sb $v0, 0xcc4($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80097680",
+      "target": "0x80060CC0",
+      "origin": "0x80097674",
+      "instruction": "sw $v0, 0xcc0($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80098034",
+      "target": "0x8005E6A4",
+      "origin": "0x8009802C",
+      "instruction": "lh $s0, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80098528",
+      "target": "0x8005E6A4",
+      "origin": "0x80098524",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80098940",
+      "target": "0x8005E6A4",
+      "origin": "0x80098938",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x800989D8",
+      "target": "0x8005E6A4",
+      "origin": "0x800989D4",
+      "instruction": "lh $v1, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80098B60",
+      "target": "0x8005E6A4",
+      "origin": "0x80098B5C",
+      "instruction": "lh $v1, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80098D40",
+      "target": "0x8005E6A4",
+      "origin": "0x80098D3C",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80098FD0",
+      "target": "0x8005E6A4",
+      "origin": "0x80098FCC",
+      "instruction": "lh $a0, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80099C28",
+      "target": "0x8005FB90",
+      "origin": "0x80099C1C",
+      "instruction": "lw $a1, -0x470($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x80099C4C",
+      "target": "0x8005FB94",
+      "origin": "0x80099C1C",
+      "instruction": "lw $a1, 4($a3)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009A3B8",
+      "target": "0x8005E6A4",
+      "origin": "0x8009A3B4",
+      "instruction": "lh $a1, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009A890",
+      "target": "0x8005E6A4",
+      "origin": "0x8009A88C",
+      "instruction": "lh $v0, -0x195c($t4)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009A928",
+      "target": "0x8005E6A4",
+      "origin": "0x8009A924",
+      "instruction": "lh $a1, -0x195c($t4)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009AB48",
+      "target": "0x8005E6A4",
+      "origin": "0x8009AB44",
+      "instruction": "lh $v1, -0x195c($a1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009AB7C",
+      "target": "0x8005E6A4",
+      "origin": "0x8009AB78",
+      "instruction": "lh $v1, -0x195c($t4)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009AF10",
+      "target": "0x8005E6A4",
+      "origin": "0x8009AF0C",
+      "instruction": "lh $v0, -0x195c($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009AFB4",
+      "target": "0x8005E6A4",
+      "origin": "0x8009AFAC",
+      "instruction": "lh $v0, -0x195c($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009BC58",
+      "target": "0x8005E6A4",
+      "origin": "0x8009BC54",
+      "instruction": "lh $v1, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009C98C",
+      "target": "0x8005E6A4",
+      "origin": "0x8009C988",
+      "instruction": "lhu $v0, -0x195c($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009CD44",
+      "target": "0x8005E6A4",
+      "origin": "0x8009CD40",
+      "instruction": "lh $v1, -0x195c($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009CE24",
+      "target": "0x8005E6A4",
+      "origin": "0x8009CE20",
+      "instruction": "lh $v1, -0x195c($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009D3DC",
+      "target": "0x8005E6A4",
+      "origin": "0x8009D3D8",
+      "instruction": "lh $v1, -0x195c($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009D634",
+      "target": "0x8005E7B4",
+      "origin": "0x8009D628",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009D640",
+      "target": "0x80060CC4",
+      "origin": "0x8009D630",
+      "instruction": "sb $v0, 0xcc4($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009D648",
+      "target": "0x80060CC0",
+      "origin": "0x8009D63C",
+      "instruction": "sw $v0, 0xcc0($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009D7C8",
+      "target": "0x8005E6A4",
+      "origin": "0x8009D7BC",
+      "instruction": "sh $v0, -0x195c($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009D818",
+      "target": "0x8005E7B4",
+      "origin": "0x8009D808",
+      "instruction": "sw $v0, -0x184c($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009D8F8",
+      "target": "0x8005FB90",
+      "origin": "0x8009D8F0",
+      "instruction": "lw $a1, -0x470($v0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009E2B0",
+      "target": "0x8005E7B4",
+      "origin": "0x8009E2A4",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009E2BC",
+      "target": "0x80060CC4",
+      "origin": "0x8009E2AC",
+      "instruction": "sb $v0, 0xcc4($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009E2C4",
+      "target": "0x80060CC0",
+      "origin": "0x8009E2B8",
+      "instruction": "sw $v0, 0xcc0($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009E5AC",
+      "target": "0x8005E7B4",
+      "origin": "0x8009E59C",
+      "instruction": "sw $v0, -0x184c($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009E5BC",
+      "target": "0x80060CC4",
+      "origin": "0x8009E5A8",
+      "instruction": "sb $v0, 0xcc4($v1)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009E5C4",
+      "target": "0x80060CC0",
+      "origin": "0x8009E5B8",
+      "instruction": "sw $v0, 0xcc0($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009E8BC",
+      "target": "0x8005E6A4",
+      "origin": "0x8009E8B0",
+      "instruction": "sh $v0, -0x195c($a0)"
+    },
+    {
+      "region": "flow",
+      "pc": "0x8009E914",
+      "target": "0x8005E7B4",
+      "origin": "0x8009E908",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "select",
+      "pc": "0x8008F874",
+      "target": "0x8005E6A4",
+      "origin": "0x8008F870",
+      "instruction": "lh $v0, -0x195c($v1)"
+    },
+    {
+      "region": "select",
+      "pc": "0x8008F9A4",
+      "target": "0x8005E7B4",
+      "origin": "0x8008F98C",
+      "instruction": "sw $v0, -0x184c($v1)"
+    },
+    {
+      "region": "select",
+      "pc": "0x8008FC54",
+      "target": "0x8005E7B4",
+      "origin": "0x8008FC4C",
+      "instruction": "sw $s2, -0x184c($v0)"
+    },
+    {
+      "region": "select",
+      "pc": "0x8008FC5C",
+      "target": "0x80060CC4",
+      "origin": "0x8008FC50",
+      "instruction": "sb $s3, 0xcc4($v1)"
+    },
+    {
+      "region": "select",
+      "pc": "0x8008FD40",
+      "target": "0x8005E6A4",
+      "origin": "0x8008FD3C",
+      "instruction": "lh $v1, -0x195c($v0)"
+    },
+    {
+      "region": "select",
+      "pc": "0x8008FEB8",
+      "target": "0x8005FB90",
+      "origin": "0x8008FEA8",
+      "instruction": "lw $a1, -0x470($s1)"
+    },
+    {
+      "region": "select",
+      "pc": "0x80090288",
+      "target": "0x8005E6A4",
+      "origin": "0x80090284",
+      "instruction": "lh $v1, -0x195c($s1)"
+    },
+    {
+      "region": "select",
+      "pc": "0x80091084",
+      "target": "0x8005E6A4",
+      "origin": "0x8009107C",
+      "instruction": "lh $v1, -0x195c($v0)"
+    },
+    {
+      "region": "select",
+      "pc": "0x80091750",
+      "target": "0x8005FB90",
+      "origin": "0x8009174C",
+      "instruction": "sw $a0, -0x470($v0)"
+    },
+    {
+      "region": "select",
+      "pc": "0x8009176C",
+      "target": "0x8005FB94",
+      "origin": "0x8009174C",
+      "instruction": "sw $a2, 4($v0)"
+    },
+    {
+      "region": "select",
+      "pc": "0x8009178C",
+      "target": "0x8005E6A4",
+      "origin": "0x80091784",
+      "instruction": "sh $v0, -0x195c($v1)"
+    },
+    {
+      "region": "select",
+      "pc": "0x80091868",
+      "target": "0x8005E6A4",
+      "origin": "0x80091864",
+      "instruction": "lh $a1, -0x195c($s2)"
+    },
+    {
+      "region": "select",
+      "pc": "0x800918A8",
+      "target": "0x8005FB90",
+      "origin": "0x8009189C",
+      "instruction": "sw $v1, -0x470($v0)"
+    },
+    {
+      "region": "select",
+      "pc": "0x800918C4",
+      "target": "0x8005FB94",
+      "origin": "0x8009189C",
+      "instruction": "sw $a2, 4($v0)"
+    },
+    {
+      "region": "select",
+      "pc": "0x8009190C",
+      "target": "0x8005FB90",
+      "origin": "0x800918F8",
+      "instruction": "sw $v1, -0x470($v0)"
+    },
+    {
+      "region": "select",
+      "pc": "0x80091928",
+      "target": "0x8005FB94",
+      "origin": "0x800918F8",
+      "instruction": "sw $v1, 4($v0)"
+    },
+    {
+      "region": "select",
+      "pc": "0x80091934",
+      "target": "0x8005FC7C",
+      "origin": "0x8009191C",
+      "instruction": "lbu $v1, -0x384($a0)"
+    },
+    {
+      "region": "select",
+      "pc": "0x80091D30",
+      "target": "0x8005E6A4",
+      "origin": "0x80091D2C",
+      "instruction": "lh $v0, -0x195c($a1)"
+    },
+    {
+      "region": "select",
+      "pc": "0x80091D5C",
+      "target": "0x8005E6A4",
+      "origin": "0x80091D2C",
+      "instruction": "lh $a1, -0x195c($a1)"
+    },
+    {
+      "region": "select",
+      "pc": "0x800927B0",
+      "target": "0x8005E6A4",
+      "origin": "0x800927A8",
+      "instruction": "lh $a0, -0x195c($v1)"
+    }
+  ],
+  "state_table": {
+    "0": "0x8001EBE8",
+    "1": "0x80024B18",
+    "2": "0x8008F858",
+    "3": "0x8008F92C",
+    "4": "0x800924A8",
+    "5": "0x800924F0",
+    "6": "0x800987F8",
+    "7": "0x80098A5C",
+    "8": "0x800987F8",
+    "9": "0x80098A5C",
+    "10": "0x8001E7B4",
+    "11": "0x8001E70C",
+    "12": "0x8008F76C",
+    "13": "0x8008F9B0",
+    "14": "0x800972BC",
+    "15": "0x80096E04",
+    "16": "0x8008F76C",
+    "17": "0x8008F9B0",
+    "18": "0x8009D7B8",
+    "19": "0x8009D65C",
+    "20": "0x80092564",
+    "21": "0x80092828",
+    "22": "0x8009E8AC",
+    "23": "0x8009E5D0",
+    "24": "0x800354EC",
+    "25": "0x80034FC8",
+    "26": "0x80092450",
+    "27": "0x800927F8",
+    "28": "0x80090180",
+    "29": "0x80090008",
+    "30": "0x8009042C",
+    "31": "0x8009026C",
+    "32": "0x80024EA0",
+    "33": "0x8002A798"
+  },
+  "route_table_address": "0x800526AC",
+  "route_rows": [
+    [
+      2,
+      1,
+      8,
+      9,
+      4,
+      3,
+      7,
+      11,
+      5,
+      4,
+      0,
+      7,
+      11,
+      10,
+      7,
+      11,
+      6
+    ],
+    [
+      7,
+      4,
+      1,
+      3,
+      2,
+      9,
+      8,
+      11,
+      10,
+      2,
+      5,
+      8,
+      11,
+      0,
+      8,
+      11,
+      6
+    ],
+    [
+      8,
+      2,
+      4,
+      0,
+      7,
+      5,
+      1,
+      11,
+      9,
+      7,
+      10,
+      1,
+      11,
+      3,
+      1,
+      11,
+      6
+    ],
+    [
+      1,
+      7,
+      2,
+      5,
+      8,
+      10,
+      4,
+      11,
+      0,
+      8,
+      3,
+      4,
+      11,
+      9,
+      4,
+      11,
+      6
+    ]
+  ],
+  "final_stage_positions": [
+    7,
+    12,
+    16
+  ],
+  "instruction_guards_checked": 12
+}

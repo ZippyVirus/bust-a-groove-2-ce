@@ -1,11 +1,21 @@
-# Bust a Groove 2 CE: ending host actions and sound effects (USA) - DuckStation cheat
+# Bust a Groove 2 CE: ending host effects (USA) - DuckStation cheat
 #
-# Use together with the "Restore Ending Script" cheat (notes/ending_cheat.txt) and the XA table patch.
-# What it does: adds the loop the US ending update is missing for script slots 6-8 (host actions such as
-# the fire and smoke, plus ending sound effects), the way the Japanese version does at 0x80092CD0-0x80092E0C.
-# The loop goes in 0x800925F0-0x80092704 (old set-up code the ending cheat jumps over) and is called from 0x80092AAC.
-# First line: only apply while overlay #3 is in RAM (same guard as the ending cheat).
-# Checked by emulating the loop with test lists (calls, order, list advance, registers kept). Version 2: adds the nop needed after a load (version 1 broke the host model).
+# What it does: the US ending update never runs ending script slots 6-8. These are the host actions
+# (slots 6 and 7: actor method on the host, e.g. the fire and smoke effects) and sound effects (slot 8).
+# The Japanese version runs them at 0x80092CD0-0x80092E0C. This cheat puts a compact replacement
+# loop in 0x800925F0-0x800926A3 (old set-up code that ending_cheat.txt jumps over) and calls it from 0x80092AAC.
+# First line: only apply while overlay #3 is in RAM (same guard as ending_cheat.txt).
+#
+# Requires: ending_cheat.txt ("Restore Ending Script") enabled, plus the XA table patch
+# (patches\ending_xa_tables.patch, or the same bytes written into RAM).
+# Status: emulated with test lists (calls, order, list advance, registers kept); first live DuckStation test 2026-10-14.
+#
+# DuckStation: Cheats for this game -> Add cheat -> type GameShark, activation every frame ("endless loop").
+#
+# Version 2 (2026-10-14): added a nop after 'lw a1,0(s0)' at 0x80092614 (load-delay hazard: the first
+# time check of each list used the previous a1, so slot 6 never fired and slot 7 stepped past its terminator).
+# Version 1 broke the host model; do not use it.
+
 C0092490 C798
 900925F0 27BDFFE0
 900925F4 AFBF001C

@@ -62,3 +62,24 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local-only project folders (large outputs, retail data, third-party installs)
+BAG2_build/
+BAG2_decoded/
+BAG2_ghidra/
+ghidra_*/
+roms/
+*.pdf
+
+# Emulator settings backups may hold account tokens
+notes/debug_menu_research/ce_save_setup/**/*.ini
+
+# Machine-specific Claude Code settings
+.claude/settings.local.json
+
+# Disassembly dumps of retail code (keep only our own payload source)
+*.asm
+!notes/debug_menu_research/debug_payload.asm
+
+# Game saves exported from memory cards
+*.mcs

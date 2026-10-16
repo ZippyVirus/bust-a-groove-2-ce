@@ -2,12 +2,22 @@
 
 **Goal:** reach the ending (and other late-game states) without beating the game every time.
 
+Continuation (2026-10-15): see `notes/DEBUG_MENU_CLAUDE_HANDOFF.md` for the user's
+title-screen black/white debug menu requirement, verified final-stage route and
+ending conditions, title/input hook candidates, reproducible source audit, and
+runtime MCP limitations. `0x8005FC7C` is a byte in game code. The state table has
+34 individual function pointers, not 34 pairs. No debug-menu patch exists yet.
+Later the same day, the MCP timeout was resolved: port 2346 serves HTTP MCP,
+not GDB. Native memory reads, registers, and disassembly now pass through
+`tools/duckstation_http.py`; Codex's server configuration now uses the HTTP URL.
+See the handoff's connection-correction section before using the old adapter.
+
 ## What we know already
 - **No debug text found.** Text scans of both exes and all BUST2.BIN entries find no debug menu text, only Sony library messages (`SetGraphDebug`, MDEC) and the credits line "DEBUG & TEST PLAY" (a staff role). TCRF lists no debug menu either ([TCRF: Bust a Groove 2](https://tcrf.net/Bust_a_Groove_2)). The game draws most text from images, so a hidden menu would not necessarily show up as text. **Unknown**, not ruled out.
 - **Leads (Confirmed static, meaning still Unknown):**
   - The JP disc has two small overlays the US disc lacks: JP BUST2.BIN entry 3 (DBI_, 4.3 KB) and entry 6 (BPE_, 2 KB). Everything after them is shifted by 2 in JP. Worth reading first: an extra overlay in the older release is a classic home for test code.
   - US entry 6 (JP 8) is a list of motion names (WAIT, ATTACK, DODGE, FEVER1-5, MISS1-6, WIN1-4...). That looks like a motion viewer's or tester's data. Find who reads it.
-- **Game state machine (Confirmed static):** exe table at `0x8004F778` (US) / `0x8004E400` (JP) holds 17 init/update pairs. State 26 (0x1A) is the ending. The flow overlay sets "next state" at `0x80060A44` and "overlay mode" at `0x80060A48` (US), e.g. after the last stage: next = 0x1A, mode = 3.
+- **Game state machine (Confirmed static):** exe table at `0x8004F778` (US) / `0x8004E400` (JP) holds 34 individual function pointers (corrected; older notes said 17 pairs). State 26 (0x1A) is the ending. The flow overlay sets "next state" at `0x80060A44` and "overlay mode" at `0x80060A48` (US), e.g. after the last stage: next = 0x1A, mode = 3.
 
 ## Phase 0: stopgap (today, no research)
 DuckStation's built-in cheats include **"Start On Last Stage"** (writes 7 to the stage counter `0x8005FC7C`), plus "P1 Max Dance Score". With those and our three ending cheats, a new game on the patched build should reach the ending in a few minutes. Then make a fresh save state on the patched disc just before the last stage. It won't switch discs and won't need the cheats. **Untested.**

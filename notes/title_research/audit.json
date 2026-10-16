@@ -1,0 +1,473 @@
+{
+  "scope": "Static source-file audit; runtime unverified",
+  "source": "C:\\Bust a Groove 2 CE\\extracted\\USA\\BUST2.BIN",
+  "existing_logo": [
+    {
+      "child": 2,
+      "byte_length": 4464,
+      "rectangles": [
+        {
+          "index": 2,
+          "kind": "clut",
+          "x": 528,
+          "y": 333,
+          "w": 16,
+          "h": 1
+        },
+        {
+          "index": 2,
+          "kind": "pixels",
+          "x": 704,
+          "y": 120,
+          "w": 44,
+          "h": 50,
+          "bpp": 4
+        }
+      ]
+    },
+    {
+      "child": 3,
+      "byte_length": 3464,
+      "rectangles": [
+        {
+          "index": 3,
+          "kind": "clut",
+          "x": 528,
+          "y": 332,
+          "w": 16,
+          "h": 1
+        },
+        {
+          "index": 3,
+          "kind": "pixels",
+          "x": 517,
+          "y": 195,
+          "w": 34,
+          "h": 50,
+          "bpp": 4
+        }
+      ]
+    }
+  ],
+  "drawn_logo": {
+    "left": [
+      105,
+      25,
+      176,
+      50
+    ],
+    "right": [
+      281,
+      25,
+      135,
+      50
+    ],
+    "note": "Settled title draw path; animated paths also exist."
+  },
+  "first_menu_y": 104,
+  "new_panel_pixel_dimensions": [
+    176,
+    50
+  ],
+  "proposed_vram_word_rectangles": [
+    {
+      "x": 704,
+      "y": 184,
+      "w": 44,
+      "h": 50
+    },
+    {
+      "x": 768,
+      "y": 184,
+      "w": 44,
+      "h": 50
+    }
+  ],
+  "proposed_clut_rectangles": [
+    {
+      "x": 768,
+      "y": 240,
+      "w": 16,
+      "h": 1
+    },
+    {
+      "x": 768,
+      "y": 241,
+      "w": 16,
+      "h": 1
+    }
+  ],
+  "checked_archive_entries": [
+    0,
+    7,
+    8,
+    14
+  ],
+  "checked_rectangles": [
+    {
+      "index": 0,
+      "kind": "clut",
+      "x": 896,
+      "y": 240,
+      "w": 16,
+      "h": 16,
+      "entry": 0
+    },
+    {
+      "index": 0,
+      "kind": "pixels",
+      "x": 896,
+      "y": 0,
+      "w": 64,
+      "h": 240,
+      "bpp": 4,
+      "entry": 0
+    },
+    {
+      "index": 1,
+      "kind": "clut",
+      "x": 944,
+      "y": 240,
+      "w": 16,
+      "h": 16,
+      "entry": 0
+    },
+    {
+      "index": 1,
+      "kind": "pixels",
+      "x": 768,
+      "y": 256,
+      "w": 0,
+      "h": 0,
+      "bpp": 4,
+      "entry": 0
+    },
+    {
+      "index": 0,
+      "kind": "clut",
+      "x": 0,
+      "y": 496,
+      "w": 16,
+      "h": 2,
+      "entry": 7
+    },
+    {
+      "index": 0,
+      "kind": "pixels",
+      "x": 768,
+      "y": 256,
+      "w": 64,
+      "h": 16,
+      "bpp": 4,
+      "entry": 7
+    },
+    {
+      "index": 1,
+      "kind": "clut",
+      "x": 960,
+      "y": 64,
+      "w": 16,
+      "h": 16,
+      "entry": 8
+    },
+    {
+      "index": 1,
+      "kind": "pixels",
+      "x": 512,
+      "y": 256,
+      "w": 64,
+      "h": 256,
+      "bpp": 4,
+      "entry": 8
+    },
+    {
+      "index": 2,
+      "kind": "clut",
+      "x": 976,
+      "y": 64,
+      "w": 16,
+      "h": 16,
+      "entry": 8
+    },
+    {
+      "index": 2,
+      "kind": "pixels",
+      "x": 576,
+      "y": 256,
+      "w": 0,
+      "h": 0,
+      "bpp": 4,
+      "entry": 8
+    },
+    {
+      "index": 3,
+      "kind": "clut",
+      "x": 928,
+      "y": 240,
+      "w": 16,
+      "h": 16,
+      "entry": 8
+    },
+    {
+      "index": 3,
+      "kind": "pixels",
+      "x": 576,
+      "y": 256,
+      "w": 64,
+      "h": 256,
+      "bpp": 4,
+      "entry": 8
+    },
+    {
+      "index": 4,
+      "kind": "clut",
+      "x": 992,
+      "y": 64,
+      "w": 16,
+      "h": 16,
+      "entry": 8
+    },
+    {
+      "index": 4,
+      "kind": "pixels",
+      "x": 512,
+      "y": 256,
+      "w": 0,
+      "h": 0,
+      "bpp": 4,
+      "entry": 8
+    },
+    {
+      "index": 5,
+      "kind": "clut",
+      "x": 1008,
+      "y": 71,
+      "w": 16,
+      "h": 15,
+      "entry": 8
+    },
+    {
+      "index": 5,
+      "kind": "pixels",
+      "x": 768,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "bpp": 4,
+      "entry": 8
+    },
+    {
+      "index": 6,
+      "kind": "clut",
+      "x": 976,
+      "y": 80,
+      "w": 16,
+      "h": 2,
+      "entry": 8
+    },
+    {
+      "index": 6,
+      "kind": "pixels",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "bpp": 4,
+      "entry": 8
+    },
+    {
+      "index": 7,
+      "kind": "clut",
+      "x": 960,
+      "y": 80,
+      "w": 16,
+      "h": 16,
+      "entry": 8
+    },
+    {
+      "index": 7,
+      "kind": "pixels",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "bpp": 4,
+      "entry": 8
+    },
+    {
+      "index": 8,
+      "kind": "clut",
+      "x": 912,
+      "y": 240,
+      "w": 16,
+      "h": 3,
+      "entry": 8
+    },
+    {
+      "index": 8,
+      "kind": "pixels",
+      "x": 912,
+      "y": 72,
+      "w": 46,
+      "h": 32,
+      "bpp": 4,
+      "entry": 8
+    },
+    {
+      "index": 9,
+      "kind": "clut",
+      "x": 912,
+      "y": 255,
+      "w": 16,
+      "h": 1,
+      "entry": 8
+    },
+    {
+      "index": 9,
+      "kind": "pixels",
+      "x": 896,
+      "y": 0,
+      "w": 60,
+      "h": 72,
+      "bpp": 4,
+      "entry": 8
+    },
+    {
+      "index": 10,
+      "kind": "clut",
+      "x": 1008,
+      "y": 64,
+      "w": 16,
+      "h": 4,
+      "entry": 8
+    },
+    {
+      "index": 10,
+      "kind": "pixels",
+      "x": 512,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "bpp": 4,
+      "entry": 8
+    },
+    {
+      "index": 1,
+      "kind": "clut",
+      "x": 528,
+      "y": 328,
+      "w": 16,
+      "h": 2,
+      "entry": 14
+    },
+    {
+      "index": 1,
+      "kind": "pixels",
+      "x": 704,
+      "y": 0,
+      "w": 48,
+      "h": 120,
+      "bpp": 4,
+      "entry": 14
+    },
+    {
+      "index": 2,
+      "kind": "clut",
+      "x": 528,
+      "y": 333,
+      "w": 16,
+      "h": 1,
+      "entry": 14
+    },
+    {
+      "index": 2,
+      "kind": "pixels",
+      "x": 704,
+      "y": 120,
+      "w": 44,
+      "h": 50,
+      "bpp": 4,
+      "entry": 14
+    },
+    {
+      "index": 3,
+      "kind": "clut",
+      "x": 528,
+      "y": 332,
+      "w": 16,
+      "h": 1,
+      "entry": 14
+    },
+    {
+      "index": 3,
+      "kind": "pixels",
+      "x": 517,
+      "y": 195,
+      "w": 34,
+      "h": 50,
+      "bpp": 4,
+      "entry": 14
+    },
+    {
+      "index": 4,
+      "kind": "clut",
+      "x": 528,
+      "y": 331,
+      "w": 16,
+      "h": 1,
+      "entry": 14
+    },
+    {
+      "index": 4,
+      "kind": "pixels",
+      "x": 704,
+      "y": 170,
+      "w": 44,
+      "h": 14,
+      "bpp": 4,
+      "entry": 14
+    },
+    {
+      "index": 5,
+      "kind": "clut",
+      "x": 768,
+      "y": 506,
+      "w": 16,
+      "h": 1,
+      "entry": 14
+    },
+    {
+      "index": 5,
+      "kind": "pixels",
+      "x": 896,
+      "y": 256,
+      "w": 64,
+      "h": 12,
+      "bpp": 4,
+      "entry": 14
+    },
+    {
+      "index": 6,
+      "kind": "clut",
+      "x": 528,
+      "y": 334,
+      "w": 16,
+      "h": 1,
+      "entry": 14
+    },
+    {
+      "index": 6,
+      "kind": "pixels",
+      "x": 576,
+      "y": 256,
+      "w": 28,
+      "h": 240,
+      "bpp": 4,
+      "entry": 14
+    }
+  ],
+  "two_new_tims_bytes": 8928,
+  "dfs_table_growth_bytes": 16,
+  "proposed_entry14_growth_bytes": 8944,
+  "entry14_padding_bytes": 1136
+}

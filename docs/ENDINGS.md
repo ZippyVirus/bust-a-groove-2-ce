@@ -1,5 +1,11 @@
 # ENDINGS.md: how the US build skips the character endings, and how to restore them
 
+Current defect investigation (2026-10-15):
+`notes/ENDING_ISSUES_CLAUDE_HANDOFF.md` records a runtime-confirmed unprepared
+subtitle texture descriptor and a working host palette-event dispatch. The
+remaining reported missing effect is not yet isolated. Older plans/status
+statements below are historical and do not establish subtitle/effects success.
+
 Status tags as in RESEARCH.md. Everything here is **static analysis** (reading code and data) unless marked otherwise.
 Nothing has been tested in DuckStation yet. Reproduce the evidence with:
 `python tools\bag2endings.py extracted\USA extracted\JPN` (output saved in `notes\endings_report.txt`).

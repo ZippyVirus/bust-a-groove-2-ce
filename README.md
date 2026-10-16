@@ -55,8 +55,8 @@ Status tags follow the project's convention: **Confirmed** (verified), **Likely*
 | Path | What it is |
 | --- | --- |
 | `patches/` | Byte patches (`@offset: old -> new`), each with a header giving the region, file, purpose and how it was tested |
-| `notes/` | Working notes: emulator cheat codes, poke tables, research plans |
-| `tools/scripts/` | Python helpers (e.g. `bag2textures.py`, TIM export from BUST2.BIN) |
+| `notes/` | Working notes: emulator cheat codes, poke tables, research plans, debug-menu and ending handoffs |
+| `tools/` | Python helpers: build (`ce_build.py`, `build.py`), BUST2.BIN, model, texture and audio exporters, DuckStation MCP client (see `tools/README.md`) |
 | `docs/` | `RESEARCH.md` (verified findings), `PROGRESS.md` (status), `REGIONAL_DIFFERENCES.md`, `ENDINGS.md`, `MODEL_FORMAT.md`, `LEARNING.md` and the other study notes |
 
 ## Tooling

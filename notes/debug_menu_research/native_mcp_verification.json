@@ -1,0 +1,42 @@
+{
+  "status": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"state\":\"running\",\"game_serial\":\"SLUS-01159\",\"game_title\":\"Bust A Groove 2 CE\",\"game_path\":\"C:\\\\BAG2_build\\\\BAG2CE_USA.cue\",\"region\":\"NTSC-U\",\"frame_number\":90118,\"internal_frame_number\":68871,\"global_tick_counter\":51024570545,\"session_played_time_seconds\":4883,\"boot_mode\":1,\"taints\":[],\"target_speed\":1,\"video_frame_rate\":59.81733322143555,\"fast_forward\":false,\"turbo\":false,\"rewinding\":false,\"latency_stats\":\"60ms \\u0002AL\\u0001 \u2022 17ms \\u0002AF\\u0001 \u2022 0ms \\u0002PF\\u0001 \u2022 17ms \\u0002IL\\u0001 \u2022 0 \\u0002QF\\u0001\"}"
+      }
+    ]
+  },
+  "state": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"address\":\"0x8005E7B4\",\"size\":4,\"data\":\"15000000\"}"
+      }
+    ]
+  },
+  "stage": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"address\":\"0x8005FC7C\",\"size\":1,\"data\":\"00\"}"
+      }
+    ]
+  },
+  "instructions": {
+    "content": [
+      {
+        "type": "text",
+        "text": "[{\"address\":\"0x8001FEA4\",\"bytes\":\"0x3C028006\",\"instruction\":\"lui v0, 0x8006\",\"comment\":\"v0=0x00000001\"},{\"address\":\"0x8001FEA8\",\"bytes\":\"0x3C038006\",\"instruction\":\"lui v1, 0x8006\",\"comment\":\"v1=0xffffffff\"},{\"address\":\"0x8001FEAC\",\"bytes\":\"0xA040FC7C\",\"instruction\":\"sb zero, -0x384(v0)\",\"comment\":\"zero=0x00000000, addr=0xfffffc7d\"},{\"address\":\"0x8001FEB0\",\"bytes\":\"0x3C028006\",\"instruction\":\"lui v0, 0x8006\",\"comment\":\"v0=0x00000001\"}]"
+      }
+    ]
+  },
+  "registers": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"zero\":\"0x00000000\",\"at\":\"0xA0010000\",\"v0\":\"0x00000001\",\"v1\":\"0xFFFFFFFF\",\"a0\":\"0x00015BD4\",\"a1\":\"0x00008000\",\"a2\":\"0x80060000\",\"a3\":\"0x00000000\",\"t0\":\"0x00000000\",\"t1\":\"0x000000BC\",\"t2\":\"0x000000A0\",\"t3\":\"0x000000FF\",\"t4\":\"0x00000001\",\"t5\":\"0x00000004\",\"t6\":\"0x00000000\",\"t7\":\"0x000000FC\",\"s0\":\"0xD604060E\",\"s1\":\"0x00000055\",\"s2\":\"0x80060000\",\"s3\":\"0x80060000\",\"s4\":\"0x8005E698\",\"s5\":\"0x80060000\",\"s6\":\"0x80060000\",\"s7\":\"0x80060000\",\"t8\":\"0x00004000\",\"t9\":\"0x00002000\",\"k0\":\"0x800402AC\",\"k1\":\"0x00006418\",\"gp\":\"0x8005E2E0\",\"sp\":\"0x801FFF80\",\"fp\":\"0x8004F778\",\"ra\":\"0x800401E8\",\"hi\":\"0x03CEFA38\",\"lo\":\"0xE8513108\",\"pc\":\"0x800402AC\"}"
+      }
+    ]
+  }
+}

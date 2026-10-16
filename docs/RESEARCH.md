@@ -53,7 +53,7 @@ Raw Binary, `MIPS:LE:32:default:default`, base `0x80010000`, file offset `0x800`
 - Per-track tables: length (halfwords) USA `0x80056B88` ×32 / JPN `0x800555A8` ×224; volume (bytes, read by USA `0x80035BE0`) USA `0x80056BC8` ×32 / JPN `0x80055768` ×224. **Confirmed**
 
 ## Game states and overlays **Confirmed (static)** unless noted
-- **State table** (pairs of init/update function pointers, index = state number): USA exe `0x8004F778`, JPN `0x8004E400`, 34 entries. The current state index is kept at USA `0x8005E7B4` / JPN `0x8005D3D4`.
+- **State table** (34 individual function pointers, with init/update at consecutive state numbers): USA exe `0x8004F778`, JPN `0x8004E400`. The current state index is kept at USA `0x8005E7B4` / JPN `0x8005D3D4`. USA dispatch at `0x8001E980` multiplies the state by 4, not 8 (rechecked 2026-10-15). Ending init is state 26, update is state 27.
 - **Mode change:** a mode is (overlay mode byte, state index): USA `0x80060CC4`/`0x80060CC0`, JPN `0x8005F7CC`/`0x8005F7C8`. State 33 (USA `0x8002A798`) loads the overlay for the mode via `0x8002A6C0` and switches state.
 - **Overlay mode → BUST2.BIN entry:** USA exe `0x80052CBC` = {4, 6, 5, 3, 2, 0}; JPN `0x80051934` = {5, 8, 7, 4, 2, 6}. Modes 0-4 match by content (USA #4 = JPN #5 game flow, #6 = #8, #5 = #7 character select, #3 = #4 stage, #2 = #2 title). JPN mode 5 = entry #6 (BPE-compressed, a "disc lid open" error screen, Shift-JIS text); USA mode 5 points at entry #0 (not code).
 - [JPN] entry #3 (4.3 KB) is a resident overlay loaded at the BSS end `0x8008E780`, just below the main overlay area `0x8008F890` (exe table `0x80010CDC`). USA has no such overlay (the US exe calls those functions directly). **Likely**

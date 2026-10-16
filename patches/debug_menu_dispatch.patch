@@ -1,0 +1,6 @@
+# name: DEBUG Options update dispatcher
+# region: USA
+# file: SLUS_011.59
+# description: State 21 calls the extended title-overlay Options wrapper.
+# tested: Matching overlay cold-booted in DuckStation; all 18 ending IDs initialize correctly. No hardware test.
+8004F7CC: 28 28 09 80 -> ac d7 09 80

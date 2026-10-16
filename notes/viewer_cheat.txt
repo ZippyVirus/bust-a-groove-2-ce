@@ -1,11 +1,50 @@
-# Hidden Motion Viewer (Bust a Groove 2 USA / CE build), DuckStation GameShark, activation every frame
-# On the title screen, hold Select+L1+R1 (only those buttons).
-# C0 = stop unless equal (DuckStation D0 only skips the next line, so two guards need C0).
+# Bust a Groove 2 CE: jump straight into Dance View (USA) - DuckStation cheat
+#
+# CORRECTION (2026-10-15): this is NOT a hidden or unused mode. It is Dance View, a normal mode on the title
+# menu that is unlocked through play (the DuckStation database even has an "Unlock Dance View Mode" cheat).
+# My test ran on an empty memory card, so the mode was still locked. Exe states 0x18/0x19 + overlay mode 1
+# are just Dance View's states. This cheat is only a shortcut into it, so it has little value.
+#
+# What it does: on the title screen, hold Select+L1+R1 (only those buttons) to jump into Dance View
+# (exe states 0x18/0x19, overlay mode 1 in BUST2.BIN).
+# The cheat fills in the game's own loader parameters, then switches to the loader state:
+#   halfword 0x8005E6A4 = 4     game type (single-player). The viewer itself sets P2 = none (0xFF), so the
+#                               2-player scene set-up never fills the pointer at 0x8008A2F0. With type 0 (title) the
+#                               scene loader reads that NULL pointer and crashes (bus error at 0x8002CE48).
+#                               Types 3-5 skip that read (check at 0x800327C8).
+#   byte     0x80060CC4 = 1     overlay mode to load (viewer)
+#   word     0x80060CC0 = 0x18  state to enter after loading (viewer init)
+#   word     0x8005E7B4 = 0x21  current state = loader
+# Guards (C0 = stop this cheat unless the 16-bit value is equal):
+#   0x8005FD60 == 0x010C   P1 buttons held = Select (0x0100) + L1 (0x0004) + R1 (0x0008), nothing else
+#   0x8005E7B4 == 0x0007   current state = title menu (low half of the state word)
+# The state write is last, so all lines see state 7 in the same frame. After that the second guard is false,
+# which means holding the combo longer does nothing.
+#
+# Controls seen so far (2026-10-15, live test in DuckStation on the patched build):
+#   Up/Down     move the cursor in the left list (16 slots: a sequence of moves)
+#   Right       puts a move letter into the selected slot ("A" seen)
+#   Cross       plays the move: the dancer performs
+#   Circle      DISPLAY on/off (hides the whole overlay)
+#   Start       CANCEL / QUIT box; QUIT returns to the title (state 7)
+#   Triangle, Square, R1, R2: no visible change in a quick test
+#   Not mapped yet: how to change ROUTE, SPEED, CAMERA, MOVE CAMERA (right-hand column), Left, L1/L2, Select
+# Default dancer: Heat (P1 character word 0x8005FB90 = 0) on his own stage.
+#
+# Status: the four writes tested live (fresh title: works; re-entry after QUIT: works). The cheat
+# itself has passed DuckStation's validator, but I have not run it as a cheat (it is not in the .cht file).
+# Known issue: 1 of 4 entries stopped in the game's own error handler (BIOS SystemError, code 'V' / 4,
+# called from 0x8002CDBC after a file/resource function returned -1). That run came after about a
+# minute idle on the title, following a QUIT. Cause unknown; maybe the title had started loading its
+# attract demo. If it happens, reset and use the combo soon after reaching the title.
+# Side effect: the game type stays 4 after QUIT. Likely harmless (the title menu sets the type
+# when you pick a mode), but not verified.
+#
+# DuckStation: Cheats for this game -> Add cheat -> type GameShark, activation every frame ("endless loop").
+
 C005FD60 010C
 C005E7B4 0007
 8005E6A4 0004
 30060CC4 0001
 90060CC0 00000018
 9005E7B4 00000021
-# Lines 3-6: game type = 4 (1 player), overlay mode = 1, next state = 0x18, state = 0x21 (loader).
-# Live-tested 2026-10-15: entered 3 of 4 times. One failure after ~1 min idle on the title (BIOS SystemError, cause Unknown).
