@@ -74,9 +74,30 @@ class Assembler:
         return bytes(out)
 
 
+# Options rows: label y for rows 0..4 (the cursor dot sits 2 px higher).
+ROW_Y = [62, 90, 118, 146, 174]
+LABEL_X, VALUE_X = 94, 260
+# US/JP box text offsets below the row's y (VIBRATION's ON/OFF box geometry).
+POPUP_US_DY, POPUP_JP_DY = 3, 15
+# Spare padding byte inside the 0x80-byte block the game saves to the card.
+SOUNDTRACK_BYTE = 0x8004F687
+# Soundtrack rows 1..4 and their bit in SOUNDTRACK_BYTE (see patches/soundtrack_select.patch).
+SOUNDTRACK_ROWS = [('COMET', 8), ('SHORTY', 4), ('KITTY-N', 1), ('KELLY', 2)]
+# One-shot "character select leads to the ending" flag (see patches/ending_viewer_select.patch).
+VIEWER_FLAG = 0x8002ED48
+ORIGINAL_LABELS = [0x8008F76C, 0x8008F77C, 0x8008F788]   # SOUND OPTION, MEMORY CARD, VIBRATION
+
+
 def generate():
+    """Options-style TWEAKS and DEBUG pages drawn by the game's own Options main list.
+
+    Pages: 0 main, 1 TWEAKS, 2 SOUNDTRACK, 3 DEBUG, 4 STAGE SELECT.
+    The main-list handler reads its three label pointers from `labels`; this wrapper
+    fills them per page, blocks pad input while a page is open, and draws rows 3-4
+    and the value column itself.
+    """
     a = Assembler(CODE)
-    a.add('''
+    a.add(f"""
 entry:
  addiu sp, sp, -80
  sw ra, 76(sp)
@@ -88,232 +109,303 @@ entry:
  la s0, state
  lui s1, 0x8019
  lui s2, 0x8006
- lbu t0, 0(s0)
- nop
- bne t0, zero, menu
- nop
- lbu t0, 0x1ab8(s1)
- lbu t1, 0x1ab9(s1)
- bne t0, zero, normal
- nop
- bne t1, zero, normal
- nop
- lbu t0, 0x1ad5(s1)
- addiu t1, zero, 3
- bne t0, t1, normal
- nop
  lhu t0, -670(s2)
  lhu t1, -662(s2)
  nop
+ or s3, t0, t1
+ lbu t0, 0(s0)
+ nop
+ bne t0, zero, paged
+ nop
+ # Main list: X on TWEAKS (row 3) or DEBUG (row 4) opens a page.
+ lbu t0, 0x1ab8(s1)
+ lbu t1, 0x1ab9(s1)
+ nop
  or t0, t0, t1
- andi t0, t0, 0x40
- beq t0, zero, normal
+ lbu t1, 0x1aa8(s1)
  nop
- lw t0, 0x1be4(s1)
+ or t0, t0, t1
+ lw t1, 0x1be4(s1)
  nop
- bne t0, zero, normal
+ or t0, t0, t1
+ bne t0, zero, frame
  nop
- addiu t0, zero, 1
- sb t0, 0(s0)
+ andi t0, s3, 0x40
+ beq t0, zero, frame
+ nop
+ lbu t0, 0x1ad5(s1)
+ addiu t1, zero, 3
+ beq t0, t1, open
+ addiu a0, zero, 1
+ addiu t1, zero, 4
+ bne t0, t1, frame
+ addiu a0, zero, 3
+open:
+ j enter
+ sb t0, 2(s0)
+paged:
+ lbu t2, 1(s0)
+ nop
+ bne t2, zero, popup
+ nop
+ andi t1, s3, 0x10
+ bne t1, zero, back
+ nop
+ la t2, rowinfo
+ sll t0, t0, 1
+ addu t2, t2, t0
+ lbu t3, 0(t2)
+ lbu t4, 1(t2)
+ lbu t1, 0x1ad5(s1)
+ andi t0, s3, 0x1000
+ beq t0, zero, try_down
+ nop
+ beq t1, t3, moved
+ addu t0, t4, zero
+ j moved
+ addiu t0, t1, -1
+try_down:
+ andi t0, s3, 0x4000
+ beq t0, zero, act
+ nop
+ beq t1, t4, moved
+ addu t0, t3, zero
+ addiu t0, t1, 1
+moved:
+ sb t0, 0x1ad5(s1)
+ jal sfx
+ addiu a0, zero, 0x200
+ j block
+ nop
+act:
+ lbu t0, 0(s0)
+ addiu t2, zero, 2
+ beq t0, t2, act_sound
+ nop
+ andi t2, s3, 0x840
+ beq t2, zero, block
+ addiu t2, zero, 1
+ beq t0, t2, enter
+ addiu a0, zero, 2
+ addiu t2, zero, 3
+ bne t0, t2, launch
+ nop
+ beq t1, zero, enter
+ addiu a0, zero, 4
+ j launch_viewer
+ nop
+act_sound:
+ # X/Start opens a US/JP box like VIBRATION's ON/OFF, highlighting the current choice.
+ andi t2, s3, 0x840
+ beq t2, zero, block
+ nop
+ jal popup_bit
+ nop
+ and t4, t4, t2
+ sltiu t4, t4, 1
+ xori t4, t4, 1
+ sb t4, 3(s0)
+ addiu t1, zero, 1
+ sb t1, 1(s0)
+ jal sfx
+ addiu a0, zero, 0x201
+ j block
+ nop
+popup:
+ # Box open: Up/Down choose, X/Start confirm, Triangle cancel.
+ andi t1, s3, 0x10
+ bne t1, zero, popup_close
+ nop
+ andi t1, s3, 0x5000
+ beq t1, zero, popup_confirm
+ nop
+ lbu t1, 3(s0)
+ nop
+ xori t1, t1, 1
+ sb t1, 3(s0)
+ jal sfx
+ addiu a0, zero, 0x200
+ j block
+ nop
+popup_confirm:
+ andi t1, s3, 0x840
+ beq t1, zero, block
+ nop
+ jal popup_bit
+ nop
+ or t4, t4, t2
+ xor t4, t4, t2
+ lbu t1, 3(s0)
+ nop
+ beq t1, zero, popup_store
+ nop
+ or t4, t4, t2
+popup_store:
+ sb t4, {SOUNDTRACK_BYTE - 0x80050000}(t3)
+popup_close:
  sb zero, 1(s0)
- j draw
+ jal sfx
+ addiu a0, zero, 0x201
+ j block
  nop
-normal:
+popup_bit:
+ # t2 = this row's bit, t3 = 0x80050000, t4 = soundtrack byte.
+ lbu t1, 0x1ad5(s1)
+ la t2, bits
+ addu t2, t2, t1
+ lbu t2, -1(t2)
+ lui t3, 0x8005
+ lbu t4, {SOUNDTRACK_BYTE - 0x80050000}(t3)
+ jr ra
+ nop
+enter:
+ # a0 = page; the cursor goes to the page's first row.
+ sb a0, 0(s0)
+ la t2, rowinfo
+ sll t0, a0, 1
+ addu t2, t2, t0
+ lbu t0, 0(t2)
+ nop
+ sb t0, 0x1ad5(s1)
+ jal sfx
+ addiu a0, zero, 0x201
+ j block
+ nop
+back:
+ la t2, parent
+ addu t2, t2, t0
+ lbu a0, 0(t2)
+ lbu t1, 5(t2)
+ sb a0, 0(s0)
+ bne a0, zero, back_set
+ nop
+ lbu t1, 2(s0)
+back_set:
+ sb t1, 0x1ad5(s1)
+ jal sfx
+ addiu a0, zero, 0x201
+block:
+ sh zero, -672(s2)
+ sh zero, -670(s2)
+ sh zero, -664(s2)
+ sh zero, -662(s2)
+frame:
+ lbu t0, 0(s0)
+ la s4, pages
+ sll t1, t0, 2
+ sll t0, t0, 4
+ addu t0, t0, t1
+ addu s4, s4, t0
+ la t2, labels
+ lw t0, 0(s4)
+ lw t1, 4(s4)
+ sw t0, 0(t2)
+ lw t0, 8(s4)
+ sw t1, 4(t2)
+ sw t0, 8(t2)
  jal 0x80092828
  nop
  lbu t0, 0x1ab8(s1)
  nop
  bne t0, zero, done
  nop
- la a0, debug_label
- addiu a1, zero, 94
- addiu a2, zero, 172
- addiu a3, zero, 5
+ lw a0, 12(s4)
+ addiu a2, zero, {LABEL_X}
+ jal item
+ addiu a1, zero, 3
+ lw a0, 16(s4)
+ addiu a2, zero, {LABEL_X}
+ jal item
+ addiu a1, zero, 4
+ lbu t0, 0(s0)
+ addiu t1, zero, 2
+ bne t0, t1, done
+ nop
+ addiu s4, zero, 1
+values_loop:
+ lbu t0, 1(s0)
+ lbu t1, 0x1ad5(s1)
+ beq t0, zero, values_show
+ nop
+ beq t1, s4, values_next
+ nop
+values_show:
+ la t2, bits
+ addu t2, t2, s4
+ lbu t2, -1(t2)
+ lui t3, 0x8005
+ lbu t3, {SOUNDTRACK_BYTE - 0x80050000}(t3)
+ la a0, us_label
+ and t3, t3, t2
+ beq t3, zero, values_draw
+ nop
+ la a0, jp_label
+values_draw:
+ addu a1, s4, zero
+ jal item
+ addiu a2, zero, {VALUE_X}
+values_next:
+ addiu s4, s4, 1
+ addiu t0, zero, 5
+ bne s4, t0, values_loop
+ nop
+ lbu t0, 1(s0)
+ nop
+ beq t0, zero, done
+ nop
+ # Open box: US above JP, chosen one red (popup_hook queues the frame).
  lbu t0, 0x1ad5(s1)
- addiu t1, zero, 3
- bne t0, t1, label_draw
+ la t1, rowy
+ addu t1, t1, t0
+ lbu s4, 0(t1)
+ lbu t0, 3(s0)
+ la a0, us_label
+ addiu a1, zero, {VALUE_X}
+ addiu a2, s4, {POPUP_US_DY}
+ addiu a3, zero, 6
+ beq t0, zero, popup_us
+ nop
+ addiu a3, zero, 5
+popup_us:
+ jal text
+ nop
+ lbu t0, 3(s0)
+ la a0, jp_label
+ addiu a1, zero, {VALUE_X}
+ addiu a2, s4, {POPUP_JP_DY}
+ addiu a3, zero, 5
+ beq t0, zero, popup_jp
  nop
  addiu a3, zero, 6
-label_draw:
+popup_jp:
  jal text
  nop
  j done
  nop
-menu:
- lhu t0, -670(s2)
- lhu t1, -662(s2)
- nop
- or s3, t0, t1
- andi t0, s3, 0x10
- bne t0, zero, cancel
- nop
- # Up/down wraps the selected row; ending viewer has 18 character entries.
- andi t0, s3, 0x5000
- beq t0, zero, confirm
- nop
- lbu t0, 1(s0)
- andi t1, s3, 0x1000
- beq t1, zero, down
- addiu t0, t0, 1
- addiu t0, t0, -2
- down:
- addiu t1, zero, 2
- lbu t2, 0(s0)
- addiu t3, zero, 3
- bne t2, t3, wrap
- nop
- addiu t1, zero, 18
-wrap:
- sltiu t2, t0, 256
- bne t2, zero, upper
- nop
- addiu t0, t1, -1
-upper:
- bne t0, t1, navigated
- nop
- addu t0, zero, zero
-navigated:
- sb t0, 1(s0)
-confirm:
- andi t0, s3, 0x840
- beq t0, zero, draw
- nop
- lbu t0, 0(s0)
- addiu t1, zero, 1
- bne t0, t1, launch
- nop
- lbu t0, 1(s0)
- nop
- addiu t0, t0, 2
- sb t0, 0(s0)
- sb zero, 1(s0)
-draw:
- jal 0x8002c7f0
- nop
- jal 0x8002cfcc
- nop
- jal 0x80035aa8
- addu a0, zero, zero
- la a0, heading
- addiu a1, zero, 54
- addiu a2, zero, 32
- jal white
- nop
- lbu t0, 0(s0)
- addiu t1, zero, 3
- beq t0, t1, ending_draw
- nop
- la s4, root_rows
- addiu t1, zero, 2
- bne t0, t1, rows
- nop
- la s4, stage_rows
-rows:
- lw a0, 0(s4)
- addiu a1, zero, 90
- jal white
- addiu a2, zero, 102
- lw a0, 4(s4)
- addiu a1, zero, 90
- jal white
- addiu a2, zero, 134
- lbu t0, 1(s0)
- addiu a2, zero, 102
- beq t0, zero, marker
- nop
- addiu a2, zero, 134
- j marker
- nop
-ending_draw:
- la a0, ending_label
- addiu a1, zero, 54
- jal white
- addiu a2, zero, 64
- lbu t0, 1(s0)
- la a0, names
- sll t1, t0, 3
- sll t0, t0, 2
- addu t0, t0, t1
- addu a0, a0, t0
- addiu a1, zero, 90
- jal white
- addiu a2, zero, 102
- la a0, change_label
- addiu a1, zero, 54
- jal white
- addiu a2, zero, 134
- addiu a2, zero, 102
-marker:
- la a0, arrow
- addiu a1, zero, 54
- jal white
- nop
- la a0, instructions
- addiu a1, zero, 54
- jal white
- addiu a2, zero, 186
- la a0, back
- addiu a1, zero, 54
- jal white
- addiu a2, zero, 208
- # Put black in the 3D ordering table; text uses the separate UI table.
- lui t0, 0x8005
- lw t1, 0x2e10(t0)
- lui t2, 0x8007
- lw t2, -4472(t2)
- lui t4, 0x00ff
- ori t4, t4, 0xffff
- lw t3, 0(t2)
- lui t5, 0x0300
- and t3, t3, t4
- or t3, t3, t5
- sw t3, 0(t1)
- lui t3, 0x6000
- sw t3, 4(t1)
- sw zero, 8(t1)
- lui t3, 240
- ori t3, t3, 512
- sw t3, 12(t1)
- and t3, t1, t4
- sw t3, 0(t2)
- addiu t1, t1, 16
- sw t1, 0x2e10(t0)
- j done
- nop
-cancel:
- lbu t0, 0(s0)
- addiu t1, zero, 1
- beq t0, t1, close
- nop
- addiu t0, t0, -2
- sb t0, 1(s0)
- sb t1, 0(s0)
- j draw
- nop
-close:
- sb zero, 0(s0)
- j draw
- nop
 launch:
+ # STAGE SELECT: row 0 -> progression 7 (Robo-Z), row 1 -> 16 (Pander).
+ lbu t0, 0x1ad5(s1)
+ addiu s4, zero, 7
+ beq t0, zero, launch_common
+ nop
+ j launch_common
+ addiu s4, zero, 16
+launch_viewer:
+ # ENDING VIEWER: normal character select; the exe hook turns its battle start into the ending.
+ lui t0, 0x8003
+ addiu t1, zero, 1
+ sb t1, {VIEWER_FLAG - 0x80030000}(t0)
+ addu s4, zero, zero
+launch_common:
  jal 0x800927f4
  nop
  jal 0x8002c9cc
  nop
  jal 0x8001fe24
  nop
- lbu t0, 0(s0)
- addiu t1, zero, 3
- beq t0, t1, launch_ending
- nop
- lbu t0, 1(s0)
- addiu t1, zero, 7
- beq t0, zero, selected
- nop
- addiu t1, zero, 16
-selected:
- sb t1, -900(s2)
+ sb s4, -900(s2)
  addiu t0, s2, -1160
- addu t0, t0, t1
+ addu t0, t0, s4
  addiu t1, zero, 1
  sb t1, 0(t0)
  sb zero, -1096(s2)
@@ -325,20 +417,6 @@ selected:
  sb t0, 3268(s2)
  addiu t0, zero, 12
  sw t0, 3264(s2)
- j done
- nop
-launch_ending:
- lbu t0, 1(s0)
- sb zero, -1096(s2)
- sb zero, -1192(s2)
- sw t0, -1136(s2)
- sb zero, 0(s0)
- addiu t0, zero, 33
- sw t0, -6220(s2)
- addiu t0, zero, 3
- sb t0, 3268(s2)
- addiu t0, zero, 26
- sw t0, 3264(s2)
 done:
  lw s4, 56(sp)
  lw s3, 60(sp)
@@ -349,6 +427,57 @@ done:
  addiu sp, sp, 80
  jr ra
  nop
+item:
+ # a0 = string, a1 = row, a2 = x. Red when the cursor is on the row.
+ la t0, rowy
+ addu t0, t0, a1
+ lbu t1, 0(t0)
+ lbu t2, 0x1ad5(s1)
+ addiu a3, zero, 5
+ bne t2, a1, item_draw
+ nop
+ addiu a3, zero, 6
+item_draw:
+ addu a1, a2, zero
+ j text
+ addu a2, t1, zero
+popup_hook:
+ # Called by the Options update in place of its popup routine 0x800951A0 (after the
+ # primitive reset, before the panel), so an open US/JP box frame sits above the panel
+ # exactly like VIBRATION's.
+ addiu sp, sp, -40
+ sw ra, 36(sp)
+ jal 0x800951a0
+ nop
+ la t0, state
+ lbu t1, 1(t0)
+ nop
+ beq t1, zero, popup_hook_done
+ nop
+ lui t2, 0x8019
+ lbu t1, 0x1ad5(t2)
+ la t0, rowy
+ addu t0, t0, t1
+ lbu a1, 0(t0)
+ addiu t0, zero, 128
+ sw t0, 16(sp)
+ sw t0, 20(sp)
+ sw t0, 24(sp)
+ sw zero, 28(sp)
+ addiu a0, zero, {VALUE_X - 8}
+ addiu a2, zero, 42
+ jal 0x80096990
+ addiu a3, zero, 10
+popup_hook_done:
+ lw ra, 36(sp)
+ addiu sp, sp, 40
+ jr ra
+ nop
+sfx:
+ addiu a1, zero, -1
+ addiu a2, zero, -1
+ j 0x8002d230
+ addiu a3, zero, -1
 text:
  addiu sp, sp, -48
  sw ra, 44(sp)
@@ -367,143 +496,37 @@ text:
  addiu sp, sp, 48
  jr ra
  nop
-white:
- addiu sp, sp, -40
- sw ra, 36(sp)
- sw s3, 32(sp)
- sw s4, 28(sp)
- sw s5, 24(sp)
- sw s6, 20(sp)
- sw s7, 16(sp)
- addu s3, a0, zero
- addu s4, a1, zero
- addu s5, a2, zero
- lui t8, 0x8005
- lw s6, 0x2e10(t8)
- lui t8, 0x8007
- lw s7, -4492(t8)
-nextchar:
- lbu v0, 0(s3)
- nop
- beq v0, zero, white_done
- nop
- addiu v0, v0, -32
- la t8, font_map
- addu t8, t8, v0
- lbu v0, 0(t8)
- nop
- sll t0, v0, 3
- subu t0, t0, v0
- la t8, font
- addu t0, t0, t8
- addiu t1, zero, 7
- addu t5, s5, zero
-row:
- lbu t2, 0(t0)
- addiu t0, t0, 1
- addiu t3, zero, 16
- addu t4, s4, zero
- addiu t6, zero, 5
-pixel:
- and v0, t2, t3
- beq v0, zero, skip_pixel
- nop
- addu a0, t4, zero
- addu a1, t5, zero
- lui a2, 2
- ori a2, a2, 2
- lui a3, 0x60ff
- ori a3, a3, 0xffff
- jal tile
- nop
-skip_pixel:
- addiu t4, t4, 2
- srl t3, t3, 1
- addiu t6, t6, -1
- bne t6, zero, pixel
- nop
- addiu t5, t5, 2
- addiu t1, t1, -1
- bne t1, zero, row
- nop
- addiu s4, s4, 12
- addiu s3, s3, 1
- j nextchar
- nop
-white_done:
- lui t8, 0x8005
- sw s6, 0x2e10(t8)
- lw s7, 16(sp)
- lw s6, 20(sp)
- lw s5, 24(sp)
- lw s4, 28(sp)
- lw s3, 32(sp)
- lw ra, 36(sp)
- addiu sp, sp, 40
- jr ra
- nop
-tile:
- lw t8, 0(s7)
- lui t9, 0x00ff
- ori t9, t9, 0xffff
- and t8, t8, t9
- lui v0, 0x0300
- or t8, t8, v0
- sw t8, 0(s6)
- sw a3, 4(s6)
- sll v0, a1, 16
- or v0, v0, a0
- sw v0, 8(s6)
- sw a2, 12(s6)
- and t8, s6, t9
- sw t8, 0(s7)
- addiu s6, s6, 16
- jr ra
- nop
-''')
+""")
     data = bytearray()
-    for label, value in [('state', b'\0'*4), ('debug_label', b'DEBUG\0'),
-                         ('heading', b'DEBUG MENU\0'), ('stage_label', b'STAGE SELECT\0'),
-                         ('robo', b'ROBO-Z\0'), ('pander', b'PANDER\0'),
-                         ('ending_label', b'ENDING VIEWER\0'),
-                         ('change_label', b'UP/DOWN : CHARACTER\0'),
-                         ('instructions', b'X / START : SELECT\0'),
-                         ('back', b'TRIANGLE : BACK\0'), ('arrow', b'>\0')]:
+    def at(label):
         a.labels[label] = CODE + 4*len(a.lines) + len(data)
-        data.extend(value)
-    a.labels['names'] = CODE + 4*len(a.lines) + len(data)
-    for name in ['HEAT','STRIKE','COMET','TSUTOMU','KELLY','SHORTY','PANDER',
-                 'KITTY-N','HIRO','BI-O','CAPOEIRA','ROBO-Z','HIDDEN A',
-                 'HIDDEN B','HIDDEN C','HIDDEN D','HIDDEN E','HIDDEN F']:
-        data.extend(name.encode().ljust(12,b'\0'))
-    while len(data) % 4:
-        data.append(0)
-    for label, targets in [('root_rows',['stage_label','ending_label']),
-                           ('stage_rows',['robo','pander'])]:
-        a.labels[label] = CODE + 4*len(a.lines) + len(data)
-        data.extend(struct.pack('<2I',*(a.labels[t] for t in targets)))
-    glyphs = {
-        'A':[14,17,17,31,17,17,17], 'B':[30,17,17,30,17,17,30],
-        'C':[14,17,16,16,16,17,14], 'D':[30,17,17,17,17,17,30],
-        'E':[31,16,16,30,16,16,31], 'F':[31,16,16,30,16,16,16],
-        'G':[14,17,16,23,17,17,15], 'H':[17,17,17,31,17,17,17],
-        'I':[14,4,4,4,4,4,14], 'J':[7,2,2,2,18,18,12],
-        'K':[17,18,20,24,20,18,17], 'L':[16,16,16,16,16,16,31],
-        'M':[17,27,21,21,17,17,17], 'N':[17,25,21,19,17,17,17],
-        'O':[14,17,17,17,17,17,14], 'P':[30,17,17,30,16,16,16],
-        'Q':[14,17,17,17,21,18,13], 'R':[30,17,17,30,20,18,17],
-        'S':[15,16,16,14,1,1,30], 'T':[31,4,4,4,4,4,4],
-        'U':[17,17,17,17,17,17,14], 'V':[17,17,17,17,17,10,4],
-        'W':[17,17,17,21,21,21,10], 'X':[17,17,10,4,10,17,17],
-        'Y':[17,17,10,4,4,4,4], 'Z':[31,1,2,4,8,16,31],
-        '>':[16,8,4,2,4,8,16], ':':[0,4,4,0,4,4,0],
-        '/':[1,2,2,4,8,8,16], '-':[0,0,0,31,0,0,0]}
-    alphabet = [' '] + list(glyphs)
-    a.labels['font_map'] = CODE + 4*len(a.lines) + len(data)
-    data.extend(alphabet.index(chr(code)) if chr(code) in alphabet else 0 for code in range(32,91))
-    a.labels['font'] = CODE + 4*len(a.lines) + len(data)
-    for char in alphabet:
-        data.extend(glyphs.get(char,[0]*7))
+    # Word data first (aligned): private state, the main list's label pointers, page rows.
+    at('state'); data.extend(b'\0'*4)          # page, unused, saved main cursor, unused
+    at('labels'); data.extend(struct.pack('<3I', *ORIGINAL_LABELS))
+    page_rows = [
+        [ORIGINAL_LABELS[0], ORIGINAL_LABELS[1], ORIGINAL_LABELS[2], 'TWEAKS', 'DEBUG'],
+        ['SOUNDTRACK', '', '', '', ''],
+        ['SOUNDTRACK'] + [name for name, _ in SOUNDTRACK_ROWS],
+        ['STAGE SELECT', 'ENDING VIEWER', '', '', ''],
+        ['ROBO-Z', 'PANDER', '', '', ''],
+    ]
+    at('pages'); pages_offset = len(data); data.extend(b'\0' * 20 * len(page_rows))
+    # Byte tables: first/last selectable row per page; parent page; row to return to.
+    at('rowinfo'); data.extend(bytes([0,4, 0,0, 1,4, 0,1, 0,1]))
+    at('parent'); data.extend(bytes([0, 0, 1, 0, 3]))
+    data.extend(bytes([0, 0, 0, 0, 0]))
+    at('bits'); data.extend(bytes(mask for _, mask in SOUNDTRACK_ROWS))
+    at('rowy'); data.extend(bytes(ROW_Y))
+    string_at = {}
+    for s in ['TWEAKS', 'DEBUG', 'SOUNDTRACK', 'STAGE SELECT', 'ENDING VIEWER', 'ROBO-Z', 'PANDER',
+              'US', 'JP', ''] + [name for name, _ in SOUNDTRACK_ROWS]:
+        string_at[s] = CODE + 4*len(a.lines) + len(data)
+        data.extend(s.encode() + b'\0')
+    a.labels['us_label'], a.labels['jp_label'] = string_at['US'], string_at['JP']
+    for p, row in enumerate(page_rows):
+        for r, value in enumerate(row):
+            ptr = value if isinstance(value, int) else string_at[value]
+            struct.pack_into('<I', data, pages_offset + 4*(5*p + r), ptr)
     result = a.finish() + data
     assert CODE + len(result) <= BUFFER, f'unpacked payload {len(result)} exceeds reserved buffer'
     return a, result
@@ -643,11 +666,30 @@ def main():
         w=struct.unpack_from('<I',raw,off)[0]
         assert w & 0xffff == 0xD7B0
         change(off,struct.pack('<I',(w&0xffff0000)|(BUFFER & 0xffff)),'move temporary file buffer past added code')
-    change(offset+12+0x8009C3AC-BASE,b'\x03','Options maximum selection 2 -> 3')
-    change(offset+12+0x8009C46C-BASE,struct.pack('<II',70,170),'DEBUG cursor position in unused main-menu slot')
-    lines=['# name: DEBUG stage select and ending viewer', '# region: USA', '# file: BUST2.BIN',
-           '# description: Adds DEBUG in the existing Options font; opens black stage-select and ending-viewer menus.',
-           '# tested: DuckStation cold boot, all 18 ending IDs initialize with ten correct script pointers, menu wrap/back and stage launch. No hardware test.']
+    change(offset+12+0x8009C3AC-BASE,b'','Options maximum selection 2 -> 4 (TWEAKS, DEBUG)')
+    # Shift the main list up to fit five rows: label y at 0x8009C3C4 (x,y words), cursor y at 0x8009C454.
+    for row, y in enumerate(ROW_Y[:3]):
+        change(offset+12+0x8009C3C8+8*row-BASE,struct.pack('<I',y),f'Options label row {row} y')
+    for row, y in enumerate(ROW_Y):
+        change(offset+12+0x8009C454+8*row-BASE,struct.pack('<II',70,y-2),f'Options cursor row {row}')
+    # The VIBRATION ON/OFF popup is placed at the old row height (0x8F); follow the moved row.
+    pc=0x80093278
+    assert struct.unpack_from('<I',raw,offset+12+pc-BASE)[0] == 0x2402008F
+    change(offset+12+pc-BASE,struct.pack('<I',0x24020000|ROW_Y[2]),'VIBRATION popup y follows row 2')
+    # The Options update's popup call goes through popup_hook (US/JP box frame).
+    pc=0x80092864
+    assert struct.unpack_from('<I',raw,offset+12+pc-BASE)[0] == 0x0C025468
+    change(offset+12+pc-BASE,struct.pack('<I',0x0C000000|((a.labels['popup_hook']>>2)&0x3FFFFFF)),'Options popup call -> popup_hook')
+    # Main-list labels come from the page table in the payload instead of fixed strings.
+    for row, (pc, old_lo) in enumerate([(0x80093420,0xF76C),(0x80093470,0xF77C),(0x800934BC,0xF788)]):
+        target = a.labels['labels'] + 4*row
+        assert struct.unpack_from('<II',raw,offset+12+pc-BASE) == (0x3C028009, 0x24420000|old_lo)
+        hi = ((target + 0x8000) >> 16) & 0xffff
+        change(offset+12+pc-BASE,struct.pack('<II',0x3C020000|hi,0x8C420000|(target & 0xffff)),
+               f'Options row {row} label pointer from page table')
+    lines=['# name: Options TWEAKS and DEBUG pages', '# region: USA', '# file: BUST2.BIN',
+           '# description: Options list shifted up with TWEAKS and DEBUG rows opening Options-style pages: Soundtrack US/JP, stage select, ending viewer via character select.',
+           '# tested: see notes/OPTIONS_TWEAKS_IMPLEMENTATION.md.']
     for off,old,new,note in changes:
         for p in range(0,len(new),32):
             lines.append(f'@0x{off+p:X}: {old[p:p+32].hex(" ")} -> {new[p:p+32].hex(" ")} ; {note}')

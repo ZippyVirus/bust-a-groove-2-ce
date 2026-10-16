@@ -1,5 +1,7 @@
 # DEBUG Options menu implementation
 
+> Superseded 2026-10-16: the DEBUG menu now uses the Options style; see `OPTIONS_TWEAKS_IMPLEMENTATION.md`.
+
 The current revision adds a DEBUG root and ENDING VIEWER. See
 `ENDING_VIEWER_IMPLEMENTATION.md` for the current menu, compressed loader,
 addresses and validation. The stage-only layout and raw payload addresses below

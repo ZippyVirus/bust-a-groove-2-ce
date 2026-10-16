@@ -1,0 +1,32 @@
+# name: Ending viewer through character select
+# region: USA
+# file: SLUS_011.59
+# description: Options > DEBUG > ENDING VIEWER sets the byte at 0x8002ED48 and starts the normal 1P character
+#  select. When the selection finishes, state 14 (game-flow init, 0x800972BC) is entered through the state table;
+#  its entry now points to a stub that, if the byte is set, clears it and queues the ending transition instead
+#  (state 33, overlay mode 3, next state 26), the same request the original game makes after the final stage.
+#  The chosen P1 character and costume drive the ending. State 7 (title update) clears the byte, so backing out
+#  of character select disarms it. Space: dead exe function 0x8002EC64, after the soundtrack stub.
+# tested: see notes/OPTIONS_TWEAKS_IMPLEMENTATION.md.
+8002ED48: 18 00 96 00 -> 00 00 00 00    ; viewer flag byte (+3 bytes padding)
+8002ED4C: 40 18 03 00 -> 03 80 08 3c    ; lui $t0, 0x8003
+8002ED50: 21 18 65 00 -> 48 ed 09 91    ; lbu $t1, -0x12b8($t0)
+8002ED54: 00 00 66 84 -> 00 00 00 00    ; nop
+8002ED58: 12 38 00 00 -> 03 00 20 15    ; bnez $t1, 0x8002ed68
+8002ED5C: 40 10 06 00 -> 00 00 00 00    ; nop
+8002ED60: 00 00 00 00 -> af 5c 02 08    ; j 0x800972bc
+8002ED64: 18 00 5e 00 -> 00 00 00 00    ; nop
+8002ED68: 12 10 00 00 -> 48 ed 00 a1    ; sb $zero, -0x12b8($t0)
+8002ED6C: 23 10 e2 00 -> 06 80 08 3c    ; lui $t0, 0x8006
+8002ED70: 00 00 00 00 -> 21 00 09 24    ; addiu $t1, $zero, 0x21
+8002ED74: 18 00 53 00 -> b4 e7 09 ad    ; sw $t1, -0x184c($t0)
+8002ED78: 66 66 05 3c -> 03 00 09 24    ; addiu $t1, $zero, 3
+8002ED7C: 67 66 a5 34 -> c4 0c 09 a1    ; sb $t1, 0xcc4($t0)
+8002ED80: 12 10 00 00 -> 1a 00 09 24    ; addiu $t1, $zero, 0x1a
+8002ED84: 03 93 02 00 -> 08 00 e0 03    ; jr $ra
+8002ED88: 40 19 12 00 -> c0 0c 09 ad    ; sw $t1, 0xcc0($t0)
+8002ED8C: 18 00 65 00 -> 03 80 08 3c    ; lui $t0, 0x8003
+8002ED90: c3 1f 03 00 -> 97 62 02 08    ; j 0x80098a5c
+8002ED94: 10 10 00 00 -> 48 ed 00 a1    ; sb $zero, -0x12b8($t0)
+8004F7B0: bc 72 09 80 -> 4c ed 02 80    ; state 14 handler -> 0x8002ED4C
+8004F794: 5c 8a 09 80 -> 8c ed 02 80    ; state 7 handler -> 0x8002ED8C

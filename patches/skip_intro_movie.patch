@@ -1,0 +1,7 @@
+# name: Skip intro movie with X or Start
+# region: USA
+# file: BUST2.BIN
+# description: Title overlay (#2) intro-movie update 0x800924F0 stops the movie on Start only
+#  (0x80092518 `andi v1,v1,0x800` on both pads' new presses). The mask becomes 0x840, so X also skips it.
+# tested: see notes/OPTIONS_TWEAKS_IMPLEMENTATION.md.
+@0x58664: 00 08 63 30 -> 40 08 63 30    ; 80092518  andi $v1, $v1, 0x840

@@ -1,0 +1,32 @@
+# name: Skip startup logos (X = this logo, Start = all logos)
+# region: USA
+# file: SLUS_011.59
+# description: The publisher logos (METRO, ENIX, Frame Graphics, east west/FBIJ) are title-overlay state 3
+#  (0x8008F92C). Logo number 0x8005E7B8 (0-3; 4 = done, which starts the intro movie), phase 0x8005E7BC
+#  (0 fade in, 1-2 hold, 3 fade out), frame counter 0x8005E7C0 (each phase is 60 frames). State 3's table entry
+#  now points to a stub: Start (new press, either pad) sets the logo number to 4, so the original code goes
+#  straight to the movie; X puts the current logo at the last fade-out frame, so the next logo starts on the next
+#  frame. Then it continues into 0x8008F92C. The intro movie skip itself is skip_intro_movie.patch.
+#  Space: dead exe function 0x8002EC64, after the ending-viewer stub.
+# tested: see notes/OPTIONS_TWEAKS_IMPLEMENTATION.md.
+8002ED98: 43 10 02 00 -> 06 80 08 3c    ; lui $t0, 0x8006
+8002ED9C: 23 10 43 00 -> 62 fd 09 95    ; lhu $t1, -0x29e($t0)
+8002EDA0: 1a 00 51 00 -> 6a fd 0a 95    ; lhu $t2, -0x296($t0)
+8002EDA4: 12 10 00 00 -> 00 00 00 00    ; nop
+8002EDA8: 00 00 00 00 -> 25 48 2a 01    ; or $t1, $t1, $t2
+8002EDAC: 00 00 00 00 -> 00 08 2a 31    ; andi $t2, $t1, 0x800
+8002EDB0: 18 00 d6 00 -> 04 00 40 11    ; beqz $t2, 0x8002edc4
+8002EDB4: 12 30 00 00 -> 00 00 00 00    ; nop
+8002EDB8: 40 20 04 00 -> 04 00 0a 24    ; addiu $t2, $zero, 4
+8002EDBC: 00 00 00 00 -> 4b 3e 02 08    ; j 0x8008f92c
+8002EDC0: 18 00 9e 00 -> b8 e7 0a ad    ; sw $t2, -0x1848($t0)
+8002EDC4: 12 20 00 00 -> 40 00 2a 31    ; andi $t2, $t1, 0x40
+8002EDC8: 21 20 c4 00 -> 05 00 40 11    ; beqz $t2, 0x8002ede0
+8002EDCC: 00 00 00 00 -> 00 00 00 00    ; nop
+8002EDD0: 18 00 93 00 -> 03 00 0a 24    ; addiu $t2, $zero, 3
+8002EDD4: 12 20 00 00 -> bc e7 0a ad    ; sw $t2, -0x1844($t0)
+8002EDD8: 00 00 00 00 -> 3b 00 0a 24    ; addiu $t2, $zero, 0x3b
+8002EDDC: 00 00 00 00 -> c0 e7 0a ad    ; sw $t2, -0x1840($t0)
+8002EDE0: 18 00 f3 00 -> 4b 3e 02 08    ; j 0x8008f92c
+8002EDE4: 12 38 00 00 -> 00 00 00 00    ; nop
+8004F784: 2c f9 08 80 -> 98 ed 02 80    ; state 3 handler -> 0x8002ED98

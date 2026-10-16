@@ -1,5 +1,7 @@
 # DEBUG ending viewer
 
+> Superseded 2026-10-16: ENDING VIEWER now goes through the normal character select; see `OPTIONS_TWEAKS_IMPLEMENTATION.md`.
+
 The DEBUG root now offers STAGE SELECT and ENDING VIEWER. The stage submenu
 retains Robo-Z/Pander. The ending submenu cycles through all eighteen character
 IDs with Up/Down; X/Start launches the selected ending directly. Triangle goes
