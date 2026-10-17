@@ -19,6 +19,19 @@ ROOT = PROJECT / 'BAG2_build'
 CANDIDATE = ROOT / 'candidate'
 ARCHIVE = ROOT / 'archive'
 FILES = ('BAG2CE_USA.bin', 'BAG2CE_USA.cue', 'BAG2CE_USA.xml', 'MANIFEST.txt')
+# Opt-in experiments: name -> ([generators], [extra patch folders], [(disc file, replacement)]).
+EXPERIMENTS = {
+    'frida_song': (['tools/build_frida_song.py'], ['patches/experimental/frida_song'],
+                   [('XA/BUST2_01.XA', 'BAG2_build/generated/frida_song/BUST2_01.XA')]),
+    # Frida (BAG1) as her own select-screen character: Heat's id with costume 2 (notes/FRIDA_PORT_RESEARCH.md 11)
+    'frida': (['tools/build_frida_model.py', 'tools/build_frida_slot.py', 'tools/frida_select_plan.py',
+               'tools/build_frida_select_art.py', 'tools/build_frida_cpu.py',
+               'tools/build_frida_stage.py', 'tools/build_frida_xa.py'],
+              ['patches/experimental/frida', 'patches/experimental/frida_select', 'patches/experimental/frida_cpu',
+               'patches/experimental/frida_stage'],
+              [('BUST2.BIN', 'BAG2_build/generated/frida_model/BUST2.BIN'),
+               ('XA/BUST2_04.XA', 'BAG2_build/generated/frida_model/BUST2_04.XA')]),
+}
 
 
 def digest(path):
@@ -46,15 +59,29 @@ def archive_published(receipt):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('build', 'publish'))
+    parser.add_argument('--experiment', action='append', default=[], choices=sorted(EXPERIMENTS),
+                        help='add an opt-in experiment to the candidate (such a candidate cannot be published)')
     args = parser.parse_args()
     if args.command == 'build':
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_menu.py')], check=True)
-        subprocess.run([sys.executable, str(PROJECT / 'tools/build.py'), '--out', str(CANDIDATE)], check=True)
+        subprocess.run([sys.executable, str(PROJECT / 'tools/build_random_rivals.py')], check=True)
+        extra = []
+        for name in args.experiment:
+            generators, patch_dirs, replace = EXPERIMENTS[name]
+            for generator in generators:
+                subprocess.run([sys.executable, str(PROJECT / generator)], check=True, stdout=subprocess.DEVNULL)
+            extra += [arg for d in patch_dirs for arg in ('--extra-patches', str(PROJECT / d))]
+            extra += [arg for disc, path in replace for arg in ('--replace', f'{disc}={PROJECT / path}')]
+        subprocess.run([sys.executable, str(PROJECT / 'tools/build.py'), '--out', str(CANDIDATE), *extra], check=True)
         receipt = {name: digest(CANDIDATE / name) for name in FILES}
+        if args.experiment:
+            receipt['experiments'] = args.experiment
         (CANDIDATE / 'BUILD.json').write_text(json.dumps(receipt, indent=2) + '\n')
         print('Test the candidate by cold boot over MCP, then run: python tools/ce_build.py publish')
     else:
         receipt = json.loads((CANDIDATE / 'BUILD.json').read_text())
+        if receipt.get('experiments'):
+            raise SystemExit(f"Candidate includes experiments {receipt['experiments']}; rebuild without them to publish.")
         for name in FILES:
             if digest(CANDIDATE / name) != receipt[name]:
                 raise SystemExit(f'Candidate changed since build: {name}. Rebuild and retest.')

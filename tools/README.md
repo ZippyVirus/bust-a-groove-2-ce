@@ -20,3 +20,5 @@ Put disc outputs only in the project's `BAG2_build` folder. Follow [the shared w
 | Build a CE candidate | `python tools\ce_build.py build` → `BAG2_build\candidate\BAG2CE_USA.cue` |
 | Publish the tested candidate | Shut down emulation, then `python tools\ce_build.py publish` → `BAG2_build\BAG2CE_USA.cue` (previous one moves to `BAG2_build\archive`) |
 | Rebuild the untouched disc | `python tools\build.py --no-patches` |
+| Convert a BAG1 model to the BAG2 layout | `python tools\bag1conv.py extracted\BAG1_USA\PLAYER2\P_FRIEA2.DFS out.bin` |
+| Candidate with an experiment (never publishable) | `python tools\ce_build.py build --experiment frida` (BAG1 Frida as a select-screen character, CPU opponent and RANDOM RIVALS pick, with her stage and song) or `--experiment frida_song` (her song + chart on Comet's stage); see notes\FRIDA_PORT_RESEARCH.md section 11 |

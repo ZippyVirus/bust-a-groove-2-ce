@@ -19,6 +19,8 @@ Options:
     --region USA|JPN       (default USA)
     --out DIR              build folder (default: the project's BAG2_build folder)
     --mkpsxiso PATH        mkpsxiso executable (default: mkpsxiso.exe in the project folder)
+    --extra-patches DIR    also apply the .patch files in DIR, after patches\\ (repeatable; experiments)
+    --replace NAME=PATH    use PATH instead of extracted/<REGION>/NAME for disc file NAME (repeatable)
 
 Patch file format (patches/<name>.patch):
     # name: short name
@@ -80,8 +82,9 @@ def exe_offset(data, addr):
     return addr - load + 0x800
 
 
-def apply_patches(patches, region, src_dir, build_dir):
-    """Returns {disc filename: patched copy path}."""
+def apply_patches(patches, region, src_dir, build_dir, replace=None):
+    """Returns {disc filename: patched copy path}. replace = {disc filename: source used instead of src_dir}."""
+    replace = replace or {}
     copies, touched = {}, {}
     for path, meta, lines in patches:
         if meta['region'].upper() != region:
@@ -89,7 +92,7 @@ def apply_patches(patches, region, src_dir, build_dir):
             continue
         fname = meta['file']
         if fname not in copies:
-            src = os.path.join(src_dir, fname)
+            src = replace.get(fname, os.path.join(src_dir, fname))
             dst = os.path.join(build_dir, 'files', fname)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(src, dst)
@@ -147,6 +150,8 @@ def main():
     ap.add_argument('--mkpsxiso', default=os.path.join(PROJECT, 'mkpsxiso.exe' if os.name == 'nt' else 'mkpsxiso'))
     ap.add_argument('--no-patches', action='store_true')
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--extra-patches', action='append', default=[])
+    ap.add_argument('--replace', action='append', default=[])
     a = ap.parse_args()
     region = a.region.upper()
     src_dir = os.path.join(PROJECT, 'extracted', region)
@@ -160,13 +165,25 @@ def main():
                 p = os.path.join(pdir, fn)
                 meta, lines = parse_patch(p)
                 patches.append((p, meta, lines))
+    for d in a.extra_patches:
+        for fn in sorted(os.listdir(d)):
+            if fn.endswith('.patch'):
+                p = os.path.join(d, fn)
+                meta, lines = parse_patch(p)
+                patches.append((p, meta, lines))
+    replace = {}
+    for r in a.replace:
+        name, path = r.split('=', 1)
+        if not os.path.isfile(path):
+            sys.exit(f"--replace: {path} not found")
+        replace[name.replace('\\', '/')] = os.path.abspath(path)
     print(f"{len(patches)} patch file(s) found")
 
     os.makedirs(a.out, exist_ok=True)
     if os.path.isdir(os.path.join(a.out, 'files')):
         shutil.rmtree(os.path.join(a.out, 'files'))
     try:
-        copies = apply_patches(patches, region, src_dir, a.out)
+        copies = apply_patches(patches, region, src_dir, a.out, replace)
     except PatchError as e:
         sys.exit(f"PATCH FAILED: {e}")
     if a.check:
@@ -174,7 +191,7 @@ def main():
         return
 
     out_xml = os.path.join(a.out, f'BAG2CE_{region}.xml')
-    write_xml(src_xml, region, src_dir, copies, out_xml)
+    write_xml(src_xml, region, src_dir, {**replace, **copies}, out_xml)
     out_bin = os.path.join(a.out, f'BAG2CE_{region}.bin')
     out_cue = os.path.join(a.out, f'BAG2CE_{region}.cue')
     if not os.path.exists(a.mkpsxiso):
@@ -190,6 +207,8 @@ def main():
         for p, meta, lines in patches:
             if meta['region'].upper() == region:
                 m.write(f"  - {meta['name']} [{os.path.basename(p)}] tested: {meta.get('tested', 'unspecified')}\n")
+        for name, path in replace.items():
+            m.write(f"  - replaced {name} with {path}\n")
         m.write("\npatched files:\n")
         for name, path in copies.items():
             m.write(f"  {name}  md5 {md5(path)}\n")

@@ -34,6 +34,10 @@ build root are not current disc releases.
    tests are sufficient; the operator must perform and document those tests.
 4. Cold-boot `C:\Bust a Groove 2 CE\BAG2_build\BAG2CE_USA.cue` and check the mounted path and card.
 
+Experiments are opt-in: `python tools/ce_build.py build --experiment <name>` adds a generator's patches and
+replacement files (`build.py --extra-patches` / `--replace`) to the candidate. `BUILD.json` records them and
+`publish` refuses such a candidate; rebuild without the experiment before publishing.
+
 `tools/build.py` remains the low-level builder. Use the wrapper for routine work.
 The manifest lists every applied patch and file digest. `BUILD.json` records the
 candidate artifact digests; the published XML has its source paths rewritten to

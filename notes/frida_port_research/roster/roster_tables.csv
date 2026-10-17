@@ -1,0 +1,50 @@
+where,address,layout,bytes,index,reader(s),what,next_after_table,room_for_id19,confidence
+exe,0x8004F00C,[18 chars][4 slots][2 sides] u32 ptr into char overlay,576,char*32+slot*8+side*4,0x80011B00 0x80011DF0 o4:0x800992F0 o4:0x8009C750,per-char overlay data/function pointers,0x8004F24C (data),no - relocate + patch 2 exe + 3 o4 readers,Confirmed
+exe,0x8004F41C,[18][16] s8,288,char*16+(x-0x8C)*4+k,0x8001554C,per-char byte table (Likely CPU/dance decision),0x8004F53C,no,Likely
+exe,0x8004F650,save block 0x84 bytes (copied to card buf 0x80060900),132,-,0x80024278 etc,+0x17 Pander unlock +0x18 Robo-Z +0x19..+0x1E ids 12-17 unlock; +0x1F..+0x30 cleared[18]; +0x31..+0x34 route cleared; +0x35/+0x36 unused; +0x37 CE tweaks; +0x38 ranking 6x12,-,use +0x35/+0x36 for new char,Confirmed
+exe,0x8004F6D4,[18] u16 (all 200),36,char*2 (struct+5),0x80018D88,per-char value,0x8004F6F8,no,Likely
+exe,0x80052684,[18] u8 char->base,18,char,o4:0x8009C9A0,secret->base remap (game type <3),2 pad bytes 0x80052696/7,yes (0x80052697),Confirmed
+exe,0x80052698,[18] u8,18,char,o4:0x8009BDFC,per-char class (1 = random variant from o4 0x8009EDA0),2 pad 0x800526AA/B,yes (0x800526AB),Confirmed
+exe,0x800526AC,[4 routes][17] s8,68,route*17+node,exe:0x80034758 o4:0x80096324 o5:0x80091908,campaign opponents,0x800526F0,n/a,Confirmed
+exe,0x8005279C,[18] u16 SFX id,36,FB90[winner]*2,o4:0x80098D7C,per-char voice SFX (0x10xx..0x21xx),0x800527C0,no,Confirmed
+exe,0x800527C0,[12] u8,12(+4 pad),FB56 opponent,exe:0x8001E3A0 o4:0x80096644 0x80099D6C 0x8009DAB0,per-opponent arg to 0x8002D574,0x800527D0,OK if FB56 stays base id,Confirmed
+exe,0x800527D0,[18][2] u8,36,char*2 (+0 / +1),o4:0x8009B880 0x8009B8A4,per-char pair (result/score screen),0x800527F4,no,Confirmed
+exe,0x800527F4,[19] char* names,76,A318&0x1F,0x80034600,loading-screen VS names (12 COLUMBO 13 SUSHI BOY 14 CHICHI&SALLY 15 MICHAEL DOI 16 McLOAD 17 HUSTLE KONG 18 JAMES SUNEOKA),0x80052840,no,Confirmed
+exe,0x80052C7C,[18] u8 (+pad),18,actor+4,0x800293CC,per-char draw param,0x80052C90,maybe (0x80052C8F=0),Likely
+exe,0x80052C9C,[6] s16 for ids 12-17,12(+pad),(char-12)*2,0x800293AC,secret-only offsets (char>=12),pad zeros,id19 reads 0x80052CAA=0,Likely
+exe,0x80052CE0,[2 sides][19] fnptr,152,side*19+char,0x8002C07C,char-overlay handler A,0x80052D78,no,Confirmed
+exe,0x80052D78,[2][19] fnptr,152,side*19+char,0x8002C750,char-overlay handler B,0x80052E10,no,Confirmed
+exe,0x80052E14,[6] u8 secret->stage,6(+2 pad),stage-12,o4:0x8009D970 o6:0x80091D04,stage remap for ids>=12,0x80052E1A/1B pad then 0x80052E1C,yes (0x80052E1B),Confirmed
+exe,0x800548CC,[2][19] ptr -> TIM-descriptor groups (0x80052FAC..),152,side*19+char,0x80030C60 0x800323C4 0x8003256C o4:0x80093DB4,per-char texture descriptor list,0x80054964,no,Confirmed
+exe,0x80054964,[2][19] fnptr,152,side*19+char,0x80030920 0x80030C1C,char-overlay init handler,0x800549FC,no,Confirmed
+exe,0x800549FC,[2][19] fnptr,152,side*19+char,0x80030F9C 0x80031040 0x80031380 0x80031EB8,char-overlay set-up handlers,0x80054A94 (stage TIM descs),no,Confirmed
+exe,0x800565DC,[2][19] fnptr,152,(side&1)*19+char,0x80030628 0x80030668,event handler,0x80056674,no,Confirmed
+exe,0x80056674,[18][2] fnptr,144,char*8+side*4,0x800306BC,char-overlay handler C,0x80056704,no,Confirmed
+exe,0x80056704,[18][2] u16 BUST2 entry (15-50),72,char*4+(FBB0-1)*2,0x8003144C,per-char anim/dance block,0x8005674C,no,Confirmed
+exe,0x80056778,[2 cost][2 side][18] u16 (87-122/159-194),144,cost*72+side*36+char*2,0x80033FA4 0x800340B0,char overlay+textures entry,0x80056808,no,Confirmed
+exe,0x80056808,[2][18] u16,72,cost*36+char*2,0x8003406C,ending host block per winner,0x80056850,no,Confirmed
+exe,0x80056850,[2 cost][2 side][18] u16 (123-158/195-230),144,cost*72+side*36+char*2,0x800342A4 0x800343C4,model+anim entry,0x800568E0,no,Confirmed
+exe,0x800568E0,[2][12] u16,48,cost*24+(char<12?char:0)*2,0x800343AC,ending host model per winner (clamped),0x80056910,clamped -> safe,Confirmed
+exe,0x80056910,[2][18] u16,72,cost*36+char*2,0x80034280,ending props per winner,0x80056958,no,Confirmed
+exe,0x80056958,[13] u16 stage->entry,26(+2 pad),stage*2,0x800341B4,stage BUST2 entry,0x80056972 pad (0) then 0x80056974,yes stage 13 at 0x80056972,Confirmed
+exe,0x80056990,[2 side][18] u16 (51-86),72,side*36+char*2,0x80033390 0x80033400,loading-screen portraits,0x800569D8,no,Confirmed
+exe,0x80056B2C,[18][2] u16 SFX (0x3000+0x10*n),72,char*4,0x80034E04 0x80034EBC,loading-screen name voice,0x80056B74,no,Confirmed
+o3,0x80099900,[18] ptr,72,winner,0x80092890 0x80092A60,ending per-char,-,no (clamp id>=18),Likely
+o3,0x80099BDC,[18] ptr,72,winner,0x80091E9C,ending per-char,-,no,Likely
+o3,0x8009A1A0,[18] ptr,72,winner,0x800934A0,ending per-char,-,no,Likely
+o3,0x8009A1F0,[18][16],288,winner,0x80094FD8,ending timings,-,no,Likely
+o3,0x80099EAC,[10][18] ptr,720,t*72+char*4,CE ending_pointers stub,ending scripts,-,no (clamp),Confirmed
+exe(CE),0x8002ECA8,[18] fnptr,72,char,CE ending_effects stub,ending per-frame effects,-,no (clamp),Confirmed
+o4,0x8009EB20,[2 cost][18][6],216,cost*108+char*6,0x80093E00,per-char record (result screen),0x8009EBF8,no,Confirmed
+o4,0x8009EC70/74,[4] u8 / [12] u8,4/12,route / opponent,0x800969AC 0x800963C0,node-9 secret per route / per base char,-,n/a,Confirmed
+o5,0x800960D0,[5 rows][4 cols] s16 (id+1; 0=empty),40,row*8+col*2,0x800922B8 0x8009260C,char-select grid; empty cells (0,0) and (0,3),0x800960F8,yes (2 empty cells),Confirmed
+o5,0x800960F8,[13] u8,13,stage-select index,0x8009105C..,VS stage-select order (12 stages + RANDOM),0x80096108,no,Likely
+o5,0x80096118,[18] 4-byte,72,char (side+0x1A),0x80092F44 0x80094F34 0x800951F8,per-char colour,0x80096160,no,Likely
+o5,0x80096160,[19] TIM desc 0x30,912,side+0x19,0x80092114 0x80092EC8..,select-screen per-char image desc,0x800964F0,no,Likely
+o5,0x80096A30,[18] {u,v,w,h},72,char,0x8008F814,grid icon UVs,0x80096A78,no,Confirmed
+o5,0x80096A94,[18] u8,18,stage-select index,0x80091794,VS stage index -> FB56,0x80096AA6,no,Confirmed
+o5,0x80096AA8,[18] u32,72,char,0x800919F0,same-dancer group (auto costume swap),0x80096AF0,no,Confirmed
+o5,0x80096B00,[18] 8-byte,144,char,0x800932D8,name-label sprite UV,0x80096B90,no,Likely
+o5,0x80096B90,[13] char*,52,stage-select index,0x80093B14,stage names (HEAT..ROBO-Z GOLD RANDOM),0x80096BC4,no,Confirmed
+o5,0x80096BC4,[18] 12-byte profile,216,char,0x80093DC0,profile: sex age height weight B W H,0x80096C9C,no,Confirmed
+o5,0x80096CF8,[18] icon objects x0x1C (BSS),504,char,many,runtime grid objects (links +0x14..+0x17),0x80096EFC side structs,no - relocate,Confirmed

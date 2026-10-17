@@ -1,0 +1,631 @@
+{
+ "note": "cfg0 proposal. cfg2 (directions only) = drop final button; cfg1 = same dirs with Heat cfg1 final button per id (Tri/Sq allowed in BAG2 cfg1 only).",
+ "cfg0": {
+  "1": {
+   "src": "shared 1",
+   "ascii": "O",
+   "seq": "○",
+   "len": 1,
+   "heat_len": 1,
+   "bag2_level_group": 0,
+   "bag2_raw": "0020 0000"
+  },
+  "2": {
+   "src": "shared 2",
+   "ascii": "R O",
+   "seq": "→ ○",
+   "len": 2,
+   "heat_len": 3,
+   "bag2_level_group": 0,
+   "bag2_raw": "0020 2000 0000"
+  },
+  "3": {
+   "src": "shared 5",
+   "ascii": "L O",
+   "seq": "← ○",
+   "len": 2,
+   "heat_len": 3,
+   "bag2_level_group": 0,
+   "bag2_raw": "0020 8000 0000"
+  },
+  "4": {
+   "src": "shared 8",
+   "ascii": "U U X",
+   "seq": "↑ ↑ ×",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_level_group": 0,
+   "bag2_raw": "0040 1000 1000 0000"
+  },
+  "5": {
+   "src": "shared 3",
+   "ascii": "X",
+   "seq": "×",
+   "len": 1,
+   "heat_len": 2,
+   "bag2_level_group": 1,
+   "bag2_raw": "0040 0000"
+  },
+  "6": {
+   "src": "shared 6",
+   "ascii": "R X",
+   "seq": "→ ×",
+   "len": 2,
+   "heat_len": 3,
+   "bag2_level_group": 1,
+   "bag2_raw": "0040 2000 0000"
+  },
+  "7": {
+   "src": "shared 9",
+   "ascii": "D O",
+   "seq": "↓ ○",
+   "len": 2,
+   "heat_len": 3,
+   "bag2_level_group": 1,
+   "bag2_raw": "0020 4000 0000"
+  },
+  "8": {
+   "src": "shared 12",
+   "ascii": "L R O",
+   "seq": "← → ○",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_level_group": 1,
+   "bag2_raw": "0020 2000 8000 0000"
+  },
+  "9": {
+   "src": "shared 13",
+   "ascii": "L R X",
+   "seq": "← → ×",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_level_group": 1,
+   "bag2_raw": "0040 2000 8000 0000"
+  },
+  "10": {
+   "src": "shared 14",
+   "ascii": "D D O",
+   "seq": "↓ ↓ ○",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_level_group": 1,
+   "bag2_raw": "0020 4000 4000 0000"
+  },
+  "11": {
+   "src": "shared 10",
+   "ascii": "D X",
+   "seq": "↓ ×",
+   "len": 2,
+   "heat_len": 3,
+   "bag2_level_group": 2,
+   "bag2_raw": "0040 4000 0000"
+  },
+  "12": {
+   "src": "shared 15",
+   "ascii": "U X",
+   "seq": "↑ ×",
+   "len": 2,
+   "heat_len": 3,
+   "bag2_level_group": 2,
+   "bag2_raw": "0040 1000 0000"
+  },
+  "13": {
+   "src": "shared 19",
+   "ascii": "D R X",
+   "seq": "↓ → ×",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_level_group": 2,
+   "bag2_raw": "0040 2000 4000 0000"
+  },
+  "14": {
+   "src": "shared 20",
+   "ascii": "R R O",
+   "seq": "→ → ○",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_level_group": 2,
+   "bag2_raw": "0020 2000 2000 0000"
+  },
+  "15": {
+   "src": "shared 21",
+   "ascii": "R R X",
+   "seq": "→ → ×",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_level_group": 2,
+   "bag2_raw": "0040 2000 2000 0000"
+  },
+  "16": {
+   "src": "shared 27",
+   "ascii": "L L O",
+   "seq": "← ← ○",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_level_group": 2,
+   "bag2_raw": "0020 8000 8000 0000"
+  },
+  "17": {
+   "src": "shared 4",
+   "ascii": "U U O",
+   "seq": "↑ ↑ ○",
+   "len": 3,
+   "heat_len": 3,
+   "bag2_level_group": 3,
+   "bag2_raw": "0020 1000 1000 0000"
+  },
+  "18": {
+   "src": "shared 7",
+   "ascii": "U R O",
+   "seq": "↑ → ○",
+   "len": 3,
+   "heat_len": 3,
+   "bag2_level_group": 3,
+   "bag2_raw": "0020 2000 1000 0000"
+  },
+  "19": {
+   "src": "shared 28",
+   "ascii": "D D X",
+   "seq": "↓ ↓ ×",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_level_group": 3,
+   "bag2_raw": "0040 4000 4000 0000"
+  },
+  "20": {
+   "src": "solo 61",
+   "ascii": "R L O",
+   "seq": "→ ← ○",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_level_group": 3,
+   "bag2_raw": "0020 8000 2000 0000"
+  },
+  "21": {
+   "src": "shared 24",
+   "ascii": "R U R O",
+   "seq": "→ ↑ → ○",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_level_group": 3,
+   "bag2_raw": "0020 2000 1000 2000 0000"
+  },
+  "22": {
+   "src": "shared 25",
+   "ascii": "D U D O",
+   "seq": "↓ ↑ ↓ ○",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_level_group": 3,
+   "bag2_raw": "0020 4000 1000 4000 0000"
+  },
+  "23": {
+   "src": "shared 35",
+   "ascii": "U R X",
+   "seq": "↑ → ×",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_level_group": 4,
+   "bag2_raw": "0040 2000 1000 0000"
+  },
+  "24": {
+   "src": "shared 11",
+   "ascii": "U U U O",
+   "seq": "↑ ↑ ↑ ○",
+   "len": 4,
+   "heat_len": 4,
+   "bag2_level_group": 4,
+   "bag2_raw": "0020 1000 1000 1000 0000"
+  },
+  "25": {
+   "src": "shared 17",
+   "ascii": "L L L O",
+   "seq": "← ← ← ○",
+   "len": 4,
+   "heat_len": 4,
+   "bag2_level_group": 4,
+   "bag2_raw": "0020 8000 8000 8000 0000"
+  },
+  "26": {
+   "src": "shared 26",
+   "ascii": "D D D X",
+   "seq": "↓ ↓ ↓ ×",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_level_group": 4,
+   "bag2_raw": "0040 4000 4000 4000 0000"
+  },
+  "27": {
+   "src": "solo 50",
+   "ascii": "U D U O",
+   "seq": "↑ ↓ ↑ ○",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_level_group": 4,
+   "bag2_raw": "0020 1000 4000 1000 0000"
+  },
+  "28": {
+   "src": "solo 51",
+   "ascii": "R L R X",
+   "seq": "→ ← → ×",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_level_group": 4,
+   "bag2_raw": "0040 2000 8000 2000 0000"
+  },
+  "29": {
+   "src": "solo 52",
+   "ascii": "D L U O",
+   "seq": "↓ ← ↑ ○",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_level_group": 4,
+   "bag2_raw": "0020 1000 8000 4000 0000"
+  },
+  "30": {
+   "src": "shared 33",
+   "ascii": "U D U X",
+   "seq": "↑ ↓ ↑ ×",
+   "len": 4,
+   "heat_len": 6,
+   "bag2_level_group": 4,
+   "bag2_raw": "0040 1000 4000 1000 0000"
+  },
+  "31": {
+   "src": "shared 18",
+   "ascii": "D D D O",
+   "seq": "↓ ↓ ↓ ○",
+   "len": 4,
+   "heat_len": 4,
+   "bag2_level_group": 5,
+   "bag2_raw": "0020 4000 4000 4000 0000"
+  },
+  "32": {
+   "src": "solo 53",
+   "ascii": "U R D X",
+   "seq": "↑ → ↓ ×",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_level_group": 5,
+   "bag2_raw": "0040 4000 2000 1000 0000"
+  },
+  "33": {
+   "src": "solo 62",
+   "ascii": "D D D O",
+   "seq": "↓ ↓ ↓ ○",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_level_group": 5,
+   "bag2_raw": "0020 4000 4000 4000 0000"
+  },
+  "34": {
+   "src": "solo 63",
+   "ascii": "U U D X",
+   "seq": "↑ ↑ ↓ ×",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_level_group": 5,
+   "bag2_raw": "0040 4000 1000 1000 0000"
+  },
+  "35": {
+   "src": "shared 34",
+   "ascii": "R R R O",
+   "seq": "→ → → ○",
+   "len": 4,
+   "heat_len": 6,
+   "bag2_level_group": 5,
+   "bag2_raw": "0020 2000 2000 2000 0000"
+  },
+  "36": {
+   "src": "shared 16",
+   "ascii": "U D L R O",
+   "seq": "↑ ↓ ← → ○",
+   "len": 5,
+   "heat_len": 6,
+   "bag2_level_group": 5,
+   "bag2_raw": "0020 2000 8000 4000 1000 0000"
+  },
+  "37": {
+   "src": "shared 32",
+   "ascii": "L R L O",
+   "seq": "← → ← ○",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_level_group": 6,
+   "bag2_raw": "0020 8000 2000 8000 0000"
+  },
+  "38": {
+   "src": "shared 23",
+   "ascii": "D U D U O",
+   "seq": "↓ ↑ ↓ ↑ ○",
+   "len": 5,
+   "heat_len": 6,
+   "bag2_level_group": 6,
+   "bag2_raw": "0020 1000 4000 1000 4000 0000"
+  },
+  "39": {
+   "src": "shared 31",
+   "ascii": "U D U D O",
+   "seq": "↑ ↓ ↑ ↓ ○",
+   "len": 5,
+   "heat_len": 6,
+   "bag2_level_group": 6,
+   "bag2_raw": "0020 4000 1000 4000 1000 0000"
+  },
+  "40": {
+   "src": "shared 22",
+   "ascii": "D D R L L O",
+   "seq": "↓ ↓ → ← ← ○",
+   "len": 6,
+   "heat_len": 6,
+   "bag2_level_group": 6,
+   "bag2_raw": "0020 8000 8000 2000 4000 4000 0000"
+  },
+  "41": {
+   "src": "shared 29",
+   "ascii": "D L R U L X",
+   "seq": "↓ ← → ↑ ← ×",
+   "len": 6,
+   "heat_len": 6,
+   "bag2_level_group": 7,
+   "bag2_raw": "0040 8000 1000 2000 8000 4000 0000"
+  },
+  "42": {
+   "src": "shared 30",
+   "ascii": "L L U R R O",
+   "seq": "← ← ↑ → → ○",
+   "len": 6,
+   "heat_len": 6,
+   "bag2_level_group": 7,
+   "bag2_raw": "0020 2000 2000 1000 8000 8000 0000"
+  },
+  "50": {
+   "src": "solo 50",
+   "ascii": "U D U O",
+   "seq": "↑ ↓ ↑ ○",
+   "len": 4,
+   "heat_len": 4,
+   "bag2_raw": "0020 1000 4000 1000 0000"
+  },
+  "51": {
+   "src": "solo 60",
+   "ascii": "U U O",
+   "seq": "↑ ↑ ○",
+   "len": 3,
+   "heat_len": 3,
+   "bag2_raw": "0020 1000 1000 0000"
+  },
+  "52": {
+   "src": "solo 70",
+   "ascii": "L X",
+   "seq": "← ×",
+   "len": 2,
+   "heat_len": 2,
+   "bag2_raw": "0040 8000 0000"
+  },
+  "53": {
+   "src": "solo 52",
+   "ascii": "D L U O",
+   "seq": "↓ ← ↑ ○",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_raw": "0020 1000 8000 4000 0000"
+  },
+  "54": {
+   "src": "solo 53",
+   "ascii": "U R D X",
+   "seq": "↑ → ↓ ×",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_raw": "0040 4000 2000 1000 0000"
+  },
+  "55": {
+   "src": "solo 50",
+   "ascii": "U D U O",
+   "seq": "↑ ↓ ↑ ○",
+   "len": 4,
+   "heat_len": 4,
+   "bag2_raw": "0020 1000 4000 1000 0000"
+  },
+  "56": {
+   "src": "solo 51",
+   "ascii": "R L R X",
+   "seq": "→ ← → ×",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_raw": "0040 2000 8000 2000 0000"
+  },
+  "57": {
+   "src": "solo 62",
+   "ascii": "D D D O",
+   "seq": "↓ ↓ ↓ ○",
+   "len": 4,
+   "heat_len": 4,
+   "bag2_raw": "0020 4000 4000 4000 0000"
+  },
+  "58": {
+   "src": "solo 63",
+   "ascii": "U U D X",
+   "seq": "↑ ↑ ↓ ×",
+   "len": 4,
+   "heat_len": 4,
+   "bag2_raw": "0040 4000 1000 1000 0000"
+  },
+  "59": {
+   "src": "solo 60",
+   "ascii": "U U O",
+   "seq": "↑ ↑ ○",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_raw": "0020 1000 1000 0000"
+  },
+  "60": {
+   "src": "solo 61",
+   "ascii": "R L O",
+   "seq": "→ ← ○",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_raw": "0020 8000 2000 0000"
+  },
+  "61": {
+   "src": "solo 72",
+   "ascii": "U R X",
+   "seq": "↑ → ×",
+   "len": 3,
+   "heat_len": 3,
+   "bag2_raw": "0040 2000 1000 0000"
+  },
+  "62": {
+   "src": "solo 73",
+   "ascii": "L R X",
+   "seq": "← → ×",
+   "len": 3,
+   "heat_len": 3,
+   "bag2_raw": "0040 2000 8000 0000"
+  },
+  "63": {
+   "src": "solo 70",
+   "ascii": "L X",
+   "seq": "← ×",
+   "len": 2,
+   "heat_len": 3,
+   "bag2_raw": "0040 8000 0000"
+  },
+  "64": {
+   "src": "solo 71",
+   "ascii": "R R X",
+   "seq": "→ → ×",
+   "len": 3,
+   "heat_len": 3,
+   "bag2_raw": "0040 2000 2000 0000"
+  },
+  "65": {
+   "src": "solo 50",
+   "ascii": "U D U O",
+   "seq": "↑ ↓ ↑ ○",
+   "len": 4,
+   "heat_len": 4,
+   "bag2_raw": "0020 1000 4000 1000 0000"
+  },
+  "66": {
+   "src": "solo 51",
+   "ascii": "R L R X",
+   "seq": "→ ← → ×",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_raw": "0040 2000 8000 2000 0000"
+  },
+  "67": {
+   "src": "solo 52",
+   "ascii": "D L U O",
+   "seq": "↓ ← ↑ ○",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_raw": "0020 1000 8000 4000 0000"
+  },
+  "68": {
+   "src": "solo 53",
+   "ascii": "U R D X",
+   "seq": "↑ → ↓ ×",
+   "len": 4,
+   "heat_len": 6,
+   "bag2_raw": "0040 4000 2000 1000 0000"
+  },
+  "69": {
+   "src": "solo 60",
+   "ascii": "U U O",
+   "seq": "↑ ↑ ○",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_raw": "0020 1000 1000 0000"
+  },
+  "70": {
+   "src": "solo 61",
+   "ascii": "R L O",
+   "seq": "→ ← ○",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_raw": "0020 8000 2000 0000"
+  },
+  "71": {
+   "src": "solo 62",
+   "ascii": "D D D O",
+   "seq": "↓ ↓ ↓ ○",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_raw": "0020 4000 4000 4000 0000"
+  },
+  "72": {
+   "src": "solo 63",
+   "ascii": "U U D X",
+   "seq": "↑ ↑ ↓ ×",
+   "len": 4,
+   "heat_len": 5,
+   "bag2_raw": "0040 4000 1000 1000 0000"
+  },
+  "73": {
+   "src": "solo 70",
+   "ascii": "L X",
+   "seq": "← ×",
+   "len": 2,
+   "heat_len": 4,
+   "bag2_raw": "0040 8000 0000"
+  },
+  "74": {
+   "src": "solo 71",
+   "ascii": "R R X",
+   "seq": "→ → ×",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_raw": "0040 2000 2000 0000"
+  },
+  "75": {
+   "src": "solo 72",
+   "ascii": "U R X",
+   "seq": "↑ → ×",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_raw": "0040 2000 1000 0000"
+  },
+  "76": {
+   "src": "solo 73",
+   "ascii": "L R X",
+   "seq": "← → ×",
+   "len": 3,
+   "heat_len": 4,
+   "bag2_raw": "0040 2000 8000 0000"
+  },
+  "77": {
+   "src": "shared 35",
+   "ascii": "U R X",
+   "seq": "↑ → ×",
+   "len": 3,
+   "heat_len": 3,
+   "bag2_raw": "0040 2000 1000 0000"
+  },
+  "78": {
+   "src": "shared 33",
+   "ascii": "U D U X",
+   "seq": "↑ ↓ ↑ ×",
+   "len": 4,
+   "heat_len": 4,
+   "bag2_raw": "0040 1000 4000 1000 0000"
+  },
+  "79": {
+   "src": "shared 32",
+   "ascii": "L R L O",
+   "seq": "← → ← ○",
+   "len": 4,
+   "heat_len": 4,
+   "bag2_raw": "0020 8000 2000 8000 0000"
+  },
+  "80": {
+   "src": "shared 34",
+   "ascii": "R R R O",
+   "seq": "→ → → ○",
+   "len": 4,
+   "heat_len": 4,
+   "bag2_raw": "0020 2000 2000 2000 0000"
+  }
+ }
+}

@@ -1,0 +1,1275 @@
+{
+ "game": "Bust a Groove USA SCUS_942.63",
+ "char": 2,
+ "name": "Frida",
+ "encoding": "byte list: count n, then n codes (first input first), 0xFF. dirs 10=U 20=R 40=D 80=L (pad>>8&F0); buttons 1=Tri 2=O 4=X 8=Sq (pad>>4&F)",
+ "normal_sections_shared_by_all_characters": {
+  "note": "used when chart section type 0 (both dance). Same for every character. Tree: step row 0..7, column = difficulty (higher col = longer). After performing id n, next accepted = next_on_success (col+1 or same col); col must be <= gauge level (thresholds 0x80054E2C on 0x80068738+p*4, x1/256 = gauge_weight*combo/2 per hit). Display (0x80033228) shows the higher option if gauge allows. Row 7 (ids 29-35) = finishers; then back to id 1.",
+  "gauge_thresholds_80054E2C": [
+   0,
+   2560,
+   5120,
+   8960,
+   12800,
+   20480,
+   25600
+  ],
+  "rows": {
+   "0": [
+    "1:O"
+   ],
+   "1": [
+    "3:X",
+    "2:R O"
+   ],
+   "2": [
+    "6:R X",
+    "5:L O",
+    "4:U U O"
+   ],
+   "3": [
+    "10:D X",
+    "9:D O",
+    "8:U U X",
+    "7:U R O"
+   ],
+   "4": [
+    "15:U X",
+    "14:D D O",
+    "13:L R X",
+    "12:L R O",
+    "11:U U U O"
+   ],
+   "5": [
+    "21:R R X",
+    "20:R R O",
+    "19:D R X",
+    "18:D D D O",
+    "17:L L L O",
+    "16:U D L R O"
+   ],
+   "6": [
+    "28:D D X",
+    "27:L L O",
+    "26:D D D X",
+    "25:D U D O",
+    "24:R U R O",
+    "23:D U D U O",
+    "22:D D R L L O"
+   ],
+   "7": [
+    "35:U R X",
+    "34:R R R O",
+    "33:U D U X",
+    "32:L R L O",
+    "31:U D U D O",
+    "30:L L U R R O",
+    "29:D L R U L X"
+   ]
+  },
+  "moves_table_80056708": {
+   "1": {
+    "addr": "80055A44",
+    "raw": "01 02 ff",
+    "len": 1,
+    "seq": "○",
+    "ascii": "O",
+    "id": 1,
+    "step_row": 0,
+    "difficulty_col": 0,
+    "score": 100,
+    "gauge_weight": 3,
+    "next_on_success": [
+     2,
+     3
+    ],
+    "entry_addr": "80056708"
+   },
+   "2": {
+    "addr": "80055A50",
+    "raw": "02 20 02 ff",
+    "len": 2,
+    "seq": "→ ○",
+    "ascii": "R O",
+    "id": 2,
+    "step_row": 1,
+    "difficulty_col": 1,
+    "score": 200,
+    "gauge_weight": 1,
+    "next_on_success": [
+     4,
+     5
+    ],
+    "entry_addr": "80056710"
+   },
+   "3": {
+    "addr": "80055C90",
+    "raw": "01 04 ff",
+    "len": 1,
+    "seq": "×",
+    "ascii": "X",
+    "id": 3,
+    "step_row": 1,
+    "difficulty_col": 0,
+    "score": 100,
+    "gauge_weight": 1,
+    "next_on_success": [
+     5,
+     6
+    ],
+    "entry_addr": "80056718"
+   },
+   "4": {
+    "addr": "80055A58",
+    "raw": "03 10 10 02 ff",
+    "len": 3,
+    "seq": "↑ ↑ ○",
+    "ascii": "U U O",
+    "id": 4,
+    "step_row": 2,
+    "difficulty_col": 2,
+    "score": 300,
+    "gauge_weight": 2,
+    "next_on_success": [
+     7,
+     8
+    ],
+    "entry_addr": "80056720"
+   },
+   "5": {
+    "addr": "80055A4C",
+    "raw": "02 80 02 ff",
+    "len": 2,
+    "seq": "← ○",
+    "ascii": "L O",
+    "id": 5,
+    "step_row": 2,
+    "difficulty_col": 1,
+    "score": 100,
+    "gauge_weight": 1,
+    "next_on_success": [
+     8,
+     9
+    ],
+    "entry_addr": "80056728"
+   },
+   "6": {
+    "addr": "80055C94",
+    "raw": "02 20 04 ff",
+    "len": 2,
+    "seq": "→ ×",
+    "ascii": "R X",
+    "id": 6,
+    "step_row": 2,
+    "difficulty_col": 0,
+    "score": 100,
+    "gauge_weight": 1,
+    "next_on_success": [
+     9,
+     10
+    ],
+    "entry_addr": "80056730"
+   },
+   "7": {
+    "addr": "80055A68",
+    "raw": "03 10 20 02 ff",
+    "len": 3,
+    "seq": "↑ → ○",
+    "ascii": "U R O",
+    "id": 7,
+    "step_row": 3,
+    "difficulty_col": 3,
+    "score": 400,
+    "gauge_weight": 2,
+    "next_on_success": [
+     11,
+     12
+    ],
+    "entry_addr": "80056738"
+   },
+   "8": {
+    "addr": "80055C28",
+    "raw": "03 10 10 04 ff",
+    "len": 3,
+    "seq": "↑ ↑ ×",
+    "ascii": "U U X",
+    "id": 8,
+    "step_row": 3,
+    "difficulty_col": 2,
+    "score": 300,
+    "gauge_weight": 2,
+    "next_on_success": [
+     12,
+     13
+    ],
+    "entry_addr": "80056740"
+   },
+   "9": {
+    "addr": "80055A48",
+    "raw": "02 40 02 ff",
+    "len": 2,
+    "seq": "↓ ○",
+    "ascii": "D O",
+    "id": 9,
+    "step_row": 3,
+    "difficulty_col": 1,
+    "score": 200,
+    "gauge_weight": 2,
+    "next_on_success": [
+     13,
+     14
+    ],
+    "entry_addr": "80056748"
+   },
+   "10": {
+    "addr": "80055C20",
+    "raw": "02 40 04 ff",
+    "len": 2,
+    "seq": "↓ ×",
+    "ascii": "D X",
+    "id": 10,
+    "step_row": 3,
+    "difficulty_col": 0,
+    "score": 100,
+    "gauge_weight": 1,
+    "next_on_success": [
+     14,
+     15
+    ],
+    "entry_addr": "80056750"
+   },
+   "11": {
+    "addr": "80055A98",
+    "raw": "04 10 10 10 02 ff",
+    "len": 4,
+    "seq": "↑ ↑ ↑ ○",
+    "ascii": "U U U O",
+    "id": 11,
+    "step_row": 4,
+    "difficulty_col": 4,
+    "score": 500,
+    "gauge_weight": 3,
+    "next_on_success": [
+     16,
+     17
+    ],
+    "entry_addr": "80056758"
+   },
+   "12": {
+    "addr": "80055A90",
+    "raw": "03 80 20 02 ff",
+    "len": 3,
+    "seq": "← → ○",
+    "ascii": "L R O",
+    "id": 12,
+    "step_row": 4,
+    "difficulty_col": 3,
+    "score": 400,
+    "gauge_weight": 2,
+    "next_on_success": [
+     17,
+     18
+    ],
+    "entry_addr": "80056760"
+   },
+   "13": {
+    "addr": "80055C48",
+    "raw": "03 80 20 04 ff",
+    "len": 3,
+    "seq": "← → ×",
+    "ascii": "L R X",
+    "id": 13,
+    "step_row": 4,
+    "difficulty_col": 2,
+    "score": 300,
+    "gauge_weight": 2,
+    "next_on_success": [
+     18,
+     19
+    ],
+    "entry_addr": "80056768"
+   },
+   "14": {
+    "addr": "80055A60",
+    "raw": "03 40 40 02 ff",
+    "len": 3,
+    "seq": "↓ ↓ ○",
+    "ascii": "D D O",
+    "id": 14,
+    "step_row": 4,
+    "difficulty_col": 1,
+    "score": 200,
+    "gauge_weight": 2,
+    "next_on_success": [
+     19,
+     20
+    ],
+    "entry_addr": "80056770"
+   },
+   "15": {
+    "addr": "80055C98",
+    "raw": "02 10 04 ff",
+    "len": 2,
+    "seq": "↑ ×",
+    "ascii": "U X",
+    "id": 15,
+    "step_row": 4,
+    "difficulty_col": 0,
+    "score": 100,
+    "gauge_weight": 1,
+    "next_on_success": [
+     20,
+     21
+    ],
+    "entry_addr": "80056778"
+   },
+   "16": {
+    "addr": "80055B08",
+    "raw": "05 10 40 80 20 02 ff",
+    "len": 5,
+    "seq": "↑ ↓ ← → ○",
+    "ascii": "U D L R O",
+    "id": 16,
+    "step_row": 5,
+    "difficulty_col": 5,
+    "score": 1000,
+    "gauge_weight": 3,
+    "next_on_success": [
+     22,
+     23
+    ],
+    "entry_addr": "80056780"
+   },
+   "17": {
+    "addr": "80055AA8",
+    "raw": "04 80 80 80 02 ff",
+    "len": 4,
+    "seq": "← ← ← ○",
+    "ascii": "L L L O",
+    "id": 17,
+    "step_row": 5,
+    "difficulty_col": 4,
+    "score": 900,
+    "gauge_weight": 3,
+    "next_on_success": [
+     23,
+     24
+    ],
+    "entry_addr": "80056788"
+   },
+   "18": {
+    "addr": "80055AB0",
+    "raw": "04 40 40 40 02 ff",
+    "len": 4,
+    "seq": "↓ ↓ ↓ ○",
+    "ascii": "D D D O",
+    "id": 18,
+    "step_row": 5,
+    "difficulty_col": 3,
+    "score": 600,
+    "gauge_weight": 3,
+    "next_on_success": [
+     24,
+     25
+    ],
+    "entry_addr": "80056790"
+   },
+   "19": {
+    "addr": "80055C40",
+    "raw": "03 40 20 04 ff",
+    "len": 3,
+    "seq": "↓ → ×",
+    "ascii": "D R X",
+    "id": 19,
+    "step_row": 5,
+    "difficulty_col": 2,
+    "score": 300,
+    "gauge_weight": 2,
+    "next_on_success": [
+     25,
+     26
+    ],
+    "entry_addr": "80056798"
+   },
+   "20": {
+    "addr": "80055A80",
+    "raw": "03 20 20 02 ff",
+    "len": 3,
+    "seq": "→ → ○",
+    "ascii": "R R O",
+    "id": 20,
+    "step_row": 5,
+    "difficulty_col": 1,
+    "score": 200,
+    "gauge_weight": 2,
+    "next_on_success": [
+     26,
+     27
+    ],
+    "entry_addr": "800567A0"
+   },
+   "21": {
+    "addr": "80055C58",
+    "raw": "03 20 20 04 ff",
+    "len": 3,
+    "seq": "→ → ×",
+    "ascii": "R R X",
+    "id": 21,
+    "step_row": 5,
+    "difficulty_col": 0,
+    "score": 100,
+    "gauge_weight": 1,
+    "next_on_success": [
+     27,
+     28
+    ],
+    "entry_addr": "800567A8"
+   },
+   "22": {
+    "addr": "80055B10",
+    "raw": "06 40 40 20 80 80 02 ff",
+    "len": 6,
+    "seq": "↓ ↓ → ← ← ○",
+    "ascii": "D D R L L O",
+    "id": 22,
+    "step_row": 6,
+    "difficulty_col": 6,
+    "score": 1100,
+    "gauge_weight": 4,
+    "next_on_success": [
+     29
+    ],
+    "entry_addr": "800567B0"
+   },
+   "23": {
+    "addr": "80055AF0",
+    "raw": "05 40 10 40 10 02 ff",
+    "len": 5,
+    "seq": "↓ ↑ ↓ ↑ ○",
+    "ascii": "D U D U O",
+    "id": 23,
+    "step_row": 6,
+    "difficulty_col": 5,
+    "score": 1000,
+    "gauge_weight": 3,
+    "next_on_success": [
+     30
+    ],
+    "entry_addr": "800567B8"
+   },
+   "24": {
+    "addr": "80055AE8",
+    "raw": "04 20 10 20 02 ff",
+    "len": 4,
+    "seq": "→ ↑ → ○",
+    "ascii": "R U R O",
+    "id": 24,
+    "step_row": 6,
+    "difficulty_col": 4,
+    "score": 900,
+    "gauge_weight": 3,
+    "next_on_success": [
+     31
+    ],
+    "entry_addr": "800567C0"
+   },
+   "25": {
+    "addr": "80055AD0",
+    "raw": "04 40 10 40 02 ff",
+    "len": 4,
+    "seq": "↓ ↑ ↓ ○",
+    "ascii": "D U D O",
+    "id": 25,
+    "step_row": 6,
+    "difficulty_col": 3,
+    "score": 700,
+    "gauge_weight": 3,
+    "next_on_success": [
+     32
+    ],
+    "entry_addr": "800567C8"
+   },
+   "26": {
+    "addr": "80055C70",
+    "raw": "04 40 40 40 04 ff",
+    "len": 4,
+    "seq": "↓ ↓ ↓ ×",
+    "ascii": "D D D X",
+    "id": 26,
+    "step_row": 6,
+    "difficulty_col": 2,
+    "score": 400,
+    "gauge_weight": 3,
+    "next_on_success": [
+     33
+    ],
+    "entry_addr": "800567D0"
+   },
+   "27": {
+    "addr": "80055A70",
+    "raw": "03 80 80 02 ff",
+    "len": 3,
+    "seq": "← ← ○",
+    "ascii": "L L O",
+    "id": 27,
+    "step_row": 6,
+    "difficulty_col": 1,
+    "score": 300,
+    "gauge_weight": 2,
+    "next_on_success": [
+     34
+    ],
+    "entry_addr": "800567D8"
+   },
+   "28": {
+    "addr": "80055C30",
+    "raw": "03 40 40 04 ff",
+    "len": 3,
+    "seq": "↓ ↓ ×",
+    "ascii": "D D X",
+    "id": 28,
+    "step_row": 6,
+    "difficulty_col": 0,
+    "score": 200,
+    "gauge_weight": 1,
+    "next_on_success": [
+     35
+    ],
+    "entry_addr": "800567E0"
+   },
+   "29": {
+    "addr": "80055C9C",
+    "raw": "06 40 80 20 10 80 04 ff",
+    "len": 6,
+    "seq": "↓ ← → ↑ ← ×",
+    "ascii": "D L R U L X",
+    "id": 29,
+    "step_row": 7,
+    "difficulty_col": 6,
+    "score": 1251,
+    "gauge_weight": 4,
+    "next_on_success": [
+     1
+    ],
+    "entry_addr": "800567E8"
+   },
+   "30": {
+    "addr": "80055B18",
+    "raw": "06 80 80 10 20 20 02 ff",
+    "len": 6,
+    "seq": "← ← ↑ → → ○",
+    "ascii": "L L U R R O",
+    "id": 30,
+    "step_row": 7,
+    "difficulty_col": 5,
+    "score": 1100,
+    "gauge_weight": 4,
+    "next_on_success": [
+     1
+    ],
+    "entry_addr": "800567F0"
+   },
+   "31": {
+    "addr": "80055AF8",
+    "raw": "05 10 40 10 40 02 ff",
+    "len": 5,
+    "seq": "↑ ↓ ↑ ↓ ○",
+    "ascii": "U D U D O",
+    "id": 31,
+    "step_row": 7,
+    "difficulty_col": 4,
+    "score": 1100,
+    "gauge_weight": 4,
+    "next_on_success": [
+     1
+    ],
+    "entry_addr": "800567F8"
+   },
+   "32": {
+    "addr": "80055AC8",
+    "raw": "04 80 20 80 02 ff",
+    "len": 4,
+    "seq": "← → ← ○",
+    "ascii": "L R L O",
+    "id": 32,
+    "step_row": 7,
+    "difficulty_col": 3,
+    "score": 1000,
+    "gauge_weight": 3,
+    "next_on_success": [
+     1
+    ],
+    "entry_addr": "80056800"
+   },
+   "33": {
+    "addr": "80055C78",
+    "raw": "04 10 40 10 04 ff",
+    "len": 4,
+    "seq": "↑ ↓ ↑ ×",
+    "ascii": "U D U X",
+    "id": 33,
+    "step_row": 7,
+    "difficulty_col": 2,
+    "score": 700,
+    "gauge_weight": 3,
+    "next_on_success": [
+     1
+    ],
+    "entry_addr": "80056808"
+   },
+   "34": {
+    "addr": "80055AA0",
+    "raw": "04 20 20 20 02 ff",
+    "len": 4,
+    "seq": "→ → → ○",
+    "ascii": "R R R O",
+    "id": 34,
+    "step_row": 7,
+    "difficulty_col": 1,
+    "score": 500,
+    "gauge_weight": 3,
+    "next_on_success": [
+     1
+    ],
+    "entry_addr": "80056810"
+   },
+   "35": {
+    "addr": "80055C38",
+    "raw": "03 10 20 04 ff",
+    "len": 3,
+    "seq": "↑ → ×",
+    "ascii": "U R X",
+    "id": 35,
+    "step_row": 7,
+    "difficulty_col": 0,
+    "score": 300,
+    "gauge_weight": 1,
+    "next_on_success": [
+     1
+    ],
+    "entry_addr": "80056818"
+   }
+  },
+  "match_table_80055F00": {
+   "slot6_mask4": [
+    {
+     "addr": "80055D6C",
+     "raw": "03 04 04 04 ff",
+     "len": 3,
+     "seq": "× × ×",
+     "ascii": "X X X",
+     "result": -1
+    },
+    {
+     "addr": "80055C9C",
+     "raw": "06 40 80 20 10 80 04 ff",
+     "len": 6,
+     "seq": "↓ ← → ↑ ← ×",
+     "ascii": "D L R U L X",
+     "result": 29
+    },
+    {
+     "addr": "80055C70",
+     "raw": "04 40 40 40 04 ff",
+     "len": 4,
+     "seq": "↓ ↓ ↓ ×",
+     "ascii": "D D D X",
+     "result": 26
+    },
+    {
+     "addr": "80055C78",
+     "raw": "04 10 40 10 04 ff",
+     "len": 4,
+     "seq": "↑ ↓ ↑ ×",
+     "ascii": "U D U X",
+     "result": 33
+    },
+    {
+     "addr": "80055C58",
+     "raw": "03 20 20 04 ff",
+     "len": 3,
+     "seq": "→ → ×",
+     "ascii": "R R X",
+     "result": 21
+    },
+    {
+     "addr": "80055C28",
+     "raw": "03 10 10 04 ff",
+     "len": 3,
+     "seq": "↑ ↑ ×",
+     "ascii": "U U X",
+     "result": 8
+    },
+    {
+     "addr": "80055C48",
+     "raw": "03 80 20 04 ff",
+     "len": 3,
+     "seq": "← → ×",
+     "ascii": "L R X",
+     "result": 13
+    },
+    {
+     "addr": "80055C40",
+     "raw": "03 40 20 04 ff",
+     "len": 3,
+     "seq": "↓ → ×",
+     "ascii": "D R X",
+     "result": 19
+    },
+    {
+     "addr": "80055C38",
+     "raw": "03 10 20 04 ff",
+     "len": 3,
+     "seq": "↑ → ×",
+     "ascii": "U R X",
+     "result": 35
+    },
+    {
+     "addr": "80055C30",
+     "raw": "03 40 40 04 ff",
+     "len": 3,
+     "seq": "↓ ↓ ×",
+     "ascii": "D D X",
+     "result": 28
+    },
+    {
+     "addr": "80055C20",
+     "raw": "02 40 04 ff",
+     "len": 2,
+     "seq": "↓ ×",
+     "ascii": "D X",
+     "result": 10
+    },
+    {
+     "addr": "80055C98",
+     "raw": "02 10 04 ff",
+     "len": 2,
+     "seq": "↑ ×",
+     "ascii": "U X",
+     "result": 15
+    },
+    {
+     "addr": "80055C94",
+     "raw": "02 20 04 ff",
+     "len": 2,
+     "seq": "→ ×",
+     "ascii": "R X",
+     "result": 6
+    },
+    {
+     "addr": "80055C90",
+     "raw": "01 04 ff",
+     "len": 1,
+     "seq": "×",
+     "ascii": "X",
+     "result": 3
+    }
+   ],
+   "slot7_mask1": [
+    {
+     "addr": "80055D84",
+     "raw": "04 01 01 01 01 ff",
+     "len": 4,
+     "seq": "△ △ △ △",
+     "ascii": "Tri Tri Tri Tri",
+     "result": -1
+    },
+    {
+     "addr": "80055D80",
+     "raw": "01 01 ff",
+     "len": 1,
+     "seq": "△",
+     "ascii": "Tri",
+     "result": 110
+    }
+   ],
+   "slot8_mask8": [
+    {
+     "addr": "80055D90",
+     "raw": "03 08 08 08 ff",
+     "len": 3,
+     "seq": "□ □ □",
+     "ascii": "Sq Sq Sq",
+     "result": -1
+    },
+    {
+     "addr": "80055D8C",
+     "raw": "01 08 ff",
+     "len": 1,
+     "seq": "□",
+     "ascii": "Sq",
+     "result": 170
+    }
+   ],
+   "slot9_mask2": [
+    {
+     "addr": "80055C18",
+     "raw": "03 02 02 02 ff",
+     "len": 3,
+     "seq": "○ ○ ○",
+     "ascii": "O O O",
+     "result": -1
+    },
+    {
+     "addr": "80055B10",
+     "raw": "06 40 40 20 80 80 02 ff",
+     "len": 6,
+     "seq": "↓ ↓ → ← ← ○",
+     "ascii": "D D R L L O",
+     "result": 22
+    },
+    {
+     "addr": "80055B18",
+     "raw": "06 80 80 10 20 20 02 ff",
+     "len": 6,
+     "seq": "← ← ↑ → → ○",
+     "ascii": "L L U R R O",
+     "result": 30
+    },
+    {
+     "addr": "80055AF8",
+     "raw": "05 10 40 10 40 02 ff",
+     "len": 5,
+     "seq": "↑ ↓ ↑ ↓ ○",
+     "ascii": "U D U D O",
+     "result": 31
+    },
+    {
+     "addr": "80055B08",
+     "raw": "05 10 40 80 20 02 ff",
+     "len": 5,
+     "seq": "↑ ↓ ← → ○",
+     "ascii": "U D L R O",
+     "result": 16
+    },
+    {
+     "addr": "80055AC8",
+     "raw": "04 80 20 80 02 ff",
+     "len": 4,
+     "seq": "← → ← ○",
+     "ascii": "L R L O",
+     "result": 32
+    },
+    {
+     "addr": "80055AA0",
+     "raw": "04 20 20 20 02 ff",
+     "len": 4,
+     "seq": "→ → → ○",
+     "ascii": "R R R O",
+     "result": 34
+    },
+    {
+     "addr": "80055AE8",
+     "raw": "04 20 10 20 02 ff",
+     "len": 4,
+     "seq": "→ ↑ → ○",
+     "ascii": "R U R O",
+     "result": 24
+    },
+    {
+     "addr": "80055A98",
+     "raw": "04 10 10 10 02 ff",
+     "len": 4,
+     "seq": "↑ ↑ ↑ ○",
+     "ascii": "U U U O",
+     "result": 11
+    },
+    {
+     "addr": "80055AA8",
+     "raw": "04 80 80 80 02 ff",
+     "len": 4,
+     "seq": "← ← ← ○",
+     "ascii": "L L L O",
+     "result": 17
+    },
+    {
+     "addr": "80055AB0",
+     "raw": "04 40 40 40 02 ff",
+     "len": 4,
+     "seq": "↓ ↓ ↓ ○",
+     "ascii": "D D D O",
+     "result": 18
+    },
+    {
+     "addr": "80055AF0",
+     "raw": "05 40 10 40 10 02 ff",
+     "len": 5,
+     "seq": "↓ ↑ ↓ ↑ ○",
+     "ascii": "D U D U O",
+     "result": 23
+    },
+    {
+     "addr": "80055AD0",
+     "raw": "04 40 10 40 02 ff",
+     "len": 4,
+     "seq": "↓ ↑ ↓ ○",
+     "ascii": "D U D O",
+     "result": 25
+    },
+    {
+     "addr": "80055A60",
+     "raw": "03 40 40 02 ff",
+     "len": 3,
+     "seq": "↓ ↓ ○",
+     "ascii": "D D O",
+     "result": 14
+    },
+    {
+     "addr": "80055A80",
+     "raw": "03 20 20 02 ff",
+     "len": 3,
+     "seq": "→ → ○",
+     "ascii": "R R O",
+     "result": 20
+    },
+    {
+     "addr": "80055A90",
+     "raw": "03 80 20 02 ff",
+     "len": 3,
+     "seq": "← → ○",
+     "ascii": "L R O",
+     "result": 12
+    },
+    {
+     "addr": "80055A58",
+     "raw": "03 10 10 02 ff",
+     "len": 3,
+     "seq": "↑ ↑ ○",
+     "ascii": "U U O",
+     "result": 4
+    },
+    {
+     "addr": "80055A68",
+     "raw": "03 10 20 02 ff",
+     "len": 3,
+     "seq": "↑ → ○",
+     "ascii": "U R O",
+     "result": 7
+    },
+    {
+     "addr": "80055A70",
+     "raw": "03 80 80 02 ff",
+     "len": 3,
+     "seq": "← ← ○",
+     "ascii": "L L O",
+     "result": 27
+    },
+    {
+     "addr": "80055A48",
+     "raw": "02 40 02 ff",
+     "len": 2,
+     "seq": "↓ ○",
+     "ascii": "D O",
+     "result": 9
+    },
+    {
+     "addr": "80055A4C",
+     "raw": "02 80 02 ff",
+     "len": 2,
+     "seq": "← ○",
+     "ascii": "L O",
+     "result": 5
+    },
+    {
+     "addr": "80055A50",
+     "raw": "02 20 02 ff",
+     "len": 2,
+     "seq": "→ ○",
+     "ascii": "R O",
+     "result": 2
+    },
+    {
+     "addr": "80055A44",
+     "raw": "01 02 ff",
+     "len": 1,
+     "seq": "○",
+     "ascii": "O",
+     "result": 1
+    }
+   ]
+  }
+ },
+ "solo_sections_character_specific": {
+  "note": "used only in chart type 1/2 sections (owner = P1/P2); 3 chains of 4 performed in order (x0->x1->x2->x3); a chain can only be started at step 0. result id = (5+chain)*10+step.",
+  "table_80056D10_entry": "80056D18",
+  "table": "800568E0",
+  "moves": [
+   {
+    "addr": "80055AB8",
+    "raw": "04 10 40 10 02 ff",
+    "len": 4,
+    "seq": "↑ ↓ ↑ ○",
+    "ascii": "U D U O",
+    "result_id": 50,
+    "chain": 0,
+    "step": 0,
+    "score": 50,
+    "type_lo": 10,
+    "entry_addr": "800568E0"
+   },
+   {
+    "addr": "80055CD4",
+    "raw": "04 20 80 20 04 ff",
+    "len": 4,
+    "seq": "→ ← → ×",
+    "ascii": "R L R X",
+    "result_id": 51,
+    "chain": 0,
+    "step": 1,
+    "score": 100,
+    "type_lo": 10,
+    "entry_addr": "800568E8"
+   },
+   {
+    "addr": "80055B68",
+    "raw": "04 40 80 10 02 ff",
+    "len": 4,
+    "seq": "↓ ← ↑ ○",
+    "ascii": "D L U O",
+    "result_id": 52,
+    "chain": 0,
+    "step": 2,
+    "score": 2000,
+    "type_lo": 15,
+    "entry_addr": "800568F0"
+   },
+   {
+    "addr": "80055CDC",
+    "raw": "04 10 20 40 04 ff",
+    "len": 4,
+    "seq": "↑ → ↓ ×",
+    "ascii": "U R D X",
+    "result_id": 53,
+    "chain": 0,
+    "step": 3,
+    "score": 2500,
+    "type_lo": 15,
+    "entry_addr": "800568F8"
+   },
+   {
+    "addr": "80055A58",
+    "raw": "03 10 10 02 ff",
+    "len": 3,
+    "seq": "↑ ↑ ○",
+    "ascii": "U U O",
+    "result_id": 60,
+    "chain": 1,
+    "step": 0,
+    "score": 300,
+    "type_lo": 9,
+    "entry_addr": "80056900"
+   },
+   {
+    "addr": "80055A88",
+    "raw": "03 20 80 02 ff",
+    "len": 3,
+    "seq": "→ ← ○",
+    "ascii": "R L O",
+    "result_id": 61,
+    "chain": 1,
+    "step": 1,
+    "score": 600,
+    "type_lo": 9,
+    "entry_addr": "80056908"
+   },
+   {
+    "addr": "80055AB0",
+    "raw": "04 40 40 40 02 ff",
+    "len": 4,
+    "seq": "↓ ↓ ↓ ○",
+    "ascii": "D D D O",
+    "result_id": 62,
+    "chain": 1,
+    "step": 2,
+    "score": 900,
+    "type_lo": 10,
+    "entry_addr": "80056910"
+   },
+   {
+    "addr": "80055CCC",
+    "raw": "04 10 10 40 04 ff",
+    "len": 4,
+    "seq": "↑ ↑ ↓ ×",
+    "ascii": "U U D X",
+    "result_id": 63,
+    "chain": 1,
+    "step": 3,
+    "score": 1200,
+    "type_lo": 10,
+    "entry_addr": "80056918"
+   },
+   {
+    "addr": "80055C24",
+    "raw": "02 80 04 ff",
+    "len": 2,
+    "seq": "← ×",
+    "ascii": "L X",
+    "result_id": 70,
+    "chain": 2,
+    "step": 0,
+    "score": 100,
+    "type_lo": 8,
+    "entry_addr": "80056920"
+   },
+   {
+    "addr": "80055C58",
+    "raw": "03 20 20 04 ff",
+    "len": 3,
+    "seq": "→ → ×",
+    "ascii": "R R X",
+    "result_id": 71,
+    "chain": 2,
+    "step": 1,
+    "score": 300,
+    "type_lo": 8,
+    "entry_addr": "80056928"
+   },
+   {
+    "addr": "80055C38",
+    "raw": "03 10 20 04 ff",
+    "len": 3,
+    "seq": "↑ → ×",
+    "ascii": "U R X",
+    "result_id": 72,
+    "chain": 2,
+    "step": 2,
+    "score": 500,
+    "type_lo": 9,
+    "entry_addr": "80056930"
+   },
+   {
+    "addr": "80055C48",
+    "raw": "03 80 20 04 ff",
+    "len": 3,
+    "seq": "← → ×",
+    "ascii": "L R X",
+    "result_id": 73,
+    "chain": 2,
+    "step": 3,
+    "score": 700,
+    "type_lo": 9,
+    "entry_addr": "80056938"
+   }
+  ],
+  "match_table_80056CD8_entry": "800560F8",
+  "match_table": {
+   "slot6_mask4": [
+    {
+     "addr": "80055D6C",
+     "raw": "03 04 04 04 ff",
+     "len": 3,
+     "seq": "× × ×",
+     "ascii": "X X X",
+     "result": -1
+    },
+    {
+     "addr": "80055CD4",
+     "raw": "04 20 80 20 04 ff",
+     "len": 4,
+     "seq": "→ ← → ×",
+     "ascii": "R L R X",
+     "result": 51
+    },
+    {
+     "addr": "80055CDC",
+     "raw": "04 10 20 40 04 ff",
+     "len": 4,
+     "seq": "↑ → ↓ ×",
+     "ascii": "U R D X",
+     "result": 53
+    },
+    {
+     "addr": "80055CCC",
+     "raw": "04 10 10 40 04 ff",
+     "len": 4,
+     "seq": "↑ ↑ ↓ ×",
+     "ascii": "U U D X",
+     "result": 63
+    },
+    {
+     "addr": "80055C58",
+     "raw": "03 20 20 04 ff",
+     "len": 3,
+     "seq": "→ → ×",
+     "ascii": "R R X",
+     "result": 71
+    },
+    {
+     "addr": "80055C38",
+     "raw": "03 10 20 04 ff",
+     "len": 3,
+     "seq": "↑ → ×",
+     "ascii": "U R X",
+     "result": 72
+    },
+    {
+     "addr": "80055C48",
+     "raw": "03 80 20 04 ff",
+     "len": 3,
+     "seq": "← → ×",
+     "ascii": "L R X",
+     "result": 73
+    },
+    {
+     "addr": "80055C24",
+     "raw": "02 80 04 ff",
+     "len": 2,
+     "seq": "← ×",
+     "ascii": "L X",
+     "result": 70
+    }
+   ],
+   "slot9_mask2": [
+    {
+     "addr": "80055C18",
+     "raw": "03 02 02 02 ff",
+     "len": 3,
+     "seq": "○ ○ ○",
+     "ascii": "O O O",
+     "result": -1
+    },
+    {
+     "addr": "80055AB8",
+     "raw": "04 10 40 10 02 ff",
+     "len": 4,
+     "seq": "↑ ↓ ↑ ○",
+     "ascii": "U D U O",
+     "result": 50
+    },
+    {
+     "addr": "80055B68",
+     "raw": "04 40 80 10 02 ff",
+     "len": 4,
+     "seq": "↓ ← ↑ ○",
+     "ascii": "D L U O",
+     "result": 52
+    },
+    {
+     "addr": "80055AB0",
+     "raw": "04 40 40 40 02 ff",
+     "len": 4,
+     "seq": "↓ ↓ ↓ ○",
+     "ascii": "D D D O",
+     "result": 62
+    },
+    {
+     "addr": "80055A58",
+     "raw": "03 10 10 02 ff",
+     "len": 3,
+     "seq": "↑ ↑ ○",
+     "ascii": "U U O",
+     "result": 60
+    },
+    {
+     "addr": "80055A88",
+     "raw": "03 20 80 02 ff",
+     "len": 3,
+     "seq": "→ ← ○",
+     "ascii": "R L O",
+     "result": 61
+    }
+   ]
+  }
+ },
+ "mode_variants": "none found: matcher 0x8002A048 only uses 0x80056CA0 (14x the same shared table 0x80055F00) and 0x80056CD8 (per char). No EASY/MIX equivalent of BAG2 cfg."
+}
