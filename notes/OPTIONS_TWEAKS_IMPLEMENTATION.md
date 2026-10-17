@@ -14,6 +14,9 @@ longer matches the menu.
   in the VIBRATION ON/OFF style (same frame routine and size); Up/Down choose, X confirms,
   Triangle cancels. The choice changes which theme plays everywhere (stages, Dance View,
   BGM TEST) and is saved with the normal memory-card save.
+- TWEAKS > RANDOM RIVALS / SECRET RIVALS: ON/OFF boxes (bits 0x10 / 0x20 of `0x8004F687`)
+  that shuffle the 1P campaign opponents; see `RANDOM_OPPONENTS_RESEARCH.md`. The value column
+  moved from x 260 to 312 for these longer labels.
 - DEBUG > STAGE SELECT (Robo-Z / Pander) as before.
 - DEBUG > ENDING VIEWER opens the normal 1P character select; the chosen character's
   ending plays instead of the first stage. Backing out to the title cancels it.
