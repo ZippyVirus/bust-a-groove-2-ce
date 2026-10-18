@@ -9,13 +9,14 @@ Tool: `tools/bag2_model_edit.py`. Format background: `MODEL_FORMAT.md`. First ta
    ```
    python tools/bag2_model_edit.py export 195 BAG2_build/model_edit/bio_alt_costume_195.glb
    ```
-2. The modeller opens it in Blender (File > Import > glTF 2.0), then joins the faces with
-   `tools/blender/bag2_merge_by_bone.py` (Scripting workspace > Open > Run Script, mesh selected), edits, and
-   exports it back as a `.glb` (see "Exporting from Blender").
-   glTF stores a separate vertex wherever UV, normal or material change, so without the script many faces are
-   loose along UV seams. The script merges co-located vertices **only inside one bone**, so overlapping parts of
-   different bones (alternate hands, props) stay apart; UVs, materials and normals are kept. Do not use plain
-   Merge by Distance across the whole mesh.
+2. The modeller opens it in Blender (File > Import > glTF 2.0), joins the faces (Edit Mode, select all,
+   Mesh > Clean Up > Merge by Distance, default distance), edits, and exports it back as a `.glb` (see "Exporting
+   from Blender").
+   glTF stores a separate vertex wherever UV, normal or material change, so after import many faces are loose along
+   UV seams. Merging is safe when no two bones have vertices in the same place; `export` checks this and says so
+   (true for Bi-O: 3138 -> 1087 vertices, the game's own count). If it warns, merge per bone instead
+   (`tools/blender/bag2_merge_by_bone.py`). Blender's import option "Merge Vertices" is also safe but only joins
+   part of the seams (1512 vertices on Bi-O).
 3. Check it. This writes nothing; it reports what changed and the memory budget, or why it was refused:
    ```
    python tools/bag2_model_edit.py check 195 path/to/edited.glb
@@ -138,7 +139,8 @@ embedded (PNG / Automatic). Animation export can be off.
 - After the winding fix: Blender 5.2.2 shows all 294 head faces with the imported normals agreeing with the face
   orientation (274 facing away from the head centre; the rest are concave spots). Round trip still a no-op; the
   edited head renders lit in game.
-- Merge script in Blender 5.2.2: 3138 -> 1087 vertices (= the game's vertex count), all 2174 faces keep material,
+- Merge by Distance on the whole mesh (Blender 5.2.2, default 0.0001): 3138 -> 1087 vertices, every vertex in one
+  bone, still a no-op import. Merge script: 3138 -> 1087 vertices (= the game's vertex count), all 2174 faces keep material,
   UVs and bone; normals within 1e-4; merged file still a no-op import.
 - Palette edits (palette 1, all 12,873 shown pixels repainted): with 3 or 8 new colours every palette is exact;
   with 20, 752 pixels of palette 1 get the nearest colour (reported) and the other palettes stay exact.

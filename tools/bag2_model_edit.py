@@ -409,6 +409,23 @@ def write_glb(cos, path, tris):
     write_container(path, gltf, bin_)
 
 
+def merge_clashes(cos, dist=0.0001):
+    """Vertex positions of different bones closer than Blender's default Merge by Distance (0.0001 units)."""
+    pts = defaultdict(set)
+    for f in cos.faces:
+        for p, j, li, uv in f['corners']:
+            pts[tuple(np.array(p) / SCALE)].add(j)
+    keys = list(pts)
+    P = np.array(keys)
+    out = []
+    for k, p in enumerate(P):
+        near = np.nonzero(np.abs(P - p).max(1) < dist)[0]
+        bones = set().union(*(pts[keys[q]] for q in near))
+        if len(bones) > 1:
+            out.append(keys[k])
+    return out
+
+
 def joint_name(cos, i):
     t = cos.nodes[i]['type']
     what = {0: 'bone', 1: 'mesh', 2: 'mesh', 3: 'small', 4: 'shadow'}.get(t, 'node')
@@ -1161,6 +1178,10 @@ def main():
         n = export(cos, a.glb)
         print(f'{a.glb}: {len(cos.nodes)} bones, {len(cos.faces)} polygons ({n} triangles), '
               f'{len(cos.tims)} texture pages')
+        clash = merge_clashes(cos)
+        print('Merge by Distance (0.0001) on the whole mesh is safe: no two bones have vertices that close'
+              if not clash else f'WARNING: {len(clash)} places have vertices of different bones within 0.0001 '
+              'Blender units; merge per vertex group (tools/blender/bag2_merge_by_bone.py), not on the whole mesh')
         return
     log = []
     try:
