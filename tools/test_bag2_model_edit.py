@@ -93,6 +93,46 @@ class ModelEditTest(unittest.TestCase):
         self.assertEqual(missing, [])
         self.assertTrue(any('+' in line and 'memory P1' in line for line in log))
 
+    def _palette_check(self, n_colours):
+        """Paint palette 1's used pixels in bands of n new colours; return (log, wrong pixels per palette)."""
+        import io
+        from PIL import Image, ImageDraw
+        G = E.G
+        cos = self.cos
+        orig = lambda r: np.array(Image.open(io.BytesIO(G.tim_png(cos.tims[0], r, False))).convert('RGBA'))
+        masks = {}
+        for row in range(cos.tims[0]['clut'].shape[0]):
+            m = Image.new('1', (256, 256))
+            for f in cos.faces:
+                if f['mat'] in (f'tex_s0_p{row}', f'dtex_s0_p{row}'):
+                    ImageDraw.Draw(m).polygon([c[3] for c in f['corners']], fill=1, outline=1)
+            masks[row] = np.array(m)
+        img = orig(1).copy()
+        cols = np.random.default_rng(1).integers(0, 256, (n_colours, 3))
+        for y, x in zip(*np.nonzero(masks[1] & (img[..., 3] > 0))):
+            img[y, x] = list(cols[(y // 8) % n_colours]) + [255]
+        log = []
+        idx, pal = E.encode_textures(cos, {(0, 1, False): img}, cos.faces, log)[0]
+        tim = dict(cos.tims[0], idx=idx, clut=pal)
+        wrong = []
+        for row, m in masks.items():
+            want = img if row == 1 else orig(row)
+            got = np.array(Image.open(io.BytesIO(G.tim_png(tim, row, False))).convert('RGBA'))
+            wrong.append(int(((np.abs(want.astype(int) - got.astype(int)).max(-1) > 8) & m).sum()))
+        return log, wrong
+
+    def test_palette_edit_exact(self):
+        """8 new colours in one palette: that palette shows them exactly, every other palette is unchanged."""
+        log, wrong = self._palette_check(8)
+        self.assertEqual(wrong, [0] * len(wrong), log)
+
+    def test_palette_edit_over_16(self):
+        """20 colours cannot fit 16 entries: the excess is reported and only the edited palette is affected."""
+        log, wrong = self._palette_check(20)
+        self.assertIn('WARNING', log[0])
+        self.assertGreater(wrong[1], 0)
+        self.assertEqual(sum(wrong) - wrong[1], 0)
+
     def test_budget_refusal(self):
         """Duplicating the whole mesh cannot fit the per-player memory slot."""
         js, bin_ = load_glb(self.orig)

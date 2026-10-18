@@ -22,7 +22,6 @@ The modeller's rules are in docs/MODEL_EDITING.md. Format: docs/MODEL_FORMAT.md.
 import argparse
 import io
 import json
-import math
 import os
 import re
 import struct
@@ -1027,73 +1026,76 @@ def encode_textures(cos, images, faces, log):
             ys, xs = np.nonzero(np.array(mask))
             for y, x in zip(ys, xs):
                 sig.setdefault((y, x), {})[row] = c15(img[y, x], semi)
-        idx = tim['idx'].copy()
-        pal = tim['clut'].copy()
-        keys = list(sig)
-        tuples = [tuple(sorted(sig[k].items())) for k in keys]
-        uniq = sorted(set(tuples), key=lambda t: -tuples.count(t))
-        if len(uniq) <= 16:
-            centers = uniq
-            assign = {t: i for i, t in enumerate(uniq)}
-            err = 0
-        else:
-            centers, assign, err = cluster(uniq, tuples)
-        for k, t in zip(keys, tuples):
-            idx[k] = assign[t]
-        for ci, ctr in enumerate(centers):
-            for row, c in dict(ctr).items():
-                pal[row, ci] = c
-        log.append(f'texture page {slot}: re-encoded ({len(uniq)} colour combinations'
-                   + (f', reduced to 16; mean error {err:.1f}/31 per channel)' if len(uniq) > 16 else ')'))
+        semi_rows = {row for (row, semi) in cover if semi}
+        idx, pal, report = assign_indices(tim['idx'], tim['clut'], sig, semi_rows)
+        log.append(f'texture page {slot}: re-encoded; {report}')
         out[slot] = (idx, pal)
     return out
 
 
-def cluster(uniq, tuples):
-    """k-means (k = 16) over texels whose colour is known in one or more palette rows."""
-    from collections import Counter
-    cnt = Counter(tuples)
-    def rgb(c):
-        return np.array([c & 31, (c >> 5) & 31, (c >> 10) & 31], float)
-    def dist(t, ctr):
-        d = 0.0
-        cd = dict(ctr)
-        for row, c in t:
-            o = cd.get(row)
-            if o is None:
-                continue
-            if (c == 0) != (o == 0) or (c >> 15) != (o >> 15):
-                d += 1e6
-            else:
-                d += float(((rgb(c) - rgb(o)) ** 2).sum())
-        return d
-    centers = [dict(t) for t in uniq[:16]]
-    for _ in range(12):
-        assign = {t: min(range(16), key=lambda k: dist(t, centers[k])) for t in uniq}
-        new = []
-        for k in range(16):
-            members = [t for t in uniq if assign[t] == k]
-            if not members:
-                new.append(centers[k])
-                continue
-            rows = defaultdict(list)
-            for t in members:
-                for row, c in t:
-                    rows[row] += [c] * cnt[t]
-            ctr = {}
-            for row, cs in rows.items():
-                if any(c == 0 for c in cs) and sum(c == 0 for c in cs) * 2 >= len(cs):
-                    ctr[row] = 0
-                    continue
-                cs = [c for c in cs if c]
-                m = np.mean([rgb(c) for c in cs], 0).round().astype(int)
-                v = int(m[0] | m[1] << 5 | m[2] << 10) | (0x8000 if np.mean([c >> 15 for c in cs]) >= .5 else 0)
-                ctr[row] = v if v else 0x8000
-            new.append(ctr)
-        centers = new
-    assign = {t: min(range(16), key=lambda k: dist(t, centers[k])) for t in uniq}
-    err = np.mean([math.sqrt(dist(t, centers[assign[t]]) / max(1, 3 * len(t))) for t in tuples])
-    return [tuple(sorted(c.items())) for c in centers], assign, err
+def same_colour(a, b, semi):
+    """Equal as drawn: for opaque palettes the STP bit (15) does not matter, but 0x0000 (not drawn) does."""
+    if semi:
+        return a == b
+    return (a == 0) == (b == 0) and (a & 0x7FFF) == (b & 0x7FFF)
+
+
+def colour_cost(a, b, semi):
+    if same_colour(a, b, semi):
+        return 0.0
+    if (a == 0) != (b == 0) or (semi and (a >> 15) != (b >> 15)):
+        return 1e6                                        # transparency must never change
+    ca = np.array([a & 31, (a >> 5) & 31, (a >> 10) & 31], float)
+    cb = np.array([b & 31, (b >> 5) & 31, (b >> 10) & 31], float)
+    return float(((ca - cb) ** 2).sum())
+
+
+def assign_indices(idx0, pal0, sig, semi_rows):
+    """A 4-bit page has ONE index per pixel; each palette row maps the 16 indices to its own colours.
+    sig: pixel (y, x) -> {palette row: wanted colour} for the rows whose faces cover that pixel.
+    Pixels whose wanted colours equal what they show today keep their index (so unedited palettes stay exact).
+    Every other pixel gets an index whose colour in each of its rows is either already the wanted colour or not
+    used by that row yet (so that palette entry can be set); its old index is tried first. Only when no index fits
+    is the nearest one used, and those pixels are counted."""
+    idx = idx0.copy()
+    pal = pal0.copy()
+    need = defaultdict(dict)                              # index -> row -> colour fixed by some pixel
+    changed = defaultdict(list)                           # signature -> pixels
+    for (y, x), want in sig.items():
+        k = int(idx0[y, x])
+        if all(same_colour(c, int(pal0[r, k]), r in semi_rows) for r, c in want.items()):
+            for r in want:
+                need[k][r] = int(pal0[r, k])
+        else:
+            changed[tuple(sorted(want.items()))].append((y, x))
+    approx = 0
+    for want_t, pixels in sorted(changed.items(), key=lambda kv: -len(kv[1])):
+        want = dict(want_t)
+        olds = [int(idx0[p]) for p in pixels]
+        prefer = max(set(olds), key=olds.count)
+        def fits(k):
+            return all(r not in need[k] or same_colour(need[k][r], c, r in semi_rows) for r, c in want.items())
+        cands = [k for k in range(16) if fits(k)]
+        if cands:
+            # old index first, then the index that already shows most of these colours
+            k = prefer if prefer in cands else max(cands, key=lambda k: sum(r in need[k] for r in want))
+        else:
+            k = min(range(16), key=lambda k: sum(colour_cost(need[k][r], c, r in semi_rows)
+                                                 for r, c in want.items() if r in need[k]))
+            approx += len(pixels)
+        for r, c in want.items():
+            need[k].setdefault(r, c)
+        for p in pixels:
+            idx[p] = k
+    for k, rows in need.items():
+        for r, c in rows.items():
+            pal[r, k] = c
+    n = sum(len(v) for v in changed.values())
+    report = f'{n} pixels changed'
+    if approx:
+        report += (f'; WARNING {approx} pixels got the nearest available colour instead: a palette can show at '
+                   'most 16 colours (fewer where palettes share pixels)')
+    return idx, pal, report
 
 
 def tim_bytes(orig, idx, pal):

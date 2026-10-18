@@ -9,8 +9,13 @@ Tool: `tools/bag2_model_edit.py`. Format background: `MODEL_FORMAT.md`. First ta
    ```
    python tools/bag2_model_edit.py export 195 BAG2_build/model_edit/bio_alt_costume_195.glb
    ```
-2. The modeller opens it in Blender (File > Import > glTF 2.0), edits, and exports it back as a `.glb`
-   (see "Exporting from Blender").
+2. The modeller opens it in Blender (File > Import > glTF 2.0), then joins the faces with
+   `tools/blender/bag2_merge_by_bone.py` (Scripting workspace > Open > Run Script, mesh selected), edits, and
+   exports it back as a `.glb` (see "Exporting from Blender").
+   glTF stores a separate vertex wherever UV, normal or material change, so without the script many faces are
+   loose along UV seams. The script merges co-located vertices **only inside one bone**, so overlapping parts of
+   different bones (alternate hands, props) stay apart; UVs, materials and normals are kept. Do not use plain
+   Merge by Distance across the whole mesh.
 3. Check it. This writes nothing; it reports what changed and the memory budget, or why it was refused:
    ```
    python tools/bag2_model_edit.py check 195 path/to/edited.glb
@@ -58,9 +63,15 @@ Tool: `tools/bag2_model_edit.py`. Format background: `MODEL_FORMAT.md`. First ta
   - `dtex_s0_p9`: a decal (texture over a base colour; transparent pixels show the colour);
   - `col`: untextured, coloured by vertex colour.
   New faces with a `dtex_` material are drawn as plain textured faces.
-- The page is **256 x 256** and has room for **16 colours per palette**. All `tex_s0_pN` images are the same page
-  shown with different palettes: painting a pixel in one image changes the pixel in every palette that uses it.
-  Paint each palette's area in few colours; the import re-fits each palette to 16 colours (and reports the error).
+- The page is **256 x 256**, 4-bit: one index (0-15) per pixel, and each palette (CLUT) gives those 16 indices
+  its own colours. All `tex_s0_pN` images are that one page shown through palette N.
+- **Edit the image of the palette you are working on and leave the others alone.** The import only looks at the
+  pixels each palette's faces actually show: pixels nobody shows are ignored, pixels you did not change keep their
+  index and colour in every palette, and changed pixels get an index that is free (or already the right colour) in
+  every palette showing them. Each palette can show **at most 16 colours**; beyond that the import uses the nearest
+  existing colour and warns with the number of pixels.
+- On Bi-O no pixel is shown by two palettes, so each palette's area can be repainted independently. If two
+  palettes did share pixels, those pixels would have to keep matching index positions in both.
 - No new images, no resizing, no UVs outside 0-1, no tiling. Pixels are opaque or fully transparent (alpha below
   25% = transparent).
 - Vertex colours: on `col` faces they are the face colour; on textured faces they tint the texture (white = none).
@@ -94,8 +105,12 @@ embedded (PNG / Automatic). Animation export can be off.
   quads (normals within about 14 degrees). Normal groups are rebuilt per (colour, normal); the model-wide normal
   indices of every later part are shifted to match. The bounding box of a rebuilt part is the axis-aligned box of its
   own and seam vertices.
-- Textures: only pages whose images changed are re-encoded. Texels covered by faces are clustered (k-means, 16) over
-  the colours they show in every palette that uses them; uncovered texels keep their index.
+- Textures: only pages whose images changed are re-encoded (`assign_indices`). For every pixel a face shows, the
+  wanted colour per palette comes from that palette's image. Pixels showing what they show today keep their index;
+  the others take an index whose entries are either already their colours or unused by those palettes (their old
+  index first), and those palette entries are set. Without such an index the nearest is used and counted. Pixels no
+  face shows keep their index. (A first version clustered with k-means and scrambled unedited palettes while
+  reporting no error; found 2026-10-18 by checking every palette pixel by pixel.)
 - Output: the new model entry is appended to BUST2.BIN and both players' TOC rows (195, 196) point at it; the
   texture pages are rewritten in place in 159 and 160 (P2's entry has no 64x56 TIM, so slots are found per entry).
 
@@ -123,8 +138,12 @@ embedded (PNG / Automatic). Animation export can be off.
 - After the winding fix: Blender 5.2.2 shows all 294 head faces with the imported normals agreeing with the face
   orientation (274 facing away from the head centre; the rest are concave spots). Round trip still a no-op; the
   edited head renders lit in game.
+- Merge script in Blender 5.2.2: 3138 -> 1087 vertices (= the game's vertex count), all 2174 faces keep material,
+  UVs and bone; normals within 1e-4; merged file still a no-op import.
+- Palette edits (palette 1, all 12,873 shown pixels repainted): with 3 or 8 new colours every palette is exact;
+  with 20, 752 pixels of palette 1 get the nearest colour (reported) and the other palettes stay exact.
 - Tests: `python -m unittest discover -s tools -p test_bag2_model_edit.py` (serialiser, no-op round trip, scripted
-  head dome, budget refusal).
+  head dome, palette edit exact / over 16, budget refusal).
 
 Not yet covered: semi-transparent materials and node types 3 (none on Bi-O), editing the shadow, other characters
 (add their measured run-time to `RUNTIME`), costumes whose P1/P2 texture pages differ.
