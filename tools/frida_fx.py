@@ -238,6 +238,7 @@ ff_m3:
     lbu t0, 0x4e(s0)''')
     if sfx:
         s.append(f'''
+    nop                         # load delay: the lbu above (branch delay slot) feeds this test
     bne t0, zero, ff_nosnd
     li t0, 1
     sb t0, 0x4e(s0)

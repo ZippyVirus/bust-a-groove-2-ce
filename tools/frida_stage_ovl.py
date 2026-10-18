@@ -35,7 +35,10 @@ F_INIT, F_DRAW = 0x801E4624, 0x801E350C   # BAG1 exe tables 0x80058FC4[2] / 0x80
 SPRITE1, SPRITE1_SIZE = 0x80036AE8, 932   # BAG1 exe projected-sprite function (no BAG2 equivalent)
 SFX_IDS = {0x4200 + i: 0x5000 + i for i in range(5)}
 SFX_TABLE = 0x801E49B8         # her u16 sfx id table (3 entries, 0x4204/0x4203/0x4202)
-HYPE1, HYPE2 = 15000, 44999    # BAG1 thresholds (exe 0x8001D51C: >= 15000 -> 1, > 44999 -> 2)
+# BAG1 raises hype at a leading score >= 15000 (1) and > 44999 (2) (exe 0x8001D51C). BAG2 scores about a third of
+# BAG1's (over the first 40 beats: BAG1 demo CPUs 4800, BAG2 CPU Frida 1530; her whole song ends near 16500, so the
+# BAG1 values gave hype 1 only at beat ~244 of 264 and never hype 2). Thresholds are BAG1's / 3.
+HYPE1, HYPE2 = 5000, 14999
 SCORES = 0x8005FBE8            # BAG2 P1 / P2 score words
 STAGE_SCALE, BAG2_STAGE_SCALE = 1536, 1024
 
@@ -197,6 +200,7 @@ draw_wrap:                      # 0x80052F44 pre-draw (BAG1 called her draw at t
     la t0, {SCORES:#x}
     lw t1, 0(t0)
     lw t2, 4(t0)
+    nop                         # load delay: slt must see the new t2
     slt t3, t1, t2
     beq t3, zero, dw_max
     nop
@@ -289,7 +293,7 @@ def port_sprite(at, report):
 def heat_chart_timeline():
     sys.path.insert(0, R + 'tools')
     fs = _load('build_frida_song', R + 'tools/build_frida_song.py')
-    chart = fs.bag2_chart(False)
+    chart = fs.bag2_chart_both()
     b = open(R + 'extracted/USA/BUST2.BIN', 'rb').read()
     o, s = struct.unpack_from('<II', b, 8 + 8 * 234)
     d = kids(b[o:o + s])[0]

@@ -609,3 +609,50 @@ boots of the candidate (1P as Frida, P1 score held at 50000 to reach Fever Time)
 - Cursor: object 9 Down → 18 (Frida); Right/Left/Down from 18 stay on 18; Up → 9. The blanks cannot be selected.
   Down from object 8 does not reach her.
 - The 2026-10-17 export (15:56) predates the blank tiles (`3f8197b`, 20:26), which explains the tester's report.
+
+## 13. Her stage: chart, hype effects, cameras (2026-10-18)
+**Chart (fixed).**
+- BAG1 charts list only the solos (types 1/2); type 0, including the implicit tail, is both players dancing to
+  commands. In the BAG1 attract-demo request log, both dancers request moves on the same frames in a type-0
+  section.
+- BAG2's type 0 means no commands and type 3 means both dance. So the old chart (BAG1 types copied 1:1) gave
+  64 idle beats, and her notes started only at the first solo.
+- `build_frida_song.bag2_chart_both()` maps BAG1 0 → BAG2 3 after a 4-beat type-0 intro (stage 11's chart also
+  uses 4): `0:4 3:60 1:16 2:16 3:64 2:16 1:16 3:72`. `frida_stage_ovl` uses it; the Comet-stage song experiment
+  keeps `bag2_chart()`.
+- Runtime (Heat vs CPU Frida, her stage): command bars for both players right after "GO!". Frida scored 60 by
+  beat 8. Image: `frida_stage_notes_from_start.png`.
+
+**Hype effects (fixed: two bugs).**
+- draw_wrap read P2's score with `lw t2` and used it in the very next `slt`. The MIPS load delay made the
+  "leading score" a stale register, so hype was effectively random/zero; seen at runtime: 11970 picked over 16000.
+  A nop fixes it.
+- BAG1 thresholds 15000 / 45000 are about 3× BAG2 scoring:
+  - BAG1 demo CPUs reach 4800 after 40 beats; BAG2 CPU Frida reaches 1530.
+  - Her whole BAG2 song as CPU ends near 16500, with 15000 only at beat 244 of 264.
+  - New thresholds: 5000 / 15000.
+- What hype does (her BAG1 code): light fades and a transition on level change, and particle spawns
+  (`0x801E2278`, three calls per frame at level 1).
+- Runtime with P1's score held (memory_watch freeze): hype 0101 at 6000 (the sky dims) and 0202 at 16000 (the scene
+  darkens, leaves blow across). Image: `frida_stage_hype_levels.png`.
+- Load-delay audit of all generated code (exe patches and rows 34/36/41 overlays): one more hazard, in frida_fx's
+  leap-sound flag (`lbu t0, 0x4e(s0)` in a branch delay slot feeding `bne`), now with a nop. The only remaining
+  hits are Heat's retail `lw t0` → `sw t0` pairs.
+
+**Cameras (open).**
+- Her BAG1 stage file has only the intro path (ST_FRIE child 7, one 1804-byte path). BAG1's dance cameras are
+  generic: `DFS1/G_COMM_E.DFS` child 0 is 21 paths in the same per-frame format as BAG2's stage camera lists
+  (flag 0x4000/0xC000, frames 60-240).
+- BAG2 stages carry their own lists (Heat: intro + 27). Her clone uses Heat's 27, some of which look into her
+  roof.
+- BAG2's director is driven by the score difference (`0x80014D88` → `0x80016830(P2 - P1, byte 0x8004F41A)`), so the
+  camera moves toward the leader. The path evaluator is `0x80014124` (via `0x800178A0`, writing camera position
+  `0x8005E538` and target `0x8005E4A8`). `*0x8008A304` = a 16-byte schedule table at `0x8009F3C0` ({path, -1, -1,
+  -1} rows), not the paths themselves.
+- BAG1 attract demo on her stage: intro fly-in from behind the tiki pole, then a fixed frontal two-shot, lower and
+  wider than BAG2's, with palm leaves and tiki masks in view. The demo ends before any solo.
+- Next: BAG1's director (which of the 21 paths, when), then either drive BAG2's evaluator with BAG1's choices on
+  her stage, or put BAG1 paths into the 27 slots by role.
+
+**Unlock.** Her unlock requirement is still to be decided, so for now she is always unlocked (unlock bit 18 is
+always set), and a completed save shows her too.

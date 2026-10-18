@@ -64,9 +64,32 @@ def bag2_chart(mid3):
         secs.append((tail, 0))
     if mid3:
         secs = [(n, 3 if t == 0 and 0 < k < len(secs) - 1 else t) for k, (n, t) in enumerate(secs)]
+    return _pack(start, frames, beats, secs)
+
+
+def _pack(start, frames, beats, secs):
     assert sum(n for n, t in secs) == beats and all(n < 256 for n, t in secs)
     return struct.pack('<4H', start, frames, beats, secs[0][0]) + \
         b''.join(struct.pack('<H', n | t << 8) for n, t in secs) + b'\xff\xff'
+
+
+INTRO_BEATS = 4             # BAG2's shortest intro section (stage 11's chart)
+
+
+def bag2_chart_both():
+    """Her chart with BAG1's meaning kept. BAG1 lists only the solos (type 1 / 2); type 0, including the implicit
+    tail after the list, is both players dancing to commands (attract-demo log: both request moves on the same
+    frames). BAG2's type 0 is "no commands" and type 3 is both dancing, so BAG1 0 -> BAG2 3, after a one-measure
+    type-0 intro (BAG2 charts start with a type-0 section of h3 beats)."""
+    start, frames, beats, secs = bag1_chart()
+    assert (start, frames, beats) == (625, 7896, 264), 'unexpected BAG1 chart'
+    tail = beats - sum(n for n, t in secs)
+    if tail > 0:
+        secs.append((tail, 0))
+    secs = [(n, 3 if t == 0 else t) for n, t in secs]
+    assert secs[0][1] == 3 and secs[0][0] > INTRO_BEATS
+    secs = [(INTRO_BEATS, 0), (secs[0][0] - INTRO_BEATS, 3)] + secs[1:]
+    return _pack(start, frames, beats, secs)
 
 
 def chart_offset():
