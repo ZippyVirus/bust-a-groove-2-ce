@@ -47,20 +47,15 @@ def foff(ram): return BODY_OFF + (ram - BASE)
 
 
 def label_pixels():
-    """BAG1 FRIDA label (1.5x, 144x27) -> BAG2 label CLUT indices: outline 5, fill 15, anti-alias 7 / 12."""
-    import numpy as np
-    from PIL import Image
-    im = np.array(Image.open(ASSETS / 'vs_name_bag1label_x1_5.png').convert('RGBA'))
-    cmap = {(255, 231, 0): 5, (239, 181, 0): 7, (222, 132, 0): 12, (206, 82, 0): 15}
-    idx = np.zeros(im.shape[:2], np.uint8)
-    for y, x in zip(*np.nonzero(im[:, :, 3])):
-        idx[y, x] = cmap[tuple(int(c) for c in im[y, x, :3])]
-    return idx
+    """Assemble Frida in the reusable BAG2 display typeface, using the resident CLUT."""
+    from bag2font import build_glyphs, load_font, indexed_text
+    font_dir = ROOT / 'BAG2_build/generated/typeface'
+    font = load_font(font_dir) if (font_dir / 'font.json').exists() else build_glyphs(font_dir)
+    return indexed_text('Frida', font, font_dir, size=(144, 27), canvas=(144, 27))
 
 
 def select_blob(label_override=None):
-    # Optional ready-to-import label from tools/bag2font.py. Normal builds keep
-    # the existing label unless this separate file has deliberately been supplied.
+    # An explicitly supplied TIM takes priority over the generated typeface label.
     override = Path(label_override) if label_override else ASSETS / 'select_name_label.tim'
     if override.exists():
         lab_tim = override.read_bytes()

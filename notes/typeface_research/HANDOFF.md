@@ -40,3 +40,19 @@ The HTML itself needs no server. Chrome's live deliverable tab shows the studio.
 Another chat is actively editing/debug-testing stage-select features. Its files
 and any combined candidate were left untouched. Pre-existing portrait/blank-icon
 work and unrelated changes remain in the shared checkout.
+
+## Frida select-label replacement
+
+On the user's next request, rendered mixed-case `Frida` into the active
+`BAG2_build/generated/frida_assets/frida_out/select_name_label.tim` (144x27,
+4bpp, no CLUT, image position 832,482). The label TIM SHA256 is
+`62d71fc5acb676cf10f43239d2205e37c7b39ec8357d4d007a481d92a294b59a`.
+`build_frida_select_art.label_pixels()` now generates the same typeface label
+by default, so a fresh build does not depend on preserving the ignored override.
+Custom ready-made labels still take priority. The prior BAG1 label is no longer
+the fallback.
+
+All eight font/export tests passed again. Independently compared default label
+pixels to the active TIM and confirmed exact equality. Runtime verification is
+pending the other chat's single combined candidate rebuild; do not start a
+second build while that chat owns the build/emulator check.

@@ -93,7 +93,8 @@ layout:
 python tools/bag2font.py render "Frida" --out BAG2_build/generated/typeface/import/frida_select --fit 144x27 --canvas 144x27 --image-xy 832 482 --no-clut
 ```
 
-To opt into that label, copy the resulting TIM to:
+Frida now uses the typeface-generated "Frida" label by default. To supply an
+explicit replacement label instead, copy its TIM to:
 
 `BAG2_build/generated/frida_assets/frida_out/select_name_label.tim`
 
@@ -101,11 +102,12 @@ Then build with `python tools/ce_build.py build --experiment frida` and cold-boo
 the candidate as required by `docs/BUILD_WORKFLOW.md`. The existing
 `build_frida_select_art.select_blob()` now accepts this optional ready-made label,
 checks its exact format/size/position, and retains the existing load/draw records.
-Without the optional file, it uses the previous label unchanged. Moving or
-removing the optional file restores the previous label on the next build.
+Without the optional file, it assembles "Frida" from the typeface. Moving or
+removing the optional file restores the generated typeface label on the next build.
 
-The generated `import/frida_select.tim` is only an example. It was not copied into
-the active Frida asset folder and has not changed the candidate disc.
+The `import/frida_select.tim` file is an example export. The active override is
+`BAG2_build/generated/frida_assets/frida_out/select_name_label.tim`; it contains
+the same typeface-generated "Frida" label.
 
 For other labels, use the matching texture slot and palette. Adding a brand-new
 panel still needs archive insertion and game code to load and draw it. A TIM alone
