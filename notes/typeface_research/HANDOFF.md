@@ -53,6 +53,14 @@ Custom ready-made labels still take priority. The prior BAG1 label is no longer
 the fallback.
 
 All eight font/export tests passed again. Independently compared default label
-pixels to the active TIM and confirmed exact equality. Runtime verification is
-pending the other chat's single combined candidate rebuild; do not start a
-second build while that chat owns the build/emulator check.
+pixels to the active TIM and confirmed exact equality. The other chat rebuilt
+the shared candidate once with the label and debug changes, then cold-booted it
+through native DuckStation MCP. Visually inspected its
+`notes/debug_any_fight/combined_frida_label.png`: mixed-case Frida renders in the
+new yellow/rust typeface, with Comet's portrait and three visible blank tiles.
+Its `combined_build_validation.json` records the candidate path, no taints, the
+persistent CE card, and Heat-versus-Frida selection `00 40` reaching a match.
+The built archive's row 40 label was independently checked byte for byte against
+the active TIM. Candidate disc SHA256:
+`45db7e1354a94f92af99bbc974f2cc2ab72d2102c63cf4a6da89410b756d58b2`.
+No separate candidate or DuckStation game-list entry was created.

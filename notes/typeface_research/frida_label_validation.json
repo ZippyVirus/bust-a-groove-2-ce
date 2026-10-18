@@ -7,5 +7,10 @@
     482
   ],
   "tim_sha256": "62d71fc5acb676cf10f43239d2205e37c7b39ec8357d4d007a481d92a294b59a",
-  "default_matches_active_override": true
+  "default_matches_active_override": true,
+  "candidate_label_matches": true,
+  "candidate_disc_sha256": "45db7e1354a94f92af99bbc974f2cc2ab72d2102c63cf4a6da89410b756d58b2",
+  "runtime_visual_check": "notes/debug_any_fight/combined_frida_label.png",
+  "runtime_passed": true,
+  "runtime_evidence": "notes/debug_any_fight/combined_build_validation.json"
 }
