@@ -97,7 +97,7 @@ xa_go:
     nop
 ''')
     code = a.finish()
-    assert len(code) <= 0x8004AABC - XA_STUB
+    assert len(code) <= 0x8004AA70 - XA_STUB   # build_frida_slot.FEVER_HOOK follows
     return code
 
 

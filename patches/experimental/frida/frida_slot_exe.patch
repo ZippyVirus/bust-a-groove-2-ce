@@ -30,6 +30,8 @@
 80034694: 80 10 02 00 -> 00 00 00 00    ; nop
 80034698: 21 10 50 00 -> 00 00 00 00    ; nop
 8003469C: 00 00 48 8c -> 00 00 00 00    ; nop
+8004AA70: 24 10 43 00 ed ff 40 10 00 00 00 00 05 80 05 3c bc aa a5 24 df 00 01 0c 02 00 04 24 06 80 02 3c 78 e0 42 8c 00 00 00 00 -> 00 00 44 94 06 00 c8 90 02 00 09 24 04 00 09 15 14 00 09 24 02 00 89 14 00 00 00 00 2a 00 04 24 7a 7d 00 08 00 00 00 00    ; Frida Fever: costume 2 loads entry 42 instead of Heat's 20
+8003147C: 00 00 44 94 7a 7d 00 0c -> 9c 2a 01 0c 00 00 00 00    ; jal fever_entry; nop (returns to the old delay-slot nop)
 80056706: 26 00 -> 21 00    ; anim entry 38 -> 33 (identical); TOC row 38 reused for Frida
 8005670E: 25 00 -> 21 00    ; anim entry 37 -> 33 (identical); TOC row 37 reused for Frida
 80056716: 28 00 -> 21 00    ; anim entry 40 -> 33 (identical); TOC row 40 reused for Frida
@@ -37,3 +39,4 @@
 80056726: 27 00 -> 21 00    ; anim entry 39 -> 33 (identical); TOC row 39 reused for Frida
 8005672E: 22 00 -> 21 00    ; anim entry 34 -> 33 (identical); TOC row 34 reused for Frida
 80056736: 24 00 -> 21 00    ; anim entry 36 -> 33 (identical); TOC row 36 reused for Frida
+8005674A: 2a 00 -> 21 00    ; anim entry 42 -> 33 (identical); TOC row 42 reused for Frida

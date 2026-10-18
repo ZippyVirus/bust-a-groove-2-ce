@@ -128,7 +128,7 @@ def patch_lines(ovl_entries, mdl_entries):
 
 
 # ---------------------------------------------------------------- Frida-specific hooks (costume 2)
-FRIDA = {'tex1': 34, 'tex2': 36, 'model': 37, 'vs1': 38, 'vs2': 39, 'select': 40, 'stage': 41}  # = build_frida_model.FRIDA_ENTRIES
+FRIDA = {'tex1': 34, 'tex2': 36, 'model': 37, 'vs1': 38, 'vs2': 39, 'select': 40, 'stage': 41, 'fever': 42}  # = build_frida_model.FRIDA_ENTRIES
 ANIM_TABLE = 0x80056704       # [18][2] u16 extra-animation entries; 34, 36-41 are copies of 33 -> repoint to 33
 HELPERS = NEW_MDL + 216       # rest of the dead function (0x8004A940..0x8004AABC)
 HELPERS_END = 0x8004AABC
@@ -213,6 +213,40 @@ def assemble_helpers(rec, name):
     return a.finish(), a.labels
 
 
+# Fever Time. Exe 0x800313EC loads the dancer's extra clips (appended after its 101) with entry
+# u16 0x80056704[id][mode - 1] (mode byte 0x8005FBB0: 1 = Fever Time, set by overlay #4 0x80098C58; 2 = an entry
+# shared by every dancer). It ignores the costume, so Frida played Heat's Fever routine (entry 20) with his voice
+# events firing her samples. For costume 2, entry 20 becomes her own (TOC row FRIDA['fever'], build_frida_model.py).
+FEVER_HOOK = 0x8004AA70       # after the XA stub (build_frida_xa.py, 0x8004AA44..0x8004AA6C), same dead function
+FEVER_SITE = 0x8003147C       # lhu a0, 0(v0); jal 0x8001F5E8 (load entry a0); nop.  a2 = dancer (*0x8008A31C)
+FEVER_SRC = """
+    fever_entry:
+        lhu a0, 0(v0)
+        lbu t0, 6(a2)             # costume
+        addiu t1, zero, 2
+        bne t0, t1, fever_load
+        addiu t1, zero, 20        # Heat's Fever entry
+        bne a0, t1, fever_load
+        nop
+        addiu a0, zero, {row}
+    fever_load:
+        j 0x8001F5E8
+        nop
+"""
+
+
+def fever_patch(p):
+    from build_debug_menu import Assembler
+    a = Assembler(FEVER_HOOK)
+    a.add(FEVER_SRC.format(row=FRIDA['fever']))
+    code = a.finish()
+    assert FEVER_HOOK + len(code) <= HELPERS_END, 'Fever hook does not fit'
+    assert p.e[FEVER_SITE - EXE_BASE:FEVER_SITE - EXE_BASE + 12].hex() == '000044947a7d000c00000000', 'Fever site'
+    p.put('exe', FEVER_HOOK, code, f"Frida Fever: costume 2 loads entry {FRIDA['fever']} instead of Heat's 20")
+    J = lambda t: ins(3 << 26 | (t >> 2) & 0x3FFFFFF)
+    p.put('exe', FEVER_SITE, J(FEVER_HOOK) + bytes(4), 'jal fever_entry; nop (returns to the old delay-slot nop)')
+
+
 def hooks_patch(p):
     """Helpers + data in the dead function after the two tables, and the call sites that use them:
     VS-screen portrait (P1 0x8003339C, P2 0x8003340C) and name text (P1 0x80034604, P2 0x80034690) pick Frida's
@@ -231,6 +265,7 @@ def hooks_patch(p):
                                       (4, 0x80093E18, 'hud_label', 5)):
         for k in range(n_ins):
             p.put(where, addr + 4 * k, J(L[label]) if k == 0 else NOP, f'jal {label}' if k == 0 else 'nop')
+    fever_patch(p)
     # extra-animation table: references to 34, 36-39 (byte-identical copies of 33) -> 33
     for i in range(36):
         at = ANIM_TABLE + 2 * i

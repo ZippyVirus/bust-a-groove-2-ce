@@ -96,7 +96,9 @@ def role_map():
     m.update(_spread(range(35, 46), range(30, 44)))   # BAG2 L5   <- BAG1 L6+L7
     m.update(_spread(range(46, 54), range(44, 51)))   # long finishers <- BAG1 long moves 44-50
     m.update({54: 51, 55: 52, 56: 53})                # short group after them
-    m.update(_spread(range(57, 63), range(54, 60)))   # both-dance moves <- BAG1 break solos 54-59
+    # both-dance moves are 8 beats: BAG1's 8-beat break solos 54-56. Her 16-beat solos 57-59 played twice as fast
+    # here (the request fits the clip to the slot's 8-beat duration, 0x8002ABA8 arg 5), see BEATS_FREE below.
+    m.update(dict(zip(range(57, 63), [54, 55, 56, 54, 55, 56])))
     m.update({63: 57, 64: 58, 65: 59, 66: 59})        # very long (~250 frames) <- BAG1 long solos
     m.update({69: 60, 70: 60, 71: 60, 72: 62, 73: 62})  # pre-song stance / intro dances
     m.update(dict(zip(range(85, 91), range(71, 77))))   # states 0-2 (86/88/90 = BAG1 72/74/76)
@@ -229,13 +231,33 @@ def donor_clip(clip, scale):
     return bytes(out)
 
 
+def clip_beats(clip):
+    """Beat count of a clip (u16 after the event-block header). The clip request (exe 0x8002ABA8) gets a duration
+    in ticks from its caller (1 measure for a 4-beat move, 2 for an 8-beat one) and spreads the clip over it, so a
+    clip with more beats than its slot plays faster. None for an empty clip."""
+    if len(clip) < 8 or struct.unpack_from('<I', clip, 0)[0] == 0:
+        return None
+    off = struct.unpack_from('<I', clip, 0)[0]
+    return struct.unpack_from('<H', clip, off + struct.unpack_from('<I', clip, off)[0] + 2)[0]
+
+
+# BAG2 indices whose clip need not match Heat's beat count: 1/97 (Heat has empty clips there) and the 2-beat
+# pre-song stance 69/70 (BAG1 has no 2-beat clip; it is played free-running like 71, not observed fitted).
+BEATS_FREE = {1, 97, 69, 70}
+
+
 def clip_block():
     """Clips in BAG2 index order: index i holds ROLE[i] when it is that clip's first use, else an empty clip
     (first word 0) that the node-map function aliases at run time."""
     own, _ = anim.clip_list(kids((BAG1 / 'PLAYER2/P_FRIEA2.DFS').read_bytes())[1])
     T = kids(BAG2_BIN.read_bytes())
     donor, _ = anim.clip_list(kids(T[DONOR_MODEL])[1])
+    heat, _ = anim.clip_list(kids(T[MODEL_ENTRIES[0]])[1])
     assert len(own) == 84 and len(donor) == HEAT_CLIPS
+    for i in range(HEAT_CLIPS):
+        src, n = ROLE[i]
+        if i not in BEATS_FREE:
+            assert clip_beats((own if src == 'F' else donor)[n]) == clip_beats(heat[i]), f'clip {i}: beat count differs'
     ry = lambda c: [k[1] for k in anim.decode_clip(c)['tracks'][-1]]
     scale = (sum(ry(own[0])) / len(ry(own[0]))) / (sum(ry(donor[0])) / len(ry(donor[0])))   # basic step hips
     out = bytearray()
@@ -454,7 +476,7 @@ def patch_overlay(dbi, base):
 ASSETS = ROOT / 'BAG2_build/generated/frida_assets'       # made by tools/frida_assets/*.py (from the discs)
 # TOC rows reused for Frida's own data (appended to the archive). Their old contents are byte-identical copies of
 # entry 33 (extra animation blocks, exe table 0x80056704); build_frida_slot.py points those references at 33.
-FRIDA_ENTRIES = {'tex1': 34, 'tex2': 36, 'model': 37, 'vs1': 38, 'vs2': 39, 'select': 40, 'stage': 41}
+FRIDA_ENTRIES = {'tex1': 34, 'tex2': 36, 'model': 37, 'vs1': 38, 'vs2': 39, 'select': 40, 'stage': 41, 'fever': 42}
 HEAT_VS = (61, 62)            # Heat's loading-screen entries P1 / P2 (exe table 0x80056990)
 
 
@@ -533,6 +555,26 @@ def frida_sfx_bank(bag1_sedt):
     return bytes(b)
 
 
+HEAT_FEVER = 20               # Heat's Fever Time clips (exe table 0x80056704[0][0]); build_frida_slot.fever_patch
+FEVER_CLIPS = (82, 83, 82)    # her BAG1 32-beat routines (503 / 642 frames), like Heat's three 32-beat Fever clips
+
+
+def fever_entry():
+    """Her Fever Time entry (TOC row FRIDA_ENTRIES['fever']): Heat's layout, DFS [clip list, shared block]. The
+    loader (exe 0x800313EC) appends the clip list after her 101 clips. Heat's three Fever clips become her BAG1
+    32-beat routines with their sound events mapped to her bank (fix_events); his two stub clips and the second
+    child (byte-identical in every dancer's Fever entry) stay."""
+    T = kids(BAG2_BIN.read_bytes())
+    heat, block = kids(T[HEAT_FEVER])
+    heat_clips, _ = anim.clip_list(heat)
+    assert [clip_beats(c) for c in heat_clips] == [32, 32, 32, None, None]
+    assert all(kids(T[e])[1] == block for e in (15, 18, 31)), 'Fever block is not shared'
+    own, _ = anim.clip_list(kids((BAG1 / 'PLAYER2/P_FRIEA2.DFS').read_bytes())[1])
+    clips = [fix_events(own[n]) for n in FEVER_CLIPS] + heat_clips[3:]
+    assert all(clip_beats(c) == 32 for c in clips[:3])
+    return dfs([b''.join(struct.pack('<I', len(c)) + c for c in clips) + struct.pack('<I', 0), block])
+
+
 def ensure_assets():
     import subprocess
     if (ASSETS / 'hud_labels/FRIDA.npy').exists() and (ASSETS / 'frida_out/vs_portrait_from_select.tim').exists():
@@ -582,6 +624,7 @@ def main():
     new['select'] = build_frida_select_art.select_blob()     # select-screen big art + FRIDA label (TOC row 40)
     import build_frida_stage
     new['stage'] = build_frida_stage.stage_entry()[0]           # her BAG1 stage (TOC row 41)
+    new['fever'] = fever_entry()                                 # her Fever Time clips (TOC row 42)
     end = (len(b) + 0x7FF) & ~0x7FF
     for key, data in new.items():
         e = FRIDA_ENTRIES[key]

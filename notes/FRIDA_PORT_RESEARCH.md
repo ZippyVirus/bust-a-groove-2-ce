@@ -548,3 +548,64 @@ inputs.
 
 **Open:** select-panel tint, P2-side Frida (entries 36/39 and the 0x3001 call) untested at
 runtime, her own commands per mode are untested in play, and a hair/blink port.
+
+## 12. Tester report fixes (2026-10-18)
+Tester report on the 2026-10-17 export: Comet's stage flashes, Fever Time plays Heat's solo, her voice keeps
+playing in Fever Time, her moves look sped up on Strike's stage, and her SFX "keep blasting". Checked on cold
+boots of the candidate (1P as Frida, P1 score held at 50000 to reach Fever Time) and in BAG1's attract demo.
+
+**Fever Time (fixed).**
+- Loader exe `0x800313EC`: entry = u16 `0x80056704[id][mode - 1]`, where mode byte `0x8005FBB0` is 1 for Fever
+  Time (set by overlay #4 `0x80098C58` when the leading score passes `0x8005F7D8` × 93.75) and 2 for an entry
+  that every dancer shares. The dancer is `*0x8008A31C`. Child 0 (clip list) is appended after the dancer's 101
+  clips; child 1 is the same 10,180-byte block in every dancer's entry.
+- The costume is ignored, so Frida loaded Heat's entry 20: three 32-beat clips (487/503/487 frames) with about
+  17 voice events each (`0x1000`/`0x1001`), which her bank now answers.
+- Fix: TOC row 42 (another copy of 33) = her Fever entry (`fever_entry()` in build_frida_model.py): BAG1 clips
+  82, 83, 82. These are her 32-beat routines (503 / 642 frames), the same structure as BAG2's Fever clips
+  (32 beat markers, first one 256). Their sound events are mapped by `fix_events`. Heat's two stub clips and the
+  shared block are kept.
+- Hook (`fever_patch()` in build_frida_slot.py): `0x8003147C` `jal 0x8004AA70`. The helper reads the entry and,
+  for costume 2 with entry 20, uses 42 instead, then jumps to the loader `0x8001F5E8`. It lives after the XA stub,
+  in the same dead function.
+- Runtime: in Fever her clip count goes 101 → 106 with extra frame counts (503, 642, 503, 0, 0). She played clip
+  102 (BAG1 83) to its last frame. Sounds fired were her `0x1005` and common ids only.
+  Image: `frida_port_research/frida_fever_own_routine.png`.
+
+**Speed (fixed where it was wrong).**
+- The clip request (`0x8002ABA8`, arg 5 = dance+0x48) gets a duration in ticks and spreads the clip's beats over
+  it (`0x8002AA5C`, beat count = u16 after the event-block header).
+  - Logged on Strike's stage: about 115 ticks for 4-beat moves and about 229 for the 8-beat finishers 51-53.
+  - Intro clips 71-73 free-run (duration < 0).
+- BAG1 does the same: request `0x800318D0`, duration at `sp+0x50` (store `0x80031D88`). In the attract demo,
+  level moves get about 120 ticks, one measure. So her ~80-frame level moves (Heat's are ~60) play at their BAG1
+  speed.
+- Wrong: BAG2 slots 60-62 are 8 beats, but they held her 16-beat solos 57-59 (2× speed). These now use 54-56.
+  `clip_block()` asserts that every mapped clip has Heat's beat count, except `BEATS_FREE` = 1, 97 (empty in
+  Heat) and 69/70. 69/70 are the 2-beat pre-song stance; BAG1 has no 2-beat clip, and they are likely
+  free-running like 71 (not observed).
+- Runtime: frame table +0x828[57..66] = 129, 137, 161, 129, 137, 161, 214, 250, 323, 323.
+- Not confirmed: whether this is what the tester saw. No 57-62 request appeared in the logged Strike match, so a
+  clip from the tester would help.
+
+**Voice / SFX (no change outside Fever).**
+- BAG1 `0x80031A7C`.. gates type-2 events with two checks. A per-side flag (`0x80068758[side*20+6] & 0x40` →
+  only in state 4) was 0 in the demo. An id remap (`0x1105`, `0x1006`, … → `0x4100`-`0x4102`) only applies when
+  `**0x800979D4 == 1`. Demo values were 0/2/8/9, so it is likely the stage number.
+- BAG1 attract demo with Frida: 4 `0x1105` events, 4 plays. Her move voice therefore plays as often as in BAG1.
+- Her bank (47,312 B) is smaller than Heat's (78,896 B), and the SFX table rows and tone attributes have the
+  same format. The Fever music (`BUST2_04.XA` ch 4) is byte-identical to retail.
+- The constant voice was the Fever Time issue above.
+
+**Comet's stage flashing (not Frida-specific).**
+- Frame-by-frame brightness shows the "SUSHI" neon sign blinking (2-frame alternation,
+  `comet_neon_blink.png`). With Heat on the same stage there are larger white-out flashes.
+- The Frida build changes no stage entry (only TOC rows 34, 36-42). The user notes that Comet's stage is
+  generally unoptimized; that work is a separate to-do.
+
+**New save, character select.**
+- Booted with no card (slot swap at boot; the persistent card was not written).
+- Locked secrets show white blanks, and Frida shows "?" with three blank tiles. Image: `new_save_select.png`.
+- Cursor: object 9 Down → 18 (Frida); Right/Left/Down from 18 stay on 18; Up → 9. The blanks cannot be selected.
+  Down from object 8 does not reach her.
+- The 2026-10-17 export (15:56) predates the blank tiles (`3f8197b`, 20:26), which explains the tester's report.
