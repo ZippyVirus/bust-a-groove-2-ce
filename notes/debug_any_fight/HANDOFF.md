@@ -96,3 +96,33 @@ under the current workflow. The published image is unchanged.
 These are match-loading and UI smoke tests, not completed-match, full-campaign,
 hardware, or fresh-memory-card tests. The completed persistent save provides the
 original secret-character unlocks. The final change does not override save unlocks.
+
+## Confirmation sound and transition follow-up
+
+The user's follow-up requested the same confirmation sound and transition as
+other Options choices. Stage Select now calls the native fade starter
+`0x8009636C` and resident sound player `0x8002D230` with sound `0x201`. It keeps
+drawing the Options page and blocks input while the native fade advances, then
+waits for `0x8009638C` to report completion before doing cleanup and opening the
+roster. Pending Stage Select uses private byte 3 value 2; popup choices use 0/1.
+
+The native main-list completion call at `0x80093364` is wrapped to return false
+only during that pending Stage Select exit. This prevents the original main
+list from also entering Sound Option as the shared fade completes. In all other
+cases it tail-calls the original completion routine.
+
+Rebuilt the same Frida candidate and cold-booted it. Actual execution-breakpoint
+checks verified the native fade entry and sound `0x201` with return addresses
+inside Stage Select. Native fade alpha advanced 185,190,...,220 on consecutive
+frames, reached 255, and only then entered the character-select path. The native
+option page stayed 0 during the exit. Evidence: `stage_transition_validation.json`
+and `validate_stage_transition.py`; no RAM writes or old emulator states were used.
+The sound identity/call was verified in the debugger, not compared by ear.
+
+Regression: original Sound Option still transitions to native page 1 and returns
+to page 0; Stage Select subsequently reopens the roster with mode 2.
+Evidence: `stage_transition_regression.json`. The instruction-level opponent
+tests still pass. All temporary execute breakpoints were removed. Current disc
+receipt, mounted candidate path, and persistent-card details are in
+`stage_transition_build.json`. This is the latest candidate, superseding the
+earlier receipt in `combined_build_validation.json`; it remains unpublished.

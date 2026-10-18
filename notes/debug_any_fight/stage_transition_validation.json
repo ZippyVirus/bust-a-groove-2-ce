@@ -1,0 +1,143 @@
+{
+  "existing_breakpoints": [],
+  "native_fade_start": {
+    "registers": {
+      "zero": "0x00000000",
+      "at": "0x80060000",
+      "v0": "0x00001D60",
+      "v1": "0x8004F7CC",
+      "a0": "0x8009D7AC",
+      "a1": "0x00000000",
+      "a2": "0x8005FD70",
+      "a3": "0x8009DEFC",
+      "t0": "0x00000002",
+      "t1": "0x00000000",
+      "t2": "0x00000003",
+      "t3": "0x00000000",
+      "t4": "0x00000001",
+      "t5": "0x00000004",
+      "t6": "0x00000000",
+      "t7": "0x000000FC",
+      "s0": "0x8009E58C",
+      "s1": "0x80190000",
+      "s2": "0x80060000",
+      "s3": "0x00000040",
+      "s4": "0x8005E698",
+      "s5": "0x80060000",
+      "s6": "0x80060000",
+      "s7": "0x80060000",
+      "t8": "0x00004000",
+      "t9": "0x00002000",
+      "k0": "0x800402B0",
+      "k1": "0x00006418",
+      "gp": "0x8005E2E0",
+      "sp": "0x801FFF78",
+      "fp": "0x8004F778",
+      "ra": "0x8009E3B0",
+      "hi": "0x00000000",
+      "lo": "0x00000000",
+      "pc": "0x8009636C"
+    },
+    "frame": 3231
+  },
+  "confirmation_sound": {
+    "id": "0x201",
+    "registers": {
+      "zero": "0x00000000",
+      "at": "0x80060000",
+      "v0": "0x80190000",
+      "v1": "0x80190000",
+      "a0": "0x00000201",
+      "a1": "0xFFFFFFFF",
+      "a2": "0xFFFFFFFF",
+      "a3": "0xFFFFFFFF",
+      "t0": "0x00000002",
+      "t1": "0x00000000",
+      "t2": "0x00000003",
+      "t3": "0x00000000",
+      "t4": "0x00000001",
+      "t5": "0x00000004",
+      "t6": "0x00000000",
+      "t7": "0x000000FC",
+      "s0": "0x8009E58C",
+      "s1": "0x80190000",
+      "s2": "0x80060000",
+      "s3": "0x00000040",
+      "s4": "0x8005E698",
+      "s5": "0x80060000",
+      "s6": "0x80060000",
+      "s7": "0x80060000",
+      "t8": "0x00004000",
+      "t9": "0x00002000",
+      "k0": "0x800402B0",
+      "k1": "0x00006418",
+      "gp": "0x8005E2E0",
+      "sp": "0x801FFF78",
+      "fp": "0x8004F778",
+      "ra": "0x8009E3B8",
+      "hi": "0x00000000",
+      "lo": "0x00000000",
+      "pc": "0x8002D230"
+    }
+  },
+  "fade_samples": [
+    {
+      "alpha": 185,
+      "frame": 3231
+    },
+    {
+      "alpha": 190,
+      "frame": 3232
+    },
+    {
+      "alpha": 195,
+      "frame": 3233
+    },
+    {
+      "alpha": 200,
+      "frame": 3234
+    },
+    {
+      "alpha": 205,
+      "frame": 3235
+    },
+    {
+      "alpha": 210,
+      "frame": 3236
+    },
+    {
+      "alpha": 215,
+      "frame": 3237
+    },
+    {
+      "alpha": 220,
+      "frame": 3238
+    }
+  ],
+  "fade_complete": {
+    "alpha": 255,
+    "native_option_page": 0,
+    "pending": 2,
+    "frame": 3246
+  },
+  "character_select_mode": 2,
+  "status": {
+    "state": "running",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 3493,
+    "internal_frame_number": 2230,
+    "global_tick_counter": 1977168522,
+    "session_played_time_seconds": 59,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "34ms \u0002AL\u0001 \u2022 13ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 0 \u0002QF\u0001"
+  }
+}

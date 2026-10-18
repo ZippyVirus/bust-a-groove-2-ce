@@ -150,6 +150,12 @@ open:
  j enter
  sb t0, 2(s0)
 paged:
+ # A confirmed Stage Select waits for the same native fade as an original option.
+ # Popup highlights only use 0/1; value 2 is the pending Stage Select marker.
+ lbu t2, 3(s0)
+ addiu t3, zero, 2
+ beq t2, t3, launch_stage_wait
+ nop
  lbu t2, 1(s0)
  nop
  bne t2, zero, popup
@@ -423,6 +429,20 @@ launch:
  j launch_common
  addiu s4, zero, 16
 launch_stage:
+ addiu t0, zero, 2
+ sb t0, 3(s0)
+ jal 0x8009636c
+ nop
+ jal sfx
+ addiu a0, zero, 0x201
+ j block
+ nop
+launch_stage_wait:
+ jal 0x8009638c
+ nop
+ beq v0, zero, block
+ nop
+ sb zero, 3(s0)
  # Stage Select chooses the CPU on the normal character-select screen.
  # State-14's debug hook consumes mode 2 and makes the human Heat.
  lui t0, 0x8003
@@ -481,6 +501,19 @@ item_draw:
  addu a1, a2, zero
  j text
  addu a2, t1, zero
+option_transition_hook:
+ # The native main-list handler shares the fade. Keep it from opening SOUND
+ # OPTION when our Stage Select fade completes; launch_stage_wait owns that exit.
+ la t0, state
+ lbu t1, 3(t0)
+ addiu t2, zero, 2
+ bne t1, t2, option_transition_native
+ nop
+ jr ra
+ addu v0, zero, zero
+option_transition_native:
+ j 0x8009638c
+ nop
 popup_hook:
  # Called by the Options update in place of its popup routine 0x800951A0 (after the
  # primitive reset, before the panel), so an open US/JP box frame sits above the panel
@@ -730,6 +763,10 @@ def main():
     pc=0x80092864
     assert struct.unpack_from('<I',raw,offset+12+pc-BASE)[0] == 0x0C025468
     change(offset+12+pc-BASE,struct.pack('<I',0x0C000000|((a.labels['popup_hook']>>2)&0x3FFFFFF)),'Options popup call -> popup_hook')
+    pc=0x80093364
+    assert struct.unpack_from('<I',raw,offset+12+pc-BASE)[0] == 0x0C0258E3
+    change(offset+12+pc-BASE,struct.pack('<I',0x0C000000|((a.labels['option_transition_hook']>>2)&0x3FFFFFF)),
+           'Options transition completion defers to pending Stage Select')
     # Main-list labels come from the page table in the payload instead of fixed strings.
     for row, (pc, old_lo) in enumerate([(0x80093420,0xF76C),(0x80093470,0xF77C),(0x800934BC,0xF788)]):
         target = a.labels['labels'] + 4*row
