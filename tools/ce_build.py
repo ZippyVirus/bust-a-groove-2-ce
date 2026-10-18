@@ -72,6 +72,10 @@ def main():
                 subprocess.run([sys.executable, str(PROJECT / generator)], check=True, stdout=subprocess.DEVNULL)
             extra += [arg for d in patch_dirs for arg in ('--extra-patches', str(PROJECT / d))]
             extra += [arg for disc, path in replace for arg in ('--replace', f'{disc}={PROJECT / path}')]
+        # Apply after Frida's generators/patches: this hook shares the proven
+        # dead exe function, after the Frida CPU helpers, and keeps viewer mode.
+        subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_stage_select.py')], check=True)
+        extra += ['--extra-patches', str(PROJECT / 'patches/debug_stage_select')]
         subprocess.run([sys.executable, str(PROJECT / 'tools/build.py'), '--out', str(CANDIDATE), *extra], check=True)
         receipt = {name: digest(CANDIDATE / name) for name in FILES}
         if args.experiment:

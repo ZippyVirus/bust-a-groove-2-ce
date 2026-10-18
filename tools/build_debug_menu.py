@@ -204,8 +204,8 @@ act_other:
  addiu t2, zero, 3
  bne t0, t2, launch
  nop
- beq t1, zero, enter
- addiu a0, zero, 4
+ beq t1, zero, launch_stage
+ nop
  j launch_viewer
  nop
 act_sound:
@@ -422,6 +422,14 @@ launch:
  nop
  j launch_common
  addiu s4, zero, 16
+launch_stage:
+ # Stage Select chooses the CPU on the normal character-select screen.
+ # State-14's debug hook consumes mode 2 and makes the human Heat.
+ lui t0, 0x8003
+ addiu t1, zero, 2
+ sb t1, {VIEWER_FLAG - 0x80030000}(t0)
+ j launch_common
+ addu s4, zero, zero
 launch_viewer:
  # ENDING VIEWER: normal character select; the exe hook turns its battle start into the ending.
  lui t0, 0x8003
@@ -752,7 +760,7 @@ def main():
     (out/'debug_symbols.json').write_text(json.dumps(a.labels,indent=2)+'\n')
     from capstone import Cs,CS_ARCH_MIPS,CS_MODE_MIPS32,CS_MODE_LITTLE_ENDIAN
     md=Cs(CS_ARCH_MIPS,CS_MODE_MIPS32|CS_MODE_LITTLE_ENDIAN)
-    (out/'debug_payload.asm').write_text('\n'.join(f'{i.address:08X}: {i.mnemonic} {i.op_str}' for i in md.disasm(payload[:4*len(a.lines)],CODE))+'\n')
+    (out/'debug_payload.asm').write_text('\n'.join(f'{i.address:08X}: {i.mnemonic} {i.op_str}'.rstrip() for i in md.disasm(payload[:4*len(a.lines)],CODE))+'\n')
     print(f'Unpacked {len(payload)} bytes; loader+packed {len(image)} / {BASE+body_size+GROW-CAVE} bytes; generated two guarded patches.')
 
 

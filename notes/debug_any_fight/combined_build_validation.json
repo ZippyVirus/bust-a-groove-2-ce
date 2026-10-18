@@ -1,0 +1,60 @@
+{
+  "boot_states": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    3,
+    5,
+    7
+  ],
+  "ids": "0000000000000000",
+  "packed": "0040",
+  "status": {
+    "state": "running",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 2970,
+    "internal_frame_number": 1412,
+    "global_tick_counter": 1681043958,
+    "session_played_time_seconds": 50,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "59ms \u0002AL\u0001 \u2022 17ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 0 \u0002QF\u0001"
+  },
+  "memory_card": {
+    "slot": 0,
+    "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+    "valid": true,
+    "free_blocks": 14,
+    "total_blocks": 16,
+    "file_count": 1,
+    "files": [
+      {
+        "filename": "BASLUS-01159",
+        "title": "BUST A GROOVE 2",
+        "size": 8192,
+        "num_blocks": 1,
+        "deleted": false
+      }
+    ]
+  },
+  "receipt": {
+    "BAG2CE_USA.bin": "45db7e1354a94f92af99bbc974f2cc2ab72d2102c63cf4a6da89410b756d58b2",
+    "BAG2CE_USA.cue": "9089b3d9dbad64adb4fa305afecd7c4fb43341aef2d460bebc4ce29d94301b56",
+    "BAG2CE_USA.xml": "34e2fd0b4923c0239d6c8ecc5b7f810daa8a3ec6fba244f000e7a795bbfcd4e6",
+    "MANIFEST.txt": "2798073473c2f16d2aad9be8bbf5a7f34417d731f384be9363cc4c5e0f1bd2e3",
+    "experiments": [
+      "frida"
+    ]
+  }
+}

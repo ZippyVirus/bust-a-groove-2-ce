@@ -1,0 +1,12 @@
+# name: DEBUG Stage Select opponent through character select
+# region: USA
+# file: SLUS_011.59
+# description: Mode 2 chooses the opponent through character select; P1 is always Heat.
+#  Frida is Heat/costume 2 at selection, converted to CPU route marker 19.
+#  Applied after ending_viewer_select.patch and all experiment patches.
+# tested: See notes/debug_any_fight/HANDOFF.md for actual tests and limitations.
+8004F7B0: 4c ed 02 80 -> 20 89 01 80 ; wrap ending-viewer state-14 handler
+80018920: 23 18 68 00 18 00 a2 af 20 00 a3 af 04 00 c2 8e 08 00 c3 8e 23 10 49 00 23 18 67 00 24 00 a2 af -> 03 80 08 3c 48 ed 09 91 02 00 0a 24 03 00 2a 11 00 00 00 00 53 bb 00 08 00 00 00 00 48 ed 00 a1 ; debug opponent-select dispatcher
+80018940: d3 1e 01 0c 28 00 a3 af 21 20 40 02 60 00 b0 27 3f d7 00 0c 21 28 00 02 21 20 60 02 12 d7 00 0c -> 06 80 08 3c 90 fb 09 8d 58 fb 0a 91 02 00 0b 24 02 00 4b 15 00 00 00 00 13 00 09 24 05 80 0a 3c ; debug opponent-select dispatcher
+80018960: 21 28 00 02 5c 62 00 08 2a 10 02 00 21 10 00 00 8c 00 bf 8f 88 00 b6 8f 84 00 b5 8f 80 00 b4 8f -> ac 26 4a 25 00 00 49 a1 11 00 49 a1 22 00 49 a1 33 00 49 a1 90 fb 00 ad 58 fb 00 a1 b8 fb 00 a1 ; debug opponent-select dispatcher
+80018980: 7c 00 b3 8f 78 00 b2 8f 74 00 b1 8f -> 7c fc 00 a1 af 5c 02 08 00 00 00 00 ; debug opponent-select dispatcher

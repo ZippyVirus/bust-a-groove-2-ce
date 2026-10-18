@@ -17,7 +17,9 @@ longer matches the menu.
 - TWEAKS > RANDOM RIVALS / SECRET RIVALS: ON/OFF boxes (bits 0x10 / 0x20 of `0x8004F687`)
   that shuffle the 1P campaign opponents; see `RANDOM_OPPONENTS_RESEARCH.md`. The value column
   moved from x 260 to 312 for these longer labels.
-- DEBUG > STAGE SELECT (Robo-Z / Pander) as before.
+- DEBUG > STAGE SELECT now opens character select to choose the CPU opponent;
+  the human is always Heat. The Frida experiment includes Frida here. This
+  supersedes the Robo-Z/Pander Options list. See `debug_any_fight/HANDOFF.md`.
 - DEBUG > ENDING VIEWER opens the normal 1P character select; the chosen character's
   ending plays instead of the first stage. Backing out to the title cancels it.
 - Startup: X skips the current publisher logo, Start skips all logos (the intro movie
