@@ -58,12 +58,22 @@ def label_pixels():
     return idx
 
 
-def select_blob():
-    lab = label_pixels()
-    h, w = lab.shape
-    assert (w, h) == (144, 27) and w % 4 == 0
-    packed = (lab[:, 0::2] | (lab[:, 1::2] << 4)).astype('uint8').tobytes()
-    lab_tim = struct.pack('<II', 0x10, 0) + struct.pack('<I4H', 12 + len(packed), *LABEL_VRAM, w // 4, h) + packed
+def select_blob(label_override=None):
+    # Optional ready-to-import label from tools/bag2font.py. Normal builds keep
+    # the existing label unless this separate file has deliberately been supplied.
+    override = Path(label_override) if label_override else ASSETS / 'select_name_label.tim'
+    if override.exists():
+        lab_tim = override.read_bytes()
+        if len(lab_tim) != 20 + 144 * 27 // 2 or struct.unpack_from('<III4H', lab_tim) != (0x10, 0, 12 + 144 * 27 // 2, *LABEL_VRAM, 36, 27):
+            raise ValueError(f'{override}: expected 144x27 4bpp no-CLUT label at {LABEL_VRAM}')
+    else:
+        if label_override is not None:
+            raise FileNotFoundError(override)
+        lab = label_pixels()
+        h, w = lab.shape
+        assert (w, h) == (144, 27) and w % 4 == 0
+        packed = (lab[:, 0::2] | (lab[:, 1::2] << 4)).astype('uint8').tobytes()
+        lab_tim = struct.pack('<II', 0x10, 0) + struct.pack('<I4H', 12 + len(packed), *LABEL_VRAM, w // 4, h) + packed
     art = (ASSETS / 'select_bigart_from_select.tim').read_bytes()
     assert struct.unpack_from('<III', art, 0) == (0x10, 9, 0x20C) and len(art) == 0x90A0
     blob = bytearray(b'DFS_' + struct.pack('<5I', 2, 0x20, len(lab_tim), 0x800, len(art)))

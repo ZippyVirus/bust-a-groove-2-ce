@@ -1,0 +1,42 @@
+{
+  "server": {
+    "name": "ghidra-mcp",
+    "title": null,
+    "version": "1.30.0",
+    "websiteUrl": null,
+    "icons": null
+  },
+  "tool_count": 30,
+  "program": {
+    "meta": null,
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"name\": \"SCUS_942.63\",\n  \"project_path\": \"/SCUS_942.63\",\n  \"executable_path\": \"/C:/Bust a Groove 2 CE/extracted/BAG1_USA/SCUS_942.63\",\n  \"executable_format\": \"Raw Binary\",\n  \"language_id\": \"MIPS:LE:32:default\",\n  \"compiler_spec\": \"default\",\n  \"processor\": \"MIPS\",\n  \"endian\": \"little\",\n  \"pointer_size\": 4,\n  \"image_base\": \"00000000\",\n  \"min_address\": \"00000000\",\n  \"max_address\": \"00051fff\",\n  \"memory_size\": 335872,\n  \"function_count\": 1150,\n  \"external_function_count\": 0,\n  \"entry_points\": [],\n  \"md5\": \"2fe435c010bea4a7e46abb65bae4075b\",\n  \"sha256\": \"57c3844b9ee4a16f9c2aad53ccdf2c2c1438d523c478fe7c4a9568876c95ac77\"\n}",
+        "annotations": null,
+        "meta": null
+      }
+    ],
+    "structuredContent": {
+      "name": "SCUS_942.63",
+      "project_path": "/SCUS_942.63",
+      "executable_path": "/C:/Bust a Groove 2 CE/extracted/BAG1_USA/SCUS_942.63",
+      "executable_format": "Raw Binary",
+      "language_id": "MIPS:LE:32:default",
+      "compiler_spec": "default",
+      "processor": "MIPS",
+      "endian": "little",
+      "pointer_size": 4,
+      "image_base": "00000000",
+      "min_address": "00000000",
+      "max_address": "00051fff",
+      "memory_size": 335872,
+      "function_count": 1150,
+      "external_function_count": 0,
+      "entry_points": [],
+      "md5": "2fe435c010bea4a7e46abb65bae4075b",
+      "sha256": "57c3844b9ee4a16f9c2aad53ccdf2c2c1438d523c478fe7c4a9568876c95ac77"
+    },
+    "isError": false
+  }
+}

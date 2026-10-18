@@ -53,6 +53,12 @@ can=Image.new('RGBA',(256,240),(0,0,0,0)); can.paste(end,(52,0)); save('vs_portr
 nm=lab.resize((144,27),Image.NEAREST); save('vs_name_bag1label_x1_5', nm, 0, (640,256), (960,175), 3)
 # Select big art: ending frame is already 152x240
 save('select_bigart_from_ending', end, 1, (0,0), (0,0))
-can=Image.new('RGBA',(152,240),(0,0,0,0)); up2=sel.resize((int(88*240/185),240),Image.LANCZOS); can.paste(up2,((152-up2.width)//2,0),up2)
-save('select_bigart_from_select', can, 1, (0,0), (0,0))
+# Keep Frida's independent asset filename and loader. Comet is temporary art;
+# replacing this TIM later must not require redirecting Frida to Comet's slot.
+art=children(_b.entry(13))[13]   # child 11 + character id 2 = Comet
+assert len(art)==0x90A0 and struct.unpack_from('<II',art)==(0x10,9)
+open(f'{O}/select_bigart_from_select.tim','wb').write(art)
+im=tim2png.tim_to_images(art)[0]
+im.save(f'{O}/select_bigart_from_select.png')
+im.save(f'{O}/select_bigart_from_select_roundtrip.png')
 print(sorted(os.listdir(O)))

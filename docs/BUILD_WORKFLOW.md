@@ -15,6 +15,10 @@ and `archive` (`ExcludedPaths` in `settings.ini`), so only the retail discs and
 the published build, titled "Bust A Groove 2 CE (Latest)", are listed. Open an
 archived image directly when an old version is needed.
 
+Reuse the existing candidate in place for each iteration. Do not create extra
+playable copies or DuckStation game-list entries for individual tasks. Save
+development checkpoints with Git commits instead of accumulating test discs.
+
 The build root moved from `C:\BAG2_build` into the project (found on 2026-10-16);
 older notes still show the old path. Do not create additional sibling build folders. Keep research
 and screenshots in this project's `notes/`. Original discs and `extracted/` are

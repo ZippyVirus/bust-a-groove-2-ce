@@ -1,0 +1,133 @@
+"""Binary-format, font-loading and import-boundary checks for the lettering tool."""
+import base64
+import json
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from fontTools.ttLib import TTFont
+
+import bag2font as font
+import build_frida_select_art as select_art
+
+
+class FontPackTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.temp.name)
+        cls.manifest = font.build_glyphs(cls.out)
+        font.make_fonts(cls.out, cls.manifest)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp.cleanup()
+
+    def test_alphabet_and_provenance(self):
+        for char in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&-!?.,:\'':
+            self.assertIn(char, self.manifest['glyphs'])
+        for char in 'JQXjqx0123456789':
+            self.assertEqual(self.manifest['glyphs'][char]['provenance']['kind'], 'reconstructed')
+        self.assertEqual(self.manifest['glyphs']['h']['provenance']['name_record'], 14)
+        with self.assertRaisesRegex(ValueError, 'Unsupported'):
+            font.indexed_text('A@B', self.manifest, self.out)
+
+    def test_tim_roundtrip_padding_and_coordinates(self):
+        pixels = np.array([[0, 5, 15, 0, 15], [15, 5, 0, 15, 5]], dtype=np.uint8)
+        data = font.write_outputs(self.out / 'roundtrip', pixels, self.manifest['palette'], (832, 482), (816, 256))
+        decoded, palette, xy, clut = font.read_tim(data)
+        self.assertEqual(decoded.shape, (2, 8))
+        np.testing.assert_array_equal(decoded[:, :5], pixels)
+        np.testing.assert_array_equal(decoded[:, 5:], 0)
+        self.assertEqual((xy, clut), ((832, 482), (816, 256)))
+        self.assertEqual(palette, self.manifest['palette'])
+        self.assertEqual(len(data), 64 + 8)
+
+    def test_template_preserves_every_palette_row_and_header(self):
+        entries = font.children((font.ROOT / 'extracted/USA/BUST2.BIN').read_bytes())
+        template = font.children(entries[13])[41]
+        original, _, xy, clut = font.read_tim(template)
+        pixels = font.indexed_text('Chichi\n&\nSally', self.manifest, self.out,
+                                   (original.shape[1], original.shape[0]), (original.shape[1], original.shape[0]))
+        data = font.write_outputs(self.out / 'template', pixels, self.manifest['palette'], template=template)
+        header = 8 + struct.unpack_from('<I', template, 8)[0] + 12
+        self.assertEqual(data[:header], template[:header])
+        self.assertEqual(len(data), len(template))
+        decoded, _, new_xy, new_clut = font.read_tim(data)
+        self.assertEqual((xy, clut), (new_xy, new_clut))
+        self.assertTrue((decoded > 0).any())
+
+    def test_frida_label_blob_accepts_export_without_palette(self):
+        pixels = font.indexed_text('Frida', self.manifest, self.out, (144, 27), (144, 27))
+        path = self.out / 'frida.tim'
+        data = font.write_outputs(path.with_suffix(''), pixels, self.manifest['palette'], (832, 482), no_clut=True)
+        self.assertEqual(len(data), 1964)
+        self.assertEqual(struct.unpack_from('<III4H', data), (16, 0, 1956, 832, 482, 36, 27))
+        assets = self.out / 'select_assets'; assets.mkdir(exist_ok=True)
+        entries = font.children((font.ROOT / 'extracted/USA/BUST2.BIN').read_bytes())
+        (assets / 'select_bigart_from_select.tim').write_bytes(font.children(entries[13])[13])
+        with patch.object(select_art, 'ASSETS', assets):
+            blob = select_art.select_blob(path)
+        self.assertEqual(font.children(blob)[0], data)
+        # Supplying an explicit import must fail clearly if the file is missing.
+        with self.assertRaises(FileNotFoundError):
+            select_art.select_blob(self.out / 'missing.tim')
+        invalid = self.out / 'bad_label.tim'; invalid.write_bytes(data[:4] + struct.pack('<I', 8) + data[8:])
+        with self.assertRaisesRegex(ValueError, 'no-CLUT'):
+            select_art.select_blob(invalid)
+
+    def test_no_clut_template_roundtrip(self):
+        pixels = font.indexed_text('Options', self.manifest, self.out, (144, 27), (144, 27))
+        template = font.write_outputs(self.out / 'no_clut', pixels, self.manifest['palette'], (832, 482), no_clut=True)
+        data = font.write_outputs(self.out / 'no_clut_copy', pixels, self.manifest['palette'], template=template)
+        self.assertEqual(data, template)
+
+    def test_fonts_load_in_real_rasterizer(self):
+        for name, color in [('BAG2DisplayCE-Regular.ttf', False), ('BAG2DisplayCE-Color.ttf', True)]:
+            path = self.out / name
+            loaded = TTFont(path)
+            self.assertTrue(all(ord(c) in loaded.getBestCmap() for c in 'AaHh0123!?'))
+            self.assertIn('GPOS', loaded)
+            if color:
+                self.assertIn('COLR', loaded); self.assertIn('CPAL', loaded)
+            image = Image.new('RGBA', (1600, 160))
+            ImageDraw.Draw(image).text((10, 10), 'Options Frida Chichi & Sally',
+                                      font=ImageFont.truetype(str(path), 60), fill='white', embedded_color=color)
+            self.assertIsNotNone(image.getbbox())
+
+    def test_bad_import_bounds(self):
+        pixels = np.zeros((27, 144), np.uint8)
+        with self.assertRaisesRegex(ValueError, 'VRAM'):
+            font.write_outputs(self.out / 'bad', pixels, self.manifest['palette'], (1000, 500))
+        with self.assertRaisesRegex(ValueError, 'aligned'):
+            font.write_outputs(self.out / 'bad', pixels, self.manifest['palette'], clut=(1, 1))
+
+    def test_browser_encoder_matches_python_bytes(self):
+        node = shutil.which('node')
+        if not node:
+            candidates = list((Path.home() / 'AppData/Local/OpenAI/Codex/runtimes/cua_node').glob('*/bin/node.exe'))
+            node = str(candidates[0]) if candidates else None
+        if not node:
+            self.skipTest('Node runtime unavailable')
+        text = (font.ROOT / 'tools/font_assets/text_studio.html').read_text(encoding='utf-8')
+        source = text[text.index('function encodeTim()'):text.index('\nfunction save(')]
+        pixels = font.indexed_text('Frida', self.manifest, self.out, (144, 27), (144, 27))
+        for no_clut in (False, True):
+            script = ('const FONT=' + json.dumps({'palette': self.manifest['palette']}) + ';\n'
+                      'const last={pixels:new Uint8Array(' + json.dumps(pixels.flatten().tolist()) + '),width:144,height:27};\n'
+                      'const $=()=>({checked:' + str(no_clut).lower() + '});\n'
+                      'const metadata=()=>({image_xy_vram_words:[832,482],clut_xy:[816,256]});\n'
+                      + source + '\nprocess.stdout.write(Buffer.from(encodeTim()).toString("base64"));')
+            result = subprocess.run([node, '-e', script], check=True, capture_output=True, text=True)
+            expected = font.write_outputs(self.out / 'encoder', pixels, self.manifest['palette'], (832, 482), (816, 256), no_clut=no_clut)
+            self.assertEqual(base64.b64decode(result.stdout), expected)
+
+
+if __name__ == '__main__':
+    unittest.main()
