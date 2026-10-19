@@ -32,7 +32,7 @@ class FontPackTests(unittest.TestCase):
     def test_alphabet_and_provenance(self):
         for char in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&-!?.,:\'':
             self.assertIn(char, self.manifest['glyphs'])
-        for char in 'JQXjqx0123456789':
+        for char in 'JQXjqx0126789':
             self.assertEqual(self.manifest['glyphs'][char]['provenance']['kind'], 'reconstructed')
         self.assertEqual(self.manifest['glyphs']['h']['provenance']['name_record'], 14)
         with self.assertRaisesRegex(ValueError, 'Unsupported'):
@@ -107,6 +107,36 @@ class FontPackTests(unittest.TestCase):
             font.write_outputs(self.out / 'bad', pixels, self.manifest['palette'], (1000, 500))
         with self.assertRaisesRegex(ValueError, 'aligned'):
             font.write_outputs(self.out / 'bad', pixels, self.manifest['palette'], clut=(1, 1))
+
+    def test_curves_and_coverage_are_not_enlarged_pixel_rectangles(self):
+        self.assertEqual(self.manifest['version'], 2)
+        for char, glyph in self.manifest['glyphs'].items():
+            mask = Image.open(self.out / glyph['file'])
+            self.assertIsNotNone(mask.getbbox(), char)
+            self.assertGreater(len(np.unique(np.asarray(mask))), 8, char)
+        loaded = TTFont(self.out / 'BAG2DisplayCE-Regular.ttf')
+        curved = loaded['glyf'][loaded.getBestCmap()[ord('C')]]
+        self.assertTrue(any(not (flag & 1) for flag in curved.flags), 'C needs off-curve control points')
+        self.assertLess(curved.numberOfContours, 12, 'A curve glyph should not consist of pixel-row rectangles')
+        pixels = font.indexed_text('Options', self.manifest, self.out)
+        self.assertTrue(any(i in np.unique(pixels) for i in range(7, 15)), 'Native palette AA ramp was discarded')
+
+    def test_reference_crops_are_exact_retail_pixels(self):
+        entries = font.children((font.ROOT / 'extracted/USA/BUST2.BIN').read_bytes())
+        original = font.tim2png.tim_to_images(font.children(entries[11])[1])[0].crop((0, 0, 22, 25))
+        saved = Image.open(self.out / 'references/crop_u004F.png')
+        np.testing.assert_array_equal(np.asarray(original), np.asarray(saved))
+        for char in '345!':
+            self.assertEqual(self.manifest['glyphs'][char]['provenance']['kind'], 'retail_shape')
+
+    def test_stacked_name_centers_ampersand_without_oversized_line_gaps(self):
+        from bag2font_vectors import layout
+        items,left,top,width,height=layout('Chichi\n&\nSally',self.manifest)
+        top_line=items[:6]
+        center=(min(x for c,x,y in top_line)+max(x+self.manifest['glyphs'][c]['width'] for c,x,y in top_line))/2
+        amp=next((x,y) for c,x,y in items if c=='&')
+        self.assertAlmostEqual(amp[0]+self.manifest['glyphs']['&']['width']/2,center,places=2)
+        self.assertLess(height,95, 'A stacked name should not use paragraph-sized line gaps')
 
     def test_browser_encoder_matches_python_bytes(self):
         node = shutil.which('node')

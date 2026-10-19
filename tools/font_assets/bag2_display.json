@@ -1,6 +1,6 @@
 {
   "family": "BAG2 Display CE",
-  "description": "A modular bitmap reconstruction from BAG2's pre-drawn display lettering; not an original complete game font.",
+  "description": "Source-audited curve reconstruction of BAG2 display lettering, with native palette edge shading and documented reconstructed glyphs.",
   "line_height": 40,
   "baseline": 29,
   "outline": 2,
@@ -20,7 +20,7 @@
     "L": {"name": 4, "rect": [65, 0, 88, 31], "height": 25},
     "M": {"name": 2, "rect": [72, 0, 108, 25], "height": 20},
     "N": {"name": 6, "rect": [69, 0, 89, 29], "height": 20},
-    "O": {"name": 2, "rect": [43, 0, 72, 25], "height": 16},
+    "O": {"entry": 11, "child": 1, "rect": [0, 0, 22, 25], "height": 16},
     "P": {"name": 6, "rect": [0, 0, 51, 29], "height": 27},
     "R": {"name": 11, "rect": [0, 0, 49, 26], "height": 27},
     "S": {"name": 1, "rect": [0, 0, 50, 29], "height": 25},
@@ -34,22 +34,29 @@
     "c": {"name": 14, "rect": [81, 0, 111, 22], "height": 17},
     "h": {"name": 14, "rect": [43, 0, 61, 22], "height": 23},
     "k": {"name": 1, "rect": [119, 0, 143, 29], "height": 22},
-    "p": {"name": 10, "rect": [59, 0, 81, 30], "height": 23, "descender": 5},
+    "p": {"entry": 11, "child": 1, "rect": [21, 0, 44, 27], "height": 22, "descender": 5},
     "r": {"name": 1, "rect": [76, 0, 100, 29], "height": 23},
     "s": {"name": 13, "rect": [76, 0, 105, 27], "height": 18},
-    "&": {"name": 14, "rect": [65, 22, 86, 36], "height": 20},
-    "-": {"name": 9, "rect": [75, 12, 89, 24], "height": 5, "raise": 8}
+    "&": {"name": 14, "rect": [65, 18, 88, 32], "height": 16},
+    "-": {"name": 9, "rect": [75, 12, 89, 24], "height": 5, "raise": 8},
+    "3": {"entry": 8, "child": 3, "rect": [180, 100, 202, 123], "ink": "green", "height": 22},
+    "4": {"entry": 8, "child": 3, "rect": [202, 99, 228, 124], "ink": "green", "height": 23},
+    "5": {"entry": 8, "child": 3, "rect": [229, 103, 255, 128], "ink": "green", "height": 23},
+    "!": {"entry": 8, "child": 3, "rect": [70, 0, 91, 25], "ink": "green", "height": 25, "components": 2},
+    "e": {"entry": 11, "child": 1, "rect": [184, 0, 208, 25], "height": 14},
+    "n": {"entry": 11, "child": 1, "rect": [91, 0, 111, 25], "height": 18},
+    "m": {"entry": 11, "child": 1, "rect": [117, 0, 143, 25], "height": 20},
+    "v": {"entry": 11, "child": 1, "rect": [133, 73, 160, 94], "height": 19}
   },
   "constructed": {
-    "J": {"width": 24, "height": 27, "polygons": [[[8, 1], [24, 0], [18, 8], [16, 23], [8, 27], [0, 21], [2, 14], [7, 21], [10, 19], [12, 7], [6, 7]]], "basis": "New angular J shaped to match the slanted I and L; no source J identified."},
-    "Q": {"base": "O", "height": 22, "tail": [[0.55, 0.55], [1.2, 1.35], [0.95, 1.32], [0.4, 0.65]], "basis": "Source O with a newly drawn diagonal tail; no source Q identified."},
-    "X": {"width": 28, "height": 25, "polygons": [[[0, 1], [9, 2], [28, 24], [17, 22]], [[20, 0], [28, 1], [7, 25], [0, 23]]], "basis": "New crossed angular strokes; no source X identified."},
-    "!": {"width": 13, "height": 27, "polygons": [[[3, 0], [13, 1], [5, 19], [2, 19]], [[2, 22], [7, 22], [6, 27], [0, 26]]], "basis": "New punctuation following the game's tapered exclamation shape."},
-    "?": {"width": 23, "height": 27, "polygons": [[[1, 6], [5, 0], [19, 1], [23, 8], [13, 17], [10, 20], [6, 19], [8, 12], [16, 8], [15, 5], [8, 5], [5, 9]], [[6, 23], [12, 22], [11, 27], [5, 26]]], "basis": "New angular question mark; not a crop of the select-slot icon."},
-    ".": {"width": 7, "height": 5, "polygons": [[[1, 0], [7, 1], [5, 5], [0, 4]]], "basis": "New punctuation."},
-    ",": {"width": 8, "height": 9, "descender": 4, "polygons": [[[1, 0], [8, 1], [4, 8], [0, 9], [3, 5], [0, 4]]], "basis": "New punctuation."},
-    ":": {"width": 7, "height": 15, "raise": 4, "polygons": [[[1, 0], [7, 1], [5, 5], [0, 4]], [[1, 10], [7, 11], [5, 15], [0, 14]]], "basis": "New punctuation."},
-    "'": {"width": 8, "height": 9, "raise": 17, "polygons": [[[1, 0], [8, 0], [3, 9], [0, 8]]], "basis": "New punctuation."}
+    "J": {"height": 27, "basis": "Reconstructed dotted I-style wedge and curved U-style hook; no matching retail J identified."},
+    "Q": {"height": 22, "basis": "Source O with a newly drawn diagonal tail; no source Q identified."},
+    "X": {"height": 25, "basis": "Reconstructed crossed, tapered K/I-style strokes; no matching retail X identified."},
+    "?": {"height": 27, "basis": "New angular question mark; not a crop of the select-slot icon."},
+    ".": {"height": 5, "basis": "New punctuation."},
+    ",": {"height": 9, "descender": 4, "basis": "New punctuation."},
+    ":": {"height": 15, "raise": 4, "basis": "New punctuation."},
+    "'": {"height": 9, "raise": 17, "basis": "New punctuation."}
   },
   "kerning": {"AT": -2, "AV": -2, "AY": -2, "CO": -1, "HE": -2, "KE": -1, "LA": -2, "LO": -1, "OA": -1, "OT": -1, "PA": -3, "RA": -1, "SA": -1, "TA": -3, "TE": -2, "TO": -2, "VA": -3, "WA": -2, "YA": -2, "YO": -2}
 }
