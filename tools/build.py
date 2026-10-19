@@ -182,6 +182,8 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     if os.path.isdir(os.path.join(a.out, 'files')):
         shutil.rmtree(os.path.join(a.out, 'files'))
+    from ce_patchsets import consolidate
+    patches = consolidate(patches, PROJECT, a.out)
     try:
         copies = apply_patches(patches, region, src_dir, a.out, replace)
     except PatchError as e:
@@ -190,6 +192,22 @@ def main():
         print("all patches verified OK (no disc built)")
         return
 
+    if region == 'USA' and not a.no_patches:
+        from build_title_logo import build as add_title_logo
+        title_source = copies.get('BUST2.BIN', replace.get('BUST2.BIN', os.path.join(src_dir, 'BUST2.BIN')))
+        title_output = os.path.join(a.out, 'files', 'BUST2.BIN')
+        os.makedirs(os.path.dirname(title_output), exist_ok=True)
+        with open(title_source, 'rb') as stream:
+            title_data = add_title_logo(stream.read())
+        with open(title_output, 'wb') as stream:
+            stream.write(title_data)
+        copies['BUST2.BIN'] = title_output
+        print('  added Community Edition title artwork (original logo colors preserved)')
+
+    from ce_ghidra import apply_edits
+    ghidra_digest = None if a.no_patches else apply_edits(region, copies, a.out)
+    if ghidra_digest:
+        print('  applied exported Ghidra workspace edits (baseline and bytes verified)')
     out_xml = os.path.join(a.out, f'BAG2CE_{region}.xml')
     write_xml(src_xml, region, src_dir, {**replace, **copies}, out_xml)
     out_bin = os.path.join(a.out, f'BAG2CE_{region}.bin')
@@ -204,6 +222,10 @@ def main():
         m.write(f"Bust a Groove 2 CE build ({region})\n\n")
         m.write(f"disc image: {os.path.basename(out_bin)}  md5 {md5(out_bin)}\n\n")
         m.write("patches applied:\n")
+        if ghidra_digest:
+            m.write(f'  - Ghidra workspace edits [patches/ghidra/edits.json] sha256 {ghidra_digest}\n')
+        if region == 'USA' and not a.no_patches:
+            m.write('  - Community Edition title artwork [tools/build_title_logo.py]\n')
         for p, meta, lines in patches:
             if meta['region'].upper() == region:
                 m.write(f"  - {meta['name']} [{os.path.basename(p)}] tested: {meta.get('tested', 'unspecified')}\n")

@@ -25,10 +25,24 @@ and screenshots in this project's `notes/`. Original discs and `extracted/` are
 inputs and must remain untouched. Older research directories already inside the
 build root are not current disc releases.
 
+## Main editing workflow
+
+Use `BAG2_ghidra/BAG2CE_Studio.gpr` as the CE editing workspace. Open it with
+`Open BAG2 CE.cmd`. In Ghidra's Script Manager, the **BAG2CE_BuildCandidate**
+action exports workspace edits and invokes the build wrapper below. Named grid
+position and sprite helpers are available alongside direct instruction/data
+editing. See `docs/GHIDRA_WORKFLOW.md` for the human-facing workflow and limits.
+
+Exported edits are in `patches/ghidra/edits.json`. The builder validates the
+component baselines and expected old bytes before applying them after the base
+generators. Do not discard/reimport a workspace to get past a baseline mismatch;
+preserve the human's edits and reconcile the changed base first.
+
 ## Build, test, publish
 
 1. From the project root run `python tools/ce_build.py build`. This regenerates
-   the debug patches and applies all five current CE patches to a candidate.
+   the CE sources and consolidates selected patches by target file, with a feature
+   index from `patches/manifest.json`. Ghidra byte edits apply last.
 2. Cold-boot the candidate using DuckStation MCP at
    `http://127.0.0.1:2346/mcp`. Test affected features and record results. Never
    load an older emulator save state as evidence for new disc code.
@@ -40,9 +54,17 @@ build root are not current disc releases.
 
 Experiments are opt-in: `python tools/ce_build.py build --experiment <name>` adds a generator's patches and
 replacement files (`build.py --extra-patches` / `--replace`) to the candidate. `BUILD.json` records them and
-`publish` refuses such a candidate; rebuild without the experiment before publishing.
+`publish` refuses such a candidate by default. To explicitly promote a tested feature,
+supply `publish --promote-experiment <name> --release-id <version>` for every
+experiment in that candidate. A promotion must match the receipt exactly.
+Costume test candidates remain unpublishable.
 
 `tools/build.py` remains the low-level builder. Use the wrapper for routine work.
+USA CE builds also run `tools/build_title_logo.py` after guarded patches, adding
+`tools/assets/title/community_edition.png` beneath the retail title logo. This
+applies to normal and experimental candidates; `--no-patches` skips it. The
+original logo pixels and colors are preserved. The title asset package is
+appended and its archive pointer updated, leaving other entry offsets intact.
 The manifest lists every applied patch and file digest. `BUILD.json` records the
 candidate artifact digests; the published XML has its source paths rewritten to
 the main build directory, so its digest differs from the candidate XML.

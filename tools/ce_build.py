@@ -6,10 +6,12 @@ BAG2_build/archive/ so earlier versions are kept. Memory cards are persistent
 and are never replaced by either command.
 """
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
 import shutil
+import re
 import time
 import subprocess
 import sys
@@ -24,8 +26,9 @@ EXPERIMENTS = {
     'frida_song': (['tools/build_frida_song.py'], ['patches/experimental/frida_song'],
                    [('XA/BUST2_01.XA', 'BAG2_build/generated/frida_song/BUST2_01.XA')]),
     # Frida (BAG1) as her own select-screen character: Heat's id with costume 2 (notes/FRIDA_PORT_RESEARCH.md 11)
-    'frida': (['tools/build_frida_model.py', 'tools/build_frida_slot.py', 'tools/frida_select_plan.py',
-               'tools/build_frida_select_art.py', 'tools/build_frida_cpu.py',
+    'frida': (['tools/build_frida_slot.py', 'tools/frida_select_plan.py',
+               'tools/build_frida_select_art.py', 'tools/select_icons.py',
+               'tools/build_frida_model.py', 'tools/build_frida_cpu.py',
                'tools/build_frida_stage.py', 'tools/build_frida_xa.py'],
               ['patches/experimental/frida', 'patches/experimental/frida_select', 'patches/experimental/frida_cpu',
                'patches/experimental/frida_stage'],
@@ -49,11 +52,30 @@ def archive_published(receipt):
         return
     stamp = time.strftime('%Y-%m-%d_%H%M', time.localtime(old.stat().st_mtime))
     dest = ARCHIVE / f'{stamp}_BAG2CE_USA'
+    suffix = 1
+    while dest.exists():
+        dest = ARCHIVE / f'{stamp}_BAG2CE_USA_{suffix}'
+        suffix += 1
+    if not dest.resolve().is_relative_to(ARCHIVE.resolve()):
+        raise ValueError('Archive destination escaped the archive root')
     dest.mkdir(parents=True)
-    for name in (*FILES, 'BUILD.json', 'files'):
+    for name in (*FILES, 'BUILD.json', 'files', 'patches'):
         if (ROOT / name).exists():
+            if not (ROOT/name).resolve().is_relative_to(ROOT.resolve()):
+                raise ValueError('Published source escaped the build root')
             shutil.move(str(ROOT / name), str(dest / name))
     print(f'Archived previous build: {dest}')
+
+
+def validate_publication(receipt, promoted):
+    """Experimental publication needs an explicit, exact named promotion."""
+    if receipt.get('costumes'):
+        raise ValueError('Costume test candidates cannot be published.')
+    actual = set(receipt.get('experiments', []))
+    if actual != set(promoted):
+        raise ValueError(f'Candidate experiments are {sorted(actual)}. Publication requires '
+                         'an explicit --promote-experiment for exactly those experiments; '
+                         'otherwise rebuild without experiments.')
 
 
 def main():
@@ -64,8 +86,17 @@ def main():
     parser.add_argument('--costume', action='append', default=[], metavar='ENTRY=PATH.glb',
                         help='replace a costume model with an edited .glb (tools/bag2_model_edit.py, '
                              'docs/MODEL_EDITING.md); the candidate cannot be published')
+    parser.add_argument('--promote-experiment', action='append', default=[], choices=sorted(EXPERIMENTS),
+                        help='publish only: explicitly promote each tested experiment in this candidate')
+    parser.add_argument('--release-id', help='publish only: version label stored in the publication receipt')
     args = parser.parse_args()
+    if args.command != 'publish' and (args.promote_experiment or args.release_id):
+        parser.error('--promote-experiment and --release-id are publish-only options')
+    if args.release_id and not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', args.release_id):
+        parser.error('release-id must contain only letters, digits, dots, underscores or hyphens')
     if args.command == 'build':
+        from ce_ghidra import validate_profile
+        validate_profile(args.experiment, args.costume)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_menu.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_random_rivals.py')], check=True)
         extra = []
@@ -92,6 +123,10 @@ def main():
         extra += ['--extra-patches', str(PROJECT / 'patches/debug_stage_select')]
         subprocess.run([sys.executable, str(PROJECT / 'tools/build.py'), '--out', str(CANDIDATE), *extra], check=True)
         receipt = {name: digest(CANDIDATE / name) for name in FILES}
+        receipt['patch_bundles'] = {p.name: digest(p) for p in sorted((CANDIDATE/'patches').glob('*')) if p.is_file()}
+        from ce_ghidra import read_edits, EDITS
+        if read_edits():
+            receipt['ghidra_edits'] = digest(EDITS)
         if args.experiment:
             receipt['experiments'] = args.experiment
         if args.costume:
@@ -100,21 +135,32 @@ def main():
         print('Test the candidate by cold boot over MCP, then run: python tools/ce_build.py publish')
     else:
         receipt = json.loads((CANDIDATE / 'BUILD.json').read_text())
-        if receipt.get('experiments') or receipt.get('costumes'):
-            raise SystemExit(f"Candidate includes experiments {receipt.get('experiments')} / costume edits "
-                             f"{receipt.get('costumes')}; rebuild without them to publish.")
+        try:
+            validate_publication(receipt, args.promote_experiment)
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
         for name in FILES:
             if digest(CANDIDATE / name) != receipt[name]:
                 raise SystemExit(f'Candidate changed since build: {name}. Rebuild and retest.')
+        for name, expected in receipt.get('patch_bundles', {}).items():
+            if Path(name).name != name or digest(CANDIDATE/'patches'/name) != expected:
+                raise SystemExit('Consolidated patch provenance changed since build. Rebuild and retest.')
         # Stop DuckStation before publishing; replacing a mounted disc is unsafe.
         ROOT.mkdir(parents=True, exist_ok=True)
         archive_published(receipt)
         for name in FILES:
             shutil.copy2(CANDIDATE / name, ROOT / name)
         shutil.copytree(CANDIDATE / 'files', ROOT / 'files', dirs_exist_ok=True)
+        shutil.copytree(CANDIDATE / 'patches', ROOT / 'patches', dirs_exist_ok=True)
         xml = ROOT / 'BAG2CE_USA.xml'
         xml.write_text(xml.read_text().replace(str(CANDIDATE), str(ROOT)))
-        shutil.copy2(CANDIDATE / 'BUILD.json', ROOT / 'BUILD.json')
+        publication = dict(receipt)
+        if args.promote_experiment:
+            publication['promoted_experiments'] = sorted(set(args.promote_experiment))
+        if args.release_id:
+            publication['release_id'] = args.release_id
+        publication['published_at_utc'] = datetime.now(timezone.utc).isoformat()
+        (ROOT/'BUILD.json').write_text(json.dumps(publication,indent=2)+'\n')
         assert digest(ROOT / FILES[0]) == receipt[FILES[0]]
         print(f'Published exact candidate: {ROOT / FILES[1]}')
 

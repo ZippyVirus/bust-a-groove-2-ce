@@ -1,0 +1,13 @@
+2026-10-19 17:57:59 INFO  (GhidraScript) BAG2CE_BuildCandidate.java> Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+2026-10-19 17:57:59 INFO  (GhidraScript) BAG2CE_BuildCandidate.java> Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+2026-10-19 17:58:04 INFO  (GhidraScript) BAG2CE_BuildCandidate.java> Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+2026-10-19 17:58:06 INFO  (GhidraScript) BAG2CE_BuildCandidate.java> 24 patch file(s) found
+2026-10-19 17:58:06 INFO  (GhidraScript) BAG2CE_BuildCandidate.java>   consolidated 24 sources into 2 guarded file patches; provenance: C:\Bust a Groove 2 CE\BAG2_build\candidate\patches\index.json
+2026-10-19 17:58:06 INFO  (GhidraScript) BAG2CE_BuildCandidate.java>   applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+2026-10-19 17:58:06 INFO  (GhidraScript) BAG2CE_BuildCandidate.java>   applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+2026-10-19 17:58:06 INFO  (GhidraScript) BAG2CE_BuildCandidate.java>   added Community Edition title artwork (original logo colors preserved)
+2026-10-19 17:58:06 INFO  (GhidraScript) BAG2CE_BuildCandidate.java>   applied exported Ghidra workspace edits (baseline and bytes verified)
+2026-10-19 17:58:06 INFO  (GhidraScript) BAG2CE_BuildCandidate.java> built C:\Bust a Groove 2 CE\BAG2_build\candidate\BAG2CE_USA.bin
+2026-10-19 17:58:06 INFO  (GhidraScript) BAG2CE_BuildCandidate.java> manifest: C:\Bust a Groove 2 CE\BAG2_build\candidate\MANIFEST.txt
+2026-10-19 17:58:07 INFO  (GhidraScript) BAG2CE_BuildCandidate.java> Test the candidate by cold boot over MCP, then run: python tools/ce_build.py publish
+2026-10-19 17:58:07 INFO  (GhidraScript) BAG2CE_BuildCandidate.java> Candidate built. Cold-boot it in DuckStation before publishing. No memory card was replaced.

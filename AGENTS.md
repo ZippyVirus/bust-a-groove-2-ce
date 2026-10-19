@@ -17,6 +17,14 @@ Keep the persistent CE memory card at
 Do not use old emulator save states to validate changed disc code.
 Never modify original discs or files under `extracted/`.
 
+Use `BAG2_ghidra/BAG2CE_Studio.gpr` as the primary CE code/data editing workspace.
+Read `docs/GHIDRA_WORKFLOW.md`. Its build action invokes the required wrapper
+and exports byte edits to `patches/ghidra/edits.json`. Preserve existing Ghidra
+edits and analysis; do not overwrite/reimport workspace programs or discard
+exported edits to bypass baseline checks. Existing generators remain the backend
+for assets, allocations and the CE base. Prefer the named Ghidra data/instruction
+workflow for adjustments within already mapped components.
+
 ## Reusable development tools
 
 Use the existing BAG2 Lettering Studio as the starting point for additional

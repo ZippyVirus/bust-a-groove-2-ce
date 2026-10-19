@@ -1,31 +1,40 @@
-# patches/
+# CE patch organization
 
-Every change Bust a Groove 2 CE makes to the game lives here as a small text file ending in `.patch`. `tools\build.py` applies them to copies of the extracted files and builds a disc. The originals in `extracted\` are never touched.
+Edit mapped game instructions and data in `BAG2_ghidra/BAG2CE_Studio.gpr`.
+See `docs/GHIDRA_WORKFLOW.md`. Exported changes live in `ghidra/edits.json`
+and apply last, after strict baseline and expected-byte checks.
 
-## Why patches instead of hex-editing
-- **Reproducible:** anyone can rebuild the exact same disc.
-- **Self-checking:** each line states the *original* bytes. If they don't match (wrong version, wrong address, or another patch got there first), the build stops instead of corrupting the game.
-- **Documented:** the header says what, why, which version, and how it was tested.
-- **Reversible:** delete or rename the file to undo a change.
+`manifest.json` is the feature catalog for the older guarded patch sources.
+The existing generators still produce these sources for assets, allocations,
+and the CE base. Their filenames and application order remain compatible.
+Register new sources in the catalog; unregistered sources stop the build.
 
-## Format
-```
-# name: Short name
+The builder combines selected sources into one guarded patch per target file
+in `BAG2_build/candidate/patches/`. For the Frida profile this is two patches:
+the executable and BUST2 archive. Feature headings identify each section.
+`index.json` records every source, feature, checksum, change count and recorded
+test status. Each target retains the original operation order, including
+changes whose expected bytes depend on an earlier patch. Bytes are never
+flattened into an unguarded overwrite.
+
+Source files are retained for generator compatibility and audit history.
+The generated consolidated files are build output, not another editing source.
+Title artwork and replacement assets remain packing steps, and are listed
+separately in the disc manifest. Ghidra analysis names/comments do not alter
+game bytes by themselves.
+
+## Guarded source format
+
+```text
+# name: Short feature name
 # region: USA
 # file: SLUS_011.59
-# description: What this changes and why.
-# tested: How it was tested (DuckStation / real hardware / untested)
-80035774: 20 00 22 2a -> e0 00 22 2a    ; comment: what this instruction becomes
-@0x1234: aa bb -> cc dd                 ; '@' means a raw file offset (for non-executable files)
+# description: What changes and why.
+# tested: Actual validation or untested
+80035774: 20 00 22 2a -> e0 00 22 2a
+@0x1234: aa bb -> cc dd
 ```
-- Addresses without `@` are **RAM addresses** as shown in Ghidra. The tool converts them to file offsets.
-- Bytes are written in file order (little-endian, as Ghidra shows them in blue).
-- Only files ending in `.patch` are used. Rename to `.patch.off` to disable one.
 
-## Building
-```
-python tools\build.py --check        # verify all patches without building
-python tools\build.py                # build BAG2_build\BAG2CE_USA.bin/.cue + MANIFEST.txt
-python tools\build.py --no-patches   # rebuild the untouched game (pipeline sanity check)
-```
-The build folder defaults to the project's `BAG2_build` folder (the project is not in OneDrive; disc images are about 600 MB).
+Addresses without `@` are executable RAM addresses; `@` uses a raw file offset.
+Bytes appear in file order. Expected bytes must match before replacement.
+Use the wrapper in `docs/BUILD_WORKFLOW.md` for candidate builds and publication.

@@ -40,7 +40,8 @@ TEX_SLOTS = 9                 # stage-0 texture records
 SFX_MAP = {0x3000: 0x4000, **{0x4200 + i: 0x5000 + i for i in range(5)}}
 SLOTS = [0x80052F10, 0x80052F44, 0x80052F78, 0x80055F98, 0x8004F280,       # update, pre-draw, post-draw, init, chart
          0x80052E50, 0x80052E80, 0x80052EB0, 0x80052EE0,                    # clip groups, timelines (stage 0 entry)
-         0x8005674C, 0x80056750, 0x80056754]                                # stage model scale x/y/z (BAG1 1536)
+         0x8005674C, 0x80056750, 0x80056754,
+         0x80013E18]             # camera/matrix update call, restored for every other stage
 HOOK_AT = 0x800341C0
 HELPER = 0x80018818           # dead exe function 0x800187B0..0x80018998; 0x800187B0.. is build_frida_cpu's
 HELPER_END = 0x80018998
@@ -113,7 +114,10 @@ def stage_entry():
     hk = kids(entry(b, HEAT_ST))
     model = conv.convert(fk[6])
     assert conv.M.parse_model(model)[2] == len(model)
-    cams = [clip_list(fk[7])[0]] + clip_list(hk[12])[1:]
+    common = kids((ROOT / 'extracted/BAG1_USA/DFS1/G_COMM_E.DFS').read_bytes())
+    paths = clip_list(common[0])
+    assert len(paths) == 21
+    cams = [clip_list(fk[7])[0]] + paths + [paths[-1]] * 6
     camblock = b''.join(struct.pack('<I', len(c)) + c for c in cams) + struct.pack('<I', 0)
     tims = list(fk[2:6])
     flags = u32(tims[0], 4)
@@ -133,7 +137,7 @@ def stage_entry():
     return clone, vals
 
 
-CODE_MAX = 0x70                # helper code; the three word tables follow at HELPER + CODE_MAX
+CODE_MAX = 0x68                # helper code; the three word tables follow at HELPER + CODE_MAX
 
 
 def helper(frida_vals, heat_vals):

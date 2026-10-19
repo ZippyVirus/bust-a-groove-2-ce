@@ -307,6 +307,10 @@ def build():
     block, lab = hook_block(chart, tl)
     sprite = port_sprite(lab['sprite'], report)
     block += sprite
+    import frida_camera
+    camera, camera_frame, camera_report = frida_camera.build(ST2_BASE + len(block))
+    block += camera
+    report['camera'] = camera_report
     assert ST2_BASE + len(block) <= ST1_BASE, 'hook block overlaps her body'
     body, bss = frie_body()
     # 1. data references (her two hook entries + every function they reach)
@@ -339,6 +343,7 @@ def build():
     report['sfx_ids'] = n
     full = block + bytes(ST1_BASE - ST2_BASE - len(block)) + bytes(body)
     tables = {
+        0x80013E18: 0x0C000000 | ((camera_frame >> 2) & 0x3FFFFFF),
         0x80052F10: lab['stub'],        # update
         0x80052F44: lab['draw_wrap'],   # pre-draw
         0x80052F78: lab['stub'],        # post-draw

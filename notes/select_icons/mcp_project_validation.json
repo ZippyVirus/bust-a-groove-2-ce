@@ -1,0 +1,137 @@
+{
+  "transport": "MCP stdio -> extended GhidraMCP -> live GUI Studio project",
+  "components": [
+    {
+      "name": "Main Executable",
+      "live_sha256": "07fd109028d5fec41bf230f03d3039ee8dfd8b5be6bbb5a75f873d589189fb42",
+      "matches_export": true,
+      "bytes": 321536
+    },
+    {
+      "name": "Title and Options",
+      "live_sha256": "1fe987d3dc2451c7aa6638e58f06005d73747f80b44ad849159e38c02bb023b4",
+      "matches_export": true,
+      "bytes": 59369
+    },
+    {
+      "name": "Stage Play",
+      "live_sha256": "f9050c806dd27faac9a39122a774ad5d68140bcb30b90988cf234ae0140251a9",
+      "matches_export": true,
+      "bytes": 44145
+    },
+    {
+      "name": "Game Flow",
+      "live_sha256": "430b9bea07f85cf8ac2142c9c873addc27f6a047b5175796ee4fd8638aecfa67",
+      "matches_export": true,
+      "bytes": 63291
+    },
+    {
+      "name": "Character Select",
+      "live_sha256": "bcb805a78f7d8fc961b30a6e2b2355c589b5cf3b96a193b700502c69f4a48261",
+      "matches_export": true,
+      "bytes": 30640
+    },
+    {
+      "name": "Mode 1",
+      "live_sha256": "a89e3ac9aacb68cf5898a21285880292cbfc9e2f52633bbd39f0cfd20085c7f3",
+      "matches_export": true,
+      "bytes": 12028
+    },
+    {
+      "name": "Select Extension",
+      "live_sha256": "9689581c491ac86c5f333cb984b592e4c868c71b01447165ccc4acd1ab008aa1",
+      "matches_export": true,
+      "bytes": 62836
+    }
+  ],
+  "project": {
+    "programs": [
+      {
+        "open": false,
+        "type": "Program",
+        "path": "/CE Workspace/Mode 1"
+      },
+      {
+        "open": false,
+        "type": "Program",
+        "path": "/CE Workspace/Select Extension"
+      },
+      {
+        "open": false,
+        "type": "Program",
+        "path": "/CE Workspace/Main Executable"
+      },
+      {
+        "open": false,
+        "type": "Program",
+        "path": "/CE Workspace/Title and Options"
+      },
+      {
+        "open": true,
+        "type": "Program",
+        "path": "/CE Workspace/Character Select"
+      },
+      {
+        "open": false,
+        "type": "Program",
+        "path": "/CE Workspace/Game Flow"
+      },
+      {
+        "open": false,
+        "type": "Program",
+        "path": "/CE Workspace/Stage Play"
+      }
+    ],
+    "job": {
+      "state": "idle"
+    },
+    "project": "BAG2CE_Studio"
+  },
+  "guard_rejection": "Error executing tool patch_project_bytes: [INTERNAL_ERROR] Expected bytes differ at 8008f8d4. Nothing changed.",
+  "failed_batch_left_bytes_unchanged": true,
+  "position_edit": {
+    "saved": false,
+    "changes": 4,
+    "path": "/CE Workspace/Character Select"
+  },
+  "save": {
+    "saved_programs": 7
+  },
+  "build_start": {
+    "state": "running",
+    "action": "build"
+  },
+  "successful_build": {
+    "state": "complete",
+    "evidence": "notes/select_icons/mcp_build_success.log",
+    "receipt": {
+      "BAG2CE_USA.bin": "34bbc800060012583b5fea3994a7e8e2d64e0214bf1809e16a523511a2ed309d",
+      "BAG2CE_USA.cue": "9089b3d9dbad64adb4fa305afecd7c4fb43341aef2d460bebc4ce29d94301b56",
+      "BAG2CE_USA.xml": "34e2fd0b4923c0239d6c8ecc5b7f810daa8a3ec6fba244f000e7a795bbfcd4e6",
+      "MANIFEST.txt": "8d754c95308a39d646f7e4b0a449d0a2fb0bacb4b23161bacc1c8c800faa2e4c",
+      "patch_bundles": {
+        "index.json": "19b9196739fc6a6b830fae448303c8582e6bfe559a40e83a6e47a91af2070360",
+        "USA_BUST2.BIN.patch": "4bad814d60459d4d9daeb1e212dcce9da07bd5ae0d24fb1c05f4a38b08a389d3",
+        "USA_SLUS_011.59.patch": "b5e0b7c9675ad1f67ba96f7e347cde44653b2105bb294d76e80012e1b2725e71"
+      },
+      "ghidra_edits": "22880498b17d2645003aedec23880cb32a266015fcda88b9756d65f564dcb0e6",
+      "experiments": [
+        "frida"
+      ],
+      "promoted_experiments": [
+        "frida"
+      ],
+      "release_id": "ce-2026-10-19-ghidra",
+      "published_at_utc": "2026-10-19T23:05:41.070419+00:00"
+    }
+  },
+  "automatic_cold_start": {
+    "program": "/CE Workspace/Character Select",
+    "mcp_restored": true,
+    "manual_program_open_required": false
+  },
+  "dialog_controls": {
+    "real_error_dialogs_inspected": true,
+    "exact_OK_responses_sent_through_MCP": true
+  }
+}

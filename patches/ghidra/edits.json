@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "profile": {
+    "experiments": [
+      "frida"
+    ]
+  },
+  "components": [
+    {
+      "name": "Character Select",
+      "file": "BUST2.BIN",
+      "locator": {
+        "kind": "overlay",
+        "entry": 5
+      },
+      "size": 30640,
+      "baseline_sha256": "b036fc6b7aaa552ce64dd8503dc02b1eaa8fbfc11c5ba2152635d56837497e3f",
+      "changes": [
+        {
+          "offset": 460,
+          "old": "22",
+          "new": "2c"
+        },
+        {
+          "offset": 532,
+          "old": "22",
+          "new": "2c"
+        },
+        {
+          "offset": 668,
+          "old": "22",
+          "new": "2c"
+        },
+        {
+          "offset": 12128,
+          "old": "a2",
+          "new": "a4"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "debug_menu_overlay.patch": [
+    2
+  ],
+  "ending_effects_hook.patch": [
+    3
+  ],
+  "ending_host_events.patch": [
+    3
+  ],
+  "ending_initial_bank.patch": [
+    3
+  ],
+  "ending_pointers.patch": [
+    3
+  ],
+  "random_rivals_secret.patch": [
+    4,
+    5
+  ],
+  "skip_intro_movie.patch": [
+    2
+  ],
+  "experimental/frida/frida_slot_bin.patch": [
+    3,
+    4,
+    6
+  ],
+  "experimental/frida_select/frida_select_row.patch": [
+    5
+  ],
+  "experimental/frida_select/frida_select_row_art.patch": [
+    5
+  ],
+  "experimental/frida_select/zz_select_icons.patch": [
+    5
+  ],
+  "experimental/frida_cpu/frida_cpu_bin.patch": [
+    4,
+    5
+  ]
+}

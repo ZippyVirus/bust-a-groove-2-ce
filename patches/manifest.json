@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "features": {
+    "options_debug": [
+      "debug_menu_dispatch.patch",
+      "debug_menu_overlay.patch"
+    ],
+    "stage_picker": [
+      "debug_stage_select/debug_stage_select.patch"
+    ],
+    "ending_viewer": [
+      "ending_effects_hook.patch",
+      "ending_effects_table.patch",
+      "ending_host_events.patch",
+      "ending_initial_bank.patch",
+      "ending_pointers.patch",
+      "ending_viewer_select.patch",
+      "ending_xa_tables.patch"
+    ],
+    "frida": [
+      "experimental/frida/frida_slot_bin.patch",
+      "experimental/frida/frida_slot_exe.patch"
+    ],
+    "frida_cpu": [
+      "experimental/frida_cpu/frida_cpu_bin.patch",
+      "experimental/frida_cpu/frida_cpu_exe.patch"
+    ],
+    "frida_select": [
+      "experimental/frida_select/frida_select_row.patch",
+      "experimental/frida_select/frida_select_row_art.patch",
+      "experimental/frida_select/zz_select_icons.patch"
+    ],
+    "frida_song": [
+      "experimental/frida_song/frida_song.patch",
+      "experimental/frida_song/frida_song_length.patch"
+    ],
+    "frida_stage": [
+      "experimental/frida_stage/frida_stage_exe.patch",
+      "experimental/frida_stage/frida_xa_exe.patch"
+    ],
+    "random_rivals": [
+      "random_rivals.patch",
+      "random_rivals_secret.patch"
+    ],
+    "boot_skips": [
+      "skip_intro_movie.patch",
+      "skip_startup_logos.patch"
+    ],
+    "soundtrack": [
+      "soundtrack_select.patch"
+    ]
+  }
+}

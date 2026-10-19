@@ -75,6 +75,9 @@ def select_blob(label_override=None):
     blob += bytes(0x20 - len(blob)) + lab_tim
     assert len(blob) <= 0x800
     blob += bytes(0x800 - len(blob)) + art
+    from select_icons import START, extension
+    assert len(blob) <= START
+    blob += bytes(START - len(blob)) + extension()
     assert BUF + ((len(blob) + 0x7FF) & ~0x7FF) <= 0x800F8CF8
     return bytes(blob)
 
