@@ -16,3 +16,12 @@ Keep the persistent CE memory card at
 `BAG2_build/memorycards/BAG2CE.mcd`. Never reset or replace it during builds.
 Do not use old emulator save states to validate changed disc code.
 Never modify original discs or files under `extracted/`.
+
+## Reusable development tools
+
+Use the existing BAG2 Lettering Studio as the starting point for additional
+Bust a Groove 2 CE development tools. Its source template is
+`tools/font_assets/text_studio.html`; the generated site is
+`BAG2_build/generated/typeface/BAG2_Lettering_Studio.html`.
+The local preview is `http://127.0.0.1:8765/BAG2_Lettering_Studio.html`
+when its preview server is running.
