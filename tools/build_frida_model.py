@@ -1,4 +1,11 @@
-"""Experiment: Frida (Bust a Groove 1) dancing in Heat's place (step 2 of notes/FRIDA_PORT_RESEARCH.md).
+"""Frida asset backend for the opt-in 'frida' profile.
+
+Current layout: green costume textures/code 34/36, shared model 37,
+portraits 38/39, select art 40, stage 41, Fever 42, stage UI 43,
+BAG1 blue costume textures/code 44/45. Existing executable/selector changes
+are maintained in the Ghidra Studio export, not generated here.
+
+Historical prototype design (step 2 of notes/FRIDA_PORT_RESEARCH.md):
 
 Opt-in only: `python tools/ce_build.py build --experiment frida_model`. A candidate built with it cannot be
 published. Only Heat's MAIN costume changes (P1 and P2 copies); his second costume stays Heat.
@@ -476,7 +483,8 @@ def patch_overlay(dbi, base):
 ASSETS = ROOT / 'BAG2_build/generated/frida_assets'       # made by tools/frida_assets/*.py (from the discs)
 # TOC rows reused for Frida's own data (appended to the archive). Their old contents are byte-identical copies of
 # entry 33 (extra animation blocks, exe table 0x80056704); build_frida_slot.py points those references at 33.
-FRIDA_ENTRIES = {'tex1': 34, 'tex2': 36, 'model': 37, 'vs1': 38, 'vs2': 39, 'select': 40, 'stage': 41, 'fever': 42, 'stage_ui': 43}
+FRIDA_ENTRIES = {'tex1': 34, 'tex2': 36, 'model': 37, 'vs1': 38, 'vs2': 39, 'select': 40, 'stage': 41, 'fever': 42, 'stage_ui': 43,
+                 'alt_tex1': 44, 'alt_tex2': 45}
 HEAT_VS = (61, 62)            # Heat's loading-screen entries P1 / P2 (exe table 0x80056990)
 
 
@@ -623,6 +631,16 @@ def main():
         assert _sedt_bank(ch[-2])[3].keys() >= {0x1000, 0x1007}, 'not the character SFX bank'
         ch[-2] = frida_sfx_bank(bag1_sfx)                                        # her BAG1 sounds, unique IDs
         new[key] = dfs(ch)
+    # BAG1's PLAYER3E is the second costume; A/B denotes player side.
+    # Only her first model TIM differs. Keep the shared code, voice, HUD and
+    # second texture identical so either costume has the same behavior.
+    alt = kids((BAG1 / 'PLAYER3E/P_FRIEA3.DFS').read_bytes())[4]
+    for side in (1, 2):
+        ch = kids(new[f'tex{side}'])
+        model_tims = [i for i, k in enumerate(ch) if k[:4] == b'\x10\0\0\0'
+                      and struct.unpack_from('<4H', k, 8 + struct.unpack_from('<I', k, 8)[0] + 4)[:2] != (960, 200)]
+        ch[model_tims[0]] = with_position(alt, ch[model_tims[0]])
+        new[f'alt_tex{side}'] = dfs(ch)
     portrait = (ASSETS / 'frida_out/vs_portrait_from_select.tim').read_bytes()
     name = (ASSETS / 'frida_out/vs_name_bag1label_x1_5.tim').read_bytes()
     for key, e in (('vs1', HEAT_VS[0]), ('vs2', HEAT_VS[1])):

@@ -27,6 +27,18 @@ BUTTONS = {0x10:'Triangle',0x20:'Circle',0x40:'Cross',0x80:'Square',
 BP = '0x8009a38c'
 
 
+def save_trace(path, data):
+    # Windows indexers occasionally hold an open trace during a rapid update.
+    for attempt in range(5):
+        try:
+            path.write_text(json.dumps(data, indent=1))
+            return
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(.05)
+
+
 def play(limit=264, name='input_run', attack=0):
     log = []
     sounds = []
@@ -42,7 +54,7 @@ def play(limit=264, name='input_run', attack=0):
             return bytes.fromhex(call('read_memory', address=hex(addr), size=n)['data'])
         def value(addr, n=4):
             return int.from_bytes(raw(addr, n), 'little')
-        frida_p1 = value(0x8008A318,1) == 0x40
+        frida_p1 = value(0x8008A318,1) in (0x40, 0x60)
         wolf_breaks = WOLF_BREAKS if frida_p1 else ()
         def frames(n):
             call('breakpoint',action='disable',type='execute',address='0x8002d050')
@@ -97,7 +109,7 @@ def play(limit=264, name='input_run', attack=0):
                                    'wolf':raw(fx,0x58).hex(),
                                    'texture':raw(value(0x800548CC),0x90).hex(),
                                    'packet':raw(int(regs['s0'],16),0x34).hex()})
-                (OUT/(name+'_wolf_trace.json')).write_text(json.dumps(wolf_trace,indent=1))
+                save_trace(OUT/(name+'_wolf_trace.json'), wolf_trace)
                 call('step_into')
                 if len(wolf_trace)>=24:
                     for pc in wolf_breaks:
@@ -107,7 +119,7 @@ def play(limit=264, name='input_run', attack=0):
             if int(regs['pc'],16) == 0x8002D050:
                 sounds.append({'id':regs['a1'],'pan':int.from_bytes(raw(0x80080676,2),'little',signed=True),
                                'clock':value(0x8008A354),'characters':raw(0x8008A318,2).hex()})
-                (OUT/(name+'_sounds.json')).write_text(json.dumps(sounds,indent=1))
+                save_trace(OUT/(name+'_sounds.json'), sounds)
                 call('step_into')
                 call('continue')
                 continue
@@ -139,7 +151,7 @@ def play(limit=264, name='input_run', attack=0):
             row['wolf_active'] = value(fx+0x4C,1) if frida_p1 else None
             row['attack_stock'] = value(0x8005FC33,1)
             log.append(row)
-            (OUT/(name+'.json')).write_text(json.dumps(log,indent=1))
+            save_trace(OUT/(name+'.json'), log)
             if beat%16==3 or beat<5:
                 print(row,flush=True)
                 call('take_screenshot',path=str((OUT/f'{name}_{beat:03}.png').resolve()))

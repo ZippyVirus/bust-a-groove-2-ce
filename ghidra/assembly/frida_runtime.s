@@ -10,10 +10,10 @@ frida_sfx:
  beq t0, zero, sfx_done
  slt t0, zero, t0
  lui t1, 0x8009
- addiu t1, t1, -0x5ce8
  addu t1, t1, t0
- lbu t0, 0(t1)
+ lbu t0, -0x5ce8(t1)
  addiu t1, zero, 0x40
+ andi t0, t0, 0xdf
  bne t0, t1, sfx_done
  nop
  addiu a1, a1, 0xc00
@@ -84,7 +84,7 @@ stage_gate:
  lbu t2, -0x5ce7(t0)
  lui t4, 0x8003
  lbu t4, -0x12b7(t4)
- nop
+ andi t2, t2, 0xdf
  andi t5, t4, 0x80
  beq t5, zero, gate_return
  andi t4, t4, 0x7f
@@ -124,8 +124,8 @@ root_anchor:
  lbu t0, 4(a0)
  lbu t1, 6(a0)
  bne t0, zero, native_anchor
- addiu t0, zero, 2
- bne t1, t0, native_anchor
+ sltiu t1, t1, 2
+ bne t1, zero, native_anchor
  nop
  # Imported BAG1 routines keep their local root movement. Retain the spawn
  # anchor instead of accumulating their end-to-start displacement per combo.

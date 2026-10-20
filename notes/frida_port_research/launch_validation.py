@@ -27,6 +27,9 @@ with NativeMCP() as client:
             if read(0x8005E7B4)==s:return
             time.sleep(.1)
         raise RuntimeError(('state',s,read(0x8005E7B4)))
+    if call('get_status')['state'] != 'shutdown':
+        call('breakpoint', action='clear')
+        call('shutdown_system', save_resume_state=False)
     call('boot_game',path=str(Path('BAG2_build/candidate/BAG2CE_USA.cue').resolve()),fast_boot=True)
     call('set_speed',speed=2)
     for b in ['Up','Down','Left','Right','Cross','Circle','Triangle','Start']:
@@ -51,7 +54,7 @@ with NativeMCP() as client:
         tap('Down' if r<y else 'Up' if r>y else 'Right' if c<x else 'Left')
         print('cursor',read(0x80096F16,1),flush=True)
     assert read(0x80096F16,1)==player
-    tap('Cross');tap('Cross',3)
+    tap('Circle' if 'alternate' in sys.argv[3:] else 'Cross');tap('Cross',3)
     for _ in range(20):
         if read(0x80096F59,1)==stage:break
         tap('Left')
