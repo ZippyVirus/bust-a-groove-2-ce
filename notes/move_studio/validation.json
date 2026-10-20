@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-20",
+  "catalog_id": "abce7ceb78372e88791f3bbb2f12aa1d39eed340cd1b375f6e86b4c26ea42378",
+  "source_files": {
+    "SLUS_011.59": {
+      "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\files\\SLUS_011.59",
+      "sha256": "34c5a2726e5c0f2596c55dd02696d25a9dddc4770cb2bb66f4b691756c9dd5b2",
+      "size": 323584
+    },
+    "BUST2.BIN": {
+      "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\files\\BUST2.BIN",
+      "sha256": "1c1dbe1a70104993547a3246a9ebab205140f76bd4c27c4d99049e89e4070c3b",
+      "size": 81910536
+    }
+  },
+  "characters": 19,
+  "logical_commands": 4161,
+  "stored_copies": 16206,
+  "browser_exports": {
+    "BAG2_move_changes (1).json": {
+      "sha256": "79c3e9c9a9c5bf77170a0be19cb983558cdd47732d20f1295d667ce0f3f92a92",
+      "bytes": 4243,
+      "change_count": 1,
+      "reimport_verified": true
+    },
+    "BAG2_all_moves (1).json": {
+      "sha256": "741c1ebd549eed4f4f4db2a7635c562e006922e7a8933ea580a36e7a24b25e44",
+      "bytes": 17593529,
+      "change_count": 1,
+      "reimport_verified": true
+    }
+  },
+  "prior_test_catalog_id": "0332e346299e784cf8b442a669df6803ffa4e3c924047aa3ae02030f382b24e5",
+  "refresh_comparison": "All 4161 logical commands and every command pointer/sequence location unchanged; unrelated source file bytes changed."
+}
