@@ -656,3 +656,11 @@ boots of the candidate (1P as Frida, P1 score held at 50000 to reach Fever Time)
 
 **Unlock.** Her unlock requirement is still to be decided, so for now she is always unlocked (unlock bit 18 is
 always set), and a completed save shows her too.
+
+## 14. Tester fixes and BAG1 cameras (2026-10-20)
+
+The camera decision was option 1. Implementation, Ghidra edit locations,
+actual controller-input tests, the Shorty wolf projection fix, Practice-based
+Debug Stage Select, and current validation limits are recorded in
+[FRIDA_TESTER_FIXES.md](FRIDA_TESTER_FIXES.md). That note supersedes section
+13's open camera plan and four-beat non-playable intro.

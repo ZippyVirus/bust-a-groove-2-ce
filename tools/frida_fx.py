@@ -36,8 +36,8 @@ STAGE_PTR, STAGE11_HOOK = 0x8008A2C8, 0x801E3C1C                # Heat's attack:
 # char struct: BAG1 +2 id, +3 side, +0x36F4/F8/FC position  ->  BAG2 +4 id, +5 side, +0x810/814/818
 
 AUTO_FRAMES = 50     # BAG1 events at frames 45 (value 1) and 95 (value 3); BAG2 build keeps only frame 45 (value 0)
-OT_BIAS = 0x64       # BAG1 links at OT[otz-0xC4] (offset -0x310) vs the usual OT[otz-0x60] (-0x180) in both games
-SFX = 0x1006         # BAG1 played 0x1106 from her own bank = 0x1006 in her renumbered bank (build_frida_model.FRIDA_SFX)
+OT_BIAS = 0x64       # retain BAG1's ordering bias after transforming into BAG2's stage frame
+SFX = 0x1C06         # Frida's unique bank ID, distinct from a Heat opponent
 ABR_BITS = 0x60      # BAG1 ORs (abr-1)<<5 into the shared record each call: steady state = 0x60 (B + F/4)
 STATE = 0x58
 
@@ -380,7 +380,7 @@ fd_n:
     nop
 
 draw:                           # BAG1 0x801DC464 ; a0 char, a1 blend (0 none, 2/3 semi-transparent), a2 CLUT row
-    addiu sp, sp, -80
+    addiu sp, sp, -112
     sw ra, 76(sp)
     sw s0, 72(sp)
     sw s1, 68(sp)
@@ -411,10 +411,17 @@ draw:                           # BAG1 0x801DC464 ; a0 char, a1 blend (0 none, 2
     sh t0, 0x18(sp)
     sh t1, 0x1a(sp)
     sh t2, 0x1c(sp)
+    # BAG2's dancers have a stage transform at +14C4. Shorty's scrolling
+    # stage makes omitting it project the effect far outside the screen.
+    # Match Heat's native effect: CompMatrixLV(world-screen, actor-stage).
     la a0, {WS_MATRIX}
+    addiu a1, s5, 0x14c4
+    jal 0x8004572c
+    addiu a2, sp, 80
+    addiu a0, sp, 80
     jal {SET_ROT}
     nop
-    la a0, {WS_MATRIX}
+    addiu a0, sp, 80
     jal {SET_TRANS}
     nop
     addiu a0, sp, 0x18
@@ -579,7 +586,7 @@ dr_ret:
     lw s6, 48(sp)
     lw s7, 44(sp)
     jr ra
-    addiu sp, sp, 80
+    addiu sp, sp, 112
 st:''')
     return '\n'.join(s)
 

@@ -6,7 +6,7 @@ Data (retail-derived, only in the generated BUST2.BIN): `stage_entry()` = a DFS_
   TIM x9 her 4 TIMs (slots 0-3; the model uses 0 and 1) + 5 CLUT-only fillers so the 9 texture records of stage 0
          (exe 0x80055F64[0] = 0x80054A94) stay valid without touching other VRAM
   model  ST_FRIE child 6 converted by tools/bag1conv.py
-  cams   camera-path list: her intro fly-in (path 0) + Heat's 27 dance paths (indices up to 27 stay valid)
+  cams   camera-path list: her intro (path 0), BAG1's 21 shared paths, then six safe fallback slots
 build_frida_model.py appends it as TOC row 41 (a byte-identical copy of row 33; build_frida_slot.py points the
 extra-animation reference at 33).
 
