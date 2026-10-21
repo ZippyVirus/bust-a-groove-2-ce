@@ -38,3 +38,20 @@ patch bytes, save, build, and inspect/respond to visible Ghidra dialogs.
 5. If decompiler output looks wrong, cross-check with
    `r2 -qc 'aaa; pdf @ <addr>' <bin>`.
 6. Summarize findings in notes.md as you go.
+
+## Local model (Qwen) drafts
+
+A background worker decompiles queued functions with the local model qwen3.8-decomp. To queue one, drop
+`{"addr": "0x8003564C"}` (or a .txt list of addresses) into `notes/qwen_queue/inbox/`. Read drafts in
+`notes/qwen_out/` (`INDEX.md` lists them). Every draft is UNVERIFIED: check it before using it, and never
+copy it into RESEARCH.md as Confirmed. Details: `notes/qwen_queue/README.md`; setup, tuning results and limits: `docs/LOCAL_LLM.md`.
+
+
+## Qwen (local LLM) changes
+
+Everything the local model writes is logged in `notes/qwen_out/CHANGES.md` (from the append-only
+`CHANGES.jsonl`): time, source (queue job or Open WebUI chat), action, path, backup and diff
+(`notes/qwen_out/diffs/`). Its drafts are in `notes/qwen_out/` (`INDEX.md`). New .md/.txt files it creates
+start with a "Written by Qwen ... UNVERIFIED" comment. Treat all of it as unverified: check it in
+Ghidra/DuckStation, move what holds into `docs/RESEARCH.md` or the right doc, then mark the entry reviewed by
+adding `<id> <reviewer> <note>` to `notes/qwen_out/REVIEWED.txt`. Details: `docs/LOCAL_LLM.md`.

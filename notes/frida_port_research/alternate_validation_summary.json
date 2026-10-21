@@ -1,0 +1,125 @@
+{
+  "candidate": {
+    "BAG2CE_USA.bin": "3ead960ea8e944a799fcb2902ef99da4d85220a950e5a2dea8b8ab6bfa91cc8d",
+    "BAG2CE_USA.cue": "9089b3d9dbad64adb4fa305afecd7c4fb43341aef2d460bebc4ce29d94301b56",
+    "BAG2CE_USA.xml": "34e2fd0b4923c0239d6c8ecc5b7f810daa8a3ec6fba244f000e7a795bbfcd4e6",
+    "MANIFEST.txt": "0c6bc802bb0e0beb31ccc524dd52c2d7f544923cf8ba99fa48d5e13f238e533a",
+    "patch_bundles": {
+      "index.json": "19b9196739fc6a6b830fae448303c8582e6bfe559a40e83a6e47a91af2070360",
+      "USA_BUST2.BIN.patch": "4bad814d60459d4d9daeb1e212dcce9da07bd5ae0d24fb1c05f4a38b08a389d3",
+      "USA_SLUS_011.59.patch": "b5e0b7c9675ad1f67ba96f7e347cde44653b2105bb294d76e80012e1b2725e71"
+    },
+    "ghidra_edits": "172e831d04014efa54b50059fd1ee8326a2353124ea8e6f0794e9e75fd6d3934",
+    "experiments": [
+      "frida"
+    ]
+  },
+  "inputs": "native DuckStation arrows/buttons; R1 in main-costume run",
+  "state_loads": false,
+  "score_writes": false,
+  "mirror_pairs": {
+    "Cross": "4060",
+    "Circle": "6040"
+  },
+  "main": {
+    "beats": 72,
+    "scores": [
+      5490,
+      4680
+    ],
+    "anchor": [
+      -520,
+      0,
+      0
+    ],
+    "wolf_activated": true
+  },
+  "alternate": {
+    "beat_coverage": [
+      1,
+      264
+    ],
+    "scores": [
+      31560,
+      21360
+    ],
+    "first_command_points": 330,
+    "trace_interruption": "Windows file-open failure at sound breakpoint; resumed same match at beat 43",
+    "frida_sounds": [
+      [
+        "0x00001C05",
+        -1
+      ],
+      [
+        "0x00001C05",
+        1
+      ]
+    ],
+    "fever_entry": 42,
+    "post_fever": "advanced to Kelly with blue costume retained"
+  },
+  "native_heat_mirror": {
+    "packed_pair": "0020",
+    "last_beat": 80,
+    "scores": [
+      4890,
+      2550
+    ],
+    "controls": "actual arrows and final buttons"
+  },
+  "publication": {
+    "status": {
+      "state": "paused",
+      "game_serial": "SLUS-01159",
+      "game_title": "Bust A Groove 2 CE (Latest)",
+      "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\BAG2CE_USA.cue",
+      "region": "NTSC-U",
+      "frame_number": 1148,
+      "internal_frame_number": 189,
+      "global_tick_counter": 649420661,
+      "session_played_time_seconds": 37,
+      "boot_mode": 2,
+      "taints": [],
+      "target_speed": 2,
+      "video_frame_rate": 59.81733322143555,
+      "fast_forward": false,
+      "turbo": false,
+      "rewinding": false,
+      "latency_stats": "66ms \u0002AL\u0001 \u2022 9ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 9ms \u0002IL\u0001 \u2022 0 \u0002QF\u0001"
+    },
+    "disc": {
+      "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\BAG2CE_USA.cue",
+      "disc_region": "NTSC-U",
+      "is_ps1_disc": true,
+      "is_audio_cd": false,
+      "track_count": 1,
+      "tracks": [
+        {
+          "track_number": 1,
+          "mode": "Mode2Raw",
+          "start_lba": 150,
+          "length": 261494,
+          "bytes_per_sector": 2352,
+          "is_data": true
+        }
+      ]
+    },
+    "card": {
+      "slot": 0,
+      "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+      "valid": true,
+      "free_blocks": 14,
+      "total_blocks": 16,
+      "file_count": 1,
+      "files": [
+        {
+          "filename": "BASLUS-01159",
+          "title": "BUST A GROOVE 2",
+          "size": 8192,
+          "num_blocks": 1,
+          "deleted": false
+        }
+      ]
+    }
+  }
+}
