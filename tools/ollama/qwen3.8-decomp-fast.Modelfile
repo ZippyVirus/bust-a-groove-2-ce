@@ -1,0 +1,6 @@
+﻿# qwen3.8-decomp-fast: same as qwen3.8-decomp, with 58 of 66 layers on the GPU.
+# About 31-33 tok/s instead of about 20-26, but it needs about 16.0 of the 16.3 GB VRAM, so close
+# Chrome, Discord, Steam and other GPU-using apps first. 60 layers spills out of VRAM and is slower.
+# Build after qwen3.8-decomp:  ollama create qwen3.8-decomp-fast -f tools\ollama\qwen3.8-decomp-fast.Modelfile
+FROM qwen3.8-decomp
+PARAMETER num_gpu 58

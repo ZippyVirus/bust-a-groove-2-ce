@@ -13,6 +13,12 @@ FROM qwen3.8:27b
 PARAMETER num_ctx 32768
 PARAMETER num_predict -1
 
+# Speed (benchmarked 2026-10-21, notes/qwen_test/speedbench*.txt): 52 of 66 layers on the GPU and
+# 16 CPU threads gave about 25 tok/s vs 15 tok/s with Ollama's own choice (44 layers, 8 threads).
+# VRAM is then about 15.8 of 16 GB. If loading fails with other GPU-heavy apps open, lower num_gpu to 48.
+PARAMETER num_gpu 52
+PARAMETER num_thread 16
+
 # Qwen thinking-mode settings for precise coding tasks.
 PARAMETER temperature 0.6
 PARAMETER top_p 0.95
@@ -35,6 +41,7 @@ Rules:
 - When decompiling, produce C that matches the control flow exactly, then briefly explain what the function appears to do.
 - In the C, write every store exactly once and in the order the code performs it, then check that every global you listed appears in the C.
 - The R3000 does have hardware divide: div/divu put the quotient in LO and the remainder in HI. Compilers still use shifts for powers of two, with a +(2^n-1) correction for negative values so the result rounds toward zero.
+- Before writing the final answer, check your draft in your thinking: (1) list every store in execution order, including stores in branch and jal delay slots, and make the C write each one once, in that order; (2) for every loop write out the counter values until the exit test fails (bgez continues at 0; sltiu/sltu are unsigned, so -1 is 0xFFFFFFFF); (3) for every branch that retries or exits early, state which values take each path; (4) trace v0 on every path to jr ra; (5) re-decode every bit mask bit by bit; (6) check every argument register set before each call, including its delay slot.
 
 PS1 reference (general hardware and SDK facts; project-specific addresses are in docs/PS1_SDK_REFERENCE.md):
 

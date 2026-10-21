@@ -13,8 +13,11 @@ import fnmatch
 import os
 import re
 import shutil
+import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))  # mips_tools.py lives next to this file
 
 from mcp.server.fastmcp import FastMCP
 
@@ -290,6 +293,37 @@ def resolve_mips(disassembly: str) -> str:
         if op in ("jal", "jalr", "bgezal", "bltzal"):
             clobber_after = 1  # forget them after the delay slot, which runs before the call
     return "\n".join(out)
+
+
+US_EXE = ROOT / "extracted" / "USA" / "SLUS_011.59"
+_exe_cache = {}
+
+
+def _exe():
+    from mips_tools import Exe  # same folder as this script
+    if "us" not in _exe_cache:
+        _exe_cache["us"] = Exe(US_EXE)
+    return _exe_cache["us"]
+
+
+@mcp.tool()
+def disassemble(start: str, end: str = "") -> str:
+    """Disassemble the US executable (SLUS_011.59) from start (hex) to end, or to the function's first 'jr ra'."""
+    exe = _exe()
+    s = int(start, 16)
+    e = int(end, 16) if end else (exe.function_end(s) or s + 0x100)
+    if not (exe.base <= s < e <= exe.end) or e - s > 0x1000:
+        return f"Range must be inside 0x{exe.base:08X}-0x{exe.end:08X} and at most 0x1000 bytes"
+    return resolve_mips("\n".join(exe.listing(s, e)))
+
+
+@mcp.tool()
+def find_refs(addresses: str) -> str:
+    """List which functions in the US executable read, write or take the address of each global
+    (comma-separated hex addresses), found by scanning lui+offset pairs. Overlay code is not included."""
+    exe = _exe()
+    addrs = [int(a.strip(), 16) for a in addresses.split(",") if a.strip()]
+    return "\n".join(__import__("mips_tools").find_refs(exe, addrs[:40]))
 
 
 if __name__ == "__main__":
