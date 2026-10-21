@@ -65,5 +65,6 @@ Status tags follow the project's convention: **Confirmed** (verified), **Likely*
 - DuckStation with an MCP-enabled build, for live debugging, watchpoints and memory reads
 - mkpsxiso / dumpsxiso for extracting and rebuilding the disc
 - Python 3 (Pillow and numpy for the texture and model exporters)
+- A local model (`qwen3.8-decomp` on Ollama) that writes unverified decompilation drafts from a job queue; see `docs/LOCAL_LLM.md`
 
 Every finding is tagged Confirmed, Likely or Unknown in `docs/RESEARCH.md`. Our modifications are kept separate from what the original game does.

@@ -1,6 +1,7 @@
 """Small MIPS I (R3000A) helpers for the local-model tools: a disassembler for PS-X EXE
 files and a lui+offset cross-reference scanner. Output uses plain register names
 (v0, s1, ...) and the 'ADDRESS  mnemonic  operands' layout used in our test prompts."""
+import re
 import struct
 from pathlib import Path
 
@@ -160,6 +161,87 @@ class Exe:
                     known[dest] = val
             if op == 0 and fn == 0x08 and rs == 31:
                 known = {}
+
+
+ABI_CLOBBERED = {"at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7",
+                 "t8", "t9", "ra"}
+NO_DEST = {"sw", "sh", "sb", "swl", "swr", "swc2", "j", "jal", "jr", "jalr", "b", "beq", "bne", "beqz", "bnez",
+           "bgez", "bgtz", "blez", "bltz", "bgezal", "bltzal", "beql", "bnel", "mult", "multu", "div", "divu",
+           "mthi", "mtlo", "mtc0", "mtc2", "ctc2", "syscall", "break", "nop", "cop2", "rfe"}
+MEM_OPERAND = re.compile(r"(-?(?:0x)?[0-9a-fA-F]+)\(\$?(\w+)\)")
+
+
+def _reg(tok):
+    tok = tok.strip().lstrip("$").lower()
+    if tok == "s8":
+        tok = "fp"
+    if tok.isdigit() and int(tok) < 32:
+        tok = REGS[int(tok)]
+    return tok if tok in REGS else None
+
+
+def _imm(tok):
+    try:
+        return int(tok.strip(), 0)
+    except ValueError:
+        return None
+
+
+def resolve_listing(disassembly):
+    """Annotate each load/store whose base register holds a lui-built constant with '; = 0xADDRESS',
+    and each address-forming addiu/ori with '; reg = 0xADDRESS'. Straight-line scan in listing order."""
+    known = {"zero": 0}
+    clobber_after = 0
+    out = ["; resolve_mips: straight-line scan in listing order; a value reached from a branch may differ."]
+    for raw in disassembly.splitlines():
+        code = re.split(r"[#;]", raw, 1)[0]
+        tokens = code.replace(",", " ").split()
+        # Skip a leading address ("80035798", "0x80035798:", "80035798:") and raw bytes ("d8d5000c" or "d8 d5 00 0c").
+        while tokens and re.fullmatch(r"(0x)?[0-9a-fA-F]{8}:?|[0-9a-fA-F]{2}", tokens[0], re.IGNORECASE):
+            tokens.pop(0)
+        if not tokens or not re.fullmatch(r"[a-z][a-z0-9.]*", tokens[0]):
+            out.append(raw)
+            continue
+        op = tokens[0]
+        args = [a.strip() for a in code[code.find(op) + len(op):].split(",") if a.strip()]
+        note = ""
+        mem = MEM_OPERAND.search(code)
+        if mem and _reg(mem.group(2)) in known:
+            note = f"; = 0x{(known[_reg(mem.group(2))] + sext(_imm(mem.group(1)) & 0xFFFF)) & 0xFFFFFFFF:08X}"
+        dest = _reg(args[0]) if args and op not in NO_DEST else None
+        if dest:
+            srcs = [_reg(a) for a in args[1:]]
+            imms = [_imm(a) for a in args[1:]]
+            value = None
+            if op == "lui" and imms and imms[0] is not None:
+                value = (imms[0] & 0xFFFF) << 16
+            elif op == "li" and imms and imms[0] is not None:
+                value = imms[0] & 0xFFFFFFFF
+            elif op in ("addiu", "addi") and len(args) == 3 and srcs[0] in known and imms[1] is not None:
+                value = (known[srcs[0]] + sext(imms[1] & 0xFFFF)) & 0xFFFFFFFF
+            elif op == "ori" and len(args) == 3 and srcs[0] in known and imms[1] is not None:
+                value = known[srcs[0]] | (imms[1] & 0xFFFF)
+            elif op == "move" and len(args) == 2 and srcs[0] in known:
+                value = known[srcs[0]]
+            elif op in ("addu", "add", "or") and len(args) == 3 and srcs[0] in known and srcs[1] in known:
+                value = (known[srcs[0]] + known[srcs[1]]) & 0xFFFFFFFF if op != "or" else known[srcs[0]] | known[srcs[1]]
+            if dest != "zero":
+                if value is None:
+                    known.pop(dest, None)
+                else:
+                    known[dest] = value
+                    # Only show values that look like RAM (KSEG0) or scratchpad/IO addresses.
+                    if op != "li" and not note and (0x80000000 <= value < 0x80200000 or 0x1F800000 <= value < 0x1F803000):
+                        note = f"; {dest} = 0x{value:08X}"
+        out.append(f"{raw.rstrip()}  {note}" if note else raw)
+        if clobber_after:
+            clobber_after -= 1
+            if not clobber_after:
+                for r in ABI_CLOBBERED:
+                    known.pop(r, None)
+        if op in ("jal", "jalr", "bgezal", "bltzal"):
+            clobber_after = 1  # forget them after the delay slot, which runs before the call
+    return "\n".join(out)
 
 
 def find_refs(exe, addresses, exclude_range=None, max_lines=40):
