@@ -174,11 +174,18 @@ def chat(model, messages, think_path):
     for attempt in range(3):  # the first request after a model load sometimes returns HTTP 500
         try:
             content, final, section = [], None, ""
+            t0, beat, tokens = time.time(), time.time(), 0
             with urllib.request.urlopen(req, timeout=4 * 3600) as r, open(think_path, "a", encoding="utf-8") as th, \
                     open(LIVE, "a", encoding="utf-8") as live:
                 for line in r:
                     ev = json.loads(line)
                     m = ev.get("message", {})
+                    tokens += 1
+                    if time.time() - beat > 60:  # heartbeat so the live window never looks frozen
+                        el = time.time() - t0
+                        live.write(f"\n[{datetime.datetime.now():%H:%M:%S} still working: {tokens} tokens, "
+                                   f"{tokens / el:.1f} tok/s, {el / 60:.1f} min]\n")
+                        beat = time.time()
                     for key, title in (("thinking", "Thinking"), ("content", "Answer")):
                         if m.get(key):
                             if section != title:

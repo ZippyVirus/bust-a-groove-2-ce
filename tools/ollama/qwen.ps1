@@ -69,6 +69,8 @@ switch ($Command.ToLower()) {
         if ($p) { Stop-Process -Id $p.Id -Force; Write-Host "Worker stopped." } else { Write-Host "Worker was not running." }
         Get-ChildItem (Join-Path $Q "working") -Filter *.json | ForEach-Object { Move-Item $_.FullName (Join-Path $Q "inbox") -Force; Write-Host "Requeued $($_.Name)" }
         Remove-Item (Join-Path $Q "worker.lock") -ErrorAction SilentlyContinue
+        $live = Join-Path $Out "live\current.log"
+        if (Test-Path $live) { Add-Content $live "`n`n=== Qwen stopped $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') (qwen stop). Start it again with 'qwen start' or 'qwen start mine'. ===" -Encoding UTF8 }
         Set-Flag "PAUSE" $false
         Stop-Models
         Start-Sleep 3
