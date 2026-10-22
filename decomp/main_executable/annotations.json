@@ -656,6 +656,90 @@
    "name": "ExitCriticalSection",
    "confidence": "Confirmed",
    "evidence": "syscall(2) stub."
+  },
+  {
+   "address": "80018068",
+   "component": "Main Executable",
+   "name": "Random",
+   "confidence": "Confirmed",
+   "evidence": "return rand(); (rand = BIOS A(0x2F) at 8004B5DC). 33 call sites, mostly in actor/dance code. v0 passes through; the Qwen draft's 'discards the return value' was wrong."
+  },
+  {
+   "address": "80023D90",
+   "component": "Main Executable",
+   "name": "MemCard_ProbeRetry",
+   "confidence": "Confirmed",
+   "evidence": "Calls MemCard_Probe(chan) up to 6 times, returning the first result below 3 unsigned; i.e. retries only while it returns -1. 17 call sites in the 8002414C-80026038 memory-card screens."
+  },
+  {
+   "address": "80023814",
+   "component": "Main Executable",
+   "name": "MemCard_Probe",
+   "confidence": "Confirmed",
+   "evidence": "PsyQ card sample shape: clear events; _card_info(chan<<4); wait. TIMEOUT -> 2. NEWCARD -> 8004B0FC(chan), 80023720, then _card_load(chan<<4) and wait: IOE -> 0, NEWCARD -> 1, ERROR/TIMEOUT -> -1. First ERROR -> -1. Event meanings follow the PsyQ SwCARD order (Likely)."
+  },
+  {
+   "address": "8002362C",
+   "component": "Main Executable",
+   "name": "MemCard_WaitEvent",
+   "confidence": "Confirmed",
+   "evidence": "Spins TestEvent on the four handles at 0x800608E0..EC; returns the index (0..3) of the first one set."
+  },
+  {
+   "address": "800236C8",
+   "component": "Main Executable",
+   "name": "MemCard_ClearEvents",
+   "confidence": "Confirmed",
+   "evidence": "TestEvent on each of the four card event handles at 0x800608E0..EC, discarding results (clears pending events)."
+  },
+  {
+   "address": "8004B0DC",
+   "component": "Main Executable",
+   "name": "_card_info",
+   "confidence": "Confirmed",
+   "evidence": "BIOS A(0xAB) stub."
+  },
+  {
+   "address": "8004B0EC",
+   "component": "Main Executable",
+   "name": "_card_load",
+   "confidence": "Confirmed",
+   "evidence": "BIOS A(0xAC) stub."
+  },
+  {
+   "address": "8004B5BC",
+   "component": "Main Executable",
+   "name": "memcpy",
+   "confidence": "Confirmed",
+   "evidence": "BIOS A(0x2A) stub."
+  },
+  {
+   "address": "8001F038",
+   "component": "Main Executable",
+   "name": "Memcpy_Fast",
+   "confidence": "Confirmed",
+   "evidence": "memcpy(dst,src,n): if dst and src are both word-aligned copies n/4 words then n%4 bytes and returns dst+n; otherwise calls BIOS memcpy and returns dst. Note the different return value per path."
+  },
+  {
+   "address": "80038F64",
+   "component": "Main Executable",
+   "name": "Delay_Spin",
+   "confidence": "Confirmed",
+   "evidence": "Busy-wait: a volatile stack word is multiplied by 13 sixty times; no side effects. 16 call sites in 8003848C-80038988."
+  },
+  {
+   "address": "800460AC",
+   "component": "Main Executable",
+   "name": "RotTransPers",
+   "confidence": "Confirmed",
+   "evidence": "PsyQ libgte shape: lwc2 VXY0/VZ0, RTPS, swc2 SXY2 -> *sxy, IR0 -> *p, cfc2 FLAG -> *flag, returns SZ3 >> 2."
+  },
+  {
+   "address": "8002DDE4",
+   "component": "Main Executable",
+   "name": "Sprite3D_DrawFT4",
+   "confidence": "Confirmed",
+   "evidence": "Billboard sprite: RotTransPers(pos); skips if otz-0x60 >= 0x1000 or flag < 0. Scale = (otz*3<<15)/[0x8006EE84]; half-sizes from w*scale and h*scale (stack args); allocates a POLY_FT4 (0x28 bytes) from g_PrimNext, SetPolyFT4, optional SetSemiTrans with blend mode in tpage bits 5-6, sets rgb (a0-a2), uv/clut/tpage, corners around the projected point, AddPrim into ot[otz-0x60]. 12 call sites."
   }
  ],
  "globals": [
