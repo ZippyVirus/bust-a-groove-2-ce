@@ -1,0 +1,4 @@
+8001F86C Claude 2026-10-22 correct; IsDfsMagic ('DFS_'), Confirmed in decomp/main_executable/annotations.json
+8001F8CC Claude 2026-10-22 arithmetic right, meaning wrong: index is one DFS_ entry (offset,size at +8+8i), not "8-byte units, caller passes n*2"; Archive_GetChild now Confirmed
+8001F0C8 Claude 2026-10-22 name/summary wrong: copies 0x20 bytes, not 16; named Copy32Bytes (probably MATRIX copy)
+800227EC Claude 2026-10-22 arithmetic right, purpose missed: Timer_Get32 = (g_TimerHigh<<16)+GetRCnt(RCntCNT2); see Timer_Init 80022758

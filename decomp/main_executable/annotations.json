@@ -1,0 +1,911 @@
+{
+ "schema": 1,
+ "about": "MANUALLY MAINTAINED. Main Executable routines and globals used by decompiled components; included by ../character_select/annotations.json and ../game_flow/annotations.json. Applied to /CE Workspace/Main Executable (names only where a function still has a default name). Confidence words as in the component files.",
+ "externals": [
+  {
+   "address": "80048234",
+   "component": "Main Executable",
+   "name": "LoadImage",
+   "confidence": "Confirmed",
+   "evidence": "PsyQ libgpu debug string 'LoadImage' at 0x8001160C."
+  },
+  {
+   "address": "8004A6A4",
+   "component": "Main Executable",
+   "name": "LoadImage2",
+   "confidence": "Confirmed",
+   "evidence": "libgpu debug string 'LoadImage2' at 0x800116F4; used for CLUT uploads."
+  },
+  {
+   "address": "8004AE6C",
+   "component": "Main Executable",
+   "name": "SetPolyFT4",
+   "confidence": "Likely",
+   "evidence": "docs/ANSWER_KEY_STAGES.md naming; sets code 0x2C."
+  },
+  {
+   "address": "8004AECC",
+   "component": "Main Executable",
+   "name": "SetSprt",
+   "confidence": "Confirmed",
+   "evidence": "Writes len 4, code 0x64."
+  },
+  {
+   "address": "8004AEEC",
+   "component": "Main Executable",
+   "name": "SetTile",
+   "confidence": "Confirmed",
+   "evidence": "Writes len 3, code 0x60."
+  },
+  {
+   "address": "8004AF2C",
+   "component": "Main Executable",
+   "name": "SetLineG2",
+   "confidence": "Confirmed",
+   "evidence": "Writes len 4, code 0x50."
+  },
+  {
+   "address": "8004AD9C",
+   "component": "Main Executable",
+   "name": "SetSemiTrans",
+   "confidence": "Likely",
+   "evidence": "Toggles code bit 1; docs/ANSWER_KEY_STAGES.md."
+  },
+  {
+   "address": "8004AF6C",
+   "component": "Main Executable",
+   "name": "SetDrawTPage",
+   "confidence": "Confirmed",
+   "evidence": "Writes packet length 1 and one GP0 0xE1 word (0xE1000200 | dtd<<9 | dfe<<10 | tpage & 0x9FF): PsyQ SetDrawTPage(DR_TPAGE*, dfe, dtd, tpage). Earlier named SetDrawMode.",
+   "replaces": [
+    "SetDrawMode"
+   ]
+  },
+  {
+   "address": "8004B58C",
+   "component": "Main Executable",
+   "name": "strncpy",
+   "confidence": "Confirmed",
+   "evidence": "BIOS A(0x1A) stub."
+  },
+  {
+   "address": "8004B59C",
+   "component": "Main Executable",
+   "name": "strlen",
+   "confidence": "Confirmed",
+   "evidence": "BIOS A(0x1B) stub."
+  },
+  {
+   "address": "8004B5CC",
+   "component": "Main Executable",
+   "name": "memset",
+   "confidence": "Confirmed",
+   "evidence": "BIOS A(0x2B) stub."
+  },
+  {
+   "address": "8004B5DC",
+   "component": "Main Executable",
+   "name": "rand",
+   "confidence": "Confirmed",
+   "evidence": "BIOS A(0x2F) stub; docs."
+  },
+  {
+   "address": "8001F6C0",
+   "component": "Main Executable",
+   "name": "Archive_LoadEntry",
+   "confidence": "Confirmed",
+   "evidence": "Loops: start read 8001F5E8(entry,dest), poll 8001F69C until <= 0, retry until 0. Returns the size."
+  },
+  {
+   "address": "8001F89C",
+   "component": "Main Executable",
+   "name": "IsBpeMagic",
+   "confidence": "Confirmed",
+   "evidence": "Compares word with 'BPE_'."
+  },
+  {
+   "address": "8001F8CC",
+   "component": "Main Executable",
+   "name": "Archive_GetChild",
+   "confidence": "Confirmed",
+   "evidence": "sll idx,3; returns *(base+8+idx*8+4) (size) and stores base + *(base+8+idx*8) (offset) to *a2. Matches the DFS_/DF2_ layout (magic, count, then offset/size pairs). Checked 2026-10-22 against Qwen draft notes/qwen_out/8001F8CC.md (its 'index in 8-byte units' reading was wrong: one unit = one entry)."
+  },
+  {
+   "address": "80035DC4",
+   "component": "Main Executable",
+   "name": "Bpe_Decompress",
+   "confidence": "Likely",
+   "evidence": "Called on the BPE_ copy of entry 13; notes/CHARACTER_SELECT_ICONS.md."
+  },
+  {
+   "address": "800302CC",
+   "component": "Main Executable",
+   "name": "TimTable_DecompressUpload",
+   "confidence": "Confirmed",
+   "evidence": "Calls 8002FF80 with an 86 080-byte stack buffer: per record, Archive_GetChild, Bpe_Decompress into the buffer, LoadImage, GetClut, tpage. Used for UI and label sheets (resident in VRAM). Returns the next child."
+  },
+  {
+   "address": "80030310",
+   "component": "Main Executable",
+   "name": "TimTable_Resolve",
+   "confidence": "Confirmed",
+   "evidence": "Per record until a record's name string is empty: parses the TIM child in place, applies the record's VRAM overrides (+6..+0xD, -1 = keep the TIM's), fills u,v,w,h,clut (GetClut 8004AD3C),tpage (GetTPage 8004ACFC), data pointers and rects. Does NOT upload. Used for portraits and stage previews (uploaded on demand)."
+  },
+  {
+   "address": "8001F970",
+   "component": "Main Executable",
+   "name": "Font_DrawText",
+   "confidence": "Confirmed",
+   "evidence": "(r,g,b,x,y,palette,semi,font,text): palette < 16 uses font sheet 0x80052048, >= 16 sheet 0x80052078 with palette-16; CLUT row += palette*0x40; max 60 chars; glyph table 0x8005F7A8[font]; links into the top table 0x8006EE74."
+  },
+  {
+   "address": "8001FD40",
+   "component": "Main Executable",
+   "name": "Font_TextWidth",
+   "confidence": "Confirmed",
+   "evidence": "Sum of glyph widths (+1 per glyph for font 0); unknown glyphs count 9; the accent glyphs ^ ~ ` { | } add no width."
+  },
+  {
+   "address": "8002D230",
+   "component": "Main Executable",
+   "name": "Sfx_Play",
+   "confidence": "Confirmed",
+   "evidence": "Takes the first free of 14 SFX slots (0x8006EEE8, -1 = free) and starts id there via 8002D050. Select ids: 0x200 move, 0x201 decide, 0x202 challenger/VS."
+  },
+  {
+   "address": "8002CDF4",
+   "component": "Main Executable",
+   "name": "Sound_OpenBankGroup",
+   "confidence": "Likely",
+   "evidence": "Archive of (count*3) children = header/body/sequence triplets; opens group n through 8002CBE0 and returns its handle (-1 if n out of range). libsnd internals not identified."
+  },
+  {
+   "address": "8002CE88",
+   "component": "Main Executable",
+   "name": "Sound_CloseBanksFrom",
+   "confidence": "Likely",
+   "evidence": "Closes every opened group with handle >= the argument (8003F27C per group) and trims the open count 0x8006EEE0."
+  },
+  {
+   "address": "8002D494",
+   "component": "Main Executable",
+   "name": "Sound_SetReverb",
+   "confidence": "Likely",
+   "evidence": "8003CB7C range-checks type < 10 and stores reverb mode (attr block 0x8008B3E0, mask 1); 8003CD0C -> 8003CC1C(1) sets SPU control bit 7 (reverb enable) and depth registers 0x184/0x186; 8002D518 -> 8003C13C sets depth L/R (mask 6, *0x7FFF/127). Called (3,0x7F,0x7F) by SelectAssets_Load, i.e. reverb type 3 at full depth."
+  },
+  {
+   "address": "8002D574",
+   "component": "Main Executable",
+   "name": "Sound_SetMixLevel",
+   "confidence": "Unknown",
+   "evidence": "Scales (L,R) by option level 0x8006EFA8 and 0x80080BA0 (>>19), max(L,R) when mono flag 0x8005E6B8 == 1, then 800398DC (same *0x7FFF/127 scaling and mask 6 as the reverb-depth setter, on a different attribute block). Which SPU level it controls is not established. Select calls (0x28,0x28) at cursor setup, (0,0) on exit."
+  },
+  {
+   "address": "8002CA20",
+   "component": "Main Executable",
+   "name": "Frame_ResetGraphics",
+   "confidence": "Confirmed",
+   "evidence": "Clears frame counters, sets the two packet buffers 0x80062E48/0x80068E48, calls SetDispMask(0) (80047EF0 prints \"SetDispMask\") and sets the GTE offset (256,120) via 8004607C. Not sound (earlier name Sound_ResetState was wrong)."
+  },
+  {
+   "address": "8002C7F0",
+   "component": "Main Executable",
+   "name": "Frame_Begin",
+   "confidence": "Confirmed",
+   "evidence": "SetGeomScreen (8004609C), selects this buffer's ordering table into 0x8006EE88, ClearOTagR (80048474 prints \"ClearOTagR\") on it (0x1001 entries) and on the 4-entry top table 0x8006EE74, sets g_FrameStep (0x8006EE8C) from the vsync delta 0x8005E6BC. Not sound (earlier name Sound_UpdateA was wrong)."
+  },
+  {
+   "address": "8002CFCC",
+   "component": "Main Executable",
+   "name": "Sound_UpdateVoiceSlots",
+   "confidence": "Likely",
+   "evidence": "Calls 80038400 (fills 24 per-voice status bytes at 0x8006EEC8; 24 = SPU voices) and frees SFX slots (0x8006EEE8, 8 bytes each) whose voice status is 0 or 3."
+  },
+  {
+   "address": "8002D68C",
+   "component": "Main Executable",
+   "name": "PolyFT4_DrawScaledCentered_Exe",
+   "confidence": "Confirmed",
+   "evidence": "Same maths as the overlay's PolyFT4_DrawScaledCentered but corners not swapped, so the image is not mirrored. Used for the left stage arrow."
+  },
+  {
+   "address": "800356F8",
+   "component": "Main Executable",
+   "name": "Xa_Stop",
+   "confidence": "Likely",
+   "evidence": "Calls 800358C8 (XA stop, docs) and resets track state."
+  },
+  {
+   "address": "80035760",
+   "component": "Main Executable",
+   "name": "Xa_Play",
+   "confidence": "Likely",
+   "evidence": "docs/PS1_SDK_REFERENCE.md."
+  },
+  {
+   "address": "80035930",
+   "component": "Main Executable",
+   "name": "Xa_SeekFile",
+   "confidence": "Confirmed",
+   "evidence": "If no track plays (0x8008A350 == -1), retries CD command 0x15 (CdlSeekL) via 800441CC to the position of XA file track/8."
+  },
+  {
+   "address": "80035A80",
+   "component": "Main Executable",
+   "name": "Xa_RequestFade",
+   "confidence": "Likely",
+   "evidence": "Stores the argument to 0x8008A330/31 and sets flag bit 1 in 0x8008A348; called with 15 when the screen starts to exit."
+  },
+  {
+   "address": "80035AA8",
+   "component": "Main Executable",
+   "name": "Xa_Update",
+   "confidence": "Likely",
+   "evidence": "docs/PS1_SDK_REFERENCE.md."
+  },
+  {
+   "address": "80035BE0",
+   "component": "Main Executable",
+   "name": "Xa_ApplyTrackVolume",
+   "confidence": "Confirmed",
+   "evidence": "volume = master 0x8008A332 * per-track byte table 0x80048E70[track] / 127, stored to 0x8008A35C and applied by 800359A0."
+  },
+  {
+   "address": "800187CC",
+   "component": "Main Executable",
+   "name": "CE_StageForRouteOpponent",
+   "confidence": "Confirmed",
+   "evidence": "a0 = route marker: 19 (CE Frida marker) -> 0; else j 8002EF38 which maps a0 >= 12 through byte table 0x80052E08. CharacterSelect_TryCommit stores the result (a0) to 0x8005FB56."
+  },
+  {
+   "address": "8002D8B0",
+   "component": "Main Executable",
+   "name": "CE_SelectType_Practice",
+   "confidence": "Confirmed",
+   "evidence": "ghidra/assembly/frida_runtime.s select_type; jumps to CharacterSelect_Init. Not reached from select code.",
+   "label_only": true
+  },
+  {
+   "address": "8002D8D8",
+   "component": "Main Executable",
+   "name": "CE_DebugPractice_Finish",
+   "confidence": "Confirmed",
+   "evidence": "frida_runtime.s debug_finish; reached from 80090BC8, returns to 80090BFC.",
+   "label_only": true
+  },
+  {
+   "address": "8002D9B4",
+   "component": "Main Executable",
+   "name": "CE_LoadStagePickerThenMusic",
+   "confidence": "Confirmed",
+   "evidence": "frida_runtime.s load_stage_ui; loads entry 43 to 0x800A8000, j 80092928.",
+   "label_only": true
+  },
+  {
+   "address": "8002DA6C",
+   "component": "Main Executable",
+   "name": "Frida_Select_PreserveCostume",
+   "confidence": "Confirmed",
+   "evidence": "frida_select_costumes.s; id 18 -> 0 with costume (c&1)|2; j 80090B34. Name kept from the existing Main Executable analysis.",
+   "label_only": true,
+   "retired": [
+    "CE_FridaSelectCostume"
+   ]
+  },
+  {
+   "address": "80047EF0",
+   "component": "Main Executable",
+   "name": "SetDispMask",
+   "confidence": "Confirmed",
+   "evidence": "libgpu debug string \"SetDispMask(%d)\"."
+  },
+  {
+   "address": "80048474",
+   "component": "Main Executable",
+   "name": "ClearOTagR",
+   "confidence": "Confirmed",
+   "evidence": "libgpu debug string \"ClearOTagR(%08x,%d)\"."
+  },
+  {
+   "address": "8004ACFC",
+   "component": "Main Executable",
+   "name": "GetTPage",
+   "confidence": "Likely",
+   "evidence": "Packs (mode&3)<<7 etc.; used by TimTable_Resolve for tpage."
+  },
+  {
+   "address": "8004AD3C",
+   "component": "Main Executable",
+   "name": "GetClut",
+   "confidence": "Likely",
+   "evidence": "(y<<6)|((x>>4)&0x3F); used by TimTable_Resolve for clut."
+  },
+  {
+   "address": "8004607C",
+   "component": "Main Executable",
+   "name": "SetGeomOffset",
+   "confidence": "Likely",
+   "evidence": "Writes GTE control registers 24/25 (OFX/OFY)."
+  },
+  {
+   "address": "8004609C",
+   "component": "Main Executable",
+   "name": "SetGeomScreen",
+   "confidence": "Likely",
+   "evidence": "Writes GTE control register 26 (H)."
+  },
+  {
+   "address": "80038400",
+   "component": "Main Executable",
+   "name": "Spu_GetAllVoiceStatus",
+   "confidence": "Likely",
+   "evidence": "Fills 24 status bytes (0..3) from per-voice state; shape of SpuGetAllKeysStatus."
+  },
+  {
+   "address": "8002FF80",
+   "component": "Main Executable",
+   "name": "TimTable_LoadCore",
+   "confidence": "Confirmed",
+   "evidence": "Body of TimTable_DecompressUpload: GetChild, Bpe_Decompress, LoadImage, GetClut, 8004AB0C, 80047F88."
+  },
+  {
+   "address": "8004AEAC",
+   "component": "Main Executable",
+   "name": "SetPolyGT4",
+   "confidence": "Confirmed",
+   "evidence": "Writes length 0x0C and code 0x3C."
+  },
+  {
+   "address": "8001FC48",
+   "component": "Main Executable",
+   "name": "Font_DrawNumber",
+   "confidence": "Likely",
+   "evidence": "Same argument layout as Font_DrawText plus an int value; formats decimal with optional \"-\", calls Font_DrawText, returns the width (Game Flow slice B)."
+  },
+  {
+   "address": "8004633C",
+   "component": "Main Executable",
+   "name": "RotMatrix",
+   "confidence": "Likely",
+   "evidence": "Reads SVECTOR angles at +0/+2/+4 and writes a MATRIX through the sine table (PsyQ RotMatrix shape)."
+  },
+  {
+   "address": "80045F4C",
+   "component": "Main Executable",
+   "name": "SetRotMatrix",
+   "confidence": "Likely",
+   "evidence": "ctc2 to GTE control registers 0-4."
+  },
+  {
+   "address": "80045C3C",
+   "component": "Main Executable",
+   "name": "ApplyRotMatrixLV",
+   "confidence": "Likely",
+   "evidence": "15-bit hi/lo split multiply through the GTE, as PsyQ ApplyRotMatrixLV."
+  },
+  {
+   "address": "8002CF88",
+   "component": "Main Executable",
+   "name": "Sfx_StopAll",
+   "confidence": "Likely",
+   "evidence": "Calls 8003B09C(0) and marks all 24 sound slots at 0x8006EEE8 free (0xFFFF)."
+  },
+  {
+   "address": "8002D050",
+   "component": "Main Executable",
+   "name": "Sfx_PlayInSlot",
+   "confidence": "Likely",
+   "evidence": "(slot, id, -1, -1, -1); slot table 0x8006EEE8 + slot*8 holds the playing id. Starts with a CE jump to 8002D868 (Frida 0x1000..0x1007 sound-id remap)."
+  },
+  {
+   "address": "8002D3C0",
+   "component": "Main Executable",
+   "name": "Sfx_SetSlotVolume",
+   "confidence": "Likely",
+   "evidence": "(slot, volL, volR) scaled by a master volume; Game Flow uses slots 15/16 for the looping pair."
+  },
+  {
+   "address": "8002E96C",
+   "component": "Main Executable",
+   "name": "Tile_AddRect",
+   "confidence": "Likely",
+   "evidence": "(const s16 rect[4], const u8 rgb[3], u32 *ot): adds a TILE."
+  },
+  {
+   "address": "8002C9CC",
+   "component": "Main Executable",
+   "name": "Frame_EndCleanup",
+   "confidence": "Unknown",
+   "evidence": "Display cleanup called on exit paths (notes/DEBUG_MENU_IMPLEMENTATION.md)."
+  },
+  {
+   "address": "80031E70",
+   "component": "Main Executable",
+   "name": "Match_ReplayReset",
+   "confidence": "Unknown",
+   "evidence": "Called when a retry/continue replays the same match, after stopping voices (Game Flow slice D)."
+  },
+  {
+   "address": "80022BE4",
+   "component": "Main Executable",
+   "name": "Pad_SetVibration",
+   "confidence": "Unknown",
+   "evidence": "(mode, port, frames); mode > 0 sets a per-port timer. Possibly vibration; not verified."
+  },
+  {
+   "address": "80027A80",
+   "component": "Main Executable",
+   "name": "Actor_GetAnimStatus",
+   "confidence": "Likely",
+   "evidence": "Returns animation-controller status; bit 0 = clip finished (used by result poses and Ready/GO)."
+  },
+  {
+   "address": "80027B10",
+   "component": "Main Executable",
+   "name": "Actor_RequestClip",
+   "confidence": "Likely",
+   "evidence": "(ctrl, mode, clip, 0x1000, param): clip request each frame; mode 0 idle, 1 play next_clip, 5 forced."
+  },
+  {
+   "address": "80029088",
+   "component": "Main Executable",
+   "name": "Actor_BindData",
+   "confidence": "Unknown",
+   "evidence": "(obj, data): binds a dancer object to its data at scene setup."
+  },
+  {
+   "address": "80030600",
+   "component": "Main Executable",
+   "name": "Actor_SendEvent",
+   "confidence": "Likely",
+   "evidence": "(actor, event): per-character events (0x848/0x849/0x852, 0x640) and pending clip events. docs: actor method on the host."
+  },
+  {
+   "address": "80033324",
+   "component": "Main Executable",
+   "name": "Scene_LoadStep",
+   "confidence": "Likely",
+   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md)."
+  },
+  {
+   "address": "800313EC",
+   "component": "Main Executable",
+   "name": "Fever_LoadStep",
+   "confidence": "Likely",
+   "evidence": "(0) start loading the Fever routine, (1) poll (notes/FRIDA_PORT_RESEARCH.md section 12)."
+  },
+  {
+   "address": "80011C3C",
+   "component": "Main Executable",
+   "name": "PadJudge_ReadBar",
+   "confidence": "Unknown",
+   "evidence": "Human input path of the bar judge in Match_UpdateFrame."
+  },
+  {
+   "address": "80011F00",
+   "component": "Main Executable",
+   "name": "PadJudge_FinishBar",
+   "confidence": "Unknown",
+   "evidence": "(side, cmd): finishes the human input for the bar."
+  },
+  {
+   "address": "8001361C",
+   "component": "Main Executable",
+   "name": "Exe_FrameUpdateA",
+   "confidence": "Unknown",
+   "evidence": "Per-frame exe update that also runs while paused (2100 bytes)."
+  },
+  {
+   "address": "8002F1EC",
+   "component": "Main Executable",
+   "name": "Exe_FrameUpdateB",
+   "confidence": "Unknown",
+   "evidence": "Per-frame exe update that also runs while paused; overlay #3 calls it too."
+  },
+  {
+   "address": "800187B0",
+   "component": "Main Executable",
+   "name": "CE_RemapRouteMarker",
+   "confidence": "Confirmed",
+   "evidence": "CE (patches/random_rivals_secret.patch remap_v1): takes and returns v1; 19 -> 0; every other value >= 12 -> 0x80052E08[v] (12..17 -> 5,2,10,7,4,8; 18 -> 0); smaller values unchanged."
+  },
+  {
+   "address": "800187E8",
+   "component": "Main Executable",
+   "name": "CE_FridaCpuCostumeJump",
+   "confidence": "Confirmed",
+   "evidence": "CE (frida_cpu_bin.patch): j 0x800449EC, the CPU costume helper."
+  },
+  {
+   "address": "8002D944",
+   "component": "Main Executable",
+   "name": "CE_SelectedStage",
+   "confidence": "Confirmed",
+   "evidence": "CE (ghidra/assembly/frida_runtime.s selected_stage): stage owner byte 0x8002ED49 bit 7 -> chosen stage (13 -> 0). Called from Game Flow 80096564 (Ghidra edit). Returns the stage in a1 (not v0); preserves v0 and a0; clobbers t0 and t1, so a C prototype returning int misdescribes it.",
+   "label_only": true
+  },
+  {
+   "address": "8004A9F8",
+   "component": "Main Executable",
+   "name": "CE_HudLabelOffset",
+   "confidence": "Confirmed",
+   "evidence": "CE (frida_slot_bin.patch hud_label): costume < 2 -> costume*108 into the label record table; else the FRIDA record 0x8004AA34."
+  },
+  {
+   "address": "8001F86C",
+   "component": "Main Executable",
+   "name": "IsDfsMagic",
+   "confidence": "Confirmed",
+   "evidence": "Returns *a0 == 0x5F534644 ('DFS_'), xor + sltiu. Pair of IsBpeMagic (8001F89C). Qwen draft notes/qwen_out/8001F86C.md correct."
+  },
+  {
+   "address": "8001F0C8",
+   "component": "Main Executable",
+   "name": "Copy32Bytes",
+   "confidence": "Confirmed",
+   "evidence": "Unrolled 8-word copy a1 -> a0 (0x20 bytes), no return value. 48 callers in model/actor transform code; size equals PsyQ MATRIX (rotation + translation), so probably a matrix copy (Likely). Qwen draft named it copy_struct_16; the code copies 32 bytes."
+  },
+  {
+   "address": "80022758",
+   "component": "Main Executable",
+   "name": "Timer_Init",
+   "confidence": "Confirmed",
+   "evidence": "EnterCriticalSection; OpenEvent(RCntCNT2 0xF2000002, EvSpINT, EvMdINTR, 0x8002281C); EnableEvent; ExitCriticalSection; SetRCnt(RCntCNT2, 0xFFFF, RCntMdINTR); StartRCnt. Handler 0x8002281C increments g_TimerHigh on each counter-2 wrap."
+  },
+  {
+   "address": "800227C4",
+   "component": "Main Executable",
+   "name": "Timer_Reset",
+   "confidence": "Confirmed",
+   "evidence": "ResetRCnt(RCntCNT2); g_TimerHigh = 0."
+  },
+  {
+   "address": "800227EC",
+   "component": "Main Executable",
+   "name": "Timer_Get32",
+   "confidence": "Confirmed",
+   "evidence": "Returns (g_TimerHigh << 16) + GetRCnt(RCntCNT2): 32-bit free-running counter-2 time. Called by Game_Main (6x) and 8001ED54. Qwen draft notes/qwen_out/800227EC.md correct on the arithmetic."
+  },
+  {
+   "address": "8004B828",
+   "component": "Main Executable",
+   "name": "GetRCnt",
+   "confidence": "Confirmed",
+   "evidence": "PsyQ libapi shape: spec&0xFFFF < 3 -> lhu counter value at *(0x80061E1C) + spec*16, else 0."
+  },
+  {
+   "address": "8004B8C4",
+   "component": "Main Executable",
+   "name": "ResetRCnt",
+   "confidence": "Confirmed",
+   "evidence": "PsyQ libapi shape: spec < 3 -> sh 0 to counter value register, return 1."
+  },
+  {
+   "address": "8004B78C",
+   "component": "Main Executable",
+   "name": "SetRCnt",
+   "confidence": "Confirmed",
+   "evidence": "PsyQ libapi shape: builds counter mode word (0x48 base, 0x10 for RCntMdINTR 0x1000), writes target +8 and mode +4."
+  },
+  {
+   "address": "8004B860",
+   "component": "Main Executable",
+   "name": "StartRCnt",
+   "confidence": "Confirmed",
+   "evidence": "PsyQ libapi shape: ORs the counter's IRQ bit (table 0x80061E18) into I_MASK (*(0x80061E20)+4)."
+  },
+  {
+   "address": "8004B66C",
+   "component": "Main Executable",
+   "name": "OpenEvent",
+   "confidence": "Confirmed",
+   "evidence": "BIOS B(0x08) stub (li t2,0xB0; jr t2; li t1,0x08)."
+  },
+  {
+   "address": "8004B67C",
+   "component": "Main Executable",
+   "name": "WaitEvent",
+   "confidence": "Confirmed",
+   "evidence": "BIOS B(0x0A) stub (li t2,0xB0; jr t2; li t1,0x0A)."
+  },
+  {
+   "address": "8004B68C",
+   "component": "Main Executable",
+   "name": "TestEvent",
+   "confidence": "Confirmed",
+   "evidence": "BIOS B(0x0B) stub (li t2,0xB0; jr t2; li t1,0x0B)."
+  },
+  {
+   "address": "8004B69C",
+   "component": "Main Executable",
+   "name": "EnableEvent",
+   "confidence": "Confirmed",
+   "evidence": "BIOS B(0x0C) stub (li t2,0xB0; jr t2; li t1,0x0C)."
+  },
+  {
+   "address": "8004B6AC",
+   "component": "Main Executable",
+   "name": "ReturnFromException",
+   "confidence": "Confirmed",
+   "evidence": "BIOS B(0x17) stub (li t2,0xB0; jr t2; li t1,0x17)."
+  },
+  {
+   "address": "8004B6BC",
+   "component": "Main Executable",
+   "name": "SetDefaultExitFromException",
+   "confidence": "Confirmed",
+   "evidence": "BIOS B(0x18) stub (li t2,0xB0; jr t2; li t1,0x18)."
+  },
+  {
+   "address": "8004B6CC",
+   "component": "Main Executable",
+   "name": "SetCustomExitFromException",
+   "confidence": "Confirmed",
+   "evidence": "BIOS B(0x19) stub (li t2,0xB0; jr t2; li t1,0x19)."
+  },
+  {
+   "address": "8004B6DC",
+   "component": "Main Executable",
+   "name": "EnterCriticalSection",
+   "confidence": "Confirmed",
+   "evidence": "syscall(1) stub."
+  },
+  {
+   "address": "8004B6EC",
+   "component": "Main Executable",
+   "name": "ExitCriticalSection",
+   "confidence": "Confirmed",
+   "evidence": "syscall(2) stub."
+  }
+ ],
+ "globals": [
+  {
+   "address": "8005E6A4",
+   "name": "g_GameType",
+   "type": "short",
+   "confidence": "Likely",
+   "evidence": "1 = normal 1P (docs), 2 = VS branch, 3 = one-player branch used by CE Debug Practice, 4 = Dance View (unlock source, exit state 0x18), 5 = ending (docs).",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "8005E7B4",
+   "name": "g_GlobalState",
+   "type": "int",
+   "confidence": "Confirmed",
+   "evidence": "docs/RESEARCH.md: state index; 33 = overlay transition.",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "80060CC0",
+   "name": "g_NextState",
+   "type": "int",
+   "confidence": "Confirmed",
+   "evidence": "docs/RESEARCH.md mode change pair.",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "80060CC4",
+   "name": "g_NextOverlayMode",
+   "type": "char",
+   "confidence": "Confirmed",
+   "evidence": "docs/RESEARCH.md mode change pair.",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "8005FB90",
+   "name": "g_PlayerCharacter",
+   "type": "int[2]",
+   "confidence": "Confirmed",
+   "evidence": "Selection stores; docs/ENDINGS.md.",
+   "comment": "Selected character id per side."
+  },
+  {
+   "address": "8005FB58",
+   "name": "g_PlayerCostume",
+   "type": "char[2]",
+   "confidence": "Confirmed",
+   "evidence": "Selection stores; RANDOM_OPPONENTS notes.",
+   "comment": "Costume per side (CE: 2/3 = Frida)."
+  },
+  {
+   "address": "8005FBBC",
+   "name": "g_PlayerCommandMode",
+   "type": "char[2]",
+   "confidence": "Confirmed",
+   "evidence": "CommandMode_Input store.",
+   "comment": "Command mode per side."
+  },
+  {
+   "address": "8005FBB8",
+   "name": "g_ActiveSide",
+   "type": "char",
+   "confidence": "Confirmed",
+   "evidence": "docs/ENDINGS.md.",
+   "comment": "Active player side in 1P."
+  },
+  {
+   "address": "8005FB56",
+   "name": "g_StageId",
+   "type": "short",
+   "confidence": "Confirmed",
+   "evidence": "docs/ANSWER_KEY_STAGES.md (arena index).",
+   "comment": "Stage for the next match."
+  },
+  {
+   "address": "8005FB4C",
+   "name": "g_StageRandom",
+   "type": "char",
+   "confidence": "Likely",
+   "evidence": "Set when the stage cursor was on RANDOM; restores RANDOM on the next stage select.",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "8005FB71",
+   "name": "g_ChallengerFlag",
+   "type": "char",
+   "confidence": "Likely",
+   "evidence": "Set by Challenger_Begin; DEBUG_MENU notes call it a special mode flag.",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "8005FD60",
+   "name": "g_Pad",
+   "type": "ushort[8]",
+   "confidence": "Confirmed",
+   "evidence": "notes/DEBUG_MENU_CLAUDE_HANDOFF.md: held/new per side, 8-byte stride.",
+   "comment": "[side*4+0] held, [side*4+1] newly pressed."
+  },
+  {
+   "address": "8004F667",
+   "name": "g_SaveUnlockFlags",
+   "type": "char[8]",
+   "confidence": "Confirmed",
+   "evidence": "CharacterSelect_LoadUnlocks; save struct 0x8004F650 (BUILD_WORKFLOW).",
+   "comment": "Character unlock bytes -> objects 6, 11..17."
+  },
+  {
+   "address": "8004F66F",
+   "name": "g_SaveDanceViewFlags",
+   "type": "char[18]",
+   "confidence": "Likely",
+   "evidence": "CharacterSelect_LoadUnlocks game type 4.",
+   "comment": "Dance View completion per character."
+  },
+  {
+   "address": "800526AC",
+   "name": "g_RouteTable",
+   "type": "char[68]",
+   "confidence": "Confirmed",
+   "evidence": "notes/RANDOM_OPPONENTS_RESEARCH.md.",
+   "comment": "4 routes x 17 nodes."
+  },
+  {
+   "address": "8002ED48",
+   "name": "g_CE_DebugRouteFlag",
+   "type": "char[2]",
+   "confidence": "Confirmed",
+   "evidence": "frida_runtime.s; notes/OPTIONS_TWEAKS.",
+   "comment": "CE flag (2 = Debug Practice route) and route/stage byte at +1."
+  },
+  {
+   "address": "80052E10",
+   "name": "g_PrimNext",
+   "type": "pointer",
+   "confidence": "Confirmed",
+   "evidence": "Packet allocator pointer (DEBUG_MENU notes).",
+   "comment": "Primitive packet pointer."
+  },
+  {
+   "address": "8006EE88",
+   "name": "g_OrderingTable",
+   "type": "pointer",
+   "confidence": "Confirmed",
+   "evidence": "DEBUG_MENU notes.",
+   "comment": "This frame's main ordering table (0x1001 entries); select draw code links at fixed byte offsets."
+  },
+  {
+   "address": "8004F800",
+   "name": "g_SinTable",
+   "type": "short[]",
+   "confidence": "Likely",
+   "evidence": "Indexed by angle with +0x400 for the paired value; values used >>10/>>12.",
+   "comment": "4096-step sine table (Likely)."
+  },
+  {
+   "address": "8006EE74",
+   "name": "g_OrderingTableTop",
+   "type": "pointer",
+   "confidence": "Confirmed",
+   "evidence": "Frame_Begin: 0x8006EE48 + buffer*0x10, ClearOTagR(...,4).",
+   "comment": "Small 4-entry table used by text and the exit fade."
+  },
+  {
+   "address": "8006EE8C",
+   "name": "g_FrameStep",
+   "type": "int",
+   "confidence": "Confirmed",
+   "evidence": "Frame_Begin: vsync delta 0x8005E6BC (0 on the first frames).",
+   "comment": "Frames elapsed since the previous update."
+  },
+  {
+   "address": "80052684",
+   "name": "g_BaseCharacter",
+   "type": "u8[]",
+   "confidence": "Likely",
+   "evidence": "Match_UpdateFrame maps a character id to its base character (secret ids share a base).",
+   "comment": "Match_UpdateFrame maps a character id to its base character (secret ids share a base)."
+  },
+  {
+   "address": "80052698",
+   "name": "g_VoiceGroup",
+   "type": "u8[]",
+   "confidence": "Likely",
+   "evidence": "Match_UpdateFrame selects the big-move voice group per character.",
+   "comment": "Match_UpdateFrame selects the big-move voice group per character."
+  },
+  {
+   "address": "800526F0",
+   "name": "g_CommandPoints",
+   "type": "u8[]",
+   "confidence": "Likely",
+   "evidence": "Match_UpdateFrame score points per command.",
+   "comment": "Match_UpdateFrame score points per command."
+  },
+  {
+   "address": "800527D0",
+   "name": "g_HitReactionClip",
+   "type": "u8[]",
+   "confidence": "Likely",
+   "evidence": "Match_UpdateFrame: clip/reaction played when hit (pairs with 0x800527D1).",
+   "comment": "Match_UpdateFrame: clip/reaction played when hit (pairs with 0x800527D1)."
+  },
+  {
+   "address": "80052B48",
+   "name": "g_EndPoseCount",
+   "type": "u8[]",
+   "confidence": "Likely",
+   "evidence": "Number of end-of-match poses per character (Match_UpdateFrame).",
+   "comment": "Number of end-of-match poses per character (Match_UpdateFrame)."
+  },
+  {
+   "address": "80052B70",
+   "name": "g_FeverClipCount",
+   "type": "u8[]",
+   "confidence": "Likely",
+   "evidence": "Fever Time clip count per character (Match_UpdateFrame).",
+   "comment": "Fever Time clip count per character (Match_UpdateFrame)."
+  },
+  {
+   "address": "8004ED94",
+   "name": "g_SpecialStartIds",
+   "type": "u8[24]",
+   "confidence": "Likely",
+   "evidence": "Special command candidates read by Match_UpdateFrame/Command_SelectNext; inside the region of g_CmdByLevel (0x8004ED8C), which is probably one contiguous table viewed through several windows.",
+   "comment": "Special command candidates read by Match_UpdateFrame/Command_SelectNext; inside the region of g_CmdByLevel (0x8004ED8C), which is probably one contiguous table viewed through several windows."
+  },
+  {
+   "address": "8005FB50",
+   "name": "g_RouteIndex",
+   "type": "u8",
+   "confidence": "Confirmed",
+   "evidence": "notes/RANDOM_OPPONENTS_RESEARCH.md: route row selected at 0x8005FB50 (rand() % 4).",
+   "comment": "notes/RANDOM_OPPONENTS_RESEARCH.md: route row selected at 0x8005FB50 (rand() % 4)."
+  },
+  {
+   "address": "8005FC7C",
+   "name": "g_RouteNode",
+   "type": "u8",
+   "confidence": "Confirmed",
+   "evidence": "notes/RANDOM_OPPONENTS_RESEARCH.md: unsigned byte progression index (current route node).",
+   "comment": "notes/RANDOM_OPPONENTS_RESEARCH.md: unsigned byte progression index (current route node)."
+  },
+  {
+   "address": "8005FD30",
+   "name": "g_TimerHigh",
+   "type": "u32",
+   "confidence": "Confirmed",
+   "evidence": "High 16 bits of the 32-bit counter-2 timer: incremented by the RCntCNT2 interrupt handler 0x8002281C, zeroed by Timer_Reset, read by Timer_Get32.",
+   "comment": "High 16 bits of the 32-bit counter-2 timer: incremented by the RCntCNT2 interrupt handler 0x8002281C, zeroed by Timer_Reset, read by Timer_Get32."
+  }
+ ]
+}
