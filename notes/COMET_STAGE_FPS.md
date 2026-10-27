@@ -62,8 +62,45 @@ Visible parts vary with the camera (6 to 16 of 28 in samples).
 - Not yet measured: Comet herself dancing on her stage (normal 1P case, opponent = Comet), Fever Time,
   attacks, a human who hits the moves.
 
+## Instruction trace (DuckStation `trace`, one Comet-stage battle frame, about 450k instructions)
+Call-tree profile from the trace (scratch script; inclusive share of the game-state function):
+- Mesh draw dispatcher `0x80029588` (called per mesh by `0x80029DBC`) with its renderers: about 60%,
+  shared by dancers and scenery. Vertex transform `0x80035F60`, lighting `0x8003602C`, then the
+  32 hand-written primitive renderers `0x80036230`-`0x8003804C`.
+- Dancer shadows `0x8002A46C` (flattened second draw of each dancer): about 10%.
+- Animation blending `0x80012140`/`0x800122E0` (GTE orthonormalisation per joint, when a clip
+  changes): up to 8%.
+- Comet stage floor `0x801E3508` (overlay): a 20 x 20 grid of 400 quads rebuilt every frame, about
+  110 visible: about 5.5%. Other Comet stage effects (`0x801DB5D0`, post hook `0x801DB7D8`): about 6%.
+- Interrupt handlers (sound/CD): about 5%.
+
+## Fix 1: skip empty primitive lists in the mesh draw dispatcher **Confirmed (emulator)**
+- **Waste found (Confirmed, static + trace):** the dispatcher calls all 32 renderers for every mesh,
+  with 10 instructions of argument setup each (3 loads, 3 stack stores). Every renderer begins
+  `beq a0, zero, exit / li t3, 0` and exits `jr ra / move v0, a1`, so a call with count 0 returns the
+  packet pointer and does nothing else. In the trace 3,239 of 3,546 renderer calls (91%) were empty.
+- **Change:** `tools/mesh_draw_skip.py` regenerates `0x80029740`-`0x80029C3F` (the call chain) as 32
+  unrolled guarded calls in the original order (read from the retail chain). An empty type costs 4
+  instructions instead of 14; a non-empty call gets the same arguments, the same stack slots and the
+  ordering-table pointer re-read as before. Main executable only; nothing else jumps into that range
+  (checked: exe and every jal in BUST2.BIN target only the entry `0x80029588`).
+- **Static checks:** renderers write the stack only at 0/4/8(sp), touch no s2-s8, use no global
+  addresses, make no calls. `tools/test_mesh_draw_skip.py` runs the retail chain and the new code in an
+  R3000 interpreter (delay slots, load delay) over 600 random count patterns and compares every
+  renderer call (arguments and stack slots) and the returned packet pointer; a reordered block is
+  detected.
+- **Runtime A/B (RAM write into the running candidate, same save state, deterministic stepping):**
+  - VRAM after 8 and after 300 vblanks: byte-identical between original and patched (recompiler), and
+    the patched cache-accurate run matches too, so the picture and game progression are unchanged.
+  - Recompiler: state-function average 123.5k -> 119.3k ticks (-3.4%).
+  - Cache-accurate interpreter, rest of the song (5,400 vblanks from 35 s in): original 574 of 2,411
+    frames at 20 fps (24%); patched 4 of 2,696 (0.15%), CPU-done peak 141.8k (limit 141.5k).
+  - The first try (a table-driven loop, 9 instructions per entry) gained only 5%; unrolling doubled it.
+- **Not yet done:** build through Ghidra Studio + relink (the relinked OT pointer is `0x80070328`,
+  `lw t3, 0x328(s2)`; Studio uses retail `-0x1178`), cold-boot test, other stages, real hardware.
+
 ## Open questions / next steps
 1. Where does Dylan see the drop (real PS1 or emulator, which settings), and with which dancers?
-2. Profile inside one dancer (`FUN_8002ABA8` and the model renderer `0x80036230`-`0x8003804C`) to
-   find the hottest routine; that work would help every stage.
-3. Stage-only options: cheaper stage effects in the overlay, tighter culling, or lighter geometry.
+2. Build fix 1 into the candidate (needs Dylan's go-ahead) and re-measure from a cold boot.
+3. More headroom, all exact-output: tighter seam-vertex copy loops in the dispatcher (about 3% of the
+   frame's instructions, 31 per iteration), and the Comet floor-grid loop. Each is worth about 1-2%.
