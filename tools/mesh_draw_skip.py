@@ -61,23 +61,26 @@ def r_type(rs, rt, rd, funct, shamt=0):
     return REG[rs] << 21 | REG[rt] << 16 | REG[rd] << 11 | shamt << 6 | funct
 
 
-def build(exe, ot_offset):
-    """One 9-instruction block per primitive type, in the original call order.
+COPY_START = 0x80029624  # after the lighting call's delay slot; the copy loops end at START
 
-    Empty type: lh count / lw list / beq / lui (4 instructions, 2 loads; the original spent 10 on
-    argument setup plus 4 in the renderer). Non-empty type: the same arguments as the original call,
-    with the ordering-table pointer re-read for every call as before. Stack slots 0x10/0x14 hold
-    s1/s3 for every call in the original too; no renderer writes them (they save s0/s1 at 0-8(sp)),
-    so they are stored once.
+
+def build_calls(exe, ot_offset):
+    """Guarded renderer calls, 0x80029740-0x80029C3F, in the original call order.
+
+    One 9-instruction block per primitive type. Empty type: lh count / lw list / beq / lui
+    (4 instructions, 2 loads; the original spent 10 on argument setup plus 4 in the renderer).
+    Non-empty type: the same arguments as the original call, with the ordering-table pointer re-read
+    for every call as before. Stack slots 0x10/0x14 hold s1/s3 for every call in the original too; no
+    renderer writes them (they save s0/s1 at 0-8(sp)), so they are stored once.
+    Types 10-31 keep their counts in order at 0xC0-0xEB and are rarely used: when all 11 count words
+    are 0, their 22 blocks are skipped with one test.
     """
-    code = [
-        r_type('s7', 'zero', 'v0', 0x21),                         # move  v0, s7   packet
-        i_type(43, 'sp', 's1', 0x10),                             # sw    s1, 0x10(sp)
-        i_type(43, 'sp', 's3', 0x14),                             # sw    s3, 0x14(sp)
-    ]
-    for count, lst, func in original_chain(exe):
-        here = START + 4 * len(code)
-        code += [
+    chain = original_chain(exe)
+    assert [c for c, _, _ in chain[10:]] == list(range(0xC0, 0xEC, 2))
+    code = []  # move v0, s7 / sw s1, 0x10(sp) / sw s3, 0x14(sp) are at the end of build_copy
+
+    def block(count, lst, func):
+        return [
             i_type(33, 's0', 'a0', count),                        # lh    a0, count(s0)
             i_type(35, 's0', 'a2', lst),                          # lw    a2, list(s0)
             i_type(4, 'a0', 'zero', 6),                           # beq   a0, zero, next block
@@ -88,12 +91,100 @@ def build(exe, ot_offset):
             3 << 26 | (func >> 2) & 0x3FFFFFF,                    # jal   renderer
             i_type(43, 'sp', 't3', 0x18),                         # sw    t3, 0x18(sp)
         ]
-        assert START + 4 * len(code) == here + 36
-    code += [2 << 26 | (EPILOGUE >> 2) & 0x3FFFFFF, 0]           # j epilogue / nop
-    assert START + 4 * len(code) <= END
+
+    for entry in chain[:10]:
+        code += block(*entry)
+    # t0 = OR of the 11 count words; loads alternate t1/t2 so each has one instruction before use
+    words = list(range(0xC0, 0xEC, 4))
+    test = [i_type(35, 's0', 't0', words[0]), i_type(35, 's0', 't1', words[1]),
+            i_type(35, 's0', 't2', words[2])]
+    regs = ['t1', 't2']
+    for k, off in enumerate(words[3:]):
+        test += [r_type('t0', regs[k % 2], 't0', 0x25),          # or    t0, t0, tN
+                 i_type(35, 's0', regs[k % 2], off)]              # lw    tN, next word
+    test += [r_type('t0', regs[len(words[3:]) % 2], 't0', 0x25),
+             r_type('t0', regs[(len(words[3:]) + 1) % 2], 't0', 0x25)]
+    rare = [ins for entry in chain[10:] for ins in block(*entry)]
+    code += test + [i_type(4, 't0', 'zero', len(rare) + 1), 0] + rare     # beq t0, zero, done / nop
+    code += [2 << 26 | (EPILOGUE >> 2) & 0x3FFFFFF, 0]           # done: j epilogue / nop
+    assert START + 4 * len(code) <= END, hex(START + 4 * len(code))
     out = bytearray(END - START)
     struct.pack_into(f'<{len(code)}I', out, 0, *code)
     return bytes(out)
+
+
+def build_copy():
+    """Seam-vertex copy loops, 0x80029624-0x8002973F (16 instructions per entry instead of 31).
+
+    Same stores as the original. The original re-reads the table pointer, the entry and the count
+    every iteration; those live in the model's mesh data, while the loops write the per-model work
+    area (s6, s4), the scratchpad (s5) and the depth buffer (s1: scratchpad or this stack frame), so
+    they are read once. Each entry's two sources are read before its two stores; sources and
+    destinations are different buffers in both loops.
+    """
+    code = [i_type(15, 'zero', 's2', 0x8007)]                     # lui   s2, 0x8007 (used later)
+
+    def loop(count_off, table_off, body):
+        return [
+            i_type(35, 's0', 't4', count_off),                    # lw    t4, count(s0)
+            i_type(35, 's0', 't5', table_off),                    # lw    t5, table(s0)
+            i_type(6, 't4', 'zero', len(body) + 3),               # blez  t4, after
+            r_type('zero', 't4', 't4', 0, 2),                     # sll   t4, t4, 2
+            r_type('t5', 't4', 't4', 0x21),                       # addu  t4, t5, t4  (end)
+        ] + body[:-1] + [i_type(5, 't5', 't4', -len(body) & 0xFFFF)] + body[-1:]
+
+    # loop 1: work[d] = scratch[s]; work16[d] = (u16) depth[s]   (s = e & 0xff, d = e >> 16)
+    body1 = [
+        i_type(35, 't5', 'v0', 0),                                # lw    v0, 0(t5)
+        i_type(9, 't5', 't5', 4),                                 # addiu t5, t5, 4
+        i_type(12, 'v0', 'v1', 0xFF),                             # andi  v1, v0, 0xff
+        r_type('zero', 'v1', 'v1', 0, 2),                         # sll   v1, v1, 2
+        r_type('zero', 'v0', 'a0', 2, 16),                        # srl   a0, v0, 16
+        r_type('v1', 's5', 't6', 0x21),                           # addu  t6, v1, s5
+        i_type(35, 't6', 't7', 0),                                # lw    t7, 0(t6)
+        r_type('v1', 's1', 'v1', 0x21),                           # addu  v1, v1, s1
+        i_type(37, 'v1', 't8', 0),                                # lhu   t8, 0(v1)
+        r_type('zero', 'a0', 'a1', 0, 2),                         # sll   a1, a0, 2
+        r_type('a1', 's6', 'a1', 0x21),                           # addu  a1, a1, s6
+        i_type(43, 'a1', 't7', 0),                                # sw    t7, 0(a1)
+        r_type('zero', 'a0', 'a0', 0, 1),                         # sll   a0, a0, 1
+        r_type('a0', 's4', 'a0', 0x21),                           # addu  a0, a0, s4
+        i_type(41, 'a0', 't8', 0),                                # sh    t8, 0(a0)  (branch delay)
+    ]
+    # loop 2: scratch[d] = work[s]; depth[d] = (s16) work16[s]   (s = e & 0xffff, d = e >> 16)
+    body2 = [
+        i_type(35, 't5', 'v0', 0),                                # lw    v0, 0(t5)
+        i_type(9, 't5', 't5', 4),                                 # addiu t5, t5, 4
+        i_type(12, 'v0', 'v1', 0xFFFF),                           # andi  v1, v0, 0xffff
+        r_type('zero', 'v1', 'a0', 0, 2),                         # sll   a0, v1, 2
+        r_type('a0', 's6', 'a0', 0x21),                           # addu  a0, a0, s6
+        i_type(35, 'a0', 't7', 0),                                # lw    t7, 0(a0)
+        r_type('zero', 'v1', 'v1', 0, 1),                         # sll   v1, v1, 1
+        r_type('v1', 's4', 'v1', 0x21),                           # addu  v1, v1, s4
+        i_type(33, 'v1', 't8', 0),                                # lh    t8, 0(v1)
+        r_type('zero', 'v0', 'a1', 2, 16),                        # srl   a1, v0, 16
+        r_type('zero', 'a1', 'a1', 0, 2),                         # sll   a1, a1, 2
+        r_type('a1', 's5', 'a2', 0x21),                           # addu  a2, a1, s5
+        i_type(43, 'a2', 't7', 0),                                # sw    t7, 0(a2)
+        r_type('a1', 's1', 'a1', 0x21),                           # addu  a1, a1, s1
+        i_type(43, 'a1', 't8', 0),                                # sw    t8, 0(a1)  (branch delay)
+    ]
+    code += loop(0xA4, 0x0C, body1) + loop(0xA8, 0x10, body2)
+    code += [r_type('s7', 'zero', 'v0', 0x21),                # move  v0, s7   packet
+             i_type(43, 'sp', 's1', 0x10)]                        # sw    s1, 0x10(sp)
+    here = COPY_START + 4 * len(code)
+    code += [i_type(4, 'zero', 'zero', (START - here - 4) // 4),  # b     START
+             i_type(43, 'sp', 's3', 0x14)]                        # sw    s3, 0x14(sp)  (delay)
+    code += [0] * ((START - COPY_START) // 4 - len(code))
+    assert COPY_START + 4 * len(code) == START
+    out = bytearray(START - COPY_START)
+    struct.pack_into(f'<{len(code)}I', out, 0, *code)
+    return bytes(out)
+
+
+def build(exe, ot_offset):
+    """The whole replaced range, COPY_START to END."""
+    return build_copy() + build_calls(exe, ot_offset)
 
 
 def main():

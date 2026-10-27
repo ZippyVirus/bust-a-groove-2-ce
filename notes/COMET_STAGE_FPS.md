@@ -99,8 +99,43 @@ Call-tree profile from the trace (scratch script; inclusive share of the game-st
 - **Not yet done:** build through Ghidra Studio + relink (the relinked OT pointer is `0x80070328`,
   `lw t3, 0x328(s2)`; Studio uses retail `-0x1178`), cold-boot test, other stages, real hardware.
 
+## Built into the candidate (2026-10-27, Dylan: the drop happens on real hardware, a PS2)
+Dylan saw the slowdown on a PS2 running the disc, possibly never in an emulator; that matches the
+recompiler/interpreter difference above. He asked for the fix to be built.
+- **Round 1** (the skip-empty calls above) applied in Studio (Main Executable 0x80029740) and built
+  with BAG2CE_BuildCandidate. The relink turned the OT load into `lw t3, 0x328(s2)` as expected;
+  booted RAM matched the generator for the relinked build.
+  Cold boot, Comet's stage, Heat vs Shorty, cache-accurate: 119 of 3,839 frames slow (3.1%), mostly the
+  first 30 s of the song. Same opening section with the original routine written back: 595 of 600.
+- **Round 2**, also exact output (`tools/mesh_draw_skip.py` now covers 0x80029624-0x80029C3F):
+  - seam-vertex copy loops: 16 instructions per entry instead of 31 (table pointer and count read once,
+    no load-delay nops; same stores, see the docstring for why the re-reads were redundant);
+  - primitive types 10-31 (counts in order at 0xC0-0xEB, rarely used): one OR test over their 11 count
+    words skips all 22 blocks when they are empty.
+  - `tools/test_mesh_draw_skip.py` now runs both loops and the calls (800 random meshes, two OT
+    offsets) and compares every buffer byte outside the dead outgoing-argument slots, every renderer
+    call and the result; two mutation tests check that it notices a reordered call or a lost store.
+  - RAM A/B from the same save state: VRAM after 300 vblanks identical for the original, round 1 and
+    round 2.
+  - Exported edits (`patches/ghidra/edits.json`, Main Executable, 152 changes in that range) reproduce
+    the generator output exactly.
+- **Cold boot of the round-2 candidate, cache-accurate interpreter, whole matches:**
+
+| Match (Comet's stage) | original routine | round 2 |
+|---|---|---|
+| Heat vs Shorty, whole song from the start | (opening alone: 595/600 slow) | **0 of 3,898 slow**, peak 96% |
+| Comet vs Shorty, from 22 s to the end | 837 of 3,180 slow (26%) | **0 of 3,598 slow**, peak 94% |
+| Comet vs Comet (attract demo, 80 s) | not measured | 8 of 1,194 slow (0.7%), peak 102% |
+| Shorty vs Hiro, Hiro's stage (attract demo, 20 s) | not measured | 0 of 298, peak 81% |
+
+- The effective limit is about 137k ticks of CPU-done time, not 141.5k: the loop does a little work
+  after the state function before the next VSync.
+- **Remaining risk:** the Comet mirror match (both dancers Comet) can still drop a few frames in the
+  emulator's accurate mode. Real hardware (PS2 back-compat) is untested; its timing can differ either way.
+
 ## Open questions / next steps
-1. Where does Dylan see the drop (real PS1 or emulator, which settings), and with which dancers?
-2. Build fix 1 into the candidate (needs Dylan's go-ahead) and re-measure from a cold boot.
-3. More headroom, all exact-output: tighter seam-vertex copy loops in the dispatcher (about 3% of the
-   frame's instructions, 31 per iteration), and the Comet floor-grid loop. Each is worth about 1-2%.
+1. Dylan: test the candidate on the PS2 (Comet's stage, ideally a Comet mirror match).
+2. If the mirror match still drops: Comet stage floor grid `0x801E3508` (400 cells rebuilt per frame,
+   about 30k cycles) and the stage effects `0x801DB5D0` are the next Comet-specific targets; the
+   renderer, vertex transform and lighting loops are already tight hand-written GTE code.
+3. Publishing is a separate step (`ce_build.py publish`), not done.
