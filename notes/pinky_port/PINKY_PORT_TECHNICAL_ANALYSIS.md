@@ -158,8 +158,9 @@ save-block slots with card migration (notes/native_ids/RELAYOUT.md "Not done yet
 
 ## 5. Unresolved questions
 
-1. Identity: Heat clone vs native id 19 (asked 2026-10-27).
-2. Song region: USA or Japanese (asked 2026-10-27).
+1. Identity: decided 2026-10-27 by Dylan: native ids Frida 19, Hamm 20,
+   Pinky 21; Pinky in select cell 20 (after Hamm), unlocked from the start.
+2. Song region: decided 2026-10-27: Japanese (BAG1_JPN DANCEXA1 ch 6).
 3. BAG2 type-3 mesh runtime layout (+4 data pointer, +8 count) assumed equal to
    BAG1's for node 2 (Likely: BAG1 code reads it that way; bag1conv keeps type 3).
 4. Colour-matrix offset (Likely, above).
