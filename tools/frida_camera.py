@@ -2,7 +2,7 @@
 
 Original instructions retain their branches, score framing, solo path selection,
 interpolation, offsets and mirroring. BAG2 supplies the chart, dancers and clock.
-Intro and special-event cameras stay under BAG2 control.
+The intro uses BAG1's stage path and decoder. BAG2 keeps special-event cameras.
 """
 import struct
 from pathlib import Path
@@ -129,6 +129,13 @@ frame:
     addiu sp, sp, -24
     sw ra, 16(sp)
     lui t0, 0x8006
+    lui t1, 0x8009
+    lw t1, -0x5cac(t1)       # XA frame clock; 5F7C0 is a beat index
+    lh t4, -0x4a6(t0)        # first chart beat, including the XA intro
+    nop
+    slt t1, t1, t4
+    bne t1, zero, intro
+    nop
     lh t1, -0x426(t0)          # song beat, negative during fly-in
     lbu t2, -0x450(t0)        # extra dance mode (Fever / shared special)
     bltz t1, native
@@ -202,6 +209,35 @@ run:
 native:
     jal 0x80017a50
     nop
+    b done
+    nop
+intro:
+    # Decode BAG1's 150-frame intro directly with its original framing.
+    lui t0, 0x8009
+    lw t0, -0x5d38(t0)
+    la t1, {extras + 0xF0}
+    lw t0, 0xa4(t0)
+    lw a1, 0(t1)
+    lw a0, 0(t0)
+    nop
+    jal {addr(START)}
+    nop
+    jal angle
+    nop
+    jal 0x80017a50
+    nop
+    la t0, {extras + 0xF0}
+    lw t1, 0(t0)
+    lui t2, 0x8007
+    lw t2, -0x1174(t2)
+    nop
+    addu t1, t1, t2
+    sltiu t2, t1, 150
+    bne t2, zero, intro_store
+    nop
+    addiu t1, zero, 149
+intro_store:
+    sw t1, 0(t0)
 done:
     lw ra, 16(sp)
     nop

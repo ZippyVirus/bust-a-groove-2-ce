@@ -1,4 +1,11 @@
-"""Experiment: Frida (Bust a Groove 1) dancing in Heat's place (step 2 of notes/FRIDA_PORT_RESEARCH.md).
+"""Frida asset backend for the opt-in 'frida' profile.
+
+Current layout: green costume textures/code 34/36, shared model 37,
+portraits 38/39, select art 40, stage 41, Fever 42, stage UI 43,
+BAG1 blue costume textures/code 44/45. Existing executable/selector changes
+are maintained in the Ghidra Studio export, not generated here.
+
+Historical prototype design (step 2 of notes/FRIDA_PORT_RESEARCH.md):
 
 Opt-in only: `python tools/ce_build.py build --experiment frida_model`. A candidate built with it cannot be
 published. Only Heat's MAIN costume changes (P1 and P2 copies); his second costume stays Heat.
@@ -150,9 +157,9 @@ def dfs(children, size=None):
 # Sound ids. A type-2 clip event's value goes straight to the SFX player (exe 0x8002ABA8 -> 0x8002D230): ids
 # < 0x100 are the common bank (BAG1 JOCYUS_E.DFS child 0 / BAG2 BUST2.BIN #1 child 0), 0xNNxx the character's
 # own bank (BAG2 Heat 0x10xx; BAG1 Frida 0x11xx, P_FRIEA1.DFS child 6).
-FRIDA_SFX = {0x1100: 0x1000, 0x1101: 0x1001, 0x1102: 0x1002, 0x1103: 0x1003,
-             0x1104: 0x1007,     # BAG1 per-character table 0x80054E3C[Frida] = BAG2 0x8005279C[Heat] = 0x1007
-             0x1105: 0x1005, 0x1106: 0x1006}                  # 0x1106 = attack launch (frida_fx.SFX)
+FRIDA_SFX = {0x1100: 0x1C00, 0x1101: 0x1C01, 0x1102: 0x1C02, 0x1103: 0x1C03,
+             0x1104: 0x1C07,     # separate from Heat: native lookup returns the first matching ID
+             0x1105: 0x1C05, 0x1106: 0x1C06}
 # Common ids: 0x00-0x0F are the same sounds in both games (same sample sizes, pitches and volumes); BAG1 0x1F =
 # BAG2 0x10 (identical 1680-byte sample, pitch, volume) and BAG1 0x22 = the 0x00-0x04 sample at pitch 82 = 0x02.
 COMMON_SFX = {**{i: i for i in range(0x10)}, 0x1F: 0x10, 0x22: 0x02}
@@ -476,7 +483,8 @@ def patch_overlay(dbi, base):
 ASSETS = ROOT / 'BAG2_build/generated/frida_assets'       # made by tools/frida_assets/*.py (from the discs)
 # TOC rows reused for Frida's own data (appended to the archive). Their old contents are byte-identical copies of
 # entry 33 (extra animation blocks, exe table 0x80056704); build_frida_slot.py points those references at 33.
-FRIDA_ENTRIES = {'tex1': 34, 'tex2': 36, 'model': 37, 'vs1': 38, 'vs2': 39, 'select': 40, 'stage': 41, 'fever': 42}
+FRIDA_ENTRIES = {'tex1': 34, 'tex2': 36, 'model': 37, 'vs1': 38, 'vs2': 39, 'select': 40, 'stage': 41, 'fever': 42, 'stage_ui': 43,
+                 'alt_tex1': 44, 'alt_tex2': 45}
 HEAT_VS = (61, 62)            # Heat's loading-screen entries P1 / P2 (exe table 0x80056990)
 
 
@@ -545,7 +553,7 @@ def name_bank(bag2_sedt, bag2_id, bag1_sedt, bag1_id):
 
 def frida_sfx_bank(bag1_sedt):
     """Her character SFX bank = BAG1 P_FRIEA1.DFS child 6 (pBAV v7 like BAG2's, 7 programs) with its SFX-table ids
-    renumbered by FRIDA_SFX into Heat's id range, replacing Heat's bank (the child before the name SEDT) in her
+    renumbered by FRIDA_SFX into her unique 0x1Cxx range, replacing Heat's bank (the child before the name SEDT) in her
     entries 34 / 36. Sample data 47312 B vs Heat's 78896."""
     b = bytearray(bag1_sedt)
     tab = struct.unpack_from('<I', b, 16)[0]
@@ -590,6 +598,16 @@ def main():
     b = bytearray(BAG2_BIN.read_bytes())
     n = struct.unpack_from('<I', b, 4)[0]
     toc = list(struct.iter_unpack('<II', b[8:8 + 8 * n]))
+    import build_stage_select
+    common_ui = kids(bytes(b[toc[93][0]:sum(toc[93])]))[0]
+    map_ui = build_stage_select.map_icon(common_ui)
+    # Shared HUD/map sheet occurs in each regular P1 texture entry. Preserve
+    # every existing cell, CLUT and archive offset while filling its spare cell.
+    for e in range(93, 123, 2):
+        eo, es = toc[e]
+        co, cs = struct.unpack_from('<II', b, eo+8)
+        assert bytes(b[eo+co:eo+co+cs]) == common_ui
+        b[eo+co:eo+co+cs] = map_ui
     model = conv.convert(kids((BAG1 / 'PLAYER2/P_FRIEA2.DFS').read_bytes())[0])
     clips = clip_block()
     f_tims = [k for k in kids((BAG1 / 'PLAYER1E/P_FRIEA1.DFS').read_bytes()) if k[:4] == b'\x10\0\0\0'][3:5]
@@ -611,8 +629,18 @@ def main():
         side = 0 if key == 'tex1' else 1
         ch[-1] = name_bank(ch[-1], 0x3000 + side, bag1_names, 0x2020 + side)
         assert _sedt_bank(ch[-2])[3].keys() >= {0x1000, 0x1007}, 'not the character SFX bank'
-        ch[-2] = frida_sfx_bank(bag1_sfx)                                        # her BAG1 sounds, Heat's ids
+        ch[-2] = frida_sfx_bank(bag1_sfx)                                        # her BAG1 sounds, unique IDs
         new[key] = dfs(ch)
+    # BAG1's PLAYER3E is the second costume; A/B denotes player side.
+    # Only her first model TIM differs. Keep the shared code, voice, HUD and
+    # second texture identical so either costume has the same behavior.
+    alt = kids((BAG1 / 'PLAYER3E/P_FRIEA3.DFS').read_bytes())[4]
+    for side in (1, 2):
+        ch = kids(new[f'tex{side}'])
+        model_tims = [i for i, k in enumerate(ch) if k[:4] == b'\x10\0\0\0'
+                      and struct.unpack_from('<4H', k, 8 + struct.unpack_from('<I', k, 8)[0] + 4)[:2] != (960, 200)]
+        ch[model_tims[0]] = with_position(alt, ch[model_tims[0]])
+        new[f'alt_tex{side}'] = dfs(ch)
     portrait = (ASSETS / 'frida_out/vs_portrait_from_select.tim').read_bytes()
     name = (ASSETS / 'frida_out/vs_name_bag1label_x1_5.tim').read_bytes()
     for key, e in (('vs1', HEAT_VS[0]), ('vs2', HEAT_VS[1])):
@@ -625,6 +653,8 @@ def main():
     import build_frida_stage
     new['stage'] = build_frida_stage.stage_entry()[0]           # her BAG1 stage (TOC row 41)
     new['fever'] = fever_entry()                                 # her Fever Time clips (TOC row 42)
+    import build_stage_select
+    new['stage_ui'] = build_stage_select.package()
     end = (len(b) + 0x7FF) & ~0x7FF
     for key, data in new.items():
         e = FRIDA_ENTRIES[key]

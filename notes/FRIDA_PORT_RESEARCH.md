@@ -27,7 +27,8 @@ filenames**, and Frida's files use the code `FRIE`.
 |---|---|
 | `PLAYER1E/P_FRIE{A,B}1.DFS` | 3 UI TIMs, DBI_ overlay, 2 model TIMs (4-bit 256x256), 2 SEDT sound banks |
 | `PLAYER2/P_FRIE{A,B}2.DFS` | /0 model (42 nodes, 3 roots), /1 clip list (84 clips) |
-| `PLAYER3E`, `PLAYER4` | second-costume textures (**Likely**) |
+| `PLAYER3E` | second-costume textures (**Confirmed**, see `FRIDA_ALT_COSTUME.md`); Frida's child 4 changes, model shared |
+| `PLAYER4` | additional assets, not needed for Frida's alternate texture |
 | `STAGEE/ST_FRIE.DFS` | stage DBI_, SEDT, 4 TIMs, model (27 nodes), camera block |
 | `XA/DANCEXA1-5.XA` | music, 8 channels each, 37.8 kHz stereo (same as BAG2) |
 | `STR/FRIE_END.STR` | her ending FMV |
@@ -656,3 +657,19 @@ boots of the candidate (1P as Frida, P1 score held at 50000 to reach Fever Time)
 
 **Unlock.** Her unlock requirement is still to be decided, so for now she is always unlocked (unlock bit 18 is
 always set), and a completed save shows her too.
+
+## 14. Tester fixes and BAG1 cameras (2026-10-20)
+
+The camera decision was option 1. Implementation, Ghidra edit locations,
+actual controller-input tests, the Shorty wolf projection fix, Practice-based
+Debug Stage Select, and current validation limits are recorded in
+[FRIDA_TESTER_FIXES.md](FRIDA_TESTER_FIXES.md). That note supersedes section
+13's open camera plan and four-beat non-playable intro.
+
+## 15. BAG1 alternate costume (2026-10-20)
+
+Frida now retains the native Cross/Circle costume choice as green/blue, and a
+CPU mirror uses the opposite costume. Her BAG1 alternate model texture is from
+`PLAYER3E/P_FRIEA3.DFS`; A/B denotes player side. See
+[FRIDA_ALT_COSTUME.md](FRIDA_ALT_COSTUME.md) for guarded Studio edits,
+source-asset comparison, controller-input tests and limitations.

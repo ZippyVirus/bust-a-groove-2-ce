@@ -58,6 +58,9 @@ tools/ghidra*/
 *.gpr
 *.rep/
 
+# Generated decomp context packs (python tools/context_pack.py)
+notes/context_packs/
+
 # Python / editor clutter
 __pycache__/
 *.pyc

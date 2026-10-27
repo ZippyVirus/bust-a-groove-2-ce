@@ -38,3 +38,19 @@ patch bytes, save, build, and inspect/respond to visible Ghidra dialogs.
 5. If decompiler output looks wrong, cross-check with
    `r2 -qc 'aaa; pdf @ <addr>' <bin>`.
 6. Summarize findings in notes.md as you go.
+
+## Decomp context packs
+
+`python tools/context_pack.py` (about 10 s) writes one pack per Main Executable function to
+`notes/context_packs/<ADDR>.md`: the listing with lui+offset addresses resolved and named, callers (including
+pointer-only ones), callees, globals with their other users and string/byte previews, and every line in
+`docs/`, `notes/` and `decomp/` that mentions the function or its globals. `INDEX.md` is the work order
+(unnamed, most-called game code first). Packs are computed facts and need no review; the meaning and names
+are still yours to work out. Record what you confirm in `decomp/main_executable/annotations.json` (and rename in
+Ghidra), then rerun so every pack picks up the new names. `python tools/context_pack.py 0x800227EC` refreshes one.
+
+## Retired: local model (Qwen) drafts
+
+The Qwen worker was stopped on 2026-10-22: checking a draft cost more than decompiling the function directly
+(2 of 4 checked drafts had material errors, 2 missed the purpose). `notes/qwen_out/` stays as an archive. Do not
+use its drafts as a source; `notes/qwen_out/REVIEWED.txt` lists the ones that were checked. History: `docs/LOCAL_LLM.md`.
