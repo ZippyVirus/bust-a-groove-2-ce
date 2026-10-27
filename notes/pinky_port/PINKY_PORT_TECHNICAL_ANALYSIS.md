@@ -99,6 +99,38 @@ tables give Frida's and Hamm's known entries).
   ends at 801E7578 (limit 801F0000). Stage model rendered offline
   (`stage_model.png`: star-patterned fortune-teller tent with her "P" sign).
 
+## 3b. Tarot-card attack (blueprint for the C port; read from disassembly)
+
+Labels: structure Confirmed from code; meanings Likely until seen at runtime.
+
+- State: 2 sides x 3 cards, records of 0x4C at 801DC5D4 (+side*0xE4 + card*0x4C):
+  +0x00 x,y,z (s32), +0x14 vertical speed, +0x20 SVECTOR spin, +0x28 scale (0x800 =
+  half), +0x2C brightness (u8, fades), +0x30 semi-transparency mode, +0x3E CLUT row,
+  +0x40 frame timer, +0x42 active, +0x48 card face, +0x49 state.
+- Driver 801DB350 (per frame): for each active card, `jalr` through the state table
+  801DC574[state] (**an indirect call table: every target must be an entry when
+  porting**, see PORTING_LOG #1). States: 0 hold at hand (801DB4AC), 1 rise, then
+  after 4 frames aim at the opponent and split into three cards (801DB5A8), 2 fly with
+  gravity and start looping SFX 0x1609 (801DB9F8), 3 hold 0x20 frames then mode 2
+  (801DBC24), 4 fade out and deactivate (801DBCC0).
+- Event 0 (clip frame 18): card 0 appears at the hand node (index from the hand
+  handler, 801DC5C9) using the node's world translation (node+0x40..0x48), scale
+  0x800, face from a 4-entry shuffle table 801DC7A4. Event 2 (frame 71): SFX 0x1603,
+  launch.
+- Draw 801DBDA4: one POLY_FT4 billboard per card (quad -64..64 x -128..128, rotated
+  by +0x20 and scaled by +0x28, RotTransPers4), UVs from face table 801DC5A8 plus the
+  character texture record's UV offset (+0x3E/+0x3F), tpage +0x46 (with the semi
+  mode), CLUT +0x44 + row*64, OT depth from sz. Texture: her second model TIM
+  (cards at u 128-255).
+- BAG1 inputs that need BAG2 equivalents: character texture records 80057E54
+  (side*0x38, +0x18) -> BAG2 `CharTexSlots` (now 8005E4E0 after the relink);
+  opponent node index char+0x36F2 -> BAG2 char+0x80A; character nodes inline at
+  +0x14 stride 0x100 -> `*(char+0x28)` stride 0xB0 (world matrix +0x2C in both);
+  frame step, OT, packet pointer, SFX calls (shared REMAP/CALLS). The opponent
+  node offsets +0x54/+0x5C (Unknown meaning) must be checked before porting.
+- Hit, knockdown and score are executable-side in BAG2 (as for Frida's wolf), so the
+  port is visual and sound only.
+
 ## 4. Integration requirements (not done)
 
 Common to both identity options:
