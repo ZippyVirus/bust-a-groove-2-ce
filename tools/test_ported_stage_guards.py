@@ -168,6 +168,90 @@ class PortedStageGuards(unittest.TestCase):
                 self.assertEqual(c.get(extras + 0x46, 2), 8 if owner else 0, (row, owner))
                 self.assertNotEqual(c.get(extras + 0x90, 2), 0, f'row {row} owner {owner}: director bypassed')
 
+    def test_director_exit_delay_slots_stay_nop(self):
+        # frida_camera.py exits the director's removed BAG1 handlers with `j 800196B0` at
+        # 80018CB4 and 800189C4 (relocated). Code placed in a delay slot runs on every solo exit
+        # and hides the next instruction from the relink (Hamm, 2026-10-29).
+        import bag1_stage_presentation as P, pinky_stage
+        from frida_camera import START
+        rep = pinky_stage.build()[2]
+        for row, base in ((41, 0x801DB6D8), (49, P.HAMM_CAMERA_BASE), (150, int(rep['camera_base'], 16))):
+            body = kids(self.game[row])[0][12:]
+            for old in (0x80018CB4,):          # 800189C4's slot keeps original BAG1 code
+                at = base + old - START - 0x801DB1B8
+                jump, slot = struct.unpack_from('<II', body, at)
+                self.assertEqual(jump >> 26, 2, (row, hex(old)))
+                self.assertEqual(slot, 0, f'row {row}: delay slot after {base + old - START:08X} is not a nop')
+
+    def test_relinked_intro_matches_the_studio_code(self):
+        # The intro on the RELINKED code that ships (globals at their linked homes) must give the
+        # same poses as the Studio code, mid-path included: a reference the relink missed (Hamm's
+        # stage-object pointer, 2026-10-29) decodes a wrong path.
+        final_exe = (ce_paths.CANDIDATE/'files/SLUS_011.59').read_bytes()
+        final = kids((ce_paths.CANDIDATE/'files/BUST2.BIN').read_bytes())
+        from build_frida_stage import clip_list
+        def poses(exe, game, row, entry, extras, L):
+            c = cpu.CPU()
+            c.blob(0x80010000, exe)
+            c.blob(0x801DB1B8, kids(game[row])[0][12:])
+            c.blob(0x80110000, clip_list(kids(game[row])[-1])[0])
+            c.put(0x80100500, 0x80110000)
+            c.put(0x800C0200 + 0xA4, 0x80100500)
+            c.put(L(0x8008A2C8), 0x800C0200)
+            c.put(L(0x8006EE8C), 1)
+            c.put(L(0x8005FB5A), 600, 2)
+            c.put(L(XA_CLOCK), 400)
+            out = []
+            for ticks in (0, 75, 150, 299, 315, 340):
+                c.put(extras + 0xF0, ticks)
+                c.run(entry)
+                out.append([cpu.signed(c.get(L(a) + 4 * i)) for a in (0x8005E538, 0x8005E4A8) for i in range(3)])
+            return out
+        for row, entry, extras in self.stages():
+            studio = poses(self.exe, self.game, row, entry, extras, lambda a: a)
+            shipped = poses(final_exe[0x800:], final, row, entry, extras, lambda a: R.linked(a, final_exe))
+            self.assertEqual(shipped, studio, f'row {row}: relinked camera differs')
+            self.assertEqual(studio[-1], [0, 752, 4000, 0, 752, 0], row)
+
+    def test_ported_dancers_use_bag1_soft_clamp(self):
+        # BAG1 8003161C: outside radius 480 (actor scale 132) of spawn, anchor -= offset >> 5.
+        # Ported dancers rebase at clip changes like BAG1 (8002A7DC native), so a travelling
+        # finisher no longer snaps back; natives keep BAG2's hard clamp (2026-10-29).
+        from frida_extasm import ExtAssembler
+        final_exe = (ce_paths.CANDIDATE/'files/SLUS_011.59').read_bytes()
+        self.assertEqual(final_exe[0x800 + 0x8002A7DC - 0x80010000:][:8], bytes.fromhex('d0ffbd272800b0af'),
+                         'every dancer must run the native clip-change rebase')
+        actor = 0x80100000
+        def clamp(ident, costume, x, base=132):
+            c = cpu.CPU()
+            c.blob(0x80010000, final_exe[0x800:])
+            stub(c, 0x8002A860, 1)       # BAG2's hard-clamp body (GTE sqrt is not emulated): mark entry
+            c.put(actor + 4, ident, 1); c.put(actor + 6, costume, 1)
+            c.put(actor + 0x1514, base); c.put(actor + 0x1524, -784); c.put(actor + 0x152C, 0)
+            c.put(actor + 0x810, x); c.put(actor + 0x818, 0)
+            c.put(actor + 0x14B8, 100); c.put(actor + 0x14C0, 0)
+            c.put(0x80100500, -784); c.put(0x80100508, 0)          # native origin (ctrl+0x28)
+            a = ExtAssembler(0x80100300)
+            a.add(f"""li a0, 0x80100500
+ li a1, {actor + 0x810}
+ li a2, 440
+ li a3, {actor + 0x14B8}
+ j 0x8002A858
+ nop
+""")
+            c.blob(0x80100300, a.finish())
+            c.run(0x80100300)
+            self.last_mark = c.get(MARK)
+            return cpu.signed(c.get(actor + 0x14B8))
+        for ident, costume in ((0, 4), (0, 2), (21, 0)):
+            self.assertEqual(clamp(ident, costume, -784 + 1200), 100 - (1200 >> 5), (ident, costume))
+            self.assertEqual(clamp(ident, costume, -784 + 400), 100, 'inside radius 480: untouched')
+            self.assertEqual(clamp(ident, costume, -784 + 400, base=85), 100 - (400 >> 5),
+                             'radius scales with base scale (309 at 85)')
+            self.assertEqual(self.last_mark, 0, 'ported dancers must not enter the native clamp')
+        self.assertEqual(clamp(3, 0, -784 + 1200), 100, 'natives keep the hard clamp')
+        self.assertEqual(self.last_mark, 1, 'natives must enter the native clamp body 8002A860')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "about": "Computed compiler symbols for the guarded timing HUD import.",
+  "types_header": "../game_flow/readable/bag2_game_flow_types.h",
+  "types_category": "/BAG2CE_GameFlow",
+  "globals": [],
+  "externals": [],
+  "sections": [
+    {
+      "component": "Game Flow",
+      "program": "/CE Workspace/Game Flow",
+      "functions": [
+        {
+          "entry": "800946E0",
+          "name": "CE_C_Hud_DrawCommandFrame",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "800948F8",
+          "name": "CE_C_Hud_ScoreColorForScore",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80094B4C",
+          "name": "CE_C_Hud_DrawCommandRow",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "800958FC",
+          "name": "CE_Timing_Marker",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80095AC8",
+          "name": "CE_TimingRead",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80095C60",
+          "name": "CE_Timing_Partial",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80095DB0",
+          "name": "CE_TimingNext",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80095EAC",
+          "name": "CE_Timing_Tick",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80095F28",
+          "name": "CE_Timing_Rect",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80097DA8",
+          "name": "CE_C_Hud_DrawButtonPopup",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "800981DC",
+          "name": "CE_C_Hud_DrawScore",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80098480",
+          "name": "CE_C_TimingGauge_Draw",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "800985DC",
+          "name": "CE_TimingScale",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        }
+      ],
+      "flow_overrides": [],
+      "comments": [],
+      "labels": [
+        {
+          "at": "80094B04",
+          "name": "CE_TimingState",
+          "confidence": "Confirmed",
+          "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
+        },
+        {
+          "at": "80094EDC",
+          "name": "CE_TimingMode",
+          "confidence": "Confirmed",
+          "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
+        },
+        {
+          "at": "8009860C",
+          "name": "CE_PracticeTimingMode",
+          "confidence": "Confirmed",
+          "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
+        },
+        {
+          "at": "80094B2C",
+          "name": "flash_colors",
+          "confidence": "Confirmed",
+          "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
+        },
+        {
+          "at": "80095F80",
+          "name": "button_masks",
+          "confidence": "Confirmed",
+          "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
+        },
+        {
+          "at": "80094EB0",
+          "name": "command_icons",
+          "confidence": "Confirmed",
+          "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
+        },
+        {
+          "at": "80094ED0",
+          "name": "score_thresholds",
+          "confidence": "Confirmed",
+          "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
+        }
+      ]
+    }
+  ]
+}

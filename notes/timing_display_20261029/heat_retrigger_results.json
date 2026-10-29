@@ -1,0 +1,217 @@
+[
+  {
+    "label": "just_one",
+    "offset": 3,
+    "game_type": 1,
+    "character": 0,
+    "side": 0,
+    "cid": 1,
+    "sequence": [
+      32
+    ],
+    "bar": 36,
+    "target": 1086,
+    "before": {
+      "input_x": 184,
+      "input_age": 2,
+      "input_kind": 1,
+      "award_x": 0,
+      "award_age": 15,
+      "award_kind": 0,
+      "judged_time": 0,
+      "human": 1,
+      "result": 0,
+      "perfect": 0,
+      "score": 0,
+      "clock": 1090
+    },
+    "after": {
+      "input_x": 184,
+      "input_age": 8,
+      "input_kind": 0,
+      "award_x": 184,
+      "award_age": 4,
+      "award_kind": 3,
+      "judged_time": 83,
+      "human": 1,
+      "result": 1,
+      "perfect": 1,
+      "score": 330,
+      "clock": 1097
+    }
+  },
+  {
+    "label": "just_two",
+    "offset": 3,
+    "game_type": 1,
+    "character": 0,
+    "side": 0,
+    "cid": 2,
+    "sequence": [
+      8192,
+      8192,
+      32
+    ],
+    "bar": 40,
+    "target": 1195,
+    "before": {
+      "input_x": 184,
+      "input_age": 2,
+      "input_kind": 1,
+      "award_x": 184,
+      "award_age": 15,
+      "award_kind": 3,
+      "judged_time": 83,
+      "human": 1,
+      "result": 1,
+      "perfect": 1,
+      "score": 330,
+      "clock": 1199
+    },
+    "after": {
+      "input_x": 184,
+      "input_age": 10,
+      "input_kind": 0,
+      "award_x": 184,
+      "award_age": 6,
+      "award_kind": 3,
+      "judged_time": 83,
+      "human": 1,
+      "result": 1,
+      "perfect": 1,
+      "score": 690,
+      "clock": 1206
+    }
+  },
+  {
+    "label": "just_three",
+    "offset": 3,
+    "game_type": 1,
+    "character": 0,
+    "side": 0,
+    "cid": 7,
+    "sequence": [
+      8192,
+      4096,
+      32
+    ],
+    "bar": 44,
+    "target": 1303,
+    "before": {
+      "input_x": 184,
+      "input_age": 2,
+      "input_kind": 1,
+      "award_x": 184,
+      "award_age": 15,
+      "award_kind": 3,
+      "judged_time": 83,
+      "human": 1,
+      "result": 1,
+      "perfect": 1,
+      "score": 690,
+      "clock": 1307
+    },
+    "after": {
+      "input_x": 184,
+      "input_age": 10,
+      "input_kind": 0,
+      "award_x": 184,
+      "award_age": 6,
+      "award_kind": 3,
+      "judged_time": 82,
+      "human": 1,
+      "result": 1,
+      "perfect": 1,
+      "score": 1080,
+      "clock": 1314
+    }
+  },
+  {
+    "label": "yellow_early",
+    "offset": 0,
+    "game_type": 1,
+    "character": 0,
+    "side": 0,
+    "cid": 8,
+    "sequence": [
+      8192,
+      32768,
+      8192,
+      64
+    ],
+    "bar": 48,
+    "target": 1412,
+    "before": {
+      "input_x": 178,
+      "input_age": 2,
+      "input_kind": 1,
+      "award_x": 184,
+      "award_age": 15,
+      "award_kind": 3,
+      "judged_time": 82,
+      "human": 1,
+      "result": 1,
+      "perfect": 1,
+      "score": 1080,
+      "clock": 1413
+    },
+    "after": {
+      "input_x": 178,
+      "input_age": 12,
+      "input_kind": 0,
+      "award_x": 178,
+      "award_age": 4,
+      "award_kind": 2,
+      "judged_time": 80,
+      "human": 1,
+      "result": 1,
+      "perfect": 0,
+      "score": 1470,
+      "clock": 1423
+    }
+  },
+  {
+    "label": "yellow_late",
+    "offset": 5,
+    "game_type": 1,
+    "character": 0,
+    "side": 0,
+    "cid": 9,
+    "sequence": [
+      8192,
+      16384,
+      16384,
+      64
+    ],
+    "bar": 52,
+    "target": 1521,
+    "before": {
+      "input_x": 189,
+      "input_age": 2,
+      "input_kind": 0,
+      "award_x": 189,
+      "award_age": 0,
+      "award_kind": 2,
+      "judged_time": 85,
+      "human": 1,
+      "result": 1,
+      "perfect": 0,
+      "score": 1860,
+      "clock": 1527
+    },
+    "after": {
+      "input_x": 189,
+      "input_age": 8,
+      "input_kind": 0,
+      "award_x": 189,
+      "award_age": 6,
+      "award_kind": 2,
+      "judged_time": 85,
+      "human": 1,
+      "result": 1,
+      "perfect": 0,
+      "score": 1860,
+      "clock": 1532
+    }
+  }
+]

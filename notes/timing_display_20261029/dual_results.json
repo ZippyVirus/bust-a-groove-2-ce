@@ -1,0 +1,46 @@
+{
+  "bin_sha256": "93d6a37b465f5134bfc08b1f0e1401ada5f0501cba06b5497a6673930fe4c3e1",
+  "game_type": 2,
+  "bar": 40,
+  "target": 1382,
+  "sequences": [
+    [
+      8192,
+      8192,
+      32
+    ],
+    [
+      64
+    ]
+  ],
+  "states": [
+    {
+      "side": 0,
+      "input_x": 182,
+      "input_age": 10,
+      "input_kind": 0,
+      "award_x": 182,
+      "award_age": 4,
+      "award_kind": 3,
+      "human": 1,
+      "judged_time": 95,
+      "native_offset": 0,
+      "score": 690,
+      "perfect": 1
+    },
+    {
+      "side": 1,
+      "input_x": 184,
+      "input_age": 8,
+      "input_kind": 0,
+      "award_x": 184,
+      "award_age": 4,
+      "award_kind": 3,
+      "human": 1,
+      "judged_time": 96,
+      "native_offset": 1,
+      "score": 690,
+      "perfect": 1
+    }
+  ]
+}

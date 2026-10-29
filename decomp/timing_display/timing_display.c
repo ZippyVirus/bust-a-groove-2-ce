@@ -1,0 +1,338 @@
+/* Game Flow timing feedback. Original timing/judgement routines remain authoritative.
+ * Imported into the existing Studio program by tools/timing_display.py.
+ * Addresses here are PRELINK, and are processed by the normal CE relinker.
+ */
+#include "../game_flow/readable/bag2_game_flow_types.h"
+#include "../game_flow/readable/game_flow_globals.h"
+#include "../game_flow/readable/bag2_game_flow_externals.h"
+
+/* Separate linker symbols prevent GCC from sharing a LUI across globals
+ * that the CE RAM relinker moves to different upper halves. */
+#undef g_SideAnim
+extern SideAnim g_SideAnim[2]; /* @0x8005E2E8 */
+#undef g_MatchSide
+extern MatchSide g_MatchSide[2]; /* @0x8005FC18 */
+#undef g_GameType
+extern s16 g_GameType; /* @0x8005E6A4 */
+#undef g_FrameStep
+extern s32 g_FrameStep; /* @0x8006EE8C */
+#undef g_OrderingTableTop
+extern void * g_OrderingTableTop; /* @0x8006EE74 */
+#undef g_BeatIndex
+extern s16 g_BeatIndex; /* @0x8005F7C0 */
+#undef g_SectionTurn
+extern s8 g_SectionTurn; /* @0x8005FB4A */
+#undef g_CommandsStarted
+extern u8 g_CommandsStarted; /* @0x8005FC06 */
+#undef g_FramesSinceBar
+extern s16 g_FramesSinceBar; /* @0x8005FB54 */
+#undef g_XaClock
+extern s32 g_XaClock; /* @0x8008A354 */
+#undef g_BarStartFrame
+extern s16 g_BarStartFrame; /* @0x8005FC0E */
+#undef g_BarFrames
+extern s16 g_BarFrames; /* @0x8005FC04 */
+#undef g_BarBeat
+extern s16 g_BarBeat; /* @0x8005FB74 */
+#undef g_BeatTimes
+extern s16 g_BeatTimes[]; /* @0x8005F7E0 */
+#undef g_ChartScoringBeats
+extern s16 g_ChartScoringBeats; /* @0x8005F7D8 */
+#undef CE_PadHead
+extern s32 CE_PadHead; /* @0x800606F8 */
+#undef CE_PadHistory
+extern u8 CE_PadHistory[]; /* @0x8005FDB8 */
+#undef g_PlayerCommandMode
+extern u8 g_PlayerCommandMode[2]; /* @0x8005FBBC */
+extern u16 CE_TimingPadMasks[3]; /* @0x8004EDB4 */
+
+extern u32 TimingGauge_TimeToX(int t);
+extern void Command_SelectNext(void);
+extern void TimingGauge_ScaleToPixels(int centre);
+extern void PolyFT4_DrawScaledCentered_Exe(u8,u8,u8,s16,s16,u8,u8,u16,s16,s16,u16,s16,int,void*);
+extern Rgb4 ButtonGlowColor[8];
+extern s16 ButtonPopup_X[2];
+
+typedef struct { s16 x; u8 age, kind; } Marker;
+typedef struct { Marker input, award; s32 last_clock; s16 judged_time; u8 pending, human; s16 input_time; } Feedback;
+_Static_assert(sizeof(Marker)==4 && sizeof(Feedback)==20,"Fixed timing state layout");
+_Static_assert(sizeof(SideAnim)==36 && sizeof(MatchSide)==50,"Native input ABI");
+_Static_assert(sizeof(TimSprite)==48 && sizeof(SPRT)==20,"Native GPU ABI");
+/* Small initialized, writable allocation inside the reclaimed HUD routine space.
+ * No runtime heap or unallocated BSS. OFF bypasses pad/history/effect processing.
+ * Practice retains retail FULL by default. Change these centralized bytes in Studio.
+ */
+u8 CE_TimingMode = 1;                /* 0 OFF, 1 PARTIAL (default), 2 FULL */
+u8 CE_PracticeTimingMode = 2;
+Feedback CE_TimingState[2] = {0};
+
+static __attribute__((noinline)) void rect(int x,int y,int w,int h,u32 rgb)
+{
+    s16 r[4] = {x,y,w,h};
+    if(rgb!=0x007040) rgb|=0xFF000000u;
+    Tile_AddRect(r,(const u8*)&rgb,OT_TOP_SLOT(3));
+}
+
+static const u16 button_masks[8]={0x20,0x40,0x10,0x80,0x2000,0x8000,0x1000,0x4000};
+
+static const u8 command_icons[8][4]={
+    {0xd8,0x40,3,0},{0x80,0x4d,3,0},{0xb6,0x4d,4,14},{0xcc,0x4d,4,14},
+    {0x80,0x40,9,3},{0x96,0x40,9,2},{0xac,0x40,9,0},{0xc2,0x40,9,1}
+};
+
+/* Preserve the original 12-vblank sine-envelope button animation. */
+void Hud_DrawButtonPopup(u8 side)
+{
+    ButtonPopup *b=&g_ButtonPopup[side]; MatchSide *m=&g_MatchSide[side];
+    int angle,scale,s,icon=-1; u16 mask; const u8 *d;
+    if (g_JudgeTick && m->perfect==1 && m->result_kind) {
+        mask=m->result_kind==1?g_SideAnim[side].first_mask:m->first_mask;
+        for(icon=0;icon<8;icon++) if(mask==button_masks[icon]) break;
+        if(icon==8) icon=-1;
+        if(icon>=0) {
+            b->icon=icon; b->timer=0; b->active=1;
+            d=command_icons[icon];
+            b->clut=g_HudSprites[d[2]].clut+d[3]*0x40;
+        }
+    }
+    if(b->active!=1) return;
+    b->timer+=g_FrameStep;
+    if(b->timer>11) { b->timer=12; b->active=0; }
+    angle=(b->timer<<10)/12+0x200;
+    s=g_SinTable[angle&0xfff]; scale=(s>>1)+0x800;
+    PolyFT4_DrawScaledCentered_Exe(0x80,0x80,0x80,ButtonPopup_X[side],0x79,
+        b->icon<4?g_HudSprites[0].u-0x38:g_HudSprites[0].u+(b->icon-4)*22-0x80,
+        b->icon<4?g_HudSprites[0].v+b->icon*24+0x60:g_HudSprites[0].v+0x40,
+        b->clut,b->icon<4?40:21,b->icon<4?24:12,g_HudSprites[0].tpage,
+        b->icon<4?scale:scale*2,0,OT_TOP_SLOT(1));
+    if(angle<=0x400)
+        PolyFT4_DrawScaledCentered_Exe((ButtonGlowColor[b->icon].r*s)>>12,
+            (ButtonGlowColor[b->icon].g*s)>>12,(ButtonGlowColor[b->icon].b*s)>>12,
+            ButtonPopup_X[side],0x79,g_HudSprites[0].u-0x38,g_HudSprites[0].v-0x40,
+            g_HudSprites[1].clut+0x100,55,32,g_HudSprites[0].tpage,(scale*15)/10,2,OT_TOP_SLOT(2));
+}
+
+/* Compact equivalent of the retail seven-piece command-row frame. */
+void Hud_DrawCommandFrame(s16 x,s16 y)
+{
+    int i,mid=0,end=0; u32 *mode; SPRT *s;
+    if(g_CommandsStarted && g_FramesSinceAheadBeat<5) {
+        if((g_BeatAheadIndex&3)==0) end=-1; else mid=-1;
+    }
+    for(i=0;i<7;i++) {
+        mode=(u32*)g_PrimNext; s=(SPRT*)(mode+2); g_PrimNext=mode+7;
+        s->tag=0x04000000; s->code=0x66;
+        s->r0=s->g0=s->b0=0x7f;
+        if(i==6) x++;
+        s->x0=x; s->y0=y; s->w=28; s->h=17;
+        s->clut=g_HudSprites[3].clut+(i==6?end+5:mid+3)*0x40;
+        s->u0=g_HudSprites[0].u+((i==0||i==6)?0x96:i==5?0xa8:0x88);
+        s->v0=g_HudSprites[0].v+((i==0||i==6)?0x4d:0x70);
+        mode[0]=0x01000000; mode[1]=0xE1000600|g_HudSprites[0].tpage;
+        OT_LINK(OT_TOP_SLOT(3),s); OT_LINK(OT_TOP_SLOT(3),mode); x+=28;
+    }
+}
+
+/* FULL shares the original position lookup, cached marker, colours and gating. */
+void TimingGauge_Draw(s16 x,s16 y,int side,int flash)
+{
+    SideAnim *j=&g_SideAnim[side]; int px;
+    if(g_BeatIndex>0 && g_SectionTurn) {
+        px=TimingGauge_TimeToX(g_FramesSinceBar);
+        if(px<197) rect(x+px,y,2,3,0xff80ff);
+    }
+    if(g_CommandsStarted) {
+        px=j->input_gauge_x;
+        if(j->input_time>=0) px=j->input_gauge_x=TimingGauge_TimeToX(j->input_time);
+        if((u32)px<197) rect(x+px,y,2,3,0xffffff);
+    }
+    rect(x+g_GaugeX[1],y,g_GaugeX[5]-g_GaugeX[1]+1,3,flash>0?0x140aa0:0x14a00a);
+}
+
+/* FULL keeps retail visuals and does not retain unseen coloured awards for
+ * a later switch to PARTIAL. OFF skips feedback state entirely. */
+static inline int feedback_enabled(void)
+{
+    return CE_TimingMode==1 && (g_GameType!=3 || CE_PracticeTimingMode==1);
+}
+
+/* Called at the existing ordinary o32 next-command call, after final native
+ * judgement and BEFORE it clears input_time/entered_cmd. Never judges input.
+ */
+void CE_TimingNext(void)
+{
+    int s;
+    if(feedback_enabled()) for(s=0;s<2;s++) {
+        Feedback *f=&CE_TimingState[s]; SideAnim *j=&g_SideAnim[s]; MatchSide *m=&g_MatchSide[s];
+        if(f->human && j->input_time>=0 && m->result_kind) {
+            f->award.x=TimingGauge_TimeToX(j->input_time);
+            f->award.age=0; f->award.kind=m->perfect?3:2;
+            f->judged_time=j->input_time; f->pending=1;
+        }
+    }
+    Command_SelectNext();
+}
+
+void CE_TimingScale(int centre)
+{
+    int s;
+    for(s=0;s<2;s++) { Feedback *f=&CE_TimingState[s];
+        f->input.kind=f->award.kind=f->pending=f->human=0; f->last_clock=-1;
+    }
+    TimingGauge_ScaleToPixels(centre);
+}
+
+/* Draw fixed rainbow bands and three deterministic two-pixel sparks.
+ * The marker's X never moves. Bounce affects height only, using the native
+ * button pop-up's sine envelope compressed into the first 6 vblanks.
+ */
+static __attribute__((noinline)) void marker(int x,int y,Marker *m)
+{
+    int age=m->age,h=1,i,v,fade; u32 color;
+    if(!m->kind || age>=15) return;
+    x+=m->x; fade=255-age*16;
+    if(m->kind<3) { rect(x,y,2,3,m->kind==2?(u32)fade*0x101:(u32)fade); return; }
+    if(age<6) h=1+(g_SinTable[(age*0x200+0x200)&0xfff]>2048);
+    for(i=0;i<3;i++) {
+        v=i;
+        color=(u32)fade<<(v*8);
+        if(age&2) color^=(u32)fade*0x010101;
+        /* Three bright primary bands cycle; complementary sparks widen the
+         * visible spectrum without a texture or palette mutation. */
+        rect(x,y+(i-1)*h,2,h,color);
+        if(age>=2 && age<10) rect(x+(i-1)*(age/2+2),y-2-age/3+(i&1)*6,1,2,color|0x404040);
+    }
+}
+
+static __attribute__((noinline)) void tick(Feedback *f)
+{
+    int n,delta=g_XaClock-f->last_clock;
+    if(delta<0 || delta>15) delta=15;
+    n=f->input.age+delta; f->input.age=n>15?15:n;
+    if(!f->pending) { n=f->award.age+delta; f->award.age=n>15?15:n; }
+    f->last_clock=g_XaClock;
+}
+
+/* Called only at the two native human-input call sites. The original pad
+ * reader still runs first and is the only command evaluator. */
+extern void PadJudge_ReadBar(int side,int command,int judge_time);
+void CE_TimingRead(int side,int command,int judge_time)
+{
+    Feedback *f=&CE_TimingState[side]; int i,n,head,t;
+    PadJudge_ReadBar(side,command,judge_time);
+    if(!feedback_enabled()) return;
+    tick(f); f->human=1;
+    n=g_FrameStep; if(n>148) n=148;
+    head=CE_PadHead;
+    for(i=0;i<n;i++) {
+        if((*(u16*)(CE_PadHistory+2+side*0x4A0+head*8))&CE_TimingPadMasks[g_PlayerCommandMode[side]]) {
+            t=g_XaClock-i-g_BarStartFrame;
+            if(t<0 && g_BarBeat>=4) t=g_XaClock-i-g_BeatTimes[g_BarBeat-4];
+            f->input_time=t; f->input.x=TimingGauge_TimeToX(t);
+            f->input.kind=1; f->input.age=0;
+            break;
+        }
+        if(--head<0) head=147;
+    }
+}
+
+static const u32 flash_colors[6]={0xA0F0FA,0x88E3D2,0x70D6AA,0x58C982,0x40BC5A,0x28AF32};
+
+static __attribute__((noinline)) void partial(int x,int y,int side)
+{
+    Feedback *f=&CE_TimingState[side]; int n;
+    tick(f);
+    if(!g_CommandsStarted) f->input.kind=f->award.kind=0;
+    if(f->pending) { f->pending=0; if(f->input_time==f->judged_time) f->input.kind=0; }
+    marker(x,y,&f->input); marker(x,y,&f->award);
+    n=f->award.age;
+    rect(x+g_GaugeX[1],y,g_GaugeX[5]-g_GaugeX[1]+1,3,
+        f->award.kind==3 && n<6?flash_colors[n]:0x14a00a);
+}
+
+static __attribute__((always_inline)) inline void CE_TimingRow(s16 x,s16 y,int side)
+{
+    int mode=CE_TimingMode; SideAnim *j=&g_SideAnim[side];
+    if(mode && g_GameType==3) mode=CE_PracticeTimingMode;
+    if(!mode) return;
+    y+=19;
+    if(mode==2) {
+        if(j->gauge_flash_req && g_CommandsStarted) j->gauge_flash_timer=60;
+        TimingGauge_Draw(x+2,y,side,j->gauge_flash_timer);
+    } else partial(x+2,y,side);
+    rect(x,y,188,3,0x007040);
+}
+
+void Hud_DrawCommandRow(int x,int y,s16 *buttons,int side)
+{
+    int count=0,i,k,px=x+0xad,shade; const u8 *d; u32 *mode; SPRT *s;
+    while(buttons[count]) count++;
+    for(i=0;i<count;i++) {
+        for(k=0;k<8;k++) if((u16)buttons[i]==button_masks[k]) break;
+        if(k==8) continue;
+        d=command_icons[k];
+        shade=g_SideAnim[side].steps_entered<0?0:
+            count-i<=g_SideAnim[side].steps_entered && i>0?0x40:0x80;
+        mode=(u32*)g_PrimNext; s=(SPRT*)(mode+2); g_PrimNext=mode+7;
+        s->tag=0x04000000; s->code=0x64; s->r0=s->g0=s->b0=shade;
+        s->x0=px; s->y0=y+2; s->w=21; s->h=13;
+        s->u0=d[0]+((k==2||k==3)?0:g_HudSprites[0].u);
+        s->v0=d[1]+((k==2||k==3)?0:g_HudSprites[0].v);
+        s->clut=g_HudSprites[d[2]].clut+d[3]*0x40;
+        mode[0]=0x01000000; mode[1]=0xE1000600|g_HudSprites[0].tpage;
+        OT_LINK(OT_TOP_SLOT(3),s); OT_LINK(OT_TOP_SLOT(3),mode);
+        px-=i==0?30:28;
+    }
+    Hud_DrawCommandFrame(x,y);
+    CE_TimingRow(x,y,side);
+}
+
+/* These two HUD routines contain repeated per-colour/per-digit blocks in the
+ * retail binary. Sharing their loops makes room for feedback without growing
+ * the overlay or taking RAM from models, GPU packets, or the persistent save.
+ */
+extern Rgb4 ScoreColor_Left[5],ScoreColor_Right[5];
+static const s16 score_thresholds[5]={0,4500,9300,14100,18900};
+void Hud_ScoreColorForScore(int score,Rgb4 *left,Rgb4 *right)
+{
+    s16 th[5]; int i,k,span,blend,lead,d,side,c; u8 *out,*lo,*hi;
+    for(k=0;k<5;k++) th[k]=g_ChartScoringBeats*score_thresholds[k]/256;
+    i=4;
+    if(score<th[4]) { i=0; for(k=3;k>=0;k--) if(score>=th[k]) { i=k; break; } }
+    span=(s16)(th[i==4?4:i+1]-th[i]); blend=span/2; lead=span/10; d=(s16)(score-th[i]);
+    for(side=0;side<2;side++) {
+        out=(u8*)(side?right:left); lo=(u8*)ScoreColor_Left+side*20+i*4;
+        hi=lo+4;
+        if(i==4 || d<lead) for(c=0;c<4;c++) out[c]=lo[c];
+        else if(d>lead+blend) for(c=0;c<4;c++) out[c]=hi[c];
+        else for(c=0;c<3;c++) out[c]=lo[c]+(hi[c]-lo[c])*(d-lead)/blend;
+    }
+}
+
+void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
+{
+    ScorePanelFx *fx=&g_ScorePanelFx[side]; int a,left,dx=0,dy=0,v; u32 *mode; SPRT *p;
+    if(fx->effect==2) {
+        left=96-fx->timer; a=(fx->timer&7)*0x200;
+        dx=(((left>>3)*g_SinTable[a]*16)>>16)*(side*2-1);
+        dy=(((left>>4)*g_SinTable[a+0x400]*16)>>16)*(side*2-1);
+    }
+    if(c->last_target!=target) c->step=((target-c->shown)/100)*10;
+    if(c->shown!=target) {
+        c->shown+=c->step*g_FrameStep;
+        if((c->step>0 && c->shown>target)||(c->step<0 && c->shown<target)||!c->step) {
+            c->shown=target; c->step=0;
+        }
+    }
+    c->last_target=target; v=c->shown;
+    do {
+        mode=(u32*)g_PrimNext; p=(SPRT*)(mode+2); g_PrimNext=mode+7;
+        p->tag=0x04000000; p->code=0x64; p->r0=p->g0=p->b0=0x80;
+        p->x0=x+dx; p->y0=y+dy; p->w=16; p->h=5;
+        p->u0=g_HudSprites[0].u+((v%10+9)%10)*16; p->v0=g_HudSprites[0].v-0x70;
+        p->clut=g_HudSprites[4].clut;
+        mode[0]=0x01000000; mode[1]=0xE1000600|g_HudSprites[0].tpage;
+        OT_LINK((u32*)g_OrderingTableTop,p); OT_LINK((u32*)g_OrderingTableTop,mode);
+        x-=15; v/=10;
+    } while(v>0);
+}

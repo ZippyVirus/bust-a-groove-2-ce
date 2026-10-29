@@ -3,10 +3,15 @@
 Imported = a Heat costume 2+ (Frida, Hamm: only Heat has costumes 2+) or a native
 added id 19+ (Pinky = 21). Retail ids 0..18 with costumes 0/1 keep the engine paths.
 
-Both anchor recomputation at clip changes and the native distance clamp can
-move a dancer's permanent anchor. BAG1 clips keep their local root motion;
-neither routine should accumulate that motion into the stage anchor. Retail
-characters, including Heat costumes 0/1, retain the original engine behavior.
+BAG1 (2026-10-29 research, notes/pinky_port/PORTING_LOG.md): at a clip change BAG1
+80031574 folds the clip's end-of-clip root motion into the anchor, exactly as BAG2's
+rebase 8002A7DC does, so every dancer now runs the native rebase (skipping it made
+ported dancers snap back to spawn at each clip change after a travelling finisher).
+BAG1's distance limit 8003161C is soft: outside radius 480 of spawn the anchor is pulled
+back by 1/32 of the offset per update. BAG2's 8002A858 is a hard clamp (440) centred on
+the unframed spawn, which made ported dancers drift. Ported dancers therefore take
+Bag1Actor_SoftClamp (decomp/main_executable/readable/bag1_soft_clamp.c, installed at
+800403E0 by the final link, tools/bag1_soft_clamp.py) from the clamp guard.
 Existing mapped bytes are imported with guarded Studio edits, never regenerated.
 """
 from frida_extasm import ExtAssembler
@@ -17,37 +22,28 @@ CLAMP_HOOK,CLAMP_GUARD=0x8002A858,0x8002DA34
 def asm(address,source):
     a=ExtAssembler(address);a.add(source);return a.finish()
 
+ANCHOR_NATIVE=bytes.fromhex('d0ffbd272800b0af')   # retail 8002A7DC: addiu sp,sp,-48 ; sw s0,40(sp)
+SOFT_CLAMP=0x800403E0
+
 def patches():
-    # native iff costume < 2 and id < 19. The native prologue's stack step sits in the
-    # branch delay slot; the imported path undoes it on return.
-    anchor=asm(ANCHOR_GUARD,'''lbu t0, 4(a0)
- lbu t1, 6(a0)
- sltiu t0, t0, 19
- sltiu t1, t1, 2
- and t1, t1, t0
- bne t1, zero, native
- addiu sp, sp, -48
- jr ra
- addiu sp, sp, 48
-native:
- j 0x8002a7e4
- sw s0, 40(sp)
-''')
-    clamp=asm(CLAMP_GUARD,'''lbu t0, -0x80c(a1)
+    # Clamp guard: native iff costume < 2 and id < 19. The native prologue's stack step sits
+    # in the branch delay slot; the ported path undoes it and enters the soft clamp with the
+    # clamp's own arguments (a1 = actor + 0x810).
+    clamp=asm(CLAMP_GUARD,f'''lbu t0, -0x80c(a1)
  lbu t1, -0x80a(a1)
  sltiu t0, t0, 19
  sltiu t1, t1, 2
  and t1, t1, t0
- beq t1, zero, done
+ bne t1, zero, native
  addiu sp, sp, -56
+ j {SOFT_CLAMP}
+ addiu sp, sp, 56
+native:
  j 0x8002a860
  sw ra, 52(sp)
-done:
- jr ra
- addiu sp, sp, 56
 ''')
-    assert len(anchor)==44 and len(clamp)==44
-    return {ANCHOR_HOOK:asm(ANCHOR_HOOK,f'j {ANCHOR_GUARD}\nnop'),
-            ANCHOR_GUARD:anchor,
+    assert len(clamp)==44
+    return {ANCHOR_HOOK:ANCHOR_NATIVE,              # every dancer rebases (as BAG1)
+            ANCHOR_GUARD:bytes(44),                 # retired anchor guard
             CLAMP_HOOK:asm(CLAMP_HOOK,f'j {CLAMP_GUARD}\nnop'),
             CLAMP_GUARD:clamp}

@@ -329,3 +329,38 @@ stands in for both bits).
 
 Memory card: a test run reached Heat's ending, which saved the test pool to the card (48ac4caa);
 restored to the pre-test card ef9334a2 (test card kept in the session scratchpad).
+
+## 2026-10-29 later: Hamm camera, BAG1 anchor policy, parry checks (candidate)
+
+Hamm camera (user: "extremely broken during intro and solos"). His camera.c was placed at
+801DDFC8, the delay slot of the director's exit `j 800196B0` (801DDFC4). Its first
+instruction ran on every exit through that jump (solos), and the relink treated it as part of
+the jump, so the entry's stage-object pointer kept the pre-relink 8008A2C8: garbage intro
+poses (eye +-10000..20000) and a bus error at 801DE164. Moved to 801DDFD0 (slot = nop).
+Guards: test_director_exit_delay_slots_stay_nop, test_relinked_intro_matches_the_studio_code
+(runs the shipped relinked camera of Hamm's and Pinky's stages against the Studio code).
+Runtime (Debug, Hamm stage): fly-in, home two-shot, solo orbits; no out-of-range pose, no
+exception.
+
+Hamm finisher drift/snap (user). BAG1 research (BAG1 USA exe): BAG1 80031574 folds end-of-clip
+root motion into the anchor at a clip change (= BAG2 rebase 8002A7DC); BAG1 8003161C is a SOFT
+limit: outside radius 480 of spawn, anchor -= offset >> 5 per update. CE had skipped both for
+ported dancers (snap at every clip change after a travelling finisher; many BAG1 clips end
+1000-2300 units away). Now: native rebase for every dancer; ported dancers take
+Bag1Actor_SoftClamp (decomp/main_executable/readable/bag1_soft_clamp.c, 144 B at -O2,
+installed at 800403E0 by the final link, tools/bag1_soft_clamp.py) from the clamp guard.
+Guard: test_ported_dancers_use_bag1_soft_clamp (runs the shipped clamp entry for Frida/Hamm/
+Pinky identities and a native). Runtime (1P, Hamm CPU 90 vs CPU 90): 57 clip changes, max
+position change at a change 230 per 0.23 s sample vs 423 within clips (no snap), max 584 from
+spawn -520 (BAG1 radius 480, soft). Not reproduced: BAG1's Z rescale during squash effects.
+
+Parries (user request: Just-timed attack press reflects the attack as an electric ball; the
+reflected attack keeps the attacker's effect). The engine path is generic (Match_UpdateFrame:
+clip 0xAC on the parrying side, effect 0x15, attack_state 2 returns the attack; the attacker
+is then hit with HitReactionClip/HitReaction of its own id). Runtime (1P, both CPU 90):
+- Pinky parried Tsutomu: raised-hand parry pose with the electric ball; Tsutomu hit by his own
+  falling-box effect and knocked down.
+- Heat parried Frida, Frida parried the ball back (her parry pose), Heat took Frida's effect.
+- Frida parried Sushi Boy: he took his own effect (turned into the pink creature).
+Hamm: no parry occurred in 4 completed CPU-90 matches (parries need a random perfect counter);
+his parry is not yet runtime-verified. Frida uses the same Heat-identity clip path.

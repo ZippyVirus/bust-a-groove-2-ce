@@ -119,6 +119,8 @@ def main():
         from ce_ghidra import MANIFEST as workspace_manifest
         # Initial workspace preparation must remain possible before a Studio import.
         c_source = require_synced() if workspace_manifest.exists() else None
+        from timing_display import verify_import as verify_timing_import
+        timing_source = verify_timing_import() if workspace_manifest.exists() else None
         from ce_ghidra import validate_profile
         validate_profile(args.experiment, args.costume)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_menu.py')], check=True)
@@ -151,6 +153,8 @@ def main():
         if c_source and 'community' in args.experiment:
             subprocess.run([sys.executable, str(PROJECT / 'tools/check_port_compatibility.py')], check=True)
         receipt = {name: digest(out_dir / name) for name in FILES}
+        if timing_source:
+            receipt['timing_display'] = timing_source
         if (out_dir / 'CAMPAIGN_ICONS.json').exists():
             receipt['campaign_icons'] = digest(out_dir / 'CAMPAIGN_ICONS.json')
         if c_source and 'community' in args.experiment:

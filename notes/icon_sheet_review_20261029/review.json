@@ -1,0 +1,36 @@
+{
+  "mapping": {
+    "8": 17,
+    "12": 18,
+    "19": 16,
+    "20": 15,
+    "23": 20
+  },
+  "references": {
+    "5": 23,
+    "13": 24,
+    "6": 25,
+    "10": 26,
+    "16": 27
+  },
+  "source_index_rows": 4,
+  "destination_index_rows": 7,
+  "size": [
+    178,
+    224
+  ],
+  "common_resize": [
+    41,
+    25
+  ],
+  "offset": [
+    -1,
+    -1
+  ],
+  "filter": "BICUBIC",
+  "reference_mse": 1648.5723891273246,
+  "changed_pixels": 2304,
+  "other_pixels_unchanged": true,
+  "original_palette_preserved": true,
+  "implemented": false
+}

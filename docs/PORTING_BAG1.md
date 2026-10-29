@@ -176,17 +176,27 @@ costume changes one TIM; Hamm's changes one TIM **and** the model geometry.
 
 ## 4. Character code (overlay clone of Heat)
 
-All imported Heat costumes (id 0, costume >=2) share a resident anchor policy
-in `tools/bag1_movement.py`. There are TWO native paths that alter the permanent
-anchor: clip-transition root compensation at 8002A7DC, and distance limiting at
-8002A858. Skipping only the former left Hamm drifting on larger dance/finisher
-root motion: the latter subtracts excess local-root movement from +14B8/+14C0.
-The shared guards preserve BAG1 local animation without accumulating it into
-the stage anchor. Native ids and Heat costumes 0/1 keep both original paths.
-New imported costumes automatically inherit BOTH guards, without another
-character-specific condition. They are verified in every port build.
+All ported BAG1 dancers (Heat costumes >= 2 and native ids >= 19) share a resident
+movement policy in `tools/bag1_movement.py`, BAG1's own (2026-10-29, replaces the
+2026-10-24 "anchor never moves" policy, which snapped dancers back to spawn at every clip
+change after a travelling finisher):
+- clip change: every dancer runs BAG2's rebase 8002A7DC, which folds the clip's
+  end-of-clip root motion into the anchor exactly as BAG1 80031574 does (BAG1 also
+  rescales Z by scaleZ/scaleX while a squash effect is active; not reproduced);
+- distance limit: ported dancers take `Bag1Actor_SoftClamp`
+  (`decomp/main_executable/readable/bag1_soft_clamp.c`, installed at 800403E0 by the final
+  link) instead of BAG2's hard clamp 8002A858: outside radius 480 (at actor scale 132,
+  scaled by +1514/132) of spawn +1524/+152C, anchor -= offset >> 5 per update (BAG1
+  8003161C). BAG2's clamp is hard (440) and on BAG1-framed stages centred on the unframed
+  spawn (ctrl+0x28 stays at +-520), which is why ported dancers drifted when it ran.
+- Natives keep both native paths. Native dancers on BAG1-framed stages still clamp around
+  +-520 (separate, untouched finding).
+Guard: `test_ported_stage_guards.test_ported_dancers_use_bag1_soft_clamp` (runs the shipped
+clamp entry). Runtime (Hamm, CPU 90): no position jump at 57 clip changes (max 230 per
+0.23 s sample vs 423 within clips), max 584 from spawn; anchor -795..9 (was -1283..-66).
 
-The distance guard occupies 8002DA34..8002DA5F, the retired icon-only map table.
+The clamp guard occupies 8002DA34..8002DA5F, the retired icon-only map table (the retired
+anchor guard 8002DA08..8002DA33 is zeroed).
 The map must continue using the complete native table at 800569FC, and the
 active select helper at 8002DA6C must remain intact. Never regenerate the old
 Frida runtime/map layout over these live Studio edits.
@@ -442,9 +452,16 @@ check every row of the template package (Kelly's Fever row has four routines, He
   frame (Pinky's 135-frame path decoded past its end). Guard: `test_intro_ends_on_the_bag1_home_shot`.
 - **One camera source for every ported stage.** Frida (C import), Pinky (`pinky_stage.camera_c`)
   and Hamm (`bag1_stage_presentation.hamm_camera`, in his director's dead event-handler range
-  801DDFC8..801DE9C0; his wrapper 801DB7B8 is now `j 801DDFC8`) all compile
+  801DDFD0..801DE9C0; his wrapper 801DB7B8 is now `j 801DDFD0`) all compile
   `decomp/frida_stage/readable/camera.c`. Research: `notes/bag1_camera_research_20261029`
   (summary in the Pinky porting log).
+- **Pitfall (2026-10-29): never place code in a delay slot of the ported director.**
+  frida_camera.py exits the removed BAG1 handlers with `j 800196B0` at relocated 80018CB4;
+  its delay slot (Hamm 801DDFC8) must stay a nop. Hamm's camera C first started there: its
+  first instruction ran on every solo exit (broken solos), and the relink took it as part of
+  the jump, so the entry's stage-object pointer stayed pre-relink (garbage intro, then a bus
+  error at 801DE164). Guards: `test_director_exit_delay_slots_stay_nop` and
+  `test_relinked_intro_matches_the_studio_code` (runs the shipped, relinked camera).
 - Ready/Go banners only before the first dance beat (flow step < 3): Fever Time restarts the XA
   clock and reopened the banner window under "Fever Time!" and on results (2026-10-29).
 - Song level: added stages read their own track's volume byte (`Xa_ApplyTrackVolume` in C,

@@ -13,8 +13,10 @@ WORK=ROOT/'BAG2_build/generated/bag1_stage_presentation'
 FRAMING,READY,WRAPPER=0x801DB2F8,0x801DBBF8,0x801DB7B8
 SCALE=0x801DB4F0  # reviewed zero padding after animation thunks, before DB6B8
 # Hamm's camera block (tools/hamm_stage.py frida_camera.build at 801DC1B8): camera.c goes in
-# the director's zeroed BAG1 event-handler range (frida_camera zeroes 80018CB8..800196B0).
-HAMM_CAMERA_BASE,HAMM_CAMERA_C,HAMM_CAMERA_END=0x801DC1B8,0x801DDFC8,0x801DE9C0
+# the director's zeroed BAG1 event-handler range. Its first word, 801DDFC8, is the DELAY SLOT of
+# the director's exit `j 800196B0` at 801DDFC4 and must stay a nop (code there ran on every
+# solo exit and hid the entry's stage-object pointer from the relink, 2026-10-29).
+HAMM_CAMERA_BASE,HAMM_EXIT_SLOT,HAMM_CAMERA_C,HAMM_CAMERA_END=0x801DC1B8,0x801DDFC8,0x801DDFD0,0x801DE9C0
 ANGLE=0x801DB804  # immediately after pre-hook; MUST end before live hype byte B8B8
 
 def compile_helpers():

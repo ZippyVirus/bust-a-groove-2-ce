@@ -1,0 +1,88 @@
+[
+  {
+    "label": "attack",
+    "offset": 2,
+    "game_type": 2,
+    "character": 0,
+    "side": 0,
+    "cid": 7,
+    "sequence": [
+      8192,
+      4096,
+      32
+    ],
+    "bar": 44,
+    "target": 1508,
+    "before": {
+      "input_x": 182,
+      "input_age": 2,
+      "input_kind": 1,
+      "award_x": 182,
+      "award_age": 15,
+      "award_kind": 3,
+      "judged_time": 95,
+      "human": 1,
+      "result": 1,
+      "perfect": 1,
+      "score": 690,
+      "clock": 1511
+    },
+    "after": {
+      "input_x": 182,
+      "input_age": 10,
+      "input_kind": 0,
+      "award_x": 182,
+      "award_age": 4,
+      "award_kind": 3,
+      "judged_time": 95,
+      "human": 1,
+      "result": 2,
+      "perfect": 1,
+      "score": 690,
+      "clock": 1519
+    }
+  },
+  {
+    "label": "dodge",
+    "offset": 2,
+    "game_type": 2,
+    "character": 0,
+    "side": 0,
+    "cid": 7,
+    "sequence": [
+      8192,
+      4096,
+      32
+    ],
+    "bar": 48,
+    "target": 1634,
+    "before": {
+      "input_x": 182,
+      "input_age": 2,
+      "input_kind": 1,
+      "award_x": 182,
+      "award_age": 15,
+      "award_kind": 3,
+      "judged_time": 95,
+      "human": 1,
+      "result": 2,
+      "perfect": 1,
+      "score": 690,
+      "clock": 1637
+    },
+    "after": {
+      "input_x": 182,
+      "input_age": 10,
+      "input_kind": 0,
+      "award_x": 182,
+      "award_age": 4,
+      "award_kind": 3,
+      "judged_time": 95,
+      "human": 1,
+      "result": 2,
+      "perfect": 1,
+      "score": 1380,
+      "clock": 1645
+    }
+  }
+]

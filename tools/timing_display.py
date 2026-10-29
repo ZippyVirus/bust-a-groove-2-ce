@@ -1,0 +1,184 @@
+"""Compile and guard-import the timing HUD into the existing Studio Game Flow.
+
+No overlay growth, new archive entries, changed baselines, or unallocated RAM.
+Six existing HUD routines are compiled together; their reclaimed instruction
+space holds the shared feedback functions and 42 bytes of writable state/config.
+"""
+import hashlib
+import json
+from pathlib import Path
+import re
+import struct
+import subprocess
+import sys
+import time
+
+from ce_c_functions import toolchain
+from hamm_studio import Plan, request
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / 'decomp/timing_display/timing_display.c'
+WORK = ROOT / 'BAG2_build/generated/timing_display'
+RECEIPT = ROOT / 'decomp/timing_display/imported.json'
+SLOTS = [
+    ('Hud_ScoreColorForScore', 0x800946D8, 0x46C),
+    ('Hud_DrawScore', 0x80094B44, 0x3C0),
+    ('Hud_DrawButtonPopup', 0x800958F4, 0x69C),
+    # Retail TimingGauge_Draw has exactly one caller, the replaced row below.
+    # Its old entry need not survive; the new C calls the relocated symbol.
+    ('Hud_DrawCommandFrame', 0x80097DA0, 0x434),
+    ('Hud_DrawCommandRow', 0x800981D4, 0x43C),
+]
+BINDINGS = dict(TimingGauge_TimeToX=0x80097D08, Command_SelectNext=0x80099280,
+    TimingGauge_ScaleToPixels=0x80097C98, Tile_AddRect=0x8002E96C,
+    PolyFT4_DrawScaledCentered_Exe=0x8002D68C, ButtonGlowColor=0x8009EC44,
+    ButtonPopup_X=0x8009EC64, PadJudge_ReadBar=0x80011C3C,
+    ScoreColor_Left=0x8009EC00, ScoreColor_Right=0x8009EC14)
+# Explicit runtime-global bindings, kept separate in compiler relocation pairs.
+BINDINGS.update({m[1]:int(m[2],16) for m in re.finditer(
+    r'extern [^;]*?\b(\w+)(?:\[[^\]]*\])*;\s*/\* @0x([0-9A-Fa-f]{8}) \*/', SOURCE.read_text())})
+CALLS = {0x8009AC6C: ('PadJudge_ReadBar', 'CE_TimingRead'),
+         0x8009ACA4: ('PadJudge_ReadBar', 'CE_TimingRead'),
+         0x8009C5EC: ('Command_SelectNext', 'CE_TimingNext'),
+         0x80099B20: ('TimingGauge_ScaleToPixels', 'CE_TimingScale')}
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def inputs():
+    paths = [SOURCE, Path(__file__), *[ROOT/'decomp/game_flow/readable'/s for s in
+        ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
+    return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
+
+
+def pack(items, capacities):
+    """Place whole compiler sections. Never split instructions or spill a slot."""
+    items = sorted(items, key=lambda p: -p[1])
+    bins = [[] for _ in capacities]
+    def visit(i):
+        if i == len(items):
+            return True
+        name, size = items[i]; seen = set()
+        for k in sorted(range(len(capacities)), key=lambda k: capacities[k]):
+            if capacities[k] < size or capacities[k] in seen:
+                continue
+            seen.add(capacities[k]); capacities[k] -= size; bins[k].append(name)
+            if visit(i+1):
+                return True
+            bins[k].pop(); capacities[k] += size
+        return False
+    if not visit(0):
+        raise ValueError(f'Timing HUD needs {sum(n for _,n in items)} bytes; cannot fit reviewed slots')
+    return bins
+
+
+def compile_code():
+    WORK.mkdir(parents=True, exist_ok=True); tc = toolchain()
+    obj, elf, ld = WORK/'timing.o', WORK/'timing.linked', WORK/'timing.ld'
+    flags = ['-march=r3000','-mtune=r3000','-mabi=32','-msoft-float','-mno-abicalls',
+        '-fno-pic','-G0','-Oz','-std=c11','-ffreestanding','-fno-builtin','-fno-common',
+        '-fno-stack-protector','-fno-unwind-tables','-fno-asynchronous-unwind-tables',
+        '-ffunction-sections','-fdata-sections','-fno-ipa-sra','-Wall','-Werror']
+    subprocess.run([str(tc['gcc']), *flags, '-c', str(SOURCE), '-o', str(obj)], check=True)
+    listing = subprocess.check_output([str(tc['objdump']), '-h', str(obj)], text=True)
+    sections = [(m[1], (int(m[2],16)+3)&~3) for m in
+        re.finditer(r'\d+ (\.(?:text|rodata|data|bss)\.\S+)\s+([0-9a-f]+)', listing)]
+    placements = pack(sections, [size-8 for _,_,size in SLOTS])
+    ld.write_text('OUTPUT_ARCH(mips)\n'+''.join(f'PROVIDE({n} = 0x{a:X});\n' for n,a in BINDINGS.items())+
+        'SECTIONS {\n'+''.join(
+        f'.slot{i} 0x{a:X} : {{ LONG(0x08000000 | (({n} >> 2) & 0x03FFFFFF)); LONG(0); '+
+        ' '.join(f'*({section}) . = ALIGN(4);' for section in placements[i])+ ' }\n'+
+        f'ASSERT(SIZEOF(.slot{i}) <= 0x{size:X}, "Timing slot overflow")\n'
+        for i,(n,a,size) in enumerate(SLOTS))+
+        '/DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .comment .note* .gnu.attributes .mdebug*) }\n}\n')
+    subprocess.run([str(tc['ld']), '--no-undefined', '--fatal-warnings', '-T', str(ld),
+        '-Map', str(WORK/'timing.map'), '-o', str(elf), str(obj)], check=True)
+    symtext = subprocess.check_output([str(tc['objdump']), '-t', str(elf)], text=True)
+    symbols = {f[-1]:int(f[0],16) for line in symtext.splitlines()
+        if len(f:=line.split())>=6 and len(f[0])==8 and re.fullmatch('[0-9a-fA-F]{8}',f[0])}
+    blobs = {}
+    for i,(_,address,size) in enumerate(SLOTS):
+        out=WORK/f'slot{i}.bin'
+        subprocess.run([str(tc['gcc'].with_name('mipsel-none-elf-objcopy.exe')), '-O','binary',
+            '-j',f'.slot{i}',str(elf),str(out)],check=True)
+        b=out.read_bytes()
+        if len(b)>size: raise ValueError('Compiler output escaped slot')
+        blobs[address]=b+bytes(size-len(b))
+    (WORK/'timing.dis.txt').write_text(subprocess.check_output([str(tc['objdump']),'-dr',str(elf)],text=True))
+    (WORK/'symbols.json').write_text(json.dumps(symbols,indent=2)+'\n')
+    print('Timing code/data:',sum(n for _,n in sections),'bytes, capacity',sum(n-8 for _,_,n in SLOTS))
+    return blobs, symbols
+
+
+def make():
+    started=inputs(); blobs,symbols=compile_code(); p=Plan(); name='Game Flow'
+    old=json.loads(RECEIPT.read_text()) if RECEIPT.exists() else {}
+    comp=next(c for c in p.m['components'] if c['name']==name)
+    baseline=Path(comp['baseline']).read_bytes(); base=int(comp['base'],16)
+    for address,(native,target) in CALLS.items():
+        blobs[address]=struct.pack('<I',0x0C000000 | ((symbols[target]>>2)&0x3FFFFFF))
+    for address,desired in blobs.items():
+        expected=bytes.fromhex(old['regions'][f'{address:08X}']) if old else baseline[address-base:address-base+len(desired)]
+        current=p.get(name,address,len(desired))
+        if current not in (expected,desired):
+            raise ValueError(f'Independent Studio edit at {address:08X}; reconcile before import')
+        p.put(name,address,desired,'Timing HUD C and native result/input hooks',True)
+    receipt=dict(schema=1,inputs=started,symbols=symbols,
+        regions={f'{a:08X}':b.hex() for a,b in blobs.items()},
+        compiler_sha256=digest(toolchain()['gcc'].read_bytes()),
+        elf_sha256=digest((WORK/'timing.linked').read_bytes()))
+    (WORK/'import_plan.json').write_text(json.dumps(p.changes,indent=2)+'\n')
+    (WORK/'imported.next.json').write_text(json.dumps(receipt,indent=2)+'\n')
+    return p
+
+
+def verify_import():
+    if not RECEIPT.exists(): return None
+    receipt=json.loads(RECEIPT.read_text())
+    if receipt['inputs']!=inputs():
+        raise ValueError('Timing HUD C changed since Studio import; run tools/timing_display.py --apply and export Studio')
+    p=Plan()
+    for a,h in receipt['regions'].items():
+        b=bytes.fromhex(h)
+        if p.get('Game Flow',int(a,16),len(b))!=b:
+            raise ValueError('Timing HUD export differs from imported C at '+a)
+    return dict(inputs=receipt['inputs'],elf_sha256=receipt['elf_sha256'])
+
+
+def record_annotations(receipt):
+    symbols=receipt['symbols']; functions=[]; labels=[]
+    for n,a in symbols.items():
+        if (n.startswith('Hud_') or n.startswith('CE_Timing') and n not in ('CE_TimingState','CE_TimingMode')
+            or n in ('rect','marker','partial','tick','feedback_enabled','TimingGauge_Draw')):
+            name='CE_C_'+n if n.startswith('Hud_') or n=='TimingGauge_Draw' else n if n.startswith('CE_') else 'CE_Timing_'+n.capitalize()
+            functions.append(dict(entry=f'{a:08X}',name=name,confidence='Confirmed',
+                comment='Compiled implementation in timing_display.c; native clock and judgement are authoritative.',
+                evidence='Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests.'))
+    for n in ('CE_TimingState','CE_TimingMode','CE_PracticeTimingMode','flash_colors','button_masks','command_icons','score_thresholds'):
+        labels.append(dict(at=f'{symbols[n]:08X}',name=n,confidence='Confirmed',
+            comment='Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL.'))
+    annotation=dict(schema=1,about='Computed compiler symbols for the guarded timing HUD import.',
+        types_header='../game_flow/readable/bag2_game_flow_types.h',types_category='/BAG2CE_GameFlow',
+        globals=[],externals=[],sections=[dict(component='Game Flow',program='/CE Workspace/Game Flow',
+            functions=sorted(functions,key=lambda f:f['entry']),flow_overrides=[],comments=[],labels=labels)])
+    (SOURCE.parent/'annotations.json').write_text(json.dumps(annotation,indent=2)+'\n')
+
+
+if __name__=='__main__':
+    plan=make()
+    if '--apply' in sys.argv:
+        path='/CE Workspace/Game Flow'
+        for changes in plan.changes.values():
+            print(request('patch_bytes',project='BAG2CE_Studio',path=path,
+                changes=json.dumps([{k:v for k,v in c.items() if k!='reason'} for c in changes])))
+        for attempt in range(8):
+            try:
+                print(request('save_program',project='BAG2CE_Studio',path=path))
+                break
+            except RuntimeError as error:
+                if 'PROGRAM_BUSY' not in str(error) or attempt==7: raise
+                time.sleep(.5)
+        RECEIPT.write_bytes((WORK/'imported.next.json').read_bytes())
+        record_annotations(json.loads(RECEIPT.read_text()))
