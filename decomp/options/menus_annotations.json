@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "types_header": "../character_select/readable/bag2_select_types.h",
+  "types_category": "/BAG2CE_Options",
+  "sections": [
+    {
+      "component": "CE Options Menus",
+      "program": "/CE Workspace/CE Additions/Options/CE Options Menus",
+      "functions": [
+        {
+          "entry": "800A0000",
+          "name": "CE_MenuUpdateEntry",
+          "confidence": "Confirmed",
+          "evidence": "Linked tools/options_menus/menus.c; build_options_menus.py fixed bridge entries; runtime cold boot.",
+          "comment": "State-21 wrapper entry."
+        },
+        {
+          "entry": "800A0010",
+          "name": "CE_MenuDispatchEntry",
+          "confidence": "Confirmed",
+          "evidence": "Linked tools/options_menus/menus.c; build_options_menus.py fixed bridge entries; runtime cold boot.",
+          "comment": "Native submenu dispatch bridge; a0 is native handler."
+        },
+        {
+          "entry": "800A0020",
+          "name": "CE_MenuEnterBridge",
+          "confidence": "Confirmed",
+          "evidence": "Linked tools/options_menus/menus.c; build_options_menus.py fixed bridge entries; runtime cold boot.",
+          "comment": "Register-context bridge from packed enter; calls C then jumps to packed block."
+        },
+        {
+          "entry": "800A0030",
+          "name": "CE_MenuBackBridge",
+          "confidence": "Confirmed",
+          "evidence": "Linked tools/options_menus/menus.c; build_options_menus.py fixed bridge entries; runtime cold boot.",
+          "comment": "Register-context bridge from packed back; calls C then jumps to packed block."
+        },
+        {
+          "entry": "800A019C",
+          "name": "CE_MenuEnter",
+          "confidence": "Confirmed",
+          "evidence": "Linked tools/options_menus/menus.c; build_options_menus.py fixed bridge entries; runtime cold boot.",
+          "comment": "Queue entry and native flash; leave current menu active until peak."
+        },
+        {
+          "entry": "800A01F4",
+          "name": "CE_MenuBack",
+          "confidence": "Confirmed",
+          "evidence": "Linked tools/options_menus/menus.c; build_options_menus.py fixed bridge entries; runtime cold boot.",
+          "comment": "Queue parent and saved cursor, using existing packed controller tables."
+        },
+        {
+          "entry": "800A027C",
+          "name": "CE_MenuUpdate",
+          "confidence": "Confirmed",
+          "evidence": "Linked tools/options_menus/menus.c; build_options_menus.py fixed bridge entries; runtime cold boot.",
+          "comment": "Commit queued transition at peak, block pad during flash, call retained packed controller."
+        },
+        {
+          "entry": "800A03BC",
+          "name": "CE_MenuDispatch",
+          "confidence": "Confirmed",
+          "evidence": "Linked tools/options_menus/menus.c; build_options_menus.py fixed bridge entries; runtime cold boot.",
+          "comment": "Dedicated submenu drawing: supplied TIM, native cursor/panel, existing menu labels. Native Sound/Card/Main handlers retained."
+        },
+        {
+          "entry": "800A0100",
+          "name": "CE_MenuHelpSprite",
+          "confidence": "Confirmed",
+          "evidence": "Linked menus.c",
+          "comment": "Native control-legend scaled sprite helper."
+        }
+      ],
+      "comments": [],
+      "flow_overrides": [],
+      "branch_targets": [],
+      "globals": [],
+      "tables": [],
+      "strings": [],
+      "labels": []
+    }
+  ]
+}

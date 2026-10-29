@@ -1,0 +1,49 @@
+[
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "12"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "13"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "0d0000008f040000"
+    }
+  }
+]

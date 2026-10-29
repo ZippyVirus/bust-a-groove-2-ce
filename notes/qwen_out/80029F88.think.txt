@@ -1,0 +1,234 @@
+Let me analyze this MIPS function at 0x80029F88 carefully.
+
+First, let me decode the instructions:
+
+```
+80029F88  addiu   sp, sp, -0x28      # sp -= 0x28
+80029F8C  sw      s1, 0x1c(sp)       # save s1
+80029F90  move    s1, a0             # s1 = a0 (first argument)
+80029F94  sw      s0, 0x18(sp)       # save s0
+80029F98  move    s0, v0             # s0 = v0 (first return value / argument in v0)
+80029F9C  sw      ra, 0x20(sp)       # save ra
+80029FA0  beqz    s1, 0x80029fd0    # if s1 == 0, jump to epilogue
+80029FA4  sw      v0, 0x10(sp)       # [delay slot] save v0 to stack
+80029FA8  lw      v0, 0x0(s0)        # v0 = *s0
+80029FAC  nop                        # [load delay slot]
+80029FB0  addiu   v0, v0, 0x1       # v0 = *s0 + 1
+80029FB4  sw      v0, 0x0(s0)       # *s0 = *s0 + 1
+80029FB8  lw      a0, 0x94(s1)      # a0 = s1->field_0x94
+80029FBC  jal     0x80029f88        # call self (recursive)
+80029FC0  move    v0, s0            # [delay slot] v0 = s0
+80029FC4  lw      a0, 0x98(s1)      # a0 = s1->field_0x98
+80029FC8  jal     0x80029f88        # call self (recursive)
+80029FCC  move    v0, s0            # [delay slot] v0 = s0
+80029FD0  lw      ra, 0x20(sp)      # restore ra
+80029FD4  lw      s1, 0x1c(sp)      # restore s1
+80029FD8  lw      s0, 0x18(sp)      # restore s0
+80029FDC  jr      ra                # return
+80029FE0  addiu   sp, sp, 0x28      # [delay slot] sp += 0x28
+```
+
+Now let me analyze the control flow:
+
+**Arguments:**
+- `a0` (s1): a pointer, let's call it `struct_ptr`
+- `v0` (s0): a pointer, let's call it `counter_ptr`
+
+**Flow:**
+
+1. Prologue: save registers, set up s1 = a0, s0 = v0
+2. `beqz s1, 0x80029fd0` — if a0 is NULL, skip to epilogue
+   - Delay slot: `sw v0, 0x10(sp)` — saves v0 (s0) to stack (this is just a local variable save)
+3. If a0 is not NULL:
+   - `lw v0, 0x0(s0)` — load the value at counter_ptr
+   - `addiu v0, v0, 0x1` — increment it
+   - `sw v0, 0x0(s0)` — store it back
+   - `lw a0, 0x94(s1)` — load s1->field_0x94
+   - `jal 0x80029f88` — recursive call
+     - Delay slot: `move v0, s0` — sets v0 = s0 (counter_ptr) for the recursive call
+   - After return from first recursive call:
+     - `lw a0, 0x98(s1)` — load s1->field_0x98
+     - `jal 0x80029f88` — recursive call
+       - Delay slot: `move v0, s0` — sets v0 = s0 (counter_ptr) for the recursive call
+
+4. Epilogue: restore registers, return
+
+**Return value:**
+Let me trace v0:
+- After the first recursive call returns, v0 is whatever the recursive call left in v0. But then the delay slot of the second `jal` sets `v0 = s0`. Wait, no. Let me re-read.
+
+Actually, let me re-trace:
+
+After `jal 0x80029f88` at 0x80029FBC:
+- The delay slot at 0x80029FC0 executes `move v0, s0` — this sets v0 = s0 BEFORE the recursive call executes.
+- Wait, no. The delay slot executes BEFORE the jump. So the sequence is:
+  1. `jal 0x80029f88` — sets ra = 0x80029FC4, pc = 0x80029F88
+  2. `move v0, s0` — v0 = s0 (this is the argument for the recursive call)
+  3. Then execution continues at 0x80029F88 (the function entry)
+
+Wait, I need to be more careful. In MIPS:
+- `jal 0x80029f88` at 0x80029FBC: sets ra = 0x80029FC4 (next instruction after delay slot), pc = 0x80029F88
+- The delay slot instruction at 0x80029FC0: `move v0, s0` — this executes before the jump takes effect
+
+So the order is:
+1. Execute `move v0, s0` (delay slot)
+2. Jump to 0x80029F88
+
+So v0 = s0 is the argument passed to the recursive call. And a0 was set to s1->field_0x94 just before.
+
+After the recursive call returns (back to 0x80029FC4):
+- v0 is whatever the recursive call left in v0 (which is the return value of the recursive call)
+- `lw a0, 0x98(s1)` — a0 = s1->field_0x98
+- `jal 0x80029f88` at 0x80029FC8: sets ra = 0x80029FCC, pc = 0x80029F88
+- Delay slot at 0x80029FCC: `move v0, s0` — v0 = s0
+
+So again, v0 = s0 is passed as the second argument to the recursive call.
+
+After the second recursive call returns (back to 0x80029FD0):
+- v0 is whatever the second recursive call left in v0
+- Then we go to epilogue and return
+
+So the return value is whatever the last recursive call returns. Let me think about what the recursive call returns...
+
+In the recursive call:
+- If a0 (the struct pointer) is NULL, it skips to epilogue and returns. What is v0 at that point?
+  - If we came in with v0 = s0 (counter_ptr), and a0 is NULL, then we skip to epilogue. v0 is still the counter_ptr value. So it returns counter_ptr.
+  
+- If a0 is not NULL, it increments *counter_ptr, then makes two more recursive calls. The return value is whatever the second recursive call returns.
+
+So in all cases, the function returns... let me think again.
+
+Actually wait. Let me re-trace more carefully.
+
+When the function is called:
+- a0 = struct pointer (or NULL)
+- v0 = counter pointer
+
+Case 1: a0 is NULL
+- beqz taken, jump to 0x80029FD0
+- Delay slot: sw v0, 0x10(sp) (saves v0 locally, doesn't affect return)
+- Epilogue: restore, jr ra
+- v0 is unchanged from what it was on entry = counter_ptr
+- So returns counter_ptr
+
+Case 2: a0 is not NULL
+- Delay slot: sw v0, 0x10(sp)
+- Increment *counter_ptr
+- a0 = s1->field_0x94, v0 = s0 (delay slot of jal)
+- Recursive call 1: FUN(a0=s1->field_0x94, v0=s0)
+  - This returns something in v0
+- a0 = s1->field_0x98, v0 = s0 (delay slot of jal)
+- Recursive call 2: FUN(a0=s1->field_0x98, v0=s0)
+  - This returns something in v0
+- Epilogue: jr ra
+- v0 = return value of recursive call 2
+
+So the return value is always the return value of the last recursive call in the chain, which ultimately is the counter_ptr (s0) when a NULL is reached.
+
+Actually, let me reconsider. The return value is always s0 (the counter pointer), because:
+- Base case (a0 == NULL): v0 is unchanged = s0 (the counter_ptr passed in)
+- Recursive case: the second recursive call is made with v0 = s0, and its return value propagates up
+
+So the function always returns the counter_ptr. That's a bit odd but consistent.
+
+Wait, actually I need to double-check. In the base case, v0 on entry is the counter_ptr. The beqz is taken, and v0 is not modified before the return. So yes, it returns counter_ptr.
+
+In the recursive case, after the second jal returns, v0 is whatever that call returned. By induction, that's also the counter_ptr. So yes, the function always returns the counter_ptr.
+
+This looks like a tree traversal function! The structure has two child pointers at offsets 0x94 and 0x98. The function:
+1. If the node is NULL, return (base case)
+2. Increment a counter (visit the node)
+3. Recursively visit left child (field_0x94)
+4. Recursively visit right child (field_0x98)
+
+This is a pre-order tree traversal that counts nodes. The counter at *counter_ptr is incremented for each non-NULL node visited.
+
+Let me verify the structure:
+- field_0x94: first child pointer (or left child)
+- field_0x98: second child pointer (or right child)
+
+The function is called recursively on itself, so it's a binary tree traversal.
+
+Now let me write the C pseudocode:
+
+```c
+void *FUN_80029F88(void *node, void *counter_ptr) {
+    if (node == NULL) {
+        return counter_ptr; // v0 unchanged
+    }
+    
+    // Increment counter
+    *(int *)counter_ptr = *(int *)counter_ptr + 1;
+    
+    // Recursively traverse children
+    FUN_80029F88(*(void **)((char *)node + 0x94), counter_ptr);
+    FUN_80029F88(*(void **)((char *)node + 0x98), counter_ptr);
+    
+    return counter_ptr;
+}
+```
+
+Wait, but the return value... Let me check if v0 is actually used by the caller. The function returns counter_ptr in all cases. This is a bit unusual. It might be that the return value is not actually used, or it's a side-effect function that returns the counter for convenience.
+
+Actually, looking more carefully at the code - the return value is always the counter_ptr. This is consistent across all paths. So the function's primary purpose is the side effect of incrementing the counter for each node in the tree.
+
+Let me also note:
+- The function uses the stack at 0x10(sp) to save v0, but this is just a local save (it's in the delay slot of the beqz). It's not really a local variable in the traditional sense - it's just saving v0 before it gets clobbered. Actually, it's saved but never read back. So it's just a vestigial save or the compiler was being conservative.
+
+Wait, actually looking again: `sw v0, 0x10(sp)` is in the delay slot of `beqz s1, 0x80029fd0`. This executes regardless of whether the branch is taken. It saves v0 (which is s0, the counter_ptr) to the stack. But it's never loaded back. This is likely just a compiler artifact or a conservative save.
+
+Let me also check: is there a `sw s0, 0x18(sp)` at 0x80029F94? Yes. And `sw s1, 0x1c(sp)` at 0x80029F8C. And `sw ra, 0x20(sp)` at 0x80029F9C. These are all standard register saves.
+
+The stack frame is 0x28 bytes:
+- 0x00(sp): ?
+- 0x04(sp): ?
+- 0x08(sp): ?
+- 0x0C(sp): ?
+- 0x10(sp): saved v0
+- 0x14(sp): ?
+- 0x18(sp): saved s0
+- 0x1C(sp): saved s1
+- 0x20(sp): saved ra
+- 0x24(sp): ?
+
+Only 0x10, 0x18, 0x1C, 0x20 are used. The rest are padding.
+
+Now for the globals: this function doesn't access any globals directly. It only accesses:
+- The counter pointed to by v0 (argument)
+- The node structure pointed to by a0 (argument), specifically offsets 0x94 and 0x98
+
+So there are no global variables touched.
+
+Functions called: only itself (recursive).
+
+Let me finalize my analysis.
+
+Actually, I want to double-check the return value trace one more time:
+
+Path 1: a0 == NULL
+- Entry: v0 = counter_ptr, a0 = NULL
+- beqz taken → 0x80029FD0
+- v0 is still counter_ptr (never modified)
+- Return: v0 = counter_ptr ✓
+
+Path 2: a0 != NULL
+- Entry: v0 = counter_ptr, a0 = node
+- Delay slot: sw v0, 0x10(sp) (save, doesn't change v0)
+- lw v0, 0x0(s0): v0 = *counter_ptr
+- addiu v0, v0, 1: v0 = *counter_ptr + 1
+- sw v0, 0x0(s0): *counter_ptr = *counter_ptr + 1
+- lw a0, 0x94(s1): a0 = node->field_0x94
+- Delay slot of jal: move v0, s0: v0 = counter_ptr
+- jal: recursive call with (a0=node->field_0x94, v0=counter_ptr)
+- After return: v0 = (return value of recursive call) = counter_ptr (by induction)
+- lw a0, 0x98(s1): a0 = node->field_0x98
+- Delay slot of jal: move v0, s0: v0 = counter_ptr
+- jal: recursive call with (a0=node->field_0x98, v0=counter_ptr)
+- After return: v0 = (return value of recursive call) = counter_ptr (by induction)
+- Return: v0 = counter_ptr ✓
+
+Great, confirmed. The function always returns counter_ptr.
+
+This is a classic binary tree node counter using pre-order traversal. The counter is incremented when visiting each node, then the function recurses into both children.
+
+Let me think about what kind of tree this could be in Bust a Groove 2. A binary tree with children at offsets 0x94 and 0x98... This could be a scene graph, a particle system tree, a UI element tree, or some kind of hierarchical data structure. Without more context, I'll keep it generic.

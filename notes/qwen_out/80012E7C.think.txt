@@ -1,0 +1,492 @@
+Let me analyze this MIPS function at 0x80012E7C carefully.
+
+First, let me trace through the instructions:
+
+```
+80012E7C  addiu   sp, sp, -0x58        ; allocate 0x58 bytes of stack
+80012E80  sw      s2, 0x48(sp)         ; save s2
+80012E84  move    s2, a0               ; s2 = arg0
+80012E88  sw      s4, 0x50(sp)         ; save s4
+80012E8C  move    s4, a1               ; s4 = arg1
+80012E90  sw      s3, 0x4c(sp)         ; save s3
+80012E94  move    s3, a2               ; s3 = arg2
+80012E98  sw      ra, 0x54(sp)         ; save ra
+80012E9C  sw      s1, 0x44(sp)         ; save s1
+80012EA0  beqz    s2, 0x80012f64       ; if s2 (arg0) == 0, jump to epilogue
+80012EA4  sw      s0, 0x40(sp)         ; delay slot: save s0
+80012EA8  lw      a3, 0x0(s3)          ; a3 = *(s3 + 0x0)
+80012EAC  lw      v0, 0x8(s2)          ; v0 = *(s2 + 0x8)
+80012EB0  nop
+80012EB4  mult    a3, v0               ; LO/HI = a3 * v0
+80012EB8  lw      a2, 0x4(s3)          ; a2 = *(s3 + 0x4)
+80012EBC  mflo    a3                   ; a3 = LO (low 32 bits of product)
+80012EC0  lw      v0, 0xc(s2)          ; v0 = *(s2 + 0xC)
+80012EC4  nop
+80012EC8  mult    a2, v0               ; LO/HI = a2 * v0
+80012ECC  lw      v1, 0x8(s3)          ; v1 = *(s3 + 0x8)
+80012ED0  mflo    a2                   ; a2 = LO
+80012ED4  lw      v0, 0x10(s2)         ; v0 = *(s2 + 0x10)
+80012ED8  nop
+80012EDC  mult    v1, v0               ; LO/HI = v1 * v0
+80012EE0  addiu   s1, sp, 0x20         ; s1 = sp + 0x20 (pointer to local buffer)
+80012EE4  move    a0, s1               ; a0 = sp + 0x20
+80012EE8  addiu   s0, s2, 0x2c         ; s0 = s2 + 0x2C
+80012EEC  move    a1, s0               ; a1 = s2 + 0x2C
+80012EF0  sra     a3, a3, 12           ; a3 = a3 >> 12 (divide by 4096)
+80012EF4  sw      a3, 0x10(sp)         ; store at sp+0x10
+80012EF8  sra     a2, a2, 12           ; a2 = a2 >> 12
+80012EFC  sw      a2, 0x14(sp)         ; store at sp+0x14
+80012F00  mflo    v1                   ; v1 = LO of third product
+80012F04  sra     v1, v1, 12           ; v1 = v1 >> 12
+80012F08  jal     0x8001f0c8           ; call FUN_8001f0c8
+80012F0C  sw      v1, 0x18(sp)         ; delay slot: store at sp+0x18
+80012F10  move    a1, s1               ; a1 = sp + 0x20
+80012F14  lui     v0, 0x8006           ; v0 = 0x80060000
+80012F18  lw      a0, 0xcb8(v0)        ; a0 = *(0x80060CB8)  ; = 0x80060CB8
+80012F1C  jal     0x8004561c           ; call FUN_8004561c
+80012F20  addiu   a2, s2, 0x4c         ; delay slot: a2 = s2 + 0x4C
+80012F24  move    a0, s0               ; a0 = s2 + 0x2C
+80012F28  jal     0x8001337c           ; call FUN_8001337c
+80012F2C  addiu   a1, sp, 0x10         ; delay slot: a1 = sp + 0x10
+80012F30  lui     a0, 0x8006           ; a0 = 0x80060000
+80012F34  addiu   a0, a0, -0x1b30      ; a0 = 0x80060000 - 0x1B30 = 0x8005E4D0
+80012F38  move    a1, s0               ; a1 = s2 + 0x2C
+80012F3C  jal     0x8004572c           ; call FUN_8004572c
+80012F40  addiu   a2, s2, 0x6c         ; delay slot: a2 = s2 + 0x6C
+80012F44  move    a1, s4               ; a1 = arg1
+80012F48  lw      a0, 0x94(s2)         ; a0 = *(s2 + 0x94)
+80012F4C  jal     0x80012e7c           ; recursive call to self!
+80012F50  move    a2, s3               ; delay slot: a2 = s3 (arg2)
+80012F54  move    a1, s1               ; a1 = sp + 0x20
+80012F58  lw      a0, 0x98(s2)         ; a0 = *(s2 + 0x98)
+80012F5C  jal     0x80012e7c           ; recursive call to self!
+80012F60  addiu   a2, sp, 0x10         ; delay slot: a2 = sp + 0x10
+80012F64  lw      ra, 0x54(sp)         ; epilogue
+80012F68  lw      s4, 0x50(sp)
+80012F6C  lw      s3, 0x4c(sp)
+80012F70  lw      s2, 0x48(sp)
+80012F74  lw      s1, 0x44(sp)
+80012F78  lw      s0, 0x40(sp)
+80012F7C  jr      ra
+80012F80  addiu   sp, sp, 0x58         ; delay slot
+```
+
+Now let me analyze the structure:
+
+**Arguments:**
+- `a0` (s2): pointer to a struct (let's call it `entity` or `node`). If NULL, the function just returns.
+- `a1` (s4): second pointer argument (passed through to recursive calls)
+- `a2` (s3): pointer to a matrix or transform (3x3 matrix in Q12.20 fixed-point format, based on the >>12 operations)
+
+**The matrix multiplication part:**
+The function reads:
+- `s3+0x0` * `s2+0x8` → shifted right 12 → stored at `sp+0x10`
+- `s3+0x4` * `s2+0xC` → shifted right 12 → stored at `sp+0x14`
+- `s3+0x8` * `s2+0x10` → shifted right 12 → stored at `sp+0x18`
+
+Wait, let me re-read. The `mult` instruction multiplies two 32-bit values and puts the 64-bit result in LO/HI. Then `mflo` gets the low 32 bits. Then `sra` by 12 divides by 4096.
+
+So the pattern is:
+- `result[0] = (s3[0] * s2[0x8]) >> 12`
+- `result[1] = (s3[1] * s2[0xC]) >> 12`
+- `result[2] = (s3[2] * s2[0x10]) >> 12`
+
+This looks like a diagonal scaling operation! The struct at s2 has a 3x3 matrix starting at offset 0x8 (9 * 4 = 0x24 bytes), and we're multiplying the diagonal elements of s3 by the diagonal elements of s2's matrix.
+
+Wait, actually let me reconsider. The offsets into s2 are 0x8, 0xC, 0x10. If the matrix starts at offset 0x8, then these are elements [0][0], [1][1], [2][2] of the matrix (diagonal elements). And s3 has elements at 0x0, 0x4, 0x8 which would be the first row or a vector.
+
+Actually, looking more carefully:
+- s3 is a 3-element vector (at offsets 0x0, 0x4, 0x8)
+- s2+0x8, s2+0xC, s2+0x10 are the diagonal of a 3x3 matrix (or just 3 scale factors)
+
+The result is stored at sp+0x10, sp+0x14, sp+0x18 (a 3-element vector).
+
+Then `s1 = sp + 0x20` is used as a pointer for a call. But the computed values are at sp+0x10, sp+0x14, sp+0x18. So sp+0x20 is a different buffer.
+
+Wait, let me re-read the call to FUN_8001f0c8:
+```
+80012EE0  addiu   s1, sp, 0x20         ; s1 = sp + 0x20
+80012EE4  move    a0, s1               ; a0 = sp + 0x20
+80012EE8  addiu   s0, s2, 0x2c         ; s0 = s2 + 0x2C
+80012EEC  move    a1, s0               ; a1 = s2 + 0x2C
+```
+
+Then later:
+```
+80012F08  jal     0x8001f0c8           ; FUN_8001f0c8(a0=sp+0x20, a1=s2+0x2C, a2=?)
+```
+
+Wait, what is a2 at the time of this call? Let me trace:
+- At 80012EB8: `lw a2, 0x4(s3)` → a2 = s3[1]
+- At 80012EBC: `mflo a3` → a3 = LO
+- At 80012EC8: `mult a2, v0` → this overwrites LO/HI but a2 is still s3[1]
+- At 80012ED0: `mflo a2` → a2 = LO of second product
+- At 80012EF8: `sra a2, a2, 12` → a2 = (s3[1] * s2[0xC]) >> 12
+- At 80012EFC: `sw a2, 0x14(sp)` → stored
+
+So a2 at the time of the jal at 80012F08 is `(s3[1] * s2[0xC]) >> 12`.
+
+Hmm, but that's already been stored. Let me check if a2 is used as an argument.
+
+Actually wait - let me look at the call to FUN_8001f0c8 more carefully:
+- a0 = sp + 0x20 (set at 80012EE4)
+- a1 = s2 + 0x2C (set at 80012EEC)
+- a2 = ? (last written to a2 was at 80012EF8: sra a2, a2, 12)
+
+So FUN_8001f0c8(sp+0x20, s2+0x2C, (s3[1]*s2[0xC])>>12)
+
+Hmm, that's a bit odd. Let me reconsider.
+
+Actually wait, I need to be more careful about which registers hold what at the time of each call. Let me trace register state:
+
+After the prologue:
+- s2 = a0 (entity pointer)
+- s4 = a1 (second arg)
+- s3 = a2 (matrix/vector pointer)
+
+After the beqz check (assuming s2 != 0):
+- s0 saved at 80012EA4 (delay slot)
+
+Then:
+- 80012EA8: a3 = *(s3+0)
+- 80012EAC: v0 = *(s2+8)
+- 80012EB4: mult a3, v0 → LO = a3*v0
+- 80012EB8: a2 = *(s3+4)
+- 80012EBC: a3 = LO (low 32 of first product)
+- 80012EC0: v0 = *(s2+0xC)
+- 80012EC8: mult a2, v0 → LO = a2*v0
+- 80012ECC: v1 = *(s3+8)
+- 80012ED0: a2 = LO (low 32 of second product)
+- 80012ED4: v0 = *(s2+0x10)
+- 80012EDC: mult v1, v0 → LO = v1*v0
+- 80012EE0: s1 = sp + 0x20
+- 80012EE4: a0 = s1 = sp+0x20
+- 80012EE8: s0 = s2 + 0x2C
+- 80012EEC: a1 = s0 = s2+0x2C
+- 80012EF0: a3 = a3 >> 12 = (s3[0] * s2[8]) >> 12
+- 80012EF4: *(sp+0x10) = a3
+- 80012EF8: a2 = a2 >> 12 = (s3[1] * s2[0xC]) >> 12
+- 80012EFC: *(sp+0x14) = a2
+- 80012F00: v1 = LO = s3[2] * s2[0x10]
+- 80012F04: v1 = v1 >> 12 = (s3[2] * s2[0x10]) >> 12
+- 80012F08: jal FUN_8001f0c8
+
+At the time of jal FUN_8001f0c8:
+- a0 = sp + 0x20
+- a1 = s2 + 0x2C
+- a2 = (s3[1] * s2[0xC]) >> 12
+
+Delay slot:
+- 80012F0C: *(sp+0x18) = v1 = (s3[2] * s2[0x10]) >> 12
+
+So the three computed values are at sp+0x10, sp+0x14, sp+0x18. And a0 points to sp+0x20.
+
+Hmm, that's interesting. The computed values are at sp+0x10 through sp+0x18, but a0 = sp+0x20. So the buffer at sp+0x20 is separate from the computed values.
+
+Wait, maybe I'm misreading the layout. Let me look at the stack:
+- sp+0x00 to sp+0x0F: 16 bytes (uninitialized in this function)
+- sp+0x10: computed value 0
+- sp+0x14: computed value 1
+- sp+0x18: computed value 2
+- sp+0x1C: 4 bytes (uninitialized)
+- sp+0x20: buffer for FUN_8001f0c8 output (s1 points here)
+- sp+0x24 to sp+0x43: more buffer space
+- sp+0x44: s1 saved
+- sp+0x48: s2 saved
+- sp+0x4C: s3 saved
+- sp+0x50: s4 saved
+- sp+0x54: ra saved
+
+So the function computes a 3-element vector (scaling) and stores it at sp+0x10, then calls FUN_8001f0c8 with a separate buffer at sp+0x20.
+
+Now let me look at the next call:
+```
+80012F10  move    a1, s1               ; a1 = sp + 0x20
+80012F14  lui     v0, 0x8006           ; v0 = 0x80060000
+80012F18  lw      a0, 0xcb8(v0)        ; a0 = *(0x80060CB8)
+80012F1C  jal     0x8004561c           ; FUN_8004561c(a0=*(0x80060CB8), a1=sp+0x20, a2=?)
+80012F20  addiu   a2, s2, 0x4c         ; delay slot: a2 = s2 + 0x4C
+```
+
+At the time of this call:
+- a0 = *(0x80060CB8) - a pointer from global
+- a1 = sp + 0x20 (the buffer from the previous call)
+- a2 = ? 
+
+What is a2 at this point? The last write to a2 was at 80012EF8 (sra a2, a2, 12). So a2 = (s3[1] * s2[0xC]) >> 12.
+
+Hmm, that seems odd. Let me double-check. After the jal at 80012F08, the return address is in ra, and v0/v1 might be clobbered. But a2 should still be what it was set to before the jal (since the jal doesn't modify a2).
+
+Wait, actually the jal at 80012F08 might clobber a2 (it's a caller-saved register in MIPS). So I can't assume a2 is preserved across the call.
+
+Let me re-trace. After jal FUN_8001f0c8 returns:
+- The delay slot stores v1 to sp+0x18
+- Then a1 = s1 = sp+0x20
+- a0 = *(0x80060CB8)
+- a2 = ? (unknown, could be clobbered by FUN_8001f0c8)
+
+Actually, in MIPS calling convention, a0-a3 are caller-saved (arguments/scratch). So after a function call, a0-a3 can be anything. But in this code, the compiler sets up the arguments right before each call. Let me look at what's set:
+
+Before jal FUN_8004561c:
+- a1 = s1 (sp+0x20) [set at 80012F10]
+- a0 = *(0x80060CB8) [set at 80012F18]
+- a2 = not explicitly set before this call... 
+
+Wait, let me look again:
+```
+80012F10  move    a1, s1               ; a1 = sp + 0x20
+80012F14  lui     v0, 0x8006
+80012F18  lw      a0, 0xcb8(v0)        ; a0 = *(0x80060CB8)
+80012F1C  jal     0x8004561c
+80012F20  addiu   a2, s2, 0x4c         ; delay slot
+```
+
+So a2 is set in the delay slot of the jal! That means a2 = s2 + 0x4C is the argument to FUN_8004561c.
+
+So FUN_8004561c(*(0x80060CB8), sp+0x20, s2+0x4C)
+
+Then:
+```
+80012F24  move    a0, s0               ; a0 = s2 + 0x2C
+80012F28  jal     0x8001337c
+80012F2C  addiu   a1, sp, 0x10         ; delay slot: a1 = sp + 0x10
+```
+
+At this point:
+- a0 = s2 + 0x2C [set at 80012F24]
+- a1 = sp + 0x10 [set in delay slot of jal at 80012F28]
+- a2 = s2 + 0x4C [set in delay slot of previous jal at 80012F20, but this is caller-saved so it might be clobbered by FUN_8004561c]
+
+Hmm, this is tricky. In MIPS, a0-a3 are caller-saved. So after FUN_8004561c returns, a2 could be anything. But the compiler is setting a2 in the delay slot of the *next* call. Let me re-read:
+
+Actually wait. The delay slot of `jal 0x8004561c` is `addiu a2, s2, 0x4c`. This instruction executes BEFORE the jump. So a2 = s2+0x4C is set as part of the call setup for FUN_8004561c.
+
+Then after FUN_8004561c returns:
+```
+80012F24  move    a0, s0               ; a0 = s2 + 0x2C
+80012F28  jal     0x8001337c
+80012F2C  addiu   a1, sp, 0x10         ; delay slot: a1 = sp + 0x10
+```
+
+For FUN_8001337c:
+- a0 = s2 + 0x2C [set at 80012F24]
+- a1 = sp + 0x10 [set in delay slot at 80012F2C]
+- a2 = ? (from FUN_8004561c's return, or the value s2+0x4C if it was preserved)
+
+Hmm, but a2 is caller-saved, so it's not guaranteed. However, looking at the pattern, it seems like the compiler is reusing a2 = s2+0x4C. Let me check if there's any instruction between 80012F20 and 80012F28 that writes to a2. There isn't. So a2 is still s2+0x4C (assuming FUN_8004561c doesn't clobber it, which it might since it's caller-saved).
+
+Actually, I think the compiler is just being sloppy or the function doesn't clobber a2. Let me assume a2 = s2+0x4C for FUN_8001337c as well.
+
+Wait, actually I need to reconsider. In MIPS ABI, a0-a3 are "in/out" registers (caller-saved). The callee can clobber them. So after FUN_8004561c returns, a2 is undefined. But the compiler doesn't set a2 before the next call (FUN_8001337c). This suggests either:
+1. FUN_8004561c doesn't clobber a2 (unlikely for a general function)
+2. FUN_8001337c doesn't use a2
+3. The compiler made an error (unlikely)
+
+I'll note this as uncertain. Let me assume FUN_8001337c takes (a0, a1) and possibly a2.
+
+Then:
+```
+80012F30  lui     a0, 0x8006           ; a0 = 0x80060000
+80012F34  addiu   a0, a0, -0x1b30      ; a0 = 0x8005E4D0
+80012F38  move    a1, s0               ; a1 = s2 + 0x2C
+80012F3C  jal     0x8004572c
+80012F40  addiu   a2, s2, 0x6c         ; delay slot: a2 = s2 + 0x6C
+```
+
+For FUN_8004572c:
+- a0 = 0x8005E4D0 [set at 80012F30-80012F34]
+- a1 = s2 + 0x2C [set at 80012F38]
+- a2 = s2 + 0x6C [set in delay slot at 80012F40]
+
+Then the recursive calls:
+```
+80012F44  move    a1, s4               ; a1 = arg1 (s4)
+80012F48  lw      a0, 0x94(s2)         ; a0 = *(s2 + 0x94)
+80012F4C  jal     0x80012e7c           ; recursive call
+80012F50  move    a2, s3               ; delay slot: a2 = s3 (arg2)
+```
+
+First recursive call:
+- a0 = *(s2 + 0x94) [child pointer?]
+- a1 = s4 = original arg1
+- a2 = s3 = original arg2
+
+Second recursive call:
+```
+80012F54  move    a1, s1               ; a1 = sp + 0x20
+80012F58  lw      a0, 0x98(s2)         ; a0 = *(s2 + 0x98)
+80012F5C  jal     0x80012e7c           ; recursive call
+80012F60  addiu   a2, sp, 0x10         ; delay slot: a2 = sp + 0x10
+```
+
+Second recursive call:
+- a0 = *(s2 + 0x98) [another child pointer?]
+- a1 = s1 = sp + 0x20 [the local buffer]
+- a2 = sp + 0x10 [the computed scale vector]
+
+Interesting! So the first recursive call passes the original arg1 and arg2, while the second passes the local buffer and the computed scale.
+
+Now let me think about what this function does overall:
+
+1. It takes a tree node (s2), a context (s4), and a scale vector (s3)
+2. It computes a new scale by multiplying the input scale by the diagonal of the node's matrix (at s2+0x8, 0xC, 0x10)
+3. It calls several functions to transform/process data
+4. It recursively processes two children at s2+0x94 and s2+0x98
+
+This looks like a tree traversal that applies accumulated scaling to nodes. The structure at s2 appears to be a binary tree node with:
+- 0x00-0x07: something (8 bytes)
+- 0x08-0x2B: a 3x3 matrix in fixed-point (9 * 4 = 36 bytes, from 0x08 to 0x2B)
+- 0x2C: some data (passed to functions)
+- 0x4C: some data
+- 0x6C: some data
+- 0x94: pointer to child 1
+- 0x98: pointer to child 2
+
+The >>12 shift suggests Q12.20 or similar fixed-point format (multiply two Q12.20 values, get Q24.40, shift right 12 to get Q12.20 back).
+
+Actually wait - if the values are in Q12.20 format (12 integer bits, 20 fractional bits), then multiplying two such values gives Q24.40, and shifting right 12 gives Q12.28. That doesn't seem right.
+
+If they're in Q12.20 (which is common in PS1 games for transforms), multiplying gives a 40-bit result in the low 32 bits (LO register). Shifting right 12 would give... hmm.
+
+Actually, let me think about this differently. The `mult` instruction multiplies two signed 32-bit values and produces a 64-bit result. `mflo` gets the low 32 bits. If the values are in some fixed-point format where the fractional part is in the low 12 bits (i.e., the value is `actual * 4096`), then:
+- product = (a * 4096) * (b * 4096) = a * b * 4096^2
+- low 32 bits = (a * b * 4096^2) mod 2^32
+- shift right 12 = (a * b * 4096^2) / 4096 = a * b * 4096 (if no overflow)
+
+So the result is still in the same fixed-point format (value * 4096). This makes sense for a Q12.20 or Q12.12 format.
+
+Actually, in PS1 games, the common fixed-point format for transforms is Q12.20 (12 bits integer, 20 bits fractional), and the GTE uses Q12.20. But the >>12 here suggests the format might be different, or this is a specific scaling operation.
+
+Let me reconsider. If the format is such that the value is stored as `value * 2^12` (i.e., 12 fractional bits), then:
+- product = (a * 2^12) * (b * 2^12) = a * b * 2^24
+- After >>12: a * b * 2^12
+
+So the result is in the same format. This is consistent.
+
+Now, looking at the project notes:
+- `8005E4D0` is referenced in many places (24+ references), size <= 32. This is passed as a0 to FUN_8004572c.
+- `80060CB8` is referenced in 9+ places, size <= 8 (so it's a pointer). This is loaded and passed as a0 to FUN_8004561c.
+
+Let me now write the C pseudocode:
+
+```c
+void FUN_80012E7C(struct Node *node, void *context, int *scaleVec) {
+    // If node is NULL, return immediately
+    if (node == NULL) return;
+    
+    // Compute scaled values: scaleVec[i] * node->matrix[i][i] >> 12
+    int scaled[3];
+    scaled[0] = (scaleVec[0] * node->matrix[0][0]) >> 12;  // node+0x8
+    scaled[1] = (scaleVec[1] * node->matrix[1][1]) >> 12;  // node+0xC
+    scaled[2] = (scaleVec[2] * node->matrix[2][2]) >> 12;  // node+0x10
+    
+    // Call FUN_8001f0c8 with a buffer and node data
+    int buf[...];  // at sp+0x20
+    FUN_8001f0c8(buf, node + 0x2C, scaled[1]);  // a2 = scaled[1]
+    
+    // Call FUN_8004561c
+    FUN_8004561c(*(void**)(0x80060CB8), buf, node + 0x4C);
+    
+    // Call FUN_8001337c
+    FUN_8001337c(node + 0x2C, scaled, node + 0x4C);  // a2 uncertain
+    
+    // Call FUN_8004572c
+    FUN_8004572c(0x8005E4D0, node + 0x2C, node + 0x6C);
+    
+    // Recursive calls to children
+    FUN_80012E7C(node->child1, context, scaleVec);       // node+0x94
+    FUN_80012E7C(node->child2, buf, scaled);             // node+0x98
+}
+```
+
+Wait, I need to be more careful about the a2 argument to FUN_8001337c. Let me re-examine.
+
+After FUN_8004561c returns:
+- a0, a1, a2, a3 are all potentially clobbered
+- Then: `move a0, s0` sets a0
+- Then: `jal 0x8001337c` with delay slot `addiu a1, sp, 0x10`
+
+So for FUN_8001337c:
+- a0 = s2 + 0x2C
+- a1 = sp + 0x10 (set in delay slot)
+- a2 = whatever FUN_8004561c left in a2 (or s2+0x4C if preserved)
+
+Since a2 is caller-saved and we don't see it being set before this call (other than the delay slot of the previous call), I'll note it as uncertain. But given the pattern, it's likely s2+0x4C.
+
+Actually, wait. Let me re-read the sequence more carefully:
+
+```
+80012F1C  jal     0x8004561c           ; call
+80012F20  addiu   a2, s2, 0x4c         ; DELAY SLOT of jal at 80012F1C
+```
+
+The delay slot executes BEFORE the jump. So a2 = s2+0x4C is set, then the jump happens. So a2 IS an argument to FUN_8004561c.
+
+After FUN_8004561c returns, a2 is undefined (caller-saved).
+
+```
+80012F24  move    a0, s0               ; a0 = s2 + 0x2C
+80012F28  jal     0x8001337c           ; call
+80012F2C  addiu   a1, sp, 0x10         ; DELAY SLOT of jal at 80012F28
+```
+
+For FUN_8001337c:
+- a0 = s2 + 0x2C
+- a1 = sp + 0x10 (set in delay slot)
+- a2 = UNDEFINED (clobbered by FUN_8004561c)
+
+So I can't determine a2 for FUN_8001337c. I'll note it as unknown.
+
+Actually, hmm, let me reconsider. In many PS1 games, the compiler (which is typically the Sony MIPS compiler) may not clobber all caller-saved registers. But I can't confirm this without seeing FUN_8004561c's code. I'll mark it as unknown.
+
+Let me also reconsider the first call FUN_8001f0c8:
+```
+80012EE4  move    a0, s1               ; a0 = sp + 0x20
+80012EEC  move    a1, s0               ; a1 = s2 + 0x2C
+...
+80012F08  jal     0x8001f0c8
+80012F0C  sw      v1, 0x18(sp)         ; DELAY SLOT
+```
+
+At the time of this call:
+- a0 = sp + 0x20
+- a1 = s2 + 0x2C
+- a2 = (scaleVec[1] * node->m[1][1]) >> 12 (set at 80012EF8, not modified since)
+
+So FUN_8001f0c8(sp+0x20, node+0x2C, scaled[1])
+
+Hmm, that's a bit odd to pass just one scaled value. Maybe it's a different interpretation.
+
+Actually, let me reconsider the whole thing. What if s3 is not a 3-element vector but rather a 3x3 matrix, and we're only using the first row? Or what if it's a diagonal matrix and we're extracting the diagonal?
+
+The offsets accessed in s3 are 0x0, 0x4, 0x8 - that's 3 consecutive 32-bit values. This could be:
+- A 3-element vector (x, y, z)
+- The first row of a 3x3 matrix
+- The diagonal of a 3x3 matrix (if stored as [m00, m11, m22])
+
+And in s2, the offsets are 0x8, 0xC, 0x10 - also 3 consecutive 32-bit values. Given that the node structure seems to have a matrix starting at 0x8, these could be:
+- The first row of the matrix
+- The diagonal of the matrix
+
+The operation is element-wise multiplication followed by >>12, which is a scaling operation. If both are diagonals, this computes the product of diagonals (accumulated scale). If one is a row and the other is a diagonal, it's a row scaled by the diagonal.
+
+Given the recursive nature and the fact that the result is passed to child nodes, I think this is computing accumulated scale factors by multiplying the parent's scale with the node's own scale (diagonal of its transform matrix).
+
+Let me finalize my analysis and write the C code.
+
+One more thing to check: the return value. The function doesn't set v0 before the `jr ra` in the epilogue. So it returns void (or the return value is undefined/unused).
+
+Let me also note that the function is recursive - it calls itself at 0x80012F4C and 0x80012F5C.
+
+Now let me think about what the globals might be:
+- `0x80060CB8`: A pointer (size <= 8) that's loaded and passed to FUN_8004561c. Could be a pointer to a global context, a font, a texture set, or a rendering state.
+- `0x8005E4D0`: A data block (size <= 32) passed to FUN_8004572c. Could be a configuration table, a palette, or a set of parameters.
+
+Given that this is Bust a Groove 2 (a rhythm game), and the function involves matrix operations and tree traversal, this could be related to:
+- 3D model rendering (transforming vertices)
+- Animation tree (hierarchy of bones/transforms)
+- UI element layout
+
+The tree structure with two children (0x94, 0x98) and a 3x3 matrix strongly suggests a 3D transform hierarchy (like a bone/skeleton system or a scene graph).
+
+Let me write the final C code now.

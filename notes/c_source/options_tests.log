@@ -1,0 +1,13 @@
+..............C:\Bust a Groove 2 CE\tools\toolchains\psn00bsdk-0.24\bin\mipsel-none-elf-ld.exe: FormatDecimal exceeds original slot
+..C:\Bust a Groove 2 CE\tools\toolchains\psn00bsdk-0.24\bin\mipsel-none-elf-ld.exe: C:\Bust a Groove 2 CE\BAG2_build\generated\c_source\functions\tmpva6p3588\output\select_grid.o: in function `IconGroup_SetPosition':
+(.text.IconGroup_SetPosition+0x20): undefined reference to `StagePreview_UploadRetailPath'
+.......C:\Bust a Groove 2 CE\tools\toolchains\psn00bsdk-0.24\bin\mipsel-none-elf-ld.exe: C:\Bust a Groove 2 CE\BAG2_build\generated\c_source\functions\tmpzmzepinm\output\select_grid.o: in function `IconGroup_SetPosition':
+(.text.IconGroup_SetPosition+0x1c): undefined reference to `UnboundFunction'
+....................
+----------------------------------------------------------------------
+Ran 43 tests in 9.933s
+
+OK
+Compiled 10 C tables and 0 MIPS functions; 1 guarded regions. Plan: C:\Bust a Groove 2 CE\BAG2_build\generated\c_source\tmpcq3i3y2j\plan.json
+Compiled 10 C tables and 0 MIPS functions; 1 guarded regions. Plan: C:\Bust a Groove 2 CE\BAG2_build\generated\c_source\tmpbhhngpus\plan.json
+Compiled 10 C tables and 0 MIPS functions; 0 guarded regions. Plan: C:\Bust a Groove 2 CE\BAG2_build\generated\c_source\tmpje_jflo6\plan.json

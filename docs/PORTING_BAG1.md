@@ -1,0 +1,667 @@
+# Porting BAG1 characters, stages and songs into BAG2 CE
+
+This is the checklist distilled from the Frida (2026-10-16..20) and Hamm
+(2026-10-22..24) ports. It lists every piece a port touches, where it lives,
+how to verify it, and the mistakes that have already cost a rebuild. Per-port
+history stays in `notes/FRIDA_PORT_RESEARCH.md`, `notes/FRIDA_ALT_COSTUME.md`
+and `notes/HAMM_PORT.md`. Build and publication rules are in
+`docs/BUILD_WORKFLOW.md`; Studio rules in `docs/GHIDRA_WORKFLOW.md`.
+
+## 0. Ground rules
+
+- **No BAG1 2D artwork (user rule, 2026-10-28).** Never take 2D artwork from
+  the BAG1 discs for a port: no character-select or VS name text/labels and no
+  portraits (BAG1 `P_*A1` children 0-2: the 162x80 portrait, the 120x18 name
+  TIM, the 156x36 caption). Names are lettered with BAG2 glyphs or the Lettering
+  Studio; portraits and select art come from the user or are left as an
+  explicit placeholder that is reported. BAG1 3D data (models, their model
+  textures, clips, stages, sounds, songs) is still the port's source.
+- **VS screen: BAG1 characters use the Japanese-style name-only VS screen**
+  (user rule, 2026-10-28): names, VS and NOW LOADING, no side portraits. A
+  conditional Main Executable helper selects that route for Frida and Hamm
+  (`notes/port_regressions_20261024/HANDOFF.md`); every new port, including
+  native ids (Pinky 21), must satisfy its condition. Only the character's name
+  is needed, lettered from BAG2 glyphs; no VS portrait art.
+
+- **Code and assets are C (user rule, 2026-10-28).** Overlay routines are written in C
+  and compiled per side at the base character's routine addresses
+  (`decomp/pinky/overlay/pinky_overlay.c`, `tools/pinky_overlay.py`). Assets are C
+  data compiled to exact bytes (`decomp/pinky/assets/`, `tools/c_assets.py`); the
+  Python converters are only the one-time exporter and its byte-identity tests
+  (`tools/test_pinky_c_assets.py`). Python remains glue: placing compiled bytes.
+- **Native ids (Pinky = 21) copy a template character** for every per-character
+  table (`native_tables.TEMPLATES`; Pinky's is Kelly, id 4) and override only
+  what is hers (`OVERRIDES`: archive rows, winner voice, VS name). Archive rows
+  cannot be appended (the directory's RAM copy is exactly 501 entries at
+  8005E7F8); reuse byte-identical P2 model copies via `ROW_ALIASES`. New strings
+  go in vacated table slots (`STRINGS`, checked by `install_strings`).
+- **Builds started from Studio inherit Ghidra's `CPATH`** (its launch.bat
+  classpath), which GCC reads as an include path; with `-Werror` every C
+  generator fails. `ce_build.py` clears the compiler variables at start.
+
+- Character-select labels must be rasterized from outlines at their resting
+  draw resolution. Enlarging a 144x27 TIM into a 177x48 draw box loses detail.
+  The Lettering Studio has general single-line (176x34) and two-line (177x48)
+  presets plus distinct retail character-select and Options palettes. TIM row
+  padding does not enlarge the draw record: 177 pixels needs 180 stored pixels.
+  Burger Dog's native label is at 800B9DC0, with relocated setup/identity at
+  800A8A00/800A8B00 inside the existing row-43 mapping. See
+  `notes/lettering_native_20261025/HANDOFF.md`; preserve its guarded edits and
+  the frozen initial generator baseline.
+
+- This guide is the shared porting contract for Codex and Claude, required by
+  both root instruction files. Reuse the shared helpers described below and
+  include their regression tests for every new port. A new fix must update
+  the shared implementation/checks and this guide, not only a private handoff.
+
+- Every Studio port build now runs `tools/check_port_compatibility.py` from
+  `ce_build.py` before writing its successful build receipt. Failure aborts
+  the build. Results are recorded in candidate/PORT_COMPATIBILITY.json and its
+  digest in BUILD.json. Register every new finished port in
+  `tools/bag1_ports.json`; its camera table and song duration are then checked
+  alongside existing ports. This is a static/integration gate, not evidence
+  that a runtime animation or complete match passed. Do not bypass the gate.
+
+- Original discs and `extracted/` are inputs only. Extract a disc with
+  `dumpsxiso.exe -x extracted/<NAME> -s extracted/<NAME>.xml <bin>`. Present:
+  `BAG1_USA` (SCUS_942.63) and `BAG1_JPN` (Bust A Move, SLPS_012.32).
+- Assets (models, clips, textures, sound banks, XA audio, new archive rows)
+  are built by Python generators. Code is a Studio program: a generator may
+  create its *initial* bytes, but every later code fix is a guarded Ghidra edit
+  (`patch_bytes` with old bytes, then save). Never regenerate a code baseline to
+  get a fix in. If a generator's code output changes, the build stops; that is
+  intended.
+- Code changes need cold-boot runtime evidence in DuckStation. Static analysis
+  and "it built" are not tests (see section 9).
+- Ask which regional version the user wants for anything with language
+  content (songs, voices, text). Hamm's song is the **Japanese** version by
+  request; the USA chart and audio differ in length (section 5).
+
+## 1. Identity: how an added character exists
+
+BAG2's roster tables are full, so a BAG1 character is **Heat's id 0 with an
+unused costume number**. Every `[id]` table (commands, attack routine, node
+map, overlay handlers, endings) stays valid through a cloned Heat overlay; only
+`[costume][id]` tables and loader hooks need new rows.
+
+| Character | Costumes (packed byte `costume<<5 | id`) | Select object | Stage slot | CPU route value |
+|---|---|---|---|---|---|
+| Frida | 2 / 3 (`40` / `60`) | 18 | 13 | 19 |
+| Hamm  | 4 / 5 (`80` / `A0`) | 19 | 14 | 20 |
+
+Every resident check must test the exact costume range. Pitfall found
+2026-10-24: the CPU-Frida mirror helper treated any human costume >= 2 as
+Frida, so a human Hamm made CPU Frida load costume 5 (Hamm's alternate).
+`andi 0xdf` style tests (ignore costume bit 0) are fine for "is this Hamm".
+
+Places that must learn a new character (search for the Frida/Hamm versions):
+
+1. Select fixup (Main Executable `8003FA1C` Hamm, `8002DA6C` Frida): object id
+   -> id 0, costume = base + native choice (`FB58 & 1`). Do not overwrite the
+   choice with a constant; that silently loses the alternate costume.
+2. Loader hooks for texture/code rows (P1 `80033FB8`, P2 `800340E0`) and model
+   rows (P1 `800342B0`, P2 `800343F4`), one row per costume when the costumes
+   differ.
+3. Fever entry hook (`8003147C`), VS portrait/name helpers (`8004A940..`), HUD
+   label record (`8004A9F8`).
+4. CPU opponent: route value in the remap helpers (`800187B0`, `800187CC`) and
+   the mirror-costume helper (`800187E8` -> `8004819C` -> `800449EC`).
+5. Debug Stage Select (C: `SelectState_ExitFade` in
+   `decomp/character_select/readable/character_select/select_flow.c`): stage
+   marker -> route value. Forgetting this made stage 14 fight Chichi & Sally
+   (route 14).
+6. Select tables (C: `select_extension_tables.c`): grid, icon, label, colour,
+   **profile** (`{sex, age, height, weight_x10, B, W, H}`).
+7. Ending (`notes/hamm_port/ending_secret_fix.py`): added characters use the
+   hidden-character credits-only ending. "id 0 with costume >= 2" maps to id 12
+   for the script table (Stage Play `80092554`), the per-frame effects table
+   (exe `8002EC78`, else Heat's fire/smoke draw) and the subtitle bank
+   (`800926A4`). Ending-mode tables indexed `[costume][id]` have only two costume
+   rows: host texture/code `80056808`, host model `800568E0` (clamped to the
+   costume's low bit) and P1 ending model `80056910` (the P1 model hook loads
+   the dance package). Reading past them hung the ending at load.
+8. Dance View (game type 4): selectable only with a "cleared" save flag for the
+   18 native ids; added characters are ORed in (`select_grid.c`). There is no
+   P2 (`8008A319 = FF`) and the stage comes from id 0, so the stage-hook call
+   `800341C0` lends P1's identity to P2 during the stage load, and the song
+   routes accept Dance View's track request stage + 16 as well as 0
+   (`notes/hamm_port/dance_view_fix.py`).
+9. Practice (game type 3) needs nothing extra, but test it: it uses the normal
+   loaders and the added stages. Its bars need not start on a multiple of 4, so
+   input harnesses must time the final button from `g_BarBeat` (`8005FB74`)
+   (`notes/hamm_port/fix_20261024/hamm_input.py --bar`).
+
+## 2. Archive rows
+
+The executable copies a fixed 501-entry TOC, so new data reuses rows that are
+byte-identical to another row. Before reusing a row, point every executable
+reference at its twin (Main Executable tables `80056850` and `8003B8BC` for
+model rows; `80056704` for animation rows). `build_hamm.py` asserts the
+identity in `hamm_assets.ALIASES`. Used so far: 34, 36-50 (copies of 33),
+130/132/134/136/138 (P2 copies of 129/131/133/135/137).
+
+Size limits: a model package (model + clips + prop) must not exceed Heat's
+model row (340,816 B), which is the runtime buffer. Hamm's packages are about
+308 KB.
+
+## 3. Character assets (`tools/hamm_assets.py` is the reference)
+
+| BAG1 file | Contents | BAG2 use |
+|---|---|---|
+| `PLAYER1E/P_xxx_A1.DFS` | UI TIMs, DBI overlay, 2 model TIMs, SFX bank, name bank | texture/code rows (P1 and P2 copies) |
+| `PLAYER2/P_xxx_A2.DFS` | model, 84 clips, **prop model** (child 2, if any) | model row: `dfs([model, clips, prop])` |
+| `PLAYER3E/P_xxx_A3.DFS` | second-costume textures | costume-2 texture rows |
+| `PLAYER4/P_xxx_A4.DFS` | second-costume model (when it differs) | costume-2 model row |
+
+A/B in the file name is the **player side**, not the costume. Compare every
+child between costumes before deciding what to duplicate: Frida's second
+costume changes one TIM; Hamm's changes one TIM **and** the model geometry.
+
+- Models: `tools/bag1conv.py` (24 -> 32 primitive lists). Check
+  `parse_model(m)[2] == len(m)`.
+- Clips: map by role (`build_frida_model.ROLE`/`SLOT`); BAG2 indices 84-100
+  are used (idle 89), so alias rather than leave empty clips.
+- Clip events: type 2 sounds need the character's own unique SFX id range
+  (`1Cxx` Frida, `1Dxx` Hamm), because BAG2 resolves the first matching id in
+  load order. Type 0x10 events call the attack routine with
+  `(char, event value, duration)`; keep every value the BAG1 attack uses
+  (Hamm: 1 = take burger, 2 = throw).
+- TIM placement: header positions are replaced at load by the character
+  records; Heat's P1 CLUTs start at (960,0), P2 at (960,16). A CLUT taller than
+  16 rows would collide.
+- Prop models: BAG2's loader (`FUN_80030A4C`) loads child 2 of the model
+  package for ids 3,4,5,8-12,14,16 (one object) and 7,15 (two) into
+  `80060E20` (P1) / `80060E28` (P2). Heat's id 0 is not in the list; the hook
+  at `80031104` adds "id 0 with costume >= 4". BAG1 used `80069380/88`.
+
+## 4. Character code (overlay clone of Heat)
+
+All imported Heat costumes (id 0, costume >=2) share a resident anchor policy
+in `tools/bag1_movement.py`. There are TWO native paths that alter the permanent
+anchor: clip-transition root compensation at 8002A7DC, and distance limiting at
+8002A858. Skipping only the former left Hamm drifting on larger dance/finisher
+root motion: the latter subtracts excess local-root movement from +14B8/+14C0.
+The shared guards preserve BAG1 local animation without accumulating it into
+the stage anchor. Native ids and Heat costumes 0/1 keep both original paths.
+New imported costumes automatically inherit BOTH guards, without another
+character-specific condition. They are verified in every port build.
+
+The distance guard occupies 8002DA34..8002DA5F, the retired icon-only map table.
+The map must continue using the complete native table at 800569FC, and the
+active select helper at 8002DA6C must remain intact. Never regenerate the old
+Frida runtime/map layout over these live Studio edits.
+
+`build_frida_model.code()` rewrites Heat's node map (+0x2DE0), hand handler
+(+0x2FDC), init (+0x3C80) and post-draw hook (+0x3B88). Free space inside the
+clone, proven unreferenced: Heat's projectile block +0x18C..+0x9C4 (2104 B)
+and the rest of his hand handler +0x307C..+0x38D4 (2136 B). Attack routine
+entry: wrapper at +0x38D4 (exe table `80056674`).
+
+Large ports go in C: `decomp/hamm/hamm_burger.c` compiled by
+`tools/hamm_burger.py` (PSn00bSDK GCC, `-march=r3000 -G0 -fno-pic`,
+`-fno-zero-initialized-in-bss` so state lives inside the overlay image, which
+reloads each match). The script splits functions between the two free blocks,
+rejects load-delay hazards and patches every program that shares the overlay
+(P1, P2 and each costume's copies) with the same bytes.
+
+Interpret BAG1 values in their actual runtime branch before porting them.
+Correction, 2026-10-26: Hamm's recovery depth `0x18` IS thin. BAG1 loader
+800307AC starts divisor s1 at 1 (800307F8); only stage 11's special branch
+sets it to 8 (80030908). Ordinary actors therefore use the table at 800558FC,
+roughly 128, through 80030A20/30 and 800321A0..B4. The previous claim that 24
+was ordinary depth misread that branch and removed the thin recovery pose.
+Hamm now uses a proportional 24/128 depth. The first hit regrows to the
+actor's base; later hits retain the thin depth through the rest of the match,
+as BAG1 case 4 and native Shorty do. The next match/replay resets the scales
+through Actor_BindData. Both actor slots receive the effect.
+
+Result animation policy lives in `tools/bag1_animation_policy.py`: logical
+140..142 maps to physical 94..96, and 150..152 to 98..100. Populate ALL of
+these with the port's own BAG1 result clips, rather than just 94 and 99.
+Keep the frozen ROLE/SLOT alias ABI; substitute asset bytes at existing
+physical slots. Hamm uses Frida's neutral, root-normalized Kitty-N donor
+for the remaining BAG2-only reactions, removing Heat's borrowed gestures.
+All eight imported character overlays also retire the unreachable Heat
+post-draw tail at +3B90..+3C7F after their unconditional replacement jump.
+The import audit requires these bytes to match the frozen baseline and
+rejects outside branches/pointers into the body before clearing it. Keep
+init at +3C80 and the replacement entry at +3B88. This also prevents the
+relinker's analysis from following dead Heat calls into reused code space.
+Future ports must explicitly use this shared result policy and audit donor
+clips, overlay callbacks, SFX, Fever, endings, HUD and loading identities.
+The mandatory gate checks candidate result bytes and all four Hamm attack
+overlays. Runtime evidence and limitations: notes/port_cleanup_20261026/HANDOFF.md.
+
+Hamm's large select portrait is now the original BAG1 SELECT_E.BPE child 10,
+converted to the established 152x240 slot as guarded data edits at 800AD800.
+`hamm_assets.select_art()` intentionally retains the frozen Heat baseline;
+`reviewed_select_art()` supplies the exact expected final art for the gate.
+Do not regenerate the baseline to apply this portrait. Frida's supplied art
+remains intact. The five complete word images are preserved under
+`tools/assets/supplied_words/`; their reviewed native TIMs replace the four
+Options headings and Burger Dog label through Studio. Options title text is
+Tweaks, Debug, Soundtrack and Rivals. Keep final-resolution masks and the
+existing native palette, height and outline-weight checks when importing art.
+
+Options popup compatibility (2026-10-27): the Soundtrack and Rivals dropdowns
+share the native opening routine via CE Options Menus. Preserve its pre-panel
+draw order, opening input/text gate and Soundtrack's shared 28-pixel row offset
+for labels, values, cursor and popup. Do not restore a full-size frame hook
+when adding song choices. Studio import and regression evidence are recorded
+in `notes/options_popup_20261027/HANDOFF.md`.
+
+Controller Remapping and campaign backup (2026-10-28): preserve the new C menu
+and its reserved texture slot when adding Tweaks rows. Options and Character
+Select reuse addresses, so relink edges must respect their overlay ownership.
+The old autosave shim's delay-slot instruction overlaps the first halfword of
+the campaign backup at 8002EF8A. `native_tables.CampaignRoutePristine` relocates
+the verified 4x17 bytes to 8004F41C; never restore that halfword over the autosave
+instruction or remove Studio edits to repair a Route A loading failure. Both
+the resident reset and Character Pool readers must use the relocated backup.
+Runtime evidence and limitations: `notes/controller_remapping_20261028/HANDOFF.md`.
+
+Rivals roster and expanded saves (2026-10-28): the pool uses the same unlock
+mask as ordinary character select. Resolve select objects 18/19/20/22 to
+campaign ids 19/20/21/20, respectively; Burger Dog follows normal select's Hamm
+identity. Reserve objects 21/23. The native BaseCharacter entries 12..17 define
+clone pairs; do not infer pairs from port template ids. Repeat Rivals occupies
+tweak bit 5. Pool schema 3 stores Pander and the added roster flags in expanded
+save byte +91 without replacing either controller profile. Obtain an opaque
+save base through the separate `pool_block` call before using expanded offsets
++45/+46/+47/+91. Combining old-layout field constants with that base can make
+the linker miss the +10 field shift. Run `tools/test_rival_pool.py` against the
+final candidate, as well as the mandatory compatibility gate. Handoff and
+cold-boot evidence: `notes/rivals_roster_20261028/HANDOFF.md`.
+Character Pool exit does not save the game (2026-10-28 user request). Keep
+edits active in RAM and return to Rivals; use native Options > SAVE DATA for
+persistence. Regression evidence: `notes/rivals_roster_20261028/no_exit_save/HANDOFF.md`.
+
+Hamm campaign-map icon (2026-10-28): route value 20 uses hamburger record 19
+in the complete 20-record map table at Main 80048410. Records 0..18 retain
+the native icons, Frida and all five connectors. Both map branches must use
+the same table and matching height pointer (34704/34868 and 349F4/34BB0).
+The shared sheet now uploads at (960,176), growing upward by 24 rows; the C
+upload wrapper retains its virtual V origin 200 and native child-index return.
+The extra image rows contain exact copies of the CLUT at y197..199, because
+the image upload follows the palette upload. Preserve those rows and the
+original image payload. `tools/campaign_icons.py` imports C through guarded
+Studio edits and packs C bitmap data into all copies of this shared sheet.
+Do not restore the old helper that sent every added rival except Frida to '?'.
+Evidence and loading checks: `notes/hamm_vs_icon_20261028/HANDOFF.md`.
+
+BAG1 -> BAG2 structure map (character struct):
+
+| Field | BAG1 | BAG2 |
+|---|---|---|
+| id / side / costume | +2 / +3 / +4 | +4 / +5 / +6 |
+| nodes | inline at +0x14, stride 0x100 | `*(+0x28)`, stride 0xB0 |
+| node child / sibling | +0xE8 / +0xE4 | +0x98 / +0x94 (world matrix +0x2C in both) |
+| position x / z | +0x36F4 / +0x36FC | +0x810 / +0x818 |
+| clip index | +0x43F0 | +0x154C |
+| Y squash (draw if < 0x1000) | +0x43E8 | +0x1544 |
+| current / base scale xyz | +0x43A8 / +0x43B8 | +0x14E4 / +0x1514 |
+| stage matrix for drawing | — | +0x14C4 (compose with `8005E4D0`) |
+
+Globals: character pointers `80069390` -> `80060E30` (+side*8, second object
++4); frame step `800774E8` -> `8006EE8C`; pause `800674A4` -> `8005E7C4`;
+sin table `80051B74` -> `8004F800`. Attack judgement: BAG1's per-side record
+`80068758` has no BAG2 twin; use MatchSide `8005FC18 + side*0x32`
+(`attack_state +0x2C`, `hit_flag_a +0x2D`, `recover_bars +0x22`), documented
+in `decomp/game_flow/readable/bag2_game_flow_types.h`.
+
+Function map: `notes/frida_port_research/overlays/funcmap_BAG1_BAG2.csv`.
+Check ambiguous matches by instruction similarity, not the first 32 bytes:
+BAG1 `RotMatrix 8004BCEC` is BAG2 `800465CC` (both start like `8004633C`).
+
+### BAG1 world lengths and the victim effect (Pinky, 2026-10-28)
+
+- BAG1 effect code is sized for the character's BAG1 actor scale (table `800558FC[BAG1 id]`,
+  Pinky 131). BAG2 draws the character at its base scale `+0x1514` (template's native value, e.g.
+  85, or 132 after BAG1-stage framing). Lengths read from her node matrices already carry the
+  scale; BAG1 world constants (sprite/card size, heights, speeds, gravity, offsets) must be
+  converted by `base / BAG1 scale` (see `bag1_len` in `decomp/pinky/overlay/pinky_tarot.c`).
+- The effect on the victim of a landed attack is exe-side, not overlay-side:
+  `FUN_80019AE0(victim, HitReactionClip[attacker][1])`. Values: 1 chicks/stars, 2 pink hearts,
+  3 green skulls (unused by natives), 10-0x13/0x15 others. A port inherits its template's value;
+  set the BAG1-appropriate one in `native_tables.OVERRIDES['HitReactionClip']`.
+
+### Anti-clone gate (2026-10-28)
+
+`tools/test_port_identity.py` runs in the mandatory gate. It fails when a port's NORMAL commands are
+not its BAG1 commands (`tools/bag1_commands.py`), when any model/alt/Fever clip is byte-identical to a
+template clip, when Fever does not load the port's own row, or (native-id ports) when a per-character
+table row equals the template's without a reviewed reason in its INHERITED list. Found on adding it:
+Hamm kept all of Heat's command lists, Pinky all of Kelly's plus Kelly's fourth Fever routine (fixed).
+Add every new port to its PORTS table. Template data the port does not replace is the usual leak:
+check every row of the template package (Kelly's Fever row has four routines, Heat's three).
+
+## 5. Songs
+
+- Audio: copy the BAG1 XA channel sector for sector into a free BAG2 channel
+  (`BUST2_04.XA` channels hold filler Fever copies). Hamm: JP `DANCEXA1` ch 3
+  (2185 sectors) into track 27 (file 4 ch 3); Frida: track 29.
+- Chart: from the **same region's** executable as the audio. USA table
+  `800513DC`, JP table `8004D980` (24 entries, index = BAG1 song id). Hamm USA
+  starts at frame 532 / 6264 frames; JP at 520 / 6266. BAG1 type 0 (both
+  dance) becomes BAG2 type 3 (`build_frida_song._pack`).
+- Duration table entry `80048CB0 + track*2` must allow the final chart beat
+  to pass. Hamm now uses `ceil(sectors / 18.75)` = 117, preserving all 2185
+  JP sectors. The former seconds-minus-four recipe set 113 seconds (6780
+  frames), before the JP chart's last beat at 6786, freezing result entry.
+  Assert `cutoff_seconds * 60 > first_beat + chart_frames` for every port.
+- XA route: Studio hook at `80035768` maps the stage's request to the track.
+- Sector-perfect XA transfer preserves source level and dynamics, not BAG2
+  loudness consistency. The 2026-10-26 investigation measured Hamm JP roughly
+  8.4 dB below the native USA-song median in RMS energy, Frida US about3.2 dB
+  below and within the native range. Cold-boot Heat/Hamm/Frida all used gain170
+  with master127 and identical SPU main/CD volumes; source coding/audio hashes
+  match exactly. Do not infer a volume-routing defect or apply a large uniform
+  boost without checking peaks. No volume correction was applied. Evidence:
+  `notes/song_volume_20261026/HANDOFF.md`.
+
+## 6. Stages
+
+- The stage overlay is BAG1 code relocated by `frida_stage_ovl`/`hamm_stage`.
+  Stage object layout (BAG1 -> BAG2): nodes +0x0C -> +0x20, **per-node
+  matrices +0x10 -> +0x24**, per-object matrices +0x14 -> +0x28, positions
+  +0x18 -> +0x2C, scales +0x1C -> +0x30, animation clips +0x70/+0x74 ->
+  +0xAC/+0xB0; node type +0xF0 -> +0xA0.
+- Pitfall found 2026-10-24: Hamm's stage passed +0x28 to the animation
+  applier, so Burger Dog's per-node animation rotated and moved whole
+  background objects. Native stage 233 passes +0x24. Verify any struct offset
+  against a native BAG2 stage that does the same thing.
+- Pitfall found 2026-10-24: relocation by reachability (`frida_reloc.analyse`
+  from DRAW/INIT) misses routines entered only through a function table built
+  at runtime (Hamm's hype-2 effects, `801E30B0..801E3B38`, called via `jalr`
+  on a stack table). They kept BAG1's frame step and stage pointer and crashed
+  the game at a leading score of 15000. List every `jalr` in a ported body and
+  add its possible targets as entries, then re-run the relocation with every
+  function start as an entry and diff (`notes/hamm_port/stage_hype_reloc_fix.py`).
+  Test every hype level: force a score in RAM if the input harness cannot
+  reach it, and say so in the evidence.
+- **Added-stage loader (2026-10-28, C):** `decomp/pinky/stage/added_stages.c` /
+  `tools/added_stages.py` replaced Hamm_Stage_Load with one data-driven loader for every
+  stage on host stage 0 (list entries: Debug marker, CPU identity, archive row, XA track,
+  14 host-table values). It is installed by the final relink at 8004F18C (vacated
+  CommandTableLong slot) with linked addresses; the Dance View wrapper's call 80038EE4 is
+  retargeted there. Added stages share the draw callback 801DB6B8, so the song route
+  (80038E80, four guarded instruction edits) reads g_AddedStageTrack 80052684 instead of
+  comparing callbacks. Add a new stage as one list entry plus its 14 values; keep the
+  executable free of new caves (none remain). Ring: 16 slots (`tools/pinky_studio.py`).
+- **Pitfall found 2026-10-28: code rows outside the Studio manifest are not relinked by
+  default.** The BSS relink (`tools/relayout.py`) walks the Studio components only. A native-id
+  port's appended rows (Pinky's overlays 124/126/140/142, stage 150) kept pre-relink BSS
+  addresses: her stage read the stage object through 8008A2C8 and took a bus error at
+  801E2A08 (black screen, no game frames), and the Kelly code in her overlays read and wrote
+  stale BSS that now overlaps the moved character tables. Register every such row in
+  `native_tables.CODE_ROWS`; compiled C linked at runtime addresses is kept as built
+  (`native_tables.linked_ranges`). `test_pinky_stage.test_code_rows_are_relinked` (port gate).
+- **Shared camera on every added stage (2026-10-28).** A stage built with `frida_camera.build()`
+  compiles `decomp/frida_stage/readable/camera.c` at its own block (`pinky_stage.camera_c`,
+  -D BAG1_CAMERA_STATE/EXTRA/SOLO_TICKS), points the director's `angle` at the C pose helper and
+  takes `bag1_camera_policy.score_limit_patches(stage, camera_base)`. Pitfalls: the intro hold
+  must be the intro path's own length (Pinky's is 135 frames, not 150); the actor-scale helper
+  must accept native ids up to the table capacity (32), not 18.
+- Added stages share host stage 0's tables; the loader hook installs the
+  overlay, chart, textures and camera when the stage marker or the CPU's
+  packed identity says so.
+- Stage scale: BAG1 1536 vs BAG2 1024 (`8005674C..54`).
+- Actor framing must preserve the native per-character normalization table at
+  `80052C7C`, used by `Actor_BindData` (`80029088`). The shared helper applies
+  rounded `132/85` to current and base XYZ scales once, guarded by all three
+  native base values. Only accepting current scale 85 left Hiro (92), Bi-O
+  (98) and other dancers small next to corrected dancers on both ports.
+  Process all four actor-pointer slots, including companions with native
+  overrides 47 (id 6) and 60 (id 14). Retain temporary attack scaling and
+  replay/reset behavior. Native vertical offsets must receive the same ratio:
+  adjust spawn Y, permanent Y and current Y together, inside the once-only
+  scale guard. Otherwise McLoad's -236 and H-Kong's -144 remain unscaled and
+  lift their enlarged models above the floor. Hamm's per-actor helper uses
+  reviewed zero padding 801DB4F0..801DB6AF, between existing animation thunks
+  and the active helper at 801DB6B8. `test_stage_actor_scale.py` executes the candidate's
+  Hamm helper with R3000 load/branch delays as part of the mandatory gate.
+  Frida imports the same header through the C workflow. Both ports' guarded
+  code edits are required; never change a frozen generator baseline for this.
+  Evidence: `notes/stage_scale_20261026/HANDOFF.md`.
+- Share presentation fixes, not just the raw relocated camera wrapper.
+  `decomp/frida_stage/readable/bag1_presentation.h` supplies the BAG1 actor
+  framing (132, anchors -784/+784) and native Ready/Go banners for zero-intro
+  charts. Frida compiles it through the C importer; Hamm's guarded pre-camera
+  hook compiles the same header via `tools/bag1_stage_presentation.py`.
+- **Attacks use BAG1's camera (user request 2026-10-29; supersedes the 2026-10-26 rule that
+  yielded to BAG2's attacker close-up).** BAG1's mode-2 director (BAG1 800179E4..80017A3C)
+  eases 1/8 per frame to its home two-shot, eye (0,752,4000) -> target (0,752,0), while either
+  side's record (BAG1 80068758 +6 / +0x1A, ported as EXTRA+0x46 / +0x5A) has bit 0x08 (attack)
+  or 0x80 (knocked down), then eases back. The shared `camera.c` sets bit 0x08 while BAG2's
+  attack owner byte 8005E525 is nonzero and keeps the director running; never write 8005E525.
+  Attacks during solo paths do not move the camera (as BAG1). Guard:
+  `test_ported_stage_guards.test_attacks_stay_with_the_bag1_director`.
+- **BAG1 intro (2026-10-29).** BAG1 (80019774) stretches stage path 0 over 300 ticks whatever its
+  frame count (with interpolation), blends 30 ticks to the home shot and holds it through
+  Ready/Go until the first beat. The old port played one path frame per tick and held the last
+  frame (Pinky's 135-frame path decoded past its end). Guard: `test_intro_ends_on_the_bag1_home_shot`.
+- **One camera source for every ported stage.** Frida (C import), Pinky (`pinky_stage.camera_c`)
+  and Hamm (`bag1_stage_presentation.hamm_camera`, in his director's dead event-handler range
+  801DDFC8..801DE9C0; his wrapper 801DB7B8 is now `j 801DDFC8`) all compile
+  `decomp/frida_stage/readable/camera.c`. Research: `notes/bag1_camera_research_20261029`
+  (summary in the Pinky porting log).
+- Ready/Go banners only before the first dance beat (flow step < 3): Fever Time restarts the XA
+  clock and reopened the banner window under "Fever Time!" and on results (2026-10-29).
+- Song level: added stages read their own track's volume byte (`Xa_ApplyTrackVolume` in C,
+  `decomp/game_flow/c_build/xa_volume.c`); BAG1 songs measure 4..8 dB below native, so their
+  bytes are raised (Pinky/Hamm 255). Frida keeps stage 0's byte (within the native range).
+- Campaign map: the native code reads records as table + index*4; added ids need a record and an
+  icon (Pinky: index 118 at 800485E8, diamond beside the burger). The blink read after the icon
+  bridge must be relinkable (lui outside the call's delay slot), or every map blinks node 0.
+- Hybrid score framing: `Bag1Camera_UpdateScoreView` at Frida801DBC04 /
+  Hamm801DC6E4 now caps camera-only lead at +/-6144 BAG1 score units
+  (2048 native points after the existing x3 conversion), before the >8192
+  winner close-up tier. Keep original ties/small leads, easing and solo
+  splines; BAG1's director owns attacks (above); native BAG2 owns Fever and results. Actual score/hype
+  values must remain untouched. `tools/bag1_camera_policy.py` records all
+  six guarded immediate edits per director, including three scheduled
+  negative tests in predecessor/delay paths. Never update just one test.
+  `test_stage_camera_policy.py` executes both candidate routines across
+  signed extreme leads and compares original behavior below the limit.
+  See `notes/hybrid_camera_20261026/HANDOFF.md`.
+- Shared solo-path floor clearance is in `bag1_camera_pose.h`. All eight
+  selectable BAG1 solo splines contain negative eye-Y samples; path15 reaches
+  -2548 before the dancer-relative offset, and went below Y=0 on BOTH ports.
+  FridaCamera_Angle and Hamm's shared pose helper at 801DB804 now limit only
+  rendered eye Y to at least128 before native LookAt. Keep private splines,
+  X/Z, target and roll intact. Native attack/result cameras bypass this
+  output boundary. Hamm's old angle entry801DF4BC jumps to the helper in
+  reviewed padding B804..B88F. B8B8 is LIVE hype state, written by draw-wrapper
+  801DB708 and read at801E224C/801E3034. Zero bytes do not establish free
+  code space: check references in the correct stage program and runtime data
+  writes. The linker bounds the camera code before B8B8 and the gate protects
+  its initial zero value. The mandatory gate executes both actual
+  candidate angle functions against every frame of all eight solo paths,
+  checks above-floor samples remain unchanged, and checks the Hamm hook.
+  Runtime proof: `notes/solo_camera_20261026/HANDOFF.md`.
+- Keep the two camera-table ABIs separate. `ported_camera_paths` in
+  `build_frida_stage.py` retains intro + 21 BAG1 dance paths at slots 0..21,
+  then uses native BAG2 paths at slots 22..27. Native result dispatch 8001525C
+  selects 24..26 and plays them at quarter speed. Filling these with BAG1's
+  final 240-frame dance path caused a 16-second wait after the result. The
+  native result paths are 60 frames, giving the usual four-second shot.
+- Stage-zero sound loading (800326F8) opens effects bank 0, then one random
+  announcer bank from 1 onward. Hamm's original bank 0 is a BAG1 announcer,
+  not effects. `stage_sound_bank` selects effects by ID and supplies Heat's
+  effects bank when none exists, followed by the complete native announcers.
+  A BAG1 announcer in bank 0 shadows the supposedly imported BAG2 voice.
+
+## 7. Select screen and menus
+
+The final row's objects 20, 21 and 23 remain reserved and locked regardless of
+save completion. Object 22 (screen position 23) is explicitly enabled by the
+user's 2026-10-25 request as Burger Dog, using Hamm's gameplay and costumes.
+CharacterSelect_LoadUnlocks clears only the three remaining reserved bits;
+IconGrid_Initialize supplies their locked tiles and skips them in cursor links.
+Frida/Hamm at objects 18/19 stay available. When
+implementing a future character in a reserved cell, enable only that finished
+character explicitly; never restore the old blanket 18..23 unlock mask.
+
+Use the C tables (`docs/C_SOURCE_WORKFLOW.md`): `python tools/ce_c.py build`.
+Name label: supplied TIM, preserved texel for texel; draw-scale it to match
+the roster's name height rather than displaying an authoring canvas at 1:1.
+Hamm's 176x50 source is drawn at 17/24 scale with its center retained, matching
+its 48 visible source rows to Hiro's 34. Big art and stage
+preview: row 43 package (`hamm_select.py`). Debug Stage Select ring: 15 slots,
+`StageRing_StageIds` in the C tables.
+
+The stage ring now ends with Frida (slot 12), Hamm (13), RANDOM (14).
+Left from Heat wraps through RANDOM, Hamm, Frida. Keep the inverse stage-to-slot
+table, both remembered-random initialization sites, cursor cycling/sound,
+confirmation flag and name comparison synchronized with slot 14. RANDOM's
+display-name id stays 12. Its row-43 modulo-14 helper directly samples slots
+0..13; the old skip-slot-12 remap must remain disabled. The mandatory
+presentation test covers these guarded instructions and both C tables.
+
+Frida's 2026-10-26 portrait framing is fitted to the user's fourth reference.
+For the 2087x3637 source, use viewport (439,26)..(1398,2419), stored as source
+fractions in tools/frida_assets/select_art.py, then resize to 152x240 and place
+at the top left. This gives about 158% horizontal scale relative to vertical.
+A full-figure height-fit with 150% width was compared in an overlay and rejected:
+it made her head/torso too small. Do not stack the old upper-body zoom or 8/5
+factor onto this viewport. Other characters retain their own policies.
+See notes/frida_portrait_20261026/HANDOFF.md.
+
+The stage cursor's ring index is at `80096F56`. `80096F59` is the currently
+previewed stage ID and changes randomly on RANDOM; it must not be used to
+assert that the added slot is selected. Confirm the installed stage callback
+and XA track after loading, not only the cursor or selected character.
+
+VS side portraits require proper dedicated art. Heat is only a large-select
+fallback. Frida/Hamm currently use the native Japanese-style text loading
+presentation in VS: names, VS and NOW LOADING, without portrait panels or
+campaign map. The guarded Main helper at 800483AC changes presentation only;
+the real game type, CPU control and result rules stay intact. Native pairs
+retain their side-portrait screen.
+
+One-player campaign loading must retain the route map. Its sprite rectangle
+table has **19 four-byte records**, not fourteen: 14 icons followed by five
+route connectors (indices 14..18). The original resident table at 800569FC
+already contains Frida's spare-cell rectangle (216,21,35,21). Scene_LoadStep's
+pointer pair is at 80034704/08. An earlier relocation to 8002DA34 copied only
+the icons; connector reads then consumed the following executable code and
+drew long corrupt streaks for every one-player character. Use the complete
+native table; never treat an icon-only copy as the complete map ABI. The
+candidate regression in test_ported_presentation.py resolves the actual
+pointer and checks all nineteen records. Cold-boot actual ONE PLAYER from
+the title menu after changing loaders or loading-screen presentation.
+
+The 2026-10-25 runtime check found another independent absolute pointer at
+80034868/6C: the icon-height byte lookup must target 800569FF (native table+3).
+The prior fix restored only the main pointer, leaving this one at 8002DA37,
+which now contains executable bytes and produced vertically stretched icons.
+Both pointer pairs are now guarded Studio edits and covered by the mandatory
+candidate test. Connector-height lookup 80034BB0/B4 already targets 800569FF.
+
+Options headings use the exact retail Options CLUT with neutral RGB 128
+modulation. Its solid outline is index 9 and fill is index 15. Reusing the
+character-select outline index 5 changes the visible color even with the same
+CLUT. The native OPTION MODE packet is x=48, y=27, 220x25; its visible artwork
+is 208x20. Lettering Studio's Options preset calibrates fixed glyph metrics
+against that artwork, rasterizes the thin outline at final size, and allows
+each word its natural width. Do not stretch short titles to a common width.
+Reviewed TIMs live in tools/assets/options/retail/. Preserve frozen generator
+baselines and import revisions through guarded Studio edits.
+
+The native Game Flow mirror check also compares engine IDs, after selection
+has converted ports into Heat plus a costume. Its load at 800963E4 now calls
+Main 8002DB10, which excludes id-0 costumes >=2 from native Heat matching.
+It preserves native costumes 0/1 and the original delay-slot register value.
+Selection_ApplyMirrorCostume uses visual object groups, bounds the native
+18-entry table, and groups Burger Dog with its Hamm gameplay alias. New ports
+must audit BOTH the select and campaign mirror paths. The mandatory gate runs
+test_visual_identity.py against actual candidate instructions with R3000 load
+and branch delays. Also cold-boot Heat versus each port in both orientations,
+and a native Heat mirror as a control.
+
+DEBUG > STAGE SELECT uses CE_DebugSelect_Update at 800A8C00 in CE Select Assets
+and Hooks. Controller 1 chooses P1, then P2, then a stage. P2 Triangle restores
+P1 control; stage Triangle also reopens P1. Both portraits use native VS layout,
+but match gameplay remains one human versus CPU. Marker 3 preserves the chosen
+CPU at GameFlow initialization by skipping campaign assignment, and explicit
+stage selection must override either fighter's own-stage helper. Debug exposes
+all stage bits, including Robo-Z's otherwise restricted stage. Test backtracking,
+both identity orientations, native mirrors, and an unrelated stage. Never infer
+campaign compatibility from this separate debug route.
+
+Burger Dog's row-43 assets and initial setup/identity helpers are allocated by
+tools/burger_select.py. The guarded resident setup hook and Select Extension
+identity hook enter those helpers before the existing Hamm paths. The supplied
+no-CLUT name TIM retains its pixels and uses the native name-sheet palette.
+The independent name descriptor is at 800A2DC0, outside the 24 portrait records.
+Burger Dog's 144x27 source name is drawn in Hustle Kong's 177x48 name box,
+centered at the same name-label anchor. Source UVs and pixels stay unchanged;
+the same scale animation applies to the target box on either player side.
+This is a select-screen addition and gameplay alias, not a completed model port;
+do not register it as a new independent port in bag1_ports.json.
+
+The C importer pins both reviewed Hamm XA helper versions, including the entire
+Dance View route/stage wrapper from notes/hamm_port/dance_view_fix.py. Do not
+replace its baseline or allow arbitrary Xa_Play edits when syncing newer C.
+
+## 8. Studio workflow for a new port
+
+1. Generators produce assets and the initial overlay; build the candidate.
+2. `python tools/ce_ghidra.py expand` adds components for new DBI blocks
+   (new archive rows need an `overlay_identity` mapping first).
+3. Run `BAG2CE_Setup` from the registered scripts directory
+   (`C:\Users\NinSe\ghidra_scripts\BAG2CE_Setup.java`) to import them.
+4. Apply guarded edits (scripts like `notes/hamm_port/fixes_20261024.py`,
+   `tools/hamm_burger.py`). The patch endpoint rejects touching ranges: merge
+   adjacent changes. Saving can return PROGRAM_BUSY right after a disassembly;
+   retry.
+5. `BAG2CE_BuildCandidate` (or `python tools/ce_c.py build` for C) exports and
+   builds. Programs that share a baseline (costume copies) need the same edits.
+
+## 9. Testing checklist (cold boot, persistent card, no save states)
+
+2026-10-28 shared allocation update: the recovered 68-byte campaign route backup
+now resides at Main 8004F41C in the vacated CharDanceBytes slot. It must not be
+placed at 8004F190: AddedStage_Load owns 8004F18C..8004F24B. The remapping helper
+uses 8004EDCC..8004EFA7 and HUD name records use 8004F00C..8004F18B. See
+`notes/controller_remap_players_20261028/HANDOFF.md` for the candidate tests.
+The Main selection shim's jump at 8003FA5C to 800A2124 belongs to Select
+Extension, returning to 8003FA64. `relayout.MAIN_OVERLAY_ENTRIES` records that
+ownership. Following the same target in CE Options Menus propagates a stale
+Main global base into unrelated compiled C and corrupts its member offsets.
+
+- Select: both costumes from both buttons, P1 and P2; name, art, profile.
+- Ordinary title-menu ONE PLAYER: native and added characters, route map,
+  connector lines, stage number, names, NOW LOADING and transition to gameplay.
+  This is separate from Debug Stage Select, which skips the campaign map.
+- Fight as the character and against the CPU character (Debug Stage Select
+  stage slot, or the route value), on its stage and on a native stage.
+- **Player 1 plays as CPU at difficulty 80 (user rule, 2026-10-28; first 40, raised to 80 so
+  the ported character performs well enough to reach Fever).** When
+  testing a ported character, make P1 CPU-controlled and set `g_CpuLevel`
+  (0x8005FB51) to 80, at linked addresses (`relayout.linked`). Not
+  `g_MatchSide` +0x2A: that is `result_kind`, not a CPU flag.
+  Harness: `notes/pinky_port/runtime/moves/pinky_moves.py --cpu 80` (demo control
+  during the dance via g_GameType 0, 1P restored two beats before the end).
+- Attack: launch with R1 and watch both a landed hit and a dodge/counter.
+- Stage: animations, objects staying in place, every hype level, intro camera.
+- Character movement: sample +14B8/+14C0 permanent anchor against +1524/+152C
+  spawn anchor on BOTH sides through ordinary moves, 4/8-beat finishers,
+  looping/clip changes, attack and recovery. Positions +810/+818 may move with
+  the local dance. Staying inside the viewport is not sufficient. Reuse the
+  real-input/anchor harness in notes/hamm_movement_20261024/. Record exercised
+  clip IDs and anchor ranges, both costumes and a native character control.
+  Full-match score/result tests alone do not cover this.
+- Scores high enough for every threshold (hype 1/2, Fever) at least once.
+- Song: first note on the beat, the end of the chart, the duration table.
+- Finish the match, not only its last scored beat. Observe YOU WIN / YOU LOSE,
+  music stop, the result camera releasing its wait flag, and automatic return
+  or the correct next mode. Record time from result to transition. Test both
+  new ports after changing a shared asset builder. Never report a full pass
+  from a harness that stops at the final beat.
+- Load delays: generated MIPS must not read a loaded register in the next
+  instruction; DuckStation emulates the delay slot.
+- Other modes: Practice (bar-timed input, points rise), Dance View (program a
+  route with the pad: the dancer must leave clip 71 and play its own stage and
+  song), DEBUG > ENDING VIEWER (credits-only ending through to the title).
+- Record what was not tested.

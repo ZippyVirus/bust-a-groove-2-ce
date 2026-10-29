@@ -1,0 +1,243 @@
+Let me analyze this function at 0x80022578 carefully.
+
+First, let me trace through the instructions:
+
+```
+80022578  addiu   sp, sp, -0x20        ; sp -= 0x20 (allocate 0x20 bytes of stack)
+8002257C  sw      s1, 0x14(sp)         ; save s1
+80022580  move    s1, a1               ; s1 = a1 (second argument)
+80022584  sw      s0, 0x10(sp)         ; save s0
+80022588  move    s0, a0               ; s0 = a0 (first argument)
+8002258C  beqz    s0, 0x800225e8       ; if s0 == 0, jump to 0x800225e8
+80022590  sw      ra, 0x18(sp)         ; [delay slot] save ra
+80022594  jal     0x8001eef8           ; call FUN_8001EEF8 (a0 = s0, a1 = s1)
+80022598  sw      s1, 0x28(s0)         ; [delay slot] *(s0 + 0x28) = s1
+8002259C  lw      v1, 0x28(s0)         ; v1 = *(s0 + 0x28)  (= s1, just stored)
+800225A0  lw      v0, 0x18(s0)         ; v0 = *(s0 + 0x18)
+800225A4  nop
+800225A8  sw      v0, 0x14(v1)         ; *(v1 + 0x14) = v0   i.e. *(s1 + 0x14) = *(s0 + 0x18)
+800225AC  lw      a0, 0x28(s0)         ; a0 = *(s0 + 0x28) (= s1)
+800225B0  lw      v0, 0x1c(s0)         ; v0 = *(s0 + 0x1c)
+800225B4  nop
+800225B8  sw      v0, 0x18(a0)         ; *(a0 + 0x18) = v0   i.e. *(s1 + 0x18) = *(s0 + 0x1c)
+800225BC  lw      v1, 0x28(s0)         ; v1 = *(s0 + 0x28) (= s1)
+800225C0  lw      v0, 0x20(s0)         ; v0 = *(s0 + 0x20)
+800225C4  nop
+800225C8  sw      v0, 0x1c(v1)         ; *(v1 + 0x1c) = v0   i.e. *(s1 + 0x1c) = *(s0 + 0x20)
+800225CC  lw      a0, 0x94(s0)         ; a0 = *(s0 + 0x94)
+800225D0  jal     0x80022578           ; call self (recursive!) with a0 = *(s0+0x94), a1 = s1+0x20
+800225D4  addiu   a1, s1, 0x20         ; [delay slot] a1 = s1 + 0x20
+800225D8  lw      a0, 0x98(s0)         ; a0 = *(s0 + 0x98)
+800225DC  jal     0x80022578           ; call self (recursive!) with a0 = *(s0+0x98), a1 = v0 (return from previous)
+800225E0  move    a1, v0               ; [delay slot] a1 = v0 (return value from previous call)
+800225E4  move    s1, v0               ; s1 = v0 (return value from second recursive call)
+800225E8  move    v0, s1               ; v0 = s1 (return value)
+800225EC  lw      ra, 0x18(sp)         ; restore ra
+800225F0  lw      s1, 0x14(sp)         ; restore s1
+800225F4  lw      s0, 0x10(sp)         ; restore s0
+800225F8  jr      ra                   ; return
+800225FC  addiu   sp, sp, 0x20         ; [delay slot] sp += 0x20
+```
+
+Wait, let me re-examine the recursion. The function calls itself at 0x80022578.
+
+First recursive call:
+- a0 = *(s0 + 0x94)  (loaded at 0x800225CC)
+- a1 = s1 + 0x20  (loaded in delay slot of jal at 0x800225D4)
+
+Second recursive call:
+- a0 = *(s0 + 0x98)  (loaded at 0x800225D8)
+- a1 = v0  (the return value from the first recursive call, set in delay slot at 0x800225E0)
+
+After the second recursive call:
+- s1 = v0 (the return value from the second recursive call)
+- Then at 0x800225E8: v0 = s1
+
+So the return value is the return value of the second recursive call.
+
+Now let me think about what this function does:
+
+1. It takes two arguments: a0 (a pointer to a node) and a1 (a pointer to a target/destination structure)
+2. If a0 is NULL, it returns a1
+3. Otherwise:
+   - Calls FUN_8001EEF8(a0, a1) - some initialization/setup function
+   - Stores a1 at offset 0x28 of the node (a0 + 0x28 = a1) - this looks like a "parent" or "next" pointer
+   - Copies fields from the node to a1:
+     - a1[0x14] = node[0x18]
+     - a1[0x18] = node[0x1c]
+     - a1[0x1c] = node[0x20]
+   - Recursively processes node[0x94] with target = a1 + 0x20
+   - Recursively processes node[0x98] with target = return value of first recursion
+   - Returns the return value of the second recursion
+
+Wait, let me re-read the recursion more carefully.
+
+First recursive call:
+- a0 = *(s0 + 0x94)
+- a1 = s1 + 0x20
+
+Second recursive call:
+- a0 = *(s0 + 0x98)
+- a1 = v0 (return from first recursive call)
+
+After second call:
+- s1 = v0 (return from second recursive call)
+
+Then v0 = s1
+
+So the function returns the return value of the second recursive call.
+
+This looks like a tree traversal / linking function. The project notes say:
+"Slots = nodes of the first two roots in load order (`0x80022578`). Recovered for all 36 overlays by emulating"
+
+So this function is used to build a linked list of "slots" from the first two roots of a model. The offsets 0x94 and 0x98 are likely the two child pointers (first two roots), and 0x28 is the "next" pointer in the linked list.
+
+Let me think about the structure:
+- Node structure (a0):
+  - +0x18: some field (copied to target +0x14)
+  - +0x1c: some field (copied to target +0x18)
+  - +0x20: some field (copied to target +0x1c)
+  - +0x28: "next" pointer (set to a1)
+  - +0x94: first child/root pointer
+  - +0x98: second child/root pointer
+
+- Target/Slot structure (a1):
+  - +0x14: copied from node+0x18
+  - +0x18: copied from node+0x1c
+  - +0x1c: copied from node+0x20
+  - +0x20: points to next slot in list (for first child)
+
+Wait, actually let me re-read. The target is a1. After the call to FUN_8001EEF8, we store a1 at node+0x28. Then we copy fields from node to a1.
+
+Then for the first child (node+0x94), the target is a1+0x20. So the slot structure has:
+- +0x14, +0x18, +0x1c: data fields
+- +0x20: pointer to next slot (or the slot for the first child)
+
+Hmm, actually let me reconsider. The recursive call passes a1+0x20 as the target for the first child. And the return value of that call is used as the target for the second child. This is building a linked list!
+
+The pattern is:
+1. Create a slot for the current node at position a1
+2. Recursively build the list for child 1 (node+0x94), starting at a1+0x20
+3. The return value of step 2 is the end of the list for child 1
+4. Recursively build the list for child 2 (node+0x98), starting at the end of child 1's list
+5. Return the end of the combined list
+
+This is a depth-first traversal that builds a linked list of slots.
+
+Let me also check: the call to FUN_8001EEF8 - what arguments does it get? At the time of the jal:
+- a0 = s0 (the node pointer)
+- a1 = s1 (the target pointer)
+
+So FUN_8001EEF8(node, target) is called. This might be initializing the slot structure.
+
+Now let me look at the store in the delay slot of the jal:
+```
+80022594  jal     0x8001eef8
+80022598  sw      s1, 0x28(s0)         ; node->field_0x28 = target
+```
+
+So the node's field at 0x28 is set to the target. This could be a "parent" pointer or a "slot" pointer back-reference.
+
+Let me also note: the function saves ra at 0x80022590 (in the delay slot of beqz). This is because the function makes recursive calls (jal), so it needs to preserve ra. But if s0 is NULL (the beqz is taken), ra is still saved and restored. Wait, actually let me re-check:
+
+```
+8002258C  beqz    s0, 0x800225e8       ; if s0 == 0, jump to 0x800225e8
+80022590  sw      ra, 0x18(sp)         ; [delay slot] save ra
+```
+
+If s0 is 0, the branch is taken, but the delay slot still executes, so ra IS saved. Then at 0x80025e8:
+```
+800225E8  move    v0, s1               ; v0 = s1 (= a1, the original second argument)
+800225EC  lw      ra, 0x18(sp)         ; restore ra
+```
+
+So even in the NULL case, ra is saved and restored. Good.
+
+Now let me write the C pseudocode:
+
+```c
+// a0 = node (pointer to a model node)
+// a1 = slot_target (pointer to the slot structure to fill)
+// Returns: pointer to the last slot in the linked list (or a1 if node is NULL)
+
+void* build_slot_list(void* node, void* slot_target) {
+    if (node == NULL) {
+        return slot_target;
+    }
+    
+    // Initialize the slot (FUN_8001EEF8)
+    FUN_8001EEF8(node, slot_target);
+    
+    // Store back-reference: node->slot = slot_target
+    node->field_0x28 = slot_target;
+    
+    // Copy data from node to slot
+    slot_target->field_0x14 = node->field_0x18;
+    slot_target->field_0x18 = node->field_0x1c;
+    slot_target->field_0x1c = node->field_0x20;
+    
+    // Recursively build slot list for first child
+    void* list_end = build_slot_list(node->child_0, slot_target + 0x20);
+    
+    // Recursively build slot list for second child, continuing from where first child's list ended
+    list_end = build_slot_list(node->child_1, list_end);
+    
+    return list_end;
+}
+```
+
+Wait, I need to be more careful about the pointer arithmetic. a1 is a byte pointer, so a1 + 0x20 means byte offset 0x20. Let me think about whether these are byte offsets or word offsets. In MIPS, all loads/stores use byte addresses, so these are byte offsets.
+
+Let me also reconsider the structure. The target slot has:
+- +0x14: data (from node+0x18)
+- +0x18: data (from node+0x1c)
+- +0x1c: data (from node+0x20)
+- +0x20: next slot pointer (or the target for the first child's slot)
+
+And the node has:
+- +0x18: data field
+- +0x1c: data field
+- +0x20: data field
+- +0x28: back-reference to slot (or "parent" pointer)
+- +0x94: first child pointer
+- +0x98: second child pointer
+
+This matches the project note: "Slots = nodes of the first two roots in load order"
+
+The function is traversing the model tree and building a flat linked list of slot entries.
+
+Let me also think about what FUN_8001EEF8 might do. It's called with (node, target). It might be zeroing out the target structure, or setting up some fields that aren't explicitly set here.
+
+Now for the globals: this function doesn't directly access any globals. It only works with the pointers passed as arguments. Let me double-check... No, there are no lui instructions, no direct memory accesses to fixed addresses. All memory accesses are through the pointers a0 and a1 (s0 and s1).
+
+So the globals list is empty.
+
+Functions called:
+1. FUN_8001EEF8(node, target) - initialization of slot
+2. Self-recursive call (0x80022578) - twice
+
+Let me finalize my analysis and write the response.
+
+Actually, wait. Let me re-examine the recursion return value tracing more carefully.
+
+```
+800225CC  lw      a0, 0x94(s0)         ; a0 = node->child_0
+800225D0  jal     0x80022578           ; v0 = build_slot_list(node->child_0, ???)
+800225D4  addiu   a1, s1, 0x20         ; [delay slot] a1 = target + 0x20
+800225D8  lw      a0, 0x98(s0)         ; a0 = node->child_1
+800225DC  jal     0x80022578           ; v0 = build_slot_list(node->child_1, ???)
+800225E0  move    a1, v0               ; [delay slot] a1 = v0 (return from first recursion)
+800225E4  move    s1, v0               ; s1 = v0 (return from second recursion)
+800225E8  move    v0, s1               ; v0 = s1
+```
+
+So:
+- First recursive call: build_slot_list(node->child_0, target + 0x20) → returns some pointer R1
+- Second recursive call: build_slot_list(node->child_1, R1) → returns some pointer R2
+- Final return: R2
+
+This confirms the linked list building pattern. The first child's list starts at target+0x20, and the second child's list starts where the first child's list ended.
+
+This is a depth-first (pre-order) traversal that builds a linked list.
+
+Let me write the final C code now.

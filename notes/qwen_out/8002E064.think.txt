@@ -1,0 +1,862 @@
+Let me analyze this function carefully.
+
+First, let me understand the stack frame:
+- sp is decremented by 0x58 (88 bytes)
+- The function reads from the stack at offsets 0x68, 0x70, 0x74, 0x78, 0x7c, 0x80, 0x84, 0x88 - these are all above the current sp, meaning they're in the caller's frame or passed as arguments via the stack.
+
+Wait, let me re-read. The function does `addiu sp, sp, -0x58` first. So the new sp is at the original sp - 0x58. Then it reads from `0x7c(sp)`, `0x80(sp)`, `0x68(sp)`, `0x6c(sp)`, `0x70(sp)`, `0x74(sp)`, `0x78(sp)`, `0x84(sp)`, `0x88(sp)`.
+
+Since sp was decremented by 0x58, these offsets are all above the new sp. Let me compute:
+- 0x7c(sp) = original_sp - 0x58 + 0x7c = original_sp + 0x24
+- 0x80(sp) = original_sp + 0x28
+- 0x68(sp) = original_sp + 0x10
+- 0x6c(sp) = original_sp + 0x14
+- 0x70(sp) = original_sp + 0x18
+- 0x74(sp) = original_sp + 0x1C
+- 0x78(sp) = original_sp + 0x20
+- 0x84(sp) = original_sp + 0x2C
+- 0x88(sp) = original_sp + 0x30
+
+So these are stack arguments passed by the caller. In MIPS calling convention, arguments beyond a0-a3 are passed on the stack. So the function takes 4 register arguments (a0, a1, a2, a3) and then stack arguments.
+
+Let me map the stack arguments:
+- 0x68(sp) = original_sp + 0x10 → stack_arg[0] (first stack arg)
+- 0x6c(sp) = original_sp + 0x14 → stack_arg[1]
+- 0x70(sp) = original_sp + 0x18 → stack_arg[2]
+- 0x74(sp) = original_sp + 0x1C → stack_arg[3]
+- 0x78(sp) = original_sp + 0x20 → stack_arg[4]
+- 0x7c(sp) = original_sp + 0x24 → stack_arg[5]
+- 0x80(sp) = original_sp + 0x28 → stack_arg[6]
+- 0x84(sp) = original_sp + 0x2C → stack_arg[7]
+- 0x88(sp) = original_sp + 0x30 → stack_arg[8]
+
+Wait, actually in MIPS, the calling convention is that a0-a3 hold the first 4 arguments, and additional arguments are on the stack. The stack arguments start at the original sp (before the callee's prologue). So:
+- stack_arg[0] at original_sp + 0x00
+- stack_arg[1] at original_sp + 0x04
+- etc.
+
+But wait, the offsets I computed:
+- 0x68(sp_new) = sp_new + 0x68 = (sp_orig - 0x58) + 0x68 = sp_orig + 0x10
+
+So these are at sp_orig + 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30.
+
+These would be stack arguments 4, 5, 6, 7, 8, 9, 10, 11, 12 (0-indexed from 4, since a0-a3 are the first 4).
+
+Actually, let me reconsider. In the MIPS O32 ABI, stack arguments are pushed by the caller. The first stack argument is at $sp (the value before the callee's prologue). So:
+- stack_arg[0] at sp_orig + 0x00
+- stack_arg[1] at sp_orig + 0x04
+- stack_arg[2] at sp_orig + 0x08
+- stack_arg[3] at sp_orig + 0x0C
+- stack_arg[4] at sp_orig + 0x10
+- stack_arg[5] at sp_orig + 0x14
+- stack_arg[6] at sp_orig + 0x18
+- stack_arg[7] at sp_orig + 0x1C
+- stack_arg[8] at sp_orig + 0x20
+- stack_arg[9] at sp_orig + 0x24
+- stack_arg[10] at sp_orig + 0x28
+- stack_arg[11] at sp_orig + 0x2C
+- stack_arg[12] at sp_orig + 0x30
+
+So:
+- s4 = lhu from stack_arg[4] (sp_orig + 0x10) - 16-bit unsigned
+- s0 = lw from stack_arg[6] (sp_orig + 0x18) - 32-bit
+- s1 = lbu from stack_arg[2] (sp_orig + 0x08) - 8-bit unsigned
+- s2 = lbu from stack_arg[3] (sp_orig + 0x0C) - 8-bit unsigned
+- v0 = lhu from stack_arg[5] (sp_orig + 0x14) - 16-bit unsigned (loaded into v0 but not used as return yet)
+- s7 = lh from stack_arg[7] (sp_orig + 0x1C) - 16-bit signed
+- fp = lh from stack_arg[8] (sp_orig + 0x20) - 16-bit signed
+- v0 (from 0x84) = lw from stack_arg[11] (sp_orig + 0x2C) - 32-bit
+- v0 (from 0x88) = lw from stack_arg[12] (sp_orig + 0x30) - 32-bit
+
+And register arguments:
+- a0: masked with 0xff (8-bit)
+- a1: masked with 0xff (8-bit)
+- a2: masked with 0xff (8-bit)
+- a3: moved to a0 before the call
+
+Now let me trace the function:
+
+1. Prologue: save registers, load arguments from stack
+2. a0 is masked to 8 bits, saved to 0x20(sp)
+3. a1 is masked to 8 bits, saved to 0x24(sp)
+4. a2 is masked to 8 bits, saved to 0x28(sp)
+5. a3 is moved to a0 (for the call)
+6. a1 = sp + 0x10 (pointer to stack buffer)
+7. a2 = sp + 0x18 (pointer to stack buffer)
+8. a3 = sp + 0x1c (pointer to stack buffer)
+9. Call 0x800460ac with a0=a3_orig, a1=sp+0x10, a2=sp+0x18, a3=sp+0x1c
+10. v0 (return) is saved to 0x2c(sp) and s3
+
+Then there's a check:
+- v0 = s3 - 0x60
+- sltiu v0, v0, 0x1000 → is (s3 - 0x60) < 0x1000?
+- If not (i.e., s3 - 0x60 >= 0x1000), branch to 0x8002e2b4 (epilogue)
+- If yes, continue
+- Load v0 from 0x1c(sp) (this is the 3rd word of the buffer at sp+0x10, i.e., the value written by the call at offset +0x0C)
+- bltz v0 → if negative, branch to epilogue
+- Otherwise continue
+
+So the call to 0x800460ac returns a pointer (s3), and the buffer at sp+0x10 contains results. The check is:
+- s3 - 0x60 < 0x1000 (unsigned) → s3 is in range [0x60, 0x105F] approximately
+- The 4th word (offset 0x0C) of the buffer is >= 0
+
+Wait, let me re-read. 0x1c(sp) is sp + 0x1C. The buffer starts at sp + 0x10. So 0x1c(sp) is buffer + 0x0C, which is the 4th 32-bit word (index 3).
+
+Actually wait, let me re-check. The call is made with:
+- a0 = a3 (original a3)
+- a1 = sp + 0x10
+- a2 = sp + 0x18
+- a3 = sp + 0x1C
+
+So the function at 0x800460ac takes (a3_orig, &buf1, &buf2, &buf3) where:
+- buf1 is at sp+0x10 (4 bytes)
+- buf2 is at sp+0x14 (4 bytes)
+- buf3 is at sp+0x18 (4 bytes)
+- And sp+0x1C is the 4th word
+
+Wait, a2 = sp + 0x18 and a3 = sp + 0x1C. So the three pointers are to sp+0x10, sp+0x18, sp+0x1C.
+
+Hmm, let me re-read the code more carefully:
+
+```
+8002E088  move    a0, a3          ; a0 = original a3
+8002E0A0  addiu   a1, sp, 0x10   ; a1 = sp + 0x10
+8002E0B4  addiu   a2, sp, 0x18   ; a2 = sp + 0x18
+8002E0C0  addiu   a3, sp, 0x1c   ; a3 = sp + 0x1C
+8002E0D4  jal     0x800460ac
+```
+
+So the call is: FUN_800460ac(a3_orig, sp+0x10, sp+0x18, sp+0x1C)
+
+The return value v0 is stored to 0x2c(sp) and s3.
+
+Then:
+```
+8002E0E0  addiu   v0, s3, -0x60    ; v0 = s3 - 0x60
+8002E0E4  sltiu   v0, v0, 0x1000   ; v0 = (s3 - 0x60) < 0x1000 (unsigned)
+8002E0E8  beqz    v0, 0x8002e2b4   ; if NOT less than 0x1000, exit
+8002E0F0  lw      v0, 0x1c(sp)    ; load 4th word of buffer
+8002E0F8  bltz    v0, 0x8002e2b4  ; if negative, exit
+```
+
+So the condition to continue is: (s3 - 0x60) < 0x1000 unsigned AND buffer[3] >= 0.
+
+(s3 - 0x60) < 0x1000 unsigned means s3 is in the range [0x60, 0x105F] (if s3 >= 0x60) or s3 is very large (if s3 < 0x60, then s3 - 0x60 wraps around to a large number, which would be >= 0x1000, so it would fail). Actually, sltiu is unsigned comparison. So (s3 - 0x60) as unsigned < 0x1000 means s3 - 0x60 is in [0, 0xFFF], i.e., s3 is in [0x60, 0x105F].
+
+This looks like it's checking that the returned pointer is a valid small index (64 to 4191), which could be an index into a table where each entry is 0x60 bytes (96 bytes). Or it could be checking that the value is a reasonable object ID.
+
+Actually, looking at the notes: "at `0x80052E10`, links them through the ordering-table pointer at `0x8006EE88`" and "the normal packet allocator at `0x80052E10`". So 0x80052E10 is a linked list head for some kind of packet/object allocator.
+
+Now, if we continue:
+```
+8002E0FC  sll     v1, s3, 1       ; v1 = s3 * 2
+8002E100  addu    v1, v1, s3      ; v1 = s3 * 3
+8002E104  lui     a0, 0x8007
+8002E108  lw      v0, -0x117c(a0) ; = 0x8006EE84, v0 = *(0x8006EE84)
+8002E10C  sll     v1, v1, 15      ; v1 = s3 * 3 * 32768 = s3 * 98304
+8002E110  div     v1, v0          ; v1 = (s3 * 98304) / v0
+8002E114  mflo    v1              ; v1 = quotient
+```
+
+So v1 = (s3 * 3 * 32768) / *(0x8006EE84). This is computing s3 * 3 * 32768 / some_value. If *(0x8006EE84) is, say, 32768 (0x8000), then v1 = s3 * 3. If it's 16384 (0x4000), then v1 = s3 * 6.
+
+The division by a global at 0x8006EE84 (which from the notes is related to the ordering table) suggests this is a scaling factor.
+
+```
+8002E118  bnez    v0, 0x8002e124  ; if divisor != 0, continue
+8002E120  break                  ; else trap (division by zero guard)
+```
+
+Then:
+```
+8002E124  mult    s7, s0         ; s7 * s0 (32x32 → 64)
+8002E128  lui     v0, 0x6666
+8002E130  mflo    a0             ; a0 = low 32 bits of s7*s0
+8002E134  ori     v0, v0, 0x6667 ; v0 = 0x66666667
+8002E138  sll     a0, a0, 5     ; a0 = (s7*s0) * 32
+8002E13C  mult    a0, v0        ; a0 = (s7*s0*32) * 0x66666667
+8002E140  sra     a0, a0, 31    ; a0 = sign correction (arithmetic shift)
+8002E144  sra     v0, v0, 1     ; v0 = 0x66666667 >> 1 = 0x33333333 (wait, sra is arithmetic)
+```
+
+Wait, let me re-think. This is a division by 3 using the magic number 0x66666667.
+
+The standard "divide by 3" trick:
+- Multiply by 0xAAAAAAAB (for signed 32-bit)
+- Or multiply by 0x55555556 (for unsigned)
+
+But 0x66666667 is used for division by 3 in a different way. Actually, let me think about this differently.
+
+The code is:
+```
+mult    s7, s0          ; 64-bit product of s7 * s0
+mflo    a0              ; a0 = low 32 bits of product
+sll     a0, a0, 5      ; a0 = product_low * 32
+mult    a0, 0x66666667 ; 64-bit product of (product_low * 32) * 0x66666667
+sra     a0, a0, 31     ; a0 = sign of the 64-bit result (bit 63)
+mfhi    v0              ; v0 = high 32 bits of (product_low * 32 * 0x66666667)
+sra     v0, v0, 1      ; v0 = high >> 1 (arithmetic)
+subu    v0, v0, a0     ; v0 = (high >> 1) - sign
+sll     v0, v0, 8      ; v0 = ((high >> 1) - sign) * 256
+```
+
+Hmm, this is getting complex. Let me think about what the overall computation is.
+
+We have s7 * s0, and we want to divide by something. The magic number 0x66666667 = 17179869183.
+
+Actually, 1/3 in fixed point: 0x66666667 / 0x100000000 ≈ 0.33333... So 0x66666667 is the magic multiplier for division by 3 (for 32-bit values, you multiply by 0x66666667 and shift right by 32, but with correction).
+
+Wait, let me reconsider. The standard approach for dividing a 32-bit number by 3:
+- For unsigned: multiply by 0x55555556, take upper 32 bits, add 1
+- For signed: multiply by 0xAAAAAAAB, take upper 32 bits, adjust
+
+But 0x66666667 is different. Let me compute: 0x66666667 * 3 = 0x19999999D ≈ 3 * 0x66666667 = 17179869183 * 3 = 51539607549. And 2^32 = 4294967296. So 0x66666667 * 3 / 2^32 ≈ 1.2.
+
+Hmm, that doesn't seem right for division by 3.
+
+Wait, let me reconsider the whole sequence:
+```
+mult    s7, s0          ; LO,HI = s7 * s0
+mflo    a0              ; a0 = LO = (s7*s0) & 0xFFFFFFFF
+sll     a0, a0, 5      ; a0 = LO * 32 (shifts out 5 bits)
+mult    a0, 0x66666667 ; LO2,HI2 = (LO*32) * 0x66666667
+sra     a0, a0, 31     ; a0 = sign bit of LO2 (i.e., bit 63 of the 64-bit product)
+mfhi    v0              ; v0 = HI2 = upper 32 bits of (LO*32) * 0x66666667
+sra     v0, v0, 1      ; v0 = HI2 >> 1 (arithmetic)
+subu    v0, v0, a0     ; v0 = (HI2 >> 1) - sign
+sll     v0, v0, 8      ; v0 = ((HI2 >> 1) - sign) << 8
+```
+
+So the result is: ((HI2 >> 1) - sign) << 8, where HI2 = upper 32 bits of (LO_of_s7*s0 * 32) * 0x66666667.
+
+Let me simplify. Let P = s7 * s0 (full 64-bit). LO = P mod 2^32.
+
+a0 = LO * 32 = LO << 5
+Then (LO << 5) * 0x66666667. The upper 32 bits of this product...
+
+Actually, I think this is computing (s7 * s0) / 3, but using the low 32 bits only (since mflo is used). Let me verify with a simple example.
+
+If s7 = 1, s0 = 3: P = 3, LO = 3.
+a0 = 3 * 32 = 96
+96 * 0x66666667 = 96 * 17179869183 = 1649267441568
+In hex: 96 = 0x60, 0x60 * 0x66666667 = 0x3999999C40 (let me compute: 0x66666667 * 0x60 = 0x66666667 * 6 * 16 = 0x2999999C4 * 16 = 0x3999999C40)
+Upper 32 bits = 0x3999999C
+sign = 0
+result = (0x3999999C >> 1) << 8 = 0x1CCCCE6 << 8 = 0x1CCCCE600
+
+That's way too big for 3/3 = 1. So this isn't simply dividing by 3.
+
+Let me reconsider. Maybe it's dividing by 3 and then the result is further divided by v1 (which was computed earlier).
+
+Looking at the next step:
+```
+8002E14C  sll     v0, v0, 8      ; v0 = ((HI2 >> 1) - sign) << 8
+8002E150  div     v0, v1         ; v0 = v0 / v1
+8002E154  mflo    s5             ; s5 = quotient
+```
+
+So s5 = (((HI2 >> 1) - sign) << 8) / v1, where v1 = (s3 * 3 * 32768) / *(0x8006EE84).
+
+This is getting complicated. Let me try a different approach and think about what this function does semantically.
+
+From the notes:
+- 0x80052E10 is "the normal packet allocator" - a linked list head
+- 0x8006EE84 is related to the "ordering-table pointer"
+
+The function:
+1. Calls FUN_800460ac to get some object (returns s3, a pointer/index)
+2. Validates s3
+3. Does some coordinate transformation (divisions)
+4. Allocates a new node from the linked list at 0x80052E10
+5. Fills in the node's fields with the arguments and computed values
+6. Updates some flags
+
+Let me look at the node structure. The node is at s0 (loaded from 0x80052E10). The fields are:
+- s0+0x00: 32-bit (flags, modified at the end)
+- s0+0x04: 8-bit (a0 masked)
+- s0+0x05: 8-bit (a1 masked)
+- s0+0x06: 8-bit (a2 masked)
+- s0+0x08: 16-bit (v1 = 0x100 - s5)
+- s0+0x0A: 16-bit (v1 = stack_arg[7] - s6)
+- s0+0x0C: 8-bit (s1 + s7 - 1)
+- s0+0x0D: 8-bit (s2)
+- s0+0x0E: 16-bit (v1 from 0x2c(sp), which is the return of FUN_800460ac)
+- s0+0x10: 16-bit (v0 = stack_arg[5] + s5)
+- s0+0x12: 16-bit (v1 = stack_arg[7] - s6) [same as 0x0A]
+- s0+0x14: 8-bit (s1)
+- s0+0x15: 8-bit (s2)
+- s0+0x16: 16-bit (s4)
+- s0+0x18: 16-bit (v1 = 0x100 - s5) [same as 0x08]
+- s0+0x1A: 16-bit (v0 = stack_arg[5] + s5) [same as 0x10]
+- s0+0x1C: 8-bit (s1 + s7 - 1) [same as 0x0C]
+- s0+0x1D: 8-bit (s2 + fp - 1)
+- s0+0x20: 16-bit (v0 = stack_arg[5] + s5) [same as 0x10]
+- s0+0x22: 16-bit (v0 = stack_arg[7] + s6)
+- s0+0x24: 8-bit (s1)
+- s0+0x25: 8-bit (s2 + fp - 1) [same as 0x1D]
+
+Wait, let me re-read the stores more carefully:
+
+```
+8002E1DC  sb      v0, 0x4(s0)       ; s0+4 = a0 (8-bit)
+8002E1E8  sb      v1, 0x5(s0)       ; s0+5 = a1 (8-bit)
+8002E1F0  sb      s1, 0x24(s0)      ; s0+0x24 = s1
+8002E1F4  sb      s1, 0x14(s0)      ; s0+0x14 = s1
+8002E1F8  sb      s2, 0x15(s0)      ; s0+0x15 = s2
+8002E1FC  sb      s2, 0xd(s0)       ; s0+0x0D = s2
+8002E200  sb      v0, 0x6(s0)       ; s0+6 = a2 (8-bit)
+8002E204  addu    v0, s1, s7        ; v0 = s1 + s7
+8002E208  lw      v1, 0x2c(sp)      ; v1 = return of FUN_800460ac
+8002E20C  addiu   v0, v0, -0x1      ; v0 = s1 + s7 - 1
+8002E210  sb      v0, 0x1c(s0)      ; s0+0x1C = s1 + s7 - 1
+8002E214  sb      v0, 0xc(s0)       ; s0+0x0C = s1 + s7 - 1
+8002E218  addu    v0, s2, fp        ; v0 = s2 + fp
+8002E21C  addiu   v0, v0, -0x1      ; v0 = s2 + fp - 1
+8002E220  sh      s4, 0x16(s0)      ; s0+0x16 = s4 (16-bit)
+8002E224  sb      v0, 0x25(s0)      ; s0+0x25 = s2 + fp - 1
+8002E228  sb      v0, 0x1d(s0)      ; s0+0x1D = s2 + fp - 1
+8002E22C  sh      v1, 0xe(s0)       ; s0+0x0E = return of FUN_800460ac (16-bit)
+8002E230  lhu     v1, 0x10(sp)      ; v1 = stack buffer word 0 (sp+0x10)
+8002E234  lui     a1, 0xff          ; a1 = 0xFF0000
+8002E238  subu    v1, v1, s5        ; v1 = 0xFF0000 - s5
+8002E23C  sh      v1, 0x18(s0)      ; s0+0x18 = 0xFF0000 - s5 (16-bit)
+8002E240  sh      v1, 0x8(s0)       ; s0+0x08 = 0xFF0000 - s5 (16-bit)
+8002E244  lhu     v0, 0x10(sp)     ; v0 = stack buffer word 0 (sp+0x10)
+8002E248  ori     a1, a1, 0xffff   ; a1 = 0xFFFF0000 (wait, lui 0xff = 0xFF0000, ori 0xffff = 0xFFFF0000)
+8002E24C  addu    v0, v0, s5        ; v0 = buf[0] + s5
+8002E250  sh      v0, 0x20(s0)      ; s0+0x20 = buf[0] + s5 (16-bit)
+8002E254  sh      v0, 0x10(s0)      ; s0+0x10 = buf[0] + s5 (16-bit)
+8002E258  lhu     v1, 0x12(sp)     ; v1 = stack buffer word 1 (sp+0x12)
+8002E25C  sll     a0, s3, 2        ; a0 = s3 * 4
+8002E260  subu    v1, v1, s6        ; v1 = buf[1] - s6
+8002E264  sh      v1, 0x12(s0)      ; s0+0x12 = buf[1] - s6 (16-bit)
+8002E268  sh      v1, 0xa(s0)       ; s0+0x0A = buf[1] - s6 (16-bit)
+8002E26C  lhu     v0, 0x12(sp)     ; v0 = stack buffer word 1 (sp+0x12)
+8002E270  lui     a2, 0xff00       ; a2 = 0xFF000000
+8002E274  addu    v0, v0, s6        ; v0 = buf[1] + s6
+8002E278  sh      v0, 0x22(s0)      ; s0+0x22 = buf[1] + s6 (16-bit)
+8002E27C  sh      v0, 0x1a(s0)      ; s0+0x1A = buf[1] + s6 (16-bit)
+```
+
+Wait, I need to re-examine. The buffer at sp+0x10 is 4 bytes (one word), and sp+0x12 is the upper half of that word (since little-endian, the upper 16 bits).
+
+Actually wait: sp+0x10 is a 32-bit word. lhu from 0x10(sp) loads the lower 16 bits (bytes 0x10 and 0x11), and lhu from 0x12(sp) loads the upper 16 bits (bytes 0x12 and 0x13).
+
+So the buffer at sp+0x10 is a 32-bit value, and we're splitting it into two 16-bit halves.
+
+Let me re-examine:
+- lhu v1, 0x10(sp) → lower 16 bits of the word at sp+0x10
+- lhu v1, 0x12(sp) → upper 16 bits of the word at sp+0x10
+
+And the call was made with a1=sp+0x10, a2=sp+0x18, a3=sp+0x1C. So the buffer is:
+- sp+0x10: 32-bit result (split into two 16-bit halves)
+- sp+0x18: 32-bit result
+- sp+0x1C: 32-bit result
+
+And we load:
+- 0x10(sp) as 16-bit (lower half)
+- 0x12(sp) as 16-bit (upper half)
+- 0x1c(sp) as 32-bit (this is the third buffer word)
+
+Now for the flag manipulation at the end:
+```
+8002E280  lw      v0, 0x88(sp)      ; v0 = stack_arg[12] (original_sp + 0x30)
+8002E284  lw      v1, 0x0(s0)       ; v1 = node->field_0x00
+8002E288  addu    a0, a0, v0        ; a0 = s3*4 + stack_arg[12]
+8002E28C  lw      v0, -0x180(a0)   ; v0 = *(a0 - 0x180)
+8002E290  and     v1, v1, a2        ; v1 = node->field_0x00 & 0xFF000000
+8002E294  and     v0, v0, a1        ; v0 = *(a0-0x180) & 0xFFFF0000
+8002E298  or      v1, v1, v0        ; v1 = (node->field_0x00 & 0xFF000000) | (*(a0-0x180) & 0xFFFF0000)
+8002E29C  sw      v1, 0x0(s0)       ; node->field_0x00 = v1
+8002E2A0  lw      v0, -0x180(a0)   ; v0 = *(a0 - 0x180)
+8002E2A4  and     a1, s0, a1        ; a1 = s0 & 0xFFFF0000
+8002E2A8  and     v0, v0, a2        ; v0 = *(a0-0x180) & 0xFF000000
+8002E2AC  or      v0, v0, a1        ; v0 = (*(a0-0x180) & 0xFF000000) | (s0 & 0xFFFF0000)
+8002E2B0  sw      v0, -0x180(a0)   ; *(a0-0x180) = v0
+```
+
+So this is:
+1. Load node->field_0x00, mask with 0xFF000000 (keep top byte), OR with upper 16 bits of *(a0-0x180)
+2. Store back to node->field_0x00
+3. Load *(a0-0x180), mask with 0xFF000000 (keep top byte), OR with upper 16 bits of s0 (the node pointer)
+4. Store back to *(a0-0x180)
+
+This looks like it's setting up a linked list or some kind of pointer chain. The upper 16 bits of the node pointer are being stored into a global table, and the upper 16 bits of the global table entry are being stored into the node.
+
+Wait, a0 = s3*4 + stack_arg[12]. And we access *(a0 - 0x180). So the address is stack_arg[12] + s3*4 - 0x180.
+
+This is indexing into an array: base = stack_arg[12] - 0x180, index = s3, element size = 4 bytes.
+
+So stack_arg[12] - 0x180 is the base of an array, and s3 is the index.
+
+Now let me also look at the call to 0x8004ae6c:
+```
+8002E188  lui     a1, 0x8005
+8002E18C  lw      s0, 0x2e10(a1)  ; = 0x80052E10, s0 = *(0x80052E10)
+8002E194  move    a0, s0           ; a0 = s0 (the node pointer)
+8002E198  addiu   v0, s0, 0x28    ; v0 = s0 + 0x28
+8002E19C  jal     0x8004ae6c
+8002E1A0  sw      v0, 0x2e10(a1)  ; = 0x80052E10, *(0x80052E10) = v0
+```
+
+This is a classic linked list pop:
+- s0 = head
+- Call FUN_8004ae6c(s0, s0+0x28) → this likely unlinks the node
+- head = return value (the next node)
+
+So 0x80052E10 is a linked list head, and each node has a "next" pointer at offset 0x28. The function FUN_8004ae6c unlinks the first node and returns the new head.
+
+Then:
+```
+8002E1A4  lw      v0, 0x84(sp)    ; v0 = stack_arg[11] (original_sp + 0x2C)
+8002E1AC  beqz    v0, 0x8002e1d4  ; if 0, skip
+8002E1B0  move    a0, s0          ; a0 = node
+8002E1B4  jal     0x8004ad9c
+8002E1B8  addiu   a1, zero, 0x1   ; a1 = 1
+8002E1BC  lw      v1, 0x84(sp)   ; v1 = stack_arg[11]
+8002E1C4  addiu   v0, v1, -0x1   ; v0 = stack_arg[11] - 1
+8002E1C8  sll     v0, v0, 5      ; v0 = (stack_arg[11] - 1) * 32
+8002E1CC  or      v0, s4, v0     ; v0 = s4 | ((stack_arg[11] - 1) * 32)
+8002E1D0  andi    s4, v0, 0xffff ; s4 = (s4 | ((stack_arg[11] - 1) * 32)) & 0xFFFF
+```
+
+So if stack_arg[11] != 0:
+- Call FUN_8004ad9c(node, 1)
+- s4 = (s4 | ((stack_arg[11] - 1) << 5)) & 0xFFFF
+
+This modifies s4 (which was originally a 16-bit value from the stack) by setting bits 5-14 based on stack_arg[11].
+
+Now let me think about what FUN_800460ac does. It takes (a3_orig, &buf0, &buf1, &buf2) and returns a pointer/index. Given the context (Bust a Groove 2, a music rhythm game), and the fact that the result is validated to be in range [0x60, 0x105F], this could be:
+- A sound buffer allocation
+- A note/event allocation
+- A game object allocation
+
+The buffer results are used as coordinate-like values (16-bit pairs), suggesting positions or timing values.
+
+Let me now think about the division more carefully.
+
+v1 = (s3 * 3 * 32768) / *(0x8006EE84)
+
+Then the magic number division:
+The code computes something like (s7 * s0) / 3 / v1 or (s7 * s0 * 32768) / (3 * v1) or similar.
+
+Actually, let me re-examine. The magic number 0x66666667:
+- 0x66666667 / 2^32 ≈ 0.3333333...
+- So multiplying by 0x66666667 and taking the upper 32 bits is approximately dividing by 3.
+
+The full computation for s5:
+1. P = s7 * s0 (64-bit)
+2. LO = P & 0xFFFFFFFF
+3. T = LO * 32 (shift left 5)
+4. U = T * 0x66666667 (64-bit)
+5. HI_U = U >> 32
+6. result = (HI_U >> 1 - sign) << 8
+7. s5 = result / v1
+
+So s5 ≈ (LO * 32 * 0x66666667 / 2^32 >> 1 - sign) << 8 / v1
+     ≈ (LO / 3 / 32) << 8 / v1  (approximately)
+     ≈ LO * 256 / (3 * 32 * v1)
+     ≈ LO * 8 / (3 * v1)
+
+Hmm, that's getting messy. Let me just note that it's a division involving s7, s0, and v1, with the magic number suggesting division by 3.
+
+Actually, wait. Let me reconsider. The sll by 5 before the multiply, and the sll by 8 after, and the sra by 1... Let me think of it as:
+
+result = ((LO << 5) * 0x66666667 >> 32 >> 1 - sign) << 8
+       = ((LO << 5) * 0x66666667 >> 33 - sign) << 8
+
+Since 0x66666667 ≈ 2^32/3:
+       ≈ ((LO << 5) / 3 >> 1) << 8
+       = (LO * 32 / 3 / 2) * 256
+       = LO * 32 * 256 / 6
+       = LO * 8192 / 6
+       = LO * 4096 / 3
+
+So s5 ≈ (LO * 4096 / 3) / v1 = LO * 4096 / (3 * v1)
+
+And v1 = (s3 * 3 * 32768) / *(0x8006EE84)
+
+So s5 ≈ LO * 4096 * *(0x8006EE84) / (3 * s3 * 3 * 32768)
+     = LO * 4096 * *(0x8006EE84) / (27 * s3 * 32768)
+     = LO * *(0x8006EE84) / (27 * s3 * 8)
+     = LO * *(0x8006EE84) / (216 * s3)
+
+This is getting too speculative. Let me just write the pseudocode with the actual operations.
+
+Actually, I realize I should think about this differently. The magic number 0x66666667 is specifically for dividing by 3. The standard recipe for unsigned division by 3 using a 32-bit multiplier is:
+
+x / 3 = (x * 0x55555556 + 1) >> 32  (for unsigned)
+x / 3 = (x * 0xAAAAAAAB) >> 32  (for signed, with correction)
+
+But 0x66666667 is different. Let me check: 0x66666667 * 3 = 0x19999999D. So 0x66666667 * 3 / 2^32 ≈ 1.2. That's not quite right for division by 3.
+
+Wait, maybe it's not division by 3. Let me reconsider.
+
+Actually, I think the sequence is computing (s7 * s0) / 3, but using the low 32 bits of the product. The sll by 5 is part of the magic number recipe.
+
+Let me look at this from a different angle. The compiler is dividing a 32-bit value by 3. The magic number for dividing by 3 (unsigned, 32-bit) is typically 0x55555556 with a right shift of 32, or equivalently, multiply by 0x55555556, take upper 32 bits, add 1.
+
+But 0x66666667... Let me check: if we want to compute x/3, we can use:
+- x * 0x66666667 / 2^32 ≈ x * 0.33333 ≈ x/3
+
+Actually 0x66666667 = 17179869183, and 2^32 = 4294967296. 17179869183/4294967296 = 3.99999... ≈ 4.
+
+So 0x66666667 / 2^32 ≈ 4, not 1/3!
+
+Wait, that means multiplying by 0x66666667 and taking the upper 32 bits is approximately multiplying by 4, not dividing by 3.
+
+Let me recompute: 0x66666667 = 6*16^7 + 6*16^6 + ... + 7 = 17179869183.
+17179869183 / 4294967296 = 3.99999999976... ≈ 4.
+
+So the upper 32 bits of (x * 0x66666667) ≈ 4x (for x < 2^31).
+
+So the computation is:
+- T = LO * 32
+- U = T * 0x66666667
+- HI_U ≈ 4 * T = 4 * LO * 32 = 128 * LO
+- result = (HI_U >> 1 - sign) << 8 ≈ (64 * LO) * 256 = 16384 * LO
+
+Then s5 = 16384 * LO / v1.
+
+And v1 = (s3 * 3 * 32768) / *(0x8006EE84)
+
+So s5 ≈ 16384 * LO * *(0x8006EE84) / (s3 * 3 * 32768)
+     = LO * *(0x8006EE84) / (s3 * 3 * 2)
+     = LO * *(0x8006EE84) / (6 * s3)
+
+Hmm, still not super clean. But the key insight is that 0x66666667 is a magic multiplier for ×4 (approximately), not ÷3.
+
+Actually wait, I need to be more careful. Let me redo:
+
+0x66666667 in decimal:
+6 * 16^7 = 6 * 268435456 = 1610612736
+6 * 16^6 = 6 * 16777216 = 100663296
+6 * 16^5 = 6 * 1048576 = 6291456
+6 * 16^4 = 6 * 65536 = 393216
+6 * 16^3 = 6 * 4096 = 24576
+6 * 16^2 = 6 * 256 = 1536
+6 * 16^1 = 6 * 16 = 96
+7 * 16^0 = 7
+Total = 1610612736 + 100663296 + 6291456 + 393216 + 24576 + 1536 + 96 + 7 = 17179869183
+
+17179869183 / 4294967296 = 3.999999999767...
+
+Yes, so it's approximately 4. So the upper 32 bits of (x * 0x66666667) ≈ 4x for reasonable x.
+
+So the computation is approximately:
+- s5 ≈ (4 * LO * 32 >> 1) << 8 / v1 = (2 * LO * 32) * 256 / v1 = 16384 * LO / v1
+
+Where LO = (s7 * s0) & 0xFFFFFFFF.
+
+OK so this is a fixed-point computation. Let me just write it as the code does.
+
+Now for s6:
+```
+8002E164  mult    fp, s0         ; fp * s0
+8002E168  mflo    v0             ; v0 = low 32 bits
+8002E16C  sll     v0, v0, 10    ; v0 *= 1024
+8002E174  div     v0, v1         ; v0 = (fp*s0 & 0xFFFFFFFF) * 1024 / v1
+8002E178  mflo    s6             ; s6 = quotient
+```
+
+So s6 = ((fp * s0) & 0xFFFFFFFF) * 1024 / v1.
+
+And v1 = (s3 * 3 * 32768) / *(0x8006EE84).
+
+So s6 = ((fp * s0) * 1024 * *(0x8006EE84)) / (s3 * 3 * 32768)
+     = (fp * s0) * *(0x8006EE84) / (s3 * 3 * 32)
+     = (fp * s0) * *(0x8006EE84) / (96 * s3)
+
+And s5 ≈ (s7 * s0) * 16384 / v1 = (s7 * s0) * 16384 * *(0x8006EE84) / (s3 * 3 * 32768)
+     = (s7 * s0) * *(0x8006EE84) / (6 * s3)
+
+So s5 and s6 are both proportional to s0 / s3, scaled by s7 or fp respectively, and by the global at 0x8006EE84.
+
+This looks like a coordinate transformation or interpolation. s7 and fp are 16-bit signed values (loaded with lh), s0 is a 32-bit value, s3 is the index from FUN_800460ac.
+
+Given that this is Bust a Groove 2 (a rhythm game), and the values look like they could be timing/position values, I'll guess this is computing note positions or timing offsets.
+
+Now let me also note that the node structure appears to have two sets of fields:
+- 0x00-0x1F: one set (28 bytes)
+- 0x20-0x25: another set (6 bytes)
+
+And the "next" pointer is at 0x28.
+
+This looks like it could be a "note" or "event" structure with:
+- Type/ID fields (a0, a1, a2 as 8-bit values)
+- Position/timing fields (the computed s5, s6 values)
+- Some flags
+- A linked list pointer at 0x28
+
+Let me now write the pseudocode.
+
+Actually, let me re-examine the stack arguments more carefully.
+
+The function's arguments (in order):
+- a0: 8-bit (masked)
+- a1: 8-bit (masked)
+- a2: 8-bit (masked)
+- a3: 32-bit (passed to FUN_800460ac)
+- stack[0] (sp_orig+0x00): not accessed
+- stack[1] (sp_orig+0x04): not accessed
+- stack[2] (sp_orig+0x08): s1 = lbu (8-bit unsigned)
+- stack[3] (sp_orig+0x0C): s2 = lbu (8-bit unsigned)
+- stack[4] (sp_orig+0x10): s4 = lhu (16-bit unsigned)
+- stack[5] (sp_orig+0x14): v0 = lhu (16-bit unsigned) [loaded at 0x70(sp)]
+- stack[6] (sp_orig+0x18): s0 = lw (32-bit)
+- stack[7] (sp_orig+0x1C): s7 = lh (16-bit signed)
+- stack[8] (sp_orig+0x20): fp = lh (16-bit signed)
+- stack[9] (sp_orig+0x24): not directly accessed (wait, let me check)
+- stack[10] (sp_orig+0x28): not directly accessed
+- stack[11] (sp_orig+0x2C): lw (32-bit) - used as a flag/count
+- stack[12] (sp_orig+0x30): lw (32-bit) - used as a base pointer
+
+Wait, I need to double-check. 0x7c(sp) where sp = sp_orig - 0x58:
+0x7c + (sp_orig - 0x58) = sp_orig + 0x24
+
+Hmm wait, that's sp_orig + 0x24, which would be stack_arg[9] (0-indexed from the first stack arg at sp_orig+0x00).
+
+Let me redo:
+- sp_new = sp_orig - 0x58
+- 0x68(sp_new) = sp_new + 0x68 = sp_orig - 0x58 + 0x68 = sp_orig + 0x10 → stack arg at offset 0x10
+- 0x6c(sp_new) = sp_orig + 0x14 → stack arg at offset 0x14
+- 0x70(sp_new) = sp_orig + 0x18 → stack arg at offset 0x18
+- 0x74(sp_new) = sp_orig + 0x1C → stack arg at offset 0x1C
+- 0x78(sp_new) = sp_orig + 0x20 → stack arg at offset 0x20
+- 0x7c(sp_new) = sp_orig + 0x24 → stack arg at offset 0x24
+- 0x80(sp_new) = sp_orig + 0x28 → stack arg at offset 0x28
+- 0x84(sp_new) = sp_orig + 0x2C → stack arg at offset 0x2C
+- 0x88(sp_new) = sp_orig + 0x30 → stack arg at offset 0x30
+
+In MIPS O32, the first 4 args are in a0-a3, and additional args start at $sp (the original, before callee's prologue). So:
+- a0, a1, a2, a3 are args 0-3
+- sp_orig + 0x00 is arg 4
+- sp_orig + 0x04 is arg 5
+- sp_orig + 0x08 is arg 6
+- sp_orig + 0x0C is arg 7
+- sp_orig + 0x10 is arg 8
+- sp_orig + 0x14 is arg 9
+- sp_orig + 0x18 is arg 10
+- sp_orig + 0x1C is arg 11
+- sp_orig + 0x20 is arg 12
+- sp_orig + 0x24 is arg 13
+- sp_orig + 0x28 is arg 14
+- sp_orig + 0x2C is arg 15
+- sp_orig + 0x30 is arg 16
+
+So the function takes 17 arguments total (4 in registers + 13 on stack). That's a lot! But in a game, this could be a struct passed by value or a function with many parameters.
+
+Actually, in many PS1 games, the calling convention isn't strictly O32. Sometimes structs are passed by value on the stack, or the game uses a different convention. But let's just list them as stack args.
+
+Let me now write the pseudocode:
+
+```c
+// FUN_8002E064
+// Args: a0 (u8), a1 (u8), a2 (u8), a3 (u32), 
+//       stack: arg8(u16), arg9(u16), arg10(u32), arg11(i16), arg12(i16), arg13(u16), arg14(u32), arg15(i32), arg16(u32)
+// Wait, let me re-map:
+// a0 = arg0 (u8)
+// a1 = arg1 (u8)
+// a2 = arg2 (u8)
+// a3 = arg3 (u32)
+// sp+0x00 = arg4 (not used)
+// sp+0x04 = arg5 (not used)
+// sp+0x08 = arg6 (u8) → s1
+// sp+0x0C = arg7 (u8) → s2
+// sp+0x10 = arg8 (u16) → s4
+// sp+0x14 = arg9 (u16) → loaded to v0 initially, then used as buffer
+// sp+0x18 = arg10 (u32) → s0
+// sp+0x1C = arg11 (i16) → s7
+// sp+0x20 = arg12 (i16) → fp
+// sp+0x24 = arg13 (u16) → s4 (wait, this conflicts)
+```
+
+Hmm wait, I'm getting confused. Let me re-read the loads:
+
+```
+8002E06C  lhu     s4, 0x7c(sp)    ; s4 = *(sp_new + 0x7c) = *(sp_orig + 0x24)
+8002E074  lw      s0, 0x80(sp)    ; s0 = *(sp_new + 0x80) = *(sp_orig + 0x28)
+8002E07C  lbu     s1, 0x68(sp)    ; s1 = *(sp_new + 0x68) = *(sp_orig + 0x10)
+8002E090  lbu     s2, 0x6c(sp)    ; s2 = *(sp_new + 0x6c) = *(sp_orig + 0x14)
+8002E094  lhu     v0, 0x70(sp)    ; v0 = *(sp_new + 0x70) = *(sp_orig + 0x18)
+8002E0A8  lh      s7, 0x74(sp)    ; s7 = *(sp_new + 0x74) = *(sp_orig + 0x1C)
+8002E0BC  lh      fp, 0x78(sp)    ; fp = *(sp_new + 0x78) = *(sp_orig + 0x20)
+```
+
+So:
+- s4 = *(sp_orig + 0x24) as u16 → this is arg13 (0-indexed: a0=0, a1=1, a2=2, a3=3, sp+0=4, sp+4=5, sp+8=6, sp+C=7, sp+10=8, sp+14=9, sp+18=10, sp+1C=11, sp+20=12, sp+24=13)
+- s0 = *(sp_orig + 0x28) as u32 → arg14
+- s1 = *(sp_orig + 0x10) as u8 → arg8
+- s2 = *(sp_orig + 0x14) as u8 → arg9
+- v0 = *(sp_orig + 0x18) as u16 → arg10 (but this is also the same location as the buffer pointer a2!)
+- s7 = *(sp_orig + 0x1C) as i16 → arg11
+- fp = *(sp_orig + 0x20) as i16 → arg12
+
+And later:
+- *(sp_orig + 0x2C) as u32 → arg15 (used as a flag/count)
+- *(sp_orig + 0x30) as u32 → arg16 (used as a base pointer)
+
+Wait, but there's a conflict. The buffer for the call is at sp_new + 0x10 = sp_orig - 0x58 + 0x10 = sp_orig - 0x48. That's below the original sp, so it's in the callee's own stack frame. Good, no conflict.
+
+But the load `lhu v0, 0x70(sp)` reads from sp_orig + 0x18, which is an argument. And the buffer is at sp_new + 0x10 = sp_orig - 0x48. These are different locations. Good.
+
+Now, the buffer at sp_new + 0x10 (which is sp_orig - 0x48) is where FUN_800460ac writes its results. We read from it later:
+- lhu v1, 0x10(sp) → lower 16 bits of buffer word 0
+- lhu v1, 0x12(sp) → upper 16 bits of buffer word 0
+- lw v0, 0x1c(sp) → buffer word 3 (at sp_new + 0x1C = sp_orig - 0x3C)
+
+Wait, the call was made with:
+- a1 = sp_new + 0x10
+- a2 = sp_new + 0x18
+- a3 = sp_new + 0x1C
+
+So the buffer is 12 bytes total (3 words): at sp_new+0x10, sp_new+0x18, sp_new+0x1C.
+
+And we read:
+- 0x10(sp) as u16 → lower half of word 0
+- 0x12(sp) as u16 → upper half of word 0
+- 0x1c(sp) as u32 → word 3 (the third word)
+
+We don't seem to read word 1 (at sp_new+0x14) or word 2 (at sp_new+0x18) directly. Wait, actually the pointers a2 and a3 point to sp_new+0x18 and sp_new+0x1C respectively. So the function writes to three separate locations. But we only read from sp_new+0x10 (as two u16s) and sp_new+0x1C (as u32).
+
+Hmm, actually maybe a1, a2, a3 are all pointing to different fields of a struct, and the function fills them all. We just happen to only use some of them.
+
+Let me now write the final pseudocode. I'll use descriptive names where I can and neutral names otherwise.
+
+Let me also check: the `lhu v0, 0x70(sp)` at 0x8002E094 loads a u16 from the stack argument. But then v0 is overwritten by the call to FUN_800460ac. So this initial load is... wait, is it used anywhere? Let me check.
+
+After the call, v0 is the return value. Before the call, v0 was set to the u16 from 0x70(sp). But the call overwrites v0. So the initial load of v0 at 0x8002E094 is... actually, it's not used! It's loaded but then v0 is clobbered by the jal. Unless it's used as an argument? No, the arguments are a0-a3.
+
+Wait, actually in MIPS, v0 is not a standard argument register. The arguments are a0-a3. So loading v0 before the call is just... dead code? Or maybe it's a side effect of the compiler's register allocation.
+
+Actually, looking more carefully, I think the `lhu v0, 0x70(sp)` might be loading a value that's used later. Let me check if v0 is used between 0x8002E094 and the jal at 0x8002E0D4.
+
+Between those:
+- 0x8002E098: andi a1, a1, 0xff
+- 0x8002E09C: sw a1, 0x24(sp)
+- 0x8002E0A0: addiu a1, sp, 0x10
+- 0x8002E0A4: sw s7, 0x4c(sp)
+- 0x8002E0A8: lh s7, 0x74(sp)
+- 0x8002E0AC: andi a2, a2, 0xff
+- 0x8002E0B0: sw a2, 0x28(sp)
+- 0x8002E0B4: addiu a2, sp, 0x18
+- 0x8002E0B8: sw fp, 0x50(sp)
+- 0x8002E0BC: lh fp, 0x78(sp)
+- 0x8002E0C0: addiu a3, sp, 0x1c
+- 0x8002E0C4: sw ra, 0x54(sp)
+- 0x8002E0C8: sw s6, 0x48(sp)
+- 0x8002E0CC: sw s5, 0x44(sp)
+- 0x8002E0D0: sw s3, 0x3c(sp)
+- 0x8002E0D4: jal 0x800460ac
+
+v0 is not used in any of these instructions. So the load at 0x8002E094 is indeed dead (or the compiler just happened to use v0 temporarily). The value at sp_orig+0x18 (arg10) is loaded but never used before being clobbered.
+
+Actually wait - I need to reconsider. The value at sp_orig+0x18 is also the same location as `lw s0, 0x80(sp)` which is sp_orig+0x28. No wait, those are different.
+
+sp_orig+0x18 is where `lhu v0, 0x70(sp)` reads from.
+sp_orig+0x28 is where `lw s0, 0x80(sp)` reads from.
+
+These are different locations. OK so the u16 at sp_orig+0x18 is loaded into v0 but then clobbered. It's dead.
+
+Actually, I wonder if this is a compiler artifact where the value was needed for something that got optimized away, or it's part of a struct load that the compiler split.
+
+Let me just note it as an unused load.
+
+Now, one more thing to check: the `lw v0, 0x84(sp)` at 0x8002E1A4 reads from sp_orig+0x2C. This is used as a conditional (beqz) and then as a value (lw v1, 0x84(sp) at 0x8002E1BC). So it's a 32-bit value used as a count/flag.
+
+And `lw v0, 0x88(sp)` at 0x8002E280 reads from sp_orig+0x30. This is used as a base address for the final flag manipulation.
+
+OK, I think I have enough to write the pseudocode. Let me also note that the function doesn't return a meaningful value (v0 is clobbered in the epilogue by the register restores). Actually, looking at the epilogue:
+
+```
+8002E2B4  lw      ra, 0x54(sp)
+8002E2B8  lw      fp, 0x50(sp)
+8002E2BC  lw      s7, 0x4c(sp)
+8002E2C0  lw      s6, 0x48(sp)
+8002E2C4  lw      s5, 0x44(sp)
+8002E2C8  lw      s4, 0x40(sp)
+8002E2CC  lw      s3, 0x3c(sp)
+8002E2D0  lw      s2, 0x38(sp)
+8002E2D4  lw      s1, 0x34(sp)
+8002E2D8  lw      s0, 0x30(sp)
+8002E2DC  jr      ra
+8002E2E0  addiu   sp, sp, 0x58
+```
+
+v0 is not restored, so the return value is whatever v0 was last set to. On the early-exit path (beqz at 0x8002E0E8 or bltz at 0x8002E0F8), v0 was set by the sltiu or the lw. On the main path, v0 was last set by the `sw v0, -0x180(a0)` store... no wait, that's a store, not a load into v0. Let me trace v0 on the main path:
+
+The last write to v0 before the epilogue is at 0x8002E2AC: `or v0, v0, a1`. Then it's stored at 0x8002E2B0. So v0 at the time of jr ra is the value stored to *(a0-0x180).
+
+Actually, I realize the function likely doesn't have a meaningful return value. It's a void function that allocates and fills a node.
+
+Let me now write the complete pseudocode.
+
+One more thing: the `break` instructions at 0x8002E120, 0x8002E160, 0x8002E184 are division-by-zero guards. They'll cause a CPU exception (breakpoint) if the divisor is zero. This is a debug/safety measure.
+
+Let me finalize my understanding of the node structure (28 bytes + 6 bytes + 4 bytes for next pointer = 38 bytes? Or is it 0x28 + 4 = 0x2C total?):
+
+Looking at the stores:
+- 0x00: u32 (flags, modified at end)
+- 0x04: u8
+- 0x05: u8
+- 0x06: u8
+- 0x07: (not stored - padding?)
+- 0x08: u16
+- 0x0A: u16
+- 0x0C: u8
+- 0x0D: u8
+- 0x0E: u16
+- 0x10: u16
+- 0x12: u16
+- 0x14: u8
+- 0x15: u8
+- 0x16: u16
+- 0x18: u16
+- 0x1A: u16
+- 0x1C: u8
+- 0x1D: u8
+- 0x1E-0x1F: (not stored - padding?)
+- 0x20: u16
+- 0x22: u16
+- 0x24: u8
+- 0x25: u8
+- 0x26-0x27: (not stored)
+- 0x28: next pointer (used by the unlink call)
+
+So the node is at least 0x2C bytes (44 bytes). The first 0x20 bytes (32 bytes) seem to be one "view" and 0x20-0x25 is another "view" or a second set of fields. The duplication of values (same value stored at two offsets) suggests the node has two parallel field sets, perhaps for two different rendering modes or for source/destination.
+
+Actually, looking at the pattern:
+- 0x04, 0x05, 0x06 = a0, a1, a2 (three 8-bit values)
+- 0x08, 0x0A = 0x100-s5, buf1-s6
+- 0x0C, 0x0D = s1+s7-1, s2
+- 0x0E = return of FUN_800460ac (u16)
+- 0x10, 0x12 = buf0+s5, buf1-s6
+- 0x14, 0x15 = s1, s2
+- 0x16 = s4
+- 0x18, 0x1A = 0x100-s5, buf1+s6
+- 0x1C, 0x1D = s1+s7-1, s2+fp-1
+- 0x20, 0x22 = buf0+s5, buf1+s6
+- 0x24, 0x25 = s1, s2+fp-1
+
+The pattern suggests two sets of fields:
+Set A (0x04-0x1D): one interpretation
+Set B (0x20-0x25): another interpretation
+
+The values in Set B are similar to Set A but with some differences (e.g., buf1-s6 vs buf1+s6, s2 vs s2+fp-1).
+
+This could be a "note" structure with:
+- Three type/ID bytes
+- Position X, Y (as 16-bit values)
+- Some timing/duration bytes
+- A reference ID
+- Duplicate fields for a second state or rendering pass
+
+OK, I think I've analyzed this enough. Let me write the pseudocode now.
+
+Actually, one more observation: the `lhu v0, 0x70(sp)` at 0x8002E094 loads from sp_orig+0x18. But the buffer pointer a2 is set to sp_new+0x18. These are different addresses:
+- sp_orig+0x18 (argument)
+- sp_new+0x18 = sp_orig-0x58+0x18 = sp_orig-0x40 (local buffer)
+
+So there's no conflict. Good.
+
+Let me write the final answer now.

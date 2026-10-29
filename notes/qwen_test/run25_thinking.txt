@@ -1,0 +1,539 @@
+Let me carefully analyze this MIPS function starting at 0x80035760.
+
+First, let me trace through the code step by step.
+
+**Prologue:**
+```
+80035760  addiu   sp, sp, -0x40          # allocate 0x40 bytes of stack
+80035764  sw      s1, 0x24(sp)          # save s1
+80035768  move    s1, a0                # s1 = a0 (first argument)
+8003576C  sw      s0, 0x20(sp)          # save s0
+80035770  move    s0, a1                # s0 = a1 (second argument)
+80035774  slti    v0, s1, 0x20          # v0 = (s1 < 0x20) ? 1 : 0
+80035778  sw      ra, 0x3c(sp)          # save ra
+8003577C  sw      s6, 0x38(sp)          # save s6
+80035780  sw      s5, 0x34(sp)          # save s5
+80035784  sw      s4, 0x30(sp)          # save s4
+80035788  sw      s3, 0x2c(sp)          # save s3
+8003578C  beqz    v0, 0x800357a8        # if v0 == 0 (s1 >= 0x20), jump to 0x800357a8
+80035790  sw      s2, 0x28(sp)          # (delay slot) save s2
+80035794  lui     v0, 0x8009
+80035798  lh      a0, -0x5cb0(v0)  ; = 0x8008A350   # a0 = *(short*)0x8008A350
+8003579C  addiu   v1, zero, -1          # v1 = -1
+800357A0  beq     a0, v1, 0x800357b0    # if a0 == -1, jump to 0x800357b0
+800357A4  move    s6, v0                # (delay slot) s6 = 0x80090000
+800357A8  j       0x800358a0            # jump to epilogue (return)
+800357AC  addiu   v0, zero, -1          # (delay slot) v0 = -1 (return value)
+```
+
+Wait, let me re-read this. The `beqz v0, 0x800357a8` checks if v0 is zero. v0 was set by `slti v0, s1, 0x20`. So if s1 >= 0x20, v0 = 0, and we jump to 0x800357a8.
+
+If s1 < 0x20, v0 = 1, we fall through.
+
+In the delay slot of `beqz`, `sw s2, 0x28(sp)` executes.
+
+Then:
+```
+80035794  lui     v0, 0x8009            # v0 = 0x80090000
+80035798  lh      a0, -0x5cb0(v0)  ; = 0x8008A350   # a0 = *(short*)0x8008A350
+8003579C  addiu   v1, zero, -1          # v1 = -1
+800357A0  beq     a0, v1, 0x800357b0    # if a0 == -1, jump to 0x800357b0
+800357A4  move    s6, v0                # (delay slot) s6 = 0x80090000
+800357A8  j       0x800358a0            # jump to epilogue
+800357AC  addiu   v0, zero, -1          # (delay slot) v0 = -1
+```
+
+So the logic is:
+- If s1 (a0) >= 0x20: jump to epilogue, v0 = -1 (delay slot of `beqz`)
+- If s1 < 0x20: check if *(short*)0x8008A350 == -1. If yes, jump to 0x800357b0 (continue with the function). If no, jump to epilogue with v0 = -1.
+
+Wait, let me re-check. The `beqz v0, 0x800357a8` - if v0 is zero (s1 >= 0x20), we go to 0x800357a8. The delay slot sets v0 = -1. So we return -1.
+
+If v0 is non-zero (s1 < 0x20), we fall through to 0x80035794.
+
+At 0x80035794-0x800357A0:
+- Load short from 0x8008A350
+- Compare to -1
+- If equal, branch to 0x800357b0 (continue)
+- If not equal, fall through to 0x800357a8 (return -1)
+
+Wait, the delay slot of `beq a0, v1, 0x800357b0` is `move s6, v0` where v0 = 0x80090000. So s6 = 0x80090000 is set regardless of whether the branch is taken.
+
+Then at 0x800357A8:
+- `j 0x800358a0` - jump to epilogue
+- Delay slot: `addiu v0, zero, -1` - v0 = -1
+
+So if s1 < 0x20 AND *(short*)0x8008A350 != -1, we return -1.
+If s1 < 0x20 AND *(short*)0x8008A350 == -1, we continue to 0x800357b0.
+
+Actually wait. Let me re-read the branch logic:
+- `beqz v0, 0x800357a8`: if v0 == 0 (s1 >= 0x20), go to 0x800357a8 (return -1)
+- If v0 != 0 (s1 < 0x20), fall through
+- `beq a0, v1, 0x800357b0`: if a0 == -1, go to 0x800357b0 (continue)
+- If a0 != -1, fall through to 0x800357a8 (return -1)
+
+So the function continues only if: s1 < 0x20 AND *(short*)0x8008A350 == -1.
+
+Now let me trace the main body starting at 0x800357B0:
+
+```
+800357B0  addiu   a0, zero, 0xb         # a0 = 0xB (CdControl command)
+800357B4  move    a1, zero             # a1 = 0
+800357B8  jal     0x80043f5c           # CdControl(0xB, 0, 0) - Mute
+800357BC  move    a2, zero             # (delay slot) a2 = 0
+```
+
+So this is `CdControl(0x0B, NULL, NULL)` which is Mute.
+
+```
+800357C0  addiu   a0, zero, 0xd         # a0 = 0xD (Setfilter)
+800357C4  addiu   a1, sp, 0x10          # a1 = &stack[0x10]
+800357C8  move    a2, zero             # a2 = 0
+800357CC  addiu   v0, zero, 1          # v0 = 1
+800357D0  andi    v1, s1, 7            # v1 = s1 & 7
+800357D4  sb      v0, 0x10(sp)         # *(char*)&stack[0x10] = 1 (file)
+800357D8  lui     v0, 0x8009           # v0 = 0x80090000
+800357DC  sb      v1, 0x11(sp)         # *(char*)&stack[0x11] = s1 & 7 (channel)
+800357E0  jal     0x800441cc           # CdControlB(0xD, &stack[0x10], 0) - Setfilter
+800357E4  sb      v1, -0x5ca3(v0)  ; = 0x8008A35D  # *(char*)0x8008A35D = s1 & 7
+```
+
+So this sets up a CdlFILTER structure:
+- file = 1
+- channel = s1 & 7
+
+And calls `CdControlB(0x0D, filter, NULL)` which is Setfilter.
+
+Then stores the channel (s1 & 7) at 0x8008A35D.
+
+```
+800357E8  addiu   a0, zero, 0xe         # a0 = 0xE (Setmode)
+800357EC  addiu   a1, sp, 0x18          # a1 = &stack[0x18]
+800357F0  move    a2, zero             # a2 = 0
+800357F4  addiu   v0, zero, 0xc8        # v0 = 0xC8
+800357F8  jal     0x800441cc           # CdControlB(0xE, &stack[0x18], 0) - Setmode
+800357FC  sb      v0, 0x18(sp)         # *(char*)&stack[0x18] = 0xC8
+```
+
+Wait, the delay slot of `jal` is `sb v0, 0x18(sp)`. But v0 = 0xC8 at that point. So it stores 0xC8 at stack[0x18].
+
+Actually wait, let me re-read. The `jal 0x800441cc` at 0x800357F8 has delay slot `sb v0, 0x18(sp)` at 0x800357FC. At that point v0 = 0xC8 (set at 0x800357F4). So `*(char*)&stack[0x18] = 0xC8`.
+
+Then `CdControlB(0x0E, &stack[0x18], NULL)` is called with mode = 0xC8.
+
+0xC8 = 0b11001000:
+- Bit 7 (0x80): Double speed
+- Bit 6 (0x40): XA-ADPCM real-time audio playback
+- Bit 3 (0x08): XA filter on
+
+So this enables double speed, XA-ADPCM, and XA filter.
+
+```
+80035800  andi    s3, s0, 1            # s3 = s0 & 1 (bit 0 of a1)
+80035804  lui     s5, 0x8009           # s5 = 0x80090000
+80035808  lui     s4, 0x8009           # s4 = 0x80090000
+8003580C  addiu   s2, s4, -0x5cc8  ; = 0x8008A338  # s2 = 0x8008A338
+```
+
+Now the loop:
+```
+80035810  bgez    s1, 0x8003581c        # if s1 >= 0, skip the correction
+80035814  move    v0, s1               # (delay slot) v0 = s1
+80035818  addiu   v0, s1, 7            # v0 = s1 + 7
+8003581C  addiu   a0, zero, 0x1b        # a0 = 0x1B (ReadS)
+80035820  sra     v0, v0, 3            # v0 = v0 >> 3 (arithmetic) = (s1 + 7) / 8 (or s1/8 if positive)
+80035824  sll     s0, v0, 2            # s0 = v0 * 4 (size of CdlLOC)
+80035828  addu    a1, s0, s2           # a1 = 0x8008A338 + v0*4
+8003582C  jal     0x800441cc           # CdControlB(0x1B, a1, 0) - ReadS
+80035830  move    a2, zero             # (delay slot) a2 = 0
+80035834  beqz    v0, 0x80035810       # if v0 == 0 (failure), loop back
+80035838  addiu   a0, zero, 0xc        # (delay slot) a0 = 0xC (Demute)
+```
+
+Wait, this is a loop! Let me re-read.
+
+The loop at 0x80035810:
+- If s1 >= 0: v0 = s1 (from delay slot of bgez)
+- If s1 < 0: v0 = s1 + 7 (from the addiu in the not-taken path)
+- Then: v0 = v0 >> 3 (arithmetic shift right by 3)
+- s0 = v0 * 4
+- a1 = 0x8008A338 + s0
+- Call CdControlB(0x1B, a1, 0) - ReadS
+- If v0 (return) == 0, loop back to 0x80035810
+- If v0 != 0, continue
+
+Wait, but the `beqz v0, 0x80035810` checks the return value of CdControlB. If it returns 0 (failure), we loop. The delay slot of `beqz` is `addiu a0, zero, 0xc` which sets up for the next call (Demute).
+
+Hmm, but wait. Let me re-read the loop more carefully.
+
+```
+80035810  bgez    s1, 0x8003581c        # if s1 >= 0, jump to 0x8003581c
+80035814  move    v0, s1               # delay slot: v0 = s1
+80035818  addiu   v0, s1, 7            # v0 = s1 + 7 (only if s1 < 0)
+8003581C  addiu   a0, zero, 0x1b        # a0 = 0x1B
+80035820  sra     v0, v0, 3            # v0 = (s1 >= 0 ? s1 : s1+7) >> 3
+80035824  sll     s0, v0, 2            # s0 = v0 * 4
+80035828  addu    a1, s0, s2           # a1 = 0x8008A338 + v0*4
+8003582C  jal     0x800441cc           # CdControlB(0x1B, a1, 0)
+80035830  move    a2, zero             # delay slot: a2 = 0
+80035834  beqz    v0, 0x80035810       # if return == 0, retry
+80035838  addiu   a0, zero, 0xc        # delay slot: a0 = 0xC (Demute)
+```
+
+So the loop:
+1. Compute index = (s1 >= 0) ? (s1 >> 3) : ((s1 + 7) >> 3)
+   - This is integer division of s1 by 8, rounding toward zero
+   - For positive s1: s1 / 8 (floor)
+   - For negative s1: (s1 + 7) / 8 (which rounds toward zero for negative numbers)
+2. Address = 0x8008A338 + index * 4
+3. Call CdControlB(0x1B, address, 0) - ReadS
+4. If return value is 0, go back to step 1 (retry)
+5. If return value is non-zero, continue
+
+Wait, but if we loop back, we recompute the same index and call the same ReadS. This is a retry loop - keep trying ReadS until it succeeds.
+
+Actually, I need to think about this differently. The `beqz v0, 0x80035810` - v0 is the return value of CdControlB. If it's 0 (failure), we loop back. The delay slot sets a0 = 0xC.
+
+But wait, when we loop back to 0x80035810, we re-execute the bgez, and the whole computation again. The a0 = 0xC in the delay slot would be overwritten by `addiu a0, zero, 0x1b` at 0x8003581C. So the a0 = 0xC is only relevant if we DON'T loop back (i.e., the branch is not taken).
+
+Actually wait, let me re-think. The delay slot of `beqz v0, 0x80035810` is `addiu a0, zero, 0xc`. This executes regardless of whether the branch is taken. If the branch IS taken (v0 == 0, failure), we go back to 0x80035810 and a0 gets overwritten. If the branch is NOT taken (v0 != 0, success), we continue to 0x80035838 with a0 = 0xC.
+
+So after the loop:
+```
+80035838  addiu   a0, zero, 0xc        # a0 = 0xC (Demute) [from delay slot]
+8003583C  move    a1, zero             # a1 = 0
+80035840  jal     0x80043f5c           # CdControl(0xC, 0, 0) - Demute
+80035844  move    a2, zero             # delay slot: a2 = 0
+```
+
+Then:
+```
+80035848  lui     v0, 0x8009           # v0 = 0x80090000
+8003584C  addiu   a2, s4, -0x5cc8  ; = 0x8008A338  # a2 = 0x8008A338
+80035850  sh      s1, -0x5cb0(s6)  ; = 0x8008A350  # *(short*)0x8008A350 = s1
+80035854  sh      s3, -0x5cb8(v0)  ; = 0x8008A348  # *(short*)0x8008A348 = s3
+80035858  move    v0, s0               # v0 = s0 (which is index * 4)
+8003585C  addu    a1, a2, v0           # a1 = 0x8008A338 + index*4
+80035860  move    v0, a1               # v0 = a1
+80035864  lbu     v1, 1(v0)            # v1 = *(unsigned char*)(a1 + 1)
+80035868  lbu     a0, 2(a1)            # a0 = *(unsigned char*)(a1 + 2)
+8003586C  sll     v1, v1, 8            # v1 = v1 << 8
+80035870  addu    a1, a0, v1           # a1 = a0 | (v1 << 8) = byte2 | (byte1 << 8)
+80035874  sw      a1, -0x5ca8(s5)  ; = 0x8008A358  # *(int*)0x8008A358 = a1
+80035878  addu    v0, s0, a2           # v0 = index*4 + 0x8008A338
+8003587C  lbu     a0, (v0)             # a0 = *(unsigned char*)(a1_base)
+80035880  move    v0, zero             # v0 = 0
+80035884  lui     v1, 0x8009           # v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)  ; = 0x8008A354  # *(int*)0x8008A354 = 0
+8003588C  lui     v1, 0x8009           # v1 = 0x80090000
+80035890  sll     a0, a0, 0x10         # a0 = a0 << 16
+80035894  addu    a0, a1, a0           # a0 = a1 | (byte0 << 16)
+80035898  sw      a0, -0x5ca8(s5)  ; = 0x8008A358  # *(int*)0x8008A358 = a0
+8003589C  sw      a0, -0x5cb4(v1)  ; = 0x8008A34C  # *(int*)0x8008A34C = a0
+```
+
+Let me understand the CdlLOC structure. A CdlLOC is 4 bytes: minute, second, sector, track. The first three are BCD.
+
+So at address 0x8008A338 + index*4, we have a CdlLOC:
+- byte 0: minute (BCD)
+- byte 1: second (BCD)
+- byte 2: sector
+- byte 3: track
+
+The code reads:
+- byte 1 (second) → v1
+- byte 2 (sector) → a0
+- Combines: a1 = sector | (second << 8) → stores at 0x8008A358
+- byte 0 (minute) → a0
+- Combines: a0 = (sector | (second << 8)) | (minute << 16) → stores at 0x8008A358 and 0x8008A34C
+
+Wait, let me re-read:
+
+```
+80035864  lbu     v1, 1(v0)            # v1 = CdlLOC.second (byte 1)
+80035868  lbu     a0, 2(a1)            # a0 = CdlLOC.sector (byte 2)
+8003586C  sll     v1, v1, 8            # v1 = second << 8
+80035870  addu    a1, a0, v1           # a1 = sector | (second << 8)
+80035874  sw      a1, -0x5ca8(s5)  ; = 0x8008A358  # store at 0x8008A358
+```
+
+Then:
+```
+80035878  addu    v0, s0, a2           # v0 = 0x8008A338 + index*4
+8003587C  lbu     a0, (v0)             # a0 = CdlLOC.minute (byte 0)
+80035880  move    v0, zero             # v0 = 0
+80035884  lui     v1, 0x8009           # v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)  ; = 0x8008A354  # *(int*)0x8008A354 = 0
+8003588C  lui     v1, 0x8009           # v1 = 0x80090000
+80035890  sll     a0, a0, 0x10         # a0 = minute << 16
+80035894  addu    a0, a1, a0           # a0 = (sector | (second << 8)) | (minute << 16)
+80035898  sw      a0, -0x5ca8(s5)  ; = 0x8008A358  # *(int*)0x8008A358 = a0
+8003589C  sw      a0, -0x5cb4(v1)  ; = 0x8008A34C  # *(int*)0x8008A34C = a0
+```
+
+So the final 32-bit value stored is: `minute | (second << 8) | (sector << 16)`... wait no.
+
+Let me redo:
+- a1 = sector | (second << 8)  [this is bytes 1 and 2]
+- a0 = a1 | (minute << 16)     [this adds byte 0 in the upper byte]
+
+So the 32-bit value is: `minute | (second << 8) | (sector << 16)`
+
+Wait, that doesn't seem right. Let me be more careful:
+- a1 = a0 + v1 where a0 = byte2 (sector), v1 = byte1 (second) << 8
+- So a1 = sector + (second << 8) = sector | (second << 8) (since they're in different byte positions)
+- Then a0_final = a1 + (byte0 << 16) = sector | (second << 8) | (minute << 16)
+
+So the 32-bit value is: `minute | (second << 8) | (sector << 16)`
+
+This is a packed representation of the CdlLOC (minus the track byte). The BCD values are kept as-is (not converted to binary).
+
+Now let me also note:
+- `sh s1, -0x5cb0(s6)` at 0x80035850: stores s1 (the original a0 argument) as a short at 0x8008A350. This is the same location we checked at the beginning (it was -1, now we're storing the actual value).
+- `sh s3, -0x5cb8(v0)` at 0x80035854: stores s3 (= a1 & 1) as a short at 0x8008A348.
+- `sw zero, -0x5cac(v1)` at 0x80035888: stores 0 as int at 0x8008A354.
+
+Now let me look at the return value. The function returns v0. Let me trace v0 to the end:
+
+At 0x8003589C: `sw a0, -0x5cb4(v1)` - this is the last instruction before the epilogue. v0 was set to 0 at 0x80035880.
+
+Wait, let me check. At 0x80035880: `move v0, zero` sets v0 = 0. Then:
+- 0x80035884: lui v1, 0x8009
+- 0x80035888: sw zero, -0x5cac(v1)
+- 0x8003588C: lui v1, 0x8009
+- 0x80035890: sll a0, a0, 0x10
+- 0x80035894: addu a0, a1, a0
+- 0x80035898: sw a0, -0x5ca8(s5)
+- 0x8003589C: sw a0, -0x5cb4(v1)
+
+Then epilogue at 0x800358A0:
+- Loads registers
+- jr ra
+
+v0 was last set to 0 at 0x80035880. It's not modified after that. So the function returns 0 on success.
+
+Wait, but on the early return paths, v0 = -1. Let me verify:
+- Path 1 (s1 >= 0x20): v0 = -1 (set in delay slot of beqz at 0x800357AC)
+- Path 2 (s1 < 0x20 but 0x8008A350 != -1): v0 = -1 (set in delay slot of j at 0x800357AC)
+- Path 3 (success): v0 = 0 (set at 0x80035880)
+
+So the function returns 0 on success and -1 on failure.
+
+Now let me identify the SDK functions:
+- 0x80043F5C: This is called with (command, param, result) where param and result can be NULL. This is `CdControl`.
+- 0x800441CC: This is called with (command, param, result) where param is a pointer. This is `CdControlB` (blocking version).
+
+Command codes:
+- 0x0B: Mute (CdControl)
+- 0x0D: Setfilter (CdControlB)
+- 0x0E: Setmode (CdControlB)
+- 0x1B: ReadS (CdControlB)
+- 0x0C: Demute (CdControl)
+
+Value 0xC8 for Setmode:
+- 0x80: Double speed
+- 0x40: XA-ADPCM real-time audio playback
+- 0x08: XA filter on
+
+Now let me think about what the function does overall:
+
+Arguments:
+- a0 (s1): Some index/number, must be < 0x20 (32). Used to compute an index into a table at 0x8008A338 (each entry is 4 bytes = CdlLOC). The index is s1/8 (divided by 8, rounding toward zero). Also, s1 & 7 is used as the XA channel number.
+- a1 (s0): A flag, bit 0 is extracted and stored at 0x8008A348.
+
+The function:
+1. Checks that a0 < 32 and that the global at 0x8008A350 is -1 (not already playing?)
+2. Mutes CD audio
+3. Sets XA filter to file=1, channel=a0&7
+4. Sets mode to 0xC8 (double speed + XA-ADPCM + XA filter)
+5. Looks up the CdlLOC at table[0x8008A338][a0/8] and calls ReadS (read without retry) in a retry loop
+6. Demutes CD audio
+7. Stores a0 at 0x8008A350 (as short)
+8. Stores (a1 & 1) at 0x8008A348 (as short)
+9. Stores 0 at 0x8008A354 (as int)
+10. Packs the CdlLOC (minute, second, sector) into a 32-bit value and stores at 0x8008A358 and 0x8008A34C
+11. Returns 0
+
+This looks like a function to start XA audio playback from a specific track/position. The table at 0x8008A338 contains CdlLOC entries for different audio tracks. The channel (a0 & 7) selects which XA channel to play. The index (a0/8) selects which track from the table.
+
+Wait, actually let me reconsider. a0 < 0x20 (32), and we divide by 8 to get an index 0-3. And a0 & 7 gives channel 0-7. So a0 encodes both a track index (0-3) and a channel (0-7). This makes sense for XA audio where you have multiple channels per track.
+
+Actually, looking at this more carefully:
+- The table at 0x8008A338 has entries of 4 bytes each (CdlLOC)
+- Index = a0 / 8, so for a0 in [0, 31], index is 0-3
+- Channel = a0 & 7, so channel is 0-7
+
+This suggests there are up to 4 tracks, each with up to 8 XA channels.
+
+Let me now write the C pseudocode.
+
+Actually, wait. Let me re-examine the loop at 0x80035810-0x80035834.
+
+```
+80035810  bgez    s1, 0x8003581c
+80035814  move    v0, s1               # delay slot
+80035818  addiu   v0, s1, 7            # v0 = s1 + 7
+8003581C  addiu   a0, zero, 0x1b
+80035820  sra     v0, v0, 3
+80035824  sll     s0, v0, 2
+80035828  addu    a1, s0, s2
+8003582C  jal     0x800441cc
+80035830  move    a2, zero
+80035834  beqz    v0, 0x80035810
+80035838  addiu   a0, zero, 0xc        # delay slot
+```
+
+The loop retries ReadS until it succeeds. Each iteration:
+1. Computes the same index (since s1 doesn't change)
+2. Calls CdControlB(0x1B, &table[index], 0)
+3. If return is 0, retry
+
+This is a busy-wait retry loop for ReadS.
+
+Now, one important thing: s0 is modified in the loop! At 0x80035824: `sll s0, v0, 2` - this overwrites s0 (which was a1, the second argument). After the loop, s0 = index * 4.
+
+But wait, s3 was already saved: `andi s3, s0, 1` at 0x80035800. So the flag from a1 is preserved in s3.
+
+And in the post-loop code, s0 is used as the offset: `addu a1, a2, v0` where v0 = s0 (set at 0x80035858). So s0 = index * 4 is used to compute the CdlLOC address.
+
+Let me also note that the function uses s0, s1, s2, s3, s4, s5, s6 as saved registers, and the stack frame is 0x40 bytes.
+
+Now let me write the complete C pseudocode:
+
+```c
+int start_xa_playback(int track_channel, int flag) {
+    // track_channel: encodes track index (>>3) and XA channel (&7), must be 0-31
+    // flag: bit 0 stored as a status flag
+    
+    // Check preconditions
+    if (track_channel >= 0x20) return -1;
+    if (*(short*)0x8008A350 != -1) return -1;  // already playing?
+    
+    // Mute CD audio
+    CdControl(0x0B, NULL, NULL);  // Mute
+    
+    // Set XA filter
+    CdlFILTER filter;
+    filter.file = 1;
+    filter.channel = track_channel & 7;
+    CdControlB(0x0D, &filter, NULL);  // Setfilter
+    *(char*)0x8008A35D = track_channel & 7;
+    
+    // Set mode: double speed + XA-ADPCM + XA filter
+    unsigned char mode = 0xC8;
+    CdControlB(0x0E, &mode, NULL);  // Setmode
+    
+    // Extract flag bit 0
+    int flag_bit = flag & 1;
+    
+    // Compute table index (divide by 8, round toward zero)
+    int index = (track_channel >= 0) ? (track_channel >> 3) : ((track_channel + 7) >> 3);
+    
+    // ReadS in retry loop
+    CdlLOC *loc = &((CdlLOC*)0x8008A338)[index];
+    while (CdControlB(0x1B, loc, NULL) == 0) {
+        // retry
+    }
+    
+    // Demute
+    CdControl(0x0C, NULL, NULL);  // Demute
+    
+    // Store state
+    *(short*)0x8008A350 = track_channel;
+    *(short*)0x8008A348 = flag_bit;
+    *(int*)0x8008A354 = 0;
+    
+    // Pack CdlLOC into 32-bit value
+    unsigned char minute = loc->minute;  // byte 0
+    unsigned char second = loc->second;  // byte 1
+    unsigned char sector = loc->sector;  // byte 2
+    
+    int packed = minute | (second << 8) | (sector << 16);
+    *(int*)0x8008A358 = packed;
+    *(int*)0x8008A34C = packed;
+    
+    return 0;
+}
+```
+
+Wait, I need to double-check the packed value. Let me re-trace:
+
+```
+80035858  move    v0, s0               # v0 = index * 4
+8003585C  addu    a1, a2, v0           # a1 = 0x8008A338 + index*4 (CdlLOC address)
+80035860  move    v0, a1               # v0 = CdlLOC address
+80035864  lbu     v1, 1(v0)            # v1 = CdlLOC[1] = second
+80035868  lbu     a0, 2(a1)            # a0 = CdlLOC[2] = sector
+8003586C  sll     v1, v1, 8            # v1 = second << 8
+80035870  addu    a1, a0, v1           # a1 = sector | (second << 8)
+80035874  sw      a1, -0x5ca8(s5)      # *(int*)0x8008A358 = sector | (second << 8)  [intermediate store]
+80035878  addu    v0, s0, a2           # v0 = 0x8008A338 + index*4
+8003587C  lbu     a0, (v0)             # a0 = CdlLOC[0] = minute
+80035880  move    v0, zero             # v0 = 0 (return value)
+80035884  lui     v1, 0x8009
+80035888  sw      zero, -0x5cac(v1)    # *(int*)0x8008A354 = 0
+8003588C  lui     v1, 0x8009
+80035890  sll     a0, a0, 0x10         # a0 = minute << 16
+80035894  addu    a0, a1, a0           # a0 = (sector | (second << 8)) | (minute << 16)
+80035898  sw      a0, -0x5ca8(s5)      # *(int*)0x8008A358 = final packed value
+8003589C  sw      a0, -0x5cb4(v1)      # *(int*)0x8008A34C = final packed value
+```
+
+So the final packed value is: `sector | (second << 8) | (minute << 16)`
+
+This is a 24-bit packed representation of the CdlLOC position (minute:second:sector), with the BCD values kept as raw bytes.
+
+Note that there's an intermediate store at 0x8008A358 before the final value is computed. This is likely a compiler artifact (spilling to memory before the final computation).
+
+Now let me also note: the `sh s1, -0x5cb0(s6)` at 0x80035850 stores the original track_channel value back to 0x8008A350. This was initially -1 (checked at the start), and now it's set to the actual value. This serves as a "currently playing" indicator.
+
+Let me also think about what 0x8008A354 = 0 means. It's set to 0 right before the final packed value is stored. This might be a "ready" flag or a counter.
+
+Now for the CdlLOC structure - the standard PS1 CdlLOC is:
+```c
+typedef struct {
+    unsigned char minute;  // BCD
+    unsigned char second;  // BCD
+    unsigned char sector;
+    unsigned char track;
+} CdlLOC;
+```
+
+The code reads bytes 0, 1, 2 (minute, second, sector) and ignores byte 3 (track).
+
+Let me finalize my analysis and write the response.
+
+Actually, I want to double-check the `bgez` / `addiu 7` / `sra 3` sequence:
+
+```
+80035810  bgez    s1, 0x8003581c    # if s1 >= 0, skip
+80035814  move    v0, s1            # delay slot: v0 = s1
+80035818  addiu   v0, s1, 7         # v0 = s1 + 7 (only if s1 < 0)
+80035820  sra     v0, v0, 3         # v0 = v0 >> 3 (arithmetic)
+```
+
+This is the standard compiler idiom for dividing by 8 (2^3) with truncation toward zero:
+- For positive values: just shift right
+- For negative values: add (2^3 - 1) = 7 before shifting, so the result rounds toward zero instead of toward negative infinity
+
+For example:
+- s1 = 5: 5 >> 3 = 0 (correct: 5/8 = 0)
+- s1 = -1: (-1 + 7) >> 3 = 6 >> 3 = 0 (correct: -1/8 = 0, truncation toward zero)
+- s1 = -8: (-8 + 7) >> 3 = -1 >> 3 = -1 (correct: -8/8 = -1)
+- s1 = -9: (-9 + 7) >> 3 = -2 >> 3 = -1 (correct: -9/8 = -1, truncation toward zero)
+
+This is the standard MIPS compiler pattern for signed division by a power of 2.
+
+Now, in the context of this function, s1 (a0) is checked to be < 0x20 at the start. If it's negative, the index would be negative, which would give an address before 0x8008A338. This would be an invalid table access. So negative values are technically "accepted" by the code but would access out-of-bounds memory. However, since the function checks s1 < 0x20 (which is true for negative values in signed comparison), negative values pass the initial check.
+
+Wait, `slti v0, s1, 0x20` - this is a signed less-than immediate. So if s1 is negative (e.g., -1 = 0xFFFFFFFF), then s1 < 0x20 is true (since -1 < 32 in signed comparison). So negative values pass the check.
+
+But then in the XA channel: `andi v1, s1, 7` - for s1 = -1, this gives 7. For s1 = -2, this gives 6. Etc.
+
+And the index: for s1 = -1, index = 0. For s1 = -8, index = -1 (which would access 0x8008A338 - 4 = 0x8008A334).
+
+So negative values are not properly guarded against. This is a limitation.
+
+Let me also note: the function is called `start_xa_playback` or similar. It sets up and starts XA audio playback from a position in a track table.
+
+Let me write my final answer now.

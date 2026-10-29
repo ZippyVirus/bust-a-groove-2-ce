@@ -1,0 +1,427 @@
+Let me carefully go through each check point against the disassembly.
+
+**1. Stores in execution order:**
+
+Let me trace through the instructions in execution order, paying attention to delay slots.
+
+```
+8001FE24  addiu   $sp, $sp, -0x18
+8001FE28  lui     $v0, 0x8006
+8001FE2C  lui     $v1, 0x8006
+8001FE30  sw      $ra, 0x10($sp)
+8001FE34  sw      $zero, -0x45c($v0)  ; = 0x8005FBA4
+8001FE38  jal     0x8004b5dc
+8001FE3C  sb      $zero, -0x49f($v1)  ; = 0x8005FB61    ← DELAY SLOT of jal
+8001FE40  move    $v1, $v0
+8001FE44  bgez    $v1, 0x8001fe50
+8001FE48  addiu   $a2, $zero, 1                              ← DELAY SLOT of bgez
+8001FE4C  addiu   $v0, $v1, 3
+8001FE50  lui     $t0, 0x8006
+8001FE54  lui     $t1, 0x8006
+8001FE58  lui     $a1, 0x8006
+8001FE5C  addiu   $a3, $a1, -0x488  ; = 0x8005FB78
+8001FE60  sra     $v0, $v0, 2
+8001FE64  sll     $v0, $v0, 2
+8001FE68  subu    $v0, $v1, $v0
+8001FE6C  lui     $v1, 0x8006
+8001FE70  lui     $a0, 0x8006
+8001FE74  sb      $v0, -0x4b0($v1)  ; = 0x8005FB50
+8001FE78  lui     $v0, 0x8006
+8001FE7C  addiu   $v1, $zero, 1
+8001FE80  sb      $zero, -0x4af($a0)  ; = 0x8005FB51
+8001FE84  sb      $zero, -0x48f($v0)  ; = 0x8005FB71
+8001FE88  sb      $v1, -0x488($a1)  ; = 0x8005FB78
+8001FE8C  addu    $v0, $a2, $a3
+8001FE90  sb      $zero, ($v0)
+8001FE94  addiu   $a2, $a2, 1
+8001FE98  sltiu   $v0, $a2, 0x11
+8001FE9C  bnez    $v0, 0x8001fe90
+8001FEA0  addu    $v0, $a2, $a3                              ← DELAY SLOT of bnez (last iter)
+8001FEA4  lui     $v0, 0x8006
+8001FEA8  lui     $v1, 0x8006
+8001FEAC  sb      $zero, -0x384($v0)  ; = 0x8005FC7C
+8001FEB0  lui     $v0, 0x8006
+8001FEB4  lw      $ra, 0x10($sp)
+8001FEB8  addiu   $a0, $t0, -0x470  ; = 0x8005FB90
+8001FEBC  sb      $zero, -0x442($v0)  ; = 0x8005FBBE
+8001FEC0  addiu   $v0, $zero, 2
+8001FEC4  sb      $zero, -0x428($v1)  ; = 0x8005FBD8
+8001FEC8  addiu   $v1, $t1, -0x444  ; = 0x8005FBBC
+8001FECC  sw      $zero, -0x470($t0)  ; = 0x8005FB90
+8001FED0  sb      $zero, -0x444($t1)  ; = 0x8005FBBC
+8001FED4  sw      $v0, 4($a0)  ; = 0x8005FB94
+8001FED8  lui     $v0, 0x8006
+8001FEDC  sb      $zero, 1($v1)  ; = 0x8005FBBD
+8001FEE0  lui     $v1, 0x8006
+8001FEE4  sh      $zero, -0x4aa($v0)  ; = 0x8005FB56
+8001FEE8  sb      $zero, -0x4b4($v1)  ; = 0x8005FB4C
+8001FEEC  jr      $ra
+8001FEF0  addiu   $sp, $sp, 0x18                              ← DELAY SLOT of jr
+```
+
+Now let me list stores in execution order:
+
+1. **0x8001FE34**: `sw $zero, -0x45c($v0)` → 0x8005FBA4, word, 0
+2. **0x8001FE3C** (delay slot of jal at 0x8001FE38): `sb $zero, -0x49f($v1)` → 0x8005FB61, byte, 0
+3. **0x8001FE74**: `sb $v0, -0x4b0($v1)` → 0x8005FB50, byte, rand()%4
+4. **0x8001FE80**: `sb $zero, -0x4af($a0)` → 0x8005FB51, byte, 0
+5. **0x8001FE84**: `sb $zero, -0x48f($v0)` → 0x8005FB71, byte, 0
+6. **0x8001FE88**: `sb $v1, -0x488($a1)` → 0x8005FB78, byte, 1
+7. **Loop (16 iterations)**: `sb $zero, ($v0)` → 0x8005FB79 through 0x8005FB88, byte, 0
+8. **0x8001FEAC**: `sb $zero, -0x384($v0)` → 0x8005FC7C, byte, 0
+9. **0x8001FEBC**: `sb $zero, -0x442($v0)` → 0x8005FBBE, byte, 0
+10. **0x8001FEC4**: `sb $zero, -0x428($v1)` → 0x8005FBD8, byte, 0
+11. **0x8001FECC**: `sw $zero, -0x470($t0)` → 0x8005FB90, word, 0
+12. **0x8001FED0**: `sb $zero, -0x444($t1)` → 0x8005FBBC, byte, 0
+13. **0x8001FED4**: `sw $v0, 4($a0)` → 0x8005FB94, word, 2
+14. **0x8001FEDC**: `sb $zero, 1($v1)` → 0x8005FBBD, byte, 0
+15. **0x8001FEE4**: `sh $zero, -0x4aa($v0)` → 0x8005FB56, halfword, 0
+16. **0x8001FEE8**: `sb $zero, -0x4b4($v1)` → 0x8005FB4C, byte, 0
+
+Now let me check my C code. In my C, I have:
+```c
+g_ptr_A4 = 0;                          /* 0x8005FBA4, word   */
+g_flag_61 = 0;                         /* 0x8005FB61, byte   */
+g_random_50 = (unsigned char)rem;      /* 0x8005FB50, byte   */
+g_flag_51   = 0;                       /* 0x8005FB51, byte   */
+g_flag_71   = 0;                       /* 0x8005FB71, byte   */
+g_array_count = 1;                     /* 0x8005FB78, byte   */
+for (int i = 1; i < 0x11; i++)
+    g_array[i - 1] = 0;               /* 0x8005FB79..FB88   */
+g_flag_7C = 0;                         /* 0x8005FC7C, byte   */
+g_flag_BE = 0;                         /* 0x8005FBBE, byte   */
+g_flag_D8 = 0;                         /* 0x8005FBD8, byte   */
+g_ptr_90  = 0;                         /* 0x8005FB90, word   */
+g_flag_BC = 0;                         /* 0x8005FBBC, byte   */
+g_mode_94 = 2;                         /* 0x8005FB94, word   */
+g_flag_BD = 0;                         /* 0x8005FBBD, byte   */
+g_counter_56 = 0;                      /* 0x8005FB56, halfword */
+g_flag_4C   = 0;                       /* 0x8005FB4C, byte   */
+```
+
+This matches the execution order. Good.
+
+Wait, but I need to double-check: the `rand()` call is between stores 1 and 2 in my C. But in the actual execution, store 2 (0x8005FB61) happens in the delay slot of the `jal`, which means it executes BEFORE the call to rand() returns. So the execution order is:
+- Store to 0x8005FBA4
+- Store to 0x8005FB61 (delay slot)
+- Call rand() (which executes, returns in v0)
+- ... compute mod 4 ...
+- Store to 0x8005FB50
+- ...
+
+In my C, I have:
+```c
+g_ptr_A4 = 0;
+g_flag_61 = 0;
+int rnd = rand();
+```
+
+That's correct! The store to g_flag_61 happens before the rand() call in my C, matching the delay slot execution.
+
+**2. Loop analysis:**
+
+```
+8001FE48  addiu   $a2, $zero, 1        ; a2 = 1  (delay slot of bgez, always executes)
+...
+8001FE88  sb      $v1, -0x488($a1)     ; store 1 at 0x8005FB78
+8001FE8C  addu    $v0, $a2, $a3        ; v0 = 1 + 0x8005FB78 = 0x8005FB79
+8001FE90  sb      $zero, ($v0)         ; store 0 at 0x8005FB79
+8001FE94  addiu   $a2, $a2, 1          ; a2 = 2
+8001FE98  sltiu   $v0, $a2, 0x11       ; v0 = (2 < 17) = 1
+8001FE9C  bnez    $v0, 0x8001fe90      ; branch taken → loop
+
+... (repeats) ...
+
+8001FE90  sb      $zero, ($v0)         ; store 0 at 0x8005FB88 (a2 was 16, v0 = 16+0x8005FB78 = 0x8005FB88)
+8001FE94  addiu   $a2, $a2, 1          ; a2 = 17
+8001FE98  sltiu   $v0, $a2, 0x11       ; v0 = (17 < 17) = 0
+8001FE9C  bnez    $v0, 0x8001fe90      ; NOT taken → exit
+8001FEA0  addu    $v0, $a2, $a3        ; delay slot (value discarded)
+```
+
+So:
+- Start: a2 = 1
+- Each iteration: store at (a2 + 0x8005FB78), then a2++
+- Exit test: a2 < 17 (unsigned, but a2 is always positive here)
+- Iterations: a2 = 1, 2, 3, ..., 16 → 16 iterations
+- Addresses: 0x8005FB79, 0x8005FB7A, ..., 0x8005FB88
+
+This matches my earlier answer. Good.
+
+**3. Conditions:**
+
+The only branch that decides flow is:
+```
+8001FE44  bgez    $v1, 0x8001fe50
+```
+
+- If v1 ≥ 0 (which is always true since rand() ≥ 0): jump to 0x8001FE50, skipping the `addiu $v0, $v1, 3`.
+- If v1 < 0 (never happens with rand()): fall through to 0x8001FE4C, executing `addiu $v0, $v1, 3`.
+
+The loop branch:
+```
+8001FE98  sltiu   $v0, $a2, 0x11
+8001FE9C  bnez    $v0, 0x8001fe90
+```
+- If a2 < 17: loop continues
+- If a2 ≥ 17: loop exits
+
+Both correct in my answer.
+
+**4. Return value:**
+
+Let me trace v0 to `jr $ra` at 0x8001FEEC:
+
+```
+8001FED8  lui     $v0, 0x8006
+8001FEDC  sb      $zero, 1($v1)  ; = 0x8005FBBD
+8001FEE0  lui     $v1, 0x8006
+8001FEE4  sh      $zero, -0x4aa($v0)  ; = 0x8005FB56
+8001FEE8  sb      $zero, -0x4b4($v1)  ; = 0x8005FB4C
+8001FEEC  jr      $ra
+8001FEF0  addiu   $sp, $sp, 0x18
+```
+
+At the point of `jr $ra`, v0 = 0x80060000 (from `lui $v0, 0x8006` at 0x8001FED8). This is NOT a meaningful return value — it's just a leftover from address computation. The function doesn't return anything meaningful.
+
+Wait, but there's no `move $v0, $zero` or similar before the return. The function effectively returns void. The v0 at return is 0x80060000 which is just garbage from the last `lui`. This is a void function.
+
+Actually, let me re-check. The last write to v0 before `jr $ra`:
+- 0x8001FED8: `lui $v0, 0x8006` → v0 = 0x80060000
+- 0x8001FEDC: `sb $zero, 1($v1)` → uses v1, not v0
+- 0x8001FEE0: `lui $v1, 0x8006` → uses v1, not v0
+- 0x8001FEE4: `sh $zero, -0x4aa($v0)` → uses v0 as base address (0x80060000 - 0x556 = 0x8005FB56), doesn't modify v0
+- 0x8001FEE8: `sb $zero, -0x4b4($v1)` → uses v1, not v0
+- 0x8001FEEC: `jr $ra`
+
+So v0 at return = 0x80060000. This is not a meaningful return value. The function is void.
+
+**5. Constants:**
+
+- `0x11` in `sltiu $v0, $a2, 0x11`: This is the loop bound. a2 starts at 1 and the loop runs while a2 < 17. So 16 iterations. No bit mask involved.
+- `2` in `addiu $v0, $zero, 2`: stored at 0x8005FB94. This is just the integer constant 2.
+- `1` in `addiu $v1, $zero, 1`: stored at 0x8005FB78. Just the integer 1.
+- `3` in `addiu $v0, $v1, 3`: part of the modulo-4 correction for negative numbers.
+
+No bit masks to decode.
+
+**6. Calls:**
+
+There's one call: `jal 0x8004b5dc` (rand()).
+
+Arguments to rand(): None. rand() takes no arguments.
+
+Let me check what's in a0-a3 at the time of the call:
+- 0x8001FE28: `lui $v0, 0x8006` → v0 = 0x80060000
+- 0x8001FE2C: `lui $v1, 0x8006` → v1 = 0x80060000
+- 0x8001FE30: `sw $ra, 0x10($sp)` → stack store
+- 0x8001FE34: `sw $zero, -0x45c($v0)` → store to 0x8005FBA4
+- 0x8001FE38: `jal 0x8004b5dc` → call
+- 0x8001FE3C: `sb $zero, -0x49f($v1)` → delay slot store
+
+a0-a3 are not set before the call. rand() takes no arguments, so this is fine.
+
+After the call returns:
+- 0x8001FE40: `move $v1, $v0` → v1 = rand() result
+- 0x8001FE44: `bgez $v1, 0x8001fe50`
+- 0x8001FE48: `addiu $a2, $zero, 1` → a2 = 1 (delay slot, always executes)
+
+This is all correct.
+
+Now let me check my original answer for errors:
+
+Looking at my C code again:
+```c
+g_ptr_A4 = 0;
+g_flag_61 = 0;
+int rnd = rand();
+int t = rnd;
+if (t < 0) t += 3;
+int rem = rnd - ((t >> 2) << 2);
+g_random_50 = (unsigned char)rem;
+```
+
+Wait, there's a subtlety. Let me re-trace:
+
+```
+8001FE40  move    $v1, $v0              ; v1 = rand()
+8001FE44  bgez    $v1, 0x8001fe50      ; if v1 >= 0, skip to 0x8001FE50
+8001FE48  addiu   $a2, $zero, 1        ; [delay slot] a2 = 1
+8001FE4C  addiu   $v0, $v1, 3          ; v0 = v1 + 3 (only if v1 < 0)
+8001FE50  lui     $t0, 0x8006
+8001FE54  lui     $t1, 0x8006
+8001FE58  lui     $a1, 0x8006
+8001FE5C  addiu   $a3, $a1, -0x488     ; a3 = 0x8005FB78
+8001FE60  sra     $v0, $v0, 2         ; v0 = v0 >> 2 (arithmetic)
+8001FE64  sll     $v0, $v0, 2         ; v0 = v0 << 2
+8001FE68  subu    $v0, $v1, $v0       ; v0 = v1 - (v1>>2<<2) = v1 % 4
+```
+
+So the computation is:
+- If v1 >= 0: v0 = v1 (unchanged from move), then sra/sll/subu → v1 % 4
+- If v1 < 0: v0 = v1 + 3, then sra/sll/subu → (v1+3) >> 2 << 2 subtracted from v1
+
+Wait, let me be more careful. In the negative case:
+- v0 = v1 + 3
+- sra v0, 2 → v0 = (v1+3) >> 2 (arithmetic, rounds toward -∞)
+- sll v0, 2 → v0 = ((v1+3) >> 2) << 2 (rounds to nearest multiple of 4 toward -∞)
+- subu v0, v1, v0 → v0 = v1 - ((v1+3) >> 2 << 2)
+
+For v1 = -1: (−1+3)>>2 = 2>>2 = 0, 0<<2 = 0, −1−0 = −1. So result is -1.
+For v1 = -2: (−2+3)>>2 = 1>>2 = 0, 0<<2 = 0, −2−0 = −2. Result is -2.
+For v1 = -3: (−3+3)>>2 = 0>>2 = 0, 0<<2 = 0, −3−0 = −3. Result is -3.
+For v1 = -4: (−4+3)>>2 = (−1)>>2 = −1, −1<<2 = −4, −4−(−4) = 0. Result is 0.
+For v1 = -5: (−5+3)>>2 = (−2)>>2 = −1, −1<<2 = −4, −5−(−4) = −1. Result is -1.
+
+So for negative numbers, this gives C-style modulo (truncation toward zero). Good.
+
+For v1 >= 0:
+- v0 = v1 (from move)
+- sra v0, 2 → v0 = v1 >> 2
+- sll v0, 2 → v0 = (v1 >> 2) << 2
+- subu v0, v1, v0 → v0 = v1 - (v1>>2<<2) = v1 % 4
+
+So the full expression is: `v1 - ((v1 >= 0 ? v1 : v1 + 3) >> 2 << 2)` which is C's `v1 % 4`.
+
+In my C code I wrote:
+```c
+int t = rnd;
+if (t < 0) t += 3;
+int rem = rnd - ((t >> 2) << 2);
+```
+
+This is correct. The `rnd` in the subtraction is the original value (v1), and `t` is the corrected value. Good.
+
+Actually wait, I need to double-check. In the code:
+- v1 = rand() (always ≥ 0)
+- If v1 >= 0: v0 stays as v1 (from `move $v1, $v0`), then sra/sll/subu
+- If v1 < 0: v0 = v1 + 3, then sra/sll/subu
+
+In both cases, the final subtraction is `v1 - (corrected >> 2 << 2)`.
+
+My C: `int rem = rnd - ((t >> 2) << 2);` where t = rnd or rnd+3. Yes, this is correct.
+
+Now, one issue: in my C, I have `int rem = rnd - ((t >> 2) << 2);` but the code uses `sra` (arithmetic shift) not `srl` (logical shift). In C, `>>` on a signed int is implementation-defined but on most compilers (including MIPS GCC) it's arithmetic. Since we're emulating the exact MIPS code, I should note this uses arithmetic right shift. But in C, for the purpose of this decompilation, `>>` on a signed int is the standard way to write it. This is fine.
+
+Actually, I realize I should double-check: `sra` is arithmetic shift (sign-extending), `sll` is logical left shift. In C, `>>` on signed is arithmetic (in practice), `<<` is logical. So my C is correct.
+
+**Summary of issues I found:**
+
+1. My original answer was actually correct in all respects. Let me verify once more...
+
+Actually, wait. Let me re-examine the store at 0x8001FE88 more carefully:
+
+```
+8001FE7C  addiu   $v1, $zero, 1
+8001FE80  sb      $zero, -0x4af($a0)  ; = 0x8005FB51
+8001FE84  sb      $zero, -0x48f($v0)  ; = 0x8005FB71
+8001FE88  sb      $v1, -0x488($a1)  ; = 0x8005FB78
+```
+
+At 0x8001FE78: `lui $v0, 0x8006` → v0 = 0x80060000
+At 0x8001FE7C: `addiu $v1, $zero, 1` → v1 = 1
+At 0x8001FE80: `sb $zero, -0x4af($a0)` → a0 was set at 0x8001FE70: `lui $a0, 0x8006`, so a0 = 0x80060000, address = 0x80060000 - 0x4AF = 0x8005FB51. Store 0. ✓
+At 0x8001FE84: `sb $zero, -0x48f($v0)` → v0 = 0x80060000, address = 0x80060000 - 0x48F = 0x8005FB71. Store 0. ✓
+At 0x8001FE88: `sb $v1, -0x488($a1)` → a1 was set at 0x8001FE58: `lui $a1, 0x8006`, so a1 = 0x80060000, address = 0x80060000 - 0x488 = 0x8005FB78. Store v1 = 1. ✓
+
+All good.
+
+Let me also verify the loop addresses:
+- a3 = 0x8005FB78 (from `lui $a1, 0x8006` + `addiu $a3, $a1, -0x488`)
+
+Wait, a3 is set from a1, not directly:
+```
+8001FE58  lui     $a1, 0x8006
+8001FE5C  addiu   $a3, $a1, -0x488  ; = 0x8005FB78
+```
+
+Yes, a3 = 0x80060000 - 0x488 = 0x8005FB78. ✓
+
+Loop: v0 = a2 + a3 = a2 + 0x8005FB78
+- a2=1: 0x8005FB79
+- a2=2: 0x8005FB7A
+- ...
+- a2=16: 0x8005FB88
+
+16 iterations. ✓
+
+Now let me also verify the post-loop stores:
+
+```
+8001FEA4  lui     $v0, 0x8006
+8001FEA8  lui     $v1, 0x8006
+8001FEAC  sb      $zero, -0x384($v0)  ; = 0x8005FC7C
+```
+0x80060000 - 0x384 = 0x8005FC7C. ✓
+
+```
+8001FEB0  lui     $v0, 0x8006
+8001FEB4  lw      $ra, 0x10($sp)
+8001FEB8  addiu   $a0, $t0, -0x470  ; = 0x8005FB90
+8001FEBC  sb      $zero, -0x442($v0)  ; = 0x8005FBBE
+```
+0x80060000 - 0x442 = 0x8005FBBE. ✓
+
+```
+8001FEC0  addiu   $v0, $zero, 2
+8001FEC4  sb      $zero, -0x428($v1)  ; = 0x8005FBD8
+```
+0x80060000 - 0x428 = 0x8005FBD8. ✓
+
+```
+8001FEC8  addiu   $v1, $t1, -0x444  ; = 0x8005FBBC
+8001FECC  sw      $zero, -0x470($t0)  ; = 0x8005FB90
+```
+t0 = 0x80060000 (from 0x8001FE50). 0x80060000 - 0x470 = 0x8005FB90. ✓
+
+```
+8001FED0  sb      $zero, -0x444($t1)  ; = 0x8005FBBC
+```
+t1 = 0x80060000 (from 0x8001FE54). 0x80060000 - 0x444 = 0x8005FBBC. ✓
+
+```
+8001FED4  sw      $v0, 4($a0)  ; = 0x8005FB94
+```
+a0 = 0x8005FB90 (from 0x8001FEB8). 0x8005FB90 + 4 = 0x8005FB94. v0 = 2 (from 0x8001FEC0). ✓
+
+```
+8001FED8  lui     $v0, 0x8006
+8001FEDC  sb      $zero, 1($v1)  ; = 0x8005FBBD
+```
+v1 = 0x8005FBBC (from 0x8001FEC8). 0x8005FBBC + 1 = 0x8005FBBD. ✓
+
+```
+8001FEE0  lui     $v1, 0x8006
+8001FEE4  sh      $zero, -0x4aa($v0)  ; = 0x8005FB56
+```
+v0 = 0x80060000 (from 0x8001FED8). 0x80060000 - 0x4AA = 0x8005FB56. ✓
+
+```
+8001FEE8  sb      $zero, -0x4b4($v1)  ; = 0x8005FB4C
+```
+v1 = 0x80060000 (from 0x8001FEE0). 0x80060000 - 0x4B4 = 0x8005FB4C. ✓
+
+Everything checks out. My original answer was correct.
+
+Let me now write the corrected/verified answer. Since everything was already correct, I'll just present it cleanly with the verification notes.
+
+Actually, wait - I want to double-check one thing. In my C code, I have:
+
+```c
+g_ptr_90  = 0;                         /* 0x8005FB90, word   */
+g_flag_BC = 0;                         /* 0x8005FBBC, byte   */
+g_mode_94 = 2;                         /* 0x8005FB94, word   */
+```
+
+But in execution order:
+- 0x8001FECC: sw $zero, 0x8005FB90 (word, 0)
+- 0x8001FED0: sb $zero, 0x8005FBBC (byte, 0)
+- 0x8001FED4: sw $v0, 0x8005FB94 (word, 2)
+
+Yes, that matches. Good.
+
+One more thing to verify: the `lw $ra, 0x10($sp)` at 0x8001FEB4. This loads ra from the stack. It's not a store to a global, so it doesn't appear in my list. Correct.
+
+And `addiu $sp, $sp, 0x18` in the delay slot of `jr $ra` at 0x8001FEF0 - this is just stack cleanup, not a global store. Correct to omit.
+
+I'm satisfied everything is correct. Let me write the final answer.

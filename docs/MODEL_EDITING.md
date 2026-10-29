@@ -23,7 +23,7 @@ Tool: `tools/bag2_model_edit.py`. Format background: `MODEL_FORMAT.md`. First ta
    ```
 4. Build a test disc with the edit (it goes on top of any experiment, e.g. Frida):
    ```
-   python tools/ce_build.py build --experiment frida --costume "195=path/to/edited.glb"
+   python tools/ce_build.py build --experiment community --costume "195=path/to/edited.glb"
    ```
    In character select, **Circle** picks the second costume. A candidate with a costume edit cannot be published
    yet (`ce_build.py publish` refuses it, like experiments).
@@ -132,7 +132,7 @@ embedded (PNG / Automatic). Animation export can be off.
   1663 polygons matched, no part rebuilt, textures pixel-identical.
 - Simulated edit in Blender 5.2.2 (script): upper head pushed out 35% (99 vertices), a 4-triangle spike on the head,
   a quarter of the texture page tinted. Import: 58 polygons moved, 4 new triangles, node 14 rebuilt, page 0
-  re-encoded, 528 bytes spare. In DuckStation (cold boot, `--experiment frida --costume`):
+  re-encoded, 528 bytes spare. In DuckStation (cold boot, `--experiment community --costume`):
   - P1 Bi-O second costume vs Hiro: run-time measured 187,356 bytes, exactly the predicted value; data ends at
     `0x80155024` (528 bytes spare, as reported). The dome and spike render and animate.
   - Mirror match (P1 Bi-O main vs CPU Bi-O second costume): P2 copy (196/160) renders with the edit.

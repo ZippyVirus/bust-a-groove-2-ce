@@ -1,0 +1,799 @@
+{
+  "label": "frida_conditional_vs",
+  "sample": {
+    "state": 15,
+    "phase": 1,
+    "step": 0,
+    "sub": 823,
+    "elapsed": 508112.5543174,
+    "game_type": 2,
+    "clock": 761,
+    "track": -1,
+    "beat": 0,
+    "judge_beat": 0,
+    "total": 364,
+    "winner": 0,
+    "scores": [
+      0,
+      0
+    ]
+  },
+  "packed": "4007",
+  "actors": [
+    {
+      "slot": 0,
+      "pointer": "0x8012d0d4",
+      "id": 0,
+      "side": 0,
+      "costume": 2,
+      "current": [
+        85,
+        85,
+        85
+      ],
+      "base": [
+        85,
+        85,
+        85
+      ],
+      "anchor": [
+        -520,
+        0,
+        0
+      ],
+      "spawn": [
+        -520,
+        0,
+        0
+      ],
+      "position": [
+        -520,
+        0,
+        0
+      ],
+      "clip": 0
+    },
+    {
+      "slot": 2,
+      "pointer": "0x801a899c",
+      "id": 7,
+      "side": 1,
+      "costume": 0,
+      "current": [
+        90,
+        90,
+        90
+      ],
+      "base": [
+        90,
+        90,
+        90
+      ],
+      "anchor": [
+        520,
+        0,
+        0
+      ],
+      "spawn": [
+        520,
+        0,
+        0
+      ],
+      "position": [
+        520,
+        0,
+        0
+      ],
+      "clip": 0
+    }
+  ],
+  "loading_steps": [
+    5,
+    7,
+    9
+  ],
+  "rows": [
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508107.1417402,
+      "game_type": 2,
+      "clock": 26,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508107.2842691,
+      "game_type": 2,
+      "clock": 60,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508107.4261033,
+      "game_type": 2,
+      "clock": 94,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508107.568151,
+      "game_type": 2,
+      "clock": 128,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508107.7101652,
+      "game_type": 2,
+      "clock": 162,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508107.8860245,
+      "game_type": 2,
+      "clock": 200,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508108.0449643,
+      "game_type": 2,
+      "clock": 238,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508108.2080788,
+      "game_type": 2,
+      "clock": 277,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508108.3539271,
+      "game_type": 2,
+      "clock": 312,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508108.5298775,
+      "game_type": 2,
+      "clock": 350,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508108.6756373,
+      "game_type": 2,
+      "clock": 385,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508108.8601564,
+      "game_type": 2,
+      "clock": 425,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 0,
+      "step": 2,
+      "sub": 1,
+      "elapsed": 508109.0016948,
+      "game_type": 2,
+      "clock": 459,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 0,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 7,
+      "elapsed": 508109.1439657,
+      "game_type": 2,
+      "clock": 9,
+      "track": 7,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 39,
+      "elapsed": 508109.2784554,
+      "game_type": 2,
+      "clock": 41,
+      "track": 7,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 72,
+      "elapsed": 508109.4241054,
+      "game_type": 2,
+      "clock": 12,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 107,
+      "elapsed": 508109.5619406,
+      "game_type": 2,
+      "clock": 45,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 140,
+      "elapsed": 508109.7000918,
+      "game_type": 2,
+      "clock": 78,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 172,
+      "elapsed": 508109.8336005,
+      "game_type": 2,
+      "clock": 110,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 204,
+      "elapsed": 508109.9674658,
+      "game_type": 2,
+      "clock": 142,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 240,
+      "elapsed": 508110.1179529,
+      "game_type": 2,
+      "clock": 178,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 273,
+      "elapsed": 508110.2559512,
+      "game_type": 2,
+      "clock": 211,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 305,
+      "elapsed": 508110.3897164,
+      "game_type": 2,
+      "clock": 243,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 338,
+      "elapsed": 508110.5274325,
+      "game_type": 2,
+      "clock": 276,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 371,
+      "elapsed": 508110.6653715,
+      "game_type": 2,
+      "clock": 309,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 403,
+      "elapsed": 508110.799456,
+      "game_type": 2,
+      "clock": 341,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 435,
+      "elapsed": 508110.9328037,
+      "game_type": 2,
+      "clock": 373,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 467,
+      "elapsed": 508111.0665001,
+      "game_type": 2,
+      "clock": 405,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 499,
+      "elapsed": 508111.2004668,
+      "game_type": 2,
+      "clock": 437,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 532,
+      "elapsed": 508111.3383702,
+      "game_type": 2,
+      "clock": 470,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 565,
+      "elapsed": 508111.4759843,
+      "game_type": 2,
+      "clock": 503,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 597,
+      "elapsed": 508111.6100546,
+      "game_type": 2,
+      "clock": 535,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 630,
+      "elapsed": 508111.7476011,
+      "game_type": 2,
+      "clock": 568,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 662,
+      "elapsed": 508111.8817209,
+      "game_type": 2,
+      "clock": 600,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 695,
+      "elapsed": 508112.0192936,
+      "game_type": 2,
+      "clock": 633,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 727,
+      "elapsed": 508112.1531268,
+      "game_type": 2,
+      "clock": 665,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 759,
+      "elapsed": 508112.2867954,
+      "game_type": 2,
+      "clock": 697,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 791,
+      "elapsed": 508112.4206152,
+      "game_type": 2,
+      "clock": 729,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 823,
+      "elapsed": 508112.5543174,
+      "game_type": 2,
+      "clock": 761,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 364,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    }
+  ]
+}

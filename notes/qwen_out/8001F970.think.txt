@@ -1,0 +1,483 @@
+Let me carefully analyze this MIPS R3000A function at 0x8001F970.
+
+First, let me understand the function's structure by tracing through the instructions carefully.
+
+**Prologue:**
+```
+8001F970  addiu   sp, sp, -0x60          # Allocate 0x60 bytes of stack
+8001F974  andi    a0, a0, 0xff           # a0 = a0 & 0xFF (first arg, byte)
+8001F978  andi    a1, a1, 0xff           # a1 = a1 & 0xFF (second arg, byte)
+8001F97C  sw      fp, 0x58(sp)           # Save fp
+8001F980  lw      fp, 0x80(sp)           # fp = *(sp+0x80) -- this is the "this" pointer (s7 in MIPS calling convention? No, fp is the frame pointer)
+```
+
+Wait, `lw fp, 0x80(sp)` - this is loading from the stack. Since sp was just decremented by 0x60, sp+0x80 is 0x20 bytes above the original sp. That's the return address area... Actually wait. Let me reconsider.
+
+In MIPS, the calling convention is:
+- a0-a3: arguments
+- v0-v1: return values
+- t0-t9: temporaries
+- s0-s7: saved registers
+- sp: stack pointer
+- fp: frame pointer (s8)
+- ra: return address
+
+The `lw fp, 0x80(sp)` after `addiu sp, sp, -0x60` means fp = *(original_sp + 0x20). That's 0x20 bytes above the original stack pointer. In MIPS calling convention, the caller's frame pointer would be at a specific offset... Actually, this is loading the "this" pointer from the caller's stack frame. In MIPS O32, the "this" pointer (first argument for C++ methods) is passed in a0. But here it's being loaded from the stack.
+
+Wait, actually looking more carefully: `lw fp, 0x80(sp)` where sp has been decremented by 0x60. So the address is original_sp + 0x80 - 0x60 = original_sp + 0x20. This is 0x20 bytes above the original stack pointer. This could be the "this" pointer passed on the stack (for C++ methods where the first argument is on the stack), or it could be a global context pointer.
+
+Actually, in many PS1 games, the "this" pointer or context is passed in a0. But here a0 is being masked with 0xff (first byte argument). So the "this" pointer must be coming from the stack. Let me look at the calling convention more carefully.
+
+Actually, looking at this again: the function takes 4 arguments in a0-a3 (all masked to bytes or shifted), and then loads fp from the stack at sp+0x80 (which is original_sp + 0x20). This is likely the "this" pointer for a C++ method, or a context pointer.
+
+Let me re-read the notes:
+- "calls the resident font routine `0x8001F970`" (ENDING_SUBTITLES.md)
+- "through resident `0x8001F970` with the original font ID 1 and palette 5/6" (DEBUG_MENU_IMPLEMENTATION.md)
+- "at `0x80052E10`, links them through the ordering-table pointer at `0x8006EE88`" (DEBUG_MENU_CLAUDE_HANDOFF.md)
+
+So this is a font drawing routine. Let me trace through more carefully.
+
+**Arguments (from a0-a3, all masked to bytes):**
+- a0 & 0xFF → stored at 0x10(sp) - let's call it `char_code` (first byte)
+- a1 & 0xFF → stored at 0x14(sp) - let's call it `char_code2` (second byte)  
+- a2 & 0xFF → stored at 0x18(sp) - let's call it `char_code3` (third byte)
+- a3 << 16 >> 16 (sign-extend to 16 bits) → stored at 0x1c(sp) - let's call it `char_code4` (fourth byte, sign-extended)
+
+**From the stack (caller's frame):**
+- fp = *(original_sp + 0x20) - the "this" pointer or context
+- v0 = lhu *(fp + 0x74) - a 16-bit value from the context object
+- a0 = lh *(fp + 0x70) - a 16-bit value from the context object
+- a1 = lh *(fp + 0x7c) - a 16-bit value from the context object
+
+Wait, let me re-read. After `lw fp, 0x80(sp)`:
+- `lhu v0, 0x74(sp)` - wait, this is sp+0x74, not fp+0x74!
+
+Let me re-read:
+```
+8001F980  lw      fp, 0x80(sp)           # fp = *(sp+0x80) = *(orig_sp+0x20)
+8001F984  lhu     v0, 0x74(sp)           # v0 = *(sp+0x74) = *(orig_sp+0x14)
+```
+
+Hmm, so these are all loaded from the stack relative to the new sp, not from fp. Let me reconsider.
+
+After `addiu sp, sp, -0x60`:
+- sp+0x58 = orig_sp - 0x8 (saved fp)
+- sp+0x5c = orig_sp - 0x4 (saved ra)
+- sp+0x60 = orig_sp (end of our frame)
+- sp+0x70 = orig_sp + 0x10
+- sp+0x74 = orig_sp + 0x14
+- sp+0x78 = orig_sp + 0x18
+- sp+0x7c = orig_sp + 0x1C
+- sp+0x80 = orig_sp + 0x20
+
+So the caller's stack has:
+- orig_sp + 0x10: 16-bit value (loaded as lh into a0)
+- orig_sp + 0x14: 16-bit value (loaded as lhu into v0)
+- orig_sp + 0x18: 32-bit value (loaded as lw into a1 at 0x78(sp))
+- orig_sp + 0x1C: 16-bit value (loaded as lh into a1)
+- orig_sp + 0x20: pointer (loaded as lw into fp)
+
+Wait, but the order of instructions matters. Let me list them in order:
+
+```
+8001F970  addiu   sp, sp, -0x60
+8001F974  andi    a0, a0, 0xff           # arg0 = a0 & 0xFF
+8001F978  andi    a1, a1, 0xff           # arg1 = a1 & 0xFF
+8001F97C  sw      fp, 0x58(sp)           # save fp
+8001F980  lw      fp, 0x80(sp)           # fp = *(orig_sp + 0x20)
+8001F984  lhu     v0, 0x74(sp)           # v0 = *(orig_sp + 0x14) [16-bit unsigned]
+8001F988  andi    a2, a2, 0xff           # arg2 = a2 & 0xFF
+8001F98C  sw      a0, 0x10(sp)           # save arg0
+8001F990  lh      a0, 0x70(sp)           # a0 = *(orig_sp + 0x10) [16-bit signed]
+8001F994  sll     a3, a3, 16             # a3 <<= 16
+8001F998  sw      a1, 0x14(sp)           # save arg1
+8001F99C  lh      a1, 0x7c(sp)           # a1 = *(orig_sp + 0x1C) [16-bit signed]
+8001F9A0  sra     a3, a3, 16             # a3 = sign-extend to 16 bits
+8001F9A4  sw      ra, 0x5c(sp)           # save ra
+8001F9A8  sw      s7, 0x54(sp)           # save s7
+8001F9AC  sw      s6, 0x50(sp)           # save s6
+8001F9B0  sw      s5, 0x4c(sp)           # save s5
+8001F9B4  sw      s4, 0x48(sp)           # save s4
+8001F9B8  sw      s3, 0x44(sp)           # save s3
+8001F9BC  sw      s2, 0x40(sp)           # save s2
+8001F9C0  sw      s1, 0x3c(sp)           # save s1
+8001F9C4  sw      s0, 0x38(sp)           # save s0
+8001F9C8  sw      a2, 0x18(sp)           # save arg2
+8001F9CC  sw      a3, 0x1c(sp)           # save arg3 (16-bit sign-extended)
+8001F9D0  sltiu   v1, v0, 0x10           # v1 = (v0 < 16) ? 1 : 0
+8001F9D4  sw      v0, 0x24(sp)           # save v0 (the 16-bit value from stack)
+8001F9D8  sw      a0, 0x20(sp)           # save a0 (the 16-bit value from stack)
+8001F9DC  beqz    v1, 0x8001f9f4         # if v0 >= 16, skip to 0x8001f9f4
+8001F9E0  sw      a1, 0x28(sp)           # [delay slot] save a1
+8001F9E4  lui     v0, 0x8005
+8001F9E8  addiu   v0, v0, 0x2048         # v0 = 0x80052048
+8001F9EC  j       0x8001fa14             # jump to call
+8001F9F0  sw      v0, 0x30(sp)           # [delay slot] save 0x80052048
+```
+
+OK so if v0 (the value from stack) < 16, we use base address 0x80052048.
+If v0 >= 16, we go to 0x8001f9f4:
+
+```
+8001F9F4  lui     v1, 0x8005
+8001F9F8  addiu   v1, v1, 0x2048         # v1 = 0x80052048
+8001F9FC  lw      a0, 0x24(sp)           # a0 = v0 (the value from stack)
+8001FA00  addiu   v1, v1, 0x30           # v1 = 0x80052078
+8001FA04  sw      v1, 0x30(sp)           # save 0x80052078
+8001FA08  addiu   v0, a0, -0x10          # v0 = a0 - 16
+8001FA0C  andi    v0, v0, 0xffff         # v0 = (a0 - 16) & 0xFFFF
+8001FA10  sw      v0, 0x24(sp)           # save modified v0
+```
+
+So if v0 >= 16:
+- base address = 0x80052078 (instead of 0x80052048)
+- v0 is modified to (v0 - 16) & 0xFFFF
+
+Then at 0x8001fa14:
+```
+8001FA14  jal     0x8004b59c             # call FUN_8004B59C(a0)
+8001FA18  move    a0, fp                 # [delay slot] a0 = fp (the context pointer)
+```
+
+Wait, but a0 was set to the value from stack (either the original v0 or the modified v0). Let me re-check.
+
+Actually wait. Let me re-read the flow:
+
+If v0 < 16 (i.e., v0 is 0-15):
+- a0 = v0 (from 0x24(sp), which was the original v0)
+- 0x30(sp) = 0x80052048
+- Jump to 0x8001fa14
+
+If v0 >= 16:
+- a0 = v0 (from 0x24(sp), which is the original v0)
+- Then a0 = v0, v0 = (a0 - 16) & 0xFFFF, save to 0x24(sp)
+- 0x30(sp) = 0x80052078
+- Fall through to 0x8001fa14
+
+Wait, I need to re-read more carefully. At 0x8001F9FC: `lw a0, 0x24(sp)` loads the saved v0. Then at 0x8001FA08: `addiu v0, a0, -0x10` computes v0 = a0 - 16. Then `andi v0, v0, 0xffff` masks it. Then `sw v0, 0x24(sp)` saves the modified value.
+
+But a0 still holds the original v0 value! So when we call FUN_8004B59C, a0 = original v0 (the font ID or whatever it is).
+
+Wait no. Let me re-read:
+
+```
+8001F9FC  lw      a0, 0x24(sp)           # a0 = saved_v0 (original value)
+8001FA00  addiu   v1, v1, 0x30           # v1 = 0x80052078
+8001FA04  sw      v1, 0x30(sp)           # save base address
+8001FA08  addiu   v0, a0, -0x10          # v0 = a0 - 16
+8001FA0C  andi    v0, v0, 0xffff         # v0 = (a0 - 16) & 0xFFFF
+8001FA10  sw      v0, 0x24(sp)           # save modified value to 0x24(sp)
+```
+
+So after this block:
+- a0 = original v0 value (unchanged)
+- 0x24(sp) = (original_v0 - 16) & 0xFFFF
+- 0x30(sp) = 0x80052078
+
+Then:
+```
+8001FA14  jal     0x8004b59c             # call FUN_8004B59C(a0)
+8001FA18  move    a0, fp                 # [delay slot] a0 = fp
+```
+
+So FUN_8004B59C is called with a0 = the original v0 value (the font ID from the stack).
+
+Then:
+```
+8001FA1C  move    v1, v0                 # v1 = return value
+8001FA20  slti    v0, v1, 0x3d           # v0 = (v1 < 61) ? 1 : 0
+8001FA24  bnez    v0, 0x8001fa30         # if v1 < 61, skip the clamp
+8001FA28  nop
+8001FA2C  addiu   v1, zero, 0x3c         # v1 = 60 (clamp to 60)
+8001FA30  blez    v1, 0x8001fc14         # if v1 <= 0, jump to epilogue (return s4=0)
+```
+
+Wait, `blez v1` - this is "branch if less than or equal to zero" (signed). So if v1 <= 0, we exit. But v1 was either the return value of FUN_8004B59C (if < 61) or 60 (if >= 61). So this check is: if the return value <= 0, exit with s4=0.
+
+Actually wait, if v1 < 61, v1 stays as is. If v1 >= 61, v1 = 60. Then blez checks if v1 <= 0. So the valid range is 1 to 60. If 0 or negative, we exit early.
+
+This looks like a "number of characters to draw" or "width" parameter.
+
+```
+8001FA34  move    s4, zero               # s4 = 0 (accumulator, probably total width)
+8001FA38  lui     s6, 0xff
+8001FA3C  ori     s6, s6, 0xffff         # s6 = 0xFFFF (lower 16-bit mask)
+8001FA40  lui     v0, 0x8006
+8001FA44  lw      a1, 0x28(sp)           # a1 = saved a1 (from stack, 16-bit)
+8001FA48  addiu   v0, v0, -0x858         # v0 = 0x8005F7A8 (font table base)
+8001FA4C  sw      v1, 0x2c(sp)           # save loop counter (v1)
+8001FA50  sll     v1, a1, 2              # v1 = a1 * 4
+8001FA54  addu    v1, v1, v0             # v1 = 0x8005F7A8 + a1 * 4
+8001FA58  sw      v1, 0x34(sp)           # save table entry pointer
+```
+
+So we have a table at 0x8005F7A8, indexed by a1 (the 16-bit value from the stack). Each entry is 4 bytes (a pointer).
+
+```
+8001FA5C  lw      v0, 0x34(sp)           # v0 = table entry pointer
+8001FA60  lbu     v1, 0x0(fp)            # v1 = *(fp + 0) [byte]
+8001FA64  lw      s1, 0x0(v0)            # s1 = *(table_entry) [pointer to glyph data]
+8001FA68  addiu   v0, v1, -0x21          # v0 = v1 - 0x21
+8001FA6C  sltiu   v0, v0, 0x5f          # v0 = (v1 - 0x21) < 0x5F ? 1 : 0  i.e., 0x21 <= v1 <= 0x7F
+8001FA70  beqz    v0, 0x8001faa0        # if NOT (0x21 <= v1 <= 0x7F), skip to 0x8001faa0
+```
+
+So if the first byte of the context object (fp+0) is in range 0x21-0x7F (printable ASCII), we do something. Otherwise skip.
+
+Wait, but this is in a loop. Let me re-read. The loop counter is at 0x2c(sp), and we check at the bottom:
+```
+8001FC00  lw      v1, 0x2c(sp)
+8001FC04  addiu   fp, fp, 0x1            # fp++ (advance context pointer)
+8001FC08  addiu   v1, v1, -0x1           # v1--
+8001FC0C  bnez    v1, 0x8001fa5c         # if v1 != 0, loop
+8001FC10  sw      v1, 0x2c(sp)           # [delay slot] save 0
+```
+
+So the loop iterates v1 times (the clamped value from FUN_8004B59C), and each iteration advances fp by 1 (reading the next byte of a string).
+
+Now back to the glyph processing:
+
+If the byte is in range 0x21-0x7F:
+```
+8001FA74  addiu   v1, v1, -0x20          # v1 = byte - 0x20
+8001FA78  sll     v0, v1, 1              # v0 = (byte - 0x20) * 2
+8001FA7C  addu    v0, v0, v1             # v0 = (byte - 0x20) * 3
+8001FA80  addiu   v0, v0, 0x4            # v0 = (byte - 0x20) * 3 + 4
+8001FA84  lbu     s7, 0x2(s1)            # s7 = *(glyph_ptr + 2) [byte]
+8001FA88  addu    s1, s1, v0             # s1 = glyph_ptr + (byte-0x20)*3 + 4
+8001FA8C  addiu   v1, zero, 0xff         # v1 = 0xFF
+8001FA90  lbu     v0, 0x0(s1)            # v0 = *(s1) [byte]
+8001FA94  lbu     s5, 0x2(s1)            # s5 = *(s1+2) [byte]
+8001FA98  bne     v0, v1, 0x8001faa8     # if *(s1) != 0xFF, go to 0x8001faa8 (draw)
+8001FA9C  lui     v1, 0x8005             # [delay slot] v1 = 0x80050000
+```
+
+So the glyph table structure:
+- At the table entry (from 0x8005F7A8 + index*4), we get a pointer (s1) to the glyph data.
+- The first 4 bytes of the glyph data are: [byte at +0, byte at +1, byte at +2 (= s7, some flag?), ...]
+- For each character (byte - 0x20), the glyph data is at offset (byte-0x20)*3 + 4 in the glyph data.
+- Each glyph entry is 3 bytes: [width?, ?, height?]
+  - s1+0: some byte (checked against 0xFF)
+  - s1+1: unknown
+  - s1+2: another byte (s5, used as an offset/width later)
+
+Wait, let me re-read:
+- s7 = *(glyph_base + 2) - this is loaded before the per-character offset
+- s5 = *(s1 + 2) where s1 = glyph_base + (byte-0x20)*3 + 4
+
+So the glyph structure is:
+```
+Offset 0: byte (unknown)
+Offset 1: byte (unknown)  
+Offset 2: byte (s7 - some global property)
+Offset 3: byte (unknown)
+Offset 4: glyph[0] = { byte, byte, byte }
+Offset 7: glyph[1] = { byte, byte, byte }
+...
+```
+
+Each glyph is 3 bytes. The first byte is checked against 0xFF (if 0xFF, it's a "skip" character). The third byte (s5) is used as a width/offset.
+
+If the first byte is 0xFF (skip):
+```
+8001FAA0  j       0x8001fc00             # jump to loop end
+8001FAA4  addiu   s4, s4, 0x9            # [delay slot] s4 += 9 (advance by 9 pixels?)
+```
+
+So a 0xFF glyph advances the position by 9.
+
+If the first byte is not 0xFF (draw):
+```
+8001FAA8  lw      s2, 0x2e10(v1)         # s2 = *(0x80052E10) [packet allocator pointer]
+8001FAAC  nop
+8001FAB0  addiu   s0, s2, 0x8            # s0 = s2 + 8 (destination for glyph data)
+8001FAB4  move    a0, s0                 # a0 = s0
+8001FAB8  addiu   v0, s2, 0x1c           # v0 = s2 + 0x1C
+8001FABC  jal     0x8004aecc             # call FUN_8004AECC(a0, v0)
+8001FAC0  sw      v0, 0x2e10(v1)         # [delay slot] *(0x80052E10) = v0 (return value)
+```
+
+So FUN_8004AECC is called with:
+- a0 = s2 + 8
+- a1 = (set in delay slot) → v0 = s2 + 0x1C
+
+Wait, the delay slot of jal sets a1? No, the delay slot is:
+```
+8001FABC  jal     0x8004aecc
+8001FAC0  sw      v0, 0x2e10(v1)         # [delay slot]
+```
+
+So a1 is not set in the delay slot. Let me check what a1 was. Looking back... a1 was set at 0x8001FA44 to the value from 0x28(sp). But that's before the loop. Inside the loop, a1 might have been clobbered.
+
+Actually wait, let me look at the jal more carefully:
+```
+8001FAB4  move    a0, s0                 # a0 = s2 + 8
+8001FAB8  addiu   v0, s2, 0x1c           # v0 = s2 + 0x1C
+8001FABC  jal     0x8004aecc             # call FUN_8004AECC
+8001FAC0  sw      v0, 0x2e10(v1)         # [delay slot] store return value
+```
+
+So a0 = s2+8, and a1 is whatever it was before. Looking at the code flow, a1 was last set at 0x8001FA44 (lw a1, 0x28(sp)) which is the value from the stack. But then in the loop body, a1 might not have been modified... Actually, let me check if a1 is modified between 0x8001FA44 and 0x8001FABC.
+
+Looking at the loop body (0x8001FA5C to 0x8001FAA8):
+- No writes to a1 in the "skip" path
+- In the "draw" path (0x8001FAA8 onwards), a1 is not modified before the jal
+
+So a1 = the value from 0x28(sp) (the 16-bit value from the stack).
+
+Hmm wait, but that doesn't make sense for a packet allocator call. Let me re-examine.
+
+Actually, looking at the notes: "the normal packet allocator at `0x80052E10`". So 0x80052E10 holds a pointer to a packet/structure. FUN_8004AECC is called with a0 = ptr+8 and... what's a1?
+
+Let me look at what a1 is at that point. The last write to a1 before the jal at 0x8001FABC:
+- 0x8001FA44: lw a1, 0x28(sp) - this is the value loaded from the caller's stack
+
+But wait, is a1 modified in the loop? Let me check... In the path from 0x8001FA5C to 0x8001FAA8, I don't see a1 being written. In the path from 0x8001FAA8 to 0x8001FABC, I don't see a1 being written either.
+
+So a1 = the value from 0x28(sp) throughout the loop. This is the 16-bit value loaded at 0x8001F99C.
+
+OK so FUN_8004AECC(a0=s2+8, a1=stack_value_16bit). The return value is stored back to 0x80052E10.
+
+This looks like it's allocating or advancing a packet in a linked list. The notes say "the normal packet allocator at 0x80052E10".
+
+Continuing after the packet allocation:
+```
+8001FAC4  lui     a0, 0x8005
+8001FAC8  addiu   a0, a0, 0x2048         # a0 = 0x80052048
+8001FACC  lw      a1, 0x78(sp)           # a1 = *(orig_sp + 0x18) [32-bit value from stack]
+8001FAD0  lhu     s3, 0x16(a0)           # s3 = *(0x8005205E) [16-bit value]
+8001FAD4  beqz    a1, 0x8001faf8         # if a1 == 0, skip to 0x8001faf8
+8001FAD8  move    a0, s0                 # [delay slot] a0 = s0
+8001FADC  jal     0x8004ad9c             # call FUN_8004AD9C(a0=s0, a1=stack_32bit)
+8001FAE0  addiu   a1, zero, 0x1          # [delay slot] a1 = 1
+```
+
+Wait, the delay slot sets a1=1, but the jal already used a1. Let me re-read:
+
+```
+8001FACC  lw      a1, 0x78(sp)           # a1 = stack value
+8001FAD0  lhu     s3, 0x16(a0)           # s3 = *(0x8005205E)
+8001FAD4  beqz    a1, 0x8001faf8         # if a1 == 0, skip
+8001FAD8  move    a0, s0                 # [delay slot] a0 = s0
+8001FADC  jal     0x8004ad9c             # call FUN_8004AD9C
+8001FAE0  addiu   a1, zero, 0x1          # [delay slot] a1 = 1
+```
+
+So the call is: FUN_8004AD9C(a0=s0, a1=stack_32bit_value). The delay slot of the jal sets a1=1, but that's for after the call.
+
+Wait no. The delay slot executes BEFORE the jump. So:
+1. `move a0, s0` executes (delay slot of beqz)
+2. `jal 0x8004ad9c` executes - calls with a0=s0, a1=stack_value
+3. `addiu a1, zero, 0x1` executes (delay slot of jal) - sets a1=1 for after the call
+
+So the call is FUN_8004AD9C(s0, stack_32bit_value).
+
+Then:
+```
+8001FAE4  lw      v1, 0x78(sp)           # v1 = stack_32bit_value
+8001FAE8  nop
+8001FAEC  addiu   v0, v1, -0x1           # v0 = stack_32bit - 1
+8001FAF0  sll     v0, v0, 5              # v0 = (stack_32bit - 1) * 32
+8001FAF4  or      s3, s3, v0             # s3 |= (stack_32bit - 1) * 32
+```
+
+So if the stack_32bit_value (let's call it `palette_index`) is non-zero:
+- Call FUN_8004AD9C(s0, palette_index)
+- Set bit (palette_index - 1) * 5 in s3
+
+This looks like setting a palette selection flag. s3 is loaded from 0x8005205E (a 16-bit value) and bits are ORed into it.
+
+Then (at 0x8001FAF8, whether or not the palette call was made):
+```
+8001FAF8  lw      a0, 0x10(sp)           # a0 = arg0 (first byte)
+8001FAFC  nop
+8001FB00  sb      a0, 0x4(s0)            # *(s0+4) = arg0
+8001FB04  lw      a1, 0x14(sp)           # a1 = arg1
+8001FB08  nop
+8001FB0C  sb      a1, 0x5(s0)            # *(s0+5) = arg1
+8001FB10  lw      v0, 0x18(sp)           # v0 = arg2
+8001FB14  nop
+8001FB18  sb      v0, 0x6(s0)            # *(s0+6) = arg2
+8001FB1C  lw      v1, 0x1c(sp)           # v1 = arg3
+8001FB20  nop
+8001FB24  addu    v0, v1, s4             # v0 = arg3 + s4 (accumulated offset)
+8001FB28  sh      v0, 0x8(s0)            # *(s0+8) = arg3 + s4 [16-bit]
+8001FB2C  lw      a0, 0x20(sp)           # a0 = stack_16bit_value (from 0x70(sp))
+8001FB30  nop
+8001FB34  sh      a0, 0xa(s0)            # *(s0+0xA) = stack_16bit [16-bit]
+8001FB38  lbu     v0, 0x0(s1)            # v0 = glyph[0] (first byte of 3-byte glyph)
+8001FB3C  nop
+8001FB40  sb      v0, 0xc(s0)            # *(s0+0xC) = glyph[0]
+8001FB44  lbu     v1, 0x1(s1)            # v1 = glyph[1]
+8001FB48  nop
+8001FB4C  sb      v1, 0xd(s0)            # *(s0+0xD) = glyph[1]
+8001FB50  lw      a1, 0x30(sp)           # a1 = base address (0x80052048 or 0x80052078)
+8001FB54  move    a3, s3                 # a3 = s3 (palette flags)
+8001FB58  lhu     a2, 0x14(a1)           # a2 = *(base + 0x14) [16-bit]
+8001FB5C  move    a0, s2                 # a0 = s2 (packet pointer)
+8001FB60  sh      s5, 0x10(s0)           # *(s0+0x10) = s5 [16-bit] (glyph[2])
+8001FB64  sh      s7, 0x12(s0)           # *(s0+0x12) = s7 [16-bit] (global glyph prop)
+8001FB68  lw      v1, 0x24(sp)           # v1 = modified font ID
+8001FB6C  addiu   a1, zero, 0x1          # a1 = 1
+8001FB70  sll     v0, v1, 6              # v0 = font_id * 64
+8001FB74  addu    a2, a2, v0             # a2 = *(base+0x14) + font_id * 64
+8001FB78  sh      a2, 0xe(s0)            # *(s0+0xE) = a2 [16-bit] (font/palette index)
+8001FB7C  jal     0x8004af6c             # call FUN_8004AF6C
+8001FB80  addiu   a2, zero, 0x1          # [delay slot] a2 = 1
+```
+
+So FUN_8004AF6C is called with:
+- a0 = s2 (the packet pointer)
+- a1 = 1
+- a2 = *(base+0x14) + font_id * 64 (set before the call, then overwritten in delay slot?)
+
+Wait, let me re-read. The delay slot of the jal sets a2=1. But a2 was set to the computed value just before. Let me check the order:
+
+```
+8001FB58  lhu     a2, 0x14(a1)           # a2 = *(base+0x14)
+8001FB5C  move    a0, s2                 # a0 = s2
+8001FB60  sh      s5, 0x10(s0)
+8001FB64  sh      s7, 0x12(s0)
+8001FB68  lw      v1, 0x24(sp)           # v1 = font_id
+8001FB6C  addiu   a1, zero, 0x1          # a1 = 1
+8001FB70  sll     v0, v1, 6              # v0 = font_id * 64
+8001FB74  addu    a2, a2, v0             # a2 = *(base+0x14) + font_id*64
+8001FB78  sh      a2, 0xe(s0)            # *(s0+0xE) = a2
+8001FB7C  jal     0x8004af6c             # call FUN_8004AF6C(a0=s2, a1=1, a2=1, a3=s3)
+8001FB80  addiu   a2, zero, 0x1          # [delay slot] a2 = 1
+```
+
+The delay slot executes BEFORE the jal takes effect. So:
+- a2 = 1 (from delay slot)
+- Then jal executes with a0=s2, a1=1, a2=1, a3=s3
+
+So the actual call is: FUN_8004AF6C(s2, 1, 1, s3)
+
+Where s3 is the palette flags (loaded from 0x8005205E with bits ORed in).
+
+After this call:
+```
+8001FB84  lui     v0, 0x8007
+8001FB88  lui     a1, 0xff00             # a1 = 0xFF00 (upper 16-bit mask)
+8001FB8C  lw      a0, -0x118c(v0)        # a0 = *(0x8006EE74) [ordering table pointer]
+8001FB90  lw      v1, 0x8(s2)            # v1 = *(s2+8)
+8001FB94  lw      v0, 0x0(a0)            # v0 = *(ordering_table)
+8001FB98  and     v1, v1, a1             # v1 = *(s2+8) & 0xFF00
+8001FB9C  and     v0, v0, s6             # v0 = *(ordering_table) & 0xFFFF
+8001FBA0  or      v1, v1, v0             # v1 = (*(s2+8) & 0xFF00) | (*(ordering_table) & 0xFFFF)
+8001FBA4  sw      v1, 0x8(s2)            # *(s2+8) = v1
+8001FBA8  lw      v0, 0x0(a0)            # v0 = *(ordering_table)
+8001FBAC  and     v1, s0, s6             # v1 = s0 & 0xFFFF
+8001FBB0  and     v0, v0, a1             # v0 = *(ordering_table) & 0xFF00
+8001FBB4  or      v0, v0, v1             # v0 = (*(ordering_table) & 0xFF00) | (s0 & 0xFFFF)
+8001FBB8  sw      v0, 0x0(a0)            # *(ordering_table) = v0
+8001FBBC  lw      v1, 0x0(s2)            # v1 = *(s2)
+8001FBC0  and     v0, v0, s6             # v0 = v0 & 0xFFFF (lower 16 of what we just stored)
+8001FBC4  and     v1, v1, a1             # v1 = *(s2) & 0xFF00
+8001FBC8  or      v1, v1, v0             # v1 = (*(s2) & 0xFF00) | (lower 16 of ordering_table)
+8001FBCC  sw      v1, 0x0(s2)            # *(s2) = v1
+8001FBD0  lw      v0, 0x0(a0)            # v0 = *(ordering_table)
+8001FBD4  and     v1, s2, s6             # v1 = s2 & 0xFFFF
+8001FBD8  and     v0, v0, a1             # v0 = *(ordering_table) & 0xFF00
+8001FBDC  or      v0, v0, v1             # v0 = (*(ordering_table) & 0xFF00) | (s2 & 0xFFFF)
+8001FBE0  sw      v0, 0

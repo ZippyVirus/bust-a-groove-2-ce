@@ -1,0 +1,57 @@
+Let me analyze this function carefully.
+
+The function at 0x8001F0C8:
+- Takes two arguments: a0 (destination pointer) and a1 (source pointer)
+- Loads 16 bytes (4 words × 4 bytes) from the structure pointed to by a1
+- Stores those 16 bytes into the structure pointed to by a0
+- Returns via jr ra (no return value in v0)
+
+Let me trace through:
+
+1. `lw t0, 0x0(a1)` - load word from source+0
+2. `lw t1, 0x4(a1)` - load word from source+4
+3. `lw t2, 0x8(a1)` - load word from source+8
+4. `lw t3, 0xc(a1)` - load word from source+12
+5. `sw t0, 0x0(a0)` - store to dest+0
+6. `sw t1, 0x4(a0)` - store to dest+4
+7. `sw t2, 0x8(a0)` - store to dest+8
+8. `sw t3, 0xc(a0)` - store to dest+12
+9. `lw t0, 0x10(a1)` - load word from source+16
+10. `lw t1, 0x14(a1)` - load word from source+20
+11. `lw t2, 0x18(a1)` - load word from source+24
+12.Let me analyze this MIPS function carefully.
+
+The function starts at 0x8001F0C8 and ends at 0x8001F108 (jr ra).
+
+Let me trace through the instructions:
+
+1. `lw t0, 0x0(a1)` - Load word from a1+0 into t0
+2. `lw t1, 0x4(a1)` - Load word from a1+4 into t1
+3. `lw t2, 0x8(a1)` - Load word from a1+8 into t2
+4. `lw t3, 0xc(a1)` - Load word from a1+0xC into t3
+5. `sw t0, 0x0(a0)` - Store t0 to a0+0
+6. `sw t1, 0x4(a0)` - Store t1 to a0+4
+7. `sw t2, 0x8(a0)` - Store t2 to a0+8
+8. `sw t3, 0xc(a0)` - Store t3 to a0+0xC
+9. `lw t0, 0x10(a1)` - Load word from a1+0x10 into t0
+10. `lw t1, 0x14(a1)` - Load word from a1+0x14 into t1
+11. `lw t2, 0x18(a1)` - Load word from a1+0x18 into t2
+12. `lw t3, 0x1c(a1)` - Load word from a1+0x1C into t3
+13. `sw t0, 0x10(a0)` - Store t0 to a0+0x10
+14. `sw t1, 0x14(a0)` - Store t1 to a0+0x14
+15. `sw t2, 0x18(a0)` - Store t2 to a0+0x18
+16. `sw t3, 0x1c(a0)` - Store t3 to a0+0x1C
+17. `jr ra` - Return
+18. `nop` - Delay slot (no-op)
+
+This is a simple 16-byte (4 words) structure copy from the source pointed to by a1 to the destination pointed to by a0. It copies 16 bytes total (0x00 through 0x1C).
+
+There are no global variables touched - all accesses are relative to a0 and a1 (register-relative).
+There are no function calls.
+The return value: v0 is never written, so it returns whatever was in v0 before the call. Actually, looking more carefully, v0 is never set. So the function doesn't return a meaningful value.
+
+Let me check: a0 and a1 are the first two arguments in MIPS calling convention. a0 is the destination pointer, a1 is the source pointer.
+
+The structure is 16 bytes (4 words). In a fighting game like Bust a Groove 2, this could be a position/transform struct (x, y, z, w or similar), or it could be a small entity state.
+
+Let me write the pseudocode and analysis.

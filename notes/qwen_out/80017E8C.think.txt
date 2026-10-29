@@ -1,0 +1,58 @@
+Let me analyze this function carefully.
+
+```
+80017E8C  addiu   sp, sp, -0x18
+80017E90  lui     v0, 0x8009
+80017E94  lw      v1, -0x5d38(v0)  ; = 0x8008A2C8
+80017E98  move    a1, a0
+80017E9C  sw      ra, 0x10(sp)
+80017EA0  jal     0x800462fc
+80017EA4  addiu   a0, v1, 0x34
+80017EA8  lw      ra, 0x10(sp)
+80017EAC  nop
+80017EB0  jr      ra
+80017EB4  addiu   sp, sp, 0x18
+```
+
+Let me trace through this:
+
+1. `addiu sp, sp, -0x18` — allocate 0x18 bytes on stack
+2. `lui v0, 0x8009` — v0 = 0x80090000
+3. `lw v1, -0x5d38(v0)` — v1 = mem[0x80090000 - 0x5d38] = mem[0x8008A2C8] (confirmed by the resolved address)
+4. `move a1, a0` — a1 = a0 (the first argument is passed as the second argument to the call)
+5. `sw ra, 0x10(sp)` — save ra to stack (this is unusual — saving ra before a jal)
+6. `jal 0x800462fc` — call function at 0x800462fc
+7. `addiu a0, v1, 0x34` — a0 = v1 + 0x34 (this is in the delay slot of the jal, so it executes before the jump)
+8. `lw ra, 0x10(sp)` — restore ra from stack (this is in the delay slot of the `jr ra`)
+9. `nop` — nop (delay slot of jr ra)
+10. `jr ra` — return
+11. `addiu sp, sp, 0x18` — restore sp (delay slot of jr ra)
+
+Wait, let me re-check the delay slots:
+
+- `jal 0x800462fc` at 0x80017EA0
+- The delay slot is `addiu a0, v1, 0x34` at 0x80017EA4 — this executes BEFORE the jump to 0x800462fc
+
+So the arguments to the call at 0x800462fc are:
+- a0 = v1 + 0x34 (set in the delay slot)
+- a1 = a0_original (set by `move a1, a0` at 0x80017E98)
+
+Wait, let me re-read. The `move a1, a0` at 0x80017E98 sets a1 to the original a0. Then the delay slot of the jal sets a0 = v1 + 0x34.
+
+So when 0x800462fc is called:
+- a0 = v1 + 0x34 (from delay slot)
+- a1 = original a0 (from move)
+
+Then after the call returns:
+- `lw ra, 0x10(sp)` — restore ra (delay slot of jr ra)
+- `nop` — this is... wait.
+
+Actually, let me re-read the instruction flow:
+
+```
+80017EA0  jal     0x800462fc       <- jump to 0x800462fc, ra = 0x80017EA4
+80017EA4  addiu   a0, v1, 0x34     <- delay slot: executes before jump
+80017EA8  lw      ra, 0x10(sp)     <- after return from jal
+80017EAC  nop                       <- delay slot of jr ra
+80017EB0  jr      ra               <- return
+80017EB4  addiu   sp, sp,

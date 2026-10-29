@@ -1,0 +1,478 @@
+Let me analyze this function step by step.
+
+First, let me understand the structure:
+
+1. **Prologue**: Save sp, ra, s2, s1, s0 to stack (0x38 bytes of stack space)
+
+2. **First loop (CD-ROM wait)**:
+   - `jal 0x80040dfc` - SDK call
+   - `beqz v0, 0x80035660` - if v0 == 0, loop back (retry)
+   - This is a polling loop waiting for something from the SDK call to return non-zero.
+
+3. **Setup for second loop**:
+   - `lui v0, 0x8009` + `addiu s2, v0, -0x5cc8` → s2 = 0x8008A338 (destination buffer)
+   - `lui v1, 0x8005` + `addiu s1, v1, 0x6b78` → s1 = 0x80056B78 (source buffer)
+   - `addiu s0, zero, 0x3` → s0 = 3 (loop counter)
+
+4. **Second loop (CD read + copy)**:
+   - `lw a1, 0x0(s1)` - load a pointer from source buffer (this is the file pointer / CdlFILE pointer)
+   - `jal 0x80040fcc` - SDK call (CdControlB or similar)
+   - `addiu a0, sp, 0x10` - a0 = sp + 0x10 (destination for the read data, on the stack)
+   - `addiu v0, v0, 0x1` - increment v0
+   - `sltiu v0, v0, 0x2` - set if v0 < 2 (unsigned)
+   - `bnez v0, 0x80035680` - if v0 != 0 (i.e., v0 < 2 was true), loop back
+
+   Wait, let me re-read this. The loop counter logic:
+   - Initially v0 is whatever the SDK call returned (non-zero from the first loop)
+   - Actually wait, let me re-read. The `jal 0x80040fcc` is called, and then `addiu v0, v0, 0x1` increments v0. Then `sltiu v0, v0, 0x2` sets v0 to 1 if v0 < 2, else 0. Then `bnez v0, 0x80035680` branches if v0 != 0.
+
+   Hmm, but what's the initial value of v0 when entering this loop? Let me trace:
+   - After the first loop, v0 is non-zero (the beqz ensures we exit with v0 != 0)
+   - Wait, actually the first loop: `beqz v0, 0x80035660` - we loop while v0 == 0. So we exit when v0 != 0. But then we don't use v0 from that call...
+
+   Actually wait. Let me re-read the second loop more carefully:
+   
+   ```
+   80035680  lw      a1, 0x0(s1)        ; a1 = *s1 (file pointer)
+   80035684  jal     0x80040fcc         ; SDK call (CdControlB?)
+   80035688  addiu   a0, sp, 0x10      ; a0 = sp+0x10 (dest buffer)
+   8003568C  addiu   v0, v0, 0x1       ; v0++
+   80035690  sltiu   v0, v0, 0x2       ; v0 = (v0 < 2) ? 1 : 0
+   80035694  bnez    v0, 0x80035680    ; if v0 != 0, loop
+   80035698  nop
+   ```
+
+   Wait, but what's v0 at the start of the loop? After the first loop exits, v0 is non-zero. Then we set up s2, s1, s0. Then we enter the second loop.
+
+   Actually, I need to reconsider. The `jal 0x80040fcc` overwrites v0. So after the SDK call, v0 is whatever the SDK returned. Then we increment it and check if < 2.
+
+   Hmm, that's odd. Let me think about this differently.
+
+   Actually wait - maybe the SDK call returns 0 on success and non-zero on failure? Or maybe it returns the number of sectors read? Let me think...
+
+   If the SDK call is CdControlB (which returns 1 on success, 0 on failure), then:
+   - If it returns 1: v0 = 1, then v0+1 = 2, sltiu(2, 2) = 0, bnez doesn't branch → exit loop
+   - If it returns 0: v0 = 0, then v0+1 = 1, sltiu(1, 2) = 1, bnez branches → retry
+
+   So the loop retries while the SDK call returns 0 (failure), and exits when it returns 1 (success). That makes sense for CdControlB!
+
+   Wait, but CdControlB is supposed to wait for completion. Let me reconsider. Maybe it's CdControl (non-blocking) that returns 0 if the operation is still in progress, 1 if complete.
+
+   Actually, looking at the PS1 SDK:
+   - `CdControl` - non-blocking, returns 1 if complete, 0 if still processing
+   - `CdControlB` - blocking, waits for completion, returns 1 on success, 0 on failure
+   - `CdControlF` - fire and forget
+
+   If this is CdControl (non-blocking), then the loop makes sense: keep calling until it returns 1 (complete).
+
+   But wait, the first loop also calls 0x80040dfc in a retry loop. Let me think about what that could be.
+
+   Actually, let me reconsider. The first loop:
+   ```
+   80035660  jal     0x80040dfc
+   80035664  nop
+   80035668  beqz    v0, 0x80035660
+   ```
+   
+   This calls 0x80040dfc repeatedly until it returns non-zero. This could be:
+   - CdInit (0x0A) - wait until CD is ready
+   - Or some other initialization/polling
+
+   The second loop calls 0x80040fcc with:
+   - a0 = sp + 0x10 (destination buffer for data)
+   - a1 = *s1 (a pointer, likely CdlFILE*)
+
+   This looks like CdControlB or CdControl with:
+   - a0 = destination buffer
+   - a1 = CdlFILE* (which contains the command and parameters)
+
+   Actually, in the PsyQ SDK:
+   - `CdControl(u_char com, u_char *param, u_char *result)` 
+   - `CdControlB(u_char com, u_char *param, u_char *result)`
+
+   But here a1 is loaded from memory (a pointer), not a constant. This suggests it might be a different calling convention, or a1 points to a struct that contains the command and parameters.
+
+   Wait, let me reconsider. In many PS1 games, the calling convention for CdControl is:
+   - a0 = command (or pointer to CdlFILE)
+   - a1 = parameter buffer
+   - a2 = result buffer
+
+   But here:
+   - a1 = *(s1) where s1 = 0x80056B78 (a pointer to something)
+   - a0 = sp + 0x10 (set in the delay slot of jal)
+
+   Hmm, actually the `addiu a0, sp, 0x10` is in the delay slot of the jal. So when the jal executes, a0 is still whatever it was before. Then a0 gets set to sp+0x10 for the next iteration.
+
+   Wait no. Let me re-read:
+   ```
+   80035680  lw      a1, 0x0(s1)        ; a1 = *s1
+   80035684  jal     0x80040fcc         ; call SDK
+   80035688  addiu   a0, sp, 0x10      ; a0 = sp+0x10 (delay slot)
+   ```
+
+   The delay slot instruction `addiu a0, sp, 0x10` executes before the branch to 0x80040fcc. So a0 = sp+0x10 is set BEFORE the call. So the call sees:
+   - a0 = sp + 0x10
+   - a1 = *(0x80056B78)
+
+   This is the standard calling convention. a0 is the first argument, a1 is the second.
+
+   Now, for CdControl: `int CdControl(u_char com, u_char *param, u_char *result)`
+   - a0 = com (command)
+   - a1 = param
+   - a2 = result
+
+   But here a0 = sp+0x10 (a pointer, not a small number) and a1 = *(s1) (also a pointer). This doesn't match CdControl directly.
+
+   Alternatively, maybe this is a game-specific wrapper or a different SDK function. Let me think...
+
+   Actually, in some PS1 SDK implementations, the calling convention might be different. Or maybe 0x80040fcc is not CdControl but something else.
+
+   Wait, let me reconsider. Maybe the function at 0x80040fcc takes:
+   - a0 = destination buffer
+   - a1 = CdlFILE* (which contains the command, parameters, etc.)
+
+   This would make sense if it's a "read sectors" type function where the CdlFILE contains the file position and the function reads into the buffer pointed to by a0.
+
+   Actually, I recall that in some PS1 SDK versions, there's a function like:
+   - `CdRead(u_char *buf, CdlFILE *fp, int sectors)` or similar
+
+   Or it could be that a1 points to a CdlFILE structure and the function reads one sector at a time.
+
+   Let me look at the lwl/lwr/swl/swr pattern:
+   ```
+   8003569C  lwl     v0, 0x13(sp)     ; load low word from sp+0x13
+   800356A0  lwr     v0, 0x10(sp)     ; load right (high) word from sp+0x10
+   800356A4  nop
+   800356A8  swl     v0, 0x3(s2)      ; store low word to s2+3
+   800356AC  swr     v0, 0x0(s2)      ; store right (high) word to s2+0
+   800356B0  addiu   s2, s2, 0x4      ; s2 += 4
+   800356B4  addiu   s0, s0, -0x1     ; s0--
+   800356B8  bgez    s0, 0x80035680   ; if s0 >= 0, loop
+   800356BC  addiu   s1, s1, 0x4      ; s1 += 4 (delay slot)
+   ```
+
+   The lwl/lwr pair loads a 32-bit value from a non-aligned address (sp+0x10 is the start, but the value spans sp+0x10 to sp+0x13). Actually wait:
+   - `lwl v0, 0x13(sp)` loads the low 4 bytes from address sp+0x13
+   - `lwr v0, 0x10(sp)` loads the high 4 bytes from address sp+0x10
+
+   Wait, that's confusing. Let me think about lwl/lwr:
+   - `lwl rt, offset(base)` - loads the leftmost (least significant) bytes of the word starting at base+offset into rt
+   - `lwr rt, offset(base)` - loads the rightmost (most significant) bytes of the word starting at base+offset into rt
+
+   So:
+   - `lwl v0, 0x13(sp)` - loads bytes from sp+0x13, sp+0x14, sp+0x15, sp+0x16 into the low 4 bytes of v0
+   - `lwr v0, 0x10(sp)` - loads bytes from sp+0x10, sp+0x11, sp+0x12, sp+0x13 into the high 4 bytes of v0
+
+   Together, this reads 8 bytes from sp+0x10 to sp+0x17, but only takes 4 bytes: bytes at sp+0x10 through sp+0x13.
+
+   Wait no. Let me be more careful.
+   
+   `lwl v0, 0x13(sp)`: The word starts at sp+0x13. lwl loads the bytes from that address that fall in the lower part of the register. Since it's a 32-bit register, lwl loads min(4, 4-(sp+0x13)%4) bytes.
+   
+   sp+0x13: the offset within the word boundary depends on sp. If sp is 4-byte aligned (which it should be after the prologue), then sp+0x13 has offset 0x13 % 4 = 3. So lwl loads 1 byte (the byte at sp+0x13) into the least significant byte of v0.
+
+   Wait, I need to think about this more carefully.
+   
+   lwl: "Load Word Left" - loads the leftmost (least significant) bytes of the word containing the address into the destination register.
+   
+   If the address is sp+0x13 and sp is 4-byte aligned:
+   - The word boundary containing sp+0x13 starts at sp+0x10 (since 0x13 = 0x10 + 3)
+   - The offset within the word is 3
+   - lwl loads (4-3) = 1 byte: the byte at sp+0x13, placed in the least significant byte of v0
+
+   lwr: "Load Word Right" - loads the rightmost (most significant) bytes of the word containing the address into the destination register.
+   
+   If the address is sp+0x10 and sp is 4-byte aligned:
+   - The word boundary containing sp+0x10 starts at sp+0x10
+   - The offset within the word is 0
+   - lwr loads 4 bytes: bytes at sp+0x10, sp+0x11, sp+0x12, sp+0x13, placed in the most significant 4 bytes of v0
+
+   So combined:
+   - v0[31:24] = mem[sp+0x10]
+   - v0[23:16] = mem[sp+0x11]
+   - v0[15:8]  = mem[sp+0x12]
+   - v0[7:0]   = mem[sp+0x13]
+
+   This is just a regular 32-bit load from sp+0x10! The lwl/lwr pair is used because the compiler might not know that sp+0x10 is 4-byte aligned, or it's a quirk of the code generation.
+
+   Wait, actually no. Let me reconsider. If sp is 4-byte aligned (which it should be), then sp+0x10 is also 4-byte aligned (0x10 is divisible by 4). In that case, a simple `lw v0, 0x10(sp)` would work. The use of lwl/lwr is unusual.
+
+   Hmm, but actually, let me reconsider. Maybe sp is NOT 4-byte aligned at this point? No, the prologue does `addiu sp, sp, -0x38` which is 0x38 = 56, divisible by 4. So sp remains 4-byte aligned.
+
+   Actually, I think the lwl/lwr and swl/swr are being used to handle a non-aligned 32-bit value that spans across a 4-byte boundary. Let me re-examine:
+
+   The data was read into sp+0x10 by the CD read. The value at sp+0x10 is 32 bits. But the destination s2 starts at 0x8008A338, which is NOT 4-byte aligned (0x338 % 4 = 0, actually it IS aligned). Wait, 0x8008A338: 0x338 / 4 = 0xC6, so it IS 4-byte aligned.
+
+   Hmm, so both source and destination are 4-byte aligned. Why use lwl/lwr/swl/swr?
+
+   Wait, let me re-examine. s2 starts at 0x8008A338. After the first iteration, s2 += 4 → 0x8008A33C. After the second, 0x8008A340. All aligned.
+
+   And the source is sp+0x10, which is aligned.
+
+   So why lwl/lwr? This is puzzling. Unless the compiler is being conservative or there's something else going on.
+
+   Actually, wait. Let me re-read the instructions:
+   ```
+   lwl     v0, 0x13(sp)    ; address = sp + 0x13
+   lwr     v0, 0x10(sp)    ; address = sp + 0x10
+   ```
+
+   If sp is 4-byte aligned:
+   - sp + 0x13: offset in word = 3, lwl loads 1 byte into LSB
+   - sp + 0x10: offset in word = 0, lwr loads 4 bytes into MSB
+
+   Result: v0 = mem[sp+0x13] | (mem[sp+0x12] << 8) | (mem[sp+0x11] << 16) | (mem[sp+0x10] << 24)
+   
+   In little-endian: this is the 32-bit value at address sp+0x10.
+
+   And for the store:
+   ```
+   swl     v0, 0x3(s2)     ; address = s2 + 3
+   swr     v0, 0x0(s2)     ; address = s2 + 0
+   ```
+
+   If s2 = 0x8008A338 (4-byte aligned):
+   - s2 + 3: offset in word = 3, swl stores 1 byte (LSB of v0) to s2+3
+   - s2 + 0: offset in word = 0, swr stores 4 bytes (all of v0) to s2+0
+
+   Result: mem[s2+3] = v0[7:0], mem[s2+0..s2+3] = v0[31:0]
+
+   This is just a regular 32-bit store to s2!
+
+   So the lwl/lwr/swl/swr are equivalent to lw/sw here. The compiler might have generated this because it didn't prove alignment, or it's a code generation artifact.
+
+   Actually wait, I need to be more careful. Let me re-examine:
+
+   For `swl v0, 0x3(s2)` where s2 is 4-byte aligned:
+   - Address = s2 + 3
+   - Word boundary starts at s2 + 0
+   - Offset within word = 3
+   - swl stores the leftmost (least significant) bytes: 1 byte (v0[7:0]) to address s2+3
+
+   For `swr v0, 0x0(s2)` where s2 is 4-byte aligned:
+   - Address = s2 + 0
+   - Word boundary starts at s2 + 0
+   - Offset within word = 0
+   - swr stores the rightmost (most significant) bytes: 4 bytes (v0[31:0]) to addresses s2+0 through s2+3
+
+   So the net effect: all 4 bytes of v0 are stored to s2+0 through s2+3. The swl is redundant (it stores the same byte that swr already stored). This is just a 32-bit store.
+
+   OK so the lwl/lwr/swl/swr are effectively just a 32-bit load and store. The compiler probably generated this pattern because it was tracking the value as potentially unaligned, or it's a quirk.
+
+   Now, let me understand the overall function:
+
+   1. Wait for CD to be ready (first loop with 0x80040dfc)
+   2. Set up: dest = 0x8008A338, src = 0x80056B78, counter = 3
+   3. Loop 4 times (counter starts at 3, decrements, loops while >= 0):
+      a. Read one sector from CD into sp+0x10 (using the file pointer at *s1)
+      b. Copy 4 bytes from sp+0x10 to dest
+      c. Advance dest by 4, advance src pointer by 4 (in delay slot)
+      d. Decrement counter
+   4. Call 0x800356f8 (game function)
+   5. Set a0 = 0x7F, v1 = 0x7F
+   6. Call 0x800359a0 (game function)
+   7. Store 0x7F to 0x8008A332
+   8. Return 0
+
+   Wait, let me re-examine the loop structure. The outer loop is controlled by s0 (starts at 3, decrements, loops while >= 0, so 4 iterations). The inner loop (0x80035680) is the CD read retry loop.
+
+   Actually wait, I need to re-read the flow:
+
+   ```
+   80035680  lw      a1, 0x0(s1)        ; a1 = *s1
+   80035684  jal     0x80040fcc         ; CD read
+   80035688  addiu   a0, sp, 0x10      ; a0 = sp+0x10
+   8003568C  addiu   v0, v0, 0x1       ; v0++
+   80035690  sltiu   v0, v0, 0x2       ; v0 = (v0 < 2)
+   80035694  bnez    v0, 0x80035680    ; retry if v0 != 0
+   80035698  nop
+   8003569C  lwl     v0, 0x13(sp)     ; load 32-bit from sp+0x10
+   800356A0  lwr     v0, 0x10(sp)
+   800356A4  nop
+   800356A8  swl     v0, 0x3(s2)      ; store 32-bit to s2
+   800356AC  swr     v0, 0x0(s2)
+   800356B0  addiu   s2, s2, 0x4      ; s2 += 4
+   800356B4  addiu   s0, s0, -0x1     ; s0--
+   800356B8  bgez    s0, 0x80035680   ; if s0 >= 0, outer loop
+   800356BC  addiu   s1, s1, 0x4      ; s1 += 4 (delay slot)
+   ```
+
+   So the structure is:
+   - Outer loop: 4 iterations (s0 = 3, 2, 1, 0)
+   - Inner loop: retry CD read until success
+   - Each iteration: read 1 sector, copy first 4 bytes to dest, advance dest by 4
+
+   After 4 iterations, dest has advanced by 16 bytes (4 × 4). So we're reading 4 sectors and extracting the first 4 bytes of each.
+
+   The source pointer s1 starts at 0x80056B78 and advances by 4 each iteration. So it's reading an array of 4 pointers (or 4 CdlFILE structures at 4-byte intervals? No, CdlFILE is larger than 4 bytes).
+
+   Actually, s1 advances by 4, and each time we do `lw a1, 0x0(s1)`. So s1 points to an array of 4 pointers. Each pointer is passed as a1 to the CD read function.
+
+   Hmm, but if each pointer is a CdlFILE*, then we're reading 4 different files? Or 4 different sectors of the same file?
+
+   Actually, I think a1 might be a CdlFILE* that contains the sector position, and the function reads one sector at that position. The 4 pointers might be 4 different sector positions.
+
+   Or, a1 could be a pointer to a CdlFILE structure, and the function reads one sector from the file at the position stored in the CdlFILE.
+
+   Let me reconsider the SDK call. In the PsyQ SDK:
+   - `CdControl(com, param, result)` - a0=com, a1=param, a2=result
+   - `CdControlB(com, param, result)` - same args, blocking
+
+   But here a0 = sp+0x10 (buffer) and a1 = *(s1) (pointer). This doesn't match the standard CdControl signature.
+
+   Unless... the function at 0x80040fcc is not CdControl but a different function. Maybe it's a "read sector" helper that takes:
+   - a0 = destination buffer
+   - a1 = CdlFILE* (containing the file position)
+
+   Or maybe it's a game-specific wrapper around CdControl.
+
+   Actually, I just realized: maybe a1 is not a pointer but a CdlFILE structure loaded onto the stack. Let me re-read: `lw a1, 0x0(s1)` loads 4 bytes from s1 into a1. If s1 points to a CdlFILE structure, then a1 gets the first 4 bytes of it (the minute, second, sector, track fields of CdlLOC).
+
+   Hmm, but that would only be 4 bytes of the CdlFILE. A full CdlFILE is larger.
+
+   I think the most likely interpretation is:
+   - 0x80040fcc is a CD read function (like CdRead or a wrapper)
+   - a0 = destination buffer (sp+0x10)
+   - a1 = a pointer to a CdlFILE or file position structure
+   - It reads one sector (2048 or 2340 bytes) into the buffer
+   - Returns 1 on success, 0 on failure (hence the retry loop)
+
+   Now for 0x80040dfc (first loop):
+   - No arguments visible (a0, a1 not set before the call)
+   - Returns 0 or non-zero
+   - Loops until non-zero
+   - This is likely CdInit or a "wait for CD ready" function
+
+   Actually, looking at the PS1 SDK, `CdInit()` initializes the CD-ROM drive and returns 1 when ready. The loop `while(!CdInit());` is a common pattern.
+
+   Wait, but CdInit typically takes no arguments and returns 1 on success. The loop `beqz v0, loop` would mean "retry while v0 == 0" which matches "wait until CD is ready."
+
+   Let me now think about what the function does overall:
+
+   1. Wait for CD-ROM to be ready
+   2. Read 4 sectors from the CD (at positions specified by pointers in the array at 0x80056B78)
+   3. Extract the first 4 bytes of each sector and store them sequentially at 0x8008A338
+   4. Call a game function (0x800356f8)
+   5. Call another game function (0x800359a0) with arguments 0x7F and 0x7F
+   6. Store 0x7F to 0x8008A332
+   7. Return 0
+
+   This looks like it's reading some kind of header or table from the CD - 4 sectors, taking the first 4 bytes of each (16 bytes total), storing them to a global buffer. Then doing some initialization.
+
+   The 0x7F value stored to 0x8008A332 and passed as arguments could be a "track number" or "file ID" or some kind of identifier.
+
+   Let me now write the C pseudocode:
+
+```c
+int FUN_8003564C(void) {
+    // Wait for CD-ROM to be ready
+    while (CdInit() == 0) {
+        // retry
+    }
+    
+    uint8_t *dest = (uint8_t *)0x8008A338;
+    uint32_t *src_ptrs = (uint32_t *)0x80056B78;
+    int i;
+    
+    for (i = 0; i < 4; i++) {
+        uint8_t *buf; // sp + 0x10
+        // Read one sector from CD
+        while (CdRead(buf, src_ptrs[i]) == 0) {
+            // retry
+        }
+        // Copy first 4 bytes of sector to dest
+        *(uint32_t *)dest = *(uint32_t *)buf;
+        dest += 4;
+    }
+    
+    // Call game function
+    FUN_800356F8();
+    
+    // Call another game function
+    FUN_800359A0(0x7F, 0x7F);
+    
+    // Store marker
+    *(uint8_t *)0x8008A332 = 0x7F;
+    
+    return 0;
+}
+```
+
+Wait, I need to double-check the loop count. s0 starts at 3. The loop is:
+- Execute body
+- s0--
+- if s0 >= 0, loop
+
+So: s0=3 → body → s0=2 → loop; s0=2 → body → s0=1 → loop; s0=1 → body → s0=0 → loop; s0=0 → body → s0=-1 → exit.
+
+That's 4 iterations. Confirmed.
+
+Now let me think about the SDK functions more carefully.
+
+0x80040dfc: Called in a loop until it returns non-zero. No arguments set before the call (well, a0 and a1 might have garbage or previous values, but the function doesn't seem to use them based on the context). This is most likely `CdInit()` which initializes the CD-ROM and returns 1 when the drive is ready.
+
+Actually, wait. Let me look at this more carefully. In the first loop, there are no arguments set. The jal just calls the function. In the PsyQ SDK, CdInit() takes no arguments. This fits.
+
+0x80040fcc: Called with a0 = buffer pointer, a1 = file pointer. Returns 0 (retry) or 1 (success). This could be:
+- A custom "read one sector" function
+- Or CdControl/CdControlB with a specific command
+
+Given that a1 is a pointer (not a small command number), this is likely a higher-level function that takes a CdlFILE* and a buffer. In the PsyQ SDK, there isn't a standard function with exactly this signature, but games often create wrappers.
+
+Actually, I recall that in some PS1 SDK versions, there's `CdRead(u_char *buf, CdlFILE *fp, int nsectors)` but I'm not 100% sure of the exact signature. Let me just call it a "CD sector read" function.
+
+Hmm, actually let me reconsider. Looking at the PsyQ SDK more carefully:
+
+The standard CD reading functions are:
+- `CdControl(com, param, result)` - a0=com, a1=param, a2=result
+- `CdControlB(com, param, result)` - same, blocking
+
+For reading data, you'd typically:
+1. Set up a CdlFILE with the file position
+2. Call CdControl(Cdl_READN, &file, buf) or similar
+
+But the calling convention here (a0=buf, a1=file_ptr) suggests a wrapper function.
+
+Let me just note it as a CD read function and move on.
+
+Now for the lwl/lwr/swl/swr explanation:
+
+The data is at sp+0x10 (4-byte aligned since sp is 4-byte aligned and 0x10 is divisible by 4). The destination s2 starts at 0x8008A338 (also 4-byte aligned). So the lwl/lwr/swl/swr pair is functionally equivalent to a simple lw/sw. The compiler likely generated this pattern because:
+1. It was tracking the value as potentially unaligned (even though it's actually aligned)
+2. Or it's a code generation artifact from the compiler's register allocation
+
+The effect is:
+- Load 32 bits from sp+0x10 into v0
+- Store 32 bits from v0 to s2
+- This copies the first 4 bytes of the CD sector (read into sp+0x10) to the destination buffer
+
+Let me now finalize my analysis and write the response.
+
+Actually, let me reconsider the SDK function identification. Let me look at what makes sense:
+
+For 0x80040dfc:
+- Called with no meaningful arguments
+- Returns 0 or non-zero
+- Loops until non-zero
+- Most likely: CdInit() - initializes CD-ROM drive, returns 1 when ready
+
+For 0x80040fcc:
+- a0 = destination buffer (sp+0x10)
+- a1 = pointer from array (CdlFILE* or similar)
+- Returns 0 (failure/in-progress) or 1 (success)
+- Loops until success
+- Most likely: A CD sector read function, possibly CdControlB with Cdl_READN, or a wrapper
+
+Given the retry loop pattern (call, check return, retry if 0), this is consistent with a non-blocking CD read that returns 0 while the operation is in progress and 1 when complete. This matches CdControl (non-blocking) behavior.
+
+But wait, if it's CdControl, the signature is CdControl(com, param, result) with a0=com. Here a0 is a buffer pointer, not a command number. So it's not directly CdControl.
+
+It must be a wrapper or a different SDK function. Let me just call it a "CD sector read" function.
+
+Actually, I just want to double-check: could 0x80040fcc be `CdControlB` with the arguments rearranged? In some calling conventions...
+
+No, MIPS O32 calling convention is strict: a0, a1, a2 are the first three arguments in order. If the function expects (com, param, result), then a0=com, a1=param, a2=result. Here a0=buffer, a1=pointer, which doesn't match.
+
+So it's a different function. Probably a game-specific or SDK wrapper for reading a sector given a file position.
+
+Let me write my final answer now.

@@ -1,0 +1,646 @@
+Let me carefully analyze this MIPS function at 0x80029DBC.
+
+First, let me trace through the code step by step.
+
+**Prologue:**
+```
+80029DBC  addiu   sp, sp, -0x38       # allocate 0x38 bytes on stack
+80029DC0  sw      s3, 0x2c(sp)       # save s3
+80029DC4  move    s3, a0             # s3 = a0 (first arg)
+80029DC8  sw      s4, 0x30(sp)       # save s4
+80029DCC  move    s4, v0             # s4 = v0 (second arg, passed in v0)
+80029DD0  sw      ra, 0x34(sp)       # save ra
+80029DD4  sw      s2, 0x28(sp)       # save s2
+80029DD8  sw      s1, 0x24(sp)       # save s1
+80029DDC  sw      s0, 0x20(sp)       # save s0
+```
+
+So the function takes two arguments: a0 (stored in s3) and v0 (stored in s4).
+
+**Null check:**
+```
+80029DE0  beqz    s3, 0x80029ee4     # if s3 == 0, jump to epilogue
+80029DE4  sw      v0, 0x18(sp)       # delay slot: save v0 to stack (this is s4 = v0)
+```
+
+Wait, the delay slot stores v0 (which is s4) to 0x18(sp). Let me re-read.
+
+Actually, `beqz s3, 0x80029ee4` - if s3 is zero, jump to 0x80029ee4. The delay slot is `sw v0, 0x18(sp)`. Since s4 = v0 (from the move earlier), this stores s4 to 0x18(sp).
+
+**Main body (s3 != 0):**
+```
+80029DE8  lui     v1, 0x1            # v1 = 0x00010000
+80029DEC  addu    s2, s4, v1         # s2 = s4 + 0x10000
+```
+
+So s2 = s4 + 0x10000. This is a base pointer offset.
+
+```
+80029DF0  lw      v0, 0x5040(s2)     # v0 = *(s2 + 0x5040) = *(s4 + 0x10000 + 0x5040) = *(s4 + 0x15040)
+80029DF4  lui     v1, 0x8007         # v1 = 0x80070000
+80029DF8  addiu   v0, v0, 0x1        # v0 = v0 + 1
+80029DFC  sw      v0, 0x5040(s2)     # *(s2 + 0x5040) = v0 (increment)
+```
+
+So it's reading and incrementing a value at s4 + 0x15040.
+
+```
+80029E00  lw      v0, -0x1170(v1)  ; = 0x8006EE90   # v0 = *(0x8006EE90)
+80029E04  lw      a0, 0x5048(s2)     # a0 = *(s2 + 0x5048) = *(s4 + 0x15048)
+80029E08  sll     v0, v0, 2          # v0 = v0 * 4
+80029E0C  addu    v0, s3, v0         # v0 = s3 + *(0x8006EE90) * 4
+```
+
+So 0x8006EE90 holds an index, and we're computing s3 + index * 4. This looks like an array lookup where the array is at s3 and indexed by the value at 0x8006EE90.
+
+```
+80029E10  lw      v1, 0xa8(v0)       # v1 = *(s3 + index*4 + 0xa8)
+80029E14  nop
+80029E18  sw      v1, 0x5044(s2)     # *(s2 + 0x5044) = v1 = *(s4 + 0x15044)
+```
+
+So it's storing the value from s3+index*4+0xa8 into s4+0x15044.
+
+```
+80029E1C  lw      v0, 0x8(a0)        # v0 = *(a0 + 8) where a0 = *(s4 + 0x15048)
+80029E20  nop
+80029E24  lbu     v1, 0x0(v0)        # v1 = *(v0) as unsigned byte = *(a0 + 8) as byte
+80029E28  addiu   v0, v0, 0x1        # v0 = v0 + 1
+80029E2C  beqz    v1, 0x80029ecc     # if v1 == 0, jump to 0x80029ecc
+80029E30  sw      v0, 0x8(a0)        # *(a0 + 8) = v0 (increment the pointer)
+```
+
+So it's reading a byte at *(a0+8), checking if it's zero. If not zero, incrementing the pointer at a0+8. This looks like a character/string pointer that's being advanced.
+
+```
+80029E34  lw      v1, 0xa0(s3)       # v1 = *(s3 + 0xa0)
+80029E38  addiu   v0, zero, 0x1      # v0 = 1
+80029E3C  bne     v1, v0, 0x80029ecc # if v1 != 1, jump to 0x80029ecc
+80029E40  nop
+```
+
+So it checks if *(s3 + 0xa0) == 1. If not, skip to 0x80029ecc.
+
+**The "active" path (byte != 0 AND *(s3+0xa0) == 1):**
+```
+80029E44  lw      s1, 0x8c(s3)       # s1 = *(s3 + 0x8c)
+80029E48  jal     0x80045f7c
+80029E4C  addiu   a0, s3, 0x4c       # a0 = s3 + 0x4c
+```
+
+Call FUN_80045f7c(s3 + 0x4c)
+
+```
+80029E50  addiu   s0, s3, 0x6c       # s0 = s3 + 0x6c
+80029E54  jal     0x80045f4c
+80029E58  move    a0, s0             # a0 = s0 = s3 + 0x6c
+```
+
+Call FUN_80045f4c(s3 + 0x6c)
+
+```
+80029E5C  jal     0x80045fdc
+80029E60  move    a0, s0             # a0 = s0 = s3 + 0x6c
+```
+
+Call FUN_80045fdc(s3 + 0x6c)
+
+```
+80029E64  lui     s0, 0x8007         # s0 = 0x80070000
+80029E68  move    a3, s4             # a3 = s4
+80029E6C  lw      v0, -0x1178(s0)  ; = 0x8006EE88   # v0 = *(0x8006EE88)
+80029E70  lw      v1, 0x5048(s2)     # v1 = *(s2 + 0x5048) = *(s4 + 0x15048)
+```
+
+Wait, let me re-check. s2 = s4 + 0x10000. So 0x5048(s2) = s4 + 0x10000 + 0x5048 = s4 + 0x15048.
+
+```
+80029E74  move    a0, s1             # a0 = s1 = *(s3 + 0x8c)
+80029E78  sw      v0, 0x504c(s2)     # *(s2 + 0x504c) = v0 = *(0x8006EE88)  → s4 + 0x1504c
+80029E7C  lw      v0, 0x5040(s2)     # v0 = *(s2 + 0x5040) = *(s4 + 0x15040)
+80029E80  lw      a1, 0x4(v1)        # a1 = *(v1 + 4) where v1 = *(s4 + 0x15048)
+80029E84  addiu   v1, s4, 0x7800     # v1 = s4 + 0x7800
+80029E88  sll     v0, v0, 1          # v0 = v0 * 2
+80029E8C  addu    v0, v0, a1         # v0 = v0*2 + a1
+80029E90  lh      a2, 0x0(v0)        # a2 = *(v0) as halfword (16-bit signed)
+```
+
+So a2 = *(*(s4+0x15048) + 4 + 2*(*(s4+0x15040))) as a 16-bit signed value.
+
+```
+80029E94  ori     v0, zero, 0xb400   # v0 = 0xb400
+80029E98  sw      v1, 0x10(sp)       # *(sp + 0x10) = s4 + 0x7800
+80029E9C  lw      v1, -0x1178(s0)  ; = 0x8006EE88   # v1 = *(0x8006EE88)
+80029EA0  addu    v0, s4, v0         # v0 = s4 + 0xb400
+80029EA4  sw      v0, 0x14(sp)       # *(sp + 0x14) = s4 + 0xb400
+80029EA8  sll     a2, a2, 2          # a2 = a2 * 4
+80029EAC  addu    v1, v1, a2         # v1 = *(0x8006EE88) + a2*4
+80029EB0  sw      v1, -0x1178(s0)  ; = 0x8006EE88   # *(0x8006EE88) = v1 (update the pointer)
+```
+
+So 0x8006EE88 is being used as a pointer that's being advanced by a2*4. The notes say "links them through the ordering-table pointer at 0x8006EE88".
+
+```
+80029EB4  lw      a1, 0x5044(s2)     # a1 = *(s2 + 0x5044) = *(s4 + 0x15044)
+80029EB8  jal     0x80029588
+80029EBC  addiu   a2, s3, 0x2c       # a2 = s3 + 0x2c
+```
+
+So the call to FUN_80029588 has:
+- a0 = s1 = *(s3 + 0x8c)
+- a1 = *(s4 + 0x15044)
+- a2 = s3 + 0x2c
+- a3 = s4
+
+And the stack args at sp+0x10 = s4+0x7800, sp+0x14 = s4+0xb400.
+
+Wait, let me re-check. The stack arguments are at sp+0x10 and sp+0x14. But the function was called with sp already adjusted by -0x38. So the stack frame is:
+- sp+0x00 to sp+0x0F: local vars / saved registers
+- sp+0x10: stack arg 1 (s4 + 0x7800)
+- sp+0x14: stack arg 2 (s4 + 0xb400)
+- sp+0x18: saved v0 (which is s4)
+- sp+0x20: saved s0
+- sp+0x24: saved s1
+- sp+0x28: saved s2
+- sp+0x2c: saved s3
+- sp+0x30: saved s4
+- sp+0x34: saved ra
+
+Actually wait. The stack args for the callee would be at the caller's sp. Let me re-examine.
+
+The caller's sp has been decremented by 0x38. The callee will see the arguments in a0-a3 and then on the stack at sp (the caller's sp).
+
+So the stack args passed to FUN_80029588 are:
+- sp+0x10 = s4 + 0x7800
+- sp+0x14 = s4 + 0xb400
+
+And a0-a3:
+- a0 = s1 = *(s3 + 0x8c)
+- a1 = *(s4 + 0x15044)
+- a2 = s3 + 0x2c
+- a3 = s4
+
+After the call:
+```
+80029EC0  lw      v1, 0x504c(s2)     # v1 = *(s2 + 0x504c) = *(s4 + 0x1504c)
+80029EC4  sw      v0, 0x5044(s2)     # *(s2 + 0x5044) = v0 (return value)  → s4 + 0x15044
+80029EC8  sw      v1, -0x1178(s0)  ; = 0x8006EE88   # *(0x8006EE88) = v1
+```
+
+So it stores the return value of FUN_80029588 into s4+0x15044, and restores 0x8006EE88 to the value saved at s4+0x1504c.
+
+**Tail recursion / list traversal:**
+```
+80029ECC  lw      a0, 0x94(s3)       # a0 = *(s3 + 0x94)
+80029ED0  jal     0x80029dbc         # call self!
+80029ED4  move    v0, s4             # v0 = s4 (delay slot)
+```
+
+So it calls itself with a0 = *(s3 + 0x94) and v0 = s4.
+
+```
+80029ED8  lw      a0, 0x98(s3)       # a0 = *(s3 + 0x98)
+80029EDC  jal     0x80029dbc         # call self again!
+80029EE0  move    v0, s4             # v0 = s4 (delay slot)
+```
+
+Then it calls itself with a0 = *(s3 + 0x98) and v0 = s4.
+
+**Epilogue:**
+```
+80029EE4  lw      ra, 0x34(sp)
+80029EE8  lw      s4, 0x30(sp)
+80029EEC  lw      s3, 0x2c(sp)
+80029EF0  lw      s2, 0x28(sp)
+80029EF4  lw      s1, 0x24(sp)
+80029EF8  lw      s0, 0x20(sp)
+80029F00  jr      ra
+80029F04  addiu   sp, sp, 0x38
+```
+
+Wait, the `jr ra` is at 0x80029F00 and the delay slot `addiu sp, sp, 0x38` is at 0x80029F04. But the listing shows the function ending at 0x80029F00. Let me check - the `jr ra` at 0x80029F00 has its delay slot at 0x80029F04 which is `addiu sp, sp, 0x38`. That's the stack deallocation.
+
+Now let me look at the project notes:
+- `docs/MODEL_FORMAT.md:127`: "+0x98 first child, +0x9C next root. Draw (`0x80029C6C`, and the list variant `0x80029DBC`)"
+- So 0x80029DBC is the "list variant" of the draw function, and 0x80029C6C is the draw function.
+- +0x94 would be "next sibling" (since +0x98 is "first child" and +0x9C is "next root")
+- +0x98 is "first child"
+
+Wait, the notes say "+0x98 first child, +0x9C next root". So the tree structure is:
+- +0x94: next sibling (inferred, since the code traverses it)
+- +0x98: first child (confirmed by notes)
+- +0x9C: next root (confirmed by notes)
+
+The function traverses: first the "next sibling" (+0x94), then the "first child" (+0x98). This is a tree traversal (pre-order or post-order?).
+
+Actually, looking at the code flow:
+1. Process the current node (the "active" path)
+2. Then recurse on *(s3+0x94) - next sibling
+3. Then recurse on *(s3+0x98) - first child
+
+This is a post-order traversal of a tree where each node has a "next sibling" and "first child" pointer.
+
+Wait, actually it processes the node first, then recurses. That's pre-order.
+
+Let me re-examine the structure. The notes say this is a "list variant" of the draw function. The draw function at 0x80029C6C probably draws a single node, and this function at 0x80029DBC traverses the list/tree and calls the draw for each node (or does the draw inline).
+
+Actually, looking more carefully at the code, the "active" path (when byte != 0 and *(s3+0xa0) == 1) does several things:
+1. Calls FUN_80045f7c(s3+0x4c)
+2. Calls FUN_80045f4c(s3+0x6c)
+3. Calls FUN_80045fdc(s3+0x6c)
+4. Then does the 0x8006EE88 pointer manipulation and calls FUN_80029588
+
+The 0x8006EE88 is described in the notes as an "ordering-table pointer". The code:
+- Reads 0x8006EE88, saves it to s4+0x1504c
+- Reads a value (a2) from an array indexed by *(s4+0x15040)
+- Advances 0x8006EE88 by a2*4
+- Calls FUN_80029588 with the advanced pointer
+- Restores 0x8006EE88 from s4+0x1504c
+
+This looks like it's reading an entry from an ordering table (indexed by the node's position in the draw order), and that table entry determines what to draw.
+
+Let me also look at the 0x8006EE90 usage:
+- Read at 0x80029E00: `lw v0, 0x8006EE90`
+- Used as an index: `sll v0, v0, 2; addu v0, s3, v0` → s3 + *(0x8006EE90)*4
+- Then reads `0xa8(v0)` → *(s3 + index*4 + 0xa8)
+
+So 0x8006EE90 is an index into an array of 4-byte entries starting at s3. And we read the field at offset 0xa8 of that entry.
+
+Wait, but s3 is the node pointer. So s3 + index*4 would be... that doesn't make sense as an array. Unless s3 points to an array of pointers? Let me re-read.
+
+Actually, `addu v0, s3, v0` where v0 = *(0x8006EE90) * 4. So v0 = s3 + *(0x8006EE90) * 4. Then `lw v1, 0xa8(v0)` = *(s3 + *(0x8006EE90)*4 + 0xa8).
+
+If s3 is a pointer to an array of pointers (each 4 bytes), then s3 + index*4 gives the index-th pointer, and +0xa8 gives a field at offset 0xa8 of the pointed-to structure. But that's a bit unusual.
+
+Alternatively, if s3 itself is the structure and 0x8006EE90 is an index into a sub-array within it... but that would be s3 + 0 + index*4 which is just s3 + index*4.
+
+Actually, I think s3 might be a pointer to an array of node pointers (or the node structure itself contains an array of 4-byte values). The 0x8006EE90 is a global index that selects which entry.
+
+Hmm, let me reconsider. Looking at the datarefs:
+- `8006EE90 size<= 8 exe:80029C9C exe:80029E00 exe:8002A054...` - it's referenced by multiple functions
+- `8006EE88 size<= 4 exe:800186F4 exe:80018760...` - also widely referenced
+
+The notes say 0x8006EE88 is an "ordering-table pointer". And 0x8006EE90 is used as an index.
+
+Let me think about this differently. The function is a "list variant" of the draw function. It traverses a tree of model nodes. For each node that's "active" (byte != 0, state == 1), it:
+1. Does some setup (calls to FUN_80045f7c, FUN_80045f4c, FUN_80045fdc)
+2. Looks up an entry in an ordering table (via 0x8006EE88)
+3. Calls FUN_80029588 to actually draw/render the node
+4. Recurses on next sibling and first child
+
+The 0x8006EE90 seems to be a counter or index that's used to select which entry in some array (based at s3) to use.
+
+Wait, I need to re-examine. Let me look at this more carefully:
+
+```
+80029DF0  lw      v0, 0x5040(s2)     # read counter at s4+0x15040
+80029DF8  addiu   v0, v0, 0x1        # increment
+80029DFC  sw      v0, 0x5040(s2)     # write back
+```
+
+This is a counter that's incremented each time the function is called (for each node in the tree). It's stored at s4+0x15040.
+
+Then:
+```
+80029E00  lw      v0, 0x8006EE90     # read global index
+80029E08  sll     v0, v0, 2          # * 4
+80029E0C  addu    v0, s3, v0         # s3 + global_index * 4
+80029E10  lw      v1, 0xa8(v0)       # read field at +0xa8
+```
+
+So it's reading s3 + global_index*4 + 0xa8. If s3 is a pointer to a structure, and the structure has an array of 4-byte values at offset 0, then this reads the global_index-th element of that array, then adds 0xa8 to get a field.
+
+But wait, that means s3 + global_index*4 is a pointer (4 bytes), and then +0xa8 is a field of the structure it points to. So s3 points to an array of pointers, and 0x8006EE90 indexes into that array.
+
+Actually, I think I'm overcomplicating this. Let me just note that 0x8006EE90 is a global index/counter, and the code uses it to select an entry.
+
+Let me now look at the a0 pointer and the byte check:
+```
+80029E04  lw      a0, 0x5048(s2)     # a0 = *(s4 + 0x15048)
+80029E1C  lw      v0, 0x8(a0)        # v0 = *(a0 + 8)
+80029E24  lbu     v1, 0x0(v0)        # v1 = *(v0) as unsigned byte
+80029E28  addiu   v0, v0, 0x1        # v0 = v0 + 1
+80029E2C  beqz    v1, 0x80029ecc     # if byte == 0, skip
+80029E30  sw      v0, 0x8(a0)        # *(a0 + 8) = v0
+```
+
+So a0 = *(s4+0x15048) is a pointer to a structure. At a0+8 there's a pointer to a byte array (or string). The code reads the first byte, and if it's non-zero, increments the pointer past it. This looks like it's consuming a character from a string or byte stream.
+
+The fact that it's `lbu` (unsigned byte) and checking for zero suggests it might be a null-terminated string or a zero-terminated byte sequence.
+
+Now for the FUN_80029588 call, let me gather all arguments:
+- a0 = s1 = *(s3 + 0x8c)
+- a1 = *(s4 + 0x15044) (which was set earlier from *(s3 + index*4 + 0xa8))
+- a2 = s3 + 0x2c
+- a3 = s4
+- sp+0x10 = s4 + 0x7800
+- sp+0x14 = s4 + 0xb400
+
+And the 0x8006EE88 pointer was advanced by a2*4 (where a2 was the halfword read from the ordering table).
+
+Let me now write the C pseudocode.
+
+Actually, let me re-examine the address calculations:
+
+s2 = s4 + 0x10000
+
+- s2 + 0x5040 = s4 + 0x10000 + 0x5040 = s4 + 0x15040
+- s2 + 0x5044 = s4 + 0x10000 + 0x5044 = s4 + 0x15044
+- s2 + 0x5048 = s4 + 0x10000 + 0x5048 = s4 + 0x15048
+- s2 + 0x504c = s4 + 0x10000 + 0x504c = s4 + 0x1504c
+
+These are all offsets into the s4 structure.
+
+Now let me trace v0 through to the return:
+
+The function returns v0. Let me trace:
+- At the epilogue (0x80029EE4), v0 is whatever it was last set to.
+- If we take the null check path (s3 == 0), v0 is still s4 (from `move s4, v0` at the top). Actually wait, v0 was the input. Let me re-trace.
+
+At entry: v0 = second argument (stored in s4).
+If s3 == 0: jump to 0x80029EE4. v0 is still the input v0 = s4. So it returns s4.
+
+If s3 != 0:
+- v0 is modified many times in the body.
+- At 0x80029ECC: `lw a0, 0x94(s3)` then `jal 0x80029dbc` with `move v0, s4` in delay slot.
+  - So the recursive call gets v0 = s4.
+  - After the recursive call returns, v0 = whatever the recursive call returned.
+- At 0x80029ED8: `lw a0, 0x98(s3)` then `jal 0x80029dbc` with `move v0, s4` in delay slot.
+  - Same pattern.
+  - After this recursive call, v0 = whatever it returned.
+- Then fall through to 0x80029EE4 (epilogue).
+
+So the return value is the return value of the last recursive call (on the first child), or s4 if there's no first child (the recursive call on a null pointer returns s4).
+
+Actually wait. If *(s3+0x98) is null, the recursive call will hit the `beqz s3` path and return s4. So v0 = s4 in that case.
+
+If *(s3+0x98) is non-null, the recursive call processes that subtree and returns... whatever v0 is at the end of that call. This gets complicated with recursion.
+
+Actually, I think the return value is essentially s4 (the second argument), passed through the recursion. Each level sets v0 = s4 before the recursive call, and the recursive call either returns s4 (if null) or returns whatever it computed. But since the function doesn't really "compute" a return value in the active path (the stores to s4+0x15044 etc. are side effects), the return value is likely just s4.
+
+Wait, let me re-check. After the `jal 0x80029588` call:
+```
+80029EC0  lw      v1, 0x504c(s2)
+80029EC4  sw      v0, 0x5044(s2)     # v0 from FUN_80029588 is stored
+80029EC8  sw      v1, 0x8006EE88
+```
+
+v0 is the return value of FUN_80029588, and it's stored to s4+0x15044. Then v0 is not modified before the recursive calls.
+
+In the recursive calls:
+```
+80029ED4  move    v0, s4             # v0 = s4 (for the recursive call)
+```
+
+So the recursive call gets v0 = s4. And after the recursive call returns, v0 = whatever the recursive call returned.
+
+At the top level, the return value is the return value of the last recursive call. If that subtree is empty (null), it returns s4. If not, it returns whatever that subtree's last recursive call returned.
+
+I think the return value is always s4 (the second argument), since at every level, the "base case" (null node) returns s4, and the recursive calls pass s4 as v0.
+
+Actually, I need to be more careful. The recursive call is:
+```
+jal 0x80029dbc    # calls self
+move v0, s4       # delay slot: v0 = s4 (this is the argument to the recursive call)
+```
+
+So the recursive call receives v0 = s4. Inside the recursive call, if the node is null, it returns v0 = s4. If the node is non-null, it processes it and then makes further recursive calls. The return value of the recursive call is whatever v0 is when it hits the epilogue.
+
+At the epilogue, v0 is whatever it was last set to. In the non-null path, v0 is set by the last recursive call. If that last recursive call's node is null, v0 = s4. If not, it's whatever that level returned.
+
+So by induction, the return value is always s4. The function is essentially void (returns the context pointer s4).
+
+Let me now write the C code.
+
+Actually, I realize I should double-check: does the function modify v0 before the recursive calls in a way that affects the return?
+
+After the active path (if taken):
+- v0 = return value of FUN_80029588 (stored to s4+0x15044)
+- Then at 0x80029ECC: v0 is not modified before the first recursive call
+- At 0x80029ED0: `jal 0x80029dbc` with delay slot `move v0, s4` → v0 = s4 for the recursive call
+- After the recursive call returns, v0 = return value of recursive call
+- At 0x80029ED8: `lw a0, 0x98(s3)` 
+- At 0x80029EDC: `jal 0x80029dbc` with delay slot `move v0, s4` → v0 = s4 for the recursive call
+- After the recursive call returns, v0 = return value of recursive call
+- Fall through to epilogue
+
+So v0 at the epilogue = return value of the last recursive call (on first child).
+
+If first child is null: recursive call returns s4. So v0 = s4.
+If first child is non-null: recursive call processes it and returns... by the same logic, s4.
+
+So yes, v0 = s4 always. The function returns the second argument.
+
+Now let me write the C pseudocode:
+
+```c
+// FUN_80029DBC(node, ctx)
+// node: pointer to a model node (s3)
+// ctx:  pointer to a context/draw state (s4, passed in v0)
+// Returns: ctx (s4) - Confirmed (traced v0 through all paths)
+
+void *FUN_80029DBC(void *node, void *ctx) {
+    // s3 = node, s4 = ctx
+    // s2 = ctx + 0x10000
+    
+    if (node == NULL) {
+        return ctx;
+    }
+    
+    void *s2 = (char*)ctx + 0x10000;
+    
+    // Increment counter at ctx+0x15040
+    *(int*)(s2 + 0x5040) += 1;
+    
+    // Read global index
+    int idx = *(int*)0x8006EE90;
+    
+    // Read pointer at ctx+0x15048
+    void *ptr = *(void**)(s2 + 0x5048);
+    
+    // Read field from node array
+    int val = *(int*)((char*)node + idx * 4 + 0xA8);
+    *(int*)(s2 + 0x5044) = val;
+    
+    // Consume a byte from the stream at ptr+8
+    char *stream = *(char**)((char*)ptr + 8);
+    unsigned char c = *stream;
+    if (c != 0) {
+        *(char**)((char*)ptr + 8) = stream + 1;
+        
+        // Check state at node+0xA0
+        if (*(int*)((char*)node + 0xA0) == 1) {
+            // Active node processing
+            int field_8c = *(int*)((char*)node + 0x8C);
+            
+            FUN_80045f7c((char*)node + 0x4C);
+            FUN_80045f4c((char*)node + 0x6C);
+            FUN_80045fdc((char*)node + 0x6C);
+            
+            // Save ordering table pointer
+            void *saved_ptr = *(void**)0x8006EE88;
+            *(void**)(s2 + 0x504C) = saved_ptr;
+            
+            // Read ordering table entry
+            int counter = *(int*)(s2 + 0x5040);
+            void *table_ptr = *(void**)((char*)ptr + 4);
+            int offset = *(short*)(table_ptr + counter * 2);
+            
+            // Advance ordering table pointer
+            *(void**)0x8006EE88 = (char*)saved_ptr + offset * 4;
+            
+            // Call draw function
+            int result = FUN_80029588(
+                field_8c,                    // a0
+                *(int*)(s2 + 0x5044),        // a1
+                (char*)node + 0x2C,          // a2
+                ctx,                         // a3
+                (char*)ctx + 0x7800,         // stack arg 1
+                (char*)ctx + 0xB400          // stack arg 2
+            );
+            
+            *(int*)(s2 + 0x5044) = result;
+            *(void**)0x8006EE88 = saved_ptr;
+        }
+    }
+    
+    // Recurse on next sibling (node+0x94)
+    FUN_80029DBC(*(void**)((char*)node + 0x94), ctx);
+    
+    // Recurse on first child (node+0x98)
+    FUN_80029DBC(*(void**)((char*)node + 0x98), ctx);
+    
+    return ctx;
+}
+```
+
+Wait, I need to double-check the ordering table access. Let me re-read:
+
+```
+80029E7C  lw      v0, 0x5040(s2)     # v0 = counter at ctx+0x15040
+80029E80  lw      a1, 0x4(v1)        # a1 = *(ptr + 4) where ptr = *(ctx+0x15048)
+80029E88  sll     v0, v0, 1          # v0 = counter * 2
+80029E8C  addu    v0, v0, a1         # v0 = a1 + counter*2
+80029E90  lh      a2, 0x0(v0)        # a2 = *(a1 + counter*2) as halfword
+```
+
+So a2 = *(short*)((char*)ptr + 4 + counter*2). This is reading a 16-bit value from an array of 16-bit values starting at ptr+4, indexed by counter.
+
+Then:
+```
+80029EA8  sll     a2, a2, 2          # a2 = a2 * 4
+80029EAC  addu    v1, v1, a2         # v1 = saved_ptr + a2*4
+80029EB0  sw      v1, 0x8006EE88     # 0x8006EE88 = v1
+```
+
+So the ordering table pointer is advanced by (halfword_value * 4) bytes.
+
+And the arguments to FUN_80029588:
+- a0 = *(node + 0x8C)
+- a1 = *(ctx + 0x15044) (which was set to *(node + idx*4 + 0xA8))
+- a2 = node + 0x2C
+- a3 = ctx
+- stack[0] = ctx + 0x7800
+- stack[1] = ctx + 0xB400
+
+And 0x8006EE88 was advanced before the call, then restored after.
+
+Now let me also check: the `lw v1, 0x5048(s2)` at 0x80029E70 reads the same value as at 0x80029E04. It's the pointer at ctx+0x15048.
+
+Let me also note that the counter at ctx+0x15040 is incremented at the top of the function (for every node, not just active ones). So it's a node counter that increments for each node visited in the tree traversal.
+
+Now, about the 0x8006EE90 usage: it's read but never written in this function. It's a global index. The code reads it, uses it as an index, but doesn't modify it. So it's set by some other function.
+
+Let me also check: is 0x8006EE90 ever written in this function? Looking through the code... No, it's only read at 0x80029E00. It's never written.
+
+And 0x8006EE88 is:
+- Read at 0x80029E6C (saved to ctx+0x1504C)
+- Read at 0x80029E9C (for the advancement calculation)
+- Written at 0x80029EB0 (advanced)
+- Written at 0x80029EC8 (restored)
+
+So it's saved, advanced, used for the call, then restored.
+
+Let me finalize my analysis and write the response.
+
+One more thing: the notes say "+0x98 first child, +0x9C next root". The code recurses on +0x94 and +0x98. So:
+- +0x94: next sibling (inferred - not explicitly in notes, but the pattern fits)
+- +0x98: first child (confirmed by notes)
+
+The traversal order is: process current node, then next sibling, then first child. This is a post-order-like traversal of a left-child/right-sibling tree (or more precisely, a tree where each node has a "next" pointer and a "first child" pointer).
+
+Actually, in a left-child/right-sibling binary tree representation:
+- left child = first child
+- right sibling = next sibling
+
+The traversal here is: process node → recurse on next sibling → recurse on first child.
+
+This is a post-order traversal (children before parent... wait, no, the node is processed first, then siblings, then children). Actually it's:
+1. Process current node
+2. Recurse on next sibling
+3. Recurse on first child
+
+This is a pre-order traversal of the sibling list, with children processed after siblings. It's a bit unusual. In a typical tree, you'd process the node, then children, then siblings. Here it's node, siblings, then children.
+
+Actually, this makes sense for a "list" variant. The notes call it the "list variant" of the draw function. So it's drawing a list of nodes (siblings) and their subtrees.
+
+Let me also note: the function at 0x80029C6C is the "draw" function (single node), and 0x80029DBC is the "list variant" that traverses the tree.
+
+Now let me write the final response.
+
+Let me also verify the stack frame layout:
+```
+sp+0x00: (not used in this function, but part of the frame)
+sp+0x04: (not used)
+sp+0x08: (not used)
+sp+0x0C: (not used)
+sp+0x10: stack arg 1 to FUN_80029588 (ctx + 0x7800)
+sp+0x14: stack arg 2 to FUN_80029588 (ctx + 0xB400)
+sp+0x18: saved v0 (ctx) - from delay slot of beqz
+sp+0x20: saved s0
+sp+0x24: saved s1
+sp+0x28: saved s2
+sp+0x2C: saved s3 (node)
+sp+0x30: saved s4 (ctx)
+sp+0x34: saved ra
+```
+
+Total: 0x38 bytes. ✓
+
+Now let me write the complete response.
+
+Actually, I want to double-check one thing. The `sw v0, 0x18(sp)` in the delay slot of `beqz s3, 0x80029ee4` - this always executes (it's in the delay slot). At this point, v0 is still the original input (ctx). So this stores ctx to sp+0x18. This is just saving the argument, not a meaningful store to a global.
+
+Wait, but if s3 == 0, we jump to 0x80029EE4. The delay slot `sw v0, 0x18(sp)` still executes. So ctx is saved to sp+0x18 in both cases. This is fine.
+
+Let me also check: are there any other stores I might have missed?
+
+Stores in execution order (for the non-null, active path):
+1. `sw v0, 0x18(sp)` - delay slot, saves ctx to stack
+2. `sw v0, 0x5040(s2)` - increment counter at ctx+0x15040
+3. `sw v1, 0x5044(s2)` - store value to ctx+0x15044
+4. `sw v0, 0x8(a0)` - increment stream pointer (conditional)
+5. `sw v0, 0x504C(s2)` - save 0x8006EE88 to ctx+0x1504C
+6. `sw v1, 0x10(sp)` - stack arg
+7. `sw v0, 0x14(sp)` - stack arg
+8. `sw v1, 0x8006EE88` - advance ordering table pointer
+9. (FUN_80029588 call - internal stores unknown)
+10. `sw v0, 0x5044(s2)` - store return value to ctx+0x15044
+11. `sw v1, 0x8006EE88` - restore ordering table pointer
+
+For the null path:
+1. `sw v0, 0x18(sp)` - delay slot
+
+For the non-null, inactive path (byte == 0 or state != 1):
+1. `sw v0, 0x18(sp)` - delay slot
+2. `sw v0, 0x5040(s2)` - increment counter
+3. `sw v1, 0x5044(s2)` - store value
+4. (if byte != 0) `sw v0, 0x8(a0)` - increment stream pointer
+
+OK, I think I have a complete picture. Let me write the response now.
+
+One more consideration: the function is recursive. In C, I should represent it as a recursive function. The recursion is on the tree structure (next sibling and first child).
+
+Let me also note that the function doesn't check for null before the recursive calls. If *(node+0x94) or *(node+0x98) is null, the recursive call will hit the `beqz` and return immediately. So the null check at the top handles it.
+
+Let me finalize.

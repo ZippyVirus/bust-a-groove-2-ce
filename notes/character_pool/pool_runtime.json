@@ -1,0 +1,4013 @@
+{
+ "save_states_loaded": false,
+ "steps": [
+  {
+   "step": "boot",
+   "args": [],
+   "time": "13:57:44",
+   "card_before": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2",
+   "title": true,
+   "options": true,
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x0",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "01_options_main"
+   ],
+   "time": "13:58:07",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\01_options_main.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x0",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "3"
+   ],
+   "time": "13:58:12",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x3",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "13:58:14",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x0",
+    "page_state": "0x30001",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "13:58:16",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30001",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "13:58:17",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "02_rivals_off"
+   ],
+   "time": "13:58:18",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\02_rivals_off.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "13:58:50",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Up",
+    "1"
+   ],
+   "time": "13:58:51",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E300",
+    "D0000F24"
+   ],
+   "time": "13:58:52",
+   "write": {
+    "address": "0x8009E300",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "03_dim_d0"
+   ],
+   "time": "13:58:53",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\03_dim_d0.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E300",
+    "80000F24"
+   ],
+   "time": "13:59:11",
+   "write": {
+    "address": "0x8009E300",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E55C",
+    "01000824A81800AF"
+   ],
+   "time": "13:59:12",
+   "write": {
+    "address": "0x8009E55C",
+    "bytes_written": 8
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "04_dim_semi"
+   ],
+   "time": "13:59:13",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\04_dim_semi.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E560",
+    "1800A8AF"
+   ],
+   "time": "13:59:18",
+   "write": {
+    "address": "0x8009E560",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "04_dim_semi"
+   ],
+   "time": "13:59:19",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\04_dim_semi.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E300",
+    "40000F24"
+   ],
+   "time": "13:59:31",
+   "write": {
+    "address": "0x8009E300",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "05_dim_semi40"
+   ],
+   "time": "13:59:32",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\05_dim_semi40.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E300",
+    "C0000F24"
+   ],
+   "time": "13:59:45",
+   "write": {
+    "address": "0x8009E300",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "06_dim_semiC0"
+   ],
+   "time": "13:59:46",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\06_dim_semiC0.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E55C",
+    "1800A0AF01000824"
+   ],
+   "time": "13:59:58",
+   "write": {
+    "address": "0x8009E55C",
+    "bytes_written": 8
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E300",
+    "80000F24"
+   ],
+   "time": "13:59:59",
+   "write": {
+    "address": "0x8009E300",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E2F8",
+    "07000724"
+   ],
+   "time": "13:59:59",
+   "write": {
+    "address": "0x8009E2F8",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "07_pal7"
+   ],
+   "time": "14:00:00",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\07_pal7.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E2F8",
+    "04000724"
+   ],
+   "time": "14:00:01",
+   "write": {
+    "address": "0x8009E2F8",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "07_pal4"
+   ],
+   "time": "14:00:02",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\07_pal4.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E2F8",
+    "03000724"
+   ],
+   "time": "14:00:03",
+   "write": {
+    "address": "0x8009E2F8",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "07_pal3"
+   ],
+   "time": "14:00:04",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\07_pal3.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E2F8",
+    "08000724"
+   ],
+   "time": "14:00:05",
+   "write": {
+    "address": "0x8009E2F8",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "07_pal8"
+   ],
+   "time": "14:00:06",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\07_pal8.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E2F8",
+    "05000724"
+   ],
+   "time": "14:00:20",
+   "write": {
+    "address": "0x8009E2F8",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E300",
+    "A0000F24"
+   ],
+   "time": "14:00:20",
+   "write": {
+    "address": "0x8009E300",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "08_bA0"
+   ],
+   "time": "14:00:21",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\08_bA0.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E300",
+    "B0000F24"
+   ],
+   "time": "14:00:22",
+   "write": {
+    "address": "0x8009E300",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "08_bB0"
+   ],
+   "time": "14:00:23",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\08_bB0.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".6"
+   ],
+   "time": "14:00:33",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30105",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:00:35",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x1030105",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".6"
+   ],
+   "time": "14:00:36",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x1030005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:00:37",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x1030005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "09_rivals_on"
+   ],
+   "time": "14:00:38",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\09_rivals_on.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x1030005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "4"
+   ],
+   "time": "14:00:46",
+   "ram": {
+    "state": "0xc",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x0",
+    "cursor_index": "0x0",
+    "unlocked": "0x0",
+    "selectable": "0x0"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "10_pool_screen"
+   ],
+   "time": "14:00:51",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\10_pool_screen.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x7bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x800A1CB4",
+    "000000000000000000000000000000000000000000000000"
+   ],
+   "time": "14:01:35",
+   "write": {
+    "address": "0x800A1CB4",
+    "bytes_written": 24
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x7bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x800A1CCC",
+    "00000000"
+   ],
+   "time": "14:01:36",
+   "write": {
+    "address": "0x800A1CCC",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x7bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x800970C0",
+    "2CA82C"
+   ],
+   "time": "14:01:36",
+   "write": {
+    "address": "0x800970C0",
+    "bytes_written": 3
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x7bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009714C",
+    "2CA82C"
+   ],
+   "time": "14:01:37",
+   "write": {
+    "address": "0x8009714C",
+    "bytes_written": 3
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x7bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "11_locked_tile"
+   ],
+   "time": "14:01:38",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\11_locked_tile.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x7bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x800A1CC8",
+    "6c3e020c"
+   ],
+   "time": "14:01:46",
+   "write": {
+    "address": "0x800A1CC8",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x7bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "11_locked_tile"
+   ],
+   "time": "14:01:47",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\11_locked_tile.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x7bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "2",
+    ".3"
+   ],
+   "time": "14:01:58",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x7",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x7bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Right",
+    "2",
+    ".3"
+   ],
+   "time": "14:01:59",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0xc",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x7bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".5"
+   ],
+   "time": "14:02:01",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x10",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0xc",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x17bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "12_columbo_added"
+   ],
+   "time": "14:02:02",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\12_columbo_added.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x10",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0xc",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x17bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Up",
+    "2",
+    ".3"
+   ],
+   "time": "14:02:08",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x10",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x5",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x17bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Left",
+    "2",
+    ".3"
+   ],
+   "time": "14:02:10",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x0",
+    "pool_hi": "0x10",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x17bf"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".5"
+   ],
+   "time": "14:02:11",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x1",
+    "pool_hi": "0x10",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x17be"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "13_heat_removed"
+   ],
+   "time": "14:02:12",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\13_heat_removed.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0x1",
+    "pool_hi": "0x10",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x17be"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8004F685",
+    "BE07"
+   ],
+   "time": "14:02:23",
+   "write": {
+    "address": "0x8004F685",
+    "bytes_written": 2
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x1"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".5"
+   ],
+   "time": "14:02:24",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0xbf",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x0"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "14_pool_empty"
+   ],
+   "time": "14:02:26",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\14_pool_empty.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0xbf",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x0"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "1",
+    "1.5"
+   ],
+   "time": "14:02:26",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0xbf",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x0"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".5"
+   ],
+   "time": "14:02:34",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x1"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "1",
+    "5"
+   ],
+   "time": "14:02:36",
+   "ram": {
+    "state": "0x14",
+    "marker": "0x4",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "15_back_in_options"
+   ],
+   "time": "14:02:41",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\15_back_in_options.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "15_back_in_options"
+   ],
+   "time": "14:02:49",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\15_back_in_options.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8004F685",
+    "4030"
+   ],
+   "time": "14:03:10",
+   "write": {
+    "address": "0x8004F685",
+    "bytes_written": 2
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x40",
+    "pool_hi": "0x30",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "2",
+    ".8"
+   ],
+   "time": "14:03:10",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x40",
+    "pool_hi": "0x30",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "1",
+    "3"
+   ],
+   "time": "14:03:13",
+   "ram": {
+    "state": "0x7",
+    "marker": "0x0",
+    "pool_lo": "0x40",
+    "pool_hi": "0x30",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "16_after_options_exit"
+   ],
+   "time": "14:03:16",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\16_after_options_exit.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x7",
+    "marker": "0x0",
+    "pool_lo": "0x40",
+    "pool_hi": "0x30",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "4"
+   ],
+   "time": "14:03:25",
+   "ram": {
+    "state": "0xc",
+    "marker": "0x0",
+    "pool_lo": "0x40",
+    "pool_hi": "0x30",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x34d6c6c6",
+    "select_state": "0x0",
+    "cursor_index": "0x0",
+    "unlocked": "0x0",
+    "selectable": "0x0"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "route",
+   "args": [],
+   "time": "14:03:32",
+   "route": 2,
+   "node": 0,
+   "row": [
+    10,
+    13,
+    2,
+    0,
+    7,
+    5,
+    4,
+    11,
+    12,
+    3,
+    19,
+    9,
+    11,
+    7,
+    1,
+    11,
+    6
+   ],
+   "pristine": [
+    8,
+    2,
+    4,
+    0,
+    7,
+    5,
+    1,
+    11,
+    9,
+    7,
+    10,
+    1,
+    11,
+    3,
+    1,
+    11,
+    6
+   ],
+   "ram": {
+    "state": "0xd",
+    "marker": "0x0",
+    "pool_lo": "0x40",
+    "pool_hi": "0x30",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0xffffff",
+    "selectable": "0xffffff"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:03:45",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x0",
+    "pool_lo": "0x40",
+    "pool_hi": "0x30",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0xffffff",
+    "selectable": "0xffffff"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "8"
+   ],
+   "time": "14:03:46",
+   "ram": {
+    "state": "0xf",
+    "marker": "0x0",
+    "pool_lo": "0x40",
+    "pool_hi": "0x30",
+    "tweak": "0x10",
+    "options_row": "0x79",
+    "page_state": "0xc00b3a2",
+    "select_state": "0x0",
+    "cursor_index": "0x42",
+    "unlocked": "0x1000ff9d",
+    "selectable": "0xa062ff05"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "17_first_match"
+   ],
+   "time": "14:04:01",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\17_first_match.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0xf",
+    "marker": "0x0",
+    "pool_lo": "0x40",
+    "pool_hi": "0x30",
+    "tweak": "0x10",
+    "options_row": "0x79",
+    "page_state": "0xc00b3a2",
+    "select_state": "0x0",
+    "cursor_index": "0x42",
+    "unlocked": "0x1000ff9d",
+    "selectable": "0xa062ff05"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "shutdown",
+   "args": [],
+   "time": "14:04:56",
+   "ram": null,
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "boot",
+   "args": [],
+   "time": "14:05:13",
+   "card_before": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce",
+   "title": true,
+   "options": true,
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "3"
+   ],
+   "time": "14:05:37",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x3",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:05:38",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x30001",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:05:40",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x30001",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:05:41",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "20_final_rivals_on"
+   ],
+   "time": "14:05:43",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\20_final_rivals_on.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".6"
+   ],
+   "time": "14:05:51",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x1030105",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Up",
+    "1"
+   ],
+   "time": "14:05:52",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x30105",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".6"
+   ],
+   "time": "14:05:53",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:05:55",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "21_final_rivals_off"
+   ],
+   "time": "14:05:56",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\21_final_rivals_off.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".6"
+   ],
+   "time": "14:06:03",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30105",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:06:05",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x1030105",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".6"
+   ],
+   "time": "14:06:06",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x1030005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:06:07",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x1030005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "4"
+   ],
+   "time": "14:06:08",
+   "ram": {
+    "state": "0xc",
+    "marker": "0x4",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x0",
+    "cursor_index": "0x0",
+    "unlocked": "0x0",
+    "selectable": "0x0"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "22_final_pool_screen"
+   ],
+   "time": "14:06:14",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\22_final_pool_screen.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x1"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Right",
+    "3",
+    ".3"
+   ],
+   "time": "14:06:23",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x1",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x1"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "2",
+    ".3"
+   ],
+   "time": "14:06:25",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x7",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0xe",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x1"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".5"
+   ],
+   "time": "14:06:26",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x4",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0xe",
+    "unlocked": "0x7f7bf",
+    "selectable": "0x4001"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "1",
+    "6"
+   ],
+   "time": "14:06:33",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "c221602dbefa4b831f2a59b06ff733585852afce1c2665154a7d29f31a4a1dce"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "23_final_return"
+   ],
+   "time": "14:06:41",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\23_final_return.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "2",
+    ".8"
+   ],
+   "time": "14:06:48",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:06:51",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:06:52",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "5"
+   ],
+   "time": "14:06:53",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "24_stage_select_regression"
+   ],
+   "time": "14:07:00",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\24_stage_select_regression.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "2"
+   ],
+   "time": "14:07:17",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "25_after_no"
+   ],
+   "time": "14:07:19",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\25_after_no.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x1",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "1",
+    "1.2"
+   ],
+   "time": "14:07:33",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "2",
+    ".4"
+   ],
+   "time": "14:07:35",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:07:37",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "1",
+    "1"
+   ],
+   "time": "14:07:38",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "26_nav_check"
+   ],
+   "time": "14:07:46",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\26_nav_check.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "1",
+    "1"
+   ],
+   "time": "14:07:54",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "27_popup_closed"
+   ],
+   "time": "14:07:56",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\27_popup_closed.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:08:05",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x2",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1",
+    ".5"
+   ],
+   "time": "14:08:07",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x3",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:08:08",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x30001",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "1",
+    "1"
+   ],
+   "time": "14:08:10",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "4",
+    ".4"
+   ],
+   "time": "14:08:23",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x4",
+    "page_state": "0x30000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:08:25",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x40003",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "5"
+   ],
+   "time": "14:08:27",
+   "ram": {
+    "state": "0xd",
+    "marker": "0x2",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0xffffff",
+    "selectable": "0xffffff"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "28_stage_select_roster"
+   ],
+   "time": "14:08:33",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\28_stage_select_roster.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0xd",
+    "marker": "0x2",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0xf",
+    "page_state": "0x17013f",
+    "select_state": "0x1",
+    "cursor_index": "0x0",
+    "unlocked": "0xffffff",
+    "selectable": "0xffffff"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "1",
+    "5"
+   ],
+   "time": "14:08:39",
+   "ram": {
+    "state": "0x7",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "29_stage_select_cancel"
+   ],
+   "time": "14:08:46",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\29_stage_select_cancel.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x7",
+    "marker": "0x0",
+    "pool_lo": "0xbe",
+    "pool_hi": "0x47",
+    "tweak": "0x10",
+    "options_row": "0x0",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "shutdown",
+   "args": [],
+   "time": "14:08:53",
+   "ram": null,
+   "card_sha256": "fb09ca090754bd48ba898ed195860b3253b37857ec87514c48532130a971036f"
+  },
+  {
+   "step": "boot",
+   "args": [],
+   "time": "14:52:48",
+   "card_before": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2",
+   "title": true,
+   "options": true,
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x0",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "3"
+   ],
+   "time": "14:53:11",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x3",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:53:13",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x0",
+    "page_state": "0x30001",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:53:14",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30001",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:53:16",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E300",
+    "70000F24"
+   ],
+   "time": "14:53:17",
+   "write": {
+    "address": "0x8009E300",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "dim_70"
+   ],
+   "time": "14:53:19",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\dim_70.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E300",
+    "60000F24"
+   ],
+   "time": "14:53:20",
+   "write": {
+    "address": "0x8009E300",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "dim_60"
+   ],
+   "time": "14:53:21",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\dim_60.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8009E300",
+    "50000F24"
+   ],
+   "time": "14:53:22",
+   "write": {
+    "address": "0x8009E300",
+    "bytes_written": 4
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "dim_50"
+   ],
+   "time": "14:53:23",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\dim_50.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shutdown",
+   "args": [],
+   "time": "14:53:34",
+   "ram": null,
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "boot",
+   "args": [],
+   "time": "14:54:05",
+   "card_before": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2",
+   "title": true,
+   "options": true,
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x0",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "3"
+   ],
+   "time": "14:54:44",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x3",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:54:46",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x0",
+    "page_state": "0x30001",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:54:48",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x1",
+    "page_state": "0x30002",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "3"
+   ],
+   "time": "14:54:49",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x4",
+    "page_state": "0x30002",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".6"
+   ],
+   "time": "14:54:51",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x4",
+    "page_state": "0x30102",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:54:53",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x0",
+    "options_row": "0x4",
+    "page_state": "0x1030102",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".6"
+   ],
+   "time": "14:54:54",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x2",
+    "options_row": "0x4",
+    "page_state": "0x1030002",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "1",
+    "1"
+   ],
+   "time": "14:54:55",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x2",
+    "options_row": "0x0",
+    "page_state": "0x1030001",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:54:57",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x2",
+    "options_row": "0x1",
+    "page_state": "0x1030001",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:54:58",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x2",
+    "options_row": "0x1",
+    "page_state": "0x1030005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".6"
+   ],
+   "time": "14:55:00",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x2",
+    "options_row": "0x1",
+    "page_state": "0x30105",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:55:02",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x2",
+    "options_row": "0x1",
+    "page_state": "0x1030105",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".6"
+   ],
+   "time": "14:55:03",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x0",
+    "pool_hi": "0x0",
+    "tweak": "0x12",
+    "options_row": "0x1",
+    "page_state": "0x1030005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8004F685",
+    "0110"
+   ],
+   "time": "14:55:11",
+   "write": {
+    "address": "0x8004F685",
+    "bytes_written": 2
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x1",
+    "pool_hi": "0x10",
+    "tweak": "0x12",
+    "options_row": "0x1",
+    "page_state": "0x1030005",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "2",
+    "1"
+   ],
+   "time": "14:55:12",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x1",
+    "pool_hi": "0x10",
+    "tweak": "0x12",
+    "options_row": "0x0",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1"
+   ],
+   "time": "14:55:15",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x1",
+    "pool_hi": "0x10",
+    "tweak": "0x12",
+    "options_row": "0x1",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1.5"
+   ],
+   "time": "14:55:17",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x1",
+    "pool_hi": "0x10",
+    "tweak": "0x12",
+    "options_row": "0x1",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "2",
+    ".5"
+   ],
+   "time": "14:55:19",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x1",
+    "pool_hi": "0x10",
+    "tweak": "0x12",
+    "options_row": "0x1",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    "1"
+   ],
+   "time": "14:55:21",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x1",
+    "pool_hi": "0x10",
+    "tweak": "0x12",
+    "options_row": "0x1",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "32_autosave_popup"
+   ],
+   "time": "14:55:23",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\32_autosave_popup.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x1",
+    "pool_hi": "0x10",
+    "tweak": "0x12",
+    "options_row": "0x1",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "33_autosave_on_done"
+   ],
+   "time": "14:55:54",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\33_autosave_on_done.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x1",
+    "pool_hi": "0x10",
+    "tweak": "0x12",
+    "options_row": "0x1",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "b7a77ed95a09e5d0fb3ed5f91663bc57328e6add2a140138d939eeb1c5f031ac"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Triangle",
+    "1",
+    "1.2"
+   ],
+   "time": "14:56:05",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x1",
+    "pool_hi": "0x10",
+    "tweak": "0x12",
+    "options_row": "0x0",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "b7a77ed95a09e5d0fb3ed5f91663bc57328e6add2a140138d939eeb1c5f031ac"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8004F685",
+    "0310"
+   ],
+   "time": "14:56:07",
+   "write": {
+    "address": "0x8004F685",
+    "bytes_written": 2
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x3",
+    "pool_hi": "0x10",
+    "tweak": "0x12",
+    "options_row": "0x0",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "b7a77ed95a09e5d0fb3ed5f91663bc57328e6add2a140138d939eeb1c5f031ac"
+  },
+  {
+   "step": "write",
+   "args": [
+    "0x8004F687",
+    "1A"
+   ],
+   "time": "14:56:08",
+   "write": {
+    "address": "0x8004F687",
+    "bytes_written": 1
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x3",
+    "pool_hi": "0x10",
+    "tweak": "0x1a",
+    "options_row": "0x0",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "b7a77ed95a09e5d0fb3ed5f91663bc57328e6add2a140138d939eeb1c5f031ac"
+  },
+  {
+   "step": "shot",
+   "args": [
+    "34_before_vib"
+   ],
+   "time": "14:56:09",
+   "shot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\character_pool\\34_before_vib.png",
+    "width": 1278,
+    "height": 1314
+   },
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x3",
+    "pool_hi": "0x10",
+    "tweak": "0x1a",
+    "options_row": "0x0",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "b7a77ed95a09e5d0fb3ed5f91663bc57328e6add2a140138d939eeb1c5f031ac"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "2",
+    ".4"
+   ],
+   "time": "14:56:24",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x3",
+    "pool_hi": "0x10",
+    "tweak": "0x1a",
+    "options_row": "0x2",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "b7a77ed95a09e5d0fb3ed5f91663bc57328e6add2a140138d939eeb1c5f031ac"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".8"
+   ],
+   "time": "14:56:25",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x3",
+    "pool_hi": "0x10",
+    "tweak": "0x1a",
+    "options_row": "0x2",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "b7a77ed95a09e5d0fb3ed5f91663bc57328e6add2a140138d939eeb1c5f031ac"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Down",
+    "1",
+    ".4"
+   ],
+   "time": "14:56:26",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x3",
+    "pool_hi": "0x10",
+    "tweak": "0x1a",
+    "options_row": "0x2",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "b7a77ed95a09e5d0fb3ed5f91663bc57328e6add2a140138d939eeb1c5f031ac"
+  },
+  {
+   "step": "tap",
+   "args": [
+    "Cross",
+    "1",
+    ".8"
+   ],
+   "time": "14:56:28",
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x3",
+    "pool_hi": "0x10",
+    "tweak": "0x1a",
+    "options_row": "0x2",
+    "page_state": "0x1030000",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "b7a77ed95a09e5d0fb3ed5f91663bc57328e6add2a140138d939eeb1c5f031ac"
+  },
+  {
+   "step": "boot",
+   "args": [],
+   "time": "14:56:49",
+   "card_before": "131e96259fc935e25680ec76edb7d7fc0f9bffc350ba19d23b79a85689bea69f",
+   "title": true,
+   "options": true,
+   "ram": {
+    "state": "0x15",
+    "marker": "0x0",
+    "pool_lo": "0x3",
+    "pool_hi": "0x10",
+    "tweak": "0x1a",
+    "options_row": "0x0",
+    "page_state": "0x0",
+    "select_state": "0x24080008",
+    "cursor_index": "0xa3",
+    "unlocked": "0x24050001",
+    "selectable": "0xa6080010"
+   },
+   "card_sha256": "131e96259fc935e25680ec76edb7d7fc0f9bffc350ba19d23b79a85689bea69f"
+  },
+  {
+   "step": "shutdown",
+   "args": [],
+   "time": "14:57:18",
+   "ram": null,
+   "card_sha256": "131e96259fc935e25680ec76edb7d7fc0f9bffc350ba19d23b79a85689bea69f"
+  }
+ ]
+}

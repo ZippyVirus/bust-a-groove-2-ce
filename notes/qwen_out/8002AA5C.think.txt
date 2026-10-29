@@ -1,0 +1,532 @@
+Let me carefully analyze this MIPS function at 0x8002AA5C.
+
+First, let me trace through the code step by step.
+
+**Prologue:**
+```
+8002AA5C  addiu   sp, sp, -0x28        # allocate 0x28 bytes of stack
+8002AA60  sw      s1, 0x1c(sp)         # save s1
+8002AA64  move    s1, a0               # s1 = a0 (first argument, the "this" pointer or struct pointer)
+8002AA68  sw      ra, 0x20(sp)         # save ra
+8002AA6C  sw      s0, 0x18(sp)         # save s0
+```
+
+So a0 is the first argument. Let's call it `obj` (s1).
+
+**First section (before branch):**
+```
+8002AA70  lw      a1, 0x0(s1)          # a1 = *obj (first pointer in struct)
+8002AA74  nop
+8002AA78  lw      a2, 0x154c(a1)       # a2 = *(a1 + 0x154C)
+8002AA7C  lw      v1, 0x82c(a1)        # v1 = *(a1 + 0x82C)
+8002AA80  sll     v0, a2, 2            # v0 = a2 * 4
+8002AA84  addu    v0, v0, v1           # v0 = v1 + a2*4
+8002AA88  lw      a0, 0x0(v0)          # a0 = *(v1 + a2*4)
+8002AA8C  lbu     v1, 0xb(s1)          # v1 = obj->field_0x0B (unsigned byte)
+8002AA90  lhu     s0, 0x2(a0)          # s0 = *(a0 + 2) as unsigned halfword
+8002AA94  bnez    v1, 0x8002aab4       # if obj->field_0x0B != 0, jump to 0x8002AAB4
+```
+
+**Delay slot for the branch (executes regardless):**
+```
+8002AA98  sll     v0, a2, 1            # v0 = a2 * 2
+```
+
+**Path 1: v1 == 0 (obj->field_0x0B == 0)**
+```
+8002AA9C  move    a0, a1               # a0 = a1
+8002AAA0  lbu     a1, 0xa(s1)          # a1 = obj->field_0x0A (unsigned byte)
+8002AAA4  jal     0x8002a9cc           # call FUN_8002A9CC(a1, a2, sp+0x10)
+8002AAA8  addiu   a2, sp, 0x10         # a2 = sp + 0x10 (delay slot of jal)
+8002AAAC  j       0x8002aaec           # jump to 0x8002AAEC
+8002AAB0  move    a2, v0               # (delay slot of j, executes before jump)
+```
+
+Wait, let me re-check. The `j 0x8002aaec` at 0x8002AAAC has delay slot at 0x8002AAB0: `move a2, v0`. So a2 = v0 (the return value from FUN_8002A9CC).
+
+Then we continue at 0x8002AAEC.
+
+**Path 2: v1 != 0 (obj->field_0x0B != 0)**
+Jump to 0x8002AAB4:
+```
+8002AAB4  lw      a0, 0x828(a1)        # a0 = *(a1 + 0x828)
+8002AAB8  nop
+8002AABC  addu    v0, v0, a0           # v0 = v0 + a0  (v0 was a2*2 from delay slot)
+8002AAC0  lhu     v1, 0x0(v0)          # v1 = *(v0) as unsigned halfword
+8002AAC4  nop
+8002AAC8  addiu   v1, v1, -0x1         # v1 = v1 - 1
+8002AACC  sw      v1, 0x10(sp)         # *(sp+0x10) = v1
+```
+
+Wait, but in path 2, a1 was set at 0x8002AA70 as `a1 = *obj`. But then at 0x8002AA94 we branch to 0x8002AAB4. At that point, a1 is still `*obj` (the pointer from 0x0(s1)).
+
+Actually wait, let me re-read. In path 1, a1 is overwritten at 0x8002AAA0 with `lbu a1, 0xa(s1)`. But in path 2, we jump to 0x8002AAB4 before that overwrite. So in path 2, a1 is still the pointer from `lw a1, 0x0(s1)`.
+
+So in path 2:
+- a1 = *obj (the pointer)
+- v0 = a2 * 2 (from delay slot at 0x8002AA98)
+- a0 = *(a1 + 0x828)
+- v0 = v0 + a0 = a2*2 + *(a1+0x828)
+- v1 = *(v0) as u16
+- v1 = v1 - 1
+- *(sp+0x10) = v1
+
+Then continue at 0x8002AAEC.
+
+**Common section from 0x8002AAEC:**
+```
+8002AAEC  lw      v1, 0x1c(s1)         # v1 = obj->field_0x1C
+8002AAF0  nop
+8002AAF4  mult    v1, a2               # LO = v1 * a2, HI = 0 (signed mult)
+8002AAF8  mflo    a0                   # a0 = v1 * a2
+8002AAFC  nop
+8002AB00  nop
+8002AB04  divu    a0, s0               # LO = a0 / s0, HI = a0 % s0
+8002AB08  mflo    a0                   # a0 = a0 / s0
+8002AB0C  bnez    s0, 0x8002ab18       # if s0 != 0, jump (avoid div by zero)
+8002AB10  nop
+8002AB14  break                        # trap if s0 == 0
+```
+
+So: a0 = (obj->field_0x1C * a2) / s0
+
+```
+8002AB18  lbu     v0, 0xa(s1)          # v0 = obj->field_0x0A
+8002AB1C  nop
+8002AB20  mult    v1, v0               # LO = v1 * v0 (v1 is still obj->field_0x1C)
+8002AB24  mflo    v1                   # v1 = obj->field_0x1C * obj->field_0x0A
+8002AB28  nop
+8002AB2C  nop
+8002AB30  divu    v1, s0               # LO = v1 / s0
+8002AB34  mflo    v1                   # v1 = (obj->field_0x1C * obj->field_0x0A) / s0
+8002AB38  bnez    s0, 0x8002ab44       # if s0 != 0, jump
+8002AB3C  nop
+8002AB40  break                        # trap if s0 == 0
+```
+
+So: v1 = (obj->field_0x1C * obj->field_0x0A) / s0
+
+```
+8002AB44  lw      v0, 0x10(sp)         # v0 = *(sp+0x10)  (the value stored earlier)
+8002AB48  lw      a1, 0x24(s1)         # a1 = obj->field_0x24
+8002AB4C  subu    a0, a0, v1           # a0 = a0 - v1 = (field_0x1C * a2)/s0 - (field_0x1C * field_0x0A)/s0
+8002AB50  subu    v0, v0, a1           # v0 = v0 - a1 = *(sp+0x10) - obj->field_0x24
+8002AB54  sll     v0, v0, 12           # v0 = v0 * 4096
+8002AB58  divu    v0, a0               # LO = v0 / a0
+8002AB5C  mflo    v0                   # v0 = (v0 - a1) * 4096 / (a0 - v1)
+8002AB60  bnez    a0, 0x8002ab6c       # if a0 != 0, jump
+8002AB64  nop
+8002AB68  break                        # trap if a0 == 0
+```
+
+So: v0 = ((*(sp+0x10) - obj->field_0x24) * 4096) / ((field_0x1C * a2)/s0 - (field_0x1C * field_0x0A)/s0)
+
+Simplifying the denominator: (field_0x1C * a2 - field_0x1C * field_0x0A) / s0 = field_0x1C * (a2 - field_0x0A) / s0
+
+So: v0 = ((*(sp+0x10) - field_0x24) * 4096) / (field_0x1C * (a2 - field_0x0A) / s0)
+
+Hmm, that's a bit complex. Let me just keep it as the code does it.
+
+```
+8002AB6C  sll     v0, v0, 16           # v0 = v0 * 65536
+8002AB70  bne     s0, a2, 0x8002ab84   # if s0 != a2, jump to 0x8002AB84
+8002AB74  sw      v0, 0x14(s1)         # obj->field_0x14 = v0
+8002AB78  addiu   v0, zero, -0x1       # v0 = -1
+8002AB7C  j       0x8002ab88           # jump to 0x8002AB88
+8002AB80  sw      v0, 0x18(s1)         # obj->field_0x18 = -1 (delay slot of j)
+8002AB84  sw      a0, 0x18(s1)         # obj->field_0x18 = a0
+8002AB88  lw      v0, 0x10(sp)         # v0 = *(sp+0x10)
+8002AB8C  lw      ra, 0x20(sp)         # restore ra
+8002AB90  lw      s0, 0x18(sp)         # restore s0
+8002AB94  sb      a2, 0xa(s1)          # obj->field_0x0A = a2 (store byte)
+8002AB98  sw      v0, 0x24(s1)         # obj->field_0x24 = *(sp+0x10)
+8002AB9C  lw      s1, 0x1c(sp)         # restore s1
+8002ABA0  jr      ra                   # return
+8002ABA4  addiu   sp, sp, 0x28         # restore sp (delay slot of jr)
+```
+
+Wait, let me re-check the flow at 0x8002AB70:
+
+```
+8002AB70  bne     s0, a2, 0x8002ab84   # if s0 != a2, jump to 0x8002AB84
+8002AB74  sw      v0, 0x14(s1)         # (delay slot, always executes) obj->field_0x14 = v0
+8002AB78  addiu   v0, zero, -0x1       # (delay slot, always executes) v0 = -1
+8002AB7C  j       0x8002ab88           # jump to 0x8002AB88
+8002AB80  sw      v0, 0x18(s1)         # (delay slot of j, always executes) obj->field_0x18 = -1
+```
+
+Wait, I need to be more careful. The `bne` at 0x8002AB70:
+- If s0 != a2: branch to 0x8002AB84. Delay slot (0x8002AB74) executes: `sw v0, 0x14(s1)`.
+- If s0 == a2: fall through to 0x8002AB74.
+
+In both cases, 0x8002AB74 executes: `sw v0, 0x14(s1)`.
+
+If s0 == a2 (branch not taken):
+- 0x8002AB74: sw v0, 0x14(s1)  → obj->field_0x14 = v0
+- 0x8002AB78: addiu v0, zero, -0x1  → v0 = -1
+- 0x8002AB7C: j 0x8002AB88
+- 0x8002AB80: sw v0, 0x18(s1)  → obj->field_0x18 = -1 (delay slot of j)
+- Continue at 0x8002AB88
+
+If s0 != a2 (branch taken):
+- 0x8002AB74: sw v0, 0x14(s1)  → obj->field_0x14 = v0 (delay slot)
+- Jump to 0x8002AB84
+- 0x8002AB84: sw a0, 0x18(s1)  → obj->field_0x18 = a0
+- Continue at 0x8002AB88
+
+So in both cases: obj->field_0x14 = v0 (the computed value * 65536).
+
+Then:
+- If s0 == a2: obj->field_0x18 = -1
+- If s0 != a2: obj->field_0x18 = a0 (which is (field_0x1C * a2)/s0 - (field_0x1C * field_0x0A)/s0)
+
+Then at 0x8002AB88:
+```
+8002AB88  lw      v0, 0x10(sp)         # v0 = *(sp+0x10)
+8002AB8C  lw      ra, 0x20(sp)         # restore ra
+8002AB90  lw      s0, 0x18(sp)         # restore s0
+8002AB94  sb      a2, 0xa(s1)          # obj->field_0x0A = a2 (byte store)
+8002AB98  sw      v0, 0x24(s1)         # obj->field_0x24 = *(sp+0x10)
+8002AB9C  lw      s1, 0x1c(sp)         # restore s1
+8002ABA0  jr      ra
+8002ABA4  addiu   sp, sp, 0x28
+```
+
+So the return value v0 = *(sp+0x10).
+
+Now let me figure out what *(sp+0x10) is in each path:
+
+**Path 1 (field_0x0B == 0):**
+- Calls FUN_8002A9CC(a1=field_0x0A, a2=a2, a3=sp+0x10)
+- a2 = v0 (return value of FUN_8002A9CC)
+- *(sp+0x10) was written by FUN_8002A9CC (it's the third argument, a pointer to store a result)
+- So v0 (return) = *(sp+0x10) = whatever FUN_8002A9CC stored there
+
+**Path 2 (field_0x0B != 0):**
+- *(sp+0x10) = *(a2*2 + *(a1+0x828)) - 1 (as u16)
+- So v0 (return) = that value
+
+Now let me think about the project notes:
+- `notes/FRIDA_PORT_RESEARCH.md:578`: "it (`0x8002AA5C`, beat count = u16 after the event-block header)."
+- This suggests the function deals with beat counts and event blocks.
+
+Let me also look at what `a2` represents. In the initial setup:
+- a1 = *obj (pointer at offset 0x0)
+- a2 = *(a1 + 0x154C)
+- v1 = *(a1 + 0x82C)
+- a0 = *(v1 + a2*4) → this is an array indexed by a2, base at *(a1+0x82C)
+- s0 = *(a0 + 2) as u16 → some value in the struct pointed to by a0
+
+So a2 is an index into an array. The array is at *(a1+0x82C), each element is 4 bytes (a pointer).
+
+In path 1, a2 becomes the return value of FUN_8002A9CC.
+In path 2, a2 stays as *(a1+0x154C).
+
+Then:
+- a0 = (obj->field_0x1C * a2) / s0
+- v1 = (obj->field_0x1C * obj->field_0x0A) / s0
+- a0 = a0 - v1 = field_0x1C * (a2 - field_0x0A) / s0
+- v0 = ((*(sp+0x10) - obj->field_0x24) * 4096) / a0
+- v0 = v0 * 65536
+
+This looks like it's computing a position or progress value. The 4096 factor and 65536 factor suggest fixed-point arithmetic.
+
+Let me think about this differently. If we think of it as:
+- field_0x0A = current index (beat?)
+- a2 = target index (beat?)
+- field_0x1C = total count or duration
+- s0 = some divisor (maybe total beats or total duration)
+- field_0x24 = some offset or start position
+- *(sp+0x10) = some target position
+
+Then:
+- a0 = field_0x1C * (a2 - field_0x0A) / s0 → proportional remaining amount
+- v0 = ((target - start) * 4096) / a0 → ratio, scaled
+- v0 *= 65536 → further scaling
+
+This looks like it could be computing a progress ratio or a timing value for a music/beat system.
+
+Given the note about "beat count = u16 after the event-block header", this is likely related to music event processing or beat tracking.
+
+Let me now write the C pseudocode.
+
+Actually, let me re-examine the path 1 more carefully:
+
+```
+8002AA94  bnez    v1, 0x8002aab4       # if field_0x0B != 0, go to path 2
+8002AA98  sll     v0, a2, 1            # v0 = a2 * 2  (delay slot, always executes)
+8002AA9C  move    a0, a1               # a0 = a1 = *obj
+8002AAA0  lbu     a1, 0xa(s1)          # a1 = obj->field_0x0A
+8002AAA4  jal     0x8002a9cc           # call FUN_8002A9CC
+8002AAA8  addiu   a2, sp, 0x10         # a2 = sp + 0x10 (3rd arg, delay slot)
+8002AAAC  j       0x8002aaec           # jump to common section
+8002AAB0  move    a2, v0               # a2 = return value (delay slot of j)
+```
+
+So FUN_8002A9CC is called with:
+- a0 = *obj (the pointer)
+- a1 = obj->field_0x0A (current index)
+- a2 = sp + 0x10 (output pointer)
+
+And the return value v0 becomes the new a2.
+
+Then in the common section, a2 is used as the "target" index.
+
+For path 2:
+```
+8002AAB4  lw      a0, 0x828(a1)        # a0 = *(a1 + 0x828)  [a1 is still *obj from 0x8002AA70]
+8002AAB8  nop
+8002AABC  addu    v0, v0, a0           # v0 = a2*2 + *(a1+0x828)
+8002AAC0  lhu     v1, 0x0(v0)          # v1 = *(v0) as u16
+8002AAC8  addiu   v1, v1, -0x1         # v1 = v1 - 1
+8002AACC  sw      v1, 0x10(sp)         # *(sp+0x10) = v1
+```
+
+Wait, in path 2, a1 is still the pointer from `lw a1, 0x0(s1)` at 0x8002AA70. It was NOT overwritten because the branch at 0x8002AA94 jumped over the `lbu a1, 0xa(s1)` at 0x8002AAA0.
+
+So in path 2:
+- a1 = *obj (pointer)
+- a2 = *(a1 + 0x154C) (unchanged from initial)
+- v0 = a2 * 2 (from delay slot)
+- a0 = *(a1 + 0x828)
+- v0 = a2*2 + *(a1+0x828)
+- v1 = *(v0) as u16
+- v1 = v1 - 1
+- *(sp+0x10) = v1
+
+And a2 remains *(a1 + 0x154C) for the rest of the function.
+
+Now let me think about what the function returns. v0 at the end is *(sp+0x10).
+
+In path 1: *(sp+0x10) was written by FUN_8002A9CC.
+In path 2: *(sp+0x10) = *(a2*2 + *(a1+0x828)) - 1.
+
+The function stores:
+- obj->field_0x14 = v0 * 65536 (the computed ratio)
+- obj->field_0x18 = -1 (if s0 == a2) or a0 (if s0 != a2)
+- obj->field_0x0A = a2 (the new index)
+- obj->field_0x24 = *(sp+0x10) (the return value)
+
+And returns *(sp+0x10).
+
+Let me now think about the note: "beat count = u16 after the event-block header"
+
+This suggests that the u16 value read from memory is a "beat count" that follows an event-block header. The structure at *(a1+0x82C) is an array of event blocks, each 4 bytes (a pointer). The pointed-to struct has:
+- offset 0x0: pointer to something
+- offset 0x2: u16 (s0, used as divisor)
+
+And in path 2, the value at *(a2*2 + *(a1+0x828)) is a u16 "beat count" minus 1.
+
+This is getting complex. Let me just write the pseudocode faithfully.
+
+Let me also check: is there a global variable touched? Let me look at all the memory accesses:
+- 0x0(s1) → obj->field_0x00 (read)
+- 0x154c(a1) → *(a1+0x154C) (read)
+- 0x82c(a1) → *(a1+0x82C) (read)
+- 0x0(v0) → *(v1 + a2*4) (read)
+- 0xb(s1) → obj->field_0x0B (read)
+- 0x2(a0) → *(a0+2) (read)
+- 0xa(s1) → obj->field_0x0A (read, then written)
+- 0x828(a1) → *(a1+0x828) (read, path 2)
+- 0x0(v0) → *(v0) (read, path 2)
+- 0x1c(s1) → obj->field_0x1C (read)
+- 0x24(s1) → obj->field_0x24 (read, then written)
+- 0x14(s1) → obj->field_0x14 (written)
+- 0x18(s1) → obj->field_0x18 (written)
+
+All of these are through s1 (a0, the first argument) or through pointers derived from it. None of them are direct global addresses (no lui instructions). So the function doesn't directly touch any global variables - it only operates on the struct pointed to by a0 and the structs pointed to by pointers within that struct.
+
+Wait, but the note says "beat count = u16 after the event-block header". Let me re-read the note reference:
+`notes/FRIDA_PORT_RESEARCH.md:578: it (`0x8002AA5C`, beat count = u16 after the event-block header).`
+
+This is describing the function's context. The "it" refers to this function. The "beat count = u16 after the event-block header" is describing what the u16 value represents in the data structure.
+
+Now let me write the C pseudocode.
+
+Actually, I realize I should double-check the `mult` instruction. `mult v1, a2` at 0x8002AAF4: this is a signed 32x32→64 multiply. LO gets the low 32 bits. Since both are likely small positive values, this is fine.
+
+And `divu a0, s0` at 0x8002AB04: unsigned divide. LO = quotient, HI = remainder.
+
+Let me also note: at 0x8002AB4C, `subu a0, a0, v1`:
+- a0 was (field_0x1C * a2) / s0
+- v1 was (field_0x1C * field_0x0A) / s0
+- So a0 = (field_0x1C * a2) / s0 - (field_0x1C * field_0x0A) / s0
+
+This is NOT the same as field_0x1C * (a2 - field_0x0A) / s0 due to integer division, but it's close.
+
+OK let me write the final pseudocode now.
+
+Actually, I want to double-check one thing. In path 1, after the call to FUN_8002A9CC:
+- a2 = v0 (return value)
+- Then we go to 0x8002AAEC
+
+In path 2, after storing to sp+0x10:
+- a2 is still *(a1+0x154C) (unchanged)
+- Then we fall through to 0x8002AAEC (since 0x8002AACC is followed by 0x8002AAD0... wait)
+
+Let me re-check. After path 2 stores to sp+0x10 at 0x8002AACC, the next instruction is:
+```
+8002AAD0  lw      v0, 0x154c(a1)
+8002AAD4  lw      a0, 0x82c(a1)
+8002AAD8  sll     v0, v0, 2
+8002AADC  addu    v0, v0, a0
+8002AAE0  lw      v1, 0x0(v0)
+8002AAE4  nop
+8002AAE8  lhu     a2, 0x2(v1)
+8002AAEC  lw      v1, 0x1c(s1)
+```
+
+Wait! I missed this! After path 2 stores to sp+0x10, it continues at 0x8002AAD0, NOT at 0x8002AAEC!
+
+Let me re-trace:
+
+Path 2 (field_0x0B != 0):
+- Jump to 0x8002AAB4
+- 0x8002AAB4-0x8002AACC: compute and store to sp+0x10
+- 0x8002AAD0: lw v0, 0x154c(a1) → v0 = *(a1+0x154C)
+- 0x8002AAD4: lw a0, 0x82c(a1) → a0 = *(a1+0x82C)
+- 0x8002AAD8: sll v0, v0, 2 → v0 = v0 * 4
+- 0x8002AADC: addu v0, v0, a0 → v0 = a0 + v0*4
+- 0x8002AAE0: lw v1, 0x0(v0) → v1 = *(a0 + *(a1+0x154C)*4)
+- 0x8002AAE8: lhu a2, 0x2(v1) → a2 = *(v1+2) as u16
+
+Then continue at 0x8002AAEC.
+
+So in path 2, a2 is RELOADED from the array element! a2 = the u16 at offset 2 of the struct pointed to by the array element. This is the same as s0!
+
+Wait: s0 was loaded at 0x8002AA90 as `lhu s0, 0x2(a0)` where a0 = *(v1_initial + a2_initial*4). And in path 2, a2 is reloaded as `lhu a2, 0x2(v1)` where v1 = *(a0_reloaded + a2_reloaded*4). But a0_reloaded = *(a1+0x82C) and a2_reloaded = *(a1+0x154C), which are the same values as before. So v1 at 0x8002AAE0 is the same pointer as a0 at 0x8002AA88. And a2 = *(v1+2) = s0!
+
+So in path 2, a2 = s0! That means:
+- a0 = (field_0x1C * a2) / s0 = (field_0x1C * s0) / s0 = field_0x1C
+- v1 = (field_0x1C * field_0x0A) / s0
+- a0 = field_0x1C - (field_0x1C * field_0x0A) / s0
+
+And the check `bne s0, a2` at 0x8002AB70 will ALWAYS be false (s0 == a2), so we always take the "s0 == a2" path: obj->field_0x18 = -1.
+
+Interesting! So in path 2, a2 = s0, and the branch at 0x8002AB70 is always taken the "equal" way.
+
+In path 1, a2 = return value of FUN_8002A9CC, which could be different from s0.
+
+OK, this makes more sense now. Let me re-write the pseudocode.
+
+Actually wait, I need to double-check. In path 2, at 0x8002AA90, s0 is loaded. Then at 0x8002AA94, we branch to 0x8002AAB4. The delay slot at 0x8002AA98 executes `sll v0, a2, 1`. Then at 0x8002AAB4-0x8002AACC we do the path 2 stuff. Then at 0x8002AAD0-0x8002AAE8 we reload a2.
+
+But s0 was already loaded at 0x8002AA90 and is still in s0. And a2 is reloaded to be the same value as s0 (since it's the same memory location). So yes, a2 == s0 in path 2.
+
+Let me now write the complete pseudocode:
+
+```c
+// FUN_8002AA5C(obj)
+// obj = a0, stored in s1
+// Returns: *(sp+0x10) via v0
+
+void FUN_8002AA5C(struct_8002AA5C *obj) {
+    // Save registers
+    // s1 = obj
+    
+    ptr_t p0 = obj->field_0x00;           // a1 = *obj
+    uint32_t idx = *(uint32_t*)(p0 + 0x154C);  // a2
+    ptr_t array_base = *(ptr_t*)(p0 + 0x82C);   // v1
+    ptr_t elem = *(ptr_t*)(array_base + idx * 4); // a0
+    uint8_t flag = obj->field_0x0B;       // v1
+    uint16_t divisor = *(uint16_t*)(elem + 2); // s0
+    
+    uint32_t result_val; // *(sp+0x10)
+    uint32_t new_idx;    // a2 after the if/else
+    
+    if (flag == 0) {
+        // Path 1
+        new_idx = FUN_8002A9CC(p0, obj->field_0x0A, &result_val);
+        // a2 = new_idx (return value)
+        // result_val = *(sp+0x10) written by the callee
+    } else {
+        // Path 2
+        ptr_t base2 = *(ptr_t*)(p0 + 0x828);
+        uint16_t beat_count = *(uint16_t*)(idx * 2 + base2);
+        result_val = beat_count - 1;
+        // Reload a2 from the same array element (same as divisor)
+        new_idx = *(uint16_t*)(elem + 2); // = divisor
+    }
+    
+    // Common section
+    uint32_t a = (obj->field_0x1C * new_idx) / divisor;
+    uint32_t b = (obj->field_0x1C * obj->field_0x0A) / divisor;
+    uint32_t denom = a - b;
+    
+    uint32_t numer = (result_val - obj->field_0x24) * 4096;
+    uint32_t ratio = numer / denom;
+    ratio *= 65536;
+    
+    obj->field_0x14 = ratio;
+    
+    if (divisor == new_idx) {
+        obj->field_0x18 = -1;
+    } else {
+        obj->field_0x18 = a; // (obj->field_0x1C * new_idx) / divisor
+    }
+    
+    obj->field_0x0A = new_idx; // byte store
+    obj->field_0x24 = result_val;
+    
+    return result_val;
+}
+```
+
+Wait, I need to be more careful about the types. Let me re-examine:
+
+- `mult v1, a2` at 0x8002AAF4: signed multiply. v1 = obj->field_0x1C, a2 = new_idx.
+- `divu a0, s0` at 0x8002AB04: unsigned divide.
+- `mult v1, v0` at 0x8002AB20: signed multiply. v1 = obj->field_0x1C, v0 = obj->field_0x0A.
+- `divu v1, s0` at 0x8002AB30: unsigned divide.
+- `subu a0, a0, v1` at 0x8002AB4C: unsigned subtract.
+- `subu v0, v0, a1` at 0x8002AB50: unsigned subtract.
+- `sll v0, v0, 12` at 0x8002AB54: shift left 12.
+- `divu v0, a0` at 0x8002AB58: unsigned divide.
+- `sll v0, v0, 16` at 0x8002AB6C: shift left 16.
+
+So the computation is:
+```
+a = (obj->field_0x1C * new_idx) / divisor;  // unsigned div
+b = (obj->field_0x1C * obj->field_0x0A) / divisor;  // unsigned div
+denom = a - b;  // unsigned sub
+numer = (result_val - obj->field_0x24) << 12;  // unsigned sub, then shift
+ratio = numer / denom;  // unsigned div
+ratio <<= 16;
+```
+
+This is a fixed-point computation. The <<12 and <<16 suggest Q-format fixed point.
+
+Let me think about what this could be computing:
+- If field_0x1C is a total count, field_0x0A is the current position, new_idx is the target position, and divisor is the total:
+  - a = total * target / total = target (in path 2 where new_idx == divisor)
+  - b = total * current / total = current (in path 2)
+  - denom = target - current (in path 2)
+  - numer = (result - field_0x24) * 4096
+  - ratio = (result - field_0x24) * 4096 / (target - current)
+  
+This looks like it's computing a rate or speed: how many units of "result" per unit of "index".
+
+Given the note about "beat count", this might be computing a timing/progress value for a music event system.
+
+Let me finalize the pseudocode. I'll use neutral names.
+
+Actually, I realize I should double-check: in path 1, the `lhu s0, 0x2(a0)` at 0x8002AA90 happens BEFORE the branch. So s0 is loaded in both paths. In path 2, a2 is reloaded to the same value. In path 1, a2 is the return value of FUN_8002A9CC, which may or may not equal s0.
+
+Let me also note that in path 1, the call to FUN_8002A9CC has:
+- a0 = p0 (= *obj)
+- a1 = obj->field_0x0A (current index)
+- a2 = &result_val (sp+0x10, output pointer)
+
+And the return value becomes new_idx.
+
+OK, I think I have a good understanding now. Let me write the final answer.
+
+One more thing: the note says "beat count = u16 after the event-block header". In path 2, the u16 read at `*(idx*2 + *(p0+0x828))` is described as a "beat count" that comes after an event-block header. The array at *(p0+0x82C) contains pointers to event blocks, and *(p0+0x828) might be a base for beat counts that are indexed by the same idx.
+
+Let me write the final pseudocode now.
+
+For the globals: there are NO direct global address accesses (no lui instructions). All memory accesses are through the obj pointer or pointers derived from it. So the function doesn't directly touch any global variables.
+
+For the calls: only FUN_8002A9CC is called, and only in path 1.
+
+Let me finalize.

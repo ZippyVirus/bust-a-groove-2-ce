@@ -1,0 +1,74 @@
+[
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8009e58c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8009E58C",
+      "size": 1,
+      "data": "02"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\art_corrections\\soundtrack.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\art_corrections\\soundtrack.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8009e58c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8009E58C",
+      "size": 1,
+      "data": "05"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\art_corrections\\rivals.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\art_corrections\\rivals.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8009e58c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8009E58C",
+      "size": 1,
+      "data": "03"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\art_corrections\\debug.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\art_corrections\\debug.png",
+      "width": 1278,
+      "height": 1314
+    }
+  }
+]

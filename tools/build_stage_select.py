@@ -94,7 +94,8 @@ def package():
     out[0x850:0x856] = b'FRIDA\0'
     out.extend(stage_tim())
     assert BASE+len(out) < 0x800F8CF8
-    return bytes(out)
+    from hamm_select import extend
+    return extend(bytes(out))
 
 
 def map_icon(tim):

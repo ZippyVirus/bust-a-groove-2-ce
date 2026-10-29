@@ -1,0 +1,872 @@
+Let me carefully analyze this MIPS function starting at 0x8002C7F0.
+
+First, let me trace through the instructions carefully, paying attention to branch delay slots.
+
+**Prologue:**
+```
+8002C7F0  lui     v0, 0x8007
+8002C7F4  lw      a0, -0x117c(v0)  ; = 0x8006EE84
+```
+So `a0 = *(0x8006EE84)` — loads a value from global 0x8006EE84.
+
+```
+8002C7F8  addiu   sp, sp, -0x20
+8002C7FC  sw      ra, 0x1c(sp)
+8002C800  sw      s2, 0x18(sp)
+8002C804  sw      s1, 0x14(sp)
+8002C808  jal     0x8004609c
+8002C80C  sw      s0, 0x10(sp)    ; delay slot of jal
+```
+Call 0x8004609c with a0 = *(0x8006EE84). Saves s0 in delay slot.
+
+```
+8002C810  addiu   a1, zero, 0x1001
+```
+a1 = 0x1001
+
+```
+8002C814  lui     s2, 0x8006
+8002C818  lui     v1, 0x8007
+8002C81C  addiu   v1, v1, -0x1198  ; = 0x8006EE68
+```
+v1 = 0x8006EE68 (base pointer)
+
+```
+8002C820  lw      a0, -0x1838(s2)  ; = 0x8005E7C8
+```
+a0 = *(0x8005E7C8) — loads an index/counter.
+
+```
+8002C824  lui     s0, 0x8007
+8002C828  sll     v0, a0, 2
+8002C82C  addu    v0, v0, v1
+```
+v0 = a0 * 4 + 0x8006EE68
+
+```
+8002C830  lw      a2, 0x0(v0)
+```
+a2 = *(0x8006EE68 + a0*4) — array element.
+
+```
+8002C834  lui     s1, 0x8007
+8002C838  sw      a0, -0x1170(s0)  ; = 0x8006EE90
+```
+*(0x8006EE90) = a0 (the index from 0x8005E7C8)
+
+```
+8002C83C  addiu   a0, a2, -0x4
+```
+a0 = a2 - 4
+
+```
+8002C840  jal     0x80048474
+8002C844  sw      a2, -0x1178(s1)  ; = 0x8006EE88
+```
+Call 0x80048474 with a0 = a2-4, a1 = 0x1001. In delay slot: *(0x8006EE88) = a2.
+
+```
+8002C848  addiu   a1, zero, 0x4
+```
+a1 = 4
+
+```
+8002C84C  lui     v0, 0x8007
+8002C850  addiu   v0, v0, -0x11b8  ; = 0x8006EE48
+```
+v0 = 0x8006EE48 (base for another array)
+
+```
+8002C854  lw      v1, -0x1170(s0)  ; = 0x8006EE90
+```
+v1 = *(0x8006EE90) — this is the same value we just stored (a0 from 0x8005E7C8)
+
+```
+8002C858  lui     s0, 0x8007
+8002C85C  sll     v1, v1, 4
+```
+v1 = v1 * 16
+
+```
+8002C860  addu    v1, v1, v0
+```
+v1 = 0x8006EE48 + v1*16
+
+```
+8002C864  move    a0, v1
+```
+a0 = 0x8006EE48 + index*16
+
+```
+8002C868  jal     0x80048474
+8002C86C  sw      v1, -0x118c(s0)  ; = 0x8006EE74
+```
+Call 0x80048474 with a0 = 0x8006EE48 + index*16, a1 = 4. In delay slot: *(0x8006EE74) = 0x8006EE48 + index*16.
+
+Now let me look at the notes. From DEBUG_MENU_IMPLEMENTATION.md:
+- `0x8006EE74` is mentioned as "scene ordering table pointer"
+- `0x8006EE88` is "the scene ordering table pointer"
+
+Wait, let me re-read:
+- notes/DEBUG_MENU_IMPLEMENTATION.md:64: `0x8006EE74`. Black is drawn through the scene ordering table pointer
+- notes/DEBUG_MENU_IMPLEMENTATION.md:65: `0x8006EE88`. This ordering was visually verified.
+
+So 0x8006EE74 and 0x8006EE88 are both related to scene ordering tables.
+
+From notes/DEBUG_MENU_CLAUDE_HANDOFF.md:210: "at `0x80052E10`, links them through the ordering-table pointer at `0x8006EE88`"
+
+So 0x8006EE88 is an ordering table pointer.
+
+Now continuing:
+
+```
+8002C870  lui     a0, 0x8006
+8002C874  addiu   a0, a0, -0x1830  ; = 0x8005E7D0
+```
+a0 = 0x8005E7D0
+
+```
+8002C878  lui     v1, 0x8006
+8002C87C  addiu   v1, v1, -0x1968  ; = 0x8005E698
+```
+v1 = 0x8005E698
+
+```
+8002C880  lw      a1, -0x1838(s2)  ; = 0x8005E7C8
+```
+a1 = *(0x8005E7C8) — the same index we loaded earlier
+
+```
+8002C884  lw      v0, -0x1178(s1)  ; = 0x8006EE88
+```
+v0 = *(0x8006EE88) — the value we stored earlier (a2)
+
+```
+8002C888  sll     a1, a1, 2
+```
+a1 = index * 4
+
+```
+8002C88C  addu    a0, a1, a0
+```
+a0 = 0x8005E7D0 + index*4
+
+```
+8002C890  addiu   v0, v0, 0x3ffc
+```
+v0 = *(0x8006EE88) + 0x3FFC
+
+```
+8002C894  sw      v0, 0x0(a0)
+```
+*(0x8005E7D0 + index*4) = *(0x8006EE88) + 0x3FFC
+
+```
+8002C898  lw      v0, -0x118c(s0)  ; = 0x8006EE74
+```
+v0 = *(0x8006EE74) — which is 0x8006EE48 + index*16 (stored earlier)
+
+```
+8002C89C  addu    a1, a1, v1
+```
+a1 = index*4 + 0x8005E698
+
+```
+8002C8A0  addiu   v0, v0, 0xc
+```
+v0 = *(0x8006EE74) + 0xC
+
+```
+8002C8A4  jal     0x8002d650
+8002C8A8  sw      v0, 0x0(a1)
+```
+Call 0x8002D650 with a0 = 0x8005E7D0 + index*4 (address), a1 = 0x8005E698 + index*4 (address).
+In delay slot: *(0x8005E698 + index*4) = v0 (which is *(0x8006EE74) + 0xC).
+
+Wait, let me re-check. The jal is at 8002C8A4, and the delay slot is 8002C8A8. So after the call returns, we store v0 into *(0x8005E698 + index*4).
+
+Actually wait - the delay slot instruction executes BEFORE the jump. So the store at 8002C8A8 happens before 0x8002D650 executes. Let me reconsider.
+
+In MIPS, the instruction in the branch/jump delay slot executes before the branch/jump takes effect. So:
+- 8002C8A4: jal 0x8002d650 — this sets ra = 0x8002C8A8, and the delay slot instruction at 8002C8A8 executes first
+- 8002C8A8: sw v0, 0x0(a1) — this executes, THEN control transfers to 0x8002D650
+
+So the store happens before the call. Let me re-read the sequence:
+
+```
+8002C898  lw      v0, -0x118c(s0)  ; = 0x8006EE74
+8002C89C  addu    a1, a1, v1
+8002C8A0  addiu   v0, v0, 0xc
+8002C8A4  jal     0x8002d650
+8002C8A8  sw      v0, 0x0(a1)
+```
+
+So:
+1. v0 = *(0x8006EE74)
+2. a1 = index*4 + 0x8005E698
+3. v0 = v0 + 0xC
+4. Delay slot: *(0x8005E698 + index*4) = v0
+5. Then jump to 0x8002D650 with a0 = 0x8005E7D0 + index*4, a1 = 0x8005E698 + index*4
+
+Wait, but a1 was set at 8002C89C. Let me re-check what a0 and a1 are at the time of the jal:
+- a0 = 0x8005E7D0 + index*4 (set at 8002C88C)
+- a1 = 0x8005E698 + index*4 (set at 8002C89C)
+
+And the delay slot stores v0 (which is *(0x8006EE74) + 0xC) into *(a1) = *(0x8005E698 + index*4).
+
+Then 0x8002D650 is called with a0 and a1 as addresses.
+
+After the call returns, execution continues at 8002C8AC.
+
+```
+8002C8AC  lui     v0, 0x8007
+8002C8B0  lw      v1, -0x1190(v0)  ; = 0x8006EE70
+```
+v1 = *(0x8006EE70) — some state/counter
+
+```
+8002C8B4  nop
+8002C8B8  bnez    v1, 0x8002c8d0
+```
+If v1 != 0, branch to 0x8002C8D0.
+
+Delay slot (executes before branch):
+```
+8002C8BC  move    s0, v0  ; = 0x80070000
+```
+s0 = 0x80070000
+
+If v1 == 0 (branch not taken):
+```
+8002C8C0  lui     v0, 0x8007
+8002C8C4  sw      zero, -0x1174(v0)  ; = 0x8006EE8C
+```
+*(0x8006EE8C) = 0
+
+```
+8002C8C8  j       0x8002c8e4
+8002C8CC  move    s1, v0  ; = 0x80070000  ; delay slot
+```
+s1 = 0x80070000, jump to 0x8002C8E4.
+
+If v1 != 0 (branch taken to 0x8002C8D0):
+```
+8002C8D0  lui     v0, 0x8007
+8002C8D4  lui     v1, 0x8006
+8002C8D8  lw      a0, -0x1944(v1)  ; = 0x8005E6BC
+```
+a0 = *(0x8005E6BC)
+
+```
+8002C8DC  move    s1, v0  ; = 0x80070000
+```
+s1 = 0x80070000
+
+```
+8002C8E0  sw      a0, -0x1174(v0)  ; = 0x8006EE8C
+```
+*(0x8006EE8C) = a0 = *(0x8005E6BC)
+
+Then both paths converge at 0x8002C8E4:
+
+```
+8002C8E4  lui     v0, 0x8006
+8002C8E8  lw      a0, -0x184c(v0)  ; = 0x8005E7B4
+```
+a0 = *(0x8005E7B4) — the current state index! (confirmed by notes)
+
+Now there's a chain of comparisons:
+```
+8002C8EC  addiu   v1, zero, 0xb
+8002C8F0  beq     a0, v1, 0x8002c918
+8002C8F4  addiu   v0, zero, 0xf
+```
+If state == 0xB (11), go to 0x8002C918 with v0 = 0xF (15).
+
+```
+8002C8F8  beq     a0, v0, 0x8002c918
+8002C8FC  addiu   v0, zero, 0x13
+```
+If state == 0xF (15), go to 0x8002C918 with v0 = 0x13 (19).
+
+```
+8002C900  beq     a0, v0, 0x8002c918
+8002C904  addiu   v0, zero, 0x17
+```
+If state == 0x13 (19), go to 0x8002C918 with v0 = 0x17 (23).
+
+```
+8002C908  beq     a0, v0, 0x8002c918
+8002C90C  addiu   v0, zero, 0x19
+```
+If state == 0x17 (23), go to 0x8002C918 with v0 = 0x19 (25).
+
+```
+8002C910  bne     a0, v0, 0x8002c938
+8002C914  addiu   v0, zero, 0x2
+```
+If state == 0x19 (25), go to 0x8002C918 with v0 = 0x2.
+If state != 0x19, go to 0x8002C938.
+
+So the mapping is:
+- state 0xB → v0 = 0xF
+- state 0xF → v0 = 0x13
+- state 0x13 → v0 = 0x17
+- state 0x17 → v0 = 0x19
+- state 0x19 → v0 = 0x2
+- other → fall through to 0x8002C938
+
+At 0x8002C918:
+```
+8002C918  lw      v1, -0x1190(s0)  ; = 0x8006EE70
+```
+v1 = *(0x8006EE70)
+
+```
+8002C91C  addiu   v0, zero, 0x3
+```
+v0 = 3
+
+```
+8002C920  bne     v1, v0, 0x8002c95c
+```
+If v1 != 3, go to 0x8002C95C.
+
+Delay slot:
+```
+8002C924  addiu   v0, v1, 0x1
+```
+v0 = v1 + 1
+
+If v1 == 3 (branch not taken):
+```
+8002C928  jal     0x80047ef0
+8002C92C  addiu   a0, zero, 0x1
+```
+Call 0x80047EF0 with a0 = 1. (a0 is set in delay slot, so it's set before the call)
+
+Wait, the delay slot of the bne at 8002C920 is 8002C924. So v0 = v1 + 1 executes before the branch. Then:
+- If v1 != 3: jump to 0x8002C95C with v0 = v1+1
+- If v1 == 3: fall through to 8002C928
+
+At 8002C928:
+```
+8002C928  jal     0x80047ef0
+8002C92C  addiu   a0, zero, 0x1
+```
+Call 0x80047EF0 with a0 = 1.
+
+```
+8002C930  j       0x8002c950
+8002C934  nop
+```
+Jump to 0x8002C950.
+
+At 0x8002C938 (the "other state" path):
+```
+8002C938  lw      v1, -0x1190(s0)  ; = 0x8006EE70
+```
+v1 = *(0x8006EE70)
+
+```
+8002C93C  nop
+8002C940  bne     v1, v0, 0x8002c95c
+```
+Compare v1 with v0 (which was set by the state mapping above, or is still whatever it was).
+
+Wait, if we came from 0x8002C910 (bne a0, v0, 0x8002c938), then v0 was 0x19 (25) at that point. So at 0x8002C938, v0 = 0x19.
+
+Actually wait, let me re-trace. At 8002C90C: `addiu v0, zero, 0x19`. Then at 8002C910: `bne a0, v0, 0x8002c938`. If taken, v0 = 0x19.
+
+So at 0x8002C938, v0 = 0x19 (25).
+
+```
+8002C940  bne     v1, v0, 0x8002c95c
+```
+If v1 != 0x19, go to 0x8002C95C.
+
+Delay slot:
+```
+8002C944  addiu   v0, v1, 0x1
+```
+v0 = v1 + 1
+
+If v1 == 0x19 (branch not taken):
+```
+8002C948  jal     0x80047ef0
+8002C94C  addiu   a0, zero, 0x1
+```
+Call 0x80047EF0 with a0 = 1.
+
+Then falls through to 0x8002C950.
+
+At 0x8002C950:
+```
+8002C950  lw      v1, -0x1190(s0)  ; = 0x8006EE70
+```
+v1 = *(0x8006EE70)
+
+```
+8002C954  nop
+8002C958  addiu   v0, v1, 0x1
+```
+v0 = v1 + 1
+
+```
+8002C95C  bnez    v0, 0x8002c968
+```
+If v0 != 0, go to 0x8002C968 (skip the stores).
+
+Delay slot:
+```
+8002C960  sw      v0, -0x1190(s0)  ; = 0x8006EE70
+```
+*(0x8006EE70) = v0
+
+```
+8002C964  sw      v1, -0x1190(s0)  ; = 0x8006EE70
+```
+*(0x8006EE70) = v1
+
+Wait, both stores are to the same address? That's odd. Let me re-check.
+
+8002C960: sw v0, -0x1190(s0) → s0 = 0x80070000, so address = 0x80070000 - 0x1190 = 0x8006EE70
+8002C964: sw v1, -0x1190(s0) → same address 0x8006EE70
+
+So it stores v0 first, then v1 overwrites it. The net effect is *(0x8006EE70) = v1.
+
+But wait - the bnez at 8002C95C: if v0 != 0, branch to 0x8002C968 (skip both stores). If v0 == 0, fall through and do both stores.
+
+When would v0 be 0? v0 = v1 + 1. So v0 == 0 means v1 == -1 (0xFFFFFFFF). That's a sentinel value meaning "no more items" or "end of list".
+
+So the logic is: if the counter at 0x8006EE70 is -1 (0xFFFFFFFF), set it to -1 (v1 = -1, v0 = 0). Otherwise, skip.
+
+Actually wait, let me re-read. If v0 == 0 (i.e., v1 == -1), we store v0 (0) then v1 (-1) to 0x8006EE70. The final value is -1. So we're just re-storing -1. That seems like a no-op effectively, unless there's some reason to do it (maybe for a different path where v0 and v1 differ).
+
+Actually, I think the pattern is:
+- If we came from the "v1 == expected" path, we called 0x80047EF0 and then jumped here with v0 = v1+1 (which is non-zero since v1 was a valid counter).
+- If v1 was -1, then v0 = 0, and we store -1 back (effectively a no-op).
+- If v1 != expected (the bne paths), we jump to 0x8002C95C with v0 = v1+1.
+
+Hmm, let me reconsider the flow more carefully.
+
+Path 1 (state in {0xB, 0xF, 0x13, 0x17, 0x19}):
+- v0 is set to the "next state" value
+- At 0x8002C918: load v1 = *(0x8006EE70)
+- v0 = 3 (overwritten!)
+- If v1 == 3: call 0x80047EF0(1), jump to 0x8002C950
+- If v1 != 3: v0 = v1+1, jump to 0x8002C95C
+
+Path 2 (state not in that set):
+- v0 = 0x19 (from the failed comparison)
+- At 0x8002C938: load v1 = *(0x8006EE70)
+- If v1 == 0x19: call 0x80047EF0(1), fall through to 0x8002C950
+- If v1 != 0x19: v0 = v1+1, jump to 0x8002C95C
+
+At 0x8002C950:
+- v1 = *(0x8006EE70)
+- v0 = v1 + 1
+- If v0 != 0 (v1 != -1): skip stores, go to 0x8002C968
+- If v0 == 0 (v1 == -1): store 0 then -1 to 0x8006EE70 (net: -1)
+
+At 0x8002C95C (reached from bne paths):
+- v0 = v1 + 1 (from delay slot)
+- If v0 != 0 (v1 != -1): skip stores, go to 0x8002C968
+- If v0 == 0 (v1 == -1): store 0 then -1 to 0x8006EE70
+
+So in all cases where v1 == -1, we just re-store -1. In all other cases, we skip. The stores at 8002C960/8002C964 are effectively a no-op (storing -1 back to the same location). This might be dead code or a safety check.
+
+Actually wait - I need to reconsider. The bnez at 8002C95C checks v0. If v0 != 0, branch to 8002C968. The delay slot stores v0 to 0x8006EE70. But the branch is taken, so we skip 8002C964.
+
+If v0 == 0, we fall through:
+- 8002C960: store v0 (=0) to 0x8006EE70
+- 8002C964: store v1 (=-1) to 0x8006EE70
+- Then fall through to 8002C968
+
+So the net effect when v1 == -1: *(0x8006EE70) = -1 (unchanged).
+When v1 != -1: *(0x8006EE70) is unchanged.
+
+So this block is indeed a no-op in all cases. It might be leftover code or a defensive check.
+
+Now the final section:
+
+```
+8002C968  lui     v0, 0x8006
+8002C96C  lbu     v1, -0x183c(v0)  ; = 0x8005E7C4
+```
+v1 = *(0x8005E7C4) as unsigned byte
+
+```
+8002C970  lui     a3, 0x8007
+8002C974  bnez    v1, 0x8002c9b0
+```
+If v1 != 0, jump to 0x8002C9B0.
+
+Delay slot:
+```
+8002C978  sb      zero, -0x1184(a3)  ; = 0x8006EE7C
+```
+*(0x8006EE7C) = 0 (byte store)
+
+If v1 == 0 (branch not taken):
+```
+8002C97C  lui     a1, 0x8007
+8002C980  lui     a2, 0x8007
+8002C984  lw      v0, -0x1188(a1)  ; = 0x8006EE78
+```
+v0 = *(0x8006EE78)
+
+```
+8002C988  lw      a0, -0x1174(s1)  ; = 0x8006EE8C
+```
+a0 = *(0x8006EE8C)
+
+```
+8002C98C  lw      v1, -0x1180(a2)  ; = 0x8006EE80
+```
+v1 = *(0x8006EE80)
+
+```
+8002C990  addu    v0, v0, a0
+```
+v0 = *(0x8006EE78) + *(0x8006EE8C)
+
+```
+8002C994  addiu   v1, v1, 0x1
+```
+v1 = *(0x8006EE80) + 1
+
+```
+8002C998  sw      v0, -0x1188(a1)  ; = 0x8006EE78
+```
+*(0x8006EE78) = v0
+
+```
+8002C99C  bnez    v1, 0x8002c9b4
+```
+If v1 != 0, jump to 0x8002C9B4.
+
+Delay slot:
+```
+8002C9A0  sw      v1, -0x1180(a2)  ; = 0x8006EE80
+```
+*(0x8006EE80) = v1
+
+If v1 == 0 (i.e., *(0x8006EE80) was 0xFFFFFFFF, so +1 wraps to 0):
+```
+8002C9A4  addiu   v0, zero, 0x1
+8002C9A8  j       0x8002c9b4
+8002C9AC  sb      v0, -0x1184(a3)  ; = 0x8006EE7C
+```
+*(0x8006EE7C) = 1 (byte store), jump to 0x8002C9B4.
+
+At 0x8002C9B0 (v1 != 0 path, i.e., 0x8005E7C4 != 0):
+```
+8002C9B0  sw      zero, -0x1174(s1)  ; = 0x8006EE8C
+```
+*(0x8006EE8C) = 0
+
+At 0x8002C9B4 (epilogue):
+```
+8002C9B4  lw      ra, 0x1c(sp)
+8002C9B8  lw      s2, 0x18(sp)
+8002C9BC  lw      s1, 0x14(sp)
+8002C9C0  lw      s0, 0x10(sp)
+8002C9C4  jr      ra
+8002C9C8  addiu   sp, sp, 0x20
+```
+
+Now let me think about what this function does overall.
+
+Looking at the globals:
+- 0x8005E7B4: current state index (confirmed by notes)
+- 0x8005E7C4: some flag byte
+- 0x8005E7C8: an index/counter (used to index arrays)
+- 0x8005E7D0: array of pointers (indexed by the counter)
+- 0x8005E698: another array (indexed by the counter)
+- 0x8005E6BC: some value (loaded when 0x8006EE70 != 0)
+- 0x8006EE48: array of 16-byte entries (indexed by counter)
+- 0x8006EE68: array of 4-byte entries (indexed by counter)
+- 0x8006EE70: a counter/state (compared to 3 and 0x19)
+- 0x8006EE74: pointer (set to 0x8006EE48 + index*16)
+- 0x8006EE78: some value (accumulated)
+- 0x8006EE7C: a flag byte
+- 0x8006EE80: a counter
+- 0x8006EE84: loaded into a0 at start, passed to 0x8004609C
+- 0x8006EE88: ordering table pointer (confirmed by notes)
+- 0x8006EE8C: some value (set to 0 or to *(0x8005E6BC))
+- 0x8006EE90: stores the index from 0x8005E7C8
+
+From the notes:
+- 0x8006EE74: "scene ordering table pointer" (DEBUG_MENU_IMPLEMENTATION.md:64)
+- 0x8006EE88: "ordering-table pointer" (DEBUG_MENU_CLAUDE_HANDOFF.md:210)
+
+The states 0xB, 0xF, 0x13, 0x17, 0x19 are being mapped to other values. Looking at the state table note: "34 individual function pointers, with init/update at consecutive state numbers". The states seem to be scene/level states.
+
+Let me think about what 0x80048474 might be. It's called twice:
+1. With a0 = *(0x8006EE68 + index*4) - 4, a1 = 0x1001
+2. With a0 = 0x8006EE48 + index*16, a1 = 4
+
+And 0x8002D650 is called with a0 and a1 as addresses.
+
+And 0x80047EF0 is called with a0 = 1.
+
+Let me also check: the function at 0x8004609C is called with a0 = *(0x8006EE84).
+
+Let me now think about what this function likely does:
+1. It loads a current index from 0x8005E7C8
+2. Uses it to index into several arrays
+3. Sets up pointers in 0x8006EE74 and 0x8006EE88
+4. Stores values into 0x8005E7D0[index] and 0x8005E698[index]
+5. Checks the current state (0x8005E7B4) against specific values
+6. Based on state and counter (0x8006EE70), possibly calls 0x80047EF0(1)
+7. Handles a flag at 0x8005E7C4
+8. Accumulates a value at 0x8006EE78 and increments a counter at 0x8006EE80
+
+This looks like a scene/level transition or initialization function. The state mapping (0xB→0xF, 0xF→0x13, 0x13→0x17, 0x17→0x19, 0x19→0x2) suggests advancing through a sequence of states.
+
+Wait, actually I think the mapping is: if the current state is one of these "transition" states, the function is checking whether a sub-counter (0x8006EE70) has reached a target value, and if so, calling 0x80047EF0(1) (which might advance the state or trigger an event).
+
+Let me reconsider. The states 0xB, 0xF, 0x13, 0x17, 0x19 are spaced by 4 (0xB=11, 0xF=15, 0x13=19, 0x17=23, 0x19=25). Actually 11, 15, 19, 23, 25 - not perfectly regular. 11, 15 (diff 4), 19 (diff 4), 23 (diff 4), 25 (diff 2).
+
+The "other" path (state not in the set) compares 0x8006EE70 to 0x19 (25).
+
+Hmm, I think 0x8006EE70 might be a frame counter or animation counter for a transition.
+
+Let me now write the C pseudocode.
+
+Actually, let me re-examine the 0x8002D650 call. At the time of the call:
+- a0 = 0x8005E7D0 + index*4 (address of array element)
+- a1 = 0x8005E698 + index*4 (address of another array element)
+
+And in the delay slot, *(0x8005E698 + index*4) = *(0x8006EE74) + 0xC.
+
+So 0x8002D650 receives two addresses. It might be a function that links or sets up a node in a list.
+
+Let me also reconsider 0x80048474. It's called with:
+1. a0 = some_value - 4, a1 = 0x1001
+2. a0 = address (0x8006EE48 + index*16), a1 = 4
+
+The 0x1001 might be a flag or type. The 4 might be a size or count.
+
+Now let me write the final C code.
+
+Let me name things:
+- 0x8005E7B4: g_currentState
+- 0x8005E7C4: g_sceneFlag (byte)
+- 0x8005E7C8: g_sceneIndex (or g_transitionIndex)
+- 0x8005E7D0: g_sceneData (array of pointers)
+- 0x8005E698: g_sceneLink (array)
+- 0x8005E6BC: g_sceneValue
+- 0x8006EE48: g_sceneEntries (array of 16-byte structs)
+- 0x8006EE68: g_sceneOrder (array of pointers/IDs)
+- 0x8006EE70: g_transitionCounter
+- 0x8006EE74: g_sceneTablePtr
+- 0x8006EE78: g_accumulator
+- 0x8006EE7C: g_doneFlag (byte)
+- 0x8006EE80: g_itemCount
+- 0x8006EE84: g_sceneParam
+- 0x8006EE88: g_orderingTable
+- 0x8006EE8C: g_pendingValue
+- 0x8006EE90: g_storedIndex
+
+Functions:
+- 0x8004609C: FUN_8004609C
+- 0x80048474: FUN_80048474
+- 0x8002D650: FUN_8002D650
+- 0x80047EF0: FUN_80047EF0
+
+Let me write the C now.
+
+```c
+void FUN_8002C7F0(void) {
+    // Globals
+    uint32_t *g_sceneParam = (uint32_t*)0x8006EE84;
+    uint32_t *g_sceneOrder = (uint32_t*)0x8006EE68;
+    uint32_t *g_storedIndex = (uint32_t*)0x8006EE90;
+    uint32_t *g_orderingTable = (uint32_t*)0x8006EE88;
+    uint32_t *g_sceneTablePtr = (uint32_t*)0x8006EE74;
+    uint32_t *g_transitionCounter = (uint32_t*)0x8006EE70;
+    uint32_t *g_accumulator = (uint32_t*)0x8006EE78;
+    uint8_t  *g_doneFlag = (uint8_t*)0x8006EE7C;
+    uint32_t *g_itemCount = (uint32_t*)0x8006EE80;
+    uint32_t *g_pendingValue = (uint32_t*)0x8006EE8C;
+    uint32_t *g_sceneData = (uint32_t*)0x8005E7D0;
+    uint32_t *g_sceneLink = (uint32_t*)0x8005E698;
+    uint32_t *g_sceneValue = (uint32_t*)0x8005E6BC;
+    uint32_t *g_sceneIndex = (uint32_t*)0x8005E7C8;
+    uint8_t  *g_sceneFlag = (uint8_t*)0x8005E7C4;
+    uint32_t *g_currentState = (uint32_t*)0x8005E7B4;
+    
+    uint32_t sceneParam = *g_sceneParam;
+    
+    FUN_8004609C(sceneParam);
+    
+    uint32_t index = *g_sceneIndex;
+    uint32_t orderEntry = g_sceneOrder[index];
+    *g_storedIndex = index;
+    
+    FUN_80048474(orderEntry - 4, 0x1001);
+    *g_orderingTable = orderEntry;
+    
+    uint32_t tableAddr = 0x8006EE48 + index * 16;
+    FUN_80048474(tableAddr, 4);
+    *g_sceneTablePtr = tableAddr;
+    
+    // Store to g_sceneData[index]
+    g_sceneData[index] = orderEntry + 0x3FFC;
+    
+    // Store to g_sceneLink[index] (in delay slot of jal)
+    uint32_t linkVal = *g_sceneTablePtr + 0xC;
+    g_sceneLink[index] = linkVal;
+    
+    FUN_8002D650(&g_sceneData[index], &g_sceneLink[index]);
+    
+    // Check transition counter
+    if (*g_transitionCounter != 0) {
+        *g_pendingValue = *g_sceneValue;
+    } else {
+        *g_pendingValue = 0;
+    }
+    
+    // State check
+    uint32_t state = *g_currentState;
+    uint32_t target;
+    uint32_t expectedCounter;
+    
+    if (state == 0x0B) {
+        expectedCounter = 3;
+    } else if (state == 0x0F) {
+        expectedCounter = 3;
+    } else if (state == 0x13) {
+        expectedCounter = 3;
+    } else if (state == 0x17) {
+        expectedCounter = 3;
+    } else if (state == 0x19) {
+        expectedCounter = 3;
+    } else {
+        expectedCounter = 0x19;
+    }
+    
+    // Wait, this doesn't match the code. Let me re-read.
+```
+
+Actually, let me re-read the state check logic more carefully.
+
+The code at 0x8002C8E4:
+```
+a0 = *g_currentState (0x8005E7B4)
+
+v1 = 0xB
+if (a0 == 0xB) goto LABEL_918;  // v0 = 0xF in delay slot
+v0 = 0xF
+
+if (a0 == 0xF) goto LABEL_918;  // v0 = 0x13 in delay slot
+v0 = 0x13
+
+if (a0 == 0x13) goto LABEL_918;  // v0 = 0x17 in delay slot
+v0 = 0x17
+
+if (a0 == 0x17) goto LABEL_918;  // v0 = 0x19 in delay slot
+v0 = 0x19
+
+if (a0 != 0x19) goto LABEL_938;  // v0 stays 0x19
+// (a0 == 0x19)
+v0 = 0x2  // delay slot
+
+LABEL_918:
+v1 = *g_transitionCounter
+v0 = 3
+if (v1 != 3) goto LABEL_95C;  // v0 = v1+1 in delay slot
+// v1 == 3
+FUN_80047EF0(1);
+goto LABEL_950;
+
+LABEL_938:
+v1 = *g_transitionCounter
+if (v1 != v0) goto LABEL_95C;  // v0 = v1+1 in delay slot
+// v1 == v0
+FUN_80047EF0(1);
+// falls through to LABEL_950
+
+LABEL_950:
+v1 = *g_transitionCounter
+v0 = v1 + 1
+goto LABEL_95C;
+
+LABEL_95C:
+if (v0 != 0) goto DONE;  // skip stores
+// v0 == 0, meaning v1 == -1
+*g_transitionCounter = v0;  // store 0
+*g_transitionCounter = v1;  // store -1 (overwrites)
+
+DONE:
+```
+
+So the logic is:
+- If state is one of {0xB, 0xF, 0x13, 0x17, 0x19}: check if counter == 3, and if so call FUN_80047EF0(1)
+- If state is anything else: check if counter == 0x19, and if so call FUN_80047EF0(1)
+- Then check if counter is -1 (0xFFFFFFFF), and if so re-store it (no-op)
+
+The v0 values set in the delay slots (0xF, 0x13, 0x17, 0x19, 0x2) are actually NOT used in the LABEL_918 path because v0 is immediately overwritten to 3. They ARE used in the LABEL_938 path where v0 is compared to the counter.
+
+Wait, let me re-trace. In the LABEL_938 path, v0 was set to 0x19 (from the `addiu v0, zero, 0x19` at 8002C90C). So the comparison at LABEL_938 is: if counter == 0x19, call FUN_80047EF0(1).
+
+But wait, what about the delay slot values? Let me re-check:
+- 8002C8F0: beq a0, v1(0xB), 0x8002c918 → delay slot: 8002C8F4: addiu v0, zero, 0xF
+- 8002C8F8: beq a0, v0(0xF), 0x8002c918 → delay slot: 8002C8FC: addiu v0, zero, 0x13
+- 8002C900: beq a0, v0(0x13), 0x8002c918 → delay slot: 8002C904: addiu v0, zero, 0x17
+- 8002C908: beq a0, v0(0x17), 0x8002c918 → delay slot: 8002C90C: addiu v0, zero, 0x19
+- 8002C910: bne a0, v0(0x19), 0x8002c938 → delay slot: 8002C914: addiu v0, zero, 0x2
+
+So:
+- If state == 0xB: v0 = 0xF, jump to 918
+- If state == 0xF: v0 = 0x13, jump to 918
+- If state == 0x13: v0 = 0x17, jump to 918
+- If state == 0x17: v0 = 0x19, jump to 918
+- If state == 0x19: v0 = 0x2, jump to 918
+- If state != 0x19 (and not matched above): v0 = 0x19, jump to 938
+
+At LABEL_918:
+- v0 is immediately set to 3 (8002C91C)
+- So the previous v0 value is irrelevant here
+
+At LABEL_938:
+- v0 = 0x19 (from the bne delay slot)
+- Compare counter to v0 (0x19)
+
+So the delay slot values for the 918 path are indeed irrelevant (overwritten). The only meaningful v0 that carries to a comparison is 0x19 at LABEL_938.
+
+OK so my understanding is correct. Let me rewrite the C.
+
+Actually, I realize I should double-check: at LABEL_918, is v0 really overwritten? Let me look:
+```
+8002C918  lw      v1, -0x1190(s0)  ; = 0x8006EE70
+8002C91C  addiu   v0, zero, 0x3
+8002C920  bne     v1, v0, 0x8002c95c
+```
+Yes, v0 = 3 at 8002C91C, before the comparison at 8002C920. So the delay slot values from the state chain are indeed discarded.
+
+Now let me also think about what 0x80047EF0 might be. It's called with a0 = 1. Given the context (state transitions), it might be a "advance state" or "trigger event" function.
+
+And 0x8004609C is called first with a0 = *(0x8006EE84). This might be initializing or notifying something.
+
+0x80048474 is called twice with different arguments. The first call has a1 = 0x1001, the second has a1 = 4. This might be a "register" or "set parameter" function.
+
+0x8002D650 is called with two addresses. This might be a "link" or "connect" function.
+
+Let me now write the final C pseudocode.
+
+One more thing to check: the function doesn't return any value (v0 is not preserved to jr ra). Actually, let me check - at the end:
+```
+8002C9B4  lw      ra, 0x1c(sp)
+8002C9B8  lw      s2, 0x18(sp)
+8002C9BC  lw      s1, 0x14(sp)
+8002C9C0  lw      s0, 0x10(sp)
+8002C9C4  jr      ra
+8002C9C8  addiu   sp, sp, 0x20
+```
+
+v0 is not explicitly set before jr ra. The last write to v0 was at 8002C9A4 (addiu v0, zero, 0x1) in the v1==0 path, or at 8002C990 (addu v0, v0, a0) in the other path. But these are conditional. In the path through 8002C9B0, v0 retains whatever it was. So the return value is undefined/irrelevant. This is a void function.
+
+Let me finalize my analysis and write the response.

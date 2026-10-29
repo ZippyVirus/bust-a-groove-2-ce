@@ -80,7 +80,17 @@ See **ASSIGNMENTS.md** (learning assignments A1-A9, chores C1-C6).
 4. Re-add the three dropped event loops to the ending update.
 5. Text: subtitles, redrawn English images, or Japanese. User decision.
 
-## Future goals (user, 2026-10-12; not started)
+## Requested development backlog (user, 2026-10-22)
+
+- [ ] Optimize Comet's stage.
+- [ ] Controller remapping.
+- [ ] Port BAG1 characters and stages, including BAG1 versions of characters already present in BAG2. This expands the earlier missing-character/replacement scope below.
+- [ ] New alternate skin system: use L1 and R1 to cycle skins instead of holding Select.
+- [ ] Show the song title when the stage begins.
+
+These are queued requests, not completed or hardware-validated features.
+
+## Future goals (user, 2026-10-12; historical scope)
 - **Replace alternate skins** (second costumes, model entries 195-230, textures 159-194).
 - **Bust a Groove 1 characters (model, animations, music) replacing BAG2's hidden characters.** Decided 2026-10-12 instead of adding new slots (new slots need roster tables, overlays and the 32-track limit changed; kept as a possible later goal).
 - **Custom dances on a character, as a test of what is possible** (e.g. Gangnam Style, Fortnite-style emotes). Added 2026-10-12.

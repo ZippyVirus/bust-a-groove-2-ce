@@ -1,0 +1,917 @@
+Let me carefully analyze this MIPS function at 0x8001F278.
+
+First, let me understand the structure:
+
+**Prologue:**
+- `addiu sp, sp, -0x38` — allocate 0x38 bytes of stack
+- Save s2, s1, s0, s4, s5, s3, ra to stack
+- `move s2, a0` — s2 = first arg
+- `move s1, a1` — s1 = second arg
+- `move s0, a2` — s0 = third arg
+- `move s4, a3` — s4 = fourth arg
+
+So the function takes 4 arguments: a0, a1, a2, a3.
+
+**Branch 1: `sltiu v0, s4, 0x6` / `beqz v0, 0x8001f354`**
+- If s4 >= 6, jump to 0x8001F354 (the GTE path)
+- If s4 < 6, fall through to the CPU path
+
+**CPU path (s4 < 6):**
+
+At 0x8001F2AC:
+- `move s3, zero` — s3 = 0 (counter)
+
+**Branch 2: `addiu v0, s4, -0x2` / `beqz v0, 0x8001f30c`**
+- If s4 == 2, jump to 0x8001F30C (skip the loop)
+- If s4 != 2, continue with the loop
+
+**Loop (s4 != 2, s4 < 6):**
+- `move s5, v0` — s5 = s4 - 2 (loop bound)
+- At 0x8001F2C4:
+  - `move a0, s2`
+  - `addiu a1, s2, 0x8`
+  - `jal 0x80047bdc` — call with (s2, s2+8)
+  - `addiu a2, s2, 0x10` (in delay slot)
+  - `addiu s2, s2, 0x18` — s2 += 0x18 (advance input by 3*4*3 = 36 bytes? Or 3 vertices of 12 bytes each?)
+  - `addiu s1, s1, 0xc` — s1 += 12 (advance output by 12 bytes)
+  - `addiu s0, s0, 0xc` — s0 += 12 (advance output by 12 bytes)
+  - `addiu a0, s1, -0xc` — a0 = s1 (the new s1)
+  - `addiu a1, s1, -0x8` — a1 = s1 + 4
+  - `jal 0x8004601c` — call with (s1, s1+4, s1+8)
+  - `addiu a2, s1, -0x4` (delay slot) — a2 = s1 + 8
+  - `addiu a0, s0, -0xc` — a0 = s0
+  - `addiu a1, s0, -0x8` — a1 = s0 + 4
+  - `jal 0x80045ffc` — call with (s0, s0+4, s0+8)
+  - `addiu a2, s0, -0x4` (delay slot) — a2 = s0 + 8
+  - `addiu s3, s3, 0x3` — s3 += 3
+  - `sltu v0, s3, s5` — if s3 < s5 (unsigned)
+  - `bnez v0, 0x8001f2c4` — loop back
+  - `move a0, s2` (delay slot)
+
+Wait, let me re-read the loop more carefully.
+
+The loop at 0x8001F2C4:
+1. `move a0, s2` — a0 = s2
+2. `addiu a1, s2, 0x8` — a1 = s2 + 8
+3. `jal 0x80047bdc` — call FUN_80047BDC(s2, s2+8, s2+0x10)
+   - Delay slot: `addiu a2, s2, 0x10` — a2 = s2 + 0x10
+4. `addiu s2, s2, 0x18` — s2 += 0x18
+5. `addiu s1, s1, 0xc` — s1 += 12
+6. `addiu s0, s0, 0xc` — s0 += 12
+7. `addiu a0, s1, -0xc` — a0 = s1 (after increment)
+8. `addiu a1, s1, -0x8` — a1 = s1 + 4
+9. `jal 0x8004601c` — call FUN_8004601C(s1, s1+4, s1+8)
+   - Delay slot: `addiu a2, s1, -0x4` — a2 = s1 + 8
+10. `addiu a0, s0, -0xc` — a0 = s0 (after increment)
+11. `addiu a1, s0, -0x8` — a1 = s0 + 4
+12. `jal 0x80045ffc` — call FUN_80045FFC(s0, s0+4, s0+8)
+    - Delay slot: `addiu a2, s0, -0x4` — a2 = s0 + 8
+13. `addiu s3, s3, 0x3` — s3 += 3
+14. `sltu v0, s3, s5` — compare
+15. `bnez v0, 0x8001f2c4` — if s3 < s5, loop
+16. `move a0, s2` (delay slot)
+
+Wait, I need to be more careful. Let me re-read the instructions in order:
+
+```
+8001F2C4  move    a0, s2
+8001F2C8  addiu   a1, s2, 0x8
+8001F2CC  jal     0x80047bdc
+8001F2D0  addiu   a2, s2, 0x10       <- delay slot for jal
+8001F2D4  addiu   s2, s2, 0x18
+8001F2D8  addiu   s1, s1, 0xc
+8001F2DC  addiu   s0, s0, 0xc
+8001F2E0  addiu   a0, s1, -0xc
+8001F2E4  addiu   a1, s1, -0x8
+8001F2E8  jal     0x8004601c
+8001F2EC  addiu   a2, s1, -0x4       <- delay slot for jal
+8001F2F0  addiu   a0, s0, -0xc
+8001F2F4  addiu   a1, s0, -0x8
+8001F2F8  jal     0x80045ffc
+8001F2FC  addiu   a2, s0, -0x4       <- delay slot for jal
+8001F300  addiu   s3, s3, 0x3
+8001F304  sltu    v0, s3, s5
+8001F308  bnez    v0, 0x8001f2c4
+8001F30C  move    a0, s2              <- delay slot for bnez
+```
+
+So the loop body:
+- Call FUN_80047BDC(a0=s2, a1=s2+8, a2=s2+0x10)
+- s2 += 0x18
+- s1 += 0xC
+- s0 += 0xC
+- Call FUN_8004601C(a0=s1, a1=s1+4, a2=s1+8)
+- Call FUN_80045FFC(a0=s0, a1=s0+4, a2=s0+8)
+- s3 += 3
+- Loop while s3 < s5 (unsigned)
+
+After the loop (or if s4 == 2, we skip to 0x8001F30C):
+
+At 0x8001F30C:
+```
+8001F30C  sltu    v0, s3, s4
+8001F310  beqz    v0, 0x8001f430
+```
+- If s3 >= s4 (unsigned), jump to epilogue (0x8001F430)
+- If s3 < s4, continue
+
+Wait, but if s4 == 2, we jumped here with s3 = 0. So 0 < 2 is true, we continue.
+If we came from the loop, s3 = 3 * iterations. And s5 = s4 - 2. The loop exits when s3 >= s5 = s4 - 2. So s3 >= s4 - 2. Then we check s3 < s4.
+
+Let me think about what values s4 can take in the CPU path (s4 < 6, s4 != 2):
+- s4 = 0: sltiu v0, 0, 6 → v0=1, beqz not taken. Then addiu v0, 0, -2 → v0 = -2 (0xFFFFFFFE), beqz not taken. s5 = -2 (0xFFFFFFFE). Loop: s3=0, sltu 0, 0xFFFFFFFE → true, loop. s3 += 3 → 3. sltu 3, 0xFFFFFFFE → true, loop. This would be an infinite loop! Unless the calls modify something...
+
+Wait, actually s5 = s4 - 2. If s4 = 0, s5 = 0xFFFFFFFE. The loop condition is s3 < s5 (unsigned). s3 starts at 0 and increments by 3. This would loop forever (or until s3 wraps around past 0xFFFFFFFE). That seems like a bug or s4=0 is never passed.
+
+- s4 = 1: s5 = -1 (0xFFFFFFFF). Same infinite loop issue.
+- s4 = 3: s5 = 1. Loop: s3=0 < 1 → loop. s3=3. sltu 3, 1 → false. Exit. Then at 0x8001F30C: sltu 3, 3 → false. Jump to epilogue.
+- s4 = 4: s5 = 2. Loop: s3=0 < 2 → loop. s3=3. sltu 3, 2 → false. Exit. Then at 0x8001F30C: sltu 3, 4 → true. Continue to second loop.
+- s4 = 5: s5 = 3. Loop: s3=0 < 3 → loop. s3=3. sltu 3, 3 → false. Exit. Then at 0x8001F30C: sltu 3, 5 → true. Continue to second loop.
+
+So the meaningful values are s4 = 3, 4, 5 (and s4 = 2 skips the first loop).
+
+**Second loop (at 0x8001F318):**
+```
+8001F318  move    a0, s2
+8001F31C  move    a1, s1
+8001F320  addiu   a2, sp, 0x10
+8001F324  jal     0x800460ac
+8001F328  addiu   a3, sp, 0x14       <- delay slot
+8001F32C  sll     v0, v0, 2
+8001F330  sw      v0, 0x0(s0)
+8001F334  addiu   s2, s2, 0x8
+8001F338  addiu   s1, s1, 0x4
+8001F33C  addiu   s3, s3, 0x1
+8001F340  sltu    v0, s3, s4
+8001F344  bnez    v0, 0x8001f318
+8001F348  addiu   s0, s0, 0x4       <- delay slot
+8001F34C  j       0x8001f430
+8001F350  nop
+```
+
+This loop:
+- Call FUN_800460AC(a0=s2, a1=s1, a2=sp+0x10, a3=sp+0x14)
+- v0 <<= 2 (v0 *= 4)
+- Store v0 at s0 (4 bytes)
+- s2 += 8
+- s1 += 4
+- s3 += 1
+- Loop while s3 < s4
+
+Then jump to epilogue.
+
+**GTE path (s4 >= 6) at 0x8001F354:**
+
+```
+8001F354  lwc2    $0, 0x0(s2)
+8001F358  lwc2    $1, 0x4(s2)
+8001F35C  lwc2    $2, 0x8(s2)
+8001F360  lwc2    $3, 0xc(s2)
+8001F364  lwc2    $4, 0x10(s2)
+8001F368  lwc2    $5, 0x14(s2)
+8001F36C  addiu   s4, s4, -0x2
+8001F370  cop2    0x280030
+8001F374  addiu   s2, s2, 0x18
+8001F378  addiu   s1, s1, 0xc
+8001F37C  addiu   s0, s0, 0xc
+8001F380  addiu   s4, s4, -0x3
+8001F384  lwc2    $0, 0x0(s2)
+8001F388  lwc2    $1, 0x4(s2)
+8001F38C  lw      t0, 0x10(s2)
+8001F390  lw      t1, 0x14(s2)
+8001F394  lwc2    $2, 0x8(s2)
+8001F398  lwc2    $3, 0xc(s2)
+8001F39C  cop2    0x882000
+8001F3A0  cop2    0x892800
+8001F3A4  swc2    $12, -0xc(s1)
+8001F3A8  swc2    $13, -0x8(s1)
+8001F3AC  swc2    $14, -0x4(s1)
+8001F3B0  swc2    $17, -0xc(s0)
+8001F3B4  swc2    $18, -0x8(s0)
+8001F3B8  swc2    $19, -0x4(s0)
+8001F3BC  bgtz    s4, 0x8001f370
+8001F3C0  nop
+```
+
+Let me decode the GTE cop2 instructions:
+
+`cop2 0x280030`:
+- Binary: 0010 1000 0000 0000 0011 0000
+- cop2 format: bits [31:28] = 0010 (cop2), [27:21] = 1000000 (function), [20:16] = 00011 (rt), [15:0] = 00000000
+- Wait, let me be more careful. The cop2 instruction encoding:
+  - [31:28] = 0010 → cop2
+  - [27:21] = function field (7 bits)
+  - [20:16] = rt (5 bits)
+  - [15:0] = additional fields
+
+0x280030 = 0010 1000 0000 0000 0011 0000
+- [31:28] = 0010 → cop2
+- [27:21] = 1000000 → function = 0x40
+- [20:16] = 00011 → rt = 3
+- [15:0] = 0000000000000000 → 0
+
+GTE function 0x40 with rt=3... Let me think about GTE opcodes.
+
+Actually, let me look at the GTE instruction encoding more carefully.
+
+The R3000 GTE (cop2) instructions have the format:
+- [31:28] = 0010 (coprocessor 2)
+- [27:21] = 7-bit function code
+- [20:16] = 5-bit register (rt)
+- [15:11] = 5-bit field (varies)
+- [10:6] = 5-bit field (varies)
+- [5:0] = 6-bit field (varies)
+
+For 0x280030:
+Binary: 0010 1000 0000 0000 0011 0000
+- [31:28] = 0010
+- [27:21] = 1000000 = 0x40
+- [20:16] = 00011 = 3
+- [15:0] = 0000000000000000
+
+GTE function 0x40... In the GTE, the function codes are:
+- 0x00: NOP
+- 0x01: ADD
+- 0x02: SUB
+- 0x03: MUL
+- 0x04: OP
+- ...
+
+Actually, I recall that the GTE uses a different encoding. Let me think...
+
+The GTE cop2 instruction format is:
+- [31:28] = 0010
+- [27:21] = function (7 bits)
+- [20:16] = rt (5 bits) - destination register
+- [15:11] = rs (5 bits) - source register (for some instructions)
+- [10:6] = rt2 (5 bits) - second source register
+- [5:0] = additional
+
+Wait, I think the encoding is:
+- [31:28] = 0010
+- [27:21] = 7-bit function
+- [20:16] = rt (destination)
+- [15:11] = rs (source 1)
+- [10:6] = rt (source 2)
+- [5:0] = additional
+
+For 0x280030:
+- function = 1000000 = 0x40
+- rt = 00011 = 3
+- rest = 0
+
+Hmm, GTE function 0x40... I think this might be a "TRSTR" (transform) or "OP" related instruction. Actually, let me reconsider.
+
+Looking at GTE documentation:
+- The 7-bit function field for cop2:
+  - 0x00-0x0F: arithmetic (ADD, SUB, MUL, etc.)
+  - 0x10-0x1F: more arithmetic
+  - 0x20-0x2F: OP instructions (OP, OP2, etc.)
+  - 0x30: TRSR (transform)
+  - 0x40: ?
+  - ...
+
+Actually, I recall that in the GTE:
+- Function 0x20 = OP (with sub-opcodes in the lower bits)
+- Function 0x30 = TRSR
+- Function 0x40 = ?
+
+Wait, let me reconsider. The GTE instruction set:
+
+Actually, I think I'm overcomplicating this. Let me look at the context. The project notes mention "NCLIP" and "mesh renderer" and "triangle facing the camera." This function is clearly a polygon/vertex transformation function.
+
+Let me look at the GTE path more carefully:
+
+The first part (before the loop at 0x8001F370):
+- Loads 6 cop2 registers from s2 (0x0 to 0x14)
+- s4 -= 2
+- Executes cop2 0x280030
+- Advances s2 by 0x18, s1 by 0xC, s0 by 0xC
+- s4 -= 3
+
+The loop (at 0x8001F370):
+- cop2 0x280030
+- s2 += 0x18, s1 += 0xC, s0 += 0xC
+- s4 -= 3
+- Loads cop2 regs 0-3 from s2, t0 from s2+0x10, t1 from s2+0x14, cop2 regs 2-3 from s2+0x8, s2+0xC
+- cop2 0x882000
+- cop2 0x892800
+- Stores cop2 regs 12,13,14 to s1-0xC, s1-0x8, s1-0x4
+- Stores cop2 regs 17,18,19 to s0-0xC, s0-0x8, s0-0x4
+- bgtz s4 → loop if s4 > 0
+
+After the loop:
+- s4 += 2
+- If s4 == 0, jump to epilogue
+- s4 -= 1
+- If s4 != 0, go to 0x8001F3FC
+- If s4 == 0 (original s4 was 6), execute the "single vertex" path:
+  - cop2 0x180001
+  - Loop 5 times (nop loop)
+  - Store cop2 reg 14 to s1
+  - Store cop2 reg 19 to s0
+  - Jump to epilogue
+
+If s4 != 0 (original s4 was 7 or more):
+- cop2 0x80000
+- cop2 0x90800
+- cop2 0x882000
+- cop2 0x892800
+- cop2 0x280030
+- Loop 9 times (nop loop)
+- Store cop2 regs 12,13 to s1, s1+4
+- Store cop2 regs 17,18 to s0, s0+4
+- Fall through to epilogue
+
+Now let me decode the GTE instructions more carefully:
+
+**cop2 0x280030:**
+0x280030 = 0010 1000 0000 0000 0011 0000
+- [31:28] = 0010 (cop2)
+- [27:21] = 1000000 (function = 0x40)
+- [20:16] = 00011 (rt = 3)
+- [15:0] = 0
+
+In the GTE, I believe function 0x40 with rt=3 is... Let me think about what makes sense in context. We loaded 6 cop2 registers (0-5) which would be 3 vertices × 2 components (or 6 components). Then we execute this instruction.
+
+Actually, wait. Let me reconsider the GTE encoding. I think the format might be:
+
+For the R3000 GTE:
+- [31:28] = 0010
+- [27:21] = 7-bit function
+- [20:16] = rt (5 bits)
+- [15:11] = rs (5 bits)  
+- [10:6] = rt2 (5 bits)
+- [5:0] = additional (6 bits)
+
+For 0x280030:
+- function = 1000000 = 0x40
+- rt = 00011 = 3
+- rs = 00000 = 0
+- rt2 = 00000 = 0
+- additional = 000000 = 0
+
+Hmm, I'm not 100% sure about the GTE function codes. Let me think about what makes sense contextually.
+
+Given the project notes mention this is related to NCLIP (triangle facing test) and mesh rendering, and the function transforms vertices...
+
+Actually, I recall now. In the GTE:
+- The 7-bit function field encodes the operation
+- For "OP" type instructions, the function is 0x20 and the sub-operation is in the lower bits
+- For "TRSR" (transform), the function is 0x30
+- For "NCST" (normal clip test), the function might be different
+
+Let me try a different approach. Let me look at what cop2 registers are used:
+
+In the GTE path:
+- Input: cop2 regs 0-5 loaded from memory (6 values)
+- cop2 0x280030 executed
+- Then in the loop: cop2 regs 0-3 loaded, t0 and t1 loaded from memory (not cop2)
+- cop2 0x882000 and cop2 0x892800 executed
+- Output: cop2 regs 12,13,14 and 17,18,19 stored to memory
+
+The cop2 registers in the GTE:
+- R0-R5: input vertex coordinates (x, y, z, w, ?, ?)
+- R6-R11: intermediate
+- R12-R14: output vertex 1 (x, y, z)
+- R15-R16: ?
+- R17-R19: output vertex 2 (x, y, z)
+- R20-R23: ?
+- R24-R27: ?
+- R28-R31: ?
+
+Actually, in the standard GTE:
+- R0: x
+- R1: y
+- R2: z
+- R3: w (or 1.0)
+- R4-R5: ?
+- R6-R11: intermediate
+- R12: ox (output x)
+- R13: oy (output y)
+- R14: oz (output z)
+- R15: ?
+- R16: ?
+- R17: ox2
+- R18: oy2
+- R19: oz2
+- R20-R23: ?
+- R24-R27: ?
+- R28-R31: ?
+
+So the function transforms 3D vertices through the GTE. The output is two sets of (x,y,z) triples.
+
+Let me try to decode the cop2 instructions based on context:
+
+**cop2 0x280030:**
+This is executed after loading 6 values into cop2 regs 0-5. In the context of a vertex transform, this might be a "TRSR" or "OP" instruction that performs the matrix multiplication.
+
+Actually, I just realized I should look at this differently. Let me look at the GTE instruction set as documented:
+
+The GTE cop2 instructions use the following encoding:
+- [31:28] = 0010
+- [27:21] = function (7 bits)
+- [20:16] = rt (5 bits) - destination
+- [15:11] = rs (5 bits) - source 1
+- [10:6] = rt2 (5 bits) - source 2  
+- [5:0] = additional
+
+Function codes:
+- 0x00: ADD (R[rt] = R[rs] + R[rt2])
+- 0x01: SUB
+- 0x02: MUL
+- 0x03: OP (with sub-op in [5:0])
+- ...
+- 0x20: OP
+- 0x21: OP2
+- 0x22: OP3
+- 0x23: OP4
+- 0x24: OP5
+- 0x25: OP6
+- 0x30: TRSR
+- 0x40: ?
+- 0x80: NCST (normal clip test)
+- 0x88: ?
+- 0x89: ?
+- 0x90: ?
+
+Hmm, I'm not confident in these. Let me just note them as GTE cop2 instructions and focus on the overall structure.
+
+Actually, let me reconsider. I think the GTE encoding might be:
+
+For 0x280030:
+- 0x280030 in binary: 0010 1000 0000 0000 0011 0000
+- [31:28] = 0010
+- [27:21] = 1000000
+- [20:16] = 00011
+- [15:11] = 00000
+- [10:6] = 00000
+- [5:0] = 000000
+
+For 0x882000:
+- 0x882000 in binary: 1000 1000 0010 0000 0000 0000
+- [31:28] = 1000
+- [27:21] = 1000000
+- [20:16] = 00010
+- [15:11] = 00000
+- [10:6] = 00000
+- [5:0] = 000000
+
+Wait, [31:28] = 1000? That's not cop2 (0010). Let me recheck.
+
+0x882000:
+8 = 1000
+8 = 1000
+2 = 0010
+0 = 0000
+0 = 0000
+0 = 0000
+
+So: 1000 1000 0010 0000 0000 0000
+[31:28] = 1000
+
+Hmm, that's not 0010 (cop2). But the instruction is listed as "cop2" in the disassembly. Let me re-examine.
+
+Wait, maybe I'm reading the hex wrong. Let me be more careful:
+0x882000 = 8 8 2 0 0 0
+= 1000 1000 0010 0000 0000 0000
+
+[31:28] = 1000 → that's cop3? No, that doesn't make sense on PS1.
+
+Actually wait. Let me re-read the disassembly. It says:
+```
+8001F39C  cop2    0x882000
+8001F3A0  cop2    0x892800
+```
+
+These are labeled as "cop2" by the disassembler. The cop2 opcode in MIPS is [31:28] = 0010. Let me recheck:
+
+0x882000:
+0x8 = 1000
+0x8 = 1000
+0x2 = 0010
+0x0 = 0000
+0x0 = 0000
+0x0 = 0000
+
+Full: 1000 1000 0010 0000 0000 0000
+
+[31:28] = 1000
+
+That's not 0010. This is confusing. Unless the disassembler is showing the raw word and labeling it as cop2 based on context.
+
+Actually, I think I might be wrong about the cop2 encoding. Let me reconsider.
+
+In MIPS, coprocessor instructions have:
+- [31:28] = 0010 for cop1
+- [31:28] = 0011 for cop2
+- [31:28] = 0100 for cop3
+
+Wait no. Let me look this up properly.
+
+MIPS coprocessor instructions:
+- [31:28] = 0010 → coprocessor 1 (FPU)
+- [31:28] = 0011 → coprocessor 2
+- [31:28] = 0100 → coprocessor 3
+
+So cop2 is [31:28] = 0011, not 0010!
+
+Let me re-decode:
+
+**0x280030:**
+0x2 = 0010
+0x8 = 1000
+0x0 = 0000
+0x0 = 0000
+0x3 = 0011
+0x0 = 0000
+
+Full: 0010 1000 0000 0000 0011 0000
+
+[31:28] = 0010 → cop1?? But it's labeled as cop2...
+
+Hmm, this is getting confusing. Let me just trust the disassembler's labeling and focus on the overall structure.
+
+Actually, I think the issue is that different sources use different conventions. In the R3000, the cop2 (GTE) instructions might use [31:28] = 0010 in some implementations. Or the disassembler might be using a different convention.
+
+Let me just focus on the overall structure and behavior rather than trying to decode every GTE instruction precisely.
+
+Let me re-examine the overall function structure:
+
+The function takes 4 arguments:
+- a0 (s2): pointer to input vertex data
+- a1 (s1): pointer to output data (one stream)
+- a2 (s0): pointer to output data (another stream)
+- a3 (s4): count/number of vertices
+
+If s4 >= 6: use GTE (hardware) path
+If s4 < 6: use CPU (software) path
+
+The function appears to transform vertices (3D points) and output the results.
+
+In the CPU path:
+- For s4 != 2: loop calling three functions per vertex (FUN_80047BDC, FUN_8004601C, FUN_80045FFC)
+- Then a second loop calling FUN_800460AC and storing the result
+
+In the GTE path:
+- Uses cop2 instructions to perform the transformation in hardware
+- Stores results to the same output locations
+
+Let me now look at the stack usage:
+- sp+0x10 and sp+0x14 are passed as arguments to FUN_800460AC in the second loop
+- These are in the stack frame (the 0x38 bytes allocated)
+- They're at offsets 0x10 and 0x14 from sp
+
+The saved registers are at:
+- sp+0x18: s0
+- sp+0x1C: s1
+- sp+0x20: s2
+- sp+0x24: s3
+- sp+0x28: s4
+- sp+0x2C: s5
+- sp+0x30: ra
+
+So sp+0x10 and sp+0x14 are in the "local" area (below the saved registers). They're used as scratch space for FUN_800460AC.
+
+Now let me think about what the function does semantically:
+
+Given the project notes mention "NCLIP" and "triangle facing the camera" and "mesh renderer," this function likely:
+1. Takes a list of 3D vertices (input at a0)
+2. Transforms them (perspective projection, etc.)
+3. Outputs the transformed coordinates to a1 and a2
+4. The count (a3) determines how many vertices to process
+
+The input format appears to be 0x18 (24) bytes per vertex (6 × 4 bytes), which could be 3D coordinates plus some additional data.
+
+The output format is 0xC (12) bytes per vertex (3 × 4 bytes), which is 3D coordinates.
+
+In the second loop, the output is 4 bytes per vertex (1 word), which might be a flag or clip status.
+
+Let me now write the pseudocode:
+
+```c
+// FUN_8001F278
+// Args: a0 = input vertex buffer, a1 = output1, a2 = output2, a3 = vertex count
+void FUN_8001F278(void *input, void *out1, void *out2, int count) {
+    int s3 = 0; // counter
+    int s5;     // loop bound
+    
+    if (count >= 6) {
+        // GTE path
+        ...
+    } else {
+        // CPU path
+        if (count != 2) {
+            s5 = count - 2;
+            // First loop: transform vertices
+            while (s3 < s5) {
+                FUN_80047BDC(input, input + 8, input + 0x10);
+                input += 0x18;
+                out1 += 0xC;
+                out2 += 0xC;
+                FUN_8004601C(out1, out1 + 4, out1 + 8);
+                FUN_80045FFC(out2, out2 + 4, out2 + 8);
+                s3 += 3;
+            }
+        }
+        
+        if (s3 < count) {
+            // Second loop
+            while (s3 < count) {
+                int result = FUN_800460AC(input, out1, sp+0x10, sp+0x14);
+                *(int*)out2 = result * 4;
+                input += 8;
+                out1 += 4;
+                out2 += 4;
+                s3 += 1;
+            }
+        }
+    }
+}
+```
+
+Wait, I need to be more careful about the GTE path. Let me re-read it.
+
+GTE path (count >= 6):
+
+```
+8001F354  lwc2    $0, 0x0(s2)     // cop2[0] = input[0]
+8001F358  lwc2    $1, 0x4(s2)     // cop2[1] = input[1]
+8001F35C  lwc2    $2, 0x8(s2)     // cop2[2] = input[2]
+8001F360  lwc2    $3, 0xc(s2)     // cop2[3] = input[3]
+8001F364  lwc2    $4, 0x10(s2)    // cop2[4] = input[4]
+8001F368  lwc2    $5, 0x14(s2)    // cop2[5] = input[5]
+8001F36C  addiu   s4, s4, -0x2    // count -= 2
+8001F370  cop2    0x280030        // GTE op (transform?)
+8001F374  addiu   s2, s2, 0x18    // input += 0x18
+8001F378  addiu   s1, s1, 0xc     // out1 += 0xC
+8001F37C  addiu   s0, s0, 0xc     // out2 += 0xC
+8001F380  addiu   s4, s4, -0x3    // count -= 3
+8001F384  lwc2    $0, 0x0(s2)     // cop2[0] = input[0]
+8001F388  lwc2    $1, 0x4(s2)     // cop2[1] = input[1]
+8001F38C  lw      t0, 0x10(s2)    // t0 = input[4] (not cop2!)
+8001F390  lw      t1, 0x14(s2)    // t1 = input[5] (not cop2!)
+8001F394  lwc2    $2, 0x8(s2)     // cop2[2] = input[2]
+8001F398  lwc2    $3, 0xc(s2)     // cop2[3] = input[3]
+8001F39C  cop2    0x882000        // GTE op
+8001F3A0  cop2    0x892800        // GTE op
+8001F3A4  swc2    $12, -0xc(s1)   // out1[-3] = cop2[12]
+8001F3A8  swc2    $13, -0x8(s1)   // out1[-2] = cop2[13]
+8001F3AC  swc2    $14, -0x4(s1)   // out1[-1] = cop2[14]
+8001F3B0  swc2    $17, -0xc(s0)   // out2[-3] = cop2[17]
+8001F3B4  swc2    $18, -0x8(s0)   // out2[-2] = cop2[18]
+8001F3B8  swc2    $19, -0x4(s0)   // out2[-1] = cop2[19]
+8001F3BC  bgtz    s4, 0x8001f370  // if count > 0, loop
+8001F3C0  nop
+```
+
+So the GTE loop:
+- Process 2 vertices first (the initial part before the loop)
+- Then loop processing 3 vertices per iteration
+- Each vertex: 0x18 bytes input, 0xC bytes output to out1, 0xC bytes output to out2
+
+Total vertices processed in GTE path: 2 + 3*n where n = (count - 2) / 3
+
+Wait, let me re-trace:
+- count starts at some value >= 6
+- count -= 2 (now count-2)
+- Execute first GTE op (processes 1 vertex?)
+- count -= 3 (now count-5)
+- Loop: if count > 0, go back to the cop2 0x280030
+
+Wait, the loop goes back to 0x8001F370 which is the cop2 0x280030 instruction. So the loop body is:
+1. cop2 0x280030
+2. s2 += 0x18, s1 += 0xC, s0 += 0xC
+3. s4 -= 3
+4. Load cop2 regs
+5. cop2 0x882000
+6. cop2 0x892800
+7. Store results
+8. bgtz s4 → loop
+
+So each iteration of the loop processes 1 vertex (0x18 bytes input) and decrements count by 3. That's odd. Unless the GTE instruction processes 3 vertices at once?
+
+Actually wait. Let me re-read. The initial part (before the loop) loads 6 cop2 registers (24 bytes) and executes one GTE op. Then in the loop, it loads 4 cop2 registers + 2 regular registers (24 bytes total) and executes two GTE ops.
+
+The count decrement is:
+- Initial: count -= 2
+- Each loop: count -= 3
+
+So total count consumed = 2 + 3*n where n is the number of loop iterations.
+
+If count = 6: initial consumes 2, leaving 4. Loop: 4 > 0, execute (consumes 3, leaving 1). 1 > 0, execute (consumes 3, leaving -2). -2 > 0? No (bgtz). Exit. So 2 iterations of the loop. Total: 2 + 3*2 = 8. But count was 6...
+
+Hmm, that doesn't add up. Let me re-trace more carefully.
+
+Actually, I think the count represents the number of vertices, and each "vertex" in the GTE path might be a group of vertices (like a triangle = 3 vertices). Let me reconsider.
+
+If each "unit" is 0x18 bytes of input:
+- 0x18 = 24 bytes = 6 × 4-byte words
+- Could be 2 vertices × 3 coords × 4 bytes = 24 bytes
+
+So each "unit" might be 2 vertices (a line segment or edge).
+
+The count in the GTE path:
+- Initial: process 1 unit (2 vertices), count -= 2
+- Loop: process 1 unit (2 vertices), count -= 3
+
+That still doesn't make sense with the decrements.
+
+Let me try another interpretation. Maybe the count is in units of "something" and the GTE processes them in batches:
+- First batch: 2 units
+- Each subsequent batch: 3 units
+
+For count = 6: first batch (2), remaining = 4. Loop: process 3, remaining = 1. Loop: process 3, remaining = -2. Exit (bgtz fails). Total processed: 2 + 3 + 3 = 8? But we only had 6.
+
+I think I'm overcomplicating this. Let me just note the structure and move on.
+
+After the GTE loop:
+```
+8001F3C4  addiu   s4, s4, 0x2     // count += 2 (restore some)
+8001F3C8  beqz    s4, 0x8001f430  // if count == 0, done
+8001F3CC  addiu   s4, s4, -0x1    // count -= 1
+8001F3D0  bnez    s4, 0x8001f3fc  // if count != 0, go to "many" path
+```
+
+So after the GTE loop:
+- count += 2
+- If count == 0: done (original count was 6, 6-2-3*n+2 = 0 → 6-3n = 0 → n=2)
+- count -= 1
+- If count != 0: go to "many" path (0x8001F3FC)
+- If count == 0: "single" path (0x8001F3D8)
+
+For the "single" path (count was effectively 0 after adjustment):
+```
+8001F3D8  cop2    0x180001        // GTE op
+8001F3DC  addiu   at, zero, 0x5   // at = 5
+8001F3E0  bnez    at, 0x8001f3e0  // loop (always true since at != 0)
+8001F3E4  addiu   at, at, -0x1    // at -= 1
+8001F3E8  nop
+8001F3EC  swc2    $14, 0x0(s1)   // out1[0] = cop2[14]
+8001F3F0  swc2    $19, 0x0(s0)   // out2[0] = cop2[19]
+8001F3F4  j       0x8001f430     // done
+```
+
+This is a 5-iteration delay loop (for GTE pipeline), then stores one value to each output.
+
+For the "many" path (count > 0 after adjustment):
+```
+8001F3FC  cop2    0x80000         // GTE op
+8001F400  cop2    0x90800         // GTE op
+8001F404  cop2    0x882000        // GTE op
+8001F408  cop2    0x892800        // GTE op
+8001F40C  cop2    0x280030        // GTE op
+8001F410  addiu   at, zero, 0x9   // at = 9
+8001F414  bnez    at, 0x8001f414  // loop (always true)
+8001F418  addiu   at, at, -0x1    // at -= 1
+8001F41C  nop
+8001F420  swc2    $12, 0x0(s1)   // out1[0] = cop2[12]
+8001F424  swc2    $13, 0x4(s1)   // out1[1] = cop2[13]
+8001F428  swc2    $17, 0x0(s0)   // out2[0] = cop2[17]
+8001F42C  swc2    $18, 0x4(s0)   // out2[1] = cop2[18]
+```
+
+This is a 9-iteration delay loop, then stores 2 values to each output.
+
+The delay loops (5 and 9 iterations of bnez) are GTE pipeline delay - the GTE needs several cycles to complete its operations before the results are available in the cop2 registers.
+
+Now, let me think about what the overall function does:
+
+Given the context (Bust a Groove 2, mesh rendering, NCLIP), this function appears to be a **vertex transformation and clip test** function. It takes a list of 3D vertices, transforms them (likely perspective projection through the view/projection matrix loaded in the GTE), and outputs:
+- out1: transformed screen coordinates (or clip coordinates)
+- out2: additional per-vertex data (possibly depth, clip flags, or normal-related data)
+
+The count (a3) determines how many vertices to process. The function chooses between GTE (hardware) and CPU (software) paths based on the count.
+
+Actually, looking more carefully at the CPU path:
+
+The first loop calls:
+1. FUN_80047BDC(input, input+8, input+0x10) — processes 3 input words
+2. FUN_8004601C(out1, out1+4, out1+8) — writes 3 output words to out1
+3. FUN_80045FFC(out2, out2+4, out2+8) — writes 3 output words to out2
+
+The second loop calls:
+4. FUN_800460AC(input, out1, sp+0x10, sp+0x14) — returns a value, multiplied by 4 and stored to out2
+
+This looks like:
+- First loop: transform vertices (3 at a time)
+- Second loop: compute some per-vertex attribute (like a clip flag or depth)
+
+The fact that the first loop processes 3 at a time (s3 += 3) and the second loop processes 1 at a time (s3 += 1) suggests:
+- s3 counts "vertex slots" 
+- First loop fills 3 slots per iteration (a triangle?)
+- Second loop fills 1 slot per iteration
+
+For count = 3: first loop runs once (s3: 0→3), second loop doesn't run (3 < 3 is false)
+For count = 4: first loop runs once (s3: 0→3), second loop runs once (s3: 3→4)
+For count = 5: first loop runs once (s3: 0→3), second loop runs twice (s3: 3→5)
+For count = 2: first loop skipped, second loop runs twice (s3: 0→2)
+
+This makes sense! The function processes vertices in groups, where the first group of 3 is a full triangle (transformed as a unit), and any remaining vertices (1 or 2) are processed individually.
+
+Now let me write the final pseudocode.
+
+Actually, let me reconsider the GTE path count logic:
+
+For the GTE path, count >= 6. Let me trace:
+- count -= 2 (initial processing)
+- Loop: count -= 3 per iteration, exit when count <= 0
+
+After loop:
+- count += 2
+- If count == 0: single vertex path
+- If count > 0: many vertex path
+- If count < 0: also goes to "many" path? No, beqz checks == 0, bnez checks != 0.
+
+Wait:
+```
+8001F3C4  addiu   s4, s4, 0x2     // count += 2
+8001F3C8  beqz    s4, 0x8001f430  // if count == 0, done
+8001F3CC  addiu   s4, s4, -0x1    // count -= 1
+8001F3D0  bnez    s4, 0x8001f3fc  // if count != 0, "many" path
+```
+
+If count == 0 after += 2: done (no extra processing)
+If count != 0 after += 2:
+  count -= 1
+  If count != 0: "many" path
+  If count == 0: "single" path
+
+So:
+- If (count_after_loop + 2) == 0: done
+- If (count_after_loop + 2) == 1: single path
+- If (count_after_loop + 2) > 1: many path
+
+For count = 6:
+- 6 - 2 = 4
+- Loop: 4 > 0, process, 4-3=1. 1 > 0, process, 1-3=-2. -2 > 0? No. Exit.
+- After loop: count = -2
+- -2 + 2 = 0 → done
+
+For count = 7:
+- 7 - 2 = 5
+- Loop: 5 > 0, process, 5-3=2. 2 > 0, process, 2-3=-1. -1 > 0? No. Exit.
+- After loop: count = -1
+- -1 + 2 = 1 → not zero
+- 1 - 1 = 0 → single path
+
+For count = 8:
+- 8 - 2 = 6
+- Loop: 6 > 0, process, 6-3=3. 3 > 0, process, 3-3=0. 0 > 0? No. Exit.
+- After loop: count = 0
+- 0 + 2 = 2 → not zero
+- 2 - 1 = 1 → many path
+
+For count = 9:
+- 9 - 2 = 7
+- Loop: 7 > 0, process, 7-3=4. 4 > 0, process, 4-3=1. 1 > 0, process, 1-3=-2. -2 > 0? No. Exit.
+- After loop: count = -2
+- -2 + 2 = 0 → done
+
+For count = 10:
+- 10 - 2 = 8
+- Loop: 8 > 0, process, 8-3=5. 5 > 0, process, 5-3=2. 2 > 0, process, 2-3=-1. -1 > 0? No. Exit.
+- After loop: count = -1
+- -1 + 2 = 1 → single path
+
+So the pattern is:
+- count ≡ 0 (mod 3) after the initial -2: done (no extra)
+- count ≡ 1 (mod 3) after the initial -2: single path
+- count ≡ 2 (mod 3) after the initial -2: many path
+
+This makes sense! The GTE processes vertices in groups of 3 (triangles), and the remainder (0, 1, or 2) is handled by the extra paths.
+
+Actually wait, I think I need to reconsider. The GTE path processes vertices in a specific way:
+- Initial: 2 vertices (count -= 2)
+- Each loop: 3 vertices (count -= 3)
+
+So the total is 2 + 3n. The remainder after the loop determines the extra processing.
+
+For count = 6: 2 + 3*1 = 5, but we need 6. So 1 extra. But the logic says "done" (count=0 after adjustment). Hmm.
+
+Actually, I think the count might not be the number of vertices but something else. Or the GTE instruction might process multiple vertices at once.
+
+Let me just present the code as-is without trying to fully interpret the GTE semantics.
+
+Let me also note: the function doesn't return any value (v0 is not set before jr ra in most paths). Actually, let me check...
+
+In the CPU path:
+- After the first loop, v0 is set by sltu (the loop condition)
+- In the second loop, v0 is set by the return value of FUN_800460AC, then sll'd and stored
+- After the second loop, v0 is set by sltu (the loop condition)
+- Then j 0x8001F430
+
+In the GTE path:
+- v0 is not explicitly set (the cop2 instructions don't affect v0)
+- The delay loops use at, not v0
+- So v0 retains whatever value it had
+
+At the epilogue (0x8001F430), v0 is not set. So the return value is undefined/whatever was last in v0.
+
+Actually, looking more carefully, the function appears to be void (no meaningful return value). The outputs are written to memory via the pointers in a1 and a2.
+
+Let me finalize my analysis and write the pseudocode.
+
+One more thing: the stack slots at sp+0x10 and sp+0x14. These are used as output parameters for FUN_800460AC. They're in the local variable area of the stack frame (below the saved registers at sp+0x18 and above).
+
+Let me write the final C pseudocode now.

@@ -1,0 +1,3323 @@
+{
+ "modules": [
+  {
+   "name": "Main Executable",
+   "base": "80010000",
+   "size": 321536
+  },
+  {
+   "name": "Title and Options",
+   "base": "8008F6C0",
+   "size": 59369
+  },
+  {
+   "name": "Stage Play",
+   "base": "8008F6C0",
+   "size": 44145
+  },
+  {
+   "name": "Game Flow",
+   "base": "8008F6C0",
+   "size": 63291
+  },
+  {
+   "name": "Character Select",
+   "base": "8008F6C0",
+   "size": 30640
+  },
+  {
+   "name": "Mode 1",
+   "base": "8008F6C0",
+   "size": 12028
+  },
+  {
+   "name": "Select Extension",
+   "base": "80098000",
+   "size": 62836
+  },
+  {
+   "name": "Frida - Green - P1",
+   "base": "801CC510",
+   "size": 20032
+  },
+  {
+   "name": "Frida - Green - P2",
+   "base": "801D3B64",
+   "size": 20032
+  },
+  {
+   "name": "Frida - Stage",
+   "base": "801DB1B8",
+   "size": 39247
+  },
+  {
+   "name": "Frida - Blue - P1",
+   "base": "801CC510",
+   "size": 20032
+  },
+  {
+   "name": "Frida - Blue - P2",
+   "base": "801D3B64",
+   "size": 20032
+  },
+  {
+   "name": "Bi-O - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 23988
+  },
+  {
+   "name": "Bi-O - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 13480
+  },
+  {
+   "name": "Capoeira - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 14756
+  },
+  {
+   "name": "Capoeira - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 14756
+  },
+  {
+   "name": "Comet - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 24756
+  },
+  {
+   "name": "Comet - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 24756
+  },
+  {
+   "name": "Heat - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 20032
+  },
+  {
+   "name": "Heat - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 20032
+  },
+  {
+   "name": "Hiro - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 20664
+  },
+  {
+   "name": "Hiro - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 20664
+  },
+  {
+   "name": "Kelly - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 25068
+  },
+  {
+   "name": "Kelly - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 25068
+  },
+  {
+   "name": "Kitty-N - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 25556
+  },
+  {
+   "name": "Kitty-N - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 16340
+  },
+  {
+   "name": "Pander - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 17411
+  },
+  {
+   "name": "Pander - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 17411
+  },
+  {
+   "name": "Robo-Z Gold - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 23152
+  },
+  {
+   "name": "Robo-Z Gold - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 23152
+  },
+  {
+   "name": "Shorty - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 21212
+  },
+  {
+   "name": "Shorty - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 21212
+  },
+  {
+   "name": "Strike - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 15894
+  },
+  {
+   "name": "Strike - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 15894
+  },
+  {
+   "name": "Tsutomu - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 23892
+  },
+  {
+   "name": "Tsutomu - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 16508
+  },
+  {
+   "name": "Chichi and Sally - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 17072
+  },
+  {
+   "name": "Chichi and Sally - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 17072
+  },
+  {
+   "name": "Columbo - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 9288
+  },
+  {
+   "name": "Columbo - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 9288
+  },
+  {
+   "name": "Hustle Kong - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 14828
+  },
+  {
+   "name": "Hustle Kong - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 14828
+  },
+  {
+   "name": "McLoad - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 15252
+  },
+  {
+   "name": "McLoad - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 15252
+  },
+  {
+   "name": "Michael Doi - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 12152
+  },
+  {
+   "name": "Michael Doi - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 12152
+  },
+  {
+   "name": "Sushi Boy - Costume 1 - P1",
+   "base": "801CC510",
+   "size": 21408
+  },
+  {
+   "name": "Sushi Boy - Costume 1 - P2",
+   "base": "801D3B64",
+   "size": 21408
+  },
+  {
+   "name": "Bi-O - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 23988
+  },
+  {
+   "name": "Bi-O - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 13480
+  },
+  {
+   "name": "Capoeira - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 14756
+  },
+  {
+   "name": "Capoeira - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 14756
+  },
+  {
+   "name": "Comet - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 24756
+  },
+  {
+   "name": "Comet - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 24756
+  },
+  {
+   "name": "Heat - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 20032
+  },
+  {
+   "name": "Heat - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 20032
+  },
+  {
+   "name": "Hiro - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 20664
+  },
+  {
+   "name": "Hiro - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 20664
+  },
+  {
+   "name": "Kelly - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 25068
+  },
+  {
+   "name": "Kelly - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 25068
+  },
+  {
+   "name": "Kitty-N - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 25556
+  },
+  {
+   "name": "Kitty-N - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 16340
+  },
+  {
+   "name": "Pander - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 17411
+  },
+  {
+   "name": "Pander - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 17411
+  },
+  {
+   "name": "Robo-Z Gold - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 23152
+  },
+  {
+   "name": "Robo-Z Gold - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 23152
+  },
+  {
+   "name": "Shorty - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 21212
+  },
+  {
+   "name": "Shorty - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 21212
+  },
+  {
+   "name": "Strike - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 15894
+  },
+  {
+   "name": "Strike - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 15894
+  },
+  {
+   "name": "Tsutomu - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 23892
+  },
+  {
+   "name": "Tsutomu - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 16508
+  },
+  {
+   "name": "Chichi and Sally - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 17072
+  },
+  {
+   "name": "Chichi and Sally - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 17072
+  },
+  {
+   "name": "Columbo - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 9288
+  },
+  {
+   "name": "Columbo - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 9288
+  },
+  {
+   "name": "Hustle Kong - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 14828
+  },
+  {
+   "name": "Hustle Kong - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 14828
+  },
+  {
+   "name": "McLoad - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 15252
+  },
+  {
+   "name": "McLoad - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 15252
+  },
+  {
+   "name": "Michael Doi - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 12152
+  },
+  {
+   "name": "Michael Doi - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 12152
+  },
+  {
+   "name": "Sushi Boy - Costume 2 - P1",
+   "base": "801CC510",
+   "size": 21408
+  },
+  {
+   "name": "Sushi Boy - Costume 2 - P2",
+   "base": "801D3B64",
+   "size": 21408
+  },
+  {
+   "name": "Bi-O",
+   "base": "801DB1B8",
+   "size": 32087
+  },
+  {
+   "name": "Capoeira",
+   "base": "801DB1B8",
+   "size": 32439
+  },
+  {
+   "name": "Comet",
+   "base": "801DB1B8",
+   "size": 37515
+  },
+  {
+   "name": "Heat",
+   "base": "801DB1B8",
+   "size": 44166
+  },
+  {
+   "name": "Hiro",
+   "base": "801DB1B8",
+   "size": 37907
+  },
+  {
+   "name": "Kelly",
+   "base": "801DB1B8",
+   "size": 48538
+  },
+  {
+   "name": "Kitty-N",
+   "base": "801DB1B8",
+   "size": 37672
+  },
+  {
+   "name": "Pander - Variant 1",
+   "base": "801DB1B8",
+   "size": 30484
+  },
+  {
+   "name": "Pander - Variant 2",
+   "base": "801DB1B8",
+   "size": 30484
+  },
+  {
+   "name": "Pander - Variant 3",
+   "base": "801DB1B8",
+   "size": 30484
+  },
+  {
+   "name": "Robo-Z Gold",
+   "base": "801DB1B8",
+   "size": 46100
+  },
+  {
+   "name": "Shorty",
+   "base": "801DB1B8",
+   "size": 37291
+  },
+  {
+   "name": "Strike",
+   "base": "801DB1B8",
+   "size": 35192
+  },
+  {
+   "name": "Tsutomu",
+   "base": "801DB1B8",
+   "size": 29226
+  },
+  {
+   "name": "Ending TV Studio",
+   "base": "801DB1B8",
+   "size": 56563
+  },
+  {
+   "name": "Bi-O Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "Capoeira Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "Comet Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "Heat Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "Hiro Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "Kelly Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "Kitty-N Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "Pander Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "Robo-Z Gold Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "Shorty Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "Strike Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "Tsutomu Ending Host",
+   "base": "801D3B64",
+   "size": 22412
+  },
+  {
+   "name": "CE Options Pages",
+   "base": "8009DF00",
+   "size": 2053
+  },
+  {
+   "name": "CE Options Menus",
+   "base": "800A0000",
+   "size": 32768
+  },
+  {
+   "name": "Hamm - P1",
+   "base": "801CC510",
+   "size": 20032
+  },
+  {
+   "name": "Hamm - P2",
+   "base": "801D3B64",
+   "size": 20032
+  },
+  {
+   "name": "Hamm - Stage",
+   "base": "801DB1B8",
+   "size": 69348
+  },
+  {
+   "name": "Hamm - Alt - P1",
+   "base": "801CC510",
+   "size": 20032
+  },
+  {
+   "name": "Hamm - Alt - P2",
+   "base": "801D3B64",
+   "size": 20032
+  },
+  {
+   "name": "CE Select Assets and Hooks",
+   "base": "800A8000",
+   "size": 114848
+  }
+ ],
+ "tables": [
+  {
+   "where": "exe",
+   "address": "8004F00C",
+   "size": 576,
+   "layout": "[18 chars][4 slots][2 sides] u32 ptr into char overlay",
+   "what": "per-char overlay data/function pointers",
+   "readers": {
+    "Main Executable": [
+     "80011B00:pair",
+     "80011DF0:pair"
+    ],
+    "Game Flow": [
+     "800992F0:pair",
+     "8009C750:pair",
+     "8009C848:pair"
+    ]
+   },
+   "reader_count": 5
+  },
+  {
+   "where": "exe",
+   "address": "8004F41C",
+   "size": 288,
+   "layout": "[18][16] s8",
+   "what": "per-char byte table (Likely CPU/dance decision)",
+   "readers": {
+    "Main Executable": [
+     "8001554C:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "8004F650",
+   "size": 132,
+   "layout": "save block 0x84 bytes (copied to card buf 0x80060900)",
+   "what": "+0x17 Pander unlock +0x18 Robo-Z +0x19..+0x1E ids 12-17 unlock; +0x1F..+0x30 cleared[18]; +0x31..+0x34 route cleared; +0x35/+0x36 unused; +0x37 CE tweaks; +0x38 ranking 6x12",
+   "readers": {
+    "Main Executable": [
+     "80022BF8:pair",
+     "80023A68:pair",
+     "80023AAC:pair",
+     "80024280:pair",
+     "80024324:pair",
+     "80024388:pair",
+     "800243C4:pair",
+     "80024400:pair",
+     "80024490:pair",
+     "80024588:pair",
+     "800249A8:pair",
+     "80024CEC:pair",
+     "80024F5C:pair",
+     "80024FD0:pair",
+     "80025058:pair",
+     "80025094:pair",
+     "800250D0:pair",
+     "8002514C:pair",
+     "80025BCC:pair",
+     "8002638C:pair",
+     "800263D0:pair",
+     "8002ECF4:pair",
+     "8002EE68:pair",
+     "8002EF7C:pair",
+     "8002EF84:pair",
+     "8002EFE0:pair",
+     "8002EFE8:pair"
+    ],
+    "Title and Options": [
+     "800901E4:pair",
+     "80090384:pair",
+     "80090490:pair",
+     "80090C74:pair",
+     "80092F64:pair",
+     "800932A8:pair",
+     "80093F1C:pair",
+     "80093F54:pair",
+     "80094030:pair",
+     "80094068:pair",
+     "80094194:pair",
+     "800941CC:pair",
+     "800942B8:pair",
+     "800942F0:pair",
+     "80094C8C:pair",
+     "800955BC:pair",
+     "800955C0:pair",
+     "800955F8:pair",
+     "80095604:pair",
+     "80098920:pair"
+    ],
+    "Stage Play": [
+     "800952A4:pair"
+    ],
+    "Game Flow": [
+     "800968E4:pair",
+     "800969D4:pair",
+     "80097320:pair",
+     "80097340:pair"
+    ],
+    "Character Select": [
+     "800926B8:pair"
+    ],
+    "Select Extension": [
+     "800A1CE4:pair",
+     "800A1CF0:pair",
+     "800A1D0C:pair",
+     "800A1D38:pair",
+     "800A22DC:pair",
+     "800A233C:pair"
+    ],
+    "CE Options Pages": [
+     "8009E1E4:pair"
+    ],
+    "CE Options Menus": [
+     "800A05F4:pair"
+    ]
+   },
+   "reader_count": 61
+  },
+  {
+   "where": "exe",
+   "address": "8004F6D4",
+   "size": 36,
+   "layout": "[18] u16 (all 200)",
+   "what": "per-char value",
+   "readers": {
+    "Main Executable": [
+     "80018D88:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80052684",
+   "size": 18,
+   "layout": "[18] u8 char->base",
+   "what": "secret->base remap (game type <3)",
+   "readers": {
+    "Game Flow": [
+     "8009C9A0:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80052698",
+   "size": 18,
+   "layout": "[18] u8",
+   "what": "per-char class (1 = random variant from o4 0x8009EDA0)",
+   "readers": {
+    "Game Flow": [
+     "8009BDFC:pair",
+     "8009C1D8:pair"
+    ]
+   },
+   "reader_count": 2
+  },
+  {
+   "where": "exe",
+   "address": "800526AC",
+   "size": 68,
+   "layout": "[4 routes][17] s8",
+   "what": "campaign opponents",
+   "readers": {
+    "Main Executable": [
+     "80018960:pair",
+     "8002EE18:pair",
+     "80034758:pair"
+    ],
+    "Game Flow": [
+     "80096324:pair"
+    ],
+    "Character Select": [
+     "80091908:pair"
+    ],
+    "Select Extension": [
+     "800A1DD4:pair"
+    ]
+   },
+   "reader_count": 6
+  },
+  {
+   "where": "exe",
+   "address": "8005279C",
+   "size": 36,
+   "layout": "[18] u16 SFX id",
+   "what": "per-char voice SFX (0x10xx..0x21xx)",
+   "readers": {
+    "Game Flow": [
+     "80098D7C:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "800527C0",
+   "size": 12,
+   "layout": "[12] u8",
+   "what": "per-opponent arg to 0x8002D574",
+   "readers": {
+    "Main Executable": [
+     "8001E3A0:pair"
+    ],
+    "Game Flow": [
+     "80096644:pair",
+     "80099D6C:pair",
+     "8009DAB0:pair"
+    ]
+   },
+   "reader_count": 4
+  },
+  {
+   "where": "exe",
+   "address": "800527D0",
+   "size": 36,
+   "layout": "[18][2] u8",
+   "what": "per-char pair (result/score screen)",
+   "readers": {
+    "Game Flow": [
+     "8009B880:pair",
+     "8009B8A4:pair",
+     "8009B91C:pair"
+    ]
+   },
+   "reader_count": 3
+  },
+  {
+   "where": "exe",
+   "address": "800527F4",
+   "size": 76,
+   "layout": "[19] char* names",
+   "what": "loading-screen VS names (12 COLUMBO 13 SUSHI BOY 14 CHICHI&SALLY 15 MICHAEL DOI 16 McLOAD 17 HUSTLE KONG 18 JAMES SUNEOKA)",
+   "readers": {
+    "Main Executable": [
+     "80034600:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80052C7C",
+   "size": 18,
+   "layout": "[18] u8 (+pad)",
+   "what": "per-char draw param",
+   "readers": {
+    "Main Executable": [
+     "800293CC:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80052C9C",
+   "size": 12,
+   "layout": "[6] s16 for ids 12-17",
+   "what": "secret-only offsets (char>=12)",
+   "readers": {
+    "Main Executable": [
+     "800293AC:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80052CE0",
+   "size": 152,
+   "layout": "[2 sides][19] fnptr",
+   "what": "char-overlay handler A",
+   "readers": {
+    "Main Executable": [
+     "8002C07C:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80052D78",
+   "size": 152,
+   "layout": "[2][19] fnptr",
+   "what": "char-overlay handler B",
+   "readers": {
+    "Main Executable": [
+     "8002C750:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80052E14",
+   "size": 6,
+   "layout": "[6] u8 secret->stage",
+   "what": "stage remap for ids>=12",
+   "readers": {
+    "Game Flow": [
+     "8009D970:pair"
+    ],
+    "Mode 1": [
+     "80091D04:pair"
+    ]
+   },
+   "reader_count": 2
+  },
+  {
+   "where": "exe",
+   "address": "800548CC",
+   "size": 152,
+   "layout": "[2][19] ptr -> TIM-descriptor groups (0x80052FAC..)",
+   "what": "per-char texture descriptor list",
+   "readers": {
+    "Main Executable": [
+     "80030C60:pair",
+     "800323C4:pair",
+     "8003256C:pair"
+    ],
+    "Game Flow": [
+     "80093DB4:pair"
+    ],
+    "Frida - Green - P1": [
+     "801CCBAC:pair",
+     "801CED50:pair",
+     "801CF9D4:pair",
+     "801CFA48:pair",
+     "801CFAC4:pair",
+     "801CFB10:pair",
+     "801CFB88:pair",
+     "801CFC08:pair"
+    ],
+    "Frida - Green - P2": [
+     "801D4200:pair",
+     "801D63A4:pair",
+     "801D7028:pair",
+     "801D709C:pair",
+     "801D7118:pair",
+     "801D7164:pair",
+     "801D71DC:pair",
+     "801D725C:pair"
+    ],
+    "Frida - Blue - P1": [
+     "801CCBAC:pair",
+     "801CED50:pair",
+     "801CF9D4:pair",
+     "801CFA48:pair",
+     "801CFAC4:pair",
+     "801CFB10:pair",
+     "801CFB88:pair",
+     "801CFC08:pair"
+    ],
+    "Frida - Blue - P2": [
+     "801D4200:pair",
+     "801D63A4:pair",
+     "801D7028:pair",
+     "801D709C:pair",
+     "801D7118:pair",
+     "801D7164:pair",
+     "801D71DC:pair",
+     "801D725C:pair"
+    ],
+    "Capoeira - Costume 1 - P1": [
+     "801CEBB8:pair",
+     "801CECEC:pair"
+    ],
+    "Capoeira - Costume 1 - P2": [
+     "801D620C:pair",
+     "801D6340:pair"
+    ],
+    "Comet - Costume 1 - P1": [
+     "801D0774:pair",
+     "801D07F4:pair",
+     "801D0840:pair",
+     "801D08BC:pair",
+     "801D093C:pair",
+     "801D0988:pair",
+     "801D0A08:pair",
+     "801D0AC8:pair"
+    ],
+    "Comet - Costume 1 - P2": [
+     "801D7DC8:pair",
+     "801D7E48:pair",
+     "801D7E94:pair",
+     "801D7F10:pair",
+     "801D7F90:pair",
+     "801D7FDC:pair",
+     "801D805C:pair",
+     "801D811C:pair"
+    ],
+    "Heat - Costume 1 - P1": [
+     "801CC6E8:pair",
+     "801CED50:pair",
+     "801CF910:pair",
+     "801CF988:pair",
+     "801CF9D4:pair",
+     "801CFA48:pair",
+     "801CFAC4:pair",
+     "801CFB10:pair",
+     "801CFB88:pair",
+     "801CFC08:pair"
+    ],
+    "Heat - Costume 1 - P2": [
+     "801D3D3C:pair",
+     "801D63A4:pair",
+     "801D6F64:pair",
+     "801D6FDC:pair",
+     "801D7028:pair",
+     "801D709C:pair",
+     "801D7118:pair",
+     "801D7164:pair",
+     "801D71DC:pair",
+     "801D725C:pair"
+    ],
+    "Hiro - Costume 1 - P1": [
+     "801CC924:pair",
+     "801CCE40:pair",
+     "801CD46C:pair",
+     "801CFD80:pair",
+     "801CFE04:pair",
+     "801CFE70:pair",
+     "801CFEF8:pair",
+     "801CFF7C:pair",
+     "801CFFE8:pair"
+    ],
+    "Hiro - Costume 1 - P2": [
+     "801D3F78:pair",
+     "801D4494:pair",
+     "801D4AC0:pair",
+     "801D73D4:pair",
+     "801D7458:pair",
+     "801D74C4:pair",
+     "801D754C:pair",
+     "801D75D0:pair",
+     "801D763C:pair"
+    ],
+    "Kelly - Costume 1 - P1": [
+     "801D0A70:pair",
+     "801D0AE4:pair",
+     "801D0B40:pair",
+     "801D0BB8:pair",
+     "801D0C30:pair",
+     "801D0C90:pair",
+     "801D0D10:pair",
+     "801D0DC0:pair"
+    ],
+    "Kelly - Costume 1 - P2": [
+     "801D80C4:pair",
+     "801D8138:pair",
+     "801D8194:pair",
+     "801D820C:pair",
+     "801D8284:pair",
+     "801D82E4:pair",
+     "801D8364:pair",
+     "801D8414:pair"
+    ],
+    "Kitty-N - Costume 1 - P1": [
+     "801CF5B8:pair",
+     "801CF62C:pair",
+     "801CF688:pair",
+     "801CF700:pair",
+     "801CF774:pair",
+     "801CF7D0:pair",
+     "801CF84C:pair",
+     "801CF8F8:pair"
+    ],
+    "Kitty-N - Costume 1 - P2": [
+     "801D63D4:pair",
+     "801D6448:pair",
+     "801D64A4:pair",
+     "801D651C:pair",
+     "801D6590:pair",
+     "801D65EC:pair",
+     "801D6668:pair",
+     "801D6714:pair"
+    ],
+    "Pander - Costume 1 - P1": [
+     "801CE7A4:pair",
+     "801CEB90:pair",
+     "801CED24:pair"
+    ],
+    "Pander - Costume 1 - P2": [
+     "801D5DF8:pair",
+     "801D61E4:pair",
+     "801D6378:pair"
+    ],
+    "Robo-Z Gold - Costume 1 - P1": [
+     "801CF780:pair"
+    ],
+    "Robo-Z Gold - Costume 1 - P2": [
+     "801D6DD4:pair"
+    ],
+    "Shorty - Costume 1 - P1": [
+     "801CDCA0:pair",
+     "801CEF6C:pair",
+     "801CEFE4:pair",
+     "801CF02C:pair",
+     "801CF0A8:pair",
+     "801CF120:pair",
+     "801CF168:pair",
+     "801CF1E8:pair",
+     "801CF294:pair",
+     "801CF344:pair",
+     "801CF3F4:pair",
+     "801CF470:pair"
+    ],
+    "Shorty - Costume 1 - P2": [
+     "801D52F4:pair",
+     "801D65C0:pair",
+     "801D6638:pair",
+     "801D6680:pair",
+     "801D66FC:pair",
+     "801D6774:pair",
+     "801D67BC:pair",
+     "801D683C:pair",
+     "801D68E8:pair",
+     "801D6998:pair",
+     "801D6A48:pair",
+     "801D6AC4:pair"
+    ],
+    "Strike - Costume 1 - P1": [
+     "801CE27C:pair",
+     "801CE32C:pair",
+     "801CE7D4:pair",
+     "801CE84C:pair"
+    ],
+    "Strike - Costume 1 - P2": [
+     "801D58D0:pair",
+     "801D5980:pair",
+     "801D5E28:pair",
+     "801D5EA0:pair"
+    ],
+    "Tsutomu - Costume 1 - P1": [
+     "801CF1E0:pair",
+     "801CF258:pair",
+     "801CF2A4:pair",
+     "801CF31C:pair",
+     "801CF394:pair"
+    ],
+    "Tsutomu - Costume 1 - P2": [
+     "801D642C:pair",
+     "801D64A4:pair",
+     "801D64F0:pair",
+     "801D6568:pair",
+     "801D65E0:pair"
+    ],
+    "Chichi and Sally - Costume 1 - P1": [
+     "801CEF98:pair"
+    ],
+    "Chichi and Sally - Costume 1 - P2": [
+     "801D65EC:pair"
+    ],
+    "Columbo - Costume 1 - P1": [
+     "801CD798:pair",
+     "801CD844:pair",
+     "801CD8F8:pair"
+    ],
+    "Columbo - Costume 1 - P2": [
+     "801D4DEC:pair",
+     "801D4E98:pair",
+     "801D4F4C:pair"
+    ],
+    "Hustle Kong - Costume 1 - P1": [
+     "801CEC9C:pair",
+     "801CED14:pair",
+     "801CED60:pair"
+    ],
+    "Hustle Kong - Costume 1 - P2": [
+     "801D62F0:pair",
+     "801D6368:pair",
+     "801D63B4:pair"
+    ],
+    "McLoad - Costume 1 - P1": [
+     "801CEEB4:pair",
+     "801CEF34:pair",
+     "801CEF7C:pair"
+    ],
+    "McLoad - Costume 1 - P2": [
+     "801D6508:pair",
+     "801D6588:pair",
+     "801D65D0:pair"
+    ],
+    "Michael Doi - Costume 1 - P1": [
+     "801CE110:pair",
+     "801CE184:pair",
+     "801CE1D0:pair",
+     "801CE248:pair",
+     "801CE2C0:pair"
+    ],
+    "Michael Doi - Costume 1 - P2": [
+     "801D5764:pair",
+     "801D57D8:pair",
+     "801D5824:pair",
+     "801D589C:pair",
+     "801D5914:pair"
+    ],
+    "Sushi Boy - Costume 1 - P1": [
+     "801CC670:pair",
+     "801D02F4:pair",
+     "801D0494:pair",
+     "801D050C:pair",
+     "801D056C:pair",
+     "801D05E8:pair",
+     "801D0660:pair"
+    ],
+    "Sushi Boy - Costume 1 - P2": [
+     "801D3CC4:pair",
+     "801D7948:pair",
+     "801D7AE8:pair",
+     "801D7B60:pair",
+     "801D7BC0:pair",
+     "801D7C3C:pair",
+     "801D7CB4:pair"
+    ],
+    "Capoeira - Costume 2 - P1": [
+     "801CEBB8:pair",
+     "801CECEC:pair"
+    ],
+    "Capoeira - Costume 2 - P2": [
+     "801D620C:pair",
+     "801D6340:pair"
+    ],
+    "Comet - Costume 2 - P1": [
+     "801D0774:pair",
+     "801D07F4:pair",
+     "801D0840:pair",
+     "801D08BC:pair",
+     "801D093C:pair",
+     "801D0988:pair",
+     "801D0A08:pair",
+     "801D0AC8:pair"
+    ],
+    "Comet - Costume 2 - P2": [
+     "801D7DC8:pair",
+     "801D7E48:pair",
+     "801D7E94:pair",
+     "801D7F10:pair",
+     "801D7F90:pair",
+     "801D7FDC:pair",
+     "801D805C:pair",
+     "801D811C:pair"
+    ],
+    "Heat - Costume 2 - P1": [
+     "801CC6E8:pair",
+     "801CED50:pair",
+     "801CF910:pair",
+     "801CF988:pair",
+     "801CF9D4:pair",
+     "801CFA48:pair",
+     "801CFAC4:pair",
+     "801CFB10:pair",
+     "801CFB88:pair",
+     "801CFC08:pair"
+    ],
+    "Heat - Costume 2 - P2": [
+     "801D3D3C:pair",
+     "801D63A4:pair",
+     "801D6F64:pair",
+     "801D6FDC:pair",
+     "801D7028:pair",
+     "801D709C:pair",
+     "801D7118:pair",
+     "801D7164:pair",
+     "801D71DC:pair",
+     "801D725C:pair"
+    ],
+    "Hiro - Costume 2 - P1": [
+     "801CC924:pair",
+     "801CCE40:pair",
+     "801CD46C:pair",
+     "801CFD80:pair",
+     "801CFE04:pair",
+     "801CFE70:pair",
+     "801CFEF8:pair",
+     "801CFF7C:pair",
+     "801CFFE8:pair"
+    ],
+    "Hiro - Costume 2 - P2": [
+     "801D3F78:pair",
+     "801D4494:pair",
+     "801D4AC0:pair",
+     "801D73D4:pair",
+     "801D7458:pair",
+     "801D74C4:pair",
+     "801D754C:pair",
+     "801D75D0:pair",
+     "801D763C:pair"
+    ],
+    "Kelly - Costume 2 - P1": [
+     "801D0A70:pair",
+     "801D0AE4:pair",
+     "801D0B40:pair",
+     "801D0BB8:pair",
+     "801D0C30:pair",
+     "801D0C90:pair",
+     "801D0D10:pair",
+     "801D0DC0:pair"
+    ],
+    "Kelly - Costume 2 - P2": [
+     "801D80C4:pair",
+     "801D8138:pair",
+     "801D8194:pair",
+     "801D820C:pair",
+     "801D8284:pair",
+     "801D82E4:pair",
+     "801D8364:pair",
+     "801D8414:pair"
+    ],
+    "Kitty-N - Costume 2 - P1": [
+     "801CF5B8:pair",
+     "801CF62C:pair",
+     "801CF688:pair",
+     "801CF700:pair",
+     "801CF774:pair",
+     "801CF7D0:pair",
+     "801CF84C:pair",
+     "801CF8F8:pair"
+    ],
+    "Kitty-N - Costume 2 - P2": [
+     "801D63D4:pair",
+     "801D6448:pair",
+     "801D64A4:pair",
+     "801D651C:pair",
+     "801D6590:pair",
+     "801D65EC:pair",
+     "801D6668:pair",
+     "801D6714:pair"
+    ],
+    "Pander - Costume 2 - P1": [
+     "801CE7A4:pair",
+     "801CEB90:pair",
+     "801CED24:pair"
+    ],
+    "Pander - Costume 2 - P2": [
+     "801D5DF8:pair",
+     "801D61E4:pair",
+     "801D6378:pair"
+    ],
+    "Robo-Z Gold - Costume 2 - P1": [
+     "801CF780:pair"
+    ],
+    "Robo-Z Gold - Costume 2 - P2": [
+     "801D6DD4:pair"
+    ],
+    "Shorty - Costume 2 - P1": [
+     "801CDCA0:pair",
+     "801CEF6C:pair",
+     "801CEFE4:pair",
+     "801CF02C:pair",
+     "801CF0A8:pair",
+     "801CF120:pair",
+     "801CF168:pair",
+     "801CF1E8:pair",
+     "801CF294:pair",
+     "801CF344:pair",
+     "801CF3F4:pair",
+     "801CF470:pair"
+    ],
+    "Shorty - Costume 2 - P2": [
+     "801D52F4:pair",
+     "801D65C0:pair",
+     "801D6638:pair",
+     "801D6680:pair",
+     "801D66FC:pair",
+     "801D6774:pair",
+     "801D67BC:pair",
+     "801D683C:pair",
+     "801D68E8:pair",
+     "801D6998:pair",
+     "801D6A48:pair",
+     "801D6AC4:pair"
+    ],
+    "Strike - Costume 2 - P1": [
+     "801CE27C:pair",
+     "801CE32C:pair",
+     "801CE7D4:pair",
+     "801CE84C:pair"
+    ],
+    "Strike - Costume 2 - P2": [
+     "801D58D0:pair",
+     "801D5980:pair",
+     "801D5E28:pair",
+     "801D5EA0:pair"
+    ],
+    "Tsutomu - Costume 2 - P1": [
+     "801CF1E0:pair",
+     "801CF258:pair",
+     "801CF2A4:pair",
+     "801CF31C:pair",
+     "801CF394:pair"
+    ],
+    "Tsutomu - Costume 2 - P2": [
+     "801D642C:pair",
+     "801D64A4:pair",
+     "801D64F0:pair",
+     "801D6568:pair",
+     "801D65E0:pair"
+    ],
+    "Chichi and Sally - Costume 2 - P1": [
+     "801CEF98:pair"
+    ],
+    "Chichi and Sally - Costume 2 - P2": [
+     "801D65EC:pair"
+    ],
+    "Columbo - Costume 2 - P1": [
+     "801CD798:pair",
+     "801CD844:pair",
+     "801CD8F8:pair"
+    ],
+    "Columbo - Costume 2 - P2": [
+     "801D4DEC:pair",
+     "801D4E98:pair",
+     "801D4F4C:pair"
+    ],
+    "Hustle Kong - Costume 2 - P1": [
+     "801CEC9C:pair",
+     "801CED14:pair",
+     "801CED60:pair"
+    ],
+    "Hustle Kong - Costume 2 - P2": [
+     "801D62F0:pair",
+     "801D6368:pair",
+     "801D63B4:pair"
+    ],
+    "McLoad - Costume 2 - P1": [
+     "801CEEB4:pair",
+     "801CEF34:pair",
+     "801CEF7C:pair"
+    ],
+    "McLoad - Costume 2 - P2": [
+     "801D6508:pair",
+     "801D6588:pair",
+     "801D65D0:pair"
+    ],
+    "Michael Doi - Costume 2 - P1": [
+     "801CE110:pair",
+     "801CE184:pair",
+     "801CE1D0:pair",
+     "801CE248:pair",
+     "801CE2C0:pair"
+    ],
+    "Michael Doi - Costume 2 - P2": [
+     "801D5764:pair",
+     "801D57D8:pair",
+     "801D5824:pair",
+     "801D589C:pair",
+     "801D5914:pair"
+    ],
+    "Sushi Boy - Costume 2 - P1": [
+     "801CC670:pair",
+     "801D02F4:pair",
+     "801D0494:pair",
+     "801D050C:pair",
+     "801D056C:pair",
+     "801D05E8:pair",
+     "801D0660:pair"
+    ],
+    "Sushi Boy - Costume 2 - P2": [
+     "801D3CC4:pair",
+     "801D7948:pair",
+     "801D7AE8:pair",
+     "801D7B60:pair",
+     "801D7BC0:pair",
+     "801D7C3C:pair",
+     "801D7CB4:pair"
+    ],
+    "Bi-O Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Capoeira Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Comet Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Heat Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Hiro Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Kelly Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Kitty-N Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Pander Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Robo-Z Gold Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Shorty Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Strike Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Tsutomu Ending Host": [
+     "801D5614:pair",
+     "801D5688:pair",
+     "801D56E4:pair",
+     "801D5744:pair",
+     "801D57B8:pair",
+     "801D5818:pair",
+     "801D5874:pair",
+     "801D58D4:pair",
+     "801D5934:pair",
+     "801D5990:pair",
+     "801D59F0:pair",
+     "801D5A68:pair",
+     "801D5AE0:pair",
+     "801D5B5C:pair",
+     "801D5BC0:pair",
+     "801D5C0C:pair",
+     "801D5C6C:pair"
+    ],
+    "Hamm - P1": [
+     "801CED50:pair",
+     "801CF988:pair",
+     "801CF9D4:pair",
+     "801CFA48:pair",
+     "801CFAC4:pair",
+     "801CFB10:pair",
+     "801CFB88:pair",
+     "801CFC08:pair"
+    ],
+    "Hamm - P2": [
+     "801D63A4:pair",
+     "801D6FDC:pair",
+     "801D7028:pair",
+     "801D709C:pair",
+     "801D7118:pair",
+     "801D7164:pair",
+     "801D71DC:pair",
+     "801D725C:pair"
+    ],
+    "Hamm - Alt - P1": [
+     "801CED50:pair",
+     "801CF988:pair",
+     "801CF9D4:pair",
+     "801CFA48:pair",
+     "801CFAC4:pair",
+     "801CFB10:pair",
+     "801CFB88:pair",
+     "801CFC08:pair"
+    ],
+    "Hamm - Alt - P2": [
+     "801D63A4:pair",
+     "801D6FDC:pair",
+     "801D7028:pair",
+     "801D709C:pair",
+     "801D7118:pair",
+     "801D7164:pair",
+     "801D71DC:pair",
+     "801D725C:pair"
+    ]
+   },
+   "reader_count": 640
+  },
+  {
+   "where": "exe",
+   "address": "80054964",
+   "size": 152,
+   "layout": "[2][19] fnptr",
+   "what": "char-overlay init handler",
+   "readers": {
+    "Main Executable": [
+     "80030920:pair",
+     "80030C1C:pair"
+    ]
+   },
+   "reader_count": 2
+  },
+  {
+   "where": "exe",
+   "address": "800549FC",
+   "size": 152,
+   "layout": "[2][19] fnptr",
+   "what": "char-overlay set-up handlers",
+   "readers": {
+    "Main Executable": [
+     "80030F9C:pair",
+     "80031040:pair",
+     "80031380:pair",
+     "80031EB8:pair"
+    ]
+   },
+   "reader_count": 4
+  },
+  {
+   "where": "exe",
+   "address": "800565DC",
+   "size": 152,
+   "layout": "[2][19] fnptr",
+   "what": "event handler",
+   "readers": {
+    "Main Executable": [
+     "80030628:pair",
+     "80030668:pair"
+    ]
+   },
+   "reader_count": 2
+  },
+  {
+   "where": "exe",
+   "address": "80056674",
+   "size": 144,
+   "layout": "[18][2] fnptr",
+   "what": "char-overlay handler C",
+   "readers": {
+    "Main Executable": [
+     "800306BC:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80056704",
+   "size": 72,
+   "layout": "[18][2] u16 BUST2 entry (15-50)",
+   "what": "per-char anim/dance block",
+   "readers": {
+    "Main Executable": [
+     "8003144C:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80056778",
+   "size": 144,
+   "layout": "[2 cost][2 side][18] u16 (87-122/159-194)",
+   "what": "char overlay+textures entry",
+   "readers": {},
+   "reader_count": 0
+  },
+  {
+   "where": "exe",
+   "address": "80056808",
+   "size": 72,
+   "layout": "[2][18] u16",
+   "what": "ending host block per winner",
+   "readers": {
+    "Main Executable": [
+     "8003406C:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80056850",
+   "size": 144,
+   "layout": "[2 cost][2 side][18] u16 (123-158/195-230)",
+   "what": "model+anim entry",
+   "readers": {},
+   "reader_count": 0
+  },
+  {
+   "where": "exe",
+   "address": "800568E0",
+   "size": 48,
+   "layout": "[2][12] u16",
+   "what": "ending host model per winner (clamped)",
+   "readers": {
+    "Main Executable": [
+     "800343AC:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80056910",
+   "size": 72,
+   "layout": "[2][18] u16",
+   "what": "ending props per winner",
+   "readers": {
+    "Main Executable": [
+     "80034280:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80056958",
+   "size": 26,
+   "layout": "[13] u16 stage->entry",
+   "what": "stage BUST2 entry",
+   "readers": {
+    "Main Executable": [
+     "800341B4:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe",
+   "address": "80056990",
+   "size": 72,
+   "layout": "[2 side][18] u16 (51-86)",
+   "what": "loading-screen portraits",
+   "readers": {
+    "Main Executable": [
+     "80033390:pair",
+     "80033400:pair"
+    ]
+   },
+   "reader_count": 2
+  },
+  {
+   "where": "exe",
+   "address": "80056B2C",
+   "size": 72,
+   "layout": "[18][2] u16 SFX (0x3000+0x10*n)",
+   "what": "loading-screen name voice",
+   "readers": {
+    "Main Executable": [
+     "80034E04:pair",
+     "80034EBC:pair"
+    ]
+   },
+   "reader_count": 2
+  },
+  {
+   "where": "o3",
+   "address": "80099900",
+   "size": 72,
+   "layout": "[18] ptr",
+   "what": "ending per-char",
+   "readers": {
+    "Stage Play": [
+     "80092890:pair",
+     "80092A60:pair"
+    ]
+   },
+   "reader_count": 2
+  },
+  {
+   "where": "o3",
+   "address": "80099BDC",
+   "size": 72,
+   "layout": "[18] ptr",
+   "what": "ending per-char",
+   "readers": {
+    "Stage Play": [
+     "80091E9C:pair",
+     "80099C08:word",
+     "80099C0C:word",
+     "80099C10:word",
+     "80099C14:word",
+     "80099C18:word",
+     "80099C1C:word",
+     "80099C20:word"
+    ]
+   },
+   "reader_count": 8
+  },
+  {
+   "where": "o3",
+   "address": "8009A1A0",
+   "size": 72,
+   "layout": "[18] ptr",
+   "what": "ending per-char",
+   "readers": {
+    "Stage Play": [
+     "800934A0:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "o3",
+   "address": "8009A1F0",
+   "size": 288,
+   "layout": "[18][16]",
+   "what": "ending timings",
+   "readers": {
+    "Stage Play": [
+     "80094FD8:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "o3",
+   "address": "80099EAC",
+   "size": 720,
+   "layout": "[10][18] ptr",
+   "what": "ending scripts",
+   "readers": {},
+   "reader_count": 0
+  },
+  {
+   "where": "exe(CE)",
+   "address": "8002ECA8",
+   "size": 72,
+   "layout": "[18] fnptr",
+   "what": "ending per-frame effects",
+   "readers": {},
+   "reader_count": 0
+  },
+  {
+   "where": "o4",
+   "address": "8009EB20",
+   "size": 216,
+   "layout": "[2 cost][18][6]",
+   "what": "per-char record (result screen)",
+   "readers": {
+    "Game Flow": [
+     "80093E00:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "o4",
+   "address": "8009EC70",
+   "size": 4,
+   "layout": "[4] u8 / [12] u8",
+   "what": "node-9 secret per route / per base char",
+   "readers": {
+    "Game Flow": [
+     "800969AC:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "o5",
+   "address": "800960D0",
+   "size": 40,
+   "layout": "[5 rows][4 cols] s16 (id+1; 0=empty)",
+   "what": "char-select grid; empty cells (0",
+   "readers": {},
+   "reader_count": 0
+  },
+  {
+   "where": "o5",
+   "address": "800960F8",
+   "size": 13,
+   "layout": "[13] u8",
+   "what": "VS stage-select order (12 stages + RANDOM)",
+   "readers": {
+    "Character Select": [
+     "80090450:pair",
+     "800910D4:pair",
+     "80091170:pair",
+     "80091280:pair",
+     "80091424:pair",
+     "8009153C:pair",
+     "80091610:pair"
+    ]
+   },
+   "reader_count": 7
+  },
+  {
+   "where": "o5",
+   "address": "80096118",
+   "size": 72,
+   "layout": "[18] 4-byte",
+   "what": "per-char colour",
+   "readers": {},
+   "reader_count": 0
+  },
+  {
+   "where": "o5",
+   "address": "80096160",
+   "size": 912,
+   "layout": "[19] TIM desc 0x30",
+   "what": "select-screen per-char image desc",
+   "readers": {
+    "Character Select": [
+     "800928D4:pair",
+     "80096DF4:pair",
+     "80096DFC:pair"
+    ]
+   },
+   "reader_count": 3
+  },
+  {
+   "where": "o5",
+   "address": "80096A30",
+   "size": 72,
+   "layout": "[18] {u,v,w,h}",
+   "what": "grid icon UVs",
+   "readers": {},
+   "reader_count": 0
+  },
+  {
+   "where": "o5",
+   "address": "80096A94",
+   "size": 18,
+   "layout": "[18] u8",
+   "what": "VS stage index -> FB56",
+   "readers": {},
+   "reader_count": 0
+  },
+  {
+   "where": "o5",
+   "address": "80096AA8",
+   "size": 72,
+   "layout": "[18] u32",
+   "what": "same-dancer group (auto costume swap)",
+   "readers": {
+    "Character Select": [
+     "800919F0:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "o5",
+   "address": "80096B00",
+   "size": 144,
+   "layout": "[18] 8-byte",
+   "what": "name-label sprite UV",
+   "readers": {},
+   "reader_count": 0
+  },
+  {
+   "where": "o5",
+   "address": "80096B90",
+   "size": 52,
+   "layout": "[13] char*",
+   "what": "stage names (HEAT..ROBO-Z GOLD RANDOM)",
+   "readers": {},
+   "reader_count": 0
+  },
+  {
+   "where": "o5",
+   "address": "80096BC4",
+   "size": 216,
+   "layout": "[18] 12-byte profile",
+   "what": "profile: sex age height weight B W H",
+   "readers": {},
+   "reader_count": 0
+  },
+  {
+   "where": "o5",
+   "address": "80096CF8",
+   "size": 504,
+   "layout": "[18] icon objects x0x1C (BSS)",
+   "what": "runtime grid objects (links +0x14..+0x17)",
+   "readers": {
+    "Character Select": [
+     "8009553C:pair"
+    ]
+   },
+   "reader_count": 1
+  },
+  {
+   "where": "exe(CE)",
+   "address": "8003B8BC",
+   "size": 288,
+   "layout": "[4 cost][2 side][18] u16",
+   "what": "model+anim entry (relocated 80056850, 4 costumes)",
+   "readers": {
+    "Main Executable": [
+     "800342A4:pair",
+     "800343C4:pair"
+    ]
+   },
+   "reader_count": 2
+  }
+ ],
+ "multiplies": {
+  "Main Executable": [
+   "80011B6C..80011B90 x9",
+   "80011B8C..80011B94 x36",
+   "80011C48..80011C50 x36",
+   "80011D08..80011D28 x9",
+   "80011F14..80011F1C x36",
+   "80015144..8001514C x36",
+   "80015154..80015160 x18",
+   "8001E104..8001E108 x9",
+   "80027B70..80027B80 x152",
+   "80027DC4..80027DD4 x152",
+   "80027E04..80027E14 x152",
+   "80027E78..80027E88 x152",
+   "80027E9C..80027EAC x152",
+   "80027EF8..80027F08 x152",
+   "80027F1C..80027F2C x152",
+   "8002C080..8002C090 x19",
+   "8002C73C..8002C748 x19",
+   "8002D65C..8002D66C x152",
+   "80030630..80030640 x76",
+   "80030678..80030684 x19",
+   "800306D0..800306D8 x72",
+   "80030924..80030930 x19",
+   "800321B4..800321C0 x19",
+   "80033F94..80033F9C x72",
+   "800340C8..800340D0 x72",
+   "8003426C..80034274 x36",
+   "80034294..8003429C x72",
+   "800343DC..800343E4 x72"
+  ],
+  "Stage Play": [
+   "80093C60..80093C70 x152",
+   "80093F40..80093F50 x76",
+   "80093F54..80093F64 x152",
+   "80093F90..80093FA0 x152",
+   "80093FA4..80093FB4 x76",
+   "80094084..80094094 x76",
+   "80094098..800940A8 x152",
+   "800940E8..80094100 x152",
+   "80094104..80094114 x76"
+  ],
+  "Game Flow": [
+   "8008F970..8008F980 x76",
+   "8008F9C4..8008F9D4 x76",
+   "8008FAB0..8008FAC0 x76",
+   "8008FB6C..8008FB7C x76",
+   "8008FCD0..8008FCE0 x76",
+   "800909E0..800909F0 x76",
+   "80092118..80092128 x76",
+   "80093DE8..80093DF4 x19",
+   "80095988..80095990 x36",
+   "800980C8..800980D0 x36",
+   "800983B4..800983BC x36",
+   "80098540..80098548 x36",
+   "8009AC10..8009AC18 x36",
+   "8009B1B8..8009B1C0 x36",
+   "8009D008..8009D010 x36",
+   "8009D334..8009D344 x152",
+   "8009D364..8009D374 x152",
+   "8009E4E4..8009E4F4 x152",
+   "8009E528..8009E538 x152",
+   "8009E6C4..8009E6CC x36",
+   "8009E708..8009E710 x36",
+   "8009E72C..8009E734 x36"
+  ],
+  "Mode 1": [
+   "80090964..80090974 x152",
+   "80090AE4..80090AF4 x152",
+   "80090B3C..80090B4C x152",
+   "80090B88..80090B98 x152"
+  ],
+  "Frida - Green - P1": [
+   "801CED9C..801CEDAC x76",
+   "801CF9D8..801CF9E8 x76",
+   "801CFA4C..801CFA5C x76",
+   "801CFAC8..801CFAD8 x76",
+   "801CFB14..801CFB24 x76",
+   "801CFB8C..801CFB9C x76",
+   "801CFC0C..801CFC1C x76"
+  ],
+  "Frida - Green - P2": [
+   "801D63F0..801D6400 x76",
+   "801D702C..801D703C x76",
+   "801D70A0..801D70B0 x76",
+   "801D711C..801D712C x76",
+   "801D7168..801D7178 x76",
+   "801D71E0..801D71F0 x76",
+   "801D7260..801D7270 x76"
+  ],
+  "Frida - Stage": [
+   "801DC564..801DC56C x36",
+   "801DC578..801DC584 x18",
+   "801E2834..801E283C x72"
+  ],
+  "Frida - Blue - P1": [
+   "801CED9C..801CEDAC x76",
+   "801CF9D8..801CF9E8 x76",
+   "801CFA4C..801CFA5C x76",
+   "801CFAC8..801CFAD8 x76",
+   "801CFB14..801CFB24 x76",
+   "801CFB8C..801CFB9C x76",
+   "801CFC0C..801CFC1C x76"
+  ],
+  "Frida - Blue - P2": [
+   "801D63F0..801D6400 x76",
+   "801D702C..801D703C x76",
+   "801D70A0..801D70B0 x76",
+   "801D711C..801D712C x76",
+   "801D7168..801D7178 x76",
+   "801D71E0..801D71F0 x76",
+   "801D7260..801D7270 x76"
+  ],
+  "Bi-O - Costume 1 - P1": [
+   "801CE044..801CE048 x9"
+  ],
+  "Bi-O - Costume 1 - P2": [
+   "801D4B10..801D4B14 x9"
+  ],
+  "Capoeira - Costume 1 - P1": [
+   "801CE974..801CE980 x19",
+   "801CEBBC..801CEBCC x76",
+   "801CECF0..801CED00 x76"
+  ],
+  "Capoeira - Costume 1 - P2": [
+   "801D5FC8..801D5FD4 x19",
+   "801D6210..801D6220 x76",
+   "801D6344..801D6354 x76"
+  ],
+  "Comet - Costume 1 - P1": [
+   "801D0778..801D0788 x76",
+   "801D07F8..801D0808 x76",
+   "801D0844..801D0854 x76",
+   "801D08C0..801D08D0 x76",
+   "801D0940..801D0950 x76",
+   "801D098C..801D099C x76",
+   "801D0A0C..801D0A1C x76",
+   "801D0ACC..801D0ADC x76"
+  ],
+  "Comet - Costume 1 - P2": [
+   "801D7DCC..801D7DDC x76",
+   "801D7E4C..801D7E5C x76",
+   "801D7E98..801D7EA8 x76",
+   "801D7F14..801D7F24 x76",
+   "801D7F94..801D7FA4 x76",
+   "801D7FE0..801D7FF0 x76",
+   "801D8060..801D8070 x76",
+   "801D8120..801D8130 x76"
+  ],
+  "Heat - Costume 1 - P1": [
+   "801CC6EC..801CC6FC x76",
+   "801CED9C..801CEDAC x76",
+   "801CF914..801CF924 x76",
+   "801CF98C..801CF99C x76",
+   "801CF9D8..801CF9E8 x76",
+   "801CFA4C..801CFA5C x76",
+   "801CFAC8..801CFAD8 x76",
+   "801CFB14..801CFB24 x76",
+   "801CFB8C..801CFB9C x76",
+   "801CFC0C..801CFC1C x76"
+  ],
+  "Heat - Costume 1 - P2": [
+   "801D3D40..801D3D50 x76",
+   "801D63F0..801D6400 x76",
+   "801D6F68..801D6F78 x76",
+   "801D6FE0..801D6FF0 x76",
+   "801D702C..801D703C x76",
+   "801D70A0..801D70B0 x76",
+   "801D711C..801D712C x76",
+   "801D7168..801D7178 x76",
+   "801D71E0..801D71F0 x76",
+   "801D7260..801D7270 x76"
+  ],
+  "Hiro - Costume 1 - P1": [
+   "801CC928..801CC938 x76",
+   "801CCB58..801CCB78 x72",
+   "801CCE74..801CCE84 x76",
+   "801CD31C..801CD328 x19",
+   "801CD470..801CD480 x76",
+   "801CFD84..801CFD94 x76",
+   "801CFE08..801CFE18 x76",
+   "801CFE74..801CFE84 x76",
+   "801CFEFC..801CFF0C x76",
+   "801CFF80..801CFF90 x76",
+   "801CFFEC..801CFFFC x76"
+  ],
+  "Hiro - Costume 1 - P2": [
+   "801D3F7C..801D3F8C x76",
+   "801D41AC..801D41CC x72",
+   "801D44C8..801D44D8 x76",
+   "801D4970..801D497C x19",
+   "801D4AC4..801D4AD4 x76",
+   "801D73D8..801D73E8 x76",
+   "801D745C..801D746C x76",
+   "801D74C8..801D74D8 x76",
+   "801D7550..801D7560 x76",
+   "801D75D4..801D75E4 x76",
+   "801D7640..801D7650 x76"
+  ],
+  "Kelly - Costume 1 - P1": [
+   "801CE2B8..801CE2C0 x72",
+   "801CE7CC..801CE7D4 x72",
+   "801D0A74..801D0A84 x76",
+   "801D0AE8..801D0AF8 x76",
+   "801D0B44..801D0B54 x76",
+   "801D0BBC..801D0BCC x76",
+   "801D0C34..801D0C44 x76",
+   "801D0C94..801D0CA4 x76",
+   "801D0D14..801D0D24 x76",
+   "801D0DC4..801D0DD4 x76"
+  ],
+  "Kelly - Costume 1 - P2": [
+   "801D590C..801D5914 x72",
+   "801D5E20..801D5E28 x72",
+   "801D80C8..801D80D8 x76",
+   "801D813C..801D814C x76",
+   "801D8198..801D81A8 x76",
+   "801D8210..801D8220 x76",
+   "801D8288..801D8298 x76",
+   "801D82E8..801D82F8 x76",
+   "801D8368..801D8378 x76",
+   "801D8418..801D8428 x76"
+  ],
+  "Kitty-N - Costume 1 - P1": [
+   "801CE5F8..801CE608 x152",
+   "801CF5BC..801CF5CC x76",
+   "801CF630..801CF640 x76",
+   "801CF68C..801CF69C x76",
+   "801CF704..801CF714 x76",
+   "801CF778..801CF788 x76",
+   "801CF7D4..801CF7E4 x76",
+   "801CF850..801CF860 x76",
+   "801CF8FC..801CF90C x76"
+  ],
+  "Kitty-N - Costume 1 - P2": [
+   "801D5414..801D5424 x152",
+   "801D63D8..801D63E8 x76",
+   "801D644C..801D645C x76",
+   "801D64A8..801D64B8 x76",
+   "801D6520..801D6530 x76",
+   "801D6594..801D65A4 x76",
+   "801D65F0..801D6600 x76",
+   "801D666C..801D667C x76",
+   "801D6718..801D6728 x76"
+  ],
+  "Pander - Costume 1 - P1": [
+   "801CE7B8..801CE7C8 x76",
+   "801CEBB0..801CEBC0 x76",
+   "801CED28..801CED38 x76"
+  ],
+  "Pander - Costume 1 - P2": [
+   "801D5E0C..801D5E1C x76",
+   "801D6204..801D6214 x76",
+   "801D637C..801D638C x76"
+  ],
+  "Robo-Z Gold - Costume 1 - P1": [
+   "801CF784..801CF794 x76",
+   "801D067C..801D068C x152"
+  ],
+  "Robo-Z Gold - Costume 1 - P2": [
+   "801D6DD8..801D6DE8 x76",
+   "801D7CD0..801D7CE0 x152"
+  ],
+  "Shorty - Costume 1 - P1": [
+   "801CDCA4..801CDCB4 x76",
+   "801CEF70..801CEF80 x76",
+   "801CEFE8..801CEFF8 x76",
+   "801CF030..801CF040 x76",
+   "801CF0AC..801CF0BC x76",
+   "801CF124..801CF134 x76",
+   "801CF16C..801CF17C x76",
+   "801CF1EC..801CF1FC x76",
+   "801CF298..801CF2A8 x76",
+   "801CF348..801CF358 x76",
+   "801CF3F8..801CF408 x76",
+   "801CF474..801CF484 x76"
+  ],
+  "Shorty - Costume 1 - P2": [
+   "801D52F8..801D5308 x76",
+   "801D65C4..801D65D4 x76",
+   "801D663C..801D664C x76",
+   "801D6684..801D6694 x76",
+   "801D6700..801D6710 x76",
+   "801D6778..801D6788 x76",
+   "801D67C0..801D67D0 x76",
+   "801D6840..801D6850 x76",
+   "801D68EC..801D68FC x76",
+   "801D699C..801D69AC x76",
+   "801D6A4C..801D6A5C x76",
+   "801D6AC8..801D6AD8 x76"
+  ],
+  "Strike - Costume 1 - P1": [
+   "801CE280..801CE290 x76",
+   "801CE330..801CE340 x76",
+   "801CE7D8..801CE7E8 x76",
+   "801CE850..801CE860 x76"
+  ],
+  "Strike - Costume 1 - P2": [
+   "801D58D4..801D58E4 x76",
+   "801D5984..801D5994 x76",
+   "801D5E2C..801D5E3C x76",
+   "801D5EA4..801D5EB4 x76"
+  ],
+  "Tsutomu - Costume 1 - P1": [
+   "801CCA0C..801CCA1C x76",
+   "801CE440..801CE464 x76",
+   "801CEB3C..801CEB4C x76",
+   "801CF1E4..801CF1F4 x76",
+   "801CF25C..801CF26C x76",
+   "801CF2A8..801CF2B8 x76",
+   "801CF320..801CF330 x76",
+   "801CF398..801CF3A8 x76"
+  ],
+  "Tsutomu - Costume 1 - P2": [
+   "801D3C58..801D3C68 x76",
+   "801D568C..801D56B0 x76",
+   "801D5D88..801D5D98 x76",
+   "801D6430..801D6440 x76",
+   "801D64A8..801D64B8 x76",
+   "801D64F4..801D6504 x76",
+   "801D656C..801D657C x76",
+   "801D65E4..801D65F4 x76"
+  ],
+  "Chichi and Sally - Costume 1 - P1": [
+   "801CE9B8..801CE9C4 x19",
+   "801CEFC4..801CEFD4 x76"
+  ],
+  "Chichi and Sally - Costume 1 - P2": [
+   "801D600C..801D6018 x19",
+   "801D6618..801D6628 x76"
+  ],
+  "Columbo - Costume 1 - P1": [
+   "801CD79C..801CD7AC x76",
+   "801CD848..801CD858 x76",
+   "801CD8FC..801CD90C x76"
+  ],
+  "Columbo - Costume 1 - P2": [
+   "801D4DF0..801D4E00 x76",
+   "801D4E9C..801D4EAC x76",
+   "801D4F50..801D4F60 x76"
+  ],
+  "Hustle Kong - Costume 1 - P1": [
+   "801CECA0..801CECB0 x76",
+   "801CED18..801CED28 x76",
+   "801CED64..801CED74 x76"
+  ],
+  "Hustle Kong - Costume 1 - P2": [
+   "801D62F4..801D6304 x76",
+   "801D636C..801D637C x76",
+   "801D63B8..801D63C8 x76"
+  ],
+  "McLoad - Costume 1 - P1": [
+   "801CE108..801CE110 x72",
+   "801CE640..801CE648 x72",
+   "801CEEB8..801CEEC8 x76",
+   "801CEF38..801CEF48 x76",
+   "801CEF80..801CEF90 x76"
+  ],
+  "McLoad - Costume 1 - P2": [
+   "801D575C..801D5764 x72",
+   "801D5C94..801D5C9C x72",
+   "801D650C..801D651C x76",
+   "801D658C..801D659C x76",
+   "801D65D4..801D65E4 x76"
+  ],
+  "Michael Doi - Costume 1 - P1": [
+   "801CD1D0..801CD1E0 x152",
+   "801CE114..801CE124 x76",
+   "801CE188..801CE198 x76",
+   "801CE1D4..801CE1E4 x76",
+   "801CE24C..801CE25C x76",
+   "801CE2C4..801CE2D4 x76"
+  ],
+  "Michael Doi - Costume 1 - P2": [
+   "801D4824..801D4834 x152",
+   "801D5768..801D5778 x76",
+   "801D57DC..801D57EC x76",
+   "801D5828..801D5838 x76",
+   "801D58A0..801D58B0 x76",
+   "801D5918..801D5928 x76"
+  ],
+  "Sushi Boy - Costume 1 - P1": [
+   "801CC6AC..801CC6BC x76",
+   "801D02F8..801D0308 x76",
+   "801D0498..801D04A8 x76",
+   "801D0510..801D0520 x76",
+   "801D0570..801D0580 x76",
+   "801D05EC..801D05FC x76",
+   "801D0664..801D0674 x76"
+  ],
+  "Sushi Boy - Costume 1 - P2": [
+   "801D3D00..801D3D10 x76",
+   "801D794C..801D795C x76",
+   "801D7AEC..801D7AFC x76",
+   "801D7B64..801D7B74 x76",
+   "801D7BC4..801D7BD4 x76",
+   "801D7C40..801D7C50 x76",
+   "801D7CB8..801D7CC8 x76"
+  ],
+  "Bi-O - Costume 2 - P1": [
+   "801CE044..801CE048 x9"
+  ],
+  "Bi-O - Costume 2 - P2": [
+   "801D4B10..801D4B14 x9"
+  ],
+  "Capoeira - Costume 2 - P1": [
+   "801CE974..801CE980 x19",
+   "801CEBBC..801CEBCC x76",
+   "801CECF0..801CED00 x76"
+  ],
+  "Capoeira - Costume 2 - P2": [
+   "801D5FC8..801D5FD4 x19",
+   "801D6210..801D6220 x76",
+   "801D6344..801D6354 x76"
+  ],
+  "Comet - Costume 2 - P1": [
+   "801D0778..801D0788 x76",
+   "801D07F8..801D0808 x76",
+   "801D0844..801D0854 x76",
+   "801D08C0..801D08D0 x76",
+   "801D0940..801D0950 x76",
+   "801D098C..801D099C x76",
+   "801D0A0C..801D0A1C x76",
+   "801D0ACC..801D0ADC x76"
+  ],
+  "Comet - Costume 2 - P2": [
+   "801D7DCC..801D7DDC x76",
+   "801D7E4C..801D7E5C x76",
+   "801D7E98..801D7EA8 x76",
+   "801D7F14..801D7F24 x76",
+   "801D7F94..801D7FA4 x76",
+   "801D7FE0..801D7FF0 x76",
+   "801D8060..801D8070 x76",
+   "801D8120..801D8130 x76"
+  ],
+  "Heat - Costume 2 - P1": [
+   "801CC6EC..801CC6FC x76",
+   "801CED9C..801CEDAC x76",
+   "801CF914..801CF924 x76",
+   "801CF98C..801CF99C x76",
+   "801CF9D8..801CF9E8 x76",
+   "801CFA4C..801CFA5C x76",
+   "801CFAC8..801CFAD8 x76",
+   "801CFB14..801CFB24 x76",
+   "801CFB8C..801CFB9C x76",
+   "801CFC0C..801CFC1C x76"
+  ],
+  "Heat - Costume 2 - P2": [
+   "801D3D40..801D3D50 x76",
+   "801D63F0..801D6400 x76",
+   "801D6F68..801D6F78 x76",
+   "801D6FE0..801D6FF0 x76",
+   "801D702C..801D703C x76",
+   "801D70A0..801D70B0 x76",
+   "801D711C..801D712C x76",
+   "801D7168..801D7178 x76",
+   "801D71E0..801D71F0 x76",
+   "801D7260..801D7270 x76"
+  ],
+  "Hiro - Costume 2 - P1": [
+   "801CC928..801CC938 x76",
+   "801CCB58..801CCB78 x72",
+   "801CCE74..801CCE84 x76",
+   "801CD31C..801CD328 x19",
+   "801CD470..801CD480 x76",
+   "801CFD84..801CFD94 x76",
+   "801CFE08..801CFE18 x76",
+   "801CFE74..801CFE84 x76",
+   "801CFEFC..801CFF0C x76",
+   "801CFF80..801CFF90 x76",
+   "801CFFEC..801CFFFC x76"
+  ],
+  "Hiro - Costume 2 - P2": [
+   "801D3F7C..801D3F8C x76",
+   "801D41AC..801D41CC x72",
+   "801D44C8..801D44D8 x76",
+   "801D4970..801D497C x19",
+   "801D4AC4..801D4AD4 x76",
+   "801D73D8..801D73E8 x76",
+   "801D745C..801D746C x76",
+   "801D74C8..801D74D8 x76",
+   "801D7550..801D7560 x76",
+   "801D75D4..801D75E4 x76",
+   "801D7640..801D7650 x76"
+  ],
+  "Kelly - Costume 2 - P1": [
+   "801CE2B8..801CE2C0 x72",
+   "801CE7CC..801CE7D4 x72",
+   "801D0A74..801D0A84 x76",
+   "801D0AE8..801D0AF8 x76",
+   "801D0B44..801D0B54 x76",
+   "801D0BBC..801D0BCC x76",
+   "801D0C34..801D0C44 x76",
+   "801D0C94..801D0CA4 x76",
+   "801D0D14..801D0D24 x76",
+   "801D0DC4..801D0DD4 x76"
+  ],
+  "Kelly - Costume 2 - P2": [
+   "801D590C..801D5914 x72",
+   "801D5E20..801D5E28 x72",
+   "801D80C8..801D80D8 x76",
+   "801D813C..801D814C x76",
+   "801D8198..801D81A8 x76",
+   "801D8210..801D8220 x76",
+   "801D8288..801D8298 x76",
+   "801D82E8..801D82F8 x76",
+   "801D8368..801D8378 x76",
+   "801D8418..801D8428 x76"
+  ],
+  "Kitty-N - Costume 2 - P1": [
+   "801CE5F8..801CE608 x152",
+   "801CF5BC..801CF5CC x76",
+   "801CF630..801CF640 x76",
+   "801CF68C..801CF69C x76",
+   "801CF704..801CF714 x76",
+   "801CF778..801CF788 x76",
+   "801CF7D4..801CF7E4 x76",
+   "801CF850..801CF860 x76",
+   "801CF8FC..801CF90C x76"
+  ],
+  "Kitty-N - Costume 2 - P2": [
+   "801D5414..801D5424 x152",
+   "801D63D8..801D63E8 x76",
+   "801D644C..801D645C x76",
+   "801D64A8..801D64B8 x76",
+   "801D6520..801D6530 x76",
+   "801D6594..801D65A4 x76",
+   "801D65F0..801D6600 x76",
+   "801D666C..801D667C x76",
+   "801D6718..801D6728 x76"
+  ],
+  "Pander - Costume 2 - P1": [
+   "801CE7B8..801CE7C8 x76",
+   "801CEBB0..801CEBC0 x76",
+   "801CED28..801CED38 x76"
+  ],
+  "Pander - Costume 2 - P2": [
+   "801D5E0C..801D5E1C x76",
+   "801D6204..801D6214 x76",
+   "801D637C..801D638C x76"
+  ],
+  "Robo-Z Gold - Costume 2 - P1": [
+   "801CF784..801CF794 x76",
+   "801D067C..801D068C x152"
+  ],
+  "Robo-Z Gold - Costume 2 - P2": [
+   "801D6DD8..801D6DE8 x76",
+   "801D7CD0..801D7CE0 x152"
+  ],
+  "Shorty - Costume 2 - P1": [
+   "801CDCA4..801CDCB4 x76",
+   "801CEF70..801CEF80 x76",
+   "801CEFE8..801CEFF8 x76",
+   "801CF030..801CF040 x76",
+   "801CF0AC..801CF0BC x76",
+   "801CF124..801CF134 x76",
+   "801CF16C..801CF17C x76",
+   "801CF1EC..801CF1FC x76",
+   "801CF298..801CF2A8 x76",
+   "801CF348..801CF358 x76",
+   "801CF3F8..801CF408 x76",
+   "801CF474..801CF484 x76"
+  ],
+  "Shorty - Costume 2 - P2": [
+   "801D52F8..801D5308 x76",
+   "801D65C4..801D65D4 x76",
+   "801D663C..801D664C x76",
+   "801D6684..801D6694 x76",
+   "801D6700..801D6710 x76",
+   "801D6778..801D6788 x76",
+   "801D67C0..801D67D0 x76",
+   "801D6840..801D6850 x76",
+   "801D68EC..801D68FC x76",
+   "801D699C..801D69AC x76",
+   "801D6A4C..801D6A5C x76",
+   "801D6AC8..801D6AD8 x76"
+  ],
+  "Strike - Costume 2 - P1": [
+   "801CE280..801CE290 x76",
+   "801CE330..801CE340 x76",
+   "801CE7D8..801CE7E8 x76",
+   "801CE850..801CE860 x76"
+  ],
+  "Strike - Costume 2 - P2": [
+   "801D58D4..801D58E4 x76",
+   "801D5984..801D5994 x76",
+   "801D5E2C..801D5E3C x76",
+   "801D5EA4..801D5EB4 x76"
+  ],
+  "Tsutomu - Costume 2 - P1": [
+   "801CCA0C..801CCA1C x76",
+   "801CE440..801CE464 x76",
+   "801CEB3C..801CEB4C x76",
+   "801CF1E4..801CF1F4 x76",
+   "801CF25C..801CF26C x76",
+   "801CF2A8..801CF2B8 x76",
+   "801CF320..801CF330 x76",
+   "801CF398..801CF3A8 x76"
+  ],
+  "Tsutomu - Costume 2 - P2": [
+   "801D3C58..801D3C68 x76",
+   "801D568C..801D56B0 x76",
+   "801D5D88..801D5D98 x76",
+   "801D6430..801D6440 x76",
+   "801D64A8..801D64B8 x76",
+   "801D64F4..801D6504 x76",
+   "801D656C..801D657C x76",
+   "801D65E4..801D65F4 x76"
+  ],
+  "Chichi and Sally - Costume 2 - P1": [
+   "801CE9B8..801CE9C4 x19",
+   "801CEFC4..801CEFD4 x76"
+  ],
+  "Chichi and Sally - Costume 2 - P2": [
+   "801D600C..801D6018 x19",
+   "801D6618..801D6628 x76"
+  ],
+  "Columbo - Costume 2 - P1": [
+   "801CD79C..801CD7AC x76",
+   "801CD848..801CD858 x76",
+   "801CD8FC..801CD90C x76"
+  ],
+  "Columbo - Costume 2 - P2": [
+   "801D4DF0..801D4E00 x76",
+   "801D4E9C..801D4EAC x76",
+   "801D4F50..801D4F60 x76"
+  ],
+  "Hustle Kong - Costume 2 - P1": [
+   "801CECA0..801CECB0 x76",
+   "801CED18..801CED28 x76",
+   "801CED64..801CED74 x76"
+  ],
+  "Hustle Kong - Costume 2 - P2": [
+   "801D62F4..801D6304 x76",
+   "801D636C..801D637C x76",
+   "801D63B8..801D63C8 x76"
+  ],
+  "McLoad - Costume 2 - P1": [
+   "801CE108..801CE110 x72",
+   "801CE640..801CE648 x72",
+   "801CEEB8..801CEEC8 x76",
+   "801CEF38..801CEF48 x76",
+   "801CEF80..801CEF90 x76"
+  ],
+  "McLoad - Costume 2 - P2": [
+   "801D575C..801D5764 x72",
+   "801D5C94..801D5C9C x72",
+   "801D650C..801D651C x76",
+   "801D658C..801D659C x76",
+   "801D65D4..801D65E4 x76"
+  ],
+  "Michael Doi - Costume 2 - P1": [
+   "801CD1D0..801CD1E0 x152",
+   "801CE114..801CE124 x76",
+   "801CE188..801CE198 x76",
+   "801CE1D4..801CE1E4 x76",
+   "801CE24C..801CE25C x76",
+   "801CE2C4..801CE2D4 x76"
+  ],
+  "Michael Doi - Costume 2 - P2": [
+   "801D4824..801D4834 x152",
+   "801D5768..801D5778 x76",
+   "801D57DC..801D57EC x76",
+   "801D5828..801D5838 x76",
+   "801D58A0..801D58B0 x76",
+   "801D5918..801D5928 x76"
+  ],
+  "Sushi Boy - Costume 2 - P1": [
+   "801CC6AC..801CC6BC x76",
+   "801D02F8..801D0308 x76",
+   "801D0498..801D04A8 x76",
+   "801D0510..801D0520 x76",
+   "801D0570..801D0580 x76",
+   "801D05EC..801D05FC x76",
+   "801D0664..801D0674 x76"
+  ],
+  "Sushi Boy - Costume 2 - P2": [
+   "801D3D00..801D3D10 x76",
+   "801D794C..801D795C x76",
+   "801D7AEC..801D7AFC x76",
+   "801D7B64..801D7B74 x76",
+   "801D7BC4..801D7BD4 x76",
+   "801D7C40..801D7C50 x76",
+   "801D7CB8..801D7CC8 x76"
+  ],
+  "Bi-O": [
+   "801DC83C..801DC840 x9"
+  ],
+  "Capoeira": [
+   "801E23B8..801E23C0 x36",
+   "801E242C..801E2430 x9",
+   "801E2498..801E249C x9",
+   "801E24AC..801E24B8 x72"
+  ],
+  "Comet": [
+   "801DBE04..801DBE0C x36",
+   "801DBE34..801DBE3C x36",
+   "801DBE98..801DBEA4 x36",
+   "801DBED0..801DBED8 x36"
+  ],
+  "Heat": [
+   "801DE698..801DE6A0 x36",
+   "801DED54..801DED70 x9",
+   "801DEF10..801DEF1C x9",
+   "801DEFB8..801DEFC0 x72",
+   "801DF0E0..801DF0F4 x9",
+   "801E0C70..801E0C78 x36",
+   "801E0FEC..801E0FF4 x72",
+   "801E473C..801E4740 x9"
+  ],
+  "Hiro": [
+   "801DC328..801DC330 x36",
+   "801DE7E4..801DE7E8 x9",
+   "801DE810..801DE81C x19",
+   "801DE9D8..801DE9DC x9",
+   "801DEA68..801DEA6C x9",
+   "801DEA94..801DEAA0 x19",
+   "801DEBD4..801DEBD8 x9",
+   "801DEFA4..801DEFAC x36",
+   "801E18E4..801E18EC x72"
+  ],
+  "Kitty-N": [
+   "801DD324..801DD328 x9",
+   "801DD340..801DD364 x72",
+   "801DD658..801DD65C x9",
+   "801DDA50..801DDA58 x18",
+   "801E1D28..801E1D48 x36",
+   "801E1F10..801E1F30 x36",
+   "801E209C..801E20BC x36"
+  ],
+  "Pander - Variant 1": [
+   "801E1770..801E1774 x9",
+   "801E1848..801E184C x9"
+  ],
+  "Pander - Variant 2": [
+   "801E1770..801E1774 x9",
+   "801E1848..801E184C x9"
+  ],
+  "Pander - Variant 3": [
+   "801E1770..801E1774 x9",
+   "801E1848..801E184C x9"
+  ],
+  "Robo-Z Gold": [
+   "801DF240..801DF244 x9",
+   "801DF604..801DF60C x18"
+  ],
+  "Shorty": [
+   "801DC124..801DC130 x144"
+  ],
+  "Strike": [
+   "801DCA84..801DCA98 x9",
+   "801DD2E4..801DD2E8 x9",
+   "801E0784..801E0788 x9"
+  ],
+  "Tsutomu": [
+   "801E0B40..801E0B48 x36"
+  ],
+  "Bi-O Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Capoeira Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Comet Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Heat Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Hiro Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Kelly Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Kitty-N Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Pander Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Robo-Z Gold Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Shorty Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Strike Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Tsutomu Ending Host": [
+   "801D4940..801D4948 x18",
+   "801D5618..801D5628 x76",
+   "801D568C..801D569C x76",
+   "801D56E8..801D56F8 x76",
+   "801D5748..801D5758 x76",
+   "801D57BC..801D57CC x76",
+   "801D581C..801D582C x76",
+   "801D5878..801D5888 x76",
+   "801D58D8..801D58E8 x76",
+   "801D5938..801D5948 x76",
+   "801D5994..801D59A4 x76",
+   "801D59F4..801D5A04 x76",
+   "801D5A6C..801D5A7C x76",
+   "801D5AE4..801D5AF4 x76",
+   "801D5B60..801D5B70 x76",
+   "801D5BC4..801D5BD4 x76",
+   "801D5C10..801D5C20 x76",
+   "801D5C70..801D5C80 x76"
+  ],
+  "Hamm - P1": [
+   "801CED9C..801CEDAC x76",
+   "801CF98C..801CF99C x76",
+   "801CF9D8..801CF9E8 x76",
+   "801CFA4C..801CFA5C x76",
+   "801CFAC8..801CFAD8 x76",
+   "801CFB14..801CFB24 x76",
+   "801CFB8C..801CFB9C x76",
+   "801CFC0C..801CFC1C x76"
+  ],
+  "Hamm - P2": [
+   "801D63F0..801D6400 x76",
+   "801D6FE0..801D6FF0 x76",
+   "801D702C..801D703C x76",
+   "801D70A0..801D70B0 x76",
+   "801D711C..801D712C x76",
+   "801D7168..801D7178 x76",
+   "801D71E0..801D71F0 x76",
+   "801D7260..801D7270 x76"
+  ],
+  "Hamm - Stage": [
+   "801DD044..801DD04C x36",
+   "801DD058..801DD064 x18",
+   "801E3A2C..801E3A34 x36",
+   "801E99E0..801E99E8 x36",
+   "801E99F4..801E9A00 x18"
+  ],
+  "Hamm - Alt - P1": [
+   "801CED9C..801CEDAC x76",
+   "801CF98C..801CF99C x76",
+   "801CF9D8..801CF9E8 x76",
+   "801CFA4C..801CFA5C x76",
+   "801CFAC8..801CFAD8 x76",
+   "801CFB14..801CFB24 x76",
+   "801CFB8C..801CFB9C x76",
+   "801CFC0C..801CFC1C x76"
+  ],
+  "Hamm - Alt - P2": [
+   "801D63F0..801D6400 x76",
+   "801D6FE0..801D6FF0 x76",
+   "801D702C..801D703C x76",
+   "801D70A0..801D70B0 x76",
+   "801D711C..801D712C x76",
+   "801D7168..801D7178 x76",
+   "801D71E0..801D71F0 x76",
+   "801D7260..801D7270 x76"
+  ]
+ },
+ "globals": {
+  "image_end": "8005E800",
+  "lowest": "8005E7F0",
+  "highest": "8008F6BC",
+  "distinct_targets": 515,
+  "unreferenced_gaps": [
+   {
+    "start": "80060FD0",
+    "next_ref": "80061B38",
+    "bytes": 2920
+   },
+   {
+    "start": "80061B38",
+    "next_ref": "80062794",
+    "bytes": 3164
+   },
+   {
+    "start": "80062E48",
+    "next_ref": "80065FAC",
+    "bytes": 12644
+   },
+   {
+    "start": "80066000",
+    "next_ref": "80066820",
+    "bytes": 2080
+   },
+   {
+    "start": "80066ADC",
+    "next_ref": "8006772A",
+    "bytes": 3150
+   },
+   {
+    "start": "8006772A",
+    "next_ref": "8006CACA",
+    "bytes": 21408
+   },
+   {
+    "start": "8006CACA",
+    "next_ref": "8006EE48",
+    "bytes": 9086
+   },
+   {
+    "start": "8006EFB0",
+    "next_ref": "8006F800",
+    "bytes": 2128
+   },
+   {
+    "start": "80070280",
+    "next_ref": "80072268",
+    "bytes": 8168
+   },
+   {
+    "start": "80072268",
+    "next_ref": "80072E10",
+    "bytes": 2984
+   },
+   {
+    "start": "80072E10",
+    "next_ref": "80077BE4",
+    "bytes": 19924
+   },
+   {
+    "start": "80077BE4",
+    "next_ref": "80079999",
+    "bytes": 7605
+   },
+   {
+    "start": "800799AE",
+    "next_ref": "8007FFF0",
+    "bytes": 26178
+   },
+   {
+    "start": "80080BA8",
+    "next_ref": "8008A1D8",
+    "bytes": 38448
+   },
+   {
+    "start": "8008A498",
+    "next_ref": "8008AC98",
+    "bytes": 2048
+   },
+   {
+    "start": "8008BD04",
+    "next_ref": "8008D2F8",
+    "bytes": 5620
+   },
+   {
+    "start": "8008D2F8",
+    "next_ref": "8008DAF8",
+    "bytes": 2048
+   },
+   {
+    "start": "8008DBC4",
+    "next_ref": "8008EFA8",
+    "bytes": 5092
+   }
+  ]
+ },
+ "exe_changes": {
+  "regions": 72,
+  "bytes": 6725,
+  "large_regions": [
+   "800187B0+476",
+   "8001F720+107",
+   "800240AC+119",
+   "8002D868+723",
+   "8002EC64+904",
+   "80038988+112",
+   "80038D34+88",
+   "80038E80+148",
+   "800396DC+112",
+   "8003ACCC+88",
+   "8003B8BC+288",
+   "8003DDEC+72",
+   "8003FA1C+72",
+   "800403E0+140",
+   "80041AD8+84",
+   "800448CC+384",
+   "80047DDC+108",
+   "8004819C+140",
+   "80048294+96",
+   "800483B0+96",
+   "80048CB0+784",
+   "8004A790+772",
+   "8004BBC8+324",
+   "80056706+69"
+  ]
+ }
+}

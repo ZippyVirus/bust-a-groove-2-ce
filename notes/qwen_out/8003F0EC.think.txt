@@ -1,0 +1,213 @@
+Let me analyze this MIPS function at 0x8003F0EC carefully.
+
+First, let me trace through the instructions:
+
+```
+8003F0EC  lui     v0, 0x8009          ; v0 = 0x80090000
+8003F0F0  lb      v0, -0x4b2c(v0)     ; v0 = *(char*)0x8008B4D4  (resolved)
+8003F0F4  addiu   sp, sp, -0x20       ; sp -= 0x20
+8003F0F8  sw      s0, 0x10(sp)        ; save s0
+8003F0FC  move    s0, zero            ; s0 = 0 (loop counter)
+8003F100  sw      ra, 0x1c(sp)        ; save ra
+8003F104  sw      s2, 0x18(sp)        ; save s2
+8003F108  blez    v0, 0x8003f184      ; if count <= 0, jump to epilogue
+8003F10C  sw      s1, 0x14(sp)        ; save s1 (in delay slot)
+8003F110  addiu   s2, zero, 0x1       ; s2 = 1
+8003F114  sll     v0, a0, 16          ; v0 = a0 << 16
+8003F118  sra     s1, v0, 16          ; s1 = a0 >> 16 (sign-extended upper 16 bits of a0)
+8003F11C  andi    a0, s0, 0xff        ; a0 = s0 & 0xff (loop index)
+8003F120  lui     v0, 0x8005          ; v0 = 0x80050000
+8003F124  lw      v0, 0x7108(v0)      ; v0 = *(int*)0x80057108 (resolved)
+8003F128  sllv    v1, s2, a0          ; v1 = s2 << (s0 & 0xff) = 1 << index
+8003F12C  and     v0, v0, v1          ; v0 = bitmask & (1 << index)
+8003F130  bnez    v0, 0x8003f168      ; if bit is set, skip to next iteration
+8003F134  sll     v0, a0, 3           ; v0 = index * 8 (delay slot)
+8003F138  subu    v0, v0, a0          ; v0 = index * 7
+8003F13C  sll     v0, v0, 3           ; v0 = index * 7 * 8 = index * 56
+8003F140  lui     at, 0x8009          ; at = 0x80090000
+8003F144  addu    at, at, v0          ; at = 0x80090000 + index*56
+8003F148  lh      v0, -0x5340(at)     ; v0 = *(short*)(0x80090000 + index*56 - 0x5340)
+```
+
+Let me compute that address: 0x80090000 + index*56 - 0x5340 = 0x8008AC C0 + index*56
+
+Wait: 0x80090000 - 0x5340 = 0x8008ACC0
+
+So: v0 = *(short*)(0x8008ACC0 + index*56)
+
+```
+8003F14C  nop                         ; load delay slot
+8003F150  bne     v0, s1, 0x8003f168 ; if value != s1, skip to next iteration
+8003F154  andi    v0, s0, 0xff        ; v0 = index (delay slot)
+8003F158  lui     at, 0x8009          ; at = 0x80090000
+8003F15C  sh      v0, -0x4b08(at)     ; *(short*)(0x8008B4F8 + index*2) = index (resolved)
+8003F160  jal     0x8003e58c          ; call FUN_8003E58C
+8003F164  move    a0, zero            ; a0 = 0 (delay slot for jal)
+8003F168  addiu   s0, s0, 0x1         ; s0++
+8003F16C  lui     v1, 0x8009          ; v1 = 0x80090000
+8003F170  lb      v1, -0x4b2c(v1)     ; v1 = *(char*)0x8008B4D4 (resolved)
+8003F174  andi    v0, s0, 0xff        ; v0 = s0 & 0xff
+8003F178  slt     v0, v0, v1          ; v0 = (s0 & 0xff) < count
+8003F17C  bnez    v0, 0x8003f120      ; if count not reached, loop
+8003F180  andi    a0, s0, 0xff        ; a0 = s0 & 0xff (delay slot)
+8003F184  lw      ra, 0x1c(sp)        ; restore ra
+8003F188  lw      s2, 0x18(sp)        ; restore s2
+8003F18C  lw      s1, 0x14(sp)        ; restore s1
+8003F190  lw      s0, 0x10(sp)        ; restore s0
+8003F194  jr      ra                  ; return
+8003F198  addiu   sp, sp, 0x20        ; sp += 0x20 (delay slot)
+```
+
+Now let me understand the logic:
+
+1. Load a count from 0x8008B4D4 (signed byte). If <= 0, return immediately.
+2. Loop from index 0 to count-1:
+   - Load a bitmask from 0x80057108 (32-bit)
+   - Check if bit `index` is set in the bitmask
+   - If bit IS set: skip (continue to next iteration)
+   - If bit is NOT set:
+     - Compute address 0x8008ACC0 + index*56
+     - Load a 16-bit value from that address
+     - Compare it with s1 (which is the upper 16 bits of the original a0 argument, sign-extended)
+     - If they match:
+       - Store the index as a 16-bit value at 0x8008B4F8 + index*2
+       - Call FUN_8003E58C with a0 = 0
+3. Return (no return value set - v0 is not explicitly set before jr ra)
+
+Wait, let me re-examine. The argument a0 is used in two ways:
+- `sll v0, a0, 16` then `sra s1, v0, 16` → s1 = upper 16 bits of a0 (sign-extended)
+- `andi a0, s0, 0xff` → a0 is overwritten with the loop index
+
+So the original argument a0 is a 32-bit value where the upper 16 bits are the "target value" to match. The lower 16 bits don't seem to be used for matching (only the upper 16 bits via s1).
+
+Actually wait - let me re-read. The function takes a0 as input. Then:
+- s1 = (a0 << 16) >> 16 = upper 16 bits of a0, sign-extended to 32 bits
+- a0 is then overwritten with the loop index
+
+So the function's argument is a 32-bit value where bits 16-31 represent the "target type/ID" to search for.
+
+The data structure at 0x8008ACC0 is an array of 56-byte records (since index*56). Each record has a 16-bit field at offset 0 that is compared to s1.
+
+The bitmask at 0x80057108 is a 32-bit flag where bit N being set means "slot N is already taken/active" - those slots are skipped.
+
+The count at 0x8008B4D4 is the number of slots to check.
+
+When a match is found:
+- The index is stored at 0x8008B4F8 + index*2 (array of 16-bit values)
+- FUN_8003E58C is called with a0=0
+
+The function returns nothing meaningful (v0 is not set before jr ra on the normal path). Actually wait - let me check. On the path where blez is taken (count <= 0), v0 still holds the count value (a negative or zero byte). On the normal path, v0 is last set by `slt v0, v0, v1` which would be 0 (since the loop exits when s0 >= count). So v0 = 0 on return.
+
+Actually, looking more carefully at the return:
+- If count <= 0: v0 = the count value (0 or negative), which is <= 0
+- If count > 0 and loop completes: v0 = result of `slt v0, v0, v1` = 0 (since s0 & 0xff >= count)
+- If the match is found and FUN_8003E58C is called, v0 might be modified by that call, but then a0 is set to 0 in the delay slot... wait no, the delay slot sets a0, not v0.
+
+Actually after the jal and the loop continues, v0 gets overwritten by the next iteration's `lw v0, 0x7108(v0)` or the `lh` or the `slt`. So v0 at return is 0 (the slt result when the loop exits).
+
+So the function returns 0 always? Or maybe the return value of FUN_8003E58C is what matters to the caller. Let me check - after the jal, the code continues the loop. v0 is not preserved. So the function itself returns 0 (or the count if count <= 0).
+
+Hmm, actually this looks like it might be a "find and activate" function. It searches for the first unoccupied slot whose type matches the target, records the slot index, and calls a function to activate/initialize it.
+
+Let me look at the project notes:
+- 0x80057108: size <= 12, referenced from multiple places. This is the bitmask.
+- 0x8008B4D4: size <= 4, referenced from many places. This is the count.
+- 0x8008B4F8: size <= 8, referenced from multiple places. This is where slot indices are stored.
+
+The 56-byte records starting at 0x8008ACC0 - this is in the 0x8008xxxx range which is game RAM. 56 bytes per entry suggests a struct with multiple fields.
+
+Let me think about what this could be in Bust a Groove 2. Given the context of "roster" in the notes path, this might be related to character/roster management. The function finds an available slot for a character type and activates it.
+
+Let me now write the C pseudocode:
+
+```c
+// Globals:
+// 0x8008B4D4: signed byte - number of slots
+// 0x80057108: uint32 - bitmask of occupied slots
+// 0x8008ACC0: array of 56-byte structs, each with a 16-bit field at offset 0
+// 0x8008B4F8: array of uint16 - slot index storage
+
+void FUN_8003F0EC(uint32_t target_type) {
+    int count = *(int8_t*)0x8008B4D4;
+    
+    if (count <= 0) return;
+    
+    int16_t target = (int16_t)(target_type >> 16);
+    
+    for (int i = 0; i < count; i++) {
+        uint32_t bitmask = *(uint32_t*)0x80057108;
+        if (bitmask & (1u << i)) continue;  // slot already occupied
+        
+        int16_t slot_type = *(int16_t*)(0x8008ACC0 + i * 56);
+        if (slot_type != target) continue;
+        
+        *(uint16_t*)(0x8008B4F8 + i * 2) = (uint16_t)i;
+        FUN_8003E58C(0);
+    }
+}
+```
+
+Wait, I need to double-check the address computation for 0x8008ACC0:
+- lui at, 0x8009 → at = 0x80090000
+- addu at, at, v0 → at = 0x80090000 + i*56
+- lh v0, -0x5340(at) → address = 0x80090000 + i*56 - 0x5340
+
+0x80090000 - 0x5340 = 0x8008ACC0 ✓
+
+And for 0x8008B4F8:
+- lui at, 0x8009 → at = 0x80090000
+- sh v0, -0x4b08(at) → address = 0x80090000 - 0x4b08 + i*2
+
+0x80090000 - 0x4B08 = 0x8008B4F8 ✓ (matches the resolved address)
+
+Now let me verify the loop counter logic:
+- s0 starts at 0
+- Each iteration: s0++
+- Loop condition: (s0 & 0xff) < count
+- Since count is a signed byte (max 127), and s0 starts at 0, this works fine for small counts
+
+The `andi a0, s0, 0xff` is just masking to byte (since s0 is small, it's effectively s0).
+
+Let me also note: the function does NOT set a return value. v0 at the point of `jr ra` will be 0 (from the slt that failed) or the count value (if count <= 0). So it effectively returns 0 or a non-positive value.
+
+Actually wait - I need to be more careful. Let me re-trace v0:
+
+Path 1: count <= 0
+- v0 = count (from the lb at the start)
+- Jump to 0x8003F184
+- v0 is still count at jr ra
+
+Path 2: count > 0, loop runs
+- After the loop exits (bnez not taken), v0 = 0 (from slt)
+- At 0x8003F180: andi a0, s0, 0xff (delay slot, doesn't affect v0)
+- v0 = 0 at jr ra
+
+Path 3: match found, FUN_8003E58C called
+- After jal returns, v0 = whatever FUN_8003E58C returned
+- Then a0 = 0 (delay slot)
+- Then s0++
+- Then the loop continues or exits
+- If loop continues: v0 gets overwritten by next iteration
+- If loop exits: v0 = 0 (from slt)
+
+So in all cases, v0 at return is either 0 or the original count (if count <= 0). The function effectively returns 0 in most cases.
+
+But wait - could the caller be checking v0? Let me think... If the function is meant to "find a slot and activate it", the caller might not care about the return value and just check the side effects (the store to 0x8008B4F8 and the call to FUN_8003E58C).
+
+Actually, I realize I should reconsider. The function might be designed to find the FIRST matching slot and activate it, but it actually continues looping (no break after the match). Let me re-read...
+
+After the match:
+```
+8003F15C  sh      v0, -0x4b08(at)     ; store index
+8003F160  jal     0x8003e58c          ; call
+8003F164  move    a0, zero            ; delay slot
+8003F168  addiu   s0, s0, 0x1         ; continue loop
+```
+
+Yes, it does NOT break. It continues to the next iteration. So it could potentially match multiple slots and call FUN_8003E58C multiple times. But that seems odd. Unless the bitmask gets updated by FUN_8003E58C (setting the bit for the slot it just activated), which would cause subsequent iterations to skip that slot.
+
+That makes sense! FUN_8003E58C probably sets the corresponding bit in the bitmask at 0x80057108, so the next iteration will skip that slot. This way, the function activates ALL matching unoccupied slots in one call.
+
+Or alternatively, it only activates one and the rest are already flagged. Let me not over-speculate.
+
+Let me finalize my analysis and write the response.

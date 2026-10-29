@@ -1,0 +1,72 @@
+Let me analyze this function at 0x80016808 step by step.
+
+```
+80016808  lui     v0, 0x8009
+8001680C  lw      v1, -0x5d38(v0)  ; = 0x8008A2C8
+80016810  move    a1, a0
+80016814  lbu     a0, 0x0(v1)
+80016818  addiu   v0, zero, 0xb
+8001681C  beq     a0, v0, 0x80016828
+80016820  addiu   v0, zero, 0x7e
+80016824  sw      v0, 0xc(a1)
+80016828  jr      ra
+8001682C  nop
+```
+
+Let me trace through this:
+
+1. `lui v0, 0x8009` → v0 = 0x80090000
+2. `lw v1, -0x5d38(v0)` → v1 = *(0x80090000 - 0x5D38) = *(0x8008A2C8)
+   - 0x80090000 - 0x5D38 = 0x8008A2C8 ✓ (matches the resolved address)
+3. `move a1, a0` → a1 = a0 (save original argument)
+4. `lbu a0, 0x0(v1)` → a0 = *(unsigned char)(v1) — load the first byte of the object pointed to by v1
+5. `addiu v0, zero, 0xb` → v0 = 0x0B
+6. `beq a0, v0, 0x80016828` → if a0 == 0x0B, jump to 0x80016828 (skip the store)
+   - Delay slot: `addiu v0, zero, 0x7e` → v0 = 0x7E (this executes regardless)
+7. `sw v0, 0xc(a1)` → *(int)(a1 + 0x0C) = 0x7E (only if a0 != 0x0B)
+8. `jr ra` → return
+9. `nop` → delay slot for jr
+
+So the logic is:
+- Load a pointer from global 0x8008A2C8
+- Load the first byte (unsigned) of the object that pointer points to
+- If that byte is NOT 0x0B, write 0x7E to offset 0x0C of the argument (a0)
+- Return (void)
+
+The project notes say:
+- `notes/FRIDA_PORT_RESEARCH.md:498`: "builds the stage object `*0x8008A2C8`" — so 0x8008A2C8 holds a pointer to a "stage object"
+- The datarefs show 8008A2C8 is size<=4, meaning it's a pointer (4 bytes)
+
+So 0x8008A2C8 is a pointer to a stage object. The first byte of the stage object is some kind of state/type identifier. If it's 0x0B, we skip writing 0x7E to offset 0x0C of the argument.
+
+0x7E = 126 decimal. In the context of Bust a Groove 2, this could be a timer value, a state code, or some kind of flag. Given it's written to offset 0x0C of the argument, and the argument seems to be some kind of entity/object...
+
+Let me think about what the argument (a0) might be. It's a pointer to a structure where offset 0x0C is a 4-byte field. The function writes 0x7E (126) to it conditionally.
+
+The value 0x0B as a check — in stage objects, the first byte could be a stage state (e.g., 0x0B might mean "stage complete" or "intro done" or some specific state).
+
+Let me write the C pseudocode:
+
+```c
+void FUN_80016808(void *entity) {
+    void **stage_ptr = *(void **)(0x8008A2C8);  // pointer to stage object
+    unsigned char stage_state = *(unsigned char *)*stage_ptr;  // first byte of stage object
+    
+    if (stage_state != 0x0B) {
+        *(int *)((char *)entity + 0x0C) = 0x7E;
+    }
+}
+```
+
+Wait, let me re-read. `lw v1, -0x5d38(v0)` loads from address 0x8008A2C8 into v1. So v1 = the value stored at 0x8008A2C8. Then `lbu a0, 0x0(v1)` loads the first byte from the address in v1.
+
+So:
+- Global at 0x8008A2C8: a pointer (4 bytes) to a stage object
+- First byte of the stage object: a state/type identifier
+- If that byte != 0x0B, set offset 0x0C of the argument to 0x7E
+
+The function returns void (no value in v0 at the point of jr ra — well, v0 is set to 0x7E in the delay slot, but that's just a side effect of the delay slot, not a meaningful return value).
+
+Actually wait — let me re-check. The `jr ra` is at 0x80016828, and the delay slot is `nop` at 0x8001682C. So v0 at the time of return is whatever it was last set to. If the branch was taken (a0 == 0x0B), v0 = 0x7E (from the delay slot of beq). If the branch was not taken, v0 = 0x7E (from the addiu before sw). Either way v0 = 0x7E at return. But this is likely not a meaningful return value — it's just a side effect. The function appears to be void.
+
+Let me finalize my analysis.

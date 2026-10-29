@@ -1,0 +1,167 @@
+Let me analyze this MIPS R3000A function at 0x8001834C carefully.
+
+```
+8001834C  lui     v1, 0x8006
+80018350  addiu   a1, v1, -0x420  ; = 0x8005FBE0
+80018354  lh      v0, 0x6(a1)  ; = 0x8005FBE6
+80018358  nop
+8001835C  beqz    v0, 0x80018384
+80018360  lui     v0, 0x8006
+80018364  lh      v1, -0x420(v1)  ; = 0x8005FBE0
+80018368  nop
+8001836C  sw      v1, -0x1b58(v0)  ; = 0x8005E4A8
+80018370  lh      a0, 0x2(a1)  ; = 0x8005FBE2
+80018374  lh      v1, 0x4(a1)  ; = 0x8005FBE4
+80018378  addiu   v0, v0, -0x1b58  ; = 0x8005E4A8
+8001837C  sw      a0, 0x4(v0)  ; = 0x8005E4AC
+80018380  sw      v1, 0x8(v0)  ; = 0x8005E4B0
+80018384  jr      ra
+80018388  nop
+```
+
+Let me trace through this step by step:
+
+1. `lui v1, 0x8006` → v1 = 0x80060000
+2. `addiu a1, v1, -0x420` → a1 = 0x80060000 - 0x420 = 0x8005FBE0 (confirmed by comment)
+3. `lh v0, 0x6(a1)` → v0 = *(short*)(0x8005FBE0 + 6) = *(short*)0x8005FBE6
+4. `nop` (delay slot for beqz)
+5. `beqz v0, 0x80018384` → if v0 == 0, jump to 0x80018384 (the jr ra)
+6. `lui v0, 0x8006` → v0 = 0x80060000
+7. `lh v1, -0x420(v1)` → v1 = *(short*)(0x80060000 - 0x420) = *(short*)0x8005FBE0
+8. `nop` (delay slot for sw)
+9. `sw v1, -0x1b58(v0)` → *(int*)(0x80060000 - 0x1b58) = v1 → *(int*)0x8005E4A8 = v1
+10. `lh a0, 0x2(a1)` → a0 = *(short*)(0x8005FBE0 + 2) = *(short*)0x8005FBE2
+11. `lh v1, 0x4(a1)` → v1 = *(short*)(0x8005FBE0 + 4) = *(short*)0x8005FBE4
+12. `addiu v0, v0, -0x1b58` → v0 = 0x80060000 - 0x1b58 = 0x8005E4A8
+13. `sw a0, 0x4(v0)` → *(int*)(0x8005E4A8 + 4) = a0 → *(int*)0x8005E4AC = a0
+14. `sw v1, 0x8(v0)` → *(int*)(0x8005E4A8 + 8) = v1 → *(int*)0x8005E4B0 = v1
+15. `jr ra`
+16. `nop` (delay slot for jr)
+
+Wait, let me re-examine the branch delay slot. The `beqz` at 0x8001835C has a delay slot at 0x80018360. The instruction in the delay slot is `lui v0, 0x8006`. This instruction ALWAYS executes, whether the branch is taken or not.
+
+So if v0 == 0 (from the lh at 0x8005FBE6), the branch is taken to 0x80018384, but the delay slot instruction `lui v0, 0x8006` still executes. However, since we jump to `jr ra`, that v0 value is irrelevant.
+
+If v0 != 0, execution continues at 0x80018360 where `lui v0, 0x8006` executes (it's both the delay slot AND the next instruction in the fall-through path). Wait, no. Let me re-read.
+
+Actually, in MIPS, the delay slot instruction is the instruction immediately following the branch. So:
+
+```
+8001835C  beqz    v0, 0x80018384    ; branch
+80018360  lui     v0, 0x8006        ; DELAY SLOT (always executes)
+```
+
+If the branch is NOT taken (v0 != 0), execution continues at 0x80018360. The delay slot instruction IS the next instruction. So in the fall-through case, 0x80018360 executes as both the delay slot and the first instruction of the fall-through path.
+
+If the branch IS taken (v0 == 0), the delay slot instruction at 0x80018360 still executes, then control transfers to 0x80018384.
+
+So in the taken case:
+- 0x80018360: `lui v0, 0x8006` executes (delay slot)
+- Then jump to 0x80018384: `jr ra`
+- 0x80018388: `nop` (delay slot for jr)
+
+In the not-taken case:
+- 0x80018360: `lui v0, 0x8006` executes (delay slot = next instruction)
+- 0x80018364: `lh v1, -0x420(v1)` → v1 = *(short*)0x8005FBE0
+- 0x80018368: `nop` (delay slot for sw at 0x8001836C)
+- 0x8001836C: `sw v1, -0x1b58(v0)` → *(int*)0x8005E4A8 = v1
+- 0x80018370: `lh a0, 0x2(a1)` → a0 = *(short*)0x8005FBE2
+- 0x80018374: `lh v1, 0x4(a1)` → v1 = *(short*)0x8005FBE4
+- 0x80018378: `addiu v0, v0, -0x1b58` → v0 = 0x8005E4A8
+- 0x8001837C: `sw a0, 0x4(v0)` → *(int*)0x8005E4AC = a0
+- 0x80018380: `sw v1, 0x8(v0)` → *(int*)0x8005E4B0 = v1
+- 0x80018384: `jr ra`
+- 0x80018388: `nop`
+
+Now let me understand the data structure at 0x8005FBE0:
+- Offset 0x0: short (16-bit) → copied to 0x8005E4A8 (as 32-bit)
+- Offset 0x2: short (16-bit) → copied to 0x8005E4AC (as 32-bit)
+- Offset 0x4: short (16-bit) → copied to 0x8005E4B0 (as 32-bit)
+- Offset 0x6: short (16-bit) → used as a flag/enabled check
+
+The source structure at 0x8005FBE0 is 8 bytes (4 shorts).
+The destination structure at 0x8005E4A8 is 12 bytes (3 ints).
+
+The function:
+1. Reads a flag at 0x8005FBE6 (offset 6 in the source struct)
+2. If the flag is non-zero, copies the first 3 shorts (offsets 0, 2, 4) from the source struct to the destination struct as 32-bit values
+3. Returns void (no return value set)
+
+This looks like a "copy if enabled" function. The source structure at 0x8005FBE0 holds 4 16-bit values, and if the 4th one (offset 6) is non-zero, the first 3 are copied (zero-extended or sign-extended as 32-bit) to 0x8005E4A8.
+
+Wait, `lh` sign-extends to 32 bits on MIPS. So if the shorts are negative, they'll be sign-extended. But `sw` stores all 32 bits. So the destination gets the sign-extended value.
+
+Actually, let me reconsider. The datarefs note says:
+- `8005E4A8 size<=16` - so the destination is at most 16 bytes
+- `8005FBE0 size<=8` - the source is at most 8 bytes
+
+The FRIDA port research note mentions `0x8005E538` and target `0x8005E4A8` and `*0x8008A304` = a 16-byte schedule table. This suggests 0x8005E4A8 is part of some kind of schedule or configuration table.
+
+Let me look at the o6refs.txt note: `8005E4A8 size<=0 80091ACC` - this suggests the size is 0 (meaning it's referenced but the size couldn't be determined from that context) and there's a reference at 0x80091ACC.
+
+Now let me think about what this function does semantically:
+- It's a simple "copy 3 shorts to 3 ints if enabled" operation
+- The source is at 0x8005FBE0 (8 bytes: 4 shorts)
+- The destination is at 0x8005E4A8 (12 bytes: 3 ints)
+- The enable flag is the 4th short at 0x8005FBE6
+
+This could be:
+- Copying animation/transition parameters
+- Copying some kind of state or configuration
+- The "enabled" flag suggests this is conditional state copying
+
+The function takes no arguments (a0, a1, a2, a3 are all set internally). It returns void.
+
+Let me write the C pseudocode:
+
+```c
+void FUN_8001834C(void) {
+    // Source structure at 0x8005FBE0: { short field_0x0; short field_0x2; short field_0x4; short field_0x6; }
+    // Destination structure at 0x8005E4A8: { int field_0x0; int field_0x4; int field_0x8; }
+    
+    short *src = (short *)0x8005FBE0;
+    int *dst = (int *)0x8005E4A8;
+    
+    if (src[3] != 0) {  // offset 6 = index 3 in short array
+        dst[0] = src[0];  // sign-extended
+        dst[1] = src[1];  // sign-extended
+        dst[2] = src[2];  // sign-extended
+    }
+}
+```
+
+Wait, I need to be careful about the order of stores. Let me re-trace:
+
+In the fall-through path:
+1. `lui v0, 0x8006` (delay slot, also first fall-through instruction)
+2. `lh v1, -0x420(v1)` → v1 = src[0] (short at 0x8005FBE0)
+3. `nop` (delay slot for sw)
+4. `sw v1, -0x1b58(v0)` → dst[0] = v1 (STORE 1: 0x8005E4A8)
+5. `lh a0, 0x2(a1)` → a0 = src[1] (short at 0x8005FBE2)
+6. `lh v1, 0x4(a1)` → v1 = src[2] (short at 0x8005FBE4)
+7. `addiu v0, v0, -0x1b58` → v0 = 0x8005E4A8
+8. `sw a0, 0x4(v0)` → dst[1] = a0 (STORE 2: 0x8005E4AC)
+9. `sw v1, 0x8(v0)` → dst[2] = v1 (STORE 3: 0x8005E4B0)
+10. `jr ra`
+11. `nop`
+
+So the store order is: dst[0], dst[1], dst[2]. That's straightforward.
+
+Now, regarding the `lh` sign extension: on MIPS, `lh` sign-extends the 16-bit value to 32 bits. So if the short is 0xFFFF (-1), it becomes 0xFFFFFFFF. This is important to note.
+
+Let me also note: the function has no arguments passed in. All addresses are hardcoded. It's a self-contained function that reads from one fixed location and writes to another fixed location.
+
+The function returns void (v0 is not set to a meaningful return value before jr ra; in the taken-branch case, v0 is set to 0x80060000 by the delay slot but that's not a return value).
+
+Let me check: is there any possibility this is being called with arguments? Looking at the code, a0 and a1 are both overwritten. a1 is set at 0x80018350, and a0 is set at 0x80018370. So any incoming a0/a1 values are irrelevant. This is a zero-argument function.
+
+Now for the globals:
+- 0x8005FBE0: READ (4 shorts, 8 bytes total) - source data
+- 0x8005FBE6: READ (1 short, 2 bytes) - enable flag (this is part of the same 8-byte structure)
+- 0x8005E4A8: WRITE (1 int, 4 bytes) - destination field 0
+- 0x8005E4AC: WRITE (1 int, 4 bytes) - destination field 1
+- 0x8005E4B0: WRITE (1 int, 4 bytes) - destination field 2
+
+Actually, 0x8005FBE6 is part of the structure at 0x8005FBE0, so I should list it as one structure read.
+
+Let me finalize my analysis.

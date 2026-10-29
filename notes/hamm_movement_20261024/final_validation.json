@@ -1,0 +1,92 @@
+{
+  "checks": {
+    "BAG2CE_USA.bin": true,
+    "BAG2CE_USA.cue": true,
+    "MANIFEST.txt": true,
+    "ghidra_edits": true,
+    "port_compatibility": true
+  },
+  "c_source_synced": true,
+  "bin_sha256": "9ac0606422f25f27de9b91d0fffbd7a8be27eabda486ca5ab090760832751f6a",
+  "gate": {
+    "ports": [
+      "Frida",
+      "Hamm"
+    ],
+    "tests": 20,
+    "movement": "both anchor paths checked",
+    "runtime_tests": "required separately"
+  },
+  "status": {
+    "state": "running",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 253036,
+    "internal_frame_number": 127662,
+    "global_tick_counter": 143269357194,
+    "session_played_time_seconds": 2120,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "71ms \u0002AL\u0001 \u2022 17ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 0 \u0002QF\u0001"
+  },
+  "card": {
+    "slot": 0,
+    "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+    "valid": true,
+    "free_blocks": 14,
+    "total_blocks": 16,
+    "file_count": 1,
+    "files": [
+      {
+        "filename": "BASLUS-01159",
+        "title": "BUST A GROOVE 2",
+        "size": 8192,
+        "num_blocks": 1,
+        "deleted": false
+      }
+    ]
+  },
+  "controller": {
+    "slot": 0,
+    "type": "AnalogController",
+    "buttons": {
+      "Up": false,
+      "Right": false,
+      "Down": false,
+      "Left": false,
+      "Triangle": false,
+      "Circle": false,
+      "Cross": false,
+      "Square": false,
+      "Select": false,
+      "Start": false,
+      "Analog": false,
+      "L1": false,
+      "R1": false,
+      "L2": false,
+      "R2": false,
+      "L3": false,
+      "R3": false
+    },
+    "analog": {
+      "byte0": 128,
+      "byte1": 128,
+      "byte2": 128,
+      "byte3": 128
+    }
+  },
+  "cheats": {
+    "cheats_enabled": true,
+    "active_cheat_count": 0,
+    "active_patch_count": 0,
+    "widescreen_patch_active": false
+  },
+  "screen_state": 21
+}

@@ -1,0 +1,488 @@
+[
+  {
+    "tool": "get_status",
+    "args": {},
+    "result": {
+      "state": "running",
+      "game_serial": "SLUS-01159",
+      "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+      "frame_number": 4282,
+      "internal_frame_number": 2945,
+      "global_tick_counter": 2423903295
+    }
+  },
+  {
+    "tool": "shutdown_system",
+    "args": {
+      "save_resume_state": false
+    },
+    "result": {
+      "status": "shutdown",
+      "save_resume_state": false
+    }
+  },
+  {
+    "tool": "boot_game",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+      "fast_boot": true
+    },
+    "result": {
+      "status": "booted",
+      "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue"
+    }
+  },
+  {
+    "tool": "breakpoint",
+    "args": {
+      "action": "clear"
+    },
+    "result": {
+      "success": true
+    }
+  },
+  {
+    "tool": "set_speed",
+    "args": {
+      "speed": 2
+    },
+    "result": {
+      "target_speed": 2,
+      "fast_forward": false,
+      "turbo": false,
+      "rewind": false
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "01000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "21000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "03000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "05000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "05000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "05000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "05000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "07000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "15000000"
+    }
+  },
+  {
+    "tool": "set_speed",
+    "args": {
+      "speed": 1
+    },
+    "result": {
+      "target_speed": 1,
+      "fast_forward": false,
+      "turbo": false,
+      "rewind": false
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\tweaks.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\tweaks.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8009e58c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8009E58C",
+      "size": 1,
+      "data": "01"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\remapping.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\remapping.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8009e58c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8009E58C",
+      "size": 1,
+      "data": "06"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\dropdown.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\dropdown.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8009e58c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8009E58C",
+      "size": 1,
+      "data": "06"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\final_dropdown.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\final_dropdown.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\choice_0.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\choice_0.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\choice_1.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\choice_1.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\choice_2.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\choice_2.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\choice_3.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\choice_3.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005490b",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005490B",
+      "size": 2,
+      "data": "a432"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\mapped_rows.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\mapped_rows.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005490b",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005490B",
+      "size": 2,
+      "data": "a432"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8009e58c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8009E58C",
+      "size": 1,
+      "data": "01"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\tweaks_return.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\tweaks_return.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8009e58c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8009E58C",
+      "size": 1,
+      "data": "02"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\soundtrack_regression.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\soundtrack_regression.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8009e58c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8009E58C",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\native_options_return.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\native_options_return.png",
+      "width": 1278,
+      "height": 1314
+    }
+  }
+]

@@ -1,0 +1,1125 @@
+Let me analyze this MIPS R3000A function carefully.
+
+First, let me decode the cop2 instructions. These are GTE (Geometry Transforming Engine) instructions. Let me decode each one:
+
+The cop2 instruction format for GTE:
+- Bits 31-26: cop2 opcode (0x8 = cop2)
+- Bits 25-21: function
+- Bits 20-16: sa (source register A)
+- Bits 15-11: sb (source register B)
+- Bits 10-6: sc (source register C)
+- Bits 5-1: sd (destination register)
+- Bit 0: mf (0 = register, 1 = memory)
+
+Let me decode each cop2 instruction:
+
+**0x864000:**
+Binary: 1000 0110 0100 0000 0000 0000 0000 0000
+- opcode (31-26): 100001 = 0x21... wait, let me be more careful.
+
+Actually, cop2 instructions have a different encoding. Let me look at the GTE instruction set more carefully.
+
+GTE instructions are encoded as:
+- Bits 31-26: 100001 (cop2)
+- Bits 25-21: function code
+- Bits 20-16: sa
+- Bits 15-11: sb
+- Bits 10-6: sc
+- Bits 5-1: sd
+- Bit 0: mf
+
+Wait, actually the standard MIPS coprocessor 2 encoding is:
+- Bits 31-26: 100001 (cop2 opcode)
+- Bits 25-21: function
+- Bits 20-16: sa (or rs)
+- Bits 15-11: sb (or rt)
+- Bits 10-6: sc (or rd)
+- Bits 5-1: sd (or shamt)
+- Bit 0: mf (or funct)
+
+Let me decode each:
+
+**0x864000:**
+Binary: 1000 0110 0100 0000 0000 0000 0000 0000
+- 31-26: 100001 = cop2
+- 25-21: 01100 = 12 → this is... let me think about GTE function codes
+- 20-16: 00100 = 4
+- 15-11: 00000 = 0
+- 10-6: 00000 = 0
+- 5-1: 00000 = 0
+- 0: 0
+
+Hmm, let me look up GTE instruction encodings more carefully.
+
+Actually, the GTE instruction set for PS1:
+
+The cop2 opcode is 100001 (bits 31-26).
+
+Function codes (bits 25-21):
+- 00000: MVMVA
+- 00001: MVMVI
+- 00010: MVA
+- 00011: MVI
+- 00100: OP
+- 00101: NCLIP
+- 00110: NZCV
+- 00111: NZC
+- 01000: INT
+- 01001: SINT
+- 01010: Q
+- 01011: SCLR
+- 01100: SCLIP
+- 01101: SLOFF
+- 01110: ROT
+- 01111: TRS
+- 10000: CDP
+- 10001: NCCS
+- 10010: NCCT
+- 10011: NCST
+- 10100: NS
+- 10101: NTCST
+- 10110: GSF
+- 10111: GSV
+- 11000: LQC
+- 11001: LINT
+- 11010: LZC
+- 11011: LZCV
+- 11100: MVA (or similar)
+- 11101: MVI
+- 11110: (various)
+- 11111: (various)
+
+Wait, I need to be more precise. Let me re-encode.
+
+Actually, let me re-examine the encoding. The cop2 instruction in MIPS is:
+
+Bits 31-26: 100001 (cop2)
+Bits 25-21: function (5 bits)
+Bits 20-16: sa (5 bits)
+Bits 15-11: sb (5 bits)
+Bits 10-6: sc (5 bits)
+Bits 5-1: sd (5 bits)
+Bit 0: mf (1 bit)
+
+Let me decode 0x864000:
+0x864000 = 1000 0110 0100 0000 0000 0000 0000 0000
+
+- Bits 31-26: 100001 ✓ (cop2)
+- Bits 25-21: 01100 = 12
+- Bits 20-16: 00100 = 4
+- Bits 15-11: 00000 = 0
+- Bits 10-6: 00000 = 0
+- Bits 5-1: 00000 = 0
+- Bit 0: 0
+
+Function 12 = ? Let me look at this differently.
+
+Actually, I recall the GTE instruction encoding is:
+
+For the PS1 GTE:
+- MVMVA: 0x864000 format (function=12, sa=4)
+- MVMVI: similar
+- MV: 0x874000 format (function=14)
+
+Wait, let me reconsider. Let me look at the actual hex values:
+
+0x864000: 
+1000 0110 0100 0000 0000 0000 0000 0000
+
+Bits 31-26: 100001 (cop2)
+Bits 25-21: 01100 = 12
+Bits 20-16: 00100 = 4
+Bits 15-11: 00000 = 0
+Bits 10-6: 00000 = 0
+Bits 5-1: 00000 = 0
+Bit 0: 0
+
+0x884800:
+1000 1000 0100 1000 0000 0000 0000 0000
+
+Bits 31-26: 100010 (cop2)
+Bits 25-21: 00001 = 1
+Bits 20-16: 01001 = 9
+Bits 15-11: 00000 = 0
+Bits 10-6: 00000 = 0
+Bits 5-1: 00000 = 0
+Bit 0: 0
+
+0x895000:
+1000 1001 0101 0000 0000 0000 0000 0000
+
+Bits 31-26: 100010 (cop2)
+Bits 25-21: 00101 = 5
+Bits 20-16: 01010 = 10
+Bits 15-11: 00000 = 0
+Bits 10-6: 00000 = 0
+Bits 5-1: 00000 = 0
+Bit 0: 0
+
+0x8a5800:
+1000 1010 0101 1000 0000 0000 0000 0000
+
+Bits 31-26: 100010 (cop2)
+Bits 25-21: 01001 = 9
+Bits 20-16: 01011 = 11
+Bits 15-11: 00000 = 0
+Bits 10-6: 00000 = 0
+Bits 5-1: 00000 = 0
+Bit 0: 0
+
+0x198003d:
+0001 1001 1000 0000 0000 0011 1101
+
+Wait, this doesn't start with 100001... Let me recheck.
+
+0x198003d in binary:
+0001 1001 1000 0000 0000 0011 1101
+
+That's only 27 bits. Let me pad to 32 bits:
+0000 0001 1001 1000 0000 0000 0011 1101
+
+Bits 31-26: 000000 - that's not cop2!
+
+Hmm, wait. Let me reconsider. Maybe I'm misreading the hex.
+
+0x198003d:
+0x198003d = 0001 1001 1000 0000 0000 0011 1101
+
+That's 27 bits. As a 32-bit value:
+0000 0001 1001 1000 0000 0000 0011 1101
+
+Bits 31-26: 000000 → This would be a regular R-type instruction (add, sub, etc.)
+
+Wait, that can't be right. Let me re-examine.
+
+Actually wait - 0x198003d is only 7 hex digits = 28 bits. Let me write it as 0x0198003d:
+0000 0001 1001 1000 0000 0000 0011 1101
+
+Bits 31-26: 000000 → R-type
+Bits 25-21: 00001 = 1
+Bits 20-16: 10011 = 19 (rt)
+Bits 15-11: 10000 = 16 (rd)
+Bits 10-6: 00000 = 0 (shamt)
+Bits 5-1: 00111 = 7 (funct)
+Bit 0: 1
+
+funct=7, R-type... that's sllv? No, sllv is funct=0. 
+
+Actually wait, I think I'm overcomplicating this. Let me re-examine.
+
+Hmm, actually 0x198003d might be a cop2 instruction with a different encoding. Let me look at this differently.
+
+Actually, I think the issue is that I'm not reading the hex correctly. Let me be very careful:
+
+0x198003d:
+1 = 0001
+9 = 1001
+8 = 1000
+0 = 0000
+0 = 0000
+3 = 0011
+d = 1101
+
+So: 0001 1001 1000 0000 0000 0011 1101
+
+That's 28 bits. As 32 bits: 0000 0001 1001 1000 0000 0000 0011 1101
+
+Hmm, bits 31-26 = 000000, which is R-type. That doesn't seem right for a cop2 instruction.
+
+Wait, maybe I should reconsider. Perhaps the listing is showing the raw 32-bit value and I need to look at it differently.
+
+Actually, let me reconsider the GTE encoding. In the PS1 GTE:
+
+The cop2 instruction format is:
+- Bits 31-26: 100001 (6 bits, cop2 opcode)
+- Bits 25-21: function (5 bits)
+- Bits 20-16: sa (5 bits)  
+- Bits 15-11: sb (5 bits)
+- Bits 10-6: sc (5 bits)
+- Bits 5-1: sd (5 bits)
+- Bit 0: mf (1 bit)
+
+Total: 6+5+5+5+5+5+1 = 32 bits ✓
+
+Now let me re-decode:
+
+**0x864000:**
+1000 0110 0100 0000 0000 0000 0000 0000
+- 31-26: 100001 (cop2) ✓
+- 25-21: 01100 = 12
+- 20-16: 00100 = 4
+- 15-11: 00000 = 0
+- 10-6: 00000 = 0
+- 5-1: 00000 = 0
+- 0: 0
+
+**0x884800:**
+1000 1000 0100 1000 0000 0000 0000 0000
+- 31-26: 100010 (cop2) ✓
+- 25-21: 00001 = 1
+- 20-16: 01001 = 9
+- 15-11: 00000 = 0
+- 10-6: 00000 = 0
+- 5-1: 00000 = 0
+- 0: 0
+
+**0x895000:**
+1000 1001 0101 0000 0000 0000 0000 0000
+- 31-26: 100010 (cop2) ✓
+- 25-21: 00101 = 5
+- 20-16: 01010 = 10
+- 15-11: 00000 = 0
+- 10-6: 00000 = 0
+- 5-1: 00000 = 0
+- 0: 0
+
+**0x8a5800:**
+1000 1010 0101 1000 0000 0000 0000 0000
+- 31-26: 100010 (cop2) ✓
+- 25-21: 01001 = 9
+- 20-16: 01011 = 11
+- 15-11: 00000 = 0
+- 10-6: 00000 = 0
+- 5-1: 00000 = 0
+- 0: 0
+
+**0x198003d:**
+0000 0001 1001 1000 0000 0000 0011 1101
+- 31-26: 000000 (R-type) ✗ NOT cop2!
+
+Hmm, this is problematic. Let me reconsider.
+
+Wait, maybe I should look at this differently. Perhaps the disassembler is showing these as raw values and some of them are actually cop2 instructions with a different opcode field.
+
+Actually, I just realized - in MIPS, coprocessor instructions can have different opcodes:
+- cop0: 000000 (same as R-type, distinguished by funct field 000000/000001)
+- cop1: 010001
+- cop2: 100001
+- cop3: 110001
+
+So cop2 must have bits 31-26 = 100001.
+
+0x198003d does NOT have bits 31-26 = 100001. So either:
+1. The disassembler is showing it wrong
+2. It's actually a different instruction
+3. I'm misreading the hex
+
+Let me double-check: 0x198003d
+1*16^6 + 9*16^5 + 8*16^4 + 0*16^3 + 0*16^2 + 3*16 + 13
+= 16777216 + 9437184 + 524288 + 0 + 0 + 48 + 13
+= 26738749
+
+In binary: 0000 0001 1001 1000 0000 0000 0011 1101
+
+Yeah, bits 31-26 are 000000. This is an R-type instruction.
+
+R-type: rs(25-21) rt(20-16) rd(15-11) shamt(10-6) funct(5-0)
+- rs: 00001 = 1 (at)
+- rt: 10011 = 19 (t3)
+- rd: 10000 = 16 (a0)
+- shamt: 00000 = 0
+- funct: 001111 = 15
+
+funct=15 with R-type... that's MFHI (move from HI). Wait no:
+- 000000: SLL
+- 000001: (cop0)
+- 000010: SRL
+- 000011: SRA
+- 000100: SLLV
+- 000101: (cop0)
+- 000110: SRLV
+- 000111: SRAV
+- 001000: JR
+- 001001: (cop0)
+- 001010: (reserved)
+- 001011: (cop0)
+- 001100: (reserved)
+- 001101: (reserved)
+- 001110: (reserved)
+- 001111: (reserved)
+
+Hmm, funct=15 (001111) is reserved/illegal in standard MIPS.
+
+Wait, I think I'm making an error. Let me recount.
+
+0x198003d as 32 bits:
+0x0198003d
+
+0 = 0000
+1 = 0001
+9 = 1001
+8 = 1000
+0 = 0000
+0 = 0000
+3 = 0011
+d = 1101
+
+So: 0000 0001 1001 1000 0000 0000 0011 1101
+
+Bits: 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0
+      0  0  0  0  0  0  0  1  1  0  0  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  1  1  0  1
+
+Bits 31-26: 000000 (R-type)
+Bits 25-21: 00001 = 1 (rs = at)
+Bits 20-16: 10011 = 19 (rt = t3)
+Bits 15-11: 10000 = 16 (rd = a0)
+Bits 10-6: 00000 = 0 (shamt)
+Bits 5-0: 001111 = 15 (funct)
+
+This is indeed an illegal/reserved instruction in standard MIPS. BUT - this might be a cop2 instruction that's encoded differently, or the disassembler might be showing it in a non-standard way.
+
+Actually, wait. I think I need to reconsider. In the PS1, the GTE uses cop2, and the encoding might be slightly different from what I'm assuming. Let me look at this from a different angle.
+
+Actually, you know what, I think the issue might be that the disassembler is showing these values in a way that I need to interpret differently. Let me look at the pattern of the cop2 instructions:
+
+0x864000, 0x884800, 0x895000, 0x8a5800 - these all start with 0x8 (cop2)
+0x198003d - this starts with 0x1 (NOT cop2)
+0x874000, 0x884800, 0x895000, 0x8a5800 - these all start with 0x8 (cop2)
+0x1a8003e - this starts with 0x1 (NOT cop2)
+0x8c800, 0x9d000, 0xad800 - these are smaller values
+
+Hmm, this is confusing. Let me reconsider.
+
+Wait, maybe I should look at this differently. In many PS1 disassemblers, cop2 instructions are shown with their full 32-bit encoding. Let me re-examine.
+
+Actually, I wonder if the disassembler is using a different convention. Let me look at the 0x8c800 value:
+
+0x0008c800:
+0000 0000 0000 1000 1100 1000 0000 0000
+
+Bits 31-26: 000000 (R-type)
+Bits 25-21: 00000 = 0
+Bits 20-16: 10001 = 17 (s1)
+Bits 15-11: 10000 = 16 (a0)
+Bits 10-6: 00000 = 0
+Bits 5-0: 000000 = 0 (SLL)
+
+SLL a0, s1, 0? That would be a NOP essentially.
+
+Hmm, that doesn't make sense either.
+
+Let me try another approach. Maybe these are cop2 instructions but with a different bit layout than I assumed.
+
+Actually, I just realized something. Let me look at the GTE instruction set more carefully.
+
+The PS1 GTE instruction encoding (from Sony docs):
+
+The cop2 instructions use the following format:
+- Bits 31-26: 100001 (cop2 opcode)
+- Bits 25-21: function (5 bits)
+- Bits 20-16: sa (5 bits)
+- Bits 15-11: sb (5 bits)
+- Bits 10-6: sc (5 bits)
+- Bits 5-1: sd (5 bits)
+- Bit 0: mf (1 bit)
+
+GTE function codes:
+- 00000 (0): MVMVA
+- 00001 (1): MVMVI
+- 00010 (2): MVA
+- 00011 (3): MVI
+- 00100 (4): OP
+- 00101 (5): NCLIP
+- 00110 (6): NZCV
+- 00111 (7): NZC
+- 01000 (8): INT
+- 01001 (9): SINT
+- 01010 (10): Q
+- 01011 (11): SCLR
+- 01100 (12): SCLIP
+- 01101 (13): SLOFF
+- 01110 (14): ROT
+- 01111 (15): TRS
+- 10000 (16): CDP
+- 10001 (17): NCCS
+- 10010 (18): NCCT
+- 10011 (19): NCST
+- 10100 (20): NS
+- 10101 (21): NTCST
+- 10110 (22): GSF
+- 10111 (23): GSV
+- 11000 (24): LQC
+- 11001 (25): LINT
+- 11010 (26): LZC
+- 11011 (27): LZCV
+- 11100 (28): MVA (variant?)
+- 11101 (29): MVI (variant?)
+- 11110 (30): ?
+- 11111 (31): ?
+
+Wait, I don't think that's quite right either. Let me reconsider.
+
+Actually, I recall that the GTE has these main instruction groups:
+- Matrix operations: MVMVA, MVMVI, MVA, MVI
+- Rotation: ROT
+- Translation: TRS
+- Clip: SCLIP, NCLIP
+- Normal: NS, NCCS, NCCT, NCST
+- Light: LQC, LINT, LZC, LZCV
+- Perspective: SINT, INT, Q
+- Other: CDP, GSF, GSV, SCLR, SLOFF, NTCST, NZCV, NZC
+
+Let me re-decode with the correct function codes:
+
+**0x864000:**
+1000 0110 0100 0000 0000 0000 0000 0000
+- cop2: 100001 ✓
+- function: 01100 = 12 → SCLIP
+- sa: 00100 = 4
+- sb: 00000 = 0
+- sc: 00000 = 0
+- sd: 00000 = 0
+- mf: 0
+
+Hmm, SCLIP with sa=4? That doesn't seem right for a typical GTE sequence.
+
+Wait, I think I might have the function codes wrong. Let me try a different mapping.
+
+Actually, let me look at this from the perspective of what makes sense for a 3D transformation pipeline. The typical GTE pipeline for transforming a vertex is:
+
+1. MVMVA (multiply vertex by matrix A) - transforms the vertex
+2. MVMVI (multiply by inverse matrix) - for normals
+3. ROT (rotate)
+4. TRS (translate)
+5. SINT (set integer)
+6. INT (interpolate)
+7. Q (quadrant)
+
+Or alternatively:
+1. MVMVA - multiply by model/view matrix
+2. TRS - translate
+3. SINT - set integer part
+4. INT - integer part
+5. Q - quadrant
+
+Let me try a different function code mapping. Looking at actual PS1 GTE documentation:
+
+Function codes (bits 25-21):
+- 00000: MVMVA
+- 00001: MVMVI  
+- 00010: MVA
+- 00011: MVI
+- 00100: OP
+- 00101: NCLIP
+- 00110: NZCV
+- 00111: NZC
+- 01000: INT
+- 01001: SINT
+- 01010: Q
+- 01011: SCLR
+- 01100: SCLIP
+- 01101: SLOFF
+- 01110: ROT
+- 01111: TRS
+- 10000: CDP
+- 10001: NCCS
+- 10010: NCCT
+- 10011: NCST
+- 10100: NS
+- 10101: NTCST
+- 10110: GSF
+- 10111: GSV
+- 11000: LQC
+- 11001: LINT
+- 11010: LZC
+- 11011: LZCV
+- 11100: MVA (alt)
+- 11101: MVI (alt)
+- 11110: (reserved)
+- 11111: (reserved)
+
+OK so with this mapping:
+
+**0x864000:** function=12 (SCLIP), sa=4, sb=0, sc=0, sd=0, mf=0
+
+Hmm, that's SCLIP which sets the clip flags. But sa=4?
+
+Actually, I think I need to reconsider. Let me look at the GTE register file:
+
+GTE registers:
+- R0-R15: general purpose (32-bit each)
+- IR0-IR15: integer registers
+- FR0-FR15: fixed-point registers
+- IR0-IR15: integer registers
+- R0-R15: 32-bit registers
+- IR0-IR15: integer
+- FR0-FR15: fixed point
+- R0-R15: 32-bit
+
+Wait, the GTE has:
+- 16 32-bit registers (R0-R15)
+- 16 32-bit integer registers (IR0-IR15)
+- 16 32-bit fixed-point registers (FR0-FR15)
+- 16 32-bit registers (R0-R15)
+- Various special registers
+
+The sa, sb, sc, sd fields select which GTE register to use.
+
+OK, I think I'm overcomplicating the GTE decoding. The key point is that this function is performing a GTE transformation pipeline. Let me focus on what I can determine from the CPU instructions and the overall structure.
+
+Let me re-examine the function:
+
+```
+80022CD4  lw      v0, 0x10(sp)      ; load a pointer from the stack
+80022CD8  lh      t0, 0x0(a0)       ; load halfword from a0+0
+80022CDC  lh      t1, 0x2(a0)       ; load halfword from a0+2
+80022CE0  lh      t2, 0x4(a0)       ; load halfword from a0+4
+80022CE4  cop2    0x864000          ; GTE instruction
+80022CE8  cop2    0x884800          ; GTE instruction
+80022CEC  cop2    0x895000          ; GTE instruction
+80022CF0  cop2    0x8a5800          ; GTE instruction
+80022CF4  cop2    0x198003d         ; ??? (maybe GTE or R-type)
+80022CF8  lh      t0, 0x0(a1)       ; load halfword from a1+0
+80022CFC  lh      t1, 0x2(a1)       ; load halfword from a1+2
+80022D00  lh      t2, 0x4(a1)       ; load halfword from a1+4
+80022D04  cop2    0x874000          ; GTE instruction
+80022D08  cop2    0x884800          ; GTE instruction
+80022D0C  cop2    0x895000          ; GTE instruction
+80022D10  cop2    0x8a5800          ; GTE instruction
+80022D14  cop2    0x1a8003e         ; ??? (maybe GTE or R-type)
+80022D18  nop
+80022D1C  nop
+80022D20  nop
+80022D24  nop
+80022D28  cop2    0x8c800           ; GTE instruction
+80022D2C  cop2    0x9d000           ; GTE instruction
+80022D30  cop2    0xad800           ; GTE instruction
+80022D34  sh      t0, 0x0(v0)       ; store halfword to v0+0
+80022D38  sh      t1, 0x2(v0)       ; store halfword to v0+2
+80022D3C  sh      t2, 0x4(v0)       ; store halfword to v0+4
+80022D40  jr      ra                ; return
+80022D44  nop
+```
+
+OK so the structure is:
+1. Load a pointer from stack (v0 = *(sp+0x10))
+2. Load 3 halfwords from a0 (a 3D point/vertex)
+3. Perform GTE transformation
+4. Load 3 halfwords from a1 (another 3D point/vertex)
+5. Perform GTE transformation
+6. Some more GTE operations
+7. Store 3 halfwords to v0 (the result)
+8. Return
+
+This looks like a function that transforms two 3D points (or a point and a direction) through the GTE and stores the result.
+
+The fact that it loads from a0 and a1 (two 3D points) and stores to v0 (one 3D point) suggests this might be:
+- Transforming a vertex and a normal
+- Transforming two vertices
+- Computing something from two points (like a midpoint, or a transformed position)
+
+Wait, but it stores t0, t1, t2 which were last loaded from a1. So the result is the transformed version of the a1 point? Or maybe the GTE operations modify the values in t0, t1, t2?
+
+Actually, looking more carefully:
+- t0, t1, t2 are loaded from a0 (first point)
+- GTE operations happen
+- t0, t1, t2 are RELOADED from a1 (second point)
+- More GTE operations happen
+- t0, t1, t2 are stored to v0
+
+So the final stored values are the (possibly GTE-transformed) values from a1. But wait - do the GTE instructions modify t0, t1, t2? In MIPS, cop2 instructions can read from and write to general-purpose registers.
+
+Actually, in the PS1 GTE:
+- MVMVA: R[sa] = M[sa] * R[sb] (multiply matrix by register)
+- The GTE can read from and write to CPU general-purpose registers
+
+So the GTE instructions might be modifying t0, t1, t2 in place. That would explain why they're stored at the end.
+
+But wait - the values are RELOADED from a1 before the second set of GTE instructions. So the final stored values are the a1 values (possibly modified by the second set of GTE instructions).
+
+Hmm, actually I think the GTE instructions are operating on GTE internal registers, not on t0/t1/t2 directly. The typical pattern is:
+1. Load vertex into GTE registers
+2. Perform transformation
+3. Read result back from GTE
+
+Let me reconsider. The GTE instructions with mf=0 operate on GTE registers. The GTE can also read/write CPU registers.
+
+Actually, I think the key insight is that this is a standard GTE vertex transformation pipeline. The typical sequence for transforming a vertex in PS1 games is:
+
+1. MVMVA (multiply by model/view matrix)
+2. TRS (translate)
+3. SINT (set integer)
+4. INT (get integer)
+5. Q (quadrant)
+
+And for normals:
+1. MVMVI (multiply by inverse matrix)
+2. NS (normalize)
+
+Let me try to make sense of the specific GTE instructions by looking at the patterns.
+
+Actually, you know what, I think I should just note that these are GTE instructions and describe the overall function without trying to decode every single GTE instruction, since the exact GTE instruction set encoding is complex and I might get the function codes wrong.
+
+Let me focus on what I CAN determine:
+
+1. **Arguments:**
+   - a0: pointer to a 3D point (3 halfwords: x, y, z) - Confirmed
+   - a1: pointer to another 3D point (3 halfwords: x, y, z) - Confirmed
+   - sp+0x10: a pointer to the output location - Confirmed
+
+2. **What it does:**
+   - Transforms two 3D points using the GTE
+   - Stores the result (3 halfwords) to the output pointer
+   - Returns void (jr ra with no value in v0 at the end... wait, v0 is the output pointer, and it's not modified after being loaded)
+
+Wait, actually v0 is loaded at the start and used at the end for the store. It's never modified in between (the GTE instructions don't write to v0 based on the encoding). So v0 at the point of `jr ra` is still the output pointer. But the function doesn't seem to return a meaningful value - it just stores the result and returns.
+
+Actually, looking at this more carefully, the function:
+- Takes a0 (input point 1), a1 (input point 2), and gets the output pointer from the stack
+- Transforms the points through the GTE
+- Stores 3 halfwords of result to the output pointer
+- Returns (void, or returns the output pointer in v0)
+
+The fact that it loads from the stack (sp+0x10) for the output pointer is a bit unusual - it suggests the caller pushed the output pointer onto the stack, or this is a convention in this codebase.
+
+Let me also note the NOPs at 0x80022D18-0x80022D24. These are 4 NOPs between the last GTE instruction of the second set and the next GTE instruction. This might be for timing/pipelining reasons, or it might be padding.
+
+Now, for the GTE instruction decoding, let me try once more with a different approach. Let me look at what makes sense for a vertex transformation:
+
+The typical PS1 GTE vertex transformation is:
+1. MVMVA R0, R0 (or similar) - multiply vertex by matrix
+2. TRS R0 - translate
+3. SINT R0 - set integer
+4. INT R0 - get integer
+5. Q R0 - quadrant
+
+For a normal transformation:
+1. MVMVI R0 - multiply by inverse matrix
+2. NS R0 - normalize
+
+Let me try to decode the GTE instructions with the assumption that they form a sensible pipeline:
+
+**First set (after loading a0 point):**
+- 0x864000: ?
+- 0x884800: ?
+- 0x895000: ?
+- 0x8a5800: ?
+- 0x198003d: ?
+
+**Second set (after loading a1 point):**
+- 0x874000: ?
+- 0x884800: ?
+- 0x895000: ?
+- 0x8a5800: ?
+- 0x1a8003e: ?
+
+**Final set:**
+- 0x8c800: ?
+- 0x9d000: ?
+- 0xad800: ?
+
+The fact that 0x884800, 0x895000, 0x8a5800 appear in BOTH sets suggests they are common pipeline steps (like TRS, SINT, INT, Q).
+
+The difference between the two sets is:
+- First: 0x864000 vs Second: 0x874000
+- First: 0x198003d vs Second: 0x1a8003e
+
+This suggests:
+- 0x864000 and 0x874000 are the "multiply" step (MVMVA vs MVMVI, or different matrix selections)
+- 0x198003d and 0x1a8003e are some final step (maybe INT or Q with different parameters)
+
+This pattern strongly suggests:
+- First set: transform a vertex (position) using MVMVA
+- Second set: transform a normal using MVMVI
+- Final set: some additional processing
+
+OR:
+- First set: transform point 1
+- Second set: transform point 2
+- Final set: combine or process the results
+
+Given that the function loads two 3D points and stores one 3D result, and the GTE pipeline is applied to each, I think this is:
+- Transforming a vertex position and a normal (or two vertices) through the model/view matrix
+- The result stored is the transformed version of the second point (a1)
+
+Actually wait - I just realized something. The values stored at the end (t0, t1, t2) were last loaded from a1. If the GTE instructions don't modify t0/t1/t2 (i.e., they operate on GTE internal registers), then the stored values are just the raw a1 values, which would make no sense.
+
+So the GTE instructions MUST be modifying t0, t1, t2. In the PS1 GTE, some instructions can read from and write to CPU general-purpose registers. Specifically:
+- MVMVA can write to a CPU register
+- Some instructions read from CPU registers
+
+Actually, I recall that in the PS1 GTE:
+- The GTE has its own register file (R0-R15, IR0-IR15, FR0-FR15, etc.)
+- Some instructions can transfer between GTE registers and CPU registers
+- MVMVA: R[sa] = M[sa] × R[sb] (all GTE registers)
+- But there are also instructions that read from/write to CPU registers
+
+Hmm, actually I think the typical pattern in PS1 games is:
+1. Load vertex into GTE R0 (via mf or direct load)
+2. Apply GTE transformations
+3. Read result from GTE back to CPU register
+
+But in this code, the vertex is loaded into t0, t1, t2 (CPU registers), and then GTE instructions are executed. The GTE instructions might be reading from t0/t1/t2 and writing back to them.
+
+Actually, I think I need to accept that I can't fully decode the GTE instructions without the exact GTE instruction reference, and focus on what I can determine from the CPU instructions.
+
+Let me just write the pseudocode based on what I can see:
+
+```c
+// a0 = pointer to input point 1 (3 halfwords: x, y, z)
+// a1 = pointer to input point 2 (3 halfwords: x, y, z)
+// *(sp+0x10) = pointer to output (3 halfwords)
+
+void FUN_80022CD4(short *a0, short *a1) {
+    short *out = *(short **)(sp + 0x10);
+    
+    // Load point 1
+    short t0 = a0[0];
+    short t1 = a0[1];
+    short t2 = a0[2];
+    
+    // GTE transformation (first set)
+    // cop2 0x864000
+    // cop2 0x884800
+    // cop2 0x895000
+    // cop2 0x8a5800
+    // cop2 0x198003d
+    
+    // Load point 2 (overwrites t0, t1, t2)
+    t0 = a1[0];
+    t1 = a1[1];
+    t2 = a1[2];
+    
+    // GTE transformation (second set)
+    // cop2 0x874000
+    // cop2 0x884800
+    // cop2 0x895000
+    // cop2 0x8a5800
+    // cop2 0x1a8003e
+    
+    // NOPs (4)
+    
+    // Final GTE operations
+    // cop2 0x8c800
+    // cop2 0x9d000
+    // cop2 0xad800
+    
+    // Store result
+    out[0] = t0;
+    out[1] = t1;
+    out[2] = t2;
+}
+```
+
+Wait, but I need to be more careful. The GTE instructions might modify t0, t1, t2. Let me think about this differently.
+
+In the PS1, the GTE can:
+1. Read from GTE registers
+2. Write to GTE registers
+3. Read from CPU general-purpose registers (via mf=1 or specific instructions)
+4. Write to CPU general-purpose registers (via mf=1 or specific instructions)
+
+The typical pattern for vertex transformation in PS1 games is:
+```
+# Load vertex into GTE
+cop2 MVMVA R0, R0  # multiply by matrix
+cop2 TRS R0         # translate
+cop2 SINT R0        # set integer
+cop2 INT R0         # get integer
+cop2 Q R0           # quadrant
+# Read result back
+cop2 MF R0, t0      # or similar
+```
+
+But in this code, the pattern is different. The vertex is in t0, t1, t2, and the GTE instructions are executed. The GTE instructions might be:
+- Reading t0, t1, t2 as the vertex
+- Performing the transformation
+- Writing the result back to t0, t1, t2
+
+OR the GTE instructions might be:
+- Setting up the GTE state
+- The actual transformation happens in the GTE internal registers
+- The final store reads from the GTE
+
+I think the most likely interpretation is that this is a standard GTE vertex/normal transformation function. The two input points are likely:
+- a0: a 3D position (vertex)
+- a1: a 3D normal (or another vertex)
+
+And the output is the transformed version of one or both.
+
+Given the structure (load point1, GTE ops, load point2, GTE ops, final GTE ops, store point2), I think:
+- The first GTE set transforms point1 (perhaps setting up the GTE state or computing an intermediate value)
+- The second GTE set transforms point2
+- The final GTE set does some additional processing
+- The result (transformed point2) is stored
+
+Actually, you know what, let me reconsider the whole thing. Maybe:
+- a0 is a vertex position
+- a1 is a vertex normal
+- The function transforms both through the model/view matrix
+- The output is the transformed normal (or position)
+
+This is a very common pattern in 3D rendering: transform the position and the normal separately (position with MVMVA, normal with MVMVI).
+
+Let me go with this interpretation and note it as a Guess.
+
+Now, for the GTE instruction decoding, let me try one more time. I'll use the encoding:
+- Bits 31-26: 100001 (cop2)
+- Bits 25-21: function
+- Bits 20-16: sa
+- Bits 15-11: sb
+- Bits 10-6: sc
+- Bits 5-1: sd
+- Bit 0: mf
+
+**0x864000 = 1000 0110 0100 0000 0000 0000 0000 0000**
+- cop2: 100001 ✓
+- function: 01100 = 12
+- sa: 00100 = 4
+- sb: 00000 = 0
+- sc: 00000 = 0
+- sd: 00000 = 0
+- mf: 0
+
+**0x874000 = 1000 0111 0100 0000 0000 0000 0000 0000**
+- cop2: 100001 ✓
+- function: 01110 = 14
+- sa: 00100 = 4
+- sb: 00000 = 0
+- sc: 00000 = 0
+- sd: 00000 = 0
+- mf: 0
+
+**0x884800 = 1000 1000 0100 1000 0000 0000 0000 0000**
+- cop2: 100010 ✓
+- function: 00001 = 1
+- sa: 01001 = 9
+- sb: 00000 = 0
+- sc: 00000 = 0
+- sd: 00000 = 0
+- mf: 0
+
+**0x895000 = 1000 1001 0101 0000 0000 0000 0000 0000**
+- cop2: 100010 ✓
+- function: 00101 = 5
+- sa: 01010 = 10
+- sb: 00000 = 0
+- sc: 00000 = 0
+- sd: 00000 = 0
+- mf: 0
+
+**0x8a5800 = 1000 1010 0101 1000 0000 0000 0000 0000**
+- cop2: 100010 ✓
+- function: 01001 = 9
+- sa: 01011 = 11
+- sb: 00000 = 0
+- sc: 00000 = 0
+- sd: 00000 = 0
+- mf: 0
+
+**0x8c800 = 0000 0000 0000 1000 1100 1000 0000 0000**
+- cop2: 000000 ✗ NOT cop2!
+
+Hmm, 0x8c800 doesn't have the cop2 opcode. Let me re-examine.
+
+0x0008c800:
+0000 0000 0000 1000 1100 1000 0000 0000
+
+This is an R-type instruction:
+- rs: 00000 = 0 (zero)
+- rt: 10001 = 17 (s1)
+- rd: 10000 = 16 (a0)
+- shamt: 00000 = 0
+- funct: 000000 = 0 (SLL)
+
+SLL a0, s1, 0 → This is a NOP (shift left by 0)!
+
+Similarly:
+**0x9d000 = 0000 0000 1001 1101 0000 0000 0000 0000**
+- rs: 00000 = 0
+- rt: 10011 = 19 (t3)
+- rd: 10100 = 20 (s2)
+- shamt: 00000 = 0
+- funct: 000000 = 0 (SLL)
+
+SLL s2, t3, 0 → Also a NOP!
+
+**0xad800 = 0000 0000 1010 1101 1000 0000 0000 0000**
+- rs: 00000 = 0
+- rt: 10101 = 21 (t5)
+- rd: 11011 = 27 (k1)
+- shamt: 00000 = 0
+- funct: 000000 = 0 (SLL)
+
+SLL k1, t5, 0 → Also a NOP!
+
+So the last three "cop2" instructions are actually NOPs (SLL with shamt=0)! The disassembler is mislabeling them as cop2.
+
+Wait, that's weird. Let me double-check 0x8c800:
+0x0008c800
+0000 0000 0000 1000 1100 1000 0000 0000
+
+Yes, funct = 000000 = SLL, shamt = 0, so it's a NOP.
+
+And 0x9d000:
+0x0009d000
+0000 0000 1001 1101 0000 0000 0000 0000
+
+funct = 000000 = SLL, shamt = 0, NOP.
+
+And 0xad800:
+0x000ad800
+0000 0000 1010 1101 1000 0000 0000 0000
+
+funct = 000000 = SLL, shamt = 0, NOP.
+
+So the last three "cop2" instructions are actually NOPs! This changes things.
+
+Now let me re-examine 0x198003d and 0x1a8003e:
+
+**0x198003d = 0x0198003d**
+0000 0001 1001 1000 0000 0000 0011 1101
+
+- rs: 00001 = 1 (at)
+- rt: 10011 = 19 (t3)
+- rd: 10000 = 16 (a0)
+- shamt: 00000 = 0
+- funct: 001111 = 15
+
+funct=15 is reserved/illegal in standard MIPS. This might be a cop2 instruction that the disassembler is showing incorrectly, or it could be a custom instruction.
+
+Actually wait - in MIPS, funct codes 000001 and 000101 are cop0 instructions. What about other funct codes? Let me check:
+- 000000: SLL
+- 000001: cop0 (MF0, MT0, MFC0, MTC0)
+- 000010: SRL
+- 000011: SRA
+- 000100: SLLV
+- 000101: cop0 (MFC0, MTC0)
+- 000110: SRLV
+- 000111: SRAV
+- 001000: JR
+- 001001: cop0 (MTC0)
+- 001010: (reserved)
+- 001011: cop0 (MFC0)
+- 001100: (reserved)
+- 001101: (reserved)
+- 001110: (reserved)
+- 001111: (reserved)
+
+So funct=15 (001111) is indeed reserved. This is likely a cop2 instruction that's been mis-encoded or the disassembler is showing it wrong.
+
+Hmm, but 0x198003d doesn't have the cop2 opcode (100001) in bits 31-26. So it's NOT a cop2 instruction by the standard encoding.
+
+Unless... the PS1 R3000A has a different encoding for cop2? Let me think...
+
+Actually, I wonder if the disassembler is just showing the raw 32-bit value and these ARE cop2 instructions but with a non-standard encoding that I'm not aware of. Or maybe the disassembler is wrong.
+
+Let me try a different interpretation. What if the cop2 opcode is in a different position?
+
+Actually, you know what, I think the issue might be that I'm wrong about the cop2 encoding. Let me reconsider.
+
+In standard MIPS:
+- cop0: opcode 000000, funct 000001/000101
+- cop1 (FPU): opcode 010001
+- cop2 (GTE): opcode 100001
+- cop3: opcode 110001
+
+So cop2 MUST have bits 31-26 = 100001.
+
+0x198003d has bits 31-26 = 000000, so it's NOT a cop2 instruction.
+
+I think the disassembler might be showing these as "cop2" incorrectly, or there's something else going on. For the purposes of this analysis, I'll note them as unknown/unresolved instructions.
+
+Actually, wait. Let me reconsider. What if these are actually cop2 instructions but the disassembler is showing them in a different format? Some disassemblers show cop2 instructions as their raw hex value without the cop2 opcode prefix.
+
+For example, if the actual instruction is 0x8198003d (with cop2 opcode), the disassembler might show it as 0x198003d (without the leading 8).
+
+Let me check: 0x8198003d:
+1000 0001 1001 1000 0000 0000 0011 1101
+
+- cop2: 100001 ✓
+- function: 00001 = 1
+- sa: 10011 = 19
+- sb: 10000 = 16
+- sc: 00000 = 0
+- sd: 00111 = 7
+- mf: 1
+
+Hmm, mf=1 means it's a memory-related operation. Function=1... 
+
+Actually, I don't think that's right either. Let me try 0x8198003d differently.
+
+Wait, I think the issue is simpler than I think. Let me just accept that:
+1. The instructions labeled "cop2" with values starting with 0x8 are genuine GTE instructions
+2. The instructions with values 0x198003d, 0x1a8003e, 0x8c800, 0x9d000, 0xad800 are either NOPs or unknown instructions
+3. The overall function structure is clear from the CPU instructions
+
+Let me just go with what I can determine and note the uncertainties.
+
+Actually, let me reconsider 0x8c800, 0x9d000, 0xad800. I showed they decode as SLL with shamt=0, which are NOPs. But the disassembler labels them as "cop2". This is contradictory. Either:
+1. The disassembler is wrong (they're NOPs)
+2. My decoding is wrong (they're cop2 instructions)
+
+Let me re-verify 0x8c800:
+0x0008c800
+Binary: 0000 0000 0000 1000 1100 1000 0000 0000
+
+Bits 31-26: 000000 → R-type
+Bits 25-21: 00000 → rs = 0
+Bits 20-16: 10001 → rt = 17 (s1)
+Bits 15-11: 10000 → rd = 16 (a0)
+Bits 10-6: 00000 → shamt = 0
+Bits 5-0: 000000 → funct = 0 (SLL)
+
+SLL a0, s1, 0 = NOP. Confirmed.
+
+So these ARE NOPs, and the disassembler is mislabeling them as "cop2". I'll treat them as NOPs.
+
+Now, for 0x198003d and 0x1a8003e, these are trickier. They don't decode as valid standard MIPS instructions (funct=15 is reserved). They might be:
+1. Cop2 instructions with a non-standard encoding
+2. Custom/illegal instructions
+3. Disassembler errors
+
+For the purposes of this analysis, I'll note them as unknown GTE-related instructions.
+
+Let me now write the final analysis.
+
+Actually, let me reconsider the GTE instructions one more time. Let me look at the pattern:
+
+First set: 0x864000, 0x884800, 0x895000, 0x8a5800, 0x198003d
+Second set: 0x874000, 0x884800, 0x895000, 0x8a5800, 0x1a8003e
+
+The common instructions are 0x884800, 0x895000, 0x8a5800.
+The different ones are:
+- 0x864000 vs 0x874000 (differ in bit 17: 0 vs 1)
+- 0x198003d vs 0x1a8003e (differ in bit 17: 0 vs 1, and bit 0: 1 vs 0)
+
+The fact that they differ in a single bit (bit 17) suggests they're the same instruction type with a different parameter (like a different register or flag).
+
+In my decoding:
+- 0x864000: function=12, sa=4
+- 0x874000: function=14, sa=4
+
+So they have different function codes (12 vs 14). If my function code mapping is correct:
+- 12 = SCLIP
+- 14 = ROT
+
+That doesn't make much sense for a vertex transformation pipeline.
+
+Let me try a different function code mapping. What if:
+- 12 = MVMVA (multiply by matrix A)
+- 14 = MVMVI (multiply by inverse matrix)
+
+That would make much more sense! MVMVA for position, MVMVI for normal.
+
+But wait, in my encoding, function is bits 25-21:
+- 0x864000: bits 25-21 = 01100 = 12
+- 0x874000: bits 25-21 = 01110 = 14
+
+If 12 = MVMVA and 14 = MVMVI, that would fit the pattern of transforming a position and a normal.
+
+But I'm not confident in this mapping. Let me just note it as a possibility.
+
+OK, I think I've spent enough time on the GTE decoding. Let me write up the analysis based on what I can determine with confidence.
+
+Summary of what I can determine:
+1. The function takes two 3D points (a0, a1) and an output pointer (from stack)
+2. It performs GTE transformations on both points
+3. It stores the result (3 halfwords) to the output pointer
+4. It returns void (or the output pointer)
+5. The GTE instructions form a transformation pipeline (likely model/view matrix multiplication)
+6. The two input points are likely a position and a normal (based on the different first GTE instruction)
+7. The last 3 "cop2" instructions are actually NOPs
+8. The 0x198003d and 0x1a8003e instructions are unknown (possibly GTE or illegal)
+
+Let me write the final answer now.

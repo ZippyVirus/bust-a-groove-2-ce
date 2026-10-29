@@ -1,0 +1,286 @@
+Let me carefully analyze this MIPS function starting at 0x80022674.
+
+First, let me trace through the instructions:
+
+```
+80022674  addiu   sp, sp, -0x30        # allocate 0x30 bytes of stack
+80022678  sw      s3, 0x1c(sp)         # save s3
+8002267C  move    s3, a0               # s3 = a0 (first argument)
+80022680  sw      s5, 0x24(sp)         # save s5
+80022684  move    s5, a1               # s5 = a1 (second argument)
+80022688  sw      ra, 0x28(sp)         # save ra
+8002268C  sw      s4, 0x20(sp)         # save s4
+80022690  sw      s2, 0x18(sp)         # save s2
+80022694  sw      s1, 0x14(sp)         # save s1
+80022698  jal     0x80022600           # call some function
+8002269C  sw      s0, 0x10(sp)         # save s0 (delay slot - saves return value)
+800226A0  move    s4, s3               # s4 = s3 = a0 (original first arg)
+800226A4  addiu   s3, s3, 0x8          # s3 = a0 + 0x8
+800226A8  move    a0, s4               # a0 = original a0
+800226AC  addiu   a1, zero, 0x1        # a1 = 1
+800226B0  addiu   a2, zero, 0x1        # a2 = 1
+800226B4  jal     0x8004af6c           # call some function
+800226B8  addiu   a3, zero, 0x40       # a3 = 0x40 (delay slot)
+800226BC  lui     s1, 0x30             # s1 = 0x300000
+800226C0  ori     s1, s1, 0x3030       # s1 = 0x303030
+800226C4  move    s0, s3               # s0 = a0 + 0x8
+800226C8  addiu   s2, zero, 0x7        # s2 = 7 (loop counter)
+800226CC  sw      s1, 0x4(s0)          # *(a0+0x8+4) = 0x303030
+800226D0  jal     0x8004ae4c           # call some function
+800226D4  move    a0, s0               # a0 = s0 (delay slot)
+800226D8  move    a0, s0               # a0 = s0 (redundant)
+800226DC  jal     0x8004ad9c           # call some function
+800226E0  addiu   a1, zero, 0x1        # a1 = 1 (delay slot)
+800226E4  addiu   s2, s2, -0x1         # s2--
+800226E8  bgez    s2, 0x800226cc       # if s2 >= 0, loop back
+800226EC  addiu   s0, s0, 0x18         # s0 += 0x18 (delay slot of bgez)
+800226F0  addiu   v0, s3, 0xa8         # v0 = (a0+0x8) + 0xa8 = a0 + 0xB0
+800226F4  sw      v0, 0x0(s5)          # *a1 = a0 + 0xB0
+800226F8  move    a0, s4               # a0 = original a0
+800226FC  jal     0x8004ad5c           # call some function
+80022700  move    a1, s3               # a1 = a0 + 0x8 (delay slot)
+80022704  addiu   s4, s3, 0xc0         # s4 = (a0+0x8) + 0xC0 = a0 + 0xC8
+80022708  addiu   s1, s3, 0x18         # s1 = (a0+0x8) + 0x18 = a0 + 0x20
+8002270C  move    s0, s3               # s0 = a0 + 0x8
+80022710  addiu   s2, zero, 0x6        # s2 = 6 (loop counter)
+80022714  move    a0, s0               # a0 = s0
+80022718  jal     0x8004ad5c           # call some function
+8002271C  move    a1, s1               # a1 = s1 (delay slot)
+80022720  addiu   s1, s1, 0x18         # s1 += 0x18
+80022724  addiu   s2, s2, -0x1         # s2--
+80022728  bgez    s2, 0x80022714       # if s2 >= 0, loop back
+8002272C  addiu   s0, s0, 0x18         # s0 += 0x18 (delay slot)
+80022730  move    v0, s4               # v0 = a0 + 0xC8
+80022734  lw      ra, 0x28(sp)         # restore ra
+80022738  lw      s5, 0x24(sp)         # restore s5
+8002273C  lw      s4, 0x20(sp)         # restore s4
+80022740  lw      s3, 0x1c(sp)         # restore s3
+80022744  lw      s2, 0x18(sp)         # restore s2
+80022748  lw      s1, 0x14(sp)         # restore s1
+8002274C  lw      s0, 0x10(sp)         # restore s0
+80022750  jr      ra                   # return
+80022754  addiu   sp, sp, 0x30         # deallocate stack (delay slot)
+```
+
+Now let me analyze the two loops:
+
+**First loop (0x800226CC - 0x800226E8):**
+- s2 starts at 7
+- Each iteration:
+  - sw s1, 0x4(s0)  → write 0x303030 to *(s0+4)
+  - jal 0x8004ae4c with a0=s0
+  - jal 0x8004ad9c with a0=s0, a1=1
+  - s2--
+  - bgez s2 → if s2 >= 0, continue
+  - s0 += 0x18 (in delay slot)
+
+So s2 goes: 7, 6, 5, 4, 3, 2, 1, 0 → 8 iterations total.
+After the loop, s0 has been incremented by 0x18 each time.
+
+Wait, let me re-trace. The delay slot of bgez executes regardless. So:
+
+Iteration 1: s2=7, write to s0, call funcs, s2=6, bgez taken, s0+=0x18
+Iteration 2: s2=6, write to s0, call funcs, s2=5, bgez taken, s0+=0x18
+...
+Iteration 8: s2=0, write to s0, call funcs, s2=-1, bgez NOT taken, s0+=0x18
+
+So 8 iterations, s0 starts at a0+0x8 and ends at a0+0x8+8*0x18 = a0+0x8+0xC0 = a0+0xC8.
+
+**Second loop (0x80022714 - 0x80022728):**
+- s2 starts at 6
+- s1 starts at a0+0x20
+- Each iteration:
+  - jal 0x8004ad5c with a0=s0, a1=s1
+  - s1 += 0x18
+  - s2--
+  - bgez s2 → if s2 >= 0, continue
+  - s0 += 0x18 (in delay slot)
+
+s2 goes: 6, 5, 4, 3, 2, 1, 0 → 7 iterations total.
+After the loop, s0 has been incremented by 0x18 each time.
+
+Wait, let me re-trace:
+Iteration 1: s2=6, call with a0=s0, a1=s1, s1+=0x18, s2=5, bgez taken, s0+=0x18
+Iteration 2: s2=5, call with a0=s0, a1=s1, s1+=0x18, s2=4, bgez taken, s0+=0x18
+...
+Iteration 7: s2=0, call with a0=s0, a1=s1, s1+=0x18, s2=-1, bgez NOT taken, s0+=0x18
+
+So 7 iterations. s0 starts at a0+0x8 and ends at a0+0x8+7*0x18 = a0+0x8+0x90 = a0+0x98.
+
+Wait, but s4 was set to s3+0xC0 = (a0+0x8)+0xC0 = a0+0xC8. And v0 = s4 = a0+0xC8.
+
+Hmm, let me reconsider. The first loop processes 8 elements of size 0x18 starting at a0+0x8.
+The second loop processes 7 elements of size 0x18 starting at a0+0x8 (same starting point!).
+
+Wait, s0 is set to s3 (= a0+0x8) before the second loop. So the second loop starts at the same base address as the first loop.
+
+Let me reconsider the structure:
+- a0 is a pointer to some structure
+- a0+0x0: first field (4 bytes?)
+- a0+0x4: second field (4 bytes?)
+- a0+0x8: array of 8 elements, each 0x18 (24) bytes = 0xC0 bytes total
+- So the structure is: 0x8 + 0xC0 = 0xC8 bytes total
+- v0 = a0 + 0xC8 (end of structure)
+
+The first loop:
+- For each of 8 elements (at offset 0x8, 0x20, 0x38, 0x50, 0x68, 0x80, 0x98, 0xB0):
+  - Write 0x303030 to element+4
+  - Call 0x8004ae4c(element)
+  - Call 0x8004ad9c(element, 1)
+
+The second loop:
+- For each of 7 elements (at offset 0x8, 0x20, 0x38, 0x50, 0x68, 0x80, 0x98):
+  - Call 0x8004ad5c(element, element+0x18)
+
+Wait, that's interesting. The second loop calls 0x8004ad5c with a0=element and a1=element+0x18 (the NEXT element). This looks like a linked list construction! Each element points to the next one.
+
+Actually wait, let me re-read:
+- a1 starts at s1 = a0+0x20
+- In the delay slot of jal: a1 = s1
+- Then s1 += 0x18
+
+So:
+- Iteration 1: a0 = a0+0x8, a1 = a0+0x20 (next element)
+- Iteration 2: a0 = a0+0x20, a1 = a0+0x38 (next element)
+- ...
+- Iteration 7: a0 = a0+0x98, a1 = a0+0xB0 (next element)
+
+Yes! This is building a linked list where each element's "next" pointer (at offset 0x18 within the element) points to the next element. But wait, a1 is passed as the second argument, not stored. The function 0x8004ad5c presumably sets the "next" field.
+
+Actually, looking more carefully:
+- a0 = current element
+- a1 = next element (or end)
+
+So 0x8004ad5c(current, next) probably sets current->next = next.
+
+The 8th element (at a0+0xB0) doesn't get a "next" pointer set in the second loop (only 7 iterations), which makes sense as it's the last element.
+
+Now, the value 0x303030 is interesting. In ASCII, 0x30 is '0'. So 0x303030 is "000" in little-endian (three '0' characters). This looks like a string initialization - setting a 3-character field to "000".
+
+Wait, but it's a 4-byte store (sw). So it stores 0x30303000 in little-endian? No wait, sw stores a 32-bit value. 0x303030 in a 32-bit register is 0x00303030. In little-endian, that's bytes 30 30 30 00. So it's "000\0" - a null-terminated string of three zeros!
+
+This is very characteristic of Bust a Groove 2's score display. The game shows scores as 3-digit numbers. So this function is likely initializing a score display structure.
+
+Let me also look at the call at 0x800226B4:
+- a0 = original a0 (the structure pointer)
+- a1 = 1
+- a2 = 1
+- a3 = 0x40 (set in delay slot)
+
+This could be a text/font initialization call.
+
+And the call at 0x80022698 (jal 0x80022600) - this is called before the main work. It might be a helper or setup function.
+
+The value stored at *a1 (s5) is a0+0xC8, which is the end of the structure (past the 8 elements). This could be a "next" pointer for the last element, or a pointer to data that follows the structure.
+
+Wait, actually looking again:
+- v0 = s3 + 0xa8 = (a0+0x8) + 0xa8 = a0 + 0xB0
+
+Hmm, that's the 8th element (index 7, 0-based). Let me recalculate:
+- s3 = a0 + 0x8
+- v0 = s3 + 0xa8 = a0 + 0x8 + 0xa8 = a0 + 0xB0
+
+So *a1 = a0 + 0xB0, which is the address of the 8th (last) element.
+
+And v0 at the end = s4 = s3 + 0xC0 = a0 + 0x8 + 0xC0 = a0 + 0xC8, which is the end of the structure.
+
+So the function returns a0 + 0xC8 (the end of the structure) in v0.
+
+Let me also note: the second argument a1 (s5) is a pointer that gets written to with the address of the last element. This is an output parameter.
+
+Let me now write the C pseudocode:
+
+```c
+// a0 = pointer to structure (score_display)
+// a1 = pointer to "output" (receives address of last element)
+void FUN_80022674(void *score_display, void **last_element_ptr) {
+    // Call setup function
+    FUN_80022600();  // no visible args, but might use globals
+    
+    void *base = (char*)score_display + 0x8;  // start of element array
+    
+    // Initialize the structure
+    FUN_8004af6c(score_display, 1, 1, 0x40);
+    
+    // First loop: initialize 8 elements
+    for (int i = 0; i < 8; i++) {
+        void *elem = (char*)base + i * 0x18;
+        *(int*)(elem + 4) = 0x00303030;  // "000\0"
+        FUN_8004ae4c(elem);
+        FUN_8004ad9c(elem, 1);
+    }
+    
+    // Store address of last element
+    *last_element_ptr = (char*)base + 7 * 0x18;  // = score_display + 0xB0
+    
+    // Second loop: link elements (build linked list)
+    for (int i = 0; i < 7; i++) {
+        void *elem = (char*)base + i * 0x18;
+        void *next = (char*)base + (i+1) * 0x18;
+        FUN_8004ad5c(elem, next);
+    }
+    
+    // Return end of structure
+    return (char*)score_display + 0xC8;
+}
+```
+
+Wait, I need to double-check the return value. Let me trace v0:
+- At 0x80022730: move v0, s4 → v0 = s4
+- s4 was set at 0x80022704: addiu s4, s3, 0xc0 → s4 = (a0+0x8) + 0xC0 = a0 + 0xC8
+
+Yes, v0 = a0 + 0xC8 at the end.
+
+But wait, I need to check if v0 is modified between 0x80022730 and 0x80022750 (jr ra). Looking at the code:
+- 0x80022730: move v0, s4
+- 0x80022734-0x8002274C: lw instructions (restore registers)
+- 0x80022750: jr ra
+
+None of the lw instructions write to v0. So v0 = a0 + 0xC8 is confirmed as the return value.
+
+Now let me think about what 0x303030 means more carefully. In the context of Bust a Groove 2, this is almost certainly a 3-digit score/number display. The value 0x00303030 in little-endian is bytes: 0x30, 0x30, 0x30, 0x00 which is the string "000\0".
+
+Actually wait - I need to be more careful. The store is `sw s1, 0x4(s0)` where s1 = 0x00303030. In little-endian, this stores bytes at address s0+4:
+- byte 0: 0x30
+- byte 1: 0x30
+- byte 2: 0x30
+- byte 3: 0x00
+
+So yes, it's "000\0" - a null-terminated string of three '0' characters.
+
+This strongly suggests these are score display elements, each holding a 3-digit number as a string.
+
+Let me also think about the structure layout:
+- offset 0x00: unknown (4 bytes) - maybe a type or ID
+- offset 0x04: unknown (4 bytes) - maybe a flag or size
+- offset 0x08: element[0] (24 bytes)
+  - +0x00: unknown (4 bytes)
+  - +0x04: "000\0" (4 bytes) - the displayed text
+  - +0x08: unknown (4 bytes)
+  - +0x0C: unknown (4 bytes)
+  - +0x10: unknown (4 bytes)
+  - +0x14: unknown (4 bytes) - possibly "next" pointer (set by FUN_8004ad5c)
+- offset 0x20: element[1]
+- ...
+- offset 0xB0: element[7]
+- Total: 0xC8 bytes
+
+Actually, the "next" pointer might be at offset 0x14 or 0x18 within each element. The function FUN_8004ad5c(elem, next_elem) takes the element and the next element, so it probably stores the next pointer somewhere within the element.
+
+Let me finalize my analysis. I'll mark claims appropriately.
+
+One more thing - the call to 0x80022600 at the beginning. It's called with no explicit arguments set (well, a0 and a1 are still the function arguments, but they might have been modified... actually no, they haven't been modified yet at that point). Wait, let me check:
+
+At 0x80022698: jal 0x80022600
+At this point:
+- a0 = first argument (the structure pointer)
+- a1 = second argument (the output pointer)
+- No other arguments have been set
+
+So FUN_80022600(a0, a1) is called. But we don't know what it does.
+
+Actually wait - I should check if there are any arguments. The jal is at 0x80022698 and the delay slot is `sw s0, 0x10(sp)`. So the function is called with whatever a0-a3 contain at that point, which are the original a0 and a1 (and a2, a3 are undefined/whatever was in them).
+
+Hmm, but actually in MIPS calling convention, only a0-a3 are argument registers. At the point of the jal, a0 = first arg, a1 = second arg, a2 and a3 are whatever they were before the function was called (undefined for this function). So the call is effectively FUN_80022600(arg0, arg1) with a2, a3 being garbage.
+
+Let me write up the final answer now.

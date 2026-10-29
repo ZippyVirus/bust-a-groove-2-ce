@@ -1,0 +1,515 @@
+Let me carefully analyze this MIPS function at 0x800199B8.
+
+First, let me trace through the instructions carefully:
+
+```
+800199B8  addiu   sp, sp, -0x70          # allocate 0x70 bytes of stack
+800199BC  sw      s3, 0x64(sp)           # save s3
+800199C0  move    s3, a0                 # s3 = a0 (first argument)
+800199C4  sw      ra, 0x6c(sp)           # save ra
+800199C8  sw      s4, 0x68(sp)           # save s4
+800199CC  sw      s2, 0x60(sp)           # save s2
+800199D0  sw      s1, 0x5c(sp)           # save s1
+800199D4  sw      s0, 0x58(sp)           # save s0
+800199D8  lhu     v0, 0xd2(s3)           # v0 = *(u16*)(s3 + 0xd2)
+800199DC  move    s4, a1                 # s4 = a1 (second argument)
+800199E0  sll     v0, v0, 16             # v0 = v0 << 16
+800199E4  sra     s1, v0, 22             # s1 = v0 >> 22 (arithmetic) = sign-extended bits [15:10] of the 16-bit value
+800199E8  lui     v0, 0x8007
+800199EC  lw      v1, -0x1188(v0)  ; = 0x8006EE78   # v1 = *(int*)0x8006EE78
+800199F0  addiu   s0, s3, 0xc0           # s0 = s3 + 0xc0
+800199F4  andi    v0, v1, 0x4            # v0 = v1 & 0x4
+800199F8  andi    v1, v1, 0x2            # v1 = v1 & 0x2
+800199FC  beqz    v1, 0x80019a08         # if (v1 & 0x2) == 0, jump to 0x80019a08
+80019A00  sltu    s2, zero, v0           # s2 = (v0 > 0) unsigned = (v1 & 0x4) != 0
+80019A04  subu    s1, zero, s1           # s1 = -s1 (negate)
+80019A08  lui     a0, 0x8006
+80019A0C  addiu   a0, a0, -0x1b30  ; = 0x8005E4D0   # a0 = 0x8005E4D0
+80019A10  addiu   v0, zero, 0x80         # v0 = 0x80
+80019A14  lui     v1, 0x8009
+80019A18  sb      v0, 0xc0(s3)           # *(u8*)(s3+0xc0) = 0x80
+80019A1C  sb      v0, 0x1(s0)            # *(u8*)(s3+0xc1) = 0x80
+80019A20  sb      v0, 0x2(s0)            # *(u8*)(s3+0xc2) = 0x80
+80019A24  lw      a1, -0x5d38(v1)  ; = 0x8008A2C8   # a1 = *(int*)0x8008A2C8
+80019A28  addiu   a2, sp, 0x38           # a2 = sp + 0x38
+80019A2C  jal     0x8004572c             # call FUN_8004572C(a0=0x8005E4D0, a1=*(0x8008A2C8), a2=sp+0x38)
+80019A30  addiu   a1, a1, 0x34           # a1 = a1 + 0x34 (delay slot of jal)
+80019A34  jal     0x80045f4c             # call FUN_80045F4C(a0=0x8005E4D0, a1=*(0x8008A2C8)+0x34, a2=sp+0x38)
+80019A38  addiu   a0, sp, 0x38           # a0 = sp + 0x38 (delay slot of jal)
+80019A3C  jal     0x80045fdc             # call FUN_80045FDC(a0=sp+0x38, a1=*(0x8008A2C8)+0x34, a2=sp+0x38)
+80019A40  addiu   a0, sp, 0x38           # a0 = sp + 0x38 (delay slot of jal)
+```
+
+Wait, let me re-read the delay slots more carefully.
+
+```
+80019A2C  jal     0x8004572c             # call FUN_8004572C
+80019A30  addiu   a1, a1, 0x34           # delay slot: a1 += 0x34
+80019A34  jal     0x80045f4c             # call FUN_80045F4C
+80019A38  addiu   a0, sp, 0x38           # delay slot: a0 = sp + 0x38
+80019A3C  jal     0x80045fdc             # call FUN_80045FDC
+80019A40  addiu   a0, sp, 0x38           # delay slot: a0 = sp + 0x38
+```
+
+So:
+- Call 1: FUN_8004572C(a0=0x8005E4D0, a1=*(0x8008A2C8), a2=sp+0x38)
+- After call 1 delay slot: a1 = *(0x8008A2C8) + 0x34
+- Call 2: FUN_80045F4C(a0=0x8005E4D0, a1=*(0x8008A2C8)+0x34, a2=sp+0x38)
+- After call 2 delay slot: a0 = sp + 0x38
+- Call 3: FUN_80045FDC(a0=sp+0x38, a1=*(0x8008A2C8)+0x34, a2=sp+0x38)
+- After call 3 delay slot: a0 = sp + 0x38
+
+Now continuing:
+
+```
+80019A44  sll     v0, s2, 1              # v0 = s2 << 1
+80019A48  addu    v0, v0, s2             # v0 = s2*2 + s2 = s2*3
+80019A4C  sll     v0, v0, 4              # v0 = s2*3*16 = s2*48
+80019A50  addiu   v0, v0, 0x58           # v0 = s2*48 + 0x58
+80019A54  addiu   v1, zero, 0xb0         # v1 = 0xb0
+80019A58  sw      v0, 0x10(sp)           # *(int*)(sp+0x10) = s2*48 + 0x58
+80019A5C  addiu   v0, zero, 0x30         # v0 = 0x30
+80019A60  sw      v0, 0x1c(sp)           # *(int*)(sp+0x1c) = 0x30
+80019A64  sw      v0, 0x20(sp)           # *(int*)(sp+0x20) = 0x30
+80019A68  addiu   v0, zero, 0x2          # v0 = 2
+80019A6C  lui     a3, 0x8005
+80019A70  sw      v1, 0x14(sp)           # *(int*)(sp+0x14) = 0xb0
+80019A74  sw      s1, 0x28(sp)           # *(int*)(sp+0x28) = s1
+80019A78  lbu     a0, 0xc0(s3)           # a0 = *(u8*)(s3+0xc0) = 0x80
+80019A7C  addiu   a3, a3, 0x5fcc  ; = 0x80055FCC   # a3 = 0x80055FCC
+80019A80  sw      v0, 0x2c(sp)           # *(int*)(sp+0x2c) = 2
+80019A84  sll     v0, s4, 6              # v0 = s4 << 6 = s4 * 64
+80019A88  lui     t0, 0x8007
+80019A8C  lbu     a1, 0x1(s0)            # a1 = *(u8*)(s3+0xc1) = 0x80
+80019A90  lbu     a2, 0x2(s0)            # a2 = *(u8*)(s3+0xc2) = 0x80
+80019A94  lhu     v1, 0xa4(a3)  ; = 0x80056070   # v1 = *(u16*)0x80056070
+80019A98  lw      t1, -0x1178(t0)  ; = 0x8006EE88   # t1 = *(int*)0x8006EE88
+80019A9C  addu    v1, v1, v0             # v1 = *(u16*)0x80056070 + s4*64
+80019AA0  andi    v1, v1, 0xffff         # v1 = (v1) & 0xffff (keep 16 bits)
+80019AA4  lhu     v0, 0x16(a3)  ; = 0x80055FE2   # v0 = *(u16*)0x80055FE2
+80019AA8  addiu   a3, s3, 0xc8           # a3 = s3 + 0xc8
+80019AAC  sw      v1, 0x18(sp)           # *(int*)(sp+0x18) = v1 (16-bit value)
+80019AB0  sw      t1, 0x30(sp)           # *(int*)(sp+0x30) = *(int*)0x8006EE88
+80019AB4  jal     0x8002dde4             # call FUN_8002DDE4
+80019AB8  sw      v0, 0x24(sp)           # delay slot: *(int*)(sp+0x24) = v0 = *(u16*)0x80055FE2
+80019ABC  lw      ra, 0x6c(sp)           # restore ra
+80019AC0  lw      s4, 0x68(sp)           # restore s4
+80019AC4  lw      s3, 0x64(sp)           # restore s3
+80019AC8  lw      s2, 0x60(sp)           # restore s2
+80019ACC  lw      s1, 0x5c(sp)           # restore s1
+80019AD0  lw      s0, 0x58(sp)           # restore s0
+80019AD4  addiu   v0, zero, 0x1          # v0 = 1
+80019AD8  jr      ra                     # return
+80019ADC  addiu   sp, sp, 0x70           # delay slot: sp += 0x70
+```
+
+Now let me analyze the logic:
+
+**Arguments:**
+- a0 (s3): pointer to a structure (let's call it `struct`)
+- a1 (s4): an index or ID (used as `s4 << 6`)
+
+**Key operations:**
+
+1. `lhu v0, 0xd2(s3)` - reads a 16-bit value from offset 0xd2 of the structure
+2. `sll v0, v0, 16` then `sra s1, v0, 22` - extracts bits [15:10] of that 16-bit value (5 bits), sign-extended. So s1 = sign_extend(bits 15..10 of struct->field_0xd2)
+3. Reads `*(int*)0x8006EE78` (a 32-bit flag/status register)
+4. `andi v0, v1, 0x4` - checks bit 2 of that register
+5. `andi v1, v1, 0x2` - checks bit 1 of that register
+6. If bit 1 is set:
+   - `s2 = (bit 2 is set)` - i.e., s2 = 1 if bit 2, else 0
+   - `s1 = -s1` - negate the 5-bit field
+7. If bit 1 is NOT set: s2 remains 0 (uninitialized? No, wait...)
+
+Wait, let me re-check. The `beqz v1, 0x80019a08` skips the two instructions if v1 (bit 1) is 0. So:
+- If bit 1 of *(0x8006EE78) is set:
+  - s2 = (bit 2 of *(0x8006EE78) != 0) → s2 = 1 or 0
+  - s1 = -s1
+- If bit 1 is NOT set:
+  - s2 is... not explicitly set. But wait, it's used later. Let me check if it's initialized.
+
+Actually, looking more carefully: s2 is saved/restored on the stack, but it's never explicitly initialized before the branch. If the branch is taken (bit 1 not set), s2 retains whatever value it had. But since it's a callee-saved register, the caller's value is in s2. However, the function uses s2 without initializing it in the "not taken" path. This could be a bug, or s2 might be expected to be 0 in that case.
+
+Wait, actually let me re-read. The `beqz v1, 0x80019a08` - if v1 is zero (bit 1 not set), we jump over the two instructions. In that case, s2 is never set by this function. But s2 is a callee-saved register, so it has whatever value the caller had. This is potentially a bug or the code assumes s2=0 in that case.
+
+Actually wait - I need to look more carefully. Let me re-read:
+
+```
+800199F4  andi    v0, v1, 0x4            # v0 = reg & 0x4
+800199F8  andi    v1, v1, 0x2            # v1 = reg & 0x2
+800199FC  beqz    v1, 0x80019a08         # if (reg & 0x2) == 0, skip
+80019A00  sltu    s2, zero, v0           # s2 = (reg & 0x4) != 0  → 1 or 0
+80019A04  subu    s1, zero, s1           # s1 = -s1
+80019A08  ...
+```
+
+So if bit 1 is NOT set, s2 is not modified. Since s2 is callee-saved, it retains the caller's value. This is a potential issue, but in practice the compiler might have set s2=0 before or the calling context guarantees it. I'll note this as an open question.
+
+Actually, wait. Let me reconsider. In MIPS, the compiler is responsible for saving/restoring callee-saved registers. The function saves s2 at the top and restores it at the bottom. But it doesn't initialize s2. If the branch is not taken, s2 has whatever value the caller had. This is indeed a potential issue, but in practice, the compiler might have arranged for s2 to be 0 in that path, or it's a subtle bug.
+
+Let me continue with the analysis:
+
+**Writing to the structure:**
+- `*(u8*)(s3+0xc0) = 0x80`
+- `*(u8*)(s3+0xc1) = 0x80`
+- `*(u8*)(s3+0xc2) = 0x80`
+
+So three consecutive bytes are set to 0x80.
+
+**Building a structure on the stack (sp+0x10 to sp+0x34):**
+
+Let me map out the stack layout (sp is the new sp after -0x70):
+
+| Offset from sp | Value | Source |
+|---|---|---|
+| 0x00 | ? | ? |
+| 0x04 | ? | ? |
+| 0x08 | ? | ? |
+| 0x0C | ? | ? |
+| 0x10 | s2*48 + 0x58 | computed |
+| 0x14 | 0xb0 | constant |
+| 0x18 | (u16)(*(u16*)0x80056070 + s4*64) | computed |
+| 0x1C | 0x30 | constant |
+| 0x20 | 0x30 | constant |
+| 0x24 | *(u16*)0x80055FE2 | loaded (in delay slot) |
+| 0x28 | s1 | computed |
+| 0x2C | 2 | constant |
+| 0x30 | *(int*)0x8006EE88 | loaded |
+| 0x34 | ? | ? |
+| 0x38 | ? | passed as a2 to first call, and a0 to third call |
+
+Wait, the stack is 0x70 bytes. Let me re-examine.
+
+The calls are:
+1. FUN_8004572C(a0=0x8005E4D0, a1=*(0x8008A2C8), a2=sp+0x38)
+2. FUN_80045F4C(a0=0x8005E4D0, a1=*(0x8008A2C8)+0x34, a2=sp+0x38)
+3. FUN_80045FDC(a0=sp+0x38, a1=*(0x8008A2C8)+0x34, a2=sp+0x38)
+
+So sp+0x38 is passed as a parameter to all three calls. This suggests it's the start of a structure that these functions fill in or read from.
+
+Then after the calls, the function writes to sp+0x10 through sp+0x30. Wait, that's BELOW sp+0x38. So the structure at sp+0x38 is separate from the writes at sp+0x10..sp+0x30.
+
+Hmm, actually let me reconsider. The stack frame is 0x70 bytes. sp+0x38 is within the frame. The writes at sp+0x10 through sp+0x30 are also within the frame. So the structure at sp+0x38 is at a different location than the writes at sp+0x10..sp+0x30.
+
+Wait, but the third call FUN_80045FDC takes a0=sp+0x38. And then the function writes to sp+0x10..sp+0x30. These are different parts of the stack frame.
+
+Actually, I think the structure being built at sp+0x10..sp+0x34 might be the argument structure for the final call FUN_8002DDE4. Let me check what FUN_8002DDE4 receives:
+
+```
+80019AB4  jal     0x8002dde4
+```
+
+At this point:
+- a0 = *(u8*)(s3+0xc0) = 0x80 (set at 0x80019A78)
+- a1 = *(u8*)(s3+0xc1) = 0x80 (set at 0x80019A8C)
+- a2 = *(u8*)(s3+0xc2) = 0x80 (set at 0x80019A90)
+- a3 = s3 + 0xc8 (set at 0x80019AA8)
+
+And v0 = *(u16*)0x80055FE2 (set at 0x80019AA4, stored to sp+0x24 in delay slot)
+
+So FUN_8002DDE4(a0=0x80, a1=0x80, a2=0x80, a3=s3+0xc8)
+
+The writes to sp+0x10..sp+0x30 might be for the three earlier calls (sp+0x38 is the structure they operate on), or they might be local data.
+
+Wait, I need to reconsider. The three calls at 0x8004572c, 0x80045f4c, 0x80045fdc all take a2=sp+0x38 (or a0=sp+0x38 for the third). These are likely filling in or reading a structure at sp+0x38.
+
+Then the writes to sp+0x10..sp+0x30 happen AFTER those calls. So they're building a different structure. This structure might be used by FUN_8002DDE4, or it might be local data for something else.
+
+Actually, looking at the final call FUN_8002DDE4, it only takes a0, a1, a2, a3 as arguments. The stack structure at sp+0x10..sp+0x30 is not passed as an argument. So either:
+1. It's used by the three earlier calls (but they already executed before the writes)
+2. It's local data that's not used after the function returns (unlikely)
+3. It's passed indirectly (e.g., through a global pointer)
+
+Wait, I think I'm overcomplicating this. Let me re-read the order:
+
+1. Three calls to FUN_8004572C, FUN_80045F4C, FUN_80045FDC (with sp+0x38 as parameter)
+2. Writes to sp+0x10 through sp+0x30
+3. Call to FUN_8002DDE4
+
+The writes at step 2 happen AFTER the calls at step 1. So the structure at sp+0x10..sp+0x30 is NOT used by the first three calls. It must be for the final call or for some other purpose.
+
+But FUN_8002DDE4 only takes 4 register arguments (a0-a3). Unless it reads from a global pointer or the stack...
+
+Actually, in MIPS calling convention, the first 4 arguments are in a0-a3. Additional arguments go on the stack. But the function at 0x8002DDE4 might read from a global variable or from the stack.
+
+Hmm, let me reconsider. Maybe the structure at sp+0x10..sp+0x30 is actually the structure that the three earlier calls populate, and the writes I see are the function OVERWRITING values that those calls set. But that doesn't make sense either because the writes happen after the calls.
+
+Actually, I think the most likely interpretation is:
+- sp+0x38 is a structure that the three calls read/write
+- sp+0x10..sp+0x30 is a separate local structure that this function builds
+- FUN_8002DDE4 might use a global pointer to access the local structure, or the structure is used for some other purpose
+
+Let me just document what I see and not over-interpret.
+
+Now let me look at the project notes:
+
+From notes:
+- `0x8006EE88` is described as an "ordering-table pointer" (DEBUG_MENU_CLAUDE_HANDOFF.md)
+- `0x8008A2C8` is described as a "stage object" (FRIDA_PORT_RESEARCH.md)
+- `0x8005E4D0` appears in many references
+- `0x80055FCC` appears in datarefs
+- `0x80055FE2` and `0x80056070` appear in datarefs
+
+From tabledump:
+- 80055FCC: `D54 8001 0 FFFF FFFF FFFF FFFF 0 T...............` - this looks like a table entry with a pointer to 0x8001D54 and some flags
+- 80056070: all zeros
+
+Let me now think about what the function does:
+
+1. Takes a structure pointer (a0) and an index (a1)
+2. Reads a 5-bit field from offset 0xd2 of the structure (bits 15-10)
+3. Reads a status register at 0x8006EE78
+4. Based on bits 1 and 2 of that register, computes s1 (possibly negated) and s2 (0 or 1)
+5. Sets three bytes at offsets 0xc0, 0xc1, 0xc2 of the structure to 0x80
+6. Makes three calls related to 0x8005E4D0 and 0x8008A2C8 (stage object)
+7. Builds a local structure on the stack
+8. Calls FUN_8002DDE4 with (0x80, 0x80, 0x80, s3+0xc8)
+9. Returns 1
+
+The three bytes set to 0x80 at 0xc0-0xc2 are then read back as a0, a1, a2 for the final call. So they're always 0x80 when passed to FUN_8002DDE4.
+
+The `s4 << 6` (s4 * 64) suggests s4 is an index into a table where each entry is 64 bytes wide. Combined with `*(u16*)0x80056070 + s4*64`, this looks like computing a 16-bit offset or value based on the index.
+
+Let me now write the C pseudocode.
+
+Actually, let me reconsider the s2 initialization issue. Looking at the code again:
+
+```
+800199CC  sw      s2, 0x60(sp)           # save s2 (caller's value)
+...
+800199FC  beqz    v1, 0x80019a08         # if bit 1 not set, skip
+80019A00  sltu    s2, zero, v0           # s2 = (bit 2 set) ? 1 : 0
+80019A04  subu    s1, zero, s1           # s1 = -s1
+80019A08  ...
+```
+
+If the branch is taken (bit 1 not set), s2 is never set. But s2 is used at 0x80019A44:
+```
+80019A44  sll     v0, s2, 1
+```
+
+So s2 must have a defined value. Since it's callee-saved, the caller's value is preserved. But this function doesn't initialize it in the "not taken" path. This is either:
+1. A bug
+2. The compiler knows s2 is 0 in that context (e.g., the caller always passes 0)
+3. The branch is always taken (bit 1 is always set)
+
+I'll note this as an open question.
+
+Actually, wait. Let me reconsider. In MIPS, the compiler is free to use callee-saved registers for its own purposes as long as it saves and restores them. But it must initialize them before use. If the branch is not taken, s2 has the caller's value, which is undefined from this function's perspective. This is indeed a potential issue.
+
+However, in practice, many compilers (especially older ones for PS1) might have this pattern where they rely on the register being 0 from a previous operation. Or the branch might be effectively always taken.
+
+Let me just note it and move on.
+
+Now, for the `s1` computation:
+- `lhu v0, 0xd2(s3)` - load unsigned halfword (16 bits)
+- `sll v0, v0, 16` - shift left 16 (now in upper 16 bits)
+- `sra s1, v0, 22` - arithmetic shift right 22
+
+So we're extracting bits [31:26] of (original_16bit << 16) = bits [15:10] of the original 16-bit value. Since it's `sra` (arithmetic), bit 15 of the original value becomes the sign bit.
+
+So s1 = sign_extend(original_16bit >> 10) = a signed 5-bit value (range -16 to 15).
+
+If bit 1 of the status register is set, s1 is negated.
+
+Then s1 is stored at sp+0x28.
+
+For s2:
+- If bit 1 is set: s2 = (bit 2 is set) ? 1 : 0
+- If bit 1 is not set: s2 = undefined (caller's value)
+
+s2*48 + 0x58 is stored at sp+0x10.
+
+Let me now write the C code:
+
+```c
+// FUN_800199B8(struct* a0, int a1)
+int FUN_800199B8(void *s3, int s4) {
+    // s3 = a0, s4 = a1
+    
+    // Extract 5-bit signed field from offset 0xd2
+    unsigned short field_0xd2 = *(unsigned short*)(s3 + 0xd2);
+    int s1 = (int)(short)(field_0xd2 << 16) >> 22;  // bits [15:10], sign-extended
+    
+    // Read status register
+    int status = *(int*)0x8006EE78;
+    
+    int s2;
+    if (status & 0x2) {
+        s2 = (status & 0x4) ? 1 : 0;
+        s1 = -s1;
+    }
+    // else: s2 is undefined (caller's value) - potential issue
+    
+    void *s0 = (char*)s3 + 0xc0;
+    
+    // Set three bytes to 0x80
+    *(unsigned char*)(s3 + 0xc0) = 0x80;
+    *(unsigned char*)(s3 + 0xc1) = 0x80;
+    *(unsigned char*)(s3 + 0xc2) = 0x80;
+    
+    void *stage_obj = *(void*)0x8008A2C8;
+    void *stack_struct = sp + 0x38;  // local structure
+    
+    // Three calls
+    FUN_8004572C(0x8005E4D0, stage_obj, stack_struct);
+    FUN_80045F4C(0x8005E4D0, (char*)stage_obj + 0x34, stack_struct);
+    FUN_80045FDC(stack_struct, (char*)stage_obj + 0x34, stack_struct);
+    
+    // Build local structure at sp+0x10
+    int local_struct[/* ... */];
+    local_struct[/* sp+0x10 */] = s2 * 48 + 0x58;
+    local_struct[/* sp+0x14 */] = 0xb0;
+    local_struct[/* sp+0x18 */] = (*(unsigned short*)0x80056070 + s4 * 64) & 0xffff;
+    local_struct[/* sp+0x1c */] = 0x30;
+    local_struct[/* sp+0x20 */] = 0x30;
+    local_struct[/* sp+0x24 */] = *(unsigned short*)0x80055FE2;
+    local_struct[/* sp+0x28 */] = s1;
+    local_struct[/* sp+0x2c */] = 2;
+    local_struct[/* sp+0x30 */] = *(int*)0x8006EE88;
+    
+    // Final call
+    FUN_8002DDE4(0x80, 0x80, 0x80, (char*)s3 + 0xc8);
+    
+    return 1;
+}
+```
+
+Wait, I need to be more careful about the order of operations. Let me re-trace:
+
+The writes to the stack structure happen in this order:
+1. sp+0x10 = s2*48 + 0x58 (at 0x80019A58)
+2. sp+0x1c = 0x30 (at 0x80019A60)
+3. sp+0x20 = 0x30 (at 0x80019A64)
+4. sp+0x14 = 0xb0 (at 0x80019A70)
+5. sp+0x28 = s1 (at 0x80019A74)
+6. sp+0x2c = 2 (at 0x80019A80)
+7. sp+0x18 = (u16)(*(u16*)0x80056070 + s4*64) (at 0x80019AAC)
+8. sp+0x30 = *(int*)0x8006EE88 (at 0x80019AB0)
+9. sp+0x24 = *(u16*)0x80055FE2 (at 0x80019AB8, in delay slot of jal)
+
+So the order of stores is:
+sp+0x10, sp+0x1c, sp+0x20, sp+0x14, sp+0x28, sp+0x2c, sp+0x18, sp+0x30, sp+0x24
+
+Let me also note that the three bytes at 0xc0-0xc2 are set to 0x80, then read back as a0, a1, a2 for the final call. Since they're always 0x80, the final call always gets (0x80, 0x80, 0x80, s3+0xc8).
+
+Now let me think about what this function might be doing semantically:
+
+- It takes a structure (a0) and an index (a1)
+- It reads a 5-bit field from the structure
+- It checks a global status register
+- It sets three bytes to 0x80 (which could be a "type" or "mode" field)
+- It makes calls related to a stage object (0x8008A2C8)
+- It builds a local structure with various parameters
+- It calls FUN_8002DDE4 with (0x80, 0x80, 0x80, s3+0xc8)
+- Returns 1
+
+The 0x80 bytes could be a "size" or "dimension" value. The fact that they're all the same (0x80 = 128) and set unconditionally suggests they're default values.
+
+The `s4 << 6` (index * 64) suggests s4 is an index into a table of 64-byte entries. Combined with the base at 0x80056070, this looks like computing an offset into a data table.
+
+The `s2 * 48 + 0x58` computation: if s2=0, result is 0x58; if s2=1, result is 0x58+48=0x88. This could be an offset or size.
+
+The value 0x30 (48) appears twice, and 0xb0 (176) appears once. These could be dimensions, sizes, or offsets.
+
+The value 2 at sp+0x2c could be a count or type.
+
+The pointer at 0x8006EE88 (described as "ordering-table pointer" in notes) is stored at sp+0x30.
+
+Let me now think about what FUN_8002DDE4 might do. It takes (0x80, 0x80, 0x80, s3+0xc8). The three 0x80 values could be x, y, z dimensions or sizes. The pointer s3+0xc8 could be a pointer to additional data within the structure.
+
+Given the context of Bust a Groove 2 (a rhythm/action game), this function might be:
+- Setting up a stage or level
+- Configuring a game object
+- Initializing a display or animation
+
+The "stage object" at 0x8008A2C8 and the "ordering table" at 0x8006EE88 suggest this is related to stage/level setup.
+
+Let me finalize my analysis and write the response.
+
+Actually, I realize I should double-check the `sra` computation:
+
+`lhu v0, 0xd2(s3)` → v0 = 0x0000XXXX (16-bit value in lower 16 bits)
+`sll v0, v0, 16` → v0 = XXXX0000 (16-bit value in upper 16 bits)
+`sra s1, v0, 22` → s1 = sign_extend(v0 >> 22)
+
+v0 >> 22 = (XXXX0000) >> 22 = bits [31:26] of v0 = bits [15:10] of original
+
+Since it's `sra` (arithmetic), the sign bit (bit 31 of v0 = bit 15 of original) is replicated.
+
+So s1 = sign_extend(original_16bit >> 10)
+
+For a 16-bit value, bits [15:10] give a 6-bit value (0-63), but with sign extension from bit 15, it becomes a signed value in range -32 to 31.
+
+Wait, let me be more precise:
+- Original 16-bit value: bits [15:0]
+- After sll 16: bits [31:16] = original, bits [15:0] = 0
+- After sra 22: result = sign_extend(bits [31:26] of v0)
+- bits [31:26] of v0 = bits [15:10] of original (6 bits)
+- Sign extension from bit 5 (the top bit of the 6-bit value, which is bit 15 of original)
+
+So s1 is a signed 6-bit value (range -32 to 31).
+
+Wait, I said 5 bits earlier, but it's actually 6 bits (bits 15 through 10 inclusive = 6 bits). Let me recount: 15-10+1 = 6 bits. Yes, 6 bits.
+
+So s1 = sign_extend(original >> 10), where original is 16 bits. The result is a signed value in range -32 to 31.
+
+Let me correct my earlier analysis.
+
+Now let me write the final response.
+
+Let me also check: the `lhu` at 0x80056070 loads a 16-bit value. The tabledump shows it's all zeros. So `*(u16*)0x80056070 + s4*64` = `0 + s4*64` = `s4 * 64`. And then `& 0xffff` keeps it as 16 bits.
+
+And `lhu` at 0x80055FE2 loads a 16-bit value. The datarefs show it's referenced from o4:80097DB8.
+
+OK let me write the final answer now.
+
+Let me also verify the stack structure layout:
+
+sp+0x00 to sp+0x0F: not written (or used by the three calls via sp+0x38? No, sp+0x38 is separate)
+sp+0x10: s2*48 + 0x58
+sp+0x14: 0xb0
+sp+0x18: (u16)(*(u16*)0x80056070 + s4*64)
+sp+0x1C: 0x30
+sp+0x20: 0x30
+sp+0x24: *(u16*)0x80055FE2
+sp+0x28: s1
+sp+0x2C: 2
+sp+0x30: *(int*)0x8006EE88
+sp+0x34: not written (but a1 for second call was stage_obj + 0x34, not sp+0x34)
+sp+0x38: passed to three calls (structure they operate on)
+sp+0x58 to sp+0x6F: saved registers
+
+So the local structure at sp+0x10 is 0x24 bytes (from sp+0x10 to sp+0x33), containing 9 32-bit words.
+
+Let me think about what this structure might represent. Given the values:
+- s2*48+0x58: either 0x58 (88) or 0x88 (136) depending on s2
+- 0xb0 (176)
+- (u16)(base + index*64): a 16-bit offset
+- 0x30 (48)
+- 0x30 (48)
+- *(u16*)0x80055FE2: some 16-bit value
+- s1: a signed 6-bit value (possibly negated)
+- 2: a count or type
+- *(int*)0x8006EE88: a pointer (ordering table)
+
+This looks like it could be a rendering or animation parameter structure.
+
+OK, I think I have enough to write a thorough response. Let me structure it.
+
+One more thing: I should note that the function always returns 1 (confirmed from `addiu v0, zero, 0x1` before `jr ra`).
+
+And I should note the three calls and their arguments clearly.
+
+Let me also note that the function writes to the structure at a0 (s3):
+- s3+0xc0 = 0x80
+- s3+0xc1 = 0x80
+- s3+0xc2 = 0x80
+
+And reads from:
+- s3+0xd2 (16-bit)
+- s3+0xc0, s3+0xc1, s3+0xc2 (1 byte each, but these were just written)
+
+And the final call uses s3+0xc8 as a4 (a3 register).
+
+Let me finalize.

@@ -1,0 +1,68 @@
+Let me analyze this function at 0x80014564.
+
+The code is:
+```
+80014564  addiu   sp, sp, -0x18      # allocate 0x18 bytes on stack
+80014568  sw      ra, 0x10(sp)       # save return address
+8001456C  jal     0x80014f54         # call function at 0x80014f54
+80014570  nop                        # delay slot
+80014574  lw      ra, 0x10(sp)      # restore return address
+80014578  nop                        # delay slot (after lw, before jr)
+8001457C  jr      ra                 # return
+80014580  addiu   sp, sp, 0x18      # deallocate stack (in jr delay slot)
+```
+
+Wait, let me re-read this. The `jr ra` is at 0x8001457C, and the delay slot instruction is at 0x80014580 which is `addiu sp, sp, 0x18`. So the stack is restored in the delay slot of the return.
+
+Let me trace through:
+1. `addiu sp, sp, -0x18` — push 0x18 bytes of stack frame
+2. `sw ra, 0x10(sp)` — save ra at offset 0x10 in the frame
+3. `jal 0x80014f54` — call FUN_80014F54
+4. `nop` — delay slot for jal
+5. `lw ra, 0x10(sp)` — restore ra from stack
+6. `nop` — this is the instruction after lw, before jr. Wait, actually in MIPS, the `nop` at 0x80014578 is just a regular instruction that executes. Then `jr ra` at 0x8001457C jumps to ra.
+7. `jr ra` — return
+8. `addiu sp, sp, 0x18` — delay slot for jr, restores stack
+
+Actually wait - the `lw ra, 0x10(sp)` at 0x80014574 loads ra. Then at 0x80014578 there's a `nop`. Then at 0x8001457C `jr ra`. The delay slot for `jr` is 0x80014580 `addiu sp, sp, 0x18`.
+
+So the function:
+- Saves ra
+- Calls FUN_80014F54 with no arguments (no argument registers are set before the call)
+- Restores ra
+- Returns (v0 is whatever FUN_80014F54 left in v0, but the function doesn't explicitly return v0 - it just does jr ra)
+
+Wait, actually the function doesn't load v0 or do anything with the return value of the call. It just calls the function and returns. The return value in v0 would be whatever FUN_80014F54 left there, since nothing overwrites v0 between the call and the return.
+
+Let me check: after `jal 0x80014f54`, the next instructions are:
+- `lw ra, 0x10(sp)` — doesn't touch v0
+- `nop` — doesn't touch v0
+- `jr ra` — return
+- `addiu sp, sp, 0x18` — delay slot, doesn't touch v0
+
+So v0 is whatever FUN_80014F54 returned. The function effectively passes through the return value of FUN_80014F54.
+
+This is a simple wrapper/trampoline function. It allocates a small stack frame (0x18 bytes) but doesn't actually use any of it (only saves ra at offset 0x10). It calls FUN_80014F54 and returns its result.
+
+The stack frame is 0x18 bytes but only 0x10 is used for ra. The rest (0x00-0x0F and 0x14-0x17) are unused. This might be for alignment or might be a compiler artifact.
+
+Let me write the C pseudocode:
+
+```c
+// FUN_80014564
+int FUN_80014564(void) {
+    return FUN_80014F54();
+}
+```
+
+Actually, I should be careful. The function doesn't take any arguments (no a0-a3 are set before the call). And it returns v0 from the callee.
+
+Let me check if there are any notes about these addresses. I don't have access to the folder tool in this context, so I'll work with what I have.
+
+Let me structure my answer:
+
+1. C pseudocode
+2. Globals touched: None (no lui, no memory accesses other than stack)
+3. Functions called: FUN_80014F54
+4. Plain English explanation
+5. Open questions

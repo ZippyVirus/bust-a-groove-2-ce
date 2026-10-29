@@ -1,4 +1,4 @@
-"""Frida asset backend for the opt-in 'frida' profile.
+"""Frida asset backend for the 'community' build profile.
 
 Current layout: green costume textures/code 34/36, shared model 37,
 portraits 38/39, select art 40, stage 41, Fever 42, stage UI 43,
@@ -74,6 +74,8 @@ OFF_FX = 0x624                # Heat's attack-projectile update/draw (slots +0x4
 # original bytes at each rewritten function start (Heat P1 overlay), checked before writing
 ORIG = {OFF_MAP: '27bdfff0', OFF_EVT: '27bdffd8', OFF_INIT: '27bdffe8', OFF_TB: '3c028007'}
 LIMIT = {OFF_MAP: 508, OFF_EVT: 2296, OFF_INIT: 0xF0, OFF_TB: 8}
+# Overlay routines code() rewrites: offsets in the base character's overlay body and their room.
+HEAT_LAYOUT = dict(map=OFF_MAP, evt=OFF_EVT, init=OFF_INIT, tb=OFF_TB, fx=OFF_FX, limit=LIMIT)
 NODE = 0xB0
 MAP_CODE = 0xD0               # bytes reserved for the map function's code; tables follow
 
@@ -270,8 +272,12 @@ def clip_block():
     out = bytearray()
     for i in range(HEAT_CLIPS):
         src, n = ROLE[i]
+        from bag1_animation_policy import own_result
+        result = own_result(i)
         if SLOT[ROLE[i]] != i:
             c = bytes(4)
+        elif result is not None:
+            c = fix_events(own[result])
         elif src == 'F':
             c = fix_events(own[n])
         else:
@@ -281,24 +287,25 @@ def clip_block():
     return bytes(out + struct.pack('<I', 0))
 
 
-def code(base):
-    maps = json.loads(MAPS.read_text())['FRIE']['0']
+def code(base, maps=None, links=None, copies=None, layout=None):
+    L = layout or HEAT_LAYOUT
+    maps = maps or json.loads(MAPS.read_text())['FRIE']['0']
     map_table = bytes(maps['roots12']) + bytes(maps['root3']) + bytes([12, 8, 7, 5])
     assert len(map_table) == 64
-    links = [(0, 16, 17), (0, 19, 20), (1, 16, 17), (2, 16, 21), (3, 16, 23),
+    links = links if links is not None else [(0, 16, 17), (0, 19, 20), (1, 16, 17), (2, 16, 21), (3, 16, 23),
              (4, 19, 20), (5, 19, 22), (6, 19, 24), (1200, 19, 25)]
     evt_table = b''.join(struct.pack('<3H', c, f * NODE, t * NODE) for c, f, t in links) + struct.pack('<3H', 0xFFFF, 0, 0)
-    copies = [(17, 21), (17, 23), (20, 22), (20, 24), (20, 25)]
+    copies = copies if copies is not None else [(17, 21), (17, 23), (20, 22), (20, 24), (20, 25)]
     init_table = b''.join(struct.pack('<2H', s * NODE, d * NODE) for s, d in copies) + bytes(4)
 
     out = {}
     pairs = b''.join(bytes(p) for p in ALIAS) + bytes([0xFF])
-    a = Assembler(base + OFF_MAP)
+    a = Assembler(base + L["map"])
     a.add(f'''
         lw t0, 0x824(a0)
         lw t1, 0x828(a0)
         lw t2, 0x82c(a0)
-        la t3, {base + OFF_MAP + MAP_CODE + 64}
+        la t3, {base + L["map"] + MAP_CODE + 64}
         addiu v1, zero, 0xff
     aloop:
         lbu t4, 0(t3)
@@ -323,7 +330,7 @@ def code(base):
         beq zero, zero, aloop
         sh t8, 0(t9)
     adone:
-        la t0, {base + OFF_MAP + MAP_CODE}
+        la t0, {base + L["map"] + MAP_CODE}
         addiu t1, a0, 0x7cc
         addiu t2, zero, 60
     mloop:
@@ -344,12 +351,12 @@ def code(base):
         sb t6, 0x80d(a0)
     ''')
     c = a.finish(); assert len(c) <= MAP_CODE
-    out[OFF_MAP] = c + bytes(MAP_CODE - len(c)) + map_table + pairs
+    out[L["map"]] = c + bytes(MAP_CODE - len(c)) + map_table + pairs
 
-    a = Assembler(base + OFF_EVT)
+    a = Assembler(base + L["evt"])
     a.add(f'''
         lw t0, 0x28(a0)
-        la t3, {base + OFF_EVT + 0x60}
+        la t3, {base + L["evt"] + 0x60}
         ori t7, zero, 0xffff
     eloop:
         lhu t4, 0(t3)
@@ -368,12 +375,12 @@ def code(base):
         sw t6, 0x98(t5)
     ''')
     c = a.finish(); assert len(c) <= 0x60
-    out[OFF_EVT] = c + bytes(0x60 - len(c)) + evt_table
+    out[L["evt"]] = c + bytes(0x60 - len(c)) + evt_table
 
-    a = Assembler(base + OFF_INIT)
+    a = Assembler(base + L["init"])
     a.add(f'''
         lw t0, 0x28(a0)
-        la t3, {base + OFF_INIT + 0x60}
+        la t3, {base + L["init"] + 0x60}
     iloop:
         lhu t4, 0(t3)
         lhu t5, 2(t3)
@@ -392,17 +399,22 @@ def code(base):
         beq zero, zero, iloop
         nop
     idone:
-        j {base + OFF_EVT}
+        j {base + L["evt"]}
         addiu a1, zero, 0
     ''')
     c = a.finish(); assert len(c) <= 0x60
-    out[OFF_INIT] = c + bytes(0x60 - len(c)) + init_table
+    out[L["init"]] = c + bytes(0x60 - len(c)) + init_table
 
-    a = Assembler(base + OFF_TB)
-    a.add(f'j {base + OFF_FX}\nnop')         # attack projectiles only (Heat's hook also runs his hair/hand fire)
-    out[OFF_TB] = a.finish()
+    a = Assembler(base + L['tb'])
+    if L['fx'] is None:                         # no overlay attack effect yet: return at once
+        a.add('jr ra\nnop')
+    else:                                       # attack projectiles only (Heat's hook also runs his hair/hand fire)
+        a.add(f'j {base + L["fx"]}\nnop')
+    out[L['tb']] = a.finish()
+    for off in L.get('stubs', ()):              # base-character routines that must not run
+        out[off] = struct.pack('<2I', 0x03E00008, 0)
     for off, blob in out.items():
-        assert len(blob) <= LIMIT[off], hex(off)
+        assert len(blob) <= L['limit'][off], hex(off)
     return out
 
 
@@ -421,11 +433,13 @@ CMD_POOL = (OFF_EVT + 0x60 + 0x40, 0x38D4)   # rest of Heat's old hand handler (
 CMD_TABLES = (0x8004EDCC, 0x8004F00C)        # exe: [char][cfg][slot] -> overlay table (ids 1-42 / 50-80)
 
 
-def frida_commands():
+def frida_commands(tree=False):
     """{cfg: {id: [pad masks, input order]}} for BAG2's three command modes, from the BAG1 conversion
     (notes/FRIDA_MOVES.md): cfg 0 (NORMAL, O/X) = the proposal as is; cfg 1 (MIX, adds Tri/Sq) = her directions
     + Heat's MIX final button for that id; cfg 2 (EASY, directions only) = her directions, or Heat's EASY list
-    when the BAG1 command is a lone button."""
+    when the BAG1 command is a lone button.
+    The generator output (Studio baseline) stays the proposal. tree=True gives the shipped NORMAL lists, which
+    are Ghidra edits of the four Frida character programs (tools/frida_tree_commands.py computes them)."""
     prop = json.loads((COMMANDS / 'frida_bag2_mapping_proposal.json').read_text(encoding='utf-8'))['cfg0']
     heat = json.loads((COMMANDS / 'heat_bag2_commands.json').read_text(encoding='utf-8'))['cfg']
     out = {0: {}, 1: {}, 2: {}}
@@ -436,15 +450,62 @@ def frida_commands():
         h1 = [int(x, 16) for x in heat['1']['cmds'][k]['raw']][::-1]
         out[1][int(k)] = dirs + [h1[-1]]
         out[2][int(k)] = dirs or [int(x, 16) for x in heat['2']['cmds'][k]['raw']][::-1]
+    if tree:
+        out[0].update(bag1_tree_commands())     # NORMAL ids 1-42: BAG1's branching tree (user, 2026-10-28)
     return out
 
 
-def install_commands(body, base, slot):
+# Cmd_BothTurnPairTable (Game Flow 8009EC98, [id][2] bytes): next id after a judged command,
+# column 0 after a Just, column 1 otherwise; 0 = chain end. Start ids by score tier: 8004ED8C.
+BOTH_TURN_PAIRS = bytes.fromhex(
+    '0000 0202 0703 0404 0000 0606 0d07 0808 0f09 0a0a 0000 0c0c 130d 0e0e 150f 1010'
+    '0000 1212 1913 1414 1b15 1616 0000 1818 1f19 1a1a 211b 1c1c 231d 1e1e 0000 2020'
+    '2521 2222 2723 2424 0000 2626 2927 2828 0000 2a2a 0000')
+TIER_STARTS = (1, 5, 11, 17, 23)
+BAG1_MASK = {'U': 0x1000, 'R': 0x2000, 'D': 0x4000, 'L': 0x8000, 'O': 0x20, 'X': 0x40}
+
+
+def bag2_command_grid():
+    """{id: (tier, position)} for BAG2 ids 1-42. Within a tier a non-Just steps to the next position;
+    a Just steps to the next position one tier up. Verified against BOTH_TURN_PAIRS."""
+    pos = {}
+    for t, first in enumerate(TIER_STARTS):
+        pos[first] = (t, 0)
+    for cid in range(1, 43):                                 # ids increase along every edge
+        if cid not in pos:
+            continue
+        t, p = pos[cid]
+        just, plain = BOTH_TURN_PAIRS[2 * cid], BOTH_TURN_PAIRS[2 * cid + 1]
+        if plain:
+            assert pos.setdefault(plain, (t, p + 1)) == (t, p + 1), (cid, plain)
+        if just and just != plain:
+            assert pos.setdefault(just, (t + 1, p + 1)) == (t + 1, p + 1), (cid, just)
+    assert sorted(pos) == list(range(1, 43)), sorted(set(range(1, 43)) - set(pos))
+    return pos
+
+
+def bag1_tree_commands():
+    """NORMAL-mode ids 1-42 from BAG1's both-dance tree (moves table 80056708: row = step, column =
+    difficulty; after a move the next row offers the same column or one harder, gated by the gauge).
+    BAG2 id (tier t, position p) takes BAG1's move at row p, column t: the no-Just path (same tier)
+    gets the easier same-column move and a Just (tier + 1) the harder next-column move, the user's
+    'top row = no Just, bottom row = Just' (2026-10-28). BAG1 row r has columns 0..min(r, 6), so
+    the first steps of the high tiers clamp to the hardest move that row has."""
+    tree = json.loads((COMMANDS / 'frida_bag1_commands.json').read_text(encoding='utf-8'))
+    moves = tree['normal_sections_shared_by_all_characters']['moves_table_80056708'].values()
+    cell = {(m['step_row'], m['difficulty_col']): [BAG1_MASK[x] for x in m['ascii'].split()] for m in moves}
+    out = {}
+    for cid, (t, p) in bag2_command_grid().items():
+        out[cid] = cell[(p, min(t, p, 6))]
+    return out
+
+
+def install_commands(body, base, slot, tree=False):
     """Write Frida's command lists into the free pool and point this overlay copy's per-mode tables at them."""
     exe = BAG2_EXE.read_bytes()
     lists = {}                                  # encoded list -> overlay offset (identical lists shared)
     pool, end = CMD_POOL
-    for cfg, cmds in frida_commands().items():
+    for cfg, cmds in frida_commands(tree).items():
         for tbl, first in zip(CMD_TABLES, (0, 50)):
             t = struct.unpack_from('<I', exe, tbl - 0x80010000 + 0x800 + cfg * 8 + slot * 4)[0]
             for cid, masks in cmds.items():
@@ -641,12 +702,13 @@ def main():
                       and struct.unpack_from('<4H', k, 8 + struct.unpack_from('<I', k, 8)[0] + 4)[:2] != (960, 200)]
         ch[model_tims[0]] = with_position(alt, ch[model_tims[0]])
         new[f'alt_tex{side}'] = dfs(ch)
-    portrait = (ASSETS / 'frida_out/vs_portrait_from_select.tim').read_bytes()
     name = (ASSETS / 'frida_out/vs_name_bag1label_x1_5.tim').read_bytes()
+    portrait = (ASSETS / 'frida_out/vs_portrait_from_select.tim').read_bytes()
     for key, e in (('vs1', HEAT_VS[0]), ('vs2', HEAT_VS[1])):
         off, size = toc[e]
         ch = kids(bytes(b[off:off + size]))
-        ch[-2], ch[-1] = with_position(portrait, ch[-2]), with_position(name, ch[-1])
+        ch[-2] = with_position(portrait, ch[-2])
+        ch[-1] = with_position(name, ch[-1])
         new[key] = dfs(ch)
     import build_frida_select_art
     new['select'] = build_frida_select_art.select_blob()     # select-screen big art + FRIDA label (TOC row 40)

@@ -1,0 +1,234 @@
+Let me evaluate each function carefully, applying MIPS R3000A semantics including branch delay slots and load delay slots.
+
+**unsigned_retry: a0 = [0, -1, 1, -2, 2147483647]**
+
+```
+addiu t0, a0, 1
+sltiu v0, t0, 2
+jr ra
+nop
+```
+
+- `addiu t0, a0, 1`: t0 = a0 + 1 (32-bit wrapping)
+- `sltiu v0, t0, 2`: v0 = 1 if t0 < 2 (unsigned), else 0
+- `jr ra`: return
+- `nop`: delay slot
+
+For each value of a0:
+1. a0 = 0: t0 = 0 + 1 = 1. sltiu: 1 < 2 (unsigned)? Yes → v0 = 1
+2. a0 = -1 (0xFFFFFFFF): t0 = 0xFFFFFFFF + 1 = 0x00000000. sltiu: 0 < 2? Yes → v0 = 1
+3. a0 = 1: t0 = 1 + 1 = 2. sltiu: 2 < 2? No → v0 = 0
+4. a0 = -2 (0xFFFFFFFE): t0 = 0xFFFFFFFE + 1 = 0xFFFFFFFF. sltiu: 0xFFFFFFFF < 2? No → v0 = 0
+5. a0 = 2147483647 (0x7FFFFFFF): t0 = 0x7FFFFFFF + 1 = 0x80000000. sltiu: 0x80000000 < 2? No → v0 = 0
+
+Results: [1, 1, 0, 0, 0]
+
+**branch_snapshot: a0 = [0, 1, -1]**
+
+```
+beqz a0, L
+addiu a0, a0, 1
+addiu v0, a0, 10
+jr ra
+nop
+L: move v0, a0
+jr ra
+nop
+```
+
+Branch delay slot: the instruction after `beqz` executes before the branch is taken (or not).
+
+For a0 = 0:
+- `beqz a0, L`: a0 is 0, so branch is taken. But delay slot executes first.
+- Delay slot: `addiu a0, a0, 1` → a0 = 0 + 1 = 1
+- Now jump to L: `move v0, a0` → v0 = 1
+- `jr ra`: return
+- Delay slot: `nop`
+
+v0 = 1
+
+For a0 = 1:
+- `beqz a0, L`: a0 is 1, not zero, branch not taken.
+- Delay slot: `addiu a0, a0, 1` → a0 = 1 + 1 = 2
+- Next instruction: `addiu v0, a0, 10` → v0 = 2 + 10 = 12
+- `jr ra`: return
+- Delay slot: `nop`
+
+v0 = 12
+
+For a0 = -1 (0xFFFFFFFF):
+- `beqz a0, L`: a0 is -1, not zero, branch not taken.
+- Delay slot: `addiu a0, a0, 1` → a0 = 0xFFFFFFFF + 1 = 0x00000000
+- Next instruction: `addiu v0, a0, 10` → v0 = 0 + 10 = 10
+- `jr ra`: return
+- Delay slot: `nop`
+
+v0 = 10
+
+Results: [1, 12, 10]
+
+**loop_delay: one run, no arguments**
+
+```
+addiu t0, zero, 2
+move v0, zero
+L: addiu v0, v0, 1
+bgez t0, L
+addiu t0, t0, -1
+jr ra
+nop
+```
+
+Let me trace this:
+- t0 = 2, v0 = 0
+
+Iteration 1:
+- `addiu v0, v0, 1` → v0 = 1
+- `bgez t0, L`: t0 = 2 ≥ 0, branch taken. Delay slot: `addiu t0, t0, -1` → t0 = 1
+- Jump to L
+
+Iteration 2:
+- `addiu v0, v0, 1` → v0 = 2
+- `bgez t0, L`: t0 = 1 ≥ 0, branch taken. Delay slot: `addiu t0, t0, -1` → t0 = 0
+- Jump to L
+
+Iteration 3:
+- `addiu v0, v0, 1` → v0 = 3
+- `bgez t0, L`: t0 = 0 ≥ 0, branch taken. Delay slot: `addiu t0, t0, -1` → t0 = -1
+- Jump to L
+
+Iteration 4:
+- `addiu v0, v0, 1` → v0 = 4
+- `bgez t0, L`: t0 = -1 < 0, branch NOT taken. Delay slot: `addiu t0, t0, -1` → t0 = -2
+- Fall through to `jr ra`
+- Delay slot: `nop`
+
+v0 = 4
+
+Result: [4]
+
+**load_delay: one run; a0 points to an aligned word containing 100**
+
+```
+addiu v0, zero, 7
+lw v0, 0(a0)
+addiu v1, v0, 1
+jr ra
+move v0, v1
+```
+
+Load delay slot on R3000: The instruction after a load uses the OLD value of the loaded register (the value before the load completes). Actually, let me think more carefully.
+
+On the R3000, there is a load delay slot. The instruction immediately following a load instruction uses the value of the register BEFORE the load has completed. So `addiu v1, v0, 1` in the delay slot of `lw v0, 0(a0)` uses the OLD value of v0 (which is 7), not the loaded value (100).
+
+Then after the delay slot, v0 has the loaded value (100).
+
+Let me trace:
+1. `addiu v0, zero, 7` → v0 = 7
+2. `lw v0, 0(a0)` → v0 will become 100 (but not yet available in delay slot)
+3. `addiu v1, v0, 1` → This is in the load delay slot. Uses OLD v0 = 7. So v1 = 7 + 1 = 8.
+4. `jr ra` → return
+5. `move v0, v1` → This is in the branch/jump delay slot. v0 = v1 = 8.
+
+Wait, but after step 2, v0 = 100 (the load completes after the delay slot). Then in step 4, `jr ra` executes. In step 5 (delay slot of jr), `move v0, v1` sets v0 = 8.
+
+So v0 = 8 at the time of return.
+
+Result: [8]
+
+**return_slot: a0 = [0, 2, -1, 1073741823]**
+
+```
+addiu v0, a0, 1
+jr ra
+sll v0, v0, 2
+```
+
+- `addiu v0, a0, 1`: v0 = a0 + 1
+- `jr ra`: return (delay slot executes)
+- `sll v0, v0, 2`: v0 = v0 << 2 (this is in the jump delay slot)
+
+For each value:
+1. a0 = 0: v0 = 0 + 1 = 1. Then sll: v0 = 1 << 2 = 4
+2. a0 = 2: v0 = 2 + 1 = 3. Then sll: v0 = 3 << 2 = 12
+3. a0 = -1 (0xFFFFFFFF): v0 = 0xFFFFFFFF + 1 = 0x00000000. Then sll: v0 = 0 << 2 = 0
+4. a0 = 1073741823 (0x3FFFFFFF): v0 = 0x3FFFFFFF + 1 = 0x40000000. Then sll: v0 = 0x40000000 << 2 = 0x00000000 (wraps around, 0x40000000 * 4 = 0x100000000, lower 32 bits = 0)
+
+Wait, let me recheck. 0x40000000 << 2:
+0x40000000 = 0100 0000 0000 0000 0000 0000 0000 0000
+<< 2 = 0000 0000 0000 0000 0000 0000 0000 0000 (the top bits shift out)
+= 0x00000000
+
+Yes, v0 = 0.
+
+Results: [4, 12, 0, 0]
+
+**byte_packing: one run; a0 points to an aligned writable four-byte buffer**
+
+```
+addiu t0, zero, 0x12
+sb t0, 0(a0)
+addiu t0, zero, 0x80
+sb t0, 1(a0)
+addiu t0, zero, 0x3456
+sh t0, 2(a0)
+lw v0, 0(a0)
+nop
+jr ra
+nop
+```
+
+Little-endian:
+- `sb t0, 0(a0)`: byte 0 of memory = 0x12
+- `sb t0, 1(a0)`: byte 1 of memory = 0x80
+- `sh t0, 2(a0)`: halfword at offset 2 = 0x3456. In little-endian, byte 2 = 0x56, byte 3 = 0x34.
+
+So memory at a0: [0x12, 0x80, 0x56, 0x34]
+
+`lw v0, 0(a0)`: loads 4 bytes little-endian: 0x34568012
+
+- `nop`: delay slot of lw (not needed here since next is jr)
+- `jr ra`: return
+- `nop`: delay slot
+
+v0 = 0x34568012 = 875,710,706
+
+Let me verify: 0x34568012
+= 3*16^7 + 4*16^6 + 5*16^5 + 6*16^4 + 8*16^3 + 0*16^2 + 1*16^1 + 2*16^0
+= 3*268435456 + 4*16777216 + 5*1048576 + 6*65536 + 8*4096 + 0 + 16 + 2
+= 805306368 + 67108864 + 5242880 + 393216 + 32768 + 16 + 2
+= 805306368 + 67108864 = 872415232
++ 5242880 = 877658112
++ 393216 = 878051328
++ 32768 = 878084096
++ 16 = 878084112
++ 2 = 878084114
+
+Wait let me redo this more carefully.
+0x34568012:
+0x30000000 = 805,306,368
+0x04000000 = 67,108,864
+0x00500000 = 5,242,880
+0x00060000 = 393,216
+0x00008000 = 32,768
+0x00000012 = 18
+
+Total: 805,306,368 + 67,108,864 + 5,242,880 + 393,216 + 32,768 + 18
+= 805,306,368 + 67,108,864 = 872,415,232
++ 5,242,880 = 877,658,112
++ 393,216 = 878,051,328
++ 32,768 = 878,084,096
++ 18 = 878,084,114
+
+So v0 = 878084114
+
+Result: [878084114]
+
+Let me double-check all my answers:
+
+1. unsigned_retry: [1, 1, 0, 0, 0]
+2. branch_snapshot: [1, 12, 10]
+3. loop_delay: [4]
+4. load_delay: [8]
+5. return_slot: [4, 12, 0, 0]
+6. byte_packing: [878084114]

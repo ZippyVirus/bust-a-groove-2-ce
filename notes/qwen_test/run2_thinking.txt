@@ -1,0 +1,907 @@
+Let me carefully analyze this MIPS function step by step.
+
+First, let me trace through the control flow:
+
+**Prologue (0x80035760 - 0x8003578C):**
+- `addiu sp, sp, -0x40` — allocate 0x40 bytes of stack
+- `sw s1, 0x24(sp)` — save s1
+- `move s1, a0` — s1 = a0 (first argument)
+- `sw s0, 0x20(sp)` — save s0
+- `move s0, a1` — s0 = a1 (second argument)
+- `slti v0, s1, 0x20` — v0 = (s1 < 0x20) ? 1 : 0
+- `sw ra, 0x3c(sp)` — save ra
+- `sw s6, 0x38(sp)` — save s6
+- `sw s5, 0x34(sp)` — save s5
+- `sw s4, 0x30(sp)` — save s4
+- `sw s3, 0x2c(sp)` — save s3
+- `sw s2, 0x28(sp)` — save s2
+- `beqz v0, 0x800357a8` — if s1 >= 0x20, jump to 0x800357a8
+- `sw s2, 0x28(sp)` — (delay slot) save s2
+
+Wait, let me re-read. The branch delay slot for `beqz v0, 0x800357a8` is `sw s2, 0x28(sp)`. But s2 was already saved at 0x80035788. Let me re-check...
+
+Actually wait, looking more carefully:
+- 0x80035788: `sw s2, 0x28(sp)` — this is BEFORE the branch
+- 0x8003578C: `beqz v0, 0x800357a8` — branch
+- 0x80035790: `sw s2, 0x28(sp)` — delay slot for the branch
+
+Hmm, that's a double save of s2. That's a bit odd but not harmful. Actually wait, let me re-read the disassembly more carefully.
+
+Actually, looking at the addresses:
+- 0x80035788: `sw s2, 0x28(sp)` 
+- 0x8003578C: `beqz v0, 0x800357a8`
+- 0x80035790: `sw s2, 0x28(sp)` (delay slot)
+
+So s2 is saved twice. This is likely a compiler artifact. The first save at 0x80035788 is part of the main prologue, and the one at 0x80035790 is in the delay slot. This is redundant but harmless.
+
+Wait, actually I need to re-read. Let me look at the sequence again:
+
+```
+80035774  slti    v0, s1, 0x20
+80035778  sw      ra, 0x3c(sp)
+8003577C  sw      s6, 0x38(sp)
+80035780  sw      s5, 0x34(sp)
+80035784  sw      s4, 0x30(sp)
+80035788  sw      s3, 0x2c(sp)
+8003578C  beqz    v0, 0x800357a8
+80035790  sw      s2, 0x28(sp)
+```
+
+OK so I misread. Let me redo:
+- 0x80035788: `sw s3, 0x2c(sp)` — save s3
+- 0x8003578C: `beqz v0, 0x800357a8` — branch
+- 0x80035790: `sw s2, 0x28(sp)` — delay slot, save s2
+
+So the saves are: s1, s0, ra, s6, s5, s4, s3, s2 (in delay slot). That makes sense.
+
+**Path 1: s1 < 0x20 (v0 != 0, so beqz not taken)**
+- 0x80035794: `lui v0, 0x8009` — v0 = 0x80090000
+- 0x80035798: `lh a0, -0x5cb0(v0)` ; = 0x8008A350 — load halfword from 0x8008A350
+- 0x8003579C: `addiu v1, zero, -1` — v1 = -1 (0xFFFFFFFF)
+- 0x800357A0: `beq a0, v1, 0x800357b0` — if a0 == -1, jump to 0x800357B0
+- 0x800357A4: `move s6, v0` — s6 = 0x80090000 (delay slot)
+- 0x800357A8: `j 0x800358a0` — jump to epilogue
+- 0x800357AC: `addiu v0, zero, -1` — v0 = -1 (delay slot)
+
+So if s1 < 0x20 AND the value at 0x8008A350 != -1, we jump to epilogue with v0 = -1.
+If s1 < 0x20 AND the value at 0x8008A350 == -1, we fall through to 0x800357B0.
+
+Wait, let me re-check. `lh` loads a halfword (16 bits) and sign-extends it. So if the halfword at 0x8008A350 is 0xFFFF, then a0 = -1 (0xFFFFFFFF after sign extension).
+
+So the condition is: if s1 < 0x20:
+  - Load halfword from 0x8008A350
+  - If it equals -1 (0xFFFF), continue to the main body
+  - Otherwise, return -1
+
+**Path 2: s1 >= 0x20 (v0 == 0, beqz taken)**
+- Jump to 0x800357A8, which is `j 0x800358a0` (epilogue)
+- Delay slot: `addiu v0, zero, -1` — v0 = -1
+
+So if s1 >= 0x20, return -1.
+
+**Main body (starting at 0x800357B0):**
+- 0x800357B0: `addiu a0, zero, 0xb` — a0 = 0xB
+- 0x800357B4: `move a1, zero` — a1 = 0
+- 0x800357B8: `jal 0x80043f5c` — call SDK function
+- 0x800357BC: `move a2, zero` — a2 = 0 (delay slot)
+
+So: `SDK_func1(0xB, 0, 0)` — this is a CdlPause or similar. Let me check: 0x80043F5C is a Sony SDK function. Command 0xB... Let me think about what SDK function this is.
+
+Actually, looking at the PS1 SDK, 0x80043F5C could be `CdlPause` or `CdlStandby` or some other function. Let me think about the command codes:
+- 0xB = 11
+- 0xC = 12
+- 0xD = 13
+- 0xE = 14
+- 0x1B = 27
+
+These look like they could be `CdlResetDrive` commands or `CdlStandby`/`CdlPause`/`CdlActive` type commands. Actually, in the PS1 SDK:
+- `CdlResetDrive(int unit, int mode)` — mode 0 = stop, mode 1 = reset
+- `CdlPause()` — pause CD
+- `CdlActive()` — resume CD
+- `CdlStandby()` — standby
+
+Wait, but these are being called with specific numeric codes. Let me think about this differently.
+
+Actually, looking at the pattern:
+- 0x80043F5C is called with (0xB, 0, 0) and later (0xC, 0, 0)
+- 0x800441CC is called with (0xD, &stack, 0), (0xE, &stack, 0), (0x1B, &array, 0)
+
+These look like they could be `CdlResetDrive` and `CdlSync` or similar. Actually, let me reconsider.
+
+In the PS1 SDK:
+- `CdlResetDrive(int unit, int mode)` — unit is 0 or 1, mode is 0 (stop) or 1 (reset)
+- But 0xB, 0xC, 0xD, 0xE, 0x1B don't match unit numbers...
+
+Wait, maybe 0x80043F5C is a more general function. Let me think...
+
+Actually, in the PS1 SDK, there's `CdlResetDrive` which takes (unit, mode). But the values 0xB and 0xC don't look like unit numbers.
+
+Hmm, let me reconsider. Maybe these are not Cdl functions but rather `Cdd` (CD driver) functions or some other SDK layer.
+
+Actually, looking more carefully at the PS1 SDK:
+- `CdlPause()` — pauses the CD drive
+- `CdlActive()` — activates the CD drive
+- `CdlStandby()` — puts CD in standby
+- `CdlResetDrive(unit, mode)` — resets the drive
+
+But the function signatures here take 3 arguments (a0, a1, a2). 
+
+Wait, I think I need to reconsider. The PS1 SDK has:
+- `CdlResetDrive(int unit, int mode)` — 2 args
+- `CdlSync(int flag)` — 1 arg
+- `CdlPause()` — 0 args
+- `CdlActive()` — 0 args
+
+But we're seeing 3-argument calls. This might be a lower-level function.
+
+Actually, let me look at this from a different angle. The function at 0x80043F5C is called with:
+1. (0xB, 0, 0)
+2. (0xC, 0, 0)
+
+And 0x800441CC is called with:
+1. (0xD, sp+0x10, 0)
+2. (0xE, sp+0x18, 0)
+3. (0x1B, s2 + offset, 0)
+
+The second argument to 0x800441CC is always a pointer. This suggests it's a function that reads/writes data to/from a buffer.
+
+Let me think about what PS1 SDK functions take (command, buffer, length) or (command, buffer, flag) parameters...
+
+Actually, I think these might be `CdlResetDrive` and `CdlSync` or they could be the lower-level `Cdd` (CD driver) functions. But more likely, given the 3-argument pattern with a command code and a buffer pointer, these could be:
+
+- 0x80043F5C: Some kind of drive control function (pause, active, reset, standby)
+- 0x800441CC: Some kind of drive read/status function
+
+Wait, I recall now. In the PS1 SDK:
+- `CdlResetDrive(int unit, int mode)` — but this is 2 args
+- The lower-level `Cdd` functions have different signatures
+
+Actually, let me reconsider. Looking at the PS1 SDK reference:
+- `CdlPause()` — pauses
+- `CdlActive()` — resumes
+- `CdlStandby()` — standby mode
+- `CdlResetDrive(int unit, int mode)` — reset
+
+But these don't take 3 args. Unless the compiler is passing extra args that are ignored.
+
+Hmm, let me look at this differently. The values 0xB, 0xC, 0xD, 0xE, 0x1B... 
+
+In the PS1 CD-ROM driver, there are commands:
+- 0x00: CDD_STOP
+- 0x01: CDD_START  
+- 0x02: CDD_READ
+- 0x03: CDD_SEEK
+- 0x04: CDD_STATUS
+- 0x05: CDD_PAUSE
+- 0x06: CDD_ACTIVE
+- 0x07: CDD_STANDBY
+
+These don't match either.
+
+Let me think about this from the game's perspective. This is Bust a Groove 2, a CD-based game. The function seems to be:
+1. Check if the CD drive is available (check value at 0x8008A350)
+2. Send a command to the drive (0xB)
+3. Read some status (0xD)
+4. Read more status (0xE)
+5. Read a table of entries (0x1B) in a loop
+6. Send a final command (0xC)
+7. Store some data to globals
+
+This looks like it could be a CD track/TOC (Table of Contents) reading function. The loop with 0x1B reads entries from an array, and the final computation builds a value from the first two bytes of the entry.
+
+Actually, wait. Let me reconsider the SDK functions.
+
+Looking at the PS1 SDK more carefully:
+- `CdlResetDrive(int unit, int mode)` — unit: 0=CD, 1=...; mode: 0=stop, 1=reset
+- `CdlSync(int flag)` — flag: 0=async, 1=sync
+- `CdlPause()` — no args
+- `CdlActive()` — no args
+- `CdlStandby()` — no args
+- `CdlReadToc(int lsn, int n, int *toc)` — read TOC
+- `CdlReadSector(int lsn, int *sector)` — read sector
+
+Hmm, `CdlReadToc` takes (lsn, n, toc) — that's 3 args! And the second function 0x800441CC could be `CdlReadToc` or similar.
+
+But wait, the first function 0x80043F5C is called with (0xB, 0, 0) and (0xC, 0, 0). If it's `CdlResetDrive`, the args would be (unit, mode) — but 0xB and 0xC aren't valid unit numbers.
+
+Let me reconsider. Maybe 0x80043F5C is a wrapper that takes a command code. Or maybe it's `CdlPause`/`CdlActive`/`CdlStandby`/`CdlResetDrive` all wrapped into one function with a command code.
+
+Actually, I think I should just look at what makes sense contextually:
+
+The sequence is:
+1. Call func1(0xB, 0, 0) — some drive control
+2. Call func2(0xD, &buf1, 0) — read something into buf1
+3. Call func2(0xE, &buf2, 0) — read something into buf2
+4. Loop: Call func2(0x1B, &table[i], 0) — read table entries
+5. Call func1(0xC, 0, 0) — some drive control
+
+This pattern strongly suggests:
+- func1(0xB) = pause/stop the drive
+- func1(0xC) = resume/active the drive
+- func2(0xD) = read TOC or track info
+- func2(0xE) = read some status
+- func2(0x1B) = read a specific entry from a table
+
+Actually, I just realized - let me check if these could be `CdlResetDrive` and `CdlReadToc` or the lower-level `Cdd` functions.
+
+In the PS1 SDK:
+- `CdlResetDrive(int unit, int mode)`: unit 0 = CD-ROM, mode 0 = stop, mode 1 = reset
+- But 0xB = 11, 0xC = 12 don't fit
+
+Let me try another angle. What if 0x80043F5C is actually a function like `CdlPause`/`CdlActive`/`CdlStandby` that the compiler is calling with extra zero args? In MIPS calling convention, extra args in registers are harmless.
+
+Actually, I think the most likely interpretation is:
+- 0x80043F5C is a generic drive control function where the first arg is a command code
+- 0x800441CC is a generic drive data/status read function where the first arg is a command code and the second is a buffer pointer
+
+Given the PS1 SDK, I'll go with:
+- 0x80043F5C: `CdlResetDrive` or a similar drive control (but with command codes rather than unit/mode)
+- 0x800441CC: `CdlReadToc` or `CdlReadSector` or a similar data read function
+
+Actually, you know what, let me just look at this more carefully. The PS1 SDK has:
+
+`CdlResetDrive(int unit, int mode)` — this is 2 args, not 3.
+
+But in MIPS, if the function only uses 2 args, the 3rd arg in a2 is simply ignored. So `func(0xB, 0, 0)` could be `CdlResetDrive(0xB, 0)` with an extra 0 in a2.
+
+But 0xB as a unit number doesn't make sense for CdlResetDrive (valid units are 0 and 1).
+
+Let me try yet another interpretation. What if these are not Cdl functions but rather the lower-level CD driver (Cdd) functions?
+
+In the PS1 CD driver:
+- `CddOpen()` — open
+- `CddClose()` — close
+- `CddRead(int lsn, int *buffer)` — read
+- `CddSeek(int lsn)` — seek
+- `CddPause()` — pause
+- `CddActive()` — active
+- `CddStandby()` — standby
+- `CddStop()` — stop
+- `CddReadToc(int lsn, int n, int *toc)` — read TOC
+
+Hmm, `CddReadToc` takes 3 args: (lsn, n, toc). But our calls have (command, buffer, 0) pattern.
+
+I think I'm overcomplicating this. Let me just go with the interpretation that:
+- 0x80043F5C is a drive control function (pause/active/standby/reset)
+- 0x800441CC is a drive data read function
+
+And the command codes are:
+- 0xB: some control command (maybe pause or standby)
+- 0xC: some control command (maybe active or resume)
+- 0xD: read track/TOC info
+- 0xE: read additional status
+- 0x1B: read table entry
+
+The value 0xC8 = 200 decimal. This is stored in the buffer for command 0xE. It could be a timeout, a size, or a mode.
+
+Actually, wait. Let me re-read the code more carefully for the 0xE call:
+
+```
+800357E8  addiu   a0, zero, 0xe
+800357EC  addiu   a1, sp, 0x18
+800357F0  move    a2, zero
+800357F4  addiu   v0, zero, 0xc8
+800357F8  jal     0x800441cc
+800357FC  sb      v0, 0x18(sp)
+```
+
+So v0 is set to 0xC8 BEFORE the call, and then AFTER the call, v0 is stored to sp+0x18. But wait, the call to 0x800441CC will overwrite v0 (return value). So the `addiu v0, zero, 0xc8` at 0x800357F4 is in the delay slot of the previous `jal`? No wait...
+
+Let me re-trace:
+- 0x800357E0: `jal 0x800441cc` — call with a0=0xD, a1=sp+0x10, a2=0
+- 0x800357E4: `sb v1, -0x5ca3(v0)` ; = 0x8008A35D — delay slot: store v1 to 0x8008A35D
+
+Wait, v0 here is the return value from the previous call? No, v0 was set by `lui v0, 0x8009` at 0x800357D8. Let me re-trace from the beginning of the main body:
+
+```
+800357B0  addiu   a0, zero, 0xb        ; a0 = 0xB
+800357B4  move    a1, zero            ; a1 = 0
+800357B8  jal     0x80043f5c          ; call func1(0xB, 0, ...)
+800357BC  move    a2, zero            ; delay slot: a2 = 0
+800357C0  addiu   a0, zero, 0xd       ; a0 = 0xD
+800357C4  addiu   a1, sp, 0x10        ; a1 = sp + 0x10
+800357C8  move    a2, zero            ; a2 = 0
+800357CC  addiu   v0, zero, 1         ; v0 = 1
+800357D0  andi    v1, s1, 7           ; v1 = s1 & 7
+800357D4  sb      v0, 0x10(sp)        ; *(sp+0x10) = 1
+800357D8  lui     v0, 0x8009          ; v0 = 0x80090000
+800357DC  sb      v1, 0x11(sp)        ; *(sp+0x11) = s1 & 7
+800357E0  jal     0x800441cc          ; call func2(0xD, sp+0x10, 0)
+800357E4  sb      v1, -0x5ca3(v0)     ; delay slot: *(0x8008A35D) = s1 & 7
+800357E8  addiu   a0, zero, 0xe       ; a0 = 0xE
+800357EC  addiu   a1, sp, 0x18        ; a1 = sp + 0x18
+800357F0  move    a2, zero            ; a2 = 0
+800357F4  addiu   v0, zero, 0xc8      ; v0 = 0xC8 (200)
+800357F8  jal     0x800441cc          ; call func2(0xE, sp+0x18, 0)
+800357FC  sb      v0, 0x18(sp)        ; delay slot: *(sp+0x18) = v0 (return value)
+```
+
+OK so for the 0xE call:
+- Before the call: v0 = 0xC8 (set at 0x800357F4)
+- The call overwrites v0 with the return value
+- After the call (delay slot): v0 (return value) is stored to sp+0x18
+
+So the 0xC8 value is NOT passed to the function as an argument. It's just a value in v0 that gets overwritten by the call. Wait, but a2 = 0, so the third argument is 0. The 0xC8 in v0 is just a temporary that gets clobbered by the jal.
+
+Actually wait, I need to reconsider. In MIPS calling convention, v0 is the return value register. So setting v0 = 0xC8 before a jal is pointless because the jal will overwrite v0. Unless... the function at 0x800441CC reads v0 as an input? That would be unusual.
+
+Actually, I think the 0xC8 is just the compiler using v0 as a temporary register and it gets overwritten by the function call. The `sb v0, 0x18(sp)` in the delay slot stores the RETURN VALUE of the function call to sp+0x18.
+
+Hmm, but that's odd. Why would you store the return value of a "read" function into the buffer? Unless the function writes to the buffer AND returns a value, and the game stores both.
+
+Wait, actually, I think I'm misreading the delay slot. Let me re-check:
+
+```
+800357F8  jal     0x800441cc          ; call func2(0xE, sp+0x18, 0)
+800357FC  sb      v0, 0x18(sp)        ; delay slot executes BEFORE the jump
+```
+
+The delay slot instruction `sb v0, 0x18(sp)` executes BEFORE the jump to 0x800441CC. So at the time this executes, v0 is still 0xC8 (set at 0x800357F4). So it's storing 0xC8 to sp+0x18!
+
+Then the function is called with a1 = sp+0x18, which now contains 0xC8 in its first byte.
+
+Wait, that changes things! Let me re-read:
+
+```
+800357F4  addiu   v0, zero, 0xc8      ; v0 = 0xC8
+800357F8  jal     0x800441cc          ; jump to func2
+800357FC  sb      v0, 0x18(sp)        ; delay slot: *(sp+0x18) = 0xC8
+```
+
+Yes! The delay slot stores 0xC8 to sp+0x18 BEFORE the function is called. So the function receives a1 = sp+0x18 which has 0xC8 pre-loaded into it. This makes sense if the function is a "read" function that needs an initial value or if 0xC8 is a parameter.
+
+Actually wait, `sb` stores a single byte. So *(sp+0x18) = 0xC8 (one byte). The rest of the buffer at sp+0x18 is uninitialized (or has whatever was there before).
+
+Hmm, but actually, looking at the 0xD call:
+```
+800357CC  addiu   v0, zero, 1         ; v0 = 1
+800357D0  andi    v1, s1, 7           ; v1 = s1 & 7
+800357D4  sb      v0, 0x10(sp)        ; *(sp+0x10) = 1
+800357D8  lui     v0, 0x8009          ; v0 = 0x80090000
+800357DC  sb      v1, 0x11(sp)        ; *(sp+0x11) = s1 & 7
+800357E0  jal     0x800441cc          ; call func2(0xD, sp+0x10, 0)
+800357E4  sb      v1, -0x5ca3(v0)     ; delay slot: *(0x8008A35D) = s1 & 7
+```
+
+So before calling func2(0xD, ...), the buffer at sp+0x10 is pre-filled:
+- sp+0x10 = 1
+- sp+0x11 = s1 & 7
+
+And the delay slot stores s1&7 to global 0x8008A35D.
+
+This is interesting. The buffer is being pre-filled with parameters before the function call. This suggests func2 is a "command" function where the buffer contains parameters, not just a destination for output.
+
+So the pattern is:
+- func2(command, buffer, 0) where buffer contains input parameters
+
+For 0xD: buffer = {1, s1&7, ...}
+For 0xE: buffer = {0xC8, ...}
+For 0x1B: buffer = &table[index]
+
+This looks like it could be a CD drive command interface where you pass a command code and a parameter buffer.
+
+Now let me look at the loop:
+
+```
+80035800  andi    s3, s0, 1           ; s3 = s0 & 1
+80035804  lui     s5, 0x8009          ; s5 = 0x80090000
+80035808  lui     s4, 0x8009          ; s4 = 0x80090000
+8003580C  addiu   s2, s4, -0x5cc8     ; s2 = 0x8008A338
+80035810  bgez    s1, 0x8003581c      ; if s1 >= 0, jump to 0x8003581C
+80035814  move    v0, s1              ; v0 = s1 (negative)
+80035818  addiu   v0, s1, 7           ; v0 = s1 + 7 (delay slot)
+8003581C  addiu   a0, zero, 0x1b      ; a0 = 0x1B
+80035820  sra     v0, v0, 3           ; v0 = (s1+7) >> 3 (arithmetic)
+80035824  sll     s0, v0, 2           ; s0 = ((s1+7) >> 3) << 2 = ((s1+7)/8) * 4
+80035828  addu    a1, s0, s2          ; a1 = 0x8008A338 + ((s1+7)/8)*4
+8003582C  jal     0x800441cc          ; call func2(0x1B, &table[idx], 0)
+80035830  move    a2, zero            ; delay slot: a2 = 0
+80035834  beqz    v0, 0x80035810      ; if v0 == 0, loop back
+80035838  addiu   a0, zero, 0xc       ; a0 = 0xC (delay slot)
+```
+
+Wait, this is the loop. Let me re-trace:
+
+The loop starts at 0x80035810:
+1. `bgez s1, 0x8003581C` — if s1 >= 0, skip the addiu
+2. If s1 < 0: `move v0, s1` then `addiu v0, s1, 7` → v0 = s1 + 7
+   If s1 >= 0: v0 was already set... wait, no.
+
+Actually, let me re-read. The `bgez s1, 0x8003581C` branch:
+- If s1 >= 0 (sign bit clear): jump to 0x8003581C
+- If s1 < 0 (sign bit set): fall through to 0x80035814
+
+Delay slot for the branch: `move v0, s1` — this always executes.
+
+So:
+- If s1 >= 0: v0 = s1 (from delay slot), then at 0x8003581C: `sra v0, v0, 3` → v0 = s1 >> 3
+- If s1 < 0: v0 = s1 (delay slot), then `addiu v0, s1, 7` → v0 = s1 + 7, then at 0x8003581C: `sra v0, v0, 3` → v0 = (s1+7) >> 3
+
+This is the classic "divide by 8 with rounding" pattern for both positive and negative numbers! For positive s1: s1/8 (truncated). For negative s1: (s1+7)/8 (which is the ceiling division for negatives, or equivalently, the "round toward zero" division).
+
+Wait, actually:
+- For s1 >= 0: s1 >> 3 = floor(s1/8)
+- For s1 < 0: (s1+7) >> 3 = floor((s1+7)/8)
+
+For s1 = -1: (−1+7) >> 3 = 6 >> 3 = 0
+For s1 = -8: (−8+7) >> 3 = (−1) >> 3 = −1
+For s1 = -9: (−9+7) >> 3 = (−2) >> 3 = −1
+
+Hmm, this is actually "round toward zero" division by 8. For positive: floor. For negative: ceil (which is round toward zero).
+
+Actually wait, in two's complement:
+- s1 = -1: s1+7 = 6, 6>>3 = 0 ✓ (round toward zero)
+- s1 = -8: s1+7 = -1, -1>>3 = -1 ✓ (round toward zero)
+- s1 = -9: s1+7 = -2, -2>>3 = -1 ✓ (round toward zero)
+- s1 = -16: s1+7 = -9, -9>>3 = -2 ✓ (round toward zero)
+
+Yes, this is "divide by 8, round toward zero" — the C integer division semantics.
+
+Then:
+- `sll s0, v0, 2` — s0 = v0 * 4 (byte offset to word offset, since each entry is 4 bytes)
+- `addu a1, s0, s2` — a1 = 0x8008A338 + v0*4 (pointer to table entry)
+- `jal 0x800441cc` — call func2(0x1B, &table[v0], 0)
+- `move a2, zero` — delay slot
+- `beqz v0, 0x80035810` — if v0 == 0, loop back to 0x80035810
+- `addiu a0, zero, 0xc` — delay slot: a0 = 0xC
+
+Wait, the loop condition is `beqz v0, 0x80035810`. But v0 was modified by the `sra` and `sll` instructions! Let me re-check.
+
+After the jal returns:
+- v0 = return value of func2(0x1B, ...)
+
+Then:
+- `beqz v0, 0x80035810` — if return value == 0, loop
+
+But wait, that doesn't make sense as a loop counter. Let me re-read...
+
+Actually, I think I misread the flow. Let me look at this more carefully:
+
+```
+80035810  bgez    s1, 0x8003581c
+80035814  move    v0, s1
+80035818  addiu   v0, s1, 7
+8003581C  addiu   a0, zero, 0x1b
+80035820  sra     v0, v0, 3
+80035824  sll     s0, v0, 2
+80035828  addu    a1, s0, s2
+8003582C  jal     0x800441cc
+80035830  move    a2, zero
+80035834  beqz    v0, 0x80035810
+80035838  addiu   a0, zero, 0xc
+```
+
+Hmm, the issue is that v0 is used both as the loop counter AND as the return value register. Let me trace more carefully:
+
+At 0x80035810:
+- v0 has some value (let's call it N)
+- `bgez s1, 0x8003581C`: if s1 >= 0, jump to 0x8003581C
+  - Delay slot: `move v0, s1` → v0 = s1
+  - Then at 0x8003581C: `addiu a0, zero, 0x1b` (a0 = 0x1B)
+  - `sra v0, v0, 3` → v0 = s1 >> 3
+  - `sll s0, v0, 2` → s0 = (s1>>3) * 4
+  - `addu a1, s0, s2` → a1 = 0x8008A338 + (s1>>3)*4
+  - `jal 0x800441cc` → call func2(0x1B, a1, 0)
+  - Delay slot: `move a2, zero`
+  - `beqz v0, 0x80035810` → v0 is now the RETURN VALUE of func2
+  - Delay slot: `addiu a0, zero, 0xc`
+
+Wait, this is confusing. The `beqz v0` is checking the return value of the function call, not a loop counter. If the return value is 0, loop back.
+
+But when we loop back to 0x80035810, v0 is 0 (since beqz was taken). Then:
+- `bgez s1, 0x8003581C`: if s1 >= 0, jump
+  - Delay slot: `move v0, s1` → v0 = s1
+  - At 0x8003581C: `sra v0, v0, 3` → v0 = s1 >> 3 (same as before!)
+
+So the loop would be infinite if s1 >= 0 and func2 always returns 0!
+
+Unless... the function at 0x800441CC modifies the table at 0x8008A338, and the loop is actually:
+- Read table entry at index (s1/8)
+- If successful (v0 != 0), exit loop
+- If failed (v0 == 0), retry
+
+That makes more sense! It's a retry loop.
+
+But wait, if s1 < 0:
+- `bgez s1` not taken (s1 < 0)
+- Delay slot: `move v0, s1` → v0 = s1 (negative)
+- `addiu v0, s1, 7` → v0 = s1 + 7
+- At 0x8003581C: `sra v0, v0, 3` → v0 = (s1+7) >> 3
+- Same computation as before
+
+So the index is always (s1 + 7) / 8 (round toward zero), and the loop retries until func2 returns non-zero.
+
+Actually, wait. I just realized something. If s1 < 0, then (s1+7)/8 could be negative or zero. For s1 = -1: (−1+7)/8 = 0. For s1 = -8: (−8+7)/8 = −1. A negative index into the table would be weird.
+
+But earlier we established that s1 < 0x20 is required (otherwise we return -1). And s1 is used as `s1 & 7` and `s1 / 8`. If s1 is negative, s1 & 7 in two's complement gives the lower 3 bits. And s1/8 would be negative.
+
+Hmm, but the initial check was `slti v0, s1, 0x20` which checks if s1 < 32. It doesn't check if s1 >= 0. So s1 could be negative.
+
+But wait, if s1 is negative and we compute (s1+7)/8, for s1=-1 we get 0, for s1=-8 we get -1. A negative index would give a1 = 0x8008A338 + (-1)*4 = 0x8008A334, which is before the table. That seems wrong.
+
+I think in practice, s1 is always non-negative (it's probably a track number or index), and the negative case is just the compiler being defensive. Or maybe s1 is always 0-31 (since the check is s1 < 0x20 = 32).
+
+Let me assume s1 is in range [0, 31] for the normal case. Then:
+- s1 & 7 gives the lower 3 bits (0-7)
+- s1 / 8 gives 0, 1, 2, or 3
+
+So the table at 0x8008A338 has at most 4 entries (each 4 bytes = 16 bytes total), and s1 selects which entry and which sub-field.
+
+Now let me look at what happens after the loop:
+
+```
+80035838  addiu   a0, zero, 0xc       ; a0 = 0xC (delay slot of beqz)
+8003583C  move    a1, zero            ; a1 = 0
+80035840  jal     0x80043f5c          ; call func1(0xC, 0, 0)
+80035844  move    a2, zero            ; delay slot: a2 = 0
+```
+
+So func1(0xC, 0, 0) — this is the "resume/active" command (paired with 0xB "pause/standby").
+
+Then the epilogue:
+```
+80035848  lui     v0, 0x8009          ; v0 = 0x80090000
+8003584C  addiu   a2, s4, -0x5cc8     ; a2 = 0x8008A338
+80035850  sh      s1, -0x5cb0(s6)     ; *(0x8008A350) = s1 (halfword)
+80035854  sh      s3, -0x5cb8(v0)     ; *(0x8008A348) = s3 (halfword)
+80035858  move    v0, s0              ; v0 = s0 (= (s1/8)*4)
+8003585C  addu    a1, a2, v0          ; a1 = 0x8008A338 + (s1/8)*4
+80035860  move    v0, a1              ; v0 = a1
+80035864  lbu     v1, 1(v0)           ; v1 = *(a1+1) (unsigned byte)
+80035868  lbu     a0, 2(a1)           ; a0 = *(a1+2) (unsigned byte)
+8003586C  sll     v1, v1, 8           ; v1 = *(a1+1) << 8
+80035870  addu    a1, a0, v1          ; a1 = *(a1+2) + (*(a1+1) << 8)
+80035874  sw      a1, -0x5ca8(s5)     ; *(0x8008A358) = a1 (word)
+80035878  addu    v0, s0, a2          ; v0 = (s1/8)*4 + 0x8008A338
+8003587C  lbu     a0, (v0)            ; a0 = *(0x8008A338 + (s1/8)*4) (unsigned byte)
+80035880  move    v0, zero            ; v0 = 0
+80035884  lui     v1, 0x8009          ; v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)   ; *(0x8008A354) = 0 (word)
+8003588C  lui     v1, 0x8009          ; v1 = 0x80090000
+80035890  sll     a0, a0, 0x10        ; a0 = *(table[idx]) << 16
+80035894  addu    a0, a1, a0          ; a0 = (byte1<<8 | byte2) + (byte0 << 16)
+80035898  sw      a0, -0x5ca8(s5)     ; *(0x8008A358) = a0 (word)
+8003589C  sw      a0, -0x5cb4(v1)     ; *(0x8008A34C) = a0 (word)
+```
+
+So the final computation builds a 24-bit value from three bytes of the table entry:
+- byte0 = table[idx][0] → bit 16-23
+- byte1 = table[idx][1] → bit 8-15
+- byte2 = table[idx][2] → bit 0-7
+
+Result = (byte0 << 16) | (byte1 << 8) | byte2
+
+This is stored to:
+- 0x8008A358 (word)
+- 0x8008A34C (word)
+
+And 0x8008A354 is set to 0.
+
+Also stored:
+- 0x8008A350 = s1 (halfword) — the input parameter
+- 0x8008A348 = s3 = s0 & 1 (halfword) — bit 0 of the second argument
+- 0x8008A35D = s1 & 7 (byte)
+
+Now, what does this 24-bit value represent? In the context of a CD drive, it could be:
+- A sector number (LSN)
+- A track number
+- A timestamp (minutes, seconds, frames)
+
+Given that it's 24 bits, it could be a packed value. In the PS1 CD driver, timestamps are often packed as (minute << 12) | (second << 7) | (frame << 2) or similar. But 24 bits could also be a 3-byte LSN (Logical Sector Number), which maxes out at 0xFFFFFF = 16,777,215 sectors.
+
+Actually, for a CD, the maximum LSN is about 2,352,000 (74 minutes × 60 × 75). So 24 bits is more than enough for an LSN.
+
+Let me now think about what the function does overall:
+
+1. Validate that the input (a0) is < 32
+2. Check if the drive is available (global at 0x8008A350 != -1)
+3. Pause/standby the drive (command 0xB)
+4. Send command 0xD with parameters {1, a0&7} to the drive
+5. Send command 0xE with parameter {0xC8} to the drive
+6. In a loop: send command 0x1B with pointer to table[a0/8] until success
+7. Resume/active the drive (command 0xC)
+8. Store results to globals
+9. Return the computed 24-bit value (or -1 on error)
+
+Wait, actually, let me re-check the return value. After the loop exits:
+- v0 is the return value of the last func2 call (non-zero, since beqz wasn't taken)
+- Then func1(0xC, 0, 0) is called, which overwrites v0
+- Then the epilogue computes the 24-bit value and stores it
+- But what does the function RETURN?
+
+Looking at the epilogue:
+```
+80035858  move    v0, s0              ; v0 = s0
+8003585C  addu    a1, a2, v0          ; a1 = 0x8008A338 + s0
+80035860  move    v0, a1              ; v0 = a1
+...
+80035880  move    v0, zero            ; v0 = 0
+...
+8003589C  sw      a0, -0x5cb4(v1)     ; *(0x8008A34C) = a0
+```
+
+After 0x80035880, v0 = 0. And I don't see v0 being set again before the function returns. So the function returns 0 on success!
+
+Wait, let me check the error paths:
+- Path 1 (s1 >= 0x20): v0 = -1, return -1
+- Path 2 (s1 < 0x20, drive not available): v0 = -1, return -1
+- Normal path: v0 = 0, return 0
+
+So the function returns 0 on success and -1 on failure.
+
+Now let me think about what this function is in the context of Bust a Groove 2. Given that it:
+- Takes an index (0-31) and a flag
+- Interacts with the CD drive
+- Reads from a table
+- Computes a 24-bit value (likely a sector number or timestamp)
+- Stores results to global variables
+
+This looks like a "seek to track" or "get track position" function. The 24-bit value is likely the starting LSN (Logical Sector Number) of a track.
+
+Actually, in the PS1 SDK, `CdlReadToc` reads the Table of Contents. The TOC contains track start positions as LSNs. So this function might be:
+1. Pause the drive
+2. Query the drive for TOC info
+3. Read the specific track's start position
+4. Resume the drive
+5. Return the start position
+
+The table at 0x8008A338 would be the TOC (or a cached version of it), with each entry being a 4-byte LSN.
+
+Let me now identify the SDK functions:
+
+0x80043F5C: Called with (0xB, 0, 0) and (0xC, 0, 0). This is likely `CdlPause`/`CdlActive` or a combined drive control function. Given the command codes:
+- 0xB: Pause/Standby
+- 0xC: Active/Resume
+
+0x800441CC: Called with (0xD, buf, 0), (0xE, buf, 0), (0x1B, buf, 0). This is likely `CdlReadToc` or a drive query function. Given the command codes:
+- 0xD: Query TOC/track info
+- 0xE: Set parameter (0xC8 = 200, maybe a timeout or mode)
+- 0x1B: Read specific track entry
+
+Actually, I just realized I should check the docs. Let me see if there's a PS1 SDK reference in the project.
+
+Since I don't have access to the docs, I'll make my best guesses:
+
+Given the PS1 SDK:
+- 0x80043F5C is likely `CdlResetDrive` or a drive state control function
+- 0x800441CC is likely `CdlReadToc` or `CdlReadSector` or a drive data query function
+
+The command codes:
+- 0xB (11): Could be CDD_PAUSE or CDD_STANDBY
+- 0xC (12): Could be CDD_ACTIVE
+- 0xD (13): Could be CDD_READ_TOC or CDD_GET_STATUS
+- 0xE (14): Could be CDD_SET_MODE or similar
+- 0x1B (27): Could be CDD_READ_TRACK or CDD_GET_LSN
+
+The value 0xC8 (200): Could be a timeout in milliseconds, a mode flag, or a sector count.
+
+Actually, let me reconsider. In the PS1 SDK, I recall:
+- `CdlPause()` — pauses the CD motor
+- `CdlActive()` — resumes the CD motor
+- `CdlStandby()` — standby mode
+- `CdlResetDrive(unit, mode)` — reset
+
+But these don't take command codes. So 0x80043F5C must be a different function, perhaps a lower-level one.
+
+Alternatively, maybe the game has its own CD driver wrapper that uses command codes. The "SDK" functions at 0x80043F5C and 0x800441CC might be game-specific wrappers around the actual Sony SDK.
+
+Let me just go with reasonable names and mark them as Guess.
+
+Now, for the question about 0x80035810-0x80035820 (bgez / addiu 7 / sra 3):
+
+This is the classic "divide by 8, round toward zero" pattern:
+```
+bgez  s1, .Lskip      ; if s1 >= 0, skip
+move  v0, s1          ; delay slot: v0 = s1
+addiu v0, s1, 7      ; v0 = s1 + 7 (adjust for negative)
+.Lskip:
+sra   v0, v0, 3      ; v0 = v0 >> 3 (arithmetic shift = divide by 8)
+```
+
+For positive s1: s1 >> 3 = floor(s1/8)
+For negative s1: (s1+7) >> 3 = ceil(s1/8) = round toward zero
+
+The compiler emits this because MIPS doesn't have a divide instruction (well, R3000 has div/divu but they're slow), so for division by a power of 2, the compiler uses shifts. But since `sra` is an arithmetic shift (preserves sign), it implements floor division for positive numbers but not "round toward zero" for negative numbers. The `addiu 7` adjustment makes it work correctly for negative numbers too, matching C's integer division semantics.
+
+Now let me write the pseudocode:
+
+```c
+int cd_get_track_lsn(int track_index, int flag) {
+    // Globals
+    // 0x8008A350: drive_status (halfword)
+    // 0x8008A348: cached_flag (halfword)
+    // 0x8008A34C: cached_lsn (word)
+    // 0x8008A354: reserved (word)
+    // 0x8008A358: cached_lsn2 (word)
+    // 0x8008A35D: cached_index (byte)
+    // 0x8008A338: toc_table[4] (array of 4-byte LSNs)
+    
+    int buf1[2]; // at sp+0x10
+    int buf2[1]; // at sp+0x18
+    
+    if (track_index >= 0x20) return -1;
+    
+    if (track_index < 0x20) {
+        if (*(short*)0x8008A350 != -1) {
+            return -1;
+        }
+    }
+    
+    // Pause drive
+    sdk_drive_control(0xB, 0, 0);
+    
+    // Query TOC
+    buf1[0] = 1;
+    buf1[1] = track_index & 7;
+    *(byte*)0x8008A35D = track_index & 7;
+    sdk_drive_query(0xD, buf1, 0);
+    
+    // Set parameter
+    buf2[0] = 0xC8;
+    sdk_drive_query(0xE, buf2, 0);
+    
+    // Read track LSN (retry loop)
+    int idx = track_index / 8; // round toward zero
+    while (sdk_drive_query(0x1B, &toc_table[idx], 0) == 0) {
+        // retry
+    }
+    
+    // Resume drive
+    sdk_drive_control(0xC, 0, 0);
+    
+    // Store results
+    *(short*)0x8008A350 = track_index;
+    *(short*)0x8008A348 = flag & 1;
+    
+    int lsn = (toc_table[idx][2] & 0xFF) | ((toc_table[idx][1] & 0xFF) << 8) | ((toc_table[idx][0] & 0xFF) << 16);
+    *(int*)0x8008A358 = lsn;
+    *(int*)0x8008A354 = 0;
+    *(int*)0x8008A34C = lsn;
+    
+    return 0;
+}
+```
+
+Wait, I need to double-check the return value. Let me trace v0 through the success path:
+
+After the loop exits (v0 != 0 from the last func2 call):
+- 0x80035838: `addiu a0, zero, 0xc` (delay slot)
+- 0x8003583C: `move a1, zero`
+- 0x80035840: `jal 0x80043f5c` — v0 gets overwritten by return value
+- 0x80035844: `move a2, zero` (delay slot)
+- 0x80035848: `lui v0, 0x8009` — v0 = 0x80090000
+- 0x8003584C: `addiu a2, s4, -0x5cc8` — a2 = 0x8008A338
+- 0x80035850: `sh s1, -0x5cb0(s6)` — store to 0x8008A350
+- 0x80035854: `sh s3, -0x5cb8(v0)` — store to 0x8008A348
+- 0x80035858: `move v0, s0` — v0 = s0
+- 0x8003585C: `addu a1, a2, v0` — a1 = 0x8008A338 + s0
+- 0x80035860: `move v0, a1` — v0 = a1
+- 0x80035864: `lbu v1, 1(v0)` — v1 = byte at a1+1
+- 0x80035868: `lbu a0, 2(a1)` — a0 = byte at a1+2
+- 0x8003586C: `sll v1, v1, 8` — v1 = byte1 << 8
+- 0x80035870: `addu a1, a0, v1` — a1 = byte2 + (byte1 << 8)
+- 0x80035874: `sw a1, -0x5ca8(s5)` — *(0x8008A358) = a1
+- 0x80035878: `addu v0, s0, a2` — v0 = s0 + 0x8008A338
+- 0x8003587C: `lbu a0, (v0)` — a0 = byte at table[idx]
+- 0x80035880: `move v0, zero` — **v0 = 0**
+- 0x80035884: `lui v1, 0x8009` — v1 = 0x80090000
+- 0x80035888: `sw zero, -0x5cac(v1)` — *(0x8008A354) = 0
+- 0x8003588C: `lui v1, 0x8009` — v1 = 0x80090000
+- 0x80035890: `sll a0, a0, 0x10` — a0 = byte0 << 16
+- 0x80035894: `addu a0, a1, a0` — a0 = (byte1<<8 | byte2) + (byte0<<16)
+- 0x80035898: `sw a0, -0x5ca8(s5)` — *(0x8008A358) = a0
+- 0x8003589C: `sw a0, -0x5cb4(v1)` — *(0x8008A34C) = a0
+
+Then the epilogue restores registers and returns. v0 = 0 (set at 0x80035880).
+
+So yes, the function returns 0 on success.
+
+Now let me also verify: in the error paths, v0 = -1 (0xFFFFFFFF).
+
+For the "s1 >= 0x20" path:
+- 0x8003578C: `beqz v0, 0x800357a8` — taken (v0 = 0 since s1 >= 0x20)
+- 0x80035790: `sw s2, 0x28(sp)` — delay slot
+- 0x800357A8: `j 0x800358a0` — jump to epilogue
+- 0x800357AC: `addiu v0, zero, -1` — delay slot: v0 = -1
+
+For the "drive not available" path:
+- 0x800357A0: `beq a0, v1, 0x800357b0` — NOT taken (a0 != -1)
+- 0x800357A4: `move s6, v0` — delay slot
+- 0x800357A8: `j 0x800358a0` — jump to epilogue
+- 0x800357AC: `addiu v0, zero, -1` — delay slot: v0 = -1
+
+Good, both error paths return -1.
+
+Now, one thing I notice: the `s6` register. In the "drive available" path (a0 == -1), we fall through to 0x800357B0 without setting s6. But s6 is used at 0x80035850: `sh s1, -0x5cb0(s6)`. 
+
+Wait, let me check. If we take the "drive available" path:
+- 0x800357A0: `beq a0, v1, 0x800357b0` — taken (a0 == -1)
+- 0x800357A4: `move s6, v0` — delay slot: s6 = 0x80090000
+
+So s6 IS set in the delay slot of the branch! Good.
+
+But wait, what about the "s1 >= 0x20" path? In that case, we jump to 0x800357A8 (epilogue) and never reach the code that uses s6. So it's fine.
+
+And what about the "s1 < 0x20, drive not available" path? We also jump to 0x800357A8 (epilogue) and never use s6. Fine.
+
+So s6 is only used in the success path where it's properly initialized.
+
+Let me also note: the `s6` register is saved/restored in the prologue/epilogue, so it's a callee-saved register being used as a local.
+
+Now let me finalize my analysis and write the response.
+
+Actually, one more thing about the loop. Let me re-examine:
+
+```
+80035810  bgez    s1, 0x8003581c      ; if s1 >= 0, go to .Lskip
+80035814  move    v0, s1              ; delay slot: v0 = s1
+80035818  addiu   v0, s1, 7           ; v0 = s1 + 7
+8003581C  addiu   a0, zero, 0x1b      ; a0 = 0x1B
+80035820  sra     v0, v0, 3           ; v0 = v0 >> 3 (arithmetic)
+80035824  sll     s0, v0, 2           ; s0 = v0 * 4
+80035828  addu    a1, s0, s2          ; a1 = 0x8008A338 + v0*4
+8003582C  jal     0x800441cc          ; call func2(0x1B, a1, 0)
+80035830  move    a2, zero            ; delay slot
+80035834  beqz    v0, 0x80035810      ; if v0 == 0, loop
+80035838  addiu   a0, zero, 0xc       ; delay slot: a0 = 0xC
+```
+
+The loop:
+1. Compute idx = s1 / 8 (round toward zero)
+2. Call func2(0x1B, &table[idx], 0)
+3. If return value == 0, go to step 1
+4. Otherwise, exit loop
+
+Since idx doesn't change between iterations (s1 is a register that's not modified in the loop), this is an infinite retry loop if func2 always returns 0. This is a "wait until ready" pattern.
+
+But wait, the function at 0x800441CC might modify the table at 0x8008A338 as a side effect. So each call might fill in the table entry, and the return value indicates success/failure.
+
+Actually, I realize the loop might not be infinite in practice. The CD drive hardware would eventually respond, and the function would return non-zero. It's a polling loop.
+
+Let me also note: the `s0` register is clobbered in the loop! At 0x80035824, `sll s0, v0, 2` overwrites s0. But s0 was the second argument (a1)! 
+
+Wait, but s0 is used later at 0x80035858: `move v0, s0`. If s0 was overwritten in the loop, then the value used at 0x80035858 is the LAST value computed in the loop, which is (s1/8)*4. That's the same value we'd compute from the original s1, so it's consistent.
+
+Actually, s0 is set to (s1/8)*4 in the loop, and since s1 doesn't change, it's the same value every iteration. So the clobbering is harmless.
+
+But wait, s0 was also used at 0x80035800: `andi s3, s0, 1`. This happens BEFORE the loop, so s3 gets the correct value.
+
+OK, I think I have a complete understanding now. Let me write the final response.
+
+One more thought on the SDK functions. Let me reconsider what 0x80043F5C and 0x800441CC might be.
+
+Given the PS1 SDK structure:
+- The Cdl (CD library) layer: CdlPause, CdlActive, CdlStandby, CdlResetDrive, CdlReadToc, CdlReadSector
+- The Cdd (CD driver) layer: lower level
+
+The 3-argument pattern (command, buffer, flag) suggests these might be:
+- 0x80043F5C: A drive state control function. Command 0xB = pause/standby, 0xC = active/resume.
+- 0x800441CC: A drive data query/read function. Commands 0xD, 0xE, 0x1B are specific queries.
+
+In the PS1 SDK, I recall that `CdlResetDrive` takes (unit, mode) where:
+- unit: 0 = CD-ROM
+- mode: 0 = stop, 1 = reset
+
+But that's only 2 args and the values don't match.
+
+Another possibility: these could be the `Cdl` functions that the game's CD driver wraps. The game might have its own command dispatch:
+- `cd_command(int cmd, void* buf, int flag)`
+
+Where cmd values are:
+- 0xB: CD_CMD_PAUSE
+- 0xC: CD_CMD_ACTIVE
+- 0xD: CD_CMD_GET_TOC
+- 0xE: CD_CMD_SET_MODE
+- 0x1B: CD_CMD_READ_TRACK_LSN
+
+I'll go with this interpretation, marking it as Guess.
+
+For the value 0xC8 (200 decimal):
+- Could be a timeout (200ms?)
+- Could be a mode/flag
+- Could be a sector count
+- In the context of the PS1 CD drive, 200 could be related to the number of sectors to pre-read or a buffer size
+
+I'll mark it as Guess.
+
+Let me now write the complete response.

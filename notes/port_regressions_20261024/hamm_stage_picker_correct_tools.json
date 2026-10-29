@@ -1,0 +1,122 @@
+[
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_stage_picker_correct.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_stage_picker_correct.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e7b4",
+      "size": 16
+    },
+    "result": {
+      "address": "0x8005E7B4",
+      "size": 16,
+      "data": "0d000000000000000000000000000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e6a4",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005E6A4",
+      "size": 2,
+      "data": "0300"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a354",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8008A354",
+      "size": 4,
+      "data": "850a0000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 4,
+      "data": "0d000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005f7c0",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005F7C0",
+      "size": 2,
+      "data": "0000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fbda",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005FBDA",
+      "size": 2,
+      "data": "0000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fca2",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005FCA2",
+      "size": 2,
+      "data": "0000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fb89",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8005FB89",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fbe8",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8005FBE8",
+      "size": 8,
+      "data": "0000000000000000"
+    }
+  }
+]

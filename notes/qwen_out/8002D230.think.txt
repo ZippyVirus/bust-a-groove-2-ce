@@ -1,0 +1,534 @@
+Let me carefully analyze this MIPS function at 0x8002D230.
+
+First, let me understand the structure:
+
+```
+8002D230  addiu   sp, sp, -0x20          # push 0x20 bytes of stack
+8002D234  addiu   t1, zero, -0x1         # t1 = -1 (0xFFFFFFFF)
+8002D238  move    t0, zero               # t0 = 0
+8002D23C  andi    t4, a0, 0xffff         # t4 = a0 & 0xFFFF (low 16 bits of a0)
+8002D240  sll     a1, a1, 16            # a1 = a1 << 16
+8002D244  sra     t3, a1, 16            # t3 = a1 >> 16 (sign-extended high 16 bits of a1)
+8002D248  sll     a2, a2, 16            # a2 = a2 << 16
+8002D24C  sra     t2, a2, 16            # t2 = a2 >> 16 (sign-extended high 16 bits of a2)
+8002D250  sll     a3, a3, 16            # a3 = a3 << 16
+8002D254  sra     a3, a3, 16            # a3 = a3 >> 16 (sign-extended high 16 bits of a3)
+8002D258  lui     v0, 0x8007            # v0 = 0x80070000
+8002D25C  ori     v1, zero, 0xffff      # v1 = 0xFFFF
+8002D260  lhu     a0, -0x1118(v0)  ; = 0x8006EEE8   # a0 = *(u16*)0x8006EEE8
+8002D264  move    a1, v0                 # a1 = 0x80070000
+8002D268  bne     a0, v1, 0x8002d278    # if a0 != 0xFFFF, go to 0x8002D278
+8002D26C  sw      ra, 0x18(sp)          # delay slot: save ra
+8002D270  j       0x8002d2ac            # jump to 0x8002D2AC
+8002D274  move    t1, zero              # delay slot of j: t1 = 0
+```
+
+Wait, let me re-read the branch delay slots carefully.
+
+At 0x8002D268: `bne a0, v1, 0x8002d278`
+- Delay slot (0x8002D26C): `sw ra, 0x18(sp)` - this always executes
+- If taken (a0 != 0xFFFF): goes to 0x8002D278
+- If not taken (a0 == 0xFFFF): falls through to 0x8002D270
+
+At 0x8002D270: `j 0x8002d2ac`
+- Delay slot (0x8002D274): `move t1, zero` - this always executes
+- Jumps to 0x8002D2AC
+
+So if a0 == 0xFFFF (the first slot is "empty"/unassigned):
+- sw ra, 0x18(sp) executes (delay slot of bne)
+- j 0x8002d2ac executes
+- move t1, zero executes (delay slot of j)
+- Then at 0x8002D2AC: v0 = -1, then check t1 == v0 (-1)? No, t1 is 0, so beq not taken
+- Then it goes to the call at 0x8002D2C4
+
+Wait, let me re-read. If a0 == 0xFFFF:
+- 0x8002D26C: sw ra, 0x18(sp) [delay slot of bne]
+- 0x8002D270: j 0x8002d2ac
+- 0x8002D274: move t1, zero [delay slot of j]
+- 0x8002D2AC: addiu v0, zero, -0x1 → v0 = -1
+- 0x8002D2B0: beq t1, v0, 0x8002d2cc → t1=0, v0=-1, not equal, so not taken
+- 0x8002D2B4: move a0, t1 → a0 = 0
+- 0x8002D2B8: sw a3, 0x10(sp)
+- 0x8002D2BC: move a1, t4
+- 0x8002D2C0: move a2, t3
+- 0x8002D2C4: jal 0x8002d050
+- 0x8002D2C8: move a3, t2 [delay slot of jal]
+- 0x8002D2CC: lw ra, 0x18(sp)
+- 0x8002D2D0: nop
+- 0x8002D2D4: jr ra
+- 0x8002D2D8: addiu sp, sp, 0x20 [delay slot of jr]
+
+So if the first slot (0x8006EEE8) is 0xFFFF, it calls 0x8002D050 with a0=0, a1=t4, a2=t3, a3=t2.
+
+Now if a0 != 0xFFFF (i.e., the first slot has a valid value):
+- 0x8002D26C: sw ra, 0x18(sp) [delay slot of bne]
+- 0x8002D278: addiu v0, t0, 0x1 → v0 = t0 + 1 = 1
+- 0x8002D27C: sll v0, v0, 16 → v0 = 1 << 16 = 0x10000
+- 0x8002D280: sra t0, v0, 16 → t0 = 0x10000 >> 16 = 1 (sign extend, but it's positive)
+- 0x8002D284: slti v1, t0, 0xe → v1 = (t0 < 14) ? 1 : 0 → v1 = 1
+- 0x8002D288: beqz v1, 0x8002d2ac → v1 != 0, so not taken, fall through
+- 0x8002D28C: addiu v1, a1, -0x1118 ; = 0x8006EEE8 → v1 = 0x8006EEE8
+- 0x8002D290: sll v0, t0, 3 → v0 = 1 * 8 = 8
+- 0x8002D294: addu v0, v0, v1 → v0 = 0x8006EEE8 + 8 = 0x8006EEF0
+- 0x8002D298: lhu a0, 0x0(v0) → a0 = *(u16*)0x8006EEF0
+- 0x8002D29C: ori v1, zero, 0xffff → v1 = 0xFFFF
+- 0x8002D2A0: bne a0, v1, 0x8002d27c → if a0 != 0xFFFF, loop back to 0x8002D27C
+- 0x8002D2A4: addiu v0, t0, 0x1 [delay slot of bne]
+- 0x8002D2A8: move t1, t0 [delay slot of bne]
+
+Wait, I need to be more careful with delay slots. Let me re-read:
+
+At 0x8002D2A0: `bne a0, v1, 0x8002d27c`
+- Delay slot (0x8002D2A4): `addiu v0, t0, 0x1` - always executes
+- Delay slot (0x8002D2A8): `move t1, t0` - always executes
+- If taken (a0 != 0xFFFF): goes to 0x8002D27C
+- If not taken (a0 == 0xFFFF): falls through to 0x8002D2AC
+
+So the loop structure is:
+- t0 starts at 0
+- Each iteration: t0 = t0 + 1 (via the v0/t0 sign extension trick)
+- Check if t0 < 14 (0x0E)
+- If t0 >= 14, exit loop (beqz v1 taken → jump to 0x8002D2AC)
+- Otherwise, check slot at 0x8006EEE8 + t0*8
+- If slot != 0xFFFF, loop back (continue searching)
+- If slot == 0xFFFF, set t1 = t0 (found the slot) and exit
+
+Wait, let me re-trace the loop more carefully:
+
+Initial: t0 = 0, t1 = -1
+
+Loop body (starting at 0x8002D278):
+1. v0 = t0 + 1
+2. v0 = v0 << 16
+3. t0 = v0 >> 16 (sign extend) → t0 = t0 + 1
+4. v1 = (t0 < 14) ? 1 : 0
+5. If v1 == 0 (t0 >= 14): jump to 0x8002D2AC (exit loop, t1 still -1)
+6. v1 = 0x8006EEE8 (base address)
+7. v0 = t0 * 8
+8. v0 = 0x8006EEE8 + t0*8
+9. a0 = *(u16*)(0x8006EEE8 + t0*8)
+10. v1 = 0xFFFF
+11. If a0 != 0xFFFF: 
+    - Delay slot: v0 = t0 + 1, t1 = t0
+    - Jump to 0x8002D27C (which is sll v0, v0, 16)
+    
+    Wait, 0x8002D27C is `sll v0, v0, 16`. So it goes back into the middle of the increment. But v0 was already set to t0+1 in the delay slot. Then sll v0, v0, 16 makes it (t0+1)<<16, then sra t0, v0, 16 makes t0 = t0+1 again. That would be incrementing twice!
+
+Hmm wait, let me re-read. The branch target is 0x8002D27C. Let me look at what's at 0x8002D27C:
+
+```
+8002D278  addiu   v0, t0, 0x1
+8002D27C  sll     v0, v0, 16
+8002D280  sra     t0, v0, 16
+```
+
+So the loop back target is 0x8002D27C (sll v0, v0, 16). In the delay slot before the branch, v0 = t0 + 1. Then at 0x8002D27C, v0 = v0 << 16 = (t0+1) << 16. Then t0 = v0 >> 16 = t0+1. So t0 is incremented once per iteration. Good.
+
+But wait, on the first pass through the loop (coming from 0x8002D278), the sequence is:
+- 0x8002D278: v0 = t0 + 1 (t0 was 0, so v0 = 1)
+- 0x8002D27C: v0 = 1 << 16 = 0x10000
+- 0x8002D280: t0 = 0x10000 >> 16 = 1
+- 0x8002D284: v1 = (1 < 14)? 1 : 0 = 1
+- 0x8002D288: beqz v1 → not taken
+- 0x8002D28C: v1 = 0x8006EEE8
+- 0x8002D290: v0 = 1 * 8 = 8
+- 0x8002D294: v0 = 0x8006EEE8 + 8 = 0x8006EEF0
+- 0x8002D298: a0 = *(u16*)0x8006EEF0
+- 0x8002D29C: v1 = 0xFFFF
+- 0x8002D2A0: bne a0, v1, 0x8002d27c
+
+So on the first iteration, it checks slot index 1 (offset 8 from base). It already checked slot 0 (offset 0) before the loop.
+
+If slot 1 is not 0xFFFF:
+- Delay slot: v0 = t0 + 1 = 2, t1 = t0 = 1
+- Jump to 0x8002D27C: v0 = 2 << 16, t0 = 2
+- Check slot 2...
+
+If slot 1 is 0xFFFF:
+- Delay slot: v0 = t0 + 1 = 2, t1 = t0 = 1
+- Fall through to 0x8002D2AC
+
+So the algorithm is:
+1. Check slot 0 (0x8006EEE8). If it's 0xFFFF (empty), skip the loop.
+2. Otherwise, loop from slot 1 to slot 13 (t0 goes 1, 2, ..., 13):
+   - If slot t0 is not 0xFFFF, continue (t1 = t0, but we keep looking)
+   - If slot t0 is 0xFFFF, set t1 = t0 and stop
+3. If we exhaust all slots (t0 reaches 14), t1 remains -1.
+
+Wait, but in the "not 0xFFFF" case, t1 is set to t0 in the delay slot. And then we keep looping. So t1 gets overwritten each time we find a non-empty slot. At the end, t1 holds the last non-empty slot index we found... or rather, the first empty slot we found.
+
+Let me re-trace:
+- If slot 0 is 0xFFFF: t1 = 0 (set in delay slot of j). We call with a0=0.
+- If slot 0 is not 0xFFFF:
+  - Loop: t0 = 1, 2, ..., up to 13
+  - For each t0, if slot[t0] != 0xFFFF: t1 = t0, continue
+  - For each t0, if slot[t0] == 0xFFFF: t1 = t0, break
+  - If we reach t0 = 14: t1 = -1 (unchanged from initial)
+
+Wait, no. Let me re-read the "not 0xFFFF" path more carefully:
+
+At 0x8002D2A0: `bne a0, v1, 0x8002d27c` (a0 != 0xFFFF → branch taken)
+- Delay slot 0x8002D2A4: `addiu v0, t0, 0x1` → v0 = t0 + 1
+- Delay slot 0x8002D2A8: `move t1, t0` → t1 = t0
+- Branch to 0x8002D27C
+
+So when a slot is NOT empty (not 0xFFFF), we set t1 = t0 and continue the loop. This means t1 is updated to the current (non-empty) slot index, and we keep looking for the first empty slot.
+
+When a slot IS empty (0xFFFF), the branch is NOT taken:
+- Delay slot 0x8002D2A4: `addiu v0, t0, 0x1` → v0 = t0 + 1 (executes but v0 is unused after)
+- Delay slot 0x8002D2A8: `move t1, t0` → t1 = t0
+- Fall through to 0x8002D2AC
+
+So in both cases (empty or not), t1 = t0 in the delay slot. The difference is just whether we continue looping or not.
+
+So the final value of t1 is:
+- 0, if slot 0 is empty
+- The first empty slot index (1-13), if one is found
+- -1, if all slots 1-13 are non-empty (no empty slot found in range)
+
+Wait, but if slot 0 is non-empty and slots 1-13 are all non-empty, then t1 would be set to 13 (the last iteration) in the delay slot, and then t0 becomes 14, the slti fails, and we jump to 0x8002D2AC with t1 = 13.
+
+Let me re-trace that case:
+- t0 = 13, slot[13] != 0xFFFF
+- 0x8002D2A0: bne taken
+- 0x8002D2A4: v0 = 14
+- 0x8002D2A8: t1 = 13
+- Jump to 0x8002D27C: v0 = 14 << 16, t0 = 14
+- 0x8002D284: slti v1, 14, 14 → 0
+- 0x8002D288: beqz v1 → taken, jump to 0x8002D2AC
+- t1 = 13
+
+So t1 = 13 in that case. The function would then call 0x8002D050 with a0 = 13.
+
+And if slot 0 is empty: t1 = 0, call with a0 = 0.
+
+So the function finds the first empty slot (0x8006EEE8 + index*8) in a table of 14 slots (indices 0-13), and calls 0x8002D050 with the slot index.
+
+Now let me look at the arguments:
+- a0: low 16 bits stored in t4 (andi t4, a0, 0xffff). This is the "id" parameter.
+- a1: sign-extended 16-bit value → t3
+- a2: sign-extended 16-bit value → t2
+- a3: sign-extended 16-bit value → a3 (overwritten)
+
+The call at 0x8002D2C4:
+- a0 = t1 (slot index)
+- a1 = t4 (low 16 bits of original a0)
+- a2 = t3 (sign-extended original a1)
+- a3 = t2 (sign-extended original a2, set in delay slot of jal)
+
+And a3 was also saved to 0x10(sp) at 0x8002D2B8.
+
+Wait, let me re-read:
+```
+8002D2B4  move    a0, t1
+8002D2B8  sw      a3, 0x10(sp)       # save a3 (which is the sign-extended original a3)
+8002D2BC  move    a1, t4             # a1 = low 16 bits of original a0
+8002D2C0  move    a2, t3             # a2 = sign-extended original a1
+8002D2C4  jal     0x8002d050
+8002D2C8  move    a3, t2             # a3 = sign-extended original a2 [delay slot]
+```
+
+So the call is: FUN_8002D050(slot_index, id, param1, param2)
+
+Where:
+- slot_index = t1
+- id = original a0 & 0xFFFF
+- param1 = sign-extended original a1
+- param2 = sign-extended original a2
+
+And original a3 is saved to the stack (0x10(sp)) but not passed to the called function. It's saved for... maybe the caller needs it later? Or it's just stack cleanup. Actually, looking at the stack frame, it's 0x20 bytes. The function saves ra at 0x18(sp) and a3 at 0x10(sp). The rest is just padding.
+
+Now, from the project notes:
+- notes/FRIDA_PORT_RESEARCH.md:447: "on the loading screen 0x8002D230(0x3000) is called, and SPU RAM holds BAG1's sample byte"
+- notes/FRIDA_PORT_RESEARCH.md:451: "A type-2 clip event's value goes straight to the SFX player: exe 0x8002ABA8 → 0x8002D230(id)"
+- notes/debug_any_fight/HANDOFF.md:104: "resident sound player 0x8002D230 with sound 0x201"
+
+So this is a sound/SFX player function. It's called with an ID (like 0x3000 or 0x201) and some parameters.
+
+The table at 0x8006EEE8 is 14 entries (indices 0-13), each 8 bytes (since the offset is t0*8). Each entry's first 2 bytes (lhu) are checked against 0xFFFF to determine if the slot is empty.
+
+From datarefs.txt:1027: `8006EEE8 size<= 112` - 112 = 14 * 8, confirming 14 slots of 8 bytes each.
+
+The base address 0x80070000 is mentioned in many references. The table at 0x8006EEE8 = 0x80070000 - 0x1118.
+
+Now let me also note: the function does NOT return a meaningful value. Let me trace v0:
+- At 0x8002D2AC: v0 = -1
+- At 0x8002D2B0: beq t1, v0 → if t1 == -1, jump to 0x8002D2CC (skip the call)
+- If the call is made, v0 is whatever 0x8002D050 returns
+- At 0x8002D2CC: lw ra, 0x18(sp)
+- 0x8002D2D4: jr ra
+
+So v0 after the function is:
+- If t1 == -1: v0 = -1 (set at 0x8002D2AC, never modified)
+- If t1 != -1: v0 = return value of FUN_8002D050
+
+Wait, but if t1 == -1, we skip the call and go directly to 0x8002D2CC. In that case, v0 = -1 (from 0x8002D2AC).
+
+Actually wait - if t1 == -1, that means no empty slot was found (all 14 slots are in use). In that case, the function returns -1 without calling the sound player.
+
+If t1 != -1 (a slot was found), the function calls FUN_8002D050 and returns whatever that returns.
+
+Let me now write the C pseudocode:
+
+```c
+// FUN_8002D230
+// a0 = id (low 16 bits used)
+// a1 = param1 (16-bit signed)
+// a2 = param2 (16-bit signed)
+// a3 = param3 (16-bit signed, saved to stack)
+// Returns: -1 if no free slot, else return value of FUN_8002D050
+
+int FUN_8002D230(int id, int param1, int param2, int param3) {
+    int slot_index = -1;
+    int i;
+    
+    // Sign-extend the 16-bit parameters
+    int id16 = id & 0xFFFF;
+    int p1 = (short)param1;
+    int p2 = (short)param2;
+    int p3 = (short)param3;
+    
+    // Check slot 0
+    unsigned short *slots = (unsigned short *)0x8006EEE8;
+    
+    if (slots[0] == 0xFFFF) {
+        // Slot 0 is empty, use it
+        slot_index = 0;
+    } else {
+        // Search slots 1-13 for the first empty slot
+        for (i = 1; i < 14; i++) {
+            if (slots[i] != 0xFFFF) {
+                slot_index = i;  // Remember this non-empty slot
+                continue;
+            } else {
+                slot_index = i;  // Found empty slot
+                break;
+            }
+        }
+        // If loop exits without finding empty, slot_index = 13 (last checked)
+        // Actually wait...
+    }
+    
+    if (slot_index == -1) {
+        return -1;
+    }
+    
+    return FUN_8002D050(slot_index, id16, p1, p2);
+}
+```
+
+Hmm wait, I need to re-check the case where all slots are non-empty. Let me re-trace:
+
+If slots[0] != 0xFFFF:
+- Enter loop with t0 = 0
+- Iteration 1: t0 becomes 1, check slot[1]
+  - If slot[1] != 0xFFFF: t1 = 1, continue
+  - If slot[1] == 0xFFFF: t1 = 1, break → slot_index = 1
+- Iteration 2: t0 becomes 2, check slot[2]
+  - ...
+- Iteration 13: t0 becomes 13, check slot[13]
+  - If slot[13] != 0xFFFF: t1 = 13, continue
+  - If slot[13] == 0xFFFF: t1 = 13, break → slot_index = 13
+- If t0 becomes 14: slti fails, jump to 0x8002D2AC with t1 = 13
+
+So if ALL slots (0-13) are non-empty, t1 = 13, and the function calls FUN_8002D050(13, ...). It does NOT return -1 in this case!
+
+The only case where it returns -1 (skips the call) is... wait, when does t1 stay at -1?
+
+t1 is initialized to -1. It's set to 0 in the "slot 0 is empty" path. In the loop, it's set to t0 (which is at least 1) in the delay slot of the bne at 0x8002D2A0.
+
+Actually wait - the delay slot of the bne at 0x8002D2A0 ALWAYS executes (both taken and not taken). So t1 is ALWAYS set to t0 when we reach that point. The only way t1 stays -1 is if we never enter the loop at all.
+
+But we only skip the loop if slot[0] == 0xFFFF, in which case t1 is set to 0.
+
+So t1 can NEVER be -1 when we reach 0x8002D2AC! Let me re-check...
+
+Path 1: slot[0] == 0xFFFF
+- bne at 0x8002D268 not taken
+- j at 0x8002D270 taken
+- Delay slot: t1 = 0
+- At 0x8002D2AC: t1 = 0, v0 = -1
+- beq t1, v0: 0 == -1? No, not taken
+- Call FUN_8002D050(0, ...)
+
+Path 2: slot[0] != 0xFFFF
+- bne at 0x8002D268 taken → go to 0x8002D278
+- Loop executes, t1 gets set to some value >= 1
+- At 0x8002D2AC: t1 >= 1, v0 = -1
+- beq t1, v0: t1 == -1? No (t1 >= 1)
+- Call FUN_8002D050(t1, ...)
+
+So the `beq t1, v0` at 0x8002D2B0 is NEVER taken! The function always calls FUN_8002D050.
+
+Wait, that can't be right. Let me re-check. Is there any path where t1 remains -1?
+
+Looking at the code again:
+- 0x8002D234: t1 = -1
+- 0x8002D268: bne a0, v1, 0x8002d278 (if slot[0] != 0xFFFF, go to loop)
+  - If NOT taken (slot[0] == 0xFFFF):
+    - 0x8002D26C: sw ra, 0x18(sp) [delay slot]
+    - 0x8002D270: j 0x8002d2ac
+    - 0x8002D274: move t1, zero [delay slot of j]
+    - → t1 = 0
+  - If taken (slot[0] != 0xFFFF):
+    - 0x8002D26C: sw ra, 0x18(sp) [delay slot]
+    - → go to 0x8002D278, enter loop
+    - In the loop, t1 is set in delay slot of bne at 0x8002D2A0 (always executes when we reach that point)
+    - The loop can only exit via:
+      a) beqz v1 at 0x8002D288 (t0 >= 14): t1 was set in the previous iteration's delay slot
+      b) bne not taken at 0x8002D2A0 (slot is empty): t1 is set in the delay slot
+
+In case (a), the previous iteration set t1. In case (b), the delay slot sets t1.
+
+So indeed, t1 is ALWAYS set to a valid value (0-13) before reaching 0x8002D2AC. The `beq t1, v0` check at 0x8002D2B0 is dead code (never taken).
+
+Hmm, unless I'm wrong about the delay slot. Let me double-check MIPS branch delay slots.
+
+In MIPS, the instruction immediately following a branch/jump is the delay slot and ALWAYS executes (unless it's a branch-likely that's not taken). So:
+
+At 0x8002D2A0: `bne a0, v1, 0x8002d27c`
+The delay slot is 0x8002D2A4: `addiu v0, t0, 0x1`
+And 0x8002D2A8: `move t1, t0`
+
+Wait, that's TWO instructions after the branch. In MIPS, only ONE instruction is in the delay slot. Let me re-read the code layout:
+
+```
+8002D2A0  bne     a0, v1, 0x8002d27c
+8002D2A4  addiu   v0, t0, 0x1
+8002D2A8  move    t1, t0
+8002D2AC  addiu   v0, zero, -0x1
+```
+
+So the delay slot of the bne at 0x8002D2A0 is ONLY 0x8002D2A4 (addiu v0, t0, 0x1). The instruction at 0x8002D2A8 (move t1, t0) is NOT in the delay slot - it's the next instruction after the delay slot.
+
+If the branch is TAKEN (a0 != 0xFFFF):
+- Execute 0x8002D2A4 (delay slot): v0 = t0 + 1
+- Jump to 0x8002D27C
+- 0x8002D2A8 is NOT executed
+
+If the branch is NOT TAKEN (a0 == 0xFFFF):
+- Execute 0x8002D2A4 (delay slot): v0 = t0 + 1
+- Fall through to 0x8002D2A8: t1 = t0
+- Continue to 0x8002D2AC
+
+So t1 is only set when the branch is NOT taken (i.e., when we find an empty slot)! When the branch IS taken (slot is non-empty, continue looping), t1 is NOT updated!
+
+This changes things significantly. Let me re-trace:
+
+Path: slot[0] != 0xFFFF, enter loop
+- t0 = 0 initially
+- Iteration: t0 becomes 1, check slot[1]
+  - If slot[1] != 0xFFFF (non-empty): branch taken, t1 NOT updated (still -1), continue
+  - If slot[1] == 0xFFFF (empty): branch not taken, t1 = 1, exit loop
+- Iteration: t0 becomes 2, check slot[2]
+  - If slot[2] != 0xFFFF: branch taken, t1 NOT updated, continue
+  - If slot[2] == 0xFFFF: branch not taken, t1 = 2, exit loop
+- ...
+- Iteration: t0 becomes 13, check slot[13]
+  - If slot[13] != 0xFFFF: branch taken, t1 NOT updated, continue
+  - If slot[13] == 0xFFFF: branch not taken, t1 = 13, exit loop
+- If t0 becomes 14: slti fails, beqz taken, jump to 0x8002D2AC, t1 = -1 (never updated!)
+
+So:
+- If we find an empty slot at index i (1-13): t1 = i
+- If NO empty slot is found in 1-13 (all non-empty): t1 = -1
+
+And the check at 0x8002D2B0: `beq t1, v0` where v0 = -1:
+- If t1 == -1: taken, skip the call, return -1
+- If t1 != -1: not taken, make the call
+
+This makes much more sense! The function returns -1 if all slots are in use.
+
+Now let me also re-check the "slot 0 is empty" path:
+- 0x8002D268: bne not taken (slot[0] == 0xFFFF)
+- 0x8002D26C: sw ra, 0x18(sp) [delay slot of bne]
+- 0x8002D270: j 0x8002d2ac
+- 0x8002D274: move t1, zero [delay slot of j]
+- t1 = 0
+
+So if slot 0 is empty, t1 = 0, and we call FUN_8002D050(0, ...).
+
+Let me now also verify: in the "slot 0 is non-empty" path, the delay slot of the bne at 0x8002D268 is `sw ra, 0x18(sp)`. This executes regardless of whether the branch is taken. So ra is always saved.
+
+Now the complete logic:
+
+```
+1. Sign-extend a1, a2, a3 to 16-bit values; mask a0 to 16 bits
+2. Check slot table at 0x8006EEE8 (14 entries, 8 bytes each)
+3. If slot[0] is empty (0xFFFF): use slot 0
+4. Else: search slots 1-13 for first empty slot
+   - If found at index i: use slot i
+   - If not found: return -1
+5. Call FUN_8002D050(slot_index, id, param1, param2)
+6. Return the result of that call
+```
+
+Now let me write proper C:
+
+```c
+int FUN_8002D230(int id, int param1, int param2, int param3) {
+    // Sign-extend 16-bit parameters
+    int id16 = id & 0xFFFF;
+    int p1 = (short)param1;
+    int p2 = (short)param2;
+    int p3 = (short)param3;
+    
+    // Slot table: 14 entries of 8 bytes at 0x8006EEE8
+    // Each entry's first 2 bytes: 0xFFFF means empty
+    unsigned short *slot_table = (unsigned short *)0x8006EEE8;
+    
+    int slot_index;
+    
+    if (slot_table[0] == 0xFFFF) {
+        slot_index = 0;
+    } else {
+        slot_index = -1;
+        for (int i = 1; i < 14; i++) {
+            if (slot_table[i] == 0xFFFF) {
+                slot_index = i;
+                break;
+            }
+        }
+        if (slot_index == -1) {
+            return -1;
+        }
+    }
+    
+    return FUN_8002D050(slot_index, id16, p1, p2);
+}
+```
+
+Wait, but p3 is saved to the stack (sw a3, 0x10(sp)) but never passed to the called function. Let me check if it's used elsewhere... No, it's just saved. Maybe it's for the caller to access later? Or maybe it's just part of the calling convention (saving a clobbered register). Actually, a3 is a caller-saved register in MIPS, and the function uses it (overwrites it with the sign-extended value), so it needs to save it if the caller expects it to be preserved. But actually, in the standard MIPS ABI, a0-a3 are caller-saved, so the callee doesn't need to save them. This might just be defensive coding or the function might be called with a3 having some meaning for the caller.
+
+Actually wait - looking more carefully, the function overwrites a3 at 0x8002D254 (sra a3, a3, 16). Then at 0x8002D2B8, it saves a3 to 0x10(sp). But then at 0x8002D2C8 (delay slot of jal), it sets a3 = t2. So the saved value at 0x10(sp) is the sign-extended original a3, but it's never read back. It's just dead storage.
+
+Actually, I wonder if this is for the called function FUN_8002D050 to access via the stack? That seems unlikely. More likely it's just leftover/defensive code.
+
+Let me also note: the function uses 0x20 bytes of stack, but only stores to 0x10(sp) and 0x18(sp). The rest is padding (MIPS requires 8-byte alignment for the stack pointer, and the minimum frame size might be 0x20 for some ABI reason, or it's just the compiler's choice).
+
+Now for the globals:
+- 0x8006EEE8: Read (lhu) - slot table, 14 entries × 8 bytes = 112 bytes. Each entry's first 2 bytes indicate if the slot is in use (not 0xFFFF) or empty (0xFFFF). This is the sound slot allocation table.
+
+Functions called:
+- FUN_8002D050(slot_index, id, param1, param2) - the actual sound player/trigger function
+
+From the notes:
+- This is the "resident sound player" (notes/debug_any_fight/HANDOFF.md:104)
+- Called with sound IDs like 0x3000, 0x201
+- Part of the SFX system (notes/FRIDA_PORT_RESEARCH.md:451)
+
+Let me finalize my analysis and write the response.
+
+Actually, let me reconsider the arguments. From the notes:
+- `0x8002D230(0x3000)` - called with one visible argument (the ID)
+- `0x8002D230(id)` - the ID is the primary parameter
+
+The four arguments (a0-a3) are:
+- a0: sound ID (16-bit)
+- a1: param1 (16-bit signed) - maybe volume or channel?
+- a2: param2 (16-bit signed) - maybe another parameter?
+- a3: param3 (16-bit signed) - saved but not passed to the sub-function
+
+From the context of "type-2 clip event's value goes straight to the SFX player", this seems to be a function that allocates a sound slot and triggers playback.
+
+Let me write the final answer now.

@@ -1,0 +1,413 @@
+Let me go through the disassembly very carefully, instruction by instruction, and check each of the 6 points the user asked about.
+
+```
+8003564C  addiu   sp, sp, -0x38
+80035650  sw      ra, 0x34(sp)
+80035654  sw      s2, 0x30(sp)
+80035658  sw      s1, 0x2c(sp)
+8003565C  sw      s0, 0x28(sp)
+80035660  jal     0x80040dfc
+80035664  nop
+80035668  beqz    v0, 0x80035660
+8003566C  lui     v0, 0x8009
+80035670  addiu   s2, v0, -0x5cc8  ; = 0x8008A338
+80035674  lui     v1, 0x8005
+80035678  addiu   s1, v1, 0x6b78  ; = 0x80056B78
+8003567C  addiu   s0, zero, 0x3
+80035680  lw      a1, 0x0(s1)
+80035684  jal     0x80040fcc
+80035688  addiu   a0, sp, 0x10
+8003568C  addiu   v0, v0, 0x1
+80035690  sltiu   v0, v0, 0x2
+80035694  bnez    v0, 0x80035680
+80035698  nop
+8003569C  lwl     v0, 0x13(sp)
+800356A0  lwr     v0, 0x10(sp)
+800356A4  nop
+800356A8  swl     v0, 0x3(s2)
+800356AC  swr     v0, 0x0(s2)
+800356B0  addiu   s2, s2, 0x4
+800356B4  addiu   s0, s0, -0x1
+800356B8  bgez    s0, 0x80035680
+800356BC  addiu   s1, s1, 0x4
+800356C0  jal     0x800356f8
+800356C4  nop
+800356C8  addiu   v1, zero, 0x7f
+800356CC  lui     v0, 0x8009
+800356D0  addiu   a0, zero, 0x7f
+800356D4  jal     0x800359a0
+800356D8  sb      v1, -0x5cce(v0)  ; = 0x8008A332
+800356DC  lw      ra, 0x34(sp)
+800356E0  lw      s2, 0x30(sp)
+800356E4  lw      s1, 0x2c(sp)
+800356E8  lw      s0, 0x28(sp)
+800356EC  move    v0, zero
+800356F0  jr      ra
+800356F4  addiu   sp, sp, 0x38
+```
+
+Now let me check each point:
+
+### 1. Stores in execution order
+
+Let me list every store instruction in the order it executes:
+
+1. `80035650: sw ra, 0x34(sp)` — stack save
+2. `80035654: sw s2, 0x30(sp)` — stack save
+3. `80035658: sw s1, 0x2c(sp)` — stack save
+4. `8003565C: sw s0, 0x28(sp)` — stack save
+5. `800356A8: swl v0, 0x3(s2)` — data store (inside loop)
+6. `800356AC: swr v0, 0x0(s2)` — data store (inside loop)
+7. `800356D8: sb v1, -0x5cce(v0)` — flag store (after loop)
+
+Now, the loop body (swl/swr) executes 3 times (i=0,1,2). So in execution order:
+- swl v0, 0x3(0x8008A338) → stores byte to 0x8008A33B
+- swr v0, 0x0(0x8008A338) → stores 3 bytes to 0x8008A338-0x8008A33A
+- swl v0, 0x3(0x8008A33C) → stores byte to 0x8008A33F
+- swr v0, 0x0(0x8008A33C) → stores 3 bytes to 0x8008A33C-0x8008A33E
+- swl v0, 0x3(0x8008A340) → stores byte to 0x8008A343
+- swr v0, 0x0(0x8008A340) → stores 3 bytes to 0x8008A340-0x8008A342
+- sb v1, 0x8008A332
+
+In my C code, I wrote `*dest = buffer;` three times. That's correct — each iteration stores one 32-bit word. The swl/swr pair together form one 32-bit store. So my C is correct in that regard.
+
+Wait, but I need to check: are there any stores in delay slots? Let me check:
+- `8003566C: lui v0, 0x8009` — this is in the delay slot of `beqz v0, 0x80035660`. It's not a store.
+- `80035688: addiu a0, sp, 0x10` — delay slot of `jal 0x80040fcc`. Not a store.
+- `80035698: nop` — delay slot of `bnez v0, 0x80035680`. Not a store.
+- `800356BC: addiu s1, s1, 0x4` — delay slot of `bgez s0, 0x80035680`. Not a store.
+- `800356C4: nop` — delay slot of `jal 0x800356f8`. Not a store.
+- `800356D8: sb v1, -0x5cce(v0)` — delay slot of `jal 0x800359a0`. THIS IS A STORE!
+
+Wait, let me re-read:
+```
+800356D4  jal     0x800359a0
+800356D8  sb      v1, -0x5cce(v0)  ; = 0x8008A332
+```
+
+The `sb` at 0x800356D8 is in the delay slot of `jal 0x800359a0`. This means the `sb` executes BEFORE the call to 0x800359a0!
+
+This is a critical error in my original answer! I wrote:
+```c
+FUN_800356F8();
+FUN_800359A0(0x7F);
+*(uint8_t *)0x8008A332 = 0x7F;
+```
+
+But the actual execution order is:
+```
+FUN_800356F8();
+*(uint8_t *)0x8008A332 = 0x7F;   // executes in delay slot of jal
+FUN_800359A0(0x7F);
+```
+
+Wait, let me re-check. The delay slot instruction executes BEFORE the jump takes effect. So:
+1. `jal 0x800359a0` is encountered
+2. `sb v1, -0x5cce(v0)` executes (delay slot)
+3. Then control transfers to 0x800359a0
+
+So the store to 0x8008A332 happens BEFORE the call to FUN_800359A0. My original C had it after. That's a [fixed] item.
+
+Actually wait, let me re-read the delay slot semantics more carefully. In MIPS:
+- When a branch/jal is executed, the instruction in the delay slot (the next instruction) is always executed.
+- Then control transfers to the target.
+
+So the sequence is:
+```
+800356D4  jal     0x800359a0      ; (1) set PC = 0x800359a0, ra = 0x800356D8
+800356D8  sb      v1, -0x5cce(v0) ; (2) execute this (delay slot)
+; (3) now actually go to 0x800359a0
+```
+
+Yes, the sb executes before the call. My C was wrong about the order.
+
+### 2. Loops
+
+**Loop A (SDK_80040DFC):**
+```
+80035660  jal     0x80040dfc
+80035664  nop
+80035668  beqz    v0, 0x80035660
+8003566C  lui     v0, 0x8009      ; delay slot
+```
+
+- No counter. It's a pure "retry until non-zero" loop.
+- Exit test: `beqz v0, 0x80035660` — if v0 == 0, loop back. If v0 != 0, fall through.
+- Iterations: unbounded.
+- My C: `while (SDK_80040DFC() == 0);` — Correct.
+
+**Loop B (SDK_80040FCC inner retry):**
+```
+80035680  lw      a1, 0x0(s1)
+80035684  jal     0x80040fcc
+80035688  addiu   a0, sp, 0x10   ; delay slot
+8003568C  addiu   v0, v0, 0x1
+80035690  sltiu   v0, v0, 0x2
+80035694  bnez    v0, 0x80035680
+80035698  nop                     ; delay slot
+```
+
+- No counter. Retry until success.
+- Exit test: `addiu v0, v0, 1` then `sltiu v0, v0, 2` then `bnez v0, 0x80035680`.
+  - `sltiu v0, v0, 2` sets v0 = 1 if (v0+1) < 2 unsigned, else 0.
+  - (v0+1) < 2 unsigned means v0+1 is 0 or 1, i.e., v0 is 0xFFFFFFFF or 0.
+  - Wait, sltiu is unsigned. So v0+1 < 2 (unsigned) means v0+1 ∈ {0, 1}, i.e., v0 ∈ {0xFFFFFFFF, 0}.
+  - Hmm, but that means if the SDK returns 0xFFFFFFFF (-1), it would also retry. Let me re-check.
+  
+  Actually: `sltiu v0, v0, 2` means v0 = (unsigned)(v0) < 2 ? 1 : 0.
+  - If original v0 = 0: v0+1 = 1, 1 < 2 → v0 = 1 → bnez taken → retry
+  - If original v0 = 1: v0+1 = 2, 2 < 2 → false → v0 = 0 → bnez not taken → exit
+  - If original v0 = 0xFFFFFFFF: v0+1 = 0 (overflow), 0 < 2 → v0 = 1 → bnez taken → retry
+  
+  So the loop retries when the SDK returns 0 or 0xFFFFFFFF (-1). It exits when the SDK returns 1 or any value ≥ 1 that doesn't overflow. Actually more precisely: it exits when (ret + 1) >= 2 unsigned, i.e., ret >= 1 (for ret in 0..0x7FFFFFFF) or ret in 0x80000001..0xFFFFFFFF (since ret+1 would be 0x80000002..0, wait no).
+
+  Let me be more careful:
+  - ret = 0: ret+1 = 1, 1 < 2 → retry
+  - ret = 1: ret+1 = 2, 2 < 2 → NO → exit
+  - ret = 0xFFFFFFFF: ret+1 = 0, 0 < 2 → retry
+  - ret = 0x7FFFFFFF: ret+1 = 0x80000000, 0x80000000 < 2 → NO → exit
+  - ret = 0x80000000: ret+1 = 0x80000001, 0x80000001 < 2 → NO → exit
+
+  So it retries only when ret == 0 or ret == 0xFFFFFFFF. For all other values it exits. In practice, SDK functions return 0 for failure and 1 for success, so this is effectively "retry while ret == 0". But technically -1 also retries.
+
+  My C said `while (SDK_80040FCC(...) == 0)` which is slightly imprecise. It should be `while (ret == 0 || ret == -1)` or more accurately `while ((ret + 1) < 2)`. But for practical purposes with Sony SDK that returns 0 or 1, it's fine. Let me note this.
+
+**Loop C (outer loop):**
+```
+8003567C  addiu   s0, zero, 0x3      ; s0 = 3
+...
+800356B4  addiu   s0, s0, -0x1       ; s0--
+800356B8  bgez    s0, 0x80035680     ; if s0 >= 0, loop
+800356BC  addiu   s1, s1, 0x4       ; delay slot: s1 += 4
+```
+
+- Start: s0 = 3
+- Change: s0 -= 1 (at 0x800356B4)
+- Exit test: `bgez s0, 0x80035680` — continues while s0 >= 0 (signed)
+- Counter values: 3, 2, 1, 0 (loops 4 times!), then -1 → exit
+
+Wait! Let me re-check. The loop body is:
+```
+80035680  lw      a1, 0x0(s1)
+80035684  jal     0x80040fcc
+80035688  addiu   a0, sp, 0x10
+8003568C  addiu   v0, v0, 0x1
+80035690  sltiu   v0, v0, 0x2
+80035694  bnez    v0, 0x80035680
+80035698  nop
+8003569C  lwl     v0, 0x13(sp)
+800356A0  lwr     v0, 0x10(sp)
+800356A4  nop
+800356A8  swl     v0, 0x3(s2)
+800356AC  swr     v0, 0x0(s2)
+800356B0  addiu   s2, s2, 0x4
+800356B4  addiu   s0, s0, -0x1
+800356B8  bgez    s0, 0x80035680
+800356BC  addiu   s1, s1, 0x4
+```
+
+So the flow is:
+- s0 = 3
+- Iteration 1: body executes, s0 becomes 2, bgez 2 → loop
+- Iteration 2: body executes, s0 becomes 1, bgez 1 → loop
+- Iteration 3: body executes, s0 becomes 0, bgez 0 → loop
+- Iteration 4: body executes, s0 becomes -1, bgez -1 → NOT taken → exit
+
+So it loops **4 times**, not 3! This is a critical error in my original answer!
+
+Wait, let me double-check. `bgez` branches if the value is >= 0 (signed). 
+- After iteration 1: s0 = 3-1 = 2, 2 >= 0 → branch taken → loop
+- After iteration 2: s0 = 2-1 = 1, 1 >= 0 → branch taken → loop
+- After iteration 3: s0 = 1-1 = 0, 0 >= 0 → branch taken → loop
+- After iteration 4: s0 = 0-1 = -1, -1 >= 0 → NOT taken → exit
+
+Yes! **4 iterations**, not 3. My original C said `for (i = 0; i < 3; i++)` which is wrong. It should be `for (i = 0; i < 4; i++)`.
+
+This is a [fixed] item.
+
+Also note: `s1` is incremented in the delay slot of `bgez`. So `s1 += 4` happens after the bgez decision. If the branch is taken (loop continues), s1 has already been incremented. If not taken (exit), s1 is also incremented but doesn't matter.
+
+Actually wait — the delay slot always executes. So s1 += 4 happens every time we reach 0x800356B8, regardless of whether the branch is taken. So:
+- Before iteration 1: s1 = 0x80056B78
+- After iteration 1 (delay slot): s1 = 0x80056B7C
+- After iteration 2 (delay slot): s1 = 0x80056B80
+- After iteration 3 (delay slot): s1 = 0x80056B84
+- After iteration 4 (delay slot): s1 = 0x80056B88
+
+And the `lw a1, 0(s1)` reads:
+- Iteration 1: 0x80056B78
+- Iteration 2: 0x80056B7C
+- Iteration 3: 0x80056B80
+- Iteration 4: 0x80056B84
+
+So 4 words are read from 0x80056B78 through 0x80056B84.
+
+And dest goes:
+- Iteration 1: 0x8008A338
+- Iteration 2: 0x8008A33C
+- Iteration 3: 0x8008A340
+- Iteration 4: 0x8008A344
+
+So 4 words are written to 0x8008A338 through 0x8008A344.
+
+My original answer said 3 words. That's wrong. [fixed]
+
+### 3. Conditions
+
+**Loop A exit:** `beqz v0, 0x80035660`
+- v0 == 0 → branch taken → retry
+- v0 != 0 → fall through → exit
+My C: `while (SDK_80040DFC() == 0)` — correct.
+
+**Loop B exit:** 
+```
+addiu v0, v0, 1     ; v0 = ret + 1
+sltiu v0, v0, 2     ; v0 = (ret+1 < 2) ? 1 : 0
+bnez  v0, 0x80035680; if v0 != 0 → retry
+```
+- ret = 0: v0 = 1, 1<2 → v0=1, bnez taken → retry
+- ret = 1: v0 = 2, 2<2 → v0=0, bnez not taken → exit
+- ret = -1 (0xFFFFFFFF): v0 = 0, 0<2 → v0=1, bnez taken → retry
+- ret = 2: v0 = 3, 3<2 → v0=0, bnez not taken → exit
+
+So: retries when ret ∈ {0, -1}. Exits when ret ∉ {0, -1}. In practice (Sony SDK returns 0 or 1), this is "retry on 0, exit on 1".
+
+My C said `while (SDK_80040FCC(...) == 0)` which misses the -1 case. I should note this. [fixed] to be more precise.
+
+**Loop C exit:** `bgez s0, 0x80035680`
+- s0 >= 0 → branch taken → loop
+- s0 < 0 → fall through → exit
+Counter: 3→2→1→0→-1 (exit). 4 iterations.
+
+### 4. Return value
+
+Tracing v0 to `jr ra`:
+
+```
+800356EC  move    v0, zero      ; v0 = 0
+800356F0  jr      ra
+800356F4  addiu   sp, sp, 0x38  ; delay slot
+```
+
+The last write to v0 before `jr ra` is `move v0, zero` at 0x800356EC. The delay slot of `jr ra` is `addiu sp, sp, 0x38` which doesn't touch v0.
+
+So v0 = 0 on the single path to return. Confirmed.
+
+But wait — is there only one path? Let me check. The function has no early returns or conditional exits. All paths flow linearly through to 0x800356EC. The loops are infinite-retry loops that only exit on success. So yes, there's exactly one path to `jr ra`, and v0 = 0.
+
+My C: `return 0;` — Correct.
+
+### 5. Constants
+
+- `0x7F` = 0b01111111: bits 0-6 set, bit 7 clear. Used as:
+  - `v1` for the sb store to 0x8008A332
+  - `a0` for the call to FUN_800359A0
+  
+  This is not a bit mask in the traditional sense; it's a value passed as a parameter. 0x7F = 127 decimal. Could be a mode, a count, a channel number, etc. I'll just note it's 127 / 0b01111111.
+
+- `0x3` = 3: initial counter value (but the loop actually runs 4 times as shown above)
+
+- `0x2` in `sltiu v0, v0, 2`: the threshold for the retry test.
+
+- `-0x5cc8` = 0x8009_0000 - 0x5CC8 = 0x8008A338 (given)
+- `0x6b78` = 0x8005_0000 + 0x6B78 = 0x80056B78 (given)
+- `-0x5cce` = 0x8009_0000 - 0x5CCE = 0x8008A332 (given)
+
+### 6. Calls and arguments
+
+**Call 1: `jal 0x80040dfc` at 0x80035660**
+- Delay slot: `nop` at 0x80035664
+- No a0-a3 are set before this call (within this function). The caller may have left values in a0-a3.
+- My C: `SDK_80040DFC()` with no arguments. This is correct — we can't see any arguments being set.
+
+**Call 2: `jal 0x80040fcc` at 0x80035684**
+- `a1` is set at 0x80035680: `lw a1, 0(s1)` — the parameter
+- Delay slot: `addiu a0, sp, 0x10` at 0x80035688 — a0 = sp+0x10 (pointer to buffer)
+- a2, a3: not set in this function (unknown, possibly from caller or zero)
+- My C: `SDK_80040FCC(&buffer, param)` — correct. a0 = &buffer (sp+0x10), a1 = param.
+
+**Call 3: `jal 0x800356f8` at 0x800356C0**
+- Delay slot: `nop` at 0x800356C4
+- No a0-a3 set before this call.
+- My C: `FUN_800356F8()` with no arguments. Correct.
+
+**Call 4: `jal 0x800359a0` at 0x800356D4**
+- `a0` is set at 0x800356D0: `addiu a0, zero, 0x7f` — a0 = 0x7F
+- Delay slot: `sb v1, -0x5cce(v0)` at 0x800356D8 — this is a STORE, not an argument setup
+- v1 was set at 0x800356C8: `addiu v1, zero, 0x7f`
+- v0 was set at 0x800356CC: `lui v0, 0x8009` → v0 = 0x80090000
+- So the sb stores to 0x80090000 - 0x5CCE = 0x8008A332
+
+Wait, I need to re-check the order of instructions between the two calls:
+
+```
+800356C0  jal     0x800356f8
+800356C4  nop                          ; delay slot of jal
+800356C8  addiu   v1, zero, 0x7f      ; v1 = 0x7F
+800356CC  lui     v0, 0x8009          ; v0 = 0x80090000
+800356D0  addiu   a0, zero, 0x7f      ; a0 = 0x7F
+800356D4  jal     0x800359a0
+800356D8  sb      v1, -0x5cce(v0)    ; delay slot: store 0x7F to 0x8008A332
+```
+
+So the execution order is:
+1. `jal 0x800356f8` → delay slot: nop → call FUN_800356F8
+2. `addiu v1, zero, 0x7f` → v1 = 0x7F
+3. `lui v0, 0x8009` → v0 = 0x80090000
+4. `addiu a0, zero, 0x7f` → a0 = 0x7F
+5. `jal 0x800359a0` → delay slot: `sb v1, -0x5cce(v0)` → store 0x7F to 0x8008A332 → then call FUN_800359A0(0x7F)
+
+So the store to 0x8008A332 happens BEFORE FUN_800359A0 is called. My original C had it AFTER. [fixed]
+
+Now let me also double-check: is the `lui v0, 0x8009` at 0x800356CC potentially clobbering v0 from the SDK call? Let's see — after the loop exits, v0 holds the result of `sltiu` (which is 0 since the loop exited). Then we do the lwl/lwr which overwrites v0 with the loaded data. Then swl/swr. Then s2++, s0--. Then bgez. Then the loop continues or exits.
+
+After the outer loop exits (s0 = -1), the next instructions are:
+```
+800356C0  jal     0x800356f8
+```
+
+At this point v0 still holds whatever it was from the last iteration's `sltiu` (which was 0, since the inner loop exited). But that doesn't matter because we don't use v0 until:
+```
+800356CC  lui     v0, 0x8009
+```
+
+OK so that's fine.
+
+Now let me also verify: in my original C, I had the loop as `for (i = 0; i < 3; i++)`. The actual code has s0 starting at 3 and looping while s0 >= 0 after decrement. So:
+- s0 = 3: body, s0 → 2, 2 >= 0 → loop
+- s0 = 2: body, s0 → 1, 1 >= 0 → loop
+- s0 = 1: body, s0 → 0, 0 >= 0 → loop
+- s0 = 0: body, s0 → -1, -1 >= 0 → NO → exit
+
+That's 4 iterations. My C said 3. [fixed]
+
+Let me also re-examine the lwl/lwr more carefully:
+
+```
+8003569C  lwl     v0, 0x13(sp)    ; v0[7:0] = mem[sp+13]
+800356A0  lwr     v0, 0x10(sp)    ; v0[31:8] = mem[sp+10..sp+12]
+```
+
+So v0 = mem[sp+10] | mem[sp+11]<<8 | mem[sp+12]<<16 | mem[sp+13]<<24
+This is a 32-bit little-endian load from sp+0x10.
+
+```
+800356A8  swl     v0, 0x3(s2)     ; mem[s2+3] = v0[7:0]
+800356AC  swr     v0, 0x0(s2)     ; mem[s2..s2+2] = v0[31:8]
+```
+
+So it stores v0 as 32-bit little-endian to s2. mem[s2] = v0[31:24], mem[s2+1] = v0[23:16], mem[s2+2] = v0[15:8], mem[s2+3] = v0[7:0].
+
+This is a 32-bit store to s2. Since s2 = 0x8008A338 (aligned), this is equivalent to `sw v0, 0(s2)`.
+
+My C: `*dest = buffer;` — correct in effect.
+
+Now let me write the corrected answer.
+
+Summary of corrections:
+1. [fixed] Loop count: 4 iterations, not 3.
+2. [fixed] The sb to 0x8008A332 executes in the delay slot of `jal 0x800359a0`, so it happens BEFORE the call, not after.
+3. [fixed] The inner retry loop also retries on ret == -1 (0xFFFFFFFF), not just ret == 0. (Minor, but I should be precise.)
+4. [fixed] 4 words read from 0x80056B78 (not 3), 4 words written to 0x8008A338 (not 3).
+
+Let me write the corrected full answer now.

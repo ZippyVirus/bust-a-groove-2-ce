@@ -1,0 +1,173 @@
+Let me analyze this MIPS function at 0x80026AC8 step by step.
+
+First, let me trace through the instructions:
+
+```
+80026AC8  lui     v1, 0x8006          ; v1 = 0x80060000
+80026ACC  addiu   v0, zero, -0x1      ; v0 = 0xFFFFFFFF (-1)
+80026AD0  lui     a0, 0x8006          ; a0 = 0x80060000
+80026AD4  addiu   a1, zero, 0x1       ; a1 = 1
+80026AD8  sb      v0, 0xa3d(v1)       ; mem[0x80060A3D] = (u8)(-1) = 0xFF
+80026ADC  lui     v0, 0x8006          ; v0 = 0x80060000
+80026AE0  sb      a1, 0xa20(v0)       ; mem[0x80060A20] = 1
+80026AE4  addiu   v0, v0, 0xa20       ; v0 = 0x80060A20
+80026AE8  addiu   v1, zero, 0x164     ; v1 = 0x164 (356)
+80026AEC  sb      a1, 0xa3c(a0)       ; mem[0x80060A3C] = 1
+80026AF0  addiu   a0, zero, 0xa6      ; a0 = 0xA6 (166)
+80026AF4  sh      v1, 0x2(v0)         ; mem[0x80060A22] = (u16)0x164 = 0x0164
+80026AF8  addiu   v1, zero, 0x2e      ; v1 = 0x2E (46)
+80026AFC  sh      a0, 0x4(v0)         ; mem[0x80060A24] = (u16)0xA6 = 0x00A6
+80026B00  addiu   a0, zero, 0xa       ; a0 = 0xA (10)
+80026B04  sb      v1, 0xf(v0)         ; mem[0x80060A2F] = (u8)0x2E = 0x2E
+80026B08  addiu   v1, zero, 0xb       ; v1 = 0xB (11)
+80026B0C  sb      a0, 0x10(v0)        ; mem[0x80060A30] = (u8)0xA = 0x0A
+80026B10  addiu   a0, zero, 0x2       ; a0 = 2
+80026B14  sh      v1, 0x6(v0)         ; mem[0x80060A26] = (u16)0xB = 0x000B
+80026B18  sh      a0, 0x8(v0)         ; mem[0x80060A28] = (u16)2 = 0x0002
+80026B1C  sb      a1, 0xc(v0)         ; mem[0x80060A2C] = (u8)1 = 0x01
+80026B20  jr      ra
+80026B24  sh      zero, 0xa(v0)       ; mem[0x80060A2A] = 0 (delay slot of jr ra)
+```
+
+So this function:
+- Takes no arguments (it doesn't use any input registers)
+- Returns nothing (v0 is overwritten, and the return value isn't meaningful)
+- Writes to a struct at 0x80060A20
+
+Let me lay out the struct at 0x80060A20:
+
+| Offset | Address | Size | Value |
+|--------|---------|------|-------|
+| 0x00 | 0x80060A20 | 1 byte | 1 |
+| 0x02 | 0x80060A22 | 2 bytes (halfword) | 0x0164 (356) |
+| 0x04 | 0x80060A24 | 2 bytes (halfword) | 0x00A6 (166) |
+| 0x06 | 0x80060A26 | 2 bytes (halfword) | 0x000B (11) |
+| 0x08 | 0x80060A28 | 2 bytes (halfword) | 0x0002 (2) |
+| 0x0C | 0x80060A2C | 1 byte | 1 |
+| 0x0A | 0x80060A2A | 2 bytes (halfword) | 0 (written in delay slot) |
+| 0x0F | 0x80060A2F | 1 byte | 0x2E (46) |
+| 0x10 | 0x80060A30 | 1 byte | 0x0A (10) |
+| 0x1C | 0x80060A3C | 1 byte | 1 |
+| 0x1D | 0x80060A3D | 1 byte | 0xFF (-1) |
+
+Wait, let me re-check. The struct base is 0x80060A20.
+
+- 0x80060A20: sb a1 (1) → offset 0x00, 1 byte
+- 0x80060A22: sh v1 (0x164) → offset 0x02, 2 bytes
+- 0x80060A24: sh a0 (0xA6) → offset 0x04, 2 bytes
+- 0x80060A26: sh v1 (0xB) → offset 0x06, 2 bytes
+- 0x80060A28: sh a0 (2) → offset 0x08, 2 bytes
+- 0x80060A2C: sb a1 (1) → offset 0x0C, 1 byte
+- 0x80060A2A: sh zero (0) → offset 0x0A, 2 bytes (delay slot!)
+- 0x80060A2F: sb v1 (0x2E) → offset 0x0F, 1 byte
+- 0x80060A30: sb a0 (0xA) → offset 0x10, 1 byte
+- 0x80060A3C: sb a1 (1) → offset 0x1C, 1 byte
+- 0x80060A3D: sb v0 (0xFF) → offset 0x1D, 1 byte
+
+Wait, the note says 80060A20 size<=18. That's 0x12 bytes. But we're writing to 0x80060A3D which is offset 0x1D from 0x80060A20. So the size<=18 refers to the struct at 0x80060A20 being at most 18 bytes (0x12), and 0x80060A3C/0x80060A3D are separate fields or a separate struct.
+
+Actually, looking at the datarefs:
+- 80060A20 size<=18 → this is a struct of at most 18 bytes
+- 80060A3C size<=1 → separate 1-byte variable
+- 80060A3D size<=3 → separate variable of at most 3 bytes
+
+So 0x80060A3C and 0x80060A3D are separate from the struct at 0x80060A20.
+
+Let me re-examine the struct at 0x80060A20 (18 bytes = 0x12):
+- offset 0x00: 1 byte = 1
+- offset 0x02: 2 bytes = 0x0164 (356)
+- offset 0x04: 2 bytes = 0x00A6 (166)
+- offset 0x06: 2 bytes = 0x000B (11)
+- offset 0x08: 2 bytes = 0x0002 (2)
+- offset 0x0A: 2 bytes = 0 (written in delay slot)
+- offset 0x0C: 1 byte = 1
+- offset 0x0F: 1 byte = 0x2E (46)
+- offset 0x10: 1 byte = 0x0A (10)
+
+Wait, that's 0x11 bytes used. Let me recount:
+- 0x00: 1 byte
+- 0x01: (padding? or part of something)
+- 0x02: 2 bytes (halfword)
+- 0x04: 2 bytes (halfword)
+- 0x06: 2 bytes (halfword)
+- 0x08: 2 bytes (halfword)
+- 0x0A: 2 bytes (halfword)
+- 0x0C: 1 byte
+- 0x0D: ?
+- 0x0E: ?
+- 0x0F: 1 byte
+- 0x10: 1 byte
+- 0x11: ?
+
+Total used: 0x00(1) + 0x02(2) + 0x04(2) + 0x06(2) + 0x08(2) + 0x0A(2) + 0x0C(1) + 0x0F(1) + 0x10(1) = 14 bytes written, spanning offsets 0x00 to 0x10 (17 bytes total range).
+
+With size<=18, that fits.
+
+Now, what could this struct be? Let me think about the values:
+- 356 (0x164) - could be a width or count
+- 166 (0xA6) - could be a height or count
+- 11 (0xB) - small number
+- 2 - small number
+- 1 - flag/enabled
+- 0 - zero
+- 1 - flag
+- 46 (0x2E) - could be a count or index
+- 10 (0xA) - could be a count or index
+
+Hmm, 356 and 166... In Bust a Groove 2, the screen resolution is 320x240. 356 doesn't match that.
+
+Wait, let me think about this differently. This looks like it could be initializing some kind of configuration or state structure. The values are all small integers.
+
+Actually, looking at this more carefully:
+- 0x0164 = 356
+- 0x00A6 = 166
+- 0x000B = 11
+- 0x0002 = 2
+- 0x2E = 46
+- 0x0A = 10
+
+These could be timer values, frame counts, or configuration parameters for some subsystem.
+
+Given that this is Bust a Groove 2 (a rhythm game), these could be:
+- Song/level parameters
+- Animation timing
+- UI configuration
+
+The function takes no arguments and returns nothing. It's purely an initializer for a global data structure.
+
+Let me also note the execution order of stores (including the delay slot):
+
+1. 0x80060A3D = 0xFF (sb v0)
+2. 0x80060A20 = 1 (sb a1)
+3. 0x80060A3C = 1 (sb a1)
+4. 0x80060A22 = 0x0164 (sh v1)
+5. 0x80060A24 = 0x00A6 (sh a0)
+6. 0x80060A2F = 0x2E (sb v1)
+7. 0x80060A30 = 0x0A (sb a0)
+8. 0x80060A26 = 0x000B (sh v1)
+9. 0x80060A28 = 0x0002 (sh a0)
+10. 0x80060A2C = 1 (sb a1)
+11. 0x80060A2A = 0 (sh zero) [delay slot of jr ra]
+
+Now let me write the C pseudocode. Since there are no arguments and no return value, this is a void function with no parameters.
+
+Let me think about naming. The struct at 0x80060A20 with these fields... Given it's a rhythm game and the values look like they could be configuration parameters (timings, counts, flags), I'll use neutral names.
+
+Actually, let me reconsider. Looking at the values:
+- field_0x00 = 1 (enabled/active flag?)
+- field_0x02 = 356 (some parameter)
+- field_0x04 = 166 (some parameter)
+- field_0x06 = 11 (some parameter)
+- field_0x08 = 2 (some parameter)
+- field_0x0A = 0 (cleared)
+- field_0x0C = 1 (flag)
+- field_0x0F = 46 (some parameter)
+- field_0x10 = 10 (some parameter)
+
+And separately:
+- 0x80060A3C = 1
+- 0x80060A3D = 0xFF (-1)
+
+The 0xFF at 0x80060A3D could be a "no value" or "unset" sentinel (like -1 as an index).
+
+Let me write clean C pseudocode now.

@@ -1,0 +1,2126 @@
+{
+  "date": "2026-10-28",
+  "project": "BAG2CE_Studio",
+  "method": "Static Ghidra only; no DuckStation access",
+  "programs": [
+    {
+      "path": "/CE Workspace/Main Executable",
+      "info": {
+        "name": "Main Executable",
+        "project_path": "/CE Workspace/Main Executable",
+        "executable_path": "unknown",
+        "executable_format": "unknown",
+        "language_id": "MIPS:LE:32:default",
+        "compiler_spec": "default",
+        "processor": "MIPS",
+        "endian": "little",
+        "pointer_size": 4,
+        "image_base": "80010000",
+        "min_address": "80010000",
+        "max_address": "8005e7ff",
+        "memory_size": 321536,
+        "function_count": 762,
+        "external_function_count": 0,
+        "entry_points": [],
+        "md5": "unknown",
+        "sha256": "unknown"
+      },
+      "functions": [
+        {
+          "requested": "0x8001FE24",
+          "result": {
+            "function": {
+              "name": "Campaign_InitNewRun",
+              "address": "8001fe24"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nvoid Campaign_InitNewRun(void)\r\n\r\n{\r\n  int iVar1;\r\n  int iVar2;\r\n  undefined1 *puVar3;\r\n  uint uVar4;\r\n  uint uVar5;\r\n  \r\n                    /* Confirmed static 2026-10-25: new-run initialization, called from Title and\r\n                       Options single-player launch (80099A80). Clears total score and stages\r\n                       cleared, chooses route rand()%4, writes CPU skill byte 8005FB51=0 at\r\n                       8001FE80, clears route state and marks node0 available. Nonfinal campaign\r\n                       wins add10 to CPU skill in GameFlow_FinishMatch; score-driven per-side\r\n                       command tier is separate. CE tail 8002EDE8 randomizes rivals. See\r\n                       notes/CPU_AND_COMMAND_SELECTION.md. */\r\n  _DAT_8005fba4 = 0;\r\n  DAT_8005fb61 = 0;\r\n  iVar1 = rand();\r\n  iVar2 = iVar1;\r\n  if (iVar1 < 0) {\r\n    iVar2 = iVar1 + 3;\r\n  }\r\n  DAT_8005fb50 = (char)iVar1 + (char)(iVar2 >> 2) * -4;\r\n  DAT_8005fb51 = 0;\r\n  DAT_8005fb71 = 0;\r\n  DAT_8005fb78 = 1;\r\n  puVar3 = &DAT_8005fb79;\r\n  uVar4 = 1;\r\n  do {\r\n    *puVar3 = 0;\r\n    uVar5 = uVar4 + 1;\r\n    puVar3 = &DAT_8005fb79 + uVar4;\r\n    uVar4 = uVar5;\r\n  } while (uVar5 < 0x11);\r\n  DAT_8005fc7c = 0;\r\n  DAT_8005fbbe = 0;\r\n  DAT_8005fbd8 = 0;\r\n  _DAT_8005fb90 = 0;\r\n  DAT_8005fbbc = 0;\r\n  _DAT_8005fb94 = 2;\r\n  DAT_8005fbbd = 0;\r\n  _DAT_8005fb56 = 0;\r\n  DAT_8005fb4c = 0;\r\n  FUN_8002ede8();\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x8001E7B4",
+          "result": {
+            "function": {
+              "name": "FUN_8001e7b4",
+              "address": "8001e7b4"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nvoid FUN_8001e7b4(void)\r\n\r\n{\r\n  DAT_8005e6a4 = 0;\r\n  DAT_8005e6cc = 0;\r\n  Sound_SetReverb(3,0x20,0x20);\r\n  _DAT_8005f7c4 = 0;\r\n  DAT_8005f7c8 = 0;\r\n  DAT_8005fb61 = 0;\r\n  DAT_8005fbb8 = 0;\r\n  DAT_8005fb51 = 0x5a;\r\n  DAT_8005e7b8 = 0;\r\n  DAT_8005e7bc = 0;\r\n  DAT_8005e7c0 = 0;\r\n  DAT_8005e680 = 0;\r\n  Current_Game_State = 0xb;\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x8001DFE8",
+          "result": {
+            "function": {
+              "name": "FUN_8001dfe8",
+              "address": "8001dfe8"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nvoid FUN_8001dfe8(void)\r\n\r\n{\r\n  byte bVar1;\r\n  uint uVar2;\r\n  int iVar3;\r\n  uint uVar4;\r\n  \r\n  if (DAT_8005e7c0 == 0) {\r\n    uVar2 = rand();\r\n    iVar3 = (int)DAT_8005fbb8;\r\n    (&DAT_8005fb58)[iVar3] = 0;\r\n    (&DAT_8005fbbc)[iVar3] = 0;\r\n    *(uint *)(&DAT_8005fb90 + iVar3 * 4) = (uint)(byte)(&DAT_8004f76c)[uVar2 % 10];\r\n    if (DAT_8005f7cc < '\\x01') {\r\n      uVar2 = rand();\r\n      uVar2 = uVar2 % 10;\r\n    }\r\n    else {\r\n      uVar2 = rand();\r\n      uVar2 = uVar2 % 9;\r\n      if ((int)DAT_8005f7cc <= (int)uVar2) {\r\n        uVar2 = uVar2 + 1;\r\n      }\r\n    }\r\n    DAT_8005f7cc = (char)uVar2;\r\n    iVar3 = (int)DAT_8005fbb8;\r\n    bVar1 = (&DAT_8004f76c)[uVar2];\r\n    uVar4 = iVar3 + 1U & 1;\r\n    *(uint *)(&DAT_8005fb90 + uVar4 * 4) = (uint)bVar1;\r\n    uVar2 = *(uint *)(&DAT_8005fb90 + iVar3 * 4);\r\n    _DAT_8005fb56 = (ushort)bVar1;\r\n    if (uVar2 == 0xc) {\r\n      uVar2 = 5;\r\n    }\r\n    if (uVar2 == bVar1) {\r\n      (&DAT_8005fb58)[uVar4] = (&DAT_8005fb58)[iVar3] + 1 & 1;\r\n    }\r\n    else {\r\n      (&DAT_8005fb58)[uVar4] = 0;\r\n    }\r\n    DAT_8005e7c0 = 1;\r\n    (&DAT_8005fbbc)[(int)DAT_8005fbb8 + 1U & 1] = 0;\r\n  }\r\n  if (DAT_8005e7bc == 1) {\r\nLAB_8001e22c:\r\n    Frame_ResetGraphics();\r\n    FUN_8001dfac(0x800ddf88,0x800ddf98);\r\n    DAT_8008a318 = (char)_DAT_8005fb90 + DAT_8005fb58 * ' ';\r\n    DAT_8008a319 = (char)_DAT_8005fb94 + DAT_8005fb59 * ' ';\r\n    _DAT_8008a314 = 0x80155234;\r\n    _DAT_8008a310 = 0x800ddf98;\r\n    _DAT_8008a304 = 0x8009f3c0;\r\n    DAT_8008a308 = DAT_8005fb56;\r\n    Scene_LoadStep(0);\r\n    DAT_8005e7bc = 2;\r\n  }\r\n  else {\r\n    if (DAT_8005e7bc < 2) {\r\n      if (DAT_8005e7bc != 0) goto LAB_8001e3e0;\r\n      func_0x80093954();\r\n      Xa_Stop();\r\n      _DAT_8005f7c4 = 1;\r\n      Sfx_StopAll();\r\n      DAT_8005e7bc = 1;\r\n      goto LAB_8001e22c;\r\n    }\r\n    if (DAT_8005e7bc != 2) {\r\n      if (DAT_8005e7bc == 3) {\r\n        _DAT_8006ee78 = 0;\r\n        DAT_8005f7c8 = 0;\r\n        DAT_8005e6cc = 0;\r\n        FUN_80013e50();\r\n        Actor_BindData(0x80060cc8,_DAT_80060e30);\r\n        Actor_BindData(0x80060d60,_DAT_80060e38);\r\n        Actor_BindData(0x80060d14,_DAT_80060e34);\r\n        Actor_BindData(0x80060dac,_DAT_80060e3c);\r\n        func_0x8009999c(*_DAT_8008a2c8);\r\n        DAT_8005e300 = 0x6a;\r\n        DAT_8005e304 = 0xf8000000;\r\n        DAT_8005e308 = 0;\r\n        DAT_8005e324 = 0x6a;\r\n        DAT_8005e328 = 0xf8000000;\r\n        DAT_8005e32c = 0;\r\n        func_0x80099748();\r\n        Sound_SetMixLevel((&DAT_800527c0)[(short)_DAT_8005fb56],\r\n                          (&DAT_800527c0)[(short)_DAT_8005fb56]);\r\n        func_0x800976e4();\r\n        DAT_8005e7b8 = 1;\r\n        DAT_8005e7bc = 0;\r\n        DAT_8005e7c0 = 0;\r\n        DAT_8005e678 = 0;\r\n        DAT_8005e67c = 0;\r\n      }\r\n      goto LAB_8001e3e0;\r\n    }\r\n  }\r\n  iVar3 = Scene_LoadStep(1);\r\n  if (iVar3 == 0) {\r\n    DAT_8005e7bc = 3;\r\n  }\r\nLAB_8001e3e0:\r\n  iVar3 = Font_TextWidth(*(undefined4 *)(&PTR_PTR_80052b3c)[DAT_8005e6a6],1);\r\n  Font_DrawText(0x80,0x80,0x80,(0x200 - iVar3) * 0x8000 >> 0x10,100,7,0,1,\r\n                *(undefined4 *)(&PTR_PTR_80052b3c)[DAT_8005e6a6]);\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x8001E484",
+          "result": {
+            "function": {
+              "name": "FUN_8001e484",
+              "address": "8001e484"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nvoid FUN_8001e484(void)\r\n\r\n{\r\n  int iVar1;\r\n  \r\n  func_0x8009a058();\r\n  if (DAT_8005f7c8 != '\\0') {\r\n    if ((DAT_8005e680 != '\\0') && (DAT_8005e67c = DAT_8005e67c + _DAT_8006ee8c, 7 < DAT_8005e67c)) {\r\n      DAT_8005e7b8 = 2;\r\n    }\r\n    if (DAT_8005e680 == '\\0') {\r\n      if (((_DAT_8005fd62 | _DAT_8005fd6a) & 0x800) != 0) {\r\n        Xa_RequestFade(7);\r\n        DAT_8005e680 = '\\x02';\r\n      }\r\n      if ((DAT_8005e680 == '\\0') && (0xe0f < DAT_8005e678)) {\r\n        Xa_RequestFade(7);\r\n        DAT_8005e680 = '\\x01';\r\n      }\r\n    }\r\n    if (0x1d < DAT_8005e678 % 0x3c) {\r\n      iVar1 = Font_TextWidth(*(undefined4 *)(&PTR_PTR_80052b3c)[DAT_8005e6a6],1);\r\n      Font_DrawText(0x80,0x80,0x80,(0x200 - iVar1) * 0x8000 >> 0x10,100,0x14,0,1,\r\n                    *(undefined4 *)(&PTR_PTR_80052b3c)[DAT_8005e6a6]);\r\n    }\r\n    DAT_8005e678 = DAT_8005e678 + _DAT_8006ee8c;\r\n  }\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        }
+      ],
+      "memory": [
+        {
+          "address": "800526ac",
+          "length": 68,
+          "hex": "02 01 08 09 04 03 07 0b 05 04 00 07 0b 0a 07 0b 06 07 04 01 03 02 09 08 0b 0a 02 05 08 0b 00 08 0b 06 08 02 04 00 07 05 01 0b 09 07 0a 01 0b 03 01 0b 06 01 07 02 05 08 0a 04 0b 00 08 03 04 0b 09 04 0b 06",
+          "ascii": "....................................................................",
+          "gaps": []
+        },
+        {
+          "address": "80052794",
+          "length": 8,
+          "hex": "94 11 54 24 14 37 d4 49",
+          "ascii": "..T$.7.I",
+          "gaps": []
+        },
+        {
+          "address": "8004f7a0",
+          "length": 8,
+          "hex": "b4 e7 01 80 0c e7 01 80",
+          "ascii": "........",
+          "gaps": []
+        },
+        {
+          "address": "8001fef4",
+          "length": 68,
+          "hex": "06 80 02 3c 06 80 03 3c 06 80 04 3c 90 fb 60 ac 90 fb 63 24 71 fb 40 a0 02 00 02 24 bc fb 80 a0 bc fb 84 24 04 00 62 ac 06 80 02 3c 06 80 03 3c 01 00 80 a0 56 fb 40 a4 08 00 e0 03 4c fb 60 a0 c8 ff bd 27",
+          "ascii": "...<...<...<..`...c$q.@....$.......$..b....<...<....V.@.....L.`....'",
+          "gaps": []
+        }
+      ],
+      "cpu_xrefs": {
+        "items": [
+          {
+            "from": "8001fe80",
+            "type": "WRITE",
+            "from_function": {
+              "name": "Campaign_InitNewRun",
+              "address": "8001fe24"
+            }
+          },
+          {
+            "from": "8001e80c",
+            "type": "WRITE",
+            "from_function": {
+              "name": "FUN_8001e7b4",
+              "address": "8001e7b4"
+            }
+          }
+        ],
+        "offset": 0,
+        "limit": 100,
+        "total": 2,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Game Flow",
+      "info": {
+        "name": "Game Flow",
+        "project_path": "/CE Workspace/Game Flow",
+        "executable_path": "unknown",
+        "executable_format": "unknown",
+        "language_id": "MIPS:LE:32:default",
+        "compiler_spec": "default",
+        "processor": "MIPS",
+        "endian": "little",
+        "pointer_size": 4,
+        "image_base": "8008f6c0",
+        "min_address": "8008f6c0",
+        "max_address": "8009edfa",
+        "memory_size": 63291,
+        "function_count": 99,
+        "external_function_count": 0,
+        "entry_points": [],
+        "md5": "unknown",
+        "sha256": "unknown"
+      },
+      "functions": [
+        {
+          "requested": "0x80096A94",
+          "result": {
+            "function": {
+              "name": "GameFlow_FinishMatch",
+              "address": "80096a94"
+            },
+            "code": "\r\n/* WARNING: Control flow encountered bad instruction data */\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n/* WARNING: Unknown calling convention -- yet parameter storage is locked */\r\n/* GameFlow_FinishMatch [Likely] @80096A94\r\n   Resolves the end of a 1P match. Challenger joined: requests VS (state 33, overlay mode 2, next\r\n   16, g_GameType 2). Active side won: adds the match score to g_TotalScore, sets the route branch\r\n   flags, then either queues the ending (nodes 7/12/16 via Campaign_RecordClearUnlocks and\r\n   0x80060A40/44/48 = 33/26/3) or advances g_RouteNode through Route_BranchTable and marks\r\n   g_RouteNodeState (2 = node-9 secret encounter when the route's secret is still locked). Lost:\r\n   retry if g_RetryRequested, else state 33 overlay mode 4 with next state 30 (score above\r\n   0x8004F6CC) or 6 (title).\r\n   Evidence: Called only from GameFlow_Update when g_FlowPhase (0x8005E7B8) == 2.\r\n   notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'Flow overlay completion function 0x80096A94' (winner check\r\n   0x80096B14, final nodes 7/12/16, queued transition 33/3/26); notes/RANDOM_OPPONENTS_RESEARCH.md\r\n   node advance via branch table 0x8009EC80 and node-9 secret table 0x8009EC70. */\r\n\r\nvoid GameFlow_FinishMatch(void)\r\n\r\n{\r\n  u8 uVar1;\r\n  RouteBranch *pRVar2;\r\n  \r\n                    /* Enabled C-to-Studio debug single-stage flow. Edit\r\n                       decomp/game_flow/c_build/debug_match.c or\r\n                       decomp/character_select/readable/character_select/select_flow.c. Mode\r\n                       2=request picker, 3=one active debug battle, 1=ending viewer. VS presentation\r\n                       during native scene loading; human/CPU gameplay retained. Completion returns\r\n                       to Options without campaign progression. */\r\n  func_0x8002c9cc();\r\n  _g_FlowStep = 0;\r\n  _g_FlowSubStep = 0;\r\n  _g_FlowPhase = 0;\r\n  if (g_CE_DebugRouteFlag == '\\x03') {\r\n    Match_StopAudio();\r\n    g_CE_DebugRouteFlag = 0;\r\n    DAT_8002ed49 = 0;\r\n    _g_GlobalState = 0x21;\r\n    g_ChallengerFlag = 0;\r\n    g_RetryRequested = 0;\r\n    _g_NextState = 0x14;\r\n    g_NextOverlayMode = 4;\r\n    return;\r\n  }\r\n  if (g_ChallengerFlag != '\\0') {\r\n    Match_StopAudio();\r\n    _g_GameType = 2;\r\n    _g_GlobalState = 0x21;\r\n    _g_NextState = 0x10;\r\n    g_NextOverlayMode = 2;\r\n    return;\r\n  }\r\n  if ((uint)g_MatchWinner != (int)g_ActiveSide + 1U) {\r\n    if (g_RetryRequested != '\\0') {\r\n      func_0x8002cf88();\r\n                    /* WARNING: Bad instruction - Truncating control flow here */\r\n      halt_baddata();\r\n    }\r\n    Match_StopAudio();\r\n    _g_TotalScore = *(int *)(&g_Score + g_ActiveSide * 4) + _g_TotalScore;\r\n    if (_g_SaveScoreThreshold < _g_TotalScore) {\r\n      _g_GlobalState = 0x21;\r\n      _g_NextState = 0x1e;\r\n      g_NextOverlayMode = 4;\r\n      return;\r\n    }\r\n    _g_GlobalState = 0x21;\r\n    _g_NextState = 6;\r\n    g_NextOverlayMode = 4;\r\n    return;\r\n  }\r\n  _g_TotalScore = *(int *)(&g_Score + g_ActiveSide * 4) + _g_TotalScore;\r\n  if (g_LampMatchPlayers < '\\0') {\r\n    g_RouteBranchFlagA = '\\x01';\r\n  }\r\n  if (g_FeverMode == '\\0') {\r\n    g_RouteBranchFlagB = '\\x01';\r\n  }\r\n  Match_StopAudio();\r\n  if ((g_RouteNode == '\\a') || ((g_RouteNode - 0xc & 0xfb) == 0)) {\r\n    Campaign_RecordClearUnlocks();\r\n    _g_GlobalState = 0x20;\r\n    _DAT_80060a40 = 0x21;\r\n    _DAT_80060a44 = 0x1a;\r\n    DAT_80060a48 = 3;\r\n    return;\r\n  }\r\n  g_CpuLevel = g_CpuLevel + '\\n';\r\n  g_StagesCleared = g_StagesCleared + '\\x01';\r\n  pRVar2 = Route_BranchTable;\r\n  if ((Route_BranchTable[0].node != g_RouteNode) &&\r\n     (pRVar2 = (RouteBranch *)0x8009ec88, Route_BranchTable[1].node != g_RouteNode)) {\r\n    if (Route_BranchTable[2].node != g_RouteNode) {\r\n      g_RouteNode = g_RouteNode + 1;\r\n      goto LAB_80096c84;\r\n    }\r\n    pRVar2 = (RouteBranch *)0x8009ec90;\r\n  }\r\n  if ((g_RouteBranchFlagA == '\\0') && (g_RouteBranchFlagB != '\\0')) {\r\n    g_RouteNode = pRVar2->next_a;\r\n    uVar1 = pRVar2->record_a;\r\n  }\r\n  else {\r\n    g_RouteNode = pRVar2->next_b;\r\n    uVar1 = pRVar2->record_b;\r\n  }\r\n  (&g_RouteBranchTaken)[pRVar2->record_index] = uVar1;\r\n  g_RouteBranchFlagA = '\\0';\r\n  g_RouteBranchFlagB = '\\0';\r\nLAB_80096c84:\r\n  if (((g_RouteNode == 9) && ((&g_SaveRouteCleared)[g_RouteIndex] != '\\0')) &&\r\n     (*(char *)(Route_SecretCharacterByRoute[g_RouteIndex] + 0x8004f65d) == '\\0')) {\r\n    DAT_8005fb81 = 2;\r\n  }\r\n  else {\r\n    (&g_RouteNodeState)[g_RouteNode] = 1;\r\n  }\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x800986A8",
+          "result": {
+            "function": {
+              "name": "Score_UpdateTier",
+              "address": "800986a8"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n/* Score_UpdateTier [Likely] @800986A8\r\n   Updates the side's score tier (likely drives dance level / animation group).\r\n   Evidence: Counts thresholds 0x80052794 {4500,9300,14100,18900} * 0x8005F7D8 / 256 that\r\n   g_Score[side] has reached; stores 0..4 at 0x8005FC18 + side*0x32 + 0x1C. Called after score\r\n   changes in 8009A058. */\r\n\r\nvoid Score_UpdateTier(int side)\r\n\r\n{\r\n  int iVar1;\r\n  uint uVar2;\r\n  \r\n  for (uVar2 = 0; uVar2 < 4; uVar2 = uVar2 + 1) {\r\n    iVar1 = (int)*(short *)(&g_ScoreTierThresholds + uVar2 * 2) * (int)_g_ChartScoringBeats;\r\n    if (iVar1 < 0) {\r\n      iVar1 = iVar1 + 0xff;\r\n    }\r\n    if (*(uint *)(&g_Score + side * 4) < (uint)(iVar1 >> 8)) break;\r\n  }\r\n  *(short *)(side * 0x32 + -0x7ffa03cc) = (short)uVar2;\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x80099DC0",
+          "result": {
+            "function": {
+              "name": "Cpu_AdvanceCommandInput",
+              "address": "80099dc0"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n/* Cpu_AdvanceCommandInput [Likely] @80099DC0\r\n   Simulated input for a non-human side. Picks a random timing variant for the current command\r\n   (+0x31), may set the CPU's step to -1 (a miss) with chance 1/((0x8005FB51 + 50) * 8) per elapsed\r\n   frame, and advances the number of entered buttons (ctl +0x10) when the sub-beat phase passes the\r\n   next threshold. The final button is not handled here. Lengths > 7 compare with an uninitialised\r\n   register.\r\n   Evidence: Called twice from Match_UpdateFrame with (0x8005FC18, 0x8005E2E8) and (0x8005FC4A,\r\n   0x8005E30C) on the branch that does not call the pad routine FUN_80011c3c. Timing tables\r\n   0x8009ED2C..0x8009ED84 hold multiples of 128 up to 896 compared with 0x8005FBB4 & 0x3FF; variant\r\n   counts per command length at 0x8009ED8E. */\r\n\r\nvoid Cpu_AdvanceCommandInput(MatchSide *cmd,SideAnim *ctl)\r\n\r\n{\r\n  char cVar1;\r\n  bool bVar2;\r\n  int iVar3;\r\n  int iVar4;\r\n  ushort *puVar5;\r\n  uint uVar6;\r\n  u16 *puVar7;\r\n  uint unaff_s2;\r\n  \r\n  if ((cmd->cpu_variant == '\\0') && (1 < cmd->command_len)) {\r\n    iVar3 = func_0x8004b5dc();\r\n    if (CpuTiming_VariantCount[cmd->command_len] == 0) {\r\n      trap(7);\r\n    }\r\n    cmd->cpu_variant = (char)(iVar3 % (int)(uint)CpuTiming_VariantCount[cmd->command_len]) + '\\x01';\r\n  }\r\n  iVar3 = 0;\r\n  if (0 < _g_FrameStep) {\r\n    do {\r\n      iVar4 = func_0x8004b5dc();\r\n      if (g_CpuLevel + 0x32 == 0) {\r\n        trap(7);\r\n      }\r\n      if (iVar4 % (int)((g_CpuLevel + 0x32) * 8) < 1) {\r\n        ctl->steps_entered = -1;\r\n      }\r\n      iVar3 = iVar3 + 1;\r\n    } while (iVar3 < _g_FrameStep);\r\n  }\r\n  ctl->gauge_flash_req = '\\0';\r\n  if (ctl->steps_entered < 0) {\r\n    return;\r\n  }\r\n  uVar6 = (uint)cmd->command_len;\r\n  if ((int)(uVar6 - 1) <= (int)ctl->steps_entered) {\r\n    return;\r\n  }\r\n  if (uVar6 < 2) {\r\n    return;\r\n  }\r\n  switch(uVar6) {\r\n  case 2:\r\n    puVar5 = CpuTiming_Len2 + ctl->steps_entered + -1 + (int)cmd->cpu_variant;\r\n    break;\r\n  case 3:\r\n    puVar5 = CpuTiming_Len3 + (cmd->cpu_variant + -1) * 2 + (int)ctl->steps_entered;\r\n    break;\r\n  case 4:\r\n    puVar7 = CpuTiming_Len4;\r\n    cVar1 = ctl->steps_entered;\r\n    iVar4 = cmd->cpu_variant + -1;\r\n    iVar3 = iVar4 * 2;\r\n    goto LAB_80099fc4;\r\n  case 5:\r\n    puVar5 = CpuTiming_Len5 + (cmd->cpu_variant + -1) * 4 + (int)ctl->steps_entered;\r\n    break;\r\n  case 6:\r\n    puVar7 = CpuTiming_Len6;\r\n    cVar1 = ctl->steps_entered;\r\n    iVar4 = cmd->cpu_variant + -1;\r\n    iVar3 = iVar4 * 4;\r\nLAB_80099fc4:\r\n    bVar2 = (_g_BeatPosition & 0x3ff) < (uint)puVar7[iVar3 + iVar4 + (int)cVar1];\r\n    goto LAB_8009a018;\r\n  case 7:\r\n    puVar5 = CpuTiming_Len7 + (cmd->cpu_variant + -1) * 6 + (int)ctl->steps_entered;\r\n    break;\r\n  default:\r\n    goto switchD_80099f14_default;\r\n  }\r\n  unaff_s2 = (uint)*puVar5;\r\nswitchD_80099f14_default:\r\n  bVar2 = (int)(_g_BeatPosition & 0x3ff) < (int)unaff_s2;\r\nLAB_8009a018:\r\n  if (!bVar2) {\r\n    ctl->steps_entered = ctl->steps_entered + '\\x01';\r\n  }\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x8009A058",
+          "result": {
+            "function": {
+              "name": "Match_UpdateFrame",
+              "address": "8009a058"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n/* WARNING: Unknown calling convention -- yet parameter storage is locked */\r\n/* Match_UpdateFrame [Likely] @8009A058\r\n   Per-frame match update. If paused (0x8005FC07) it only runs the two exe per-frame updates and the\r\n   pause menu (8009752C). Otherwise it runs the handler for g_FlowStep 0x8005E7BC (0 start music ..\r\n   9 exit), then the beat engine in phases 2/3/7: beat/bar advance, chart section parsing with turn\r\n   handover after attacks, pad/CPU input, once-per-bar judgement (good/perfect windows\r\n   0x8005FBF1/0x8005FB4B), attack/dodge/counter resolution, score, streak reactions and the\r\n   announcer voice queue 0x8005F7C2. It also draws the command bars, runs the Ready/GO intro\r\n   (0x8005FC80), the song-end and Fever/shared-dance clip steps (phases 4 and 7, step 0x8005E7C0),\r\n   then flushes each side's clip request to its animation controller and draws the HUD (80093AD4).\r\n   Retail code; no CE patch inside it.\r\n   Evidence: Called once per frame by 800966A4 (1P flow, which then handles phase 8), 8009D65C\r\n   (global state 19) and 8009E5D0 (state 23). Pause test lb 0x8005FC07 at 8009A05C (flag set by\r\n   8009747C on Start/pad loss, cleared by init 80099748). Jump table 0x8008F7D4[10] on lw 0x8005E7BC\r\n   (8009A0B4-8009A0DC) to the phase handlers 80098740..80099270. Body walks the chart (section words\r\n   beats|type<<8, notes/FRIDA_PORT_RESEARCH.md s3) via 0x8005FBAC and the beat table 0x8005F7E0,\r\n   judges once per bar, adds scores 0x8005FBE8 (notes/RANDOM_OPPONENTS_RESEARCH.md), and issues\r\n   clips via exe FUN_80027B10. */\r\n\r\nvoid Match_UpdateFrame(void)\r\n\r\n{\r\n  byte bVar1;\r\n  char cVar2;\r\n  undefined1 uVar3;\r\n  ushort uVar4;\r\n  bool bVar5;\r\n  bool bVar6;\r\n  byte bVar7;\r\n  short sVar8;\r\n  undefined2 uVar9;\r\n  short sVar10;\r\n  int iVar11;\r\n  int iVar12;\r\n  uint uVar13;\r\n  ushort *puVar14;\r\n  uint uVar15;\r\n  undefined1 *puVar16;\r\n  uint uVar17;\r\n  undefined1 *puVar18;\r\n  s16 *psVar19;\r\n  byte *pbVar20;\r\n  undefined4 *puVar21;\r\n  int iVar22;\r\n  undefined1 *puVar23;\r\n  int iVar24;\r\n  undefined2 *puVar25;\r\n  undefined1 *puVar26;\r\n  int *piVar27;\r\n  short *psVar28;\r\n  int iVar29;\r\n  char *pcVar30;\r\n  undefined4 uVar31;\r\n  uint local_a8 [4];\r\n  undefined1 local_98 [8];\r\n  undefined1 local_90 [8];\r\n  undefined1 local_88 [8];\r\n  undefined1 local_80 [8];\r\n  undefined1 local_78 [8];\r\n  undefined1 local_70 [8];\r\n  uint local_68;\r\n  uint local_64;\r\n  undefined1 *local_60;\r\n  undefined1 *local_5c;\r\n  undefined1 *local_58;\r\n  undefined1 *local_54;\r\n  undefined1 *local_50;\r\n  undefined1 *local_4c;\r\n  int local_48;\r\n  int local_44;\r\n  int local_40;\r\n  int local_3c;\r\n  int local_38;\r\n  int local_34;\r\n  int local_30;\r\n  \r\n  if (g_PauseActive != '\\0') {\r\n    func_0x8001361c();\r\n    func_0x8002f1ec();\r\n    Pause_UpdateMenu();\r\n    return;\r\n  }\r\n  switch(_g_FlowStep) {\r\n  case 0:\r\n    Match_StartMusic();\r\n    if (g_MatchMusicStarted == '\\0') {\r\n      return;\r\n    }\r\n    break;\r\n  case 1:\r\n    Match_WaitIntroTime();\r\n    break;\r\n  case 2:\r\n    Match_WaitBeatIndex();\r\n    break;\r\n  case 3:\r\n    Match_WaitBeatPassed();\r\n    break;\r\n  case 4:\r\n    MatchEnd_DecideWinner();\r\n    break;\r\n  case 5:\r\n    MatchEnd_WaitIdleAndBranch();\r\n    break;\r\n  case 6:\r\n    FeverTime_Begin();\r\n    break;\r\n  case 7:\r\n    FeverTime_Update();\r\n    break;\r\n  case 9:\r\n    Match_SetExitPhase();\r\n  default:\r\n  }\r\n  g_BeatTick = 0;\r\n  g_BeatAheadTick = 0;\r\n  g_JudgeTick = 0;\r\n  g_BarTick = 0;\r\n  g_HypeLevelUpTick = 0;\r\n  g_HypeVoiceTick = 0;\r\n  _DAT_8005e302 = 0xffff;\r\n  _DAT_8005e326 = 0xffff;\r\n  if ((g_BonusLatched == '\\0') && (g_LampMatchPlayers < '\\0')) {\r\n    g_BonusLatched = '\\x01';\r\n    if ((g_LampMatchLatched & 1) != 0) {\r\n      g_BonusBars = '\\b';\r\n    }\r\n    if ((g_LampMatchLatched & 2) != 0) {\r\n      DAT_8005fbdd = '\\b';\r\n    }\r\n  }\r\n  if (((int)_g_ChartTotalBeats < (int)_g_BeatIndex) ||\r\n     ((1 < _g_FlowStep - 2U && (_g_FlowStep != 7)))) {\r\n    puVar16 = &g_MatchSide;\r\n    iVar22 = 1;\r\n    uVar15 = _g_FrameStep & 0xffff;\r\n    _g_FramesSinceBeat = 0;\r\n    _g_FramesSinceAheadBeat = 0;\r\n    g_SectionTurn = 0;\r\n    g_TurnOwner = 0;\r\n    g_TurnOwner2 = 0;\r\n    g_NextSectionType = '\\0';\r\n    g_NextSectionBeats = 0;\r\n    do {\r\n      iVar29 = *(ushort *)(puVar16 + 0x1e) - uVar15;\r\n      if ((0 < *(short *)(puVar16 + 0x1e)) &&\r\n         (*(short *)(puVar16 + 0x1e) = (short)iVar29, iVar29 * 0x10000 < 1)) {\r\n        *(undefined2 *)(puVar16 + 0x1e) = 0;\r\n      }\r\n      iVar29 = *(ushort *)(puVar16 + 0x24) - uVar15;\r\n      if ((0 < *(short *)(puVar16 + 0x24)) &&\r\n         (*(short *)(puVar16 + 0x24) = (short)iVar29, iVar29 * 0x10000 < 0)) {\r\n        *(undefined2 *)(puVar16 + 0x24) = 0;\r\n      }\r\n      iVar22 = iVar22 + -1;\r\n      puVar16 = puVar16 + 0x32;\r\n    } while (-1 < iVar22);\r\n  }\r\n  else {\r\n    sVar10 = _g_BeatIndex;\r\n    if ((*(short *)(&g_BeatTimes + _g_BeatIndex * 2) <= _g_XaClock) && (_g_XaWaitStart == 0)) {\r\n      sVar10 = _g_BeatIndex + 1;\r\n      iVar22 = (int)sVar10;\r\n      g_BeatTick = 1;\r\n      if ((iVar22 - 1U & 3) == 0) {\r\n        g_BarTick = 1;\r\n        _g_BarBeat = _g_BeatIndex;\r\n        g_BarJudged = '\\0';\r\n        _g_BarStartFrame = *(short *)(&g_BeatTimes + (iVar22 - 1U) * 2);\r\n        _g_BarFrames = *(short *)(&g_BeatTimes + (iVar22 + 3) * 2) - _g_BarStartFrame;\r\n        _g_BarJudgeOffset = *(short *)(&g_BeatTimes + (iVar22 + 2) * 2) - _g_BarStartFrame;\r\n        _g_BeatIndex = sVar10;\r\n        TimingGauge_BuildTimes();\r\n        sVar10 = _g_BeatIndex;\r\n      }\r\n    }\r\n    _g_BeatIndex = sVar10;\r\n    bVar7 = g_SectionTurn;\r\n    if ((int)*(short *)(&g_BeatTimes + _g_BeatAheadIndex * 2) <= _g_XaClock + 4) {\r\n      _g_BeatAheadIndex = _g_BeatAheadIndex + 1;\r\n      g_BeatAheadTick = 1;\r\n      _g_SectionBeatsLeft = _g_SectionBeatsLeft - 1;\r\n      if ((int)((uint)_g_SectionBeatsLeft << 0x10) < 1) {\r\n        local_30 = -0x7ffa0000;\r\n        sVar10 = _DAT_8005fc38;\r\n        sVar8 = _DAT_8005fc6a;\r\n        if ((_g_GameType == 3) && (_g_ChartCursor != _g_ChartSections)) {\r\n          if (g_NextSectionType != '\\0') {\r\n            g_SectionTurn = 3;\r\n            g_NextSectionType = '\\0';\r\n            g_NextSectionBeats = 0;\r\n            g_CommandsStarted = '\\x01';\r\n            _g_SectionBeatsLeft = _g_ChartSections[-2] - _g_ChartSections[-1];\r\n          }\r\nLAB_8009a72c:\r\n          _DAT_8005fc6a = sVar8;\r\n          _DAT_8005fc38 = sVar10;\r\n        }\r\n        else {\r\n          uVar4 = *_g_ChartCursor;\r\n          if ((short)uVar4 < 0) {\r\n            g_NextSectionType = '\\0';\r\n            g_SectionTurn = 0;\r\n            _g_SectionBeatsLeft = 0;\r\n            g_NextSectionBeats = 0;\r\n            goto LAB_8009a72c;\r\n          }\r\n          _g_SectionBeatsLeft = uVar4 & 0xff;\r\n          puVar14 = _g_ChartCursor + 1;\r\n          g_SectionTypeRaw = (byte)(uVar4 >> 8);\r\n          uVar4 = _g_ChartCursor[1];\r\n          if ((short)uVar4 < 0) {\r\n            g_NextSectionType = '\\0';\r\n            g_NextSectionBeats = 0;\r\n          }\r\n          else {\r\n            g_NextSectionType = (char)(uVar4 >> 8);\r\n            g_NextSectionBeats = (byte)uVar4;\r\n          }\r\n          if (g_SectionTypeRaw != 0) {\r\n            g_CommandsStarted = '\\x01';\r\n          }\r\n          _g_ChartCursor = puVar14;\r\n          if ((byte)(g_SectionTypeRaw - 1) < 2) {\r\n            if ((g_SectionTurn == 0) || (g_SectionTurn == 3)) {\r\n              g_StealCount = 0;\r\n              g_StolenTurn = 0;\r\n              g_SoloSectionCount = g_SoloSectionCount + '\\x01';\r\n              if (((DAT_8005fc46 != '\\0') && (DAT_8005fc78 == '\\0')) ||\r\n                 ((g_SectionTurn = g_SectionTypeRaw, DAT_8005fc78 != '\\0' && (DAT_8005fc46 == '\\0'))\r\n                 )) {\r\n                iVar22 = 1;\r\n                if (DAT_8005fc46 == '\\0') {\r\nLAB_8009a588:\r\n                  uVar15 = iVar22 - 1;\r\n                }\r\n                else {\r\n                  uVar15 = 0;\r\n                  if (DAT_8005fc78 == '\\0') {\r\n                    iVar22 = 2;\r\n                    goto LAB_8009a588;\r\n                  }\r\n                }\r\n                g_SectionTurn = (byte)iVar22;\r\n                local_30 = -0x7ffa0000;\r\n                g_TurnOwner2 = g_SectionTurn;\r\n                g_TurnOwner = g_SectionTurn;\r\n                g_StolenTurn = g_SectionTurn;\r\n                Hiro_PlayVoice(uVar15 ^ 1);\r\n                if (((int)((int)(short)_g_SectionBeatsLeft + (uint)g_NextSectionBeats) < 0x11) &&\r\n                   (g_NextSectionBeats != 0)) {\r\n                  _g_SectionBeatsLeft = _g_SectionBeatsLeft + g_NextSectionBeats;\r\n                  g_StealCount = g_StealCount + 1;\r\n                  uVar4 = _g_ChartCursor[1];\r\n                  if ((short)uVar4 < 0) {\r\n                    g_NextSectionType = '\\0';\r\n                    g_NextSectionBeats = 0;\r\n                    _g_ChartCursor = _g_ChartCursor + 1;\r\n                  }\r\n                  else {\r\n                    g_NextSectionType = (char)(uVar4 >> 8);\r\n                    g_NextSectionBeats = (byte)uVar4;\r\n                    _g_ChartCursor = _g_ChartCursor + 1;\r\n                  }\r\n                }\r\n              }\r\n            }\r\n            else {\r\n              g_StealCount = g_StealCount + 1;\r\n              g_SectionTurn = g_SectionTypeRaw;\r\n              if (g_StolenTurn != 0) {\r\n                if (g_StealCount < 2) {\r\n                  g_SectionTurn = g_StolenTurn;\r\n                }\r\n                else {\r\n                  g_SectionTurn = (g_StolenTurn - 1 ^ (g_StealCount ^ 1) & 1) + 1;\r\n                  g_TurnOwner = 0;\r\n                }\r\n              }\r\n            }\r\n            Hiro_PlayVoice(*(byte *)(local_30 + -0x4b6) - 1);\r\n          }\r\n          else {\r\n            g_TurnOwner = 0;\r\n            g_TurnOwner2 = 0;\r\n            g_SectionTurn = g_SectionTypeRaw;\r\n          }\r\n          bVar1 = *(byte *)(local_30 + -0x4b6);\r\n          sVar8 = (short)_g_SectionBeatsLeft >> 2;\r\n          sVar10 = _DAT_8005fc38;\r\n          if (bVar1 == 1) goto LAB_8009a72c;\r\n          sVar10 = sVar8;\r\n          if (bVar1 < 2) {\r\n            if (bVar1 == 0) goto LAB_8009a72c;\r\n          }\r\n          else {\r\n            sVar8 = _DAT_8005fc6a;\r\n            if (bVar1 == 2) goto LAB_8009a72c;\r\n          }\r\n        }\r\n        _DAT_8005fc30 = 0;\r\n        DAT_8005fc32 = 0;\r\n        _DAT_8005fc62 = 0;\r\n        DAT_8005fc64 = 0;\r\n        Command_SelectNext();\r\n        iVar22 = local_30;\r\n        if (g_MatchFinished == '\\0') {\r\n          piVar27 = (int *)&g_Actors;\r\n          iVar29 = 1;\r\n          do {\r\n            if (*(char *)(*piVar27 + 4) == '\\v') {\r\n              if ((*(char *)(iVar22 + -0x4b6) == '\\x03') && (bVar7 != 3)) {\r\n                local_30 = iVar22;\r\n                func_0x80030600(*piVar27,0x848);\r\n                iVar22 = local_30;\r\n              }\r\n              else if ((*(byte *)(iVar22 + -0x4b6) - 1 < 2) && ((bVar7 == 3 || (bVar7 == 0)))) {\r\n                local_30 = iVar22;\r\n                func_0x80030600(*piVar27,0x849);\r\n                iVar22 = local_30;\r\n              }\r\n            }\r\n            iVar29 = iVar29 + -1;\r\n            piVar27 = piVar27 + 2;\r\n          } while (-1 < iVar29);\r\n        }\r\n        if (g_CommandsStarted != '\\0') {\r\n          uVar15 = (uint)*(byte *)(iVar22 + -0x4b6);\r\n          if ((uVar15 < 3) && (uVar15 != 0)) {\r\n            if (*(int *)(&g_Score + (uVar15 - 1 ^ 1) * 4) < *(int *)(&g_Score + (uVar15 - 1) * 4)) {\r\n              LoopSfx_FadeUp(0x14,'\\x14');\r\n            }\r\n            else {\r\n              LoopSfx_FadeDown(0x14,'\\a');\r\n            }\r\n          }\r\n          else {\r\n            LoopSfx_FadeDown(0x14,'\\a');\r\n          }\r\n        }\r\n      }\r\n      if (_g_GameType != 3) {\r\n        if ((((_g_FlowStep < 4) && ('\\0' < g_LampMatchPlayers)) && (g_SectionTurn == 3)) &&\r\n           ((((_g_SectionBeatsLeft & 3) == 0 && (7 < (short)_g_SectionBeatsLeft)) &&\r\n            (g_HypeVoiceDone < '\\x01')))) {\r\n          g_HypeVoiceDone = '\\x01';\r\n          g_HypeVoiceTick = 1;\r\n          _g_QueuedBeatSound = 0x10f;\r\n        }\r\n        if (((_g_GameType != 3) && (_g_FlowStep < 4)) &&\r\n           ((g_SectionTurn == 3 &&\r\n            (((_g_SectionBeatsLeft & 3) == 0 && (7 < (short)_g_SectionBeatsLeft)))))) {\r\n          if (_g_GameType == 1) {\r\n            uVar15 = *(uint *)(&g_Score + g_ActiveSide * 4);\r\n          }\r\n          else {\r\n            uVar15 = _g_Score;\r\n            if ((int)_g_Score < (int)_DAT_8005fbec) {\r\n              uVar15 = _DAT_8005fbec;\r\n            }\r\n          }\r\n          uVar17 = uVar15 < (uint)(Hype_Threshold[0] * _g_ChartScoringBeats) >> 8 ^ 1;\r\n          if ((uint)(Hype_Threshold[1] * _g_ChartScoringBeats) >> 8 <= uVar15) {\r\n            uVar17 = 2;\r\n          }\r\n          if ((int)g_HypeLevel < (int)uVar17) {\r\n            g_HypeLevelUpTick = 1;\r\n            g_HypeLevel = g_HypeLevel + '\\x01';\r\n          }\r\n        }\r\n      }\r\n    }\r\n    _g_FramesSinceBeat = (short)_g_XaClock;\r\n    if (_g_BeatIndex < 1) {\r\n      _g_FramesSinceAheadBeat = _g_FramesSinceBeat + 4;\r\n    }\r\n    else {\r\n      _g_FramesSinceBar = _g_FramesSinceBeat - _g_BarStartFrame;\r\n      _g_FramesSinceAheadBeat =\r\n           _g_FramesSinceBeat - (*(short *)(&g_BeatTimes + (_g_BeatAheadIndex + -1) * 2) + -4);\r\n      _g_FramesSinceBeat = _g_FramesSinceBeat - *(short *)(&g_BeatTimes + (_g_BeatIndex + -1) * 2);\r\n    }\r\n    iVar22 = (int)_g_BeatAheadIndex;\r\n    if ((int)*(short *)(&g_BeatTimes + iVar22 * 2) -\r\n        (int)*(short *)(&g_BeatTimes + (iVar22 + -1) * 2) == 0) {\r\n      trap(7);\r\n    }\r\n    _g_BeatPosition =\r\n         iVar22 * 0x100 +\r\n         ((int)_g_FramesSinceAheadBeat << 8) /\r\n         ((int)*(short *)(&g_BeatTimes + iVar22 * 2) -\r\n         (int)*(short *)(&g_BeatTimes + (iVar22 + -1) * 2));\r\n    bVar5 = false;\r\n    if (_g_FlowStep != 7) {\r\n      bVar6 = false;\r\n      iVar22 = 0;\r\n      if (_g_GameType != 0) {\r\n        if ((_g_GameType == 2) || (g_ActiveSide == '\\0')) {\r\n          bVar5 = true;\r\n        }\r\n        if ((_g_GameType == 2) || (g_ActiveSide != '\\0')) {\r\n          bVar6 = true;\r\n          iVar22 = 1;\r\n        }\r\n      }\r\n      if (*(short *)(&g_BeatTimes + (_g_BarBeat + 3) * 2) < _g_SideAnim) {\r\n        iVar29 = (int)*(short *)(&g_BeatTimes + (_g_BarBeat + 7) * 2) - (int)g_JudgeWindowGood;\r\n      }\r\n      else {\r\n        iVar29 = (int)*(short *)(&g_BeatTimes + (_g_BarBeat + 3) * 2) - (int)g_JudgeWindowGood;\r\n      }\r\n      if ((*(int *)(iVar22 * 0x24 + -0x7ffa1d14) < iVar29) && (iVar29 <= _g_XaClock)) {\r\n        DAT_8005e2f9 = DAT_8005e2f8;\r\n        DAT_8005e31d = DAT_8005e31c;\r\n      }\r\n      if (bVar5) {\r\n        func_0x80011c3c(0,_DAT_8005fc1a,iVar29);\r\n      }\r\n      else {\r\n        Cpu_AdvanceCommandInput((MatchSide *)&g_MatchSide,(SideAnim *)&g_SideAnim);\r\n      }\r\n      if (bVar6) {\r\n        func_0x80011c3c(1,_DAT_8005fc4c,iVar29);\r\n      }\r\n      else {\r\n        Cpu_AdvanceCommandInput((MatchSide *)&DAT_8005fc4a,(SideAnim *)0x8005e30c);\r\n      }\r\n      uVar15 = _g_FrameStep & 0xffff;\r\n      puVar16 = &g_MatchSide;\r\n      iVar22 = 1;\r\n      do {\r\n        iVar29 = *(ushort *)(puVar16 + 0x1e) - uVar15;\r\n        if ((0 < *(short *)(puVar16 + 0x1e)) &&\r\n           (*(short *)(puVar16 + 0x1e) = (short)iVar29, iVar29 * 0x10000 < 1)) {\r\n          *(undefined2 *)(puVar16 + 0x1e) = 0;\r\n        }\r\n        iVar29 = *(ushort *)(puVar16 + 0x24) - uVar15;\r\n        if ((0 < *(short *)(puVar16 + 0x24)) &&\r\n           (*(short *)(puVar16 + 0x24) = (short)iVar29, iVar29 * 0x10000 < 0)) {\r\n          *(undefined2 *)(puVar16 + 0x24) = 0;\r\n        }\r\n        iVar22 = iVar22 + -1;\r\n        puVar16 = puVar16 + 0x32;\r\n      } while (-1 < iVar22);\r\n      if (((_g_FlowStep < 4) && (g_BarJudged == '\\0')) &&\r\n         ((int)*(short *)(&g_BeatTimes + (_g_BarBeat + 3) * 2) + (int)g_JudgeWindowGood <=\r\n          _g_XaClock)) {\r\n        if (bVar5) {\r\n          func_0x80011f00(0,_DAT_8005fc1a);\r\n        }\r\n        if (bVar6) {\r\n          func_0x80011f00(1,_DAT_8005fc4c);\r\n        }\r\n        uVar15 = 0;\r\n        local_50 = local_78;\r\n        puVar26 = &g_MatchSide;\r\n        puVar16 = local_90;\r\n        local_58 = local_88;\r\n        puVar23 = local_98;\r\n        local_54 = local_80;\r\n        local_4c = local_70;\r\n        local_5c = puVar16;\r\n        local_60 = puVar23;\r\n        do {\r\n          cVar2 = puVar26[0x2c];\r\n          *puVar23 = 1;\r\n          if (cVar2 != '\\0') {\r\n            *puVar23 = 0;\r\n          }\r\n          iVar22 = (uVar15 ^ 1) * 0x32;\r\n          cVar2 = (&DAT_8005fc44)[iVar22];\r\n          *puVar16 = 0;\r\n          if ((cVar2 == '\\0') || ((*(ushort *)(&DAT_8005fc3e + iVar22) & 1) == 0)) {\r\n            if ((puVar26[0x2c] != '\\0') && ((*(ushort *)(puVar26 + 0x26) & 1) == 0)) {\r\n              *puVar16 = 2;\r\n            }\r\n          }\r\n          else {\r\n            *puVar16 = 1;\r\n          }\r\n          puVar16 = puVar16 + 1;\r\n          puVar26 = puVar26 + 0x32;\r\n          puVar23 = puVar23 + 1;\r\n          local_58[uVar15] = 0;\r\n          local_54[uVar15] = 0;\r\n          local_50[uVar15] = 0;\r\n          puVar18 = local_4c + uVar15;\r\n          uVar15 = uVar15 + 1;\r\n          *puVar18 = 0;\r\n        } while ((int)uVar15 < 2);\r\n        uVar15 = 0;\r\n        iVar22 = 0;\r\n        local_38 = 0;\r\n        local_34 = 0;\r\n        g_BarJudged = '\\x01';\r\n        g_JudgeTick = 1;\r\n        do {\r\n          iVar12 = local_34;\r\n          iVar29 = local_38;\r\n          if ((_g_GameType != 3) || (uVar15 == (int)g_ActiveSide)) {\r\n            pcVar30 = *(char **)(&g_Actors + uVar15 * 8);\r\n            if (*(short *)(local_38 + -0x7ffa03c6) == 0) {\r\n              (&DAT_8005fc46)[local_38] = 0;\r\n            }\r\n            if (*(short *)(local_38 + -0x7ffa03c6) < 2) {\r\n              *(undefined1 *)(local_38 + -0x7ffa03b9) = 0xff;\r\n            }\r\n            *(undefined1 *)(local_38 + -0x7ffa03bb) = 0;\r\n            *(undefined1 *)(local_38 + -0x7ffa03be) = 0;\r\n            *(undefined1 *)(local_38 + -0x7ffa03bd) = 0;\r\n            *(undefined2 *)(&DAT_8005e300 + local_34) = 0xffff;\r\n            if (*(short *)(local_38 + -0x7ffa03c6) == 0) {\r\n              *(undefined2 *)(&DAT_8005e300 + local_34) = 0;\r\n            }\r\n            if (((_g_GameType == 0) ||\r\n                ((iVar24 = -0x7ffa0000, _g_GameType == 1 && (uVar15 != (int)g_ActiveSide)))) &&\r\n               (iVar24 = -0x7ffa0000, *(short *)(&DAT_8005fc38 + local_38) == 0)) {\r\n              *(undefined2 *)(local_34 + -0x7ffa1d10) = 0;\r\n              bVar5 = (int)(char)(&DAT_8005e2f8)[local_34] <\r\n                      (int)(*(byte *)(local_38 + -0x7ffa03e0) - 1);\r\n              if (((pcVar30[4] == '\\x06') && (*pcVar30 == '\\0')) && (0x37 < _g_BeatAheadIndex)) {\r\n                bVar5 = true;\r\n              }\r\n              if (bVar5) {\r\n                *(undefined2 *)(local_34 + -0x7ffa1d04) = 0;\r\n                iVar24 = -0x7ffa0000;\r\n                if (((pcVar30[4] == '\\x06') && (*pcVar30 == '\\0')) && (0x37 < _g_BeatAheadIndex)) {\r\n                  local_30 = -0x7ffa0000;\r\n                  func_0x80030600(pcVar30,0x640);\r\n                  iVar24 = local_30;\r\n                }\r\n              }\r\n              else {\r\n                *(undefined2 *)(local_34 + -0x7ffa1d04) = *(undefined2 *)(&DAT_8005fc1a + local_38);\r\n                *(undefined1 *)(local_38 + -0x7ffa03be) = 1;\r\n                *(undefined2 *)(local_34 + -0x7ffa1d06) = *(undefined2 *)(local_38 + -0x7ffa03e4);\r\n                iVar24 = func_0x8004b5dc();\r\n                iVar11 = (g_CpuLevel >> 2) + 0x5a;\r\n                if (iVar11 == 0) {\r\n                  trap(7);\r\n                }\r\n                if (iVar24 % iVar11 < 0x47) {\r\n                  *(short *)(iVar12 + -0x7ffa1d0c) = (short)g_JudgeWindowGood;\r\n                }\r\n                else {\r\n                  *(short *)(iVar12 + -0x7ffa1d0c) = (short)g_JudgeWindowPerfect;\r\n                  *(undefined1 *)(iVar29 + -0x7ffa03bd) = 1;\r\n                }\r\n                if ((local_5c[uVar15] == '\\0') ||\r\n                   (iVar24 = func_0x8004b5dc(), (int)(g_CpuLevel + 0x3c) <= iVar24 % 200)) {\r\n                  iVar24 = -0x7ffa0000;\r\n                  if ((g_SectionTurn == 3) && ((&DAT_8005fc33)[iVar29] != '\\0')) {\r\n                    local_30 = -0x7ffa0000;\r\n                    uVar17 = func_0x8004b5dc();\r\n                    iVar24 = local_30;\r\n                    if (((uVar17 & 0x1f) == 0) &&\r\n                       (iVar11 = func_0x8004b5dc(), iVar24 = local_30,\r\n                       iVar11 % 0x5a < (int)(g_CpuLevel + 0x1e))) {\r\n                      uVar9 = 0x6e;\r\n                      if (pcVar30[4] != '\\x06') goto LAB_8009b2a8;\r\n                      if (*pcVar30 != '\\0') goto LAB_8009b2a4;\r\n                    }\r\n                  }\r\n                }\r\n                else {\r\n                  iVar11 = func_0x8004b5dc();\r\n                  iVar24 = -0x7ffa0000;\r\n                  if ((int)(g_CpuLevel + 0x32) < iVar11 % 0x118) {\r\n                    uVar9 = 0xaa;\r\n                    iVar24 = -0x7ffa0000;\r\n                  }\r\n                  else {\r\nLAB_8009b2a4:\r\n                    uVar9 = 0x6e;\r\n                  }\r\nLAB_8009b2a8:\r\n                  *(undefined2 *)(iVar12 + -0x7ffa1d04) = uVar9;\r\n                  *(undefined1 *)(iVar29 + -0x7ffa03be) = 2;\r\n                }\r\n              }\r\n            }\r\n            *(undefined4 *)((int)local_a8 + iVar22 + 8) = 1;\r\n            *(undefined1 *)(iVar29 + -0x7ffa03bf) = 0;\r\n            *(undefined2 *)(&DAT_8005e2fe + iVar12) = 0;\r\n            if (*(short *)(&DAT_8005fc38 + iVar29) == 0) {\r\n              *(undefined1 *)(iVar29 + -0x7ffa03c0) = 0;\r\n              *(int *)(&g_DanceRateTotal + iVar22) = *(int *)(&g_DanceRateTotal + iVar22) + 1;\r\n              *(int *)(&g_JustCommandTotal + iVar22) = *(int *)(&g_JustCommandTotal + iVar22) + 1;\r\n              if (-1 < *(short *)(iVar12 + -0x7ffa1d10)) {\r\n                sVar10 = *(short *)(iVar12 + -0x7ffa1d04);\r\n                if (sVar10 == 0) {\r\n                  *(undefined2 *)(&DAT_8005e2fe + iVar12) = 0xffff;\r\nLAB_8009b3bc:\r\n                  *(undefined1 *)(iVar29 + -0x7ffa03bf) = 1;\r\n                }\r\n                else {\r\n                  iVar11 = (int)*(short *)(iVar12 + -0x7ffa1d0c);\r\n                  if (iVar11 < 0) {\r\n                    iVar11 = -iVar11;\r\n                  }\r\n                  if (g_JudgeWindowGood < iVar11) {\r\n                    *(undefined2 *)(&DAT_8005e2fe + iVar12) = 0xffff;\r\n                    goto LAB_8009b3bc;\r\n                  }\r\n                  *(short *)(&DAT_8005e2fe + iVar12) = sVar10;\r\n                  *(undefined1 *)(iVar29 + -0x7ffa03be) = 1;\r\n                  if ((sVar10 == 0x6e) || (sVar10 == 0xaa)) {\r\n                    *(undefined1 *)(iVar29 + -0x7ffa03be) = 2;\r\n                  }\r\n                  iVar11 = (int)*(short *)(iVar12 + -0x7ffa1d0c);\r\n                  if (iVar11 < 0) {\r\n                    iVar11 = -iVar11;\r\n                  }\r\n                  if (iVar11 <= g_JudgeWindowPerfect) {\r\n                    *(undefined1 *)(iVar29 + -0x7ffa03bd) = 1;\r\n                    *(int *)(&g_PerfectCount + iVar22) = *(int *)(&g_PerfectCount + iVar22) + 1;\r\n                  }\r\n                }\r\n                if (*(short *)(&DAT_8005e2fe + iVar12) == -1) {\r\n                  sVar10 = *(ushort *)(&DAT_8005fc30 + iVar29) + 1;\r\n                  if (4 < *(ushort *)(&DAT_8005fc30 + iVar29) - 0x7c) {\r\n                    sVar10 = 0x7c;\r\n                  }\r\n                  *(short *)(&DAT_8005e2fe + iVar12) = sVar10;\r\n                  if ((pcVar30[7] == '\\0') &&\r\n                     (local_30 = iVar24, uVar17 = func_0x8004b5dc(), iVar24 = local_30,\r\n                     (uVar17 & 7) == 0)) {\r\n                    _g_QueuedBeatSound = 0x108;\r\n                  }\r\n                }\r\n                else {\r\n                  *(int *)(&g_GoodCount + iVar22) = *(int *)(&g_GoodCount + iVar22) + 1;\r\n                }\r\n              }\r\n            }\r\n            *(int *)((int)local_a8 + iVar22) = (int)*(short *)(&DAT_8005e2fe + iVar12);\r\n            if (*(short *)(&DAT_8005fc38 + iVar29) < 1) {\r\n              *(short *)(&DAT_8005e300 + iVar12) = (short)*(int *)((int)local_a8 + iVar22);\r\n            }\r\n            else {\r\n              if (g_CommandsStarted == '\\0') {\r\n                if ((short)_g_SectionBeatsLeft < 4) {\r\n                  *(undefined2 *)(&DAT_8005e300 + iVar12) = 0;\r\n                }\r\n                else {\r\n                  *(undefined2 *)(&DAT_8005e300 + iVar12) = 0xffff;\r\n                }\r\n              }\r\n              else if (((*(char *)(iVar24 + -0x4b6) != '\\x03') &&\r\n                       (*(short *)(iVar29 + -0x7ffa03c6) == 0)) &&\r\n                      (*(undefined2 *)(&DAT_8005e300 + iVar12) = 0, uVar15 == (g_TurnOwner - 1 ^ 1))\r\n                      ) {\r\n                *(undefined2 *)(&DAT_8005e300 + iVar12) = 0x7b;\r\n              }\r\n              *(undefined4 *)((int)local_a8 + iVar22) = 0;\r\n            }\r\n            if ((*(char *)(iVar24 + -0x4b6) != '\\x03') &&\r\n               ((iVar24 = *(int *)((int)local_a8 + iVar22), iVar24 == 0x6e || (iVar24 == 0xaa)))) {\r\n              *(int *)((int)local_a8 + iVar22) = 0;\r\n              *(undefined2 *)(&DAT_8005e2fe + iVar12) = 0;\r\n              *(undefined2 *)(&DAT_8005e300 + iVar12) = 0x7b;\r\n            }\r\n            if (*(char *)(iVar29 + -0x7ffa03c0) == '\\0') {\r\n              if (local_5c[uVar15] == '\\0') {\r\n                if (*(int *)((int)local_a8 + iVar22) == 0x6e) {\r\n                  puVar16 = local_58 + uVar15;\r\n                  goto LAB_8009b61c;\r\n                }\r\n              }\r\n              else {\r\n                cVar2 = *(char *)(iVar29 + -0x7ffa03b9);\r\n                if (((cVar2 == '\\a') || (cVar2 == '\\x0f')) || (cVar2 == '\\x06')) {\r\n                  local_4c[uVar15] = 2;\r\n                }\r\n                else if ((*(int *)((int)local_a8 + iVar22) == 0x6e) &&\r\n                        (*(char *)(iVar29 + -0x7ffa03bd) != '\\0')) {\r\n                  puVar16 = local_54 + uVar15;\r\nLAB_8009b61c:\r\n                  *puVar16 = 1;\r\n                }\r\n                else if (*(int *)((int)local_a8 + iVar22) == 0xaa) {\r\n                  if (*(char *)(iVar29 + -0x7ffa03bd) == '\\0') {\r\n                    puVar16 = local_50 + uVar15;\r\n                    goto LAB_8009b61c;\r\n                  }\r\n                }\r\n                else {\r\n                  local_50[uVar15] = 2;\r\n                }\r\n              }\r\n            }\r\n          }\r\n          iVar22 = iVar22 + 4;\r\n          uVar15 = uVar15 + 1;\r\n          local_38 = local_38 + 0x32;\r\n          local_34 = local_34 + 0x24;\r\n        } while ((int)uVar15 < 2);\r\n        uVar15 = 0;\r\n        piVar27 = (int *)&g_Score;\r\n        iVar29 = 0;\r\n        puVar16 = &g_MatchSide;\r\n        local_3c = 0;\r\n        iVar22 = 0;\r\n        do {\r\n          iVar12 = local_3c;\r\n          if (local_5c[uVar15] != '\\0') {\r\n            uVar17 = uVar15;\r\n            if (local_5c[uVar15] == '\\x01') {\r\n              uVar17 = uVar15 ^ 1;\r\n            }\r\n            if (local_54[uVar15] == '\\0') {\r\n              bVar7 = local_50[uVar15];\r\n              (&DAT_8005fc44)[uVar17 * 0x32] = 0;\r\n              if (bVar7 < 2) {\r\n                if (1 < (byte)local_4c[uVar15]) {\r\n                  iVar12 = *(int *)(&g_Actors + uVar17 * 8);\r\n                  cVar2 = *(char *)(iVar12 + 4);\r\n                  if (((cVar2 != '\\a') && (cVar2 != '\\x0f')) && (cVar2 != '\\x06')) {\r\n                    puVar16[0x2d] = 1;\r\n                    puVar16[0x2e] = 1;\r\n                    cVar2 = *(char *)((uint)*(byte *)(iVar12 + 4) * 2 + -0x7ffad82f);\r\n                    if (cVar2 != '\\0') {\r\n                      func_0x80019ae0(*(undefined4 *)(&g_Actors + iVar22),cVar2);\r\n                    }\r\n                  }\r\n                  if ((*(u8 **)(&g_Actors + iVar22))[7] == '\\0') {\r\n                    Dancer_StartVibration(*(u8 **)(&g_Actors + iVar22));\r\n                  }\r\n                  goto LAB_8009b974;\r\n                }\r\n                if (bVar7 != 0) {\r\n                  *(undefined2 *)(&DAT_8005e300 + local_3c) = 0xab;\r\n                  iVar12 = (*(short *)(&DAT_8005fc3e + uVar17 * 0x32) + -1) * 0x28 + 200;\r\n                  *piVar27 = *piVar27 - iVar12;\r\n                  *(int *)(&g_Score + (uVar15 ^ 1) * 4) =\r\n                       *(int *)(&g_Score + (uVar15 ^ 1) * 4) + iVar12;\r\n                }\r\n              }\r\n              else {\r\n                iVar24 = *(int *)(&g_Actors + uVar17 * 8);\r\n                puVar16[0x2d] = 1;\r\n                puVar16[0x2e] = 1;\r\n                uVar3 = *(undefined1 *)(iVar24 + 4);\r\n                *(undefined4 *)((int)local_a8 + iVar29) = 0;\r\n                puVar16[0x2f] = uVar3;\r\n                *(ushort *)(&DAT_8005e300 + iVar12) =\r\n                     (ushort)(byte)(&g_HitReactionClip)[(uint)*(byte *)(iVar24 + 4) * 2];\r\n                cVar2 = *(char *)((uint)*(byte *)(*(int *)(&g_Actors + uVar17 * 8) + 4) * 2 +\r\n                                 -0x7ffad82f);\r\n                if (cVar2 != '\\0') {\r\n                  func_0x80019ae0(*(undefined4 *)(&g_Actors + iVar22),cVar2);\r\n                }\r\n                *(undefined4 *)((int)local_a8 + iVar29 + 8) = 3;\r\n                *(undefined2 *)(puVar16 + 0x22) = 3;\r\nLAB_8009b974:\r\n                *(undefined2 *)(puVar16 + 0x20) = 3;\r\n                (&g_BonusBars)[uVar15] = 0;\r\n                sVar10 = *(short *)(&DAT_8005fc3e + uVar17 * 0x32);\r\n                (&g_ScoreFlashRequest)[uVar15 ^ 1] = 1;\r\n                iVar24 = (sVar10 + -1) * 200 + 1000;\r\n                *piVar27 = *piVar27 - iVar24;\r\n                iVar12 = *(int *)(&g_Score + (uVar15 ^ 1) * 4);\r\n                (&g_ScoreShakeRequest)[uVar15] = 1;\r\n                *(int *)(&g_Score + (uVar15 ^ 1) * 4) = iVar12 + iVar24;\r\n                uVar13 = func_0x8004b5dc();\r\n                if ((uVar13 & 1) == 0) {\r\n                  _g_QueuedBeatSound = 0x107;\r\n                }\r\n                else {\r\n                  _g_QueuedBeatSound = 0x10a;\r\n                }\r\n              }\r\n              *(undefined2 *)(&DAT_8005fc3e + uVar17 * 0x32) = 0;\r\n            }\r\n            else if ((short)_g_SectionBeatsLeft < 4) {\r\n              (&DAT_8005fc44)[uVar17 * 0x32] = 0;\r\n              *(undefined2 *)(&DAT_8005fc3e + uVar17 * 0x32) = 0;\r\n              *(undefined4 *)((int)local_a8 + iVar29) = 0;\r\n              *(undefined2 *)(&DAT_8005e2fe + iVar12) = 0;\r\n              *(undefined2 *)(&DAT_8005e300 + iVar12) = 0x7b;\r\n            }\r\n            else {\r\n              iVar24 = uVar17 * 0x32;\r\n              (&DAT_8005fc44)[iVar24] = 2;\r\n              *(short *)(&DAT_8005fc3e + iVar24) = *(short *)(&DAT_8005fc3e + iVar24) + 1;\r\n              *(undefined2 *)(&DAT_8005e300 + local_3c) = 0xac;\r\n              iVar12 = (int)_g_BarBeat;\r\n              *(undefined4 *)((int)local_a8 + iVar29) = 0xac;\r\n              sVar10 = *(short *)(&g_BeatTimes + (iVar12 + 3) * 2);\r\n              *(short *)(&DAT_8005fc36 + iVar24) =\r\n                   *(short *)(&g_BeatTimes + (iVar12 + 0xb) * 2) - sVar10;\r\n              *(short *)(*(int *)(&g_Actors + iVar22) + 0x1726) =\r\n                   *(short *)(&g_BeatTimes + (iVar12 + 7) * 2) - sVar10;\r\n              func_0x80019ae0(*(int *)(&g_Actors + iVar22),0x15);\r\n            }\r\n          }\r\n          uVar17 = _g_Score;\r\n          piVar27 = piVar27 + 1;\r\n          iVar29 = iVar29 + 4;\r\n          puVar16 = puVar16 + 0x32;\r\n          uVar15 = uVar15 + 1;\r\n          local_3c = local_3c + 0x24;\r\n          iVar22 = iVar22 + 8;\r\n        } while ((int)uVar15 < 2);\r\n        if ((int)_g_Score < 0) {\r\n          _g_Score = 0;\r\n          _DAT_8005fbec = _DAT_8005fbec + uVar17;\r\n        }\r\n        uVar15 = _DAT_8005fbec;\r\n        if ((int)_DAT_8005fbec < 0) {\r\n          _DAT_8005fbec = 0;\r\n          _g_Score = _g_Score + uVar15;\r\n        }\r\n        Score_UpdateTier(0);\r\n        Score_UpdateTier(1);\r\n        iVar29 = 0;\r\n        puVar16 = &g_MatchSide;\r\n        puVar23 = &g_SideAnim;\r\n        bVar5 = 3 < (short)_g_SectionBeatsLeft;\r\n        iVar22 = (int)_g_BarBeat;\r\n        do {\r\n          cVar2 = puVar16[0x2c];\r\n          pcVar30 = local_60 + iVar29;\r\n          *pcVar30 = '\\x01';\r\n          if (cVar2 != '\\0') {\r\n            *pcVar30 = '\\0';\r\n          }\r\n          if (local_58[iVar29] != '\\0') {\r\n            iVar12 = iVar29 * 4;\r\n            if ((bVar5) && (puVar16[0x1b] != '\\0')) {\r\n              if (*pcVar30 != '\\0') {\r\n                if (_g_GameType != 3) {\r\n                  puVar16[0x1b] = puVar16[0x1b] + -1;\r\n                  puVar16[0x2c] = 1;\r\n                  sVar10 = *(short *)(&g_BeatTimes + (iVar22 + 0xb) * 2);\r\n                  sVar8 = *(short *)(&g_BeatTimes + (iVar22 + 3) * 2);\r\n                  *(undefined2 *)(puVar16 + 0x26) = 1;\r\n                  *(short *)(puVar16 + 0x1e) = sVar10 - sVar8;\r\n                }\r\n                goto LAB_8009bc30;\r\n              }\r\n              iVar12 = iVar29 << 2;\r\n            }\r\n            *(undefined4 *)((int)local_a8 + iVar12) = 0;\r\n            *(undefined2 *)(puVar23 + 0x16) = 0;\r\n            *(undefined2 *)(puVar23 + 0x18) = 0x7b;\r\n          }\r\nLAB_8009bc30:\r\n          puVar16 = puVar16 + 0x32;\r\n          iVar29 = iVar29 + 1;\r\n          puVar23 = puVar23 + 0x24;\r\n        } while (iVar29 < 2);\r\n        iVar22 = 0;\r\n        local_48 = 0;\r\n        local_44 = 0;\r\n        local_40 = 0;\r\n        do {\r\n          iVar12 = local_40;\r\n          iVar29 = local_44;\r\n          if ((_g_GameType != 3) || (iVar22 == g_ActiveSide)) {\r\n            local_64 = 0;\r\n            local_68 = *(uint *)((int)local_a8 + local_48 + 8);\r\n            iVar24 = *(int *)(&g_Actors + iVar22 * 8);\r\n            uVar15 = *(uint *)((int)local_a8 + local_48);\r\n            if (((uVar15 == 0x2a) ||\r\n                (((((uVar15 == 0x28 || (uVar15 == 0x24)) || (uVar15 == 0x1e)) ||\r\n                  ((uVar15 == 0x16 || (uVar15 == 0x10)))) || (uVar15 == 10)))) ||\r\n               ((uVar15 == 4 || (uVar17 = uVar15 - 1, uVar15 == 0x81)))) {\r\n              if ((short)_g_SectionBeatsLeft < 4) {\r\n                *(undefined2 *)(&DAT_8005e2fe + local_40) = 0;\r\n                iVar11 = func_0x8004b5dc();\r\n                sVar10 = (short)(iVar11 % (int)(uint)(byte)(&g_EndPoseCount)[*(byte *)(iVar24 + 4)])\r\n                ;\r\n                if ((byte)(&g_EndPoseCount)[*(byte *)(iVar24 + 4)] == 0) {\r\n                  trap(7);\r\n                }\r\n                goto LAB_8009bf54;\r\n              }\r\n              local_68 = 2;\r\n              *(undefined1 *)(local_44 + -0x7ffa03c0) = 1;\r\n              *(undefined2 *)(local_44 + -0x7ffa03c6) = 2;\r\n              *(undefined2 *)(&DAT_8005fc38 + local_44) = 2;\r\n              _g_SfxSide = (short)iVar22;\r\n              func_0x8002d230(0xf,0xffffffff,0xffffffff,0xffffffff);\r\n              *(int *)(&g_BigMoveCount + local_48) = *(int *)(&g_BigMoveCount + local_48) + 1;\r\n              if (uVar15 == 0x2a) {\r\n                _g_QueuedBeatSound = 0x110;\r\n                uVar17 = 0x29;\r\n              }\r\n              else if (((uVar15 == 0x28) || (uVar15 == 0x24)) || (uVar15 == 0x1e)) {\r\n                if ((&g_VoiceGroup)[*(byte *)(iVar24 + 4)] == '\\x01') {\r\n                  uVar17 = func_0x8004b5dc();\r\n                  psVar28 = Voice_BigMoveA_Group1 + (uVar17 & 3);\r\n                }\r\n                else {\r\n                  uVar17 = func_0x8004b5dc();\r\n                  psVar28 = Voice_BigMoveA_Other + uVar17 % 3;\r\n                }\r\n                uVar17 = uVar15 - 1;\r\n                _g_QueuedBeatSound = *psVar28;\r\n              }\r\n              else if (((uVar15 == 0x16) || (uVar15 == 0x10)) || (uVar17 = uVar15 - 1, uVar15 == 10)\r\n                      ) {\r\n                uVar13 = func_0x8004b5dc();\r\n                uVar17 = uVar15 - 1;\r\n                _g_QueuedBeatSound = Voice_BigMoveB[uVar13 % 3];\r\n              }\r\n            }\r\n            else if (((uVar17 < 0x2a) && ((short)_g_SectionBeatsLeft < 4)) &&\r\n                    ((*(char *)(local_44 + -0x7ffa03bd) != '\\0' && (g_NextSectionType == '\\0')))) {\r\n              iVar11 = func_0x8004b5dc();\r\n              sVar10 = (short)(iVar11 % (int)(uint)(byte)(&g_EndPoseCount)[*(byte *)(iVar24 + 4)]);\r\n              if ((byte)(&g_EndPoseCount)[*(byte *)(iVar24 + 4)] == 0) {\r\n                trap(7);\r\n              }\r\nLAB_8009bf54:\r\n              uVar17 = uVar15 - 1;\r\n              *(short *)(&DAT_8005e300 + iVar12) = sVar10 + 0x65;\r\n            }\r\n            else {\r\n              uVar13 = func_0x8004b5dc();\r\n              if ((uVar13 & 7) != 0) goto LAB_8009bffc;\r\n              bVar7 = *(byte *)(iVar24 + 4);\r\n              bVar5 = false;\r\n              if (bVar7 == 4) {\r\n                uVar13 = 0x1a;\r\njoined_r0x8009bfd8:\r\n                if (uVar15 != 0xc) {\r\nLAB_8009bfe0:\r\n                  if (uVar15 != uVar13) goto LAB_8009bfec;\r\n                }\r\nLAB_8009bfe8:\r\n                bVar5 = true;\r\n              }\r\n              else if (bVar7 < 5) {\r\n                if (bVar7 == 2) {\r\n                  uVar13 = 0x20;\r\n                  if (uVar15 != 0x14) goto LAB_8009bfe0;\r\n                  goto LAB_8009bfe8;\r\n                }\r\n              }\r\n              else if (bVar7 == 7) {\r\n                uVar13 = 0x22;\r\n                goto joined_r0x8009bfd8;\r\n              }\r\nLAB_8009bfec:\r\n              if (bVar5) {\r\n                _g_QueuedBeatSound = 0x106;\r\n              }\r\n            }\r\nLAB_8009bffc:\r\n            if (0 < *(short *)(&DAT_8005fc38 + iVar29)) {\r\n              *(short *)(&DAT_8005fc38 + iVar29) = *(short *)(&DAT_8005fc38 + iVar29) + -1;\r\n            }\r\n            if (0 < *(short *)(iVar29 + -0x7ffa03c6)) {\r\n              *(short *)(iVar29 + -0x7ffa03c6) = *(short *)(iVar29 + -0x7ffa03c6) + -1;\r\n            }\r\n            uVar13 = uVar15 - 0x32;\r\n            if (uVar17 < 0x2a) {\r\n              sVar10 = 1;\r\n              if (uVar15 == *(ushort *)(&DAT_8005fc1a + iVar29)) {\r\n                if (*(ushort *)(&DAT_8005fc30 + iVar29) - 1 < 0x2a) {\r\n                  sVar10 = *(short *)(&DAT_8005fc2e + iVar29) + 1;\r\n                }\r\n                else {\r\n                  sVar10 = 1;\r\n                }\r\n              }\r\n              *(short *)(&DAT_8005fc2e + iVar29) = sVar10;\r\n              if (3 < *(short *)(&DAT_8005fc2e + iVar29)) {\r\n                iVar11 = *(short *)(&DAT_8005fc2e + iVar29) + -4;\r\n                if (4 < iVar11) {\r\n                  iVar11 = 4;\r\n                }\r\n                func_0x80019ae0(iVar24,iVar11 + 0xf);\r\n              }\r\n            }\r\n            else if (uVar13 < 0x1f) {\r\n              *(short *)(&DAT_8005fc2e + iVar29) = *(short *)(&DAT_8005fc2e + iVar29) + 1;\r\n              if (uVar15 == g_SpecialStartIds) {\r\n                *(undefined2 *)(&DAT_8005fc2e + iVar29) = 1;\r\n              }\r\n              else {\r\n                iVar11 = 1;\r\n                do {\r\n                  if (0x17 < iVar11) goto LAB_8009c114;\r\n                  pbVar20 = &g_SpecialStartIds + iVar11;\r\n                  iVar11 = iVar11 + 1;\r\n                } while (uVar15 != *pbVar20);\r\n                *(undefined2 *)(&DAT_8005fc2e + iVar29) = 1;\r\n              }\r\nLAB_8009c114:\r\n              if ((2 < *(short *)(&DAT_8005fc2e + iVar29)) &&\r\n                 (func_0x80019ae0(iVar24,*(short *)(&DAT_8005fc2e + iVar29) + 0xf),\r\n                 3 < *(short *)(&DAT_8005fc2e + iVar29))) {\r\n                _g_SfxSide = (short)iVar22;\r\n                func_0x8002d230(0xf,0xffffffff,0xffffffff,0xffffffff);\r\n              }\r\n              if (uVar13 < 3) {\r\n                (&g_MatchSide)[uVar13 + iVar29 + 9] = 1;\r\n              }\r\n              else {\r\n                uVar13 = uVar15 - 0x35;\r\n                if (uVar13 < 0xc) {\r\n                  iVar11 = (int)uVar13 >> 1;\r\n                  if ((uVar13 & 1) != 0) {\r\nLAB_8009c1b8:\r\n                    (&g_MatchSide)[iVar11 + iVar29 + 0xc] = 1;\r\n                  }\r\n                }\r\n                else {\r\n                  iVar11 = (int)(uVar15 - 0x41) >> 2;\r\n                  if ((uVar15 - 0x41 & 3) == 3) goto LAB_8009c1b8;\r\n                }\r\n              }\r\n              if (*(short *)(&DAT_8005fc2e + iVar29) == 4) {\r\n                if ((&g_VoiceGroup)[*(byte *)(iVar24 + 4)] == '\\x01') {\r\n                  uVar13 = func_0x8004b5dc();\r\n                  _g_QueuedBeatSound = Voice_BigMoveA_Group1[uVar13 & 3];\r\n                }\r\n                else {\r\n                  uVar13 = func_0x8004b5dc();\r\n                  _g_QueuedBeatSound = Voice_BigMoveA_Other[uVar13 % 3];\r\n                }\r\n              }\r\n            }\r\n            else if (uVar15 - 0x7c < 6) {\r\n              *(short *)(&DAT_8005fc2e + iVar29) = (short)(uVar15 - 0x7b);\r\n              if (*(char *)(iVar24 + 7) == '\\0') {\r\n                iVar24 = (int)((uVar15 - 0x7b) * 0x10000) >> 0x10;\r\n                if (iVar24 == 2) {\r\n                  _g_QueuedBeatSound = 0x109;\r\n                }\r\n                else if (iVar24 == 6) {\r\n                  _g_QueuedBeatSound = 0x107;\r\n                }\r\n              }\r\n            }\r\n            else if (((char)(&DAT_8005e2f9)[iVar12] < '\\0') ||\r\n                    (((uVar15 != 0xaa && (uVar15 != 0x6e)) && (uVar15 != 0xac)))) {\r\n              *(undefined2 *)(&DAT_8005fc2e + iVar29) = 0;\r\n            }\r\n            if ((uVar17 < 0x2a) || (uVar15 - 0x32 < 0x1f)) {\r\n              uVar13 = (uint)*(ushort *)(&g_CommandPoints + uVar15 * 2);\r\n              local_64 = uVar13;\r\n              if ((*(char *)(iVar29 + -0x7ffa03bd) != '\\0') &&\r\n                 (local_64 = uVar13 + 0x3c, uVar17 < 0x2a)) {\r\n                local_64 = uVar13 + 0x1e;\r\n              }\r\n            }\r\n            else if (uVar15 == 0x81) {\r\n              local_64 = 1;\r\n            }\r\n            if ((&g_BonusBars)[iVar22] != '\\0') {\r\n              local_64 = local_64 << 1;\r\n            }\r\n            *(uint *)(&g_Score + local_48) = *(int *)(&g_Score + local_48) + local_64;\r\n            Score_UpdateTier(iVar22);\r\n            if ((((int)uVar15 < 0x2b) || (uVar15 - 0x32 < 0x1f)) || (uVar15 - 0x7c < 6)) {\r\n              uVar3 = *(undefined1 *)(iVar29 + -0x7ffa03bd);\r\n              *(short *)(&DAT_8005fc30 + iVar29) = (short)uVar15;\r\n              (&DAT_8005fc32)[iVar29] = uVar3;\r\n            }\r\n            else if (((char)(&DAT_8005e2f9)[iVar12] < '\\0') ||\r\n                    (((uVar15 != 0xaa && (uVar15 != 0x6e)) && (uVar15 != 0xac)))) {\r\n              *(undefined2 *)(&DAT_8005fc30 + iVar29) = 0;\r\n              (&DAT_8005fc32)[iVar29] = 0;\r\n            }\r\n            if (*(ushort *)(&DAT_8005e300 + iVar12) - 0x32 < 0x1f) {\r\n              iVar29 = 0;\r\n              bVar5 = false;\r\n              pbVar20 = &SpecialClipMap;\r\n              bVar7 = DAT_8009edb9;\r\n              while (bVar7 != 0) {\r\n                if ((ushort)*pbVar20 == *(ushort *)(&DAT_8005e300 + iVar12)) {\r\n                  local_68 = (uint)(&DAT_8009edb9)[iVar29 * 4];\r\n                  bVar5 = true;\r\n                  *(ushort *)(&DAT_8005e300 + iVar12) = (ushort)*(byte *)(iVar29 * 4 + -0x7ff61246);\r\n                  break;\r\n                }\r\n                iVar29 = iVar29 + 1;\r\n                bVar7 = pbVar20[5];\r\n                pbVar20 = pbVar20 + 4;\r\n              }\r\n              if (!bVar5) {\r\n                *(undefined2 *)(&DAT_8005e300 + iVar12) = 0xffff;\r\n              }\r\n            }\r\n            *(int *)(&DAT_8005e304 + iVar12) =\r\n                 (int)*(short *)(&g_BeatTimes + ((int)_g_BarBeat + local_68 * 4 + 3) * 2) -\r\n                 (int)*(short *)(&g_BeatTimes + (_g_BarBeat + 3) * 2);\r\n          }\r\n          iVar22 = iVar22 + 1;\r\n          local_40 = local_40 + 0x24;\r\n          local_48 = local_48 + 4;\r\n          local_44 = local_44 + 0x32;\r\n        } while (iVar22 < 2);\r\n        if (DAT_8005fc44 != '\\0') {\r\n          _DAT_8005fc3c =\r\n               *(short *)(&g_BeatTimes + (_g_BarBeat + 7) * 2) -\r\n               *(short *)(&g_BeatTimes + (_g_BarBeat + 3) * 2);\r\n        }\r\n        if (DAT_8005fc76 != '\\0') {\r\n          _DAT_8005fc6e =\r\n               *(short *)(&g_BeatTimes + (_g_BarBeat + 7) * 2) -\r\n               *(short *)(&g_BeatTimes + (_g_BarBeat + 3) * 2);\r\n        }\r\n        if (g_BonusBars != '\\0') {\r\n          g_BonusBars = g_BonusBars + -1;\r\n        }\r\n        if (DAT_8005fbdd != '\\0') {\r\n          DAT_8005fbdd = DAT_8005fbdd + -1;\r\n        }\r\n        Command_SelectNext();\r\n      }\r\n    }\r\n  }\r\n  if (g_MatchFinished == '\\0') {\r\n    if ((g_CommandsStarted == '\\0') || ((g_SectionTurn & 1) != 0)) {\r\n      if (*(char *)(_g_Actors + 4) != -1) {\r\n        if (_DAT_8005fc1a < 0x32) {\r\n          psVar19 = *(s16 **)((uint)_DAT_8005fc1a * 4 +\r\n                             *(int *)(&g_CommandTableShort +\r\n                                     (uint)g_PlayerCommandMode * 8 +\r\n                                     (uint)*(byte *)(_g_Actors + 4) * 0x20));\r\n        }\r\n        else {\r\n          psVar19 = *(s16 **)((uint)_DAT_8005fc1a * 4 +\r\n                              *(int *)(&g_CommandTableLong +\r\n                                      (uint)g_PlayerCommandMode * 8 +\r\n                                      (uint)*(byte *)(_g_Actors + 4) * 0x20) + -200);\r\n        }\r\n        Hud_DrawCommandRow(0x1e,0x71,psVar19,0);\r\n      }\r\n    }\r\n    else {\r\n      _DAT_8005e2f2 = 0xffff;\r\n    }\r\n    if ((g_CommandsStarted == '\\0') || ((g_SectionTurn & 2) != 0)) {\r\n      if (*(char *)(_DAT_80060e38 + 4) != -1) {\r\n        if (_DAT_8005fc4c < 0x32) {\r\n          psVar19 = *(s16 **)((uint)_DAT_8005fc4c * 4 +\r\n                             *(int *)((uint)DAT_8005fbbd * 8 +\r\n                                      (uint)*(byte *)(_DAT_80060e38 + 4) * 0x20 + -0x7ffb1230));\r\n        }\r\n        else {\r\n          psVar19 = *(s16 **)((uint)_DAT_8005fc4c * 4 +\r\n                              *(int *)((uint)DAT_8005fbbd * 8 +\r\n                                       (uint)*(byte *)(_DAT_80060e38 + 4) * 0x20 + -0x7ffb0ff0) +\r\n                             -200);\r\n        }\r\n        Hud_DrawCommandRow(0x11d,0x71,psVar19,1);\r\n      }\r\n    }\r\n    else {\r\n      _DAT_8005e316 = 0xffff;\r\n    }\r\n    Hud_AddResetDrawMode();\r\n    if ('\\0' < DAT_8005e2f7) {\r\n      DAT_8005e2f7 = DAT_8005e2f7 - g_FrameStep;\r\n    }\r\n    if ('\\0' < DAT_8005e31b) {\r\n      DAT_8005e31b = DAT_8005e31b - g_FrameStep;\r\n    }\r\n  }\r\n  if (-1 < g_ReadyGoStep) {\r\n    iVar22 = *(short *)(&g_BeatTimes + (short)_g_ChartSections[-1] * 2) - _g_XaClock;\r\n    if (g_ReadyGoStep == '\\x01') {\r\nLAB_8009cb38:\r\n      iVar29 = 0;\r\n      if (iVar22 < 0x1e4) {\r\n        puVar16 = &g_SideAnim;\r\n        do {\r\n          pbVar20 = &g_IntroPose + iVar29;\r\n          iVar29 = iVar29 + 1;\r\n          bVar7 = *pbVar20;\r\n          *(undefined4 *)(puVar16 + 0x1c) = 0xf8000000;\r\n          *(ushort *)(puVar16 + 0x18) = (ushort)bVar7;\r\n          puVar16 = puVar16 + 0x24;\r\n        } while (iVar29 < 2);\r\n        g_ReadyStarted = 1;\r\n        g_ReadyGoSfxIndex = 0;\r\n        _g_ReadyGoFrames = 0;\r\n        func_0x8002d230(0x4000,0xffffffff,0xffffffff,0xffffffff);\r\n        LoopSfx_FadeDown(0x32,'\\x0f');\r\n        g_ReadyGoStep = '\\x02';\r\n      }\r\n    }\r\n    else if (g_ReadyGoStep < '\\x02') {\r\n      if (g_ReadyGoStep == '\\0') {\r\n        iVar29 = 0;\r\n        do {\r\n          bVar7 = func_0x8004b5dc();\r\n          (&g_IntroPose)[iVar29] = bVar7 & 1;\r\n          iVar29 = iVar29 + 1;\r\n        } while (iVar29 < 2);\r\n        if (((_g_GameType < 3) &&\r\n            ((&g_BaseCharacter)[*(byte *)(_g_Actors + 4)] ==\r\n             (&g_BaseCharacter)[*(byte *)(_DAT_80060e38 + 4)])) && (g_IntroPose == DAT_801cc4dd)) {\r\n          DAT_801cc4dd = DAT_801cc4dd ^ 1;\r\n        }\r\n        pbVar20 = &g_IntroPose;\r\n        piVar27 = (int *)&g_Actors;\r\n        puVar16 = &g_SideAnim;\r\n        iVar29 = 1;\r\n        do {\r\n          iVar12 = *piVar27;\r\n          bVar7 = *pbVar20 + 0x67;\r\n          *pbVar20 = bVar7;\r\n          cVar2 = *(char *)(iVar12 + 4);\r\n          if (((cVar2 == '\\x01') && (bVar7 == 0x68)) ||\r\n             ((((cVar2 == '\\b' || (cVar2 == '\\x11')) && (bVar7 == 0x67)) ||\r\n              (((*(char *)(iVar12 + 4) == '\\x02' || (*(char *)(iVar12 + 4) == '\\r')) &&\r\n               (*pbVar20 == 0x68)))))) {\r\n            bVar7 = *pbVar20;\r\n            *(undefined4 *)(puVar16 + 0x1c) = 0xffffffff;\r\n            *(ushort *)(puVar16 + 0x18) = (ushort)bVar7;\r\n            if (*(char *)(iVar12 + 4) == '\\x02') {\r\n              uVar9 = 0x4b0;\r\nLAB_8009cad0:\r\n              *(undefined2 *)(puVar16 + 0x20) = uVar9;\r\n            }\r\n            else {\r\n              uVar9 = 0x8fd;\r\n              if (*(char *)(iVar12 + 4) == '\\r') goto LAB_8009cad0;\r\n            }\r\n            g_AnimCtrl0_Flag0D = 1;\r\n            g_AnimCtrl1_Flag0D = 1;\r\n          }\r\n          pbVar20 = pbVar20 + 1;\r\n          piVar27 = piVar27 + 2;\r\n          iVar29 = iVar29 + -1;\r\n          puVar16 = puVar16 + 0x24;\r\n        } while (-1 < iVar29);\r\n        cVar2 = *_g_StageObject;\r\n        if ((((cVar2 != '\\t') && (cVar2 != '\\x05')) && (cVar2 != '\\n')) && (cVar2 != '\\x01')) {\r\n          LoopSfx_FadeUp(6,'-');\r\n        }\r\n        g_ReadyGoStep = '\\x01';\r\n        goto LAB_8009cb38;\r\n      }\r\n    }\r\n    else if (g_ReadyGoStep == '\\x02') {\r\n      g_AnimCtrl0_Flag0D = 0;\r\n      g_AnimCtrl1_Flag0D = 0;\r\n      _g_ReadyGoFrames = _g_ReadyGoFrames + _g_FrameStep;\r\n      if ((g_ReadyGoSfxIndex < 2) &&\r\n         (uVar15 = (uint)g_ReadyGoSfxIndex, ReadyGo_SfxTime[uVar15] <= _g_ReadyGoFrames)) {\r\n        g_ReadyGoSfxIndex = g_ReadyGoSfxIndex + 1;\r\n        func_0x8002d230(ReadyGo_SfxId[uVar15],0xffffffff,0xffffffff,0xffffffff);\r\n      }\r\n      if (g_CommandsStarted != '\\0') {\r\n        g_ReadyGoStep = -1;\r\n      }\r\n    }\r\n    if (-1 < g_ReadyGoStep) {\r\n      uVar15 = func_0x80027a80(&g_SideAnimCtrl);\r\n      if (((uVar15 & 1) != 0) && (_DAT_8005e300 < 0)) {\r\n        _DAT_8005e300 = 0x6a;\r\n        _DAT_8005e304 = -0x8000000;\r\n      }\r\n      uVar15 = func_0x80027a80(0x80060d60);\r\n      if (((uVar15 & 1) != 0) && (_DAT_8005e324 < 0)) {\r\n        _DAT_8005e324 = 0x6a;\r\n        _DAT_8005e328 = -0x8000000;\r\n      }\r\n    }\r\n    if (0 < iVar22) {\r\n      if (_g_BeatIndex < 1) {\r\nLAB_8009cd44:\r\n        if (((_g_GameType == 1) && (0xe < iVar22)) && (iVar22 < 600)) {\r\n          Hud_DrawStageNumber(g_StagesCleared + '\\x01');\r\n        }\r\n      }\r\n      else if ((short)_g_SectionBeatsLeft < 2) {\r\n        Hud_DrawBanner_80092B28();\r\n      }\r\n      else {\r\n        if (4 < (short)_g_SectionBeatsLeft) goto LAB_8009cd44;\r\n        Hud_DrawBanner_80092A10();\r\n      }\r\n    }\r\n  }\r\n  pcVar30 = _g_StageObject;\r\n  if (_g_FlowStep == 4) {\r\n    uVar15 = 0;\r\n    if (_g_FlowSubStep < 3) {\r\n      uVar17 = func_0x80027a80(&g_SideAnimCtrl);\r\n      if (((uVar17 & 1) != 0) && (uVar15 = 1, (uVar17 & 2) == 0)) {\r\n        _DAT_8005e300 = 0x6a;\r\n        _DAT_8005e304 = -0x8000000;\r\n      }\r\n      uVar17 = func_0x80027a80(0x80060d60);\r\n      if (((uVar17 & 1) != 0) && (uVar15 = uVar15 | 2, (uVar17 & 2) == 0)) {\r\n        _DAT_8005e324 = 0x6a;\r\n        _DAT_8005e328 = -0x8000000;\r\n      }\r\n      if ((_g_GameType == 3) && ((uVar15 & (int)g_ActiveSide + 1U) != 0)) {\r\n        _g_FlowStep = 5;\r\n      }\r\n    }\r\n    else if (5 < _g_FlowSubStep) {\r\n      puVar25 = (undefined2 *)&g_ResultClip;\r\n      puVar21 = (undefined4 *)&DAT_80060d4c;\r\n      iVar22 = 0;\r\n      puVar16 = &g_SideAnim;\r\n      iVar29 = 1;\r\n      do {\r\n        cVar2 = *pcVar30;\r\n        if (((cVar2 != '\\0') && (cVar2 != '\\x05')) && ((cVar2 != '\\x03' && (cVar2 != '\\v')))) {\r\n          *(undefined4 *)(iVar22 + -0x7ff9f300) = 0x7fffffff;\r\n          *puVar21 = 0x7fffffff;\r\n        }\r\n        uVar9 = *puVar25;\r\n        puVar25 = puVar25 + 1;\r\n        puVar21 = puVar21 + 0x26;\r\n        iVar22 = iVar22 + 0x98;\r\n        iVar29 = iVar29 + -1;\r\n        *(undefined4 *)(puVar16 + 0x1c) = 0xf8000000;\r\n        *(undefined2 *)(puVar16 + 0x18) = uVar9;\r\n        puVar16 = puVar16 + 0x24;\r\n      } while (-1 < iVar29);\r\n      _g_FlowStep = 5;\r\n      g_ResultPosesStarted = 1;\r\n    }\r\n  }\r\n  iVar22 = _g_FeverDancer;\r\n  if (_g_FlowStep != 7) goto LAB_8009d398;\r\n  if (_g_FlowSubStep == 2) {\r\n    uVar15 = func_0x80027a80(&g_SideAnimCtrl);\r\n    if (((uVar15 & 1) == 0) ||\r\n       (_g_FeverWaitFrames = _g_FeverWaitFrames + _g_FrameStep, _g_FeverWaitFrames < 0x3c))\r\n    goto LAB_8009d398;\r\n    if (g_MatchWinner == 1) {\r\n      _DAT_8005e324 = 0xba;\r\n      _DAT_8005e328 = -0x8000000;\r\n    }\r\n    else {\r\n      if (g_MatchWinner != 2) {\r\n        iVar22 = 3;\r\n        goto LAB_8009d394;\r\n      }\r\n      _DAT_8005e300 = 0xba;\r\n      _DAT_8005e304 = -0x8000000;\r\n    }\r\n    iVar22 = 3;\r\n  }\r\n  else if (_g_FlowSubStep < 3) {\r\n    if (_g_FlowSubStep != 1) goto LAB_8009d398;\r\n    iVar29 = 0;\r\n    if (g_FeverMode != '\\x01') {\r\n      do {\r\n        iVar12 = *(int *)(&g_Actors + iVar29 * 4 + (*(byte *)(iVar22 + 5) ^ 1) * 8);\r\n        if (iVar12 != 0) {\r\n          *(undefined4 *)(iVar12 + 0x824) = *(undefined4 *)(iVar22 + 0x824);\r\n          *(undefined4 *)(iVar12 + 0x828) = *(undefined4 *)(iVar22 + 0x828);\r\n          *(undefined4 *)(iVar12 + 0x82c) = *(undefined4 *)(iVar22 + 0x82c);\r\n          *(undefined4 *)(iVar12 + 0x820) = *(undefined4 *)(iVar22 + 0x820);\r\n        }\r\n        iVar29 = iVar29 + 1;\r\n      } while (iVar29 < 2);\r\n      sVar10 = 0;\r\n      if (((*(char *)(_g_Actors + 4) == '\\n') || (*(char *)(_g_Actors + 4) == '\\x0e')) &&\r\n         ((*(char *)(_DAT_80060e38 + 4) == '\\n' || (*(char *)(_DAT_80060e38 + 4) == '\\x0e')))) {\r\n        sVar10 = 10;\r\n      }\r\n      iVar22 = func_0x8004b5dc();\r\n      _g_FeverWaitFrames = 0;\r\n      _g_FlowSubStep = 2;\r\n      _DAT_8005e304 = (int)_DAT_8005f820 - (int)_g_BeatTimes;\r\n      _DAT_8005e300 = sVar10 + ((short)iVar22 + (short)(iVar22 / 3) * -3) * 2 + 0xb4;\r\n      _DAT_8005e324 = _DAT_8005e300 + 1;\r\n      _DAT_8005e328 = _DAT_8005e304;\r\n      goto LAB_8009d398;\r\n    }\r\n    iVar22 = func_0x8004b5dc();\r\n    if ((byte)(&g_FeverClipCount)[*(byte *)(*(int *)(&g_Actors + (g_MatchWinner - 1) * 8) + 4)] == 0\r\n       ) {\r\n      trap(7);\r\n    }\r\n    uVar15 = (uint)g_MatchWinner;\r\n    *(short *)(&DAT_8005e300 + (g_MatchWinner - 1) * 0x24) =\r\n         (short)(iVar22 % (int)(uint)(byte)(&g_FeverClipCount)\r\n                                           [*(byte *)(*(int *)(&g_Actors + (g_MatchWinner - 1) * 8)\r\n                                                     + 4)]) + 0xa0;\r\n    iVar22 = *(int *)(&g_Actors + (g_MatchWinner - 1) * 8);\r\n    *(int *)(&DAT_8005e304 + (uVar15 - 1) * 0x24) = (int)_DAT_8005f820 - (int)_g_BeatTimes;\r\n    if (*(char *)(iVar22 + 4) == '\\v') {\r\n      func_0x80030600(iVar22,0x848);\r\n    }\r\n    iVar22 = 3;\r\n    if (*_g_StageObject == '\\v') {\r\n      uVar15 = g_MatchWinner - 1 ^ 1;\r\n      iVar29 = uVar15 * 8;\r\n      iVar12 = *(int *)(&g_Actors + iVar29);\r\n      iVar22 = 3;\r\n      if (*(char *)(iVar12 + 4) == '\\v') {\r\n        if ((int)g_Stage11Side == uVar15) {\r\n          iVar22 = (iVar29 + g_Stage11Side) * 4;\r\n          *(undefined2 *)(&DAT_8005e300 + iVar22) = 0;\r\n          *(int *)(&DAT_8005e304 + iVar22) = (int)_DAT_8005f7e8 - (int)_g_BeatTimes;\r\n          *(undefined1 *)(iVar12 + 3) = 0;\r\n          func_0x80030600(*(int *)(&g_Actors + iVar29),0x852);\r\n        }\r\n        iVar22 = 3;\r\n      }\r\n    }\r\n  }\r\n  else {\r\n    if (_g_FlowSubStep != 3) goto LAB_8009d398;\r\n    if (g_FeverMode == '\\x01') {\r\n      iVar22 = 0;\r\n      if (0 < (int)_g_FrameStep) {\r\n        do {\r\n          uVar15 = func_0x8004b5dc();\r\n          if ((uVar15 & 0x3f) == 0) {\r\n            Hiro_PlayVoice(g_MatchWinner - 1);\r\n          }\r\n          iVar22 = iVar22 + 1;\r\n        } while (iVar22 < (int)_g_FrameStep);\r\n      }\r\n      if (g_FeverMode != '\\x01') goto LAB_8009d354;\r\n      uVar15 = (uint)g_MatchWinner;\r\n      puVar16 = (undefined1 *)0x80060c30;\r\n    }\r\n    else {\r\nLAB_8009d354:\r\n      uVar15 = g_MatchWinner - 1 & 1;\r\n      puVar16 = &g_SideAnimCtrl;\r\n    }\r\n    uVar15 = func_0x80027a80(puVar16 + uVar15 * 0x98);\r\n    iVar22 = 4;\r\n    if ((uVar15 & 1) == 0) goto LAB_8009d398;\r\n  }\r\nLAB_8009d394:\r\n  _g_FlowSubStep = iVar22;\r\nLAB_8009d398:\r\n  iVar22 = 0;\r\n  func_0x8001361c();\r\n  iVar29 = 0;\r\n  func_0x8002f1ec();\r\n  puVar26 = &g_SideAnimCtrl;\r\n  psVar28 = (short *)&g_MatchSide;\r\n  puVar16 = puVar26;\r\n  puVar23 = puVar26;\r\n  do {\r\n    uVar31 = *(undefined4 *)(&g_Actors + iVar22 * 8);\r\n    if (((_g_GameType != 3) || (iVar22 == g_ActiveSide)) &&\r\n       (((*_g_StageObject == '\\v' ||\r\n         (((g_FeverMode == '\\x02' || (_g_FlowStep != 7)) || (_g_FlowSubStep < 2)))) ||\r\n        (iVar22 == g_MatchWinner - 1)))) {\r\n      if (*psVar28 < 0) {\r\n        if (*(short *)(&DAT_8005e300 + iVar29) < 0) {\r\n          func_0x80027b10(puVar16,0,0,0x1000,0);\r\n        }\r\n        else {\r\n          func_0x80027b10(puVar26,1,(int)*(short *)(&DAT_8005e300 + iVar29),0x1000,\r\n                          *(undefined4 *)(&DAT_8005e304 + iVar29));\r\n          uVar9 = *(undefined2 *)(&DAT_8005e300 + iVar29);\r\n          *(undefined2 *)(&DAT_8005e300 + iVar29) = 0xffff;\r\n          *(undefined2 *)(&DAT_8005e302 + iVar29) = uVar9;\r\n          if (0 < *(short *)(&DAT_8005e308 + iVar29)) {\r\n            func_0x80030600(uVar31);\r\n            *(undefined2 *)(&DAT_8005e308 + iVar29) = 0;\r\n          }\r\n        }\r\n      }\r\n      else {\r\n        func_0x80027b10(puVar23,5,(int)*psVar28,0x1000,0xf8000000);\r\n        *psVar28 = -1;\r\n      }\r\n    }\r\n    puVar16 = puVar16 + 0x98;\r\n    puVar26 = puVar26 + 0x98;\r\n    iVar29 = iVar29 + 0x24;\r\n    puVar23 = puVar23 + 0x98;\r\n    iVar22 = iVar22 + 1;\r\n    psVar28 = psVar28 + 0x19;\r\n  } while (iVar22 < 2);\r\n  Sfx_PlayQueuedOnBeat();\r\n  g_ScorePanelPulse = g_BonusBars != '\\0';\r\n  DAT_8005fb43 = DAT_8005fbdd != '\\0';\r\n  Hud_DrawMatchOverlay();\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x800972BC",
+          "result": {
+            "function": {
+              "name": "GameFlow_Init",
+              "address": "800972bc"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n/* WARNING: Unknown calling convention -- yet parameter storage is locked */\r\n/* GameFlow_Init [Confirmed] @800972BC\r\n   Initialises the 1P game flow: g_GameType = 1, reverb (3,127,127), clears\r\n   XA/music/challenger/continue flags, enables the stage skip only when all 18 bytes of\r\n   g_SaveDanceViewFlags are nonzero, resets phase/sub-state/timer and switches to state 15. Retail\r\n   code; in CE the state-14 table entry first goes through the exe stub at 80018920\r\n   (tools/build_debug_stage_select.py; ending-viewer stub per\r\n   notes/OPTIONS_TWEAKS_IMPLEMENTATION.md) before reaching this entry.\r\n   Evidence: State-14 retail entry (notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'state 14 = 800972BC\r\n   game-flow initialization'); ends with g_GlobalState = 15 (0x8009736C..80097378). */\r\n\r\nvoid GameFlow_Init(void)\r\n\r\n{\r\n  char cVar1;\r\n  uint uVar2;\r\n  \r\n  _g_GameType = 1;\r\n  _g_UnknownE6CC = 0;\r\n  func_0x8002d494(3,0x7f,0x7f);\r\n  _g_XaWaitStart = 0;\r\n  g_MatchMusicStarted = 0;\r\n  g_ChallengerFlag = 0;\r\n  g_RetryRequested = 0;\r\n  uVar2 = 0;\r\n  cVar1 = g_SaveDanceViewFlags;\r\n  while( true ) {\r\n    if (cVar1 == '\\0') {\r\n      g_StageSkipEnabled = 0;\r\n      _g_FlowPhase = 0;\r\n      _g_FlowStep = 0;\r\n      _g_FlowSubStep = 0;\r\n      _g_GlobalState = 0xf;\r\n      return;\r\n    }\r\n    if (0x11 < uVar2 + 1) break;\r\n    cVar1 = *(char *)(uVar2 + 0x8004f670);\r\n    uVar2 = uVar2 + 1;\r\n  }\r\n  _g_GlobalState = 0xf;\r\n  _g_FlowPhase = 0;\r\n  _g_FlowStep = 0;\r\n  _g_FlowSubStep = 0;\r\n  _g_XaWaitStart = 0;\r\n  g_MatchMusicStarted = 0;\r\n  g_ChallengerFlag = 0;\r\n  g_RetryRequested = 0;\r\n  g_StageSkipEnabled = 1;\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x80099748",
+          "result": {
+            "function": {
+              "name": "Match_ResetState",
+              "address": "80099748"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n/* WARNING: Unknown calling convention -- yet parameter storage is locked */\r\n/* Match_ResetState [Likely] @80099748\r\n   Resets per-match state before play: flags (0x8005FC80, FC07 pause, FC02 finished, FC81, FB52/53,\r\n   FBCA, F7C2 = 0xFFFF), both sides' score, combo and rate counters, and both MatchSide records\r\n   (+0x00 = -1, +0x1B = 2, +0x2F = 0xFF, rest 0, used flags cleared). Then picks the first commands\r\n   (Command_SelectNext), calls FUN_80012084 and sets 0x8005E2F2/0x8005E316 to -1.\r\n   Evidence: Straight-line clears of score 0x8005FBE8, winner 0x8005FB89, Fever mode 0x8005FBB0,\r\n   finish-combo and rate counters later shown by PracticeResult_DrawAndInput, and every field of the\r\n   two 0x32-byte 0x8005FC18 records. Called at the end of both scene loaders (80099D58, 8009D824\r\n   path) and from Match_Prepare. */\r\n\r\nvoid Match_ResetState(void)\r\n\r\n{\r\n  int iVar1;\r\n  undefined1 *puVar2;\r\n  int iVar3;\r\n  uint uVar4;\r\n  int iVar5;\r\n  int iVar6;\r\n  \r\n  g_ReadyGoStep = 0;\r\n  g_FeverMode = 0;\r\n  g_PauseActive = 0;\r\n  _g_QueuedBeatSound = 0xffff;\r\n  g_ReadyStarted = 0;\r\n  g_ResultPosesStarted = 0;\r\n  g_FeverStarted = 0;\r\n  g_MatchFinished = 0;\r\n  g_BonusLatched = 0;\r\n  iVar5 = 0;\r\n  do {\r\n    uVar4 = 0;\r\n    iVar6 = iVar5 + 1;\r\n    iVar1 = iVar5 * 0x32;\r\n    iVar3 = iVar5 * 4;\r\n    *(undefined4 *)(&g_Score + iVar3) = 0;\r\n    (&g_BonusBars)[iVar5] = 0;\r\n    (&g_ScorePanelPulse)[iVar5] = 0;\r\n    (&g_ScoreFlashRequest)[iVar5] = 0;\r\n    (&g_ScoreShakeRequest)[iVar5] = 0;\r\n    *(undefined4 *)(&g_BigMoveCount + iVar3) = 0;\r\n    *(undefined4 *)(&g_GoodCount + iVar3) = 0;\r\n    *(undefined4 *)(&g_DanceRateTotal + iVar3) = 0;\r\n    *(undefined4 *)(&g_PerfectCount + iVar3) = 0;\r\n    *(undefined4 *)(&g_JustCommandTotal + iVar3) = 0;\r\n    g_MatchWinner = 0;\r\n    *(undefined2 *)(&g_MatchSide + iVar1) = 0xffff;\r\n    *(undefined2 *)(&DAT_8005fc1a + iVar1) = 0;\r\n    *(undefined2 *)(iVar1 + -0x7ffa03e4) = 0;\r\n    *(undefined2 *)(iVar1 + -0x7ffa03e2) = 0;\r\n    *(undefined2 *)(&DAT_8005fc2e + iVar1) = 0;\r\n    *(undefined2 *)(&DAT_8005fc30 + iVar1) = 0;\r\n    (&DAT_8005fc32)[iVar1] = 0;\r\n    (&DAT_8005fc33)[iVar1] = 2;\r\n    *(undefined2 *)(&DAT_8005fc36 + iVar1) = 0;\r\n    *(undefined2 *)(iVar1 + -0x7ffa03cc) = 0;\r\n    *(undefined2 *)(&DAT_8005fc38 + iVar1) = 0;\r\n    *(undefined2 *)(iVar1 + -0x7ffa03c6) = 0;\r\n    *(undefined1 *)(iVar1 + -0x7ffa03c0) = 0;\r\n    *(undefined1 *)(iVar1 + -0x7ffa03bf) = 0;\r\n    *(undefined1 *)(iVar1 + -0x7ffa03be) = 0;\r\n    (&DAT_8005fc44)[iVar1] = 0;\r\n    *(undefined1 *)(iVar1 + -0x7ffa03bb) = 0;\r\n    (&DAT_8005fc46)[iVar1] = 0;\r\n    *(undefined1 *)(iVar1 + -0x7ffa03b9) = 0xff;\r\n    *(undefined1 *)(iVar1 + -0x7ffa03b8) = 0;\r\n    *(undefined2 *)(&DAT_8005fc3e + iVar1) = 0;\r\n    *(undefined1 *)(iVar1 + -0x7ffa03b7) = 0;\r\n    puVar2 = (undefined1 *)(iVar1 + -0x7ffa03df);\r\n    do {\r\n      *puVar2 = 0;\r\n      uVar4 = uVar4 + 1;\r\n      puVar2 = (undefined1 *)(iVar1 + -0x7ffa03df) + uVar4;\r\n    } while (uVar4 < 3);\r\n    uVar4 = 0;\r\n    puVar2 = (undefined1 *)(iVar1 + -0x7ffa03dc);\r\n    do {\r\n      *puVar2 = 0;\r\n      uVar4 = uVar4 + 1;\r\n      puVar2 = (undefined1 *)(iVar1 + -0x7ffa03dc) + uVar4;\r\n    } while (uVar4 < 6);\r\n    uVar4 = 0;\r\n    puVar2 = (undefined1 *)(iVar1 + -0x7ffa03d6);\r\n    do {\r\n      *puVar2 = 0;\r\n      uVar4 = uVar4 + 1;\r\n      puVar2 = (undefined1 *)(iVar1 + -0x7ffa03d6) + uVar4;\r\n    } while (uVar4 < 4);\r\n    iVar5 = iVar6;\r\n  } while (iVar6 < 2);\r\n  Command_SelectNext();\r\n  func_0x80012084();\r\n  _DAT_8005e2f2 = 0xffff;\r\n  _DAT_8005e316 = 0xffff;\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x8009D7B8",
+          "result": {
+            "function": {
+              "name": "VsMatch_Init",
+              "address": "8009d7b8"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n/* WARNING: Unknown calling convention -- yet parameter storage is locked */\r\n/* VsMatch_Init [Likely] @8009D7B8\r\n   State 18 entry: sets game type 2 (VS), clears 0x8005E6CC, sets reverb (3, 0x7F, 0x7F), clears the\r\n   XA wait flag, match-started and retry flags and the phase/step, and switches to state 19\r\n   (VsMatch_Update).\r\n   Evidence: State table entry 18 -> 8009D7B8 (brief). Stores g_GameType = 2 and g_GlobalState =\r\n   0x13 (8009D7B8-8009D820). */\r\n\r\nvoid VsMatch_Init(void)\r\n\r\n{\r\n  _g_GameType = 2;\r\n  _g_UnknownE6CC = 0;\r\n  func_0x8002d494(3,0x7f,0x7f);\r\n  _g_XaWaitStart = 0;\r\n  g_MatchMusicStarted = 0;\r\n  g_RetryRequested = 0;\r\n  _g_FlowPhase = 0;\r\n  _g_FlowStep = 0;\r\n  _g_GlobalState = 0x13;\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x8009E8AC",
+          "result": {
+            "function": {
+              "name": "Practice_Init",
+              "address": "8009e8ac"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n/* WARNING: Unknown calling convention -- yet parameter storage is locked */\r\n/* Practice_Init [Likely] @8009E8AC\r\n   State 22 entry: sets game type 3 (Practice; also used by the CE Debug Practice route), clears\r\n   0x8005E6CC, reverb (3, 0x7F, 0x7F), clears the XA wait, match-started, retry and announcer-played\r\n   (0x801CC508) flags and the phases, and switches to state 23 (Practice_Update).\r\n   Evidence: State table entry 22 -> 8009E8AC (brief). Stores g_GameType = 3 and g_GlobalState =\r\n   0x17 (8009E8AC-8009E91C). */\r\n\r\nvoid Practice_Init(void)\r\n\r\n{\r\n  _g_GameType = 3;\r\n  _g_UnknownE6CC = 0;\r\n  func_0x8002d494(3,0x7f,0x7f);\r\n  _g_XaWaitStart = 0;\r\n  g_MatchMusicStarted = 0;\r\n  g_RetryRequested = 0;\r\n  g_PracticeCommentPlayed = 0;\r\n  _g_FlowPhase = 0;\r\n  _g_FlowStep = 0;\r\n  _g_GlobalState = 0x17;\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x80099280",
+          "result": {
+            "function": {
+              "name": "Command_SelectNext",
+              "address": "80099280"
+            },
+            "code": "\r\n/* WARNING: Removing unreachable block (ram,0x80099514) */\r\n/* WARNING: Removing unreachable block (ram,0x800995a4) */\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n/* WARNING: Unknown calling convention -- yet parameter storage is locked */\r\n/* Command_SelectNext [Likely] @80099280\r\n   For each side (Practice: active side only) chooses the next command: 0 when the side is off\r\n   (+0x20, early measures with 0x8005FC06, or not its turn); for turn 3 (both) from level table\r\n   0x8004ED8C or pair table 0x8009EC98; for its own turn from 0x8009ECBE (forced index) or a level\r\n   band chosen by the measure counter 0x8005FB48 with 'used' flags at +0x09/+0x0C/+0x12 (candidates\r\n   0x8004ED94/9C/A4). Then stores the first mask (+0x04, previous to +0x06), the length (+0x08),\r\n   clears the CPU variant (+0x31) and calls FUN_80011700((s8)0x8005FBF5).\r\n   Evidence: Writes the command id 0x8005FC1A (+side*0x32), read as the current command 'cid' in\r\n   notes/frida_port_research/input_validation.py, and resolves it through 0x8004EDCC (id < 50) /\r\n   0x8004F00C (id >= 50) indexed by character*32 + mode*8 (same script). Counts the zero-terminated\r\n   u16 mask list into +0x08. Called from Match_UpdateFrame and Match_ResetState. */\r\n\r\nvoid Command_SelectNext(void)\r\n\r\n{\r\n  byte bVar1;\r\n  ushort uVar2;\r\n  short sVar3;\r\n  bool bVar4;\r\n  int iVar5;\r\n  short sVar6;\r\n  byte *pbVar7;\r\n  int iVar8;\r\n  char *pcVar9;\r\n  short *psVar10;\r\n  char cVar11;\r\n  int iVar12;\r\n  int iVar13;\r\n  \r\n  sVar6 = _g_SectionBeatsLeft;\r\n  iVar13 = 0;\r\n  bVar4 = _g_SectionBeatsLeft < 4;\r\n  do {\r\n    if ((_g_GameType != 3) || (iVar13 == g_ActiveSide)) {\r\n      iVar5 = iVar13 * 0x32;\r\n      if (*(short *)(&DAT_8005fc38 + iVar5) == 0) {\r\n        if (((bVar4) || (g_SectionTurn == 0)) && (g_CommandsStarted != '\\0')) {\r\n          *(undefined2 *)(&DAT_8005fc1a + iVar5) = 0;\r\n        }\r\n        else if (g_SectionTurn == 3) {\r\n          iVar8 = (int)*(short *)(&DAT_8005fc30 + iVar5);\r\n          if ((iVar8 == 0) || (0x2a < iVar8)) {\r\n            pbVar7 = &g_CmdByLevel + *(ushort *)(iVar5 + -0x7ffa03cc);\r\n          }\r\n          else {\r\n            pbVar7 = &Cmd_BothTurnPairTable + ((byte)(&DAT_8005fc32)[iVar5] ^ 1) + iVar8 * 2;\r\n          }\r\n          *(ushort *)(&DAT_8005fc1a + iVar5) = (ushort)*pbVar7;\r\n        }\r\n        else if (iVar13 + 1U == (uint)g_SectionTurn) {\r\n          iVar8 = (int)*(short *)(&DAT_8005fc30 + iVar5);\r\n          if (((iVar8 == 0) || (0x50 < iVar8)) ||\r\n             (bVar1 = Cmd_OwnTurnForcedTable[iVar8],\r\n             *(ushort *)(&DAT_8005fc1a + iVar5) = (ushort)bVar1, bVar1 == 0)) {\r\n            if (sVar6 < 6) {\r\nLAB_80099460:\r\n              iVar8 = 0;\r\n            }\r\n            else if (sVar6 < 10) {\r\n              iVar8 = 1;\r\n            }\r\n            else {\r\n              if (sVar6 < 0xe) goto LAB_80099460;\r\n              iVar8 = (uint)(sVar6 < 0x12) << 1;\r\n            }\r\n            if (iVar8 == 0) {\r\n              iVar12 = (int)(uint)*(ushort *)(iVar5 + -0x7ffa03cc) >> 1;\r\n              iVar8 = iVar12;\r\n              if (*(char *)(iVar5 + -0x7ffa03df + (2 - iVar12)) != '\\0') {\r\n                pcVar9 = (char *)(((iVar5 + -0x7ffa03df) - iVar12) + 2);\r\n                do {\r\n                  iVar8 = iVar8 + -1;\r\n                  pcVar9 = pcVar9 + 1;\r\n                  if (iVar8 < 0) goto LAB_800994e8;\r\n                } while (*pcVar9 != '\\0');\r\n              }\r\n              if (iVar8 < 0) {\r\nLAB_800994e8:\r\n                iVar8 = iVar12;\r\n              }\r\n              pbVar7 = (byte *)(-0x7ffb126a - iVar8);\r\n            }\r\n            else if (iVar8 == 1) {\r\n              iVar12 = (int)((uint)*(ushort *)(iVar5 + -0x7ffa03cc) * 5) >> 2;\r\n              iVar8 = iVar12;\r\n              if (*(char *)(iVar5 + -0x7ffa03dc + (5 - iVar12)) != '\\0') {\r\n                pcVar9 = (char *)(((iVar5 + -0x7ffa03dc) - iVar12) + 5);\r\n                do {\r\n                  iVar8 = iVar8 + -1;\r\n                  pcVar9 = pcVar9 + 1;\r\n                  if (iVar8 < 0) goto LAB_80099578;\r\n                } while (*pcVar9 != '\\0');\r\n              }\r\n              if (iVar8 < 0) {\r\nLAB_80099578:\r\n                iVar8 = iVar12;\r\n              }\r\n              pbVar7 = (byte *)(-0x7ffb125f - iVar8);\r\n            }\r\n            else {\r\n              iVar12 = (int)((uint)*(ushort *)(iVar5 + -0x7ffa03cc) * 3) >> 2;\r\n              iVar8 = iVar12;\r\n              if (*(char *)(iVar5 + -0x7ffa03d6 + (3 - iVar12)) != '\\0') {\r\n                pcVar9 = (char *)(((iVar5 + -0x7ffa03d6) - iVar12) + 3);\r\n                do {\r\n                  iVar8 = iVar8 + -1;\r\n                  pcVar9 = pcVar9 + 1;\r\n                  if (iVar8 < 0) goto LAB_80099604;\r\n                } while (*pcVar9 != '\\0');\r\n              }\r\n              if (iVar8 < 0) {\r\nLAB_80099604:\r\n                iVar8 = iVar12;\r\n              }\r\n              pbVar7 = (byte *)(-0x7ffb1259 - iVar8);\r\n            }\r\n            *(ushort *)(&DAT_8005fc1a + iVar5) = (ushort)*pbVar7;\r\n          }\r\n        }\r\n        else {\r\n          *(undefined2 *)(&DAT_8005fc1a + iVar5) = 0;\r\n        }\r\n      }\r\n      else {\r\n        *(undefined2 *)(&DAT_8005fc1a + iVar5) = 0;\r\n      }\r\n      uVar2 = *(ushort *)(&DAT_8005fc1a + iVar5);\r\n      *(undefined2 *)(iVar5 + -0x7ffa03e2) = *(undefined2 *)(iVar5 + -0x7ffa03e4);\r\n      if (uVar2 < 0x32) {\r\n        psVar10 = *(short **)\r\n                   ((uint)*(ushort *)(&DAT_8005fc1a + iVar5) * 4 +\r\n                   *(int *)(&g_CommandTableShort +\r\n                           iVar13 * 4 + (uint)(byte)(&g_PlayerCommandMode)[iVar13] * 8 +\r\n                           (uint)*(byte *)(*(int *)(&g_Actors + iVar13 * 8) + 4) * 0x20));\r\n      }\r\n      else {\r\n        psVar10 = *(short **)\r\n                   ((uint)*(ushort *)(&DAT_8005fc1a + iVar5) * 4 +\r\n                    *(int *)(&g_CommandTableLong +\r\n                            iVar13 * 4 + (uint)(byte)(&g_PlayerCommandMode)[iVar13] * 8 +\r\n                            (uint)*(byte *)(*(int *)(&g_Actors + iVar13 * 8) + 4) * 0x20) + -200);\r\n      }\r\n      *(short *)(iVar5 + -0x7ffa03e4) = *psVar10;\r\n      cVar11 = '\\0';\r\n      sVar3 = *psVar10;\r\n      while (sVar3 != 0) {\r\n        psVar10 = psVar10 + 1;\r\n        cVar11 = cVar11 + '\\x01';\r\n        sVar3 = *psVar10;\r\n      }\r\n      *(char *)(iVar5 + -0x7ffa03e0) = cVar11;\r\n      *(undefined1 *)(iVar5 + -0x7ffa03b7) = 0;\r\n    }\r\n    iVar13 = iVar13 + 1;\r\n    if (1 < iVar13) {\r\n      func_0x80011700((int)g_ChartParamF5);\r\n      return;\r\n    }\r\n  } while( true );\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        },
+        {
+          "requested": "0x80096E04",
+          "result": {
+            "function": {
+              "name": "GameFlow_Update",
+              "address": "80096e04"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n/* WARNING: Unknown calling convention -- yet parameter storage is locked */\r\n/* GameFlow_Update [Confirmed] @80096E04\r\n   Per-frame update of the 1P game flow: XA/voice/frame housekeeping and the loop-sound envelope,\r\n   then phase 0 setup (Match_Prepare), 1 play (Match_Update -> Match_UpdateFrame) or 2 finish.\r\n   During play it handles the completed-save stage skip (hold L2 + START = win), the second player\r\n   pressing START (challenger banner 'SECOND SHAKER' with a darkening full-screen tile for 0x60\r\n   frames, then finish -> VS), opening the pause menu, and START skipping the result display in\r\n   sub-states 6/7.\r\n   Evidence: State-15 entry of the exe state table 0x8004F778 (brief;\r\n   notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'state 15 = 80096E04 game-flow update'). Switch on 0x8005E7B8\r\n   at 80096E54 dispatches Match_Prepare / Match_Update / GameFlow_FinishMatch. */\r\n\r\nvoid GameFlow_Update(void)\r\n\r\n{\r\n  uint *puVar1;\r\n  uint uVar2;\r\n  uint *puVar3;\r\n  undefined1 uVar4;\r\n  int iVar5;\r\n  \r\n  func_0x80035aa8(_g_XaWaitStart);\r\n  func_0x8002cfcc();\r\n  func_0x8002c7f0();\r\n  LoopSfx_UpdateFade();\r\n  if (_g_FlowPhase != 1) {\r\n    if (1 < _g_FlowPhase) {\r\n      if (_g_FlowPhase != 2) {\r\n        return;\r\n      }\r\n      GameFlow_FinishMatch();\r\n      return;\r\n    }\r\n    if (_g_FlowPhase != 0) {\r\n      return;\r\n    }\r\n    Match_Prepare();\r\n    return;\r\n  }\r\n  Match_Update();\r\n  puVar1 = _g_PrimNext;\r\n  if (g_StageSkipEnabled == '\\0') {\r\nLAB_80096f50:\r\n    if (g_ChallengerFlag != '\\0') goto LAB_80096f60;\r\n    if (3 < _g_FlowStep) goto LAB_80097228;\r\n    if (((g_PauseActive == '\\0') && (*_g_StageObject != '\\v')) &&\r\n       ((*(ushort *)(&DAT_8005fd62 + ((int)((g_ActiveSide ^ 1) << 0x18) >> 0x15)) & 0x800) != 0)) {\r\n      g_ChallengerFlag = '\\x01';\r\n      func_0x80035a80(0x43);\r\n    }\r\n  }\r\n  else {\r\n    if (g_ChallengerFlag == '\\0') {\r\n      if ((((g_PauseActive == '\\0') && (_g_FlowStep < 4)) &&\r\n          ((*(ushort *)(&g_Pad + (char)g_ActiveSide * 8) & 1) != 0)) &&\r\n         ((*(ushort *)(&DAT_8005fd62 + (char)g_ActiveSide * 8) & 0x800) != 0)) {\r\n        _g_FlowPhase = 2;\r\n        g_MatchWinner = g_ActiveSide + 1;\r\n        g_RouteBranchFlagA = 1;\r\n        return;\r\n      }\r\n      goto LAB_80096f50;\r\n    }\r\nLAB_80096f60:\r\n    iVar5 = (g_ChallengerFlag * 0xff) / 0x5a;\r\n    if (0xff < iVar5) {\r\n      iVar5 = 0xff;\r\n    }\r\n    puVar3 = _g_PrimNext + 2;\r\n    _g_PrimNext = _g_PrimNext + 6;\r\n    func_0x8004af6c(puVar1,1,1,0x40);\r\n    func_0x8004aeec(puVar3);\r\n    func_0x8004ad9c(puVar3,1);\r\n    *(undefined2 *)(puVar1 + 5) = 0x200;\r\n    uVar4 = (undefined1)iVar5;\r\n    *(undefined1 *)((int)puVar1 + 0xe) = uVar4;\r\n    *(undefined1 *)((int)puVar1 + 0xd) = uVar4;\r\n    *(undefined1 *)(puVar1 + 3) = uVar4;\r\n    iVar5 = _g_OrderingTableTop;\r\n    *(undefined2 *)((int)puVar1 + 0x16) = 0xf0;\r\n    uVar2 = *puVar3;\r\n    *(undefined2 *)(puVar1 + 4) = 0;\r\n    *(undefined2 *)((int)puVar1 + 0x12) = 0;\r\n    *puVar3 = uVar2 & 0xff000000 | *(uint *)(iVar5 + 4) & 0xffffff;\r\n    *(uint *)(iVar5 + 4) = *(uint *)(iVar5 + 4) & 0xff000000 | (uint)puVar3 & 0xffffff;\r\n    *puVar1 = *puVar1 & 0xff000000 | (uint)puVar3 & 0xffffff;\r\n    *(uint *)(iVar5 + 4) = *(uint *)(iVar5 + 4) & 0xff000000 | (uint)puVar1 & 0xffffff;\r\n    iVar5 = *(short *)(&g_SinTable + ((g_ChallengerFlag * 0x800) / 0x5a & 0xfffU) * 2) * 0xc0;\r\n    if (iVar5 < 0) {\r\n      iVar5 = iVar5 + 0xfff;\r\n    }\r\n    uVar2 = iVar5 >> 0xc;\r\n    if (0x80 < (int)uVar2) {\r\n      uVar2 = 0x80;\r\n    }\r\n    iVar5 = func_0x8001fd40(*(undefined4 *)\r\n                             (*(int *)(&g_ChallengerTextSets + (uint)g_TextSetIndex * 4) + 4),1);\r\n    uVar2 = uVar2 & 0xff;\r\n    func_0x8001f970(uVar2,uVar2,uVar2,(0x200 - iVar5) * 0x8000 >> 0x10,100,0x10,2,1,\r\n                    *(undefined4 *)(*(int *)(&g_ChallengerTextSets + (uint)g_TextSetIndex * 4) + 4))\r\n    ;\r\n    g_ChallengerFlag = g_ChallengerFlag + g_FrameStep;\r\n    if ('_' < g_ChallengerFlag) {\r\n      _g_FlowPhase = 2;\r\n    }\r\n  }\r\n  if ((_g_FlowStep < 4) && (g_ChallengerFlag == '\\0')) {\r\n    Pause_CheckOpen();\r\n  }\r\nLAB_80097228:\r\n  if ((((_g_FlowStep == 6) && (1 < _g_FlowSubStep)) || (_g_FlowStep == 7)) &&\r\n     ((*(ushort *)(&DAT_8005fd62 + (char)g_ActiveSide * 8) & 0x800) != 0)) {\r\n    _g_FlowPhase = 2;\r\n  }\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        }
+      ],
+      "memory": [
+        {
+          "address": "8009ec70",
+          "length": 40,
+          "hex": "10 0d 0f 11 ff ff 0d ff 10 0c ff 0f 11 ff 0e ff 02 03 08 00 00 01 00 00 04 05 0a 01 00 01 00 00 09 0a 0d 01 01 02 00 00",
+          "ascii": "........................................",
+          "gaps": []
+        }
+      ],
+      "cpu_xrefs": {
+        "items": [
+          {
+            "from": "8009b0bc",
+            "type": "READ",
+            "from_function": {
+              "name": "Match_UpdateFrame",
+              "address": "8009a058"
+            }
+          },
+          {
+            "from": "8009b178",
+            "type": "READ",
+            "from_function": {
+              "name": "Match_UpdateFrame",
+              "address": "8009a058"
+            }
+          },
+          {
+            "from": "8009b1cc",
+            "type": "READ",
+            "from_function": {
+              "name": "Match_UpdateFrame",
+              "address": "8009a058"
+            }
+          },
+          {
+            "from": "8009b26c",
+            "type": "READ",
+            "from_function": {
+              "name": "Match_UpdateFrame",
+              "address": "8009a058"
+            }
+          },
+          {
+            "from": "80099e70",
+            "type": "READ",
+            "from_function": {
+              "name": "Cpu_AdvanceCommandInput",
+              "address": "80099dc0"
+            }
+          },
+          {
+            "from": "80096c20",
+            "type": "READ",
+            "from_function": {
+              "name": "GameFlow_FinishMatch",
+              "address": "80096a94"
+            }
+          },
+          {
+            "from": "80096c2c",
+            "type": "WRITE",
+            "from_function": {
+              "name": "GameFlow_FinishMatch",
+              "address": "80096a94"
+            }
+          }
+        ],
+        "offset": 0,
+        "limit": 100,
+        "total": 7,
+        "has_more": false
+      },
+      "finish_instructions": {
+        "items": [
+          {
+            "address": "80096bd4",
+            "bytes": "04004310",
+            "instruction": "beq v0,v1,0x80096be8",
+            "comment": null
+          },
+          {
+            "address": "80096bd8",
+            "bytes": "f4ff4224",
+            "instruction": "_addiu v0,v0,-0xc",
+            "comment": null
+          },
+          {
+            "address": "80096bdc",
+            "bytes": "fb004230",
+            "instruction": "andi v0,v0,0xfb",
+            "comment": null
+          },
+          {
+            "address": "80096be0",
+            "bytes": "0e004014",
+            "instruction": "bne v0,zero,0x80096c1c",
+            "comment": null
+          },
+          {
+            "address": "80096be4",
+            "bytes": "0580023c",
+            "instruction": "_lui v0,0x8005",
+            "comment": null
+          },
+          {
+            "address": "80096be8",
+            "bytes": "335a020c",
+            "instruction": "jal 0x800968cc",
+            "comment": null
+          },
+          {
+            "address": "80096bec",
+            "bytes": "00000000",
+            "instruction": "_nop",
+            "comment": null
+          },
+          {
+            "address": "80096bf0",
+            "bytes": "0580023c",
+            "instruction": "lui v0,0x8005",
+            "comment": null
+          },
+          {
+            "address": "80096bf4",
+            "bytes": "b4e74234",
+            "instruction": "ori v0,v0,0xe7b4",
+            "comment": null
+          },
+          {
+            "address": "80096bf8",
+            "bytes": "20000324",
+            "instruction": "li v1,0x20",
+            "comment": null
+          },
+          {
+            "address": "80096bfc",
+            "bytes": "000043ac",
+            "instruction": "sw v1,0x0(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096c00",
+            "bytes": "21000324",
+            "instruction": "li v1,0x21",
+            "comment": null
+          },
+          {
+            "address": "80096c04",
+            "bytes": "8c2243ac",
+            "instruction": "sw v1,0x228c(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096c08",
+            "bytes": "03000324",
+            "instruction": "li v1,0x3",
+            "comment": null
+          },
+          {
+            "address": "80096c0c",
+            "bytes": "942243a0",
+            "instruction": "sb v1,0x2294(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096c10",
+            "bytes": "1a000324",
+            "instruction": "li v1,0x1a",
+            "comment": null
+          },
+          {
+            "address": "80096c14",
+            "bytes": "cbff0010",
+            "instruction": "b 0x80096b44",
+            "comment": null
+          },
+          {
+            "address": "80096c18",
+            "bytes": "902243ac",
+            "instruction": "_sw v1,0x2290(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096c1c",
+            "bytes": "51fb4234",
+            "instruction": "ori v0,v0,0xfb51",
+            "comment": null
+          },
+          {
+            "address": "80096c20",
+            "bytes": "00004390",
+            "instruction": "lbu v1,0x0(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096c24",
+            "bytes": "00000000",
+            "instruction": "nop",
+            "comment": null
+          },
+          {
+            "address": "80096c28",
+            "bytes": "0a006324",
+            "instruction": "addiu v1,v1,0xa",
+            "comment": null
+          },
+          {
+            "address": "80096c2c",
+            "bytes": "000043a0",
+            "instruction": "sb v1,0x0(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096c30",
+            "bytes": "10004390",
+            "instruction": "lbu v1,0x10(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096c34",
+            "bytes": "00000000",
+            "instruction": "nop",
+            "comment": null
+          },
+          {
+            "address": "80096c38",
+            "bytes": "01006324",
+            "instruction": "addiu v1,v1,0x1",
+            "comment": null
+          },
+          {
+            "address": "80096c3c",
+            "bytes": "100043a0",
+            "instruction": "sb v1,0x10(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096c40",
+            "bytes": "0980033c",
+            "instruction": "lui v1,0x8009",
+            "comment": null
+          },
+          {
+            "address": "80096c44",
+            "bytes": "80ec6334",
+            "instruction": "ori v1,v1,0xec80",
+            "comment": null
+          },
+          {
+            "address": "80096c48",
+            "bytes": "7cfc8590",
+            "instruction": "lbu a1,-0x384(a0)",
+            "comment": null
+          },
+          {
+            "address": "80096c4c",
+            "bytes": "00006290",
+            "instruction": "lbu v0,0x0(v1)",
+            "comment": null
+          },
+          {
+            "address": "80096c50",
+            "bytes": "00000000",
+            "instruction": "nop",
+            "comment": null
+          },
+          {
+            "address": "80096c54",
+            "bytes": "22004510",
+            "instruction": "beq v0,a1,0x80096ce0",
+            "comment": null
+          },
+          {
+            "address": "80096c58",
+            "bytes": "00000000",
+            "instruction": "_nop",
+            "comment": null
+          },
+          {
+            "address": "80096c5c",
+            "bytes": "08006690",
+            "instruction": "lbu a2,0x8(v1)",
+            "comment": null
+          },
+          {
+            "address": "80096c60",
+            "bytes": "00000000",
+            "instruction": "nop",
+            "comment": null
+          },
+          {
+            "address": "80096c64",
+            "bytes": "1f00c510",
+            "instruction": "beq a2,a1,0x80096ce4",
+            "comment": null
+          },
+          {
+            "address": "80096c68",
+            "bytes": "08006224",
+            "instruction": "_addiu v0,v1,0x8",
+            "comment": null
+          },
+          {
+            "address": "80096c6c",
+            "bytes": "08004290",
+            "instruction": "lbu v0,0x8(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096c70",
+            "bytes": "00000000",
+            "instruction": "nop",
+            "comment": null
+          },
+          {
+            "address": "80096c74",
+            "bytes": "2f004510",
+            "instruction": "beq v0,a1,0x80096d34",
+            "comment": null
+          },
+          {
+            "address": "80096c78",
+            "bytes": "00000000",
+            "instruction": "_nop",
+            "comment": null
+          },
+          {
+            "address": "80096c7c",
+            "bytes": "0100a524",
+            "instruction": "addiu a1,a1,0x1",
+            "comment": null
+          },
+          {
+            "address": "80096c80",
+            "bytes": "7cfc85a0",
+            "instruction": "sb a1,-0x384(a0)",
+            "comment": null
+          },
+          {
+            "address": "80096c84",
+            "bytes": "7cfc8590",
+            "instruction": "lbu a1,-0x384(a0)",
+            "comment": null
+          },
+          {
+            "address": "80096c88",
+            "bytes": "0680023c",
+            "instruction": "lui v0,0x8006",
+            "comment": null
+          },
+          {
+            "address": "80096c8c",
+            "bytes": "09000324",
+            "instruction": "li v1,0x9",
+            "comment": null
+          },
+          {
+            "address": "80096c90",
+            "bytes": "2e00a314",
+            "instruction": "bne a1,v1,0x80096d4c",
+            "comment": null
+          },
+          {
+            "address": "80096c94",
+            "bytes": "78fb4224",
+            "instruction": "_addiu v0,v0,-0x488",
+            "comment": null
+          },
+          {
+            "address": "80096c98",
+            "bytes": "0680033c",
+            "instruction": "lui v1,0x8006",
+            "comment": null
+          },
+          {
+            "address": "80096c9c",
+            "bytes": "50fb6690",
+            "instruction": "lbu a2,-0x4b0(v1)",
+            "comment": null
+          },
+          {
+            "address": "80096ca0",
+            "bytes": "0580033c",
+            "instruction": "lui v1,0x8005",
+            "comment": null
+          },
+          {
+            "address": "80096ca4",
+            "bytes": "21206600",
+            "instruction": "addu a0,v1,a2",
+            "comment": null
+          },
+          {
+            "address": "80096ca8",
+            "bytes": "81f68490",
+            "instruction": "lbu a0,-0x97f(a0)",
+            "comment": null
+          },
+          {
+            "address": "80096cac",
+            "bytes": "00000000",
+            "instruction": "nop",
+            "comment": null
+          },
+          {
+            "address": "80096cb0",
+            "bytes": "26008010",
+            "instruction": "beq a0,zero,0x80096d4c",
+            "comment": null
+          },
+          {
+            "address": "80096cb4",
+            "bytes": "0a80043c",
+            "instruction": "_lui a0,0x800a",
+            "comment": null
+          },
+          {
+            "address": "80096cb8",
+            "bytes": "21208600",
+            "instruction": "addu a0,a0,a2",
+            "comment": null
+          },
+          {
+            "address": "80096cbc",
+            "bytes": "70ec8490",
+            "instruction": "lbu a0,-0x1390(a0)",
+            "comment": null
+          },
+          {
+            "address": "80096cc0",
+            "bytes": "00000000",
+            "instruction": "nop",
+            "comment": null
+          },
+          {
+            "address": "80096cc4",
+            "bytes": "21186400",
+            "instruction": "addu v1,v1,a0",
+            "comment": null
+          },
+          {
+            "address": "80096cc8",
+            "bytes": "5df66390",
+            "instruction": "lbu v1,-0x9a3(v1)",
+            "comment": null
+          },
+          {
+            "address": "80096ccc",
+            "bytes": "00000000",
+            "instruction": "nop",
+            "comment": null
+          },
+          {
+            "address": "80096cd0",
+            "bytes": "1e006014",
+            "instruction": "bne v1,zero,0x80096d4c",
+            "comment": null
+          },
+          {
+            "address": "80096cd4",
+            "bytes": "02000324",
+            "instruction": "_li v1,0x2",
+            "comment": null
+          },
+          {
+            "address": "80096cd8",
+            "bytes": "9aff0010",
+            "instruction": "b 0x80096b44",
+            "comment": null
+          },
+          {
+            "address": "80096cdc",
+            "bytes": "090043a0",
+            "instruction": "_sb v1,0x9(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096ce0",
+            "bytes": "25106000",
+            "instruction": "or v0,v1,zero",
+            "comment": null
+          },
+          {
+            "address": "80096ce4",
+            "bytes": "0580033c",
+            "instruction": "lui v1,0x8005",
+            "comment": null
+          },
+          {
+            "address": "80096ce8",
+            "bytes": "4efb6334",
+            "instruction": "ori v1,v1,0xfb4e",
+            "comment": null
+          },
+          {
+            "address": "80096cec",
+            "bytes": "03004590",
+            "instruction": "lbu a1,0x3(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096cf0",
+            "bytes": "8a006680",
+            "instruction": "lb a2,0x8a(v1)",
+            "comment": null
+          },
+          {
+            "address": "80096cf4",
+            "bytes": "00000000",
+            "instruction": "nop",
+            "comment": null
+          },
+          {
+            "address": "80096cf8",
+            "bytes": "1000c014",
+            "instruction": "bne a2,zero,0x80096d3c",
+            "comment": null
+          },
+          {
+            "address": "80096cfc",
+            "bytes": "2128a300",
+            "instruction": "_addu a1,a1,v1",
+            "comment": null
+          },
+          {
+            "address": "80096d00",
+            "bytes": "70006380",
+            "instruction": "lb v1,0x70(v1)",
+            "comment": null
+          },
+          {
+            "address": "80096d04",
+            "bytes": "00000000",
+            "instruction": "nop",
+            "comment": null
+          },
+          {
+            "address": "80096d08",
+            "bytes": "0c006010",
+            "instruction": "beq v1,zero,0x80096d3c",
+            "comment": null
+          },
+          {
+            "address": "80096d0c",
+            "bytes": "00000000",
+            "instruction": "_nop",
+            "comment": null
+          },
+          {
+            "address": "80096d10",
+            "bytes": "01004390",
+            "instruction": "lbu v1,0x1(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096d14",
+            "bytes": "04004280",
+            "instruction": "lb v0,0x4(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096d18",
+            "bytes": "7cfc83a0",
+            "instruction": "sb v1,-0x384(a0)",
+            "comment": null
+          },
+          {
+            "address": "80096d1c",
+            "bytes": "0000a2a0",
+            "instruction": "sb v0,0x0(a1)",
+            "comment": null
+          },
+          {
+            "address": "80096d20",
+            "bytes": "0580023c",
+            "instruction": "lui v0,0x8005",
+            "comment": null
+          },
+          {
+            "address": "80096d24",
+            "bytes": "d8fb4234",
+            "instruction": "ori v0,v0,0xfbd8",
+            "comment": null
+          },
+          {
+            "address": "80096d28",
+            "bytes": "000040a0",
+            "instruction": "sb zero,0x0(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096d2c",
+            "bytes": "d5ff0010",
+            "instruction": "b 0x80096c84",
+            "comment": null
+          },
+          {
+            "address": "80096d30",
+            "bytes": "e6ff40a0",
+            "instruction": "_sb zero,-0x1a(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096d34",
+            "bytes": "ebff0010",
+            "instruction": "b 0x80096ce4",
+            "comment": null
+          },
+          {
+            "address": "80096d38",
+            "bytes": "10006224",
+            "instruction": "_addiu v0,v1,0x10",
+            "comment": null
+          },
+          {
+            "address": "80096d3c",
+            "bytes": "02004390",
+            "instruction": "lbu v1,0x2(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096d40",
+            "bytes": "05004280",
+            "instruction": "lb v0,0x5(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096d44",
+            "bytes": "f5ff0010",
+            "instruction": "b 0x80096d1c",
+            "comment": null
+          },
+          {
+            "address": "80096d48",
+            "bytes": "7cfc83a0",
+            "instruction": "_sb v1,-0x384(a0)",
+            "comment": null
+          },
+          {
+            "address": "80096d4c",
+            "bytes": "21104500",
+            "instruction": "addu v0,v0,a1",
+            "comment": null
+          },
+          {
+            "address": "80096d50",
+            "bytes": "01000324",
+            "instruction": "li v1,0x1",
+            "comment": null
+          },
+          {
+            "address": "80096d54",
+            "bytes": "7bff0010",
+            "instruction": "b 0x80096b44",
+            "comment": null
+          },
+          {
+            "address": "80096d58",
+            "bytes": "000043a0",
+            "instruction": "_sb v1,0x0(v0)",
+            "comment": null
+          },
+          {
+            "address": "80096d5c",
+            "bytes": "d6140282",
+            "instruction": "lb v0,0x14d6(s0)",
+            "comment": null
+          },
+          {
+            "address": "80096d60",
+            "bytes": "00000000",
+            "instruction": "nop",
+            "comment": null
+          }
+        ],
+        "offset": 80,
+        "limit": 100,
+        "total": 214,
+        "has_more": true
+      }
+    },
+    {
+      "path": "/CE Workspace/Title and Options",
+      "info": {
+        "name": "Title and Options",
+        "project_path": "/CE Workspace/Title and Options",
+        "executable_path": "unknown",
+        "executable_format": "unknown",
+        "language_id": "MIPS:LE:32:default",
+        "compiler_spec": "default",
+        "processor": "MIPS",
+        "endian": "little",
+        "pointer_size": 4,
+        "image_base": "8008f6c0",
+        "min_address": "8008f6c0",
+        "max_address": "8009dea8",
+        "memory_size": 59369,
+        "function_count": 86,
+        "external_function_count": 0,
+        "entry_points": [],
+        "md5": "unknown",
+        "sha256": "unknown"
+      },
+      "functions": [
+        {
+          "requested": "0x8009996C",
+          "result": {
+            "function": {
+              "name": "FUN_8009996c",
+              "address": "8009996c"
+            },
+            "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nvoid FUN_8009996c(void)\r\n\r\n{\r\n  bool bVar1;\r\n  undefined2 uVar2;\r\n  uint *puVar3;\r\n  uint uVar4;\r\n  short sVar5;\r\n  undefined2 uVar6;\r\n  undefined1 uVar7;\r\n  short *psVar8;\r\n  ushort uVar9;\r\n  int iVar10;\r\n  ushort uVar11;\r\n  ushort uVar12;\r\n  ushort uVar13;\r\n  uint *puVar14;\r\n  uint *puVar15;\r\n  uint *puVar16;\r\n  uint *puVar17;\r\n  short local_40 [2];\r\n  short local_3c;\r\n  short local_38;\r\n  short local_34;\r\n  short local_30;\r\n  \r\n  if (_DAT_80191c48 == 0) {\r\n    uVar13 = _DAT_8005fd62 & 0x4000;\r\n    uVar12 = _DAT_8005fd6a & 0x4000;\r\n    uVar11 = _DAT_8005fd60 & 0x4000;\r\n    uVar9 = _DAT_8005fd68 & 0x4000;\r\n    if ((ushort)((_DAT_8005fd62 & 0x1000) + (_DAT_8005fd6a & 0x1000)) == 0) {\r\n      if ((ushort)((_DAT_8005fd60 & 0x1000) + (_DAT_8005fd68 & 0x1000)) == 0) {\r\n        _DAT_80191cc8 = 0;\r\n      }\r\n      else {\r\n        _DAT_80191cc8 = _DAT_80191cc8 + 1;\r\n        if ((0x14 < _DAT_80191cc8) && ((_DAT_8005e7b8 & 7) == 0)) {\r\n          _DAT_8005e7bc = 0;\r\n          iVar10 = _DAT_80191c40 + -1;\r\n          if ((iVar10 == 1) && (_DAT_80191cc0 == 0)) {\r\n            iVar10 = _DAT_80191c40 + -2;\r\n          }\r\n          _DAT_80191c40 = iVar10;\r\n          if ((_DAT_80191c40 == 3) && (_DAT_80191c30 == 0)) {\r\n            _DAT_80191c40 = 2;\r\n          }\r\n          if (_DAT_80191c40 < 0) {\r\n            _DAT_80191c40 = 4;\r\n          }\r\n          func_0x8002d230(0x200,0xffffffff,0xffffffff,0xffffffff);\r\n        }\r\n      }\r\n    }\r\n    else {\r\n      _DAT_8005e7bc = 0;\r\n      iVar10 = _DAT_80191c40 + -1;\r\n      if ((iVar10 == 1) && (_DAT_80191cc0 == 0)) {\r\n        iVar10 = _DAT_80191c40 + -2;\r\n      }\r\n      _DAT_80191c40 = iVar10;\r\n      if ((_DAT_80191c40 == 3) && (_DAT_80191c30 == 0)) {\r\n        _DAT_80191c40 = 2;\r\n      }\r\n      if (_DAT_80191c40 < 0) {\r\n        _DAT_80191c40 = 4;\r\n      }\r\n      _DAT_8005e7b8 = 0;\r\n      _DAT_80191cc8 = 0;\r\n      func_0x8002d230(0x200,0xffffffff,0xffffffff,0xffffffff);\r\n    }\r\n    if ((ushort)(uVar13 + uVar12) == 0) {\r\n      if ((ushort)(uVar11 + uVar9) == 0) {\r\n        _DAT_80191ccc = 0;\r\n      }\r\n      else {\r\n        _DAT_80191ccc = _DAT_80191ccc + 1;\r\n        if ((0x14 < _DAT_80191ccc) && ((_DAT_8005e7b8 & 7) == 0)) {\r\n          _DAT_8005e7bc = 0;\r\n          iVar10 = _DAT_80191c40 + 1;\r\n          if ((iVar10 == 1) && (_DAT_80191cc0 == 0)) {\r\n            iVar10 = _DAT_80191c40 + 2;\r\n          }\r\n          _DAT_80191c40 = iVar10;\r\n          if ((_DAT_80191c40 == 3) && (_DAT_80191c30 == 0)) {\r\n            _DAT_80191c40 = 4;\r\n          }\r\n          if (4 < _DAT_80191c40) {\r\n            _DAT_80191c40 = 0;\r\n          }\r\n          func_0x8002d230(0x200,0xffffffff,0xffffffff,0xffffffff);\r\n        }\r\n      }\r\n    }\r\n    else {\r\n      _DAT_8005e7bc = 0;\r\n      iVar10 = _DAT_80191c40 + 1;\r\n      if ((iVar10 == 1) && (_DAT_80191cc0 == 0)) {\r\n        iVar10 = _DAT_80191c40 + 2;\r\n      }\r\n      _DAT_80191c40 = iVar10;\r\n      if ((_DAT_80191c40 == 3) && (_DAT_80191c30 == 0)) {\r\n        _DAT_80191c40 = 4;\r\n      }\r\n      if (4 < _DAT_80191c40) {\r\n        _DAT_80191c40 = 0;\r\n      }\r\n      _DAT_8005e7b8 = 0;\r\n      _DAT_80191ccc = 0;\r\n      func_0x8002d230(0x200,0xffffffff,0xffffffff,0xffffffff);\r\n    }\r\n    if ((_DAT_80191c40 == 1) && (_DAT_80191cc0 == 0)) {\r\n      _DAT_80191c40 = 0;\r\n    }\r\n    if ((_DAT_8005e7b4 == 7) && (_DAT_8008a350 == -1)) {\r\n      _DAT_80191c34 = 4;\r\n    }\r\n    if ((_DAT_8005fd62 & 0x840) == 0) {\r\n      if ((_DAT_8005fd6a & 0x840) == 0) {\r\n        if (_DAT_80191c34 * 0x3c <= _DAT_8005e7bc) {\r\n          _DAT_80191c48 = 1;\r\n          _DAT_80191c4c = 0;\r\n          func_0x80035a80(0x1e);\r\n        }\r\n        goto switchD_80099a78_default;\r\n      }\r\n      DAT_8005fbb8 = 1;\r\n    }\r\n    else {\r\n      DAT_8005fbb8 = 0;\r\n    }\r\n    _DAT_80191c4c = 1;\r\n    _DAT_80191c48 = 1;\r\n    _DAT_80191cd8 = func_0x8002d230(0x201,0xffffffff,0xffffffff,0xffffffff);\r\n    func_0x80035a80(0x1e);\r\n  }\r\n  else {\r\n    _DAT_80191c44 = _DAT_80191c44 + 0x19;\r\n    if (0xff < _DAT_80191c44) {\r\n      _DAT_80191c44 = 0xff;\r\n    }\r\n    if (((0xfe < _DAT_80191c44) && (_DAT_8008a350 == -1)) &&\r\n       (*(short *)(_DAT_80191cd8 * 8 + -0x7ff91118) == -1)) {\r\n      func_0x8002ce88((int)_DAT_80191cd0);\r\n      func_0x8002d574(0,0);\r\n      func_0x8002c9cc();\r\n      if (_DAT_80191c4c == 0) {\r\n        _DAT_8005e7b8 = 0;\r\n        _DAT_8005e7b4 = 0x21;\r\n        DAT_80060cc4 = 0;\r\n        _DAT_80060cc0 = 10;\r\n      }\r\n      else {\r\n        switch(_DAT_80191c40) {\r\n        case 0:\r\n          func_0x8001fe24();\r\n          _DAT_8005e7b4 = 0x21;\r\n          DAT_80060cc4 = 2;\r\n          _DAT_80060cc0 = 0xc;\r\n          _DAT_8005e6a4 = 1;\r\n          break;\r\n        case 1:\r\n          func_0x8001fef4();\r\n          _DAT_8005e7b4 = 0x21;\r\n          DAT_80060cc4 = 2;\r\n          _DAT_80060cc0 = 0x10;\r\n          _DAT_8005e6a4 = 2;\r\n          break;\r\n        case 2:\r\n          func_0x8001fef4();\r\n          _DAT_8005e7b4 = 0x21;\r\n          DAT_80060cc4 = 2;\r\n          _DAT_80060cc0 = 0xc;\r\n          _DAT_8005e6a4 = 3;\r\n          break;\r\n        case 3:\r\n          func_0x8001fef4();\r\n          _DAT_8005e7b4 = 0x21;\r\n          DAT_80060cc4 = 2;\r\n          _DAT_80060cc0 = 0xc;\r\n          _DAT_8005e6a4 = 4;\r\n          break;\r\n        case 4:\r\n          _DAT_8005e7b4 = 0x14;\r\n        }\r\n      }\r\n    }\r\n  }\r\nswitchD_80099a78_default:\r\n  puVar3 = _DAT_80052e10;\r\n  puVar17 = _DAT_80052e10 + 6;\r\n  _DAT_80052e10 = _DAT_80052e10 + 8;\r\n  func_0x8004ae4c(puVar3);\r\n  *(undefined1 *)(puVar3 + 1) = DAT_80191c44;\r\n  *(undefined1 *)((int)puVar3 + 5) = DAT_80191c44;\r\n  uVar7 = DAT_80191c44;\r\n  *(undefined2 *)(puVar3 + 4) = 0;\r\n  *(undefined2 *)(puVar3 + 2) = 0;\r\n  *(undefined2 *)(puVar3 + 5) = 0x200;\r\n  *(undefined2 *)(puVar3 + 3) = 0x200;\r\n  *(undefined2 *)((int)puVar3 + 0xe) = 0;\r\n  *(undefined2 *)((int)puVar3 + 10) = 0;\r\n  *(undefined2 *)((int)puVar3 + 0x16) = 0xf0;\r\n  *(undefined2 *)((int)puVar3 + 0x12) = 0xf0;\r\n  *(undefined1 *)((int)puVar3 + 6) = uVar7;\r\n  func_0x8004ad9c(puVar3,1);\r\n  func_0x8004af6c(puVar17,1,1,0x40);\r\n  puVar14 = _DAT_8006ee88;\r\n  puVar15 = _DAT_80052e10;\r\n  *puVar3 = *puVar3 & 0xff000000 | *_DAT_8006ee88 & 0xffffff;\r\n  puVar16 = _DAT_80052e10 + 2;\r\n  *puVar14 = *puVar14 & 0xff000000 | (uint)puVar3 & 0xffffff;\r\n  *puVar17 = *puVar17 & 0xff000000 | (uint)puVar3 & 0xffffff;\r\n  _DAT_80052e10 = _DAT_80052e10 + 7;\r\n  *puVar14 = *puVar14 & 0xff000000 | (uint)puVar17 & 0xffffff;\r\n  func_0x8004aecc(puVar16);\r\n  uVar6 = DAT_8009c73e;\r\n  *(undefined1 *)(puVar15 + 3) = 0x80;\r\n  *(undefined1 *)((int)puVar15 + 0xd) = 0x80;\r\n  *(undefined1 *)((int)puVar15 + 0xe) = 0x80;\r\n  *(undefined2 *)(puVar15 + 4) = 0;\r\n  *(undefined2 *)((int)puVar15 + 0x12) = 0;\r\n  *(undefined1 *)(puVar15 + 5) = DAT_8009c736;\r\n  *(undefined1 *)((int)puVar15 + 0x15) = DAT_8009c737;\r\n  uVar2 = DAT_8009c73c;\r\n  *(undefined2 *)(puVar15 + 6) = 0x6c;\r\n  *(undefined2 *)((int)puVar15 + 0x1a) = 0xf0;\r\n  *(undefined2 *)((int)puVar15 + 0x16) = uVar2;\r\n  func_0x8004af6c(puVar15,1,1,uVar6);\r\n  puVar3 = _DAT_8006ee88;\r\n  *puVar16 = *puVar16 & 0xff000000 | *_DAT_8006ee88 & 0xffffff;\r\n  *puVar3 = *puVar3 & 0xff000000 | (uint)puVar16 & 0xffffff;\r\n  *puVar15 = *puVar15 & 0xff000000 | (uint)puVar16 & 0xffffff;\r\n  *puVar3 = *puVar3 & 0xff000000 | (uint)puVar15 & 0xffffff;\r\n  FUN_8009acb4(0x80,0x80,0x80,0x194,0,DAT_8009c736,DAT_8009c737,DAT_8009c73c,0x6c,0xf0,DAT_8009c73e,\r\n               0,puVar3);\r\n  puVar3 = _DAT_80052e10;\r\n  if (_DAT_80191cd4 == 10) {\r\n    puVar16 = _DAT_80052e10 + 2;\r\n    _DAT_80052e10 = _DAT_80052e10 + 7;\r\n    func_0x8004aecc(puVar16);\r\n    uVar6 = DAT_8009c67e;\r\n    *(undefined1 *)(puVar3 + 3) = 0x80;\r\n    *(undefined1 *)((int)puVar3 + 0xd) = 0x80;\r\n    *(undefined1 *)((int)puVar3 + 0xe) = 0x80;\r\n    *(undefined2 *)(puVar3 + 4) = 0x69;\r\n    *(undefined2 *)((int)puVar3 + 0x12) = 0x19;\r\n    *(undefined1 *)(puVar3 + 5) = DAT_8009c676;\r\n    *(undefined1 *)((int)puVar3 + 0x15) = DAT_8009c677;\r\n    uVar2 = DAT_8009c67c;\r\n    *(undefined2 *)(puVar3 + 6) = 0xb0;\r\n    *(undefined2 *)((int)puVar3 + 0x1a) = 0x4a;\r\n    *(undefined2 *)((int)puVar3 + 0x16) = uVar2;\r\n    func_0x8004af6c(puVar3,1,1,uVar6);\r\n    puVar14 = _DAT_8006ee88;\r\n    *puVar16 = *puVar16 & 0xff000000 | *_DAT_8006ee88 & 0xffffff;\r\n    puVar15 = _DAT_80052e10;\r\n    puVar17 = _DAT_80052e10 + 2;\r\n    *puVar14 = *puVar14 & 0xff000000 | (uint)puVar16 & 0xffffff;\r\n    *puVar3 = *puVar3 & 0xff000000 | (uint)puVar16 & 0xffffff;\r\n    _DAT_80052e10 = _DAT_80052e10 + 7;\r\n    *puVar14 = *puVar14 & 0xff000000 | (uint)puVar3 & 0xffffff;\r\n    func_0x8004aecc(puVar17);\r\n    uVar6 = DAT_8009c6ae;\r\n    *(undefined1 *)(puVar15 + 3) = 0x80;\r\n    *(undefined1 *)((int)puVar15 + 0xd) = 0x80;\r\n    *(undefined1 *)((int)puVar15 + 0xe) = 0x80;\r\n    *(undefined2 *)(puVar15 + 4) = 0x119;\r\n    *(undefined2 *)((int)puVar15 + 0x12) = 0x19;\r\n    *(undefined1 *)(puVar15 + 5) = DAT_8009c6a6;\r\n    *(undefined1 *)((int)puVar15 + 0x15) = DAT_8009c6a7;\r\n    uVar2 = DAT_8009c6ac;\r\n    *(undefined2 *)(puVar15 + 6) = 0x87;\r\n    *(undefined2 *)((int)puVar15 + 0x1a) = 0x4a;\r\n    *(undefined2 *)((int)puVar15 + 0x16) = uVar2;\r\n    func_0x8004af6c(puVar15,1,1,uVar6);\r\n    puVar3 = _DAT_8006ee88;\r\n    *puVar17 = *puVar17 & 0xff000000 | *_DAT_8006ee88 & 0xffffff;\r\n    *puVar3 = *puVar3 & 0xff000000 | (uint)puVar17 & 0xffffff;\r\n    *puVar15 = *puVar15 & 0xff000000 | (uint)puVar17 & 0xffffff;\r\n    *puVar3 = *puVar3 & 0xff000000 | (uint)puVar15 & 0xffffff;\r\n  }\r\n  else {\r\n    FUN_8009ae4c(0x80,0x80,0x80,0x69,0x19,DAT_8009c676,DAT_8009c677,DAT_8009c67c,0xb0,0x4a,\r\n                 0xb0 - ((int)((uint)*(ushort *)\r\n                                      (((_DAT_8005e7b8 & 3) * 0x400 + 0x400) * 2 + -0x7ffb0800) <<\r\n                              0x10) >> 0x1a),\r\n                 (0x4a - ((int)*(short *)((_DAT_8005e7b8 & 3) * 0x800 + -0x7ffb0800) >>\r\n                         (_DAT_80191cd4 & 0x1f))) * 0x10000 >> 0x10,DAT_8009c67e,0,2,_DAT_8006ee88);\r\n    FUN_8009ae4c(0x80,0x80,0x80,0x119,0x19,DAT_8009c6a6,DAT_8009c6a7,DAT_8009c6ac,0x87,0x4a,\r\n                 0x87 - ((int)((uint)*(ushort *)\r\n                                      (((_DAT_8005e7b8 & 3) * 0x400 + 0x400) * 2 + -0x7ffb0800) <<\r\n                              0x10) >> 0x1a),\r\n                 (0x4a - ((int)*(short *)((_DAT_8005e7b8 & 3) * 0x800 + -0x7ffb0800) >>\r\n                         (_DAT_80191cd4 & 0x1f))) * 0x10000 >> 0x10,DAT_8009c6ae,0,3,_DAT_8006ee88);\r\n  }\r\n  puVar3 = _DAT_80052e10;\r\n  iVar10 = 0;\r\n  psVar8 = local_40;\r\n  do {\r\n    if (_DAT_80191c40 == iVar10) {\r\n      psVar8[0] = 0;\r\n      psVar8[1] = 0;\r\n    }\r\n    else {\r\n      psVar8[0] = 1;\r\n      psVar8[1] = 0;\r\n    }\r\n    iVar10 = iVar10 + 1;\r\n    psVar8 = psVar8 + 2;\r\n  } while (iVar10 < 5);\r\n  puVar14 = _DAT_80052e10 + 2;\r\n  _DAT_80052e10 = _DAT_80052e10 + 7;\r\n  func_0x8004aecc(puVar14);\r\n  uVar2 = DAT_8009c64e;\r\n  *(undefined1 *)(puVar3 + 3) = 0x80;\r\n  *(undefined1 *)((int)puVar3 + 0xd) = 0x80;\r\n  *(undefined1 *)((int)puVar3 + 0xe) = 0x80;\r\n  uVar6 = _DAT_80191ce0;\r\n  *(undefined2 *)((int)puVar3 + 0x12) = 0x68;\r\n  *(undefined2 *)(puVar3 + 4) = uVar6;\r\n  *(undefined1 *)(puVar3 + 5) = DAT_8009c646;\r\n  *(char *)((int)puVar3 + 0x15) = DAT_8009c647;\r\n  sVar5 = DAT_8009c64c;\r\n  *(undefined2 *)(puVar3 + 6) = 0xba;\r\n  *(undefined2 *)((int)puVar3 + 0x1a) = 0x18;\r\n  *(short *)((int)puVar3 + 0x16) = sVar5 + local_40[0] * 0x40;\r\n  func_0x8004af6c(puVar3,1,1,uVar2);\r\n  puVar15 = _DAT_8006ee88;\r\n  *puVar14 = *puVar14 & 0xff000000 | *_DAT_8006ee88 & 0xffffff;\r\n  *puVar15 = *puVar15 & 0xff000000 | (uint)puVar14 & 0xffffff;\r\n  *puVar3 = *puVar3 & 0xff000000 | (uint)puVar14 & 0xffffff;\r\n  iVar10 = _DAT_80191cc0;\r\n  *puVar15 = *puVar15 & 0xff000000 | (uint)puVar3 & 0xffffff;\r\n  puVar3 = _DAT_80052e10;\r\n  if (iVar10 == 0) {\r\n    puVar15 = _DAT_80052e10 + 2;\r\n    _DAT_80052e10 = _DAT_80052e10 + 7;\r\n    func_0x8004aecc(puVar15);\r\n    uVar2 = DAT_8009c64e;\r\n    *(undefined1 *)(puVar3 + 3) = 0x40;\r\n    *(undefined1 *)((int)puVar3 + 0xd) = 0x40;\r\n    *(undefined1 *)((int)puVar3 + 0xe) = 0x40;\r\n  }\r\n  else {\r\n    puVar15 = _DAT_80052e10 + 2;\r\n    _DAT_80052e10 = _DAT_80052e10 + 7;\r\n    func_0x8004aecc(puVar15);\r\n    uVar2 = DAT_8009c64e;\r\n    *(undefined1 *)(puVar3 + 3) = 0x80;\r\n    *(undefined1 *)((int)puVar3 + 0xd) = 0x80;\r\n    *(undefined1 *)((int)puVar3 + 0xe) = 0x80;\r\n  }\r\n  uVar6 = _DAT_80191ce2;\r\n  puVar14 = puVar3 + 2;\r\n  *(undefined2 *)((int)puVar3 + 0x12) = 0x7e;\r\n  *(undefined2 *)(puVar3 + 4) = uVar6;\r\n  *(undefined1 *)(puVar3 + 5) = DAT_8009c646;\r\n  *(char *)((int)puVar3 + 0x15) = DAT_8009c647 + '\\x18';\r\n  sVar5 = DAT_8009c64c;\r\n  *(undefined2 *)(puVar3 + 6) = 0xba;\r\n  *(undefined2 *)((int)puVar3 + 0x1a) = 0x18;\r\n  *(short *)((int)puVar3 + 0x16) = sVar5 + local_3c * 0x40;\r\n  func_0x8004af6c(puVar3,1,1,uVar2);\r\n  puVar15 = _DAT_8006ee88;\r\n  *puVar14 = *puVar14 & 0xff000000 | *_DAT_8006ee88 & 0xffffff;\r\n  *puVar15 = *puVar15 & 0xff000000 | (uint)puVar14 & 0xffffff;\r\n  *puVar3 = *puVar3 & 0xff000000 | (uint)puVar14 & 0xffffff;\r\n  *puVar15 = *puVar15 & 0xff000000 | (uint)puVar3 & 0xffffff;\r\n  puVar3 = _DAT_80052e10;\r\n  puVar14 = _DAT_80052e10 + 2;\r\n  _DAT_80052e10 = _DAT_80052e10 + 7;\r\n  func_0x8004aecc(puVar14);\r\n  uVar2 = DAT_8009c64e;\r\n  *(undefined1 *)(puVar3 + 3) = 0x80;\r\n  *(undefined1 *)((int)puVar3 + 0xd) = 0x80;\r\n  *(undefined1 *)((int)puVar3 + 0xe) = 0x80;\r\n  uVar6 = _DAT_80191ce4;\r\n  *(undefined2 *)((int)puVar3 + 0x12) = 0x94;\r\n  *(undefined2 *)(puVar3 + 4) = uVar6;\r\n  *(undefined1 *)(puVar3 + 5) = DAT_8009c646;\r\n  *(char *)((int)puVar3 + 0x15) = DAT_8009c647 + '0';\r\n  sVar5 = DAT_8009c64c;\r\n  *(undefined2 *)(puVar3 + 6) = 0x79;\r\n  *(undefined2 *)((int)puVar3 + 0x1a) = 0x18;\r\n  *(short *)((int)puVar3 + 0x16) = sVar5 + local_38 * 0x40;\r\n  func_0x8004af6c(puVar3,1,1,uVar2);\r\n  puVar15 = _DAT_8006ee88;\r\n  *puVar14 = *puVar14 & 0xff000000 | *_DAT_8006ee88 & 0xffffff;\r\n  *puVar15 = *puVar15 & 0xff000000 | (uint)puVar14 & 0xffffff;\r\n  *puVar3 = *puVar3 & 0xff000000 | (uint)puVar14 & 0xffffff;\r\n  bVar1 = _DAT_80191c30 == 0;\r\n  *puVar15 = *puVar15 & 0xff000000 | (uint)puVar3 & 0xffffff;\r\n  puVar3 = _DAT_80052e10;\r\n  if (bVar1) {\r\n    puVar15 = _DAT_80052e10 + 2;\r\n    _DAT_80052e10 = _DAT_80052e10 + 7;\r\n    func_0x8004aecc(puVar15);\r\n    uVar2 = DAT_8009c64e;\r\n    *(undefined1 *)(puVar3 + 3) = 0x40;\r\n    *(undefined1 *)((int)puVar3 + 0xd) = 0x40;\r\n    *(undefined1 *)((int)puVar3 + 0xe) = 0x40;\r\n  }\r\n  else {\r\n    puVar15 = _DAT_80052e10 + 2;\r\n    _DAT_80052e10 = _DAT_80052e10 + 7;\r\n    func_0x8004aecc(puVar15);\r\n    uVar2 = DAT_8009c64e;\r\n    *(undefined1 *)(puVar3 + 3) = 0x80;\r\n    *(undefined1 *)((int)puVar3 + 0xd) = 0x80;\r\n    *(undefined1 *)((int)puVar3 + 0xe) = 0x80;\r\n  }\r\n  uVar6 = _DAT_80191ce6;\r\n  puVar14 = puVar3 + 2;\r\n  *(undefined2 *)((int)puVar3 + 0x12) = 0xa7;\r\n  *(undefined2 *)(puVar3 + 4) = uVar6;\r\n  *(undefined1 *)(puVar3 + 5) = DAT_8009c646;\r\n  *(char *)((int)puVar3 + 0x15) = DAT_8009c647 + 'H';\r\n  sVar5 = DAT_8009c64c;\r\n  *(undefined2 *)(puVar3 + 6) = 0x94;\r\n  *(undefined2 *)((int)puVar3 + 0x1a) = 0x18;\r\n  *(short *)((int)puVar3 + 0x16) = sVar5 + local_34 * 0x40;\r\n  func_0x8004af6c(puVar3,1,1,uVar2);\r\n  puVar15 = _DAT_8006ee88;\r\n  *puVar14 = *puVar14 & 0xff000000 | *_DAT_8006ee88 & 0xffffff;\r\n  *puVar15 = *puVar15 & 0xff000000 | (uint)puVar14 & 0xffffff;\r\n  *puVar3 = *puVar3 & 0xff000000 | (uint)puVar14 & 0xffffff;\r\n  *puVar15 = *puVar15 & 0xff000000 | (uint)puVar3 & 0xffffff;\r\n  puVar3 = _DAT_80052e10;\r\n  puVar16 = _DAT_80052e10 + 2;\r\n  _DAT_80052e10 = _DAT_80052e10 + 7;\r\n  func_0x8004aecc(puVar16);\r\n  uVar2 = DAT_8009c64e;\r\n  *(undefined1 *)(puVar3 + 3) = 0x80;\r\n  *(undefined1 *)((int)puVar3 + 0xd) = 0x80;\r\n  *(undefined1 *)((int)puVar3 + 0xe) = 0x80;\r\n  uVar6 = _DAT_80191ce8;\r\n  *(undefined2 *)((int)puVar3 + 0x12) = 0xbb;\r\n  *(undefined2 *)(puVar3 + 4) = uVar6;\r\n  *(undefined1 *)(puVar3 + 5) = DAT_8009c646;\r\n  *(char *)((int)puVar3 + 0x15) = DAT_8009c647 + '`';\r\n  sVar5 = DAT_8009c64c;\r\n  *(undefined2 *)(puVar3 + 6) = 0x65;\r\n  *(undefined2 *)((int)puVar3 + 0x1a) = 0x18;\r\n  *(short *)((int)puVar3 + 0x16) = sVar5 + local_30 * 0x40;\r\n  func_0x8004af6c(puVar3,1,1,uVar2);\r\n  puVar14 = _DAT_8006ee88;\r\n  *puVar16 = *puVar16 & 0xff000000 | *_DAT_8006ee88 & 0xffffff;\r\n  puVar15 = _DAT_80052e10;\r\n  puVar17 = _DAT_80052e10 + 2;\r\n  *puVar14 = *puVar14 & 0xff000000 | (uint)puVar16 & 0xffffff;\r\n  *puVar3 = *puVar3 & 0xff000000 | (uint)puVar16 & 0xffffff;\r\n  _DAT_80052e10 = _DAT_80052e10 + 7;\r\n  *puVar14 = *puVar14 & 0xff000000 | (uint)puVar3 & 0xffffff;\r\n  func_0x8004aecc(puVar17);\r\n  uVar6 = DAT_8009c70e;\r\n  *(undefined1 *)(puVar15 + 3) = 0x80;\r\n  *(undefined1 *)((int)puVar15 + 0xd) = 0x80;\r\n  *(undefined1 *)((int)puVar15 + 0xe) = 0x80;\r\n  *(undefined2 *)(puVar15 + 4) = 0x80;\r\n  *(undefined2 *)((int)puVar15 + 0x12) = 0xd8;\r\n  *(undefined1 *)(puVar15 + 5) = DAT_8009c706;\r\n  *(undefined1 *)((int)puVar15 + 0x15) = DAT_8009c707;\r\n  uVar2 = DAT_8009c70c;\r\n  *(undefined2 *)(puVar15 + 6) = 0x100;\r\n  *(undefined2 *)((int)puVar15 + 0x1a) = 0xc;\r\n  *(undefined2 *)((int)puVar15 + 0x16) = uVar2;\r\n  func_0x8004af6c(puVar15,1,1,uVar6);\r\n  puVar14 = _DAT_8006ee88;\r\n  *puVar17 = *puVar17 & 0xff000000 | *_DAT_8006ee88 & 0xffffff;\r\n  puVar3 = _DAT_80052e10;\r\n  _DAT_80052e10 = _DAT_80052e10 + 6;\r\n  *puVar14 = *puVar14 & 0xff000000 | (uint)puVar17 & 0xffffff;\r\n  *puVar15 = *puVar15 & 0xff000000 | (uint)puVar17 & 0xffffff;\r\n  *puVar14 = *puVar14 & 0xff000000 | (uint)puVar15 & 0xffffff;\r\n  func_0x8004ae4c(puVar3);\r\n  *(undefined1 *)(puVar3 + 1) = 0xa8;\r\n  *(undefined1 *)((int)puVar3 + 6) = 0xe8;\r\n  *(undefined1 *)((int)puVar3 + 5) = 0xd0;\r\n  *(undefined2 *)(puVar3 + 5) = 0x200;\r\n  *(undefined2 *)(puVar3 + 3) = 0x200;\r\n  *(undefined2 *)(puVar3 + 4) = 0;\r\n  *(undefined2 *)(puVar3 + 2) = 0;\r\n  *(undefined2 *)((int)puVar3 + 0xe) = 0xd6;\r\n  *(undefined2 *)((int)puVar3 + 10) = 0xd6;\r\n  *(undefined2 *)((int)puVar3 + 0x16) = 0xe2;\r\n  *(undefined2 *)((int)puVar3 + 0x12) = 0xe2;\r\n  func_0x8004ad9c(puVar3,0);\r\n  puVar15 = _DAT_8006ee88;\r\n  uVar4 = _DAT_8005e7b8;\r\n  iVar10 = (int)_DAT_8005e7b8 / 3;\r\n  *puVar3 = *puVar3 & 0xff000000 | *_DAT_8006ee88 & 0xffffff;\r\n  *puVar15 = *puVar15 & 0xff000000 | (uint)puVar3 & 0xffffff;\r\n  if ((uVar4 == iVar10 * 3) && (_DAT_80191cd4 = _DAT_80191cd4 + 1, 10 < (int)_DAT_80191cd4)) {\r\n    _DAT_80191cd4 = 10;\r\n  }\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        }
+      ],
+      "memory": [],
+      "cpu_xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/CE Additions/Options/CE Options Pages",
+      "info": {
+        "name": "CE Options Pages",
+        "project_path": "/CE Workspace/CE Additions/Options/CE Options Pages",
+        "executable_path": "unknown",
+        "executable_format": "unknown",
+        "language_id": "MIPS:LE:32:default",
+        "compiler_spec": "default",
+        "processor": "MIPS",
+        "endian": "little",
+        "pointer_size": 4,
+        "image_base": "8009df00",
+        "min_address": "8009df00",
+        "max_address": "8009e704",
+        "memory_size": 2053,
+        "function_count": 13,
+        "external_function_count": 0,
+        "entry_points": [],
+        "md5": "unknown",
+        "sha256": "unknown"
+      },
+      "functions": [
+        {
+          "requested": "0x8009E46C",
+          "result": {
+            "function": {
+              "name": "CEOptions_DrawItem",
+              "address": "8009e46c"
+            },
+            "code": "\r\n/* CEOptions_DrawItem [Confirmed] @8009E46C\r\n   Private helper: a0 string, a1 row, a2 x. Uses the caller's s1 = 0x80190000 for the cursor row;\r\n   red palette 6 on the cursor row, else 5. Tail-calls CEOptions_DrawText.\r\n   Evidence: tools/build_debug_menu.py generate() label table; readable form\r\n   decomp/options/readable/ce_pages.c. */\r\n\r\nvoid CEOptions_DrawItem(void)\r\n\r\n{\r\n  undefined1 *unaff_s0;\r\n  int unaff_s2;\r\n  \r\n  func_0x800927f4();\r\n  func_0x8002c9cc();\r\n  func_0x8001fe24();\r\n  *(undefined1 *)(unaff_s2 + -900) = 0;\r\n  *(undefined1 *)(unaff_s2 + -0x488) = 1;\r\n  *(undefined1 *)(unaff_s2 + -0x448) = 0;\r\n                    /* Tail call to CEOptions_DrawText (j with the y argument in the delay slot). */\r\n  *(undefined2 *)(unaff_s2 + -0x195c) = 1;\r\n  *unaff_s0 = 0;\r\n  *(undefined4 *)(unaff_s2 + -0x184c) = 0x21;\r\n  *(undefined1 *)(unaff_s2 + 0xcc4) = 2;\r\n  *(undefined4 *)(unaff_s2 + 0xcc0) = 0xc;\r\n  return;\r\n}\r\n\r\n",
+            "truncated": false
+          }
+        }
+      ],
+      "memory": [],
+      "cpu_xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    }
+  ],
+  "other_xrefs": [
+    {
+      "path": "/CE Workspace/CE Additions/Frida/Frida - Blue - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/CE Additions/Frida/Frida - Blue - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/CE Additions/Frida/Frida - Green - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/CE Additions/Frida/Frida - Green - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/CE Additions/Frida/Frida - Stage",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/CE Additions/Hamm/Hamm - Stage",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/CE Additions/Hamm/Hamm - Alt - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/CE Additions/Hamm/Hamm - Alt - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/CE Additions/Hamm/Hamm - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/CE Additions/Hamm/Hamm - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Bi-O/Bi-O - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Bi-O/Bi-O - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Bi-O/Bi-O - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Bi-O/Bi-O - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Capoeira/Capoeira - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Capoeira/Capoeira - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Capoeira/Capoeira - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Capoeira/Capoeira - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Chichi and Sally/Chichi and Sally - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Chichi and Sally/Chichi and Sally - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Chichi and Sally/Chichi and Sally - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Chichi and Sally/Chichi and Sally - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Columbo/Columbo - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Columbo/Columbo - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Columbo/Columbo - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Columbo/Columbo - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Comet/Comet - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Comet/Comet - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Comet/Comet - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Comet/Comet - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Heat/Heat - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Heat/Heat - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Heat/Heat - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Heat/Heat - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Hiro/Hiro - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Hiro/Hiro - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Hiro/Hiro - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Hiro/Hiro - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Hustle Kong/Hustle Kong - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Hustle Kong/Hustle Kong - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Hustle Kong/Hustle Kong - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Hustle Kong/Hustle Kong - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Kelly/Kelly - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Kelly/Kelly - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Kelly/Kelly - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Kelly/Kelly - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/McLoad/McLoad - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/McLoad/McLoad - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/McLoad/McLoad - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/McLoad/McLoad - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Michael Doi/Michael Doi - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Michael Doi/Michael Doi - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Michael Doi/Michael Doi - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Michael Doi/Michael Doi - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Pander/Pander - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Pander/Pander - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Pander/Pander - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Pander/Pander - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Robo-Z Gold/Robo-Z Gold - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Robo-Z Gold/Robo-Z Gold - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Robo-Z Gold/Robo-Z Gold - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Robo-Z Gold/Robo-Z Gold - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Shorty/Shorty - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Shorty/Shorty - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Shorty/Shorty - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Shorty/Shorty - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Strike/Strike - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Strike/Strike - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Strike/Strike - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Strike/Strike - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Sushi Boy/Sushi Boy - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Sushi Boy/Sushi Boy - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Sushi Boy/Sushi Boy - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Sushi Boy/Sushi Boy - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Tsutomu/Tsutomu - Costume 2 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Tsutomu/Tsutomu - Costume 2 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Tsutomu/Tsutomu - Costume 1 - P2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Characters/Tsutomu/Tsutomu - Costume 1 - P1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Pander Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Heat Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Strike Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Bi-O Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Hiro Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Kelly Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Comet Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Robo-Z Gold Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Tsutomu Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Shorty Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Capoeira Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Endings/Kitty-N Ending Host",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Pander - Variant 1",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Capoeira",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Kitty-N",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Ending TV Studio",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Strike",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Pander - Variant 3",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Pander - Variant 2",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Kelly",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Heat",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Shorty",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Comet",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Bi-O",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Robo-Z Gold",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Tsutomu",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    },
+    {
+      "path": "/CE Workspace/Stages/Hiro",
+      "xrefs": {
+        "items": [],
+        "offset": 0,
+        "limit": 100,
+        "total": 0,
+        "has_more": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+Let me analyze this function carefully.
+
+```
+8002254C  addiu   sp, sp, -0x20        # push 0x20 bytes of stack frame
+80022550  addiu   v0, sp, 0x10        # v0 = sp + 0x10 (pointer to local area)
+80022554  addiu   v1, sp, 0x20        # v1 = sp + 0x20 (pointer to top of stack frame)
+80022558  sw      ra, 0x18(sp)        # save ra at sp+0x18
+8002255C  sw      a3, 0x2c(sp)        # save a3 at sp+0x2c (above current sp, in caller's frame)
+80022560  jal     0x800223d8          # call FUN_800223d8
+80022564  sw      v1, 0x10(sp)        # (delay slot of jal) store v1 (= sp+0x20) at sp+0x10
+80022568  lw      ra, 0x18(sp)        # restore ra
+8002256C  nop
+80022570  jr      ra                  # return
+80022574  addiu   sp, sp, 0x20        # (delay slot of jr) pop stack frame
+```
+
+Wait, let me re-examine the stack layout. The function does `addiu sp, sp, -0x20`, so the new sp points to the bottom of the 0x20-byte frame.
+
+Stack layout (sp-relative):
+- sp+0x00 to sp+0x0F: 16 bytes of local space
+- sp+0x10: where v1 is stored (and v0 initially points here)
+- sp+0x18: ra is saved here
+- sp+0x20: this is the return address pushed by the caller (or the value of a3... wait)
+
+Actually wait. `sw a3, 0x2c(sp)` - that's at sp+0x2C, which is ABOVE the original sp (since we subtracted 0x20, the original sp is at sp+0x20). So sp+0x2C is at original_sp + 0x0C.
+
+Let me re-think. Before the function, the caller's sp was at some address. Let's call it `orig_sp`. Then:
+- `addiu sp, sp, -0x20` → sp = orig_sp - 0x20
+- So orig_sp = sp + 0x20
+- `sw a3, 0x2c(sp)` → stores at sp + 0x2C = orig_sp + 0x0C
+
+So a3 is being saved at orig_sp + 0x0C. This is in the caller's stack frame.
+
+Now, `v1 = sp + 0x20` = orig_sp. So v1 points to the caller's sp (the return address location, or just the boundary).
+
+`v0 = sp + 0x10` - this is a pointer into the local frame.
+
+The function:
+1. Sets up a 0x20-byte stack frame
+2. v0 = sp + 0x10 (a pointer into the frame)
+3. v1 = sp + 0x20 (= original sp, pointing to the return address / caller's frame boundary)
+4. Saves ra at sp+0x18
+5. Saves a3 at sp+0x2C (in caller's frame)
+6. Calls FUN_800223d8
+7. In the delay slot of jal: stores v1 (orig_sp) at sp+0x10
+8. Restores ra from sp+0x18
+9. Returns (jr ra)
+10. In delay slot: restores sp
+
+Wait, but what arguments does FUN_800223d8 get? Let me check:
+- a0, a1, a2, a3 are the argument registers
+- The function doesn't explicitly set a0-a3 before the call
+- But v0 = sp + 0x10 and v1 = sp + 0x20 are set
+- The function doesn't move v0/v1 into a0/a1
+
+Hmm, actually looking more carefully:
+- v0 = sp + 0x10 (set at 80022550)
+- v1 = sp + 0x20 (set at 80022554)
+- Then sw ra, 0x18(sp)
+- Then sw a3, 0x2c(sp)
+- Then jal 0x800223d8
+- Delay slot: sw v1, 0x10(sp)
+
+So the arguments to FUN_800223d8 would be whatever was in a0-a3 when this function was called. The function doesn't modify a0, a1, a2 before the call. It does save a3 at sp+0x2C (but doesn't modify a3 itself).
+
+Wait, actually I need to reconsider. The function saves a3 to the stack but doesn't change a3. So a3 is still valid as an argument to the called function.
+
+Actually, let me reconsider the purpose. This looks like a "thunk" or "wrapper" function. It:
+1. Allocates a small stack frame
+2. Sets up pointers (v0 and v1)
+3. Saves ra and a3
+4. Calls another function
+5. Restores ra and returns
+
+The fact that it saves a3 (which is above the current frame, in the caller's territory) suggests it's protecting a3 from being clobbered by the call. But it doesn't restore a3 - it just saves it. That's a bit odd.
+
+Actually wait - `sw a3, 0x2c(sp)` stores at sp+0x2C. Since sp was decremented by 0x20, sp+0x2C = original_sp + 0x0C. This is in the caller's stack frame. The function is saving a3 into the caller's frame. This is unusual - it's like the caller expects a3 to be preserved at that location, or the function is using the caller's frame as scratch space.
+
+Hmm, but actually this might be a pattern where the function is being called with a3 as an argument, and it's saving it because the callee (FUN_800223d8) might clobber a3, and the caller needs it later. But the function doesn't restore it...
+
+Wait, let me re-read. The function:
+- Saves ra (to restore later)
+- Saves a3 (but never restores it)
+- Calls FUN_800223d8
+- Restores ra
+- Returns
+
+The fact that a3 is saved but not restored is interesting. Maybe the caller reads it back from that stack location? Or maybe it's just a safety save.
+
+Actually, I think this might be a trampoline or thunk. The v0 and v1 values set up before the call might be the actual arguments (in v0/v1 rather than a0/a1, which is unusual for standard calling convention but possible in PS1 code). Or the arguments are in a0-a3 as passed to this function.
+
+Let me reconsider: the function doesn't set a0-a3 before the jal. So the arguments to FUN_800223d8 are whatever a0-a3 contained when this function was entered. The function preserves a3 (saves it to stack) but doesn't modify a0, a1, or a2.
+
+Actually, I wonder if this is a "context setup" function. It creates a small frame, sets up two pointers (one to the middle of the frame, one to the top), saves the return address and a3, then delegates to FUN_800223d8. The v0/v1 pointers might be used by FUN_800223d8 as output buffers or context.
+
+But wait - v0 and v1 are just local registers. They're not passed as arguments unless the calling convention uses them. In MIPS, a0-a3 are the argument registers. v0/v1 are return value registers. So unless the callee specifically reads v0/v1 (which would be non-standard), these are just local values.
+
+Hmm, but in PS1 game code, calling conventions can be loose. Let me just describe what the code does.
+
+Let me also note: the function returns whatever FUN_800223d8 returns in v0 (since it doesn't modify v0 after the call before `jr ra`).
+
+Actually wait - after the jal returns, the delay slot instruction `sw v1, 0x10(sp)` executes. Then `lw ra, 0x18(sp)`, `nop`, `jr ra`, `addiu sp, sp, 0x20`. The function doesn't touch v0 after the call, so it returns whatever FUN_800223d8 put in v0.
+
+Let me also note: the `sw a3, 0x2c(sp)` is interesting. At sp+0x2C, that's 4 bytes above the original sp. The original sp (before this function's frame) would have the return address at orig_sp (sp+0x20), and orig_sp+4 would be... well, it depends on the caller. But sp+0x2C = orig_sp + 0x0C.
+
+Actually, I realize I should think about this differently. In the MIPS calling convention, the caller is responsible for saving any registers it needs after a call. The callee only needs to save $ra and any callee-saved registers ($s0-$s7). So saving a3 (which is a caller-saved register) is the caller's job, not the callee's.
+
+But this function is saving a3 into the caller's frame (sp+0x2C is above the current frame). This is very unusual. It's as if this function is acting on behalf of the caller.
+
+Alternatively, maybe this is a trampoline that's set up by some other mechanism, and the a3 save is part of a larger context preservation scheme.
+
+Let me just describe what I see and mark inferences as Guess.
+
+For the C pseudocode:
+
+```c
+// FUN_8002254C
+// Arguments: a0, a1, a2, a3 (passed through to FUN_800223d8)
+// Returns: whatever FUN_800223d8 returns in v0
+
+void FUN_8002254C(void) {
+    // Stack frame: 0x20 bytes
+    // sp+0x00 .. sp+0x0F: local space
+    // sp+0x10: local_ptr (initially set to sp+0x20 by the sw in delay slot)
+    // sp+0x18: saved_ra
+    // sp+0x20: (original sp / return address location)
+    // sp+0x2C: saved_a3 (in caller's frame)
+    
+    int local_buf[4]; // sp+0x00 to sp+0x0F
+    int *local_ptr;   // sp+0x10
+    int saved_ra;     // sp+0x18
+    // sp+0x20 = original sp
+    // sp+0x2C = saved_a3 (caller's frame)
+    
+    local_ptr = sp + 0x20; // set in delay slot of jal (executes before call)
+    
+    // Actually, let me re-order:
+    // The instruction order is:
+    // 1. v0 = sp + 0x10
+    // 2. v1 = sp + 0x20
+    // 3. saved_ra = ra
+    // 4. *(sp+0x2C) = a3
+    // 5. *(sp+0x10) = v1  (delay slot of jal, executes before jal target)
+    // 6. call FUN_800223d8
+    // 7. ra = saved_ra
+    // 8. return
+}
+```
+
+Wait, I need to be more careful about the delay slot. The `sw v1, 0x10(sp)` is in the delay slot of `jal 0x800223d8`. So it executes AFTER the jal instruction is decoded but BEFORE the actual jump to 0x800223d8. So the order is:
+
+1. addiu sp, sp, -0x20
+2. addiu v0, sp, 0x10
+3. addiu v1, sp, 0x20
+4. sw ra, 0x18(sp)
+5. sw a3, 0x2c(sp)
+6. sw v1, 0x10(sp)  ← delay slot of jal, executes before the jump
+7. (jump to 0x800223d8)
+8. [FUN_800223d8 executes]
+9. lw ra, 0x18(sp)
+10. nop
+11. jr ra
+12. addiu sp, sp, 0x20  ← delay slot of jr
+
+So the store to sp+0x10 happens BEFORE the call. This means when FUN_800223d8 starts, *(sp+0x10) already contains the value sp+0x20 (i.e., the original sp value).
+
+This makes more sense as a "setup" pattern: the function prepares a small context on the stack (with a pointer at sp+0x10 pointing to sp+0x20) and then calls the real function. The called function might use the stack space at sp+0x00 to sp+0x1F as a working area.
+
+Let me write the final C:
+
+```c
+// FUN_8002254C(a0, a1, a2, a3)
+// Stack frame layout:
+//   sp+0x00: 4 bytes (local scratch)
+//   sp+0x04: 4 bytes (local scratch)
+//   sp+0x08: 4 bytes (local scratch)
+//   sp+0x0C: 4 bytes (local scratch)
+//   sp+0x10: 4 bytes (initialized to point to sp+0x20)
+//   sp+0x14: 4 bytes (unused)
+//   sp+0x18: 4 bytes (saved $ra)
+//   sp+0x1C: 4 bytes (unused)
+//   sp+0x20: = original sp (return address is here)
+//   sp+0x2C: saved a3 (in caller's frame)
+
+int FUN_8002254C(int a0, int a1, int a2, int a3) {
+    int frame[8]; // sp+0x00 to sp+0x1F
+    
+    frame[4] = (int)(sp + 0x20); // store original sp pointer at sp+0x10
+    // (ra saved at sp+0x18, a3 saved at sp+0x2C)
+    
+    int result = FUN_800223d8(a0, a1, a2, a3);
+    
+    // ra restored, sp restored
+    return result;
+}
+```
+
+Hmm, but I should be more precise. Let me think about what v0 = sp + 0x10 is for. It's set but never used in this function (not passed to the call, not stored). So it's either:
+- A leftover/unused computation
+- Used by the callee if the callee reads v0 (non-standard)
+- Part of a pattern where the compiler generated this but it's effectively dead code
+
+Actually, in MIPS, v0 is a caller-saved register. The callee (FUN_800223d8) is free to overwrite v0. So setting v0 before the call is pointless unless the callee specifically reads it before overwriting it. This is likely just dead code or a compiler artifact.
+
+Similarly, v1 = sp + 0x20 is set and then stored to sp+0x10 in the delay slot. So v1's purpose is to provide the value for that store.
+
+Let me finalize my analysis.
+
+Actually, I want to reconsider the `sw a3, 0x2c(sp)` instruction. sp+0x2C is 0x2C bytes above the current sp. Since the frame is 0x20 bytes, this is 0x0C above the original sp. In a typical MIPS calling convention, the return address is at the original sp (0x00 above), and the caller's saved registers might be further up. So sp+0x2C = orig_sp + 0x0C.
+
+This could be:
+- The 4th word of the caller's frame (if the caller saved 3 words before the return address)
+- Or it could be a specific location the caller expects to be written to
+
+Since the function saves a3 there but never restores it, and it's in the caller's frame, this is likely a "save for the caller" pattern. The caller might read a3 back from this location after the function returns.
+
+Or... this could be a trampoline pattern where the function is part of a chain, and a3 needs to be preserved across the call to FUN_800223d8 for a subsequent call.
+
+Let me just present what I can confirm and what I'm guessing.
+
+For the globals: this function doesn't touch any globals (no lui instructions, no memory accesses to fixed addresses). It only uses the stack.
+
+For the calls: it calls FUN_800223d8 with whatever a0-a3 contained on entry.
+
+Let me write up the final answer.

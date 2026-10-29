@@ -1,0 +1,1144 @@
+{
+ "schema": 1,
+ "about": "MANUALLY MAINTAINED source of truth for Character Select / Select Extension analysis. Applied to Ghidra by ghidra/scripts/BAG2CE_ApplyAnnotations.java (analysis only: names, types, comments, functions, flow overrides; never bytes). symbols.csv is generated from this file by tools/export_decomp.py. Confidence: Confirmed = read from current instructions/data; Likely = consistent with all uses but not runtime-verified; Unknown = role not established.",
+ "types_header": "readable/bag2_select_types.h",
+ "sections": [
+  {
+   "component": "Character Select",
+   "program": "/CE Workspace/Character Select",
+   "functions": [
+    {
+     "entry": "8008F76C",
+     "name": "CharacterSelect_Init",
+     "keep_name": true,
+     "prototype": "void CharacterSelect_Init(void)",
+     "confidence": "Confirmed",
+     "evidence": "Called through the overlay entry; clears 0x80096CBC, loads assets, builds unlock masks, calls the CE grid init at 0x800A20A4.",
+     "comment": "Screen entry. Resets SelectScreenState (0x80096CBC), loads entry-13 assets (SelectAssets_Load), runs the CE row-40 loader (CE_Select_LoadRow40 via 80096E3C), builds unlock masks, then builds the 24-cell grid through CE_IconGrid_InitWrapper (800A20A4, jal at 8008F834) with the CE UV table (thunk at 8008F814). Clears the three SelectCursor records and places the icon group: VS (game type 2) centres it at x=256,y=44; 1P uses IconGroup_OriginX_1P[side]. Leaves state 0 and sets global state 0x8005E7B4 = 13. CE edits: 8008F88C/8008F8D4/8008F95C y=44."
+    },
+    {
+     "entry": "8008F9B0",
+     "name": "CharacterSelect_Update",
+     "keep_name": true,
+     "prototype": "void CharacterSelect_Update(void)",
+     "confidence": "Confirmed",
+     "evidence": "Calls the state handler table 0x80096A78 indexed by 0x80096CBC every frame.",
+     "comment": "Per-frame update. Advances the frame counter 0x80096F80, updates XA music, starts an exit fade when Triangle is pressed by a choosing player or the music stopped (0x8008A350 == -1), runs ScreenFade_UpdateExit(33, exit_mode, exit_state), then calls SelectStateHandlers[state]."
+    },
+    {
+     "entry": "8008FBA8",
+     "name": "ScreenFade_UpdateExit",
+     "prototype": "int ScreenFade_UpdateExit(int next_global_state, char exit_mode, int exit_state)",
+     "confidence": "Confirmed",
+     "evidence": "Writes 0x8005E7B4/0x80060CC0/0x80060CC4 after 0x12 fade frames; documented mode-change globals in docs/RESEARCH.md.",
+     "comment": "While SelectScreenState.exiting is set: fades a full-screen tile over 16 frames, then after frame 0x12 stores next_global_state to 0x8005E7B4 (33 = overlay transition), exit_state to 0x80060CC0 and exit_mode to 0x80060CC4, sets the mix level to 0, closes the sound groups opened by this screen (Sound_CloseBanksFrom(sound_handle)) and resets frame/graphics state (Frame_ResetGraphics: SetDispMask(0)). Returns 1."
+    },
+    {
+     "entry": "8008FCE4",
+     "name": "SelectState_Setup",
+     "prototype": "int SelectState_Setup(void)",
+     "confidence": "Confirmed",
+     "evidence": "Entry 0 of 0x80096A78; tail of SelectCursors_Setup.",
+     "comment": "State 0 handler: SelectCursors_Setup(); returns 1."
+    },
+    {
+     "entry": "8008FD04",
+     "name": "SelectCursors_Setup",
+     "prototype": "int SelectCursors_Setup(void)",
+     "confidence": "Confirmed",
+     "evidence": "Calls CharacterCursor_Init for 0x80096EFC/0x80096F1C/0x80096F3C; sets state 1.",
+     "comment": "Initialises the P1/P2/stage cursors from the last selections (0x8005FB90/94, 0x8005FB56) and sets state 1. VS: both players choose (state 1); challenger VS: the incumbent is pre-decided (state 3) and the challenger chooses. 1P: only the active side (0x8005FBB8) chooses. Uploads both portraits and, in 1P, formats the profile. Also called after the challenger slide."
+    },
+    {
+     "entry": "800900D4",
+     "name": "SelectState_Choosing",
+     "prototype": "int SelectState_Choosing(void)",
+     "confidence": "Confirmed",
+     "evidence": "Entry 1 of 0x80096A78.",
+     "comment": "State 1 handler: clears icon cursor bits, runs CommandMode_Input or CharacterCursor_Input per cursor state, marks cursor cells, draws panels, Triangle backs out of command mode/decided, draws the grid. In 1P with the idle side's pad Start (0x800) starts the challenger sequence. Draws profile, heading, background and finally CharacterSelect_TryCommit."
+    },
+    {
+     "entry": "80090358",
+     "name": "StageSelect_Open",
+     "prototype": "int StageSelect_Open(void)",
+     "confidence": "Confirmed",
+     "evidence": "Called by CharacterSelect_TryCommit in VS; sets state 2.",
+     "comment": "Starts the VS stage-select transition: saves icon homes, gives icons random scatter velocities, positions the stage panel, picks the stage cursor stage id from StageRing_StageIds, sets stage_mask bits 11/13 (CE edit 80090461 adds bit 13 = Frida stage; bit 11 cleared unless a player picked object 11), uploads the stage preview and portraits, state = 2."
+    },
+    {
+     "entry": "80090500",
+     "name": "SelectState_IconsFlyOut",
+     "prototype": "int SelectState_IconsFlyOut(void)",
+     "confidence": "Confirmed",
+     "evidence": "Entry 2 of 0x80096A78.",
+     "comment": "State 2: moves the group up 10 px/frame and lets icons fall with gravity, eases the stage panel in; after 16 frames SelectState_EnterStageSelect."
+    },
+    {
+     "entry": "80090670",
+     "name": "SelectState_EnterStageSelect",
+     "prototype": "int SelectState_EnterStageSelect(void)",
+     "confidence": "Confirmed",
+     "evidence": "Writes state 3.",
+     "comment": "Sets state 3 and uploads the stage preview for the stage cursor (0x80096F3C)."
+    },
+    {
+     "entry": "800906A0",
+     "name": "SelectState_StageSelect",
+     "prototype": "int SelectState_StageSelect(void)",
+     "confidence": "Confirmed",
+     "evidence": "Entry 3 of 0x80096A78.",
+     "comment": "State 3: icons keep falling off-screen; while the stage cursor is choosing runs StageCursor_Input; Triangle from either VS player calls StageSelect_Cancel. Draws stage panel/name and both portraits, then StageSelect_TryCommit."
+    },
+    {
+     "entry": "80090874",
+     "name": "StageSelect_Cancel",
+     "prototype": "int StageSelect_Cancel(void)",
+     "confidence": "Confirmed",
+     "evidence": "Restores icon x/y from +8/+A; state 4.",
+     "comment": "Restores every icon to its saved home, starts the stage panel moving away, state = 4 (icons return)."
+    },
+    {
+     "entry": "800908D0",
+     "name": "SelectState_IconsReturn",
+     "prototype": "int SelectState_IconsReturn(void)",
+     "confidence": "Confirmed",
+     "evidence": "Entry 4 of 0x80096A78.",
+     "comment": "State 4: group slides back down 10 px/frame; after 16 frames re-inits the cancelling player's cursor (and the other one if both pressed Triangle) and returns to state 1."
+    },
+    {
+     "entry": "80090B34",
+     "name": "SelectState_BeginExit",
+     "prototype": "int SelectState_BeginExit(void)",
+     "confidence": "Confirmed",
+     "evidence": "Writes state 5 and fade_timer 0. Retail target of the final-store jal at 800917D0/80091974; CE now reaches it through the Frida fix-up chain.",
+     "comment": "state = 5, fade_timer = 0, returns 1. No direct caller remains: reached by the CE chain 800A211C -> 80096E00 -> 8002DA6C (main exe) -> j here."
+    },
+    {
+     "entry": "80090B50",
+     "name": "SelectState_ExitFade",
+     "prototype": "int SelectState_ExitFade(void)",
+     "confidence": "Confirmed",
+     "evidence": "Entry 5 of 0x80096A78.",
+     "comment": "State 5: on first frame chooses exit_state/exit_mode by game type (2 -> 0x12, 1 -> 0xE, 4 -> 0x18 Dance View, else 0x16) and starts the fade. CE edit at 80090BC8 detours through main-exe 8002D8D8 (Debug Practice routing) which jumps back to 80090BFC. Keeps drawing until ScreenFade_UpdateExit leaves the overlay."
+    },
+    {
+     "entry": "80090D1C",
+     "name": "Challenger_Begin",
+     "prototype": "int Challenger_Begin(void)",
+     "confidence": "Likely",
+     "evidence": "Sets 0x8005FB71=1 and state 6 when the idle 1P pad presses Start; documented 'special mode flag' in DEBUG_MENU notes.",
+     "comment": "'Here comes a challenger': plays sound 0x202, sets 0x8005FB71 (challenger VS flag), state 6, and gives icons alternating sideways velocities for the slide."
+    },
+    {
+     "entry": "80090E6C",
+     "name": "SelectState_Challenger",
+     "prototype": "int SelectState_Challenger(void)",
+     "confidence": "Confirmed",
+     "evidence": "Entry 6 of 0x80096A78.",
+     "comment": "State 6: slides the group back to centre and both panels into VS positions; after 32 frames stores the incumbent's choice, re-runs SelectCursors_Setup and makes the newcomer choose."
+    },
+    {
+     "entry": "8009105C",
+     "name": "StageCursor_Input",
+     "prototype": "int StageCursor_Input(SelectCursor *stage)",
+     "confidence": "Confirmed",
+     "evidence": "Ring wrap at 14 slots (CE edits 80091110..8009157C), StageRing_StageIds lookup, stage_mask test.",
+     "comment": "Left/Right (and auto-repeat) move around the 14-slot stage ring, skipping stages not in stage_mask; Cross/Circle decides. Slot 12 = RANDOM: every 4th frame shows a random stage. CE detour at 80091628 -> picker 800A8064 (rand()%13 with 12 mapped to 13) returns to 80091658. Uploads the preview on change."
+    },
+    {
+     "entry": "80091700",
+     "name": "StageSelect_TryCommit",
+     "prototype": "int StageSelect_TryCommit(void)",
+     "confidence": "Confirmed",
+     "evidence": "Stores 0x8005FB90/94, 0x8005FB58/59, 0x8005FB56 then jal 800A8090 (CE edit at 800917D0).",
+     "comment": "When the stage cursor is decided and its animation passed 7 frames: applies the mirror-costume rule, stores both characters/costumes, the stage id from the CE identity table 0x800A8840 (CE edit 80091790), random flag 0x8005FB4C, then calls the picker's finalize (800A8090) which records the Practice stage and runs the CE store fix-up."
+    },
+    {
+     "entry": "800917EC",
+     "name": "CharacterSelect_TryCommit",
+     "prototype": "int CharacterSelect_TryCommit(void)",
+     "confidence": "Confirmed",
+     "evidence": "Writes 0x8005FB90/94 and 0x8005FB58/59; jal 800A211C at 80091974.",
+     "comment": "When neither cursor is still choosing and both anim_timers reached 8: 1P/challenger: mirror rule, store characters/costumes, first opponent id into 0x8005FB56 from route table 0x800526AC (main-exe 800187CC in between), then CE fix-up 800A211C (objects >= 19 -> Heat; 18 -> Heat costume 2 = Frida) which ends in SelectState_BeginExit. VS without challenger, and game type 3: store both choices, sound 0x202 and StageSelect_Open."
+    },
+    {
+     "entry": "80091998",
+     "name": "Selection_ApplyMirrorCostume",
+     "prototype": "int Selection_ApplyMirrorCostume(void)",
+     "confidence": "Confirmed",
+     "evidence": "Compares MirrorGroupByObject (0x80096AA8) and costume bytes; toggles the later decider's costume bit.",
+     "comment": "If both players picked the same mirror group with the same costume, the player who decided later (larger decide_time) gets costume ^= 1. Note: objects 18-23 read past the 18-entry group table into 0x80096AF0... QUIRK: object 23 reads the word 0x00000001 = Strike's group, so Strike vs cell 23 counts as a mirror."
+    },
+    {
+     "entry": "80091A2C",
+     "name": "CommandMode_Input",
+     "prototype": "int CommandMode_Input(SelectCursor *cursor)",
+     "confidence": "Confirmed",
+     "evidence": "Up/Down cycle +0x1F 0..2, copied to 0x8005FBBC[side]; Cross/Circle -> state 3.",
+     "comment": "Cursor state 2: Up/Down (with auto-repeat) cycle command_mode 0..2 and store it to 0x8005FBBC[side]; Cross/Circle confirms (sound 0x201, state 3). Draws the mode label after 8 frames."
+    },
+    {
+     "entry": "80091C4C",
+     "name": "CharacterCursor_Input",
+     "prototype": "int CharacterCursor_Input(SelectCursor *cursor)",
+     "confidence": "Confirmed",
+     "evidence": "Direction masks 0x80096AF0 x icon links +0x14..+0x17; selectable_mask test; Portrait_Upload on move.",
+     "comment": "Cursor state 1. Cross (costume 0, or 1 when Select/Start held) or Circle (costume 1) confirm if selectable_mask has the object: sound 0x201, decide_time, state 2 (3 in Dance View). Otherwise 8 directions (4 links + 4 diagonals via neighbours' links) with auto-repeat move to the linked object if unlocked: sound 0x200, Portrait_Upload, profile refresh."
+    },
+    {
+     "entry": "80092084",
+     "name": "Cursor_MarkIcon",
+     "prototype": "int Cursor_MarkIcon(SelectCursor *cursor)",
+     "confidence": "Confirmed",
+     "evidence": "ORs side+1 into icon[index].cursor_bits.",
+     "comment": "If the cursor is choosing, sets bit (side+1) in its icon's cursor_bits so IconGrid_Draw draws the frame."
+    },
+    {
+     "entry": "800920E0",
+     "name": "IconGrid_ClearCursorBits",
+     "prototype": "int IconGrid_ClearCursorBits(SelectIconGroup *group)",
+     "confidence": "Confirmed",
+     "evidence": "Clears +0x19 of 24 icons (CE count edit at 800920E0/800920E4).",
+     "comment": "Clears cursor_bits for all 24 icons (loop starts at group+0x2A9 = icon[23]+0x19)."
+    },
+    {
+     "entry": "80092100",
+     "name": "Portrait_Upload",
+     "prototype": "int Portrait_Upload(SelectCursor *cursor)",
+     "confidence": "Confirmed",
+     "evidence": "LoadImage(desc[side].pixel_rect, desc[index].pixel_data); CE thunk at 80092114 selects 0x800A2900.",
+     "comment": "Uploads the big portrait of cursor->index (Select_PortraitSprites[index]) into this side's VRAM slot (rects stored in record [side]): pixels with LoadImage (80048234) and CLUT with LoadImage2 (8004A6A4). Thunk 800A2450 at 80092114 sets s0 = 0x800A2900."
+    },
+    {
+     "entry": "800921B8",
+     "name": "StagePreview_Upload",
+     "prototype": "int StagePreview_Upload(SelectCursor *stage)",
+     "confidence": "Confirmed",
+     "evidence": "First instruction is CE 'j 0x800A8000' (Ghidra edit); picker returns to 800921C0 or handles stage 13 itself.",
+     "comment": "CE: immediately jumps to the stage picker preview (entry 43, 0x800A8000). Stage 13 (Frida) uploads the picker's own TIM; other stages jump back to 800921C0, the retail body: upload StagePreviewSprites[stage_id] into record 0's rects."
+    },
+    {
+     "entry": "80092218",
+     "name": "IconGroup_SetPosition",
+     "keep_name": true,
+     "prototype": "int IconGroup_SetPosition(SelectMotion *origin, short x, short y)",
+     "confidence": "Confirmed",
+     "evidence": "Stores x/y halfwords.",
+     "comment": "origin->x = x; origin->y = y. The three GridY_Setter immediates in CharacterSelect_Init supply y."
+    },
+    {
+     "entry": "80092228",
+     "name": "CharacterCursor_Init",
+     "prototype": "int CharacterCursor_Init(SelectCursor *cursor, char index, SelectIconGroup *group, char side, char state, char anim_timer, SelectMotion *panel)",
+     "confidence": "Confirmed",
+     "evidence": "Field stores at +0,+4,+8..+17,+18,+19,+1A,+1E.",
+     "comment": "Fills a SelectCursor and resets its auto-repeat arrays (timers 0, steps 1)."
+    },
+    {
+     "entry": "80092274",
+     "name": "IconGrid_Initialize",
+     "keep_name": true,
+     "prototype": "int IconGrid_Initialize(SelectIcon *icons, void *unused, SelectIconUV *uv, u16 tpage, u16 clut, u8 shade, u8 cursor_bits)",
+     "confidence": "Confirmed",
+     "evidence": "Thunks at 800922B8/8009235C/8009260C load 0x800A2800; loop count 24 (CE).",
+     "comment": "Builds the 24 icon objects. For object n: copies uv[n], tpage, clut, shade; finds value n+1 in Select_Grid_ObjectIDs (6 rows x 4); links = neighbour values (negated if that neighbour is locked; edges forced 0); locked objects < 19 get the locked tile (u=44,v=168). Then resolves negative links by walking in the same direction, and positions every cell: x = -92 + 47*col (CE edit 80092620), y = 28*row. Second argument is not read."
+    },
+    {
+     "entry": "800926B4",
+     "name": "CharacterSelect_LoadUnlocks",
+     "keep_name": true,
+     "prototype": "int CharacterSelect_LoadUnlocks(void)",
+     "confidence": "Confirmed",
+     "evidence": "Reads save bytes 0x8004F667..0x8004F66E and (game type 4) 0x8004F66F..+17; CE edit at 800926C0 (0xFC07FF).",
+     "comment": "unlocked_mask = 0xFC07FF (objects 0-10, 18-23 always) minus bit 6, plus save flags: 0x8004F667->6, 0x8004F668..0x8004F66E->11..17. selectable_mask = unlocked_mask, except game type 4 (Dance View) uses the 18 completion flags at 0x8004F66F. stage_mask = (mask & 0x7FF) | 0x1000 (stage 6 follows the object-6 unlock flag; bit 12 is not used by any ring slot). Returns the number of unlocked objects among 0..17 (ignored by the caller)."
+    },
+    {
+     "entry": "8009281C",
+     "name": "SelectAssets_Load",
+     "prototype": "int SelectAssets_Load(void)",
+     "confidence": "Confirmed",
+     "evidence": "Loads BUST2 entry 13 to 0x80096FCC, checks BPE_, decompresses, resolves TIM tables 0x80096820/0x80096160/0x800964F0/0x80096760.",
+     "comment": "Loads archive entry 13 (retries until the BPE_ magic is present), decompresses it after the compressed copy, opens sound group 0 of child 0 (handle kept in SelectScreenState.sound_handle) and sets reverb type 3 at full depth; then TimTable_DecompressUpload(UI sheets, child 1..) -> TimTable_Resolve(portraits) -> TimTable_Resolve(stage previews) -> TimTable_DecompressUpload(label sheets)."
+    },
+    {
+     "entry": "80092928",
+     "name": "SelectMusic_Start",
+     "prototype": "int SelectMusic_Start(void)",
+     "confidence": "Likely",
+     "evidence": "XA stop/update/play with track 13 or 14 (challenger).",
+     "comment": "Starts select music: XA track 13, or 14 when the challenger flag is set. Reached at the end of the CE load chain (8002D9B4 jumps here)."
+    },
+    {
+     "entry": "80092988",
+     "name": "IconGrid_Draw",
+     "keep_name": true,
+     "prototype": "int IconGrid_Draw(SelectIconGroup *group)",
+     "confidence": "Confirmed",
+     "evidence": "24-iteration loop (CE edit 800929A8) calling PolyFT4_DrawRect; cursor frame via IconGrid_DrawCursor.",
+     "comment": "Draws 24 44x28 icons at origin+icon.pos with their UV/CLUT/tpage, then the cursor frame for any icon with cursor_bits."
+    },
+    {
+     "entry": "80092A94",
+     "name": "IconGrid_DrawCursor",
+     "keep_name": true,
+     "prototype": "int IconGrid_DrawCursor(short x, short y, int p1, int p2)",
+     "confidence": "Confirmed",
+     "evidence": "SPRT packets from UI sheet record 0x80096940.",
+     "comment": "Draws the 40x24 pulsing cursor frame (colour mixes P1/P2 hues by frame counter) and a 20x8 '1P'/'2P' tag above the cell for each player present. Tag text meaning Likely."
+    },
+    {
+     "entry": "80092EB0",
+     "name": "PlayerPanel_Draw",
+     "prototype": "int PlayerPanel_Draw(SelectCursor *cursor)",
+     "confidence": "Confirmed",
+     "evidence": "Thunks 800A2464 (portraits) and 800A24B4 (colours).",
+     "comment": "Draws one side's portrait panel: per-state portrait animation (choosing/command mode/decided), player tag, name label and the tinted background. Dim (0x20) when the object is not selectable."
+    },
+    {
+     "entry": "800932B0",
+     "name": "NameLabel_Draw",
+     "prototype": "int NameLabel_Draw(int side, int object, int dx, int dy, int scale, u8 shade)",
+     "confidence": "Confirmed",
+     "evidence": "Thunk 800A24F0 loads Select_NameLabels (0x800A2F00).",
+     "comment": "Draws Select_NameLabels[object] centred at x = 122 + 268*side, y = 199 from label sheet LabelSheets[label.sheet]; CLUT row advanced by the side's command_mode (Likely: per-mode colour). scale 0x1000 = SPRT, else scaled FT4."
+    },
+    {
+     "entry": "80093610",
+     "name": "StagePanel_DrawPreview",
+     "prototype": "int StagePanel_DrawPreview(SelectMotion *panel)",
+     "confidence": "Confirmed",
+     "evidence": "SPRT from StagePreviewSprites[0] rects plus six LINE_G2 border lines.",
+     "comment": "Draws the uploaded stage preview (shaking for 8 frames after a decision) with a pulsing gradient border."
+    },
+    {
+     "entry": "80093AD0",
+     "name": "StagePanel_DrawName",
+     "prototype": "int StagePanel_DrawName(int stage_id)",
+     "confidence": "Confirmed",
+     "evidence": "Pointer table 0x800A8800 (CE edit 80093B10/80093B14).",
+     "comment": "Prints the stage name from the picker's pointer table (index 12 = RANDOM) and the two pulsing arrows."
+    },
+    {
+     "entry": "80093D04",
+     "name": "CenterEmblem_Draw",
+     "prototype": "int CenterEmblem_Draw(int scale, int angle)",
+     "confidence": "Likely",
+     "evidence": "Rot/scale FT4 83x63 from UI sheet record 0x80096880 at (256,209).",
+     "comment": "Draws an 83x63 (texture 132x63) UI sprite rotated/scaled about (256,209) between the VS panels: during the fly-out scale grows 256/frame and angle = scale & 0xF00 (spins); stage select uses (0x1000, 0x1000) = full size, angle 0. Image content not verified."
+    },
+    {
+     "entry": "80093D90",
+     "name": "Profile_FormatText",
+     "prototype": "int Profile_FormatText(char object)",
+     "confidence": "Confirmed",
+     "evidence": "Thunk 800A2504 loads Select_Profiles; FormatDecimal into 0x80096F8C..0x80096FC7.",
+     "comment": "Formats profile strings for object: sex word, age, height, weight (tenths, decimal point inserted), B/W/H; unit glyphs differ for objects 11 and 15."
+    },
+    {
+     "entry": "80093FB0",
+     "name": "Profile_Draw",
+     "prototype": "int Profile_Draw(void)",
+     "confidence": "Confirmed",
+     "evidence": "Prints AGE/HGT/WGT/B/W/H labels and buffers via 8001F970.",
+     "comment": "1P only: draws the profile card on the idle side using the strings built by Profile_FormatText."
+    },
+    {
+     "entry": "80094774",
+     "name": "FormatDecimal",
+     "prototype": "int FormatDecimal(short value, char *buf, char size)",
+     "confidence": "Confirmed",
+     "evidence": "Divide-by-10 loop writing '0'+digit; -1 -> '???', -2 -> 'ddd'.",
+     "comment": "Writes value as decimal into buf (size bytes). -1 gives '???', -2 gives 'ddd'. No direct caller in Studio before thunks were followed (called from Profile_FormatText)."
+    },
+    {
+     "entry": "800948B8",
+     "name": "Heading_Draw",
+     "prototype": "int Heading_Draw(short dx, short dy, char variant)",
+     "confidence": "Likely",
+     "evidence": "208x20 SPRT from UI record 0x800968B0; CE edit 80094934 y offset 12.",
+     "comment": "Draws the 208x20 screen heading relative to the group x; variant selects the sprite row: 1 while choosing characters, 0 during stage select (Likely: two heading texts)."
+    },
+    {
+     "entry": "80094A28",
+     "name": "PlayerTag_Draw",
+     "prototype": "int PlayerTag_Draw(SelectCursor *cursor, int dx, int dy, int scale_x, int scale_y)",
+     "confidence": "Likely",
+     "evidence": "96x28 FT4 from UI record 0x80096850, V offset side*28.",
+     "comment": "Draws the side's 96x28 player tag above its panel at x = 116 + 184*side."
+    },
+    {
+     "entry": "80094B20",
+     "name": "PanelBackground_Draw",
+     "prototype": "int PanelBackground_Draw(void)",
+     "confidence": "Confirmed",
+     "evidence": "Two TILE fills between the panel slots.",
+     "comment": "Fills the two coloured background bands between the P1 and P2 panel slots."
+    },
+    {
+     "entry": "80094BEC",
+     "name": "CommandModeLabel_Draw",
+     "prototype": "int CommandModeLabel_Draw(SelectCursor *cursor, int dx, int dy, int scale_x, int scale_y)",
+     "confidence": "Likely",
+     "evidence": "Sprite from UI record 0x800969D0 with CLUT + command_mode<<6.",
+     "comment": "Draws the command-mode banner under the panel; colour row chosen by command_mode."
+    },
+    {
+     "entry": "80094E78",
+     "name": "PlayerPanel_DrawChoosing",
+     "prototype": "int PlayerPanel_DrawChoosing(SelectCursor *cursor, u8 *rgb_out, u8 shade)",
+     "confidence": "Confirmed",
+     "evidence": "Thunks 800A2478 (portraits) and 800A24C8 (colours).",
+     "comment": "Wave-strip wipe-in of the portrait for 8 frames after a move and cross-fades the panel colour from prev_index to index."
+    },
+    {
+     "entry": "80095070",
+     "name": "PlayerPanel_DrawCommandMode",
+     "prototype": "int PlayerPanel_DrawCommandMode(SelectCursor *cursor, u8 *rgb_out)",
+     "confidence": "Confirmed",
+     "evidence": "Thunks 800A248C and 800A24DC.",
+     "comment": "Draws the portrait plus the growing command-mode banner."
+    },
+    {
+     "entry": "8009527C",
+     "name": "PlayerPanel_DrawDecided",
+     "prototype": "int PlayerPanel_DrawDecided(SelectCursor *cursor)",
+     "confidence": "Confirmed",
+     "evidence": "Thunk 800A24A0.",
+     "comment": "Draws the portrait with a short shake after the decision."
+    },
+    {
+     "entry": "80095434",
+     "name": "Sprite_DrawWaveStrips",
+     "prototype": "int Sprite_DrawWaveStrips(u8 r, u8 g, u8 b, short x, int y, u8 u, int v, u16 clut, u16 w, int h, u16 tpage, int semi, int strips, int amplitude, u32 *ot)",
+     "confidence": "Confirmed",
+     "evidence": "Loops strips SPRT with X offsets from PortraitWaveOffsets (0x80096DB4).",
+     "comment": "Draws a sprite as horizontal strips offset by PortraitWaveOffsets. Quirk: the first strip indexes the 32-byte table with the unmasked frame counter (masking happens after, 800954B0/80095544)."
+    },
+    {
+     "entry": "80095654",
+     "name": "PolyFT4_DrawScaledCentered",
+     "prototype": "void PolyFT4_DrawScaledCentered(u8 r, u8 g, u8 b, short cx, short cy, char u, char v, u16 clut, short w, short h, u16 tpage, int scale, int semi, u32 *ot)",
+     "confidence": "Confirmed",
+     "evidence": "SetPolyFT4 with corners cx +- w*scale/8192.",
+     "comment": "Textured quad of w x h scaled by scale/4096 around (cx,cy). Its X corners are swapped relative to the UVs (x0/x2 right, x1/x3 left), so the image is mirrored horizontally (right-hand stage arrow)."
+    },
+    {
+     "entry": "80095830",
+     "name": "PolyFT4_DrawRect",
+     "prototype": "int PolyFT4_DrawRect(u8 r, u8 g, u8 b, short x0, short y0, short x1, short y1, char u, char v, u16 clut, char tw, char th, u16 tpage, int semi, u32 *ot)",
+     "confidence": "Confirmed",
+     "evidence": "SetPolyFT4 (8004AE6C), AddPrim pattern.",
+     "comment": "Textured axis-aligned quad (x0,y0)-(x1,y1) sampling (u,v)-(u+tw,v+th); semi>0 enables semi-transparency mode semi-1."
+    },
+    {
+     "entry": "800959B8",
+     "name": "Tile_Draw",
+     "prototype": "int Tile_Draw(u8 r, u8 g, u8 b, short x, short y, short w, short h, int semi, u32 *ot)",
+     "confidence": "Confirmed",
+     "evidence": "SetTile (8004AEEC) + optional draw-mode packet.",
+     "comment": "Flat rectangle; semi>0 adds a semi-transparent draw mode packet."
+    },
+    {
+     "entry": "80095B24",
+     "name": "PolyFT4_DrawRotScaled",
+     "prototype": "void PolyFT4_DrawRotScaled(u8 r, u8 g, u8 b, short cx, short cy, char u, char v, u16 clut, short w, short h, u16 tpage, int scale, u16 angle, int semi, u32 *ot)",
+     "confidence": "Confirmed",
+     "evidence": "Corner maths in raw/linked 80095B24: sin/cos of (angle & 0xFFF) from 0x8004F800, *scale >> 12-ish, X * 8/5; semi -> SetSemiTrans.",
+     "comment": "Textured quad rotated by angle (& 0xFFF; 4096 = full turn, Likely) and scaled by scale/4096 about (cx,cy). X offsets are stretched by 8/5 and the texture spans w*1.6 pixels, so w is in height-equivalent units. semi > 0 enables semi-transparency mode semi-1."
+    },
+    {
+     "entry": "80095E24",
+     "name": "LineG2_Draw",
+     "prototype": "int LineG2_Draw(u8 r0, u8 g0, u8 b0, u8 r1, u8 g1, u8 b1, short x0, short y0, short x1, short y1, int semi, u32 *ot)",
+     "confidence": "Confirmed",
+     "evidence": "SetLineG2 (8004AF2C).",
+     "comment": "Gouraud line primitive."
+    },
+    {
+     "entry": "80095FC0",
+     "name": "Motion_AccelToward",
+     "prototype": "int Motion_AccelToward(short *pos, short *vel, short *target, short ax, short ay)",
+     "confidence": "Confirmed",
+     "evidence": "vel += a or -a by sign of target-pos.",
+     "comment": "Accelerates vel toward target by (ax, ay)."
+    },
+    {
+     "entry": "8009602C",
+     "name": "Motion_EaseToward",
+     "prototype": "int Motion_EaseToward(short *pos, short *target)",
+     "confidence": "Confirmed",
+     "evidence": "pos += (target-pos)>>2 for x and y; returns sum of steps.",
+     "comment": "Moves pos a quarter of the way to target; returns dx+dy (0 when arrived)."
+    },
+    {
+     "entry": "8009606C",
+     "name": "Motion_DecayVelocity",
+     "prototype": "int Motion_DecayVelocity(short *vel)",
+     "confidence": "Confirmed",
+     "evidence": "Moves each non-zero component one step toward 0.",
+     "comment": "Friction: each non-zero velocity component moves 1 toward zero."
+    },
+    {
+     "entry": "80096E3C",
+     "name": "CE_Select_LoadRow40",
+     "prototype": "int CE_Select_LoadRow40(void)",
+     "confidence": "Confirmed",
+     "evidence": "CE code (frida_select_row_art); loads BUST2 entry 40 (0x28) to 0x80098000 then tail-jumps to 0x800A2000.",
+     "comment": "CE. Called from CharacterSelect_Init (replacing the retail music start). Loads archive entry 40 (the Select Extension) to 0x80098000, uploads the FRIDA label TIM, then j CE_Select_LoadIconsAndDescriptors (800A2000), which continues to the picker loader 8002D9B4 and finally SelectMusic_Start."
+    },
+    {
+     "entry": "800921C0",
+     "name": "StagePreview_UploadRetailPath",
+     "studio_only": true,
+     "prototype": "int StagePreview_UploadRetailPath(SelectCursor *stage)",
+     "confidence": "Confirmed",
+     "evidence": "Picker 0x800A8000 jumps here after doing the retail prologue (addiu sp,-32; sw s1,20(sp)).",
+     "comment": "Fragment of the retail StagePreview_Upload body. Entered only from the CE picker (entry 43) with the stack frame already allocated; uploads StagePreviewSprites[stage->stage_id]."
+    }
+   ],
+   "flow_overrides": [
+    {
+     "at": "8008F814",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A243C: a2 = &Select_Icon_UV (0x800A2840) and replays 'lui v0,0x8009'; returns to 8008F81C."
+    },
+    {
+     "at": "800922B8",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A2400: s1 = &Select_Grid_ObjectIDs (0x800A2800) and replays 'sw s0,0(sp)'; returns to 800922C0."
+    },
+    {
+     "at": "8009235C",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A2414: t4 = &Select_Grid_ObjectIDs and replays 'sll t0,t1,1'; returns to 80092364."
+    },
+    {
+     "at": "8009260C",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A2428: t0 = &Select_Grid_ObjectIDs and replays 'sll v1,t2,3'; returns to 80092614."
+    },
+    {
+     "at": "80092114",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A2450: s0 = &Select_PortraitSprites (0x800A2900) and replays 'sw ra,0x1c(sp)'; returns to 8009211C."
+    },
+    {
+     "at": "80092EC8",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A2464: a0 = &Select_PortraitSprites and replays 'addiu v1,zero,0x98'; returns to 80092ED0."
+    },
+    {
+     "at": "80092F44",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A24B4: v0 = &Select_PanelColors (0x800A2E80) and replays 'sll v1,a3,2'; returns to 80092F4C."
+    },
+    {
+     "at": "800932D8",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A24F0: v0 = &Select_NameLabels (0x800A2F00) and replays 'sw s2,0x48(sp)'; returns to 800932E0."
+    },
+    {
+     "at": "80093DC0",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A2504: v0 = &Select_Profiles (0x800A3000) and replays 'sw s0,0x10(sp)'; returns to 80093DC8."
+    },
+    {
+     "at": "80094EC8",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A2478: v1 = &Select_PortraitSprites and replays 'sll v0,a0,1'; returns to 80094ED0."
+    },
+    {
+     "at": "80094F34",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A24C8: a3 = &Select_PanelColors and replays 'lb v0,0x1a(s0)'; returns to 80094F3C."
+    },
+    {
+     "at": "800950BC",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A248C: v0 = &Select_PortraitSprites and replays 'sll t0,s2,1'; returns to 800950C4."
+    },
+    {
+     "at": "800951F8",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A24DC: a0 = &Select_PanelColors and replays 'lb v0,0x1a(s1)'; returns to 80095200."
+    },
+    {
+     "at": "800952C0",
+     "type": "CALL",
+     "comment": "CE relocation thunk 800A24A0: v0 = &Select_PortraitSprites and replays 'sll a2,s1,1'; returns to 800952C8."
+    }
+   ],
+   "comments": [
+    {
+     "at": "8008F834",
+     "text": "CE: jal CE_IconGrid_InitWrapper (800A20A4) instead of IconGrid_Initialize; the wrapper clears the 24-icon group, calls 80092274 and forces tpage 15."
+    },
+    {
+     "at": "80090BC8",
+     "text": "CE (Ghidra edit): j 0x8002D8D8 in the main executable (Debug Practice routing); that code jumps back to 80090BFC. Was 'j 0x80090BFC'. Flow continues there."
+    },
+    {
+     "at": "80091628",
+     "text": "CE (Ghidra edit): j 0x800A8064 (stage picker random_stage, entry 43); returns to 80091658. 80091630..80091657 (retail random stage) is now unreachable."
+    },
+    {
+     "at": "800917D0",
+     "text": "CE (Ghidra edit): jal 0x800A8090 (stage picker finalize: records the Practice stage, then the CE store fix-up chain ending in SelectState_BeginExit)."
+    },
+    {
+     "at": "80091974",
+     "text": "CE: jal CE_Select_StoreFixup_Range (800A211C) -> 80096E00 -> main exe 8002DA6C (Frida = object 18 -> id 0, costume |2) -> j SelectState_BeginExit."
+    },
+    {
+     "at": "80091790",
+     "text": "CE (Ghidra edit): stage identity table moved to 0x800A8840 (stage picker, entry 43)."
+    },
+    {
+     "at": "80093B10",
+     "text": "CE (Ghidra edit): stage name pointer table moved to 0x800A8800 (stage picker, entry 43)."
+    },
+    {
+     "at": "80096E00",
+     "text": "CE: retail-free slot; 'j 0x8002DA6C' (Ghidra edit) forwards the store fix-up to the resident Frida costume routine, which jumps to SelectState_BeginExit. 80096E08..80096E3B is the older, now unreachable fix-up body."
+    }
+   ],
+   "labels": [
+    {
+     "at": "8008F6CC",
+     "name": "CharacterSelect_InitArgs",
+     "type": "short[4]",
+     "confidence": "Confirmed",
+     "evidence": "Copied to the stack by CharacterSelect_Init and passed as IconGrid_Initialize arg 2, which does not read it.",
+     "comment": "{0,0,100,11}; passed but unused by the current IconGrid_Initialize."
+    },
+    {
+     "at": "800960BC",
+     "name": "IconGroup_OriginX_1P",
+     "type": "int[2]",
+     "confidence": "Confirmed",
+     "evidence": "CharacterSelect_Init 1P branch indexes by 0x8005FBB8.",
+     "comment": "Group X origin in 1P by active side: {388, 123}."
+    },
+    {
+     "at": "800960C4",
+     "name": "IconGroup_OriginX_VS",
+     "type": "int",
+     "confidence": "Confirmed",
+     "evidence": "CharacterSelect_Init VS branch, Challenger_Begin.",
+     "comment": "Group X origin in VS: 256 (screen centre)."
+    },
+    {
+     "at": "800960C8",
+     "name": "PanelSlot_X_BySide",
+     "type": "short[4]",
+     "confidence": "Confirmed",
+     "evidence": "Panel x for side 0/1 at +0/+4.",
+     "comment": "Panel slot X: side 0 = 0 (at +0), side 1 = 360 (at +4)."
+    },
+    {
+     "at": "800960D0",
+     "name": "Retail_Grid_ObjectIDs",
+     "type": "short[20]",
+     "confidence": "Confirmed",
+     "evidence": "All three retail references (800922B8, 8009235C, 8009260C) now go through CE thunks to 0x800A2800.",
+     "comment": "Retail 5x4 grid (object id + 1). SUPERSEDED: unreferenced in the CE workspace; edit Select_Grid_ObjectIDs (Select Extension) instead."
+    },
+    {
+     "at": "800960F8",
+     "name": "StageRing_StageIds",
+     "type": "char[16]",
+     "confidence": "Confirmed",
+     "evidence": "StageCursor_Input/StageSelect_Open; CE edit 80096105 = 13.",
+     "comment": "Stage id at each of the 14 ring slots; slot 12 = RANDOM (id 0 placeholder), slot 13 = 13 (Frida stage, CE)."
+    },
+    {
+     "at": "80096108",
+     "name": "Stage_RingSlotById",
+     "type": "char[16]",
+     "confidence": "Confirmed",
+     "evidence": "SelectCursors_Setup indexes it with 0x8005FB56.",
+     "comment": "Ring slot for a stage id (inverse of StageRing_StageIds)."
+    },
+    {
+     "at": "80096118",
+     "name": "Retail_PanelColors",
+     "type": "SelectColor[18]",
+     "confidence": "Confirmed",
+     "evidence": "No remaining reference; three users go through CE thunks to 0x800A2E80.",
+     "comment": "SUPERSEDED retail panel colours; see Select_PanelColors."
+    },
+    {
+     "at": "80096160",
+     "name": "Retail_PortraitSprites",
+     "type": "TimSprite[19]",
+     "confidence": "Confirmed",
+     "evidence": "Resolved by SelectAssets_Load; copied by CE_Select_LoadIconsAndDescriptors (0xD8 words).",
+     "comment": "18 portrait records + terminator (name -> \"\" at 0x8008F6C4), resolved (not uploaded) by TimTable_Resolve; the CE loader copies the 18 to Select_PortraitSprites."
+    },
+    {
+     "at": "800964F0",
+     "name": "StagePreviewSprites",
+     "type": "TimSprite[13]",
+     "confidence": "Confirmed",
+     "evidence": "SelectAssets_Load, StagePreview_Upload, StagePanel_DrawPreview.",
+     "comment": "12 stage preview records + terminator; record 0's rects (0x80096510/0x80096518) are also the upload destination."
+    },
+    {
+     "at": "80096760",
+     "name": "LabelSheets",
+     "type": "TimSprite[4]",
+     "confidence": "Confirmed",
+     "evidence": "SelectAssets_Load, NameLabel_Draw.",
+     "comment": "3 name-label sheets + terminator, uploaded at load by TimTable_DecompressUpload."
+    },
+    {
+     "at": "80096820",
+     "name": "SelectUiSprites",
+     "type": "TimSprite[11]",
+     "confidence": "Confirmed",
+     "evidence": "SelectAssets_Load (child 1 onward) and many draw routines.",
+     "comment": "UI sheets (record = 0x80096820 + 0x30*n), 10 + terminator, uploaded at load: [0] icon sheet (retail icons; tpage/clut still passed to the grid), [1] player tags, [2] centre emblem, [3] heading, [4] stage arrows, [6] cursor frame + 1P/2P tags, [7] profile frame, [9] command-mode banner. [5],[8]: no reference identified. Image contents Likely."
+    },
+    {
+     "at": "80096A30",
+     "name": "Retail_Icon_UV",
+     "type": "SelectIconUV[18]",
+     "confidence": "Confirmed",
+     "evidence": "8008F814 now loads 0x800A2840 through a thunk.",
+     "comment": "SUPERSEDED retail icon UVs; see Select_Icon_UV."
+    },
+    {
+     "at": "80096A78",
+     "name": "SelectStateHandlers",
+     "type": "pointer[7]",
+     "confidence": "Confirmed",
+     "evidence": "CharacterSelect_Update jalr through it.",
+     "comment": "Handlers for SelectScreenState.state 0..6."
+    },
+    {
+     "at": "80096A94",
+     "name": "Retail_StageIdentity",
+     "type": "char[20]",
+     "confidence": "Confirmed",
+     "evidence": "Original lui/addiu at 80091790/80091794 formed 0x80096A94; the Ghidra edit changed them to 0x800A8840 (patches/ghidra/edits.json).",
+     "comment": "SUPERSEDED retail stage-cursor stage id -> g_StageId table {0..11, 5,2,10,7,5,8}. StageSelect_TryCommit now reads CE_Picker_StageIdentity (0x800A8840).",
+     "retired": [
+      "Unknown_StageByObject"
+     ]
+    },
+    {
+     "at": "80096AA8",
+     "name": "MirrorGroupByObject",
+     "type": "int[18]",
+     "confidence": "Confirmed",
+     "evidence": "Selection_ApplyMirrorCostume compares entries for equality only.",
+     "comment": "Objects with equal values count as the same dancer for the mirror-costume rule (e.g. 5 and 12 share 5)."
+    },
+    {
+     "at": "80096AF0",
+     "name": "CursorDirectionMasks",
+     "type": "ushort[8]",
+     "confidence": "Confirmed",
+     "evidence": "CharacterCursor_Input pairs it with the 8 neighbour candidates.",
+     "comment": "Up, Down, Left, Right, Up+Right, Up+Left, Down+Right, Down+Left."
+    },
+    {
+     "at": "80096B00",
+     "name": "Retail_NameLabels",
+     "type": "SelectNameLabel[19]",
+     "confidence": "Confirmed",
+     "evidence": "NameLabel_Draw now reads 0x800A2F00 via thunk.",
+     "comment": "SUPERSEDED (18 retail + CE Frida row at 0x80096B90)."
+    },
+    {
+     "at": "80096BC4",
+     "name": "Retail_Profiles",
+     "type": "SelectProfile[19]",
+     "confidence": "Confirmed",
+     "evidence": "Profile_FormatText now reads 0x800A3000 via thunk.",
+     "comment": "SUPERSEDED (18 retail + CE Frida row at 0x80096C9C)."
+    },
+    {
+     "at": "80096CBC",
+     "name": "g_SelectScreen",
+     "type": "SelectScreenState",
+     "confidence": "Confirmed",
+     "evidence": "Zeroed by CharacterSelect_Init; state/timers/masks used throughout.",
+     "comment": "Runtime controller (zero on disc)."
+    },
+    {
+     "at": "80096CF0",
+     "name": "CE_Old_FridaRow_Tables",
+     "type": "",
+     "confidence": "Confirmed",
+     "evidence": "frida_select_row.patch placed grid/UV here; current code references neither.",
+     "comment": "UNREACHABLE CE data from the first Frida-row patch (old 7x4 grid at 80096CF0, 22 UVs at 80096D28, stage-name pointers at 80096D80). Superseded by Select Extension tables and the Ghidra-moved 0x800A8800."
+    },
+    {
+     "at": "80096DB4",
+     "name": "PortraitWaveOffsets",
+     "type": "char[32]",
+     "confidence": "Confirmed",
+     "evidence": "Sprite_DrawWaveStrips (8009553C).",
+     "comment": "Per-strip X offsets for the portrait wipe; moved here from 0x80096C9C by the Frida-row patch."
+    },
+    {
+     "at": "80096DD4",
+     "name": "CE_Old_InitHook",
+     "type": "",
+     "confidence": "Confirmed",
+     "evidence": "8008F834 now calls 800A20A4.",
+     "comment": "UNREACHABLE older CE init hook (clears 22 icons, sets desc[18])."
+    }
+   ]
+  },
+  {
+   "component": "Select Extension",
+   "program": "/CE Workspace/Select Extension",
+   "functions": [
+    {
+     "entry": "800A2000",
+     "name": "CE_Select_LoadIconsAndDescriptors",
+     "keep_name": true,
+     "prototype": "int CE_Select_LoadIconsAndDescriptors(void)",
+     "confidence": "Confirmed",
+     "evidence": "Source ghidra/assembly/select_icons.s 'load'; tail jump edited in Ghidra to 8002D9B4.",
+     "comment": "Uploads the 24-icon atlas (VRAM 960,0), copies the 18 resolved retail portrait records to Select_PortraitSprites, fills records 18..23 with copies of Heat's, points record 18 at Frida's CLUT/pixels in this package, then tail-jumps to main exe 8002D9B4 (loads stage picker entry 43 to 0x800A8000, then SelectMusic_Start)."
+    },
+    {
+     "entry": "800A20A4",
+     "name": "CE_IconGrid_InitWrapper",
+     "prototype": "int CE_IconGrid_InitWrapper(SelectIcon *icons, void *unused, SelectIconUV *uv, u16 tpage, u16 clut, u8 shade, u8 cursor_bits)",
+     "confidence": "Confirmed",
+     "evidence": "select_icons.s 'init'; jal from 8008F834.",
+     "comment": "Zeroes 0x80097000..0x800972AB, re-pushes the three stack arguments and calls IconGrid_Initialize, then sets tpage = 15 for all 24 icons. Returns 1."
+    },
+    {
+     "entry": "800A211C",
+     "name": "CE_Select_StoreFixup_Range",
+     "prototype": "void CE_Select_StoreFixup_Range(void)",
+     "confidence": "Confirmed",
+     "evidence": "select_icons.s 'fix'.",
+     "comment": "Objects >= 19 (Heat test cells) become character 0 costume 0, then j 80096E00 (Frida fix-up in the main exe, then SelectState_BeginExit)."
+    },
+    {
+     "entry": "800A2400",
+     "name": "CE_Thunk_Grid_InitScan",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "s1=0x800A2800; return 800922C0.",
+     "comment": "Relocation thunk for IconGrid_Initialize site 800922B8."
+    },
+    {
+     "entry": "800A2414",
+     "name": "CE_Thunk_Grid_Neighbours",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "t4=0x800A2800; return 80092364.",
+     "comment": "Relocation thunk for IconGrid_Initialize site 8009235C."
+    },
+    {
+     "entry": "800A2428",
+     "name": "CE_Thunk_Grid_Positions",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "t0=0x800A2800; return 80092614.",
+     "comment": "Relocation thunk for IconGrid_Initialize site 8009260C."
+    },
+    {
+     "entry": "800A243C",
+     "name": "CE_Thunk_IconUV_Init",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "a2=0x800A2840; return 8008F81C.",
+     "comment": "Relocation thunk for CharacterSelect_Init site 8008F814."
+    },
+    {
+     "entry": "800A2450",
+     "name": "CE_Thunk_Portraits_Upload",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "s0=0x800A2900; return 8009211C.",
+     "comment": "Relocation thunk for Portrait_Upload site 80092114."
+    },
+    {
+     "entry": "800A2464",
+     "name": "CE_Thunk_Portraits_Panel",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "a0=0x800A2900; return 80092ED0.",
+     "comment": "Relocation thunk for PlayerPanel_Draw site 80092EC8."
+    },
+    {
+     "entry": "800A2478",
+     "name": "CE_Thunk_Portraits_Choosing",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "v1=0x800A2900; return 80094ED0.",
+     "comment": "Relocation thunk for PlayerPanel_DrawChoosing site 80094EC8."
+    },
+    {
+     "entry": "800A248C",
+     "name": "CE_Thunk_Portraits_CommandMode",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "v0=0x800A2900; return 800950C4.",
+     "comment": "Relocation thunk for PlayerPanel_DrawCommandMode site 800950BC."
+    },
+    {
+     "entry": "800A24A0",
+     "name": "CE_Thunk_Portraits_Decided",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "v0=0x800A2900; return 800952C8.",
+     "comment": "Relocation thunk for PlayerPanel_DrawDecided site 800952C0."
+    },
+    {
+     "entry": "800A24B4",
+     "name": "CE_Thunk_Colors_Panel",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "v0=0x800A2E80; return 80092F4C.",
+     "comment": "Relocation thunk for PlayerPanel_Draw site 80092F44."
+    },
+    {
+     "entry": "800A24C8",
+     "name": "CE_Thunk_Colors_Choosing",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "a3=0x800A2E80; return 80094F3C.",
+     "comment": "Relocation thunk for PlayerPanel_DrawChoosing site 80094F34."
+    },
+    {
+     "entry": "800A24DC",
+     "name": "CE_Thunk_Colors_CommandMode",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "a0=0x800A2E80; return 80095200.",
+     "comment": "Relocation thunk for PlayerPanel_DrawCommandMode site 800951F8."
+    },
+    {
+     "entry": "800A24F0",
+     "name": "CE_Thunk_NameLabels",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "v0=0x800A2F00; return 800932E0.",
+     "comment": "Relocation thunk for NameLabel_Draw site 800932D8."
+    },
+    {
+     "entry": "800A2504",
+     "name": "CE_Thunk_Profiles",
+     "thunk": true,
+     "confidence": "Confirmed",
+     "evidence": "v0=0x800A3000; return 80093DC8.",
+     "comment": "Relocation thunk for Profile_FormatText site 80093DC0."
+    }
+   ],
+   "flow_overrides": [],
+   "comments": [
+    {
+     "at": "800A209C",
+     "text": "CE (Ghidra edit): j 0x8002D9B4 (main exe: load stage picker entry 43 to 0x800A8000, then j SelectMusic_Start 80092928). Was 'j 0x80092928'."
+    }
+   ],
+   "labels": [
+    {
+     "at": "80098000",
+     "name": "Row40_Package",
+     "type": "",
+     "confidence": "Confirmed",
+     "evidence": "DFS_ header with 2 children.",
+     "comment": "Archive entry 40 as loaded: DFS_ with child 0 (FRIDA label TIM) and child 1 (Frida portrait TIM)."
+    },
+    {
+     "at": "80098020",
+     "name": "Row40_FridaLabelTim",
+     "type": "",
+     "confidence": "Confirmed",
+     "evidence": "TIM id 0x10, 4bpp; RECT 0x8009802C uploaded by CE_Select_LoadRow40.",
+     "comment": "FRIDA name label (4bpp, no CLUT)."
+    },
+    {
+     "at": "80098800",
+     "name": "Row40_FridaPortraitTim",
+     "type": "",
+     "confidence": "Confirmed",
+     "evidence": "TIM flags 9 (8bpp + CLUT); CLUT 0x80098814, pixels 0x80098A20 stored into Select_PortraitSprites[18].",
+     "comment": "Frida portrait (8bpp, 152x240)."
+    },
+    {
+     "at": "800A2800",
+     "name": "Select_Grid_ObjectIDs",
+     "type": "short[28]",
+     "keep_type": true,
+     "confidence": "Confirmed",
+     "evidence": "IconGrid_Initialize via thunks 800A2400/14/28.",
+     "comment": "6 rows x 4 columns + zero sentinel row. Value = object id + 1 (0 = empty). Screen position n (1-24, reading order) is the n-th non-zero entry."
+    },
+    {
+     "at": "800A2840",
+     "name": "Select_Icon_UV",
+     "type": "IconUV[24]",
+     "keep_type": true,
+     "confidence": "Confirmed",
+     "evidence": "Passed as IconGrid_Initialize uv.",
+     "comment": "Indexed by OBJECT id, not screen position. Locked objects < 19 are overridden with (44,168) at run time."
+    },
+    {
+     "at": "800A2900",
+     "name": "Select_PortraitSprites",
+     "type": "TimSprite[24]",
+     "confidence": "Confirmed",
+     "evidence": "Filled by CE_Select_LoadIconsAndDescriptors; five thunks point here.",
+     "comment": "RUNTIME: zero on disc, filled at load. [0..17] retail portraits, [18] Frida (CLUT/pixels from row 40), [19..23] Heat copies. Records [0]/[1] rects double as the P1/P2 VRAM upload slots."
+    },
+    {
+     "at": "800A2E80",
+     "name": "Select_PanelColors",
+     "type": "SelectColor[24]",
+     "confidence": "Confirmed",
+     "evidence": "Three colour thunks.",
+     "comment": "Panel tint per object; 18..23 copy Heat's colour."
+    },
+    {
+     "at": "800A2F00",
+     "name": "Select_NameLabels",
+     "type": "SelectNameLabel[24]",
+     "confidence": "Confirmed",
+     "evidence": "Thunk 800A24F0.",
+     "comment": "Name label per object; [18] = FRIDA label (sheet 1 at v=226)."
+    },
+    {
+     "at": "800A3000",
+     "name": "Select_Profiles",
+     "type": "SelectProfile[24]",
+     "confidence": "Confirmed",
+     "evidence": "Thunk 800A2504.",
+     "comment": "Profile per object; [18] = sex 1, other fields -1 ('???')."
+    },
+    {
+     "at": "800A3200",
+     "name": "Select_IconAtlasTim",
+     "type": "",
+     "confidence": "Confirmed",
+     "evidence": "TIM header 16/0; RECT at 0x800A320C = (960,0,44,196) uploaded by CE_Select_LoadIconsAndDescriptors.",
+     "comment": "24-icon atlas (4bpp, 176x196 pixels as 44 VRAM words), tiles column-major 7 per column."
+    }
+   ]
+  }
+ ],
+ "externals": [
+  {
+   "address": "800A8000",
+   "component": "Stage Picker (entry 43, not a Studio program)",
+   "name": "CE_Picker_StagePreview",
+   "confidence": "Confirmed",
+   "evidence": "tools/build_stage_select.py 'preview'.",
+   "label_only": true
+  },
+  {
+   "address": "800A8064",
+   "component": "Stage Picker (entry 43, not a Studio program)",
+   "name": "CE_Picker_RandomStage",
+   "confidence": "Confirmed",
+   "evidence": "build_stage_select.py 'random_stage'.",
+   "label_only": true
+  },
+  {
+   "address": "800A8090",
+   "component": "Stage Picker (entry 43, not a Studio program)",
+   "name": "CE_Picker_Finalize",
+   "confidence": "Confirmed",
+   "evidence": "build_stage_select.py 'finalize'; sets 0x8002ED49 = stage|0x80 then j 800A211C."
+  },
+  {
+   "address": "800A8800",
+   "component": "Stage Picker (entry 43, not a Studio program)",
+   "name": "CE_Picker_StageNamePtrs",
+   "confidence": "Confirmed",
+   "evidence": "build_stage_select.py package(): 13 retail pointers + 'FRIDA'.",
+   "label_only": true
+  },
+  {
+   "address": "800A8840",
+   "component": "Stage Picker (entry 43, not a Studio program)",
+   "name": "CE_Picker_StageIdentity",
+   "confidence": "Confirmed",
+   "evidence": "build_stage_select.py package(): bytes 0..12, 0.",
+   "label_only": true
+  }
+ ],
+ "globals": [
+  {
+   "address": "80097000",
+   "name": "g_SelectIconGroup",
+   "type": "SelectIconGroup",
+   "confidence": "Confirmed",
+   "evidence": "Cleared by 800A20A4; CE icon group (retail 0x80096CEC).",
+   "comment": "RUNTIME only, outside both programs."
+  },
+  {
+   "address": "80096EFC",
+   "name": "g_SelectCursor",
+   "type": "SelectCursor[3]",
+   "confidence": "Confirmed",
+   "evidence": "CharacterCursor_Init calls.",
+   "comment": "[0] P1, [1] P2, [2] stage cursor. RUNTIME only."
+  },
+  {
+   "address": "80096F5C",
+   "name": "g_PanelSlot",
+   "type": "SelectMotion[3]",
+   "confidence": "Confirmed",
+   "evidence": "Cursor panel pointers; StagePanel uses [2].",
+   "comment": "RUNTIME only."
+  },
+  {
+   "address": "80096F80",
+   "name": "g_SelectFrameCounter",
+   "type": "int",
+   "confidence": "Confirmed",
+   "evidence": "Incremented by CharacterSelect_Update.",
+   "comment": "RUNTIME only."
+  },
+  {
+   "address": "80096F8C",
+   "name": "g_ProfileText",
+   "type": "char[60]",
+   "confidence": "Confirmed",
+   "evidence": "Profile_FormatText buffers 0x80096F8C..0x80096FC7.",
+   "comment": "RUNTIME only."
+  },
+  {
+   "address": "80096FCC",
+   "name": "g_Entry13Compressed",
+   "type": "",
+   "confidence": "Likely",
+   "evidence": "SelectAssets_Load destination; CHARACTER_SELECT_ICONS.md.",
+   "comment": "Compressed copy of archive entry 13 (decompressed output follows it). RUNTIME only."
+  }
+ ],
+ "includes": [
+  "../main_executable/annotations.json"
+ ],
+ "image": {
+  "primary": {
+   "component": "Character Select",
+   "base": "8008F6C0"
+  },
+  "extra": [
+   {
+    "component": "Select Extension",
+    "base": "80098000"
+   },
+   {
+    "generated": "Stage_Picker_43",
+    "base": "800A8000"
+   },
+   {
+    "component": "Main Executable",
+    "base": "80010000"
+   }
+  ]
+ }
+}

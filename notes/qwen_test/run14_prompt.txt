@@ -1,0 +1,12 @@
+[self-check of run 7]
+
+Check your answer against the listing before I use it. Go through these one at a time, quoting the instructions you rely on:
+
+1. Stores: list every store instruction (sb/sh/sw/swl/swr) in the order it executes, including stores in branch and jal delay slots (a delay-slot store runs before the call or jump). Check that your C writes each one exactly once, in that order, with the right width and value.
+2. Loops: for every loop, give the counter's start value, how it changes, and the exact exit test. Count the iterations by listing the counter values (for example bgez continues while the counter is 0 or more; sltiu/sltu compare as unsigned, so -1 becomes 0xFFFFFFFF).
+3. Conditions: for every branch that decides a retry or an early exit, write out exactly which values take each path.
+4. Return value: trace v0 from the last write before every path reaches jr ra, including delay slots. Give the value on each path.
+5. Constants: re-decode every bit mask or command value you explained, bit by bit.
+6. Calls: check every argument register (a0-a3) set before each call, including in its delay slot.
+
+Then write the corrected full answer in the same format as before. If something was already right, keep it. Mark every correction with [fixed].

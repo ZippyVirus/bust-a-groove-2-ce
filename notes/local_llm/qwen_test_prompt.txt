@@ -1,0 +1,61 @@
+This function is from a PlayStation 1 game executable (R3000A, MIPS I, little-endian). Branches and jumps have one delay slot. 0x8004B5DC is the C library rand() (returns a non-negative or signed int in $v0). The function runs when a new single-player campaign starts.
+
+8001FE24  addiu   $sp, $sp, -0x18
+8001FE28  lui     $v0, 0x8006
+8001FE2C  lui     $v1, 0x8006
+8001FE30  sw      $ra, 0x10($sp)
+8001FE34  sw      $zero, -0x45c($v0)
+8001FE38  jal     0x8004b5dc
+8001FE3C  sb      $zero, -0x49f($v1)
+8001FE40  move    $v1, $v0
+8001FE44  bgez    $v1, 0x8001fe50
+8001FE48  addiu   $a2, $zero, 1
+8001FE4C  addiu   $v0, $v1, 3
+8001FE50  lui     $t0, 0x8006
+8001FE54  lui     $t1, 0x8006
+8001FE58  lui     $a1, 0x8006
+8001FE5C  addiu   $a3, $a1, -0x488
+8001FE60  sra     $v0, $v0, 2
+8001FE64  sll     $v0, $v0, 2
+8001FE68  subu    $v0, $v1, $v0
+8001FE6C  lui     $v1, 0x8006
+8001FE70  lui     $a0, 0x8006
+8001FE74  sb      $v0, -0x4b0($v1)
+8001FE78  lui     $v0, 0x8006
+8001FE7C  addiu   $v1, $zero, 1
+8001FE80  sb      $zero, -0x4af($a0)
+8001FE84  sb      $zero, -0x48f($v0)
+8001FE88  sb      $v1, -0x488($a1)
+8001FE8C  addu    $v0, $a2, $a3
+8001FE90  sb      $zero, ($v0)
+8001FE94  addiu   $a2, $a2, 1
+8001FE98  sltiu   $v0, $a2, 0x11
+8001FE9C  bnez    $v0, 0x8001fe90
+8001FEA0  addu    $v0, $a2, $a3
+8001FEA4  lui     $v0, 0x8006
+8001FEA8  lui     $v1, 0x8006
+8001FEAC  sb      $zero, -0x384($v0)
+8001FEB0  lui     $v0, 0x8006
+8001FEB4  lw      $ra, 0x10($sp)
+8001FEB8  addiu   $a0, $t0, -0x470
+8001FEBC  sb      $zero, -0x442($v0)
+8001FEC0  addiu   $v0, $zero, 2
+8001FEC4  sb      $zero, -0x428($v1)
+8001FEC8  addiu   $v1, $t1, -0x444
+8001FECC  sw      $zero, -0x470($t0)
+8001FED0  sb      $zero, -0x444($t1)
+8001FED4  sw      $v0, 4($a0)
+8001FED8  lui     $v0, 0x8006
+8001FEDC  sb      $zero, 1($v1)
+8001FEE0  lui     $v1, 0x8006
+8001FEE4  sh      $zero, -0x4aa($v0)
+8001FEE8  sb      $zero, -0x4b4($v1)
+8001FEEC  jr      $ra
+8001FEF0  addiu   $sp, $sp, 0x18
+
+Answer these:
+1. List every global RAM address this function writes, with the full 32-bit address in hex, the store width (byte/halfword/word) and the value written.
+2. Explain exactly what value is stored at the address written by the instruction at 0x8001FE74, and why the bgez / addiu 3 / sra / sll / subu sequence is there.
+3. Explain the loop at 0x8001FE8C-0x8001FEA0: which addresses does it write and with what values, and how many iterations does it run?
+4. Write equivalent C code using named globals.
+5. In one or two sentences, guess what the stored values mean for the campaign.

@@ -1,0 +1,194 @@
+Let me analyze this MIPS function at 0x80023E3C carefully.
+
+```
+80023E3C  addiu   sp, sp, -0x20        # allocate 0x20 bytes of stack
+80023E40  sw      s1, 0x14(sp)        # save s1
+80023E44  move    s1, a0              # s1 = a0 (first argument)
+80023E48  sw      s0, 0x10(sp)        # save s0
+80023E4C  addiu   s0, zero, 0x1       # s0 = 1 (counter)
+80023E50  sw      ra, 0x18(sp)        # save ra
+80023E54  jal     0x800239cc          # call FUN_800239CC(a0=s1)
+80023E58  move    a0, s1              # delay slot: a0 = s1 (argument for the call)
+80023E5C  move    v1, v0              # v1 = return value from FUN_800239CC
+80023E60  beqz    v1, 0x80023e7c      # if v1 == 0, goto EXIT (0x80023E7C)
+80023E64  move    v0, zero            # delay slot: v0 = 0
+80023E68  move    v0, s0              # v0 = s0 (counter)
+80023E6C  slti    v0, v0, 0x6         # v0 = (s0 < 6) ? 1 : 0
+80023E70  bnez    v0, 0x80023e54      # if s0 < 6, goto LOOP (0x80023E54)
+80023E74  addiu   s0, s0, 0x1         # delay slot: s0++
+80023E78  move    v0, v1              # v0 = v1 (return the non-zero result)
+80023E7C  lw      ra, 0x18(sp)        # restore ra
+80023E80  lw      s1, 0x14(sp)        # restore s1
+80023E84  lw      s0, 0x10(sp)        # restore s0
+80023E88  jr      ra                  # return
+80023E8C  addiu   sp, sp, 0x20        # delay slot: restore sp
+```
+
+Let me trace the logic:
+
+1. Save s0, s1, ra. Set s1 = a0 (the argument). Set s0 = 1 (counter).
+2. LOOP (0x80023E54): Call FUN_800239CC(s1). v1 = return value.
+3. If v1 == 0: jump to EXIT. In the delay slot, v0 = 0.
+4. If v1 != 0: v0 = (s0 < 6). If s0 < 6, go back to LOOP. In the delay slot, s0++.
+5. If s0 >= 6: v0 = v1 (the non-zero return value from the last call).
+6. EXIT: restore registers, return v0.
+
+Wait, let me re-trace more carefully:
+
+- Entry: s0 = 1, s1 = a0
+- LOOP (0x80023E54):
+  - jal 0x800239cc, delay slot: a0 = s1
+  - v1 = v0 (return value of FUN_800239CC)
+  - beqz v1, EXIT (0x80023E7C), delay slot: v0 = 0
+  - (if not taken, i.e., v1 != 0):
+    - v0 = s0
+    - slti v0, v0, 0x6  → v0 = (s0 < 6)
+    - bnez v0, LOOP (0x80023E54), delay slot: s0++
+    - (if not taken, i.e., s0 >= 6):
+      - v0 = v1
+
+So the loop runs while v1 != 0 AND s0 < 6. The counter s0 starts at 1 and increments each iteration.
+
+Wait, let me re-check. The beqz is checked first. If v1 == 0, we exit with v0 = 0. If v1 != 0, we check if s0 < 6. If s0 < 6, we loop again (and s0 increments in the delay slot). If s0 >= 6, we fall through to v0 = v1.
+
+So the loop executes FUN_800239CC(s1) up to 6 times (s0 = 1, 2, 3, 4, 5, 6). On each iteration:
+- If FUN_800239CC returns 0: exit with v0 = 0.
+- If it returns non-zero and s0 < 6: continue looping.
+- If it returns non-zero and s0 >= 6: exit with v0 = v1 (the non-zero value).
+
+Wait, s0 starts at 1. Let me trace:
+- Iteration 1: s0=1. Call FUN_800239CC. If v1==0, exit v0=0. If v1!=0, check 1<6 → true, s0 becomes 2, loop.
+- Iteration 2: s0=2. Call FUN_800239CC. If v1==0, exit v0=0. If v1!=0, check 2<6 → true, s0 becomes 3, loop.
+- Iteration 3: s0=3. Call FUN_800239CC. If v1==0, exit v0=0. If v1!=0, check 3<6 → true, s0 becomes 4, loop.
+- Iteration 4: s0=4. Call FUN_800239CC. If v1==0, exit v0=0. If v1!=0, check 4<6 → true, s0 becomes 5, loop.
+- Iteration 5: s0=5. Call FUN_800239CC. If v1==0, exit v0=0. If v1!=0, check 5<6 → true, s0 becomes 6, loop.
+- Iteration 6: s0=6. Call FUN_800239CC. If v1==0, exit v0=0. If v1!=0, check 6<6 → false, fall through: v0 = v1.
+
+So the function calls FUN_800239CC(s1) up to 6 times. It returns 0 if any call returns 0. It returns the non-zero value from the 6th call if all 6 calls return non-zero.
+
+Wait, that's a bit unusual. Let me re-read. If v1 != 0 on the 6th call, we return v1. If v1 == 0 on any call, we return 0. So it's like: "try up to 6 times; if any attempt returns 0 (failure), return 0; if all 6 attempts return non-zero (success), return the last non-zero value."
+
+Actually wait - that's a retry pattern. It keeps calling FUN_800239CC as long as it returns non-zero (success) AND we haven't tried 6 times yet. If it returns 0 (failure), we stop and return 0. If we've tried 6 times and all returned non-zero, we return the last non-zero value.
+
+Hmm, actually let me reconsider. The pattern "call, if result is 0 exit with 0, otherwise loop up to 6 times" is more like: "call up to 6 times; stop early if a call returns 0; return 0 if any call fails, or return the last successful result if all 6 succeed."
+
+Actually, I think this is a retry loop. The function calls FUN_800239CC repeatedly (up to 6 times). If it returns 0, we return 0 immediately. If it returns non-zero, we try again (up to 6 total attempts). After 6 successful attempts, we return the last non-zero value.
+
+Wait, but that's a weird pattern. Usually a retry loop would be: "try until success, up to N times." Here it's: "try up to 6 times, stop if failure (return 0), or if all 6 succeed return the last value."
+
+Let me reconsider - maybe FUN_800239CC is something like "allocate a slot" or "get a resource," and this function is trying to get 6 consecutive resources? Or maybe it's a polling loop waiting for something?
+
+Let me think about what makes sense in context. The function takes one argument (a0), passes it to FUN_800239CC each time, and the loop structure suggests it's calling the same function repeatedly with the same argument.
+
+This could be:
+- A retry/polling mechanism (call until success or timeout)
+- A loop that processes 6 items
+- An allocation loop
+
+Given the early-exit on 0, it seems like 0 means "not ready" or "failed" and non-zero means "OK" or a handle. The function tries up to 6 times.
+
+Now let me check the store order for the C:
+- No stores to memory (no sw instructions). The only memory operations are the stack saves/restores.
+- The function only reads from the stack (saves) and writes to the stack (restores).
+
+Let me also check: does it touch any globals? No, there are no lui instructions and no lw/sw to fixed addresses. The only memory access is the stack frame.
+
+Let me write the C pseudocode:
+
+```c
+int FUN_80023E3C(int a0) {
+    int s1 = a0;
+    int s0 = 1;
+    int v1;
+    
+    while (1) {
+        v1 = FUN_800239CC(s1);
+        if (v1 == 0) {
+            return 0;
+        }
+        if (s0 >= 6) {
+            return v1;
+        }
+        s0++;
+    }
+}
+```
+
+Wait, let me double-check the delay slots:
+
+```
+80023E54  jal     0x800239cc          # call
+80023E58  move    a0, s1              # delay slot: set up arg for the call
+80023E5C  move    v1, v0              # v1 = return value
+80023E60  beqz    v1, 0x80023e7c      # if v1 == 0, exit
+80023E64  move    v0, zero            # delay slot: v0 = 0 (for the exit path)
+80023E68  move    v0, s0              # v0 = s0
+80023E6C  slti    v0, v0, 0x6         # v0 = (s0 < 6)
+80023E70  bnez    v0, 0x80023e54      # if s0 < 6, loop
+80023E74  addiu   s0, s0, 0x1         # delay slot: s0++
+80023E78  move    v0, v1              # v0 = v1 (for the "all 6 succeeded" path)
+```
+
+So the execution flow when v1 != 0 and s0 < 6:
+- beqz not taken (v1 != 0)
+- delay slot: v0 = 0 (but this is overwritten immediately)
+- v0 = s0
+- v0 = (s0 < 6) → 1
+- bnez taken (v0 != 0)
+- delay slot: s0++
+- back to LOOP
+
+When v1 != 0 and s0 >= 6:
+- beqz not taken
+- delay slot: v0 = 0 (overwritten)
+- v0 = s0
+- v0 = (s0 < 6) → 0
+- bnez not taken
+- delay slot: s0++ (but we're about to return, so this doesn't matter... actually it does execute)
+- v0 = v1
+- fall through to EXIT
+
+When v1 == 0:
+- beqz taken
+- delay slot: v0 = 0
+- jump to EXIT (0x80023E7C)
+
+This confirms my C code above. The s0++ in the delay slot of bnez executes even when we're taking the "exit with v1" path, but since we return immediately after, it doesn't matter.
+
+Now, let me look at the project notes to see if FUN_800239CC or this function is documented. I don't have access to the folder tool in this context, so I'll note it as an open question.
+
+Let me finalize my analysis:
+
+**Stores in execution order:**
+- sw s1, 0x14(sp) - stack save
+- sw s0, 0x10(sp) - stack save
+- sw ra, 0x18(sp) - stack save
+- (no other stores in the function body)
+- lw ra, 0x18(sp) - restore
+- lw s1, 0x14(sp) - restore
+- lw s0, 0x10(sp) - restore
+- addiu sp, sp, 0x20 - restore sp (in delay slot of jr ra)
+
+No global variables are touched. No lui instructions.
+
+**Loop counter trace:**
+- s0 starts at 1
+- Iteration 1: s0=1, check 1<6 → true, s0 becomes 2
+- Iteration 2: s0=2, check 2<6 → true, s0 becomes 3
+- Iteration 3: s0=3, check 3<6 → true, s0 becomes 4
+- Iteration 4: s0=4, check 4<6 → true, s0 becomes 5
+- Iteration 5: s0=5, check 5<6 → true, s0 becomes 6
+- Iteration 6: s0=6, check 6<6 → false, exit with v1
+
+So exactly 6 calls maximum. ✓
+
+**v0 trace to jr ra:**
+- Path 1 (v1==0 on any iteration): v0=0 (set in beqz delay slot), then EXIT → jr ra with v0=0 ✓
+- Path 2 (all 6 iterations v1!=0): v0=v1 (set at 0x80023E78), then EXIT → jr ra with v0=v1 ✓
+
+**Branch paths:**
+- beqz v1, EXIT: taken when v1==0 (any iteration)
+- bnez v0, LOOP: taken when s0<6 (iterations 1-5 with v1!=0)
+- bnez v0, LOOP: not taken when s0>=6 (iteration 6 with v1!=0)
+
+All checks pass. Let me write the final answer.

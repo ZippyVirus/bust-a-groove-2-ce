@@ -1,0 +1,356 @@
+Let me analyze this MIPS function at 0x80029C6C carefully.
+
+First, let me decode the instructions:
+
+```
+80029C6C  addiu   sp, sp, -0x38          # allocate 0x38 bytes of stack
+80029C70  sw      s2, 0x28(sp)           # save s2
+80029C74  move    s2, a0                  # s2 = a0 (first arg)
+80029C78  sw      s3, 0x2c(sp)           # save s3
+80029C7C  move    s3, v0                  # s3 = v0 (second arg, or return value from previous call)
+80029C80  sw      ra, 0x34(sp)           # save ra
+80029C84  sw      s4, 0x30(sp)           # save s4
+80029C88  sw      s1, 0x24(sp)           # save s1
+80029C8C  sw      s0, 0x20(sp)           # save s0
+80029C90  beqz    s2, 0x80029d2c         # if s2 (a0) == 0, jump to epilogue
+80029C94  sw      v0, 0x18(sp)           # delay slot: save v0 (s3) to stack
+80029C98  lui     v1, 0x8007             # v1 = 0x80070000
+80029C9C  lw      v0, -0x1170(v1)        # v0 = *(0x80070000 - 0x1170) = *(0x8006EE90)
+80029CA0  lui     a0, 0x1                # a0 = 0x00010000
+80029CA4  sll     v0, v0, 2              # v0 = v0 << 2 (multiply by 4)
+80029CA8  addu    v0, s2, v0             # v0 = s2 + (value * 4)
+80029CAC  lw      v1, 0xa8(v0)           # v1 = *(v0 + 0xa8)
+80029CB0  addu    s4, s3, a0             # s4 = s3 + 0x00010000
+80029CB4  sw      v1, 0x5040(s4)         # *(s4 + 0x5040) = v1
+80029CB8  lw      a0, 0xa0(s2)           # a0 = *(s2 + 0xa0)
+80029CBC  addiu   v0, zero, 0x1          # v0 = 1
+80029CC0  bne     a0, v0, 0x80029d14     # if a0 != 1, jump to 0x80029D14
+80029CC4  nop                             # delay slot
+80029CC8  lw      s1, 0x8c(s2)           # s1 = *(s2 + 0x8c)
+80029CCC  jal     0x80045f7c             # call FUN_80045F7C
+80029CD0  addiu   a0, s2, 0x4c           # delay slot: a0 = s2 + 0x4c
+80029CD4  addiu   s0, s2, 0x6c           # s0 = s2 + 0x6c
+80029CD8  jal     0x80045f4c             # call FUN_80045F4C
+80029CDC  move    a0, s0                 # delay slot: a0 = s0
+80029CE0  jal     0x80045fdc             # call FUN_80045FDC
+80029CE4  move    a0, s0                 # delay slot: a0 = s0
+80029CE8  addiu   v1, s3, 0x7800         # v1 = s3 + 0x7800
+80029CEC  ori     v0, zero, 0xb400       # v0 = 0xb400
+80029CF0  addu    v0, s3, v0             # v0 = s3 + 0xb400
+80029CF4  addiu   a2, s2, 0x2c           # a2 = s2 + 0x2c
+80029CF8  move    a3, s3                 # a3 = s3
+80029CFC  sw      v1, 0x10(sp)           # save v1 (s3+0x7800) to stack
+80029D00  sw      v0, 0x14(sp)           # save v0 (s3+0xb400) to stack
+80029D04  lw      a1, 0x5040(s4)         # a1 = *(s4 + 0x5040)
+80029D08  jal     0x80029588             # call FUN_80029588
+80029D0C  move    a0, s1                 # delay slot: a0 = s1
+80029D10  sw      v0, 0x5040(s4)         # *(s4 + 0x5040) = v0 (return value)
+80029D14  lw      a0, 0x94(s2)           # a0 = *(s2 + 0x94)
+80029D18  jal     0x80029c6c             # recursive call to self
+80029D1C  move    v0, s3                 # delay slot: v0 = s3
+80029D20  lw      a0, 0x98(s2)           # a0 = *(s2 + 0x98)
+80029D24  jal     0x80029c6c             # recursive call to self
+80029D28  move    v0, s3                 # delay slot: v0 = s3
+80029D2C  lw      ra, 0x34(sp)           # restore ra
+80029D30  lw      s4, 0x30(sp)           # restore s4
+80029D34  lw      s3, 0x2c(sp)           # restore s3
+80029D38  lw      s2, 0x28(sp)           # restore s2
+80029D3C  lw      s1, 0x24(sp)           # restore s1
+80029D40  lw      s0, 0x20(sp)           # restore s0
+80029D44  jr      ra                     # return
+80029D48  addiu   sp, sp, 0x38           # delay slot: restore sp
+```
+
+Now let me work through the logic:
+
+**Arguments:**
+- `a0` → `s2`: pointer to some structure (a "node" based on the project notes)
+- `v0` → `s3`: some value (likely a base pointer or context)
+
+**Flow:**
+
+1. If `s2 == 0`, jump to epilogue (return).
+
+2. In the delay slot of the branch, `v0` (which is `s3`) is saved to `0x18(sp)`. Wait, actually `v0` at that point is still the original `v0` which was moved to `s3`. So `sw v0, 0x18(sp)` saves `s3` to stack. This is just a spill.
+
+3. `lui v1, 0x8007` → `v1 = 0x80070000`
+   `lw v0, -0x1170(v1)` → `v0 = *(0x80070000 - 0x1170) = *(0x8006EE90)`
+   
+   The note says: `8006EE90 size<= 8` - so this is a small value (≤ 8), likely an index or count.
+
+4. `lui a0, 0x1` → `a0 = 0x00010000`
+   `sll v0, v0, 2` → `v0 = *(0x8006EE90) * 4`
+   `addu v0, s2, v0` → `v0 = s2 + *(0x8006EE90) * 4`
+
+5. `lw v1, 0xa8(v0)` → `v1 = *(s2 + *(0x8006EE90)*4 + 0xa8)`
+   
+   So we're indexing into an array of structures (each 4 bytes? No, wait - the offset 0xa8 is within the structure at that index). Actually, let me reconsider.
+
+   `v0 = s2 + *(0x8006EE90) * 4` - this looks like s2 is a base pointer, and we're offsetting by an index times 4. But then we read at offset 0xa8 from that. That's a large offset.
+
+   Wait, maybe `*(0x8006EE90)` is a small index (0-7 based on "size<=8"), and the array elements are 4 bytes apart (pointers?). So `s2 + index*4` gives us a pointer in an array, and then `+0xa8` is an offset within the structure that pointer points to.
+
+   Actually, re-reading: `addu v0, s2, v0` where `v0 = *(0x8006EE90) << 2`. So `v0 = s2 + *(0x8006EE90) * 4`. Then `lw v1, 0xa8(v0)` reads from `s2 + *(0x8006EE90)*4 + 0xa8`.
+
+   Hmm, but if the elements are 4 bytes apart (just pointers), then we'd be reading 0xa8 bytes past the pointer. That doesn't make sense unless the "array" is actually an array of structures with 4-byte stride... but that's too small for a structure with a field at 0xa8.
+
+   Wait, let me re-read. The note says `8006EE90 size<= 8`. This could be a small integer (0-7) used as an index. The stride is 4 bytes (one word). So it's an array of 4-byte values (pointers or integers), and we're reading the value at `s2 + index*4 + 0xa8`. 
+
+   Actually, I think this might be: `s2` is a pointer to a structure, and at offset 0xa8 + index*4 within that structure, there's a value. So the structure has an array of pointers/integers starting at offset 0xa8, and we're reading element `index`.
+
+   Let me reconsider: `v0 = s2 + *(0x8006EE90) * 4`, then `v1 = *(v0 + 0xa8)`. So the address is `s2 + *(0x8006EE90)*4 + 0xa8`. This is reading from the structure at `s2`, at offset `0xa8 + index*4`.
+
+6. `addu s4, s3, a0` → `s4 = s3 + 0x00010000`
+   `sw v1, 0x5040(s4)` → `*(s3 + 0x00010000 + 0x5040) = v1`
+   
+   So `*(s3 + 0x15040) = *(s2 + 0xa8 + index*4)`
+
+   This is copying a value from the node structure to some location relative to s3.
+
+7. `lw a0, 0xa0(s2)` → `a0 = *(s2 + 0xa0)`
+   `bne a0, 1, 0x80029D14` → if `*(s2+0xa0) != 1`, skip to the recursive children part.
+
+8. If `*(s2+0xa0) == 1`:
+   - `s1 = *(s2 + 0x8c)`
+   - Call `FUN_80045F7C(a0 = s2 + 0x4c)`
+   - `s0 = s2 + 0x6c`
+   - Call `FUN_80045F4C(a0 = s0)`
+   - Call `FUN_80045FDC(a0 = s0)`
+   - `v1 = s3 + 0x7800`
+   - `v0 = s3 + 0xb400`
+   - `a2 = s2 + 0x2c`
+   - `a3 = s3`
+   - Save `v1` and `v0` to stack (0x10(sp) and 0x14(sp))
+   - `a1 = *(s4 + 0x5040)` = the value we just stored
+   - Call `FUN_80029588(a0=s1, a1=*(s4+0x5040), a2=s2+0x2c, a3=s3, and two stack args)`
+   
+   Wait, let me re-check the arguments to FUN_80029588:
+   - `a0 = s1` (set in delay slot of jal at 0x80029D0C)
+   - `a1 = *(s4 + 0x5040)` (loaded at 0x80029D04)
+   - `a2 = s2 + 0x2c` (set at 0x80029CF4)
+   - `a3 = s3` (set at 0x80029CF8)
+   
+   And the stack args at 0x10(sp) and 0x14(sp) would be the 5th and 6th arguments:
+   - 5th arg: `s3 + 0x7800`
+   - 6th arg: `s3 + 0xb400`
+
+   - `sw v0, 0x5040(s4)` → store return value back to `*(s3 + 0x15040)`
+
+9. At 0x80029D14 (reached either by the bne or after the call):
+   - `a0 = *(s2 + 0x94)` → first child pointer
+   - `v0 = s3` (delay slot)
+   - Call self recursively: `FUN_80029C6C(a0 = first_child, v0 = s3)`
+   
+   - `a0 = *(s2 + 0x98)` → next sibling pointer
+   - `v0 = s3` (delay slot)
+   - Call self recursively: `FUN_80029C6C(a0 = next_sibling, v0 = s3)`
+
+10. Epilogue: restore registers, return.
+
+Now let me check the project notes:
+- `docs/MODEL_FORMAT.md:127`: "+0x98 first child, +0x9C next root. Draw (`0x80029C6C`, and the list variant `0x80029DBC`)"
+
+Wait, the note says "+0x98 first child, +0x9C next root". But in the code, we see:
+- `lw a0, 0x94(s2)` → this would be the "first child" based on the note? But the note says +0x98 is first child.
+- `lw a0, 0x98(s2)` → this would be "next root" based on the note?
+
+Hmm, there's a discrepancy. Let me re-read the note: "+0x98 first child, +0x9C next root". 
+
+Actually wait - the note might be describing a different structure layout or the note might be slightly off. Let me just use what the code shows:
+- `*(s2 + 0x94)` is read and passed as first arg to recursive call
+- `*(s2 + 0x98)` is read and passed as first arg to recursive call
+
+The note says this is a "Draw" function for a model format. The recursive structure with children suggests a tree traversal.
+
+Let me look at the `8006EE90` reference more carefully. The note says `8006EE90 size<= 8`. This is likely a small counter or index that determines which element of an array to access.
+
+Now let me think about what `s3` is. It's the second argument (passed in v0). It's used as a base for various offsets:
+- `s3 + 0x10000 + 0x5040` = `s3 + 0x15040` (where we store a value)
+- `s3 + 0x7800` (passed as arg)
+- `s3 + 0xb400` (passed as arg)
+
+These are large offsets, suggesting `s3` is a base pointer to a large data structure or buffer.
+
+Let me also note: the function returns `v0`. Let me trace v0:
+- At the start, v0 = s3 (the second arg)
+- After `lw v0, -0x1170(v1)`, v0 = *(0x8006EE90)
+- After `sll v0, v0, 2`, v0 = *(0x8006EE90) * 4
+- After `addu v0, s2, v0`, v0 = s2 + *(0x8006EE90)*4
+- After `lw v1, 0xa8(v0)`, v0 is unchanged (still s2 + index*4)
+- After `addiu v0, zero, 0x1`, v0 = 1
+- After `ori v0, zero, 0xb400`, v0 = 0xb400
+- After `addu v0, s3, v0`, v0 = s3 + 0xb400
+- After the call to FUN_80029588, v0 = return value
+- After `sw v0, 0x5040(s4)`, v0 is still the return value
+- At 0x80029D14: no change to v0 from the bne path
+- At 0x80029D1C: `move v0, s3` → v0 = s3
+- At 0x80029D28: `move v0, s3` → v0 = s3
+
+So on the path where `*(s2+0xa0) == 1` and we go through the full block:
+- v0 = return value of FUN_80029588 (stored to s4+0x5040)
+- Then at 0x80029D14, v0 is still that return value
+- Then at 0x80029D1C (delay slot of first recursive call), v0 = s3
+- Then at 0x80029D28 (delay slot of second recursive call), v0 = s3
+
+On the path where `*(s2+0xa0) != 1` (bne taken):
+- v0 = 1 (from `addiu v0, zero, 0x1`)
+- Then at 0x80029D1C, v0 = s3
+- Then at 0x80029D28, v0 = s3
+
+On the path where s2 == 0 (beqz taken):
+- v0 = s3 (original value, since the delay slot `sw v0, 0x18(sp)` doesn't change v0)
+
+So in all cases, v0 = s3 at the point of `jr ra`. The function always returns `s3` (the second argument).
+
+Wait, let me double-check. The `move v0, s3` in the delay slots at 0x80029D1C and 0x80029D28 - these execute before the jal. So:
+
+At 0x80029D18: `jal 0x80029c6c` - the delay slot is 0x80029D1C: `move v0, s3`
+So before the recursive call, v0 is set to s3. After the call returns, v0 = whatever the callee returns.
+
+At 0x80029D24: `jal 0x80029c6c` - the delay slot is 0x80029D28: `move v0, s3`
+Same thing.
+
+After the second recursive call returns, v0 = return value of the second recursive call.
+
+But wait - the recursive call is to the same function! And I just determined that this function always returns s3 (its second argument). And in the recursive calls, the second argument is s3 (set in the delay slot). So the recursive calls return s3.
+
+Therefore, after both recursive calls, v0 = s3.
+
+And on the early-exit path (s2 == 0), v0 was never modified from its initial value which is s3.
+
+And on the bne path (a0 != 1), after the bne, v0 = 1, but then it gets overwritten to s3 in the delay slot of the first recursive call.
+
+So: **the function always returns s3 (the second argument)**. Confirmed.
+
+Now let me think about the structure. Based on the project notes:
+- This is a "Draw" function for a model format
+- +0x94 and +0x98 are child/sibling pointers (the note says +0x98 first child, +0x9C next root, but the code uses +0x94 and +0x98)
+
+Actually, let me re-read the note: "+0x98 first child, +0x9C next root". This is from MODEL_FORMAT.md. But the code reads from +0x94 and +0x98. There might be a slight discrepancy in the notes, or the structure might have changed. I'll go with what the code shows.
+
+Let me also think about what `*(0x8006EE90)` is. The note says "size<=8". This is likely a small index (0-7) that selects which element of an array to use. Given the context (model drawing), it might be a "current part" or "current layer" index.
+
+The value at `s2 + index*4 + 0xa8` is read and stored to `s3 + 0x15040`. This looks like it's setting up some per-node data in a shared buffer.
+
+The `*(s2 + 0xa0) == 1` check looks like a type check - if the node is of type 1, do extra processing (the three calls to 0x80045F7C, 0x80045F4C, 0x80045FDC, and the call to 0x80029588).
+
+Let me now write the C pseudocode:
+
+```c
+// FUN_80029C6C(node, context)
+// node: pointer to a tree node structure
+// context: base pointer (s3)
+// Returns: context (always)
+
+void FUN_80029C6C(struct Node *node, void *context) {
+    if (node == NULL) return;
+    
+    // Read a small index (0-7) from global
+    int idx = *(int *)0x8006EE90;
+    
+    // Read value from node's array at offset 0xa8 + idx*4
+    int val = *(int *)(node + 0xa8 + idx * 4);
+    
+    // Store to context + 0x15040
+    *(int *)(context + 0x15040) = val;
+    
+    // If node type == 1, do extra processing
+    if (*(int *)(node + 0xa0) == 1) {
+        int *ptr_8c = (int *)(node + 0x8c); // loaded but used as a0
+        
+        FUN_80045F7C(node + 0x4c);
+        FUN_80045F4C(node + 0x6c);
+        FUN_80045FDC(node + 0x6c);
+        
+        int result = FUN_80029588(
+            *(int *)(node + 0x8c),  // a0
+            *(int *)(context + 0x15040),  // a1
+            node + 0x2c,           // a2
+            context,               // a3
+            context + 0x7800,      // 5th arg (stack)
+            context + 0xb400       // 6th arg (stack)
+        );
+        *(int *)(context + 0x15040) = result;
+    }
+    
+    // Recurse on children
+    FUN_80029C6C(*(struct Node **)(node + 0x94), context);
+    FUN_80029C6C(*(struct Node **)(node + 0x98), context);
+}
+```
+
+Wait, I need to be more careful. Let me re-examine the argument setup for FUN_80029588.
+
+Looking at the instructions before the jal to 0x80029588:
+```
+80029CF4  addiu   a2, s2, 0x2c           # a2 = s2 + 0x2c
+80029CF8  move    a3, s3                 # a3 = s3
+80029CFC  sw      v1, 0x10(sp)           # stack[5] = s3 + 0x7800
+80029D00  sw      v0, 0x14(sp)           # stack[6] = s3 + 0xb400
+80029D04  lw      a1, 0x5040(s4)         # a1 = *(s4 + 0x5040)
+80029D08  jal     0x80029588             # call
+80029D0C  move    a0, s1                 # delay slot: a0 = s1
+```
+
+So the arguments are:
+- a0 = s1 = *(s2 + 0x8c)
+- a1 = *(s4 + 0x5040) = *(s3 + 0x15040) = the value we stored earlier
+- a2 = s2 + 0x2c
+- a3 = s3
+- 5th = s3 + 0x7800
+- 6th = s3 + 0xb400
+
+And after the call:
+- v0 = return value
+- `sw v0, 0x5040(s4)` → store back to *(s3 + 0x15040)
+
+Now, about the `sw v0, 0x18(sp)` in the delay slot of the beqz - this is just spilling v0 (which equals s3) to the stack. It's not used later in the function (I don't see a load from 0x18(sp)). It might be a compiler artifact or used by a callee. Actually, looking more carefully, it's in the delay slot of `beqz s2, 0x80029d2c`. If the branch is taken, this instruction still executes. If not taken, it also executes. So it always executes. But I don't see it being loaded back. It might be there for alignment or as a side effect of the compiler.
+
+Actually wait - I need to re-examine. The `sw v0, 0x18(sp)` is in the delay slot. At that point, v0 = s3 (the original second argument). This is just a spill. The stack slot 0x18(sp) is within the 0x38-byte frame. It's not loaded back in this function. It might be for a callee to use (some calling conventions put args on stack). But the calls in this function use a0-a3 and stack args at 0x10(sp) and 0x14(sp). The 0x18(sp) slot is not used as an argument. So it's likely just a compiler spill that's not needed.
+
+Let me also verify: is there a `sw s3, 0x18(sp)` or similar? No, it's `sw v0, 0x18(sp)`. Since v0 = s3 at that point, it's equivalent. But it's a redundant spill.
+
+Now for the globals:
+- `0x8006EE90` - read, 4 bytes (int), small value ≤ 8, used as an index. Guess: current part/layer index for model drawing.
+
+Let me also think about what the structure at s2 looks like based on the offsets accessed:
+- +0x2c: passed as pointer (a2 to FUN_80029588)
+- +0x4c: passed as pointer (a0 to FUN_80045F7C)
+- +0x6c: passed as pointer (a0 to FUN_80045F4C and FUN_80045FDC)
+- +0x8c: loaded as value (s1, used as a0 to FUN_80029588)
+- +0x94: loaded as pointer (first recursive call arg)
+- +0x98: loaded as pointer (second recursive call arg)
+- +0xa0: loaded as int (type check, compared to 1)
+- +0xa8 + idx*4: loaded as int (value to store in context)
+
+And the context (s3) offsets:
+- +0x15040: read/write (4 bytes, a value)
+- +0x7800: passed as pointer
+- +0xb400: passed as pointer
+
+Now let me finalize my analysis and write the response.
+
+One more thing - let me verify the address arithmetic:
+- `lui v1, 0x8007` → v1 = 0x80070000
+- `lw v0, -0x1170(v1)` → address = 0x80070000 + (-0x1170) = 0x80070000 - 0x1170 = 0x8006EE90 ✓ (matches the resolved address)
+
+- `lui a0, 0x1` → a0 = 0x00010000
+- `sll v0, v0, 2` → v0 = *(0x8006EE90) * 4
+- `addu v0, s2, v0` → v0 = s2 + *(0x8006EE90) * 4
+- `lw v1, 0xa8(v0)` → v1 = *(s2 + *(0x8006EE90)*4 + 0xa8)
+
+- `addu s4, s3, a0` → s4 = s3 + 0x00010000
+- `sw v1, 0x5040(s4)` → *(s3 + 0x00010000 + 0x5040) = *(s3 + 0x15040)
+
+All checks out.
+
+Let me also note: the function is recursive, traversing a tree. The two recursive calls at the end (on nodes at +0x94 and +0x98) suggest a binary tree or a node with two children. Based on the project notes mentioning "first child" and "next root/sibling", this is likely a tree where each node has a first child and a next sibling (or two children).
+
+The overall pattern is:
+1. Process this node (store a value in context, optionally do type-1 processing)
+2. Recurse on child 1
+3. Recurse on child 2
+
+This is a classic tree traversal (pre-order) for setting up model draw data.
+
+Let me write the final answer now.

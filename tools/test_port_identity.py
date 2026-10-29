@@ -1,0 +1,160 @@
+"""Anti-clone gate: a ported BAG1 character must not silently keep its template's identity.
+
+Every port is built on a native template (Frida and Hamm on Heat's id 0 with spare costumes,
+Pinky on Kelly's layout at native id 21). The template fills whatever the port does not replace,
+which is how Hamm ended up dancing Heat's command lists and Pinky Kelly's lists and fourth Fever
+routine (found 2026-10-28). This test reads the built candidate and fails when:
+
+1. a port's NORMAL command lists are not its BAG1 commands (tools/bag1_commands.normal);
+2. any clip of a port's model/alt/Fever packages is byte-identical to a clip of its template;
+3. a port's Fever load does not resolve to its own Fever row;
+4. (native-id ports) a per-character table row equals the template's without a reviewed reason
+   in INHERITED below, or a reviewed entry no longer applies (keep the list honest).
+
+Adding a port: add it to PORTS (and to bag1_ports.json when finished); test_registered_ports_covered
+fails until it is here. Reviewed inheritance is allowed only with a reason; 'pending' reasons are
+known gaps reported by the gate, not fixes.
+"""
+import itertools
+import struct
+import unittest
+
+import ce_paths
+import bag1_commands as b
+import build_frida_model as f
+import native_tables as nt
+from ce_ghidra import span
+from hamm_studio import Plan
+
+HEAT_ROWS = dict(models=(129, 130), fever=20)
+KELLY_ROWS = dict(models=(133,), fever=22)
+PORTS = {
+    'Frida': dict(bag1_id=2, template=HEAT_ROWS, models=(37,), fever=42, char_id=0,
+                  programs=('Frida - Green - P1', 'Frida - Green - P2', 'Frida - Blue - P1', 'Frida - Blue - P2')),
+    'Hamm': dict(bag1_id=3, template=HEAT_ROWS, models=(48, 138), fever=50, char_id=0,
+                 programs=('Hamm - P1', 'Hamm - P2', 'Hamm - Alt - P1', 'Hamm - Alt - P2')),
+    'Pinky': dict(bag1_id=6, template=KELLY_ROWS, models=('model', 'alt_model'), fever='fever', char_id=21,
+                  template_id=4, overlay_rows=('tex1', 'tex2', 'alt_tex1', 'alt_tex2')),
+}
+# Native-id ports: per-character table rows still equal to the template's, with the reason.
+INHERITED = {
+    'Pinky': {
+        'CharOverlay_HandlerA': 'entry addresses: her overlay keeps Kelly\'s layout, the code there is hers',
+        'CharOverlay_HandlerB': 'entry addresses (her per-frame hook / tarot effect)',
+        'CharOverlay_Init': 'entry addresses (her node map)',
+        'CharOverlay_Setup': 'entry addresses (her init)',
+        'CharOverlay_Event': 'entry addresses (her hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (her attack wrapper)',
+        'CharTexSlots': 'texture record addresses of her own overlay copy',
+        'CommandTableShort': 'table addresses in her overlay; the lists are hers (check 1)',
+        'CommandTableLong': 'table addresses in her overlay; the lists are hers (check 1)',
+        'LoadNameVoice': 'same sfx ids, her own name calls are in her bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'HitReactionClip': 'clip byte only: 202, the generic hit reaction most natives use',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': 'pending: base-character byte, meaning not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'CharDrawParam': 'pending: Kelly\'s actor scale 85 (BAG1 sized her 131); framing tuned on it',
+        'LoadPortraits': 'pending: no BAG1 2D art may be used; waits for supplied portrait art',
+        'FeverClipCount': 'count matches her Fever package: it keeps the template\'s routine count (4)',
+        'WinPoseCount': 'pending: number of result win poses (Kelly\'s 3); her own count not decoded',
+    },
+}
+NOT_CHARACTER_TABLES = {'CampaignRoutePristine'}     # indexed by route, not character
+
+
+def _prelink():
+    return f.kids((ce_paths.CANDIDATE/'prelink/BUST2.BIN').read_bytes())
+
+
+def _clips(rows, row, child):
+    return [c for c in f.anim.clip_list(f.kids(rows[row])[child])[0] if len(c) > 8]
+
+
+def _row(spec_value):
+    return nt._R[spec_value] if isinstance(spec_value, str) else spec_value
+
+
+class PortIdentity(unittest.TestCase):
+    def test_registered_ports_covered(self):
+        import json
+        registered = json.loads((ce_paths.ROOT/'tools/bag1_ports.json').read_text())['ports']
+        for port in registered:
+            self.assertIn(port['name'], PORTS, 'add the port to test_port_identity.PORTS')
+
+    def test_normal_commands_are_bag1(self):
+        game = (ce_paths.CANDIDATE/'prelink/BUST2.BIN').read_bytes()
+        rows = f.kids(game)
+        plan = Plan()
+        for name, spec in PORTS.items():
+            want = b.normal(spec['bag1_id'])
+            bodies = []
+            for program in spec.get('programs', ()):
+                c = next(c for c in plan.m['components'] if c['name'] == program)
+                o, s = span(game, c['locator'])
+                bodies.append((program, game[o:o + s], int(c['base'], 16)))
+            for key in spec.get('overlay_rows', ()):
+                dbi = next(k for k in f.kids(rows[nt._R[key]]) if k[:4] == b'DBI_')
+                bodies.append((key, dbi[12:], 0x801CC510 if key.endswith('1') else 0x801D3B64))
+            for label, body, base in bodies:
+                side = 0 if base == 0x801CC510 else 1
+                got = b.read_lists(body, base, spec['char_id'] if spec['char_id'] < 18 else spec['template_id'], side)[0]
+                bad = [cid for cid in want if got.get(cid) != want[cid]]
+                self.assertEqual(bad, [], f'{name} {label}: NORMAL ids not from BAG1')
+
+    def test_no_template_clips(self):
+        game, retail = _prelink(), f.kids(f.BAG2_BIN.read_bytes())
+        for name, spec in PORTS.items():
+            tpl = set(_clips(retail, spec['template']['fever'], 0))
+            for row in spec['template']['models']:
+                tpl |= set(_clips(retail, row, 1))
+            for row in spec['models']:
+                same = [i for i, c in enumerate(_clips(game, _row(row), 1)) if c in tpl]
+                self.assertEqual(same, [], f'{name} model row {_row(row)}: template clips')
+            same = [i for i, c in enumerate(_clips(game, _row(spec['fever']), 0)) if c in tpl]
+            self.assertEqual(same, [], f'{name} Fever row {_row(spec["fever"])}: template clips')
+
+    def test_fever_routes_to_own_row(self):
+        exe = (ce_paths.CANDIDATE/'prelink/SLUS_011.59').read_bytes()
+        word = lambda a: struct.unpack_from('<I', exe, a - 0x80010000 + 0x800)[0]
+        site = word(0x8003147C)
+        self.assertEqual(site >> 26, 3, 'Fever load site is no longer a jal to the port hook')
+        hook = (site & 0x3FFFFFF) << 2 | 0x80000000
+        code = [word(hook + 4 * i) for i in range(10)]
+        li = lambda v: 0x24040000 | v                    # addiu a0, zero, v
+        self.assertIn(li(PORTS['Hamm']['fever']), code, 'costumes >= 4 must load Hamm\'s Fever row')
+        nxt = next(((w & 0x3FFFFFF) << 2 | 0x80000000) for w in code if w >> 26 == 2 and w != code[-1]
+                   and ((w & 0x3FFFFFF) << 2 | 0x80000000) != 0x8001F5E8)
+        frida = [word(nxt + 4 * i) for i in range(8)]
+        self.assertIn(li(PORTS['Frida']['fever']), frida, 'costumes 2/3 must load Frida\'s Fever row')
+        files = (ce_paths.CANDIDATE/'files/SLUS_011.59').read_bytes()
+        nt.layout()
+        t = next(t for t in nt.TABLES if t.name == 'CharAnimBlock')
+        o = t.new - 0x80010000 + 0x800 + PORTS['Pinky']['char_id'] * 4
+        self.assertEqual(struct.unpack_from('<H', files, o)[0], nt._R['fever'], 'Pinky\'s Fever row')
+
+    def test_native_id_inheritance_is_reviewed(self):
+        exe = (ce_paths.CANDIDATE/'files/SLUS_011.59').read_bytes()
+        nt.layout()
+        for name, spec in PORTS.items():
+            if spec['char_id'] < 18:
+                continue                                  # costume ports: id 0 by construction
+            same = set()
+            for t in nt.TABLES:
+                if t.module != 'Main Executable' or t.name in NOT_CHARACTER_TABLES:
+                    continue
+                st, ax = t.strides(t.new_dims), t.char_axis
+                for rest in itertools.product(*[range(d) for i, d in enumerate(t.new_dims) if i != ax]):
+                    def row(ch):
+                        c = list(rest); c.insert(ax, ch)
+                        o = t.new - 0x80010000 + 0x800 + sum(a * s for a, s in zip(c, st))
+                        return exe[o:o + t.elem]
+                    if row(spec['char_id']) == row(spec['template_id']):
+                        same.add(t.name)
+            reviewed = set(INHERITED.get(name, {}))
+            self.assertEqual(sorted(same - reviewed), [], f'{name}: unreviewed template rows')
+            self.assertEqual(sorted(reviewed - same), [], f'{name}: reviewed entries no longer inherited')
+
+
+if __name__ == '__main__':
+    unittest.main()

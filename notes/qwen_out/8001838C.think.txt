@@ -1,0 +1,237 @@
+Let me carefully analyze this MIPS function at 0x8001838C.
+
+**Step 1: Decode the instructions in order, respecting delay slots.**
+
+```
+8001838C  addiu   sp, sp, -0x18          ; sp -= 0x18
+80018390  lui     v1, 0x8006             ; v1 = 0x80060000
+80018394  addiu   a1, v1, -0x420         ; a1 = 0x80060000 - 0x420 = 0x8005FBE0
+80018398  sw      ra, 0x10(sp)           ; save ra
+8001839C  lh      v0, 0x6(a1)            ; v0 = *(short*)(0x8005FBE6)
+800183A0  nop                             ; (delay slot for beqz)
+800183A4  beqz    v0, 0x800183cc          ; if v0 == 0, jump to 0x800183CC
+800183A8  lui     v0, 0x8006             ; v0 = 0x80060000  (delay slot for beqz)
+800183AC  lh      v1, -0x420(v1)         ; v1 = *(short*)(0x8005FBE0)
+800183B0  lh      a0, 0x2(a1)            ; a0 = *(short*)(0x8005FBE2)
+800183B4  lh      a1, 0x4(a1)            ; a1 = *(short*)(0x8005FBE4)
+800183B8  addiu   v0, v0, -0x1c18        ; v0 = 0x80060000 - 0x1C18 = 0x8005E3E8
+800183BC  sw      v1, 0x1c(v0)           ; *(int*)(0x8005E404) = v1
+800183C0  sw      a0, 0x20(v0)           ; *(int*)(0x8005E408) = a0
+800183C4  j       0x800183d8             ; jump to 0x800183D8
+800183C8  sw      a1, 0x24(v0)           ; *(int*)(0x8005E40C) = a1  (delay slot for j)
+800183CC  lui     a0, 0x8006             ; a0 = 0x80060000
+800183D0  jal     0x800177fc             ; call 0x800177FC
+800183D4  addiu   a0, a0, -0x1bfc        ; a0 = 0x80060000 - 0x1BFC = 0x8005E404
+800183D8  lw      ra, 0x10(sp)           ; restore ra
+800183DC  nop
+800183E0  jr      ra                     ; return
+800183E4  addiu   sp, sp, 0x18           ; sp += 0x18 (delay slot for jr)
+```
+
+Wait, let me re-examine the flow. The `beqz` at 0x800183A4:
+- If v0 == 0 (the short at 0x8005FBE6 is zero), branch to 0x800183CC
+- The delay slot instruction is `lui v0, 0x8006` at 0x800183A8
+
+If the branch is NOT taken (v0 != 0):
+- Execute 0x800183A8: `lui v0, 0x8006`
+- Then continue at 0x800183AC
+
+If the branch IS taken (v0 == 0):
+- Execute 0x800183A8: `lui v0, 0x8006`
+- Then jump to 0x800183CC
+
+Now at 0x800183AC (non-taken path):
+- `lh v1, -0x420(v1)` → v1 = *(short*)(0x8005FBE0)
+- `lh a0, 0x2(a1)` → a0 = *(short*)(0x8005FBE2)
+- `lh a1, 0x4(a1)` → a1 = *(short*)(0x8005FBE4)
+- `addiu v0, v0, -0x1c18` → v0 = 0x8005E3E8
+- `sw v1, 0x1c(v0)` → *(int*)(0x8005E404) = v1
+- `sw a0, 0x20(v0)` → *(int*)(0x8005E408) = a0
+- `j 0x800183d8` → jump to 0x800183D8
+- Delay slot: `sw a1, 0x24(v0)` → *(int*)(0x8005E40C) = a1
+
+So in the non-taken path, we store three shorts (as 32-bit writes) to 0x8005E404, 0x8005E408, 0x8005E40C, then jump to the epilogue.
+
+At 0x800183CC (taken path, or fallthrough):
+- `lui a0, 0x8006` → a0 = 0x80060000
+- `jal 0x800177fc` → call function at 0x800177FC
+- Delay slot: `addiu a0, a0, -0x1bfc` → a0 = 0x8005E404
+
+So the argument to 0x800177FC is 0x8005E404.
+
+At 0x800183D8 (epilogue, reached from both paths):
+- `lw ra, 0x10(sp)` → restore ra
+- `nop`
+- `jr ra` → return
+- Delay slot: `addiu sp, sp, 0x18` → restore sp
+
+**Now let me think about what this function does:**
+
+The function:
+1. Reads a short at 0x8005FBE6 (a flag/status byte)
+2. If that short is non-zero:
+   - Reads three shorts from 0x8005FBE0, 0x8005FBE2, 0x8005FBE4
+   - Stores them as 32-bit values at 0x8005E404, 0x8005E408, 0x8005E40C
+   - Skips the function call
+3. If that short is zero:
+   - Calls function 0x800177FC with argument 0x8005E404
+
+So the logic is: "If the data at 0x8005FBE0 is valid (flag at +6 is non-zero), copy it to 0x8005E404. Otherwise, call a function to (presumably) compute/fill in the data at 0x8005E404."
+
+This looks like a "get or compute" pattern for a 6-byte structure (3 shorts) that lives at 0x8005E404. The source at 0x8005FBE0 has a validity flag at offset 6.
+
+The data at 0x8005FBE0:
+- offset 0: short (stored to 0x8005E404)
+- offset 2: short (stored to 0x8005E408)
+- offset 4: short (stored to 0x8005E40C)
+- offset 6: short (validity flag)
+
+The destination at 0x8005E404:
+- 0x8005E404: 32-bit (stores the first short)
+- 0x8005E408: 32-bit (stores the second short)
+- 0x8005E40C: 32-bit (stores the third short)
+
+Wait, but the stores are `sw` (32-bit stores) of values loaded with `lh` (16-bit loads). So the upper 16 bits of each 32-bit store will be zero (since lh sign-extends to 32 bits, actually lh sign-extends the 16-bit value to 32 bits). So each 32-bit slot gets a sign-extended 16-bit value.
+
+The project notes say:
+- 8005E3E8 size<=1 (referenced by many places) - this is the base address used for the stores
+- 8005E404 size<=16 - this is where the data ends up
+- 8005FBE0 size<=8 - this is the source data
+
+The note for 8005E3E8 says size<=1, which is odd since it's used as a base for stores at +0x1C, +0x20, +0x24. The "size<=1" probably means it's referenced as a single byte elsewhere, but here it's used as a base pointer.
+
+Let me think about what 0x800177FC might do. It's called with a0 = 0x8005E404. Without seeing that function, I can only guess it fills in the 6 bytes (or 12 bytes) at that location.
+
+**Arguments to the function:**
+The function doesn't use any of a0-a3, v0-v1 (except as temporaries), t0-t9, s0-s7. It only uses sp, ra, v0, v1, a0, a1. No input arguments are read from registers before they're overwritten. So this function takes no arguments (or at least, none that are used).
+
+Wait, let me double-check. The first instruction is `addiu sp, sp, -0x18`. Then `lui v1, 0x8006`. Then `addiu a1, v1, -0x420`. None of a0-a3 are read before being written. So no arguments are used. Confirmed.
+
+**Return value:**
+The function returns via `jr ra`. v0 is not set before the return. In the taken path, v0 is set to 0x80060000 in the delay slot, then never modified before the epilogue. In the non-taken path, v0 is set to 0x8005E3E8 and then used for addressing. In the taken path after the jal, v0 could be whatever 0x800177FC returns. But the function doesn't explicitly set v0 before `jr ra`.
+
+Actually wait - in the taken path:
+- 0x800183A8: `lui v0, 0x8006` (delay slot)
+- 0x800183CC: `lui a0, 0x8006`
+- 0x800183D0: `jal 0x800177fc`
+- 0x800183D4: `addiu a0, a0, -0x1bfc` (delay slot)
+- 0x800183D8: `lw ra, 0x10(sp)`
+- 0x800183E0: `jr ra`
+
+So v0 after the jal is whatever 0x800177FC returns. The function doesn't modify v0 after that, so the return value of this function is whatever 0x800177FC returns (in the taken path). In the non-taken path, v0 = 0x8005E3E8 (from the addiu at 0x800183B8).
+
+Hmm, but this is a bit unusual. Let me re-check.
+
+Non-taken path:
+- 0x800183A8: `lui v0, 0x8006` → v0 = 0x80060000
+- 0x800183AC: `lh v1, -0x420(v1)` → v1 = *(short*)0x8005FBE0
+- 0x800183B0: `lh a0, 0x2(a1)` → a0 = *(short*)0x8005FBE2
+- 0x800183B4: `lh a1, 0x4(a1)` → a1 = *(short*)0x8005FBE4
+- 0x800183B8: `addiu v0, v0, -0x1c18` → v0 = 0x8005E3E8
+- 0x800183BC: `sw v1, 0x1c(v0)` → *(int*)0x8005E404 = v1
+- 0x800183C0: `sw a0, 0x20(v0)` → *(int*)0x8005E408 = a0
+- 0x800183C4: `j 0x800183d8`
+- 0x800183C8: `sw a1, 0x24(v0)` → *(int*)0x8005E40C = a1
+
+Then at 0x800183D8:
+- `lw ra, 0x10(sp)`
+- `jr ra`
+- `addiu sp, sp, 0x18`
+
+So v0 = 0x8005E3E8 in the non-taken path. That's a return value of 0x8005E3E8? That seems like a pointer. But it's also the base address used for the stores. This is a bit odd.
+
+Actually, I think the function might not be intended to return a meaningful value. The caller might not check v0. Or the return value is incidental.
+
+Let me reconsider. The function's purpose seems to be:
+- Ensure that the 6 bytes at 0x8005E404-0x8005E40D are populated
+- If the cached copy at 0x8005FBE0 is valid (flag at +6 != 0), copy it
+- Otherwise, call 0x800177FC to compute/fetch it
+
+This is a "lazy initialization" or "cache" pattern.
+
+Let me now write the C pseudocode.
+
+```c
+// FUN_8001838C
+// No arguments used (Confirmed)
+// Purpose: Ensure 3 shorts at 0x8005E404 are populated (Guess)
+
+void FUN_8001838C(void) {
+    // Read validity flag (Confirmed)
+    short flag = *(short volatile*)(0x8005FBE6);
+    
+    if (flag != 0) {
+        // Copy cached values (Confirmed)
+        *(int*)(0x8005E404) = *(short*)(0x8005FBE0);
+        *(int*)(0x8005E408) = *(short*)(0x8005FBE2);
+        *(int*)(0x8005E40C) = *(short*)(0x8005FBE4);
+    } else {
+        // Call function to populate (Confirmed call, Guess purpose)
+        FUN_800177FC(0x8005E404);
+    }
+}
+```
+
+Wait, I need to be more careful about the stores. The code does `sw` (32-bit stores) of values loaded with `lh` (16-bit sign-extended loads). So the upper 16 bits of each 32-bit word will be 0x0000 or 0xFFFF depending on the sign of the 16-bit value.
+
+Actually, `lh` sign-extends the 16-bit value to 32 bits. So if the short is 0x0001, the 32-bit value is 0x00000001. If the short is 0xFFFF, the 32-bit value is 0xFFFFFFFF.
+
+So the stores write 32-bit values that are sign-extended 16-bit values. In C, this would be:
+```c
+*(int32_t*)(0x8005E404) = (int32_t)(int16_t)*(uint16_t*)(0x8005FBE0);
+```
+
+Or more simply, since we're storing a sign-extended 16-bit value into a 32-bit location:
+```c
+*(int32_t*)(0x8005E404) = *(int16_t*)(0x8005FBE0);
+```
+
+In C, assigning an int16_t to an int32_t sign-extends, so this is correct.
+
+Now let me think about the data layout:
+
+Source (0x8005FBE0):
+- 0x8005FBE0: short (2 bytes)
+- 0x8005FBE2: short (2 bytes)
+- 0x8005FBE4: short (2 bytes)
+- 0x8005FBE6: short (2 bytes) - validity flag
+Total: 8 bytes (matches note "size<=8")
+
+Destination (0x8005E404):
+- 0x8005E404: int (4 bytes) - sign-extended short
+- 0x8005E408: int (4 bytes) - sign-extended short
+- 0x8005E40C: int (4 bytes) - sign-extended short
+Total: 12 bytes (note says "size<=16", which is consistent - the struct might be 16 bytes with 4 bytes of padding)
+
+The base address 0x8005E3E8 is used as the base for the stores (offsets 0x1C, 0x20, 0x24). So 0x8005E3E8 + 0x1C = 0x8005E404. This suggests 0x8005E3E8 is the start of a larger structure, and the three shorts are at offsets 0x1C, 0x20, 0x24 within it.
+
+Let me check: 0x8005E3E8 + 0x1C = 0x8005E404. Yes.
+0x8005E3E8 + 0x20 = 0x8005E408. Yes.
+0x8005E3E8 + 0x24 = 0x8005E40C. Yes.
+
+So the structure at 0x8005E3E8 has these three 32-bit fields at offsets 0x1C, 0x20, 0x24.
+
+The note says 8005E3E8 is referenced by many places (22+ references), suggesting it's a well-known global structure.
+
+Now, what could these three shorts be? In the context of Bust a Groove 2, and given that they're 16-bit values... They could be:
+- Player position (x, y, z)? But those are usually 32-bit in PS1 games.
+- Some kind of state values?
+- The fact that they're stored as 32-bit (sign-extended from 16-bit) suggests they might be small values (coordinates, counters, etc.)
+
+Actually, looking at the structure more carefully: the source has three shorts plus a flag, and the destination has three 32-bit values. This looks like it could be a "get current state" function where the state is cached in a compact form (3 shorts + flag) and expanded to 3 full 32-bit values when needed.
+
+Without more context, I'll keep the names neutral.
+
+Let me also note: the function doesn't take any arguments (Confirmed - no argument registers are read before being overwritten). The return value is not explicitly set (it's whatever v0 happens to be - 0x8005E3E8 in the copy path, or whatever FUN_800177FC returns in the compute path). This is likely a void function where the return value is incidental.
+
+Let me finalize my analysis and write the response.
+
+One more thing to check: the `beqz` at 0x800183A4. The condition is `v0 == 0`, where v0 was loaded with `lh v0, 0x6(a1)` = `lh v0, 0x8005FBE6`. So the flag is a 16-bit value at 0x8005FBE6. If it's zero, we take the "compute" path. If non-zero, we take the "copy" path.
+
+This is a valid cache pattern: the flag indicates whether the cached data is valid.
+
+Let me also note the stack frame: 0x18 bytes are allocated, but only 0x10 (for ra) is actually used. The extra 0x8 bytes are unused (possibly for alignment or for a compiler convention).
+
+Actually wait, let me re-examine. The stack allocation is 0x18 bytes. The only store to the stack is `sw ra, 0x10(sp)`. So 0x10(sp) = sp + 0x10. Since sp was decremented by 0x18, the actual address is (original_sp - 0x18) + 0x10 = original_sp - 0x08. That's within the allocated frame. The remaining 0x8 bytes (from sp to sp+0x10) are unused. This is a bit unusual but not uncommon in PS1 code.
+
+OK, I think I have a complete analysis. Let me write it up.

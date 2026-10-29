@@ -1,0 +1,270 @@
+Let me analyze this MIPS function at 0x8002EFFC carefully.
+
+**Function signature (from Ghidra and code analysis):**
+- `a0` (param_1): pointer to a structure (source data)
+- `a1` (param_2): pointer to a 6-byte destination (3 × 16-bit shorts)
+- `a2` (param_3): an index (shifted left by 3, so index into an array of 8-byte entries)
+
+**Step-by-step trace:**
+
+1. `addiu sp,sp,-0x20` — allocate 0x20 bytes of stack
+2. `lui v0,0x8009` — v0 = 0x80090000
+3. `lw v1,-0x5d38(v0)` — v1 = *(0x80090000 - 0x5D38) = *(0x8008A2C8) — loads a value from global at 0x8008A2C8
+4. `move a3,a0` — a3 = a0 (preserve param_1)
+5. `sw s1,0x14(sp)` — save s1
+6. `sw ra,0x18(sp)` — save ra
+7. `sw s0,0x10(sp)` — save s0
+8. `lbu a0,0x0(v1)` — a0 = *(unsigned char*)(v1) — loads the first byte of the value at 0x8008A2C8
+9. `li v0,0xb` — v0 = 11
+10. `bne a0,v0,0x8002f090` — if a0 != 11, branch to 0x8002F090
+    - Delay slot: `_move s1,a1` — s1 = a1 (param_2)
+
+**Path A: a0 == 11 (the "bne" is NOT taken)**
+
+11. `lui v1,0x8006` — v1 = 0x80060000
+12. `addiu v1,v1,0xe30` — v1 = 0x80060E30 (base of array)
+13. `sll v0,a2,0x3` — v0 = a2 * 8 (index into 8-byte entries)
+14. `addu v0,v0,v1` — v0 = 0x80060E30 + a2*8
+15. `move a1,a3` — a1 = a0_original (param_1)
+16. `lw s0,0x0(v0)` — s0 = *(0x80060E30 + a2*8) — loads a pointer from the array
+17. `move a2,s1` — a2 = s1 = param_2
+18. `addiu s0,s0,0x14c4` — s0 = s0 + 0x14C4
+19. `jal 0x80045d7c` — call FUN_80045D7C(s0, param_1, param_2)
+    - Delay slot: `_move a0,s0` — a0 = s0 (first arg)
+    
+    Wait, let me re-check. The jal is at 0x8002F048, and the delay slot is at 0x8002F04C which is `_move a0,s0`.
+    
+    But wait — before the jal, we already set a1 = a3 (param_1) at 0x8002F038, and a2 = s1 (param_2) at 0x8002F040. And in the delay slot of the jal, a0 = s0.
+    
+    So the call is: FUN_80045D7C(a0=s0, a1=param_1, a2=param_2)
+    
+    Where s0 = *(0x80060E30 + a2*8) + 0x14C4
+
+20. `lhu v1,0x0(s1)` — v1 = *(short*)(param_2) — first short of dest
+21. `lhu v0,0x14(s0)` — v0 = *(short*)(s0 + 0x14) — note: s0 was modified by addiu to s0+0x14C4, so this is *(s0_original + 0x14C4 + 0x14) = *(s0_original + 0x14D8)
+22. `nop` — (this is the delay slot of... wait, there's no branch here. Let me re-read.)
+
+Wait, let me re-read the instructions more carefully:
+
+```
+8002F048  jal 0x80045d7c
+8002F04C  _move a0,s0
+8002F050  lhu v1,0x0(s1)
+8002F054  lhu v0,0x14(s0)
+8002F058  nop
+8002F05C  addu v1,v1,v0
+8002F060  lhu v0,0x2(s1)
+8002F064  sh v1,0x0(s1)
+8002F068  lhu v1,0x18(s0)
+8002F06C  nop
+8002F070  addu v0,v0,v1
+8002F074  lhu v1,0x4(s1)
+8002F078  sh v0,0x2(s1)
+8002F07C  lhu v0,0x1c(s0)
+8002F080  nop
+8002F084  addu v1,v1,v0
+8002F088  j 0x8002f0a8
+8002F08C  _sh v1,0x4(s1)
+```
+
+OK so after the jal returns:
+- s0 still holds the value s0 = *(0x80060E30 + a2*8) + 0x14C4 (it was saved in s0, which is callee-saved, so the called function must have preserved it)
+
+Wait, actually s0 is a callee-saved register. The function at 0x80045D7C should save and restore s0. So after the jal returns, s0 still = *(0x80060E30 + a2*8) + 0x14C4.
+
+Let me define: `ptr = *(0x80060E30 + a2*8)` and `base = ptr + 0x14C4`
+
+So s0 = base = ptr + 0x14C4
+
+Then:
+- `lhu v1,0x0(s1)` — v1 = *(u16*)(param_2 + 0)
+- `lhu v0,0x14(s0)` — v0 = *(u16*)(base + 0x14) = *(u16*)(ptr + 0x14C4 + 0x14) = *(u16*)(ptr + 0x14D8)
+- `addu v1,v1,v0` — v1 = param_2[0] + *(ptr + 0x14D8)
+- `lhu v0,0x2(s1)` — v0 = *(u16*)(param_2 + 2)
+- `sh v1,0x0(s1)` — *(u16*)(param_2 + 0) = v1 (store first result)
+- `lhu v1,0x18(s0)` — v1 = *(u16*)(base + 0x18) = *(u16*)(ptr + 0x14C4 + 0x18) = *(u16*)(ptr + 0x14DC)
+- `addu v0,v0,v1` — v0 = param_2[1] + *(ptr + 0x14DC)
+- `lhu v1,0x4(s1)` — v1 = *(u16*)(param_2 + 4)
+- `sh v0,0x2(s1)` — *(u16*)(param_2 + 2) = v0 (store second result)
+- `lhu v0,0x1c(s0)` — v0 = *(u16*)(base + 0x1C) = *(u16*)(ptr + 0x14C4 + 0x1C) = *(u16*)(ptr + 0x14E0)
+- `addu v1,v1,v0` — v1 = param_2[2] + *(ptr + 0x14E0)
+- `j 0x8002f0a8` — jump to epilogue
+  - Delay slot: `sh v1,0x4(s1)` — *(u16*)(param_2 + 4) = v1 (store third result)
+
+**Path B: a0 != 11 (bne taken to 0x8002F090)**
+
+At 0x8002F090:
+- `lw v0,0x0(a3)` — v0 = *(int*)(param_1) — first 4 bytes of source
+- `nop`
+- `sw v0,0x0(s1)` — *(int*)(param_2) = v0 (copy first 4 bytes)
+- `lw v1,0x4(a3)` — v1 = *(int*)(param_1 + 4) — next 4 bytes of source
+- `nop`
+- `sw v1,0x4(s1)` — *(int*)(param_2 + 4) = v1 (copy next 4 bytes)
+
+Then falls through to 0x8002F0A8 (epilogue).
+
+**Epilogue (0x8002F0A8):**
+- `lw ra,0x18(sp)`
+- `lw s1,0x14(sp)`
+- `lw s0,0x10(sp)`
+- `jr ra`
+  - Delay slot: `addiu sp,sp,0x20`
+
+**Return value:** v0 is not explicitly set before `jr ra`. In Path A, v0 was last set by `lhu v0,0x1c(s0)` and then used in `addu v1,v1,v0`. In Path B, v0 was last set by `lw v0,0x0(a3)` and then `sw v0,0x0(s1)`. Actually, the function doesn't seem to return a meaningful value in v0 — it's a void function that modifies param_2 in place.
+
+Wait, let me re-check. In Path B:
+- `lw v0,0x0(a3)` — v0 = *(int*)(param_1)
+- `sw v0,0x0(s1)` — store
+- `lw v1,0x4(a3)` — v1 = *(int*)(param_1+4)
+- `sw v1,0x4(s1)` — store
+- Then epilogue, jr ra
+
+So v0 at return = *(int*)(param_1) in Path B.
+In Path A, v0 at return = *(u16*)(ptr + 0x14E0) (the last lhu). Actually no, v0 is used in addu and the result goes to v1. Let me retrace:
+
+Path A final instructions before jump:
+- `lhu v0,0x1c(s0)` — v0 = *(u16*)(ptr+0x14E0)
+- `addu v1,v1,v0` — v1 = old_v1 + v0
+- `j 0x8002f0a8`
+- delay: `sh v1,0x4(s1)`
+
+So v0 at return = *(u16*)(ptr+0x14E0) (zero-extended from lhu).
+
+The function appears to be void (no meaningful return value).
+
+**Now let me think about what this function does semantically:**
+
+The global at 0x8008A2C8 is checked: if its first byte == 0x0B (11), it takes one path; otherwise another.
+
+From the notes: `notes/FRIDA_PORT_RESEARCH.md:498: 0x8009F3C0, and builds the stage object *0x8008A2C8;`
+
+So 0x8008A2C8 is a pointer to a "stage object" (Guess). The first byte being 0x0B might be a type/state identifier.
+
+The array at 0x80060E30 is indexed by a2*8, so it's an array of 8-byte entries (pointers). Each entry is a pointer to a structure, and the function accesses offsets 0x14C4, 0x14D8, 0x14DC, 0x14E0 within that structure.
+
+The function at 0x80045D7C is called with (base+0x14C4, param_1, param_2).
+
+In Path A: the function calls FUN_80045D7C, then adds 3 16-bit values from the structure (at offsets 0x14D8, 0x14DC, 0x14E0 relative to the pointer) to the 3 shorts in param_2.
+
+In Path B: it simply copies 8 bytes from param_1 to param_2.
+
+This looks like a position/transform retrieval function:
+- param_1: pointer to source position data (8 bytes = 2 ints or 4 shorts)
+- param_2: pointer to destination (6 bytes = 3 shorts, likely x, y, z coordinates)
+- param_3: an index (into an array of objects)
+
+When the stage type is 0x0B (11), it retrieves a position from a specific object in the array, calls some function (maybe a GTE transform or position calculation), and then adds offsets (dx, dy, dz) from the object's data.
+
+When the stage type is not 0x0B, it just copies the source position directly.
+
+Let me now write the C pseudocode.
+
+Actually, wait. Let me re-examine the call to FUN_80045D7C more carefully.
+
+Before the jal:
+- a1 = a3 = param_1 (set at 0x8002F038)
+- a2 = s1 = param_2 (set at 0x8002F040)
+- In delay slot of jal: a0 = s0 = *(0x80060E30 + a2*8) + 0x14C4
+
+So the call is: FUN_80045D7C(*(0x80060E30 + idx*8) + 0x14C4, param_1, param_2)
+
+Wait, but s1 was set to a1 (param_2) in the delay slot of the bne. And a2 (the original index) was used in sll. Let me make sure I'm not confusing the registers.
+
+Original registers on entry:
+- a0 = param_1
+- a1 = param_2
+- a2 = param_3 (index)
+
+At 0x8002F008: a3 = a0 = param_1
+At 0x8002F024 (delay slot of bne): s1 = a1 = param_2
+At 0x8002F030: v0 = a2 << 3 = param_3 * 8
+At 0x8002F034: v0 = 0x80060E30 + param_3 * 8
+At 0x8002F038: a1 = a3 = param_1
+At 0x8002F03C: s0 = *(0x80060E30 + param_3 * 8)
+At 0x8002F040: a2 = s1 = param_2
+At 0x8002F044: s0 = s0 + 0x14C4
+At 0x8002F048: jal 0x80045D7C
+At 0x8002F04C: a0 = s0
+
+So the call is: FUN_80045D7C(s0, param_1, param_2) where s0 = *(0x80060E30 + param_3*8) + 0x14C4
+
+After the call returns, s0 is still = *(0x80060E30 + param_3*8) + 0x14C4 (callee-saved).
+
+Then the 3 shorts are added from offsets 0x14, 0x18, 0x1C from s0, which are:
+- s0 + 0x14 = ptr + 0x14C4 + 0x14 = ptr + 0x14D8
+- s0 + 0x18 = ptr + 0x14C4 + 0x18 = ptr + 0x14DC
+- s0 + 0x1C = ptr + 0x14C4 + 0x1C = ptr + 0x14E0
+
+This all checks out.
+
+Now, the notes say 0x80060E30 is referenced many times (114 references in datarefs.txt), suggesting it's a significant data table. The 8-byte entries are likely pointers to per-object/per-entity data structures.
+
+The value 0x0B (11) as a stage type — from the FRIDA notes, 0x8008A2C8 is described as building "the stage object." So the first byte of the stage object being 0x0B likely indicates a specific stage type or mode.
+
+Let me write the final C code now.
+
+```c
+// FUN_8002EFFC
+// param_1 (a0): pointer to source position (8 bytes)
+// param_2 (a1): pointer to destination (6 bytes = 3 × u16)
+// param_3 (a2): index into array at 0x80060E30
+
+void FUN_8002EFFC(void *src, u16 *dst, int index) {
+    u32 stage_val = *(u32 *)0x8008A2C8;
+    
+    if ((u8)stage_val == 0x0B) {
+        // Path A
+        u32 *arr = (u32 *)0x80060E30;
+        u32 obj_ptr = arr[index];       // 8-byte entry, but only lower 4 bytes loaded
+        u32 base = obj_ptr + 0x14C4;
+        
+        FUN_80045D7C(base, src, dst);
+        
+        dst[0] += *(u16 *)(base + 0x14);  // dst[0] += *(u16*)(obj_ptr + 0x14D8)
+        dst[1] += *(u16 *)(base + 0x18);  // dst[1] += *(u16*)(obj_ptr + 0x14DC)
+        dst[2] += *(u16 *)(base + 0x1C);  // dst[2] += *(u16*)(obj_ptr + 0x14E0)
+    } else {
+        // Path B
+        *(u32 *)dst = *(u32 *)src;
+        *(u32 *)(dst + 2) = *(u32 *)(src + 4);
+    }
+}
+```
+
+Wait, in Path B, the stores are:
+1. `sw v0,0x0(s1)` — *(u32*)(dst) = *(u32*)(src)
+2. `sw v1,0x4(s1)` — *(u32*)(dst+4) = *(u32*)(src+4)
+
+So it copies 8 bytes total. But dst is only 6 bytes (3 shorts)? That means it's actually writing 8 bytes to dst, which is 2 bytes past the 3-short structure. Or maybe dst is actually an 8-byte structure and the "3 shorts" interpretation is only for Path A.
+
+Actually, looking more carefully: in Path A, only 6 bytes (3 × u16) are written to dst. In Path B, 8 bytes (2 × u32) are written to dst. So dst might be an 8-byte structure where the first 6 bytes are meaningful in Path A and all 8 bytes are meaningful in Path B. Or it could be a union/overlapping structure.
+
+Hmm, but actually in Path B, it copies 8 bytes from src to dst. In Path A, it modifies 6 bytes of dst. The 8-byte copy in Path B suggests dst is at least 8 bytes. But in Path A, only 6 bytes are touched. This is a bit inconsistent but possible if the last 2 bytes don't matter in Path A.
+
+Actually wait - let me re-examine. In Path B:
+- `lw v0,0x0(a3)` loads 4 bytes from src
+- `sw v0,0x0(s1)` stores 4 bytes to dst
+- `lw v1,0x4(a3)` loads 4 bytes from src+4
+- `sw v1,0x4(s1)` stores 4 bytes to dst+4
+
+So 8 bytes are copied. The destination is treated as 8 bytes here.
+
+In Path A, 6 bytes (3 × 16-bit) are modified. The 7th and 8th bytes of dst are untouched.
+
+This is fine — the function writes different amounts depending on the path. The caller presumably knows which path was taken or doesn't care about the extra 2 bytes.
+
+Let me also note: the `lbu` at 0x8002F018 loads the first byte of the 32-bit value at 0x8008A2C8. Since it's little-endian, this is the least significant byte. The comparison is against 0x0B.
+
+Let me finalize my analysis and write the response.
+
+One more thing to check: the function at 0x80045D7C. I don't have its code, so I can only note it as a call. The arguments are (base, src, dst). It might be a GTE transform or some kind of position calculation that reads from src and writes to dst, using base as a parameter/context.
+
+Actually, looking at the flow more carefully in Path A:
+1. Call FUN_80045D7C(base, src, dst) — this might write to dst
+2. Then add offsets to dst[0], dst[1], dst[2]
+
+So FUN_80045D7C likely computes a base position (from src, using context at base), and then the offsets are added on top. This is consistent with a "get position of object at index, then add local offset" pattern.
+
+Or FUN_80045D7C might transform src using the context at base and store the result in dst. Then the offsets are added.
+
+Let me write the final response now.

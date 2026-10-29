@@ -1,0 +1,779 @@
+Let me carefully analyze this MIPS R3000A function at 0x80014F54.
+
+First, let me trace through the code step by step, respecting branch delay slots.
+
+**Function prologue:**
+```
+80014F54  addiu   sp, sp, -0x28        ; allocate 0x28 bytes on stack
+80014F58  move    t1, a0               ; t1 = arg0 (pointer)
+80014F5C  move    a3, a1               ; a3 = arg1 (pointer)
+80014F60  move    t0, a2               ; t0 = arg2 (pointer)
+80014F64  sw      ra, 0x20(sp)        ; save ra
+80014F68  sw      s1, 0x1c(sp)        ; save s1
+80014F6C  beqz    t1, 0x80015044      ; if t1 (arg0) == 0, jump to 0x80015044
+80014F70  sw      s0, 0x18(sp)        ; delay slot: save s0
+```
+
+So the function takes 3 arguments: a0 (pointer), a1 (pointer), a2 (pointer).
+
+**If t1 (arg0) is non-zero, we continue:**
+
+```
+80014F74  lui     v0, 0x8006          ; v0 = 0x80060000
+80014F78  lui     v1, 0x8006          ; v1 = 0x80060000
+80014F7C  lw      a0, -0x1ac8(v0)  ; = 0x8005E538   ; a0 = *(0x8005E538)
+80014F80  addiu   v0, v0, -0x1ac8  ; = 0x8005E538   ; v0 = 0x8005E538
+80014F84  sw      a0, -0x1c88(v1)  ; = 0x8005E378   ; *(0x8005E378) = a0
+80014F88  addiu   v1, v1, -0x1c88  ; = 0x8005E378   ; v1 = 0x8005E378
+80014F8C  lw      a0, 0x4(v0)  ; = 0x8005E53C       ; a0 = *(0x8005E53C)
+80014F90  lw      a1, 0x8(v0)  ; = 0x8005E540       ; a1 = *(0x8005E540)
+80014F94  lw      a2, 0xc(v0)  ; = 0x8005E544       ; a2 = *(0x8005E544)
+80014F98  lui     v0, 0x8006          ; v0 = 0x80060000
+80014F9C  sw      a0, 0x4(v1)  ; = 0x8005E37C       ; *(0x8005E37C) = a0
+80014FA0  sw      a1, 0x8(v1)  ; = 0x8005E380       ; *(0x8005E380) = a1
+80014FA4  sw      a2, 0xc(v1)  ; = 0x8005E384       ; *(0x8005E384) = a2
+```
+
+So this copies a 16-byte structure from 0x8005E538 to 0x8005E378. The first word is copied first (before the remaining 3), and the remaining 3 are loaded then stored. This is a 4-word (16-byte) copy.
+
+```
+80014FA8  lui     v1, 0x8006          ; v1 = 0x80060000
+80014FAC  lw      a0, -0x1b58(v0)  ; = 0x8005E4A8   ; a0 = *(0x8005E4A8)
+80014FB0  addiu   v0, v0, -0x1b58  ; = 0x8005E4A8   ; v0 = 0x8005E4A8
+80014FB4  sw      a0, -0x1c78(v1)  ; = 0x8005E388   ; *(0x8005E388) = a0
+80014FB8  lw      a0, 0x4(v0)  ; = 0x8005E4AC       ; a0 = *(0x8005E4AC)
+80014FBC  lw      a1, 0x8(v0)  ; = 0x8005E4B0       ; a1 = *(0x8005E4B0)
+80014FC0  lw      a2, 0xc(v0)  ; = 0x8005E4B4       ; a2 = *(0x8005E4B4)
+80014FC4  addiu   v1, v1, -0x1c78  ; = 0x8005E388   ; v1 = 0x8005E388
+80014FC8  sw      a0, 0x4(v1)  ; = 0x8005E38C       ; *(0x8005E38C) = a0
+80014FCC  sw      a1, 0x8(v1)  ; = 0x8005E390       ; *(0x8005E390) = a1
+80014FD0  sw      a2, 0xc(v1)  ; = 0x8005E394       ; *(0x8005E394) = a2
+```
+
+This copies a 16-byte structure from 0x8005E4A8 to 0x8005E388.
+
+```
+80014FD4  lw      v0, 0x0(a3)          ; v0 = *(a3) = *(arg1)
+80014FD8  lui     v1, 0x8006          ; v1 = 0x80060000
+80014FDC  sw      v0, -0x1ca8(v1)  ; = 0x8005E358   ; *(0x8005E358) = v0
+80014FE0  lw      a0, 0x4(a3)          ; a0 = *(arg1+4)
+80014FE4  addiu   v1, v1, -0x1ca8  ; = 0x8005E358   ; v1 = 0x8005E358
+80014FEC  lw      v0, 0x8(a3)          ; v0 = *(arg1+8)
+80014FF0  lui     a0, 0x8006          ; a0 = 0x80060000
+80014FF4  sw      v0, 0x8(v1)  ; = 0x8005E360       ; *(0x8005E360) = v0
+80014FF8  lw      a1, 0xc(a3)          ; a1 = *(arg1+12)
+80014FFC  addiu   v0, zero, 0x4         ; v0 = 4
+80015000  sw      v0, -0x1ae0(a0)  ; = 0x8005E520   ; *(0x8005E520) = 4
+80015004  sw      a1, 0xc(v1)  ; = 0x8005E364       ; *(0x8005E364) = a1
+```
+
+This copies a 16-byte structure from arg1 to 0x8005E358. Also sets *(0x8005E520) = 4.
+
+```
+80015008  lw      v0, 0x0(t0)          ; v0 = *(t0) = *(arg2)
+8001500C  lui     v1, 0x8006          ; v1 = 0x80060000
+80015010  sw      v0, -0x1c98(v1)  ; = 0x8005E368   ; *(0x8005E368) = v0
+80015014  lw      a0, 0x4(t0)          ; a0 = *(arg2+4)
+80015018  addiu   v1, v1, -0x1c98  ; = 0x8005E368   ; v1 = 0x8005E368
+80015020  lw      a1, 0x8(t0)          ; a1 = *(arg2+8)
+80015024  lui     v0, 0x8006          ; v0 = 0x80060000
+80015028  sw      t1, -0x1c64(v0)  ; = 0x8005E39C   ; *(0x8005E39C) = t1 (arg0)
+8001502C  sw      a1, 0x8(v1)  ; = 0x8005E370       ; *(0x8005E370) = a1
+80015030  lw      a0, 0xc(t0)          ; a0 = *(arg2+12)
+80015034  lui     v0, 0x8006          ; v0 = 0x80060000
+80015038  sw      zero, -0x1c68(v0)  ; = 0x8005E398 ; *(0x8005E398) = 0
+8001503C  j       0x800150f8          ; jump to epilogue
+80015040  sw      a0, 0xc(v1)  ; = 0x8005E374       ; *(0x8005E374) = a0  [delay slot of the jump]
+```
+
+This copies a 16-byte structure from arg2 to 0x8005E368. Also sets *(0x8005E39C) = arg0 (t1) and *(0x8005E398) = 0.
+
+The jump at 0x8001503C goes to 0x800150F8 (the epilogue), with the delay slot storing *(arg2+12) to 0x8005E374.
+
+**If t1 (arg0) is zero, we jump to 0x80015044:**
+
+```
+80015044  lui     a2, 0x8006          ; a2 = 0x80060000
+80015048  lui     a0, 0x8007          ; a0 = 0x80070000
+8001504C  lui     a1, 0x8006          ; a1 = 0x80060000
+80015050  lw      v0, -0x1c68(a2)  ; = 0x8005E398   ; v0 = *(0x8005E398)
+80015054  lw      v1, -0x1174(a0)  ; = 0x8006EE8C   ; v1 = *(0x8006EE8C)
+80015058  lw      a0, -0x1c64(a1)  ; = 0x8005E39C   ; a0 = *(0x8005E39C)
+8001505C  addu    v0, v0, v1            ; v0 = *(0x8005E398) + *(0x8006EE8C)
+80015060  sw      v0, -0x1c68(a2)  ; = 0x8005E398   ; *(0x8005E398) = v0
+80015064  slt     v0, v0, a0            ; v0 = (v0 < a0) ? 1 : 0
+80015068  bnez    v0, 0x80015078         ; if v0 != 0 (i.e., sum < a0), jump
+8001506C  lui     v0, 0x8006          ; delay slot: v0 = 0x80060000
+```
+
+If the branch is taken (sum < a0):
+```
+80015078  lw      s1, -0x1c68(a2)  ; = 0x8005E398   ; s1 = *(0x8005E398)
+8001507C  nop
+```
+
+If the branch is NOT taken (sum >= a0):
+```
+80015070  sw      a0, -0x1c68(a2)  ; = 0x8005E398   ; *(0x8005E398) = a0
+80015074  sw      zero, -0x1ae0(v0)  ; = 0x8005E520 ; *(0x8005E520) = 0
+```
+
+Wait, let me re-read the delay slot. The branch at 0x80015068 is `bnez v0, 0x80015078`. The delay slot is at 0x8001506C: `lui v0, 0x8006`.
+
+If branch is NOT taken (v0 == 0, meaning sum >= a0):
+- 0x8001506C: lui v0, 0x8006 (delay slot, always executes)
+- 0x80015070: sw a0, -0x1c68(a2) ; *(0x8005E398) = a0
+- 0x80015074: sw zero, -0x1ae0(v0) ; *(0x8005E520) = 0
+- Then falls through to 0x80015078
+
+If branch IS taken (v0 != 0, meaning sum < a0):
+- 0x8001506C: lui v0, 0x8006 (delay slot, always executes)
+- Jump to 0x80015078
+
+So in both cases we end up at 0x80015078. The difference is:
+- If sum >= a0: *(0x8005E398) is set to a0 (clamped), and *(0x8005E520) is set to 0
+- If sum < a0: *(0x8005E398) was already set to the sum at 0x80015060
+
+Then:
+```
+80015078  lw      s1, -0x1c68(a2)  ; = 0x8005E398   ; s1 = *(0x8005E398)
+8001507C  nop
+80015080  sll     s1, s1, 12            ; s1 = s1 << 12
+80015084  div     s1, a0                ; LO = s1/a0, HI = s1%a0
+80015088  mflo    s1                    ; s1 = (s1 << 12) / a0
+8001508C  bnez    a0, 0x80015098         ; if a0 != 0, jump (avoid div by zero)
+80015090  nop
+80015094  break                         ; [delay slot of bnez, only if a0==0]
+```
+
+Wait, the bnez at 0x8001508C: if a0 != 0, jump to 0x80015098. The delay slot is 0x80015090 (nop). If a0 == 0, we fall through to 0x80015094 (break). But actually, the div at 0x80015084 would have already executed with a0=0. On MIPS, division by zero doesn't trap (it sets LO=0xFFFFFFFF, HI=dividend), so the break is just a safety check.
+
+Actually wait - the `break` instruction at 0x80015094 is in the fall-through path when a0 == 0. The bnez delay slot is the nop at 0x80015090. So:
+- If a0 != 0: delay slot nop executes, then jump to 0x80015098
+- If a0 == 0: delay slot nop executes, then fall through to 0x80015094 (break)
+
+This is a defensive check. In practice a0 should never be 0.
+
+```
+80015098  lui     a0, 0x8006          ; a0 = 0x80060000
+8001509C  addiu   a0, a0, -0x1c88  ; = 0x8005E378   ; a0 = 0x8005E378
+800150A0  lui     a1, 0x8006          ; a1 = 0x80060000
+800150A4  addiu   a1, a1, -0x1ca8  ; = 0x8005E358   ; a1 = 0x8005E358
+800150A8  addiu   s0, zero, 0x1000     ; s0 = 0x1000 (4096)
+800150AC  subu    s0, s0, s1            ; s0 = 0x1000 - s1
+800150B0  move    a2, s0                ; a2 = 0x1000 - s1
+800150B4  move    a3, s1                ; a3 = s1
+800150B8  lui     v0, 0x8006          ; v0 = 0x80060000
+800150BC  addiu   v0, v0, -0x1ac8  ; = 0x8005E538   ; v0 = 0x8005E538
+800150C0  jal     0x800479dc            ; call FUN_800479dc(a0=0x8005E378, a1=0x8005E358, a2=0x1000-s1, a3=s1)
+800150C4  sw      v0, 0x10(sp)          ; delay slot: save return value
+```
+
+Wait, the jal delay slot is `sw v0, 0x10(sp)`. So after the call returns, v0 (the return value) is saved to 0x10(sp).
+
+```
+800150C8  lui     a0, 0x8006          ; a0 = 0x80060000
+800150CC  addiu   a0, a0, -0x1c78  ; = 0x8005E388   ; a0 = 0x8005E388
+800150D0  lui     a1, 0x8006          ; a1 = 0x80060000
+800150D4  addiu   a1, a1, -0x1c98  ; = 0x8005E368   ; a1 = 0x8005E368
+800150D8  move    a2, s0                ; a2 = 0x1000 - s1
+800150DC  move    a3, s1                ; a3 = s1
+800150E0  lui     s0, 0x8006          ; s0 = 0x80060000
+800150E4  addiu   s0, s0, -0x1b58  ; = 0x8005E4A8   ; s0 = 0x8005E4A8
+800150E8  jal     0x800479dc            ; call FUN_800479dc(a0=0x8005E388, a1=0x8005E368, a2=0x1000-s1, a3=s1)
+800150EC  sw      s0, 0x10(sp)          ; delay slot: save s0 (0x8005E4A8) to 0x10(sp)
+```
+
+Wait, the delay slot of the second jal is `sw s0, 0x10(sp)`. At this point s0 = 0x8005E4A8 (set at 0x800150E4). So it stores 0x8005E4A8 to 0x10(sp).
+
+Hmm, but wait. Let me re-check. The first jal's delay slot stores v0 (return value of first call) to 0x10(sp). The second jal's delay slot stores s0 (which is 0x8005E4A8) to 0x10(sp). That overwrites the previous value.
+
+Actually wait, let me re-read. The `sw s0, 0x10(sp)` at 0x800150EC is in the delay slot of the jal at 0x800150E8. So it executes BEFORE the jump to 0x800479dc. At that point s0 = 0x8005E4A8. So it stores the address 0x8005E4A8 to 0x10(sp).
+
+Hmm, that's odd. Let me re-check the first call's delay slot.
+
+First call:
+```
+800150C0  jal     0x800479dc
+800150C4  sw      v0, 0x10(sp)
+```
+
+The delay slot executes before the jump. At this point, v0 is... whatever it was before. Wait, no. The delay slot of a jal executes before the jump. So v0 at this point is the value from before the call, not the return value. Actually no - the delay slot instruction executes, THEN the jump happens. So v0 in the delay slot is the value BEFORE the call, not after.
+
+Hmm, but that doesn't make sense for saving a return value. Let me reconsider.
+
+Actually, in MIPS, the delay slot of a jal/jr instruction executes BEFORE the branch/jump. So:
+- `jal 0x800479dc` - the next instruction (delay slot) executes first, then control transfers to 0x800479dc
+- After the function at 0x800479dc returns (via jr ra), execution continues at the instruction AFTER the delay slot
+
+So the sequence is:
+1. Execute `sw v0, 0x10(sp)` (delay slot) - stores current v0 to stack
+2. Jump to 0x800479dc
+3. When 0x800479dc returns, continue at 0x800150C8
+
+So `sw v0, 0x10(sp)` stores the OLD v0 (which was 0x8005E538 from the lui/addiu at 0x800150B8/0x800150BC) to 0x10(sp). That's just saving a value, not the return value.
+
+Wait, actually let me re-read. The v0 was set to 0x8005E538 at 0x800150B8-0x800150BC. Then the jal happens. The delay slot stores v0 (0x8005E538) to 0x10(sp). Then the call happens.
+
+For the second call:
+- s0 was set to 0x8005E4A8 at 0x800150E0-0x800150E4
+- The delay slot stores s0 (0x8005E4A8) to 0x10(sp)
+- Then the call happens
+
+So 0x10(sp) is just a scratch space on the stack. The first stores 0x8005E538, the second overwrites with 0x8005E4A8. Neither is the return value of the calls.
+
+Actually, I think these are just compiler-generated artifacts where the compiler is saving/restoring registers. The stack at 0x10(sp) might be used as a temporary.
+
+Let me continue:
+
+```
+800150F0  jal     0x80017998            ; call FUN_80017998
+800150F4  move    a0, s0  ; = 0x8005E4A8   ; delay slot: a0 = s0
+```
+
+The delay slot of this jal sets a0 = s0. But wait, s0 at this point... Let me trace s0.
+
+s0 was saved at the prologue (0x80014F70: sw s0, 0x18(sp)). Then:
+- 0x800150A8: addiu s0, zero, 0x1000 → s0 = 0x1000
+- 0x800150AC: subu s0, s0, s1 → s0 = 0x1000 - s1
+- 0x800150E0: lui s0, 0x8006 → s0 = 0x80060000
+- 0x800150E4: addiu s0, s0, -0x1b58 → s0 = 0x8005E4A8
+
+So at 0x800150F4, s0 = 0x8005E4A8. The delay slot sets a0 = 0x8005E4A8.
+
+But wait - is a0 the argument to FUN_80017998? The delay slot executes BEFORE the jump. So a0 is set to 0x8005E4A8 before the call. But what was a0 before? a0 was set to 0x8005E388 at 0x800150CC. So the delay slot overwrites a0 to 0x8005E4A8 before the call.
+
+Hmm, actually I need to be more careful. Let me re-read the sequence:
+
+```
+800150C8  lui     a0, 0x8006          ; a0 = 0x80060000
+800150CC  addiu   a0, a0, -0x1c78  ; = 0x8005E388   ; a0 = 0x8005E388
+800150D0  lui     a1, 0x8006          ; a1 = 0x80060000
+800150D4  addiu   a1, a1, -0x1c98  ; = 0x8005E368   ; a1 = 0x8005E368
+800150D8  move    a2, s0                ; a2 = s0 (0x1000 - s1)
+800150DC  move    a3, s1                ; a3 = s1
+800150E0  lui     s0, 0x8006          ; s0 = 0x80060000
+800150E4  addiu   s0, s0, -0x1b58  ; = 0x8005E4A8   ; s0 = 0x8005E4A8
+800150E8  jal     0x800479dc            ; call FUN_800479dc
+800150EC  sw      s0, 0x10(sp)          ; delay slot
+800150F0  jal     0x80017998            ; call FUN_80017998
+800150F4  move    a0, s0  ; = 0x8005E4A8   ; delay slot: a0 = s0
+```
+
+So the second call to FUN_800479dc has:
+- a0 = 0x8005E388
+- a1 = 0x8005E368
+- a2 = 0x1000 - s1
+- a3 = s1
+
+And the call to FUN_80017998 has:
+- a0 = s0 = 0x8005E4A8 (set in delay slot)
+- a1, a2, a3 = whatever they were (a1=0x8005E368, a2=0x1000-s1, a3=s1 from the previous setup)
+
+Wait, but the delay slot of the second jal (0x800150EC) stores s0 to 0x10(sp). At that point s0 = 0x8005E4A8. So it stores the address 0x8005E4A8 to the stack. This is just a compiler artifact.
+
+Then the third call at 0x800150F0:
+- The delay slot at 0x800150F4 sets a0 = s0 = 0x8005E4A8
+- So FUN_80017998 is called with a0 = 0x8005E4A8
+
+But what about a1, a2, a3? They still hold values from the previous setup:
+- a1 = 0x8005E368 (from 0x800150D4)
+- a2 = 0x1000 - s1 (from 0x800150D8)
+- a3 = s1 (from 0x800150DC)
+
+Hmm, but actually the first call to FUN_800479dc might have clobbered a1-a3. In MIPS, the calling convention says a0-a3 are caller-saved (scratch), and s0-s7 are callee-saved. So after the call, a1-a3 could be anything.
+
+Wait, but the delay slot of the first jal (0x800150C4) stores v0 to 0x10(sp). Then the call happens. After the call returns, a0-a3 are all potentially clobbered.
+
+Then at 0x800150C8-0x800150DC, a0-a3 are set up again for the second call. Then s0 is set. Then the second call happens. After the second call returns, a0-a3 are clobbered again.
+
+Then at 0x800150F0, we call FUN_80017998. The delay slot sets a0 = s0 = 0x8005E4A8. But a1, a2, a3 are whatever the second call left them as. This is a problem - unless FUN_80017998 only uses a0.
+
+Actually, looking more carefully, I think the compiler might be using a0 as the only meaningful argument to FUN_80017998, with a1-a3 being garbage. Or FUN_80017998 might take just one argument.
+
+Let me now look at the epilogue:
+
+```
+800150F8  lw      ra, 0x20(sp)
+800150FC  lw      s1, 0x1c(sp)
+80015100  lw      s0, 0x18(sp)
+80015104  jr      ra
+80015108  addiu   sp, sp, 0x28        ; delay slot
+```
+
+The function returns via jr ra. v0 is not explicitly set before the return in the main path (the path through 0x8001503C → 0x800150F8). In the zero-arg0 path, v0 is also not explicitly set before the return (it goes through 0x800150F0 → 0x800150F8).
+
+Wait, let me check. After the jal at 0x800150F0, the return value is in v0. Then we go to 0x800150F8. v0 is not modified between the return from FUN_80017998 and the jr ra. So v0 = return value of FUN_80017998.
+
+In the other path (arg0 != 0), we jump to 0x800150F8 directly. At that point, v0 was last set to... let me trace. The last write to v0 before the jump was at 0x80015034: `lui v0, 0x8006`. So v0 = 0x80060000. That's not a meaningful return value.
+
+Hmm, actually let me re-check. In the arg0 != 0 path:
+- 0x80015034: lui v0, 0x8006 → v0 = 0x80060000
+- 0x80015038: sw zero, -0x1c68(v0) → stores 0 to 0x8005E398
+- 0x8001503C: j 0x800150F8
+- 0x80015040: sw a0, 0xc(v1) → delay slot
+
+So v0 = 0x80060000 when we reach the epilogue. That's just a leftover from the lui. The function doesn't seem to return a meaningful value in this path.
+
+In the arg0 == 0 path:
+- After the two calls to FUN_800479dc and the call to FUN_80017998, v0 = return value of FUN_80017998
+- Then we go to 0x800150F8 and return
+
+So the return value is the return value of FUN_80017998 (in the arg0==0 path) or 0x80060000 (in the arg0!=0 path, which is just garbage).
+
+Actually, I think the function might not be intended to return a meaningful value. It's more of a setup/initialization function.
+
+Now let me think about what this function does semantically:
+
+1. It copies data from global structures (0x8005E538 → 0x8005E378, 0x8005E4A8 → 0x8005E388)
+2. It copies arg1 (16 bytes) to 0x8005E358
+3. It copies arg2 (16 bytes) to 0x8005E368
+4. It stores arg0 to 0x8005E39C
+5. It sets 0x8005E520 = 4 and 0x8005E398 = 0
+6. If arg0 == 0:
+   - It adds *(0x8006EE8C) to *(0x8005E398) (which is 0), so the result is *(0x8006EE8C)
+   - It clamps the result to *(0x8005E39C) (which is... wait, arg0 was 0, so *(0x8005E39C) = 0)
+
+Hmm wait, if arg0 == 0, then at 0x80015028 we stored t1 (which is arg0 = 0) to 0x8005E39C. So a0 = 0 at 0x80015058. Then the division at 0x80015084 would be division by zero!
+
+But the bnez at 0x8001508C checks if a0 != 0, and if a0 == 0, it hits the break instruction. So this path would crash/hang.
+
+Wait, let me re-read. The beqz at 0x80014F6C checks if t1 (arg0) is zero. If it IS zero, we jump to 0x80015044. In that path, we don't execute the code at 0x80015028 that stores t1 to 0x8005E39C. So 0x8005E39C retains its previous value.
+
+Let me re-trace the arg0 == 0 path:
+- We jump to 0x80015044 (skipping all the setup code from 0x80014F74 to 0x80015040)
+- At 0x80015044: a2 = 0x80060000
+- At 0x80015048: a0 = 0x80070000
+- At 0x8001504C: a1 = 0x80060000
+- At 0x80015050: v0 = *(0x8005E398)
+- At 0x80015054: v1 = *(0x8006EE8C)
+- At 0x80015058: a0 = *(0x8005E39C)
+- At 0x8001505C: v0 = v0 + v1 = *(0x8005E398) + *(0x8006EE8C)
+- At 0x80015060: *(0x8005E398) = v0
+- At 0x80015064: v0 = (v0 < a0) ? 1 : 0 → is (*(0x8005E398) + *(0x8006EE8C)) < *(0x8005E39C)?
+- If yes (v0 != 0): jump to 0x80015078, s1 = *(0x8005E398) (the sum)
+- If no (v0 == 0): *(0x8005E398) = a0 = *(0x8005E39C) (clamped), *(0x8005E520) = 0, then s1 = *(0x8005E398) = *(0x8005E39C)
+
+Then:
+- s1 = s1 << 12 / a0 (where a0 = *(0x8005E39C))
+- This is a fixed-point division: (s1 * 4096) / a0
+
+Then:
+- s0 = 0x1000 - s1
+- Call FUN_800479dc(0x8005E378, 0x8005E358, s0, s1)
+- Call FUN_800479dc(0x8005E388, 0x8005E368, s0, s1)
+- Call FUN_80017998(0x8005E4A8)
+
+So the function:
+1. If arg0 != 0: copies some global data, stores the args, sets up state, and returns
+2. If arg0 == 0: does some computation involving fixed-point arithmetic, calls two functions to do something with the data, then calls a third function
+
+The 0x1000 constant (4096) and the shift by 12 suggest 12-bit fixed-point arithmetic. The computation is:
+- s1 = min(*(0x8005E398) + *(0x8006EE8C), *(0x8005E39C))
+- s1 = (s1 << 12) / *(0x8005E39C)  → this is a ratio in [0, 4096] range
+- s0 = 4096 - s1
+
+Then FUN_800479dc is called with (src1, src2, s0, s1) and (src3, src4, s0, s1). This looks like it could be a blend/interpolation function where s1 and s0 are the blend weights (s1 + s0 = 0x1000 = 4096).
+
+The project notes mention:
+- `0x8005E538` and target `0x8005E4A8` - from FRIDA_PORT_RESEARCH.md
+- `*0x8008A304` = a 16-byte schedule table at `0x8009F3C0` ({path, -1, -1, ...})
+
+The 16-byte structures being copied (4 words each) could be vectors (x, y, z, w) or similar.
+
+Let me look at the notes more carefully:
+- notes/FRIDA_PORT_RESEARCH.md:651 mentions `0x8005E538` and target `0x8005E4A8`
+
+The datarefs show:
+- 8005E358: 16 bytes (4 words) - written at 0x80014FDC, 0x80014FE4, read at 0x800150A4
+- 8005E368: 16 bytes (4 words) - written at 0x80015010, 0x80015018, read at 0x800150D4
+- 8005E378: 16 bytes (4 words) - written at 0x80014F84, 0x80014F88, read at 0x8001509C
+- 8005E388: 16 bytes (4 words) - written at 0x80014FB4, 0x80014FC4, read at 0x800150CC
+- 8005E398: 4 bytes - written at 0x80015038, 0x80015050, 0x80015060, 0x80015070, 0x80015078
+- 8005E39C: 4 bytes - written at 0x80015028, read at 0x80015058
+- 8005E4A8: 16 bytes (4 words) - written at 0x80014FB4, 0x80014FC4, read at 0x800150E4
+- 8005E520: 4 bytes - written at 0x80015000, 0x80015074
+- 8005E538: 16 bytes (4 words) - read at 0x80014F7C, 0x80014F8C-0x80014F94, 0x800150BC
+- 8006EE8C: 4 bytes - read at 0x80015054
+
+Now let me think about what the 16-byte structures might be. Given that they're 4 words and are being copied between locations, and the function involves what looks like a blend/interpolation, these could be:
+- 3D vectors with a w component
+- Color values (RGBA)
+- Some kind of state data
+
+The fact that FUN_800479dc is called with (dest, src, weight1, weight2) where weight1 + weight2 = 0x1000 strongly suggests an interpolation/blend operation.
+
+Let me now write the C pseudocode.
+
+Actually, let me re-examine the structure of the code more carefully.
+
+The function has two main paths:
+1. arg0 != 0: setup path (copies data, stores args, sets flags)
+2. arg0 == 0: computation path (blend/interpolate, call functions)
+
+This looks like a state machine or a two-phase operation:
+- Phase 1 (arg0 != 0): "prepare" - set up the data
+- Phase 2 (arg0 == 0): "execute" - do the computation
+
+The arg0 pointer might be a "pending operation" handle. When it's non-null, you're setting up; when it's null, you're executing.
+
+Actually, looking more carefully at the code flow:
+
+Path 1 (arg0 != 0):
+- Copy 16 bytes from 0x8005E538 to 0x8005E378
+- Copy 16 bytes from 0x8005E4A8 to 0x8005E388
+- Copy 16 bytes from arg1 to 0x8005E358
+- Set 0x8005E520 = 4
+- Copy 16 bytes from arg2 to 0x8005E368
+- Store arg0 to 0x8005E39C
+- Set 0x8005E398 = 0
+- Jump to epilogue
+
+Path 2 (arg0 == 0):
+- v0 = *(0x8005E398) + *(0x8006EE8C)
+- *(0x8005E398) = v0
+- if v0 < *(0x8005E39C):
+    s1 = v0
+  else:
+    *(0x8005E398) = *(0x8005E39C)
+    *(0x8005E520) = 0
+    s1 = *(0x8005E39C)
+- s1 = (s1 << 12) / *(0x8005E39C)
+- s0 = 0x1000 - s1
+- FUN_800479dc(0x8005E378, 0x8005E358, s0, s1)
+- FUN_800479dc(0x8005E388, 0x8005E368, s0, s1)
+- FUN_80017998(0x8005E4A8)
+- Return (v0 = return value of FUN_80017998)
+
+This looks like a transition/animation system:
+- Phase 1: Set up the start and end states
+- Phase 2: Advance the transition by *(0x8006EE8C) (a time increment?), compute the blend factor, and interpolate
+
+The 0x8006EE8C value (incremented each frame) could be a timer or frame counter delta.
+
+Let me now write the C code.
+
+```c
+// FUN_80014F54
+// Args: a0 = pointer (handle/state), a1 = 16-byte struct ptr, a2 = 16-byte struct ptr
+// Returns: return value of FUN_80017998 (if a0==0) or undefined (if a0!=0)
+
+void FUN_80014F54(void *arg0, void *arg1, void *arg2) {
+    // Prologue
+    // ...
+    
+    if (arg0 != NULL) {
+        // Path 1: Setup
+        // Copy 16 bytes from 0x8005E538 to 0x8005E378
+        *(uint32_t*)0x8005E378 = *(uint32_t*)0x8005E538;
+        *(uint32_t*)0x8005E37C = *(uint32_t*)0x8005E53C;
+        *(uint32_t*)0x8005E380 = *(uint32_t*)0x8005E540;
+        *(uint32_t*)0x8005E384 = *(uint32_t*)0x8005E544;
+        
+        // Copy 16 bytes from 0x8005E4A8 to 0x8005E388
+        *(uint32_t*)0x8005E388 = *(uint32_t*)0x8005E4A8;
+        *(uint32_t*)0x8005E38C = *(uint32_t*)0x8005E4AC;
+        *(uint32_t*)0x8005E390 = *(uint32_t*)0x8005E4B0;
+        *(uint32_t*)0x8005E394 = *(uint32_t*)0x8005E4B4;
+        
+        // Copy 16 bytes from arg1 to 0x8005E358
+        *(uint32_t*)0x8005E358 = *(uint32_t*)arg1;
+        *(uint32_t*)0x8005E35C = *(uint32_t*)(arg1+4);
+        *(uint32_t*)0x8005E360 = *(uint32_t*)(arg1+8);
+        *(uint32_t*)0x8005E364 = *(uint32_t*)(arg1+12);
+        
+        // Set 0x8005E520 = 4
+        *(uint32_t*)0x8005E520 = 4;
+        
+        // Copy 16 bytes from arg2 to 0x8005E368
+        *(uint32_t*)0x8005E368 = *(uint32_t*)arg2;
+        *(uint32_t*)0x8005E36C = *(uint32_t*)(arg2+4);
+        *(uint32_t*)0x8005E370 = *(uint32_t*)(arg2+8);
+        *(uint32_t*)0x8005E374 = *(uint32_t*)(arg2+12);
+        
+        // Store arg0 to 0x8005E39C
+        *(void**)0x8005E39C = arg0;
+        
+        // Set 0x8005E398 = 0
+        *(uint32_t*)0x8005E398 = 0;
+        
+    } else {
+        // Path 2: Execute/Advance
+        uint32_t sum = *(uint32_t*)0x8005E398 + *(uint32_t*)0x8006EE8C;
+        *(uint32_t*)0x8005E398 = sum;
+        
+        uint32_t limit = *(uint32_t*)0x8005E39C;
+        uint32_t s1;
+        if (sum < limit) {
+            s1 = sum;
+        } else {
+            *(uint32_t*)0x8005E398 = limit;
+            *(uint32_t*)0x8005E520 = 0;
+            s1 = limit;
+        }
+        
+        // Fixed-point division: s1 = (s1 << 12) / limit
+        if (limit != 0) {
+            s1 = ((s1 << 12) / limit);
+        } else {
+            // break instruction - would trap
+            __break(0);
+        }
+        
+        uint32_t s0 = 0x1000 - s1;
+        
+        FUN_800479DC(0x8005E378, 0x8005E358, s0, s1);
+        FUN_800479DC(0x8005E388, 0x8005E368, s0, s1);
+        
+        return FUN_80017998(0x8005E4A8);
+    }
+}
+```
+
+Wait, I need to double-check the store order. Let me list all stores in execution order for each path.
+
+**Path 1 (arg0 != 0):**
+1. 0x80014F64: sw ra, 0x20(sp)
+2. 0x80014F68: sw s1, 0x1c(sp)
+3. 0x80014F70: sw s0, 0x18(sp) [delay slot of beqz]
+4. 0x80014F84: sw *(0x8005E538) → 0x8005E378
+5. 0x80014F9C: sw *(0x8005E53C) → 0x8005E37C
+6. 0x80014FA0: sw *(0x8005E540) → 0x8005E380
+7. 0x80014FA4: sw *(0x8005E544) → 0x8005E384
+8. 0x80014FB4: sw *(0x8005E4A8) → 0x8005E388
+9. 0x80014FC8: sw *(0x8005E4AC) → 0x8005E38C
+10. 0x80014FCC: sw *(0x8005E4B0) → 0x8005E390
+11. 0x80014FD0: sw *(0x8005E4B4) → 0x8005E394
+12. 0x80014FDC: sw *(arg1+0) → 0x8005E358
+13. 0x80014FF4: sw *(arg1+8) → 0x8005E360
+14. 0x80015000: sw 4 → 0x8005E520
+15. 0x80015004: sw *(arg1+12) → 0x8005E364
+16. 0x80015010: sw *(arg2+0) → 0x8005E368
+17. 0x80015028: sw arg0 → 0x8005E39C
+18. 0x8001502C: sw *(arg2+8) → 0x8005E370
+19. 0x80015038: sw 0 → 0x8005E398
+20. 0x80015040: sw *(arg2+12) → 0x8005E374 [delay slot of j]
+
+Wait, I need to be more careful about the interleaving. Let me re-trace:
+
+```
+80014F7C  lw      a0, -0x1ac8(v0)  ; a0 = *(0x8005E538)
+80014F80  addiu   v0, v0, -0x1ac8  ; v0 = 0x8005E538
+80014F84  sw      a0, -0x1c88(v1)  ; *(0x8005E378) = a0
+80014F88  addiu   v1, v1, -0x1c88  ; v1 = 0x8005E378
+80014F8C  lw      a0, 0x4(v0)  ; a0 = *(0x8005E53C)
+80014F90  lw      a1, 0x8(v0)  ; a1 = *(0x8005E540)
+80014F94  lw      a2, 0xc(v0)  ; a2 = *(0x8005E544)
+80014F98  lui     v0, 0x8006
+80014F9C  sw      a0, 0x4(v1)  ; *(0x8005E37C) = a0
+80014FA0  sw      a1, 0x8(v1)  ; *(0x8005E380) = a1
+80014FA4  sw      a2, 0xc(v1)  ; *(0x8005E384) = a2
+```
+
+So the stores for the first 16-byte copy are:
+1. *(0x8005E378) = *(0x8005E538)
+2. *(0x8005E37C) = *(0x8005E53C)
+3. *(0x8005E380) = *(0x8005E540)
+4. *(0x8005E384) = *(0x8005E544)
+
+```
+80014FA8  lui     v1, 0x8006
+80014FAC  lw      a0, -0x1b58(v0)  ; a0 = *(0x8005E4A8)
+80014FB0  addiu   v0, v0, -0x1b58  ; v0 = 0x8005E4A8
+80014FB4  sw      a0, -0x1c78(v1)  ; *(0x8005E388) = a0
+80014FB8  lw      a0, 0x4(v0)  ; a0 = *(0x8005E4AC)
+80014FBC  lw      a1, 0x8(v0)  ; a1 = *(0x8005E4B0)
+80014FC0  lw      a2, 0xc(v0)  ; a2 = *(0x8005E4B4)
+80014FC4  addiu   v1, v1, -0x1c78  ; v1 = 0x8005E388
+80014FC8  sw      a0, 0x4(v1)  ; *(0x8005E38C) = a0
+80014FCC  sw      a1, 0x8(v1)  ; *(0x8005E390) = a1
+80014FD0  sw      a2, 0xc(v1)  ; *(0x8005E394) = a2
+```
+
+5. *(0x8005E388) = *(0x8005E4A8)
+6. *(0x8005E38C) = *(0x8005E4AC)
+7. *(0x8005E390) = *(0x8005E4B0)
+8. *(0x8005E394) = *(0x8005E4B4)
+
+```
+80014FD4  lw      v0, 0x0(a3)  ; v0 = *(arg1+0)
+80014FD8  lui     v1, 0x8006
+80014FDC  sw      v0, -0x1ca8(v1)  ; *(0x8005E358) = v0
+80014FE0  lw      a0, 0x4(a3)  ; a0 = *(arg1+4)
+80014FE4  addiu   v1, v1, -0x1ca8  ; v1 = 0x8005E358
+80014FEC  lw      v0, 0x8(a3)  ; v0 = *(arg1+8)
+80014FF0  lui     a0, 0x8006
+80014FF4  sw      v0, 0x8(v1)  ; *(0x8005E360) = v0
+80014FF8  lw      a1, 0xc(a3)  ; a1 = *(arg1+12)
+80014FFC  addiu   v0, zero, 0x4  ; v0 = 4
+80015000  sw      v0, -0x1ae0(a0)  ; *(0x8005E520) = 4
+80015004  sw      a1, 0xc(v1)  ; *(0x8005E364) = a1
+```
+
+9. *(0x8005E358) = *(arg1+0)
+10. *(0x8005E360) = *(arg1+8)
+11. *(0x8005E520) = 4
+12. *(0x8005E364) = *(arg1+12)
+
+Note: *(arg1+4) is loaded into a0 at 0x80014FE0 but never stored! It's overwritten at 0x80014FF0 (lui a0, 0x8006). So the second word of arg1 is NOT copied to 0x8005E35C.
+
+Wait, that's interesting. Let me double-check. At 0x80014FE0, a0 = *(arg1+4). Then at 0x80014FF0, a0 is overwritten with 0x80060000. So yes, *(arg1+4) is loaded but never stored. This means the copy from arg1 to 0x8005E358 only copies words 0, 2, and 3 (offsets 0, 8, 12), skipping word 1 (offset 4).
+
+Hmm, that's unusual. Let me re-read more carefully.
+
+```
+80014FD4  lw      v0, 0x0(a3)  ; v0 = *(arg1+0)
+80014FD8  lui     v1, 0x8006
+80014FDC  sw      v0, -0x1ca8(v1)  ; *(0x8005E358) = *(arg1+0)
+80014FE0  lw      a0, 0x4(a3)  ; a0 = *(arg1+4)  ← loaded but never stored
+80014FE4  addiu   v1, v1, -0x1ca8  ; v1 = 0x8005E358
+80014FEC  lw      v0, 0x8(a3)  ; v0 = *(arg1+8)
+80014FF0  lui     a0, 0x8006  ; a0 = 0x80060000  ← a0 overwritten
+80014FF4  sw      v0, 0x8(v1)  ; *(0x8005E360) = *(arg1+8)
+80014FF8  lw      a1, 0xc(a3)  ; a1 = *(arg1+12)
+80014FFC  addiu   v0, zero, 0x4  ; v0 = 4
+80015000  sw      v0, -0x1ae0(a0)  ; *(0x8005E520) = 4
+80015004  sw      a1, 0xc(v1)  ; *(0x8005E364) = *(arg1+12)
+```
+
+Yes, *(arg1+4) is loaded into a0 at 0x80014FE0 but a0 is overwritten at 0x80014FF0 before it can be stored. So 0x8005E35C is NOT written in this path.
+
+This is a confirmed observation from the code. The 16-byte copy from arg1 is actually incomplete - only 3 of 4 words are copied (offsets 0, 8, 12), and word at offset 4 is skipped.
+
+Actually wait, maybe this is intentional. Maybe the structure at arg1 has a different layout, or the word at offset 4 is computed/derived elsewhere. Or maybe it's a compiler optimization where the value at offset 4 is the same as what's already at 0x8005E35C.
+
+Let me continue with the arg2 copy:
+
+```
+80015008  lw      v0, 0x0(t0)  ; v0 = *(arg2+0)
+8001500C  lui     v1, 0x8006
+80015010  sw      v0, -0x1c98(v1)  ; *(0x8005E368) = *(arg2+0)
+80015014  lw      a0, 0x4(t0)  ; a0 = *(arg2+4)
+80015018  addiu   v1, v1, -0x1c98  ; v1 = 0x8005E368
+80015020  lw      a1, 0x8(t0)  ; a1 = *(arg2+8)
+80015024  lui     v0, 0x8006
+80015028  sw      t1, -0x1c64(v0)  ; *(0x8005E39C) = arg0
+8001502C  sw      a1, 0x8(v1)  ; *(0x8005E370) = *(arg2+8)
+80015030  lw      a0, 0xc(t0)  ; a0 = *(arg2+12)
+80015034  lui     v0, 0x8006
+80015038  sw      zero, -0x1c68(v0)  ; *(0x8005E398) = 0
+8001503C  j       0x800150f8
+80015040  sw      a0, 0xc(v1)  ; *(0x8005E374) = *(arg2+12)
+```
+
+13. *(0x8005E368) = *(arg2+0)
+14. *(0x8005E39C) = arg0
+15. *(0x8005E370) = *(arg2+8)
+16. *(0x8005E398) = 0
+17. *(0x8005E374) = *(arg2+12) [delay slot]
+
+Again, *(arg2+4) is loaded into a0 at 0x80015014 but a0 is overwritten at 0x80015030 before it can be stored. So 0x8005E36C is NOT written.
+
+So both arg1 and arg2 copies skip the word at offset 4. This is a consistent pattern.
+
+Now for Path 2 (arg0 == 0):
+
+Stores:
+1. 0x80015060: *(0x8005E398) = sum
+2. (if sum >= limit) 0x80015070: *(0x8005E398) = limit
+3. (if sum >= limit) 0x80015074: *(0x8005E520) = 0
+4. (from calls) whatever FUN_800479dc and FUN_80017998 store
+
+OK so let me now write the final C code carefully.
+
+Actually, I realize I should double-check: in the arg0 != 0 path, the jump at 0x8001503C goes to 0x800150F8. The delay slot at 0x80015040 stores *(arg2+12) to 0x8005E374. So the last store before the jump is at 0x80015040.
+
+Let me also verify: does the code at 0x80015044 (the arg0==0 path) get reached from the beqz at 0x80014F6C? Yes:
+- 0x80014F6C: beqz t1, 0x80015044
+- 0x80014F70: sw s0, 0x18(sp) [delay slot]
+- If taken, jump to 0x80015044
+
+And the jump at 0x8001503C:
+- 0x8001503C: j 0x800150F8
+- 0x80015040: sw a0, 0xc(v1) [delay slot]
+- Jump to 0x800150F8
+
+So the two paths are:
+- arg0 != 0: execute 0x80014F74 through 0x80015040, then jump to 0x800150F8
+- arg0 == 0: jump to 0x80015044, execute through 0x800150F4, then fall through to 0x800150F8
+
+Both paths converge at 0x800150F8 (epilogue).
+
+Now let me write the final C pseudocode. I'll use neutral names.
+
+For the global variables, let me use the addresses as names since I don't have confirmed semantic names.
+
+Let me also check: the project notes mention:
+- notes/FRIDA_PORT_RESEARCH.md:651: `0x8005E538` and target `0x8005E4A8`. `*0x8008A304` = a 16-byte schedule table at `0x8009F3C0` ({path, -1, -1,
+
+This suggests 0x8005E538 and 0x8005E4A8 are related to some schedule/transition system.
+
+Let me finalize my analysis and write the response.
+
+One more thing to check: the `sw v0, 0x10(sp)` at 0x800150C4 (delay slot of first jal) and `sw s0, 0x10(sp)` at 0x800150EC (delay slot of second jal). These are in delay slots of jal instructions, so they execute BEFORE the calls. They're storing register values to the stack, probably as compiler-generated register save/restore. The 0x10(sp) location is within the 0x28-byte stack frame.
+
+Actually, I think these might be the compiler saving a register that will be clobbered by the call. In the first case, v0 = 0x8005E538 (set at 0x800150BC). In the second case, s0 = 0x8005E4A8 (set at 0x800150E4). These are just being saved to the stack as a temporary.
+
+But they're not restored later, so they're just dead stores (compiler artifacts).
+
+Let me now write the complete response.
+
+Actually, I want to reconsider the return value. In the arg0 != 0 path, v0 is 0x80060000 (from the last lui at 0x80015034). In the arg0 == 0 path, v0 is the return value of FUN_80017998. The function doesn't explicitly set v0 before jr ra in either path. So:
+- Path 1: v0 = 0x80060000 (garbage/leftover)
+- Path 2: v0 = return value of FUN_80017998
+
+This suggests the function's return value is only meaningful in path 2.
+
+Let me also note: the `break` instruction at 0x80015094. On the R3000, `break` causes a Break exception. The code checks if a0 (the limit) is zero before dividing, and if it is, executes break. This is a defensive check - in normal operation, the limit should never be zero.
+
+Now let me write the final response.
+
+Let me also reconsider the 16-byte structures. Looking at the datarefs:
+- 8005E358: size<=16 (4 words)
+- 8005E368: size<=16 (4 words)
+- 8005E378: size<=16 (4 words)
+- 8005E388: size<=16 (4 words)
+- 8005E4A8: size<=16 (4 words)
+- 8005E538: size<=16 (4 words)
+
+These are all 16-byte (4-word) structures. Given the context of a "Bust a Groove 2" game and the blend/interpolation pattern, these could be:
+- 3D positions (x, y, z) + something (w or padding)
+- Camera state
+- Some kind of transform
+
+The fact that two pairs are blended (0x8005E378 with 0x8005E358, and 0x8005E388 with 0x8005E368) suggests two related state vectors being interpolated.
+
+OK, I think I have enough to write a comprehensive response. Let me do that now.
+
+Let me also check: is the `sw a0, 0x10(sp)` at 0x800150C4 really in the delay slot of the jal? Let me re-read:
+
+```
+800150C0  jal     0x800479dc
+800150C4  sw      v0, 0x10(sp)
+```
+
+Yes, 0x800150C4 is the instruction immediately after the jal at 0x800150C0, so it's the delay slot. It executes before the jump.
+
+And:
+```
+800150E8  jal     0x800479dc
+800150EC  sw      s0, 0x10(sp)
+```
+
+Yes, 0x800150EC is the delay slot of the jal at 0x800150E8.
+
+And:
+```
+800150F0  jal     0x80017998
+800150F4  move    a0, s0
+```
+
+Yes, 0x800150F4 is the delay slot of the jal at 0x800150F0. It sets a0 = s0 before the call.
+
+So the arguments to FUN_80017998 are:
+- a0 = s0 = 0x8005E4A8 (set in delay slot)
+- a1, a2, a3 = whatever they were after the second call to FUN_800479dc returned
+
+Since a1-a3 are caller-saved and the second call to FUN_800479dc would have clobbered them, a1-a3 are undefined for the FUN_80017998 call. This means FUN_80017998 probably only uses a0.
+
+OK let me write the final response now.

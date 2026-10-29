@@ -1,0 +1,474 @@
+Let me carefully analyze this MIPS function at 0x80017998.
+
+First, let me trace through the instructions step by step:
+
+```
+80017998  addiu   sp, sp, -0x20          ; allocate 0x20 bytes of stack
+8001799C  lui     v1, 0x8006             ; v1 = 0x80060000
+800179A0  sw      ra, 0x1c(sp)          ; save ra
+800179A4  sw      s2, 0x18(sp)          ; save s2
+800179A8  sw      s1, 0x14(sp)          ; save s1
+800179AC  sw      s0, 0x10(sp)          ; save s0
+800179B0  lw      s2, 0x0(a0)           ; s2 = *a0 (first element of struct pointed to by a0)
+800179B4  lw      v0, -0x1ac8(v1)       ; v0 = *(0x80060000 - 0x1AC8) = *(0x8005E538)  ; = 0x8005E538
+800179B8  nop
+800179BC  subu    s2, s2, v0            ; s2 = a0[0] - *(0x8005E538)
+800179C0  mult    s2, s2                ; s2 * s2 (result in LO/HI)
+800179C4  addiu   v1, v1, -0x1ac8       ; v1 = 0x80060000 - 0x1AC8 = 0x8005E538
+800179C8  lw      s1, 0x8(a0)           ; s1 = *(a0 + 8) (second element)
+800179CC  lw      v0, 0x8(v1)           ; v0 = *(0x8005E538 + 8) = *(0x8005E540)
+800179D0  mflo    a2                    ; a2 = LO of mult result (s2 * s2)
+800179D4  subu    s1, s1, v0            ; s1 = a0[1] - *(0x8005E540)
+800179D8  nop
+800179DC  mult    s1, s1                ; s1 * s1 (result in LO/HI)
+800179E0  lw      s0, 0x4(a0)           ; s0 = *(a0 + 4) (third element)
+800179E4  lw      v0, 0x4(v1)           ; v0 = *(0x8005E538 + 4) = *(0x8005E53C)
+800179E8  nop
+800179EC  subu    s0, s0, v0            ; s0 = a0[2] - *(0x8005E53C)
+800179F0  mflo    a1                    ; a1 = LO of second mult (s1 * s1)
+800179F4  jal     0x800452dc            ; call function (a0=s0, a1=s1*s1, a2=s2*s2)
+800179F8  addu    a0, a2, a1            ; a0 = a2 + a1 (but this is in the delay slot of jal, so it executes BEFORE the jal target)
+```
+
+Wait, I need to be careful about the delay slot. The `jal 0x800452dc` at 0x800179F4 has delay slot at 0x800179F8: `addu a0, a2, a1`. This executes BEFORE the jump.
+
+So before the call at 0x800452dc:
+- a0 = s0 (which is a0[2] - *(0x8005E53C))
+- a1 = LO of (s1 * s1) = (a0[1] - *(0x8005E540))^2
+- a2 = LO of (s2 * s2) = (a0[0] - *(0x8005E538))^2
+
+Wait, let me re-read. After `mflo a2` at 0x800179D0, a2 = s2*s2. Then `mflo a1` at 0x800179F0, a1 = s1*s1.
+
+But wait, at 0x800179F8 (delay slot of jal), `addu a0, a2, a1` modifies a0. But a0 was s0 (the z-component difference). So after the delay slot, a0 = s2*s2 + s1*s1.
+
+Hmm, but then the jal target receives a0 = s2*s2 + s1*s1, a1 = s1*s1, a2 = s2*s2.
+
+Wait, that doesn't seem right. Let me re-read more carefully.
+
+Actually wait. Let me re-trace:
+
+At 0x800179F0: `mflo a1` - a1 gets the LO of the second mult (s1*s1)
+At 0x800179F4: `jal 0x800452dc` - this jumps to 0x800452dc
+At 0x800179F8: `addu a0, a2, a1` - this is the delay slot, executes before the jump
+
+So the arguments to the function at 0x800452dc are:
+- a0 = s0 (the z-difference, i.e., a0[2] - *(0x8005E53C))
+- a1 = s1*s1 (the squared y-difference)
+- a2 = s2*s2 (the squared x-difference)
+
+But wait, the delay slot `addu a0, a2, a1` modifies a0 BEFORE the function is called. So the function actually receives:
+- a0 = s2*s2 + s1*s1
+- a1 = s1*s1
+- a2 = s2*s2
+
+Hmm, that's a bit odd. Let me reconsider.
+
+Actually, in MIPS, the delay slot instruction executes before the branch/jump. So the sequence is:
+1. Execute `addu a0, a2, a1` (delay slot)
+2. Then jump to 0x800452dc
+
+So the function at 0x800452dc receives:
+- a0 = s2*s2 + s1*s1 (sum of squared x and y differences)
+- a1 = s1*s1 (squared y difference)
+- a2 = s2*s2 (squared x difference)
+
+Wait, but s0 was loaded into a0 at 0x800179F0? No, let me re-read.
+
+Actually, looking again:
+- 0x800179E0: `lw s0, 0x4(a0)` - s0 = a0[2]
+- 0x800179EC: `subu s0, s0, v0` - s0 = a0[2] - *(0x8005E53C)
+- 0x800179F0: `mflo a1` - a1 = s1*s1
+
+So at the point of the jal, a0 still holds the original a0 (the pointer to the struct)! It was never modified to s0.
+
+Let me re-check: a0 is the input argument (pointer to a 3-component vector). It's used at:
+- 0x800179B0: `lw s2, 0x0(a0)`
+- 0x800179C8: `lw s1, 0x8(a0)`
+- 0x800179E0: `lw s0, 0x4(a0)`
+
+a0 is never overwritten before the jal. So at the jal:
+- a0 = original pointer (the struct pointer)
+- a1 = s1*s1 = (a0[1] - *(0x8005E540))^2
+- a2 = s2*s2 = (a0[0] - *(0x8005E538))^2
+
+Then the delay slot: `addu a0, a2, a1` → a0 = s2*s2 + s1*s1
+
+So the function at 0x800452dc receives:
+- a0 = (dx^2 + dy^2) where dx = a0[0] - *(0x8005E538), dy = a0[1] - *(0x8005E540)
+- a1 = dy^2
+- a2 = dx^2
+
+Hmm, that's a strange set of arguments. Let me think about what 0x800452dc might do.
+
+Actually wait - maybe the function computes something like: given (dx^2+dy^2, dy^2, dx^2), it computes the z-component needed to be on a sphere of radius 1? Like z = sqrt(1 - (dx^2+dy^2))? That would make sense for normalizing a vector.
+
+Let me continue with the rest of the function:
+
+After the jal at 0x800179F4 returns:
+- v0 = return value from 0x800452dc
+
+```
+800179FC  move    a0, s0              ; a0 = s0 = a0[2] - *(0x8005E53C) (the z-difference)
+80017A00  jal     0x8004765c          ; call another function with a0 = z-diff
+80017A04  move    a1, v0              ; a1 = v0 (return value from second call)
+80017A08  move    a0, s1              ; a0 = s1 = a0[1] - *(0x8005E540) (the y-difference)
+80017A0C  move    a1, s2              ; a1 = s2 = a0[0] - *(0x8005E538) (the x-difference)
+```
+
+Wait, this is getting confusing. Let me re-read the sequence after the first jal:
+
+After `jal 0x800452dc` returns (v0 = result):
+
+```
+800179FC  move    a0, s0              ; a0 = z-diff
+80017A00  jal     0x8004765c          ; call func with a0 = z-diff
+80017A04  move    a1, v0              ; a1 = result of second call (delay slot of jal)
+```
+
+Wait, 0x80017A04 is the delay slot of the jal at 0x80017A00. So `move a1, v0` executes before the jump. But v0 at that point is the return value from the first call (0x800452dc). So a1 = return_value_from_first_call.
+
+Then the function at 0x8004765c receives:
+- a0 = s0 = z-diff = a0[2] - *(0x8005E53C)
+- a1 = return_value_from_0x800452dc
+
+After this returns:
+```
+80017A08  move    a0, s1              ; a0 = y-diff = a0[1] - *(0x8005E540)
+80017A0C  move    a1, s2              ; a1 = x-diff = a0[0] - *(0x8005E538)
+80017A10  lui     s0, 0x8006          ; s0 = 0x80060000
+80017A14  subu    v0, zero, v0        ; v0 = -v0 (negate return from second call)
+80017A18  sh      v0, -0x1ad0(s0)     ; *(0x8005E530) = v0 (store as 16-bit)  ; = 0x8005E530
+80017A1C  jal     0x8004765c          ; call 0x8004765c again
+80017A20  addiu   s0, s0, -0x1ad0     ; s0 = 0x8005E530 (delay slot)
+80017A24  subu    v0, zero, v0        ; v0 = -v0 (negate return from third call)
+80017A28  lw      ra, 0x1c(sp)        ; restore ra
+80017A2C  lw      s2, 0x18(sp)        ; restore s2
+80017A30  lw      s1, 0x14(sp)        ; restore s1
+80017A34  addiu   v0, v0, 0x400       ; v0 = v0 + 0x400
+80017A38  sh      v0, 0x2(s0)         ; *(0x8005E532) = v0 (store as 16-bit)  ; = 0x8005E532
+80017A3C  addiu   v0, zero, 0x800     ; v0 = 0x800
+80017A40  sh      v0, 0x4(s0)         ; *(0x8005E534) = 0x800 (store as 16-bit)  ; = 0x8005E534
+80017A44  lw      s0, 0x10(sp)        ; restore s0
+80017A48  jr      ra                  ; return
+80017A4C  addiu   sp, sp, 0x20        ; restore sp (delay slot of jr)
+```
+
+Wait, let me re-examine the arguments to the second and third calls to 0x8004765c.
+
+Second call (at 0x80017A00):
+- Before the call: a0 = s0 (z-diff), a1 = v0 (result from first call)
+- The delay slot is `move a1, v0` which sets a1 to the return value of the first call
+
+Actually wait, I need to be more careful. Let me re-read:
+
+```
+800179F4  jal     0x800452dc          ; CALL 1
+800179F8  addu    a0, a2, a1          ; delay slot: a0 = a2 + a1
+```
+
+After CALL 1 returns, v0 = result1.
+
+```
+800179FC  move    a0, s0              ; a0 = z-diff
+80017A00  jal     0x8004765c          ; CALL 2
+80017A04  move    a1, v0              ; delay slot: a1 = v0 (= result1)
+```
+
+So CALL 2 receives: a0 = z-diff, a1 = result1.
+After CALL 2 returns, v0 = result2.
+
+```
+80017A08  move    a0, s1              ; a0 = y-diff
+80017A0C  move    a1, s2              ; a1 = x-diff
+80017A10  lui     s0, 0x8006          ; s0 = 0x80060000
+80017A14  subu    v0, zero, v0        ; v0 = -result2
+80017A18  sh      v0, -0x1ad0(s0)     ; *(0x8005E530) = -result2 (16-bit store)
+80017A1C  jal     0x8004765c          ; CALL 3
+80017A20  addiu   s0, s0, -0x1ad0     ; delay slot: s0 = 0x8005E530
+80017A24  subu    v0, zero, v0        ; v0 = -result3
+```
+
+So CALL 3 receives: a0 = y-diff, a1 = x-diff.
+After CALL 3 returns, v0 = result3.
+
+Then:
+```
+80017A24  subu    v0, zero, v0        ; v0 = -result3
+80017A28  lw      ra, 0x1c(sp)
+80017A2C  lw      s2, 0x18(sp)
+80017A30  lw      s1, 0x14(sp)
+80017A34  addiu   v0, v0, 0x400       ; v0 = -result3 + 0x400
+80017A38  sh      v0, 0x2(s0)         ; *(0x8005E532) = -result3 + 0x400 (16-bit)
+80017A3C  addiu   v0, zero, 0x800     ; v0 = 0x800
+80017A40  sh      v0, 0x4(s0)         ; *(0x8005E534) = 0x800 (16-bit)
+80017A44  lw      s0, 0x10(sp)
+80017A48  jr      ra
+80017A4C  addiu   sp, sp, 0x20
+```
+
+So the function:
+1. Takes a pointer to a 3-component vector (a0)
+2. Computes differences from a "center" at 0x8005E538 (x), 0x8005E53C (y), 0x8005E540 (z)
+3. Squares the x and y differences
+4. Calls 0x800452dc with (dx^2+dy^2, dy^2, dx^2) - probably computes sqrt(1 - (dx^2+dy^2)) or something similar
+5. Calls 0x8004765c twice with (z-diff, result1) and (y-diff, x-diff)
+6. Stores results to 0x8005E530, 0x8005E532, 0x8005E534 as 16-bit values
+7. The return value in v0 is 0x800 (constant)
+
+Wait, actually the function returns v0 = 0x800. Let me verify: the last write to v0 before jr ra is at 0x80017A3C: `addiu v0, zero, 0x800`. So yes, v0 = 0x800 at return.
+
+Now let me think about what this function does:
+
+The globals at 0x8005E538-0x8005E540 appear to be a 3D position (x, y, z) - likely a camera or player position. The function takes a 3D point (a0), computes the offset from this center, and then:
+
+- Calls 0x800452dc with (dx^2+dy^2, dy^2, dx^2) - this looks like it might compute a square root or normalize
+- Calls 0x8004765c with (z-diff, result1) - maybe computes some angle or projection
+- Calls 0x8004765c with (y-diff, x-diff) - similar
+
+The results are stored as 16-bit values at 0x8005E530, 0x8005E532, 0x8005E534.
+
+Looking at the project notes:
+- `0x8005E538` and target `0x8005E4A8` are mentioned in FRIDA_PORT_RESEARCH.md
+- 0x8005E530 is referenced from 0x8008FA8C and 0x8008FA94 (o6 data)
+- 0x8005E538 is referenced from multiple locations
+
+The fact that the results are stored as 16-bit (sh) values and one is always 0x800 suggests these might be fixed-point values or angles. 0x800 in 16-bit signed is -2048. Hmm, or maybe it's a 14.2 fixed point where 0x800 = 1024.0? Or maybe it's just a constant.
+
+Actually, looking at this more carefully:
+
+The function computes:
+- dx = input[0] - center_x (0x8005E538)
+- dy = input[1] - center_y (0x8005E540)  
+- dz = input[2] - center_z (0x8005E53C)
+
+Wait, I need to double-check the mapping. Let me re-read:
+
+```
+800179B0  lw      s2, 0x0(a0)           ; s2 = input[0]
+800179B4  lw      v0, -0x1ac8(v1)       ; v0 = *(0x8005E538)  [center component 0]
+800179BC  subu    s2, s2, v0            ; s2 = input[0] - center[0]  → dx
+800179C0  mult    s2, s2                ; dx^2
+
+800179C8  lw      s1, 0x8(a0)           ; s1 = input[1]
+800179CC  lw      v0, 0x8(v1)           ; v0 = *(0x8005E540)  [center component 1]
+800179D4  subu    s1, s1, v0            ; s1 = input[1] - center[1]  → dy
+800179DC  mult    s1, s1                ; dy^2
+
+800179E0  lw      s0, 0x4(a0)           ; s0 = input[2]
+800179E4  lw      v0, 0x4(v1)           ; v0 = *(0x8005E53C)  [center component 2]
+800179EC  subu    s0, s0, v0            ; s0 = input[2] - center[2]  → dz
+```
+
+So the center is stored as:
+- 0x8005E538: center[0] (x)
+- 0x8005E53C: center[1] (y)
+- 0x8005E540: center[2] (z)
+
+And the input vector is:
+- a0+0: input[0] (x)
+- a0+4: input[2] (y) -- wait, this is the third element
+- a0+8: input[1] (z) -- this is the second element
+
+Hmm, the ordering is a bit unusual. The struct is:
+- offset 0: x
+- offset 4: y (but stored in s0, used as "z-diff" later)
+- offset 8: z (but stored in s1, used as "y-diff" later)
+
+Actually, let me just use the offsets as-is:
+- a0+0: component A
+- a0+4: component B
+- a0+8: component C
+
+And center:
+- 0x8005E538: center_A
+- 0x8005E53C: center_B
+- 0x8005E540: center_C
+
+The function computes:
+- dA = A - center_A, dA^2
+- dB = B - center_B
+- dC = C - center_C, dC^2
+
+Then calls 0x800452dc with (dA^2 + dC^2, dC^2, dA^2)
+Then calls 0x8004765c with (dB, result1)
+Then calls 0x8004765c with (dC, dA)
+
+And stores:
+- 0x8005E530: -result2 (16-bit)
+- 0x8005E532: -result3 + 0x400 (16-bit)
+- 0x8005E534: 0x800 (16-bit)
+
+The constant 0x800 and the +0x400 offset suggest these might be fixed-point values. In PS1 games, 16.16 fixed point is common, but 14.2 is also used. 0x800 in 14.2 fixed point = 1024.0. Or in 16-bit signed, 0x800 = 2048.
+
+Actually, thinking about it differently: if these are angles in some unit, 0x800 might represent a full rotation or half rotation.
+
+Let me think about what 0x800452dc might be. It receives (dA^2+dC^2, dC^2, dA^2). This looks like it could be computing sqrt(1 - r^2) where r^2 = dA^2+dC^2, or it could be computing an angle. Given that the second call to 0x8004765c takes (dB, result1), it might be computing atan2(dB, sqrt(1-dA^2-dC^2)) or something like that.
+
+Actually, this pattern strongly suggests computing spherical coordinates (or camera angles) from a 3D offset vector:
+- 0x800452dc: might compute the "up" component or the polar angle
+- 0x8004765c: might compute atan2 or a similar angle function
+
+The results stored at 0x8005E530-0x8005E534 (6 bytes, three 16-bit values) look like they could be camera rotation angles or a quaternion.
+
+Given the context of Bust a Groove 2 (a 3D basketball game), this is likely computing camera angles from the player's position relative to a center point (the ball or the court center).
+
+Let me also note: the function returns 0x800 (constant). This is a bit unusual. Maybe it's a status code or a flag.
+
+Actually, wait. Let me re-examine. The return value is v0 at the time of `jr ra`. The last write to v0 is at 0x80017A3C: `addiu v0, zero, 0x800`. So yes, the function always returns 0x800.
+
+Hmm, but 0x800 could be a success code, or it could be that the function's "real" return values are the globals it writes to, and v0=0x800 is just a constant return.
+
+Let me now write the pseudocode:
+
+```c
+// a0 = pointer to a 3-component vector struct {int32 x, int32 y, int32 z}
+// Returns 0x800 (constant)
+// Writes to globals at 0x8005E530, 0x8005E532, 0x8005E534
+
+int32 FUN_80017998(struct vec3 *input) {
+    int32 dx = input->x - *(int32*)0x8005E538;  // center_x
+    int32 dy = input->y - *(int32*)0x8005E53C;  // center_y  
+    int32 dz = input->z - *(int32*)0x8005E540;  // center_z
+    
+    int32 dx2 = dx * dx;
+    int32 dz2 = dz * dz;
+    
+    // Call 1: compute something from squared differences
+    int32 result1 = FUN_800452dc(dx2 + dz2, dz2, dx2);
+    
+    // Call 2: compute angle/component from dy and result1
+    int32 result2 = FUN_8004765c(dy, result1);
+    
+    // Store first result (negated) as 16-bit
+    *(int16*)0x8005E530 = (int16)(-result2);
+    
+    // Call 3: compute angle/component from dz and dx
+    int32 result3 = FUN_8004765c(dz, dx);
+    
+    // Store second result (negated, offset by 0x400) as 16-bit
+    *(int16*)0x8005E532 = (int16)(-result3 + 0x400);
+    
+    // Store constant as 16-bit
+    *(int16*)0x8005E534 = 0x800;
+    
+    return 0x800;
+}
+```
+
+Wait, I need to double-check the argument mapping. Let me re-read the code:
+
+```
+800179B0  lw      s2, 0x0(a0)           ; s2 = input[0] (offset 0)
+800179B4  lw      v0, 0x8005E538        ; center[0]
+800179BC  subu    s2, s2, v0            ; s2 = input[0] - center[0]
+800179C0  mult    s2, s2                ; s2^2
+
+800179C8  lw      s1, 0x8(a0)           ; s1 = input[2] (offset 8)
+800179CC  lw      v0, 0x8005E540        ; center[2]
+800179D4  subu    s1, s1, v0            ; s1 = input[2] - center[2]
+800179DC  mult    s1, s1                ; s1^2
+
+800179E0  lw      s0, 0x4(a0)           ; s0 = input[1] (offset 4)
+800179E4  lw      v0, 0x8005E53C        ; center[1]
+800179EC  subu    s0, s0, v0            ; s0 = input[1] - center[1]
+```
+
+So:
+- s2 = input[0] - center[0], s2^2 computed
+- s1 = input[2] - center[2], s1^2 computed
+- s0 = input[1] - center[1] (not squared)
+
+Then:
+- a2 = s2^2 = (input[0] - center[0])^2
+- a1 = s1^2 = (input[2] - center[2])^2
+- a0 (after delay slot) = a2 + a1 = (input[0]-center[0])^2 + (input[2]-center[2])^2
+
+CALL 1: FUN_800452dc((d0^2 + d2^2), d2^2, d0^2) where d0 = input[0]-center[0], d2 = input[2]-center[2]
+
+After CALL 1: v0 = result1
+
+CALL 2: FUN_8004765c(s0, result1) = FUN_8004765c(input[1]-center[1], result1)
+
+After CALL 2: v0 = result2
+
+Store: *(int16*)0x8005E530 = -result2
+
+CALL 3: FUN_8004765c(s1, s2) = FUN_8004765c(input[2]-center[2], input[0]-center[0])
+
+After CALL 3: v0 = result3
+
+Store: *(int16*)0x8005E532 = -result3 + 0x400
+Store: *(int16*)0x8005E534 = 0x800
+
+Return: 0x800
+
+Now, this looks like it's computing two angles (like polar and azimuthal angles) from a 3D offset vector. The pattern is:
+1. Compute the horizontal distance squared (d0^2 + d2^2)
+2. Use that to compute a "polar" angle (with the vertical component d1)
+3. Compute an "azimuthal" angle (from d0 and d2)
+
+This is exactly the spherical coordinate conversion!
+
+- 0x800452dc might be computing something like sqrt(1 - r^2) or the polar angle
+- 0x8004765c might be atan2
+
+The 16-bit storage with the 0x400 offset and 0x800 constant suggests fixed-point angle representation.
+
+Let me also think about what the 0x800 return value means. In many PS1 games, functions return a small integer as a status. 0x800 could be a "success" code, or it could be that this is actually a 14.2 fixed-point value representing 1024.0 (which would be 1.0 in 10.6 fixed point, or some other interpretation).
+
+Actually, I realize I should double-check: is the function's return value really 0x800? Let me trace v0:
+
+1. 0x800179B4: v0 = *(0x8005E538) - loaded
+2. 0x800179CC: v0 = *(0x8005E540) - loaded
+3. 0x800179E4: v0 = *(0x8005E53C) - loaded
+4. After CALL 1 (0x800452dc): v0 = result1
+5. 0x80017A04 (delay slot): a1 = v0 (= result1) -- this doesn't change v0
+6. After CALL 2 (0x8004765c): v0 = result2
+7. 0x80017A14: v0 = -v0 = -result2
+8. 0x80017A18: sh v0, ... (stores -result2, doesn't change v0)
+9. After CALL 3 (0x8004765c): v0 = result3
+10. 0x80017A24: v0 = -v0 = -result3
+11. 0x80017A34: v0 = v0 + 0x400 = -result3 + 0x400
+12. 0x80017A38: sh v0, ... (stores -result3+0x400, doesn't change v0)
+13. 0x80017A3C: v0 = 0x800
+14. 0x80017A40: sh v0, ... (stores 0x800, doesn't change v0)
+15. jr ra: returns v0 = 0x800
+
+Yes, the function always returns 0x800. Confirmed.
+
+Now let me think about the globals:
+
+0x8005E530-0x8005E534: 6 bytes written (three 16-bit values). This looks like a struct of three 16-bit values. Could be angles, or a small transform.
+
+0x8005E538-0x8005E540: 12 bytes read (three 32-bit values). This is a 3D position/center point.
+
+From the project notes:
+- FRIDA_PORT_RESEARCH.md mentions 0x8005E538 and target 0x8005E4A8
+- datarefs.txt shows 0x8005E530 is written by this function and also by code at 0x80017AD4
+- 0x8005E538 is read by many locations (56 references)
+
+The 56 references to 0x8005E538 suggest it's a frequently-used global position - likely the player position or camera target.
+
+Let me now write the final answer.
+
+Actually, let me reconsider the argument to CALL 1. The delay slot `addu a0, a2, a1` modifies a0. But what were a1 and a2 at that point?
+
+At 0x800179D0: `mflo a2` → a2 = LO of (s2*s2) = (input[0]-center[0])^2
+At 0x800179F0: `mflo a1` → a1 = LO of (s1*s1) = (input[2]-center[2])^2
+
+Then at 0x800179F8 (delay slot): `addu a0, a2, a1` → a0 = a2 + a1 = (input[0]-center[0])^2 + (input[2]-center[2])^2
+
+So CALL 1 receives:
+- a0 = (d0)^2 + (d2)^2  [sum of two squared differences]
+- a1 = (d2)^2  [one squared difference]
+- a2 = (d0)^2  [other squared difference]
+
+This is interesting. The function receives the sum and the individual squares. This could be for computing sqrt(1 - r^2) where r^2 = d0^2 + d2^2, or for an atan2-like computation.
+
+Actually, I think 0x800452dc might be a "compute the third component of a unit vector given two components" type function. If you have a unit vector and know two components, the third is sqrt(1 - a^2 - b^2). The fact that it receives (a^2+b^2, b^2, a^2) is a bit redundant unless it's doing something more complex.
+
+Or maybe it's computing the angle: acos(d0 / r) or something, where it needs r = sqrt(d0^2 + d2^2).
+
+I'll mark these as Guess since I can't see the called functions.
+
+Let me finalize my analysis and write the response.

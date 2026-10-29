@@ -1,0 +1,550 @@
+Let me carefully analyze this MIPS function at 0x80023814.
+
+First, let me understand the structure:
+
+```
+80023814  addiu   sp, sp, -0x18        ; allocate stack frame
+80023818  sw      s0, 0x10(sp)         ; save s0
+8002381C  sw      ra, 0x14(sp)         ; save ra
+80023820  jal     0x800236c8           ; call FUN_800236c8
+80023824  move    s0, a0               ; s0 = a0 (argument to the call? or result?)
+```
+
+Wait, let me re-read. The `jal` at 80023820 calls 0x800236c8. The delay slot is `move s0, a0`. So `s0 = a0` (the input argument).
+
+Then:
+```
+80023828  sll     s0, s0, 4            ; s0 = s0 * 16 (shift left 4)
+8002382C  jal     0x8004b0dc           ; call FUN_8004b0dc (no args specified yet)
+80023830  move    a0, s0               ; a0 = s0 (delay slot of jal)
+80023834  jal     0x8002362c           ; call FUN_8002362c with a0 = s0
+80023838  nop                          ; delay slot
+8002383C  move    v1, v0               ; v1 = v0 (result of FUN_8002362c)
+80023840  addiu   v0, zero, 0x1        ; v0 = 1
+80023844  beq     v1, v0, 0x800238ac   ; if v1 == 1, goto 0x800238ac
+80023848  addiu   v0, zero, 0x2        ; delay slot: v0 = 2
+8002384C  beq     v1, v0, 0x800238b0   ; if v1 == 2, goto 0x800238b0
+80023850  nop                          ; delay slot
+80023854  addiu   v0, zero, 0x3        ; v0 = 3
+80023858  bne     v1, v0, 0x80023878   ; if v1 != 3, goto 0x80023878
+8002385C  nop                          ; delay slot
+80023860  jal     0x800237bc           ; call FUN_800237bc
+80023864  nop                          ; delay slot
+80023868  jal     0x8004b0fc           ; call FUN_8004b0fc
+8002386C  move    a0, s0               ; delay slot: a0 = s0
+80023870  jal     0x80023720           ; call FUN_80023720 with a0 = s0
+80023874  nop                          ; delay slot
+80023878  jal     0x800236c8           ; call FUN_800236c8
+8002387C  nop                          ; delay slot
+80023880  jal     0x8004b0ec           ; call FUN_8004b0ec
+80023884  move    a0, s0               ; delay slot: a0 = s0
+80023888  jal     0x8002362c           ; call FUN_8002362c with a0 = s0
+8002388C  nop                          ; delay slot
+80023890  move    v1, v0               ; v1 = v0 (result)
+80023894  addiu   v0, v1, -0x1         ; v0 = v1 - 1
+80023898  sltiu   v0, v0, 0x2          ; v0 = (v1-1) < 2 ? 1 : 0  i.e., v1-1 is 0 or 1
+8002389C  bnez    v0, 0x800238ac       ; if v1-1 < 2 (i.e., v1 <= 2), goto 0x800238ac
+800238A0  xori    v0, v1, 0x3          ; delay slot: v0 = v1 ^ 3
+800238A4  j       0x800238b0           ; goto 0x800238b0
+800238A8  sltiu   v0, v0, 0x1          ; delay slot: v0 = (v1^3) < 1 ? 1 : 0
+800238AC  addiu   v0, zero, -0x1       ; v0 = -1
+800238B0  lw      ra, 0x14(sp)         ; restore ra
+800238B4  lw      s0, 0x10(sp)         ; restore s0
+800238B8  jr      ra                   ; return
+800238BC  addiu   sp, sp, 0x18         ; delay slot: restore sp
+```
+
+Now let me trace the logic carefully.
+
+**Entry:**
+- `a0` is the input argument (let's call it `id`)
+- `s0 = a0` (the id)
+- `s0 = s0 << 4` (id * 16, or id * 0x10)
+
+**First call sequence:**
+- Call `FUN_8004b0dc` (no arguments? Let me check - the delay slot of the previous jal is `move s0, a0`, and the delay slot of this jal is `move a0, s0`. So FUN_8004b0dc is called with no arguments, or rather, a0 still holds whatever it had before... wait.
+
+Let me re-trace:
+```
+80023820  jal     0x800236c8           ; call FUN_800236c8 (no args? a0 is whatever was passed in)
+80023824  move    s0, a0               ; s0 = a0 (the original input)
+80023828  sll     s0, s0, 4            ; s0 = s0 * 16
+8002382C  jal     0x8004b0dc           ; call FUN_8004b0dc
+80023830  move    a0, s0               ; a0 = s0 (delay slot)
+80023834  jal     0x8002362c           ; call FUN_8002362c(a0 = s0)
+80023838  nop
+8002383C  move    v1, v0               ; v1 = result of FUN_8002362c
+```
+
+So FUN_8004b0dc is called with no meaningful argument (a0 still holds the original input from the function entry, since the first jal's delay slot was `move s0, a0`). Actually wait - a0 at the point of `jal 0x8004b0dc` is still the original input argument (a0 hasn't been modified since function entry, except in the delay slot of the first jal which was `move s0, a0` - that reads a0, doesn't modify it). So FUN_8004b0dc receives a0 = original input.
+
+Hmm, but actually looking more carefully:
+- At function entry, a0 = some value (let's call it `id`)
+- `jal 0x800236c8` - calls with a0 = id
+- `move s0, a0` - s0 = id (delay slot, executes before the jump)
+- Then at 80023828: sll s0, s0, 4 → s0 = id * 16
+- `jal 0x8004b0dc` - at this point a0 is still `id` (unchanged). So FUN_8004b0dc(id)
+- `move a0, s0` - a0 = id*16 (delay slot)
+- `jal 0x8002362c` - FUN_8002362c(id*16)
+- v1 = result
+
+**Branch on v1:**
+
+Case v1 == 1: goto 0x800238AC → v0 = -1 → return -1
+
+Case v1 == 2: goto 0x800238B0 → return v0 (which is 2, set in delay slot of the beq at 80023844)
+
+Wait, let me re-check. The beq at 80023844 has delay slot `addiu v0, zero, 0x2`. So when v1==2, v0=2, and we jump to 0x800238B0 which is the epilogue. So we return 2.
+
+Case v1 == 3:
+- Call FUN_800237bc (no args)
+- Call FUN_8004b0fc with a0 = s0 (id*16) [delay slot of previous jal]
+- Call FUN_80023720 with a0 = s0 (id*16)
+- Then fall through to 0x80023878
+
+Case v1 != 1,2,3: goto 0x80023878
+
+**At 0x80023878:**
+```
+80023878  jal     0x800236c8           ; call FUN_800236c8
+8002387C  nop
+80023880  jal     0x8004b0ec           ; call FUN_8004b0ec
+80023884  move    a0, s0               ; a0 = s0 (delay slot)
+80023888  jal     0x8002362c           ; call FUN_8002362c(a0 = s0)
+8002388C  nop
+80023890  move    v1, v0               ; v1 = result
+80023894  addiu   v0, v1, -0x1         ; v0 = v1 - 1
+80023898  sltiu   v0, v0, 0x2          ; v0 = (v1-1) < 2 ? 1 : 0
+8002389C  bnez    v0, 0x800238ac       ; if (v1-1) < 2, goto 0x800238AC
+800238A0  xori    v0, v1, 0x3          ; delay slot: v0 = v1 ^ 3
+800238A4  j       0x800238b0           ; goto 0x800238B0
+800238A8  sltiu   v0, v0, 0x1          ; delay slot: v0 = (v1^3) < 1 ? 1 : 0
+```
+
+So at 0x80023878:
+- Call FUN_800236c8 (no meaningful args)
+- Call FUN_8004b0ec (no meaningful args, a0 is whatever)
+- Call FUN_8002362c(s0)
+- v1 = result
+
+Then:
+- If (v1-1) < 2 unsigned, i.e., v1-1 is 0 or 1, i.e., v1 is 1 or 2 (or v1 is 0xFFFFFFFF, i.e., -1):
+  - goto 0x800238AC → v0 = -1 → return -1
+- Else (v1 >= 3, since v1-1 >= 2):
+  - v0 = v1 ^ 3
+  - goto 0x800238B0
+  - In delay slot of `j`: v0 = (v1^3) < 1 ? 1 : 0
+
+Wait, let me re-read the delay slots:
+```
+8002389C  bnez    v0, 0x800238ac       ; branch if (v1-1) < 2
+800238A0  xori    v0, v1, 0x3          ; delay slot: v0 = v1 ^ 3
+800238A4  j       0x800238b0           ; jump to epilogue
+800238A8  sltiu   v0, v0, 0x1          ; delay slot of j: v0 = (v1^3) < 1
+```
+
+So if we take the `bnez` path (v1 is 0, 1, 2, or -1):
+- v0 = v1 ^ 3 (executed in delay slot, but then we jump to 0x800238AC which overwrites v0)
+- At 0x800238AC: v0 = -1
+- Return -1
+
+If we don't take the `bnez` path (v1 >= 3, i.e., v1-1 >= 2):
+- v0 = v1 ^ 3 (delay slot of bnez)
+- Jump to 0x800238B0
+- In delay slot of j: v0 = (v1^3) < 1 ? 1 : 0
+  - If v1 == 3: v1^3 = 0, 0 < 1 → v0 = 1
+  - If v1 == 4: v1^3 = 7, 7 < 1 → v0 = 0
+  - If v1 == 5: v1^3 = 6, 6 < 1 → v0 = 0
+  - etc.
+- Return v0
+
+Wait, that's interesting. So for v1 >= 3:
+- v1 == 3: return 1
+- v1 == 4: return 0
+- v1 == 5: return 0
+- v1 == 6: return 0
+- v1 == 7: v1^3 = 4, 4 < 1 → 0, return 0
+- v1 == 8: v1^3 = 11, return 0
+- v1 == 11: v1^3 = 8, return 0
+
+Hmm, actually `sltiu v0, v0, 0x1` means v0 = (v0 < 1) ? 1 : 0, i.e., v0 = (v0 == 0) ? 1 : 0.
+
+So the return value is 1 only when v1^3 == 0, i.e., v1 == 3. Otherwise 0.
+
+So effectively:
+- If v1 == 3: return 1
+- If v1 != 3 (and v1 >= 3): return 0
+
+Combined with the early exit for v1 < 3 (return -1):
+- v1 == 0: return -1
+- v1 == 1: return -1
+- v1 == 2: return -1
+- v1 == 3: return 1
+- v1 >= 4: return 0
+
+Wait, but I need to double-check. Let me re-examine.
+
+Actually wait - `sltiu v0, v0, 0x1` sets v0 = 1 if v0 < 1 (unsigned), else 0. Since v0 = v1 ^ 3:
+- v1 = 3: v0 = 0, sltiu → 1. Return 1.
+- v1 = 4: v0 = 7, sltiu → 0. Return 0.
+- v1 = 5: v0 = 6, sltiu → 0. Return 0.
+- v1 = 6: v0 = 5, sltiu → 0. Return 0.
+- v1 = 7: v0 = 4, sltiu → 0. Return 0.
+- v1 = 8: v0 = 11, sltiu → 0. Return 0.
+
+So yes, only v1 == 3 gives return 1.
+
+Now let me also check: what about v1 = 0?
+- v1 = 0: v1-1 = 0xFFFFFFFF (unsigned), sltiu(0xFFFFFFFF, 2) → 1 (true), bnez taken → return -1. ✓
+
+v1 = 1: v1-1 = 0, sltiu(0, 2) → 1, bnez taken → return -1. ✓
+v1 = 2: v1-1 = 1, sltiu(1, 2) → 1, bnez taken → return -1. ✓
+v1 = 3: v1-1 = 2, sltiu(2, 2) → 0, bnez not taken → v0 = 3^3 = 0, sltiu(0,1) → 1. Return 1. ✓
+
+Great, so the summary of return values from the second call path:
+- result == 3 → return 1
+- result != 3 (and result >= 3, or result <= 2) → return -1 or 0
+
+Actually let me be more precise:
+- result == 0, 1, 2, or -1 (0xFFFFFFFF): return -1
+- result == 3: return 1
+- result >= 4: return 0
+
+Now let me put together the full function logic:
+
+```c
+int FUN_80023814(int id) {
+    int s0 = id << 4;  // id * 16
+    
+    // First query
+    FUN_8004b0dc(id);  // side effect? (a0 = id at call time)
+    int v1 = FUN_8002362c(s0);
+    
+    if (v1 == 1) {
+        return -1;
+    }
+    if (v1 == 2) {
+        return 2;
+    }
+    if (v1 == 3) {
+        FUN_800237bc();
+        FUN_8004b0fc(s0);
+        FUN_80023720(s0);
+        // fall through to second query
+    }
+    
+    // Second query (reached when v1 != 1,2,3 OR after v1==3 handling)
+    FUN_800236c8();  // side effect?
+    FUN_8004b0ec();  // side effect?
+    int v2 = FUN_8002362c(s0);
+    
+    if (v2 <= 2) {  // v2 is 0, 1, 2, or -1
+        return -1;
+    }
+    // v2 >= 3
+    return (v2 == 3) ? 1 : 0;
+}
+```
+
+Wait, I need to be more careful. Let me re-trace the v1 == 3 case:
+
+```
+80023854  addiu   v0, zero, 0x3
+80023858  bne     v1, v0, 0x80023878   ; if v1 != 3, goto 0x80023878
+8002385C  nop
+80023860  jal     0x800237bc           ; call FUN_800237bc
+80023864  nop
+80023868  jal     0x8004b0fc           ; call FUN_8004b0fc
+8002386C  move    a0, s0               ; a0 = s0 (delay slot)
+80023870  jal     0x80023720           ; call FUN_80023720(s0)
+80023874  nop
+80023878  ...                          ; fall through to second query
+```
+
+So when v1 == 3, we do the three calls and then fall through to 0x80023878. When v1 != 3 (and not 1 or 2), we jump directly to 0x80023878.
+
+Now for the second query at 0x80023878:
+```
+80023878  jal     0x800236c8           ; call FUN_800236c8
+8002387C  nop
+80023880  jal     0x8004b0ec           ; call FUN_8004b0ec
+80023884  move    a0, s0               ; a0 = s0 (delay slot)
+80023888  jal     0x8002362c           ; call FUN_8002362c(s0)
+8002388C  nop
+80023890  move    v1, v0               ; v1 = result
+```
+
+Wait, at 80023878, what is a0? If we came from the v1==3 path, a0 was last set to s0 (at 8002386C). If we came from the v1!=1,2,3 path (jumped from 80023858), a0 was last set to... let me check. At 80023848, v0 was set to 2. At 8002384C, the beq was not taken. At 80023854, v0 was set to 3. At 80023858, bne not taken (v1 != 3). So a0 is still whatever it was from 80023830 (a0 = s0). Actually wait, let me trace a0 more carefully.
+
+At function entry: a0 = id (input)
+- 80023820: jal FUN_800236c8 (a0 = id)
+- 80023824: move s0, a0 → s0 = id
+- 80023828: sll s0, s0, 4 → s0 = id*16
+- 8002382C: jal FUN_8004b0dc (a0 = id, unchanged)
+- 80023830: move a0, s0 → a0 = id*16
+- 80023834: jal FUN_8002362c (a0 = id*16)
+- ...
+- 80023840: addiu v0, zero, 1 (v0 = 1)
+- 80023844: beq v1, v0 (a0 unchanged = id*16)
+- 80023848: addiu v0, zero, 2 (v0 = 2)
+- 8002384C: beq v1, v0 (a0 unchanged = id*16)
+- 80023854: addiu v0, zero, 3 (v0 = 3)
+- 80023858: bne v1, v0 (a0 unchanged = id*16)
+
+So if we jump to 80023878 from 80023858, a0 = id*16 = s0.
+
+If we fall through from 80023874 (v1==3 path):
+- 80023860: jal FUN_800237bc (a0 = s0)
+- 80023864: nop
+- 80023868: jal FUN_8004b0fc (a0 = s0)
+- 8002386C: move a0, s0 → a0 = s0
+- 80023870: jal FUN_80023720 (a0 = s0)
+- 80023874: nop
+- 80023878: jal FUN_800236c8 (a0 = s0)
+
+So in both cases, at 80023878, a0 = s0 = id*16.
+
+Then:
+- 80023878: jal FUN_800236c8 (a0 = s0)
+- 80023880: jal FUN_8004b0ec (a0 = s0, unchanged by FUN_800236c8? Well, we don't know, but the delay slot is nop)
+- 80023884: move a0, s0 → a0 = s0
+- 80023888: jal FUN_8002362c (a0 = s0)
+
+OK so FUN_800236c8 is called with a0 = s0 in both cases. And FUN_8004b0ec is called with a0 = s0 (assuming FUN_800236c8 doesn't clobber a0, but we can't be sure - the delay slot is nop so no explicit setting).
+
+Actually, I realize I should be more careful. The `jal` at 80023878 calls FUN_800236c8. At that point a0 = s0 (from the previous path). The delay slot is `nop`. Then at 80023880, `jal FUN_8004b0ec` - at this point a0 depends on what FUN_800236c8 returned in a0. We don't know. Then the delay slot sets a0 = s0. Then FUN_8002362c is called with a0 = s0.
+
+So the arguments to FUN_8004b0ec are uncertain (depends on FUN_800236c8's effect on a0). I'll note this.
+
+Now let me also look at the first call to FUN_800236c8 at 80023820. At that point, a0 = id (the input argument). The delay slot is `move s0, a0`. So FUN_800236c8 is called with a0 = id.
+
+And FUN_8004b0dc at 8002382C is called with a0 = id (unchanged from entry).
+
+Let me now write the C pseudocode:
+
+```c
+int FUN_80023814(int a0) {
+    int id = a0;
+    int scaled = id << 4;  // id * 16
+    
+    // First query sequence
+    FUN_800236c8(id);          // a0 = id
+    FUN_8004b0dc(id);          // a0 = id (unchanged)
+    int state = FUN_8002362c(scaled);  // a0 = scaled
+    
+    if (state == 1) {
+        return -1;
+    }
+    if (state == 2) {
+        return 2;
+    }
+    if (state == 3) {
+        FUN_800237bc();        // a0 = scaled
+        FUN_8004b0fc(scaled);  // a0 = scaled
+        FUN_80023720(scaled);  // a0 = scaled
+        // fall through
+    }
+    
+    // Second query sequence
+    FUN_800236c8(scaled);      // a0 = scaled
+    FUN_8004b0ec();           // a0 = ? (depends on FUN_800236c8)
+    int state2 = FUN_8002362c(scaled);  // a0 = scaled
+    
+    if (state2 <= 2) {  // state2 is 0, 1, 2, or negative
+        return -1;
+    }
+    return (state2 == 3) ? 1 : 0;
+}
+```
+
+Hmm wait, I need to double-check the `state <= 2` condition. The code is:
+```
+80023894  addiu   v0, v1, -0x1         ; v0 = v1 - 1 (signed arithmetic)
+80023898  sltiu   v0, v0, 0x2          ; v0 = (unsigned)(v1-1) < 2 ? 1 : 0
+8002389C  bnez    v0, 0x800238ac       ; if (v1-1) < 2 unsigned, goto return -1
+```
+
+`sltiu` is unsigned less-than-immediate. So it checks if (v1-1) as unsigned < 2.
+- v1 = 0: v1-1 = 0xFFFFFFFF, unsigned < 2? Yes → return -1
+- v1 = 1: v1-1 = 0, unsigned < 2? Yes → return -1
+- v1 = 2: v1-1 = 1, unsigned < 2? Yes → return -1
+- v1 = 3: v1-1 = 2, unsigned < 2? No → continue
+- v1 = 4: v1-1 = 3, unsigned < 2? No → continue
+- v1 = -1 (0xFFFFFFFF): v1-1 = 0xFFFFFFFE, unsigned < 2? No → continue
+
+Wait! v1 = -1: v1 - 1 = -2 = 0xFFFFFFFE. As unsigned, 0xFFFFFFFE < 2? No! So it would NOT take the bnez.
+
+Let me re-check: sltiu v0, v0, 0x2 sets v0 = 1 if v0 < 2 (unsigned comparison).
+- v1 = -1 (0xFFFFFFFF): v0 = 0xFFFFFFFF - 1 = 0xFFFFFFFE. Is 0xFFFFFFFE < 2 unsigned? No. So bnez not taken.
+
+So v1 = -1 would fall through to the `xori v0, v1, 0x3` path:
+- v0 = 0xFFFFFFFF ^ 3 = 0xFFFFFFFC
+- sltiu v0, v0, 0x1: is 0xFFFFFFFC < 1? No. v0 = 0.
+- Return 0.
+
+Hmm, so my earlier analysis was slightly wrong. Let me redo:
+
+The condition `sltiu v0, (v1-1), 2` is true when (v1-1) unsigned < 2, i.e., v1-1 is 0 or 1, i.e., v1 is 1 or 2.
+
+So:
+- v1 = 1: return -1
+- v1 = 2: return -1
+- v1 = 0: v1-1 = 0xFFFFFFFF, not < 2 → fall through → v0 = 0^3 = 3, sltiu(3,1) → 0, return 0
+- v1 = -1: v1-1 = 0xFFFFFFFE, not < 2 → fall through → v0 = 0xFFFFFFFF^3 = 0xFFFFFFFC, sltiu(0xFFFFFFFC,1) → 0, return 0
+- v1 = 3: v1-1 = 2, not < 2 → fall through → v0 = 3^3 = 0, sltiu(0,1) → 1, return 1
+- v1 = 4: v1-1 = 3, not < 2 → fall through → v0 = 4^3 = 7, sltiu(7,1) → 0, return 0
+
+So the correct mapping for the second query result:
+- result == 1: return -1
+- result == 2: return -1
+- result == 3: return 1
+- anything else (0, -1, 4, 5, ...): return 0
+
+Let me fix my C:
+
+```c
+int FUN_80023814(int a0) {
+    int id = a0;
+    int scaled = id << 4;  // id * 16
+    
+    // First query sequence
+    FUN_800236c8(id);
+    FUN_8004b0dc(id);
+    int state = FUN_8002362c(scaled);
+    
+    if (state == 1) {
+        return -1;
+    }
+    if (state == 2) {
+        return 2;
+    }
+    if (state == 3) {
+        FUN_800237bc();
+        FUN_8004b0fc(scaled);
+        FUN_80023720(scaled);
+        // fall through to second query
+    }
+    
+    // Second query sequence
+    FUN_800236c8(scaled);
+    FUN_8004b0ec();  // a0 uncertain
+    int state2 = FUN_8002362c(scaled);
+    
+    if (state2 == 1 || state2 == 2) {
+        return -1;
+    }
+    return (state2 == 3) ? 1 : 0;
+}
+```
+
+Now let me think about what this function might be doing semantically.
+
+The pattern of calling a function, checking its return value (1, 2, 3), and then potentially calling another function and checking again suggests this is some kind of state machine or status query.
+
+The `id << 4` (multiply by 16) suggests an array index into a structure where each entry is 16 bytes (4 words).
+
+The fact that it returns -1, 0, 1, or 2 suggests different states:
+- -1: error/not ready
+- 0: some state
+- 1: success/ready
+- 2: another state (early return)
+
+Given this is Bust a Groove 2, and the function takes an ID and multiplies by 16, this could be:
+- Querying the state of a character/weapon/item
+- Checking if a CD track is ready
+- Querying a game state for a specific entity
+
+The calls to FUN_8004b0dc, FUN_8004b0ec, FUN_8004b0fc are in the 0x8004b0xx range which might be a different module (perhaps audio/CD related given the PS1 context).
+
+Let me look at the calls more carefully:
+- FUN_800236c8: called with id first, then with scaled. Might be a "get current state" or "initialize" function.
+- FUN_8004b0dc: called with id. In a different code section.
+- FUN_8002362c: the main query function, called with scaled (id*16). Returns 1, 2, or 3 (based on the branching).
+- FUN_800237bc: called when state==3. No clear args.
+- FUN_8004b0fc: called when state==3, with scaled.
+- FUN_80023720: called when state==3, with scaled.
+- FUN_8004b0ec: called in the second query path.
+
+The pattern suggests:
+1. Query state of entity `id`
+2. If state is 1: return -1 (not available?)
+3. If state is 2: return 2 (pending? loading?)
+4. If state is 3: do some processing (calls to 800237bc, 8004b0fc, 80023720), then re-query
+5. Re-query: if state is 1 or 2: return -1; if state is 3: return 1 (success); else return 0
+
+This looks like it could be a "try to load/prepare entity" function that:
+- Checks if entity is in a certain state
+- If in state 3, performs some initialization
+- Re-checks and returns success/failure
+
+Given Bust a Groove 2 is a beat-em-up, this could be related to:
+- Loading a character's sprite data
+- Preparing a weapon
+- Checking if a stage element is ready
+
+The `id << 4` (×16) strongly suggests indexing into an array of 16-byte structures.
+
+Now let me check if there are any global variables touched. Looking at the code, I don't see any `lw` or `sw` to memory addresses (other than the stack frame). All the data flow is through registers and function calls. So there are no direct global variable accesses in this function itself - any globals would be accessed inside the called functions.
+
+Let me also check: are there any `lui` instructions? No, there are none in this function. So no direct global addresses.
+
+Let me finalize my analysis and write the response.
+
+Actually, wait. Let me re-examine the arguments to the calls more carefully.
+
+At 80023820: `jal 0x800236c8`
+- a0 at this point = the function's input argument (let's call it `id`)
+- Delay slot: `move s0, a0` → s0 = id
+
+At 8002382C: `jal 0x8004b0dc`
+- a0 at this point = id (unchanged since entry; the delay slot of the first jal only read a0)
+- Delay slot: `move a0, s0` → a0 = s0 = id*16
+
+At 80023834: `jal 0x8002362c`
+- a0 = id*16 (set in delay slot)
+- Delay slot: `nop`
+
+At 80023860: `jal 0x800237bc`
+- a0 = id*16 (hasn't changed since 80023830)
+- Delay slot: `nop`
+
+At 80023868: `jal 0x8004b0fc`
+- a0 = id*16 (assuming FUN_800237bc doesn't change a0, but we can't be sure)
+- Delay slot: `move a0, s0` → a0 = id*16
+
+At 80023870: `jal 0x80023720`
+- a0 = id*16 (set in delay slot)
+- Delay slot: `nop`
+
+At 80023878: `jal 0x800236c8`
+- a0 = id*16 (from previous path)
+- Delay slot: `nop`
+
+At 80023880: `jal 0x8004b0ec`
+- a0 = whatever FUN_800236c8 left in a0 (unknown)
+- Delay slot: `move a0, s0` → a0 = id*16
+
+At 80023888: `jal 0x8002362c`
+- a0 = id*16 (set in delay slot)
+- Delay slot: `nop`
+
+OK so the arguments are:
+- FUN_800236c8: first called with `id`, second called with `id*16`
+- FUN_8004b0dc: called with `id`
+- FUN_8002362c: called with `id*16` (both times)
+- FUN_800237bc: called with `id*16` (a0 = s0 at that point)
+- FUN_8004b0fc: called with `id*16`
+- FUN_80023720: called with `id*16`
+- FUN_8004b0ec: called with unknown a0 (depends on FUN_800236c8's return in a0)
+
+Hmm, actually for FUN_800237bc, let me re-check. At 80023860, what is a0?
+- Last a0 write before this: 80023830 `move a0, s0` → a0 = id*16
+- Then 80023834 jal FUN_8002362c (might clobber a0)
+- Then various addiu to v0, beq/bne (don't touch a0)
+- So a0 depends on what FUN_8002362c returns in a0.
+
+Actually, MIPS calling convention: the callee can clobber a0 (it's a temporary/register). So after FUN_8002362c returns, a0 could be anything. But in practice, many functions return their result in v0 and might leave a0 alone, or might not.
+
+I'll note this uncertainty.
+
+Let me write the final answer now.

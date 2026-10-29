@@ -1,0 +1,94 @@
+{
+  "function": {
+    "name": "FUN_8009b084",
+    "address": "8009b084",
+    "signature": "undefined FUN_8009b084(void)",
+    "namespace": "Global",
+    "body_start": "8009b084",
+    "body_end": "8009b0b7",
+    "body_size": 52,
+    "calling_convention": "unknown",
+    "is_thunk": false,
+    "is_external": false
+  },
+  "instructions": [
+    {
+      "address": "8009b084",
+      "bytes": "e8ffbd27",
+      "instruction": "addiu sp,sp,-0x18",
+      "comment": null
+    },
+    {
+      "address": "8009b088",
+      "bytes": "1000b0af",
+      "instruction": "sw s0,0x10(sp)",
+      "comment": null
+    },
+    {
+      "address": "8009b08c",
+      "bytes": "21808000",
+      "instruction": "move s0,a0",
+      "comment": null
+    },
+    {
+      "address": "8009b090",
+      "bytes": "03000016",
+      "instruction": "bne s0,zero,0x8009b0a0",
+      "comment": null
+    },
+    {
+      "address": "8009b094",
+      "bytes": "1400bfaf",
+      "instruction": "_sw ra,0x14(sp)",
+      "comment": null
+    },
+    {
+      "address": "8009b098",
+      "bytes": "c700010c",
+      "instruction": "jal 0x8004031c",
+      "comment": null
+    },
+    {
+      "address": "8009b09c",
+      "bytes": "00000000",
+      "instruction": "_nop",
+      "comment": null
+    },
+    {
+      "address": "8009b0a0",
+      "bytes": "d16c020c",
+      "instruction": "jal 0x8009b344",
+      "comment": null
+    },
+    {
+      "address": "8009b0a4",
+      "bytes": "21200002",
+      "instruction": "_move a0,s0",
+      "comment": null
+    },
+    {
+      "address": "8009b0a8",
+      "bytes": "1400bf8f",
+      "instruction": "lw ra,0x14(sp)",
+      "comment": null
+    },
+    {
+      "address": "8009b0ac",
+      "bytes": "1000b08f",
+      "instruction": "lw s0,0x10(sp)",
+      "comment": null
+    },
+    {
+      "address": "8009b0b0",
+      "bytes": "0800e003",
+      "instruction": "jr ra",
+      "comment": null
+    },
+    {
+      "address": "8009b0b4",
+      "bytes": "1800bd27",
+      "instruction": "_addiu sp,sp,0x18",
+      "comment": null
+    }
+  ]
+}

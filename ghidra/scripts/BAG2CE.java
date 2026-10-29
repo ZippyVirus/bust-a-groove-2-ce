@@ -51,6 +51,11 @@ public final class BAG2CE {
         throw new IOException("Workspace has no component " + name);
     }
     public static JsonObject export(Project project, Path root, Object consumer, TaskMonitor monitor) throws Exception {
+        return export(project,root,consumer,monitor,true);
+    }
+    public static JsonObject export(Project project, Path root, Object consumer, TaskMonitor monitor, boolean persist) throws Exception {
+        if(!project.getName().equals("BAG2CE_Studio"))
+            throw new IOException("Open BAG2CE_Studio before reviewing or exporting CE edits.");
         JsonObject m = manifest(root), edits = new JsonObject();
         edits.addProperty("schema", 1);
         edits.add("profile",m.get("profile").deepCopy());
@@ -65,10 +70,18 @@ public final class BAG2CE {
             // The workspace already has intentional code/data definitions. Avoid modal
             // first-open analysis prompts when MCP switches programs. This does not
             // mark the program analyzed or remove any existing analysis.
-            ghidra.program.util.GhidraProgramUtilities.markProgramNotToAskToAnalyze(p);
-            if (p.isChanged()) p.save("Save CE workspace edits and analysis prompt preference",monitor);
             byte[] after = new byte[before.length];
             try {
+                if(persist) {
+                    ghidra.program.util.GhidraProgramUtilities.markProgramNotToAskToAnalyze(p);
+                    // GhidraScript can own an outer transaction on the active
+                    // program. Saving it here fails even after our nested byte
+                    // transaction ended. Export live bytes; save after the script.
+                    if (p.isChanged() && p.getCurrentTransactionInfo()==null)
+                        p.save("Save CE workspace edits and analysis prompt preference",monitor);
+                    else if(p.isChanged() && consumer instanceof GhidraScript script)
+                        script.println("Exporting live bytes; save after this script's transaction ends: "+p.getName());
+                }
                 long begin=base(c), end=begin+before.length;
                 for (var block:p.getMemory().getBlocks()) {
                     if (block.isInitialized() && (block.getStart().getOffset()<begin || block.getEnd().getOffset()>=end))
@@ -89,19 +102,49 @@ public final class BAG2CE {
                 range.addProperty("new",HexFormat.of().formatHex(Arrays.copyOfRange(after,start,i)));
                 changes.add(range);
             }
-            if (changes.size()>0) {
+            // A packed component is always exported: the build must know it owns its stream
+            // (and validate its loader) even when only the container was edited.
+            boolean packed=c.getAsJsonObject("locator").get("kind").getAsString().equals("packed");
+            if (changes.size()>0 || packed) {
                 JsonObject out = c.deepCopy();
                 out.remove("baseline"); out.remove("project_path"); out.remove("base");
                 out.add("changes",changes); changed.add(out);
             }
         }
         edits.add("components",changed);
+        if(!persist)return edits;
         Path target = root.resolve("patches/ghidra/edits.json");
         Files.createDirectories(target.getParent());
         Path temporary = target.resolveSibling("edits.json.tmp");
         Files.writeString(temporary,JSON.toJson(edits)+"\n",StandardCharsets.UTF_8);
         Files.move(temporary,target,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);
         return edits;
+    }
+    public static String review(JsonObject m, JsonObject edits) {
+        StringBuilder text=new StringBuilder("BAG2 CE: changes since this Studio baseline\n\n");
+        text.append("This compares live Ghidra bytes, including unsaved edits, with the preserved CE base.\n");
+        text.append("It does not list older CE changes already present in that base.\n");
+        text.append("Only byte edits change the disc. Names, comments and decompiler text are analysis.\n\n");
+        long total=0; int ranges=0, components=0;
+        for(JsonElement e:edits.getAsJsonArray("components")) {
+            JsonObject c=e.getAsJsonObject();
+            if(c.getAsJsonArray("changes").isEmpty())continue;
+            components++;
+            text.append(c.get("name").getAsString()).append("\n  Disc file: ").append(c.get("file").getAsString());
+            text.append("\n  Archive mapping: ").append(c.get("locator")).append("\n");
+            long address=0;
+            for(JsonElement original:m.getAsJsonArray("components"))
+                if(original.getAsJsonObject().get("name").equals(c.get("name"))) {address=base(original.getAsJsonObject());break;}
+            for(JsonElement change:c.getAsJsonArray("changes")) {
+                JsonObject r=change.getAsJsonObject();String old=r.get("old").getAsString(), replacement=r.get("new").getAsString();
+                int offset=r.get("offset").getAsInt();total+=old.length()/2;ranges++;
+                text.append(String.format("  RAM %08X, component +0x%X, %d bytes\n",address+offset,offset,old.length()/2));
+                text.append("    Baseline: ").append(old).append("\n    Edited:   ").append(replacement).append("\n");
+            }
+            text.append("\n");
+        }
+        text.append(String.format("%d changed components; %d byte ranges; %d changed bytes.\n",components,ranges,total));
+        return text.toString();
     }
     public static void build(GhidraScript script, Path root) throws Exception {
         JsonObject m = manifest(root);
@@ -119,6 +162,6 @@ public final class BAG2CE {
             while ((line=output.readLine())!=null) script.println(line);
         }
         if (process.waitFor()!=0) throw new IOException("Candidate build failed. See the Ghidra console.");
-        script.println("Candidate built. Cold-boot it in DuckStation before publishing. No memory card was replaced.");
+        script.println("Latest candidate built. Cold-boot it in DuckStation and leave candidate mounted. No memory card was replaced.");
     }
 }

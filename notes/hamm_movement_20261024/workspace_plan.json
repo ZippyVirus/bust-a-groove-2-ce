@@ -1,0 +1,18 @@
+{
+  "Main Executable": [
+    {
+      "address": "8002A858",
+      "old": "c8ffbd273400bfaf",
+      "new": "8db6000800000000",
+      "disassemble": true,
+      "reason": "Shared BAG1 anchor and distance-clamp policy"
+    },
+    {
+      "address": "8002DA34",
+      "old": "2400231500152315b400231590002315d8002315901523154815231500002315241523156c15231548002315",
+      "new": "f4f7a890f6f7a990030000150200292d0400201100000000c8ffbd2718aa00083400bfaf0800e00300000000",
+      "disassemble": true,
+      "reason": "Shared BAG1 anchor and distance-clamp policy"
+    }
+  ]
+}

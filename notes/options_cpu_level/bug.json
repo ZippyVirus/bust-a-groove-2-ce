@@ -1,0 +1,3698 @@
+{
+ "levels": "5014",
+ "char": 20,
+ "events": [
+  {
+   "pc": "0x800359A0",
+   "ra": "0x80035920",
+   "a0": "0x000000BE",
+   "a1": "0xFFFFFFFF",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 5,
+   "clock": 8705,
+   "track": 8
+  },
+  {
+   "pc": "0x80035858",
+   "ra": "0x80035848",
+   "a0": "0x00000000",
+   "a1": "0x1F801110",
+   "s3": "0x00000000",
+   "flag": 0,
+   "step": 6,
+   "clock": 48,
+   "track": 28
+  },
+  {
+   "pc": "0x80099228",
+   "ra": "0x80099228",
+   "a0": "0x00000050",
+   "a1": "0x80090000",
+   "s3": "0x80060000",
+   "flag": 2,
+   "step": 7,
+   "clock": 878,
+   "track": 28
+  },
+  {
+   "pc": "0x800359A0",
+   "ra": "0x80035920",
+   "a0": "0x000000A0",
+   "a1": "0xFFFFFFFF",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 7,
+   "clock": 0,
+   "track": -1
+  },
+  {
+   "pc": "0x800359A0",
+   "ra": "0x80035920",
+   "a0": "0x000000A0",
+   "a1": "0xFFFFFFFF",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 0,
+   "clock": 0,
+   "track": -1
+  },
+  {
+   "pc": "0x80035720",
+   "ra": "0x80035708",
+   "a0": "0x80090000",
+   "a1": "0xFFFFFFFF",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 0,
+   "clock": 0,
+   "track": -1
+  },
+  {
+   "pc": "0x80035858",
+   "ra": "0x80035848",
+   "a0": "0x00000000",
+   "a1": "0x1F801110",
+   "s3": "0x00000000",
+   "flag": 0,
+   "step": 2,
+   "clock": 524,
+   "track": -1
+  },
+  {
+   "pc": "0x800359A0",
+   "ra": "0x80035920",
+   "a0": "0x000000A5",
+   "a1": "0xFFFFFFFF",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 5,
+   "clock": 0,
+   "track": -1
+  },
+  {
+   "pc": "0x80035858",
+   "ra": "0x80035848",
+   "a0": "0x00000000",
+   "a1": "0x1F801110",
+   "s3": "0x00000000",
+   "flag": 0,
+   "step": 5,
+   "clock": 67,
+   "track": -1
+  },
+  {
+   "pc": "0x80099228",
+   "ra": "0x80099228",
+   "a0": "0x00000050",
+   "a1": "0x80090000",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 7,
+   "clock": 865,
+   "track": 28
+  },
+  {
+   "pc": "0x800359A0",
+   "ra": "0x80035920",
+   "a0": "0x000000A0",
+   "a1": "0xFFFFFFFF",
+   "s3": "0x80060000",
+   "flag": 2,
+   "step": 7,
+   "clock": 1034,
+   "track": 28
+  },
+  {
+   "pc": "0x800359A0",
+   "ra": "0x80035920",
+   "a0": "0x000000A0",
+   "a1": "0xFFFFFFFF",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 0,
+   "clock": 0,
+   "track": -1
+  },
+  {
+   "pc": "0x80035720",
+   "ra": "0x80035708",
+   "a0": "0x80090000",
+   "a1": "0xFFFFFFFF",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 0,
+   "clock": 0,
+   "track": -1
+  },
+  {
+   "pc": "0x80035858",
+   "ra": "0x80035848",
+   "a0": "0x00000000",
+   "a1": "0x1F801110",
+   "s3": "0x00000000",
+   "flag": 0,
+   "step": 2,
+   "clock": 527,
+   "track": -1
+  },
+  {
+   "pc": "0x800359A0",
+   "ra": "0x80035920",
+   "a0": "0x000000AA",
+   "a1": "0xFFFFFFFF",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 5,
+   "clock": 9194,
+   "track": 4
+  },
+  {
+   "pc": "0x800359A0",
+   "ra": "0x80035920",
+   "a0": "0x000000AA",
+   "a1": "0xFFFFFFFF",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 0,
+   "clock": 0,
+   "track": -1
+  },
+  {
+   "pc": "0x80035720",
+   "ra": "0x80035708",
+   "a0": "0x80090000",
+   "a1": "0xFFFFFFFF",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 0,
+   "clock": 0,
+   "track": -1
+  },
+  {
+   "pc": "0x80035858",
+   "ra": "0x80035848",
+   "a0": "0x00000000",
+   "a1": "0x1F801110",
+   "s3": "0x00000000",
+   "flag": 0,
+   "step": 2,
+   "clock": 520,
+   "track": -1
+  }
+ ],
+ "samples": [
+  {
+   "state": 15,
+   "phase": 0,
+   "step": 2,
+   "sub": 1,
+   "elapsed": 22322.3319158,
+   "game_type": 1,
+   "clock": 133,
+   "track": -1,
+   "beat": 0,
+   "judge_beat": 0,
+   "total": 0,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 0,
+   "step": 2,
+   "sub": 1,
+   "elapsed": 22324.4163634,
+   "game_type": 1,
+   "clock": 0,
+   "track": 8,
+   "beat": 0,
+   "judge_beat": 0,
+   "total": 0,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "sub": 29,
+   "elapsed": 22326.496125,
+   "game_type": 1,
+   "clock": 347,
+   "track": 8,
+   "beat": 12,
+   "judge_beat": 12,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "sub": 29,
+   "elapsed": 22328.5469167,
+   "game_type": 1,
+   "clock": 715,
+   "track": 8,
+   "beat": 25,
+   "judge_beat": 25,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22330.6087017,
+   "game_type": 1,
+   "clock": 1085,
+   "track": 8,
+   "beat": 37,
+   "judge_beat": 37,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    330,
+    300
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22332.6876152,
+   "game_type": 1,
+   "clock": 1458,
+   "track": 8,
+   "beat": 50,
+   "judge_beat": 50,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    1920,
+    600
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22334.7659508,
+   "game_type": 1,
+   "clock": 1831,
+   "track": 8,
+   "beat": 63,
+   "judge_beat": 63,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    2550,
+    900
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22336.8050267,
+   "game_type": 1,
+   "clock": 2197,
+   "track": 8,
+   "beat": 75,
+   "judge_beat": 76,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    4780,
+    200
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22338.911658,
+   "game_type": 1,
+   "clock": 2575,
+   "track": 8,
+   "beat": 88,
+   "judge_beat": 88,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    5500,
+    830
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22340.9682793,
+   "game_type": 1,
+   "clock": 2944,
+   "track": 8,
+   "beat": 101,
+   "judge_beat": 101,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    7140,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22343.0408412,
+   "game_type": 1,
+   "clock": 3316,
+   "track": 8,
+   "beat": 114,
+   "judge_beat": 114,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    9150,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22345.0585864,
+   "game_type": 1,
+   "clock": 3678,
+   "track": 8,
+   "beat": 126,
+   "judge_beat": 126,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    11250,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22347.1203218,
+   "game_type": 1,
+   "clock": 4048,
+   "track": 8,
+   "beat": 139,
+   "judge_beat": 139,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    12780,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22349.1763617,
+   "game_type": 1,
+   "clock": 4417,
+   "track": 8,
+   "beat": 152,
+   "judge_beat": 152,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    12780,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22351.2375863,
+   "game_type": 1,
+   "clock": 4787,
+   "track": 8,
+   "beat": 164,
+   "judge_beat": 164,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    14370,
+    1890
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22353.3445076,
+   "game_type": 1,
+   "clock": 5165,
+   "track": 8,
+   "beat": 177,
+   "judge_beat": 177,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    16470,
+    2520
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22355.3562638,
+   "game_type": 1,
+   "clock": 5526,
+   "track": 8,
+   "beat": 190,
+   "judge_beat": 190,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    16890,
+    3180
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22357.4569994,
+   "game_type": 1,
+   "clock": 5903,
+   "track": 8,
+   "beat": 202,
+   "judge_beat": 203,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    16890,
+    5160
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22359.4798577,
+   "game_type": 1,
+   "clock": 6266,
+   "track": 8,
+   "beat": 215,
+   "judge_beat": 215,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    18300,
+    5160
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22361.5133828,
+   "game_type": 1,
+   "clock": 6631,
+   "track": 8,
+   "beat": 227,
+   "judge_beat": 228,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    19920,
+    5850
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22363.5814675,
+   "game_type": 1,
+   "clock": 7002,
+   "track": 8,
+   "beat": 240,
+   "judge_beat": 240,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    21990,
+    6180
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22365.6322852,
+   "game_type": 1,
+   "clock": 7370,
+   "track": 8,
+   "beat": 253,
+   "judge_beat": 253,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    20990,
+    7870
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22367.6938628,
+   "game_type": 1,
+   "clock": 7740,
+   "track": 8,
+   "beat": 265,
+   "judge_beat": 266,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    22400,
+    8590
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22369.7278578,
+   "game_type": 1,
+   "clock": 8105,
+   "track": 8,
+   "beat": 278,
+   "judge_beat": 278,
+   "total": 280,
+   "winner": 0,
+   "scores": [
+    23990,
+    9310
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22372.8149206,
+   "game_type": 1,
+   "clock": 8588,
+   "track": 8,
+   "beat": 281,
+   "judge_beat": 281,
+   "total": 280,
+   "winner": 1,
+   "scores": [
+    24560,
+    9670
+   ],
+   "end_gate": {
+    "controllers": "40b712800010000400010000010000000000000000000008ffffffff000000f814fffff700000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000014fb19800010000400010000010000000000000000000008ffffffff000000f814fffff70000000008020000000000000000000000000680ffffff7fb80100000200000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1100001e1118",
+    "camera": 1,
+    "result_clips": "8c009600"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 22375.3705623,
+   "game_type": 1,
+   "clock": 142,
+   "track": 28,
+   "beat": 2,
+   "judge_beat": 2,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    24560,
+    9670
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 22377.6326614,
+   "game_type": 1,
+   "clock": 519,
+   "track": 28,
+   "beat": 17,
+   "judge_beat": 18,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    24560,
+    9670
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 4,
+   "elapsed": 22379.6394407,
+   "game_type": 1,
+   "clock": 878,
+   "track": 28,
+   "beat": 33,
+   "judge_beat": 33,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    24560,
+    9670
+   ],
+   "flag": 2,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 0,
+   "step": 0,
+   "sub": 1,
+   "elapsed": 22381.5998663,
+   "game_type": 1,
+   "clock": 0,
+   "track": -1,
+   "beat": 33,
+   "judge_beat": 33,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    24560,
+    9670
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 0,
+   "step": 2,
+   "sub": 1,
+   "elapsed": 22383.6047875,
+   "game_type": 1,
+   "clock": 343,
+   "track": -1,
+   "beat": 33,
+   "judge_beat": 33,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    24560,
+    9670
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 1,
+   "sub": 25,
+   "elapsed": 22385.6526683,
+   "game_type": 1,
+   "clock": 135,
+   "track": 2,
+   "beat": 0,
+   "judge_beat": 0,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "sub": 25,
+   "elapsed": 22387.725885,
+   "game_type": 1,
+   "clock": 507,
+   "track": 2,
+   "beat": 10,
+   "judge_beat": 10,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "sub": 25,
+   "elapsed": 22389.7824393,
+   "game_type": 1,
+   "clock": 876,
+   "track": 2,
+   "beat": 23,
+   "judge_beat": 23,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22391.8997481,
+   "game_type": 1,
+   "clock": 1256,
+   "track": 2,
+   "beat": 36,
+   "judge_beat": 36,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    330,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22393.9728694,
+   "game_type": 1,
+   "clock": 1628,
+   "track": 2,
+   "beat": 49,
+   "judge_beat": 49,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    1950,
+    960
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22396.0624095,
+   "game_type": 1,
+   "clock": 2003,
+   "track": 2,
+   "beat": 62,
+   "judge_beat": 62,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    2640,
+    2160
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22398.2243623,
+   "game_type": 1,
+   "clock": 2390,
+   "track": 2,
+   "beat": 76,
+   "judge_beat": 76,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    5310,
+    3750
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22400.2917533,
+   "game_type": 1,
+   "clock": 2762,
+   "track": 2,
+   "beat": 89,
+   "judge_beat": 89,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    6000,
+    4410
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22402.308998,
+   "game_type": 1,
+   "clock": 3124,
+   "track": 2,
+   "beat": 101,
+   "judge_beat": 101,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    6780,
+    5640
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22404.3655708,
+   "game_type": 1,
+   "clock": 3493,
+   "track": 2,
+   "beat": 114,
+   "judge_beat": 114,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    7530,
+    6720
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22406.4105773,
+   "game_type": 1,
+   "clock": 3860,
+   "track": 2,
+   "beat": 127,
+   "judge_beat": 127,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    8890,
+    5720
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22408.4837487,
+   "game_type": 1,
+   "clock": 4232,
+   "track": 2,
+   "beat": 140,
+   "judge_beat": 140,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    11140,
+    6080
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22410.528125,
+   "game_type": 1,
+   "clock": 4599,
+   "track": 2,
+   "beat": 153,
+   "judge_beat": 153,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    11890,
+    7310
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22412.5573466,
+   "game_type": 1,
+   "clock": 4963,
+   "track": 2,
+   "beat": 165,
+   "judge_beat": 165,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    12550,
+    8660
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22414.6075475,
+   "game_type": 1,
+   "clock": 5331,
+   "track": 2,
+   "beat": 178,
+   "judge_beat": 178,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    14710,
+    8660
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22416.6642061,
+   "game_type": 1,
+   "clock": 5700,
+   "track": 2,
+   "beat": 191,
+   "judge_beat": 191,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    14710,
+    10550
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22418.7312053,
+   "game_type": 1,
+   "clock": 6071,
+   "track": 2,
+   "beat": 204,
+   "judge_beat": 204,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    15460,
+    12380
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22420.7654461,
+   "game_type": 1,
+   "clock": 6436,
+   "track": 2,
+   "beat": 217,
+   "judge_beat": 217,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    16750,
+    12740
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22422.8494921,
+   "game_type": 1,
+   "clock": 6810,
+   "track": 2,
+   "beat": 230,
+   "judge_beat": 230,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    17590,
+    13490
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22424.9109401,
+   "game_type": 1,
+   "clock": 7180,
+   "track": 2,
+   "beat": 243,
+   "judge_beat": 243,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    18940,
+    14720
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22427.011909,
+   "game_type": 1,
+   "clock": 7557,
+   "track": 2,
+   "beat": 256,
+   "judge_beat": 256,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    18940,
+    16880
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22429.0408492,
+   "game_type": 1,
+   "clock": 7921,
+   "track": 2,
+   "beat": 268,
+   "judge_beat": 269,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    21250,
+    16880
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22431.0966598,
+   "game_type": 1,
+   "clock": 8290,
+   "track": 2,
+   "beat": 281,
+   "judge_beat": 281,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    23020,
+    17720
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22433.1193425,
+   "game_type": 1,
+   "clock": 8653,
+   "track": 2,
+   "beat": 294,
+   "judge_beat": 294,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    24460,
+    19100
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22435.1700006,
+   "game_type": 1,
+   "clock": 9021,
+   "track": 2,
+   "beat": 307,
+   "judge_beat": 307,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    28120,
+    20120
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22437.2598087,
+   "game_type": 1,
+   "clock": 9396,
+   "track": 2,
+   "beat": 320,
+   "judge_beat": 320,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    29500,
+    21470
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22439.7510987,
+   "game_type": 1,
+   "clock": 0,
+   "track": -1,
+   "beat": 321,
+   "judge_beat": 321,
+   "total": 320,
+   "winner": 1,
+   "scores": [
+    30520,
+    21950
+   ],
+   "end_gate": {
+    "controllers": "40b712800010000400010000010000000000000000000008ffffffff000000f80efffff700000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f000000000000000000000000000000002c391a800010000400010000010000000000000000000008ffffffff000000f80efffff70000000008020000000000000000000000000680ffffff7fb80100000200000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff0500001e0512",
+    "camera": 0,
+    "result_clips": "8f009600"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 22441.9851348,
+   "game_type": 1,
+   "clock": 214,
+   "track": 28,
+   "beat": 5,
+   "judge_beat": 5,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    30520,
+    21950
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 22444.0525975,
+   "game_type": 1,
+   "clock": 585,
+   "track": 28,
+   "beat": 20,
+   "judge_beat": 20,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    30520,
+    21950
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 5,
+   "elapsed": 22446.1388512,
+   "game_type": 1,
+   "clock": 942,
+   "track": 28,
+   "beat": 33,
+   "judge_beat": 33,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    30520,
+    21950
+   ],
+   "flag": 2,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 0,
+   "step": 1,
+   "sub": 1,
+   "elapsed": 22447.958808,
+   "game_type": 1,
+   "clock": 63,
+   "track": -1,
+   "beat": 33,
+   "judge_beat": 33,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    30520,
+    21950
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 0,
+   "step": 2,
+   "sub": 1,
+   "elapsed": 22450.0377819,
+   "game_type": 1,
+   "clock": 436,
+   "track": -1,
+   "beat": 33,
+   "judge_beat": 33,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    30520,
+    21950
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "sub": 25,
+   "elapsed": 22452.0823109,
+   "game_type": 1,
+   "clock": 221,
+   "track": 4,
+   "beat": 2,
+   "judge_beat": 3,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "sub": 25,
+   "elapsed": 22454.1053281,
+   "game_type": 1,
+   "clock": 585,
+   "track": 4,
+   "beat": 13,
+   "judge_beat": 13,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22456.1393994,
+   "game_type": 1,
+   "clock": 950,
+   "track": 4,
+   "beat": 23,
+   "judge_beat": 23,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    0,
+    300
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22458.1507876,
+   "game_type": 1,
+   "clock": 1311,
+   "track": 4,
+   "beat": 33,
+   "judge_beat": 33,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    1020,
+    1020
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22460.1900475,
+   "game_type": 1,
+   "clock": 1677,
+   "track": 4,
+   "beat": 43,
+   "judge_beat": 43,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    1920,
+    1680
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22462.2472802,
+   "game_type": 1,
+   "clock": 2046,
+   "track": 4,
+   "beat": 53,
+   "judge_beat": 53,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    2850,
+    2430
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22464.2753601,
+   "game_type": 1,
+   "clock": 2410,
+   "track": 4,
+   "beat": 63,
+   "judge_beat": 63,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    2850,
+    3030
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22466.3038978,
+   "game_type": 1,
+   "clock": 2774,
+   "track": 4,
+   "beat": 74,
+   "judge_beat": 74,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    3450,
+    3660
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22468.3600439,
+   "game_type": 1,
+   "clock": 3143,
+   "track": 4,
+   "beat": 84,
+   "judge_beat": 84,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    3750,
+    5010
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22470.3826814,
+   "game_type": 1,
+   "clock": 3506,
+   "track": 4,
+   "beat": 94,
+   "judge_beat": 94,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    4050,
+    5340
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22472.4162922,
+   "game_type": 1,
+   "clock": 3871,
+   "track": 4,
+   "beat": 104,
+   "judge_beat": 104,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    4740,
+    6390
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22474.4784793,
+   "game_type": 1,
+   "clock": 4241,
+   "track": 4,
+   "beat": 114,
+   "judge_beat": 115,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    5490,
+    6780
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22476.5010169,
+   "game_type": 1,
+   "clock": 4604,
+   "track": 4,
+   "beat": 124,
+   "judge_beat": 125,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    7440,
+    6780
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22478.5630576,
+   "game_type": 1,
+   "clock": 4974,
+   "track": 4,
+   "beat": 135,
+   "judge_beat": 135,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    8130,
+    7380
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22480.591848,
+   "game_type": 1,
+   "clock": 5338,
+   "track": 4,
+   "beat": 145,
+   "judge_beat": 145,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    8130,
+    8670
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22482.6360424,
+   "game_type": 1,
+   "clock": 5705,
+   "track": 4,
+   "beat": 155,
+   "judge_beat": 155,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    8850,
+    9420
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22484.658787,
+   "game_type": 1,
+   "clock": 6068,
+   "track": 4,
+   "beat": 165,
+   "judge_beat": 165,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    10170,
+    10230
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22486.7211494,
+   "game_type": 1,
+   "clock": 6438,
+   "track": 4,
+   "beat": 176,
+   "judge_beat": 176,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    11970,
+    10620
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22488.7497421,
+   "game_type": 1,
+   "clock": 6802,
+   "track": 4,
+   "beat": 186,
+   "judge_beat": 186,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    12330,
+    11400
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22490.7672113,
+   "game_type": 1,
+   "clock": 7164,
+   "track": 4,
+   "beat": 196,
+   "judge_beat": 196,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    12690,
+    12210
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22492.8288037,
+   "game_type": 1,
+   "clock": 7534,
+   "track": 4,
+   "beat": 206,
+   "judge_beat": 206,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    13530,
+    13020
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22494.8846618,
+   "game_type": 1,
+   "clock": 7903,
+   "track": 4,
+   "beat": 216,
+   "judge_beat": 217,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    15450,
+    13020
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22496.9463576,
+   "game_type": 1,
+   "clock": 8273,
+   "track": 4,
+   "beat": 227,
+   "judge_beat": 227,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    17040,
+    13020
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 22498.9690953,
+   "game_type": 1,
+   "clock": 8636,
+   "track": 4,
+   "beat": 237,
+   "judge_beat": 237,
+   "total": 240,
+   "winner": 0,
+   "scores": [
+    17040,
+    13740
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22501.4215177,
+   "game_type": 1,
+   "clock": 9076,
+   "track": 4,
+   "beat": 241,
+   "judge_beat": 241,
+   "total": 240,
+   "winner": 1,
+   "scores": [
+    17040,
+    13740
+   ],
+   "end_gate": {
+    "controllers": "40b71280000a000400010000010000000000000000000008ffffffff000000f88cfffff700000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000020661a800010000400010000010000000000000000000008ffffffff000000f88cfffff70000000008020000000000000000000000000680ffffff7fb80100000200000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff0500001e0512",
+    "camera": 1,
+    "result_clips": "8f009600"
+   },
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 0,
+   "step": 2,
+   "sub": 1,
+   "elapsed": 22503.5829855,
+   "game_type": 1,
+   "clock": 62,
+   "track": -1,
+   "beat": 241,
+   "judge_beat": 241,
+   "total": 240,
+   "winner": 1,
+   "scores": [
+    17040,
+    13740
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 0,
+   "step": 2,
+   "sub": 1,
+   "elapsed": 22505.6338589,
+   "game_type": 1,
+   "clock": 430,
+   "track": -1,
+   "beat": 241,
+   "judge_beat": 241,
+   "total": 240,
+   "winner": 1,
+   "scores": [
+    17040,
+    13740
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 1,
+   "sub": 29,
+   "elapsed": 22507.6116605,
+   "game_type": 1,
+   "clock": 219,
+   "track": 9,
+   "beat": 0,
+   "judge_beat": 0,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "sub": 29,
+   "elapsed": 22509.6850541,
+   "game_type": 1,
+   "clock": 591,
+   "track": 9,
+   "beat": 3,
+   "judge_beat": 3,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22511.7413552,
+   "game_type": 1,
+   "clock": 960,
+   "track": 9,
+   "beat": 17,
+   "judge_beat": 17,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22513.786451,
+   "game_type": 1,
+   "clock": 1327,
+   "track": 9,
+   "beat": 30,
+   "judge_beat": 30,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    630,
+    960
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22515.8147706,
+   "game_type": 1,
+   "clock": 1691,
+   "track": 9,
+   "beat": 43,
+   "judge_beat": 43,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    1350,
+    2190
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22517.8599284,
+   "game_type": 1,
+   "clock": 2058,
+   "track": 9,
+   "beat": 56,
+   "judge_beat": 57,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    4630,
+    1490
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22519.8886359,
+   "game_type": 1,
+   "clock": 2422,
+   "track": 9,
+   "beat": 70,
+   "judge_beat": 70,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    5680,
+    2120
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22521.9776347,
+   "game_type": 1,
+   "clock": 2797,
+   "track": 9,
+   "beat": 83,
+   "judge_beat": 83,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    6430,
+    3680
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22524.0732783,
+   "game_type": 1,
+   "clock": 3173,
+   "track": 9,
+   "beat": 97,
+   "judge_beat": 97,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    8260,
+    3680
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22526.2354621,
+   "game_type": 1,
+   "clock": 3561,
+   "track": 9,
+   "beat": 111,
+   "judge_beat": 111,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    8260,
+    5570
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22528.3706385,
+   "game_type": 1,
+   "clock": 3944,
+   "track": 9,
+   "beat": 125,
+   "judge_beat": 125,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    9150,
+    6390
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22530.5149381,
+   "game_type": 1,
+   "clock": 4329,
+   "track": 9,
+   "beat": 138,
+   "judge_beat": 139,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    10290,
+    7110
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22532.6157438,
+   "game_type": 1,
+   "clock": 4706,
+   "track": 9,
+   "beat": 152,
+   "judge_beat": 152,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    13140,
+    7920
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22534.6669306,
+   "game_type": 1,
+   "clock": 5074,
+   "track": 9,
+   "beat": 166,
+   "judge_beat": 166,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    13830,
+    8580
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22536.7616711,
+   "game_type": 1,
+   "clock": 5450,
+   "track": 9,
+   "beat": 179,
+   "judge_beat": 179,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    13830,
+    10620
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22538.8685614,
+   "game_type": 1,
+   "clock": 5828,
+   "track": 9,
+   "beat": 193,
+   "judge_beat": 193,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    15180,
+    11250
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22540.9524457,
+   "game_type": 1,
+   "clock": 6202,
+   "track": 9,
+   "beat": 206,
+   "judge_beat": 207,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    16590,
+    11880
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22542.9860756,
+   "game_type": 1,
+   "clock": 6567,
+   "track": 9,
+   "beat": 220,
+   "judge_beat": 220,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    16780,
+    12440
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22545.0595714,
+   "game_type": 1,
+   "clock": 6939,
+   "track": 9,
+   "beat": 233,
+   "judge_beat": 233,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    18010,
+    13580
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22547.1376814,
+   "game_type": 1,
+   "clock": 7312,
+   "track": 9,
+   "beat": 247,
+   "judge_beat": 247,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    19390,
+    16070
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 29,
+   "elapsed": 22549.294228,
+   "game_type": 1,
+   "clock": 7699,
+   "track": 9,
+   "beat": 261,
+   "judge_beat": 261,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    23290,
+    16910
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 4,
+   "sub": 1,
+   "elapsed": 22551.3393337,
+   "game_type": 1,
+   "clock": 8066,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 0,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800010000400010400010000000000aa0900009208ffffffff6f0000001900000040000000f8fdffff000000000000000000000680b8010000b80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e719800010000400010400010000000000d50700000008ffffffff6f000000190000003b00000008020000000000000000000000000680b8010000b80100000000000000000000370000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0f00001e0f0100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 2,
+    "result_clips": "8f009600"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22554.012863,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22556.6544323,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22559.3072317,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22561.9479087,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22564.6283649,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22567.2590795,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22569.9336614,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22572.5972655,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22575.3112313,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22577.9916733,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22580.6886274,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22583.430081,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22586.1939408,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22588.9305004,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22591.6501033,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22594.374746,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22597.0271003,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22599.7295416,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22602.4551516,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22605.1464767,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22607.8488681,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22610.5516482,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22613.2489674,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22615.99569,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22618.6877894,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22621.4065171,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22624.1372777,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22626.8455882,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22614.6085093,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22615.2993805,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22615.99569,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22616.6703061,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22617.3502225,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22618.0184008,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22618.6877894,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22619.3673312,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22620.0694396,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22620.7381594,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22621.4065171,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22622.0810364,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22622.766499,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22623.4628716,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22624.1372777,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22624.8116249,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22625.4915339,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22626.1545666,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22626.8455882,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 22627.5419586,
+   "game_type": 1,
+   "clock": 8198,
+   "track": 9,
+   "beat": 273,
+   "judge_beat": 273,
+   "total": 272,
+   "winner": 1,
+   "scores": [
+    24160,
+    18230
+   ],
+   "end_gate": {
+    "controllers": "40b712800005000400010000010000000000000000000008ffffffff000000f8000000f800000000f8fdffff000000000000000000000680ffffff7fb80100000100000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f0000000000000000000000000000000094e71980c00d000240000000010000000000000000000008ffffffff000000f8a4fffff70000000008020000000000000000000000000680ffffff7fb80100000000000000000000370000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff1400001e1419",
+    "camera": 1,
+    "result_clips": "90009700"
+   },
+   "flag": 0,
+   "fever": 1
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+[
+  {
+    "source": "Main Executable",
+    "lui": "0x8003fa1c",
+    "hi": "0x80060000",
+    "flags": [],
+    "consumers": [
+      [
+        "Main Executable",
+        "0x8003fa20",
+        "mem",
+        "0x8005fb90"
+      ],
+      [
+        "Main Executable",
+        "0x8003fa28",
+        "mem",
+        "0x8005fb58"
+      ],
+      [
+        "Main Executable",
+        "0x8003fa34",
+        "mem",
+        "0x8005fb90"
+      ],
+      [
+        "Main Executable",
+        "0x8003fa3c",
+        "mem",
+        "0x8005fb58"
+      ],
+      [
+        "Main Executable",
+        "0x8003fa40",
+        "mem",
+        "0x8005fb94"
+      ],
+      [
+        "Main Executable",
+        "0x8003fa44",
+        "mem",
+        "0x8005fb59"
+      ],
+      [
+        "Main Executable",
+        "0x8003fa50",
+        "mem",
+        "0x8005fb94"
+      ],
+      [
+        "Main Executable",
+        "0x8003fa58",
+        "mem",
+        "0x8005fb59"
+      ],
+      [
+        "Main Executable",
+        "0x8003fa60",
+        "mem",
+        "0x8005fb90"
+      ],
+      [
+        "Select Extension",
+        "0x800a2134",
+        "mem",
+        "0x8005fb90"
+      ],
+      [
+        "Select Extension",
+        "0x800a2138",
+        "mem",
+        "0x8005fb58"
+      ],
+      [
+        "Select Extension",
+        "0x800a213c",
+        "mem",
+        "0x8005fb94"
+      ],
+      [
+        "Select Extension",
+        "0x800a2150",
+        "mem",
+        "0x8005fb94"
+      ],
+      [
+        "Select Extension",
+        "0x800a2154",
+        "mem",
+        "0x8005fb59"
+      ],
+      [
+        "CE Options Menus",
+        "0x800a2124",
+        "mem",
+        "0x8006000e"
+      ],
+      [
+        "CE Options Menus",
+        "0x800a212c",
+        "mem",
+        "0x8006000f"
+      ],
+      [
+        "CE Options Menus",
+        "0x800a2130",
+        "mem",
+        "0x80060014"
+      ],
+      [
+        "CE Options Menus",
+        "0x800a2138",
+        "mem",
+        "0x80060016"
+      ]
+    ]
+  }
+]

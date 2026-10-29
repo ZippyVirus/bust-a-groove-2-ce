@@ -1,0 +1,182 @@
+Let me analyze this MIPS function step by step.
+
+First, let me decode the instructions:
+
+```
+80023D90  addiu   sp, sp, -0x20        # sp -= 0x20
+80023D94  sw      s1, 0x14(sp)         # save s1
+80023D98  move    s1, a0               # s1 = a0 (save argument)
+80023D9C  sw      s0, 0x10(sp)         # save s0
+80023DA0  addiu   s0, zero, 0x1        # s0 = 1 (counter)
+80023DA4  sw      ra, 0x18(sp)         # save ra
+80023DA8  jal     0x80023814           # call FUN_80023814
+80023DAC  move    a0, s1               #   delay slot: a0 = s1 (pass original arg)
+80023DB0  move    v1, v0               # v1 = v0 (save return value)
+80023DB4  sltiu   v0, v1, 0x3          # v0 = (v1 < 3) ? 1 : 0  (unsigned)
+80023DB8  bnez    v0, 0x80023dd4       # if v1 >= 3, jump to exit
+80023DBC  move    v0, v1               #   delay slot: v0 = v1
+80023DC0  move    v0, s0               # v0 = s0 (counter)
+80023DC4  slti    v0, v0, 0x6          # v0 = (s0 < 6) ? 1 : 0  (signed)
+80023DC8  bnez    v0, 0x80023da8       # if s0 < 6, loop back to call
+80023DCC  addiu   s0, s0, 0x1          #   delay slot: s0++
+80023DD0  move    v0, v1               # v0 = v1 (return the value from FUN_80023814)
+80023DD4  lw      ra, 0x18(sp)         # restore ra
+80023DD8  lw      s1, 0x14(sp)         # restore s1
+80023DDC  lw      s0, 0x10(sp)         # restore s0
+80023DE0  jr      ra                   # return
+80023DE4  addiu   sp, sp, 0x20         #   delay slot: sp += 0x20
+```
+
+Now let me trace the logic:
+
+1. Save registers, set up frame.
+2. `s1 = a0` (the argument)
+3. `s0 = 1` (counter starts at 1)
+4. Loop:
+   - Call `FUN_80023814(a0)` where a0 = s1 (original argument)
+   - `v1 = v0` (save return value)
+   - Check if `v1 >= 3` (unsigned comparison: `sltiu v0, v1, 0x3` sets v0=1 if v1 < 3, so bnez jumps if v1 < 3... wait, let me re-read)
+
+Wait, let me re-read:
+- `sltiu v0, v1, 0x3` → v0 = 1 if v1 < 3 (unsigned), else 0
+- `bnez v0, 0x80023dd4` → if v0 != 0 (i.e., v1 < 3), jump to exit
+
+So if v1 < 3, we exit. If v1 >= 3, we continue.
+
+Wait, that doesn't make sense with the loop. Let me re-read.
+
+Actually wait: `sltiu v0, v1, 0x3` means v0 = (v1 < 3) ? 1 : 0. Then `bnez v0, 0x80023dd4` means if v1 < 3, jump to exit (0x80023DD4).
+
+So the loop continues while v1 >= 3.
+
+Then in the loop body (when v1 >= 3):
+- `move v0, v1` (delay slot of bnez - this executes regardless)
+- `move v0, s0` → v0 = s0
+- `slti v0, v0, 0x6` → v0 = (s0 < 6) ? 1 : 0 (signed)
+- `bnez v0, 0x80023da8` → if s0 < 6, jump back to the call
+- `addiu s0, s0, 0x1` (delay slot) → s0++
+- `move v0, v1` → v0 = v1
+
+So the loop:
+- Calls FUN_80023814(arg)
+- If return value < 3: exit, return... wait, what does it return?
+
+Let me trace v0 on each path:
+
+**Path 1: v1 < 3 (first exit)**
+- `sltiu v0, v1, 0x3` → v0 = 1
+- `bnez v0, 0x80023dd4` → taken
+- Delay slot: `move v0, v1` → v0 = v1
+- At 0x80023DD4: restore and return v0 = v1
+
+**Path 2: v1 >= 3, s0 < 6 (loop continues)**
+- `sltiu v0, v1, 0x3` → v0 = 0
+- `bnez v0, 0x80023dd4` → not taken
+- Delay slot: `move v0, v1` → v0 = v1
+- `move v0, s0` → v0 = s0
+- `slti v0, v0, 0x6` → v0 = (s0 < 6) ? 1 : 0
+- `bnez v0, 0x80023da8` → taken (goes back to call)
+- Delay slot: `addiu s0, s0, 0x1` → s0++
+- Back at 0x80023DA8: call again
+
+**Path 3: v1 >= 3, s0 >= 6 (second exit)**
+- `sltiu v0, v1, 0x3` → v0 = 0
+- `bnez v0, 0x80023dd4` → not taken
+- Delay slot: `move v0, v1` → v0 = v1
+- `move v0, s0` → v0 = s0
+- `slti v0, v0, 0x6` → v0 = 0 (s0 >= 6)
+- `bnez v0, 0x80023da8` → not taken
+- Delay slot: `addiu s0, s0, 0x1` → s0++ (but this is wasted)
+- `move v0, v1` → v0 = v1
+- Fall through to 0x80023DD4: restore and return v0 = v1
+
+So in ALL cases, the function returns v1, which is the return value of FUN_80023814(arg).
+
+The loop logic:
+- Start with counter s0 = 1
+- Call FUN_80023814(arg)
+- If result < 3: return result immediately
+- If result >= 3 and counter < 6: increment counter, call again
+- If result >= 3 and counter >= 6: return result
+
+Wait, let me re-check. The counter starts at 1. The check is `s0 < 6`. So:
+- s0 = 1: call, if result >= 3, check 1 < 6 → yes, s0 becomes 2, call again
+- s0 = 2: call, if result >= 3, check 2 < 6 → yes, s0 becomes 3, call again
+- s0 = 3: call, if result >= 3, check 3 < 6 → yes, s0 becomes 4, call again
+- s0 = 4: call, if result >= 3, check 4 < 6 → yes, s0 becomes 5, call again
+- s0 = 5: call, if result >= 3, check 5 < 6 → yes, s0 becomes 6, call again
+- s0 = 6: call, if result >= 3, check 6 < 6 → no, return result
+
+So the function calls FUN_80023814 up to 6 times (counter goes from 1 to 6), but stops early if the return value is less than 3.
+
+Actually wait - the counter is incremented in the delay slot of the bnez. Let me re-check:
+
+When `bnez v0, 0x80023da8` is taken (s0 < 6):
+- The delay slot `addiu s0, s0, 0x1` executes
+- Then we jump to 0x80023DA8
+
+So the sequence is:
+1. s0 = 1, call FUN_80023814
+2. If result < 3: return
+3. If result >= 3: check s0(1) < 6 → yes, s0 becomes 2, call FUN_80023814
+4. If result < 3: return
+5. If result >= 3: check s0(2) < 6 → yes, s0 becomes 3, call FUN_80023814
+...
+6. s0 = 6, call FUN_80023814
+7. If result < 3: return
+8. If result >= 3: check s0(6) < 6 → no, return result
+
+So it calls FUN_80023814 up to 6 times total, stopping early if the return value drops below 3.
+
+The function always returns the return value of the last call to FUN_80023814.
+
+Now let me think about what this might be. The function:
+- Takes one argument (a0)
+- Calls FUN_80023814 with that argument repeatedly (up to 6 times)
+- Stops if the return value is < 3
+- Returns the last return value
+
+The "3" threshold and "6" max retries suggest this might be a retry mechanism. In PS1 games, a return value of 0 often means "not ready" or "no data", and values >= 3 might mean "data available" or a state code.
+
+Actually, looking at this more carefully - the return value < 3 means "stop retrying" and >= 3 means "keep trying". This could be:
+- A polling function that waits for some hardware state
+- A retry mechanism for CD reads or DMA transfers
+- A state machine query
+
+The fact that it returns the last value (not a boolean) suggests the caller needs to know the specific state.
+
+Let me write the C pseudocode:
+
+```c
+int FUN_80023D90(int arg) {
+    int counter = 1;
+    int result;
+    
+    do {
+        result = FUN_80023814(arg);
+        if (result < 3) break;
+        if (counter >= 6) break;
+        counter++;
+    } while (1);
+    
+    return result;
+}
+```
+
+Wait, but the counter increment happens even when we break out via the counter >= 6 path (in the delay slot). But since we return immediately after, it doesn't matter.
+
+Let me verify: on the "counter >= 6" path:
+- `bnez v0, 0x80023da8` not taken
+- delay slot: `addiu s0, s0, 0x1` → s0 becomes 7 (wasted)
+- `move v0, v1` → v0 = v1
+- fall through to exit
+
+Yes, the increment is wasted but harmless.
+
+Now for the globals: this function doesn't touch any globals directly. It only calls FUN_80023814.
+
+Let me check if there are any notes about these addresses.
+
+The function at 0x80023814 is called. Let me think about what it might be. Without additional context, I'll call it FUN_80023814.
+
+Let me format my answer properly.

@@ -1,0 +1,254 @@
+[
+  {
+    "p1": 16,
+    "p2": 17,
+    "stage": 13,
+    "alternate": false,
+    "packed": "1011",
+    "sample": {
+      "state": 15,
+      "phase": 1,
+      "step": 3,
+      "sub": 36,
+      "elapsed": 507210.2802057,
+      "game_type": 1,
+      "clock": 786,
+      "track": 29,
+      "beat": 6,
+      "judge_beat": 6,
+      "total": 264,
+      "winner": 0,
+      "scores": [
+        0,
+        300
+      ]
+    },
+    "actors": [
+      {
+        "slot": 0,
+        "pointer": "0x801312d0",
+        "id": 16,
+        "side": 0,
+        "costume": 0,
+        "current": [
+          132,
+          132,
+          132
+        ],
+        "base": [
+          132,
+          132,
+          132
+        ],
+        "anchor": [
+          -672,
+          -236,
+          -2
+        ],
+        "spawn": [
+          -784,
+          -236,
+          0
+        ],
+        "clip": 0
+      },
+      {
+        "slot": 2,
+        "pointer": "0x801aa7a4",
+        "id": 17,
+        "side": 1,
+        "costume": 0,
+        "current": [
+          152,
+          152,
+          152
+        ],
+        "base": [
+          152,
+          152,
+          152
+        ],
+        "anchor": [
+          768,
+          -144,
+          68
+        ],
+        "spawn": [
+          784,
+          -144,
+          0
+        ],
+        "clip": 6
+      }
+    ],
+    "scale_assertions": "passed"
+  },
+  {
+    "p1": 16,
+    "p2": 17,
+    "stage": 14,
+    "alternate": false,
+    "packed": "1011",
+    "sample": {
+      "state": 15,
+      "phase": 1,
+      "step": 3,
+      "sub": 36,
+      "elapsed": 507236.8368015,
+      "game_type": 1,
+      "clock": 770,
+      "track": 27,
+      "beat": 8,
+      "judge_beat": 8,
+      "total": 192,
+      "winner": 0,
+      "scores": [
+        0,
+        630
+      ]
+    },
+    "actors": [
+      {
+        "slot": 0,
+        "pointer": "0x801312d0",
+        "id": 16,
+        "side": 0,
+        "costume": 0,
+        "current": [
+          132,
+          132,
+          132
+        ],
+        "base": [
+          132,
+          132,
+          132
+        ],
+        "anchor": [
+          -627,
+          -236,
+          9
+        ],
+        "spawn": [
+          -784,
+          -236,
+          0
+        ],
+        "clip": 0
+      },
+      {
+        "slot": 2,
+        "pointer": "0x801aa7a4",
+        "id": 17,
+        "side": 1,
+        "costume": 0,
+        "current": [
+          152,
+          152,
+          152
+        ],
+        "base": [
+          152,
+          152,
+          152
+        ],
+        "anchor": [
+          455,
+          -144,
+          19
+        ],
+        "spawn": [
+          784,
+          -144,
+          0
+        ],
+        "clip": 11
+      }
+    ],
+    "scale_assertions": "passed"
+  },
+  {
+    "p1": 16,
+    "p2": 17,
+    "stage": 0,
+    "alternate": false,
+    "packed": "1011",
+    "sample": {
+      "state": 15,
+      "phase": 1,
+      "step": 2,
+      "sub": 25,
+      "elapsed": 507262.7075894,
+      "game_type": 1,
+      "clock": 778,
+      "track": 0,
+      "beat": 24,
+      "judge_beat": 24,
+      "total": 280,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "actors": [
+      {
+        "slot": 0,
+        "pointer": "0x801312d0",
+        "id": 16,
+        "side": 0,
+        "costume": 0,
+        "current": [
+          85,
+          85,
+          85
+        ],
+        "base": [
+          85,
+          85,
+          85
+        ],
+        "anchor": [
+          -432,
+          -236,
+          -79
+        ],
+        "spawn": [
+          -520,
+          -236,
+          0
+        ],
+        "clip": 73
+      },
+      {
+        "slot": 2,
+        "pointer": "0x801aa7a4",
+        "id": 17,
+        "side": 1,
+        "costume": 0,
+        "current": [
+          98,
+          98,
+          98
+        ],
+        "base": [
+          98,
+          98,
+          98
+        ],
+        "anchor": [
+          513,
+          -144,
+          -18
+        ],
+        "spawn": [
+          520,
+          -144,
+          0
+        ],
+        "clip": 73
+      }
+    ],
+    "scale_assertions": "passed"
+  }
+]

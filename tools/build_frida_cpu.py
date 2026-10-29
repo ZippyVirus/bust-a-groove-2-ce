@@ -17,7 +17,7 @@ Design (static analysis, see report):
 
 Code space: 0x800187B0-0x80018998 (488 B dead exe function; proven unreferenced below). Uses FREE..+0x60.
 
-Run:  python tools/build_frida_cpu.py [--pool regular|secret]   (ce_build.py --experiment frida runs it)
+Run:  python tools/build_frida_cpu.py [--pool regular|secret]   (ce_build.py --experiment community runs it)
 Writes patches/experimental/frida_cpu/frida_cpu_exe.patch and frida_cpu_bin.patch, applies them in memory on top of
 patches/*.patch + experimental/frida + experimental/frida_select (BUST2.BIN = generated frida_model) to check the
 guards, and prints listings.

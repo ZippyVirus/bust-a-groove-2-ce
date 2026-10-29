@@ -1,0 +1,13 @@
+{
+  "about": "CE-only workspace annotations. The retail context-pack byte source does not contain this allocated helper.",
+  "functions": [
+    {
+      "address": "800483AC",
+      "component": "Main Executable",
+      "name": "CE_VsPresentationMode",
+      "confidence": "Confirmed",
+      "evidence": "Live Studio decompilation and cold-boot results: notes/port_regressions_20261024/.",
+      "comment": "Confirmed: returns the real game type except VS with packed id 0 costumes 2..5, which uses native text-only loading presentation. Scene_LoadStep hooks at 80033354, 800334B8 and 800345C4. Does not modify g_GameType."
+    }
+  ]
+}

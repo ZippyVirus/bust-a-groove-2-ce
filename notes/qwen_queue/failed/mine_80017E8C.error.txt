@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\ollama\qwen_worker.py", line 390, in main
+    run_job(job, exe)
+    ~~~~~~~^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\tools\ollama\qwen_worker.py", line 278, in run_job
+    answer, final = chat(model, messages, think)
+                    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\tools\ollama\qwen_worker.py", line 211, in chat
+    raise RuntimeError(f"Ollama request failed: {last}")
+RuntimeError: Ollama request failed: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>

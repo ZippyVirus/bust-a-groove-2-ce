@@ -1,0 +1,693 @@
+Let me carefully analyze this function step by step.
+
+First, let me understand the structure:
+
+1. **Prologue**: Stack frame of 0x50 bytes, saves ra, s4, s3, s2, s1, s0.
+
+2. **Initial setup**:
+   - `lui v0, 0x8006` + `addiu v0, v0, 0xe30` → v0 = 0x80060E30 (a global array base)
+   - `sll a0, a0, 3` → a0 = a0 * 8 (index into an array of 8-byte elements)
+   - `addu a0, a0, v0` → a0 = 0x80060E30 + index*8
+   - `lw s2, 0x0(a0)` → s2 = *(0x80060E30 + index*8) — first word of the array element
+
+3. **Call to 0x80018068** (some kind of getter/random function):
+   - First call: result masked with 0x3FF, then -0x200 added → range [-0x200, 0x1FF]
+   - Stored at 0x10(sp) as halfword
+   - Second call: result stored at 0x12(sp) as halfword
+   - Third call: result stored at 0x14(sp) as halfword (but this depends on branch)
+
+Wait, let me re-read more carefully.
+
+```
+80016104  jal     0x80018068    ; call random/getter
+80016108  nop
+8001610C  andi    v0, v0, 0x3ff   ; mask to 10 bits [0, 0x3FF]
+80016110  addiu   v0, v0, -0x200  ; subtract 0x200 → [-0x200, 0x1FF]
+80016114  jal     0x80018068    ; call again
+80016118  sh      v0, 0x10(sp)  ; store first result at sp+0x10
+8001611C  addiu   a0, sp, 0x10  ; a0 = &sp[0x10]
+80016120  addiu   s0, sp, 0x18  ; s0 = &sp[0x18]
+80016124  move    a1, s0        ; a1 = &sp[0x18]
+80016128  sh      v0, 0x12(sp)  ; store second result at sp+0x12
+8001612C  jal     0x8001eef8    ; call with a0=&sp[0x10], a1=&sp[0x18]
+80016130  sh      zero, 0x14(sp) ; store 0 at sp+0x14
+```
+
+Wait, the delay slot of `jal 0x8001eef8` is `sh zero, 0x14(sp)`. So sp+0x14 is set to 0 before the call.
+
+Then:
+```
+80016134  lui     a0, 0x8009
+80016138  lw      v0, -0x5d38(a0)  ; = 0x8008A2C8
+8001613C  addiu   a1, zero, 0xb   ; a1 = 0x0B
+80016140  sh      zero, 0x10(sp)  ; clear sp+0x10
+80016144  sh      zero, 0x12(sp)  ; clear sp+0x12
+80016148  lbu     v1, 0x0(v0)     ; v1 = *(0x8008A2C8)
+8001614C  nop
+80016150  bne     v1, a1, 0x8001616c  ; if *(0x8008A2C8) != 0x0B, branch
+80016154  move    s4, a0          ; s4 = 0x80090000 (delay slot)
+80016158  jal     0x80018068      ; call random
+8001615C  nop
+80016160  andi    v0, v0, 0x1ff   ; mask to 9 bits [0, 0x1FF]
+80016164  j       0x8001617c      ; jump to store
+80016168  addiu   v0, v0, 0x1f4   ; v0 += 0x1F4 → [0x1F4, 0x3EF]
+```
+
+If branch not taken (i.e., *(0x8008A2C8) == 0x0B):
+- s4 = 0x80090000
+- Call 0x80018068, mask 0x1FF, add 0x1F4 → [0x1F4, 0x3EF]
+- Jump to 0x8001617C
+
+If branch taken (i.e., *(0x8008A2C8) != 0x0B):
+```
+8001616C  jal     0x80018068
+80016170  nop
+80016174  andi    v0, v0, 0xfff   ; mask to 12 bits [0, 0xFFF]
+80016178  addiu   v0, v0, 0x30e   ; add 0x30E → [0x30E, 0x130D]
+```
+
+Then both paths converge at:
+```
+8001617C  sh      v0, 0x14(sp)  ; store third value at sp+0x14
+```
+
+So the three halfwords at sp+0x10, sp+0x12, sp+0x14 form a 6-byte structure (3 halfwords).
+
+Wait, but sp+0x10 and sp+0x12 were cleared before the branch. Let me re-read...
+
+Actually wait. Let me re-read the flow:
+
+```
+8001612C  jal     0x8001eef8    ; call with a0=&sp[0x10], a1=&sp[0x18]
+80016130  sh      zero, 0x14(sp) ; delay slot: clear sp+0x14
+```
+
+So after the call to 0x8001eef8, sp+0x14 is 0. But sp+0x10 and sp+0x12 still have the random values stored.
+
+Then:
+```
+80016140  sh      zero, 0x10(sp)  ; clear sp+0x10
+80016144  sh      zero, 0x12(sp)  ; clear sp+0x12
+```
+
+So sp+0x10, sp+0x12, sp+0x14 are all cleared to 0 before the branch.
+
+Then depending on the branch, sp+0x14 gets a value. But sp+0x10 and sp+0x12 remain 0.
+
+Hmm, that's odd. Let me look at what happens later with these values.
+
+At 0x80016228:
+```
+80016228  lh      v1, 0x10(sp)   ; load sp+0x10 (was cleared to 0)
+80016238  lh      v1, 0x12(sp)   ; load sp+0x12 (was cleared to 0)
+80016244  lh      a0, 0x14(sp)   ; load sp+0x14 (the computed value)
+```
+
+Wait, let me re-read more carefully. The stores to sp+0x10 and sp+0x12 happen at 0x80016118 and 0x80016128, then they're cleared at 0x80016140 and 0x80016144. So they're 0 when later read.
+
+Actually wait - I need to re-read the order. Let me trace through more carefully:
+
+```
+80016104  jal     0x80018068    ; v0 = random1
+80016108  nop
+8001610C  andi    v0, v0, 0x3ff   ; v0 = random1 & 0x3FF
+80016110  addiu   v0, v0, -0x200  ; v0 = (random1 & 0x3FF) - 0x200
+80016114  jal     0x80018068    ; v0 = random2
+80016118  sh      v0, 0x10(sp)  ; sp[0x10] = random2  (delay slot of jal)
+```
+
+Wait! The `sh v0, 0x10(sp)` at 0x80016118 is in the delay slot of `jal 0x80018068` at 0x80016114. So it stores the FIRST random value (after masking and subtracting) into sp+0x10. Then the jal executes.
+
+Let me redo this:
+
+```
+80016104  jal     0x80018068    ; v0 = random1
+80016108  nop
+8001610C  andi    v0, v0, 0x3ff   ; v0 = random1 & 0x3FF
+80016110  addiu   v0, v0, -0x200  ; v0 = (random1 & 0x3FF) - 0x200  → range [-0x200, 0x1FF]
+80016114  jal     0x80018068    ; v0 = random2 (executes after delay slot)
+80016118  sh      v0, 0x10(sp)  ; DELAY SLOT: sp[0x10] = (random1 & 0x3FF) - 0x200
+```
+
+OK so sp+0x10 = (random1 & 0x3FF) - 0x200
+
+```
+8001611C  addiu   a0, sp, 0x10  ; a0 = &sp[0x10]
+80016120  addiu   s0, sp, 0x18  ; s0 = &sp[0x18]
+80016124  move    a1, s0        ; a1 = &sp[0x18]
+80016128  sh      v0, 0x12(sp)  ; sp[0x12] = random2
+8001612C  jal     0x8001eef8    ; call 0x8001eef8(a0=&sp[0x10], a1=&sp[0x18])
+80016130  sh      zero, 0x14(sp) ; DELAY SLOT: sp[0x14] = 0
+```
+
+So sp+0x12 = random2 (unmasked!). And sp+0x14 = 0.
+
+Then:
+```
+80016134  lui     a0, 0x8009
+80016138  lw      v0, -0x5d38(a0)  ; v0 = *(0x8008A2C8)
+8001613C  addiu   a1, zero, 0xb   ; a1 = 0x0B
+80016140  sh      zero, 0x10(sp)  ; sp[0x10] = 0  (overwrite!)
+80016144  sh      zero, 0x12(sp)  ; sp[0x12] = 0  (overwrite!)
+80016148  lbu     v1, 0x0(v0)     ; v1 = *(0x8008A2C8)
+8001614C  nop
+80016150  bne     v1, a1, 0x8001616c  ; if *(0x8008A2C8) != 0x0B, branch
+80016154  move    s4, a0          ; DELAY SLOT: s4 = 0x80090000
+```
+
+So sp+0x10 and sp+0x12 are cleared to 0. The values stored earlier are overwritten.
+
+If *(0x8008A2C8) == 0x0B:
+```
+80016158  jal     0x80018068    ; v0 = random3
+8001615C  nop
+80016160  andi    v0, v0, 0x1ff   ; v0 = random3 & 0x1FF
+80016164  j       0x8001617c      ; jump to store
+80016168  addiu   v0, v0, 0x1f4   ; DELAY SLOT: v0 = (random3 & 0x1FF) + 0x1F4
+```
+
+If *(0x8008A2C8) != 0x0B:
+```
+8001616C  jal     0x80018068    ; v0 = random3
+80016170  nop
+80016174  andi    v0, v0, 0xfff   ; v0 = random3 & 0xFFF
+80016178  addiu   v0, v0, 0x30e   ; v0 = (random3 & 0xFFF) + 0x30E
+```
+
+Both paths:
+```
+8001617C  sh      v0, 0x14(sp)  ; sp[0x14] = the computed value
+```
+
+So the final state of the 6-byte structure at sp+0x10:
+- sp+0x10 = 0 (halfword)
+- sp+0x12 = 0 (halfword)
+- sp+0x14 = random value (halfword)
+
+Then:
+```
+80016180  move    a0, s0        ; a0 = &sp[0x18]
+80016184  addiu   a1, sp, 0x10  ; a1 = &sp[0x10]
+80016188  jal     0x80045d7c    ; call 0x80045d7c(a0=&sp[0x18], a1=&sp[0x10])
+8001618C  move    a2, a1        ; DELAY SLOT: a2 = &sp[0x10]
+```
+
+So 0x80045d7c is called with a0=&sp[0x18], a1=&sp[0x10], a2=&sp[0x10].
+
+Then:
+```
+80016190  jal     0x80018068    ; v0 = random4
+80016194  nop
+80016198  lui     a0, 0xaaaa
+8001619C  ori     a0, a0, 0xaaab  ; a0 = 0xAAAAAAAB
+800161A0  multu   v0, a0        ; multiply random4 * 0xAAAAAAAB
+800161A4  mfhi    a0            ; a0 = HI (upper 32 bits of product)
+800161A8  srl     a0, a0, 1     ; a0 = HI >> 1
+800161AC  sll     v1, a0, 1     ; v1 = a0 << 1
+800161B0  addu    v1, v1, a0    ; v1 = a0 * 3
+800161B4  subu    v1, v0, v1    ; v1 = random4 - a0*3
+800161B8  beqz    v1, 0x800161d0  ; if v1 == 0, branch
+800161BC  addiu   v0, zero, 0x1 ; DELAY SLOT: v0 = 1
+800161C0  beq     v1, v0, 0x800161e0  ; if v1 == 1, branch
+800161C4  nop
+800161C8  j       0x800161ec      ; else jump
+800161CC  nop
+```
+
+Wait, let me think about this multiplication. 0xAAAAAAAB is a magic constant for division. Let me figure out what division this implements.
+
+The magic number 0xAAAAAAAB for division: this is typically used for division by 3. Let me verify:
+- For unsigned division by 3: magic = ceil(2^(32+1)/3) = ceil(2^33/3) = ceil(8589934592/3) = 2863311531 = 0xAAAAAAAB. Yes!
+
+So `v0 * 0xAAAAAAAB` then take HI >> 1 gives `v0 / 3`.
+
+Then:
+- a0 = v0 / 3 (the quotient)
+- v1 = a0 * 3 (reconstruct)
+- v1 = v0 - a0*3 (the remainder)
+
+So v1 = v0 % 3.
+
+If v1 == 0 (v0 % 3 == 0): jump to 0x800161D0
+If v1 == 1 (v0 % 3 == 1): jump to 0x800161E0
+Otherwise (v0 % 3 == 2): jump to 0x800161EC
+
+At 0x800161D0:
+```
+800161D0  lw      v1, 0x1528(s2)  ; v1 = s2->field_0x1528
+800161D4  lw      v0, 0x1538(s2)  ; v0 = s2->field_0x1538
+800161D8  j       0x80016210      ; jump to common path
+800161DC  addu    s1, v1, v0      ; DELAY SLOT: s1 = s2->field_0x1528 + s2->field_0x1538
+```
+
+At 0x800161E0:
+```
+800161E0  lbu     v0, 0x80a(s2)   ; v0 = s2->field_0x80A
+800161E4  j       0x800161f0      ; jump to common path
+800161E8  nop
+```
+
+At 0x800161EC:
+```
+800161EC  lbu     v0, 0x80b(s2)   ; v0 = s2->field_0x80B
+```
+
+Common path at 0x800161F0:
+```
+800161F0  lw      a0, 0x28(s2)    ; a0 = s2->field_0x28
+800161F4  sll     v1, v0, 1       ; v1 = v0 * 2
+800161F8  addu    v1, v1, v0      ; v1 = v0 * 3
+800161FC  sll     v1, v1, 2       ; v1 = v0 * 3 * 4 = v0 * 12
+80016200  subu    v1, v1, v0      ; v1 = v0 * 12 - v0 = v0 * 11
+80016204  sll     v1, v1, 4       ; v1 = v0 * 11 * 16 = v0 * 176
+80016208  addu    v1, v1, a0      ; v1 = s2->field_0x28 + v0 * 176
+8001620C  lw      s1, 0x44(v1)    ; s1 = *(s2->field_0x28 + v0*176 + 0x44)
+```
+
+So v0 is an index (0, 1, or 2 from the modulo 3), and it's used to index into an array of 176-byte (0xB0) elements starting at s2->field_0x28, reading the word at offset 0x44 within each element.
+
+Then:
+```
+80016210  move    a0, s2          ; a0 = s2
+80016214  lui     s0, 0x8006
+80016218  addiu   s3, s0, -0x1b58  ; s3 = 0x8005E4A8
+8001621C  jal     0x80014068      ; call 0x80014068(a0=s2, a1=s3)
+80016220  move    a1, s3          ; DELAY SLOT: a1 = 0x8005E4A8
+80016224  sw      s1, 0x4(s3)     ; *(0x8005E4AC) = s1  (delay slot of jal... wait)
+```
+
+Wait, 0x80016224 is the delay slot of `jal 0x80014068` at 0x8001621C. So:
+- First: a1 = s3 = 0x8005E4A8 (delay slot of the jal)
+- Then: jal 0x80014068 executes with a0=s2, a1=0x8005E4A8
+- Then: *(0x8005E4AC) = s1
+
+Wait no. The delay slot instruction executes BEFORE the jump. So:
+- At 0x8001621C: the delay slot at 0x80016220 executes first: a1 = s3 = 0x8005E4A8
+- Then the jal to 0x80014068 executes
+- Then execution continues at 0x80016224: sw s1, 0x4(s3) → *(0x8005E4AC) = s1
+
+OK so:
+```
+80016224  sw      s1, 0x4(s3)     ; *(0x8005E4AC) = s1
+80016228  lh      v1, 0x10(sp)   ; v1 = sp[0x10] = 0
+8001622C  lw      v0, -0x1b58(s0)  ; v0 = *(0x8005E4A8)
+80016230  lui     a0, 0x8006
+80016234  addu    v0, v0, v1      ; v0 = *(0x8005E4A8) + 0 = *(0x8005E4A8)
+80016238  lh      v1, 0x12(sp)   ; v1 = sp[0x12] = 0
+8001623C  addiu   a1, a0, -0x1ac8  ; a1 = 0x80060000 + v0 - 0x1AC8 = 0x8005E538 + v0
+```
+
+Wait, let me recompute. `lui a0, 0x8006` sets a0 = 0x80060000. Then `addu v0, v0, v1` where v1=0, so v0 = *(0x8005E4A8). Then `addiu a1, a0, -0x1ac8` → a1 = 0x80060000 - 0x1AC8 = 0x8005E538.
+
+Hmm wait, but v0 was loaded from 0x8005E4A8 and then added to... Let me re-read:
+
+```
+8001622C  lw      v0, -0x1b58(s0)  ; v0 = *(0x8005E4A8)
+80016230  lui     a0, 0x8006       ; a0 = 0x80060000
+80016234  addu    v0, v0, v1      ; v0 = *(0x8005E4A8) + 0 (v1 was 0 from sp[0x10])
+```
+
+Wait, v1 was loaded from sp[0x10] which was set to 0. So v0 = *(0x8005E4A8) + 0 = *(0x8005E4A8).
+
+```
+80016238  lh      v1, 0x12(sp)   ; v1 = sp[0x12] = 0
+8001623C  addiu   a1, a0, -0x1ac8  ; a1 = 0x80060000 - 0x1AC8 = 0x8005E538
+80016240  sw      v0, -0x1ac8(a0)  ; *(0x8005E538) = v0 = *(0x8005E4A8)
+```
+
+So *(0x8005E538) = *(0x8005E4A8).
+
+```
+80016244  lh      a0, 0x14(sp)   ; a0 = sp[0x14] (the random value)
+80016248  lw      v0, 0x8(s3)    ; v0 = *(0x8005E4B0)
+8001624C  addu    v1, s1, v1     ; v1 = s1 + 0 (v1 was 0 from sp[0x12])
+80016250  addu    v0, v0, a0     ; v0 = *(0x8005E4B0) + sp[0x14]
+80016254  sw      v1, 0x4(a1)    ; *(0x8005E53C) = s1
+80016258  bgez    v1, 0x8001626c  ; if s1 >= 0, branch
+8001625C  sw      v0, 0x8(a1)    ; DELAY SLOT: *(0x8005E540) = *(0x8005E4B0) + sp[0x14]
+```
+
+If s1 < 0 (bgez not taken):
+```
+80016260  lw      v0, 0x1538(s2)  ; v0 = s2->field_0x1538
+80016264  nop
+80016268  sw      v0, 0x4(a1)     ; *(0x8005E53C) = s2->field_0x1538
+```
+
+Wait, but *(0x8005E53C) was already written at 0x80016254. So if s1 < 0, it's overwritten with s2->field_0x1538.
+
+If s1 >= 0 (bgez taken):
+- *(0x8005E540) = *(0x8005E4B0) + sp[0x14] (from delay slot)
+- *(0x8005E53C) = s1 (from 0x80016254)
+
+Then:
+```
+8001626C  lw      v0, -0x5d38(s4)  ; v0 = *(0x8008A2C8)
+80016270  nop
+80016274  lh      a0, 0x4(v0)     ; a0 = *(0x8008A2CC)
+80016278  jal     0x800178f0      ; call 0x800178f0(a0=*(0x8008A2CC))
+8001627C  nop
+80016280  jal     0x80017998      ; call 0x80017998()
+80016284  move    a0, s3          ; DELAY SLOT: a0 = 0x8005E4A8
+```
+
+Wait, 0x80016284 is the delay slot of `jal 0x80017998`. So a0 = s3 = 0x8005E4A8 is set before the call to 0x80017998.
+
+Then epilogue:
+```
+80016288  lw      ra, 0x4c(sp)
+8001628C  lw      s4, 0x48(sp)
+80016290  lw      s3, 0x44(sp)
+80016294  lw      s2, 0x40(sp)
+80016298  lw      s1, 0x3c(sp)
+8001629C  lw      s0, 0x38(sp)
+800162A0  jr      ra
+800162A4  addiu   sp, sp, 0x50  ; DELAY SLOT
+```
+
+Now let me check: does this function return anything in v0? Let me trace v0:
+- Last write to v0 before jr ra: at 0x80016280, jal 0x80017998. The return value of 0x80017998 goes into v0. But then at 0x80016284 (delay slot), a0 is set, not v0. So v0 = return value of 0x80017998.
+
+Actually wait, let me check if there are any writes to v0 after the jal 0x80017998:
+- 0x80016284: `move a0, s3` — this is the delay slot, sets a0
+- 0x80016288 onwards: just loading registers from stack and returning
+
+So v0 = return value of 0x80017998. Confirmed.
+
+Now let me also check the call to 0x800178f0:
+- a0 = *(0x8008A2CC) (a halfword loaded)
+- This is called before 0x80017998
+
+And the call to 0x80017998:
+- a0 = s3 = 0x8005E4A8 (set in delay slot)
+
+Now let me look at the notes:
+- `0x8008A2C8` is described as "the stage object" in FRIDA_PORT_RESEARCH.md:498
+- `0x8005E4A8` and `0x8005E538` are mentioned in context of roster data
+- `0x80060E30` is a global array (114 references)
+- `0x80090000` is an OVL (overlay) address
+
+The notes say: `*0x8008A304` = a 16-byte schedule table at `0x8009F3C0` ({path, -1, -1, ...})
+
+Let me look at what 0x8008A2C8 is. From the notes: "builds the stage object `*0x8008A2C8`". So 0x8008A2C8 is a pointer to a stage object. The byte at offset 0 is checked against 0x0B.
+
+The value 0x0B at *(0x8008A2C8) — this could be a state or type field.
+
+Now let me think about what this function does overall:
+
+1. Takes an index (a0), looks up an entry in an array at 0x80060E30 (8 bytes per entry)
+2. Gets the first word of that entry into s2 (a pointer to some object)
+3. Generates random values for a 3-halfword structure (but clears the first two)
+4. Checks a field in the stage object (0x8008A2C8) to determine the range of the third random value
+5. Calls 0x80045d7c with the structure
+6. Uses a random value modulo 3 to select one of three different data sources
+7. Calls 0x80014068 with s2 and 0x8005E4A8
+8. Stores results into globals at 0x8005E4AC, 0x8005E538, 0x8005E53C, 0x8005E540
+9. Calls 0x800178f0 and 0x80017998
+10. Returns the result of 0x80017998
+
+This looks like a roster/character selection or initialization function. The modulo 3 selection suggests picking one of three options (maybe three characters or three stats).
+
+Let me look at the datarefs more carefully:
+- 8005E4A8: size<=16, referenced by many functions
+- 8005E538: size<=4, referenced by many functions
+- 80060E30: size<=4, 114 references
+- 8008A2C8: size<=4, 90 references
+
+The fact that 0x80060E30 is an array indexed by a0*8 suggests it's a table of pointers (one per character/roster member).
+
+Let me now write the C pseudocode.
+
+Actually, wait. Let me re-examine the flow at 0x80016150-0x8001616C more carefully.
+
+```
+80016150  bne     v1, a1, 0x8001616c  ; if *(0x8008A2C8) != 0x0B, go to 0x8001616C
+80016154  move    s4, a0          ; DELAY SLOT (always executes): s4 = 0x80090000
+80016158  jal     0x80018068      ; (only if not taken) v0 = random
+8001615C  nop
+80016160  andi    v0, v0, 0x1ff   ; v0 &= 0x1FF
+80016164  j       0x8001617c      ; (only if not taken) jump
+80016168  addiu   v0, v0, 0x1f4   ; DELAY SLOT of j: v0 += 0x1F4
+```
+
+If taken (v1 != 0x0B):
+- s4 = 0x80090000 (from delay slot of bne)
+- Fall through to 0x8001616C
+
+If not taken (v1 == 0x0B):
+- s4 = 0x80090000 (from delay slot of bne)
+- Execute 0x80016158 through 0x80016168
+- Jump to 0x8001617C
+
+At 0x8001616C (the "taken" path):
+```
+8001616C  jal     0x80018068    ; v0 = random
+80016170  nop
+80016174  andi    v0, v0, 0xfff   ; v0 &= 0xFFF
+80016178  addiu   v0, v0, 0x30e   ; v0 += 0x30E
+```
+Then falls through to 0x8001617C.
+
+So:
+- If *(0x8008A2C8) == 0x0B: sp[0x14] = (random & 0x1FF) + 0x1F4, range [0x1F4, 0x3EF]
+- If *(0x8008A2C8) != 0x0B: sp[0x14] = (random & 0xFFF) + 0x30E, range [0x30E, 0x130D]
+
+And s4 = 0x80090000 in both cases.
+
+Later at 0x8001626C:
+```
+8001626C  lw      v0, -0x5d38(s4)  ; v0 = *(0x80090000 - 0x5D38) = *(0x8008A2C8)
+```
+
+So s4 is used to reload 0x8008A2C8. That makes sense.
+
+Now let me also note: the call to 0x8001eef8 at 0x8001612C takes a0=&sp[0x10] and a1=&sp[0x18]. At that point:
+- sp[0x10] = (random1 & 0x3FF) - 0x200 (a signed halfword in [-0x200, 0x1FF])
+- sp[0x12] = random2 (unmasked, a halfword)
+- sp[0x14] = 0
+
+So it's passing a 3-halfword structure (or maybe just the first two halfwords matter) to 0x8001eef8, with the result going to sp[0x18].
+
+But then sp[0x10] and sp[0x12] are cleared to 0 before the branch. So the 0x8001eef8 call uses the random values, but the later code doesn't.
+
+The call to 0x80045d7c at 0x80016188:
+- a0 = s0 = &sp[0x18] (result from 0x8001eef8)
+- a1 = &sp[0x10] (now {0, 0, random3})
+- a2 = &sp[0x10] (same, set in delay slot)
+
+So 0x80045d7c takes three pointers, two of which point to the same 6-byte structure.
+
+Now for the modulo 3 section, let me verify the magic number division:
+
+0xAAAAAAAB = 2863311531
+
+For unsigned division by 3:
+- magic = floor(2^(32+d)/3) + 1 where d is the number of extra shifts
+- 2^33 / 3 = 2863311530.67, so magic = 2863311531 = 0xAAAAAAAB
+- Then quotient = (x * magic) >> 33 = HI(x * magic) >> 1
+
+Yes, this is unsigned division by 3. Confirmed.
+
+So the three branches based on (random4 % 3):
+- 0: s1 = s2->field_0x1528 + s2->field_0x1538
+- 1: s1 = *(s2->field_0x28 + 1*176 + 0x44)
+- 2: s1 = *(s2->field_0x28 + 2*176 + 0x44)
+
+Wait, for case 1: v0 = 1 (from lbu 0x80a(s2)), then the common path computes s1 = *(s2->field_0x28 + 1*176 + 0x44)
+For case 2: v0 = 2 (from lbu 0x80b(s2)), then s1 = *(s2->field_0x28 + 2*176 + 0x44)
+
+Hmm, but wait. For case 0, v0 is set to s2->field_0x1538 (a full word), not 0. Let me re-read:
+
+Case 0 (v1==0):
+```
+800161D0  lw      v1, 0x1528(s2)  ; v1 = s2[0x1528]
+800161D4  lw      v0, 0x1538(s2)  ; v0 = s2[0x1538]
+800161D8  j       0x80016210      ; jump (skips the common path computation)
+800161DC  addu    s1, v1, v0      ; s1 = s2[0x1528] + s2[0x1538]
+```
+
+So in case 0, s1 = s2[0x1528] + s2[0x1538], and it jumps directly to 0x80016210 (skipping the array indexing).
+
+Case 1 (v1==1):
+```
+800161E0  lbu     v0, 0x80a(s2)   ; v0 = s2[0x80A] (unsigned byte)
+800161E4  j       0x800161f0      ; jump to common path
+800161E8  nop
+```
+Then common path: s1 = *(s2->field_0x28 + v0*176 + 0x44)
+
+Case 2 (v1==2):
+```
+800161EC  lbu     v0, 0x80b(s2)   ; v0 = s2[0x80B] (unsigned byte)
+```
+Then common path: s1 = *(s2->field_0x28 + v0*176 + 0x44)
+
+So the index into the array is either s2[0x80A] or s2[0x80B] (bytes), not literally 1 or 2. The modulo 3 just selects which byte to use as the index.
+
+Now let me also note that in case 0, v0 = s2[0x1538] is set but then the code jumps to 0x80016210. At 0x80016210, v0 is not used (it's overwritten by the jal 0x80014068 return value). Actually wait, let me check...
+
+At 0x80016210:
+```
+80016210  move    a0, s2
+80016214  lui     s0, 0x8006
+80016218  addiu   s3, s0, -0x1b58
+8001621C  jal     0x80014068
+80016220  move    a1, s3
+```
+
+v0 gets the return value of 0x80014068. So the v0 from case 0 is lost. OK.
+
+But wait, in the later code at 0x80016258-0x80016268:
+```
+80016258  bgez    v1, 0x8001626c  ; if s1 >= 0, skip
+8001625C  sw      v0, 0x8(a1)    ; *(0x8005E540) = v0 (delay slot)
+80016260  lw      v0, 0x1538(s2)  ; v0 = s2[0x1538]
+80016264  nop
+80016268  sw      v0, 0x4(a1)     ; *(0x8005E53C) = s2[0x1538]
+```
+
+So if s1 < 0, it overwrites *(0x8005E53C) with s2[0x1538]. And *(0x8005E540) gets *(0x8005E4B0) + sp[0x14].
+
+Let me now write the full C pseudocode.
+
+Actually, I realize I need to double-check the address computation for 0x8001623C:
+`lui a0, 0x8006` → a0 = 0x80060000
+`addiu a1, a0, -0x1ac8` → a1 = 0x80060000 - 0x1AC8 = 0x8005E538 ✓ (matches the resolved address)
+
+And 0x80016240: `sw v0, -0x1ac8(a0)` → *(0x80060000 - 0x1AC8) = *(0x8005E538) ✓
+
+Let me also verify 0x8001626C:
+`lw v0, -0x5d38(s4)` where s4 = 0x80090000
+0x80090000 - 0x5D38 = 0x8008A2C8 ✓
+
+Now let me write the pseudocode:
+
+```c
+// FUN_800160D4(index)
+// index: a0, used as array index
+
+int FUN_800160D4(int index) {
+    // Get pointer from array
+    int* entry = *(int**)(0x80060E30 + index * 8);  // s2
+    int* s2 = entry;
+    
+    // Generate random values
+    int r1 = (FUN_80018068() & 0x3FF) - 0x200;  // [-0x200, 0x1FF]
+    int r2 = FUN_80018068();  // unmasked
+    
+    // Structure at sp+0x10: {r1, r2, 0}
+    // Call 0x8001eef8 with pointer to structure and output
+    int out_val;
+    FUN_8001EEF8(&r1, &out_val);  // a0=&sp[0x10], a1=&sp[0x18]
+    
+    // Clear structure
+    r1 = 0;
+    r2 = 0;
+    
+    // Determine r3 based on stage state
+    int stage_state = *(unsigned char*)0x8008A2C8;
+    int r3;
+    if (stage_state == 0x0B) {
+        r3 = (FUN_80018068() & 0x1FF) + 0x1F4;  // [0x1F4, 0x3EF]
+    } else {
+        r3 = (FUN_80018068() & 0xFFF) + 0x30E;  // [0x30E, 0x130D]
+    }
+    
+    // Structure now: {0, 0, r3}
+    // Call 0x80045D7C
+    FUN_80045D7C(&out_val, &r1, &r1);  // a0=&sp[0x18], a1=&sp[0x10], a2=&sp[0x10]
+    
+    // Random modulo 3 selection
+    int r4 = FUN_80018068();
+    int mod = r4 % 3;
+    int s1;
+    if (mod == 0) {
+        s1 = s2[0x1528/4] + s2[0x1538/4];
+    } else if (mod == 1) {
+        int idx = *(unsigned char*)(s2 + 0x80A);
+        s1 = *(int*)(s2[0x28/4] + idx * 0xB0 + 0x44);
+    } else {
+        int idx = *(unsigned char*)(s2 + 0x80B);
+        s1 = *(int*)(s2[0x28/4] + idx * 0xB0 + 0x44);
+    }
+    
+    // Call 0x80014068(s2, 0x8005E4A8)
+    FUN_80014068(s2, 0x8005E4A8);
+    
+    // Store results
+    *(int*)0x8005E4AC = s1;
+    
+    int base = *(int*)0x8005E4A8;
+    *(int*)0x8005E538 = base;
+    *(int*)0x8005E53C = s1;
+    
+    if (s1 < 0) {
+        *(int*)0x8005E540 = *(int*)0x8005E4B0 + r3;
+        *(int*)0x8005E53C = s2[0x1538/4];
+    } else {
+        *(int*)0x8005E540 = *(int*)0x8005E4B0 + r3;
+    }
+    
+    // Final calls
+    int stage_field = *(short*)0x8008A2CC;
+    FUN_800178F0(stage_field);
+    int result = FUN_80017998(0x8005E4A8);
+    return result;
+}
+```
+
+Wait, I need to double-check the bgez logic. `bgez v1, 0x8001626c` branches if v1 >= 0. The delay slot stores v0 to 0x8005E540. So:
+
+If v1 (s1) >= 0:
+- *(0x8005E540) = *(0x8005E4B0) + r3 (from delay slot)
+- *(0x8005E53C) = s1 (already stored at 0x80016254)
+- Jump to 0x8001626C (skip the overwrite)
+
+If v1 (s1) < 0:
+- *(0x8005E540) = *(0x8005E4B0) + r3 (from delay slot)
+- Fall through to 0x80016260: v0 = s2[0x1538]
+- *(0x8005E53C) = s2[0x1538] (overwrites the earlier store)
+- Fall through to 0x8001626C
+
+So in both cases, *(0x8005E540) gets written. The difference is whether *(0x8005E53C) is s1 or s2[0x1538].
+
+Let me fix my C:
+
+```c
+*(int*)0x8005E540 = *(int*)0x8005E4B0 + r3;  // always
+if (s1 < 0) {
+    *(int*)0x8005E53C = s2[0x1538/4];  // overwrite
+}
+// else *(int*)0x8005E53C = s1 (already stored)
+```
+
+Actually, the order of stores matters. Let me trace:
+1. 0x80016254: sw v1, 0x4(a1) → *(0x8005E53C) = s1
+2. 0x80016258: bgez v1, 0x8001626c
+3. 0x8001625C: sw v0, 0x8(a1) → *(0x8005E540) = *(0x8005E4B0) + r3 (delay slot, always executes)
+4. If not taken (s1 < 0):
+   - 0x80016260: lw v0, 0x1538(s2)
+   - 0x80016268: sw v0, 0x4(a1) → *(0x8005E53C) = s2[0x1538]
+
+So the order is:
+1. *(0x8005E53C) = s1
+2. *(0x8005E540) = *(0x8005E4B0) + r3
+3. If s1 < 0: *(0x8005E53C) = s2[0x1538]
+
+OK let me finalize. Let me also think about what the function likely does semantically.
+
+Given:
+- It indexes into a table at 0x80060E30 (114 references, likely per-character data)
+- It uses random values
+- It checks a "stage state" (0x8008A2C8)
+- It selects one of three data sources based on random%3
+- It stores results to 0x8005E4A8/0x8005E538 (roster-related per the notes)
+- It calls 0x800178F0 and 0x80017998 at the end
+
+This looks like a character/roster initialization or "roll" function. The random%3 selection might be choosing which stat or attribute to use. The 176-byte (0xB0) array entries with the index at 0x80A/0x80B suggest a table of per-character data.
+
+Given the notes mention "roster" and "stage object", this is likely initializing a roster member's stats or properties for a stage.
+
+Let me also note: the function at 0x80018068 is called 4 times. It's likely a random number generator (returns a 32-bit value that gets masked).
+
+Now let me write the final answer.

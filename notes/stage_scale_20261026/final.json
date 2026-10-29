@@ -1,0 +1,96 @@
+[
+  {
+    "p1": 17,
+    "p2": 9,
+    "stage": 14,
+    "alternate": false,
+    "packed": "1109",
+    "sample": {
+      "state": 15,
+      "phase": 1,
+      "step": 3,
+      "sub": 36,
+      "elapsed": 508198.3891549,
+      "game_type": 1,
+      "clock": 776,
+      "track": 27,
+      "beat": 8,
+      "judge_beat": 8,
+      "total": 192,
+      "winner": 0,
+      "scores": [
+        0,
+        630
+      ]
+    },
+    "actors": [
+      {
+        "slot": 0,
+        "pointer": "0x80133508",
+        "id": 17,
+        "side": 0,
+        "costume": 0,
+        "current": [
+          152,
+          152,
+          152
+        ],
+        "base": [
+          152,
+          152,
+          152
+        ],
+        "anchor": [
+          -650,
+          -224,
+          46
+        ],
+        "spawn": [
+          -784,
+          -224,
+          0
+        ],
+        "position": [
+          -696,
+          742,
+          3
+        ],
+        "clip": 0
+      },
+      {
+        "slot": 2,
+        "pointer": "0x8019e794",
+        "id": 9,
+        "side": 1,
+        "costume": 0,
+        "current": [
+          152,
+          152,
+          152
+        ],
+        "base": [
+          152,
+          152,
+          152
+        ],
+        "anchor": [
+          436,
+          0,
+          -290
+        ],
+        "spawn": [
+          784,
+          0,
+          0
+        ],
+        "position": [
+          318,
+          894,
+          -228
+        ],
+        "clip": 11
+      }
+    ],
+    "scale_assertions": "passed"
+  }
+]

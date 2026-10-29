@@ -1,0 +1,230 @@
+Let me carefully analyze this MIPS R3000A function starting at 0x80023C48.
+
+Let me trace through the instructions step by step:
+
+```
+80023C48  move    a3, zero        # a3 = 0
+80023C4C  move    a2, zero        # a2 = 0
+80023C50  move    a1, a0          # a1 = a0 (pointer to array)
+80023C54  lw      v1, 0x0(a1)    # v1 = *a1 (load 4 bytes)
+80023C58  addiu   a1, a1, 0x4    # a1 += 4 (advance pointer)
+80023C5C  addiu   a2, a2, 0x1    # a2 += 1 (increment counter)
+80023C60  sltiu   v0, a2, 0x3f   # v0 = (a2 < 0x3f) ? 1 : 0
+80023C64  bnez    v0, 0x80023c54 # if a2 < 0x3F, loop back
+80023C68  xor     a3, a3, v1     # a3 ^= v1 (delay slot of bnez)
+80023C6C  sll     v0, a2, 2      # v0 = a2 << 2
+80023C70  addu    v0, v0, a0     # v0 = a0 + (a2 << 2)
+80023C74  lw      v1, 0x0(v0)   # v1 = *(a0 + a2*4)
+80023C78  nop
+80023C7C  bne     v1, a3, 0x80023c88  # if v1 != a3, goto 0x80023C88
+80023C80  addiu   v0, zero, -0x1   # v0 = -1 (delay slot of bne)
+80023C84  move    v0, zero          # v0 = 0
+80023C88  jr      ra
+80023C8C  nop
+```
+
+Wait, I need to be very careful about the branch delay slot. Let me re-trace.
+
+The loop:
+- Entry: a3 = 0, a2 = 0, a1 = a0
+- Loop body (at 0x80023C54):
+  - v1 = *a1
+  - a1 += 4
+  - a2 += 1
+  - v0 = (a2 < 0x3F) ? 1 : 0
+  - bnez v0, 0x80023C54
+  - **DELAY SLOT**: a3 ^= v1
+
+So the delay slot `xor a3, a3, v1` executes on EVERY iteration, including the last one.
+
+Let me count the iterations:
+- Iteration 1: a2 becomes 1, 1 < 0x3F → true, loop continues. XOR v1 into a3.
+- Iteration 2: a2 becomes 2, 2 < 0x3F → true, loop continues. XOR v1 into a3.
+- ...
+- Iteration 62: a2 becomes 62, 62 < 0x3F (63) → true, loop continues. XOR v1 into a3.
+- Iteration 63: a2 becomes 63, 63 < 0x3F (63) → false, branch NOT taken. XOR v1 into a3.
+
+Wait, let me re-check. `sltiu v0, a2, 0x3f` checks if a2 < 0x3F (63).
+
+- After iteration 1: a2 = 1, 1 < 63 → true → loop
+- After iteration 2: a2 = 2, 2 < 63 → true → loop
+- ...
+- After iteration 62: a2 = 62, 62 < 63 → true → loop
+- After iteration 63: a2 = 63, 63 < 63 → false → exit
+
+So the loop runs 63 times (a2 goes from 0 to 63, and the loop body executes when a2 becomes 1 through 63).
+
+Wait, let me re-trace more carefully:
+
+Initial: a2 = 0, a1 = a0
+
+Iteration 1:
+- v1 = *(a0 + 0)
+- a1 = a0 + 4
+- a2 = 1
+- sltiu: 1 < 63 → v0 = 1
+- bnez: taken → go to 0x80023C54
+- DELAY: a3 ^= v1 (a3 = 0 ^ *(a0+0) = *(a0+0))
+
+Iteration 2:
+- v1 = *(a0 + 4)
+- a1 = a0 + 8
+- a2 = 2
+- sltiu: 2 < 63 → v0 = 1
+- bnez: taken → go to 0x80023C54
+- DELAY: a3 ^= v1 (a3 = *(a0+0) ^ *(a0+4))
+
+...
+
+Iteration 63:
+- v1 = *(a0 + 62*4) = *(a0 + 248)
+- a1 = a0 + 63*4 = a0 + 252
+- a2 = 63
+- sltiu: 63 < 63 → v0 = 0
+- bnez: NOT taken → fall through to 0x80023C6C
+- DELAY: a3 ^= v1 (a3 = XOR of all 63 words)
+
+After the loop:
+- a3 = XOR of words at a0[0] through a0[62] (63 words)
+- a2 = 63
+
+Then:
+```
+80023C6C  sll     v0, a2, 2      # v0 = 63 << 2 = 252
+80023C70  addu    v0, v0, a0     # v0 = a0 + 252
+80023C74  lw      v1, 0x0(v0)   # v1 = *(a0 + 252) = a0[63]
+80023C78  nop
+80023C7C  bne     v1, a3, 0x80023c88  # if a0[63] != XOR(a0[0]..a0[62]), goto 0x80023C88
+80023C80  addiu   v0, zero, -0x1   # v0 = -1 (DELAY SLOT of bne)
+80023C84  move    v0, zero          # v0 = 0
+80023C88  jr      ra
+80023C8C  nop
+```
+
+So the logic is:
+1. Compute XOR of the first 63 32-bit words of the array pointed to by a0.
+2. Compare that XOR with the 64th word (index 63).
+3. If they are equal: the delay slot sets v0 = -1, then v0 is overwritten to 0. So v0 = 0.
+4. If they are NOT equal: branch to 0x80023C88 (skip the two instructions). v0 retains its value from the loop (which was 0 from the last sltiu).
+
+Wait, let me re-check. If bne is taken (v1 != a3):
+- Delay slot: v0 = -1
+- Then we jump to 0x80023C88, which is `jr ra`
+- So v0 = -1 when they don't match
+
+If bne is NOT taken (v1 == a3):
+- Delay slot: v0 = -1
+- Then fall through to 0x80023C84: v0 = 0
+- Then 0x80023C88: jr ra
+- So v0 = 0 when they match
+
+So the function returns:
+- 0 if XOR of words[0..62] == words[63]
+- -1 if XOR of words[0..62] != words[63]
+
+This is a classic checksum/parity verification function! The 64th word is the XOR checksum of the first 63 words. This is a common integrity check pattern.
+
+Actually, let me reconsider. 63 words × 4 bytes = 252 bytes of data + 4 bytes of checksum = 256 bytes total. That's a nice round number (256 bytes = 0x100).
+
+This looks like it could be verifying a block of data where the last 4 bytes are an XOR checksum of the preceding 252 bytes.
+
+Let me also check: 0x3F = 63. So we XOR 63 words (indices 0 through 62), then compare with word 63. Total 64 words = 256 bytes.
+
+Now let me write the C pseudocode:
+
+```c
+int FUN_80023C48(int *a0) {
+    int xor_acc = 0;
+    int i;
+    
+    for (i = 0; i < 63; i++) {
+        xor_acc ^= a0[i];
+    }
+    
+    if (a0[63] == xor_acc) {
+        return 0;
+    } else {
+        return -1;
+    }
+}
+```
+
+Wait, I need to double-check the loop count. Let me re-trace:
+
+a2 starts at 0.
+- Loop body: a2 becomes 1, check 1 < 63 → loop
+- Loop body: a2 becomes 2, check 2 < 63 → loop
+- ...
+- Loop body: a2 becomes 62, check 62 < 63 → loop
+- Loop body: a2 becomes 63, check 63 < 63 → EXIT
+
+So the loop body executes 63 times. In each iteration, we load from a1 (which starts at a0 and increments by 4), and XOR into a3.
+
+The words loaded are: a0[0], a0[1], ..., a0[62] (63 words).
+
+Then we load a0[63] and compare.
+
+Yes, that's correct.
+
+Now for the globals: this function doesn't touch any globals. It only reads from the memory pointed to by a0.
+
+Functions called: none.
+
+Let me finalize my analysis.
+
+Actually, wait. Let me re-examine the delay slot situation more carefully.
+
+The bnez at 0x80023C64:
+```
+80023C64  bnez    v0, 0x80023c54
+80023C68  xor     a3, a3, v1     # DELAY SLOT - always executes
+```
+
+When bnez is taken (a2 < 63):
+- xor a3, a3, v1 executes
+- Then PC goes to 0x80023C54
+
+When bnez is NOT taken (a2 == 63):
+- xor a3, a3, v1 executes
+- Then PC goes to 0x80023C6C (fall through)
+
+So in both cases, the XOR happens. Good.
+
+The bne at 0x80023C7C:
+```
+80023C7C  bne     v1, a3, 0x80023c88
+80023C80  addiu   v0, zero, -0x1   # DELAY SLOT - always executes
+80023C84  move    v0, zero
+80023C88  jr      ra
+```
+
+When bne is taken (v1 != a3, i.e., checksum mismatch):
+- v0 = -1 (delay slot)
+- PC goes to 0x80023C88
+- v0 = -1 at return
+
+When bne is NOT taken (v1 == a3, i.e., checksum match):
+- v0 = -1 (delay slot)
+- v0 = 0 (fall through)
+- PC goes to 0x80023C88
+- v0 = 0 at return
+
+So:
+- Return 0: checksum valid (XOR of first 63 words equals 64th word)
+- Return -1: checksum invalid
+
+This is a Confirmed analysis.
+
+Let me think about what this could be in Bust a Groove 2. A 256-byte block with an XOR checksum... This could be:
+- A save data integrity check
+- A level data validation
+- A script/animation data block check
+- A memory card data verification
+
+Without more context, I'll note it as a general XOR checksum verifier.
+
+Let me also note: the function takes one argument (a0), which is a pointer to a 256-byte (64-word) block. It doesn't write to any memory. It's a pure read/verify function.
+
+No globals are touched. No functions are called.
+
+Let me write up the final answer.

@@ -1,0 +1,44 @@
+boot 0 0
+boot 1 0
+boot 2 33
+boot 3 3
+boot 4 5
+boot 5 7
+loading select 12
+select 13 0
+navigate 0
+navigate 3
+navigate 7
+navigate 12
+navigate 15
+navigate 17
+navigate 18
+navigate 19
+cursor 19
+fix bytes {'address': '0x800A211C', 'size': 8, 'data': '87fe000800000000'}
+stagecursor 0 0
+stage 0
+stage 2
+stage 5
+stage 1
+stage 10
+stage 7
+stage 3
+stage 8
+stage 4
+stage 9
+stage 6
+stage 1
+stage 13
+stage 14
+0x8005e7b4 0xf
+0x8005e6a4 0x1
+0x8008a308 0x0
+0x8008a318 0xe80
+0x80052f44 0x801db6b8
+0x80055f64 0x801db9b8
+0x8008a2c8 0x800bbcc4
+0x80060e30 0x8012849c
+0x80060e38 0x801aabbc
+{'state': 'running', 'game_serial': 'SLUS-01159', 'game_title': 'Bust A Groove 2 CE (Candidate)', 'game_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue', 'region': 'NTSC-U', 'frame_number': 3987, 'internal_frame_number': 2425, 'global_tick_counter': 2256873180, 'session_played_time_seconds': 49, 'boot_mode': 2, 'taints': [], 'target_speed': 1, 'video_frame_rate': 59.81733322143555, 'fast_forward': False, 'turbo': False, 'rewinding': False, 'latency_stats': '62ms \x02AL\x01 • 17ms \x02AF\x01 • 0ms \x02PF\x01 • 17ms \x02IL\x01 • 0 \x02QF\x01'}
+{'slot': 0, 'path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd', 'valid': True, 'free_blocks': 14, 'total_blocks': 16, 'file_count': 1, 'files': [{'filename': 'BASLUS-01159', 'title': 'BUST A GROOVE 2', 'size': 8192, 'num_blocks': 1, 'deleted': False}]}

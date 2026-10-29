@@ -1,0 +1,2448 @@
+[
+  {
+    "tool": "get_status",
+    "args": {},
+    "result": {
+      "state": "running",
+      "game_serial": "SLUS-01159",
+      "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+      "frame_number": 5225,
+      "internal_frame_number": 3908,
+      "global_tick_counter": 2957833462
+    }
+  },
+  {
+    "tool": "shutdown_system",
+    "args": {
+      "save_resume_state": false
+    },
+    "result": {
+      "status": "shutdown",
+      "save_resume_state": false
+    }
+  },
+  {
+    "tool": "boot_game",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+      "fast_boot": true
+    },
+    "result": {
+      "status": "booted",
+      "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue"
+    }
+  },
+  {
+    "tool": "breakpoint",
+    "args": {
+      "action": "clear"
+    },
+    "result": {
+      "success": true
+    }
+  },
+  {
+    "tool": "set_speed",
+    "args": {
+      "speed": 2
+    },
+    "result": {
+      "target_speed": 2,
+      "fast_forward": false,
+      "turbo": false,
+      "rewind": false
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "01000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "21000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "02000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "05000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "06000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Start",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "07000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Up",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Up",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Up",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Up",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "14000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005fc54",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005FC54",
+      "size": 4,
+      "data": "15000000"
+    }
+  },
+  {
+    "tool": "set_speed",
+    "args": {
+      "speed": 1
+    },
+    "result": {
+      "target_speed": 1,
+      "fast_forward": false,
+      "turbo": false,
+      "rewind": false
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\options_popup_20261027\\native_sound.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\options_popup_20261027\\native_sound.png",
+      "width": 1002,
+      "height": 750
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab8",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB8",
+      "size": 1,
+      "data": "01"
+    }
+  },
+  {
+    "tool": "pause",
+    "args": {},
+    "result": {
+      "status": "paused"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1757
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1758
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "01"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1759
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "01"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1760
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "11000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "02000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "01"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1761
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "22000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "04000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "01"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1762
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "33000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "06000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "01"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\options_popup_20261027\\native_sound_5.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\options_popup_20261027\\native_sound_5.png",
+      "width": 1002,
+      "height": 750
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1763
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "44000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "08000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "01"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1764
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "55000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "0a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "01"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1765
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "56000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "0a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "04"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1766
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "56000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "0a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "04"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1767
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "56000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "0a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "04"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1768
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "56000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "0a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "04"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1769
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "56000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "0a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "04"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1770
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "56000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "0a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "04"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\options_popup_20261027\\native_sound_13.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\options_popup_20261027\\native_sound_13.png",
+      "width": 1002,
+      "height": 750
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1771
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "56000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "0a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "04"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1772
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "56000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "0a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "04"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1773
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "56000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "0a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "04"
+    }
+  },
+  {
+    "tool": "frame_step",
+    "args": {},
+    "result": {
+      "status": "stepped",
+      "frame_number": 1774
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC4",
+      "size": 4,
+      "data": "56000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ac8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80191AC8",
+      "size": 4,
+      "data": "0a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80191ab9",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80191AB9",
+      "size": 1,
+      "data": "04"
+    }
+  },
+  {
+    "tool": "continue",
+    "args": {},
+    "result": {
+      "status": "resumed"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Triangle",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Triangle",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Triangle",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Triangle",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8004f687",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8004F687",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Down",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Down",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Down",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8009e58c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8009E58C",
+      "size": 1,
+      "data": "02"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Down",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8004f687",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8004F687",
+      "size": 1,
+      "data": "08"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Down",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Triangle",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Triangle",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Triangle",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Triangle",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8004f687",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8004F687",
+      "size": 1,
+      "data": "08"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Down",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8004f687",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8004F687",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Triangle",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Triangle",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Triangle",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Triangle",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Down",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Down",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8004f687",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8004F687",
+      "size": 1,
+      "data": "10"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\options_popup_20261027\\random_select_enabled.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\options_popup_20261027\\random_select_enabled.png",
+      "width": 1002,
+      "height": 750
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Down",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Cross",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8004f687",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8004F687",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Triangle",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Triangle",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Triangle",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Triangle",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Triangle",
+      "slot": 0,
+      "duration_frames": 3
+    },
+    "result": {
+      "slot": 0,
+      "button": "Triangle",
+      "state": "pressed",
+      "auto_release_frames": 3
+    }
+  },
+  {
+    "tool": "release_button",
+    "args": {
+      "button": "Triangle",
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Triangle",
+      "state": "released"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8009e58c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8009E58C",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "set_speed",
+    "args": {
+      "speed": 1
+    },
+    "result": {
+      "target_speed": 1,
+      "fast_forward": false,
+      "turbo": false,
+      "rewind": false
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\options_popup_20261027\\final_options.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\options_popup_20261027\\final_options.png",
+      "width": 1002,
+      "height": 750
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8004f687",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8004F687",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "get_status",
+    "args": {
+      "detail": "full"
+    },
+    "result": {
+      "state": "running",
+      "game_serial": "SLUS-01159",
+      "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+      "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+      "region": "NTSC-U",
+      "frame_number": 2766,
+      "internal_frame_number": 1722,
+      "global_tick_counter": 1565538376,
+      "session_played_time_seconds": 33,
+      "boot_mode": 2,
+      "taints": [],
+      "target_speed": 1,
+      "video_frame_rate": 59.81733322143555,
+      "fast_forward": false,
+      "turbo": false,
+      "rewinding": false,
+      "latency_stats": "63ms \u0002AL\u0001 \u2022 17ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 0 \u0002QF\u0001"
+    }
+  },
+  {
+    "tool": "get_memory_card_info",
+    "args": {
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+      "valid": true,
+      "free_blocks": 14,
+      "total_blocks": 16,
+      "file_count": 1,
+      "files": [
+        {
+          "filename": "BASLUS-01159",
+          "title": "BUST A GROOVE 2",
+          "size": 8192,
+          "num_blocks": 1,
+          "deleted": false
+        }
+      ]
+    }
+  }
+]

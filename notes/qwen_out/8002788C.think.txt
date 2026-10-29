@@ -1,0 +1,799 @@
+Let me carefully analyze this MIPS function at 0x8002788C.
+
+First, let me understand the stack frame and argument extraction:
+
+The function allocates 0x50 bytes of stack space. It then saves several registers and loads values from the stack at offsets that suggest this is a function called with arguments on the stack (or it's extracting fields from a structure passed via the stack).
+
+Let me trace through the prologue:
+
+```
+8002788C  addiu   sp, sp, -0x50        # allocate 0x50 bytes
+80027890  sw      s4, 0x38(sp)         # save s4
+80027894  lh      s4, 0x60(sp)         # s4 = *(short*)(sp+0x60)  -- but wait, sp was just decremented by 0x50
+```
+
+Wait, I need to be careful. After `addiu sp, sp, -0x50`, the stack pointer is at the original sp - 0x50. So offsets from sp are relative to the new sp.
+
+Let me re-read. The original stack (before the addiu) had arguments at certain offsets. After `addiu sp, sp, -0x50`, the old sp is at sp+0x50.
+
+So:
+- `lh s4, 0x60(sp)` → reads from old_sp + 0x10 (since 0x60 - 0x50 = 0x10)
+- `lhu s5, 0x80(sp)` → reads from old_sp + 0x30
+- `lw v0, 0x70(sp)` → reads from old_sp + 0x20
+- `lw v1, 0x78(sp)` → reads from old_sp + 0x28
+- `lw fp, 0x8c(sp)` → reads from old_sp + 0x3c
+- `lbu s1, 0x64(sp)` → reads from old_sp + 0x14
+- `lbu s2, 0x68(sp)` → reads from old_sp + 0x18
+- `lh s6, 0x74(sp)` → reads from old_sp + 0x24
+- `lh s7, 0x7c(sp)` → reads from old_sp + 0x2c
+- `lhu a1, 0x6c(sp)` → reads from old_sp + 0x1c
+- `lw v0, 0x88(sp)` → reads from old_sp + 0x38
+- `lw v0, 0x84(sp)` → reads from old_sp + 0x34
+
+Wait, let me recalculate. After `addiu sp, sp, -0x50`:
+- sp_new = sp_old - 0x50
+- So sp_old = sp_new + 0x50
+
+An instruction like `lh s4, 0x60(sp)` reads from sp_new + 0x60 = sp_old + 0x10.
+
+Let me list all the stack reads (relative to original sp):
+- 0x60(sp) → old_sp + 0x10: lh → s4 (16-bit signed)
+- 0x80(sp) → old_sp + 0x30: lhu → s5 (16-bit unsigned)
+- 0x70(sp) → old_sp + 0x20: lw → v0 (32-bit)
+- 0x78(sp) → old_sp + 0x28: lw → v1 (32-bit)
+- 0x8c(sp) → old_sp + 0x3c: lw → fp (32-bit)
+- 0x64(sp) → old_sp + 0x14: lbu → s1 (8-bit unsigned)
+- 0x68(sp) → old_sp + 0x18: lbu → s2 (8-bit unsigned)
+- 0x74(sp) → old_sp + 0x24: lh → s6 (16-bit signed)
+- 0x7c(sp) → old_sp + 0x2c: lh → s7 (16-bit signed)
+- 0x6c(sp) → old_sp + 0x1c: lhu → a1 (16-bit unsigned)
+- 0x88(sp) → old_sp + 0x38: lw → v0 (32-bit)
+- 0x84(sp) → old_sp + 0x34: lw → v0 (32-bit)
+
+And the register arguments:
+- a0: masked with 0xff (8-bit)
+- a1: masked with 0xff (8-bit)
+- a2: masked with 0xff (8-bit)
+- a3: sign-extended from 16 bits (sll 16, sra 16)
+
+So the function takes 4 register arguments (a0-a3) and a structure on the stack.
+
+Let me now trace the computation:
+
+After the prologue:
+- s4 = *(short*)(old_sp+0x10)  -- 16-bit signed value
+- s5 = *(unsigned short*)(old_sp+0x30)  -- 16-bit unsigned value
+- v0 = *(int*)(old_sp+0x20)  -- then sign-extended to 16-bit
+- v1 = *(int*)(old_sp+0x28)  -- then sign-extended to 16-bit
+- fp = *(int*)(old_sp+0x3c)  -- pointer
+- s1 = *(unsigned char*)(old_sp+0x14)
+- s2 = *(unsigned char*)(old_sp+0x18)
+- s6 = *(short*)(old_sp+0x24)  -- 16-bit signed
+- s7 = *(short*)(old_sp+0x2c)  -- 16-bit signed
+- a1 (from stack) = *(unsigned short*)(old_sp+0x1c)
+- a0 = a0 & 0xff
+- a1 = a1 & 0xff
+- a2 = a2 & 0xff
+- s3 = sign_ext16(a3)
+
+Then:
+- v0 (from old_sp+0x20) is sign-extended: `sll a0, v0, 16; sra v0, a0, 16` → v0 = sign_ext16(v0)
+- v1 (from old_sp+0x28) is sign-extended: `sll v1, v1, 16; sra a1, v1, 16` → a1 = sign_ext16(v1)
+
+Wait, let me re-read:
+```
+800278EC  sll     a0, v0, 16
+800278F0  sra     v0, a0, 16      # v0 = sign_ext16(original_v0)
+800278F4  sll     v1, v1, 16
+800278F8  sw      v0, 0x20(sp)    # store sign_ext16(v0)
+800278FC  lw      v0, 0x88(sp)   # v0 = *(old_sp+0x38) -- this is a different value!
+80027900  sra     a1, v1, 16     # a1 = sign_ext16(original_v1)
+80027904  sw      a1, 0x24(sp)   # store sign_ext16(v1)
+80027908  lhu     a1, 0x6c(sp)   # a1 = *(unsigned short*)(old_sp+0x1c)
+```
+
+So after this block:
+- v0 = *(int*)(old_sp+0x38)  -- let's call this "flag" or "condition"
+- a1 = *(unsigned short*)(old_sp+0x1c)  -- let's call this "field_0x1c"
+
+Then:
+```
+8002790C  andi    a2, a2, 0xff
+80027910  sw      ra, 0x4c(sp)
+80027914  sw      s0, 0x28(sp)
+80027918  sw      a2, 0x18(sp)
+8002791C  beqz    v0, 0x8002794c
+80027920  sw      a1, 0x1c(sp)
+```
+
+So if v0 (the value from old_sp+0x38) is non-zero, we enter the branch. In the delay slot, a1 is stored to sp+0x1c.
+
+If v0 != 0:
+```
+80027924  sra     v0, a0, 17      # v0 = a0 >> 17  (a0 is the 16-bit sign-extended value from old_sp+0x20)
+80027928  addu    v0, s3, v0     # v0 = s3 + (a0 >> 17)
+8002792C  sra     v1, v1, 17     # v1 = v1 >> 17  (v1 is the 16-bit sign-extended value from old_sp+0x28)
+80027930  subu    v0, v0, v1     # v0 = s3 + (a0 >> 17) - (v1 >> 17)
+80027934  sll     v0, v0, 16
+80027938  sra     s3, v0, 16     # s3 = sign_ext16(s3 + (a0 >> 17) - (v1 >> 17))
+```
+
+Wait, let me re-check. At this point:
+- a0 = *(int*)(old_sp+0x20) sign-extended to 16 bits (stored at sp+0x20)
+- v1 = *(int*)(old_sp+0x28) sign-extended to 16 bits (stored at sp+0x24)
+
+Actually wait. Let me re-trace more carefully.
+
+After:
+```
+800278EC  sll     a0, v0, 16     # a0 = v0 << 16  (v0 was loaded from old_sp+0x20)
+800278F0  sra     v0, a0, 16     # v0 = sign_ext16(v0_original)
+800278F4  sll     v1, v1, 16     # v1 = v1_original << 16
+800278F8  sw      v0, 0x20(sp)   # save sign_ext16(v0_original)
+800278FC  lw      v0, 0x88(sp)   # v0 = *(old_sp+0x38)  [OVERWRITES v0!]
+80027900  sra     a1, v1, 16     # a1 = sign_ext16(v1_original)
+80027904  sw      a1, 0x24(sp)   # save sign_ext16(v1_original)
+80027908  lhu     a1, 0x6c(sp)   # a1 = *(unsigned short*)(old_sp+0x1c)  [OVERWRITES a1!]
+```
+
+So at this point:
+- v0 = *(int*)(old_sp+0x38)
+- a1 = *(unsigned short*)(old_sp+0x1c)
+- The sign-extended values are saved at sp+0x20 and sp+0x24
+
+Then:
+```
+8002790C  andi    a2, a2, 0xff   # a2 = a2 & 0xff
+80027910  sw      ra, 0x4c(sp)
+80027914  sw      s0, 0x28(sp)
+80027918  sw      a2, 0x18(sp)
+8002791C  beqz    v0, 0x8002794c   # if v0 == 0, skip
+80027920  sw      a1, 0x1c(sp)     # delay slot: save a1
+```
+
+If v0 != 0 (i.e., *(old_sp+0x38) != 0):
+```
+80027924  sra     v0, a0, 17      # a0 still holds v0_original << 16 from 800278EC
+```
+
+Wait, a0 was set at 800278EC: `sll a0, v0, 16`. At that point v0 was the value from old_sp+0x20. So a0 = (value_from_old_sp+0x20) << 16.
+
+Then at 80027924: `sra v0, a0, 17` = ((value_from_old_sp+0x20) << 16) >> 17 = value_from_old_sp+0x20 >> 1.
+
+Hmm, that's just dividing by 2 (arithmetic shift). Let me reconsider.
+
+Actually wait. Let me re-read the sequence more carefully:
+
+```
+800278EC  sll     a0, v0, 16     # a0 = v0 << 16
+800278F0  sra     v0, a0, 16     # v0 = (v0 << 16) >> 16 = sign_ext16(v0)
+```
+
+So after 800278F0, v0 = sign_ext16(value_from_old_sp+0x20), and a0 = value_from_old_sp+0x20 << 16.
+
+Then v0 gets overwritten at 800278FC. But a0 still holds value_from_old_sp+0x20 << 16.
+
+At 80027924: `sra v0, a0, 17` = (value_from_old_sp+0x20 << 16) >> 17 = value_from_old_sp+0x20 >> 1.
+
+So this is: sign_ext16(value_from_old_sp+0x20) / 2.
+
+Similarly for v1:
+```
+800278F4  sll     v1, v1, 16     # v1 = v1_original << 16
+80027900  sra     a1, v1, 16     # a1 = sign_ext16(v1_original)
+```
+
+Then v1 still holds v1_original << 16.
+
+At 8002792C: `sra v1, v1, 17` = (v1_original << 16) >> 17 = v1_original >> 1.
+
+So the computation in the branch is:
+```
+s3_new = sign_ext16(s3 + (val_0x20 >> 1) - (val_0x28 >> 1))
+```
+
+Where s3 = sign_ext16(a3).
+
+Then:
+```
+8002793C  addu    v1, s4, s6     # v1 = s4 + s6
+80027940  subu    v1, v1, s7     # v1 = s4 + s6 - s7
+80027944  sll     v1, v1, 16
+80027948  sra     s4, v1, 16     # s4 = sign_ext16(s4 + s6 - s7)
+```
+
+So s4_new = sign_ext16(s4 + s6 - s7) where s4 was from old_sp+0x10, s6 from old_sp+0x24, s7 from old_sp+0x2c.
+
+Now after the branch (at 0x8002794C):
+```
+8002794C  lui     v1, 0x8005
+80027950  lw      s0, 0x2e10(v1)  ; = 0x80052E10
+```
+
+So s0 = *(int*)0x80052E10. According to the notes, this is the "normal packet allocator" or a linked list head.
+
+```
+80027958  move    a0, s0
+8002795C  addiu   v0, s0, 0x28
+80027960  jal     0x8004ae6c
+80027964  sw      v0, 0x2e10(v1)  ; = 0x80052E10
+```
+
+So it calls FUN_8004AE6C with a0 = s0 (the current head), and the return value is stored back to 0x80052E10. This looks like a list manipulation - perhaps removing the head node or allocating a new one.
+
+Wait, looking at the tabledump: `80052E10: 0 0 205 70A 804 0 0 C` - the value is 0, so the list is empty initially.
+
+Actually, looking more carefully at the call pattern:
+- a0 = s0 (current value at 0x80052E10)
+- v0 = s0 + 0x28 (computed before the call, but in the delay slot)
+- After the call, v0 is stored back to 0x80052E10
+
+This looks like a function that takes the current list head and returns a new head (perhaps after allocating a node or modifying the list). The `v0 = s0 + 0x28` in the delay slot might be setting up something for the callee.
+
+Actually wait - the delay slot instruction `addiu v0, s0, 0x28` executes before the jal. So v0 = s0 + 0x28 is set before the call. But then the jal overwrites v0 with the return value. So the v0 = s0 + 0x28 is just a side effect of the delay slot, not an argument.
+
+Hmm, but actually in MIPS, the arguments to a function are in a0-a3. The delay slot instruction just happens to be `addiu v0, s0, 0x28`. This is likely just a "useful" delay slot instruction that the compiler placed there. It doesn't affect the call arguments.
+
+Wait, but it does set v0 before the call. If the function at 0x8004AE6C uses v0 as an argument... but in the standard MIPS calling convention, v0 is not an argument register. The arguments are a0-a3. So this is just a delay slot filler.
+
+Let me continue:
+
+```
+80027968  lw      v0, 0x84(sp)   # v0 = *(old_sp+0x34)
+80027970  beqz    v0, 0x80027998  # if v0 == 0, skip
+80027974  move    a0, s0         # a0 = s0 (the new value from 0x80052E10)
+80027978  jal     0x8004ad9c
+8002797C  addiu   a1, zero, 0x1  # delay slot: a1 = 1
+```
+
+So if *(old_sp+0x34) != 0, call FUN_8004AD9C with a0 = s0, a1 = 1.
+
+Then:
+```
+80027980  lw      v1, 0x84(sp)   # v1 = *(old_sp+0x34)
+80027988  addiu   v0, v1, -0x1   # v0 = v1 - 1
+8002798C  sll     v0, v0, 5      # v0 = (v1 - 1) << 5 = (v1 - 1) * 32
+80027990  or      v0, s5, v0     # v0 = s5 | ((v1 - 1) * 32)
+80027994  andi    s5, v0, 0xffff # s5 = (s5 | ((v1 - 1) * 32)) & 0xffff
+```
+
+So s5 = (s5 | ((val_0x34 - 1) << 5)) & 0xFFFF.
+
+This looks like setting a bit field in a 16-bit value. (val_0x34 - 1) << 5 selects which 5-bit field to modify, and the OR sets bits in that field. Actually, it's more like: take the lower 5 bits of (val_0x34 - 1) as a field index, shift left by 5 to position it, OR with s5, and mask to 16 bits.
+
+Wait, that doesn't quite make sense. Let me re-read:
+- v0 = (v1 - 1) << 5
+- v0 = s5 | v0
+- s5 = v0 & 0xffff
+
+So s5_new = (s5 | ((v1-1) << 5)) & 0xFFFF.
+
+This is setting bits at position 5*(v1-1) through 5*(v1-1)+4 in s5. It's ORing in the bits from (v1-1) at that position. Actually no, it's ORing the value (v1-1) shifted to position 5. So it's setting the bits of (v1-1) at bit position 5 in s5.
+
+Hmm, actually I think this is: s5 has multiple 5-bit fields, and this is setting field (v1-1) to the value (v1-1). Or perhaps it's a bitmask where bit 5*(v1-1) through 5*(v1-1)+4 gets set.
+
+Actually, I think the interpretation is: s5 is a 16-bit value with multiple 5-bit fields (3 fields in 15 bits, or 2 fields in 10 bits with 6 spare). The operation sets the field at index (v1-1) to the value (v1-1). But that's a weird operation.
+
+More likely: s5 is a bitfield, and this operation sets bits 5*(v1-1) through 5*(v1-1)+4 to the value (v1-1) & 0x1F. This could be a "layer" or "plane" selection where each 5-bit field represents something.
+
+Actually, I think the most natural reading is: s5 contains packed 5-bit values, and this sets the (v1-1)th 5-bit field to the value (v1-1). This is used later as a 16-bit value stored at offset 0x16 in the structure.
+
+Now let's look at the stores to s0 (the structure pointer):
+
+```
+80027998  lw      a1, 0x10(sp)   # a1 = a0_original & 0xff (from arg a0)
+800279A0  sb      a1, 0x4(s0)    # s0[0x4] = arg_a0
+800279A4  lw      v0, 0x14(sp)   # v0 = a1_original & 0xff (from arg a1)
+800279AC  sb      v0, 0x5(s0)    # s0[0x5] = arg_a1
+800279B0  lw      v1, 0x18(sp)   # v1 = a2 & 0xff (from arg a2)
+800279B4  sb      s1, 0x1c(s0)   # s0[0x1c] = s1 (from old_sp+0x14)
+800279B8  sb      s1, 0xc(s0)    # s0[0xc] = s1
+800279BC  sb      s2, 0x15(s0)   # s0[0x15] = s2 (from old_sp+0x18)
+800279C0  sb      s2, 0xd(s0)    # s0[0xd] = s2
+800279C4  sb      v1, 0x6(s0)    # s0[0x6] = arg_a2
+800279C8  addu    v1, s2, s6     # v1 = s2 + s6
+800279CC  lw      a1, 0x20(sp)  # a1 = sign_ext16(val_old_sp+0x20)
+800279D4  sh      s5, 0x16(s0)  # s0[0x16] = s5 (16-bit)
+800279E0  sb      v1, 0x25(s0)  # s0[0x25] = s2 + s6
+800279E4  sb      v1, 0x1d(s0)  # s0[0x1d] = s2 + s6
+800279E8  addu    v0, s1, a1     # v0 = s1 + sign_ext16(val_old_sp+0x20)
+800279EC  sb      v0, 0x24(s0)  # s0[0x24] = s1 + val_0x20
+800279F0  sb      v0, 0x14(s0)  # s0[0x14] = s1 + val_0x20
+800279F4  lw      v0, 0x1c(sp)  # v0 = a1_from_stack (old_sp+0x1c) [only if v0_0x38 != 0]
+800279FC  sh      s3, 0x8(s0)   # s0[0x8] = s3 (16-bit)
+80027A00  sh      s4, 0xa(s0)   # s0[0xa] = s4 (16-bit)
+80027A04  sh      v0, 0xe(s0)   # s0[0xe] = val_0x1c (16-bit)
+80027A08  addu    v0, s4, s7    # v0 = s4 + s7
+80027A0C  lw      a1, 0x24(sp) # a1 = sign_ext16(val_old_sp+0x28)
+80027A14  lui     a0, 0xff      # a0 = 0x00ff0000
+80027A18  sh      s4, 0x12(s0) # s0[0x12] = s4 (16-bit)
+80027A20  ori     a0, a0, 0xffff # a0 = 0x00ffffffff
+80027A24  sh      s3, 0x18(s0) # s0[0x18] = s3 (16-bit)
+80027A28  sh      v0, 0x1a(s0) # s0[0x1a] = s4 + s7 (16-bit)
+80027A2C  sh      v0, 0x22(s0) # s0[0x22] = s4 + s7 (16-bit)
+80027A30  addu    v1, s3, a1    # v1 = s3 + sign_ext16(val_old_sp+0x28)
+80027A34  lui     a1, 0xff00    # a1 = 0xff000000
+80027A38  sh      v1, 0x10(s0) # s0[0x10] = s3 + val_0x28 (16-bit)
+80027A3C  sh      v1, 0x20(s0) # s0[0x20] = s3 + val_0x28 (16-bit)
+```
+
+Then the pointer manipulation:
+```
+80027A40  lw      v1, 0x0(s0)   # v1 = s0[0x0] (32-bit)
+80027A44  lw      v0, 0x0(fp)   # v0 = fp[0x0] (32-bit)
+80027A4C  and     v1, v1, a1    # v1 = s0[0x0] & 0xff000000
+80027A50  and     v0, v0, a0    # v0 = fp[0x0] & 0x00ffffffff
+80027A54  or      v1, v1, v0    # v1 = (s0[0x0] & 0xff000000) | (fp[0x0] & 0x00ffffffff)
+80027A58  and     a0, s0, a0    # a0 = s0 & 0x00ffffffff
+80027A5C  sw      v1, 0x0(s0)   # s0[0x0] = (s0[0x0] & 0xff000000) | (fp[0x0] & 0x00ffffffff)
+80027A60  lw      v0, 0x0(fp)   # v0 = fp[0x0]
+80027A68  and     v0, v0, a1    # v0 = fp[0x0] & 0xff000000
+80027A6C  or      v0, v0, a0    # v0 = (fp[0x0] & 0xff000000) | (s0 & 0x00ffffffff)
+80027A70  sw      v0, 0x0(fp)   # fp[0x0] = (fp[0x0] & 0xff000000) | (s0 & 0x00ffffffff)
+```
+
+This is swapping the lower 24 bits between s0[0x0] and fp[0x0], while preserving the upper 8 bits of each.
+
+This is very characteristic of a doubly-linked list operation! The upper 8 bits are likely flags, and the lower 24 bits are the pointer (PS1 has 2MB of RAM, so 21 bits for the address, but 24 bits gives room for flags in bits 21-23).
+
+Actually, in PS1, RAM is at 0x80000000-0x801FFFFF (2MB). The upper 8 bits (0x80) are the RAM marker. So the upper byte is 0x80 for RAM addresses. The lower 24 bits contain the actual address (0x000000-0x1FFFFF) plus possibly some flags.
+
+Wait, but the mask is 0xff000000 for the "upper part" and 0x00ffffffff for the "lower part". So:
+- Upper byte (bits 24-31): preserved from original
+- Lower 3 bytes (bits 0-23): swapped between s0[0x0] and fp[0x0]
+
+This is definitely a linked list splice operation. s0 and fp are two nodes in a list, and this swaps their "next" or "prev" pointers (stored in the first 4 bytes of each node) while preserving the high byte (which might contain flags or the 0x80 RAM marker).
+
+Actually, looking at the notes: "the normal packet allocator at 0x80052E10" - this is a linked list allocator. The function at 0x8004AE6C likely allocates a new node from the free list and returns the new head. Then this function fills in the node's fields and splices it into the list at position fp.
+
+Let me now think about what this function does overall:
+
+1. It reads a structure from the stack (passed as an argument block)
+2. It calls a function to get/allocate a node (0x8004AE6C)
+3. Optionally calls another function (0x8004AD9C) 
+4. It fills in the allocated node with various fields from the input structure and the register arguments
+5. It splices the new node into a linked list (swapping pointers between s0 and fp)
+
+This looks like a "create a new entity/object and insert it into the world" function. Given the game is Bust a Groove 2 (a rhythm game), this could be creating a note, a character, a UI element, etc.
+
+Let me now think about the structure layout based on the stores:
+
+Offset | Size | Value
+-------|------|------
+0x00   | 32-bit | pointer (list link, upper byte preserved)
+0x04   | 8-bit  | arg_a0 (0-255)
+0x05   | 8-bit  | arg_a1 (0-255)
+0x06   | 8-bit  | arg_a2 (0-255)
+0x07   | ?      | (not written)
+0x08   | 16-bit | s3 (sign_ext16(a3) or modified)
+0x0A   | 16-bit | s4 (from stack or modified)
+0x0C   | 8-bit  | s1 (from old_sp+0x14)
+0x0D   | 8-bit  | s2 (from old_sp+0x18)
+0x0E   | 16-bit | val_0x1c (from old_sp+0x1c)
+0x10   | 16-bit | s3 + val_0x28
+0x12   | 16-bit | s4
+0x14   | 8-bit  | s1 + val_0x20
+0x15   | 8-bit  | s2
+0x16   | 16-bit | s5 (bitfield)
+0x18   | 16-bit | s3
+0x1A   | 16-bit | s4 + s7
+0x1C   | 8-bit  | s1
+0x1D   | 8-bit  | s2 + s6
+0x20   | 16-bit | s3 + val_0x28
+0x22   | 16-bit | s4 + s7
+0x24   | 8-bit  | s1 + val_0x20
+0x25   | 8-bit  | s2 + s6
+
+The structure is at least 0x26 bytes (38 bytes).
+
+Now let me think about the arguments:
+- a0: 8-bit value (0-255) → stored at offset 0x4
+- a1: 8-bit value (0-255) → stored at offset 0x5
+- a2: 8-bit value (0-255) → stored at offset 0x6
+- a3: 16-bit value (sign-extended) → used in computation for s3
+- Stack structure (old_sp+0x10 to old_sp+0x3c): various fields
+- fp: pointer to a list node (the insertion point)
+
+Wait, I need to reconsider. The "fp" register is loaded from old_sp+0x3c. In the MIPS calling convention, fp (s8) is a saved register. But here it's being loaded from the stack, which means it's a parameter passed on the stack.
+
+Actually, looking at this more carefully, I think the entire block from old_sp+0x10 to old_sp+0x3c is a structure passed as a stack argument, and a0-a3 are additional register arguments.
+
+Let me reconsider the function signature:
+- a0: 8-bit (type? id?)
+- a1: 8-bit (subtype? variation?)
+- a2: 8-bit (another type/flag?)
+- a3: 16-bit (value? position?)
+- stack[0x10]: 16-bit signed (x position?)
+- stack[0x14]: 8-bit unsigned (y? z?)
+- stack[0x18]: 8-bit unsigned (another coordinate?)
+- stack[0x1c]: 16-bit unsigned (parameter?)
+- stack[0x20]: 16-bit signed (dx? velocity?)
+- stack[0x24]: 16-bit signed (offset?)
+- stack[0x28]: 16-bit signed (dy? velocity?)
+- stack[0x2c]: 16-bit signed (offset?)
+- stack[0x30]: 16-bit unsigned (flags? layer?)
+- stack[0x34]: 32-bit (count? index?)
+- stack[0x38]: 32-bit (flag/condition)
+- stack[0x3c]: 32-bit (pointer - insertion point in list)
+
+This is a lot of parameters. It could be creating a game object (note, enemy, effect, etc.) with position, velocity, type, and insertion into the world list.
+
+Let me now write the C pseudocode.
+
+Actually, let me reconsider the stack layout. In MIPS, when a function is called, the arguments are in a0-a3, and additional arguments are on the stack. The caller pushes them before the jal. So the stack at the time of the call (before the callee's prologue) would have:
+
+sp → arg4, arg5, arg6, ...
+
+After the callee does `addiu sp, sp, -0x50`, the old sp is at sp+0x50.
+
+So:
+- old_sp + 0x00 = first stack arg
+- old_sp + 0x04 = second stack arg
+- etc.
+
+But wait, the function reads from old_sp+0x10 through old_sp+0x3c. That's 0x2C bytes (44 bytes) of arguments on the stack. That's a lot. It could be a single structure pointer, but the code reads individual fields, so it's likely a structure passed by value on the stack.
+
+Actually, in the MIPS/PS1 calling convention, if you pass a structure larger than 4 bytes, it's typically passed on the stack. The fields would be:
+
+old_sp+0x10: field_0 (16-bit)
+old_sp+0x14: field_1 (8-bit)
+old_sp+0x18: field_2 (8-bit)
+old_sp+0x1c: field_3 (16-bit)
+old_sp+0x20: field_4 (16-bit)
+old_sp+0x24: field_5 (16-bit)
+old_sp+0x28: field_6 (16-bit)
+old_sp+0x2c: field_7 (16-bit)
+old_sp+0x30: field_8 (16-bit)
+old_sp+0x34: field_9 (32-bit)
+old_sp+0x38: field_10 (32-bit)
+old_sp+0x3c: field_11 (32-bit, pointer)
+
+That's 44 bytes of structure. Plus 4 register args (a0-a3).
+
+Hmm, but wait. Let me reconsider. In the standard MIPS ABI, arguments are passed in a0-a3 first, then on the stack. But the stack arguments start at sp (the caller's sp at the time of the call). After the callee subtracts 0x50 from sp, the caller's sp is at sp+0x50.
+
+So the first stack argument is at sp+0x50 (old_sp+0x00), the second at sp+0x54 (old_sp+0x04), etc.
+
+But the code reads from sp+0x60 (old_sp+0x10) onwards. So there are 4 stack words (16 bytes) before the first field the code reads. Those might be:
+- old_sp+0x00: ra (return address)
+- old_sp+0x04: ? 
+- old_sp+0x08: ?
+- old_sp+0x0C: ?
+
+Actually, in the standard calling convention, ra is not pushed by the caller. The callee saves ra. So the stack at call time has:
+- sp+0x00: first stack arg
+- sp+0x04: second stack arg
+- ...
+
+But the code starts reading at old_sp+0x10. So there are 4 words (16 bytes) of stack args before the first one the code uses. Those could be:
+- old_sp+0x00: arg (not used by this function)
+- old_sp+0x04: arg (not used)
+- old_sp+0x08: arg (not used)
+- old_sp+0x0C: arg (not used)
+
+Or it could be that the structure is passed with some alignment/padding.
+
+Actually, I think the most likely interpretation is that this is a single large structure passed on the stack, starting at old_sp+0x10. The first 4 words (old_sp+0x00 to old_sp+0x0C) might be other arguments or padding.
+
+For the C pseudocode, I'll treat the stack arguments as a structure.
+
+Let me also note: the function doesn't return a meaningful value in v0 at the end. Let me check...
+
+At the end:
+```
+80027A70  sw      v0, 0x0(fp)   # v0 is used for the store
+80027A74  lw      fp, 0x48(sp)
+80027A78  jr      ra
+80027A7C  addiu   sp, sp, 0x50  # delay slot
+```
+
+v0 is last written at 80027A6C: `or v0, v0, a0`. Then it's stored to fp[0x0] at 80027A70. After that, v0 is not modified before jr ra. So v0 = (fp_original[0x0] & 0xff000000) | (s0 & 0x00ffffffff).
+
+But this is just the new value of fp[0x0], which is a side effect of the list splice. It's not really a "return value" in the traditional sense. The function's purpose is the side effects (creating and inserting the node).
+
+Actually wait, let me re-check. After 80027A70, is v0 modified?
+```
+80027A74  lw      fp, 0x48(sp)   # doesn't touch v0
+80027A78  jr      ra             # doesn't touch v0
+80027A7C  addiu   sp, sp, 0x50  # doesn't touch v0
+```
+
+So v0 at return = (fp_orig[0x0] & 0xFF000000) | (s0 & 0x00FFFFFF). This is the new first word of the fp node. It's not a meaningful return value; it's just the last computation result.
+
+Let me now write the C code.
+
+Actually, I realize I should double-check the `lw v0, 0x1c(sp)` at 800279F4. This loads from sp+0x1c, which was conditionally stored at 80027920 (in the branch delay slot) only if the v0!=0 branch was taken. If the branch was not taken (v0==0 at 8002791C), then sp+0x1c was never written to, and it contains whatever was on the stack before.
+
+Wait, let me re-check. The store at 80027920 is in the delay slot of the branch at 8002791C. The delay slot ALWAYS executes, regardless of whether the branch is taken. So `sw a1, 0x1c(sp)` at 80027920 always executes!
+
+Let me re-read:
+```
+8002791C  beqz    v0, 0x8002794c   # branch
+80027920  sw      a1, 0x1c(sp)     # DELAY SLOT - always executes
+```
+
+Yes! The delay slot always executes. So sp+0x1c is always written with a1 (which is the value from old_sp+0x1c). Good, so the load at 800279F4 always gets the correct value.
+
+Now let me also verify: at 800279F4, `lw v0, 0x1c(sp)` loads the value that was stored at 80027920. This is a1 from 80027908, which is `lhu a1, 0x6c(sp)` = *(unsigned short*)(old_sp+0x1c).
+
+So s0[0x0E] = *(unsigned short*)(old_sp+0x1c). Confirmed.
+
+Now let me write the full C pseudocode:
+
+```c
+// Global
+extern int g_list_head; // 0x80052E10
+
+// Structure passed on stack
+struct EntityParams {
+    int16_t field_0x00;  // old_sp+0x10
+    uint8_t field_0x04;  // old_sp+0x14
+    uint8_t field_0x08;  // old_sp+0x18
+    uint16_t field_0x0C; // old_sp+0x1c
+    int16_t field_0x10;  // old_sp+0x20
+    int16_t field_0x14;  // old_sp+0x24
+    int16_t field_0x18;  // old_sp+0x28
+    int16_t field_0x1C;  // old_sp+0x2c
+    uint16_t field_0x20; // old_sp+0x30
+    uint32_t field_0x24; // old_sp+0x34
+    uint32_t field_0x28; // old_sp+0x38
+    void* field_0x2C;    // old_sp+0x3c
+};
+
+void FUN_8002788C(uint8_t type_a, uint8_t type_b, uint8_t type_c, int16_t param_d,
+                  struct EntityParams *params, void *insert_before)
+{
+    // Actually, insert_before is params->field_0x2C
+    // Let me restructure...
+}
+```
+
+Hmm, actually the "fp" pointer is part of the stack structure (at old_sp+0x3c). So it's all one big parameter block. Let me just use the offsets.
+
+Let me write the C more carefully:
+
+```c
+// 0x80052E10 - linked list head (packet allocator)
+void create_entity(uint8_t a, uint8_t b, uint8_t c, int16_t d,
+                   int16_t p_0x10, uint8_t p_0x14, uint8_t p_0x18,
+                   uint16_t p_0x1C, int16_t p_0x20, int16_t p_0x24,
+                   int16_t p_0x28, int16_t p_0x2C, uint16_t p_0x30,
+                   uint32_t p_0x34, uint32_t p_0x38, void *p_0x3C)
+{
+    int16_t val_s3 = d;  // sign_ext16(a3)
+    int16_t val_s4 = p_0x10;
+    uint16_t val_s5 = p_0x30;
+    uint8_t val_s1 = p_0x14;
+    uint8_t val_s2 = p_0x18;
+    int16_t val_s6 = p_0x24;
+    int16_t val_s7 = p_0x2C;
+    int16_t val_20 = p_0x20;  // sign-extended
+    int16_t val_28 = p_0x28;  // sign-extended
+    uint16_t val_1C = p_0x1C;
+    void *insert_ptr = p_0x3C;
+    
+    // If p_0x38 != 0, adjust s3 and s4
+    if (p_0x38 != 0) {
+        val_s3 = (int16_t)(val_s3 + (val_20 >> 1) - (val_28 >> 1));
+        val_s4 = (int16_t)(val_s4 + val_s6 - val_s7);
+    }
+    
+    // Allocate node from list at 0x80052E10
+    void *node = g_list_head;
+    g_list_head = FUN_8004AE6C(node);  // a0 = node
+    
+    // If p_0x34 != 0, call FUN_8004AD9C and update s5
+    if (p_0x34 != 0) {
+        FUN_8004AD9C(node, 1);  // a0 = node, a1 = 1
+        val_s5 = (uint16_t)(val_s5 | ((p_0x34 - 1) << 5));
+    }
+    
+    // Fill in the node
+    node[0x4] = a;
+    node[0x5] = b;
+    node[0x1C] = val_s1;
+    node[0x0C] = val_s1;
+    node[0x15] = val_s2;
+    node[0x0D] = val_s2;
+    node[0x6] = c;
+    
+    uint8_t sum_25 = val_s2 + val_s6;
+    uint16_t s5_val = val_s5;
+    int16_t val_20_se = val_20;
+    
+    node[0x16] = s5_val;  // 16-bit store
+    node[0x25] = sum_25;
+    node[0x1D] = sum_25;
+    
+    uint8_t sum_24 = val_s1 + val_20_se;
+    node[0x24] = sum_24;
+    node[0x14] = sum_24;
+    
+    uint16_t val_1C_u = val_1C;
+    node[0x08] = val_s3;  // 16-bit store
+    node[0x0A] = val_s4;  // 16-bit store
+    node[0x0E] = val_1C_u;  // 16-bit store
+    
+    int16_t sum_1A = val_s4 + val_s7;
+    node[0x12] = val_s4;  // 16-bit store
+    node[0x18] = val_s3;  // 16-bit store
+    node[0x1A] = sum_1A;  // 16-bit store
+    node[0x22] = sum_1A;  // 16-bit store
+    
+    int16_t sum_10 = val_s3 + val_28;
+    node[0x10] = sum_10;  // 16-bit store
+    node[0x20] = sum_10;  // 16-bit store
+    
+    // Splice into linked list: swap lower 24 bits of node[0] and insert_ptr[0]
+    uint32_t node_word0 = *(uint32_t*)node;
+    uint32_t insert_word0 = *(uint32_t*)insert_ptr;
+    
+    *(uint32_t*)node = (node_word0 & 0xFF000000) | (insert_word0 & 0x00FFFFFF);
+    *(uint32_t*)insert_ptr = (insert_word0 & 0xFF000000) | ((uint32_t)node & 0x00FFFFFF);
+}
+```
+
+Wait, I need to be more careful about the order of stores and the exact values. Let me re-trace the stores in execution order:
+
+1. `sb a1, 0x4(s0)` → node[0x4] = a (arg a0 & 0xff)
+2. `sb v0, 0x5(s0)` → node[0x5] = b (arg a1 & 0xff)
+3. `sb s1, 0x1c(s0)` → node[0x1C] = val_s1
+4. `sb s1, 0xc(s0)` → node[0x0C] = val_s1
+5. `sb s2, 0x15(s0)` → node[0x15] = val_s2
+6. `sb s2, 0xd(s0)` → node[0x0D] = val_s2
+7. `sb v1, 0x6(s0)` → node[0x6] = c (arg a2 & 0xff)
+8. `sh s5, 0x16(s0)` → node[0x16..0x17] = val_s5 (16-bit)
+9. `sb v1, 0x25(s0)` → node[0x25] = val_s2 + val_s6
+10. `sb v1, 0x1d(s0)` → node[0x1D] = val_s2 + val_s6
+11. `sb v0, 0x24(s0)` → node[0x24] = val_s1 + val_20
+12. `sb v0, 0x14(s0)` → node[0x14] = val_s1 + val_20
+13. `sh s3, 0x8(s0)` → node[0x8..0x9] = val_s3 (16-bit)
+14. `sh s4, 0xa(s0)` → node[0x0A..0x0B] = val_s4 (16-bit)
+15. `sh v0, 0xe(s0)` → node[0x0E..0x0F] = val_1C (16-bit)
+16. `sh s4, 0x12(s0)` → node[0x12..0x13] = val_s4 (16-bit)
+17. `sh s3, 0x18(s0)` → node[0x18..0x19] = val_s3 (16-bit)
+18. `sh v0, 0x1a(s0)` → node[0x1A..0x1B] = val_s4 + val_s7 (16-bit)
+19. `sh v0, 0x22(s0)` → node[0x22..0x23] = val_s4 + val_s7 (16-bit)
+20. `sh v1, 0x10(s0)` → node[0x10..0x11] = val_s3 + val_28 (16-bit)
+21. `sh v1, 0x20(s0)` → node[0x20..0x21] = val_s3 + val_28 (16-bit)
+22. `sw v1, 0x0(s0)` → node[0x0..0x3] = spliced pointer
+23. `sw v0, 0x0(fp)` → insert_ptr[0x0..0x3] = spliced pointer
+
+Let me verify the structure size: the highest offset written is 0x25 (byte), so the structure is at least 0x26 bytes (38 bytes).
+
+Now, about the linked list splice: this is a classic "insert before" operation in a doubly-linked list where the first word of each node contains a pointer with flags in the upper byte.
+
+Actually, looking at it more carefully:
+- node[0] gets: (node[0] & 0xFF000000) | (insert_ptr[0] & 0x00FFFFFF)
+- insert_ptr[0] gets: (insert_ptr[0] & 0xFF000000) | (node_addr & 0x00FFFFFF)
+
+This swaps the lower 24 bits. If node[0] originally contained a "next" pointer and insert_ptr[0] contained the list head pointer, then after the swap:
+- node now points to what was the head's next (or whatever was in insert_ptr[0])
+- insert_ptr now points to node
+
+This is an "insert node before insert_ptr" operation in a singly-linked list where the first word is the next pointer.
+
+Wait, but the upper byte is preserved. In PS1, RAM addresses are 0x80000000-0x801FFFFF, so the upper byte is 0x80. The lower 24 bits (0x000000-0x1FFFFF) are the actual offset. So the upper byte is just the RAM marker and is always 0x80. The "swap" is really just swapping the 24-bit addresses while keeping the 0x80 prefix.
+
+But wait, if the upper byte is always 0x80, then the AND with 0xFF000000 and OR with the other's lower 24 bits is just: result = 0x80000000 | (other & 0x00FFFFFF). So it's just copying the lower 24 bits.
+
+Unless the upper byte contains flags! In some PS1 games, the upper byte of a pointer is used for flags (like "is active", "is in a particular layer", etc.). In that case, the swap preserves each node's flags while swapping the address part.
+
+Given the context (Bust a Groove 2, a rhythm game), and the notes mentioning "packet allocator", this is likely creating a game object (note, enemy, effect, UI element) and inserting it into the active objects list.
+
+Let me also look at the FUN_8004AE6C call more carefully:
+- a0 = s0 = current value at 0x80052E10 (the list head)
+- Return value (v0) is stored back to 0x80052E10
+
+This is a typical "allocate from free list" pattern:
+- If the free list is non-empty, pop the head, return the new head, and the popped node is the allocated block.
+- If the free list is empty, it might allocate a new block or return NULL.
+
+But wait, the code doesn't check if the return value is NULL. It proceeds to fill in the node regardless. So either:
+1. The allocator always succeeds (never returns NULL)
+2. The game doesn't handle allocation failure (crashes if list is empty)
+
+Given the tabledump shows 0x80052E10 = 0, the list starts empty. So the first call must allocate a new block.
+
+Actually, looking at the tabledump more carefully: `80052E10: 0 0 205 70A 804 0 0 C` - this looks like a dump of memory starting at 0x80052E10. The first word is 0 (the list head is NULL/empty). The subsequent bytes might be the first allocated node or just adjacent memory.
+
+Hmm, actually if the list head is 0, then s0 = 0, and the call FUN_8004AE6C(0) would need to handle the empty list case.
+
+Let me reconsider. Maybe 0x80052E10 is not a list head but a pointer to the "current allocation" or "next free block". The function at 0x8004AE6C might be a memory allocator that:
+- Takes the current free pointer
+- Returns a new free pointer (advanced by the block size)
+- The allocated block is at the old pointer
+
+In that case, s0 (the returned value) would be the new free pointer, and the allocated block would be at the old s0 value. But the code uses the returned value as the node to fill in...
+
+Actually wait, let me re-read:
+```
+8002794C  lui     v1, 0x8005
+80027950  lw      s0, 0x2e10(v1)  ; = 0x80052E10
+80027958  move    a0, s0
+8002795C  addiu   v0, s0, 0x28
+80027960  jal     0x8004ae6c
+80027964  sw      v0, 0x2e10(v1)  ; = 0x80052E10
+```
+
+So:
+- s0 = g_80052E10 (loaded)
+- a0 = s0 (argument to function)
+- v0 = s0 + 0x28 (delay slot, doesn't matter)
+- Call FUN_8004AE6C
+- g_80052E10 = v0 (return value)
+
+Then s0 is used as the node pointer for all the stores. So s0 is the OLD value of g_80052E10, and it's the node being filled in.
+
+This means FUN_8004AE6C takes the current node pointer, does something (maybe advances a free list), and returns the new value for g_80052E10. The old value (s0) is the allocated node.
+
+This is consistent with a "bump allocator" or "free list pop":
+- g_80052E10 points to the next free block
+- FUN_8004AE6C(old_ptr) returns the new "next free" pointer
+- The old_ptr is the block you just allocated
+
+The node size appears to be 0x28 (40 bytes) based on the `addiu v0, s0, 0x28` in the delay slot (though that's just a delay slot filler, it might hint at the block size).
+
+Actually, the delay slot instruction is just there to fill the slot. The compiler might have put it there because it was computing s0+0x28 for some other purpose, or it's just a "nop-like" instruction. I shouldn't read too much into it.
+
+But the node structure we're filling is at least 0x26 bytes, which is less than 0x28. So 0x28 (40 bytes) could be the block size.
+
+Now for FUN_8004AD9C:
+- Called with a0 = s0 (the node), a1 = 1
+- Only called if p_0x34 != 0
+- After the call, s5 is modified: s5 |= (p_0x34 - 1) << 5
+
+This might be a "register" or "initialize" call on the node. The a1=1 might be a flag or mode.
+
+Let me now think about what kind of object this is creating. Given:
+- 3 8-bit type/ID fields (a, b, c)
+- Position-like fields (val_s3, val_s4 with offsets)
+- A 16-bit bitfield (s5)
+- Multiple "base + offset" computations suggesting position calculations
+- Insertion into a linked list
+
+In Bust a Groove 2, this could be:
+- A note in the playfield
+- A character/sprite
+- A UI element
+- An effect/particle
+
+The "base + offset" pattern (val_s1 + val_20, val_s2 + val_s6, val_s3 + val_28, val_s4 + val_s7) suggests position = base_position + velocity*time or base + offset.
+
+Given the context of the notes mentioning "packet allocator" and "UI ordering table", this might be creating a UI packet or game object.
+
+Let me finalize my analysis and write the response.
+
+One more thing to check: the `lw v0, 0x1c(sp)` at 800279F4. I said this loads the value stored at 80027920 (the delay slot store). Let me verify:
+- 80027920: `sw a1, 0x1c(sp)` - stores a1 (which is *(unsigned short*)(old_sp+0x1c)) to sp+0x1c
+- 800279F4: `lw v0, 0x1c(sp)` - loads from sp+0x1c
+
+Yes, this loads back the value that was stored. So node[0x0E] = *(unsigned short*)(old_sp+0x1c). Confirmed.
+
+Now let me also verify the s5 computation:
+```
+80027980  lw      v1, 0x84(sp)   # v1 = *(old_sp+0x34) = p_0x34
+80027988  addiu   v0, v1, -0x1   # v0 = p_0x34 - 1
+8002798C  sll     v0, v0, 5      # v0 = (p_0x34 - 1) << 5
+80027990  or      v0, s5, v0     # v0 = s5 | ((p_0x34 - 1) << 5)
+80027994  andi    s5, v0, 0xffff # s5 = (s5 | ((p_0x34 - 1) << 5)) & 0xFFFF
+```
+
+So s5_new = (s5 | ((p_0x34 - 1) << 5)) & 0xFFFF.
+
+This sets bits in s5. Specifically, it ORs the value (p_0x34 - 1) into the bit position starting at bit 5. So if p_0x34 = 1, it sets bit 5. If p_0x34 = 2, it sets bits 5-6. If p_0x34 = 3, it sets bits 5-7. Etc.
+
+Actually, (p_0x34 - 1) << 5 means the value (p_0_34 - 1) is placed starting at bit 5. So:
+- p_0x34 = 1: 0 << 5 = 0, so s5 unchanged
+- p_0x34 = 2: 1 << 5 = 0x20, sets bit 5
+- p_0x34 = 3: 2 << 5 = 0x40, sets bit 6
+- p_0x34 = 4: 3 << 5 = 0x60, sets bits 5 and 6
+- p_0x34 = 5: 4 << 5 = 0x80, sets bit 7
+
+This looks like it's setting a 5-bit field (bits 5-9) to the value (p_0x34 - 1). But since it's OR (not AND-then-OR), it only sets bits, never clears them. So it's "mark" style: set the bits corresponding to (p_0x34 - 1) in the field starting at bit 5.
+
+Actually, I think the most natural interpretation is: s5 is a 16-bit value with a 5-bit field at bits 5-9 (and possibly other fields). This operation sets that field to (p_0x34 - 1) & 0x1F. But since it's OR, it can only set bits, not clear them. So it's more like "add this layer/plane to the set of active layers".
+
+For the C code, I'll write it as: `s5 |= ((p_0x34 - 1) << 5); s5 &= 0xFFFF;`
+
+Now let me write the final response.

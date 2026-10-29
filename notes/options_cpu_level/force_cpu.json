@@ -1,0 +1,9216 @@
+{
+ "levels": "5014",
+ "char": 20,
+ "events": [
+  {
+   "pc": "0x800359A0",
+   "ra": "0x80035920",
+   "s0": "0x80090000",
+   "s3": "0x80060000",
+   "flag": 0,
+   "step": 5,
+   "sub": 6,
+   "clock": 9830,
+   "track": 2
+  },
+  {
+   "pc": "0x80035858",
+   "ra": "0x80035848",
+   "s0": "0x0000000C",
+   "s3": "0x00000000",
+   "flag": 0,
+   "step": 6,
+   "sub": 1,
+   "clock": 62,
+   "track": -1
+  }
+ ],
+ "samples": [
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 1,
+   "sub": 25,
+   "elapsed": 38506.0532321,
+   "game_type": 1,
+   "clock": 65,
+   "track": 2,
+   "beat": 0,
+   "judge_beat": 0,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "sub": 25,
+   "elapsed": 38508.0873111,
+   "game_type": 1,
+   "clock": 430,
+   "track": 2,
+   "beat": 7,
+   "judge_beat": 8,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "sub": 25,
+   "elapsed": 38510.1323646,
+   "game_type": 1,
+   "clock": 797,
+   "track": 2,
+   "beat": 20,
+   "judge_beat": 20,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38512.1663504,
+   "game_type": 1,
+   "clock": 1162,
+   "track": 2,
+   "beat": 33,
+   "judge_beat": 33,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    0,
+    0
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38514.1946042,
+   "game_type": 1,
+   "clock": 1526,
+   "track": 2,
+   "beat": 46,
+   "judge_beat": 46,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    660,
+    630
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38516.2560451,
+   "game_type": 1,
+   "clock": 1896,
+   "track": 2,
+   "beat": 58,
+   "judge_beat": 59,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    1710,
+    1860
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38518.2791412,
+   "game_type": 1,
+   "clock": 2259,
+   "track": 2,
+   "beat": 71,
+   "judge_beat": 71,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    3990,
+    2460
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38520.3245426,
+   "game_type": 1,
+   "clock": 2626,
+   "track": 2,
+   "beat": 84,
+   "judge_beat": 84,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    4620,
+    3420
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38522.3751266,
+   "game_type": 1,
+   "clock": 2994,
+   "track": 2,
+   "beat": 97,
+   "judge_beat": 97,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    5700,
+    4650
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38524.431441,
+   "game_type": 1,
+   "clock": 3363,
+   "track": 2,
+   "beat": 110,
+   "judge_beat": 110,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    8220,
+    5670
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38526.4376081,
+   "game_type": 1,
+   "clock": 3723,
+   "track": 2,
+   "beat": 122,
+   "judge_beat": 122,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    8940,
+    8010
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38528.4660113,
+   "game_type": 1,
+   "clock": 4087,
+   "track": 2,
+   "beat": 135,
+   "judge_beat": 135,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    10290,
+    8370
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38530.5221856,
+   "game_type": 1,
+   "clock": 4456,
+   "track": 2,
+   "beat": 148,
+   "judge_beat": 148,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    12330,
+    8370
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38532.5724639,
+   "game_type": 1,
+   "clock": 4824,
+   "track": 2,
+   "beat": 160,
+   "judge_beat": 161,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    12330,
+    10260
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38534.6234772,
+   "game_type": 1,
+   "clock": 5191,
+   "track": 2,
+   "beat": 173,
+   "judge_beat": 173,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    14400,
+    10260
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38536.6736898,
+   "game_type": 1,
+   "clock": 5560,
+   "track": 2,
+   "beat": 186,
+   "judge_beat": 186,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    15210,
+    11490
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38538.7190309,
+   "game_type": 1,
+   "clock": 5927,
+   "track": 2,
+   "beat": 199,
+   "judge_beat": 199,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    15600,
+    12840
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38540.7582408,
+   "game_type": 1,
+   "clock": 6293,
+   "track": 2,
+   "beat": 212,
+   "judge_beat": 212,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    16920,
+    13590
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38542.7982888,
+   "game_type": 1,
+   "clock": 6659,
+   "track": 2,
+   "beat": 224,
+   "judge_beat": 225,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    19560,
+    14730
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38544.8486874,
+   "game_type": 1,
+   "clock": 7027,
+   "track": 2,
+   "beat": 237,
+   "judge_beat": 237,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    21490,
+    14150
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38546.8993493,
+   "game_type": 1,
+   "clock": 7395,
+   "track": 2,
+   "beat": 250,
+   "judge_beat": 250,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    23650,
+    14150
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38548.9387366,
+   "game_type": 1,
+   "clock": 7761,
+   "track": 2,
+   "beat": 263,
+   "judge_beat": 263,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    26260,
+    14150
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38551.0119729,
+   "game_type": 1,
+   "clock": 8133,
+   "track": 2,
+   "beat": 276,
+   "judge_beat": 276,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    28330,
+    14150
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38553.029917,
+   "game_type": 1,
+   "clock": 8493,
+   "track": 2,
+   "beat": 288,
+   "judge_beat": 288,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    29710,
+    15290
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38555.1080867,
+   "game_type": 1,
+   "clock": 8868,
+   "track": 2,
+   "beat": 301,
+   "judge_beat": 302,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    30640,
+    16130
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "sub": 25,
+   "elapsed": 38557.1809301,
+   "game_type": 1,
+   "clock": 9240,
+   "track": 2,
+   "beat": 314,
+   "judge_beat": 314,
+   "total": 320,
+   "winner": 0,
+   "scores": [
+    32200,
+    17360
+   ],
+   "flag": 0,
+   "fever": 0
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 5,
+   "sub": 6,
+   "elapsed": 38560.0058599,
+   "game_type": 1,
+   "clock": 9700,
+   "track": 2,
+   "beat": 321,
+   "judge_beat": 321,
+   "total": 320,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "end_gate": {
+    "controllers": "40b712800010000400010000010000000000000000000008ffffffff000000f88efffff700000000f8fdffff000000000000000000000680ffffff7fb80100000000000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f000000000000000000000000000000002c391a800010000400010000010000000000000000000008ffffffff000000f890fffff70000000008020000000000000000000000000680ffffff7fb80100000200000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffff7f00000000000000000000000000000000",
+    "sound_slots": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff0500001e0512",
+    "camera": 1,
+    "result_clips": "8d009700"
+   },
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38562.7267747,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38564.9616382,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38567.0066409,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38569.0905008,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38571.1524548,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38573.192306,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38575.2537748,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38577.3210749,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38579.3441667,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38581.3501439,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38583.4178907,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38585.4627119,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38587.5522396,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38589.6145246,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38591.6592749,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38593.715855,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38595.7608158,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38597.8223935,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38599.8845289,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38601.9128846,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38603.9464035,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38605.9749902,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38608.0034996,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38610.054057,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38612.0716383,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38614.1890237,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38616.2176138,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38618.2679426,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38620.313362,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38622.3361236,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38624.3701428,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38626.415067,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38628.5212521,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38630.538612,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38632.6399245,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38634.707279,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38636.7352737,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38638.7693232,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38640.8033087,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38642.8426681,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38644.9158771,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38646.9330057,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38648.9614567,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38651.040122,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38653.1134672,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38655.163857,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38657.1696191,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38659.2148165,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38661.2379636,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38663.2829396,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38665.3446101,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38667.3896116,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38669.4402474,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38671.5246852,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38673.6032704,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38675.6371714,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38677.7100934,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38679.7216307,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38681.80595,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38683.8455737,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38685.9014325,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38687.9522536,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38690.0531974,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38692.0982772,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38694.1267173,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38696.1720114,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38698.222469,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38700.2561121,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38702.3291148,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38704.3629306,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38706.4751436,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38708.5316405,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38710.6155031,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38712.6552456,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38714.6889921,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38716.7399,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38718.8462939,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38720.8858574,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38722.919769,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38724.9424034,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38727.0213576,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38729.0942216,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38731.1613471,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38733.2340975,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38735.3018049,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38737.3301078,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38739.4031907,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38741.4646721,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38743.4991928,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38745.5775423,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38747.622602,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38749.6510548,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38751.6850682,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38753.7966556,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38755.8586458,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38757.993362,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38760.0157833,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38762.0942975,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38764.1559976,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38766.1846913,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38768.246326,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38770.3639703,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38772.4311414,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38774.4819331,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38776.560421,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38778.6111253,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38780.667532,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38782.7069062,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38784.7463854,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38786.8195461,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38788.8869159,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38790.9597111,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38793.010603,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38795.0390655,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38797.0784934,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38799.1125923,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38801.1241366,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38803.1805497,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38805.2531836,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38807.2817935,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38809.3436311,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38811.4002973,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38813.4786537,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38815.5845777,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38817.6522563,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38819.7306892,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38821.803592,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38823.8654927,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38825.9106341,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38828.0004081,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38830.0622773,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38832.1128311,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38834.2190554,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38836.2644376,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38838.3148193,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38840.3934974,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38842.4608399,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38844.5172448,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38846.5342665,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38848.5963173,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38850.6358734,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38852.6642058,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38854.7202907,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38856.7320317,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38858.7548389,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38860.788958,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38862.8396714,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38864.8794067,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38866.9745573,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38869.0472517,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38871.1089975,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38873.1148846,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38875.1549635,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38877.2501536,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38879.3176012,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38881.379433,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38883.4133374,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38885.4920617,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38887.5312945,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38889.6321692,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38891.710541,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38893.7836593,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38895.8232591,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38897.929778,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38900.0024274,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38902.0421079,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38904.1148556,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38906.1376687,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38908.199903,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38910.2503851,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38912.3124696,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38914.3464532,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38916.3967881,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38918.4530487,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38920.5094346,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38922.6547197,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38924.6670777,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38926.7285386,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38928.7958845,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38930.8467054,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38932.9027557,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38934.9422852,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38937.0208577,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38939.0881444,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38941.1106271,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38943.1225809,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38945.2180139,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38947.2407015,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38949.3133887,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38951.3422013,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38953.3871694,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38955.4264339,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38957.4550252,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38959.4833046,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38961.5395126,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38963.579398,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38965.6245649,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38967.6806506,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38969.7534121,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38971.8210328,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38973.8769892,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38975.9892104,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38978.0122112,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38980.0683242,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38982.1136008,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38984.219418,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38986.3093391,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38988.3320579,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38990.3886554,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38992.4112991,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38994.5342454,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38996.5629812,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 38998.630306,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39000.6586249,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39002.7314383,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39004.7712437,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39006.8161478,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39008.8667655,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39010.9341384,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39013.0406973,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39015.0579404,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39017.1142874,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39019.1873706,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39021.2600134,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39023.3164177,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39025.3780611,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39027.3846156,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39029.4629307,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39031.5135781,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39033.5530353,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39035.6318909,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39037.6601502,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39039.7275102,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39041.7667603,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39043.8122605,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39045.8905926,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39048.0026863,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39050.031036,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39052.0817982,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39054.1547963,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39056.2274899,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39058.2616164,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39060.3068586,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39062.3741239,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39064.3798729,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39066.4253452,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39068.4979799,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39070.5597747,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39072.5720436,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39074.6499647,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39076.6785565,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39078.7181645,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39080.7242599,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39082.7525596,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39084.8034898,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39086.8318627,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39088.8935333,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39090.9385367,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39093.017506,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39095.0620517,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39097.1241076,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39099.1522649,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39101.1921463,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39103.2316143,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39105.282173,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39107.3217985,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39109.3501774,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39111.3897659,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39113.4293134,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39115.4742537,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39117.4973346,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39119.5420534,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39121.5486847,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39123.6268627,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39125.6552455,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39127.7060525,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39129.7456101,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39131.7682784,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39133.8023539,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39135.8254444,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39137.8532642,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39139.8762442,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39141.9329241,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39143.9441303,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39146.0174482,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39148.090041,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39150.1020902,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39152.1357344,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39154.1919643,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39156.3041513,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39158.3211764,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39160.3831278,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39162.400326,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39164.423379,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39166.4404853,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39168.485359,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39170.4972212,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39172.5370438,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39174.604105,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39176.6268319,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39178.6831478,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39180.7396053,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39182.7900474,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39184.8354304,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39186.8748217,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39188.8810017,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39190.9314906,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39192.9434333,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39195.0053355,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39197.0670653,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39199.0786606,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39201.1126134,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39203.1465495,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39205.197397,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39207.2535657,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39209.3097838,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39211.3435169,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39213.4164887,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39215.4395075,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39217.4957884,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39219.5517663,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39221.608333,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39223.6980444,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39225.7096553,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39227.765639,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39229.7773014,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39231.8173137,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39233.8958102,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39235.9408239,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39237.9524316,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39239.9807881,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39242.0482516,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39244.0765379,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39246.1161098,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39248.138755,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39250.1839823,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39252.2623495,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39254.3133483,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39256.3472783,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39258.3697671,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39260.4538887,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39262.4657608,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39264.5053389,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39266.5226563,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39268.5620534,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39270.5736479,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39272.6192637,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39274.6527832,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39276.7089314,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39278.7429969,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39280.8047698,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39282.8279173,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39284.83953,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39286.9014114,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39288.9184187,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39290.9580492,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39292.9642069,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39295.0594477,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39297.0931749,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39299.1441895,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39301.1778999,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39303.2506306,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39305.2962272,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39307.3020865,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39309.3525947,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39311.4200951,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39313.4543294,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39315.4603256,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39317.4999359,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39319.5224584,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39321.6067494,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39323.6295253,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39325.6577771,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39327.7032628,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39329.7258316,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39331.7818481,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39333.799628,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39335.8834407,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39337.9116855,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39340.0071159,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39342.0413982,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39344.0808764,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39346.1147844,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39348.159832,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39350.1881905,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39352.2612475,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39354.3394609,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39356.3845983,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39358.4634786,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39360.5138516,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39362.5759138,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39364.5933666,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39366.6436291,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39368.6943749,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39370.7173128,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39372.7456691,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39374.7516475,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39376.8026599,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39378.8472637,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39380.9093369,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39382.9432607,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39385.0164316,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39387.0944645,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39389.1342382,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39391.1738096,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39393.1967774,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39395.2749711,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39397.3091729,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39399.3376918,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39401.3547309,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39403.4279936,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39405.478644,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39396.2837368,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39396.8077961,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39397.3091729,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39397.8330514,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39398.3343156,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39398.8359757,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39399.3376918,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39399.8390164,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39400.3404314,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39400.8479188,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39401.3547309,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39401.8560925,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39402.3798527,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39402.8926191,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39403.4279936,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39403.962801,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39404.4644521,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39404.9659564,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39405.478644,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  },
+  {
+   "state": 15,
+   "phase": 1,
+   "step": 7,
+   "sub": 3,
+   "elapsed": 39405.9798424,
+   "game_type": 1,
+   "clock": 98,
+   "track": 28,
+   "beat": 1,
+   "judge_beat": 1,
+   "total": 32,
+   "winner": 1,
+   "scores": [
+    31150,
+    20270
+   ],
+   "flag": 0,
+   "fever": 1
+  }
+ ]
+}

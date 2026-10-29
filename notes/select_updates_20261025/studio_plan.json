@@ -1,0 +1,36 @@
+{
+  "Main Executable": [
+    {
+      "address": "8002D9D4",
+      "old": "40a00208",
+      "new": "00e80208",
+      "disassemble": true,
+      "reason": "Upload Burger Dog select assets before Hamm setup"
+    }
+  ],
+  "Select Extension": [
+    {
+      "address": "800A211C",
+      "old": "87fe0008",
+      "new": "40e80208",
+      "disassemble": true,
+      "reason": "Burger Dog uses Hamm gameplay and costume choice"
+    }
+  ],
+  "CE Options Menus": [
+    {
+      "address": "800A0460",
+      "old": "19000324",
+      "new": "26000324",
+      "disassemble": true,
+      "reason": "Raise title eight pixels and widen horizontal draw scale"
+    },
+    {
+      "address": "800A04E8",
+      "old": "1b000224",
+      "new": "13000224",
+      "disassemble": true,
+      "reason": "Raise title eight pixels and widen horizontal draw scale"
+    }
+  ]
+}

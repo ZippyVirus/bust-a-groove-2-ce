@@ -1,0 +1,161 @@
+{
+ "schema": 1,
+ "about": "Manually reviewed Options entry names, supported by current Studio decompiler/instruction export and tools/build_debug_menu.py. Confirmed means code role established, not exhaustive runtime equivalence. raw/studio preserves pre-C-import evidence. Only four functions in options_animation.c are enabled C replacements.",
+ "types_header": "../character_select/readable/bag2_select_types.h",
+ "types_category": "/BAG2CE_Options",
+ "sections": [
+  {
+   "component": "Title and Options",
+   "program": "/CE Workspace/Title and Options",
+   "functions": [
+    {
+     "entry": "80092564",
+     "name": "Options_Init",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/80092564.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_Init. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "80092828",
+     "name": "Options_UpdateRetail",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/80092828.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_UpdateRetail. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "80096254",
+     "name": "Options_TransitionUpdate",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/80096254.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_TransitionUpdate. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "80096408",
+     "name": "Options_DrawPanelLayer",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/80096408.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_DrawPanelLayer. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "80096990",
+     "name": "Options_DrawPopupFrame",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/80096990.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_DrawPopupFrame. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "80097538",
+     "name": "Options_InputUp",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/80097538.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_InputUp. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "80097888",
+     "name": "Options_PopupInputUp",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/80097888.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_PopupInputUp. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "80097920",
+     "name": "Options_PopupInputDown",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/80097920.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_PopupInputDown. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "800927F4",
+     "name": "Options_CloseAudio",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/800927F4.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_CloseAudio. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "8009311C",
+     "name": "Options_MainList",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/8009311C.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_MainList. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "800951A0",
+     "name": "Options_UpdateRetailPopup",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/800951A0.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_UpdateRetailPopup. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "800951E8",
+     "name": "Options_PopupAnimateOpen",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/800951E8.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_PopupAnimateOpen. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "80095C6C",
+     "name": "Options_DrawHeading",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/80095C6C.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_DrawHeading. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "80095E90",
+     "name": "Options_DrawCursor",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/80095E90.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_DrawCursor. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "8009636C",
+     "name": "Options_TransitionStart",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/8009636C.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_TransitionStart. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "8009638C",
+     "name": "Options_TransitionAtPeak",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/8009638C.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_TransitionAtPeak. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "800963D0",
+     "name": "Options_DrawPanel",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/800963D0.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_DrawPanel. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "800976E0",
+     "name": "Options_InputDown",
+     "keep_name": true,
+     "confidence": "Confirmed",
+     "evidence": "Pre-import instruction/decompiler evidence: raw/studio/800976E0.json and .c. CE integration references: tools/build_debug_menu.py.",
+     "comment": "Options_InputDown. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    }
+   ],
+   "labels": []
+  }
+ ],
+ "externals": [],
+ "globals": []
+}

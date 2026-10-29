@@ -1,0 +1,303 @@
+Let me analyze this MIPS function at 0x800177FC carefully.
+
+First, let me trace through the instructions:
+
+```
+800177FC  addiu   sp, sp, -0x40          ; push 0x40 bytes of stack frame
+80017800  sw      s2, 0x38(sp)           ; save s2
+80017804  move    s2, a0                  ; s2 = a0 (first argument)
+80017808  sw      s0, 0x30(sp)           ; save s0
+8001780C  lui     s0, 0x8006             ; s0 = 0x80060000
+80017810  lw      a0, 0xe30(s0)          ; a0 = *(0x80060E30)  [resolved address]
+80017814  addiu   a1, sp, 0x10           ; a1 = sp + 0x10 (stack buffer)
+80017818  sw      ra, 0x3c(sp)           ; save ra
+8001781C  jal     0x80013fc4             ; call FUN_80013fc4(a0, sp+0x10)
+80017820  sw      s1, 0x34(sp)           ; save s1 (in delay slot of jal? No, this is after jal)
+```
+
+Wait, let me re-read. The jal at 0x8001781C has a delay slot. The instruction at 0x80017820 is the delay slot for the jal. So `sw s1, 0x34(sp)` executes BEFORE the jump to 0x80013fc4. But wait, s1 hasn't been set yet at that point... Let me re-read.
+
+Actually, looking more carefully at the instruction flow:
+
+```
+800177FC  addiu   sp, sp, -0x40
+80017800  sw      s2, 0x38(sp)
+80017804  move    s2, a0
+80017808  sw      s0, 0x30(sp)
+8001780C  lui     s0, 0x8006
+80017810  lw      a0, 0xe30(s0)    ; a0 = *(0x80060E30)
+80017814  addiu   a1, sp, 0x10     ; a1 = sp + 0x10
+80017818  sw      ra, 0x3c(sp)     ; save ra
+8001781C  jal     0x80013fc4       ; call FUN_80013fc4
+80017820  sw      s1, 0x34(sp)     ; DELAY SLOT of jal - saves s1 (which is 0 or garbage at this point)
+```
+
+Wait, that's odd. The delay slot saves s1, but s1 hasn't been set yet. Let me re-examine.
+
+Actually, I need to reconsider. In MIPS, the delay slot instruction executes BEFORE the branch/jump. So:
+
+```
+8001781C  jal     0x80013fc4       ; jump to 0x80013fc4
+80017820  sw      s1, 0x34(sp)     ; DELAY SLOT: executes before jump
+```
+
+So s1 is saved (whatever value it has) before the call. Since s1 hasn't been set in this function yet, it's just preserving the caller's s1. That makes sense as part of the prologue.
+
+Now after the jal returns (to 0x80017824):
+
+```
+80017824  addiu   s1, s0, 0xe30    ; s1 = 0x80060E30
+80017828  lw      v0, 0xe30(s0)    ; v0 = *(0x80060E30)
+8001782C  lw      a0, 0x8(s1)      ; a0 = *(0x80060E38)
+80017830  lw      v1, 0x1538(v0)   ; v1 = *(v0 + 0x1538)  ; v0 = *(0x80060E30), so v1 = *( *(0x80060E30) + 0x1538 )
+80017834  addiu   a1, sp, 0x20     ; a1 = sp + 0x20
+80017838  jal     0x80013fc4       ; call FUN_80013fc4(a0, sp+0x20)
+8001783C  sw      v1, 0x14(sp)     ; DELAY SLOT: save v1 to sp+0x14
+```
+
+Wait, the delay slot for the second jal is at 0x8001783C. So `sw v1, 0x14(sp)` executes BEFORE the second call to FUN_80013fc4.
+
+Let me re-trace:
+
+After first call returns (pc = 0x80017824):
+```
+80017824  addiu   s1, s0, 0xe30    ; s1 = 0x80060E30
+80017828  lw      v0, 0xe30(s0)    ; v0 = *(0x80060E30)  [same as what was passed as a0 to first call]
+8001782C  lw      a0, 0x8(s1)      ; a0 = *(0x80060E38)
+80017830  lw      v1, 0x1538(v0)   ; v1 = *(v0 + 0x1538)
+80017834  addiu   a1, sp, 0x20     ; a1 = sp + 0x20
+80017838  jal     0x80013fc4       ; call FUN_80013fc4(*(0x80060E38), sp+0x20)
+8001783C  sw      v1, 0x14(sp)     ; DELAY SLOT: *(sp+0x14) = v1 = *( *(0x80060E30) + 0x1538 )
+```
+
+After second call returns (pc = 0x80017840):
+```
+80017840  lw      v0, 0x10(sp)     ; v0 = *(sp+0x10)  [first call's output buffer, first word]
+80017844  lw      v1, 0x20(sp)     ; v1 = *(sp+0x20)  [second call's output buffer, first word]
+80017848  lw      a0, 0x8(s1)      ; a0 = *(0x80060E38)
+8001784C  lw      ra, 0x3c(sp)     ; restore ra
+80017850  lw      s1, 0x34(sp)     ; restore s1
+80017854  lw      s0, 0x30(sp)     ; restore s0
+80017858  addu    v0, v0, v1       ; v0 = *(sp+0x10) + *(sp+0x20)
+8001785C  lw      a1, 0x1538(a0)   ; a1 = *( *(0x80060E38) + 0x1538 )
+80017860  lw      v1, 0x18(sp)     ; v1 = *(sp+0x18)  [first call's output buffer, third word? sp+0x10, sp+0x14, sp+0x18]
+80017864  lw      a0, 0x28(sp)     ; a0 = *(sp+0x28)  [second call's output buffer, second word? sp+0x20, sp+0x24, sp+0x28]
+80017868  sra     v0, v0, 1        ; v0 = (v0) >> 1  (arithmetic shift right by 1, i.e., divide by 2)
+8001786C  sw      v0, 0x0(s2)      ; *(s2) = ( *(sp+0x10) + *(sp+0x20) ) / 2
+80017870  lw      v0, 0x14(sp)     ; v0 = *(sp+0x14)  [this is the value saved in delay slot: *( *(0x80060E30) + 0x1538 )]
+80017874  addu    v1, v1, a0       ; v1 = *(sp+0x18) + *(sp+0x28)
+80017878  sra     v1, v1, 1        ; v1 = (v1) / 2
+8001787C  addu    v0, v0, a1       ; v0 = *(sp+0x14) + *( *(0x80060E38) + 0x1538 )
+80017880  sra     v0, v0, 1        ; v0 = (v0) / 2
+80017884  sw      v1, 0x8(s2)      ; *(s2+8) = ( *(sp+0x18) + *(sp+0x28) ) / 2
+80017888  sw      a1, 0x24(sp)     ; *(sp+0x24) = a1 = *( *(0x80060E38) + 0x1538 )  [store to stack, but this is after all the meaningful stores]
+8001788C  sw      v0, 0x4(s2)      ; *(s2+4) = ( *(sp+0x14) + *( *(0x80060E38) + 0x1538 ) ) / 2
+80017890  lw      s2, 0x38(sp)     ; restore s2
+80017894  jr      ra               ; return
+80017898  addiu   sp, sp, 0x40     ; DELAY SLOT of jr: pop stack
+```
+
+Wait, let me reconsider the stack layout. The function allocates 0x40 bytes. Let me map the stack:
+
+sp+0x00 to sp+0x3F is the frame.
+
+Saved registers:
+- sp+0x30: s0
+- sp+0x34: s1
+- sp+0x38: s2
+- sp+0x3c: ra
+
+Output buffers (passed to FUN_80013fc4):
+- sp+0x10: first call's output (a1 = sp+0x10)
+- sp+0x20: second call's output (a1 = sp+0x20)
+
+The first call: FUN_80013fc4(*(0x80060E30), sp+0x10)
+The second call: FUN_80013fc4(*(0x80060E38), sp+0x20)
+
+Now, the outputs are read:
+- sp+0x10: first word of first output
+- sp+0x14: second word of first output (but this was overwritten by the delay slot store!)
+- sp+0x18: third word of first output
+- sp+0x20: first word of second output
+- sp+0x28: second word of second output (wait, sp+0x20, sp+0x24, sp+0x28)
+
+Hmm wait. The delay slot at 0x8001783C stores v1 to sp+0x14. This overwrites whatever the first call wrote to sp+0x14.
+
+So the first call's output at sp+0x10 is preserved, but sp+0x14 is overwritten with *( *(0x80060E30) + 0x1538 ).
+
+Let me re-examine what's read:
+- v0 = *(sp+0x10) — first call output, word 0
+- v1 = *(sp+0x20) — second call output, word 0
+- a1 = *( *(0x80060E38) + 0x1538 ) — some field
+- v1 = *(sp+0x18) — first call output, word 2
+- a0 = *(sp+0x28) — second call output, word 2
+- v0 = *(sp+0x14) — OVERWRITTEN by delay slot = *( *(0x80060E30) + 0x1538 )
+
+So the computation is:
+- result[0] = ( first_out[0] + second_out[0] ) / 2
+- result[4] = ( *( *(0x80060E30) + 0x1538 ) + *( *(0x80060E38) + 0x1538 ) ) / 2
+- result[8] = ( first_out[2] + second_out[2] ) / 2
+
+Wait, let me re-check. The stores to s2 are:
+- sw v0, 0x0(s2) → result[0]
+- sw v1, 0x8(s2) → result[8] (i.e., *(s2+8))
+- sw v0, 0x4(s2) → result[4] (i.e., *(s2+4))
+
+And there's also:
+- sw a1, 0x24(sp) → this stores to the stack, not to s2. This is at 0x80017888.
+
+Wait, sp+0x24 is within the second call's output buffer (sp+0x20 to sp+0x2F presumably). So this is writing to the local stack buffer, not to the output. This seems like a dead store or a side effect. Let me check if it's read later... No, it's not read after this point. The function returns immediately after. So this is a dead store to the stack.
+
+Actually wait, let me re-read the order of stores:
+
+```
+8001786C  sw      v0, 0x0(s2)      ; store 1: *(s2+0)
+80017884  sw      v1, 0x8(s2)      ; store 2: *(s2+8)
+80017888  sw      a1, 0x24(sp)     ; store 3: *(sp+0x24) - stack, not output
+8001788C  sw      v0, 0x4(s2)      ; store 4: *(s2+4)
+```
+
+So the output structure at s2 is 12 bytes (3 words):
+- s2+0: average of first_out[0] and second_out[0]
+- s2+4: average of *( *(0x80060E30)+0x1538 ) and *( *(0x80060E38)+0x1538 )
+- s2+8: average of first_out[2] and second_out[2]
+
+This looks like it's computing the midpoint between two 2D or 3D points! The FUN_80013fc4 calls seem to get some position data, and then the function averages them.
+
+Let me think about what FUN_80013fc4 might do. It takes:
+- a0: a pointer (from 0x80060E30 or 0x80060E38)
+- a1: a pointer to a buffer (sp+0x10 or sp+0x20)
+
+And it writes at least 3 words (12 bytes) to the buffer (we read sp+0x10, sp+0x14, sp+0x18 for the first, and sp+0x20, sp+0x24, sp+0x28 for the second).
+
+Actually, we read:
+- First buffer: sp+0x10 (word 0), sp+0x14 (word 1, overwritten), sp+0x18 (word 2)
+- Second buffer: sp+0x20 (word 0), sp+0x28 (word 2)
+
+We don't read sp+0x24 of the second buffer (it's overwritten by the dead store). And sp+0x14 of the first buffer is overwritten before being read.
+
+So the function computes:
+- out[0] = (buf1[0] + buf2[0]) / 2
+- out[1] = (field1 + field2) / 2  where field1 = *( *(0x80060E30) + 0x1538 ), field2 = *( *(0x80060E38) + 0x1538 )
+- out[2] = (buf1[2] + buf2[2]) / 2
+
+This is computing a midpoint/average of two positions, where the middle component comes from a different source (a field at offset 0x1538 in the objects pointed to by the pointers at 0x80060E30 and 0x80060E38).
+
+Now let me think about the globals:
+- 0x80060E30: pointer to some object (let's call it objA)
+- 0x80060E38: pointer to another object (let's call it objB)
+- objA->field_0x1538: some value (probably a Y coordinate or similar)
+- objB->field_0x1538: some value
+
+The datarefs.txt mentions 0x80060E30 with size<=4, and 0x80060E38 with size<=8. These are pointers.
+
+The o3refs and o4refs show these are referenced from object files, suggesting they're game state variables.
+
+Let me now write the C pseudocode:
+
+```c
+// FUN_800177FC(s2)
+// a0 = pointer to output (12 bytes: 3 words)
+// Returns: void (no value in v0 at jr ra? Let me check)
+
+void FUN_800177FC(void *out) {
+    int *s2 = a0;  // output pointer
+    
+    // First call: get data from objA
+    int *objA_ptr = *(int *)0x80060E30;
+    int buf1[3];  // at sp+0x10
+    FUN_80013fc4(objA_ptr, buf1);
+    
+    // Second call: get data from objB
+    int *objB_ptr = *(int *)0x80060E38;
+    int buf2[3];  // at sp+0x20
+    int fieldA = *( *(int *)0x80060E30 + 0x1538/4 );  // *(objA + 0x1538)
+    FUN_80013fc4(objB_ptr, buf2);
+    // delay slot: buf1[1] = fieldA  (overwrites buf1[1])
+    
+    // Compute averages
+    int fieldB = *( *(int *)0x80060E38 + 0x1538/4 );  // *(objB + 0x1538)
+    
+    s2[0] = (buf1[0] + buf2[0]) / 2;
+    s2[2] = (buf1[2] + buf2[2]) / 2;
+    s2[1] = (fieldA + fieldB) / 2;
+}
+```
+
+Wait, I need to be more careful about the order. Let me re-trace:
+
+After both calls return:
+```
+80017840  lw      v0, 0x10(sp)     ; v0 = buf1[0]
+80017844  lw      v1, 0x20(sp)     ; v1 = buf2[0]
+80017848  lw      a0, 0x8(s1)      ; a0 = *(0x80060E38) = objB_ptr
+8001784C  lw      ra, 0x3c(sp)     ; restore ra
+80017850  lw      s1, 0x34(sp)     ; restore s1
+80017854  lw      s0, 0x30(sp)     ; restore s0
+80017858  addu    v0, v0, v1       ; v0 = buf1[0] + buf2[0]
+8001785C  lw      a1, 0x1538(a0)   ; a1 = *(objB_ptr + 0x1538)
+80017860  lw      v1, 0x18(sp)     ; v1 = buf1[2]
+80017864  lw      a0, 0x28(sp)     ; a0 = buf2[2]
+80017868  sra     v0, v0, 1        ; v0 = (buf1[0] + buf2[0]) / 2
+8001786C  sw      v0, 0x0(s2)      ; out[0] = (buf1[0] + buf2[0]) / 2
+80017870  lw      v0, 0x14(sp)     ; v0 = buf1[1] = fieldA (overwritten by delay slot)
+80017874  addu    v1, v1, a0       ; v1 = buf1[2] + buf2[2]
+80017878  sra     v1, v1, 1        ; v1 = (buf1[2] + buf2[2]) / 2
+8001787C  addu    v0, v0, a1       ; v0 = fieldA + fieldB
+80017880  sra     v0, v0, 1        ; v0 = (fieldA + fieldB) / 2
+80017884  sw      v1, 0x8(s2)      ; out[2] = (buf1[2] + buf2[2]) / 2
+80017888  sw      a1, 0x24(sp)     ; buf2[1] = fieldB (dead store to stack)
+8001788C  sw      v0, 0x4(s2)      ; out[1] = (fieldA + fieldB) / 2
+80017890  lw      s2, 0x38(sp)     ; restore s2
+80017894  jr      ra
+80017898  addiu   sp, sp, 0x40     ; delay slot: pop frame
+```
+
+So the return value: v0 at the time of `jr ra` is... let me trace. After 0x8001788C, v0 = (fieldA + fieldB) / 2. Then at 0x80017890, s2 is restored. At 0x80017894, jr ra. The delay slot at 0x80017898 is `addiu sp, sp, 0x40`.
+
+So v0 at return = (fieldA + fieldB) / 2. But this is also stored to out[1]. So the function returns the middle component of the averaged result. Actually, it's not clear if this is intentional or just a side effect. The last write to v0 before jr ra is at 0x80017880 (sra v0, v0, 1), and then it's stored at 0x8001788C. No further writes to v0. So v0 = (fieldA + fieldB) / 2 at return.
+
+But wait - is this meaningful? The function writes 3 words to the output and also returns one of them in v0. This could be intentional (returning the Y component) or just a side effect of the register allocation.
+
+Let me also note: the `sw a1, 0x24(sp)` at 0x80017888 is a dead store. It writes to the stack frame which is about to be popped. It's not read by anyone. This is likely a compiler artifact.
+
+Now, about the sra (arithmetic shift right): for negative values, sra rounds toward negative infinity, not toward zero. So this is NOT the same as C's `/ 2` for negative odd numbers. In C, -3/2 = -1, but sra of -3 by 1 = -2. However, in practice for coordinates this might not matter much, or the compiler might have used sra because it was targeting a specific behavior. I'll note this.
+
+Actually, the system prompt says: "Compilers still use shifts for powers of two, with a +(2^n-1) correction for negative values so the result rounds toward zero." But here there's NO correction added. So this is a plain arithmetic shift, which means it rounds toward negative infinity. I should note this.
+
+Let me also check: is this function computing the midpoint between two camera positions or two entity positions? The globals at 0x80060E30 and 0x80060E38 are pointers to objects, and the field at offset 0x1538 is read from those objects. The FUN_80013fc4 function seems to extract some position data from those objects.
+
+Given the context (Bust a Groove 2), this could be:
+- Computing the midpoint between two characters' positions
+- Computing a camera target position
+- Computing a spawn point
+
+The fact that the middle component (index 1) comes from a different source (the 0x1538 field) rather than from FUN_80013fc4's output is interesting. It suggests that FUN_80013fc4 provides X and Z (or some other pair), while the Y (or middle) coordinate is stored directly in the object at offset 0x1538.
+
+Actually, looking at the offsets:
+- buf1[0] = sp+0x10 → used for out[0]
+- buf1[1] = sp+0x14 → overwritten, not used from buf1
+- buf1[2] = sp+0x18 → used for out[2]
+- buf2[0] = sp+0x20 → used for out[0]
+- buf2[1] = sp+0x24 → overwritten (dead store)
+- buf2[2] = sp+0x28 → used for out[2]
+
+So FUN_80013fc4 writes at least 3 words, but only words 0 and 2 are used. Word 1 is discarded (overwritten). This suggests FUN_80013fc4 might write a 3D position (x, y, z) and only x and z are used here, while y comes from the 0x1538 field.
+
+Or FUN_80013fc4 writes something else entirely and we're only using components 0 and 2.
+
+Let me finalize my analysis. The function:
+1. Takes a pointer to a 12-byte output structure (3 × int16 or 3 × int32? Given the sra and the context of PS1 game coordinates, likely int16, but the code uses 32-bit loads/stores)
+2. Reads two global pointers (0x80060E30 and 0x80060E38)
+3. Calls FUN_80013fc4 twice with those pointers and local buffers
+4. Computes the element-wise average of the two results, with the middle element coming from the 0x1538 field of each object
+5. Stores the 3 averaged values to the output
+6. Returns the middle averaged value in v0 (side effect)
+
+Let me write the final C code now.
+
+Actually, I realize I should double-check: are these int16 or int32 values? The code uses `lw` and `sw` (32-bit), and `sra` (32-bit arithmetic shift). So they're 32-bit integers in the code. But in PS1 games, coordinates are often stored as 16-bit in GTE registers. However, since the code uses 32-bit operations, I'll treat them as 32-bit in the pseudocode.
+
+Let me also reconsider the `sw a1, 0x24(sp)` dead store. sp+0x24 is within the second buffer (sp+0x20 to sp+0x2F). So it's writing fieldB to buf2[1]. This is indeed a dead store since the stack is popped immediately after. It's a compiler artifact - the compiler allocated a1 and spilled it to the stack as part of register management, but it's never read back.
+
+Now let me write the final answer.

@@ -1,0 +1,55 @@
+{
+  "Character Select": [
+    {
+      "address": "8008FF48",
+      "old": "0c000224",
+      "new": "0e000224",
+      "disassemble": true,
+      "reason": "RANDOM is last stage-ring slot"
+    },
+    {
+      "address": "80090060",
+      "old": "0c000224",
+      "new": "0e000224",
+      "disassemble": true,
+      "reason": "RANDOM is last stage-ring slot"
+    },
+    {
+      "address": "800915EC",
+      "old": "0c000224",
+      "new": "0e000224",
+      "disassemble": true,
+      "reason": "RANDOM is last stage-ring slot"
+    },
+    {
+      "address": "80091690",
+      "old": "0c000324",
+      "new": "0e000324",
+      "disassemble": true,
+      "reason": "RANDOM is last stage-ring slot"
+    },
+    {
+      "address": "800917C0",
+      "old": "0c000224",
+      "new": "0e000224",
+      "disassemble": true,
+      "reason": "RANDOM is last stage-ring slot"
+    },
+    {
+      "address": "80093AE0",
+      "old": "0c001e24",
+      "new": "0e001e24",
+      "disassemble": true,
+      "reason": "RANDOM is last stage-ring slot"
+    }
+  ],
+  "CE Select Assets and Hooks": [
+    {
+      "address": "800A8314",
+      "old": "0c00482c020000150000000001004224",
+      "new": "00000000000000000000000000000000",
+      "disassemble": true,
+      "reason": "Modulo14 now directly selects the 14 real-stage slots"
+    }
+  ]
+}

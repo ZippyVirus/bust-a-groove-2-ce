@@ -1,0 +1,22 @@
+# GCC 12.3.0 (PSn00bSDK 0.24) with the exact flags of tools/ce_c_functions.py compile_functions(), -Os.
+# readable = decomp/.../select_flow.c as of the hashes in source_hashes.json; proposed = proposals/select_flow.proposed.c
+function                       slot                bytes readable   fit proposed   fit
+CharacterSelect_Init           8008F76C..8008F9AF   580      536    ok      536    ok
+CharacterSelect_Update         8008F9B0..8008FBA7   504      472    ok      472    ok
+ScreenFade_UpdateExit          8008FBA8..8008FCE3   316      312    ok      312    ok
+SelectState_Setup              8008FCE4..8008FD03    32       32    ok       32    ok
+SelectCursors_Setup            8008FD04..800900D3   976      816    ok      816    ok
+SelectState_Choosing           800900D4..80090357   644      648  OVER      644    ok
+SelectState_IconsFlyOut        80090500..8009066F   368      352    ok      352    ok
+SelectState_EnterStageSelect   80090670..8009069F    48       44    ok       44    ok
+SelectState_StageSelect        800906A0..80090873   468      440    ok      440    ok
+SelectState_IconsReturn        800908D0..80090B33   612      576    ok      576    ok
+SelectState_BeginExit          80090B34..80090B4F    28       24    ok       24    ok
+SelectState_ExitFade           80090B50..80090D1B   460      444    ok      444    ok
+Challenger_Begin               80090D1C..80090E6B   336      292    ok      292    ok
+SelectState_Challenger         80090E6C..8009105B   496      448    ok      448    ok
+
+helpers (need a home outside the flow slots):
+  CE_DebugPractice_ExitState     104 bytes
+  CE_Select_CommitAndExit        168 bytes
+  CE_Picker_FinalizeAndExit      32 bytes

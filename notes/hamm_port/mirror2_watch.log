@@ -1,0 +1,37 @@
+P2 {'address': '0x8019F738', 'size': 8, 'data': '0101010100010400'}
+CD {'has_media': True, 'status_register': '0x00000018', 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'current_lba': 141417, 'current_track': 1, 'track_count': 1, 'disc_size_lba': 262301, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue', 'position_mm': 31, 'position_ss': 25, 'position_ff': 42}
+0 {'state': 'running', 'game_serial': 'SLUS-01159', 'game_title': 'Bust A Groove 2 CE (Candidate)', 'frame_number': 6410, 'internal_frame_number': 3603, 'global_tick_counter': 3628784927} {'address': '0x8005FBD8', 'size': 24, 'data': '00003d0000000000000000000000000000000000c40e0000'}
+1 {'state': 'running', 'game_serial': 'SLUS-01159', 'game_title': 'Bust A Groove 2 CE (Candidate)', 'frame_number': 7314, 'internal_frame_number': 4055, 'global_tick_counter': 4140633139} {'address': '0x8005FBD8', 'size': 24, 'data': '000058000000000000000000000000000000000076110000'}
+MCP session cleanup failed: HTTP Error 404: Not Found
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\duckstation_http.py", line 43, in request
+    with self.http.open(req, timeout=self.timeout) as response:
+         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 493, in open
+    response = meth(req, response)
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 464, in _call_chain
+    result = func(*args)
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    s=call('get_status');m=call('read_memory',address='0x8005fbd8',size=24);print(i,s,m,flush=True);call('take_screenshot',path=str(Path(f'notes/hamm_port/mirror2_watch_{i}.png').resolve()))
+  File "<string>", line 4, in call
+    r=json.loads(c.call(n,kw)['content'][0]['text']);log.append({'tool':n,'args':kw,'result':r});return r
+                 ~~~~~~^^^^^^
+  File "C:\Bust a Groove 2 CE\tools\duckstation_http.py", line 113, in call
+    return self.request('tools/call', {'name': name, 'arguments': arguments or {}})
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\tools\duckstation_http.py", line 67, in request
+    raise RuntimeError(f'MCP HTTP {error.code}: {detail}') from error
+RuntimeError: MCP HTTP 400: {"jsonrpc":"2.0","id":10,"error":{"code":-32600,"message":"Bad Request: missing or invalid MCP-Session-Id"}}

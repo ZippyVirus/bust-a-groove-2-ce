@@ -12,6 +12,10 @@ class PublicationTests(unittest.TestCase):
 
     def test_promotion_must_match_every_experiment_exactly(self):
         validate_publication({'experiments':['frida']},['frida'])
+        validate_publication({'experiments':['frida']},['community'])
+        validate_publication({'experiments':['community']},['frida'])
+        with self.assertRaises(ValueError):
+            validate_publication({'experiments':['community']},[])
         validate_publication({'experiments':['frida','frida_song']},['frida_song','frida'])
         for actual,promoted in ((['frida'],['frida_song']),(['frida','frida_song'],['frida']),([],['frida'])):
             with self.assertRaises(ValueError):validate_publication({'experiments':actual},promoted)

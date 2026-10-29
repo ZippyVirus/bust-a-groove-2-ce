@@ -1,0 +1,78 @@
+INFO  Using log config file: jar:file:/C:/Bust%20a%20Groove%202%20CE/ghidra_12.1.4_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: C:\Users\NinSe\AppData\Roaming\ghidra\ghidra_12.1.4_PUBLIC\application.log (LoggingInitialization)  
+INFO  Loading user preferences: C:\Users\NinSe\AppData\Roaming\ghidra\ghidra_12.1.4_PUBLIC\preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (809 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: SHA1PRNG (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+WARN  Neither the -import parameter nor the -process parameter was specified; therefore, the specified prescripts and/or postscripts will be executed without any type of program context. (HeadlessAnalyzer)  
+INFO  Headless startup complete (2366 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (20 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    C:\Users\NinSe\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\Base\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\Decompiler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\GnuDemangler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\MicrosoftCodeAnalyzer\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Debug\Debugger\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\FunctionID\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\PyGhidra\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\SystemEmulation\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\PIC\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\DecompilerDependent\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\WildcardAssembler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\PDB\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\VersionTracking\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\SwiftDemangler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\BSim\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\Atmel\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Debug\Debugger-rmi-trace\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\FileFormats\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\JVM\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\DATA\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\BytePatterns\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\8051\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra\scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: C:\Bust a Groove 2 CE\BAG2_ghidra\BAG2CE_Studio (HeadlessAnalyzer)  
+INFO  Opening project: C:\Bust a Groove 2 CE\BAG2_ghidra\BAG2CE_Studio (HeadlessProject)  
+INFO  REPORT: Execute script: BAG2CE_GridPosition.java 'C:/Bust a Groove 2 CE' '34'  (HeadlessAnalyzer)  
+INFO  SCRIPT: C:\Users\NinSe\ghidra_scripts\BAG2CE_GridPosition.java (HeadlessAnalyzer)  
+INFO  BAG2CE_GridPosition.java> Grid Y set to 34 in Ghidra. Run BAG2CE_BuildCandidate to export and rebuild; this has not changed the disc yet. (GhidraScript)  
+INFO  REPORT: Execute script: BAG2CE_BuildCandidate.java 'C:/Bust a Groove 2 CE'  (HeadlessAnalyzer)  
+INFO  SCRIPT: C:\Users\NinSe\ghidra_scripts\BAG2CE_BuildCandidate.java (HeadlessAnalyzer)  
+INFO  BAG2CE_BuildCandidate.java> Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches. (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java> Random rivals: stub 516 / 528 bytes; generated two guarded patches. (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java> Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920 (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java> 24 patch file(s) found (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied debug_menu_dispatch.patch: DEBUG Options update dispatcher (1 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied debug_menu_overlay.patch: Options TWEAKS and DEBUG pages (79 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied ending_effects_hook.patch: Ending per-frame character effects (call site) (1 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied ending_effects_table.patch: Ending per-frame character effects (stub + table) (35 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied ending_host_events.patch: Ending host actions and sound effects (script slots 6-8) (46 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied ending_initial_bank.patch: Ending initial texture bank (subtitles / ending sprites) (10 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied ending_pointers.patch: Ending script choice (read per-character tables) (43 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied ending_viewer_select.patch: Ending viewer through character select (22 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied ending_xa_tables.patch: XA tables for 224 tracks / 28 files (Japanese layout) (116 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied random_rivals.patch: Random rivals (campaign opponents) (132 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied random_rivals_secret.patch: Random rivals: overlay hooks (7 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied skip_intro_movie.patch: Skip intro movie with X or Start (1 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied skip_startup_logos.patch: Skip startup logos (X = this logo, Start = all logos) (21 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied soundtrack_select.patch: Soundtrack select (US/JP character themes) (23 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied frida_slot_bin.patch: EXPERIMENT Frida slot (overlays) (23 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied frida_slot_exe.patch: EXPERIMENT Frida slot (exe) (37 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied frida_select_row.patch: EXPERIMENT Character select: Frida row (72 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied frida_select_row_art.patch: EXPERIMENT Character select: Frida big art + name label (8 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied zz_select_icons.patch: Character select top-left 24-cell icon grid (37 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied frida_cpu_bin.patch: EXPERIMENT Frida CPU opponent (overlays) (5 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied frida_cpu_exe.patch: EXPERIMENT Frida CPU opponent (exe) (34 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied frida_stage_exe.patch: EXPERIMENT Frida stage (exe) (10 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied frida_xa_exe.patch: EXPERIMENT Frida song on her stage (exe) (3 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   applied debug_stage_select.patch: DEBUG Stage Select opponent through character select (5 change(s)) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java>   added Community Edition title artwork (original logo colors preserved) (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java> built C:\Bust a Groove 2 CE\BAG2_build\candidate\BAG2CE_USA.bin (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java> manifest: C:\Bust a Groove 2 CE\BAG2_build\candidate\MANIFEST.txt (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java> Test the candidate by cold boot over MCP, then run: python tools/ce_build.py publish (GhidraScript)  
+INFO  BAG2CE_BuildCandidate.java> Candidate built. Cold-boot it in DuckStation before publishing. No memory card was replaced. (GhidraScript)  

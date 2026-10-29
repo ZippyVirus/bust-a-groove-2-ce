@@ -1,0 +1,18 @@
+{
+ "label": "edited",
+ "save_states_loaded": false,
+ "ram_writes": false,
+ "candidate_bin": "34b3582057172b25fbc9a47622f40b7855e75609c148a46e83a622c4312c1dfc",
+ "expected_payload_sha256": "d027e046b2e6c3d6ef0717d6864b9ad0d10ce67f4ee49716b153ba0195d6aa2d",
+ "baseline_sha256": "125982743b84a264cc120856a3cb9a06048515800d965eaeee128cea2e7b9bad",
+ "card_before": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2",
+ "game_state": 21,
+ "loader_flag": 1,
+ "ram_payload_sha256": "d027e046b2e6c3d6ef0717d6864b9ad0d10ce67f4ee49716b153ba0195d6aa2d",
+ "ram_matches_disc_stream": true,
+ "ram_differs_from_baseline_at": [
+  1919
+ ],
+ "screenshot": "packed_payload_edited.png",
+ "card_after": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+}

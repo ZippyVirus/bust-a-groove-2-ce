@@ -148,15 +148,67 @@ class FontPackTests(unittest.TestCase):
         text = (font.ROOT / 'tools/font_assets/text_studio.html').read_text(encoding='utf-8')
         source = text[text.index('function encodeTim()'):text.index('\nfunction save(')]
         pixels = font.indexed_text('Frida', self.manifest, self.out, (144, 27), (144, 27))
-        for no_clut in (False, True):
-            script = ('const FONT=' + json.dumps({'palette': self.manifest['palette']}) + ';\n'
+        for no_clut,palette in ((n,p) for n in (False,True) for p in font.lettering_palettes().values()):
+            script = ('const FONT=' + json.dumps({'palette': palette}) + ';\n'
                       'const last={pixels:new Uint8Array(' + json.dumps(pixels.flatten().tolist()) + '),width:144,height:27};\n'
                       'const $=()=>({checked:' + str(no_clut).lower() + '});\n'
-                      'const metadata=()=>({image_xy_vram_words:[832,482],clut_xy:[816,256]});\n'
+                      'const metadata=()=>({image_xy_vram_words:[832,482],clut_xy:[816,256],palette_words:FONT.palette});\n'
                       + source + '\nprocess.stdout.write(Buffer.from(encodeTim()).toString("base64"));')
             result = subprocess.run([node, '-e', script], check=True, capture_output=True, text=True)
-            expected = font.write_outputs(self.out / 'encoder', pixels, self.manifest['palette'], (832, 482), (816, 256), no_clut=no_clut)
+            expected = font.write_outputs(self.out / 'encoder', pixels, palette, (832, 482), (816, 256), no_clut=no_clut)
             self.assertEqual(base64.b64decode(result.stdout), expected)
+
+    def test_studio_palettes_and_native_two_line_export(self):
+        palettes = font.lettering_palettes()
+        self.assertNotEqual(palettes['select'], palettes['options'])
+        from lettering_font import studio_font, native_pixels
+        data = studio_font(self.manifest)
+        pixels = native_pixels('Burger\nDog', data, 177, 48)
+        self.assertEqual(pixels.shape, (48, 177))
+        for name, palette in palettes.items():
+            raw = font.write_outputs(self.out / name, pixels, palette, (960,256))
+            decoded, colors, _, _ = font.read_tim(raw)
+            self.assertEqual(decoded.shape, (48,180))
+            np.testing.assert_array_equal(decoded[:,:177], pixels)
+            np.testing.assert_array_equal(decoded[:,177:], 0)
+            self.assertEqual(colors, palette)
+
+    def test_studio_preset_selection_and_svg_palette(self):
+        node=shutil.which('node')
+        if not node:self.skipTest('Node runtime unavailable')
+        html=(font.ROOT/'tools/font_assets/text_studio.html').read_text(encoding='utf-8')
+        preset=html[html.index('const PRESETS='):html.index('\nfor(const id of fields)')]
+        colors=html[html.index('function palette()'):html.index('function number(')]
+        svg=html[html.index('function encodeSvg()'):html.index('\nfunction metadata()')]
+        script='''const assert=require('assert');
+const elements={};const $=id=>elements[id]??=( {value:'',checked:false} );
+let renders=0;function render(){renders++;}
+const FONT={palettes:PALETTES,outlines:{select:5,options:2},glyphs:{A:{path:'M0 0H1V1Z',border_path:'M0 0H2V2Z',options_border_path:'M0 0H1.5V1.5Z'}}};
+const last={items:[{char:'A',x:0,y:0}],left:0,top:0,width:4,height:4,ox:0,oy:0,scaleX:1,scaleY:1};
+'''.replace('PALETTES',json.dumps(font.lettering_palettes()))+colors+svg+preset+'''
+for(const [name,w,h,p] of [['select-single',176,34,'select'],['select-double',177,48,'select'],['title',176,50,'options'],['options',220,25,'options']]){
+ $('preset').value=name;$('preset').onchange();
+ assert.equal($('width').value,w);assert.equal($('height').value,h);assert.equal($('palette').value,p);
+ assert.equal($('noClut').checked,p==='select');
+}
+$('palette').value='select';const a=encodeSvg();
+$('palette').value='options';const b=encodeSvg();
+assert.notEqual(a,b);assert(b.includes('fill="'+color(15)+'"'));assert(b.includes('fill="'+color(9)+'"'));assert.equal(renders,4);
+assert(a.includes('M0 0H2V2Z'));assert(b.includes('M0 0H1.5V1.5Z'));assert.equal(outline(),2);
+'''
+        subprocess.run([node,'-e',script],check=True,capture_output=True,text=True)
+
+    def test_options_outline_is_thinner_with_identical_letter_ink(self):
+        from lettering_font import studio_font
+        from bag2font_vectors import bounds
+        regular=studio_font(self.manifest)
+        thin=studio_font({**self.manifest,'outline':2})
+        for char in 'Optionsbg':
+            self.assertEqual(regular['glyphs'][char]['path'],thin['glyphs'][char]['path'])
+            a=bounds(regular['glyphs'][char]['border_path'])
+            b=bounds(thin['glyphs'][char]['border_path'])
+            self.assertLess(b[2]-b[0],a[2]-a[0])
+            self.assertLess(b[3]-b[1],a[3]-a[1])
 
 
 if __name__ == '__main__':

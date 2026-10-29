@@ -70,6 +70,9 @@ def select_blob(label_override=None):
         packed = (lab[:, 0::2] | (lab[:, 1::2] << 4)).astype('uint8').tobytes()
         lab_tim = struct.pack('<II', 0x10, 0) + struct.pack('<I4H', 12 + len(packed), *LABEL_VRAM, w // 4, h) + packed
     art = (ASSETS / 'select_bigart_from_select.tim').read_bytes()
+    from frida_assets.select_art import SOURCE, build_select_art
+    if SOURCE.exists():
+        art = build_select_art(art, ASSETS)
     assert struct.unpack_from('<III', art, 0) == (0x10, 9, 0x20C) and len(art) == 0x90A0
     blob = bytearray(b'DFS_' + struct.pack('<5I', 2, 0x20, len(lab_tim), 0x800, len(art)))
     blob += bytes(0x20 - len(blob)) + lab_tim

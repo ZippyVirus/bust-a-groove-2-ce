@@ -1,0 +1,686 @@
+Let me carefully analyze this MIPS R3000A function at 0x80035760 from Bust a Groove 2.
+
+First, let me trace through the code carefully:
+
+**Prologue:**
+```
+80035760  addiu   sp, sp, -0x40       ; allocate 0x40 bytes of stack
+80035764  sw      s1, 0x24(sp)       ; save s1
+80035768  move    s1, a0             ; s1 = arg0
+8003576C  sw      s0, 0x20(sp)       ; save s0
+80035770  move    s0, a1             ; s0 = arg1
+80035774  slti    v0, s1, 0x20       ; v0 = (s1 < 32) ? 1 : 0
+80035778  sw      ra, 0x3c(sp)       ; save ra
+8003577C  sw      s6, 0x38(sp)       ; save s6
+80035780  sw      s5, 0x34(sp)       ; save s5
+80035784  sw      s4, 0x30(sp)       ; save s4
+80035788  sw      s3, 0x2c(sp)       ; save s3
+8003578C  beqz    v0, 0x800357a8     ; if s1 >= 32, skip to 0x800357a8
+80035790  sw      s2, 0x28(sp)       ; save s2 (delay slot)
+80035794  lui     v0, 0x8009         ; v0 = 0x80090000
+80035798  lh      a0, -0x5cb0(v0)    ; a0 = *(short*)0x8008A350
+8003579C  addiu   v1, zero, -1       ; v1 = -1 (0xFFFFFFFF)
+800357A0  beq     a0, v1, 0x800357b0 ; if a0 == -1, go to 0x800357b0
+800357A4  move    s6, v0             ; s6 = 0x80090000 (delay slot)
+800357A8  j       0x800358a0         ; jump to epilogue (early return)
+800357AC  addiu   v0, zero, -1       ; v0 = -1 (delay slot)
+```
+
+Wait, let me re-read this. The branch at 0x8003578C: `beqz v0, 0x800357a8`. v0 = (s1 < 32). So if s1 >= 32, v0 = 0, and we branch to 0x800357a8.
+
+If s1 < 32 (v0 != 0), we fall through to:
+```
+80035790  sw      s2, 0x28(sp)       ; delay slot of beqz
+80035794  lui     v0, 0x8009         ; v0 = 0x80090000
+80035798  lh      a0, -0x5cb0(v0)    ; a0 = *(short*)0x8008A350
+8003579C  addiu   v1, zero, -1       ; v1 = -1
+800357A0  beq     a0, v1, 0x800357b0 ; if a0 == -1, go to 0x800357b0
+800357A4  move    s6, v0             ; s6 = 0x80090000 (delay slot)
+800357A8  j       0x800358a0         ; jump to epilogue
+800357AC  addiu   v0, zero, -1       ; v0 = -1 (delay slot)
+```
+
+So the logic is:
+- If s1 >= 32: jump to epilogue with v0 = -1 (early return -1)
+- If s1 < 32: check if *(short*)0x8008A350 == -1
+  - If yes: go to 0x800357b0 (continue with CD setup)
+  - If no: s6 = 0x80090000, jump to epilogue with v0 = -1 (early return -1)
+
+Wait, but s6 is used later at 0x80035850: `sh s1, -0x5cb0(s6)`. So s6 is the base address for the CD-ROM state. In the early return path where s1 < 32 and a0 != -1, s6 = 0x80090000. But in the normal path (a0 == -1), s6 is NOT set to 0x80090000... Let me re-check.
+
+Actually wait. Let me re-read the flow:
+
+Path 1: s1 >= 32
+- beqz v0 taken → jump to 0x800357a8
+- Delay slot: sw s2, 0x28(sp)
+- At 0x800357a8: j 0x800358a0
+- Delay slot: addiu v0, zero, -1 → v0 = -1
+- Returns -1
+
+Path 2: s1 < 32, and *(short*)0x8008A350 == -1
+- beqz v0 NOT taken (v0 = 1)
+- Fall through to 0x80035790
+- sw s2, 0x28(sp) (delay slot)
+- lui v0, 0x8009 → v0 = 0x80090000
+- lh a0, -0x5cb0(v0) → a0 = *(short*)0x8008A350
+- addiu v1, zero, -1 → v1 = -1
+- beq a0, v1 → TAKEN (a0 == -1)
+- Delay slot: move s6, v0 → s6 = 0x80090000
+- Jump to 0x800357b0
+
+Path 3: s1 < 32, and *(short*)0x8008A350 != -1
+- beqz v0 NOT taken (v0 = 1)
+- Fall through to 0x80035790
+- sw s2, 0x28(sp) (delay slot)
+- lui v0, 0x8009 → v0 = 0x80090000
+- lh a0, -0x5cb0(v0) → a0 = *(short*)0x8008A350
+- addiu v1, zero, -1 → v1 = -1
+- beq a0, v1 → NOT TAKEN (a0 != -1)
+- Delay slot: move s6, v0 → s6 = 0x80090000
+- Fall through to 0x800357a8
+- j 0x800358a0
+- Delay slot: addiu v0, zero, -1 → v0 = -1
+- Returns -1
+
+So in Path 2, s6 = 0x80090000, and we continue to 0x800357b0.
+
+Now continuing from 0x800357b0:
+```
+800357B0  addiu   a0, zero, 0xb      ; a0 = 0x0B (Mute)
+800357B4  move    a1, zero           ; a1 = 0
+800357B8  jal     0x80043f5c         ; CdControl(0x0B, 0, 0)
+800357BC  move    a2, zero           ; a2 = 0 (delay slot)
+```
+
+Wait, the delay slot of jal is the instruction after it. So:
+- a0 = 0x0B
+- a1 = 0
+- a2 = 0 (set in delay slot)
+- Call 0x80043f5c with (0x0B, 0, 0) → CdControl(Mute, 0, 0)
+
+```
+800357C0  addiu   a0, zero, 0xd      ; a0 = 0x0D (Setfilter)
+800357C4  addiu   a1, sp, 0x10       ; a1 = sp + 0x10
+800357C8  move    a2, zero           ; a2 = 0
+800357CC  addiu   v0, zero, 1        ; v0 = 1 (delay slot of previous... wait)
+```
+
+Hmm wait. Let me be more careful. After the jal at 0x800357B8, the delay slot is 0x800357BC. Then execution continues at 0x800357C0.
+
+```
+800357C0  addiu   a0, zero, 0xd      ; a0 = 0x0D (Setfilter)
+800357C4  addiu   a1, sp, 0x10       ; a1 = &filter_struct (sp+0x10)
+800357C8  move    a2, zero           ; a2 = 0
+800357CC  addiu   v0, zero, 1        ; v0 = 1  (this is in the delay slot of... wait)
+```
+
+No wait. The jal at 0x800357B8 has its delay slot at 0x800357BC (move a2, zero). Then the next instruction is 0x800357C0.
+
+But 0x800357CC is `addiu v0, zero, 1`. This is NOT a delay slot of a branch - it's just a regular instruction. Let me re-read the sequence:
+
+```
+800357C0  addiu   a0, zero, 0xd      ; a0 = 0x0D
+800357C4  addiu   a1, sp, 0x10       ; a1 = sp+0x10
+800357C8  move    a2, zero           ; a2 = 0
+800357CC  addiu   v0, zero, 1        ; v0 = 1
+800357D0  andi    v1, s1, 7          ; v1 = s1 & 7
+800357D4  sb      v0, 0x10(sp)       ; *(char*)(sp+0x10) = 1  (file = 1)
+800357D8  lui     v0, 0x8009         ; v0 = 0x80090000
+800357DC  sb      v1, 0x11(sp)       ; *(char*)(sp+0x11) = s1&7  (channel = s1&7)
+800357E0  jal     0x800441cc         ; call 0x800441cc
+800357E4  sb      v1, -0x5ca3(v0)    ; *(char*)0x8008A35D = s1&7 (delay slot)
+```
+
+Wait, but 0x800441cc is called here. Let me check what arguments are set:
+- a0 = 0x0D (Setfilter)
+- a1 = sp+0x10
+- a2 = 0
+
+But wait - the call at 0x800357E0 is to 0x800441cc, not 0x80043f5c. Let me check the difference. The problem says "Calls to 0x80043F5C and 0x800441CC go to Sony PsyQ SDK library functions."
+
+Looking at the SDK reference:
+- `int CdControl(u_char com, u_char *param, u_char *result)` - this is likely 0x80043F5C
+- `CdControlB` or `CdControlF` - this could be 0x800441CC
+
+Actually, looking more carefully:
+- 0x80043F5C is called with (0x0B, 0, 0) and (0x0C, 0, 0) - Mute and Demute
+- 0x800441CC is called with (0x0D, sp+0x10, 0), (0x0E, sp+0x18, 0), (0x1B, s2+..., 0)
+
+Hmm, actually both could be CdControl variants. Let me think about this differently.
+
+Actually, looking at the PS1 SDK:
+- CdControl - basic CD control
+- CdControlB - blocking CD control (waits)
+- CdControlF - non-blocking CD control
+
+The difference between 0x80043F5C and 0x800441CC might be CdControl vs CdControlB, or CdControl vs CdControlF.
+
+Given that 0x80043F5C is used for Mute/Demute (which are simple state changes) and 0x800441CC is used for Setfilter/Setmode/ReadS (which involve data transfer), it's likely:
+- 0x80043F5C = CdControl (or CdControlB)
+- 0x800441CC = CdControlB (or CdControlF)
+
+Actually, let me reconsider. In the PsyQ SDK:
+- CdControl: issues command, returns immediately
+- CdControlB: issues command, waits for completion
+- CdControlF: issues command, doesn't wait (fire and forget)
+
+For Mute/Demute, you'd want immediate effect → CdControl or CdControlB
+For Setfilter, you need the filter set before reading → CdControlB
+For Setmode, you need mode set before reading → CdControlB
+For ReadS (0x1B), you want to start reading → CdControl or CdControlB
+
+I'll guess:
+- 0x80043F5C = CdControlB (blocking, for Mute/Demute)
+- 0x800441CC = CdControlB (blocking, for Setfilter/Setmode/ReadS)
+
+Actually, they might both be the same function (CdControlB) or one might be CdControl. Let me just note them as SDK CD control calls.
+
+Now let me continue the analysis:
+
+After the Setfilter call:
+```
+800357E8  addiu   a0, zero, 0xe      ; a0 = 0x0E (Setmode)
+800357EC  addiu   a1, sp, 0x18       ; a1 = sp+0x18
+800357F0  move    a2, zero           ; a2 = 0
+800357F4  addiu   v0, zero, 0xc8     ; v0 = 0xC8
+800357F8  jal     0x800441cc         ; CdControlB(0x0E, sp+0x18, 0)
+800357FC  sb      v0, 0x18(sp)       ; *(char*)(sp+0x18) = 0xC8 (delay slot)
+```
+
+So the Setmode parameter is 0xC8. Let me decode this:
+0xC8 = 0b11001000
+- Bit 7 (0x80): Double speed ✓
+- Bit 6 (0x40): XA-ADPCM real-time audio playback ✓
+- Bit 5 (0x20): Whole 2340-byte sectors ✗
+- Bit 4 (0x10): (unused in the table)
+- Bit 3 (0x08): XA filter on ✗
+- Bit 2 (0x04): Report interrupts while playing CD audio ✗
+- Bit 1 (0x02): Auto-pause at end of track ✗
+- Bit 0 (0x01): CD-DA audio on ✗
+
+Wait, 0xC8 = 0x80 + 0x40 + 0x08 = 128 + 64 + 8. Let me recheck.
+0xC8 = 1100 1000 in binary.
+- Bit 7: 1 (0x80) - Double speed
+- Bit 6: 1 (0x40) - XA-ADPCM real-time audio playback
+- Bit 5: 0 (0x20)
+- Bit 4: 0 (0x10)
+- Bit 3: 1 (0x08) - XA filter on
+- Bit 2: 0 (0x04)
+- Bit 1: 0 (0x02)
+- Bit 0: 0 (0x01)
+
+So 0xC8 = Double speed | XA-ADPCM real-time | XA filter on.
+
+This makes sense for a game that's reading XA audio tracks from CD!
+
+Now:
+```
+80035800  andi    s3, s0, 1          ; s3 = s0 & 1  (arg1 bit 0)
+80035804  lui     s5, 0x8009         ; s5 = 0x80090000
+80035808  lui     s4, 0x8009         ; s4 = 0x80090000
+8003580C  addiu   s2, s4, -0x5cc8    ; s2 = 0x8008A338 (base address for CD location table)
+```
+
+Now the loop:
+```
+80035810  bgez    s1, 0x8003581c     ; if s1 >= 0, skip the correction
+80035814  move    v0, s1             ; v0 = s1 (delay slot)
+80035818  addiu   v0, s1, 7          ; v0 = s1 + 7 (delay slot of bgez)
+8003581C  addiu   a0, zero, 0x1b     ; a0 = 0x1B (ReadS)
+80035820  sra     v0, v0, 3          ; v0 = v0 >> 3 (arithmetic shift)
+80035824  sll     s0, v0, 2          ; s0 = v0 << 2 (multiply by 4)
+80035828  addu    a1, s0, s2         ; a1 = s2 + s0 (pointer into table)
+8003582C  jal     0x800441cc         ; CdControlB(0x1B, a1, 0)
+80035830  move    a2, zero           ; a2 = 0 (delay slot)
+80035834  beqz    v0, 0x80035810     ; if return value == 0, loop back
+80035838  addiu   a0, zero, 0xc      ; a0 = 0x0C (Demute) (delay slot)
+```
+
+Wait, this is a loop! Let me re-read:
+
+The loop at 0x80035810:
+- If s1 >= 0: v0 = s1 (from move in delay slot)
+- If s1 < 0: v0 = s1 + 7 (from addiu in delay slot)
+- Then: v0 = v0 >> 3 (arithmetic right shift by 3)
+- s0 = v0 << 2 (multiply by 4)
+- a1 = s2 + s0 = 0x8008A338 + (s1/8)*4
+- Call CdControlB(0x1B, a1, 0) → ReadS with location at a1
+- If return value (v0) == 0: loop back to 0x80035810
+- If return value != 0: exit loop
+
+Wait, but the loop condition is `beqz v0, 0x80035810`. The v0 here is the return value of the CdControlB call. If it's 0 (failure), we retry. If non-zero (success), we exit.
+
+But wait - the loop doesn't change s1 or any parameters between iterations. It's the same call repeated until it succeeds. This is a retry loop!
+
+Actually wait, let me re-read. The bgez at 0x80035810 tests s1, not v0. And the beqz at 0x80035834 tests v0 (the return value). So:
+
+Loop:
+1. Compute index = (s1 >= 0 ? s1 : s1+7) >> 3 (divide by 8, round toward zero)
+2. a1 = 0x8008A338 + index * 4
+3. Call CdControlB(0x1B, a1, 0) → ReadS
+4. If v0 == 0 (failure), go back to step 1
+5. If v0 != 0 (success), exit loop
+
+Since s1 doesn't change in the loop, it's indeed a retry loop.
+
+After the loop exits:
+```
+80035838  addiu   a0, zero, 0xc      ; a0 = 0x0C (Demute) - delay slot of beqz
+8003583C  move    a1, zero           ; a1 = 0
+80035840  jal     0x80043f5c         ; CdControlB(0x0C, 0, 0) → Demute
+80035844  move    a2, zero           ; a2 = 0 (delay slot)
+```
+
+Then:
+```
+80035848  lui     v0, 0x8009         ; v0 = 0x80090000
+8003584C  addiu   a2, s4, -0x5cc8    ; a2 = 0x8008A338 (delay slot)
+80035850  sh      s1, -0x5cb0(s6)    ; *(short*)0x8008A350 = s1 (track number)
+80035854  sh      s3, -0x5cb8(v0)    ; *(short*)0x8008A348 = s3 (arg1 & 1)
+80035858  move    v0, s0             ; v0 = s0 (= index * 4)
+8003585C  addu    a1, a2, v0         ; a1 = 0x8008A338 + s0
+80035860  move    v0, a1             ; v0 = a1
+80035864  lbu     v1, 1(v0)          ; v1 = *(char*)(a1+1)
+80035868  lbu     a0, 2(a1)          ; a0 = *(char*)(a1+2)
+8003586C  sll     v1, v1, 8          ; v1 = v1 << 8
+80035870  addu    a1, a0, v1         ; a1 = a0 + (v1 << 8) = byte2 + byte1*256
+80035874  sw      a1, -0x5ca8(s5)    ; *(int*)0x8008A358 = a1
+80035878  addu    v0, s0, a2         ; v0 = s0 + 0x8008A338
+8003587C  lbu     a0, (v0)           ; a0 = *(char*)(0x8008A338 + s0)
+80035880  move    v0, zero           ; v0 = 0
+80035884  lui     v1, 0x8009         ; v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)  ; *(int*)0x8008A354 = 0
+8003588C  lui     v1, 0x8009         ; v1 = 0x80090000
+80035890  sll     a0, a0, 0x10       ; a0 = a0 << 16
+80035894  addu    a0, a1, a0         ; a0 = a1 + (byte0 << 16)
+80035898  sw      a0, -0x5ca8(s5)    ; *(int*)0x8008A358 = a0 (overwrite!)
+8003589C  sw      a0, -0x5cb4(v1)    ; *(int*)0x8008A34C = a0
+```
+
+Wait, let me re-examine this section. The table at 0x8008A338 contains entries of 4 bytes each. Each entry appears to be a CdlLOC or similar structure.
+
+Let me re-read:
+- s0 = index * 4 (where index = s1 / 8)
+- a2 = 0x8008A338
+- a1 = a2 + s0 = 0x8008A338 + index*4
+
+Then:
+- v1 = *(char*)(a1+1) → byte 1 of the entry
+- a0 = *(char*)(a1+2) → byte 2 of the entry
+- a1 = a0 + (v1 << 8) → 16-bit value from bytes 1 and 2
+
+Then:
+- *(int*)0x8008A358 = a1 (store the 16-bit value as a 32-bit word)
+
+Then:
+- v0 = s0 + a2 = 0x8008A338 + index*4
+- a0 = *(char*)(v0) → byte 0 of the entry
+- *(int*)0x8008A354 = 0
+- a0 = a0 << 16
+- a0 = a1 + (a0 << 16) → 24-bit value from bytes 0, 1, 2
+- *(int*)0x8008A358 = a0 (overwrite with 24-bit value)
+- *(int*)0x8008A34C = a0
+
+Hmm, this is a bit confusing. Let me re-read more carefully.
+
+Actually wait, I think the table entries are 4-byte structures. Let me look at what's being extracted:
+
+Entry at 0x8008A338 + index*4:
+- Byte 0: some value (shifted left 16)
+- Byte 1: some value (shifted left 8)
+- Byte 2: some value
+- Byte 3: not used
+
+The 24-bit value = byte0<<16 | byte1<<8 | byte2
+
+This looks like it could be a CD sector address (LBA) or a time-based address encoded in 24 bits.
+
+Actually, looking at CdlLOC: minute, second, sector, track (4 bytes, first three BCD). But the code is treating it as raw bytes, not BCD.
+
+Let me reconsider. The value stored to 0x8008A358 and 0x8008A34C is a 24-bit value. This could be a linear sector address (LBA) for the CD.
+
+Actually, I think the table at 0x8008A338 contains CD location data (like CdlLOC structures or raw sector addresses), and the function is:
+1. Muting CD audio
+2. Setting the XA filter to the specified track/channel
+3. Setting CD mode for XA playback at double speed
+4. Reading the XA audio (ReadS)
+5. Demuting
+6. Storing the track number and some state
+7. Computing and storing a 24-bit CD address
+
+Now let me think about what s1 (arg0) represents. It's checked to be < 32, and it's used as:
+- s1 & 7 → channel number (0-7)
+- s1 / 8 → index into a table of locations
+- Stored as a short at 0x8008A350
+
+So s1 is a track/channel identifier. Values 0-31, where:
+- s1 / 8 = track number (0-3)
+- s1 & 7 = channel within track (0-7)
+
+And s0 (arg1) has bit 0 tested (s3 = s0 & 1), which is stored at 0x8008A348.
+
+Now let me look at the return value. The function returns:
+- -1 in the early exit paths (s1 >= 32, or CD state not ready)
+- v0 from the last store... wait, let me trace v0 to jr ra.
+
+After the loop exits (v0 != 0 from CdControlB):
+```
+80035838  addiu   a0, zero, 0xc      ; delay slot
+8003583C  move    a1, zero           ; a1 = 0
+80035840  jal     0x80043f5c         ; Demute call
+80035844  move    a2, zero           ; delay slot
+80035848  lui     v0, 0x8009         ; v0 = 0x80090000
+8003584C  addiu   a2, s4, -0x5cc8    ; delay slot
+80035850  sh      s1, -0x5cb0(s6)    ; store track
+80035854  sh      s3, -0x5cb8(v0)    ; store s3
+80035858  move    v0, s0             ; v0 = s0
+8003585C  addu    a1, a2, v0         ; a1 = 0x8008A338 + s0
+80035860  move    v0, a1             ; v0 = a1
+80035864  lbu     v1, 1(v0)          ; 
+80035868  lbu     a0, 2(a1)          ; 
+8003586C  sll     v1, v1, 8          ; 
+80035870  addu    a1, a0, v1         ; 
+80035874  sw      a1, -0x5ca8(s5)    ; store to 0x8008A358
+80035878  addu    v0, s0, a2         ; v0 = s0 + 0x8008A338
+8003587C  lbu     a0, (v0)           ; 
+80035880  move    v0, zero           ; v0 = 0
+80035884  lui     v1, 0x8009         ; 
+80035888  sw      zero, -0x5cac(v1)  ; store 0 to 0x8008A354
+8003588C  lui     v1, 0x8009         ; 
+80035890  sll     a0, a0, 0x10       ; 
+80035894  addu    a0, a1, a0         ; 
+80035898  sw      a0, -0x5ca8(s5)    ; store to 0x8008A358
+8003589C  sw      a0, -0x5cb4(v1)    ; store to 0x8008A34C
+800358A0  lw      ra, 0x3c(sp)       ; epilogue
+...
+800358C0  jr      ra
+```
+
+Wait, I need to trace v0 to jr ra. The last write to v0 before the epilogue is at 0x80035880: `move v0, zero`. So v0 = 0 when we reach jr ra!
+
+Wait no, let me check. After 0x80035880, is v0 modified again?
+- 0x80035884: lui v1, 0x8009 (v1, not v0)
+- 0x80035888: sw zero, ... (doesn't affect v0)
+- 0x8003588C: lui v1, 0x8009 (v1, not v0)
+- 0x80035890: sll a0, a0, 0x10 (a0, not v0)
+- 0x80035894: addu a0, a1, a0 (a0, not v0)
+- 0x80035898: sw a0, ... (doesn't affect v0)
+- 0x8003589C: sw a0, ... (doesn't affect v0)
+
+So yes, v0 = 0 at the point of jr ra. The function returns 0 on success.
+
+Wait, but in the early exit paths, v0 = -1. So:
+- Returns -1 on failure (invalid track, or CD not ready)
+- Returns 0 on success
+
+Actually, let me double-check the early exit at 0x800357a8:
+```
+800357A8  j       0x800358a0
+800357AC  addiu   v0, zero, -1       ; v0 = -1
+```
+Yes, v0 = -1.
+
+And the normal path ends with v0 = 0 (set at 0x80035880).
+
+Now let me think about the table at 0x8008A338. Each entry is 4 bytes. The function reads bytes 0, 1, 2 to form a 24-bit value. This is stored at:
+- 0x8008A358 (written twice - first with 16-bit, then overwritten with 24-bit)
+- 0x8008A34C
+
+And 0x8008A354 is set to 0.
+
+The 24-bit value from bytes 0-2 of the table entry... In PS1 CD-ROM, a 24-bit value could be a linear sector address (LBA). The CD-ROM controller uses 24-bit LBA addresses.
+
+Actually, looking at this more carefully, I think the table might contain CdlLOC structures (minute, second, sector, track) where the first 3 bytes are BCD. But the code treats them as raw bytes, not BCD. So it's more likely raw sector addresses or some other encoding.
+
+Let me reconsider. The 24-bit value = byte0<<16 | byte1<<8 | byte2. If this is a sector number in LBA, it could be up to 0xFFFFFF = 16,777,215 sectors, which is way more than a PS1 game disc needs. But it could also be a time-based address or some game-specific encoding.
+
+Given that this is Bust a Groove 2, which has XA audio tracks (music), this table likely contains the disc positions of the music tracks.
+
+Now let me also note:
+- 0x8008A350: stored with s1 (track ID, 0-31) - this is the "current track" or "active XA track"
+- 0x8008A348: stored with s3 (arg1 & 1) - some flag
+- 0x8008A35D: stored with s1&7 (channel) - current channel
+- 0x8008A358: stored with the 24-bit address - current disc position
+- 0x8008A354: set to 0 - some counter or flag
+- 0x8008A34C: stored with the 24-bit address - another copy of position
+
+The check at the beginning:
+- s1 < 32: track ID must be 0-31
+- *(short*)0x8008A350 == -1: the "current track" must be -1 (uninitialized/no track playing)
+
+This makes sense: you can only start a new XA track if no track is currently playing (the slot is free).
+
+Now for the bgez/addiu/sra sequence at 0x80035810-0x80035820:
+
+```
+80035810  bgez    s1, 0x8003581c     ; if s1 >= 0, skip
+80035814  move    v0, s1             ; v0 = s1 (delay slot of bgez)
+80035818  addiu   v0, s1, 7          ; v0 = s1 + 7 (delay slot of bgez, executes if s1 < 0)
+8003581C  addiu   a0, zero, 0x1b     ; a0 = 0x1B
+80035820  sra     v0, v0, 3          ; v0 = v0 >> 3
+```
+
+Wait, I need to be more careful about delay slots.
+
+The bgez at 0x80035810:
+- If s1 >= 0: branch to 0x8003581c
+- Delay slot (0x80035814): move v0, s1 → v0 = s1
+
+If s1 < 0:
+- Branch NOT taken
+- Delay slot (0x80035814): move v0, s1 → v0 = s1
+- Next (0x80035818): addiu v0, s1, 7 → v0 = s1 + 7
+- Then (0x8003581c): addiu a0, zero, 0x1b
+- Then (0x80035820): sra v0, v0, 3 → v0 = (s1+7) >> 3
+
+If s1 >= 0:
+- Branch taken to 0x8003581c
+- Delay slot (0x80035814): move v0, s1 → v0 = s1
+- At 0x8003581c: addiu a0, zero, 0x1b
+- Then (0x80035820): sra v0, v0, 3 → v0 = s1 >> 3
+
+So the code computes floor(s1/8) for non-negative s1, and floor(s1/8) rounded toward zero for negative s1 (by adding 7 before the arithmetic shift). This is the standard compiler idiom for dividing a signed integer by 8 (a power of 2) with truncation toward zero.
+
+Since s1 is already checked to be < 32 (and the early return happens if s1 >= 32), and the check `*(short*)0x8008A350 == -1` gates entry, s1 could theoretically be negative (if it's a signed value). The compiler emits the full signed division idiom because it doesn't know s1 is non-negative at this point (the slti check at the top only ensures s1 < 32, not s1 >= 0).
+
+Actually wait - slti v0, s1, 0x20 checks if s1 < 32. If s1 is negative (as a signed value), then s1 < 32 is true, so it passes the check. So s1 could be negative, and the compiler needs to handle signed division.
+
+But actually, in practice, s1 is probably always 0-31 (track ID), so the negative path is just defensive coding by the compiler.
+
+Now let me write the C pseudocode:
+
+```c
+// s1 = arg0 = track_id (0-31)
+// s0 = arg1 = flags (bit 0 used)
+
+int XA_PlayTrack(int track_id, int flags) {
+    // Early exit: track_id must be < 32
+    if (track_id >= 32) {
+        return -1;
+    }
+    
+    // Early exit: a track must not already be playing
+    if (*(short*)0x8008A350 != -1) {
+        return -1;
+    }
+    
+    // Mute CD audio
+    CdControlB(0x0B, 0, 0);  // Mute
+    
+    // Set XA filter: file=1, channel=track_id & 7
+    unsigned char filter[4];
+    filter[0] = 1;           // file
+    filter[1] = track_id & 7; // channel
+    CdControlB(0x0D, filter, 0);  // Setfilter
+    
+    // Set CD mode: double speed + XA-ADPCM + XA filter
+    unsigned char mode = 0xC8;
+    CdControlB(0x0E, &mode, 0);  // Setmode
+    
+    // Store state
+    int flag = flags & 1;
+    
+    // Read XA audio (retry until success)
+    int index = track_id / 8;  // signed division by 8
+    unsigned int *loc = (unsigned int*)(0x8008A338 + index * 4);
+    while (CdControlB(0x1B, loc, 0) == 0) {  // ReadS
+        // retry
+    }
+    
+    // Demute CD audio
+    CdControlB(0x0C, 0, 0);  // Demute
+    
+    // Store track ID
+    *(short*)0x8008A350 = track_id;
+    
+    // Store flag
+    *(short*)0x8008A348 = flag;
+    
+    // Store channel
+    *(char*)0x8008A35D = track_id & 7;
+    
+    // Compute 24-bit address from table
+    unsigned char *entry = (unsigned char*)(0x8008A338 + index * 4);
+    unsigned int addr24 = (entry[0] << 16) | (entry[1] << 8) | entry[2];
+    
+    // Store address
+    *(int*)0x8008A354 = 0;
+    *(int*)0x8008A358 = addr24;
+    *(int*)0x8008A34C = addr24;
+    
+    return 0;
+}
+```
+
+Wait, I need to double-check the order of stores. Let me re-trace:
+
+After the loop exits:
+1. 0x80035838-0x80035844: Demute call (a0=0x0C, a1=0, a2=0)
+2. 0x80035848: lui v0, 0x8009
+3. 0x8003584C: addiu a2, s4, -0x5cc8 (delay slot of lui)
+4. 0x80035850: sh s1, -0x5cb0(s6) → *(short*)0x8008A350 = track_id
+5. 0x80035854: sh s3, -0x5cb8(v0) → *(short*)0x8008A348 = flag
+6. 0x80035858: move v0, s0 → v0 = index*4
+7. 0x8003585C: addu a1, a2, v0 → a1 = 0x8008A338 + index*4
+8. 0x80035860: move v0, a1
+9. 0x80035864: lbu v1, 1(v0) → v1 = entry[1]
+10. 0x80035868: lbu a0, 2(a1) → a0 = entry[2]
+11. 0x8003586C: sll v1, v1, 8 → v1 = entry[1] << 8
+12. 0x80035870: addu a1, a0, v1 → a1 = entry[2] + (entry[1] << 8)
+13. 0x80035874: sw a1, -0x5ca8(s5) → *(int*)0x8008A358 = a1 (16-bit value)
+14. 0x80035878: addu v0, s0, a2 → v0 = 0x8008A338 + index*4
+15. 0x8003587C: lbu a0, (v0) → a0 = entry[0]
+16. 0x80035880: move v0, zero → v0 = 0
+17. 0x80035884: lui v1, 0x8009
+18. 0x80035888: sw zero, -0x5cac(v1) → *(int*)0x8008A354 = 0
+19. 0x8003588C: lui v1, 0x8009
+20. 0x80035890: sll a0, a0, 0x10 → a0 = entry[0] << 16
+21. 0x80035894: addu a0, a1, a0 → a0 = (entry[2] + entry[1]<<8) + (entry[0]<<16)
+22. 0x80035898: sw a0, -0x5ca8(s5) → *(int*)0x8008A358 = a0 (24-bit value, overwrites step 13)
+23. 0x8003589C: sw a0, -0x5cb4(v1) → *(int*)0x8008A34C = a0
+
+So the stores in order are:
+1. *(short*)0x8008A350 = track_id
+2. *(short*)0x8008A348 = flag
+3. *(int*)0x8008A358 = (entry[1]<<8 | entry[2]) [temporary, overwritten]
+4. *(int*)0x8008A354 = 0
+5. *(int*)0x8008A358 = (entry[0]<<16 | entry[1]<<8 | entry[2]) [final]
+6. *(int*)0x8008A34C = (entry[0]<<16 | entry[1]<<8 | entry[2])
+
+And the channel store at 0x800357E4:
+- *(char*)0x8008A35D = track_id & 7
+
+This happens during the Setfilter call's delay slot.
+
+Wait, I need to re-check. The store at 0x800357E4 is in the delay slot of the jal at 0x800357E0. So it executes BEFORE the call completes (or rather, it executes as part of the pipeline before the jump takes effect). In terms of program order, it's between the jal and the next instruction. But in terms of when it's visible to other code, it's before the function at 0x800441cc returns.
+
+Actually, in MIPS, the delay slot instruction executes before the target of the jal. So the store to 0x8008A35D happens before the Setfilter call actually executes. This is important for the C representation.
+
+Let me re-order:
+1. *(char*)0x8008A35D = track_id & 7 (delay slot of Setfilter call)
+2. CdControlB(0x0D, filter, 0) [Setfilter]
+3. *(char*)(sp+0x18) = 0xC8 (delay slot of Setmode call)
+4. CdControlB(0x0E, &mode, 0) [Setmode]
+...
+
+Hmm, actually in C we can just note the order. The delay slot stores happen "before" the call in execution order.
+
+Let me also check: the filter struct is at sp+0x10:
+- sp+0x10: 1 (file)
+- sp+0x11: track_id & 7 (channel)
+- sp+0x12, sp+0x13: not explicitly set (padding)
+
+And the mode byte is at sp+0x18: 0xC8
+
+Now, about the two SDK functions:
+- 0x80043F5C: Used for Mute (0x0B) and Demute (0x0C) - simple state changes
+- 0x800441CC: Used for Setfilter (0x0D), Setmode (0x0E), ReadS (0x1B) - commands with parameters
+
+Looking at the PsyQ SDK, these are likely:
+- 0x80043F5C = CdControl (or CdControlB)
+- 0x800441CC = CdControlB (or CdControlF)
+
+The difference might be in whether they wait for completion. Given that the ReadS call is in a retry loop (checking return value), it's likely that 0x800441CC returns a status (1 on success, 0 on failure), which matches CdControl's behavior.
+
+Actually, both could be CdControlB (blocking). The difference in addresses might just be different entry points or wrapper functions.
+
+Let me now think about what the function does overall:
+
+This function starts XA audio playback for a specific track/channel. It:
+1. Validates the track ID (0-31)
+2. Checks that no track is currently playing
+3. Mutes CD audio
+4. Sets the XA filter to the specified channel
+5. Sets CD mode for XA-ADPCM at double speed
+6. Issues a ReadS command to start reading the XA audio from the disc position in the table
+7. Demutes CD audio
+8. Records the track ID, channel, and disc position in global state
+9. Returns 0 on success, -1 on failure
+
+This is clearly an XA audio track player for Bust a Groove 2's music system.
+
+Let me now write the final C code and answers.
+
+Actually, wait. Let me re-examine the loop more carefully.
+
+```
+80035810  bgez    s1, 0x8003581c     ; if s1 >= 0, skip correction
+80035814  move    v0, s1             ; v0 = s1 (delay slot)
+80035818  addiu   v0, s1, 7          ; v0 = s1 + 7 (only if s1 < 0)
+8003581C  addiu   a0, zero, 0x1b     ; a0 = 0x1B
+80035820  sra     v0, v0, 3          ; v0 = v0 / 8 (signed)
+80035824  sll     s0, v0, 2          ; s0 = v0 * 4
+80035828  addu    a1, s0, s2         ; a1 = 0x8008A338 + s0
+8003582C  jal     0x800441cc         ; CdControlB(0x1B, a1, 0)
+80035830  move    a2, zero           ; a2 = 0 (delay slot)
+80035834  beqz    v0, 0x80035810     ; if v0 == 0, retry
+80035838  addiu   a0, zero, 0xc      ; a0 = 0x0C (delay slot)
+```
+
+The loop retries the same ReadS call until it succeeds. Since s1 doesn't change, the index and address are the same each time. This is a simple retry-on-failure pattern.
+
+Now, one thing I notice: the loop at 0x80035810 is entered fresh each time (it's not a "for" loop with a counter). It's a "while (CdControlB(...) == 0) {}" retry loop.
+
+Let me also note: the `bgez s1` at 0x80035810 is INSIDE the loop. So each iteration re-evaluates the division. Since s1 doesn't change, this is redundant but harmless (the compiler didn't optimize it out, probably because s1 is a register that could theoretically be modified by the function call - though in practice it's a saved register).
+
+Actually, s1 is a callee-saved register, so it shouldn't be modified by the SDK call. The compiler is being conservative.
+
+Now let me finalize my analysis and write the response.
+
+One more thing to check: the value 0xC8 for Setmode.
+0xC8 = 0b11001000
+- 0x80: Double speed
+- 0x40: XA-ADPCM real-time audio playback
+- 0x08: XA filter on (only play the file/channel set by Setfilter)
+
+This confirms it's setting up for XA audio playback with the filter we just set.
+
+Let me also verify the CdlLOC interpretation. The table at 0x8008A338 has 4-byte entries. The code extracts bytes 0, 1, 2 as a 24-bit value. If these were CdlLOC (minute, second, sector, track), the first three bytes would be BCD. But the code treats them as raw binary. So it's more likely a linear sector address (LBA) or some other 24-bit encoding.
+
+Actually, in the PS1 CD-ROM system, positions can be specified as:
+- Time-based (MSF): minute, second, frame (BCD)
+- LBA: linear block address (24-bit integer)
+
+The 24-bit value here is most likely an LBA address.
+
+Let me write the final answer now.

@@ -1,0 +1,141 @@
+"""Candidate regressions for shared stage presentation and supplied title assets."""
+import ce_paths
+import struct,unittest
+from pathlib import Path
+from bag2font import children
+import build_options_menus as menus
+import bag1_stage_presentation as shared
+
+class PortedPresentation(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        root=menus.ROOT
+        cls.game=children((ce_paths.CANDIDATE/'prelink/BUST2.BIN').read_bytes())
+        cls.retail=children((root/'extracted/USA/BUST2.BIN').read_bytes())
+
+    def test_all_imported_costumes_have_both_movement_guards(self):
+        from check_port_compatibility import check_movement
+        exe=(ce_paths.CANDIDATE/'prelink/SLUS_011.59').read_bytes()[0x800:]
+        check_movement(exe)
+
+    def test_gate_rejects_regression_of_either_movement_path(self):
+        from check_port_compatibility import check_movement
+        from bag1_movement import ANCHOR_HOOK,CLAMP_HOOK
+        exe=(ce_paths.CANDIDATE/'prelink/SLUS_011.59').read_bytes()[0x800:]
+        for address in (ANCHOR_HOOK,CLAMP_HOOK):
+            damaged=bytearray(exe);damaged[address-0x80010000]^=1
+            with self.assertRaisesRegex(ValueError,'movement policy missing'):
+                check_movement(damaged)
+
+    def test_campaign_map_includes_connector_records(self):
+        exe=(ce_paths.CANDIDATE/'prelink/SLUS_011.59').read_bytes()[0x800:]
+        # Scene_LoadStep must read all fourteen icons AND five connectors.
+        # A fourteen-record relocated copy made +56 read executable code.
+        hi,lo=struct.unpack_from('<II',exe,0x80034704-0x80010000)
+        self.assertEqual(hi>>16,0x3C02)
+        self.assertEqual(lo>>16,0x245E)
+        ptr=((hi&65535)<<16)+struct.unpack('<h',struct.pack('<H',lo&65535))[0]
+        retail=(menus.ROOT/'extracted/USA/SLUS_011.59').read_bytes()[0x800:]
+        self.assertEqual(exe[ptr-0x80010000:ptr-0x80010000+76],retail[0x469FC:0x46A48])
+        self.assertEqual(tuple(exe[ptr-0x80010000+13*4:ptr-0x80010000+14*4]),(216,21,35,21))
+        # Icon height is read through a second absolute pointer, independent
+        # of fp above. A stale MapIconRects+3 pointer drew vertical streaks.
+        hi,lo=struct.unpack_from('<II',exe,0x80034868-0x80010000)
+        self.assertEqual(hi>>16,0x3C02)
+        self.assertEqual(lo>>16,0x2442)
+        height_ptr=((hi&65535)<<16)+struct.unpack('<h',struct.pack('<H',lo&65535))[0]
+        self.assertEqual(height_ptr,ptr+3)
+
+    def test_hamm_uses_current_shared_framing_and_countdown_code(self):
+        body=children(self.game[49])[0][12:]
+        base=0x801DB1B8
+        for address,code in shared.compile_helpers().items():
+            self.assertEqual(body[address-base:address-base+len(code)],code)
+        code,_=shared.hamm_camera()        # camera.c in Hamm's block, current source
+        self.assertEqual(body[shared.HAMM_CAMERA_C-base:shared.HAMM_CAMERA_C-base+len(code)],code)
+        exe=(ce_paths.CANDIDATE/'prelink/SLUS_011.59').read_bytes()[0x800:]
+        self.assertEqual(struct.unpack_from('<I',exe,0x80039740-0x80010000)[0],
+                         0x0c000000|(shared.WRAPPER>>2)&0x3ffffff)
+
+    def test_hamm_map_icon_extends_the_complete_native_map_without_palette_loss(self):
+        import campaign_icons
+        from c_assets import compile_source
+        assets=compile_source(menus.ROOT/'decomp/hamm/assets/campaign_icon.c')
+        exe=(ce_paths.CANDIDATE/'prelink/SLUS_011.59').read_bytes()[0x800:]
+        self.assertEqual(exe[campaign_icons.TABLE-0x80010000+76:campaign_icons.TABLE-0x80010000+80],
+                         bytes([0,232,35,21]))
+        report=__import__('json').loads((ce_paths.CANDIDATE/'CAMPAIGN_ICONS.json').read_text())
+        for row in report['rows']:
+            tim=children(self.game[row])[0]
+            self.assertEqual(struct.unpack_from('<I4H',tim,116),(10252,960,176,64,80))
+            self.assertEqual(tim[20:116],assets['campaign_common_clut'])
+            # Hamm's burger and the CLUT copies stay exact; Pinky's diamond (2026-10-29) fills
+            # x36..70, rows 0..20 of the otherwise-empty extended rows.
+            pinky=compile_source(menus.ROOT/'decomp/pinky/assets/campaign_icon.c')
+            px,_,pw,ph=pinky['campaign_pinky_rect'];prefix=tim[128:128+3072]
+            for y in range(24):
+                for x in range(256):
+                    o=y*128+x//2;shift=(x&1)*4;got=(prefix[o]>>shift)&15
+                    if px<=x<px+pw and y<ph:
+                        self.assertEqual(got,pinky['campaign_pinky_pixels'][y*pw+x-px])
+                    else:
+                        self.assertEqual(got,(assets['campaign_hamm_prefix'][o]>>shift)&15)
+            # Uploading the expanded image must preserve all three CLUT rows.
+            for palette_row in range(3):
+                start=128+(21+palette_row)*128
+                self.assertEqual(tim[start:start+32],tim[20+palette_row*32:52+palette_row*32])
+        native=children(self.retail[93])[0]
+        actual=children(self.game[93])[0][128+3072:]
+        # Every old atlas pixel outside the pre-existing Frida cell is preserved.
+        for y in range(56):
+            for x in range(256):
+                if 216<=x<251 and 21<=y<42:continue
+                o=y*128+x//2;shift=(x&1)*4
+                self.assertEqual((actual[o]>>shift)&15,(native[128+o]>>shift)&15)
+
+    def test_stage_ring_places_ports_before_random(self):
+        select=self.game[5][12:];base=0x8008F6C0
+        # 16 slots since Pinky (tools/pinky_studio.py): Frida 12, Hamm 13, Pinky 14, RANDOM 15.
+        self.assertEqual(list(select[0x800960F8-base:0x80096108-base]),
+                         [0,2,5,1,10,7,3,8,4,9,11,6,13,14,15,0])
+        inverse=list(select[0x80096108-base:0x80096118-base])
+        self.assertEqual(inverse[12:16],[15,12,13,14])
+        for address in (0x8008FF48,0x80090060,0x800915EC,0x80091690,0x800917C0,0x80093AE0):
+            self.assertEqual(struct.unpack_from('<H',select,address-base)[0],15,hex(address))
+        # The label lookup still uses stage-name id12 for the RANDOM text.
+        self.assertEqual(struct.unpack_from('<H',select,0x80093B0C-base)[0],12)
+        hooks=self.game[43]
+        # Row43 is mapped at A8000; modulo14 must no longer skip slot12.
+        self.assertEqual(hooks[0x314:0x324],bytes(16))
+
+    def test_options_titles_use_exact_retail_palette_and_native_size_assets(self):
+        self.assertEqual(self.game[2][:4],b'DBI_')
+        overlay=self.game[2][12:]
+        extension=overlay[menus.START-menus.BASE:menus.START-menus.BASE+menus.SIZE]
+        palette=struct.unpack_from('<16H',children(self.retail[11])[1],20)
+        for page,name in menus.NAMES.items():
+            pointer=struct.unpack_from('<I',extension,0x3F00+page*8)[0]-menus.START
+            source=(menus.ROOT/f'tools/assets/options/retail/{name}.tim').read_bytes()
+            actual=extension[pointer:pointer+len(source)]
+            self.assertEqual(actual[64:],source[64:])
+            colors=struct.unpack_from('<16H',actual,20)
+            self.assertEqual(colors,palette)
+            self.assertEqual(struct.unpack_from('<H',actual,62)[0],25)
+            # Visible TWEAKS ink must match the native OPTION MODE 20px height.
+            if name=='tweaks':
+                from bag2font import read_tim
+                import numpy as np
+                pixels=read_tim(actual)[0];ys=np.nonzero(pixels)[0]
+                self.assertEqual(int(ys.max()-ys.min()+1),20)
+                # Equal CLUTs and height alone do not establish equal stroke
+                # weight. Compare solid-outline distance from pale fill to
+                # the native heading, independently of the font generator.
+                native=read_tim(children(self.retail[11])[1])[0][:25,:220]
+                def weight(image):
+                    border=np.argwhere(image==9);fill=np.argwhere(image>=14)
+                    self.assertGreater(len(border),0);self.assertGreater(len(fill),0)
+                    distance=np.sqrt(((border[:,None,:]-fill[None,:,:])**2).sum(axis=2).min(axis=1))
+                    return np.percentile(distance,[25,50,75,90])
+                np.testing.assert_allclose(weight(pixels),weight(native),atol=.05)
+
+if __name__=='__main__':unittest.main()

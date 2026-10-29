@@ -1,0 +1,18 @@
+{
+  "CE Options Pages": [
+    {
+      "address": "8009E394",
+      "old": "21404000",
+      "new": "00000000",
+      "disassemble": true,
+      "reason": "Call delay slot must not read the return before the callee runs"
+    },
+    {
+      "address": "8009E398",
+      "old": "46000011",
+      "new": "46004010",
+      "disassemble": true,
+      "reason": "Test ready return v0 after the call"
+    }
+  ]
+}

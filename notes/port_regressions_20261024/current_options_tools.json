@@ -1,0 +1,37 @@
+[
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\current_options.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\current_options.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "0f000000ad270000"
+    }
+  }
+]

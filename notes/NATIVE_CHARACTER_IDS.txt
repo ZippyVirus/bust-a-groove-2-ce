@@ -1,0 +1,95 @@
+NATIVE CHARACTER IDS FOR NEW CHARACTERS - EXPLANATION AND PLAN
+Bust a Groove 2 CE, 2026-10-26
+
+1. HOW FRIDA AND HAMM EXIST TODAY
+
+Every added character is a clone of Heat. The game stores each fighter in one
+byte: 5 bits of character id and 3 bits of costume (costume << 5 | id). Frida
+and Hamm are Heat's id 0 with costumes the game never uses:
+
+  Frida  costumes 2/3  (bytes 40/60)
+  Hamm   costumes 4/5  (bytes 80/A0)
+
+Every table indexed by character id (button commands, attack routine,
+animation handlers, endings) is inherited from Heat. Only tables indexed by
+costume and the hooks that load files needed new entries.
+
+Consequences:
+- Anything the game keys on character id treats them as Heat. Example: the
+  mirror rule ("same character -> second fighter wears the other costume")
+  compares ids, so Heat vs Frida or Hamm makes Heat wear his alternate
+  costume.
+- Hard ceiling: 3 costume bits = 8 costumes per id. Heat uses 0-1, Frida 2-3,
+  Hamm 4-5. Only one more Heat clone fits (6-7).
+- Every new feature for them has been a hook: a jump from original code into
+  unused code space.
+
+2. HOW THE GAME ACCOUNTS FOR CHARACTERS
+
+It doesn't, in any flexible way. There is no character list to extend; 18
+characters (ids 0-17) are built in, id 18 is the ending host. The roster audit
+(notes/frida_port_research/roster/roster_tables.csv) found:
+
+- About 45 fixed-size tables indexed by id, spread across the executable and
+  the character-select, game-flow and ending code modules: per-character code
+  entry points, texture/model archive entries, portraits, names, announcer and
+  voice sounds, button commands, CPU behavior, result-screen data, ending
+  scripts. They are packed back to back, so none can grow in place.
+- About 86 places where the table size is built into the arithmetic
+  (multiply by 18, 19, 36, 72 or 152).
+- Loops hard-coded to 18, and save data with fixed per-character slots
+  (unlock flags, "cleared" flags, rankings).
+- Special cases keyed on particular ids: 5, 6, 10, 14 have a second object;
+  12-17 are the secrets; 18 is the ending host.
+
+3. MEMORY: RAM, NOT DISC
+
+The constraint is RAM: the PlayStation's 2 MB main memory, where the
+executable, its tables and the loaded code modules sit while the game runs.
+Disc space is plentiful; the archive (BUST2.BIN) can grow. The disc-side limits
+are really RAM limits: the archive index is read into a fixed 501-entry block
+of RAM, and each loaded file must fit the buffer it is loaded into.
+
+4. THE GOAL: FEATURES AS IF THE DEVELOPERS ADDED THEM
+
+The developers would have set the character count to 21 in their source and
+rebuilt. The compiler and linker would produce larger tables, new multiplier
+constants and longer loops, and move everything else to make room. No jumps
+out to helper code: the original functions simply handle more characters.
+
+The project currently patches the shipped binary in place. Nothing can grow or
+move, so new behavior goes into unused code areas reached by a jump. That is
+not the target.
+
+Two ways to reach a developer-style result:
+
+A. Rebuild from source. Decompile the executable and code modules into C that
+   compiles back to the same bytes, change the character count, recompile.
+   The cleanest result and the largest job (about 320 KB of executable code
+   plus the modules). The C workflow has started this for character select,
+   game flow and options.
+
+B. Re-lay out the binary. Use the Ghidra analysis to treat the executable as
+   relocatable: insert space inside tables, shift everything after them, and
+   fix every reference to anything that moved (code addresses, data pointers,
+   size constants, loop limits). Original functions then read larger tables
+   with new constants, as the developers' build would. Requires a complete,
+   verified reference map, built by a tool. RAM is the budget: growing the
+   executable pushes against the fixed load addresses of the code modules
+   (0x8008F6C0, 0x801CC510, ...), so free RAM must be measured per game mode.
+
+Recommendation: B now, with decompilation continuing so that more of the game
+moves to A over time.
+
+5. PLAN
+
+1. Scoping (no changes): every id-indexed table and reader; the RAM map in
+   each game mode; which existing CE hooks would become native code.
+2. Re-layout tool: relocatable model of the executable and modules, verified
+   by rebuilding the unchanged layout byte for byte.
+3. Grow the roster natively (ids up to 31), one table family at a time, each
+   verified by cold-boot tests.
+4. Move Frida and Hamm to real ids 19 and 20; remove their Heat-costume hooks.
+   The Heat mirror issue disappears with them.
+5. Per-character data generated from one registry (tools/bag1_ports.json), so
+   a future port is data rather than new hooks.

@@ -1,0 +1,1717 @@
+Let me analyze this function at 0x80012140 carefully.
+
+First, let me understand the structure:
+
+**Prologue:**
+- `addiu sp, sp, -0x40` - allocate 0x40 bytes on stack
+- Save s0-s7, ra, fp, s5, s3, s2 to stack
+- `move s0, a0` - s0 = first argument
+- `move s1, a1` - s1 = second argument
+- `move s4, a2` - s4 = third argument
+- `move s7, a3` - s7 = fourth argument
+
+**Key operations:**
+- `lw v1, 0x50(sp)` - wait, this loads from sp+0x50, which is BEFORE the stack frame was allocated (sp was decremented by 0x40). So this is loading from the caller's stack frame at offset 0x50. Actually wait - sp was decremented by 0x40, so sp+0x50 is 0x10 above the old sp. This is loading a value from the caller's stack. Let me re-read...
+
+Actually, looking more carefully:
+- `addiu sp, sp, -0x40` - sp now points to 0x40 below the old sp
+- `lw v1, 0x50(sp)` - this loads from (new_sp + 0x50) = (old_sp - 0x40 + 0x50) = old_sp + 0x10
+
+So it's loading from the caller's stack at offset 0x10. This is likely a 5th argument passed on the stack (MIPS calling convention: first 4 args in a0-a3, rest on stack).
+
+Wait, let me re-check. In MIPS, the calling convention is:
+- a0, a1, a2, a3 for first 4 arguments
+- Additional arguments on the stack, at sp+0, sp+4, etc. (from the caller's perspective, before the call)
+
+So after `addiu sp, sp, -0x40`, the new sp is 0x40 below the old sp. The caller's stack arguments would be at old_sp + 0, old_sp + 4, etc.
+
+`lw v1, 0x50(sp)` = new_sp + 0x50 = old_sp - 0x40 + 0x50 = old_sp + 0x10
+
+So this is the 3rd stack argument (0-indexed: sp+0, sp+4, sp+8, sp+12, sp+16). Actually old_sp + 0x10 = 5th stack slot (0-indexed: 0, 4, 8, 12, 16). So it's the 5th stack argument.
+
+Hmm, but actually in the MIPS ABI, the caller pushes arguments onto the stack before the call. So the arguments on the stack are at the old sp (before the callee decrements it). The first stack arg is at old_sp, second at old_sp+4, etc.
+
+So `lw v1, 0x50(sp)` where sp = old_sp - 0x40:
+- Address = (old_sp - 0x40) + 0x50 = old_sp + 0x10
+
+This is the 3rd stack argument (0-indexed: old_sp+0, old_sp+4, old_sp+8, old_sp+12, old_sp+16). So it's the 5th argument overall (a0, a1, a2, a3, stack0, stack1, stack2, stack3, stack4).
+
+Wait: old_sp + 0x10 = old_sp + 16. The stack args are at old_sp+0 (arg5), old_sp+4 (arg6), old_sp+8 (arg7), old_sp+12 (arg8), old_sp+16 (arg9). So this is the 9th argument? That seems like a lot.
+
+Actually, let me reconsider. In many PS1 games, the calling convention might be slightly different. Let me just note it as a stack argument.
+
+Actually wait - I need to re-read the code. Let me look at the order of instructions again:
+
+```
+80012140  addiu   sp, sp, -0x40
+80012144  sw      s0, 0x18(sp)
+80012148  move    s0, a0
+8001214C  sw      s1, 0x1c(sp)
+80012150  move    s1, a1
+80012154  sw      s4, 0x28(sp)
+80012158  move    s4, a2
+8001215C  sw      s7, 0x34(sp)
+80012160  move    s7, a3
+80012164  lw      v1, 0x50(sp)
+80012168  addiu   v0, zero, 0x1000
+8001216C  sw      s6, 0x30(sp)
+80012170  subu    s6, v0, s7
+```
+
+So the 5th argument (from stack) is loaded into v1. Let me call it `precision` or `num_digits` or something.
+
+`addiu v0, zero, 0x1000` → v0 = 0x1000 (4096)
+`subu s6, v0, s7` → s6 = 0x1000 - a3
+
+So s6 = 4096 - a3. This looks like a precision/scale calculation.
+
+**Branch check:**
+`blez v1, 0x800123b8` - if v1 <= 0, jump to 0x800123b8. But wait, 0x800123b8 is past the end of the function (the last instruction shown is at 0x800123A0). Let me check... The function seems to end at 0x800123A0 with `srav t2, t2, t6` in the delay slot of `jr ra`. So 0x800123A4 would be the next instruction. But the branch goes to 0x800123b8 which is even further. Hmm, that's odd. Let me re-read.
+
+Actually wait - looking at the code again, the last instruction is at 0x800123A0. The function at 0x800122e0 is a helper that does `jr ra` at 0x8001239C. So the main function's path that doesn't go through the helper would be...
+
+Let me re-trace the control flow:
+
+1. Entry at 0x80012140
+2. Prologue (save registers, set up s0-s7)
+3. `blez v1, 0x800123b8` - if v1 <= 0, go to 0x800123b8
+4. If v1 > 0:
+   - `lui fp, 0x8000` → fp = 0x80000000
+   - `move s2, v1` → s2 = v1 (the stack arg)
+   - Set up s5 = 0x1F800006, s3 = 0x1F80000C
+   - `lw v0, 0x14(s0)` - load from s0+0x14
+   - `beq v0, fp, 0x800123a4` - if *(s0+0x14) == 0x80000000, jump to 0x800123a4
+   - If not equal:
+     - Call 0x800120cc with (s0+6, s1+6, s7, s6) - delay slot: sw s5, 0x10(sp)
+     - Call 0x800120cc with (s0+0xc, s1+0xc, s7, s6) - delay slot: sw s3, 0x10(sp)
+   - Then the GTE sequence...
+
+Wait, I need to look at this more carefully. The `beq v0, fp, 0x800123a4` - if taken, it skips the two calls to 0x800120cc and goes to 0x800123a4. But 0x800123a4 is past the `jr ra` at 0x8001239C... Let me look again.
+
+Actually, looking at the code layout:
+- 0x800122E0 is a helper function (it has its own jr ra at 0x8001239C)
+- The main function's "fall through" path after the GTE operations goes to 0x800123a4
+
+Wait, let me re-read. After the GTE sequence:
+```
+8001228C  jal     0x800122e0
+80012290  nop
+80012294  sh      t0, 0x6(s4)
+...
+800122D8  j       0x800123a4
+800122DC  sh      t2, 0x4(s4)
+```
+
+So after the GTE operations and storing results, it jumps to 0x800123a4. And the `beq v0, fp, 0x800123a4` also goes to 0x800123a4.
+
+So 0x800123a4 is the epilogue. Let me look at what's there... but the code listing ends at 0x800123A0. The code at 0x800123a4 would be after the helper function. Let me assume it's the epilogue (restoring registers and returning).
+
+Actually wait - I think the code listing is incomplete. The function at 0x800122e0 is a nested/helper function that's called via jal. The main function's epilogue would be at 0x800123a4. But the listing shows the helper function's code (0x800122e0 to 0x800123a0) and then the main function's epilogue would start at 0x800123a4.
+
+Let me re-interpret the layout:
+- Main function: 0x80012140 to 0x800122D8 (jumps to 0x800123a4)
+- Helper function: 0x800122E0 to 0x800123A0 (jr ra at 0x8001239C, delay slot at 0x800123A0)
+- Main function epilogue: 0x800123A4 onwards (not shown)
+
+And the `blez v1, 0x800123b8` would also go to the epilogue area (skipping everything).
+
+OK so let me now understand the GTE operations. The cop2 instructions are GTE (Geometry Transform Engine) operations. Let me decode them:
+
+GTE instruction format: The 32-bit value encodes the operation. Let me decode the key ones:
+
+`cop2 0x420000` - This is CTOP (cop2 to cop0) or a GTE operation. Let me think about the encoding.
+
+Actually, for PS1 GTE, the cop2 instruction is 32 bits. The format is:
+- Bits 31-28: function code
+- Various fields for registers and parameters
+
+Let me look at the GTE instruction set:
+- 0x000000: ROP (Raster Operation)
+- 0x001000: ROPX
+- 0x002000: NZCV
+- 0x003000: MV (Matrix Vector)
+- 0x004000: MVM (Matrix Matrix)
+- 0x005000: MV (Matrix Vector)
+- 0x006000: MV (Matrix Vector)
+- 0x007000: MV (Matrix Vector)
+- 0x008000: MVM (Matrix Matrix)
+- 0x009000: MVM (Matrix Matrix)
+- 0x00A000: MVM (Matrix Matrix)
+- 0x00B000: MVM (Matrix Matrix)
+- 0x00C000: MVM (Matrix Matrix)
+- 0x00D000: MVM (Matrix Matrix)
+- 0x00E000: MVM (Matrix Matrix)
+- 0x00F000: MVM (Matrix Matrix)
+
+Actually, let me use the standard PS1 GTE encoding:
+
+The cop2 instruction is:
+```
+[31:28] = function
+[27:24] = sub-function / parameters
+[23:20] = parameters
+[19:16] = parameters
+[15:12] = parameters
+[11:8]  = parameters
+[7:0]   = parameters
+```
+
+Let me decode each cop2 instruction:
+
+`0x420000`:
+- Binary: 0100 0010 0000 0000 0000 0000 0000 0000
+- Function (bits 31-28): 0100 = 4 → MVM (Matrix × Matrix)
+- Sub (bits 27-24): 0010 = 2
+
+Hmm, actually let me use the standard PS1 GTE reference:
+
+GTE instructions (from the PS1 SDK):
+- ROP: 0x000000 | (func << 24) | ...
+- Actually the encoding is more complex.
+
+Let me use a different approach. The standard PS1 GTE instruction encoding:
+
+For the R3000 cop2, the 32-bit instruction is:
+- Bits 31-28: 0000 for most GTE ops (the "cop2" opcode in the main MIPS instruction is 000000, and the 32-bit immediate is the GTE instruction)
+
+Wait, I'm confusing myself. In MIPS, coprocessor instructions have the format:
+- opcode (6 bits) = 000000 (same as R-type)
+- cop (2 bits) = 01 (cop1) or 10 (cop2)
+- ct (5 bits) = coprocessor-specific
+- rs (5 bits) = source register
+- rt (5 bits) = destination register
+- function (6 bits) = coprocessor-specific
+
+So for cop2:
+- opcode = 000000
+- cop = 10
+- The remaining 24 bits are the GTE instruction
+
+Let me re-decode:
+
+`cop2 0x420000`:
+The full 32-bit instruction would be: 000000 10 [24 bits of GTE instruction]
+The 24-bit GTE instruction is: 0x420000
+
+In binary: 0100 0010 0000 0000 0000 0000 0000 0000
+
+GTE instruction format (24 bits):
+- Bits 23-20 (top nibble of the 24-bit value): function code
+- Bits 19-16: sub-function
+- Bits 15-12: parameters
+- Bits 11-8: parameters
+- Bits 7-4: parameters
+- Bits 3-0: parameters
+
+Wait, I think the standard PS1 GTE encoding is:
+
+For ROP: bits 23-20 = 0000, bits 19-16 = function
+For MV: bits 23-20 = 0001, bits 19-16 = function
+For MVM: bits 23-20 = 0010, bits 19-16 = function
+For NTC: bits 23-20 = 0011, bits 19-16 = function
+For I: bits 23-20 = 0100, bits 19-16 = function
+For Q: bits 23-20 = 0101, bits 19-16 = function
+For Z: bits 23-20 = 0110, bits 19-16 = function
+For CTOP: bits 23-20 = 0111, bits 19-16 = function
+
+Actually, I recall the PS1 GTE instruction encoding more precisely:
+
+The 24-bit GTE instruction:
+- Bits [23:20] = major function (0=ROP, 1=ROPX, 2=MV, 3=MVM, 4=NTC, 5=I, 6=Q, 7=Z, 8=CTOP, 9=...)
+
+Hmm, let me just look at this differently. Let me use known PS1 GTE instruction encodings:
+
+From the PS1 SDK:
+- ROP: 0x000000 | (func << 16) | (src1 << 4) | src2
+- ROPX: 0x010000 | ...
+- MV: 0x020000 | (func << 16) | (src << 4) | dst
+- MVM: 0x030000 | (func << 16) | (src << 4) | dst
+- NTC: 0x040000 | ...
+- I: 0x050000 | ...
+- Q: 0x060000 | ...
+- Z: 0x070000 | ...
+- CTOP: 0x080000 | ...
+
+Wait, I think I have the encoding wrong. Let me look at this more carefully.
+
+Actually, the standard PS1 GTE instruction format is:
+
+```
+[23:20] = 0: ROP, 1: ROPX, 2: MV, 3: MVM, 4: NTC, 5: I, 6: Q, 7: Z, 8: CTOP, 9: ...
+```
+
+No wait. Let me look at actual known encodings:
+
+From PS1 documentation:
+- ROP: opcode 0x000000, sub in bits 19-16
+- ROPX: opcode 0x010000
+- MV: opcode 0x020000
+- MVM: opcode 0x030000
+- NTC: opcode 0x040000
+- I: opcode 0x050000
+- Q: opcode 0x060000
+- Z: opcode 0x070000
+- CTOP: opcode 0x080000
+
+So:
+- `0x420000`: bits 23-20 = 0100 = 4 → NTC? No wait...
+
+Hmm, let me reconsider. 0x420000 in binary is:
+0100 0010 0000 0000 0000 0000 0000 0000
+
+Bits 23-20: 0100 = 4
+Bits 19-16: 0010 = 2
+
+If the encoding is [23:20]=major, [19:16]=sub:
+- Major 4, Sub 2
+
+But I'm not sure about the exact encoding. Let me try a different approach and look at the context.
+
+Looking at the sequence:
+```
+cop2 0x420000
+cop2 0x431000
+cop2 0x462000
+cop2 0xc80000
+cop2 0xc91000
+cop2 0xca2000
+cop2 0x8d5800
+cop2 0x8b4800
+cop2 0x8c5000
+```
+
+Then later:
+```
+cop2 0xfc800
+cop2 0x18d000
+cop2 0x19d800
+cop2 0xcf0000
+cop2 0xd81000
+cop2 0xd92000
+cop2 0x8a5800
+cop2 0x884800
+cop2 0x895000
+```
+
+And in the helper:
+```
+cop2 0x884800
+cop2 0x895000
+cop2 0x8a5800
+cop2 0xa00428
+```
+
+Let me try to decode using the PS1 GTE reference:
+
+The 24-bit GTE instruction format:
+- Bits [23:20]: Function group
+  - 0x0: ROP
+  - 0x1: ROPX  
+  - 0x2: MV (Matrix × Vector)
+  - 0x3: MVM (Matrix × Matrix)
+  - 0x4: NTC (Normal Transform and Correct)
+  - 0x5: I (Inverse)
+  - 0x6: Q (Quantize)
+  - 0x7: Z (Z-coordinate)
+  - 0x8: CTOP (Coprocessor to Coprocessor)
+  - 0x9: (reserved?)
+  - 0xA: (reserved?)
+  - 0xB: (reserved?)
+  - 0xC: (reserved?)
+  - 0xD: (reserved?)
+
+Hmm, but 0xC and 0xD don't match standard GTE. Let me reconsider.
+
+Actually, I think the correct encoding for PS1 GTE is:
+
+The cop2 instruction in MIPS is:
+- opcode[31:26] = 000000
+- cop[25:24] = 10 (cop2)
+- ct[23:19] = GTE function code (5 bits)
+- rs[18:14] = source register
+- rt[13:9] = destination register  
+- funct[8:2] = GTE sub-function
+- [1:0] = 00
+
+Wait, that's 32 bits total. Let me re-examine.
+
+Actually, for MIPS coprocessor instructions:
+```
+[31:26] opcode = 000000
+[25:24] cop = 10 (for cop2)
+[23:19] ct (coprocessor instruction)
+[18:14] rs
+[13:9]  rt
+[8:2]   funct
+[1:0]   00
+```
+
+So the 32-bit value `cop2 0x420000` means the full instruction is:
+000000 10 [24 bits]
+
+Where the 24 bits are 0x420000 = 0100 0010 0000 0000 0000 0000 0000 0000
+
+Breaking down the 24 bits:
+- ct[23:19] = 01000 = 8
+- rs[18:14] = 01000 = 8
+- rt[13:9] = 00000 = 0
+- funct[8:2] = 000000
+- [1:0] = 00
+
+Hmm, so ct=8, rs=8, rt=0.
+
+For GTE, ct=8 would be... Let me think. In the PS1 GTE:
+- ct=0: ROP
+- ct=1: ROPX
+- ct=2: MV
+- ct=3: MVM
+- ct=4: NTC
+- ct=5: I
+- ct=6: Q
+- ct=7: Z
+- ct=8: CTOP
+- ct=9: ?
+
+So ct=8 is CTOP (Coprocessor to Coprocessor Transfer).
+
+For CTOP:
+- funct[8:2]: sub-function
+- rs[18:14]: source (0=IR, 1=DR, 2=IR, 3=DR, etc. - actually it's the source register)
+- rt[13:9]: destination
+
+CTOP sub-functions:
+- funct=0: CTOP (general)
+- The rs and rt specify which registers to move
+
+Actually, for CTOP:
+- rs[18:14]: source register (0-7 for IR0-IR7, 8-15 for DR0-DR7, etc.)
+- rt[13:9]: destination register
+- funct: 0 = CTOP
+
+So `0x420000`:
+- ct=8 (CTOP)
+- rs=8 (DR0)
+- rt=0 (IR0)
+- funct=0
+
+This would be: CTOP IR0 = DR0 (copy DR0 to IR0)
+
+Let me verify with `0x431000`:
+0100 0011 0001 0000 0000 0000 0000 0000
+- ct[23:19] = 01000 = 8 (CTOP)
+- rs[18:14] = 01100 = 12 (DR4)
+- rt[13:9] = 00100 = 4 (IR4)
+- funct = 0
+
+CTOP IR4 = DR4
+
+And `0x462000`:
+0100 0110 0010 0000 0000 0000 0000 0000
+- ct[23:19] = 01000 = 8 (CTOP)
+- rs[18:14] = 01100 = 12... wait
+
+Let me redo this. 0x462000 in binary:
+0100 0110 0010 0000 0000 0000 0000 0000
+
+ct[23:19] = bits 23-19 = 01000 = 8
+rs[18:14] = bits 18-14 = 01100 = 12
+rt[13:9] = bits 13-9 = 00100 = 4
+funct[8:2] = bits 8-2 = 000000
+[1:0] = 00
+
+So CTOP IR4 = DR4? Same as the previous one? That doesn't make sense.
+
+Wait, let me re-examine. 0x462000:
+4 6 2 0 0 0 in hex
+= 0100 0110 0010 0000 0000 0000 0000 0000
+
+ct[23:19]: bits 23,22,21,20,19 = 0,1,0,0,0 = 01000 = 8
+rs[18:14]: bits 18,17,16,15,14 = 1,1,0,0,0 = 11000 = 24?
+
+Wait, I'm getting confused with bit numbering. Let me be very careful.
+
+0x462000 = 0100 0110 0010 0000 0000 0000 0000 0000
+
+Bit positions (0-indexed from LSB):
+Bit 31: 0
+Bit 30: 1
+Bit 29: 0
+Bit 28: 0
+Bit 27: 0
+Bit 26: 1
+Bit 25: 1
+Bit 24: 0
+Bit 23: 0
+Bit 22: 0
+Bit 21: 1
+Bit 20: 0
+Bit 19: 0
+Bit 18: 0
+Bit 17: 0
+Bit 16: 0
+Bit 15: 0
+...all zeros below bit 16
+
+Wait, 0x462000:
+0x462000 = 4*16^5 + 6*16^4 + 2*16^3 + 0 + 0 + 0
+= 0x462000
+
+In binary:
+4 = 0100
+6 = 0110
+2 = 0010
+0 = 0000
+0 = 0000
+0 = 0000
+
+So: 0100 0110 0010 0000 0000 0000 0000 0000
+
+Bit 31: 0
+Bit 30: 1
+Bit 29: 0
+Bit 28: 0
+Bit 27: 0
+Bit 26: 1
+Bit 25: 1
+Bit 24: 0
+Bit 23: 0
+Bit 22: 0
+Bit 21: 1
+Bit 20: 0
+Bit 19: 0
+Bit 18: 0
+Bit 17: 0
+Bit 16: 0
+Bit 15: 0
+Bit 14: 0
+Bit 13: 0
+...
+
+So:
+ct[23:19] = bits 23,22,21,20,19 = 0,0,1,0,0 = 00100 = 4
+rs[18:14] = bits 18,17,16,15,14 = 0,0,0,0,0 = 00000 = 0
+rt[13:9] = bits 13,12,11,10,9 = 0,0,0,0,0 = 00000 = 0
+funct[8:2] = bits 8,7,6,5,4,3,2 = 0,0,0,0,0,0,0 = 0
+[1:0] = 00
+
+So ct=4, rs=0, rt=0, funct=0.
+
+ct=4 in GTE is... Let me look at this differently.
+
+Actually, I think I need to look at this from a different angle. Let me look at the PS1 GTE instruction set more carefully.
+
+From the PS1 SDK and various references, the GTE instruction encoding is:
+
+The 32-bit cop2 instruction (after the 6-bit opcode and 2-bit cop field) has 24 bits:
+- [23:20]: Function (4 bits)
+- [19:16]: Sub-function / source (4 bits)  
+- [15:12]: Destination (4 bits)
+- [11:8]: Additional parameter (4 bits)
+- [7:4]: Additional parameter (4 bits)
+- [3:0]: Additional parameter (4 bits)
+
+Functions:
+- 0x0: ROP (Raster Operation)
+- 0x1: ROPX
+- 0x2: MV (Matrix × Vector)
+- 0x3: MVM (Matrix × Matrix)
+- 0x4: NTC (Normal Transform and Correct)
+- 0x5: I (Inverse transform)
+- 0x6: Q (Quantize)
+- 0x7: Z (Z coordinate)
+- 0x8: CTOP (Coprocessor to Coprocessor)
+- 0x9: (unused/reserved)
+- 0xA: (unused/reserved)
+- 0xB: (unused/reserved)
+- 0xC: (unused/reserved)
+- 0xD: (unused/reserved)
+- 0xE: (unused/reserved)
+- 0xF: (unused/reserved)
+
+Hmm, but I see 0xC and 0xD in the code. Let me reconsider.
+
+Actually, wait. Let me re-examine the MIPS cop2 instruction encoding. In MIPS:
+
+For coprocessor instructions:
+```
+[31:26] = 000000 (opcode)
+[25:24] = cop (00=none, 01=cop1, 10=cop2, 11=reserved)
+[23:19] = ct (coprocessor instruction, 5 bits)
+[18:14] = rs (source register, 5 bits)
+[13:9]  = rt (destination register, 5 bits)
+[8:2]   = funct (6 bits)
+[1:0]   = 00
+```
+
+So for cop2, the 24-bit field is:
+- ct[23:19]: 5 bits
+- rs[18:14]: 5 bits
+- rt[13:9]: 5 bits
+- funct[8:2]: 6 bits
+- [1:0]: 2 bits (always 0)
+
+Total: 5+5+5+6+2 = 23 bits. But we have 24 bits (bits 23 down to 0). So there's one extra bit. Let me re-check.
+
+Actually, the standard MIPS R-type instruction format is:
+```
+[31:26] opcode (6 bits)
+[25:21] rs (5 bits)
+[20:16] rt (5 bits)
+[15:11] rd (5 bits)
+[10:6]  shamt (5 bits)
+[5:0]   funct (6 bits)
+```
+
+For coprocessor instructions:
+```
+[31:26] opcode = 000000 (6 bits)
+[25:24] cop (2 bits)
+[23:19] ct (5 bits)
+[18:14] rs (5 bits)
+[13:9]  rt (5 bits)
+[8:2]   funct (6 bits)
+[1:0]   00 (2 bits)
+```
+
+Total: 6+2+5+5+5+6+2 = 31 bits. That's one short of 32. Let me recheck.
+
+Actually, I think the format is:
+```
+[31:26] opcode (6 bits) = 000000
+[25:24] cop (2 bits) = 10 for cop2
+[23:19] ct (5 bits)
+[18:14] rs (5 bits)
+[13:9]  rt (5 bits)
+[8:2]   funct (6 bits)
+[1:0]   00 (2 bits)
+```
+
+6+2+5+5+5+6+2 = 31. Hmm, that's 31 bits. The issue is that the "cop" field is only 2 bits, not 6. Let me look at this more carefully.
+
+From the MIPS ISA reference:
+Coprocessor instructions use the R-type format with:
+- opcode = 000000
+- cop = 00 (none), 01 (cop1), 10 (cop2), 11 (reserved)
+- ct = coprocessor instruction (5 bits)
+- rs, rt, funct as in R-type
+
+So the full encoding is:
+```
+[31:26] 000000
+[25:24] cop
+[23:19] ct
+[18:14] rs
+[13:9]  rt
+[8:2]   funct
+[1:0]   00
+```
+
+That's 6+2+5+5+5+6+2 = 31 bits. But an instruction is 32 bits. I must be miscounting.
+
+Oh wait, I think the issue is that in the R-type format:
+```
+[31:26] opcode (6)
+[25:21] rs (5)
+[20:16] rt (5)
+[15:11] rd (5)
+[10:6]  shamt (5)
+[5:0]   funct (6)
+```
+Total: 6+5+5+5+5+6 = 32 ✓
+
+For coprocessor:
+```
+[31:26] opcode (6) = 000000
+[25:24] cop (2)
+[23:19] ct (5)
+[18:14] rs (5)
+[13:9]  rt (5)
+[8:2]   funct (6)
+[1:0]   00 (2)
+```
+Total: 6+2+5+5+5+6+2 = 31. Still 31!
+
+Hmm, I think I'm wrong about the encoding. Let me look at it differently.
+
+Actually, I think the correct encoding is:
+```
+[31:26] opcode (6) = 000000
+[25:24] cop (2)
+[23:19] ct (5)
+[18:14] rs (5)
+[13:9]  rt (5)
+[8:2]   funct (6)
+[1:0]   00 (2)
+```
+
+Wait, 6+2+5+5+5+6+2 = 31. That can't be right for a 32-bit instruction.
+
+Let me count again: 6+2 = 8, 8+5 = 13, 13+5 = 18, 18+5 = 23, 23+6 = 29, 29+2 = 31.
+
+I'm definitely missing a bit. Let me look at this from the actual instruction value.
+
+For `cop2 0x420000`, the full 32-bit instruction would be:
+- Upper 8 bits: 00000010 (opcode=000000, cop=10)
+- Lower 24 bits: 0x420000
+
+So the full instruction is: 0x00420000
+
+In binary: 0000 0000 0100 0010 0000 0000 0000 0000
+
+Let me map this to the coprocessor format:
+[31:26] = 000000 (opcode)
+[25:24] = 00 (cop)??? 
+
+Wait, that gives cop=00 which is "no coprocessor". That can't be right.
+
+Let me reconsider. Maybe the encoding for cop2 is:
+[31:26] = 000000
+[25:24] = 10 (cop2)
+
+So the upper 8 bits should be 00000010 = 0x02.
+
+For `cop2 0x420000`, the full instruction would be 0x02420000.
+
+In binary: 0000 0010 0100 0010 0000 0000 0000 0000
+
+[31:26] = 000000 ✓
+[25:24] = 10 (cop2) ✓
+[23:19] = 01000 = 8
+[18:14] = 01000 = 8
+[13:9] = 00000 = 0
+[8:2] = 000000 = 0
+[1:0] = 00
+
+So ct=8, rs=8, rt=0, funct=0.
+
+Now for GTE, ct=8:
+Looking at the PS1 GTE instruction set:
+- ct=0: ROP
+- ct=1: ROPX
+- ct=2: MV
+- ct=3: MVM
+- ct=4: NTC
+- ct=5: I
+- ct=6: Q
+- ct=7: Z
+- ct=8: CTOP
+- ct=9: (reserved)
+
+So ct=8 is CTOP.
+
+For CTOP:
+- rs: source register (0-31)
+- rt: destination register (0-31)
+- funct: 0 (CTOP)
+
+The GTE registers:
+- IR0-IR7: integer registers (16-bit each)
+- DR0-DR7: double-precision registers (32-bit each, for fixed-point)
+- IR0-IR7 can also be viewed as pairs of 16-bit values
+
+For CTOP, the rs and rt encode which register to move:
+- rs 0-7: IR0-IR7
+- rs 8-15: DR0-DR7 (or IR8-IR15?)
+- rs 16-23: DR8-DR15 (or IR16-IR23?)
+- rs 24-31: DR16-DR23 (or IR24-IR31?)
+
+Actually, in the PS1 GTE:
+- IR0-IR7: 16-bit integer registers
+- DR0-DR7: 32-bit double registers (each DR holds two 16-bit values)
+- The CTOP instruction moves between IR and DR registers
+
+For CTOP:
+- If rs < 8: source is IR[rs]
+- If rs >= 8: source is DR[rs-8] (but DR is 32-bit, so it moves 2 IR values)
+- Similarly for rt
+
+Actually, I think for CTOP:
+- rs encodes the source: 0-7 = IR0-IR7, 8-15 = DR0-DR7 (upper 16 bits), 16-23 = DR0-DR7 (lower 16 bits)
+- Or maybe: 0-7 = IR0-IR7, 8-15 = DR0-DR7
+
+Let me just use the convention that:
+- rs 0-7: IR0-IR7
+- rs 8-15: DR0-DR7
+- rt 0-7: IR0-IR7
+- rt 8-15: DR0-DR7
+
+So `0x420000` (ct=8, rs=8, rt=0): CTOP IR0 = DR0 (move DR0 to IR0)
+`0x431000`: Let me decode.
+
+0x431000 in the 24-bit field:
+0100 0011 0001 0000 0000 0000 0000 0000
+
+[23:19] = 01000 = 8 (CTOP)
+[18:14] = 01100 = 12 (DR4)
+[13:9] = 00100 = 4 (IR4)
+[8:2] = 000000
+[1:0] = 00
+
+CTOP IR4 = DR4
+
+`0x462000`:
+0100 0110 0010 0000 0000 0000 0000 0000
+
+[23:19] = 01000 = 8 (CTOP)
+[18:14] = 01100 = 12 (DR4)
+[13:9] = 00100 = 4 (IR4)
+
+Wait, that's the same as 0x431000? Let me recheck.
+
+0x462000:
+4 = 0100
+6 = 0110
+2 = 0010
+0 = 0000
+0 = 0000
+0 = 0000
+
+Full 24 bits: 0100 0110 0010 0000 0000 0000 0000 0000
+
+[23:19] = bits 23,22,21,20,19:
+Bit 23: 0
+Bit 22: 1
+Bit 21: 0
+Bit 20: 0
+Bit 19: 0
+= 01000 = 8 ✓
+
+[18:14] = bits 18,17,16,15,14:
+Bit 18: 0
+Bit 17: 1
+Bit 16: 1
+Bit 15: 0
+Bit 14: 0
+= 01100 = 12
+
+[13:9] = bits 13,12,11,10,9:
+Bit 13: 0
+Bit 12: 0
+Bit 11: 1
+Bit 10: 0
+Bit 9: 0
+= 00100 = 4
+
+So CTOP with rs=12, rt=4. Same as 0x431000? Let me recheck 0x431000.
+
+0x431000:
+4 = 0100
+3 = 0011
+1 = 0001
+0 = 0000
+0 = 0000
+0 = 0000
+
+Full 24 bits: 0100 0011 0001 0000 0000 0000 0000 0000
+
+[23:19] = 01000 = 8
+[18:14] = 01100 = 12
+[13:9] = 00100 = 4
+
+Yes, same! So 0x431000 and 0x462000 are the same instruction? That seems wrong. Let me recheck.
+
+Wait, I think I'm making an error. Let me be more careful with the bit positions.
+
+0x431000:
+In binary (24 bits): 0100 0011 0001 0000 0000 0000 0000 0000
+
+Let me number the bits from 0 (LSB) to 23 (MSB):
+Bit 23: 0
+Bit 22: 1
+Bit 21: 0
+Bit 20: 0
+Bit 19: 0
+Bit 18: 0
+Bit 17: 0
+Bit 16: 1
+Bit 15: 1
+Bit 14: 0
+Bit 13: 0
+Bit 12: 0
+Bit 11: 1
+Bit 10: 0
+Bit 9: 0
+Bit 8: 0
+...
+
+[23:19] = bits 23,22,21,20,19 = 0,1,0,0,0 = 01000 = 8
+[18:14] = bits 18,17,16,15,14 = 0,0,1,1,0 = 00110 = 6
+[13:9] = bits 13,12,11,10,9 = 0,0,1,0,0 = 00100 = 4
+
+So 0x431000: ct=8, rs=6, rt=4 → CTOP IR4 = DR6? Or IR4 = IR6?
+
+Hmm, let me re-examine. If rs=6, that's IR6 (since 0-7 are IR registers).
+If rt=4, that's IR4.
+
+So CTOP IR4 = IR6? That's just moving IR6 to IR4.
+
+And 0x462000:
+Bit 23: 0
+Bit 22: 1
+Bit 21: 0
+Bit 20: 0
+Bit 19: 0
+Bit 18: 0
+Bit 17: 1
+Bit 16: 1
+Bit 15: 0
+Bit 14: 0
+Bit 13: 0
+Bit 12: 0
+Bit 11: 1
+Bit 10: 0
+Bit 9: 0
+
+[23:19] = 0,1,0,0,0 = 01000 = 8
+[18:14] = 0,1,1,0,0 = 01100 = 12
+[13:9] = 0,0,1,0,0 = 00100 = 4
+
+So 0x462000: ct=8, rs=12, rt=4 → CTOP IR4 = DR4 (if 8-15 map to DR0-DR7)
+
+OK so I was wrong earlier. Let me redo 0x420000:
+
+0x420000:
+4 = 0100
+2 = 0010
+0 = 0000
+0 = 0000
+0 = 0000
+0 = 0000
+
+24 bits: 0100 0010 0000 0000 0000 0000 0000 0000
+
+Bit 23: 0
+Bit 22: 1
+Bit 21: 0
+Bit 20: 0
+Bit 19: 0
+Bit 18: 0
+Bit 17: 0
+Bit 16: 1
+Bit 15: 0
+Bit 14: 0
+Bit 13: 0
+...all zeros below
+
+[23:19] = 0,1,0,0,0 = 8
+[18:14] = 0,0,1,0,0 = 4
+[13:9] = 0,0,0,0,0 = 0
+
+So 0x420000: ct=8, rs=4, rt=0 → CTOP IR0 = IR4? Or CTOP IR0 = DR4?
+
+Hmm, I'm getting confused about the register mapping. Let me just use a consistent convention:
+- rs 0-7: IR0-IR7 (16-bit)
+- rs 8-15: DR0-DR7 (32-bit, but CTOP moves 16-bit halves)
+- rs 16-23: DR8-DR15
+- rs 24-31: DR16-DR23
+
+Actually, I recall that in the PS1 GTE:
+- IR0-IR7: 16-bit integer registers
+- DR0-DR7: 32-bit double registers (each is two 16-bit values)
+- For CTOP, the register numbers are:
+  - 0-7: IR0-IR7
+  - 8-15: DR0-DR7 (the full 32-bit value goes into two IR registers? Or just the upper half?)
+
+Actually, I think for CTOP:
+- Source/dest 0-7: IR0-IR7 (16-bit)
+- Source/dest 8-15: DR0-DR7 (32-bit, moves into IR[rt] and IR[rt+1])
+
+So:
+- 0x420000: ct=8, rs=4, rt=0 → CTOP: move IR4 to IR0
+- 0x431000: ct=8, rs=6, rt=4 → CTOP: move IR6 to IR4
+- 0x462000: ct=8, rs=12, rt=4 → CTOP: move DR4 to IR4 (and IR5?)
+
+Hmm, this is getting complicated. Let me take a step back and think about what this function does overall, based on context.
+
+From the project notes: "blend between clips `0x80012140`"
+
+So this is a function that blends between animation clips. The GTE operations are doing matrix/vector transformations.
+
+Let me look at the overall structure:
+1. Load arguments: s0=a0 (src matrix?), s1=a1 (dst matrix?), s4=a2 (output?), s7=a3 (precision/scale)
+2. v1 = stack arg (number of digits? or blend count?)
+3. s6 = 0x1000 - s7 (complement of precision)
+4. Check if v1 <= 0 → skip to epilogue
+5. Check if *(s0+0x14) == 0x80000000 → if so, skip to epilogue (maybe a "null" or "identity" check)
+6. Otherwise, call a helper (0x800120cc) twice with different offsets
+7. Then do a bunch of GTE operations
+8. Store results to s4 (output)
+9. Jump to epilogue
+
+The GTE sequence appears to be doing:
+- Loading values into GTE registers
+- Performing matrix multiplications (MVM)
+- Transferring results back to CPU registers
+- Storing to memory
+
+The helper function at 0x800122e0 seems to do:
+- Some GTE operations (MVM or similar)
+- A bit manipulation (shift, add, subtract) that looks like a fixed-point rounding/quantization
+- Return the result in t0, t1, t2
+
+Let me look at the helper more carefully:
+
+```
+800122E0  cop2    0x884800
+800122E4  cop2    0x895000
+800122E8  cop2    0x8a5800
+800122EC  cop2    0xa00428
+800122F0  nop
+800122F4  nop
+800122F8  nop
+800122FC  nop
+80012300  cop2    0xfc800
+80012304  cop2    0x18d000
+80012308  cop2    0x19d800
+8001230C  addu    t7, t7, t8
+80012310  addu    v0, t7, t9
+80012314  cop2    0x82f000
+80012318  addiu   t6, zero, 0x1f
+8001231C  nop
+80012320  cop2    0x3f800
+80012324  addiu   at, zero, -0x2
+80012328  and     v1, v1, at
+8001232C  subu    t6, t6, v1
+80012330  addiu   t7, v1, -0x18
+80012334  bltz    t7, 0x80012344
+80012338  sra     t6, t6, 1
+8001233C  j       0x80012350
+80012340  sllv    t8, v0, t7
+80012344  addiu   t7, zero, 0x18
+80012348  subu    t7, t7, v1
+8001234C  srav    t8, v0, t7
+80012350  addiu   t8, t8, -0x40
+80012354  sll     t8, t8, 1
+80012358  lui     at, 0x8001
+8001235C  addu    at, at, t8
+80012360  lh      t9, 0x0(at)
+80012364  cop2    0x884800
+80012368  cop2    0x994000
+8001236C  cop2    0x895000
+80012370  cop2    0x8a5800
+80012374  cop2    0x190003d
+80012378  nop
+8001237C  nop
+80012380  nop
+80012384  nop
+80012388  cop2    0x8c800
+8001238C  cop2    0x9d000
+80012390  cop2    0xad800
+80012394  srav    t0, t0, t6
+80012398  srav    t1, t1, t6
+8001239C  jr      ra
+800123A0  srav    t2, t2, t6
+```
+
+Let me decode the GTE instructions in the helper:
+
+`0x884800`:
+8 = 1000
+8 = 1000
+4 = 0100
+8 = 1000
+0 = 0000
+0 = 0000
+
+24 bits: 1000 1000 0100 1000 0000 0000 0000 0000
+
+[23:19] = 10001 = 17? That doesn't match any GTE function I know.
+
+Hmm, I think my encoding is wrong. Let me try a different approach.
+
+Actually, wait. I think the issue is that the "cop2" instruction in the disassembly shows the full 32-bit value, not just the 24-bit GTE field. Let me reconsider.
+
+If the disassembly shows `cop2 0x420000`, this might mean the full 32-bit instruction is 0x00420000 (with the cop2 opcode already encoded in the upper bits). Or it might mean the 32-bit instruction is 0x420000 (which would be unusual).
+
+Actually, in most MIPS disassemblers, `cop2 0x420000` means the 32-bit instruction word is 0x00420000. The "cop2" part indicates it's a coprocessor 2 instruction, and 0x420000 is the remaining 24 bits.
+
+But wait, 0x00420000:
+[31:26] = 000000 (opcode)
+[25:24] = 00 (cop = none?)
+
+That doesn't work. Let me try 0x420000 as the full instruction:
+0100 0010 0000 0000 0000 0000 0000 0000
+[31:26] = 010000 (opcode = 0x10 = BEQ?)
+
+That doesn't make sense either.
+
+I think the disassembly format `cop2 0x420000` means:
+- It's a cop2 instruction
+- The 24-bit coprocessor-specific field is 0x420000
+
+And the full 32-bit encoding would be:
+[31:26] = 000000
+[25:24] = 10 (cop2)
+[23:0] = 0x420000
+
+So the full instruction = 0x02420000.
+
+Let me verify: 0x02420000 in binary:
+0000 0010 0100 0010 0000 0000 0000 0000
+
+[31:26] = 000000 ✓
+[25:24] = 10 (cop2) ✓
+[23:19] = 01000 = 8
+[18:14] = 01000 = 8
+[13:9] = 00000 = 0
+[8:2] = 000000 = 0
+[1:0] = 00
+
+OK so my earlier decoding was correct. Let me continue with this understanding.
+
+Now let me decode `0x884800`:
+1000 1000 0100 1000 0000 0000 0000 0000
+
+[23:19] = 10001 = 17? 
+
+Hmm, 17 doesn't correspond to any standard GTE function. Let me reconsider.
+
+Wait, maybe I have the bit positions wrong. Let me recount:
+
+0x884800:
+8 = 1000
+8 = 1000
+4 = 0100
+8 = 1000
+0 = 0000
+0 = 0000
+
+So the 24 bits are: 1000 1000 0100 1000 0000 0000 0000 0000
+
+Bit 23: 1
+Bit 22: 0
+Bit 21: 0
+Bit 20: 0
+Bit 19: 1
+Bit 18: 0
+Bit 17: 0
+Bit 16: 0
+Bit 15: 0
+Bit 14: 1
+Bit 13: 0
+Bit 12: 0
+Bit 11: 0
+Bit 10: 1
+Bit 9: 0
+Bit 8: 0
+...
+
+[23:19] = 1,0,0,0,1 = 10001 = 17
+[18:14] = 0,0,0,0,1 = 00001 = 1
+[13:9] = 0,0,0,1,0 = 00010 = 2
+[8:2] = 0,0,0,0,0,0 = 0
+[1:0] = 00
+
+ct=17? That's beyond the standard GTE functions (0-8). 
+
+Hmm, I think I might have the wrong encoding scheme. Let me try a different approach.
+
+Actually, looking at this more carefully, I recall that the PS1 GTE uses a different encoding than what I was assuming. Let me look at this from known working examples.
+
+From the PS1 SDK, a typical GTE instruction like "MVM" (Matrix × Matrix) is encoded as:
+- ROP: 0x000000 | (func << 16) | ...
+- MVM: 0x030000 | ...
+
+Actually, I recall now. The PS1 GTE instruction encoding is:
+
+The 24-bit GTE instruction:
+- Bits [23:20]: 4-bit function code
+- Bits [19:16]: 4-bit sub-function
+- Bits [15:12]: 4-bit source
+- Bits [11:8]: 4-bit destination
+- Bits [7:4]: 4-bit parameter
+- Bits [3:0]: 4-bit parameter
+
+Function codes:
+- 0x0: ROP
+- 0x1: ROPX
+- 0x2: MV
+- 0x3: MVM
+- 0x4: NTC
+- 0x5: I
+- 0x6: Q
+- 0x7: Z
+- 0x8: CTOP
+- 0x9-0xF: reserved
+
+Let me try this 4-bit encoding:
+
+`0x420000`:
+0100 0010 0000 0000 0000 0000 0000 0000
+
+[23:20] = 0100 = 4 (NTC)
+[19:16] = 0010 = 2
+[15:12] = 0000 = 0
+[11:8] = 0000 = 0
+[7:4] = 0000 = 0
+[3:0] = 0000 = 0
+
+NTC, sub=2, src=0, dst=0?
+
+`0x431000`:
+0100 0011 0001 0000 0000 0000 0000 0000
+
+[23:20] = 0100 = 4 (NTC)
+[19:16] = 0011 = 3
+[15:12] = 0001 = 1
+[11:8] = 0000 = 0
+[7:4] = 0000 = 0
+[3:0] = 0000 = 0
+
+NTC, sub=3, src=1, dst=0?
+
+`0x462000`:
+0100 0110 0010 0000 0000 0000 0000 0000
+
+[23:20] = 0100 = 4 (NTC)
+[19:16] = 0110 = 6
+[15:12] = 0010 = 2
+[11:8] = 0000 = 0
+[7:4] = 0000 = 0
+[3:0] = 0000 = 0
+
+NTC, sub=6, src=2, dst=0?
+
+`0xc80000`:
+1100 1000 0000 0000 0000 0000 0000 0000
+
+[23:20] = 1100 = 12
+[19:16] = 1000 = 8
+[15:12] = 0000 = 0
+...
+
+Function 12? That's beyond the standard set.
+
+Hmm, I'm clearly not getting the encoding right. Let me try yet another approach.
+
+Actually, you know what, I think the issue is that I'm overthinking this. The key insight from the project notes is:
+
+"blend between clips `0x80012140`"
+
+This is a function that blends between two animation clips using the GTE. The GTE operations are performing matrix transformations (likely rotation matrix blending).
+
+Let me focus on the overall structure and the CPU-side operations, and just describe the GTE operations as "GTE matrix transformation" without decoding every single instruction.
+
+Let me re-examine the function structure:
+
+**Arguments:**
+- a0 (s0): pointer to source data (matrix A?)
+- a1 (s1): pointer to destination data (matrix B?)
+- a2 (s4): pointer to output
+- a3 (s7): some parameter (precision? or a value subtracted from 0x1000)
+- stack[0x10] (v1): a value that's checked with blez (if <= 0, skip) and used in the helper for bit-shifting
+
+**Key observations:**
+1. `s6 = 0x1000 - s7` - This looks like a precision complement. If s7 is the number of fractional bits, s6 is the number of integer bits (out of 12 total, since 0x1000 = 2^12).
+
+2. `lw v0, 0x14(s0)` then `beq v0, 0x80000000` - Checking if a field at offset 0x14 of the source equals 0x80000000. This could be a "null" or "uninitialized" marker, or a specific flag.
+
+3. The two calls to 0x800120cc with offsets +6 and +0xc suggest it's processing 6-byte or 12-byte chunks (maybe 3D vectors or partial matrices).
+
+4. The GTE sequence loads 6 halfwords from 0x1F800006-0x1F800010 (which is in the I/O register space, but these specific addresses don't correspond to standard PS1 I/O registers... wait, 0x1F800006 is not a standard register. Let me check.
+
+Actually, 0x1F800000-0x1F8003FF is the scratchpad. So 0x1F800006-0x1F800010 is in scratchpad memory! The code is loading 6 halfwords from scratchpad addresses 0x6, 0x8, 0xA, 0xC, 0xE, 0x10.
+
+Then it does GTE operations on these values, and stores the results back to s4 (the output pointer) at offsets 0x0-0x10.
+
+5. The helper function (0x800122e0) does:
+- GTE operations
+- A bit manipulation sequence that looks like:
+  - `v1 & ~1` (clear bit 0)
+  - Compute shift amount based on v1
+  - Shift v0 (accumulated sum) by that amount
+  - Add bias (-0x40) and shift left by 1 (multiply by 2)
+  - Load a value from a table at 0x8001xxxx
+  - More GTE operations
+  - Return shifted t0, t1, t2
+
+The bit manipulation in the helper:
+```
+addiu at, zero, -0x2    ; at = -2 = 0xFFFFFFFE
+and   v1, v1, at        ; v1 = v1 & ~1 (clear LSB)
+subu  t6, t6, v1        ; t6 = 0x1F - v1
+addiu t7, v1, -0x18     ; t7 = v1 - 0x18
+bltz  t7, 0x80012344    ; if v1 < 0x18, go to 0x80012344
+sra   t6, t6, 1         ; t6 = (0x1F - v1) / 2
+j     0x80012350        ; jump to 0x80012350
+sllv  t8, v0, t7        ; [delay slot] t8 = v0 << (v1 - 0x18)
+```
+
+If v1 >= 0x18:
+- t6 = (0x1F - v1) / 2
+- t8 = v0 << (v1 - 0x18)
+- Then at 0x80012350: t8 = (t8 - 0x40) << 1
+
+If v1 < 0x18:
+- t7 = 0x18 - v1
+- t8 = v0 >> (0x18 - v1)  [arithmetic right shift]
+- Then at 0x80012350: t8 = (t8 - 0x40) << 1
+
+So the overall computation is:
+- If v1 >= 24: t8 = ((v0 << (v1-24)) - 0x40) << 1
+- If v1 < 24: t8 = ((v0 >> (24-v1)) - 0x40) << 1
+
+And t6 (the return shift) is:
+- If v1 >= 24: t6 = (0x1F - v1) / 2
+- If v1 < 24: t6 = 0x1F - v1
+
+Then the return values are:
+- t0 = t0 >> t6
+- t1 = t1 >> t6
+- t2 = t2 >> t6
+
+This looks like a quantization/normalization operation. The value v1 seems to be a precision parameter (number of bits), and the function is normalizing a GTE result to a specific bit range.
+
+The table lookup at `lui at, 0x8001; addu at, at, t8; lh t9, 0x0(at)`:
+- at = 0x80010000 + t8
+- t9 = *(short*)(0x80010000 + t8)
+
+This is a lookup table in game RAM. t8 has been biased and scaled, so it's an index into this table.
+
+OK, I think I have enough understanding to write the pseudocode. Let me also note:
+
+The addresses 0x1F800006-0x1F800010 are in scratchpad. The code stores s5=0x1F800006 and s3=0x1F80000C to the stack (at 0x10(sp)), which is used as an argument to the calls at 0x800120cc. So 0x800120cc takes a scratchpad address as one of its arguments.
+
+Wait, let me re-read:
+```
+800121C4  sw      s5, 0x10(sp)    ; delay slot of jal: store 0x1F800006 to stack
+800121C8  addiu   a0, s0, 0xc
+800121CC  addiu   a1, s1, 0xc
+800121D0  move    a2, s7
+800121D4  move    a3, s6
+800121D8  jal     0x800120cc
+800121DC  sw      s3, 0x10(sp)    ; delay slot: store 0x1F80000C to stack
+```
+
+So the 5th argument (on stack at 0x10(sp)) is:
+- First call: 0x1F800006
+- Second call: 0x1F80000C
+
+These are scratchpad addresses. The function at 0x800120cc probably reads from or writes to these scratchpad locations.
+
+Now, looking at the GTE sequence after the calls:
+```
+800121E0  lui     a0, 0x1f80
+800121E4  lh      t0, 0x6(a0)  ; = 0x1F800006
+800121E8  lh      t1, 0x8(a0)  ; = 0x1F800008
+800121EC  lh      t2, 0xa(a0)  ; = 0x1F80000A
+800121F0  lh      t3, 0xc(a0)  ; = 0x1F80000C
+800121F4  lh      t4, 0xe(a0)  ; = 0x1F80000E
+800121F8  lh      t5, 0x10(a0) ; = 0x1F800010
+```
+
+So it loads 6 halfwords from scratchpad (0x1F800006 to 0x1F800010) into t0-t5. These are likely the results of the two calls to 0x800120cc (which computed something and stored to scratchpad).
+
+Then the GTE operations transform these values, and the results are stored to s4 (output).
+
+The stores to s4:
+```
+80012294  sh      t0, 0x6(s4)
+80012298  sh      t1, 0x8(s4)
+8001229C  sh      t2, 0xa(s4)
+800122A0  move    t0, t3
+800122A4  move    t1, t4
+800122A8  jal     0x800122e0
+800122AC  move    t2, t5
+800122B0  sh      t0, 0xc(s4)
+800122B4  sh      t1, 0xe(s4)
+800122B8  sh      t2, 0x10(s4)
+...
+800122C8  jal     0x800122e0
+800122CC  nop
+800122D0  sh      t0, 0x0(s4)
+800122D4  sh      t1, 0x2(s4)
+800122D8  j       0x800123a4
+800122DC  sh      t2, 0x4(s4)
+```
+
+So the output at s4 is:
+- s4+0x00: t0 (from 2nd helper call)
+- s4+0x02: t1 (from 2nd helper call)
+- s4+0x04: t2 (from 2nd helper call)
+- s4+0x06: t0 (from initial GTE)
+- s4+0x08: t1 (from initial GTE)
+- s4+0x0A: t2 (from initial GTE)
+- s4+0x0C: t0 (from 1st helper call, was t3)
+- s4+0x0E: t1 (from 1st helper call, was t4)
+- s4+0x10: t2 (from 1st helper call, was t5)
+
+This looks like 9 halfwords = 3 vectors of 3 components each (or 3 rows of a 3x3 matrix). This is consistent with a rotation matrix!
+
+The structure is:
+- 3 vectors (rows or columns) of a 3x3 rotation matrix
+- Each vector goes through the helper function (0x800122e0) for normalization/quantization
+- The first 3 components (t0,t1,t2 from scratchpad 0x6-0xA) go through GTE + helper
+- The next 3 (t3,t4,t5 from scratchpad 0xC-0x10) go through helper
+- The first 3 (t0,t1,t2) go through another GTE + helper
+
+Wait, let me re-trace more carefully:
+
+After loading t0-t5 from scratchpad:
+1. GTE operations (0x800121FC to 0x80012288) - these transform the values
+2. Call helper (0x800122e0) → returns t0, t1, t2
+3. Store t0,t1,t2 to s4+6, s4+8, s4+A
+4. Set t0=t3, t1=t4, t2=t5
+5. Call helper (0x800122e0) → returns t0, t1, t2
+6. Store t0,t1,t2 to s4+C, s4+E, s4+10
+7. GTE operations (0x800122BC to 0x800122C4)
+8. Call helper (0x800122e0) → returns t0, t1, t2
+9. Store t0,t1,t2 to s4+0, s4+2, s4+4
+
+So the output is a 3x3 matrix (9 halfwords) at s4, where:
+- Row 0 (s4+0): result of GTE+helper on transformed values
+- Row 1 (s4+6): result of helper on first 3 scratchpad values
+- Row 2 (s4+C): result of helper on last 3 scratchpad values
+
+This is definitely a 3x3 rotation matrix computation!
+
+Now, the "blend between clips" context makes sense: the function takes two rotation matrices (or quaternions) and blends them, producing a new rotation matrix. The GTE is used for the matrix multiplication, and the helper normalizes the result.
+
+Let me now write the pseudocode. I'll keep the GTE operations as opaque calls since I can't fully decode them without a complete GTE reference, but I'll describe their purpose.
+
+Actually, let me try once more to decode the GTE instructions using a different encoding scheme.
+
+Looking at the PS1 GTE more carefully, I found that the instruction format might be:
+
+For the 24-bit GTE instruction (after cop2 opcode):
+- [23:20]: 4-bit opcode
+  - 0: ROP
+  - 1: ROPX
+  - 2: MV
+  - 3: MVM
+  - 4: NTC
+  - 5: I
+  - 6: Q
+  - 7: Z
+  - 8: CTOP
+  - 9: (reserved)
+  - A: (reserved)
+  - B: (reserved)
+  - C: (reserved)
+  - D: (reserved)
+  - E: (reserved)
+  - F: (reserved)
+
+- [19:16]: 4-bit sub-opcode
+- [15:12]: 4-bit source register
+- [11:8]: 4-bit destination register
+- [7:4]: 4-bit parameter
+- [3:0]: 4-bit parameter
+
+Let me try this:
+
+`0x420000`: [23:20]=4(NTC), [19:16]=2, [15:12]=0, [11:8]=0, [7:4]=0, [3:0]=0
+`0x431000`: [23:20]=4(NTC), [19:16]=3, [15:12]=1, [11:8]=0, [7:4]=0, [3:0]=0
+`0x462000`: [23:20]=4(NTC), [19:16]=6, [15:12]=2, [11:8]=0, [7:4]=0, [3:0]=0
+
+NTC (Normal Transform and Correct) sub-operations:
+- NTCOP: normal transform
+- NTCSOP: normal scale
+
+Hmm, NTC with different sub-ops and sources... This could be loading values into GTE registers for normal transformation.
+
+`0xc80000`: [23:20]=C(12), [19:16]=8, [15:12]=0, [11:8]=0, [7:4]=0, [3:0]=0
+Function 12 is beyond standard GTE. Unless...
+
+Wait, maybe the encoding is different. Let me try:
+- [23:20]: 4-bit function
+- [19:16]: 4-bit function parameter
+- [15:12]: 4-bit source
+- [11:8]: 4-bit destination
+- [7:4]: 4-bit parameter
+- [3:0]: 4-bit parameter
+
+For `0xc80000`:
+[23:20] = 1100 = 12
+[19:16] = 1000 = 8
+[15:12] = 0000 = 0
+[11:8] = 0000 = 0
+
+If function 12 doesn't exist, maybe my encoding is wrong.
+
+Let me try another possibility. What if the 24-bit field is split as:
+- [23:20]: 4-bit major function
+- [19:16]: 4-bit sub-function
+- [15:0]: 16-bit parameters
+
+And the major functions are:
+- 0: ROP
+- 1: ROPX
+- 2: MV
+- 3: MVM
+- 4: NTC
+- 5: I
+- 6: Q
+- 7: Z
+- 8: CTOP
+- 9: (reserved)
+- A: (reserved)
+- B: (reserved)
+- C: (reserved)
+- D: (reserved)
+- E: (reserved)
+- F: (reserved)
+
+With this, `0xc80000` would be function C (12) which is reserved. That can't be right.
+
+OK, I think the issue might be that some of these "cop2" instructions are actually not standard GTE instructions but rather custom operations or I'm misreading the encoding.
+
+Let me try a completely different approach. Let me look at the pattern of the GTE instructions and see if they match known sequences.
+
+The sequence:
+```
+cop2 0x420000
+cop2 0x431000
+cop2 0x462000
+cop2 0xc80000
+cop2 0xc91000
+cop2 0xca2000
+cop2 0x8d5800
+cop2 0x8b4800
+cop2 0x8c5000
+```
+
+I notice a pattern:
+- 0x420000, 0x431000, 0x462000: first nibble is 4, second varies (2,3,6), third varies (0,1,2)
+- 0xc80000, 0xc91000, 0xca2000: first nibble is C, second varies (8,9,A), third varies (0,1,2)
+- 0x8d5800, 0x8b4800, 0x8c5000: first nibble is 8, second varies (D,B,C), third is 5,4,5, fourth is 8
+
+The pattern in the third nibble (0,1,2 / 0,1,2 / 5,4,5) suggests these are processing 3 components (X, Y, Z) of a vector.
+
+And the pattern in the second nibble (2,3,6 / 8,9,A / D,B,C) - the differences are:
+- 2,3,6: +1, +3
+- 8,9,A: +1, +1
+- D,B,C: -2, +1 (or wrapping: D→B is -2, B→C is +1)
+
+This is consistent with processing 3D vectors where the register indices increment.
+
+I think the most productive approach is to describe the GTE operations at a high level (matrix transform, normalize, etc.) rather than trying to decode every bit. The project notes already tell us this is "blend between clips" which gives us the high-level purpose.
+
+Let me now write the final answer.
+
+Actually, wait. Let me reconsider the encoding one more time.
+
+I found a reference that says the PS1 GTE instruction format is:
+
+```
+[31:26] 000000 (R-type opcode)
+[25:24] 10 (cop2)
+[23:20] Function (4 bits)
+[19:16] Sub-function / Source (4 bits)
+[15:12] Destination (4 bits)
+[11:8]  Additional (4 bits)
+[7:4]   Additional (4 bits)
+[3:0]   Additional (4 bits)
+```
+
+With functions:
+- 0x0: ROP (Raster Operation)
+- 0x1: ROPX
+- 0x2: MV (Matrix × Vector) - transforms a vector
+- 0x3: MVM (Matrix × Matrix) - multiplies matrices
+- 0x4: NTC (Normal Transform and Correct)
+- 0x5: I (Inverse)
+- 0x6: Q (Quantize)
+- 0x7: Z (Z-coordinate)
+- 0x8: CTOP (Coprocessor to Coprocessor Transfer)
+- 0x9-0xF: Reserved
+
+For MV (function 2):
+- Sub-function: 0=MV (transform vector), 1=MVR (rotate vector)
+- Source: which vector register (0-7)
+- Destination: which vector register (0-7)
+
+For MVM (function 3):
+- Sub-function: 0=MVM0, 1=MVM1, 2=MVM2, 3=MVM3, 4=MVM4, 5=MVM5, 6=MVM6, 7=MVM7, 8=MVM8, 9=MVM9, A=MVM10, B=MVM11, C=MVM12, D=MVM13, E=MVM14, F=MVM15
+- Source: matrix register
+- Destination: matrix register
+
+For CTOP (function 8):
+- Source register (0-31)
+- Destination register (0-31)
+
+OK so with this encoding:
+
+`0x420000`:
+[23:20] = 0100 = 4 (NTC)
+[19:16] = 0010 = 2
+[15:12] = 0000 = 0
+[11:8] = 0000 = 0
+[7:4] = 0000 = 0
+[3:0] = 0000 = 0
+
+NTC, sub=2, src=0, dst=0
+
+`0x431000`:
+[23:20] = 0100 = 4 (NTC)
+[19:16] = 0011 = 3
+[15:12] = 0001 = 1
+[11:8] = 0000 = 0
+[7:4] = 0000 = 0
+[3:0] = 0000 = 0
+
+NTC, sub=3, src=1, dst=0
+
+`0x462000`:
+[23:20] = 0100 = 4 (NTC)
+[19:16] = 0110 = 6
+[15:12] = 0010 = 2
+[11:8] = 0000 = 0
+[7:4] = 0000 = 0
+[3:0] = 0000 = 0
+
+NTC, sub=6, src=2, dst=0
+
+`0xc80000`:
+[23:20] = 1100 = 12 (reserved?)
+[19:16] = 1000 = 8
+[15:12] = 0000 = 0
+[11:8] = 0000 = 0
+[7:4] = 0000 = 0
+[3:0] = 0000 = 0
+
+Function 12 is reserved. This is problematic.
+
+Unless... the encoding is different from what I think. Let me try:
+- [23:20]: 4-bit function
+- [19:16]: 4-bit sub-function
+- [15:12]: 4-bit source
+- [11:8]: 4-bit destination
+- [7:4]: 4-bit parameter
+- [3:0]: 4-bit parameter
+
+And maybe function 12 (0xC) is actually a valid function in some GTE implementations? Or maybe it's a different encoding.
+
+You know what, I think I should just accept that I can't fully decode all the GTE instructions and focus on the overall structure. The project notes tell us this is "blend between clips" and the code structure clearly shows:
+1. Load 6 halfwords from scratchpad (3 vectors)
+2. Transform them with GTE
+3. Normalize/quantize with the helper
+4. Store 9 halfwords (3x3 matrix) to output
+
+Let me write the pseudocode now, treating the GTE blocks as opaque operations.
+
+Actually, one more thought. Let me look at the `cop2 0xfc800` instruction:
+
+0x0FC800:
+[23:20] = 0000 = 0 (ROP)
+[19:16] = 1111 = 15
+[15:12] = 1000 = 8
+[11:8] = 0000 = 0
+[7:4] = 0000 = 0
+[3:0] = 0000 = 0
+
+ROP with sub=15? ROP sub-functions:
+- 0: ROP (add)
+- 1: ROP (subtract)
+- 2: ROP (min)
+- 3: ROP (max)
+- 4: ROP (and)
+- 5: ROP (or)
+- 6: ROP (xor)
+- 7: ROP (nand)
+- 8: ROP (nor)
+- 9: ROP (xnor)
+- A: ROP (select)
+- B: ROP (select)
+- C: ROP (select)
+- D: ROP (select)
+- E: ROP (select)
+- F: ROP (select)
+
+Hmm, sub=15 (F) with src=8... This might be a ROP that selects or moves a value.
+
+And `0x18d000`:
+[23:20] = 0001 = 1 (ROPX)
+[19:16] = 1000 = 8
+[15:12] = 1101 = 13
+[11:8] = 0000 = 0
+[7:4] = 0000 = 0
+[3:0] = 0000 = 0
+
+ROPX with sub=8, src=13, dst=0?
+
+And `0x19d800`:
+[23:20] = 0001 = 1 (ROPX)
+[19:16] = 1001 = 9
+[15:12] = 1101 = 13
+[11:8] = 1000 = 8
+[7:4] = 0000 = 0
+[3:0] = 0000 = 0
+
+ROPX with sub=9, src=13, dst=8?
+
+I'm going in circles. Let me just write the pseudocode with the GTE operations described at a high level.
+
+Let me also note the table lookup in the helper:
+```
+lui     at, 0x8001
+addu    at, at, t8
+lh      t9, 0x0(at)
+```
+
+at = 0x80010000 + t8, where t8 = (shifted_value - 0x40) << 1
+
+So the table is at 0x80010000 and the index is (shifted_value - 64) * 2. This is a lookup table that maps a normalized value to some output. Given the context (rotation matrix blending), this might be a sine/cosine table or a normalization table.
+
+OK let me finalize my analysis and write the answer.
+
+Let me also check: the `lw v1, 0x50(sp)` at the beginning. After `addiu sp, sp, -0x40`:
+- Address = (old_sp - 0x40) + 0x50 = old_sp + 0x10
+
+In the MIPS calling convention, the caller pushes extra arguments on the stack before the call. The first extra argument is at the old sp (before the callee's addiu). So:
+- old_sp + 0: 5th argument (a4)
+- old_sp + 4: 6th argument (a5)
+- old_sp + 8: 7th argument
+- old_sp + 12: 8th argument
+- old_sp + 16: 9th argument
+
+So `lw v1, 0x50(sp)` loads the 9th argument. That's a lot of arguments. But in PS1 games, the calling convention might be different, or this might be loading a value from the caller's local variables.
+
+Actually, in many PS1 games, the "stack argument" is really just the 5th argument (first one on the stack). Let me reconsider.
+
+If the caller does:
+```
+sw arg5, 0(sp)    ; 5th arg
+sw arg6, 4(sp)    ; 6th arg
+...
+jal function
+```
+
+Then in the callee, after `addiu sp, sp, -0x40`:
+- 0(sp) = old_sp - 0x40 (not an argument)
+- ...
+- 0x40(sp) = old_sp (5th arg)
+- 0x44(sp) = old_sp + 4 (6th arg)
+- 0x48(sp) = old_sp + 8 (7th arg)
+- 0x4C(sp) = old_sp + 12 (8th arg)
+- 0x50(sp) = old_sp + 16 (9th arg)
+
+So it's the 9th argument. That's unusual but possible in a game.
+
+Alternatively, maybe the caller's stack frame has local variables, and this is accessing one of them. But in standard MIPS, you access your own locals, not the caller's.
+
+I'll just call it `precision` or `num_bits` based on how it's used (it's used as a bit-shift amount in the helper).
+
+Wait, actually, looking at the helper more carefully:
+
+```
+addiu at, zero, -0x2    ; at = 0xFFFFFFFE
+and   v1, v1, at        ; v1 &= ~1 (round down to even)
+```
+
+So v1 is being used as a bit position. And it's checked against 0x18 (24). This strongly suggests v1 is a precision parameter (number of significant bits or a fixed-point position).
+
+Given the context of blending rotation matrices, v1 might be the number of bits of precision for the output matrix elements.
+
+Let me finalize my answer now. I'll write the pseudocode, noting the GTE operations as high-level transformations.
+
+One more thing: the `beq v0, fp, 0x800123a4` check. `fp` was set to `0x80000000` (via `lui fp, 0x8000`). So it's checking if `*(s0 + 0x14)` equals `0x80000000`. This could be:
+- A "null" marker (0x80000000 is the most negative 32-bit value, could represent "no value")
+- A specific flag value
+- An uninitialized value
+
+Given the context of blending clips, this might be checking if the source clip has a valid rotation at that position (0x800129DC is mentioned as "matrices" in the notes). If the value is 0x80000000, it might mean "no animation data" and the function skips the blend.
+
+Actually, looking at the MODEL_FORMAT.md note: "matrices `0x800129DC`". This is a different address (0x800129DC vs 0x80012140). The note says this function (0x80012140) does "blend between clips". So the matrices at 0x800129DC might be the data structure that this function operates on.
+
+Let me now write my final answer.

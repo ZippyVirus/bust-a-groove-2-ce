@@ -1,0 +1,140 @@
+[
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005f9a0",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005F9A0",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008b7f0",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008B7F0",
+      "size": 8,
+      "data": "ffff000074250000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80061030",
+      "size": 8
+    },
+    "result": {
+      "address": "0x80061030",
+      "size": 8,
+      "data": "000000006a000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80060ff6",
+      "size": 2
+    },
+    "result": {
+      "address": "0x80060FF6",
+      "size": 2,
+      "data": "1e00"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80060ff0",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80060FF0",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8006111c",
+      "size": 1
+    },
+    "result": {
+      "address": "0x8006111C",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008b7b8",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8008B7B8",
+      "size": 2,
+      "data": "806a"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x800526ac",
+      "size": 68
+    },
+    "result": {
+      "address": "0x800526AC",
+      "size": 68,
+      "data": "6aa508090403070b050400070b0a070b06070401030209080b0a0205080b00080b06080204000705010b09070a010b03010b0601070205080a040b000803040b09040b06"
+    }
+  },
+  {
+    "tool": "read_registers",
+    "args": {
+      "group": "gpr"
+    },
+    "result": {
+      "zero": "0x00000000",
+      "at": "0xA0010000",
+      "v0": "0x80070450",
+      "v1": "0x03FF8F40",
+      "a0": "0x00000056",
+      "a1": "0x00000000",
+      "a2": "0x882ED209",
+      "a3": "0x8450DE28",
+      "t0": "0xBFC0D950",
+      "t1": "0x000000A1",
+      "t2": "0x000000A0",
+      "t3": "0x00000F80",
+      "t4": "0x00010000",
+      "t5": "0x00000004",
+      "t6": "0x00000001",
+      "t7": "0x00000001",
+      "s0": "0x00000003",
+      "s1": "0x80080000",
+      "s2": "0x800DDF98",
+      "s3": "0x03FF02E0",
+      "s4": "0x8450DE28",
+      "s5": "0x882ED209",
+      "s6": "0x80060000",
+      "s7": "0x00000002",
+      "t8": "0x0000006A",
+      "t9": "0x00000080",
+      "k0": "0x000000A0",
+      "k1": "0x00006418",
+      "gp": "0x8005F780",
+      "sp": "0x801FFE30",
+      "fp": "0x8004F778",
+      "ra": "0x8002CDC4",
+      "hi": "0x00000006",
+      "lo": "0x00000003",
+      "pc": "0x000000A0"
+    }
+  }
+]

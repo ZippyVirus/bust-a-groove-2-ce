@@ -1,5 +1,11 @@
 # Frida's dance commands: Bust a Groove 1 → Bust a Groove 2
 
+2026-10-25 correction: the BAG2 section labels below are reversed. IDs1..42
+are selected in both-dancer sections; IDs50..80 are solo special commands.
+The HUD has separate per-side rows. Just Command timing selects branches
+within the normal-command chain. See `notes/CPU_AND_COMMAND_SELECTION.md`
+for the live-code trace; retain the command strings below as port data.
+
 Generated 2026-10-17 from her BAG1 data (USA `SCUS_942.63`) by the conversion in `tools/build_frida_model.py`
 (`frida_commands`). Raw data and extraction scripts: `notes/frida_port_research/commands/`.
 
@@ -164,3 +170,14 @@ Source column:
 - `solo n` = her BAG1 solo move with result id n: chain A = 50-53, B = 60-63, C = 70-73, the last digit being the step (section 1b).
 
 Testing status is in `notes/FRIDA_PORT_RESEARCH.md`.
+
+## 2026-10-28: NORMAL ids 1-42 = BAG1's branching tree (shipped)
+
+User decision: BAG1's two successors of each both-dance move map to BAG2's Just branch, the easier
+(same column) to the no-Just path and the harder (next column) to the Just path. BAG2 id (tier t,
+position p) from Cmd_BothTurnPairTable 8009EC98 takes BAG1 move (row p, column min(t, p, 6)).
+Code: tools/bag1_commands.py (all ports), applied to Frida's four Studio programs by
+tools/frida_tree_commands.py (Ghidra edits; the generator baseline is unchanged). Hamm (Heat's lists
+until now) uses tools/bag1_command_edits.py, Pinky (Kelly's lists) the C asset
+decomp/pinky/assets/pinky_commands.c. Runtime: a Frida input match showed ids 1-20 exactly as the
+tree; Just branches not exercised by the harness. Gate: tools/test_port_identity.py.

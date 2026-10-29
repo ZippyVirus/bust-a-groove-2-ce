@@ -1,0 +1,220 @@
+Let me analyze this MIPS function at 0x80023E90 carefully.
+
+First, let me trace through the code:
+
+```
+80023E90  addiu   sp, sp, -0x20          ; allocate 0x20 bytes on stack
+80023E94  sw      s1, 0x14(sp)           ; save s1
+80023E98  move    s1, a0                 ; s1 = a0 (first argument)
+80023E9C  sw      s0, 0x10(sp)           ; save s0
+80023EA0  addiu   s0, zero, 0x1          ; s0 = 1 (counter)
+80023EA4  sw      ra, 0x18(sp)           ; save ra
+80023EA8  jal     0x80023c90             ; call FUN_80023C90
+80023EAC  move    a0, s1                 ; delay slot: a0 = s1 (pass s1 as argument)
+80023EB0  bnez    v0, 0x80023ec0         ; if v0 != 0, branch to 0x80023EC0
+80023EB4  move    v0, s0                 ; delay slot: v0 = s0 (return s0)
+80023EB8  j       0x80023ed0             ; jump to epilogue
+80023EBC  move    v0, zero               ; delay slot: v0 = 0 (return 0)
+80023EC0  slti    v0, v0, 0x6            ; v0 = (v0 < 6) ? 1 : 0
+80023EC4  bnez    v0, 0x80023ea8         ; if v0 != 0 (i.e., original v0 < 6), loop back
+80023EC8  addiu   s0, s0, 0x1            ; delay slot: s0++
+80023ECC  addiu   v0, zero, -0x1         ; v0 = -1 (0xFFFFFFFF)
+80023ED0  lw      ra, 0x18(sp)           ; restore ra
+80023ED4  lw      s1, 0x14(sp)           ; restore s1
+80023ED8  lw      s0, 0x10(sp)           ; restore s0
+80023EDC  jr      ra                     ; return
+80023EE0  addiu   sp, sp, 0x20           ; delay slot: restore sp
+```
+
+Now let me trace the logic carefully:
+
+1. `s1 = a0` (the first argument)
+2. `s0 = 1` (counter, starts at 1)
+3. Loop:
+   - Call `FUN_80023C90(s1)` (passing the original argument)
+   - If `v0 != 0` (call returned non-zero):
+     - `v0 = s0` (set return value to counter)
+     - Jump to epilogue (return s0)
+   - If `v0 == 0` (call returned zero):
+     - `v0 = (v0 < 6)` → since v0 is 0, this is always true (0 < 6 = 1)
+     - Wait, let me re-read. After the bnez is NOT taken (v0 == 0), we fall through to 0x80023EC0.
+     
+Wait, let me re-trace:
+
+- `bnez v0, 0x80023ec0`: if v0 != 0, go to 0x80023EC0
+  - Delay slot: `move v0, s0` → this executes BEFORE the branch takes effect
+  - So if v0 != 0: v0 is set to s0, then we go to 0x80023EC0
+  - If v0 == 0: v0 is set to s0 (but we'll overwrite it), then fall through to 0x80023EB8
+
+Wait, no. The delay slot always executes. Let me re-read:
+
+```
+80023EB0  bnez    v0, 0x80023ec0         ; branch if v0 != 0
+80023EB4  move    v0, s0                 ; DELAY SLOT: always executes
+80023EB8  j       0x80023ed0             ; unconditional jump to epilogue
+80023EBC  move    v0, zero               ; DELAY SLOT for the j: always executes
+```
+
+So the flow is:
+- At 0x80023EB0: `bnez v0, 0x80023EC0`
+  - Delay slot (0x80023EB4): `move v0, s0` — always executes
+  - If v0 (original, from the call) != 0: branch to 0x80023EC0
+  - If v0 (original) == 0: fall through to 0x80023EB8
+
+- At 0x80023EB8: `j 0x80023ED0`
+  - Delay slot (0x80023EBC): `move v0, zero` — always executes
+  - Jump to 0x80023ED0
+
+So if the call returns 0:
+- v0 is set to s0 (delay slot of bnez)
+- Then v0 is set to 0 (delay slot of j)
+- Jump to epilogue, return 0
+
+If the call returns non-zero:
+- v0 is set to s0 (delay slot of bnez)
+- Branch to 0x80023EC0
+
+At 0x80023EC0:
+- `slti v0, v0, 0x6` → v0 = (s0 < 6) ? 1 : 0
+  - Since s0 starts at 1 and increments, this checks if s0 < 6
+- `bnez v0, 0x80023EA8` → if s0 < 6, loop back
+  - Delay slot (0x80023EC8): `addiu s0, s0, 0x1` — always executes, s0++
+- If s0 >= 6 (bnez not taken):
+  - Fall through to 0x80023ECC
+  - `addiu v0, zero, -0x1` → v0 = -1
+  - Fall through to 0x80023ED0 (epilogue)
+
+Wait, let me re-check. After the bnez at 0x80023EC4:
+- If taken (s0 < 6): delay slot executes (s0++), then jump to 0x80023EA8
+- If not taken (s0 >= 6): delay slot executes (s0++), then fall through to 0x80023ECC
+
+At 0x80023ECC: `addiu v0, zero, -0x1` → v0 = -1
+At 0x80023ED0: epilogue, return
+
+So the logic is:
+1. s0 = 1
+2. Loop:
+   a. Call FUN_80023C90(s1)
+   b. If return value != 0: return s0 (the current counter value)
+   c. If return value == 0: return 0
+   d. Wait, that doesn't match. Let me re-trace.
+
+Actually wait. Let me re-read more carefully.
+
+```
+80023EA8  jal     0x80023c90             ; call FUN_80023C90
+80023EAC  move    a0, s1                 ; delay slot: set a0 = s1
+80023EB0  bnez    v0, 0x80023ec0         ; if v0 != 0, go to EC0
+80023EB4  move    v0, s0                 ; delay slot (always)
+80023EB8  j       0x80023ed0             ; jump to epilogue
+80023EBC  move    v0, zero               ; delay slot (always)
+```
+
+Case 1: FUN_80023C90 returns non-zero (v0 != 0)
+- Delay slot at EB4: v0 = s0
+- Branch taken → go to 0x80023EC0
+- At EC0: slti v0, v0, 0x6 → v0 = (s0 < 6)?
+  - If s0 < 6: v0 = 1, bnez taken → delay slot s0++, loop back to EA8
+  - If s0 >= 6: v0 = 0, bnez not taken → delay slot s0++, fall to ECC
+- At ECC: v0 = -1
+- Return -1
+
+Case 2: FUN_80023C90 returns zero (v0 == 0)
+- Delay slot at EB4: v0 = s0 (but this gets overwritten)
+- Branch not taken → fall to EB8
+- At EB8: j to ED0
+- Delay slot at EBC: v0 = 0
+- Return 0
+
+So the function is:
+```c
+int FUN_80023E90(int arg) {
+    int counter = 1;
+    while (1) {
+        int result = FUN_80023C90(arg);
+        if (result != 0) {
+            if (counter < 6) {
+                counter++;
+                continue;  // retry
+            } else {
+                return -1;  // gave up after 5 retries (counter went 1,2,3,4,5,6)
+            }
+        } else {
+            return 0;
+        }
+    }
+}
+```
+
+Wait, let me re-check the counter values:
+- First iteration: counter = 1, call returns non-zero, check 1 < 6 → true, counter becomes 2
+- Second: counter = 2, call returns non-zero, check 2 < 6 → true, counter becomes 3
+- Third: counter = 3, call returns non-zero, check 3 < 6 → true, counter becomes 4
+- Fourth: counter = 4, call returns non-zero, check 4 < 6 → true, counter becomes 5
+- Fifth: counter = 5, call returns non-zero, check 5 < 6 → true, counter becomes 6
+- Sixth: counter = 6, call returns non-zero, check 6 < 6 → false, return -1
+
+So it retries up to 6 times (counter values 1 through 6), and if all 6 fail, returns -1.
+
+Wait, actually let me re-read. The counter starts at 1. Each time the call returns non-zero AND counter < 6, it increments and retries. When counter reaches 6 and the call still returns non-zero, it returns -1.
+
+So the call is made with counter values 1, 2, 3, 4, 5, 6 — that's 6 attempts total.
+
+Actually wait - the counter isn't passed to the function. The function is always called with `s1` (the original argument). The counter is just tracking how many times we've tried.
+
+Let me re-read: `move a0, s1` in the delay slot of the jal. So a0 is always set to s1 (the original argument). The counter s0 is never passed to the called function.
+
+So the function:
+- Takes one argument (a0)
+- Calls FUN_80023C90 with that argument repeatedly
+- If FUN_80023C90 returns 0: return 0 (success)
+- If FUN_80023C90 returns non-zero: retry up to 6 times, then return -1 (failure)
+
+This looks like a retry wrapper. The called function returns 0 on success and non-zero on failure (or vice versa). Given the retry pattern, it seems like:
+- Return 0 from FUN_80023C90 = success → return 0
+- Return non-zero from FUN_80023C90 = failure → retry, eventually return -1
+
+This is a common pattern in PS1 games for retrying operations that might fail temporarily (like CD-ROM reads, or memory allocation).
+
+Now let me check: are there any globals touched? Looking at the code:
+- No `lw` or `sw` to any global address (only to sp-relative offsets for saved registers)
+- No `lui` instructions
+- The only external reference is the jal to 0x80023C90
+
+So this function touches NO global variables directly. It only:
+- Reads: a0 (argument)
+- Writes: v0 (return value)
+- Calls: FUN_80023C90
+
+Let me write the C pseudocode:
+
+```c
+int FUN_80023E90(int arg) {
+    int attempt = 1;
+    while (1) {
+        int result = FUN_80023C90(arg);
+        if (result == 0) {
+            return 0;
+        }
+        if (attempt >= 6) {
+            return -1;
+        }
+        attempt++;
+    }
+}
+```
+
+Wait, let me double-check the order. In the code:
+1. Call FUN_80023C90(arg)
+2. If result != 0:
+   - If attempt < 6: attempt++, continue
+   - Else: return -1
+3. If result == 0: return 0
+
+Yes, that matches my C code.
+
+Now for the "meaningful names" - since I don't know what FUN_80023C90 does, I'll keep it as FUN_80023C90. The argument is just "arg" since I don't know its type or purpose.
+
+Let me also note: the function allocates 0x20 bytes on the stack but only uses 3 of them (for s0, s1, ra). The rest is padding/alignment. This is standard compiler behavior.
+
+Let me format my answer properly now.

@@ -1,0 +1,382 @@
+Let me carefully analyze this MIPS R3000A function at 0x80013208.
+
+First, let me understand the structure:
+
+**Prologue:**
+- `addiu sp, sp, -0x58` — allocate 0x58 bytes of stack
+- `sw s2, 0x48(sp)` — save s2
+- `move s2, a0` — s2 = a0 (first argument)
+- `sw s4, 0x50(sp)` — save s4
+- `move s4, a1` — s4 = a1 (second argument)
+- `sw s3, 0x4c(sp)` — save s3
+- `move s3, a2` — s3 = a2 (third argument)
+- `sw ra, 0x54(sp)` — save ra
+- `sw s1, 0x44(sp)` — save s1
+- `beqz s2, 0x8001335c` — if a0 == 0, skip to epilogue
+- `sw s0, 0x40(sp)` — delay slot: save s0
+
+**Main body (when s2 != 0):**
+
+Let me trace the computation. s2 is a pointer to a struct, s3 is a pointer to another struct.
+
+From s3:
+- `lw a3, 0x0(s3)` — s3->field_0x0
+- `lw a2, 0x4(s3)` — s3->field_0x4
+- `lw v1, 0x8(s3)` — s3->field_0x8
+
+From s2:
+- `lw a1, 0x8(s2)` — s2->field_0x8
+- `lw v0, 0xc(s2)` — s2->field_0xc
+- `lw v0, 0x10(s2)` — s2->field_0x10
+- `lw a0, 0x18(s2)` — s2->field_0x18
+
+Computation:
+1. `mult a3, a1` → mflo a1 → sra a1, 12 → sw a1, 0x10(sp)
+   So: (s3->field_0x0 * s2->field_0x8) >> 12
+
+2. `mult a2, v0` (where v0 = s2->field_0xc) → mflo a2 → sra a2, 12 → sw a2, 0x14(sp)
+   So: (s3->field_0x4 * s2->field_0xc) >> 12
+
+3. `mult v1, v0` (where v1 = s3->field_0x8, v0 = s2->field_0x10) → mflo v1 → sra v1, 12 → sw v1, 0x18(sp)
+   So: (s3->field_0x8 * s2->field_0x10) >> 12
+
+4. `mult a0, a3` (where a0 = s2->field_0x18, a3 = s3->field_0x0) → mflo a0 → sra a0, 12
+   Then: `lw a1, 0x28(s2)` → sw a0, 0x14(a1)
+   So: s2->field_0x28->field_0x14 = (s2->field_0x18 * s3->field_0x0) >> 12
+
+5. `lw v0, 0x1c(s2)` → `lw v1, 0x4(s3)` → mult v0, v1 → mflo v0 → sra v0, 12
+   Then: `lw a0, 0x28(s2)` → sw v0, 0x18(a0)
+   So: s2->field_0x28->field_0x18 = (s2->field_0x1c * s3->field_0x4) >> 12
+
+6. `lw v1, 0x20(s2)` → `lw v0, 0x8(s3)` → mult v1, v0 → mflo v1 → sra v1, 12
+   Then: `lw v0, 0x28(s2)` → sw v1, 0x1c(v0)
+   So: s2->field_0x28->field_0x1c = (s2->field_0x20 * s3->field_0x8) >> 12
+
+7. `addiu s1, sp, 0x20` — s1 points to sp+0x20
+   `move a2, s1` — a2 = sp+0x20
+
+Wait, but the local values were stored at 0x10(sp), 0x14(sp), 0x18(sp). So sp+0x20 is NOT where those are stored. Let me re-read...
+
+Actually wait. Let me re-read the stores:
+- `sw a1, 0x10(sp)` — at sp+0x10
+- `sw a2, 0x14(sp)` — at sp+0x14
+- `sw v1, 0x18(sp)` — at sp+0x18
+
+And then `addiu s1, sp, 0x20` — s1 = sp + 0x20
+
+Hmm, that's odd. The computed values are at sp+0x10 through sp+0x18, but s1 points to sp+0x20. Let me check if there's a connection...
+
+Actually wait, let me re-read. The stack layout:
+- sp+0x00 to sp+0x0F: unknown
+- sp+0x10: first computed value
+- sp+0x14: second computed value
+- sp+0x18: third computed value
+- sp+0x1C: ?
+- sp+0x20: s1 points here
+- sp+0x40: s0 saved
+- sp+0x44: s1 saved
+- sp+0x48: s2 saved
+- sp+0x4C: s3 saved
+- sp+0x50: s4 saved
+- sp+0x54: ra saved
+
+So s1 = sp+0x20 is a separate area. The computed values are at sp+0x10, sp+0x14, sp+0x18.
+
+Then later: `addiu a1, sp, 0x10` — this is used as an argument to a call.
+
+Let me continue tracing:
+
+8. `lw a1, 0x28(s2)` — a1 = s2->field_0x28
+   `jal 0x8004572c` — call with a0=s4, a1=s2->field_0x28, a2=s1(sp+0x20)
+   Wait, let me re-check the delay slot and argument setup.
+
+Actually, let me re-trace more carefully:
+
+At 0x800132EC: `lw a1, 0x28(s2)` — a1 = s2->field_0x28
+At 0x800132F0: `jal 0x8004572c`
+At 0x800132F4: `move a0, s4` — delay slot: a0 = s4
+
+So the call to 0x8004572c has:
+- a0 = s4 (original a1)
+- a1 = s2->field_0x28
+- a2 = s1 = sp+0x20
+
+Then:
+At 0x800132F8: `addiu s0, s2, 0x2c` — s0 = s2 + 0x2c
+At 0x800132FC: `move a0, s0` — a0 = s2 + 0x2c
+At 0x80013300: `jal 0x8001f0c8`
+At 0x80013304: `move a1, s1` — delay slot: a1 = s1 = sp+0x20
+
+So call to 0x8001f0c8:
+- a0 = s2 + 0x2c
+- a1 = sp+0x20
+
+Then:
+At 0x80013308: `move a1, s1` — a1 = sp+0x20 (this is redundant with the delay slot above, or it's setting up for the next call)
+At 0x8001330C: `lui v0, 0x8006`
+At 0x80013310: `lw a0, 0xcb8(v0)` → a0 = *(0x80060CB8)
+At 0x80013314: `jal 0x8004561c`
+At 0x80013318: `addiu a2, s2, 0x4c` — delay slot: a2 = s2 + 0x4c
+
+So call to 0x8004561c:
+- a0 = *(0x80060CB8)
+- a1 = sp+0x20
+- a2 = s2 + 0x4c
+
+Then:
+At 0x8001331C: `move a0, s0` — a0 = s2 + 0x2c
+At 0x80013320: `jal 0x8001337c`
+At 0x80013324: `addiu a1, sp, 0x10` — delay slot: a1 = sp+0x10
+
+So call to 0x8001337c:
+- a0 = s2 + 0x2c
+- a1 = sp+0x10
+
+Then:
+At 0x80013328: `lui a0, 0x8006`
+At 0x8001332C: `addiu a0, a0, -0x1b30` → a0 = 0x8005E4D0
+At 0x80013330: `move a1, s0` — a1 = s2 + 0x2c
+At 0x80013334: `jal 0x8004572c`
+At 0x80013338: `addiu a2, s2, 0x6c` — delay slot: a2 = s2 + 0x6c
+
+So call to 0x8004572c:
+- a0 = 0x8005E4D0
+- a1 = s2 + 0x2c
+- a2 = s2 + 0x6c
+
+Then:
+At 0x8001333C: `move a1, s4` — a1 = s4
+At 0x80013340: `lw a0, 0x94(s2)` — a0 = s2->field_0x94
+At 0x80013344: `jal 0x80013208` — recursive call!
+At 0x80013348: `move a2, s3` — delay slot: a2 = s3
+
+So recursive call to 0x80013208:
+- a0 = s2->field_0x94
+- a1 = s4 (original second arg)
+- a2 = s3 (original third arg)
+
+Then:
+At 0x8001334C: `move a1, s1` — a1 = sp+0x20
+At 0x80013350: `lw a0, 0x98(s2)` — a0 = s2->field_0x98
+At 0x80013354: `jal 0x80013208` — recursive call!
+At 0x80013358: `addiu a2, sp, 0x10` — delay slot: a2 = sp+0x10
+
+So recursive call to 0x80013208:
+- a0 = s2->field_0x98
+- a1 = sp+0x20
+- a2 = sp+0x10
+
+**Epilogue (at 0x8001335C):**
+- `lw ra, 0x54(sp)`
+- `lw s4, 0x50(sp)`
+- `lw s3, 0x4c(sp)`
+- `lw s2, 0x48(sp)`
+- `lw s1, 0x44(sp)`
+- `lw s0, 0x40(sp)`
+- `jr ra`
+- `addiu sp, sp, 0x58` — delay slot
+
+Now let me think about what this function does:
+
+The function takes three arguments:
+- a0 (s2): a pointer to a struct (let's call it `node`)
+- a1 (s4): a pointer (let's call it `context` or `parent`)
+- a2 (s3): a pointer to a 3-component vector/transform (let's call it `transform`)
+
+The struct at s2 has fields at:
+- 0x08, 0x0C, 0x10, 0x18, 0x1C, 0x20: multipliers (used in matrix multiplication)
+- 0x28: pointer to a sub-struct (destination of the computed values)
+- 0x2C: used as an argument to several calls
+- 0x4C: used as an argument
+- 0x6C: used as an argument
+- 0x94: pointer to a child node (recursive call)
+- 0x98: pointer to another child node (recursive call)
+
+The computation pattern is:
+- (s3->0x0 * s2->0x8) >> 12 → stored at sp+0x10
+- (s3->0x4 * s2->0xC) >> 12 → stored at sp+0x14
+- (s3->0x8 * s2->0x10) >> 12 → stored at sp+0x18
+- (s2->0x18 * s3->0x0) >> 12 → stored at s2->0x28->0x14
+- (s2->0x1C * s3->0x4) >> 12 → stored at s2->0x28->0x18
+- (s2->0x20 * s3->0x8) >> 12 → stored at s2->0x28->0x1C
+
+The >> 12 suggests fixed-point arithmetic with 12 fractional bits (Q4.12 or Q.12 format).
+
+This looks like a 3D transform/rotation application. The s3 struct has 3 values (at 0x0, 0x4, 0x8) which could be a rotation or scaling vector. The s2 struct has 6 values (0x8 through 0x20) which could be a 2x3 or 3x2 matrix.
+
+Actually, looking more carefully:
+- s3 has 3 components: field_0x0, field_0x4, field_0x8 (a 3D vector)
+- s2 has 6 components used in multiplication: field_0x8, field_0x0C, field_0x10, field_0x18, field_0x1C, field_0x20
+
+The pattern is:
+- Result[0] = s3[0] * s2[0] (>> 12)
+- Result[1] = s3[1] * s2[1] (>> 12)
+- Result[2] = s3[2] * s2[2] (>> 12)
+- Dest[0] = s2[3] * s3[0] (>> 12)
+- Dest[1] = s2[4] * s3[1] (>> 12)
+- Dest[2] = s2[5] * s3[2] (>> 12)
+
+This is element-wise multiplication of two 3-component vectors! The first three results go to the stack (sp+0x10, 0x14, 0x18), and the second three go to s2->0x28 at offsets 0x14, 0x18, 0x1C.
+
+Wait, but the first set uses s2->0x8, 0xC, 0x10 and the second set uses s2->0x18, 0x1C, 0x20. So s2 has two 3-component vectors: one at 0x08 and one at 0x18.
+
+So:
+- temp_vec = (s2->vec1 * s3->vec) >> 12  → stored at sp+0x10
+- dest_vec = (s2->vec2 * s3->vec) >> 12  → stored at s2->0x28->0x14
+
+This is a component-wise scaling of two vectors by a third vector, in fixed-point arithmetic.
+
+The function then:
+1. Calls 0x8004572c(s4, s2->0x28, sp+0x20)
+2. Calls 0x8001f0c8(s2+0x2C, sp+0x20)
+3. Calls 0x8004561c(*(0x80060CB8), sp+0x20, s2+0x4C)
+4. Calls 0x8001337c(s2+0x2C, sp+0x10)
+5. Calls 0x8004572c(0x8005E4D0, s2+0x2C, s2+0x6C)
+6. Recursively calls itself with (s2->0x94, s4, s3)
+7. Recursively calls itself with (s2->0x98, sp+0x20, sp+0x10)
+
+The recursive structure with child pointers at 0x94 and 0x98 strongly suggests this is traversing a scene graph or object hierarchy (like a bone/skeleton hierarchy in a 3D game).
+
+The >> 12 is consistent with PS1 GTE fixed-point format where values are typically in Q4.12 or similar.
+
+Let me think about what s1 = sp+0x20 is used for. It's passed as an argument to several calls. It seems to be a buffer or context pointer that the called functions use.
+
+Now let me look at the globals:
+- 0x80060CB8: loaded as a pointer, passed as a0 to 0x8004561c. From the notes, it's size<=8, referenced in many places. Could be a global pointer to some object.
+- 0x8005E4D0: passed as a0 to 0x8004572c. From the notes, size<=32, referenced in many places. Could be a global object/struct.
+
+Let me now write the C pseudocode:
+
+```c
+void FUN_80013208(struct Node* node, void* context, struct Vec3* transform) {
+    // s2 = node, s4 = context, s3 = transform
+    if (node == NULL) return;
+    
+    // Compute element-wise products with 12-bit fixed-point scaling
+    int32_t temp_vec[3];
+    temp_vec[0] = (transform->x * node->mat_a[0]) >> 12;  // sp+0x10
+    temp_vec[1] = (transform->y * node->mat_a[1]) >> 12;  // sp+0x14
+    temp_vec[2] = (transform->z * node->mat_a[2]) >> 12;  // sp+0x18
+    
+    // Store second set to node->dest
+    node->dest->field_0x14 = (node->mat_b[0] * transform->x) >> 12;
+    node->dest->field_0x18 = (node->mat_b[1] * transform->y) >> 12;
+    node->dest->field_0x1C = (node->mat_b[2] * transform->z) >> 12;
+    
+    // Buffer at sp+0x20
+    void* buffer = sp + 0x20;  // this is a local area
+    
+    // Calls
+    FUN_8004572C(context, node->dest, buffer);
+    FUN_8001F0C8(node + 0x2C, buffer);
+    FUN_8004561C(*(void**)0x80060CB8, buffer, node + 0x4C);
+    FUN_8001337C(node + 0x2C, temp_vec);
+    FUN_8004572C(0x8005E4D0, node + 0x2C, node + 0x6C);
+    
+    // Recursive calls on children
+    FUN_80013208(node->child1, context, transform);  // node+0x94
+    FUN_80013208(node->child2, buffer, temp_vec);    // node+0x98
+}
+```
+
+Wait, I need to be more careful about what s1 = sp+0x20 represents. It's a pointer to a location on the stack. The stack was allocated as 0x58 bytes. The computed values are at sp+0x10 through sp+0x18. Then sp+0x20 is the next 4-byte slot.
+
+Actually, looking at this more carefully, sp+0x20 might be intended as a pointer to a local buffer that the called functions will write into. Or it could be a pointer that's passed to functions that expect a pointer to some data structure.
+
+Let me reconsider the struct layout of s2 (node):
+- 0x00-0x07: unknown (maybe a vtable or type)
+- 0x08: mat_a[0] (multiplier)
+- 0x0C: mat_a[1]
+- 0x10: mat_a[2]
+- 0x14: unknown
+- 0x18: mat_b[0]
+- 0x1C: mat_b[1]
+- 0x20: mat_b[2]
+- 0x24: unknown
+- 0x28: pointer to dest struct
+- 0x2C: sub-struct (passed to calls)
+- 0x4C: sub-struct (passed to call)
+- 0x6C: sub-struct (passed to call)
+- 0x94: child1 pointer
+- 0x98: child2 pointer
+
+The dest struct (at node->0x28) has fields at:
+- 0x14: first result
+- 0x18: second result
+- 0x1C: third result
+
+This looks like it could be a 3D object node in a scene graph, where:
+- mat_a and mat_b are local transform/scale parameters
+- dest is the world transform or position
+- The recursive calls traverse children
+
+The fact that the second recursive call passes `buffer` (sp+0x20) as the second argument and `temp_vec` (sp+0x10) as the third argument is interesting. It suggests the child node's transform is derived from the parent's computed values.
+
+Actually, wait. Let me re-read the second recursive call:
+- a0 = node->0x98 (child2)
+- a1 = s1 = sp+0x20 (buffer)
+- a2 = sp+0x10 (temp_vec)
+
+So for child2, the "context" is the buffer and the "transform" is the temp_vec. This makes sense for a hierarchical transform: the child's transform is the parent's computed result.
+
+For child1:
+- a0 = node->0x94 (child1)
+- a1 = s4 (original context)
+- a2 = s3 (original transform)
+
+So child1 gets the same context and transform as the parent. This is a bit unusual unless child1 is a sibling-like node that shares the same parent transform.
+
+Hmm, actually in a scene graph, you might have:
+- child1: a sub-object that uses the same global transform
+- child2: a sub-object that uses the locally-computed transform
+
+Or perhaps:
+- child1: the "next" node in a linked list (sibling)
+- child2: the "first child" in a tree
+
+Let me reconsider. In many PS1 games, the scene graph is structured as:
+- node->child (first child)
+- node->sibling (next sibling)
+
+If 0x94 is the sibling and 0x98 is the child, then:
+- Sibling gets the same parent context/transform
+- Child gets the locally-computed transform
+
+That makes more sense for a scene graph traversal!
+
+Let me finalize my analysis. The function:
+1. Takes a node, a context, and a transform vector
+2. If node is NULL, returns
+3. Computes element-wise products (fixed-point >> 12) of the node's local parameters with the transform
+4. Stores results in the node's destination and a local buffer
+5. Makes several calls (likely to update GPU commands, set up rendering state, etc.)
+6. Recursively processes the sibling (0x94) with the same context/transform
+7. Recursively processes the child (0x98) with the computed local transform
+
+This is a scene graph traversal that applies hierarchical transforms and sets up rendering for each node.
+
+Now let me write the final answer.
+
+Actually, let me double-check the store order:
+1. sw a1, 0x10(sp) — at 0x80013280
+2. sw a2, 0x14(sp) — at 0x80013288
+3. sw v1, 0x18(sp) — at 0x80013290
+4. sw a0, 0x14(a1) — at 0x800132A0 (a1 = s2+0x28)
+5. sw v0, 0x18(a0) — at 0x800132C0 (a0 = s2+0x28)
+6. sw v1, 0x1c(v0) — at 0x800132E8 (v0 = s2+0x28)
+
+Yes, that's the order.
+
+Let me also check: the `beqz s2, 0x8001335c` at 0x8001322C has delay slot `sw s0, 0x40(sp)` at 0x80013230. Since s2 is checked here and we're in the prologue, s0 hasn't been set yet (it's 0 or whatever it was). This is just saving the current s0 value. Since the branch is taken when s2==0, the delay slot still executes.
+
+Wait, actually the beqz is at 0x8001322C and the delay slot instruction is at 0x80013230. The instruction at 0x80013230 is `sw s0, 0x40(sp)`. This is in the delay slot of the beqz. So it always executes regardless of whether the branch is taken. This saves s0 to the stack.
+
+Let me also verify: after the beqz, if s2 != 0, we continue to 0x80013234. If s2 == 0, we jump to 0x8001335C (epilogue). Either way, s0 is saved.
+
+Now for the C code, I need to be careful about the order of stores and the exact values.
+
+Let me also note that `s0` is set at 0x800132F8: `addiu s0, s2, 0x2c`. So s0 = node + 0x2C.
+
+One more thing: the function at 0x8001337c is called with (node+0x2C, sp+0x10). This is a different function, not the same as 0x80013208. It's likely a helper that does something with the temp_vec.
+
+Let me write the final C code now.

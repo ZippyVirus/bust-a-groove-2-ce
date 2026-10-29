@@ -2,6 +2,23 @@
 
 Follow `AGENTS.md` and `docs/BUILD_WORKFLOW.md` for build output, publication,
 the persistent completed memory card, and MCP testing.
+Porting BAG1 characters, stages or songs (or porting anything): follow the
+checklist and pitfalls in `docs/PORTING_BAG1.md` first.
+Its shared compatibility and regression rules apply to every new port and
+port-related loader/UI change. Reuse the shared framing/countdown, camera-slot
+and sound-bank helpers, preserve later fixes, and document new shared findings
+there and in the per-port handoff. Test ordinary one-player campaign loading
+as well as Debug Stage Select and conditional VS loading; Debug-only matches
+do not establish campaign compatibility. These requirements also appear in
+AGENTS.md so Codex and Claude follow the same porting contract.
+Never use BAG1 2D artwork in a port (select/VS name text, portraits): letter
+names with BAG2 glyphs and take select art from the user (PORTING_BAG1.md s0).
+Port builds must pass tools/check_port_compatibility.py through ce_build.py;
+register finished ports in tools/bag1_ports.json. Never skip this gate or weaken
+its invariants to force a build through. Animation validation must log both
+dancers' permanent/spawn anchors across ordinary moves, long finishers, clip
+transitions and attacks. The native distance clamp is separate from the
+clip-transition anchor routine and must also inherit the shared BAG1 policy.
 Current Options (TWEAKS/DEBUG/Soundtrack/ending viewer/boot skips) implementation:
 `notes/OPTIONS_TWEAKS_IMPLEMENTATION.md`. Older debug-menu history:
 `notes/DEBUG_MENU_IMPLEMENTATION.md` and `notes/DEBUG_MENU_CLAUDE_HANDOFF.md`.
@@ -38,6 +55,17 @@ patch bytes, save, build, and inspect/respond to visible Ghidra dialogs.
 5. If decompiler output looks wrong, cross-check with
    `r2 -qc 'aaa; pdf @ <addr>' <bin>`.
 6. Summarize findings in notes.md as you go.
+
+# Generic GhidraMCP continuation
+
+Connector source is now `https://github.com/ZippyVirus/GhidraMCP/tree/codex/project-control`
+(local checkout `C:/Users/NinSe/Documents/GitHub/GhidraMCP`). Use that fork for
+connector maintenance; the CE-specific MCP extension sources are prototype history.
+Nine generic project-control tools cover navigation, guarded edits, saving,
+analysis, registered scripts and dialogs. The final connector tests were 56 passed,
+one POSIX-only case skipped on Windows. All seven Studio components were analyzed
+and saved with bytes unchanged. Use the generic MCP `run_project_script` action
+for registered BAG2CE_BuildCandidate/BAG2CE_ExportEdits scripts.
 
 ## Decomp context packs
 

@@ -19,15 +19,19 @@ if not target.exists() or target.stat().st_mtime<source.stat().st_mtime:
     response.write_text('\n'.join('"'+a.replace('\\','/')+'"' for a in args),encoding='utf-8')
     subprocess.run([shutil.which('javac'),'@'+str(response)],check=True)
 opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
-try:
-    project=json.load(opener.open('http://127.0.0.1:8080/ce/project',timeout=2))
-    if project.get('data',{}).get('project')=='BAG2CE_Studio':
-        request=urllib.request.Request('http://127.0.0.1:8080/ce/select',
-            data=urllib.parse.urlencode({'path':'/CE Workspace/Character Select'}).encode())
-        opener.open(request,timeout=10).close()
-        raise SystemExit(0)
-except (OSError,ValueError):
-    pass
+for endpoint,selection,args in [
+    ('project','select_program',{'project':'BAG2CE_Studio','path':'/CE Workspace/Character Select'}),
+    ('ce/project','ce/select',{'path':'/CE Workspace/Character Select'}),
+]:
+    try:
+        project=json.load(opener.open('http://127.0.0.1:8080/'+endpoint,timeout=2))
+        if project.get('data',{}).get('project')=='BAG2CE_Studio':
+            request=urllib.request.Request('http://127.0.0.1:8080/'+selection,
+                data=urllib.parse.urlencode(args).encode())
+            opener.open(request,timeout=10).close()
+            raise SystemExit(0)
+    except (OSError,ValueError):
+        pass
 patch=ROOT/'ghidra_12.1.4_PUBLIC/Ghidra/patch';patch.mkdir(exist_ok=True)
 shutil.copy2(target,patch/target.name)
 runtime=['-Djava.system.class.loader=ghidra.GhidraClassLoader','-Dfile.encoding=UTF8',

@@ -1,0 +1,697 @@
+Let me carefully go through the disassembly instruction by instruction, checking every claim in my previous answer.
+
+**Instruction-by-instruction trace:**
+
+```
+80035760  addiu   sp, sp, -0x40        # allocate 0x40 bytes of stack
+80035764  sw      s1, 0x24(sp)         # save s1 (delay slot for next beqz? No, this is just a save)
+80035768  move    s1, a0               # s1 = channel_id
+8003576C  sw      s0, 0x20(sp)         # save s0
+80035770  move    s0, a1               # s0 = flags
+80035774  slti    v0, s1, 0x20         # v0 = (s1 < 32) ? 1 : 0
+80035778  sw      ra, 0x3c(sp)         # save ra
+8003577C  sw      s6, 0x38(sp)         # save s6
+80035780  sw      s5, 0x34(sp)         # save s5
+80035784  sw      s4, 0x30(sp)         # save s4
+80035788  sw      s3, 0x2c(sp)         # save s3
+8003578C  beqz    v0, 0x800357a8       # if v0 == 0 (s1 >= 32), jump to 0x800357a8
+80035790  sw      s2, 0x28(sp)         # delay slot: save s2
+80035794  lui     v0, 0x8009           # v0 = 0x80090000
+80035798  lh      a0, -0x5cb0(v0)      # a0 = *(short*)0x8008A350
+8003579C  addiu   v1, zero, -1         # v1 = -1
+800357A0  beq     a0, v1, 0x800357b0   # if a0 == -1, jump to 0x800357b0
+800357A4  move    s6, v0               # delay slot: s6 = 0x80090000 (upper 16 bits for later)
+800357A8  j       0x800358a0           # jump to epilogue (return)
+800357AC  addiu   v0, zero, -1         # delay slot: v0 = -1
+```
+
+Wait, let me re-examine. The `j 0x800358a0` at 0x800357A8 has delay slot `addiu v0, zero, -1` at 0x800357AC. So v0 = -1 is set in the delay slot, then we jump to the epilogue.
+
+But wait - what about the path from 0x800357A0 (beq a0, v1)? If a0 == -1, we go to 0x800357B0. If a0 != -1, we fall through to 0x800357A4 (delay slot of beq), which does `move s6, v0`, then execute 0x800357A8 `j 0x800358a0` with delay slot `addiu v0, zero, -1`.
+
+So the early exit paths:
+- Path 1: s1 >= 32 → beqz taken → jump to 0x800357A8 → delay slot sets v0 = -1 → jump to epilogue → return -1
+- Path 2: s1 < 32 AND *(short*)0x8008A350 != -1 → beq not taken → delay slot s6 = v0 → fall to 0x800357A8 → delay slot v0 = -1 → jump to epilogue → return -1
+- Path 3: s1 < 32 AND *(short*)0x8008A350 == -1 → beq taken → jump to 0x800357B0 (continue)
+
+Wait, let me re-check. `beqz v0, 0x800357a8` - if v0 is zero, jump. v0 = slti result = 1 if s1 < 32, 0 if s1 >= 32. So:
+- s1 >= 32: v0 = 0, beqz taken → jump to 0x800357A8
+- s1 < 32: v0 = 1, beqz not taken → continue
+
+At 0x800357A8: `j 0x800358a0` with delay slot `addiu v0, zero, -1`. So v0 = -1.
+
+Then at 0x800357A0: `beq a0, v1, 0x800357b0` - if a0 == -1 (v1 = -1), jump to 0x800357B0.
+- If a0 == -1: beq taken → jump to 0x800357B0 (continue with the XA setup)
+- If a0 != -1: beq not taken → delay slot `move s6, v0` (s6 = 0x80090000) → fall through to 0x800357A8 → j 0x800358a0, delay slot v0 = -1 → return -1
+
+So both early exits return -1. Good, my C was correct on that.
+
+Now the main path (a0 == -1, i.e., state is -1):
+
+```
+800357B0  addiu   a0, zero, 0xb        # a0 = 0x0B (Mute)
+800357B4  move    a1, zero             # a1 = 0 (NULL)
+800357B8  jal     0x80043f5c           # CdControl(0x0B, NULL, NULL)
+800357BC  move    a2, zero             # delay slot: a2 = 0 (NULL)
+```
+
+So the call is CdControl(0x0B, NULL, NULL). The delay slot sets a2 = 0. Good.
+
+```
+800357C0  addiu   a0, zero, 0xd        # a0 = 0x0D (Setfilter)
+800357C4  addiu   a1, sp, 0x10         # a1 = sp + 0x10 (pointer to filter struct)
+800357C8  move    a2, zero             # a2 = 0 (NULL)
+800357CC  addiu   v0, zero, 1          # v0 = 1
+800357D0  andi    v1, s1, 7            # v1 = s1 & 7
+800357D4  sb      v0, 0x10(sp)         # *(sp+0x10) = 1 (file number)
+800357D8  lui     v0, 0x8009           # v0 = 0x80090000
+800357DC  sb      v1, 0x11(sp)         # *(sp+0x11) = s1 & 7 (channel)
+800357E0  jal     0x800441cc           # CdControlF(0x0D, sp+0x10, NULL)
+800357E4  sb      v1, -0x5ca3(v0)      # delay slot: *(0x8008A35D) = v1 = s1 & 7
+```
+
+Wait, let me check the address. v0 = 0x80090000, offset = -0x5ca3. 
+0x80090000 - 0x5ca3 = 0x8008A35D. Yes, that matches the resolved address.
+
+So the filter struct at sp+0x10 is:
+- byte 0 (sp+0x10): 1 (file number)
+- byte 1 (sp+0x11): s1 & 7 (channel)
+
+And in the delay slot of the jal, we store s1&7 to 0x8008A35D.
+
+```
+800357E8  addiu   a0, zero, 0xe        # a0 = 0x0E (Setmode)
+800357EC  addiu   a1, sp, 0x18         # a1 = sp + 0x18 (pointer to mode byte)
+800357F0  move    a2, zero             # a2 = 0 (NULL)
+800357F4  addiu   v0, zero, 0xc8       # v0 = 0xC8
+800357F8  jal     0x800441cc           # CdControlF(0x0E, sp+0x18, NULL)
+800357FC  sb      v0, 0x18(sp)         # delay slot: *(sp+0x18) = 0xC8
+```
+
+Wait! The delay slot stores 0xC8 to sp+0x18. But the call at 0x800357F8 passes a1 = sp+0x18. So the mode byte is written in the delay slot AFTER the call is issued? No wait - the delay slot executes BEFORE the jump takes effect. So the store at 0x800357FC happens before the jal at 0x800357F8 actually transfers control. So the byte is in memory before CdControlF reads it. Good.
+
+Actually wait, let me re-read the MIPS pipeline. In MIPS, the delay slot instruction executes BEFORE the branch/jump target. So:
+1. Execute `jal 0x800441cc` (sets ra, but doesn't jump yet)
+2. Execute `sb v0, 0x18(sp)` (delay slot - stores 0xC8)
+3. Jump to 0x800441cc
+
+So yes, the mode byte is stored before the function is called. Good.
+
+```
+80035800  andi    s3, s0, 1            # s3 = s0 & 1 (flags bit 0)
+80035804  lui     s5, 0x8009           # s5 = 0x80090000
+80035808  lui     s4, 0x8009           # s4 = 0x80090000
+8003580C  addiu   s2, s4, -0x5cc8      # s2 = 0x8008A338 (base of sector buffers)
+```
+
+Now the loop:
+```
+80035810  bgez    s1, 0x8003581c       # if s1 >= 0, skip +7
+80035814  move    v0, s1               # delay slot (always executes)
+80035818  addiu   v0, s1, 7            # only if s1 < 0: v0 = s1 + 7
+8003581C  addiu   a0, zero, 0x1b       # a0 = 0x1B (ReadS)
+80035820  sra     v0, v0, 3            # v0 = v0 >> 3 (arithmetic) = s1/8
+80035824  sll     s0, v0, 2            # s0 = v0 * 4 (byte offset into buffer array)
+80035828  addu    a1, s0, s2           # a1 = 0x8008A338 + s0 (buffer pointer)
+8003582C  jal     0x800441cc           # CdControlF(0x1B, buffer_ptr, NULL)
+80035830  move    a2, zero             # delay slot: a2 = 0 (NULL)
+80035834  beqz    v0, 0x80035810       # if v0 == 0 (CdControlF returned 0), loop
+80035838  addiu   a0, zero, 0xc        # delay slot: a0 = 0x0C (Demute)
+```
+
+Wait, this is a critical issue! Let me re-examine the loop.
+
+The `jal 0x800441cc` at 0x8003582C calls CdControlF. The return value is in v0. Then at 0x80035834, `beqz v0, 0x80035810` checks if v0 == 0.
+
+But wait - after the jal returns, v0 contains the return value of CdControlF. Then `beqz v0, 0x80035810` - if v0 == 0, go back to 0x80035810.
+
+But here's the problem: at 0x80035810, `bgez s1, 0x8003581c` - this checks s1, not v0. And then the code recomputes v0 = s1/8 (or (s1+7)/8). So v0 gets OVERWRITTEN before the next iteration's check!
+
+Wait no. Let me re-read the loop structure:
+
+```
+80035810  bgez    s1, 0x8003581c       # LOOP TOP: if s1 >= 0, skip +7
+80035814  move    v0, s1               # delay slot
+80035818  addiu   v0, s1, 7            # if s1 < 0: v0 = s1 + 7
+8003581C  addiu   a0, zero, 0x1b       # a0 = 0x1B
+80035820  sra     v0, v0, 3            # v0 = (s1 or s1+7) >> 3
+80035824  sll     s0, v0, 2            # s0 = v0 * 4
+80035828  addu    a1, s0, s2           # a1 = buffer_ptr
+8003582C  jal     0x800441cc           # call CdControlF(0x1B, buffer_ptr, NULL)
+80035830  move    a2, zero             # delay slot
+80035834  beqz    v0, 0x80035810       # if return == 0, loop back
+80035838  addiu   a0, zero, 0xc        # delay slot: a0 = 0x0C
+```
+
+So the loop is:
+1. Compute buffer_ptr (overwrites v0 and s0)
+2. Call CdControlF(0x1B, buffer_ptr, NULL) - return value in v0
+3. Check if v0 == 0 → if yes, go back to step 1
+4. If v0 != 0, exit loop
+
+The exit test is `beqz v0` - if CdControlF returns 0, loop; if it returns non-zero, exit.
+
+Now, CdControl returns 1 on success and 0 on failure. So the loop continues while CdControlF returns 0 (failure), and exits when it returns 1 (success). This is a retry loop.
+
+BUT WAIT. There's a critical issue. After the jal returns, v0 = return value (0 or 1). Then `beqz v0` checks it. If we loop back to 0x80035810, the code at 0x80035820 does `sra v0, v0, 3` which OVERWRITES v0 with the buffer index computation. So the return value is lost on the next iteration. That's fine because we're re-calling.
+
+But here's the real issue: **s0 is also overwritten in the loop!** At 0x80035824, `sll s0, v0, 2` overwrites s0. But s0 was the `flags` argument (set at 0x80035770)! And later at 0x80035858, `move v0, s0` uses s0 as the return value!
+
+Wait, let me re-check. At 0x80035770: `move s0, a1` - s0 = flags. Then at 0x80035800: `andi s3, s0, 1` - s3 = flags & 1. Then at 0x80035824: `sll s0, v0, 2` - s0 is OVERWRITTEN with the buffer index!
+
+Then at 0x80035858: `move v0, s0` - v0 = s0 = buffer index (0, 1, 2, or 3).
+
+So the return value is NOT 0! It's the buffer index (channel_id / 8)!
+
+Let me re-trace the return value:
+
+After the loop exits (CdControlF returned non-zero):
+```
+80035838  addiu   a0, zero, 0xc        # delay slot of beqz: a0 = 0x0C (Demute)
+8003583C  move    a1, zero             # a1 = NULL
+80035840  jal     0x80043f5c           # CdControl(0x0C, NULL, NULL) - Demute
+80035844  move    a2, zero             # delay slot: a2 = NULL
+```
+
+Wait, the delay slot of `beqz v0, 0x80035810` at 0x80035838 is `addiu a0, zero, 0xc`. This executes whether or not the branch is taken. If the branch IS taken (loop continues), a0 gets set to 0x0C but then immediately overwritten at 0x8003581C with `addiu a0, zero, 0x1b`. If the branch is NOT taken (exit), a0 = 0x0C is the command for Demute.
+
+```
+80035848  lui     v0, 0x8009           # v0 = 0x80090000
+8003584C  addiu   a2, s4, -0x5cc8      # a2 = 0x8008A338 (buffer base)
+80035850  sh      s1, -0x5cb0(s6)      # *(short*)0x8008A350 = s1 (channel_id)
+80035854  sh      s3, -0x5cb8(v0)      # *(short*)0x8008A348 = s3 (flags & 1)
+80035858  move    v0, s0               # v0 = s0 (buffer index = channel_id/8)
+8003585C  addu    a1, a2, v0           # a1 = 0x8008A338 + (channel_id/8)
+80035860  move    v0, a1               # v0 = buffer pointer
+80035864  lbu     v1, 1(v0)            # v1 = buffer[1]
+80035868  lbu     a0, 2(a1)            # a0 = buffer[2]
+8003586C  sll     v1, v1, 8            # v1 = buffer[1] << 8
+80035870  addu    a1, a0, v1           # a1 = buffer[2] | (buffer[1] << 8)
+80035874  sw      a1, -0x5ca8(s5)      # *(int*)0x8008A358 = buffer[2] | (buffer[1] << 8)
+80035878  addu    v0, s0, a2           # v0 = s0 + 0x8008A338 (same as a1 above)
+8003587C  lbu     a0, (v0)             # a0 = buffer[0]
+80035880  move    v0, zero             # v0 = 0
+80035884  lui     v1, 0x8009           # v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)    # *(int*)0x8008A354 = 0
+8003588C  lui     v1, 0x8009           # v1 = 0x80090000
+80035890  sll     a0, a0, 0x10         # a0 = buffer[0] << 16
+80035894  addu    a0, a1, a0           # a0 = (buffer[2]|buffer[1]<<8) | (buffer[0]<<16)
+80035898  sw      a0, -0x5ca8(s5)      # *(int*)0x8008A358 = full 24-bit value
+8003589C  sw      a0, -0x5cb4(v1)      # *(int*)0x8008A34C = full 24-bit value
+```
+
+Then epilogue:
+```
+800358A0  lw      ra, 0x3c(sp)
+800358A4  lw      s6, 0x38(sp)
+800358A8  lw      s5, 0x34(sp)
+800358AC  lw      s4, 0x30(sp)
+800358B0  lw      s3, 0x2c(sp)
+800358B4  lw      s2, 0x28(sp)
+800358B8  lw      s1, 0x24(sp)
+800358BC  lw      s0, 0x20(sp)
+800358C0  jr      ra
+800358C4  addiu   sp, sp, 0x40         # delay slot
+```
+
+**CRITICAL FINDING:** The return value is NOT 0!
+
+At 0x80035858: `move v0, s0` - v0 = s0. But s0 was overwritten at 0x80035824 with `sll s0, v0, 2` where v0 = channel_id/8. So s0 = (channel_id/8) * 4 = channel_id/2.
+
+Wait, let me re-check. At 0x80035820: `sra v0, v0, 3` → v0 = channel_id / 8. At 0x80035824: `sll s0, v0, 2` → s0 = (channel_id/8) * 4.
+
+So s0 = (channel_id / 8) * 4. For channel_id 0-7: s0 = 0. For 8-15: s0 = 4. For 16-23: s0 = 8. For 24-31: s0 = 12.
+
+Then at 0x80035858: `move v0, s0` → v0 = (channel_id/8) * 4.
+
+Then v0 is used at 0x8003585C: `addu a1, a2, v0` → a1 = 0x8008A338 + (channel_id/8)*4. This is the buffer pointer.
+
+Then at 0x80035860: `move v0, a1` → v0 = buffer pointer.
+
+Then v0 is used for the lbu at 0x80035864.
+
+Then at 0x80035878: `addu v0, s0, a2` → v0 = s0 + 0x8008A338 = buffer pointer again.
+
+Then at 0x80035880: `move v0, zero` → **v0 = 0**.
+
+Then at 0x80035888: `sw zero, -0x5cac(v1)` → stores 0 to 0x8008A354.
+
+Then v0 is NOT modified again before the epilogue. Let me check:
+- 0x80035880: v0 = 0
+- 0x80035884: v1 = 0x80090000 (v0 unchanged)
+- 0x80035888: sw zero to 0x8008A354 (v0 unchanged)
+- 0x8003588C: v1 = 0x80090000 (v0 unchanged)
+- 0x80035890: a0 = a0 << 16 (v0 unchanged)
+- 0x80035894: a0 = a1 + a0 (v0 unchanged)
+- 0x80035898: sw a0 to 0x8008A358 (v0 unchanged)
+- 0x8003589C: sw a0 to 0x8008A34C (v0 unchanged)
+- 0x800358A0-0x800358BC: restore registers (v0 unchanged)
+- 0x800358C0: jr ra
+- 0x800358C4: addiu sp, sp, 0x40 (delay slot)
+
+So v0 = 0 when we reach jr ra. The return value IS 0.
+
+Wait, but I need to double-check. At 0x80035880, `move v0, zero` sets v0 = 0. Is there anything between 0x80035880 and the epilogue that modifies v0? Let me check each instruction:
+
+- 0x80035884: `lui v1, 0x8009` - modifies v1, not v0
+- 0x80035888: `sw zero, -0x5cac(v1)` - store, doesn't modify v0
+- 0x8003588C: `lui v1, 0x8009` - modifies v1, not v0
+- 0x80035890: `sll a0, a0, 0x10` - modifies a0, not v0
+- 0x80035894: `addu a0, a1, a0` - modifies a0, not v0
+- 0x80035898: `sw a0, -0x5ca8(s5)` - store, doesn't modify v0
+- 0x8003589C: `sw a0, -0x5cb4(v1)` - store, doesn't modify v0
+
+Then the epilogue restores saved registers but doesn't touch v0. So v0 = 0 at return. ✓
+
+My original answer said "Returns 0 on success" - that's correct!
+
+But wait, I need to re-examine the s0 overwrite issue. In my C code, I had:
+```c
+int buf_index = channel_id / 8;
+unsigned char *buf = &g_xa_sector_buf[buf_index * 4];
+```
+
+But s0 is used as the byte offset (buf_index * 4), not the index. And s0 is the `flags` register that got clobbered. The compiler reused s0 for the offset calculation. This is fine in C - it's just register allocation.
+
+Now let me check the stores in order:
+
+1. `80035764  sw s1, 0x24(sp)` - stack save
+2. `8003576C  sw s0, 0x20(sp)` - stack save
+3. `80035778  sw ra, 0x3c(sp)` - stack save
+4. `8003577C  sw s6, 0x38(sp)` - stack save
+5. `80035780  sw s5, 0x34(sp)` - stack save
+6. `80035784  sw s4, 0x30(sp)` - stack save
+7. `80035788  sw s3, 0x2c(sp)` - stack save
+8. `80035790  sw s2, 0x28(sp)` - stack save (delay slot of beqz)
+9. `800357D4  sb v0, 0x10(sp)` - filter[0] = 1
+10. `800357DC  sb v1, 0x11(sp)` - filter[1] = s1 & 7
+11. `800357E4  sb v1, -0x5ca3(v0)` - 0x8008A35D = s1 & 7 (delay slot of jal)
+12. `800357FC  sb v0, 0x18(sp)` - mode_byte = 0xC8 (delay slot of jal)
+13. `80035850  sh s1, -0x5cb0(s6)` - 0x8008A350 = s1 (channel_id) [short]
+14. `80035854  sh s3, -0x5cb8(v0)` - 0x8008A348 = s3 (flags&1) [short]
+15. `80035874  sw a1, -0x5ca8(s5)` - 0x8008A358 = buffer[2]|buffer[1]<<8 [int]
+16. `80035888  sw zero, -0x5cac(v1)` - 0x8008A354 = 0 [int]
+17. `80035898  sw a0, -0x5ca8(s5)` - 0x8008A358 = full 24-bit value [int] (OVERWRITES #15)
+18. `8003589C  sw a0, -0x5cb4(v1)` - 0x8008A34C = full 24-bit value [int]
+
+So 0x8008A358 is written TWICE! First with the 16-bit sample count (bytes 1-2), then with the full 24-bit value (bytes 0-2). My C code had:
+```c
+g_xa_header_copy = header_val;               /* sw → 0x8008A358 */
+g_xa_header      = header_val;               /* sw → 0x8008A34C */
+```
+
+But I missed the first store to 0x8008A358! The code writes the 16-bit sample count to 0x8008A358 first, then later overwrites it with the full 24-bit value. In C, I should show both stores in order.
+
+Actually wait - in C, if I write to the same variable twice, the first write is dead code. The compiler would eliminate it. But the instruction is there in the binary. Let me think about what C would produce this...
+
+Actually, looking more carefully:
+- Store 15: `sw a1, 0x8008A358` where a1 = buffer[2] | (buffer[1] << 8) - this is the 16-bit sample count
+- Store 17: `sw a0, 0x8008A358` where a0 = (buffer[2] | buffer[1]<<8) | (buffer[0]<<16) - this is the full 24-bit value
+
+So the first store to 0x8008A358 is immediately overwritten by the second. In C, this would be:
+```c
+g_xa_header_copy = sample_count;  // immediately overwritten
+g_xa_status = 0;
+g_xa_header_copy = full_value;
+g_xa_header = full_value;
+```
+
+But a C compiler would optimize away the first store. Unless there's a volatile or the variable is used in between. Since there's no function call between the two stores, the first store is dead. But it's in the binary.
+
+Hmm, actually maybe the compiler didn't optimize it because of the `sw zero` to 0x8008A354 in between? No, that's a different address. The compiler should still see that the first store to 0x8008A358 is dead.
+
+Actually, I think this might be a case where the compiler is being conservative, or it's a different variable that happens to be at the same address. Or maybe the first store is to a different field of a struct. Let me look at the addresses:
+
+- 0x8008A354: 4 bytes (int)
+- 0x8008A358: 4 bytes (int)
+
+These are adjacent. 0x8008A354 + 4 = 0x8008A358. So they could be two fields of a struct:
+```c
+struct {
+    int field_0x54;  // 0x8008A354
+    int field_0x58;  // 0x8008A358
+};
+```
+
+The first store writes the 16-bit sample count to field_0x58, then the second store overwrites it with the 24-bit value. In C, this would be two writes to the same field. A well-optimizing compiler would eliminate the first. But it's there in the binary.
+
+For my C pseudocode, I should show both stores since the task says "write every store exactly once and in the order the code performs it." So I need to show the intermediate store.
+
+Actually, re-reading the rules: "In the C, write every store exactly once and in the order the code performs it." So I need to show both stores to 0x8008A358.
+
+Let me also re-examine the loop more carefully.
+
+The loop at 0x80035810:
+- Entry: s1 = channel_id (0-31, already checked)
+- 0x80035810: bgez s1 → if s1 >= 0, skip to 0x8003581C
+- 0x80035814: move v0, s1 (delay slot, always executes)
+- 0x80035818: addiu v0, s1, 7 (only if s1 < 0)
+- 0x8003581C: addiu a0, zero, 0x1B (a0 = ReadS command)
+- 0x80035820: sra v0, v0, 3 (v0 = s1/8)
+- 0x80035824: sll s0, v0, 2 (s0 = (s1/8) * 4)
+- 0x80035828: addu a1, s0, s2 (a1 = 0x8008A338 + (s1/8)*4)
+- 0x8003582C: jal 0x800441cc (CdControlF(0x1B, a1, NULL))
+- 0x80035830: move a2, zero (delay slot)
+- 0x80035834: beqz v0, 0x80035810 (if return == 0, loop)
+- 0x80035838: addiu a0, zero, 0x0C (delay slot: a0 = Demute)
+
+The loop counter is NOT a counter at all! It's a retry loop. The "counter" is the return value of CdControlF. Each iteration:
+1. Recomputes the buffer pointer (same value each time since s1 doesn't change)
+2. Calls CdControlF(0x1B, buffer, NULL)
+3. If return == 0, retry
+4. If return != 0, exit
+
+There's no iteration limit. It's an infinite retry loop until CdControlF returns non-zero.
+
+Wait, but s0 is overwritten in the loop (at 0x80035824). And s0 was the flags argument. But s3 already captured flags&1 at 0x80035800. So the flags value is preserved in s3. The s0 overwrite is just register reuse by the compiler.
+
+Now let me check: does the loop actually modify s1? No. s1 is never modified in the loop. So the buffer pointer is the same every iteration. This is a pure retry loop.
+
+**Checking the Demute call:**
+
+After the loop exits:
+```
+80035838  addiu   a0, zero, 0xc        # a0 = 0x0C (Demute) - delay slot of beqz
+8003583C  move    a1, zero             # a1 = NULL
+80035840  jal     0x80043f5c           # CdControl(0x0C, NULL, NULL)
+80035844  move    a2, zero             # delay slot: a2 = NULL
+```
+
+So the Demute call has a0=0x0C, a1=NULL, a2=NULL. Good.
+
+**Checking the Mute call:**
+```
+800357B0  addiu   a0, zero, 0xb        # a0 = 0x0B (Mute)
+800357B4  move    a1, zero             # a1 = NULL
+800357B8  jal     0x80043f5c           # CdControl(0x0B, NULL, NULL)
+800357BC  move    a2, zero             # delay slot: a2 = NULL
+```
+
+a0=0x0B, a1=NULL, a2=NULL. Good.
+
+**Checking the Setfilter call:**
+```
+800357C0  addiu   a0, zero, 0xd        # a0 = 0x0D
+800357C4  addiu   a1, sp, 0x10         # a1 = sp+0x10
+800357C8  move    a2, zero             # a2 = NULL
+800357CC  addiu   v0, zero, 1          # v0 = 1
+800357D0  andi    v1, s1, 7            # v1 = s1 & 7
+800357D4  sb      v0, 0x10(sp)         # *(sp+0x10) = 1
+800357D8  lui     v0, 0x8009           # v0 = 0x80090000
+800357DC  sb      v1, 0x11(sp)         # *(sp+0x11) = s1 & 7
+800357E0  jal     0x800441cc           # CdControlF(0x0D, sp+0x10, NULL)
+800357E4  sb      v1, -0x5ca3(v0)      # delay slot: 0x8008A35D = s1 & 7
+```
+
+a0=0x0D, a1=sp+0x10, a2=NULL. The filter struct is {1, s1&7, ?, ?}. Good.
+
+**Checking the Setmode call:**
+```
+800357E8  addiu   a0, zero, 0xe        # a0 = 0x0E
+800357EC  addiu   a1, sp, 0x18         # a1 = sp+0x18
+800357F0  move    a2, zero             # a2 = NULL
+800357F4  addiu   v0, zero, 0xc8       # v0 = 0xC8
+800357F8  jal     0x800441cc           # CdControlF(0x0E, sp+0x18, NULL)
+800357FC  sb      v0, 0x18(sp)         # delay slot: *(sp+0x18) = 0xC8
+```
+
+a0=0x0E, a1=sp+0x18, a2=NULL. The mode byte 0xC8 is stored in the delay slot. Good.
+
+**Checking the ReadS call:**
+```
+8003581C  addiu   a0, zero, 0x1b       # a0 = 0x1B
+80035828  addu    a1, s0, s2           # a1 = buffer pointer
+8003582C  jal     0x800441cc           # CdControlF(0x1B, buffer, NULL)
+80035830  move    a2, zero             # delay slot: a2 = NULL
+```
+
+a0=0x1B, a1=buffer, a2=NULL. Good.
+
+**Now let me check the early exit paths for v0:**
+
+Path 1 (s1 >= 32):
+- 0x80035774: v0 = 0 (slti result)
+- 0x8003578C: beqz v0 → taken
+- 0x80035790: sw s2 (delay slot)
+- 0x800357A8: j 0x800358A0
+- 0x800357AC: addiu v0, zero, -1 → v0 = -1
+- Epilogue: v0 = -1 at jr ra ✓
+
+Path 2 (s1 < 32, state != -1):
+- 0x800357A0: beq a0, v1 → not taken (a0 != -1)
+- 0x800357A4: move s6, v0 (delay slot)
+- 0x800357A8: j 0x800358A0
+- 0x800357AC: addiu v0, zero, -1 → v0 = -1
+- Epilogue: v0 = -1 at jr ra ✓
+
+Path 3 (success):
+- Loop exits with v0 != 0
+- ... various instructions ...
+- 0x80035880: move v0, zero → v0 = 0
+- Epilogue: v0 = 0 at jr ra ✓
+
+All three paths confirmed.
+
+**Now let me check the 0x8008A35D store:**
+
+At 0x800357E4: `sb v1, -0x5ca3(v0)` where v0 = 0x80090000 (set at 0x800357D8).
+0x80090000 - 0x5CA3 = 0x8008A35D. ✓
+
+This stores s1 & 7 (1 byte) to 0x8008A35D. This is in the delay slot of the Setfilter jal, so it executes before the call.
+
+**Now let me re-examine my C code for the stores:**
+
+My C had:
+```c
+g_xa_channel_state = (short)channel_id;      /* sh → 0x8008A350 */
+g_xa_flag          = (short)(flags & 1);     /* sh → 0x8008A348 */
+```
+
+Then:
+```c
+unsigned int sample_count = (unsigned short)(buf[1] | (buf[2] << 8));
+unsigned int sub_type     = buf[0];
+
+g_xa_status = 0;                             /* sw 0 → 0x8008A354 */
+
+unsigned int header_val = sample_count | (sub_type << 16);
+g_xa_header_copy = header_val;               /* sw → 0x8008A358 */
+g_xa_header      = header_val;               /* sw → 0x8008A34C */
+```
+
+But I'm missing:
+1. The store to 0x8008A35D (g_xa_active_channel) - I had this earlier in the function, which is correct.
+2. The FIRST store to 0x8008A358 (the 16-bit sample count before it's overwritten).
+
+Let me fix the C to show all stores in order:
+
+Store order (excluding stack saves):
+1. `sb 1 → sp+0x10` (filter file)
+2. `sb (s1&7) → sp+0x11` (filter channel)
+3. `sb (s1&7) → 0x8008A35D` (delay slot)
+4. `sb 0xC8 → sp+0x18` (delay slot, mode byte)
+5. `sh s1 → 0x8008A350` (channel state)
+6. `sh s3 → 0x8008A348` (flag)
+7. `sw (buf[2]|buf[1]<<8) → 0x8008A358` (sample count - first write)
+8. `sw 0 → 0x8008A354` (status)
+9. `sw (buf[2]|buf[1]<<8|buf[0]<<16) → 0x8008A358` (full header - second write)
+10. `sw (buf[2]|buf[1]<<8|buf[0]<<16) → 0x8008A34C` (header)
+
+So I need to show store #7 explicitly. In C, this would be:
+```c
+g_xa_header_copy = sample_count;  // 16-bit, immediately overwritten
+g_xa_status = 0;
+g_xa_header_copy = full_value;    // 24-bit, final value
+g_xa_header = full_value;
+```
+
+The first store is dead code (immediately overwritten), but it's in the binary.
+
+**Now let me check the loop more carefully for the "counter" question:**
+
+The loop has no counter. It's a retry loop:
+- Each iteration: call CdControlF(0x1B, buffer, NULL)
+- Exit condition: return value != 0
+- No iteration limit
+- The "counter" that changes is v0 (return value), but it's overwritten each iteration by the sra instruction
+
+Actually, I should note that the loop is potentially infinite if CdControlF never returns non-zero. There's no timeout or max-retry counter.
+
+**Let me also verify the 0xC8 bit decomposition:**
+
+0xC8 = 1100 1000 in binary
+- Bit 7 (0x80): 1 → Double speed
+- Bit 6 (0x40): 1 → XA-ADPCM real-time audio playback
+- Bit 5 (0x20): 0 → (whole 2340-byte sectors - NOT set)
+- Bit 4 (0x10): 0 → (not set)
+- Bit 3 (0x08): 1 → XA filter on
+- Bit 2 (0x04): 0 → (not set)
+- Bit 1 (0x02): 0 → (not set)
+- Bit 0 (0x01): 0 → (not set)
+
+So 0xC8 = 0x80 | 0x40 | 0x08. ✓
+
+**Let me also check: is the first store to 0x8008A358 really dead?**
+
+Looking at the code between the two stores:
+```
+80035874  sw      a1, -0x5ca8(s5)      # store 1: 0x8008A358 = sample_count
+80035878  addu    v0, s0, a2           # compute buffer ptr
+8003587C  lbu     a0, (v0)             # load buf[0]
+80035880  move    v0, zero             # v0 = 0
+80035884  lui     v1, 0x8009           # v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)    # store: 0x8008A354 = 0
+8003588C  lui     v1, 0x8009           # v1 = 0x80090000
+80035890  sll     a0, a0, 0x10         # a0 = buf[0] << 16
+80035894  addu    a0, a1, a0           # a0 = sample_count | (buf[0]<<16)
+80035898  sw      a0, -0x5ca8(s5)      # store 2: 0x8008A358 = full_value
+```
+
+There's no function call between the two stores. The first store is indeed dead code from a C perspective. But it's in the binary, possibly because the compiler didn't optimize it away (maybe due to the `sw zero` to 0x8008A354 in between, or maybe the compiler is being conservative about the store ordering with respect to the other global).
+
+Actually, I wonder if this is a case where the compiler is treating 0x8008A358 as volatile or the struct has some special attribute. Or maybe it's just a compiler quirk. Either way, I should show it in the C.
+
+**One more thing to check: the `s6` register usage.**
+
+At 0x800357A4: `move s6, v0` (delay slot of beq) - s6 = 0x80090000
+At 0x80035850: `sh s1, -0x5cb0(s6)` - uses s6 as the base for the store to 0x8008A350
+
+This is only set on the path where a0 != -1 (the early exit path). On the success path (a0 == -1), s6 is NOT set by this instruction. But wait, s6 is saved/restored on the stack. Let me check if s6 is set anywhere else on the success path.
+
+Looking at the success path:
+- 0x800357A0: beq taken → jump to 0x800357B0
+- s6 is NOT modified between 0x800357B0 and 0x80035850
+
+But at 0x80035850: `sh s1, -0x5cb0(s6)` - this uses s6! If s6 was not set on this path, what is its value?
+
+Wait, s6 is a callee-saved register. It was saved at 0x8003577C: `sw s6, 0x38(sp)`. But it's never loaded back before 0x80035850. And it's never explicitly set on the success path.
+
+Hmm, but the function is the one that sets s6. Let me re-check:
+
+On the early exit path (a0 != -1):
+- 0x800357A4: `move s6, v0` → s6 = 0x80090000
+- Then jumps to 0x800357A8 → epilogue (s6 is restored from stack)
+
+On the success path (a0 == -1):
+- 0x800357A0: beq taken → 0x800357B0
+- s6 is never explicitly set
+- 0x80035850: `sh s1, -0x5cb0(s6)` → uses s6
+
+So on the success path, s6 contains whatever value it had when the function was called (since it was saved but not reloaded). But the function uses it at 0x80035850!
+
+Wait, this can't be right. Let me re-read the code more carefully.
+
+Actually, I think I'm misreading the flow. Let me trace again:
+
+```
+800357A0  beq     a0, v1, 0x800357b0   # if a0 == -1, go to 0x800357B0
+800357A4  move    s6, v0               # delay slot: s6 = 0x80090000
+800357A8  j       0x800358a0           # go to epilogue
+800357AC  addiu   v0, zero, -1         # delay slot: v0 = -1
+```
+
+If beq is TAKEN (a0 == -1): jump to 0x800357B0. The delay slot (move s6, v0) still executes! So s6 = 0x80090000 is set regardless.
+
+Wait, no. In MIPS, the delay slot ALWAYS executes, regardless of whether the branch is taken. So:
+
+- If beq is taken (a0 == -1): delay slot executes (s6 = 0x80090000), then jump to 0x800357B0
+- If beq is NOT taken (a0 != -1): delay slot executes (s6 = 0x80090000), then fall through to 0x800357A8
+
+So s6 = 0x80090000 is set on BOTH paths! That makes sense. The delay slot always executes.
+
+OK so s6 is always 0x80090000 when we reach 0x80035850. Good.
+
+But wait, I need to double-check. The beq at 0x800357A0 has delay slot at 0x800357A4. If the branch is taken, we execute 0x800357A4 then jump to 0x800357B0. If not taken, we execute 0x800357A4 then fall to 0x800357A8.
+
+Yes, the delay slot always executes. So s6 = 0x80090000 on both paths. ✓
+
+**Now let me also verify: on the early exit path (s1 >= 32), is s6 set?**
+
+```
+8003578C  beqz    v0, 0x800357a8       # if v0 == 0 (s1 >= 32), jump to 0x800357A8
+80035790  sw      s2, 0x28(sp)         # delay slot
+80035794  lui     v0, 0x8009           # v0 = 0x80090000
+80035798  lh      a0, -0x5cb0(v0)      # a0 = *(short*)0x8008A350
+8003579C  addiu   v1, zero, -1         # v1 = -1
+800357A0  beq     a0, v1, 0x800357b0   # if a0 == -1, jump to 0x800357B0
+800357A4  move    s6, v0               # delay slot: s6 = 0x80090000
+800357A8  j       0x800358a0           # epilogue
+800357AC  addiu   v0, zero, -1         # delay slot: v0 = -1
+```
+
+If s1 >= 32: beqz at 0x8003578C is taken → jump to 0x800357A8. The delay slot (sw s2) executes. Then at 0x800357A8: j 0x800358A0, delay slot v0 = -1. We go to epilogue. s6 is never set (it's whatever it was from the caller). But we don't use s6 on this path (we jump to epilogue immediately). So it doesn't matter. ✓
+
+**Summary of corrections needed:**
+
+1. [fixed] The C code is missing the first store to 0x8008A358 (the 16-bit sample count that gets overwritten by the 24-bit value). I need to show both stores.
+
+2. [fixed] I should note that the loop has no iteration limit - it's an infinite retry loop.
+
+3. The return value is confirmed as 0 on success and -1 on failure. ✓ (was already correct)
+
+4. The 0xC8 bit decomposition is correct. ✓
+
+5. All SDK call arguments are correct. ✓
+
+6. The signed divide-by-8 explanation is correct. ✓
+
+7. The input restrictions are correct. ✓
+
+Let me also double-check: in my original C, I had `filter[0] = 1` and `filter[1] = channel_id & 7`. The CdlFILTER struct is (file, channel, 2 bytes padding). So file=1, channel=channel_id&7. ✓
+
+And the mode byte 0xC8 is stored at sp+0x18, which is passed as a1 to CdControlF. The SDK expects a pointer to a u_char for Setmode. ✓
+
+One more thing: I should verify that the `sw zero, 0x8008A354` store is correct. At 0x80035888: `sw zero, -0x5cac(v1)` where v1 = 0x80090000. 0x80090000 - 0x5CAC = 0x8008A354. ✓ This stores 0 (32-bit) to 0x8008A354.
+
+Now let me write the corrected answer.
+
+Actually, wait. Let me re-examine the store to 0x8008A358 more carefully.
+
+First store (0x80035874):
+```
+80035864  lbu     v1, 1(v0)            # v1 = buf[1]
+80035868  lbu     a0, 2(a1)            # a0 = buf[2]
+8003586C  sll     v1, v1, 8            # v1 = buf[1] << 8
+80035870  addu    a1, a0, v1           # a1 = buf[2] | (buf[1] << 8)
+80035874  sw      a1, -0x5ca8(s5)      # 0x8008A358 = buf[2] | (buf[1] << 8)
+```
+
+Second store (0x80035898):
+```
+80035878  addu    v0, s0, a2           # v0 = buffer_ptr
+8003587C  lbu     a0, (v0)             # a0 = buf[0]
+80035880  move    v0, zero             # v0 = 0
+80035884  lui     v1, 0x8009           # v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)    # 0x8008A354 = 0
+8003588C  lui     v1, 0x8009           # v1 = 0x80090000
+80035890  sll     a0, a0, 0x10         # a0 = buf[0] << 16
+80035894  addu    a0, a1, a0           # a0 = (buf[2] | buf[1]<<8) | (buf[0] << 16)
+80035898  sw      a0, -0x5ca8(s5)      # 0x8008A358 = full 24-bit value
+8003589C  sw      a0, -0x5cb4(v1)      # 0x8008A34C = full 24-bit value
+```
+
+So the first store writes the 16-bit sample count (bytes 1-2 of the XA sub-header) to 0x8008A358. The second store overwrites it with the full 24-bit value (bytes 0-2).
+
+In C, this would be:
+```c
+g_xa_header_copy = sample_count;   // 16-bit, dead store
+g_xa_status = 0;
+g_xa_header_copy = full_value;     // 24-bit, final
+g_xa_header = full_value;
+```
+
+The first store is dead code. But the task says to show every store. I'll include it with a comment.
+
+Actually, I realize I should think about why the compiler emits this dead store. One possibility: the compiler is treating the struct at 0x8008A354-0x8008A35B as having two separate fields, and it's writing them independently. The first write sets the "sample count" field, and the second write sets the "full header" field. But they overlap at 0x8008A358. This could be a compiler bug or a deliberate choice.
+
+Another possibility: the code was originally written with two separate variables, and the compiler merged them but left the redundant store. Or the C source had something like:
+```c
+xa_struct.sample_count = sample_count;
+xa_struct.status = 0;
+xa_struct.full_header = full_value;
+```
+Where sample_count and full_header are different fields that happen to overlap in memory.
+
+For my purposes, I'll show both stores and note that the first is immediately overwritten.
+
+Let me now write the final corrected answer.

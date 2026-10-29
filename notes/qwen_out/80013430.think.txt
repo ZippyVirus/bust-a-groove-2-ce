@@ -1,0 +1,489 @@
+Let me analyze this MIPS function at 0x80013430 carefully.
+
+First, let me understand the structure:
+
+**Prologue:**
+- `addiu sp, sp, -0x58` — allocate 0x58 bytes of stack
+- `sw s2, 0x48(sp)` — save s2
+- `move s2, a0` — s2 = a0 (first arg)
+- `sw s4, 0x50(sp)` — save s4
+- `move s4, a1` — s4 = a1 (second arg)
+- `sw s3, 0x4c(sp)` — save s3
+- `move s3, a2` — s3 = a2 (third arg)
+- `sw ra, 0x54(sp)` — save ra
+- `sw s1, 0x44(sp)` — save s1
+- `beqz s2, 0x8001358c` — if s2 (a0) is NULL, jump to epilogue
+- `sw s0, 0x40(sp)` — save s0 (in delay slot of beqz)
+
+**Main body:**
+
+Let me trace through the instructions carefully:
+
+1. `lw a3, 0x0(s3)` — a3 = *(s3 + 0)
+2. `lw v0, 0x8(s2)` — v0 = *(s2 + 8)
+3. `nop` (delay slot for previous branch? No, there's no branch here. This is just a nop)
+4. `mult a3, v0` — HI:LO = a3 * v0
+5. `lw a2, 0x4(s3)` — a2 = *(s3 + 4)
+6. `mflo a3` — a3 = LO (lower 32 bits of product)
+7. `lw v0, 0xc(s2)` — v0 = *(s2 + 0xC)
+8. `nop`
+9. `mult a2, v0` — HI:LO = a2 * v0
+10. `lw v1, 0x8(s3)` — v1 = *(s3 + 8)
+11. `mflo a2` — a2 = LO
+12. `lw v0, 0x10(s2)` — v0 = *(s2 + 0x10)
+13. `nop`
+14. `mult v1, v0` — HI:LO = v1 * v0
+15. `addiu s1, s2, 0x2c` — s1 = s2 + 0x2C
+16. `move a0, s1` — a0 = s2 + 0x2C
+17. `lw a1, 0x28(s2)` — a1 = *(s2 + 0x28)
+18. `sra a3, a3, 12` — a3 = a3 >> 12 (divide by 4096, rounding toward negative infinity)
+19. `sw a3, 0x10(sp)` — store to stack
+20. `sra a2, a2, 12` — a2 = a2 >> 12
+21. `sw a2, 0x14(sp)` — store to stack
+22. `mflo v1` — v1 = LO
+23. `sra v1, v1, 12` — v1 = v1 >> 12
+24. `jal 0x8001f0c8` — call function
+25. `sw v1, 0x18(sp)` — store v1 to stack (delay slot)
+
+So the call at 0x8001f0c8 has:
+- a0 = s2 + 0x2C
+- a1 = *(s2 + 0x28)
+- And the stack has values at sp+0x10, sp+0x14, sp+0x18
+
+Wait, let me re-read. The `jal` is at 0x800134B8, and the delay slot is `sw v1, 0x18(sp)` at 0x800134BC.
+
+So before the call:
+- a0 = s1 = s2 + 0x2C
+- a1 = *(s2 + 0x28)
+- sp+0x10 = (a3 * *(s2+8)) >> 12
+- sp+0x14 = (a2 * *(s2+0xC)) >> 12
+- sp+0x18 = (v1 * *(s2+0x10)) >> 12
+
+Where a3 = *(s3+0), a2 = *(s3+4), v1 = *(s3+8)
+
+So the stack values are:
+- sp+0x10 = (*(s3+0) * *(s2+8)) >> 12
+- sp+0x14 = (*(s3+4) * *(s2+0xC)) >> 12
+- sp+0x18 = (*(s3+8) * *(s2+0x10)) >> 12
+
+These look like matrix multiplication! s3 looks like a 3-element vector (x, y, z) and s2+8, s2+0xC, s2+0x10 are the first row of a 3x3 matrix (or the first column, depending on convention).
+
+Actually, looking more carefully:
+- s3+0, s3+4, s3+8 are three values (a vector)
+- s2+8, s2+0xC, s2+0x10 are three values (a row/column of a matrix)
+
+The products divided by 4096 (>> 12) suggest fixed-point arithmetic with 12 fractional bits.
+
+So this is computing: result = (vec[0] * mat[0] + vec[1] * mat[1] + vec[2] * mat[2]) / 4096
+
+Wait, but they're stored separately, not summed. Let me re-read...
+
+Actually, looking again:
+- sp+0x10 = (s3[0] * s2[8]) >> 12
+- sp+0x14 = (s3[1] * s2[0xC]) >> 12
+- sp+0x18 = (s3[2] * s2[0x10]) >> 12
+
+These are three separate products, not a dot product. So this is element-wise multiplication of a vector by a row of a matrix, with fixed-point scaling.
+
+Then the call to 0x8001f0c8 with a0 = s2+0x2C and a1 = *(s2+0x28) — this might be a function that takes the three stack values as additional arguments (MIPS calling convention allows arguments in memory).
+
+Wait, actually in MIPS, the first 4 arguments go in a0-a3, and additional arguments go on the stack. But here only a0 and a1 are set before the call. The stack values at sp+0x10, sp+0x14, sp+0x18 might be additional arguments (args 3, 4, 5) or they might be something else.
+
+Hmm, but actually looking at the calling convention more carefully: in the standard MIPS ABI, arguments beyond a0-a3 are passed on the stack. But the stack frame here is the caller's frame. The values at sp+0x10, sp+0x14, sp+0x18 are within the caller's frame, so they could be additional arguments.
+
+Actually wait - let me reconsider. The function at 0x8001f0c8 is called with:
+- a0 = s2 + 0x2C
+- a1 = *(s2 + 0x28)
+
+And the stack has three values. In MIPS, if a function expects more than 4 arguments, the extra ones go on the stack. So this could be a 5-argument function where args 3,4,5 are on the stack. Or it could be a 2-argument function and the stack values are just local data.
+
+Let me continue:
+
+26. `lw a0, 0x28(s2)` — a0 = *(s2 + 0x28)
+27. `lw v1, 0x0(s3)` — v1 = *(s3 + 0)
+28. `lw v0, 0x14(a0)` — v0 = *(a0 + 0x14) = *(*(s2+0x28) + 0x14)
+29. `nop`
+30. `mult v0, v1` — HI:LO = v0 * v1
+31. `mflo v0` — v0 = LO
+32. `sra v0, v0, 12` — v0 = v0 >> 12
+33. `sw v0, 0x40(s2)` — *(s2 + 0x40) = v0
+
+So: *(s2+0x40) = (*(*(s2+0x28)+0x14) * *(s3+0)) >> 12
+
+34. `lw v1, 0x18(a0)` — v1 = *(*(s2+0x28) + 0x18)
+35. `lw v0, 0x4(s3)` — v0 = *(s3 + 4)
+36. `nop`
+37. `mult v1, v0` — HI:LO = v1 * v0
+38. `mflo v1` — v1 = LO
+39. `sra v1, v1, 12` — v1 = v1 >> 12
+40. `sw v1, 0x44(s2)` — *(s2 + 0x44) = v1
+
+So: *(s2+0x44) = (*(*(s2+0x28)+0x18) * *(s3+4)) >> 12
+
+41. `lw a3, 0x1c(a0)` — a3 = *(*(s2+0x28) + 0x1C)
+42. `lw v0, 0x8(s3)` — v0 = *(s3 + 8)
+43. `nop`
+44. `mult a3, v0` — HI:LO = a3 * v0
+45. `move a1, s1` — a1 = s2 + 0x2C
+46. `addiu s0, sp, 0x20` — s0 = sp + 0x20
+47. `move a2, s0` — a2 = sp + 0x20
+48. `move a0, s4` — a0 = s4 (original a1)
+49. `mflo a3` — a3 = LO
+50. `sra a3, a3, 12` — a3 = a3 >> 12
+51. `jal 0x8004572c` — call function
+52. `sw a3, 0x48(s2)` — *(s2 + 0x48) = a3 (delay slot)
+
+So: *(s2+0x48) = (*(*(s2+0x28)+0x1C) * *(s3+8)) >> 12
+
+The call to 0x8004572c has:
+- a0 = s4 (original second argument)
+- a1 = s1 = s2 + 0x2C
+- a2 = sp + 0x20
+
+53. `move a0, s1` — a0 = s2 + 0x2C
+54. `jal 0x8001f0c8` — call function
+55. `move a1, s0` — a1 = sp + 0x20 (delay slot)
+
+Wait, that's the delay slot for the jal. So the call is:
+- a0 = s2 + 0x2C
+- a1 = sp + 0x20
+
+56. `move a1, s0` — a1 = sp + 0x20 (this is the delay slot, already counted)
+
+Wait, let me re-read:
+```
+8001352C  move    a0, s1
+80013530  jal     0x8001f0c8
+80013534  move    a1, s0
+80013538  move    a1, s0
+```
+
+The delay slot for the jal at 0x80013530 is the instruction at 0x80013534: `move a1, s0`.
+
+Then at 0x80013538 there's another `move a1, s0` which is redundant (or a compiler artifact).
+
+So the call to 0x8001f0c8 at 0x80013530 has:
+- a0 = s1 = s2 + 0x2C
+- a1 = s0 = sp + 0x20
+
+57. `lui v0, 0x8006` — v0 = 0x80060000
+58. `lw a0, 0xcb8(v0)` — a0 = *(0x80060CB8) [resolved address]
+59. `jal 0x8004561c` — call function
+60. `addiu a2, s2, 0x4c` — a2 = s2 + 0x4C (delay slot)
+
+Wait, the delay slot for the jal at 0x80013544 is at 0x80013548: `addiu a2, s2, 0x4c`.
+
+So the call to 0x8004561c has:
+- a0 = *(0x80060CB8)
+- a1 = ? (not set before this call, so it retains whatever was there)
+- a2 = s2 + 0x4C (set in delay slot)
+
+Wait, let me re-check. Before the jal:
+- At 0x8001353C: `lui v0, 0x8006`
+- At 0x80013540: `lw a0, 0xcb8(v0)` — a0 = *(0x80060CB8)
+- At 0x80013544: `jal 0x8004561c`
+- At 0x80013548: `addiu a2, s2, 0x4c` — delay slot
+
+So a0 = *(0x80060CB8), a2 = s2 + 0x4C. What about a1? It was last set to s0 = sp + 0x20 at 0x80013534/0x80013538.
+
+Actually wait, let me re-trace a1:
+- At 0x8001352C: `move a0, s1`
+- At 0x80013530: `jal 0x8001f0c8`
+- At 0x80013534: `move a1, s0` (delay slot)
+- At 0x80013538: `move a1, s0` (redundant)
+- At 0x8001353C: `lui v0, 0x8006`
+- At 0x80013540: `lw a0, 0xcb8(v0)`
+- At 0x80013544: `jal 0x8004561c`
+- At 0x80013548: `addiu a2, s2, 0x4c` (delay slot)
+
+So for the call to 0x8004561c:
+- a0 = *(0x80060CB8)
+- a1 = s0 = sp + 0x20 (from the previous instruction)
+- a2 = s2 + 0x4C (from delay slot)
+
+61. `move a0, s1` — a0 = s2 + 0x2C
+62. `jal 0x8001337c` — call function
+63. `addiu a1, sp, 0x10` — a1 = sp + 0x10 (delay slot)
+
+So the call to 0x8001337c has:
+- a0 = s1 = s2 + 0x2C
+- a1 = sp + 0x10
+
+64. `lui a0, 0x8006` — a0 = 0x80060000
+65. `addiu a0, a0, -0x1b30` — a0 = 0x8005E4D0 [resolved]
+66. `move a1, s1` — a1 = s2 + 0x2C
+67. `jal 0x8004572c` — call function
+68. `addiu a2, s2, 0x6c` — a2 = s2 + 0x6C (delay slot)
+
+So the call to 0x8004572c has:
+- a0 = 0x8005E4D0
+- a1 = s1 = s2 + 0x2C
+- a2 = s2 + 0x6C
+
+69. `move a1, s4` — a1 = s4 (original a1)
+70. `lw a0, 0x94(s2)` — a0 = *(s2 + 0x94)
+71. `jal 0x80013430` — recursive call to itself!
+72. `move a2, s3` — a2 = s3 (original a2) (delay slot)
+
+So the recursive call has:
+- a0 = *(s2 + 0x94)
+- a1 = s4 (original a1)
+- a2 = s3 (original a2)
+
+73. `move a1, s0` — a1 = sp + 0x20
+74. `lw a0, 0x98(s2)` — a0 = *(s2 + 0x98)
+75. `jal 0x80013430` — recursive call to itself!
+76. `addiu a2, sp, 0x10` — a2 = sp + 0x10 (delay slot)
+
+So the second recursive call has:
+- a0 = *(s2 + 0x98)
+- a1 = sp + 0x20
+- a2 = sp + 0x10
+
+**Epilogue (at 0x8001358C):**
+- `lw ra, 0x54(sp)`
+- `lw s4, 0x50(sp)`
+- `lw s3, 0x4c(sp)`
+- `lw s2, 0x48(sp)`
+- `lw s1, 0x44(sp)`
+- `lw s0, 0x40(sp)`
+- `jr ra`
+- `addiu sp, sp, 0x58` (delay slot)
+
+Now let me think about what this function does:
+
+The function takes three arguments:
+- a0 (s2): a pointer to some structure (let's call it `node`)
+- a1 (s4): a pointer (passed to several calls)
+- a2 (s3): a pointer to a 3-element vector (x, y, z at offsets 0, 4, 8)
+
+The function:
+1. Checks if a0 is NULL, if so returns immediately
+2. Computes element-wise products of the vector (s3) with values at node+8, node+0xC, node+0x10, scaled by >>12
+3. Stores these in the stack at sp+0x10, sp+0x14, sp+0x18
+4. Calls 0x8001f0c8 with (node+0x2C, *(node+0x28))
+5. Computes products of *(node+0x28)+0x14, +0x18, +0x1C with the vector, scaled by >>12
+6. Stores results in node+0x40, node+0x44, node+0x48
+7. Calls 0x8004572c with (s4, node+0x2C, sp+0x20)
+8. Calls 0x8001f0c8 with (node+0x2C, sp+0x20)
+9. Calls 0x8004561c with (*0x80060CB8, sp+0x20, node+0x4C)
+10. Calls 0x8001337c with (node+0x2C, sp+0x10)
+11. Calls 0x8004572c with (0x8005E4D0, node+0x2C, node+0x6C)
+12. Recursively calls itself with (*(node+0x94), s4, s3)
+13. Recursively calls itself with (*(node+0x98), sp+0x20, sp+0x10)
+
+The recursive calls on node+0x94 and node+0x98 suggest this is traversing a binary tree (left child at +0x94, right child at +0x98).
+
+The element-wise multiplication with >>12 scaling strongly suggests fixed-point arithmetic (4096 = 2^12, so 12 fractional bits).
+
+The structure at s2 (node) has:
+- +0x08, +0x0C, +0x10: three values (a row of a matrix? or a vector?)
+- +0x28: a pointer to another structure
+- +0x2C: start of some sub-structure (s1 = s2 + 0x2C)
+- +0x40, +0x44, +0x48: three output values (written)
+- +0x4C: a pointer (passed as argument)
+- +0x6C: a pointer (passed as argument)
+- +0x94: left child pointer
+- +0x98: right child pointer
+
+The structure at *(s2+0x28) has:
+- +0x14, +0x18, +0x1C: three values (another row of a matrix?)
+
+This looks like a scene graph traversal with some kind of transformation or culling operation. The >>12 scaling is typical of PS1 fixed-point math (the GTE uses 12-bit fractional parts).
+
+Actually, looking at this more carefully, the pattern of:
+- Multiply vector components by matrix row, scale by >>12
+- Store results
+
+This is computing a transformed position. The node seems to be a scene graph node with:
+- A local transform (the values at +8, +0xC, +0x10)
+- A child transform pointer at +0x28
+- The child's values at +0x14, +0x18, +0x1C
+
+Wait, actually I think the structure is:
+- s3 points to a 3D vector (the input position or direction)
+- s2 points to a node that contains transform data
+- The function transforms the vector through the node's transform and then recurses into children
+
+The fact that it's element-wise multiplication (not a full matrix multiply) is interesting. It could be:
+- A scale operation (per-axis scaling)
+- Or the first row of a matrix multiplication where only one row is being computed
+
+Actually, looking at it again:
+- sp+0x10 = (vec[0] * node[8]) >> 12
+- sp+0x14 = (vec[1] * node[0xC]) >> 12
+- sp+0x18 = (vec[2] * node[0x10]) >> 12
+
+This is element-wise multiplication: result[i] = vec[i] * node[i] / 4096
+
+This is a per-axis scale! The node contains scale factors at +8, +0xC, +0x10.
+
+Then:
+- node+0x40 = (child[0x14] * vec[0]) >> 12
+- node+0x44 = (child[0x18] * vec[1]) >> 12
+- node+0x48 = (child[0x1C] * vec[2]) >> 12
+
+Where child = *(node+0x28). This is another element-wise multiply with the child's scale factors.
+
+So the node structure might be:
+- +0x08, +0x0C, +0x10: scale factors (x, y, z)
+- +0x28: pointer to child/sibling transform
+- +0x2C: some sub-structure (passed to many functions)
+- +0x94: left child (for tree traversal)
+- +0x98: right child (for tree traversal)
+
+The function seems to be a scene graph traversal that:
+1. Applies a scale transform to the input vector
+2. Applies another scale from a linked transform
+3. Calls various rendering/culling functions with the node's sub-structure
+4. Recursively processes children
+
+Given this is Bust a Groove 2, this is likely part of the 3D rendering pipeline, specifically a scene graph traversal for transforming and drawing objects.
+
+Let me also note:
+- 0x8005E4D0: referenced in notes as size<=32, used in many places. Could be a global transform or camera matrix.
+- 0x80060CB8: referenced in notes as size<=8, used in many places. Could be a global pointer (maybe to a render context or camera).
+
+Now let me write the C pseudocode:
+
+```c
+// FUN_80013430(node, arg1, vec)
+// node: pointer to scene graph node
+// arg1: context pointer (s4)
+// vec: pointer to 3-element vector (s3)
+
+void FUN_80013430(void *node, void *arg1, int *vec) {
+    int stack_val0; // sp+0x10
+    int stack_val1; // sp+0x14
+    int stack_val2; // sp+0x18
+    void *s1;       // node + 0x2C
+    void *s0;       // sp + 0x20
+    
+    if (node == NULL) return;
+    
+    s1 = (void *)((int)node + 0x2C);
+    
+    // Element-wise scale: vec * node_scale / 4096
+    stack_val0 = (vec[0] * *(int*)((int)node + 0x08)) >> 12;
+    stack_val1 = (vec[1] * *(int*)((int)node + 0x0C)) >> 12;
+    stack_val2 = (vec[2] * *(int*)((int)node + 0x10)) >> 12;
+    
+    // Call with node+0x2C and *(node+0x28)
+    FUN_8001F0C8(s1, *(void**)((int)node + 0x28));
+    
+    // Another element-wise scale with child transform
+    void *child = *(void**)((int)node + 0x28);
+    *(int*)((int)node + 0x40) = (*(int*)((int)child + 0x14) * vec[0]) >> 12;
+    *(int*)((int)node + 0x44) = (*(int*)((int)child + 0x18) * vec[1]) >> 12;
+    *(int*)((int)node + 0x48) = (*(int*)((int)child + 0x1C) * vec[2]) >> 12;
+    
+    s0 = (void *)(sp + 0x20); // some stack area
+    
+    FUN_8004572C(arg1, s1, s0);
+    FUN_8001F0C8(s1, s0);
+    FUN_8004561C(*(void**)(0x80060CB8), s0, (void*)((int)node + 0x4C));
+    FUN_8001337C(s1, (void *)(sp + 0x10));
+    FUN_8004572C((void*)0x8005E4D0, s1, (void*)((int)node + 0x6C));
+    
+    // Recursive traversal of children
+    FUN_80013430(*(void**)((int)node + 0x94), arg1, vec);
+    FUN_80013430(*(void**)((int)node + 0x98), s0, (void *)(sp + 0x10));
+}
+```
+
+Wait, I need to be more careful about the second recursive call. Let me re-check:
+
+```
+8001357C  move    a1, s0
+80013580  lw      a0, 0x98(s2)
+80013584  jal     0x80013430
+80013588  addiu   a2, sp, 0x10
+```
+
+So:
+- a0 = *(node + 0x98)
+- a1 = s0 = sp + 0x20
+- a2 = sp + 0x10
+
+And the first recursive call:
+```
+8001356C  move    a1, s4
+80013570  lw      a0, 0x94(s2)
+80013574  jal     0x80013430
+80013578  move    a2, s3
+```
+
+So:
+- a0 = *(node + 0x94)
+- a1 = s4 (original arg1)
+- a2 = s3 (original vec)
+
+This confirms it's a binary tree traversal where:
+- Left child at node+0x94 gets the original arguments
+- Right child at node+0x98 gets modified arguments (s0 and sp+0x10)
+
+Actually wait - for the right child, a1 = sp+0x20 and a2 = sp+0x10. These are stack addresses, not the original arguments. This is interesting - it suggests the right child is processed with different context.
+
+Let me also note that the function doesn't seem to return a meaningful value (v0 is not set before the epilogue in the normal path). Actually, let me check...
+
+Looking at the epilogue:
+```
+8001358C  lw      ra, 0x54(sp)
+80013590  lw      s4, 0x50(sp)
+80013594  lw      s3, 0x4c(sp)
+80013598  lw      s2, 0x48(sp)
+8001359C  lw      s1, 0x44(sp)
+800135A0  lw      s0, 0x40(sp)
+800135A4  jr      ra
+800135A8  addiu   sp, sp, 0x58
+```
+
+v0 is not explicitly set in the epilogue. The last call before the epilogue is the second recursive call to 0x80013430, which would leave whatever in v0. But since this is a recursive function that doesn't seem to return a value, v0 is probably undefined/unused.
+
+Actually, looking at the NULL check path:
+```
+80013454  beqz    s2, 0x8001358c
+80013458  sw      s0, 0x40(sp)
+```
+
+When s2 is NULL, it jumps to the epilogue. v0 is not set, so the return value is whatever was in v0 before the function was called (or from the last instruction in the delay slot of the beqz, which is `sw s0, 0x40(sp)` - this doesn't affect v0).
+
+So the function appears to return void (or at least, the return value is not meaningful).
+
+Let me also think about what 0x8001f0c8 might be. It's called twice:
+1. With (node+0x2C, *(node+0x28))
+2. With (node+0x2C, sp+0x20)
+
+And 0x8004572c is called twice:
+1. With (arg1, node+0x2C, sp+0x20)
+2. With (0x8005E4D0, node+0x2C, node+0x6C)
+
+And 0x8004561c is called once:
+- With (*0x80060CB8, sp+0x20, node+0x4C)
+
+And 0x8001337c is called once:
+- With (node+0x2C, sp+0x10)
+
+The fact that node+0x2C is passed as the first argument to multiple functions suggests it's a pointer to a sub-structure (maybe a mesh, transform, or rendering state) that's embedded in the node.
+
+Now, regarding the stack values at sp+0x10, sp+0x14, sp+0x18 - these are the element-wise scaled vector. They're passed to:
+- 0x8001337c (as a1 = sp+0x10, so the function reads from sp+0x10, sp+0x14, sp+0x18)
+- The second recursive call (as a2 = sp+0x10)
+
+And sp+0x20 is passed to:
+- 0x8004572c (as a2)
+- 0x8001f0c8 (as a1)
+- 0x8004561c (as a1)
+- The second recursive call (as a1)
+
+So sp+0x20 is some kind of output/context buffer that gets filled by the calls and then used by subsequent calls.
+
+Let me finalize my analysis. This is clearly a scene graph traversal function that:
+1. Takes a node, a context, and a 3D vector
+2. Applies per-axis scaling to the vector
+3. Performs some rendering/culling operations on the node
+4. Recursively processes left and right children
+
+The binary tree structure (left at +0x94, right at +0x98) is typical of a BVH (Bounding Volume Hierarchy) or a simple binary scene graph.
+
+Let me write the final C code now.

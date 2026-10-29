@@ -1,0 +1,2616 @@
+{
+  "server": {
+    "name": "duckstation-mcp",
+    "version": "1.1.0"
+  },
+  "tools": [
+    {
+      "name": "read_registers",
+      "description": "Read CPU registers (GPR, COP0, GTE). Returns: JSON object with register names as keys and hex string values (e.g. {\"v0\":\"0x00000001\", \"sp\":\"0x801FFF00\", ...}).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "gpr",
+              "cop0",
+              "gte",
+              "all"
+            ],
+            "default": "all",
+            "description": "Register group to read"
+          }
+        }
+      },
+      "title": "Read Registers",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "write_register",
+      "description": "Write a value to a CPU register by name. Returns: {register, value} confirming the written value.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Register name (e.g. 'v0', 'sp', 'pc', 'COP0_SR')"
+          },
+          "value": {
+            "description": "Value to write (integer or hex string like '0x80010000')"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ]
+      },
+      "title": "Write Register",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "disassemble",
+      "description": "Disassemble MIPS instructions at a given address. Returns: JSON array of {address, bytes, instruction, comment} objects, one per instruction.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "description": "Start address (integer or hex string)"
+          },
+          "count": {
+            "type": "integer",
+            "default": 20,
+            "description": "Number of instructions to disassemble"
+          }
+        },
+        "required": [
+          "address"
+        ]
+      },
+      "title": "Disassemble",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "step_into",
+      "description": "Execute a single CPU instruction and return register state. Returns: GPR register snapshot (same format as read_registers with group=gpr).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Step Into",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "step_over",
+      "description": "Step over the current instruction. If PC is on a call (JAL/JALR), this is ASYNC: returns {status:'initiated', kind:'step_over'} and resumes the CPU; completion is signalled by an SSE 'system_paused' event with reason='step_over' or visible by polling get_status. If PC is NOT on a call, falls back to a single-step (executed synchronously, like step_into) and returns {status:'stepped', fell_back_to_step_into:true} \u2014 no resume, no SSE event.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Step Over",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "step_out",
+      "description": "Run until the current function returns. ASYNC on success: returns {status:'initiated', kind:'step_out', max_instructions} and resumes the CPU; completion is signalled by an SSE 'system_paused' event with reason='step_out' or visible by polling get_status. Errors with PRECONDITION_FAILED (and does NOT resume) if no return instruction is found within max_instructions of the current PC.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "max_instructions": {
+            "type": "integer",
+            "default": 10000,
+            "description": "Maximum instructions to search for return"
+          }
+        }
+      },
+      "title": "Step Out",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "pause",
+      "description": "Pause the running system",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Pause",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "continue",
+      "description": "Resume execution of a paused system. The system runs until a breakpoint/watchpoint is hit or pause is called. Poll get_status to detect when execution stops.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Continue",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read_memory",
+      "description": "Read bytes from memory at a given address (max 2MB). If 'path' is provided, writes raw bytes to that file and returns {address, size, output_path}. Otherwise returns {address, size, data} where data is hex or base64 encoded.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "description": "Start address (integer or hex string)"
+          },
+          "size": {
+            "type": "integer",
+            "description": "Number of bytes to read (max 2097152)"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "hex",
+              "base64"
+            ],
+            "default": "hex",
+            "description": "Output format for inline data (ignored when path is set)"
+          },
+          "path": {
+            "type": "string",
+            "description": "Optional file path to write raw bytes to (for large reads)"
+          }
+        },
+        "required": [
+          "address",
+          "size"
+        ]
+      },
+      "title": "Read Memory",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "write_memory",
+      "description": "Write bytes to memory at a given address (max 2MB). Provide either 'data' (hex/base64 inline) or 'path' (read from file). Returns: {address, bytes_written}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "description": "Start address (integer or hex string)"
+          },
+          "data": {
+            "type": "string",
+            "description": "Data to write (hex or base64 encoded string)"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "hex",
+              "base64"
+            ],
+            "default": "hex",
+            "description": "Encoding format of the data parameter"
+          },
+          "path": {
+            "type": "string",
+            "description": "File path to read raw bytes from (alternative to data, for large writes)"
+          }
+        },
+        "required": [
+          "address"
+        ]
+      },
+      "title": "Write Memory",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_memory",
+      "description": "Search PS1 memory for a byte pattern with optional wildcard mask. Returns all matching addresses in one call. For iterative value hunting (cheat search) use memory_scan_start instead. Returns: {matches: [\"0x80012345\", ...]} array of hex address strings (max 100).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "description": "Start address (integer or hex string, default 0)"
+          },
+          "pattern": {
+            "type": "string",
+            "description": "Hex string pattern to search for (e.g. 'FF0042')"
+          },
+          "mask": {
+            "type": "string",
+            "description": "Hex string mask (FF=must match, 00=wildcard). Same length as pattern. Default: all FF"
+          }
+        },
+        "required": [
+          "pattern"
+        ]
+      },
+      "title": "Search Memory",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dump_ram",
+      "description": "Dump the entire RAM (2MB) to a file. If path is omitted, saves to a temp file. Returns: {path, size}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path to save to (optional, auto-generated if omitted)"
+          }
+        }
+      },
+      "title": "Dump RAM",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_gpu_state",
+      "description": "Get GPU state. aspect='registers' (default): GPUSTAT, display resolution, interlace mode. aspect='draw': texture page, semi-transparency, dithering, draw area. aspect='stats': rendered resolution, refresh frequencies, aspect ratio. aspect='crtc': beam position, horizontal/vertical timing, display rects. aspect='all': everything. Returns: JSON object with fields specific to the requested aspect.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "aspect": {
+            "type": "string",
+            "enum": [
+              "registers",
+              "draw",
+              "stats",
+              "crtc",
+              "all"
+            ],
+            "default": "registers",
+            "description": "Which aspect of GPU state to return"
+          }
+        }
+      },
+      "title": "Get GPU State",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_spu_state",
+      "description": "Get SPU state. detail='basic' (default): control/status registers, main volume, CD volume. detail='voices': per-voice state (volume, pitch, ADSR, addresses) for all 24 voices (or specific voice). detail='reverb': reverb configuration (all 32 reverb registers, work area, volumes). Returns: JSON object with fields specific to the requested detail level.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "voices",
+              "reverb"
+            ],
+            "default": "basic",
+            "description": "Detail level"
+          },
+          "voice": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23,
+            "description": "Optional voice index (0-23) for voices detail"
+          }
+        }
+      },
+      "title": "Get SPU State",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_cdrom_state",
+      "description": "Get CD-ROM state. detail='basic' (default): disc inserted, region, current track, seek position, drive state. detail='extended': adds precise LBA position, MSF time, full track layout, sub-Q channel data, total disc size. Returns: JSON object with has_media, disc_region, current_lba, track_count, and more depending on detail level.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "extended"
+            ],
+            "default": "basic",
+            "description": "Detail level"
+          }
+        }
+      },
+      "title": "Get CDROM State",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dump_vram",
+      "description": "Dump the entire 1024x512 16-bit VRAM to a file (PNG or raw binary). If path is omitted, saves to a temp file. Returns: {path, format, size}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path to save to (optional, auto-generated if omitted)"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "png",
+              "bin"
+            ],
+            "default": "png",
+            "description": "Output format: 'png' (RGBA8 PNG image) or 'bin' (raw 16-bit VRAM data)"
+          }
+        }
+      },
+      "title": "Dump VRAM",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "dump_spu_ram",
+      "description": "Dump the entire 512KB SPU RAM to a file. If path is omitted, saves to a temp file. Returns: {path, size}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path to save to (optional, auto-generated if omitted)"
+          }
+        }
+      },
+      "title": "Dump SPU RAM",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_status",
+      "description": "Get system status. detail='basic' (default): state, title, serial, frame number, tick counter (works when no game loaded). detail='full': adds game_path, region, speed, FPS, taints, latency, session time, boot mode. Returns: JSON object with state ('running'/'paused'/'shutdown'), game_serial, game_title, frame_number, and more depending on detail level.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "full"
+            ],
+            "default": "basic",
+            "description": "Detail level"
+          }
+        }
+      },
+      "title": "Get Status",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "reset",
+      "description": "Reset the running system",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Reset",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "save_state",
+      "description": "Save system state to a numbered slot. Returns: {status: 'saved', slot}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Save state slot number (1-10)"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "title": "Save State",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "load_state",
+      "description": "Load system state from a numbered slot. Returns: {status: 'loaded', slot}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Save state slot number (1-10)"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "title": "Load State",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "frame_step",
+      "description": "Advance emulation by exactly one frame, then pause. Call repeatedly for multiple frames. Returns: {status: 'stepped', frame_number}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Frame Step",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "press_button",
+      "description": "Press a controller button (optionally auto-release after N frames). Returns: {slot, button, state: 'pressed', auto_release_frames?}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "default": 0,
+            "description": "Controller slot (0-7)"
+          },
+          "button": {
+            "type": "string",
+            "enum": [
+              "Cross",
+              "Circle",
+              "Square",
+              "Triangle",
+              "Up",
+              "Down",
+              "Left",
+              "Right",
+              "L1",
+              "L2",
+              "R1",
+              "R2",
+              "Start",
+              "Select",
+              "L3",
+              "R3"
+            ],
+            "description": "Button name"
+          },
+          "duration_frames": {
+            "type": "integer",
+            "description": "Auto-release after this many frames (optional)"
+          }
+        },
+        "required": [
+          "button"
+        ]
+      },
+      "title": "Press Button",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "release_button",
+      "description": "Release a previously pressed controller button. Returns: {slot, button, state: 'released'}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "default": 0,
+            "description": "Controller slot (0-7)"
+          },
+          "button": {
+            "type": "string",
+            "enum": [
+              "Cross",
+              "Circle",
+              "Square",
+              "Triangle",
+              "Up",
+              "Down",
+              "Left",
+              "Right",
+              "L1",
+              "L2",
+              "R1",
+              "R2",
+              "Start",
+              "Select",
+              "L3",
+              "R3"
+            ],
+            "description": "Button name to release"
+          }
+        },
+        "required": [
+          "button"
+        ]
+      },
+      "title": "Release Button",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_analog",
+      "description": "Set analog stick position (for DualShock controllers). Returns: {slot, stick, x, y}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "default": 0,
+            "description": "Controller slot (0-7)"
+          },
+          "stick": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ],
+            "description": "Which analog stick"
+          },
+          "x": {
+            "type": "number",
+            "description": "X axis value (-1.0 to 1.0)"
+          },
+          "y": {
+            "type": "number",
+            "description": "Y axis value (-1.0 to 1.0)"
+          }
+        },
+        "required": [
+          "stick",
+          "x",
+          "y"
+        ]
+      },
+      "title": "Set Analog",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_controller_state",
+      "description": "Get current controller button and analog state. Returns: {slot, type, buttons: {name: bool, ...}, analog?: {byte0..byte3}} where buttons are true if pressed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "default": 0,
+            "description": "Controller slot (0-7)"
+          }
+        }
+      },
+      "title": "Get Controller State",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_controllers",
+      "description": "List all configured controllers with their types and available bindings. Returns: {controllers: [{slot, type, display_name, bindings: [{name, display_name, type, bind_index}]}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "List Controllers",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "input_sequence",
+      "description": "Execute a timed sequence of button inputs across multiple frames. Returns: {sequence_id, total_frames}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "default": 0,
+            "description": "Controller slot (0-7)"
+          },
+          "sequence": {
+            "type": "array",
+            "description": "Array of input steps",
+            "items": {
+              "type": "object",
+              "properties": {
+                "buttons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Buttons to press for this step"
+                },
+                "duration_frames": {
+                  "type": "integer",
+                  "description": "How many frames to hold these buttons"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "sequence"
+        ]
+      },
+      "title": "Input Sequence",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_settings",
+      "description": "Get current emulator settings (GPU renderer, resolution scale, CPU overclock, etc.). Returns: JSON object grouped by section {GPU: {...}, Display: {...}, CPU: {...}, Emulation: {...}, Audio: {...}, CDROM: {...}}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Get Settings",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_setting",
+      "description": "Set an emulator setting. Supported: GPU/ResolutionScale (1-16), GPU/PGXP (bool), CPU/Overclock (bool), CPU/OverclockNumerator (uint), CPU/OverclockDenominator (uint), Audio/OutputVolume (0-100), Audio/Muted (bool), CDROM/ReadSpeedup (1-99), CDROM/SeekSpeedup (1-99). Returns: {setting, applied: bool}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "GPU",
+              "CPU",
+              "Audio",
+              "CDROM"
+            ],
+            "description": "Settings section"
+          },
+          "key": {
+            "type": "string",
+            "description": "Setting key name"
+          },
+          "value": {
+            "description": "Value to set (string, number, or boolean)"
+          }
+        },
+        "required": [
+          "section",
+          "key",
+          "value"
+        ]
+      },
+      "title": "Set Setting",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_speed",
+      "description": "Control emulation speed, fast-forward, turbo, or rewind. Returns: {target_speed, fast_forward, turbo, rewind} reflecting the current speed state after changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "number",
+            "description": "Speed multiplier (e.g. 1.0 = normal, 2.0 = double)"
+          },
+          "fast_forward": {
+            "type": "boolean",
+            "description": "Enable/disable fast-forward"
+          },
+          "turbo": {
+            "type": "boolean",
+            "description": "Enable/disable turbo mode"
+          },
+          "rewind": {
+            "type": "boolean",
+            "description": "Enable/disable rewind"
+          }
+        }
+      },
+      "title": "Set Speed",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "take_screenshot",
+      "description": "Take a screenshot and save it to disk. Returns: {status: 'screenshot_saved', path?}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path to save screenshot (optional, uses default if not specified)"
+          }
+        }
+      },
+      "title": "Take Screenshot",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_cheats",
+      "description": "List available cheats and patches for the current game. Returns: {codes: [{name, author, description, type, activation, from_database}], count}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "cheats",
+              "patches",
+              "all"
+            ],
+            "default": "all",
+            "description": "Filter by type: cheats, patches, or all"
+          }
+        }
+      },
+      "title": "List Cheats",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "toggle_cheat",
+      "description": "Toggle a cheat code on or off by name. Returns: {name, enabled, cheats_master_enabled}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the cheat to toggle"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Force enabled (true) or disabled (false). Omit to toggle."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "title": "Toggle Cheat",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "apply_cheat",
+      "description": "Apply a cheat code to memory once (one-shot write). Unlike toggle_cheat which enables persistent per-frame codes, this writes the cheat values to RAM immediately and does not persist. Returns: {status: 'applied', name}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the cheat to apply"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "title": "Apply Cheat",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_cheat_status",
+      "description": "Get the status of all active cheats. Returns: {cheats_enabled, active_cheat_count, active_patch_count, widescreen_patch_active}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Get Cheat Status",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_save_states",
+      "description": "List available save states for the current or specified game. Returns: {serial, count, states: [{path, slot, global, timestamp}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serial": {
+            "type": "string",
+            "description": "Game serial to list save states for (optional, uses current game)"
+          }
+        }
+      },
+      "title": "List Save States",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "swap_memory_cards",
+      "description": "Swap memory cards between slot 1 and slot 2",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Swap Memory Cards",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boot_game",
+      "description": "Boot a game from a disc image or executable path. Synchronous: BIOS load, region detection and disc mount finish before this returns; the CPU then runs (or stays paused if start_paused=true). Returns: {status:'booted', path}. Errors if a system is already running \u2014 call shutdown_system first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to the game disc image or executable"
+          },
+          "fast_boot": {
+            "type": "boolean",
+            "description": "Skip BIOS intro (fast boot)"
+          },
+          "start_paused": {
+            "type": "boolean",
+            "description": "Start the system in paused state"
+          },
+          "force_software": {
+            "type": "boolean",
+            "description": "Force software renderer"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "title": "Boot Game",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "shutdown_system",
+      "description": "Shut down the running system. Synchronous: emulation stops and (if save_resume_state=true) a resume state is written to disk before this returns. SSE clients also receive a 'system_shutdown' event. Returns: {status:'shutdown', save_resume_state}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "save_resume_state": {
+            "type": "boolean",
+            "default": true,
+            "description": "Save a resume state before shutting down"
+          }
+        }
+      },
+      "title": "Shutdown System",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_cop0_state",
+      "description": "Get COP0 (System Control Coprocessor) registers with decoded bitfields: Status Register, CAUSE, EPC, DCIC breakpoint control, etc. Essential for interrupt and exception analysis. Returns: {sr: {bits, IEc, KUc, ...}, cause: {bits, Excode, Excode_name, ...}, dcic: {bits, ...}, EPC, BadVaddr, BPC, BDA, BPCM, BDAM, TAR, PRID}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Get COP0 State",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_cpu_execution_state",
+      "description": "Get CPU pipeline/execution state (PC, NPC, branch delay slot, load delays, ticks, cache control). Returns: {pc, npc, current_instruction_pc, in_branch_delay_slot, pending_ticks, downcount, load_delay_reg/value, cache_control, ...}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Get CPU Execution State",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_gte_registers",
+      "description": "Read all 64 GTE (Geometry Transform Engine) registers: 32 data registers (vectors, matrices, color FIFO) + 32 control registers (rotation matrix, translation, projection). Used for 3D math on PS1. Returns: {data_registers: {name: hex, ...}, control_registers: {name: hex, ...}}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Get GTE Registers",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_gte_register",
+      "description": "Write a value to a GTE register by index (0-63). Returns: {success, index, value}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63,
+            "description": "GTE register index (0-31 data, 32-63 control)"
+          },
+          "value": {
+            "description": "Value to write (integer or hex string)"
+          }
+        },
+        "required": [
+          "index",
+          "value"
+        ]
+      },
+      "title": "Set GTE Register",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_memory_map",
+      "description": "Get PS1 memory region layout (RAM, BIOS, EXP1, scratchpad, hardware registers). Returns: {ram_size, memory_regions: [{name, start, end, size, writable}], hardware_registers: [{name, start, size}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Get Memory Map",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "inject_executable",
+      "description": "Load a PS1 executable (PS-EXE) into emulated RAM at the address specified in its header. Optionally sets PC to the entry point to begin execution. Returns: {success, path, size, set_pc}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to the PS-EXE file"
+          },
+          "set_pc": {
+            "type": "boolean",
+            "default": true,
+            "description": "Set PC to the executable entry point"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "title": "Inject Executable",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_achievements_state",
+      "description": "Get RetroAchievements state. detail='basic' (default): login status, current game ID, hardcore mode, rich presence. detail='full': adds game metadata, achievement list, detailed login info. Returns: {active, logged_in, hardcore_mode, has_active_game, username?, game_id?, game_title?, rich_presence?, ...}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "full"
+            ],
+            "default": "basic",
+            "description": "Detail level"
+          }
+        }
+      },
+      "title": "Get Achievements State",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_cpu_icache_state",
+      "description": "Get CPU instruction cache internals: cache control register, line tags, validity bits, cached words. Useful for diagnosing cache-related bugs in PS1 software. Returns: {cache_control, icache_enabled, total_lines, valid_lines, cache_lines: [{line, tag, tag_address, valid, words: [...]}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "description": "Optional address to filter cache lines (shows only matching line)"
+          }
+        }
+      },
+      "title": "Get CPU ICache State",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_pgxp_state",
+      "description": "Get PGXP state and settings. PGXP tracks sub-pixel vertex precision through the CPU pipeline to reduce PS1 polygon jitter. Returns: {pgxp_enabled, pgxp_culling, pgxp_texture_correction, pgxp_vertex_cache, pgxp_cpu_mode, pgxp_depth_buffer, pgxp_tolerance, ...}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Get PGXP State",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_games",
+      "description": "List all games in the game library with optional filtering and sorting. Returns: {total_entries, matched_entries, returned_entries, games: [{title, serial, path, region, size, ...}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "description": "Filter by substring match on title, serial, or path"
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": [
+              "title",
+              "serial",
+              "region",
+              "size",
+              "last_played"
+            ],
+            "default": "title",
+            "description": "Sort field"
+          },
+          "max_results": {
+            "type": "integer",
+            "default": 100,
+            "description": "Maximum number of results to return"
+          }
+        }
+      },
+      "title": "List Games",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_game_info",
+      "description": "Get detailed information about a game by serial or path. If neither provided, returns info for the currently loaded game including database entry, cover path, and play time. Returns: {game: {title, serial, path, region, size, ...}, cover_image_path}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serial": {
+            "type": "string",
+            "description": "Game serial (e.g. 'SLUS-01042')"
+          },
+          "path": {
+            "type": "string",
+            "description": "Path to the game disc image"
+          }
+        }
+      },
+      "title": "Get Game Info",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "refresh_game_list",
+      "description": "Rescan game directories and refresh the game list. Returns: {status: 'refreshed', invalidate_cache, total_entries}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "invalidate_cache": {
+            "type": "boolean",
+            "default": false,
+            "description": "Invalidate the cache and rescan all files"
+          }
+        }
+      },
+      "title": "Refresh Game List",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_bios",
+      "description": "List all available BIOS images with region and info. Returns: {bios_directory, count, images: [{filename, description, region, hash, supports_fast_boot, priority}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "List BIOS",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_bios_info",
+      "description": "Get detailed information about a specific BIOS file. Returns: {filename, bios_directory, description, region, hash, supports_fast_boot, region_check, priority, fastboot_patch_type}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "description": "BIOS filename"
+          }
+        },
+        "required": [
+          "filename"
+        ]
+      },
+      "title": "Get BIOS Info",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_save_state_info",
+      "description": "Get extended information about a save state (title, serial, timestamp, screenshot info). Returns: {slot, global, path, title, serial, timestamp, has_screenshot, screenshot_width, screenshot_height, ...}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Save state slot number"
+          },
+          "global": {
+            "type": "boolean",
+            "default": false,
+            "description": "Use global save state instead of per-game"
+          },
+          "serial": {
+            "type": "string",
+            "description": "Game serial (uses current game if omitted)"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "title": "Get Save State Info",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_save_states",
+      "description": "Delete all save states for a game by serial. Returns: {status: 'deleted', serial, deleted_count}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serial": {
+            "type": "string",
+            "description": "Game serial"
+          },
+          "include_resume": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also delete resume save state"
+          }
+        },
+        "required": [
+          "serial"
+        ]
+      },
+      "title": "Delete Save States",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "undo_load_state",
+      "description": "Undo the last state load, restoring the state before loading. Returns: {status: 'undone'}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Undo Load State",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_save_state_screenshot",
+      "description": "Extract the screenshot from a save state and save it as a temporary PNG file. Returns: {slot, global, screenshot_path, width, height}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Save state slot number"
+          },
+          "global": {
+            "type": "boolean",
+            "default": false,
+            "description": "Use global save state"
+          },
+          "serial": {
+            "type": "string",
+            "description": "Game serial (uses current game if omitted)"
+          }
+        },
+        "required": [
+          "slot"
+        ]
+      },
+      "title": "Get Save State Screenshot",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_cheat_details",
+      "description": "Get full details of a cheat code by name (body, author, options). Returns: {name, author, description, body, type, activation, from_database, options?: [{name, value}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Cheat code name"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "title": "Get Cheat Details",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_cheat",
+      "description": "Create a new cheat code for the current game. Returns: {status: 'created', name, path, type, activation}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Cheat name"
+          },
+          "body": {
+            "type": "string",
+            "description": "Cheat code body (GameShark format)"
+          },
+          "type": {
+            "type": "string",
+            "default": "gameshark",
+            "description": "Code type"
+          },
+          "activation": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "end_frame"
+            ],
+            "default": "manual",
+            "description": "When the code is applied"
+          }
+        },
+        "required": [
+          "name",
+          "body"
+        ]
+      },
+      "title": "Create Cheat",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "import_cheats",
+      "description": "Import cheat codes from text in various formats. Returns: {status: 'imported', count, codes: [{name, type, activation}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Cheat code text content"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "duckstation",
+              "pcsx",
+              "libretro",
+              "epsxe"
+            ],
+            "description": "Input format"
+          }
+        },
+        "required": [
+          "content",
+          "format"
+        ]
+      },
+      "title": "Import Cheats",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "export_cheats",
+      "description": "Export all cheats for the current game to a file. Returns: {status: 'exported', path, count}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Output file path"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "title": "Export Cheats",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "validate_cheat",
+      "description": "Check if a cheat code body is syntactically valid (correct format, valid addresses) without saving it. Returns: {valid: bool, error?: string}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "Cheat code body to validate"
+          },
+          "type": {
+            "type": "string",
+            "default": "gameshark",
+            "description": "Code type"
+          },
+          "activation": {
+            "type": "string",
+            "default": "manual",
+            "description": "Activation type"
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "title": "Validate Cheat",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_memory_card_info",
+      "description": "Get memory card information (free blocks, files, save list) for a slot. slot defaults to 0. Returns: {slot, path, valid, free_blocks, total_blocks, file_count, files: [{filename, title, size, num_blocks, deleted}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0,
+            "description": "Memory card slot (0 or 1)"
+          }
+        }
+      },
+      "title": "Get Memory Card Info",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read_memory_card_file",
+      "description": "Read a save file from a PS1 memory card and write it to a temporary file. Returns: {slot, filename, title, size, num_blocks, output_path}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Memory card slot"
+          },
+          "filename": {
+            "type": "string",
+            "description": "Filename on the memory card"
+          }
+        },
+        "required": [
+          "slot",
+          "filename"
+        ]
+      },
+      "title": "Read Memory Card File",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_memory_card_file",
+      "description": "Delete a file from a memory card. Returns: {status: 'deleted', slot, filename, free_blocks}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Memory card slot"
+          },
+          "filename": {
+            "type": "string",
+            "description": "Filename to delete"
+          }
+        },
+        "required": [
+          "slot",
+          "filename"
+        ]
+      },
+      "title": "Delete Memory Card File",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "export_memory_card_save",
+      "description": "Export a save file from a memory card to disk. Returns: {status: 'exported', slot, filename, output_path}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Memory card slot"
+          },
+          "filename": {
+            "type": "string",
+            "description": "Filename on the memory card"
+          },
+          "output_path": {
+            "type": "string",
+            "description": "Output file path"
+          }
+        },
+        "required": [
+          "slot",
+          "filename",
+          "output_path"
+        ]
+      },
+      "title": "Export Memory Card Save",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "import_memory_card_save",
+      "description": "Import a save file into a memory card. Returns: {status: 'imported', slot, input_path, free_blocks}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Memory card slot"
+          },
+          "input_path": {
+            "type": "string",
+            "description": "Input save file path"
+          }
+        },
+        "required": [
+          "slot",
+          "input_path"
+        ]
+      },
+      "title": "Import Memory Card Save",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_shaders",
+      "description": "List all available post-processing shaders. Returns: {count, shaders: [{name, type}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "List Shaders",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_shader_chain",
+      "description": "Get the current post-processing shader chain configuration. Returns: {enabled, stage_count, stages: [{index, shader_name, enabled}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Get Shader Chain",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "add_shader",
+      "description": "Add a shader to the post-processing chain. Returns: {status: 'added', shader_name, index}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shader_name": {
+            "type": "string",
+            "description": "Name of the shader to add"
+          }
+        },
+        "required": [
+          "shader_name"
+        ]
+      },
+      "title": "Add Shader",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "remove_shader",
+      "description": "Remove a shader from the post-processing chain by index. Returns: {status: 'removed', index}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "description": "Stage index to remove"
+          }
+        },
+        "required": [
+          "index"
+        ]
+      },
+      "title": "Remove Shader",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_shader_options",
+      "description": "Get configurable options for a shader stage. Returns: {index, shader_name, option_count, options: [{name, ui_name, type, value, default_value, min_value?, max_value?, step_value?, choices?}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "description": "Stage index"
+          }
+        },
+        "required": [
+          "index"
+        ]
+      },
+      "title": "Get Shader Options",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_shader_option",
+      "description": "Set a shader option value. Returns: {status: 'set', index, option_name, value}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "description": "Stage index"
+          },
+          "option_name": {
+            "type": "string",
+            "description": "Option name"
+          },
+          "value": {
+            "description": "New value (number, boolean, or array)"
+          }
+        },
+        "required": [
+          "index",
+          "option_name",
+          "value"
+        ]
+      },
+      "title": "Set Shader Option",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_hotkeys",
+      "description": "List all available hotkeys. Returns: {hotkeys: [{name, category, display_name}], count}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "Filter by category name"
+          }
+        }
+      },
+      "title": "List Hotkeys",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "trigger_hotkey",
+      "description": "Trigger a hotkey by name (simulates press and release). Returns: {status: 'triggered', name, display_name}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Hotkey name"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "title": "Trigger Hotkey",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_disc_info",
+      "description": "Get disc track information for the current media. Returns: {media_path, disc_region, is_ps1_disc, is_audio_cd, track_count, tracks: [{track_number, mode, start_lba, length, bytes_per_sector, is_data}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Get Disc Info",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_disc_files",
+      "description": "List files and directories on the game disc ISO9660 filesystem. Returns: {path, entries: [{name, is_directory, size, lba, sectors}], count}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "default": "/",
+            "description": "Directory path to list (default: root)"
+          },
+          "recursive": {
+            "type": "boolean",
+            "default": false,
+            "description": "Recursively list subdirectories"
+          }
+        }
+      },
+      "title": "List Disc Files",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read_disc_file",
+      "description": "Read a file from the game disc ISO9660 filesystem and save it to a temporary file. Max file size: 700MB. Returns: {path, size, output_path}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File path on the disc (e.g. '/PSX.EXE', '/DATA/INGS.BIN')"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "title": "Read Disc File",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read_disc_sectors",
+      "description": "Read raw CD-ROM sectors by LBA (2352 bytes each) and save to a temporary file. Max 4096 sectors per call (~9.4MB). Returns: {lba, count, size, output_path}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lba": {
+            "type": "integer",
+            "description": "Starting logical block address"
+          },
+          "count": {
+            "type": "integer",
+            "default": 1,
+            "description": "Number of sectors to read (max 4096)"
+          }
+        },
+        "required": [
+          "lba"
+        ]
+      },
+      "title": "Read Disc Sectors",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read_vram_region",
+      "description": "Read a rectangular region of PS1 VRAM (1024x512, 16-bit) and save to a temporary file. Format: png (visual) or raw (u16 pixels for analysis). Returns: {x, y, width, height, format, output_path}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Left edge (0-1023)"
+          },
+          "y": {
+            "type": "integer",
+            "description": "Top edge (0-511)"
+          },
+          "width": {
+            "type": "integer",
+            "description": "Width in pixels"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Height in pixels"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "png",
+              "raw"
+            ],
+            "default": "png",
+            "description": "Output format: png (RGBA8) or raw (u16 1555 ABGR)"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ]
+      },
+      "title": "Read VRAM Region",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "write_vram_region",
+      "description": "Write raw u16 pixel data from a file into a VRAM region. Returns: {x, y, width, height, status: 'written'}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Left edge (0-1023)"
+          },
+          "y": {
+            "type": "integer",
+            "description": "Top edge (0-511)"
+          },
+          "width": {
+            "type": "integer",
+            "description": "Width in pixels"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Height in pixels"
+          },
+          "input_path": {
+            "type": "string",
+            "description": "Path to raw u16 pixel data file (must be width*height*2 bytes)"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "raw"
+            ],
+            "default": "raw",
+            "description": "Input format (currently only raw supported)"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height",
+          "input_path"
+        ]
+      },
+      "title": "Write VRAM Region",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "snapshot_memory",
+      "description": "Take a snapshot of PS1 RAM for later comparison. Workflow: 1) snapshot_memory, 2) let the game run or perform actions, 3) diff_memory to see what changed. Returns: {address, physical_address, size}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "default": "0x80000000",
+            "description": "Start address (hex string, default: start of RAM)"
+          },
+          "size": {
+            "type": "integer",
+            "description": "Number of bytes to snapshot (default: entire RAM from address)"
+          }
+        }
+      },
+      "title": "Snapshot Memory",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "diff_memory",
+      "description": "Compare current PS1 RAM with the last snapshot from snapshot_memory. Must call snapshot_memory first. Returns: {address, size, changes: [{offset, address, old_value, new_value}], total_changes, truncated} (max 500 changes shown).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Diff Memory",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "find_free_ram",
+      "description": "Scan PS1 RAM for contiguous zero-byte regions, sorted by size descending. Useful for finding free space to inject custom code or data. Returns: {min_size, count, regions: [{address, size}]} (max 50 regions).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "min_size": {
+            "type": "integer",
+            "default": 256,
+            "description": "Minimum contiguous zero bytes to report"
+          },
+          "start": {
+            "type": "string",
+            "default": "0x80010000",
+            "description": "Scan start address (hex string)"
+          },
+          "end": {
+            "type": "string",
+            "description": "Scan end address (hex string, default: end of RAM)"
+          }
+        }
+      },
+      "title": "Find Free RAM",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "breakpoint",
+      "description": "Manage breakpoints and watchpoints. Actions: add (create), remove (delete), list (show all), enable/disable (toggle without removing), clear (remove all). For add/remove/enable/disable: type and address are required. Returns: For add: {address, type}. For list: array of {address, type, enabled, hit_count}. For enable/disable: {success, address, type, enabled}. For clear: {success}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "remove",
+              "list",
+              "enable",
+              "disable",
+              "clear"
+            ],
+            "description": "Action to perform"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "execute",
+              "read",
+              "write"
+            ],
+            "default": "execute",
+            "description": "Breakpoint type (for add/remove/enable/disable)"
+          },
+          "address": {
+            "description": "Address (integer or hex string, for add/remove/enable/disable)"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "title": "Breakpoint",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_hardware_state",
+      "description": "Get hardware subsystem state. subsystem='dma': DMA controller (all 7 channels, DPCR, DICR). subsystem='timers': hardware timers (counter, target, clock source). subsystem='interrupts': interrupt controller (per-IRQ status, mask, active). subsystem='mdec': Motion Decoder (active, decoding, FIFO, current block). subsystem='timing_events': all active timing events (period, interval, next tick). Returns: JSON object with subsystem-specific fields.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subsystem": {
+            "type": "string",
+            "enum": [
+              "dma",
+              "timers",
+              "interrupts",
+              "mdec",
+              "timing_events"
+            ],
+            "description": "Hardware subsystem to query"
+          }
+        },
+        "required": [
+          "subsystem"
+        ]
+      },
+      "title": "Get Hardware State",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "memory_scan",
+      "description": "Iterative memory scanner (cheat search). Workflow: start to find initial matches, refine to narrow down, results to read matches, reset to clear. For one-shot pattern search use search_memory instead. Returns: For start/refine: {status, result_count}. For results: {total_results, offset, count, results: [{address, value, last_value, first_value, value_changed}]}. For reset: {status, result_count: 0}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "refine",
+              "results",
+              "reset"
+            ],
+            "description": "Action to perform"
+          },
+          "value": {
+            "description": "Value to search for (for start/refine)"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "byte",
+              "halfword",
+              "word"
+            ],
+            "default": "word",
+            "description": "Memory access size (for start)"
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "equal",
+              "not_equal",
+              "less_than",
+              "less_equal",
+              "greater_than",
+              "greater_equal",
+              "any",
+              "changed",
+              "decreased",
+              "increased",
+              "less_than_last",
+              "less_equal_last",
+              "greater_than_last",
+              "greater_equal_last",
+              "not_equal_last",
+              "equal_last"
+            ],
+            "description": "Comparison operator (for start/refine)"
+          },
+          "signed": {
+            "type": "boolean",
+            "default": false,
+            "description": "Treat values as signed (for start)"
+          },
+          "start": {
+            "type": "string",
+            "description": "Start address hex (for start)"
+          },
+          "end": {
+            "type": "string",
+            "description": "End address hex (for start)"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "description": "Result offset (for results)"
+          },
+          "count": {
+            "type": "integer",
+            "default": 100,
+            "description": "Number of results (for results)"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "title": "Memory Scan",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "memory_watch",
+      "description": "Manage memory address watches. Actions: add (create watch), remove (delete watch by address), list (show all watches with current values). Returns: For add: {status, address, size, freeze, total_watches}. For remove: {status, address, total_watches}. For list: {count, watches: [{description, address, value, size, is_signed, freeze, changed}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "remove",
+              "list"
+            ],
+            "description": "Action to perform"
+          },
+          "address": {
+            "description": "Memory address (for add/remove)"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "byte",
+              "halfword",
+              "word"
+            ],
+            "default": "word",
+            "description": "Access size (for add)"
+          },
+          "description": {
+            "type": "string",
+            "description": "Watch description (for add)"
+          },
+          "signed": {
+            "type": "boolean",
+            "default": false,
+            "description": "Treat as signed (for add)"
+          },
+          "freeze": {
+            "type": "boolean",
+            "default": false,
+            "description": "Freeze value (for add)"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "title": "Memory Watch",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "vram_watch",
+      "description": "Manage VRAM write watchpoints. Actions: add (set watchpoint on VRAM region), remove (delete by ID), list (show all), last_hit (get PC and coords of last hit). Returns: For add: {id, x, y, width, height}. For remove: {status, id}. For list: {watches: [{id, x, y, width, height}]}. For last_hit: {pc, x, y, width, height, regs: {...}, stack: [...]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "remove",
+              "list",
+              "last_hit"
+            ],
+            "description": "Action to perform"
+          },
+          "x": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1023,
+            "description": "Left edge (for add)"
+          },
+          "y": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 511,
+            "description": "Top edge (for add)"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024,
+            "description": "Width (for add)"
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 512,
+            "description": "Height (for add)"
+          },
+          "id": {
+            "type": "integer",
+            "description": "Watchpoint ID (for remove)"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "title": "VRAM Watch",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "capture",
+      "description": "Control video/audio capture recording. Actions: start (begin recording), stop (end recording), status (check if capturing). Returns: For start: {status, path, capturing_audio, capturing_video}. For stop: {status}. For status: {active, path?, video_width?, video_height?, video_fps?, elapsed_time_seconds?}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "stop",
+              "status"
+            ],
+            "description": "Action to perform"
+          },
+          "path": {
+            "type": "string",
+            "description": "Output file path (for start, optional)"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "title": "Capture",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "trace",
+      "description": "Control CPU instruction trace logging. Actions: start (begin logging), stop (end logging), status (check if tracing). Warning: generates massive output. Returns: {success?, tracing: bool}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "stop",
+              "status"
+            ],
+            "description": "Action to perform"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "title": "Trace",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "gpu_dump",
+      "description": "Control GPU command dump recording. Actions: start (begin recording), stop (end recording). Returns: {success, num_frames?}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "stop"
+            ],
+            "description": "Action to perform"
+          },
+          "path": {
+            "type": "string",
+            "description": "Output file path (for start, optional)"
+          },
+          "num_frames": {
+            "type": "integer",
+            "default": 1,
+            "description": "Frames to capture (for start)"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "title": "GPU Dump",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "disc_control",
+      "description": "Manage disc operations. Actions: insert (load disc image by path), eject (remove current disc), switch (change disc by index or direction for multi-disc games), list (show all discs in playlist). Returns: For insert: {status, path}. For eject: {status}. For switch: {status, index/direction}. For list: {has_playlist, count?, current_index?, discs?: [{index, title, current}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "insert",
+              "eject",
+              "switch",
+              "list"
+            ],
+            "description": "Action to perform"
+          },
+          "path": {
+            "type": "string",
+            "description": "Disc image path (for insert)"
+          },
+          "index": {
+            "type": "integer",
+            "description": "Disc index 0-based (for switch)"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "next",
+              "previous"
+            ],
+            "description": "Switch direction (for switch)"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "title": "Disc Control",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "wait_for_pause",
+      "description": "Check if the system is paused. Returns current state immediately. Use this after step_over, step_out, or continue to check if the system has stopped (hit a breakpoint/watchpoint). Poll this repeatedly until status is 'paused'. Returns: {status: 'paused'|'running', pc?} where pc is included when paused.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "title": "Wait For Pause",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

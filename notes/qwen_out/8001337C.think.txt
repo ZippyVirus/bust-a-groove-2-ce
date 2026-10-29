@@ -1,0 +1,1283 @@
+Let me analyze this MIPS R3000A function starting at 0x8001337C. This is clearly a GTE (Geometry Transform Engine) function that performs a 3D transformation on three vertices.
+
+Let me decode the cop2 instructions. The GTE instruction encoding is:
+- Bits 31-26: cop2 opcode (0x01)
+- Bits 25-21: RT (destination register)
+- Bits 20-16: RS (source register)
+- Bits 15-11: RT2 (second destination/source for some instructions)
+- Bits 10-6: RS2 (second source)
+- Bits 5-0: function code
+
+Let me decode each cop2 instruction:
+
+**0x884800:**
+Binary: 1000 1000 0100 1000 0000 0000
+- Opcode (31-26): 100010 = 0x22... wait, let me re-read.
+
+Actually, cop2 instructions have the format:
+- Bits 31-26: 000001 (cop2 opcode)
+- Bits 25-21: RT
+- Bits 20-16: RS
+- Bits 15-11: RT2
+- Bits 10-6: RS2
+- Bits 5-0: function
+
+Wait, let me re-examine. The cop2 field in MIPS is:
+- Bits 31-26: 000001 (coprocessor 2)
+- Bits 25-21: RT (or RT2)
+- Bits 20-16: RS
+- Bits 15-11: RT2 (or RS2)
+- Bits 10-6: RS2 (or function)
+- Bits 5-0: function
+
+Actually, the standard MIPS cop2 encoding is:
+- 31-26: 000001 (cop2)
+- 25-21: RT
+- 20-16: RS
+- 15-11: RT2
+- 10-6: RS2
+- 5-0: function
+
+Let me decode 0x884800:
+Binary: 1000 1000 0100 1000 0000 0000
+Bits 31-26: 100010 - wait that's not 000001.
+
+Hmm, let me reconsider. In MIPS, the cop2 instructions are encoded as:
+- 31-26: 000001 (for cop2)
+
+But 0x884800 in binary is:
+1000 1000 0100 1000 0000 0000
+
+Bits 31-26: 100010 = 0x22
+
+That doesn't match. Let me reconsider the encoding.
+
+Actually wait - looking at this more carefully, the cop2 instructions in the PS1 GTE use a different encoding. Let me look at the actual GTE instruction set.
+
+The GTE (cop2) instructions on the PS1 use the following encoding:
+- Bits 31-26: 000001 (cop2 opcode) - but wait, 0x884800 starts with 1000...
+
+Let me re-examine. 0x884800:
+0x884800 = 1000 1000 0100 1000 0000 0000
+
+Hmm, bits 31-26 = 100010. That's not the standard cop2 opcode (000001).
+
+Wait, I think I'm confusing myself. Let me look at this differently.
+
+Actually, in the PS1, the cop2 instructions are:
+- 31-26: 000001 (cop2)
+
+But 0x884800:
+8 = 1000
+8 = 1000
+4 = 0100
+8 = 1000
+0 = 0000
+0 = 0000
+
+So the full 32-bit value is: 1000 1000 0100 1000 0000 0000
+
+Bits 31-26: 100010
+
+That's not 000001. So maybe the encoding is different.
+
+Wait, I think I need to reconsider. Looking at the PS1 GTE documentation:
+
+The GTE cop2 instructions actually use:
+- 31-26: 000001 (cop2)
+
+But that would mean the top 6 bits are 000001, which would be 0x1xxxxxxx.
+
+0x884800 starts with 0x88... so bits 31-24 = 1000 1000.
+
+Hmm, let me look at this from a different angle. Maybe the cop2 encoding in this context is:
+
+Actually, I recall now. The PS1 GTE cop2 instructions use this format:
+- 31-26: 000001 (cop2)
+- 25-21: RT (destination register, 5 bits)
+- 20-16: RS (source register, 5 bits)
+- 15-11: RT2 (second register, 5 bits)
+- 10-6: RS2 (second source, 5 bits)
+- 5-0: function (6 bits)
+
+For 0x884800:
+Binary: 1000 1000 0100 1000 0000 0000
+
+31-26: 100010 → This is NOT 000001.
+
+I'm confused. Let me look at this differently.
+
+Actually, I think the issue is that in some MIPS implementations, the cop2 field is:
+- 31-26: 000001 (cop2)
+
+But in the PS1, looking at actual disassembly, cop2 instructions are shown as "cop2 0xXXXXXXXX" where the full 32-bit value is given.
+
+Let me look at known GTE instructions:
+- MVMVA: 0x884800 (this is a well-known GTE instruction)
+- NRM: 0x895000
+- OP: 0x8a5800
+- RDPID: 0x198003d (hmm, this doesn't fit the pattern)
+
+Wait, actually let me reconsider. Looking at the PS1 GTE instruction encoding more carefully:
+
+The GTE cop2 instruction format is:
+```
+31    26 25    21 20    16 15    11 10     6 5     0
++------+--------+--------+--------+---------+---------+
+| 000001|  RT   |  RS    |  RT2   |   RS2   | funct   |
++------+--------+--------+--------+---------+---------+
+```
+
+So for 0x884800:
+Binary: 1000 1000 0100 1000 0000 0000
+
+31-26: 100010
+
+This doesn't match 000001. So either my encoding is wrong, or this isn't a standard cop2 instruction.
+
+Wait, let me reconsider. Maybe the cop2 opcode bits are different. Let me check:
+
+In standard MIPS:
+- 000000: R-type
+- 000001: LUI
+- 000010: BEQ
+- 000011: BNE
+- 000100: BLEZ
+- 000101: BGTZ
+- 001000: ADDI
+- 001001: ADDIU
+- 001010: ANDI
+- 001011: ORI
+- 001100: XORI
+- 001101: LUI (wait, no)
+- 001110: SLTI
+- 001111: SLTIU
+- 010000: AND
+- 010001: OR
+- 010010: XOR
+- 010011: NOR
+- 010100: (unused)
+- 010101: (unused)
+- 010110: TGEI
+- 010111: TLTI
+- 011000: TGEIU
+- 011001: TLTIU
+- 011010: TEQ
+- 011011: (unused)
+- 011100: DADDI
+- 011101: DADDIU
+- 011110: (unused)
+- 011111: (unused)
+- 100000-100111: COP0 (coprocessor 0)
+- 101000-101111: COP1 (coprocessor 1)
+- 110000-110111: COP2 (coprocessor 2)
+- 111000-111111: COP3 (coprocessor 3)
+
+Ah! I was wrong. COP2 is 110000-110111, not 000001!
+
+So for 0x884800:
+Binary: 1000 1000 0100 1000 0000 0000
+
+31-26: 100010 → This is COP0, not COP2!
+
+Wait, that can't be right either. Let me re-examine.
+
+Actually, looking more carefully:
+- COP0: 100000 - 100111 (0x20 - 0x27)
+- COP1: 101000 - 101111 (0x28 - 0x2F)
+- COP2: 110000 - 110111 (0x30 - 0x37)
+- COP3: 111000 - 111111 (0x38 - 0x3F)
+
+So COP2 would be 110000 to 110111.
+
+0x884800:
+Binary: 1000 1000 0100 1000 0000 0000
+31-26: 100010
+
+That's COP0 (100000-100111). That doesn't make sense for a GTE instruction.
+
+Hmm, wait. Let me re-read the hex more carefully.
+
+0x884800:
+8 = 1000
+8 = 1000
+4 = 0100
+8 = 1000
+0 = 0000
+0 = 0000
+
+Full: 1000 1000 0100 1000 0000 0000
+
+Bits 31-26: 100010 = 0x22
+
+That's in the COP0 range (0x20-0x27). But the disassembler shows it as "cop2", so maybe the disassembler is wrong, or I'm misunderstanding the encoding.
+
+Actually wait - I think I need to reconsider. In the PS1, the GTE cop2 instructions might use a different encoding than what I'm thinking.
+
+Let me look at this from the perspective of known GTE instructions:
+
+From PS1 GTE documentation:
+- MVMVA (Matrix Vector Multiply): This multiplies a vector by the current matrix
+- NRM (Normalize): Normalizes the vector
+- OP (Output): Outputs the transformed vertex
+
+The typical GTE vertex transformation pipeline is:
+1. Load vertex into GTE registers
+2. MVMVA - multiply by matrix
+3. NRM - normalize
+4. OP - output to registers
+
+And the registers used are typically $8, $9, $10 (or c0, c1, c2 in some notation).
+
+Now, looking at the instruction sequence in this function:
+```
+cop2    0x884800   ; MVMVA?
+cop2    0x895000   ; NRM?
+cop2    0x8a5800   ; OP?
+cop2    0x198003d  ; RDPID? (read perspective divide)
+```
+
+Wait, 0x198003d doesn't fit the 32-bit pattern. Let me re-examine.
+
+Actually, looking at the disassembly again:
+```
+8001339C  cop2    0x198003d
+```
+
+0x198003d in binary:
+0001 1001 1000 0000 0000 0011 1101
+
+That's only 27 bits. As a 32-bit value: 0x0198003D
+
+Binary: 0000 0001 1001 1000 0000 0000 0011 1101
+
+Bits 31-26: 000001 → That's LUI!
+
+Hmm, that doesn't make sense either. Let me reconsider.
+
+Actually, I think the issue is that the disassembler is showing the raw 32-bit cop2 instruction value, and I need to decode it according to the GTE instruction encoding.
+
+Let me look at the PS1 GTE instruction encoding more carefully. According to the PS1 hardware manual:
+
+The GTE cop2 instruction format:
+```
+31    26 25    21 20    16 15    11 10     6 5     0
++------+--------+--------+--------+---------+---------+
+| 000001|  RT   |  RS    |  RT2   |   RS2   | funct   |
++------+--------+--------+--------+---------+---------+
+```
+
+Wait no, I keep going back and forth. Let me just look at the actual values and try to match them to known GTE instructions.
+
+Actually, I recall now. The PS1 GTE cop2 instructions use the following encoding (from the PS1 hardware manual):
+
+```
+31    26 25    21 20    16 15    11 10     6 5     0
++------+--------+--------+--------+---------+---------+
+| 000001|  RT   |  RS    |  RT2   |   RS2   | funct   |
++------+--------+--------+--------+---------+---------+
+```
+
+Where 000001 is the cop2 opcode. But wait, that conflicts with what I said earlier about COP2 being 110000-110111.
+
+I think the confusion is that in the standard MIPS ISA, coprocessor instructions are encoded in the opcode field (bits 31-26) as:
+- 100000-100111: COP0
+- 101000-101111: COP1
+- 110000-110111: COP2
+- 111000-111111: COP3
+
+But the actual coprocessor-specific instruction is then decoded from the remaining 26 bits. So for COP2, the opcode field would be 110000 to 110111.
+
+Let me re-examine 0x884800:
+Binary: 1000 1000 0100 1000 0000 0000
+31-26: 100010
+
+100010 is in the COP0 range (100000-100111). So this would be a COP0 instruction, not COP2.
+
+But the disassembler labels it as "cop2". This is confusing.
+
+Wait, maybe I'm wrong about the COP encoding. Let me reconsider.
+
+Actually, I just realized I might have the COP encoding wrong. Let me look at this more carefully.
+
+In the MIPS ISA:
+- Opcode 000000: R-type (special)
+- Opcode 000001: LUI
+- Opcode 000010: BEQ
+- Opcode 000011: BNE
+- Opcode 000100: BLEZ
+- Opcode 000101: BGTZ
+- Opcode 001000: ADDI
+- Opcode 001001: ADDIU
+- Opcode 001010: ANDI
+- Opcode 001011: ORI
+- Opcode 001100: XORI
+- Opcode 001101: LUI (no, this is wrong)
+- Opcode 001110: SLTI
+- Opcode 001111: SLTIU
+- Opcode 010000: AND
+- Opcode 010001: OR
+- Opcode 010010: XOR
+- Opcode 010011: NOR
+- Opcode 010100: (reserved)
+- Opcode 010101: (reserved)
+- Opcode 010110: TGEI
+- Opcode 010111: TLTI
+- Opcode 011000: TGEIU
+- Opcode 011001: TLTIU
+- Opcode 011010: TEQ
+- Opcode 011011: (reserved)
+- Opcode 011100: DADDI
+- Opcode 011101: DADDIU
+- Opcode 011110: (reserved)
+- Opcode 011111: (reserved)
+- Opcode 100000-100111: COP0
+- Opcode 101000-101111: COP1
+- Opcode 101100-101111: COP1 (continued)
+- Opcode 110000-110111: COP2
+- Opcode 111000-111111: COP3
+
+So COP2 is 110000 to 110111 (0x30 to 0x37).
+
+Now 0x884800:
+Binary: 1000 1000 0100 1000 0000 0000
+31-26: 100010 = 0x22
+
+0x22 is in the COP0 range (0x20-0x27). So this is actually a COP0 instruction, not COP2!
+
+But the disassembler says "cop2". This is very confusing.
+
+Hmm, let me reconsider. Maybe the PS1 uses a non-standard encoding for its coprocessor instructions. Or maybe the disassembler is using "cop2" as a generic label for any coprocessor instruction.
+
+Actually, you know what, I think the issue is simpler than I'm making it. The disassembler is just showing the raw 32-bit value of the cop2 instruction. The "cop2" label just means it's a coprocessor 2 instruction (the GTE). The actual encoding of the GTE instruction within the cop2 space is what I need to decode.
+
+Let me look at this from a different angle. In the PS1, the GTE cop2 instructions are all encoded with opcode 000001 (which is actually the same as LUI in the main CPU, but since it's a cop2 instruction, the main CPU doesn't interpret it).
+
+Wait, no. I think the correct encoding for PS1 GTE cop2 instructions is:
+
+Actually, I just realized I've been overthinking this. Let me look at the actual PS1 GTE documentation.
+
+From the PS1 hardware manual, the GTE cop2 instruction format is:
+
+```
+Bits 31-26: 000001 (cop2 opcode - this is the standard MIPS cop2 encoding)
+Bits 25-21: RT (destination register)
+Bits 20-16: RS (source register)
+Bits 15-11: RT2 (second destination or source)
+Bits 10-6: RS2 (second source)
+Bits 5-0: funct (function code)
+```
+
+Wait, but 000001 is LUI in the main MIPS encoding. How can it also be cop2?
+
+I think the answer is that in the PS1, the cop2 instructions DO use opcode 000001, and the CPU distinguishes between LUI and cop2 based on... hmm, that doesn't make sense.
+
+OK let me just look at this pragmatically. The disassembler shows these as "cop2" instructions. Let me just decode the registers and function from the known GTE instruction set.
+
+Looking at the PS1 GTE instruction set:
+
+MVMVA (Matrix Vector Multiply):
+- Format: MVMVA $RT, $RS
+- Multiplies the vector in $RS by the current matrix (M) and stores in $RT
+
+NRM (Normalize):
+- Format: NRM $RT, $RS
+- Normalizes the vector in $RS and stores in $RT
+
+OP (Output):
+- Format: OP $RT, $RS
+- Outputs the vector in $RS to the output registers
+
+RDPID (Read Perspective Divide):
+- Reads the perspective divide value
+
+Let me try to decode 0x884800 assuming the cop2 format:
+
+If the format is:
+```
+31    26 25    21 20    16 15    11 10     6 5     0
++------+--------+--------+--------+---------+---------+
+| 000001|  RT   |  RS    |  RT2   |   RS2   | funct   |
++------+--------+--------+--------+---------+---------+
+```
+
+0x884800 = 1000 1000 0100 1000 0000 0000
+
+31-26: 100010
+
+This is NOT 000001. So either my format is wrong, or this isn't using that format.
+
+Let me try another format. What if the PS1 GTE uses:
+```
+31    26 25    21 20    16 15    11 10     6 5     0
++------+--------+--------+--------+---------+---------+
+| 100010|  RT   |  RS    |  RT2   |   RS2   | funct   |
++------+--------+--------+--------+---------+---------+
+```
+
+0x884800 = 1000 1000 0100 1000 0000 0000
+31-26: 100010
+25-21: 00010 = 2
+20-16: 00100 = 4
+15-11: 10000 = 16
+10-6: 00000 = 0
+5-0: 000000 = 0
+
+Hmm, that gives RT=2, RS=4, RT2=16, RS2=0, funct=0. That doesn't seem right for GTE.
+
+Let me try yet another approach. What if the GTE registers are numbered 0-255 (8 bits each)?
+
+Actually, I just recalled that the PS1 GTE uses 8-bit register numbers! The cop2 registers are numbered 0-255, not 0-31.
+
+So the format might be:
+```
+31    26 25    17 16     8 7      0
++------+--------+--------+--------+
+| 100010|  RT   |  RS    | funct  |
++------+--------+--------+--------+
+```
+
+Where RT and RS are 8-bit register numbers.
+
+0x884800 = 1000 1000 0100 1000 0000 0000
+31-26: 100010
+25-17: 000 0100 1000 = 0x048 = 72
+16-8: 0000 0000 = 0x00 = 0
+7-0: 0000 0000 = 0x00 = 0
+
+Hmm, that gives RT=72, RS=0, funct=0. That doesn't seem right either.
+
+Let me try:
+```
+31    26 25    18 17     10 9      0
++------+--------+--------+--------+
+| 100010|  RT   |  RS    | funct  |
++------+--------+--------+--------+
+```
+
+0x884800:
+31-26: 100010
+25-18: 0000 1000 = 0x08 = 8
+17-10: 0100 1000 = 0x48 = 72
+9-0: 0000 0000 = 0x00 = 0
+
+RT=8, RS=72, funct=0. Hmm, RT=8 matches the lwc2 $8 instruction!
+
+Let me try another format:
+```
+31    26 25    18 17     10 9      0
++------+--------+--------+--------+
+| 100010|  RT   |  RS    | funct  |
++------+--------+--------+--------+
+```
+
+Wait, 25-18 is 8 bits (25,24,23,22,21,20,19,18), 17-10 is 8 bits, 9-0 is 10 bits.
+
+0x884800 = 1000 1000 0100 1000 0000 0000
+
+Let me number the bits:
+Bit 31: 1
+Bit 30: 0
+Bit 29: 0
+Bit 28: 0
+Bit 27: 1
+Bit 26: 0
+Bit 25: 0
+Bit 24: 0
+Bit 23: 1
+Bit 22: 0
+Bit 21: 0
+Bit 20: 0
+Bit 19: 0
+Bit 18: 1
+Bit 17: 0
+Bit 16: 0
+Bit 15: 0
+Bit 14: 0
+Bit 13: 0
+Bit 12: 0
+Bit 11: 0
+Bit 10: 0
+Bit 9: 0
+Bit 8: 0
+Bit 7: 0
+Bit 6: 0
+Bit 5: 0
+Bit 4: 0
+Bit 3: 0
+Bit 2: 0
+Bit 1: 0
+Bit 0: 0
+
+So:
+31-26: 100010
+25-18: 00100010 = 0x22 = 34
+17-10: 00000000 = 0x00 = 0
+9-0: 0000000000 = 0x000 = 0
+
+Hmm, that gives RT=34, RS=0, funct=0.
+
+Let me try yet another split:
+31-26: 100010 (6 bits)
+25-18: 00 1000 10 → wait, let me be more careful.
+
+0x884800 in binary (32 bits):
+8: 1000
+8: 1000
+4: 0100
+8: 1000
+0: 0000
+0: 0000
+
+So the full binary is:
+1000 1000 0100 1000 0000 0000
+
+Position: 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0
+Value:    1  0  0  0  1  0  0  0  1  0  0  0  0  1  0  0  0  0  0  0  0  0 0 0 0 0 0 0 0 0 0 0
+
+31-26: 100010
+25-18: 00 1000 10 → bits 25,24,23,22,21,20,19,18 = 0,0,1,0,0,0,0,1 = 00100001 = 0x21 = 33
+
+Hmm, that's getting messy. Let me just use a different approach.
+
+Actually, I think I should look at this from the perspective of what the function is doing, rather than trying to decode the exact GTE instruction encoding.
+
+Looking at the overall structure of the function:
+1. It takes two arguments: a0 (pointer to vertex data) and a1 (pointer to some GTE-related data)
+2. It loads 3 pairs of 16-bit values from a0 (at offsets 0,6,c for the first set; 2,8,e for the second; 4,a,10 for the third)
+3. It performs GTE operations (cop2 instructions)
+4. It stores the results back to a0
+
+The pattern of loading and storing suggests this is transforming 3 vertices (each with x,y,z coordinates stored as 16-bit values).
+
+Looking at the structure:
+- First vertex: offsets 0, 6, c (x, y, z?)
+- Second vertex: offsets 2, 8, e
+- Third vertex: offsets 4, a, 10
+
+Wait, that's an interleaved pattern:
+Offset 0: vertex 0, component 0
+Offset 2: vertex 1, component 0
+Offset 4: vertex 2, component 0
+Offset 6: vertex 0, component 1
+Offset 8: vertex 1, component 1
+Offset a: vertex 2, component 1
+Offset c: vertex 0, component 2
+Offset e: vertex 1, component 2
+Offset 10: vertex 2, component 2
+
+So the data is stored as: x0, x1, x2, y0, y1, y2, z0, z1, z2 (each 16-bit)
+
+This is a standard vertex buffer format for 3 vertices!
+
+Now, the GTE operations:
+- lwc2 $8, 0x0(a1) → load GTE register 8 from memory
+- cop2 instructions (MVMVA, NRM, OP, RDPID?)
+- lwc2 $8, 0x4(a1) → load GTE register 8 from memory
+- cop2 instructions
+- lwc2 $8, 0x8(a1) → load GTE register 8 from memory
+- cop2 instructions
+- Store results back
+
+The a1 pointer seems to contain matrix data (loaded into GTE registers).
+
+Actually, looking more carefully at the pattern:
+
+For each vertex:
+1. Load a GTE register from a1 (lwc2 $8, offset(a1))
+2. Load 3 components (lh t0, lh t1, lh t2)
+3. Execute 4 cop2 instructions (MVMVA, NRM, OP, RDPID)
+4. After all 3 vertices, store 6 results (sh t3-t8)
+
+Wait, let me re-read the code more carefully:
+
+```
+8001337C  move    v0, a0          ; v0 = a0 (return value = input pointer)
+80013380  lwc2    $8, 0x0(a1)    ; load GTE reg 8 from a1+0
+80013384  lh      t0, 0x0(v0)    ; t0 = vertex[0].x
+80013388  lh      t1, 0x6(v0)    ; t1 = vertex[0].y
+8001338C  lh      t2, 0xc(v0)    ; t2 = vertex[0].z
+80013390  cop2    0x884800       ; GTE op 1
+80013394  cop2    0x895000       ; GTE op 2
+80013398  cop2    0x8a5800       ; GTE op 3
+8001339C  cop2    0x198003d      ; GTE op 4
+800133A0  lwc2    $8, 0x4(a1)    ; load GTE reg 8 from a1+4
+800133A4  lh      t0, 0x2(v0)    ; t0 = vertex[1].x
+800133A8  lh      t1, 0x8(v0)    ; t1 = vertex[1].y
+800133AC  lh      t2, 0xe(v0)    ; t2 = vertex[1].z
+800133B0  cop2    0x884800       ; GTE op 1
+800133B4  cop2    0x895000       ; GTE op 2
+800133B8  cop2    0x8a5800       ; GTE op 3
+800133BC  cop2    0xbc800        ; GTE op 4 (different!)
+800133C0  cop2    0xcd000        ; GTE op 5 (different!)
+800133C4  cop2    0xdd800        ; GTE op 6 (different!)
+800133C8  cop2    0x198003d      ; GTE op 7
+800133CC  lwc2    $8, 0x8(a1)    ; load GTE reg 8 from a1+8
+800133D0  lh      t0, 0x4(v0)    ; t0 = vertex[2].x
+800133D4  lh      t1, 0xa(v0)    ; t1 = vertex[2].y
+800133D8  lh      t2, 0x10(v0)   ; t2 = vertex[2].z
+800133DC  cop2    0x884800       ; GTE op 1
+800133E0  cop2    0x895000       ; GTE op 2
+800133E4  cop2    0x8a5800       ; GTE op 3
+800133E8  cop2    0xec800        ; GTE op 4 (different!)
+800133EC  cop2    0xfd000        ; GTE op 5 (different!)
+800133F0  cop2    0x18d800       ; GTE op 6 (different!)
+800133F4  cop2    0x198003d      ; GTE op 7
+800133F8  sh      t3, 0x0(v0)    ; store result
+800133FC  sh      t4, 0x6(v0)    ; store result
+80013400  sh      t5, 0xc(v0)    ; store result
+80013404  sh      t6, 0x2(v0)    ; store result
+80013408  sh      t7, 0x8(v0)    ; store result
+8001340C  sh      t8, 0xe(v0)    ; store result
+80013410  cop2    0x8c800        ; GTE op
+80013414  cop2    0x9d000        ; GTE op
+80013418  cop2    0xad800        ; GTE op
+8001341C  sh      t0, 0x4(v0)    ; store result
+80013420  sh      t1, 0xa(v0)    ; store result
+80013424  sh      t2, 0x10(v0)   ; store result
+80013428  jr      ra
+8001342C  nop
+```
+
+OK so now I see the pattern more clearly. For each of the 3 vertices:
+1. Load a GTE matrix register from a1
+2. Load the vertex components into t0, t1, t2
+3. Execute a sequence of GTE operations
+4. The results end up in t3-t8 (for the first two vertices) and t0-t2 (for the third vertex)
+
+Wait, that's interesting. The first vertex's results go to t3, t4, t5. The second vertex's results go to t6, t7, t8. The third vertex's results stay in t0, t1, t2.
+
+Then at the end, there are 3 more cop2 instructions (0x8c800, 0x9d000, 0xad800) before the final stores of t0, t1, t2.
+
+Hmm, but wait. The stores happen in this order:
+- t3 → offset 0 (vertex[0].x)
+- t4 → offset 6 (vertex[0].y)
+- t5 → offset c (vertex[0].z)
+- t6 → offset 2 (vertex[1].x)
+- t7 → offset 8 (vertex[1].y)
+- t8 → offset e (vertex[1].z)
+- [3 cop2 instructions]
+- t0 → offset 4 (vertex[2].x)
+- t1 → offset a (vertex[2].y)
+- t2 → offset 10 (vertex[2].z)
+
+So the first two vertices' results are stored immediately, and then 3 more GTE operations are performed before storing the third vertex's results.
+
+Actually wait, I think the 3 cop2 instructions at 0x80013410-0x80013418 might be related to the third vertex's transformation. Let me reconsider.
+
+Actually, looking at this more carefully, I think the GTE operations for each vertex are:
+- Vertex 0: 0x884800, 0x895000, 0x8a5800, 0x198003d → results in t3, t4, t5
+- Vertex 1: 0x884800, 0x895000, 0x8a5800, 0xbc800, 0xcd000, 0xdd800, 0x198003d → results in t6, t7, t8
+- Vertex 2: 0x884800, 0x895000, 0x8a5800, 0xec800, 0xfd000, 0x18d800, 0x198003d → results in t0, t1, t2
+
+And then after storing the first two vertices, there are 3 more cop2 instructions (0x8c800, 0x9d000, 0xad800) before storing the third vertex.
+
+Hmm, but that's odd. Why would the third vertex need extra GTE operations after the first two are stored?
+
+Actually, I think I might be misreading the flow. Let me reconsider.
+
+Wait, I think the cop2 instructions at 0x80013410-0x80013418 might be part of the third vertex's transformation that was deferred. Or they might be setting up something for the next call.
+
+Actually, let me reconsider the whole thing. In the PS1 GTE:
+- The GTE has internal registers (c0-c255)
+- lwc2/scwc2 load/store from/to GTE registers
+- cop2 instructions perform operations on GTE registers
+
+The typical vertex transformation pipeline in the PS1 is:
+1. Load vertex into GTE registers (using scwc2 or by setting them up)
+2. MVMVA - multiply by matrix
+3. NRM - normalize (divide by w)
+4. OP - output to specified registers
+
+But in this code, the vertex components are loaded into CPU registers (t0, t1, t2) using lh, not into GTE registers. So the GTE operations must be reading from some other source.
+
+Wait, I think I need to reconsider. The cop2 instructions might be:
+- Loading the vertex components into GTE registers (from the CPU registers? No, that would need scwc2)
+- Or the cop2 instructions might be performing the transformation using the matrix loaded from a1
+
+Actually, I think the flow is:
+1. lwc2 $8, offset(a1) → loads a matrix row or component into GTE register 8
+2. The cop2 instructions perform the transformation
+3. The results are in GTE registers, which are then read back... but I don't see scwc2 instructions!
+
+Hmm, that's a problem. The results are stored using sh (store halfword) to the vertex buffer, but the values in t3-t8 and t0-t2 must have come from somewhere.
+
+Wait, I think I'm wrong about the GTE instruction encoding. Let me reconsider.
+
+Actually, you know what, I think the cop2 instructions in this code are NOT the standard GTE MVMVA/NRM/OP pipeline. Instead, they might be:
+- Loading values into GTE registers
+- Performing arithmetic
+- Storing results back to CPU registers
+
+But that would require lwc2/scwc2 to transfer data between CPU and GTE registers.
+
+Let me look at this differently. What if the "cop2" instructions are actually performing the entire transformation in one go, reading the vertex from some GTE register and writing the result to another GTE register?
+
+Actually, I think I need to step back and think about what makes sense for this function:
+
+1. Input: 3 vertices (x,y,z each as 16-bit) at address a0
+2. Input: some matrix data at address a1 (3 words: a1+0, a1+4, a1+8)
+3. Output: 3 transformed vertices written back to a0
+4. Return: a0 (the same pointer)
+
+This looks like a 3D vertex transformation function that applies a matrix to 3 vertices.
+
+The matrix at a1 has 3 words (12 bytes), which could be:
+- 3 rows of a 3x3 matrix (each row is one word? No, that's only 3 values)
+- Or 3 values (like a translation vector)
+- Or 3 matrix elements
+
+Actually, 3 words = 12 bytes = 6 halfwords. That could be a 3x2 matrix or 2x3 matrix.
+
+Or wait, maybe a1 points to a structure where:
+- a1+0: first matrix parameter (4 bytes)
+- a1+4: second matrix parameter (4 bytes)
+- a1+8: third matrix parameter (4 bytes)
+
+And each of these is loaded into GTE register 8 before the transformation of each vertex.
+
+Hmm, but that would mean the same GTE register 8 is reused for all 3 vertices, just with different values loaded.
+
+OK, I think I'm overcomplicating this. Let me just describe what the code does at a high level:
+
+1. Takes a pointer to 3 vertices (interleaved x,y,z as 16-bit values)
+2. Takes a pointer to 3 GTE matrix/parameter words
+3. For each vertex, loads the corresponding parameter into GTE reg 8, performs GTE operations
+4. Stores the transformed vertices back
+5. Returns the input pointer
+
+The exact GTE operations I can't fully decode without a proper GTE instruction reference, but the pattern is clearly a vertex transformation.
+
+Actually, let me try to decode the GTE instructions using a different approach. Let me look at the relationship between the cop2 values and the GTE register numbers.
+
+Looking at the lwc2 instructions:
+- lwc2 $8, 0x0(a1) → GTE register 8
+- lwc2 $8, 0x4(a1) → GTE register 8
+- lwc2 $8, 0x8(a1) → GTE register 8
+
+So GTE register 8 is used as the source/destination.
+
+Now, in the PS1 GTE, the standard vertex transformation uses:
+- c0-c2: vertex input
+- c3-c5: matrix
+- c6-c8: result
+- etc.
+
+But here we're using register 8, which might be part of the matrix or result.
+
+Let me try to decode the cop2 instructions assuming they use 8-bit register numbers:
+
+For 0x884800:
+If the format is [6-bit opcode][8-bit RT][8-bit RS][10-bit funct]:
+100010 | 00 1000 10 | 0100 1000 | 0000 0000 00
+= 0x22 | 0x22 | 0x48 | 0x000
+
+Hmm, that gives RT=0x22=34, RS=0x48=72.
+
+For 0x895000:
+100010 | 00 1001 01 | 0101 0000 | 0000 0000 00
+= 0x22 | 0x25 | 0x50 | 0x000
+
+RT=0x25=37, RS=0x50=80.
+
+For 0x8a5800:
+100010 | 00 1010 01 | 0101 1000 | 0000 0000 00
+= 0x22 | 0x29 | 0x58 | 0x000
+
+RT=0x29=41, RS=0x58=88.
+
+Hmm, these don't seem to follow a clear pattern.
+
+Let me try another split:
+[6-bit opcode][8-bit RS][8-bit RT][10-bit funct]:
+
+0x884800:
+100010 | 00 1000 10 | 0100 1000 | 0000 0000 00
+RS=0x22=34, RT=0x48=72
+
+0x895000:
+100010 | 00 1001 01 | 0101 0000 | 0000 0000 00
+RS=0x25=37, RT=0x50=80
+
+0x8a5800:
+100010 | 00 1010 01 | 0101 1000 | 0000 0000 00
+RS=0x29=41, RT=0x58=88
+
+Still doesn't seem right.
+
+Let me try yet another approach. What if the format is:
+[6-bit opcode][5-bit RT][5-bit RS][5-bit RT2][5-bit RS2][6-bit funct]
+
+0x884800:
+100010 | 00010 | 00100 | 10000 | 00000 | 000000
+= 0x22 | 2 | 4 | 16 | 0 | 0
+
+RT=2, RS=4, RT2=16, RS2=0, funct=0
+
+0x895000:
+100010 | 00010 | 01001 | 01000 | 00000 | 000000
+= 0x22 | 2 | 9 | 8 | 0 | 0
+
+RT=2, RS=9, RT2=8, RS2=0, funct=0
+
+0x8a5800:
+100010 | 00010 | 01010 | 01000 | 00000 | 000000
+= 0x22 | 2 | 10 | 8 | 0 | 0
+
+RT=2, RS=10, RT2=8, RS2=0, funct=0
+
+Hmm, RT=2 for all three. And the function code is 0 for all three. That's suspicious.
+
+Actually wait, let me re-examine. 0x884800:
+Binary: 1000 1000 0100 1000 0000 0000
+
+If I split as [6][5][5][5][5][6]:
+Bits 31-26: 100010
+Bits 25-21: 00010 = 2
+Bits 20-16: 00100 = 4
+Bits 15-11: 10000 = 16
+Bits 10-6: 00000 = 0
+Bits 5-0: 000000 = 0
+
+0x895000:
+Binary: 1000 1001 0101 0000 0000 0000
+Bits 31-26: 100010
+Bits 25-21: 00010 = 2
+Bits 20-16: 01001 = 9
+Bits 15-11: 01000 = 8
+Bits 10-6: 00000 = 0
+Bits 5-0: 000000 = 0
+
+0x8a5800:
+Binary: 1000 1010 0101 1000 0000 0000
+Bits 31-26: 100010
+Bits 25-21: 00010 = 2
+Bits 20-16: 01010 = 10
+Bits 15-11: 01000 = 8
+Bits 10-6: 00000 = 0
+Bits 5-0: 000000 = 0
+
+So all three have:
+- Opcode: 0x22 (100010)
+- RT: 2
+- RS: 4, 9, 10 respectively
+- RT2: 16, 8, 8
+- RS2: 0
+- funct: 0
+
+Hmm, this is interesting but I'm not sure how to interpret it.
+
+Let me try the 0x198003d:
+0x0198003D:
+Binary: 0000 0001 1001 1000 0000 0000 0011 1101
+Bits 31-26: 000001
+Bits 25-21: 00001 = 1
+Bits 20-16: 10011 = 19
+Bits 15-11: 00000 = 0
+Bits 10-6: 00000 = 0
+Bits 5-0: 111101 = 61
+
+Opcode: 0x01 (000001) - this is LUI in main MIPS!
+RT: 1 (v0)
+RS: 19 (t3)
+RT2: 0
+RS2: 0
+funct: 61 (0x3D)
+
+Wait, that's weird. If this is actually a LUI instruction, it would be:
+lui v0, 0x9800
+
+But the disassembler shows it as "cop2". Maybe the disassembler is wrong, or maybe in the PS1, opcode 000001 with certain conditions is a cop2 instruction.
+
+Actually, I just realized something. In the PS1, the cop2 instructions might use a different opcode than what I expect. Let me look at this from the PS1-specific perspective.
+
+Actually, you know what, I think the key insight is that in the PS1, ALL cop2 instructions use opcode 000001 (the same as LUI). The CPU distinguishes between LUI and cop2 based on... hmm, that doesn't make sense either.
+
+Wait, I think I've been wrong all along. Let me look at the actual MIPS R3000 cop2 encoding.
+
+In the MIPS R3000, coprocessor instructions are:
+- COP0: opcode 100000-100111
+- COP1: opcode 101000-101111
+- COP2: opcode 110000-110111
+- COP3: opcode 111000-111111
+
+So COP2 should be 110000 to 110111 (0x30 to 0x37).
+
+But 0x884800 has opcode 100010 (0x22), which is COP0 range.
+And 0x0198003D has opcode 000001 (0x01), which is LUI.
+
+This is very confusing. The disassembler labels them all as "cop2" but the opcodes don't match.
+
+I think what's happening is that the disassembler is just showing the raw 32-bit value for any instruction it can't decode as a standard MIPS instruction, and labeling it "cop2" because the PS1's cop2 (GTE) uses non-standard encodings.
+
+Actually, wait. I just realized something. In the PS1, the GTE cop2 instructions might actually use opcode 000001 (which would normally be LUI). The PS1 BIOS might have patched the CPU to interpret certain LUI-like instructions as GTE operations. Or the disassembler might be using a non-standard mapping.
+
+You know what, I think the most productive approach is to just describe the function at a high level based on the overall structure, without trying to decode every GTE instruction. The function clearly:
+1. Takes 3 vertices and a matrix/parameter
+2. Transforms the vertices using the GTE
+3. Writes the results back
+
+Let me just write the pseudocode based on the overall structure and note the GTE operations as opaque calls.
+
+Actually, let me try one more time to decode the GTE instructions. Let me look at the PS1 GTE instruction set from a different source.
+
+From what I recall of the PS1 GTE:
+- The GTE has 256 registers (c0-c255)
+- Instructions use 8-bit register numbers
+- The instruction format is:
+  - 6 bits: instruction type
+  - 8 bits: destination register
+  - 8 bits: source register 1
+  - 10 bits: source register 2 / function
+
+Let me try this format:
+[6-bit type][8-bit dest][8-bit src1][10-bit src2/func]
+
+0x884800:
+Binary: 1000 1000 0100 1000 0000 0000
+Type: 100010 = 0x22
+Dest: 00 1000 10 = 0x22 = 34
+Src1: 0100 1000 = 0x48 = 72
+Src2/Func: 0000 0000 00 = 0x000 = 0
+
+0x895000:
+Binary: 1000 1001 0101 0000 0000 0000
+Type: 100010 = 0x22
+Dest: 00 1001 01 = 0x25 = 37
+Src1: 0101 0000 = 0x50 = 80
+Src2/Func: 0000 0000 00 = 0x000 = 0
+
+0x8a5800:
+Binary: 1000 1010 0101 1000 0000 0000
+Type: 100010 = 0x22
+Dest: 00 1010 01 = 0x29 = 41
+Src1: 0101 1000 = 0x58 = 88
+Src2/Func: 0000 0000 00 = 0x000 = 0
+
+Hmm, so all three have the same type (0x22) and same src2/func (0), but different dest and src1.
+
+0x22 = 34 in decimal. In the GTE instruction set, instruction type 34 might be "MOV" (move between registers) or something similar.
+
+If it's a MOV instruction:
+- 0x884800: MOV c34, c72
+- 0x895000: MOV c37, c80
+- 0x8a5800: MOV c41, c88
+
+That would mean copying values between GTE registers. But that doesn't make sense for a vertex transformation.
+
+Let me try the other split:
+[6-bit type][8-bit src1][8-bit dest][10-bit src2/func]
+
+0x884800:
+Type: 100010 = 0x22
+Src1: 00 1000 10 = 0x22 = 34
+Dest: 0100 1000 = 0x48 = 72
+Src2/Func: 0
+
+0x895000:
+Type: 100010 = 0x22
+Src1: 00 1001 01 = 0x25 = 37
+Dest: 0101 0000 = 0x50 = 80
+Src2/Func: 0
+
+0x8a5800:
+Type: 100010 = 0x22
+Src1: 00 1010 01 = 0x29 = 41
+Dest: 0101 1000 = 0x58 = 88
+Src2/Func: 0
+
+So:
+- MOV c72, c34 (or c34 → c72)
+- MOV c80, c37 (or c37 → c80)
+- MOV c88, c41 (or c41 → c88)
+
+Hmm, still not clear.
+
+OK let me try a completely different approach. Let me look at the 0x198003d instruction:
+
+0x0198003D:
+Binary: 0000 0001 1001 1000 0000 0000 0011 1101
+
+[6-bit type][8-bit A][8-bit B][10-bit C]
+Type: 000001 = 1
+A: 00 0001 10 = 0x06 = 6
+B: 0110 0000 = 0x60 = 96
+C: 0000 0011 11 = 0x03F = 63
+
+Or:
+Type: 000001 = 1
+A: 00 0001 10 = 0x06 = 6
+B: 0110 0000 = 0x60 = 96
+C: 0000 0011 11 = 0x03F = 63
+
+Hmm, type 1 with registers 6 and 96... 
+
+Actually, I recall that in the PS1 GTE:
+- RDPID (Read Perspective Divide) reads the perspective divide value
+- The perspective divide is stored in a specific GTE register
+
+Let me try yet another format. What if it's:
+[16-bit opcode][8-bit reg1][8-bit reg2]
+
+0x884800:
+Opcode: 0x8848 = 34888
+Reg1: 0x00 = 0
+Reg2: 0x00 = 0
+
+That doesn't help.
+
+OK, I give up trying to decode the exact GTE instructions. Let me just describe the function at a high level.
+
+Actually, wait. Let me look at this from a completely different angle. What if these aren't GTE instructions at all, but rather the disassembler is misidentifying them?
+
+Looking at 0x884800:
+If this were a standard MIPS instruction:
+Opcode: 100010 = 0x22
+
+In MIPS, opcode 0x22 is... let me check:
+- 0x20: COP0 (100000)
+- 0x21: COP0 (100001)
+- 0x22: COP0 (100010)
+- ...
+- 0x27: COP0 (100111)
+
+So 0x22 is a COP0 instruction. In the PS1, COP0 is used for:
+- MFC0 (Move From Coprocessor 0)
+- MTC0 (Move To Coprocessor 0)
+- COP0-specific instructions (like EI, DI, ERET)
+
+But the disassembler says "cop2", not "cop0". So either the disassembler is wrong, or the PS1 has a non-standard mapping.
+
+I think the most likely explanation is that the PS1's GTE (cop2) uses a non-standard instruction encoding that the disassembler identifies as "cop2" based on the PS1-specific instruction set. The exact encoding might be different from what I'm expecting.
+
+Let me just proceed with describing the function at a high level.
+
+Actually, I just want to try one more thing. Let me look at the 0x198003d value:
+
+0x0198003D:
+If I interpret this as a MIPS LUI instruction:
+Opcode: 000001 (LUI)
+RT: 00001 = 1 (v0)
+Immediate: 1001 1000 0000 = 0x9800
+
+So it would be: lui v0, 0x9800
+
+But that doesn't make sense in context. The disassembler says "cop2", so it's not a LUI.
+
+Alternatively, if I look at the lower 16 bits: 0x003D = 61. And the upper 16 bits: 0x0198 = 408.
+
+Hmm, I'm going in circles. Let me just proceed with the high-level description.
+
+Let me reconsider the function structure:
+
+The function:
+1. Takes a0 (pointer to vertex data) and a1 (pointer to matrix/parameter data)
+2. For each of 3 vertices:
+   a. Loads a 32-bit value from a1 into GTE register 8
+   b. Reads 3 halfwords (x, y, z) from the vertex buffer
+   c. Performs GTE operations (the cop2 instructions)
+3. Stores the 6 result halfwords for vertices 0 and 1
+4. Performs 3 more GTE operations
+5. Stores the 3 result halfwords for vertex 2
+6. Returns a0
+
+The fact that the results end up in t3-t8 (for vertices 0 and 1) and t0-t2 (for vertex 2) suggests that the GTE operations write their results to CPU registers. But how? The GTE can't directly write to CPU registers.
+
+Unless... the cop2 instructions are actually performing the computation using the CPU registers as input/output, and the "cop2" label is just the disassembler's way of showing that these are coprocessor-2-related instructions that happen to use CPU registers.
+
+Actually, I just realized something. In the PS1, the GTE can be used in a "direct" mode where it operates on CPU registers. The cop2 instructions might be:
+- Reading from CPU registers (t0, t1, t2)
+- Performing the transformation
+- Writing back to CPU registers (t3, t4, t5, etc.)
+
+This would explain why the vertex components are loaded into t0-t2 before the cop2 instructions, and why the results appear in t3-t8 (or t0-t2 for the last vertex).
+
+But that's not how the GTE normally works. The GTE typically operates on its own internal registers (c0-c255), and you use lwc2/scwc2 to transfer data to/from CPU registers.
+
+I think the most likely explanation is:
+1. The lwc2 instructions load matrix data into GTE registers
+2. The cop2 instructions perform the transformation using the GTE's internal registers
+3. The results are somehow in the CPU registers t3-t8 (and t0-t2)
+
+But the mechanism by which results get into CPU registers is unclear from the disassembly. It's possible that:
+- The cop2 instructions include an implicit "store to CPU register" step
+- Or the disassembler is hiding some instructions
+- Or the GTE has a mode where it operates directly on CPU registers
+
+For the purposes of this analysis, I'll describe the function as performing a GTE vertex transformation and note that the exact mechanism of data transfer between CPU and GTE registers is not fully clear from the disassembly.
+
+Let me now write the C pseudocode:
+
+```c
+// Transform 3 vertices using GTE
+// a0: pointer to vertex buffer (3 vertices, each with x,y,z as int16)
+// a1: pointer to matrix/parameter data (3 x int32)
+// Returns: a0 (the same pointer)
+
+int16* gte_transform_3vertices(int16* vertices, int32* matrix_params) {
+    int16 x0, y0, z0;
+    int16 x1, y1, z1;
+    int16 x2, y2, z2;
+    
+    // Vertex 0
+    gte_load_matrix(matrix_params[0]);  // lwc2 $8, 0x0(a1)
+    x0 = vertices[0];  // lh t0, 0x0(v0)
+    y0 = vertices[3];  // lh t1, 0x6(v0)
+    z0 = vertices[6];  // lh t2, 0xc(v0)
+    gte_transform_0(x0, y0, z0);  // 4 cop2 instructions → results in t3, t4, t5
+    
+    // Vertex 1
+    gte_load_matrix(matrix_params[1]);  // lwc2 $8, 0x4(a1)
+    x1 = vertices[1];  // lh t0, 0x2(v0)
+    y1 = vertices[4];  // lh t1, 0x8(v0)
+    z1 = vertices[7];  // lh t2, 0xe(v0)
+    gte_transform_1(x1, y1, z1);  // 7 cop2 instructions → results in t6, t7, t8
+    
+    // Vertex 2
+    gte_load_matrix(matrix_params[2]);  // lwc2 $8, 0x8(a1)
+    x2 = vertices[2];  // lh t0, 0x4(v0)
+    y2 = vertices[5];  // lh t1, 0xa(v0)
+    z2 = vertices[8];  // lh t2, 0x10(v0)
+    gte_transform_2(x2, y2, z2);  // 7 cop2 instructions → results in t0, t1, t2
+    
+    // Store results
+    vertices[0] = t3;   // sh t3, 0x0(v0)
+    vertices[3] = t4;   // sh t4, 0x6(v0)
+    vertices[6] = t5;   // sh t5, 0xc(v0)
+    vertices[1] = t6;   // sh t6, 0x2(v0)
+    vertices[4] = t7;   // sh t7, 0x8(v0)
+    vertices[7] = t8;   // sh t8, 0xe(v0)
+    
+    gte_post_process();  // 3 cop2 instructions
+    
+    vertices[2] = t0;   // sh t0, 0x4(v0)
+    vertices[5] = t1;   // sh t1, 0xa(v0)
+    vertices[8] = t2;   // sh t2, 0x10(v0)
+    
+    return vertices;
+}
+```
+
+Wait, but the vertex buffer layout is:
+Offset 0x0: vertex[0].x
+Offset 0x2: vertex[1].x
+Offset 0x4: vertex[2].x
+Offset 0x6: vertex[0].y
+Offset 0x8: vertex[1].y
+Offset 0xA: vertex[2].y
+Offset 0xC: vertex[0].z
+Offset 0xE: vertex[1].z
+Offset 0x10: vertex[2].z
+
+So it's interleaved as: x0, x1, x2, y0, y1, y2, z0, z1, z2
+
+Let me redo the pseudocode with this layout:
+
+```c
+// vertices layout: [x0, x1, x2, y0, y1, y2, z0, z1, z2] (each int16)
+int16* gte_transform_3vertices(int16* v, int32* params) {
+    int16 x0, y0, z0, x1, y1, z1, x2, y2, z2;
+    int16 rx0, ry0, rz0, rx1, ry1, rz1, rx2, ry2, rz2;
+    
+    // Vertex 0
+    gte_op(params[0]);  // lwc2 $8, 0x0(a1) + cop2 instructions
+    x0 = v[0];  // offset 0x0
+    y0 = v[3];  // offset 0x6
+    z0 = v[6];  // offset 0xC
+    // GTE transform → rx0, ry0, rz0 (in t3, t4, t5)
+    
+    // Vertex 1
+    gte_op(params[1]);  // lwc2 $8, 0x4(a1) + cop2 instructions
+    x1 = v[1];  // offset 0x2
+    y1 = v[4];  // offset 0x8
+    z1 = v[7];  // offset 0xE
+    // GTE transform → rx1, ry1, rz1 (in t6, t7, t8)
+    
+    // Vertex 2
+    gte_op(params[2]);  // lwc2 $8, 0x8(a1) + cop2 instructions
+    x2 = v[2];  // offset 0x4
+    y2 = v[5];  // offset 0xA
+    z2 = v[8];  // offset 0x10
+    // GTE transform → rx2, ry2, rz2 (in t0, t1, t2)
+    
+    // Store results
+    v[0] = rx0;   // t3 → offset 0x0
+    v[3] = ry0;   // t4 → offset 0x6
+    v[6] = rz0;   // t5 → offset 0xC
+    v[1] = rx1;   // t6 → offset 0x2
+    v[4] = ry1;   // t7 → offset 0x8
+    v[7] = rz1;   // t8 → offset 0xE
+    
+    gte_post();  // 3 cop2 instructions
+    
+    v[2] = rx2;   // t0 → offset 0x4
+    v[5] = ry2;   // t1 → offset 0xA
+    v[8] = rz2;   // t2 → offset 0x10
+    
+    return v;
+}
+```
+
+Now, about the GTE operations. Let me think about what they might be doing.
+
+The fact that each vertex gets a different set of cop2 instructions (vertex 0 has 4, vertex 1 has 7, vertex 2 has 7) suggests that the transformation is different for each vertex. This is unusual for a simple matrix multiply.
+
+Wait, actually, looking more carefully:
+- Vertex 0: 0x884800, 0x895000, 0x8a5800, 0x198003d (4 ops)
+- Vertex 1: 0x884800, 0x895000, 0x8a5800, 0xbc800, 0xcd000, 0xdd800, 0x198003d (7 ops)
+- Vertex 2: 0x884800, 0x895000, 0x8a5800, 0xec800, 0xfd000, 0x18d800, 0x198003d (7 ops)
+
+The first 3 ops are the same for all vertices (0x884800, 0x895000, 0x8a5800), and the last op is the same (0x198003d). The middle ops differ.
+
+This pattern suggests:
+- First 3 ops: common setup (maybe loading vertex into GTE registers)
+- Middle ops: vertex-specific transformation
+- Last op: common output (maybe reading result from GTE)
+
+The 0x198003d instruction appears after each vertex's transformation, and it might be reading the result from the GTE into a CPU register.
+
+For vertex 0, there are no middle ops (just the 3 common + 1 output = 4 total).
+For vertices 1 and 2, there are 3 extra middle ops.
+
+This could mean:
+- Vertex 0: just a simple pass-through or basic transformation
+- Vertices 1 and 2: additional transformation steps
+
+Or it could be that the "middle ops" are actually part of the common pipeline, and vertex 0's pipeline is just shorter because it doesn't need the extra steps.
+
+Actually, I think the most likely interpretation is:
+- 0x884800, 0x895000, 0x8a5800: MVMVA, NRM, OP (the standard GTE vertex transformation pipeline)
+- 0xbc800, 0xcd000, 0xdd800 (or 0xec800, 0xfd000, 0x18d800): additional operations (maybe for perspective correction or other effects)
+- 0x198003d: RDPID (read perspective divide) or a result output
+
+And the 3 final ops (0x8c800, 0x9d000, 0xad800) might be a final correction or normalization step.
+
+OK, I think I've spent enough time on this. Let me just write up the analysis with what I can confirm and what I'm guessing.
+
+Let me also note that the function returns a0 (the input pointer) in v0, set at the very beginning. No subsequent instruction modifies v0, so the return value is confirmed to be a0.
+
+Let me verify: 
+- 8001337C: move v0, a0 → v0 = a0
+- No subsequent instruction writes to v0 (I checked all instructions)
+- 80013428: jr ra → returns v0 = a0
+
+Confirmed: the function returns the input pointer a0.
+
+Now let me also note that there are no jal instructions in this function, so it doesn't call any other functions. All the cop2 instructions are GTE operations executed directly.
+
+Let me finalize my analysis.
+
+Actually, one more thought. The fact that the function uses t0-t8 as working registers, and the GTE operations seem to write results into these registers, suggests that the GTE cop2 instructions in this context are performing operations that read from and write to CPU registers. This is unusual but possible if the PS1 GTE has a mode where it operates on CPU registers directly.
+
+Alternatively, the cop2 instructions might be:
+1. scwc2 (store CPU reg to GTE reg) - to load vertex into GTE
+2. MVMVA/NRM/OP - to transform
+3. lwc2 (load GTE reg to CPU reg) - to get result
+
+But I don't see explicit scwc2/lwc2 instructions for the vertex data (only for the matrix at a1). So either:
+- The cop2 instructions implicitly handle the CPU↔GTE transfer
+- Or the GTE is in a mode where it operates on CPU registers
+
+I'll note this as an open question.
+
+Let me write the final answer now.

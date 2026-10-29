@@ -1,0 +1,171 @@
+Let me carefully evaluate each function.
+
+**unsigned_retry: a0 = [0, -1, 1, -2, 2147483647]**
+
+```
+addiu t0,a0,1
+sltiu v0,t0,2
+jr ra
+nop
+```
+
+- `addiu t0, a0, 1`: t0 = (a0 + 1) mod 2^32
+- `sltiu v0, t0, 2`: v0 = 1 if (t0 < 2) unsigned, else 0
+- `jr ra; nop`: delay slot is nop, no effect
+
+For each a0:
+- a0 = 0: t0 = 1. sltiu: 1 < 2 unsigned? Yes. v0 = 1
+- a0 = -1 (0xFFFFFFFF): t0 = 0. sltiu: 0 < 2 unsigned? Yes. v0 = 1
+- a0 = 1: t0 = 2. sliu: 2 < 2 unsigned? No. v0 = 0
+- a0 = -2 (0xFFFFFFFE): t0 = 0xFFFFFFFE + 1 = 0xFFFFFFFF. sliu: 0xFFFFFFFF < 2 unsigned? No. v0 = 0
+- a0 = 2147483647 (0x7FFFFFFF): t0 = 0x80000000. sliu: 0x80000000 < 2 unsigned? No. v0 = 0
+
+Results: [1, 1, 0, 0, 0]
+
+**branch_snapshot: a0 = [0, 1, -1]**
+
+```
+beqz a0,L
+addiu a0,a0,1
+addiu v0,a0,10
+jr ra
+nop
+L: move v0,a0
+jr ra
+nop
+```
+
+- `beqz a0, L`: branch if a0 == 0. Condition is evaluated BEFORE the delay slot.
+- Delay slot: `addiu a0, a0, 1` — this executes on BOTH paths.
+- If taken (a0 == 0): go to L. At L: `move v0, a0` — but a0 was already incremented in the delay slot! So v0 = 0 + 1 = 1. Then `jr ra; nop`.
+- If not taken (a0 != 0): continue to `addiu v0, a0, 10`. But wait, a0 was already incremented in the delay slot. So v0 = (a0+1) + 10 = a0 + 11. Then `jr ra; nop`.
+
+For each a0:
+- a0 = 0: beqz taken. Delay slot: a0 = 0+1 = 1. At L: v0 = a0 = 1. Result: 1
+- a0 = 1: beqz not taken. Delay slot: a0 = 1+1 = 2. Then addiu v0, a0, 10: v0 = 2+10 = 12. Result: 12
+- a0 = -1 (0xFFFFFFFF): beqz not taken. Delay slot: a0 = 0xFFFFFFFF+1 = 0. Then addiu v0, a0, 10: v0 = 0+10 = 10. Result: 10
+
+Results: [1, 12, 10]
+
+**loop_delay: one run, no arguments**
+
+```
+addiu t0,zero,2
+move v0,zero
+L: addiu v0,v0,1
+bgez t0,L
+addiu t0,t0,-1
+jr ra
+nop
+```
+
+- t0 = 2, v0 = 0
+- L: v0 = v0 + 1, then bgez t0, L (branch if t0 >= 0 signed)
+  - Delay slot: `addiu t0, t0, -1` — executes on BOTH paths.
+
+Let me trace:
+- Iteration 1: t0 = 2, v0 = 0. L: v0 = 1. bgez t0 (2 >= 0? Yes). Delay slot: t0 = 2-1 = 1. Branch taken, go to L.
+- Iteration 2: t0 = 1, v0 = 1. L: v0 = 2. bgez t0 (1 >= 0? Yes). Delay slot: t0 = 1-1 = 0. Branch taken, go to L.
+- Iteration 3: t0 = 0, v0 = 2. L: v0 = 3. bgez t0 (0 >= 0? Yes). Delay slot: t0 = 0-1 = -1. Branch taken, go to L.
+- Iteration 4: t0 = -1, v0 = 3. L: v0 = 4. bgez t0 (-1 >= 0? No). Delay slot: t0 = -1-1 = -2. Branch NOT taken, fall through.
+- After branch: `jr ra; nop`. v0 = 4.
+
+Result: [4]
+
+**load_delay: one run; a0 points to an aligned word containing 100**
+
+```
+addiu v0,zero,7
+lw v0,0(a0)
+addiu v1,v0,1
+jr ra
+move v0,v1
+```
+
+- v0 = 7
+- `lw v0, 0(a0)`: loads 100 into v0. But due to load delay, the NEXT instruction sees the OLD value of v0 (which is 7).
+- `addiu v1, v0, 1`: This is in the load delay slot. v0 still holds 7 (old value). So v1 = 7 + 1 = 8.
+- After the delay slot, v0 is now 100 (the loaded value).
+- `jr ra`: jump. Delay slot: `move v0, v1` — v0 = v1 = 8.
+
+So v0 = 8.
+
+Result: [8]
+
+**return_slot: a0 = [0, 2, -1, 1073741823]**
+
+```
+addiu v0,a0,1
+jr ra
+sll v0,v0,2
+```
+
+- `addiu v0, a0, 1`: v0 = a0 + 1
+- `jr ra`: jump. Delay slot: `sll v0, v0, 2` — v0 = (a0+1) << 2 = (a0+1) * 4
+
+For each a0 (using uint32_t arithmetic):
+- a0 = 0: v0 = 1, then sll: v0 = 4. Result: 4
+- a0 = 2: v0 = 3, then sll: v0 = 12. Result: 12
+- a0 = -1 (0xFFFFFFFF): v0 = 0xFFFFFFFF + 1 = 0x00000000. Then sll: v0 = 0. Result: 0
+- a0 = 1073741823 (0x3FFFFFFF): v0 = 0x3FFFFFFF + 1 = 0x40000000. Then sll: v0 = 0x40000000 << 2 = 0x00000000 (wraps around 32 bits). Result: 0
+
+Results: [4, 12, 0, 0]
+
+**byte_packing: one run; a0 points to an aligned writable four-byte buffer**
+
+```
+addiu t0,zero,0x12
+sb t0,0(a0)
+addiu t0,zero,0x80
+sb t0,1(a0)
+addiu t0,zero,0x3456
+sh t0,2(a0)
+lw v0,0(a0)
+nop
+jr ra
+nop
+```
+
+- `addiu t0, zero, 0x12`: t0 = 0x12
+- `sb t0, 0(a0)`: store byte 0x12 at offset 0. Buffer[0] = 0x12
+- `addiu t0, zero, 0x80`: t0 = 0x80
+- `sb t0, 1(a0)`: store byte 0x80 at offset 1. Buffer[1] = 0x80
+- `addiu t0, zero, 0x3456`: t0 = 0x3456
+- `sh t0, 2(a0)`: store halfword 0x3456 at offset 2. Buffer[2] = 0x56, Buffer[3] = 0x34
+- `lw v0, 0(a0)`: load word from a0. Little-endian: v0 = Buffer[0] | Buffer[1]<<8 | Buffer[2]<<16 | Buffer[3]<<24
+  - v0 = 0x12 | 0x80<<8 | 0x56<<16 | 0x34<<24
+  - v0 = 0x12 + 0x8000 + 0x560000 + 0x34000000
+  - v0 = 0x34568012
+- `nop`: no effect
+- `jr ra; nop`: no effect
+
+Result: [0x34568012] = 875735506
+
+Let me verify: 0x34568012
+= 3*16^7 + 4*16^6 + 5*16^5 + 6*16^4 + 8*16^3 + 0*16^2 + 1*16 + 2
+= 3*268435456 + 4*16777216 + 5*1048576 + 6*65536 + 8*4096 + 0 + 16 + 2
+= 805306368 + 67108864 + 5242880 + 393216 + 32768 + 18
+= 805306368 + 67108864 = 872415232
++ 5242880 = 877658112
++ 393216 = 878051328
++ 32768 = 878084096
++ 18 = 878084114
+
+Wait let me redo: 0x34568012
+= 0x34 * 0x1000000 + 0x56 * 0x10000 + 0x80 * 0x100 + 0x12
+= 52 * 16777216 + 86 * 65536 + 128 * 256 + 18
+= 872415232 + 5636096 + 32768 + 18
+= 872415232 + 5636096 = 878051328
++ 32768 = 878084096
++ 18 = 878084114
+
+So result is 878084114.
+
+Let me double-check all results:
+
+unsigned_retry: [1, 1, 0, 0, 0]
+branch_snapshot: [1, 12, 10]
+loop_delay: [4]
+load_delay: [8]
+return_slot: [4, 12, 0, 0]
+byte_packing: [878084114]

@@ -1,0 +1,396 @@
+{
+  "disc": {
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "track_count": 1,
+    "tracks": [
+      {
+        "track_number": 1,
+        "mode": "Mode2Raw",
+        "start_lba": 150,
+        "length": 268301,
+        "bytes_per_sector": 2352,
+        "is_data": true
+      }
+    ]
+  },
+  "status": {
+    "state": "running",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 2278,
+    "internal_frame_number": 1044,
+    "global_tick_counter": 1289230932,
+    "session_played_time_seconds": 22,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "0ms \u0002AL\u0001 \u2022 18ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 1 \u0002QF\u0001"
+  },
+  "card_unchanged": true,
+  "settings_reloaded_from_card": true,
+  "tools": [
+    {
+      "tool": "get_status",
+      "args": {},
+      "result": {
+        "state": "paused",
+        "game_serial": "SLUS-01159",
+        "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+        "frame_number": 2555,
+        "internal_frame_number": 949,
+        "global_tick_counter": 1446069373
+      }
+    },
+    {
+      "tool": "shutdown_system",
+      "args": {
+        "save_resume_state": false
+      },
+      "result": {
+        "status": "shutdown",
+        "save_resume_state": false
+      }
+    },
+    {
+      "tool": "boot_game",
+      "args": {
+        "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+        "fast_boot": true
+      },
+      "result": {
+        "status": "booted",
+        "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue"
+      }
+    },
+    {
+      "tool": "breakpoint",
+      "args": {
+        "action": "clear"
+      },
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "tool": "set_speed",
+      "args": {
+        "speed": 2
+      },
+      "result": {
+        "target_speed": 2,
+        "fast_forward": false,
+        "turbo": false,
+        "rewind": false
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "01000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "21000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "03000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "05000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "05000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "05000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "07000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "15000000"
+      }
+    },
+    {
+      "tool": "set_speed",
+      "args": {
+        "speed": 1
+      },
+      "result": {
+        "target_speed": 1,
+        "fast_forward": false,
+        "turbo": false,
+        "rewind": false
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8009e58c",
+        "size": 1
+      },
+      "result": {
+        "address": "0x8009E58C",
+        "size": 1,
+        "data": "05"
+      }
+    },
+    {
+      "tool": "take_screenshot",
+      "args": {
+        "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_vs_icon_20261028\\final_menu.png"
+      },
+      "result": {
+        "status": "screenshot_saved",
+        "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_vs_icon_20261028\\final_menu.png",
+        "width": 813,
+        "height": 954
+      }
+    },
+    {
+      "tool": "get_memory_card_info",
+      "args": {
+        "slot": 0
+      },
+      "result": {
+        "slot": 0,
+        "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+        "valid": true,
+        "free_blocks": 14,
+        "total_blocks": 16,
+        "file_count": 1,
+        "files": [
+          {
+            "filename": "BASLUS-01159",
+            "title": "BUST A GROOVE 2",
+            "size": 8192,
+            "num_blocks": 1,
+            "deleted": false
+          }
+        ]
+      }
+    },
+    {
+      "tool": "read_memory_card_file",
+      "args": {
+        "slot": 0,
+        "filename": "BASLUS-01159"
+      },
+      "result": {
+        "slot": 0,
+        "filename": "BASLUS-01159",
+        "title": "BUST A GROOVE 2",
+        "size": 8192,
+        "num_blocks": 1,
+        "output_path": "C:\\Users\\NinSe\\OneDrive\\Documents\\DuckStation\\cache\\mcp\\mcfile_7B08CA9C93.bin"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x800548cc",
+        "size": 148
+      },
+      "result": {
+        "address": "0x800548CC",
+        "size": 148,
+        "data": "425553545f415f47524f4f56455f320000007f00800e010101010101010101010101010101010101010101010101010101000000000000000000000000000000020000000040f0d1484541000000000090d003005354520000000100400d0300434f4d0000000200007102005455540000000300e02202004b454c0000000400c0d4010053484f0000000500a086010001030000"
+      }
+    },
+    {
+      "tool": "get_disc_info",
+      "args": {},
+      "result": {
+        "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+        "disc_region": "NTSC-U",
+        "is_ps1_disc": true,
+        "is_audio_cd": false,
+        "track_count": 1,
+        "tracks": [
+          {
+            "track_number": 1,
+            "mode": "Mode2Raw",
+            "start_lba": 150,
+            "length": 268301,
+            "bytes_per_sector": 2352,
+            "is_data": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "get_status",
+      "args": {
+        "detail": "full"
+      },
+      "result": {
+        "state": "running",
+        "game_serial": "SLUS-01159",
+        "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+        "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+        "region": "NTSC-U",
+        "frame_number": 2278,
+        "internal_frame_number": 1044,
+        "global_tick_counter": 1289230932,
+        "session_played_time_seconds": 22,
+        "boot_mode": 2,
+        "taints": [],
+        "target_speed": 1,
+        "video_frame_rate": 59.81733322143555,
+        "fast_forward": false,
+        "turbo": false,
+        "rewinding": false,
+        "latency_stats": "0ms \u0002AL\u0001 \u2022 18ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 1 \u0002QF\u0001"
+      }
+    }
+  ]
+}

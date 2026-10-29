@@ -1,0 +1,150 @@
+{
+  "disc_sha256": "558985b8d36d5bc236574235bc9d4c4d0707e30d94127b8fd12fb6b9458a642e",
+  "stages": {
+    "13": {
+      "samples": 418,
+      "minimum_eye_y": 128,
+      "solo_code_checks": 94,
+      "attack_owners": [
+        0,
+        1,
+        2
+      ],
+      "imported_anchor_mismatches": 0,
+      "result_and_return": true
+    },
+    "14": {
+      "samples": 310,
+      "minimum_eye_y": 128,
+      "solo_code_checks": 101,
+      "attack_owners": [
+        0,
+        1,
+        2
+      ],
+      "imported_anchor_mismatches": 0,
+      "result_and_return": true
+    }
+  },
+  "loading": {
+    "heat_campaign": {
+      "state": 15,
+      "phase": 1,
+      "step": 2,
+      "sub": 25,
+      "elapsed": 511277.1103981,
+      "game_type": 1,
+      "clock": 765,
+      "track": 1,
+      "beat": 15,
+      "judge_beat": 15,
+      "total": 240,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "frida_campaign": {
+      "state": 15,
+      "phase": 1,
+      "step": 2,
+      "sub": 25,
+      "elapsed": 511295.5773423,
+      "game_type": 1,
+      "clock": 756,
+      "track": 2,
+      "beat": 19,
+      "judge_beat": 19,
+      "total": 320,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "hamm_campaign": {
+      "state": 15,
+      "phase": 1,
+      "step": 2,
+      "sub": 25,
+      "elapsed": 511314.4204606,
+      "game_type": 1,
+      "clock": 772,
+      "track": 2,
+      "beat": 20,
+      "judge_beat": 20,
+      "total": 320,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "frida_conditional_vs": {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 833,
+      "elapsed": 511333.0746739,
+      "game_type": 2,
+      "clock": 771,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 240,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "hamm_conditional_vs": {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 832,
+      "elapsed": 511352.2340969,
+      "game_type": 2,
+      "clock": 770,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 320,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    }
+  },
+  "emulator": {
+    "state": "running",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 8612,
+    "internal_frame_number": 5525,
+    "global_tick_counter": 4875565656,
+    "session_played_time_seconds": 56,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "68ms \u0002AL\u0001 \u2022 17ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 0 \u0002QF\u0001"
+  },
+  "breakpoints": [],
+  "compatibility": {
+    "ports": [
+      "Frida",
+      "Hamm"
+    ],
+    "tests": 33,
+    "movement": "both anchor paths checked",
+    "runtime_tests": "required separately"
+  }
+}

@@ -1,0 +1,1055 @@
+== 800187B0..8001898C 476 bytes IDENTITY
+  800187b0 addiu $at, $v1, -0x13
+  800187b4 sltiu $at, $at, 2
+  800187b8 beqz $at, 0x8002ef1c
+  800187bc nop 
+  800187c0 jr $ra
+  800187c4 move $v1, $zero
+  800187c8 nop 
+  800187cc addiu $at, $a0, -0x13
+  800187d0 sltiu $at, $at, 2
+  800187d4 beqz $at, 0x8002ef38
+  800187d8 nop 
+  800187dc jr $ra
+  800187e0 move $a0, $zero
+  800187e4 nop 
+  800187e8 j 0x8004819c
+  800187ec nop 
+  800187f0 sll $t4, $a2, 2
+  800187f4 addu $t4, $t4, $t2
+  800187f8 lw $t5, ($t4)
+  800187fc addiu $t6, $zero, 0x13
+  80018800 bne $t5, $t6, 0x80018810
+  80018804 addiu $t6, $zero, 2
+  80018808 sw $zero, ($t4)
+  8001880c sb $t6, ($v0)
+  80018810 jr $ra
+  80018814 nop 
+  80018818 j 0x8002d978
+  8001881c nop 
+  80018820 lbu $t2, -0x5ce7($t0)
+  80018824 lui $t3, 0x8002
+  80018828 addiu $t3, $t3, -0x7718
+  8001882c bnez $t1, 0x8001884c
+  80018830 andi $t2, $t2, 0xe0
+  80018834 addiu $t1, $zero, 0x40
+  80018838 bne $t2, $t1, 0x8001884c
+  8001883c nop 
+  80018840 lui $t3, 0x8002
+  80018844 addiu $t3, $t3, -0x774c
+  80018848 addiu $a0, $zero, 0x29
+  8001884c lui $t4, 0x8002
+  80018850 addiu $t4, $t4, -0x7780
+  80018854 addiu $t5, $zero, 0xd
+  80018858 lw $t6, ($t4)
+  8001885c lw $t7, ($t3)
+  80018860 addiu $t4, $t4, 4
+  80018864 addiu $t3, $t3, 4
+  80018868 addiu $t5, $t5, -1
+  8001886c bnez $t5, 0x80018858
+  80018870 sw $t7, ($t6)
+  80018874 j 0x8001f5e8
+  80018878 nop 
+  8001887c nop 
+  80018880 lb $a1, 0x2f10($zero)
+  80018884 lb $a1, 0x2f44($zero)
+  80018888 lb $a1, 0x2f78($zero)
+  8001888c lb $a1, 0x5f98($zero)
+  80018890 lb $a0, -0xd80($zero)
+  80018894 lb $a1, 0x2e50($zero)
+  80018898 lb $a1, 0x2e80($zero)
+  8001889c lb $a1, 0x2eb0($zero)
+  800188a0 lb $a1, 0x2ee0($zero)
+  800188a4 lb $a1, 0x674c($zero)
+  800188a8 lb $a1, 0x6750($zero)
+  800188ac lb $a1, 0x6754($zero)
+  800188b0 lb $at, 0x3e18($zero)
+  800188b4 lb $sp, -0x4e08($zero)
+  800188b8 lb $sp, -0x4dec($zero)
+  800188bc lb $sp, -0x4e08($zero)
+  800188c0 lb $sp, -0x4e00($zero)
+  800188c4 lb $sp, -0x4e48($zero)
+  800188c8 lb $sp, -0x4e2c($zero)
+  800188cc lb $sp, -0x4e28($zero)
+  800188d0 lb $sp, -0x4e20($zero)
+  800188d4 lb $sp, -0x4e18($zero)
+  800188d8 sll $zero, $zero, 0x18
+  800188dc sll $zero, $zero, 0x18
+  800188e0 sll $zero, $zero, 0x18
+  800188e4 jal 0x801dea48
+  800188e8 lb $fp, 0x51ac($zero)
+  800188ec lb $fp, 0x51cc($zero)
+  800188f0 lb $fp, 0x51ec($zero)
+  800188f4 lb $fp, 0x5214($zero)
+  800188f8 lb $fp, 0x5240($zero)
+  800188fc lb $fp, 0x538c($zero)
+  80018900 lb $fp, 0x5390($zero)
+  80018904 lb $fp, 0x5398($zero)
+  80018908 lb $fp, 0x53a0($zero)
+  8001890c sll $zero, $zero, 0x10
+  80018910 sll $zero, $zero, 0x10
+  80018914 sll $zero, $zero, 0x10
+  80018918 jal 0x80017a50
+  8001891c subu $v0, $v0, $a3
+  80018920 lui $t0, 0x8003
+  80018924 lbu $t1, -0x12b8($t0)
+  80018928 addiu $t2, $zero, 2
+  8001892c beq $t1, $t2, 0x8001893c
+  80018930 nop 
+  80018934 j 0x8002ed4c
+  80018938 nop 
+  8001893c sb $zero, -0x12b8($t0)
+  80018940 lui $t0, 0x8006
+  80018944 lw $t1, -0x470($t0)
+  80018948 lbu $t2, -0x4a8($t0)
+  8001894c addiu $t3, $zero, 2
+  80018950 bne $t2, $t3, 0x8001895c
+  80018954 nop 
+  80018958 addiu $t1, $zero, 0x13
+  8001895c lui $t2, 0x8005
+  80018960 addiu $t2, $t2, 0x26ac
+  80018964 sb $t1, ($t2)
+  80018968 sb $t1, 0x11($t2)
+  8001896c sb $t1, 0x22($t2)
+  80018970 sb $t1, 0x33($t2)
+  80018974 sw $zero, -0x470($t0)
+  80018978 sb $zero, -0x4a8($t0)
+  8001897c sb $zero, -0x448($t0)
+  80018980 sb $zero, -0x384($t0)
+  80018984 j 0x800972bc
+  80018988 nop 
+== 8001E264..8001E270 12 bytes 
+  8001e264 sll $v0, $v0, 5
+  8001e268 addiu $a1, $v1, -0x4a8
+  8001e26c addu $a2, $a2, $v0
+== 8001E280..8001E28C 12 bytes 
+  8001e280 sll $v1, $v1, 5
+  8001e284 nop 
+  8001e288 addu $a2, $a2, $v1
+== 8001F720..8001F78C 108 bytes 
+== 8001FEEC..8001FEF0 4 bytes 
+  8001feec j 0x8002ede8
+== 800240AC..80024124 120 bytes IDENTITY
+  800240ac lbu $v1, 4($fp)
+  800240b0 lbu $t0, 6($fp)
+  800240b4 bnez $v1, 0x800240cc
+  800240b8 sltiu $t0, $t0, 4
+  800240bc bnez $t0, 0x800240cc
+  800240c0 nop 
+  800240c4 j 0x80031178
+  800240c8 addiu $s1, $zero, 1
+  800240cc j 0x8003110c
+  800240d0 nop 
+  800240d4 lbu $t9, 6($v0)
+  800240d8 lbu $v0, 4($v0)
+  800240dc sltiu $t9, $t9, 2
+  800240e0 bnez $t9, 0x800240f4
+  800240e4 nop 
+  800240e8 bnez $v0, 0x800240f4
+  800240ec nop 
+  800240f0 addiu $v0, $zero, 0xc
+  800240f4 jr $ra
+  800240f8 nop 
+  800240fc addiu $v0, $zero, 3
+  80024100 beq $a1, $a2, 0x8002411c
+  80024104 lui $t0, 0x8003
+  80024108 lbu $t0, -0x12b8($t0)
+  8002410c addiu $t1, $zero, 1
+  80024110 beq $t0, $t1, 0x8002411c
+  80024114 nop 
+  80024118 addiu $v0, $zero, 2
+  8002411c jr $ra
+  80024120 nop 
+== 8002450C..80024510 4 bytes 
+  8002450c j 0x8002efd0
+== 800251B8..800251BC 4 bytes 
+  800251b8 j 0x8002ef70
+== 8002A6C4..8002A6C8 4 bytes 
+  8002a6c4 ori $t4, $t4, 0x9068
+== 8002A778..8002A77C 4 bytes 
+  8002a778 ori $t4, $t4, 0x9068
+== 8002A7DC..8002A7E4 8 bytes 
+  8002a7dc j 0x8002da08
+  8002a7e0 nop 
+== 8002A858..8002A860 8 bytes 
+  8002a858 j 0x8002da34
+  8002a85c nop 
+== 8002D050..8002D058 8 bytes 
+  8002d050 j 0x8002d868
+  8002d054 addiu $sp, $sp, -0x50
+== 8002D868..8002DB3C 724 bytes IDENTITY
+  8002d868 addiu $t0, $a1, -0x1000
+  8002d86c sltiu $t0, $t0, 8
+  8002d870 beqz $t0, 0x8002d8a8
+  8002d874 lui $t1, 0x8008
+  8002d878 lh $t0, 0x676($t1)
+  8002d87c nop 
+  8002d880 beqz $t0, 0x8002d8a8
+  8002d884 slt $t0, $zero, $t0
+  8002d888 lui $t1, 0x8009
+  8002d88c addu $t1, $t1, $t0
+  8002d890 lbu $t0, -0x5ce8($t1)
+  8002d894 addiu $t1, $zero, 0x40
+  8002d898 andi $t0, $t0, 0xdf
+  8002d89c bne $t0, $t1, 0x8002d8a8
+  8002d8a0 nop 
+  8002d8a4 addiu $a1, $a1, 0xc00
+  8002d8a8 j 0x8002d058
+  8002d8ac sll $a2, $a2, 0x10
+  8002d8b0 lui $t0, 0x8003
+  8002d8b4 lbu $t0, -0x12b8($t0)
+  8002d8b8 addiu $t1, $zero, 2
+  8002d8bc bne $t0, $t1, 0x8002d8d0
+  8002d8c0 nop 
+  8002d8c4 lui $t0, 0x8006
+  8002d8c8 addiu $t1, $zero, 3
+  8002d8cc sh $t1, -0x195c($t0)
+  8002d8d0 j 0x8008f76c
+  8002d8d4 nop 
+  8002d8d8 addiu $sp, $sp, -0x18
+  8002d8dc lui $v1, 0x8002
+  8002d8e0 ori $v1, $v1, 0xed48
+  8002d8e4 sw $s0, 0x10($sp)
+  8002d8e8 sw $ra, 0x14($sp)
+  8002d8ec lbu $a1, ($v1)
+  8002d8f0 lui $v0, 0x8005
+  8002d8f4 ori $v0, $v0, 0xe6a4
+  8002d8f8 addiu $v1, $zero, 3
+  8002d8fc lh $s0, ($v0)
+  8002d900 bne $a1, $v1, 0x8002d90c
+  8002d904 addiu $v1, $zero, 2
+  8002d908 sh $v1, ($v0)
+  8002d90c jal 0x80033324
+  8002d910 nop 
+  8002d914 lw $ra, 0x14($sp)
+  8002d918 lui $v1, 0x8005
+  8002d91c ori $v1, $v1, 0xe6a4
+  8002d920 sh $s0, ($v1)
+  8002d924 lw $s0, 0x10($sp)
+  8002d928 jr $ra
+  8002d92c addiu $sp, $sp, 0x18
+  8002d930 nop 
+  8002d934 nop 
+  8002d938 nop 
+  8002d93c nop 
+  8002d940 nop 
+  8002d944 lui $t0, 0x8003
+  8002d948 lbu $t0, -0x12b7($t0)
+  8002d94c lbu $a1, -0x4aa($v1)
+  8002d950 andi $t1, $t0, 0x80
+  8002d954 beqz $t1, 0x8002d970
+  8002d958 andi $t0, $t0, 0x7f
+  8002d95c sltiu $t1, $t0, 0xd
+  8002d960 bnez $t1, 0x8002d96c
+  8002d964 nop 
+  8002d968 move $t0, $zero
+  8002d96c move $a1, $t0
+  8002d970 jr $ra
+  8002d974 nop 
+  8002d978 lui $t0, 0x8009
+  8002d97c lbu $t1, -0x5cf8($t0)
+  8002d980 lbu $t2, -0x5ce7($t0)
+  8002d984 lui $t4, 0x8003
+  8002d988 lbu $t4, -0x12b7($t4)
+  8002d98c andi $t2, $t2, 0xdf
+  8002d990 andi $t5, $t4, 0x80
+  8002d994 beqz $t5, 0x8002d9ac
+  8002d998 andi $t4, $t4, 0x7f
+  8002d99c addiu $t5, $zero, 0xd
+  8002d9a0 bne $t4, $t5, 0x8002d9ac
+  8002d9a4 move $t2, $zero
+  8002d9a8 addiu $t2, $zero, 0x40
+  8002d9ac j 0x80018824
+  8002d9b0 nop 
+  8002d9b4 addiu $sp, $sp, -0x18
+  8002d9b8 sw $ra, 0x10($sp)
+  8002d9bc addiu $a0, $zero, 0x2b
+  8002d9c0 lui $a1, 0x800b
+  8002d9c4 addiu $a1, $a1, -0x8000
+  8002d9c8 jal 0x8001f6c0
+  8002d9cc nop 
+  8002d9d0 lw $ra, 0x10($sp)
+  8002d9d4 j 0x800a8a00
+  8002d9d8 addiu $sp, $sp, 0x18
+  8002d9dc beqz $v1, 0x8002d9fc
+  8002d9e0 addiu $at, $zero, 0x13
+  8002d9e4 bne $s3, $at, 0x8002d9f4
+  8002d9e8 sltiu $at, $s3, 0xc
+  8002d9ec jr $ra
+  8002d9f0 addiu $s3, $zero, 0xd
+  8002d9f4 bnez $at, 0x8002da00
+  8002d9f8 nop 
+  8002d9fc addiu $s3, $zero, 0xc
+  8002da00 jr $ra
+  8002da04 nop 
+  8002da08 lbu $t0, 4($a0)
+  8002da0c lbu $t1, 6($a0)
+  8002da10 bnez $t0, 0x8002da28
+  8002da14 sltiu $t1, $t1, 2
+  8002da18 bnez $t1, 0x8002da28
+  8002da1c nop 
+  8002da20 jr $ra
+  8002da24 nop 
+  8002da28 addiu $sp, $sp, -0x30
+  8002da2c j 0x8002a7e4
+  8002da30 sw $s0, 0x28($sp)
+  8002da34 lbu $t0, -0x80c($a1)
+  8002da38 lbu $t1, -0x80a($a1)
+  8002da3c bnez $t0, 0x8002da4c
+  8002da40 sltiu $t1, $t1, 2
+  8002da44 beqz $t1, 0x8002da58
+  8002da48 nop 
+  8002da4c addiu $sp, $sp, -0x38
+  8002da50 j 0x8002a860
+  8002da54 sw $ra, 0x34($sp)
+  8002da58 jr $ra
+  8002da5c nop 
+  8002da60 bne $t1, $v1, 0x8002dc14
+  8002da64 bne $t1, $v1, 0x80033138
+  8002da68 bne $t1, $v1, 0x800331cc
+  8002da6c lui $t0, 0x8006
+  8002da70 lw $t1, -0x470($t0)
+  8002da74 addiu $t2, $zero, 0x12
+  8002da78 bne $t1, $t2, 0x8002da90
+  8002da7c lbu $t3, -0x4a8($t0)
+  8002da80 sw $zero, -0x470($t0)
+  8002da84 andi $t3, $t3, 1
+  8002da88 ori $t3, $t3, 2
+  8002da8c sb $t3, -0x4a8($t0)
+  8002da90 lw $t1, -0x46c($t0)
+  8002da94 nop 
+  8002da98 bne $t1, $t2, 0x8002dab0
+  8002da9c lbu $t3, -0x4a7($t0)
+  8002daa0 sw $zero, -0x46c($t0)
+  8002daa4 andi $t3, $t3, 1
+  8002daa8 ori $t3, $t3, 2
+  8002daac sb $t3, -0x4a7($t0)
+  8002dab0 j 0x80090b34
+  8002dab4 nop 
+  8002dab8 nop 
+  8002dabc nop 
+  8002dac0 nop 
+  8002dac4 nop 
+  8002dac8 nop 
+  8002dacc nop 
+  8002dad0 addiu $sp, $sp, -0x18
+  8002dad4 sw $ra, 0x14($sp)
+  8002dad8 jal 0x800972bc
+  8002dadc nop 
+  8002dae0 lui $v0, 0x8003
+  8002dae4 lbu $v1, -0x12b8($v0)
+  8002dae8 addiu $v0, $zero, 3
+  8002daec bne $v1, $v0, 0x8002db00
+  8002daf0 lui $v0, 0x8005
+  8002daf4 ori $v0, $v0, 0xe7c0
+  8002daf8 addiu $v1, $zero, 1
+  8002dafc sw $v1, ($v0)
+  8002db00 lw $ra, 0x14($sp)
+  8002db04 nop 
+  8002db08 jr $ra
+  8002db0c addiu $sp, $sp, 0x18
+  8002db10 lw $a1, ($v0)
+  8002db14 lui $t0, 0x8006
+  8002db18 addu $t0, $t0, $a0
+  8002db1c lbu $t0, -0x4a8($t0)
+  8002db20 bnez $a1, 0x8002db34
+  8002db24 sltiu $t0, $t0, 2
+  8002db28 bnez $t0, 0x8002db34
+  8002db2c nop 
+  8002db30 addiu $a1, $zero, -1
+  8002db34 jr $ra
+  8002db38 nop 
+== 8002EC64..8002EFEC 904 bytes IDENTITY
+  8002ec64 addiu $sp, $sp, -0x18
+  8002ec68 sw $ra, 0x14($sp)
+  8002ec6c lui $v0, 0x8006
+  8002ec70 lw $v0, 0xe30($v0)
+  8002ec74 lui $v1, 0x8003
+  8002ec78 jal 0x800240d4
+  8002ec7c nop 
+  8002ec80 sll $v0, $v0, 2
+  8002ec84 addu $v0, $v0, $v1
+  8002ec88 lw $v0, -0x1358($v0)
+  8002ec8c nop 
+  8002ec90 jalr $v0
+  8002ec94 nop 
+  8002ec98 lw $ra, 0x14($sp)
+  8002ec9c nop 
+  8002eca0 j 0x8002f1ec
+  8002eca4 addiu $sp, $sp, 0x18
+  8002eca8 lb $t0, -0x570($zero)
+  8002ecac lb $t1, 0x1340($zero)
+  8002ecb0 lb $sp, -0x3ea8($zero)
+  8002ecb4 lb $gp, -0x3a10($zero)
+  8002ecb8 lb $sp, -0x3478($zero)
+  8002ecbc lb $sp, -0x30bc($zero)
+  8002ecc0 lb $sp, -0x3188($zero)
+  8002ecc4 lb $gp, -0x37d8($zero)
+  8002ecc8 lb $sp, -0x37b4($zero)
+  8002eccc lb $gp, -0x39a4($zero)
+  8002ecd0 lb $sp, 0x3cf0($zero)
+  8002ecd4 lb $sp, 0x44c4($zero)
+  8002ecd8 lb $sp, 0x52bc($zero)
+  8002ecdc lb $sp, 0x52bc($zero)
+  8002ece0 lb $sp, 0x52bc($zero)
+  8002ece4 lb $sp, 0x52bc($zero)
+  8002ece8 lb $sp, 0x52bc($zero)
+  8002ecec lb $sp, 0x52bc($zero)
+  8002ecf0 lui $t0, 0x8005
+  8002ecf4 lbu $t0, -0x979($t0)
+  8002ecf8 move $s1, $a0
+  8002ecfc addiu $t1, $zero, 7
+  8002ed00 beq $a0, $t1, 0x8002ed34
+  8002ed04 andi $t1, $t0, 1
+  8002ed08 addiu $t1, $zero, 4
+  8002ed0c beq $a0, $t1, 0x8002ed34
+  8002ed10 andi $t1, $t0, 2
+  8002ed14 addiu $t1, $zero, 5
+  8002ed18 beq $a0, $t1, 0x8002ed34
+  8002ed1c andi $t1, $t0, 4
+  8002ed20 addiu $t1, $zero, 2
+  8002ed24 beq $a0, $t1, 0x8002ed34
+  8002ed28 andi $t1, $t0, 8
+  8002ed2c j 0x80035770
+  8002ed30 nop 
+  8002ed34 beqz $t1, 0x8002ed40
+  8002ed38 nop 
+  8002ed3c addiu $s1, $a0, 0x10
+  8002ed40 j 0x80035770
+  8002ed44 nop 
+  8002ed48 nop 
+  8002ed4c lui $v0, 0x8003
+  8002ed50 lbu $a0, -0x12b8($v0)
+  8002ed54 addiu $v1, $zero, 1
+  8002ed58 beq $a0, $v1, 0x8002ed68
+  8002ed5c addiu $v1, $zero, 0x21
+  8002ed60 j 0x8002dad0
+  8002ed64 nop 
+  8002ed68 sb $zero, -0x12b8($v0)
+  8002ed6c lui $v0, 0x8005
+  8002ed70 ori $v0, $v0, 0xe7b4
+  8002ed74 sw $v1, ($v0)
+  8002ed78 addiu $v1, $zero, 3
+  8002ed7c sb $v1, 0x2510($v0)
+  8002ed80 addiu $v1, $zero, 0x1a
+  8002ed84 jr $ra
+  8002ed88 sw $v1, 0x250c($v0)
+  8002ed8c lui $t0, 0x8003
+  8002ed90 j 0x80098a5c
+  8002ed94 sh $zero, -0x12b8($t0)
+  8002ed98 lui $t0, 0x8006
+  8002ed9c lhu $t1, -0x29e($t0)
+  8002eda0 lhu $t2, -0x296($t0)
+  8002eda4 nop 
+  8002eda8 or $t1, $t1, $t2
+  8002edac andi $t2, $t1, 0x800
+  8002edb0 beqz $t2, 0x8002edc4
+  8002edb4 nop 
+  8002edb8 addiu $t2, $zero, 4
+  8002edbc j 0x8008f92c
+  8002edc0 sw $t2, -0x1848($t0)
+  8002edc4 andi $t2, $t1, 0x40
+  8002edc8 beqz $t2, 0x8002ede0
+  8002edcc nop 
+  8002edd0 addiu $t2, $zero, 3
+  8002edd4 sw $t2, -0x1844($t0)
+  8002edd8 addiu $t2, $zero, 0x3b
+  8002eddc sw $t2, -0x1840($t0)
+  8002ede0 j 0x8008f92c
+  8002ede4 nop 
+  8002ede8 addiu $sp, $sp, -0x28
+  8002edec sw $ra, 0x24($sp)
+  8002edf0 sw $s0, 0x20($sp)
+  8002edf4 sw $s1, 0x1c($sp)
+  8002edf8 sw $s2, 0x18($sp)
+  8002edfc sw $s3, 0x14($sp)
+  8002ee00 lui $t0, 0x8006
+  8002ee04 lbu $t0, -0x4b0($t0)
+  8002ee08 nop 
+  8002ee0c sll $t1, $t0, 4
+  8002ee10 addu $t1, $t1, $t0
+  8002ee14 lui $s0, 0x8005
+  8002ee18 addiu $s0, $s0, 0x26ac
+  8002ee1c addu $s0, $s0, $t1
+  8002ee20 lui $s1, 0x8003
+  8002ee24 addiu $s1, $s1, -0x1076
+  8002ee28 addu $s1, $s1, $t1
+  8002ee2c move $t2, $zero
+  8002ee30 addiu $t5, $zero, 0x11
+  8002ee34 addu $t3, $s1, $t2
+  8002ee38 lbu $t3, ($t3)
+  8002ee3c addu $t4, $s0, $t2
+  8002ee40 sb $t3, ($t4)
+  8002ee44 addiu $t2, $t2, 1
+  8002ee48 bne $t2, $t5, 0x8002ee34
+  8002ee4c nop 
+  8002ee50 j 0x8002ef00
+  8002ee54 nop 
+  8002ee58 lbu $v0, ($s0)
+  8002ee5c addiu $v1, $zero, 5
+  8002ee60 bne $v0, $v1, 0x8002ee7c
+  8002ee64 lui $v1, 0x8005
+  8002ee68 lbu $v0, -0x979($v1)
+  8002ee6c nop 
+  8002ee70 andi $v0, $v0, 0x10
+  8002ee74 jr $ra
+  8002ee78 sltiu $v0, $v0, 1
+  8002ee7c jr $ra
+  8002ee80 move $v0, $zero
+  8002ee84 addiu $sp, $sp, -0x28
+  8002ee88 sw $ra, 0x24($sp)
+  8002ee8c jal 0x800951a0
+  8002ee90 nop 
+  8002ee94 lui $t0, 0x800a
+  8002ee98 addiu $t0, $t0, -0x1a74
+  8002ee9c lbu $t1, 1($t0)
+  8002eea0 nop 
+  8002eea4 beqz $t1, 0x8002eee8
+  8002eea8 nop 
+  8002eeac lui $t2, 0x8019
+  8002eeb0 lbu $t1, 0x1ad5($t2)
+  8002eeb4 lui $t0, 0x800a
+  8002eeb8 addiu $t0, $t0, -0x19ab
+  8002eebc addu $t0, $t0, $t1
+  8002eec0 lbu $a1, ($t0)
+  8002eec4 addiu $t0, $zero, 0x80
+  8002eec8 sw $t0, 0x10($sp)
+  8002eecc sw $t0, 0x14($sp)
+  8002eed0 sw $t0, 0x18($sp)
+  8002eed4 sw $zero, 0x1c($sp)
+  8002eed8 addiu $a0, $zero, 0x130
+  8002eedc addiu $a2, $zero, 0x2a
+  8002eee0 jal 0x80096990
+  8002eee4 addiu $a3, $zero, 0xa
+  8002eee8 lw $ra, 0x24($sp)
+  8002eeec addiu $sp, $sp, 0x28
+  8002eef0 jr $ra
+  8002eef4 nop 
+  8002eef8 bne $s3, $t0, 0x8002ee78
+  8002eefc nop 
+  8002ef00 lw $ra, 0x24($sp)
+  8002ef04 lw $s3, 0x14($sp)
+  8002ef08 lw $s2, 0x18($sp)
+  8002ef0c lw $s1, 0x1c($sp)
+  8002ef10 lw $s0, 0x20($sp)
+  8002ef14 jr $ra
+  8002ef18 addiu $sp, $sp, 0x28
+  8002ef1c sltiu $at, $v1, 0xc
+  8002ef20 bnez $at, 0x8002ef30
+  8002ef24 lui $at, 0x8005
+  8002ef28 addu $at, $at, $v1
+  8002ef2c lbu $v1, 0x2e08($at)
+  8002ef30 jr $ra
+  8002ef34 nop 
+  8002ef38 sltiu $at, $a0, 0xc
+  8002ef3c bnez $at, 0x8002ef4c
+  8002ef40 lui $at, 0x8005
+  8002ef44 addu $at, $at, $a0
+  8002ef48 lbu $a0, 0x2e08($at)
+  8002ef4c jr $ra
+  8002ef50 nop 
+  8002ef54 beqz $v1, 0x8002ef64
+  8002ef58 sltiu $at, $s3, 0xc
+  8002ef5c bnez $at, 0x8002ef68
+  8002ef60 nop 
+  8002ef64 addiu $s3, $zero, 0xc
+  8002ef68 jr $ra
+  8002ef6c nop 
+  8002ef70 lbu $t1, 0x9c5($t0)
+  8002ef74 lhu $t2, 0x9c6($t0)
+  8002ef78 lui $t3, 0x8005
+  8002ef7c sb $t1, -0x97b($t3)
+  8002ef80 j 0x80025738
+  8002ef84 sh $t2, -0x97a($t3)
+== 80031104..80031108 4 bytes 
+  80031104 j 0x800240ac
+== 8003147C..80031484 8 bytes 
+  8003147c jal 0x80038d64
+  80031480 nop 
+== 80033354..8003335C 8 bytes 
+  80033354 jal 0x800483ac
+  80033358 nop 
+== 8003339C..800333AC 16 bytes 
+  8003339c jal 0x8004a940
+  800333a0 nop 
+  800333a4 nop 
+  800333a8 nop 
+== 8003340C..8003341C 16 bytes 
+  8003340c jal 0x8004a96c
+  80033410 nop 
+  80033414 nop 
+  80033418 nop 
+== 800334B8..800334C0 8 bytes 
+  800334b8 jal 0x800483ac
+  800334bc nop 
+== 80033F7C..80033F80 4 bytes 
+  80033f7c lui $a1, 0x8004
+== 80033FA4..80033FA8 4 bytes 
+  80033fa4 addiu $a1, $a1, 0x48cc
+== 80033FB8..80033FBC 4 bytes 
+  80033fb8 jal 0x80047ddc
+== 80034080..80034090 16 bytes 
+  80034080 andi $a0, $a0, 0x20
+  80034084 srl $v0, $a0, 3
+  80034088 addu $v0, $v0, $a0
+  8003408c nop 
+== 800340AC..800340B4 8 bytes 
+  800340ac lui $a2, 0x8004
+  800340b0 addiu $a2, $a2, 0x48cc
+== 800340E0..800340E4 4 bytes 
+  800340e0 jal 0x80047dec
+== 800341C0..800341C8 8 bytes 
+  800341c0 jal 0x80038ebc
+  800341c4 lhu $a0, ($v1)
+== 80034284..80034288 4 bytes 
+  80034284 lui $a1, 0x8004
+== 800342A4..800342B4 16 bytes 
+  800342a4 addiu $a1, $a1, -0x4744
+  800342a8 addu $v1, $v1, $a1
+  800342ac lhu $a0, ($v1)
+  800342b0 jal 0x80048520
+== 80034398..800343A8 16 bytes 
+  80034398 andi $a0, $a0, 0x20
+  8003439c srl $v0, $a0, 2
+  800343a0 subu $v0, $a0, $v0
+  800343a4 nop 
+== 800343C0..800343C8 8 bytes 
+  800343c0 lui $a2, 0x8004
+  800343c4 addiu $a2, $a2, -0x4744
+== 800343F4..800343F8 4 bytes 
+  800343f4 jal 0x80047e0c
+== 800345C4..800345D4 16 bytes 
+  800345c4 jal 0x800483ac
+  800345c8 nop 
+  800345cc addiu $s2, $zero, 1
+  800345d0 bne $v0, $s2, 0x80034d84
+== 80034604..80034614 16 bytes 
+  80034604 jal 0x8004a998
+  80034608 nop 
+  8003460c nop 
+  80034610 nop 
+== 80034690..800346A0 16 bytes 
+  80034690 jal 0x8004a9c8
+  80034694 nop 
+  80034698 nop 
+  8003469c nop 
+== 80034764..80034770 12 bytes 
+  80034764 jal 0x8002d9dc
+  80034768 lui $v0, 0x8006
+  8003476c nop 
+== 8003566C..80035680 20 bytes 
+  8003566c lui $v0, 0x8004
+  80035670 addiu $s2, $v0, -0x7678
+  80035674 lui $v1, 0x8005
+  80035678 addiu $s1, $v1, -0x70b0
+  8003567c addiu $s0, $zero, 0x1b
+== 80035768..80035778 16 bytes IDENTITY
+  80035768 j 0x80038e80
+  8003576c sw $s0, 0x20($sp)
+  80035770 move $s0, $a1
+  80035774 slti $v0, $s1, 0xe0
+== 80035808..80035810 8 bytes 
+  80035808 lui $s4, 0x8004
+  8003580c addiu $s2, $s4, -0x7678
+== 8003584C..80035850 4 bytes 
+  8003584c addiu $a2, $s4, -0x7678
+== 80035954..8003595C 8 bytes 
+  80035954 lui $v0, 0x8004
+  80035958 addiu $s0, $v0, -0x7678
+== 80035AEC..80035AF0 4 bytes 
+  80035aec addiu $v1, $v1, -0x7350
+== 80035BF0..80035BF4 4 bytes 
+  80035bf0 addiu $v0, $v0, -0x7190
+== 80038988..800389F8 112 bytes 
+  80038988 nop 
+  8003898c nop 
+  80038990 nop 
+  80038994 nop 
+  80038998 nop 
+  8003899c nop 
+  800389a0 nop 
+  800389a4 nop 
+  800389a8 nop 
+  800389ac nop 
+  800389b0 nop 
+  800389b4 nop 
+  800389b8 nop 
+  800389bc nop 
+  800389c0 nop 
+  800389c4 nop 
+  800389c8 nop 
+  800389cc nop 
+  800389d0 nop 
+  800389d4 nop 
+  800389d8 nop 
+  800389dc nop 
+  800389e0 nop 
+  800389e4 nop 
+  800389e8 nop 
+  800389ec nop 
+  800389f0 nop 
+  800389f4 nop 
+== 80038D34..80038D8C 88 bytes IDENTITY
+  80038d34 andi $t6, $v0, 0xdf
+  80038d38 addiu $t7, $zero, 0x80
+  80038d3c bne $t6, $t7, 0x80038d54
+  80038d40 nop 
+  80038d44 lui $t0, 0x8005
+  80038d48 addiu $t0, $t0, -0x7d1c
+  80038d4c jr $ra
+  80038d50 nop 
+  80038d54 andi $t1, $v0, 0x1f
+  80038d58 sll $t1, $t1, 2
+  80038d5c j 0x8004a9d0
+  80038d60 nop 
+  80038d64 lbu $t6, 6($a2)
+  80038d68 nop 
+  80038d6c sltiu $t7, $t6, 4
+  80038d70 bnez $t7, 0x80038d84
+  80038d74 nop 
+  80038d78 addiu $a0, $zero, 0x32
+  80038d7c j 0x8001f5e8
+  80038d80 nop 
+  80038d84 j 0x8004aa70
+  80038d88 nop 
+== 80038E80..80038F14 148 bytes 
+  80038e80 andi $t5, $a0, 0xffef
+  80038e84 bnez $t5, 0x80038eb4
+  80038e88 lui $t6, 0x8005
+  80038e8c lw $t6, 0x2f44($t6)
+  80038e90 lui $t7, 0x801e
+  80038e94 addiu $t7, $t7, -0x4948
+  80038e98 beq $t6, $t7, 0x80038eb0
+  80038e9c addiu $t7, $t7, -0x4a4
+  80038ea0 bne $t6, $t7, 0x80038eb4
+  80038ea4 nop 
+  80038ea8 j 0x8004aa44
+  80038eac move $a0, $zero
+  80038eb0 addiu $a0, $zero, 0x1b
+  80038eb4 j 0x8004aa44
+  80038eb8 nop 
+  80038ebc addiu $sp, $sp, -0x18
+  80038ec0 sw $ra, 0x10($sp)
+  80038ec4 lui $t0, 0x8006
+  80038ec8 lh $t1, -0x195c($t0)
+  80038ecc addiu $t2, $zero, 4
+  80038ed0 bne $t1, $t2, 0x80038ee4
+  80038ed4 lui $t0, 0x8009
+  80038ed8 lbu $t3, -0x5ce8($t0)
+  80038edc nop 
+  80038ee0 sb $t3, -0x5ce7($t0)
+  80038ee4 jal 0x800403e0
+  80038ee8 sw $t1, 0x14($sp)
+  80038eec lw $t1, 0x14($sp)
+  80038ef0 addiu $t2, $zero, 4
+  80038ef4 bne $t1, $t2, 0x80038f04
+  80038ef8 lui $t0, 0x8009
+  80038efc addiu $t3, $zero, 0xff
+  80038f00 sb $t3, -0x5ce7($t0)
+  80038f04 lw $ra, 0x10($sp)
+  80038f08 nop 
+  80038f0c jr $ra
+  80038f10 addiu $sp, $sp, 0x18
+== 800396DC..8003974C 112 bytes 
+  800396dc lb $a1, 0x2f10($zero)
+  800396e0 lb $sp, -0x4d48($zero)
+  800396e4 lb $a1, 0x2f44($zero)
+  800396e8 lb $sp, -0x4948($zero)
+  800396ec lb $a1, 0x2f78($zero)
+  800396f0 lb $sp, -0x4d48($zero)
+  800396f4 lb $a1, 0x5f98($zero)
+  800396f8 lb $sp, -0x4d40($zero)
+  800396fc lb $a0, -0xd80($zero)
+  80039700 lb $sp, -0x4e48($zero)
+  80039704 lb $a1, 0x2e50($zero)
+  80039708 lb $sp, -0x4e2c($zero)
+  8003970c lb $a1, 0x2e80($zero)
+  80039710 lb $sp, -0x4e28($zero)
+  80039714 lb $a1, 0x2eb0($zero)
+  80039718 lb $sp, -0x4e20($zero)
+  8003971c lb $a1, 0x2ee0($zero)
+  80039720 lb $sp, -0x4e18($zero)
+  80039724 lb $a1, 0x674c($zero)
+  80039728 sll $zero, $zero, 0x18
+  8003972c lb $a1, 0x6750($zero)
+  80039730 sll $zero, $zero, 0x18
+  80039734 lb $a1, 0x6754($zero)
+  80039738 sll $zero, $zero, 0x18
+  8003973c lb $at, 0x3e18($zero)
+  80039740 jal 0x801db7b8
+  80039744 lb $a1, 0x5f64($zero)
+  80039748 lb $sp, -0x4648($zero)
+== 8003ACCC..8003AD24 88 bytes IDENTITY
+  8003accc andi $t6, $v0, 0xdf
+  8003acd0 addiu $t7, $zero, 0x80
+  8003acd4 bne $t6, $t7, 0x8003ace8
+  8003acd8 nop 
+  8003acdc addiu $a0, $zero, 0x84
+  8003ace0 jr $ra
+  8003ace4 nop 
+  8003ace8 andi $t0, $v0, 0x1f
+  8003acec sll $t0, $t0, 1
+  8003acf0 j 0x8004a974
+  8003acf4 nop 
+  8003acf8 andi $t6, $v0, 0xdf
+  8003acfc addiu $t7, $zero, 0x80
+  8003ad00 bne $t6, $t7, 0x8003ad18
+  8003ad04 nop 
+  8003ad08 lui $v1, 0x8005
+  8003ad0c addiu $v1, $v1, -0x7d1c
+  8003ad10 jr $ra
+  8003ad14 nop 
+  8003ad18 andi $t0, $v0, 0x1f
+  8003ad1c sll $t0, $t0, 2
+  8003ad20 j 0x8004a9a0
+== 8003B8BC..8003B9DC 288 bytes 
+== 8003DDEC..8003DE34 72 bytes IDENTITY
+  8003ddec lui $t6, 0x8009
+  8003ddf0 lbu $t6, -0x5ce7($t6)
+  8003ddf4 addiu $t7, $zero, 0x80
+  8003ddf8 andi $t6, $t6, 0xdf
+  8003ddfc bne $t6, $t7, 0x8003de08
+  8003de00 nop 
+  8003de04 addiu $a0, $zero, 0x2f
+  8003de08 j 0x8001f5e8
+  8003de0c nop 
+  8003de10 lui $t6, 0x8009
+  8003de14 lbu $t6, -0x5ce8($t6)
+  8003de18 addiu $t7, $zero, 0x80
+  8003de1c andi $t6, $t6, 0xdf
+  8003de20 bne $t6, $t7, 0x8003de2c
+  8003de24 nop 
+  8003de28 addiu $a0, $zero, 0x30
+  8003de2c j 0x8001f5e8
+  8003de30 nop 
+== 8003FA1C..8003FA64 72 bytes IDENTITY
+  8003fa1c lui $t0, 0x8006
+  8003fa20 lw $t1, -0x470($t0)
+  8003fa24 addiu $t2, $zero, 0x13
+  8003fa28 lbu $t3, -0x4a8($t0)
+  8003fa2c bne $t1, $t2, 0x8003fa40
+  8003fa30 andi $t3, $t3, 1
+  8003fa34 sw $zero, -0x470($t0)
+  8003fa38 ori $t3, $t3, 4
+  8003fa3c sb $t3, -0x4a8($t0)
+  8003fa40 lw $t1, -0x46c($t0)
+  8003fa44 lbu $t3, -0x4a7($t0)
+  8003fa48 bne $t1, $t2, 0x8003fa5c
+  8003fa4c andi $t3, $t3, 1
+  8003fa50 sw $zero, -0x46c($t0)
+  8003fa54 ori $t3, $t3, 4
+  8003fa58 sb $t3, -0x4a7($t0)
+  8003fa5c j 0x800a2124
+  8003fa60 lw $t1, -0x470($t0)
+== 800403E0..8004046C 140 bytes IDENTITY
+  800403e0 lui $t0, 0x8009
+  800403e4 lbu $t1, -0x5cf8($t0)
+  800403e8 lbu $t2, -0x5ce7($t0)
+  800403ec bnez $t1, 0x80040448
+  800403f0 nop 
+  800403f4 lui $t3, 0x8003
+  800403f8 lbu $t3, -0x12b7($t3)
+  800403fc addiu $t4, $zero, 0x8e
+  80040400 beq $t3, $t4, 0x80040418
+  80040404 andi $t2, $t2, 0xdf
+  80040408 bnez $t3, 0x80040448
+  8004040c addiu $t4, $zero, 0x80
+  80040410 bne $t2, $t4, 0x80040448
+  80040414 nop 
+  80040418 lui $t3, 0x8004
+  8004041c addiu $t3, $t3, -0x6924
+  80040420 addiu $t4, $zero, 0xe
+  80040424 lw $t5, ($t3)
+  80040428 lw $t6, 4($t3)
+  8004042c addiu $t3, $t3, 8
+  80040430 addiu $t4, $t4, -1
+  80040434 bnez $t4, 0x80040424
+  80040438 sw $t6, ($t5)
+  8004043c addiu $a0, $zero, 0x31
+  80040440 j 0x8001f5e8
+  80040444 nop 
+  80040448 lui $t3, 0x8005
+  8004044c lui $t4, 0x8005
+  80040450 addiu $t4, $t4, 0x4a94
+  80040454 j 0x80018818
+  80040458 sw $t4, 0x5f64($t3)
+  8004045c nop 
+  80040460 nop 
+  80040464 nop 
+  80040468 nop 
+== 80041AD8..80041B2C 84 bytes 
+  80041ad8 sltiu $v0, $t0, 4
+  80041adc beqz $v0, 0x80041b10
+  80041ae0 nop 
+  80041ae4 sltiu $v0, $t0, 2
+  80041ae8 beqz $v0, 0x80041b08
+  80041aec nop 
+  80041af0 sll $v0, $t0, 3
+  80041af4 subu $v0, $v0, $t0
+  80041af8 sll $v0, $v0, 2
+  80041afc subu $v0, $v0, $t0
+  80041b00 jr $ra
+  80041b04 sll $v0, $v0, 2
+  80041b08 j 0x8004aa18
+  80041b0c nop 
+  80041b10 lui $v1, 0x8005
+  80041b14 addiu $v1, $v1, -0x7d14
+  80041b18 lui $v0, 0x800a
+  80041b1c addiu $v0, $v0, -0x14e0
+  80041b20 subu $v1, $v1, $v0
+  80041b24 jr $ra
+  80041b28 move $v0, $zero
+== 800448CC..80044A4C 384 bytes 
+== 80047DDC..80047E48 108 bytes IDENTITY
+  80047ddc addiu $t5, $zero, 0x86
+  80047de0 addiu $t4, $zero, 0
+  80047de4 j 0x80047e1c
+  80047de8 addiu $t9, $zero, 0x2e
+  80047dec addiu $t5, $zero, 0x88
+  80047df0 addiu $t4, $zero, 1
+  80047df4 j 0x80047e1c
+  80047df8 addiu $t9, $zero, 0x2f
+  80047dfc addiu $t5, $zero, 0x8a
+  80047e00 addiu $t4, $zero, 0
+  80047e04 j 0x80047e1c
+  80047e08 addiu $t9, $zero, 0x30
+  80047e0c addiu $t5, $zero, 0x8a
+  80047e10 addiu $t4, $zero, 1
+  80047e14 j 0x80047e1c
+  80047e18 addiu $t9, $zero, 0x30
+  80047e1c lui $t6, 0x8009
+  80047e20 addu $t6, $t6, $t4
+  80047e24 lbu $t6, -0x5ce8($t6)
+  80047e28 addiu $t7, $zero, 0x80
+  80047e2c andi $t8, $t6, 0xdf
+  80047e30 bne $t8, $t7, 0x80047e44
+  80047e34 nop 
+  80047e38 beq $t6, $t7, 0x80047e44
+  80047e3c move $a0, $t9
+  80047e40 move $a0, $t5
+  80047e44 j 0x8001f5e8
+== 8004819C..80048228 140 bytes IDENTITY
+  8004819c sll $t4, $a2, 2
+  800481a0 addu $t4, $t4, $t2
+  800481a4 lw $t5, ($t4)
+  800481a8 addiu $t6, $zero, 0x14
+  800481ac bne $t5, $t6, 0x800481f0
+  800481b0 xori $t7, $a2, 1
+  800481b4 addu $v0, $a2, $v0
+  800481b8 sw $zero, ($t4)
+  800481bc sll $t8, $t7, 2
+  800481c0 addu $t8, $t8, $t2
+  800481c4 lw $t8, ($t8)
+  800481c8 lui $t9, 0x8006
+  800481cc addu $t9, $t9, $t7
+  800481d0 lbu $t7, -0x4a8($t9)
+  800481d4 addiu $t6, $zero, 4
+  800481d8 bnez $t8, 0x800481e8
+  800481dc xori $t7, $t7, 4
+  800481e0 sltiu $t7, $t7, 1
+  800481e4 addu $t6, $t6, $t7
+  800481e8 jr $ra
+  800481ec sb $t6, ($v0)
+  800481f0 j 0x800449ec
+  800481f4 nop 
+  800481f8 lui $v1, 0x8006
+  800481fc lui $t0, 0x8009
+  80048200 lbu $t9, -0x5ce8($t0)
+  80048204 move $t0, $s0
+  80048208 sltiu $t9, $t9, 0x40
+  8004820c bnez $t9, 0x80048220
+  80048210 nop 
+  80048214 bnez $t0, 0x80048220
+  80048218 nop 
+  8004821c addiu $t0, $zero, 0xc
+  80048220 jr $ra
+  80048224 sll $t0, $t0, 2
+== 80048294..800482F4 96 bytes IDENTITY
+  80048294 lui $t6, 0x8009
+  80048298 lbu $t6, -0x5ce7($t6)
+  8004829c addiu $t7, $zero, 0x80
+  800482a0 andi $t6, $t6, 0xdf
+  800482a4 bne $t6, $t7, 0x800482b0
+  800482a8 nop 
+  800482ac addiu $a0, $zero, 0x30
+  800482b0 j 0x8001f5e8
+  800482b4 nop 
+  800482b8 andi $t6, $v0, 0xdf
+  800482bc addiu $t7, $zero, 0x80
+  800482c0 bne $t6, $t7, 0x800482d4
+  800482c4 nop 
+  800482c8 addiu $a0, $zero, 0x82
+  800482cc jr $ra
+  800482d0 nop 
+  800482d4 andi $t0, $v0, 0x1f
+  800482d8 sll $t0, $t0, 1
+  800482dc j 0x8004a948
+  800482e0 nop 
+== 800483B0..80048410 96 bytes IDENTITY
+  800483b0 lh $v0, -0x195c($v0)
+  800483b4 addiu $t6, $zero, 2
+  800483b8 bne $v0, $t6, 0x80048408
+  800483bc nop 
+  800483c0 lui $t8, 0x8009
+  800483c4 lbu $t9, -0x5ce8($t8)
+  800483c8 lbu $t8, -0x5ce7($t8)
+  800483cc andi $t6, $t9, 0x1f
+  800483d0 bnez $t6, 0x800483e8
+  800483d4 srl $t7, $t9, 5
+  800483d8 addiu $t7, $t7, -2
+  800483dc sltiu $t7, $t7, 4
+  800483e0 bnez $t7, 0x80048404
+  800483e4 nop 
+  800483e8 andi $t6, $t8, 0x1f
+  800483ec bnez $t6, 0x80048408
+  800483f0 srl $t7, $t8, 5
+  800483f4 addiu $t7, $t7, -2
+  800483f8 sltiu $t7, $t7, 4
+  800483fc beqz $t7, 0x80048408
+  80048400 nop 
+  80048404 addiu $v0, $zero, 1
+  80048408 jr $ra
+  8004840c move $v1, $v0
+== 80048520..8004855C 60 bytes IDENTITY
+  80048520 lui $t6, 0x8006
+  80048524 lh $t6, -0x195c($t6)
+  80048528 addiu $t7, $zero, 5
+  8004852c bne $t6, $t7, 0x80048554
+  80048530 lui $t6, 0x8009
+  80048534 lbu $t6, -0x5ce8($t6)
+  80048538 addiu $t7, $zero, 0x40
+  8004853c andi $t8, $t6, 0xdf
+  80048540 bne $t8, $t7, 0x80048554
+  80048544 nop 
+  80048548 addiu $a0, $zero, 0x25
+  8004854c j 0x8001f5e8
+  80048550 nop 
+  80048554 j 0x80047dfc
+  80048558 nop 
+== 80048784..800487A8 36 bytes IDENTITY
+  80048784 lui $t6, 0x8009
+  80048788 lbu $t6, -0x5ce8($t6)
+  8004878c addiu $t7, $zero, 0x80
+  80048790 andi $t6, $t6, 0xdf
+  80048794 bne $t6, $t7, 0x800487a0
+  80048798 nop 
+  8004879c addiu $a0, $zero, 0x2e
+  800487a0 j 0x8001f5e8
+  800487a4 nop 
+== 80048CB0..80048FC0 784 bytes 
+== 8004A790..8004AA94 772 bytes 
+== 8004BBC8..8004BD0C 324 bytes 
+== 8004F784..8004F798 20 bytes 
+  8004f784 lb $v0, -0x1268($zero)
+  8004f788 lb $t1, 0x24a8($zero)
+  8004f78c lb $t1, 0x24f0($zero)
+  8004f790 lb $t1, -0x7808($zero)
+  8004f794 lb $v0, -0x1274($zero)
+== 8004F7A8..8004F7B4 12 bytes 
+  8004f7a8 lb $v0, -0x2750($zero)
+  8004f7ac lb $t2, 0x1acc($zero)
+  8004f7b0 lb $at, -0x76e0($zero)
+== 8004F7CC..8004F7D0 4 bytes 
+  8004f7cc lb $t2, ($zero)
+== 80056704..8005674C 72 bytes 
+== 80056874..80056888 20 bytes 

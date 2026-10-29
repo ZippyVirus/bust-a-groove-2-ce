@@ -1,0 +1,1447 @@
+
+C:/Users/NinSe/AppData/Local/Temp/claude/C--Bust-a-Groove-2-CE/f0df59ed-373d-4ad5-bcbc-3d58ca66fee1/scratchpad/cc/review.elf:     file format elf32-littlemips
+
+
+Disassembly of section .fn.CharacterSelect_Init:
+
+8008f76c <CharacterSelect_Init>:
+8008f76c:	lui	v0,0x8009
+8008f770:	lhu	v1,-2356(v0)
+8008f774:	addiu	sp,sp,-56
+8008f778:	addiu	v0,v0,-2356
+8008f77c:	sh	v1,32(sp)
+8008f780:	lhu	v1,2(v0)
+8008f784:	sw	s1,48(sp)
+8008f788:	sh	v1,34(sp)
+8008f78c:	lhu	v1,4(v0)
+8008f790:	lhu	v0,6(v0)
+8008f794:	sw	s0,44(sp)
+8008f798:	lui	s1,0x8005
+8008f79c:	lui	s0,0x8009
+8008f7a0:	sw	ra,52(sp)
+8008f7a4:	sh	v1,36(sp)
+8008f7a8:	sh	v0,38(sp)
+8008f7ac:	ori	s1,s1,0xe6cc
+8008f7b0:	jal	8002ca20 <Frame_ResetGraphics>
+8008f7b4:	sw	zero,28544(s0)
+8008f7b8:	li	a2,40
+8008f7bc:	move	a1,zero
+8008f7c0:	addiu	a0,s0,27836
+8008f7c4:	jal	8004b5cc <memset>
+8008f7c8:	sw	zero,0(s1)
+8008f7cc:	lui	v0,0x7fff
+8008f7d0:	ori	v1,s0,0x6cbc
+8008f7d4:	ori	v0,v0,0xffff
+8008f7d8:	sw	v0,24(v1)
+8008f7dc:	jal	8009281c <SelectAssets_Load>
+8008f7e0:	sw	v0,28(v1)
+8008f7e4:	jal	80096e3c <CE_Select_LoadRow40>
+8008f7e8:	nop
+8008f7ec:	jal	800926b4 <CharacterSelect_LoadUnlocks>
+8008f7f0:	nop
+8008f7f4:	li	v1,128
+8008f7f8:	lui	v0,0x8009
+8008f7fc:	addiu	v0,v0,26656
+8008f800:	sw	zero,24(sp)
+8008f804:	sw	v1,20(sp)
+8008f808:	lhu	v1,20(v0)
+8008f80c:	lui	a2,0x800a
+8008f810:	sw	v1,16(sp)
+8008f814:	lhu	a3,22(v0)
+8008f818:	addiu	a2,a2,10304
+8008f81c:	addiu	a1,sp,32
+8008f820:	jal	800a20a4 <CE_IconGrid_InitWrapper>
+8008f824:	addiu	a0,s0,28684
+8008f828:	li	a2,32
+8008f82c:	move	a1,zero
+8008f830:	jal	8004b5cc <memset>
+8008f834:	addiu	a0,s0,28412
+8008f838:	li	a2,32
+8008f83c:	move	a1,zero
+8008f840:	jal	8004b5cc <memset>
+8008f844:	addiu	a0,s0,28444
+8008f848:	move	a1,zero
+8008f84c:	addiu	a0,s0,28476
+8008f850:	jal	8004b5cc <memset>
+8008f854:	li	a2,32
+8008f858:	lh	a1,-40(s1)
+8008f85c:	lui	v0,0x8009
+8008f860:	li	v1,2
+8008f864:	bne	a1,v1,8008f8d8 <CharacterSelect_Init+0x16c>
+8008f868:	addiu	a0,v0,24776
+8008f86c:	sh	zero,28510(s0)
+8008f870:	sh	zero,28522(s0)
+8008f874:	lhu	v0,24776(v0)
+8008f878:	lui	s1,0x8009
+8008f87c:	sh	v0,28508(s0)
+8008f880:	lhu	v0,4(a0)
+8008f884:	lh	a1,24772(s1)
+8008f888:	li	a2,44
+8008f88c:	addiu	a0,s0,28672
+8008f890:	jal	80092218 <IconGroup_SetPosition>
+8008f894:	sh	v0,28520(s0)
+8008f898:	lh	a1,24772(s1)
+8008f89c:	li	a2,44
+8008f8a0:	ori	a0,s0,0x7000
+8008f8a4:	jal	80092218 <IconGroup_SetPosition>
+8008f8a8:	nop
+8008f8ac:	lui	v0,0x8009
+8008f8b0:	lw	ra,52(sp)
+8008f8b4:	sw	zero,27836(v0)
+8008f8b8:	lui	v0,0x8005
+8008f8bc:	ori	v0,v0,0xe7b4
+8008f8c0:	li	v1,13
+8008f8c4:	lw	s1,48(sp)
+8008f8c8:	lw	s0,44(sp)
+8008f8cc:	sw	v1,0(v0)
+8008f8d0:	jr	ra
+8008f8d4:	addiu	sp,sp,56
+8008f8d8:	lb	v1,5356(s1)
+8008f8dc:	nop
+8008f8e0:	sll	v0,v1,0x1
+8008f8e4:	addu	v0,v0,v1
+8008f8e8:	sll	v1,v1,0x2
+8008f8ec:	addu	a0,a0,v1
+8008f8f0:	lhu	v1,0(a0)
+8008f8f4:	sll	v0,v0,0x2
+8008f8f8:	addu	v0,s0,v0
+8008f8fc:	sh	v1,28508(v0)
+8008f900:	lb	v1,5356(s1)
+8008f904:	nop
+8008f908:	sll	v0,v1,0x1
+8008f90c:	addu	v0,v0,v1
+8008f910:	sll	v0,v0,0x2
+8008f914:	addu	v0,s0,v0
+8008f918:	sh	zero,28510(v0)
+8008f91c:	lb	v1,5356(s1)
+8008f920:	nop
+8008f924:	xori	a0,v1,0x1
+8008f928:	sll	v0,a0,0x1
+8008f92c:	addu	v0,v0,a0
+8008f930:	sll	v0,v0,0x2
+8008f934:	addiu	a0,s0,28508
+8008f938:	addu	v0,v0,a0
+8008f93c:	li	a0,-152
+8008f940:	bnez	v1,8008f950 <CharacterSelect_Init+0x1e4>
+8008f944:	sh	a0,0(v0)
+8008f948:	li	v1,512
+8008f94c:	sh	v1,28520(s0)
+8008f950:	sh	zero,2(v0)
+8008f954:	lui	v0,0x8005
+8008f958:	ori	v0,v0,0xfbb8
+8008f95c:	lb	v0,0(v0)
+8008f960:	lui	v1,0x8009
+8008f964:	sll	v0,v0,0x2
+8008f968:	addiu	v1,v1,24764
+8008f96c:	addu	v0,v0,v1
+8008f970:	lui	a0,0x8009
+8008f974:	lh	a1,0(v0)
+8008f978:	li	a2,44
+8008f97c:	b	8008f8a4 <CharacterSelect_Init+0x138>
+8008f980:	addiu	a0,a0,28672
+
+Disassembly of section .fn.CharacterSelect_Update:
+
+8008f9b0 <CharacterSelect_Update>:
+8008f9b0:	addiu	sp,sp,-32
+8008f9b4:	sw	s1,24(sp)
+8008f9b8:	lui	s1,0x8006
+8008f9bc:	sw	ra,28(sp)
+8008f9c0:	jal	8002c7f0 <Frame_Begin>
+8008f9c4:	sw	s0,20(sp)
+8008f9c8:	jal	8002cfcc <Sound_UpdateVoiceSlots>
+8008f9cc:	lui	s0,0x8009
+8008f9d0:	ori	v1,s1,0xee8c
+8008f9d4:	lw	v0,28544(s0)
+8008f9d8:	lw	v1,0(v1)
+8008f9dc:	move	a0,zero
+8008f9e0:	addu	v0,v0,v1
+8008f9e4:	jal	80035aa8 <Xa_Update>
+8008f9e8:	sw	v0,28544(s0)
+8008f9ec:	lhu	v0,-670(s1)
+8008f9f0:	nop
+8008f9f4:	andi	v0,v0,0x10
+8008f9f8:	beqz	v0,8008fa10 <CharacterSelect_Update+0x60>
+8008f9fc:	lui	v0,0x8005
+8008fa00:	lb	v1,28442(s0)
+8008fa04:	li	v0,1
+8008fa08:	beq	v1,v0,8008fa50 <CharacterSelect_Update+0xa0>
+8008fa0c:	lui	v0,0x8005
+8008fa10:	ori	v0,v0,0xfd6a
+8008fa14:	lhu	v0,0(v0)
+8008fa18:	nop
+8008fa1c:	andi	v0,v0,0x10
+8008fa20:	beqz	v0,8008fa3c <CharacterSelect_Update+0x8c>
+8008fa24:	lui	v0,0x8008
+8008fa28:	lui	v0,0x8009
+8008fa2c:	lb	v1,28474(v0)
+8008fa30:	li	v0,1
+8008fa34:	beq	v1,v0,8008fa50 <CharacterSelect_Update+0xa0>
+8008fa38:	lui	v0,0x8008
+8008fa3c:	ori	v0,v0,0xa350
+8008fa40:	lh	v1,0(v0)
+8008fa44:	li	v0,-1
+8008fa48:	bne	v1,v0,8008fb48 <CharacterSelect_Update+0x198>
+8008fa4c:	lui	s0,0x8009
+8008fa50:	lui	v0,0x8009
+8008fa54:	addiu	s0,v0,27836
+8008fa58:	lbu	v0,27873(v0)
+8008fa5c:	nop
+8008fa60:	bnez	v0,8008faa4 <CharacterSelect_Update+0xf4>
+8008fa64:	lui	v0,0x8008
+8008fa68:	lui	v0,0x8005
+8008fa6c:	ori	v0,v0,0xfb71
+8008fa70:	lbu	v0,0(v0)
+8008fa74:	nop
+8008fa78:	bnez	v0,8008faa4 <CharacterSelect_Update+0xf4>
+8008fa7c:	lui	v0,0x8008
+8008fa80:	jal	80035a80 <Xa_RequestFade>
+8008fa84:	li	a0,15
+8008fa88:	li	v0,1
+8008fa8c:	sb	v0,37(s0)
+8008fa90:	lui	v0,0x4
+8008fa94:	addiu	v0,v0,6
+8008fa98:	sw	zero,8(s0)
+8008fa9c:	sw	v0,32(s0)
+8008faa0:	lui	v0,0x8008
+8008faa4:	ori	v0,v0,0xa350
+8008faa8:	lh	v1,0(v0)
+8008faac:	li	v0,-1
+8008fab0:	bne	v1,v0,8008fb48 <CharacterSelect_Update+0x198>
+8008fab4:	lui	s0,0x8009
+8008fab8:	lui	v0,0x8005
+8008fabc:	ori	v0,v0,0xfb71
+8008fac0:	lbu	v0,0(v0)
+8008fac4:	nop
+8008fac8:	beqz	v0,8008fb48 <CharacterSelect_Update+0x198>
+8008facc:	li	v0,1
+8008fad0:	lb	v1,28442(s0)
+8008fad4:	nop
+8008fad8:	bne	v1,v0,8008fb0c <CharacterSelect_Update+0x15c>
+8008fadc:	li	a3,-1
+8008fae0:	li	a2,-1
+8008fae4:	li	a1,-1
+8008fae8:	jal	8002d230 <Sfx_Play>
+8008faec:	li	a0,513
+8008faf0:	li	v0,3
+8008faf4:	sh	v0,28442(s0)
+8008faf8:	lw	v0,28544(s0)
+8008fafc:	sb	zero,28440(s0)
+8008fb00:	sb	zero,28436(s0)
+8008fb04:	sw	v0,27860(s0)
+8008fb08:	lui	s0,0x8009
+8008fb0c:	lb	v1,28474(s0)
+8008fb10:	li	v0,1
+8008fb14:	bne	v1,v0,8008fb44 <CharacterSelect_Update+0x194>
+8008fb18:	li	a3,-1
+8008fb1c:	li	a2,-1
+8008fb20:	li	a1,-1
+8008fb24:	jal	8002d230 <Sfx_Play>
+8008fb28:	li	a0,513
+8008fb2c:	li	v0,3
+8008fb30:	sh	v0,28474(s0)
+8008fb34:	lw	v0,28544(s0)
+8008fb38:	sb	zero,28472(s0)
+8008fb3c:	sb	zero,28468(s0)
+8008fb40:	sw	v0,27864(s0)
+8008fb44:	lui	s0,0x8009
+8008fb48:	lh	a2,27868(s0)
+8008fb4c:	lb	a1,27870(s0)
+8008fb50:	jal	8008fba8 <ScreenFade_UpdateExit>
+8008fb54:	li	a0,33
+8008fb58:	lw	v0,27836(s0)
+8008fb5c:	lui	v1,0x8009
+8008fb60:	sll	v0,v0,0x2
+8008fb64:	addiu	v1,v1,27256
+8008fb68:	addu	v0,v0,v1
+8008fb6c:	lw	ra,28(sp)
+8008fb70:	lw	s1,24(sp)
+8008fb74:	lw	s0,20(sp)
+8008fb78:	lw	t9,0(v0)
+8008fb7c:	nop
+8008fb80:	jr	t9
+8008fb84:	addiu	sp,sp,32
+
+Disassembly of section .fn.ScreenFade_UpdateExit:
+
+8008fba8 <ScreenFade_UpdateExit>:
+8008fba8:	addiu	sp,sp,-64
+8008fbac:	lui	v0,0x8009
+8008fbb0:	sw	s0,40(sp)
+8008fbb4:	sw	ra,60(sp)
+8008fbb8:	sw	s4,56(sp)
+8008fbbc:	sw	s3,52(sp)
+8008fbc0:	sw	s2,48(sp)
+8008fbc4:	sw	s1,44(sp)
+8008fbc8:	addiu	s0,v0,27836
+8008fbcc:	lbu	v0,27873(v0)
+8008fbd0:	nop
+8008fbd4:	beqz	v0,8008fc38 <ScreenFade_UpdateExit+0x90>
+8008fbd8:	move	s4,a0
+8008fbdc:	lw	v0,8(s0)
+8008fbe0:	nop
+8008fbe4:	addiu	v0,v0,1
+8008fbe8:	lui	s1,0x8006
+8008fbec:	slti	a0,v0,16
+8008fbf0:	sw	v0,8(s0)
+8008fbf4:	beqz	a0,8008fc5c <ScreenFade_UpdateExit+0xb4>
+8008fbf8:	ori	v1,s1,0xee74
+8008fbfc:	sll	a2,v0,0x4
+8008fc00:	lw	v0,0(v1)
+8008fc04:	andi	a2,a2,0xff
+8008fc08:	sw	v0,32(sp)
+8008fc0c:	li	v0,3
+8008fc10:	sw	v0,28(sp)
+8008fc14:	li	v0,240
+8008fc18:	sw	v0,24(sp)
+8008fc1c:	li	v0,512
+8008fc20:	sw	v0,20(sp)
+8008fc24:	sw	zero,16(sp)
+8008fc28:	move	a3,zero
+8008fc2c:	move	a1,a2
+8008fc30:	jal	800959b8 <Tile_Draw>
+8008fc34:	move	a0,a2
+8008fc38:	lw	ra,60(sp)
+8008fc3c:	lw	s4,56(sp)
+8008fc40:	lw	s3,52(sp)
+8008fc44:	lw	s2,48(sp)
+8008fc48:	lw	s1,44(sp)
+8008fc4c:	lw	s0,40(sp)
+8008fc50:	li	v0,1
+8008fc54:	jr	ra
+8008fc58:	addiu	sp,sp,64
+8008fc5c:	lw	v0,0(v1)
+8008fc60:	move	s2,a1
+8008fc64:	sw	v0,32(sp)
+8008fc68:	li	v0,3
+8008fc6c:	sw	v0,28(sp)
+8008fc70:	li	v0,240
+8008fc74:	sw	v0,24(sp)
+8008fc78:	li	v0,512
+8008fc7c:	move	s3,a2
+8008fc80:	sw	v0,20(sp)
+8008fc84:	sw	zero,16(sp)
+8008fc88:	move	a3,zero
+8008fc8c:	li	a2,255
+8008fc90:	li	a1,255
+8008fc94:	jal	800959b8 <Tile_Draw>
+8008fc98:	li	a0,255
+8008fc9c:	lw	v0,8(s0)
+8008fca0:	nop
+8008fca4:	slti	v0,v0,19
+8008fca8:	bnez	v0,8008fc38 <ScreenFade_UpdateExit+0x90>
+8008fcac:	move	a1,zero
+8008fcb0:	sw	s4,-6220(s1)
+8008fcb4:	sw	s3,3264(s1)
+8008fcb8:	sb	s2,3268(s1)
+8008fcbc:	jal	8002d574 <Sound_SetMixLevel>
+8008fcc0:	move	a0,zero
+8008fcc4:	lbu	a0,36(s0)
+8008fcc8:	jal	8002ce88 <Sound_CloseBanksFrom>
+8008fccc:	nop
+8008fcd0:	jal	8002ca20 <Frame_ResetGraphics>
+8008fcd4:	nop
+8008fcd8:	b	8008fc38 <ScreenFade_UpdateExit+0x90>
+8008fcdc:	nop
+
+Disassembly of section .fn.SelectState_Setup:
+
+8008fce4 <SelectState_Setup>:
+8008fce4:	addiu	sp,sp,-24
+8008fce8:	sw	ra,20(sp)
+8008fcec:	jal	8008fd04 <SelectCursors_Setup>
+8008fcf0:	nop
+8008fcf4:	lw	ra,20(sp)
+8008fcf8:	li	v0,1
+8008fcfc:	jr	ra
+8008fd00:	addiu	sp,sp,24
+
+Disassembly of section .fn.SelectCursors_Setup:
+
+8008fd04 <SelectCursors_Setup>:
+8008fd04:	addiu	sp,sp,-72
+8008fd08:	sw	s2,40(sp)
+8008fd0c:	lui	s2,0x8005
+8008fd10:	sw	s5,52(sp)
+8008fd14:	sw	s3,44(sp)
+8008fd18:	sw	s0,32(sp)
+8008fd1c:	sw	ra,68(sp)
+8008fd20:	sw	s8,64(sp)
+8008fd24:	sw	s7,60(sp)
+8008fd28:	sw	s6,56(sp)
+8008fd2c:	sw	s4,48(sp)
+8008fd30:	sw	s1,36(sp)
+8008fd34:	ori	s2,s2,0xfbb8
+8008fd38:	lb	s1,0(s2)
+8008fd3c:	lh	v1,-5396(s2)
+8008fd40:	lui	s0,0x8009
+8008fd44:	li	s5,1
+8008fd48:	li	v0,2
+8008fd4c:	xori	s3,s1,0x1
+8008fd50:	bne	v1,v0,8008ff2c <SelectCursors_Setup+0x228>
+8008fd54:	sw	s5,27836(s0)
+8008fd58:	lbu	v0,-71(s2)
+8008fd5c:	nop
+8008fd60:	bnez	v0,8008fe5c <SelectCursors_Setup+0x158>
+8008fd64:	lui	s4,0x8006
+8008fd68:	lb	a1,-40(s2)
+8008fd6c:	li	s3,99
+8008fd70:	addiu	v0,s0,28508
+8008fd74:	move	a3,zero
+8008fd78:	addiu	a2,s0,28672
+8008fd7c:	addiu	a0,s0,28412
+8008fd80:	sw	v0,24(sp)
+8008fd84:	sw	s3,20(sp)
+8008fd88:	jal	80092228 <CharacterCursor_Init>
+8008fd8c:	sw	s5,16(sp)
+8008fd90:	lb	a1,-36(s2)
+8008fd94:	addiu	v0,s0,28520
+8008fd98:	li	a3,1
+8008fd9c:	ori	a2,s0,0x7000
+8008fda0:	sw	v0,24(sp)
+8008fda4:	sw	s3,20(sp)
+8008fda8:	sw	s5,16(sp)
+8008fdac:	jal	80092228 <CharacterCursor_Init>
+8008fdb0:	addiu	a0,s0,28444
+8008fdb4:	lh	v0,-98(s2)
+8008fdb8:	lui	v1,0x8009
+8008fdbc:	addiu	v1,v1,24840
+8008fdc0:	addu	v0,v0,v1
+8008fdc4:	addiu	v1,s0,28532
+8008fdc8:	sw	v1,24(sp)
+8008fdcc:	sw	s3,20(sp)
+8008fdd0:	sw	zero,16(sp)
+8008fdd4:	lb	a1,0(v0)
+8008fdd8:	move	a3,s1
+8008fddc:	ori	a2,s0,0x7000
+8008fde0:	jal	80092228 <CharacterCursor_Init>
+8008fde4:	addiu	a0,s0,28476
+8008fde8:	lui	v0,0x8005
+8008fdec:	ori	v0,v0,0xfb4c
+8008fdf0:	lbu	v0,0(v0)
+8008fdf4:	nop
+8008fdf8:	beqz	v0,8008fe0c <SelectCursors_Setup+0x108>
+8008fdfc:	lui	s0,0x8009
+8008fe00:	lui	v0,0x8009
+8008fe04:	li	v1,12
+8008fe08:	sb	v1,28502(v0)
+8008fe0c:	jal	80092100 <Portrait_Upload>
+8008fe10:	addiu	a0,s0,28412
+8008fe14:	jal	80092100 <Portrait_Upload>
+8008fe18:	addiu	a0,s0,28444
+8008fe1c:	li	a1,40
+8008fe20:	jal	8002d574 <Sound_SetMixLevel>
+8008fe24:	li	a0,40
+8008fe28:	lw	ra,68(sp)
+8008fe2c:	lw	s8,64(sp)
+8008fe30:	lw	s7,60(sp)
+8008fe34:	lw	s6,56(sp)
+8008fe38:	lw	s5,52(sp)
+8008fe3c:	lw	s4,48(sp)
+8008fe40:	lw	s3,44(sp)
+8008fe44:	lw	s2,40(sp)
+8008fe48:	lw	s1,36(sp)
+8008fe4c:	lw	s0,32(sp)
+8008fe50:	li	v0,1
+8008fe54:	jr	ra
+8008fe58:	addiu	sp,sp,72
+8008fe5c:	sll	v0,s1,0x2
+8008fe60:	addu	v0,s4,v0
+8008fe64:	lb	a1,-1136(v0)
+8008fe68:	sll	v0,s1,0x1
+8008fe6c:	addu	v0,v0,s1
+8008fe70:	addiu	s8,s0,28508
+8008fe74:	sll	v0,v0,0x2
+8008fe78:	addiu	s7,s0,28412
+8008fe7c:	addu	v0,v0,s8
+8008fe80:	sll	s2,s1,0x5
+8008fe84:	addu	s2,s2,s7
+8008fe88:	sw	v0,24(sp)
+8008fe8c:	li	v0,3
+8008fe90:	move	a0,s2
+8008fe94:	move	a3,s1
+8008fe98:	addiu	a2,s0,28672
+8008fe9c:	sw	zero,20(sp)
+8008fea0:	jal	80092228 <CharacterCursor_Init>
+8008fea4:	sw	v0,16(sp)
+8008fea8:	addiu	v0,s1,6
+8008feac:	sll	v0,v0,0x2
+8008feb0:	addiu	s6,s0,27836
+8008feb4:	addu	s6,s6,v0
+8008feb8:	sw	zero,0(s6)
+8008febc:	addu	s4,s4,s1
+8008fec0:	lbu	v0,-1192(s4)
+8008fec4:	sll	a1,s3,0x1
+8008fec8:	sb	v0,28(s2)
+8008fecc:	lbu	v0,-1092(s4)
+8008fed0:	sll	a0,s3,0x5
+8008fed4:	sb	v0,31(s2)
+8008fed8:	addu	v0,a1,s3
+8008fedc:	sll	v0,v0,0x2
+8008fee0:	addu	v0,v0,s8
+8008fee4:	li	s2,99
+8008fee8:	sll	a1,a1,0x18
+8008feec:	move	a3,s3
+8008fef0:	ori	a2,s0,0x7000
+8008fef4:	sra	a1,a1,0x18
+8008fef8:	sw	v0,24(sp)
+8008fefc:	sw	s2,20(sp)
+8008ff00:	sw	s5,16(sp)
+8008ff04:	jal	80092228 <CharacterCursor_Init>
+8008ff08:	addu	a0,a0,s7
+8008ff0c:	addiu	v0,s0,28532
+8008ff10:	sw	v0,24(sp)
+8008ff14:	sw	s2,20(sp)
+8008ff18:	sw	zero,16(sp)
+8008ff1c:	move	a3,s1
+8008ff20:	ori	a2,s0,0x7000
+8008ff24:	b	8008fde0 <SelectCursors_Setup+0xdc>
+8008ff28:	li	a1,15
+8008ff2c:	lui	s6,0x8006
+8008ff30:	sll	v0,s1,0x2
+8008ff34:	addu	v0,s6,v0
+8008ff38:	lb	a1,-1136(v0)
+8008ff3c:	sll	v0,s1,0x1
+8008ff40:	addu	v0,v0,s1
+8008ff44:	addiu	v1,s0,28508
+8008ff48:	addiu	s8,s0,28412
+8008ff4c:	sll	s4,s1,0x5
+8008ff50:	sll	v0,v0,0x2
+8008ff54:	addu	v0,v0,v1
+8008ff58:	li	s7,99
+8008ff5c:	addu	s4,s4,s8
+8008ff60:	move	a3,s1
+8008ff64:	addiu	a2,s0,28672
+8008ff68:	move	a0,s4
+8008ff6c:	sw	v0,24(sp)
+8008ff70:	sw	s7,20(sp)
+8008ff74:	jal	80092228 <CharacterCursor_Init>
+8008ff78:	sw	s5,16(sp)
+8008ff7c:	sll	v0,s3,0x2
+8008ff80:	addu	s6,s6,v0
+8008ff84:	sll	v0,s3,0x1
+8008ff88:	addu	v0,v0,s3
+8008ff8c:	lui	v1,0x8009
+8008ff90:	ori	v1,v1,0x6f5c
+8008ff94:	sll	v0,v0,0x2
+8008ff98:	lb	a1,-1136(s6)
+8008ff9c:	addu	v0,v0,v1
+8008ffa0:	sll	a0,s3,0x5
+8008ffa4:	move	a3,s3
+8008ffa8:	ori	a2,s0,0x7000
+8008ffac:	addu	a0,a0,s8
+8008ffb0:	sw	v0,24(sp)
+8008ffb4:	sw	s7,20(sp)
+8008ffb8:	jal	80092228 <CharacterCursor_Init>
+8008ffbc:	sw	zero,16(sp)
+8008ffc0:	lh	v0,-98(s2)
+8008ffc4:	lui	v1,0x8009
+8008ffc8:	addiu	v1,v1,24840
+8008ffcc:	addu	v0,v0,v1
+8008ffd0:	addiu	v1,s0,28532
+8008ffd4:	sw	v1,24(sp)
+8008ffd8:	sw	s7,20(sp)
+8008ffdc:	sw	zero,16(sp)
+8008ffe0:	lb	a1,0(v0)
+8008ffe4:	move	a3,s1
+8008ffe8:	ori	a2,s0,0x7000
+8008ffec:	jal	80092228 <CharacterCursor_Init>
+8008fff0:	addiu	a0,s0,28476
+8008fff4:	lbu	v0,-108(s2)
+8008fff8:	nop
+8008fffc:	beqz	v0,8009000c <SelectCursors_Setup+0x308>
+80090000:	ori	s0,s0,0x6f3c
+80090004:	li	v0,12
+80090008:	sb	v0,26(s0)
+8009000c:	lui	s0,0x8009
+80090010:	jal	80092100 <Portrait_Upload>
+80090014:	addiu	a0,s0,28412
+80090018:	jal	80092100 <Portrait_Upload>
+8009001c:	addiu	a0,s0,28444
+80090020:	lb	a0,26(s4)
+80090024:	jal	80093d90 <Profile_FormatText>
+80090028:	nop
+8009002c:	b	8008fe20 <SelectCursors_Setup+0x11c>
+80090030:	li	a1,40
+
+Disassembly of section .fn.SelectState_Choosing:
+
+800900d4 <SelectState_Choosing>:
+800900d4:	addiu	sp,sp,-40
+800900d8:	sw	s0,20(sp)
+800900dc:	lui	s0,0x8009
+800900e0:	addiu	a0,s0,28672
+800900e4:	sw	ra,36(sp)
+800900e8:	sw	s3,32(sp)
+800900ec:	sw	s2,28(sp)
+800900f0:	jal	800920e0 <IconGrid_ClearCursorBits>
+800900f4:	sw	s1,24(sp)
+800900f8:	lb	v1,28442(s0)
+800900fc:	li	v0,2
+80090100:	bne	v1,v0,80090120 <SelectState_Choosing+0x4c>
+80090104:	lui	v0,0x8009
+80090108:	addiu	s1,s0,28412
+8009010c:	jal	80091a2c <CommandMode_Input>
+80090110:	move	a0,s1
+80090114:	jal	80092084 <Cursor_MarkIcon>
+80090118:	move	a0,s1
+8009011c:	lui	v0,0x8009
+80090120:	lb	v1,28474(v0)
+80090124:	addiu	s0,v0,28444
+80090128:	li	v0,2
+8009012c:	bne	v1,v0,80090148 <SelectState_Choosing+0x74>
+80090130:	lui	v0,0x8009
+80090134:	jal	80091a2c <CommandMode_Input>
+80090138:	move	a0,s0
+8009013c:	jal	80092084 <Cursor_MarkIcon>
+80090140:	move	a0,s0
+80090144:	lui	v0,0x8009
+80090148:	lb	v1,28442(v0)
+8009014c:	addiu	s0,v0,28412
+80090150:	li	v0,1
+80090154:	bne	v1,v0,80090170 <SelectState_Choosing+0x9c>
+80090158:	lui	v0,0x8009
+8009015c:	jal	80091c4c <CharacterCursor_Input>
+80090160:	move	a0,s0
+80090164:	jal	80092084 <Cursor_MarkIcon>
+80090168:	move	a0,s0
+8009016c:	lui	v0,0x8009
+80090170:	lb	v1,28474(v0)
+80090174:	addiu	s0,v0,28444
+80090178:	li	v0,1
+8009017c:	bne	v1,v0,80090198 <SelectState_Choosing+0xc4>
+80090180:	lui	v0,0x8009
+80090184:	jal	80091c4c <CharacterCursor_Input>
+80090188:	move	a0,s0
+8009018c:	jal	80092084 <Cursor_MarkIcon>
+80090190:	move	a0,s0
+80090194:	lui	v0,0x8009
+80090198:	addiu	s0,v0,28412
+8009019c:	lb	v0,28442(v0)
+800901a0:	nop
+800901a4:	beqz	v0,80090204 <SelectState_Choosing+0x130>
+800901a8:	lui	v0,0x8009
+800901ac:	jal	80092eb0 <PlayerPanel_Draw>
+800901b0:	move	a0,s0
+800901b4:	lui	v0,0x8005
+800901b8:	ori	v0,v0,0xfd62
+800901bc:	lhu	v1,0(v0)
+800901c0:	nop
+800901c4:	andi	v1,v1,0x10
+800901c8:	beqz	v1,80090200 <SelectState_Choosing+0x12c>
+800901cc:	li	a0,3
+800901d0:	lb	v1,30(s0)
+800901d4:	nop
+800901d8:	beq	v1,a0,8009031c <SelectState_Choosing+0x248>
+800901dc:	nop
+800901e0:	li	v0,2
+800901e4:	bne	v1,v0,80090204 <SelectState_Choosing+0x130>
+800901e8:	lui	v0,0x8009
+800901ec:	lui	a0,0x8009
+800901f0:	addiu	a0,a0,28412
+800901f4:	li	v0,1
+800901f8:	jal	80092100 <Portrait_Upload>
+800901fc:	sh	v0,30(a0)
+80090200:	lui	v0,0x8009
+80090204:	addiu	s0,v0,28444
+80090208:	lb	v0,28474(v0)
+8009020c:	nop
+80090210:	beqz	v0,8009025c <SelectState_Choosing+0x188>
+80090214:	nop
+80090218:	jal	80092eb0 <PlayerPanel_Draw>
+8009021c:	move	a0,s0
+80090220:	lui	v0,0x8005
+80090224:	ori	v0,v0,0xfd6a
+80090228:	lhu	v1,0(v0)
+8009022c:	nop
+80090230:	andi	v1,v1,0x10
+80090234:	beqz	v1,8009025c <SelectState_Choosing+0x188>
+80090238:	li	a0,3
+8009023c:	lb	v1,30(s0)
+80090240:	nop
+80090244:	bne	v1,a0,80090334 <SelectState_Choosing+0x260>
+80090248:	nop
+8009024c:	lbu	v0,-505(v0)
+80090250:	nop
+80090254:	beqz	v0,80090340 <SelectState_Choosing+0x26c>
+80090258:	lui	a0,0x8009
+8009025c:	lui	s1,0x8009
+80090260:	lui	s2,0x8005
+80090264:	ori	s2,s2,0xfbb8
+80090268:	jal	80092988 <IconGrid_Draw>
+8009026c:	addiu	a0,s1,28672
+80090270:	lh	v1,-5396(s2)
+80090274:	li	v0,2
+80090278:	lb	s0,0(s2)
+8009027c:	beq	v1,v0,800902dc <SelectState_Choosing+0x208>
+80090280:	xori	s0,s0,0x1
+80090284:	addiu	v0,s1,28412
+80090288:	sll	s3,s0,0x5
+8009028c:	addu	s3,s3,v0
+80090290:	lb	v0,30(s3)
+80090294:	nop
+80090298:	bnez	v0,800902dc <SelectState_Choosing+0x208>
+8009029c:	nop
+800902a0:	jal	80093fb0 <Profile_Draw>
+800902a4:	nop
+800902a8:	lh	v1,-5396(s2)
+800902ac:	li	v0,1
+800902b0:	bne	v1,v0,800902dc <SelectState_Choosing+0x208>
+800902b4:	sll	s0,s0,0x3
+800902b8:	lui	v0,0x8006
+800902bc:	addu	v0,v0,s0
+800902c0:	lhu	v0,-670(v0)
+800902c4:	nop
+800902c8:	andi	v0,v0,0x800
+800902cc:	beqz	v0,800902dc <SelectState_Choosing+0x208>
+800902d0:	ori	s1,s1,0x7000
+800902d4:	jal	80090d1c <Challenger_Begin>
+800902d8:	sw	s1,0(s3)
+800902dc:	jal	80094b20 <PanelBackground_Draw>
+800902e0:	nop
+800902e4:	li	a2,1
+800902e8:	move	a1,zero
+800902ec:	jal	800948b8 <Heading_Draw>
+800902f0:	move	a0,zero
+800902f4:	jal	800917ec <CharacterSelect_TryCommit>
+800902f8:	nop
+800902fc:	lw	ra,36(sp)
+80090300:	lw	s3,32(sp)
+80090304:	lw	s2,28(sp)
+80090308:	lw	s1,24(sp)
+8009030c:	lw	s0,20(sp)
+80090310:	li	v0,1
+80090314:	jr	ra
+80090318:	addiu	sp,sp,40
+8009031c:	lbu	v0,-497(v0)
+80090320:	nop
+80090324:	beqz	v0,800901f0 <SelectState_Choosing+0x11c>
+80090328:	lui	a0,0x8009
+8009032c:	b	80090204 <SelectState_Choosing+0x130>
+80090330:	lui	v0,0x8009
+80090334:	li	v0,2
+80090338:	bne	v1,v0,8009025c <SelectState_Choosing+0x188>
+8009033c:	lui	a0,0x8009
+80090340:	addiu	a0,a0,28444
+80090344:	li	v0,1
+80090348:	jal	80092100 <Portrait_Upload>
+8009034c:	sh	v0,30(a0)
+80090350:	b	80090260 <SelectState_Choosing+0x18c>
+80090354:	lui	s1,0x8009
+
+Disassembly of section .fn.SelectState_IconsFlyOut:
+
+80090500 <SelectState_IconsFlyOut>:
+80090500:	lui	v0,0x8009
+80090504:	lhu	v1,28674(v0)
+80090508:	addiu	sp,sp,-32
+8009050c:	addiu	v1,v1,10
+80090510:	sw	s1,24(sp)
+80090514:	lui	s1,0x8009
+80090518:	sw	ra,28(sp)
+8009051c:	sw	s0,20(sp)
+80090520:	addiu	v0,v0,28684
+80090524:	sh	v1,-10(v0)
+80090528:	addiu	a1,s1,29356
+8009052c:	lhu	a0,0(v0)
+80090530:	lhu	a2,4(v0)
+80090534:	lhu	v1,6(v0)
+80090538:	addu	a0,a0,a2
+8009053c:	sh	a0,0(v0)
+80090540:	addiu	v1,v1,1
+80090544:	lhu	a0,2(v0)
+80090548:	andi	v1,v1,0xffff
+8009054c:	sh	v1,6(v0)
+80090550:	addu	v1,v1,a0
+80090554:	sh	v1,2(v0)
+80090558:	addiu	v0,v0,28
+8009055c:	bne	v0,a1,8009052c <SelectState_IconsFlyOut+0x2c>
+80090560:	nop
+80090564:	addiu	a1,s1,28540
+80090568:	jal	8009602c <Motion_EaseToward>
+8009056c:	addiu	a0,s1,28532
+80090570:	lw	a1,27840(s1)
+80090574:	li	a2,1
+80090578:	addiu	a1,a1,1
+8009057c:	sw	a1,27840(s1)
+80090580:	negu	a1,a1
+80090584:	sll	a1,a1,0x1
+80090588:	sll	a1,a1,0x10
+8009058c:	sra	a1,a1,0x10
+80090590:	jal	800948b8 <Heading_Draw>
+80090594:	move	a0,zero
+80090598:	jal	80094b20 <PanelBackground_Draw>
+8009059c:	nop
+800905a0:	jal	80093610 <StagePanel_DrawPreview>
+800905a4:	ori	a0,s1,0x6f74
+800905a8:	jal	80092988 <IconGrid_Draw>
+800905ac:	addiu	a0,s1,28672
+800905b0:	lui	v0,0x8005
+800905b4:	ori	v0,v0,0xe6a4
+800905b8:	lh	v1,0(v0)
+800905bc:	li	v0,2
+800905c0:	bne	v1,v0,800905f4 <SelectState_IconsFlyOut+0xf4>
+800905c4:	lui	v0,0x8005
+800905c8:	jal	80092eb0 <PlayerPanel_Draw>
+800905cc:	addiu	a0,s1,28412
+800905d0:	jal	80092eb0 <PlayerPanel_Draw>
+800905d4:	addiu	a0,s1,28444
+800905d8:	lw	a0,27840(s1)
+800905dc:	nop
+800905e0:	addiu	a0,a0,1
+800905e4:	sll	a0,a0,0x8
+800905e8:	jal	80093d04 <CenterEmblem_Draw>
+800905ec:	andi	a1,a0,0xf00
+800905f0:	lui	v0,0x8005
+800905f4:	ori	v0,v0,0xe6a4
+800905f8:	lh	a0,0(v0)
+800905fc:	li	v1,3
+80090600:	bne	a0,v1,80090628 <SelectState_IconsFlyOut+0x128>
+80090604:	nop
+80090608:	lb	a0,5396(v0)
+8009060c:	lui	v0,0x8009
+80090610:	sll	a0,a0,0x5
+80090614:	addiu	v0,v0,28412
+80090618:	jal	80092eb0 <PlayerPanel_Draw>
+8009061c:	addu	a0,a0,v0
+80090620:	jal	80093fb0 <Profile_Draw>
+80090624:	nop
+80090628:	lui	v0,0x8009
+8009062c:	lw	v0,27840(v0)
+80090630:	nop
+80090634:	slti	v0,v0,17
+80090638:	bnez	v0,80090648 <SelectState_IconsFlyOut+0x148>
+8009063c:	nop
+80090640:	jal	80090670 <SelectState_EnterStageSelect>
+80090644:	nop
+80090648:	lw	ra,28(sp)
+8009064c:	lw	s1,24(sp)
+80090650:	lw	s0,20(sp)
+80090654:	li	v0,1
+80090658:	jr	ra
+8009065c:	addiu	sp,sp,32
+
+Disassembly of section .fn.SelectState_EnterStageSelect:
+
+80090670 <SelectState_EnterStageSelect>:
+80090670:	addiu	sp,sp,-24
+80090674:	lui	a0,0x8009
+80090678:	li	v0,3
+8009067c:	addiu	a0,a0,28476
+80090680:	sw	ra,20(sp)
+80090684:	jal	800921b8 <StagePreview_Upload>
+80090688:	sw	v0,-640(a0)
+8009068c:	lw	ra,20(sp)
+80090690:	li	v0,1
+80090694:	jr	ra
+80090698:	addiu	sp,sp,24
+
+Disassembly of section .fn.SelectState_StageSelect:
+
+800906a0 <SelectState_StageSelect>:
+800906a0:	addiu	sp,sp,-24
+800906a4:	lui	v0,0x8009
+800906a8:	lui	a1,0x8009
+800906ac:	addiu	v0,v0,28684
+800906b0:	sw	ra,20(sp)
+800906b4:	sw	s0,16(sp)
+800906b8:	addiu	a3,a1,29356
+800906bc:	lh	v1,2(v0)
+800906c0:	lh	a2,6(v0)
+800906c4:	slti	t0,v1,241
+800906c8:	beqz	t0,800906dc <SelectState_StageSelect+0x3c>
+800906cc:	move	a0,zero
+800906d0:	addiu	a0,a2,1
+800906d4:	sll	a0,a0,0x10
+800906d8:	sra	a0,a0,0x10
+800906dc:	lhu	a2,0(v0)
+800906e0:	lhu	t0,4(v0)
+800906e4:	addu	v1,v1,a0
+800906e8:	addu	a2,a2,t0
+800906ec:	sh	a0,6(v0)
+800906f0:	sh	a2,0(v0)
+800906f4:	sh	v1,2(v0)
+800906f8:	addiu	v0,v0,28
+800906fc:	bne	v0,a3,800906bc <SelectState_StageSelect+0x1c>
+80090700:	nop
+80090704:	lb	v1,28506(a1)
+80090708:	li	v0,1
+8009070c:	bne	v1,v0,80090798 <SelectState_StageSelect+0xf8>
+80090710:	addiu	s0,a1,28476
+80090714:	jal	8009105c <StageCursor_Input>
+80090718:	move	a0,s0
+8009071c:	lui	v0,0x8005
+80090720:	ori	v0,v0,0xfbb8
+80090724:	lb	v1,0(v0)
+80090728:	lui	v0,0x8006
+8009072c:	sll	a0,v1,0x3
+80090730:	addu	v0,v0,a0
+80090734:	lhu	v0,-670(v0)
+80090738:	nop
+8009073c:	andi	v0,v0,0x10
+80090740:	beqz	v0,80090750 <SelectState_StageSelect+0xb0>
+80090744:	nop
+80090748:	jal	80090874 <StageSelect_Cancel>
+8009074c:	sb	v1,-602(s0)
+80090750:	lui	v1,0x8005
+80090754:	ori	v1,v1,0xfbb8
+80090758:	lb	v0,0(v1)
+8009075c:	lui	a0,0x8006
+80090760:	xori	v0,v0,0x1
+80090764:	sll	a1,v0,0x3
+80090768:	addu	a0,a0,a1
+8009076c:	lhu	a0,-670(a0)
+80090770:	nop
+80090774:	andi	a0,a0,0x10
+80090778:	beqz	a0,8009079c <SelectState_StageSelect+0xfc>
+8009077c:	lui	s0,0x8009
+80090780:	lh	a0,-5396(v1)
+80090784:	li	v1,2
+80090788:	bne	a0,v1,8009079c <SelectState_StageSelect+0xfc>
+8009078c:	lui	v1,0x8009
+80090790:	jal	80090874 <StageSelect_Cancel>
+80090794:	sb	v0,27874(v1)
+80090798:	lui	s0,0x8009
+8009079c:	jal	80092988 <IconGrid_Draw>
+800907a0:	addiu	a0,s0,28672
+800907a4:	jal	80093610 <StagePanel_DrawPreview>
+800907a8:	addiu	a0,s0,28532
+800907ac:	lb	a0,28505(s0)
+800907b0:	jal	80093ad0 <StagePanel_DrawName>
+800907b4:	nop
+800907b8:	move	a2,zero
+800907bc:	move	a1,zero
+800907c0:	jal	800948b8 <Heading_Draw>
+800907c4:	move	a0,zero
+800907c8:	jal	80094b20 <PanelBackground_Draw>
+800907cc:	nop
+800907d0:	lui	v0,0x8005
+800907d4:	ori	v0,v0,0xe6a4
+800907d8:	lh	v1,0(v0)
+800907dc:	li	v0,2
+800907e0:	bne	v1,v0,80090808 <SelectState_StageSelect+0x168>
+800907e4:	lui	v0,0x8005
+800907e8:	jal	80092eb0 <PlayerPanel_Draw>
+800907ec:	addiu	a0,s0,28412
+800907f0:	jal	80092eb0 <PlayerPanel_Draw>
+800907f4:	addiu	a0,s0,28444
+800907f8:	li	a1,4096
+800907fc:	jal	80093d04 <CenterEmblem_Draw>
+80090800:	li	a0,4096
+80090804:	lui	v0,0x8005
+80090808:	ori	v0,v0,0xe6a4
+8009080c:	lh	a0,0(v0)
+80090810:	li	v1,3
+80090814:	bne	a0,v1,8009083c <SelectState_StageSelect+0x19c>
+80090818:	nop
+8009081c:	lb	a0,5396(v0)
+80090820:	lui	v0,0x8009
+80090824:	sll	a0,a0,0x5
+80090828:	addiu	v0,v0,28412
+8009082c:	jal	80092eb0 <PlayerPanel_Draw>
+80090830:	addu	a0,a0,v0
+80090834:	jal	80093fb0 <Profile_Draw>
+80090838:	nop
+8009083c:	jal	80091700 <StageSelect_TryCommit>
+80090840:	nop
+80090844:	lw	ra,20(sp)
+80090848:	lw	s0,16(sp)
+8009084c:	li	v0,1
+80090850:	jr	ra
+80090854:	addiu	sp,sp,24
+
+Disassembly of section .fn.SelectState_IconsReturn:
+
+800908d0 <SelectState_IconsReturn>:
+800908d0:	addiu	sp,sp,-72
+800908d4:	sw	s0,32(sp)
+800908d8:	lui	s0,0x8009
+800908dc:	lhu	v0,28674(s0)
+800908e0:	sw	ra,68(sp)
+800908e4:	addiu	v0,v0,-10
+800908e8:	sw	s8,64(sp)
+800908ec:	sw	s7,60(sp)
+800908f0:	sw	s6,56(sp)
+800908f4:	sw	s5,52(sp)
+800908f8:	sw	s4,48(sp)
+800908fc:	sw	s3,44(sp)
+80090900:	sw	s2,40(sp)
+80090904:	sw	s1,36(sp)
+80090908:	addiu	a1,s0,28540
+8009090c:	addiu	a0,s0,28532
+80090910:	jal	8009602c <Motion_EaseToward>
+80090914:	sh	v0,28674(s0)
+80090918:	lbu	v0,27874(s0)
+8009091c:	lui	a0,0x8006
+80090920:	xori	v1,v0,0x1
+80090924:	sll	v1,v1,0x3
+80090928:	addu	v1,a0,v1
+8009092c:	lw	a1,27840(s0)
+80090930:	lhu	v1,-670(v1)
+80090934:	addiu	a1,a1,1
+80090938:	andi	v1,v1,0x10
+8009093c:	beqz	v1,80090968 <SelectState_IconsReturn+0x98>
+80090940:	sw	a1,27840(s0)
+80090944:	sltiu	v1,v0,4
+80090948:	beqz	v1,80090968 <SelectState_IconsReturn+0x98>
+8009094c:	li	v1,2
+80090950:	lh	a0,-6492(a0)
+80090954:	nop
+80090958:	bne	a0,v1,80090968 <SelectState_IconsReturn+0x98>
+8009095c:	addiu	v0,v0,4
+80090960:	addiu	s0,s0,27836
+80090964:	sb	v0,38(s0)
+80090968:	negu	a1,a1
+8009096c:	sll	a1,a1,0x1
+80090970:	sll	a1,a1,0x10
+80090974:	li	a2,1
+80090978:	sra	a1,a1,0x10
+8009097c:	move	a0,zero
+80090980:	jal	800948b8 <Heading_Draw>
+80090984:	lui	s0,0x8009
+80090988:	jal	80094b20 <PanelBackground_Draw>
+8009098c:	nop
+80090990:	jal	80093610 <StagePanel_DrawPreview>
+80090994:	addiu	a0,s0,28532
+80090998:	jal	80092988 <IconGrid_Draw>
+8009099c:	addiu	a0,s0,28672
+800909a0:	lui	v0,0x8005
+800909a4:	ori	v0,v0,0xe6a4
+800909a8:	lh	v1,0(v0)
+800909ac:	li	v0,2
+800909b0:	bne	v1,v0,800909cc <SelectState_IconsReturn+0xfc>
+800909b4:	lui	v0,0x8005
+800909b8:	jal	80092eb0 <PlayerPanel_Draw>
+800909bc:	addiu	a0,s0,28412
+800909c0:	jal	80092eb0 <PlayerPanel_Draw>
+800909c4:	addiu	a0,s0,28444
+800909c8:	lui	v0,0x8005
+800909cc:	ori	v0,v0,0xe6a4
+800909d0:	lh	a0,0(v0)
+800909d4:	li	v1,3
+800909d8:	bne	a0,v1,80090a00 <SelectState_IconsReturn+0x130>
+800909dc:	lui	s1,0x8009
+800909e0:	lb	a0,5396(v0)
+800909e4:	lui	v0,0x8009
+800909e8:	sll	a0,a0,0x5
+800909ec:	addiu	v0,v0,28412
+800909f0:	jal	80092eb0 <PlayerPanel_Draw>
+800909f4:	addu	a0,a0,v0
+800909f8:	jal	80093fb0 <Profile_Draw>
+800909fc:	lui	s1,0x8009
+80090a00:	lw	v0,27840(s1)
+80090a04:	nop
+80090a08:	slti	v0,v0,17
+80090a0c:	bnez	v0,80090adc <SelectState_IconsReturn+0x20c>
+80090a10:	addiu	s8,s1,28412
+80090a14:	lbu	s0,27874(s1)
+80090a18:	nop
+80090a1c:	andi	s0,s0,0x3
+80090a20:	sll	s2,s0,0x5
+80090a24:	addu	s2,s2,s8
+80090a28:	lb	a3,25(s2)
+80090a2c:	lui	s3,0x8006
+80090a30:	sll	v0,a3,0x2
+80090a34:	addu	v0,s3,v0
+80090a38:	lb	a1,-1136(v0)
+80090a3c:	sll	v0,a3,0x1
+80090a40:	addu	v0,v0,a3
+80090a44:	sll	v0,v0,0x2
+80090a48:	addiu	s6,s1,28508
+80090a4c:	addu	v0,v0,s6
+80090a50:	li	s7,99
+80090a54:	li	s5,1
+80090a58:	sw	v0,24(sp)
+80090a5c:	sw	s7,20(sp)
+80090a60:	sw	s5,16(sp)
+80090a64:	addiu	a2,s1,28672
+80090a68:	jal	80092228 <CharacterCursor_Init>
+80090a6c:	move	a0,s2
+80090a70:	sb	zero,31(s2)
+80090a74:	lbu	v0,27874(s1)
+80090a78:	nop
+80090a7c:	sltiu	v0,v0,4
+80090a80:	bnez	v0,80090ad4 <SelectState_IconsReturn+0x204>
+80090a84:	lui	v0,0x8009
+80090a88:	xori	s0,s0,0x1
+80090a8c:	sll	s0,s0,0x5
+80090a90:	addu	s0,s0,s8
+80090a94:	lb	a3,25(s0)
+80090a98:	ori	a2,s1,0x7000
+80090a9c:	sll	v0,a3,0x2
+80090aa0:	addu	s3,s3,v0
+80090aa4:	sll	v0,a3,0x1
+80090aa8:	addu	v0,v0,a3
+80090aac:	sll	v0,v0,0x2
+80090ab0:	lb	a1,-1136(s3)
+80090ab4:	addu	v0,v0,s6
+80090ab8:	sw	v0,24(sp)
+80090abc:	sw	s7,20(sp)
+80090ac0:	sw	s5,16(sp)
+80090ac4:	jal	80092228 <CharacterCursor_Init>
+80090ac8:	move	a0,s0
+80090acc:	sb	zero,31(s0)
+80090ad0:	lui	v0,0x8009
+80090ad4:	li	v1,1
+80090ad8:	sw	v1,27836(v0)
+80090adc:	lw	ra,68(sp)
+80090ae0:	lw	s8,64(sp)
+80090ae4:	lw	s7,60(sp)
+80090ae8:	lw	s6,56(sp)
+80090aec:	lw	s5,52(sp)
+80090af0:	lw	s4,48(sp)
+80090af4:	lw	s3,44(sp)
+80090af8:	lw	s2,40(sp)
+80090afc:	lw	s1,36(sp)
+80090b00:	lw	s0,32(sp)
+80090b04:	li	v0,1
+80090b08:	jr	ra
+80090b0c:	addiu	sp,sp,72
+
+Disassembly of section .fn.SelectState_BeginExit:
+
+80090b34 <SelectState_BeginExit>:
+80090b34:	lui	v0,0x8009
+80090b38:	li	v1,5
+80090b3c:	sw	v1,27836(v0)
+80090b40:	sw	zero,27844(v0)
+80090b44:	jr	ra
+80090b48:	li	v0,1
+
+Disassembly of section .fn.SelectState_ExitFade:
+
+80090b50 <SelectState_ExitFade>:
+80090b50:	addiu	sp,sp,-32
+80090b54:	lui	v0,0x8009
+80090b58:	sw	s0,16(sp)
+80090b5c:	sw	ra,28(sp)
+80090b60:	sw	s2,24(sp)
+80090b64:	sw	s1,20(sp)
+80090b68:	addiu	s0,v0,27836
+80090b6c:	lbu	v0,27873(v0)
+80090b70:	nop
+80090b74:	bnez	v0,80090be4 <SelectState_ExitFade+0x94>
+80090b78:	lui	v0,0x8005
+80090b7c:	jal	80035a80 <Xa_RequestFade>
+80090b80:	li	a0,15
+80090b84:	li	v0,1
+80090b88:	sb	v0,37(s0)
+80090b8c:	lui	v0,0x8005
+80090b90:	ori	v0,v0,0xe6a4
+80090b94:	lh	v0,0(v0)
+80090b98:	li	v1,2
+80090b9c:	beq	v0,v1,80090c78 <SelectState_ExitFade+0x128>
+80090ba0:	sw	zero,8(s0)
+80090ba4:	li	v1,1
+80090ba8:	beq	v0,v1,80090c84 <SelectState_ExitFade+0x134>
+80090bac:	move	v1,zero
+80090bb0:	li	v1,4
+80090bb4:	beq	v0,v1,80090c8c <SelectState_ExitFade+0x13c>
+80090bb8:	li	v1,1
+80090bbc:	slti	v0,v0,3
+80090bc0:	bnez	v0,80090c94 <SelectState_ExitFade+0x144>
+80090bc4:	move	v1,zero
+80090bc8:	jal	800a22ac <CE_DebugPractice_ExitState>
+80090bcc:	nop
+80090bd0:	move	v1,zero
+80090bd4:	lui	a0,0x8009
+80090bd8:	sh	v0,27868(a0)
+80090bdc:	sh	v1,27870(a0)
+80090be0:	lui	v0,0x8005
+80090be4:	ori	v0,v0,0xe6a4
+80090be8:	lh	a0,0(v0)
+80090bec:	li	v1,2
+80090bf0:	bne	a0,v1,80090c9c <SelectState_ExitFade+0x14c>
+80090bf4:	lui	s0,0x8005
+80090bf8:	lbu	v0,5325(v0)
+80090bfc:	nop
+80090c00:	bnez	v0,80090ca0 <SelectState_ExitFade+0x150>
+80090c04:	ori	s0,s0,0xfbb8
+80090c08:	lui	s0,0x8009
+80090c0c:	jal	80092988 <IconGrid_Draw>
+80090c10:	addiu	a0,s0,28672
+80090c14:	jal	80092eb0 <PlayerPanel_Draw>
+80090c18:	addiu	a0,s0,28412
+80090c1c:	jal	80092eb0 <PlayerPanel_Draw>
+80090c20:	addiu	a0,s0,28444
+80090c24:	jal	80093610 <StagePanel_DrawPreview>
+80090c28:	addiu	a0,s0,28532
+80090c2c:	lb	a0,28505(s0)
+80090c30:	jal	80093ad0 <StagePanel_DrawName>
+80090c34:	nop
+80090c38:	li	a1,4096
+80090c3c:	jal	80093d04 <CenterEmblem_Draw>
+80090c40:	li	a0,4096
+80090c44:	move	a2,zero
+80090c48:	move	a1,zero
+80090c4c:	jal	800948b8 <Heading_Draw>
+80090c50:	move	a0,zero
+80090c54:	jal	80094b20 <PanelBackground_Draw>
+80090c58:	nop
+80090c5c:	li	v0,1
+80090c60:	lw	ra,28(sp)
+80090c64:	lw	s2,24(sp)
+80090c68:	lw	s1,20(sp)
+80090c6c:	lw	s0,16(sp)
+80090c70:	jr	ra
+80090c74:	addiu	sp,sp,32
+80090c78:	move	v1,zero
+80090c7c:	b	80090bd4 <SelectState_ExitFade+0x84>
+80090c80:	li	v0,18
+80090c84:	b	80090bd4 <SelectState_ExitFade+0x84>
+80090c88:	li	v0,14
+80090c8c:	b	80090bd4 <SelectState_ExitFade+0x84>
+80090c90:	li	v0,24
+80090c94:	b	80090bd4 <SelectState_ExitFade+0x84>
+80090c98:	li	v0,22
+80090c9c:	ori	s0,s0,0xfbb8
+80090ca0:	lb	a0,0(s0)
+80090ca4:	lui	s2,0x8009
+80090ca8:	addiu	s1,s2,28412
+80090cac:	sll	a0,a0,0x5
+80090cb0:	jal	80092eb0 <PlayerPanel_Draw>
+80090cb4:	addu	a0,a0,s1
+80090cb8:	jal	80092988 <IconGrid_Draw>
+80090cbc:	addiu	a0,s2,28672
+80090cc0:	jal	80094b20 <PanelBackground_Draw>
+80090cc4:	nop
+80090cc8:	lb	a0,0(s0)
+80090ccc:	li	v0,3
+80090cd0:	xori	a0,a0,0x1
+80090cd4:	sll	a0,a0,0x5
+80090cd8:	addu	a0,a0,s1
+80090cdc:	lb	v1,30(a0)
+80090ce0:	nop
+80090ce4:	bne	v1,v0,80090cfc <SelectState_ExitFade+0x1ac>
+80090ce8:	nop
+80090cec:	jal	80092eb0 <PlayerPanel_Draw>
+80090cf0:	nop
+80090cf4:	b	80090c60 <SelectState_ExitFade+0x110>
+80090cf8:	li	v0,1
+80090cfc:	jal	80093fb0 <Profile_Draw>
+80090d00:	nop
+80090d04:	b	80090c60 <SelectState_ExitFade+0x110>
+80090d08:	move	v0,zero
+
+Disassembly of section .fn.Challenger_Begin:
+
+80090d1c <Challenger_Begin>:
+80090d1c:	addiu	sp,sp,-48
+80090d20:	li	a3,-1
+80090d24:	li	a2,-1
+80090d28:	li	a1,-1
+80090d2c:	li	a0,514
+80090d30:	sw	ra,44(sp)
+80090d34:	sw	s3,40(sp)
+80090d38:	sw	s2,36(sp)
+80090d3c:	sw	s1,32(sp)
+80090d40:	jal	8002d230 <Sfx_Play>
+80090d44:	sw	s0,28(sp)
+80090d48:	lui	v0,0x8005
+80090d4c:	li	v1,1
+80090d50:	ori	v0,v0,0xfb71
+80090d54:	lui	s0,0x8009
+80090d58:	sb	v1,0(v0)
+80090d5c:	li	v0,6
+80090d60:	addiu	a0,s0,28672
+80090d64:	sw	v0,27836(s0)
+80090d68:	jal	800920e0 <IconGrid_ClearCursorBits>
+80090d6c:	sw	zero,27840(s0)
+80090d70:	ori	a0,s0,0x7000
+80090d74:	li	v0,46
+80090d78:	sh	v0,10(a0)
+80090d7c:	lui	v0,0x8009
+80090d80:	lw	v0,24772(v0)
+80090d84:	addiu	a2,s0,28680
+80090d88:	sh	v0,8(a0)
+80090d8c:	addiu	a1,s0,28676
+80090d90:	sw	zero,16(sp)
+80090d94:	jal	80095fc0 <Motion_AccelToward>
+80090d98:	li	a3,40
+80090d9c:	addiu	s0,s0,28684
+80090da0:	move	s3,zero
+80090da4:	li	s2,-8
+80090da8:	li	s1,24
+80090dac:	lw	v0,0(s0)
+80090db0:	nop
+80090db4:	sw	v0,8(s0)
+80090db8:	andi	v0,s3,0x1
+80090dbc:	beqz	v0,80090e24 <Challenger_Begin+0x108>
+80090dc0:	nop
+80090dc4:	jal	8004b5dc <rand>
+80090dc8:	addiu	s3,s3,1
+80090dcc:	andi	v0,v0,0xf
+80090dd0:	addiu	v0,v0,8
+80090dd4:	sh	v0,4(s0)
+80090dd8:	bne	s3,s1,80090dac <Challenger_Begin+0x90>
+80090ddc:	addiu	s0,s0,28
+80090de0:	lui	v0,0x8009
+80090de4:	sh	zero,28518(v0)
+80090de8:	sh	zero,28530(v0)
+80090dec:	lui	v1,0x8009
+80090df0:	lhu	a1,24776(v1)
+80090df4:	addiu	v1,v1,24776
+80090df8:	sh	a1,28516(v0)
+80090dfc:	lhu	v1,4(v1)
+80090e00:	lw	ra,44(sp)
+80090e04:	lw	s3,40(sp)
+80090e08:	lw	s2,36(sp)
+80090e0c:	lw	s1,32(sp)
+80090e10:	lw	s0,28(sp)
+80090e14:	sh	v1,28528(v0)
+80090e18:	li	v0,1
+80090e1c:	jr	ra
+80090e20:	addiu	sp,sp,48
+80090e24:	jal	8004b5dc <rand>
+80090e28:	addiu	s3,s3,1
+80090e2c:	andi	v0,v0,0xf
+80090e30:	subu	v0,s2,v0
+80090e34:	sll	v0,v0,0x10
+80090e38:	b	80090dd4 <Challenger_Begin+0xb8>
+80090e3c:	sra	v0,v0,0x10
+
+Disassembly of section .fn.SelectState_Challenger:
+
+80090e6c <SelectState_Challenger>:
+80090e6c:	addiu	sp,sp,-56
+80090e70:	lui	v0,0x8005
+80090e74:	sw	s0,28(sp)
+80090e78:	lui	s0,0x8009
+80090e7c:	sw	ra,52(sp)
+80090e80:	sw	s5,48(sp)
+80090e84:	sw	s3,40(sp)
+80090e88:	sw	s1,32(sp)
+80090e8c:	sw	s4,44(sp)
+80090e90:	sw	s2,36(sp)
+80090e94:	ori	v0,v0,0xfbb8
+80090e98:	lb	s2,0(v0)
+80090e9c:	jal	8009606c <Motion_DecayVelocity>
+80090ea0:	addiu	a0,s0,28676
+80090ea4:	addiu	a2,s0,28680
+80090ea8:	ori	a1,s0,0x7004
+80090eac:	addiu	a0,s0,28672
+80090eb0:	li	a3,2
+80090eb4:	jal	80095fc0 <Motion_AccelToward>
+80090eb8:	sw	zero,16(sp)
+80090ebc:	ori	a0,s0,0x7000
+80090ec0:	lhu	v0,0(a0)
+80090ec4:	lhu	v1,4(a0)
+80090ec8:	ori	a1,s0,0x7008
+80090ecc:	addu	v0,v0,v1
+80090ed0:	sh	v0,0(a0)
+80090ed4:	lhu	v1,6(a0)
+80090ed8:	lhu	v0,2(a0)
+80090edc:	lui	s1,0x8009
+80090ee0:	addu	v0,v0,v1
+80090ee4:	sh	v0,2(a0)
+80090ee8:	jal	8009602c <Motion_EaseToward>
+80090eec:	xori	s3,s2,0x1
+80090ef0:	addiu	s0,s0,28684
+80090ef4:	addiu	s5,s1,29356
+80090ef8:	addiu	s4,s0,4
+80090efc:	jal	8009606c <Motion_DecayVelocity>
+80090f00:	move	a0,s4
+80090f04:	addiu	a2,s0,8
+80090f08:	move	a0,s0
+80090f0c:	sw	zero,16(sp)
+80090f10:	li	a3,2
+80090f14:	jal	80095fc0 <Motion_AccelToward>
+80090f18:	move	a1,s4
+80090f1c:	lhu	v0,0(s0)
+80090f20:	lhu	v1,4(s0)
+80090f24:	addiu	s0,s0,28
+80090f28:	addu	v0,v0,v1
+80090f2c:	sh	v0,-28(s0)
+80090f30:	lhu	v1,-22(s0)
+80090f34:	lhu	v0,-26(s0)
+80090f38:	nop
+80090f3c:	addu	v0,v0,v1
+80090f40:	bne	s0,s5,80090ef8 <SelectState_Challenger+0x8c>
+80090f44:	sh	v0,-26(s0)
+80090f48:	addiu	a1,s1,28516
+80090f4c:	jal	8009602c <Motion_EaseToward>
+80090f50:	addiu	a0,s1,28508
+80090f54:	sll	s0,s3,0x5
+80090f58:	addiu	a1,s1,28528
+80090f5c:	addiu	a0,s1,28520
+80090f60:	addiu	s1,s1,28412
+80090f64:	addu	s0,s0,s1
+80090f68:	jal	8009602c <Motion_EaseToward>
+80090f6c:	sll	s3,s2,0x5
+80090f70:	addu	s3,s3,s1
+80090f74:	jal	80092eb0 <PlayerPanel_Draw>
+80090f78:	move	a0,s0
+80090f7c:	jal	80092eb0 <PlayerPanel_Draw>
+80090f80:	move	a0,s3
+80090f84:	jal	80092988 <IconGrid_Draw>
+80090f88:	addiu	a0,s1,260
+80090f8c:	jal	80094b20 <PanelBackground_Draw>
+80090f90:	li	s4,1
+80090f94:	lui	v1,0x8006
+80090f98:	ori	a0,v1,0xee8c
+80090f9c:	lw	v0,-572(s1)
+80090fa0:	lw	a0,0(a0)
+80090fa4:	nop
+80090fa8:	addu	v0,v0,a0
+80090fac:	sw	v0,-572(s1)
+80090fb0:	slti	v0,v0,32
+80090fb4:	bnez	v0,80091004 <SelectState_Challenger+0x198>
+80090fb8:	addiu	s1,s1,-576
+80090fbc:	lb	v0,26(s3)
+80090fc0:	sll	s2,s2,0x2
+80090fc4:	addu	v1,v1,s2
+80090fc8:	jal	8008fd04 <SelectCursors_Setup>
+80090fcc:	sw	v0,-1136(v1)
+80090fd0:	addiu	s1,s1,836
+80090fd4:	sb	s4,30(s0)
+80090fd8:	move	v1,zero
+80090fdc:	li	a0,24
+80090fe0:	sll	v0,v1,0x3
+80090fe4:	subu	v0,v0,v1
+80090fe8:	sll	v0,v0,0x2
+80090fec:	addu	v0,s1,v0
+80090ff0:	lhu	a1,20(v0)
+80090ff4:	addiu	v1,v1,1
+80090ff8:	bne	v1,a0,80090fe0 <SelectState_Challenger+0x174>
+80090ffc:	sh	a1,12(v0)
+80091000:	move	s4,zero
+80091004:	lw	ra,52(sp)
+80091008:	lw	s5,48(sp)
+8009100c:	lw	s3,40(sp)
+80091010:	lw	s2,36(sp)
+80091014:	lw	s1,32(sp)
+80091018:	lw	s0,28(sp)
+8009101c:	move	v0,s4
+80091020:	lw	s4,44(sp)
+80091024:	jr	ra
+80091028:	addiu	sp,sp,56
+
+Disassembly of section .fn.helper:
+
+800a22ac <CE_DebugPractice_ExitState>:
+800a22ac:	lui	v1,0x8002
+800a22b0:	ori	v1,v1,0xed48
+800a22b4:	lbu	a1,0(v1)
+800a22b8:	li	a0,2
+800a22bc:	bne	a1,a0,800a230c <CE_DebugPractice_ExitState+0x60>
+800a22c0:	li	v0,22
+800a22c4:	sb	zero,0(v1)
+800a22c8:	lbu	v1,1(v1)
+800a22cc:	li	v0,13
+800a22d0:	andi	v1,v1,0x7f
+800a22d4:	bne	v1,v0,800a22e0 <CE_DebugPractice_ExitState+0x34>
+800a22d8:	nop
+800a22dc:	li	v1,19
+800a22e0:	lui	v0,0x8005
+800a22e4:	sb	v1,9900(v0)
+800a22e8:	sb	v1,9917(v0)
+800a22ec:	sb	v1,9934(v0)
+800a22f0:	sb	v1,9951(v0)
+800a22f4:	ori	v0,v0,0xfc7c
+800a22f8:	li	v1,1
+800a22fc:	sb	zero,0(v0)
+800a2300:	sb	zero,-267(v0)
+800a2304:	sh	v1,-5592(v0)
+800a2308:	li	v0,14
+800a230c:	jr	ra
+800a2310:	nop

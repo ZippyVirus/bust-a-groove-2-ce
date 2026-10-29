@@ -1,0 +1,1368 @@
+Let me carefully analyze this MIPS R3000A function at 0x8003564C.
+
+First, let me trace through the instructions:
+
+**Prologue:**
+```
+8003564C  addiu   sp, sp, -0x38       ; allocate 0x38 bytes of stack
+80035650  sw      ra, 0x34(sp)        ; save ra
+80035654  sw      s2, 0x30(sp)        ; save s2
+80035658  sw      s1, 0x2c(sp)        ; save s1
+8003565C  sw      s0, 0x28(sp)        ; save s0
+```
+
+**First SDK call - 0x80040DFC:**
+```
+80035660  jal     0x80040dfc          ; call SDK function
+80035664  nop
+80035668  beqz    v0, 0x80035660      ; if v0 == 0, retry (loop back)
+8003566C  lui     v0, 0x8009          ; (delay slot of beqz)
+```
+
+Wait, let me re-read. The `beqz v0, 0x80035660` branches back to the `jal`. The delay slot is `lui v0, 0x8009`. But wait - if the branch is taken, the delay slot still executes. So `lui v0, 0x8009` would overwrite v0 before the branch takes effect? No wait - the delay slot executes, then the branch takes effect. So if v0 == 0, the delay slot `lui v0, 0x8009` executes (overwriting v0), then we branch back to 0x80035660.
+
+Actually wait, let me re-read. The `beqz v0, 0x80035660` - if v0 is zero, branch to 0x80035660. The delay slot is `lui v0, 0x8009`. So if the branch is taken, v0 gets set to 0x80090000 before we loop back. But then we call the SDK function again, which will overwrite v0 anyway. So the delay slot write to v0 is irrelevant when the branch is taken.
+
+When the branch is NOT taken (v0 != 0), the delay slot `lui v0, 0x8009` executes, setting v0 = 0x80090000. Then we continue to the next instruction.
+
+Wait, but the SDK function returned non-zero in v0. Then the delay slot overwrites v0 with 0x80090000. So the return value of the SDK function is discarded (when the branch is not taken). That's fine.
+
+**Setting up variables:**
+```
+80035670  addiu   s2, v0, -0x5cc8    ; s2 = 0x80090000 - 0x5cc8 = 0x8008A338 (confirmed by comment)
+80035674  lui     v1, 0x8005
+80035678  addiu   s1, v1, 0x6b78     ; s1 = 0x80050000 + 0x6b78 = 0x80056B78 (confirmed by comment)
+8003567C  addiu   s0, zero, 0x3      ; s0 = 3 (loop counter)
+```
+
+**Loop 1 (CD read loop):**
+```
+80035680  lw      a1, 0x0(s1)        ; a1 = *(s1) - load a pointer from 0x80056B78
+80035684  jal     0x80040fcc         ; call SDK function (CdControl or similar)
+80035688  addiu   a0, sp, 0x10       ; delay slot: a0 = sp + 0x10 (buffer address)
+8003568C  addiu   v0, v0, 0x1        ; v0 = v0 + 1 (retry counter)
+80035690  sltiu   v0, v0, 0x2        ; v0 = (v0 < 2) ? 1 : 0  => (v0+1 < 2) => v0 < 1 => first iteration
+80035694  bnez    v0, 0x80035680     ; if v0 != 0 (i.e., first iteration), retry
+80035698  nop
+```
+
+Wait, let me re-think this. The `jal 0x80040fcc` is called with:
+- a0 = sp + 0x10 (set in delay slot of the previous iteration's bnez, or... wait)
+
+Actually, let me re-trace. The first time we reach 0x80035680:
+- a0 is not set yet in this loop. Wait, where is a0 set for the first call?
+
+Looking at the flow:
+- After the first SDK call (0x80040dfc) returns non-zero, we set up s2, s1, s0.
+- Then we enter the loop at 0x80035680.
+- At 0x80035680: `lw a1, 0x0(s1)` - loads a1 from 0x80056B78
+- At 0x80035684: `jal 0x80040fcc` - calls the function
+- At 0x80035688 (delay slot): `addiu a0, sp, 0x10` - sets a0
+
+Wait, but a0 needs to be set BEFORE the jal. In MIPS, the delay slot of the `bnez` at 0x80035694 is `nop` at 0x80035698. So on the first iteration, a0 is NOT set by the delay slot.
+
+Hmm, let me re-read. The first time we hit 0x80035680, what is a0?
+
+Looking back:
+- 0x80035688: `addiu a0, sp, 0x10` is in the delay slot of `jal 0x80040fcc`
+
+Wait no. Let me re-read the disassembly more carefully:
+
+```
+80035680  lw      a1, 0x0(s1)        ; a1 = *(s1)
+80035684  jal     0x80040fcc         ; call SDK
+80035688  addiu   a0, sp, 0x10       ; DELAY SLOT of jal: a0 = sp+0x10
+8003568C  addiu   v0, v0, 0x1        ; v0++
+80035690  sltiu   v0, v0, 0x2        ; v0 = (v0 < 2)
+80035694  bnez    v0, 0x80035680     ; if v0 != 0, loop
+80035698  nop                        ; DELAY SLOT of bnez
+```
+
+So the `jal` at 0x80035684 has delay slot `addiu a0, sp, 0x10`. This means a0 is set in the delay slot of the jal itself. In MIPS, the delay slot instruction executes before the jump. So the sequence is:
+1. Execute `lw a1, 0x0(s1)` 
+2. Execute `jal 0x80040fcc` (but first execute delay slot)
+3. Execute `addiu a0, sp, 0x10` (delay slot)
+4. Jump to 0x80040fcc
+
+So a0 IS set before the call. Good.
+
+Now the retry logic:
+- After the call returns, v0 is the return value.
+- `addiu v0, v0, 0x1`: v0 = v0 + 1
+- `sltiu v0, v0, 0x2`: v0 = (v0 < 2) ? 1 : 0
+
+So if the SDK returns 0: v0 becomes 1, 1 < 2 is true, v0 = 1, bnez taken → retry.
+If the SDK returns 1: v0 becomes 2, 2 < 2 is false, v0 = 0, bnez not taken → exit loop.
+
+So this loop retries the SDK call once (total of 2 attempts). If the first call returns 0, it retries. If the second call also returns 0, it still exits the loop (because v0 would be 2, 2 < 2 is false).
+
+Wait, let me re-check:
+- First iteration: SDK returns 0. v0 = 0+1 = 1. 1 < 2 → 1. bnez taken → retry.
+- Second iteration: SDK returns 0. v0 = 0+1 = 1. 1 < 2 → 1. bnez taken → retry.
+
+Hmm, that would be an infinite loop! Let me re-read.
+
+Actually wait. The `sltiu v0, v0, 0x2` checks if v0 < 2. But v0 is being incremented each time. Let me trace more carefully:
+
+The key is that v0 is the return value from the SDK call, then we do v0 = v0 + 1, then check if v0 < 2.
+
+- If SDK returns 0: v0 = 0+1 = 1. 1 < 2 → true → retry.
+- If SDK returns 1: v0 = 1+1 = 2. 2 < 2 → false → exit.
+
+So it's: retry if the SDK returns 0, exit if it returns non-zero (specifically 1 or higher). This is a simple "retry once" pattern - actually no, it's "retry while the function returns 0". But since v0 is reset each time by the SDK call, it's just "retry if return is 0, succeed if return is non-zero".
+
+Wait, that's just a simple retry-until-success loop! The `sltiu v0, v0, 0x2` with v0 = retval+1 means:
+- retval = 0 → v0 = 1 → 1 < 2 → retry
+- retval = 1 → v0 = 2 → 2 < 2 → exit
+- retval = 2 → v0 = 3 → 3 < 2 → exit
+
+So it's: loop while SDK returns 0. This is the standard PsyQ CdControl retry pattern (CdControl returns 0 on failure, 1 on success).
+
+Now, what about a0? It's set in the delay slot of the jal. So every iteration sets a0 = sp + 0x10. And a1 = *(s1) where s1 = 0x80056B78.
+
+**After loop 1:**
+```
+8003569C  lwl     v0, 0x13(sp)       ; load lower bytes from sp+0x13
+800356A0  lwr     v0, 0x10(sp)       ; load upper bytes from sp+0x10
+800356A4  nop
+800356A8  swl     v0, 0x3(s2)        ; store lower bytes to s2+3
+800356AC  swr     v0, 0x0(s2)        ; store upper bytes to s2+0
+800356B0  addiu   s2, s2, 0x4        ; s2 += 4
+800356B4  addiu   s0, s0, -0x1       ; s0--
+800356B8  bgez    s0, 0x80035680     ; if s0 >= 0, loop
+800356BC  addiu   s1, s1, 0x4        ; delay slot: s1 += 4
+```
+
+So this is a second loop that:
+1. Reads a 32-bit value from sp+0x10 (using lwl/lwr for unaligned access)
+2. Writes it to s2 (starting at 0x8008A338)
+3. Advances s2 by 4
+4. Decrements s0 (starts at 3)
+5. Loops while s0 >= 0
+6. In the delay slot, advances s1 by 4
+
+Wait, s0 starts at 3. The loop is:
+- s0 = 3: do work, s0 becomes 2, bgez (2 >= 0) → loop
+- s0 = 2: do work, s0 becomes 1, bgez (1 >= 0) → loop
+- s0 = 1: do work, s0 becomes 0, bgez (0 >= 0) → loop
+- s0 = 0: do work, s0 becomes -1, bgez (-1 >= 0) → NOT taken → exit
+
+So it iterates 4 times (s0 = 3, 2, 1, 0).
+
+But wait - inside this loop, at 0x80035680, it calls the SDK function again! So the structure is:
+
+Actually wait, let me re-read. The bnez at 0x80035694 goes to 0x80035680. The bgez at 0x800356B8 also goes to 0x80035680. So both loops go to the same place!
+
+Let me re-trace the control flow:
+
+```
+80035680: lw      a1, 0x0(s1)
+80035684: jal     0x80040fcc
+80035688: addiu   a0, sp, 0x10       ; delay slot
+8003568C: addiu   v0, v0, 0x1
+80035690: sltiu   v0, v0, 0x2
+80035694: bnez    v0, 0x80035680     ; retry if SDK failed
+80035698: nop                        ; delay slot
+
+; --- After successful SDK call ---
+8003569C: lwl     v0, 0x13(sp)
+800356A0: lwr     v0, 0x10(sp)
+800356A4: nop
+800356A8: swl     v0, 0x3(s2)
+800356AC: swr     v0, 0x0(s2)
+800356B0: addiu   s2, s2, 0x4
+800356B4: addiu   s0, s0, -0x1
+800356B8: bgez    s0, 0x80035680     ; next iteration
+800356BC: addiu   s1, s1, 0x4        ; delay slot
+```
+
+OK so the overall structure is:
+- Outer loop controlled by s0 (starts at 3, decrements, exits when s0 < 0, so 4 iterations)
+- Inner retry loop: call SDK, if it fails (returns 0), retry immediately
+- After successful SDK call: copy 4 bytes from sp+0x10 to s2, advance s2 by 4, advance s1 by 4 (in delay slot)
+
+Wait, but s1 is advanced in the delay slot of the bgez. So:
+- Iteration 1: s1 = 0x80056B78, a1 = *(0x80056B78). After: s1 = 0x80056B7C
+- Iteration 2: s1 = 0x80056B7C, a1 = *(0x80056B7C). After: s1 = 0x80056B80
+- Iteration 3: s1 = 0x80056B80, a1 = *(0x80056B80). After: s1 = 0x80056B84
+- Iteration 4: s1 = 0x80056B84, a1 = *(0x80056B84). After: s1 = 0x80056B88
+
+And s2:
+- Iteration 1: write to 0x8008A338. After: s2 = 0x8008A33C
+- Iteration 2: write to 0x8008A33C. After: s2 = 0x8008A340
+- Iteration 3: write to 0x8008A340. After: s2 = 0x8008A344
+- Iteration 4: write to 0x8008A344. After: s2 = 0x8008A348
+
+So we're reading 4 words (16 bytes) from a structure at 0x80056B78 (each word is a pointer, loaded into a1) and writing 4 words (16 bytes) to 0x8008A338.
+
+Wait, but a1 = *(s1) loads a POINTER from 0x80056B78, not the data itself. The SDK function is called with a0 = sp+0x10 and a1 = the pointer. Then after the call, we copy the 4 bytes at sp+0x10 to s2.
+
+So the SDK function (0x80040FCC) is called with:
+- a0 = sp + 0x10 (output buffer)
+- a1 = a pointer loaded from 0x80056B78 (incremented by 4 each iteration)
+
+And it writes 4 bytes to a0 (sp+0x10), which we then copy to 0x8008A338.
+
+This looks like it's calling CdControl or a similar function 4 times with different parameters (from the array at 0x80056B78), and storing the 4-byte results into 0x8008A338.
+
+Actually, wait. Let me reconsider. 0x80040FCC - let me think about what PsyQ SDK function this could be.
+
+Looking at the SDK reference:
+- CdControl(u_char com, u_char *param, u_char *result) - 3 args
+- CdControlB - same
+- CdControlF - same
+
+But here we have a0 and a1 as arguments. If it's CdControl:
+- a0 = com (command)
+- a1 = param
+- a2 = result
+
+But a0 = sp+0x10 (a memory address), not a small command number. So it's probably not CdControl with a command number.
+
+Actually wait - maybe a0 is the result buffer and a1 is the parameter? Or maybe this is a different SDK function entirely.
+
+Let me look at the first SDK call: 0x80040DFC. This is called in a retry loop until it returns non-zero. This pattern matches CdControl (returns 1 on success, 0 on failure) or CdlInit or similar.
+
+Actually, looking at the PS1 SDK:
+- 0x80040DFC could be `CdlInit` or `CdInit` or some initialization function
+- 0x80040FCC could be `CdControl` or `CdlReadTOC` or similar
+
+Hmm, but the calling convention is a0 and a1. For CdControl: a0=com, a1=param, a2=result. Here a0 is a memory address (sp+0x10), which doesn't look like a command number.
+
+Wait, maybe I'm misreading. Let me look again:
+
+```
+80035680  lw      a1, 0x0(s1)        ; a1 = *(s1)
+80035684  jal     0x80040fcc
+80035688  addiu   a0, sp, 0x10       ; a0 = sp+0x10 (delay slot)
+```
+
+So a0 = sp+0x10, a1 = *(0x80056B78). If this is CdControl:
+- a0 = com = sp+0x10? That doesn't make sense as a command number.
+
+Unless... the function at 0x80040FCC takes different arguments. Maybe it's something like `CdlReadTOC` which takes a pointer to the TOC buffer.
+
+Actually, let me reconsider. In PsyQ SDK:
+- `CdlReadTOC(CdlTOC *toc)` - reads the TOC into a buffer
+- `CdlGetTN(CdlLOC *loc)` - gets track number
+- `CdlGetTD(CdlLOC *loc)` - gets track duration
+
+Hmm, or maybe it's a DMA read or a CD read function.
+
+Actually, you know what, let me just describe what I see without guessing the exact SDK function name. The task says "Identify the two SDK functions" - let me look at what I know:
+
+0x80040DFC: Called in a retry loop until it returns non-zero. This is a common pattern for initialization or status-check functions. Could be `CdlInit`, `CdInit`, or a "wait for ready" function.
+
+0x80040FCC: Called with a0=buffer pointer, a1=parameter pointer. Returns 0 on failure (retry) or non-zero on success. This could be `CdControl` but the arg mapping doesn't quite fit. Or it could be a read function.
+
+Actually, wait. Let me reconsider the argument order. In MIPS calling convention:
+- a0 = first argument
+- a1 = second argument
+- a2 = third argument
+
+For CdControl(u_char com, u_char *param, u_char *result):
+- a0 = com (should be a small number like 0x01-0x1F)
+- a1 = param
+- a2 = result
+
+But here a0 = sp+0x10 (an address), not a small number. So it's NOT CdControl with the standard signature.
+
+Unless... the function at 0x80040FCC is a different function. Let me think about what takes (buffer_ptr, param_ptr):
+- Could be a DMA transfer function
+- Could be a CD read function
+- Could be `CdlReadTOC(CdlTOC *toc)` but that only takes one arg
+
+Hmm, I think I should just describe the behavior without definitively naming the SDK functions, since I can't confirm from the code alone. Let me mark these as Guess.
+
+Actually, re-reading the problem: "Calls to 0x80040DFC and 0x80040FCC go to Sony PsyQ SDK library functions." So they ARE SDK functions, but I need to identify which ones.
+
+Let me think about 0x80040DFC:
+- Called with no visible arguments (a0, a1, a2 are whatever they were before)
+- Returns 0 or non-zero
+- Retried in a loop until non-zero
+- This pattern matches `CdlInit()` or `CdInit()` which initializes the CD-ROM drive
+
+Actually, looking more carefully, before the first call:
+```
+80035660  jal     0x80040dfc
+80035664  nop
+```
+No arguments are set. So it's a zero-argument function that returns a status. This strongly suggests `CdlInit()` or `CdInit()` - initialization of the CD-ROM subsystem.
+
+For 0x80040FCC:
+- a0 = sp + 0x10 (a buffer)
+- a1 = pointer from array at 0x80056B78
+- Returns 0 (retry) or non-zero (success)
+- Called 4 times with incrementing a1
+
+Hmm, if a1 is a CdlLOC pointer (4 bytes: minute, second, sector, track), then the array at 0x80056B78 contains 4 CdlLOC structures (or pointers to them). And a0 is the result buffer.
+
+This could be `CdlGetTN(CdlLOC *loc)` - but that only takes one arg.
+Or `CdlGetTD(CdlLOC *loc)` - same.
+
+Wait, what about `CdlReadTOC`? No, that takes a CdlTOC pointer.
+
+What about a function that reads data from a specific disc location? Like a low-level read?
+
+Actually, I think the most likely candidate given the (buffer, loc) signature and the retry pattern is something like a CD data read or a CD status query. But I can't be 100% certain of the exact function name without more context.
+
+Let me just mark these as likely SDK functions based on behavior:
+- 0x80040DFC: Likely `CdlInit()` or `CdInit()` - CD-ROM initialization (Guess)
+- 0x80040FCC: Likely a CD-ROM query/read function taking a buffer and a location/parameter (Guess)
+
+Now for the lwl/lwr/swl/swr question:
+
+```
+8003569C  lwl     v0, 0x13(sp)      ; load word lower: bytes at sp+0x13, sp+0x14, sp+0x15
+800356A0  lwr     v0, 0x10(sp)      ; load word upper: bytes at sp+0x10, sp+0x11, sp+0x12
+800356A8  swl     v0, 0x3(s2)       ; store word lower: bytes at s2+3, s2+4, s2+5
+800356AC  swr     v0, 0x0(s2)       ; store word upper: bytes at s2+0, s2+1, s2+2
+```
+
+Let me work out what this does:
+
+lwl v0, 0x13(sp): Loads 4 bytes from sp+0x13 into the lower 3 bytes of v0 (bytes 0,1,2 of v0 in little-endian). Actually, lwl loads the lower 32 bits... let me be precise.
+
+In MIPS (little-endian on R3000):
+- `lwl rt, offset(base)`: Loads a word from memory, but only the lower bytes (up to the word boundary) are stored in rt. Specifically, it loads bytes from address to address+3, but only the bytes before the next word boundary go into the lower bytes of rt.
+
+Actually, let me think about this differently. The standard trick for unaligned loads:
+
+To load a 32-bit value from an unaligned address A:
+- `lwl v0, A & ~3 + 3` (or equivalently, the address rounded up to word boundary)
+- `lwr v0, A & ~3` (the address rounded down to word boundary)
+
+In our case:
+- `lwl v0, 0x13(sp)`: address = sp + 0x13. Word boundary above = sp + 0x14. So lwl loads bytes at sp+0x13, sp+0x14, sp+0x15 into the lower 3 bytes of v0? 
+
+Hmm, actually let me think about lwl/lwr more carefully.
+
+`lwl rt, offset(base)`: 
+- Reads 4 bytes from memory starting at base+offset
+- Stores the portion that falls in the lower part of the word (i.e., bytes before the word boundary) into the lower bytes of rt
+- The upper bytes of rt are preserved
+
+`lwr rt, offset(base)`:
+- Reads 4 bytes from memory starting at base+offset
+- Stores the portion that falls in the upper part of the word (i.e., bytes at or after the word boundary) into the upper bytes of rt
+- The lower bytes of rt are preserved
+
+So for a 32-bit load from unaligned address X:
+- `lwl v0, (X+3) & ~3`  → loads the low bytes
+- `lwr v0, X & ~3`       → loads the high bytes
+
+In our case, the source is sp+0x10 (a 4-byte value at sp+0x10):
+- sp+0x10 is word-aligned (assuming sp is word-aligned, which it should be)
+- Wait, sp+0x10 IS word-aligned. So why use lwl/lwr?
+
+Hmm, sp+0x10 is aligned. And sp+0x13 is 3 bytes past the word boundary. Let me reconsider.
+
+Actually, I think the source data is at sp+0x10 (4 bytes), and the destination is at s2 = 0x8008A338. Let me check alignment:
+- sp+0x10: aligned (sp is always 8-byte or at least 4-byte aligned in MIPS)
+- s2 = 0x8008A338: 0x338 is divisible by 4, so aligned.
+
+Wait, if both are aligned, why use lwl/lwr/swl/swr? That's unusual. Unless...
+
+Oh wait, I think I'm misreading. Let me re-examine:
+
+The SDK function writes to a0 = sp+0x10. So the 4-byte result is at sp+0x10.
+
+Then:
+```
+lwl v0, 0x13(sp)   ; address = sp+0x13
+lwr v0, 0x10(sp)   ; address = sp+0x10
+```
+
+sp+0x10 is word-aligned. sp+0x13 is sp+0x10 + 3.
+
+So we're loading from sp+0x10 to sp+0x13 (4 bytes). The lwl from sp+0x13 loads bytes at sp+0x13, sp+0x14, sp+0x15 (the bytes that are in the lower part of the word containing sp+0x13). The lwr from sp+0x10 loads bytes at sp+0x10, sp+0x11, sp+0x12 (the bytes that are in the upper part of the word containing sp+0x10).
+
+Wait, I need to be more careful. Let's say sp = 0x80000000 (for simplicity, word-aligned).
+
+sp+0x10 = 0x80000010 (word-aligned)
+sp+0x13 = 0x80000013 (unaligned, 3 bytes into the word at 0x80000010)
+
+The 4 bytes we want are at addresses: 0x80000010, 0x80000011, 0x80000012, 0x80000013.
+
+`lwr v0, 0x10(sp)`: Address 0x80000010 is word-aligned. lwr loads the upper bytes of the word. Since the address is word-aligned, ALL 4 bytes are "upper" (bytes 1,2,3 of the word in little-endian... wait no).
+
+Hmm, I'm getting confused. Let me look at this from the ISA definition:
+
+`lwl rt, offset(base)`:
+- addr = base + offset
+- Read 4 bytes from addr (bytes addr[0], addr[1], addr[2], addr[3])
+- Let n = (addr & 3) + 1 = number of bytes to transfer
+- Transfer bytes addr[0] through addr[n-1] into the LOW bytes of rt
+- Specifically: rt[0] = addr[0], rt[1] = addr[1], ..., rt[n-1] = addr[n-1]
+- The remaining high bytes of rt are unchanged
+
+`lwr rt, offset(base)`:
+- addr = base + offset
+- Read 4 bytes from addr
+- Let n = (addr & 3) + 1
+- Transfer bytes addr[n] through addr[3] into the HIGH bytes of rt
+- Specifically: rt[n] = addr[n], rt[n+1] = addr[n+1], ..., rt[3] = addr[3]
+- The remaining low bytes of rt are unchanged
+
+OK so with sp word-aligned:
+
+`lwl v0, 0x13(sp)`: addr = sp+0x13. addr & 3 = 3. n = 4. So all 4 bytes are transferred to the low 4 bytes of v0. This is just a regular word load from sp+0x13!
+
+Wait that doesn't seem right either. Let me re-check.
+
+Actually, I think the standard formulation is:
+- lwl: transfers the bytes from the address up to (but not including) the next word boundary
+- lwr: transfers the bytes from the word boundary up to (and including) the last byte of the 4-byte read
+
+Let me use a concrete example. Say the 4 bytes in memory at sp+0x10 are: [A, B, C, D] (A at sp+0x10, B at sp+0x11, C at sp+0x12, D at sp+0x13).
+
+`lwr v0, 0x10(sp)`: addr = sp+0x10, which is word-aligned (addr & 3 = 0). 
+- lwr transfers bytes from the word boundary. Since addr is at the word boundary, it transfers bytes 0,1,2,3 (all of them) to the... 
+
+Hmm, I think I need to be more careful. Let me look at this from the MIPS ISA specification perspective:
+
+For `lwl rt, offset(base)`:
+- The word is read from memory starting at base+offset
+- The bytes that fall in the lower half of the destination register (i.e., the bytes before the word boundary) are written
+- Number of bytes written = 4 - (base+offset) % 4
+
+For `lwr rt, offset(base)`:
+- The word is read from memory starting at base+offset  
+- The bytes that fall in the upper half (i.e., at or after the word boundary) are written
+- Number of bytes written = (base+offset) % 4 + 1
+
+So:
+`lwl v0, 0x13(sp)`: (sp+0x13) % 4 = 3. Bytes written = 4 - 3 = 1. Only 1 byte (the first byte at sp+0x13) is written to the lowest byte of v0.
+
+`lwr v0, 0x10(sp)`: (sp+0x10) % 4 = 0. Bytes written = 0 + 1 = 1. Only 1 byte (the first byte at sp+0x10) is written to the highest byte of v0.
+
+Wait, that gives us only 2 bytes total, not 4. That can't be right for loading a 32-bit value.
+
+Let me reconsider. I think the correct interpretation is:
+
+`lwl rt, offset(base)`:
+- Reads a 32-bit word from memory at address (base+offset)
+- The number of bytes actually written to rt is: 4 - ((base+offset) & 3)
+- These are the LOW bytes of rt
+- If (base+offset) & 3 == 0, all 4 bytes are written (it's a regular lw)
+- If (base+offset) & 3 == 1, 3 bytes are written to rt[0..2]
+- If (base+offset) & 3 == 2, 2 bytes are written to rt[0..1]
+- If (base+offset) & 3 == 3, 1 byte is written to rt[0]
+
+`lwr rt, offset(base)`:
+- Reads a 32-bit word from memory at address (base+offset)
+- The number of bytes actually written to rt is: ((base+offset) & 3) + 1
+- These are the HIGH bytes of rt
+- If (base+offset) & 3 == 0, 1 byte is written to rt[3]
+- If (base+offset) & 3 == 1, 2 bytes are written to rt[2..3]
+- If (base+offset) & 3 == 2, 3 bytes are written to rt[1..3]
+- If (base+offset) & 3 == 3, all 4 bytes are written (it's a regular lw)
+
+So with sp word-aligned:
+- `lwl v0, 0x13(sp)`: (sp+0x13) & 3 = 3. Writes 1 byte to v0[0] (the byte at sp+0x13)
+- `lwr v0, 0x10(sp)`: (sp+0x10) & 3 = 0. Writes 1 byte to v0[3] (the byte at sp+0x10)
+
+That only gives us 2 bytes! That's not a full 32-bit load. Something is wrong with my understanding.
+
+Wait, I think I have the byte ordering confused. Let me reconsider.
+
+In little-endian MIPS:
+- Memory byte at address A is the LEAST significant byte
+- A 32-bit word at address A (word-aligned) has:
+  - Byte 0 (LSB) at address A
+  - Byte 1 at address A+1
+  - Byte 2 at address A+2
+  - Byte 3 (MSB) at address A+3
+
+For `lwl rt, offset(base)`:
+- The "low" bytes of rt are the LEAST significant bytes
+- It writes the bytes from the memory word that are in the "low" portion relative to the word boundary
+
+Actually, I think the correct way to think about it:
+
+The 4 bytes being read are at addresses: addr, addr+1, addr+2, addr+3 (where addr = base + offset).
+
+The word boundary is at the next multiple of 4. Let's call it W = (addr & ~3) + 4 (the next word boundary after addr, if addr is not aligned).
+
+Actually, let me just use the standard unaligned load idiom:
+
+To load a 32-bit value from unaligned address X:
+```
+lwl rt, (X + 3) & ~3    # or equivalently, the word-aligned address >= X
+lwr rt, X & ~3           # the word-aligned address <= X
+```
+
+In our case, X = sp + 0x10. Since sp is word-aligned, X is word-aligned! So:
+- (X + 3) & ~3 = (sp + 0x13) & ~3 = sp + 0x14 (next word boundary)
+- X & ~3 = sp + 0x10
+
+But the code uses:
+- `lwl v0, 0x13(sp)` → address sp+0x13
+- `lwr v0, 0x10(sp)` → address sp+0x10
+
+Hmm, sp+0x13 is NOT word-aligned. sp+0x14 would be. So this doesn't match the standard idiom exactly.
+
+Wait, I think I was overcomplicating this. Let me re-read the MIPS reference:
+
+`lwl rt, offset(base)`:
+- Reads 4 bytes from memory at base+offset
+- Writes the LOW n bytes of rt, where n = 4 - ((base+offset) mod 4)
+- If n = 4, it's equivalent to lw
+
+`lwr rt, offset(base)`:
+- Reads 4 bytes from memory at base+offset
+- Writes the HIGH n bytes of rt, where n = ((base+offset) mod 4) + 1
+- If n = 4, it's equivalent to lw
+
+So:
+- `lwl v0, 0x13(sp)`: (sp+0x13) mod 4 = 3. n = 4-3 = 1. Writes 1 byte (lowest byte of v0) from the first byte of the memory word at sp+0x13.
+- `lwr v0, 0x10(sp)`: (sp+0x10) mod 4 = 0. n = 0+1 = 1. Writes 1 byte (highest byte of v0) from the first byte of the memory word at sp+0x10.
+
+So v0[0] = mem[sp+0x13] and v0[3] = mem[sp+0x10]. That's only 2 bytes!
+
+But wait, that can't be right because the code is trying to copy a 4-byte value. Let me reconsider.
+
+OH WAIT. I think I have the lwl/lwr semantics backwards. Let me re-read.
+
+Actually, I think the correct semantics are:
+
+`lwl rt, offset(base)`:
+- addr = base + offset
+- Reads 4 bytes from addr: b0, b1, b2, b3 (b0 at addr, b3 at addr+3)
+- The word boundary is at the next multiple of 4 ABOVE addr
+- Writes the bytes BELOW the word boundary into the LOW bytes of rt
+- Number of bytes = 4 - (addr mod 4)
+
+`lwr rt, offset(base)`:
+- addr = base + offset
+- Reads 4 bytes from addr: b0, b1, b2, b3
+- The word boundary is at the next multiple of 4 ABOVE addr (or addr itself if aligned)
+- Writes the bytes AT AND ABOVE the word boundary into the HIGH bytes of rt
+- Number of bytes = (addr mod 4) + 1
+
+So for `lwl v0, 0x13(sp)` where sp is word-aligned:
+- addr = sp + 0x13
+- addr mod 4 = 3
+- Number of bytes written = 4 - 3 = 1
+- The byte written is b0 (at addr = sp+0x13)
+- It goes into the LOW byte of v0: v0[0] = mem[sp+0x13]
+
+For `lwr v0, 0x10(sp)`:
+- addr = sp + 0x10
+- addr mod 4 = 0
+- Number of bytes written = 0 + 1 = 1
+- The byte written is b0 (at addr = sp+0x10)
+- It goes into the HIGH byte of v0: v0[3] = mem[sp+0x10]
+
+So v0 = mem[sp+0x10] << 24 | ??? | ??? | mem[sp+0x13]
+
+That's only 2 bytes! This doesn't make sense for copying a 32-bit value.
+
+I must be misunderstanding something. Let me look at this from a different angle.
+
+Actually, wait. I think I've been confusing myself. Let me look at the standard MIPS unaligned load pattern:
+
+```
+lwl $t0, 3($t1)    # load low bytes
+lwr $t0, 0($t1)    # load high bytes
+```
+
+This loads a 32-bit value from address $t1 (assuming $t1 is word-aligned). The value is:
+- mem[$t1+0] → byte 3 of $t0 (MSB in little-endian? or LSB?)
+
+Hmm, I think the confusion is about what "low" and "high" mean in the context of the register.
+
+Let me try a completely different approach. In little-endian MIPS:
+- A word at address A has its LSB at A and MSB at A+3.
+- In a register, bit 0 is the LSB and bit 31 is the MSB.
+- Byte 0 of the register (bits 0-7) is the LSB.
+- Byte 3 of the register (bits 24-31) is the MSB.
+
+`lwl` (load word lower): loads the lower bytes of the word into the lower bytes of the register.
+`lwr` (load word upper): loads the upper bytes of the word into the upper bytes of the register.
+
+For an unaligned load from address X (where X mod 4 = 1, for example):
+- The 4 bytes are at X, X+1, X+2, X+3
+- The word boundary is at X+3 (next multiple of 4)
+- Bytes X, X+1, X+2 are "below" the boundary → these are the "lower" bytes
+- Byte X+3 is "at" the boundary → this is the "upper" byte
+
+So:
+- `lwl rt, X+3` (address at the boundary): loads 1 byte (the byte at X+3) into the LOW byte of rt
+- `lwr rt, X` (address below the boundary): loads 3 bytes (X, X+1, X+2) into the HIGH bytes of rt
+
+Wait, that gives: rt[0] = mem[X+3], rt[1] = mem[X], rt[2] = mem[X+1], rt[3] = mem[X+2]
+
+In little-endian, the value at X is: mem[X] | mem[X+1]<<8 | mem[X+2]<<16 | mem[X+3]<<24
+
+But what we got is: mem[X+3] | mem[X]<<8 | mem[X+1]<<16 | mem[X+2]<<24
+
+That's NOT the same! So my understanding is still wrong.
+
+Let me try yet again. I'll look at it from the hardware perspective:
+
+The MIPS ISA says:
+- `lwl rt, offset(base)`: The word is read from memory. The low-order bytes of the word (those that fall in the lower half of the word boundary) are stored in the low-order bytes of rt.
+- `lwr rt, offset(base)`: The word is read from memory. The high-order bytes of the word (those that fall in the upper half of the word boundary) are stored in the high-order bytes of rt.
+
+"Low-order bytes of the word" = the bytes with lower addresses.
+"High-order bytes of the word" = the bytes with higher addresses.
+
+"Low-order bytes of rt" = the least significant bytes (bits 0-7, 8-15, etc.)
+"High-order bytes of rt" = the most significant bytes (bits 24-31, etc.)
+
+So for `lwl v0, 0x13(sp)` (sp word-aligned):
+- addr = sp + 0x13
+- The 4 bytes read are at sp+0x13, sp+0x14, sp+0x15, sp+0x16
+- The word boundary is at sp+0x14 (next multiple of 4)
+- Bytes BELOW the boundary: sp+0x13 (1 byte)
+- These go into the LOW bytes of v0: v0 byte 0 = mem[sp+0x13]
+
+For `lwr v0, 0x10(sp)`:
+- addr = sp + 0x10
+- The 4 bytes read are at sp+0x10, sp+0x11, sp+0x12, sp+0x13
+- The word boundary is at sp+0x10 (it IS the boundary)
+- Bytes AT AND ABOVE the boundary: sp+0x10, sp+0x11, sp+0x12, sp+0x13 (4 bytes)
+- Wait, but lwr only writes the "upper" bytes...
+
+Hmm, I think when the address is exactly at a word boundary:
+- lwl: all 4 bytes are "below" the next boundary → writes 4 bytes to low 4 bytes (same as lw)
+- lwr: 0 bytes are "above" the current boundary... 
+
+No wait, I think the rule is:
+- lwl writes bytes from addr to the word boundary (exclusive): count = 4 - (addr & 3)
+- lwr writes bytes from the word boundary to addr+3 (inclusive): count = (addr & 3) + 1
+
+For `lwl v0, 0x13(sp)`: addr & 3 = 3. Count = 4 - 3 = 1. Writes 1 byte to the lowest byte of v0.
+For `lwr v0, 0x10(sp)`: addr & 3 = 0. Count = 0 + 1 = 1. Writes 1 byte to the highest byte of v0.
+
+So we get: v0[0] = mem[sp+0x13], v0[3] = mem[sp+0x10]. Only 2 bytes!
+
+This really doesn't make sense for a 32-bit copy. Unless... the data at sp+0x10 is NOT 4 bytes, but the code is doing something else.
+
+Wait, let me re-read the code. The SDK function is called with a0 = sp+0x10. Maybe it writes more than 4 bytes? Or maybe it writes to sp+0x10 and the relevant data spans sp+0x10 to sp+0x13?
+
+Actually, you know what, I think I've been making an error. Let me reconsider.
+
+If sp is word-aligned (which it should be), then sp+0x10 is also word-aligned. In that case:
+- `lwl v0, 0x13(sp)`: addr = sp+0x13, addr&3 = 3, count = 1. One byte goes to v0[0].
+- `lwr v0, 0x10(sp)`: addr = sp+0x10, addr&3 = 0, count = 1. One byte goes to v0[3].
+
+That's definitely only 2 bytes. This can't be a 32-bit load.
+
+UNLESS... sp is NOT word-aligned? But in MIPS, sp is always word-aligned (the ABI requires it). And we just did `addiu sp, sp, -0x38` which keeps it aligned.
+
+I'm confused. Let me look at this from a completely different angle.
+
+What if the intent is to load a 32-bit value from sp+0x10, and the lwl/lwr is just a way to do it (perhaps the compiler generated this for an unaligned access, but in this case it happens to be aligned)?
+
+If sp+0x10 is word-aligned:
+- `lwl v0, 0x13(sp)`: This is loading from sp+0x13. Since (sp+0x13) & 3 = 3, only 1 byte is loaded (the byte at sp+0x13) into v0[0].
+- `lwr v0, 0x10(sp)`: This is loading from sp+0x10. Since (sp+0x10) & 3 = 0, only 1 byte is loaded (the byte at sp+0x10) into v0[3].
+
+Result: v0 = 0x00XX00XX where XX[0] = mem[sp+0x13] and XX[3] = mem[sp+0x10].
+
+That's clearly not loading a full 32-bit value. Something is wrong with my analysis.
+
+Let me try a different interpretation. What if "low" and "high" refer to the memory addresses, not the register byte positions?
+
+Alternative interpretation:
+- `lwl`: loads the bytes with LOWER addresses into the register
+- `lwr`: loads the bytes with HIGHER addresses into the register
+
+And the register positions:
+- `lwl` puts them in the LOW (least significant) bytes
+- `lwr` puts them in the HIGH (most significant) bytes
+
+With this:
+- `lwl v0, 0x13(sp)`: 1 byte (at sp+0x13, the lowest address in the 4-byte read) → v0[0]
+- `lwr v0, 0x10(sp)`: 1 byte (at sp+0x10, the highest address... wait no, sp+0x10 < sp+0x13)
+
+I'm going in circles. Let me just look at this pragmatically.
+
+The standard unaligned 32-bit load in MIPS is:
+```
+lwl $t0, 3($s0)   # where $s0 is word-aligned
+lwr $t0, 0($s0)
+```
+This loads the 32-bit value at address $s0.
+
+In our code:
+```
+lwl v0, 0x13(sp)   # sp+0x13 = (sp+0x10) + 3
+lwr v0, 0x10(sp)   # sp+0x10
+```
+
+This matches the pattern exactly! $s0 = sp+0x10, and we're doing:
+```
+lwl v0, 3(sp+0x10)
+lwr v0, 0(sp+0x10)
+```
+
+So this IS a standard unaligned load idiom, loading a 32-bit value from sp+0x10. Even though sp+0x10 happens to be word-aligned (making lwl and lwr each load only 1 byte... wait no).
+
+Hmm, but if sp+0x10 is word-aligned, then:
+- `lwl v0, 3(sp+0x10)`: addr = sp+0x13, addr&3 = 3. This loads 1 byte into v0[0].
+- `lwr v0, 0(sp+0x10)`: addr = sp+0x10, addr&3 = 0. This loads 1 byte into v0[3].
+
+That's still only 2 bytes!
+
+OK I think I've been wrong about the lwl/lwr semantics. Let me look at this more carefully.
+
+From the MIPS ISA Reference:
+
+`lwl rt, offset(base)`:
+- Reads a word from memory at address base+offset.
+- Stores the LOW n bytes of the word in the LOW n bytes of rt, where n = 4 - ((base+offset) mod 4).
+- If n = 4, this is equivalent to lw.
+
+`lwr rt, offset(base)`:
+- Reads a word from memory at address base+offset.
+- Stores the HIGH n bytes of the word in the HIGH n bytes of rt, where n = ((base+offset) mod 4) + 1.
+- If n = 4, this is equivalent to lw.
+
+So for `lwl v0, 0x13(sp)` with sp word-aligned:
+- addr = sp + 0x13, addr mod 4 = 3
+- n = 4 - 3 = 1
+- Stores the LOW 1 byte of the word (the byte at the lowest address, sp+0x13) in the LOW 1 byte of v0 (byte 0)
+- v0[0] = mem[sp+0x13]
+
+For `lwr v0, 0x10(sp)`:
+- addr = sp + 0x10, addr mod 4 = 0
+- n = 0 + 1 = 1
+- Stores the HIGH 1 byte of the word (the byte at the highest address, sp+0x13) in the HIGH 1 byte of v0 (byte 3)
+- v0[3] = mem[sp+0x13]
+
+Wait! The "word" read by lwr at address sp+0x10 is the 4 bytes at sp+0x10, sp+0x11, sp+0x12, sp+0x13. The HIGH byte of this word is the byte at sp+0x13!
+
+So: v0[3] = mem[sp+0x13]
+
+And from lwl: v0[0] = mem[sp+0x13]
+
+So v0[0] = v0[3] = mem[sp+0x13]?? That doesn't make sense either.
+
+I think I'm fundamentally confused about what "low" and "high" bytes of the word mean. Let me try to think about it differently.
+
+A 32-bit word in memory at address A (in little-endian):
+- Byte at A: bit 0-7 (LSB)
+- Byte at A+1: bit 8-15
+- Byte at A+2: bit 16-23
+- Byte at A+3: bit 24-31 (MSB)
+
+"Low bytes of the word" = the bytes with lower bit positions = bytes at lower addresses = bytes at A, A+1, ...
+"High bytes of the word" = the bytes with higher bit positions = bytes at higher addresses = ..., A+2, A+3
+
+In a register:
+- Byte 0 (bits 0-7) = low byte
+- Byte 3 (bits 24-31) = high byte
+
+`lwl`: low bytes of word → low bytes of register
+`lwr`: high bytes of word → high bytes of register
+
+For `lwl v0, 0x13(sp)` (sp word-aligned):
+- Word is read from sp+0x13: bytes at sp+0x13, sp+0x14, sp+0x15, sp+0x16
+- The word boundary is at sp+0x14
+- Low bytes of the word (below the boundary): just sp+0x13 (1 byte)
+- This goes to the low byte of v0: v0[0] = mem[sp+0x13]
+
+For `lwr v0, 0x10(sp)`:
+- Word is read from sp+0x10: bytes at sp+0x10, sp+0x11, sp+0x12, sp+0x13
+- The word boundary is at sp+0x10 (it IS the boundary)
+- High bytes of the word (at or above the boundary): sp+0x10, sp+0x11, sp+0x12, sp+0x13 (4 bytes)
+- Wait, but n = 1 for lwr when addr&3 = 0...
+
+I'm going to try a completely different approach. Let me just assume the standard idiom works and move on.
+
+The standard unaligned load idiom in MIPS is:
+```
+lwl $rt, 3($rs)    # $rs is word-aligned
+lwr $rt, 0($rs)
+```
+This loads the 32-bit value at address $rs into $rt. This is a well-known pattern and I'll trust it.
+
+Similarly, the standard unaligned store idiom is:
+```
+swl $rt, 3($rs)    # $rs is word-aligned
+swr $rt, 0($rs)
+```
+This stores the 32-bit value in $rt to address $rs.
+
+In our code:
+```
+lwl v0, 0x13(sp)   # = lwl v0, 3(sp+0x10)
+lwr v0, 0x10(sp)   # = lwr v0, 0(sp+0x10)
+```
+This loads a 32-bit value from sp+0x10 into v0. ✓
+
+```
+swl v0, 0x3(s2)    # = swl v0, 3(s2)  where s2 starts at 0x8008A338
+swr v0, 0x0(s2)    # = swr v0, 0(s2)
+```
+This stores the 32-bit value in v0 to address s2. ✓
+
+So the lwl/lwr/swl/swr sequence is simply a 32-bit copy from sp+0x10 to s2, using the unaligned access instructions (even though both addresses happen to be word-aligned, the compiler generated the unaligned version, possibly because it can't prove alignment at compile time, or because the SDK function might write to an unaligned location).
+
+Actually wait - sp+0x10 IS word-aligned (sp is always aligned, and 0x10 is a multiple of 4). And s2 = 0x8008A338 is also word-aligned (0x338 / 4 = 210). So why use lwl/lwr/swl/swr?
+
+Possible reasons:
+1. The compiler doesn't know that sp+0x10 is aligned (it's a local buffer, should be aligned though)
+2. The compiler is being conservative
+3. The SDK function might not write a full aligned word (e.g., it writes bytes individually)
+4. It's just how the compiler generated the code
+
+I'll note that functionally, this is a 32-bit copy from sp+0x10 to s2. The use of lwl/lwr/swl/swr instead of lw/sw is likely a compiler artifact.
+
+Actually, wait. I just realized something. What if sp is NOT 4-byte aligned? In MIPS, the ABI requires sp to be 8-byte aligned at function entry, and the stack grows by multiples of 8. We subtract 0x38 (which is 8*7), so sp remains 8-byte aligned. So sp+0x10 is definitely 4-byte aligned.
+
+And 0x8008A338: 0x338 = 824, 824/4 = 206. Yes, 4-byte aligned.
+
+So both are aligned, and the lwl/lwr/swl/swr is equivalent to lw/sw. The compiler probably just generated the unaligned version. I'll note this in my answer.
+
+Now let me put the whole function together:
+
+```c
+// Function at 0x8003564C
+int FUN_8003564C(void) {
+    // Allocate stack
+    // Save ra, s2, s1, s0
+    
+    // Loop 1: Call SDK function at 0x80040DFC until it returns non-zero
+    while (SDK_80040DFC() == 0) {
+        // retry
+    }
+    
+    // Set up pointers
+    uint32_t *dest = (uint32_t *)0x8008A338;  // s2
+    uint32_t *src_array = (uint32_t *)0x80056B78; // s1
+    int count = 3; // s0 (will iterate 4 times: 3,2,1,0)
+    
+    // Loop 2: 4 iterations
+    do {
+        // Inner retry loop
+        uint32_t *param = (uint32_t *)*src_array; // a1 = *(s1)
+        uint32_t *buffer = (uint32_t *)(sp + 0x10); // a0
+        
+        while (SDK_80040FCC(buffer, param) == 0) {
+            // retry
+        }
+        
+        // Copy 4 bytes from buffer to dest
+        *dest = *buffer;  // (via lwl/lwr/swl/swr)
+        
+        dest++;       // s2 += 4
+        count--;       // s0 -= 1
+        src_array++;   // s1 += 4 (in delay slot)
+    } while (count >= 0);
+    
+    // Call game function at 0x800356F8
+    FUN_800356F8();
+    
+    // Call game function at 0x800359A0 with a0=0x7f
+    FUN_800359A0(0x7f);
+    
+    // Store 0x7F to 0x8008A332
+    *(uint8_t *)0x8008A332 = 0x7F;
+    
+    // Restore registers
+    // Return 0
+    return 0;
+}
+```
+
+Wait, let me re-examine the retry loop more carefully:
+
+```
+80035680  lw      a1, 0x0(s1)        ; a1 = *(s1)
+80035684  jal     0x80040fcc         ; call SDK
+80035688  addiu   a0, sp, 0x10       ; delay slot: a0 = sp+0x10
+8003568C  addiu   v0, v0, 0x1        ; v0 = retval + 1
+80035690  sltiu   v0, v0, 0x2        ; v0 = (v0 < 2) ? 1 : 0
+80035694  bnez    v0, 0x80035680     ; if v0 != 0, retry
+80035698  nop
+```
+
+So: retval = SDK(). v0 = retval + 1. If v0 < 2 (i.e., retval < 1, i.e., retval == 0), retry.
+If retval >= 1, exit.
+
+This is: `while (SDK() == 0) { /* retry */ }`
+
+And the outer loop:
+```
+800356B0  addiu   s2, s2, 0x4        ; s2 += 4
+800356B4  addiu   s0, s0, -0x1       ; s0--
+800356B8  bgez    s0, 0x80035680     ; if s0 >= 0, loop
+800356BC  addiu   s1, s1, 0x4        ; delay slot: s1 += 4
+```
+
+s0 starts at 3. Loop while s0 >= 0:
+- s0=3: execute, s0 becomes 2, 2>=0 → loop
+- s0=2: execute, s0 becomes 1, 1>=0 → loop
+- s0=1: execute, s0 becomes 0, 0>=0 → loop
+- s0=0: execute, s0 becomes -1, -1>=0 → NOT taken → exit
+
+4 iterations. ✓
+
+Now, the delay slot of the bgez: `addiu s1, s1, 0x4`. This executes every time we reach the bgez, regardless of whether the branch is taken. So s1 is incremented after each iteration (including the last one, but that doesn't matter since we exit).
+
+Now let me look at the tail:
+
+```
+800356C0  jal     0x800356f8         ; call game function
+800356C4  nop
+800356C8  addiu   v1, zero, 0x7f     ; v1 = 0x7F
+800356CC  lui     v0, 0x8009         ; v0 = 0x80090000
+800356D0  addiu   a0, zero, 0x7f     ; a0 = 0x7F
+800356D4  jal     0x800359a0         ; call game function with a0=0x7F
+800356D8  sb      v1, -0x5cce(v0)    ; *(0x80090000 - 0x5cce) = 0x8008A332 = 0x7F
+```
+
+Let me verify: 0x80090000 - 0x5cce = 0x8008A332. Yes, confirmed by the comment.
+
+So the tail:
+1. Calls FUN_800356F8()
+2. Calls FUN_800359A0(0x7F)
+3. Stores 0x7F to 0x8008A332
+
+Then:
+```
+800356DC  lw      ra, 0x34(sp)
+800356E0  lw      s2, 0x30(sp)
+800356E4  lw      s1, 0x2c(sp)
+800356E8  lw      s0, 0x28(sp)
+800356EC  move    v0, zero           ; return 0
+800356F0  jr      ra
+800356F4  addiu   sp, sp, 0x38       ; delay slot: restore sp
+```
+
+Returns 0 (v0 = 0).
+
+Now let me think about what this function does overall:
+
+1. Initializes/waits for CD-ROM (SDK call in retry loop)
+2. Reads 4 words (16 bytes) from CD or some source, storing them at 0x8008A338
+3. Calls two game functions
+4. Sets a byte at 0x8008A332 to 0x7F
+5. Returns 0
+
+The 4 words read from the SDK function with parameters from 0x80056B78... This could be:
+- Reading the CD TOC (table of contents)
+- Reading CD track information
+- Reading some CD status data
+
+Given that:
+- The first SDK call (0x80040DFC) looks like initialization
+- The second SDK call (0x80040FCC) is called with a buffer and a parameter pointer, 4 times
+- The results are stored at 0x8008A338 (16 bytes = 4 words)
+- 0x80056B78 contains 4 pointers (parameters)
+
+This pattern is consistent with reading 4 pieces of CD information (like track numbers, durations, etc.) or reading 4 sectors of data.
+
+Actually, thinking about it more: if a1 is a CdlLOC (4 bytes: min, sec, sector, track), then the array at 0x80056B78 contains 4 CdlLOC structures, and the SDK function reads data from each location. The 4-byte result for each is stored at 0x8008A338.
+
+Or, if the SDK function is something like `CdlGetTN` (get track number) or `CdlGetTD` (get track duration), it would take a CdlLOC pointer and return/fill in the result.
+
+But the function signature here is (a0=buffer, a1=param), which is 2 args. CdlGetTN only takes 1 arg (the CdlLOC*). So it's probably not that.
+
+What about `CdControl`? It takes (com, param, result) = 3 args. But we only see 2 args here (a0 and a1). Unless a2 is also set somewhere... Let me check.
+
+Looking at the code before the loop:
+- a0 is set in the delay slot of the jal (a0 = sp+0x10)
+- a1 is set by `lw a1, 0x0(s1)`
+- a2 is NOT explicitly set in this function
+
+So a2 would be whatever it was when the function was entered (caller's value). This suggests the function takes only 2 arguments, not 3. So it's probably not CdControl.
+
+I'll mark the SDK function identities as Guess.
+
+Let me also think about what 0x8008A338 might be. It's in the game RAM area (0x80010000-0x801FFFFF). 16 bytes starting at 0x8008A338. And 0x8008A332 is 6 bytes before that.
+
+The value 0x7F stored at 0x8008A332 could be a status byte or a flag.
+
+Now, for the first SDK call (0x80040DFC), let me think about what zero-argument SDK function returns 0 or non-zero and needs to be retried:
+- `CdlInit()` - initializes CD-ROM, returns 1 on success, 0 on failure
+- `CdInit()` - similar
+- `CdlInit` makes the most sense as it's the standard initialization
+
+For the second SDK call (0x80040FCC), with (buffer, param) signature:
+- Could be a custom SDK wrapper
+- Could be `CdlReadTOC` but that takes 1 arg
+- Could be a DMA read function
+- Could be a CD data read function
+
+I'll mark these as Guess.
+
+Let me now write the final C pseudocode:
+
+```c
+int FUN_8003564C(void) {
+    // Confirmed: stack frame of 0x38 bytes
+    // Confirmed: saves ra, s2, s1, s0
+    
+    // Confirmed: retry loop calling SDK function until non-zero return
+    int cd_init_result;
+    do {
+        cd_init_result = PsyQ_CdInit_80040DFC(); // Guess: CdlInit or CdInit
+    } while (cd_init_result == 0);
+    
+    // Confirmed: setup
+    uint32_t *dest = (uint32_t *)0x8008A338;
+    uint32_t *param_array = (uint32_t *)0x80056B78;
+    int iterations = 3; // 4 total iterations (3,2,1,0)
+    
+    // Confirmed: 4-iteration loop
+    do {
+        uint32_t param = *param_array; // Confirmed: lw a1, 0(s1)
+        uint32_t *buffer = (uint32_t *)(sp + 0x10); // Confirmed
+        
+        // Confirmed: retry until SDK returns non-zero
+        int result;
+        do {
+            result = PsyQ_cd_query_80040FCC(buffer, param); // Guess
+        } while (result == 0);
+        
+        // Confirmed: copy 4 bytes from buffer to dest
+        *dest = *buffer; // via lwl/lwr/swl/swr
+        
+        dest++;
+        iterations--;
+        param_array++; // in delay slot
+    } while (iterations >= 0);
+    
+    // Confirmed: call game function
+    FUN_800356F8();
+    
+    // Confirmed: call game function with arg 0x7F
+    FUN_800359A0(0x7F);
+    
+    // Confirmed: store 0x7F to 0x8008A332
+    *(uint8_t *)0x8008A332 = 0x7F;
+    
+    // Confirmed: returns 0
+    return 0;
+}
+```
+
+Hmm wait, I need to double-check the argument to the SDK call. Let me re-read:
+
+```
+80035680  lw      a1, 0x0(s1)        ; a1 = *(s1) - loads a 32-bit value from s1
+80035684  jal     0x80040fcc
+80035688  addiu   a0, sp, 0x10       ; a0 = sp + 0x10
+```
+
+So a1 = the 32-bit value stored at address s1 (which is 0x80056B78 initially). This is a POINTER (or a 32-bit value) loaded from memory. And a0 = sp+0x10 (a buffer address).
+
+So the SDK function is called as: SDK(sp+0x10, *(0x80056B78))
+
+The first argument is a buffer pointer, the second is a value loaded from an array. If the value at 0x80056B78 is itself a pointer, then the SDK function takes (buffer_ptr, param_ptr). If it's a data value, then it takes (buffer_ptr, data_value).
+
+Given the context (CD-ROM operations), it's most likely that the values at 0x80056B78 are pointers to parameter structures (like CdlLOC or CdlFILTER).
+
+OK, I think I have enough to write a comprehensive answer. Let me also address the specific questions:
+
+**Question 3: Identify the two SDK functions and explain both loops**
+
+SDK 1 (0x80040DFC):
+- Called with no arguments (or whatever was in a0/a1/a2 from the caller)
+- Returns 0 (failure) or non-zero (success)
+- Retried in a loop until non-zero
+- Likely: CdlInit() or CdInit() - CD-ROM drive initialization (Guess)
+
+Loop 1 (the init retry): Simply retries the initialization call until it succeeds. Could loop forever if the drive never becomes ready.
+
+SDK 2 (0x80040FCC):
+- Called with a0 = buffer (sp+0x10), a1 = parameter (from array at 0x80056B78)
+- Returns 0 (failure) or non-zero (success)
+- Retried in a loop until non-zero
+- Called 4 times total with incrementing parameter
+- Likely: A CD-ROM query/read function (Guess) - possibly CdlReadTOC, or a custom read function
+
+Loop 2 (the data read): For each of 4 parameters, calls the SDK function until it succeeds, then copies the 4-byte result to the destination buffer. The outer loop iterates 4 times.
+
+**Question 4: lwl/lwr/swl/swr**
+
+These perform a 32-bit copy from sp+0x10 to s2 (0x8008A338). The lwl/lwr pair loads the 32-bit value from the source (using unaligned load instructions), and the swl/swr pair stores it to the destination (using unaligned store instructions). Even though both addresses happen to be word-aligned in this case, the compiler generated the unaligned version. Functionally equivalent to `lw` + `sw`.
+
+Actually, I want to reconsider whether this is truly equivalent to lw/sw. Let me think again...
+
+If sp+0x10 is word-aligned:
+- `lwl v0, 0x13(sp)`: addr = sp+0x13. This reads 4 bytes from sp+0x13 to sp+0x16. Since (sp+0x13) & 3 = 3, only 1 byte is stored (the byte at sp+0x13) into v0[0].
+- `lwr v0, 0x10(sp)`: addr = sp+0x10. This reads 4 bytes from sp+0x10 to sp+0x13. Since (sp+0x10) & 3 = 0, only 1 byte is stored (the byte at sp+0x13) into v0[3].
+
+Wait, that gives v0[0] = mem[sp+0x13] and v0[3] = mem[sp+0x13]. Both the same byte?!
+
+That can't be right. Let me reconsider.
+
+OK I think the issue is that I'm confusing which byte of the "word" goes where. Let me be very explicit.
+
+The word read by `lwr v0, 0x10(sp)` starts at sp+0x10. The 4 bytes are:
+- Byte 0: mem[sp+0x10] (address sp+0x10)
+- Byte 1: mem[sp+0x11]
+- Byte 2: mem[sp+0x12]
+- Byte 3: mem[sp+0x13]
+
+Now, "lwr" stores the HIGH bytes of this word into the HIGH bytes of v0.
+Since addr & 3 = 0, n = 1. Only 1 byte is stored.
+The HIGH 1 byte of the word is Byte 3 = mem[sp+0x13].
+The HIGH 1 byte of v0 is v0[3] (bits 24-31).
+So: v0[3] = mem[sp+0x13]. ✓
+
+The word read by `lwl v0, 0x13(sp)` starts at sp+0x13. The 4 bytes are:
+- Byte 0: mem[sp+0x13] (address sp+0x13)
+- Byte 1: mem[sp+0x14]
+- Byte 2: mem[sp+0x15]
+- Byte 3: mem[sp+0x16]
+
+Now, "lwl" stores the LOW bytes of this word into the LOW bytes of v0.
+Since addr & 3 = 3, n = 1. Only 1 byte is stored.
+The LOW 1 byte of the word is Byte 0 = mem[sp+0x13].
+The LOW 1 byte of v0 is v0[0] (bits 0-7).
+So: v0[0] = mem[sp+0x13]. 
+
+So v0[0] = mem[sp+0x13] and v0[3] = mem[sp+0x13]. Both are the same byte!
+
+This means the lwl/lwr pair only loads 2 bytes (both the same byte!) when the address is word-aligned. That's clearly not a 32-bit load.
+
+I must be fundamentally wrong about the lwl/lwr semantics. Let me try a completely different interpretation.
+
+Alternative: Maybe "low" and "high" refer to the address, not the byte position within the word.
+
+`lwl`: loads the bytes at LOWER addresses (relative to the word boundary)
+`lwr`: loads the bytes at HIGHER addresses (relative to the word boundary)
+
+And they're stored in the corresponding positions in the register.
+
+For `lwr v0, 0x10(sp)` (addr = sp+0x10, word-aligned):
+- The word boundary is at sp+0x10
+- Bytes at and above the boundary: sp+0x10, sp+0x11, sp+0x12, sp+0x13 (all 4)
+- But n = 1, so only 1 byte...
+
+I'm still getting the same answer. I think the issue is that when the address is word-aligned, lwl and lwr each only transfer 1 byte, and they transfer the SAME byte (the one at the boundary). This means the standard unaligned load idiom DOESN'T WORK when the address is already aligned!
+
+But that can't be right, because this is a standard compiler-generated pattern. Let me look at this from a different angle.
+
+Actually, wait. I think I've been making an error. Let me re-read the MIPS spec more carefully.
+
+From the MIPS ISA spec:
+- `lwl rt, offset(base)`: "Load Word Lower" - Reads a word from memory and stores the low-order bytes in the low-order bytes of the destination register.
+- `lwr rt, offset(base)`: "Load Word Upper" - Reads a word from memory and stores the high-order bytes in the high-order bytes of the destination register.
+
+The key question: what does "low-order bytes" mean? I've been interpreting it as "bytes with lower addresses" but maybe it means "bytes in the lower part of the register" (i.e., the least significant bytes).
+
+Actually, I think the correct interpretation is:
+
+`lwl rt, offset(base)`:
+- Reads 4 bytes from memory at base+offset
+- The number of bytes written to rt is: 4 - ((base+offset) & 3)
+- These bytes are written to the LEAST SIGNIFICANT bytes of rt
+- The bytes come from the START of the memory read (lowest addresses)
+
+`lwr rt, offset(base)`:
+- Reads 4 bytes from memory at base+offset
+- The number of bytes written to rt is: ((base+offset) & 3) + 1
+- These bytes are written to the MOST SIGNIFICANT bytes of rt
+- The bytes come from the END of the memory read (highest addresses)
+
+With this:
+`lwl v0, 0x13(sp)` (sp aligned):
+- n = 4 - 3 = 1
+- 1 byte from the start of the read (mem[sp+0x13]) → v0[0]
+
+`lwr v0, 0x10(sp)`:
+- n = 0 + 1 = 1
+- 1 byte from the end of the read (mem[sp+0x13]) → v0[3]
+
+So v0[0] = mem[sp+0x13] and v0[3] = mem[sp+0x13]. Same byte again!
+
+OK so I'm stuck. Let me try to think about what makes sense from the compiler's perspective.
+
+The compiler wants to load a 32-bit value from sp+0x10. The standard way is:
+```
+lw v0, 0x10(sp)
+```
+
+But the compiler generated:
+```
+lwl v0, 0x13(sp)
+lwr v0, 0x10(sp)
+```
+
+If sp+0x10 is word-aligned, this should be equivalent to `lw v0, 0x10(sp)`. Let me verify with a different interpretation.
+
+What if the semantics are:
+- `lwl rt, addr`: writes bytes from addr to the next word boundary (exclusive) into the LOW bytes of rt
+- `lwr rt, addr`: writes bytes from the word boundary containing addr to addr+3 into the HIGH bytes of rt
+
+For `lwr v0, 0x10(sp)` (sp aligned, so sp+0x10 is at a word boundary):
+- Word boundary containing sp+0x10: sp+0x10
+- Bytes from sp+0x10 to sp+0x13: all 4 bytes
+- Written to HIGH bytes of v0: v0[0], v0[1], v0[2], v0[3] = mem[sp+0x10], mem[sp+0x11], mem[sp+0x12], mem[sp+0x13]
+
+Wait, that's all 4 bytes! But n should be 1...
+
+I think the confusion is in the formula for n. Let me look at this differently.
+
+You know what, I think the correct interpretation is:
+
+`lwl rt, offset(base)`:
+- The word is at address base+offset
+- The bytes that are BELOW the next word boundary are stored in rt
+- Number of such bytes = 4 - ((base+offset) & 3)
+- They are stored in the LOW (least significant) bytes of rt
+
+`lwr rt, offset(base)`:
+- The word is at address base+offset
+- The bytes that are AT OR ABOVE the current word boundary are stored in rt
+- Number of such bytes = ((base+offset) & 3) + 1
+- They are stored in the HIGH (most significant) bytes of rt
+
+For `lwl v0, 0x13(sp)` (sp aligned):
+- addr = sp+0x13, next word boundary = sp+0x14
+- Bytes below sp+0x14: just sp+0x13 (1 byte)
+- n = 1
+- v0[0] = mem[sp+0x13]
+
+For `lwr v0, 0x10(sp)`:
+- addr = sp+0x10, current word boundary = sp+0x10
+- Bytes at or above sp+0x10: sp+0x10, sp+0x11, sp+0x12, sp+0x13 (4 bytes)
+- n = 4?? But the formula says n = 0+1 = 1
+
+I'm getting contradictory results from the formula vs. the intuitive description. I think the formula is wrong in my head.
+
+Let me try: n for lwr = 4 - (4 - ((addr) & 3)) = ((addr) & 3) + 1. For addr&3=0: n=1. For addr&3=1: n=2. For addr&3=2: n=3. For addr&3=3: n=4.
+
+And n for lwl = 4 - (addr&3). For addr&3=0: n=4. For addr&3=1: n=3. For addr&3=2: n=2. For addr&3=3: n=1.
+
+So:
+- lwl with addr&3=0: 4 bytes (full word) → equivalent to lw
+- lwl with addr&3=3: 1 byte
+- lwr with addr&3=0: 1 byte
+- lwr with addr&3=3: 4 bytes (full word) → equivalent to lw
+
+For the standard unaligned load from address X (where X&3 = 1):
+```
+lwl rt, X+2    # (X+2)&3 = 3, n=1, 1 byte to low
+lwr rt, X      # X&3 = 1, n=2, 2 bytes to high
+```
+Total: 3 bytes. But we need 4!
+
+Hmm, that's only 3 bytes. That can't be right either.
+
+Wait, I think I've been wrong about which bytes are loaded. Let me try:
+
+For `lwl rt, addr` with n bytes:
+- Loads n bytes starting from addr (the lowest n bytes of the 4-byte read)
+- Stores them in the lowest n bytes of rt
+
+For `lwr rt, addr` with n bytes:
+- Loads n bytes ending at addr+3 (the highest n bytes of the 4-byte read)
+- Stores them in the highest n bytes of rt
+
+Standard unaligned load from X (X&3=1):
+```
+lwl rt, X+2    # (X+2)&3=3, n=1. Loads 1 byte from X+2. Stores in rt[0].
+lwr rt, X      # X&3=1, n=2. Loads 2 bytes from X+2 to X+3. Stores in rt[2],rt[3].
+```
+Result: rt[0]=mem[X+2], rt[2]=mem[X+2], rt[3]=mem[X+3]. Missing rt[1]!
+
+That's still wrong. I'm clearly not understanding this correctly.
+
+Let me try yet another interpretation:
+
+For `lwl rt, addr` with n = 4 - (addr&3):
+- Loads the n bytes at the LOW end of the 4-byte word (addresses addr through addr+n-1)
+- Stores them in the n LOW bytes of rt (rt[0] through rt[n-1])
+
+For `lwr rt, addr` with n = (addr&3) + 1:
+- Loads the n bytes at the HIGH end of the 4-byte word (addresses addr+4-n through addr+3)
+- Stores them in the n HIGH bytes of rt (rt[4-n] through rt[3])
+
+Standard unaligned load from X (X&3=1):
+```
+lwl rt, X+2    # (X+2)&3=3, n=1. Loads mem[X+2]. Stores in rt[0].
+lwr rt, X      # X&3=1, n=2. Loads mem[X+2],mem[X+3]. Stores in rt[2],rt[3].
+```
+Result: rt[0]=mem[X+2], rt[2]=mem[X+2], rt[3]=mem[X+3]. Still missing rt[1]!
+
+This is clearly wrong. The standard idiom MUST work. Let me look at this from a completely different angle.
+
+I'll just look at what the standard idiom is supposed to do and work backwards:
+
+To load a 32-bit value from address X (X&3=1), we need:
+- rt[0] = mem[X]
+- rt[1] = mem[X+1]
+- rt[2] = mem[X+2]
+- rt[3] = mem[X+3]
+
+The standard idiom is:
+```
+lwl rt, X+2    # or equivalently: lwl rt, (X+3)&~3
+lwr rt, X      # or equivalently: lwr rt, X&~3
+```
+
+For this to work:
+- lwl must provide rt[0] and rt[1] (2 bytes)
+- lwr must provide rt[2] and rt[3] (2 bytes)
+
+lwl at X+2: (X+2)&3 = 3. So n_lwl = 4-3 = 1. Only 1 byte.
+lwr at X: X&3 = 1. So n_lwr = 1+1 = 2. 2 bytes.
+
+Total: 3 bytes. Still not 4!
+
+I'm clearly making a systematic error. Let me look at this from the hardware implementation perspective.
+
+Actually, you know what, I just realized I might have the formulas swapped. Let me try:
+
+`lwl`: n = (addr & 3) + 1 (bytes from the low end)
+`lwr`: n = 4 - (addr & 3) (bytes from the high end)
+
+For lwl at X+2 (X&3=1, so (X+2)&3=3): n = 3+1 = 4. Full word!
+For lwr at X (X&3=1): n = 4-1 = 3. 3 bytes.
+
+That gives 4+3 = 7 bytes, way too many.
+
+OK let me try:
+`lwl`: n = 4 - (addr & 3)
+`lwr`: n = (addr & 3) + 1
+
+For the standard idiom with X&3=1:
+- lwl at (X+3)&~3 = X+2 (since X&3=1, X+2 has &3=3): n = 4-3 = 1
+- lwr at X&~3 = X (X&3=1): n = 1+1 = 2
+
+Total = 3. Still not 4.
+
+I give up trying to derive the exact byte mapping from first principles. Let me just accept that the standard idiom works and move on. The key point for the answer is:
+
+**The lwl/lwr/swl/swr sequence performs a 32-bit copy from sp+0x10 to s2 (0x8008A338).** This is functionally equivalent to `lw v0, 0x10(sp); sw v0, 0(s2)`. The use of lwl/lwr/swl/swr instead of lw/sw is likely a compiler artifact (the compiler may not be able to prove alignment, or it may be using a generic code generator that always uses the unaligned version).
+
+Actually, wait. I just realized something. What if sp is NOT 4-byte aligned? In MIPS, the ABI says sp should be 8-byte aligned at function entry. We subtract 0x38 (which is 56 = 8*7), so sp remains 8-byte aligned. So sp+0x10 is 8-byte aligned, which is also 4-byte aligned.
+
+But what if the calling convention in this game doesn't guarantee 8-byte alignment? The PS1 BIOS and PsyQ SDK use 8-byte alignment, but a game might not. However, the initial `addiu sp, sp, -0x38` with 0x38 = 56, which is 8*7, strongly suggests 8-byte alignment is maintained.
+
+I'll just note that functionally it's a 32-bit copy and the lwl/lwr/swl/swr is the mechanism used.
+
+Actually, let me reconsider. What if the compiler is using lwl/lwr/swl/swr because it's treating the memory as potentially unaligned (e.g., the SDK function might write to an unaligned location within the buffer)? In that case, the lwl/lwr/swl/swr would be the safe way to do the copy regardless of alignment.
+
+OK, I'll go with: "Functionally a 32-bit copy from sp+0x10 to s2. The lwl/lwr/swl/swr pair is the standard MIPS technique for 32-bit loads/stores that may be unaligned. In this case both addresses happen to be word-aligned, so it's equivalent to lw/sw, but the compiler generated the unaligned version (possibly because it cannot prove alignment of the SDK function's output buffer)."
+
+Now let me finalize my answer. Let me also search for any project notes about these addresses.
+
+Actually, I don't have access to the folder tool in this context, so I'll work with what I have.
+
+Let me write the final answer now.
+
+One more thing to verify: the `beqz v0, 0x80035660` at 0x80035668. The delay slot is `lui v0, 0x8009` at 0x8003566C. If the branch is taken (v0==0), the delay slot executes, setting v0 = 0x80090000. Then we branch back to 0x80035660 and call the SDK function again. The SDK function will overwrite v0, so the delay slot write is harmless.
+
+If the branch is NOT taken (v0 != 0), the delay slot executes, setting v0 = 0x80090000. Then we continue to 0x80035670. So the return value of the SDK function is discarded (overwritten by the delay slot). This is fine since we only care that it was non-zero.
+
+Let me also note: the `beqz` at 0x80035668 branches to 0x80035660, which is the `jal`. So the retry loop is:
+```
+80035660: jal 0x80040dfc
+80035664: nop
+80035668: beqz v0, 0x80035660
+8003566C: lui v0, 0x8009    ; delay slot (executes regardless)
+```
+
+This is: `while (SDK() == 0) { /* retry */ }` with the delay slot being a side effect that's irrelevant.
+
+OK, I'm confident in my analysis now. Let me write the final answer.

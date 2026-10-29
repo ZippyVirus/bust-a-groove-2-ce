@@ -1,0 +1,132 @@
+Let me analyze this MIPS function at 0x8002C9CC step by step.
+
+First, let me decode the instructions:
+
+```
+8002C9CC  addiu   sp, sp, -0x18        # sp -= 0x18
+8002C9D0  sw      ra, 0x10(sp)         # save ra at sp+0x10
+8002C9D4  jal     0x80047ef0           # call function at 0x80047ef0
+8002C9D8  move    a0, zero             # delay slot: a0 = 0 (arg for jal)
+8002C9DC  move    a0, zero             # a0 = 0 (redundant? or for next call)
+8002C9E0  lui     v1, 0x8006           # v1 = 0x80060000
+8002C9E4  lui     v0, 0x8006           # v0 = 0x80060000
+8002C9E8  addiu   v1, v1, -0x1830      # v1 = 0x80060000 - 0x1830 = 0x8005E7D0
+8002C9EC  lw      a1, -0x1838(v0)      # a1 = *(0x80060000 - 0x1838) = *(0x8005E7C8)
+8002C9F0  lui     v0, 0x8006           # v0 = 0x80060000
+8002C9F4  addiu   v0, v0, -0x1968      # v0 = 0x80060000 - 0x1968 = 0x8005E698
+8002C9F8  sll     a1, a1, 2            # a1 = a1 * 4 (index to array element)
+8002C9FC  addu    v1, a1, v1           # v1 = 0x8005E7D0 + a1*4 (array element address)
+8002CA00  addu    a1, a1, v0           # a1 = 0x8005E698 + a1*4 (array element address)
+8002CA04  sw      zero, 0x0(v1)        # *(0x8005E7D0 + a1*4) = 0
+8002CA08  jal     0x80047f88           # call function at 0x80047f88
+8002CA0C  sw      zero, 0x0(a1)        # delay slot: *(0x8005E698 + a1*4) = 0
+8002CA10  lw      ra, 0x10(sp)         # restore ra
+8002CA14  nop                          # delay slot
+8002CA18  jr      ra                   # return
+8002CA1C  addiu   sp, sp, 0x18         # delay slot: sp += 0x18
+```
+
+Now let me trace the logic:
+
+1. Save ra, call 0x80047ef0 with a0=0
+2. Load a1 from global 0x8005E7C8 (a 4-byte value)
+3. Compute two array element addresses:
+   - v1 = 0x8005E7D0 + a1*4 (element of array at 0x8005E7D0)
+   - a1 = 0x8005E698 + a1*4 (element of array at 0x8005E698)
+4. Store 0 to the element at 0x8005E7D0 + a1*4
+5. Call 0x80047f88 (with what args? Let me check what's in a0, a1 at that point)
+   - At the point of jal 0x80047f88: a0 = 0 (from the second move a0, zero at 8002C9DC), a1 = 0x8005E698 + a1*4 (the computed address)
+   - Wait, actually a1 was overwritten. Let me re-trace.
+
+Let me re-trace more carefully:
+
+```
+8002C9CC  addiu   sp, sp, -0x18
+8002C9D0  sw      ra, 0x10(sp)
+8002C9D4  jal     0x80047ef0
+8002C9D8  move    a0, zero             # delay slot for jal: a0 = 0
+8002C9DC  move    a0, zero             # a0 = 0 (redundant, maybe for next call)
+8002C9E0  lui     v1, 0x8006           # v1 = 0x80060000
+8002C9E4  lui     v0, 0x8006           # v0 = 0x80060000
+8002C9E8  addiu   v1, v1, -0x1830      # v1 = 0x8005E7D0 (base of array A)
+8002C9EC  lw      a1, -0x1838(v0)      # a1 = *(0x8005E7C8) (index)
+8002C9F0  lui     v0, 0x8006           # v0 = 0x80060000
+8002C9F4  addiu   v0, v0, -0x1968      # v0 = 0x8005E698 (base of array B)
+8002C9F8  sll     a1, a1, 2            # a1 = index * 4
+8002C9FC  addu    v1, a1, v1           # v1 = 0x8005E7D0 + index*4 (array A element)
+8002CA00  addu    a1, a1, v0           # a1 = 0x8005E698 + index*4 (array B element)
+8002CA04  sw      zero, 0x0(v1)        # array A[index] = 0
+8002CA08  jal     0x80047f88           # call with a0=0, a1=0x8005E698+index*4
+8002CA0C  sw      zero, 0x0(a1)        # delay slot: array B[index] = 0
+8002CA10  lw      ra, 0x10(sp)
+8002CA14  nop
+8002CA18  jr      ra
+8002CA1C  addiu   sp, sp, 0x18
+```
+
+So the function:
+1. Calls 0x80047ef0(0)
+2. Reads an index from 0x8005E7C8
+3. Sets array A[index] = 0 where A is at 0x8005E7D0
+4. Calls 0x80047f88(0, &array B[index]) where B is at 0x8005E698
+5. Sets array B[index] = 0 (in the delay slot of the jal)
+6. Returns
+
+Wait, let me look at the arguments for the second jal more carefully:
+- a0 = 0 (set at 8002C9DC, not modified since)
+- a1 = 0x8005E698 + index*4 (the address of the element in array B)
+
+Actually, looking at the project notes:
+- `0x8002C9CC` is described as "display cleanup" in notes/DEBUG_MENU_IMPLEMENTATION.md
+- 0x8005E698 is a size<=8 array (confirmed by datarefs)
+- 0x8005E7C8 is a size<=4 value (confirmed by datarefs) - this is the index
+- 0x8005E7D0 is a size<=8 array (confirmed by datarefs)
+
+The note says this is "display cleanup" in the context of the debug menu. So this function appears to:
+1. Do some cleanup (call 0x80047ef0 with 0)
+2. Clear the current display entry at the given index in two arrays
+3. Call 0x80047f88 (possibly to remove/free a display item)
+4. Clear the entry in the second array
+
+The "display cleanup" context from the debug menu notes suggests this is cleaning up a display element (like a text string or sprite) at a specific index.
+
+Let me think about what the globals likely hold:
+- 0x8005E7C8: An index (size 4) - likely the "current" display slot index
+- 0x8005E7D0: An array (size<=8, so up to 2 elements of 4 bytes each) - likely display handles or flags
+- 0x8005E698: An array (size<=8, so up to 2 elements of 4 bytes each) - likely display item pointers or IDs
+
+Given the context of "display cleanup" and the fact that arrays are size<=8 (2 elements), this might be managing a small number of display slots (like 2 text displays or 2 sprites).
+
+Let me write the pseudocode:
+
+```c
+void display_cleanup(void) {
+    // 0x80047ef0(0) - some initialization/cleanup call
+    FUN_80047EF0(0);
+    
+    int index = *(int*)0x8005E7C8;  // current slot index
+    
+    // Clear the display handle/flag at this index
+    *(int*)(0x8005E7D0 + index * 4) = 0;
+    
+    // Call cleanup on the display item at this index
+    FUN_80047F88(0, 0x8005E698 + index * 4);
+    
+    // Clear the display item reference at this index
+    *(int*)(0x8005E698 + index * 4) = 0;
+}
+```
+
+Wait, I need to double-check the arguments to FUN_80047F88. At the point of the jal:
+- a0 = 0 (from 8002C9DC)
+- a1 = 0x8005E698 + index*4 (computed at 8002CA00)
+
+So the second argument is the address of the array element, not the value. That's interesting - the function receives a pointer to the slot.
+
+Actually wait - let me re-examine. The `sw zero, 0x0(a1)` in the delay slot writes to the same address that was passed as a1 to the function. So the function at 0x80047f88 receives a pointer to the slot, and after it returns, we zero it out. This pattern suggests the function might read/modify the value at that location, and then we clean it up.
+
+Let me also note: the first call FUN_80047EF0(0) - the a0=0 is set in the delay slot. This could be a "release all" or "reset" type call.
+
+Now for the function return value: the function doesn't set v0 before jr ra (v0 is set to 0x80060000 at 8002C9E4 but then overwritten at 8002C9F0, and the final value in v0 before jr ra is... let me check. After the jal at 8002CA08, v0 could be anything (return value of that function). Then the delay slot does sw. Then lw ra, nop, jr ra. So v0 is whatever FUN_80047F88 returned, but the function doesn't explicitly use it or pass it through. Actually, looking more carefully, the function doesn't set v0 to a meaningful return value - it just returns whatever was left in v0. This suggests it's a void function.
+
+Let me finalize my analysis.

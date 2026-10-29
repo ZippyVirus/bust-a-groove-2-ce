@@ -1,0 +1,749 @@
+Let me carefully analyze this MIPS function starting at 0x80030704.
+
+First, let me trace through the prologue and understand the arguments:
+
+```
+80030704  addiu   sp, sp, -0x40          ; allocate 0x40 bytes of stack
+80030708  lw      t0, 0x58(sp)           ; load a3 (4th arg) from stack (sp+0x40+0x18 = sp+0x58)
+8003070C  sw      a2, 0x48(sp)           ; save a2 (3rd arg) to stack
+80030710  addiu   a2, sp, 0x10           ; a2 = sp+0x10 (pointer to local area)
+80030714  sw      s6, 0x30(sp)           ; save s6
+80030718  move    s6, zero               ; s6 = 0
+8003071C  sw      fp, 0x38(sp)           ; save fp
+80030720  move    fp, a0                 ; fp = a0 (1st arg)
+80030724  sw      s7, 0x34(sp)           ; save s7
+80030728  move    s7, a1                 ; s7 = a1 (2nd arg)
+8003072C  sw      ra, 0x3c(sp)           ; save ra
+80030730  sw      s5, 0x2c(sp)           ; save s5
+80030734  sw      s4, 0x28(sp)           ; save s4
+80030738  sw      s3, 0x24(sp)           ; save s3
+8003073C  sw      s2, 0x20(sp)           ; save s2
+80030740  sw      s1, 0x1c(sp)           ; save s1
+80030744  sw      s0, 0x18(sp)           ; save s0
+```
+
+So the arguments are:
+- a0 → fp (1st arg)
+- a1 → s7 (2nd arg)
+- a2 → saved to sp+0x48 (3rd arg), then a2 is overwritten with sp+0x10
+- a3 → t0 (4th arg, loaded from sp+0x58)
+
+Now let me trace the main logic:
+
+```
+80030748  lw      v0, 0x0(t0)            ; v0 = *a3 (load counter)
+8003074C  lw      a0, 0x54(sp)           ; a0 = arg4 (wait, let me re-check)
+```
+
+Wait, let me re-examine. The stack layout after `addiu sp, sp, -0x40`:
+- sp+0x00 to sp+0x3F: local variables (0x40 bytes)
+- sp+0x40: original sp+0x00 = a0 (1st arg)
+- sp+0x44: original sp+0x04 = a1 (2nd arg)
+- sp+0x48: original sp+0x08 = a2 (3rd arg)
+- sp+0x4C: original sp+0x0C = a3 (4th arg)
+- sp+0x50: original sp+0x10 = 5th arg (on stack)
+- sp+0x54: original sp+0x14 = 6th arg (on stack)
+- sp+0x58: original sp+0x18 = 7th arg (on stack)
+
+Wait, actually in MIPS calling convention, arguments are passed in a0-a3, and additional arguments go on the stack. Let me re-read:
+
+```
+80030708  lw      t0, 0x58(sp)           ; t0 = *(sp+0x58) = 7th arg (stack arg 3)
+8003070C  sw      a2, 0x48(sp)           ; save 3rd arg to sp+0x48
+80030710  addiu   a2, sp, 0x10           ; a2 = &local[0x10]
+```
+
+Wait, sp+0x58 is 0x58 bytes above the new sp. Since we subtracted 0x40 from sp, the original sp is at new_sp+0x40. So:
+- new_sp+0x40 = old_sp+0x00 = a0
+- new_sp+0x44 = old_sp+0x04 = a1
+- new_sp+0x48 = old_sp+0x08 = a2
+- new_sp+0x4C = old_sp+0x0C = a3
+- new_sp+0x50 = old_sp+0x10 = stack arg 0
+- new_sp+0x54 = old_sp+0x14 = stack arg 1
+- new_sp+0x58 = old_sp+0x18 = stack arg 2
+
+So we have 7 arguments total: a0, a1, a2, a3, and 3 stack args.
+
+Let me re-trace:
+```
+80030748  lw      v0, 0x0(t0)            ; v0 = *stack_arg2 (a pointer to a counter?)
+8003074C  lw      a0, 0x54(sp)           ; a0 = stack_arg1 (6th arg)
+80030750  move    v1, v0                 ; v1 = old counter value
+80030754  addiu   v0, v0, 0x1            ; v0 = counter + 1
+80030758  sw      v0, 0x0(t0)            ; *stack_arg2 = counter + 1
+8003075C  lw      s0, 0x50(sp)           ; s0 = stack_arg0 (5th arg)
+80030760  move    a1, v1                 ; a1 = old counter value
+80030764  jal     0x8001f8cc             ; call FUN_8001f8cc(a0=stack_arg1, a1=old_counter, a2=sp+0x10, a3=?)
+80030768  sw      a3, 0x4c(sp)           ; save a3 (return value? or 4th arg of called func) to sp+0x4c
+```
+
+Wait, the delay slot of `jal` at 80030764 is `sw a3, 0x4c(sp)` at 80030768. So a3 from the return of FUN_8001f8cc is saved to sp+0x4c.
+
+Actually wait - in MIPS, the delay slot instruction executes before the jump. So:
+```
+80030764  jal     0x8001f8cc             ; jump to FUN_8001f8cc
+80030768  sw      a3, 0x4c(sp)           ; this executes BEFORE the jump!
+```
+
+No wait, that's wrong. The delay slot instruction executes, THEN the branch/jump takes effect. So `sw a3, 0x4c(sp)` executes with the OLD value of a3 (which was set before the jal). Let me re-read the calling convention.
+
+Actually, let me re-read. Before the jal:
+- a0 = stack_arg1 (loaded at 8003074C)
+- a1 = v1 = old counter (set at 80030760)
+- a2 = sp+0x10 (set at 80030710)
+- a3 = ? (was it set? Let me check)
+
+Looking at the code before the jal:
+```
+80030710  addiu   a2, sp, 0x10           ; a2 = sp+0x10
+...
+8003074C  lw      a0, 0x54(sp)           ; a0 = stack_arg1
+80030760  move    a1, v1                 ; a1 = old_counter
+80030764  jal     0x8001f8cc
+80030768  sw      a3, 0x4c(sp)           ; delay slot: save a3
+```
+
+a3 was never explicitly set before this jal (other than being loaded from the stack at 80030708 into t0, not a3). So a3 at the time of the delay slot is whatever it was when the function was called. Actually wait - a3 was the 4th argument to THIS function. It was loaded at 80030708 into t0, but a3 itself might still hold its original value.
+
+Hmm, actually in MIPS, the arguments a0-a3 are in registers when the function is entered. So a3 still holds the 4th argument to this function. The `lw t0, 0x58(sp)` loaded the 7th arg into t0, not a3.
+
+So the delay slot `sw a3, 0x4c(sp)` saves the 4th argument to this function (a3) to sp+0x4c. This is just saving the argument for later use.
+
+Let me re-trace more carefully:
+
+```
+80030704  addiu   sp, sp, -0x40
+80030708  lw      t0, 0x58(sp)           ; t0 = arg7 (stack arg 2)
+8003070C  sw      a2, 0x48(sp)           ; save arg3 to sp+0x48
+80030710  addiu   a2, sp, 0x10           ; a2 = &local_buf (sp+0x10)
+80030714  sw      s6, 0x30(sp)
+80030718  move    s6, zero               ; s6 = 0
+8003071C  sw      fp, 0x38(sp)
+80030720  move    fp, a0                 ; fp = arg1
+80030724  sw      s7, 0x34(sp)
+80030728  move    s7, a1                 ; s7 = arg2
+8003072C  sw      ra, 0x3c(sp)
+80030730  sw      s5, 0x2c(sp)
+80030734  sw      s4, 0x28(sp)
+80030738  sw      s3, 0x24(sp)
+8003073C  sw      s2, 0x20(sp)
+80030740  sw      s1, 0x1c(sp)
+80030744  sw      s0, 0x18(sp)
+80030748  lw      v0, 0x0(t0)            ; v0 = *arg7
+8003074C  lw      a0, 0x54(sp)           ; a0 = arg6
+80030750  move    v1, v0                 ; v1 = *arg7 (old value)
+80030754  addiu   v0, v0, 0x1            ; v0 = *arg7 + 1
+80030758  sw      v0, 0x0(t0)            ; *arg7 = *arg7 + 1
+8003075C  lw      s0, 0x50(sp)           ; s0 = arg5
+80030760  move    a1, v1                 ; a1 = old *arg7
+80030764  jal     0x8001f8cc             ; call FUN_8001f8cc(arg6, old_counter, sp+0x10, a3_orig)
+80030768  sw      a3, 0x4c(sp)           ; delay slot: save arg4 (a3) to sp+0x4c
+```
+
+Wait, I need to be more careful. The delay slot of a jal executes BEFORE the jump. So at the time of the delay slot, a3 still has its value from when the function was entered (the 4th argument). So `sw a3, 0x4c(sp)` saves the 4th argument.
+
+But wait - could the jal have modified a3 before the delay slot? No! The delay slot instruction is the one that executes, and THEN the PC changes. So a3 is unchanged at that point.
+
+Actually, I need to reconsider. In MIPS, the instruction in the delay slot is the instruction that would have been the next sequential instruction. It executes with the current register values (before the jump). So yes, a3 still holds the 4th argument to this function.
+
+So after the jal returns:
+- v0 = return value of FUN_8001f8cc
+- a3 = still the 4th argument (it was saved to sp+0x4c in the delay slot, but a3 register itself is unchanged by the delay slot store)
+
+Wait no. The delay slot is `sw a3, 0x4c(sp)`. This STORES a3 to memory. It doesn't change a3. So after the jal returns, a3 is whatever FUN_8001f8cc left in it (or the 4th arg if the callee preserved it).
+
+Hmm, actually I realize I need to be more careful. Let me re-read:
+
+The instruction sequence is:
+```
+80030764  jal     0x8001f8cc    ; PC → 0x8001f8cc, ra = 0x80030768
+80030768  sw      a3, 0x4c(sp)  ; THIS executes first (delay slot)
+```
+
+So the execution order is:
+1. `sw a3, 0x4c(sp)` executes (saves a3 to sp+0x4c)
+2. PC becomes 0x8001f8cc, execution continues there
+
+When FUN_8001f8cc returns (via jr ra), PC = 0x80030768, and the NEXT instruction to execute is at 0x8003076C.
+
+So after the call returns, a3 could have been clobbered by the callee. The saved copy is at sp+0x4c.
+
+Continuing:
+```
+8003076C  addiu   s1, zero, -0x4         ; s1 = -4 (0xFFFFFFFC)
+80030770  lw      v0, 0x48(sp)           ; v0 = arg3 (loaded from sp+0x48)
+80030774  lw      s2, 0x10(sp)           ; s2 = *(sp+0x10) = first word of local_buf
+```
+
+Wait, sp+0x10 was set as a2 for the call to FUN_8001f8cc. So FUN_8001f8cc wrote something to sp+0x10. Now we load it into s2.
+
+```
+80030778  addiu   v1, v0, 0x3            ; v1 = arg3 + 3
+8003077C  and     s4, v1, s1             ; s4 = (arg3 + 3) & ~3 (align down to 4)
+80030780  lw      v0, 0x4c(sp)           ; v0 = arg4 (from sp+0x4c)
+80030784  move    s3, s4                 ; s3 = aligned address = (arg3+3) & ~3
+80030788  lw      v1, 0x0(v0)            ; v1 = *arg4
+8003078C  andi    v0, s0, 0x1f           ; v0 = arg5 & 0x1F (lower 5 bits)
+80030790  lw      a2, 0x10(v1)           ; a2 = *(arg4 + 0x10)
+80030794  srl     s0, s0, 5              ; s0 = arg5 >> 5 (upper bits)
+80030798  sb      v0, 0x4(s3)            ; *(s3+4) = arg5 & 0x1F
+8003079C  addiu   v0, s7, 0x2            ; v0 = arg2 + 2
+800307A0  sb      v0, 0x5(s3)            ; *(s3+5) = (arg2 + 2) & 0xFF
+800307A4  addiu   v0, s3, 0x172b         ; v0 = s3 + 0x172b
+800307A8  sb      s0, 0x6(s3)            ; *(s3+6) = (arg5 >> 5) & 0xFF
+800307AC  sw      s2, 0xc(s3)            ; *(s3+0xC) = s2 (from local_buf)
+800307B0  lw      v1, 0x0(s2)            ; v1 = *s2
+800307B4  and     s4, v0, s1             ; s4 = (s3 + 0x172b) & ~3 (align down)
+800307B8  sw      s4, 0x28(s3)           ; *(s3+0x28) = aligned (s3+0x172b)
+800307BC  sll     v0, v1, 1              ; v0 = v1 << 1 = v1 * 2
+800307C0  addu    v0, v0, v1             ; v0 = v1*2 + v1 = v1 * 3
+800307C4  sll     v0, v0, 2              ; v0 = v1*3 * 4 = v1 * 12
+800307C8  subu    v0, v0, v1             ; v0 = v1*12 - v1 = v1 * 11
+800307CC  sll     v0, v0, 4              ; v0 = v1*11 * 16 = v1 * 176
+800307D0  addu    s4, s4, v0             ; s4 = aligned(s3+0x172b) + v1*176
+800307D4  addiu   v1, s4, 0x3            ; v1 = s4 + 3
+800307D8  and     s4, v1, s1             ; s4 = (s4+3) & ~3 (align down)
+800307DC  move    a0, a2                 ; a0 = *(arg4+0x10)
+800307E0  move    a1, s4                 ; a1 = aligned address
+800307E4  sw      a2, 0x10(s3)           ; *(s3+0x10) = *(arg4+0x10)
+800307E8  jal     0x800123e8             ; call FUN_800123e8(a0=*(arg4+0x10), a1=aligned)
+800307EC  sw      s4, 0x824(s3)          ; delay slot: *(s3+0x824) = s4
+```
+
+Wait, the delay slot of the jal at 800307E8 is `sw s4, 0x824(s3)` at 800307EC. This executes BEFORE the jump. So it stores s4 (the aligned address) to s3+0x824 before calling FUN_800123e8.
+
+After FUN_800123e8 returns, v0 = return value (let's call it `v0_ret1`).
+
+```
+800307F0  sll     a1, v0, 2              ; a1 = v0_ret1 * 4
+800307F4  addu    s4, s4, a1             ; s4 = s4 + v0_ret1*4
+800307F8  sll     v1, v0, 1              ; v1 = v0_ret1 * 2
+800307FC  sw      s4, 0x828(s3)          ; *(s3+0x828) = s4
+80030800  addu    s4, s4, v1             ; s4 = s4 + v0_ret1*2 = s4 + v0_ret1*6
+80030804  addiu   a0, s4, 0x3            ; a0 = s4 + 3
+80030808  and     s4, a0, s1             ; s4 = (s4+3) & ~3
+8003080C  sw      s4, 0x82c(s3)          ; *(s3+0x82C) = s4
+80030810  addu    s4, s4, a1             ; s4 = s4 + v0_ret1*4
+80030814  move    a0, s3                 ; a0 = s3
+80030818  jal     0x80012418             ; call FUN_80012418(a0=s3)
+8003081C  sw      v0, 0x820(s3)          ; delay slot: *(s3+0x820) = v0 (return of FUN_80012418)
+```
+
+Wait, the delay slot of jal at 80030818 is `sw v0, 0x820(s3)` at 8003081C. This executes BEFORE the jump. So v0 at this point is... let me check. After the return from FUN_800123e8, v0 = v0_ret1. Then:
+- 800307F0: a1 = v0_ret1 * 4 (v0 unchanged)
+- 800307F4: s4 = s4 + a1
+- 800307F8: v1 = v0_ret1 * 2
+- 800307FC: *(s3+0x828) = s4
+- 80030800: s4 = s4 + v1
+- 80030804: a0 = s4 + 3
+- 80030808: s4 = (s4+3) & ~3
+- 8003080C: *(s3+0x82C) = s4
+- 80030810: s4 = s4 + a1
+- 80030814: a0 = s3
+- 80030818: jal FUN_80012418
+- 8003081C: sw v0, 0x820(s3)  ← delay slot, v0 is still v0_ret1!
+
+So *(s3+0x820) = v0_ret1 (the return value of FUN_800123e8).
+
+After FUN_80012418 returns, v0 = return value of FUN_80012418.
+
+```
+80030820  lw      a0, 0x824(s3)          ; a0 = *(s3+0x824)
+80030824  lw      a1, 0x82c(s3)          ; a1 = *(s3+0x82C)
+80030828  lw      a2, 0x820(s3)          ; a2 = *(s3+0x820) = v0_ret1
+8003082C  jal     0x80012490             ; call FUN_80012490(a0, a1, a2)
+80030830  addiu   s5, s3, 0x2c           ; delay slot: s5 = s3 + 0x2C
+```
+
+After FUN_80012490 returns:
+```
+80030834  lw      a1, 0x28(s3)           ; a1 = *(s3+0x28)
+80030838  jal     0x80022170             ; call FUN_80022170(a0=?, a1=*(s3+0x28), a2=?)
+8003083C  move    a0, s2                 ; delay slot: a0 = s2
+```
+
+Wait, the delay slot of jal at 80030838 is `move a0, s2` at 8003083C. So a0 = s2 is set before the call. Let me re-check what a0 and a2 are.
+
+After the return from FUN_80012490:
+- a0, a1, a2 are whatever the callee left (or the values we set: a0=*(s3+0x824), a1=*(s3+0x82C), a2=*(s3+0x820))
+
+Then:
+```
+80030834  lw      a1, 0x28(s3)           ; a1 = *(s3+0x28)
+80030838  jal     0x80022170
+8003083C  move    a0, s2                 ; delay slot: a0 = s2
+```
+
+So the call is FUN_80022170(a0=s2, a1=*(s3+0x28), a2=whatever).
+
+Hmm, but a2 wasn't explicitly set between the return from FUN_80012490 and this call. It still has the value from the previous call setup (a2 = *(s3+0x820)). Unless FUN_80012490 clobbered it. In MIPS, a0-a3 are caller-saved, so the callee can clobber them. So a2 after FUN_80012490 is undefined.
+
+Actually wait - let me re-read. After `jal 0x80012490` returns:
+- The next instruction is at 80030830 (delay slot already executed)
+- 80030834: lw a1, 0x28(s3)
+- 80030838: jal 0x80022170
+- 8003083C: move a0, s2 (delay slot)
+
+So a0 is set in the delay slot. a1 was set at 80030834. a2 is whatever it was (clobbered by FUN_80012490). a3 is also clobbered.
+
+This is a bit messy. Let me just note that the call is FUN_80022170(a0=s2, a1=*(s3+0x28), a2=unknown/clobbered).
+
+After FUN_80022170 returns, v0 = return value.
+
+```
+80030840  lw      s0, 0x28(s3)           ; s0 = *(s3+0x28)
+80030844  nop
+80030848  beqz    s0, 0x8003088c         ; if s0 == 0, jump to 0x8003088C
+8003084C  move    s1, v0                 ; delay slot: s1 = v0 (return of FUN_80022170)
+```
+
+So if *(s3+0x28) != 0:
+```
+80030850  move    a0, s0                 ; a0 = *(s3+0x28)
+80030854  move    a1, s1                 ; a1 = return of FUN_80022170
+80030858  jal     0x80022290             ; call FUN_80022290(a0, a1)
+8003085C  move    a2, zero               ; delay slot: a2 = 0
+80030860  move    s1, v0                 ; s1 = return of FUN_80022290
+80030864  sltiu   v0, s6, 0x2            ; v0 = (s6 < 2) ? 1 : 0
+80030868  beqz    v0, 0x8003087c         ; if s6 >= 2, skip to 0x8003087C
+8003086C  move    a0, s0                 ; delay slot: a0 = s0
+80030870  jal     0x80022578             ; call FUN_80022578(a0=s0, a1=s1, a2=0)
+80030874  move    a1, s5                 ; delay slot: a1 = s5 = s3+0x2C
+80030878  move    s5, v0                 ; s5 = return of FUN_80022578
+8003087C  lw      s0, 0x9c(s0)           ; s0 = *(s0 + 0x9C) (next pointer?)
+80030880  nop
+80030884  bnez    s0, 0x80030850         ; if s0 != 0, loop back
+80030888  addiu   s6, s6, 0x1            ; delay slot: s6++
+```
+
+Wait, let me re-check the loop. The beqz at 80030848 jumps to 8003088C if s0 is 0. The bnez at 80030884 jumps back to 80030850 if s0 is non-zero.
+
+So the loop is:
+```
+loop_start (80030850):
+    a0 = s0
+    a1 = s1 (which was set to v0 from FUN_80022170)
+    call FUN_80022290(a0, a1)
+    a2 = 0
+    s1 = v0 (return of FUN_80022290)
+    if s6 < 2:
+        a0 = s0
+        a1 = s5 (s3+0x2C initially, then return of FUN_80022578)
+        call FUN_80022578(a0, a1, a2=0)
+        s5 = v0 (return of FUN_80022578)
+    s0 = *(s0 + 0x9C)
+    if s0 != 0: goto loop_start
+    s6++
+```
+
+Wait, I'm getting confused. Let me re-trace:
+
+At 80030848: `beqz s0, 0x8003088c` with delay slot `move s1, v0`
+
+If s0 == 0: jump to 8003088C (after the loop exit code)
+If s0 != 0: fall through to 80030850
+
+At 80030850:
+```
+move    a0, s0
+move    a1, s1
+jal     0x80022290
+move    a2, zero        ; delay slot
+move    s1, v0          ; s1 = ret of FUN_80022290
+sltiu   v0, s6, 0x2
+beqz    v0, 0x8003087c  ; if s6 >= 2, skip FUN_80022578
+move    a0, s0          ; delay slot
+jal     0x80022578
+move    a1, s5          ; delay slot
+move    s5, v0          ; s5 = ret of FUN_80022578
+```
+
+Wait, I need to be more careful with the delay slots:
+
+```
+80030864  sltiu   v0, s6, 0x2            ; v0 = (unsigned)s6 < 2
+80030868  beqz    v0, 0x8003087c         ; if s6 >= 2, jump to 0x8003087C
+8003086C  move    a0, s0                 ; DELAY SLOT of beqz: a0 = s0
+80030870  jal     0x80022578             ; call FUN_80022578
+80030874  move    a1, s5                 ; DELAY SLOT of jal: a1 = s5
+80030878  move    s5, v0                 ; s5 = return value
+```
+
+So the arguments to FUN_80022578 are:
+- a0 = s0 (set in delay slot of beqz)
+- a1 = s5 (set in delay slot of jal)
+- a2 = 0 (set earlier at 8003085C)
+
+And s5 was initially set to s3+0x2C at 80030830.
+
+After the potential FUN_80022578 call:
+```
+8003087C  lw      s0, 0x9c(s0)           ; s0 = *(s0 + 0x9C)
+80030880  nop
+80030884  bnez    s0, 0x80030850         ; if s0 != 0, loop
+80030888  addiu   s6, s6, 0x1            ; DELAY SLOT: s6++
+```
+
+So the loop iterates through a linked list (via offset 0x9C), calling FUN_80022290 on each node, and optionally calling FUN_80022578 for the first 2 iterations.
+
+After the loop (s0 == 0):
+```
+8003088C  move    s6, zero               ; s6 = 0 (reset)
+80030890  addiu   s1, s3, 0x20           ; s1 = s3 + 0x20
+80030894  addiu   s2, s3, 0x24           ; s2 = s3 + 0x24
+80030898  addiu   v1, s3, 0x7cc          ; v1 = s3 + 0x7CC
+8003089C  addiu   a0, zero, 0xff         ; a0 = 0xFF
+800308A0  addu    v0, v1, s6             ; v0 = s3 + 0x7CC + s6
+800308A4  sb      a0, 0x0(v0)            ; *(s3+0x7CC+s6) = 0xFF
+800308A8  addiu   s6, s6, 0x1            ; s6++
+800308AC  sltiu   v0, s6, 0x1e           ; v0 = s6 < 0x1E (30)
+800308B0  bnez    v0, 0x800308a4         ; if s6 < 30, loop
+800308B4  addu    v0, v1, s6             ; delay slot: v0 = s3 + 0x7CC + 30
+```
+
+So this fills 30 bytes (0x1E) starting at s3+0x7CC with 0xFF.
+
+Then:
+```
+800308B8  lbu     a1, 0x4(s3)            ; a1 = *(s3+4) (byte) = arg5 & 0x1F
+800308BC  addiu   v0, zero, 0x6          ; v0 = 6
+800308C0  beq     a1, v0, 0x800308f8     ; if *(s3+4) == 6, jump to 0x800308F8
+800308C4  addiu   v0, zero, 0xc          ; delay slot: v0 = 12
+800308C8  bne     a1, v0, 0x80030920     ; if *(s3+4) != 12, jump to 0x80030920
+800308CC  lui     v0, 0x8005             ; delay slot: v0 = 0x80050000
+800308D0  bnez    s7, 0x800308e8         ; if arg2 != 0, jump to 0x800308E8
+800308D4  nop
+800308D8  jal     0x801ced3c             ; call FUN_801CED3C(a0=s3)
+800308DC  move    a0, s3                 ; delay slot: a0 = s3
+800308E0  j       0x80030950             ; jump to 0x80030950
+800308E4  nop
+800308E8  jal     0x801d6390             ; call FUN_801D6390(a0=s3)
+800308EC  move    a0, s3                 ; delay slot: a0 = s3
+800308F0  j       0x80030950             ; jump to 0x80030950
+800308F4  nop
+```
+
+So if *(s3+4) == 12:
+- if arg2 == 0: call FUN_801CED3C(s3)
+- if arg2 != 0: call FUN_801D6390(s3)
+- then jump to 0x80030950
+
+```
+800308F8  bnez    s7, 0x80030910         ; if arg2 != 0, jump to 0x80030910
+800308FC  nop
+80030900  jal     0x801cf6b0             ; call FUN_801CF6B0(a0=s3)
+80030904  move    a0, s3                 ; delay slot: a0 = s3
+80030908  j       0x80030950             ; jump to 0x80030950
+8003090C  nop
+80030910  jal     0x801d6d04             ; call FUN_801D6D04(a0=s3)
+80030914  move    a0, s3                 ; delay slot: a0 = s3
+80030918  j       0x80030950             ; jump to 0x80030950
+8003091C  nop
+```
+
+So if *(s3+4) == 6:
+- if arg2 == 0: call FUN_801CF6B0(s3)
+- if arg2 != 0: call FUN_801D6D04(s3)
+- then jump to 0x80030950
+
+```
+80030920  addiu   v0, v0, 0x4964         ; v0 = 12 + 0x4964 = 0x4970
+80030924  sll     v1, s7, 2              ; v1 = arg2 * 4
+80030928  addu    v1, v1, s7             ; v1 = arg2 * 5
+8003092C  sll     v1, v1, 2              ; v1 = arg2 * 20
+80030930  subu    v1, v1, s7             ; v1 = arg2 * 19
+80030934  addu    v1, v1, a1             ; v1 = arg2*19 + *(s3+4)
+80030938  sll     v1, v1, 2              ; v1 = (arg2*19 + *(s3+4)) * 4
+8003093C  addu    v1, v1, v0             ; v1 = (arg2*19 + *(s3+4)) * 4 + 0x4970
+80030940  lw      a1, 0x0(v1)            ; a1 = *v1 (function pointer)
+80030944  nop
+80030948  jalr    a1                     ; call *v1(a0=s3)
+8003094C  move    a0, s3                 ; delay slot: a0 = s3
+```
+
+So for other values of *(s3+4), it does a virtual function call through a table.
+
+Now at 0x80030950:
+```
+80030950  lw      s0, 0x28(s3)           ; s0 = *(s3+0x28)
+80030954  move    v0, s4                 ; v0 = s4 (accumulated aligned address)
+80030958  beqz    s0, 0x80030984         ; if s0 == 0, skip to 0x80030984
+8003095C  sw      s4, 0x14(s3)           ; delay slot: *(s3+0x14) = s4
+80030960  move    a0, s0                 ; a0 = s0
+80030964  move    a1, fp                 ; a1 = arg1 (fp)
+80030968  move    a2, v0                 ; a2 = s4
+8003096C  jal     0x8002254c             ; call FUN_8002254C(a0=s0, a1=arg1, a2=s4)
+80030970  move    a3, zero               ; delay slot: a3 = 0
+80030974  lw      s0, 0x9c(s0)           ; s0 = *(s0+0x9C)
+80030978  nop
+8003097C  bnez    s0, 0x80030964         ; if s0 != 0, loop
+80030980  move    a0, s0                 ; delay slot: a0 = s0 (0)
+```
+
+This loops through the linked list at *(s3+0x28), calling FUN_8002254C on each node with (node, arg1, s4, a3=0).
+
+```
+80030984  lw      s0, 0x28(s3)           ; s0 = *(s3+0x28)
+80030988  nop
+8003098C  beqz    s0, 0x800309b4         ; if s0 == 0, skip
+80030990  move    a0, s0                 ; a0 = s0
+80030994  move    a1, fp                 ; a1 = arg1
+80030998  move    a2, v0                 ; a2 = s4
+8003099C  jal     0x8002254c             ; call FUN_8002254C(a0, a1, a2)
+800309A0  addiu   a3, zero, 0x1          ; delay slot: a3 = 1
+800309A4  lw      s0, 0x9c(s0)           ; s0 = *(s0+0x9C)
+800309A8  nop
+800309AC  bnez    s0, 0x80030994         ; if s0 != 0, loop
+800309B0  move    a0, s0                 ; delay slot: a0 = 0
+```
+
+Second loop through the same list, this time with a3=1.
+
+```
+800309B4  move    s4, v0                 ; s4 = s4 (no change, v0 was set to s4 earlier)
+800309B8  move    a0, v0                 ; a0 = s4
+800309BC  addiu   v0, zero, 0x1          ; v0 = 1
+800309C0  sb      v0, 0x1(s3)            ; *(s3+1) = 1
+800309C4  sb      v0, 0x2(s3)            ; *(s3+2) = 1
+800309C8  addiu   v0, zero, 0x1000       ; v0 = 0x1000
+800309CC  sb      zero, 0x0(s3)          ; *(s3+0) = 0
+800309D0  sb      zero, 0x3(s3)          ; *(s3+3) = 0
+800309D4  sw      zero, 0x830(s3)        ; *(s3+0x830) = 0
+800309D8  sw      zero, 0x1498(s3)       ; *(s3+0x1498) = 0
+800309DC  sw      zero, 0x1494(s3)       ; *(s3+0x1494) = 0
+800309E0  sh      v0, 0x1544(s3)         ; *(s3+0x1544) = 0x1000 (halfword)
+800309E4  sb      zero, 0x154a(s3)       ; *(s3+0x154A) = 0
+800309E8  sb      zero, 0x154b(s3)       ; *(s3+0x154B) = 0
+```
+
+Then:
+```
+800309EC  lw      v1, 0x4c(sp)           ; v1 = arg4 (from sp+0x4c)
+800309F0  move    a1, s1                 ; a1 = s3+0x20
+800309F4  sw      s3, 0x4(v1)            ; *(arg4+4) = s3
+800309F8  jal     0x80022674             ; call FUN_80022674(a0=s4, a1=s3+0x20)
+800309FC  sw      s4, 0x18(s3)           ; delay slot: *(s3+0x18) = s4
+80030A00  move    s4, v0                 ; s4 = return of FUN_80022674
+80030A04  move    a0, s4                 ; a0 = s4
+80030A08  move    a1, s2                 ; a1 = s3+0x24
+80030A0C  jal     0x80022674             ; call FUN_80022674(a0=s4, a1=s3+0x24)
+80030A10  sw      s4, 0x1c(s3)           ; delay slot: *(s3+0x1C) = s4
+80030A14  lw      v1, 0x48(sp)           ; v1 = arg3 (from sp+0x48)
+```
+
+Wait, let me re-check. At 800309EC, v1 is loaded from sp+0x4c which is arg4. Then at 800309F4, *(arg4+4) = s3.
+
+Then:
+```
+800309F8  jal     0x80022674             ; call FUN_80022674(a0=s4, a1=s3+0x20)
+800309FC  sw      s4, 0x18(s3)           ; delay slot: *(s3+0x18) = s4
+```
+
+After return: s4 = v0 (return of FUN_80022674)
+
+```
+80030A00  move    s4, v0                 ; s4 = ret
+80030A04  move    a0, s4                 ; a0 = s4
+80030A08  move    a1, s2                 ; a1 = s3+0x24
+80030A0C  jal     0x80022674             ; call FUN_80022674(a0=s4, a1=s3+0x24)
+80030A10  sw      s4, 0x1c(s3)           ; delay slot: *(s3+0x1C) = s4
+```
+
+After return: v0 = return of second FUN_80022674.
+
+```
+80030A14  lw      v1, 0x48(sp)           ; v1 = arg3
+80030A18  lw      ra, 0x3c(sp)
+80030A1C  lw      fp, 0x38(sp)
+80030A20  lw      s7, 0x34(sp)
+80030A24  lw      s6, 0x30(sp)
+80030A28  lw      s5, 0x2c(sp)
+80030A2C  lw      s4, 0x28(sp)
+80030A30  lw      s3, 0x24(sp)
+80030A34  lw      s2, 0x20(sp)
+80030A38  lw      s1, 0x1c(sp)
+80030A3C  lw      s0, 0x18(sp)
+80030A40  subu    v0, v0, v1             ; v0 = ret - arg3
+80030A44  jr      ra
+80030A48  addiu   sp, sp, 0x40           ; delay slot: restore sp
+```
+
+So the return value is: (return of second FUN_80022674) - arg3.
+
+Now let me think about what this function does overall:
+
+1. It takes 7 arguments
+2. It increments a counter (arg7 points to a counter)
+3. It calls FUN_8001f8cc with (arg6, counter, local_buf, arg4)
+4. It gets a pointer from the local_buf (s2 = *(sp+0x10))
+5. It allocates/initializes a large structure at s3 = align(arg3)
+6. It fills in various fields of the structure
+7. It calls FUN_800123e8 to get a size, then computes aligned offsets
+8. It calls FUN_80012418 and FUN_80012490
+9. It calls FUN_80022170
+10. It iterates through a linked list (offset 0x9C) calling FUN_80022290 and optionally FUN_80022578
+11. It fills 30 bytes with 0xFF
+12. Based on a type field (*(s3+4)), it calls one of several functions (or does a vtable call)
+13. It iterates through the list again calling FUN_8002254C (twice, with different a3)
+14. It initializes various fields
+15. It calls FUN_80022674 twice
+16. Returns (result - arg3)
+
+This looks like an object creation/initialization function. The structure at s3 is quite large (offsets go up to 0x154B). The type field at offset 4 determines which initialization routine to call.
+
+Let me think about the arguments:
+- arg1 (a0 → fp): Some context/owner pointer
+- arg2 (a1 → s7): A type/flag that selects which init routine to call
+- arg3 (a2 → saved): A base address for allocation (the structure is placed at align(arg3))
+- arg4 (a3 → saved to sp+0x4c): A pointer to a structure; *(arg4+0) and *(arg4+0x10) are used; *(arg4+4) is written with s3
+- arg5 (stack): A combined value where lower 5 bits = type ID (stored at s3+4), upper bits = another value (stored at s3+6)
+- arg6 (stack): Passed to FUN_8001f8cc
+- arg7 (stack): Pointer to a counter (incremented)
+
+Actually, looking more carefully at arg5:
+```
+andi    v0, s0, 0x1f           ; lower 5 bits → stored at s3+4 (type)
+srl     s0, s0, 5              ; upper bits → stored at s3+6
+```
+
+And the type values checked are 6 and 12 (0x6 and 0xC). The vtable offset calculation uses `arg2*19 + type` as an index, suggesting a 2D table.
+
+Let me also look at the s2 value. After the call to FUN_8001f8cc, s2 = *(sp+0x10). This is used as:
+- *(s3+0xC) = s2
+- *s2 is loaded and multiplied by 176 to compute an offset
+- s2 is used as a0 in the FUN_80022170 call
+- s2 is used as a0 in the linked list traversal
+
+So s2 is a pointer to a structure that has a field at offset 0 (a number) and is also a list head.
+
+Let me now think about what the function returns. It returns (ret_of_FUN_80022674_second_call - arg3). Since the structure is allocated at align(arg3), and FUN_80022674 seems to return some size or end pointer, the return value is likely the size of the allocated structure (end - base).
+
+Actually wait, let me re-examine. The return is `v0 - v1` where v0 = return of second FUN_80022674 call, and v1 = arg3. If FUN_80022674 returns an end pointer or a size, then the return is either a size or an offset.
+
+Given that the structure starts at align(arg3) and the return is (something - arg3), it's most likely returning the total size allocated (or the offset from arg3 to the end of the structure).
+
+Let me now write the C pseudocode. Let me be careful about the order of stores and the exact control flow.
+
+Actually, let me re-examine the FUN_80022170 call more carefully:
+
+```
+80030830  addiu   s5, s3, 0x2c           ; delay slot of jal 0x80012490: s5 = s3+0x2C
+80030834  lw      a1, 0x28(s3)           ; a1 = *(s3+0x28)
+80030838  jal     0x80022170             ; call FUN_80022170
+8003083C  move    a0, s2                 ; delay slot: a0 = s2
+```
+
+So the arguments are: a0=s2, a1=*(s3+0x28), a2=??? (clobbered by FUN_80012490)
+
+And the return value v0 is stored in s1 (at 8003084C).
+
+Then the loop uses s1 as a1 for FUN_80022290 calls.
+
+Let me also note: at 80030840, `lw s0, 0x28(s3)` loads *(s3+0x28) again. This is the list head.
+
+OK, I think I have a good understanding now. Let me write the pseudocode.
+
+One more thing to check: the `lui v0, 0x8005` at 800308CC. This is in the delay slot of `bne a1, v0, 0x80030920`. It sets v0 = 0x80050000. But this is only relevant if we DON'T take the branch (i.e., if a1 == 12). In that case, we go to 800308D0. The lui sets v0 but v0 is never used after that in the 12-case path (we jump to 80030950). So it's dead code in that path.
+
+Wait, actually the lui is in the delay slot of the bne. The bne at 800308C8 has delay slot at 800308CC. So:
+- If a1 != 12: the delay slot `lui v0, 0x8005` executes, then we jump to 80030920
+- If a1 == 12: the delay slot still executes (it's not a branch-likely), then we fall through to 800308D0
+
+In the a1 == 12 path, v0 = 0x80050000 is set but never used (we jump to 80030950 without using v0). So it's dead.
+
+In the a1 != 12 path, we go to 80030920 where `addiu v0, v0, 0x4964` makes v0 = 0x80050000 + 0x4964 = 0x80054964. This is the base of the vtable!
+
+So the vtable is at 0x80054964. The index is `(arg2*19 + type) * 4`, and we load a function pointer from there.
+
+Let me verify: 0x80050000 + 0x4964 = 0x80054964. Yes.
+
+Now let me also check: in the 6 and 12 cases, the lui v0, 0x8005 is in the delay slot of the bne. But in the 6 case, we branch at 800308C0 (beq a1, 6) BEFORE the bne at 800308C8. So the lui is NOT in the delay slot of the beq. Let me re-read:
+
+```
+800308B8  lbu     a1, 0x4(s3)            ; a1 = type
+800308BC  addiu   v0, zero, 0x6          ; v0 = 6
+800308C0  beq     a1, v0, 0x800308f8     ; if type == 6, jump
+800308C4  addiu   v0, zero, 0xc          ; DELAY SLOT: v0 = 12
+800308C8  bne     a1, v0, 0x80030920     ; if type != 12, jump
+800308CC  lui     v0, 0x8005             ; DELAY SLOT: v0 = 0x80050000
+```
+
+So:
+- If type == 6: beq taken, delay slot sets v0=12, then we're at 800308F8
+- If type != 6: beq not taken, delay slot sets v0=12, then we check bne
+  - If type != 12: bne taken, delay slot sets v0=0x80050000, then we're at 80030920
+  - If type == 12: bne not taken, delay slot sets v0=0x80050000, then we're at 800308D0
+
+In the type==12 path, v0=0x80050000 is set but unused (we jump to 80030950).
+In the type!=12 path, v0=0x80050000 is used: `addiu v0, v0, 0x4964` → 0x80054964.
+
+OK so my analysis is correct.
+
+Now let me write the final C pseudocode. I'll use neutral names.
+
+Let me also double-check the FUN_80022674 calls:
+
+First call:
+```
+800309EC  lw      v1, 0x4c(sp)           ; v1 = arg4
+800309F0  move    a1, s1                 ; a1 = s3+0x20
+800309F4  sw      s3, 0x4(v1)            ; *(arg4+4) = s3
+800309F8  jal     0x80022674             ; FUN_80022674(a0=s4, a1=s3+0x20)
+800309FC  sw      s4, 0x18(s3)           ; delay slot: *(s3+0x18) = s4
+```
+
+Wait, a0 at the time of the call: at 800309B8, `move a0, v0` where v0 = s4. So a0 = s4.
+
+Second call:
+```
+80030A00  move    s4, v0                 ; s4 = ret1
+80030A04  move    a0, s4                 ; a0 = ret1
+80030A08  move    a1, s2                 ; a1 = s3+0x24
+80030A0C  jal     0x80022674             ; FUN_80022674(a0=ret1, a1=s3+0x24)
+80030A10  sw      s4, 0x1c(s3)           ; delay slot: *(s3+0x1C) = s4 (which is ret1)
+```
+
+And the final return:
+```
+80030A14  lw      v1, 0x48(sp)           ; v1 = arg3
+...
+80030A40  subu    v0, v0, v1             ; return = ret2 - arg3
+```
+
+So the return value is (result of second FUN_80022674) - arg3.
+
+Now, one thing I want to verify: the `sw s4, 0x1c(s3)` in the delay slot of the second FUN_80022674 call. At that point, s4 = ret1 (set at 80030A00). So *(s3+0x1C) = ret1.
+
+And `sw s4, 0x18(s3)` in the delay slot of the first FUN_80022674 call. At that point, s4 is the accumulated aligned address (from the FUN_800123e8 computation). So *(s3+0x18) = that value.
+
+Let me now write the complete pseudocode.
+
+Actually, I realize I should double-check one thing. At 80030770:
+```
+80030770  lw      v0, 0x48(sp)           ; v0 = arg3
+```
+
+This loads arg3 (which was saved at sp+0x48). Then:
+```
+80030778  addiu   v1, v0, 0x3            ; v1 = arg3 + 3
+8003077C  and     s4, v1, s1             ; s4 = (arg3+3) & ~3
+80030784  move    s3, s4                 ; s3 = aligned arg3
+```
+
+So s3 = (arg3 + 3) & ~3. This is aligning arg3 DOWN to a 4-byte boundary. Wait, (arg3+3) & ~3 aligns DOWN. For example, if arg3 = 0x1001, then (0x1001+3) & ~3 = 0x1004 & ~3 = 0x1004. Hmm, that's aligning up actually.
+
+Wait: (x + 3) & ~3 rounds UP to the next multiple of 4. For x=0x1001: (0x1004) & 0xFFFFFFFC = 0x1004. For x=0x1004: (0x1007) & ~3 = 0x1004. Yes, it rounds up.
+
+So s3 = ALIGN_UP_4(arg3).
+
+OK, I think I have everything. Let me write the final answer.
+
+Let me also note the global variables touched. Looking at the code, I don't see any `lui` instructions that would set up global addresses (except the dead `lui v0, 0x8005` which is part of the vtable address computation). The function primarily works with pointers passed as arguments and memory at offsets from s3 (the allocated structure).
+
+Wait, actually I should check if there are any resolved addresses in the input. Looking at the code, I don't see any "; = 0x..." comments. So there are no pre-resolved global addresses.
+
+The vtable at 0x80054964 is a global (it's in the code/data segment). Let me compute: 0x80050000 + 0x4964 = 0x80054964.
+
+Actually, I should be careful. The `lui v0, 0x8005` sets v0 = 0x80050000. Then `addiu v0, v0, 0x4964` gives 0x80054964. This is a code address (in the 0x80000000-0x801FFFFF range), so it's likely a function pointer table in the game's code segment.
+
+Let me finalize my analysis and write the response.

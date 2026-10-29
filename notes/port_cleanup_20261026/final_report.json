@@ -1,0 +1,496 @@
+{
+  "bin_sha256": "1002d0a49bb9bb4566dc8af7beae928540177c60e13e54436c01bd37a39650fa",
+  "matches": [
+    {
+      "label": "release_hamm",
+      "stage": 14,
+      "samples": 181,
+      "anchors": [
+        {
+          "anchor": [
+            -784,
+            0,
+            0
+          ],
+          "spawn": [
+            -784,
+            0,
+            0
+          ],
+          "clips": [
+            0,
+            4,
+            5,
+            6,
+            9,
+            11,
+            17,
+            20,
+            21,
+            25,
+            26,
+            33,
+            36,
+            50,
+            52,
+            53,
+            55,
+            56,
+            59,
+            60,
+            74,
+            79,
+            89,
+            90
+          ]
+        },
+        {
+          "anchor": [
+            784,
+            0,
+            0
+          ],
+          "spawn": [
+            784,
+            0,
+            0
+          ],
+          "clips": [
+            0,
+            5,
+            6,
+            10,
+            11,
+            19,
+            20,
+            21,
+            26,
+            35,
+            61,
+            65,
+            74,
+            76,
+            79,
+            80,
+            89,
+            90
+          ]
+        }
+      ],
+      "floor_beats": [
+        21,
+        22,
+        23
+      ],
+      "thin_beats": [
+        24,
+        25,
+        26
+      ],
+      "result_winner": 1,
+      "scores": [
+        14360,
+        9970
+      ],
+      "result_to_return_wall_seconds": 2.720401700004004,
+      "result_seen": true,
+      "automatic_return": true
+    },
+    {
+      "label": "release_alt",
+      "stage": 13,
+      "samples": 185,
+      "anchors": [
+        {
+          "anchor": [
+            -784,
+            0,
+            0
+          ],
+          "spawn": [
+            -784,
+            0,
+            0
+          ],
+          "clips": [
+            0,
+            4,
+            5,
+            6,
+            9,
+            10,
+            11,
+            16,
+            19,
+            20,
+            24,
+            26,
+            32,
+            35,
+            36,
+            50,
+            51,
+            55,
+            56,
+            59,
+            61,
+            68,
+            74,
+            79,
+            89,
+            90
+          ]
+        },
+        {
+          "anchor": [
+            784,
+            0,
+            0
+          ],
+          "spawn": [
+            784,
+            0,
+            0
+          ],
+          "clips": [
+            0,
+            5,
+            6,
+            10,
+            11,
+            18,
+            21,
+            53,
+            56,
+            60,
+            66,
+            74,
+            79,
+            80,
+            89,
+            90
+          ]
+        }
+      ],
+      "floor_beats": [
+        33,
+        34,
+        35,
+        36
+      ],
+      "thin_beats": [
+        37,
+        38
+      ],
+      "result_winner": 1,
+      "scores": [
+        15800,
+        15580
+      ],
+      "result_to_return_wall_seconds": 2.1683120999950916,
+      "result_seen": true,
+      "automatic_return": true
+    }
+  ],
+  "menus": [
+    {
+      "page": 1,
+      "title": "Tweaks",
+      "tim_matches": true
+    },
+    {
+      "page": 2,
+      "title": "Soundtrack",
+      "tim_matches": true
+    },
+    {
+      "page": 5,
+      "title": "Rivals",
+      "tim_matches": true
+    },
+    {
+      "page": 3,
+      "title": "Debug",
+      "tim_matches": true
+    },
+    {
+      "burger_dog_label_matches": true,
+      "hamm_native_portrait_matches": true
+    }
+  ],
+  "repeat_reset": {
+    "controlled_cpu_attacks": 2,
+    "retained_depth": [
+      132,
+      132,
+      25
+    ],
+    "normal_base": [
+      132,
+      132,
+      132
+    ],
+    "fresh_match": {
+      "p1": 18,
+      "p2": 19,
+      "stage": 14,
+      "alternate": true,
+      "packed": "60a0",
+      "sample": {
+        "state": 15,
+        "phase": 1,
+        "step": 3,
+        "sub": 33,
+        "elapsed": 528526.1671115,
+        "game_type": 1,
+        "clock": 788,
+        "track": 27,
+        "beat": 9,
+        "judge_beat": 9,
+        "total": 192,
+        "winner": 0,
+        "scores": [
+          0,
+          300
+        ]
+      },
+      "actors": [
+        {
+          "slot": 0,
+          "pointer": "0x8012bf7c",
+          "id": 0,
+          "side": 0,
+          "costume": 3,
+          "current": [
+            132,
+            132,
+            132
+          ],
+          "base": [
+            132,
+            132,
+            132
+          ],
+          "anchor": [
+            -784,
+            0,
+            0
+          ],
+          "spawn": [
+            -784,
+            0,
+            0
+          ],
+          "position": [
+            -873,
+            733,
+            -32
+          ],
+          "clip": 0
+        },
+        {
+          "slot": 2,
+          "pointer": "0x801a2758",
+          "id": 0,
+          "side": 1,
+          "costume": 5,
+          "current": [
+            132,
+            132,
+            132
+          ],
+          "base": [
+            132,
+            132,
+            132
+          ],
+          "anchor": [
+            784,
+            0,
+            0
+          ],
+          "spawn": [
+            784,
+            0,
+            0
+          ],
+          "position": [
+            613,
+            612,
+            58
+          ],
+          "clip": 79
+        }
+      ],
+      "scale_assertions": "passed"
+    }
+  },
+  "loading": {
+    "heat_campaign": {
+      "sample": {
+        "state": 15,
+        "phase": 1,
+        "step": 2,
+        "sub": 25,
+        "elapsed": 528248.7545318,
+        "game_type": 1,
+        "clock": 756,
+        "track": 7,
+        "beat": 27,
+        "judge_beat": 27,
+        "total": 364,
+        "winner": 0,
+        "scores": [
+          0,
+          0
+        ]
+      },
+      "packed": "0007",
+      "loading_steps": [
+        5,
+        7,
+        9
+      ]
+    },
+    "frida_campaign": {
+      "sample": {
+        "state": 15,
+        "phase": 1,
+        "step": 2,
+        "sub": 29,
+        "elapsed": 528266.9018063,
+        "game_type": 1,
+        "clock": 763,
+        "track": 8,
+        "beat": 27,
+        "judge_beat": 27,
+        "total": 280,
+        "winner": 0,
+        "scores": [
+          0,
+          0
+        ]
+      },
+      "packed": "4008",
+      "loading_steps": [
+        5,
+        7,
+        9
+      ]
+    },
+    "hamm_campaign": {
+      "sample": {
+        "state": 15,
+        "phase": 1,
+        "step": 2,
+        "sub": 25,
+        "elapsed": 528285.4740496,
+        "game_type": 1,
+        "clock": 777,
+        "track": 7,
+        "beat": 28,
+        "judge_beat": 28,
+        "total": 364,
+        "winner": 0,
+        "scores": [
+          0,
+          0
+        ]
+      },
+      "packed": "8007",
+      "loading_steps": [
+        5,
+        7,
+        9
+      ]
+    },
+    "frida_conditional_vs": {
+      "sample": {
+        "state": 15,
+        "phase": 1,
+        "step": 0,
+        "sub": 821,
+        "elapsed": 528303.767941,
+        "game_type": 2,
+        "clock": 758,
+        "track": -1,
+        "beat": 0,
+        "judge_beat": 0,
+        "total": 364,
+        "winner": 0,
+        "scores": [
+          0,
+          0
+        ]
+      },
+      "packed": "4007",
+      "loading_steps": [
+        5,
+        7,
+        9
+      ]
+    },
+    "hamm_conditional_vs": {
+      "sample": {
+        "state": 15,
+        "phase": 1,
+        "step": 0,
+        "sub": 830,
+        "elapsed": 528322.4851757,
+        "game_type": 2,
+        "clock": 767,
+        "track": -1,
+        "beat": 0,
+        "judge_beat": 0,
+        "total": 364,
+        "winner": 0,
+        "scores": [
+          0,
+          0
+        ]
+      },
+      "packed": "8007",
+      "loading_steps": [
+        5,
+        7,
+        9
+      ]
+    }
+  },
+  "emulator": {
+    "state": "running",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 8101,
+    "internal_frame_number": 5323,
+    "global_tick_counter": 4586235522,
+    "session_played_time_seconds": 57,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "52ms \u0002AL\u0001 \u2022 17ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 1 \u0002QF\u0001"
+  },
+  "card": {
+    "slot": 0,
+    "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+    "valid": true,
+    "free_blocks": 14,
+    "total_blocks": 16,
+    "file_count": 1,
+    "files": [
+      {
+        "filename": "BASLUS-01159",
+        "title": "BUST A GROOVE 2",
+        "size": 8192,
+        "num_blocks": 1,
+        "deleted": false
+      }
+    ]
+  }
+}

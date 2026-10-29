@@ -1,0 +1,555 @@
+Let me carefully analyze this MIPS function at 0x80016BA8 step by step.
+
+First, let me trace through the instructions carefully, respecting branch delay slots.
+
+**Prologue:**
+- `80016BA8: addiu sp, sp, -0x88` — allocate 0x88 bytes of stack
+- `80016BAC: lui v0, 0x8006` — v0 = 0x80060000
+- `80016BB0: lh v1, -0x195c(v0)` — v1 = halfword at 0x8005E6A4 (signed)
+- `80016BB4: lhu v0, -0x195c(v0)` — v0 = halfword at 0x8005E6A4 (unsigned)
+- `80016BB8: addiu a0, zero, 0x5` — a0 = 5
+- `80016BBC: sw ra, 0x80(sp)` — save ra
+- `80016BC0: sw s3, 0x7c(sp)` — save s3
+- `80016BC4: sw s2, 0x78(sp)` — save s2
+- `80016BC8: sw s1, 0x74(sp)` — save s1
+- `80016BCC: beq v1, a0, 0x80016df0` — if v1 == 5, jump to epilogue (delay slot: sw s0, 0x70(sp))
+- `80016BD0: sw s0, 0x70(sp)` — save s0 (delay slot of beq)
+
+So the first check: if the halfword at 0x8005E6A4 == 5, go to epilogue. From the notes, 0x8005E6A4 is the "game type" field. Value 5 = "ending" mode. So if we're already in ending mode, skip everything.
+
+**Path: game_type != 5 (normal game)**
+- `80016BD4: addiu v0, v0, -0x3` — v0 = (unsigned halfword at 0x8005E6A4) - 3
+- `80016BD8: andi a2, v0, 0xffff` — a2 = (v0 & 0xFFFF) — this is the low 16 bits of (game_type - 3), effectively (game_type - 3) mod 65536
+- `80016BDC: sltiu v1, a2, 0x3` — v1 = 1 if a2 < 3 (unsigned), else 0
+- `80016BE0: bnez v1, 0x80016cfc` — if a2 < 3, jump to 0x80016CFC (delay slot: addiu a1, zero, 0xb)
+- `80016BE4: addiu a1, zero, 0xb` — a1 = 11 (delay slot)
+
+So: if (game_type - 3) mod 65536 < 3, i.e., game_type is 3, 4, or 5 (but we already excluded 5), so game_type is 3 or 4 → jump to 0x80016CFC.
+
+Wait, let me reconsider. `sltiu v1, a2, 0x3` means v1 = 1 if a2 < 3 unsigned. a2 = (game_type - 3) & 0xFFFF.
+
+If game_type = 3: a2 = 0, 0 < 3 → true → jump
+If game_type = 4: a2 = 1, 1 < 3 → true → jump
+If game_type = 5: a2 = 2, 2 < 3 → true → jump (but we already branched at 0x80016BCC)
+If game_type = 0: a2 = 0xFFFF, 0xFFFF < 3 → false → fall through
+If game_type = 1: a2 = 0xFFFE, false → fall through
+If game_type = 2: a2 = 0xFFFD, false → fall through
+If game_type = 6: a2 = 3, 3 < 3 → false → fall through
+
+So the condition is: game_type is 3, 4, or 5 → jump to 0x80016CFC. Since 5 was already handled, effectively game_type 3 or 4.
+
+From the notes:
+- 0x8005E6A4 = 1: normal single player
+- 0x8005E6A4 = 4: game type (single-player) from viewer_cheat
+- 0x8005E6A4 = 5: ending
+
+So game_type 3 or 4 might be some kind of "versus" or "multiplayer" mode.
+
+**Fall-through path (game_type is 0, 1, 2, 6, or other values >= 6):**
+- `80016BE8: lui s3, 0x8009` — s3 = 0x80090000
+- `80016BEC: lw v0, -0x5d38(s3)` — v0 = word at 0x8008A2C8
+- `80016BF0: lui s0, 0x8006` — s0 = 0x80060000
+- `80016BF4: lbu v1, 0x0(v0)` — v1 = byte at *0x8008A2C8
+- `80016BF8: nop`
+- `80016BFC: bne v1, a0, 0x80016c2c` — if *0x8008A2C8 != 5, jump to 0x80016C2C (delay slot: lui s2, 0x8006)
+- `80016C00: lui s2, 0x8006` — s2 = 0x80060000 (delay slot)
+
+So we check the byte at 0x8008A2C8. If it's not 5, skip the two calls. If it IS 5, make two calls.
+
+**If *0x8008A2C8 == 5:**
+- `80016C04: jal 0x80017e8c` — call FUN_80017E8C (delay slot: addiu a0, sp, 0x10)
+- `80016C08: addiu a0, sp, 0x10` — a0 = sp+0x10 (delay slot)
+- `80016C0C: addiu a0, sp, 0x10` — a0 = sp+0x10 (redundant, ensures a0 is set)
+- `80016C10: addiu a1, s0, -0x1ac8` — a1 = 0x8005E538
+- `80016C14: jal 0x80017eb8` — call FUN_80017EB8 (delay slot: move a2, a1)
+- `80016C18: move a2, a1` — a2 = 0x8005E538 (delay slot)
+- `80016C1C: addiu a0, sp, 0x10` — a0 = sp+0x10
+- `80016C20: addiu a1, s2, -0x1b58` — a1 = 0x8005E4A8
+- `80016C24: jal 0x80017eb8` — call FUN_80017EB8 (delay slot: move a2, a1)
+- `80016C28: move a2, a1` — a2 = 0x8005E4A8 (delay slot)
+
+**At 0x80016C2C (common path for fall-through):**
+- `80016C2C: addiu a0, zero, 0x1` — a0 = 1
+- `80016C30: move a1, zero` — a1 = 0
+- `80016C34: addiu a2, zero, -0x1` — a2 = -1 (0xFFFFFFFF)
+- `80016C38: lui s1, 0x8006` — s1 = 0x80060000
+- `80016C3C: addiu v0, s0, -0x1ac8` — v0 = 0x8005E538
+- `80016C40: lw v1, -0x1ac8(s0)` — v1 = word at 0x8005E538
+- `80016C44: lui s0, 0x8006` — s0 = 0x80060000
+- `80016C48: sw v1, -0x1c38(s1)` — store v1 to 0x8005E3C8
+- `80016C4C: lw a3, 0x4(v0)` — a3 = word at 0x8005E53C
+- `80016C50: lw t0, 0x8(v0)` — t0 = word at 0x8005E540
+- `80016C54: lw t1, 0xc(v0)` — t1 = word at 0x8005E544
+- `80016C58: addiu v1, s1, -0x1c38` — v1 = 0x8005E3C8
+- `80016C5C: sw a3, 0x4(v1)` — store a3 to 0x8005E3CC
+- `80016C60: sw t0, 0x8(v1)` — store t0 to 0x8005E3D0
+- `80016C64: sw t1, 0xc(v1)` — store t1 to 0x8005E3D4
+- `80016C68: lw a3, -0x1b58(s2)` — a3 = word at 0x8005E4A8
+- `80016C6C: addiu v0, s2, -0x1b58` — v0 = 0x8005E4A8
+- `80016C70: sw a3, -0x1c28(s0)` — store a3 to 0x8005E3D8
+- `80016C74: lw a3, 0x4(v0)` — a3 = word at 0x8005E4AC
+- `80016C78: lw t0, 0x8(v0)` — t0 = word at 0x8005E4B0
+- `80016C7C: lw t1, 0xc(v0)` — t1 = word at 0x8005E4B4
+- `80016C80: addiu v1, s0, -0x1c28` — v1 = 0x8005E3D8
+- `80016C84: sw a3, 0x4(v1)` — store a3 to 0x8005E3DC
+- `80016C88: sw t0, 0x8(v1)` — store t0 to 0x8005E3E0
+- `80016C8C: jal 0x8001452c` — call FUN_8001452C (delay slot: sw t1, 0xc(v1))
+- `80016C90: sw t1, 0xc(v1)` — store t1 to 0x8005E3E4 (delay slot)
+- `80016C94: move a0, zero` — a0 = 0
+- `80016C98: jal 0x80016830` — call FUN_80016830 (delay slot: move a1, zero)
+- `80016C9C: move a1, zero` — a1 = 0 (delay slot)
+- `80016CA0: lw v0, -0x5d38(s3)` — v0 = word at 0x8008A2C8
+- `80016CA4: nop`
+- `80016CA8: lbu v1, 0x0(v0)` — v1 = byte at *0x8008A2C8
+- `80016CAC: addiu a0, zero, 0xb` — a0 = 11
+- `80016CB0: bne v1, a0, 0x80016ce8` — if *0x8008A2C8 != 11, jump to 0x80016CE8 (delay slot: addiu a0, zero, 0x1e)
+- `80016CB4: addiu a0, zero, 0x1e` — a0 = 0x1E (delay slot)
+
+So now we check *0x8008A2C8 again. If it's 11, do something special.
+
+**If *0x8008A2C8 == 11:**
+- `80016CB8: lui v0, 0x801f` — v0 = 0x801F0000
+- `80016CBC: lb v1, -0x5f74(v0)` — v1 = byte at 0x801EA08C
+- `80016CC0: nop`
+- `80016CC4: bnez v1, 0x80016cec` — if 0x801EA08C != 0, jump to 0x80016CEC (delay slot: addiu a1, s1, -0x1c38)
+- `80016CC8: addiu a1, s1, -0x1c38` — a1 = 0x8005E3C8 (delay slot)
+
+**If 0x801EA08C == 0 (not set):**
+- `80016CCC: lw v0, -0x1c38(s1)` — v0 = word at 0x8005E3C8
+- `80016CD0: lw v1, -0x1c28(s0)` — v1 = word at 0x8005E3D8
+- `80016CD4: subu v0, zero, v0` — v0 = -v0 (negate)
+- `80016CD8: subu v1, zero, v1` — v1 = -v1 (negate)
+- `80016CDC: sw v0, -0x1c38(s1)` — store -v0 to 0x8005E3C8
+- `80016CE0: sw v1, -0x1c28(s0)` — store -v1 to 0x8005E3D8
+- `80016CE4: addiu a0, zero, 0x1e` — a0 = 0x1E
+
+**At 0x80016CE8:**
+- `80016CE8: addiu a1, s1, -0x1c38` — a1 = 0x8005E3C8
+- `80016CEC: jal 0x80014564` — call FUN_80014564 (delay slot: addiu a2, s0, -0x1c28)
+- `80016CF0: addiu a2, s0, -0x1c28` — a2 = 0x8005E3D8 (delay slot)
+- `80016CF4: j 0x80016df0` — jump to epilogue (delay slot: nop)
+- `80016CF8: nop`
+
+So the call to FUN_80014564 has:
+- a0 = 0x1E (30) — set in delay slot of bne at 0x80016CB0, or set at 0x80016CE4
+- a1 = 0x8005E3C8
+- a2 = 0x8005E3D8
+
+**Path at 0x80016CFC (game_type is 3 or 4):**
+- `80016CFC: lui a0, 0x8009` — a0 = 0x80090000
+- `80016D00: lw v0, -0x5d38(a0)` — v0 = word at 0x8008A2C8
+- `80016D04: nop`
+- `80016D08: lbu v1, 0x0(v0)` — v1 = byte at *0x8008A2C8
+- `80016D0C: nop`
+- `80016D10: bne v1, a1, 0x80016d74` — if *0x8008A2C8 != a1, jump to 0x80016D74 (delay slot: nop)
+
+Wait, what is a1 at this point? a1 was set to 0xb (11) in the delay slot at 0x80016BE4. So a1 = 11.
+
+So: if *0x8008A2C8 != 11, jump to 0x80016D74.
+
+**If *0x8008A2C8 == 11:**
+- `80016D14: nop`
+- `80016D18: sltiu v0, a2, 0x2` — v0 = 1 if a2 < 2 (unsigned)
+- `80016D1C: beqz v0, 0x80016d70` — if a2 >= 2, jump to 0x80016D70 (delay slot: addiu v0, zero, 0x984)
+
+What is a2 at this point? a2 was set at 0x80016BD8: `andi a2, v0, 0xffff` where v0 = game_type - 3. So a2 = (game_type - 3) & 0xFFFF.
+
+If game_type = 3: a2 = 0, 0 < 2 → true → fall through
+If game_type = 4: a2 = 1, 1 < 2 → true → fall through
+
+So both game_type 3 and 4 fall through here.
+
+- `80016D20: addiu v0, zero, 0x984` — v0 = 0x984 (2436)
+- `80016D24: sw v0, 0x34(sp)` — store 0x984 to sp+0x34
+- `80016D28: lui v0, 0x8006` — v0 = 0x80060000
+- `80016D2C: lb a0, -0x448(v0)` — a0 = byte at 0x8005FBB8
+- `80016D30: addiu v1, zero, 0x17e8` — v1 = 0x17E8 (6120)
+- `80016D34: sw v1, 0x38(sp)` — store 0x17E8 to sp+0x38
+- `80016D38: addiu v1, zero, 0x3e8` — v1 = 0x3E8 (1000)
+- `80016D3C: sw zero, 0x30(sp)` — store 0 to sp+0x30
+- `80016D40: sw zero, 0x40(sp)` — store 0 to sp+0x40
+- `80016D44: sw v1, 0x44(sp)` — store 0x3E8 to sp+0x44
+- `80016D48: beqz a0, 0x80016d58` — if 0x8005FBB8 == 0, jump to 0x80016D58 (delay slot: sw zero, 0x48(sp))
+- `80016D4C: sw zero, 0x48(sp)` — store 0 to sp+0x48 (delay slot)
+
+If 0x8005FBB8 != 0:
+- `80016D50: sw zero, 0x30(sp)` — store 0 to sp+0x30
+- `80016D54: sw zero, 0x40(sp)` — store 0 to sp+0x40
+
+**At 0x80016D58:**
+- `80016D58: addiu a0, zero, 0x1e` — a0 = 0x1E
+- `80016D5C: addiu a1, sp, 0x30` — a1 = sp+0x30
+- `80016D60: jal 0x80014564` — call FUN_80014564 (delay slot: addiu a2, sp, 0x40)
+- `80016D64: addiu a2, sp, 0x40` — a2 = sp+0x40 (delay slot)
+- `80016D68: j 0x80016df0` — jump to epilogue (delay slot: nop)
+- `80016D6C: nop`
+
+So the stack structure at sp+0x30:
+- sp+0x30: 0 (or 0 if 0x8005FBB8 != 0)
+- sp+0x34: 0x984
+- sp+0x38: 0x17E8
+- sp+0x3C: ?
+- sp+0x40: 0 (or 0 if 0x8005FBB8 != 0)
+- sp+0x44: 0x3E8
+- sp+0x48: 0
+
+**Path at 0x80016D70 (a2 >= 2, but this can't happen since game_type is 3 or 4 giving a2 = 0 or 1):**
+Wait, let me re-check. The branch at 0x80016D1C is `beqz v0, 0x80016d70`. v0 = sltiu(a2, 2). If a2 >= 2, v0 = 0, beqz taken → jump to 0x80016D70.
+
+But a2 = (game_type - 3) & 0xFFFF. For game_type = 3, a2 = 0. For game_type = 4, a2 = 1. Both are < 2, so v0 = 1, beqz not taken. So 0x80016D70 is unreachable from this path. It's dead code or a safety check.
+
+Actually wait - could game_type be something else that gets here? Let me re-check. The branch at 0x80016BE0 is `bnez v1, 0x80016cfc` where v1 = sltiu(a2, 3). a2 = (game_type - 3) & 0xFFFF. For this to be < 3, game_type must be 3, 4, or 5. Since 5 was already excluded, it's 3 or 4. So a2 is 0 or 1. The check at 0x80016D18 is indeed always true (a2 < 2).
+
+**Path at 0x80016D74 (*0x8008A2C8 != 11):**
+- `80016D70: lw v0, -0x5d38(a0)` — v0 = word at 0x8008A2C8 (a0 = 0x80090000 from 0x80016CFC)
+- `80016D74: nop`
+- `80016D78: lbu a0, 0x0(v0)` — a0 = byte at *0x8008A2C8
+- `80016D7C: addiu v1, zero, 0x5` — v1 = 5
+- `80016D80: bne a0, v1, 0x80016ddc` — if *0x8008A2C8 != 5, jump to 0x80016DDC (delay slot: addiu a0, zero, 0x1e)
+- `80016D84: addiu a0, zero, 0x1e` — a0 = 0x1E (delay slot)
+
+**If *0x8008A2C8 == 5:**
+- `80016D88: addiu s0, sp, 0x50` — s0 = sp+0x50
+- `80016D8C: jal 0x80017e8c` — call FUN_80017E8C (delay slot: move a0, s0)
+- `80016D90: move a0, s0` — a0 = sp+0x50 (delay slot)
+- `80016D94: move a0, s0` — a0 = sp+0x50 (redundant)
+- `80016D98: lui a1, 0x8006` — a1 = 0x80060000
+- `80016D9C: addiu a1, a1, -0x1ac8` — a1 = 0x8005E538
+- `80016DA0: jal 0x80017eb8` — call FUN_80017EB8 (delay slot: move a2, a1)
+- `80016DA4: move a2, a1` — a2 = 0x8005E538 (delay slot)
+- `80016DA8: move a0, s0` — a0 = sp+0x50
+- `80016DAC: lui a1, 0x8006` — a1 = 0x80060000
+- `80016DB0: addiu a1, a1, -0x1b58` — a1 = 0x8005E4A8
+- `80016DB4: jal 0x80017eb8` — call FUN_80017EB8 (delay slot: move a2, a1)
+- `80016DB8: move a2, a1` — a2 = 0x8005E4A8 (delay slot)
+- `80016DBC: addiu a0, zero, 0x1e` — a0 = 0x1E
+- `80016DC0: lui a1, 0x8005` — a1 = 0x80050000
+- `80016DC4: addiu a1, a1, -0xa38` — a1 = 0x8004F5C8
+- `80016DC8: lui a2, 0x8005` — a2 = 0x80050000
+- `80016DCC: jal 0x80014564` — call FUN_80014564 (delay slot: addiu a2, a2, -0xa28)
+- `80016DD0: addiu a2, a2, -0xa28` — a2 = 0x8004F5D8 (delay slot)
+- `80016DD4: j 0x80016df0` — jump to epilogue (delay slot: nop)
+- `80016DD8: nop`
+
+**Path at 0x80016DDC (*0x8008A2C8 != 5):**
+- `80016DDC: lui a1, 0x8005` — a1 = 0x80050000
+- `80016DE0: addiu a1, a1, -0xa48` — a1 = 0x8004F5B8
+- `80016DE4: lui a2, 0x8005` — a2 = 0x80050000
+- `80016DE8: jal 0x80014564` — call FUN_80014564 (delay slot: addiu a2, a2, -0xa28)
+- `80016DEC: addiu a2, a2, -0xa28` — a2 = 0x8004F5D8 (delay slot)
+
+Wait, but what about a0 here? a0 was set to 0x1E in the delay slot at 0x80016D84. So a0 = 0x1E.
+
+**Epilogue at 0x80016DF0:**
+- `80016DF0: lw ra, 0x80(sp)`
+- `80016DF4: lw s3, 0x7c(sp)`
+- `80016DF8: lw s2, 0x78(sp)`
+- `80016DFC: lw s1, 0x74(sp)`
+- `80016E00: lw s0, 0x70(sp)`
+- `80016E04: jr ra`
+- `80016E08: addiu sp, sp, 0x88` — restore sp (delay slot)
+
+Now let me check what v0 is at the end. The function doesn't seem to set v0 as a return value explicitly. Let me trace v0:
+- At the end, v0 is whatever was last written. In the path through 0x80016CEC, v0 was set by `lw v0, -0x5d38(s3)` at 0x80016CA0, then `lbu v1, 0x0(v0)` doesn't change v0. So v0 = 0x8008A2C8 (the pointer value). But that's just a side effect.
+
+Actually, looking more carefully, this function doesn't seem to have a meaningful return value. It's a void function that performs side effects (copying data, calling other functions).
+
+Let me now check the notes for the addresses:
+- 0x8005E6A4: game type (halfword). Values: 1=normal single player, 4=another single-player variant, 5=ending
+- 0x8005FBB8: active player (byte). 0=P1, 1=P2
+- 0x8008A2C8: pointer to some structure (from FRIDA_PORT_RESEARCH.md: "builds the stage object *0x8008A2C8")
+- 0x8005E538: source data (16 bytes based on datarefs)
+- 0x8005E4A8: source data (16 bytes based on datarefs)
+- 0x8005E3C8: destination data (16 bytes)
+- 0x8005E3D8: destination data (16 bytes)
+- 0x8004F5B8, 0x8004F5C8, 0x8004F5D8: data in the 0x8004 range (likely ROM/data area)
+
+From FRIDA_PORT_RESEARCH.md:651: `0x8005E538` and target `0x8005E4A8`). `*0x8008A304` = a 16-byte schedule table at `0x8009F3C0` ({path, -1, -1,`
+
+So 0x8005E538 and 0x8005E4A8 are 16-byte structures being copied.
+
+From the notes:
+- 0x8005E3C8 size<=16: appears in many references
+- 0x8005E3D8 size<=16: appears in many references
+- 0x8005E4A8 size<=16: appears in many references
+- 0x8005E538 size<=4: wait, datarefs says size<=4 for 0x8005E538? Let me re-read.
+
+Actually looking at datarefs.txt:625: `8005E538 size<=    4  exe:800136C8...` — hmm, but the code reads 16 bytes from there (4 words). And 0x8005E53C size<=12. So the total structure is 4+12=16 bytes. OK.
+
+And 0x8005E4A8 size<=16 — 16 bytes total.
+
+So both 0x8005E538 and 0x8005E4A8 are 16-byte structures.
+
+Now let me understand the function's purpose:
+
+The function checks the game type at 0x8005E6A4:
+1. If game_type == 5 (ending): do nothing, return.
+2. If game_type is 3 or 4: check *0x8008A2C8 (a state/phase byte):
+   a. If == 11: build a stack structure and call FUN_80014564(0x1E, sp+0x30, sp+0x40)
+   b. If == 5: call FUN_80017E8C(sp+0x50), FUN_80017EB8 twice (copying 0x8005E538 and 0x8005E4A8 to sp+0x50), then call FUN_80014564(0x1E, 0x8004F5C8, 0x8004F5D8)
+   c. Otherwise: call FUN_80014564(0x1E, 0x8004F5B8, 0x8004F5D8)
+3. If game_type is 0, 1, 2, 6, or other:
+   a. If *0x8008A2C8 == 5: call FUN_80017E8C(sp+0x10), FUN_80017EB8 twice (copying 0x8005E538 and 0x8005E4A8 to sp+0x10)
+   b. Copy 16 bytes from 0x8005E538 to 0x8005E3C8, and 16 bytes from 0x8005E4A8 to 0x8005E3D8
+   c. Call FUN_8001452C (no args visible? Let me check)
+   d. Call FUN_80016830(0, 0)
+   e. If *0x8008A2C8 == 11 and 0x801EA08C == 0: negate the first words of 0x8005E3C8 and 0x8005E3D8
+   f. Call FUN_80014564(0x1E, 0x8005E3C8, 0x8005E3D8)
+
+Wait, let me re-check the call to FUN_8001452C. At 0x80016C8C:
+- `jal 0x8001452c` — delay slot: `sw t1, 0xc(v1)` (store to 0x8005E3E4)
+- After the call: `move a0, zero`
+
+What are the arguments to FUN_8001452C? Looking at the instructions before the jal:
+- a0 was set to 1 at 0x80016C2C
+- a1 was set to 0 at 0x80016C30
+- a2 was set to -1 at 0x80016C34
+
+But wait, between 0x80016C34 and 0x80016C8C, there are many lw/sw instructions but none that modify a0, a1, or a2. Let me check... a3 is used but not a0/a1/a2. So the arguments to FUN_8001452C are a0=1, a1=0, a2=-1.
+
+Actually wait - I need to be more careful. Let me re-trace:
+- 0x80016C2C: a0 = 1
+- 0x80016C30: a1 = 0
+- 0x80016C34: a2 = -1 (0xFFFFFFFF)
+- 0x80016C38: s1 = 0x80060000
+- 0x80016C3C: v0 = 0x8005E538
+- 0x80016C40: v1 = word at 0x8005E538
+- 0x80016C44: s0 = 0x80060000
+- 0x80016C48: store v1 to 0x8005E3C8
+- 0x80016C4C: a3 = word at 0x8005E53C
+- 0x80016C50: t0 = word at 0x8005E540
+- 0x80016C54: t1 = word at 0x8005E544
+- 0x80016C58: v1 = 0x8005E3C8
+- 0x80016C5C: store a3 to 0x8005E3CC
+- 0x80016C60: store t0 to 0x8005E3D0
+- 0x80016C64: store t1 to 0x8005E3D4
+- 0x80016C68: a3 = word at 0x8005E4A8
+- 0x80016C6C: v0 = 0x8005E4A8
+- 0x80016C70: store a3 to 0x8005E3D8
+- 0x80016C74: a3 = word at 0x8005E4AC
+- 0x80016C78: t0 = word at 0x8005E4B0
+- 0x80016C7C: t1 = word at 0x8005E4B4
+- 0x80016C80: v1 = 0x8005E3D8
+- 0x80016C84: store a3 to 0x8005E3DC
+- 0x80016C88: store t0 to 0x8005E3E0
+- 0x80016C8C: jal FUN_8001452C (delay: store t1 to 0x8005E3E4)
+- 0x80016C94: a0 = 0
+- 0x80016C98: jal FUN_80016830 (delay: a1 = 0)
+- 0x80016C9C: a1 = 0 (delay slot)
+
+So FUN_8001452C is called with a0=1, a1=0, a2=-1. Confirmed.
+
+Then FUN_80016830 is called with a0=0, a1=0. Confirmed.
+
+Now let me also check: in the path at 0x80016CFC, when we reach 0x80016D70:
+- `80016D70: lw v0, -0x5d38(a0)` — a0 = 0x80090000 (set at 0x80016CFC)
+- v0 = word at 0x8008A2C8
+
+Then at 0x80016D74:
+- `80016D78: lbu a0, 0x0(v0)` — a0 = byte at *0x8008A2C8
+
+This is the same check as before but now a0 holds the byte value.
+
+Let me also look at the 0x801EA08C address. This is in the 0x801E range which is... hmm, the PS1 memory map says 0x80000000-0x801FFFFF is game RAM (2MB). So 0x801EA08C is within game RAM. It could be a flag or status byte.
+
+From the notes, 0x8005FBB8 is the "active player" byte (0=P1, 1=P2).
+
+Now let me think about what this function does semantically:
+
+It appears to be a **post-match / ending sequence setup function**. Based on the notes:
+- 0x8005E6A4 = game type (1=normal, 4=another mode, 5=ending)
+- The function is called when the game is NOT already in ending mode (game_type != 5)
+- It copies 16-byte structures (likely player/stage data) from one location to another
+- It calls various setup functions
+- The 0x8008A2C8 pointer seems to be a "stage object" with a state byte at offset 0
+
+The value 0x1E (30) passed as a0 to FUN_80014564 might be a command/type number. Given the context of endings and the SDK reference, 0x1E is CdlReadTOC... but that doesn't make sense here. More likely it's a game-specific command.
+
+Actually, looking at the datarefs:
+- 0x8004F5B8: size<=16, referenced from exe:80016DE0
+- 0x8004F5C8: size<=16, referenced from exe:80016DC4
+- 0x8004F5D8: size<=9, referenced from exe:80016DD0, exe:80016DEC
+
+These are in the 0x8004 range which is game RAM. They might be ending scene parameters.
+
+Let me now write the C pseudocode.
+
+Actually, let me reconsider the structure. The function has three main paths based on game_type:
+1. game_type == 5: return immediately
+2. game_type in {3, 4}: path A
+3. game_type in {0, 1, 2, 6, ...}: path B
+
+And within each path, the behavior depends on *0x8008A2C8 (a state byte).
+
+Let me also note: the function doesn't take any visible arguments (a0-a3 are all set internally). It's a void function with no parameters.
+
+Wait, actually I should check if there are any incoming arguments. The function starts by setting up its own registers. a0 is set to 5 at 0x80016BB8. There's no use of a0-a3 before they're set. So this function takes no arguments.
+
+Let me write the C code now.
+
+```c
+void FUN_80016BA8(void) {
+    // Read game type (halfword at 0x8005E6A4)
+    int16_t game_type_s = *(int16_t*)0x8005E6A4;
+    uint16_t game_type_u = *(uint16_t*)0x8005E6A4;
+    
+    if (game_type_s == 5) return;
+    
+    uint16_t adjusted = (game_type_u - 3) & 0xFFFF;
+    
+    if (adjusted < 3) {
+        // game_type is 3 or 4
+        uint8_t state = *(uint8_t*)*(uint32_t*)0x8008A2C8;
+        
+        if (state == 11) {
+            // Build stack structure
+            uint32_t stack_data[8]; // sp+0x30 to sp+0x48
+            stack_data[0] = 0;       // sp+0x30
+            stack_data[1] = 0x984;   // sp+0x34
+            stack_data[2] = 0x17E8;  // sp+0x38
+            // sp+0x3C is not explicitly set
+            uint8_t active_player = *(int8_t*)0x8005FBB8;
+            stack_data[4] = 0;       // sp+0x40
+            stack_data[5] = 0x3E8;   // sp+0x44
+            stack_data[6] = 0;       // sp+0x48
+            if (active_player != 0) {
+                stack_data[0] = 0;   // sp+0x30 (redundant)
+                stack_data[4] = 0;   // sp+0x40 (redundant)
+            }
+            FUN_80014564(0x1E, (uint32_t)(sp+0x30), (uint32_t)(sp+0x40));
+        } else if (state == 5) {
+            uint32_t* dest = (uint32_t*)(sp+0x50);
+            FUN_80017E8C(dest);
+            FUN_80017EB8(dest, 0x8005E538, 0x8005E538);
+            FUN_80017EB8(dest, 0x8005E4A8, 0x8005E4A8);
+            FUN_80014564(0x1E, 0x8004F5C8, 0x8004F5D8);
+        } else {
+            FUN_80014564(0x1E, 0x8004F5B8, 0x8004F5D8);
+        }
+    } else {
+        // game_type is 0, 1, 2, or >= 6
+        uint8_t state = *(uint8_t*)*(uint32_t*)0x8008A2C8;
+        
+        if (state == 5) {
+            uint32_t* dest = (uint32_t*)(sp+0x10);
+            FUN_80017E8C(dest);
+            FUN_80017EB8(dest, 0x8005E538, 0x8005E538);
+            FUN_80017EB8(dest, 0x8005E4A8, 0x8005E4A8);
+        }
+        
+        // Copy 16 bytes from 0x8005E538 to 0x8005E3C8
+        *(uint32_t*)0x8005E3C8 = *(uint32_t*)0x8005E538;
+        *(uint32_t*)0x8005E3CC = *(uint32_t*)0x8005E53C;
+        *(uint32_t*)0x8005E3D0 = *(uint32_t*)0x8005E540;
+        *(uint32_t*)0x8005E3D4 = *(uint32_t*)0x8005E544;
+        
+        // Copy 16 bytes from 0x8005E4A8 to 0x8005E3D8
+        *(uint32_t*)0x8005E3D8 = *(uint32_t*)0x8005E4A8;
+        *(uint32_t*)0x8005E3DC = *(uint32_t*)0x8005E4AC;
+        *(uint32_t*)0x8005E3E0 = *(uint32_t*)0x8005E4B0;
+        *(uint32_t*)0x8005E3E4 = *(uint32_t*)0x8005E4B4;
+        
+        FUN_8001452C(1, 0, -1);
+        FUN_80016830(0, 0);
+        
+        uint8_t state2 = *(uint8_t*)*(uint32_t*)0x8008A2C8;
+        if (state2 == 11) {
+            if (*(int8_t*)0x801EA08C == 0) {
+                *(int32_t*)0x8005E3C8 = -(int32_t)*(int32_t*)0x8005E3C8;
+                *(int32_t*)0x8005E3D8 = -(int32_t)*(int32_t*)0x8005E3D8;
+            }
+        }
+        
+        FUN_80014564(0x1E, 0x8005E3C8, 0x8005E3D8);
+    }
+}
+```
+
+Wait, I need to double-check the FUN_80017EB8 calls. Let me re-read:
+
+At 0x80016C14:
+- `jal 0x80017eb8` — delay slot: `move a2, a1` where a1 = 0x8005E538
+- So a2 = 0x8005E538
+
+At 0x80016C1C:
+- a0 = sp+0x10
+- a1 = 0x8005E4A8
+- `jal 0x80017eb8` — delay slot: `move a2, a1` where a1 = 0x8005E4A8
+- So a2 = 0x8005E4A8
+
+So FUN_80017EB8 is called as: FUN_80017EB8(dest, src, src) — a0=dest, a1=src, a2=src.
+
+Actually wait, let me look at this more carefully. The pattern is:
+- a0 = destination
+- a1 = source
+- a2 = source (same as a1)
+
+This looks like a memcpy or structure copy function where a2 might be a size or a secondary source. Given that a1 and a2 are the same, it's likely a 3-argument copy where the third argument might be a length or flags that happens to equal the source address... that seems odd.
+
+Actually, looking at the FRIDA_PORT_RESEARCH.md:651 note: `0x8005E538` and target `0x8005E4A8`). This suggests 0x8005E538 and 0x8005E4A8 are source and target in some context.
+
+Hmm, but in our code, the pattern is:
+- First call: FUN_80017EB8(sp+0x10, 0x8005E538, 0x8005E538)
+- Second call: FUN_80017EB8(sp+0x10, 0x8005E4A8, 0x8005E4A8)
+
+So it's copying FROM 0x8005E538 TO sp+0x10, and FROM 0x8005E4A8 TO sp+0x10. The third argument being the same as the second is unusual. Maybe it's a "copy N bytes" where the third arg is actually a size? But 0x8005E538 as a size doesn't make sense.
+
+Or maybe the signature is FUN_80017EB8(dest, src, src2) where it copies from two sources? Or maybe a2 is a "count" and the fact that it equals a1 is a coincidence of the compiler optimizing something?
+
+Actually, I think the most likely interpretation is: FUN_80017EB8(dst, src, count) where count happens to be the same value as src due to a compiler optimization or the function actually uses a1 as both source and something else. But 0x8005E538 as a count is absurd.
+
+Let me just present it as-is: three arguments where a1 == a2.
+
+Now let me also verify: in the path at 0x80016D8C:
+- `jal 0x80017e8c` — delay: `move a0, s0` where s0 = sp+0x50
+- So FUN_80017E8C(sp+0x50)
+
+Then:
+- a0 = sp+0x50, a1 = 0x8005E538, a2 = 0x8005E538 → FUN_80017EB8
+- a0 = sp+0x50, a1 = 0x8005E4A8, a2 = 0x8005E4A8 → FUN_80017EB8
+
+Same pattern.
+
+Let me also look at the 0x801EA08C address. This is in game RAM. From the notes, I don't see a specific reference to this address. It's a single byte that acts as a flag. When it's 0, the function negates the first words of the two 16-byte structures. This might be a "direction" or "sign" flag for animation or movement.
+
+Let me finalize my analysis and write the response.
+
+One more thing to check: the `beq v1, a0, 0x80016df0` at 0x80016BCC. v1 is the signed halfword, a0 = 5. So if game_type (signed) == 5, we skip. The delay slot is `sw s0, 0x70(sp)`.
+
+And the `bnez v1, 0x80016cfc` at 0x80016BE0. v1 = sltiu(a2, 3) which is 0 or 1. If non-zero (a2 < 3), jump. Delay slot: `addiu a1, zero, 0xb` → a1 = 11.
+
+This a1 = 11 is then used at 0x80016D10: `bne v1, a1, 0x80016d74` where v1 = byte at *0x8008A2C8. So we're checking if *0x8008A2C8 == 11.
+
+OK I think I have a complete picture. Let me write the final answer.
+
+Actually, one more check on the store order in the "path B" (game_type 0,1,2,6+):
+
+Stores in execution order:
+1. 0x8005E3C8 = word[0x8005E538]
+2. 0x8005E3CC = word[0x8005E53C]
+3. 0x8005E3D0 = word[0x8005E540]
+4. 0x8005E3D4 = word[0x8005E544]
+5. 0x8005E3D8 = word[0x8005E4A8]
+6. 0x8005E3DC = word[0x8005E4AC]
+7. 0x8005E3E0 = word[0x8005E4B0]
+8. 0x8005E3E4 = word[0x8005E4B4] (in delay slot of jal)
+
+Then conditionally:
+9. 0x8005E3C8 = -word[0x8005E3C8] (if state==11 and 0x801EA08C==0)
+10. 0x8005E3D8 = -word[0x8005E3D8] (if state==11 and 0x801EA08C==0)
+
+Then calls to FUN_8001452C, FUN_80016830, FUN_80014564.
+
+For path A (game_type 3,4, state==11):
+Stores to stack:
+1. sp+0x34 = 0x984
+2. sp+0x38 = 0x17E8
+3. sp+0x30 = 0
+4. sp+0x40 = 0
+5. sp+0x44 = 0x3E8
+6. sp+0x48 = 0 (delay slot of beqz)
+7. (if 0x8005FBB8 != 0): sp+0x30 = 0, sp+0x40 = 0 (redundant)
+
+Then call FUN_80014564(0x1E, sp+0x30, sp+0x40).
+
+OK, I'm confident in my analysis. Let me write the final response.

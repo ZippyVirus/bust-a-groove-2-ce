@@ -39,7 +39,13 @@ public class BAG2CE_Setup extends GhidraScript {
         for (JsonElement e:m.getAsJsonArray("components")) {
             monitor.checkCancelled();
             JsonObject c=e.getAsJsonObject();String name=c.get("name").getAsString();
-            if (folder.getFile(name)!=null) { println("Preserved existing workspace: "+name);continue; }
+            String[] parts=c.get("project_path").getAsString().substring(1).split("/");
+            DomainFolder destination=project;
+            for(int i=0;i<parts.length-1;i++) {
+                DomainFolder next=destination.getFolder(parts[i]);
+                destination=next==null?destination.createFolder(parts[i]):next;
+            }
+            if (destination.getFile(name)!=null) { println("Preserved existing workspace: "+name);continue; }
             byte[] bytes=Files.readAllBytes(Paths.get(c.get("baseline").getAsString()));
             if (!BAG2CE.sha(bytes).equals(c.get("baseline_sha256").getAsString()))
                 throw new IOException("Baseline digest mismatch: "+name);
@@ -53,7 +59,12 @@ public class BAG2CE_Setup extends GhidraScript {
                 block.setRead(true);block.setWrite(true);block.setExecute(!name.equals("Select Extension"));
                 p.getOptions(Program.PROGRAM_INFO).setString("BAG2 CE baseline",c.get("baseline_sha256").getAsString());
                 p.getOptions(Program.PROGRAM_INFO).setString("BAG2 CE file",c.get("file").getAsString());
+                p.getOptions(Program.PROGRAM_INFO).setString("BAG2 CE locator",c.get("locator").toString());
+                if(c.has("mapping_evidence"))
+                    p.getOptions(Program.PROGRAM_INFO).setString("BAG2 CE mapping evidence",c.get("mapping_evidence").getAsString());
                 label(p,BAG2CE.base(c),"CE_Component_Start","Edit this component in Ghidra. Run BAG2CE_BuildCandidate to export byte edits and rebuild. Labels/comments do not change the game. Original research is outside /CE Workspace.");
+                if(c.has("mapping_evidence"))
+                    p.getListing().setComment(base,CodeUnit.PLATE_COMMENT,"BAG2 CE: "+name+"\nDisc location: "+c.get("locator")+"\n"+c.get("mapping_evidence").getAsString()+"\n"+c.get("address_status").getAsString()+"\nInitialized bytes are editable and build-mapped. Runtime-only BSS is not stored here. Run BAG2CE_Workspace to navigate or review changes.");
                 if (name.equals("Main Executable")) {
                     function(p,0x80038270L,"PS1_Startup");function(p,0x8001E840L,"Game_Main");
                     label(p,0x8004F778L,"Game_State_Functions","Pairs are consecutive init/update state entries; current state is at 8005E7B4.");
@@ -82,9 +93,9 @@ public class BAG2CE_Setup extends GhidraScript {
                 }
                 success=true;
             } finally {p.endTransaction(transaction,success);}
-            try { if (success) {folder.createFile(name,p,monitor);println("Imported "+name);} }
+            try { if (success) {destination.createFile(name,p,monitor);println("Imported "+c.get("project_path").getAsString());} }
             finally {p.release(this);}
         }
-        println("CE Workspace ready. Open Character Select; run BAG2CE_GridPosition or patch instructions/data, then BAG2CE_BuildCandidate.");
+        println("CE Workspace ready. Run BAG2CE_Workspace for the component browser, change review and build action.");
     }
 }

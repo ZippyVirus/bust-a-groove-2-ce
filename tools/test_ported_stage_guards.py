@@ -1,0 +1,173 @@
+"""Guards for user-reported ported-stage regressions (2026-10-29). Runs the candidate's own code.
+
+- Ready/Go: the shared BAG1-stage banner helper draws only before the first dance beat; Fever Time
+  restarts the XA clock, which reopened its window under the Fever banner and on the result.
+- Song level: an added stage's song reads its own track's volume byte, not host stage 0's.
+- Campaign map: route value 21 (Pinky) has her own record; the node-blink read is relinked.
+- DEBUG > P1/P2 CPU LEVEL stays chained after later Options imports.
+"""
+import importlib.util
+import struct
+import unittest
+
+import ce_paths
+import relayout as R
+import bag1_stage_presentation as shared
+from build_frida_model import kids
+
+spec = importlib.util.spec_from_file_location('camera_cpu', ce_paths.ROOT/'notes/frida_port_research/test_camera_director.py')
+cpu = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cpu)
+
+PRELINK = ce_paths.CANDIDATE/'prelink'
+FLOW_STEP, XA_CLOCK, INTRO_BEATS = 0x8005E7BC, 0x8008A354, 0x8005FBCC
+BEAT0, BEAT1, BEAT4 = 0x8005F7E0, 0x8005F7E2, 0x8005F7E8
+BANNER_READY, BANNER_GO, MARK = 0x80092A10, 0x80092B28, 0x80100000
+
+
+def stub(c, address, value=None):
+    """`jr ra` at address; with value, also store it at MARK (records which banner ran)."""
+    code = [0x03E00008, 0] if value is None else \
+        [0x3C018010, 0x24190000 | value, 0x03E00008, 0xAC390000]        # lui at; li t9; jr ra; sw t9
+    for i, w in enumerate(code):
+        c.put(address + 4 * i, w)
+
+
+class PortedStageGuards(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.exe = (PRELINK/'SLUS_011.59').read_bytes()[0x800:]
+        cls.game = kids((PRELINK/'BUST2.BIN').read_bytes())
+
+    def machine(self):
+        c = cpu.CPU()
+        c.blob(0x80010000, self.exe)
+        return c
+
+    def test_ready_go_only_before_the_first_beat(self):
+        body = kids(self.game[49])[0][12:]                      # Hamm - Stage carries the shared helper
+        for step, clock, want in ((1, 560, 1), (1, 590, 2), (2, 590, 2), (6, 560, 0), (7, 590, 0), (4, 590, 0)):
+            c = self.machine()
+            c.blob(0x801DB1B8, body)
+            stub(c, BANNER_READY, 1)
+            stub(c, BANNER_GO, 2)
+            c.put(FLOW_STEP, step)
+            c.put(XA_CLOCK, clock)
+            c.put(INTRO_BEATS, 0, 2)
+            for a, v in ((BEAT0, 600), (BEAT1, 620), (BEAT4, 680)):   # GO in the last 20 frames, READY 20..80
+                c.put(a, v, 2)
+            c.run(shared.READY)
+            self.assertEqual(c.get(MARK), want, f'flow step {step}, clock {clock}')
+
+    def test_camera_c_stages_guard_ready_go_by_flow_step(self):
+        # Frida's and Pinky's stages inline the same helper from camera.c: the step load must be there.
+        import pinky_stage
+        # The compiler reaches g_FlowStep through whichever base is live (lui/ori, or an offset from
+        # 8005F7E0), so look for the guard itself: `slti rX, rX, 3` (flow step < 3) near the entry.
+        lw = lambda w: w >> 26 == 10 and (w & 0xFFFF) == 3
+        frida = kids(self.game[41])[0][12:]
+        a = 0x801DF000 - 0x801DB1B8                             # FridaCamera_Update (ce_c_functions RELOCATED)
+        self.assertTrue(any(lw(w) for w in struct.unpack_from('<128I', frida, a)), 'Frida camera')
+        report = pinky_stage.build()[2]['camera_c']
+        pinky = kids(self.game[150])[0][12:]
+        a = int(report['FridaCamera_Update'], 16) - 0x801DB1B8
+        self.assertTrue(any(lw(w) for w in struct.unpack_from('<128I', pinky, a)), 'Pinky camera')
+
+    def test_added_stage_song_reads_its_own_volume_byte(self):
+        table = 0x80048E70
+        for request, added, track in ((0, 26, 26), (0, 27, 27), (16, 26, 26), (0, 0, 0), (5, 26, 5), (0x1C, 26, 0x1C)):
+            c = self.machine()
+            stub(c, 0x800359A0)                                 # Xa_ApplyCdMixVolume
+            c.put(0x8008A332, 127, 1)
+            c.put(0x80052684, added, 1)
+            c.put(0x8008A35C, 0xEE, 1)
+            # run() starts with a0 = 0: enter through a two-word thunk that loads a0.
+            c.put(0x80100100, 0x08000000 | (0x80035BE0 >> 2) & 0x3FFFFFF)
+            c.put(0x80100104, 0x24040000 | request)
+            c.run(0x80100100)
+            self.assertEqual(c.get(0x8008A35C, 1), self.exe[table + track - 0x80010000], (request, added))
+        self.assertEqual(self.exe[table + 26 - 0x80010000], 255, 'Pinky JP: measured -4.4 dB below native median')
+        self.assertEqual(self.exe[table + 27 - 0x80010000], 255, 'Hamm JP: measured -8.4 dB below native median')
+
+    def test_campaign_map_has_pinky_record_and_relinked_blink(self):
+        import campaign_icons as I
+        for rival, want in ((21, I.PINKY_INDEX), (20, 19), (19, 13), (3, 3), (15, 12)):
+            c = self.machine()
+            # harness: ra = 80100200; a0 = rival; a1 = visible; call; then store v0 at 80100400
+            for i, w in enumerate([0x3C1F8010, 0x37FF0200, 0x24040000 | rival,
+                                   0x08000000 | (I.CODE >> 2) & 0x3FFFFFF, 0x24050001]):
+                c.put(0x80100300 + 4 * i, w)
+            for i, w in enumerate([0x3C018010, 0xAC220400, 0x3C1FDEAD, 0x03E00008, 0]):
+                c.put(0x80100200 + 4 * i, w)
+            c.run(0x80100300)
+            self.assertEqual(c.get(0x80100400), want, rival)
+        record = self.exe[I.TABLE + I.PINKY_INDEX * 4 - 0x80010000:][:4]
+        self.assertEqual(list(record), [36, 232, 35, 21])
+        final = (ce_paths.CANDIDATE/'files/SLUS_011.59').read_bytes()
+        word = lambda a: struct.unpack_from('<I', final, 0x800 + a - 0x80010000)[0]
+        hi, lo = word(0x8003476C), word(0x80034770)                  # lui v0 ; lbu v1, x(v0)
+        self.assertEqual(hi >> 16, 0x3C02, 'lui v0 after the bridge call')
+        address = ((hi & 0xFFFF) << 16) + ((lo & 0xFFFF) ^ 0x8000) - 0x8000
+        self.assertEqual(address & 0xFFFFFFFF, R.linked(0x8005FC7C, final), 'blink must read the linked g_RouteNode')
+
+    def test_debug_cpu_level_page_stays_chained(self):
+        _, _, modules = R.load({n: PRELINK/n for n in ('SLUS_011.59', 'BUST2.BIN')})
+        base, body = next((b, d) for n, b, d in modules if n == 'CE Options Menus')
+        for entry in (0x800A0000, 0x800A0010):
+            w = struct.unpack_from('<I', body, entry - base)[0]
+            target = 0x80000000 | (w & 0x3FFFFFF) << 2
+            self.assertEqual(w >> 26, 2, hex(entry))
+            self.assertTrue(0x800A7800 <= target < 0x800A7AC0,
+                            f'{entry:08X} -> {target:08X}: rerun tools/options_menus/cpu_level.py after Options imports')
+
+    def camera_run(self, row, entry, extras, setup):
+        """One frame of a stage's compiled camera.c with the stage's real path 0."""
+        from build_frida_stage import clip_list
+        c = self.machine()
+        c.blob(0x801DB1B8, kids(self.game[row])[0][12:])
+        path0 = clip_list(kids(self.game[row])[-1])[0]
+        c.blob(0x80110000, path0)
+        c.put(0x80100500, 0x80110000)                         # paths[0]
+        c.put(0x800C0200 + 0xA4, 0x80100500)                  # stage object +0xA4
+        c.put(0x8008A2C8, 0x800C0200)
+        c.put(0x8006EE8C, 1)                                  # frame step
+        c.put(0x8005FB5A, 600, 2)                             # first beat (XA ticks)
+        setup(c)
+        c.run(entry)
+        return c
+
+    def stages(self):
+        import bag1_stage_presentation as P, pinky_stage, frida_camera, hamm_stage
+        _, timing = hamm_stage.chart()
+        hamm = frida_camera.build(P.HAMM_CAMERA_BASE, timing)[2]
+        rep = pinky_stage.build()[2]
+        return ((49, P.HAMM_CAMERA_C, int(hamm['extras'], 16)),
+                (150, int(rep['camera_c']['FridaCamera_Update'], 16), int(rep['camera']['extras'], 16)))
+
+    def test_intro_ends_on_the_bag1_home_shot(self):
+        # BAG1 80019774: path 0 over 300 ticks, 30-tick blend to eye (0,752,4000) -> (0,752,0), held.
+        for row, entry, extras in self.stages():
+            def setup(c, ticks=340):
+                c.put(XA_CLOCK, 400)
+                c.put(extras + 0xF0, ticks)
+            c = self.camera_run(row, entry, extras, setup)
+            eye = [cpu.signed(c.get(0x8005E538 + 4 * i)) for i in range(3)]
+            target = [cpu.signed(c.get(0x8005E4A8 + 4 * i)) for i in range(3)]
+            self.assertEqual((eye, target), ([0, 752, 4000], [0, 752, 0]), row)
+
+    def test_attacks_stay_with_the_bag1_director(self):
+        # BAG1 mode 2 eases to the home two-shot while a record has bit 0x08; BAG2's attack owner
+        # byte 8005E525 drives it. The camera must not hand attacks to BAG2's close-up.
+        for row, entry, extras in self.stages():
+            for owner in (0, 1, 2, 3):
+                def setup(c):
+                    c.put(XA_CLOCK, 1000)
+                    c.put(0x8005E525, owner, 1)
+                    c.put(extras + 0x90, 0, 2)
+                c = self.camera_run(row, entry, extras, setup)
+                self.assertEqual(c.get(extras + 0x46, 2), 8 if owner else 0, (row, owner))
+                self.assertNotEqual(c.get(extras + 0x90, 2), 0, f'row {row} owner {owner}: director bypassed')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,807 @@
+Let me carefully analyze this MIPS function at 0x8002A00C.
+
+First, let me trace through the code step by step.
+
+**Prologue:**
+- `addiu sp, sp, -0x78` — allocate 0x78 bytes of stack
+- Save s5, s7, s6, ra, fp, s4, s3, s2, s1, s0
+- `move s5, a0` — s5 = a0 (first argument)
+- `move s7, a2` — s7 = a2 (third argument)
+- `move s6, v0` — s6 = v0 (a value passed in v0, not a standard argument)
+- `sw v0, 0x18(sp)` — save v0 at sp+0x18
+- `beqz s5, 0x8002a27c` — if s5 (a0) is NULL, jump to 0x8002A27C (near the end)
+  - Delay slot: `sw a1, 0x7c(sp)` — save a1 (second argument)
+
+**Main body (s5 != 0):**
+
+At 0x8002A050:
+- `lui v1, 0x8007` → v1 = 0x80070000
+- `lw v0, -0x1170(v1)` → v0 = *(0x8006EE90) — a global value
+- `lui a0, 0x1` → a0 = 0x10000
+- `sll v0, v0, 2` → v0 = global * 4
+- `addu v0, s5, v0` → v0 = s5 + global*4 (array index)
+- `lw v1, 0xa8(v0)` → v1 = *(s5 + global*4 + 0xA8)
+- `addu a0, s6, a0` → a0 = s6 + 0x10000
+- `sw v1, 0x5040(a0)` → *(s6 + 0x10000 + 0x5040) = *(s6 + 0x15040) = v1
+
+Wait, let me recompute: s6 + 0x10000 + 0x5040 = s6 + 0x15040.
+
+- `lw a1, 0x28(s5)` → a1 = *(s5 + 0x28)
+- `jal 0x8001eef8` — call function
+  - Delay slot: `move a0, s5` → a0 = s5
+  - So call: FUN_8001EEF8(s5, *(s5+0x28))
+
+- `lw v1, 0x28(s5)` → v1 = *(s5 + 0x28)
+- `lw v0, 0x18(s5)` → v0 = *(s5 + 0x18)
+- `sw v0, 0x14(v1)` → *(s5+0x28 + 0x14) = *(s5+0x3C) = *(s5+0x18)
+
+- `lw a0, 0x28(s5)` → a0 = *(s5 + 0x28)
+- `lw v0, 0x1c(s5)` → v0 = *(s5 + 0x1C)
+- `sw v0, 0x18(a0)` → *(s5+0x28 + 0x18) = *(s5+0x40) = *(s5+0x1C)
+
+- `lw v1, 0x28(s5)` → v1 = *(s5 + 0x28)
+- `lw v0, 0x20(s5)` → v0 = *(s5 + 0x20)
+- `sw v0, 0x1c(v1)` → *(s5+0x28 + 0x1C) = *(s5+0x44) = *(s5+0x20)
+
+So the pattern is: copy fields from s5+0x18, s5+0x1C, s5+0x20 to *(s5+0x28)+0x14, *(s5+0x28)+0x18, *(s5+0x28)+0x1C.
+
+- `lw a3, 0x0(s7)` → a3 = *(s7 + 0x0)
+- `lw v0, 0x8(s5)` → v0 = *(s5 + 0x08)
+- `mult a3, v0` → HI:LO = a3 * v0
+- `lw a2, 0x4(s7)` → a2 = *(s7 + 0x04)
+- `mflo a3` → a3 = LO (low 32 bits of product)
+- `lw v0, 0xc(s5)` → v0 = *(s5 + 0x0C)
+- `mult a2, v0` → HI:LO = a2 * v0
+- `lw v1, 0x8(s7)` → v1 = *(s7 + 0x08)
+- `mflo a2` → a2 = LO
+- `lw v0, 0x10(s5)` → v0 = *(s5 + 0x10)
+- `mult v1, v0` → HI:LO = v1 * v0
+- `addiu s2, s5, 0x2c` → s2 = s5 + 0x2C
+- `move a0, s2` → a0 = s5 + 0x2C
+- `lw a1, 0x28(s5)` → a1 = *(s5 + 0x28)
+- `sra a3, a3, 12` → a3 = LO(s7[0] * s5[8]) >> 12
+- `sw a3, 0x20(sp)` → sp[0x20] = a3
+- `sra a2, a2, 12` → a2 = LO(s7[1] * s5[0xC]) >> 12
+- `sw a2, 0x24(sp)` → sp[0x24] = a2
+- `mflo v1` → v1 = LO(s7[2] * s5[0x10])
+- `sra v1, v1, 12` → v1 = LO >> 12
+- `jal 0x8001f0c8` — call function
+  - Delay slot: `sw v1, 0x28(sp)` → sp[0x28] = v1
+  - So call: FUN_8001F0C8(s5+0x2C, *(s5+0x28), sp+0x20)
+
+Wait, let me re-read. The arguments are:
+- a0 = s2 = s5 + 0x2C
+- a1 = *(s5 + 0x28)
+- a2 = s0 = sp + 0x30 (set later?)
+
+Wait, no. Let me re-read more carefully.
+
+At 0x8002A0F0:
+- `sra a3, a3, 12`
+- `sw a3, 0x20(sp)`
+- `sra a2, a2, 12`
+- `sw a2, 0x24(sp)`
+- `mflo v1`
+- `sra v1, v1, 12`
+- `jal 0x8001f0c8`
+  - Delay slot: `sw v1, 0x28(sp)`
+
+So before the call:
+- a0 = s2 = s5 + 0x2C (set at 0x8002A0E8)
+- a1 = *(s5 + 0x28) (set at 0x8002A0EC)
+- a2 = ? (not explicitly set before this call)
+
+Wait, a2 was set to LO of the second mult at 0x8002A0D4, then sra'd and stored. So a2 is now the shifted value. But it's stored to sp+0x24, not passed as a2.
+
+Actually, looking more carefully:
+- a0 = s2 = s5 + 0x2C
+- a1 = *(s5 + 0x28)
+- a2 = ? (last written to a2 was `mflo a2` then `sra a2, a2, 12`, so a2 = shifted value)
+
+Hmm, but the values are also stored to sp+0x20, sp+0x24, sp+0x28. So the function at 0x8001F0C8 might take (dest_ptr, src_ptr, values_ptr) or similar.
+
+Actually wait - a2 still holds the shifted value from `sra a2, a2, 12`. So the call is:
+FUN_8001F0C8(s5+0x2C, *(s5+0x28), a2_shifted)
+
+But a2_shifted is also at sp+0x24. And the third value is at sp+0x28. So maybe the function reads from sp+0x20? That seems unlikely since sp is the stack pointer.
+
+Let me re-read. The values stored are:
+- sp+0x20 = (s7[0] * s5[8]) >> 12
+- sp+0x24 = (s7[1] * s5[0xC]) >> 12
+- sp+0x28 = (s7[2] * s5[0x10]) >> 12
+
+And a2 = (s7[1] * s5[0xC]) >> 12 (same as sp+0x24)
+
+So the call is FUN_8001F0C8(s5+0x2C, *(s5+0x28), (s7[1]*s5[0xC])>>12).
+
+Hmm, that's a bit odd. Let me look at the second call to 0x8001F0C8 later.
+
+At 0x8002A17C:
+- `move a0, s2` → a0 = s5 + 0x2C
+- `jal 0x8001f0c8`
+  - Delay slot: `move a1, s0` → a1 = sp + 0x30
+  - Then at 0x8002A188: `move a1, s0` (redundant?)
+
+Wait, that's weird. Let me re-read:
+```
+8002A17C  move    a0, s2
+8002A180  jal     0x8001f0c8
+8002A184  move    a1, s0
+8002A188  move    a1, s0
+```
+
+So a0 = s2 = s5+0x2C, a1 = s0 = sp+0x30. The call is FUN_8001F0C8(s5+0x2C, sp+0x30).
+
+Hmm, but the first call had a1 = *(s5+0x28) and a2 = shifted value. The second call has a1 = sp+0x30. These are different argument patterns, which is suspicious. Maybe the function at 0x8001F0C8 is variadic or the arguments mean different things.
+
+Actually wait, let me re-examine the first call. Before the call at 0x8002A108:
+- a0 = s2 = s5 + 0x2C (set at 0x8002A0E8)
+- a1 = *(s5 + 0x28) (set at 0x8002A0EC)
+- a2 = ? 
+
+Let me trace a2 more carefully. a2 was set at 0x8002A0BC: `lw a2, 0x4(s7)`. Then at 0x8002A0D4: `mflo a2` (overwrites a2 with LO of second mult). Then at 0x8002A0F8: `sra a2, a2, 12`. Then at 0x8002A0FC: `sw a2, 0x24(sp)`.
+
+So a2 = (s7[1] * s5[0xC]) >> 12.
+
+But wait, is a2 still holding that value at the time of the jal? Let me check if anything modifies a2 between 0x8002A0FC and 0x8002A108.
+
+0x8002A100: `mflo v1` — modifies v1
+0x8002A104: `sra v1, v1, 12` — modifies v1
+0x8002A108: `jal 0x8001f0c8` — the call
+0x8002A10C: `sw v1, 0x28(sp)` — delay slot
+
+So yes, a2 = (s7[1] * s5[0xC]) >> 12 at the time of the call.
+
+So the first call: FUN_8001F0C8(s5+0x2C, *(s5+0x28), (s7[1]*s5[0xC])>>12)
+
+Hmm, but that's a weird mix. Let me think about what s7 contains. s7 = a2 (third argument to the function). It has fields at +0x0, +0x4, +0x8. And s5 has fields at +0x8, +0xC, +0x10.
+
+This looks like a matrix multiplication or transformation:
+- result[0] = s7[0] * s5[8] >> 12
+- result[1] = s7[1] * s5[0xC] >> 12
+- result[2] = s7[2] * s5[0x10] >> 12
+
+The >> 12 suggests Q8.4 or Q4.8 fixed-point arithmetic.
+
+Actually, looking at it differently: s7 might be a row of a matrix (or a vector), and s5+0x8, s5+0xC, s5+0x10 might be another row. The products are element-wise, not dot product. So it's more like scaling: each element of s7 is scaled by the corresponding element of s5.
+
+Then the results are stored at sp+0x20, sp+0x24, sp+0x28.
+
+After the first call to 0x8001F0C8:
+- `lw a0, 0x28(s5)` → a0 = *(s5 + 0x28)
+- `lw v1, 0x0(s7)` → v1 = s7[0]
+- `lw v0, 0x14(a0)` → v0 = *(s5+0x28 + 0x14) = *(s5+0x3C)
+- `mult v0, v1` → product
+- `mflo v0` → LO
+- `sra v0, v0, 12` → >> 12
+- `sw v0, 0x40(s5)` → *(s5+0x40) = result
+
+- `lw v1, 0x18(a0)` → v1 = *(s5+0x28 + 0x18) = *(s5+0x40)
+- `lw v0, 0x4(s7)` → v0 = s7[1]
+- `mult v1, v0` → product
+- `mflo v1` → LO
+- `sra v1, v1, 12` → >> 12
+- `sw v1, 0x44(s5)` → *(s5+0x44) = result
+
+- `lw a3, 0x1c(a0)` → a3 = *(s5+0x28 + 0x1C) = *(s5+0x44)
+- `lw v0, 0x8(s7)` → v0 = s7[2]
+- `mult a3, v0` → product
+- `move a1, s2` → a1 = s5 + 0x2C
+- `addiu s0, sp, 0x30` → s0 = sp + 0x30
+- `move a2, s0` → a2 = sp + 0x30
+- `lw a0, 0x7c(sp)` → a0 = saved a1 (the second argument to this function)
+- `mflo a3` → a3 = LO
+- `sra a3, a3, 12` → a3 = >> 12
+- `jal 0x8004572c` — call function
+  - Delay slot: `sw a3, 0x48(s5)` → *(s5+0x48) = result
+  - Arguments: a0 = saved_a1, a1 = s5+0x2C, a2 = sp+0x30
+  - Call: FUN_8004572C(saved_a1, s5+0x2C, sp+0x30)
+
+So the pattern is:
+- *(s5+0x40) = *(s5+0x3C) * s7[0] >> 12
+- *(s5+0x44) = *(s5+0x40) * s7[1] >> 12  (wait, but *(s5+0x40) was just written... and the source is *(s5+0x28+0x18) = *(s5+0x40))
+
+Hmm wait, let me re-check. At 0x8002A130: `lw v1, 0x18(a0)` where a0 = *(s5+0x28). So v1 = *(*(s5+0x28) + 0x18). This is NOT *(s5+0x40), it's a dereference of the pointer at s5+0x28, offset 0x18.
+
+Similarly at 0x8002A14C: `lw a3, 0x1c(a0)` where a0 = *(s5+0x28). So a3 = *(*(s5+0x28) + 0x1C).
+
+And earlier:
+- 0x8002A118: `lw v0, 0x14(a0)` where a0 = *(s5+0x28). So v0 = *(*(s5+0x28) + 0x14).
+
+So the pattern is:
+- *(s5+0x40) = *(*(s5+0x28)+0x14) * s7[0] >> 12
+- *(s5+0x44) = *(*(s5+0x28)+0x18) * s7[1] >> 12
+- *(s5+0x48) = *(*(s5+0x28)+0x1C) * s7[2] >> 12
+
+And earlier we had:
+- *(*(s5+0x28)+0x14) = *(s5+0x18)
+- *(*(s5+0x28)+0x18) = *(s5+0x1C)
+- *(*(s5+0x28)+0x1C) = *(s5+0x20)
+
+So effectively:
+- *(s5+0x40) = *(s5+0x18) * s7[0] >> 12
+- *(s5+0x44) = *(s5+0x1C) * s7[1] >> 12
+- *(s5+0x48) = *(s5+0x20) * s7[2] >> 12
+
+This is element-wise multiplication with Q8.4 (or Q4.8) fixed-point scaling.
+
+Continuing after the call to 0x8004572C:
+- `move a0, s2` → a0 = s5 + 0x2C
+- `jal 0x8001f0c8`
+  - Delay slot: `move a1, s0` → a1 = sp + 0x30
+  - 0x8002A188: `move a1, s0` (redundant, same value)
+  - Call: FUN_8001F0C8(s5+0x2C, sp+0x30)
+
+- `lui v0, 0x8006` → v0 = 0x80060000
+- `addiu s4, s5, 0x4c` → s4 = s5 + 0x4C
+- `lw a0, 0xcb8(v0)` → a0 = *(0x80060CB8) — a global pointer
+- `jal 0x8004561c` — call function
+  - Delay slot: `move a2, s4` → a2 = s5 + 0x4C
+  - Arguments: a0 = *(0x80060CB8), a1 = sp+0x30 (from previous), a2 = s5+0x4C
+  - Wait, a1 was set to s0 = sp+0x30 in the delay slot of the previous jal. So a1 = sp+0x30.
+  - Call: FUN_8004561C(*(0x80060CB8), sp+0x30, s5+0x4C)
+
+- `move a0, s2` → a0 = s5 + 0x2C
+- `addiu s3, sp, 0x20` → s3 = sp + 0x20
+- `jal 0x8001f110` — call function
+  - Delay slot: `move a1, s3` → a1 = sp + 0x20
+  - Call: FUN_8001F110(s5+0x2C, sp+0x20)
+
+- `lui a0, 0x8006` → a0 = 0x80060000
+- `addiu a0, a0, -0x1b30` → a0 = 0x8005E4D0
+- `move a1, s2` → a1 = s5 + 0x2C
+- `addiu s1, s5, 0x6c` → s1 = s5 + 0x6C
+- `jal 0x8004572c` — call function
+  - Delay slot: `move a2, s1` → a2 = s5 + 0x6C
+  - Call: FUN_8004572C(0x8005E4D0, s5+0x2C, s5+0x6C)
+
+- `move fp, s0` → fp = sp + 0x30
+- `lw v1, 0xa0(s5)` → v1 = *(s5 + 0xA0)
+- `addiu v0, v1, -0x1` → v0 = *(s5+0xA0) - 1
+- `sltiu v0, v0, 0x2` → v0 = 1 if (v1-1) < 2, i.e., if v1 <= 2 (unsigned)
+- `beqz v0, 0x8002a254` — if v1 > 2, jump to 0x8002A254
+  - Delay slot: `move a0, s4` → a0 = s5 + 0x4C
+
+So if *(s5+0xA0) <= 2, continue. If > 2, jump to 0x8002A254.
+
+If v1 <= 2:
+- `addiu v0, zero, 0x2` → v0 = 2
+- `bne v1, v0, 0x8002a204` — if v1 != 2, jump to 0x8002A204
+  - Delay slot: `nop`
+
+If v1 == 2:
+- `lw v0, 0x8c(s5)` → v0 = *(s5 + 0x8C)
+- `lw s0, 0x8c(v0)` → s0 = *(*(s5+0x8C) + 0x8C)
+- `j 0x8002a208` — jump to 0x8002A208
+  - Delay slot: `nop`
+
+If v1 != 2 (and v1 <= 2, so v1 is 0 or 1):
+- `lw s0, 0x8c(s5)` → s0 = *(s5 + 0x8C)
+
+At 0x8002A208:
+- `jal 0x80045f7c` — call function (no args set explicitly, so whatever is in a0, a1, a2)
+  - a0 = s4 = s5 + 0x4C (from the beqz delay slot)
+  - a1 = ? (last set was s2 = s5+0x2C at 0x8002A1B8)
+  - a2 = s1 = s5 + 0x6C (from the jal delay slot at 0x8002A1C4)
+  - Actually wait, let me re-check. After the jal at 0x8002A1C0, the delay slot sets a2 = s1. Then:
+  - 0x8002A1C8: `move fp, s0`
+  - 0x8002A1CC: `lw v1, 0xa0(s5)`
+  - 0x8002A1D0: `nop`
+  - 0x8002A1D4: `addiu v0, v1, -0x1`
+  - 0x8002A1D8: `sltiu v0, v0, 0x2`
+  - 0x8002A1DC: `beqz v0, 0x8002a254`
+    - Delay: `move a0, s4`
+  
+  So at this point:
+  - a0 = s4 = s5 + 0x4C
+  - a1 = s2 = s5 + 0x2C (set at 0x8002A1B8)
+  - a2 = s1 = s5 + 0x6C (set at 0x8002A1C4)
+
+  Call: FUN_80045F7C(s5+0x4C, s5+0x2C, s5+0x6C)
+
+- `jal 0x80045f4c` — call function
+  - Delay slot: `nop`
+  - a0 is still s5+0x4C (or whatever FUN_80045F7C left in a0)
+  - Actually, after a jal, a0 might be modified by the called function. But we can only see what was set before the call.
+  - a1 = s5+0x2C, a2 = s5+0x6C (assuming not modified)
+  - Call: FUN_80045F4C(a0, s5+0x2C, s5+0x6C) — but a0 is uncertain after the previous call
+
+- `move a0, s1` → a0 = s5 + 0x6C
+- `jal 0x80045fdc` — call function
+  - Delay slot: `move a0, s1` → a0 = s5 + 0x6C (redundant)
+  - Call: FUN_80045FDC(s5+0x6C)
+
+- `move a0, s0` → a0 = s0 (the value loaded from 0x8c(s5) or *(*(s5+0x8C)+0x8C))
+- `move a2, s2` → a2 = s5 + 0x2C
+- `addiu v0, s6, 0x7800` → v0 = s6 + 0x7800
+- `ori v1, zero, 0xb400` → v1 = 0xB400
+- `addu v1, s6, v1` → v1 = s6 + 0xB400
+- `lui s0, 0x1` → s0 = 0x10000
+- `addu s0, s6, s0` → s0 = s6 + 0x10000
+- `sw v0, 0x10(sp)` → sp[0x10] = s6 + 0x7800
+- `sw v1, 0x14(sp)` → sp[0x14] = s6 + 0xB400
+- `lw a1, 0x5040(s0)` → a1 = *(s6 + 0x10000 + 0x5040) = *(s6 + 0x15040)
+- `jal 0x80029588` — call function
+  - Delay slot: `move a3, s6` → a3 = s6
+  - Arguments: a0 = s0 (the loaded value), a1 = *(s6+0x15040), a2 = s5+0x2C, a3 = s6
+  - Call: FUN_80029588(s0_val, *(s6+0x15040), s5+0x2C, s6)
+
+- `sw v0, 0x5040(s0)` → *(s6+0x15040) = v0 (return value from FUN_80029588)
+
+At 0x8002A254 (the jump target when *(s5+0xA0) > 2):
+- `move v0, s6` → v0 = s6
+- `lw a1, 0x7c(sp)` → a1 = saved a1 (second argument)
+- `lw a0, 0x94(s5)` → a0 = *(s5 + 0x94)
+- `jal 0x8002a00c` — **recursive call to itself!**
+  - Delay slot: `move a2, s7` → a2 = s7
+  - Arguments: a0 = *(s5+0x94), a1 = saved_a1, a2 = s7
+  - But wait, v0 is set to s6 in the instruction before. In MIPS, v0 is not a standard argument register for the calling convention (a0-a3 are). So the recursive call gets a0=*(s5+0x94), a1=saved_a1, a2=s7.
+  - But the original function expects v0 as well (it does `move s6, v0`). So the recursive call passes v0 = s6 (set at 0x8002A254).
+
+- `move v0, s6` → v0 = s6 (set again after the recursive call returns)
+- `move a1, fp` → a1 = fp = sp + 0x30
+- `lw a0, 0x98(s5)` → a0 = *(s5 + 0x98)
+- `jal 0x8002a00c` — **another recursive call!**
+  - Delay slot: `move a2, s3` → a2 = sp + 0x20
+  - Arguments: a0 = *(s5+0x98), a1 = fp = sp+0x30, a2 = sp+0x20
+  - And v0 = s6 (set at 0x8002A268)
+
+**Epilogue:**
+- `lw ra, 0x74(sp)` through `lw s0, 0x50(sp)` — restore saved registers
+- `jr ra`
+- Delay slot: `addiu sp, sp, 0x78` — deallocate stack
+
+Now let me think about the return value. The function returns v0. Let me trace v0:
+
+At the end (0x8002A254 path):
+- `move v0, s6` → v0 = s6
+- Then recursive calls happen, which may modify v0
+- After first recursive call: `move v0, s6` → v0 = s6 again
+- After second recursive call: v0 is whatever the second recursive call returned
+- Then epilogue and `jr ra`
+
+Wait, let me re-read:
+```
+8002A254  move    v0, s6
+8002A258  lw      a1, 0x7c(sp)
+8002A25C  lw      a0, 0x94(s5)
+8002A260  jal     0x8002a00c
+8002A264  move    a2, s7
+8002A268  move    v0, s6
+8002A26C  move    a1, fp
+8002A270  lw      a0, 0x98(s5)
+8002A274  jal     0x8002a00c
+8002A278  move    a2, s3
+8002A27C  lw      ra, 0x74(sp)
+```
+
+So after the first recursive call (0x8002A260), v0 is set back to s6 (0x8002A268). Then the second recursive call (0x8002A274) may modify v0. Then we go to 0x8002A27C for the epilogue.
+
+So the final v0 is whatever the second recursive call returns. But the second recursive call is to the same function, which itself would set v0 = s6 (its own v0 argument) at the end. Since s6 = v0 of the current frame, and we pass v0 = s6 to the recursive call, the recursive call's s6 = our s6. So the recursive call would return s6 (our s6) at its own end.
+
+Wait, but the recursive call might also make further recursive calls. This is a tree traversal pattern.
+
+Actually, let me reconsider. The function at 0x8002A254:
+1. Sets v0 = s6
+2. Makes recursive call with a0 = *(s5+0x94)
+3. Sets v0 = s6 again
+4. Makes recursive call with a0 = *(s5+0x98)
+5. Falls through to epilogue
+
+The second recursive call's return value (v0) is what the caller sees. But since the recursive call is the same function, and at its end it would set v0 = its own s6 (which is our s6), the final v0 = s6.
+
+Unless the recursive call hits the early exit at 0x8002A048 (beqz s5). In that case:
+```
+8002A048  beqz    s5, 0x8002a27c
+8002A04C  sw      a1, 0x7c(sp)
+```
+If s5 is NULL, jump to 0x8002A27C (epilogue). v0 would be whatever it was when the function was called. For the recursive calls, v0 = s6 (set before the jal). So if the recursive call exits early, v0 = s6.
+
+So in all cases, v0 = s6 at the end. The return value is s6, which was the v0 passed to the function.
+
+Now let me think about what this function does overall.
+
+The function:
+1. Takes a0 (s5) = a structure/node, a1 = some pointer, a2 (s7) = a 3-element array, v0 (s6) = a context/base pointer
+2. If a0 is NULL, returns v0
+3. Reads a global at 0x8006EE90 (an index), uses it to index into an array starting at a0, reads a value at offset 0xA8, and stores it at *(s6 + 0x15040)
+4. Calls FUN_8001EEF8(a0, *(a0+0x28))
+5. Copies fields from a0+0x18, a0+0x1C, a0+0x20 to *(*(a0+0x28))+0x14, +0x18, +0x1C
+6. Computes element-wise products: (s7[i] * a0[0x8+4*i]) >> 12 for i=0,1,2
+7. Calls FUN_8001F0C8 with results
+8. Computes more products using the copied values and s7 elements, stores at a0+0x40, a0+0x44, a0+0x48
+9. Calls FUN_8004572C
+10. Calls FUN_8001F0C8 again
+11. Calls FUN_8004561C with global at 0x80060CB8
+12. Calls FUN_8001F110
+13. Calls FUN_8004572C with global at 0x8005E4D0
+14. Checks *(a0+0xA0):
+    - If <= 2:
+      - If == 2: loads s0 = *(*(a0+0x8C) + 0x8C)
+      - Else: loads s0 = *(a0+0x8C)
+      - Calls FUN_80045F7C, FUN_80045F4C, FUN_80045FDC
+      - Sets up pointers and calls FUN_80029588
+      - Stores result back
+    - If > 2:
+      - Recursively calls itself with *(a0+0x94) and *(a0+0x98) as new a0
+15. Returns s6 (the v0 argument)
+
+This looks like a scene/node tree traversal function that:
+- Applies some transformation (the element-wise multiplication with >> 12 suggests fixed-point scaling)
+- Sets up rendering or physics data
+- Recursively processes child nodes (at offsets 0x94 and 0x98)
+- The *(a0+0xA0) field seems to be a type or count that determines the processing path
+
+The structure at s5 (a0) has:
+- +0x08, +0x0C, +0x10: three values (scale factors?)
+- +0x18, +0x1C, +0x20: three values (position? velocity?)
+- +0x28: pointer to another structure
+- +0x2C: start of some data (passed as a0 to several calls)
+- +0x40, +0x44, +0x48: computed results
+- +0x4C: another data area (s4)
+- +0x6C: another data area (s1)
+- +0x8C: pointer (child or related node)
+- +0x94: pointer (first child for recursion)
+- +0x98: pointer (second child for recursion)
+- +0xA0: type/count field
+- +0xA8: value read through global index
+
+The s7 (a2) structure has:
+- +0x00, +0x04, +0x08: three values (scale factors or matrix elements)
+
+The s6 (v0) structure seems to be a context or frame:
+- +0x15040: a value (read and written)
+- +0x7800: stored to stack
+- +0xB400: stored to stack
+
+Let me now look at the globals:
+- 0x8006EE90: an index (size <= 8, used in 6 places)
+- 0x80060CB8: a pointer (size <= 8, used in 9+ places)
+- 0x8005E4D0: a data structure (size <= 32, used in 24+ places)
+
+Now let me write the C pseudocode.
+
+Actually, let me re-examine the call to FUN_8001F0C8 more carefully.
+
+First call at 0x8002A108:
+- a0 = s2 = s5 + 0x2C
+- a1 = *(s5 + 0x28)
+- a2 = (s7[1] * s5[0xC]) >> 12
+
+Second call at 0x8002A180:
+- a0 = s2 = s5 + 0x2C
+- a1 = s0 = sp + 0x30
+
+These have different numbers of meaningful arguments. The first has 3, the second has 2. This is a bit unusual. Maybe the function at 0x8001F0C8 is variadic, or maybe the third argument in the first call is actually part of the data being passed (the function reads from a0 and a1, and a2 is a parameter).
+
+Actually, I wonder if the first call's a2 is actually not meant to be a third argument but is just a leftover value. In MIPS, you can pass up to 4 arguments in a0-a3. If the function only uses a0 and a1, then a2 is irrelevant.
+
+Let me just document what's passed.
+
+Let me also re-examine the FUN_8004572C calls:
+
+First call at 0x8002A174:
+- a0 = saved_a1 (the second argument to this function)
+- a1 = s2 = s5 + 0x2C
+- a2 = s0 = sp + 0x30
+
+Second call at 0x8002A1C0:
+- a0 = 0x8005E4D0
+- a1 = s2 = s5 + 0x2C
+- a2 = s1 = s5 + 0x6C
+
+These have the same structure: (some_ptr, s5+0x2C, some_dest).
+
+Now let me think about the beqz at 0x8002A048. The delay slot is `sw a1, 0x7c(sp)`. This means a1 is always saved, even if we take the early exit. But on the early exit path, we jump to 0x8002A27C which is the epilogue. The epilogue restores all saved registers and returns. v0 is not modified in the epilogue, so v0 retains whatever value it had.
+
+But wait - on the early exit path, v0 was set to s6 at 0x8002A024 (`move s6, v0`). And s6 was saved at 0x8002A020. But v0 itself is not modified between 0x8002A024 and 0x8002A048. So v0 = original v0 = s6.
+
+Actually, at 0x8002A044: `sw v0, 0x18(sp)` — v0 is saved to stack. Then at 0x8002A048: `beqz s5, 0x8002a27c`. If taken, v0 is still the original value.
+
+So the return value is always s6 = original v0. Confirmed.
+
+Let me now write the C code.
+
+```c
+// FUN_8002A00C
+// Args: a0 = node (s5), a1 = ptr (saved), a2 = scale3 (s7), v0 = context (s6)
+// Returns: v0 (same as s6, the context pointer)
+
+void *FUN_8002A00C(void *node, void *arg1, void *scale3, void *ctx) {
+    // node = s5, arg1 = a1, scale3 = s7, ctx = s6
+    
+    if (node == NULL) {
+        return ctx;  // v0 = s6
+    }
+    
+    // Read global index, use it to index into node array
+    int idx = *(int *)0x8006EE90;
+    void *arr_entry = (char *)node + idx * 4;  // wait, this doesn't make sense
+    
+    // Actually: v0 = *(0x8006EE90); v0 <<= 2; v0 += s5; v1 = *(v0 + 0xA8)
+    // So: v1 = *(*(node + (idx << 2) + 0xA8))
+    // Wait no: lw v0, -0x1170(v1) loads v0 = *(0x8006EE90)
+    // sll v0, v0, 2: v0 = *(0x8006EE90) * 4
+    // addu v0, s5, v0: v0 = node + *(0x8006EE90) * 4
+    // lw v1, 0xa8(v0): v1 = *(node + *(0x8006EE90) * 4 + 0xA8)
+    
+    // Hmm, this is indexing into an array of 4-byte elements starting at node
+    // and reading the element at index *(0x8006EE90), then reading offset 0xA8 from that element
+    // Wait, that doesn't make sense either. Let me re-read.
+    
+    // lui v1, 0x8007
+    // lw v0, -0x1170(v1)  → v0 = *(0x8006EE90)
+    // lui a0, 0x1         → a0 = 0x10000
+    // sll v0, v0, 2       → v0 = *(0x8006EE90) * 4
+    // addu v0, s5, v0     → v0 = node + *(0x8006EE90) * 4
+    // lw v1, 0xa8(v0)     → v1 = *(node + *(0x8006EE90) * 4 + 0xA8)
+    // addu a0, s6, a0     → a0 = ctx + 0x10000
+    // sw v1, 0x5040(a0)   → *(ctx + 0x10000 + 0x5040) = v1
+    //                    → *(ctx + 0x15040) = *(node + *(0x8006EE90) * 4 + 0xA8)
+    
+    // So it's reading from an array of structs (each 4 bytes? or the index is in units of 4 bytes)
+    // Actually, the index is multiplied by 4, so it's an array of 32-bit values
+    // And then offset 0xA8 is added. So the total offset is idx*4 + 0xA8
+    // This means it's reading from node + idx*4 + 0xA8, which is a field at offset 0xA8
+    // of the idx-th 4-byte element... that's weird.
+    
+    // More likely: node is a pointer to an array of structs, and *(0x8006EE90) is the index
+    // into that array. Each struct is at least 0xA8 bytes. The *4 is the struct stride.
+    // So: entry = &((struct*)node)[*(int*)0x8006EE90]
+    //     value = entry->field_0xA8
+    //     *(ctx + 0x15040) = value
+    
+    // That makes more sense! The array elements are 4 bytes apart? No, that's too small for 0xA8.
+    // Wait, the *4 might be because the index is in units of words (4 bytes), and the struct
+    // is larger. Or the index is a word index and the struct size is 4 bytes... but 0xA8 > 4.
+    
+    // Actually, I think the *4 is just converting a 32-bit index to a byte offset for an
+    // array of 32-bit values. And 0xA8 is an additional offset. So the total is:
+    // node + idx * 4 + 0xA8
+    // This could be an array of 32-bit values where we're reading the value at
+    // position (idx + 0x2A) (since 0xA8/4 = 0x2A = 42).
+    // Or it could be a struct array where each struct is 4 bytes and we're reading
+    // a field at offset 0xA8 from the start of the array (not from the element).
+    
+    // Hmm, I think the most natural reading is:
+    // The global at 0x8006EE90 is an index into an array of pointers (4 bytes each)
+    // starting at node. We get the pointer, then read offset 0xA8 from it.
+    // Wait no, the arithmetic is: v0 = node + idx*4, then v1 = *(v0 + 0xA8)
+    // So v0 is a pointer into the array, and we read 0xA8 bytes past it.
+    // This means we're reading from node + idx*4 + 0xA8.
+    // If the array elements are 4 bytes, this is element (idx + 0x2A).
+    // If the array elements are larger, this is a different interpretation.
+    
+    // I'll just write it as the code does.
+    
+    *(int *)(ctx + 0x15040) = *(int *)(node + *(int *)0x8006EE90 * 4 + 0xA8);
+    
+    // Call FUN_8001EEF8
+    FUN_8001EEF8(node, *(void **)(node + 0x28));
+    
+    // Copy fields
+    void *sub = *(void **)(node + 0x28);
+    *(int *)(sub + 0x14) = *(int *)(node + 0x18);
+    *(int *)(sub + 0x18) = *(int *)(node + 0x1C);
+    *(int *)(sub + 0x1C) = *(int *)(node + 0x20);
+    
+    // Compute scaled values
+    int s0 = *(int *)(scale3 + 0) * *(int *)(node + 0x08) >> 12;
+    int s1_val = *(int *)(scale3 + 4) * *(int *)(node + 0x0C) >> 12;
+    int s2_val = *(int *)(scale3 + 8) * *(int *)(node + 0x10) >> 12;
+    
+    // Store to stack
+    *(int *)(sp + 0x20) = s0;
+    *(int *)(sp + 0x24) = s1_val;
+    *(int *)(sp + 0x28) = s2_val;
+    
+    // Call FUN_8001F0C8
+    FUN_8001F0C8(node + 0x2C, sub, s1_val);
+    
+    // More scaled values
+    *(int *)(node + 0x40) = *(int *)(sub + 0x14) * *(int *)(scale3 + 0) >> 12;
+    *(int *)(node + 0x44) = *(int *)(sub + 0x18) * *(int *)(scale3 + 4) >> 12;
+    *(int *)(node + 0x48) = *(int *)(sub + 0x1C) * *(int *)(scale3 + 8) >> 12;
+    
+    // Call FUN_8004572C
+    FUN_8004572C(arg1, node + 0x2C, sp + 0x30);
+    
+    // Call FUN_8001F0C8
+    FUN_8001F0C8(node + 0x2C, sp + 0x30);
+    
+    // Call FUN_8004561C
+    FUN_8004561C(*(void **)0x80060CB8, sp + 0x30, node + 0x4C);
+    
+    // Call FUN_8001F110
+    FUN_8001F110(node + 0x2C, sp + 0x20);
+    
+    // Call FUN_8004572C
+    FUN_8004572C((void *)0x8005E4D0, node + 0x2C, node + 0x6C);
+    
+    // Check type/count
+    int type = *(int *)(node + 0xA0);
+    
+    if (type <= 2) {
+        void *child;
+        if (type == 2) {
+            child = *(void **)(*(void **)(node + 0x8C) + 0x8C);
+        } else {
+            child = *(void **)(node + 0x8C);
+        }
+        
+        FUN_80045F7C(node + 0x4C, node + 0x2C, node + 0x6C);
+        FUN_80045F4C(node + 0x4C, node + 0x2C, node + 0x6C);  // a0 might be modified
+        FUN_80045FDC(node + 0x6C);
+        
+        // Set up and call FUN_80029588
+        *(int *)(sp + 0x10) = (int)(ctx + 0x7800);
+        *(int *)(sp + 0x14) = (int)(ctx + 0xB400);
+        int val = *(int *)(ctx + 0x15040);
+        int result = FUN_80029588(child, val, node + 0x2C, ctx);
+        *(int *)(ctx + 0x15040) = result;
+    } else {
+        // Recursive calls
+        FUN_8002A00C(*(void **)(node + 0x94), arg1, scale3, ctx);
+        FUN_8002A00C(*(void **)(node + 0x98), sp + 0x30, sp + 0x20, ctx);
+    }
+    
+    return ctx;
+}
+```
+
+Wait, I need to be more careful about the arguments to FUN_80045F7C, FUN_80045F4C, FUN_80045FDC. Let me re-trace.
+
+Before the type check:
+- a0 = 0x8005E4D0 (set at 0x8002A1B4)
+- a1 = s2 = node + 0x2C (set at 0x8002A1B8)
+- a2 = s1 = node + 0x6C (set at 0x8002A1C4, in delay slot of jal at 0x8002A1C0)
+
+After the jal at 0x8002A1C0 (FUN_8004572C), the registers might be modified. But then:
+- 0x8002A1C8: `move fp, s0` — fp = sp + 0x30
+- 0x8002A1CC: `lw v1, 0xa0(s5)` — v1 = *(node + 0xA0)
+- 0x8002A1D0: `nop`
+- 0x8002A1D4: `addiu v0, v1, -0x1`
+- 0x8002A1D8: `sltiu v0, v0, 0x2`
+- 0x8002A1DC: `beqz v0, 0x8002a254`
+  - Delay: `move a0, s4` — a0 = node + 0x4C
+
+So if we take the beqz (type > 2), a0 = node + 0x4C.
+If we don't take it (type <= 2), a0 is still 0x8005E4D0 (or whatever FUN_8004572C left in a0).
+
+Then:
+- 0x8002A1E0: `move a0, s4` — a0 = node + 0x4C (in the beqz delay slot, which executes regardless)
+
+Wait, the beqz delay slot always executes. So a0 = node + 0x4C regardless of the branch.
+
+Then if type <= 2:
+- 0x8002A1E4: `addiu v0, zero, 0x2` — v0 = 2
+- 0x8002A1E8: `bne v1, v0, 0x8002a204` — if type != 2, jump
+  - Delay: `nop`
+
+If type == 2:
+- 0x8002A1F0: `lw v0, 0x8c(s5)` — v0 = *(node + 0x8C)
+- 0x8002A1F4: `nop`
+- 0x8002A1F8: `lw s0, 0x8c(v0)` — s0 = *(*(node+0x8C) + 0x8C)
+- 0x8002A1FC: `j 0x8002a208`
+  - Delay: `nop`
+
+If type != 2 (and type <= 2, so type is 0 or 1):
+- 0x8002A204: `lw s0, 0x8c(s5)` — s0 = *(node + 0x8C)
+
+At 0x8002A208:
+- a0 = node + 0x4C (set at 0x8002A1E0)
+- a1 = node + 0x2C (set at 0x8002A1B8, not modified since)
+- a2 = node + 0x6C (set at 0x8002A1C4, not modified since)
+- s0 = child pointer
+
+- `jal 0x80045f7c` — FUN_80045F7C(node+0x4C, node+0x2C, node+0x6C)
+  - Delay: `nop`
+
+- `jal 0x80045f4c` — FUN_80045F4C(a0, a1, a2) — a0 might be modified by previous call
+  - Delay: `nop`
+
+- `move a0, s1` — a0 = node + 0x6C
+- `jal 0x80045fdc` — FUN_80045FDC(node+0x6C)
+  - Delay: `move a0, s1` — a0 = node + 0x6C (redundant)
+
+- `move a0, s0` — a0 = child
+- `move a2, s2` — a2 = node + 0x2C
+- `addiu v0, s6, 0x7800` — v0 = ctx + 0x7800
+- `ori v1, zero, 0xb400` — v1 = 0xB400
+- `addu v1, s6, v1` — v1 = ctx + 0xB400
+- `lui s0, 0x1` — s0 = 0x10000
+- `addu s0, s6, s0` — s0 = ctx + 0x10000
+- `sw v0, 0x10(sp)` — sp[0x10] = ctx + 0x7800
+- `sw v1, 0x14(sp)` — sp[0x14] = ctx + 0xB400
+- `lw a1, 0x5040(s0)` — a1 = *(ctx + 0x15040)
+- `jal 0x80029588` — FUN_80029588(child, *(ctx+0x15040), node+0x2C, ctx)
+  - Delay: `move a3, s6` — a3 = ctx
+- `sw v0, 0x5040(s0)` — *(ctx+0x15040) = v0 (return value)
+
+OK so my analysis looks correct. Let me finalize the C code.
+
+Actually, I realize I should double-check the `sltiu` comparison. `sltiu v0, v0, 0x2` sets v0 = 1 if v0 < 2 (unsigned). v0 was set to `*(node+0xA0) - 1`. So:
+- If *(node+0xA0) - 1 < 2 (unsigned), i.e., *(node+0xA0) <= 2 (for non-negative values), then v0 = 1, and beqz is NOT taken.
+- If *(node+0xA0) - 1 >= 2, i.e., *(node+0xA0) >= 3, then v0 = 0, and beqz IS taken.
+
+So the condition is: if *(node+0xA0) >= 3, jump to 0x8002A254 (recursive path).
+Otherwise (0, 1, or 2), continue to the non-recursive path.
+
+For the bne: if *(node+0xA0) != 2, jump to 0x8002A204.
+So:
+- *(node+0xA0) == 2: s0 = *(*(node+0x8C) + 0x8C)
+- *(node+0xA0) == 0 or 1: s0 = *(node+0x8C)
+
+This makes sense as a type field where:
+- 0 or 1: direct child pointer
+- 2: child is a pointer to a pointer (indirection)
+- >= 3: has multiple children (at 0x94 and 0x98), recurse
+
+Let me also note that the function at 0x8002A00C is recursive. The first recursive call passes:
+- a0 = *(node+0x94) — first child
+- a1 = saved_a1 (original second argument)
+- a2 = s7 (original third argument)
+- v0 = s6 (original context)
+
+The second recursive call passes:
+- a0 = *(node+0x98) — second child
+- a1 = fp = sp + 0x30 (stack area)
+- a2 = s3 = sp + 0x20 (stack area)
+- v0 = s6 (original context)
+
+Interesting that the second call passes stack pointers as a1 and a2 instead of the original arguments. This might be because the second child needs different parameters.
+
+Now let me write the final C pseudocode.
+
+One more thing: I need to check the `lw v0, -0x1170(v1)` instruction. v1 = 0x80070000. The offset is -0x1170 = 0xEE90 (as a 16-bit signed value). So the address is 0x80070000 + 0xEE90 = 0x8006EE90. This matches the resolved address.
+
+Let me also verify: the `lui a0, 0x1` followed by `addu a0, s6, a0` gives a0 = s6 + 0x10000. Then `sw v1, 0x5040(a0)` stores at s6 + 0x10000 + 0x5040 = s6 + 0x15040. Confirmed.
+
+And later: `lui s0, 0x1` gives s0 = 0x10000, `addu s0, s6, s0` gives s0 = s6 + 0x10000. `lw a1, 0x5040(s0)` reads from s6 + 0x15040. Same address. Confirmed.
+
+Now for the global at 0x8006EE90: it's used as an index multiplied by 4. The notes say it's size <= 8, used in 6 places. It's likely a small integer (an index or counter).
+
+For 0x80060CB8: size <= 8, used in 9+ places. Likely a pointer to a shared structure.
+
+For 0x8005E4D0: size <= 32, used in 24+ places. A larger data structure, possibly a default/initial state.
+
+Let me finalize my analysis and write the response.
+
+Actually, I want to re-examine one thing. At 0x8002A050:
+```
+lui v1, 0x8007
+lw v0, -0x1170(v1)  ; = 0x8006EE90
+```
+
+The offset -0x1170 is sign-extended from 16 bits. 0xEE90 as a 16-bit value is 61168. As a signed 16-bit value, it's 61168 - 65536 = -4368 = -0x1110. Wait, that's not right.
+
+Let me recalculate: 0xEE90 in binary is 1110 1110 1001 0000. The most significant bit is 1, so as a signed 16-bit value, it's negative. The value is 0xEE90 - 0x10000 = -0x1170. So the offset is -0x1170.
+
+Address = 0x80070000 + (-0x1170) = 0x80070000 - 0x1170 = 0x8006EE90. ✓
+
+OK, that's confirmed by the comment.
+
+Now let me write the final response.
+
+Let me also think about what the function does semantically:
+
+This appears to be a **scene node update/traversal function** in Bust a Groove 2. The structure at `node` (a0) looks like a game object or scene node with:
+- Transformation data (position/scale at +0x18, +0x1C, +0x20)
+- A sub-object pointer at +0x28
+- Computed/scaled values at +0x40, +0x44, +0x48
+- Type discriminator at +0xA0
+- Child pointers at +0x8C, +0x94, +0x98
+
+The `scale3` argument (a2) provides per-axis scale factors in Q8.4 fixed-point format (hence the >> 12).
+
+The function:
+1. Updates a global "current" value from the node array
+2. Calls a setup/initialization function
+3. Copies position data to a sub-object
+4. Scales position data by the scale factors
+5. Calls several rendering/physics update functions
+6. Either processes a single child (type 0-2) or recurses into two children (type >= 3)
+
+This is consistent with a 3D scene graph traversal that applies transformations and updates rendering/physics state.
+
+Let me write the final C code now.

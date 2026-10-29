@@ -9,6 +9,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import re
@@ -21,15 +22,18 @@ ROOT = PROJECT / 'BAG2_build'
 CANDIDATE = ROOT / 'candidate'
 ARCHIVE = ROOT / 'archive'
 FILES = ('BAG2CE_USA.bin', 'BAG2CE_USA.cue', 'BAG2CE_USA.xml', 'MANIFEST.txt')
-# Opt-in experiments: name -> ([generators], [extra patch folders], [(disc file, replacement)]).
+from ce_profiles import normalize_experiments
+
+# Opt-in profiles: name -> ([generators], [extra patch folders], [(disc file, replacement)]).
 EXPERIMENTS = {
     'frida_song': (['tools/build_frida_song.py'], ['patches/experimental/frida_song'],
                    [('XA/BUST2_01.XA', 'BAG2_build/generated/frida_song/BUST2_01.XA')]),
-    # Frida (BAG1) as her own select-screen character: Heat's id with costume 2 (notes/FRIDA_PORT_RESEARCH.md 11)
-    'frida': (['tools/build_frida_slot.py', 'tools/frida_select_plan.py',
+    # Established CE additions, including the Frida and Hamm ports.
+    'community': (['tools/build_frida_slot.py', 'tools/frida_select_plan.py',
                'tools/build_frida_select_art.py', 'tools/select_icons.py',
                'tools/build_frida_model.py', 'tools/build_frida_cpu.py',
-               'tools/build_frida_stage.py', 'tools/build_frida_xa.py'],
+               'tools/build_frida_stage.py', 'tools/build_frida_xa.py', 'tools/build_hamm.py',
+               'tools/build_pinky.py'],
               ['patches/experimental/frida', 'patches/experimental/frida_select', 'patches/experimental/frida_cpu',
                'patches/experimental/frida_stage'],
               [('BUST2.BIN', 'BAG2_build/generated/frida_model/BUST2.BIN'),
@@ -71,30 +75,50 @@ def validate_publication(receipt, promoted):
     """Experimental publication needs an explicit, exact named promotion."""
     if receipt.get('costumes'):
         raise ValueError('Costume test candidates cannot be published.')
-    actual = set(receipt.get('experiments', []))
+    actual = set(normalize_experiments(receipt.get('experiments', [])))
+    promoted = normalize_experiments(promoted)
     if actual != set(promoted):
         raise ValueError(f'Candidate experiments are {sorted(actual)}. Publication requires '
                          'an explicit --promote-experiment for exactly those experiments; '
                          'otherwise rebuild without experiments.')
 
 
+# Studio runs this wrapper from the Ghidra process, whose launch.bat keeps the Java classpath
+# in CPATH; GCC reads that as an include path and -Werror then fails every C generator.
+COMPILER_ENV = ('CPATH', 'C_INCLUDE_PATH', 'CPLUS_INCLUDE_PATH', 'LIBRARY_PATH', 'GCC_EXEC_PREFIX')
+
+
 def main():
+    for name in COMPILER_ENV:
+        os.environ.pop(name, None)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('build', 'publish'))
-    parser.add_argument('--experiment', action='append', default=[], choices=sorted(EXPERIMENTS),
-                        help='add an opt-in experiment to the candidate (such a candidate cannot be published)')
+    parser.add_argument('--experiment', action='append', default=[], choices=sorted([*EXPERIMENTS, 'frida']),
+                        help='include a feature profile; community is the Studio profile (frida is its legacy alias)')
     parser.add_argument('--costume', action='append', default=[], metavar='ENTRY=PATH.glb',
                         help='replace a costume model with an edited .glb (tools/bag2_model_edit.py, '
                              'docs/MODEL_EDITING.md); the candidate cannot be published')
-    parser.add_argument('--promote-experiment', action='append', default=[], choices=sorted(EXPERIMENTS),
+    parser.add_argument('--promote-experiment', action='append', default=[], choices=sorted([*EXPERIMENTS, 'frida']),
                         help='publish only: explicitly promote each tested experiment in this candidate')
+    parser.add_argument('--out', help='build only: write a test build here instead of BAG2_build/candidate '
+                             '(same gate, no OneDrive copy, never published)')
     parser.add_argument('--release-id', help='publish only: version label stored in the publication receipt')
     args = parser.parse_args()
+    args.experiment = normalize_experiments(args.experiment)
+    args.promote_experiment = normalize_experiments(args.promote_experiment)
     if args.command != 'publish' and (args.promote_experiment or args.release_id):
         parser.error('--promote-experiment and --release-id are publish-only options')
     if args.release_id and not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', args.release_id):
         parser.error('release-id must contain only letters, digits, dots, underscores or hyphens')
+    if args.command != 'build' and args.out:
+        parser.error('--out is a build-only option')
     if args.command == 'build':
+        out_dir = Path(args.out).resolve() if args.out else CANDIDATE
+        os.environ['BAG2CE_CANDIDATE'] = str(out_dir)
+        from ce_c import require_synced
+        from ce_ghidra import MANIFEST as workspace_manifest
+        # Initial workspace preparation must remain possible before a Studio import.
+        c_source = require_synced() if workspace_manifest.exists() else None
         from ce_ghidra import validate_profile
         validate_profile(args.experiment, args.costume)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_menu.py')], check=True)
@@ -121,9 +145,20 @@ def main():
         # dead exe function, after the Frida CPU helpers, and keeps viewer mode.
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_stage_select.py')], check=True)
         extra += ['--extra-patches', str(PROJECT / 'patches/debug_stage_select')]
-        subprocess.run([sys.executable, str(PROJECT / 'tools/build.py'), '--out', str(CANDIDATE), *extra], check=True)
-        receipt = {name: digest(CANDIDATE / name) for name in FILES}
-        receipt['patch_bundles'] = {p.name: digest(p) for p in sorted((CANDIDATE/'patches').glob('*')) if p.is_file()}
+        subprocess.run([sys.executable, str(PROJECT / 'tools/build.py'), '--out', str(out_dir), *extra], check=True)
+        # Studio's port profile must inherit known fixes on every build. This
+        # gate is shared by Codex, Claude and the Ghidra Build Candidate action.
+        if c_source and 'community' in args.experiment:
+            subprocess.run([sys.executable, str(PROJECT / 'tools/check_port_compatibility.py')], check=True)
+        receipt = {name: digest(out_dir / name) for name in FILES}
+        if (out_dir / 'CAMPAIGN_ICONS.json').exists():
+            receipt['campaign_icons'] = digest(out_dir / 'CAMPAIGN_ICONS.json')
+        if c_source and 'community' in args.experiment:
+            receipt['port_compatibility'] = digest(out_dir / 'PORT_COMPATIBILITY.json')
+        if c_source:
+            receipt['c_source'] = {'inputs': c_source['inputs'], 'tables': c_source['tables'],
+                                   'toolchain': c_source['toolchain'], 'functions': c_source['functions']}
+        receipt['patch_bundles'] = {p.name: digest(p) for p in sorted((out_dir/'patches').glob('*')) if p.is_file()}
         from ce_ghidra import read_edits, EDITS
         if read_edits():
             receipt['ghidra_edits'] = digest(EDITS)
@@ -131,8 +166,24 @@ def main():
             receipt['experiments'] = args.experiment
         if args.costume:
             receipt['costumes'] = args.costume
-        (CANDIDATE / 'BUILD.json').write_text(json.dumps(receipt, indent=2) + '\n')
-        print('Test the candidate by cold boot over MCP, then run: python tools/ce_build.py publish')
+        (out_dir / 'BUILD.json').write_text(json.dumps(receipt, indent=2) + '\n')
+        # Every entry point (CLI, Studio and edited C) uses this success-only hook.
+        # Never sync after a failed generator, compatibility gate or receipt write.
+        # Test copies of the project (.claude/worktrees/...) never replace the user's ROM.
+        if out_dir != CANDIDATE:
+            print(f'Test build: OneDrive ROM copy skipped. Output: {out_dir}')
+            return
+        if PROJECT.parent.name == 'worktrees' and PROJECT.parent.parent.name == '.claude':
+            print(f'Test copy of the project: OneDrive ROM copy skipped. Candidate: {out_dir}')
+            return
+        try:
+            subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive',
+                            '-ExecutionPolicy', 'Bypass', '-File', str(PROJECT / 'sync-rom.ps1')],
+                           check=True)
+        except (OSError, subprocess.CalledProcessError) as error:
+            raise SystemExit('Candidate built successfully, but the OneDrive ROM copy failed. '
+                             'Fix the destination and retry sync-rom.ps1; no rebuild is needed.') from error
+        print('Candidate is the latest playable build. Cold-boot it over native MCP; publication is optional.')
     else:
         receipt = json.loads((CANDIDATE / 'BUILD.json').read_text())
         try:

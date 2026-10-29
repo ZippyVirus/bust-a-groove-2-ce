@@ -1,0 +1,53 @@
+{
+  "unsigned_retry": {
+    "input": "a0 = [0, -1, 1, -2, 2147483647] in that order",
+    "code": "addiu t0,a0,1\nsltiu v0,t0,2\njr ra\nnop",
+    "expected": [
+      1,
+      1,
+      0,
+      0,
+      0
+    ]
+  },
+  "branch_snapshot": {
+    "input": "a0 = [0, 1, -1] in that order",
+    "code": "beqz a0,L\naddiu a0,a0,1\naddiu v0,a0,10\njr ra\nnop\nL: move v0,a0\njr ra\nnop",
+    "expected": [
+      1,
+      12,
+      10
+    ]
+  },
+  "loop_delay": {
+    "input": "one run, no arguments",
+    "code": "addiu t0,zero,2\nmove v0,zero\nL: addiu v0,v0,1\nbgez t0,L\naddiu t0,t0,-1\njr ra\nnop",
+    "expected": [
+      4
+    ]
+  },
+  "load_delay": {
+    "input": "one run; a0 points to an aligned word containing 100",
+    "code": "addiu v0,zero,7\nlw v0,0(a0)\naddiu v1,v0,1\njr ra\nmove v0,v1",
+    "expected": [
+      8
+    ]
+  },
+  "return_slot": {
+    "input": "a0 = [0, 2, -1, 1073741823] in that order",
+    "code": "addiu v0,a0,1\njr ra\nsll v0,v0,2",
+    "expected": [
+      4,
+      12,
+      0,
+      0
+    ]
+  },
+  "byte_packing": {
+    "input": "one run; a0 points to an aligned writable four-byte buffer",
+    "code": "addiu t0,zero,0x12\nsb t0,0(a0)\naddiu t0,zero,0x80\nsb t0,1(a0)\naddiu t0,zero,0x3456\nsh t0,2(a0)\nlw v0,0(a0)\nnop\njr ra\nnop",
+    "expected": [
+      878084114
+    ]
+  }
+}

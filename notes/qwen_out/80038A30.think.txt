@@ -1,0 +1,624 @@
+Let me carefully analyze this MIPS function at 0x80038A30.
+
+First, let me understand the control flow by tracing through the instructions carefully.
+
+**Prologue:**
+```
+80038A30  sw a0,0x0(sp)      # save a0
+80038A34  sw a1,0x4(sp)      # save a1
+80038A38  sw a2,0x8(sp)      # save a2
+80038A3C  sw a3,0xc(sp)      # save a3
+80038A40  addiu sp,sp,-0x18  # allocate 0x18 bytes of local space
+80038A44  sw s0,0x10(sp)     # save s0
+80038A48  addiu s0,sp,0x1c   # s0 = sp + 0x1c (points to the saved a0)
+80038A4C  li a2,0x1          # a2 = 1
+80038A50  sw ra,0x14(sp)     # save ra
+```
+
+So s0 points to the saved a0 (the first argument). The local frame is:
+- sp+0x00: a0 (arg1)
+- sp+0x04: a1 (arg2)
+- sp+0x08: a2 (arg3)
+- sp+0x0C: a3 (arg4)
+- sp+0x10: s0
+- sp+0x14: ra
+- sp+0x18: (used in delay slot of beq at 80038A54)
+
+Wait, let me re-check. `addiu sp,sp,-0x18` means sp is decreased by 0x18. Then:
+- sp+0x00 through sp+0x0C: the 4 arguments (saved before the stack adjustment)
+- sp+0x10: s0
+- sp+0x14: ra
+- sp+0x18: 24 bytes of local space
+
+And `addiu s0,sp,0x1c` means s0 = sp + 0x1c. Since sp was decreased by 0x18, s0 = original_sp - 0x18 + 0x1c = original_sp + 4. Wait, that doesn't seem right.
+
+Actually wait. Let me re-read. The arguments are saved BEFORE the stack is adjusted:
+```
+sw a0,0x0(sp)   # at original sp
+sw a1,0x4(sp)
+sw a2,0x8(sp)
+sw a3,0xc(sp)
+addiu sp,sp,-0x18  # now sp = original_sp - 0x18
+```
+
+So after the stack adjustment:
+- original_sp + 0x00 = a0
+- original_sp + 0x04 = a1
+- original_sp + 0x08 = a2
+- original_sp + 0x0C = a3
+- sp + 0x10 = original_sp - 0x08 = a2
+- sp + 0x14 = original_sp - 0x04 = a1
+
+Wait, that's wrong. Let me redo this.
+
+Before `addiu sp,sp,-0x18`:
+- sp = S (some value)
+- S+0x00: a0
+- S+0x04: a1
+- S+0x08: a2
+- S+0x0C: a3
+
+After `addiu sp,sp,-0x18`:
+- sp = S - 0x18
+
+Then:
+- sp+0x10 = S - 0x18 + 0x10 = S - 0x08 → this is a2
+- sp+0x14 = S - 0x18 + 0x14 = S - 0x04 → this is a1
+
+Hmm, that doesn't seem right either. Let me think again.
+
+Actually, the saves happen at the ORIGINAL sp. Then sp is decremented. So:
+- Original sp + 0x00: a0
+- Original sp + 0x04: a1
+- Original sp + 0x08: a2
+- Original sp + 0x0C: a3
+
+After `addiu sp, sp, -0x18`:
+- New sp = Original sp - 0x18
+
+So:
+- New sp + 0x18 = Original sp + 0x00 = a0
+- New sp + 0x1C = Original sp + 0x04 = a1
+- New sp + 0x20 = Original sp + 0x08 = a2
+- New sp + 0x24 = Original sp + 0x0C = a3
+
+And `addiu s0, sp, 0x1c` → s0 = New sp + 0x1C = Original sp + 0x04 = a1
+
+Wait, that means s0 points to a1? Let me re-check.
+
+New sp = Original sp - 0x18
+s0 = New sp + 0x1C = Original sp - 0x18 + 0x1C = Original sp + 4
+
+And a1 was saved at Original sp + 4. So yes, s0 points to the saved a1!
+
+But wait, looking at the code at 0x80038C18: `lw a0, -0x4(s0)` and `lw a0, 0x0(s0)`. If s0 points to a1 (at original_sp+4), then:
+- -0x4(s0) = original_sp + 0 = a0 (first arg)
+- 0x0(s0) = original_sp + 4 = a1 (second arg)
+
+That makes sense! The function uses s0 as a base to access the saved arguments.
+
+Now let me trace the main logic:
+
+```
+80038A4C  li a2,0x1          # a2 = 1
+80038A54  beq a0,a2,0x80038abc   # if a0 == 1, goto 0x80038abc
+80038A58  _sw a0,0x18(sp)    # delay slot: save a0 to sp+0x18 (local var)
+```
+
+Wait, `sw a0, 0x18(sp)` - this is at new_sp + 0x18 = original_sp + 0x00. So it's overwriting the saved a0? That seems odd. Actually wait, let me recheck.
+
+New sp = Original sp - 0x18
+sp + 0x18 = Original sp - 0x18 + 0x18 = Original sp + 0x00
+
+So `sw a0, 0x18(sp)` writes to the same location as the initial `sw a0, 0x0(sp)`. That's just re-saving a0 (or maybe it's a different value of a0 at this point? No, a0 hasn't changed).
+
+Actually wait - I think I'm confusing myself. Let me re-read the prologue:
+
+```
+80038A30  sw a0,0x0(sp)      # save a0 at [sp]
+80038A34  sw a1,0x4(sp)      # save a1 at [sp+4]
+80038A38  sw a2,0x8(sp)      # save a2 at [sp+8]
+80038A3C  sw a3,0xc(sp)      # save a3 at [sp+0xC]
+80038A40  addiu sp,sp,-0x18  # sp -= 0x18
+80038A44  sw s0,0x10(sp)     # save s0 at [sp+0x10]
+80038A48  addiu s0,sp,0x1c   # s0 = sp + 0x1C
+80038A4C  li a2,0x1          # a2 = 1
+80038A50  sw ra,0x14(sp)     # save ra at [sp+0x14]
+```
+
+So the stack layout (from new sp):
+- sp+0x00 to sp+0x0F: local variables (24 bytes... wait, 0x10 = 16 bytes)
+- sp+0x10: saved s0
+- sp+0x14: saved ra
+- sp+0x18: (this is where a0 is re-saved at 80038A58)
+- sp+0x1C: saved a1 (from the initial sw a1,0x4(sp) before the adjustment)
+- sp+0x20: saved a2
+- sp+0x24: saved a3
+
+Wait no. The initial saves are at the OLD sp. After `addiu sp,sp,-0x18`, the old sp is at new_sp + 0x18.
+
+So:
+- new_sp + 0x18 = old_sp + 0x00 = saved a0
+- new_sp + 0x1C = old_sp + 0x04 = saved a1
+- new_sp + 0x20 = old_sp + 0x08 = saved a2
+- new_sp + 0x24 = old_sp + 0x0C = saved a3
+
+And s0 = new_sp + 0x1C = the saved a1 location.
+
+So `lw a0, -0x4(s0)` = load from new_sp + 0x18 = saved a0 (first argument)
+And `lw a0, 0x0(s0)` = load from new_sp + 0x1C = saved a1 (second argument)
+
+OK so now let me trace the branches:
+
+**Branch 1: a0 == 1** (goto 0x80038abc)
+- Delay slot: `sw a0, 0x18(sp)` → saves a0 (=1) to the local slot at new_sp+0x18
+
+At 0x80038abc:
+```
+80038ABC  lui a1,0x8005
+80038AC0  lw a1,0x6be8(a1)  ; = 0x80056BE8
+80038AC4  lui a0,0x8005
+80038AC8  lhu a0,0x6c00(a0) ; = 0x80056C00
+80038ACC  lhu v0,0x1a6(a1)  ; load [0x80056BE8 + 0x1A6] = [0x80056D8E]
+80038AD0  lui at,0x8005
+80038AD4  sw zero,0x6c38(at) ; = 0x80056C38 → store 0
+80038AD8  beq v0,a0,0x80038b00  # if [0x80056D8E] == [0x80056C00], skip loop
+80038ADC  _clear v1           # delay: v1 = 0
+80038AE0  addiu v1,v1,0x1     # v1 = 1
+80038AE4  sltiu v0,v1,0xf01   # v0 = (v1 < 0xF01) unsigned
+80038AE8  beq v0,zero,0x80038ca0  # if v1 >= 0xF01, exit
+80038AEC  _li v0,-0x2         # delay: v0 = -2 (0xFFFFFFFE)
+80038AF0  lhu v0,0x1a6(a1)    # v0 = [0x80056D8E]
+80038AF4  nop
+80038AF8  bne v0,a0,0x80038ae4  # if [0x80056D8E] != [0x80056C00], loop
+80038AFC  _addiu v1,v1,0x1    # delay: v1++
+```
+
+Wait, I need to be more careful with the loop. Let me re-trace:
+
+The loop at 0x80038AE0:
+- Entry: v1 = 0 (from delay slot of beq at 80038AD8)
+- 80038AE0: v1 = v1 + 1 → v1 = 1
+- 80038AE4: v0 = (v1 < 0xF01) unsigned → (1 < 3841) = 1
+- 80038AE8: beq v0,zero → v0=1, not zero, so don't branch
+- 80038AEC: (delay slot) v0 = -2
+- 80038AF0: v0 = [0x80056D8E] (lhu)
+- 80038AF4: nop
+- 80038AF8: bne v0,a0 → if [0x80056D8E] != a0, branch to 80038AE4
+- 80038AFC: (delay) v1 = v1 + 1
+
+Wait, this is confusing. Let me re-read the loop structure.
+
+Actually, I think the loop is:
+```
+80038AD8  beq v0,a0,0x80038b00   # if equal, skip loop
+80038ADC  _clear v1              # v1 = 0 (loop counter init)
+80038AE0  addiu v1,v1,0x1        # v1++
+80038AE4  sltiu v0,v1,0xf01      # v0 = (v1 < 0xF01) unsigned
+80038AE8  beq v0,zero,0x80038ca0 # if v1 >= 0xF01, exit (return -2)
+80038AEC  _li v0,-0x2            # delay: set return value to -2
+80038AF0  lhu v0,0x1a6(a1)       # v0 = [0x80056D8E]
+80038AF4  nop
+80038AF8  bne v0,a0,0x80038ae4   # if [0x80056D8E] != a0, loop back
+80038AFC  _addiu v1,v1,0x1       # delay: v1++ (but this is in the delay slot of bne)
+```
+
+Hmm wait, the delay slot of the bne at 80038AF8 is 80038AFC. If the bne is taken (loop continues), the delay slot still executes: v1++. But then we jump to 80038AE4, which does sltiu v0,v1,0xf01. So v1 has been incremented twice? Once at 80038AE0 and once at 80038AFC?
+
+Let me trace more carefully:
+
+Iteration 1:
+- v1 = 0 (from 80038ADC)
+- 80038AE0: v1 = 0 + 1 = 1
+- 80038AE4: v0 = (1 < 0xF01) = 1
+- 80038AE8: beq 1,0 → not taken
+- 80038AEC: v0 = -2 (delay slot)
+- 80038AF0: v0 = [0x80056D8E]
+- 80038AF4: nop
+- 80038AF8: bne v0,a0 → if not equal, branch to 80038AE4
+- 80038AFC: v1 = v1 + 1 = 2 (delay slot, always executes)
+
+If bne taken (loop):
+- 80038AE4: v0 = (2 < 0xF01) = 1
+- 80038AE8: beq 1,0 → not taken
+- 80038AEC: v0 = -2
+- 80038AF0: v0 = [0x80056D8E]
+- 80038AF4: nop
+- 80038AF8: bne v0,a0 → if not equal, branch to 80038AE4
+- 80038AFC: v1 = v1 + 1 = 3
+
+So the counter goes: 1, 2, 3, ... up to 0xF01.
+When v1 = 0xF01: sltiu v0, 0xF01, 0xF01 → 0 (not less than)
+- 80038AE8: beq 0, 0 → taken! Jump to 0x80038ca0
+- 80038AEC: v0 = -2 (delay slot)
+
+So the loop iterates with v1 = 1, 2, ..., 0xF00 (3840 iterations), and if it never matches, it exits with v0 = -2.
+
+Actually wait, let me recount. The exit happens when v1 >= 0xF01. v1 starts at 1 (after first increment). The check is `sltiu v0, v1, 0xF01` which is true when v1 < 0xF01. So:
+- v1 = 1: 1 < 3841 → continue
+- v1 = 2: 2 < 3841 → continue
+- ...
+- v1 = 0xF00: 3840 < 3841 → continue
+- v1 = 0xF01: 3841 < 3841 → FALSE → exit
+
+So it checks 3841 times (v1 = 1 through 0xF01). But the check at v1=0xF01 causes exit. So the actual loop body executes 3840 times (v1=1 to v1=0xF00).
+
+Hmm wait, let me re-trace. After the delay slot of the bne, v1 is incremented. Then we go back to 80038AE4 (not 80038AE0). So:
+
+Path through the loop:
+- First entry: v1=0 → 80038AE0: v1=1 → 80038AE4: check → 80038AF0: load → 80038AF8: bne → 80038AFC: v1=2
+- If bne taken: 80038AE4: check (v1=2) → 80038AF0: load → 80038AF8: bne → 80038AFC: v1=3
+- ...
+- At some point v1=0xF01: 80038AE4: sltiu(0xF01, 0xF01)=0 → 80038AE8: beq 0,0 → taken → exit at 80038ca0 with v0=-2 (from delay slot at 80038AEC)
+
+So the loop body (the load and compare) executes for v1 = 1, 2, ..., 0xF00. That's 0xF00 = 3840 iterations.
+
+If the bne is NOT taken (values match), we fall through to 80038B00.
+
+**At 0x80038B00 (after loop or if initially equal):**
+```
+80038B00  lui v1,0x8005
+80038B04  lw v1,0x6be8(v1)  ; = 0x80056BE8
+80038B08  nop
+80038B0C  lhu v0,0x1aa(v1)  ; load [0x80056BE8 + 0x1AA] = [0x80056D92]
+80038B10  nop
+80038B14  andi v0,v0,0xffcf  # clear bit 0x20
+80038B18  ori v0,v0,0x20    # set bit 0x20
+80038B1C  sh v0,0x1aa(v1)   ; store to [0x80056D92]
+80038B20  j 0x80038ca0
+80038B24  _clear v0          # v0 = 0 (return value)
+```
+
+So for a0==1: store 0 to 0x80056C38, wait for [0x80056D8E] to equal [0x80056C00], then set bit 0x20 in [0x80056D92], return 0.
+
+**Branch 2: a0 < 2 (but not 1, so a0 == 0)**
+
+```
+80038A5C  slti v0,a0,0x2     # v0 = (a0 < 2) signed
+80038A60  beq v0,zero,0x80038a78  # if a0 >= 2, goto 0x80038a78
+80038A64  _li v0,0x2         # delay: v0 = 2
+80038A68  beq a0,zero,0x80038b28  # if a0 == 0, goto 0x80038b28
+80038A6C  _clear v0          # delay: v0 = 0
+80038A70  j 0x80038ca0       # else (a0 is negative?), return 0
+80038A74  _nop
+```
+
+So if a0 < 2 and a0 != 1 (we already handled a0==1), then:
+- If a0 == 0: goto 0x80038b28
+- If a0 < 0 (negative): return 0
+
+**At 0x80038B28 (a0 == 0):**
+```
+80038B28  lui a1,0x8005
+80038B2C  lw a1,0x6be8(a1)  ; = 0x80056BE8
+80038B30  lui a0,0x8005
+80038B34  lhu a0,0x6c00(a0) ; = 0x80056C00
+80038B38  lhu v0,0x1a6(a1)  ; [0x80056D8E]
+80038B3C  lui at,0x8005
+80038B40  sw a2,0x6c38(at)  ; = 0x80056C38 → store a2 (=1)
+80038B44  beq v0,a0,0x80038b6c  # if [0x80056D8E] == [0x80056C00], skip loop
+80038B48  _clear v1
+80038B4C  addiu v1,v1,0x1
+80038B50  sltiu v0,v1,0xf01
+80038B54  beq v0,zero,0x80038ca0
+80038B58  _li v0,-0x2
+80038B5C  lhu v0,0x1a6(a1)
+80038B60  nop
+80038B64  bne v0,a0,0x80038b50
+80038B68  _addiu v1,v1,0x1
+80038B6C  lui v1,0x8005
+80038B70  lw v1,0x6be8(v1)  ; = 0x80056BE8
+80038B74  nop
+80038B78  lhu v0,0x1aa(v1)  ; [0x80056D92]
+80038B7C  nop
+80038B80  ori v0,v0,0x30    # set bits 0x20 and 0x10
+80038B84  sh v0,0x1aa(v1)   ; store [0x80056D92]
+80038B88  j 0x80038ca0
+80038B8C  _clear v0
+```
+
+So for a0==0: store 1 to 0x80056C38, wait for [0x80056D8E] to equal [0x80056C00], then set bits 0x30 in [0x80056D92], return 0.
+
+**Branch 3: a0 == 2**
+
+Going back to:
+```
+80038A5C  slti v0,a0,0x2     # a0 < 2?
+80038A60  beq v0,zero,0x80038a78  # if a0 >= 2, goto 0x80038a78
+```
+
+At 0x80038a78:
+```
+80038A78  beq a0,v0,0x80038a90  # v0 was set to 2 in delay slot at 80038A64
+80038A7C  _li v0,0x3           # delay: v0 = 3
+80038A80  beq a0,v0,0x80038b90  # if a0 == 3, goto 0x80038b90
+80038A84  _clear v0            # delay: v0 = 0
+80038A88  j 0x80038ca0         # else return 0
+80038A8C  _nop
+```
+
+So if a0 == 2: goto 0x80038a90
+If a0 == 3: goto 0x80038b90
+Otherwise: return 0
+
+**At 0x80038A90 (a0 == 2):**
+```
+80038A90  lw a0,0x1c(sp)     ; load from new_sp + 0x1C = saved a1 (second arg)
+80038A94  lui v0,0x8005
+80038A98  lw v0,0x6c10(v0)  ; = 0x80056C10
+80038A9C  lui v1,0x8005
+80038AA0  lw v1,0x6be8(v1)  ; = 0x80056BE8
+80038AA4  srlv v0,a0,v0     # v0 = a1 >> [0x80056C10]
+80038AA8  lui at,0x8005
+80038AAC  sh v0,0x6c00(at)  ; = 0x80056C00 → store (short)
+80038AB0  sh v0,0x1a6(v1)   ; store to [0x80056BE8 + 0x1A6] = [0x80056D8E]
+80038AB4  j 0x80038ca0
+80038AB8  _clear v0          # v0 = 0
+```
+
+So for a0==2: 
+- Load a1 (second arg)
+- Load shift amount from [0x80056C10]
+- Compute a1 >> [0x80056C10]
+- Store result as short to [0x80056C00] and [0x80056D8E]
+- Return 0
+
+**At 0x80038B90 (a0 == 3):**
+```
+80038B90  lui v0,0x8005
+80038B94  lw v0,0x6c38(v0)  ; = 0x80056C38
+80038B98  nop
+80038B9C  bne v0,a2,0x80038ba8  # if [0x80056C38] != 1, goto 0x80038ba8
+80038BA0  _li a0,0x20         # delay: a0 = 0x20
+80038BA4  li a0,0x30          # a0 = 0x30
+80038BA8  lui a1,0x8005
+80038BAC  lw a1,0x6be8(a1)  ; = 0x80056BE8
+80038BB0  clear v1            # v1 = 0
+80038BB4  lhu v0,0x1aa(a1)   ; [0x80056D92]
+80038BB8  andi a0,a0,0xffff   # a0 = a0 & 0xFFFF (keep as 16-bit)
+80038BBC  andi v0,v0,0x30     # v0 = [0x80056D92] & 0x30
+80038BC0  beq v0,a0,0x80038be8  # if ([0x80056D92] & 0x30) == a0, skip loop
+80038BC4  _addiu v1,v1,0x1    # delay: v1 = 1
+```
+
+Wait, let me re-trace the loop here:
+
+```
+80038BC0  beq v0,a0,0x80038be8
+80038BC4  _addiu v1,v1,0x1     # v1 = 0+1 = 1 (first iteration)
+80038BC8  sltiu v0,v1,0xf01    # v0 = (v1 < 0xF01)
+80038BCC  beq v0,zero,0x80038ca0  # if v1 >= 0xF01, exit with v0=-2
+80038BD0  _li v0,-0x2           # delay: v0 = -2
+80038BD4  lhu v0,0x1aa(a1)      # v0 = [0x80056D92]
+80038BD8  nop
+80038BDC  andi v0,v0,0x30       # v0 = [0x80056D92] & 0x30
+80038BE0  bne v0,a0,0x80038bc8  # if != a0, loop
+80038BE4  _addiu v1,v1,0x1      # delay: v1++
+```
+
+Same loop pattern: v1 goes 1, 2, ..., 0xF00, then exits at 0xF01 with return -2.
+
+**At 0x80038BE8 (after loop or if initially matched):**
+```
+80038BE8  lui v1,0x8005
+80038BEC  lw v1,0x6c38(v1)  ; = 0x80056C38
+80038BF0  li v0,0x1
+80038BF4  bne v1,v0,0x80038c0c  # if [0x80056C38] != 1, goto 0x80038c0c
+80038BF8  _nop
+80038BFC  jal 0x80038f3c       # call FUN_80038F3C
+80038C00  _addiu s0,s0,0x4     # delay: s0 += 4
+80038C04  j 0x80038c18         # goto 0x80038c18
+80038C08  _lui a2,0x100        # delay: a2 = 0x1000000
+80038C0C  jal 0x80038f14       # call FUN_80038F14
+80038C10  _addiu s0,s0,0x4     # delay: s0 += 4
+80038C14  lui a2,0x100         # a2 = 0x1000000
+80038C18  lw a0,-0x4(s0)       # a0 = [s0-4]
+```
+
+Wait, s0 was incremented by 4 in the delay slot. Originally s0 pointed to saved a1 (at new_sp+0x1C). After s0 += 4, s0 = new_sp + 0x20 = saved a2 (third arg).
+
+So `lw a0, -0x4(s0)` = load from new_sp + 0x1C = saved a1 (second arg)
+And `lw a0, 0x0(s0)` = load from new_sp + 0x20 = saved a2 (third arg)
+
+Wait, let me re-check. s0 was set to new_sp + 0x1C. After `addiu s0, s0, 0x4`, s0 = new_sp + 0x20.
+
+- `lw a0, -0x4(s0)` = [new_sp + 0x1C] = saved a1 (second argument)
+- `lw a0, 0x0(s0)` = [new_sp + 0x20] = saved a2 (third argument)
+
+Continuing:
+```
+80038C18  lw a0,-0x4(s0)       # a0 = saved a1 (2nd arg)
+80038C1C  lui at,0x8005
+80038C20  sw a0,0x6c3c(at)     ; = 0x80056C3C → store a1
+80038C24  lw a0,0x0(s0)        # a0 = saved a2 (3rd arg)
+80038C28  lui a1,0x8005
+80038C2C  lw a1,0x6bec(a1)     ; = 0x80056BEC
+80038C30  srl v1,a0,0x6        # v1 = a2 >> 6
+80038C34  andi v0,a0,0x3f      # v0 = a2 & 0x3F
+80038C38  sltu v0,zero,v0      # v0 = (0 < (a2 & 0x3F)) = ((a2 & 0x3F) != 0)
+80038C3C  lui a0,0x8005
+80038C40  lw a0,0x6c3c(a0)     ; = 0x80056C3C → load a1 (just stored)
+80038C44  addu v1,v1,v0        # v1 = (a2 >> 6) + ((a2 & 0x3F) != 0)
+80038C48  lui at,0x8005
+80038C4C  sw v1,0x6c40(at)     ; = 0x80056C40 → store v1
+80038C50  sw a0,0x0(a1)        ; store a1 to [0x80056BEC]
+80038C54  lui v0,0x8005
+80038C58  lw v0,0x6c40(v0)     ; = 0x80056C40 → load v1 (just stored)
+80038C5C  lui v1,0x8005
+80038C60  lw v1,0x6bf0(v1)     ; = 0x80056BF0
+80038C64  sll v0,v0,0x10       # v0 = v1 << 16
+80038C68  ori v0,v0,0x10       # v0 = (v1 << 16) | 0x10
+80038C6C  sw v0,0x0(v1)        ; store to [0x80056BF0]
+80038C70  lui v1,0x8005
+80038C74  lw v1,0x6c38(v1)     ; = 0x80056C38
+80038C78  li v0,0x1
+80038C7C  bne v1,v0,0x80038c8c  # if [0x80056C38] != 1, goto 0x80038c8c
+80038C80  _ori a2,a2,0x201     # delay: a2 |= 0x201
+80038C84  lui a2,0x100         # a2 = 0x1000000
+80038C88  ori a2,a2,0x200      # a2 = 0x1000200
+80038C8C  lui v0,0x8005
+80038C90  lw v0,0x6bf4(v0)     ; = 0x80056BF4
+80038C94  nop
+80038C98  sw a2,0x0(v0)        ; store a2 to [0x80056BF4]
+80038C9C  clear v0             # v0 = 0
+```
+
+So for a0==3:
+- a0 (local) = 0x20 or 0x30 depending on [0x80056C38]
+- Wait for [0x80056D92] & 0x30 to equal a0
+- If [0x80056C38] == 1: call FUN_80038F3C, else call FUN_80038F14
+- Store a1 (2nd arg) to [0x80056C3C] and [0x80056BEC]
+- Compute (a2 >> 6) + ((a2 & 0x3F) != 0), store to [0x80056C40]
+- Store ([0x80056C40] << 16) | 0x10 to [0x80056BF0]
+- If [0x80056C38] == 1: a2 = 0x1000200, else a2 = 0x1000201
+- Store a2 to [0x80056BF4]
+- Return 0
+
+Now let me check the `a2` value at the point of the bne at 80038C7C.
+
+Looking at the path:
+- If [0x80056C38] == 1: jal 0x80038f3c, then s0 += 4, then j 0x80038c18 (delay: a2 = 0x1000000)
+- If [0x80056C38] != 1: jal 0x80038f14, then s0 += 4, then a2 = 0x1000000
+
+In both cases, a2 = 0x1000000 when we reach 0x80038C18.
+
+Then at 0x80038C7C:
+- If [0x80056C38] == 1: delay slot sets a2 |= 0x201 → a2 = 0x1000201, then a2 = 0x1000000 (lui), then a2 |= 0x200 → a2 = 0x1000200
+- If [0x80056C38] != 1: goto 0x80038c8c, a2 remains 0x1000000
+
+Wait, that's wrong. Let me re-trace:
+
+```
+80038C7C  bne v1,v0,0x80038c8c  # if [0x80056C38] != 1, goto 0x80038c8c
+80038C80  _ori a2,a2,0x201     # delay: a2 = 0x1000000 | 0x201 = 0x1000201
+80038C84  lui a2,0x100         # a2 = 0x1000000
+80038C88  ori a2,a2,0x200      # a2 = 0x1000200
+```
+
+If bne NOT taken ([0x80056C38] == 1):
+- Delay: a2 = 0x1000201
+- 80038C84: a2 = 0x1000000
+- 80038C88: a2 = 0x1000200
+- Fall through to 0x80038C8C
+
+If bne taken ([0x80056C38] != 1):
+- Delay: a2 = 0x1000201
+- Jump to 0x80038C8C
+- a2 = 0x1000201
+
+So:
+- [0x80056C38] == 1: a2 = 0x1000200
+- [0x80056C38] != 1: a2 = 0x1000201
+
+Then store a2 to [0x80056BF4].
+
+Now let me also check the `lw a0, 0x1c(sp)` at 80038A90. This is new_sp + 0x1C = saved a1 (second argument). Yes, confirmed.
+
+And at 80038B40: `sw a2, 0x6c38(at)` where a2 was set to 1 at 80038A4C. So it stores 1 to 0x80056C38.
+
+Let me now also verify the address calculations:
+- 0x80056BE8 + 0x1A6 = 0x80056D8E ✓
+- 0x80056BE8 + 0x1AA = 0x80056D92 ✓
+- 0x80056BE8 + 0x1A6 = 0x80056D8E ✓
+
+Now let me think about what this function does overall. It looks like a GPU/display control function. The addresses 0x80056BE8-0x80056C40 seem to be a structure related to display/GPU state.
+
+Looking at the operations:
+- 0x80056C38: a mode/state flag (0 or 1)
+- 0x80056C00: a target value (16-bit)
+- 0x80056D8E (0x80056BE8+0x1A6): current value being compared to target
+- 0x80056D92 (0x80056BE8+0x1AA): a flags register (bits 0x10, 0x20, 0x30)
+- 0x80056C10: a shift amount
+- 0x80056C3C: a parameter (stored from arg2)
+- 0x80056C40: a computed value (arg2>>6 + carry)
+- 0x80056BEC: same value as 0x80056C3C
+- 0x80056BF0: (value << 16) | 0x10
+- 0x80056BF4: a control word (0x1000200 or 0x1000201)
+
+The function takes a command (0-3) and parameters:
+- Command 0: Set mode to 1, wait for transition, set flags 0x30
+- Command 1: Set mode to 0, wait for transition, set flag 0x20
+- Command 2: Shift a value and store it (set a parameter)
+- Command 3: Wait for flag state, call a helper, compute and store display parameters
+
+This looks like it could be a scanline/VBlank control function, or a display mode switching function. The 0x30 bits in the flags register, the waiting for a value to change (VBlank sync?), and the display parameters suggest this is related to GPU display control.
+
+Actually, looking more carefully:
+- The function waits for [0x80056D8E] to equal [0x80056C00] - this looks like waiting for a VBlank or scanline counter to reach a target
+- The bits 0x10 and 0x20 in [0x80056D92] could be display flags
+- The value (arg2>>6) + carry stored to 0x80056C40, then (val<<16)|0x10 to 0x80056BF0 - this looks like a display resolution/position parameter
+
+Given the context of Bust a Groove 2, this is likely a display/scanline effect function used for screen transitions or visual effects.
+
+Let me also check: the function at 0x80038F14 and 0x80038F3C are called with no explicit arguments (a0, a1 might be set from previous operations, but they're clobbered by the jal). Actually, looking at the code:
+
+Before jal 0x80038f3c (at 80038BFC):
+- a0 was set to 0x20 or 0x30 (the target flag value)
+- a1 = 0x80056BE8 (base pointer)
+- v1 = 0 (loop counter)
+
+Before jal 0x80038f14 (at 80038C0C):
+- Same registers
+
+So the called functions likely use a0 and a1 as arguments. But I can't confirm what they do without seeing their code.
+
+Let me now write the C pseudocode.
+
+Actually, wait. Let me re-examine the loop at 80038BC0 more carefully:
+
+```
+80038BC0  beq v0,a0,0x80038be8   # if ([0x80056D92] & 0x30) == target, skip
+80038BC4  _addiu v1,v1,0x1       # delay: v1 = 1
+80038BC8  sltiu v0,v1,0xf01      # v0 = (v1 < 0xF01)
+80038BCC  beq v0,zero,0x80038ca0 # if v1 >= 0xF01, exit
+80038BD0  _li v0,-0x2            # delay: v0 = -2
+80038BD4  lhu v0,0x1aa(a1)       # v0 = [0x80056D92]
+80038BD8  nop
+80038BDC  andi v0,v0,0x30        # v0 = [0x80056D92] & 0x30
+80038BE0  bne v0,a0,0x80038bc8   # if != target, loop
+80038BE4  _addiu v1,v1,0x1       # delay: v1++
+```
+
+Loop trace:
+- v1 = 0 (from 80038BB0)
+- First entry to loop body: v1 = 1 (from delay at 80038BC4)
+- Check: 1 < 0xF01 → continue
+- Load, compare, if not match: bne to 80038BC8
+- Delay: v1 = 2
+- Check: 2 < 0xF01 → continue
+- ...
+- v1 = 0xF00: check 0xF00 < 0xF01 → continue
+- Load, compare, if not match: bne to 80038BC8
+- Delay: v1 = 0xF01
+- Check: 0xF01 < 0xF01 → FALSE → exit with v0 = -2
+
+So the loop body executes 0xF00 = 3840 times.
+
+Now let me write the final C code.
+
+Let me also double-check: at 80038A54, `beq a0,a2,0x80038abc` where a2=1. The delay slot is `sw a0,0x18(sp)`. 
+
+new_sp + 0x18 = original_sp + 0x00. So this is writing a0 back to where it was originally saved. This is redundant (a0 hasn't changed) but it's in the delay slot. It doesn't affect logic.
+
+Actually wait - is it possible that a0 was modified? No, between the initial save and this point, a0 hasn't been modified. So this is just a redundant store in the delay slot.
+
+Let me now write the complete C pseudocode.
+
+One more thing to check: the `lw a0, 0x1c(sp)` at 80038A90. 
+
+new_sp + 0x1C = original_sp + 0x04 = saved a1. Yes, this loads the second argument.
+
+And in the a0==3 path, after the jal calls:
+- s0 is incremented by 4 (in delay slot)
+- s0 was originally new_sp + 0x1C
+- After increment: new_sp + 0x20 = original_sp + 0x08 = saved a2
+
+So:
+- `lw a0, -0x4(s0)` = [new_sp + 0x1C] = saved a1 (2nd arg)
+- `lw a0, 0x0(s0)` = [new_sp + 0x20] = saved a2 (3rd arg)
+
+This confirms my earlier analysis.
+
+Now let me also note: the function has 4 arguments (a0-a3), but only a0, a1, and a2 are used. a3 is saved but never loaded.
+
+Let me write the final answer now.

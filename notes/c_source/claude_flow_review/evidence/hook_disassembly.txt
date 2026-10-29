@@ -1,0 +1,396 @@
+## Main Executable: overlay state table 8004F778 (dispatcher 8001E914..8001E99C jalr, v0 discarded)
+state  0  8004F778: 8001EBE8
+state  1  8004F77C: 80024B18
+state  2  8004F780: 8008F858
+state  3  8004F784: 8002ED98
+state  4  8004F788: 800924A8
+state  5  8004F78C: 800924F0
+state  6  8004F790: 800987F8
+state  7  8004F794: 8002ED8C
+state  8  8004F798: 800987F8
+state  9  8004F79C: 80098A5C
+state 10  8004F7A0: 8001E7B4
+state 11  8004F7A4: 8001E70C
+state 12  8004F7A8: 8002D8B0
+state 13  8004F7AC: 8008F9B0
+state 14  8004F7B0: 80018920
+state 15  8004F7B4: 80096E04
+state 16  8004F7B8: 8008F76C
+state 17  8004F7BC: 8008F9B0
+
+## Main Executable dispatcher
+8001e914:	3c028005 	lui	v0,0x8005
+8001e918:	245ef778 	addiu	s8,v0,-2184    ; 0x8004F778 
+8001e91c:	3c038006 	lui	v1,0x8006
+8001e920:	2471e7d0 	addiu	s1,v1,-6192    ; 0x8005E7D0 
+8001e924:	3c028006 	lui	v0,0x8006
+8001e928:	2454e698 	addiu	s4,v0,-6504    ; 0x8005E698 
+8001e92c:	3c028006 	lui	v0,0x8006
+8001e930:	3c038006 	lui	v1,0x8006
+8001e934:	ac40e7b8 	sw	zero,-6216(v0)    ; 0x8005E7B8 
+8001e938:	3c028006 	lui	v0,0x8006
+8001e93c:	ac80e7c8 	sw	zero,-6200(a0)
+8001e940:	aca0e7b4 	sw	zero,-6220(a1)
+8001e944:	ac60e7bc 	sw	zero,-6212(v1)    ; 0x8005E7BC 
+8001e948:	ac40e7c0 	sw	zero,-6208(v0)    ; 0x8005E7C0 
+8001e94c:	3c048006 	lui	a0,0x8006
+8001e950:	8e62e7c8 	lw	v0,-6200(s3)
+8001e954:	8c83e6a0 	lw	v1,-6496(a0)    ; 0x8005E6A0 
+8001e958:	24420001 	addiu	v0,v0,1
+8001e95c:	30420001 	andi	v0,v0,0x1
+8001e960:	10600020 	beqz	v1,0x8001e9e4
+8001e964:	ae62e7c8 	sw	v0,-6200(s3)
+8001e968:	3c058006 	lui	a1,0x8006
+8001e96c:	0c008a50 	jal	0x80022940    ; ?
+8001e970:	24a4fd60 	addiu	a0,a1,-672
+8001e974:	0c0089fb 	jal	0x800227ec    ; Timer_Get32
+8001e978:	00000000 	nop
+8001e97c:	3c068006 	lui	a2,0x8006
+8001e980:	8cc3e7b4 	lw	v1,-6220(a2)    ; 0x8005E7B4 g_GlobalState
+8001e984:	00000000 	nop
+8001e988:	00031880 	sll	v1,v1,0x2
+8001e98c:	007e1821 	addu	v1,v1,s8
+8001e990:	8c640000 	lw	a0,0(v1)
+8001e994:	00000000 	nop
+8001e998:	0080f809 	jalr	a0
+8001e99c:	ae42e690 	sw	v0,-6512(s2)
+
+## Main Executable CE hooks 8002D8B0..8002D9DC, 8002DA6C..8002DAB8
+            <CE_SelectType_Practice>
+8002d8b0:	3c088003 	lui	t0,0x8003
+8002d8b4:	9108ed48 	lbu	t0,-4792(t0)    ; 0x8002ED48 g_CE_DebugRouteFlag
+8002d8b8:	24090002 	li	t1,2
+8002d8bc:	15090004 	bne	t0,t1,0x8002d8d0
+8002d8c0:	00000000 	nop
+8002d8c4:	3c088006 	lui	t0,0x8006
+8002d8c8:	24090003 	li	t1,3
+8002d8cc:	a509e6a4 	sh	t1,-6492(t0)    ; 0x8005E6A4 g_GameType
+8002d8d0:	08023ddb 	j	0x8008f76c    ; CharacterSelect_Init
+8002d8d4:	00000000 	nop
+            <CE_DebugPractice_Finish>
+8002d8d8:	3c088003 	lui	t0,0x8003
+8002d8dc:	9109ed48 	lbu	t1,-4792(t0)    ; 0x8002ED48 g_CE_DebugRouteFlag
+8002d8e0:	240a0002 	li	t2,2
+8002d8e4:	152a0015 	bne	t1,t2,0x8002d93c
+8002d8e8:	00000000 	nop
+8002d8ec:	a100ed48 	sb	zero,-4792(t0)    ; 0x8002ED48 g_CE_DebugRouteFlag
+8002d8f0:	3c0a8006 	lui	t2,0x8006
+8002d8f4:	910bed49 	lbu	t3,-4791(t0)    ; 0x8002ED49 
+8002d8f8:	240c000d 	li	t4,13
+8002d8fc:	316b007f 	andi	t3,t3,0x7f
+8002d900:	156c0004 	bne	t3,t4,0x8002d914
+8002d904:	00000000 	nop
+8002d908:	240b0013 	li	t3,19
+8002d90c:	00000000 	nop
+8002d910:	00000000 	nop
+8002d914:	3c088005 	lui	t0,0x8005
+8002d918:	a10b26ac 	sb	t3,9900(t0)    ; 0x800526AC g_RouteTable
+8002d91c:	a10b26bd 	sb	t3,9917(t0)    ; 0x800526BD 
+8002d920:	a10b26ce 	sb	t3,9934(t0)    ; 0x800526CE 
+8002d924:	a10b26df 	sb	t3,9951(t0)    ; 0x800526DF 
+8002d928:	a140fc7c 	sb	zero,-900(t2)    ; 0x8005FC7C g_RouteNode
+8002d92c:	a140fb71 	sb	zero,-1167(t2)    ; 0x8005FB71 g_ChallengerFlag
+8002d930:	24080001 	li	t0,1
+8002d934:	a548e6a4 	sh	t0,-6492(t2)    ; 0x8005E6A4 g_GameType
+8002d938:	2402000e 	li	v0,14
+8002d93c:	080242ff 	j	0x80090bfc    ; ?
+8002d940:	00000000 	nop
+            <CE_SelectedStage>
+8002d944:	3c088003 	lui	t0,0x8003
+8002d948:	9108ed49 	lbu	t0,-4791(t0)    ; 0x8002ED49 
+8002d94c:	9065fb56 	lbu	a1,-1194(v1)
+8002d950:	31090080 	andi	t1,t0,0x80
+8002d954:	11200006 	beqz	t1,0x8002d970
+8002d958:	3108007f 	andi	t0,t0,0x7f
+8002d95c:	2409000d 	li	t1,13
+8002d960:	15090002 	bne	t0,t1,0x8002d96c
+8002d964:	00000000 	nop
+8002d968:	00004021 	move	t0,zero
+8002d96c:	01002821 	move	a1,t0
+8002d970:	03e00008 	jr	ra
+8002d974:	00000000 	nop
+8002d978:	3c088009 	lui	t0,0x8009
+8002d97c:	9109a308 	lbu	t1,-23800(t0)    ; 0x8008A308 
+8002d980:	910aa319 	lbu	t2,-23783(t0)    ; 0x8008A319 
+8002d984:	3c0c8003 	lui	t4,0x8003
+8002d988:	918ced49 	lbu	t4,-4791(t4)    ; 0x8002ED49 
+8002d98c:	314a00df 	andi	t2,t2,0xdf
+8002d990:	318d0080 	andi	t5,t4,0x80
+8002d994:	11a00005 	beqz	t5,0x8002d9ac
+8002d998:	318c007f 	andi	t4,t4,0x7f
+8002d99c:	240d000d 	li	t5,13
+8002d9a0:	158d0002 	bne	t4,t5,0x8002d9ac
+8002d9a4:	00005021 	move	t2,zero
+8002d9a8:	240a0040 	li	t2,64
+8002d9ac:	08006209 	j	0x80018824    ; ?
+8002d9b0:	00000000 	nop
+            <CE_LoadStagePickerThenMusic>
+8002d9b4:	27bdffe8 	addiu	sp,sp,-24
+8002d9b8:	afbf0010 	sw	ra,16(sp)
+8002d9bc:	2404002b 	li	a0,43
+8002d9c0:	3c05800b 	lui	a1,0x800b
+8002d9c4:	24a58000 	addiu	a1,a1,-32768    ; 0x800A8000 CE_Picker_StagePreview
+8002d9c8:	0c007db0 	jal	0x8001f6c0    ; Archive_LoadEntry
+8002d9cc:	00000000 	nop
+8002d9d0:	8fbf0010 	lw	ra,16(sp)
+8002d9d4:	08024a4a 	j	0x80092928    ; SelectMusic_Start
+8002d9d8:	27bd0018 	addiu	sp,sp,24
+            <Frida_Select_PreserveCostume>
+8002da6c:	3c088006 	lui	t0,0x8006
+8002da70:	8d09fb90 	lw	t1,-1136(t0)    ; 0x8005FB90 g_PlayerCharacter
+8002da74:	240a0012 	li	t2,18
+8002da78:	152a0005 	bne	t1,t2,0x8002da90
+8002da7c:	910bfb58 	lbu	t3,-1192(t0)    ; 0x8005FB58 g_PlayerCostume
+8002da80:	ad00fb90 	sw	zero,-1136(t0)    ; 0x8005FB90 g_PlayerCharacter
+8002da84:	316b0001 	andi	t3,t3,0x1
+8002da88:	356b0002 	ori	t3,t3,0x2
+8002da8c:	a10bfb58 	sb	t3,-1192(t0)    ; 0x8005FB58 g_PlayerCostume
+8002da90:	8d09fb94 	lw	t1,-1132(t0)    ; 0x8005FB94 
+8002da94:	00000000 	nop
+8002da98:	152a0005 	bne	t1,t2,0x8002dab0
+8002da9c:	910bfb59 	lbu	t3,-1191(t0)    ; 0x8005FB59 
+8002daa0:	ad00fb94 	sw	zero,-1132(t0)    ; 0x8005FB94 
+8002daa4:	316b0001 	andi	t3,t3,0x1
+8002daa8:	356b0002 	ori	t3,t3,0x2
+8002daac:	a10bfb59 	sb	t3,-1191(t0)    ; 0x8005FB59 
+8002dab0:	080242cd 	j	0x80090b34    ; SelectState_BeginExit
+8002dab4:	00000000 	nop
+
+## Character Select tail 80096E00..80096E70
+80096e00:	0800b69b 	j	0x8002da6c    ; Frida_Select_PreserveCostume
+80096e04:	00000000 	nop
+80096e08:	240a0012 	li	t2,18
+80096e0c:	152a0003 	bne	t1,t2,0x80096e1c
+80096e10:	240b0002 	li	t3,2
+80096e14:	ad00fb90 	sw	zero,-1136(t0)
+80096e18:	a10bfb58 	sb	t3,-1192(t0)
+80096e1c:	8d09fb94 	lw	t1,-1132(t0)
+80096e20:	00000000 	nop
+80096e24:	152a0003 	bne	t1,t2,0x80096e34
+80096e28:	00000000 	nop
+80096e2c:	ad00fb94 	sw	zero,-1132(t0)
+80096e30:	a10bfb59 	sb	t3,-1191(t0)
+80096e34:	080242cd 	j	0x80090b34    ; SelectState_BeginExit
+80096e38:	00000000 	nop
+            <CE_Select_LoadRow40>
+80096e3c:	27bdffe8 	addiu	sp,sp,-24
+80096e40:	afbf0010 	sw	ra,16(sp)
+80096e44:	24040028 	li	a0,40
+80096e48:	3c058009 	lui	a1,0x8009
+80096e4c:	0c007db0 	jal	0x8001f6c0    ; Archive_LoadEntry
+80096e50:	34a58000 	ori	a1,a1,0x8000
+80096e54:	3c048009 	lui	a0,0x8009
+80096e58:	3484802c 	ori	a0,a0,0x802c    ; 0x8009802C 
+80096e5c:	0c01208d 	jal	0x80048234    ; LoadImage
+80096e60:	24850008 	addiu	a1,a0,8
+80096e64:	8fbf0010 	lw	ra,16(sp)
+80096e68:	08028800 	j	0x800a2000    ; CE_Select_LoadIconsAndDescriptors
+80096e6c:	27bd0018 	addiu	sp,sp,24
+
+## Select Extension loaders/fix-up 800A2000..800A2160 and UV thunk
+            <CE_Select_LoadIconsAndDescriptors>
+800a2000:	27bdffe8 	addiu	sp,sp,-24
+800a2004:	afbf0010 	sw	ra,16(sp)
+800a2008:	3c04800a 	lui	a0,0x800a
+800a200c:	2484320c 	addiu	a0,a0,12812    ; 0x800A320C 
+800a2010:	0c01208d 	jal	0x80048234    ; LoadImage
+800a2014:	24850008 	addiu	a1,a0,8
+800a2018:	3c088009 	lui	t0,0x8009
+800a201c:	25086160 	addiu	t0,t0,24928    ; 0x80096160 Retail_PortraitSprites
+800a2020:	3c09800a 	lui	t1,0x800a
+800a2024:	25292900 	addiu	t1,t1,10496    ; 0x800A2900 Select_PortraitSprites
+800a2028:	240a00d8 	li	t2,216
+800a202c:	8d0b0000 	lw	t3,0(t0)    ; 0x80096160 Retail_PortraitSprites
+800a2030:	25080004 	addiu	t0,t0,4    ; 0x80096164 
+800a2034:	ad2b0000 	sw	t3,0(t1)    ; 0x800A2900 Select_PortraitSprites
+800a2038:	254affff 	addiu	t2,t2,-1
+800a203c:	1540fffb 	bnez	t2,0x800a202c
+800a2040:	25290004 	addiu	t1,t1,4    ; 0x800A2904 
+800a2044:	240c0006 	li	t4,6
+800a2048:	3c08800a 	lui	t0,0x800a
+800a204c:	25082900 	addiu	t0,t0,10496    ; 0x800A2900 Select_PortraitSprites
+800a2050:	240a000c 	li	t2,12
+800a2054:	8d0b0000 	lw	t3,0(t0)    ; 0x800A2900 Select_PortraitSprites
+800a2058:	25080004 	addiu	t0,t0,4    ; 0x800A2904 
+800a205c:	ad2b0000 	sw	t3,0(t1)    ; 0x800A2904 
+800a2060:	254affff 	addiu	t2,t2,-1
+800a2064:	1540fffb 	bnez	t2,0x800a2054
+800a2068:	25290004 	addiu	t1,t1,4    ; 0x800A2908 
+800a206c:	258cffff 	addiu	t4,t4,-1
+800a2070:	1580fff5 	bnez	t4,0x800a2048
+800a2074:	00000000 	nop
+800a2078:	3c08800a 	lui	t0,0x800a
+800a207c:	25082c60 	addiu	t0,t0,11360    ; 0x800A2C60 
+800a2080:	3c09800a 	lui	t1,0x800a
+800a2084:	25298814 	addiu	t1,t1,-30700    ; 0x80098814 
+800a2088:	3c0a800a 	lui	t2,0x800a
+800a208c:	254a8a20 	addiu	t2,t2,-30176    ; 0x80098A20 
+800a2090:	ad090018 	sw	t1,24(t0)    ; 0x800A2C78 
+800a2094:	ad0a001c 	sw	t2,28(t0)    ; 0x800A2C7C 
+800a2098:	8fbf0010 	lw	ra,16(sp)
+800a209c:	0800b66d 	j	0x8002d9b4    ; CE_LoadStagePickerThenMusic
+800a20a0:	27bd0018 	addiu	sp,sp,24
+            <CE_IconGrid_InitWrapper>
+800a20a4:	3c088009 	lui	t0,0x8009
+800a20a8:	25087000 	addiu	t0,t0,28672    ; 0x80097000 g_SelectIconGroup
+800a20ac:	3c098009 	lui	t1,0x8009
+800a20b0:	252972ac 	addiu	t1,t1,29356    ; 0x800972AC 
+800a20b4:	ad000000 	sw	zero,0(t0)    ; 0x80097000 g_SelectIconGroup
+800a20b8:	25080004 	addiu	t0,t0,4    ; 0x80097004 
+800a20bc:	1509fffd 	bne	t0,t1,0x800a20b4
+800a20c0:	00000000 	nop
+800a20c4:	27bdffd8 	addiu	sp,sp,-40
+800a20c8:	8fa80038 	lw	t0,56(sp)
+800a20cc:	8fa9003c 	lw	t1,60(sp)
+800a20d0:	8faa0040 	lw	t2,64(sp)
+800a20d4:	afbf0024 	sw	ra,36(sp)
+800a20d8:	afa80010 	sw	t0,16(sp)
+800a20dc:	afa90014 	sw	t1,20(sp)
+800a20e0:	afaa0018 	sw	t2,24(sp)
+800a20e4:	0c02489d 	jal	0x80092274    ; IconGrid_Initialize
+800a20e8:	00000000 	nop
+800a20ec:	3c088009 	lui	t0,0x8009
+800a20f0:	2508700c 	addiu	t0,t0,28684    ; 0x8009700C 
+800a20f4:	24090018 	li	t1,24
+800a20f8:	240a000f 	li	t2,15
+800a20fc:	a50a0010 	sh	t2,16(t0)    ; 0x8009701C 
+800a2100:	2529ffff 	addiu	t1,t1,-1
+800a2104:	1520fffd 	bnez	t1,0x800a20fc
+800a2108:	2508001c 	addiu	t0,t0,28    ; 0x80097028 
+800a210c:	8fbf0024 	lw	ra,36(sp)
+800a2110:	24020001 	li	v0,1
+800a2114:	03e00008 	jr	ra
+800a2118:	27bd0028 	addiu	sp,sp,40
+            <CE_Select_StoreFixup_Range>
+800a211c:	3c088006 	lui	t0,0x8006
+800a2120:	8d09fb90 	lw	t1,-1136(t0)    ; 0x8005FB90 g_PlayerCharacter
+800a2124:	00000000 	nop
+800a2128:	2d2a0013 	sltiu	t2,t1,19
+800a212c:	15400003 	bnez	t2,0x800a213c
+800a2130:	00000000 	nop
+800a2134:	ad00fb90 	sw	zero,-1136(t0)    ; 0x8005FB90 g_PlayerCharacter
+800a2138:	a100fb58 	sb	zero,-1192(t0)    ; 0x8005FB58 g_PlayerCostume
+800a213c:	8d09fb94 	lw	t1,-1132(t0)    ; 0x8005FB94 
+800a2140:	00000000 	nop
+800a2144:	2d2a0013 	sltiu	t2,t1,19
+800a2148:	15400003 	bnez	t2,0x800a2158
+800a214c:	00000000 	nop
+800a2150:	ad00fb94 	sw	zero,-1132(t0)    ; 0x8005FB94 
+800a2154:	a100fb59 	sb	zero,-1191(t0)    ; 0x8005FB59 
+800a2158:	08025b80 	j	0x80096e00    ; ?
+800a215c:	00000000 	nop
+            <CE_Thunk_IconUV_Init>
+800a243c:	3c06800a 	lui	a2,0x800a
+800a2440:	24c62840 	addiu	a2,a2,10304    ; 0x800A2840 Select_Icon_UV
+800a2444:	3c028009 	lui	v0,0x8009
+800a2448:	08023e07 	j	0x8008f81c    ; ?
+800a244c:	00000000 	nop
+
+## Stage picker entry 43 (from candidate BUST2.BIN) 800A8000..800A80AC
+            <CE_Picker_StagePreview>
+800a8000:	9088001d 	lbu	t0,29(a0)
+800a8004:	2409000d 	li	t1,13
+800a8008:	11090004 	beq	t0,t1,0x800a801c
+800a800c:	00000000 	nop
+800a8010:	27bdffe0 	addiu	sp,sp,-32
+800a8014:	08024870 	j	0x800921c0    ; StagePreview_UploadRetailPath
+800a8018:	afb10014 	sw	s1,20(sp)
+800a801c:	27bdffe8 	addiu	sp,sp,-24
+800a8020:	afbf0010 	sw	ra,16(sp)
+800a8024:	3c048009 	lui	a0,0x8009
+800a8028:	24846518 	addiu	a0,a0,25880    ; 0x80096518 
+800a802c:	3c05800b 	lui	a1,0x800b
+800a8030:	24a59220 	addiu	a1,a1,-28128    ; 0x800A9220 
+800a8034:	0c01208d 	jal	0x80048234    ; LoadImage
+800a8038:	00000000 	nop
+800a803c:	3c048009 	lui	a0,0x8009
+800a8040:	24846510 	addiu	a0,a0,25872    ; 0x80096510 
+800a8044:	3c05800b 	lui	a1,0x800b
+800a8048:	24a59014 	addiu	a1,a1,-28652    ; 0x800A9014 
+800a804c:	0c0129a9 	jal	0x8004a6a4    ; LoadImage2
+800a8050:	00000000 	nop
+800a8054:	8fbf0010 	lw	ra,16(sp)
+800a8058:	24020001 	li	v0,1
+800a805c:	03e00008 	jr	ra
+800a8060:	27bd0018 	addiu	sp,sp,24
+            <CE_Picker_RandomStage>
+800a8064:	0c012d77 	jal	0x8004b5dc    ; rand
+800a8068:	00000000 	nop
+800a806c:	2408000d 	li	t0,13
+800a8070:	0048001b 	divu	zero,v0,t0
+800a8074:	00001010 	mfhi	v0
+800a8078:	2408000c 	li	t0,12
+800a807c:	14480002 	bne	v0,t0,0x800a8088
+800a8080:	00000000 	nop
+800a8084:	2402000d 	li	v0,13
+800a8088:	08024596 	j	0x80091658    ; ?
+800a808c:	00551021 	addu	v0,v0,s5
+            <CE_Picker_Finalize>
+800a8090:	3c088009 	lui	t0,0x8009
+800a8094:	91086f59 	lbu	t0,28505(t0)    ; 0x80096F59 
+800a8098:	3c098003 	lui	t1,0x8003
+800a809c:	35080080 	ori	t0,t0,0x80
+800a80a0:	a128ed49 	sb	t0,-4791(t1)    ; 0x8002ED49 
+800a80a4:	08028847 	j	0x800a211c    ; CE_Select_StoreFixup_Range
+800a80a8:	00000000 	nop
+
+## Callers of the commit chains
+800917c8:	24020001 	li	v0,1
+800917cc:	a0a2fb4c 	sb	v0,-1204(a1)
+800917d0:	0c02a024 	jal	0x800a8090    ; CE_Picker_Finalize
+800917d4:	00000000 	nop
+800917d8:	24020001 	li	v0,1
+800917dc:	8fbf0014 	lw	ra,20(sp)
+800917e0:	8fb00010 	lw	s0,16(sp)
+800917e4:	03e00008 	jr	ra
+800917e8:	27bd0018 	addiu	sp,sp,24
+8009196c:	a464fb56 	sh	a0,-1194(v1)
+80091970:	a651e6a4 	sh	s1,-6492(s2)
+80091974:	0c028847 	jal	0x800a211c    ; CE_Select_StoreFixup_Range
+80091978:	00000000 	nop
+8009197c:	24020001 	li	v0,1
+80091980:	8fbf001c 	lw	ra,28(sp)
+80091984:	8fb20018 	lw	s2,24(sp)
+80091988:	8fb10014 	lw	s1,20(sp)
+8009198c:	8fb00010 	lw	s0,16(sp)
+80091990:	03e00008 	jr	ra
+80091994:	27bd0020 	addiu	sp,sp,32
+
+## StageCursor_Input random-stage detour site
+80091620:	24546cbc 	addiu	s4,v0,27836
+80091624:	24130001 	li	s3,1
+80091628:	0802a019 	j	0x800a8064    ; CE_Picker_RandomStage
+8009162c:	00000000 	nop
+80091630:	00510018 	mult	v0,s1
+80091634:	00022fc3 	sra	a1,v0,0x1f
+80091638:	00002010 	mfhi	a0
+8009163c:	00042043 	sra	a0,a0,0x1
+80091640:	00852023 	subu	a0,a0,a1
+80091644:	00041840 	sll	v1,a0,0x1
+80091648:	00641821 	addu	v1,v1,a0
+8009164c:	00031880 	sll	v1,v1,0x2
+80091650:	00431023 	subu	v0,v0,v1
+80091654:	00551021 	addu	v0,v0,s5
+80091658:	90430000 	lbu	v1,0(v0)
+8009165c:	00000000 	nop
+80091660:	a203001d 	sb	v1,29(s0)
+80091664:	00031e00 	sll	v1,v1,0x18
+80091668:	00032603 	sra	a0,v1,0x18
+8009166c:	8e82000c 	lw	v0,12(s4)
+
+## StagePreview_Upload entry (C relocated)
+            <StagePreview_Upload>
+800921b8:	08028880 	j	0x800a2200    ; ?
+800921bc:	00000000 	nop
+            <StagePreview_UploadRetailPath>
+800921c0:	3c118009 	lui	s1,0x8009
+
+## CE_StageForRouteOpponent (result in a0; caller relies on v1 surviving)
+            <CE_StageForRouteOpponent>
+800187cc:	24010013 	li	at,19
+800187d0:	10810003 	beq	a0,at,0x800187e0
+800187d4:	00000000 	nop
+800187d8:	0800bbce 	j	0x8002ef38    ; ?
+800187dc:	00000000 	nop
+800187e0:	03e00008 	jr	ra
+800187e4:	00002021 	move	a0,zero

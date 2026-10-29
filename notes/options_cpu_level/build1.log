@@ -1,0 +1,50 @@
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+cc1.exe: warning: C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\support\..\Ghidra\Framework\Utility\lib\Utility.jar: not a directory
+MIPS integration allowlist: IconGroup_SetPosition, IconGrid_ClearCursorBits, Cursor_MarkIcon, Motion_AccelToward, Motion_EaseToward, Motion_DecayVelocity, CE_DebugSelect_Update, CE_DebugGameFlowInit, CE_EndingViewerDispatch, GameFlow_FinishMatch, CE_DebugScene_LoadStep, Portrait_Upload, CharacterCursor_Init, IconGrid_Initialize, CharacterSelect_LoadUnlocks, SelectMusic_Start, Profile_FormatText, FormatDecimal, IconGrid_DrawCursor, NameLabel_Draw, Profile_Draw, Heading_Draw, CommandModeLabel_Draw, PolyFT4_DrawRect, Tile_Draw, LineG2_Draw, Options_PopupAnimateOpen, Options_TransitionUpdate, Options_TransitionStart, Options_TransitionAtPeak, Selection_ApplyMirrorCostume, SelectState_ExitFade, StagePreview_Upload, FridaCamera_Update, FridaCamera_Angle. Other function bodies are compiled for diagnostics only, not linked into the disc.
+Compiled 10 C tables and 35 MIPS functions; 0 guarded regions. Plan: C:\Bust a Groove 2 CE\BAG2_build\generated\c_source\plan.json
+C tables and MIPS functions synced and exported. Existing Ghidra edits and analysis preserved.
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\Bust a Groove 2 CE\BAG2_build\candidate\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+relinked: 17649 words changed; image 0x4f800 bytes; new data 8005E2E0..8005F780 (5136 bytes of character tables); directory cache 8 slots
+built C:\Bust a Groove 2 CE\BAG2_build\candidate\BAG2CE_USA.bin
+manifest: C:\Bust a Groove 2 CE\BAG2_build\candidate\MANIFEST.txt
+............................................
+----------------------------------------------------------------------
+Ran 44 tests in 3.725s
+
+OK
+relinked: 17649 words changed; image 0x4f800 bytes; new data 8005E2E0..8005F780 (5136 bytes of character tables); directory cache 8 slots
+BAG1 compatibility checks passed: Frida, Hamm
+Copied and SHA256 verified: C:\Users\NinSe\OneDrive\ROMs\Bust a Groove 2 CE\BAG2CE_USA.bin
+Already current: C:\Users\NinSe\OneDrive\ROMs\Bust a Groove 2 CE\BAG2CE_USA.cue
+Local ROM copy checked. OneDrive handles cloud upload separately.
+Candidate is the latest playable build. Cold-boot it over native MCP; publication is optional.
+Latest candidate built. Cold-boot it in DuckStation and leave candidate mounted. No memory card was replaced.
+

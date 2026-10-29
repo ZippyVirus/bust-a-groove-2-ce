@@ -25,6 +25,7 @@ RECIPE = ROOT / 'tools/font_assets/bag2_display.json'
 sys.path.insert(0, str(ROOT / 'tools'))
 import bpe
 import tim2png
+from lettering_font import studio_font
 
 
 def children(data):
@@ -283,13 +284,27 @@ def make_samples(out, font):
 
 
 def make_studio(out, font):
-    data=json.loads(json.dumps(font));data['references']=[]
+    data=studio_font(json.loads(json.dumps(font)));data['references']=[]
+    from lettering_font import options_font
+    options = options_font(font)
+    data['options_metrics']=options['options_metrics']
+    data['outlines'] = {'select': data['outline'], 'options': options['outline']}
+    for char, glyph in data['glyphs'].items():
+        glyph['options_border_path'] = options['glyphs'][char]['border_path']
+    data['palettes'] = lettering_palettes()
     from bag2font_vectors import NAMES
     for label,filename in [('Options menu','options_menu.png'),('Gameplay messages','gameplay_3.png'),('Game Over','gameplay_8.png')]+[(name+' (character select)', f'select_{i:02}.png') for i,name in enumerate(NAMES)]+[(name+' (VS)',f'vs_{i:02}.png') for i,name in enumerate(NAMES)]:
         raw=(out/'references'/filename).read_bytes()
         data['references'].append({'label':label,'image':'data:image/png;base64,'+base64.b64encode(raw).decode('ascii')})
     html=(ROOT/'tools/font_assets/text_studio.html').read_text(encoding='utf-8')
     (out/'BAG2_Lettering_Studio.html').write_text(html.replace('__FONT_DATA__',json.dumps(data)),encoding='utf-8')
+
+
+def lettering_palettes():
+    """Exact retail CLUT rows, with matching index semantics for the AA ramp."""
+    entries = children((ROOT / 'extracted/USA/BUST2.BIN').read_bytes())
+    return {name: read_tim(children(entries[row])[child])[1]
+            for name, row, child in [('select', 13, 41), ('options', 11, 1)]}
 
 
 def dimensions(text):

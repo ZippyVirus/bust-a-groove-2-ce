@@ -53,6 +53,7 @@ exports/
 *.whl
 tools/duckstation*/
 tools/ghidra*/
+tools/toolchains/
 
 # Ghidra project databases
 *.gpr
@@ -64,7 +65,8 @@ notes/context_packs/
 # Python / editor clutter
 __pycache__/
 *.pyc
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 .DS_Store
 Thumbs.db
 
@@ -88,3 +90,12 @@ notes/debug_menu_research/ce_save_setup/**/*.ini
 
 # Game saves exported from memory cards
 *.mcs
+
+# User-supplied Frida character-select artwork used by the reproducible build.
+!tools/assets/frida/select_art.png
+
+# User-supplied CE submenu heading textures used by the reproducible build.
+!tools/assets/options/*.tim
+
+# User-supplied Hamm selector lettering.
+!tools/assets/hamm/select_name.tim

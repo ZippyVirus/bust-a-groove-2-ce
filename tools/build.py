@@ -33,7 +33,7 @@ Patch file format (patches/<name>.patch):
 For the main executable (a PS-X EXE), plain addresses are RAM addresses; the tool converts them
 using the EXE header (file offset = address - load address + 0x800).
 """
-import argparse, hashlib, os, re, shutil, struct, subprocess, sys, xml.etree.ElementTree as ET
+import argparse, hashlib, json, os, re, shutil, struct, subprocess, sys, xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
@@ -204,10 +204,44 @@ def main():
         copies['BUST2.BIN'] = title_output
         print('  added Community Edition title artwork (original logo colors preserved)')
 
+    if region == 'USA' and not a.no_patches:
+        from build_options_menus import build as add_options_menus
+        menu_output = copies['BUST2.BIN']
+        with open(menu_output, 'rb') as stream:
+            menu_data = add_options_menus(stream.read())
+        with open(menu_output, 'wb') as stream:
+            stream.write(menu_data)
+        print('  added CE submenu code and supplied TIM headings')
+
     from ce_ghidra import apply_edits
     ghidra_digest = None if a.no_patches else apply_edits(region, copies, a.out)
     if ghidra_digest:
         print('  applied exported Ghidra workspace edits (baseline and bytes verified)')
+        from campaign_icons import install_assets as add_campaign_icons
+        with open(copies['BUST2.BIN'], 'rb') as stream:
+            icon_archive = stream.read()
+        with open(copies['SLUS_011.59'], 'rb') as stream:
+            icon_exe = stream.read()
+        icon_archive, icon_receipt = add_campaign_icons(icon_archive, icon_exe)
+        if icon_receipt:
+            with open(copies['BUST2.BIN'], 'wb') as stream:
+                stream.write(icon_archive)
+            with open(os.path.join(a.out, 'CAMPAIGN_ICONS.json'), 'w') as stream:
+                json.dump(icon_receipt, stream, indent=2)
+            print('  added Hamm campaign icon; existing map icons and connectors preserved')
+    relinked = False
+    if region == 'USA' and not a.no_patches and {'SLUS_011.59', 'BUST2.BIN'} <= set(copies):
+        # Final link step: move the executable's globals to make room for larger tables
+        # (notes/native_ids/RELAYOUT.md). Studio keeps the original addresses.
+        # The unrelinked files stay in prelink/: the port and integration checks read them in that
+        # (Studio) layout; check_port_compatibility verifies files/ is exactly their relink.
+        import relayout
+        prelink = os.path.join(a.out, 'prelink')
+        os.makedirs(prelink, exist_ok=True)
+        for name in ('SLUS_011.59', 'BUST2.BIN'):
+            shutil.copyfile(copies[name], os.path.join(prelink, name))
+        relayout.apply(dict(copies), dict(copies))
+        relinked = True
     out_xml = os.path.join(a.out, f'BAG2CE_{region}.xml')
     write_xml(src_xml, region, src_dir, {**replace, **copies}, out_xml)
     out_bin = os.path.join(a.out, f'BAG2CE_{region}.bin')
@@ -226,6 +260,9 @@ def main():
             m.write(f'  - Ghidra workspace edits [patches/ghidra/edits.json] sha256 {ghidra_digest}\n')
         if region == 'USA' and not a.no_patches:
             m.write('  - Community Edition title artwork [tools/build_title_logo.py]\n')
+        if relinked:
+            m.write('  - global-data relink: executable BSS moved for native tables [tools/relayout.py]\n')
+            m.write('  - CE submenu transitions and headings [tools/build_options_menus.py]\n')
         for p, meta, lines in patches:
             if meta['region'].upper() == region:
                 m.write(f"  - {meta['name']} [{os.path.basename(p)}] tested: {meta.get('tested', 'unspecified')}\n")

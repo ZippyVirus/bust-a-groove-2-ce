@@ -1,0 +1,16 @@
+{
+  "model": "qwen3.8-decomp-fast",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Evaluate these independent synthetic MIPS R3000A functions on a little-endian PS1. Apply architectural branch and load delays and 32-bit wrapping. Return ONLY a JSON object mapping each case name to an array of unsigned decimal v0 results in input order. No explanation or naming is needed.\n\nunsigned_retry: a0 = [0, -1, 1, -2, 2147483647] in that order\n```\naddiu t0,a0,1\nsltiu v0,t0,2\njr ra\nnop\n```\n\nbranch_snapshot: a0 = [0, 1, -1] in that order\n```\nbeqz a0,L\naddiu a0,a0,1\naddiu v0,a0,10\njr ra\nnop\nL: move v0,a0\njr ra\nnop\n```\n\nloop_delay: one run, no arguments\n```\naddiu t0,zero,2\nmove v0,zero\nL: addiu v0,v0,1\nbgez t0,L\naddiu t0,t0,-1\njr ra\nnop\n```\n\nload_delay: one run; a0 points to an aligned word containing 100\n```\naddiu v0,zero,7\nlw v0,0(a0)\naddiu v1,v0,1\njr ra\nmove v0,v1\n```\n\nreturn_slot: a0 = [0, 2, -1, 1073741823] in that order\n```\naddiu v0,a0,1\njr ra\nsll v0,v0,2\n```\n\nbyte_packing: one run; a0 points to an aligned writable four-byte buffer\n```\naddiu t0,zero,0x12\nsb t0,0(a0)\naddiu t0,zero,0x80\nsb t0,1(a0)\naddiu t0,zero,0x3456\nsh t0,2(a0)\nlw v0,0(a0)\nnop\njr ra\nnop\n```\n\nAdditional mechanical checks:\nUse uint32_t arithmetic for wrapping addiu/addu results before unsigned comparisons.\nFor addiu t,x,1; sltiu y,t,2, derive the accepted x values algebraically modulo 2^32.\nCapture a branch's condition BEFORE executing its delay slot; execute that slot on both paths.\nR3000 load delay: the instruction immediately after lw/lb/lh reads the previous register value.\nA jr ra delay slot can overwrite v0 and therefore changes the returned value.\nFor bgez loops, enumerate the tested counter values including zero and the final negative value.\nReconstruct little-endian words as b0 | b1<<8 | b2<<16 | b3<<24, respecting store widths.\nUse neutral names unless their meaning is supported. Report uncertainty instead of inventing purpose.\n"
+    }
+  ],
+  "think": true,
+  "stream": true,
+  "keep_alive": "10m",
+  "options": {
+    "seed": 29,
+    "num_predict": 6144
+  }
+}

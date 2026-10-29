@@ -1,0 +1,13 @@
+pool_cpu_19 {'state': 15, 'phase': 1, 'step': 3, 'sub': 33, 'elapsed': 49621.8449148, 'game_type': 1, 'clock': 780, 'track': 27, 'beat': 8, 'judge_beat': 8, 'total': 192, 'winner': 0, 'scores': [0, 630], 'ids': [0, 0], 'packed': '0080'}
+pool_cpu_20 {'state': 15, 'phase': 1, 'step': 3, 'sub': 33, 'elapsed': 49654.564786, 'game_type': 1, 'clock': 782, 'track': 26, 'beat': 6, 'judge_beat': 6, 'total': 256, 'winner': 0, 'scores': [0, 0], 'ids': [0, 21], 'packed': '0015'}
+pool_cpu_22 {'state': 15, 'phase': 1, 'step': 3, 'sub': 33, 'elapsed': 49686.3688733, 'game_type': 1, 'clock': 779, 'track': 27, 'beat': 8, 'judge_beat': 8, 'total': 192, 'winner': 0, 'scores': [0, 300], 'ids': [0, 0], 'packed': '0080'}
+repeat False [12, 12, 12, 12, 12, 12, 12, 11, 12, 12, 12, 12, 11, 12, 12, 11, 6]
+repeat True [5, 12, 5, 5, 12, 5, 12, 11, 5, 5, 5, 12, 11, 5, 5, 11, 6]
+frida_campaign {'state': 15, 'phase': 1, 'step': 2, 'sub': 25, 'elapsed': 49759.7654218, 'game_type': 1, 'clock': 783, 'track': 2, 'beat': 20, 'judge_beat': 20, 'total': 320, 'winner': 0, 'scores': [0, 0], 'ids': [0, 2], 'packed': '4002'}
+hamm_conditional_vs {'state': 15, 'phase': 1, 'step': 1, 'sub': 25, 'elapsed': 49789.192216, 'game_type': 2, 'clock': 14, 'track': 2, 'beat': 0, 'judge_beat': 0, 'total': 320, 'winner': 0, 'scores': [0, 0], 'ids': [0, 2], 'packed': '8002'}
+debug_stage_select {'state': 15, 'phase': 1, 'step': 2, 'sub': 25, 'elapsed': 49830.5078044, 'game_type': 1, 'clock': 777, 'track': 0, 'beat': 24, 'judge_beat': 24, 'total': 280, 'winner': 0, 'scores': [0, 0], 'ids': [0, 2], 'packed': '0002'}
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\notes\rivals_roster_20261028\loading.py", line 79, in <module>
+    assert block[0x3f:0x41]==bytes(2) and block[0x92:0x94]==bytes(2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

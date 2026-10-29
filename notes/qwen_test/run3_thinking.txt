@@ -1,0 +1,341 @@
+Let me carefully analyze this MIPS disassembly of the function at 0x80035760.
+
+First, let me trace through the code:
+
+**Prologue:**
+- `addiu sp, sp, -0x40` — allocate 0x40 bytes on stack
+- `sw s1, 0x24(sp)` — save s1
+- `move s1, a0` — s1 = first argument (track number)
+- `sw s0, 0x20(sp)` — save s0
+- `move s0, a1` — s0 = second argument (flag)
+- `slti v0, s1, 0x20` — v0 = (s1 < 32) ? 1 : 0
+- `sw ra, 0x3c(sp)` — save ra
+- `sw s6, 0x38(sp)` — save s6
+- `sw s5, 0x34(sp)` — save s5
+- `sw s4, 0x30(sp)` — save s4
+- `sw s3, 0x2c(sp)` — save s3
+- `sw s2, 0x28(sp)` — save s2
+- `beqz v0, 0x800357a8` — if s1 >= 32, jump to 0x800357a8 (error path)
+- `sw s2, 0x28(sp)` — (delay slot) save s2
+- `lui v0, 0x8009` — v0 = 0x80090000
+- `lh a0, -0x5cb0(v0)` — a0 = *(halfword*)(0x8008A350) — the "track now playing" variable
+- `addiu v1, zero, -1` — v1 = -1
+- `beq a0, v1, 0x800357b0` — if track_playing == -1, jump to 0x800357b0 (proceed with play)
+- `move s6, v0` — (delay slot) s6 = 0x80090000
+- `j 0x800358a0` — jump to epilogue (return -1)
+- `addiu v0, zero, -1` — (delay slot) v0 = -1 (return value)
+
+So: if track >= 32 OR track_playing != -1, return -1.
+
+**Main play sequence (starting at 0x800357b0):**
+
+- `addiu a0, zero, 0xb` — a0 = 0xB (Mute command)
+- `move a1, zero` — a1 = NULL
+- `jal 0x80043f5c` — call SDK function (CdControl) with (0xB, NULL, ...)
+- `move a2, zero` — (delay slot) a2 = NULL
+
+So: CdControl(0xB, NULL, NULL) → Mute
+
+- `addiu a0, zero, 0xd` — a0 = 0xD (Setfilter)
+- `addiu a1, sp, 0x10` — a1 = &stack[0x10] (parameter buffer)
+- `move a2, zero` — a2 = NULL
+- `addiu v0, zero, 1` — v0 = 1 (file number)
+- `andi v1, s1, 7` — v1 = s1 & 7 (channel)
+- `sb v0, 0x10(sp)` — *(byte*)(sp+0x10) = 1 (file)
+- `lui v0, 0x8009` — v0 = 0x80090000
+- `sb v1, 0x11(sp)` — *(byte*)(sp+0x11) = channel
+- `jal 0x800441cc` — call SDK function (CdControl) with (0xD, &filter, NULL)
+- `sb v1, -0x5ca3(v0)` — *(byte*)(0x8008A35D) = channel (store current channel)
+
+Wait, let me re-read. The CdlFILTER structure is: file, channel, 2 bytes padding. So sp+0x10 = file (1), sp+0x11 = channel (s1 & 7). That makes sense.
+
+- `addiu a0, zero, 0xe` — a0 = 0xE (Setmode)
+- `addiu a1, sp, 0x18` — a1 = &stack[0x18] (parameter buffer)
+- `move a2, zero` — a2 = NULL
+- `addiu v0, zero, 0xc8` — v0 = 0xC8
+- `jal 0x800441cc` — call SDK function (CdControl) with (0xE, &mode, NULL)
+- `sb v0, 0x18(sp)` — *(byte*)(sp+0x18) = 0xC8
+
+Wait, 0xC8 is a byte? Let me check. 0xC8 = 200 = 0b11001000. That's 8 bits. So it's stored as a byte. But the Setmode parameter... Let me think about this. The Setmode command takes a mode value. Looking at the reference notes, Setmode bits are 0x80, 0x40, 0x20, 0x08, 0x04, 0x02, 0x01. 0xC8 = 0x80 | 0x40 | 0x08 = double speed + XA-ADPCM + XA filter. That matches the reference notes example.
+
+But wait, it's stored as a byte (sb). The PsyQ CdControl for Setmode... let me think. Actually, looking at the PsyQ SDK, the Setmode parameter might be a byte or a word. Let me just note it's stored as a byte at sp+0x18.
+
+Actually wait - let me re-read. The `sb v0, 0x18(sp)` stores 0xC8 as a byte. But the CdControl for Setmode might expect a different size. Let me just note what the code does.
+
+- `andi s3, s0, 1` — s3 = s0 & 1 (bit 0 of flag)
+- `lui s5, 0x8009` — s5 = 0x80090000
+- `lui s4, 0x8009` — s4 = 0x80090000
+- `addiu s2, s4, -0x5cc8` — s2 = 0x8008A338 (XA file positions array)
+
+**The bgez/addiu/sra sequence at 0x80035810:**
+
+- `bgez s1, 0x8003581c` — if s1 >= 0, jump to 0x8003581c
+- `move v0, s1` — (delay slot) v0 = s1 (negative)
+- `addiu v0, s1, 7` — v0 = s1 + 7 (arithmetic shift right by 3 equivalent for negative numbers)
+- `sra v0, v0, 3` — v0 = v0 >> 3 (arithmetic shift)
+
+Wait, let me re-read the instructions more carefully:
+
+```
+80035810  bgez    s1, 0x8003581c
+80035814  move    v0, s1
+80035818  addiu   v0, s1, 7
+8003581C  addiu   a0, zero, 0x1b
+80035820  sra     v0, v0, 3
+```
+
+So the flow is:
+- If s1 >= 0: jump to 0x8003581c, and in the delay slot, v0 = s1
+- If s1 < 0: execute 0x80035814 (v0 = s1), then 0x80035818 (v0 = s1 + 7), then fall through to 0x8003581c
+
+At 0x8003581c:
+- `addiu a0, zero, 0x1b` — a0 = 0x1B (ReadS)
+- `sra v0, v0, 3` — v0 = v0 >> 3 (arithmetic)
+
+So for s1 >= 0: v0 = s1, then v0 = s1 >> 3 (arithmetic, but since s1 >= 0, this is just s1 / 8)
+For s1 < 0: v0 = s1 + 7, then v0 = (s1 + 7) >> 3 (arithmetic)
+
+This is the standard compiler idiom for integer division by 8 (or >> 3) that works correctly for negative numbers. For positive numbers, s1 >> 3 is the same as s1 / 8. For negative numbers, (s1 + 7) >> 3 gives the correct floor division result... wait, actually no. Let me think again.
+
+Actually, in C, `s1 / 8` for negative s1 does truncation toward zero. But `s1 >> 3` (arithmetic shift) for negative numbers gives floor division. 
+
+Wait, but the reference notes say "Track < 32; file = track >> 3, channel = track & 7". And the check at the top is `slti v0, s1, 0x20` which checks if s1 < 32. If s1 is negative, s1 < 32 is true, so it would pass the check. But then the division by 8 would be needed.
+
+Actually, let me reconsider. The `bgez` checks if s1 >= 0. If s1 is negative (which shouldn't happen given the earlier check, but the compiler handles it), it does the adjustment. This is the standard MIPS compiler idiom for signed division by a power of 2.
+
+For s1 >= 0: v0 = s1, then sra v0, v0, 3 → v0 = s1 / 8 (since s1 >= 0, arithmetic shift = logical shift)
+For s1 < 0: v0 = s1 + 7, then sra v0, v0, 3 → this gives floor(s1/8)
+
+Actually wait. In C, integer division truncates toward zero. So -1 / 8 = 0, -8 / 8 = -1, -9 / 8 = -1.
+
+For s1 = -1: (s1 + 7) >> 3 = 6 >> 3 = 0. C: -1/8 = 0. ✓
+For s1 = -8: (s1 + 7) >> 3 = -1 >> 3 = -1. C: -8/8 = -1. ✓
+For s1 = -9: (s1 + 7) >> 3 = -2 >> 3 = -1. C: -9/8 = -1. ✓
+
+Yes, this is the standard idiom for signed division by 8 (truncation toward zero) in MIPS. The compiler emits this because `sra` (arithmetic shift right) gives floor division, not truncation-toward-zero, so for negative numbers you need to add the bias (7 = divisor-1) before shifting.
+
+But wait - given the earlier check `slti v0, s1, 0x20` (s1 < 32), if s1 is negative, it passes. But then s1 & 7 for channel... -1 & 7 = 7. And the file index would be 0. So it would still "work" but with unexpected results. The function doesn't explicitly reject negative values.
+
+Actually, re-reading: `slti v0, s1, 0x20` sets v0 = 1 if s1 < 32 (signed comparison). So s1 = -1 would give v0 = 1, and the `beqz v0` would NOT jump, so it proceeds. So negative values are not rejected by this check.
+
+But then the `bgez` at 0x80035810 handles the division correctly for negative values. So the function would technically accept negative track numbers, but they'd map to file 0 (or negative file index) and channel 0-7.
+
+Hmm, actually for s1 = -1: file = 0 (from the division), channel = -1 & 7 = 7. That would try to play file 0, channel 7.
+
+For s1 = -9: file = -1 (from division), channel = -9 & 7 = 7. That would try to use file index -1, which would be a bad array access.
+
+So the function technically doesn't reject negative values, which is a potential bug/limitation.
+
+**Continuing the main flow:**
+
+- `sll s0, v0, 2` — s0 = v0 << 2 = file_index * 4 (byte offset into CdlLOC array)
+- `addu a1, s0, s2` — a1 = 0x8008A338 + file_index * 4 (pointer to CdlLOC)
+- `jal 0x800441cc` — call CdControl(0x1B, &CdlLOC, NULL) → ReadS
+- `move a2, zero` — (delay slot) a2 = NULL
+- `beqz v0, 0x80035810` — if CdControl returned 0 (failure), retry from 0x80035810
+- `addiu a0, zero, 0xc` — (delay slot) a0 = 0xC (Demute)
+
+Wait, this is a retry loop! If ReadS fails, it goes back to 0x80035810 and tries again. But wait, at 0x80035810, the bgez/addiu/sra sequence recomputes the file index, and then it calls ReadS again. But it doesn't re-do Mute/Setfilter/Setmode. So it's just retrying the ReadS call.
+
+Actually wait, let me re-read the loop. The `beqz v0, 0x80035810` jumps back to 0x80035810. At that point:
+- bgez s1, 0x8003581c → if s1 >= 0, jump to 0x8003581c
+- The delay slot sets v0 = s1
+- Then at 0x8003581c: a0 = 0x1B, sra v0, v0, 3
+- Then sll s0, v0, 2; addu a1, s0, s2
+- Then jal 0x800441cc with a2 = 0
+
+So yes, it's just retrying ReadS. The a0 is set to 0x1B in the delay slot of the beqz... wait no.
+
+Let me re-read:
+```
+8003582C  jal     0x800441cc
+80035830  move    a2, zero
+80035834  beqz    v0, 0x80035810
+80035838  addiu   a0, zero, 0xc
+```
+
+The `beqz v0, 0x80035810` — if v0 == 0 (CdControl failed), jump to 0x80035810.
+The delay slot is `addiu a0, zero, 0xc` — this sets a0 = 0xC, but since we're jumping away, this is wasted (or it's for the fall-through path).
+
+Wait, actually the delay slot instruction always executes. So if we take the branch, a0 is set to 0xC but then we jump to 0x80035810 where a0 gets overwritten anyway. If we don't take the branch (success), a0 = 0xC is used for the next call.
+
+So on success: a0 = 0xC (Demute), and we continue.
+
+- `addiu a0, zero, 0xc` — a0 = 0xC (Demute) [in delay slot of beqz, or fall-through]
+- `move a1, zero` — a1 = NULL
+- `jal 0x80043f5c` — CdControl(0xC, NULL, NULL) → Demute
+- `move a2, zero` — (delay slot) a2 = NULL
+
+- `lui v0, 0x8009` — v0 = 0x80090000
+- `addiu a2, s4, -0x5cc8` — a2 = 0x8008A338 (result buffer? or just a copy)
+
+Wait, this is interesting. The CdControl for Demute has a2 = 0x8008A338. But a2 is the result pointer. Hmm, but for Demute there shouldn't be a result. Let me re-read...
+
+Actually wait, I think I misread the order. Let me look at the delay slots more carefully.
+
+```
+80035838  addiu   a0, zero, 0xc      ; a0 = 0xC
+8003583C  move    a1, zero           ; a1 = NULL
+80035840  jal     0x80043f5c         ; CdControl(0xC, NULL, a2)
+80035844  move    a2, zero           ; delay slot: a2 = NULL
+```
+
+OK so a2 = NULL for the Demute call. Good.
+
+Then:
+```
+80035848  lui     v0, 0x8009         ; v0 = 0x80090000
+8003584C  addiu   a2, s4, -0x5cc8   ; a2 = 0x8008A338
+80035850  sh      s1, -0x5cb0(s6)   ; *(halfword*)(0x8008A350) = s1 (track_playing = track)
+80035854  sh      s3, -0x5cb8(v0)   ; *(halfword*)(0x8008A348) = s3 (flag & 1)
+```
+
+Wait, s6 was set earlier to 0x80090000 (from the early exit path). But we're in the success path now. Let me check... s6 was saved and restored, but was it set in the success path?
+
+Looking back: s6 is only set at 0x800357A4 (`move s6, v0` where v0 = 0x80090000) in the early exit path. In the success path, s6 is never explicitly set. But it's a saved register, so it has whatever value it had before the function was called.
+
+Hmm, but at 0x80035850, it uses s6 as the base for the store to 0x8008A350. If s6 isn't set in the success path, this would be a bug... unless the compiler knows s6 has a specific value from context.
+
+Wait, let me re-read. At 0x800357A4: `move s6, v0` where v0 = 0x80090000. This is in the delay slot of `beq a0, v1, 0x800357b0`. So this only executes if a0 != v1 (i.e., track_playing != -1), which is the early exit path.
+
+But then at 0x80035850: `sh s1, -0x5cb0(s6)` — this uses s6. If we're in the success path (track_playing was -1), s6 was never set to 0x80090000.
+
+Hmm, but wait. Let me re-check. The `beq a0, v1, 0x800357b0` — if a0 == v1 (track_playing == -1), we jump to 0x800357b0 (success path). The delay slot `move s6, v0` still executes! So s6 = 0x80090000 regardless of which path we take.
+
+Yes! The delay slot always executes. So s6 = 0x80090000 in both paths. Good.
+
+So:
+- `sh s1, -0x5cb0(s6)` → *(halfword*)(0x8008A350) = s1 → track_playing = track
+- `sh s3, -0x5cb8(v0)` → *(halfword*)(0x8008A348) = s3 → flag_bit0 = flag & 1
+
+Then:
+```
+80035858  move    v0, s0             ; v0 = file_index * 4 (byte offset)
+8003585C  addu    a1, a2, v0         ; a1 = 0x8008A338 + file_index * 4 (pointer to CdlLOC)
+80035860  move    v0, a1             ; v0 = pointer to CdlLOC
+80035864  lbu     v1, 1(v0)          ; v1 = CdlLOC.second (byte 1)
+80035868  lbu     a0, 2(a1)          ; a0 = CdlLOC.sector (byte 2)
+8003586C  sll     v1, v1, 8          ; v1 = second << 8
+80035870  addu    a1, a0, v1         ; a1 = sector | (second << 8)
+80035874  sw      a1, -0x5ca8(s5)    ; *(word*)(0x8008A358) = sector | (second << 8)
+```
+
+So it's storing second and sector into 0x8008A358 as a 32-bit word: `(second << 8) | sector`.
+
+Wait, the reference notes say "Start position packed as `minute<<16 | second<<8 | sector`" at 0x8008A358. Let me continue:
+
+```
+80035878  addu    v0, s0, a2         ; v0 = 0x8008A338 + file_index * 4
+8003587C  lbu     a0, (v0)           ; a0 = CdlLOC.minute (byte 0)
+80035880  move    v0, zero           ; v0 = 0
+80035884  lui     v1, 0x8009         ; v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)  ; *(word*)(0x8008A354) = 0 (clear elapsed time)
+8003588C  lui     v1, 0x8009         ; v1 = 0x80090000
+80035890  sll     a0, a0, 0x10       ; a0 = minute << 16
+80035894  addu    a0, a1, a0         ; a0 = (second << 8) | sector | (minute << 16)
+80035898  sw      a0, -0x5ca8(s5)    ; *(word*)(0x8008A358) = packed position
+8003589C  sw      a0, -0x5cb4(v1)    ; *(word*)(0x8008A34C) = packed position
+```
+
+So it stores the packed position (minute<<16 | second<<8 | sector) to both 0x8008A358 and 0x8008A34C. And it clears 0x8008A354 (elapsed time counter).
+
+**Epilogue:**
+```
+800358A0  lw      ra, 0x3c(sp)
+800358A4  lw      s6, 0x38(sp)
+800358A8  lw      s5, 0x34(sp)
+800358AC  lw      s4, 0x30(sp)
+800358B0  lw      s3, 0x2c(sp)
+800358B4  lw      s2, 0x28(sp)
+800358B8  lw      s1, 0x24(sp)
+800358BC  lw      s0, 0x20(sp)
+800358C0  jr      ra
+800358C4  addiu   sp, sp, 0x40
+```
+
+Standard epilogue.
+
+Now let me also note: the success path returns 0 (v0 was set to 0 at 0x80035880, and it's never changed before the epilogue). Wait, let me check...
+
+At 0x80035880: `move v0, zero` — v0 = 0.
+Then subsequent instructions don't modify v0 (they use v1, a0, a1, s5, s4).
+So the function returns 0 on success.
+
+On failure (track >= 32 or track_playing != -1): returns -1.
+
+Now let me also note the two SDK functions:
+- 0x80043f5c: Called with (0xB, NULL, NULL) and (0xC, NULL, NULL). These are Mute and Demute. This is likely `CdControl` (blocking).
+- 0x800441cc: Called with (0xD, &filter, NULL), (0xE, &mode, NULL), (0x1B, &CdlLOC, NULL). These are Setfilter, Setmode, ReadS. This is likely `CdControlB` (blocking) or `CdControlF`... 
+
+Actually, looking at the reference notes: "0x80043F5C, 0x800441CC — SDK CD control calls used by the play function (0x800441CC has its return value retried, like CdControl). Which PsyQ name is which: Unknown"
+
+So 0x800441cc is the one that gets retried (ReadS), and 0x80043f5c is the one used for Mute/Demute. The notes say "Which PsyQ name is which: Unknown".
+
+Given that 0x800441cc is retried on failure (like CdControl which returns 0 on failure and games retry in a loop), and 0x80043f5c is called without retry (Mute, Demute), it's possible that:
+- 0x80043f5c = CdControlB (blocking, waits for completion, so no retry needed)
+- 0x800441cc = CdControl (non-blocking or returns 0 on failure, needs retry)
+
+Or vice versa. The notes say this is Unknown.
+
+Actually, re-reading the reference: "int CdControl(u_char com, u_char *param, u_char *result) returns 1 on success and 0 on failure, so games retry in a loop. PsyQ also has CdControlB (waits for completion) and CdControlF (doesn't wait)."
+
+If CdControlB "waits for completion", it might always return success (or at least not need retry). If CdControl returns 0 on failure, you'd retry. So:
+- 0x800441cc (retried) → likely CdControl
+- 0x80043f5c (not retried) → likely CdControlB
+
+But the notes explicitly say "Which PsyQ name is which: Unknown". I'll note this as a Guess.
+
+Now let me write up the answer.
+
+For the CdlFILTER structure at sp+0x10:
+- byte 0 (sp+0x10): file = 1
+- byte 1 (sp+0x11): channel = track & 7
+- bytes 2-3: padding (not explicitly set, but the reference says CdlFILTER is 4 bytes)
+
+Wait, the reference says CdlFILTER is 4 bytes: file, channel, 2 bytes padding. But the code only writes 2 bytes. The padding might be uninitialized stack. That's fine.
+
+For Setmode at sp+0x18:
+- byte 0 (sp+0x18): 0xC8
+
+But wait, is Setmode a byte or a word? The code does `sb v0, 0x18(sp)` which stores a byte. The PsyQ SDK might expect a word for Setmode. Let me just report what the code does.
+
+Actually, looking more carefully at the PsyQ SDK, I believe the Setmode parameter is a byte (u_char). The command codes and parameters are all passed as u_char* in the CdControl signature. So a byte makes sense.
+
+Let me now structure my answer.
+
+One more thing about the retry loop: the `beqz v0, 0x80035810` creates an infinite retry loop if ReadS keeps failing. There's no timeout or max retry count. This is a potential issue.
+
+Also, I should note that the function doesn't check if the CdlLOC at 0x8008A338 + file_index*4 has been properly initialized (i.e., the file was found during startup). If the file wasn't found, the CdlLOC might contain garbage, and ReadS would likely fail (and retry forever).
+
+Let me also double-check the return value on the success path. After the Demute call and all the stores, v0 is 0 (set at 0x80035880). The epilogue doesn't modify v0. So yes, returns 0 on success.
+
+Wait, I need to double-check. After `move v0, zero` at 0x80035880, the subsequent instructions are:
+- 0x80035884: lui v1, 0x8009 (v1, not v0)
+- 0x80035888: sw zero, -0x5cac(v1) (uses v1, not v0)
+- 0x8003588C: lui v1, 0x8009 (v1, not v0)
+- 0x80035890: sll a0, a0, 0x10 (a0, not v0)
+- 0x80035894: addu a0, a1, a0 (a0, not v0)
+- 0x80035898: sw a0, -0x5ca8(s5) (a0, not v0)
+- 0x8003589C: sw a0, -0x5cb4(v1) (a0, not v0)
+
+Yes, v0 remains 0. Returns 0 on success.
+
+Now for the bgez/addiu/sra explanation:
+
+This is the standard MIPS R3000 compiler idiom for signed integer division by 8 (or equivalently, signed right shift by 3 with truncation toward zero). 
+
+The R3000 has `div` instruction but it's slow (multiple cycles). For division by a power of 2, the compiler uses shifts. However, `sra` (arithmetic shift right) performs floor division, while C integer division truncates toward zero. For positive numbers they're the same, but for negative numbers they differ.
+
+The idiom:
+- If x >= 0: result = x >> 3 (same as x / 8)
+- If x < 0: result = (x + 7) >> 3 (adjusts for the difference between floor and truncation)
+
+The `bgez` branches if x >= 0 (taking the simple path), otherwise falls through to add the bias of 7 before shifting.
+
+Why the compiler emits this: The R3000 doesn't have a "divide by constant" instruction, and the `div` instruction is slow. For power-of-2 divisors, shifts are much faster. The compiler optimizes `/ 8` into this shift sequence. The bias adjustment is needed because the code is compiled from C (which specifies truncation-toward-zero) but the hardware shift gives floor.
+
+Actually, I realize I should double-check: is this really division or is it a right shift? In C, `track >> 3` for a signed int is implementation-defined (could be arithmetic or logical). But `track / 8` is well-defined (truncation toward zero). Given the context (file index = track / 8), this is almost certainly division.
+
+But actually, for the values that actually occur (0-31), the negative case never happens, so the bias is never actually used. The compiler just emits the general-purpose idiom.
+
+Let me finalize my answer now.

@@ -1,0 +1,159 @@
+Let me analyze this function at 0x800359A0 carefully.
+
+First, let me trace through the instructions:
+
+```
+800359A0  addiu   sp, sp, -0x20          ; push 0x20 bytes of stack
+800359A4  lui     v0, 0x8006              ; v0 = 0x80060000
+800359A8  lbu     v1, -0x1948(v0)         ; v1 = *(unsigned char*)0x8005E6B8  (resolved)
+800359AC  andi    v0, a0, 0xff            ; v0 = a0 & 0xff
+800359B0  bnez    v1, 0x800359cc          ; if v1 != 0, branch to 0x800359CC
+800359B4  sw      ra, 0x18(sp)            ; [delay slot] save ra to stack
+800359B8  sb      v0, 0x10(sp)            ; [delay slot] store v0 (a0 & 0xff) at sp+0x10
+800359BC  sb      zero, 0x11(sp)          ; store 0 at sp+0x11
+800359C0  sb      v0, 0x12(sp)            ; store v0 (a0 & 0xff) at sp+0x12
+800359C4  j       0x800359e0              ; jump to 0x800359E0
+800359C8  sb      zero, 0x13(sp)          ; [delay slot of j] store 0 at sp+0x13
+800359CC  srl     v0, v0, 1               ; v0 = (a0 & 0xff) >> 1
+800359D0  sb      v0, 0x10(sp)            ; store v0 at sp+0x10
+800359D4  sb      v0, 0x11(sp)            ; store v0 at sp+0x11
+800359D8  sb      v0, 0x12(sp)            ; store v0 at sp+0x12
+800359DC  sb      v0, 0x13(sp)            ; store v0 at sp+0x13
+800359E0  jal     0x8004431c              ; call function at 0x8004431C
+800359E4  addiu   a0, sp, 0x10            ; [delay slot] a0 = sp + 0x10
+800359E8  lw      ra, 0x18(sp)            ; restore ra from stack
+800359EC  nop
+800359F0  jr      ra                      ; return
+800359F4  addiu   sp, sp, 0x20            ; [delay slot] restore sp
+```
+
+Now let me trace the control flow:
+
+**Entry:**
+- sp -= 0x20
+- v0 = 0x80060000
+- v1 = *(u8*)0x8005E6B8  (a byte from a global)
+- v0 = a0 & 0xFF
+
+**Branch at 0x800359B0: bnez v1, 0x800359CC**
+
+**If v1 == 0 (branch NOT taken):**
+- Delay slot: sw ra, 0x18(sp) — save ra
+- sb v0, 0x10(sp) — store (a0 & 0xFF) at sp+0x10
+- sb zero, 0x11(sp) — store 0 at sp+0x11
+- sb v0, 0x12(sp) — store (a0 & 0xFF) at sp+0x12
+- j 0x800359E0
+- Delay slot of j: sb zero, 0x13(sp) — store 0 at sp+0x13
+
+So the 4 bytes at sp+0x10 are: [a0&0xFF, 0, a0&0xFF, 0]
+
+**If v1 != 0 (branch taken to 0x800359CC):**
+- Delay slot of bnez: sw ra, 0x18(sp) — save ra (this is in the delay slot of the bnez)
+
+Wait, let me re-read. The bnez is at 0x800359B0. The delay slot instruction is at 0x800359B4: sw ra, 0x18(sp). This always executes.
+
+Then if v1 != 0, we jump to 0x800359CC:
+- srl v0, v0, 1 — v0 = (a0 & 0xFF) >> 1
+- sb v0, 0x10(sp)
+- sb v0, 0x11(sp)
+- sb v0, 0x12(sp)
+- sb v0, 0x13(sp)
+
+So the 4 bytes at sp+0x10 are: [(a0&0xFF)>>1, (a0&0xFF)>>1, (a0&0xFF)>>1, (a0&0xFF)>>1]
+
+**Then at 0x800359E0 (both paths converge):**
+- jal 0x8004431C
+- Delay slot: a0 = sp + 0x10
+- lw ra, 0x18(sp) — restore ra
+- nop
+- jr ra
+- Delay slot: sp += 0x20
+
+So the function:
+1. Reads a byte from 0x8005E6B8
+2. Creates a 4-byte structure on the stack
+3. If the byte at 0x8005E6B8 is 0: the structure is {a0&0xFF, 0, a0&0xFF, 0}
+4. If the byte at 0x8005E6B8 is non-zero: the structure is {(a0&0xFF)>>1, (a0&0xFF)>>1, (a0&0xFF)>>1, (a0&0xFF)>>1}
+5. Calls 0x8004431C with a0 = pointer to that 4-byte structure
+6. Returns the return value of that call (v0 is not modified after the jal, so it passes through)
+
+Wait, let me check: after jal 0x8004431C, the code does:
+- addiu a0, sp, 0x10 (delay slot)
+- lw ra, 0x18(sp)
+- nop
+- jr ra
+
+v0 is not touched after the jal, so the return value of 0x8004431C is passed through as the return value of this function. Confirmed.
+
+Now, what is 0x8005E6B8? The notes say it's referenced in datarefs.txt and o2refs.txt. The size is <= 4 (or <= 0 in o2refs). It's a single byte being read with lbu. This looks like a flag or mode indicator.
+
+Given the context of Bust a Groove 2, and the fact that the value at 0x8005E6B8 determines whether the 4-byte structure has alternating values or all-same values, this could be:
+- A "halve the value" flag (when set, divide by 2)
+- A mode indicator (e.g., single vs. double player, or some game state)
+
+The 4-byte structure {x, 0, x, 0} vs {x/2, x/2, x/2, x/2} — this looks like it could be parameters for some kind of effect or animation. The alternating pattern (x, 0, x, 0) vs uniform (x/2, x/2, x/2, x/2) suggests different rendering or timing parameters.
+
+Let me think about what 0x8004431C might be. Without more context, I'll call it FUN_8004431C.
+
+Let me also think about the argument a0. It's masked with 0xFF, so it's a byte value. This could be a size, speed, or some parameter.
+
+The global at 0x8005E6B8:
+- Read: 1 byte (lbu)
+- Referenced by many other locations (19+ in datarefs)
+- Also referenced by O2 data (o2refs)
+- Size <= 4
+
+This is likely a game state flag. Given the "halve" behavior when set, it might be something like a "slow mode" or "half-speed" flag, or a "second player" indicator that changes how parameters are calculated.
+
+Let me write the C pseudocode:
+
+```c
+// a0 = input parameter (byte value)
+// Returns: return value of FUN_8004431C
+
+int FUN_800359A0(int param) {
+    unsigned char flag = *(unsigned char *)0x8005E6B8;  // global flag
+    unsigned char val = param & 0xFF;
+    unsigned char buf[4];
+    
+    if (flag == 0) {
+        buf[0] = val;
+        buf[1] = 0;
+        buf[2] = val;
+        buf[3] = 0;
+    } else {
+        unsigned char half = val >> 1;
+        buf[0] = half;
+        buf[1] = half;
+        buf[2] = half;
+        buf[3] = half;
+    }
+    
+    return FUN_8004431C(buf);
+}
+```
+
+Wait, I need to double-check the delay slot for the bnez. The bnez at 0x800359B0 has delay slot at 0x800359B4 (sw ra, 0x18(sp)). This executes regardless of whether the branch is taken. So ra is always saved. Then:
+
+Path 1 (v1 == 0, not taken):
+- 0x800359B4: sw ra, 0x18(sp) [already done in delay slot]
+- 0x800359B8: sb v0, 0x10(sp)
+- 0x800359BC: sb zero, 0x11(sp)
+- 0x800359C0: sb v0, 0x12(sp)
+- 0x800359C4: j 0x800359E0
+- 0x800359C8: sb zero, 0x13(sp) [delay slot of j]
+
+Path 2 (v1 != 0, taken):
+- 0x800359B4: sw ra, 0x18(sp) [already done in delay slot]
+- Falls through to 0x800359CC:
+- 0x800359CC: srl v0, v0, 1
+- 0x800359D0: sb v0, 0x10(sp)
+- 0x800359D4: sb v0, 0x11(sp)
+- 0x800359D8: sb v0, 0x12(sp)
+- 0x800359DC: sb v0, 0x13(sp)
+
+Both paths converge at 0x800359E0. Good, my analysis is correct.
+
+Now for the notes: 8005E6B8 is referenced in datarefs.txt with size<=4 and many cross-references. It's also in o2refs.txt. This is a commonly accessed global. Without more specific naming from the project notes, I'll call it a flag.
+
+Let me finalize my answer.

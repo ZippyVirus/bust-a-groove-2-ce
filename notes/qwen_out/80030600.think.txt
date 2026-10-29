@@ -1,0 +1,696 @@
+Let me analyze this function at 0x80030600 carefully.
+
+First, let me understand the structure:
+
+```
+80030600  addiu   sp, sp, -0x18
+80030604  move    a3, a0
+80030608  sw      ra, 0x10(sp)
+8003060C  lw      v0, 0x4(a3)
+80030610  addiu   v1, zero, 0x20c
+80030614  andi    v0, v0, 0x2ff
+80030618  bne     v0, v1, 0x80030660
+8003061C  move    t0, a1          ; delay slot of bne
+80030620  lui     a1, 0x8005
+80030624  lbu     v1, 0x5(a3)
+80030628  addiu   a1, a1, 0x65dc  ; = 0x800565DC
+8003062C  andi    v1, v1, 0x1
+80030630  sll     v0, v1, 2
+80030634  addu    v0, v0, v1
+80030638  sll     v0, v0, 2
+8003063C  subu    v0, v0, v1
+80030640  sll     v0, v0, 2
+80030644  addu    a1, a1, v0
+80030648  lw      v1, 0x14(a1)
+8003064C  nop
+80030650  jalr    v1
+80030654  move    a1, t0
+80030658  j       0x800306a4
+8003065C  nop
+80030660  move    a0, a3
+80030664  lui     a2, 0x8005
+80030668  addiu   a2, a2, 0x65dc  ; = 0x800565DC
+8003066C  lbu     v1, 0x5(a3)
+80030670  lbu     a1, 0x4(a3)
+80030674  andi    v1, v1, 0x1
+80030678  sll     v0, v1, 2
+8003067C  addu    v0, v0, v1
+80030680  sll     v0, v0, 2
+80030684  subu    v0, v0, v1
+80030688  addu    v0, v0, a1
+8003068C  sll     v0, v0, 2
+80030690  addu    v0, v0, a2
+80030694  lw      v1, 0x0(v0)
+80030698  nop
+8003069C  jalr    v1
+800306A0  move    a1, t0
+800306A4  lw      ra, 0x10(sp)
+800306A8  nop
+800306AC  jr      ra
+800306B0  addiu   sp, sp, 0x18
+```
+
+Let me trace through this carefully.
+
+**Arguments:**
+- `a0` = some struct pointer (let's call it `actor`)
+- `a1` = some value (let's call it `action_id` or `param`)
+
+**Prologue:**
+- `sp -= 0x18`
+- `a3 = a0` (save actor pointer)
+- `sw ra, 0x10(sp)` (save return address)
+- `v0 = *(a3 + 4)` (load field at offset 4)
+- `v1 = 0x20C`
+- `v0 = v0 & 0x2FF` (mask to 10 bits)
+- `bne v0, v1, 0x80030660` — branch if (field_4 & 0x2FF) != 0x20C
+
+**Delay slot of bne:**
+- `t0 = a1` (save a1)
+
+**Path 1: (field_4 & 0x2FF) == 0x20C (taken, falls through to 0x80030620)**
+- `a1 = 0x80050000`
+- `v1 = *(a3 + 5)` (load byte at offset 5)
+- `a1 = 0x800565DC`
+- `v1 = v1 & 1` (bit 0 of byte at offset 5)
+- Now compute an index from v1 (which is 0 or 1):
+  - `v0 = v1 << 2` → 0 or 4
+  - `v0 = v0 + v1` → 0 or 5
+  - `v0 = v0 << 2` → 0 or 20
+  - `v0 = v0 - v1` → 0 or 19
+  - `v0 = v0 << 2` → 0 or 76
+- `a1 = 0x800565DC + v0` → 0x800565DC or 0x800565DC + 76 = 0x8005661C
+- `v1 = *(a1 + 0x14)` (load word at offset 0x14 from the table entry)
+- `jalr v1` (call the function pointer)
+- `a1 = t0` (restore a1)
+- `j 0x800306A4` (jump to epilogue)
+
+**Path 2: (field_4 & 0x2FF) != 0x20C (branch to 0x80030660)**
+- `a0 = a3` (pass actor as first arg)
+- `a2 = 0x80050000`
+- `v1 = *(a3 + 5)` (load byte at offset 5)
+- `a1 = *(a3 + 4)` (load byte at offset 4) — wait, this is `lbu` so it's a byte
+- `a2 = 0x800565DC`
+- `v1 = v1 & 1` (bit 0)
+- Compute index from v1:
+  - `v0 = v1 << 2` → 0 or 4
+  - `v0 = v0 + v1` → 0 or 5
+  - `v0 = v0 << 2` → 0 or 20
+  - `v0 = v0 - v1` → 0 or 19
+  - `v0 = v0 << 2` → 0 or 76
+- `v0 = v0 + a1` → 0 + byte4 or 76 + byte4
+- `v0 = v0 << 2` → (0 + byte4) * 4 or (76 + byte4) * 4
+- `v0 = v0 + a2` → 0x800565DC + (byte4) * 4 or 0x800565DC + (76 + byte4) * 4
+- `v1 = *(v0)` (load word — the function pointer)
+- `jalr v1` (call it)
+- `a1 = t0` (restore a1)
+
+**Epilogue (0x800306A4):**
+- `ra = *(sp + 0x10)` (restore return address)
+- `jr ra`
+- Delay slot: `sp += 0x18`
+
+Now let me understand the index computation. The pattern `v1 & 1` gives 0 or 1.
+
+For v1 = 0:
+- 0 << 2 = 0
+- 0 + 0 = 0
+- 0 << 2 = 0
+- 0 - 0 = 0
+- 0 << 2 = 0
+
+For v1 = 1:
+- 1 << 2 = 4
+- 4 + 1 = 5
+- 5 << 2 = 20
+- 20 - 1 = 19
+- 19 << 2 = 76
+
+So the index is 0 or 19 (in word units). This is the "×19" idiom mentioned in the notes! The table at 0x800565DC has 19 entries (or the stride is 19 words).
+
+From the notes:
+- `docs/MODEL_FORMAT.md:136`: "value` to the character's event handler (`0x80030600` -> table `0x800565DC`, P1, 19 words, index = char id)"
+- `notes/FRIDA_PORT_RESEARCH.md:128`: "handler tables, back to back | `0x80052CE0`, `0x80052D78`, `0x800548CC`, `0x80054964`, `0x800549FC`, `0x800565DC` | relocate to 20 wide; patch every reader's ×19 idiom"
+- `notes/ENDING_ISSUES_CLAUDE_HANDOFF.md:80`: "The actor dispatcher 80030600 received host actor 8014A270 and action 0x67."
+
+So this is an **actor dispatcher**. The table at 0x800565DC has 19 entries (19 words each? or 19 entries?).
+
+Wait, let me re-read. The index is 0 or 19 words. So the table has at least 20 entries (indices 0-19), and the stride between "P1" and "P2" (or whatever the two sub-tables are) is 19 words.
+
+Actually, looking more carefully:
+- In Path 1 (action == 0x20C): the index is 0 or 19, and it loads from offset +0x14 (word 5) of the entry.
+- In Path 2 (action != 0x20C): the index is byte4 * 4 or (76 + byte4) * 4, and it loads from offset +0 (word 0) of the entry.
+
+Wait, let me re-examine. In Path 1:
+- `a1 = 0x800565DC + (0 or 76)` — 76 bytes = 19 words
+- `v1 = *(a1 + 0x14)` — offset 0x14 = 20 bytes = word 5
+
+In Path 2:
+- `v0 = (0 or 76) + byte4` — this is in byte units? No wait...
+
+Let me re-trace Path 2:
+- `v1 = *(a3 + 5) & 1` → 0 or 1
+- `v0 = v1 << 2` → 0 or 4
+- `v0 = v0 + v1` → 0 or 5
+- `v0 = v0 << 2` → 0 or 20
+- `v0 = v0 - v1` → 0 or 19
+- `v0 = v0 << 2` → 0 or 76
+- `v0 = v0 + a1` where `a1 = *(a3 + 4)` (a byte, 0-255)
+- `v0 = v0 << 2` → multiply by 4
+- `v0 = v0 + a2` where `a2 = 0x800565DC`
+
+So the final address is `0x800565DC + (0 or 76 + byte4) * 4`.
+
+This means:
+- If bit0 of field_5 is 0: address = 0x800565DC + byte4 * 4 → entry at index byte4, word 0
+- If bit0 of field_5 is 1: address = 0x800565DC + (19 + byte4) * 4 → entry at index 19+byte4, word 0
+
+And in Path 1:
+- If bit0 of field_5 is 0: address = 0x800565DC + 0 → entry at index 0, word 5 (offset 0x14)
+- If bit0 of field_5 is 1: address = 0x800565DC + 76 → entry at index 19, word 5 (offset 0x14)
+
+Wait, that doesn't quite make sense. Let me re-read Path 1:
+
+Path 1:
+- `a1 = 0x800565DC + (0 or 76)`
+- `v1 = *(a1 + 0x14)` → loads word at offset 0x14 from that base
+
+So if bit0=0: loads word at 0x800565DC + 0x14 = 0x800565F0 (word 5 of entry 0)
+If bit0=1: loads word at 0x800565DC + 76 + 0x14 = 0x800565DC + 96 = 0x80056620 (word 5 of entry 19)
+
+Path 2:
+- If bit0=0: loads word at 0x800565DC + byte4*4 (word 0 of entry byte4)
+- If bit0=1: loads word at 0x800565DC + (19+byte4)*4 (word 0 of entry 19+byte4)
+
+So the table structure seems to be:
+- 19 entries for "player 1" (indices 0-18)
+- 19 entries for "player 2" (indices 19-37)
+- Each entry is at least 6 words (24 bytes) wide (since Path 1 accesses word 5)
+
+Actually wait. Let me reconsider. The notes say "19 words" for the table. Let me look at the tabledump:
+
+```
+notes/frida_port_research/roster/tabledump.txt:264: 800565DC: F4EC 801C E3B0 801C  260 801D F054 801C
+```
+
+That's 8 words shown. The table has 19 entries per player, and each entry is... let me think about what "19 words" means.
+
+From `notes/FRIDA_PORT_RESEARCH.md:128`: "relocate to 20 wide; patch every reader's ×19 idiom"
+
+This suggests the table is 19 entries wide (per player), and they want to make it 20 wide. The "×19 idiom" is the computation that multiplies by 19 to get to the second player's table.
+
+So the table layout is:
+- Player 1: entries 0-18 (19 entries), each entry is some number of words
+- Player 2: entries 19-37 (19 entries), each entry is the same width
+
+The stride between P1 and P2 is 19 * entry_width words. But in the code, the stride is 19 words (76 bytes). So each entry is 1 word wide? But then Path 1 accesses offset +0x14 (word 5)...
+
+Hmm, wait. Let me reconsider. Maybe the table is:
+- 19 entries for P1, each 1 word → 19 words total
+- 19 entries for P2, each 1 word → 19 words total
+- Total: 38 words
+
+But Path 1 accesses `base + 0x14` which is word 5. If each entry is 1 word, then word 5 would be entry 5. That doesn't match the "index = char id" description.
+
+Actually, re-reading the note: "table `0x800565DC`, P1, 19 words, index = char id"
+
+I think this means: the P1 portion of the table is 19 words, and the index into it is the character ID. So each character has exactly one word in the P1 table.
+
+But then in Path 1, we access `base + 0x14` = `base + 20` bytes = word 5. If the P1 table is 19 words (indices 0-18), word 5 would be the 6th entry. But we're not indexing by character in Path 1 — we're accessing a fixed offset (word 5) from the base of the P1 or P2 section.
+
+Wait, I think I'm overcomplicating this. Let me re-read the code.
+
+In Path 1 (action == 0x20C):
+- The "index" into the table is fixed: 0 for P1, 19 for P2
+- The offset within the entry is 0x14 (word 5)
+
+In Path 2 (action != 0x20C):
+- The "index" into the table is byte4 for P1, 19+byte4 for P2
+- The offset within the entry is 0 (word 0)
+
+So the table is NOT 1 word per entry. It's a 2D structure:
+- Rows: 19 per player (character IDs 0-18)
+- Columns: at least 6 words (since we access word 5)
+- P1 block: 19 * 6 words? Or 19 * N words?
+
+Actually, the stride between P1 and P2 is exactly 19 words (76 bytes). So the P1 block is exactly 19 words. That means each "row" (character) is 1 word in the P1 block.
+
+But then Path 1 accesses word 5 of the P1 block, which is entry 5 (character 5's handler for action 0x20C). And Path 2 accesses entry byte4 (character byte4's handler for other actions).
+
+Wait, that makes more sense! The table is:
+- P1: 19 words, one per character (index 0-18)
+- P2: 19 words, one per character (index 0-18, stored at offset 19)
+
+And the function dispatches:
+- For action 0x20C: calls P1[5] or P2[5] (character 5's special handler)
+- For other actions: calls P1[char_id] or P2[char_id] (the character's general handler)
+
+Hmm, but that's weird. Why would action 0x20C always go to character 5?
+
+Let me re-read the code for Path 1 more carefully:
+
+```
+80030620  lui     a1, 0x8005
+80030624  lbu     v1, 0x5(a3)
+80030628  addiu   a1, a1, 0x65dc  ; = 0x800565DC
+8003062C  andi    v1, v1, 0x1
+80030630  sll     v0, v1, 2
+80030634  addu    v0, v0, v1
+80030638  sll     v0, v0, 2
+8003063C  subu    v0, v0, v1
+80030640  sll     v0, v0, 2
+80030644  addu    a1, a1, v0
+80030648  lw      v1, 0x14(a1)
+```
+
+So `a1 = 0x800565DC + (0 or 76)`, then `v1 = *(a1 + 0x14)`.
+
+If bit0=0: `v1 = *(0x800565DC + 0x14) = *(0x800565F0)` → word 5 of the table
+If bit0=1: `v1 = *(0x800565DC + 76 + 0x14) = *(0x800565DC + 96) = *(0x80056620)` → word 5 of the P2 block
+
+And in Path 2:
+```
+8003066C  lbu     v1, 0x5(a3)
+80030670  lbu     a1, 0x4(a3)
+...
+80030688  addu    v0, v0, a1
+8003068C  sll     v0, v0, 2
+80030690  addu    v0, v0, a2
+80030694  lw      v1, 0x0(v0)
+```
+
+If bit0=0: `v1 = *(0x800565DC + byte4 * 4)` → word byte4 of the P1 block
+If bit0=1: `v1 = *(0x800565DC + (19 + byte4) * 4)` → word (19+byte4) of the table = word byte4 of P2 block
+
+OK so my interpretation is:
+- The table at 0x800565DC has 38 words total (19 for P1, 19 for P2)
+- Each word is a function pointer
+- The index into the per-player table is the character ID (byte at offset 4 of the actor struct)
+- For action 0x20C specifically, it always uses character index 5 (a fixed character)
+- For other actions, it uses the actor's character ID
+
+Wait, but that's odd. Why would action 0x20C always go to character 5? Unless 0x20C is a special "host" action that's handled by a specific character (the host).
+
+From the notes: "The actor dispatcher 80030600 received host actor 8014A270 and action 0x67."
+
+So 0x67 is a normal action (not 0x20C), and it goes through Path 2.
+
+And from `docs/ENDINGS.md:172`: "slots 6-8 restored by `ending_host_events` v2 (cheat `notes/ending_host_cheat.txt`): the host's mouth movements are back, and all three lists stay on schedule. US equivalents: actor method `0x8..."
+
+This suggests that 0x20C might be related to "host events" or "ending" actions.
+
+Actually, let me reconsider. Maybe the "5" in Path 1 isn't a character ID but rather a column index in a 2D table. Let me look at the tabledump again:
+
+```
+800565DC: F4EC 801C E3B0 801C  260 801D F054 801C
+```
+
+These are 8 words. If the table is 19 words per player, we'd see:
+- Word 0: 0x1CECF4 (hmm, that doesn't look like a code address... wait, PS1 code is at 0x8000xxxx)
+
+Actually wait, these are little-endian. Let me re-read:
+- F4 EC 80 1C → 0x1C80ECF4? No, that's not a valid address.
+
+Hmm, actually on PS1, code is at 0x80000000-0x801FFFFF. Let me re-read the hex dump:
+`F4EC 801C E3B0 801C 260 801D F054 801C`
+
+If these are 16-bit values shown in pairs, then the 32-bit words are:
+- 0x1C80ECF4 — not a valid PS1 address
+- 0x1C80B0E3 — not valid
+- 0x1D800260 — not valid
+- 0x1C8054F0 — not valid
+
+That can't be right. Let me reconsider. Maybe the hex dump is showing bytes in groups of 4 (little-endian words):
+- F4 EC 80 1C → 0x1C80ECF4
+
+Still not valid. Unless the table contains data, not function pointers? But the code does `jalr` on the loaded value, so it must be a code address.
+
+Wait, maybe I'm misreading the hex dump format. Let me look again:
+```
+800565DC: F4EC 801C E3B0 801C  260 801D F054 801C
+```
+
+Maybe it's showing 16-bit halfwords: F4EC, 801C, E3B0, 801C, 0260, 801D, F054, 801C
+
+As 32-bit little-endian words:
+- 0x1C80ECF4
+- 0x1C80B0E3
+- 0x1D800260
+- 0x1C8054F0
+
+None of these are valid PS1 code addresses (should be 0x8000xxxx).
+
+Hmm, unless the tabledump is showing the bytes in a different order, or these are relative offsets, or I'm misreading the format.
+
+Actually, wait. Let me look at this differently. The datarefs.txt says:
+```
+800565DC size<=  152  exe:80030628 exe:80030668
+```
+
+Size ≤ 152 bytes. 152 / 4 = 38 words. That's exactly 19 + 19 = 38 words! So the table is 38 words (152 bytes), confirming 19 entries per player.
+
+Now, the tabledump might just be showing raw bytes in a non-standard format. Let me not worry about the exact values and focus on the code logic.
+
+Actually, I realize I might be misreading the hex dump. Let me try another interpretation:
+`F4EC 801C E3B0 801C  260 801D F054 801C`
+
+What if it's: `F4 EC 80 1C` `E3 B0 80 1C` `26 08 01 1D` `F0 54 80 1C`?
+
+No wait, that gives:
+- 0x1C80ECF4
+- 0x1C80B0E3
+- 0x1D010826
+- 0x1C8054F0
+
+Still not valid.
+
+Or maybe the dump is big-endian display of little-endian data?
+- F4EC 801C → bytes F4, EC, 80, 1C → LE word 0x1C80ECF4
+
+I think the tabledump might just be poorly formatted or I'm misunderstanding it. The key point from the code is clear: the table contains function pointers (since `jalr` is used on the loaded value).
+
+Let me just focus on writing the pseudocode.
+
+Now, about the arguments:
+- `a0` = pointer to an actor struct
+  - `*(a0 + 4)` = action ID (byte, masked to 10 bits)
+  - `*(a0 + 5)` = player ID (byte, bit 0 = 0 or 1, probably P1 or P2)
+- `a1` = parameter passed to the handler (preserved and restored)
+
+Wait, actually looking more carefully:
+
+In Path 2:
+```
+80030660  move    a0, a3       ; a0 = actor
+80030670  lbu     a1, 0x4(a3)  ; a1 = byte at offset 4 (character ID)
+```
+
+So in Path 2, the arguments to the called function are:
+- a0 = actor struct pointer
+- a1 = character ID (byte at offset 4)
+- a2 = 0x800565DC (table base)
+
+And in Path 1:
+- a0 = not set (retains whatever it was... actually a0 = a3 from the initial move? No, a3 = a0, but a0 itself isn't modified before Path 1)
+
+Wait, let me re-check. In Path 1:
+- a0 is not explicitly set before the call. It retains its original value (the actor pointer passed in).
+- a1 = 0x800565DC + (0 or 76) + 0x14 → this is the address of the function pointer, not an argument
+- Actually wait, a1 is used to compute the address, then `lw v1, 0x14(a1)` loads the function pointer. Then `jalr v1`.
+
+After the call, `a1 = t0` restores the original a1.
+
+So in Path 1, the arguments to the called function are:
+- a0 = actor (original)
+- a1 = 0x800565DC + (0 or 76) [the table base for this player]
+- a2 = not set (retains whatever)
+
+Hmm, but that seems odd. Let me re-read:
+
+```
+80030620  lui     a1, 0x8005
+80030624  lbu     v1, 0x5(a3)
+80030628  addiu   a1, a1, 0x65dc  ; = 0x800565DC
+8003062C  andi    v1, v1, 0x1
+80030630  sll     v0, v1, 2
+80030634  addu    v0, v0, v1
+80030638  sll     v0, v0, 2
+8003063C  subu    v0, v0, v1
+80030640  sll     v0, v0, 2
+80030644  addu    a1, a1, v0       ; a1 = 0x800565DC + 0 or 76
+80030648  lw      v1, 0x14(a1)    ; v1 = *(a1 + 0x14)
+8003064C  nop
+80030650  jalr    v1
+80030654  move    a1, t0          ; restore a1
+```
+
+So at the time of `jalr`, a1 = 0x800565DC + (0 or 76). This is the base address of the player's table section. And a0 is still the original actor pointer.
+
+In Path 2:
+```
+80030660  move    a0, a3          ; a0 = actor
+80030664  lui     a2, 0x8005
+80030668  addiu   a2, a2, 0x65dc  ; a2 = 0x800565DC
+8003066C  lbu     v1, 0x5(a3)
+80030670  lbu     a1, 0x4(a3)    ; a1 = character ID
+80030674  andi    v1, v1, 0x1
+...
+80030694  lw      v1, 0x0(v0)
+80030698  nop
+8003069C  jalr    v1
+800306A0  move    a1, t0          ; restore a1
+```
+
+At the time of `jalr`, a0 = actor, a1 = character ID, a2 = 0x800565DC.
+
+So the two paths pass different arguments to the handler:
+- Path 1 (action 0x20C): a0=actor, a1=table_base_for_player
+- Path 2 (other actions): a0=actor, a1=char_id, a2=table_base
+
+This is interesting. The handler for action 0x20C gets the table base as a1, while other handlers get the char_id as a1 and table base as a2.
+
+Now let me think about what 0x20C means. From the notes about endings and host events, 0x20C might be a special "host action" that's handled differently.
+
+Actually, looking at this from the Bust a Groove 2 context: this is a rhythm game where characters perform actions. The "actor" struct has:
+- offset 0: maybe a type or pointer
+- offset 4: action ID (byte)
+- offset 5: player slot (byte, bit 0 = P1/P2)
+
+The dispatcher routes the action to the appropriate handler based on:
+1. Whether the action is 0x20C (special) or not
+2. Which player (P1 or P2)
+3. Which character (for non-special actions)
+
+Let me now write the pseudocode.
+
+Actually, wait. Let me reconsider the "5" in Path 1. In Path 1, we always access word 5 (offset 0x14) of the player's table. This is a FIXED index, not the character ID. This suggests that for action 0x20C, there's a specific handler (at index 5 of the player's table) that handles it regardless of which character is acting.
+
+But that seems odd. Unless the table is structured differently than I think.
+
+Alternative interpretation: Maybe the table is NOT 19 entries per player. Maybe it's:
+- A flat array of 38 function pointers
+- Indices 0-18: P1 handlers for characters 0-18
+- Indices 19-37: P2 handlers for characters 0-18
+
+And for action 0x20C, it always calls handler at index 5 (P1) or index 24 (P2). This would be character 5's handler, used as a "default" or "host" handler for that specific action.
+
+OR, maybe the table is a 2D array:
+- 19 rows (characters) × N columns (actions)
+- P1: rows 0-18
+- P2: rows 19-37
+
+And each row has multiple columns. The stride between P1 and P2 is 19 * N words. But we computed the stride as 19 words, so N=1. That means each character has exactly one handler per player.
+
+But then Path 1 accessing word 5 means it's calling character 5's handler. And Path 2 calls character (byte4)'s handler.
+
+I think the most likely interpretation is:
+- The table is 38 function pointers (19 per player)
+- Each entry is a handler for a specific character
+- For action 0x20C, the dispatcher always calls character 5's handler (a "host" or "default" handler)
+- For other actions, it calls the acting character's handler
+
+This matches the note: "The actor dispatcher 80030600 received host actor 8014A270 and action 0x67." — action 0x67 goes through Path 2.
+
+And the ENDINGS note mentions "host's mouth movements" — maybe 0x20C is a "host event" action that's always handled by a specific character (the host character, index 5).
+
+Let me finalize my understanding and write the pseudocode.
+
+One more thing: the `ra` save/restore is unusual. The function saves `ra` to the stack and restores it before returning. This is probably to protect `ra` in case the called handler modifies it (though `jalr` should preserve `ra` since it doesn't use `ra` as the link register... actually, `jalr v1` does NOT set `ra`! It just jumps. So `ra` should be preserved by the jump itself. But the called function might clobber `ra` if it's not a proper function that saves/restores it. So the save/restore is a safety measure.)
+
+Actually wait, `jalr v1` without specifying a link register: `jalr v1` is equivalent to `jr v1` — it does NOT set `ra`. So the return address in `ra` is preserved by the jump instruction itself. But the called function might clobber `ra` if it's not written as a proper function. The save/restore here is defensive.
+
+Let me write the final pseudocode now.
+
+```c
+// Actor event dispatcher
+// a0 = actor struct pointer
+// a1 = parameter (passed through to handler, then restored)
+// Returns: whatever the handler returns (v0)
+
+void actor_dispatch(struct Actor *actor, int param) {
+    int action = actor->field_0x4 & 0x2FF;  // 10-bit action ID
+    int player = actor->field_0x5 & 1;      // 0 = P1, 1 = P2
+    int char_id = actor->field_0x4;         // byte at offset 4 (character ID)
+    
+    // Wait, field_0x4 is used both as action (masked) and as char_id (unmasked byte)?
+    // Let me re-check...
+```
+
+Hmm, wait. In Path 1:
+- `v0 = *(a3 + 4)` → `v0 = v0 & 0x2FF` → compared to 0x20C
+- This is the action ID
+
+In Path 2:
+- `a1 = *(a3 + 4)` (lbu, so just the low byte)
+- This is used as the character ID index
+
+But these are the SAME field! `*(a3 + 4)` is used as both the action ID (in the comparison) and the character ID (as the index). That's contradictory...
+
+Unless the struct layout is:
+- offset 4: a byte that is BOTH the action ID and the character ID? That doesn't make sense.
+
+Wait, let me re-read more carefully.
+
+In Path 1 (action == 0x20C):
+- The action is 0x20C (which is > 255, so it can't be a single byte)
+- `*(a3 + 4)` is loaded as a word (`lw`), then masked with 0x2FF
+- So `*(a3 + 4)` is at least 10 bits wide (or more)
+
+In Path 2 (action != 0x20C):
+- `a1 = *(a3 + 4)` is loaded as a byte (`lbu`)
+- This byte is used as the character index (0-18)
+
+So the field at offset 4 is:
+- In Path 1: the full value (word) masked to 10 bits equals 0x20C
+- In Path 2: the low byte is the character ID
+
+But 0x20C = 0b1000001100. The low byte is 0x0C = 12. So if the action is 0x20C, the character ID would be 12. But in Path 1, the character ID isn't used — instead, index 5 is used.
+
+Actually, I think the struct might be:
+- offset 4: action ID (at least 10 bits, stored as part of a larger field)
+- offset 5: player ID (bit 0)
+
+And the "character ID" in Path 2 is just the low byte of the action field, which happens to also encode the character. Or maybe the struct is:
+- offset 4: a byte that is the character ID
+- offset 5: a byte that is the player ID
+- And the action is stored elsewhere?
+
+Wait no, the code clearly loads `*(a3 + 4)` as a word and masks it to compare with 0x20C. And in Path 2, it loads `*(a3 + 4)` as a byte to use as an index.
+
+Let me reconsider. Maybe the struct is:
+- offset 0: something
+- offset 4: action ID (word, at least 10 bits)
+- offset 5: player bit (byte)
+
+And in Path 2, the low byte of the action ID is used as the character index. This would mean:
+- Actions 0x00-0x12 (0-18) map to characters 0-18
+- Action 0x20C is special (host action)
+
+But that's a weird design. The action ID doubles as the character ID for normal actions?
+
+Actually, in Bust a Groove 2, each character has a set of actions they can perform. The "action" might be encoded as: high bits = action type, low bits = character. Or the "action" field might actually be the character ID for normal dispatch, and 0x20C is a special "broadcast" action.
+
+Let me look at this from the game's perspective:
+- Bust a Groove 2 is a rhythm game where 2 players compete
+- Each player has a character
+- Characters perform various actions (dance moves, etc.)
+- There are "host" events (from the ending notes)
+
+I think the most sensible interpretation is:
+- `actor->field_0x4` (byte) = character ID (0-18) for normal actions
+- `actor->field_0x4` (word, masked to 10 bits) = action code; 0x20C is a special "host" action
+- `actor->field_0x5` (byte, bit 0) = player slot (0=P1, 1=P2)
+
+For normal actions, the character ID IS the action (or at least the index into the handler table). For the special 0x20C action, it always goes to handler index 5.
+
+Actually, you know what, I think I'm overanalyzing this. Let me just write the code as it is and note the ambiguity.
+
+Let me also note: the `t0` register is used to save `a1` (the original parameter). In Path 1, `t0 = a1` is in the delay slot of the `bne`. In Path 2, `t0` was already set in the delay slot (since the bne was taken, the delay slot still executed). So `t0` always holds the original `a1`.
+
+Wait, actually: if the bne is NOT taken (Path 1), the delay slot `move t0, a1` still executes. If the bne IS taken (Path 2), the delay slot also executes. So `t0` is always set to the original `a1` before either path proceeds. Good.
+
+Now let me write the final pseudocode:
+
+```c
+// actor_dispatch at 0x80030600
+// Dispatches an actor event to the appropriate handler function.
+//
+// Arguments:
+//   a0 = actor struct pointer
+//   a1 = pass-through parameter (restored after the call)
+//
+// Actor struct layout (confirmed from code):
+//   +0x04: action/character code (word, low 10 bits used for comparison)
+//   +0x05: player slot (bit 0: 0=P1, 1=P2)
+
+void actor_dispatch(void *actor, int param) {
+    int action_code = *(int*)(actor + 4) & 0x2FF;  // Confirmed: lw + andi
+    int player_bit  = *(unsigned char*)(actor + 5) & 1;  // Confirmed: lbu + andi
+    int char_id     = *(unsigned char*)(actor + 4);  // Confirmed: lbu (low byte only)
+    
+    // Table base: 0x800565DC, 19 entries per player, 1 word each
+    // P1 entries: 0x800565DC + 0..18
+    // P2 entries: 0x800565DC + 19..37
+    void **table = (void**)0x800565DC;  // Confirmed address
+    
+    if (action_code == 0x20C) {
+        // Special action: always dispatch to entry index 5 of the player's block
+        // Confirmed: fixed offset 0x14 (word 5) from the player's table base
+        void **block = &table[player_bit * 19];
+        void (*handler)(void) = block[5];  // word at offset 0x14
+        handler();
+        // a0 = actor (unchanged), a1 = block base (leftover from address calc)
+    } else {
+        // Normal action: dispatch to entry [char_id] of the player's block
+        // Confirmed: index = char_id, offset 0 (word 0)
+        void **block = &table[player_bit * 19];
+        void (*handler)(void) = block[char_id];  // word at offset 0
+        handler();
+        // a0 = actor, a1 = char_id, a2 = table base
+    }
+    
+    // a1 restored to original param after call (confirmed: move a1, t0)
+}
+```
+
+Hmm wait, I need to be more careful about what arguments are actually passed to the handler. Let me re-trace:
+
+**Path 1 (action == 0x20C):**
+At the time of `jalr v1`:
+- a0 = original a0 (actor pointer) — never modified in this path
+- a1 = 0x800565DC + (player_bit * 76) — the base of the player's table block
+- a2 = whatever it was (not set in this path)
+- a3 = actor (set at 0x80030604)
+
+After the call:
+- a1 = t0 (original param)
+
+**Path 2 (action != 0x20C):**
+At the time of `jalr v1`:
+- a0 = actor (set at 0x80030660)
+- a1 = char_id (byte at offset 4, set at 0x80030670)
+- a2 = 0x800565DC (set at 0x80030668)
+- a3 = actor (set at 0x80030604)
+
+After the call:
+- a1 = t0 (original param)
+
+So the handlers receive different arguments depending on the path. This is important.
+
+Now, about the return value: the function returns whatever `v0` is after the handler call. The handler's return value in `v0` is not modified before `jr ra`. So the return value is the handler's return value. (Confirmed: no writes to v0 between jalr and jr ra.)
+
+Let me also note: the function saves `ra` to the stack and restores it. This is unusual and suggests the handler might clobber `ra`. The `jalr v1` instruction does NOT set `ra` (it's just a jump), so the handler is expected to return via `jr ra` using the `ra` that was set by whoever called THIS function. The save/restore is a safety net.
+
+Actually wait, I need to double-check. `jalr v1` on MIPS R3000: the instruction is `JR Rs` (jump to register) or `JALR Rd, Rs`. Looking at the encoding:
+
+`80030650  jalr    v1`
+
+If this is `jalr v1` (which is `jalr ra, v1`), then it DOES set ra! Let me check the MIPS instruction set.
+
+Actually, in MIPS:
+- `jr rs` = jump to register (no link)
+- `jalr rd, rs` = jump and link to register
+
+The disassembly shows `jalr v1` which could be either. In many disassemblers, `jalr v1` means `jalr ra, v1` (with the link register being ra by default). But in this case, the code explicitly saves and restores `ra` around the call, which would be unnecessary if `jalr` sets `ra` (since the handler would need to return to this function via `ra`).
+
+Hmm, actually if `jalr ra, v1` is used, then `ra` is set to the return address (0x80030654), and the handler returns to 0x80030654. In that case, saving/restoring `ra` to the stack is to protect the ORIGINAL `ra` (the return address of whoever called this function). The handler would clobber `ra` (since it's a function that uses `ra` for its own return), so we need to save the outer `ra`.
+
+Yes, that makes sense. `jalr ra, v1` sets `ra = 0x80030654`, the handler runs and does `jr ra` to return to 0x80030654. But the handler has clobbered the original `ra` (which was the return address of the caller of actor_dispatch). So we saved it to the stack and restore it.
+
+This is the standard pattern for a function that calls another function and needs to preserve the caller's return address.
+
+OK, I'm confident in my analysis now. Let me write the final answer.
+
+One more check: the `bne` at 0x80030618 branches to 0x80030660 if `v0 != v1` (i.e., action != 0x20C). The delay slot is `move t0, a1`. After the branch (if taken), execution continues at 0x80030660. If not taken, execution continues at 0x80030620.
+
+Let me verify: 0x80030618 is the bne, 0x8003061C is the delay slot (move t0, a1), 0x80030620 is the next instruction (not taken path), 0x80030660 is the taken path.
+
+Yes, that's correct.
+
+Now for the global variables:
+- 0x800565DC: the handler table (read only, 152 bytes = 38 words). Confirmed by the code and the datarefs.txt.
+
+Functions called:
+- The handler function (dynamically dispatched via function pointer)
+
+Let me write the complete answer now.

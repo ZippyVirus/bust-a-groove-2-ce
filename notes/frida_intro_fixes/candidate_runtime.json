@@ -1,0 +1,503 @@
+{
+  "samples": [
+    {
+      "target": 180,
+      "xa": 182,
+      "beat": 0,
+      "scores": [
+        0,
+        0
+      ],
+      "eye": [
+        -15,
+        1116,
+        5205
+      ],
+      "native_z_offset": 0,
+      "matrix": "9a1900001400000003f0a3000c005dff03f0fffffdffffff8c0300007d140000",
+      "image": "candidate_180.png",
+      "spu": {
+        "voices": [
+          {
+            "voice": 0,
+            "volume_left": 6368,
+            "volume_right": 6368,
+            "pitch": 1722,
+            "start_address": "0xBD7A",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x1FC0",
+            "adsr_volume": 32767,
+            "repeat_address": "0xBD7C",
+            "endx": false,
+            "noise_enabled": false,
+            "reverb_enabled": true
+          },
+          {
+            "voice": 1,
+            "volume_left": 3246,
+            "volume_right": 3246,
+            "pitch": 1367,
+            "start_address": "0x06EC",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x1FC0",
+            "adsr_volume": 32767,
+            "repeat_address": "0x06EE",
+            "endx": false,
+            "noise_enabled": false,
+            "reverb_enabled": true
+          },
+          {
+            "voice": 2,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x919C",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": true
+          },
+          {
+            "voice": 3,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 4,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 5,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 6,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 7,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 8,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 9,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 10,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 11,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 12,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 13,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 14,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 15,
+            "volume_left": 2322,
+            "volume_right": 0,
+            "pitch": 1149,
+            "start_address": "0x0202",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x1FC0",
+            "adsr_volume": 32767,
+            "repeat_address": "0x0218",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": true
+          },
+          {
+            "voice": 16,
+            "volume_left": 0,
+            "volume_right": 2322,
+            "pitch": 1085,
+            "start_address": "0x0202",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x1FC0",
+            "adsr_volume": 32767,
+            "repeat_address": "0x0218",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": true
+          },
+          {
+            "voice": 17,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 18,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 19,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 20,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 21,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 22,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          },
+          {
+            "voice": 23,
+            "volume_left": 0,
+            "volume_right": 0,
+            "pitch": 4096,
+            "start_address": "0x0200",
+            "adsr_lo": "0x80FF",
+            "adsr_hi": "0x4000",
+            "adsr_volume": 0,
+            "repeat_address": "0x0200",
+            "endx": true,
+            "noise_enabled": false,
+            "reverb_enabled": false
+          }
+        ],
+        "endx_register": "0x00FFFFFC"
+      },
+      "actors": [
+        {
+          "scale": 132,
+          "anchor": -784
+        },
+        {
+          "scale": 132,
+          "anchor": 784
+        }
+      ]
+    },
+    {
+      "target": 540,
+      "xa": 543,
+      "beat": 0,
+      "scores": [
+        0,
+        0
+      ],
+      "eye": [
+        -15,
+        1116,
+        5205
+      ],
+      "native_z_offset": 0,
+      "matrix": "9a1900001400000003f0a3000c005dff03f0fffffdffffff8c0300007d140000",
+      "image": "candidate_540.png",
+      "spu": null,
+      "actors": [
+        {
+          "scale": 132,
+          "anchor": -784
+        },
+        {
+          "scale": 132,
+          "anchor": 784
+        }
+      ]
+    },
+    {
+      "target": 610,
+      "xa": 614,
+      "beat": 0,
+      "scores": [
+        0,
+        0
+      ],
+      "eye": [
+        -15,
+        1116,
+        5205
+      ],
+      "native_z_offset": 0,
+      "matrix": "9a1900001400000003f0a3000c005dff03f0fffffdffffff8c0300007d140000",
+      "image": "candidate_610.png",
+      "spu": null,
+      "actors": [
+        {
+          "scale": 132,
+          "anchor": -784
+        },
+        {
+          "scale": 132,
+          "anchor": 784
+        }
+      ]
+    },
+    {
+      "target": 650,
+      "xa": 653,
+      "beat": 1,
+      "scores": [
+        0,
+        0
+      ],
+      "eye": [
+        -1,
+        780,
+        4062
+      ],
+      "native_z_offset": 0,
+      "matrix": "9a1900000000000000f019000000e7ff00f0ffff01000000f3020000e20f0000",
+      "image": "candidate_650.png",
+      "spu": null,
+      "actors": [
+        {
+          "scale": 132,
+          "anchor": -784
+        },
+        {
+          "scale": 132,
+          "anchor": 784
+        }
+      ]
+    }
+  ],
+  "sounds": [
+    {
+      "clock": 426,
+      "pc": "0x8002D050",
+      "id": "0x0000000C"
+    },
+    {
+      "clock": 426,
+      "pc": "0x8002D050",
+      "id": "0x0000000D"
+    },
+    {
+      "clock": 142,
+      "pc": "0x8002D050",
+      "id": "0x00004000"
+    },
+    {
+      "clock": 172,
+      "pc": "0x8002D050",
+      "id": "0x00000001"
+    },
+    {
+      "clock": 232,
+      "pc": "0x8002D050",
+      "id": "0x00000001"
+    },
+    {
+      "clock": 262,
+      "pc": "0x8002D050",
+      "id": "0x00004001"
+    },
+    {
+      "clock": 290,
+      "pc": "0x8002D050",
+      "id": "0x00001000"
+    },
+    {
+      "clock": 322,
+      "pc": "0x8002D050",
+      "id": "0x00004002"
+    },
+    {
+      "clock": 322,
+      "pc": "0x8002D050",
+      "id": "0x00001001"
+    }
+  ]
+}

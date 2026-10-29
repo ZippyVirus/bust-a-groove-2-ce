@@ -1,0 +1,71 @@
+{
+  "noop_imports": [
+    {
+      "entry": 123,
+      "ok": true,
+      "byte_identical": true,
+      "texture_changes": 0,
+      "log": [
+        "faces: 1663 original polygons: 1663 unchanged, 0 moved, 0 removed or reshaped; 0 new triangles",
+        "parts rebuilt: none",
+        "memory P1: 487420 of 488092 bytes (+672 spare; original costume +672 spare). Model block 70332 -> 70332 B, GPU packets 69484 -> 69484 B per frame buffer",
+        "memory P2: 487420 of 488156 bytes (+736 spare; original costume +736 spare). Model block 70332 -> 70332 B, GPU packets 69484 -> 69484 B per frame buffer"
+      ]
+    },
+    {
+      "entry": 195,
+      "ok": true,
+      "byte_identical": true,
+      "texture_changes": 0,
+      "log": [
+        "faces: 1663 original polygons: 1663 unchanged, 0 moved, 0 removed or reshaped; 0 new triangles",
+        "parts rebuilt: none",
+        "memory P1: 487420 of 488092 bytes (+672 spare; original costume +672 spare). Model block 70332 -> 70332 B, GPU packets 69484 -> 69484 B per frame buffer",
+        "memory P2: 487420 of 488156 bytes (+736 spare; original costume +736 spare). Model block 70332 -> 70332 B, GPU packets 69484 -> 69484 B per frame buffer"
+      ]
+    },
+    {
+      "entry": 129,
+      "ok": true,
+      "byte_identical": true,
+      "texture_changes": 0,
+      "log": [
+        "faces: 1371 original polygons: 1371 unchanged, 0 moved, 0 removed or reshaped; 0 new triangles",
+        "parts rebuilt: none",
+        "memory P1: 487180 of 488092 bytes (+912 spare; original costume +912 spare). Model block 60308 -> 60308 B, GPU packets 61888 -> 61888 B per frame buffer",
+        "memory P2: 487180 of 488156 bytes (+976 spare; original costume +976 spare). Model block 60308 -> 60308 B, GPU packets 61888 -> 61888 B per frame buffer"
+      ]
+    },
+    {
+      "entry": 127,
+      "ok": false,
+      "error": "primitive type 10 has no packet size yet (only Bi-O types 0-9 are measured)",
+      "log": [
+        "faces: 1663 original polygons: 1663 unchanged, 0 moved, 0 removed or reshaped; 0 new triangles",
+        "parts rebuilt: none"
+      ]
+    },
+    {
+      "entry": 131,
+      "ok": false,
+      "error": "primitive type 10 has no packet size yet (only Bi-O types 0-9 are measured)",
+      "log": [
+        "faces: 1663 original polygons: 1663 unchanged, 0 moved, 0 removed or reshaped; 0 new triangles",
+        "parts rebuilt: none"
+      ]
+    },
+    {
+      "entry": 125,
+      "ok": false,
+      "error": "primitive type 12 has no packet size yet (only Bi-O types 0-9 are measured)",
+      "log": [
+        "faces: 852 original polygons: 852 unchanged, 0 moved, 0 removed or reshaped; 0 new triangles",
+        "parts rebuilt: none"
+      ]
+    }
+  ],
+  "studio_costume_guard": {
+    "ok": false,
+    "error": "Exported Ghidra edits belong to a different build profile. Use Build Candidate in Ghidra, or export the intended workspace first."
+  }
+}

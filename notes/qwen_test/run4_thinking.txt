@@ -1,0 +1,474 @@
+Let me carefully analyze this MIPS disassembly function at 0x80035760.
+
+First, let me trace through the code step by step.
+
+**Prologue:**
+```
+80035760  addiu   sp, sp, -0x40        ; allocate 0x40 bytes of stack
+80035764  sw      s1, 0x24(sp)        ; save s1
+80035768  move    s1, a0              ; s1 = arg0 (track number)
+8003576C  sw      s0, 0x20(sp)        ; save s0
+80035770  move    s0, a1              ; s0 = arg1 (flag)
+80035774  slti    v0, s1, 0x20        ; v0 = (track < 32)
+80035778  sw      ra, 0x3c(sp)        ; save ra
+8003577C  sw      s6, 0x38(sp)        ; save s6
+80035780  sw      s5, 0x34(sp)        ; save s5
+80035784  sw      s4, 0x30(sp)        ; save s4
+80035788  sw      s3, 0x2c(sp)        ; save s3
+8003578C  beqz    v0, 0x800357a8      ; if track >= 32, jump to 0x800357a8 (return -1)
+80035790  sw      s2, 0x28(sp)        ; save s2 (delay slot)
+80035794  lui     v0, 0x8009
+80035798  lh      a0, -0x5cb0(v0)     ; a0 = *(halfword*)0x8008A350 (current track, -1 = none)
+8003579C  addiu   v1, zero, -1        ; v1 = -1
+800357A0  beq     a0, v1, 0x800357b0  ; if current_track == -1, continue (no track playing)
+800357A4  move    s6, v0              ; s6 = 0x8009 (upper bits for later use)
+800357A8  j       0x800358a0          ; jump to epilogue (return -1)
+800357AC  addiu   v0, zero, -1        ; v0 = -1 (return value, in delay slot)
+```
+
+So if track >= 32, or if a track is already playing (current_track != -1), return -1.
+
+**Main body (starting at 0x800357B0):**
+
+```
+800357B0  addiu   a0, zero, 0xb       ; a0 = 0xB (Mute command)
+800357B4  move    a1, zero            ; a1 = 0 (no params)
+800357B8  jal     0x80043f5c          ; call SDK function (likely CdControl)
+800357BC  move    a2, zero            ; a2 = 0 (no result buffer, delay slot)
+```
+
+So: `CdControl(0xB, 0, 0)` → Mute
+
+```
+800357C0  addiu   a0, zero, 0xd       ; a0 = 0xD (Setfilter command)
+800357C4  addiu   a1, sp, 0x10        ; a1 = &local_struct (CdlFILTER)
+800357C8  move    a2, zero            ; a2 = 0
+800357CC  addiu   v0, zero, 1         ; v0 = 1 (file number)
+800357D0  andi    v1, s1, 7           ; v1 = track & 7 (channel)
+800357D4  sb      v0, 0x10(sp)        ; filter.file = 1
+800357D8  lui     v0, 0x8009          ; (delay slot)
+800357DC  sb      v1, 0x11(sp)        ; filter.channel = track & 7
+800357E0  jal     0x800441cc          ; call SDK function (likely CdControl)
+800357E4  sb      v1, -0x5ca3(v0)     ; *(byte*)0x8008A35D = track & 7 (store current channel)
+800357E8  addiu   a0, zero, 0xe       ; a0 = 0xE (Setmode command)
+800357EC  addiu   a1, sp, 0x18        ; a1 = &mode_value
+800357F0  move    a2, zero            ; a2 = 0
+800357F4  addiu   v0, zero, 0xc8      ; v0 = 0xC8 (mode value)
+800357F8  jal     0x800441cc          ; call SDK function
+800357FC  sb      v0, 0x18(sp)        ; *(byte*)0x18(sp) = 0xC8 (store mode value in local)
+```
+
+Wait, let me re-read this. The `sb v0, 0x18(sp)` is in the delay slot of the `jal`. So it stores 0xC8 at sp+0x18. But `a1` was set to `sp+0x18` before the call. So the SDK function reads the mode value from `sp+0x18`. But the store happens in the delay slot...
+
+Actually wait. Let me re-read. The `jal` at 0x800357F8 has its delay slot at 0x800357FC which is `sb v0, 0x18(sp)`. So the sequence is:
+1. `sb v0, 0x18(sp)` executes (stores 0xC8 at sp+0x18)
+2. Then `jal 0x800441cc` jumps
+
+So the mode value 0xC8 is stored at sp+0x18 before the call. The SDK function reads from a1 = sp+0x18. That makes sense.
+
+Actually wait, I need to be more careful. In MIPS, the delay slot instruction executes BEFORE the branch/jump. So:
+
+```
+800357F8  jal     0x800441cc          ; (this is the branch)
+800357FC  sb      v0, 0x18(sp)        ; (this executes first, then the jump happens)
+```
+
+So yes, `sp+0x18` gets 0xC8 stored, then the call happens. The SDK function at 0x800441cc receives a1 = sp+0x18 and reads the byte 0xC8 from there.
+
+Similarly for the Setfilter call:
+```
+800357E0  jal     0x800441cc
+800357E4  sb      v1, -0x5ca3(v0)     ; store channel to global
+```
+
+The delay slot stores the channel to the global. The call itself uses a1 = sp+0x10 which was already set up.
+
+Now let me continue:
+
+```
+80035800  andi    s3, s0, 1           ; s3 = flag & 1 (bit 0 of arg1)
+80035804  lui     s5, 0x8009          ; s5 = 0x80090000
+80035808  lui     s4, 0x8009          ; s4 = 0x80090000
+8003580C  addiu   s2, s4, -0x5cc8     ; s2 = 0x8008A338 (XA file positions array)
+```
+
+Now the interesting part:
+
+```
+80035810  bgez    s1, 0x8003581c      ; if track >= 0, jump to 0x8003581c
+80035814  move    v0, s1              ; v0 = track (negative)
+80035818  addiu   v0, s1, 7           ; v0 = track + 7 (for arithmetic shift right by 3)
+8003581C  addiu   a0, zero, 0x1b      ; a0 = 0x1B (ReadS command)
+80035820  sra     v0, v0, 3           ; v0 = (track + 7) >> 3 = track / 8 (arithmetic)
+```
+
+Wait, let me think about this more carefully. The `bgez` at 0x80035810 checks if s1 (track) >= 0. If yes, jump to 0x8003581c. If no (track < 0), fall through to 0x80035814.
+
+But wait, we already checked `track < 32` at the top. And track is an unsigned comparison (slti checks if track < 32). So track is in range 0-31 normally. But if track is negative (as a signed value), it would pass the `slti` check (since negative numbers are less than 32).
+
+Actually, `slti v0, s1, 0x20` checks if s1 < 32. If s1 is negative (e.g., -1 = 0xFFFFFFFF), then -1 < 32 is true, so it would pass. So the function could receive a negative track number.
+
+When track is negative:
+- `v0 = track` (e.g., -1)
+- `v0 = track + 7` (e.g., 6)
+- `sra v0, v0, 3` → arithmetic right shift by 3 → 6 >> 3 = 0
+
+When track is non-negative (0-31):
+- Jump to 0x8003581c
+- `sra v0, v0, 3` → v0 is still the value from 0x800357CC which was `addiu v0, zero, 1`... 
+
+Wait no. Let me re-trace. After the jump at 0x800357A8 to 0x800358A0 (epilogue), we never get here. So we only reach 0x80035810 if we passed both checks (track < 32 AND current_track == -1).
+
+At 0x80035810, v0 currently holds... let me trace back. The last time v0 was set before 0x80035810:
+- 0x800357F4: `addiu v0, zero, 0xc8` → v0 = 0xC8
+- 0x800357FC: `sb v0, 0x18(sp)` → stores 0xC8, v0 still 0xC8
+
+So at 0x80035810, v0 = 0xC8.
+
+If track >= 0 (which it should be since we checked track < 32 and it's a valid unsigned value 0-31):
+- Jump to 0x8003581c
+- 0x80035820: `sra v0, v0, 3` → 0xC8 >> 3 = 0x19 = 25?
+
+That doesn't make sense. Let me re-read...
+
+Oh wait, I think I'm confusing myself. Let me re-read the branch:
+
+```
+80035810  bgez    s1, 0x8003581c      ; branch if s1 >= 0 to 0x8003581c
+80035814  move    v0, s1              ; v0 = s1 (track, negative)
+80035818  addiu   v0, s1, 7           ; v0 = s1 + 7
+8003581C  addiu   a0, zero, 0x1b      ; a0 = 0x1B (this is in the delay slot of bgez!)
+80035820  sra     v0, v0, 3           ; v0 = v0 >> 3 (arithmetic)
+```
+
+AH WAIT. The `addiu a0, zero, 0x1b` at 0x8003581C is in the DELAY SLOT of the `bgez` at 0x80035810! So it ALWAYS executes, regardless of whether the branch is taken or not.
+
+So the flow is:
+1. `bgez s1, 0x8003581c` — check if track >= 0
+2. `addiu a0, zero, 0x1b` — ALWAYS executes (delay slot), sets a0 = 0x1B (ReadS)
+3. If track >= 0: jump to 0x8003581c (which is right after the delay slot instruction)
+4. If track < 0: fall through to 0x80035814
+
+If track >= 0 (normal case, 0-31):
+- We land at 0x8003581c (after the delay slot)
+- 0x80035820: `sra v0, v0, 3` — but what is v0 here?
+
+v0 was last set at 0x800357F4: `addiu v0, zero, 0xc8`. So v0 = 0xC8.
+0xC8 = 200 in decimal. 200 >> 3 = 25. That's not a valid file index.
+
+Hmm, that can't be right. Let me reconsider.
+
+Wait, I think I need to re-examine. Let me look at what v0 is when we reach 0x80035810.
+
+Actually, let me re-trace more carefully from 0x800357F8:
+
+```
+800357F4  addiu   v0, zero, 0xc8      ; v0 = 0xC8
+800357F8  jal     0x800441cc          ; call SDK (Setmode)
+800357FC  sb      v0, 0x18(sp)        ; delay slot: store 0xC8 at sp+0x18
+```
+
+After the jal returns, v0 = return value of the SDK call (likely 1 for success).
+
+Then:
+```
+80035800  andi    s3, s0, 1           ; s3 = flag & 1
+80035804  lui     s5, 0x8009          ; s5 = 0x80090000
+80035808  lui     s4, 0x8009          ; s4 = 0x80090000
+8003580C  addiu   s2, s4, -0x5cc8     ; s2 = 0x8008A338
+80035810  bgez    s1, 0x8003581c      ; if track >= 0, go to 0x8003581c
+```
+
+So at 0x80035810, v0 = return value of Setmode call (probably 1 or 0).
+
+If track >= 0 (which it must be, since we checked track < 32 and it's a valid unsigned value):
+- Delay slot: `addiu a0, zero, 0x1b` → a0 = 0x1B
+- Jump to 0x8003581c
+- 0x80035820: `sra v0, v0, 3` → v0 = (return_value) >> 3
+
+If the SDK returned 1 (success), then 1 >> 3 = 0. That would be file index 0.
+If the SDK returned 0 (failure), then 0 >> 3 = 0. Also file index 0.
+
+Hmm, that seems wrong. The file index should be track >> 3.
+
+Wait, I think I'm misreading the code. Let me look again...
+
+Actually, I think the issue is that I'm not accounting for what happens in the negative track case properly. Let me re-read:
+
+The `bgez` checks if s1 (track) >= 0. In the normal case (track 0-31), the branch IS taken, and we go to 0x8003581c. The delay slot `addiu a0, zero, 0x1b` still executes.
+
+Then at 0x80035820: `sra v0, v0, 3`. But v0 here is... 
+
+Hmm, wait. I think the disassembly might be slightly misleading me. Let me look at this differently.
+
+Actually, I wonder if the compiler is doing something clever here. The pattern:
+
+```
+bgez    s1, target      ; if s1 >= 0, skip the next two instructions
+move    v0, s1          ; v0 = s1 (only if s1 < 0)
+addiu   v0, s1, 7       ; v0 = s1 + 7 (only if s1 < 0)
+target:
+...
+sra     v0, v0, 3       ; v0 = v0 >> 3
+```
+
+This is the standard MIPS idiom for computing `s1 / 8` (integer division by 8) that works correctly for negative numbers too. For non-negative s1, v0 is already s1 (or some other value that gets overwritten), and for negative s1, we add 7 before the arithmetic shift to get correct floor division.
+
+But wait, in the non-negative case, what is v0 when we reach the `sra`? It's whatever v0 was before the `bgez`. 
+
+OH WAIT. I think I need to re-read this more carefully. Let me look at the actual instruction at 0x8003581C:
+
+```
+80035810  bgez    s1, 0x8003581c
+80035814  move    v0, s1
+80035818  addiu   v0, s1, 7
+8003581C  addiu   a0, zero, 0x1b
+80035820  sra     v0, v0, 3
+```
+
+The `addiu a0, zero, 0x1b` at 0x8003581C is the delay slot of the `bgez`. It ALWAYS executes.
+
+If the branch is taken (s1 >= 0), we go to 0x8003581C. But wait, 0x8003581C IS the delay slot instruction! In MIPS, when a branch is taken, the delay slot instruction still executes, and then the PC goes to the target. So:
+
+- bgez s1, 0x8003581c: if s1 >= 0, after executing the delay slot (0x8003581C), PC = 0x8003581C
+- If s1 < 0: execute 0x80035814, 0x80035818, then 0x8003581C, then 0x80035820
+
+Wait no, that's not right either. Let me think about this more carefully.
+
+In MIPS:
+- PC = 0x80035810: execute `bgez s1, 0x8003581c`
+- PC = 0x80035814 (delay slot): execute `move v0, s1` (ALWAYS)
+- If branch taken: PC = 0x8003581C
+- If branch not taken: PC = 0x80035818
+
+Wait, that's also not right. The delay slot is the instruction IMMEDIATELY after the branch. So:
+
+- PC = 0x80035810: `bgez s1, 0x8003581c`
+- PC = 0x80035814: `move v0, s1` (this is the delay slot, ALWAYS executes)
+- If branch taken (s1 >= 0): PC = 0x8003581C
+- If branch not taken (s1 < 0): PC = 0x80035818
+
+So:
+- If s1 >= 0: execute `move v0, s1`, then jump to 0x8003581C
+  - At 0x8003581C: `addiu a0, zero, 0x1b`
+  - At 0x80035820: `sra v0, v0, 3` → v0 = s1 >> 3 = track / 8 ✓
+
+- If s1 < 0: execute `move v0, s1`, then `addiu v0, s1, 7`, then `addiu a0, zero, 0x1b`, then `sra v0, v0, 3`
+  - v0 = (s1 + 7) >> 3 (arithmetic) = floor(s1/8) for negative s1 ✓
+
+So the code computes `file_index = track / 8` (integer division, works for negative too), and sets `a0 = 0x1B` (ReadS command).
+
+This makes much more sense! The file index is `track >> 3` (or `(track+7) >> 3` for negative tracks).
+
+Now continuing:
+
+```
+80035824  sll     s0, v0, 2           ; s0 = file_index * 4 (byte offset into CdlLOC array)
+80035828  addu    a1, s0, s2          ; a1 = 0x8008A338 + file_index * 4 (pointer to CdlLOC)
+8003582C  jal     0x800441cc          ; call SDK (ReadS with CdlLOC)
+80035830  move    a2, zero            ; a2 = 0 (delay slot)
+80035834  beqz    v0, 0x80035810      ; if return == 0 (failure), loop back to retry
+80035838  addiu   a0, zero, 0xc       ; a0 = 0xC (Demute, delay slot)
+```
+
+So this is a retry loop! If ReadS fails (returns 0), go back and try again. This matches the reference note: "ReadS (retried)".
+
+After successful ReadS:
+
+```
+80035838  addiu   a0, zero, 0xc       ; a0 = 0xC (Demute) [delay slot of beqz]
+8003583C  move    a1, zero            ; a1 = 0
+80035840  jal     0x80043f5c          ; call SDK (Demute)
+80035844  move    a2, zero            ; a2 = 0 (delay slot)
+```
+
+So: `CdControl(0xC, 0, 0)` → Demute
+
+Then:
+
+```
+80035848  lui     v0, 0x8009          ; v0 = 0x80090000
+8003584C  addiu   a2, s4, -0x5cc8     ; a2 = 0x8008A338 (XA file positions)
+80035850  sh      s1, -0x5cb0(s6)     ; *(halfword*)0x8008A350 = track (store current track)
+80035854  sh      s3, -0x5cb8(v0)     ; *(halfword*)0x8008A348 = flag & 1
+80035858  move    v0, s0              ; v0 = file_index * 4
+8003585C  addu    a1, a2, v0          ; a1 = 0x8008A338 + file_index * 4 (CdlLOC pointer)
+80035860  move    v0, a1              ; v0 = CdlLOC pointer
+80035864  lbu     v1, 1(v0)           ; v1 = CdlLOC.second (byte 1)
+80035868  lbu     a0, 2(a1)           ; a0 = CdlLOC.sector (byte 2)
+8003586C  sll     v1, v1, 8           ; v1 = second << 8
+80035870  addu    a1, a0, v1          ; a1 = (second << 8) | sector
+80035874  sw      a1, -0x5ca8(s5)     ; *(word*)0x8008A358 = (second << 8) | sector
+80035878  addu    v0, s0, a2          ; v0 = file_index * 4 + 0x8008A338 = CdlLOC pointer
+8003587C  lbu     a0, (v0)            ; a0 = CdlLOC.minute (byte 0)
+80035880  move    v0, zero            ; v0 = 0
+80035884  lui     v1, 0x8009          ; v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)   ; *(word*)0x8008A354 = 0 (clear elapsed time)
+8003588C  lui     v1, 0x8009          ; v1 = 0x80090000 (delay slot)
+80035890  sll     a0, a0, 0x10        ; a0 = minute << 16
+80035894  addu    a0, a1, a0          ; a0 = (minute << 16) | (second << 8) | sector
+80035898  sw      a0, -0x5ca8(s5)     ; *(word*)0x8008A358 = packed position
+8003589C  sw      a0, -0x5cb4(v1)     ; *(word*)0x8008A34C = packed position
+```
+
+Wait, I see that 0x8008A358 is written twice. First with (second << 8) | sector, then with the full packed value (minute << 16) | (second << 8) | sector. So the first write is partially overwritten by the second. The final value at 0x8008A358 is the full packed position.
+
+And 0x8008A34C also gets the full packed position.
+
+So the function:
+1. Checks track < 32, returns -1 if not
+2. Checks no track is currently playing (0x8008A350 == -1), returns -1 if one is
+3. Mutes CD audio (command 0xB)
+4. Sets XA filter to file=1, channel=track&7 (command 0xD)
+5. Stores current channel to 0x8008A35D
+6. Sets mode to 0xC8 (command 0xE)
+7. Stores flag&1 to 0x8008A348
+8. Computes file_index = track / 8
+9. Reads sector (ReadS, command 0x1B) with retry loop, using CdlLOC from 0x8008A338 + file_index*4
+10. Demutes CD audio (command 0xC)
+11. Stores track number to 0x8008A350
+12. Reads CdlLOC and packs minute/second/sector into 0x8008A358 and 0x8008A34C
+13. Clears elapsed time counter at 0x8008A354
+14. Returns 0 (success)
+
+Now let me identify the two SDK functions:
+- 0x80043F5C: Called with (0xB, 0, 0) and (0xC, 0, 0) — Mute and Demute. These are simple commands with no parameters. This is likely `CdControl` or `CdControlB`.
+- 0x800441CC: Called with (0xD, &filter, 0), (0xE, &mode, 0), and (0x1B, &cdlloc, 0) — Setfilter, Setmode, ReadS. These have parameters. This is also likely `CdControl` or `CdControlB`.
+
+The difference between the two might be that one is `CdControl` (waits) and the other is `CdControlB` (also waits) or `CdControlF` (doesn't wait). Or one might be a different variant.
+
+Actually, looking at the reference notes: "0x80043F5C, 0x800441CC | SDK CD control calls used by the play function (0x800441CC has its return value retried, like CdControl). Which PsyQ name is which: Unknown"
+
+So both are CD control calls, and we don't know exactly which PsyQ name maps to which. The one at 0x800441CC is the one that gets retried (ReadS), which makes sense as `CdControl` (blocking, returns 0 on failure).
+
+Now for the CdlFILTER structure: it's 4 bytes: file, channel, 2 bytes padding. The code stores:
+- sp+0x10: file = 1
+- sp+0x11: channel = track & 7
+
+So file is always 1? That's interesting. Looking at the reference: "file = track >> 3, channel = track & 7". But the code sets file = 1 (constant) in the filter, and uses track >> 3 as the index into the CdlLOC array.
+
+Wait, I think I misread. Let me look again:
+
+```
+800357CC  addiu   v0, zero, 1         ; v0 = 1
+800357D0  andi    v1, s1, 7           ; v1 = track & 7
+800357D4  sb      v0, 0x10(sp)        ; filter[0] = 1 (file)
+800357DC  sb      v1, 0x11(sp)        ; filter[1] = track & 7 (channel)
+```
+
+So the XA filter file is hardcoded to 1. This is the XA file number on the CD (XA files are numbered starting from 0 or 1 on the disc). The game has 4 XA files (based on the 4 CdlLOC entries at 0x8008A338), and they're probably XA files 1-4 on the disc. The filter file=1 might mean "XA file 1" which could be the first music file.
+
+Actually wait, looking at the reference notes more carefully: "Track < 32; file = track >> 3, channel = track & 7". So with 4 files and 8 channels each, we get 32 tracks. The file index (track >> 3) is used to index into the CdlLOC array to find the disc position. The XA filter file number is a different thing — it's the XA file number as the CD-ROM controller knows it.
+
+Hmm, but the filter file is hardcoded to 1. That seems like it might be a bug or it might be that all music is in XA file 1 with different channels. Actually, looking at XA format, a single XA file can contain multiple channels (up to 8). So it's possible that all 32 tracks are in a single XA file (file 1) with 32 channels, and the CdlLOC array just stores the start positions of each "group of 8 channels" or something.
+
+Actually, I think the more likely interpretation is:
+- The 4 XA files on the disc are XA file numbers 1, 2, 3, 4 (or 0, 1, 2, 3)
+- The filter should be set to the appropriate file number based on track >> 3
+- But the code hardcodes it to 1
+
+This could be a bug, or it could be that the game only uses XA file 1 for all music (with all 32 channels in one file). The CdlLOC array would then store seek positions within that single file.
+
+Actually, re-reading the reference: "Startup: finds the 4 XA files and fills 0x8008A338". So there ARE 4 separate XA files. And the filter file is hardcoded to 1. This is suspicious.
+
+Wait, maybe I should reconsider. In XA format, the "file" number in the filter might refer to something different. Let me think...
+
+In the CD-ROM XA format, when you use Setfilter, the "file" field specifies which XA file to play. If the game has 4 XA files (numbered 1-4 or 0-3), then setting file=1 would only play from XA file 1. But the ReadS command seeks to a specific position, so maybe the file number in the filter doesn't matter as much when you're doing explicit seeks.
+
+Actually, I think the key insight is: ReadS (command 0x1B) reads a sector from the CD at the position specified by the CdlLOC. The Setfilter with file=1 and channel=track&7 tells the XA decoder which channel to output. The file number in the filter might just need to be valid (non-zero) for the XA mode to work, and the actual data comes from wherever ReadS seeks to.
+
+Or perhaps all the music tracks are actually in XA file 1, and the "4 XA files" in the CdlLOC array are 4 different tracks/sections within that file. This is getting speculative.
+
+Let me just note that file=1 is hardcoded and move on.
+
+Now for the `bgez` / `addiu 7` / `sra 3` question (task 5):
+
+This is the standard MIPS idiom for integer division by a power of 2 that works correctly for negative numbers. The compiler emits:
+```
+bgez    s1, target      ; if s1 >= 0, skip adjustment
+move    v0, s1          ; (delay slot, always executes)
+addiu   v0, s1, 7       ; add 7 for negative numbers (rounding bias)
+target:
+sra     v0, v0, 3       ; arithmetic right shift by 3 = divide by 8
+```
+
+For non-negative s1: v0 = s1, then sra gives s1/8 (floor division, which is correct for non-negative).
+For negative s1: v0 = s1 + 7, then arithmetic sra gives floor(s1/8) (correct rounding toward negative infinity).
+
+The compiler emits this because MIPS doesn't have a divide instruction (well, R3000 has div but it's slow), and for division by a constant power of 2, a shift is much faster. But a simple logical shift (srl) would not work correctly for negative numbers, so the compiler adds the bias (7 = divisor-1) before the arithmetic shift to get correct floor division.
+
+Now for task 6 (limitations on inputs):
+1. track must be < 32 (checked with slti) — Confirmed
+2. No track can be currently playing (0x8008A350 must be -1) — Confirmed
+3. track must be >= 0 for the file index calculation to make sense (the negative path exists but would result in file_index = 0 for track = -1, which might be unintended) — Guess
+4. The CdlLOC array at 0x8008A338 must be initialized (by the startup function) — Confirmed (code dereferences it)
+5. The SDK functions must be available — Confirmed
+
+Actually, for point 3: if track is negative but > -8, then (track+7) >> 3 = 0, so file_index = 0. If track is -8 or less, (track+7) >> 3 would be negative, and then sll v0, 3 would give a negative offset, which would be added to 0x8008A338, giving an invalid address. So negative tracks are technically "supported" by the code but would likely crash or misbehave for track <= -8.
+
+But in practice, the game probably only passes valid track numbers 0-31.
+
+Let me now write up the complete answer.
+
+Actually, let me reconsider the SDK function identification. Looking at the calls:
+
+0x80043F5C is called with:
+- (0xB, 0, 0) — Mute
+- (0xC, 0, 0) — Demute
+
+0x800441CC is called with:
+- (0xD, &filter, 0) — Setfilter
+- (0xE, &mode, 0) — Setmode
+- (0x1B, &cdlloc, 0) — ReadS (with retry)
+
+The fact that 0x800441CC is retried suggests it's the blocking version that can fail (return 0). The reference note says "0x800441CC has its return value retried, like CdControl". 
+
+In PsyQ SDK:
+- `CdControl` — blocking, returns 1 on success, 0 on failure
+- `CdControlB` — blocking, similar
+- `CdControlF` — non-blocking (fire and forget)
+
+So 0x800441CC is likely `CdControl` or `CdControlB` (the one that can fail and needs retry).
+0x80043F5C might be `CdControlF` (fire and forget, for simple commands like Mute/Demute that don't need confirmation) or it could also be `CdControl`.
+
+The reference says "Which PsyQ name is which: Unknown" so I'll note both possibilities.
+
+Let me also double-check the CdlLOC structure. The reference says: "CdlLOC (4 bytes): minute, second, sector, track. The first three are BCD."
+
+So the structure is:
+- byte 0: minute (BCD)
+- byte 1: second (BCD)
+- byte 2: sector
+- byte 3: track
+
+The code reads:
+- byte 0: minute → shifted left 16
+- byte 1: second → shifted left 8
+- byte 2: sector
+
+And packs them as: minute<<16 | second<<8 | sector
+
+This matches the reference: "Start position packed as minute<<16 | second<<8 | sector"
+
+Great, my analysis is consistent with the reference notes.
+
+One more thing: the return value. The function returns:
+- -1 if track >= 32 or a track is already playing (via the jump to epilogue with v0 = -1)
+- 0 if successful (v0 is set to 0 at 0x80035880: `move v0, zero`)
+
+Wait, let me check. At 0x80035880: `move v0, zero`. Then at the epilogue (0x800358A0), it restores registers and does `jr ra`. So v0 = 0 is the return value on success.
+
+But wait, between 0x80035880 and the epilogue, v0 is used for other purposes:
+- 0x80035878: `addu v0, s0, a2` — v0 = CdlLOC pointer
+- 0x80035880: `move v0, zero` — v0 = 0
+- 0x80035884: `lui v1, 0x8009` — v1 is used, not v0
+- 0x80035888: `sw zero, -0x5cac(v1)` — writes to 0x8008A354
+- 0x8003588C: `lui v1, 0x8009` — delay slot
+- 0x80035890: `sll a0, a0, 0x10` — a0 is used
+- 0x80035894: `addu a0, a1, a0` — a0 is used
+- 0x80035898: `sw a0, -0x5ca8(s5)` — writes to 0x8008A358
+- 0x8003589C: `sw a0, -0x5cb4(v1)` — writes to 0x8008A34C
+
+So v0 = 0 is set at 0x80035880 and never modified before the epilogue. Good, the return value is 0 on success.
+
+Now let me write the final answer.

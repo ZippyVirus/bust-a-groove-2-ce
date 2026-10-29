@@ -1,0 +1,246 @@
+Let me analyze this MIPS R3000A function at 0x800135AC carefully.
+
+First, let me decode the instructions:
+
+```
+800135AC  addiu   sp, sp, -0x28      # sp -= 0x28 (allocate 40 bytes)
+800135B0  sw      s2, 0x18(sp)       # save s2
+800135B4  move    s2, zero           # s2 = 0
+800135B8  sw      s3, 0x1c(sp)       # save s3
+800135BC  lui     s3, 0x8000         # s3 = 0x80000000
+800135C0  sw      s1, 0x14(sp)       # save s1
+800135C4  move    s1, a1             # s1 = a1 (second argument)
+800135C8  sw      s0, 0x10(sp)       # save s0
+800135CC  move    s0, a0             # s0 = a0 (first argument)
+800135D0  sw      ra, 0x20(sp)       # save ra
+800135D4  lw      v0, 0x14(s0)       # v0 = *(s0 + 0x14)
+800135D8  nop                        # delay slot for lw
+800135DC  beq     v0, s3, 0x800135ec # if v0 == s3 (0x80000000), branch to 0x800135EC
+800135E0  move    a0, s1             # a0 = s1 (delay slot for beq)
+800135E4  jal     0x8001f0c8         # call 0x8001F0C8
+800135E8  move    a1, s0             # a1 = s0 (delay slot for jal)
+800135EC  addiu   s1, s1, 0x20       # s1 += 0x20
+800135F0  addiu   s2, s2, 0x1        # s2 += 1
+800135F4  sltiu   v0, s2, 0x1e       # v0 = (s2 < 0x1E) ? 1 : 0
+800135F8  bnez    v0, 0x800135d4     # if v0 != 0, branch to 0x800135D4
+800135FC  addiu   s0, s0, 0x20       # s0 += 0x20 (delay slot for bnez)
+80013600  lw      ra, 0x20(sp)       # restore ra
+80013604  lw      s3, 0x1c(sp)       # restore s3
+80013608  lw      s2, 0x18(sp)       # restore s2
+8001360C  lw      s1, 0x14(sp)       # restore s1
+80013610  lw      s0, 0x10(sp)       # restore s0
+80013614  jr      ra                 # return
+80013618  addiu   sp, sp, 0x28      # sp += 0x28 (delay slot for jr)
+```
+
+Now let me trace the logic:
+
+**Arguments:**
+- a0 = s0 = first argument (pointer to an array of structs)
+- a1 = s1 = second argument (pointer to another array)
+
+**Setup:**
+- s2 = 0 (loop counter)
+- s3 = 0x80000000 (a sentinel value)
+
+**Loop (from 0x800135D4 to 0x800135F8):**
+
+Each iteration:
+1. `lw v0, 0x14(s0)` — load the 4-byte value at offset 0x14 of the struct pointed to by s0
+2. `beq v0, s3, 0x800135EC` — if that value equals 0x80000000, skip the call
+   - Delay slot: `move a0, s1` — set up a0 for the call (but this also executes when branching!)
+3. If not taken:
+   - `jal 0x8001F0C8` — call the function
+   - Delay slot: `move a1, s0` — set a1 for the call
+4. `addiu s1, s1, 0x20` — advance s1 by 0x20
+5. `addiu s2, s2, 0x1` — increment counter
+6. `sltiu v0, s2, 0x1E` — check if counter < 0x1E (30)
+7. `bnez v0, 0x800135D4` — if counter < 30, loop
+   - Delay slot: `addiu s0, s0, 0x20` — advance s0 by 0x20
+
+Wait, let me re-check the branch delay slot for the beq. When `beq v0, s3, 0x800135EC` is taken:
+- The delay slot instruction `move a0, s1` still executes
+- Then we jump to 0x800135EC
+
+When it's NOT taken:
+- The delay slot instruction `move a0, s1` executes
+- Then we continue to 0x800135E4 (jal)
+- The delay slot for jal is `move a1, s0`
+- Then we jump to 0x8001F0C8
+- After return, we continue at 0x800135EC
+
+So in both cases, `a0 = s1` is set before the potential call. And `a1 = s0` is set in the jal delay slot.
+
+Wait, but if the branch IS taken, we go to 0x800135EC and skip the jal. So a0 is set to s1 but a1 is NOT set to s0 (the jal delay slot doesn't execute). That's fine because we're not calling.
+
+Let me re-examine: when the beq is taken:
+- `move a0, s1` executes (delay slot)
+- Jump to 0x800135EC
+- `addiu s1, s1, 0x20` executes
+- etc.
+
+When the beq is NOT taken:
+- `move a0, s1` executes (delay slot)
+- `jal 0x8001F0C8` executes
+- `move a1, s0` executes (delay slot for jal)
+- Now at 0x8001F0C8 with a0 = s1, a1 = s0
+- After return, continue at 0x800135EC
+
+So the function call is: `FUN_8001F0C8(a0=s1, a1=s0)` where s1 points to an element in the second array and s0 points to an element in the first array.
+
+**Loop bounds:**
+- s2 starts at 0
+- After each iteration, s2 is incremented
+- Loop continues while s2 < 0x1E (30)
+- So the loop runs exactly 30 times (s2 goes 0, 1, 2, ..., 29)
+
+**Struct size:** 0x20 bytes (each element is 0x20 bytes, since both s0 and s1 advance by 0x20)
+
+**The sentinel value 0x80000000:** This is checked at offset 0x14 of each struct. If it equals 0x80000000, the call is skipped.
+
+Now, from the project notes:
+> docs/MODEL_FORMAT.md:153: matrices `0x800129DC`, copy `0x800135AC`, blend between clips `0x80012140`, root placement `0x80012AE0`
+
+So this function at 0x800135AC is described as "copy" in the context of model format. This is likely a function that copies/transforms model matrix data.
+
+Let me think about what the struct might be:
+- Size: 0x20 bytes
+- Offset 0x14: a 4-byte value that can be 0x80000000 (sentinel)
+- 30 elements in the array
+
+In the context of PS1 model data, a 0x20-byte struct could be:
+- A 4x4 matrix would be 64 bytes (16 floats), so that's too big
+- A 3x3 matrix would be 36 bytes, still too big
+- Maybe it's a smaller structure with some matrix data and metadata
+
+Actually, wait. 0x20 = 32 bytes. That's 8 32-bit values. In PS1 GTE context, this could be:
+- 4x4 matrix with some fields? No, that's 16 floats = 64 bytes.
+- Maybe it's a pair of 3D points plus some data?
+- Or a 3x3 rotation matrix (9 floats = 36 bytes)? No, that's bigger.
+
+Actually, for PS1 model data, a common structure is:
+- 3D position (3 floats = 12 bytes)
+- Some additional data
+
+But 0x20 = 32 bytes = 8 words. Let me think...
+
+Actually, in the context of "copy" for model matrices, this might be copying matrix data from one array to another, with the sentinel 0x80000000 marking "empty" or "no data" slots.
+
+The function at 0x8001F0C8 is called with (element_from_array2, element_from_array1). Given the "copy" context, this likely copies data from one struct to another.
+
+Let me also note: the sentinel 0x80000000 at offset 0x14. In PS1, 0x80000000 is the base of RAM. It could be:
+- A pointer that's been "nullified" by setting the high bit
+- A special marker value
+- In the context of model data, it might indicate "no matrix" or "identity" or "skip this bone"
+
+Actually, thinking more carefully: 0x80000000 as a sentinel in model data... In many PS1 games, model data uses specific sentinel values. 0x80000000 could be a flag indicating the slot is unused/empty.
+
+Let me write the C pseudocode now.
+
+```c
+void FUN_800135AC(void *array_a, void *array_b) {
+    // array_a: pointer to array of 0x20-byte structs (30 elements)
+    // array_b: pointer to array of 0x20-byte structs (30 elements)
+    int i;
+    for (i = 0; i < 0x1E; i++) {
+        // Check if offset 0x14 in array_a[i] is the sentinel 0x80000000
+        if (*(int *)((char *)array_a + i * 0x20 + 0x14) != 0x80000000) {
+            FUN_8001F0C8((char *)array_b + i * 0x20, (char *)array_a + i * 0x20);
+        }
+    }
+}
+```
+
+Wait, let me double-check the argument order. In the call:
+- a0 = s1 (which is array_b + i*0x20)
+- a1 = s0 (which is array_a + i*0x20)
+
+So the call is: `FUN_8001F0C8(array_b[i], array_a[i])`
+
+The first argument is from array_b (the second parameter of the outer function), and the second argument is from array_a (the first parameter).
+
+Now let me check: does the function return anything? Looking at the code:
+- v0 is used as a temporary in the loop (for the beq comparison and sltiu)
+- After the loop, v0 is not explicitly set before `jr ra`
+- The last write to v0 is `sltiu v0, s2, 0x1E` at 0x800135F4
+- After the loop exits (bnez not taken), v0 still holds the result of the last sltiu (which would be 0 since s2 == 0x1E)
+
+Wait, actually let me re-trace. The loop exits when s2 >= 0x1E. At that point:
+- s2 has been incremented to 0x1E
+- sltiu v0, s2, 0x1E → v0 = 0 (since 0x1E < 0x1E is false)
+- bnez v0 → not taken
+- Then we fall through to the epilogue
+
+So v0 = 0 when we return. But this is just a side effect of the loop exit condition, not a meaningful return value. The function appears to be void.
+
+Actually wait - I need to be more careful. Let me re-trace the last iteration:
+
+Iteration 29 (s2 = 29 before increment):
+1. lw v0, 0x14(s0)
+2. beq v0, s3 → maybe taken or not
+3. (if not taken) jal, etc.
+4. addiu s1, s1, 0x20
+5. addiu s2, s2, 0x1 → s2 = 30 (0x1E)
+6. sltiu v0, s2, 0x1E → v0 = 0 (30 < 30 is false)
+7. bnez v0 → not taken (v0 == 0)
+8. Delay slot: addiu s0, s0, 0x20
+9. Epilogue...
+
+So yes, v0 = 0 at return. The function is effectively void.
+
+Now let me think about the global variables. Looking at the code, this function doesn't directly access any globals via lui+offset. It only uses:
+- a0 (s0) - first argument
+- a1 (s1) - second argument
+- The called function at 0x8001F0C8
+
+So the only "global" access is through the called function. The function itself doesn't read or write any globals directly.
+
+Wait, actually I should check if 0x8001F0C8 is a known function. The project notes mention:
+> matrices `0x800129DC`, copy `0x800135AC`, blend between clips `0x80012140`, root placement `0x80012AE0`
+
+So 0x800135AC is the "copy" function for matrices. The called function 0x8001F0C8 is not mentioned in the notes. Let me check if there are other references.
+
+The function doesn't directly touch any globals. All its data access is through the two pointer arguments.
+
+Let me finalize my analysis:
+
+**Function signature (Guess based on context):**
+```c
+void copy_matrices(struct model_matrix *dst, struct model_matrix *src);
+```
+
+Where `struct model_matrix` is 0x20 bytes and has a field at offset 0x14 that can be 0x80000000 (sentinel for "empty").
+
+Actually, re-reading the notes: "matrices `0x800129DC`, copy `0x800135AC`" - this suggests 0x800129DC is related to matrices and 0x800135AC is the copy operation. The "copy" here likely means copying matrix data from a source array to a destination array, skipping entries marked with the sentinel.
+
+Let me write the final answer now.
+
+One more thing to verify: the loop counter. s2 starts at 0, is incremented each iteration, and the loop continues while s2 < 0x1E. So:
+- Iteration 1: s2 becomes 1, check 1 < 30 → yes
+- ...
+- Iteration 30: s2 becomes 30, check 30 < 30 → no, exit
+
+So exactly 30 iterations. Confirmed.
+
+The struct size is 0x20 (32 bytes). Both arrays advance by 0x20 per element. Confirmed.
+
+The sentinel check is at offset 0x14 (20th byte, 5th word) of the struct. Confirmed.
+
+The sentinel value is 0x80000000 (from lui s3, 0x8000). Confirmed.
+
+The called function receives (dst_element, src_element) where dst is from the second argument and src is from the first argument. Confirmed.
+
+Let me also note: the function doesn't modify s0 or s1 in the saved/restore sense - it uses them as loop pointers. The original a0 and a1 values are preserved in s0 and s1 and restored before return. But since this is a void function, the return value of a0/a1 doesn't matter.
+
+Actually, I realize I should double-check: does the function modify a0 or a1? 
+- a0 is saved to s0 at the start
+- a1 is saved to s1 at the start
+- s0 and s1 are modified in the loop
+- s0 and s1 are restored from the stack before return
+- a0 and a1 are NOT restored (they're caller's responsibility in the standard calling convention, and the function doesn't explicitly restore them)
+
+But since the function is void, this doesn't matter.
+
+One more check: the `move a0, s1` in the beq delay slot. When the branch IS taken, a0 is set to s1. When the branch is NOT taken, a0 is also set to s1 (and then a1 is set to s0 in the jal delay slot). So in both cases a0 gets modified. But since this is a void function and a0/a1 are caller-saved, this is fine.
+
+I'm satisfied with my analysis. Let me write the final response.

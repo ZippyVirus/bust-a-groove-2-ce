@@ -1,0 +1,601 @@
+
+ Main Executable
+80013D70 01000224 addiu    $v0, $zero, 1
+80013D74 09006210 beq      $v1, $v0, 0x80013d9c
+80013D78 21200000 move     $a0, $zero
+80013D7C 15006010 beqz     $v1, 0x80013dd4
+80013D80 02000224 addiu    $v0, $zero, 2
+80013D84 0b006210 beq      $v1, $v0, 0x80013db4
+80013D88 04000224 addiu    $v0, $zero, 4
+80013D8C 0d006210 beq      $v1, $v0, 0x80013dc4
+80013D90 21280000 move     $a1, $zero
+80013D94 774f0008 j        0x80013ddc
+80013D98 00000000 nop      
+80013D9C 21280000 move     $a1, $zero
+80013DA0 0580063c lui      $a2, 0x8005
+80013DA4 9f51000c jal      0x8001467c
+80013DA8 2020c624 addiu    $a2, $a2, 0x2020
+80013DAC 774f0008 j        0x80013ddc
+80013DB0 00000000 nop      
+80013DB4 9b52000c jal      0x80014a6c
+80013DB8 21280000 move     $a1, $zero
+80013DBC 774f0008 j        0x80013ddc
+80013DC0 00000000 nop      
+80013DC4 d553000c jal      0x80014f54
+80013DC8 21300000 move     $a2, $zero
+80013DCC 774f0008 j        0x80013ddc
+80013DD0 00000000 nop      
+80013DD4 8a51000c jal      0x80014628
+80013DD8 00000000 nop      
+80013DDC 6b61000c jal      0x800185ac
+80013DE0 00000000 nop      
+80013DE4 0680023c lui      $v0, 0x8006
+80013DE8 c8e4438c lw       $v1, -0x1b38($v0)
+80013DEC 00000000 nop      
+80013DF0 04006018 blez     $v1, 0x80013e04
+80013DF4 0780033c lui      $v1, 0x8007
+80013DF8 4354000c jal      0x8001510c
+80013DFC 00000000 nop      
+80013E00 0780033c lui      $v1, 0x8007
+80013E04 84ee628c lw       $v0, -0x117c($v1)
+80013E08 00000000 nop      
+80013E0C 0200401c bgtz     $v0, 0x80013e18
+80013E10 01000224 addiu    $v0, $zero, 1
+80013E14 84ee62ac sw       $v0, -0x117c($v1)
+80013E18 945e000c jal      0x80017a50
+80013E1C 00000000 nop      
+80013E20 4400bf8f lw       $ra, 0x44($sp)
+80013E24 4000be8f lw       $fp, 0x40($sp)
+80013E28 3c00b78f lw       $s7, 0x3c($sp)
+80013E2C 3800b68f lw       $s6, 0x38($sp)
+80013E30 3400b58f lw       $s5, 0x34($sp)
+80013E34 3000b48f lw       $s4, 0x30($sp)
+80013E38 2c00b38f lw       $s3, 0x2c($sp)
+80013E3C 2800b28f lw       $s2, 0x28($sp)
+80013E40 2400b18f lw       $s1, 0x24($sp)
+80013E44 2000b08f lw       $s0, 0x20($sp)
+80013E48 0800e003 jr       $ra
+80013E4C 4800bd27 addiu    $sp, $sp, 0x48
+80013E50 e8ffbd27 addiu    $sp, $sp, -0x18
+80013E54 0680033c lui      $v1, 0x8006
+80013E58 f0e460ac sw       $zero, -0x1b10($v1)
+80013E5C f0e46324 addiu    $v1, $v1, -0x1b10
+80013E60 f5010524 addiu    $a1, $zero, 0x1f5
+80013E64 6a0a0424 addiu    $a0, $zero, 0xa6a
+80013E68 0680023c lui      $v0, 0x8006
+80013E6C 1400bfaf sw       $ra, 0x14($sp)
+80013E70 1000b0af sw       $s0, 0x10($sp)
+80013E74 040065ac sw       $a1, 4($v1)
+80013E78 080064ac sw       $a0, 8($v1)
+80013E7C 50e540ac sw       $zero, -0x1ab0($v0)
+80013E80 50e54224 addiu    $v0, $v0, -0x1ab0
+80013E84 0680033c lui      $v1, 0x8006
+80013E88 040045ac sw       $a1, 4($v0)
+80013E8C 080040ac sw       $zero, 8($v0)
+
+ Main Executable
+80017998 e0ffbd27 addiu    $sp, $sp, -0x20
+8001799C 0680033c lui      $v1, 0x8006
+800179A0 1c00bfaf sw       $ra, 0x1c($sp)
+800179A4 1800b2af sw       $s2, 0x18($sp)
+800179A8 1400b1af sw       $s1, 0x14($sp)
+800179AC 1000b0af sw       $s0, 0x10($sp)
+800179B0 0000928c lw       $s2, ($a0)
+800179B4 38e5628c lw       $v0, -0x1ac8($v1)
+800179B8 00000000 nop      
+800179BC 23904202 subu     $s2, $s2, $v0
+800179C0 18005202 mult     $s2, $s2
+800179C4 38e56324 addiu    $v1, $v1, -0x1ac8
+800179C8 0800918c lw       $s1, 8($a0)
+800179CC 0800628c lw       $v0, 8($v1)
+800179D0 12300000 mflo     $a2
+800179D4 23882202 subu     $s1, $s1, $v0
+800179D8 00000000 nop      
+800179DC 18003102 mult     $s1, $s1
+800179E0 0400908c lw       $s0, 4($a0)
+800179E4 0400628c lw       $v0, 4($v1)
+800179E8 00000000 nop      
+800179EC 23800202 subu     $s0, $s0, $v0
+800179F0 12280000 mflo     $a1
+800179F4 b714010c jal      0x800452dc
+800179F8 2120c500 addu     $a0, $a2, $a1
+800179FC 21200002 move     $a0, $s0
+80017A00 971d010c jal      0x8004765c
+80017A04 21284000 move     $a1, $v0
+80017A08 21202002 move     $a0, $s1
+80017A0C 21284002 move     $a1, $s2
+80017A10 0680103c lui      $s0, 0x8006
+80017A14 23100200 negu     $v0, $v0
+80017A18 30e502a6 sh       $v0, -0x1ad0($s0)
+80017A1C 971d010c jal      0x8004765c
+80017A20 30e51026 addiu    $s0, $s0, -0x1ad0
+80017A24 23100200 negu     $v0, $v0
+80017A28 1c00bf8f lw       $ra, 0x1c($sp)
+80017A2C 1800b28f lw       $s2, 0x18($sp)
+80017A30 1400b18f lw       $s1, 0x14($sp)
+80017A34 00044224 addiu    $v0, $v0, 0x400
+80017A38 020002a6 sh       $v0, 2($s0)
+80017A3C 00080224 addiu    $v0, $zero, 0x800
+80017A40 040002a6 sh       $v0, 4($s0)
+80017A44 1000b08f lw       $s0, 0x10($sp)
+80017A48 0800e003 jr       $ra
+80017A4C 2000bd27 addiu    $sp, $sp, 0x20
+80017A50 e0ffbd27 addiu    $sp, $sp, -0x20
+80017A54 801f043c lui      $a0, 0x1f80
+80017A58 0680033c lui      $v1, 0x8006
+80017A5C 10008434 ori      $a0, $a0, 0x10
+80017A60 38e5628c lw       $v0, -0x1ac8($v1)
+80017A64 38e56324 addiu    $v1, $v1, -0x1ac8
+80017A68 1800bfaf sw       $ra, 0x18($sp)
+80017A6C 1400b1af sw       $s1, 0x14($sp)
+80017A70 1000b0af sw       $s0, 0x10($sp)
+80017A74 23100200 negu     $v0, $v0
+80017A78 000082ac sw       $v0, ($a0)
+80017A7C 0400628c lw       $v0, 4($v1)
+80017A80 0800658c lw       $a1, 8($v1)
+80017A84 23100200 negu     $v0, $v0
+80017A88 23280500 negu     $a1, $a1
+80017A8C 040082ac sw       $v0, 4($a0)
+80017A90 0680023c lui      $v0, 0x8006
+80017A94 080085ac sw       $a1, 8($a0)
+80017A98 c4e44390 lbu      $v1, -0x1b3c($v0)
+80017A9C 00000000 nop      
+80017AA0 06006010 beqz     $v1, 0x80017abc
+80017AA4 0680033c lui      $v1, 0x8006
+80017AA8 48e56294 lhu      $v0, -0x1ab8($v1)
+80017AAC 00000000 nop      
+80017AB0 00140200 sll      $v0, $v0, 0x10
+80017AB4 b05e0008 j        0x80017ac0
+80017AB8 83140200 sra      $v0, $v0, 0x12
+80017ABC 48e56284 lh       $v0, -0x1ab8($v1)
+80017AC0 00000000 nop      
+80017AC4 2310a200 subu     $v0, $a1, $v0
+80017AC8 801f013c lui      $at, 0x1f80
+80017ACC 180022ac sw       $v0, 0x18($at)
+80017AD0 0680043c lui      $a0, 0x8006
+80017AD4 30e58424 addiu    $a0, $a0, -0x1ad0
+80017AD8 0680103c lui      $s0, 0x8006
+80017ADC cf18010c jal      0x8004633c
+80017AE0 00e50526 addiu    $a1, $s0, -0x1b00
+80017AE4 0680033c lui      $v1, 0x8006
+80017AE8 0680023c lui      $v0, 0x8006
+80017AEC 18fc4224 addiu    $v0, $v0, -0x3e8
+80017AF0 60e5648c lw       $a0, -0x1aa0($v1)
+80017AF4 1e004384 lh       $v1, 0x1e($v0)
+80017AF8 00000000 nop      
+80017AFC 05006014 bnez     $v1, 0x80017b14
+80017B00 21880002 move     $s1, $s0
+80017B04 50004284 lh       $v0, 0x50($v0)
+80017B08 00000000 nop      
+80017B0C 06004010 beqz     $v0, 0x80017b28
+80017B10 00e53026 addiu    $s0, $s1, -0x1b00
+80017B14 0680023c lui      $v0, 0x8006
+80017B18 c0e4438c lw       $v1, -0x1b40($v0)
+80017B1C 00000000 nop      
+80017B20 21208300 addu     $a0, $a0, $v1
+80017B24 00e53026 addiu    $s0, $s1, -0x1b00
+80017B28 8b1b010c jal      0x80046e2c
+80017B2C 21280002 move     $a1, $s0
+80017B30 21200002 move     $a0, $s0
+80017B34 801f053c lui      $a1, 0x1f80
+80017B38 1000a534 ori      $a1, $a1, 0x10
+80017B3C 2316010c jal      0x8004588c
+80017B40 801f063c lui      $a2, 0x1f80
+80017B44 21200002 move     $a0, $s0
+80017B48 7717010c jal      0x80045ddc
+80017B4C 801f053c lui      $a1, 0x1f80
+
+ Game Flow
+8009C8B0 05004018 blez     $v0, 0x8009c8c8
+8009C8B4 0780033c lui      $v1, 0x8007
+8009C8B8 8cee6290 lbu      $v0, -0x1174($v1)
+8009C8BC 00000000 nop      
+8009C8C0 2310a200 subu     $v0, $a1, $v0
+8009C8C4 0f0082a0 sb       $v0, 0xf($a0)
+8009C8C8 33008280 lb       $v0, 0x33($a0)
+8009C8CC 33008590 lbu      $a1, 0x33($a0)
+8009C8D0 05004018 blez     $v0, 0x8009c8e8
+8009C8D4 0780033c lui      $v1, 0x8007
+8009C8D8 8cee6290 lbu      $v0, -0x1174($v1)
+8009C8DC 00000000 nop      
+8009C8E0 2310a200 subu     $v0, $a1, $v0
+8009C8E4 330082a0 sb       $v0, 0x33($a0)
+8009C8E8 06800c3c lui      $t4, 0x8006
+8009C8EC 80fc8681 lb       $a2, -0x380($t4)
+8009C8F0 00000000 nop      
+8009C8F4 2101c004 bltz     $a2, 0x8009cd7c
+8009C8F8 0680023c lui      $v0, 0x8006
+8009C8FC 0680033c lui      $v1, 0x8006
+8009C900 c0fb448c lw       $a0, -0x440($v0)
+8009C904 e0f76324 addiu    $v1, $v1, -0x820
+8009C908 feff8284 lh       $v0, -2($a0)
+8009C90C 0980043c lui      $a0, 0x8009
+8009C910 40100200 sll      $v0, $v0, 1
+8009C914 21104300 addu     $v0, $v0, $v1
+8009C918 00004584 lh       $a1, ($v0)
+8009C91C 54a3838c lw       $v1, -0x5cac($a0)
+8009C920 01000224 addiu    $v0, $zero, 1
+8009C924 8400c210 beq      $a2, $v0, 0x8009cb38
+8009C928 2390a300 subu     $s2, $a1, $v1
+8009C92C 0200c228 slti     $v0, $a2, 2
+8009C930 05004010 beqz     $v0, 0x8009c948
+8009C934 02000224 addiu    $v0, $zero, 2
+8009C938 0700c010 beqz     $a2, 0x8009c958
+8009C93C 0680053c lui      $a1, 0x8006
+8009C940 1c730208 j        0x8009cc70
+8009C944 00000000 nop      
+8009C948 9e00c210 beq      $a2, $v0, 0x8009cbc4
+8009C94C 0680053c lui      $a1, 0x8006
+8009C950 1c730208 j        0x8009cc70
+8009C954 00000000 nop      
+8009C958 21a80000 move     $s5, $zero
+8009C95C 1d80113c lui      $s1, 0x801d
+8009C960 0980133c lui      $s3, 0x8009
+8009C964 dcc43026 addiu    $s0, $s1, -0x3b24
+8009C968 772d010c jal      0x8004b5dc
+8009C96C 00000000 nop      
+8009C970 2118b002 addu     $v1, $s5, $s0
+8009C974 01004230 andi     $v0, $v0, 1
+8009C978 000062a0 sb       $v0, ($v1)
+8009C97C 0100b526 addiu    $s5, $s5, 1
+8009C980 0200a22a slti     $v0, $s5, 2
+8009C984 f8ff4014 bnez     $v0, 0x8009c968
+8009C988 0680033c lui      $v1, 0x8006
+8009C98C a4e66294 lhu      $v0, -0x195c($v1)
+8009C990 00000000 nop      
+8009C994 0300422c sltiu    $v0, $v0, 3
+8009C998 17004010 beqz     $v0, 0x8009c9f8
+8009C99C 0580043c lui      $a0, 0x8005
+8009C9A0 84268424 addiu    $a0, $a0, 0x2684
+8009C9A4 0680053c lui      $a1, 0x8006
+8009C9A8 300ea324 addiu    $v1, $a1, 0xe30
+8009C9AC 300ea58c lw       $a1, 0xe30($a1)
+8009C9B0 0800668c lw       $a2, 8($v1)
+8009C9B4 0400a290 lbu      $v0, 4($a1)
+8009C9B8 0400c390 lbu      $v1, 4($a2)
+8009C9BC 21104400 addu     $v0, $v0, $a0
+8009C9C0 21186400 addu     $v1, $v1, $a0
+8009C9C4 00004590 lbu      $a1, ($v0)
+8009C9C8 00006490 lbu      $a0, ($v1)
+8009C9CC 00000000 nop      
+8009C9D0 0a00a414 bne      $a1, $a0, 0x8009c9fc
+8009C9D4 01000824 addiu    $t0, $zero, 1
+8009C9D8 dcc42426 addiu    $a0, $s1, -0x3b24
+8009C9DC 01008390 lbu      $v1, 1($a0)
+8009C9E0 dcc42292 lbu      $v0, -0x3b24($s1)
+8009C9E4 00000000 nop      
+8009C9E8 05004314 bne      $v0, $v1, 0x8009ca00
+8009C9EC 68000c24 addiu    $t4, $zero, 0x68
+8009C9F0 01006238 xori     $v0, $v1, 1
+8009C9F4 010082a0 sb       $v0, 1($a0)
+8009C9F8 01000824 addiu    $t0, $zero, 1
+8009C9FC 68000c24 addiu    $t4, $zero, 0x68
+8009CA00 02000b24 addiu    $t3, $zero, 2
+8009CA04 0d000a24 addiu    $t2, $zero, 0xd
+8009CA08 0680023c lui      $v0, 0x8006
+8009CA0C c80c4924 addiu    $t1, $v0, 0xcc8
+8009CA10 1d80033c lui      $v1, 0x801d
+8009CA14 dcc46624 addiu    $a2, $v1, -0x3b24
+8009CA18 0680023c lui      $v0, 0x8006
+8009CA1C 300e4724 addiu    $a3, $v0, 0xe30
+8009CA20 0680033c lui      $v1, 0x8006
+8009CA24 e8e26324 addiu    $v1, $v1, -0x1d18
+8009CA28 08001024 addiu    $s0, $zero, 8
+8009CA2C 11000f24 addiu    $t7, $zero, 0x11
+8009CA30 67000e24 addiu    $t6, $zero, 0x67
+8009CA34 ffff0d24 addiu    $t5, $zero, -1
+8009CA38 01001524 addiu    $s5, $zero, 1
+8009CA3C 0000c290 lbu      $v0, ($a2)
+8009CA40 0000f68c lw       $s6, ($a3)
+8009CA44 67004524 addiu    $a1, $v0, 0x67
+8009CA48 0000c5a0 sb       $a1, ($a2)
+8009CA4C 0400c492 lbu      $a0, 4($s6)
+8009CA50 00000000 nop      
+8009CA54 03008814 bne      $a0, $t0, 0x8009ca64
+8009CA58 ff00a230 andi     $v0, $a1, 0xff
+8009CA5C 11004c10 beq      $v0, $t4, 0x8009caa4
+8009CA60 00000000 nop      
+8009CA64 03009010 beq      $a0, $s0, 0x8009ca74
+8009CA68 ff00a230 andi     $v0, $a1, 0xff
+8009CA6C 03008f14 bne      $a0, $t7, 0x8009ca7c
+8009CA70 00000000 nop      
+8009CA74 0b004e10 beq      $v0, $t6, 0x8009caa4
+8009CA78 00000000 nop      
+8009CA7C 0400c292 lbu      $v0, 4($s6)
+8009CA80 00000000 nop      
+8009CA84 03004b10 beq      $v0, $t3, 0x8009ca94
+8009CA88 00000000 nop      
+8009CA8C 13004a14 bne      $v0, $t2, 0x8009cadc
+8009CA90 00000000 nop      
+8009CA94 0000c290 lbu      $v0, ($a2)
+8009CA98 00000000 nop      
+8009CA9C 0f004c14 bne      $v0, $t4, 0x8009cadc
+8009CAA0 00000000 nop      
+8009CAA4 0000c290 lbu      $v0, ($a2)
+8009CAA8 1c006dac sw       $t5, 0x1c($v1)
+8009CAAC 180062a4 sh       $v0, 0x18($v1)
+8009CAB0 0400c292 lbu      $v0, 4($s6)
+8009CAB4 00000000 nop      
+8009CAB8 03004b14 bne      $v0, $t3, 0x8009cac8
+8009CABC 00000000 nop      
+8009CAC0 b4720208 j        0x8009cad0
+8009CAC4 b0040224 addiu    $v0, $zero, 0x4b0
+8009CAC8 02004a14 bne      $v0, $t2, 0x8009cad4
+8009CACC fd080224 addiu    $v0, $zero, 0x8fd
+8009CAD0 200062a4 sh       $v0, 0x20($v1)
+8009CAD4 0d0028a1 sb       $t0, 0xd($t1)
+8009CAD8 a50028a1 sb       $t0, 0xa5($t1)
+8009CADC 0100c624 addiu    $a2, $a2, 1
+8009CAE0 0800e724 addiu    $a3, $a3, 8
+8009CAE4 ffffb526 addiu    $s5, $s5, -1
+8009CAE8 d4ffa106 bgez     $s5, 0x8009ca3c
+8009CAEC 24006324 addiu    $v1, $v1, 0x24
+8009CAF0 c8a2638e lw       $v1, -0x5d38($s3)
+8009CAF4 00000000 nop      
+8009CAF8 00006390 lbu      $v1, ($v1)
+8009CAFC 09000224 addiu    $v0, $zero, 9
+8009CB00 0a006210 beq      $v1, $v0, 0x8009cb2c
+8009CB04 01000424 addiu    $a0, $zero, 1
+8009CB08 05000224 addiu    $v0, $zero, 5
+8009CB0C 07006210 beq      $v1, $v0, 0x8009cb2c
+8009CB10 0a000224 addiu    $v0, $zero, 0xa
+8009CB14 06006210 beq      $v1, $v0, 0x8009cb30
+8009CB18 01000224 addiu    $v0, $zero, 1
+8009CB1C 04006410 beq      $v1, $a0, 0x8009cb30
+8009CB20 06000424 addiu    $a0, $zero, 6
+8009CB24 ed5d020c jal      0x800977b4
+8009CB28 2d000524 addiu    $a1, $zero, 0x2d
+8009CB2C 01000224 addiu    $v0, $zero, 1
+8009CB30 06800c3c lui      $t4, 0x8006
+8009CB34 80fc82a1 sb       $v0, -0x380($t4)
+8009CB38 e401422a slti     $v0, $s2, 0x1e4
+8009CB3C 4b004010 beqz     $v0, 0x8009cc6c
+8009CB40 21a80000 move     $s5, $zero
+8009CB44 1d80113c lui      $s1, 0x801d
+8009CB48 dcc42626 addiu    $a2, $s1, -0x3b24
+8009CB4C 00f8053c lui      $a1, 0xf800
+8009CB50 0680023c lui      $v0, 0x8006
+8009CB54 e8e24424 addiu    $a0, $v0, -0x1d18
+8009CB58 2110a602 addu     $v0, $s5, $a2
+8009CB5C 0100b526 addiu    $s5, $s5, 1
+8009CB60 00004390 lbu      $v1, ($v0)
+8009CB64 0200a22a slti     $v0, $s5, 2
+8009CB68 1c0085ac sw       $a1, 0x1c($a0)
+8009CB6C 180083a4 sh       $v1, 0x18($a0)
+8009CB70 f9ff4014 bnez     $v0, 0x8009cb58
+8009CB74 24008424 addiu    $a0, $a0, 0x24
+8009CB78 00400424 addiu    $a0, $zero, 0x4000
+8009CB7C ffff0524 addiu    $a1, $zero, -1
+8009CB80 ffff0624 addiu    $a2, $zero, -1
+8009CB84 ffff0724 addiu    $a3, $zero, -1
+8009CB88 01000824 addiu    $t0, $zero, 1
+8009CB8C 0680023c lui      $v0, 0x8006
+8009CB90 1d80033c lui      $v1, 0x801d
+8009CB94 53fb48a0 sb       $t0, -0x4ad($v0)
+8009CB98 1d80023c lui      $v0, 0x801d
+8009CB9C dec460a0 sb       $zero, -0x3b22($v1)
+8009CBA0 8cb4000c jal      0x8002d230
+8009CBA4 e0c440ac sw       $zero, -0x3b20($v0)
+8009CBA8 32000424 addiu    $a0, $zero, 0x32
+8009CBAC fd5d020c jal      0x800977f4
+8009CBB0 0f000524 addiu    $a1, $zero, 0xf
+8009CBB4 02000224 addiu    $v0, $zero, 2
+8009CBB8 0680033c lui      $v1, 0x8006
+8009CBBC 1b730208 j        0x8009cc6c
+8009CBC0 80fc62a0 sb       $v0, -0x380($v1)
+8009CBC4 0680023c lui      $v0, 0x8006
+8009CBC8 c80c4224 addiu    $v0, $v0, 0xcc8
+8009CBCC 1d80063c lui      $a2, 0x801d
+8009CBD0 0780043c lui      $a0, 0x8007
+8009CBD4 1d80093c lui      $t1, 0x801d
+8009CBD8 0d0040a0 sb       $zero, 0xd($v0)
+8009CBDC a50040a0 sb       $zero, 0xa5($v0)
+8009CBE0 e0c4c58c lw       $a1, -0x3b20($a2)
+8009CBE4 8cee838c lw       $v1, -0x1174($a0)
+8009CBE8 dec42291 lbu      $v0, -0x3b22($t1)
+8009CBEC 2128a300 addu     $a1, $a1, $v1
+8009CBF0 0200422c sltiu    $v0, $v0, 2
+8009CBF4 16004010 beqz     $v0, 0x8009cc50
+8009CBF8 e0c4c5ac sw       $a1, -0x3b20($a2)
+8009CBFC 0a80023c lui      $v0, 0x800a
+8009CC00 dec42891 lbu      $t0, -0x3b22($t1)
+8009CC04 f0ed4224 addiu    $v0, $v0, -0x1210
+8009CC08 40180800 sll      $v1, $t0, 1
+8009CC0C 21186200 addu     $v1, $v1, $v0
+8009CC10 00006494 lhu      $a0, ($v1)
+8009CC14 00000000 nop      
+8009CC18 2b20a400 sltu     $a0, $a1, $a0
+8009CC1C 0d008014 bnez     $a0, 0x8009cc54
+8009CC20 0680023c lui      $v0, 0x8006
+8009CC24 ffff0524 addiu    $a1, $zero, -1
+8009CC28 ffff0624 addiu    $a2, $zero, -1
+8009CC2C ffff0724 addiu    $a3, $zero, -1
+8009CC30 0a80023c lui      $v0, 0x800a
+8009CC34 f4ed4224 addiu    $v0, $v0, -0x120c
+8009CC38 40180800 sll      $v1, $t0, 1
+8009CC3C 21186200 addu     $v1, $v1, $v0
+8009CC40 00006494 lhu      $a0, ($v1)
+8009CC44 01000225 addiu    $v0, $t0, 1
+8009CC48 8cb4000c jal      0x8002d230
+8009CC4C dec422a1 sb       $v0, -0x3b22($t1)
+8009CC50 0680023c lui      $v0, 0x8006
+8009CC54 06fc4390 lbu      $v1, -0x3fa($v0)
+8009CC58 00000000 nop      
+8009CC5C 03006010 beqz     $v1, 0x8009cc6c
+8009CC60 ffff0224 addiu    $v0, $zero, -1
+8009CC64 0680043c lui      $a0, 0x8006
+8009CC68 80fc82a0 sb       $v0, -0x380($a0)
+8009CC6C 0680053c lui      $a1, 0x8006
+8009CC70 80fca280 lb       $v0, -0x380($a1)
+8009CC74 00000000 nop      
+8009CC78 1c004004 bltz     $v0, 0x8009ccec
+8009CC7C 0680043c lui      $a0, 0x8006
+8009CC80 a09e000c jal      0x80027a80
+8009CC84 c80c8424 addiu    $a0, $a0, 0xcc8
+8009CC88 01004230 andi     $v0, $v0, 1
+8009CC8C 09004010 beqz     $v0, 0x8009ccb4
+8009CC90 06800c3c lui      $t4, 0x8006
+8009CC94 e8e28425 addiu    $a0, $t4, -0x1d18
+8009CC98 18008284 lh       $v0, 0x18($a0)
+8009CC9C 00000000 nop      
+8009CCA0 04004104 bgez     $v0, 0x8009ccb4
+8009CCA4 6a000224 addiu    $v0, $zero, 0x6a
+8009CCA8 00f8033c lui      $v1, 0xf800
+8009CCAC 180082a4 sh       $v0, 0x18($a0)
+8009CCB0 1c0083ac sw       $v1, 0x1c($a0)
+8009CCB4 0680043c lui      $a0, 0x8006
+8009CCB8 a09e000c jal      0x80027a80
+8009CCBC 600d8424 addiu    $a0, $a0, 0xd60
+8009CCC0 01004230 andi     $v0, $v0, 1
+8009CCC4 09004010 beqz     $v0, 0x8009ccec
+8009CCC8 0680023c lui      $v0, 0x8006
+8009CCCC e8e24424 addiu    $a0, $v0, -0x1d18
+8009CCD0 3c008284 lh       $v0, 0x3c($a0)
+8009CCD4 00000000 nop      
+8009CCD8 04004104 bgez     $v0, 0x8009ccec
+8009CCDC 6a000224 addiu    $v0, $zero, 0x6a
+8009CCE0 00f8033c lui      $v1, 0xf800
+8009CCE4 3c0082a4 sh       $v0, 0x3c($a0)
+8009CCE8 400083ac sw       $v1, 0x40($a0)
+8009CCEC 2300401a blez     $s2, 0x8009cd7c
+8009CCF0 0680033c lui      $v1, 0x8006
+8009CCF4 c0f76284 lh       $v0, -0x840($v1)
+8009CCF8 00000000 nop      
+8009CCFC 10004018 blez     $v0, 0x8009cd40
+8009CD00 0680023c lui      $v0, 0x8006
+8009CD04 48fb4284 lh       $v0, -0x4b8($v0)
+8009CD08 00000000 nop      
+8009CD0C 02004328 slti     $v1, $v0, 2
+8009CD10 05006010 beqz     $v1, 0x8009cd28
+8009CD14 05004228 slti     $v0, $v0, 5
+8009CD18 ca4a020c jal      0x80092b28
+8009CD1C 00000000 nop      
+8009CD20 60730208 j        0x8009cd80
+8009CD24 0680053c lui      $a1, 0x8006
+8009CD28 06004010 beqz     $v0, 0x8009cd44
+8009CD2C 0680043c lui      $a0, 0x8006
+8009CD30 844a020c jal      0x80092a10
+8009CD34 00000000 nop      
+8009CD38 60730208 j        0x8009cd80
+8009CD3C 0680053c lui      $a1, 0x8006
+8009CD40 0680043c lui      $a0, 0x8006
+8009CD44 a4e68384 lh       $v1, -0x195c($a0)
+8009CD48 01000224 addiu    $v0, $zero, 1
+8009CD4C 0c006214 bne      $v1, $v0, 0x8009cd80
+8009CD50 0680053c lui      $a1, 0x8006
+8009CD54 0f00422a slti     $v0, $s2, 0xf
+8009CD58 09004014 bnez     $v0, 0x8009cd80
+8009CD5C 5802422a slti     $v0, $s2, 0x258
+8009CD60 07004010 beqz     $v0, 0x8009cd80
+8009CD64 0680023c lui      $v0, 0x8006
+8009CD68 61fb4490 lbu      $a0, -0x49f($v0)
+8009CD6C 00000000 nop      
+8009CD70 01008424 addiu    $a0, $a0, 1
+8009CD74 114b020c jal      0x80092c44
+8009CD78 ff008430 andi     $a0, $a0, 0xff
+8009CD7C 0680053c lui      $a1, 0x8006
+8009CD80 bce7a38c lw       $v1, -0x1844($a1)
+8009CD84 04000224 addiu    $v0, $zero, 4
+8009CD88 65006214 bne      $v1, $v0, 0x8009cf20
+8009CD8C 0680023c lui      $v0, 0x8006
+{"base": "0x801db6d8", "state": "0x801ddfa4", "frame": "0x801dea48", "bytes": 13640, "relocated_pairs": 213}
+BAG1 SEDT 21 (92, 5244, 8348, 11452, 14556, 17660, 20764, 23868, 43212, 64540, 86348, 109260, 129948, 150572, 173516, 173560, 173572, 173584, 173596, 173608, 173620)
+ bank 0 ids ['0x4200', '0x4201', '0x4202', '0x4203', '0x4204']
+ bank 1 ids ['0x3000']
+ bank 2 ids ['0x3000']
+ bank 3 ids ['0x3000']
+ bank 4 ids ['0x3000']
+ bank 5 ids ['0x3000']
+ bank 6 ids ['0x3000']
+BAG2 SEDT 15 (68, 6756, 9860, 12964, 16068, 19172, 35620, 64004, 88820, 117204, 144228, 144296, 144308, 144320, 144332)
+ bank 0 ids ['0x5000', '0x5001', '0x5002', '0x5003', '0x5004', '0x5005', '0x5006', '0x5007']
+ bank 1 ids ['0x4000']
+ bank 2 ids ['0x4000']
+ bank 3 ids ['0x4000']
+ bank 4 ids ['0x4000']
+BAG1 projection refs
+80016EB4 beqz $v1, 0x80016ec4
+80016EB8 lui $v0, 0x8007
+80016EBC j 0x80016ed0
+80016EC0 sw $v1, 0x74e0($v0)
+80016EC4 lui $v1, 0x8007
+80016EC8 addiu $v0, $zero, 0x180
+80016EC0 sw $v1, 0x74e0($v0)
+80016EC4 lui $v1, 0x8007
+80016EC8 addiu $v0, $zero, 0x180
+80016ECC sw $v0, 0x74e0($v1)
+80016ED0 lw $v0, ($a0)
+80016ED4 nop 
+80034780 jr $ra
+80034784 addiu $sp, $sp, 0x58
+80034788 lui $v0, 0x8007
+8003478C lw $a0, 0x74e0($v0)
+80034790 addiu $sp, $sp, -0x20
+80034794 sw $ra, 0x18($sp)
+80034938 lui $v1, 0x8007
+8003493C addiu $v0, $zero, 0x180
+80034940 jal 0x8004cc40
+80034944 sw $v0, 0x74e0($v1)
+80034948 addiu $a0, $zero, 0x100
+8003494C jal 0x8004b23c
+BAG2 projection refs
+80013DF8 jal 0x8001510c
+80013DFC nop 
+80013E00 lui $v1, 0x8007
+80013E04 lw $v0, -0x117c($v1)
+80013E08 nop 
+80013E0C bgtz $v0, 0x80013e18
+80013E08 nop 
+80013E0C bgtz $v0, 0x80013e18
+80013E10 addiu $v0, $zero, 1
+80013E14 sw $v0, -0x117c($v1)
+80013E18 jal 0x80017a50
+80013E1C nop 
+80014130 andi $v1, $v0, 0xfff
+80014134 beqz $v1, 0x80014140
+80014138 lui $v0, 0x8007
+8001413C sw $v1, -0x117c($v0)
+80014140 lw $v0, ($a0)
+80014144 nop 
+8002C7E8 jr $ra
+8002C7EC addiu $sp, $sp, 0xa8
+8002C7F0 lui $v0, 0x8007
+8002C7F4 lw $a0, -0x117c($v0)
+8002C7F8 addiu $sp, $sp, -0x20
+8002C7FC sw $ra, 0x1c($sp)
+8002CA70 sw $v0, 4($v1)
+8002CA74 addiu $v0, $zero, 0x180
+8002CA78 jal 0x80047ef0
+8002CA7C sw $v0, -0x117c($a1)
+8002CA80 addiu $a0, $zero, 0x100
+8002CA84 jal 0x8004607c
+8002DBFC sll $v1, $s1, 1
+8002DC00 addu $v1, $v1, $s1
+8002DC04 lui $a0, 0x8007
+8002DC08 lw $v0, -0x117c($a0)
+8002DC0C sll $v1, $v1, 0xf
+8002DC10 div $zero, $v1, $v0
+8002DE7C sll $v1, $s3, 1
+8002DE80 addu $v1, $v1, $s3
+8002DE84 lui $a0, 0x8007
+8002DE88 lw $v0, -0x117c($a0)
+8002DE8C sll $v1, $v1, 0xf
+8002DE90 div $zero, $v1, $v0
+8002E0FC sll $v1, $s3, 1
+8002E100 addu $v1, $v1, $s3
+8002E104 lui $a0, 0x8007
+8002E108 lw $v0, -0x117c($a0)
+8002E10C sll $v1, $v1, 0xf
+8002E110 div $zero, $v1, $v0
+8002E398 sll $v1, $s1, 1
+8002E39C addu $v1, $v1, $s1
+8002E3A0 lui $a0, 0x8007
+8002E3A4 lw $v0, -0x117c($a0)
+8002E3A8 sll $v1, $v1, 0xf
+8002E3AC div $zero, $v1, $v0
+8002E638 sll $a2, $s1, 1
+8002E63C addu $a2, $a2, $s1
+8002E640 lui $v1, 0x8007
+8002E644 lw $v0, -0x117c($v1)
+8002E648 sll $a2, $a2, 0xf
+8002E64C div $zero, $a2, $v0

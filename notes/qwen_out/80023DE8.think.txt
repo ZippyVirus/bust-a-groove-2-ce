@@ -1,0 +1,194 @@
+Let me carefully analyze this MIPS function starting at 0x80023DE8.
+
+First, let me decode the instructions in order, paying attention to branch delay slots:
+
+```
+80023DE8  addiu   sp, sp, -0x20          # sp -= 0x20
+80023DEC  sw      s1, 0x14(sp)           # save s1
+80023DF0  move    s1, a0                 # s1 = a0 (first argument)
+80023DF4  sw      s0, 0x10(sp)           # save s0
+80023DF8  addiu   s0, zero, 0x1          # s0 = 1
+80023DFC  sw      ra, 0x18(sp)           # save ra
+80023E00  jal     0x800238ec             # call FUN_800238EC
+80023E04  move    a0, s1                 # delay slot: a0 = s1 (pass s1 as arg)
+80023E08  bnez    v0, 0x80023e18         # if v0 != 0, jump to 0x80023E18
+80023E0C  move    v0, s0                 # delay slot: v0 = s0
+80023E10  j       0x80023e28             # jump to 0x80023E28 (epilogue)
+80023E14  move    v0, zero               # delay slot: v0 = 0
+80023E18  slti    v0, v0, 0x6            # v0 = (v0 < 6) ? 1 : 0
+80023E1C  bnez    v0, 0x80023e00         # if v0 != 0 (i.e., v0 < 6), loop back to 0x80023E00
+80023E20  addiu   s0, s0, 0x1            # delay slot: s0++
+80023E24  addiu   v0, zero, -0x1         # v0 = -1
+80023E28  lw      ra, 0x18(sp)           # restore ra
+80023E2C  lw      s1, 0x14(sp)           # restore s1
+80023E30  lw      s0, 0x10(sp)           # restore s0
+80023E34  jr      ra                     # return
+80023E38  addiu   sp, sp, 0x20           # delay slot: sp += 0x20
+```
+
+Now let me trace the control flow carefully:
+
+**Entry:**
+- sp -= 0x20
+- s1 = a0 (the argument)
+- s0 = 1 (a counter)
+- ra saved
+
+**Loop at 0x80023E00:**
+- Call FUN_800238EC with a0 = s1 (the original argument)
+- After the call, v0 holds the return value
+- bnez v0, 0x80023E18: if v0 != 0, branch to 0x80023E18
+  - Delay slot: v0 = s0 (this executes regardless)
+  - Wait, let me re-read. The bnez is at 0x80023E08, and the delay slot is 0x80023E0C.
+
+Let me re-trace more carefully:
+
+**Path 1: v0 == 0 after the call (bnez not taken)**
+- 0x80023E0C: move v0, s0 (delay slot of bnez - always executes)
+- 0x80023E10: j 0x80023E28 (jump to epilogue)
+- 0x80023E14: move v0, zero (delay slot of j - always executes)
+- So v0 = 0 when we reach epilogue
+
+Wait, but the delay slot of the bnez sets v0 = s0, and then the j's delay slot sets v0 = 0. So v0 ends up being 0.
+
+**Path 2: v0 != 0 after the call (bnez taken)**
+- 0x80023E0C: move v0, s0 (delay slot of bnez - always executes)
+- Branch to 0x80023E18
+- 0x80023E18: slti v0, v0, 0x6 → v0 = (s0 < 6) ? 1 : 0
+- 0x80023E1C: bnez v0, 0x80023E00 → if s0 < 6, loop back
+  - Delay slot: 0x80023E20: addiu s0, s0, 0x1 → s0++
+- If s0 < 6: loop back to 0x80023E00
+- If s0 >= 6: fall through to 0x80023E24
+  - 0x80023E24: addiu v0, zero, -0x1 → v0 = -1
+  - Fall through to 0x80023E28 (epilogue)
+
+Wait, let me re-check. When bnez is taken (v0 != 0 after call):
+- Delay slot at 0x80023E0C: v0 = s0
+- At 0x80023E18: slti v0, v0, 0x6 → v0 = (s0 < 6) ? 1 : 0
+- At 0x80023E1C: bnez v0, 0x80023E00
+  - If s0 < 6 (v0 = 1): branch taken, delay slot s0++
+  - If s0 >= 6 (v0 = 0): branch not taken, delay slot s0++ still executes
+- If not taken: fall through to 0x80023E24: v0 = -1, then epilogue
+
+So the loop runs while s0 < 6, incrementing s0 each iteration. That means s0 goes from 1 to 5 (5 iterations), and on the 6th check (s0 = 6), it exits with v0 = -1.
+
+Wait, let me recount:
+- s0 starts at 1
+- Iteration 1: call, if v0 != 0, check s0(1) < 6 → yes, s0 becomes 2
+- Iteration 2: call, if v0 != 0, check s0(2) < 6 → yes, s0 becomes 3
+- Iteration 3: call, if v0 != 0, check s0(3) < 6 → yes, s0 becomes 4
+- Iteration 4: call, if v0 != 0, check s0(4) < 6 → yes, s0 becomes 5
+- Iteration 5: call, if v0 != 0, check s0(5) < 6 → yes, s0 becomes 6
+- Iteration 6: call, if v0 != 0, check s0(6) < 6 → no, v0 = -1, exit
+
+So the loop can run at most 6 times. If FUN_800238EC returns 0 on any iteration, we exit with v0 = 0. If it returns non-zero all 6 times, we exit with v0 = -1.
+
+Actually wait - let me re-examine. The bnez at 0x80023E08 checks v0 (the return value of FUN_800238EC). If v0 == 0, we take the "not taken" path and return 0. If v0 != 0, we go to the check.
+
+So the logic is:
+- Call FUN_800238EC(arg) up to 6 times
+- If it returns 0 on any call → return 0
+- If it returns non-zero all 6 times → return -1
+
+This looks like a retry/polling loop. The function calls FUN_800238EC repeatedly (up to 6 times) and returns 0 as soon as it gets a 0 result, or -1 if all 6 attempts return non-zero.
+
+Let me now check what FUN_800238EC might be. I don't have its listing, so I'll just refer to it by address.
+
+Let me verify the store order:
+1. sw s1, 0x14(sp)
+2. sw s0, 0x10(sp)
+3. sw ra, 0x18(sp)
+(These are the prologue stores)
+
+Then in the loop, no stores to memory (only register operations and the jal).
+
+Epilogue:
+4. lw ra, 0x18(sp)
+5. lw s1, 0x14(sp)
+6. lw s0, 0x10(sp)
+7. addiu sp, sp, 0x20 (delay slot of jr)
+
+No globals are directly accessed in this function. The only memory accesses are to the stack frame.
+
+Let me write the C pseudocode:
+
+```c
+int FUN_80023DE8(int a0) {
+    int s0 = 1;  // loop counter
+    int result;
+    
+    for (int i = 0; i < 6; i++) {
+        result = FUN_800238EC(a0);
+        if (result == 0) {
+            return 0;
+        }
+    }
+    return -1;
+}
+```
+
+Wait, let me double-check the loop count. s0 starts at 1. The check is s0 < 6. After each iteration where the call returns non-zero, s0 is incremented. So:
+- s0=1: call, if non-zero → s0 becomes 2
+- s0=2: call, if non-zero → s0 becomes 3
+- s0=3: call, if non-zero → s0 becomes 4
+- s0=4: call, if non-zero → s0 becomes 5
+- s0=5: call, if non-zero → s0 becomes 6
+- s0=6: call, if non-zero → s0(6) < 6 is false → return -1
+
+So there are 6 calls total. The loop runs 6 times.
+
+Actually, I need to be more careful. Let me re-trace:
+
+s0 = 1
+
+**Iteration 1:**
+- 0x80023E00: jal FUN_800238EC, a0 = s1
+- Assume v0 = non-zero
+- 0x80023E08: bnez v0, 0x80023E18 → taken
+- 0x80023E0C: v0 = s0 = 1 (delay slot)
+- 0x80023E18: slti v0, v0, 6 → v0 = (1 < 6) = 1
+- 0x80023E1C: bnez v0, 0x80023E00 → taken (v0 = 1)
+- 0x80023E20: s0 = s0 + 1 = 2 (delay slot)
+
+**Iteration 2:**
+- s0 = 2
+- Same pattern... s0 becomes 3
+
+**Iteration 3:** s0 = 3 → 4
+**Iteration 4:** s0 = 4 → 5
+**Iteration 5:** s0 = 5 → 6
+
+**Iteration 6:**
+- s0 = 6
+- 0x80023E00: jal FUN_800238EC, a0 = s1
+- Assume v0 = non-zero
+- 0x80023E08: bnez v0, 0x80023E18 → taken
+- 0x80023E0C: v0 = s0 = 6 (delay slot)
+- 0x80023E18: slti v0, v0, 6 → v0 = (6 < 6) = 0
+- 0x80023E1C: bnez v0, 0x80023E00 → NOT taken (v0 = 0)
+- 0x80023E20: s0 = s0 + 1 = 7 (delay slot)
+- 0x80023E24: v0 = -1
+- 0x80023E28: epilogue, return -1
+
+So yes, 6 iterations total, then return -1.
+
+If at any point FUN_800238EC returns 0:
+- 0x80023E08: bnez v0, 0x80023E18 → NOT taken
+- 0x80023E0C: v0 = s0 (delay slot)
+- 0x80023E10: j 0x80023E28
+- 0x80023E14: v0 = 0 (delay slot)
+- Return 0
+
+This confirms my analysis. The function is a retry loop that calls FUN_800238EC up to 6 times, returning 0 on the first zero result, or -1 if all 6 calls return non-zero.
+
+Now, what could FUN_800238EC be? Without its listing, I can only guess. Given the retry pattern (call, check if result is 0, retry up to N times), this is a common pattern for:
+- Waiting for a device to become ready
+- Polling a status flag
+- Retrying a CD-ROM operation
+- Waiting for a DMA transfer to complete
+
+The fact that it returns 0 on "success" (or rather, on the condition being met) and -1 on "timeout" (all retries exhausted) is a typical polling/wait pattern.
+
+Let me check if there are any project notes I should look at... The instructions say to search project notes, but I don't have access to a folder tool in this context. I'll note this as an open question.
+
+Let me finalize my analysis.

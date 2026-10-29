@@ -1,0 +1,168 @@
+[
+  {
+    "p1": 0,
+    "p2": 8,
+    "stage": 13,
+    "alternate": false,
+    "packed": "0008",
+    "sample": {
+      "state": 15,
+      "phase": 1,
+      "step": 3,
+      "sub": 36,
+      "elapsed": 506589.7671373,
+      "game_type": 1,
+      "clock": 759,
+      "track": 29,
+      "beat": 5,
+      "judge_beat": 5,
+      "total": 264,
+      "winner": 0,
+      "scores": [
+        0,
+        300
+      ]
+    },
+    "actors": [
+      {
+        "slot": 0,
+        "pointer": "0x801312e8",
+        "id": 0,
+        "side": 0,
+        "costume": 0,
+        "current": [
+          132,
+          132,
+          132
+        ],
+        "base": [
+          132,
+          132,
+          132
+        ],
+        "anchor": [
+          -483,
+          0,
+          279
+        ],
+        "spawn": [
+          -784,
+          0,
+          0
+        ],
+        "clip": 0
+      },
+      {
+        "slot": 2,
+        "pointer": "0x8019fb14",
+        "id": 8,
+        "side": 1,
+        "costume": 0,
+        "current": [
+          92,
+          92,
+          92
+        ],
+        "base": [
+          92,
+          92,
+          92
+        ],
+        "anchor": [
+          840,
+          0,
+          68
+        ],
+        "spawn": [
+          784,
+          0,
+          0
+        ],
+        "clip": 6
+      }
+    ]
+  },
+  {
+    "p1": 0,
+    "p2": 9,
+    "stage": 14,
+    "alternate": false,
+    "packed": "0009",
+    "sample": {
+      "state": 15,
+      "phase": 1,
+      "step": 3,
+      "sub": 36,
+      "elapsed": 506632.4047232,
+      "game_type": 1,
+      "clock": 757,
+      "track": 27,
+      "beat": 8,
+      "judge_beat": 8,
+      "total": 192,
+      "winner": 0,
+      "scores": [
+        0,
+        300
+      ]
+    },
+    "actors": [
+      {
+        "slot": 0,
+        "pointer": "0x801312e8",
+        "id": 0,
+        "side": 0,
+        "costume": 0,
+        "current": [
+          132,
+          132,
+          132
+        ],
+        "base": [
+          132,
+          132,
+          132
+        ],
+        "anchor": [
+          -488,
+          0,
+          283
+        ],
+        "spawn": [
+          -784,
+          0,
+          0
+        ],
+        "clip": 0
+      },
+      {
+        "slot": 2,
+        "pointer": "0x8019e794",
+        "id": 9,
+        "side": 1,
+        "costume": 0,
+        "current": [
+          98,
+          98,
+          98
+        ],
+        "base": [
+          98,
+          98,
+          98
+        ],
+        "anchor": [
+          797,
+          0,
+          -1
+        ],
+        "spawn": [
+          784,
+          0,
+          0
+        ],
+        "clip": 74
+      }
+    ]
+  }
+]

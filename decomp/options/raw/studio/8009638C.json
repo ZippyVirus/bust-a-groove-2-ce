@@ -1,0 +1,118 @@
+{
+  "function": {
+    "name": "FUN_8009638c",
+    "address": "8009638c",
+    "signature": "undefined FUN_8009638c(void)",
+    "namespace": "Global",
+    "body_start": "8009638c",
+    "body_end": "800963cf",
+    "body_size": 68,
+    "calling_convention": "unknown",
+    "is_thunk": false,
+    "is_external": false
+  },
+  "instructions": [
+    {
+      "address": "8009638c",
+      "bytes": "1980023c",
+      "instruction": "lui v0,0x8019",
+      "comment": null
+    },
+    {
+      "address": "80096390",
+      "bytes": "e41b438c",
+      "instruction": "lw v1,0x1be4(v0)",
+      "comment": null
+    },
+    {
+      "address": "80096394",
+      "bytes": "00000000",
+      "instruction": "nop",
+      "comment": null
+    },
+    {
+      "address": "80096398",
+      "bytes": "0a006010",
+      "instruction": "beq v1,zero,0x800963c4",
+      "comment": null
+    },
+    {
+      "address": "8009639c",
+      "bytes": "1980023c",
+      "instruction": "_lui v0,0x8019",
+      "comment": null
+    },
+    {
+      "address": "800963a0",
+      "bytes": "e81b438c",
+      "instruction": "lw v1,0x1be8(v0)",
+      "comment": null
+    },
+    {
+      "address": "800963a4",
+      "bytes": "00000000",
+      "instruction": "nop",
+      "comment": null
+    },
+    {
+      "address": "800963a8",
+      "bytes": "06006010",
+      "instruction": "beq v1,zero,0x800963c4",
+      "comment": null
+    },
+    {
+      "address": "800963ac",
+      "bytes": "1980023c",
+      "instruction": "_lui v0,0x8019",
+      "comment": null
+    },
+    {
+      "address": "800963b0",
+      "bytes": "ec1b438c",
+      "instruction": "lw v1,0x1bec(v0)",
+      "comment": null
+    },
+    {
+      "address": "800963b4",
+      "bytes": "00000000",
+      "instruction": "nop",
+      "comment": null
+    },
+    {
+      "address": "800963b8",
+      "bytes": "fc006328",
+      "instruction": "slti v1,v1,0xfc",
+      "comment": null
+    },
+    {
+      "address": "800963bc",
+      "bytes": "02006010",
+      "instruction": "beq v1,zero,0x800963c8",
+      "comment": null
+    },
+    {
+      "address": "800963c0",
+      "bytes": "01000224",
+      "instruction": "_li v0,0x1",
+      "comment": null
+    },
+    {
+      "address": "800963c4",
+      "bytes": "21100000",
+      "instruction": "clear v0",
+      "comment": null
+    },
+    {
+      "address": "800963c8",
+      "bytes": "0800e003",
+      "instruction": "jr ra",
+      "comment": null
+    },
+    {
+      "address": "800963cc",
+      "bytes": "00000000",
+      "instruction": "_nop",
+      "comment": null
+    }
+  ]
+}

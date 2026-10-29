@@ -1,0 +1,486 @@
+Let me carefully analyze this MIPS function at 0x8003E58C.
+
+First, let me trace through the instructions step by step:
+
+```
+8003E58C  lui     a0, 0x8009          ; a0 = 0x80090000
+8003E590  lhu     a0, -0x4b08(a0)  ; = 0x8008B4F8  ; a0 = *(uint16_t*)0x8008B4F8
+8003E594  nop                          ; delay slot for lhu
+8003E598  andi    v1, a0, 0xffff       ; v1 = a0 & 0xFFFF (redundant since lhu already zero-extends)
+8003E59C  sltiu   v0, v1, 0x10        ; v0 = (v1 < 0x10) ? 1 : 0
+8003E5A0  beqz    v0, 0x8003e5b4     ; if v1 >= 0x10, jump to 0x8003E5B4
+8003E5A4  addiu   v0, zero, 0x1       ; delay slot for beqz: v0 = 1
+8003E5A8  sllv    a2, v0, v1          ; a2 = 1 << v1 (if taken)
+8003E5AC  j       0x8003e5c0          ; jump to 0x8003E5C0
+8003E5B0  move    a1, zero            ; delay slot for j: a1 = 0
+8003E5B4  move    a2, zero            ; a2 = 0
+8003E5B8  addiu   v1, v1, -0x10       ; v1 = v1 - 0x10
+8003E5BC  sllv    a1, v0, v1          ; a1 = v0 << (v1 - 0x10)
+8003E5C0  sll     v0, a0, 3           ; v0 = a0 << 3
+8003E5C4  subu    v0, v0, a0          ; v0 = (a0 << 3) - a0 = a0 * 7
+8003E5C8  sll     v0, v0, 3           ; v0 = a0 * 7 * 8 = a0 * 56
+8003E5CC  lui     at, 0x8009          ; at = 0x80090000
+8003E5D0  addu    at, at, v0          ; at = 0x80090000 + a0*56
+8003E5D4  sb      zero, -0x5333(at)   ; *(uint8_t*)(0x80090000 + a0*56 - 0x5333) = 0
+```
+
+Wait, let me recompute. -0x5333 is a negative offset. In MIPS, the 16-bit immediate is sign-extended. 0x5333 = 21303. Since it's negative, the offset is -0x5333.
+
+So the address is: 0x80090000 + a0*56 - 0x5333.
+
+Hmm, but these are relative to 0x80090000. Let me think about this differently. The base is 0x80090000, and the offset is -0x5333. So the absolute address is 0x80090000 + (a0*56) - 0x5333.
+
+Wait, but that doesn't make sense as a fixed address. Let me reconsider.
+
+Actually, looking at the pattern: `lui at, 0x8009` followed by `addu at, at, v0` then `sb zero, offset(at)`. The base address is 0x80090000 + v0 + offset.
+
+Let me compute the base addresses:
+- 0x80090000 - 0x5333 = 0x8008ACCD
+- 0x80090000 - 0x534C = 0x8008ACB4
+- 0x80090000 - 0x5350 = 0x8008ACB0
+
+Wait, that's odd. Let me recheck.
+
+0x80090000 - 0x5333:
+0x90000 - 0x5333 = 0x8ACCD
+So address = 0x8008ACCD + a0*56
+
+0x80090000 - 0x534C:
+0x90000 - 0x534C = 0x8ACB4
+So address = 0x8008ACB4 + a0*56
+
+0x80090000 - 0x5350:
+0x90000 - 0x5350 = 0x8ACB0
+So address = 0x8008ACB0 + a0*56
+
+Hmm, so 0x8008ACB0 is the start of a struct (2 bytes), then 0x8008ACB4 is another field (2 bytes), then 0x8008ACCD is another field (1 byte).
+
+Wait, let me reconsider. The struct size is 56 bytes (a0 * 56). So this is an array of 56-byte structs.
+
+Let me map the fields:
+- offset 0x5350 from 0x80090000: base = 0x8008ACB0 → this is field at offset 0 in the struct (2 bytes, sh)
+- offset 0x534C from 0x80090000: base = 0x8008ACB4 → this is field at offset 4 in the struct (2 bytes, sh)
+- offset 0x5333 from 0x80090000: base = 0x8008ACCD → this is field at offset 0x1D in the struct (1 byte, sb)
+
+Wait, let me recompute more carefully.
+
+Base address = 0x80090000 + a0 * 56
+
+For the first store:
+address = 0x80090000 + a0*56 - 0x5333
+= (0x80090000 - 0x5333) + a0*56
+= 0x8008ACCD + a0*56
+
+So within the struct (56 bytes), the offset is 0x8008ACCD - 0x8008ACB0 = 0x1D? No wait.
+
+Let me think of it differently. The struct starts at some base. If a0=0, the base is 0x8008ACB0 (the lowest address used).
+
+Actually, let me find the lowest address used:
+- 0x80090000 - 0x5350 = 0x8008ACB0 (lowest)
+- 0x80090000 - 0x534C = 0x8008ACB4
+- 0x80090000 - 0x5333 = 0x8008ACCD
+
+So if the struct starts at 0x8008ACB0 (when a0=0), then:
+- field at offset 0x00: 0x8008ACB0 (2 bytes, sh)
+- field at offset 0x04: 0x8008ACB4 (2 bytes, sh)
+- field at offset 0x1D: 0x8008ACCD (1 byte, sb)
+
+And the struct size is 56 = 0x38 bytes.
+
+Now let me continue the analysis:
+
+```
+8003E5D8  lui     v1, 0x8009
+8003E5DC  lhu     v1, -0x4c28(v1)  ; = 0x8008B3D8  ; v1 = *(uint16_t*)0x8008B3D8
+8003E5E0  lui     a0, 0x8009
+8003E5E4  lhu     a0, -0x4c26(a0)  ; = 0x8008B3DA  ; a0 = *(uint16_t*)0x8008B3DA
+8003E5E8  lui     at, 0x8009
+8003E5EC  addu    at, at, v0          ; at = 0x80090000 + a0_orig*56
+8003E5F0  sh      zero, -0x534c(at)   ; *(uint16_t*)(0x8008ACB4 + a0_orig*56) = 0
+8003E5F4  lui     at, 0x8009
+8003E5F8  addu    at, at, v0          ; at = 0x80090000 + a0_orig*56
+8003E5FC  sh      zero, -0x5350(at)   ; *(uint16_t*)(0x8008ACB0 + a0_orig*56) = 0
+8003E600  lui     v0, 0x8009
+8003E604  lhu     v0, -0x5360(v0)  ; = 0x8008ACA0  ; v0 = *(uint16_t*)0x8008ACA0
+8003E608  or      v1, v1, a2          ; v1 = *(0x8008B3D8) | a2
+8003E60C  lui     at, 0x8009
+8003E610  sh      v1, -0x4c28(at)  ; = 0x8008B3D8  ; *(0x8008B3D8) = v1
+8003E614  nor     v1, zero, v1        ; v1 = ~v1
+8003E618  and     v0, v0, v1          ; v0 = *(0x8008ACA0) & ~v1
+8003E61C  lui     at, 0x8009
+8003E620  sh      v0, -0x5360(at)  ; = 0x8008ACA0  ; *(0x8008ACA0) = v0
+8003E624  lui     v0, 0x8009
+8003E628  lhu     v0, -0x535e(v0)  ; = 0x8008ACA2  ; v0 = *(uint16_t*)0x8008ACA2
+8003E62C  or      a0, a0, a1          ; a0 = *(0x8008B3DA) | a1
+8003E630  lui     at, 0x8009
+8003E634  sh      a0, -0x4c26(at)  ; = 0x8008B3DA  ; *(0x8008B3DA) = a0
+8003E638  nor     a0, zero, a0        ; a0 = ~a0
+8003E63C  and     v0, v0, a0          ; v0 = *(0x8008ACA2) & ~a0
+8003E640  lui     at, 0x8009
+8003E644  jr      ra
+8003E648  sh      v0, -0x535e(at)  ; = 0x8008ACA2  ; *(0x8008ACA2) = v0
+```
+
+Now let me understand the logic:
+
+1. Read `player_index` from `0x8008B4F8` (a 16-bit value, masked to 16 bits)
+2. If `player_index < 0x10` (16):
+   - `a2 = 1 << player_index` (a bit mask for the lower 16 bits)
+   - `a1 = 0`
+3. Else (player_index >= 0x10):
+   - `a2 = 0`
+   - `a1 = 1 << (player_index - 0x10)` (a bit mask for the upper 16 bits)
+
+4. Compute `v0 = player_index * 56` (the index into an array of 56-byte structs)
+
+5. Zero out three fields in the struct at index `player_index`:
+   - `struct[player_index].field_0x1D = 0` (1 byte)
+   - `struct[player_index].field_0x04 = 0` (2 bytes)
+   - `struct[player_index].field_0x00 = 0` (2 bytes)
+
+6. Read `mask_low` from `0x8008B3D8` (16 bits)
+7. Read `mask_high` from `0x8008B3DA` (16 bits)
+
+8. OR the bit into the appropriate mask:
+   - `mask_low |= a2` → store to `0x8008B3D8`
+   - `mask_high |= a1` → store to `0x8008B3DA`
+
+9. AND-NOT the bit out of the "available" sets:
+   - `available_low = *(0x8008ACA0) & ~new_mask_low` → store to `0x8008ACA0`
+   - `available_high = *(0x8008ACA2) & ~new_mask_high` → store to `0x8008ACA2`
+
+So this function:
+- Takes a player index (0-31, stored at 0x8008B4F8)
+- Clears some fields in a 56-byte struct for that player
+- Sets a bit in a "used" bitmask (split into low 16 and high 16 bits)
+- Clears that bit from an "available" bitmask (also split into low 16 and high 16 bits)
+
+This looks like a "deactivate player" or "release player slot" function. The 56-byte struct is likely a player state struct. The bitmasks track which player slots are in use vs available.
+
+Wait, actually let me reconsider. It could be "activate" or "deactivate". Let me look at what's being done:
+- Setting bits in 0x8008B3D8/0x8008B3DA (marking as "used" or "active")
+- Clearing bits from 0x8008ACA0/0x8008ACA2 (removing from "available")
+- Zeroing fields in the player struct
+
+This pattern (set "used" bit, clear "available" bit, zero struct fields) is consistent with "deactivate player" or "reset player slot". The zeroing of the struct suggests cleanup/reset.
+
+Actually wait - it could also be "activate" if the struct fields being zeroed are "state" fields that get reset when a player starts. But the bitmask logic (adding to "used", removing from "available") more strongly suggests deactivation.
+
+Hmm, but actually in Bust a Groove 2, players can be active or inactive. When a player is removed from the game, you'd want to:
+- Mark the slot as "used" (or "removed")
+- Remove from "available"
+- Reset the player's state
+
+Actually, I think this is more likely "deactivate/remove player" because:
+- It's zeroing out player state
+- It's moving the bit from "available" to "used/inactive"
+
+Let me also note: the value at 0x8008B4F8 is read as a 16-bit unsigned value. The project notes say size<=8, which is interesting - it could be a larger struct with the player index as the first 2 bytes.
+
+Now let me check the datarefs for context:
+- 0x8008ACA0: referenced from many places (8003D154, 8003D170, 8003D374, 8003D418, 8003DCD0, 8003E444, 8003E464, 8003E604)
+- 0x8008ACA2: similar references
+- 0x8008B3D8: similar references
+- 0x8008B3DA: similar references
+- 0x8008B4F8: referenced from 8003B194, 8003C114, 8003CDC4, 8003DC84, 8003E590, 8003E658, 8003F15C
+
+The fact that 0x8008B4F8 is referenced from multiple places and has size<=8 suggests it might be part of a larger structure. But in this function, only the first 2 bytes are read.
+
+Let me also note: the function doesn't take any arguments (it reads the player index from a global). It doesn't return a meaningful value (v0 is used for computation and then the return value in v0 is the result of the last AND operation, which gets stored to 0x8008ACA2).
+
+Wait, actually looking more carefully at the return: the last instruction before jr ra is the sh in the delay slot. So v0 at the point of jr ra is the value that was stored to 0x8008ACA2. But that's just a side effect of the computation - the function doesn't really "return" anything meaningful.
+
+Let me now write the C pseudocode.
+
+Actually, wait. Let me re-examine the struct offsets. I assumed the struct starts at 0x8008ACB0, but I should verify this.
+
+The three stores to the struct are:
+1. `sb zero, -0x5333(at)` where at = 0x80090000 + idx*56 → address = 0x8008ACCD + idx*56
+2. `sh zero, -0x534c(at)` → address = 0x8008ACB4 + idx*56
+3. `sh zero, -0x5350(at)` → address = 0x8008ACB0 + idx*56
+
+If the struct base (for idx=0) is 0x8008ACB0, then:
+- field at offset 0x00: 2 bytes (sh) - zeroed
+- field at offset 0x04: 2 bytes (sh) - zeroed
+- field at offset 0x1D: 1 byte (sb) - zeroed
+
+But wait, I need to verify that 0x8008ACB0 is indeed the base. The struct size is 56 (0x38). So for idx=0, the struct occupies 0x8008ACB0 to 0x8008AEEF. For idx=1, it would be 0x8008ACE8 to 0x8008B11F.
+
+Hmm, but 0x8008ACA0 and 0x8008ACA2 are within the first struct (0x8008ACB0 + 0x10 = 0x8008ACB0... wait no.
+
+0x8008ACB0 + 0x10 = 0x8008ACC0
+0x8008ACB0 + 0x18 = 0x8008ACC8
+0x8008ACB0 + 0x1D = 0x8008ACCD
+
+So 0x8008ACA0 is at offset 0x8008ACA0 - 0x8008ACB0 = -0x10 from the struct base. That means 0x8008ACA0 is BEFORE the struct base!
+
+Let me reconsider. Maybe the struct base is lower. Let me look at the addresses again:
+- 0x8008ACA0 (16-bit read/write)
+- 0x8008ACA2 (16-bit read/write)
+- 0x8008ACB0 (16-bit write, zero)
+- 0x8008ACB4 (16-bit write, zero)
+- 0x8008ACCD (8-bit write, zero)
+
+If the struct starts at 0x8008ACA0, then:
+- field at offset 0x00: 0x8008ACA0 (2 bytes) - but this is the "available" mask, not part of the per-player struct
+- field at offset 0x02: 0x8008ACA2 (2 bytes) - same
+
+Hmm, that doesn't work either because 0x8008ACA0 and 0x8008ACA2 are global masks, not per-player.
+
+Let me reconsider. The per-player struct is indexed by `idx * 56`. The global masks (0x8008ACA0, 0x8008ACA2) are separate.
+
+So the struct base for idx=0 is at some address X, and:
+- X + 0x00 = 0x8008ACB0 (first field, 2 bytes)
+- X + 0x04 = 0x8008ACB4 (second field, 2 bytes)
+- X + 0x1D = 0x8008ACCD (third field, 1 byte)
+
+This gives X = 0x8008ACB0.
+
+And the global masks are at 0x8008ACA0 and 0x8008ACA2, which are 0x10 bytes BEFORE the first struct. So the layout is:
+
+```
+0x8008ACA0: available_mask_low  (2 bytes)
+0x8008ACA2: available_mask_high (2 bytes)
+0x8008ACA4: ??? (2 bytes)
+0x8008ACA6: ??? (2 bytes)
+0x8008ACA8: ??? (2 bytes)
+0x8008ACAA: ??? (2 bytes)
+0x8008ACAC: ??? (2 bytes)
+0x8008ACAE: ??? (2 bytes)
+0x8008ACB0: player_struct[0].field_0  (2 bytes)
+0x8008ACB4: player_struct[0].field_4  (2 bytes)
+...
+0x8008ACCD: player_struct[0].field_0x1D (1 byte)
+...
+```
+
+Wait, that's 0x10 = 16 bytes between the masks and the first struct. That's a lot of padding. Let me reconsider.
+
+Actually, maybe the struct base is 0x8008ACA0 and the struct size is 56. Then:
+- player_struct[0] starts at 0x8008ACA0
+- player_struct[0].field_0x00 = 0x8008ACA0 (but this is being used as available_mask_low!)
+
+That can't be right. The masks are global (not indexed), while the struct fields are indexed by player.
+
+I think the most logical interpretation is:
+- 0x8008ACA0: global available_mask_low (2 bytes)
+- 0x8008ACA2: global available_mask_high (2 bytes)
+- 0x8008ACB0: start of player array (each element 56 bytes)
+
+The gap of 0x8008ACA4 to 0x8008ACAF (12 bytes) could be other global data or padding.
+
+Actually, you know what, I realize I might be overthinking this. The key point is:
+- The function uses `idx * 56` as an offset from a base at 0x8008ACB0
+- The global masks are at 0x8008ACA0 and 0x8008ACA2
+- These are separate data
+
+Let me just present it as:
+- `g_available_mask_lo` at 0x8008ACA0
+- `g_available_mask_hi` at 0x8008ACA2
+- `g_used_mask_lo` at 0x8008B3D8
+- `g_used_mask_hi` at 0x8008B3DA
+- `g_player_index` at 0x8008B4F8 (the player being operated on)
+- `g_player_array` starting at 0x8008ACB0, 56-byte elements
+
+Wait, but 0x8008B3D8 and 0x8008B3DA are also in the "0x8009" page area. Let me check:
+- 0x80090000 - 0x4C28 = 0x8008B3D8 ✓
+- 0x80090000 - 0x4C26 = 0x8008B3DA ✓
+
+And the player array:
+- 0x80090000 - 0x5350 = 0x8008ACB0 ✓
+
+So all of these are in the same memory region (game RAM).
+
+Now, the "used" masks at 0x8008B3D8/0x8008B3DA and the "available" masks at 0x8008ACA0/0x8008ACA2 - these are 0x8008B3D8 - 0x8008ACA0 = 0x938 bytes apart. That's quite far.
+
+Actually, I wonder if the "used" masks are actually "active" masks and the "available" masks are "inactive" or "free" masks. The function:
+1. Sets a bit in the "used/active" set
+2. Clears that bit from the "available/free" set
+3. Zeros out some player state
+
+This is consistent with "deactivate a player" - marking the slot as no longer available and clearing the player's state.
+
+OR it could be "activate a player" - marking the slot as in-use and clearing the player's initial state. But the zeroing of state fields is more consistent with deactivation/cleanup.
+
+Actually, in a beat-em-up like Bust a Groove 2, you might have up to 4 players (or more). The "deactivate" function would be called when a player quits or is removed.
+
+Let me also note: the function reads the player index from a global (0x8008B4F8), not from a register argument. This is unusual for a function that would normally take the index as a parameter. This suggests it might be a callback or a function where the index was set by the caller just before the call.
+
+Actually wait - looking at the datarefs, 0x8008B4F8 is referenced from 0x8003E658 as well. Let me check if there's a related function. The notes show it's referenced from multiple places. It might be a "current player index" global that's set before calling this function.
+
+Let me finalize my analysis and write the C code.
+
+One more thing to check: the `andi v1, a0, 0xffff` at 0x8003E598 is redundant since `lhu` already zero-extends to 32 bits. But it's harmless.
+
+Also, I should note that `v0` is overwritten multiple times. Let me trace it:
+- 0x8003E59C: v0 = (v1 < 0x10) ? 1 : 0
+- 0x8003E5A4: v0 = 1 (in delay slot, only if branch not taken)
+- 0x8003E5C0: v0 = a0 << 3 (overwrites)
+- 0x8003E5C4: v0 = (a0<<3) - a0
+- 0x8003E5C8: v0 = ((a0<<3) - a0) << 3 = a0 * 56
+- 0x8003E600: v0 = *(0x8008ACA0) (overwrites!)
+- 0x8003E618: v0 = *(0x8008ACA0) & ~new_mask_lo
+- 0x8003E624: v0 = *(0x8008ACA2) (overwrites!)
+- 0x8003E63C: v0 = *(0x8008ACA2) & ~new_mask_hi
+
+So v0 is used as a temporary and gets overwritten. The `v0` that holds `a0*56` is saved in `at` for each use (lui at, 0x8009; addu at, at, v0).
+
+Wait, but at 0x8003E600, v0 is overwritten with the load from 0x8008ACA0. But the `at` registers at 0x8003E5EC, 0x8003E5F4, 0x8003E5F8 have already been computed. So the order is:
+1. Compute v0 = idx * 56
+2. Store zero to struct fields (using at = 0x80090000 + v0)
+3. Load masks
+4. Store zero to struct fields (using at = 0x80090000 + v0) - wait, this uses v0 again!
+
+Let me re-read:
+```
+8003E5C0  sll     v0, a0, 3           ; v0 = a0 << 3
+8003E5C4  subu    v0, v0, a0          ; v0 = a0 * 7
+8003E5C8  sll     v0, v0, 3           ; v0 = a0 * 56
+8003E5CC  lui     at, 0x8009          ; at = 0x80090000
+8003E5D0  addu    at, at, v0          ; at = 0x80090000 + a0*56
+8003E5D4  sb      zero, -0x5333(at)   ; store
+8003E5D8  lui     v1, 0x8009
+8003E5DC  lhu     v1, -0x4c28(v1)     ; v1 = g_used_mask_lo
+8003E5E0  lui     a0, 0x8009
+8003E5E4  lhu     a0, -0x4c26(a0)     ; a0 = g_used_mask_hi
+8003E5E8  lui     at, 0x8009          ; at = 0x80090000
+8003E5EC  addu    at, at, v0          ; at = 0x80090000 + a0*56  (v0 still = idx*56)
+8003E5F0  sh      zero, -0x534c(at)   ; store
+8003E5F4  lui     at, 0x8009          ; at = 0x80090000
+8003E5F8  addu    at, at, v0          ; at = 0x80090000 + a0*56
+8003E5FC  sh      zero, -0x5350(at)   ; store
+8003E600  lui     v0, 0x8009          ; v0 = 0x80090000
+8003E604  lhu     v0, -0x5360(v0)     ; v0 = g_available_mask_lo
+```
+
+OK so v0 = idx*56 is preserved until 0x8003E600 where it gets overwritten. Good.
+
+Now let me write the final C code.
+
+Actually, I realize I should double-check: the function reads `a0` from 0x8008B4F8, then later overwrites `a0` with the value from 0x8008B3DA. So the original player index is lost after 0x8003E5E4. But that's fine because it's already been used to compute v0 = idx*56.
+
+Let me write clean C:
+
+```c
+void deactivate_player(void) {
+    uint16_t idx = *(uint16_t *)0x8008B4F8;  // g_player_index
+    uint16_t bit_lo, bit_hi;
+    
+    if (idx < 0x10) {
+        bit_lo = 1 << idx;
+        bit_hi = 0;
+    } else {
+        bit_lo = 0;
+        bit_hi = 1 << (idx - 0x10);
+    }
+    
+    // Zero out player struct fields
+    g_player_array[idx].field_0x1D = 0;  // 1 byte
+    g_player_array[idx].field_0x04 = 0;  // 2 bytes
+    g_player_array[idx].field_0x00 = 0;  // 2 bytes
+    
+    // Update masks
+    uint16_t used_lo = *(uint16_t *)0x8008B3D8;
+    uint16_t used_hi = *(uint16_t *)0x8008B3DA;
+    
+    used_lo |= bit_lo;
+    *(uint16_t *)0x8008B3D8 = used_lo;
+    *(uint16_t *)0x8008ACA0 = *(uint16_t *)0x8008ACA0 & ~used_lo;
+    
+    used_hi |= bit_hi;
+    *(uint16_t *)0x8008B3DA = used_hi;
+    *(uint16_t *)0x8008ACA2 = *(uint16_t *)0x8008ACA2 & ~used_hi;
+}
+```
+
+Wait, I need to be more careful about the order of operations. Let me re-trace:
+
+After the struct zeroing:
+1. v1 = g_used_mask_lo (loaded at 0x8003E5DC)
+2. a0 = g_used_mask_hi (loaded at 0x8003E5E4)
+3. store zero to struct[4] (at 0x8003E5F0)
+4. store zero to struct[0] (at 0x8003E5FC)
+5. v0 = g_available_mask_lo (loaded at 0x8003E604)
+6. v1 = v1 | a2 (OR with bit_lo)
+7. store v1 to g_used_mask_lo (at 0x8003E610)
+8. v1 = ~v1
+9. v0 = v0 & v1 (i.e., available_lo & ~used_lo_new)
+10. store v0 to g_available_mask_lo (at 0x8003E620)
+11. v0 = g_available_mask_hi (loaded at 0x8003E628)
+12. a0 = a0 | a1 (OR with bit_hi)
+13. store a0 to g_used_mask_hi (at 0x8003E634)
+14. a0 = ~a0
+15. v0 = v0 & a0 (i.e., available_hi & ~used_hi_new)
+16. store v0 to g_available_mask_hi (at 0x8003E648, in delay slot of jr ra)
+
+So the order is:
+1. Zero struct fields (3 stores)
+2. Load used_lo, used_hi
+3. Zero more struct fields (2 stores) - wait, no. Let me re-read.
+
+Actually, looking again at the instruction order:
+```
+8003E5D4  sb      zero, -0x5333(at)   ; struct[idx].field_0x1D = 0
+8003E5D8  lui     v1, 0x8009
+8003E5DC  lhu     v1, -0x4c28(v1)     ; v1 = used_lo
+8003E5E0  lui     a0, 0x8009
+8003E5E4  lhu     a0, -0x4c26(a0)     ; a0 = used_hi
+8003E5E8  lui     at, 0x8009
+8003E5EC  addu    at, at, v0
+8003E5F0  sh      zero, -0x534c(at)   ; struct[idx].field_0x04 = 0
+8003E5F4  lui     at, 0x8009
+8003E5F8  addu    at, at, v0
+8003E5FC  sh      zero, -0x5350(at)   ; struct[idx].field_0x00 = 0
+8003E600  lui     v0, 0x8009
+8003E604  lhu     v0, -0x5360(v0)     ; v0 = available_lo
+8003E608  or      v1, v1, a2          ; v1 = used_lo | bit_lo
+8003E60C  lui     at, 0x8009
+8003E610  sh      v1, -0x4c28(at)     ; used_lo = v1
+8003E614  nor     v1, zero, v1        ; v1 = ~v1
+8003E618  and     v0, v0, v1          ; v0 = available_lo & ~v1
+8003E61C  lui     at, 0x8009
+8003E620  sh      v0, -0x5360(at)     ; available_lo = v0
+8003E624  lui     v0, 0x8009
+8003E628  lhu     v0, -0x535e(v0)     ; v0 = available_hi
+8003E62C  or      a0, a0, a1          ; a0 = used_hi | bit_hi
+8003E630  lui     at, 0x8009
+8003E634  sh      a0, -0x4c26(at)     ; used_hi = a0
+8003E638  nor     a0, zero, a0        ; a0 = ~a0
+8003E63C  and     v0, v0, a0          ; v0 = available_hi & ~a0
+8003E640  lui     at, 0x8009
+8003E644  jr      ra
+8003E648  sh      v0, -0x535e(at)     ; available_hi = v0
+```
+
+So the execution order of stores is:
+1. struct[idx].field_0x1D = 0
+2. struct[idx].field_0x04 = 0
+3. struct[idx].field_0x00 = 0
+4. used_lo |= bit_lo; store used_lo
+5. available_lo &= ~used_lo_new; store available_lo
+6. used_hi |= bit_hi; store used_hi
+7. available_hi &= ~used_hi_new; store available_hi
+
+This is the correct order. Let me write the C accordingly.
+
+Now, for the "meaningful names":
+- 0x8008B4F8: This holds the player index. Given the context of Bust a Groove 2 (a beat-em-up with up to 4 players), this is likely "current_player_index" or "player_to_remove". I'll call it `g_player_index`.
+- 0x8008B3D8: Low 16 bits of a "used/active" player mask. I'll call it `g_player_mask_lo`.
+- 0x8008B3DA: High 16 bits of the same mask. `g_player_mask_hi`.
+- 0x8008ACA0: Low 16 bits of "available" player mask. `g_available_players_lo`.
+- 0x8008ACA2: High 16 bits. `g_available_players_hi`.
+- 0x8008ACB0: Base of player array. `g_player_state` (array of 56-byte structs).
+
+Actually, I realize I should be more careful. The "used" mask and "available" mask might be complementary (one is the inverse of the other). The function sets a bit in "used" and clears it from "available", which maintains the invariant that they're complementary. This is consistent.
+
+But wait - in Bust a Groove 2, there are typically 4 player slots (P1-P4). Having a 32-bit mask (16+16) seems like overkill for 4 players. Unless the game supports more, or the mask is used for other purposes (like tracking which characters are available, which power-ups are active, etc.).
+
+Actually, looking at the datarefs, 0x8008B3D8 is referenced from many places (10 references), suggesting it's a commonly-used global. It might track which of up to 32 entities are "active" in some sense.
+
+For Bust a Groove 2 specifically, I recall it's a 2-4 player beat-em-up. But the 32-bit mask could be for other entity tracking. I'll keep it generic.
+
+Let me also note: the function doesn't take any arguments in registers. The player index is read from a global. This is a design choice - perhaps the caller sets the global just before calling this function.
+
+One more observation: the `andi v1, a0, 0xffff` at 0x8003E598 is indeed redundant after `lhu`, but it might be there for clarity or as a result of compiler optimization. I'll note it but not worry about it.
+
+Let me finalize my answer.

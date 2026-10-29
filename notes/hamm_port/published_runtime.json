@@ -1,0 +1,1125 @@
+[
+  {
+    "tool": "get_status",
+    "args": {},
+    "result": {
+      "state": "shutdown",
+      "game_serial": "",
+      "game_title": "",
+      "frame_number": 0,
+      "internal_frame_number": 0,
+      "global_tick_counter": 0
+    }
+  },
+  {
+    "tool": "boot_game",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\BAG2CE_USA.cue",
+      "fast_boot": true
+    },
+    "result": {
+      "status": "booted",
+      "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\BAG2CE_USA.cue"
+    }
+  },
+  {
+    "tool": "breakpoint",
+    "args": {
+      "action": "clear"
+    },
+    "result": {
+      "success": true
+    }
+  },
+  {
+    "tool": "set_speed",
+    "args": {
+      "speed": 2
+    },
+    "result": {
+      "target_speed": 2,
+      "fast_forward": false,
+      "turbo": false,
+      "rewind": false
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e7b4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005E7B4",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e7b4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005E7B4",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e7b4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005E7B4",
+      "size": 4,
+      "data": "21000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e7b4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005E7B4",
+      "size": 4,
+      "data": "03000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e7b4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005E7B4",
+      "size": 4,
+      "data": "05000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Start",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Start",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e7b4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005E7B4",
+      "size": 4,
+      "data": "07000000"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_port\\published_title.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_port\\published_title.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e7b4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005E7B4",
+      "size": 4,
+      "data": "0c000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e7b4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005E7B4",
+      "size": 4,
+      "data": "0d000000"
+    }
+  },
+  {
+    "tool": "set_speed",
+    "args": {
+      "speed": 1
+    },
+    "result": {
+      "target_speed": 1,
+      "fast_forward": false,
+      "turbo": false,
+      "rewind": false
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e7b4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005E7B4",
+      "size": 4,
+      "data": "0d000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "write_memory",
+    "args": {
+      "address": "0x8002ed48",
+      "data": "02"
+    },
+    "result": {
+      "address": "0x8002ED48",
+      "bytes_written": 1
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "03"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "07"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "0c"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Down",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Down",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "0f"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "11"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "12"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "13"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f16",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F16",
+      "size": 1,
+      "data": "13"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_port\\published_select_hamm.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_port\\published_select_hamm.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x800a211c",
+      "size": 8
+    },
+    "result": {
+      "address": "0x800A211C",
+      "size": 8,
+      "data": "87fe000800000000"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f56",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F56",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "00"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "02"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "05"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "01"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "0a"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "07"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "03"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "08"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "04"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "09"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "06"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "03"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "0d"
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Right",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Right",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80096f59",
+      "size": 1
+    },
+    "result": {
+      "address": "0x80096F59",
+      "size": 1,
+      "data": "0e"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_port\\published_stage_hamm.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_port\\published_stage_hamm.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "press_button",
+    "args": {
+      "button": "Cross",
+      "duration_frames": 6,
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "button": "Cross",
+      "state": "pressed",
+      "auto_release_frames": 6
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_port\\published_match.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_port\\published_match.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e7b4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005E7B4",
+      "size": 4,
+      "data": "0f000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e6a4",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8005E6A4",
+      "size": 4,
+      "data": "01000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a308",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8008A308",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a318",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8008A318",
+      "size": 4,
+      "data": "800e0000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80052f44",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80052F44",
+      "size": 4,
+      "data": "b8b61d80"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80055f64",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80055F64",
+      "size": 4,
+      "data": "b8b91d80"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a2c8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x8008A2C8",
+      "size": 4,
+      "data": "c4bc0b80"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80060e30",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80060E30",
+      "size": 4,
+      "data": "9c841280"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80060e38",
+      "size": 4
+    },
+    "result": {
+      "address": "0x80060E38",
+      "size": 4,
+      "data": "bcab1a80"
+    }
+  },
+  {
+    "tool": "get_status",
+    "args": {
+      "detail": "full"
+    },
+    "result": {
+      "state": "running",
+      "game_serial": "SLUS-01159",
+      "game_title": "Bust A Groove 2 CE (Latest)",
+      "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\BAG2CE_USA.cue",
+      "region": "NTSC-U",
+      "frame_number": 3988,
+      "internal_frame_number": 2426,
+      "global_tick_counter": 2257439394,
+      "session_played_time_seconds": 49,
+      "boot_mode": 2,
+      "taints": [],
+      "target_speed": 1,
+      "video_frame_rate": 59.81733322143555,
+      "fast_forward": false,
+      "turbo": false,
+      "rewinding": false,
+      "latency_stats": "63ms \u0002AL\u0001 \u2022 18ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 0 \u0002QF\u0001"
+    }
+  },
+  {
+    "tool": "get_memory_card_info",
+    "args": {
+      "slot": 0
+    },
+    "result": {
+      "slot": 0,
+      "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+      "valid": true,
+      "free_blocks": 14,
+      "total_blocks": 16,
+      "file_count": 1,
+      "files": [
+        {
+          "filename": "BASLUS-01159",
+          "title": "BUST A GROOVE 2",
+          "size": 8192,
+          "num_blocks": 1,
+          "deleted": false
+        }
+      ]
+    }
+  }
+]

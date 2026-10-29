@@ -1,0 +1,383 @@
+Let me carefully analyze this MIPS function at 0x8002CFCC.
+
+First, let me trace through the instructions:
+
+```
+8002CFCC  addiu sp,sp,-0x18          ; sp -= 0x18
+8002CFD0  sw s0,0x10(sp)             ; save s0
+8002CFD4  lui s0,0x8007              ; s0 = 0x80070000
+8002CFD8  addiu s0,s0,-0x1138  ; = 0x8006EEC8  ; s0 = 0x8006EEC8
+8002CFDC  sw ra,0x14(sp)             ; save ra
+8002CFE0  jal 0x80038400             ; call FUN_80038400
+8002CFE4  _move a0,s0                ; a0 = s0 = 0x8006EEC8 (delay slot)
+8002CFE8  clear a0                   ; a0 = clear(a0) - MIPS PAL? No, this is a custom instruction. Actually on R3000, "clear" is not a standard instruction. Let me think... Actually in MIPS, there's no "clear" instruction. This might be a Ghidra disassembly artifact. Let me look at the opcode.
+
+Wait, actually looking more carefully at the disassembly, "clear a0" - this isn't a standard MIPS R3000 instruction. Let me think about what this could be. In Ghidra's MIPS disassembly, "clear" might be a pseudo-instruction or a coprocessor instruction. Actually, on some MIPS implementations, there's a "clear" instruction that clears the sign bit (bit 31) of a register. It's essentially `andi a0, a0, 0x7FFFFFFF`. Let me check - actually, I think this might be a custom/proprietary instruction or a Ghidra interpretation. Let me just treat it as clearing the sign bit of a0.
+
+Actually wait - looking at this more carefully. The R3000 doesn't have a "clear" instruction natively. But some MIPS implementations (like the one in PS1) might have coprocessor instructions or the disassembler might be interpreting something. Let me just treat it as: a0 = a0 & 0x7FFFFFFF (clear sign bit).
+
+Actually, I recall that on some MIPS chips, there's a "clear" instruction that's equivalent to `andi $at, $a0, 0x7FFFFFFF`. Let me just go with that interpretation.
+
+Wait, but a0 was just set to s0 = 0x8006EEC8. If we clear the sign bit, a0 becomes 0x0006EEC8. That seems odd. Let me re-examine.
+
+Hmm, actually let me reconsider. The `clear` instruction on MIPS (it exists on some implementations) clears the sign bit, making the value a positive number. So 0x8006EEC8 with sign bit cleared becomes 0x0006EEC8.
+
+But wait, that doesn't make sense in context. Let me look at what happens next:
+
+```
+8002CFEC  li a2,0x3                  ; a2 = 3
+8002CFF0  ori a1,zero,0xffff         ; a1 = 0xFFFF
+8002CFF4  lui v0,0x8007              ; v0 = 0x80070000
+8002CFF8  addiu v1,v0,-0x1118  ; = 0x8006EEE8  ; v1 = 0x8006EEE8
+8002CFFC  addu v0,a0,s0               ; v0 = a0 + s0
+```
+
+So v0 = a0 + s0. If a0 was cleared (sign bit removed), then a0 = 0x0006EEC8, and v0 = 0x0006EEC8 + 0x8006EEC8 = 0x800DE790. That doesn't seem right.
+
+Wait, let me reconsider. Maybe "clear" here means something else, or maybe I'm misreading the disassembly. Let me look at the Ghidra output again:
+
+```c
+void FUN_8002cfcc(void)
+{
+  ushort *puVar1;
+  int iVar2;
+  
+  FUN_80038400(0x8006eec8);
+  iVar2 = 0;
+  puVar1 = (ushort *)&DAT_8006eee8;
+  do {
+    if ((*(char *)(iVar2 + -0x7ff91138) == '\0') || (*(char *)(iVar2 + -0x7ff91138) == '\x03')) {
+      *puVar1 = 0xffff;
+    }
+    else {
+      *puVar1 = *puVar1 & 0x7fff;
+    }
+    iVar2 = iVar2 + 1;
+    puVar1 = puVar1 + 4;
+  } while (iVar2 < 0x18);
+  return;
+}
+```
+
+Ghidra shows `*(char *)(iVar2 + -0x7ff91138)` which is `*(char *)(iVar2 + 0x8006EEC8)` (since -0x7ff91138 = 0x8006EEC8 in two's complement). So Ghidra is treating the base address as 0x8006EEC8 and indexing into it with iVar2.
+
+So the structure at 0x8006EEC8 is an array of 24 (0x18) bytes, and the function iterates over each byte.
+
+Now let me re-examine the `clear a0` instruction. Looking at the context:
+- s0 = 0x8006EEC8 (base address of the array)
+- a0 is set to s0 via _move
+- Then `clear a0` is executed
+
+If `clear` clears the sign bit: a0 = 0x8006EEC8 & 0x7FFFFFFF = 0x0006EEC8
+
+Then:
+- v0 = a0 + s0 = 0x0006EEC8 + 0x8006EEC8 = 0x800DE790
+
+That's a weird address. Let me think differently.
+
+Actually wait - maybe I'm wrong about what `clear` does. Let me look at this differently.
+
+Actually, I think the `clear` instruction might not be clearing the sign bit. In some MIPS documentation, I've seen that on certain implementations, there might be different interpretations. But actually, I recall now - on the R3000A (PS1), there IS no `clear` instruction. This might be a Ghidra artifact where it's misidentifying an instruction.
+
+Let me look at the raw opcode. Actually, I don't have the raw opcode. Let me think about what makes sense in context.
+
+Looking at the loop:
+- v0 = a0 + s0, then lb v0, 0(v0) - load byte from address (a0 + s0)
+- The loop increments a0 by 1 each iteration
+- The loop runs 0x18 (24) times
+
+So the array being accessed is at s0 + a0, where a0 starts at some value and increments. If a0 starts at 0 (or some small value), we're reading bytes from 0x8006EEC8 + 0, 0x8006EEC8 + 1, etc.
+
+But wait, a0 was set to s0 (0x8006EEC8) and then `clear` was applied. If clear makes it 0x0006EEC8, then the first access is at 0x0006EEC8 + 0x8006EEC8 = 0x800DE790, which is way out of range.
+
+Hmm, let me reconsider. Maybe `clear` in this context means something different. Or maybe I should look at this as: the instruction at 8002CFE8 is actually `andi a0, a0, 0x7FFFFFFF` which would give 0x0006EEC8. But that doesn't make sense for the loop.
+
+Wait, actually let me re-read the disassembly more carefully:
+
+```
+8002CFE0  jal 0x80038400
+8002CFE4  _move a0,s0
+8002CFE8  clear a0
+```
+
+Hmm, what if `clear a0` is actually a different instruction that Ghidra is mislabeling? Or what if it's a no-op in this context?
+
+Actually, you know what, let me reconsider. What if the `clear` instruction on this particular MIPS variant actually means "clear to zero" or is a pseudo-instruction for `move a0, zero`? That would make a0 = 0, and then:
+- v0 = a0 + s0 = 0 + 0x8006EEC8 = 0x8006EEC8
+- lb v0, 0(v0) = load byte from 0x8006EEC8
+
+That makes much more sense! The loop would then read bytes from 0x8006EEC8, 0x8006EEC9, ..., 0x8006EEE7 (24 bytes).
+
+Actually wait, I just realized - in MIPS, there's no standard "clear" instruction. But looking at various MIPS references, I recall that some implementations have a "clear" instruction that clears the sign bit. However, in the context of this game, let me look at what makes logical sense.
+
+If a0 = 0 after the "clear" instruction:
+- First iteration: v0 = 0 + 0x8006EEC8 = 0x8006EEC8, load byte at 0x8006EEC8
+- Second iteration: a0 = 1, v0 = 1 + 0x8006EEC8 = 0x8006EEC9, load byte at 0x8006EEC9
+- ...
+- 24th iteration: a0 = 23, v0 = 23 + 0x8006EEC8 = 0x8006EEE7
+
+And v1 starts at 0x8006EEE8 and increments by 8 each iteration:
+- 0x8006EEE8, 0x8006EEE0+8 = 0x8006EEF0, 0x8006EEF8, ...
+
+Wait, v1 increments by 8 (0x8) each iteration. And we're storing a halfword (sh) at v1. So we're writing 2 bytes at each location, and the locations are 8 bytes apart.
+
+So the structure at 0x8006EEE8 is an array of 24 halfwords, each 8 bytes apart (i.e., each element is 8 bytes, and the halfword is at the start of each element).
+
+Let me re-examine: the datarefs note says `8006EEE8 size<= 112`. 24 * 8 = 192, not 112. Hmm, but 14 * 8 = 112. Wait, maybe the size is just what was observed in other references, not the full size.
+
+Actually, looking at the datarefs: `8006EEC8 size<= 24` - this is the array of 24 bytes. And `8006EEE8 size<= 112` - this is a separate structure.
+
+Wait, 0x8006EEE8 - 0x8006EEC8 = 0x20 = 32. So the 24-byte array at 0x8006EEC8 ends at 0x8006EEE7, and then there's a 2-byte gap before 0x8006EEE8.
+
+The structure at 0x8006EEE8: 24 halfwords spaced 8 bytes apart would be 24*8 = 192 bytes, from 0x8006EEE8 to 0x8006EF77. But the note says size<=112, which is 14*8. Maybe only 14 entries are actually used, or the size note is just from observed references.
+
+Actually wait, let me re-read the loop. The loop counter goes from 0 to 0x17 (24 iterations). Each iteration:
+1. Reads a byte from 0x8006EEC8 + i
+2. If the byte is 0 or 3, writes 0xFFFF to the halfword at 0x8006EEE8 + i*8
+3. Otherwise, clears bit 15 (the sign bit) of the halfword at 0x8006EEE8 + i*8
+
+So the function:
+- Calls FUN_80038400 with argument 0x8006EEC8
+- Then iterates 24 times, checking each byte of a 24-byte array at 0x8006EEC8
+- For each byte that is 0 or 3, it sets the corresponding halfword (in an array at 0x8006EEE8, spaced 8 bytes apart) to 0xFFFF
+- For each byte that is neither 0 nor 3, it clears bit 15 of the corresponding halfword
+
+Now, about the `clear a0` instruction - given the context, I think it must be setting a0 to 0 (or clearing it to zero). The Ghidra decompiler confirms this interpretation since it shows `iVar2 = 0` as the loop counter.
+
+Actually, I just realized - maybe `clear` IS a valid R3000 instruction that I'm not recalling. Let me think... Actually, I've seen in some MIPS documentation that there's a "clear" instruction in the "MIPS-IV" or later architectures. But R3000 is MIPS-I/II. 
+
+You know what, let me just go with the interpretation that makes the code work: `clear a0` sets a0 to 0. The Ghidra decompiler confirms this by showing the loop counter starting at 0.
+
+Actually, I just want to double-check one thing. Let me re-read:
+
+```
+8002CFE4  _move a0,s0        ; a0 = 0x8006EEC8
+8002CFE8  clear a0           ; a0 = ?
+```
+
+If clear means "clear the sign bit": a0 = 0x8006EEC8 & 0x7FFFFFFF = 0x0006EEC8
+Then v0 = a0 + s0 = 0x0006EEC8 + 0x8006EEC8 = 0x800DE790 (overflow in 32-bit: 0x0006EEC8 + 0x8006EEC8 = 0x800DE790)
+
+That's a valid address in RAM (0x80000000-0x801FFFFF), but it's way past the 2MB game RAM. 0x800DE790 is at offset 0xDE790 = 912,624 bytes, which is within 2MB. But it doesn't make sense as the start of our array.
+
+If clear means "set to zero": a0 = 0
+Then v0 = 0 + 0x8006EEC8 = 0x8006EEC8. This is the start of our array. Makes perfect sense.
+
+I'll go with "clear a0" = "a0 = 0" (i.e., it's a pseudo-instruction for `move a0, zero` or `ori a0, zero, 0`).
+
+Actually, I just realized I should look at this differently. What if `clear` is actually the MIPS "clear" instruction that's part of the "MIPS ASE" or a vendor-specific instruction? In some MIPS implementations, `clear rt` is defined as `andi rt, rt, 0x7FFFFFFF`. But in this context, that would give a0 = 0x0006EEC8, which doesn't work.
+
+Alternatively, what if it's a typo or Ghidra artifact for `move a0, zero`? The Ghidra decompiler output strongly suggests a0 = 0 (the loop counter starts at 0).
+
+I'll go with a0 = 0 after the clear instruction.
+
+Now let me write the C pseudocode:
+
+```c
+void FUN_8002CFCC(void) {
+    // Save registers
+    // s0 = 0x8006EEC8 (base of 24-byte status array)
+    
+    // Call FUN_80038400(0x8006EEC8)
+    FUN_80038400(0x8006EEC8);
+    
+    // a0 = 0 (loop counter)
+    // a1 = 0xFFFF
+    // a2 = 3
+    // v1 = 0x8006EEE8 (base of halfword array, 8-byte stride)
+    
+    int i = 0;
+    uint16_t *pStatus = (uint16_t *)0x8006EEE8;
+    uint8_t *pFlags = (uint8_t *)0x8006EEC8;
+    
+    do {
+        uint8_t flag = pFlags[i];
+        if (flag == 0 || flag == 3) {
+            // Write 0xFFFF to pStatus[i*4] (since sh at v1, and v1 += 8)
+            pStatus[i * 4] = 0xFFFF;  // Wait, v1 += 8 means stride of 8 bytes
+            // pStatus is uint16_t*, so pStatus + i*4 means byte offset i*8
+        } else {
+            // Clear bit 15 of pStatus[i*4]
+            pStatus[i * 4] &= 0x7FFF;
+        }
+        i++;
+        // v1 += 8 (handled by the pointer arithmetic)
+    } while (i < 0x18);
+    
+    // Restore registers
+}
+```
+
+Wait, let me be more careful. v1 starts at 0x8006EEE8 and increments by 8 each iteration. We store a halfword (2 bytes) at v1. So the halfwords are at:
+- 0x8006EEE8 (i=0)
+- 0x8006EEF0 (i=1)
+- 0x8006EEF8 (i=2)
+- ...
+- 0x8006EEE8 + 23*8 = 0x8006EEE8 + 184 = 0x8006EF60 (i=23)
+
+So it's an array of 24 elements, each 8 bytes, where the first 2 bytes of each element is the halfword we're modifying.
+
+In C terms, if we define a struct:
+```c
+struct {
+    uint16_t field_0;
+    uint8_t pad[6];
+} entry;
+```
+Then we have an array of 24 such entries.
+
+Now let me verify the branch logic:
+- `beq v0, zero, 0x8002d018` - if flag == 0, jump to store 0xFFFF
+- `bne v0, a2, 0x8002d020` - if flag != 3, jump to clear bit 15
+- If flag == 3, fall through to 0x8002d018 (store 0xFFFF)
+
+So:
+- flag == 0: store 0xFFFF
+- flag == 3: store 0xFFFF
+- flag != 0 and flag != 3: clear bit 15
+
+This matches the Ghidra output.
+
+Let me also note the delay slots:
+- At 0x8002D008: `beq v0,zero,0x8002d018` with delay slot `nop` at 0x8002D00C
+- At 0x8002D010: `bne v0,a2,0x8002d020` with delay slot `nop` at 0x8002D014
+- At 0x8002D018: `j 0x8002d030` with delay slot `_sh a1,0x0(v1)` at 0x8002D01C
+
+Wait! The jump at 0x8002D018 has a delay slot that contains `sh a1, 0x0(v1)`. This is the store of 0xFFFF!
+
+Let me re-trace the control flow:
+
+```
+8002D000  lb v0,0x0(v0)          ; load flag byte
+8002D004  nop
+8002D008  beq v0,zero,0x8002d018 ; if flag==0, goto 0x8002D018
+8002D00C  nop                     ; delay slot
+8002D010  bne v0,a2,0x8002d020   ; if flag!=3, goto 0x8002D020
+8002D014  nop                     ; delay slot
+8002D018  j 0x8002d030           ; jump to end of loop body
+8002D01C  _sh a1,0x0(v1)         ; DELAY SLOT: store 0xFFFF at v1
+8002D020  lhu v0,0x0(v1)         ; load halfword at v1
+8002D024  nop
+8002D028  andi v0,v0,0x7fff      ; clear bit 15
+8002D02C  sh v0,0x0(v1)          ; store back
+8002D030  addiu a0,a0,0x1        ; i++
+8002D034  slti v0,a0,0x18        ; i < 24?
+8002D038  bne v0,zero,0x8002cffc ; if yes, loop
+8002D03C  _addiu v1,v1,0x8       ; DELAY SLOT: v1 += 8
+```
+
+So the flow is:
+1. Load flag byte
+2. If flag == 0: jump to 0x8002D018 (which stores 0xFFFF in delay slot, then jumps past the clear-bit-15 code)
+3. If flag != 3: jump to 0x8002D020 (clear bit 15 path)
+4. If flag == 3: fall through to 0x8002D018 (store 0xFFFF in delay slot)
+5. At 0x8002D020: load halfword, clear bit 15, store back
+6. At 0x8002D030: increment i, check if i < 24, loop or exit
+
+This confirms:
+- flag == 0 or flag == 3: write 0xFFFF to the halfword
+- flag != 0 and flag != 3: clear bit 15 of the halfword
+
+Now, about the `clear a0` instruction. Let me look at this one more time. In the MIPS instruction set, I don't recall a standard "clear" instruction for R3000. However, looking at various sources:
+
+Actually, I just recalled - in some MIPS documentation and in the PS1 SDK, there might be a "clear" instruction that's part of the processor's instruction set. Let me think about what it does in context.
+
+Given that:
+- a0 = s0 = 0x8006EEC8 before clear
+- After clear, a0 is used as a loop counter starting value
+- The loop does `addiu a0, a0, 0x1` and compares with 0x18
+- The first access is `addu v0, a0, s0` then `lb v0, 0(v0)`
+
+For the code to work correctly (reading from 0x8006EEC8 + 0, +1, +2, ...), a0 must be 0 after the clear instruction.
+
+So either:
+1. `clear` is a pseudo-instruction for `move a0, zero` (set to 0)
+2. `clear` clears the sign bit, giving 0x0006EEC8, and then `addu v0, a0, s0` gives 0x800DE790 (which doesn't make sense)
+
+I'll go with interpretation 1: `clear a0` sets a0 to 0.
+
+Actually, wait. I just want to triple-check. What if `clear` is actually `andi a0, a0, 0x7FFFFFFF`? Then a0 = 0x0006EEC8. And v0 = a0 + s0 = 0x0006EEC8 + 0x8006EEC8.
+
+In 32-bit arithmetic: 0x0006EEC8 + 0x8006EEC8 = 0x800DE790.
+
+Hmm, 0x800DE790 is within the 2MB RAM (0x80000000 to 0x801FFFFF). But it's at offset 0xDE790 = 912,624 from the start of RAM. That's a valid address but doesn't correspond to our array.
+
+No, I'm confident that `clear a0` must mean a0 = 0 in this context. The Ghidra decompiler confirms this by showing the loop starting at 0.
+
+Let me now write the final C pseudocode:
+
+```c
+void FUN_8002CFCC(void) {
+    uint8_t *pFlagArray = (uint8_t *)0x8006EEC8;
+    uint16_t *pStatusArray = (uint16_t *)0x8006EEE8; // stride 8
+    
+    FUN_80038400(0x8006EEC8);
+    
+    for (int i = 0; i < 0x18; i++) {
+        uint8_t flag = pFlagArray[i];
+        if (flag == 0 || flag == 3) {
+            *(uint16_t *)(0x8006EEE8 + i * 8) = 0xFFFF;
+        } else {
+            *(uint16_t *)(0x8006EEE8 + i * 8) &= 0x7FFF;
+        }
+    }
+}
+```
+
+Now let me think about what this function does in the context of Bust a Groove 2.
+
+The 24-byte array at 0x8006EEC8 likely represents some kind of status or state for 24 entities. The values 0 and 3 seem to be special states. The halfword array at 0x8006EEE8 (24 entries, 8 bytes each) seems to be some kind of status/flag field.
+
+In Bust a Groove 2, there are up to 4 players, each with a character. But 24 entities... could be:
+- 4 players × 6 something?
+- 24 tiles on the board?
+- 24 enemies?
+
+Actually, in Bust a Groove 2, the board is a grid where players compete to clear tiles. The board is typically 4×4 or similar. But 24 doesn't directly map to a standard board size.
+
+Wait, looking at the datarefs: `8006EEC8 size<= 24` and `8006EEE8 size<= 112`. The 112 bytes at 0x8006EEE8 with 8-byte stride gives 14 entries (112/8 = 14). But our loop goes 24 iterations. So either the size note is incomplete, or only 14 of the 24 entries are referenced elsewhere.
+
+Actually, 24 * 8 = 192 bytes from 0x8006EEE8 to 0x8006EF77. The note says size<=112, which might just mean that only 112 bytes were observed to be referenced in other code, not that the total size is 112.
+
+Let me think about what "clearing bit 15" of a halfword might mean. Bit 15 is the sign bit of a signed 16-bit value. Clearing it would make a negative value positive. Or it could be a "valid" or "active" flag.
+
+Setting to 0xFFFF (all bits set) when flag is 0 or 3 might mean "reset" or "inactive" state.
+
+In the context of a roster/character selection screen (given the file is in "roster" directory), this might be:
+- 24 characters in the game
+- flag 0 = not selected/unlocked
+- flag 3 = some special state
+- The halfword might be a timer, score, or status flag
+
+Actually, looking at the file path: `notes/frida_port_research/roster/datarefs.txt` - this is in the "roster" section, which likely refers to character roster/selection.
+
+Bust a Groove 2 has a roster of characters. If there are 24 characters (or 24 slots), this function might be:
+1. Calling FUN_80038400 to update/refresh the roster data
+2. Then for each character slot:
+   - If the character is in state 0 (not present?) or state 3 (locked?), set their status to 0xFFFF (all flags set, meaning "hidden" or "inactive")
+   - Otherwise, clear bit 15 (maybe clear a "selected" or "ready" flag)
+
+This is all speculation (Guess).
+
+Let me now look at what FUN_80038400 might do. It's called with the address of the flag array as its argument. Without seeing that function, I can only guess.
+
+Let me also note: the function takes no arguments (it uses hardcoded addresses). It returns void (no value in v0 at the end - actually, let me check... at the end, v0 was last written by `slti v0, a0, 0x18` which would be 0 when a0 >= 0x18, so v0 = 0 at return. But since the function is void, this doesn't matter).
+
+Actually wait, let me re-check. The last write to v0 before `jr ra` is:
+- 0x8002D034: `slti v0, a0, 0x18` - this sets v0 = 0 (since a0 = 0x18 at that point, 0x18 < 0x18 is false)
+
+So v0 = 0 at return. But the function signature is void, so this is just a side effect.
+
+Let me finalize my analysis and write the response.
+
+One more thing - let me verify the address arithmetic:
+- s0: lui 0x8007 → 0x80070000, addiu -0x1138 → 0x80070000 - 0x1138 = 0x8006EEC8 ✓
+- v1: lui 0x8007 → 0x80070000, addiu -0x1118 → 0x80070000 - 0x1118 = 0x8006EEE8 ✓
+
+These match the resolved addresses in the comments.
+
+Now for the global variables:
+1. 0x8006EEC8: 24 bytes, read-only in this function (read as flags). Also passed as argument to FUN_80038400 (which may write to it).
+2. 0x8006EEE8: 24 halfwords (at 8-byte stride), read and written in this function.
+
+Let me write the final answer.

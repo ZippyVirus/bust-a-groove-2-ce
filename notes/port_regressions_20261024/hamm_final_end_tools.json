@@ -1,0 +1,638 @@
+[
+  {
+    "tool": "set_speed",
+    "args": {
+      "speed": 1
+    },
+    "result": {
+      "target_speed": 1,
+      "fast_forward": false,
+      "turbo": false,
+      "rewind": false
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "1b000000991a0000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80060cc8",
+      "size": 304
+    },
+    "result": {
+      "address": "0x80060CC8",
+      "size": 304,
+      "data": "709312800010000400010800010000000000040900005407ffffffff050100004900000081000000f8fdffff000000000000000000000680b8010000b80100000000000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040071a8000100004000104000100000000002a0000005906ffffffff83000000490000003400000008020000000000000000000000000680b8010000b801000002000000000000000000000000000000000000040001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8006ef58",
+      "size": 40
+    },
+    "result": {
+      "address": "0x8006EF58",
+      "size": 40,
+      "data": "ffff0800001e080100000c00001e0c0000000d00001e0d00ffff000000000000ffff000000000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x801cc4f8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x801CC4F8",
+      "size": 4,
+      "data": "00000000"
+    }
+  },
+  {
+    "tool": "set_speed",
+    "args": {
+      "speed": 2
+    },
+    "result": {
+      "target_speed": 2,
+      "fast_forward": false,
+      "turbo": false,
+      "rewind": false
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_15_4_1.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_15_4_1.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005f7e0",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005F7E0",
+      "size": 2,
+      "data": "0802"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005f7e8",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005F7E8",
+      "size": 2,
+      "data": "8b02"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_framed.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_framed.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "1b000000221b0000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80060cc8",
+      "size": 304
+    },
+    "result": {
+      "address": "0x80060CC8",
+      "size": 304,
+      "data": "70931280400a000240000000010000000000000000000008ffffffff000000f8c0fffff700000000f8fdffff000000000000000000000680b8010000b80100000000000000000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040071a80400a000240000000010000000000000000000008ffffffff000000f8c0fffff70000000008020000000000000000000000000680b8010000b801000002000000000000000000000000000000000000024000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8006ef58",
+      "size": 40
+    },
+    "result": {
+      "address": "0x8006EF58",
+      "size": 40,
+      "data": "01000100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff000000000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x801cc4f8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x801CC4F8",
+      "size": 4,
+      "data": "8e009700"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_15_4_5.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_15_4_5.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005f7e0",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005F7E0",
+      "size": 2,
+      "data": "0802"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005f7e8",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005F7E8",
+      "size": 2,
+      "data": "8b02"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_result.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_result.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "ffff000034000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80060cc8",
+      "size": 304
+    },
+    "result": {
+      "address": "0x80060CC8",
+      "size": 304,
+      "data": "709312800010000400010000010000000000000000000008ffffffff000000f89afffff700000000f8fdffff000000000000000000000680b8010000b80100000000000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040071a800010000400010000010000000000000000000008ffffffff000000f89cfffff70000000008020000000000000000000000000680b8010000b801000002000000000000000000000000000000000000040001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8006ef58",
+      "size": 40
+    },
+    "result": {
+      "address": "0x8006EF58",
+      "size": 40,
+      "data": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff000000000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x801cc4f8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x801CC4F8",
+      "size": 4,
+      "data": "8e009700"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_15_5_6.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_15_5_6.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005f7e0",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005F7E0",
+      "size": 2,
+      "data": "0802"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005f7e8",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005F7E8",
+      "size": 2,
+      "data": "8b02"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "ffff00008f000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x80060cc8",
+      "size": 304
+    },
+    "result": {
+      "address": "0x80060CC8",
+      "size": 304,
+      "data": "709312800010000400010000010000000000000000000008ffffffff000000f840fffff700000000f8fdffff000000000000000000000680b8010000b80100000000000000000000000000000000000000000004000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040071a800010000400010000010000000000000000000008ffffffff000000f840fffff70000000008020000000000000000000000000680b8010000b801000002000000000000000000000000000000000000040001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8006ef58",
+      "size": 40
+    },
+    "result": {
+      "address": "0x8006EF58",
+      "size": 40,
+      "data": "ffff0100001e010100000c00001e0c0000000d00001e0d00ffff000000000000ffff000000000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x801cc4f8",
+      "size": 4
+    },
+    "result": {
+      "address": "0x801CC4F8",
+      "size": 4,
+      "data": "8e009700"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005f7e0",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005F7E0",
+      "size": 2,
+      "data": "0802"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005f7e8",
+      "size": 2
+    },
+    "result": {
+      "address": "0x8005F7E8",
+      "size": 2,
+      "data": "8b02"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "ffff000013000000"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_33_0_0.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_33_0_0.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "ffff000041000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "ffff000065000000"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_20_0_0.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_20_0_0.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "0f0000000a000000"
+    }
+  },
+  {
+    "tool": "take_screenshot",
+    "args": {
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_21_0_0.png"
+    },
+    "result": {
+      "status": "screenshot_saved",
+      "path": "C:\\Bust a Groove 2 CE\\notes\\port_regressions_20261024\\hamm_final_end_phase_21_0_0.png",
+      "width": 1278,
+      "height": 1314
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "0f00000038000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "0f0000005d000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "0f00000081000000"
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8005e500",
+      "size": 6144
+    },
+    "result": {
+      "address": "0x8005E500",
+      "size": 6144
+    }
+  },
+  {
+    "tool": "read_memory",
+    "args": {
+      "address": "0x8008a350",
+      "size": 8
+    },
+    "result": {
+      "address": "0x8008A350",
+      "size": 8,
+      "data": "0f00000094000000"
+    }
+  }
+]

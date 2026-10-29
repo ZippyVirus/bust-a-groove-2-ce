@@ -1,0 +1,80 @@
+Let me analyze this function carefully.
+
+The function starts at 0x8003DDAC and is very short. Let me trace through it:
+
+```
+8003DDAC  addiu   v0, zero, 0x1        ; v0 = 1
+8003DDB0  bne     a0, v0, 0x8003ddc4   ; if (a0 != 1) goto 0x8003DDC4
+8003DDB4  nop                           ; delay slot
+8003DDB8  lui     at, 0x8005            ; at = 0x80050000
+8003DDBC  j       0x8003ddcc            ; goto 0x8003DDCC
+8003DDC0  sw      zero, 0x6c1c(at)      ; *(0x80056C1C) = 0  (delay slot of the j)
+8003DDC4  lui     at, 0x8005            ; at = 0x80050000
+8003DDC8  sw      v0, 0x6c1c(at)        ; *(0x80056C1C) = v0
+8003DDCC  jr      ra                    ; return
+8003DDD0  nop                           ; delay slot
+```
+
+Now let me trace the control flow carefully:
+
+**Path 1: a0 == 1**
+1. `v0 = 1`
+2. `bne a0, v0` → not taken (a0 == v0 == 1)
+3. delay slot: `nop`
+4. `at = 0x80050000`
+5. `j 0x8003DDCC`
+6. delay slot: `sw zero, 0x6c1c(at)` → `*(0x80056C1C) = 0`
+7. At 0x8003DDCC: `jr ra` → return v0 = 1
+
+So when a0 == 1: writes 0 to 0x80056C1C, returns 1.
+
+**Path 2: a0 != 1**
+1. `v0 = 1`
+2. `bne a0, v0` → taken (a0 != 1)
+3. delay slot: `nop`
+4. Jump to 0x8003DDC4
+5. `at = 0x80050000`
+6. `sw v0, 0x6c1c(at)` → `*(0x80056C1C) = 1`
+7. `jr ra` → return v0 = 1
+
+So when a0 != 1: writes 1 to 0x80056C1C, returns 1.
+
+Wait, let me re-check. The `bne a0, v0, 0x8003ddc4` - if a0 != v0 (i.e., a0 != 1), it branches to 0x8003DDC4. The delay slot executes `nop`.
+
+Then at 0x8003DDC4:
+- `lui at, 0x8005` → at = 0x80050000
+- `sw v0, 0x6c1c(at)` → *(0x80056C1C) = v0 = 1
+
+Then falls through to 0x8003DDCC: `jr ra`, returns v0 = 1.
+
+If a0 == 1 (bne not taken):
+- `lui at, 0x8005` → at = 0x80050000
+- `j 0x8003DDCC`
+- delay slot: `sw zero, 0x6c1c(at)` → *(0x80056C1C) = 0
+- At 0x8003DDCC: `jr ra`, returns v0 = 1.
+
+So in both cases, the function returns 1. The difference is:
+- If a0 == 1: sets 0x80056C1C to 0
+- If a0 != 1: sets 0x80056C1C to 1
+
+This is essentially: `*(0x80056C1C) = (a0 != 1) ? 1 : 0;` which is the same as `*(0x80056C1C) = (a0 != 1);`
+
+Or equivalently: `*(0x80056C1C) = (a0 == 1) ? 0 : 1;`
+
+The function always returns 1.
+
+Let me verify the address: lui 0x8005 gives 0x80050000, offset 0x6C1C → 0x80056C1C. This matches the resolved address.
+
+The project notes mention this address at 80056C1C with size <= 4, and it's accessed from multiple places (800386DC, 8003DDC0, 8003DDC8, 8003DDD8, 8003FF84, 80040084, 800400E8).
+
+Now let me write the C pseudocode and analysis.
+
+The function is a simple setter: it takes a value, and if it equals 1, it stores 0 to the global; otherwise it stores 1. It always returns 1.
+
+This looks like a flag setter where the global is a boolean (0 or 1), and the input is some state value where 1 means "off/false" and anything else means "on/true". Or it could be that the caller passes 1 to clear the flag and 0 (or other) to set it.
+
+Let me think about naming. The global at 0x80056C1C is a 4-byte value that is always written with either 0 or 1. It's accessed from many places. Without more context, I'll call it something neutral like `flag_80056C1C`.
+
+The function could be named something like `set_flag_from_state` or `update_flag_80056C1C`.
+
+Let me write the final answer.

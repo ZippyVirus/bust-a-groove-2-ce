@@ -1,0 +1,190 @@
+[
+  {
+    "p1": 16,
+    "p2": 17,
+    "stage": 13,
+    "alternate": false,
+    "packed": "1011",
+    "sample": {
+      "state": 15,
+      "phase": 1,
+      "step": 3,
+      "sub": 36,
+      "elapsed": 507413.8906883,
+      "game_type": 1,
+      "clock": 766,
+      "track": 29,
+      "beat": 5,
+      "judge_beat": 5,
+      "total": 264,
+      "winner": 0,
+      "scores": [
+        0,
+        330
+      ]
+    },
+    "actors": [
+      {
+        "slot": 0,
+        "pointer": "0x801312d0",
+        "id": 16,
+        "side": 0,
+        "costume": 0,
+        "current": [
+          132,
+          132,
+          132
+        ],
+        "base": [
+          132,
+          132,
+          132
+        ],
+        "anchor": [
+          -592,
+          -366,
+          6
+        ],
+        "spawn": [
+          -784,
+          -366,
+          0
+        ],
+        "position": [
+          -811,
+          493,
+          -66
+        ],
+        "clip": 0
+      },
+      {
+        "slot": 2,
+        "pointer": "0x801aa7a4",
+        "id": 17,
+        "side": 1,
+        "costume": 0,
+        "current": [
+          152,
+          152,
+          152
+        ],
+        "base": [
+          152,
+          152,
+          152
+        ],
+        "anchor": [
+          753,
+          -224,
+          197
+        ],
+        "spawn": [
+          784,
+          -224,
+          0
+        ],
+        "position": [
+          873,
+          723,
+          188
+        ],
+        "clip": 6
+      }
+    ],
+    "scale_assertions": "passed"
+  },
+  {
+    "p1": 16,
+    "p2": 17,
+    "stage": 14,
+    "alternate": false,
+    "packed": "1011",
+    "sample": {
+      "state": 15,
+      "phase": 1,
+      "step": 3,
+      "sub": 36,
+      "elapsed": 507440.4531331,
+      "game_type": 1,
+      "clock": 776,
+      "track": 27,
+      "beat": 8,
+      "judge_beat": 8,
+      "total": 192,
+      "winner": 0,
+      "scores": [
+        0,
+        630
+      ]
+    },
+    "actors": [
+      {
+        "slot": 0,
+        "pointer": "0x801312d0",
+        "id": 16,
+        "side": 0,
+        "costume": 0,
+        "current": [
+          132,
+          132,
+          132
+        ],
+        "base": [
+          132,
+          132,
+          132
+        ],
+        "anchor": [
+          -627,
+          -366,
+          9
+        ],
+        "spawn": [
+          -784,
+          -366,
+          0
+        ],
+        "position": [
+          -662,
+          482,
+          10
+        ],
+        "clip": 0
+      },
+      {
+        "slot": 2,
+        "pointer": "0x801aa7a4",
+        "id": 17,
+        "side": 1,
+        "costume": 0,
+        "current": [
+          152,
+          152,
+          152
+        ],
+        "base": [
+          152,
+          152,
+          152
+        ],
+        "anchor": [
+          455,
+          -224,
+          19
+        ],
+        "spawn": [
+          784,
+          -224,
+          0
+        ],
+        "position": [
+          531,
+          721,
+          -49
+        ],
+        "clip": 11
+      }
+    ],
+    "scale_assertions": "passed"
+  }
+]

@@ -1,0 +1,3529 @@
+[
+  {
+    "step": "boot",
+    "args": [],
+    "ram": {
+      "state": "0x21",
+      "submenu": "0x0",
+      "page": "0xff",
+      "popup": "0x80",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "boot"
+    ],
+    "ram": {
+      "state": "0x21",
+      "submenu": "0x0",
+      "page": "0xff",
+      "popup": "0x80",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "boot",
+    "args": [],
+    "ram": {
+      "state": "0x14",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "options"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down",
+      "3"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x3",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "transition",
+    "args": [
+      "Cross"
+    ],
+    "samples": [
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 1,
+        "rising": 1,
+        "brightness": 230
+      },
+      {
+        "page": 0,
+        "submenu": 3,
+        "on": 1,
+        "rising": 0,
+        "brightness": 225
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 1,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      }
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "tweaks"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "boot",
+    "args": [],
+    "ram": {
+      "state": "0x14",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down",
+      "3"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x3",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "transition",
+    "args": [
+      "Cross"
+    ],
+    "samples": [
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 1,
+        "rising": 1,
+        "brightness": 230
+      },
+      {
+        "page": 0,
+        "submenu": 3,
+        "on": 1,
+        "rising": 0,
+        "brightness": 225
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 1,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      }
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "tweaks_final"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "transition",
+    "args": [
+      "Cross"
+    ],
+    "samples": [
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 1,
+        "rising": 1,
+        "brightness": 230
+      },
+      {
+        "page": 1,
+        "submenu": 4,
+        "on": 1,
+        "rising": 0,
+        "brightness": 225
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 1,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      }
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "soundtrack_final"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "soundtrack_popup"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "transition",
+    "args": [
+      "Triangle"
+    ],
+    "samples": [
+      {
+        "page": 2,
+        "submenu": 4,
+        "on": 1,
+        "rising": 1,
+        "brightness": 230
+      },
+      {
+        "page": 2,
+        "submenu": 3,
+        "on": 1,
+        "rising": 0,
+        "brightness": 225
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 1,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      }
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "transition",
+    "args": [
+      "Cross"
+    ],
+    "samples": [
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 1,
+        "rising": 1,
+        "brightness": 230
+      },
+      {
+        "page": 1,
+        "submenu": 6,
+        "on": 1,
+        "rising": 0,
+        "brightness": 225
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 1,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      }
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "rivals_final"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "rivals_popup"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x2",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross",
+      "1",
+      "3"
+    ],
+    "ram": {
+      "state": "0xc",
+      "submenu": "0x0",
+      "page": "0xc6",
+      "popup": "0xc6",
+      "row": "0xf",
+      "transition": "0xd0d0d0d0",
+      "marker": "0x4",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "pool"
+    ],
+    "ram": {
+      "state": "0xc",
+      "submenu": "0xd0",
+      "page": "0xc6",
+      "popup": "0xc6",
+      "row": "0xf",
+      "transition": "0xd0d0d0d0",
+      "marker": "0x4",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "pool_loaded"
+    ],
+    "ram": {
+      "state": "0xd",
+      "submenu": "0xd0",
+      "page": "0xff",
+      "popup": "0x0",
+      "row": "0xf",
+      "transition": "0xd0d0d0d0",
+      "marker": "0x4",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle",
+      "1",
+      "4"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x2",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "pool_return"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x2",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "transition",
+    "args": [
+      "Triangle"
+    ],
+    "samples": [
+      {
+        "page": 5,
+        "submenu": 6,
+        "on": 1,
+        "rising": 1,
+        "brightness": 230
+      },
+      {
+        "page": 5,
+        "submenu": 3,
+        "on": 1,
+        "rising": 0,
+        "brightness": 225
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 1,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      }
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "after_pool_tweaks"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Up"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "transition",
+    "args": [
+      "Triangle"
+    ],
+    "samples": [
+      {
+        "page": 1,
+        "submenu": 3,
+        "on": 1,
+        "rising": 1,
+        "brightness": 230
+      },
+      {
+        "page": 1,
+        "submenu": 0,
+        "on": 1,
+        "rising": 0,
+        "brightness": 225
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 1,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      }
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x3",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x4",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "transition",
+    "args": [
+      "Cross"
+    ],
+    "samples": [
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 1,
+        "rising": 1,
+        "brightness": 230
+      },
+      {
+        "page": 0,
+        "submenu": 5,
+        "on": 1,
+        "rising": 0,
+        "brightness": 225
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 1,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      }
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x5",
+      "page": "0x3",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "debug_final"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x5",
+      "page": "0x3",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "transition",
+    "args": [
+      "Triangle"
+    ],
+    "samples": [
+      {
+        "page": 3,
+        "submenu": 5,
+        "on": 1,
+        "rising": 1,
+        "brightness": 230
+      },
+      {
+        "page": 3,
+        "submenu": 0,
+        "on": 1,
+        "rising": 0,
+        "brightness": 225
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 1,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      }
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x4",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "transition",
+    "args": [
+      "Cross"
+    ],
+    "samples": [
+      {
+        "page": 0,
+        "submenu": 0,
+        "on": 1,
+        "rising": 1,
+        "brightness": 225
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 1,
+        "rising": 0,
+        "brightness": 230
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 1,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      },
+      {
+        "page": 0,
+        "submenu": 1,
+        "on": 0,
+        "rising": 0,
+        "brightness": 180
+      }
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x1",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "native_sound"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x1",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x2",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "native_card"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x2",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "boot",
+    "args": [],
+    "ram": {
+      "state": "0x14",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down",
+      "3"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x3",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x2",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross",
+      "1",
+      "4"
+    ],
+    "ram": {
+      "state": "0xc",
+      "submenu": "0xd0",
+      "page": "0xff",
+      "popup": "0x0",
+      "row": "0xf",
+      "transition": "0xd0d0d0d0",
+      "marker": "0x4",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle",
+      "1",
+      "4"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x2",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "pool_return_cache_fix"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x2",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Up"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Up"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x3",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x4",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x5",
+      "page": "0x3",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "debug_verified"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x5",
+      "page": "0x3",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x4",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x1",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "sound_verified"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x1",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x2",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "card_verified"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x2",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down",
+      "3"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x3",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "soundtrack_verified"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "rivals_verified"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "boot",
+    "args": [],
+    "ram": {
+      "state": "0x14",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down",
+      "3"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x3",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "tweaks_with_controls"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "soundtrack_controls"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x2",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross",
+      "1",
+      "4"
+    ],
+    "ram": {
+      "state": "0xc",
+      "submenu": "0xd0",
+      "page": "0xff",
+      "popup": "0x0",
+      "row": "0xf",
+      "transition": "0xd0d0d0d0",
+      "marker": "0x4",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle",
+      "1",
+      "4"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x2",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "final_pool_return"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x2",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Up"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Up"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x1",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x10"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x3",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x4",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x5",
+      "page": "0x3",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "final_debug"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x5",
+      "page": "0x3",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x4",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x1",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x2",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down",
+      "3"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x3",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "boot",
+    "args": [],
+    "ram": {
+      "state": "0x14",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "alignment_boot"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down",
+      "3"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x3",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "tweaks_left"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "soundtrack_left"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x4",
+      "page": "0x2",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "rivals_left"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x6",
+      "page": "0x5",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x3",
+      "page": "0x1",
+      "popup": "0x0",
+      "row": "0x1",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Triangle"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x3",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Down"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x0",
+      "page": "0x0",
+      "popup": "0x0",
+      "row": "0x4",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "tap",
+    "args": [
+      "Cross"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x5",
+      "page": "0x3",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  },
+  {
+    "step": "shot",
+    "args": [
+      "debug_left"
+    ],
+    "ram": {
+      "state": "0x15",
+      "submenu": "0x5",
+      "page": "0x3",
+      "popup": "0x0",
+      "row": "0x0",
+      "transition": "0x0",
+      "marker": "0x0",
+      "tweak": "0x0"
+    },
+    "card_sha256": "d80b05369577b7238001419b00834ce5d74873559f1daee7f57f7e2fa2d06bd2"
+  }
+]

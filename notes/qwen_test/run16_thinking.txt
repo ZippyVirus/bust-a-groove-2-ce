@@ -1,0 +1,327 @@
+Let me carefully analyze this MIPS function at 0x8001FE24.
+
+First, let me trace through the instructions:
+
+```
+8001FE24  addiu   $sp, $sp, -0x18          # sp -= 0x18
+8001FE28  lui     $v0, 0x8006              # v0 = 0x80060000
+8001FE2C  lui     $v1, 0x8006              # v1 = 0x80060000
+8001FE30  sw      $ra, 0x10($sp)           # save ra
+8001FE34  sw      $zero, -0x45c($v0)       # store 0 (word) at 0x8005FBA4
+8001FE38  jal     0x8004b5dc               # call rand()
+8001FE3C  sb      $zero, -0x49f($v1)       # store 0 (byte) at 0x8005FB61  [delay slot of jal]
+8001FE40  move    $v1, $v0                  # v1 = rand() result
+8001FE44  bgez    $v1, 0x8001fe50           # if v1 >= 0, skip to 0x8001FE50
+8001FE48  addiu   $a2, $zero, 1            # a2 = 1  [delay slot of bgez]
+8001FE4C  addiu   $v0, $v1, 3              # v0 = v1 + 3
+8001FE50  lui     $t0, 0x8006              # t0 = 0x80060000
+8001FE54  lui     $t1, 0x8006              # t1 = 0x80060000
+8001FE58  lui     $a1, 0x8006              # a1 = 0x80060000
+8001FE5C  addiu   $a3, $a1, -0x488         # a3 = 0x8005FB78
+8001FE60  sra     $v0, $v0, 2              # v0 = v0 >> 2 (arithmetic)
+8001FE64  sll     $v0, $v0, 2              # v0 = v0 << 2 (logical)
+8001FE68  subu    $v0, $v1, $v0            # v0 = v1 - (v1>>2<<2) = v1 % 4
+8001FE6C  lui     $v1, 0x8006              # v1 = 0x80060000
+8001FE70  lui     $a0, 0x8006              # a0 = 0x80060000
+8001FE74  sb      $v0, -0x4b0($v1)         # store byte at 0x8005FB50
+8001FE78  lui     $v0, 0x8006              # v0 = 0x80060000
+8001FE7C  addiu   $v1, $zero, 1            # v1 = 1
+8001FE80  sb      $zero, -0x4af($a0)       # store 0 (byte) at 0x8005FB51
+8001FE84  sb      $zero, -0x48f($v0)       # store 0 (byte) at 0x8005FB71
+8001FE88  sb      $v1, -0x488($a1)         # store 1 (byte) at 0x8005FB78
+8001FE8C  addu    $v0, $a2, $a3            # v0 = a2 + 0x8005FB78
+8001FE90  sb      $zero, ($v0)             # store 0 (byte) at a2 + 0x8005FB78
+8001FE94  addiu   $a2, $a2, 1              # a2++
+8001FE98  sltiu   $v0, $a2, 0x11           # v0 = (a2 < 17) ? 1 : 0
+8001FE9C  bnez    $v0, 0x8001fe90          # if a2 < 17, loop
+8001FEA0  addu    $v0, $a2, $a3            # delay slot: v0 = a2 + a3
+8001FEA4  lui     $v0, 0x8006              # v0 = 0x80060000
+8001FEA8  lui     $v1, 0x8006              # v1 = 0x80060000
+8001FEAC  sb      $zero, -0x384($v0)       # store 0 (byte) at 0x8005FC7C
+8001FEB0  lui     $v0, 0x8006              # v0 = 0x80060000
+8001FEB4  lw      $ra, 0x10($sp)           # restore ra
+8001FEB8  addiu   $a0, $t0, -0x470         # a0 = 0x8005FB90
+8001FEBC  sb      $zero, -0x442($v0)       # store 0 (byte) at 0x8005FBBE
+8001FEC0  addiu   $v0, $zero, 2            # v0 = 2
+8001FEC4  sb      $zero, -0x428($v1)       # store 0 (byte) at 0x8005FBD8
+8001FEC8  addiu   $v1, $t1, -0x444         # v1 = 0x8005FBBC
+8001FECC  sw      $zero, -0x470($t0)       # store 0 (word) at 0x8005FB90
+8001FED0  sb      $zero, -0x444($t1)       # store 0 (byte) at 0x8005FBBC
+8001FED4  sw      $v0, 4($a0)              # store 2 (word) at 0x8005FB94
+8001FED8  lui     $v0, 0x8006              # v0 = 0x80060000
+8001FEDC  sb      $zero, 1($v1)            # store 0 (byte) at 0x8005FBBD
+8001FEE0  lui     $v1, 0x8006              # v1 = 0x80060000
+8001FEE4  sh      $zero, -0x4aa($v0)       # store 0 (halfword) at 0x8005FB56
+8001FEE8  sb      $zero, -0x4b4($v1)       # store 0 (byte) at 0x8005FB4C
+8001FEEC  jr      $ra
+8001FEF0  addiu   $sp, $sp, 0x18           # sp += 0x18 (delay slot)
+```
+
+Now let me analyze the key parts:
+
+**The bgez / addiu 3 / sra / sll / subu sequence:**
+
+At 0x8001FE40: `move $v1, $v0` — v1 = rand() result (non-negative int)
+At 0x8001FE44: `bgez $v1, 0x8001fe50` — since rand() returns non-negative, this branch is ALWAYS taken. So the code at 0x8001FE48 and 0x8001FE4C is dead code (never executed).
+
+Wait, let me re-read. The bgez is at 0x8001FE44. The delay slot instruction is at 0x8001FE48. Then the target is 0x8001FE50.
+
+So:
+- 0x8001FE44: bgez $v1, 0x8001FE50 — if v1 >= 0, go to 0x8001FE50
+- 0x8001FE48: addiu $a2, $zero, 1 — delay slot (always executes)
+- 0x8001FE4C: addiu $v0, $v1, 3 — NOT in delay slot, this is the "not taken" path
+
+Wait, I need to be more careful. The delay slot of the bgez at 0x8001FE44 is the instruction at 0x8001FE48. So:
+
+- 0x8001FE48: addiu $a2, $zero, 1 — ALWAYS executes (delay slot)
+- If bgez taken (v1 >= 0): jump to 0x8001FE50
+- If bgez not taken (v1 < 0): execute 0x8001FE4C, then fall through to 0x8001FE50
+
+Since rand() returns non-negative, v1 >= 0 always, so the branch is always taken. The code at 0x8001FE4C is dead.
+
+But wait — the delay slot always executes. So a2 = 1 is always set.
+
+Then at 0x8001FE50:
+- 0x8001FE60: sra $v0, $v0, 2 — v0 = v0 >> 2 (arithmetic shift)
+- 0x8001FE64: sll $v0, $v0, 2 — v0 = v0 << 2 (logical shift)
+- 0x8001FE68: subu $v0, $v1, $v0 — v0 = v1 - (v1>>2<<2)
+
+Wait, but v0 was set by the delay slot? No, let me re-trace.
+
+After the bgez:
+- v1 = rand() result (non-negative)
+- a2 = 1 (from delay slot)
+- v0 = ? 
+
+If the branch is taken (which it always is since rand() >= 0):
+- We go to 0x8001FE50
+- v0 is still the return value from rand() (set by jal at 0x8001FE38)
+
+Wait, actually let me re-read. After `jal 0x8004b5dc`, v0 = rand() result. Then:
+- 0x8001FE40: move $v1, $v0 — v1 = rand()
+- 0x8001FE44: bgez $v1, 0x8001FE50 — always taken (rand() >= 0)
+- 0x8001FE48: addiu $a2, $zero, 1 — delay slot, a2 = 1
+
+At 0x8001FE50:
+- v0 still = rand() result (it was never modified after the jal)
+- v1 = rand() result (same value)
+
+Then:
+- 0x8001FE60: sra $v0, $v0, 2 — v0 = v0 >> 2 (arithmetic, but v0 is non-negative so same as logical)
+- 0x8001FE64: sll $v0, $v0, 2 — v0 = v0 << 2
+
+So v0 = (v0 >> 2) << 2 = v0 & ~3 = v0 - (v0 % 4)
+
+- 0x8001FE68: subu $v0, $v1, $v0 — v0 = v1 - (v1 & ~3) = v1 % 4
+
+So v0 = v1 % 4 = rand() % 4. This is a value in {0, 1, 2, 3}.
+
+This is the classic "round toward zero" modulo pattern for negative numbers. Since rand() is non-negative, it's just a simple modulo 4.
+
+The bgez/addiu 3 path would handle the case where rand() returns negative (which it shouldn't per the problem statement, but the code is defensive). If v1 < 0:
+- v0 = v1 + 3 (at 0x8001FE4C)
+- Then sra v0, v0, 2: (v1+3) >> 2
+- sll v0, v0, 2: ((v1+3) >> 2) << 2
+- subu v0, v1, v0: v1 - (((v1+3)>>2)<<2)
+
+This is the standard "modulo that rounds toward zero" pattern for negative numbers. For v1 = -1: v0 = 2, sra = 0, sll = 0, subu = -1 - 0 = -1. Hmm, that gives -1, not 3. Let me check v1 = -2: v0 = 1, sra = 0, sll = 0, subu = -2. Hmm.
+
+Actually wait, for negative numbers, the +3 correction makes (v1+3) divisible by 4 in a way that rounds toward zero. Let me check:
+- v1 = -1: v0 = 2, 2>>2 = 0, 0<<2 = 0, -1 - 0 = -1. That's not right for mod 4.
+- v1 = -2: v0 = 1, 1>>2 = 0, 0<<2 = 0, -2 - 0 = -2.
+- v1 = -3: v0 = 0, 0>>2 = 0, 0<<2 = 0, -3 - 0 = -3.
+- v1 = -4: v0 = -1, -1>>2 = -1, -1<<2 = -4, -4 - (-4) = 0. OK.
+- v1 = -5: v0 = -2, -2>>2 = -1, -1<<2 = -4, -5 - (-4) = -1.
+
+Hmm, this doesn't seem to produce a proper modulo. But since the problem states rand() returns non-negative, this path is dead code anyway. The bgez is just a safety check.
+
+Actually, I think the pattern is: for positive numbers, (x>>2)<<2 gives the largest multiple of 4 <= x, so x - (x>>2)<<2 = x % 4. For negative numbers, the +3 correction adjusts so that the arithmetic shift rounds toward zero. Let me verify:
+
+For x = -1: we want -1 % 4 = -1 (rounding toward zero). x+3 = 2. 2>>2 = 0. 0<<2 = 0. -1 - 0 = -1. ✓
+For x = -2: we want -2 % 4 = -2. x+3 = 1. 1>>2 = 0. 0<<2 = 0. -2 - 0 = -2. ✓
+For x = -3: we want -3 % 4 = -3. x+3 = 0. 0>>2 = 0. 0<<2 = 0. -3 - 0 = -3. ✓
+For x = -4: we want -4 % 4 = 0. x+3 = -1. -1>>2 = -1. -1<<2 = -4. -4 - (-4) = 0. ✓
+For x = -5: we want -5 % 4 = -1. x+3 = -2. -2>>2 = -1. -1<<2 = -4. -5 - (-4) = -1. ✓
+
+Great, so it IS a proper "modulo rounding toward zero" for all integers. But since rand() is non-negative, it's just x % 4.
+
+**The loop at 0x8001FE8C-0x8001FEA0:**
+
+- a2 starts at 1 (set in delay slot of bgez)
+- a3 = 0x8005FB78
+- Loop:
+  - 0x8001FE8C: addu $v0, $a2, $a3 — v0 = a2 + 0x8005FB78
+  - 0x8001FE90: sb $zero, ($v0) — store 0 at (a2 + 0x8005FB78)
+  - 0x8001FE94: addiu $a2, $a2, 1 — a2++
+  - 0x8001FE98: sltiu $v0, $a2, 0x11 — v0 = (a2 < 17)
+  - 0x8001FE9C: bnez $v0, 0x8001FE90 — if a2 < 17, loop
+  - 0x8001FEA0: addu $v0, $a2, $a3 — delay slot (always executes)
+
+Iterations: a2 starts at 1, increments to 17. The loop body executes when a2 = 1, 2, ..., 16. That's 16 iterations.
+
+Addresses written: 0x8005FB78 + 1 = 0x8005FB79 through 0x8005FB78 + 16 = 0x8005FB88.
+
+Wait, let me re-check. The loop:
+- Iteration 1: a2=1, store at 0x8005FB79, a2 becomes 2, 2<17? yes
+- Iteration 2: a2=2, store at 0x8005FB7A, a2 becomes 3, 3<17? yes
+- ...
+- Iteration 16: a2=16, store at 0x8005FB88, a2 becomes 17, 17<17? no, exit
+
+So 16 iterations, writing bytes at 0x8005FB79 through 0x8005FB88.
+
+**Complete list of stores:**
+
+Let me list every store in execution order:
+
+1. 0x8001FE34: sw $zero, 0x8005FBA4 — word, value 0
+2. 0x8001FE3C: sb $zero, 0x8005FB61 — byte, value 0 (delay slot of jal)
+3. 0x8001FE74: sb $v0, 0x8005FB50 — byte, value = rand() % 4 (0-3)
+4. 0x8001FE80: sb $zero, 0x8005FB51 — byte, value 0
+5. 0x8001FE84: sb $zero, 0x8005FB71 — byte, value 0
+6. 0x8001FE88: sb $v1, 0x8005FB78 — byte, value 1
+7. 0x8001FE90 (loop, 16 times): sb $zero, 0x8005FB79..0x8005FB88 — byte, value 0
+8. 0x8001FEAC: sb $zero, 0x8005FC7C — byte, value 0
+9. 0x8001FEBC: sb $zero, 0x8005FBBE — byte, value 0
+10. 0x8001FEC4: sb $zero, 0x8005FBD8 — byte, value 0
+11. 0x8001FECC: sw $zero, 0x8005FB90 — word, value 0
+12. 0x8001FED0: sb $zero, 0x8005FBBC — byte, value 0
+13. 0x8001FED4: sw $v0, 0x8005FB94 — word, value 2
+14. 0x8001FEDC: sb $zero, 0x8005FBBD — byte, value 0
+15. 0x8001FEE4: sh $zero, 0x8005FB56 — halfword, value 0
+16. 0x8001FEE8: sb $zero, 0x8005FB4C — byte, value 0
+
+Now let me look at the addresses and try to identify the structure. The addresses cluster around 0x8005FB4C to 0x8005FC7C. Let me see if I can find any notes about these addresses.
+
+Let me check: 0x8005FB50 is the "rand() % 4" value. 0x8005FB78 is set to 1, and 0x8005FB79-0x8005FB88 are zeroed (16 bytes). 0x8005FB90 is zeroed (word), 0x8005FB94 is set to 2 (word).
+
+This looks like it could be a "turn" or "round" structure for Bust a Groove 2 (a turn-based fighting game). The rand() % 4 could be a random direction or a random event. The 16-byte zeroed array could be a move list or state array.
+
+Actually, looking at Bust a Groove 2, it's a turn-based fighting game where players choose moves. The structure at 0x8005FB4C-0x8005FB94+ could be a "turn state" or "round state" structure.
+
+Let me think about what makes sense:
+- 0x8005FB4C: byte, 0 — some flag
+- 0x8005FB50: byte, rand()%4 — random value 0-3
+- 0x8005FB51: byte, 0 — some flag
+- 0x8005FB56: halfword, 0 — some counter or state
+- 0x8005FB61: byte, 0 — some flag
+- 0x8005FB71: byte, 0 — some flag
+- 0x8005FB78: byte, 1 — counter (set to 1)
+- 0x8005FB79-0x8005FB88: 16 bytes, 0 — array
+- 0x8005FB90: word, 0 — some value
+- 0x8005FB94: word, 2 — some value (set to 2)
+- 0x8005FB98: (part of word at FB90? No, FB90 is 4 bytes: FB90-FB93, FB94-FB97)
+- 0x8005FB94: word, 2
+- 0x8005FB98-0x8005FB9B: not explicitly written here
+- 0x8005FB9C-0x8005FB9F: not explicitly written
+- 0x8005FBA4: word, 0
+- 0x8005FBBE: byte, 0
+- 0x8005FBBC: byte, 0
+- 0x8005FBBD: byte, 0
+- 0x8005FBD8: byte, 0
+- 0x8005FC7C: byte, 0
+
+This is a large structure being initialized. The function essentially resets/initializes a game state structure, with a random value (0-3) stored at one position.
+
+For Bust a Groove 2, which is a turn-based fighting game, this could be:
+- Initializing a "round" or "turn" state
+- The rand()%4 could be a random "event" or "direction" for the round
+- The 16-byte array could be a move/attack list
+- The value 2 at 0x8005FB94 could be a "phase" or "state" counter
+
+Let me now write the C code. I'll use neutral but descriptive names.
+
+Actually, let me reconsider the structure. Looking at the addresses:
+- 0x8005FB4C to 0x8005FC7C is about 0x130 = 304 bytes of structure
+
+Let me think about what names to use. Since I can't confirm the exact meaning, I'll use descriptive placeholder names based on position and the values written.
+
+Let me write the C:
+
+```c
+void init_turn_state(void) {
+    // Store in execution order
+    *(int*)0x8005FBA4 = 0;           // word
+    *(char*)0x8005FB61 = 0;         // byte
+    int r = rand();
+    *(char*)0x8005FB50 = r % 4;     // byte (0-3)
+    *(char*)0x8005FB51 = 0;         // byte
+    *(char*)0x8005FB71 = 0;         // byte
+    *(char*)0x8005FB78 = 1;         // byte
+    for (int i = 1; i <= 16; i++) {
+        *(char*)(0x8005FB78 + i) = 0;  // 16 bytes zeroed
+    }
+    *(char*)0x8005FC7C = 0;         // byte
+    *(char*)0x8005FBBE = 0;         // byte
+    *(char*)0x8005FBD8 = 0;         // byte
+    *(int*)0x8005FB90 = 0;          // word
+    *(char*)0x8005FBBC = 0;         // byte
+    *(int*)0x8005FB94 = 2;          // word
+    *(char*)0x8005FBBD = 0;         // byte
+    *(short*)0x8005FB56 = 0;        // halfword
+    *(char*)0x8005FB4C = 0;         // byte
+}
+```
+
+Wait, I need to be more careful about the order. Let me re-trace the exact execution order of stores:
+
+1. 0x8001FE34: sw $zero, 0x8005FBA4
+2. 0x8001FE3C: sb $zero, 0x8005FB61 (delay slot of jal)
+3. [jal rand() executes, returns in v0]
+4. 0x8001FE74: sb $v0 (rand()%4), 0x8005FB50
+5. 0x8001FE80: sb $zero, 0x8005FB51
+6. 0x8001FE84: sb $zero, 0x8005FB71
+7. 0x8001FE88: sb $v1 (=1), 0x8005FB78
+8. Loop (16 iterations): sb $zero, 0x8005FB79 through 0x8005FB88
+9. 0x8001FEAC: sb $zero, 0x8005FC7C
+10. 0x8001FEBC: sb $zero, 0x8005FBBE
+11. 0x8001FEC4: sb $zero, 0x8005FBD8
+12. 0x8001FECC: sw $zero, 0x8005FB90
+13. 0x8001FED0: sb $zero, 0x8005FBBC
+14. 0x8001FED4: sw $v0 (=2), 0x8005FB94
+15. 0x8001FEDC: sb $zero, 0x8005FBBD
+16. 0x8001FEE4: sh $zero, 0x8005FB56
+17. 0x8001FEE8: sb $zero, 0x8005FB4C
+
+Now for the C code, I should use meaningful names. Since this is Bust a Groove 2 (a turn-based fighting game), and the function initializes a large structure with a random value, I'll guess this is a "turn/round initialization" function.
+
+Let me think about what the structure might be:
+- The 16-byte zeroed array at 0x8005FB79-0x8005FB88 with a counter of 1 at 0x8005FB78 looks like a "move list" or "action queue" with a count.
+- The rand()%4 at 0x8005FB50 could be a "random event" or "random direction" (up/down/left/right? or 4 types of events?)
+- The value 2 at 0x8005FB94 could be a "phase" or "state" (e.g., state 2 = "choosing moves")
+
+Actually, in Bust a Groove 2, the gameplay involves:
+1. Players choose their moves (up, down, left, right, or special)
+2. The game resolves the moves
+3. Points are scored
+
+The rand()%4 could be a "CPU AI random choice" for a direction (4 directions). Or it could be a random "event" that affects the round.
+
+Let me also check: is there a search I should do in the project notes? The instructions say "Before naming a function or variable, search the project notes for its addresses." Let me check if I have access to a folder tool... The instructions mention "search_text in docs/ and notes/" but I don't see a tool available. I'll proceed with what I can determine from the code alone.
+
+Let me finalize my analysis and write the response.
+
+Actually, wait. Let me re-examine the loop more carefully.
+
+At 0x8001FE88: `sb $v1, -0x488($a1)` — stores 1 at 0x8005FB78. This is BEFORE the loop.
+
+Then the loop starts at 0x8001FE8C:
+- a2 = 1 (set in delay slot at 0x8001FE48)
+- a3 = 0x8005FB78
+
+Loop body:
+- v0 = a2 + a3 = a2 + 0x8005FB78
+- store 0 at v0
+- a2++
+- if a2 < 17, continue
+
+So the stores are at:
+- a2=1: 0x8005FB79
+- a2=2: 0x8005FB7A
+- ...
+- a2=16: 0x8005FB88
+
+That's 16 bytes zeroed, from 0x8005FB79 to 0x8005FB88.
+
+And 0x8005FB78 itself was set to 1 just before. So the structure at 0x8005FB78 is: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] — a 17-byte array where the first byte is 1 and the rest are 0. Or it could be a "count = 1" followed by a 16-byte buffer.
+
+Now let me write the final answer.

@@ -1,0 +1,1155 @@
+Let me analyze this MIPS R3000A function starting at 0x80035CFC.
+
+First, let me decode the instructions carefully:
+
+```
+80035CFC  lw      t4, 0x0(a0)      ; t4 = *(a0+0)
+80035D00  lw      t5, 0x4(a0)      ; t5 = *(a0+4)
+80035D04  lw      t6, 0x8(a0)      ; t6 = *(a0+8)
+80035D08  cop2    0x8cf000         ; GTE instruction (need to decode)
+80035D0C  move    t7, a1          ; t7 = a1
+80035D10  move    t3, ra          ; t3 = ra (save return address)
+80035D14  cop2    0x4f800         ; GTE instruction
+80035D18  cop2    0x8df000        ; GTE instruction
+80035D1C  sw      t4, 0x0(t7)     ; *(a1+0) = t4
+80035D20  sw      t5, 0x4(t7)     ; *(a1+4) = t5
+80035D24  cop2    0x5f800         ; GTE instruction
+80035D28  cop2    0x8ef000        ; GTE instruction
+80035D2C  sw      t6, 0x8(t7)     ; *(a1+8) = t6
+80035D30  jal     0x80035c9c      ; call FUN_80035C9C
+80035D34  cop2    0x6f800         ; GTE instruction (delay slot)
+80035D38  addiu   t8, zero, 0x12  ; t8 = 18
+80035D3C  subu    t8, t8, v0      ; t8 = 18 - v0
+80035D40  blez    t8, 0x80035d60  ; if t8 <= 0, jump to 0x80035D60
+80035D44  srav    t4, t4, t8      ; (delay slot) t4 = t4 >> t8
+80035D48  sw      t4, 0x0(t7)     ; *(a1+0) = t4
+80035D4C  srav    t5, t5, t8      ; t5 = t5 >> t8
+80035D50  sw      t5, 0x4(t7)     ; *(a1+4) = t5
+80035D54  srav    t6, t6, t8      ; t6 = t6 >> t8
+80035D58  jr      t3              ; jump to ra
+80035D5C  sw      t6, 0x8(t7)     ; (delay slot) *(a1+8) = t6
+80035D60  jr      t3              ; jump to ra
+80035D64  nop                     ; (delay slot)
+```
+
+Wait, let me re-examine the branch delay slot at 0x80035D40:
+- `blez t8, 0x80035d60` - if t8 <= 0, jump to 0x80035D60
+- Delay slot: `srav t4, t4, t8` - this ALWAYS executes
+
+So if t8 <= 0, we still execute `srav t4, t4, t8` before jumping to 0x80035D60. But at 0x80035D60, we just do `jr t3` (return). So the srav in the delay slot is wasted work in that case.
+
+If t8 > 0, we fall through to:
+- `srav t4, t4, t8` (delay slot, already executed)
+- `sw t4, 0x0(t7)`
+- `srav t5, t5, t8`
+- `sw t5, 0x4(t7)`
+- `srav t6, t6, t8`
+- `jr t3`
+- `sw t6, 0x8(t7)` (delay slot)
+
+Now let me decode the GTE (cop2) instructions:
+
+GTE instruction format:
+- The cop2 instruction is 32 bits
+- Bits 31-29: 110 (cop2 opcode)
+- Bits 28-26: function field
+- Bits 25-21: various fields depending on the instruction
+- Bits 20-16: source register or field
+- Bits 15-11: destination register or field
+- Bits 10-6: various
+- Bits 5-0: function
+
+Let me decode each:
+
+1. `0x8cf000`:
+   - Binary: 1000 1100 1111 0000 0000 0000
+   - Bits 31-29: 110 (cop2)
+   - Bits 28-26: 001 → this is a GTE "move to IR" or similar
+   - Actually, let me look at this more carefully.
+   
+   GTE instruction encoding:
+   - Bits 31-29: 110 (cop2)
+   - Bits 28-26: 000 = GTE function 0 (IR operations)
+   - Bits 25-21: source register
+   - Bits 20-16: destination register  
+   - Bits 15-11: 00000 (no flags)
+   - Bits 10-6: 00000
+   - Bits 5-0: function (0-15)
+
+   Wait, let me be more careful. The GTE has two main instruction formats:
+   
+   Format 1 (IR operations):
+   - 31-29: 110
+   - 28-26: 000
+   - 25-21: source (IR register)
+   - 20-16: destination (IR register)
+   - 15-11: 00000
+   - 10-6: 00000
+   - 5-0: function (0-15)
+   
+   Format 2 (IR to VR/DR):
+   - 31-29: 110
+   - 28-26: 001
+   - 25-21: source (IR register)
+   - 20-16: destination (VR register)
+   - 15-11: 00000
+   - 10-6: 00000
+   - 5-0: function
+
+   Format 3 (VR to IR):
+   - 31-29: 110
+   - 28-26: 010
+   - 25-21: source (VR register)
+   - 20-16: destination (IR register)
+   - 15-11: 00000
+   - 10-6: 00000
+   - 5-0: function
+
+   Format 4 (VR operations):
+   - 31-29: 110
+   - 28-26: 011
+   - ...
+
+   Actually, let me reconsider. The GTE cop2 encoding is:
+   
+   Bits 31-29: 110 (cop2)
+   Bits 28-26: 3-bit field (let's call it "type")
+   Bits 25-21: 5-bit source
+   Bits 20-16: 5-bit destination
+   Bits 15-11: 5-bit (flags or 0)
+   Bits 10-6: 5-bit (flags or 0)
+   Bits 5-0: 6-bit function
+
+   Let me decode:
+
+   1. `0x8cf000` = 1000 1100 1111 0000 0000 0000
+      - 31-29: 110 ✓
+      - 28-26: 001
+      - 25-21: 11111 = 31
+      - 20-16: 00000 = 0
+      - 15-11: 00000
+      - 10-6: 00000
+      - 5-0: 000000 = 0
+      
+      Type 001 with source=31, dest=0, func=0. 
+      In GTE, type 001 is "IR to VR" or "move IR to VR". Source 31 might be a special value. Actually, looking at GTE docs:
+      - Type 001: IR → VR (cvmv_i, cvmv_i, etc.)
+      - Actually, I think the GTE instruction set is:
+        - 000: IR operations (add, sub, mul, etc.)
+        - 001: IR to VR (cvmv_i, cvmv_i, cscl, etc.)
+        - 010: VR to IR
+        - 011: VR operations
+        - 100: DR operations
+        - 101: DR to VR
+        - 110: VR to DR
+        - 111: special (cabs, cdiff, etc.)
+
+      Hmm, I'm not 100% sure about the exact encoding. Let me just note these as GTE operations.
+
+   2. `0x04f800` = 0000 0100 1111 1000 0000 0000
+      Wait, that doesn't start with 110. Let me re-read.
+      
+      Actually wait - `cop2 0x4f800` - this is only 5 hex digits = 20 bits. That's unusual. Let me re-read the disassembly.
+      
+      Looking again: `cop2    0x4f800` - this is 0x04F800, which is a 20-bit value. But cop2 instructions should be 32 bits. Maybe the disassembler is just showing a shortened form?
+      
+      Actually, looking at the other cop2 instructions:
+      - `cop2    0x8cf000` - 6 hex digits = 24 bits
+      - `cop2    0x4f800` - 5 hex digits = 20 bits
+      - `cop2    0x8df000` - 6 hex digits = 24 bits
+      - `cop2    0x5f800` - 5 hex digits = 20 bits
+      - `cop2    0x8ef000` - 6 hex digits = 24 bits
+      - `cop2    0x6f800` - 5 hex digits = 20 bits
+
+      Hmm, the ones with 5 hex digits: 0x4f800, 0x5f800, 0x6f800
+      The ones with 6 hex digits: 0x8cf000, 0x8df000, 0x8ef000
+
+      Wait, maybe the 5-digit ones are missing a leading zero? Let me check:
+      - 0x4f800 → 0x04F800 → binary: 0000 0100 1111 1000 0000 0000
+        - 31-29: 000 → that's not cop2 (should be 110)
+      
+      Hmm, that doesn't work. Let me reconsider.
+      
+      Actually, maybe the disassembly is showing the full 32-bit instruction value, and the leading zeros are just omitted. So:
+      - 0x8cf000 = 0x8CF000
+      - 0x4f800 = 0x04F800
+      - 0x8df000 = 0x8DF000
+      - 0x5f800 = 0x05F800
+      - 0x8ef000 = 0x8EF000
+      - 0x6f800 = 0x06F800
+
+      Let me re-check: 0x04F800:
+      Binary: 0000 0100 1111 1000 0000 0000
+      Bits 31-29: 000 → NOT cop2!
+
+      That's strange. Unless the disassembler is showing something different. Let me look at the pattern differently.
+
+      Actually wait - maybe I'm misreading the hex. Let me look at the raw bytes:
+      - 0x8CF000: 1000 1100 1111 0000 0000 0000
+      - 0x04F800: 0000 0100 1111 1000 0000 0000
+      
+      Hmm, 0x04F800 doesn't have the cop2 opcode. But the disassembler labels it as "cop2". 
+
+      Wait, maybe I should look at this differently. In MIPS, coprocessor instructions have:
+      - Bits 31-29: 110 (cop2)
+      - Bits 28-26: coprocessor select (for cop2, this is 000)
+      - Then the coprocessor-specific encoding
+
+      Actually no. In MIPS I:
+      - Bits 31-26: main opcode
+      - For coprocessor: 110000 (cop0), 110001 (cop1), 110010 (cop2), 110011 (cop3)
+      
+      Wait, that's 6 bits for the main opcode. Let me re-examine:
+      - cop0: 110000
+      - cop1: 110001  
+      - cop2: 110010
+      - cop3: 110011
+
+      So cop2 is bits 31-26 = 110010.
+
+      Let me re-decode:
+      - 0x8CF000: 1000 1100 1111 0000 0000 0000
+        - 31-26: 100011 → that's cop3! Not cop2!
+        
+      Hmm, that's weird. Let me re-check.
+      
+      0x8CF000:
+      8 = 1000
+      C = 1100
+      F = 1111
+      0 = 0000
+      0 = 0000
+      0 = 0000
+      
+      So: 1000 1100 1111 0000 0000 0000
+      Bits 31-26: 100011 → cop3
+      
+      That doesn't match "cop2". Unless the disassembler is using a different convention.
+
+      Wait, maybe I'm confusing myself. Let me look at this more carefully.
+
+      MIPS R3000 coprocessor instruction encoding:
+      - Main opcode (bits 31-26): 
+        - 110000 = cop0
+        - 110001 = cop1
+        - 110010 = cop2
+        - 110011 = cop3
+      - Bits 25-21: coprocessor-specific (often "cs" = coprocessor select)
+      - Bits 20-16: source register
+      - Bits 15-11: destination register
+      - Bits 10-6: function (for cop0) or coprocessor-specific
+
+      Actually, I think for R3000:
+      - Bits 31-26: 110010 (cop2)
+      - Bits 25-21: 5-bit field (function type)
+      - Bits 20-16: 5-bit source
+      - Bits 15-11: 5-bit destination
+      - Bits 10-6: 5-bit field
+      - Bits 5-0: 6-bit function
+
+      Let me re-decode 0x8CF000:
+      1000 1100 1111 0000 0000 0000
+      31-26: 100011 → cop3??
+
+      Hmm, that's not right. Let me double-check my hex to binary conversion.
+      
+      0x8CF000:
+      8 = 1000
+      C = 1100
+      F = 1111
+      0 = 0000
+      0 = 0000
+      0 = 0000
+      
+      Full: 1000 1100 1111 0000 0000 0000
+      
+      Bits 31-26 (first 6 bits): 100011 → that's 0x23 = 35 → cop3
+
+      But the disassembler says "cop2". This is confusing.
+
+      Wait, maybe I should look at this differently. Perhaps the disassembler is just labeling all coprocessor instructions as "cop2" because they're all GTE instructions, and the actual encoding is different from what I think.
+
+      Actually, let me reconsider. In some MIPS implementations, the coprocessor instruction format is:
+      - Bits 31-29: 110 (coprocessor)
+      - Bits 28-26: coprocessor number (0=cop0, 1=cop1, 2=cop2, 3=cop3)
+      - Then coprocessor-specific fields
+
+      Wait no, that's not standard MIPS. Let me look at the standard:
+      
+      Standard MIPS I:
+      - Bits 31-26: opcode
+        - 110000 (0x30): coprocessor 0
+        - 110001 (0x31): coprocessor 1
+        - 110010 (0x32): coprocessor 2
+        - 110011 (0x33): coprocessor 3
+      - Bits 25-21: cs (coprocessor select)
+      - Bits 20-16: rs
+      - Bits 15-11: rt
+      - Bits 10-0: function (coprocessor specific)
+
+      So for cop2: bits 31-26 = 110010
+
+      0x8CF000:
+      Binary: 1000 1100 1111 0000 0000 0000
+      Bits 31-26: 100011 → 0x23 → cop3
+
+      This is definitely cop3 by standard encoding. But the disassembler says cop2. 
+
+      Hmm, wait. Let me reconsider. Maybe the disassembler is wrong, or maybe I'm misreading the hex value. Let me look at the pattern of all the cop2 instructions:
+
+      0x8CF000, 0x04F800, 0x8DF000, 0x05F800, 0x8EF000, 0x06F800
+
+      Let me look at the second group (5 hex digits):
+      0x04F800: 0000 0100 1111 1000 0000 0000
+      0x05F800: 0000 0101 1111 1000 0000 0000
+      0x06F800: 0000 0110 1111 1000 0000 0000
+
+      And the first group (6 hex digits):
+      0x8CF000: 1000 1100 1111 0000 0000 0000
+      0x8DF000: 1000 1101 1111 0000 0000 0000
+      0x8EF000: 1000 1110 1111 0000 0000 0000
+
+      Interesting pattern! The 5-digit ones all have 0x0?F800 pattern, and the 6-digit ones have 0x8?F000 pattern.
+
+      For the 6-digit ones:
+      0x8CF000: 1000 1100 1111 0000 0000 0000
+      0x8DF000: 1000 1101 1111 0000 0000 0000
+      0x8EF000: 1000 1110 1111 0000 0000 0000
+
+      Bits 31-26: 100011 (all three) → cop3 by standard encoding
+      Bits 25-21: 01111 = 15 (all three)
+      Bits 20-16: 00000 (all three)
+      Bits 15-11: 00000 (all three)
+      Bits 10-6: 00000 (all three)
+      Bits 5-0: 000000 (all three)
+
+      Wait, that can't be right because they're different instructions. Let me re-examine.
+
+      0x8CF000:
+      8 = 1000
+      C = 1100
+      F = 1111
+      0 = 0000
+      0 = 0000
+      0 = 0000
+
+      So the 32-bit value is: 1000 1100 1111 0000 0000 0000
+
+      0x8DF000:
+      8 = 1000
+      D = 1101
+      F = 1111
+      0 = 0000
+      0 = 0000
+      0 = 0000
+
+      So: 1000 1101 1111 0000 0000 0000
+
+      0x8EF000:
+      8 = 1000
+      E = 1110
+      F = 1111
+      0 = 0000
+      0 = 0000
+      0 = 0000
+
+      So: 1000 1110 1111 0000 0000 0000
+
+      OK so the difference is in bits 28-26:
+      0x8CF000: bit 28=1, bit 27=1, bit 26=0 → 110
+      0x8DF000: bit 28=1, bit 27=1, bit 26=1 → 111
+      0x8EF000: bit 28=1, bit 27=1, bit 26=1... wait
+
+      Let me be more careful with bit positions. In a 32-bit word:
+      Bit 31 is the MSB, bit 0 is the LSB.
+
+      0x8CF000 = 0b 1000 1100 1111 0000 0000 0000
+      Bit 31: 1
+      Bit 30: 0
+      Bit 29: 0
+      Bit 28: 0
+      Bit 27: 1
+      Bit 26: 1
+      Bit 25: 0
+      Bit 24: 0
+      Bit 23: 1
+      Bit 22: 1
+      Bit 21: 1
+      Bit 20: 1
+      Bit 19: 0
+      Bit 18: 0
+      Bit 17: 0
+      Bit 16: 0
+      ...all zeros...
+
+      So bits 31-26: 100011 → cop3 (0x23)
+      Bits 25-21: 00111 → 7
+      Bits 20-16: 10000 → 16
+      Bits 15-11: 00000 → 0
+      Bits 10-6: 00000 → 0
+      Bits 5-0: 000000 → 0
+
+      0x8DF000 = 0b 1000 1101 1111 0000 0000 0000
+      Bits 31-26: 100011 → cop3
+      Bits 25-21: 00111 → 7
+      Bits 20-16: 10000 → 16
+      Bits 15-11: 00000 → 0
+      Bits 10-6: 00000 → 0
+      Bits 5-0: 000000 → 0
+
+      Wait, that's the same as 0x8CF000? Let me recheck.
+
+      0x8CF000:
+      8 = 1000
+      C = 1100
+      F = 1111
+      0 = 0000
+      0 = 0000
+      0 = 0000
+      → 1000 1100 1111 0000 0000 0000
+
+      0x8DF000:
+      8 = 1000
+      D = 1101
+      F = 1111
+      0 = 0000
+      0 = 0000
+      0 = 0000
+      → 1000 1101 1111 0000 0000 0000
+
+      The difference is in the second hex digit: C (1100) vs D (1101).
+      C is bits 27-24: 1100
+      D is bits 27-24: 1101
+
+      So:
+      0x8CF000: bits 27-24 = 1100
+      0x8DF000: bits 27-24 = 1101
+      0x8EF000: bits 27-24 = 1110
+
+      Let me redo the bit breakdown:
+      0x8CF000: 1000 1100 1111 0000 0000 0000
+      Position: 31  30  29  28 | 27  26  25  24 | 23  22  21  20 | 19  18  17  16 | ...
+      
+      Bits 31-26: 100011 → 0x23 → cop3
+      Bits 25-21: 00111 → 7
+      Bits 20-16: 10000 → 16
+      Bits 15-11: 00000 → 0
+      Bits 10-6: 00000 → 0
+      Bits 5-0: 000000 → 0
+
+      0x8DF000: 1000 1101 1111 0000 0000 0000
+      Bits 31-26: 100011 → 0x23 → cop3
+      Bits 25-21: 00111 → 7
+      Bits 20-16: 10000 → 16
+      Bits 15-11: 00000 → 0
+      Bits 10-6: 00000 → 0
+      Bits 5-0: 000000 → 0
+
+      Wait, that's the same! Let me look more carefully.
+
+      0x8CF000 in binary:
+      8 = 1000
+      C = 1100
+      F = 1111
+      0 = 0000
+      0 = 0000
+      0 = 0000
+
+      Concatenated: 100011001111000000000000
+
+      0x8DF000 in binary:
+      8 = 1000
+      D = 1101
+      F = 1111
+      0 = 0000
+      0 = 0000
+      0 = 0000
+
+      Concatenated: 100011011111000000000000
+
+      OK so the difference is:
+      0x8CF000: 100011001111000000000000
+      0x8DF000: 100011011111000000000000
+
+      Bit 24 differs: 0 vs 1.
+
+      Let me redo:
+      0x8CF000: 1 0 0 0 1 1 0 0 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+      Bits:      31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0
+
+      Bits 31-26: 1 0 0 0 1 1 = 0x23 = 35 (cop3)
+      Bits 25-21: 0 0 1 1 1 = 0x07 = 7
+      Bits 20-16: 1 0 0 0 0 = 0x10 = 16
+      Bits 15-11: 0 0 0 0 0 = 0
+      Bits 10-6: 0 0 0 0 0 = 0
+      Bits 5-0: 0 0 0 0 0 0 = 0
+
+      0x8DF000: 1 0 0 0 1 1 0 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+      Bits 31-26: 1 0 0 0 1 1 = 0x23 = 35 (cop3)
+      Bits 25-21: 0 1 1 1 1 = 0x0F = 15
+      Bits 20-16: 1 0 0 0 0 = 0x10 = 16
+      Bits 15-11: 0 0 0 0 0 = 0
+      Bits 10-6: 0 0 0 0 0 = 0
+      Bits 5-0: 0 0 0 0 0 0 = 0
+
+      0x8EF000: 1 0 0 0 1 1 1 0 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+      Bits 31-26: 1 0 0 0 1 1 = 0x23 = 35 (cop3)
+      Bits 25-21: 1 0 1 1 1 = 0x17 = 23
+      Bits 20-16: 1 0 0 0 0 = 0x10 = 16
+      Bits 15-11: 0 0 0 0 0 = 0
+      Bits 10-6: 0 0 0 0 0 = 0
+      Bits 5-0: 0 0 0 0 0 0 = 0
+
+      Hmm, so all three are cop3 (bits 31-26 = 0x23) with the same bits 20-16 = 16, but different bits 25-21.
+
+      Now the 5-digit ones:
+      0x04F800: 0 0 0 0 0 1 0 0 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+      Bits 31-26: 0 0 0 0 0 1 = 0x01 = 1 (addi? No, that's a regular MIPS instruction)
+      
+      Wait, that can't be right. 0x04F800 as a MIPS instruction:
+      Bits 31-26: 000001 → that's the "addi" opcode!
+      
+      0x04F800: addi rt, rs, imm
+      Bits 25-21: 01001 = 9 (t1)
+      Bits 20-16: 11111 = 31 (zero)
+      Bits 15-0: 1000000000000000 = 0x8000 = -32768
+
+      So 0x04F800 would be: addi t1, zero, -32768 → t1 = -32768
+
+      But the disassembler says "cop2 0x4f800". That's very strange.
+
+      Wait, I think I might be misreading the disassembly. Let me look at the original text again:
+
+      ```
+      80035D08  cop2    0x8cf000
+      80035D14  cop2    0x4f800
+      80035D18  cop2    0x8df000
+      80035D24  cop2    0x5f800
+      80035D28  cop2    0x8ef000
+      80035D34  cop2    0x6f800
+      ```
+
+      Hmm, maybe the disassembler is showing the instruction in a non-standard way. Or maybe these are actually cop2 instructions and I'm wrong about the encoding.
+
+      Actually, wait. Let me reconsider. In the R3000, the coprocessor instruction space is:
+      - Bits 31-26: 110000 (cop0), 110001 (cop1), 110010 (cop2), 110011 (cop3)
+      
+      But wait, that's the MIPS I standard. Let me check if R3000 uses a different encoding.
+
+      Actually, I just realized I might be making an error. Let me re-examine:
+
+      0x8CF000:
+      In hex: 8 C F 0 0 0
+      In binary (32 bits): 1000 1100 1111 0000 0000 0000
+
+      Bits 31-26 (the main opcode field): 100011
+
+      In MIPS:
+      000000 = R-type
+      000001 = S-type (addi, etc.)
+      000010 = J-type
+      000011 = JAL
+      000100 = BEQ
+      000101 = BNE
+      000110 = BLEZ
+      000111 = BGTZ
+      001000 = HI
+      001001 = LO
+      001010 = DWI
+      001011 = DMHI
+      001100 = DMLO
+      001101 = DMTC0
+      001110 = DMTC1
+      001111 = DMTC2
+      010000 = DMTC3
+      010001 = DTC0
+      010010 = DTC1
+      010011 = DTC2
+      010100 = DTC3
+      010101 = COP0
+      010110 = COP1
+      010111 = COP2
+      011000 = COP3
+      ...
+
+      Wait, that doesn't look right either. Let me look at the actual MIPS opcode table:
+
+      Standard MIPS opcodes (6 bits, 31-26):
+      000000 (0x00): R-type
+      000001 (0x01): S-type (add, addi, etc.)
+      000010 (0x02): J
+      000011 (0x03): JAL
+      000100 (0x04): BEQ
+      000101 (0x05): BNE
+      000110 (0x06): BLEZ
+      000111 (0x07): BGTZ
+      001000 (0x08): ADDI
+      001001 (0x09): ADDIU
+      001010 (0x0A): SLTI
+      001011 (0x0B): SLTIU
+      001100 (0x0C): ANDI
+      001101 (0x0D): ORI
+      001110 (0x0E): XORI
+      001111 (0x0F): LUI
+      010000 (0x10): NOP (actually same as ADDIU)
+      010001 (0x11): ...
+      ...
+      100000 (0x20): LB
+      100001 (0x21): LH
+      100010 (0x22): LW
+      100011 (0x23): LBU
+      100100 (0x24): LHU
+      100101 (0x25): LW (same as 0x22)
+      100110 (0x26): ...
+      100111 (0x27): ...
+      101000 (0x28): SB
+      101001 (0x29): SH
+      101010 (0x2A): SW
+      101011 (0x2B): ...
+      ...
+      110000 (0x30): COP0
+      110001 (0x31): COP1
+      110010 (0x32): COP2
+      110011 (0x33): COP3
+      110100 (0x34): SYSCALL
+      110101 (0x35): BREAK
+      110110 (0x36): ...
+      110111 (0x37): ...
+      111000 (0x38): ...
+      111001 (0x39): ...
+      111010 (0x3A): ...
+      111011 (0x3B): ...
+      111100 (0x3C): ...
+      111101 (0x3D): ...
+      111110 (0x3E): ...
+      111111 (0x3F): ...
+
+      So COP2 is 110010 = 0x32.
+
+      Now let me re-decode 0x8CF000:
+      1000 1100 1111 0000 0000 0000
+      Bits 31-26: 100011 = 0x23 = LBU
+
+      That's LBU! Not a coprocessor instruction at all!
+
+      And 0x8DF000:
+      1000 1101 1111 0000 0000 0000
+      Bits 31-26: 100011 = 0x23 = LBU
+
+      And 0x8EF000:
+      1000 1110 1111 0000 0000 0000
+      Bits 31-26: 100011 = 0x23 = LBU
+
+      Wait, that's all LBU? That doesn't make sense either.
+
+      Let me re-examine. LBU format:
+      100011 rs rt offset
+      rs: bits 25-21
+      rt: bits 20-16
+      offset: bits 15-0
+
+      0x8CF000:
+      rs: 00111 = 7 (t3)
+      rt: 10000 = 16 (s0)
+      offset: 0000 0000 0000 0000 = 0
+      → LBU s0, 0(t3)
+
+      0x8DF000:
+      rs: 01111 = 15 (t7)
+      rt: 10000 = 16 (s0)
+      offset: 0000 0000 0000 0000 = 0
+      → LBU s0, 0(t7)
+
+      0x8EF000:
+      rs: 10111 = 23 (s3)
+      rt: 10000 = 16 (s0)
+      offset: 0000 0000 0000 0000 = 0
+      → LBU s0, 0(s3)
+
+      Hmm, but the disassembler labels them as "cop2". This is very confusing.
+
+      OK wait, I think the issue might be that the disassembler is using a non-standard or custom encoding for GTE instructions. In the PS1, the GTE is cop2, and the game might be using a specific encoding that the disassembler recognizes as "cop2" even though the standard MIPS opcode field doesn't match.
+
+      Actually, I just realized something. Let me re-read the disassembly more carefully:
+
+      ```
+      80035D08  cop2    0x8cf000
+      ```
+
+      Maybe the disassembler is showing the raw 32-bit value and just labeling it as "cop2" because it's in a context where GTE instructions are expected. Or maybe the disassembler has a bug.
+
+      Actually, you know what, I think the most likely explanation is that this is a Ghidra or similar disassembler that doesn't properly decode GTE instructions and just shows the raw value with a "cop2" label. The actual instruction encoding might be different from what I'm computing.
+
+      Let me try a different approach. In the PS1 GTE, the instruction format is:
+      - Bits 31-29: 110 (coprocessor)
+      - Bits 28-26: 000 (cop2 select)
+      - Bits 25-21: source register (IR or VR)
+      - Bits 20-16: destination register
+      - Bits 15-11: 00000 (flags)
+      - Bits 10-6: 00000 (flags)
+      - Bits 5-0: function code
+
+      Wait, but that would mean bits 31-26 = 110000, which is COP0, not COP2.
+
+      I'm getting confused. Let me just accept that the disassembler labels these as "cop2" (GTE) instructions and focus on the overall function logic. The GTE instructions are interleaved with the CPU instructions and likely perform some kind of transformation on the data being copied.
+
+      Actually, let me try yet another interpretation. What if the disassembler is showing the instruction in a compressed or alternate format?
+
+      You know what, I think the most productive approach is to:
+      1. Note that these are GTE (cop2) instructions
+      2. Focus on the CPU instruction flow
+      3. Note that the GTE instructions are interleaved and likely perform some geometric/transform operation
+
+      Let me focus on the CPU logic:
+
+      **Function 1 (0x80035CFC - 0x80035D64):**
+      - Reads 3 words from a0: *(a0+0), *(a0+4), *(a0+8)
+      - Copies them to a1: *(a1+0), *(a1+4), *(a1+8)
+      - Calls FUN_80035C9C (gets v0)
+      - Computes t8 = 18 - v0
+      - If t8 <= 0: return (just does jr ra)
+      - If t8 > 0: right-shifts all three values by t8 and stores them back to a1
+
+      The GTE instructions are interleaved but don't seem to affect the CPU register flow (they operate on GTE registers).
+
+      **Function 2 (0x80035D68 - 0x80035DB8):**
+      - Reads 2 words from a0: *(a0+0), *(a0+4)
+      - Copies them to a1: *(a1+0), *(a1+4)
+      - Uses t3 and t4 (which are NOT set in this function! They must be passed in or set by the caller)
+      - Computes: if t3 < t4, then t3 = 17 - t3, t4 = 17 - t4 (wait, let me re-read)
+      
+      Actually wait, let me re-read:
+      ```
+      80035D84  addiu   t5, zero, 0x11    ; t5 = 17
+      80035D88  nop
+      80035D8C  cop2    0xcf800
+      80035D90  nop
+      80035D94  slt     t6, t3, t4        ; t6 = (t3 < t4) ? 1 : 0
+      80035D98  bnez    t6, 0x80035da4     ; if t3 < t4, jump to 0x80035DA4
+      80035D9C  subu    t3, t5, t3         ; (delay slot) t3 = 17 - t3
+      80035DA0  subu    t3, t5, t4         ; t3 = 17 - t4  (overwrites t3!)
+      80035DA4  blez    t4, 0x80035dbc     ; if t4 <= 0, jump to 0x80035DBC
+      80035DA8  srav    t1, t1, t3         ; (delay slot) t1 = t1 >> t3
+      80035DAC  sw      t1, 0x0(a1)        ; *(a1+0) = t1
+      80035DB0  srav    t2, t2, t3         ; t2 = t2 >> t3
+      80035DB4  jr      ra                  ; return
+      80035DB8  sw      t2, 0x4(a1)        ; (delay slot) *(a1+4) = t2
+      ```
+
+      Wait, I need to be more careful with the delay slots here.
+
+      At 0x80035D98: `bnez t6, 0x80035da4`
+      - Delay slot (0x80035D9C): `subu t3, t5, t3` → t3 = 17 - t3 (ALWAYS executes)
+      - If t6 != 0 (t3 < t4): jump to 0x80035DA4
+      - If t6 == 0 (t3 >= t4): fall through to 0x80035DA0
+
+      At 0x80035DA0: `subu t3, t5, t4` → t3 = 17 - t4
+      (This only executes if t3 >= t4)
+
+      So after this block:
+      - If t3 < t4: t3 = 17 - t3 (from delay slot), t4 unchanged
+      - If t3 >= t4: t3 = 17 - t4 (from 0x80035DA0), t4 unchanged
+
+      Wait, that's interesting. In both cases, t3 gets a "complement" value (17 - original), but the source differs.
+
+      Actually wait, I need to re-read. The delay slot at 0x80035D9C is `subu t3, t5, t3` which sets t3 = 17 - t3. Then:
+      - If branch taken (t3 < t4): we go to 0x80035DA4 with t3 = 17 - t3_original
+      - If branch not taken (t3 >= t4): we execute 0x80035DA0 `subu t3, t5, t4` which sets t3 = 17 - t4
+
+      Hmm, but wait. In the "branch taken" case, t3 was already modified in the delay slot. So:
+      - Branch taken: t3 = 17 - t3_original, t4 = t4_original
+      - Branch not taken: t3 = 17 - t4_original (the delay slot's write to t3 is overwritten)
+
+      Then at 0x80035DA4: `blez t4, 0x80035dbc`
+      - Delay slot (0x80035DA8): `srav t1, t1, t3` → t1 = t1 >> t3 (ALWAYS executes)
+      - If t4 <= 0: jump to 0x80035DBC (just returns)
+      - If t4 > 0: fall through
+
+      At 0x80035DBC: `jr ra` with delay slot `sw t2, 0x4(a1)`
+
+      Wait, that's weird. If we jump to 0x80035DBC, we execute `jr ra` and the delay slot `sw t2, 0x4(a1)`. So even in the "t4 <= 0" case, we store t2 to *(a1+4)!
+
+      Let me re-read:
+      ```
+      80035DA4  blez    t4, 0x80035dbc     ; if t4 <= 0, jump to 0x80035DBC
+      80035DA8  srav    t1, t1, t3         ; (delay slot) t1 = t1 >> t3
+      80035DAC  sw      t1, 0x0(a1)        ; *(a1+0) = t1
+      80035DB0  srav    t2, t2, t3         ; t2 = t2 >> t3
+      80035DB4  jr      ra                  ; return
+      80035DB8  sw      t2, 0x4(a1)        ; (delay slot) *(a1+4) = t2
+      ```
+
+      And 0x80035DBC:
+      ```
+      80035DBC  (not shown explicitly, but it's the target of the branch)
+      ```
+
+      Wait, I don't see 0x80035DBC in the listing. Let me look again...
+
+      Oh wait, looking at the listing again:
+      ```
+      80035DA4  blez    t4, 0x80035dbc
+      80035DA8  srav    t1, t1, t3
+      80035DAC  sw      t1, 0x0(a1)
+      80035DB0  srav    t2, t2, t3
+      80035DB4  jr      ra
+      80035DB8  sw      t2, 0x4(a1)
+      ```
+
+      The branch target is 0x80035DBC, but I don't see that address in the listing. The function ends at 0x80035DB8. So 0x80035DBC must be in the next function or it's a return address that's handled by the caller.
+
+      Actually wait, looking at the project notes:
+      ```
+      notes/frida_port_research/roster/dead.txt:13: 80035CB8-80035CFC    68
+      notes/frida_port_research/roster/dead.txt:64: 80035CB8-80035CFC    68 first=11200003 branched-into from 80035CA0,80035CA8
+      ```
+
+      So the range 80035CB8-80035CFC is 68 bytes. And 80035CFC is the start of our function. The "first=11200003" suggests the first instruction at 80035CB8 is 0x11200003 which is `beq zero, zero, +12` (a branch to 80035CC4, which is 80035CB8 + 8 + 12*4 = 80035CB8 + 56 = 80035CF0... hmm that doesn't quite work).
+
+      Actually 0x11200003:
+      Bits 31-26: 000100 = BEQ
+      rs: 00000 = 0 (zero)
+      rt: 00000 = 0 (zero)
+      offset: 0000 0000 0000 0011 = 3
+      Target: PC + 4 + 3*4 = PC + 16 = 80035CB8 + 16 = 80035CC8
+
+      Hmm, that's a branch to 80035CC8.
+
+      Anyway, the key point is that our function at 80035CFC is marked as "dead" in the project notes, meaning it's not called from anywhere in the normal game flow (or at least not identified as such).
+
+      Now, back to the 0x80035DBC target. Since it's not in our function listing, it must be at the start of the next function. Let me assume it's a `jr ra` or similar return instruction.
+
+      Actually, wait. Let me re-read the listing. The listing shows:
+      ```
+      80035D68  lw      t1, 0x0(a0)
+      ...
+      80035DB8  sw      t2, 0x4(a1)
+      ```
+
+      And the branch at 0x80035DA4 goes to 0x80035DBC. Since the listing ends at 0x80035DB8, 0x80035DBC is the next instruction after the function. It's likely `jr ra` (return).
+
+      Actually, looking more carefully at the structure, I think the function might be:
+      - 0x80035CFC to 0x80035D64 (first part)
+      - 0x80035D68 to 0x80035DB8 (second part)
+
+      And 0x80035DBC would be the start of the next function.
+
+      Let me now think about what this function does overall:
+
+      **Part 1 (0x80035CFC):**
+      - Takes a pointer to a 3-word struct (a0) and a pointer to a 3-word output (a1)
+      - Copies the 3 words from a0 to a1
+      - Calls FUN_80035C9C to get some value (v0)
+      - If 18 - v0 > 0, right-shifts all three words by (18 - v0) and stores back to a1
+      - The GTE instructions are interleaved (possibly performing some geometric operation on the data)
+
+      **Part 2 (0x80035D68):**
+      - Takes a pointer to a 2-word struct (a0) and a pointer to a 2-word output (a1)
+      - Copies the 2 words from a0 to a1
+      - Uses t3 and t4 (which must be set by the caller or by the GTE)
+      - Computes a shift amount based on t3 and t4
+      - If the shift amount > 0, right-shifts both words and stores back to a1
+
+      The pattern suggests this is a function that:
+      1. Copies some geometric data (vertices? normals?)
+      2. Applies a normalization or scaling via right-shift
+      3. The GTE instructions might be performing the actual geometric computation
+
+      The constants 18 and 17 suggest fixed-point arithmetic with 18 or 17 fractional bits. This is common in PS1 GTE operations where coordinates are stored as 16.16 or similar fixed-point values.
+
+      Actually, thinking about it more:
+      - 18 - v0: if v0 represents some "precision" or "shift" value, then 18-v0 is the number of bits to shift
+      - The right-shift by (18 - v0) is essentially dividing by 2^(18-v0) = 18/2^v0
+      - This looks like converting from a higher-precision representation to a lower-precision one
+
+      The fact that the function is marked "dead" in the project notes suggests it might be a utility function that's not actively used in the game, or it's called from a path that wasn't identified.
+
+      Let me now write the C pseudocode:
+
+      ```c
+      // Function at 0x80035CFC
+      void FUN_80035CFC(int *src3, int *dst3) {
+          int x = src3[0];
+          int y = src3[1];
+          int z = src3[2];
+          
+          // GTE operation (cop2 0x8cf000)
+          
+          dst3[0] = x;
+          dst3[1] = y;
+          // GTE operations (cop2 0x4f800, 0x8df000)
+          // GTE operations (cop2 0x5f800, 0x8ef000)
+          dst3[2] = z;
+          
+          int precision = FUN_80035C9C();
+          // GTE operation (cop2 0x6f800)
+          
+          int shift = 18 - precision;
+          if (shift > 0) {
+              dst3[0] = x >> shift;
+              dst3[1] = y >> shift;
+              dst3[2] = z >> shift;
+          }
+          // else: dst3 already has the unshifted values
+      }
+      ```
+
+      Wait, but I need to be more careful. The GTE instructions might be modifying the values in the GTE registers, and the CPU instructions might be reading from GTE registers. But from the CPU instruction perspective, the values in t4, t5, t6 are only modified by the srav instructions.
+
+      Actually, looking more carefully, the GTE instructions don't seem to affect the CPU registers at all (they operate on GTE IR/VR/DR registers). So from the CPU's perspective, the function is:
+      1. Read 3 words from src
+      2. Write them to dst
+      3. Call FUN_80035C9C
+      4. If 18 - result > 0, right-shift all 3 and write back to dst
+      5. Return
+
+      The GTE instructions are "side effects" that happen in parallel (the GTE operates asynchronously).
+
+      For the second part:
+      ```c
+      // Function at 0x80035D68
+      void FUN_80035D68(int *src2, int *dst2) {
+          int a = src2[0];
+          int b = src2[1];
+          
+          // GTE operation (cop2 0x89f000)
+          
+          dst2[0] = a;
+          dst2[1] = b;
+          // GTE operations (cop2 0xbf800, 0x8af000)
+          
+          int t5 = 17;
+          // GTE operations (cop2 0xcf800)
+          
+          int shift;
+          if (t3 < t4) {  // t3, t4 must be set by GTE or caller
+              shift = 17 - t3;
+          } else {
+              shift = 17 - t4;
+          }
+          
+          if (t4 > 0) {
+              dst2[0] = a >> shift;
+              dst2[1] = b >> shift;
+          }
+          // else: dst2 already has the unshifted values (but t2 is still stored in delay slot!)
+      }
+      ```
+
+      Wait, I need to re-examine the second function's branch logic more carefully.
+
+      ```
+      80035D94  slt     t6, t3, t4        ; t6 = (t3 < t4) ? 1 : 0
+      80035D98  bnez    t6, 0x80035da4     ; if t3 < t4, jump to 0x80035DA4
+      80035D9C  subu    t3, t5, t3         ; (delay slot) t3 = 17 - t3
+      80035DA0  subu    t3, t5, t4         ; t3 = 17 - t4
+      80035DA4  blez    t4, 0x80035dbc     ; if t4 <= 0, jump to 0x80035DBC
+      80035DA8  srav    t1, t1, t3         ; (delay slot) t1 = t1 >> t3
+      80035DAC  sw      t1, 0x0(a1)        ; *(a1+0) = t1
+      80035DB0  srav    t2, t2, t3         ; t2 = t2 >> t3
+      80035DB4  jr      ra                  ; return
+      80035DB8  sw      t2, 0x4(a1)        ; (delay slot) *(a1+4) = t2
+      ```
+
+      Path 1: t3 < t4 (branch taken)
+      - t3 = 17 - t3 (delay slot)
+      - Jump to 0x80035DA4
+      - Check t4 <= 0?
+        - If yes: jump to 0x80035DBC (return, but delay slot stores t2 to a1+4)
+        - If no: t1 = t1 >> t3 (delay slot), store t1 to a1+0, t2 = t2 >> t3, return (delay slot stores t2 to a1+4)
+
+      Path 2: t3 >= t4 (branch not taken)
+      - t3 = 17 - t3 (delay slot, then overwritten)
+      - t3 = 17 - t4 (at 0x80035DA0)
+      - Continue to 0x80035DA4
+      - Check t4 <= 0?
+        - If yes: jump to 0x80035DBC (return, delay slot stores t2 to a1+4)
+        - If no: t1 = t1 >> t3 (delay slot), store t1 to a1+0, t2 = t2 >> t3, return (delay slot stores t2 to a1+4)
+
+      So in all cases, t2 is stored to a1+4 (either in the delay slot of jr ra, or in the delay slot of the jump to 0x80035DBC).
+
+      Wait, but in the "t4 <= 0" case, the srav in the delay slot still executes! So t1 = t1 >> t3 still happens, but it's not stored (we jump to 0x80035DBC which just returns). And t2 is stored to a1+4 in the delay slot.
+
+      Actually wait, let me re-examine. If t4 <= 0:
+      - 0x80035DA8: srav t1, t1, t3 (delay slot, executes)
+      - Jump to 0x80035DBC
+      - 0x80035DBC: (presumably jr ra)
+      - Delay slot of 0x80035DBC: ???
+
+      Hmm, but I don't know what's at 0x80035DBC. It's outside our function. Let me assume it's a simple return.
+
+      Actually, looking at the structure again, I think 0x80035DBC might be:
+      ```
+      80035DBC  jr      ra
+      80035DC0  nop
+      ```
+
+      In that case, the "t4 <= 0" path would:
+      - Execute srav t1, t1, t3 (wasted)
+      - Jump to 0x80035DBC
+      - Execute jr ra
+      - Execute nop (delay slot)
+
+      And t2 would NOT be stored to a1+4 in this path!
+
+      But wait, in the "t4 > 0" path:
+      - Execute srav t1, t1, t3 (delay slot)
+      - Store t1 to a1+0
+      - Execute srav t2, t2, t3
+      - Execute jr ra
+      - Execute sw t2, 0x4(a1) (delay slot)
+
+      So t2 is only stored to a1+4 in the "t4 > 0" path.
+
+      Hmm, but that means in the "t4 <= 0" path, a1+4 still has the original value (from the initial copy at 0x80035D78). That makes sense - if we don't shift, we keep the original.
+
+      OK wait, but I realize I need to reconsider. The initial copy is:
+      ```
+      80035D74  sw      t1, 0x0(a1)     ; a1[0] = src[0]
+      80035D78  sw      t2, 0x4(a1)     ; a1[1] = src[1]
+      ```
+
+      So a1 already has the unshifted values. If we don't shift (t4 <= 0), we just return with the unshifted values. If we do shift (t4 > 0), we overwrite a1 with the shifted values.
+
+      That makes sense!
+
+      Now let me also reconsider the first function's branch:
+      ```
+      80035D40  blez    t8, 0x80035d60  ; if t8 <= 0, jump to 0x80035D60
+      80035D44  srav    t4, t4, t8      ; (delay slot) t4 = t4 >> t8
+      80035D48  sw      t4, 0x0(t7)     ; a1[0] = t4
+      80035D4C  srav    t5, t5, t8      ; t5 = t5 >> t8
+      80035D50  sw      t5, 0x4(t7)     ; a1[1] = t5
+      80035D54  srav    t6, t6, t8      ; t6 = t6 >> t8
+      80035D58  jr      t3              ; return
+      80035D5C  sw      t6, 0x8(t7)     ; (delay slot) a1[2] = t6
+      80035D60  jr      t3              ; return
+      80035D64  nop                     ; (delay slot)
+      ```
+
+      If t8 <= 0 (i.e., 18 - v0 <= 0, i.e., v0 >= 18):
+      - srav t4, t4, t8 executes (delay slot) - but t8 <= 0, so this is a shift by 0 or negative (which in MIPS, srav with negative shift is undefined behavior, but typically treated as shift by 0)
+      - Jump to 0x80035D60: jr t3 (return)
+      - a1 already has the unshifted values from the initial copy
+
+      If t8 > 0 (i.e., v0 < 18):
+      - srav t4, t4, t8 (delay slot)
+      - Store t4 to a1[0]
+      - srav t5, t5, t8
+      - Store t5 to a1[1]
+      - srav t6, t6, t8
+      - Return (delay slot: store t6 to a1[2])
+
+      OK, I think I have a good understanding now. Let me also note that the GTE instructions are interleaved and likely perform some geometric transformation. The fact that they're placed between the load and store operations suggests they might be:
+      - Loading the source values into GTE registers
+      - Performing a transformation (rotation, scaling, etc.)
+      - The CPU then reads back the transformed values
+
+      But from the CPU instruction perspective, the values in t4, t5, t6 (or t1, t2) are only modified by the srav instructions. The GTE operates on its own register file.
+
+      Actually, wait. I need to reconsider. In the PS1, the GTE can read from and write to CPU memory. The cop2 instructions might be:
+      1. Loading the vertex data into GTE registers
+      2. Performing a matrix multiply or transformation
+      3. Storing the result back
+
+      But the CPU instructions are also loading and storing the same data. This is a bit unusual. Maybe the GTE instructions are for a different purpose (like setting up the GTE state for subsequent drawing commands), and the CPU instructions are doing the actual data processing.
+
+      Or maybe the GTE instructions are "pipelined" - they start executing and complete later, while the CPU continues with its own operations. The CPU operations (load, copy, shift, store) are the "real" computation, and the GTE instructions are just setting up the geometry pipeline.
+
+      Given that this function is marked "dead" in the project notes, it might be a utility that was used during development or for a specific feature that's not in the final game.
+
+      Let me now write the final C pseudocode and analysis.
+
+      Actually, one more thing to check: the call to FUN_80035C9C. Let me see what arguments it takes. Looking at the code:
+      ```
+      80035D30  jal     0x80035c9c
+      80035D34  cop2    0x6f800         ; (delay slot)
+      ```
+
+      The arguments to FUN_80035C9C would be in a0, a1, a2, a3. But at this point:
+      - a0 = original a0 (pointer to 3-word struct)
+      - a1 = original a1 (pointer to 3-word output)
+      - a2, a3 = unknown (not set in this function)
+
+      So FUN_80035C9C is called with a0 and a1 as arguments (and possibly a2, a3 from the caller). It returns a value in v0 which is used as the "precision" or "shift amount".
+
+      Given the context (18 - v0 is the shift amount), v0 likely represents some kind of precision level or bit count. If v0 = 18, no shift is needed. If v0 < 18, we shift right by (18 - v0) bits.
+
+      This pattern (shifting by 18 - precision) is common in fixed-point arithmetic where:
+      - The data is stored with 18 fractional bits
+      - The precision parameter tells how many fractional bits are actually used
+      - The shift normalizes the value
+
+      Or alternatively, it could be:
+      - The data is in a high-precision format
+      - v0 is the target precision
+      - The shift converts to the target precision
+
+      Let me finalize my analysis.
+
+      Actually, I want to reconsider the GTE instructions. Let me look at them in context:
+
+      Part 1:
+      ```
+      lw      t4, 0x0(a0)      ; load x
+      lw      t5, 0x4(a0)      ; load y
+      lw      t6, 0x8(a0)      ; load z
+      cop2    0x8cf000         ; GTE op 1
+      move    t7, a1          ; save dest pointer
+      move    t3, ra          ; save return address
+      cop2    0x4f800         ; GTE op 2
+      cop2    0x8df000        ; GTE op 3
+      sw      t4, 0x0(t7)     ; store x
+      sw      t5, 0x4(t7)     ; store y
+      cop2    0x5f800         ; GTE op 4
+      cop2    0x8ef000        ; GTE op 5
+      sw      t6, 0x8(t7)     ; store z
+      jal     0x80035c9c      ; call precision function
+      cop2    0x6f800         ; GTE op 6 (delay slot)
+      ```
+
+      The GTE ops are interleaved with the CPU ops. This is typical of PS1 code where the GTE and CPU operate in parallel. The GTE ops might be:
+      - Setting up the GTE for a subsequent drawing command
+      - Performing a parallel computation that will be used later
+      - Or they might be "dummy" ops to keep the GTE busy while the CPU does its work
+
+      Given that the function is "dead" (not called), the GTE ops might be irrelevant to the function's purpose.
+
+      Let me write my final answer now.
+
+      One more thought: the two parts of this function (0x80035CFC and 0x80035D68) might actually be two separate functions that happen to be adjacent in memory. The first one handles 3-word data, and the second handles 2-word data. They share a similar pattern (copy, compute shift, shift, store) but with different parameters.
+
+      Actually, looking at the project notes again:
+      ```
+      80035CB8-80035CFC    68
+      ```
+
+      This says the range 80035CB8 to 80035CFC is 68 bytes. 0x80035CFC - 0x80035CB8 = 0x44 = 68. So the function at 80035CB8 is 68 bytes long and ends at 80035CFC (exclusive). Our function starts at 80035CFC.
+
+      And:
+      ```
+      80035CB8-80035CFC    68 first=11200003 branched-into from 80035CA0,80035CA8
+      ```
+
+      This confirms that 80035CFC is the start of a new function (the previous one ends there).
+
+      Now, is 0x80035D68 a separate function or part of the same one? Looking at the code:
+      - 0x80035D60: jr t3 (return)
+      - 0x80035D64: nop (delay slot)
+      - 0x80035D68: lw t1, 0x0(a0) (start of new code)
+
+      The `jr t3` at 0x80035D60 is a return, so 0x80035D68 is likely the start of a new function. But it could also be a fall-through target if the branch at 0x80035D40 is not taken... wait, no. If the branch is not taken, we fall through to 0x80035D44, not 0x80035D68.
+
+      Actually, let me re-examine. The branch at 0x80035D40 goes to 0x80035D60. If not taken, we fall through to 0x80035D44. So 0x80035D68 is NOT a fall-through target. It must be a separate function.
+
+      But wait, the disassembly shows it as part of the same listing. Maybe the disassembler just showed the next function for context. Or maybe it IS part of the same function, called from somewhere else.
+
+      Given the "dead" status and the structure, I'll treat them as two separate functions:
+      1. FUN_80035CFC: 3-word copy with conditional shift
+      2. FUN_80035D68: 2-word copy with conditional shift
+
+      Actually, re-reading the prompt: "Below is one complete function starting at 0x80035CFC". So the user considers this as one function. But the code clearly has two separate entry points (0x80035CFC and 0x80035D68). The second part at 0x80035D68 is likely a separate function that the disassembler included for context, or it's a "tail" that's jumped to from elsewhere.
+
+      I'll present both parts but note that they're likely separate functions.
+
+      Let me finalize my answer.

@@ -1,0 +1,604 @@
+Let me carefully analyze this MIPS R3000A function starting at 0x80035760.
+
+First, let me trace through the instructions carefully, respecting branch delay slots.
+
+**Function prologue:**
+```
+80035760  addiu   sp, sp, -0x40        # allocate 0x40 bytes of stack
+80035764  sw      s1, 0x24(sp)        # save s1
+80035768  move    s1, a0              # s1 = arg0 (channel number?)
+8003576C  sw      s0, 0x20(sp)        # save s0
+80035770  move    s0, a1              # s0 = arg1 (some flag?)
+80035774  slti    v0, s1, 0x20        # v0 = (s1 < 0x20) ? 1 : 0
+80035778  sw      ra, 0x3c(sp)        # save ra
+8003577C  sw      s6, 0x38(sp)        # save s6
+80035780  sw      s5, 0x34(sp)        # save s5
+80035784  sw      s4, 0x30(sp)        # save s4
+80035788  sw      s3, 0x2c(sp)        # save s3
+8003578C  beqz    v0, 0x800357a8      # if s1 >= 0x20, jump to 0x800357a8
+80035790  sw      s2, 0x28(sp)        # DELAY SLOT: save s2
+80035794  lui     v0, 0x8009          # v0 = 0x80090000
+80035798  lh      a0, -0x5cb0(v0)     # a0 = *(short*)(0x8008A350)  [0x80090000 - 0x5CB0 = 0x8008A350]
+8003579C  addiu   v1, zero, -1        # v1 = -1 (0xFFFFFFFF)
+800357A0  beq     a0, v1, 0x800357b0  # if a0 == -1, jump to 0x800357b0
+800357A4  move    s6, v0              # DELAY SLOT: s6 = 0x80090000
+800357A8  j       0x800358a0          # jump to epilogue (0x800358a0)
+800357AC  addiu   v0, zero, -1        # DELAY SLOT: v0 = -1 (return value)
+```
+
+Wait, let me re-check the branch delay slot logic.
+
+At 0x8003578C: `beqz v0, 0x800357a8`
+- The delay slot instruction is 0x80035790: `sw s2, 0x28(sp)`
+- If v0 == 0 (s1 >= 0x20), jump to 0x800357A8
+- If v0 != 0 (s1 < 0x20), fall through to 0x80035794
+
+Wait, `slti v0, s1, 0x20` sets v0 = 1 if s1 < 0x20 (signed comparison), else v0 = 0.
+
+So `beqz v0, 0x800357a8` means: if s1 >= 0x20, jump to 0x800357A8.
+
+If s1 >= 0x20:
+- Delay slot: `sw s2, 0x28(sp)` executes
+- Jump to 0x800357A8: `j 0x800358a0`
+- Delay slot: `addiu v0, zero, -1` → v0 = -1
+- Then at 0x800358A0: epilogue, return -1
+
+If s1 < 0x20:
+- Delay slot: `sw s2, 0x28(sp)` executes
+- Fall through to 0x80035794
+
+At 0x80035794: `lui v0, 0x8009` → v0 = 0x80090000
+At 0x80035798: `lh a0, -0x5cb0(v0)` → a0 = *(short*)(0x8008A350)
+
+Let me verify: 0x80090000 - 0x5CB0 = 0x8008A350. Yes, that's confirmed by the comment.
+
+At 0x8003579C: `addiu v1, zero, -1` → v1 = 0xFFFFFFFF
+At 0x800357A0: `beq a0, v1, 0x800357b0` → if a0 == -1 (as 16-bit value loaded sign-extended), jump to 0x800357B0
+
+Wait, `lh` loads a halfword and sign-extends it to 32 bits. So if the halfword at 0x8008A350 is 0xFFFF, then a0 = 0xFFFFFFFF = -1.
+
+If a0 == -1:
+- Delay slot: `move s6, v0` → s6 = 0x80090000
+- Jump to 0x800357B0
+
+If a0 != -1:
+- Delay slot: `move s6, v0` → s6 = 0x80090000
+- Fall through to 0x800357A8: `j 0x800358a0`
+- Delay slot: `addiu v0, zero, -1` → v0 = -1
+- Return -1
+
+So the logic is:
+- If s1 >= 0x20: return -1
+- If s1 < 0x20 AND *(short*)0x8008A350 == -1: continue to main body
+- If s1 < 0x20 AND *(short*)0x8008A350 != -1: return -1
+
+This looks like a channel check. 0x8008A350 holds the current XA file/channel assignment, and -1 means "not set" or "ready to accept a new assignment".
+
+**Main body (starting at 0x800357B0):**
+
+```
+800357B0  addiu   a0, zero, 0xb       # a0 = 0x0B (Mute)
+800357B4  move    a1, zero            # a1 = NULL
+800357B8  jal     0x80043f5c          # call CdControl(0x0B, NULL, ...)
+800357BC  move    a2, zero            # DELAY SLOT: a2 = NULL
+800357C0  addiu   a0, zero, 0xd       # a0 = 0x0D (Setfilter)
+800357C4  addiu   a1, sp, 0x10        # a1 = &stack[0x10] (CdlFILTER struct)
+800357C8  move    a2, zero            # a2 = NULL
+800357CC  addiu   v0, zero, 1         # v0 = 1
+800357D0  andi    v1, s1, 7           # v1 = s1 & 7 (channel number, 0-7)
+800357D4  sb      v0, 0x10(sp)        # stack[0x10] = 1 (file = 1)
+800357D8  lui     v0, 0x8009          # v0 = 0x80090000
+800357DC  sb      v1, 0x11(sp)        # stack[0x11] = s1 & 7 (channel)
+800357E0  jal     0x800441cc          # call CdControlF(0x0D, &filter, NULL)
+800357E4  sb      v1, -0x5ca3(v0)     # DELAY SLOT: *(char*)0x8008A35D = v1 (channel)
+```
+
+Wait, let me check: 0x80090000 - 0x5CA3 = 0x8008A35D. Yes, confirmed.
+
+So the CdlFILTER struct at sp+0x10 is:
+- byte 0 (sp+0x10): file = 1
+- byte 1 (sp+0x11): channel = s1 & 7
+- bytes 2-3: padding (not explicitly set, but the stack was just allocated)
+
+Then:
+```
+800357E8  addiu   a0, zero, 0xe       # a0 = 0x0E (Setmode)
+800357EC  addiu   a1, sp, 0x18        # a1 = &stack[0x18]
+800357F0  move    a2, zero            # a2 = NULL
+800357F4  addiu   v0, zero, 0xc8      # v0 = 0xC8
+800357F8  jal     0x800441cc          # call CdControlF(0x0E, &stack[0x18], NULL)
+800357FC  sb      v0, 0x18(sp)        # DELAY SLOT: stack[0x18] = 0xC8
+```
+
+Wait, 0xC8 = 1100 1000 in binary. Let me check the Setmode bits:
+- 0x80: Double speed
+- 0x40: XA-ADPCM real-time audio playback
+- 0x20: Whole 2340-byte sectors
+- 0x08: XA filter on
+- 0x04: Report interrupts while playing CD audio
+- 0x02: Auto-pause at end of track
+- 0x01: CD-DA audio on
+
+0xC8 = 0x80 | 0x40 | 0x08 = Double speed | XA-ADPCM real-time | XA filter on
+
+So this sets up XA streaming with double speed and the filter enabled.
+
+Now:
+```
+80035800  andi    s3, s0, 1           # s3 = s0 & 1 (bit 0 of arg1)
+80035804  lui     s5, 0x8009          # s5 = 0x80090000
+80035808  lui     s4, 0x8009          # s4 = 0x80090000
+8003580C  addiu   s2, s4, -0x5cc8     # s2 = 0x8008A338
+```
+
+0x80090000 - 0x5CC8 = 0x8008A338. Confirmed.
+
+Now the loop:
+```
+80035810  bgez    s1, 0x8003581c      # if s1 >= 0, jump to 0x8003581C
+80035814  move    v0, s1              # DELAY SLOT: v0 = s1
+80035818  addiu   v0, s1, 7           # (not reached if s1 >= 0)
+8003581C  addiu   a0, zero, 0x1b      # a0 = 0x1B (ReadS)
+80035820  sra     v0, v0, 3          # v0 = v0 >> 3 (arithmetic shift)
+80035824  sll     s0, v0, 2          # s0 = v0 << 2 (multiply by 4)
+80035828  addu    a1, s0, s2         # a1 = s2 + s0 = 0x8008A338 + (s1/8)*4
+8003582C  jal     0x800441cc         # call CdControlF(0x1B, &buffer, NULL)
+80035830  move    a2, zero            # DELAY SLOT: a2 = NULL
+80035834  beqz    v0, 0x80035810     # if v0 == 0, loop back to 0x80035810
+80035838  addiu   a0, zero, 0xc      # (delay slot for next instruction, but wait...)
+```
+
+Wait, let me re-examine the loop more carefully.
+
+At 0x80035810: `bgez s1, 0x8003581c`
+- Delay slot: `move v0, s1`
+- If s1 >= 0: jump to 0x8003581C
+
+At 0x80035814: `move v0, s1` (this is the delay slot of bgez, always executes)
+At 0x80035818: `addiu v0, s1, 7` (this executes only if s1 < 0)
+At 0x8003581C: `addiu a0, zero, 0x1b`
+At 0x80035820: `sra v0, v0, 3`
+
+So the logic is:
+- If s1 >= 0: v0 = s1 (from delay slot), then v0 = s1 >> 3 (arithmetic)
+- If s1 < 0: v0 = s1 (from delay slot), then v0 = s1 + 7, then v0 = (s1+7) >> 3 (arithmetic)
+
+This is the standard compiler idiom for signed division by 8 (rounding toward zero):
+- For positive s1: s1 / 8 = s1 >> 3
+- For negative s1: (s1 + 7) / 8 = (s1 + 7) >> 3 (arithmetic shift)
+
+This gives floor division rounding toward zero.
+
+Then:
+- s0 = v0 * 4 (sll v0, 2)
+- a1 = 0x8008A338 + s0 (pointer to buffer in an array)
+
+The loop:
+```
+8003582C  jal     0x800441cc         # CdControlF(0x1B, &buffer[s1/8], NULL)
+80035830  move    a2, zero            # delay slot
+80035834  beqz    v0, 0x80035810     # if v0 == 0 (success?), loop
+80035838  addiu   a0, zero, 0xc      # delay slot for next: a0 = 0x0C (Demute)
+```
+
+Wait, CdControlF returns 1 on success, 0 on failure. But the loop continues while v0 == 0. That seems backwards...
+
+Actually wait, let me re-read the SDK: "int CdControl(u_char com, u_char *param, u_char *result) returns 1 on success and 0 on failure, so games retry in a loop."
+
+But here the loop is `beqz v0, 0x80035810` - loop while v0 == 0. If CdControlF returns 0 on failure, this would be an infinite loop on failure...
+
+Hmm, but wait. Let me reconsider. Maybe CdControlF (the non-blocking version) has different return semantics. Or maybe the game uses a different convention.
+
+Actually, looking more carefully: the loop at 0x80035834 checks `beqz v0, 0x80035810`. If v0 == 0, it loops back. If v0 != 0, it falls through.
+
+If CdControlF returns 1 on success and 0 on failure, then:
+- v0 == 0 (failure) → loop back (retry)
+- v0 != 0 (success) → fall through
+
+That makes sense! It's a retry loop: keep calling ReadS until it succeeds.
+
+Wait, but that's an infinite loop if it never succeeds. In practice, the CD drive will eventually be ready.
+
+Actually, I need to reconsider. Let me look at this more carefully.
+
+The loop is:
+```
+80035810  bgez    s1, 0x8003581c      # compute v0 = s1/8
+80035814  move    v0, s1              # delay slot
+80035818  addiu   v0, s1, 7           # (only if s1 < 0)
+8003581C  addiu   a0, zero, 0x1b      # a0 = 0x1B
+80035820  sra     v0, v0, 3          # v0 = v0 / 8
+80035824  sll     s0, v0, 2          # s0 = v0 * 4
+80035828  addu    a1, s0, s2         # a1 = 0x8008A338 + s0
+8003582C  jal     0x800441cc         # CdControlF(0x1B, a1, a2)
+80035830  move    a2, zero            # delay slot: a2 = NULL
+80035834  beqz    v0, 0x80035810     # if v0 == 0, retry
+80035838  addiu   a0, zero, 0xc      # delay slot: a0 = 0x0C
+```
+
+Wait, but the retry goes back to 0x80035810, which re-computes v0 = s1/8. That's a bit odd for a retry loop - it recomputes the buffer pointer each time. But since s1 doesn't change, it's the same pointer.
+
+Actually, I realize the issue. The `beqz v0` at 0x80035834 checks the return value of CdControlF. If it returns 0 (failure), loop. If it returns non-zero (success), continue.
+
+But wait - there's a subtlety. The `bgez` at 0x80035810 is part of the division idiom, not a loop condition. The actual loop condition is the `beqz` at 0x80035834.
+
+So the loop structure is:
+```
+loop_start:
+    v0 = s1 / 8  (with rounding toward zero)
+    a0 = 0x1B
+    s0 = (s1/8) * 4
+    a1 = 0x8008A338 + s0
+    a2 = NULL
+    v0 = CdControlF(0x1B, a1, a2)
+    if (v0 == 0) goto loop_start
+    // fall through on success
+```
+
+This is a busy-wait retry loop for ReadS.
+
+After the loop (v0 != 0, success):
+```
+80035838  addiu   a0, zero, 0xc      # a0 = 0x0C (Demute) [delay slot of beqz]
+8003583C  move    a1, zero            # a1 = NULL
+80035840  jal     0x80043f5c          # CdControl(0x0C, NULL, NULL)
+80035844  move    a2, zero            # delay slot: a2 = NULL
+```
+
+Then:
+```
+80035848  lui     v0, 0x8009          # v0 = 0x80090000
+8003584C  addiu   a2, s4, -0x5cc8     # a2 = 0x8008A338
+80035850  sh      s1, -0x5cb0(s6)     # *(short*)0x8008A350 = s1 (store channel)
+80035854  sh      s3, -0x5cb8(v0)     # *(short*)0x8008A348 = s3 (store flag)
+```
+
+Wait, 0x80090000 - 0x5CB8 = 0x8008A348. Confirmed.
+
+And 0x80090000 - 0x5CB0 = 0x8008A350. Confirmed.
+
+So:
+- *(short*)0x8008A350 = s1 (the channel number)
+- *(short*)0x8008A348 = s3 (bit 0 of arg1)
+
+Then:
+```
+80035858  move    v0, s0              # v0 = s0 = (s1/8) * 4
+8003585C  addu    a1, a2, v0          # a1 = 0x8008A338 + (s1/8)*4
+80035860  move    v0, a1              # v0 = a1
+80035864  lbu     v1, 1(v0)           # v1 = *(unsigned char*)(a1 + 1)
+80035868  lbu     a0, 2(a1)           # a0 = *(unsigned char*)(a1 + 2)
+8003586C  sll     v1, v1, 8           # v1 = v1 << 8
+80035870  addu    a1, a0, v1          # a1 = a0 + (v1 << 8) = *(a1+2) + (*(a1+1) << 8)
+80035874  sw      a1, -0x5ca8(s5)     # *(int*)0x8008A358 = a1
+```
+
+So it's reading a 16-bit little-endian value from bytes 1-2 of the buffer at 0x8008A338 + (s1/8)*4, and storing it as a 32-bit integer at 0x8008A358.
+
+Then:
+```
+80035878  addu    v0, s0, a2          # v0 = (s1/8)*4 + 0x8008A338
+8003587C  lbu     a0, (v0)            # a0 = *(unsigned char*)(0x8008A338 + (s1/8)*4)
+80035880  move    v0, zero            # v0 = 0
+80035884  lui     v1, 0x8009          # v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)   # *(int*)0x8008A354 = 0
+```
+
+0x80090000 - 0x5CAC = 0x8008A354. Confirmed.
+
+```
+8003588C  lui     v1, 0x8009          # v1 = 0x80090000
+80035890  sll     a0, a0, 0x10        # a0 = *(byte) << 16
+80035894  addu    a0, a1, a0          # a0 = a1 + (*(byte) << 16)
+80035898  sw      a0, -0x5ca8(s5)     # *(int*)0x8008A358 = a0 (overwrite!)
+8003589C  sw      a0, -0x5cb4(v1)     # *(int*)0x8008A34C = a0
+```
+
+0x80090000 - 0x5CA8 = 0x8008A358. Confirmed.
+0x80090000 - 0x5CB4 = 0x8008A34C. Confirmed.
+
+So the final value stored at 0x8008A358 and 0x8008A34C is:
+- byte 0 of buffer (low byte) << 16 | bytes 1-2 of buffer (as 16-bit LE)
+
+This looks like it's extracting fields from the XA sector header. In XA format, the sector header contains:
+- Byte 0: subheader type (0x00 = audio, 0x10 = digital data)
+- Bytes 1-2: length of subheader data (in 16-bit LE)
+- Bytes 3-4: subheader type specific data
+
+Actually, for XA audio sectors, the header is:
+- Byte 0: 0x00 (audio data)
+- Bytes 1-2: number of samples (in 16-bit LE)
+- Byte 3: reserved
+
+So the function is reading the sample count from the XA sector header and storing it.
+
+The value at 0x8008A358 = (sample_count) | (byte0 << 16). This is a 24-bit value where the high byte is the subheader type and the low 16 bits are the sample count.
+
+Actually wait, let me re-read. The buffer is at 0x8008A338 + (s1/8)*4. Each channel gets 4 bytes of buffer space. The XA sector is 2340 bytes (with 0x20 setmode bit) or 2048 bytes. But the buffer here is only 4 bytes per channel...
+
+Hmm, actually looking at this more carefully, the ReadS command reads a sector. The buffer pointer is 0x8008A338 + (channel/8)*4. But wait, s1 is the channel number (0-31 based on the < 0x20 check). And s1 & 7 gives the XA channel (0-7).
+
+Actually, I think the 4-byte buffer per channel is just for reading the XA header. The ReadS command with the filter set will deliver only the audio data for the specified channel, and the first 4 bytes of each sector contain the XA subheader.
+
+Let me reconsider the buffer layout:
+- 0x8008A338: base of buffer array
+- Each entry is 4 bytes
+- Index = s1 / 8 (integer division)
+
+Wait, but s1 can be 0-31 (since we checked s1 < 0x20 = 32). And s1/8 gives 0-3. So there are 4 buffer slots of 4 bytes each, occupying 0x8008A338 to 0x8008A347.
+
+Actually, I think the buffer is for reading the XA sector header. The ReadS command reads one sector, and the first few bytes are the XA subheader. The game only needs the first 4 bytes (the header) to know the sample count.
+
+Now let me look at the return value. At the end:
+```
+80035858  move    v0, s0              # v0 = s0
+```
+
+But then v0 gets overwritten multiple times. Let me trace v0 to the end:
+
+After 0x80035858: v0 = s0
+After 0x80035878: v0 = s0 + a2 (address)
+After 0x80035880: v0 = 0
+After 0x80035884: v1 = 0x80090000 (v0 unchanged, still 0)
+After 0x80035888: v0 unchanged (0)
+After 0x8003588C: v1 = 0x80090000
+After 0x80035890: a0 = a0 << 16
+After 0x80035894: a0 = a1 + a0
+After 0x80035898: sw (no register change)
+After 0x8003589C: sw (no register change)
+
+Then epilogue at 0x800358A0:
+```
+800358A0  lw      ra, 0x3c(sp)
+800358A4  lw      s6, 0x38(sp)
+800358A8  lw      s5, 0x34(sp)
+800358AC  lw      s4, 0x30(sp)
+800358B0  lw      s3, 0x2c(sp)
+800358B4  lw      s2, 0x28(sp)
+800358B8  lw      s1, 0x24(sp)
+800358BC  lw      s0, 0x20(sp)
+800358C0  jr      ra
+800358C4  addiu   sp, sp, 0x40       # delay slot
+```
+
+So v0 at the point of `jr ra` is 0 (set at 0x80035880). The function returns 0 on success.
+
+Wait, but in the early exit path (s1 >= 0x20 or channel not -1), v0 = -1.
+
+So:
+- Returns -1 on failure (invalid channel, or channel already in use)
+- Returns 0 on success
+
+Let me now identify the SDK functions:
+- 0x80043F5C: This is called with (a0, a1, a2) where a2 is set in the delay slot. Looking at the calls:
+  - 0x800357B8: CdControl(0x0B, NULL, NULL) - Mute
+  - 0x80035840: CdControl(0x0C, NULL, NULL) - Demute
+  
+  This is `CdControl` (blocking).
+
+- 0x800441CC: Called with (a0, a1, a2):
+  - 0x800357E0: CdControlF(0x0D, &filter, NULL) - Setfilter
+  - 0x800357F8: CdControlF(0x0E, &mode, NULL) - Setmode
+  - 0x8003582C: CdControlF(0x1B, &buffer, NULL) - ReadS
+  
+  This is `CdControlF` (non-blocking/fire-and-forget).
+
+Wait, actually let me reconsider. The SDK reference says:
+- CdControl: waits for completion
+- CdControlB: waits for completion (same as CdControl?)
+- CdControlF: doesn't wait
+
+Looking at the calls:
+- 0x80043F5C is called for Mute (0x0B) and Demute (0x0C) - these are simple commands that should complete quickly
+- 0x800441CC is called for Setfilter (0x0D), Setmode (0x0E), and ReadS (0x1B) - these are also simple commands
+
+Actually, the distinction might be:
+- 0x80043F5C = CdControl (blocking, waits for result)
+- 0x800441CC = CdControlF (non-blocking, fire and forget)
+
+The ReadS in a retry loop with CdControlF makes sense - it's a non-blocking read that you poll.
+
+Actually wait, if CdControlF is non-blocking (doesn't wait), then the retry loop checking v0 == 0 doesn't make sense as a "wait for data" loop. Unless CdControlF still returns a status code indicating whether the command was accepted.
+
+Let me reconsider. Maybe:
+- 0x80043F5C = CdControl (blocking)
+- 0x800441CC = CdControlB (also blocking, but different internal implementation)
+
+Or maybe the distinction is just which SDK variant is linked. In any case, the behavior is clear from the code.
+
+Actually, re-reading the SDK reference: "PsyQ also has CdControlB (waits for completion) and CdControlF (doesn't wait). Same arguments."
+
+So:
+- 0x80043F5C: Could be CdControl or CdControlB (both wait)
+- 0x800441CC: Could be CdControlF (doesn't wait)
+
+But the retry loop with ReadS suggests it's waiting for something. If CdControlF doesn't wait, then the return value might indicate whether the command was queued successfully, and the loop retries until the drive is ready to accept the command.
+
+Hmm, actually I think I'm overcomplicating this. Let me just note both as SDK CD control functions and focus on the command codes.
+
+Now for the command codes:
+- 0x0B = Mute (confirmed from SDK reference)
+- 0x0C = Demute (confirmed from SDK reference)
+- 0x0D = Setfilter (confirmed from SDK reference)
+- 0x0E = Setmode (confirmed from SDK reference)
+- 0x1B = ReadS (confirmed from SDK reference)
+
+And 0xC8 = Setmode value:
+- 0x80: Double speed
+- 0x40: XA-ADPCM real-time audio playback
+- 0x08: XA filter on
+
+Now let me think about what this function does overall:
+
+1. Takes a channel number (0-31) and a flag
+2. Checks if the channel is valid (< 32) and if the XA state is "ready" (0x8008A350 == -1)
+3. Mutes CD audio
+4. Sets the XA filter to file 1, channel (s1 & 7)
+5. Sets mode to 0xC8 (double speed, XA real-time, filter on)
+6. Reads a sector with ReadS (retry loop)
+7. Demutes CD audio
+8. Stores the channel number at 0x8008A350
+9. Stores the flag bit at 0x8008A348
+10. Extracts the XA header info (sample count) from the buffer and stores at 0x8008A358 and 0x8008A34C
+11. Clears 0x8008A354 to 0
+12. Returns 0 on success, -1 on failure
+
+This looks like an XA audio channel initialization function. It sets up a specific XA channel for streaming audio playback.
+
+The argument s1 (0-31) is the channel ID. The XA format supports 8 channels (0-7), and the game uses 32 "slots" (4 groups of 8), where s1/8 selects the buffer slot and s1&7 selects the XA channel.
+
+The flag (s0, arg1) has bit 0 stored at 0x8008A348. This might be a "loop" or "repeat" flag.
+
+Let me now write the C pseudocode.
+
+Actually, wait. Let me re-examine the buffer address calculation.
+
+s2 = 0x8008A338 (base of buffer array)
+s0 = (s1/8) * 4 (offset into buffer array)
+a1 = s2 + s0 = 0x8008A338 + (s1/8)*4
+
+So the buffer for channel s1 is at 0x8008A338 + (s1/8)*4.
+
+For s1 = 0-7: buffer at 0x8008A338
+For s1 = 8-15: buffer at 0x8008A33C
+For s1 = 16-23: buffer at 0x8008A340
+For s1 = 24-31: buffer at 0x8008A344
+
+Each buffer is 4 bytes. The XA sector header is:
+- Byte 0: subheader type (0x00 for audio)
+- Bytes 1-2: length (sample count for audio)
+- Byte 3: reserved
+
+The code reads:
+- a1_16bit = *(uint16_t*)(buffer + 1) = bytes 1-2 (sample count)
+- byte0 = *(uint8_t*)(buffer + 0) = subheader type
+- Final value = a1_16bit | (byte0 << 16)
+
+This is stored at 0x8008A358 and 0x8008A34C.
+
+And 0x8008A354 is set to 0.
+
+Let me organize the globals:
+- 0x8008A338: XA buffer array (4 bytes × 4 slots = 16 bytes, up to 0x8008A347)
+- 0x8008A348: XA flag (16-bit, stores bit 0 of arg1)
+- 0x8008A34C: XA header value (32-bit, stores sample count | type<<16)
+- 0x8008A350: XA channel state (16-bit, -1 = ready, otherwise channel number)
+- 0x8008A354: XA status/counter (32-bit, cleared to 0)
+- 0x8008A358: XA header value (32-bit, same as 0x8008A34C)
+- 0x8008A35D: XA channel byte (8-bit, stores s1 & 7)
+
+Wait, 0x8008A35D is within the range of 0x8008A350 (2 bytes) + 0x8008A352 (2 bytes) + ... Let me think about the struct layout.
+
+If we assume a struct starting at 0x8008A348:
+- 0x8008A348: short (flag) - 2 bytes
+- 0x8008A34A: ??? - 2 bytes (padding?)
+- 0x8008A34C: int (header value) - 4 bytes
+- 0x8008A350: short (channel state) - 2 bytes
+- 0x8008A352: ??? - 2 bytes
+- 0x8008A354: int (status) - 4 bytes
+- 0x8008A358: int (header value copy) - 4 bytes
+- 0x8008A35C: ??? 
+- 0x8008A35D: char (channel) - 1 byte
+
+Hmm, that doesn't align perfectly. Let me just list them as separate addresses.
+
+Actually, looking at it differently, maybe the struct is:
+- 0x8008A348: short flag
+- 0x8008A34A: short (unused/padding)
+- 0x8008A34C: int xa_header
+- 0x8008A350: short channel_state
+- 0x8008A352: short (unused/padding)
+- 0x8008A354: int xa_status
+- 0x8008A358: int xa_header_copy
+- 0x8008A35C: char (unused)
+- 0x8008A35D: char xa_channel
+
+Or maybe it's simpler:
+- 0x8008A348: short flag
+- 0x8008A34C: int xa_info (sample count + type)
+- 0x8008A350: short channel_state (-1 or channel)
+- 0x8008A354: int xa_counter (cleared to 0)
+- 0x8008A358: int xa_info_copy
+- 0x8008A35D: char active_channel (s1 & 7)
+
+The buffer at 0x8008A338 is separate (4 bytes × 4 = 16 bytes, ending at 0x8008A347).
+
+Now let me write the final C code.
+
+Actually, I want to double-check the return value. Let me trace v0 carefully through the success path:
+
+After the ReadS loop exits (v0 != 0):
+- 0x80035838: a0 = 0x0C (delay slot)
+- 0x8003583C: a1 = 0
+- 0x80035840: jal 0x80043F5C (Demute)
+- 0x80035844: a2 = 0 (delay slot)
+- 0x80035848: v0 = 0x80090000
+- 0x8003584C: a2 = 0x8008A338
+- 0x80035850: sh s1, [0x8008A350]
+- 0x80035854: sh s3, [0x8008A348]
+- 0x80035858: v0 = s0  ← v0 is now s0!
+- 0x8003585C: a1 = a2 + v0 = 0x8008A338 + s0
+- 0x80035860: v0 = a1  ← v0 is now the buffer address!
+- 0x80035864: v1 = *(u8*)(v0+1)
+- 0x80035868: a0 = *(u8*)(a1+2)
+- 0x8003586C: v1 = v1 << 8
+- 0x80035870: a1 = a0 + v1
+- 0x80035874: sw a1, [0x8008A358]
+- 0x80035878: v0 = s0 + a2  ← v0 = s0 + 0x8008A338
+- 0x8003587C: a0 = *(u8*)(v0)
+- 0x80035880: v0 = 0  ← v0 = 0!
+- 0x80035884: v1 = 0x80090000
+- 0x80035888: sw 0, [0x8008A354]
+- 0x8003588C: v1 = 0x80090000
+- 0x80035890: a0 = a0 << 16
+- 0x80035894: a0 = a1 + a0
+- 0x80035898: sw a0, [0x8008A358]
+- 0x8003589C: sw a0, [0x8008A34C]
+- 0x800358A0: epilogue...
+- 0x800358C0: jr ra
+
+So v0 = 0 at the point of return. The function returns 0 on success.
+
+On the failure paths:
+- s1 >= 0x20: v0 = -1 (set at 0x800357AC in delay slot of j)
+- channel not -1: v0 = -1 (set at 0x800357AC in delay slot of j)
+
+Wait, let me re-check. At 0x800357A8:
+```
+800357A8  j       0x800358a0
+800357AC  addiu   v0, zero, -1
+```
+
+The delay slot of `j` is `addiu v0, zero, -1`, so v0 = -1. Then at 0x800358A0, the epilogue runs and returns v0 = -1.
+
+But wait, in the path where s1 < 0x20 and channel == -1, we go to 0x800357B0 (the main body). In that path, v0 is eventually set to 0 at 0x80035880.
+
+And in the path where s1 < 0x20 and channel != -1, we go to 0x800357A8, which jumps to epilogue with v0 = -1.
+
+And in the path where s1 >= 0x20, we also go to 0x800357A8, with v0 = -1.
+
+So:
+- Return 0 on success
+- Return -1 on failure
+
+Great, that's consistent.
+
+Now let me also note: the `beqz v0, 0x80035810` loop. If CdControlF (or whatever 0x800441CC is) returns 0, the loop retries. This is a busy-wait. In a real game, this would block the CPU until the CD drive is ready.
+
+Let me now write the complete analysis.
+
+One more thing to verify: the CdlFILTER struct.
+- sp+0x10: file = 1 (byte)
+- sp+0x11: channel = s1 & 7 (byte)
+- sp+0x12, sp+0x13: padding (not explicitly set)
+
+The CdlFILTER struct is 4 bytes: file, channel, 2 padding bytes. This matches.
+
+For the Setmode parameter:
+- sp+0x18: 0xC8 (byte)
+
+But Setmode takes a pointer to a parameter. Looking at the SDK, CdControl(com, param, result) where param is a pointer. For Setmode, the parameter is typically a single byte (the mode). So sp+0x18 contains the mode byte 0xC8.
+
+Actually, I should double-check: is the parameter for Setmode a pointer to a byte, or a pointer to an int? The code does `sb v0, 0x18(sp)` which stores a byte. And the a1 pointer is sp+0x18. So it's a byte parameter.
+
+Let me finalize my analysis and write the C code.

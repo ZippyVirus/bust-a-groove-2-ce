@@ -1,0 +1,448 @@
+Let me carefully analyze this MIPS R3000A function at 0x8003975C.
+
+First, let me trace through the instructions step by step:
+
+```
+8003975C  lui     v0, 0x8005          ; v0 = 0x80050000
+80039760  lw      v0, 0x6c10(v0)  ; = 0x80056C10  ; v0 = *(int*)0x80056C10
+80039764  lui     v1, 0x8005          ; v1 = 0x80050000
+80039768  lw      v1, 0x6cd0(v1)  ; = 0x80056CD0  ; v1 = *(int*)0x80056CD0
+8003976C  nop
+80039770  bnez    v1, 0x80039780      ; if v1 != 0, goto 0x80039780
+80039774  sllv    a0, a0, v0          ; a0 = a0 << v0  (delay slot of bnez)
+80039778  j       0x800397e0          ; goto 0x800397e0 (return)
+8003977C  move    v0, zero            ; v0 = 0 (delay slot of j)
+80039780  lui     t0, 0x8000          ; t0 = 0x80000000
+80039784  lui     a3, 0x4000          ; a3 = 0x40000000
+80039788  lui     a2, 0xfff           ; a2 = 0x0000FFF0000
+8003978C  ori     a2, a2, 0xffff      ; a2 = 0x0000FFFFFFF
+80039790  move    a1, v1              ; a1 = v1 (pointer to list)
+80039794  lw      v1, 0x0(a1)         ; v1 = *(int*)a1  (first element of current node)
+80039798  nop
+8003979C  and     v0, v1, t0          ; v0 = v1 & 0x80000000
+800397A0  bnez    v0, 0x800397d4      ; if v1 & 0x80000000, goto 0x800397d4
+800397A4  and     v0, v1, a3          ; v0 = v1 & 0x40000000
+800397A8  bnez    v0, 0x800397dc      ; if v1 & 0x40000000, goto 0x800397dc
+800397AC  and     v1, v1, a2          ; v1 = v1 & 0x0000FFFFFFF
+800397B0  sltu    v0, v1, a0          ; v0 = (v1 < a0) unsigned
+800397B4  beqz    v0, 0x800397e0      ; if !(v1 < a0), goto 0x800397e0 (return 1)
+800397B8  addiu   v0, zero, 0x1       ; v0 = 1 (delay slot of beqz)
+800397BC  lw      v0, 0x4(a1)         ; v0 = *(int*)(a1+4)  (second element of current node)
+800397C0  nop
+800397C4  addu    v0, v1, v0          ; v0 = v1 + v0  (key + size)
+800397C8  sltu    v0, a0, v0          ; v0 = (a0 < v1 + v0) unsigned
+800397CC  bnez    v0, 0x800397e0      ; if a0 < v1+v0, goto 0x800397e0 (return 1)
+800397D0  addiu   v0, zero, 0x1       ; v0 = 1 (delay slot of bnez)
+800397D4  j       0x80039794          ; goto 0x80039794 (next node)
+800397D8  addiu   a1, a1, 0x8         ; a1 = a1 + 8 (delay slot of j)
+800397DC  move    v0, zero            ; v0 = 0
+800397E0  jr      ra                  ; return
+800397E4  nop
+```
+
+Wait, let me re-examine the flow more carefully.
+
+The function starts:
+1. Load `v0` from 0x80056C10 - this is a shift amount (size from notes: <=4 bytes)
+2. Load `v1` from 0x80056CD0 - this is a pointer to a list (size <=8 from notes, but it's used as a pointer)
+3. If `v1` (the pointer) is NULL (0):
+   - `a0 = a0 << v0` (shift a0 by the amount from 0x80056C10)
+   - Return 0
+4. If `v1` is not NULL, proceed to search:
+   - `t0 = 0x80000000` (bit 31)
+   - `a3 = 0x40000000` (bit 30)
+   - `a2 = 0x0000FFFFFFF` (bits 0-28)
+   - `a1 = v1` (start of list)
+
+Loop at 0x80039794:
+   - `v1 = *(int*)a1` (load key from current node)
+   - If `v1 & 0x80000000` (bit 31 set - "end of list" marker?): goto 0x800397d4 (advance to next node)
+   - If `v1 & 0x40000000` (bit 30 set - "empty slot" marker?): goto 0x800397dc (return 0)
+   - `v1 = v1 & 0x0000FFFFFFF` (extract the actual key value, 29 bits)
+   - If `v1 >= a0` (unsigned): goto 0x800397e0 (return 1)
+   - (delay slot: v0 = 1)
+   - `v0 = *(int*)(a1+4)` (load size from current node)
+   - `v0 = v1 + v0` (key + size = end of this range)
+   - If `a0 < v1 + v0`: goto 0x800397e0 (return 1)
+   - (delay slot: v0 = 1)
+   - goto 0x80039794 (next node)
+   - (delay slot: a1 += 8)
+
+At 0x800397dc: v0 = 0 (not found)
+At 0x800397e0: return v0
+
+Wait, let me re-trace the return value more carefully.
+
+Path 1: v1 (pointer) is NULL
+- a0 = a0 << v0 (shift)
+- v0 = 0
+- return 0
+
+Path 2: In the loop, if bit 31 is set:
+- Jump to 0x800397d4 (which is `j 0x80039794`)
+- Delay slot: a1 += 8
+- Continue looping
+
+Path 3: In the loop, if bit 30 is set:
+- Jump to 0x800397dc
+- v0 = 0
+- return 0
+
+Path 4: In the loop, if key (bits 0-28) >= a0:
+- Jump to 0x800397e0
+- Delay slot of beqz: v0 = 1
+- return 1
+
+Path 5: In the loop, if a0 < key + size:
+- Jump to 0x800397e0
+- Delay slot of bnez: v0 = 1
+- return 1
+
+Path 6: Loop continues (key < a0 AND a0 >= key + size)
+- Jump to 0x800397d4 (j 0x80039794)
+- Delay slot: a1 += 8
+- Continue looping
+
+Wait, I need to re-examine. Let me look at the branch at 0x800397B4:
+```
+800397B4  beqz    v0, 0x800397e0      ; if v0 == 0 (i.e., NOT (v1 < a0), i.e., v1 >= a0), goto 0x800397e0
+800397B8  addiu   v0, zero, 0x1       ; delay slot: v0 = 1
+```
+
+So if `v1 >= a0` (the key is >= our target), we go to 0x800397e0 with v0 = 1. This means "found" - the key is at or past our target.
+
+Wait, but that doesn't make sense for a "contains" check. Let me re-think.
+
+Actually, looking at this more carefully:
+
+The list appears to be a sorted array of (key, size) pairs. Each entry is 8 bytes: 4 bytes for key (with flag bits in the top 2 bits) and 4 bytes for size.
+
+- Bit 31 (0x80000000): "skip this entry" or "end of list" marker
+- Bit 30 (0x40000000): "end of valid entries" marker (return not found)
+- Bits 0-28: the actual key value
+
+The function checks if `a0` (the target, after optional shift) falls within any [key, key+size) range in the list.
+
+Let me re-trace:
+- If key >= a0: This means we've gone past our target. But wait, the code returns 1 here...
+
+Hmm, actually let me reconsider. If the list is sorted in ascending order:
+- If key >= a0: we've reached or passed our target. But the code returns 1 (found).
+
+Wait, that doesn't make sense for a "contains" check. Let me re-read:
+
+```
+800397AC  and     v1, v1, a2          ; v1 = v1 & 0x0000FFFFFFF  (key)
+800397B0  sltu    v0, v0, v1, a0      ; v0 = (v1 < a0) unsigned  -- wait, sltu v0, v1, a0 means v0 = (v1 < a0)
+800397B4  beqz    v0, 0x800397e0      ; if v0 == 0, i.e., NOT (v1 < a0), i.e., v1 >= a0, goto return
+```
+
+So if key >= a0, we return to 0x800397e0. In the delay slot, v0 = 1. So we return 1.
+
+But wait - if key >= a0, that means our target is at or before this entry's key. If the list is sorted ascending, this means we've gone too far. Returning 1 seems wrong for a "contains" check...
+
+Unless this is checking "is a0 at or before the end of this entry's range?" Let me look at the second check:
+
+```
+800397BC  lw      v0, 0x4(a1)         ; v0 = size
+800397C4  addu    v0, v1, v0          ; v0 = key + size
+800397C8  sltu    v0, a0, v0          ; v0 = (a0 < key + size)
+800397CC  bnez    v0, 0x800397e0      ; if a0 < key + size, goto return (with v0=1)
+```
+
+So the logic is:
+- If key >= a0: return 1
+- If a0 < key + size: return 1
+- Otherwise (key < a0 AND a0 >= key + size): continue to next entry
+
+Wait, that means:
+- Return 1 if: key >= a0 OR a0 < key + size
+- Continue if: key < a0 AND a0 >= key + size
+
+Hmm, that's a bit odd. Let me think about this differently.
+
+Actually wait. Let me re-read the first condition:
+- `sltu v0, v1, a0` → v0 = 1 if v1 < a0 (unsigned)
+- `beqz v0, 0x800397e0` → if v0 == 0, i.e., v1 >= a0, go to return with v0=1
+
+So if key >= a0, return 1. This means "the target is at or below this entry's starting key."
+
+Second condition (only reached if key < a0):
+- `sltu v0, a0, v0` where v0 = key + size → v0 = 1 if a0 < key + size
+- `bnez v0, 0x800397e0` → if a0 < key + size, go to return with v0=1
+
+So if key < a0 AND a0 < key + size, return 1. This means "the target is within this entry's range (key, key+size)."
+
+Combined: return 1 if key >= a0 OR (key < a0 AND a0 < key + size)
+Simplified: return 1 if a0 < key + size (since if key >= a0, then a0 < key <= key+size, so a0 < key+size is always true)
+
+Wait no. If key >= a0, we return 1 immediately. If key < a0, we check if a0 < key + size.
+
+So the overall condition for returning 1 is: a0 < key + size (for the first entry where key >= a0, or for any entry where key < a0 < key+size).
+
+Actually, I think this is checking whether `a0` falls within the range [key, key+size) of ANY entry, OR whether a0 is less than or equal to the key of some entry.
+
+Hmm, let me think about this differently. If the list is sorted by key:
+- Entries with key < a0 and key+size <= a0: target is in the "gap" before this entry → skip
+- Entry with key < a0 < key+size: target is within this entry → return 1
+- Entry with key >= a0: target is at or before this entry's start → return 1
+
+Wait, that last case is strange. If key >= a0, why would we return 1? Unless the semantics are "is a0 covered by or at the boundary of any entry?"
+
+Actually, I think I might be misreading the intent. Let me reconsider.
+
+Perhaps the semantics are: "Does address a0 fall within any allocated region?" where each region is [key, key+size). In that case:
+- If key >= a0: a0 is before this region. But we return 1...
+
+That doesn't work. Let me reconsider.
+
+Actually wait - maybe the list is NOT sorted, and the function is just checking if a0 falls in ANY [key, key+size) range. The first condition (key >= a0 → return 1) would be wrong for that interpretation though.
+
+Let me re-read more carefully:
+
+```
+800397B0  sltu    v0, v1, a0      ; v0 = (v1 < a0) ? 1 : 0
+800397B4  beqz    v0, 0x800397e0  ; if NOT (v1 < a0), i.e., v1 >= a0 → return 1
+```
+
+Hmm wait. What if this is actually checking "is a0 >= key AND a0 < key+size"? In that case:
+- First check: if key >= a0, then a0 < key, so a0 is NOT in [key, key+size). But the code returns 1...
+
+I'm confused. Let me just look at it as-is and describe what the code does literally.
+
+Actually, wait. Let me reconsider. What if the list is sorted in DESCENDING order? Then:
+- We iterate from the largest key down.
+- If key >= a0: a0 might be in this entry's range → check further
+- If key < a0: we've gone too far down → a0 is not in any remaining entry
+
+But the code returns 1 when key >= a0, not when key < a0...
+
+OK let me just try another interpretation. What if this is a "find the entry that contains a0" function, and the return value means "found" (1) vs "not found" (0)?
+
+The conditions for returning 1:
+1. key >= a0 (the entry starts at or after a0)
+2. a0 < key + size (a0 is before the end of the entry)
+
+For both to be true simultaneously (which is the "in range" case): key <= a0 < key + size.
+
+But condition 1 alone (key >= a0) returns 1 even when a0 < key. That would mean "a0 is before this entry" → return 1.
+
+Unless... the list is sorted in ascending order, and the logic is:
+- Walk through entries in order.
+- If we find an entry whose key >= a0, we've either found the right entry or gone too far.
+  - If key == a0: a0 is at the start of this entry → in range → return 1
+  - If key > a0: a0 is before this entry → but we return 1 anyway?
+
+Hmm, that still doesn't make sense for a "contains" check.
+
+Wait, let me reconsider. What if the semantics are different? What if it's checking "is a0 at or before the end of any entry?" In other words, "has a0 been allocated or is it in a gap before an allocation?"
+
+Actually, you know what, let me just re-read the code one more time very carefully:
+
+```
+800397AC  and     v1, v1, a2          ; key = v1 & 0x0000FFFFFFF
+800397B0  sltu    v0, v1, a0          ; v0 = (key < a0) unsigned
+800397B4  beqz    v0, 0x800397e0      ; if key >= a0 → goto 0x800397e0
+800397B8  addiu   v0, zero, 0x1       ; [delay slot] v0 = 1
+```
+
+So if key >= a0, we jump to 0x800397e0 (jr ra) with v0 = 1.
+
+```
+800397BC  lw      v0, 0x4(a1)         ; size = *(a1+4)
+800397C4  addu    v0, v1, v0          ; v0 = key + size
+800397C8  sltu    v0, a0, v0          ; v0 = (a0 < key + size) unsigned
+800397CC  bnez    v0, 0x800397e0      ; if a0 < key + size → goto 0x800397e0
+800397D0  addiu   v0, zero, 0x1       ; [delay slot] v0 = 1
+```
+
+So if a0 < key + size, we jump to 0x800397e0 with v0 = 1.
+
+If neither condition is met (key < a0 AND a0 >= key + size), we continue:
+```
+800397D4  j       0x80039794          ; next iteration
+800397D8  addiu   a1, a1, 0x8         ; [delay slot] a1 += 8
+```
+
+And if we hit the "end" marker (bit 30):
+```
+800397DC  move    v0, zero            ; v0 = 0
+800397E0  jr      ra
+```
+
+So the function returns:
+- 1 if: for any entry, key >= a0 OR a0 < key + size
+- 0 if: we exhaust the list (hit bit 30 marker) without finding such an entry
+- 0 if: the list pointer is NULL
+
+The condition "key >= a0 OR a0 < key + size" is equivalent to "a0 < key + size OR key >= a0".
+
+If key >= a0: a0 <= key < key + size (assuming size > 0), so a0 < key + size. So the first condition implies the second (when size > 0).
+
+If key < a0: we need a0 < key + size, i.e., a0 - key < size, i.e., a0 is within `size` bytes after key.
+
+So the overall condition is: a0 < key + size (for any entry where size > 0).
+
+Wait, that's just "a0 is before the end of any entry." That's a weird check.
+
+Hmm, actually let me reconsider. If key >= a0, we return 1 immediately without checking size. So even if size is 0, if key >= a0, we return 1. That's different from "a0 < key + size."
+
+So the actual logic is:
+- Return 1 if: key >= a0 (for any entry)
+- Return 1 if: key < a0 AND a0 < key + size (for any entry)
+- Return 0 if: no entry satisfies either condition (i.e., for all entries, key < a0 AND a0 >= key + size)
+
+The second case means: a0 is in the gap after key but before key+size. Combined with the first case:
+- a0 is at or before the start of some entry → return 1
+- a0 is within some entry (key < a0 < key+size) → return 1
+- a0 is in the gap after some entry (key < a0, a0 >= key+size) → continue
+
+So effectively: return 1 if a0 is NOT in a "gap" after any entry. Return 0 only if a0 is after the end of every entry.
+
+If the list is sorted ascending by key, and entries don't overlap:
+- Gaps are the spaces between (key_i + size_i) and key_{i+1}
+- The function returns 1 if a0 is in any entry OR before the first entry's key
+- Returns 0 if a0 is in a gap or after the last entry
+
+Actually, I think the most natural interpretation is: this is a "range contains" check where the range is [key, key+size), and the first condition (key >= a0) is actually a bug or intentional shortcut that means "if we've reached an entry that starts at or after our target, we consider it found." This would make sense if the list is sorted and we're looking for "the first entry that could contain a0" - once key >= a0, either this entry contains a0 (if a0 >= key) or a0 is before all remaining entries.
+
+Wait, I think I've been overthinking this. Let me just describe what the code does literally and note the semantics as a guess.
+
+Actually, re-reading one more time:
+
+The first condition `key >= a0 → return 1` combined with the second `a0 < key+size → return 1` (only checked if key < a0) gives us:
+
+Return 1 if: key >= a0 OR (key < a0 AND a0 < key + size)
+= Return 1 if: a0 <= key OR (key < a0 AND a0 < key + size)
+= Return 1 if: a0 < key + size (when key >= a0, a0 < key <= key+size, so a0 < key+size)
+  OR a0 < key + size (when key < a0, this is the explicit check)
+
+Wait, when key >= a0: a0 <= key. If size > 0, then key < key + size, so a0 < key + size. If size == 0, then key + size = key >= a0, so a0 <= key = key + size, meaning a0 < key + size is false (a0 == key + size). But the code still returns 1 in this case because it checks key >= a0 first.
+
+So the precise logic is:
+- Return 1 if key >= a0 (regardless of size)
+- Return 1 if key < a0 AND a0 < key + size
+- Continue if key < a0 AND a0 >= key + size
+
+This is equivalent to: "a0 is in [key, key+size) OR a0 <= key" = "a0 < key+size OR a0 <= key" = "a0 <= key OR a0 < key+size"
+
+For a0 <= key: a0 is at or before the start of the entry.
+For key < a0 < key+size: a0 is within the entry.
+For a0 >= key+size: a0 is after the entry.
+
+So the function returns 1 if a0 is at or before the start of any entry, OR within any entry. It returns 0 only if a0 is strictly after the end of every entry.
+
+If the list is sorted ascending, this means: return 1 if a0 is at or before the first entry's key, or within any entry. Return 0 if a0 is in a gap or after the last entry.
+
+Hmm, actually I think the most likely interpretation is that this is checking whether a given address falls within a set of reserved/allocated ranges. The "key >= a0 → return 1" case might be intentional: if the target address is at or before the start of a range, it's considered "covered" (perhaps because the ranges are meant to be contiguous or the check is "is this address not in a free gap?").
+
+Alternatively, maybe I should just present the code as-is and note the semantics as a guess.
+
+Let me also note: the global at 0x80056C10 is described as size <= 4 (an integer), and it's used as a shift amount. The global at 0x80056CD0 is described as size <= 8 (two integers, or a pointer + something). It's used as a pointer to an array of 8-byte records.
+
+Let me also check: the notes say this function is in a "dead" code range:
+"notes/frida_port_research/roster/dead.txt:20: 800396DC-8003975C   128"
+
+Wait, that says 800396DC-8003975C is dead (128 bytes). Our function starts at 8003975C, which is right after that dead range. So our function starts at the end of a dead block. That's fine - it just means the code before us (128 bytes) is dead.
+
+Now let me write the C pseudocode.
+
+Arguments:
+- a0: the target value (address or key to look up)
+
+Globals:
+- 0x80056C10: shift amount (used only when the list is NULL)
+- 0x80056CD0: pointer to array of (key, size) pairs
+
+Let me write the C:
+
+```c
+int FUN_8003975C(int a0) {
+    int shift = *(int *)0x80056C10;  // size <= 4
+    int *list = (int *)*(int *)0x80056CD0;  // pointer to array of 8-byte records
+    
+    if (list == 0) {
+        a0 = a0 << shift;
+        return 0;
+    }
+    
+    int *entry = list;
+    while (1) {
+        int key = *entry;
+        
+        if (key & 0x80000000) {
+            // Skip this entry (bit 31 set)
+            entry += 2;  // 8 bytes
+            continue;
+        }
+        
+        if (key & 0x40000000) {
+            // End of list (bit 30 set)
+            return 0;
+        }
+        
+        key &= 0x0000FFFFFFF;  // Extract 29-bit key
+        int size = entry[1];
+        
+        if (key >= (unsigned)a0) {
+            return 1;
+        }
+        
+        if ((unsigned)a0 < (unsigned)(key + size)) {
+            return 1;
+        }
+        
+        entry += 2;  // 8 bytes, next entry
+    }
+}
+```
+
+Wait, I need to double-check the "skip" case. When bit 31 is set:
+```
+8003979C  and     v0, v1, t0          ; v0 = v1 & 0x80000000
+800397A0  bnez    v0, 0x800397d4      ; if bit 31 set, goto 0x800397d4
+```
+And 0x800397d4 is `j 0x80039794` with delay slot `addiu a1, a1, 0x8`. So yes, it advances to the next entry.
+
+And when bit 30 is set:
+```
+800397A4  and     v0, v1, a3          ; v0 = v1 & 0x40000000
+800397A8  bnez    v0, 0x800397dc      ; if bit 30 set, goto 0x800397dc
+```
+And 0x800397dc is `move v0, zero` followed by `jr ra`. So it returns 0.
+
+Now, one thing to note: the bit 31 check happens BEFORE the bit 30 check. So an entry with both bits set (0xC0000000) would be treated as "skip" (bit 31), not "end" (bit 30). This is a confirmed detail from the code.
+
+Let me also verify: in the NULL pointer case, the shift is applied to a0 but the function returns 0. The shifted value of a0 is discarded. This is confirmed.
+
+Now for the globals:
+- 0x80056C10: Read, 4 bytes (int). Used as a shift amount. From the notes, it's referenced by many functions. Guess: some configuration parameter (maybe a page size shift or address mask shift).
+- 0x80056CD0: Read, 4 bytes (pointer). Points to an array of 8-byte records. From the notes, size <= 8, referenced by many functions. Guess: a table of address ranges (perhaps memory protection regions, or audio/video channel ranges, or some game-specific data ranges).
+
+Functions called: None. This is a self-contained function.
+
+Let me finalize my analysis.
+
+Actually, wait. Let me re-examine the NULL pointer path more carefully:
+
+```
+80039770  bnez    v1, 0x80039780      ; if v1 != 0, goto 0x80039780 (main path)
+80039774  sllv    a0, a0, v0          ; [delay slot] a0 = a0 << v0
+80039778  j       0x800397e0          ; goto return
+8003977C  move    v0, zero            ; [delay slot] v0 = 0
+```
+
+So when v1 (the pointer) is 0:
+- a0 = a0 << v0 (where v0 = value from 0x80056C10)
+- v0 = 0
+- return 0
+
+The shift of a0 is meaningless since a0 is a0 register (caller's value) and the function returns 0. The shift is just in the delay slot and has no effect on the return value. Confirmed.
+
+Actually wait - does the shift affect anything? a0 is the input parameter. After the shift, a0 is modified locally but the function returns v0 which is 0. So the shift is indeed a no-op from the caller's perspective. Confirmed.
+
+Let me also check: is there any possibility that this function is called with a0 in a register that the caller expects to be preserved? On MIPS, a0-a3 are caller-saved (at, v0, v1, a0-a3, t0-t9 are all caller-saved in the standard ABI). So modifying a0 is fine.
+
+One more thing: the function doesn't save/restore any registers other than using temporary registers (v0, v1, t0). It clobbers a1, a2, a3, v0, v1, t0. This is consistent with a leaf function (no calls) that uses caller-saved registers.
+
+Let me write the final answer.

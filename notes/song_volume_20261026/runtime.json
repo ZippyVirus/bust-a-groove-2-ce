@@ -1,0 +1,338 @@
+[
+  {
+    "name": "Heat",
+    "match": {
+      "p1": 0,
+      "p2": 8,
+      "stage": 0,
+      "alternate": false,
+      "packed": "0008",
+      "sample": {
+        "state": 15,
+        "phase": 1,
+        "step": 2,
+        "sub": 25,
+        "elapsed": 508467.5411209,
+        "game_type": 1,
+        "clock": 770,
+        "track": 0,
+        "beat": 24,
+        "judge_beat": 24,
+        "total": 280,
+        "winner": 0,
+        "scores": [
+          0,
+          0
+        ]
+      },
+      "actors": [
+        {
+          "slot": 0,
+          "pointer": "0x801312e8",
+          "id": 0,
+          "side": 0,
+          "costume": 0,
+          "current": [
+            85,
+            85,
+            85
+          ],
+          "base": [
+            85,
+            85,
+            85
+          ],
+          "anchor": [
+            -521,
+            0,
+            -134
+          ],
+          "spawn": [
+            -520,
+            0,
+            0
+          ],
+          "position": [
+            -534,
+            559,
+            445
+          ],
+          "clip": 72
+        },
+        {
+          "slot": 2,
+          "pointer": "0x8019fb14",
+          "id": 8,
+          "side": 1,
+          "costume": 0,
+          "current": [
+            92,
+            92,
+            92
+          ],
+          "base": [
+            92,
+            92,
+            92
+          ],
+          "anchor": [
+            516,
+            0,
+            -3
+          ],
+          "spawn": [
+            520,
+            0,
+            0
+          ],
+          "position": [
+            659,
+            500,
+            -43
+          ],
+          "clip": 72
+        }
+      ],
+      "scale_assertions": "passed"
+    },
+    "master": 127,
+    "applied_gain": 170,
+    "scene_stage": 0,
+    "sound_mode": 0,
+    "spu": {
+      "spucnt": "0x0000C081",
+      "spustat": "0x00000001",
+      "main_volume_left": 16383,
+      "main_volume_right": 16383,
+      "cd_audio_volume_left": 16383,
+      "cd_audio_volume_right": 16383,
+      "reverb_output_volume_left": 12642,
+      "reverb_output_volume_right": 12642,
+      "transfer_control": "0x00000004"
+    }
+  },
+  {
+    "name": "Hamm",
+    "match": {
+      "p1": 0,
+      "p2": 8,
+      "stage": 14,
+      "alternate": false,
+      "packed": "0008",
+      "sample": {
+        "state": 15,
+        "phase": 1,
+        "step": 3,
+        "sub": 36,
+        "elapsed": 508492.814864,
+        "game_type": 1,
+        "clock": 762,
+        "track": 27,
+        "beat": 8,
+        "judge_beat": 8,
+        "total": 192,
+        "winner": 0,
+        "scores": [
+          0,
+          300
+        ]
+      },
+      "actors": [
+        {
+          "slot": 0,
+          "pointer": "0x801312e8",
+          "id": 0,
+          "side": 0,
+          "costume": 0,
+          "current": [
+            132,
+            132,
+            132
+          ],
+          "base": [
+            132,
+            132,
+            132
+          ],
+          "anchor": [
+            -649,
+            0,
+            251
+          ],
+          "spawn": [
+            -784,
+            0,
+            0
+          ],
+          "position": [
+            -667,
+            831,
+            235
+          ],
+          "clip": 0
+        },
+        {
+          "slot": 2,
+          "pointer": "0x8019fb14",
+          "id": 8,
+          "side": 1,
+          "costume": 0,
+          "current": [
+            143,
+            143,
+            143
+          ],
+          "base": [
+            143,
+            143,
+            143
+          ],
+          "anchor": [
+            225,
+            0,
+            307
+          ],
+          "spawn": [
+            784,
+            0,
+            0
+          ],
+          "position": [
+            235,
+            886,
+            286
+          ],
+          "clip": 6
+        }
+      ],
+      "scale_assertions": "passed"
+    },
+    "master": 127,
+    "applied_gain": 170,
+    "scene_stage": 0,
+    "sound_mode": 0,
+    "spu": {
+      "spucnt": "0x0000C081",
+      "spustat": "0x00000001",
+      "main_volume_left": 16383,
+      "main_volume_right": 16383,
+      "cd_audio_volume_left": 16383,
+      "cd_audio_volume_right": 16383,
+      "reverb_output_volume_left": 12642,
+      "reverb_output_volume_right": 12642,
+      "transfer_control": "0x00000004"
+    }
+  },
+  {
+    "name": "Frida",
+    "match": {
+      "p1": 0,
+      "p2": 8,
+      "stage": 13,
+      "alternate": false,
+      "packed": "0008",
+      "sample": {
+        "state": 15,
+        "phase": 1,
+        "step": 3,
+        "sub": 36,
+        "elapsed": 508518.2970747,
+        "game_type": 1,
+        "clock": 784,
+        "track": 29,
+        "beat": 6,
+        "judge_beat": 6,
+        "total": 264,
+        "winner": 0,
+        "scores": [
+          0,
+          0
+        ]
+      },
+      "actors": [
+        {
+          "slot": 0,
+          "pointer": "0x801312e8",
+          "id": 0,
+          "side": 0,
+          "costume": 0,
+          "current": [
+            132,
+            132,
+            132
+          ],
+          "base": [
+            132,
+            132,
+            132
+          ],
+          "anchor": [
+            -644,
+            0,
+            245
+          ],
+          "spawn": [
+            -784,
+            0,
+            0
+          ],
+          "position": [
+            -939,
+            822,
+            134
+          ],
+          "clip": 0
+        },
+        {
+          "slot": 2,
+          "pointer": "0x8019fb14",
+          "id": 8,
+          "side": 1,
+          "costume": 0,
+          "current": [
+            143,
+            143,
+            143
+          ],
+          "base": [
+            143,
+            143,
+            143
+          ],
+          "anchor": [
+            785,
+            0,
+            159
+          ],
+          "spawn": [
+            784,
+            0,
+            0
+          ],
+          "position": [
+            227,
+            876,
+            255
+          ],
+          "clip": 79
+        }
+      ],
+      "scale_assertions": "passed"
+    },
+    "master": 127,
+    "applied_gain": 170,
+    "scene_stage": 0,
+    "sound_mode": 0,
+    "spu": {
+      "spucnt": "0x0000C081",
+      "spustat": "0x00000801",
+      "main_volume_left": 16383,
+      "main_volume_right": 16383,
+      "cd_audio_volume_left": 16383,
+      "cd_audio_volume_right": 16383,
+      "reverb_output_volume_left": 12642,
+      "reverb_output_volume_right": 12642,
+      "transfer_control": "0x00000004"
+    }
+  }
+]

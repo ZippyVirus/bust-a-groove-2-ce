@@ -1,0 +1,981 @@
+Let me carefully analyze this MIPS function at 0x80014328.
+
+First, let me trace through the code carefully, paying attention to branch delay slots.
+
+```
+80014328  addiu   sp, sp, -0x18
+8001432C  sw      ra, 0x10(sp)
+80014330  move    a3, a0          ; a3 = a0 (save argument)
+80014334  sltiu   v0, a3, 0x100   ; v0 = (a3 < 0x100) ? 1 : 0
+80014338  beqz    v0, 0x800143cc  ; if v0 == 0 (a3 >= 0x100), branch
+8001433C  addiu   t0, zero, 0x100 ; delay slot: t0 = 0x100
+```
+
+So if a3 >= 0x100, we jump to 0x800143cc. Otherwise (a3 < 0x100), we fall through.
+
+Wait, let me re-read. `sltiu v0, a3, 0x100` sets v0 = 1 if a3 < 0x100 (unsigned). `beqz v0, 0x800143cc` branches if v0 == 0, i.e., if a3 >= 0x100.
+
+So:
+- If a3 >= 0x100: jump to 0x800143cc (delay slot: t0 = 0x100)
+- If a3 < 0x100: fall through to 0x80014340
+
+**Path 1: a3 < 0x100 (stage number < 256)**
+
+```
+80014340  lui     v0, 0x8009
+80014344  lw      v1, -0x5d38(v0)  ; = 0x8008A2C8
+80014348  move    t1, v0           ; t1 = 0x80090000
+8001434C  lbu     v1, 0x0(v1)      ; v1 = byte at 0x8008A2C8
+80014350  addiu   v0, zero, 0x3    ; v0 = 3
+80014354  beq     v1, v0, 0x8001439c  ; if v1 == 3, branch
+80014358  slti    v0, v1, 0x4      ; v0 = (v1 < 4) ? 1 : 0
+```
+
+Wait, `slti` is signed. So v0 = 1 if v1 < 4 (signed).
+
+```
+8001435C  beqz    v0, 0x80014374  ; if v1 >= 4, branch to 0x80014374
+80014360  addiu   v0, zero, 0x7    ; delay slot: v0 = 7
+```
+
+So if v1 < 4 (i.e., v1 is 0, 1, 2, or 3), fall through. If v1 >= 4, go to 0x80014374.
+
+Wait, but we already checked v1 == 3 above. So at this point v1 != 3. If v1 < 4 and v1 != 3, then v1 is 0, 1, or 2.
+
+```
+80014364  beqz    v1, 0x80014384  ; if v1 == 0, branch to 0x80014384
+80014368  lui     v0, 0x8006       ; delay slot
+8001436C  j       0x800144c8       ; jump to 0x800144c8
+80014370  sltiu   v1, a3, 0x100    ; delay slot for j
+```
+
+So if v1 == 1 or v1 == 2: jump to 0x800144c8 (with v0 = 0x80060000, v1 = (a3 < 0x100)).
+
+If v1 == 0:
+```
+80014384  sltiu   v0, a3, 0x1b     ; v0 = (a3 < 0x1b) ? 1 : 0
+80014388  beqz    v0, 0x800144c0   ; if a3 >= 0x1b, branch
+8001438C  lui     v1, 0x8005       ; delay slot
+80014390  addiu   v1, v1, -0xcdc  ; v1 = 0x8004F324
+80014394  j       0x800144b8
+80014398  sll     v0, a3, 1        ; delay slot for j
+```
+
+So if a3 < 0x1b (27): v1 = 0x8004F324, v0 = a3 * 2, jump to 0x800144b8.
+If a3 >= 0x1b: jump to 0x800144c0.
+
+Now back to the v1 == 3 path:
+```
+8001439C  sltiu   v0, a3, 0x1b     ; v0 = (a3 < 0x1b) ? 1 : 0
+800143A0  beqz    v0, 0x800144c0   ; if a3 >= 0x1b, branch
+800143A4  lui     v1, 0x8005       ; delay slot
+800143A8  addiu   v1, v1, -0xca4  ; v1 = 0x8004F35C
+800143AC  j       0x800144b8
+800143B0  sll     v0, a3, 1        ; delay slot for j
+```
+
+So if a3 < 0x1b: v1 = 0x8004F35C, v0 = a3 * 2, jump to 0x800144b8.
+If a3 >= 0x1b: jump to 0x800144c0.
+
+Now the v1 >= 4 path (at 0x80014374):
+```
+80014374  beq     v1, v0, 0x800143b4  ; if v1 == v0 (v0 was set to 7 in delay slot of 0x8001435C)
+```
+
+Wait, let me re-trace. At 0x8001435C:
+- `beqz v0, 0x80014374` - if v0 == 0 (v1 >= 4), branch
+- Delay slot: `addiu v0, zero, 0x7` - v0 = 7
+
+So at 0x80014374, v0 = 7.
+
+```
+80014374  beq     v1, v0, 0x800143b4  ; if v1 == 7, branch to 0x800143b4
+80014378  lui     v0, 0x8006       ; delay slot
+8001437C  j       0x800144c8       ; jump to 0x800144c8
+80014380  sltiu   v1, a3, 0x100    ; delay slot for j
+```
+
+So if v1 == 7: go to 0x800143b4.
+If v1 != 7 (and v1 >= 4, v1 != 3): jump to 0x800144c8.
+
+At 0x800143b4 (v1 == 7):
+```
+800143B4  sltiu   v0, a3, 0x1b     ; v0 = (a3 < 0x1b) ? 1 : 0
+800143B8  beqz    v0, 0x800144c0   ; if a3 >= 0x1b, branch
+800143BC  lui     v1, 0x8005       ; delay slot
+800143C0  addiu   v1, v1, -0xc6c  ; v1 = 0x8004F394
+800143C4  j       0x800144b8
+800143C8  sll     v0, a3, 1        ; delay slot for j
+```
+
+So if a3 < 0x1b: v1 = 0x8004F394, v0 = a3 * 2, jump to 0x800144b8.
+If a3 >= 0x1b: jump to 0x800144c0.
+
+**Path 2: a3 >= 0x100 (stage number >= 256)**
+
+At 0x800143cc:
+```
+800143CC  lui     v0, 0x8006
+800143D0  lbu     a0, -0x450(v0)  ; = 0x8005FBB0
+800143D4  addiu   v1, zero, 0x1
+800143D8  bne     a0, v1, 0x8001445c  ; if a0 != 1, branch
+800143DC  lui     v1, 0x8009       ; delay slot
+```
+
+So a0 = byte at 0x8005FBB0. If a0 != 1, go to 0x8001445c.
+
+If a0 == 1:
+```
+800143E0  lui     v0, 0x8009
+800143E4  lw      v1, -0x5d38(v0)  ; = 0x8008A2C8
+800143E8  move    t1, v0           ; t1 = 0x80090000
+800143EC  lbu     v1, 0x0(v1)      ; v1 = byte at 0x8008A2C8
+800143F0  addiu   v0, zero, 0x3
+800143F4  beq     v1, v0, 0x8001443c  ; if v1 == 3, branch
+800143F8  slti    v0, v1, 0x4      ; v0 = (v1 < 4) ? 1 : 0
+800143FC  beqz    v0, 0x80014414   ; if v1 >= 4, branch
+80014400  addiu   v0, zero, 0xb    ; delay slot: v0 = 11
+```
+
+Same pattern as before but with 0xb (11) instead of 0x7 (7) for the "other" value.
+
+If v1 < 4 and v1 != 3:
+```
+80014404  beqz    v1, 0x80014424  ; if v1 == 0, branch
+80014408  lui     v0, 0x8006      ; delay slot
+8001440C  j       0x800144c8
+80014410  sltiu   v1, a3, 0x100   ; delay slot
+```
+
+If v1 == 1 or 2: jump to 0x800144c8.
+
+If v1 == 0:
+```
+80014424  addiu   a0, a3, -0x100  ; a0 = a3 - 0x100
+80014428  sltiu   v0, a0, 0x7     ; v0 = (a0 < 0x7) ? 1 : 0
+8001442C  beqz    v0, 0x800144c0  ; if a0 >= 0x7, branch
+80014430  lui     v1, 0x8005      ; delay slot
+80014434  j       0x800144b4
+80014438  addiu   v1, v1, -0xc34  ; v1 = 0x8004F3CC
+```
+
+Wait, the delay slot for `j 0x800144b4` is `addiu v1, v1, -0xc34`. But v1 was just set by `lui v1, 0x8005` in the delay slot of the beqz. So v1 = 0x80050000 - 0xC34 = 0x8004F3CC.
+
+Actually wait, let me re-read. The instruction at 0x80014430 is `lui v1, 0x8005` (delay slot of beqz at 0x8001442C). Then 0x80014434 is `j 0x800144b4`. The delay slot of the j is at 0x80014438: `addiu v1, v1, -0xc34`.
+
+So v1 = 0x80050000 + (-0xC34) = 0x8004F3CC. Confirmed by the comment.
+
+So if a0 = a3 - 0x100 < 7: v1 = 0x8004F3CC, jump to 0x800144b4.
+If a0 >= 7: jump to 0x800144c0.
+
+If v1 == 3 (at 0x8001443c):
+```
+8001443C  addiu   a0, a3, -0x100  ; a0 = a3 - 0x100
+80014440  sltiu   v0, a0, 0x7
+80014444  beqz    v0, 0x800144c0
+80014448  lui     v1, 0x8005      ; delay slot
+8001444C  j       0x800144b4
+80014450  addiu   v1, v1, -0xc24  ; v1 = 0x8004F3DC
+```
+
+If a0 < 7: v1 = 0x8004F3DC, jump to 0x800144b4.
+If a0 >= 7: jump to 0x800144c0.
+
+If v1 >= 4 (at 0x80014414):
+```
+80014414  beq     v1, v0, 0x80014454  ; if v1 == v0 (v0 = 11 from delay slot)
+80014418  lui     v0, 0x8006      ; delay slot
+8001441C  j       0x800144c8
+80014420  sltiu   v1, a3, 0x100   ; delay slot
+```
+
+If v1 == 11: go to 0x80014454.
+If v1 != 11: jump to 0x800144c8.
+
+At 0x80014454 (v1 == 11):
+```
+80014454  j       0x800144c0
+80014458  addiu   t0, zero, 0x299  ; delay slot: t0 = 0x299
+```
+
+So just jump to 0x800144c0 with t0 = 0x299.
+
+**Path 3: a0 != 1 (at 0x8001445c)**
+
+```
+8001445C  lw      v0, -0x5d38(v1)  ; = 0x800496A4
+```
+
+Wait, v1 was set in the delay slot of the bne at 0x800143D8. The delay slot is `lui v1, 0x8009`. So v1 = 0x80090000. Then `lw v0, -0x5d38(v1)` = 0x80090000 - 0x5D38 = 0x8008A2C8.
+
+Wait, but the comment says `; = 0x800496A4`. Let me re-check.
+
+Actually wait. Let me re-read the bne at 0x800143D8:
+```
+800143D8  bne     a0, v1, 0x8001445c
+800143DC  lui     v1, 0x8009       ; delay slot
+```
+
+So if a0 != 1, we branch to 0x8001445c, and in the delay slot v1 = 0x80090000.
+
+At 0x8001445c:
+```
+8001445C  lw      v0, -0x5d38(v1)  ; = 0x800496A4
+```
+
+Hmm, 0x80090000 - 0x5D38 = 0x8008A2C8, not 0x800496A4. But the comment says 0x800496A4.
+
+Wait, I need to re-read. The comment says `; = 0x800496A4`. But 0x80090000 - 0x5D38 = 0x8008A2C8. That's what the earlier instructions show.
+
+Hmm, but wait. Let me look at this more carefully. The bne at 0x800143D8 branches to 0x8001445c. The delay slot at 0x800143DC sets v1 = 0x80090000. Then at 0x8001445C, we do `lw v0, -0x5d38(v1)`.
+
+If v1 = 0x80090000, then the address is 0x80090000 - 0x5D38 = 0x8008A2C8.
+
+But the comment says 0x800496A4. That's strange. Let me check: 0x800496A4 + 0x5D38 = 0x8004F3DC. Hmm, that doesn't match either.
+
+Wait, maybe I'm misreading the flow. Let me look at this again.
+
+Actually, I think the issue is that the bne at 0x800143D8 might not be the only path to 0x8001445c. Let me check if there's another path.
+
+Looking at the code, I see that 0x8001445c is only reached from the bne at 0x800143D8. So v1 should be 0x80090000.
+
+But the comment says the resolved address is 0x800496A4. Let me double-check: 0x80090000 - 0x5D38.
+
+0x80090000 - 0x5D38:
+0x90000 - 0x5D38 = 0x8A2C8
+So the address is 0x8008A2C8.
+
+But the comment says 0x800496A4. That's very different. Let me re-read the instruction.
+
+```
+8001445C  lw      v0, -0x5d38(v1)  ; = 0x800496A4
+```
+
+Hmm, if the resolved address is 0x800496A4, then v1 must be 0x800496A4 + 0x5D38 = 0x8004F3DC.
+
+Wait! 0x8004F3DC + (-0x5D38) = 0x8004F3DC - 0x5D38 = 0x800496A4. Yes!
+
+So v1 must be 0x8004F3DC at this point, not 0x80090000.
+
+But how? The delay slot of the bne sets v1 = 0x80090000. Unless... the branch is NOT taken, and we fall through?
+
+Wait, no. If the branch IS taken (a0 != 1), we go to 0x8001445c with v1 = 0x80090000 (from delay slot). If the branch is NOT taken (a0 == 1), we fall through to 0x800143E0.
+
+But the comment says the address resolves to 0x800496A4, which implies v1 = 0x8004F3DC. That's very odd.
+
+Let me re-read the code more carefully. Maybe I'm confusing the flow.
+
+Actually wait. Let me look at the code between 0x800143D8 and 0x8001445c again. If the branch at 0x800143D8 is NOT taken (a0 == 1), we fall through to 0x800143E0. But if it IS taken (a0 != 1), we go to 0x8001445c.
+
+Hmm, but the resolve_mips tool says the address is 0x800496A4. Let me trust the tool's resolution. Maybe I'm wrong about which v1 value is in effect.
+
+Actually, wait. Let me re-read the bne:
+```
+800143D8  bne     a0, v1, 0x8001445c
+800143DC  lui     v1, 0x8009       ; delay slot
+```
+
+The bne compares a0 and v1. At this point, v1 was set to 1 at 0x800143D4. So the comparison is a0 != 1.
+
+If a0 != 1 (branch taken): go to 0x8001445c, v1 = 0x80090000 (from delay slot).
+If a0 == 1 (branch not taken): fall through to 0x800143E0, v1 = 0x80090000 (from delay slot).
+
+In both cases, v1 = 0x80090000 when we reach the next instruction.
+
+So at 0x8001445c, v1 = 0x80090000, and the address should be 0x8008A2C8.
+
+But the tool says 0x800496A4. I'm confused. Let me just trust the tool's resolution as instructed: "If a lui+offset address is already resolved in the input (Ghidra output, or a "; = 0x8008A350" comment from the resolve_mips tool), use it as given; do not recompute it."
+
+So I'll use 0x800496A4 as the address. But this is very strange. Let me see if there's another explanation.
+
+Actually, wait. Maybe I'm wrong about the delay slot. Let me re-read:
+
+```
+800143D4  addiu   v1, zero, 0x1
+800143D8  bne     a0, v1, 0x8001445c
+800143DC  lui     v1, 0x8009       ; delay slot
+```
+
+Yes, the delay slot of the bne is `lui v1, 0x8009`. So v1 = 0x80090000.
+
+Hmm, but what if the resolve tool is wrong? Or what if I'm misreading the hex? Let me check: -0x5d38. In MIPS, the offset is sign-extended from 16 bits. 0x5d38 is positive (less than 0x8000), so -0x5d38 is just negative. 0x80090000 - 0x5D38 = 0x8008A2C8.
+
+I'll go with the tool's resolution of 0x800496A4, but note the discrepancy. Actually, the instructions say to use the resolved addresses as given. So I'll use 0x800496A4.
+
+Wait, actually, I just realized something. Let me re-read the code flow more carefully.
+
+After the bne at 0x800143D8, if the branch is NOT taken (a0 == 1), we continue to 0x800143E0. But if the branch IS taken (a0 != 1), we go to 0x8001445c.
+
+But what if there's another path to 0x8001445c? Let me check... No, I don't see any other branch to 0x8001445c.
+
+OK let me just trust the tool. The address is 0x800496A4.
+
+Actually, wait. I just realized I might be making an error. Let me re-read the bne:
+
+```
+800143D8  bne     a0, v1, 0x8001445c
+```
+
+This is `bne $4, $2, offset`. The offset is relative to the PC of the NEXT instruction (0x800143DC). Let me compute: 0x8001445c - 0x800143DC = 0x80. 0x80 / 4 = 0x20. So the branch offset is 0x20 = 32 words. That checks out.
+
+OK so the branch target is indeed 0x8001445c. And the delay slot sets v1 = 0x80090000.
+
+I'll just use the tool's resolution. Moving on.
+
+```
+8001445C  lw      v0, -0x5d38(v1)  ; = 0x800496A4
+80014460  nop
+80014464  lbu     a0, 0x0(v0)      ; a0 = byte at 0x800496A4
+80014468  nop
+8001446C  beqz    a0, 0x80014488   ; if a0 == 0, branch
+80014470  move    t1, v1           ; delay slot: t1 = v1
+80014474  addiu   v0, zero, 0x3
+80014478  beq     a0, v0, 0x800144a0  ; if a0 == 3, branch
+8001447C  lui     v0, 0x8006       ; delay slot
+80014480  j       0x800144c8
+80014484  sltiu   v1, a3, 0x100    ; delay slot
+```
+
+If a0 == 0: go to 0x80014488.
+If a0 == 3: go to 0x800144a0.
+If a0 != 0 and a0 != 3: jump to 0x800144c8.
+
+At 0x80014488 (a0 == 0):
+```
+80014488  addiu   a0, a3, -0x100  ; a0 = a3 - 0x100
+8001448C  sltiu   v0, a0, 0xb     ; v0 = (a0 < 0xb) ? 1 : 0
+80014490  beqz    v0, 0x800144c0  ; if a0 >= 0xb, branch
+80014494  lui     v1, 0x8005      ; delay slot
+80014498  j       0x800144b4
+8001449C  addiu   v1, v1, -0xc14  ; v1 = 0x8004F3EC
+```
+
+If a0 < 0xb (11): v1 = 0x8004F3EC, jump to 0x800144b4.
+If a0 >= 0xb: jump to 0x800144c0.
+
+At 0x800144a0 (a0 == 3):
+```
+800144A0  addiu   a0, a3, -0x100  ; a0 = a3 - 0x100
+800144A4  sltiu   v0, a0, 0xb
+800144A8  beqz    v0, 0x800144c0
+800144AC  lui     v1, 0x8005      ; delay slot
+800144B0  addiu   v1, v1, -0xbfc  ; v1 = 0x8004F404
+```
+
+If a0 < 0xb: v1 = 0x8004F404, fall through to 0x800144B4.
+If a0 >= 0xb: jump to 0x800144c0.
+
+**Convergence point 0x800144b4:**
+```
+800144B4  sll     v0, a0, 1       ; v0 = a0 * 2
+800144B8  addu    v0, v0, v1      ; v0 = a0 * 2 + v1 (base address)
+800144BC  lhu     t0, 0x0(v0)     ; t0 = unsigned halfword at (base + a0*2)
+```
+
+Wait, but at 0x800144b4, a0 might not be set. Let me check each path:
+
+Path from 0x800144b8 (a3 < 0x100, v1 == 0, a3 < 0x1b):
+- v1 = 0x8004F324, v0 = a3 * 2 (from sll in delay slot of j)
+- At 0x800144b8: addu v0, v0, v1 → v0 = a3*2 + 0x8004F324
+- lhu t0, 0x0(v0) → t0 = halfword at 0x8004F324 + a3*2
+
+Wait, but a0 is not set in this path! Let me re-check.
+
+At 0x80014394: `j 0x800144b8`, delay slot `sll v0, a3, 1`.
+So at 0x800144b8: v0 = a3 * 2, v1 = 0x8004F324.
+Then: `addu v0, v0, v1` → v0 = a3*2 + 0x8004F324.
+Then: `lhu t0, 0x0(v0)` → t0 = halfword at that address.
+
+But wait, the code at 0x800144b4 does `sll v0, a0, 1`. If we jump to 0x800144b8 (not 0x800144b4), we skip the sll. Let me re-check.
+
+Looking at the jumps:
+- 0x80014394: `j 0x800144b8` (skips 0x800144b4)
+- 0x800143AC: `j 0x800144b8` (skips 0x800144b4)
+- 0x800143C4: `j 0x800144b8` (skips 0x800144b4)
+- 0x80014434: `j 0x800144b4` (includes 0x800144b4)
+- 0x8001444C: `j 0x800144b4` (includes 0x800144b4)
+- 0x80014498: `j 0x800144b4` (includes 0x800144b4)
+- 0x800144B0: falls through to 0x800144B4
+
+So there are two convergence points:
+- 0x800144b8: v0 is pre-computed (a3*2), v1 is the base address
+- 0x800144b4: v0 = a0*2, then addu v0, v0, v1
+
+For the 0x800144b8 paths:
+- v0 = a3 * 2 (from sll in delay slot)
+- v1 = base address
+- addu v0, v0, v1 → v0 = base + a3*2
+- lhu t0, 0x0(v0)
+
+For the 0x800144b4 paths:
+- sll v0, a0, 1 → v0 = a0 * 2
+- addu v0, v0, v1 → v0 = a0*2 + v1
+- lhu t0, 0x0(v0)
+
+In the 0x800144b4 paths, a0 = a3 - 0x100 (set earlier).
+
+OK so the pattern is:
+- If a3 < 0x100: index = a3, look up in a table at base + a3*2
+- If a3 >= 0x100: index = a3 - 0x100, look up in a table at base + (a3-0x100)*2
+
+This makes sense as a character roster lookup. The byte at 0x8008A2C8 determines which table to use.
+
+**Convergence point 0x800144c0:**
+```
+800144C0  lui     v0, 0x8006
+800144C4  sltiu   v1, a3, 0x100
+```
+
+Then falls through to 0x800144c8.
+
+**Convergence point 0x800144c8:**
+```
+800144C8  beqz    v1, 0x800144f8  ; if v1 == 0 (a3 < 0x100), branch
+800144CC  sh      t0, -0x1b64(v0)  ; = 0x8005E49C
+800144D0  lw      v0, -0x5d38(t1)  ; = 0x800496A4
+800144D4  nop
+800144D8  lw      a0, 0xa4(v0)     ; a0 = word at 0x800496A4 + 0xA4 = 0x80049748
+800144DC  sll     v1, a3, 2
+800144E0  addu    v1, v1, a0       ; v1 = a0 + a3*4
+800144E4  lw      a0, 0x0(v1)      ; a0 = word at (a0 + a3*4)
+800144E8  jal     0x8001467c
+800144EC  nop
+800144F0  j       0x8001451c
+800144F4  nop
+```
+
+Wait, at 0x800144c8, v1 was set in the delay slot of various jumps. Let me check:
+
+For paths that jump to 0x800144c8:
+- 0x8001436C: delay slot `sltiu v1, a3, 0x100` → v1 = (a3 < 0x100)
+- 0x8001437C: delay slot `sltiu v1, a3, 0x100` → v1 = (a3 < 0x100)
+- 0x8001440C: delay slot `sltiu v1, a3, 0x100` → v1 = (a3 < 0x100)
+- 0x8001441C: delay slot `sltiu v1, a3, 0x100` → v1 = (a3 < 0x100)
+- 0x80014480: delay slot `sltiu v1, a3, 0x100` → v1 = (a3 < 0x100)
+
+And for the path from 0x800144c0:
+- 0x800144C4: `sltiu v1, a3, 0x100` → v1 = (a3 < 0x100)
+
+So at 0x800144c8, v1 = (a3 < 0x100) in all cases. And v0 = 0x80060000 (from the lui in the delay slot before the j, or from 0x800144C0).
+
+Wait, for the path from 0x800144c0:
+```
+800144C0  lui     v0, 0x8006
+800144C4  sltiu   v1, a3, 0x100
+800144C8  beqz    v1, 0x800144f8
+```
+
+So v0 = 0x80060000, v1 = (a3 < 0x100).
+
+For the paths that jump directly to 0x800144c8:
+- v0 = 0x80060000 (from `lui v0, 0x8006` in delay slot)
+- v1 = (a3 < 0x100) (from `sltiu v1, a3, 0x100` in delay slot)
+
+OK so at 0x800144c8:
+- If v1 == 0 (a3 >= 0x100): branch to 0x800144f8
+- If v1 != 0 (a3 < 0x100): fall through
+
+If a3 < 0x100:
+```
+800144CC  sh      t0, -0x1b64(v0)  ; = 0x8005E49C
+```
+Store t0 as halfword at 0x8005E49C.
+
+```
+800144D0  lw      v0, -0x5d38(t1)  ; = 0x800496A4
+```
+
+Wait, t1 was set earlier. Let me check which t1 value is in effect.
+
+For the a3 < 0x100 path:
+- t1 was set at 0x80014348: `move t1, v0` where v0 = 0x80090000. So t1 = 0x80090000.
+- 0x800144D0: `lw v0, -0x5d38(t1)` = 0x80090000 - 0x5D38 = 0x8008A2C8.
+
+But the comment says `; = 0x800496A4`. Again a discrepancy. Let me trust the tool.
+
+Actually wait, I need to be more careful. The comment at 0x800144D0 says `; = 0x800496A4`. But t1 = 0x80090000, so 0x80090000 - 0x5D38 = 0x8008A2C8. The tool says 0x800496A4.
+
+Hmm, 0x800496A4 + 0x5D38 = 0x8004F3DC. So if t1 were 0x8004F3DC, the address would be 0x800496A4. But t1 is 0x80090000.
+
+I think there might be an error in the tool's resolution, or I'm misunderstanding something. Let me just use the tool's values as instructed.
+
+Actually, wait. Let me re-read the instructions: "If a lui+offset address is already resolved in the input (Ghidra output, or a "; = 0x8008A350" comment from the resolve_mips tool), use it as given; do not recompute it."
+
+So I should use 0x800496A4. But this is confusing because the arithmetic doesn't work out. Let me just note this as an open question.
+
+Actually, I wonder if the tool is resolving based on a different register value. Maybe the tool is looking at a different path where t1 has a different value. Or maybe the tool is wrong. In any case, I'll use the given values.
+
+Let me continue:
+
+```
+800144D0  lw      v0, -0x5d38(t1)  ; = 0x800496A4
+800144D4  nop
+800144D8  lw      a0, 0xa4(v0)     ; a0 = word at 0x800496A4 + 0xA4 = 0x80049748
+800144DC  sll     v1, a3, 2
+800144E0  addu    v1, v1, a0       ; v1 = a0 + a3*4
+800144E4  lw      a0, 0x0(v1)      ; a0 = word at (a0 + a3*4)
+800144E8  jal     0x8001467c
+800144EC  nop
+800144F0  j       0x8001451c
+800144F4  nop
+```
+
+So: load a pointer from 0x80049748, then index into an array of pointers at (that_pointer + a3*4), load the value, and call 0x8001467c with it.
+
+If a3 >= 0x100 (at 0x800144f8):
+```
+800144F8  lui     v0, 0x8006
+800144FC  lw      v1, -0x1998(v0)  ; = 0x8005E668
+80014500  nop
+80014504  lw      a0, 0x4(v1)      ; a0 = word at 0x8005E668 + 4 = 0x8005E66C
+80014508  sll     v0, a3, 2
+8001450C  addu    v0, v0, a0       ; v0 = a0 + a3*4
+80014510  lw      a0, -0x400(v0)   ; a0 = word at (a0 + a3*4 - 0x400)
+80014514  jal     0x8001467c
+80014518  nop
+```
+
+So: load a pointer from 0x8005E66C, then index into an array at (that_pointer + a3*4 - 0x400), load the value, and call 0x8001467c.
+
+**Epilogue:**
+```
+8001451C  lw      ra, 0x10(sp)
+80014520  nop
+80014524  jr      ra
+80014528  addiu   sp, sp, 0x18
+```
+
+Standard epilogue. Note: v0 is not set before jr ra, so the return value is whatever the last call (0x8001467c) left in v0. Actually wait, the jal at 0x800144E8 or 0x80014514 calls 0x8001467c, and after the jal, v0 contains the return value of that call. Then we jump to 0x8001451c (or fall through) and return. So the return value is the return value of 0x8001467c.
+
+Wait, but there's a `j 0x8001451c` at 0x800144F0. The delay slot is `nop`. So v0 is preserved from the jal.
+
+And for the a3 >= 0x100 path, after `jal 0x8001467c` at 0x80014514, we fall through to 0x8001451c. v0 is the return value of 0x8001467c.
+
+So the function returns whatever 0x8001467c returns.
+
+Now let me also check: does the function always call 0x8001467c? Let me trace all paths:
+
+1. a3 < 0x100, byte at 0x8008A2C8 == 0, a3 < 0x1b:
+   → lhu t0 from table, sh t0 to 0x8005E49C, jal 0x8001467c ✓
+
+2. a3 < 0x100, byte at 0x8008A2C8 == 0, a3 >= 0x1b:
+   → sh t0 to 0x8005E49C (t0 was set to 0x100 in delay slot at 0x8001433C), jal 0x8001467c ✓
+
+Wait, actually let me re-check. At 0x80014338:
+```
+80014338  beqz    v0, 0x800143cc
+8001433C  addiu   t0, zero, 0x100
+```
+
+If a3 < 0x100 (v0 == 1, beqz not taken), t0 = 0x100. Then we go to 0x80014340.
+
+If a3 >= 0x100 (v0 == 0, beqz taken), t0 = 0x100, and we go to 0x800143cc.
+
+So t0 = 0x100 in both cases initially. But then t0 gets overwritten by the lhu in the table lookup paths.
+
+For the "a3 >= 0x1b" paths (which go to 0x800144c0), t0 is still 0x100 (from the initial addiu). So we store 0x100 to 0x8005E49C.
+
+3. a3 < 0x100, byte at 0x8008A2C8 == 1 or 2:
+   → j 0x800144c8, sh t0 (0x100) to 0x8005E49C, jal 0x8001467c ✓
+
+4. a3 < 0x100, byte at 0x8008A2C8 == 3, a3 < 0x1b:
+   → lhu t0 from table, sh t0 to 0x8005E49C, jal 0x8001467c ✓
+
+5. a3 < 0x100, byte at 0x8008A2C8 == 3, a3 >= 0x1b:
+   → sh t0 (0x100) to 0x8005E49C, jal 0x8001467c ✓
+
+6. a3 < 0x100, byte at 0x8008A2C8 == 7, a3 < 0x1b:
+   → lhu t0 from table, sh t0 to 0x8005E49C, jal 0x8001467c ✓
+
+7. a3 < 0x100, byte at 0x8008A2C8 == 7, a3 >= 0x1b:
+   → sh t0 (0x100) to 0x8005E49C, jal 0x8001467c ✓
+
+8. a3 < 0x100, byte at 0x8008A2C8 >= 4 and != 7:
+   → j 0x800144c8, sh t0 (0x100) to 0x8005E49C, jal 0x8001467c ✓
+
+9. a3 >= 0x100, 0x8005FBB0 == 1, byte at 0x8008A2C8 == 0, (a3-0x100) < 7:
+   → lhu t0 from table, sh t0 to 0x8005E49C, jal 0x8001467c ✓
+
+10. a3 >= 0x100, 0x8005FBB0 == 1, byte at 0x8008A2C8 == 0, (a3-0x100) >= 7:
+    → sh t0 (0x100) to 0x8005E49C, jal 0x8001467c ✓
+
+11. a3 >= 0x100, 0x8005FBB0 == 1, byte at 0x8008A2C8 == 1 or 2:
+    → j 0x800144c8, sh t0 (0x100) to 0x8005E49C, jal 0x8001467c ✓
+
+12. a3 >= 0x100, 0x8005FBB0 == 1, byte at 0x8008A2C8 == 3, (a3-0x100) < 7:
+    → lhu t0 from table, sh t0 to 0x8005E49C, jal 0x8001467c ✓
+
+13. a3 >= 0x100, 0x8005FBB0 == 1, byte at 0x8008A2C8 == 3, (a3-0x100) >= 7:
+    → sh t0 (0x100) to 0x8005E49C, jal 0x8001467c ✓
+
+14. a3 >= 0x100, 0x8005FBB0 == 1, byte at 0x8008A2C8 == 11:
+    → j 0x800144c0, sh t0 (0x299) to 0x8005E49C, jal 0x8001467c
+
+Wait! At 0x80014454:
+```
+80014454  j       0x800144c0
+80014458  addiu   t0, zero, 0x299  ; delay slot: t0 = 0x299
+```
+
+So t0 = 0x299, not 0x100! This is a special case.
+
+15. a3 >= 0x100, 0x8005FBB0 == 1, byte at 0x8008A2C8 >= 4 and != 11:
+    → j 0x800144c8, sh t0 (0x100) to 0x8005E49C, jal 0x8001467c ✓
+
+16. a3 >= 0x100, 0x8005FBB0 != 1, byte at 0x800496A4 == 0, (a3-0x100) < 0xb:
+    → lhu t0 from table, sh t0 to 0x8005E49C, jal 0x8001467c ✓
+
+17. a3 >= 0x100, 0x8005FBB0 != 1, byte at 0x800496A4 == 0, (a3-0x100) >= 0xb:
+    → sh t0 (0x100) to 0x8005E49C, jal 0x8001467c ✓
+
+Wait, but in this path, t0 was set to 0x100 at 0x8001433C. Let me verify.
+
+At 0x80014338: beqz v0, 0x800143cc. Since a3 >= 0x100, v0 = 0, branch taken. Delay slot: t0 = 0x100.
+
+Then we go to 0x800143cc, and eventually to 0x8001445c (because 0x8005FBB0 != 1).
+
+At 0x8001445c, we read the byte at 0x800496A4. If it's 0 and (a3-0x100) >= 0xb, we go to 0x800144c0. t0 is still 0x100.
+
+18. a3 >= 0x100, 0x8005FBB0 != 1, byte at 0x800496A4 == 3, (a3-0x100) < 0xb:
+    → lhu t0 from table, sh t0 to 0x8005E49C, jal 0x8001467c ✓
+
+19. a3 >= 0x100, 0x8005FBB0 != 1, byte at 0x800496A4 == 3, (a3-0x100) >= 0xb:
+    → sh t0 (0x100) to 0x8005E49C, jal 0x8001467c ✓
+
+20. a3 >= 0x100, 0x8005FBB0 != 1, byte at 0x800496A4 != 0 and != 3:
+    → j 0x800144c8, sh t0 (0x100) to 0x8005E49C, jal 0x8001467c ✓
+
+So in all cases, the function:
+1. Determines a value (t0) based on the stage number (a3) and some mode/character selection bytes.
+2. Stores t0 as a halfword at 0x8005E49C.
+3. Looks up a pointer based on the stage number.
+4. Calls 0x8001467c with that pointer.
+5. Returns the return value of 0x8001467c.
+
+Now, looking at the project notes:
+- `0x8005FBB0` is described as "mode byte" in FRIDA_PORT_RESEARCH.md: "mode byte `0x8005FBB0` is 1 for Fever"
+- `0x8008A2C8` is described as "stage number variable" in ANSWER_KEY_STAGES.md
+- `0x8005E668` is related to "P1 character" in ENDING_ISSUES_CLAUDE_HANDOFF.md
+- `0x8005E49C` is a halfword that seems to store some kind of value (maybe a character ID or state)
+- The tables at 0x8004F324, 0x8004F35C, 0x8004F394, 0x8004F3CC, 0x8004F3DC, 0x8004F3EC, 0x8004F404 are described in datarefs.txt as having sizes 56, 56, 56, 16, 16, 24, 22 bytes respectively.
+
+Wait, the sizes are in bytes. If they store halfwords (2 bytes each), then:
+- 56 bytes / 2 = 28 entries (0-27, which matches the 0x1b = 27 limit)
+- 16 bytes / 2 = 8 entries (0-7, which matches the 0x7 = 7 limit)
+- 24 bytes / 2 = 12 entries (0-11, which matches the 0xb = 11 limit)
+- 22 bytes / 2 = 11 entries (0-10, which matches the 0xb = 11 limit)
+
+This all makes sense! The tables contain per-stage data, and the number of entries matches the limit checked before indexing.
+
+Now let me think about what the byte at 0x8008A2C8 represents. From the notes:
+- ANSWER_KEY_STAGES.md says it's "Likely the current stage number"
+- But in this function, it's used as a selector for which table to use (values 0, 1/2, 3, 7, 11, or other)
+- The values 0, 3, 7, 11 seem like they could be "character selection mode" or "game mode" rather than a stage number
+
+Actually, looking more carefully, the byte at 0x8008A2C8 is used to select different tables. The values are:
+- 0: one set of tables
+- 1 or 2: special case (just use default t0)
+- 3: another set of tables
+- 7: another set of tables
+- 11: special case (t0 = 0x299)
+- other: default
+
+This looks like a "character selection" or "game mode" selector. In Bust a Groove 2, different characters have different move sets, and the tables might contain per-stage character data (like which moves are available, or character state).
+
+Actually, re-reading the notes more carefully:
+- FRIDA_PORT_RESEARCH.md:498: "builds the stage object `*0x8008A2C8`"
+- This suggests 0x8008A2C8 is a pointer to a stage object, and the byte at that address is a field of the stage object.
+
+So the function takes a stage index (a3), reads the stage object's mode/type byte, and based on that, looks up per-stage data from different tables.
+
+Let me now think about what 0x8005E49C stores. It's a halfword (16-bit value). From the datarefs, it's written by multiple functions (0x80013F78, 0x80014314, 0x800144CC, 0x80014548, 0x80014594, 0x800178CC). The values stored are either 0x100 (default), 0x299 (special), or values from the tables. This could be a "character state" or "move ID" or "animation ID" for the current stage.
+
+Actually, 0x100 = 256 and 0x299 = 665. These look like they could be animation IDs or move IDs.
+
+Let me also think about the call to 0x8001467c. It receives a pointer that's looked up from an array indexed by the stage number. This could be a "stage data" pointer or a "character data" pointer that gets initialized/set up.
+
+Now let me write the pseudocode.
+
+Actually, let me re-examine the flow for the a3 >= 0x100 case more carefully.
+
+When a3 >= 0x100:
+- First check 0x8005FBB0 (mode byte)
+- If mode == 1: use 0x8008A2C8 byte as selector, limits are 7 (for values 0 and 3)
+- If mode != 1: use 0x800496A4 byte as selector, limits are 0xb (for values 0 and 3)
+
+The different limits (7 vs 0xb=11) and different selector bytes suggest different "modes" have different numbers of stages or different character sets.
+
+Let me also note: in the a3 >= 0x100 path, the index is (a3 - 0x100), not a3. So the stage numbers are offset by 0x100 for the second set.
+
+Now let me write the C pseudocode:
+
+```c
+// FUN_80014328(stage_index)
+// stage_index: a3 (original a0)
+// Returns: return value of FUN_8001467c
+
+void FUN_80014328(int stage_index) {
+    int t0; // value to store at 0x8005E49C
+    int selector; // mode/type byte
+    int index; // table index
+    int base_addr; // table base address
+    
+    t0 = 0x100; // default value
+    
+    if (stage_index < 0x100) {
+        // First set of stages
+        selector = *(char*)0x8008A2C8;
+        
+        if (selector == 3) {
+            if (stage_index < 0x1b) {
+                base_addr = 0x8004F35C;
+                index = stage_index;
+                t0 = *(unsigned short*)(base_addr + index * 2);
+            }
+            // else: t0 stays 0x100
+        } else if (selector < 4) {
+            if (selector == 0) {
+                if (stage_index < 0x1b) {
+                    base_addr = 0x8004F324;
+                    index = stage_index;
+                    t0 = *(unsigned short*)(base_addr + index * 2);
+                }
+            }
+            // else (1 or 2): t0 stays 0x100
+        } else {
+            if (selector == 7) {
+                if (stage_index < 0x1b) {
+                    base_addr = 0x8004F394;
+                    index = stage_index;
+                    t0 = *(unsigned short*)(base_addr + index * 2);
+                }
+            }
+            // else: t0 stays 0x100
+        }
+    } else {
+        // Second set of stages (offset by 0x100)
+        int mode = *(char*)0x8005FBB0;
+        int local_index = stage_index - 0x100;
+        
+        if (mode == 1) {
+            selector = *(char*)0x8008A2C8;
+            if (selector == 3) {
+                if (local_index < 7) {
+                    base_addr = 0x8004F3DC;
+                    index = local_index;
+                    t0 = *(unsigned short*)(base_addr + index * 2);
+                }
+            } else if (selector < 4) {
+                if (selector == 0) {
+                    if (local_index < 7) {
+                        base_addr = 0x8004F3CC;
+                        index = local_index;
+                        t0 = *(unsigned short*)(base_addr + index * 2);
+                    }
+                }
+            } else {
+                if (selector == 11) {
+                    t0 = 0x299;
+                }
+                // else: t0 stays 0x100
+            }
+        } else {
+            selector = *(char*)0x800496A4;
+            if (selector == 0) {
+                if (local_index < 0xb) {
+                    base_addr = 0x8004F3EC;
+                    index = local_index;
+                    t0 = *(unsigned short*)(base_addr + index * 2);
+                }
+            } else if (selector == 3) {
+                if (local_index < 0xb) {
+                    base_addr = 0x8004F404;
+                    index = local_index;
+                    t0 = *(unsigned short*)(base_addr + index * 2);
+                }
+            }
+            // else: t0 stays 0x100
+        }
+    }
+    
+    // Store the value
+    *(unsigned short*)0x8005E49C = t0;
+    
+    // Look up and call
+    int ptr;
+    if (stage_index < 0x100) {
+        // v0 = word at 0x80049748 (0x800496A4 + 0xA4)
+        // a0 = word at (v0 + stage_index * 4)
+        ptr = *(int*)(*(int*)0x80049748 + stage_index * 4);
+    } else {
+        // v1 = word at 0x8005E668
+        // a0 = word at 0x8005E66C (v1 + 4)
+        // a0 = word at (a0 + stage_index * 4 - 0x400)
+        ptr = *(int*)(*(int*)0x8005E66C + stage_index * 4 - 0x400);
+    }
+    
+    FUN_8001467c(ptr);
+}
+```
+
+Wait, I need to double-check the pointer lookup for the a3 >= 0x100 case.
+
+```
+800144F8  lui     v0, 0x8006
+800144FC  lw      v1, -0x1998(v0)  ; = 0x8005E668
+80014500  nop
+80014504  lw      a0, 0x4(v1)      ; a0 = *(int*)0x8005E66C
+80014508  sll     v0, a3, 2
+8001450C  addu    v0, v0, a0       ; v0 = a0 + a3*4
+80014510  lw      a0, -0x400(v0)   ; a0 = *(int*)(a0 + a3*4 - 0x400)
+80014514  jal     0x8001467c
+```
+
+So: a0 = *(int*)(*(int*)0x8005E66C + a3*4 - 0x400)
+
+And for a3 < 0x100:
+```
+800144D0  lw      v0, -0x5d38(t1)  ; = 0x800496A4 (per tool)
+800144D4  nop
+800144D8  lw      a0, 0xa4(v0)     ; a0 = *(int*)(0x800496A4 + 0xA4) = *(int*)0x80049748
+800144DC  sll     v1, a3, 2
+800144E0  addu    v1, v1, a0       ; v1 = a0 + a3*4
+800144E4  lw      a0, 0x0(v1)      ; a0 = *(int*)(a0 + a3*4)
+800144E8  jal     0x8001467c
+```
+
+So: a0 = *(int*)(*(int*)0x80049748 + a3*4)
+
+Now, about the return value: the function calls 0x8001467c and then returns. The return value in v0 is whatever 0x8001467c returns. The function itself doesn't modify v0 after the jal.
+
+Let me also note: the function stores to 0x8005E49C in ALL paths (it's in the convergence point at 0x800144c8/0x800144c0). Let me verify this.
+
+Looking at the code flow:
+- All paths eventually reach either 0x800144c0 or 0x800144c8.
+- 0x800144c0 falls through to 0x800144c4, then 0x800144c8.
+- At 0x800144c8: if v1 == 0 (a3 >= 0x100), branch to 0x800144f8. Otherwise, store t0 to 0x8005E49C.
+
+Wait! If a3 >= 0x100, we branch to 0x800144f8 and do NOT store to 0x8005E49C!
+
+Let me re-check:
+```
+800144C8  beqz    v1, 0x800144f8  ; if v1 == 0 (a3 >= 0x100), branch
+800144CC  sh      t0, -0x1b64(v0)  ; = 0x8005E49C
+```
+
+v1 = (a3 < 0x100). If a3 >= 0x100, v1 = 0, branch taken, skip the store.
+
+So for a3 >= 0x100, we do NOT store to 0x8005E49C!
+
+Let me re-trace:
+- a3 < 0x100: store t0 to 0x8005E49C, then do the pointer lookup and call.
+- a3 >= 0x100: skip the store, do a different pointer lookup and call.
+
+This changes my understanding. Let me redo the flow:
+
+**Path A: a3 < 0x100**
+1. Determine t0 based on selector and stage_index
+2. Store t0 to 0x8005E49C
+3. Look up pointer: *(int*)(*(int*)0x80049748 + a3*4)
+4. Call 0x8001467c(ptr)
+
+**Path B: a3 >= 0x100**
+1. Determine t0 (but don't store it!)
+2. Look up pointer: *(int*)(*(int*)0x8005E66C + a3*4 - 0x400)
+3. Call 0x8001467c(ptr)
+
+Wait, but in Path B, we still compute t0 (from the table lookups or defaults). We just don't store it. That's a bit odd. Unless the t0 computation is a side effect I'm not seeing... No, it's just register manipulation.
+
+Actually, wait. Let me re-read the code at 0x800144c0:
+```
+800144C0  lui     v0, 0x8006
+800144C4  sltiu   v1, a3, 0x100
+800144C8  beqz    v1, 0x800144f8
+800144CC  sh      t0, -0x1b64(v0)  ; = 0x8005E49C
+```
+
+And at 0x800144c8, the paths that jump here directly (not through 0x800144c0) have:
+- v0 = 0x80060000 (from lui in delay slot)
+- v1 = (a3 < 0x100) (from sltiu in delay slot)
+
+So yes, if a3 >= 0x100, v1 = 0, and we branch to 0x800144f8, skipping the store.
+
+This means:
+- For a3 < 0x100: the function stores a value to 0x8005E49C and calls 0x8001467c.
+- For a3 >= 0x100: the function just calls 0x8001467c (with a different pointer).
+
+The t0 computation for a3 >= 0x100 is still done (it's in the code paths before reaching 0x800144c8), but the result is discarded. That's a bit wasteful but possible in optimized code. Or maybe I'm wrong and the t0 paths for a3 >= 0x100 don't actually compute t0 in all cases.
+
+Actually, looking more carefully, for a3 >= 0x100:
+- If mode == 1 and selector == 11: t0 = 0x299 (set at 0x80014458)
+- If mode == 1 and selector == 0 or 3 with valid index: t0 = table value
+- Otherwise: t0 = 0x100 (from initial)
+
+But since we don't store it, it doesn't matter. The code still executes the table lookup instructions though.
+
+OK, I think I have a good understanding now. Let me write the final pseudocode.
+
+One more thing: the function's return value. After the jal to 0x8001467c, v0 contains the return value of that function. Then we jump to 0x8001451c (or fall through) and do `lw ra, 0x10(sp)` and `jr ra`. So the return value of FUN_80014328 is the return value of FUN_8001467c.
+
+Actually, I need to check: is there anything between the jal and the jr ra that modifies v0?
+
+Path A (a3 < 0x100):
+```
+800144E8  jal     0x8001467c
+800144EC  nop
+800144F0  j       0x8001451c
+800144F4  nop
+8001451C  lw      ra, 0x10(sp)
+80014520  nop
+80014524  jr      ra
+80014528  addiu   sp, sp, 0x18
+```
+
+No modification of v0 between jal and jr ra. ✓
+
+Path B (a3 >= 0x100):
+```
+80014514  jal     0x8001467c
+80014518  nop
+8001451C  lw      ra, 0x10(sp)
+80014520  nop
+80014524  jr      ra
+80014528  addiu   sp, sp, 0x18
+```
+
+No modification of v0. ✓
+
+So the return value is indeed the return value of 0x8001467c.
+
+Now let me also think about what 0x800496A4 is. In the a3 < 0x100 path, we read from 0x800496A4 + 0xA4 = 0x80049748 to get a base pointer, then index into an array of pointers. In the a3 >= 0x100 path (mode != 1), we read the byte at 0x800496A4 as a selector.
+
+So 0x800496A4 seems to be a structure with:
+- Byte 0: selector/mode
+- Offset 0xA4: pointer to array of stage data pointers
+
+And 0x8005E668 is a structure with:
+- Offset 0: (unused in this function)
+- Offset 4: pointer to array of stage data pointers
+
+From the notes: "P1 character `8005E6A0`, with `8005E668`/`8005E6C8` cleared" - so 0x8005E668 is related to P1 character data.
+
+Let me finalize my analysis and write the answer.
+
+Actually, one more check. Let me verify the address 0x80049748:
+0x800496A4 + 0xA4 = 0x80049748. Yes.
+
+And 0x8005E66C:
+0x8005E668 + 4 = 0x8005E66C. Yes.
+
+Now, about the tables:
+- 0x8004F324: 56 bytes = 28 halfwords (indices 0-27, limit 0x1b=27) ✓
+- 0x8004F35C: 56 bytes = 28 halfwords (indices 0-27, limit 0x1b=27) ✓
+- 0x8004F394: 56 bytes = 28 halfwords (indices 0-27, limit 0x1b=27) ✓
+- 0x8004F3CC: 16 bytes = 8 halfwords (indices 0-7, limit 7) ✓
+- 0x8004F3DC: 16 bytes = 8 halfwords (indices 0-7, limit 7) ✓
+- 0x8004F3EC: 24 bytes = 12 halfwords (indices 0-11, limit 0xb=11) ✓
+- 0x8004F404: 22 bytes = 11 halfwords (indices 0-10, limit 0xb=11) ✓
+
+All consistent!
+
+Let me now write the final answer.

@@ -1,0 +1,107 @@
+{
+  "controlled_cpu_attacks": 2,
+  "retained_depth": [
+    132,
+    132,
+    25
+  ],
+  "normal_base": [
+    132,
+    132,
+    132
+  ],
+  "fresh_match": {
+    "p1": 18,
+    "p2": 19,
+    "stage": 14,
+    "alternate": true,
+    "packed": "60a0",
+    "sample": {
+      "state": 15,
+      "phase": 1,
+      "step": 3,
+      "sub": 33,
+      "elapsed": 528526.1671115,
+      "game_type": 1,
+      "clock": 788,
+      "track": 27,
+      "beat": 9,
+      "judge_beat": 9,
+      "total": 192,
+      "winner": 0,
+      "scores": [
+        0,
+        300
+      ]
+    },
+    "actors": [
+      {
+        "slot": 0,
+        "pointer": "0x8012bf7c",
+        "id": 0,
+        "side": 0,
+        "costume": 3,
+        "current": [
+          132,
+          132,
+          132
+        ],
+        "base": [
+          132,
+          132,
+          132
+        ],
+        "anchor": [
+          -784,
+          0,
+          0
+        ],
+        "spawn": [
+          -784,
+          0,
+          0
+        ],
+        "position": [
+          -873,
+          733,
+          -32
+        ],
+        "clip": 0
+      },
+      {
+        "slot": 2,
+        "pointer": "0x801a2758",
+        "id": 0,
+        "side": 1,
+        "costume": 5,
+        "current": [
+          132,
+          132,
+          132
+        ],
+        "base": [
+          132,
+          132,
+          132
+        ],
+        "anchor": [
+          784,
+          0,
+          0
+        ],
+        "spawn": [
+          784,
+          0,
+          0
+        ],
+        "position": [
+          613,
+          612,
+          58
+        ],
+        "clip": 79
+      }
+    ],
+    "scale_assertions": "passed"
+  }
+}

@@ -1,0 +1,9 @@
+baseline ctx32K  layers=44/66  tok/s=[14.696279132758622, 15.554375542345312] vram=15465 MiB crash=False
+ctx 24K          layers=45/66  tok/s=[16.503381147844483, 16.6424395104221] vram=15407 MiB crash=False
+num_gpu 46       layers=46/66  tok/s=[14.609172101109934, 14.567823169127523] vram=14737 MiB crash=False
+num_gpu 48       layers=48/66  tok/s=[18.172423268103397, 18.217704763344702] vram=15287 MiB crash=False
+draft 2          layers=46/66  tok/s=[13.709533911491798, 13.586125848283732] vram=15513 MiB crash=False
+draft 6          layers=42/66  tok/s=[9.915962858666493, 9.918205716724968] vram=14950 MiB crash=False
+draft 8          layers=40/66  tok/s=[10.556549659681924, 10.551268246773061] vram=14636 MiB crash=False
+threads 8        layers=44/66  tok/s=[16.029893763694435, 16.08518054212607] vram=15281 MiB crash=False
+threads 16       layers=44/66  tok/s=[17.93314719075613, 17.950740808729353] vram=15283 MiB crash=False

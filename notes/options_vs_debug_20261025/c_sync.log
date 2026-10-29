@@ -1,0 +1,25 @@
+MIPS integration allowlist: IconGroup_SetPosition, IconGrid_ClearCursorBits, Cursor_MarkIcon, Motion_AccelToward, Motion_EaseToward, Motion_DecayVelocity, CE_DebugSelect_Update, CE_DebugGameFlowInit, CE_EndingViewerDispatch, GameFlow_FinishMatch, CE_DebugScene_LoadStep, Portrait_Upload, CharacterCursor_Init, IconGrid_Initialize, CharacterSelect_LoadUnlocks, SelectMusic_Start, Profile_FormatText, FormatDecimal, IconGrid_DrawCursor, NameLabel_Draw, Profile_Draw, Heading_Draw, CommandModeLabel_Draw, PolyFT4_DrawRect, Tile_Draw, LineG2_Draw, Options_PopupAnimateOpen, Options_TransitionUpdate, Options_TransitionStart, Options_TransitionAtPeak, Selection_ApplyMirrorCostume, SelectState_ExitFade, StagePreview_Upload, FridaCamera_Update, FridaCamera_Angle. Other function bodies are compiled for diagnostics only, not linked into the disc.
+
+Compiled 10 C tables and 35 MIPS functions; 7 guarded regions. Plan: C:\Bust a Groove 2 CE\BAG2_build\generated\c_source\plan.json
+
+Imported CE_DebugSelect_Update at 80098a20
+
+Imported CE_DebugGameFlowInit at 8002dad0
+
+Imported CE_EndingViewerDispatch at 8002ed4c
+
+Imported C_SelectMirrorCode at 80098f20
+
+Imported Selection_ApplyMirrorCostume at 80091998
+
+Imported C_SelectExitCode at 800a1900
+
+Imported Pointer_CE_Pool_SelectUpdate at 8004f7ac
+
+Exporting live bytes; save after this script's transaction ends: Main Executable
+
+Exporting live bytes; save after this script's transaction ends: Select Extension
+
+C tables and MIPS functions synced and exported. Existing Ghidra edits and analysis preserved.
+
+

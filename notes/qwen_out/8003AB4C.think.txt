@@ -1,0 +1,535 @@
+Let me analyze this MIPS R3000A function at 0x8003AB4C carefully.
+
+**Step 1: Understand the arguments and address computation**
+
+Arguments:
+- a0: some index (upper 16 bits used to index into a table)
+- a1: some index (used to compute an offset)
+
+Address computation:
+- `lui v0, 0x8009` → v0 = 0x80090000
+- `addiu v0, v0, -0x5be8` → v0 = 0x80090000 - 0x5BE8 = 0x8008A418 (confirmed by the note)
+- `sll t0, a0, 16` → t0 = a0 << 16
+- `sra t0, t0, 14` → t0 = (a0 << 16) >> 14 = a0 >> 14 (arithmetic shift, but since we're dealing with small indices, this is a0 / 16384... wait, let me reconsider)
+
+Wait, let me re-read:
+- `sll t0, a0, 16` → t0 = a0 << 16 (upper 16 bits of a0 become the upper 32 bits)
+- `sra t0, t0, 14` → t0 = (a0 << 16) >> 14 (arithmetic right shift by 14)
+
+If a0 is a small positive number (say 0 to 15), then a0 << 16 = 0x0000XXXX0000, and >> 14 = 0x000000000000XXXX (the top 18 bits of a0, shifted down by 14). So t0 = a0 >> 14... no wait.
+
+Actually: a0 << 16 puts the 16-bit value in bits 16-31. Then sra by 14 shifts right by 14, so bits 16-31 become bits 2-17. So t0 = (a0 & 0xFFFF) >> 14 * ... no.
+
+Let me think more carefully. If a0 = 0x00000005 (for example):
+- a0 << 16 = 0x00050000
+- 0x00050000 >> 14 (arithmetic) = 0x00000140 = 320
+
+If a0 = 0x0000000F:
+- a0 << 16 = 0x000F0000
+- 0x000F0000 >> 14 = 0x000003C0 = 960
+
+If a0 = 0x00000010:
+- a0 << 16 = 0x00100000
+- 0x00100000 >> 14 = 0x00000400 = 1024
+
+So t0 = (a0 & 0xFFFF) * 64. Because shifting left 16 then right 14 is the same as shifting left 2 (multiply by 4)... wait no.
+
+a0 << 16 >> 14 = a0 << (16-14) = a0 << 2 = a0 * 4? No, that's not right either because of the word boundary.
+
+Actually, for a 32-bit value:
+- sll t0, a0, 16: t0 = a0 * 0x10000 (mod 2^32)
+- sra t0, t0, 14: t0 = t0 / 0x4000 (arithmetic, but for positive values it's just division)
+
+So t0 = (a0 * 0x10000) / 0x4000 = a0 * 4. 
+
+Wait: 0x10000 / 0x4000 = 4. So t0 = a0 * 4? Let me verify:
+- a0 = 5: 5 * 65536 = 327680 = 0x50000. 0x50000 >> 14 = 0x50000 / 0x4000 = 0x140 = 320 = 5 * 64.
+
+Hmm, that's 5 * 64, not 5 * 4. Let me redo.
+
+0x10000 / 0x4000 = 4. So (a0 * 0x10000) / 0x4000 = a0 * 4.
+
+But 5 * 65536 = 327680. 327680 / 16384 = 20. Not 320.
+
+Wait, I'm confusing myself. Let me just do the arithmetic:
+- a0 = 5 (0x00000005)
+- sll t0, a0, 16: t0 = 0x00050000
+- sra t0, t0, 14: 0x00050000 in binary is 0000 0000 0000 0101 0000 0000 0000 0000
+  Shift right 14: 0000 0000 0000 0000 0001 0100 0000 0000 = 0x00000140 = 320
+
+So 5 → 320. That's 5 * 64.
+
+- a0 = 1: sll → 0x00010000, sra 14 → 0x00000040 = 64. So 1 → 64.
+- a0 = 2: sll → 0x00020000, sra 14 → 0x00000080 = 128. So 2 → 128.
+
+So t0 = a0 * 64. This makes sense: sll 16 then sra 14 = net sll 2... wait no. sll 16 then sra 14 is net sll (16-14) = sll 2 = multiply by 4. But I got multiply by 64.
+
+Oh wait, I think I'm making an error. Let me redo:
+- 0x00050000 >> 14: 
+  0x00050000 = 0000 0000 0000 0101 0000 0000 0000 0000
+  >> 14: 0000 0000 0000 0000 0001 0100 0000 0000
+  = 0x00000140 = 320
+
+5 * 64 = 320. Yes.
+
+But sll 16 then sra 14 should be sll 2, which is multiply by 4. 5 * 4 = 20. That contradicts.
+
+Oh wait, I think the issue is that sll is a 32-bit shift. a0 = 5, sll 16 gives 0x00050000. Then sra 14 of 0x00050000:
+
+0x00050000 = 5 * 2^16 = 327680
+327680 >> 14 = 327680 / 16384 = 20
+
+Wait, 327680 / 16384 = 20. But I computed 0x00000140 = 320 above. Let me recheck.
+
+0x00050000 in hex:
+0x00050000 = 5 * 16^4 = 5 * 65536 = 327680
+
+327680 / 16384 = 20 = 0x14
+
+So 0x00050000 >> 14 = 0x14 = 20. I made an error above!
+
+Let me redo the binary:
+0x00050000 = 0000 0000 0000 0101 0000 0000 0000 0000
+
+Shift right 14 positions:
+Take the top 18 bits and put them in the top 18 positions of the result:
+The value is 0000 0000 0000 0101 0000 0000 0000 0000
+After >> 14: 0000 0000 0000 0000 0000 0101 0000 0000 = 0x00000050 = 80
+
+Hmm, that doesn't match either. Let me be more careful.
+
+0x00050000:
+Bit 31-28: 0000
+Bit 27-24: 0000
+Bit 23-20: 0000
+Bit 19-16: 0101
+Bit 15-12: 0000
+Bit 11-8: 0000
+Bit 7-4: 0000
+Bit 3-0: 0000
+
+So the '5' (0101) is in bits 19-16.
+
+Shifting right by 14: bits 19-16 move to bits 5-2.
+Result: bit 5-2 = 0101, all else 0.
+= 0000 0000 0000 0000 0000 0000 0101 0000
+= 0x00000050 = 80
+
+80 = 5 * 16. Hmm.
+
+Wait, I think I need to be more careful. Let me just use the formula:
+(a0 << 16) >> 14 (arithmetic, but positive so same as logical)
+= a0 * 2^16 / 2^14
+= a0 * 2^2
+= a0 * 4
+
+So t0 = a0 * 4. For a0 = 5, t0 = 20. Let me verify: 5 * 65536 = 327680. 327680 / 16384 = 20. Yes!
+
+I was making arithmetic errors with the hex. Let me redo:
+0x00050000 >> 14:
+0x00050000 / 0x4000 = 0x00050000 / 0x4000 = 0x14 = 20.
+
+Yes, t0 = a0 * 4.
+
+So the base address is 0x8008A418 + a0 * 4. This is indexing into an array of 32-bit pointers at 0x8008A418.
+
+The note says: `8008A418 size<= 128` - so this is a table of at most 128/4 = 32 entries (or 128 bytes total).
+
+**Step 2: Compute v1 (the offset within the struct)**
+
+- `sll v0, a1, 16` → v0 = a1 << 16
+- `sra v0, v0, 16` → v0 = a1 (arithmetic shift, but for small positive a1 this is just a1; it's a sign extension of the upper 16 bits, but since a1 is likely small, v0 = a1)
+
+Actually, `sll v0, a1, 16` followed by `sra v0, v0, 16` is the standard MIPS sign-extension idiom for 16-bit values. So v0 = sign_extend_16(a1). For small positive a1, v0 = a1.
+
+- `sll v1, v0, 1` → v1 = v0 * 2
+- `addu v1, v1, v0` → v1 = v0 * 3
+- `sll v1, v1, 2` → v1 = v0 * 12
+- `subu v1, v1, v0` → v1 = v0 * 11
+
+So v1 = a1 * 11.
+
+Then:
+- `lw v0, 0x0(t0)` → v0 = *(0x8008A418 + a0*4) - this is the pointer from the table
+- `sll v1, v1, 4` → v1 = a1 * 11 * 16 = a1 * 176
+- `addu s0, v0, v1` → s0 = table[a0] + a1 * 176
+
+So s0 points to an element in an array of 176-byte structs, indexed by a0 (table index) and a1 (element index).
+
+**Step 3: The flag operations**
+
+The code then does a series of operations on the word at offset 0x98 of the struct:
+
+1. `lw v0, 0x98(s0)` / `and v0, v0, -0x2` / `sw v0, 0x98(s0)` → clear bit 0 of flag word
+
+2. `lw a2, 0x0(t0)` / `addu a2, v1, a2` → a2 = table[a0] + a1*176 (same as s0)
+   `lw v0, 0x98(a2)` / `and v0, v0, -0x3` / `sw v0, 0x98(a2)` → clear bit 1
+
+3. `lw a2, 0x0(t0)` / `addu a2, v1, a2` → same address
+   `lw v0, 0x98(a2)` / `and v0, v0, -0x9` / `sw v0, 0x98(a2)` → clear bits 0 and 3
+
+   Wait, -0x9 = 0xFFFFFFF7. So AND with 0xFFFFFFF7 clears bit 0 and bit 3.
+
+4. `lw a2, 0x0(t0)` / `addu a2, v1, a2` → same address
+   `lw v0, 0x98(a2)` / `and v0, v0, -0x401` / `sw v0, 0x98(a2)` → AND with 0xFFFFFBFF
+
+   -0x401 = 0xFFFFFBFF. This clears bit 0 and bit 10.
+
+   Wait, let me check: 0x401 = 0100 0000 0001. So -0x401 = ~0x401 = 0xFFFFFBFF. This clears bit 0 and bit 10.
+
+   Hmm, but bit 0 was already cleared in step 1. So this is clearing bit 10 (and redundantly bit 0).
+
+5. `lw v0, 0x0(t0)` / `addu v1, v1, v0` → v1 = table[a0] + a1*176 (same as s0)
+   `lw v0, 0x98(v1)` / `ori v0, v0, 0x4` → set bit 2
+   `jal 0x8003f0ec` → call a function (delay slot: sw v0, 0x98(v1))
+   `sw v0, 0x98(v1)` → store the result back
+
+Wait, let me re-read the delay slot. The `jal 0x8003f0ec` is at 0x8003AC0C, and the next instruction at 0x8003AC10 is `sw v0, 0x98(v1)`. This is the delay slot for the jal. So the store happens before the jump.
+
+So the sequence is:
+- Load flag word from 0x98(v1)
+- OR with 0x4 (set bit 2)
+- Store back to 0x98(v1) [delay slot of jal]
+- Call 0x8003f0ec
+
+Then:
+- `jal 0x8003cf8c` → call another function (delay slot: nop)
+
+**Step 4: The struct initialization**
+
+After the two calls, the code initializes various fields of the struct at s0:
+
+- `lw v0, 0x84(s0)` → load from 0x84
+- `lw v1, 0x8c(s0)` → load from 0x8C
+- `lhu a0, 0x56(s0)` → load halfword from 0x56
+- `lw a1, 0x4(s0)` → load from 0x4
+- `lw a2, 0x4(s0)` → load from 0x4 (same as a1)
+- `move t0, s0` → t0 = s0
+
+Then a bunch of stores:
+- `sb zero, 0x14(s0)` → struct+0x14 = 0 (byte)
+- `sw zero, 0x88(s0)` → struct+0x88 = 0 (word)
+- `sb zero, 0x1c(s0)` → struct+0x1C = 0 (byte)
+- `sb zero, 0x18(s0)` → struct+0x18 = 0 (byte)
+- `sb zero, 0x19(s0)` → struct+0x19 = 0 (byte)
+- `sb zero, 0x1e(s0)` → struct+0x1E = 0 (byte)
+- `sb zero, 0x1a(s0)` → struct+0x1A = 0 (byte)
+- `sb zero, 0x1b(s0)` → struct+0x1B = 0 (byte)
+- `sb zero, 0x1f(s0)` → struct+0x1F = 0 (byte)
+- `sb zero, 0x17(s0)` → struct+0x17 = 0 (byte)
+- `sb zero, 0x21(s0)` → struct+0x21 = 0 (byte)
+- `sb zero, 0x1c(s0)` → struct+0x1C = 0 (byte) [redundant with earlier]
+- `sb zero, 0x1d(s0)` → struct+0x1D = 0 (byte)
+- `sb zero, 0x15(s0)` → struct+0x15 = 0 (byte)
+- `sb zero, 0x16(s0)` → struct+0x16 = 0 (byte)
+- `sw v0, 0x90(s0)` → struct+0x90 = value from 0x84
+- `sw v1, 0x94(s0)` → struct+0x94 = value from 0x8C
+- `sh a0, 0x54(s0)` → struct+0x54 = halfword from 0x56
+- `sw a1, 0x0(s0)` → struct+0x00 = value from 0x04
+- `sw a2, 0x8(s0)` → struct+0x08 = value from 0x04
+
+**Step 5: The loop**
+
+```
+8003AC90  addu    v0, s0, a3          ; v0 = s0 + a3
+8003AC94  sb      a3, 0x37(v0)        ; struct[a3 + 0x37] = a3 (byte)
+8003AC98  sb      t2, 0x27(v0)        ; struct[a3 + 0x27] = 0x40 (byte)
+8003AC9C  sh      t1, 0x60(t0)        ; struct+0x60 = 0x7F (halfword) [t0 = s0, so this is always the same address]
+8003ACA0  addiu   a3, a3, 0x1         ; a3++
+8003ACA4  slti    v0, a3, 0x10        ; a3 < 16?
+8003ACA8  bnez    v0, 0x8003ac90      ; if yes, loop
+8003ACAC  addiu   t0, t0, 0x2         ; delay slot (t0 += 2, but t0 is no longer used)
+```
+
+So the loop runs with a3 = 0, 1, 2, ..., 15 (16 iterations):
+- struct[a3 + 0x37] = a3 (byte)
+- struct[a3 + 0x27] = 0x40 (byte)
+- struct+0x60 = 0x7F (halfword) [written every iteration, same address]
+
+Wait, `sh t1, 0x60(t0)` where t0 = s0. So it's always writing to s0 + 0x60. That's redundant across iterations but that's what the code does.
+
+Actually wait - t0 was set to s0 at 0x8003AC3C. And in the delay slot at 0x8003ACAC, t0 is incremented by 2. But the loop goes back to 0x8003AC90, and t0 is not reloaded. So after the first iteration, t0 = s0 + 2, then s0 + 4, etc.
+
+Wait no. Let me re-read. The loop is:
+```
+8003AC90  addu    v0, s0, a3
+8003AC94  sb      a3, 0x37(v0)
+8003AC98  sb      t2, 0x27(v0)
+8003AC9C  sh      t1, 0x60(t0)       ; t0 starts as s0
+8003ACA0  addiu   a3, a3, 0x1
+8003ACA4  slti    v0, a3, 0x10
+8003ACA8  bnez    v0, 0x8003ac90
+8003ACAC  addiu   t0, t0, 0x2        ; delay slot
+```
+
+The delay slot `addiu t0, t0, 0x2` only executes when the branch is NOT taken (i.e., when the loop exits). So during the loop iterations, t0 remains s0. The `sh t1, 0x60(t0)` always writes to s0 + 0x60.
+
+So in each iteration (a3 = 0..15):
+- struct[0x37 + a3] = a3
+- struct[0x27 + a3] = 0x40
+- struct[0x60] = 0x7F
+
+The struct[0x60] write is redundant (same value, same address) but that's what the code does.
+
+**Step 6: After the loop**
+
+```
+8003ACB0  addiu   v0, zero, 0x7f
+8003ACB4  sh      v0, 0x5c(s0)       ; struct+0x5C = 0x7F
+8003ACB8  sh      v0, 0x5e(s0)       ; struct+0x5E = 0x7F
+8003ACBC  lw      ra, 0x14(sp)
+8003ACC0  lw      s0, 0x10(sp)
+8003ACC4  jr      ra
+8003ACC8  addiu   sp, sp, 0x18       ; delay slot
+```
+
+**Step 7: The jal calls**
+
+At 0x8003AC0C: `jal 0x8003f0ec`
+- Arguments: Let me check what's in a0, a1, a2, a3 at this point.
+  - a0: was set by `or a0, a0, a1` at 0x8003ABDC. Originally a0 was the first argument. a1 was shifted: `sll a1, a1, 8` at 0x8003ABC0. So a0 = original_a0 | (original_a1 << 8).
+  - a1: was `sll a1, a1, 8` at 0x8003ABC0. So a1 = original_a1 << 8.
+  - a2: was set to `v1 + table[a0]` at 0x8003ABE0. So a2 = table[original_a0] + original_a1 * 176.
+  - a3: was set to `zero` at 0x8003AC1C... wait, that's after the jal. Let me re-check.
+
+Actually wait, the jal is at 0x8003AC0C. Let me trace the registers more carefully.
+
+Let me re-trace from the beginning:
+
+```
+8003AB4C  addiu   sp, sp, -0x18
+8003AB50  sll     t0, a0, 16          ; t0 = a0 << 16
+8003AB54  lui     v0, 0x8009          ; v0 = 0x80090000
+8003AB58  addiu   v0, v0, -0x5be8    ; v0 = 0x8008A418
+8003AB5C  sra     t0, t0, 14         ; t0 = (a0 << 16) >> 14 = a0 * 4
+8003AB60  addu    t0, t0, v0         ; t0 = 0x8008A418 + a0*4
+8003AB64  sll     v0, a1, 16         ; v0 = a1 << 16
+8003AB68  sra     v0, v0, 16         ; v0 = sign_ext_16(a1) ≈ a1
+8003AB6C  sll     v1, v0, 1          ; v1 = a1 * 2
+8003AB70  addu    v1, v1, v0         ; v1 = a1 * 3
+8003AB74  sll     v1, v1, 2          ; v1 = a1 * 12
+8003AB78  subu    v1, v1, v0         ; v1 = a1 * 11
+8003AB7C  sw      ra, 0x14(sp)       ; save ra
+8003AB80  sw      s0, 0x10(sp)       ; save s0
+8003AB84  lw      v0, 0x0(t0)        ; v0 = table[a0]
+8003AB88  sll     v1, v1, 4          ; v1 = a1 * 176
+8003AB8C  addu    s0, v0, v1         ; s0 = table[a0] + a1*176
+```
+
+Now the flag clearing sequence. Let me track a0, a1:
+
+At this point:
+- a0 = original a0 (unchanged so far)
+- a1 = original a1 (unchanged so far)
+- v1 = a1 * 176
+
+```
+8003AB90  lw      v0, 0x98(s0)       ; load flag
+8003AB94  addiu   a2, zero, -0x2     ; a2 = 0xFFFFFFFE
+8003AB98  and     v0, v0, a2         ; clear bit 0
+8003AB9C  sw      v0, 0x98(s0)       ; store flag
+
+8003ABA0  lw      a2, 0x0(t0)        ; a2 = table[a0]
+8003ABA4  nop
+8003ABA8  addu    a2, v1, a2         ; a2 = table[a0] + a1*176 = s0
+8003ABAC  lw      v0, 0x98(a2)       ; load flag
+8003ABB0  addiu   a3, zero, -0x3     ; a3 = 0xFFFFFFFD
+8003ABB4  and     v0, v0, a3         ; clear bit 1
+8003ABB8  sw      v0, 0x98(a2)       ; store flag
+
+8003ABBC  lw      a2, 0x0(t0)        ; a2 = table[a0]
+8003ABC0  sll     a1, a1, 8          ; a1 = a1 << 8  ← a1 is modified here!
+8003ABC4  addu    a2, v1, a2         ; a2 = table[a0] + a1*176 = s0
+8003ABC8  lw      v0, 0x98(a2)       ; load flag
+8003ABCC  addiu   a3, zero, -0x9     ; a3 = 0xFFFFFFF7
+8003ABD0  and     v0, v0, a3         ; clear bits 0 and 3
+8003ABD4  sw      v0, 0x98(a2)       ; store flag
+
+8003ABD8  lw      a2, 0x0(t0)        ; a2 = table[a0]
+8003ABDC  or      a0, a0, a1         ; a0 = original_a0 | (original_a1 << 8)  ← a0 modified!
+8003ABE0  addu    a2, v1, a2         ; a2 = table[a0] + a1*176 = s0
+8003ABE4  lw      v0, 0x98(a2)       ; load flag
+8003ABE8  addiu   a3, zero, -0x401   ; a3 = 0xFFFFFBFF
+8003ABEC  and     v0, v0, a3         ; clear bits 0 and 10
+8003ABF0  sw      v0, 0x98(a2)       ; store flag
+
+8003ABF4  lw      v0, 0x0(t0)        ; v0 = table[a0]
+8003ABF8  sll     a0, a0, 16         ; a0 = (original_a0 | (original_a1 << 8)) << 16
+8003ABFC  addu    v1, v1, v0         ; v1 = table[a0] + a1*176 = s0
+8003AC00  lw      v0, 0x98(v1)       ; load flag
+8003AC04  sra     a0, a0, 16         ; a0 = (original_a0 | (original_a1 << 8)) << 16 >> 16
+                                     ; = sign_ext_16(original_a0 | (original_a1 << 8))
+                                     ; For small values: a0 = original_a0 | (original_a1 << 8)
+8003AC08  ori     v0, v0, 0x4        ; set bit 2
+8003AC0C  jal     0x8003f0ec         ; call function
+8003AC10  sw      v0, 0x98(v1)       ; store flag (delay slot)
+```
+
+So at the time of `jal 0x8003f0ec`:
+- a0 = original_a0 | (original_a1 << 8) (sign-extended 16-bit)
+- a1 = original_a1 << 8
+- a2 = s0 = table[a0] + a1*176 (the struct pointer)
+- a3 = 0xFFFFFBFF (from the last addiu)
+
+Hmm, but a3 might not be a meaningful argument. Let me check if 0x8003f0ec uses a3.
+
+Actually, I can't see the callee, so I'll just note the register values.
+
+Then:
+```
+8003AC14  jal     0x8003cf8c         ; call function
+8003AC18  nop                        ; delay slot
+```
+
+At this point, the registers are whatever 0x8003f0ec left them. We don't know what it returns. But the code doesn't seem to use any return value from 0x8003f0ec (the v0 was already stored in the delay slot before the call).
+
+Wait, actually the delay slot `sw v0, 0x98(v1)` stores v0 (which was the flag with bit 2 set) BEFORE the jal executes. So the store is independent of the call's return value.
+
+For `jal 0x8003cf8c`, the arguments would be whatever is in a0-a3 at that point, which is whatever 0x8003f0ec left. We can't determine this without seeing the callee.
+
+**Step 8: Summary of the function**
+
+This function:
+1. Looks up a pointer in a table at 0x8008A418 using index a0
+2. Computes an offset a1 * 176 within the pointed-to array
+3. Clears specific bits in a 32-bit flag word at offset 0x98 of the struct
+4. Sets bit 2 of the flag word
+5. Calls 0x8003f0ec and 0x8003cf8c
+6. Initializes various fields of the struct (clearing bytes, copying values)
+7. Runs a loop initializing 16 entries (struct[0x27+i] = 0x40, struct[0x37+i] = i)
+8. Sets struct[0x5C] = 0x7F and struct[0x5E] = 0x7F
+
+This looks like an initialization/reset function for some kind of object or entity, possibly related to a game character or item. The 176-byte struct with flag bits, and the initialization of arrays of 16 entries, suggests this could be a character state reset or a game object initialization.
+
+Given the context of Bust a Groove 2 (a rhythm game), this could be initializing a player character's state, or a song/track state, or a game mode state.
+
+Let me now look at the flag bits more carefully:
+- Bit 0: cleared (0xFFFFFFFE)
+- Bit 1: cleared (0xFFFFFFFD)
+- Bit 0 and 3: cleared (0xFFFFFFF7)
+- Bit 0 and 10: cleared (0xFFFFFBFF)
+- Bit 2: set (0x4)
+
+So after all operations, bits 0, 1, 3, 10 are cleared and bit 2 is set. Bits 2, 4-9, 11-31 are preserved (except bit 2 is explicitly set).
+
+Actually wait, the operations are sequential:
+1. Clear bit 0
+2. Clear bit 1 (on the already-modified value)
+3. Clear bits 0 and 3 (bit 0 already clear)
+4. Clear bits 0 and 10 (bit 0 already clear)
+5. Set bit 2
+
+Net effect: clear bits 0, 1, 3, 10; set bit 2. Other bits unchanged.
+
+**Step 9: The struct layout (partial)**
+
+Based on the stores:
+- 0x00: word (copied from 0x04)
+- 0x04: word (source for 0x00 and 0x08)
+- 0x08: word (copied from 0x04)
+- 0x14: byte (set to 0)
+- 0x15: byte (set to 0)
+- 0x16: byte (set to 0)
+- 0x17: byte (set to 0)
+- 0x18: byte (set to 0)
+- 0x19: byte (set to 0)
+- 0x1A: byte (set to 0)
+- 0x1B: byte (set to 0)
+- 0x1C: byte (set to 0)
+- 0x1D: byte (set to 0)
+- 0x1E: byte (set to 0)
+- 0x1F: byte (set to 0)
+- 0x21: byte (set to 0)
+- 0x27-0x36: 16 bytes (set to 0x40)
+- 0x37-0x46: 16 bytes (set to 0, 1, 2, ..., 15)
+- 0x54: halfword (copied from 0x56)
+- 0x56: halfword (source)
+- 0x5C: halfword (set to 0x7F)
+- 0x5E: halfword (set to 0x7F)
+- 0x60: halfword (set to 0x7F)
+- 0x84: word (source for 0x90)
+- 0x88: word (set to 0)
+- 0x8C: word (source for 0x94)
+- 0x90: word (copied from 0x84)
+- 0x94: word (copied from 0x8C)
+- 0x98: word (flag word)
+
+The struct is at least 0x9C bytes, but we computed the stride as 176 = 0xB0 bytes. So the struct is 0xB0 bytes.
+
+**Step 10: The table at 0x8008A418**
+
+The note says `8008A418 size<= 128`. 128 bytes / 4 bytes per entry = 32 entries maximum. So a0 can be 0-31.
+
+Each entry is a pointer to an array of 176-byte structs. The number of elements per array is unknown (a1 can be 0 to 65535 theoretically, but practically limited by memory).
+
+Given the context of Bust a Groove 2, this could be:
+- A table of character state arrays (e.g., 32 characters, each with multiple states)
+- A table of song/track data
+- A table of game mode configurations
+
+The 16-entry loop (a3 = 0..15) initializing indices and a constant value (0x40) suggests this might be related to a set of 16 items (like 16 notes, 16 slots, etc.).
+
+**Step 11: Let me check the calls**
+
+For `jal 0x8003f0ec`:
+- a0 = original_a0 | (original_a1 << 8)
+- a1 = original_a1 << 8
+- a2 = s0 (struct pointer)
+- a3 = 0xFFFFFBFF (leftover, probably not used)
+
+For `jal 0x8003cf8c`:
+- Arguments unknown (depends on what 0x8003f0ec clobbers)
+
+**Step 12: Now let me write the C pseudocode**
+
+```c
+// a0 = table_index (0-31)
+// a1 = element_index (0-?)
+void FUN_8003AB4C(int a0, int a1) {
+    // Table lookup
+    int *table = (int *)0x8008A418;
+    int *base = table[a0];
+    int *s = base + a1 * 44;  // a1 * 176 / 4 = a1 * 44 words
+    
+    // Clear flag bits 0, 1, 3, 10 at offset 0x98
+    int *flag = (int *)(s + 0x98);
+    *flag &= 0xFFFFFFFE;  // clear bit 0
+    *flag &= 0xFFFFFFFD;  // clear bit 1
+    *flag &= 0xFFFFFFF7;  // clear bits 0, 3
+    *flag &= 0xFFFFFBFF;  // clear bits 0, 10
+    
+    // Set bit 2
+    *flag |= 0x4;
+    
+    // Call 0x8003f0ec
+    int combined = a0 | (a1 << 8);
+    FUN_8003F0EC(combined, a1 << 8, s, 0xFFFFFBFF);
+    
+    // Call 0x8003cf8c
+    FUN_8003CF8C(/* args unknown */);
+    
+    // Initialize struct fields
+    s[0x14/4] = 0; // byte at 0x14
+    // ... etc.
+}
+```
+
+Actually, let me be more precise with the C. Let me use a struct-like representation.
+
+Let me also double-check the `or a0, a0, a1` instruction. At that point:
+- a0 = original a0 (the table index)
+- a1 = original_a1 << 8 (modified at 0x8003ABC0)
+
+So `a0 = original_a0 | (original_a1 << 8)`. This packs both indices into one 16-bit value.
+
+Then `sll a0, a0, 16` followed by `sra a0, a0, 16` is sign extension of the upper 16 bits, which for small positive values gives back the same value. So the final a0 passed to the function is `original_a0 | (original_a1 << 8)`.
+
+This is a common pattern for packing two 8-bit indices into one 16-bit value.
+
+Let me now write the final C code. I'll be careful about the order of stores.
+
+Actually, I realize I should double-check: the `sw zero, 0x88(s0)` stores 4 bytes at offset 0x88. And `sb zero, 0x1c(s0)` is done twice (at 0x8003AC48 and 0x8003AC6C). I'll note the redundancy but write both stores in the C.
+
+Let me also note that the `sh t1, 0x60(t0)` in the loop always writes to the same address (s0 + 0x60) since t0 = s0 throughout the loop (the delay slot increment only happens on exit). So it's effectively just one store, but the code does it 16 times.
+
+Let me write clean C now.

@@ -1,0 +1,784 @@
+{
+  "no_ram_writes": true,
+  "samples": [
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "index": 0,
+      "expected_index": 0,
+      "strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        0,
+        1
+      ],
+      "index": 2,
+      "expected_index": 2,
+      "strings": [
+        "FEMALE",
+        "16",
+        "162",
+        "45",
+        "82",
+        "58",
+        "84",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "FEMALE",
+        "16",
+        "162",
+        "45",
+        "82",
+        "58",
+        "84",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        0,
+        2
+      ],
+      "index": 5,
+      "expected_index": 5,
+      "strings": [
+        "FEMALE",
+        "13",
+        "152",
+        "39",
+        "77",
+        "48",
+        "79",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "FEMALE",
+        "13",
+        "152",
+        "39",
+        "77",
+        "48",
+        "79",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        0,
+        3
+      ],
+      "index": 1,
+      "expected_index": 1,
+      "strings": [
+        "MALE",
+        "22",
+        "183",
+        "75",
+        "94",
+        "66",
+        "86",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "MALE",
+        "22",
+        "183",
+        "75",
+        "94",
+        "66",
+        "86",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        1,
+        3
+      ],
+      "index": 8,
+      "expected_index": 8,
+      "strings": [
+        "MALE",
+        "21",
+        "179",
+        "68",
+        "88",
+        "68",
+        "86",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "MALE",
+        "21",
+        "179",
+        "68",
+        "88",
+        "68",
+        "86",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        1,
+        2
+      ],
+      "index": 9,
+      "expected_index": 9,
+      "strings": [
+        "MALE",
+        "47",
+        "178",
+        "65",
+        "86",
+        "67",
+        "87",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "MALE",
+        "47",
+        "178",
+        "65",
+        "86",
+        "67",
+        "87",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        1,
+        1
+      ],
+      "index": 10,
+      "expected_index": 10,
+      "strings": [
+        " ",
+        "???",
+        "155",
+        "???",
+        "???",
+        "???",
+        "???",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        " ",
+        "???",
+        "155",
+        "???",
+        "???",
+        "???",
+        "???",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        1,
+        0
+      ],
+      "index": 3,
+      "expected_index": 3,
+      "strings": [
+        "MALE",
+        "11",
+        "141",
+        "36",
+        "65",
+        "37",
+        "68",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "MALE",
+        "11",
+        "141",
+        "36",
+        "65",
+        "37",
+        "68",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        2,
+        0
+      ],
+      "index": 7,
+      "expected_index": 7,
+      "strings": [
+        "FEMALE",
+        "17",
+        "170",
+        "46",
+        "84",
+        "55",
+        "85",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "FEMALE",
+        "17",
+        "170",
+        "46",
+        "84",
+        "55",
+        "85",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        2,
+        1
+      ],
+      "index": 4,
+      "expected_index": 4,
+      "strings": [
+        "FEMALE",
+        "24",
+        "168",
+        "49",
+        "89",
+        "58",
+        "84",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "FEMALE",
+        "24",
+        "168",
+        "49",
+        "89",
+        "58",
+        "84",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        2,
+        2
+      ],
+      "index": 12,
+      "expected_index": 12,
+      "strings": [
+        " ",
+        "???",
+        "33",
+        "1",
+        "32",
+        "34",
+        "34",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        " ",
+        "???",
+        "33",
+        "1",
+        "32",
+        "34",
+        "34",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        2,
+        3
+      ],
+      "index": 11,
+      "expected_index": 11,
+      "strings": [
+        " ",
+        "???",
+        "52",
+        "220",
+        "2500",
+        "1700",
+        "2600",
+        "m",
+        "t"
+      ],
+      "expected_strings": [
+        " ",
+        "???",
+        "52",
+        "220",
+        "2500",
+        "1700",
+        "2600",
+        "m",
+        "t"
+      ]
+    },
+    {
+      "cell": [
+        3,
+        3
+      ],
+      "index": 14,
+      "expected_index": 14,
+      "strings": [
+        " ",
+        "???",
+        "45",
+        "3.7",
+        "40",
+        "41",
+        "45",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        " ",
+        "???",
+        "45",
+        "3.7",
+        "40",
+        "41",
+        "45",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        3,
+        2
+      ],
+      "index": 16,
+      "expected_index": 16,
+      "strings": [
+        " ",
+        "???",
+        "164",
+        "???",
+        "???",
+        "???",
+        "???",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        " ",
+        "???",
+        "164",
+        "???",
+        "???",
+        "???",
+        "???",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        3,
+        1
+      ],
+      "index": 13,
+      "expected_index": 13,
+      "strings": [
+        " ",
+        "???",
+        "42",
+        "30",
+        "37",
+        "38",
+        "39",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        " ",
+        "???",
+        "42",
+        "30",
+        "37",
+        "38",
+        "39",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        3,
+        0
+      ],
+      "index": 6,
+      "expected_index": 6,
+      "strings": [
+        " ",
+        "31",
+        "183",
+        "78",
+        "96",
+        "85",
+        "95",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        " ",
+        "31",
+        "183",
+        "78",
+        "96",
+        "85",
+        "95",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        4,
+        0
+      ],
+      "index": 15,
+      "expected_index": 15,
+      "strings": [
+        "MALE",
+        "34",
+        "175",
+        "ddd",
+        "80",
+        "61",
+        "82",
+        "a",
+        ""
+      ],
+      "expected_strings": [
+        "MALE",
+        "34",
+        "175",
+        "ddd",
+        "80",
+        "61",
+        "82",
+        "a",
+        ""
+      ]
+    },
+    {
+      "cell": [
+        4,
+        1
+      ],
+      "index": 17,
+      "expected_index": 17,
+      "strings": [
+        " ",
+        "???",
+        "185",
+        "226",
+        "172",
+        "148",
+        "156",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        " ",
+        "???",
+        "185",
+        "226",
+        "172",
+        "148",
+        "156",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        4,
+        2
+      ],
+      "index": 18,
+      "expected_index": 18,
+      "strings": [
+        "FEMALE",
+        "???",
+        "???",
+        "???",
+        "???",
+        "???",
+        "???",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "FEMALE",
+        "???",
+        "???",
+        "???",
+        "???",
+        "???",
+        "???",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        4,
+        3
+      ],
+      "index": 19,
+      "expected_index": 19,
+      "strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        5,
+        3
+      ],
+      "index": 23,
+      "expected_index": 23,
+      "strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        5,
+        2
+      ],
+      "index": 22,
+      "expected_index": 22,
+      "strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        5,
+        1
+      ],
+      "index": 21,
+      "expected_index": 21,
+      "strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "cell": [
+        5,
+        0
+      ],
+      "index": 20,
+      "expected_index": 20,
+      "strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ],
+      "expected_strings": [
+        "MALE",
+        "20",
+        "171",
+        "60",
+        "81",
+        "62",
+        "84",
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "grid_matches_prior_six_function_build": true,
+  "cursor_records_match_prior_build": true,
+  "xa_track": 13,
+  "unlock_masks": {
+    "expected": [
+      6143,
+      16777215,
+      16777215
+    ],
+    "actual": [
+      6143,
+      16777215,
+      16777215
+    ]
+  },
+  "frida_screenshot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\c_source\\expanded_frida.png",
+    "width": 1278,
+    "height": 1314
+  },
+  "all_24_profiles_pass": true,
+  "final_index": 0,
+  "card": {
+    "slot": 0,
+    "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+    "valid": true,
+    "free_blocks": 14,
+    "total_blocks": 16,
+    "file_count": 1,
+    "files": [
+      {
+        "filename": "BASLUS-01159",
+        "title": "BUST A GROOVE 2",
+        "size": 8192,
+        "num_blocks": 1,
+        "deleted": false
+      }
+    ]
+  },
+  "status": {
+    "state": "paused",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 2021,
+    "internal_frame_number": 850,
+    "global_tick_counter": 1143716557,
+    "session_played_time_seconds": 36,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "0ms \u0002AL\u0001 \u2022 17ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 0 \u0002QF\u0001"
+  }
+}

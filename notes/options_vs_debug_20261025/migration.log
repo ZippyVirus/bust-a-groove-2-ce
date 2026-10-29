@@ -1,0 +1,35 @@
+MIPS integration allowlist: IconGroup_SetPosition, IconGrid_ClearCursorBits, Cursor_MarkIcon, Motion_AccelToward, Motion_EaseToward, Motion_DecayVelocity, CE_DebugSelect_Update, CE_DebugGameFlowInit, CE_EndingViewerDispatch, GameFlow_FinishMatch, CE_DebugScene_LoadStep, Portrait_Upload, CharacterCursor_Init, IconGrid_Initialize, CharacterSelect_LoadUnlocks, SelectMusic_Start, Profile_FormatText, FormatDecimal, IconGrid_DrawCursor, NameLabel_Draw, Profile_Draw, Heading_Draw, CommandModeLabel_Draw, PolyFT4_DrawRect, Tile_Draw, LineG2_Draw, Options_PopupAnimateOpen, Options_TransitionUpdate, Options_TransitionStart, Options_TransitionAtPeak, Selection_ApplyMirrorCostume, SelectState_ExitFade, StagePreview_Upload, FridaCamera_Update, FridaCamera_Angle. Other function bodies are compiled for diagnostics only, not linked into the disc.
+
+Traceback (most recent call last):
+
+  File "C:\Bust a Groove 2 CE\tools\ce_c.py", line 320, in <module>
+
+    main()
+
+    ~~~~^^
+
+  File "C:\Bust a Groove 2 CE\tools\ce_c.py", line 312, in main
+
+    plan_import(args.edits)
+
+    ~~~~~~~~~~~^^^^^^^^^^^^
+
+  File "C:\Bust a Groove 2 CE\tools\ce_c.py", line 256, in plan_import
+
+    plan['functions'], function_changes = plan_functions(previous.get('functions', {}).get('regions', {}), components, images)
+
+                                          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Bust a Groove 2 CE\tools\ce_c_functions.py", line 483, in plan_functions
+
+    changes = merge_regions(regions, previous, components, images)
+
+  File "C:\Bust a Groove 2 CE\tools\ce_c_functions.py", line 347, in merge_regions
+
+    offset = address - int(components[component]['base'], 16)
+
+                           ~~~~~~~~~~^^^^^^^^^^^
+
+KeyError: 'CE Select Assets and Hooks'
+
+

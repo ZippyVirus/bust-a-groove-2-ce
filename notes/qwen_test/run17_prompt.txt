@@ -1,0 +1,58 @@
+You are a reverse engineer working on a PlayStation 1 game (Bust a Groove 2, USA, SLUS_011.59).
+The CPU is a MIPS R3000A, little-endian. Remember MIPS branch delay slots: the instruction
+right after a branch or jump always runs before the branch takes effect.
+Below is one complete function, disassembled from the executable. It starts at 0x8003564C.
+Calls to 0x80040DFC and 0x80040FCC go to Sony PsyQ SDK library functions. 0x800356F8 and 0x800359A0 are game functions.
+Every lui+offset address has already been resolved by a script and is shown after "; =". Use those addresses as given.
+Tasks:
+1. Write C pseudocode for this function. Give every global, local and argument a meaningful name.
+2. List every global variable it touches (use the resolved addresses), whether it reads or writes it, and what each one probably holds.
+3. Identify the two SDK functions and explain both loops: what each one waits for or iterates over, how many times, and when it retries.
+4. Explain what the lwl/lwr/swl/swr instructions at 0x8003569C-0x800356AC do.
+5. Explain in plain English what the function does, when it probably runs, and what it returns.
+Mark every claim as Confirmed (follows directly from the code) or Guess.
+```
+8003564C  addiu   sp, sp, -0x38
+80035650  sw      ra, 0x34(sp)
+80035654  sw      s2, 0x30(sp)
+80035658  sw      s1, 0x2c(sp)
+8003565C  sw      s0, 0x28(sp)
+80035660  jal     0x80040dfc
+80035664  nop
+80035668  beqz    v0, 0x80035660
+8003566C  lui     v0, 0x8009
+80035670  addiu   s2, v0, -0x5cc8  ; = 0x8008A338
+80035674  lui     v1, 0x8005
+80035678  addiu   s1, v1, 0x6b78  ; = 0x80056B78
+8003567C  addiu   s0, zero, 0x3
+80035680  lw      a1, 0x0(s1)
+80035684  jal     0x80040fcc
+80035688  addiu   a0, sp, 0x10
+8003568C  addiu   v0, v0, 0x1
+80035690  sltiu   v0, v0, 0x2
+80035694  bnez    v0, 0x80035680
+80035698  nop
+8003569C  lwl     v0, 0x13(sp)
+800356A0  lwr     v0, 0x10(sp)
+800356A4  nop
+800356A8  swl     v0, 0x3(s2)
+800356AC  swr     v0, 0x0(s2)
+800356B0  addiu   s2, s2, 0x4
+800356B4  addiu   s0, s0, -0x1
+800356B8  bgez    s0, 0x80035680
+800356BC  addiu   s1, s1, 0x4
+800356C0  jal     0x800356f8
+800356C4  nop
+800356C8  addiu   v1, zero, 0x7f
+800356CC  lui     v0, 0x8009
+800356D0  addiu   a0, zero, 0x7f
+800356D4  jal     0x800359a0
+800356D8  sb      v1, -0x5cce(v0)  ; = 0x8008A332
+800356DC  lw      ra, 0x34(sp)
+800356E0  lw      s2, 0x30(sp)
+800356E4  lw      s1, 0x2c(sp)
+800356E8  lw      s0, 0x28(sp)
+800356EC  move    v0, zero
+800356F0  jr      ra
+800356F4  addiu   sp, sp, 0x38
+```

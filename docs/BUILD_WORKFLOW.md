@@ -1,19 +1,21 @@
 # CE builds and persistent save
 
-Shared by Codex and Claude. Updated 2026-10-16.
+Shared by Codex and Claude. Updated 2026-10-24.
 
 ## Output locations
 
-- `C:\Bust a Groove 2 CE\BAG2_build\BAG2CE_USA.cue` is the main CE disc to play.
-- `C:\Bust a Groove 2 CE\BAG2_build\candidate\BAG2CE_USA.cue` is the single reusable test build.
+- `C:\Bust a Groove 2 CE\BAG2_build\candidate\BAG2CE_USA.cue` is always the latest playable CE build.
+- `C:\Bust a Groove 2 CE\BAG2_build\BAG2CE_USA.cue` is the last published snapshot.
 - `C:\Bust a Groove 2 CE\BAG2_build\memorycards\BAG2CE.mcd` is the persistent completed CE card.
 - `C:\Bust a Groove 2 CE\BAG2_build\archive` holds earlier published builds, one folder per
   version (`<date>_<name>`). Publishing moves the previous published build there.
 
-DuckStation's game list scans the project recursively but excludes `candidate`
-and `archive` (`ExcludedPaths` in `settings.ini`), so only the retail discs and
-the published build, titled "Bust A Groove 2 CE (Latest)", are listed. Open an
-archived image directly when an old version is needed.
+DuckStation's game list scans the project recursively and includes `candidate`
+(as of 2026-10-22). It still excludes `archive` (`ExcludedPaths` in `settings.ini`).
+The candidate is titled "Bust A Groove 2 CE (Latest - Candidate)" and the published
+snapshot "Bust A Groove 2 CE (Published Snapshot)" in `custom_properties.ini`.
+Check the path in game properties: `BAG2_build/candidate/BAG2CE_USA.cue`. Open an archived image directly
+when an old version is needed. Rescan the game list after rebuilding if needed.
 
 Reuse the existing candidate in place for each iteration. Do not create extra
 playable copies or DuckStation game-list entries for individual tasks. Save
@@ -40,17 +42,33 @@ preserve the human's edits and reconcile the changed base first.
 
 ## Build, test, publish
 
+When editing C tables or enabled C functions, use **Build Edited C.cmd** or `python tools/ce_c.py build`
+with Studio open. It compiles and syncs the table and MIPS code bytes into Ghidra, exports the
+existing edits and invokes this same wrapper with the Studio profile. Direct
+wrapper builds reject C inputs changed since their last import. See
+`docs/C_SOURCE_WORKFLOW.md`. Initial builds before creating a workspace still
+use the normal wrapper without a C import.
+
 1. From the project root run `python tools/ce_build.py build`. This regenerates
    the CE sources and consolidates selected patches by target file, with a feature
    index from `patches/manifest.json`. Ghidra byte edits apply last.
+   Studio port builds also run `tools/check_port_compatibility.py`. This is a
+   mandatory gate for shared BAG1 movement, stage ABI and known regressions,
+   recorded in `candidate/PORT_COMPATIBILITY.json` and hashed in BUILD.json.
+   Register new ports in `tools/bag1_ports.json`. Runtime checks below remain
+   required; do not bypass the gate to obtain a successful build receipt.
 2. Cold-boot the candidate using DuckStation MCP at
    `http://127.0.0.1:2346/mcp`. Test affected features and record results. Never
    load an older emulator save state as evidence for new disc code.
-3. Shut down emulation, then run `python tools/ce_build.py publish`.
+3. Leave the tested candidate running. The user always opens candidate for the
+   latest build. Publishing is optional; when publishing, shut down emulation,
+   then run `python tools/ce_build.py publish`.
    Publication copies the candidate bytes, checks their build receipt, and
    verifies that the published disc matches. It does not decide whether runtime
    tests are sufficient; the operator must perform and document those tests.
-4. Cold-boot `C:\Bust a Groove 2 CE\BAG2_build\BAG2CE_USA.cue` and check the mounted path and card.
+4. After an optional publication, cold-boot `C:\Bust a Groove 2 CE\BAG2_build\BAG2CE_USA.cue`
+   and check the mounted path and card. Finish by cold-booting candidate again,
+   keeping the latest build at the user's normal path.
 
 Experiments are opt-in: `python tools/ce_build.py build --experiment <name>` adds a generator's patches and
 replacement files (`build.py --extra-patches` / `--replace`) to the candidate. `BUILD.json` records them and
@@ -69,6 +87,36 @@ The manifest lists every applied patch and file digest. `BUILD.json` records the
 candidate artifact digests; the published XML has its source paths rewritten to
 the main build directory, so its digest differs from the candidate XML.
 Only one agent should build/publish at a time.
+
+## OneDrive ROM copy
+
+After a successful `python tools/ce_build.py build`, including Studio and edited-C
+builds that call the wrapper, the project-root `sync-rom.ps1` copies exactly
+`BAG2CE_USA.bin` and `BAG2CE_USA.cue` from candidate to
+`C:\Users\NinSe\OneDrive\ROMs\Bust a Groove 2 CE` on this machine. It resolves the
+personal OneDrive root from `OneDriveConsumer` (or `OneDrive`) on other machines.
+It runs after the mandatory compatibility gate and `BUILD.json` creation.
+Failed builds do not invoke it. Publishing does not invoke it.
+
+Both source SHA256 digests must match `candidate/BUILD.json` before any copy.
+Copied files are hash-checked; unchanged destination files are skipped. The cue
+already references the adjacent bin by filename. No recursion, folder backup,
+deletions, zip files, generated files, receipts, or memory cards are involved.
+Other files already in the destination are left alone. Candidate remains the
+normal DuckStation path. A successful local copy does not confirm cloud upload;
+the signed-in OneDrive client handles that separately.
+
+To retry a failed copy without rebuilding, run from the project root:
+
+```powershell
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .\sync-rom.ps1
+```
+
+Add `-WhatIf` for a preview that writes nothing, or `-Destination 'D:\Some folder'`
+for a one-time alternate destination. Change the default relative path in the
+script to change the automatic build destination. ExecutionPolicy Bypass applies
+only to that PowerShell process. Copy failure returns a nonzero wrapper result
+with an explicit message that the candidate itself was built successfully.
 
 ## Completed save on boot
 
@@ -111,3 +159,12 @@ Cold-boot validation after setup: the published image mounted the dedicated card
 with `BASLUS-01159` present on two successive boots. After each boot the save
 structure at `0x8004F650` contained all 26 character/Dance View flags set to 1.
 No cheat or emulator save-state load was used for these checks.
+
+## Community profile name (2026-10-26)
+
+The established Studio feature set is named `community` (formerly `frida`).
+Use `python tools/ce_build.py build --experiment community`, or Studio's
+Build Candidate action, which supplies the profile automatically. This is a
+name change only: generators, Studio baselines, byte edits, publication rules
+and the mandatory port compatibility gate are unchanged. The old `frida`
+argument and historical receipts remain compatible; new receipts use `community`.

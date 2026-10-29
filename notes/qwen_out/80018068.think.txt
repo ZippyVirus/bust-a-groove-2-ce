@@ -1,0 +1,72 @@
+Let me analyze this function at 0x80018068.
+
+```
+80018068  addiu   sp, sp, -0x18
+8001806C  sw      ra, 0x10(sp)
+80018070  jal     0x8004b5dc
+80018074  nop
+80018078  lw      ra, 0x10(sp)
+8001807C  nop
+80018080  jr      ra
+80018084  addiu   sp, sp, 0x18
+```
+
+Let me trace through this:
+
+1. `addiu sp, sp, -0x18` — Allocate 0x18 (24) bytes of stack frame.
+2. `sw ra, 0x10(sp)` — Save return address at sp+0x10.
+3. `jal 0x8004b5dc` — Jump to 0x8004b5dc, return address goes into ra (but ra was already saved).
+   - Delay slot: `nop`
+4. `lw ra, 0x10(sp)` — Restore return address from stack.
+5. `nop` — delay slot for the next instruction (jr ra)
+6. `jr ra` — Return to caller.
+   - Delay slot: `addiu sp, sp, 0x18` — Deallocate stack frame.
+
+So this is a very thin wrapper/stub function. It:
+- Allocates a small stack frame (24 bytes)
+- Saves ra
+- Calls 0x8004b5dc (in the BIOS ROM region 0xBFC00000-0xBFC7FFFF? No wait, 0x8004b5dc is in game RAM. Let me check: 0x80000000-0x801FFFFF is game RAM. 0x8004b5dc is within that range, so it's a game function, not BIOS.)
+- Restores ra
+- Returns
+
+The function doesn't pass any arguments to the called function (no a0-a3 setup visible). It doesn't check or use the return value. It doesn't read or write any globals.
+
+Wait, let me re-check. The `jal` saves the return address (0x80018078) into ra. Then the called function at 0x8004b5dc is invoked. After it returns, ra is restored from the stack (the original caller's return address). Then we jump back to the original caller.
+
+The stack frame is 0x18 bytes but only ra is stored at offset 0x10. The rest of the frame (0x00-0x0F and 0x11-0x17) is unused. This is a common compiler pattern - it allocates a fixed-size frame regardless of what's actually used.
+
+This is essentially a thunk/wrapper that:
+- Provides a stack frame (possibly for alignment or to satisfy some calling convention)
+- Calls 0x8004b5dc with no arguments
+- Returns to the caller
+
+The function at 0x8004b5dc is in the game's code space. Without seeing that function, I can only note it's called.
+
+Let me check if there are any arguments passed. Looking at the code:
+- No `move a0, ...` or `la a0, ...` or any setup of a0-a3 before the jal.
+- So no arguments are passed.
+
+The return value of 0x8004b5dc (in v0) is not used - it's simply discarded.
+
+This looks like a simple initialization or notification stub. The 24-byte stack frame with only ra stored is typical of a compiler-generated wrapper.
+
+Let me write the C pseudocode:
+
+```c
+void FUN_80018068(void) {
+    // no arguments, no return value used
+    FUN_8004b5dc();  // called with no arguments, return value discarded
+}
+```
+
+Actually, since the stack frame is allocated but nothing else is stored, and no arguments are set up, this is truly a no-arg, no-return wrapper.
+
+Let me check: is there any global touched? No lui, no lw/sw to absolute addresses. The only memory accesses are to the stack (sp-relative). So no globals are touched.
+
+Functions called: only 0x8004b5dc.
+
+Let me be careful about the delay slots:
+- After `jal 0x8004b5dc`: delay slot is `nop` — confirmed, no side effects.
+- After `jr ra`: delay slot is `addiu sp, sp, 0x18` — this is the stack deallocation, executed as part of the return.
+
+This is all straightforward.

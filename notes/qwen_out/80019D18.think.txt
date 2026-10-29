@@ -1,0 +1,40 @@
+Let me analyze this function carefully.
+
+The function at 0x80019D18 is:
+
+```
+80019D18  jr      ra
+80019D1C  sh      zero, 0x1724(a0)
+```
+
+This is a very simple function. Let me trace through it:
+
+1. `jr ra` - Jump to return address (return from function)
+2. `sh zero, 0x1724(a0)` - This is in the **branch delay slot** of the `jr ra`. So this instruction ALWAYS executes before the return takes effect.
+
+The `sh` instruction stores a half-word (16 bits) of `zero` (which is 0) to address `a0 + 0x1724`.
+
+So the function:
+- Takes one argument in `a0` (a pointer)
+- Writes 0 (16-bit) to the location `a0 + 0x1724`
+- Returns (no return value, v0 is not set)
+
+The `jr ra` is at 0x80019D18, and the delay slot instruction `sh zero, 0x1724(a0)` is at 0x80019D1C.
+
+This is a function that clears a 16-bit field at offset 0x1724 from a pointer. It's likely clearing a flag, a counter, or a short field in some data structure.
+
+Let me think about what this could be:
+- It's a very small function - just a single store in the delay slot
+- It writes 16 bits of zero to `a0 + 0x1724`
+- No return value is set (v0 is never written)
+- The offset 0x1724 is quite large (6116 bytes), suggesting a0 points to a large structure
+
+Since this is Bust a Groove 2, and the offset is 0x1724, this could be clearing a field in a large game state structure, a level data structure, or some other large object.
+
+Let me check if there are any notes about this address. I don't have access to the folder tool in this context, so I'll work with what I have.
+
+The function is extremely simple - it's a setter/clearer for a 16-bit field. Let me write the pseudocode.
+
+Since I don't have the resolved address for `a0 + 0x1724` (it's a pointer arithmetic, not a lui+offset), I'll just describe it as a field at offset 0x1724 in the structure pointed to by the argument.
+
+Let me write this up properly.

@@ -1,0 +1,65 @@
+{
+  "grid": "010003000600020004000b000a0009000800050007000c000d000e0011000f00100012001300140015001600170018000000000000000000",
+  "receipt": {
+    "BAG2CE_USA.bin": "c2fa24b55f431bdeec7be1113c8251861adbbe470344fcff602e161cbfe121bc",
+    "BAG2CE_USA.cue": "9089b3d9dbad64adb4fa305afecd7c4fb43341aef2d460bebc4ce29d94301b56",
+    "BAG2CE_USA.xml": "34e2fd0b4923c0239d6c8ecc5b7f810daa8a3ec6fba244f000e7a795bbfcd4e6",
+    "MANIFEST.txt": "fd3c01fd01836b96cb0d62e49609f0b4d4b10b09f367f7b0fe3e383d77041af5",
+    "c_source": {
+      "inputs": {
+        "decomp/character_select/readable/select_extension/select_extension_tables.c": "fbe00845a3250b2e6bbba90aa10919251df7ede0e2ef6d945110227fb14b2edb",
+        "decomp/character_select/readable/bag2_select_types.h": "4caa389798c0f5f9b0977a04447cd897918d1853f752729207ca1214c3a6af0a",
+        "decomp/character_select/build/table_reference.json": "41b5af061911e19b641cd728ee630a7a6f7e2fb5d540568cebd95e971583d8a0",
+        "tools/ce_c.py": "326e0801f24faf2995bac61134e0917b1c09dca93c41235efa168e60692151c1"
+      },
+      "tables": {
+        "Select_Grid_ObjectIDs": "010003000600020004000b000a0009000800050007000c000d000e0011000f00100012001300140015001600170018000000000000000000",
+        "Select_Icon_UV": "2c002c1c001c2c1c2c702c1c00702c1c00a82c1c008c2c1c00542c1c00002c1c2c1c2c1c2c542c1c00382c1c2c382c1c58002c1c581c2c1c58382c1c58542c1c58702c1c588c2c1c841c2c1c84382c1c84542c1c84702c1c848c2c1c84a82c1c",
+        "Select_PanelColors": "e8c82800787878006477c000edee58009c78b800d79d38004462ad00a7bcdf00b613920040489000403c9000168c9600269f4500fab4340093c83f00d7bc42009b87590000802800e8c82800e8c82800e8c82800e8c82800e8c82800e8c82800",
+        "Select_NameLabels": "00518c1d01000000005da91d000000000025a819000000000000b9250000000000758c1f010000000079aa1d000000000096a61d0000000000b3c01d0000000000948b2201000000003e811f0000000000d0b81e000000000070a4320200000000a1ad1b02000000001c8d350100000000309d3f0200000000b8bf2a010000000000b11c010000000000b1300200000000e2901b0100000000518c1d0100000000518c1d0100000000518c1d0100000000518c1d0100000000518c1d01000000",
+        "Select_Profiles": "0014ab00580251003e0054000016b700ee025e00420056000110a200c20152003a005400000b8d0068014100250044000118a800ea0159003a005400010d980086014d0030004f00ff1fb7000c03600055005f000111aa00cc015400370055000015b300a802580044005600002fb2008a02560043005700ffff9b00ffffffffffffffffffff34009808c409a406280affff21000a00200022002200ffff2a002c01250026002700ffff2d002500280029002d000022af00feff50003d005200ffffa400ffffffffffffffffffffb900d408ac0094009c0001ffffffffffffffffffffff0014ab00580251003e0054000014ab00580251003e0054000014ab00580251003e0054000014ab00580251003e0054000014ab00580251003e005400",
+        "StageRing_StageIds": "000205010a07030804090b06000d0000",
+        "Stage_RingSlotById": "0003010608020b050709040a0c000000",
+        "MirrorGroupByObject": "0000000001000000020000000300000004000000050000000700000008000000090000000a0000000b00000006000000050000000d0000000e0000000f0000001000000011000000",
+        "CursorDirectionMasks": "001000400080002000300090006000c0",
+        "PortraitWaveOffsets": "0102030404030201fffefdfcfcfdfeff00010203040302010102030404030201"
+      },
+      "toolchain": {
+        "path": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.0f1\\Editor\\Data\\PlaybackEngines\\WebGLSupport\\BuildTools\\Emscripten\\llvm\\clang.exe",
+        "version": "clang version 22.0.0git (https://github-com-cache.bf.unity3d.com/Unity-Technologies/llvm-project e5071069e879dbf97a239cda009f8a3e3a4a7365)",
+        "flags": [
+          "--target=i386-none-elf",
+          "-std=c11",
+          "-ffreestanding",
+          "-fno-builtin",
+          "-fno-pic",
+          "-fno-pie",
+          "-fno-common",
+          "-fdata-sections",
+          "-fno-ident",
+          "-fno-stack-protector",
+          "-fno-addrsig",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-Wno-missing-field-initializers",
+          "-c",
+          "C:\\Bust a Groove 2 CE\\BAG2_build\\generated\\c_source\\tables_translation_unit.c",
+          "-o",
+          "C:\\Bust a Groove 2 CE\\BAG2_build\\generated\\c_source\\select_tables.o"
+        ],
+        "object_sha256": "eece1324edb1aa4aab00a4501846b6056ea552786fb69c478d59e0d8c1b6a236",
+        "mode": "integer-data-only; i386 ELF32 LE layout; no machine code imported"
+      }
+    },
+    "patch_bundles": {
+      "index.json": "19b9196739fc6a6b830fae448303c8582e6bfe559a40e83a6e47a91af2070360",
+      "USA_BUST2.BIN.patch": "4bad814d60459d4d9daeb1e212dcce9da07bd5ae0d24fb1c05f4a38b08a389d3",
+      "USA_SLUS_011.59.patch": "b5e0b7c9675ad1f67ba96f7e347cde44653b2105bb294d76e80012e1b2725e71"
+    },
+    "ghidra_edits": "4337b6468a53d41bc85ac7860acb77033a210e761229fb6edbdf9c3d4df4389d",
+    "experiments": [
+      "frida"
+    ]
+  }
+}

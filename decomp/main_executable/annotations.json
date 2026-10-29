@@ -3,6 +3,41 @@
  "about": "MANUALLY MAINTAINED. Main Executable routines and globals used by decompiled components; included by ../character_select/annotations.json and ../game_flow/annotations.json. Applied to /CE Workspace/Main Executable (names only where a function still has a default name). Confidence words as in the component files.",
  "externals": [
   {
+   "address": "800163DC",
+   "component": "Main Executable",
+   "name": "Camera_UpdateAttackTarget",
+   "confidence": "Confirmed",
+   "evidence": "Studio decompilation 2026-10-26: owner byte 8005E525 selects P1/P2/both; mode2/submode1 calls this target update before easing and final stage callback. Targets actor center/height via80014068, eye target plus rotated1800, hold8005E44E. Both BAG1 directors omitted this owner gate and overwrote the eased pose. See notes/attack_camera_20261026/HANDOFF.md."
+  },
+  {
+   "address": "800359A0",
+   "component": "Main Executable",
+   "name": "Xa_ApplyCdMixVolume",
+   "confidence": "Confirmed",
+   "evidence": "Studio decompilation 2026-10-26: applied gain byte becomes a diagonal CD mixer matrix when sound mode 8005E6B8 is0; otherwise gain is halved and crossfed. Calls SDK CdMix at8004431C. Xa_ApplyTrackVolume passes master * track-table byte /127. Cold-boot Heat/Hamm/Frida all used master127, applied170, mode0 and identical SPU main/CD volumes. Imported XA coding/payload hashes exactly match their BAG1 sources. See notes/song_volume_20261026/HANDOFF.md."
+  },
+  {
+   "address": "8001FE24",
+   "component": "Main Executable",
+   "name": "Campaign_InitNewRun",
+   "confidence": "Confirmed",
+   "evidence": "Live Studio static trace 2026-10-25: title single-player launch calls at 80099A80. Clears total score/stages, chooses route rand()%4, clears CPU skill 8005FB51 at 8001FE80, initializes route node/state. Nonfinal wins add10 in GameFlow_FinishMatch. CPU skill is separate from each side's score-derived command tier. See notes/CPU_AND_COMMAND_SELECTION.md."
+  },
+  {
+   "address": "8002A7DC",
+   "component": "Main Executable",
+   "name": "Actor_RebaseRootOnClipChange",
+   "confidence": "Confirmed",
+   "evidence": "Retail routine samples current clip root with 800128CC and sets actor+14B8/+14C0 to world X/Z (+810/+818) minus root X/Z when actor+3 is nonzero. Called by animation update on clip transitions/loops. CE shared guard preserves imported id-0 costume>=2 anchors. See notes/hamm_movement_20261024."
+  },
+  {
+   "address": "8002A858",
+   "component": "Main Executable",
+   "name": "Actor_ClampRootTravel",
+   "confidence": "Confirmed",
+   "evidence": "Retail routine computes XZ distance from origin param1 to world position param2 and subtracts normalized excess beyond param3 from permanent anchor param4. Animation update passes actor+810 and actor+14B8. Separate from clip-transition rebasing; observed Hamm anchor drift until the shared CE import guard was added. See notes/hamm_movement_20261024."
+  },
+  {
    "address": "80048234",
    "component": "Main Executable",
    "name": "LoadImage",
@@ -740,6 +775,22 @@
    "name": "Sprite3D_DrawFT4",
    "confidence": "Confirmed",
    "evidence": "Billboard sprite: RotTransPers(pos); skips if otz-0x60 >= 0x1000 or flag < 0. Scale = (otz*3<<15)/[0x8006EE84]; half-sizes from w*scale and h*scale (stack args); allocates a POLY_FT4 (0x28 bytes) from g_PrimNext, SetPolyFT4, optional SetSemiTrans with blend mode in tpage bits 5-6, sets rgb (a0-a2), uv/clut/tpage, corners around the projected point, AddPrim into ot[otz-0x60]. 12 call sites."
+  },
+  {
+   "address": "8001525C",
+   "component": "Main Executable",
+   "name": "Camera_StartResultShot",
+   "confidence": "Confirmed",
+   "evidence": "Live Studio decompilation and cold-boot results: notes/port_regressions_20261024/.",
+   "comment": "Confirmed result camera dispatcher: selects path slots 24..26 for host stage zero and calls Camera_PlayPath at -1024 (quarter path frame per game frame). Native paths are 60 frames; a repeated 240-frame BAG1 dance path caused the long ported-stage result wait."
+  },
+  {
+   "address": "8001467C",
+   "component": "Main Executable",
+   "name": "Camera_PlayPath",
+   "confidence": "Confirmed",
+   "evidence": "Live Studio decompilation and cold-boot results: notes/port_regressions_20261024/.",
+   "comment": "Confirmed camera path player: a non-null path starts mode 1 at 8005E520; a null path advances its fixed-point frame and clears mode at path end. Negative duration is direct fixed-point speed, so -1024 plays at quarter speed. MatchEnd_WaitIdleAndBranch waits for mode zero."
   }
  ],
  "globals": [

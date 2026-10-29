@@ -1,0 +1,1926 @@
+{
+  "disc_sha256": "8679c0b6bc5691c9ff08d967c7c68cbf37f434a82bb7b1fccbf7f282fb424bb5",
+  "stages": {
+    "13": {
+      "before": [
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            1452,
+            797,
+            3892
+          ],
+          "target": [
+            0,
+            752,
+            0
+          ],
+          "goal_eye": [
+            20,
+            1714,
+            3131
+          ],
+          "goal_target": [
+            0,
+            80,
+            72
+          ],
+          "case": "tie",
+          "section": 3,
+          "scores": [
+            0,
+            360
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x8012d0d4",
+              "id": 0,
+              "side": 0,
+              "costume": 2,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -934,
+                746,
+                -55
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019fb14",
+              "id": 8,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                143,
+                143,
+                143
+              ],
+              "base": [
+                143,
+                143,
+                143
+              ],
+              "anchor": [
+                468,
+                0,
+                114
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                414,
+                884,
+                57
+              ],
+              "clip": 11
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            1560,
+            804,
+            3888
+          ],
+          "desired_target": [
+            0,
+            752,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            1324,
+            340,
+            2492
+          ],
+          "target": [
+            777,
+            607,
+            0
+          ],
+          "goal_eye": [
+            2,
+            -224,
+            2427
+          ],
+          "goal_target": [
+            0,
+            140,
+            0
+          ],
+          "case": "p2_lead",
+          "section": 3,
+          "scores": [
+            0,
+            20000
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x8012d0d4",
+              "id": 0,
+              "side": 0,
+              "costume": 2,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -784,
+                744,
+                16
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019fb14",
+              "id": 8,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                143,
+                143,
+                143
+              ],
+              "base": [
+                143,
+                143,
+                143
+              ],
+              "anchor": [
+                595,
+                0,
+                257
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                582,
+                935,
+                263
+              ],
+              "clip": 79
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            1324,
+            340,
+            2492
+          ],
+          "desired_target": [
+            784,
+            607,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            -1321,
+            340,
+            2492
+          ],
+          "target": [
+            -784,
+            503,
+            0
+          ],
+          "goal_eye": [
+            2,
+            3389,
+            891
+          ],
+          "goal_target": [
+            0,
+            326,
+            285
+          ],
+          "case": "p1_lead",
+          "section": 3,
+          "scores": [
+            20000,
+            0
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x8012d0d4",
+              "id": 0,
+              "side": 0,
+              "costume": 2,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -858,
+                746,
+                -6
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019fb14",
+              "id": 8,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                143,
+                143,
+                143
+              ],
+              "base": [
+                143,
+                143,
+                143
+              ],
+              "anchor": [
+                971,
+                0,
+                1
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                182,
+                760,
+                265
+              ],
+              "clip": 79
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            -1324,
+            340,
+            2492
+          ],
+          "desired_target": [
+            -784,
+            503,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            1903,
+            829,
+            3821
+          ],
+          "target": [
+            -7,
+            745,
+            0
+          ],
+          "goal_eye": [
+            19,
+            1723,
+            3121
+          ],
+          "goal_target": [
+            0,
+            80,
+            71
+          ],
+          "case": "high_tie",
+          "section": 3,
+          "scores": [
+            20000,
+            20450
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x8012d0d4",
+              "id": 0,
+              "side": 0,
+              "costume": 2,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -1039,
+                750,
+                -72
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019fb14",
+              "id": 8,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                143,
+                143,
+                143
+              ],
+              "base": [
+                143,
+                143,
+                143
+              ],
+              "anchor": [
+                279,
+                0,
+                254
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                248,
+                780,
+                219
+              ],
+              "clip": 2
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            1928,
+            836,
+            3828
+          ],
+          "desired_target": [
+            0,
+            752,
+            0
+          ]
+        }
+      ],
+      "after": [
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            1129,
+            781,
+            3928
+          ],
+          "target": [
+            0,
+            752,
+            0
+          ],
+          "goal_eye": [
+            1050,
+            535,
+            2220
+          ],
+          "goal_target": [
+            -59,
+            119,
+            128
+          ],
+          "case": "tie",
+          "section": 3,
+          "scores": [
+            0,
+            300
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x8012d0d4",
+              "id": 0,
+              "side": 0,
+              "costume": 2,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -850,
+                738,
+                -19
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019fb14",
+              "id": 8,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                143,
+                143,
+                143
+              ],
+              "base": [
+                143,
+                143,
+                143
+              ],
+              "anchor": [
+                232,
+                0,
+                298
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                367,
+                899,
+                261
+              ],
+              "clip": 6
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            1308,
+            788,
+            3920
+          ],
+          "desired_target": [
+            0,
+            752,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            3355,
+            1701,
+            2492
+          ],
+          "target": [
+            121,
+            752,
+            0
+          ],
+          "goal_eye": [
+            -1166,
+            756,
+            2868
+          ],
+          "goal_target": [
+            6,
+            143,
+            28
+          ],
+          "case": "p2_lead",
+          "section": 3,
+          "scores": [
+            0,
+            20000
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x8012d0d4",
+              "id": 0,
+              "side": 0,
+              "costume": 2,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -784,
+                743,
+                23
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019fb14",
+              "id": 8,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                143,
+                143,
+                143
+              ],
+              "base": [
+                143,
+                143,
+                143
+              ],
+              "anchor": [
+                392,
+                0,
+                229
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                97,
+                840,
+                170
+              ],
+              "clip": 6
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            3364,
+            1708,
+            2492
+          ],
+          "desired_target": [
+            128,
+            752,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            -3351,
+            1701,
+            2492
+          ],
+          "target": [
+            -128,
+            752,
+            0
+          ],
+          "goal_eye": [
+            1298,
+            -180,
+            740
+          ],
+          "goal_target": [
+            0,
+            225,
+            285
+          ],
+          "case": "p1_lead",
+          "section": 3,
+          "scores": [
+            20000,
+            330
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x8012d0d4",
+              "id": 0,
+              "side": 0,
+              "costume": 2,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -942,
+                737,
+                -33
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019fb14",
+              "id": 8,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                143,
+                143,
+                143
+              ],
+              "base": [
+                143,
+                143,
+                143
+              ],
+              "anchor": [
+                353,
+                0,
+                119
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                221,
+                837,
+                239
+              ],
+              "clip": 11
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            -3364,
+            1708,
+            2492
+          ],
+          "desired_target": [
+            -128,
+            752,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            1394,
+            796,
+            3897
+          ],
+          "target": [
+            -7,
+            752,
+            0
+          ],
+          "goal_eye": [
+            1059,
+            532,
+            2214
+          ],
+          "goal_target": [
+            -60,
+            118,
+            127
+          ],
+          "case": "high_tie",
+          "section": 3,
+          "scores": [
+            20000,
+            20330
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x8012d0d4",
+              "id": 0,
+              "side": 0,
+              "costume": 2,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -1040,
+                737,
+                -80
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019fb14",
+              "id": 8,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                143,
+                143,
+                143
+              ],
+              "base": [
+                143,
+                143,
+                143
+              ],
+              "anchor": [
+                530,
+                0,
+                253
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                427,
+                930,
+                315
+              ],
+              "clip": 21
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            1432,
+            796,
+            3904
+          ],
+          "desired_target": [
+            0,
+            752,
+            0
+          ]
+        }
+      ],
+      "attack_owners": [
+        0,
+        1,
+        2
+      ],
+      "result_return": true
+    },
+    "14": {
+      "before": [
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            0,
+            752,
+            3993
+          ],
+          "target": [
+            0,
+            752,
+            0
+          ],
+          "goal_eye": [
+            -772,
+            576,
+            3129
+          ],
+          "goal_target": [
+            -12,
+            136,
+            22
+          ],
+          "case": "tie",
+          "section": 3,
+          "scores": [
+            0,
+            0
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x80129370",
+              "id": 0,
+              "side": 0,
+              "costume": 4,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -955,
+                610,
+                -39
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019e794",
+              "id": 9,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                152,
+                152,
+                152
+              ],
+              "base": [
+                152,
+                152,
+                152
+              ],
+              "anchor": [
+                436,
+                0,
+                -290
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                234,
+                925,
+                -261
+              ],
+              "clip": 11
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            0,
+            752,
+            4000
+          ],
+          "desired_target": [
+            0,
+            752,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            1317,
+            340,
+            2492
+          ],
+          "target": [
+            777,
+            631,
+            0
+          ],
+          "goal_eye": [
+            -1164,
+            -74,
+            952
+          ],
+          "goal_target": [
+            -13,
+            286,
+            21
+          ],
+          "case": "p2_lead",
+          "section": 3,
+          "scores": [
+            0,
+            20330
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x80129370",
+              "id": 0,
+              "side": 0,
+              "costume": 4,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -1008,
+                636,
+                -79
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019e794",
+              "id": 9,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                152,
+                152,
+                152
+              ],
+              "base": [
+                152,
+                152,
+                152
+              ],
+              "anchor": [
+                152,
+                0,
+                -215
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                143,
+                954,
+                -174
+              ],
+              "clip": 21
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            1324,
+            340,
+            2492
+          ],
+          "desired_target": [
+            784,
+            631,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            -1321,
+            340,
+            2492
+          ],
+          "target": [
+            -784,
+            397,
+            0
+          ],
+          "goal_eye": [
+            1652,
+            927,
+            3866
+          ],
+          "goal_target": [
+            -13,
+            457,
+            21
+          ],
+          "case": "p1_lead",
+          "section": 3,
+          "scores": [
+            20000,
+            900
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x80129370",
+              "id": 0,
+              "side": 0,
+              "costume": 4,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -787,
+                628,
+                13
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019e794",
+              "id": 9,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                152,
+                152,
+                152
+              ],
+              "base": [
+                152,
+                152,
+                152
+              ],
+              "anchor": [
+                198,
+                0,
+                -141
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                168,
+                931,
+                -226
+              ],
+              "clip": 53
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            -1324,
+            340,
+            2492
+          ],
+          "desired_target": [
+            -784,
+            397,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            -7,
+            745,
+            3993
+          ],
+          "target": [
+            -7,
+            745,
+            0
+          ],
+          "goal_eye": [
+            -763,
+            577,
+            3133
+          ],
+          "goal_target": [
+            -13,
+            135,
+            21
+          ],
+          "case": "high_tie",
+          "section": 3,
+          "scores": [
+            20000,
+            20000
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x80129370",
+              "id": 0,
+              "side": 0,
+              "costume": 4,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -886,
+                605,
+                -18
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019e794",
+              "id": 9,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                152,
+                152,
+                152
+              ],
+              "base": [
+                152,
+                152,
+                152
+              ],
+              "anchor": [
+                295,
+                0,
+                -75
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                152,
+                954,
+                -263
+              ],
+              "clip": 53
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            0,
+            752,
+            4000
+          ],
+          "desired_target": [
+            0,
+            752,
+            0
+          ]
+        }
+      ],
+      "after": [
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            0,
+            752,
+            3993
+          ],
+          "target": [
+            0,
+            752,
+            0
+          ],
+          "goal_eye": [
+            1050,
+            535,
+            2220
+          ],
+          "goal_target": [
+            -59,
+            119,
+            128
+          ],
+          "case": "tie",
+          "section": 3,
+          "scores": [
+            0,
+            0
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x80129370",
+              "id": 0,
+              "side": 0,
+              "costume": 4,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -783,
+                614,
+                22
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019e794",
+              "id": 9,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                152,
+                152,
+                152
+              ],
+              "base": [
+                152,
+                152,
+                152
+              ],
+              "anchor": [
+                181,
+                0,
+                224
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                232,
+                964,
+                199
+              ],
+              "clip": 6
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            0,
+            752,
+            4000
+          ],
+          "desired_target": [
+            0,
+            752,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            3352,
+            1701,
+            2492
+          ],
+          "target": [
+            121,
+            752,
+            0
+          ],
+          "goal_eye": [
+            -1166,
+            756,
+            2868
+          ],
+          "goal_target": [
+            6,
+            143,
+            28
+          ],
+          "case": "p2_lead",
+          "section": 3,
+          "scores": [
+            0,
+            20330
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x80129370",
+              "id": 0,
+              "side": 0,
+              "costume": 4,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -991,
+                624,
+                -51
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019e794",
+              "id": 9,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                152,
+                152,
+                152
+              ],
+              "base": [
+                152,
+                152,
+                152
+              ],
+              "anchor": [
+                290,
+                0,
+                164
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                114,
+                908,
+                198
+              ],
+              "clip": 11
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            3364,
+            1708,
+            2492
+          ],
+          "desired_target": [
+            128,
+            752,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            -3351,
+            1701,
+            2492
+          ],
+          "target": [
+            -128,
+            752,
+            0
+          ],
+          "goal_eye": [
+            1298,
+            -180,
+            740
+          ],
+          "goal_target": [
+            0,
+            225,
+            285
+          ],
+          "case": "p1_lead",
+          "section": 3,
+          "scores": [
+            20000,
+            330
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x80129370",
+              "id": 0,
+              "side": 0,
+              "costume": 4,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -967,
+                634,
+                -68
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019e794",
+              "id": 9,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                152,
+                152,
+                152
+              ],
+              "base": [
+                152,
+                152,
+                152
+              ],
+              "anchor": [
+                116,
+                0,
+                120
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                106,
+                951,
+                154
+              ],
+              "clip": 21
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            -3364,
+            1708,
+            2492
+          ],
+          "desired_target": [
+            -128,
+            752,
+            0
+          ]
+        },
+        {
+          "owner": 0,
+          "hold": 0,
+          "mode": 2,
+          "submode": 1,
+          "eye": [
+            -12,
+            752,
+            3993
+          ],
+          "target": [
+            -7,
+            752,
+            0
+          ],
+          "goal_eye": [
+            1059,
+            532,
+            2214
+          ],
+          "goal_target": [
+            -60,
+            118,
+            127
+          ],
+          "case": "high_tie",
+          "section": 3,
+          "scores": [
+            20000,
+            20000
+          ],
+          "actors": [
+            {
+              "slot": 0,
+              "pointer": "0x80129370",
+              "id": 0,
+              "side": 0,
+              "costume": 4,
+              "current": [
+                132,
+                132,
+                132
+              ],
+              "base": [
+                132,
+                132,
+                132
+              ],
+              "anchor": [
+                -784,
+                0,
+                0
+              ],
+              "spawn": [
+                -784,
+                0,
+                0
+              ],
+              "position": [
+                -781,
+                605,
+                18
+              ],
+              "clip": 0
+            },
+            {
+              "slot": 2,
+              "pointer": "0x8019e794",
+              "id": 9,
+              "side": 1,
+              "costume": 0,
+              "current": [
+                152,
+                152,
+                152
+              ],
+              "base": [
+                152,
+                152,
+                152
+              ],
+              "anchor": [
+                166,
+                0,
+                194
+              ],
+              "spawn": [
+                784,
+                0,
+                0
+              ],
+              "position": [
+                158,
+                967,
+                198
+              ],
+              "clip": 79
+            }
+          ],
+          "director": 2,
+          "desired_eye": [
+            0,
+            752,
+            4000
+          ],
+          "desired_target": [
+            0,
+            752,
+            0
+          ]
+        }
+      ],
+      "attack_owners": [
+        0,
+        1,
+        2
+      ],
+      "result_return": true
+    }
+  },
+  "loading": {
+    "heat_campaign": {
+      "state": 15,
+      "phase": 1,
+      "step": 2,
+      "sub": 25,
+      "elapsed": 525789.1606656,
+      "game_type": 1,
+      "clock": 771,
+      "track": 2,
+      "beat": 20,
+      "judge_beat": 20,
+      "total": 320,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "frida_campaign": {
+      "state": 15,
+      "phase": 1,
+      "step": 2,
+      "sub": 25,
+      "elapsed": 525807.5076194,
+      "game_type": 1,
+      "clock": 755,
+      "track": 1,
+      "beat": 15,
+      "judge_beat": 15,
+      "total": 240,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "hamm_campaign": {
+      "state": 15,
+      "phase": 1,
+      "step": 2,
+      "sub": 25,
+      "elapsed": 525826.4045056,
+      "game_type": 1,
+      "clock": 776,
+      "track": 1,
+      "beat": 15,
+      "judge_beat": 16,
+      "total": 240,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "frida_conditional_vs": {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 813,
+      "elapsed": 525845.0377268,
+      "game_type": 2,
+      "clock": 751,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 240,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "hamm_conditional_vs": {
+      "state": 15,
+      "phase": 1,
+      "step": 0,
+      "sub": 838,
+      "elapsed": 525864.1826145,
+      "game_type": 2,
+      "clock": 776,
+      "track": -1,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 240,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ]
+    }
+  },
+  "emulator": {
+    "state": "running",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 10612,
+    "internal_frame_number": 6527,
+    "global_tick_counter": 6007973194,
+    "session_played_time_seconds": 90,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "56ms \u0002AL\u0001 \u2022 18ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 1 \u0002QF\u0001"
+  },
+  "breakpoints": [],
+  "compatibility": {
+    "ports": [
+      "Frida",
+      "Hamm"
+    ],
+    "tests": 35,
+    "movement": "both anchor paths checked",
+    "runtime_tests": "required separately"
+  }
+}

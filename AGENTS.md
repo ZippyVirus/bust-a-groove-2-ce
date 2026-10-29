@@ -1,10 +1,29 @@
 # Shared instructions for Codex and Claude
 
+Before any character, stage, song or port-related loader/UI change, read
+`docs/PORTING_BAG1.md` and follow its shared compatibility and regression rules.
+Reuse the established framing/countdown, camera-slot and sound-bank helpers;
+do not duplicate a previous port and omit its later fixes. Update that guide
+and a per-port handoff when fixing a shared issue. Test ordinary one-player
+campaign loading as well as Debug Stage Select and conditional VS loading.
+Compilation and Debug-only matches do not establish campaign compatibility.
+Never use BAG1 2D artwork in a port (select/VS name text, portraits): letter
+names with BAG2 glyphs and take select art from the user (PORTING_BAG1.md s0).
+Port builds must pass the mandatory tools/check_port_compatibility.py gate in
+ce_build.py. Register finished ports in tools/bag1_ports.json. Do not skip the
+gate, weaken an invariant, or discard Studio edits to make a port build pass.
+For character animation changes, record both dancers' permanent/spawn anchors
+across ordinary moves, long finishers, transitions and attacks. Checking only
+the clip-transition hook does not cover the separate distance clamp.
+
 Read `docs/BUILD_WORKFLOW.md` before building or booting CE.
 Use the project's `BAG2_build` folder as the only disc output root. Do not
 create more sibling build folders. Use its single `candidate` subdirectory for
 work in progress. The top-level `BAG2CE_USA.cue` is the current published CE
 disc; publishing moves the previous one into `BAG2_build/archive/`.
+Per the user's 2026-10-24 preference, candidate is always the latest playable
+build. Leave DuckStation on candidate after testing; publishing is optional
+and must not change which path the user opens for the latest version.
 
 Generate and build with `python tools/ce_build.py build`. Cold-boot and test
 the candidate through native DuckStation MCP at `http://127.0.0.1:2346/mcp`.

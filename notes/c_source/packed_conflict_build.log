@@ -1,0 +1,37 @@
+MIPS integration allowlist: IconGroup_SetPosition, IconGrid_ClearCursorBits, Cursor_MarkIcon, Motion_AccelToward, Motion_EaseToward, Motion_DecayVelocity, Portrait_Upload, CharacterCursor_Init, IconGrid_Initialize, CharacterSelect_LoadUnlocks, SelectMusic_Start, Profile_FormatText, FormatDecimal, IconGrid_DrawCursor, NameLabel_Draw, Profile_Draw, Heading_Draw, CommandModeLabel_Draw, PolyFT4_DrawRect, Tile_Draw, LineG2_Draw, Options_PopupAnimateOpen, Options_TransitionUpdate, Options_TransitionStart, Options_TransitionAtPeak, StagePreview_Upload. Other function bodies are compiled for diagnostics only, not linked into the disc.
+Compiled 10 C tables and 26 MIPS functions; 0 guarded regions. Plan: C:\Bust a Groove 2 CE\BAG2_build\generated\c_source\plan.json
+Exporting live bytes; save after this script's transaction ends: Title and Options
+C tables and MIPS functions synced and exported. Existing Ghidra edits and analysis preserved.
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\Bust a Groove 2 CE\BAG2_build\candidate\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\build.py", line 242, in <module>
+    main()
+    ~~~~^^
+  File "C:\Bust a Groove 2 CE\tools\build.py", line 208, in main
+    ghidra_digest = None if a.no_patches else apply_edits(region, copies, a.out)
+                                              ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\tools\ce_ghidra.py", line 424, in apply_edits
+    claim(component['file'], stream, stream+capacity)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\tools\ce_ghidra.py", line 390, in claim
+    raise ValueError('Overlapping Ghidra edits')
+ValueError: Overlapping Ghidra edits
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\ce_build.py", line 176, in <module>
+    main()
+    ~~~~^^
+  File "C:\Bust a Groove 2 CE\tools\ce_build.py", line 128, in main
+    subprocess.run([sys.executable, str(PROJECT / 'tools/build.py'), '--out', str(CANDIDATE), *extra], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 'C:\\Bust a Groove 2 CE\\tools\\build.py', '--out', 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate', '--extra-patches', 'C:\\Bust a Groove 2 CE\\patches\\experimental\\frida', '--extra-patches', 'C:\\Bust a Groove 2 CE\\patches\\experimental\\frida_select', '--extra-patches', 'C:\\Bust a Groove 2 CE\\patches\\experimental\\frida_cpu', '--extra-patches', 'C:\\Bust a Groove 2 CE\\patches\\experimental\\frida_stage', '--replace', 'BUST2.BIN=C:\\Bust a Groove 2 CE\\BAG2_build\\generated\\frida_model\\BUST2.BIN', '--replace', 'XA/BUST2_04.XA=C:\\Bust a Groove 2 CE\\BAG2_build\\generated\\frida_model\\BUST2_04.XA', '--extra-patches', 'C:\\Bust a Groove 2 CE\\patches\\debug_stage_select']' returned non-zero exit status 1.
+

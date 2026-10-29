@@ -1,0 +1,1715 @@
+{
+  "inputs": [
+    {
+      "button": "L1",
+      "expected": 4096,
+      "source": "040000000000",
+      "history": "001000000000",
+      "index": 123
+    },
+    {
+      "button": "L2",
+      "expected": 64,
+      "source": "010000000000",
+      "history": "400000000000",
+      "index": 33
+    },
+    {
+      "button": "R1",
+      "expected": 8,
+      "source": "080000000000",
+      "history": "080000000000",
+      "index": 91
+    },
+    {
+      "button": "R2",
+      "expected": 2,
+      "source": "020000000000",
+      "history": "020000000000",
+      "index": 2
+    }
+  ],
+  "tools": [
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005490b",
+        "size": 2
+      },
+      "result": {
+        "address": "0x8005490B",
+        "size": 2,
+        "data": "a432"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0b000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "21000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "06000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "06000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "07000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80191c48",
+        "size": 4
+      },
+      "result": {
+        "address": "0x80191C48",
+        "size": 4,
+        "data": "01000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "07000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80191c48",
+        "size": 4
+      },
+      "result": {
+        "address": "0x80191C48",
+        "size": 4,
+        "data": "01000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "07000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80191c48",
+        "size": 4
+      },
+      "result": {
+        "address": "0x80191C48",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80191c40",
+        "size": 4
+      },
+      "result": {
+        "address": "0x80191C40",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "07000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80191c48",
+        "size": 4
+      },
+      "result": {
+        "address": "0x80191C48",
+        "size": 4,
+        "data": "01000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "21000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "21000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0d000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80096f16",
+        "size": 1
+      },
+      "result": {
+        "address": "0x80096F16",
+        "size": 1,
+        "data": "00"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff00000c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff000028000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff00000c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff000028000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff000044000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff000060000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff00007c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff000098000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff0000b4000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff0000d0000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff0000ec000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff000009010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff000025010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff000041010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff00005d010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff000079010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff000095010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "ffff0000b1010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000000000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000000000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "080000001c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000038000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000054000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000070000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "080000008c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000a8000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000c4000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000e0000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000fc000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000018010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000034010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000050010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "080000006c010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000089010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000a5010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000c1010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000dd010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000f9010000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000015020000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000031020000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "080000004d020000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000069020000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "0800000085020000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000a1020000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000bd020000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000d9020000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005f9a0",
+        "size": 6144
+      },
+      "result": {
+        "address": "0x8005F9A0",
+        "size": 6144
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b7f0",
+        "size": 8
+      },
+      "result": {
+        "address": "0x8008B7F0",
+        "size": 8,
+        "data": "08000000f5020000"
+      }
+    },
+    {
+      "tool": "take_screenshot",
+      "args": {
+        "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\mapped_campaign.png"
+      },
+      "result": {
+        "status": "screenshot_saved",
+        "path": "C:\\Bust a Groove 2 CE\\notes\\controller_remapping_20261028\\mapped_campaign.png",
+        "width": 1278,
+        "height": 1314
+      }
+    },
+    {
+      "tool": "press_button",
+      "args": {
+        "button": "L1",
+        "slot": 0
+      },
+      "result": {
+        "slot": 0,
+        "button": "L1",
+        "state": "pressed"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061b98",
+        "size": 4
+      },
+      "result": {
+        "address": "0x80061B98",
+        "size": 4,
+        "data": "7b000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061630",
+        "size": 6
+      },
+      "result": {
+        "address": "0x80061630",
+        "size": 6,
+        "data": "001000000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061ba0",
+        "size": 6
+      },
+      "result": {
+        "address": "0x80061BA0",
+        "size": 6,
+        "data": "040000000000"
+      }
+    },
+    {
+      "tool": "release_button",
+      "args": {
+        "button": "L1",
+        "slot": 0
+      },
+      "result": {
+        "slot": 0,
+        "button": "L1",
+        "state": "released"
+      }
+    },
+    {
+      "tool": "press_button",
+      "args": {
+        "button": "L2",
+        "slot": 0
+      },
+      "result": {
+        "slot": 0,
+        "button": "L2",
+        "state": "pressed"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061b98",
+        "size": 4
+      },
+      "result": {
+        "address": "0x80061B98",
+        "size": 4,
+        "data": "21000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061360",
+        "size": 6
+      },
+      "result": {
+        "address": "0x80061360",
+        "size": 6,
+        "data": "400000000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061ba0",
+        "size": 6
+      },
+      "result": {
+        "address": "0x80061BA0",
+        "size": 6,
+        "data": "010000000000"
+      }
+    },
+    {
+      "tool": "release_button",
+      "args": {
+        "button": "L2",
+        "slot": 0
+      },
+      "result": {
+        "slot": 0,
+        "button": "L2",
+        "state": "released"
+      }
+    },
+    {
+      "tool": "press_button",
+      "args": {
+        "button": "R1",
+        "slot": 0
+      },
+      "result": {
+        "slot": 0,
+        "button": "R1",
+        "state": "pressed"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061b98",
+        "size": 4
+      },
+      "result": {
+        "address": "0x80061B98",
+        "size": 4,
+        "data": "5b000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061530",
+        "size": 6
+      },
+      "result": {
+        "address": "0x80061530",
+        "size": 6,
+        "data": "080000000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061ba0",
+        "size": 6
+      },
+      "result": {
+        "address": "0x80061BA0",
+        "size": 6,
+        "data": "080000000000"
+      }
+    },
+    {
+      "tool": "release_button",
+      "args": {
+        "button": "R1",
+        "slot": 0
+      },
+      "result": {
+        "slot": 0,
+        "button": "R1",
+        "state": "released"
+      }
+    },
+    {
+      "tool": "press_button",
+      "args": {
+        "button": "R2",
+        "slot": 0
+      },
+      "result": {
+        "slot": 0,
+        "button": "R2",
+        "state": "pressed"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061b98",
+        "size": 4
+      },
+      "result": {
+        "address": "0x80061B98",
+        "size": 4,
+        "data": "02000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061268",
+        "size": 6
+      },
+      "result": {
+        "address": "0x80061268",
+        "size": 6,
+        "data": "020000000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80061ba0",
+        "size": 6
+      },
+      "result": {
+        "address": "0x80061BA0",
+        "size": 6,
+        "data": "020000000000"
+      }
+    },
+    {
+      "tool": "release_button",
+      "args": {
+        "button": "R2",
+        "slot": 0
+      },
+      "result": {
+        "slot": 0,
+        "button": "R2",
+        "state": "released"
+      }
+    }
+  ]
+}

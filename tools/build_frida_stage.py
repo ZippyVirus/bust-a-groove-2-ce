@@ -2,7 +2,7 @@
 
 Data (retail-derived, only in the generated BUST2.BIN): `stage_entry()` = a DFS_ with entry 234's child layout
   DBI_   stage overlay (see OVERLAY below), loaded at 0x801DB1B8
-  SEDT   her 7 BAG1 banks, sfx ids renumbered to BAG2's stage ids (0x3000 -> 0x4000, 0x420n -> 0x500n)
+  SEDT   her BAG1 effects bank (0x420n -> 0x500n), plus BAG2 Heat's native announcer banks
   TIM x9 her 4 TIMs (slots 0-3; the model uses 0 and 1) + 5 CLUT-only fillers so the 9 texture records of stage 0
          (exe 0x80055F64[0] = 0x80054A94) stay valid without touching other VRAM
   model  ST_FRIE child 6 converted by tools/bag1conv.py
@@ -95,6 +95,44 @@ def sedt_renumber(b, idmap):
     return bytes(b)
 
 
+def stage_sound_bank(frida_sedt, heat_sedt):
+    """Keep Frida effects and BAG2's complete stage-intro announcer banks.
+
+    SEDT stores parallel header/body/id-table offsets, not nested SEDTs.
+    Retain complete banks so tone programs, samples and IDs stay paired.
+    """
+    def banks(blob):
+        n = u32(blob, 4)
+        assert blob[:4] == b'SEDT' and n % 3 == 0
+        k = n // 3
+        offsets = struct.unpack_from(f'<{n}I', blob, 8)
+        result = []
+        for i in range(k):
+            h, b, t = offsets[i], offsets[k+i], offsets[2*k+i]
+            hend = offsets[i+1] if i+1 < k else offsets[k]
+            bend = offsets[k+i+1] if i+1 < k else offsets[2*k]
+            tend = t + 4 + 8*u32(blob,t)
+            result.append((blob[h:hend], blob[b:bend], blob[t:tend]))
+        return result
+    frida = banks(sedt_renumber(frida_sedt, SFX_MAP))
+    heat = banks(heat_sedt)
+    # Some stages (Hamm) have no effects bank: bank zero is already a BAG1
+    # announcer. Select by IDs, not position, or it shadows the BAG2 announcer.
+    effects = [bank for bank in frida if any(
+        0x5000 <= struct.unpack_from('<H',bank[2],4+i*8)[0] < 0x5100
+        for i in range(u32(bank[2],0)))]
+    # Host stage zero always opens bank 0 as effects, then chooses one of the
+    # remaining announcers. Keep that ABI even when BAG1 has no effects bank.
+    selected = (effects or [heat[0]]) + heat[1:]
+    parts = [bank[column] for column in range(3) for bank in selected]
+    cursor = 8 + 12*len(selected)
+    offsets = []
+    for part in parts:
+        offsets.append(cursor)
+        cursor += len(part)
+    return b'SEDT' + struct.pack('<I',len(parts)) + struct.pack(f'<{len(parts)}I',*offsets) + b''.join(parts)
+
+
 def clip_list(b):
     """Length-prefixed list ({u32 size, data}..., size 0 ends) -> [data]."""
     out, p = [], 0
@@ -107,6 +145,19 @@ def clip_list(b):
         p += n
 
 
+def ported_camera_paths(intro, common, native):
+    """BAG1 dance camera ABI at 0..21, BAG2 end/event ABI at 22..27.
+
+    Match result camera 8001525C selects 24..26 and requests speed -1024
+    (one quarter of a path frame per game frame). Repeating BAG1's final
+    240-frame dance path there imposed a 16-second result wait. Native Heat
+    has purpose-built 60-frame result paths instead.
+    """
+    assert len(common) == 21 and len(native) == 28
+    assert all(struct.unpack_from('<H',c)[0] == 60 for c in native[24:27])
+    return [intro] + common + native[22:28]
+
+
 def stage_entry():
     """The clone DFS for TOC row ROW, plus the stage-0 slot values it needs."""
     conv = _load('bag1conv', ROOT / 'tools/bag1conv.py')
@@ -117,7 +168,7 @@ def stage_entry():
     common = kids((ROOT / 'extracted/BAG1_USA/DFS1/G_COMM_E.DFS').read_bytes())
     paths = clip_list(common[0])
     assert len(paths) == 21
-    cams = [clip_list(fk[7])[0]] + paths + [paths[-1]] * 6
+    cams = ported_camera_paths(clip_list(fk[7])[0], paths, clip_list(hk[-1]))
     camblock = b''.join(struct.pack('<I', len(c)) + c for c in cams) + struct.pack('<I', 0)
     tims = list(fk[2:6])
     flags = u32(tims[0], 4)
@@ -131,7 +182,7 @@ def stage_entry():
     full, bss, tables, _ = frida_stage_ovl.build()
     dbi = b'DBI_' + struct.pack('<II', len(full), bss) + full
     vals = [tables[a] for a in SLOTS]
-    clone = dfs([dbi, sedt_renumber(fk[1], SFX_MAP)] + tims + [model, camblock])
+    clone = dfs([dbi, stage_sound_bank(fk[1], hk[1])] + tims + [model, camblock])
     ck = kids(clone)
     assert ck[0][:4] == b'DBI_' and ck[1][:4] == b'SEDT' and all(u32(t, 0) == 0x10 for t in ck[2:11])
     return clone, vals

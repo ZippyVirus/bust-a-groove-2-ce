@@ -15,10 +15,10 @@ STATE_START, STATE_END = 0x800612B0, 0x80061448
 STATIC_START, STATIC_END = 0x8005143C, 0x80051B74
 
 
-def build(base):
+def build(base, song_timing=None):
     import frida_stage_ovl as ov
     from build_frida_song import bag1_chart
-    _, frames, beats, _ = bag1_chart()
+    _, frames, beats, _ = bag1_chart() if song_timing is None else song_timing
     solo_ticks = (16 * frames + beats // 2) // beats
     exe = ov.bag1_exe()
     code = bytearray(exe[START - 0x80010000:END - 0x80010000])
@@ -246,4 +246,5 @@ done:
 ''')
     blob = bytes(code) + bytes(0x200) + exe[STATIC_START - 0x80010000:STATIC_END - 0x80010000] + bytes(0x100) + a.finish()
     return blob, a.labels['frame'], {'base': hex(base), 'state': hex(state), 'frame': hex(a.labels['frame']),
+                                     'angle': hex(a.labels['angle']), 'extras': hex(extras), 'solo_ticks': solo_ticks,
                                      'bytes': len(blob), 'relocated_pairs': len(pairs)}

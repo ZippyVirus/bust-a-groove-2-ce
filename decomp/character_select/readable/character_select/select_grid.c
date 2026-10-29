@@ -1,0 +1,245 @@
+/*
+ * select_grid.c -- the icon grid: unlock masks, building the 24 icon objects
+ * from the grid table, drawing icons and the cursor frame.
+ * Component: Character Select (data tables live in the Select Extension).
+ *
+ * MANUALLY MAINTAINED readable representation (see select_flow.c header).
+ * This is the file to read first for ordering/icons/cursor questions.
+ */
+#include "../bag2_select_externals.h"
+
+/* Select Extension 0x800A2800: 6 rows x 4 columns + a zero sentinel row.
+ * Value = object id + 1, 0 = empty. The three references in
+ * IconGrid_Initialize reach it through CE thunks 800A2400/14/28 (the retail
+ * table at 0x800960D0 is no longer referenced). */
+extern s16 Select_Grid_ObjectIDs[7][4];
+extern TimSprite SelectUiSprites[11];         /* [6] = cursor frame / 1P-2P tags */
+
+#define GRID_ROWS 6     /* CE edits 80092350 / 8009267C: 5 -> 6 */
+#define GRID_COLS 4
+#define ICON_COUNT 24   /* CE edits 800924DC, 800925F8, 800929A8, ...: 18 -> 24 */
+
+/* ------------------------------------------------------------------------ */
+/* 800926B4  CharacterSelect_LoadUnlocks                Confirmed           */
+/* Objects 21,23 stay reserved; 20 is Pinky (native id 21, stored by the select
+ * fix-up at 800A8B30); 22 is the explicitly enabled Burger Dog alias. */
+int CharacterSelect_LoadUnlocks(void)
+{
+    u32 mask;
+    int k, count = 0;
+
+    /* Objects 0-10,18-20,22 always unlocked; object 6 and 11..17 from save.
+     * Clear reserved slots even if a prior screen left their mask bits set. */
+    mask = (g_SelectScreen.unlocked_mask | 0x5C07FF) & ~0xA00040u;
+    mask |= (u32)g_SaveUnlockFlags[0] << 6;          /* 0x8004F667 -> object 6  */
+    mask |= (u32)g_SaveUnlockFlags[1] << 11;         /* 0x8004F668 -> object 11 */
+    g_SelectScreen.selectable_mask = mask
+        | (u32)g_SaveUnlockFlags[2] << 12 | (u32)g_SaveUnlockFlags[3] << 13
+        | (u32)g_SaveUnlockFlags[4] << 14 | (u32)g_SaveUnlockFlags[5] << 15
+        | (u32)g_SaveUnlockFlags[6] << 16 | (u32)g_SaveUnlockFlags[7] << 17;
+    g_SelectScreen.unlocked_mask = g_SelectScreen.selectable_mask;
+
+    for (k = 0; k < 18; k++)
+        if (g_SelectScreen.selectable_mask & (1u << k))
+            count++;
+
+    if (g_GameType == 4) {                           /* Dance View: completed only */
+        g_SelectScreen.selectable_mask = 0;
+        for (k = 0; k < 18; k++)
+            g_SelectScreen.selectable_mask |= (u32)g_SaveDanceViewFlags[k] << k;
+        /* CE: Frida (18), Hamm (19), Burger Dog (22) have no cleared save flag;
+         * they are always unlocked, so they are always available here too. */
+        g_SelectScreen.selectable_mask |= 0x4C0000;
+    }
+    /* Stage availability uses the first mask (before the bits 12..17 OR). */
+    g_SelectScreen.stage_mask = (mask & 0x7FF) | 0x1000;
+    /* The rival pool uses this same normal roster, including unlocked bosses
+     * and added characters. Reserved cells remain excluded by the mask above. */
+    return count;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 80092218  IconGroup_SetPosition                      Confirmed           */
+int IconGroup_SetPosition(SelectMotion *origin, s16 x, s16 y)
+{
+    origin->x = x;
+    origin->y = y;
+    return 1;
+}
+
+/* NOTATION (inline in the original IconGrid_Initialize): stored link value. */
+static s8 link_for(s16 neighbour_value)
+{
+    s8 v = (s8)neighbour_value;                      /* low byte of the s16 */
+    if ((g_SelectScreen.unlocked_mask & (1u << ((v - 1) & 31))) == 0)
+        return (s8)-v;                               /* locked: walk on later */
+    return v;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 80092274  IconGrid_Initialize                        Confirmed           */
+/* Checked: raw/linked 80092274 (thunks inline), raw/studio 80092274;
+ * instructions 800922B8, 8009235C, 8009260C (thunks), 80092620 (x origin). */
+int IconGrid_Initialize(SelectIcon *icons, void *unused_args, SelectIconUV *uv,
+                        u16 tpage, u16 clut, u8 shade, u8 cursor_bits)
+{
+    int n, row, col, k;
+    SelectIcon *ic;
+
+    for (n = 0; n < ICON_COUNT; n++) {
+        ic = &icons[n];
+        /* 1) Appearance comes from the UV table by OBJECT id. */
+        ic->u = uv[n].u; ic->v = uv[n].v; ic->w = uv[n].w; ic->h = uv[n].h;
+        ic->tpage = tpage;
+        ic->clut = clut;
+        ic->cursor_bits = cursor_bits;
+        ic->object_id = (s8)n;
+        ic->shade = shade;
+
+        /* 2) Find this object's cell: first cell whose value == n + 1. If the
+         * object is absent, the search ends with row = 6, col = 4 and the link
+         * reads below land in/after the sentinel row; its position is then
+         * never written, so it keeps (0,0) from the cleared group. */
+        for (row = 0; row < GRID_ROWS; row++) {
+            for (col = 0; col < GRID_COLS; col++)
+                if (Select_Grid_ObjectIDs[row][col] == n + 1)
+                    break;
+            if (col != GRID_COLS)
+                break;
+        }
+
+        /* 3) Links from the neighbouring cells. The original reads outside
+         * the table/row at edges, then overwrites those results with zero.
+         * Guard those reads in compiled C to avoid undefined array indexing;
+         * the validated 1..24 permutation guarantees row<6 and col<4 here. */
+        ic->link_up    = row == 0 ? 0 : link_for(Select_Grid_ObjectIDs[row - 1][col]);
+        ic->link_down  = link_for(Select_Grid_ObjectIDs[row + 1][col]);   /* row 6 = zero sentinel */
+        ic->link_left  = col == 0 ? 0 : link_for(Select_Grid_ObjectIDs[row][col - 1]);
+        ic->link_right = col == 3 ? 0 : link_for(Select_Grid_ObjectIDs[row][col + 1]);
+
+        /* 4) Every locked object, including the final four reserved cells,
+         * uses the retail locked tile. Cursor links skip these same cells. */
+        if ((g_SelectScreen.unlocked_mask & (1u << n)) == 0) {
+            ic->v = 168;
+            ic->u = 44;
+            ic->w = 44;
+        }
+    }
+
+    /* 5) Resolve negative ("locked") links by walking in the same direction
+     * until a non-negative link is found. A zero link stays zero. */
+    for (n = 0; n < ICON_COUNT; n++) {
+        ic = &icons[n];
+        while (ic->link_down < 0) ic->link_down = icons[-ic->link_down - 1].link_down;
+        while (ic->link_up < 0)   ic->link_up   = icons[-ic->link_up - 1].link_up;
+        while (ic->link_right < 0) ic->link_right = icons[-ic->link_right - 1].link_right;
+        while (ic->link_left < 0) ic->link_left = icons[-ic->link_left - 1].link_left;
+        /* Note: the original walks a chain per direction and copies the first
+         * non-negative value it reaches; the loop above is the same result. */
+    }
+
+    /* 6) Screen layout: position comes ONLY from the grid cell. */
+    for (row = 0; row < GRID_ROWS; row++)
+        for (col = 0, k = -92; col < GRID_COLS; col++, k += 47) {    /* CE: -92 (retail -94) */
+            s16 v = Select_Grid_ObjectIDs[row][col];
+            if (v != 0) {
+                icons[v - 1].pos.x = (s16)k;          /* -92, -45, 2, 49 */
+                icons[v - 1].pos.y = (s16)(row * 28);
+            }
+        }
+    return 1;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 800920E0  IconGrid_ClearCursorBits                   Confirmed           */
+int IconGrid_ClearCursorBits(SelectIconGroup *group)
+{
+    int n;
+    for (n = ICON_COUNT - 1; n >= 0; n--)            /* starts at group + 0x2A9 */
+        group->icon[n].cursor_bits = 0;
+    return 1;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 80092084  Cursor_MarkIcon                            Confirmed           */
+int Cursor_MarkIcon(SelectCursor *c)
+{
+    if (c->group != 0 && c->state == CURSOR_CHOOSING) {
+        c->group->icon[c->index].cursor_bits |= (u8)(c->side + 1);   /* 1 = P1, 2 = P2 */
+        return 1;
+    }
+    return 0;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 80092988  IconGrid_Draw                              Confirmed           */
+int IconGrid_Draw(SelectIconGroup *group)
+{
+    int n;
+    for (n = 0; n < ICON_COUNT; n++) {
+        SelectIcon *ic = &group->icon[n];
+        s16 x = group->origin.x + ic->pos.x;
+        s16 y = group->origin.y + ic->pos.y;
+        PolyFT4_DrawRect(ic->shade, ic->shade, ic->shade, x, y, x + 44, y + 28,
+                         ic->u, ic->v, ic->clut, ic->w, ic->h, ic->tpage, 0,
+                         OT_SLOT(0xA0));
+        if (ic->cursor_bits & 3)
+            IconGrid_DrawCursor(x, y, ic->cursor_bits & 1, (ic->cursor_bits & 2) != 0);
+    }
+    return 1;
+}
+
+/* NOTATION (inline at every use in the original): DR_TPAGE + SPRT, 7 words. */
+static SPRT *alloc_sprt(DR_TPAGE **mode_out)
+{
+    u32 *p = g_PrimNext;
+    g_PrimNext = p + 7;
+    *mode_out = (DR_TPAGE *)p;
+    SetSprt(p + 2);
+    return (SPRT *)(p + 2);
+}
+
+/* ------------------------------------------------------------------------ */
+/* 80092A94  IconGrid_DrawCursor                        Confirmed (layout)  */
+/* Colour formula transcribed from raw/linked 80092A94; 8-bit wraparound as
+ * in the original (results are stored as bytes).                            */
+int IconGrid_DrawCursor(s16 x, s16 y, int p1, int p2)
+{
+    TimSprite *f = &SelectUiSprites[6];
+    DR_TPAGE *mode;
+    SPRT *s;
+    int w = g_SinTable[(g_SelectFrameCounter & 0x3F) * 0x40];
+
+    s = alloc_sprt(&mode);                                  /* 40x24 frame */
+    s->r0 = (u8)((((w * 23) >> 11) - 0x76) * p1 + (((w * -5) >> 10) + 60) * p2);
+    s->g0 = (u8)((((w * 3) >> 11) + 18) * p1 + ((-w >> 8) + 48) * p2);
+    s->b0 = (u8)((((w * 24) >> 13) + 36) * p1 + (((w * -7) >> 9) - 0x58) * p2);
+    s->x0 = x; s->y0 = y;
+    s->u0 = f->u; s->v0 = f->v; s->clut = f->clut;
+    s->w = 40; s->h = 24;
+    SetDrawTPage(mode, 1, 1, f->tpage);
+    OT_LINK(OT_SLOT(0x78), s);
+    OT_LINK(OT_SLOT(0x78), mode);
+
+    if (p1) {                                               /* 20x8 tag above, left */
+        s = alloc_sprt(&mode);
+        s->r0 = s->g0 = s->b0 = 0x80;
+        s->x0 = x; s->y0 = y - 7;
+        s->u0 = f->u + 40; s->v0 = f->v; s->clut = f->clut;
+        s->w = 20; s->h = 8;
+        SetDrawTPage(mode, 1, 1, f->tpage);
+        OT_LINK(OT_SLOT(0x28), s);
+        OT_LINK(OT_SLOT(0x28), mode);
+    }
+    if (p2) {                                               /* 20x8 tag above, right */
+        s = alloc_sprt(&mode);
+        s->r0 = s->g0 = s->b0 = 0x80;
+        s->x0 = x + 22; s->y0 = y - 7;
+        s->u0 = f->u + 40; s->v0 = f->v + 8; s->clut = f->clut;
+        s->w = 20; s->h = 8;
+        SetDrawTPage(mode, 1, 1, f->tpage);
+        OT_LINK(OT_SLOT(0x28), s);
+        OT_LINK(OT_SLOT(0x28), mode);
+    }
+    return 1;
+}

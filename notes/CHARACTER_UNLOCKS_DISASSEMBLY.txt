@@ -1,0 +1,765 @@
+USA retail SLUS_011.59, overlay 4; static audit, 2026-10-22.
+
+Campaign_RecordClearUnlocks: retail == exported CE bytes: True
+800968CC: move     $t0, $zero
+800968D0: lui      $a0, 0x8006
+800968D4: lui      $v0, 0x8006
+800968D8: addiu    $a0, $a0, -0x470
+800968DC: lui      $a1, 0x8005
+800968E0: lb       $v1, -0x448($v0)
+800968E4: addiu    $a3, $a1, -0x9b0
+800968E8: sll      $v1, $v1, 2
+800968EC: addu     $v1, $v1, $a0
+800968F0: lw       $a2, ($v1)
+800968F4: addiu    $v0, $a3, 0x1f
+800968F8: addu     $a0, $a2, $v0
+800968FC: lbu      $v1, ($a0)
+80096900: nop      
+80096904: bnez     $v1, 0x80096918
+80096908: move     $t1, $a1
+8009690C: addiu    $v0, $zero, 1
+80096910: sb       $v0, ($a0)
+80096914: addiu    $t0, $zero, 1
+80096918: lui      $a1, 0x8006
+8009691C: lb       $v1, -0x4b0($a1)
+80096920: addiu    $v0, $a3, 0x31
+80096924: addu     $v1, $v1, $v0
+80096928: lbu      $a0, ($v1)
+8009692C: nop      
+80096930: bnez     $a0, 0x80096948
+80096934: addiu    $v0, $zero, 5
+80096938: addiu    $v0, $zero, 1
+8009693C: sb       $v0, ($v1)
+80096940: addiu    $t0, $zero, 1
+80096944: addiu    $v0, $zero, 5
+80096948: bne      $a2, $v0, 0x8009696c
+8009694C: addiu    $v0, $zero, 0xa
+80096950: lbu      $v0, 0x19($a3)
+80096954: nop      
+80096958: bnez     $v0, 0x80096990
+8009695C: lui      $v1, 0x8006
+80096960: addiu    $v0, $zero, 1
+80096964: j        0x80096988
+80096968: sb       $v0, 0x19($a3)
+8009696C: bne      $a2, $v0, 0x80096990
+80096970: lui      $v1, 0x8006
+80096974: lbu      $v0, 0x1b($a3)
+80096978: nop      
+8009697C: bnez     $v0, 0x80096990
+80096980: addiu    $v0, $zero, 1
+80096984: sb       $v0, 0x1b($a3)
+80096988: addiu    $t0, $zero, 1
+8009698C: lui      $v1, 0x8006
+80096990: lb       $v0, -0x47f($v1)
+80096994: nop      
+80096998: slti     $v0, $v0, 2
+8009699C: bnez     $v0, 0x800969c8
+800969A0: lui      $v0, 0x800a
+800969A4: addiu    $t0, $zero, 1
+800969A8: lb       $v1, -0x4b0($a1)
+800969AC: addiu    $v0, $v0, -0x1390
+800969B0: addu     $v1, $v1, $v0
+800969B4: addiu    $v0, $t1, -0x9b0
+800969B8: lbu      $a0, ($v1)
+800969BC: addiu    $v1, $zero, 1
+800969C0: addu     $a0, $a0, $v0
+800969C4: sb       $v1, 0xd($a0)
+800969C8: move     $a1, $zero
+800969CC: move     $a0, $zero
+800969D0: lui      $v0, 0x8005
+800969D4: addiu    $a2, $v0, -0x991
+800969D8: addu     $v0, $a0, $a2
+800969DC: lbu      $v1, ($v0)
+800969E0: nop      
+800969E4: beqz     $v1, 0x800969f0
+800969E8: nop      
+800969EC: addiu    $a1, $a1, 1
+800969F0: addiu    $a0, $a0, 1
+800969F4: slti     $v0, $a0, 0xc
+800969F8: bnez     $v0, 0x800969dc
+800969FC: addu     $v0, $a0, $a2
+80096A00: slti     $v0, $a1, 6
+80096A04: bnez     $v0, 0x80096a30
+80096A08: slti     $v0, $a1, 0xb
+80096A0C: addiu    $v1, $t1, -0x9b0
+80096A10: lbu      $v0, 0x18($v1)
+80096A14: nop      
+80096A18: bnez     $v0, 0x80096a30
+80096A1C: slti     $v0, $a1, 0xb
+80096A20: addiu    $v0, $zero, 1
+80096A24: sb       $v0, 0x18($v1)
+80096A28: addiu    $t0, $zero, 1
+80096A2C: slti     $v0, $a1, 0xb
+80096A30: bnez     $v0, 0x80096a50
+80096A34: addiu    $a1, $t1, -0x9b0
+80096A38: lbu      $v0, 0x17($a1)
+80096A3C: nop      
+80096A40: bnez     $v0, 0x80096a50
+80096A44: addiu    $v0, $zero, 1
+80096A48: sb       $v0, 0x17($a1)
+80096A4C: addiu    $t0, $zero, 1
+80096A50: jr       $ra
+80096A54: move     $v0, $t0
+
+GameFlow_FinishMatch: retail == exported CE bytes: True
+80096A94: addiu    $sp, $sp, -0x20
+80096A98: sw       $ra, 0x18($sp)
+80096A9C: sw       $s1, 0x14($sp)
+80096AA0: jal      0x8002c9cc
+80096AA4: sw       $s0, 0x10($sp)
+80096AA8: lui      $a0, 0x8006
+80096AAC: lui      $v0, 0x8006
+80096AB0: lui      $v1, 0x8006
+80096AB4: sw       $zero, -0x1844($v0)
+80096AB8: lui      $v0, 0x8006
+80096ABC: sw       $zero, -0x1840($v1)
+80096AC0: lb       $v1, -0x48f($v0)
+80096AC4: move     $s1, $a0
+80096AC8: beqz     $v1, 0x80096b0c
+80096ACC: sw       $zero, -0x1848($a0)
+80096AD0: jal      0x80096a58
+80096AD4: nop      
+80096AD8: lui      $v1, 0x8006
+80096ADC: addiu    $v0, $zero, 0x21
+80096AE0: lui      $a0, 0x8006
+80096AE4: sw       $v0, -0x184c($v1)
+80096AE8: addiu    $v0, $zero, 2
+80096AEC: lui      $v1, 0x8006
+80096AF0: sb       $v0, 0xcc4($a0)
+80096AF4: addiu    $v0, $zero, 0x10
+80096AF8: lui      $a0, 0x8006
+80096AFC: sw       $v0, 0xcc0($v1)
+80096B00: addiu    $v0, $zero, 2
+80096B04: j        0x80096df0
+80096B08: sh       $v0, -0x195c($a0)
+80096B0C: lui      $a0, 0x8006
+80096B10: lui      $s0, 0x8006
+80096B14: lb       $a1, -0x448($s0)
+80096B18: lbu      $v1, -0x477($a0)
+80096B1C: addiu    $v0, $a1, 1
+80096B20: bne      $v1, $v0, 0x80096d58
+80096B24: lui      $v0, 0x8006
+80096B28: lui      $a3, 0x8006
+80096B2C: lui      $v0, 0x8006
+80096B30: addiu    $v0, $v0, -0x418
+80096B34: sll      $v1, $a1, 2
+80096B38: addu     $v1, $v1, $v0
+80096B3C: lui      $a1, 0x8006
+80096B40: lw       $v0, -0x45c($a3)
+80096B44: lw       $a0, ($v1)
+80096B48: lb       $a2, -0x43b($a1)
+80096B4C: addu     $v0, $v0, $a0
+80096B50: bgez     $a2, 0x80096b64
+80096B54: sw       $v0, -0x45c($a3)
+80096B58: lui      $v1, 0x8006
+80096B5C: addiu    $v0, $zero, 1
+80096B60: sb       $v0, -0x428($v1)
+80096B64: lui      $v0, 0x8006
+80096B68: lbu      $v1, -0x450($v0)
+80096B6C: nop      
+80096B70: bnez     $v1, 0x80096b80
+80096B74: lui      $v1, 0x8006
+80096B78: addiu    $v0, $zero, 1
+80096B7C: sb       $v0, -0x442($v1)
+80096B80: jal      0x80096a58
+80096B84: nop      
+80096B88: lui      $v0, 0x8006
+80096B8C: lbu      $a0, -0x384($v0)
+80096B90: addiu    $v1, $zero, 7
+80096B94: beq      $a0, $v1, 0x80096bb0
+80096B98: move     $t3, $v0
+80096B9C: addiu    $v0, $zero, 0xc
+80096BA0: beq      $a0, $v0, 0x80096bb0
+80096BA4: addiu    $v0, $zero, 0x10
+80096BA8: bne      $a0, $v0, 0x80096bf0
+80096BAC: move     $t5, $zero
+80096BB0: jal      0x800968cc
+80096BB4: nop      
+80096BB8: lui      $v1, 0x8006
+80096BBC: addiu    $v0, $zero, 0x20
+80096BC0: sw       $v0, -0x184c($v1)
+80096BC4: lui      $v1, 0x8006
+80096BC8: addiu    $v0, $zero, 0x21
+80096BCC: lui      $a0, 0x8006
+80096BD0: sw       $v0, 0xa40($v1)
+80096BD4: addiu    $v0, $zero, 3
+80096BD8: lui      $v1, 0x8006
+80096BDC: sb       $v0, 0xa48($a0)
+80096BE0: addiu    $v0, $zero, 0x1a
+80096BE4: sw       $zero, -0x1848($s1)
+80096BE8: j        0x80096df0
+80096BEC: sw       $v0, 0xa44($v1)
+80096BF0: move     $t2, $zero
+80096BF4: lui      $s1, 0x8006
+80096BF8: move     $t6, $t3
+80096BFC: lui      $v0, 0x8006
+80096C00: addiu    $t4, $v0, -0x4b2
+80096C04: lui      $v1, 0x800a
+80096C08: addiu    $a2, $v1, -0x1380
+80096C0C: addiu    $a3, $a2, 1
+80096C10: lui      $s0, 0x8006
+80096C14: lui      $t7, 0x8006
+80096C18: lui      $a0, 0x8006
+80096C1C: lui      $a1, 0x8006
+80096C20: lbu      $t1, -0x428($s0)
+80096C24: lbu      $t0, -0x442($t7)
+80096C28: lbu      $v0, -0x4af($a0)
+80096C2C: lbu      $v1, -0x49f($a1)
+80096C30: addiu    $v0, $v0, 0xa
+80096C34: addiu    $v1, $v1, 1
+80096C38: sb       $v0, -0x4af($a0)
+80096C3C: sb       $v1, -0x49f($a1)
+80096C40: lbu      $v1, -0x384($t6)
+80096C44: lbu      $v0, ($a2)
+80096C48: nop      
+80096C4C: bne      $v1, $v0, 0x80096cac
+80096C50: nop      
+80096C54: bnez     $t1, 0x80096c64
+80096C58: nop      
+80096C5C: bnez     $t0, 0x80096c80
+80096C60: nop      
+80096C64: lbu      $v0, 1($a3)
+80096C68: nop      
+80096C6C: sb       $v0, -0x384($t3)
+80096C70: lbu      $v1, 3($a2)
+80096C74: lbu      $v0, 4($a3)
+80096C78: j        0x80096c98
+80096C7C: addu     $v1, $v1, $t4
+80096C80: lbu      $v0, ($a3)
+80096C84: nop      
+80096C88: sb       $v0, -0x384($t3)
+80096C8C: lbu      $v1, 3($a2)
+80096C90: lbu      $v0, 4($a2)
+80096C94: addu     $v1, $v1, $t4
+80096C98: sb       $v0, ($v1)
+80096C9C: move     $t1, $zero
+80096CA0: move     $t0, $zero
+80096CA4: j        0x80096cc0
+80096CA8: addiu    $t5, $zero, 1
+80096CAC: addiu    $a2, $a2, 8
+80096CB0: addiu    $t2, $t2, 1
+80096CB4: sltiu    $v0, $t2, 3
+80096CB8: bnez     $v0, 0x80096c40
+80096CBC: addiu    $a3, $a3, 8
+80096CC0: sb       $t0, -0x442($t7)
+80096CC4: bnez     $t5, 0x80096cdc
+80096CC8: sb       $t1, -0x428($s0)
+80096CCC: lbu      $v0, -0x384($t3)
+80096CD0: nop      
+80096CD4: addiu    $v0, $v0, 1
+80096CD8: sb       $v0, -0x384($t3)
+80096CDC: lbu      $v1, -0x384($t3)
+80096CE0: addiu    $v0, $zero, 9
+80096CE4: bne      $v1, $v0, 0x80096d44
+80096CE8: addiu    $v1, $s1, -0x488
+80096CEC: lui      $v1, 0x8005
+80096CF0: lui      $v0, 0x8006
+80096CF4: lb       $a0, -0x4b0($v0)
+80096CF8: addiu    $a1, $v1, -0x9b0
+80096CFC: addu     $v0, $a1, $a0
+80096D00: lbu      $v1, 0x31($v0)
+80096D04: nop      
+80096D08: beqz     $v1, 0x80096d40
+80096D0C: lui      $v0, 0x800a
+80096D10: addiu    $v0, $v0, -0x1390
+80096D14: addu     $v0, $a0, $v0
+80096D18: lbu      $v1, ($v0)
+80096D1C: nop      
+80096D20: addu     $v1, $v1, $a1
+80096D24: lbu      $v0, 0xd($v1)
+80096D28: nop      
+80096D2C: bnez     $v0, 0x80096d44
+80096D30: addiu    $v1, $s1, -0x488
+80096D34: addiu    $v0, $zero, 2
+80096D38: j        0x80096df0
+80096D3C: sb       $v0, 9($v1)
+80096D40: addiu    $v1, $s1, -0x488
+80096D44: lbu      $v0, -0x384($t3)
+80096D48: addiu    $a0, $zero, 1
+80096D4C: addu     $v0, $v0, $v1
+80096D50: j        0x80096df0
+80096D54: sb       $a0, ($v0)
+80096D58: lb       $v1, -0x36e($v0)
+80096D5C: nop      
+80096D60: beqz     $v1, 0x80096d80
+80096D64: nop      
+80096D68: jal      0x8002cf88
+80096D6C: nop      
+80096D70: jal      0x80031e70
+80096D74: nop      
+80096D78: j        0x80096df0
+80096D7C: nop      
+80096D80: jal      0x80096a58
+80096D84: nop      
+80096D88: lui      $v1, 0x8006
+80096D8C: addiu    $v0, $zero, 0x21
+80096D90: lui      $a0, 0x8006
+80096D94: sw       $v0, -0x184c($v1)
+80096D98: addiu    $v0, $zero, 4
+80096D9C: lui      $a3, 0x8006
+80096DA0: sb       $v0, 0xcc4($a0)
+80096DA4: lui      $v0, 0x8006
+80096DA8: addiu    $v0, $v0, -0x418
+80096DAC: lb       $v1, -0x448($s0)
+80096DB0: lui      $a2, 0x8005
+80096DB4: sll      $v1, $v1, 2
+80096DB8: addu     $v1, $v1, $v0
+80096DBC: lw       $v0, -0x45c($a3)
+80096DC0: lw       $a1, ($v1)
+80096DC4: lw       $a0, -0x934($a2)
+80096DC8: addu     $v0, $v0, $a1
+80096DCC: sltu     $a0, $a0, $v0
+80096DD0: beqz     $a0, 0x80096de4
+80096DD4: sw       $v0, -0x45c($a3)
+80096DD8: lui      $v1, 0x8006
+80096DDC: j        0x80096dec
+80096DE0: addiu    $v0, $zero, 0x1e
+80096DE4: lui      $v1, 0x8006
+80096DE8: addiu    $v0, $zero, 6
+80096DEC: sw       $v0, 0xcc0($v1)
+80096DF0: lw       $ra, 0x18($sp)
+80096DF4: lw       $s1, 0x14($sp)
+80096DF8: lw       $s0, 0x10($sp)
+80096DFC: jr       $ra
+80096E00: addiu    $sp, $sp, 0x20
+
+MatchEnd_DecideWinner: retail == exported CE bytes: True
+800988CC: lui      $v0, 0x8006
+800988D0: lw       $a0, -0x1840($v0)
+800988D4: addiu    $sp, $sp, -0x40
+800988D8: sw       $s4, 0x28($sp)
+800988DC: move     $s4, $v0
+800988E0: sw       $ra, 0x3c($sp)
+800988E4: sw       $fp, 0x38($sp)
+800988E8: sw       $s7, 0x34($sp)
+800988EC: sw       $s6, 0x30($sp)
+800988F0: sw       $s5, 0x2c($sp)
+800988F4: sw       $s3, 0x24($sp)
+800988F8: sw       $s2, 0x20($sp)
+800988FC: sw       $s1, 0x1c($sp)
+80098900: sltiu    $v1, $a0, 6
+80098904: beqz     $v1, 0x80098ed4
+80098908: sw       $s0, 0x18($sp)
+8009890C: lui      $v0, 0x8009
+80098910: addiu    $v0, $v0, -0x85c
+80098914: sll      $v1, $a0, 2
+80098918: addu     $v1, $v1, $v0
+8009891C: lw       $a0, ($v1)
+80098920: nop      
+80098924: jr       $a0
+80098928: nop      
+8009892C: lui      $v0, 0x801d
+80098930: addiu    $a1, $v0, -0x3b28
+80098934: sb       $zero, -0x3b28($v0)
+80098938: lui      $v0, 0x8006
+8009893C: sb       $zero, 1($a1)
+80098940: lh       $a0, -0x195c($v0)
+80098944: addiu    $v1, $zero, 3
+80098948: bne      $a0, $v1, 0x80098974
+8009894C: addiu    $v0, $zero, 1
+80098950: lui      $v0, 0x8006
+80098954: lbu      $v1, -0x448($v0)
+80098958: addiu    $v0, $zero, 1
+8009895C: xori     $v1, $v1, 1
+80098960: sll      $v1, $v1, 0x18
+80098964: sra      $v1, $v1, 0x18
+80098968: addu     $v1, $v1, $a1
+8009896C: sb       $v0, ($v1)
+80098970: addiu    $v0, $zero, 1
+80098974: sw       $v0, -0x1840($s4)
+80098978: lui      $v0, 0x8006
+8009897C: addiu    $s1, $v0, 0xcc8
+80098980: jal      0x80027a80
+80098984: move     $a0, $s1
+80098988: andi     $v0, $v0, 1
+8009898C: beqz     $v0, 0x8009899c
+80098990: lui      $s0, 0x801d
+80098994: addiu    $v0, $zero, 1
+80098998: sb       $v0, -0x3b28($s0)
+8009899C: jal      0x80027a80
+800989A0: addiu    $a0, $s1, 0x98
+800989A4: andi     $v0, $v0, 1
+800989A8: beqz     $v0, 0x800989b8
+800989AC: addiu    $v1, $s0, -0x3b28
+800989B0: addiu    $v0, $zero, 1
+800989B4: sb       $v0, 1($v1)
+800989B8: lbu      $v0, -0x3b28($s0)
+800989BC: nop      
+800989C0: beqz     $v0, 0x80098ed4
+800989C4: addiu    $v1, $s0, -0x3b28
+800989C8: lbu      $v0, 1($v1)
+800989CC: nop      
+800989D0: beqz     $v0, 0x80098ed4
+800989D4: lui      $v0, 0x8006
+800989D8: lh       $v1, -0x195c($v0)
+800989DC: addiu    $a1, $zero, 3
+800989E0: beq      $v1, $a1, 0x80098ed4
+800989E4: lui      $v0, 0x8006
+800989E8: lbu      $v1, -0x477($v0)
+800989EC: nop      
+800989F0: bnez     $v1, 0x80098ed4
+800989F4: move     $s2, $v0
+800989F8: lui      $v0, 0x8006
+800989FC: addiu    $v1, $v0, -0x418
+80098A00: lw       $a0, -0x418($v0)
+80098A04: lw       $v1, 4($v1)
+80098A08: nop      
+80098A0C: bne      $a0, $v1, 0x80098a1c
+80098A10: move     $s5, $v0
+80098A14: j        0x80098a30
+80098A18: sb       $a1, -0x477($s2)
+80098A1C: slt      $v0, $v1, $a0
+80098A20: bnez     $v0, 0x80098a2c
+80098A24: addiu    $v0, $zero, 1
+80098A28: addiu    $v0, $zero, 2
+80098A2C: sb       $v0, -0x477($s2)
+80098A30: move     $s0, $zero
+80098A34: lui      $v1, 0x8005
+80098A38: addiu    $fp, $v1, 0x2b5c
+80098A3C: lui      $v0, 0x8006
+80098A40: addiu    $s7, $v0, 0xe30
+80098A44: lui      $s6, 0x801d
+80098A48: addiu    $s1, $s6, -0x3b08
+80098A4C: move     $s3, $s6
+80098A50: lui      $v1, 0x800a
+80098A54: lbu      $a0, -0x477($s2)
+80098A58: addiu    $v1, $v1, -0x12dc
+80098A5C: addiu    $v0, $a0, -1
+80098A60: sll      $v0, $v0, 1
+80098A64: addu     $v0, $s0, $v0
+80098A68: addu     $v0, $v0, $v1
+80098A6C: lbu      $v1, ($v0)
+80098A70: nop      
+80098A74: beqz     $v1, 0x80098ad4
+80098A78: addiu    $v0, $zero, 3
+80098A7C: jal      0x8004b5dc
+80098A80: nop      
+80098A84: lbu      $v1, -0x477($s2)
+80098A88: nop      
+80098A8C: addiu    $v1, $v1, -1
+80098A90: sll      $v1, $v1, 3
+80098A94: addu     $v1, $v1, $s7
+80098A98: lw       $a1, ($v1)
+80098A9C: nop      
+80098AA0: lbu      $a0, 4($a1)
+80098AA4: nop      
+80098AA8: addu     $a0, $a0, $fp
+80098AAC: lbu      $v1, ($a0)
+80098AB0: nop      
+80098AB4: div      $zero, $v0, $v1
+80098AB8: mfhi     $a1
+80098ABC: bnez     $v1, 0x80098ac8
+80098AC0: nop      
+80098AC4: break    0, 7
+80098AC8: addiu    $a1, $a1, 0x8c
+80098ACC: j        0x80098b4c
+80098AD0: sh       $a1, ($s1)
+80098AD4: bne      $a0, $v0, 0x80098b18
+80098AD8: nop      
+80098ADC: beqz     $s0, 0x80098b18
+80098AE0: nop      
+80098AE4: jal      0x8004b5dc
+80098AE8: nop      
+80098AEC: andi     $a1, $v0, 1
+80098AF0: lh       $v0, -0x3b08($s3)
+80098AF4: nop      
+80098AF8: addiu    $v0, $v0, -0x96
+80098AFC: slt      $v0, $a1, $v0
+80098B00: bnez     $v0, 0x80098b0c
+80098B04: addiu    $v1, $s3, -0x3b08
+80098B08: addiu    $a1, $a1, 1
+80098B0C: addiu    $v0, $a1, 0x96
+80098B10: j        0x80098b4c
+80098B14: sh       $v0, 2($v1)
+80098B18: jal      0x8004b5dc
+80098B1C: nop      
+80098B20: lui      $a0, 0x5555
+80098B24: ori      $a0, $a0, 0x5556
+80098B28: mult     $v0, $a0
+80098B2C: sra      $a1, $v0, 0x1f
+80098B30: mfhi     $a0
+80098B34: subu     $a0, $a0, $a1
+80098B38: sll      $v1, $a0, 1
+80098B3C: addu     $v1, $v1, $a0
+80098B40: subu     $v0, $v0, $v1
+80098B44: addiu    $v0, $v0, 0x96
+80098B48: sh       $v0, ($s1)
+80098B4C: addiu    $s0, $s0, 1
+80098B50: slti     $v0, $s0, 2
+80098B54: bnez     $v0, 0x80098a50
+80098B58: addiu    $s1, $s1, 2
+80098B5C: lui      $v0, 0x8006
+80098B60: lh       $v1, -0x195c($v0)
+80098B64: addiu    $v0, $zero, 1
+80098B68: bne      $v1, $v0, 0x80098bbc
+80098B6C: addiu    $v1, $s5, -0x418
+80098B70: lui      $a1, 0x8006
+80098B74: addiu    $a2, $s5, -0x418
+80098B78: lb       $a0, -0x448($a1)
+80098B7C: lbu      $v0, -0x448($a1)
+80098B80: sll      $v1, $a0, 2
+80098B84: addu     $v1, $v1, $a2
+80098B88: xori     $v0, $v0, 1
+80098B8C: sll      $v0, $v0, 0x18
+80098B90: sra      $v0, $v0, 0x16
+80098B94: addu     $v0, $v0, $a2
+80098B98: addiu    $a0, $a0, 1
+80098B9C: lw       $a1, ($v1)
+80098BA0: lbu      $v1, -0x477($s2)
+80098BA4: lw       $a2, ($v0)
+80098BA8: beq      $v1, $a0, 0x80098be8
+80098BAC: lui      $v0, 0x8006
+80098BB0: move     $a1, $zero
+80098BB4: j        0x80098be8
+80098BB8: move     $a2, $zero
+80098BBC: lw       $a0, -0x418($s5)
+80098BC0: lw       $v1, 4($v1)
+80098BC4: nop      
+80098BC8: slt      $v0, $a0, $v1
+80098BCC: beqz     $v0, 0x80098bdc
+80098BD0: move     $a1, $v1
+80098BD4: j        0x80098be4
+80098BD8: move     $a2, $a0
+80098BDC: move     $a1, $a0
+80098BE0: move     $a2, $v1
+80098BE4: lui      $v0, 0x8006
+80098BE8: lh       $v1, -0x828($v0)
+80098BEC: nop      
+80098BF0: sll      $v0, $v1, 1
+80098BF4: addu     $v0, $v0, $v1
+80098BF8: sll      $v0, $v0, 4
+80098BFC: subu     $v0, $v0, $v1
+80098C00: sll      $v0, $v0, 3
+80098C04: subu     $v0, $v0, $v1
+80098C08: sll      $v0, $v0, 6
+80098C0C: bgez     $v0, 0x80098c18
+80098C10: nop      
+80098C14: addiu    $v0, $v0, 0xff
+80098C18: sra      $v0, $v0, 8
+80098C1C: slt      $v0, $a1, $v0
+80098C20: bnez     $v0, 0x80098ed0
+80098C24: addiu    $v0, $zero, 2
+80098C28: lui      $t0, 0x8009
+80098C2C: lw       $a0, -0x5d38($t0)
+80098C30: nop      
+80098C34: lbu      $v0, ($a0)
+80098C38: addiu    $a3, $zero, 0xb
+80098C3C: bne      $v0, $a3, 0x80098c54
+80098C40: lui      $v1, 0x8006
+80098C44: lbu      $v1, -0x477($s2)
+80098C48: addiu    $v0, $zero, 3
+80098C4C: beq      $v1, $v0, 0x80098d20
+80098C50: lui      $v1, 0x8006
+80098C54: addiu    $v0, $zero, 1
+80098C58: sb       $v0, -0x450($v1)
+80098C5C: lbu      $a1, ($a0)
+80098C60: nop      
+80098C64: bne      $a1, $a3, 0x80098cac
+80098C68: move     $t1, $v1
+80098C6C: lui      $v1, 0x801f
+80098C70: lbu      $v0, -0x477($s2)
+80098C74: lb       $a0, -0x5f74($v1)
+80098C78: addiu    $v0, $v0, -1
+80098C7C: xori     $v0, $v0, 1
+80098C80: bne      $a0, $v0, 0x80098c94
+80098C84: addiu    $v1, $s6, -0x3b08
+80098C88: sll      $v0, $a0, 1
+80098C8C: addu     $v0, $v0, $v1
+80098C90: sh       $zero, ($v0)
+80098C94: lw       $v0, -0x5d38($t0)
+80098C98: nop      
+80098C9C: lbu      $v1, ($v0)
+80098CA0: nop      
+80098CA4: beq      $v1, $a1, 0x80098ed0
+80098CA8: addiu    $v0, $zero, 2
+80098CAC: lui      $v0, 0x8006
+80098CB0: lh       $v1, -0x828($v0)
+80098CB4: nop      
+80098CB8: sll      $v0, $v1, 1
+80098CBC: addu     $v0, $v0, $v1
+80098CC0: sll      $v0, $v0, 4
+80098CC4: subu     $v0, $v0, $v1
+80098CC8: sll      $v0, $v0, 3
+80098CCC: subu     $v0, $v0, $v1
+80098CD0: sll      $v0, $v0, 6
+80098CD4: bgez     $v0, 0x80098ce0
+80098CD8: nop      
+80098CDC: addiu    $v0, $v0, 0xff
+80098CE0: sra      $v0, $v0, 8
+80098CE4: slt      $v0, $a2, $v0
+80098CE8: bnez     $v0, 0x80098ed0
+80098CEC: addiu    $v0, $zero, 2
+80098CF0: addiu    $v0, $s5, -0x418
+80098CF4: lw       $v1, -0x418($s5)
+80098CF8: lw       $a0, 4($v0)
+80098CFC: nop      
+80098D00: subu     $v1, $v1, $a0
+80098D04: bgez     $v1, 0x80098d10
+80098D08: nop      
+80098D0C: negu     $v1, $v1
+80098D10: slti     $v1, $v1, 0x3e8
+80098D14: beqz     $v1, 0x80098d20
+80098D18: addiu    $v0, $zero, 2
+80098D1C: sb       $v0, -0x450($t1)
+80098D20: j        0x80098ed0
+80098D24: addiu    $v0, $zero, 2
+80098D28: lui      $v0, 0x8006
+80098D2C: lbu      $a0, -0x477($v0)
+80098D30: addiu    $v1, $zero, 3
+80098D34: j        0x80098ec8
+80098D38: sw       $v1, -0x1840($s4)
+80098D3C: lui      $v0, 0x8006
+80098D40: lh       $a0, -0x195c($v0)
+80098D44: addiu    $v1, $zero, 2
+80098D48: bne      $a0, $v1, 0x80098db0
+80098D4C: addiu    $a0, $zero, 0xe
+80098D50: addiu    $a2, $zero, -1
+80098D54: addiu    $a3, $zero, -1
+80098D58: lui      $t0, 0x8005
+80098D5C: lui      $a1, 0x8006
+80098D60: lui      $v1, 0x8006
+80098D64: lbu      $v0, -0x477($v1)
+80098D68: addiu    $a1, $a1, -0x470
+80098D6C: addiu    $v0, $v0, -1
+80098D70: sll      $v0, $v0, 2
+80098D74: addu     $v0, $v0, $a1
+80098D78: lw       $v1, ($v0)
+80098D7C: addiu    $t0, $t0, 0x279c
+80098D80: sll      $v1, $v1, 1
+80098D84: addu     $v1, $v1, $t0
+80098D88: lhu      $a1, ($v1)
+80098D8C: addiu    $v0, $zero, -1
+80098D90: jal      0x8002d050
+80098D94: sw       $v0, 0x10($sp)
+80098D98: addiu    $a0, $zero, 0x64
+80098D9C: addiu    $a1, $zero, 0x55
+80098DA0: jal      0x80097778
+80098DA4: addiu    $a2, $zero, 0x14
+80098DA8: j        0x80098ed0
+80098DAC: addiu    $v0, $zero, 4
+80098DB0: lui      $v0, 0x8006
+80098DB4: lbu      $v1, -0x477($v0)
+80098DB8: lui      $v0, 0x8006
+80098DBC: addiu    $a0, $v1, -1
+80098DC0: lb       $v1, -0x448($v0)
+80098DC4: lbu      $v0, -0x448($v0)
+80098DC8: bne      $a0, $v1, 0x80098e04
+80098DCC: xori     $v0, $v0, 1
+80098DD0: addiu    $v0, $zero, -1
+80098DD4: sw       $v0, 0x10($sp)
+80098DD8: addiu    $a0, $zero, 0xe
+80098DDC: addiu    $a1, $zero, 0x101
+80098DE0: addiu    $a2, $zero, -1
+80098DE4: jal      0x8002d050
+80098DE8: addiu    $a3, $zero, -1
+80098DEC: addiu    $a0, $zero, 0x64
+80098DF0: addiu    $a1, $zero, 0x55
+80098DF4: jal      0x80097778
+80098DF8: addiu    $a2, $zero, 0x14
+80098DFC: j        0x80098ed0
+80098E00: addiu    $v0, $zero, 5
+80098E04: sll      $v0, $v0, 0x18
+80098E08: sra      $v0, $v0, 0x18
+80098E0C: bne      $a0, $v0, 0x80098e2c
+80098E10: addiu    $v0, $zero, -1
+80098E14: sw       $v0, 0x10($sp)
+80098E18: addiu    $a0, $zero, 0xe
+80098E1C: addiu    $a1, $zero, 0x102
+80098E20: addiu    $a2, $zero, -1
+80098E24: jal      0x8002d050
+80098E28: addiu    $a3, $zero, -1
+80098E2C: j        0x80098ed0
+80098E30: addiu    $v0, $zero, 5
+80098E34: lui      $v0, 0x8007
+80098E38: lhu      $a0, -0x10a8($v0)
+80098E3C: ori      $v1, $zero, 0xffff
+80098E40: bne      $a0, $v1, 0x80098ed4
+80098E44: lui      $a0, 0x8006
+80098E48: lui      $v1, 0x8006
+80098E4C: lbu      $v0, -0x477($v1)
+80098E50: addiu    $a0, $a0, -0x470
+80098E54: addiu    $v0, $v0, -1
+80098E58: sll      $v0, $v0, 2
+80098E5C: addu     $v0, $v0, $a0
+80098E60: lw       $a0, ($v0)
+80098E64: addiu    $v1, $zero, 0xa
+80098E68: beq      $a0, $v1, 0x80098e78
+80098E6C: addiu    $v0, $zero, 0xe
+80098E70: bne      $a0, $v0, 0x80098e9c
+80098E74: addiu    $v0, $zero, -1
+80098E78: addiu    $v0, $zero, -1
+80098E7C: sw       $v0, 0x10($sp)
+80098E80: addiu    $a0, $zero, 0xe
+80098E84: addiu    $a1, $zero, 0x1a08
+80098E88: addiu    $a2, $zero, -1
+80098E8C: jal      0x8002d050
+80098E90: addiu    $a3, $zero, -1
+80098E94: j        0x80098ed0
+80098E98: addiu    $v0, $zero, 5
+80098E9C: sw       $v0, 0x10($sp)
+80098EA0: addiu    $a0, $zero, 0xe
+80098EA4: addiu    $a1, $zero, 0x100
+80098EA8: addiu    $a2, $zero, -1
+80098EAC: jal      0x8002d050
+80098EB0: addiu    $a3, $zero, -1
+80098EB4: j        0x80098ed0
+80098EB8: addiu    $v0, $zero, 5
+80098EBC: lui      $v0, 0x8007
+80098EC0: lhu      $a0, -0x10a8($v0)
+80098EC4: ori      $v1, $zero, 0xffff
+
+8009EC70: 10 0d 0f 11 ff ff 0d ff 10 0c ff 0f 11 ff 0e ff
+
+8009EC80: 02 03 08 00 00 01 00 00 04 05 0a 01 00 01 00 00 09 0a 0d 01 01 02 00 00
+
+Retail route-map icon coordinates (80056A48, s16 x/y per node):
+node  0: x=80, y=149
+node  1: x=128, y=149
+node  2: x=176, y=149
+node  3: x=221, y=149
+node  4: x=268, y=149
+node  5: x=318, y=149
+node  6: x=366, y=149
+node  7: x=414, y=149
+node  8: x=221, y=120
+node  9: x=268, y=120
+node 10: x=318, y=120
+node 11: x=366, y=120
+node 12: x=414, y=120
+node 13: x=318, y=91
+node 14: x=366, y=91
+node 15: x=414, y=91
+node 16: x=414, y=62
+
+Retail stage-event interpreter writes lamp match sentinel:
+8002F6B0: lui      $a2, 0x8009
+8002F6B4: lw       $v0, -0x5d38($a2)
+8002F6B8: addiu    $sp, $sp, -8
+8002F6BC: sw       $s0, ($sp)
+8002F6C0: lbu      $a0, ($v0)
+8002F6C4: addiu    $v1, $zero, 6
+8002F6C8: bne      $a0, $v1, 0x8002f6f0
+8002F6CC: lui      $v0, 0x8006
+8002F6D0: lui      $v0, 0x8006
+8002F6D4: lbu      $a0, -0x360($v0)
+8002F6D8: addiu    $v1, $zero, 1
+8002F6DC: bne      $a0, $v1, 0x8002fc74
+8002F6E0: addiu    $v0, $zero, -1
+8002F6E4: lui      $v1, 0x8006
+8002F6E8: j        0x8002fc74
+8002F6EC: sb       $v0, -0x43b($v1)
+
+Retail stage-event interpreter writes lamp match sentinel:
+8002FD3C: lb       $v1, 2($t2)
+8002FD40: nop      
+8002FD44: bne      $v1, $v0, 0x8002fd70
+8002FD48: lui      $a1, 0x8009
+8002FD4C: lui      $v0, 0x8009
+8002FD50: lb       $v1, -0x5d42($v0)
+8002FD54: nop      
+8002FD58: bne      $t0, $v1, 0x8002fd74
+8002FD5C: move     $t3, $a1
+8002FD60: lui      $v1, 0x8006
+8002FD64: addiu    $v0, $zero, -1
+8002FD68: sb       $v0, -0x43b($v1)
+8002FD6C: lui      $a1, 0x8009

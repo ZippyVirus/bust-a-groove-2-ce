@@ -1,0 +1,35 @@
+Running expanded_preview.py
+PASS: Debug Practice retail and Frida preview ABI, VRAM pixels and CLUT: [0, 13]
+Running render_probe.py render_stage_lines line
+PASS: [('LineG2_Draw', 20)]
+Running function_runtime.py render_restored --y 44 --profile-age 20
+{
+  "pass": true,
+  "origin_at_return": {
+    "x": 388,
+    "y": 44
+  },
+  "roster": {
+    "state": 13,
+    "game_type": 1,
+    "cursor": "007009805c6f098000000000000000000101010101010101630000000000010000700980686f0980000000000000000001010101010101016301020000000000",
+    "group": "84012c000000000000000000a4ff000000000000000000002c002c1c0f0020780004000380010000310000000000000000000000001c2c1c0f0020780009060080000100d3ff000000000000000000002c702c1c0f002078000b010680000200a4ff1c00000000000000000000702c1c0f0020780108000b80000300d3ff3800000000000000000000a82c1c0f0020780b0e080d80000400020000000000000000000000008c2c1c0f002078000a030280000500a4ff5400000000000000000000542c1c0f0020780810000e80000600a4ff3800000000000000000000002c1c0f002078040700058000070031001c0000000000000000002c1c2c1c0f002078020c0a008000080002001c0000000000000000002c542c1c0f002078060d0b0980000900d3ff1c00000000000000000000382c1c0f0020780305040a80000a003100380000000000000000002c382c1c0f002078090f0d0080000b0002003800000000000000000058002c1c0f0020780a11050c80000c00d3ff54000000000000000000581c2c1c0f0020780512071180000d0031005400000000000000000058382c1c0f0020780c14110080000e00a4ff7000000000000000000058542c1c0f0020780715001280000f0002005400000000000000000058702c1c0f0020780d130e0f80001000d3ff70000000000000000000588c2c1c0f0020780e16101380001100020070000000000000000000841c2c1c0f002078111712148000120031007000000000000000000084382c1c0f0020780f18130080001300a4ff8c00000000000000000084542c1c0f0020781000001680001400d3ff8c00000000000000000084702c1c0f002078120015178000150002008c000000000000000000848c2c1c0f002078130016188000160031008c00000000000000000084a82c1c0f0020781400170080001700"
+  }
+}
+Evidence: C:\Bust a Groove 2 CE\notes\c_source\render_restored.json
+Running expanded_checks.py
+PASS: grid/cursors identical, unlocks/music correct, all 24 navigated profiles match
+Running render_probe.py render_transparent_tile tile_semi
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\notes\c_source\render_probe.py", line 73, in <module>
+    if mode=='tile_semi':assert args[7]!=0
+                                ^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\notes\c_source\render_suite.py", line 12, in <module>
+    subprocess.run([sys.executable,str(ROOT/'notes/c_source'/args[0]),*args[1:]],cwd=ROOT,check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 'C:\\Bust a Groove 2 CE\\notes\\c_source\\render_probe.py', 'render_transparent_tile', 'tile_semi']' returned non-zero exit status 1.

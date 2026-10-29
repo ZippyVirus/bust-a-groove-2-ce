@@ -14,6 +14,8 @@ longer matches the menu.
   in the VIBRATION ON/OFF style (same frame routine and size); Up/Down choose, X confirms,
   Triangle cancels. The choice changes which theme plays everywhere (stages, Dance View,
   BGM TEST) and is saved with the normal memory-card save.
+- 2026-10-22: TWEAKS > RIVALS is now RANDOM SELECT + CHARACTER POOL (Studio edits and enabled C);
+  see `CHARACTER_POOL.md`. The next item describes the replaced generator version.
 - TWEAKS > RANDOM RIVALS / SECRET RIVALS: ON/OFF boxes (bits 0x10 / 0x20 of `0x8004F687`)
   that shuffle the 1P campaign opponents; see `RANDOM_OPPONENTS_RESEARCH.md`. The value column
   moved from x 260 to 312 for these longer labels.
@@ -84,3 +86,44 @@ byte 0 page (0 main, 1 TWEAKS, 2 SOUNDTRACK, 3 DEBUG, 4 STAGE SELECT), 1 US/JP b
 
 Not tested: hardware; Pander stage select and other characters' endings via the new viewer;
 Soundtrack JP themes during an actual stage (same play function as BGM TEST); Dance View.
+
+## DEBUG > P1 / P2 CPU LEVEL (2026-10-28, Studio edits; not yet built or runtime-tested)
+
+- DEBUG rows 2/3 "P1 CPU LEVEL" / "P2 CPU LEVEL"; Left/Right page OFF, 0, 10 .. 100
+  (wraps); Cross/Start do nothing there (swallowed so the packed controller does not
+  launch ENDING VIEWER). Values drawn at x 312 like the Tweaks ON/OFF column.
+- Storage: two RAM-only bytes at exe 800527FC/FD (vacated VsNames slot; native_tables
+  STRINGS installs FF FF = OFF at link). Not saved. Code addresses them as
+  0x80052840 - 0x44 + side: a lui/lo target inside 800527F4..8005283F is classified as a
+  VsNames reader and retargeted by the relinker; 0x80052840 is in no table. In C the
+  constant is built inside an asm so GCC cannot share its lui 0x8005 with moved globals.
+- Range: CPU formulas saturate at different levels (attack gate L>=60, incoming-attack
+  response L>=140); campaign reaches 80, demo uses 90; 0..100 covers both.
+- Effect: a side with a level is CPU-controlled from the first frame of every match in
+  game types 0..2 (1P campaign, Debug Stage Select, VS) and its MatchSide.cpu_level is
+  the override from Match_ResetState; OFF sides keep retail behaviour. Practice (type 3)
+  ignores the control override. Game Flow edits (in-place, guarded): Match_ResetState
+  800998E0..80099944, Match_UpdateFrame D5 8009AB40..8009ABA0, D6 8009AD94..8009ADC0
+  (human flags saved to unused frame bytes sp+94/95), D6b 8009AFB4..8009AFDC.
+- Options C: tools/options_menus/cpu_level.c at CE Options Menus 800A7800..800A7FFF,
+  chained ahead of the remapping wrappers via 800A0000/800A0010. Reproduce/plan with
+  `python tools/options_menus/cpu_level.py`; receipt decomp/options/cpu_level_import.json.
+  Re-running controller_remapping.py --apply re-points 800A0000/10 to remapping and
+  drops this page's input/values (labels remain); re-run cpu_level.py afterwards.
+
+### CPU LEVEL follow-up (2026-10-28 evening)
+
+- Controller Remapping's later re-import (16:38) re-pointed 800A0000/10 to its new entries
+  (800A2338 / 800A2C48) and put its icon TIM at 800A7AC0, so the DEBUG page lost its input and
+  values. Re-chained (guarded: 800A0000/10 jumps, 800A78F0 j PreviousUpdate, 800A798C jal
+  PreviousDispatch); the reservation is now 800A7800..800A7ABF. Candidate rebuilt, gate passed.
+- "CPU P1 hangs after a Fever-level win": not caused by the CPU override. Pinky (native id 21)
+  reads g_WinPoseCount (80052B5C, 18 entries + 2 pad) and g_FeverClipCount (80052B70, 18 entries
+  + 3 pad) past their ends: [21] = 5 and 6 (bytes of the next table) instead of her Kelly
+  template's 3 and 4. Win pose 140 + rand%5 and Fever clip 0xA0 + rand%6 can name clips she does
+  not have. Runtime: a CPU-80 Pinky win got result clip 0x90 (144) and froze at step 5 (XA clock
+  stopped below the track's 145 s, camera wait 1); a forced 31150 win reached Fever and took a
+  data bus error at Main 8002AA90 (clip pointer lookup). Human vs CPU only changes which rand()
+  values are drawn (same RNG each cold boot). CPU-80 Pinky completed Fever Time as the dancer on
+  another run (notes/options_cpu_level/bug_step7_3.png). Fix belongs in tools/native_tables.py
+  (relocate both id-indexed byte tables to capacity 32, id 21 from Kelly); not applied here.

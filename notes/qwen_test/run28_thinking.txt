@@ -1,0 +1,337 @@
+Let me carefully analyze this function step by step.
+
+First, let me trace through the instructions:
+
+1. `8001FE24: addiu $sp, $sp, -0x18` — Push 0x18 bytes of stack space
+2. `8001FE28: lui $v0, 0x8006` — $v0 = 0x80060000
+3. `8001FE2C: lui $v1, 0x8006` — $v1 = 0x80060000
+4. `8001FE30: sw $ra, 0x10($sp)` — Save return address
+5. `8001FE34: sw $zero, -0x45c($v0)` — Store word 0 at 0x80060000 - 0x45C = 0x8005FBA4
+6. `8001FE38: jal 0x8004b5dc` — Call rand()
+7. `8001FE3C: sb $zero, -0x49f($v1)` — (delay slot) Store byte 0 at 0x80060000 - 0x49F = 0x8005FB61
+8. `8001FE40: move $v1, $v0` — $v1 = rand() result (non-negative per problem statement)
+9. `8001FE44: bgez $v1, 0x8001fe50` — Branch if $v1 >= 0 (always true since rand() is non-negative)
+10. `8001FE48: addiu $a2, $zero, 1` — (delay slot) $a2 = 1
+11. `8001FE4C: addiu $v0, $v1, 3` — $v0 = $v1 + 3 (only if $v1 < 0, which never happens for rand())
+12. `8001FE50: lui $t0, 0x8006` — $t0 = 0x80060000
+13. `8001FE54: lui $t1, 0x8006` — $t1 = 0x80060000
+14. `8001FE58: lui $a1, 0x8006` — $a1 = 0x80060000
+15. `8001FE5C: addiu $a3, $a1, -0x488` — $a3 = 0x80060000 - 0x488 = 0x8005FB78
+16. `8001FE60: sra $v0, $v0, 2` — $v0 = $v0 >> 2 (arithmetic)
+17. `8001FE64: sll $v0, $v0, 2` — $v0 = ($v0 >> 2) << 2 (clears low 2 bits)
+18. `8001FE68: subu $v0, $v1, $v0` — $v0 = $v1 - ($v1 & ~3) = $v1 % 4
+19. `8001FE6C: lui $v1, 0x8006` — $v1 = 0x80060000
+20. `8001FE70: lui $a0, 0x8006` — $a0 = 0x80060000
+21. `8001FE74: sb $v0, -0x4b0($v1)` — Store byte ($v1 % 4) at 0x80060000 - 0x4B0 = 0x8005FB50
+22. `8001FE78: lui $v0, 0x8006` — $v0 = 0x80060000
+23. `8001FE7C: addiu $v1, $zero, 1` — $v1 = 1
+24. `8001FE80: sb $zero, -0x4af($a0)` — Store byte 0 at 0x80060000 - 0x4AF = 0x8005FB51
+25. `8001FE84: sb $zero, -0x48f($v0)` — Store byte 0 at 0x80060000 - 0x48F = 0x8005FB71
+26. `8001FE88: sb $v1, -0x488($a1)` — Store byte 1 at 0x80060000 - 0x488 = 0x8005FB78
+27. `8001FE8C: addu $v0, $a2, $a3` — $v0 = $a2 + 0x8005FB78
+28. `8001FE90: sb $zero, ($v0)` — Store byte 0 at (0x8005FB78 + $a2)
+29. `8001FE94: addiu $a2, $a2, 1` — $a2++
+30. `8001FE98: sltiu $v0, $a2, 0x11` — $v0 = ($a2 < 17) ? 1 : 0
+31. `8001FE9C: bnez $v0, 0x8001fe90` — Branch back if $a2 < 17
+32. `8001FEA0: addu $v0, $a2, $a3` — (delay slot) $v0 = $a2 + 0x8005FB78 = 17 + 0x8005FB78 = 0x8005FB91
+33. `8001FEA4: lui $v0, 0x8006` — $v0 = 0x80060000
+34. `8001FEA8: lui $v1, 0x8006` — $v1 = 0x80060000
+35. `8001FEAC: sb $zero, -0x384($v0)` — Store byte 0 at 0x80060000 - 0x384 = 0x8005FC7C
+36. `8001FEB0: lui $v0, 0x8006` — $v0 = 0x80060000
+37. `8001FEB4: lw $ra, 0x10($sp)` — Load return address
+38. `8001FEB8: addiu $a0, $t0, -0x470` — $a0 = 0x80060000 - 0x470 = 0x8005FB90
+39. `8001FEBC: sb $zero, -0x442($v0)` — Store byte 0 at 0x80060000 - 0x442 = 0x8005FBBE
+40. `8001FEC0: addiu $v0, $zero, 2` — $v0 = 2
+41. `8001FEC4: sb $zero, -0x428($v1)` — Store byte 0 at 0x80060000 - 0x428 = 0x8005FBD8
+42. `8001FEC8: addiu $v1, $t1, -0x444` — $v1 = 0x80060000 - 0x444 = 0x8005FBBC
+43. `8001FECC: sw $zero, -0x470($t0)` — Store word 0 at 0x80060000 - 0x470 = 0x8005FB90
+44. `8001FED0: sb $zero, -0x444($t1)` — Store byte 0 at 0x80060000 - 0x444 = 0x8005FBBC
+45. `8001FED4: sw $v0, 4($a0)` — Store word 2 at 0x8005FB90 + 4 = 0x8005FB94
+46. `8001FED8: lui $v0, 0x8006` — $v0 = 0x80060000
+47. `8001FEDC: sb $zero, 1($v1)` — Store byte 0 at 0x8005FBBC + 1 = 0x8005FBBD
+48. `8001FEE0: lui $v1, 0x8006` — $v1 = 0x80060000
+49. `8001FEE4: sh $zero, -0x4aa($v0)` — Store halfword 0 at 0x80060000 - 0x4AA = 0x8005FB56
+50. `8001FEE8: sb $zero, -0x4b4($v1)` — Store byte 0 at 0x80060000 - 0x4B4 = 0x8005FB4C
+51. `8001FEEC: jr $ra` — Return
+52. `8001FEF0: addiu $sp, $sp, 0x18` — (delay slot) Pop stack
+
+Now let me trace the loop more carefully:
+
+The loop starts at 0x8001FE8C. At that point, $a2 = 1 (set in the delay slot of the bgez at 0x8001FE44).
+
+Wait, let me re-check. The bgez at 0x8001FE44 branches to 0x8001FE50. The delay slot is 0x8001FE48: `addiu $a2, $zero, 1`. So $a2 = 1 always executes.
+
+Then at 0x8001FE4C: `addiu $v0, $v1, 3` — this only executes if bgez is NOT taken (i.e., $v1 < 0). Since rand() returns non-negative, this never executes.
+
+So $v0 = rand() result (non-negative).
+
+Then:
+- 0x8001FE60: sra $v0, $v0, 2 — arithmetic right shift by 2
+- 0x8001FE64: sll $v0, $v0, 2 — left shift by 2 (clears low 2 bits)
+- 0x8001FE68: subu $v0, $v1, $v0 — $v0 = $v1 - floor($v1/4)*4 = $v1 % 4
+
+Wait, but $v1 was set to the rand() value at 0x8001FE40. Let me re-check.
+
+At 0x8001FE40: `move $v1, $v0` — $v1 = rand() result
+At 0x8001FE44: `bgez $v1, 0x8001fe50` — always taken (rand() >= 0)
+At 0x8001FE48: `addiu $a2, $zero, 1` — delay slot, $a2 = 1
+At 0x8001FE4C: `addiu $v0, $v1, 3` — NOT executed (bgez taken)
+
+So at 0x8001FE50, $v0 still holds the rand() result (from the jal), and $v1 also holds the rand() result.
+
+Wait, no. Let me re-trace:
+- 0x8001FE38: jal 0x8004b5dc — calls rand(), returns in $v0
+- 0x8001FE40: move $v1, $v0 — $v1 = $v0 = rand() result
+- 0x8001FE44: bgez $v1, 0x8001fe50 — taken (rand() >= 0)
+- 0x8001FE48: addiu $a2, $zero, 1 — delay slot, $a2 = 1
+
+So at 0x8001FE50:
+- $v0 = rand() result
+- $v1 = rand() result
+- $a2 = 1
+
+Then:
+- 0x8001FE60: sra $v0, $v0, 2 — $v0 = rand() >> 2
+- 0x8001FE64: sll $v0, $v0, 2 — $v0 = (rand() >> 2) << 2 = rand() & ~3
+- 0x8001FE68: subu $v0, $v1, $v0 — $v0 = rand() - (rand() & ~3) = rand() % 4
+
+So the value stored at 0x8005FB50 is rand() % 4, which is 0, 1, 2, or 3.
+
+Now the loop at 0x8001FE8C:
+- $a2 starts at 1
+- $a3 = 0x8005FB78
+- Each iteration: store byte 0 at (0x8005FB78 + $a2), then $a2++
+- Loop while $a2 < 0x11 (17)
+
+So iterations: $a2 = 1, 2, 3, ..., 16 (16 iterations)
+Addresses written: 0x8005FB79, 0x8005FB7A, ..., 0x8005FB88
+
+Wait, let me recount:
+- $a2 = 1: store at 0x8005FB78 + 1 = 0x8005FB79, then $a2 becomes 2, check 2 < 17 → yes
+- $a2 = 2: store at 0x8005FB78 + 2 = 0x8005FB7A, then $a2 becomes 3, check 3 < 17 → yes
+- ...
+- $a2 = 16: store at 0x8005FB78 + 16 = 0x8005FB88, then $a2 becomes 17, check 17 < 17 → no, exit
+
+So 16 iterations, writing to addresses 0x8005FB79 through 0x8005FB88.
+
+Now let me also note: at 0x8001FE88, we store byte 1 at 0x8005FB78. So the byte at 0x8005FB78 is set to 1 (the count), and then 16 bytes of zeros follow at 0x8005FB79-0x8005FB88.
+
+Now let me list ALL stores in execution order:
+
+1. 0x8001FE34: sw $zero, 0x8005FBA4 — word 0
+2. 0x8001FE3C: sb $zero, 0x8005FB61 — byte 0 (delay slot of jal)
+3. 0x8001FE74: sb $v0, 0x8005FB50 — byte (rand() % 4)
+4. 0x8001FE80: sb $zero, 0x8005FB51 — byte 0
+5. 0x8001FE84: sb $zero, 0x8005FB71 — byte 0
+6. 0x8001FE88: sb $v1, 0x8005FB78 — byte 1
+7. 0x8001FE90 (×16): sb $zero, 0x8005FB79 through 0x8005FB88 — byte 0 each
+8. 0x8001FEAC: sb $zero, 0x8005FC7C — byte 0
+9. 0x8001FEBC: sb $zero, 0x8005FBBE — byte 0
+10. 0x8001FEC4: sb $zero, 0x8005FBD8 — byte 0
+11. 0x8001FECC: sw $zero, 0x8005FB90 — word 0
+12. 0x8001FED0: sb $zero, 0x8005FBBC — byte 0
+13. 0x8001FED4: sw $v0, 0x8005FB94 — word 2
+14. 0x8001FEDC: sb $zero, 0x8005FBBD — byte 0
+15. 0x8001FEE4: sh $zero, 0x8005FB56 — halfword 0
+16. 0x8001FEE8: sb $zero, 0x8005FB4C — byte 0
+
+Wait, I need to be more careful about the delay slot at 0x8001FEA0. Let me re-examine:
+
+0x8001FE9C: bnez $v0, 0x8001fe90
+0x8001FEA0: addu $v0, $a2, $a3  ← delay slot
+
+When the branch is NOT taken (loop exits), $a2 = 17. So $v0 = 17 + 0x8005FB78 = 0x8005FB91. But then at 0x8001FEA4, $v0 is immediately overwritten with 0x80060000. So this value is never used.
+
+Now let me think about what this function does. It:
+1. Calls rand()
+2. Stores rand() % 4 at 0x8005FB50
+3. Sets 0x8005FB51 to 0
+4. Sets 0x8005FB71 to 0
+5. Sets 0x8005FB78 to 1 (count?)
+6. Clears 16 bytes at 0x8005FB79-0x8005FB88
+7. Clears various other bytes/words
+
+This looks like it's initializing some kind of random selection structure. The rand() % 4 gives a value 0-3, which could be a random choice among 4 options. The structure at 0x8005FB78 with a count of 1 and 16 bytes of data could be a small array or buffer.
+
+Let me think about what "Bust a Groove 2" context this might be in. The addresses are in the 0x8005FB4C-0x8005FC7C range. Let me check if there are any notes about these addresses.
+
+Actually, I should search the project notes for these addresses. But since I don't have access to the folder tool in this context, I'll work with what I have.
+
+Let me now write the C code. I need to give meaningful names to the globals. Let me think about what they might be:
+
+- 0x8005FB50: stores rand() % 4 → could be a "random type" or "random selection" (0-3)
+- 0x8005FB51: always 0 → could be a flag or secondary field
+- 0x8005FB56: halfword, always 0 → could be a 16-bit value
+- 0x8005FB4C: byte, always 0 → could be a flag
+- 0x8005FB61: byte, always 0 → could be a flag
+- 0x8005FB71: byte, always 0 → could be a flag
+- 0x8005FB78: byte, always 1 → could be a count
+- 0x8005FB79-0x8005FB88: 16 bytes, always 0 → could be a data buffer
+- 0x8005FB90: word, always 0 → could be a value
+- 0x8005FB94: word, always 2 → could be a size or type
+- 0x8005FBBC: byte, always 0 → could be a flag
+- 0x8005FBBD: byte, always 0 → could be a flag
+- 0x8005FBBE: byte, always 0 → could be a flag
+- 0x8005FBD8: byte, always 0 → could be a flag
+- 0x8005FBA4: word, always 0 → could be a value
+- 0x8005FC7C: byte, always 0 → could be a flag
+
+Since I don't have specific names from the project notes, I'll use descriptive placeholder names based on what the function does.
+
+Actually, let me reconsider the structure. Looking at the addresses:
+- 0x8005FB4C: byte
+- 0x8005FB50: byte (rand%4)
+- 0x8005FB51: byte (0)
+- 0x8005FB56: halfword (0)
+- 0x8005FB61: byte (0)
+- 0x8005FB71: byte (0)
+- 0x8005FB78: byte (1)
+- 0x8005FB79-0x8005FB88: 16 bytes (0)
+- 0x8005FB90: word (0)
+- 0x8005FB94: word (2)
+- 0x8005FB9C-0x8005FBA4: (covered by the word store at 0x8005FBA4? No, 0x8005FBA4 is separate)
+- 0x8005FBA4: word (0)
+- 0x8005FBBE: byte (0)
+- 0x8005FBBC: byte (0)
+- 0x8005FBBD: byte (0)
+- 0x8005FBD8: byte (0)
+- 0x8005FC7C: byte (0)
+
+Wait, the word store at 0x8005FB90 covers bytes 0x8005FB90-0x8005FB93. And the word store at 0x8005FB94 covers bytes 0x8005FB94-0x8005FB97.
+
+Let me think about this differently. This looks like it could be initializing a "groove" or "combo" structure in Bust a Groove 2. The random value 0-3 could select one of 4 types of effects or patterns.
+
+For the C code, I'll use neutral but descriptive names:
+
+Let me structure this as a struct or just use individual globals. Since I don't know the exact struct layout, I'll use individual globals with descriptive names.
+
+Actually, looking more carefully at the layout:
+- 0x8005FB4C: 1 byte
+- 0x8005FB4D-0x8005FB4F: (3 bytes, not explicitly written but part of the region)
+- 0x8005FB50: 1 byte (rand%4)
+- 0x8005FB51: 1 byte (0)
+- 0x8005FB52-0x8005FB55: (4 bytes)
+- 0x8005FB56: 2 bytes (halfword 0)
+- 0x8005FB58-0x8005FB60: (9 bytes)
+- 0x8005FB61: 1 byte (0)
+- 0x8005FB62-0x8005FB70: (23 bytes)
+- 0x8005FB71: 1 byte (0)
+- 0x8005FB72-0x8005FB77: (6 bytes)
+- 0x8005FB78: 1 byte (1)
+- 0x8005FB79-0x8005FB88: 16 bytes (0)
+- 0x8005FB89-0x8005FB8F: (7 bytes)
+- 0x8005FB90: 4 bytes (word 0)
+- 0x8005FB94: 4 bytes (word 2)
+- 0x8005FB98-0x8005FB9F: (8 bytes)
+- 0x8005FBA0-0x8005FBA3: (4 bytes)
+- 0x8005FBA4: 4 bytes (word 0)
+- 0x8005FBA8-0x8005FBBB: (20 bytes)
+- 0x8005FBBE: 1 byte (0)
+- 0x8005FBBC: 1 byte (0)
+- 0x8005FBBD: 1 byte (0)
+- 0x8005FBBF-0x8005FBD7: (25 bytes)
+- 0x8005FBD8: 1 byte (0)
+- ...
+- 0x8005FC7C: 1 byte (0)
+
+This is a large structure spanning from about 0x8005FB4C to 0x8005FC7C (about 0x130 = 304 bytes).
+
+For the C code, I'll just use individual global variables since I can't determine the exact struct layout.
+
+Let me now write the final answer.
+
+For the bgez/addiu 3/sra/sll/subu sequence:
+- The bgez checks if the rand() value is >= 0. Since rand() is documented to return non-negative, this is always taken.
+- The addiu 3 in the not-taken path is part of the standard C library idiom for computing `x % 4` for potentially negative numbers: `(x >= 0) ? (x & ~3) : ((x+3) & ~3)` then subtract from x. But since rand() is always non-negative, the addiu 3 never executes.
+- The sra 2 / sll 2 / subu sequence computes $v1 % 4 (the remainder when dividing by 4).
+
+Actually wait, let me re-examine. The standard idiom for `x % 4` in C (with C's truncation-toward-zero semantics) when x might be negative is:
+```
+t = x >> 2  (arithmetic)
+t = t << 2  (clear low bits)
+r = x - t   (remainder, with sign of x)
+```
+
+But there's also the `+3` correction for negative numbers. If x is negative, `x >> 2` rounds toward negative infinity, so `x - (x>>2)<<2` would give a negative remainder. The `+3` before the shift would make it round toward zero.
+
+Actually, the standard pattern for `x % 4` with C semantics (truncation toward zero) is:
+```
+if (x >= 0)
+    r = x & 3
+else
+    r = x & 3  // but this gives negative remainder in two's complement
+```
+
+Hmm, actually in two's complement, `x & 3` always gives 0-3 regardless of sign. So the bgez branch with +3 is for a different purpose, or it's a general-purpose modulo that handles negative numbers.
+
+Wait, let me re-read the code:
+```
+bgez $v1, 0x8001fe50    // if v1 >= 0, skip the +3
+addiu $a2, $zero, 1    // delay slot (always executes)
+addiu $v0, $v1, 3      // v0 = v1 + 3 (only if v1 < 0)
+```
+
+Then:
+```
+sra $v0, $v0, 2        // v0 = v0 >> 2
+sll $v0, $v0, 2        // v0 = (v0 >> 2) << 2
+subu $v0, $v1, $v0     // v0 = v1 - ((v1+3) >> 2 << 2) if v1 < 0, else v1 - (v1 >> 2 << 2)
+```
+
+Wait, but if bgez is taken (v1 >= 0), then $v0 still holds the original rand() value (it was set before the branch). So:
+- If v1 >= 0: v0 = v1, then sra/sll/subu gives v1 - (v1 & ~3) = v1 % 4 (0 to 3)
+- If v1 < 0: v0 = v1 + 3, then sra/sll/subu gives v1 - ((v1+3) >> 2 << 2)
+
+For the negative case, let's say v1 = -1: v0 = 2, sra: 0, sll: 0, subu: -1 - 0 = -1. Hmm, that gives -1, not 3.
+
+Actually wait, let me reconsider. If v1 = -1:
+- v0 = v1 + 3 = 2
+- sra v0, 2: 2 >> 2 = 0
+- sll v0, 2: 0 << 2 = 0
+- subu v0, v1, v0: -1 - 0 = -1
+
+That gives -1, not 3. So this isn't a standard modulo.
+
+But since rand() is always non-negative (as stated in the problem), the negative path is dead code. The bgez is just a safety check / compiler artifact.
+
+For the non-negative case (which is the only path that matters):
+- v0 = v1 (the rand() value)
+- sra v0, 2: v0 = v1 >> 2
+- sll v0, 2: v0 = (v1 >> 2) << 2 = v1 & ~3
+- subu v0, v1, v0: v0 = v1 - (v1 & ~3) = v1 & 3 = v1 % 4
+
+So the result is rand() % 4, which is 0, 1, 2, or 3.
+
+The bgez/addiu 3 sequence is the standard C compiler idiom for computing `x % 4` that works correctly for both positive and negative x (following C's truncation-toward-zero semantics). Since rand() is always non-negative, the +3 path is never taken.
+
+Actually, I realize I should double-check: for C's `x % 4` with negative x:
+- C says -1 % 4 = -1 (truncation toward zero)
+- The code with +3: v0 = -1+3 = 2, 2>>2 = 0, 0<<2 = 0, -1-0 = -1. ✓
+
+- C says -2 % 4 = -2
+- The code: v0 = -2+3 = 1, 1>>2 = 0, 0<<2 = 0, -2-0 = -2. ✓
+
+- C says -3 % 4 = -3
+- The code: v0 = -3+3 = 0, 0>>2 = 0, 0<<2 = 0, -3-0 = -3. ✓
+
+- C says -4 % 4 = 0
+- The code: v0 = -4+3 = -1, -1>>2 = -1, -1<<2 = -4, -4-(-4) = 0. ✓
+
+- C says -5 % 4 = -1
+- The code: v0 = -5+3 = -2, -2>>2 = -1, -1<<2 = -4, -5-(-4) = -1. ✓
+
+OK so the +3 correction makes it work for negative numbers too. It's the standard compiler pattern for `x % 4`.
+
+Now let me write up the complete answer.
+
+For naming, since I don't have project notes to reference, I'll use descriptive names:
+- 0x8005FB50: `random_type` (stores 0-3)
+- 0x8005FB51: `random_type_flag` or just part of a struct
+- 0x8005FB78: `buffer_count` (stores 1)
+- 0x8005FB79-0x8005FB88: `buffer_data[16]`
+- 0x8005FB90: `value_a` (stores 0)
+- 0x8005FB94: `value_b` (stores 2)
+
+Actually, let me just use neutral addresses-based names since I'm not sure of the exact meaning. I'll use `g_` prefix with the offset.
+
+Let me finalize my analysis and write the answer.

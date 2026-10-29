@@ -1,0 +1,52 @@
+{
+  "function": {
+    "name": "FUN_8009b678",
+    "address": "8009b678",
+    "signature": "undefined FUN_8009b678(void)",
+    "namespace": "Global",
+    "body_start": "8009b678",
+    "body_end": "8009b68f",
+    "body_size": 24,
+    "calling_convention": "unknown",
+    "is_thunk": false,
+    "is_external": false
+  },
+  "instructions": [
+    {
+      "address": "8009b678",
+      "bytes": "0a80023c",
+      "instruction": "lui v0,0x800a",
+      "comment": null
+    },
+    {
+      "address": "8009b67c",
+      "bytes": "60c9428c",
+      "instruction": "lw v0,-0x36a0(v0)",
+      "comment": null
+    },
+    {
+      "address": "8009b680",
+      "bytes": "00000000",
+      "instruction": "nop",
+      "comment": null
+    },
+    {
+      "address": "8009b684",
+      "bytes": "0000428c",
+      "instruction": "lw v0,0x0(v0)",
+      "comment": null
+    },
+    {
+      "address": "8009b688",
+      "bytes": "0800e003",
+      "instruction": "jr ra",
+      "comment": null
+    },
+    {
+      "address": "8009b68c",
+      "bytes": "00000000",
+      "instruction": "_nop",
+      "comment": null
+    }
+  ]
+}

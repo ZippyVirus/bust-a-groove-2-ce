@@ -1,0 +1,234 @@
+/*
+ * select_pool.c -- CE: Options > TWEAKS > RIVALS > CHARACTER POOL on the
+ * character-select screen, and RANDOM CHARACTER SELECT campaign rivals drawn
+ * from that pool. Component: Select Extension (placed in the zero padding of
+ * the SelectState_ExitFade reservation, 800A1900..800A1FFF).
+ *
+ * BUILD SOURCE (enabled C, not a reconstruction). pool_load and pool_store are
+ * placed in the padding of StagePreview_Upload and IconGrid_Initialize. Main-exe state 13 (the
+ * select screen's per-frame update) points at CE_Pool_SelectUpdate, which runs
+ * the native CharacterSelect_Update (8008F9B0) every frame. Design and tests:
+ * notes/CHARACTER_POOL.md.
+ */
+#include "../bag2_select_externals.h"
+
+/* ===== Editable controls =============================================== */
+#define POOL_MODE        4      /* CE marker 8002ED48: set by Options, cleared when it reopens */
+#define POOL_DEFAULT     0x7BFu /* objects 0-5, 7-10: the ten regular dancers */
+#define POOL_DIM         0x30   /* icon brightness outside the pool (0x80 = normal) */
+#define SFX_ADD          0x201
+#define SFX_REMOVE       0x200
+#define RIVAL_TRIES      255    /* repeat-avoidance budget per campaign node */
+/* ===== End of editable controls ======================================== */
+
+/* Saved pool (inside the 0x84-byte block written to the memory card).
+ * Bit n of the pool = select object n. Stored XOR POOL_DEFAULT, so a save
+ * without CE data means the default pool. Objects 0-15 live in 8004F685/86,
+ * except that Pander's bit (6) holds Frida (object 18); objects 16-17 are
+ * bits 6-7 of 8004F687 (bits 0-3 soundtrack, bit 4 RANDOM CHARACTER SELECT). */
+#define POOL_SAVE        ((u8 *)0x8004F685)
+#define TWEAK_BYTE       RAM(u8, 0x8004F687)
+#define RANDOM_SELECT    0x10
+#define OBJ_PANDER       6
+#define OBJ_FRIDA        18
+#define ROUTE_FRIDA      19     /* route marker for Frida (experiment helpers resolve it) */
+/* Expanded-save layout byte +91: low bits 3 = independent remaps plus the
+ * extended pool. Bits 2/3/4 store objects 19/20/22; bit 5 stores Pander.
+ * Tweak bit 5 independently enables Repeat Rivals (both members of a pair).
+ * Legacy raw bit 6 still stores Frida, and raw bit 11 now stores Robo-Z. */
+/* Separate call: callers use expanded-save offsets. Keeping the save anchor
+ * out of the codec prevents GCC combining old-layout field constants with it. */
+__attribute__((noinline)) static u8 *pool_block(void)
+{
+    return g_SaveUnlockFlags - 0x17;
+}
+/* Nodes on each of the four campaign paths, and the boss nodes (7, 12, 15
+ * Robo-Z, 16 Pander) that stay as they are. notes/RANDOM_OPPONENTS_RESEARCH.md */
+#define PATH_A           0x000FFu
+#define PATH_B           0x01C1Fu
+#define PATH_C           0x01F07u
+#define PATH_D           0x1E307u
+#define BOSS_NODES       0x19080u
+/* Pristine route table kept by the CE new-campaign stub (random_rivals.patch). */
+#define ROUTE_PRISTINE   ((const u8 *)0x8002EF8A)
+
+void Native_CharacterSelect_Update(void);    /* 8008F9B0 */
+void CE_DebugSelect_Update(void);
+
+/* The game never seeds the BIOS generator (no srand call or stub anywhere), so
+ * every reset replayed the same rand() sequence and the first pool rival was
+ * always the same (Capoeira). The refill runs on the first select-screen frame,
+ * where the root counters sit at the same point of the frame on every boot, so
+ * the seed's variation comes from libetc's Vcount (vblanks since power-on,
+ * 80058790, read by VSync(-1) at 800401D8): how long the player took on the
+ * title and menus. Root counters (dot clock, system clock / 8) are mixed in.
+ * Runtime 2026-10-28: without Vcount two scripted boots refilled identical
+ * routes. BIOS srand = A0 function 0x30
+ * (rand, 0x2F, has the exe stub 8004B5DC). */
+#define RCNT_DOT         RAM(volatile u16, 0x1F801100)
+#define RCNT_SYS8        RAM(volatile u16, 0x1F801120)
+#define VCOUNT           RAM(volatile u32, 0x80058790)
+__attribute__((noinline)) static void rivals_seed(void)
+{
+    /* BIOS rand is an LCG (x * 1103515245 + 12345, bits 16-30), so seeds one apart already
+     * give different picks; no extra mixing (the reservation is full). */
+    register u32 seed __asm__("a0") = ((u32)RCNT_SYS8 << 16 | RCNT_DOT) ^ VCOUNT;
+
+    __asm__ volatile(".set push\n\t.set noreorder\n\t"
+                     "li $t2, 0xA0\n\tjalr $t2\n\tli $t1, 0x30\n\t.set pop"
+                     : "+r"(seed)
+                     :
+                     : "v0", "v1", "a1", "a2", "a3", "t0", "t1", "t2", "t3", "t4",
+                       "t5", "t6", "t7", "t8", "t9", "ra", "memory");
+}
+
+__attribute__((noinline)) static u32 pool_load(void)
+{
+    u8 *save = pool_block();
+    u32 raw = save[0x45] | save[0x46] << 8 | (u32)(save[0x47] & 0xC0) << 10;
+    u8 version = save[0x91];
+    u32 pool = (raw & ~(1u << OBJ_PANDER)) | ((raw & (1u << OBJ_PANDER)) << 12);
+    if ((version & 3) == 3)
+        pool |= (u32)(version & 0x20) << 1 | (u32)(version & 12) << 17
+              | (u32)(version & 16) << 18;
+    else pool &= ~(1u << 11); /* Previously reserved; do not invent a legacy choice. */
+    return pool ^ POOL_DEFAULT;
+}
+
+__attribute__((noinline)) static void pool_store(u32 pool)
+{
+    u32 raw = pool ^ POOL_DEFAULT;
+    u8 *save = pool_block();
+    u8 version = save[0x91];
+    raw = (raw & ~(1u << OBJ_PANDER)) | ((pool >> 12) & (1u << OBJ_PANDER));
+    save[0x45] = (u8)raw;
+    save[0x46] = (u8)(raw >> 8);
+    save[0x47] = (save[0x47] & 0x3F) | (u8)((raw >> 10) & 0xC0);
+    if ((version & 3) < 2) { /* Preserve a legacy shared P2 mapping on migration. */
+        save[0x92] = save[0x3F];save[0x93] = save[0x40];
+    }
+    save[0x91] = (version & 0xC0) | 3 | (u8)((pool >> 17) & 12) | (u8)((pool >> 18) & 16)
+              | (u8)((pool >> 1) & 0x20);
+}
+
+/* The native BaseCharacter table defines the six clone pairs (12..17).
+ * Remove only the opposite member of pairs already fought on a shared path.
+ * The same member remains eligible when a small pool exhausts repeat retries. */
+__attribute__((noinline)) static u32 pool_without_clones(u32 pool,const u8 *row,u32 shared)
+{
+    int node,clone;
+    if (TWEAK_BYTE & 0x20) return pool;
+    for (node=0;node<17;node++) if (shared>>node&1)
+        for (clone=12;clone<18;clone++) {
+            int base=((const u8 *)0x80052684)[clone];
+            if(row[node]==base) pool &= ~(1u<<clone);
+            if(row[node]==clone) pool &= ~(1u<<base);
+        }
+    return pool;
+}
+
+/* New campaign: the stub restored the route row; fill its non-boss nodes from
+ * the pool, avoiding a repeat on any path while the retry budget lasts. */
+__attribute__((noinline)) static void rivals_refill(void)
+{
+    u8 *row = &g_RouteTable[g_RouteIndex * 17];
+    const u8 *pristine = ROUTE_PRISTINE + g_RouteIndex * 17;
+    u32 pool = pool_load() & g_SelectScreen.unlocked_mask, filled = 0, shared, eligible;
+    int node, k, pick, tries;
+
+    for (node = 0; node < 17; node++)
+        if (row[node] != pristine[node])
+            return;                                  /* already filled */
+    if (pool == 0)
+        pool = POOL_DEFAULT;
+    rivals_seed();
+    for (node = 0; node < 17; node++) {
+        if (BOSS_NODES >> node & 1)
+            continue;
+        shared = 0;
+        if (PATH_A >> node & 1) shared |= PATH_A;
+        if (PATH_B >> node & 1) shared |= PATH_B;
+        if (PATH_C >> node & 1) shared |= PATH_C;
+        if (PATH_D >> node & 1) shared |= PATH_D;
+        shared &= filled;
+        eligible = pool_without_clones(pool,row,shared);
+        tries = RIVAL_TRIES;
+        for (;;) {
+            pick = rand() & 31;
+            if (!(eligible >> pick & 1))
+                continue;
+            if (pick == OBJ_FRIDA)
+                pick = ROUTE_FRIDA;
+            else if (pick == 19 || pick == 22)
+                pick = 20; /* Hamm and Burger Dog share the normal-select identity. */
+            else if (pick == 20)
+                pick = 21; /* Pinky's native id, distinct from select object 20. */
+            for (k = 0; k < 17; k++)
+                if ((shared >> k & 1) && row[k] == pick)
+                    break;
+            if (k == 17 || --tries <= 0)
+                break;
+        }
+        row[node] = (u8)pick;
+        filled |= 1u << node;
+    }
+}
+
+/* The pool editor, before the native update. X or Circle adds or removes the
+ * character under the cursor; Triangle leaves only while the pool is not
+ * empty. L1/R1 stay free for alternate-skin selection. */
+static void pool_frame(void)
+{
+    SelectScreenState *s = &g_SelectScreen;
+    int side = g_ActiveSide, n;
+    SelectCursor *c = &g_SelectCursor[side];
+    SelectIcon *icon = g_SelectIconGroup.icon;
+    u32 pool = pool_load(), bit;
+    u16 pressed;
+
+    /* LoadUnlocks supplies the normal unlocked roster, including added dancers. */
+    if (s->state == SELECT_STATE_SETUP_CURSORS
+            && ((u32)g_PlayerCharacter[side] >= 24 || !(s->unlocked_mask >> g_PlayerCharacter[side] & 1)))
+        g_PlayerCharacter[side] = 0;
+    PAD_PRESSED(side ^ 1) = 0;
+    if (!s->exiting && c->state == CURSOR_CHOOSING) {
+        pressed = PAD_PRESSED(side);
+        bit = 1u << c->index;
+        if ((pressed & (PAD_CROSS | PAD_CIRCLE)) && (s->unlocked_mask & bit)) {
+            pool ^= bit;
+            pool_store(pool);
+            Sfx_Play(pool & bit ? SFX_ADD : SFX_REMOVE, -1, -1, -1);
+        }
+        pressed &= ~(PAD_CROSS | PAD_CIRCLE | PAD_SELECT | PAD_START);
+        if (!(pool & s->unlocked_mask))
+            pressed &= ~PAD_TRIANGLE;
+        PAD_PRESSED(side) = pressed;
+    }
+    pool &= s->unlocked_mask;
+    s->selectable_mask = pool;                       /* portrait dims outside the pool */
+    for (n = 0; n < 24; n++)
+        icon[n].shade = pool >> n & 1 ? 0x80 : POOL_DIM;
+}
+
+/* State 13 (character select update). The table entry at 8004F7AC points here. */
+__attribute__((used)) static void CE_Pool_SelectUpdate(void)
+{
+    SelectScreenState *s = &g_SelectScreen;
+    u8 mode = g_CE_DebugRoute[0];
+
+    if (mode == 2) {
+        CE_DebugSelect_Update();
+        return;
+    }
+
+    if (mode == POOL_MODE)
+        pool_frame();
+    else if (mode == 0 && (TWEAK_BYTE & RANDOM_SELECT) && g_GameType == 1 && g_RouteNode == 0)
+        rivals_refill();
+    Native_CharacterSelect_Update();
+    if (mode != POOL_MODE || !s->exiting)
+        return;
+    if (s->exit_state == 6)
+        s->exit_state = 20;                          /* back to Options instead of the title */
+    /* Pool edits stay active in RAM; Options > SAVE DATA persists them. */
+}

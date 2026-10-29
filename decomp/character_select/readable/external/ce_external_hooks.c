@@ -1,0 +1,106 @@
+/*
+ * ce_external_hooks.c -- CE code OUTSIDE both select programs that the
+ * select flow passes through. Documented so the hook chains read end to end;
+ * this is NOT a decompilation of the main executable or the stage picker.
+ *
+ * MANUALLY MAINTAINED. Sources of intent:
+ *   main executable cave 8002D868..8002DB48: ghidra/assembly/frida_runtime.s,
+ *     ghidra/assembly/frida_select_costumes.s (bytes are Ghidra edits of the
+ *     Main Executable program, patches/ghidra/edits.json)
+ *   stage picker, archive entry 43 at 0x800A8000: tools/build_stage_select.py
+ *     (generated package; not imported as a Studio program)
+ * Checked against the current bytes (capstone) for every routine below.
+ * Most of these routines END WITH A JUMP back into Character Select rather
+ * than a return; that target is noted as "continues at".
+ */
+#include "../bag2_select_externals.h"
+
+extern TimSprite StagePreviewSprites[13];
+
+/* 8002D9B4  CE_LoadStagePickerThenMusic (main exe, frida_runtime.s load_stage_ui)
+ * Entered by j from CE_Select_LoadIconsAndDescriptors.                       */
+int CE_LoadStagePickerThenMusic(void)
+{
+    Archive_LoadEntry(43, (void *)0x800A8000);      /* stage picker package */
+    return SelectMusic_Start();                      /* j 0x80092928 */
+}
+
+/* 8002DA6C  Frida_Select_PreserveCostume (main exe, frida_select_costumes.s)
+ * Entered by j from 80096E00. Object 18 is Frida = Heat (id 0) with costume
+ * 2 or 3 (bit 0 keeps the Cross/Circle costume choice).                     */
+void Frida_Select_PreserveCostume(void)
+{
+    int side;
+    for (side = 0; side < 2; side++)
+        if (g_PlayerCharacter[side] == 18) {
+            g_PlayerCharacter[side] = 0;
+            g_PlayerCostume[side] = (g_PlayerCostume[side] & 1) | 2;
+        }
+    SelectState_BeginExit();                         /* continues at 80090B34 (j) */
+}
+
+/* 8002D8D8  CE_DebugPractice_Finish (main exe, frida_runtime.s debug_finish)
+ * Entered by j from SelectState_ExitFade (80090BC8) with v0 = 0x16 and
+ * v1 = &g_SelectScreen; continues at 80090BFC, which stores v0 as
+ * exit_state and 0 as exit_mode.                                            */
+void CE_DebugPractice_Finish(s16 *exit_state /* v0 */)
+{
+    u8 marker;
+    if (g_CE_DebugRoute[0] == 2) {
+        g_CE_DebugRoute[0] = 0;
+        marker = g_CE_DebugRoute[1] & 0x7F;           /* chosen stage */
+        if (marker == 13)
+            marker = 19;                              /* Frida stage -> CPU marker 19 */
+        g_RouteTable[0 * 17] = marker;                /* node 0 of all 4 routes */
+        g_RouteTable[1 * 17] = marker;
+        g_RouteTable[2 * 17] = marker;
+        g_RouteTable[3 * 17] = marker;
+        g_RouteNode = 0;
+        g_ChallengerFlag = 0;
+        g_GameType = 1;
+        *exit_state = 0x0E;
+    }
+}
+
+/* 800A8000  CE_Picker_StagePreview (entry 43, build_stage_select.py 'preview')
+ * Entered by j from StagePreview_Upload (800921B8), a0 = stage cursor.      */
+int CE_Picker_StagePreview(SelectCursor *st)
+{
+    if (st->stage_id == 13) {
+        LoadImage((s16 *)0x80096518, (void *)0x800A9220);   /* picker TIM pixels */
+        LoadImage2((s16 *)0x80096510, (void *)0x800A9014);  /* picker TIM CLUT   */
+        return 1;
+    }
+    /* addiu sp,-32; sw s1,20(sp); j 0x800921C0: the retail body continues. */
+    return StagePreview_UploadRetailPath(st);
+}
+
+/* 800A8064  CE_Picker_RandomStage ('random_stage'), entered by j from
+ * StageCursor_Input (80091628); continues at 80091658 with v0 = slot + s5
+ * (s5 = &StageRing_StageIds).                                               */
+int CE_Picker_RandomStage(void)
+{
+    int r = rand() % 13;
+    if (r == 12)
+        r = 13;                                       /* never RANDOM itself; Frida possible */
+    return r;
+}
+
+/* 800A8090  CE_Picker_Finalize ('finalize'), called (jal) from
+ * StageSelect_TryCommit (800917D0). Never returns normally: it jumps into
+ * the store fix-up chain that ends in SelectState_BeginExit, whose 'jr ra'
+ * returns to StageSelect_TryCommit.                                         */
+void CE_Picker_Finalize(void)
+{
+    g_CE_DebugRoute[1] = (u8)(g_SelectCursor[2].stage_id | 0x80);   /* stage owner byte */
+    CE_Select_StoreFixup_Range();                                   /* j 800A211C */
+}
+
+/* Data in the picker package used by Character Select:
+ *   800A8800  CE_Picker_StageNamePtrs: 13 pointers copied by the generator
+ *             from the RETAIL bytes at 0x80096B90 (extracted BUST2.BIN; in the
+ *             current workspace the first two were overwritten by the CE Frida
+ *             name-label row) + pointer to "FRIDA" at 0x800A8850
+ *   800A8840  CE_Picker_StageIdentity: bytes 0..12, 0
+ *   800A9000  Frida stage preview TIM (8bpp 186x60; CLUT 0x800A9014, pixels 0x800A9220)
+ */

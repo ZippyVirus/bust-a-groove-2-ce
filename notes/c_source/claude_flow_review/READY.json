@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "date": "2026-10-22",
+  "author": "Claude (parallel flow/hook review)",
+  "scope": "decomp/character_select/readable/character_select/select_flow.c (14 functions) and the CE exit/load hook chains",
+  "status_legend": {
+    "ready": "Readable C matches the instructions statement for statement; compiled size fits the original slot; no interior entries; ordinary o32 entry. Needs only the listed bindings. Runtime equivalence UNTESTED.",
+    "needs_corrected_c": "Behaviour matches but the readable C as written cannot be integrated; use the proposal.",
+    "needs_interface": "Readable C models a non-returning hook as a call; use the proposed C interface.",
+    "needs_reconciliation": "Body matches but replacing it overwrites existing Ghidra/CE-owned words that need pinned guards and a workflow/docs change."
+  },
+  "inputs": "evidence/source_hashes.json (re-hash before integrating; select_flow.c sha256 41b8ee6bc0989249903c6065d43f627911c12033bc9d01cde49ba84a6e84a3c0)",
+  "toolchain": "PSn00bSDK 0.24 mipsel-none-elf-gcc 12.3.0, flags of tools/ce_c_functions.py compile_functions()",
+  "recommended_order": [
+    "SelectState_Setup",
+    "SelectState_EnterStageSelect",
+    "SelectState_BeginExit",
+    "ScreenFade_UpdateExit",
+    "CharacterSelect_Update",
+    "SelectCursors_Setup",
+    "Challenger_Begin",
+    "SelectState_Challenger",
+    "SelectState_IconsFlyOut",
+    "SelectState_StageSelect",
+    "SelectState_IconsReturn",
+    "SelectState_Choosing",
+    "SelectState_ExitFade",
+    "CharacterSelect_Init"
+  ],
+  "order_rationale": "Leaf-like handlers first; Update with ScreenFade together (peer call); Choosing needs the size proposal; ExitFade needs the helper placement and the 80090BC8 pin; Init last because it owns the Y-setter edits and the CE base call sites.",
+  "functions": [
+    {
+      "name": "CharacterSelect_Init", "entry": "8008F76C", "range": "8008F76C..8008F9AF", "slot_bytes": 580,
+      "compiled_bytes": 536, "status": "needs_reconciliation", "confidence": "high (instruction match); runtime untested",
+      "callers": ["dispatcher table 8004F7B8 (state 16)", "j from CE_SelectType_Practice 8002D8D0 (state 12)"],
+      "abi": "void(void); v0 ignored by dispatcher",
+      "bindings_new": {"memset": "8004B5CC", "Frame_ResetGraphics": "8002CA20", "SelectAssets_Load": "8009281C",
+                       "CE_Select_LoadRow40": "80096E3C", "CE_IconGrid_InitWrapper": "800A20A4",
+                       "CharacterSelect_InitArgs": "8008F6CC data 8", "IconGroup_OriginX_1P": "800960BC data 8",
+                       "IconGroup_OriginX_VS": "800960C4 data 4", "PanelSlot_X_BySide": "800960C8 data 8",
+                       "Select_Icon_UV": "800A2840 data 96"},
+      "hazards": [
+        "Ghidra edits inside: 8008F88C/8008F8D4/8008F95C imm 0x22->0x2C (GridY_Setter, BAG2CE_GridPosition helper) need pinned guards; Y then lives in C and the helper's Y edit stops working; docs must change",
+        "CE base words 8008F7F0 (jal 80096E3C), 8008F814 (j 800A243C), 8008F834 (jal 800A20A4) are overwritten; provenance moves to C",
+        "800A243C thunk jumps back to interior 8008F81C; only reached from 8008F814, so dead after replacement; never bind it",
+        "raw/linked/_index.csv gives Init body 8008F76C..8008F81B (truncated at the thunk jump); the true slot is 580 bytes",
+        "No Select Extension call before CE_Select_LoadRow40 (residency)"
+      ],
+      "outstanding": ["pinned-guard support for the three Y words", "docs update (C_SOURCE_WORKFLOW, GHIDRA_WORKFLOW)", "runtime tests REVIEW sec. 5.1"]
+    },
+    {
+      "name": "CharacterSelect_Update", "entry": "8008F9B0", "range": "8008F9B0..8008FBA7", "slot_bytes": 504,
+      "compiled_bytes": 472, "status": "ready", "confidence": "high; runtime untested",
+      "callers": ["dispatcher table 8004F7AC (state 13)", "8004F7BC (state 17)"], "abi": "void(void)",
+      "bindings_new": {"Frame_Begin": "8002C7F0", "Sound_UpdateVoiceSlots": "8002CFCC", "Xa_RequestFade": "80035A80",
+                       "Sfx_Play": "8002D230", "SelectStateHandlers": "80096A78 data 28",
+                       "ScreenFade_UpdateExit": "8008FBA8 (peer: bind or replace together)"},
+      "hazards": ["compiled C tail-calls the state handler (jr t9) instead of jalr+return; equivalent because the dispatcher discards v0"],
+      "outstanding": ["runtime tests REVIEW sec. 5.2"]
+    },
+    {
+      "name": "ScreenFade_UpdateExit", "entry": "8008FBA8", "range": "8008FBA8..8008FCE3", "slot_bytes": 316,
+      "compiled_bytes": 312, "status": "ready", "confidence": "high; runtime untested",
+      "callers": ["jal 8008FB54 (Update)"], "abi": "int(int next_global_state, s8 mode, int state); caller passes a1 as sign-extended halfword, only low byte stored",
+      "bindings_new": {"Sound_SetMixLevel": "8002D574", "Sound_CloseBanksFrom": "8002CE88", "Frame_ResetGraphics": "8002CA20"},
+      "hazards": ["only 4 bytes of slot margin"], "outstanding": ["runtime tests REVIEW sec. 5.2"]
+    },
+    {
+      "name": "SelectState_Setup", "entry": "8008FCE4", "range": "8008FCE4..8008FD03", "slot_bytes": 32,
+      "compiled_bytes": 32, "status": "ready", "confidence": "high; runtime untested",
+      "callers": ["SelectStateHandlers[0] 80096A78"], "abi": "int(void)",
+      "bindings_new": {"SelectCursors_Setup": "8008FD04 (peer)"}, "hazards": ["zero slot margin"], "outstanding": []
+    },
+    {
+      "name": "SelectCursors_Setup", "entry": "8008FD04", "range": "8008FD04..800900D3", "slot_bytes": 976,
+      "compiled_bytes": 816, "status": "ready", "confidence": "high; runtime untested",
+      "callers": ["jal 8008FCEC (Setup)", "jal 80090FFC (SelectState_Challenger)"], "abi": "int(void), v0 ignored",
+      "bindings_new": {"Sound_SetMixLevel": "8002D574", "Stage_RingSlotById": "80096108 data 16"},
+      "hazards": ["readable passes (s8)9999 where the original passes 9999; equivalent because C CharacterCursor_Init stores index with sb only"],
+      "outstanding": ["runtime tests REVIEW sec. 5.1 incl. VS challenger and g_StageRandom"]
+    },
+    {
+      "name": "SelectState_Choosing", "entry": "800900D4", "range": "800900D4..80090357", "slot_bytes": 644,
+      "compiled_bytes": 648, "proposed_bytes": 644, "status": "needs_corrected_c", "confidence": "high (behaviour); size fix zero-margin",
+      "callers": ["SelectStateHandlers[1]"], "abi": "int(void)",
+      "proposal": "proposals/select_flow.proposed.c (#pragma GCC unroll 1 on the three side loops)",
+      "bindings_new": {"CharacterCursor_Input": "80091C4C", "CommandMode_Input": "80091A2C", "IconGrid_Draw": "80092988",
+                       "PlayerPanel_Draw": "80092EB0", "PanelBackground_Draw": "80094B20", "CharacterSelect_TryCommit": "800917EC",
+                       "Challenger_Begin": "80090D1C (peer)"},
+      "hazards": ["readable C is 4 bytes over the slot", "proposal fits with 0 bytes to spare"],
+      "outstanding": ["runtime tests REVIEW sec. 5.3"]
+    },
+    {
+      "name": "SelectState_IconsFlyOut", "entry": "80090500", "range": "80090500..8009066F", "slot_bytes": 368,
+      "compiled_bytes": 352, "status": "ready", "confidence": "high; runtime untested",
+      "callers": ["SelectStateHandlers[2]"], "abi": "int(void)",
+      "bindings_new": {"CenterEmblem_Draw": "80093D04", "IconGrid_Draw": "80092988", "PanelBackground_Draw": "80094B20",
+                       "PlayerPanel_Draw": "80092EB0", "StagePanel_DrawPreview": "80093610",
+                       "SelectState_EnterStageSelect": "80090670 (peer)"},
+      "hazards": [], "outstanding": ["runtime tests REVIEW sec. 5.4"]
+    },
+    {
+      "name": "SelectState_EnterStageSelect", "entry": "80090670", "range": "80090670..8009069F", "slot_bytes": 48,
+      "compiled_bytes": 44, "status": "ready", "confidence": "high; runtime untested",
+      "callers": ["jal 80090648 (IconsFlyOut)"], "abi": "int(void)", "bindings_new": {}, "hazards": [], "outstanding": []
+    },
+    {
+      "name": "SelectState_StageSelect", "entry": "800906A0", "range": "800906A0..80090873", "slot_bytes": 468,
+      "compiled_bytes": 440, "status": "ready", "confidence": "high; runtime untested",
+      "callers": ["SelectStateHandlers[3]"], "abi": "int(void)",
+      "bindings_new": {"StageCursor_Input": "8009105C", "StageSelect_Cancel": "80090874", "StageSelect_TryCommit": "80091700",
+                       "StagePanel_DrawName": "80093AD0", "StagePanel_DrawPreview": "80093610", "IconGrid_Draw": "80092988",
+                       "PanelBackground_Draw": "80094B20", "PlayerPanel_Draw": "80092EB0", "CenterEmblem_Draw": "80093D04"},
+      "hazards": ["callees StageCursor_Input/StageSelect_TryCommit contain CE detours but are reached by ordinary jal and stay asm"],
+      "outstanding": ["runtime tests REVIEW sec. 5.4"]
+    },
+    {
+      "name": "SelectState_IconsReturn", "entry": "800908D0", "range": "800908D0..80090B33", "slot_bytes": 612,
+      "compiled_bytes": 576, "status": "ready", "confidence": "high; runtime untested",
+      "callers": ["SelectStateHandlers[4]"], "abi": "int(void)",
+      "bindings_new": {"IconGrid_Draw": "80092988", "PanelBackground_Draw": "80094B20", "PlayerPanel_Draw": "80092EB0",
+                       "StagePanel_DrawPreview": "80093610"},
+      "hazards": ["original quirk kept: pad index (owner^1) can be 4/5 after owner += 4"],
+      "outstanding": ["runtime test: both VS players Triangle (owner+4)"]
+    },
+    {
+      "name": "SelectState_BeginExit", "entry": "80090B34", "range": "80090B34..80090B4F", "slot_bytes": 28,
+      "compiled_bytes": 24, "status": "ready", "confidence": "high; runtime untested",
+      "callers": ["j 8002DAB0 (Frida_Select_PreserveCostume, end of both commit chains)", "j 80096E34 (dead code)"],
+      "abi": "int(void) entered by tail jump with ra = TryCommit return; clobbers v0/v1 only in original",
+      "bindings_new": {}, "hazards": [], "outstanding": ["runtime test REVIEW sec. 5.6 (Frida commit)"]
+    },
+    {
+      "name": "SelectState_ExitFade", "entry": "80090B50", "range": "80090B50..80090D1B", "slot_bytes": 460,
+      "compiled_bytes": 444, "proposed_bytes": 444, "status": "needs_interface", "confidence": "high (analysis); runtime untested",
+      "callers": ["SelectStateHandlers[5]"], "abi": "int(void); returns 0 only on the 1P Profile_Draw path",
+      "defect": "readable calls CE_DebugPractice_Finish(&next); that routine takes v0, never returns, and jumps to interior 80090BFC (which the C replaces)",
+      "proposal": "proposals/select_flow.proposed.c + proposals/ce_debug_practice.c (s16 CE_DebugPractice_ExitState(void), 104 bytes)",
+      "bindings_new": {"Xa_RequestFade": "80035A80", "CenterEmblem_Draw": "80093D04", "IconGrid_Draw": "80092988",
+                       "PanelBackground_Draw": "80094B20", "PlayerPanel_Draw": "80092EB0", "StagePanel_DrawName": "80093AD0",
+                       "StagePanel_DrawPreview": "80093610", "CE_DebugPractice_ExitState": "new C helper; place in C_StagePreviewCode tail (800A22AC..800A23FF) or C_FunctionCode cave (124 B free)"},
+      "hazards": [
+        "Ghidra edit 80090BC8 080242FF -> 0800B636 needs a pinned guard",
+        "inlining the practice logic gives 524 bytes (over the slot)",
+        "Main Executable 8002D8D8..8002D940 becomes dead but stays; mark frida_runtime.s debug_finish superseded"
+      ],
+      "outstanding": ["helper placement in ce_c_functions.py", "runtime tests REVIEW sec. 5.5 for every game type incl. Debug Practice flag 2"]
+    },
+    {
+      "name": "Challenger_Begin", "entry": "80090D1C", "range": "80090D1C..80090E6B", "slot_bytes": 336,
+      "compiled_bytes": 292, "status": "ready", "confidence": "high; runtime untested",
+      "callers": ["jal 8009030C (Choosing)"], "abi": "int(void)",
+      "bindings_new": {"Sfx_Play": "8002D230", "rand": "8004B5DC", "IconGroup_OriginX_VS": "800960C4 data 4", "PanelSlot_X_BySide": "800960C8 data 8"},
+      "hazards": [], "outstanding": ["runtime test REVIEW sec. 5.3"]
+    },
+    {
+      "name": "SelectState_Challenger", "entry": "80090E6C", "range": "80090E6C..8009105B", "slot_bytes": 496,
+      "compiled_bytes": 448, "status": "ready", "confidence": "high; runtime untested",
+      "callers": ["SelectStateHandlers[6]"], "abi": "int(void); returns 0 on completion",
+      "bindings_new": {"IconGrid_Draw": "80092988", "PanelBackground_Draw": "80094B20", "PlayerPanel_Draw": "80092EB0",
+                       "SelectCursors_Setup": "8008FD04 (peer)"},
+      "hazards": [], "outstanding": ["runtime test REVIEW sec. 5.3"]
+    }
+  ],
+  "binding_notes": [
+    "All new function bindings above are entries verified by instruction listing; each needs the existing 16-byte entry guard.",
+    "Several draw callees (IconGrid_Draw, PlayerPanel_Draw, PanelBackground_Draw, CenterEmblem_Draw, StagePanel_*) are candidates for Codex's rendering migration; if one becomes a C root first, drop its binding (it then resolves to its in-place section at the same address).",
+    "Peer calls between flow functions resolve to the C root if both are enabled in the same import; otherwise bind to the original entry."
+  ],
+  "hook_interfaces": {
+    "commit_chain_stage": {"head": "800A8090 (entry 43, not bindable)", "returns_to": "800917D8 via BeginExit jr ra", "interface": "int CE_Picker_FinalizeAndExit(void) - proposals/ce_select_commit.c", "needed_when": "StageSelect_TryCommit becomes C"},
+    "commit_chain_character": {"head": "800A211C (Select Extension)", "returns_to": "8009197C via BeginExit jr ra", "interface": "int CE_Select_CommitAndExit(void) - proposals/ce_select_commit.c (or bind 800A211C as int(void))", "needed_when": "CharacterSelect_TryCommit becomes C"},
+    "debug_practice_exit": {"head": "8002D8D8 (entered by j, v0 input)", "returns_to": "interior 80090BFC (not callable)", "interface": "s16 CE_DebugPractice_ExitState(void) - proposals/ce_debug_practice.c", "needed_when": "SelectState_ExitFade becomes C"},
+    "select_load_chain": {"head": "80096E3C", "returns_to": "8008F7F8 via SelectMusic_Start jr ra", "interface": "bind int CE_Select_LoadRow40(void) as ordinary; no adapter", "needed_when": "CharacterSelect_Init becomes C"},
+    "random_stage": {"head": "800A8064 (entry 43)", "returns_to": "interior 80091658 with v0 = slot + s5", "interface": "int CE_Picker_RandomSlot(void) (HOOK_ABIS sec. 5.3)", "needed_when": "StageCursor_Input becomes C"},
+    "stage_for_route_opponent": {"head": "800187CC", "note": "non-o32: result in a0, caller relies on v1 surviving", "needed_when": "CharacterSelect_TryCommit becomes C"}
+  },
+  "not_done": [
+    "No runtime test of any C body in this review (DuckStation reserved for Codex)",
+    "No linking against the real import plan (ce_c.py compile writes shared generated files)",
+    "Callee behaviour for arbitrary inputs not proven; bindings guard placement only"
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "connector": "GhidraMCP codex/project-control",
+  "project": "BAG2CE_Studio",
+  "components": [
+    {
+      "name": "Main Executable",
+      "bytes_unchanged": true,
+      "sha256": "07fd109028d5fec41bf230f03d3039ee8dfd8b5be6bbb5a75f873d589189fb42",
+      "job": {
+        "functions_before": 743,
+        "saved": false,
+        "state": "complete",
+        "id": "427f0bcb-7243-4cf4-8f68-02a9b4c2bf4c",
+        "functions_after": 743,
+        "action": "analyze"
+      }
+    },
+    {
+      "name": "Title and Options",
+      "bytes_unchanged": true,
+      "sha256": "1fe987d3dc2451c7aa6638e58f06005d73747f80b44ad849159e38c02bb023b4",
+      "job": {
+        "functions_before": 85,
+        "saved": false,
+        "state": "complete",
+        "id": "eaa35b12-4b9b-468d-98b5-382e9046cd0e",
+        "functions_after": 85,
+        "action": "analyze"
+      }
+    },
+    {
+      "name": "Stage Play",
+      "bytes_unchanged": true,
+      "sha256": "f9050c806dd27faac9a39122a774ad5d68140bcb30b90988cf234ae0140251a9",
+      "job": {
+        "functions_before": 0,
+        "saved": false,
+        "state": "complete",
+        "id": "f99d6317-fbc5-4ab3-a526-ce3540fada2f",
+        "functions_after": 46,
+        "action": "analyze"
+      }
+    },
+    {
+      "name": "Game Flow",
+      "bytes_unchanged": true,
+      "sha256": "430b9bea07f85cf8ac2142c9c873addc27f6a047b5175796ee4fd8638aecfa67",
+      "job": {
+        "functions_before": 0,
+        "saved": false,
+        "state": "complete",
+        "id": "931bf59c-425e-48a5-b9c1-485dcfbecdf5",
+        "functions_after": 98,
+        "action": "analyze"
+      }
+    },
+    {
+      "name": "Character Select",
+      "bytes_unchanged": true,
+      "sha256": "bcb805a78f7d8fc961b30a6e2b2355c589b5cf3b96a193b700502c69f4a48261",
+      "job": {
+        "functions_before": 57,
+        "saved": false,
+        "state": "complete",
+        "id": "695f391e-01f5-4238-8950-71fe699893cb",
+        "functions_after": 57,
+        "action": "analyze"
+      }
+    },
+    {
+      "name": "Mode 1",
+      "bytes_unchanged": true,
+      "sha256": "a89e3ac9aacb68cf5898a21285880292cbfc9e2f52633bbd39f0cfd20085c7f3",
+      "job": {
+        "functions_before": 0,
+        "saved": false,
+        "state": "complete",
+        "id": "b3502cda-1d7d-45dd-ac89-f7f0d0e2529d",
+        "functions_after": 5,
+        "action": "analyze"
+      }
+    },
+    {
+      "name": "Select Extension",
+      "bytes_unchanged": true,
+      "sha256": "9689581c491ac86c5f333cb984b592e4c868c71b01447165ccc4acd1ab008aa1",
+      "job": {
+        "functions_before": 1,
+        "saved": false,
+        "state": "complete",
+        "id": "ec10a02b-4efd-450f-8316-873f14247975",
+        "functions_after": 1,
+        "action": "analyze"
+      }
+    }
+  ],
+  "tools": 39,
+  "project_guard": true,
+  "batch_guard": true,
+  "failed_batch_unchanged": true,
+  "export_start": {
+    "id": "4431e645-7164-40a9-bfa5-946b73a4cd83",
+    "action": "script",
+    "state": "running"
+  }
+}

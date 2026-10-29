@@ -1,5 +1,31 @@
 # BAG2 Display CE lettering studio, revision 2
 
+2026-10-26 game-label correction: user-supplied complete word artwork now
+provides Tweaks, Debug, Soundtrack, Rivals and Burger Dog, avoiding further
+per-letter reconstruction of those words. Originals are retained under
+`tools/assets/supplied_words/`; reviewed native exports are under
+`tools/assets/options/retail/` and `tools/assets/burger_dog/select_name_native.*`.
+The guarded import preserves the native palette, title height, outline-weight
+check and Burger Dog's 177x48 draw / 180x48 TIM padding. This replaces those
+game assets; it does not establish that every font glyph/export case is fixed.
+Reproduction and runtime evidence: `notes/port_cleanup_20261026/HANDOFF.md`.
+
+The web Lettering Studio now uses `fonts/Tengoku Mix Font/TengokuMix-Regular.ttf`
+for its preview and PNG/SVG/TIM exports. Its interface uses the standard system
+font. The generator converts the custom font's contours into embedded paths, so
+the page works offline and SVG exports do not depend on an installed font.
+The font download is the supplied Tengoku Mix TTF; original game references
+remain available for comparison. Exported settings identify the font and its hash.
+Regenerating the page requires FontTools and skia-pathops as well as Pillow and NumPy.
+The rust outline is exported as a filled silhouette. Small counters covered
+by the outline are closed before expansion, avoiding inverted stroke loops
+that produced transparent tears in letters such as b/d/p/q. Yellow letter
+shapes and their original counters remain unchanged.
+
+The reconstructed font pack, CLI renderer, and historical workflow documented
+below retain their existing game-derived glyphs. Changing the web studio's font
+does not replace those assets or change existing game textures.
+
 Updated 2026-10-19. The first renderer enlarged thresholded pixel masks and
 added square outlines. Revision 2 traces curves from the original game artwork,
 uses smooth contours in the browser and fonts, and retains the native color ramp
@@ -23,6 +49,36 @@ The existing localhost preview uses the same file, so refresh an already-open ta
 
 Multiline names are centered with compact gaps, including a centered ampersand
 for stacked names.
+
+**Fit lettering** controls sizing within the texture. **Keep proportions** uses
+one scale for both axes. **Fill available area (stretch)** scales each axis
+separately. Character-select presets select Fill available area. This widens
+the letters; choose Keep proportions when the original font proportions matter.
+Natural size ignores fitting and uses the font's original proportions.
+
+Character-select lettering has two general authoring presets: **one line,
+176 × 34**, and **two lines, 177 × 48**. The single-line height follows Hiro;
+the two-line area matches Hustle Kong. Retail names have varying dimensions,
+so these are authoring presets rather than requirements for every existing slot.
+The two-line TIM is padded to 180 × 48, with three transparent columns at the
+right. Its draw record uses the 177 × 48 content area. Render from outlines at
+the final draw dimensions; increasing a draw rectangle alone enlarges old pixels.
+Frida's existing import slot remains 144 × 27: use Custom canvas at that size
+with her existing coordinates (832,482) when replacing only that texture.
+
+**Color palette** offers the exact retail Character select and Options titles
+CLUT rows (entry 13/child 41 and entry 11/child 1). The preset selects its matching
+palette; the dropdown can override it. Smooth preview, native preview, PNG, SVG
+and TIM exports use the selection. Settings include the palette words and
+unpadded content width. With **Use the game's resident palette** checked, the
+choice describes the expected resident colors but no CLUT is uploaded. Match
+the slot's resident palette, or include a CLUT and configure its loader.
+
+Character-select outlines use five logical pixels. Options titles use a thinner
+two-pixel outline, selected with the Options titles palette. Preview and
+PNG/SVG/TIM exports use the matching border silhouette; settings record its
+weight. Texture presets scale the complete lettering to fit their canvas.
+The separate historical color font retains its original weight.
 
 The tool only exports assets. Importing one into a game slot still needs the
 correct upload coordinates, archive insertion, and an existing or new draw record.
@@ -79,10 +135,10 @@ PS1 semi-transparency bits.
 
 ## Commands
 
-A font-pack build needs Pillow, NumPy, FontTools, VTracer and aggdraw:
+A font-pack build needs Pillow, NumPy, FontTools, skia-pathops, VTracer and aggdraw:
 
 ```powershell
-uv run --with pillow --with numpy --with fonttools --with vtracer --with aggdraw python tools/bag2font.py build
+uv run --with pillow --with numpy --with fonttools --with skia-pathops --with vtracer --with aggdraw python tools/bag2font.py build
 ```
 
 Ordinary rendering from an existing pack needs only Pillow and NumPy:
@@ -121,7 +177,7 @@ Frida override, rebuild a disc, or change a memory card.
 Eleven tests pass with:
 
 ```powershell
-uv run --with pillow --with numpy --with fonttools --with vtracer --with aggdraw python tools/test_bag2font.py
+uv run --with pillow --with numpy --with fonttools --with skia-pathops --with vtracer --with aggdraw python tools/test_bag2font.py
 ```
 
 Coverage includes every declared character, exact retail reference pixels,
@@ -132,3 +188,28 @@ agreement between the browser and Python TIM encoders. Browser previews, source
 reference selection, pixel-preview mode, preset sizing and invalid-character
 handling were checked visually. The revision's new game textures have not yet
 been cold-boot tested in a disc.
+
+## Options heading calibration (2026-10-25)
+
+The default Studio preset is **Options heading · retail lettering size**, with
+TWEAKS as its sample. It includes the exact retail Options CLUT. Solid outline
+uses palette index 9, fill uses index 15, and edge shades stay within that ramp.
+Character-select presets retain their separate palette and export behavior.
+
+The Options preset uses one fixed glyph scale calibrated to the native OPTION
+MODE artwork's visible 208x20 pixels inside its 220x25 packet. Each new word has
+its natural width, 25-pixel canvas height, and final-size thin outline. It does
+not expand short words to 220 pixels. In-game headings draw 1:1 at x=48, y=27
+with neutral RGB 128. Four reviewed assets are in tools/assets/options/retail/.
+The previous x=48, y=19 and width*38/height rendering is superseded.
+
+Fourteen font/Studio tests passed for this revision, including JavaScript
+exports from the Options preset with its own CLUT and outline index 9. Disc
+asset palette/bounds checks run in the mandatory port compatibility gate.
+
+The 2026-10-25 final Options calibration also matches the native solid-outline
+weight, measured independently from the TIM pixels: TWEAKS and OPTION MODE have
+equal 25/50/75/90-percentile distances from outline color9 to pale fill14/15.
+The mandatory port gate now checks that alongside the exact full CLUT and 20px
+visible TWEAKS height. See notes/options_vs_debug_20261025/HANDOFF.md for the
+candidate, actual controller/campaign tests and remaining coverage limits.

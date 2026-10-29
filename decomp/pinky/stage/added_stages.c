@@ -1,0 +1,55 @@
+/*
+ * added_stages.c -- install and score the BAG1 stages added on host stage 0 (Hamm, Pinky).
+ *
+ * Replaces two hand-assembled hooks of tools/hamm_studio.py with one data-driven version:
+ *
+ *  AddedStage_Load (Main 800403E0, was Hamm_Stage_Load, 0x90 bytes): called from the Dance View
+ *  wrapper 80038EBC (jal) for the stage row load of Scene_LoadStep (800341C0), a0 = native row,
+ *  a1 = destination. When an added stage is chosen (Debug Stage Select marker 8002ED49) or is the
+ *  CPU's identity (packed P2 byte), its 14 host-table values are installed and its archive row is
+ *  read instead; otherwise the native path continues into Frida's loader (80018818) as before.
+ *  The installed stage is remembered in g_AddedStageActive for the song route.
+ *
+ *  The song route stays the hand-written hook at 80038E80 (it runs inside the XA request
+ *  routine's open frame with only t5..t7 free, too tight for compiled C); four guarded Studio
+ *  instruction edits make it load g_AddedStageTrack instead of Hamm's constant track 27
+ *  (tools/added_stages.py ROUTE_EDITS).
+ *
+ * The slot addresses are the same for every added stage (the host stage-0 table entries), so
+ * Hamm's original (address, value) table at 800396DC supplies them; Pinky's values live in the
+ * dead padding 800296E0 (skipped by `b 80029740`), with g_AddedStageActive after them.
+ */
+#include "added_stages.h"
+
+const AddedStage added[] __attribute__((section(".rodata.added"))) = {
+    {0x8E, 0x80, 49, 27, &HammSlots[0].value, 8},   /* Hamm: ring slot 14, Heat costume 4/5, JP DANCEXA1 ch 3 */
+    {0x8F, 0x15, 150, 26, PinkyValues, 4},          /* Pinky: ring slot 15, native id 21, JP DANCEXA1 ch 6 */
+    {0},
+};
+
+int AddedStage_Load(int row, void *dest)
+{
+    const AddedStage *s;
+    unsigned marker = g_StageMarker;
+    unsigned field = marker ? 0 : 1;                  /* match the marker, else the CPU identity */
+    unsigned key = marker ? marker : (g_PackedP2 & 0xDF);
+
+    g_AddedStageTrack = 0;
+    if (g_DebugActive == 0) {
+        for (s = added; s->marker; s++) {
+            if (((const u8 *)s)[field] == key) {
+                const Slot *slot = HammSlots;
+                const u32 *v = s->values;
+                unsigned step = s->stride;
+                do {
+                    *(u32 *)slot->address = *v;
+                    v = (const u32 *)((const u8 *)v + step);
+                } while (++slot < HammSlots + SLOTS);
+                g_AddedStageTrack = s->track;
+                return Archive_StartRead(s->row, dest);
+            }
+        }
+    }
+    g_FridaHookPtr = 0x80054A94;
+    return Frida_StageLoad(row, dest);
+}

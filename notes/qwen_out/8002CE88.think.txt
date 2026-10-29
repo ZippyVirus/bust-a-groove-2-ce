@@ -1,0 +1,353 @@
+Let me carefully analyze this MIPS function at 0x8002CE88.
+
+First, let me trace through the instructions step by step:
+
+```
+8002CE88  addiu   sp, sp, -0x28          # Allocate 0x28 bytes of stack
+8002CE8C  sll     a0, a0, 16            # a0 = a0 << 16 (shift argument to upper 16 bits)
+8002CE90  sw      s1, 0x14(sp)          # Save s1
+8002CE94  sra     s1, a0, 16            # s1 = (a0 << 16) >> 16 = a0 & 0xFFFF (sign-extended from 16 bits)
+8002CE98  sw      ra, 0x20(sp)          # Save ra
+8002CE9C  sw      s3, 0x1c(sp)          # Save s3
+8002CEA0  sw      s2, 0x18(sp)          # Save s2
+8002CEA4  jal     0x8002cf88            # Jump to epilogue (delay slot follows)
+8002CEA8  sw      s0, 0x10(sp)          # Save s0 (in delay slot of jal)
+8002CEAC  lui     v1, 0x8007            # v1 = 0x80070000
+8002CEB0  lw      v0, -0x1120(v1)      # v0 = *(0x8006EEE0) -- load a value (size <= 8, so 32-bit)
+8002CEB4  nop
+8002CEB8  slt     v0, s1, v0            # v0 = (s1 < v0) ? 1 : 0
+8002CEBC  beqz    v0, 0x8002cf6c        # If s1 >= v0, jump to 0x8002CF6C
+8002CEC0  move    s3, v1                # s3 = 0x80070000 (delay slot of beqz)
+```
+
+Wait, let me re-read the delay slot. The `beqz v0, 0x8002cf6c` at 0x8002CEBC has delay slot at 0x8002CEC0 which is `move s3, v1`. Since v1 = 0x80070000, s3 = 0x80070000.
+
+Actually wait - the `move s3, v1` is in the delay slot of the `beqz`. So it always executes. s3 = 0x80070000.
+
+```
+8002CEC4  move    s0, s1                # s0 = s1 (the 16-bit argument)
+8002CEC8  lui     s2, 0x8008            # s2 = 0x80080000
+8002CECC  lui     v1, 0x8007            # v1 = 0x80070000
+8002CED0  addiu   v1, v1, -0x1160       # v1 = 0x8006EEA0
+8002CED4  sll     v0, s1, 2             # v0 = s1 * 4
+8002CED8  addu    v0, v0, v1            # v0 = 0x8006EEA0 + s1*4
+8002CEDC  lw      a0, 0x0(v0)           # a0 = *(0x8006EEA0 + s1*4) -- load 32-bit value from array
+8002CEE0  lui     v1, 0x8008            # v1 = 0x80080000
+8002CEE4  sw      a0, 0x670(v1)         # *(0x80080670) = a0 -- store 32-bit value
+8002CEE8  sll     a0, s0, 16            # a0 = s0 << 16 (prepare argument for next call)
+8002CEEC  jal     0x8003f27c            # Call function at 0x8003F27C
+8002CEF0  sra     a0, a0, 16            # a0 = (s0 << 16) >> 16 = sign-extended s0 (delay slot)
+8002CEF4  lw      v0, -0x1120(s3)       # v0 = *(0x8006EEE0) -- reload the counter/limit
+8002CEF8  addiu   s0, s0, 0x1           # s0++
+8002CEFC  slt     v0, s0, v0            # v0 = (s0 < v0) ? 1 : 0
+8002CF00  bnez    v0, 0x8002cee8        # If s0 < limit, loop back to 0x8002CEE8
+8002CF04  nop                           # delay slot
+```
+
+So the loop at 0x8002CEE8-0x8002CF04:
+- For each index i from s1 to limit-1:
+  - Load 32-bit value from array at 0x8006EEA0 + i*4
+  - Store it to 0x80080670
+  - Call FUN_8003F27C with argument i (sign-extended 16-bit)
+
+Wait, let me re-check. The loop variable is s0. Initially s0 = s1. In the loop:
+- 0x8002CEE8: sll a0, s0, 16 -- a0 = s0 << 16
+- 0x8002CEEC: jal 0x8003f27c -- call
+- 0x8002CEF0: sra a0, a0, 16 -- a0 = s0 (sign-extended) -- this is the delay slot, so a0 is set to s0 before the call
+
+Wait, the delay slot of the jal at 0x8002CEEC is at 0x8002CEF0. So:
+- a0 = s0 << 16 (at 0x8002CEE8)
+- Then jal 0x8003F27C (at 0x8002CEEC)
+- In the delay slot (0x8002CEF0): a0 = (s0 << 16) >> 16 = s0 sign-extended
+
+So the argument to FUN_8003F27C is s0 (the 16-bit index, sign-extended).
+
+But wait, before the jal, a0 was set to s0 << 16. Then in the delay slot, a0 is set to (s0 << 16) >> 16. So the actual argument passed is s0 (sign-extended from 16 bits).
+
+Actually, let me reconsider. The sll at 0x8002CEE8 sets a0 = s0 << 16. Then the jal at 0x8002CEEC jumps. The delay slot at 0x8002CEF0 does sra a0, a0, 16, which gives a0 = s0 (sign-extended). So the argument to the called function is s0.
+
+But wait - what about the store at 0x8002CEE4? Let me re-read:
+
+```
+8002CEE0  lui     v1, 0x8008            # v1 = 0x80080000
+8002CEE4  sw      a0, 0x670(v1)         # *(0x80080670) = a0
+8002CEE8  sll     a0, s0, 16            # a0 = s0 << 16
+8002CEEC  jal     0x8003f27c            # Call FUN_8003F27C
+8002CEF0  sra     a0, a0, 16            # a0 = s0 (delay slot)
+```
+
+So the sequence in the loop body is:
+1. Store a0 (which was loaded from the array) to 0x80080670
+2. Set a0 = s0 (via sll then sra in delay slot)
+3. Call FUN_8003F27C(s0)
+4. Reload limit from 0x8006EEE0
+5. s0++
+6. If s0 < limit, loop
+
+Now continuing after the loop:
+
+```
+8002CF08  lh      v0, 0x678(s2)         # v0 = *(0x80080678) -- load 16-bit value
+8002CF0C  nop
+8002CF10  slt     v0, v0, s1            # v0 = (v0 < s1) ? 1 : 0
+8002CF14  bnez    v0, 0x8002cf28        # If v0 >= s1, jump to 0x8002CF28
+8002CF18  move    s0, zero              # s0 = 0 (delay slot)
+8002CF1C  lui     v0, 0x8007            # v0 = 0x80070000
+8002CF20  j       0x8002cf68            # Jump to 0x8002CF68
+8002CF24  sw      zero, -0x1168(v0)     # *(0x8006EE98) = 0 (delay slot of j)
+```
+
+Wait, the delay slot of `j 0x8002cf68` at 0x8002CF20 is at 0x8002CF24: `sw zero, -0x1168(v0)` where v0 = 0x80070000, so address = 0x80070000 - 0x1168 = 0x8006EE98. So *(0x8006EE98) = 0.
+
+So if *(0x80080678) < s1:
+- s0 = 0
+- *(0x8006EE98) = 0
+- Jump to 0x8002CF68 (epilogue)
+
+If *(0x80080678) >= s1, fall through to 0x8002CF28:
+
+```
+8002CF28  addiu   s0, s0, 0x1           # s0++ (s0 was 0 from the delay slot, or... wait)
+```
+
+Hmm, wait. Let me re-check. If the branch at 0x8002CF14 is NOT taken (i.e., v0 < s1, meaning *(0x80080678) >= s1), we fall through to 0x8002CF28. But s0 was set to zero in the delay slot at 0x8002CF18. So s0 = 0.
+
+Actually wait - the delay slot of `bnez v0, 0x8002cf28` at 0x8002CF14 is at 0x8002CF18: `move s0, zero`. This always executes. So s0 = 0 regardless.
+
+Then at 0x8002CF28:
+```
+8002CF28  addiu   s0, s0, 0x1           # s0 = 0 + 1 = 1
+8002CF2C  slti    v0, s0, 0x6e          # v0 = (s0 < 0x6E) ? 1 : 0  (0x6E = 110)
+8002CF30  beqz    v0, 0x8002cf68        # If s0 >= 0x6E, jump to epilogue
+8002CF34  addiu   v0, s2, 0x678         # v0 = 0x80080678 (delay slot)
+8002CF38  sll     v1, s0, 1             # v1 = s0 * 2
+8002CF3C  addu    v1, v1, s0            # v1 = s0 * 3
+8002CF40  sll     v1, v1, 2             # v1 = s0 * 12
+8002CF44  addu    v1, v1, v0            # v1 = 0x80080678 + s0 * 12
+8002CF48  lh      a0, 0x0(v1)           # a0 = *(0x80080678 + s0*12) -- load 16-bit
+8002CF4C  nop
+8002CF50  slt     a0, a0, s1            # a0 = (a0 < s1) ? 1 : 0
+8002CF54  bnez    a0, 0x8002cf2c        # If a0 >= s1, loop back to 0x8002CF2C
+8002CF58  addiu   s0, s0, 0x1           # s0++ (delay slot)
+8002CF5C  addiu   s0, s0, -0x1          # s0-- (net: s0 unchanged? No wait...)
+```
+
+Hmm, wait. Let me re-read:
+
+```
+8002CF54  bnez    a0, 0x8002cf2c        # If a0 >= s1, loop
+8002CF58  addiu   s0, s0, 0x1           # delay slot: s0++
+8002CF5C  addiu   s0, s0, -0x1          # s0--
+```
+
+So in the delay slot of the bnez, s0 is incremented. Then after the branch (if not taken), s0 is decremented. Net effect: if the branch is not taken, s0 is unchanged. If the branch IS taken (loop back), s0 was incremented in the delay slot.
+
+Wait, that doesn't make sense for a loop. Let me re-think.
+
+Actually, the bnez at 0x8002CF54 branches to 0x8002CF2C. The delay slot at 0x8002CF58 executes `addiu s0, s0, 1`. Then:
+- If branch taken (a0 >= s1): we go to 0x8002CF2C with s0 incremented. Then at 0x8002CF2C: `slti v0, s0, 0x6e` checks if s0 < 110.
+- If branch not taken (a0 < s1): we fall through to 0x8002CF5C: `addiu s0, s0, -1` which undoes the increment. Then continue.
+
+So the loop structure is:
+- s0 starts at 1
+- Loop:
+  - Check s0 < 0x6E (110)
+  - If not, exit
+  - Load 16-bit value from 0x80080678 + s0*12
+  - If value >= s1, loop (s0 was incremented in delay slot)
+  - If value < s1, exit (s0 was decremented back)
+
+Wait, that's weird. Let me re-trace more carefully.
+
+At 0x8002CF28: s0 = 1 (from the earlier s0=0, then s0++)
+At 0x8002CF2C: slti v0, s0, 0x6e → check s0 < 110
+At 0x8002CF30: beqz v0, 0x8002cf68 → if s0 >= 110, exit to epilogue
+At 0x8002CF34: (delay slot) v0 = 0x80080678
+At 0x8002CF38: v1 = s0 * 2
+At 0x8002CF3C: v1 = s0 * 3
+At 0x8002CF40: v1 = s0 * 12
+At 0x8002CF44: v1 = 0x80080678 + s0 * 12
+At 0x8002CF48: a0 = *(0x80080678 + s0*12) [16-bit load]
+At 0x8002CF50: a0 = (a0 < s1) ? 1 : 0
+At 0x8002CF54: bnez a0, 0x8002cf2c → if a0 >= s1, loop back
+At 0x8002CF58: (delay slot) s0++
+At 0x8002CF5C: s0-- (net: s0 unchanged if not looping)
+
+So the loop:
+- s0 starts at 1
+- Each iteration: check s0 < 110, load value at 0x80080678 + s0*12, compare to s1
+- If value >= s1: s0++ (from delay slot), loop back
+- If value < s1: s0-- (undo delay slot increment), fall through
+
+After the loop exits (either s0 >= 110 or value < s1):
+```
+8002CF60  lui     v0, 0x8007            # v0 = 0x80070000
+8002CF64  sw      s0, -0x1168(v0)       # *(0x8006EE98) = s0
+8002CF68  sw      s1, -0x1120(s3)       # *(0x8006EEE0) = s1
+```
+
+Then epilogue:
+```
+8002CF6C  lw      ra, 0x20(sp)
+8002CF70  lw      s3, 0x1c(sp)
+8002CF74  lw      s2, 0x18(sp)
+8002CF78  lw      s1, 0x14(sp)
+8002CF7C  lw      s0, 0x10(sp)
+8002CF80  jr      ra
+8002CF84  addiu   sp, sp, 0x28
+```
+
+So the function:
+1. Takes a 16-bit argument (a0, sign-extended to s1)
+2. Compares it to a value at 0x8006EEE0 (a counter/limit)
+3. If s1 < limit:
+   - For each index i from s1 to limit-1:
+     - Store a 32-bit value from array[0x8006EEA0 + i*4] to 0x80080670
+     - Call FUN_8003F27C(i)
+   - Check 16-bit value at 0x80080678
+   - If that value < s1: set s0=0, store 0 to 0x8006EE98, go to epilogue
+   - Else: search for the first index (1 to 109) where the 16-bit value at 0x80080678 + index*12 >= s1
+     - Store that index to 0x8006EE98
+   - Store s1 to 0x8006EEE0
+4. If s1 >= limit: just go to epilogue (no changes)
+
+Wait, I need to re-check the early exit path. At 0x8002CF14:
+- If *(0x80080678) < s1: s0=0, *(0x8006EE98)=0, jump to 0x8002CF68
+- At 0x8002CF68: *(0x8006EEE0) = s1
+
+So even in the early exit, s1 is stored to 0x8006EEE0.
+
+Let me also check: does the function return anything? Looking at v0:
+- After the first loop, v0 is set by various instructions
+- At 0x8002CF68: `sw s1, -0x1120(s3)` - this is a store, not a move to v0
+- At the epilogue, v0 is not explicitly set before jr ra
+
+Actually, looking more carefully, v0 is never explicitly set to a return value before the epilogue. The function seems to return void (or the return value is undefined/incidental).
+
+Wait, let me check again. At 0x8002CF64: `sw s0, -0x1168(v0)` - this uses v0 as a base register but doesn't modify it. Then at 0x8002CF68: `sw s1, -0x1120(s3)` - uses s3 as base. Then epilogue restores registers and returns. v0 is whatever it was last set to.
+
+Actually, I don't see v0 being set to a meaningful return value. The function appears to return void.
+
+Now let me think about what this function does in context:
+
+- 0x8006EEE0: A counter/limit value (size <= 8, so 32-bit). It's the "current position" or "next index to process."
+- 0x8006EEA0: An array of 32-bit values (size <= 32, so 8 entries). Each entry is stored to 0x80080670 before calling FUN_8003F27C.
+- 0x80080670: A 32-bit value (size <= 4). This is set from the array before each call.
+- 0x80080678: An array of 16-bit values (size <= 1320, so 660 entries of 16-bit, or 330 entries of 24-bit... wait, 1320/2 = 660 entries of 16-bit). Actually, the loop accesses up to index 109 (0x6D) with stride 12, so 110 * 12 = 1320 bytes. This suggests an array of 110 structs, each 12 bytes, where the first 2 bytes are a 16-bit value.
+- 0x8006EE98: A 32-bit value (size <= 8). Stores the "current index" or "position" within the 110-entry array.
+
+Given the context of Bust a Groove 2 (a music/rhythm game), and the project notes mentioning "roster," this looks like it could be related to managing a roster of characters or songs. The function appears to:
+1. Process entries from a starting index up to a limit
+2. For each entry, set a global value and call a processing function
+3. Then find the first entry in a larger array that meets a threshold
+4. Update the current position
+
+Actually, looking at the datarefs more carefully:
+- 8006EE98 is referenced by multiple functions (8002CB64, 8002CCCC, 8002CF24, 8002CF64, 8002D088)
+- 8006EEA0 is referenced by 8002CBB8, 8002CC64, 8002CED0
+- 8006EEE0 is referenced by 8002CB28, 8002CC60, 8002CEB0
+
+The "roster" context suggests these are related to character/song management.
+
+Let me also note: the `jal 0x8002cf88` at the start is just jumping to the epilogue (for early exit paths). The delay slot saves s0.
+
+Let me now write the C pseudocode:
+
+```c
+void FUN_8002CE88(int16_t start_index) {
+    // Globals
+    int32_t *g_counter_limit = (int32_t *)0x8006EEE0;
+    int32_t *g_entry_data_array = (int32_t *)0x8006EEA0;  // 8 entries
+    int32_t *g_current_value = (int32_t *)0x80080670;
+    int16_t *g_roster_array = (int16_t *)0x80080678;  // 110 entries of 12 bytes each
+    int32_t *g_roster_index = (int32_t *)0x8006EE98;
+    
+    int32_t limit = *g_counter_limit;
+    
+    if (start_index < limit) {
+        // Process entries from start_index to limit-1
+        for (int i = start_index; i < limit; i++) {
+            *g_current_value = g_entry_data_array[i];
+            FUN_8003F27C(i);
+            limit = *g_counter_limit;  // reload (in case it changed)
+        }
+        
+        // Check the first entry in the roster
+        if ((int16_t)g_roster_array[0] < start_index) {
+            *g_roster_index = 0;
+        } else {
+            // Find first entry where value >= start_index
+            int idx = 1;
+            while (idx < 0x6E) {  // 110
+                if ((int16_t)g_roster_array[idx * 6] >= start_index) {  // stride 12 bytes = 6 int16s
+                    idx++;
+                } else {
+                    break;
+                }
+            }
+            *g_roster_index = idx;
+        }
+        *g_counter_limit = start_index;
+    }
+}
+```
+
+Wait, I need to double-check the array indexing. The loop at 0x8002CF38-0x8002CF44:
+- v1 = s0 * 2
+- v1 = v1 + s0 = s0 * 3
+- v1 = v1 * 4 = s0 * 12
+- v1 = 0x80080678 + s0 * 12
+
+So the stride is 12 bytes. The load is `lh` (16-bit). So it's loading the first 16-bit value of a 12-byte struct at offset s0*12.
+
+And the initial check at 0x8002CF08: `lh v0, 0x678(s2)` loads the first 16-bit value (at offset 0 of the array).
+
+Let me also verify: in the first loop, the array at 0x8006EEA0 has stride 4 (sll v0, s1, 2). The size is <= 32, so 8 entries of 4 bytes each.
+
+Now, one thing I notice: the function doesn't seem to return a value. v0 is not explicitly set before the return. Let me check if any instruction sets v0 that would persist to the return...
+
+At 0x8002CF60: `lui v0, 0x8007` - sets v0 = 0x80070000
+At 0x8002CF64: `sw s0, -0x1168(v0)` - uses v0 as base, doesn't change it
+At 0x8002CF68: `sw s1, -0x1120(s3)` - doesn't touch v0
+
+So v0 = 0x80070000 when we reach the epilogue (on the path that goes through 0x8002CF60-0x8002CF64). But on the early exit path (0x8002CF20-0x8002CF24), v0 = 0x80070000 as well (set at 0x8002CF1C).
+
+Actually wait, on the early exit path:
+- 0x8002CF1C: lui v0, 0x8007 → v0 = 0x80070000
+- 0x8002CF20: j 0x8002cf68
+- 0x8002CF24: sw zero, -0x1168(v0) → *(0x8006EE98) = 0
+
+Then at 0x8002CF68: sw s1, -0x1120(s3) → *(0x8006EEE0) = s1
+
+So v0 = 0x80070000 at the return. This is likely just a side effect, not a meaningful return value.
+
+On the main path (through the search loop):
+- 0x8002CF60: lui v0, 0x8007 → v0 = 0x80070000
+- 0x8002CF64: sw s0, -0x1168(v0) → *(0x8006EE98) = s0
+
+Same thing. v0 = 0x80070000.
+
+On the path where s1 >= limit (early exit at 0x8002CEBC):
+- v0 was set by `slt v0, s1, v0` at 0x8002CEB8, which gives 0
+- So v0 = 0 at the return
+
+So the return value is inconsistent and clearly not meaningful. The function returns void.
+
+Let me finalize my analysis. The function:
+1. Takes a 16-bit signed index (start_index)
+2. If start_index < current_limit (at 0x8006EEE0):
+   a. For each i from start_index to current_limit-1:
+      - Store entry_data_array[i] to g_current_value (0x80080670)
+      - Call FUN_8003F27C(i)
+      - Reload current_limit (it may have been modified by the call)
+   b. Check if the first roster entry's 16-bit field < start_index
+      - If yes: set roster_index = 0
+      - If no: find the first index (1 to 109) where the 16-bit field >= start_index, set roster_index to that index
+   c. Store start_index to current_limit (0x8006EEE0)
+3. Returns void
+
+This looks like a "reset" or "reinitialize" function for a roster/queue system. It processes pending entries and then repositions the cursor.
+
+Given the "roster" context from the project notes, this is likely managing a roster of characters or items in the game.
+
+Let me write up the final answer now.

@@ -1,0 +1,389 @@
+Let me analyze this function step by step.
+
+**Function entry (0x8003564C):**
+- Stack frame: 0x38 bytes (56 bytes)
+- Saves ra, s2, s1, s0
+- Calls 0x80040DFC (Sony SDK function)
+- Loops: `beqz v0, 0x80035660` - if v0 is zero, jump back to the call. This is a retry loop waiting for the SDK call to return non-zero.
+
+**First SDK call (0x80040DFC):**
+- This is called in a loop until it returns non-zero.
+- Given the context (CD-ROM operations), this is likely `CdSync()` or `CdCdlSync()` - a function that waits for the CD drive to be ready. Actually, looking at PsyQ SDK, 0x80040DFC could be `CdSync()` which returns 0 if the drive is busy, or it could be something else.
+- Actually, in the PsyQ SDK, `CdSync()` returns 0 when the drive is busy. The loop `beqz v0, 0x80035660` retries until it returns non-zero (i.e., drive is ready).
+- Wait, let me reconsider. The function at 0x80040DFC - in PsyQ SDK, this is likely `CdSync()`. It returns 0 if the CD is still in a transition state (spinning up, etc.) and non-zero when ready.
+
+Actually, looking more carefully at the PsyQ SDK:
+- `CdSync()` - waits for the CD drive to be in a stable state. Returns 0 if still transitioning, 1 when ready.
+- `CdControl()` - sends a command to the CD drive.
+
+The first call in a retry loop suggests `CdSync()` - wait until the drive is ready.
+
+**After the first loop:**
+- `s2 = 0x8008A338` - a destination buffer pointer
+- `s1 = 0x80056B78` - a source buffer pointer
+- `s0 = 3` - loop counter (3 iterations)
+
+**Second loop (0x80035680 - 0x80035694):**
+- `lw a1, 0x0(s1)` - load 4 bytes from source
+- `jal 0x80040FCC` - call SDK function
+- In delay slot: `addiu a0, sp, 0x10` - a0 = sp+0x10 (a result buffer on the stack)
+- After call: `addiu v0, v0, 0x1` then `sltiu v0, v0, 0x2` then `bnez v0, 0x80035680`
+  - This checks if v0 (return value) + 1 < 2, i.e., v0 < 1, i.e., v0 == 0
+  - If v0 == 0, loop back (retry)
+  - If v0 >= 1, fall through
+
+Wait, let me re-read:
+```
+80035684  jal     0x80040fcc
+80035688  addiu   a0, sp, 0x10    ; delay slot - a0 = sp+0x10
+8003568C  addiu   v0, v0, 0x1
+80035690  sltiu   v0, v0, 0x2
+80035694  bnez    v0, 0x80035680
+```
+
+So after the call:
+- v0 = v0 + 1
+- v0 = (v0 < 2) ? 1 : 0
+- if v0 != 0 (i.e., original v0 + 1 < 2, i.e., original v0 < 1, i.e., original v0 == 0), branch back
+
+So it retries when the function returns 0. This is `CdControl()` - it returns 0 on failure, 1 on success. The loop retries until success.
+
+The arguments to CdControl:
+- a0 = sp + 0x10 (result buffer) - set in delay slot
+- a1 = value loaded from s1 (the command/parameter)
+- a2 = ? (not explicitly set, but might be leftover or set elsewhere)
+
+Wait, actually looking at the PsyQ SDK signature:
+`int CdControl(u_char com, u_char *param, u_char *result)`
+
+So:
+- a0 = command (com)
+- a1 = param pointer
+- a2 = result pointer
+
+But in the code:
+- a1 is loaded from s1 (the source data)
+- a0 is set to sp+0x10 in the delay slot
+
+Hmm, that's a bit unusual. Let me re-read:
+
+```
+80035680  lw      a1, 0x0(s1)      ; a1 = *s1 (4 bytes from source)
+80035684  jal     0x80040fcc       ; call CdControl
+80035688  addiu   a0, sp, 0x10    ; delay slot: a0 = sp+0x10
+```
+
+Wait, the delay slot instruction executes BEFORE the jump. So the order is:
+1. `lw a1, 0x0(s1)` - a1 = *s1
+2. `addiu a0, sp, 0x10` - a0 = sp+0x10 (this is in the delay slot of the jal)
+3. `jal 0x80040fcc` - jump to function
+
+So the arguments are:
+- a0 = sp + 0x10 (result buffer? or command?)
+- a1 = *s1 (4 bytes loaded from source)
+- a2 = ? (not set here, might be zero or leftover)
+
+Actually wait. For `CdControl(u_char com, u_char *param, u_char *result)`:
+- a0 = com (command byte)
+- a1 = param (pointer to parameter)
+- a2 = result (pointer to result)
+
+But here a0 = sp+0x10 (a pointer) and a1 = *s1 (a 4-byte value). This doesn't quite match the standard CdControl signature.
+
+Hmm, let me reconsider. Maybe 0x80040FCC is not CdControl but something else. Let me think about what SDK function takes:
+- a0 = pointer (sp+0x10)
+- a1 = 4-byte value from source
+- a2 = ?
+
+Actually, wait. Let me re-read the PsyQ SDK more carefully. 
+
+Looking at it again: `CdControl(u_char com, u_char *param, u_char *result)`
+
+If a0 = sp+0x10, that's a pointer, not a command byte. Unless... the function signature is different.
+
+Actually, maybe I'm wrong about which function this is. Let me think about what 0x80040FCC could be.
+
+In the PsyQ SDK:
+- `CdControl` at some address
+- `CdControlB` at some address  
+- `CdControlF` at some address
+
+Or maybe it's `CdRead` or something else.
+
+Actually, wait. Let me reconsider the argument convention. In MIPS calling convention:
+- a0 = first argument
+- a1 = second argument
+- a2 = third argument
+
+For `CdControl(u_char com, u_char *param, u_char *result)`:
+- a0 = com (a byte, 0x01-0x1E)
+- a1 = param (pointer)
+- a2 = result (pointer)
+
+But in the code, a0 = sp+0x10 (a pointer) and a1 = *s1 (a 4-byte value). This is swapped from what I'd expect.
+
+Unless... the function is actually something like `CdRead(u_char *buf, u_char *loc, u_int len)` or similar.
+
+Hmm, actually let me look at this differently. What if 0x80040FCC is `CdControl` but the arguments are:
+- a0 = result buffer pointer (sp+0x10)
+- a1 = command/parameter (loaded from s1)
+- a2 = ? (maybe 0 or not used)
+
+Actually, I think I need to reconsider. In some PsyQ SDK versions, the calling convention might differ. Or maybe this is a different function entirely.
+
+Let me look at the context more carefully. The function:
+1. Waits for CD drive to be ready (first loop with 0x80040DFC)
+2. Reads 3 words from source buffer (0x80056B78)
+3. For each word, calls 0x80040FCC with that word
+4. Copies the result from stack (sp+0x10) to destination (0x8008A338)
+5. Calls 0x800356F8
+6. Sets 0x8008A332 to 0x7F
+7. Calls 0x800359A0 with a0=0x7F, v1=0x7F
+8. Returns 0
+
+The lwl/lwr/swl/swr at 0x8003569C-0x800356AC:
+```
+8003569C  lwl     v0, 0x13(sp)    ; v0 = (v0 & 0x00FFFFFF) | (mem[sp+0x13] << 24)
+800356A0  lwr     v0, 0x10(sp)    ; v0 = (v0 & 0xFFFFFF00) | mem[sp+0x10..sp+0x13]
+800356A4  nop
+800356A8  swl     v0, 0x3(s2)     ; mem[s2+3] = v0 >> 24
+800356AC  swr     v0, 0x0(s2)     ; mem[s2+0..s2+2] = v0 & 0xFFFFFF
+```
+
+Wait, let me be more careful:
+- `lwl v0, 0x13(sp)`: loads the top byte from address sp+0x13 into the top byte of v0 (preserving lower 3 bytes)
+- `lwr v0, 0x10(sp)`: loads 3 bytes from sp+0x10 into the lower 3 bytes of v0 (preserving top byte)
+
+So together: v0 = mem[sp+0x10] | (mem[sp+0x11] << 8) | (mem[sp+0x12] << 16) | (mem[sp+0x13] << 24)
+= the 4 bytes at sp+0x10 as a little-endian 32-bit value.
+
+Then:
+- `swl v0, 0x3(s2)`: stores the top byte of v0 to s2+3
+- `swr v0, 0x0(s2)`: stores the lower 3 bytes of v0 to s2+0, s2+1, s2+2
+
+So together: mem[s2+0] = v0 & 0xFF, mem[s2+1] = (v0>>8) & 0xFF, mem[s2+2] = (v0>>16) & 0xFF, mem[s2+3] = (v0>>24) & 0xFF
+= stores v0 as a little-endian 32-bit value at s2.
+
+This is just a 32-bit load from sp+0x10 and a 32-bit store to s2. The lwl/lwr/swl/swr are used because the address sp+0x10 might not be 4-byte aligned (though sp is always 4-byte aligned on MIPS, so sp+0x10 is also 4-byte aligned... hmm).
+
+Actually wait - sp is always 4-byte aligned on MIPS R3000. So sp+0x10 is also 4-byte aligned. And s2 = 0x8008A338 is also 4-byte aligned. So why use lwl/lwr/swl/swr instead of lw/sw?
+
+The reason might be that this code is position-independent or that the compiler generated it this way for some reason. Or maybe it's to handle the case where the stack pointer might not be aligned (though on R3000 it should be).
+
+Actually, I think the more likely explanation is that the compiler is being cautious, or this is a common pattern in PsyQ SDK code where they use lwl/lwr/swl/swr to do unaligned-safe copies. But in this case, both addresses are aligned, so it's functionally equivalent to `lw v0, 0x10(sp)` followed by `sw v0, 0(s2)`.
+
+Let me re-examine the second SDK call. Looking at the PsyQ SDK reference:
+
+Actually, I think 0x80040FCC might be `CdControl`. Let me look at the arguments again:
+
+```
+80035680  lw      a1, 0x0(s1)      ; a1 = *s1 (4 bytes)
+80035684  jal     0x80040fcc       ; call
+80035688  addiu   a0, sp, 0x10    ; delay slot: a0 = sp+0x10
+```
+
+For `CdControl(u_char com, u_char *param, u_char *result)`:
+- a0 should be the command (a small number like 0x01-0x1E)
+- a1 should be the param pointer
+- a2 should be the result pointer
+
+But here a0 = sp+0x10 (a pointer) and a1 = *s1 (a 4-byte value). This doesn't match.
+
+Unless the function is `CdRead` or `CdSeek` or something else.
+
+Wait, maybe I should look at this differently. What if 0x80040FCC is actually `CdControl` but with a different calling convention in this build? Or what if it's a wrapper?
+
+Actually, let me reconsider. In the PsyQ SDK:
+- `int CdControl(u_char com, u_char *param, u_char *result)`
+
+What if the arguments are:
+- a0 = result (sp+0x10) - this would be the third argument
+- a1 = param (*s1) - this would be the second argument
+- a2 = com (not set here, maybe 0 or leftover)
+
+That doesn't make sense either.
+
+Hmm, let me think about this differently. What if 0x80040FCC is `CdRead(u_char *buf, u_char *loc, u_int len)`?
+- a0 = buf (sp+0x10)
+- a1 = loc (*s1, which is a CdlLOC - 4 bytes: minute, second, sector, track)
+- a2 = len (not set, maybe 0 or 1)
+
+That would make more sense! The source buffer at 0x80056B78 would contain CdlLOC structures (4 bytes each), and the function reads from the CD at that location into the buffer at sp+0x10.
+
+But wait, `CdRead` typically takes a length. If a2 is not set, it might default to 0 or 1.
+
+Actually, looking at this more carefully, I think the most likely interpretation is:
+
+0x80040FCC = `CdControl` with the signature in this build being:
+- a0 = result buffer pointer
+- a1 = command/parameter
+- a2 = (unused or 0)
+
+Or it could be a different function entirely. Without being able to look up the exact address in the SDK, I'll have to make an educated guess.
+
+Given the context:
+1. The first call (0x80040DFC) is in a retry loop - likely `CdSync()` (wait for drive ready)
+2. The second call (0x80040FCC) takes a 4-byte value from a source buffer and writes a 4-byte result to the stack - this looks like it could be a CD query command
+
+Looking at the Cdl commands, `GetlocL` (0x10) returns the current location as a CdlLOC (4 bytes). `GetlocP` (0x11) returns the position as a raw sector number.
+
+If the 4-byte value loaded from s1 is a command byte (like 0x10 or 0x11) and the result is stored at sp+0x10, then this could be `CdControl` where:
+- The command is in a1 (or a0?)
+- The result goes to a0 (sp+0x10)
+
+Actually, I just realized I might be overthinking this. Let me look at the PsyQ SDK more carefully.
+
+In many PsyQ SDK builds I've seen:
+- `CdControl` signature: `int CdControl(u_char com, u_char *param, u_char *result)`
+  - a0 = com
+  - a1 = param
+  - a2 = result
+
+But what if in THIS build, the convention is different? Or what if it's a different function?
+
+Let me just go with what the code shows and describe it accurately:
+- 0x80040DFC: called in a loop until it returns non-zero. Likely `CdSync()` or similar "wait for ready" function.
+- 0x80040FCC: called with a0=sp+0x10, a1=*s1 (4 bytes from source). Returns 0 on failure (retry), non-zero on success. The result is read from sp+0x10.
+
+Given the Cdl command context and the 4-byte data being passed, I'll guess this is `CdControl` with the command being one of the Get* commands (GetlocL, GetlocP, GetTN, GetTD, etc.) and the result being the 4-byte response.
+
+Actually, wait. Let me reconsider the argument order. What if:
+- a0 = sp+0x10 is the RESULT buffer (third arg of CdControl)
+- a1 = *s1 is the PARAM (second arg)
+- a2 = not set (first arg, com)
+
+That would mean the command is in a2, which isn't set in this code. That seems unlikely.
+
+OR:
+- a0 = sp+0x10 is the PARAM (second arg)
+- a1 = *s1 is... hmm
+
+I think the most reasonable interpretation, given that:
+1. A 4-byte value is loaded from the source
+2. It's passed as a1
+3. The result (4 bytes) is read from sp+0x10 (passed as a0)
+4. The function returns 0 on failure, non-zero on success
+
+This is most likely `CdControl` where:
+- The 4-byte value from source is the command + parameters packed together
+- sp+0x10 is the result buffer
+
+But the standard CdControl takes com as a byte, not 4 bytes. Unless the 4 bytes are being used as a struct pointer...
+
+Actually, you know what, let me just look at this from a different angle. The source buffer is at 0x80056B78 and has 3 entries (s0=3). Each entry is 4 bytes. The destination is 0x8008A338 and gets 3 entries of 4 bytes each.
+
+This looks like it's querying the CD drive 3 times for some information and storing the results. The 4-byte values from the source could be:
+- CdlLOC structures (for SeekL/SeekP commands)
+- Or command codes with parameters
+
+Given that the function later sets 0x8008A332 to 0x7F (which is a common "no track" or "invalid" value in CD context), and calls other functions, this might be a CD initialization or track-finding function.
+
+Let me just write the pseudocode accurately and note my uncertainty about the exact SDK function identity.
+
+Now for the lwl/lwr/swl/swr question:
+- `lwl v0, 0x13(sp)`: v0 = (v0 & 0x00FFFFFF) | (mem[sp+0x13] << 24)
+- `lwr v0, 0x10(sp)`: v0 = (v0 & 0xFFFFFF00) | (mem[sp+0x10] | (mem[sp+0x11] << 8) | (mem[sp+0x12] << 16))
+- Together: v0 = mem[sp+0x10..sp+0x13] as a 32-bit little-endian value
+
+- `swl v0, 0x3(s2)`: mem[s2+3] = (v0 >> 24) & 0xFF
+- `swr v0, 0x0(s2)`: mem[s2+0..s2+2] = v0 & 0xFFFFFF
+- Together: store v0 as 32-bit little-endian at s2
+
+So it's just a 32-bit load from sp+0x10 and a 32-bit store to s2. The split into lwl/lwr/swl/swr is likely a compiler artifact or to handle potential unalignment (though both addresses are actually 4-byte aligned).
+
+Now let me write the full analysis.
+
+**Global variables touched:**
+1. 0x8008A338 (s2) - WRITTEN: 3 × 4 bytes of results from CD queries. Also referenced by FUN_80035760 and FUN_80035930.
+2. 0x80056B78 (s1) - READ: 3 × 4 bytes of source data (commands or parameters). No other references found.
+3. 0x8008A332 (v0-0x5cce from 0x8009) - WRITTEN: set to 0x7F. Referenced by multiple functions (read/write byte).
+
+**SDK functions:**
+- 0x80040DFC: First loop - waits for CD drive to be ready. Likely `CdSync()`.
+- 0x80040FCC: Second loop - sends a command/query to the CD drive. Likely `CdControl()`.
+
+Let me finalize my analysis and write the response.
+
+Actually, one more thought on the second SDK call. Let me look at the arguments more carefully:
+
+```
+80035680  lw      a1, 0x0(s1)      ; a1 = 4 bytes from source
+80035684  jal     0x80040fcc       ; call SDK function
+80035688  addiu   a0, sp, 0x10    ; a0 = sp+0x10 (set in delay slot)
+```
+
+The delay slot means a0 is set BEFORE the function executes. So the function sees:
+- a0 = sp + 0x10
+- a1 = *s1 (4 bytes)
+- a2 = whatever was in a2 before (not set in this function's code)
+
+For `CdControl(u_char com, u_char *param, u_char *result)`:
+If a0=com, then com would be a pointer value (0x800xxxxx), which makes no sense for a command byte.
+
+So either:
+1. This isn't CdControl
+2. The calling convention is different in this build
+3. I'm misidentifying the function
+
+Let me consider: what if it's `CdRead(u_char *buf, u_char *loc, u_int len)`?
+- a0 = buf = sp+0x10 ✓ (buffer to read into)
+- a1 = loc = *s1 (a CdlLOC value) ✓ (location to read from)
+- a2 = len = ? (not set, could be 0 or leftover)
+
+This makes more sense! The source buffer contains CdlLOC structures, and the function reads from the CD at those locations.
+
+But wait, CdRead typically reads a full sector (2048 or 2340 bytes), not just 4 bytes. And the result is only 4 bytes (sp+0x10 to sp+0x13).
+
+Hmm, unless len=1 and it's reading 1 byte? But then why pass 4 bytes of location?
+
+Actually, I think I'm overcomplicating this. Let me just describe what the code does and note my uncertainty about the exact SDK function.
+
+Let me also reconsider: what if 0x80040FCC is `CdControl` and the arguments are:
+- a0 = result (sp+0x10)
+- a1 = param/command (the 4-byte value)
+- a2 = 0 or unused
+
+In some SDK versions, the argument order might be (result, param, com) or the function might be a variant. Without being able to verify, I'll describe it as a CD control/query function.
+
+Actually, I just realized something. Let me re-read the PsyQ SDK reference:
+
+`int CdControl(u_char com, u_char *param, u_char *result)`
+
+In MIPS calling convention:
+- a0 = com (first arg)
+- a1 = param (second arg)  
+- a2 = result (third arg)
+
+But in the code:
+- a0 = sp+0x10 (a pointer)
+- a1 = *s1 (a 4-byte value)
+
+This really doesn't match CdControl's signature. So it's probably a different function.
+
+What about `CdSeek(u_char *loc)`? 
+- a0 = loc pointer
+
+But a0 = sp+0x10 and a1 = *s1... that doesn't match either.
+
+What about a function like `int CdGetInfo(u_char *result, u_char *param)`?
+- a0 = result = sp+0x10 ✓
+- a1 = param = *s1 ✓
+
+This would make sense! A function that queries the CD drive and returns info to a result buffer.
+
+Or maybe it's just a different variant of CdControl where the result is the first argument.
+
+I'll go with my best guess and mark it as such.
+
+Let me now write the final response.
+
+Wait, one more thing about the first SDK call. The loop is:
+```
+80035660  jal     0x80040dfc
+80035664  nop
+80035668  beqz    v0, 0x80035660
+```
+
+This calls the function with no arguments (a0, a1, a2 are whatever they were). It loops until the return value is non-zero. This is classic `CdSync()` behavior - returns 0 while the drive is transitioning, 1 when ready.
+
+OK, I'm confident enough now. Let me write the response.

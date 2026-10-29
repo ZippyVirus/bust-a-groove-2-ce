@@ -1,5 +1,10 @@
 # Porting Frida (Bust a Groove 1) into BAG2 USA CE
 
+Current select-art framing (2026-10-25): the latest supplied full image now uses
+an enlarged, top-aligned upper-body crop with display-pixel compensation.
+See notes/frida_framing_20261025/HANDOFF.md for source, conversion and runtime
+evidence. Earlier contain/bottom-aligned art notes describe superseded framing.
+
 Started 2026-10-16. Tags as in RESEARCH.md: **Confirmed**, **Likely**, **Unknown**. Sections 1-6 are static
 analysis (capstone; the Ghidra backend was down). Sections 7 and 8 are steps 1 and 2, built and tested in
 DuckStation.
@@ -673,3 +678,72 @@ CPU mirror uses the opposite costume. Her BAG1 alternate model texture is from
 `PLAYER3E/P_FRIEA3.DFS`; A/B denotes player side. See
 [FRIDA_ALT_COSTUME.md](FRIDA_ALT_COSTUME.md) for guarded Studio edits,
 source-asset comparison, controller-input tests and limitations.
+# Select art and campaign follow-up, 2026-10-25
+
+The user supplied a replacement Frida select-art PNG, now preserved at
+tools/assets/frida/select_art.png and converted through the established
+152x240 contain/bottom-aligned pipeline. The same session completed the prior
+campaign-map pointer repair: the independent icon-height pointer at
+80034868/6C now targets native 800569FF instead of retired 8002DA37. The complete
+record and runtime evidence are in notes/select_updates_20261025/HANDOFF.md.
+
+
+2026-10-25: native Heat mirror comparison now excludes port-host costumes via
+Main8002DB10 / Game Flow800963E4, independently of the select-side visual-group
+fix. Heat versus Frida on Heat's stage cold-booted as packed0040, preserving
+Frida's main costume. See notes/options_vs_debug_20261025/HANDOFF.md and the
+shared docs/PORTING_BAG1.md contract before adding another host-costume port.
+
+2026-10-26: shared stage framing now handles every native character scale and
+companion, rather than accepting only scale 85. Frida's enabled C camera was
+imported into its existing Studio program. See
+`notes/stage_scale_20261026/HANDOFF.md` for cause, candidate and runtime evidence.
+The same helper now scales native vertical offsets with the models, including
+McLoad/H-Kong and companions. Stage select ends Frida, Hamm, RANDOM; the stage
+ids stay 13/14 while their ring slots become 12/13.
+
+2026-10-26 music verification: Frida's US source is about3.2 dB below the native
+song median in RMS energy, within the native range. Hamm's JP source is about
+8.4 dB below. Both imported audio payloads match their sources exactly and
+both stages use the same live gain as Heat. No audio/volume changes applied;
+see `notes/song_volume_20261026/HANDOFF.md`.
+
+2026-10-26 attack camera: the native attacker pose was computed before the
+Frida stage callback, then overwritten by its BAG1 director. The enabled C
+wrapper now yields while native owner 8005E525 is nonzero, through the shared
+presentation predicate. Studio imported and saved the guarded code change;
+native target selection, easing, hold and matrix building remain in use.
+Runtime evidence and regression scope: `notes/attack_camera_20261026/HANDOFF.md`.
+
+2026-10-26 solo-camera floor correction: common BAG1 path15 reaches -2548Y
+before its dancer offset. Forced through the existing path setter, both
+Frida solos crossed below floor0 (minimum -1996). The shared pose output
+`bag1_camera_pose.h` now limits rendered eyeY to128 before native LookAt,
+keeping the raw spline, target, X/Z and roll intact. The guarded enabled-C
+import replaces FridaCamera_Angle in Studio. Both solo sides are covered by
+runtime evidence and all eight paths by executable candidate tests. Shared
+Hamm correction and limitations: `notes/solo_camera_20261026/HANDOFF.md`.
+
+2026-10-26 hybrid camera: score influence now stops at +/-6144 camera-only
+BAG1 units, before the final winning-character close-up tier. Both signs
+and all scheduled predecessor tests were updated through guarded Studio
+edits. BAG1 solos, lower-lead motion and easing remain; BAG2 still supplies
+attack/Fever/result cameras. Actual scores and stage hype are unchanged.
+Shared policy and runtime evidence: `notes/hybrid_camera_20261026/HANDOFF.md`.
+# 2026-10-26 result animation cleanup
+
+The shared policy in `tools/bag1_animation_policy.py` now fills every BAG2
+win/loss variant with Frida's own BAG1 clips. Previously only physical 94 and
+99 used her result clips; the other variants came from Kitty-N. Hamm applies
+the same policy and no longer uses Heat for BAG2-only reaction fallbacks.
+The existing role/alias code ABI and Studio baselines are preserved. Runtime
+evidence, build hashes and remaining limitations are recorded in
+`notes/port_cleanup_20261026/HANDOFF.md`.
+
+2026-10-28 shared campaign backup repair: preserve the autosave instruction
+overlapping the old backup at 8002EF8A. The final linker retargets both backup
+readers to a verified copy at 8004EF88 instead. This fixes invalid Route A
+opponents without removing Studio edits. Frida ordinary campaign loading,
+native Heat loading and conditional Hamm VS loading passed on the remapping
+candidate. See `notes/controller_remapping_20261028/HANDOFF.md`.
+

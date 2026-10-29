@@ -1,0 +1,700 @@
+Let me carefully analyze this MIPS disassembly from Bust a Groove 2 (PS1, SLUS_011.59).
+
+Let me trace through the function step by step.
+
+**Function prologue:**
+```
+80035760  addiu   sp, sp, -0x40       # Allocate 0x40 bytes of stack
+80035764  sw      s1, 0x24(sp)        # Save s1
+80035768  move    s1, a0              # s1 = arg0 (a0)
+8003576C  sw      s0, 0x20(sp)        # Save s0
+80035770  move    s0, a1              # s0 = arg1 (a1)
+80035774  slti    v0, s1, 0x20        # v0 = (s1 < 0x20) ? 1 : 0
+80035778  sw      ra, 0x3c(sp)        # Save ra
+8003577C  sw      s6, 0x38(sp)        # Save s6
+80035780  sw      s5, 0x34(sp)        # Save s5
+80035784  sw      s4, 0x30(sp)        # Save s4
+80035788  sw      s3, 0x2c(sp)        # Save s3
+8003578C  beqz    v0, 0x800357a8      # if s1 >= 0x20, jump to 0x800357a8
+80035790  sw      s2, 0x28(sp)        # (delay slot) save s2
+80035794  lui     v0, 0x8009          # v0 = 0x80090000
+80035798  lh      a0, -0x5cb0(v0)     # a0 = *(short*)0x8008A350
+8003579C  addiu   v1, zero, -1        # v1 = -1
+800357A0  beq     a0, v1, 0x800357b0  # if a0 == -1, jump to error path
+800357A4  move    s6, v0              # (delay slot) s6 = 0x80090000
+800357A8  j       0x800358a0          # jump to epilogue (early return)
+800357AC  addiu   v0, zero, -1        # (delay slot) v0 = -1 (return value)
+```
+
+Wait, let me re-read the branch logic:
+
+```
+80035774  slti    v0, s1, 0x20        # v0 = (s1 < 0x20)
+8003578C  beqz    v0, 0x800357a8      # if (s1 >= 0x20), skip the check
+```
+
+So if s1 < 0x20 (i.e., the value is less than 32), we enter the check block. If s1 >= 0x20, we jump to 0x800357a8 which jumps to epilogue with v0 = -1.
+
+Wait, let me re-read. `beqz v0, 0x800357a8` - if v0 == 0 (meaning s1 >= 0x20), jump to 0x800357a8.
+
+At 0x800357a8: `j 0x800358a0` (epilogue) with delay slot `addiu v0, zero, -1` (return -1).
+
+So if s1 >= 0x20, return -1.
+
+If s1 < 0x20, we continue to check:
+```
+80035794  lui     v0, 0x8009
+80035798  lh      a0, -0x5cb0(v0)     # a0 = *(short*)0x8008A350
+8003579C  addiu   v1, zero, -1        # v1 = -1
+800357A0  beq     a0, v1, 0x800357b0  # if *0x8008A350 == -1, go to error path
+800357A4  move    s6, v0              # s6 = 0x80090000
+800357A8  j       0x800358a0          # epilogue
+800357AC  addiu   v0, zero, -1        # return -1
+```
+
+Wait, if a0 != -1 (the short at 0x8008A350 is not -1), we fall through to 0x800357a8 which returns -1.
+
+If a0 == -1, we jump to 0x800357b0 (the main body).
+
+So the logic is:
+- If s1 >= 0x20: return -1
+- If s1 < 0x20 AND *(short*)0x8008A350 != -1: return -1
+- If s1 < 0x20 AND *(short*)0x8008A350 == -1: continue to main body
+
+Wait, that seems backwards. Let me re-read.
+
+Actually wait. Let me re-trace:
+
+```
+80035774  slti    v0, s1, 0x20        # v0 = 1 if s1 < 0x20, else 0
+8003578C  beqz    v0, 0x800357a8      # if v0 == 0 (s1 >= 0x20), jump to 0x800357a8
+```
+
+If we jump to 0x800357a8:
+```
+800357A8  j       0x800358a0          # jump to epilogue
+800357AC  addiu   v0, zero, -1        # delay slot: v0 = -1
+```
+So we return -1.
+
+If we don't jump (s1 < 0x20), we continue:
+```
+80035794  lui     v0, 0x8009
+80035798  lh      a0, -0x5cb0(v0)     # a0 = *(short*)0x8008A350
+8003579C  addiu   v1, zero, -1        # v1 = -1
+800357A0  beq     a0, v1, 0x800357b0  # if a0 == -1, jump to 0x800357b0 (main body)
+800357A4  move    s6, v0              # delay slot: s6 = 0x80090000
+```
+
+If a0 != -1 (fall through to 0x800357a8):
+```
+800357A8  j       0x800358a0          # epilogue
+800357AC  addiu   v0, zero, -1        # return -1
+```
+
+If a0 == -1 (jump to 0x800357b0): main body.
+
+So the guard conditions are:
+- s1 (arg0) must be < 0x20 (32)
+- *(short*)0x8008A350 must be == -1 (meaning some "not in use" or "empty" state)
+
+If either condition fails, return -1.
+
+Now let me trace the main body starting at 0x800357b0:
+
+```
+800357B0  addiu   a0, zero, 0xb       # a0 = 0xB (command code)
+800357B4  move    a1, zero            # a1 = 0
+800357B8  jal     0x80043f5c          # call SDK func 1 (0xB, 0, ...)
+800357BC  move    a2, zero            # delay slot: a2 = 0
+800357C0  addiu   a0, zero, 0xd       # a0 = 0xD
+800357C4  addiu   a1, sp, 0x10        # a1 = &stack[0x10]
+800357C8  move    a2, zero            # a2 = 0
+800357CC  addiu   v0, zero, 1         # v0 = 1
+800357D0  andi    v1, s1, 7           # v1 = s1 & 7
+800357D4  sb      v0, 0x10(sp)        # *(byte*)&stack[0x10] = 1
+800357D8  lui     v0, 0x8009          # v0 = 0x80090000
+800357DC  sb      v1, 0x11(sp)        # *(byte*)&stack[0x11] = s1 & 7
+800357E0  jal     0x800441cc          # call SDK func 2 (0xD, &stack[0x10], 0)
+800357E4  sb      v1, -0x5ca3(v0)     # *(byte*)0x8008A35D = s1 & 7
+800357E8  addiu   a0, zero, 0xe       # a0 = 0xE
+800357EC  addiu   a1, sp, 0x18        # a1 = &stack[0x18]
+800357F0  move    a2, zero            # a2 = 0
+800357F4  addiu   v0, zero, 0xc8      # v0 = 0xC8
+800357F8  jal     0x800441cc          # call SDK func 2 (0xE, &stack[0x18], 0)
+800357FC  sb      v0, 0x18(sp)        # *(byte*)&stack[0x18] = 0xC8
+```
+
+Wait, I need to be careful about the delay slot. The `jal` at 0x800357F8 has delay slot at 0x800357FC. So the instruction at 0x800357FC executes BEFORE the jump takes effect. But wait, `jal` is a jump, not a branch. The delay slot for `jal` is the next instruction.
+
+Actually, in MIPS, `jal` does have a delay slot. The instruction after `jal` executes before the jump. So:
+
+```
+800357F8  jal     0x800441cc          # call SDK func 2
+800357FC  sb      v0, 0x18(sp)        # delay slot: store v0 (0xC8) to stack[0x18]
+```
+
+Hmm, but that's weird. The store happens in the delay slot, so it executes BEFORE the function call. That means it's setting up the parameter (a1 = &stack[0x18]) with the value 0xC8 before the call. That makes sense - it's initializing the buffer that the SDK function will read from.
+
+Wait, actually let me reconsider. In MIPS, the delay slot instruction executes AFTER the jal is issued but BEFORE the target is reached. So the order is:
+1. jal 0x800441cc (sets ra, pc+4)
+2. sb v0, 0x18(sp) (delay slot - executes next)
+3. Jump to 0x800441cc
+
+So the store to stack[0x18] happens before the function call executes. This is setting up the parameter buffer.
+
+Actually wait, I need to reconsider. The `a1` was set to `sp+0x18` before the jal. The delay slot stores 0xC8 to that same location. So the SDK function at 0x800441cc receives a1 pointing to a byte that contains 0xC8.
+
+Let me continue:
+
+```
+80035800  andi    s3, s0, 1           # s3 = s0 & 1 (bit 0 of arg1)
+80035804  lui     s5, 0x8009          # s5 = 0x80090000
+80035808  lui     s4, 0x8009          # s4 = 0x80090000
+8003580C  addiu   s2, s4, -0x5cc8     # s2 = 0x8008A338
+```
+
+Now the loop:
+```
+80035810  bgez    s1, 0x8003581c      # if s1 >= 0, jump to 0x8003581c
+80035814  move    v0, s1              # delay slot: v0 = s1
+80035818  addiu   v0, s1, 7           # v0 = s1 + 7
+8003581C  addiu   a0, zero, 0x1b      # a0 = 0x1B
+80035820  sra     v0, v0, 3           # v0 = (s1 < 0) ? (s1+7)/8 : s1/8  (arithmetic shift)
+80035824  sll     s0, v0, 2           # s0 = v0 * 4
+80035828  addu    a1, s0, s2          # a1 = 0x8008A338 + s0
+8003582C  jal     0x800441cc          # call SDK func 2 (0x1B, a1, 0)
+80035830  move    a2, zero            # delay slot: a2 = 0
+80035834  beqz    v0, 0x80035810      # if v0 (return from SDK) == 0, loop back
+80035838  addiu   a0, zero, 0xc       # delay slot: a0 = 0xC
+```
+
+Wait, this is a loop! Let me re-read.
+
+The loop at 0x80035810:
+- Calculate index: if s1 >= 0, index = s1/8; if s1 < 0, index = (s1+7)/8 (arithmetic right shift by 3)
+- index = s1 >> 3 (arithmetic shift, so it's floor division by 8 for positive, ceiling division by 8 for negative)
+- Actually, `sra v0, v0, 3` is arithmetic right shift by 3. For positive s1, this is s1/8. For negative s1, it's (s1+7)/8 rounded... 
+
+Actually, let me think about this more carefully. The `bgez s1, 0x8003581c` checks if s1 >= 0. If so, skip the addiu and go to sra. If s1 < 0, add 7 first, then sra.
+
+So:
+- If s1 >= 0: v0 = s1, then sra v0, v0, 3 → v0 = s1 >> 3 (arithmetic, same as s1/8 for non-negative)
+- If s1 < 0: v0 = s1 + 7, then sra v0, v0, 3 → v0 = (s1+7) >> 3
+
+This is computing the "word index" - the index into an array of 32-bit words, where each word covers 8 bits/entries. For positive values, it's just s1/8. For negative values (which shouldn't happen given the earlier check that s1 < 0x20), it would be (s1+7)/8.
+
+But wait, we already checked s1 < 0x20 (32) at the top. And s1 is the first argument. So s1 is in range [0, 0x1F] (0 to 31) at this point (since if s1 >= 0x20, we returned -1).
+
+Actually, s1 could be 0 to 31. The bgez check is for negative values, but since we already know s1 < 0x20, and s1 is likely unsigned... hmm, but MIPS doesn't have unsigned. Let me just note that the guard ensures 0 <= s1 < 32.
+
+Wait, actually s1 could be any value less than 0x20 in signed comparison. slti compares signed. So s1 could be negative! If s1 is negative, slti s1, 0x20 would be true (negative < 32). So the guard passes for negative values too.
+
+Then the bgez check handles the negative case. But in practice, for a game, s1 is probably a slot/channel index (0-31).
+
+Let me continue with the loop:
+
+```
+8003581C  addiu   a0, zero, 0x1b      # a0 = 0x1B (command)
+80035820  sra     v0, v0, 3           # v0 = index (s1 >> 3)
+80035824  sll     s0, v0, 2           # s0 = index * 4 (byte offset)
+80035828  addu    a1, s0, s2          # a1 = 0x8008A338 + index*4
+8003582C  jal     0x800441cc          # SDK func 2 (0x1B, &array[index], 0)
+80035830  move    a2, zero            # delay slot: a2 = 0
+80035834  beqz    v0, 0x80035810      # if return == 0, loop
+80035838  addiu   a0, zero, 0xc       # delay slot: a0 = 0xC
+```
+
+Wait, the loop condition is `beqz v0` - if the SDK function returns 0, loop back. But the SDK function's return value is in v0. And we're checking if it's 0. So the loop continues while the SDK function returns 0 (failure?) and exits when it returns non-zero (success?).
+
+Hmm, but actually looking more carefully, the loop seems odd. It calls the same function with the same parameters repeatedly until it returns non-zero. That's a retry loop.
+
+Wait, but v0 is also used as the index calculation. Let me re-read...
+
+Actually, I think I'm misreading the loop. Let me look again:
+
+```
+80035810  bgez    s1, 0x8003581c      # if s1 >= 0, skip to 0x8003581c
+80035814  move    v0, s1              # delay slot
+80035818  addiu   v0, s1, 7           # v0 = s1 + 7
+8003581C  addiu   a0, zero, 0x1b      # a0 = 0x1B
+80035820  sra     v0, v0, 3           # v0 = v0 >> 3 (arithmetic)
+80035824  sll     s0, v0, 2           # s0 = v0 * 4
+80035828  addu    a1, s0, s2          # a1 = 0x8008A338 + s0
+8003582C  jal     0x800441cc          # call SDK(0x1B, a1, 0)
+80035830  move    a2, zero            # delay slot: a2 = 0
+80035834  beqz    v0, 0x80035810      # if v0 == 0, loop back to 0x80035810
+80035838  addiu   a0, zero, 0xc       # delay slot: a0 = 0xC
+```
+
+Yes, this is a retry loop. It keeps calling SDK(0x1B, &array[index], 0) until it returns non-zero. The `beqz v0` checks the return value of the SDK call.
+
+But wait - this is problematic because v0 is being reused. In the loop:
+1. v0 is set to s1 (or s1+7)
+2. v0 is sra'd by 3
+3. v0 is used to compute s0
+4. Then SDK is called, which overwrites v0 with return value
+5. beqz checks v0 (the SDK return)
+
+So the loop is: compute index, call SDK, if SDK returns 0, recompute index and call again. It's a retry/poll loop.
+
+Actually, I think this might be a "wait for resource" loop. Command 0x1B might be "allocate" or "reserve" a slot, and it retries until the slot is available.
+
+After the loop exits (SDK returned non-zero):
+```
+80035838  addiu   a0, zero, 0xc       # a0 = 0xC (from delay slot of beqz)
+8003583C  move    a1, zero            # a1 = 0
+80035840  jal     0x80043f5c          # call SDK func 1 (0xC, 0, 0)
+80035844  move    a2, zero            # delay slot: a2 = 0
+```
+
+Then:
+```
+80035848  lui     v0, 0x8009          # v0 = 0x80090000
+8003584C  addiu   a2, s4, -0x5cc8     # a2 = 0x8008A338 (from s4)
+80035850  sh      s1, -0x5cb0(s6)     # *(short*)0x8008A350 = s1 (store the slot index)
+80035854  sh      s3, -0x5cb8(v0)     # *(short*)0x8008A348 = s3 (bit 0 of arg1)
+80035858  move    v0, s0              # v0 = s0 (index * 4)
+8003585C  addu    a1, a2, v0          # a1 = 0x8008A338 + s0
+80035860  move    v0, a1              # v0 = a1 (pointer to array element)
+80035864  lbu     v1, 1(v0)           # v1 = array[index].byte1
+80035868  lbu     a0, 2(a1)           # a0 = array[index].byte2
+8003586C  sll     v1, v1, 8           # v1 = byte1 << 8
+80035870  addu    a1, a0, v1          # a1 = byte2 + (byte1 << 8) = 16-bit value
+80035874  sw      a1, -0x5ca8(s5)     # *(int*)0x8008A358 = a1
+80035878  addu    v0, s0, a2          # v0 = s0 + 0x8008A338 = pointer to array element
+8003587C  lbu     a0, (v0)            # a0 = array[index].byte0
+80035880  move    v0, zero            # v0 = 0
+80035884  lui     v1, 0x8009          # v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)   # *(int*)0x8008A354 = 0
+8003588C  lui     v1, 0x8009          # v1 = 0x80090000
+80035890  sll     a0, a0, 0x10        # a0 = byte0 << 16
+80035894  addu    a0, a1, a0          # a0 = (byte2 + byte1<<8) + byte0<<16 = 24-bit value
+80035898  sw      a0, -0x5ca8(s5)     # *(int*)0x8008A358 = a0 (overwrite with 24-bit value)
+8003589C  sw      a0, -0x5cb4(v1)     # *(int*)0x8008A34C = a0
+```
+
+So the function:
+1. Reads a 32-bit word from array at 0x8008A338 + index*4
+2. Extracts bytes: byte0, byte1, byte2
+3. Computes a 24-bit value: byte0<<16 | byte1<<8 | byte2
+4. Stores it to 0x8008A358 and 0x8008A34C
+5. Also stores 0 to 0x8008A354
+6. Stores s1 (slot index) to 0x8008A350
+7. Stores s3 (bit 0 of arg1) to 0x8008A348
+
+Then epilogue:
+```
+800358A0  lw      ra, 0x3c(sp)
+800358A4  lw      s6, 0x38(sp)
+800358A8  lw      s5, 0x34(sp)
+800358AC  lw      s4, 0x30(sp)
+800358B0  lw      s3, 0x2c(sp)
+800358B4  lw      s2, 0x28(sp)
+800358B8  lw      s1, 0x24(sp)
+800358BC  lw      s0, 0x20(sp)
+800358C0  jr      ra
+800358C4  addiu   sp, sp, 0x40        # delay slot: restore sp
+```
+
+The return value: In the early return paths, v0 = -1. In the main path, v0 is last set at 0x80035858 (`move v0, s0`) and then at 0x80035860 (`move v0, a1`). Wait, let me trace v0 more carefully in the main path.
+
+After the loop:
+- 0x80035838: a0 = 0xC (delay slot)
+- 0x80035840: jal 0x80043f5c → v0 = return value of SDK call
+- 0x80035848: lui v0, 0x8009 → v0 = 0x80090000
+- 0x80035850: sh s1, ... (doesn't affect v0)
+- 0x80035854: sh s3, ... (doesn't affect v0)
+- 0x80035858: move v0, s0 → v0 = s0 (which is index*4)
+- 0x80035860: move v0, a1 → v0 = a1 = 0x8008A338 + index*4
+- ...
+- 0x80035880: move v0, zero → v0 = 0
+- ...
+- 0x80035888: sw zero, ... (doesn't affect v0)
+- ...
+
+So the final v0 (return value) is 0 (set at 0x80035880).
+
+Wait, but that doesn't seem right for a "success" return. Let me re-check.
+
+Actually, looking at it again:
+- 0x80035880: `move v0, zero` → v0 = 0
+
+And nothing after that modifies v0 before the epilogue. So the function returns 0 on success.
+
+Hmm, but that's a bit unusual. Let me double-check by looking at what's between 0x80035880 and 0x800358A0:
+
+```
+80035880  move    v0, zero            # v0 = 0
+80035884  lui     v1, 0x8009          # v1 = 0x80090000
+80035888  sw      zero, -0x5cac(v1)   # *(int*)0x8008A354 = 0
+8003588C  lui     v1, 0x8009          # v1 = 0x80090000
+80035890  sll     a0, a0, 0x10        # a0 = byte0 << 16
+80035894  addu    a0, a1, a0          # a0 = 24-bit value
+80035898  sw      a0, -0x5ca8(s5)     # *(int*)0x8008A358 = a0
+8003589C  sw      a0, -0x5cb4(v1)     # *(int*)0x8008A34C = a0
+800358A0  lw      ra, 0x3c(sp)        # epilogue
+```
+
+Yes, v0 = 0 is the final return value on success.
+
+Now let me identify the SDK functions:
+
+**0x80043F5C** - Called with:
+- (0xB, 0, 0) - initialization/cleanup
+- (0xC, 0, 0) - another command
+
+**0x800441CC** - Called with:
+- (0xD, &stack[0x10], 0) - with buffer {1, s1&7}
+- (0xE, &stack[0x18], 0) - with buffer {0xC8}
+- (0x1B, &array[index], 0) - retry loop
+
+These are likely Sony PsyQ SDK SPU (Sound Processing Unit) functions. In the PS1 SDK:
+- `SifExecCmdR` or similar SPU command functions
+- The commands 0xB, 0xC, 0xD, 0xE, 0x1B are SPU commands
+
+Actually, looking at PS1 SPU commands:
+- 0x0B: SPU command - could be "reset" or "clear"
+- 0x0C: SPU command - could be "release" or "free"
+- 0x0D: SPU command - set parameter
+- 0x0E: SPU command - set parameter
+- 0x1B: SPU command - allocate/reserve voice
+
+Wait, let me think about this differently. In the PS1 SDK, the SPU (Sound Processing Unit) is controlled via commands. The common SDK functions are:
+
+- `SifInitCmd` / `SifExecCmd` - for SPU commands
+- Or it could be `SpuInitCmd` / `SpuExecCmd`
+
+Actually, in the PS1 SDK:
+- `SifExecCmd` (or `SifExecCmdR`) executes SPU commands
+- The SPU has commands for voice allocation, parameter setting, etc.
+
+Looking at the PS1 SPU command set:
+- Command 0x0B: Could be "clear all voices" or "reset"
+- Command 0x0C: Could be "release voice" or "free"
+- Command 0x0D: "Set voice parameter" (like volume, ADSR)
+- Command 0x0E: "Set voice parameter" (like frequency)
+- Command 0x1B: "Allocate voice" or "Get voice"
+
+Actually, I recall that in the PS1 SPU:
+- The SPU has 24 voices
+- Voice allocation involves getting a voice slot
+- Parameters include volume, frequency, ADSR, etc.
+
+Let me reconsider. The function:
+1. Checks if slot s1 (0-31) is valid and not already in use
+2. Calls SDK(0xB, 0, 0) - likely "reset" or "clear"
+3. Calls SDK(0xD, &{1, s1&7}, 0) - sets some parameter (maybe voice number = s1&7, and 1 = enable?)
+4. Calls SDK(0xE, &{0xC8}, 0) - sets a parameter to 0xC8 (200 in decimal)
+5. Loop: calls SDK(0x1B, &array[index], 0) until success - allocate/reserve
+6. Calls SDK(0xC, 0, 0) - release/free (but this seems contradictory with the allocation...)
+7. Stores results to globals
+
+Hmm, wait. Let me reconsider the SDK function at 0x80043F5C vs 0x800441CC.
+
+Actually, in the PS1 SDK:
+- `SifExecCmd` takes (cmd, param_ptr, size) - executes a command
+- `SifInitCmd` takes (cmd, param_ptr, size) - initializes a command
+
+Or it could be:
+- 0x80043F5C = `SifExecCmdR` (execute command, return result)
+- 0x800441CC = `SifExecCmd` (execute command)
+
+Or maybe:
+- 0x80043F5C = some "control" function (reset, release)
+- 0x800441CC = some "set parameter" function
+
+Given the context of Bust a Groove 2 (a rhythm game), this is almost certainly SPU (Sound) related. The function appears to be allocating/configuring a sound voice/channel.
+
+Let me reconsider the commands:
+- 0xB: "Reset" or "Clear" the SPU/voice system
+- 0xC: "Release" or "Free" a voice
+- 0xD: "Set voice parameters" (the buffer contains {1, s1&7} - maybe voice_id and something)
+- 0xE: "Set parameter" (0xC8 = 200, could be a default volume or frequency)
+- 0x1B: "Allocate" or "Reserve" a voice slot
+
+The value 0xC8 (200 decimal) could be:
+- A default volume level
+- A frequency value
+- A timer value
+- In PS1 SPU context, it could be a default parameter
+
+Actually, thinking about it more carefully in the context of PS1 SPU:
+- The SPU has 24 voices (0-23)
+- Each voice has parameters: volume, frequency, ADSR, etc.
+- Voice allocation: you request a voice, and the SPU assigns one
+
+The `s1 & 7` (low 3 bits) would give a value 0-7, which could be a sub-voice or channel within a group.
+
+The array at 0x8008A338 with 32-bit entries, indexed by s1>>3 (0-3 for s1 0-31), suggests 4 groups of 8 voices each.
+
+Let me now think about what the globals mean:
+
+- 0x8008A338: Array of 32-bit values (4 entries for 4 groups of 8 voices) - voice allocation table
+- 0x8008A348: Short - stores bit 0 of arg1 (some flag)
+- 0x8008A34C: Int - stores the 24-bit value from the voice table
+- 0x8008A350: Short - stores the slot index s1 (the "current" slot)
+- 0x8008A354: Int - set to 0 (some counter or status)
+- 0x8008A358: Int - stores the 24-bit value (voice handle/ID)
+- 0x8008A35D: Byte - stores s1 & 7 (sub-channel within group)
+
+Now let me write the pseudocode:
+
+```c
+// Returns 0 on success, -1 on failure
+int AllocateVoiceSlot(int slot_index, int flags) {
+    // Guard: slot must be in range [0, 31]
+    if (slot_index >= 0x20) return -1;
+    
+    // Guard: the "current slot" global must be -1 (no slot currently allocated)
+    if (g_currentSlot != -1) return -1;
+    
+    // Reset/clear the SPU subsystem
+    SPU_Control(0xB, 0, 0);
+    
+    // Set voice parameters: {1, slot_index & 7}
+    uint8_t paramD[2] = { 1, slot_index & 7 };
+    SPU_SetParam(0xD, paramD, 0);
+    g_subChannel = slot_index & 7;  // 0x8008A35D
+    
+    // Set parameter to 0xC8
+    uint8_t paramE = 0xC8;
+    SPU_SetParam(0xE, &paramE, 0);
+    
+    // Allocate voice (retry until success)
+    int group_index = (slot_index < 0) ? (slot_index + 7) / 8 : slot_index / 8;
+    // Simplified: group_index = slot_index >> 3 (arithmetic)
+    int group_index = slot_index >> 3;
+    
+    while (SPU_Allocate(0x1B, &g_voiceTable[group_index], 0) == 0)
+        ; // retry
+    
+    // Release (or finalize) the allocation
+    SPU_Control(0xC, 0, 0);
+    
+    // Store results
+    g_currentSlot = slot_index;           // 0x8008A350
+    g_flagBit0 = flags & 1;              // 0x8008A348
+    
+    // Read 24-bit value from voice table
+    uint32_t voice_data = g_voiceTable[group_index];
+    uint8_t byte0 = voice_data & 0xFF;
+    uint8_t byte1 = (voice_data >> 8) & 0xFF;
+    uint8_t byte2 = (voice_data >> 16) & 0xFF;
+    uint32_t value24 = (byte0 << 16) | (byte1 << 8) | byte2;
+    
+    g_voiceHandle = value24;             // 0x8008A358
+    g_voiceID = value24;                 // 0x8008A34C
+    g_status = 0;                        // 0x8008A354
+    
+    return 0;
+}
+```
+
+Wait, I need to re-examine the byte extraction. Let me look at the code again:
+
+```
+8003585C  addu    a1, a2, v0          # a1 = 0x8008A338 + s0 (pointer to 32-bit entry)
+80035860  move    v0, a1              # v0 = pointer
+80035864  lbu     v1, 1(v0)           # v1 = byte at offset 1 (byte1)
+80035868  lbu     a0, 2(a1)           # a0 = byte at offset 2 (byte2)
+8003586C  sll     v1, v1, 8           # v1 = byte1 << 8
+80035870  addu    a1, a0, v1          # a1 = byte2 + (byte1 << 8)
+80035874  sw      a1, -0x5ca8(s5)     # 0x8008A358 = byte2 + byte1<<8 (16-bit)
+80035878  addu    v0, s0, a2          # v0 = 0x8008A338 + s0 (pointer again)
+8003587C  lbu     a0, (v0)            # a0 = byte at offset 0 (byte0)
+80035880  move    v0, zero            # v0 = 0 (return value)
+80035888  sw      zero, -0x5cac(v1)   # 0x8008A354 = 0
+80035890  sll     a0, a0, 0x10        # a0 = byte0 << 16
+80035894  addu    a0, a1, a0          # a0 = (byte2 + byte1<<8) + byte0<<16
+80035898  sw      a0, -0x5ca8(s5)     # 0x8008A358 = 24-bit value (overwrite)
+8003589C  sw      a0, -0x5cb4(v1)     # 0x8008A34C = 24-bit value
+```
+
+So the 24-bit value is: byte0<<16 | byte1<<8 | byte2
+
+This is a byte-swap of the lower 24 bits of a 32-bit little-endian word. In little-endian:
+- byte0 is the LSB
+- byte1 is next
+- byte2 is next
+- byte3 is MSB
+
+So the original 32-bit value in memory is: byte0 | byte1<<8 | byte2<<16 | byte3<<24
+
+The code extracts: byte0<<16 | byte1<<8 | byte2 = the middle 3 bytes, but rearranged.
+
+Actually wait: the code computes `byte0<<16 | byte1<<8 | byte2`. This is taking the first 3 bytes (byte0, byte1, byte2) and rearranging them as a 24-bit big-endian value from the little-endian storage. Or it could be a specific encoding.
+
+Actually, I think this might be extracting a 24-bit "voice handle" or "address" from the SPU's voice table. The SPU voice table entries might store the voice data in a specific format.
+
+Let me now think about the SDK functions more carefully.
+
+In the PS1 SDK, the SPU (Sound Processing Unit) is accessed through:
+- `SifExecCmd` / `SifExecCmdR` - Execute SPU commands
+- The SPU has a command interface
+
+Looking at PS1 SPU documentation:
+- The SPU has commands numbered 0x00-0x3F
+- Common commands:
+  - 0x00: No operation
+  - 0x01-0x0F: Voice-related
+  - 0x10-0x1F: More voice-related
+  - 0x20-0x2F: System commands
+
+Actually, I'm not 100% sure of the exact PS1 SPU command set. Let me think about what makes sense in context:
+
+- 0xB (11): Could be "Clear/Reset" - called with no parameters
+- 0xC (12): Could be "Release/Free" - called with no parameters
+- 0xD (13): "Set parameter" - called with a 2-byte buffer
+- 0xE (14): "Set parameter" - called with a 1-byte buffer
+- 0x1B (27): "Allocate/Reserve" - called with pointer to table entry, in a retry loop
+
+The value 0xC8 (200): In SPU context, this could be:
+- A default volume (out of 255)
+- A default frequency
+- A timer/period value
+- A key-on velocity
+
+For a rhythm game like Bust a Groove 2, the SPU would be used for playing back audio samples (drums, bass, etc.). Voice allocation would be for assigning a voice to play a specific sound.
+
+Let me also consider that 0x80043F5C and 0x800441CC might be:
+- 0x80043F5C: `SifExecCmdR` (or similar) - for control commands (reset, release)
+- 0x800441CC: `SifExecCmd` (or similar) - for parameter/allocation commands
+
+Or they could both be the same function with different command codes. But since they're at different addresses, they're likely different functions.
+
+Actually, in the PS1 SDK, I recall:
+- `SifInitCmd` - Initialize a command
+- `SifExecCmd` - Execute a command
+- `SifExecCmdR` - Execute a command with return value
+
+The difference between the two functions might be:
+- 0x80043F5C: Executes a command and returns a status (used for control commands 0xB, 0xC)
+- 0x800441CC: Executes a command with parameters (used for parameter setting 0xD, 0xE and allocation 0x1B)
+
+Now for the specific commands, let me think about what's standard in PS1 SPU:
+
+Actually, I recall now. In the PS1 SPU:
+- The SPU has 24 voices
+- Voice allocation is done through the SPU command interface
+- Commands include:
+  - Voice key on/off
+  - Voice parameter setting (volume, frequency, ADSR)
+  - Voice allocation/deallocation
+
+The command codes I'll guess:
+- 0xB: "Reset SPU" or "Clear all voices" (Guess)
+- 0xC: "Release voice" or "Key off" (Guess)
+- 0xD: "Set voice parameters" - the buffer {1, s1&7} might be {voice_enable, voice_number} (Guess)
+- 0xE: "Set parameter" - 0xC8 might be a default volume or frequency (Guess)
+- 0x1B: "Allocate voice" - the retry loop suggests waiting for a voice to become available (Guess)
+
+The value 0xC8 (200 decimal):
+- Could be a default volume level (out of 255) (Guess)
+- Could be a frequency/divider value (Guess)
+- In the context of a rhythm game, likely a volume or gain setting (Guess)
+
+Now for task 5, the instructions at 0x80035810-0x80035820:
+
+```
+80035810  bgez    s1, 0x8003581c      # if s1 >= 0, skip
+80035814  move    v0, s1              # delay slot: v0 = s1
+80035818  addiu   v0, s1, 7           # v0 = s1 + 7
+8003581C  addiu   a0, zero, 0x1b      # a0 = 0x1B
+80035820  sra     v0, v0, 3           # v0 = v0 >> 3 (arithmetic)
+```
+
+This is the classic compiler pattern for computing `s1 / 8` (or `s1 >> 3`) that works correctly for both positive and negative values. 
+
+For a simple right shift of a positive number, `sra v0, s1, 3` would work. But for negative numbers, arithmetic right shift gives the floor, while we want... actually, for integer division, we want truncation toward zero.
+
+Wait, actually in C, `s1 / 8` for negative s1 truncates toward zero (in C99+). But `sra` (arithmetic shift) gives floor division. So:
+- s1 = -1: sra gives -1, but -1/8 = 0 in C (truncation)
+- s1 = -8: sra gives -1, and -8/8 = -1 in C
+
+So the pattern `if (s1 < 0) s1 += 7; s1 >>= 3;` implements truncation toward zero for division by 8.
+
+But wait, in this context, s1 is already guaranteed to be in [0, 31] by the earlier check (s1 < 0x20). So the negative case shouldn't actually occur. The compiler still emits the full division pattern because it's optimizing `s1 / 8` generically.
+
+Actually, I realize the compiler might not know that s1 is non-negative at this point. The `slti` check at the top ensures s1 < 0x20, but s1 could theoretically be negative (e.g., -5 < 32 is true). So the compiler correctly handles the negative case.
+
+The pattern is:
+```
+bgez s1, .Lskip    # if s1 >= 0, skip adjustment
+move v0, s1        # delay slot
+addiu v0, s1, 7    # v0 = s1 + 7 (adjust for negative)
+.Lskip:
+sra v0, v0, 3      # v0 = v0 / 8 (arithmetic shift)
+```
+
+This computes `s1 / 8` with truncation toward zero, which is what C integer division does.
+
+Now let me also note the input limitations:
+1. s1 (arg0) must be < 0x20 (32) - from the slti check
+2. g_currentSlot (0x8008A350) must be -1 - from the lh/beq check
+3. The retry loop at 0x1B could theoretically loop forever if the SPU never allocates
+4. s1 is used as a slot/channel index, so it's limited to 0-31
+
+Let me also note that the function doesn't save/restore all caller-saved registers properly... actually, it does save s0-s6 and ra, which are the callee-saved registers. The caller-saved registers (a0-a3, v0-v1, t0-t9) don't need to be saved.
+
+Wait, I should double-check: the function uses s0, s1, s2, s3, s4, s5, s6 and ra. All are saved and restored. Good.
+
+Let me now write up the complete answer.
+
+Actually, let me reconsider the SDK function identification. In the PS1 SDK:
+
+The SPU (Sound Processing Unit) is the audio chip. It has:
+- 24 voices
+- Each voice can play a sample
+- Voices are allocated and configured via commands
+
+The two functions at 0x80043F5C and 0x800441CC are likely:
+- One is `SifExecCmd` (or `SpuExecCmd`) - for executing SPU commands
+- The other might be a variant or a different SPU function
+
+Actually, in many PS1 SDK versions:
+- `SifExecCmd(cmd, param, size)` - Execute SPU command
+- `SifInitCmd(cmd, param, size)` - Initialize SPU command
+
+Or:
+- `SpuInitCmd` / `SpuExecCmd`
+
+The fact that one takes (cmd, 0, 0) and the other takes (cmd, param_ptr, 0) suggests:
+- 0x80043F5C: Command with no parameters (control commands)
+- 0x800441CC: Command with parameters (data commands)
+
+But they could also be the same function with different calling conventions, or one could be a "blocking" version and the other "non-blocking."
+
+Given the retry loop on 0x800441CC, it's likely a non-blocking allocation that returns 0 if the voice isn't available yet.
+
+Let me finalize my analysis and write the response.
+
+One more thing - let me reconsider the `0xC8` value. In the PS1 SPU:
+- Volume is typically 0-255
+- 0xC8 = 200, which is a high volume (about 78%)
+- This could be a default volume for newly allocated voices
+
+Or in the context of the SPU's frequency/key system:
+- The SPU uses a frequency divider
+- 0xC8 could be a default frequency value
+
+I'll go with "default volume/gain" as my best guess.
+
+Let me also reconsider the overall function purpose. Given:
+- It's from a rhythm game (Bust a Groove 2)
+- It allocates a "slot" (0-31)
+- It configures SPU voice parameters
+- It reads back a 24-bit value from the voice table
+- It stores the slot index, a flag, and the voice handle
+
+This looks like a **voice/channel allocation function** for the SPU. It:
+1. Validates the requested slot
+2. Resets the SPU
+3. Configures the voice parameters
+4. Allocates the voice (with retry)
+5. Reads back the voice handle/ID
+6. Stores all the state for later use (playback, release)
+
+The 24-bit value read back is likely a "voice handle" or "voice ID" that the SPU assigns to the allocated voice.
+
+OK, I think I have enough to write a comprehensive answer. Let me structure it.

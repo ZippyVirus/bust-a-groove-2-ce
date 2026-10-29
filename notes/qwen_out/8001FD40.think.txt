@@ -1,0 +1,587 @@
+Let me carefully analyze this MIPS function at 0x8001FD40.
+
+First, let me trace through the code step by step.
+
+**Arguments:**
+- a0 = pointer to some structure/array (byte at offset 0 is read, then a0 is incremented)
+- a1 = some index (masked to 0xFF, so a byte)
+
+**Registers initialized:**
+- a3 = 0 (accumulator/result)
+- a2 = byte at a0[0] (read via lbu)
+- a1 = a1 & 0xFF (masked to 8 bits)
+
+**Table lookup:**
+- v1 = 0x80060000 - 0x858 = 0x8005F7A8 (confirmed from the resolved address)
+- v0 = (a1 & 0xFF) << 2
+- v0 = v0 + v1 = 0x8005F7A8 + (a1 << 2)
+- t0 = *(int*)(0x8005F7A8 + (a1 << 2)) — load a 32-bit pointer from the table
+
+So the table at 0x8005F7A8 is an array of 32-bit pointers, indexed by a1 (0-255). Each entry is 4 bytes.
+
+**Main loop:**
+The loop reads bytes from the array pointed to by a0. Each byte is a "character" or "code".
+
+Let me trace the loop:
+
+1. `lbu a2, 0x0(a0)` — read current byte (this is in the branch delay slot of `bnez a2, 0x8001fd84` at the end, or initially set at the top)
+2. `beqz a2, 0x8001fe1c` — if byte is 0, exit loop
+3. `addiu a0, a0, 0x1` — advance pointer (delay slot of beqz)
+4. Then the processing of a2 follows.
+
+Wait, let me re-read the flow more carefully.
+
+Actually, let me re-trace:
+
+```
+8001FD40  move    a3, zero          ; a3 = 0
+8001FD44  lbu     a2, 0x0(a0)      ; a2 = *a0 (first byte)
+8001FD48  andi    a1, a1, 0xff     ; a1 &= 0xFF
+8001FD4C  lui     v1, 0x8006       ; v1 = 0x80060000
+8001FD50  addiu   v1, v1, -0x858  ; v1 = 0x8005F7A8
+8001FD54  sll     v0, a1, 2        ; v0 = a1 * 4
+8001FD58  addu    v0, v0, v1       ; v0 = 0x8005F7A8 + a1*4
+8001FD5C  lw      t0, 0x0(v0)      ; t0 = table[a1] (32-bit pointer)
+8001FD60  beqz    a2, 0x8001fe1c   ; if a2 == 0, exit
+8001FD64  addiu   a0, a0, 0x1      ; a0++ (delay slot)
+8001FD68  addiu   t7, zero, 0xff   ; t7 = 0xFF
+8001FD6C  addiu   t6, zero, 0x5e   ; t6 = 0x5E
+8001FD70  addiu   t5, zero, 0x7e   ; t5 = 0x7E
+8001FD74  addiu   t4, zero, 0x60   ; t4 = 0x60
+8001FD78  addiu   t3, zero, 0x7d   ; t3 = 0x7D
+8001FD7C  addiu   t2, zero, 0x7b   ; t2 = 0x7B
+8001FD80  addiu   t1, zero, 0x7c   ; t1 = 0x7C
+8001FD84  addiu   v0, a2, -0x21    ; v0 = a2 - 0x21
+8001FD88  sltiu   v0, v0, 0x5f     ; v0 = (a2 - 0x21) < 0x5F ? 1 : 0
+8001FD8C  beqz    v0, 0x8001fdb4   ; if NOT in range, jump to 0x8001FDB4
+8001FD90  addiu   v0, a2, -0x20    ; v0 = a2 - 0x20
+8001FD94  sll     v1, v0, 1        ; v1 = (a2 - 0x20) * 2
+8001FD98  addu    v1, v1, v0       ; v1 = (a2 - 0x20) * 3
+8001FD9C  addiu   v1, v1, 0x4      ; v1 = (a2 - 0x20) * 3 + 4
+8001FDA0  addu    v1, t0, v1       ; v1 = t0 + (a2 - 0x20) * 3 + 4
+8001FDA4  lbu     v0, 0x0(v1)      ; v0 = byte at v1
+8001FDA8  nop
+8001FDAC  bne     v0, t7, 0x8001fdbc  ; if v0 != 0xFF, jump to 0x8001FDBC
+8001FDB0  nop
+8001FDB4  j       0x8001fe0c       ; jump to loop continuation
+8001FDB8  addiu   a3, a3, 0x9      ; a3 += 9 (delay slot of j)
+8001FDBC  beq     a2, t6, 0x8001fe0c  ; if a2 == 0x5E, continue loop
+8001FDC0  nop
+8001FDC4  beq     a2, t5, 0x8001fe0c  ; if a2 == 0x7E, continue loop
+8001FDC8  nop
+8001FDCC  beq     a2, t4, 0x8001fe0c  ; if a2 == 0x60, continue loop
+8001FDD0  nop
+8001FDD4  beq     a2, t3, 0x8001fe0c  ; if a2 == 0x7D, continue loop
+8001FDD8  nop
+8001FDDC  beq     a2, t2, 0x8001fe0c  ; if a2 == 0x7B, continue loop
+8001FDE0  nop
+8001FDE4  beq     a2, t1, 0x8001fe0c  ; if a2 == 0x7C, continue loop
+8001FDE8  nop
+8001FDEC  beqz    a1, 0x8001fe00   ; if a1 == 0, jump to 0x8001FE00
+8001FDF0  addiu   v0, a3, 0x1      ; v0 = a3 + 1
+8001FDF4  lbu     v0, 0x2(v1)      ; v0 = byte at v1+2 (delay slot of beqz)
+8001FDF8  j       0x8001fe0c       ; jump to loop continuation
+8001FDFC  addu    a3, a3, v0       ; a3 += v0 (delay slot of j)
+8001FE00  lbu     v1, 0x2(v1)      ; v1 = byte at v1+2
+8001FE04  nop
+8001FE08  addu    a3, v0, v1       ; a3 += v1 (v0 was a3+1 from before)
+8001FE0C  lbu     a2, 0x0(a0)      ; a2 = *a0 (next byte)
+8001FE10  nop
+8001FE14  bnez    a2, 0x8001fd84   ; if a2 != 0, loop back to 0x8001FD84
+8001FE18  addiu   a0, a0, 0x1      ; a0++ (delay slot of bnez)
+8001FE1C  jr      ra               ; return
+8001FE20  move    v0, a3           ; v0 = a3 (delay slot of jr)
+```
+
+Now let me understand the logic:
+
+**Setup:**
+- a3 = 0 (accumulator)
+- a2 = first byte of the input array
+- a1 masked to 8 bits (index)
+- t0 = table[a1] where table is at 0x8005F7A8, each entry is 4 bytes (a pointer)
+
+**Loop body (for each non-zero byte a2):**
+
+1. Check if a2 is in range 0x21 to 0x7F (i.e., a2 - 0x21 < 0x5F, meaning 0x21 <= a2 <= 0x7F)
+   - Wait: sltiu v0, (a2-0x21), 0x5F. This is unsigned comparison. a2 is a byte (0-255). a2 - 0x21: if a2 < 0x21, this wraps around (unsigned). So sltiu checks if (a2 - 0x21) mod 2^32 < 0x5F.
+   - If a2 >= 0x21: a2 - 0x21 ranges from 0 to 0xFF. sltiu checks < 0x5F, so a2 - 0x21 < 0x5F means a2 < 0x21 + 0x5F = 0x80. So a2 in [0x21, 0x7F].
+   - If a2 < 0x21: a2 - 0x21 is a large unsigned number (wraps), so sltiu is false.
+   - So the range check is: 0x21 <= a2 <= 0x7F.
+
+2. If in range (0x21-0x7F):
+   - Compute index: (a2 - 0x20) * 3 + 4
+   - Load byte from t0 + (a2 - 0x20) * 3 + 4
+   - If that byte != 0xFF:
+     - a3 += 9
+     - Then check if a2 is one of {0x5E, 0x7E, 0x60, 0x7D, 0x7B, 0x7C}
+     - If NOT one of those:
+       - If a1 == 0:
+         - v1 = byte at (t0 + (a2-0x20)*3 + 4 + 2)
+         - a3 += v1 (where v0 was set to a3+1, then a3 = v0 + v1 = a3 + 1 + v1)
+       - Wait, let me re-trace this path more carefully.
+
+Let me re-trace the path where a2 is in [0x21, 0x7F] and the byte != 0xFF:
+
+After `bne v0, t7, 0x8001fdbc` (v0 != 0xFF, so jump taken):
+- We go to 0x8001FDBC
+- But wait, the delay slot of `bne` is `nop`, so nothing extra happens.
+
+At 0x8001FDBC:
+- `beq a2, t6, 0x8001fe0c` — if a2 == 0x5E, skip to loop end
+- `beq a2, t5, 0x8001fe0c` — if a2 == 0x7E, skip
+- `beq a2, t4, 0x8001fe0c` — if a2 == 0x60, skip
+- `beq a2, t3, 0x8001fe0c` — if a2 == 0x7D, skip
+- `beq a2, t2, 0x8001fe0c` — if a2 == 0x7B, skip
+- `beq a2, t1, 0x8001fe0c` — if a2 == 0x7C, skip
+
+If none of those match (a2 is in [0x21,0x7F] but not in {0x5E,0x7E,0x60,0x7D,0x7B,0x7C}):
+
+- `beqz a1, 0x8001fe00` — if a1 == 0, jump to 0x8001FE00
+  - Delay slot: `lbu v0, 0x2(v1)` — v0 = byte at v1+2 (v1 = t0 + (a2-0x20)*3 + 4, so v1+2 = t0 + (a2-0x20)*3 + 6)
+  
+  Wait, but if a1 == 0, we jump to 0x8001FE00. Let me trace both paths:
+
+  **Path A: a1 == 0**
+  - Delay slot of beqz: `lbu v0, 0x2(v1)` → v0 = *(t0 + (a2-0x20)*3 + 6)
+  - Jump to 0x8001FE00
+  - At 0x8001FE00: `lbu v1, 0x2(v1)` → v1 = *(t0 + (a2-0x20)*3 + 6)
+  
+  Wait, that's the same address! v1 was already t0 + (a2-0x20)*3 + 4. So 0x2(v1) = t0 + (a2-0x20)*3 + 6.
+  
+  Hmm, but in the delay slot, v0 is loaded from 0x2(v1), and then at 0x8001FE00, v1 is loaded from 0x2(v1). These are the same address.
+  
+  Then at 0x8001FE08: `addu a3, v0, v1` → a3 = v0 + v1
+  
+  But wait, v0 was set in the delay slot to the byte at v1+2. And v1 is also set to the byte at v1+2. So a3 = byte + byte = 2 * byte?
+  
+  No wait. Let me re-read. In the delay slot of `beqz a1, 0x8001fe00`:
+  - `lbu v0, 0x2(v1)` — this loads v0 from address v1+2
+  
+  Then at 0x8001FE00:
+  - `lbu v1, 0x2(v1)` — this loads v1 from address v1+2
+  
+  So both v0 and v1 get the same value (the byte at v1+2, which is t0 + (a2-0x20)*3 + 6).
+  
+  Then `addu a3, v0, v1` → a3 = byte + byte = 2 * byte.
+  
+  Hmm, that seems odd. Let me re-check.
+
+  Actually wait. Let me re-read the instruction at 0x8001FDF0:
+  `addiu v0, a3, 0x1` — v0 = a3 + 1
+  
+  This is BEFORE the beqz. So the sequence is:
+  
+  ```
+  8001FDEC  beqz    a1, 0x8001fe00   ; if a1 == 0, jump
+  8001FDF0  addiu   v0, a3, 0x1      ; v0 = a3 + 1  (delay slot)
+  8001FDF4  lbu     v0, 0x2(v1)      ; v0 = byte at v1+2  (OVERRIDES v0!)
+  8001FDF8  j       0x8001fe0c       ; jump to loop end
+  8001FDFC  addu    a3, a3, v0       ; a3 += v0 (delay slot of j)
+  ```
+  
+  Wait, I need to be more careful about the delay slots.
+
+  Let me re-read the sequence from 0x8001FDEC:
+
+  ```
+  8001FDEC  beqz    a1, 0x8001fe00    ; Branch: if a1==0 go to 0x8001FE00
+  8001FDF0  addiu   v0, a3, 0x1       ; DELAY SLOT: v0 = a3 + 1 (always executes)
+  8001FDF4  lbu     v0, 0x2(v1)       ; v0 = *(v1+2)  [executes if branch NOT taken, i.e., a1 != 0]
+  8001FDF8  j       0x8001fe0c        ; [executes if a1 != 0]
+  8001FDFC  addu    a3, a3, v0        ; DELAY SLOT of j: a3 += v0
+  ```
+
+  And the other path (a1 == 0):
+  ```
+  8001FE00  lbu     v1, 0x2(v1)       ; v1 = *(v1+2)
+  8001FE04  nop
+  8001FE08  addu    a3, v0, v1        ; a3 = v0 + v1
+  ```
+
+  So for a1 == 0:
+  - v0 = a3 + 1 (from delay slot)
+  - v1 = *(v1+2) (the byte at t0 + (a2-0x20)*3 + 6)
+  - a3 = v0 + v1 = (a3 + 1) + byte_at_offset_6
+
+  For a1 != 0:
+  - v0 = a3 + 1 (from delay slot) — but then overridden
+  - v0 = *(v1+2) (the byte at t0 + (a2-0x20)*3 + 6)
+  - a3 = a3 + v0 = a3 + byte_at_offset_6
+
+  So:
+  - If a1 == 0: a3 = a3 + 1 + extra_byte
+  - If a1 != 0: a3 = a3 + extra_byte
+
+  The "extra_byte" is at offset (a2-0x20)*3 + 6 from t0, which is the third byte of a 3-byte record (offsets 4, 5, 6 from the base, or 0, 1, 2 within the record if we consider the record starts at offset 4).
+
+  Wait, let me reconsider the structure. The index into the table is (a2 - 0x20) * 3 + 4. So:
+  - Byte 0 of record: t0 + (a2-0x20)*3 + 4 → this is checked against 0xFF
+  - Byte 1 of record: t0 + (a2-0x20)*3 + 5 → not used in this function
+  - Byte 2 of record: t0 + (a2-0x20)*3 + 6 → this is the "extra" value added to a3
+
+  Actually, the +4 offset is interesting. It suggests the table entries have some header (4 bytes) followed by records of 3 bytes each.
+
+  So the structure at t0 (the pointer from the main table) is:
+  - 4 bytes of header
+  - Then for each character code (0x21-0x7F, which is 95 characters), a 3-byte record:
+    - Byte 0: some flag (0xFF means "not present")
+    - Byte 1: unused here
+    - Byte 2: extra width or value
+
+**Path for a2 NOT in [0x21, 0x7F]:**
+- Jump to 0x8001FDB4
+- `j 0x8001fe0c` with delay slot `addiu a3, a3, 0x9` → a3 += 9
+- Then continue loop
+
+So for characters outside the printable range, the width is 9.
+
+**Path for a2 in [0x21, 0x7F] but byte at offset 4 == 0xFF:**
+- bne not taken (v0 == 0xFF)
+- Falls through to 0x8001FDB4
+- a3 += 9
+- Continue loop
+
+So 0xFF means "use default width 9".
+
+**Path for a2 in [0x21, 0x7F] with byte != 0xFF, and a2 is one of {0x5E, 0x7E, 0x60, 0x7D, 0x7B, 0x7C}:**
+- a3 += 9 (from the j delay slot at 0x8001FDB8)
+- Then skip to loop end (beq taken)
+- So these characters get width 9 regardless of the table.
+
+Wait, let me re-check. The flow is:
+
+```
+8001FDAC  bne     v0, t7, 0x8001fdbc   ; if byte != 0xFF, go to 0x8001FDBC
+8001FDB0  nop
+8001FDB4  j       0x8001fe0c           ; go to loop end
+8001FDB8  addiu   a3, a3, 0x9          ; a3 += 9
+8001FDBC  beq     a2, t6, 0x8001fe0c   ; if a2 == 0x5E, go to loop end
+...
+```
+
+So if byte == 0xFF: falls through to 0x8001FDB4, a3 += 9, loop end.
+If byte != 0xFF: jumps to 0x8001FDBC, then checks special characters.
+
+For special characters (0x5E, 0x7E, 0x60, 0x7D, 0x7B, 0x7C): a3 += 9 (from the j delay slot), then loop end.
+
+Wait no. Let me re-trace. If byte != 0xFF, we jump to 0x8001FDBC. The delay slot of the bne is `nop`. So we arrive at 0x8001FDBC without a3 being modified.
+
+Then at 0x8001FDBC:
+- If a2 is one of the special chars → jump to 0x8001FE0C (loop end), a3 unchanged from before this character.
+
+Hmm wait, that can't be right. Let me re-read...
+
+Actually, I think I misread the flow. Let me be very careful:
+
+```
+8001FDAC  bne     v0, t7, 0x8001fdbc   ; if v0 != 0xFF, branch to 0x8001FDBC
+8001FDB0  nop                           ; delay slot (does nothing)
+```
+
+If v0 == 0xFF (byte is 0xFF):
+- bne NOT taken
+- Falls through to 0x8001FDB4
+
+```
+8001FDB4  j       0x8001fe0c           ; jump to loop end
+8001FDB8  addiu   a3, a3, 0x9          ; delay slot: a3 += 9
+```
+
+So a3 += 9, then loop end.
+
+If v0 != 0xFF (byte is NOT 0xFF):
+- bne TAKEN, goes to 0x8001FDBC
+- Delay slot is nop (no effect)
+
+```
+8001FDBC  beq     a2, t6, 0x8001fe0c   ; if a2 == 0x5E, jump to loop end
+8001FDC0  nop                           ; delay slot
+```
+
+If a2 == 0x5E: jump to 0x8001FE0C. a3 is NOT modified. That seems wrong...
+
+Wait, I think I'm missing something. Let me look at this differently.
+
+Actually, I think the special characters (0x5E, 0x7E, 0x60, 0x7D, 0x7B, 0x7C) are meant to get the default width of 9, and the `beq` checks are to SHORT-CIRCUIT the a1-dependent extra calculation. But they still need a3 += 9.
+
+Hmm, but looking at the code, if a2 is one of those special chars, we jump directly to 0x8001FE0C without adding anything to a3. That means a3 is unchanged for those characters.
+
+Wait, that doesn't make sense for a width calculation. Let me re-read...
+
+Oh wait, I think I need to reconsider. Maybe the flow is:
+
+For the "in range" path (0x21-0x7F):
+1. Load byte from table
+2. If byte == 0xFF → a3 += 9 (default width)
+3. If byte != 0xFF:
+   a. If a2 is a special char → a3 += 9 (default width, ignore table)
+   b. Otherwise → a3 += (a1==0 ? 1+extra : extra)
+
+But looking at the code again, for case 3a, a3 is NOT incremented. Let me look more carefully...
+
+Actually, I think I need to re-examine. The `beq` at 0x8001FDBC jumps to 0x8001FE0C. The delay slot is `nop`. So a3 is NOT modified.
+
+But wait - maybe these special characters are meant to be handled differently. Perhaps they're "wide" characters that should get width 9, but the code path for them is:
+
+Actually, I wonder if I'm misreading the control flow. Let me look at it as a compiler output pattern.
+
+The pattern looks like:
+```
+if (byte_in_range) {
+    val = table[byte];
+    if (val != 0xFF) {
+        if (byte not in special_set) {
+            if (a1 == 0)
+                a3 += 1 + table_extra[byte];
+            else
+                a3 += table_extra[byte];
+        } else {
+            // special chars: a3 += 9?
+        }
+    } else {
+        a3 += 9;
+    }
+} else {
+    a3 += 9;
+}
+```
+
+But the code doesn't show a3 += 9 for the special chars path. Unless... the special chars are supposed to get 0 extra? That would mean they're zero-width or the width is handled elsewhere.
+
+Hmm, actually let me reconsider. Maybe the special characters (0x5E, 0x7E, 0x60, 0x7D, 0x7B, 0x7C) are characters that should NOT get the extra width from the table, but they DO get the base width of 9. But looking at the code, they don't get the base 9 either.
+
+Wait, I think I need to re-examine. Let me look at the "not in range" path:
+
+```
+8001FD8C  beqz    v0, 0x8001fdb4   ; if NOT in range, jump to 0x8001FDB4
+```
+
+0x8001FDB4:
+```
+8001FDB4  j       0x8001fe0c
+8001FDB8  addiu   a3, a3, 0x9      ; a3 += 9
+```
+
+And the "byte == 0xFF" path also goes to 0x8001FDB4.
+
+For the special chars, they go directly to 0x8001FE0C without adding 9.
+
+So the logic is:
+- Not in range [0x21-0x7F]: a3 += 9
+- In range, byte == 0xFF: a3 += 9
+- In range, byte != 0xFF, special char: a3 += 0 (no change)
+- In range, byte != 0xFF, not special: a3 += (a1==0 ? 1+extra : extra)
+
+Hmm, that's a bit odd. Special chars getting 0 width?
+
+Actually, wait. Let me reconsider what this function does. Maybe it's not a "width" calculation. Let me look at the context.
+
+The table at 0x8005F7A8 is indexed by a1 (0-255). The notes say "Data follows immediately at 0x8005F7A8. New entries need a relocated, larger TOC plus an archive". And the datarefs show it's referenced from 0x8001F90C, 0x8001F910, 0x8001FA48, 0x8001FD50.
+
+Given the structure (table of pointers, each pointing to a 4-byte header + 3-byte records per character), this looks like a font/glyph width table. The function calculates the total pixel width of a string of characters.
+
+The special characters 0x5E, 0x7E, 0x60, 0x7D, 0x7B, 0x7C:
+- 0x5E = '^' (caret)
+- 0x7E = '~' (tilde)
+- 0x60 = '`' (backtick)
+- 0x7D = '}' (right brace)
+- 0x7B = '{' (left brace)
+- 0x7C = '|' (pipe)
+
+These are all "narrow" characters in many fonts. In a 9-pixel-wide font, they might be 0 or 1 pixel wide (or the width is handled differently).
+
+Actually, I think the logic might be:
+- Default character width: 9 pixels
+- For characters in the table with a valid entry: the width is the "extra" value (which might be the actual width minus some base, or the actual width itself)
+- For special narrow characters: width is 0 (they overlap with neighbors)
+- For a1 == 0: add 1 extra pixel (maybe a spacing parameter)
+
+Actually, re-reading more carefully:
+
+For the non-special, in-range, valid-entry case:
+- If a1 == 0: a3 = a3 + 1 + extra_byte
+- If a1 != 0: a3 = a3 + extra_byte
+
+So a1 seems to be a flag: when 0, add an extra 1 pixel. This could be a "bold" or "spaced" mode.
+
+And for special chars: a3 is unchanged (width 0). This makes sense for characters like braces and pipes that are very narrow.
+
+Wait, but that would make the total width potentially negative or zero for strings of only special chars. That seems unlikely for a width calculation.
+
+Let me reconsider. Maybe a3 is not a "width" but some other metric. Or maybe the special chars are meant to be zero-width (overlapping) in this particular font.
+
+Actually, you know what, I think I might be wrong about the special chars getting 0. Let me re-read the code flow one more time very carefully.
+
+When byte != 0xFF and we're at 0x8001FDBC:
+
+```
+8001FDBC  beq     a2, 0x5e, 0x8001fe0c   ; a2 == 0x5E? → loop end
+8001FDC0  nop
+8001FDC4  beq     a2, 0x7e, 0x8001fe0c   ; a2 == 0x7E? → loop end
+8001FDC8  nop
+8001FDCC  beq     a2, 0x60, 0x8001fe0c   ; a2 == 0x60? → loop end
+8001FDD0  nop
+8001FDD4  beq     a2, 0x7d, 0x8001fe0c   ; a2 == 0x7D? → loop end
+8001FDD8  nop
+8001FDDC  beq     a2, 0x7b, 0x8001fe0c   ; a2 == 0x7B? → loop end
+8001FDE0  nop
+8001FDE4  beq     a2, 0x7c, 0x8001fe0c   ; a2 == 0x7C? → loop end
+8001FDE8  nop
+8001FDEC  beqz    a1, 0x8001fe00         ; a1 == 0? → 0x8001FE00
+8001FDF0  addiu   v0, a3, 0x1            ; v0 = a3 + 1
+8001FDF4  lbu     v0, 0x2(v1)            ; v0 = *(v1+2)  [OVERRIDES v0]
+8001FDF8  j       0x8001fe0c             ; → loop end
+8001FDFC  addu    a3, a3, v0             ; a3 += v0
+```
+
+For the special char case: we jump to 0x8001FE0C directly. a3 is NOT modified. Confirmed.
+
+For the non-special case with a1 != 0:
+- v0 = a3 + 1 (delay slot of beqz)
+- v0 = *(v1+2) (overridden)
+- a3 = a3 + v0 = a3 + *(v1+2)
+
+For the non-special case with a1 == 0:
+- v0 = a3 + 1 (delay slot of beqz)
+- Jump to 0x8001FE00
+- v1 = *(v1+2)
+- a3 = v0 + v1 = (a3 + 1) + *(v1+2)
+
+OK so my analysis is correct. Special chars contribute 0 to the sum.
+
+Now, thinking about it from a game perspective: in Bust a Groove 2, this is likely a text rendering width calculator. The special characters (braces, pipe, caret, tilde, backtick) might be control characters or special formatting characters that don't take up visible space in the game's text system. Or they could be very narrow characters in the game's bitmap font.
+
+Actually, I just realized: 0x5E (^), 0x7E (~), 0x60 (`), 0x7D (}), 0x7B ({), 0x7C (|) — in many bitmap fonts for games, these are indeed very narrow or zero-width because they're punctuation that fits in the space between other characters.
+
+Let me now write the C pseudocode.
+
+**Function signature:**
+- a0: pointer to a null-terminated byte string (the text)
+- a1: an 8-bit index (font ID or style flag)
+- Returns: a3 in v0 (accumulated value, likely total width)
+
+Let me write the C:
+
+```c
+int calc_text_width(const unsigned char *text, unsigned char font_index) {
+    int total = 0;
+    const unsigned char *p = text;
+    unsigned char c;
+    
+    font_index &= 0xFF;
+    
+    // Table of pointers to per-font character data
+    const void *font_table[256]; // at 0x8005F7A8
+    const unsigned char *char_data = (const unsigned char *)font_table[font_index];
+    
+    c = *p;
+    while (c != 0) {
+        p++;
+        
+        if (c >= 0x21 && c <= 0x7F) {
+            // Index into the character data (skip 4-byte header, 3 bytes per char)
+            int idx = (c - 0x20) * 3 + 4;
+            unsigned char flag = char_data[idx];
+            
+            if (flag != 0xFF) {
+                // Special narrow characters contribute 0
+                if (c == 0x5E || c == 0x7E || c == 0x60 ||
+                    c == 0x7D || c == 0x7B || c == 0x7C) {
+                    // total += 0 (no change)
+                } else {
+                    int extra = char_data[idx + 2];
+                    if (font_index == 0)
+                        total += 1 + extra;
+                    else
+                        total += extra;
+                }
+            } else {
+                total += 9;
+            }
+        } else {
+            total += 9;
+        }
+        
+        c = *p;
+    }
+    
+    return total;
+}
+```
+
+Wait, I need to double-check the range. The check is:
+```
+addiu v0, a2, -0x21    ; v0 = a2 - 0x21
+sltiu v0, v0, 0x5f     ; v0 = (a2 - 0x21) < 0x5F
+beqz v0, 0x8001fdb4    ; if NOT (a2-0x21 < 0x5F), go to default
+```
+
+sltiu is unsigned. a2 is a byte (0-255). a2 - 0x21:
+- If a2 >= 0x21: result is 0 to 0xDE (unsigned), check < 0x5F → a2 - 0x21 < 0x5F → a2 < 0x80 → a2 in [0x21, 0x7F]
+- If a2 < 0x21: result wraps to a large unsigned number (e.g., 0 - 0x21 = 0xFFFFFFF3), which is NOT < 0x5F → falls to default
+
+So the range is 0x21 to 0x7F inclusive. That's 95 characters (0x7F - 0x21 + 1 = 95).
+
+The index: (a2 - 0x20) * 3 + 4
+- For a2 = 0x21: (1) * 3 + 4 = 7
+- For a2 = 0x7F: (0x5F) * 3 + 4 = 95 * 3 + 4 = 289
+
+So the character data structure is:
+- 4 bytes of header (offsets 0-3)
+- 95 records of 3 bytes each (offsets 4-288)
+- Total: 289 bytes
+
+The first byte of each record (offset 4, 7, 10, ...) is checked against 0xFF.
+The third byte of each record (offset 6, 9, 12, ...) is the "extra" value.
+
+This is consistent with a font width table where:
+- Byte 0: 0xFF = "use default width (9)", otherwise = "use custom width"
+- Byte 1: unused in this function (maybe height or other property)
+- Byte 2: the actual width or width component
+
+Let me also check: the notes mention "Data follows immediately at 0x8005F7A8. New entries need a relocated, larger TOC plus an archive". This confirms 0x8005F7A8 is a table of data (TOC = table of contents), and the entries are pointers to per-font data.
+
+Now let me also note: the function at 0x8001FD40 is called from 0x8001F90C, 0x8001F910, 0x8001FA48 (per the datarefs). These might be the callers.
+
+Let me finalize my analysis and write the answer.
+
+Actually, one more thing to check: the `lbu a2, 0x0(a0)` at the very start (0x8001FD44) reads the first byte. Then the loop at 0x8001FE0C also does `lbu a2, 0x0(a0)`. And `addiu a0, a0, 0x1` is in the delay slot of `beqz a2` at 0x8001FD60.
+
+So the flow is:
+1. Read first byte into a2
+2. If first byte is 0, exit immediately
+3. Increment a0 (delay slot)
+4. Process the byte
+5. At loop end (0x8001FE0C): read next byte into a2
+6. If next byte is non-zero, loop back to processing (0x8001FD84)
+7. If next byte is zero, increment a0 (delay slot) and exit
+
+This is a standard null-terminated string iteration.
+
+Let me also verify: at 0x8001FE14, `bnez a2, 0x8001fd84` — if a2 != 0, go to 0x8001FD84 (the start of processing). The delay slot is `addiu a0, a0, 0x1`. So a0 is incremented before the next iteration's processing. This is correct for iterating through a string.
+
+One more check on the a1 == 0 path:
+```
+8001FDEC  beqz    a1, 0x8001fe00    ; if a1 == 0, go to 0x8001FE00
+8001FDF0  addiu   v0, a3, 0x1       ; DELAY: v0 = a3 + 1
+```
+At 0x8001FE00:
+```
+8001FE00  lbu     v1, 0x2(v1)       ; v1 = char_data[idx + 2]
+8001FE04  nop
+8001FE08  addu    a3, v0, v1        ; a3 = (a3 + 1) + char_data[idx + 2]
+```
+
+And the a1 != 0 path:
+```
+8001FDF4  lbu     v0, 0x2(v1)       ; v0 = char_data[idx + 2]
+8001FDF8  j       0x8001fe0c
+8001FDFC  addu    a3, a3, v0        ; a3 = a3 + char_data[idx + 2]
+```
+
+Yes, confirmed. a1 == 0 adds an extra 1 pixel per character.
+
+Now, what does a1 represent? Given that it's an index into a table of 256 entries (each pointing to font data), it's most likely a font ID or font style. The a1 == 0 case adding 1 extra pixel per character might be a "bold" or "spaced" variant of the default font.
+
+Let me write the final answer now.

@@ -1,0 +1,180 @@
+Let me analyze this MIPS R3000A function at 0x8001452C carefully.
+
+```
+8001452C  addiu   sp, sp, -0x18
+80014530  lui     v1, 0x8006
+80014534  addiu   v0, zero, 0x100
+80014538  sw      s0, 0x10(sp)
+8001453C  move    s0, a2
+80014540  sw      ra, 0x14(sp)
+80014544  jal     0x80014a6c
+80014548  sh      v0, -0x1b64(v1)  ; = 0x8005E49C
+8001454C  lw      ra, 0x14(sp)
+80014550  lui     v0, 0x8006
+80014554  sb      s0, -0x1bd9(v0)  ; = 0x8005E427
+80014558  lw      s0, 0x10(sp)
+8001455C  jr      ra
+80014560  addiu   sp, sp, 0x18
+```
+
+Let me trace through this carefully:
+
+1. `addiu sp, sp, -0x18` — allocate 0x18 bytes on stack
+2. `lui v1, 0x8006` — v1 = 0x80060000
+3. `addiu v0, zero, 0x100` — v0 = 0x100 (256)
+4. `sw s0, 0x10(sp)` — save s0 to stack
+5. `move s0, a2` — s0 = a2 (third argument)
+6. `sw ra, 0x14(sp)` — save ra to stack
+7. `jal 0x80014a6c` — call function at 0x80014a6c
+8. `sh v0, -0x1b64(v1)` — store halfword (2 bytes) v0 to 0x8005E49C. This is in the delay slot of the jal, so it executes BEFORE the jal target. Wait, no. Let me re-read the MIPS branch delay slot rules.
+
+Actually, in MIPS, the instruction AFTER a branch/jal executes in the delay slot. So:
+
+- `jal 0x80014a6c` at 0x80014544
+- `sh v0, -0x1b64(v1)` at 0x80014548 — this is the DELAY SLOT instruction
+
+So the execution order is:
+1. `jal 0x80014a6c` — sets ra = 0x8001454C, then executes delay slot
+2. `sh v0, -0x1b64(v1)` — stores v0 (which is 0x100) as halfword to 0x8005E49C
+3. Then control transfers to 0x80014a6c
+
+Wait, that's important. The `sh` in the delay slot stores v0 = 0x100 to 0x8005E49C. This happens BEFORE the call to 0x80014a6c.
+
+Let me re-trace:
+
+1. `addiu sp, sp, -0x18` — sp -= 0x18
+2. `lui v1, 0x8006` — v1 = 0x80060000
+3. `addiu v0, zero, 0x100` — v0 = 0x100
+4. `sw s0, 0x10(sp)` — save s0
+5. `move s0, a2` — s0 = a2
+6. `sw ra, 0x14(sp)` — save ra (original return address)
+7. `jal 0x80014a6c` — ra = 0x8001454C, jump to 0x80014a6c
+   - DELAY SLOT: `sh v0, -0x1b64(v1)` — stores halfword v0 (0x100) to 0x8005E49C
+8. [Function at 0x80014a6c executes, returns to 0x8001454C]
+9. `lw ra, 0x14(sp)` — restore original ra (from stack)
+10. `lui v0, 0x8006` — v0 = 0x80060000
+11. `sb s0, -0x1bd9(v0)` — store byte s0 (= a2) to 0x8005E427
+12. `lw s0, 0x10(sp)` — restore s0
+13. `jr ra` — return
+    - DELAY SLOT: `addiu sp, sp, 0x18` — sp += 0x18
+
+Wait, let me reconsider the delay slot of `jal`. In MIPS:
+- `jal target` sets ra to the address of the NEXT instruction (the delay slot instruction), then executes the delay slot instruction, then jumps to target.
+
+So:
+- At 0x80014544: `jal 0x80014a6c` — ra is set to 0x80014548 (address of next instruction)
+- At 0x80014548: `sh v0, -0x1b64(v1)` — this executes (delay slot), storing v0=0x100 as halfword to 0x8005E49C
+- Then control goes to 0x80014a6c
+
+After the call returns (to 0x8001454C):
+- `lw ra, 0x14(sp)` — restore the ORIGINAL ra (the one saved at step 6)
+- `lui v0, 0x8006` — v0 = 0x80060000
+- `sb s0, -0x1bd9(v0)` — store byte s0 (which is a2) to 0x8005E427
+- `lw s0, 0x10(sp)` — restore s0
+- `jr ra` — jump to original return address
+  - DELAY SLOT: `addiu sp, sp, 0x18` — restore stack pointer
+
+So the function:
+1. Saves s0 and ra
+2. Sets s0 = a2 (third argument)
+3. Stores halfword 0x100 to 0x8005E49C (in the delay slot of jal)
+4. Calls function at 0x80014a6c
+5. Restores ra from stack
+6. Stores byte a2 (s0) to 0x8005E427
+7. Restores s0
+8. Returns (with sp restored in delay slot)
+
+Now let me check the arguments. The function uses:
+- a2: third argument, stored to s0 and then written to 0x8005E427
+- a0, a1: not explicitly used in this function's own code, but they might be passed to the called function at 0x80014a6c
+
+Wait, I need to check what arguments the called function 0x80014a6c receives. At the point of the jal:
+- a0: unchanged from when this function was called (first arg)
+- a1: unchanged from when this function was called (second arg)
+- a2: unchanged (third arg, now also in s0)
+- v0: 0x100 (but this gets overwritten in the delay slot... no wait, the delay slot STORES v0, it doesn't modify it)
+
+Actually wait - the delay slot `sh v0, -0x1b64(v1)` stores v0 to memory but doesn't change v0. So when the called function at 0x80014a6c starts, v0 is still 0x100.
+
+But actually, in MIPS calling convention, a0-a3 are argument registers. The called function would use a0, a1, a2, a3 as its arguments. So the called function receives whatever was in a0-a3 at the time of the jal.
+
+Let me look at what's in the registers at the jal point:
+- a0: first arg to this function (unchanged)
+- a1: second arg to this function (unchanged)
+- a2: third arg to this function (unchanged, also copied to s0)
+- a3: fourth arg to this function (unchanged)
+- v0: 0x100
+- v1: 0x80060000
+
+So the called function at 0x80014a6c receives a0, a1, a2, a3 as arguments (whatever they were when this function was called).
+
+Now let me look at the globals:
+
+**0x8005E49C** (halfword, 2 bytes):
+- Written: `sh v0, -0x1b64(v1)` where v0 = 0x100. So this stores the value 0x100 (256) as a 16-bit value.
+- From datarefs.txt: size<=4, written by exe:80013F78, exe:80014314, exe:800144CC, exe:80014548 (this function), exe:80014594, exe:800178CC
+- Multiple writers suggest it's a counter or state variable.
+
+**0x8005E427** (byte, 1 byte):
+- Written: `sb s0, -0x1bd9(v0)` where s0 = a2. So this stores the third argument as a byte.
+- From datarefs.txt: size<=1, written by exe:80013F20, exe:80014554 (this function), exe:80014DE8
+- A single byte, likely a flag or small counter.
+
+Now let me think about what the function does:
+- It stores 0x100 (256) as a halfword to 0x8005E49C
+- It calls a function at 0x80014a6c
+- It stores a2 (third argument) as a byte to 0x8005E427
+- It returns void (v0 is not set to a return value before jr ra; actually v0 is set to 0x80060000 by the lui, but that's used as an address base for the store, not as a return value)
+
+Wait, let me re-check v0 at the point of `jr ra`:
+- After the call returns: v0 could be anything (the called function might have modified it)
+- `lw ra, 0x14(sp)` — doesn't affect v0
+- `lui v0, 0x8006` — v0 = 0x80060000
+- `sb s0, -0x1bd9(v0)` — uses v0 as address base, v0 unchanged
+- `lw s0, 0x10(sp)` — doesn't affect v0
+- `jr ra` — v0 is 0x80060000 at this point
+
+So v0 = 0x80060000 at return. This is clearly not a meaningful return value; it's a side effect of using v0 as an address base. The function effectively returns void (or the return value is meaningless/undefined).
+
+Actually, in MIPS, the caller might not check v0, so this is effectively a void function.
+
+Let me think about naming:
+- 0x8005E49C: stores 0x100 (256). Given multiple writers, it could be a timer, a frame counter, or a state value. The value 0x100 could be a timeout or a default value.
+- 0x8005E427: stores a2 as a byte. This is likely a flag or mode selector.
+
+The function at 0x80014a6c is called with a0-a3 as arguments. Without seeing that function, I can only note it's called.
+
+Let me think about the context. This is Bust a Groove 2. The function:
+1. Sets a halfword to 0x100 (could be a timer or timeout)
+2. Calls another function
+3. Sets a byte flag to the third argument
+
+This pattern looks like it could be setting up some kind of state or initializing a subsystem. The 0x100 value stored before the call, combined with the byte flag, suggests a "set mode with timeout" or "initialize with parameters" pattern.
+
+Let me write the pseudocode:
+
+```c
+void FUN_8001452C(int a0, int a1, int a2) {
+    // a0, a1: passed through to called function
+    // a2: stored as byte to 0x8005E427
+    
+    // Save s0, ra
+    // Set s0 = a2
+    // Store halfword 0x100 to 0x8005E49C (in delay slot of jal)
+    // Call FUN_80014a6c(a0, a1, a2, a3)
+    // Restore ra
+    // Store byte a2 to 0x8005E427
+    // Restore s0
+    // Return (sp restored in delay slot)
+}
+```
+
+Wait, I should double-check: does the function actually use a0 and a1? Looking at the code, a0 and a1 are never loaded or used in this function's own instructions. They are simply passed through to the called function (since they're in the argument registers at the time of jal). So they're pass-through arguments.
+
+Actually, let me reconsider. The function doesn't modify a0, a1, a2, a3 before the jal. So the called function receives the same a0-a3 that this function received. This is a pass-through.
+
+Let me also note: the function doesn't use a3 explicitly either, but it would be passed to the called function as well.
+
+Now for the datarefs, the address 0x8005E49C is written by multiple functions (80013F78, 80014314, 800144CC, 80014548, 80014594, 800178CC). This suggests it's a shared state variable. The fact that this function writes 0x100 to it specifically, while others might write different values, suggests it's a configurable parameter.
+
+Let me finalize my analysis.

@@ -1,0 +1,1011 @@
+{
+  "loader_held_at_12": true,
+  "voice_gate_held_at_2": true,
+  "status": {
+    "state": "paused",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+    "frame_number": 2555,
+    "internal_frame_number": 949,
+    "global_tick_counter": 1446069373
+  },
+  "tools": [
+    {
+      "tool": "get_status",
+      "args": {},
+      "result": {
+        "state": "running",
+        "game_serial": "SLUS-01159",
+        "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+        "frame_number": 18962,
+        "internal_frame_number": 17723,
+        "global_tick_counter": 10735774722
+      }
+    },
+    {
+      "tool": "shutdown_system",
+      "args": {
+        "save_resume_state": false
+      },
+      "result": {
+        "status": "shutdown",
+        "save_resume_state": false
+      }
+    },
+    {
+      "tool": "boot_game",
+      "args": {
+        "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+        "fast_boot": true
+      },
+      "result": {
+        "status": "booted",
+        "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue"
+      }
+    },
+    {
+      "tool": "breakpoint",
+      "args": {
+        "action": "clear"
+      },
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "tool": "set_speed",
+      "args": {
+        "speed": 2
+      },
+      "result": {
+        "target_speed": 2,
+        "fast_forward": false,
+        "turbo": false,
+        "rewind": false
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "01000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "21000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "03000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "05000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "05000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "05000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "07000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80054913",
+        "size": 1
+      },
+      "result": {
+        "address": "0x80054913",
+        "size": 1,
+        "data": "d1"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005495d",
+        "size": 1
+      },
+      "result": {
+        "address": "0x8005495D",
+        "size": 1,
+        "data": "03"
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x80054911",
+        "data": "bf0711"
+      },
+      "result": {
+        "address": "0x80054911",
+        "bytes_written": 3
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8005495d",
+        "data": "07"
+      },
+      "result": {
+        "address": "0x8005495D",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0c000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0d000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80096ccc",
+        "size": 4
+      },
+      "result": {
+        "address": "0x80096CCC",
+        "size": 4,
+        "data": "ffff5f00"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80096f16",
+        "size": 1
+      },
+      "result": {
+        "address": "0x80096F16",
+        "size": 1,
+        "data": "00"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "21000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "21000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "21000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0f000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc58",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC58",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b77d",
+        "size": 1
+      },
+      "result": {
+        "address": "0x8008B77D",
+        "size": 1,
+        "data": "01"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0f000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc58",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC58",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b77d",
+        "size": 1
+      },
+      "result": {
+        "address": "0x8008B77D",
+        "size": 1,
+        "data": "01"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0f000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc58",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC58",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b77d",
+        "size": 1
+      },
+      "result": {
+        "address": "0x8008B77D",
+        "size": 1,
+        "data": "01"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0f000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc58",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC58",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b77d",
+        "size": 1
+      },
+      "result": {
+        "address": "0x8008B77D",
+        "size": 1,
+        "data": "03"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc54",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC54",
+        "size": 4,
+        "data": "0f000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc58",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC58",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8008b77d",
+        "size": 1
+      },
+      "result": {
+        "address": "0x8008B77D",
+        "size": 1,
+        "data": "05"
+      }
+    },
+    {
+      "tool": "pause",
+      "args": {},
+      "result": {
+        "status": "paused"
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x80060ff0",
+        "size": 1
+      },
+      "result": {
+        "address": "0x80060FF0",
+        "size": 1,
+        "data": "00"
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x800526ac",
+        "data": "000102030405060708090a0b0c13141414"
+      },
+      "result": {
+        "address": "0x800526AC",
+        "bytes_written": 17
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x80061018",
+        "data": "0101010101010101010101010101010101"
+      },
+      "result": {
+        "address": "0x80061018",
+        "bytes_written": 17
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x80061001",
+        "data": "08"
+      },
+      "result": {
+        "address": "0x80061001",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b77d",
+        "data": "0c"
+      },
+      "result": {
+        "address": "0x8008B77D",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b79c",
+        "data": "02"
+      },
+      "result": {
+        "address": "0x8008B79C",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b78c",
+        "data": "00000000"
+      },
+      "result": {
+        "address": "0x8008B78C",
+        "bytes_written": 4
+      }
+    },
+    {
+      "tool": "frame_step",
+      "args": {},
+      "result": {
+        "status": "stepped",
+        "frame_number": 2549
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc58",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC58",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b77d",
+        "data": "0c"
+      },
+      "result": {
+        "address": "0x8008B77D",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b79c",
+        "data": "02"
+      },
+      "result": {
+        "address": "0x8008B79C",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b78c",
+        "data": "00000000"
+      },
+      "result": {
+        "address": "0x8008B78C",
+        "bytes_written": 4
+      }
+    },
+    {
+      "tool": "frame_step",
+      "args": {},
+      "result": {
+        "status": "stepped",
+        "frame_number": 2550
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc58",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC58",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b77d",
+        "data": "0c"
+      },
+      "result": {
+        "address": "0x8008B77D",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b79c",
+        "data": "02"
+      },
+      "result": {
+        "address": "0x8008B79C",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b78c",
+        "data": "00000000"
+      },
+      "result": {
+        "address": "0x8008B78C",
+        "bytes_written": 4
+      }
+    },
+    {
+      "tool": "frame_step",
+      "args": {},
+      "result": {
+        "status": "stepped",
+        "frame_number": 2551
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc58",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC58",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "take_screenshot",
+      "args": {
+        "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_vs_icon_20261028\\all_icons_and_connectors.png"
+      },
+      "result": {
+        "status": "screenshot_saved",
+        "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_vs_icon_20261028\\all_icons_and_connectors.png",
+        "width": 813,
+        "height": 954
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x80061018",
+        "data": "0202020202020202020202020202020202"
+      },
+      "result": {
+        "address": "0x80061018",
+        "bytes_written": 17
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b77d",
+        "data": "0c"
+      },
+      "result": {
+        "address": "0x8008B77D",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b79c",
+        "data": "02"
+      },
+      "result": {
+        "address": "0x8008B79C",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b78c",
+        "data": "00000000"
+      },
+      "result": {
+        "address": "0x8008B78C",
+        "bytes_written": 4
+      }
+    },
+    {
+      "tool": "frame_step",
+      "args": {},
+      "result": {
+        "status": "stepped",
+        "frame_number": 2552
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc58",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC58",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b77d",
+        "data": "0c"
+      },
+      "result": {
+        "address": "0x8008B77D",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b79c",
+        "data": "02"
+      },
+      "result": {
+        "address": "0x8008B79C",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b78c",
+        "data": "00000000"
+      },
+      "result": {
+        "address": "0x8008B78C",
+        "bytes_written": 4
+      }
+    },
+    {
+      "tool": "frame_step",
+      "args": {},
+      "result": {
+        "status": "stepped",
+        "frame_number": 2553
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc58",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC58",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b77d",
+        "data": "0c"
+      },
+      "result": {
+        "address": "0x8008B77D",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b79c",
+        "data": "02"
+      },
+      "result": {
+        "address": "0x8008B79C",
+        "bytes_written": 1
+      }
+    },
+    {
+      "tool": "write_memory",
+      "args": {
+        "address": "0x8008b78c",
+        "data": "00000000"
+      },
+      "result": {
+        "address": "0x8008B78C",
+        "bytes_written": 4
+      }
+    },
+    {
+      "tool": "frame_step",
+      "args": {},
+      "result": {
+        "status": "stepped",
+        "frame_number": 2554
+      }
+    },
+    {
+      "tool": "read_memory",
+      "args": {
+        "address": "0x8005fc58",
+        "size": 4
+      },
+      "result": {
+        "address": "0x8005FC58",
+        "size": 4,
+        "data": "00000000"
+      }
+    },
+    {
+      "tool": "take_screenshot",
+      "args": {
+        "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_vs_icon_20261028\\hidden_question_marks.png"
+      },
+      "result": {
+        "status": "screenshot_saved",
+        "path": "C:\\Bust a Groove 2 CE\\notes\\hamm_vs_icon_20261028\\hidden_question_marks.png",
+        "width": 813,
+        "height": 954
+      }
+    },
+    {
+      "tool": "get_status",
+      "args": {},
+      "result": {
+        "state": "paused",
+        "game_serial": "SLUS-01159",
+        "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+        "frame_number": 2555,
+        "internal_frame_number": 949,
+        "global_tick_counter": 1446069373
+      }
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "save_state_loaded": false,
+  "ram_or_code_injected": false,
+  "navigation": [
+    {
+      "button": "Right",
+      "expected": 2,
+      "index": 2,
+      "marked": [
+        2
+      ]
+    },
+    {
+      "button": "Down",
+      "expected": 10,
+      "index": 10,
+      "marked": [
+        10
+      ]
+    },
+    {
+      "button": "Left",
+      "expected": 3,
+      "index": 3,
+      "marked": [
+        3
+      ]
+    },
+    {
+      "button": "Up",
+      "expected": 0,
+      "index": 0,
+      "marked": [
+        0
+      ]
+    }
+  ],
+  "navigation_pass": true,
+  "roster_screenshot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\c_source\\function_navigation.png",
+    "width": 1278,
+    "height": 1314
+  },
+  "command_mode_state": 2,
+  "states_after_commit": [
+    13,
+    33,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+  ],
+  "final_status": {
+    "state": "paused",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 3863,
+    "internal_frame_number": 1855,
+    "global_tick_counter": 2186663910,
+    "session_played_time_seconds": 85,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "0ms \u0002AL\u0001 \u2022 18ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 0 \u0002QF\u0001"
+  },
+  "characters": "0000000007000000",
+  "stage": "0700",
+  "card": {
+    "slot": 0,
+    "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+    "valid": true,
+    "free_blocks": 14,
+    "total_blocks": 16,
+    "file_count": 1,
+    "files": [
+      {
+        "filename": "BASLUS-01159",
+        "title": "BUST A GROOVE 2",
+        "size": 8192,
+        "num_blocks": 1,
+        "deleted": false
+      }
+    ]
+  },
+  "match_screenshot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\c_source\\function_match_smoke.png",
+    "width": 1278,
+    "height": 1314
+  },
+  "left_character_select": true
+}

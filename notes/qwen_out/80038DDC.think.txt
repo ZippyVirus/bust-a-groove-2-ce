@@ -1,0 +1,395 @@
+Let me carefully analyze this MIPS R3000A function at 0x80038DDC.
+
+Let me trace through the instructions step by step:
+
+```
+80038DDC  lui     v0, 0x8005
+80038DE0  lw      v0, 0x6c0c(v0)  ; = 0x80056C0C
+80038DE4  nop
+80038DE8  beqz    v0, 0x80038e2c
+80038DEC  move    a2, a0
+80038DF0  lui     a0, 0x8005
+80038DF4  lw      a0, 0x6c14(a0)  ; = 0x80056C14
+80038DF8  nop
+80038DFC  divu    a1, a0
+80038E00  bnez    a0, 0x80038e0c
+80038E04  nop
+80038E08  break
+80038E0C  mfhi    v0
+80038E10  beqz    v0, 0x80038e2c
+80038E14  nop
+80038E18  lui     v0, 0x8005
+80038E1C  lw      v0, 0x6c18(v0)  ; = 0x80056C18
+80038E20  addu    a1, a1, a0
+80038E24  nor     v0, zero, v0
+80038E28  and     a1, a1, v0
+80038E2C  lui     v0, 0x8005
+80038E30  lw      v0, 0x6c10(v0)  ; = 0x80056C10
+80038E34  nop
+80038E38  srlv    a3, a1, v0
+80038E3C  addiu   v0, zero, -0x2
+80038E40  beq     a2, v0, 0x80038e5c
+80038E44  move    v1, a3
+80038E48  addiu   v0, zero, -0x1
+80038E4C  bne     a2, v0, 0x80038e64
+80038E50  move    v0, a1
+80038E54  j       0x80038e78
+80038E58  andi    v0, v1, 0xffff
+80038E5C  j       0x80038e78
+80038E60  move    v0, a1
+80038E64  lui     a0, 0x8005
+80038E68  lw      a0, 0x6be8(a0)  ; = 0x80056BE8
+80038E6C  sll     v1, a2, 1
+80038E70  addu    v1, v1, a0
+80038E74  sh      a3, 0x0(v1)
+80038E78  jr      ra
+80038E7C  nop
+```
+
+Let me carefully trace the control flow:
+
+**Entry:** a0 is the first argument (let's call it `mode` or `type`), a1 is the second argument (let's call it `value` or `numerator`).
+
+Wait, let me re-read. The function takes a0 and a1 as arguments.
+
+1. `lui v0, 0x8005` → v0 = 0x80050000
+2. `lw v0, 0x6c0c(v0)` → v0 = *(0x80056C0C)
+3. `nop` (delay slot of previous lw)
+4. `beqz v0, 0x80038e2c` — if *(0x80056C0C) == 0, jump to 0x80038E2C
+   - Delay slot: `move a2, a0` → a2 = a0 (always executes)
+5. `lui a0, 0x8005` → a0 = 0x80050000
+6. `lw a0, 0x6c14(a0)` → a0 = *(0x80056C14)
+7. `nop`
+8. `divu a1, a0` → LO = a1 / a0 (unsigned), HI = a1 % a0
+9. `bnez a0, 0x80038e0c` — if a0 != 0, jump to 0x80038E0C (this always happens since we check for 0)
+   - Delay slot: `nop`
+10. `break` — trap (unreachable if a0 != 0, but this is the division-by-zero guard)
+
+Wait, let me re-read. The branch is `bnez a0, 0x80038e0c`. So if a0 != 0, we go to 0x80038E0C. If a0 == 0, we fall through to 0x80038E04 (nop) then 0x80038E08 (break).
+
+Actually wait - the `divu` at 0x80038DFC divides a1 by a0. If a0 is 0, that's a division by zero. On MIPS, division by zero sets LO = 0xFFFFFFFF and HI = dividend. But the `break` instruction would trap.
+
+Let me re-trace:
+
+After `divu a1, a0`:
+- LO = a1 / a0 (unsigned quotient)
+- HI = a1 % a0 (unsigned remainder)
+
+Then `bnez a0, 0x80038e0c`:
+- If a0 != 0: jump to 0x80038E0C
+- If a0 == 0: fall through to 0x80038E04 (nop), then 0x80038E08 (break) — trap!
+
+So the break is a division-by-zero guard. Confirmed.
+
+11. At 0x80038E0C: `mfhi v0` → v0 = HI = a1 % a0 (the remainder)
+12. `beqz v0, 0x80038e2c` — if remainder == 0, jump to 0x80038E2C
+    - Delay slot: `nop`
+
+So if a1 % a0 == 0, we skip the "add and mask" part.
+
+13. At 0x80038E18: `lui v0, 0x8005` → v0 = 0x80050000
+14. `lw v0, 0x6c18(v0)` → v0 = *(0x80056C18)
+15. `addu a1, a1, a0` → a1 = a1 + a0 (original a1 + divisor)
+16. `nor v0, zero, v0` → v0 = ~*(0x80056C18) (bitwise NOT)
+17. `and a1, a1, v0` → a1 = (a1 + a0) & ~*(0x80056C18)
+
+Wait, but a0 was already modified. Let me re-check. At step 6, a0 = *(0x80056C14). At step 8, divu uses a0 as divisor. At step 11, we're at 0x80038E0C. a0 still holds *(0x80056C14). a1 still holds the original a1 (divu doesn't modify its operands).
+
+So: a1 = (original_a1 + *(0x80056C14)) & ~*(0x80056C18)
+
+18. At 0x80038E2C: `lui v0, 0x8005` → v0 = 0x80050000
+19. `lw v0, 0x6c10(v0)` → v0 = *(0x80056C10)
+20. `nop`
+21. `srlv a3, a1, v0` → a3 = a1 >> *(0x80056C10) (logical right shift)
+
+22. `addiu v0, zero, -0x2` → v0 = -2 (0xFFFFFFFE)
+23. `beq a2, v0, 0x80038e5c` — if a2 == -2, jump to 0x80038E5C
+    - Delay slot: `move v1, a3` → v1 = a3 (always executes)
+
+24. `addiu v0, zero, -0x1` → v0 = -1 (0xFFFFFFFF)
+25. `bne a2, v0, 0x80038e64` — if a2 != -1, jump to 0x80038E64
+    - Delay slot: `move v0, a1` → v0 = a1 (always executes)
+
+26. At 0x80038E54: `j 0x80038e78` — jump to return
+    - Delay slot: `andi v0, v1, 0xffff` → v0 = a3 & 0xFFFF
+
+27. At 0x80038E5C: `j 0x80038e78` — jump to return
+    - Delay slot: `move v0, a1` → v0 = a1
+
+28. At 0x80038E64: `lui a0, 0x8005` → a0 = 0x80050000
+29. `lw a0, 0x6be8(a0)` → a0 = *(0x80056BE8)
+30. `sll v1, a2, 1` → v1 = a2 << 1
+31. `addu v1, v1, a0` → v1 = *(0x80056BE8) + (a2 << 1)
+32. `sh a3, 0x0(v1)` → *(0x80056BE8 + a2*2) = a3 (store halfword)
+33. At 0x80038E78: `jr ra` — return
+    - Delay slot: `nop`
+
+Wait, I need to be more careful about the delay slots and which instructions execute on each path.
+
+Let me re-trace the branching logic more carefully:
+
+After `srlv a3, a1, v0` (a3 = a1 >> shift_amount):
+
+**Branch 1:** `beq a2, v0, 0x80038e5c` where v0 = -2
+- Delay slot: `move v1, a3`
+- If a2 == -2: jump to 0x80038E5C
+- If a2 != -2: fall through to 0x80038E48
+
+**If a2 == -2 (jump to 0x80038E5C):**
+- At 0x80038E5C: `j 0x80038e78`
+  - Delay slot: `move v0, a1` → v0 = a1
+- At 0x80038E78: `jr ra` → return a1
+
+Wait, but we also executed `move v1, a3` in the delay slot of the beq. So v1 = a3, but v1 isn't used on this path.
+
+**If a2 != -2 (fall through to 0x80038E48):**
+- `addiu v0, zero, -0x1` → v0 = -1
+- `bne a2, v0, 0x80038e64` — if a2 != -1, jump to 0x80038E64
+  - Delay slot: `move v0, a1` → v0 = a1
+- If a2 == -1: fall through to 0x80038E54
+- If a2 != -1: jump to 0x80038E64
+
+**If a2 == -1 (fall through to 0x80038E54):**
+- `j 0x80038e78`
+  - Delay slot: `andi v0, v1, 0xffff` → v0 = v1 & 0xFFFF = a3 & 0xFFFF
+- At 0x80038E78: `jr ra` → return a3 & 0xFFFF
+
+**If a2 != -1 (jump to 0x80038E64):**
+- At 0x80038E64: `lui a0, 0x8005`
+- `lw a0, 0x6be8(a0)` → a0 = *(0x80056BE8)
+- `sll v1, a2, 1` → v1 = a2 * 2
+- `addu v1, v1, a0` → v1 = *(0x80056BE8) + a2*2
+- `sh a3, 0x0(v1)` → *(0x80056BE8 + a2*2) = a3 (16-bit store)
+- At 0x80038E78: `jr ra` → return v0 (which was set to a1 in the delay slot of bne)
+
+Wait, let me re-check. When we jump to 0x80038E64 from the bne at 0x80038E4C:
+- The delay slot `move v0, a1` executes
+- Then we're at 0x80038E64
+- We do the store
+- Then at 0x80038E78: `jr ra`
+- v0 = a1 (from the delay slot)
+
+So the return value is a1 in this case.
+
+Now let me also handle the early exit paths:
+
+**If *(0x80056C0C) == 0 (beqz at 0x80038DE8):**
+- Delay slot: `move a2, a0` → a2 = a0
+- Jump to 0x80038E2C
+- At 0x80038E2C: `lui v0, 0x8005`
+- `lw v0, 0x6c10(v0)` → v0 = *(0x80056C10)
+- `nop`
+- `srlv a3, a1, v0` → a3 = a1 >> *(0x80056C10)
+- Then continues to the branching logic at 0x80038E3C
+
+Wait, but a1 wasn't modified in this path (we skipped the divu and the add/mask). So a3 = original_a1 >> *(0x80056C10).
+
+**If a1 % a0 == 0 (beqz at 0x80038E10):**
+- Delay slot: `nop`
+- Jump to 0x80038E2C
+- Same as above: a3 = a1 >> *(0x80056C10) (a1 unchanged)
+
+So in both early-exit cases, a1 is unmodified, and a3 = a1 >> shift.
+
+In the "normal" path (a1 % a0 != 0):
+- a1 = (a1 + divisor) & ~mask
+- a3 = a1 >> shift
+
+Now let me think about what this function does semantically:
+
+Arguments:
+- a0: some mode/type selector (compared against -1 and -2)
+- a1: a value (numerator for division, or a raw value)
+
+Globals:
+- 0x80056C0C: a flag/enabler (if 0, skip the division logic)
+- 0x80056C14: a divisor
+- 0x80056C18: a mask (used as ~mask for AND)
+- 0x80056C10: a shift amount
+- 0x80056BE8: base address of a table of 16-bit values (indexed by a0)
+
+The logic:
+1. If enabler (0x80056C0C) is non-zero AND a1 % divisor != 0:
+   - a1 = (a1 + divisor) & ~mask
+2. a3 = a1 >> shift
+3. Based on a0 (the mode):
+   - If a0 == -2: return a1
+   - If a0 == -1: return a3 & 0xFFFF
+   - Otherwise: store a3 as 16-bit at table[a0], return a1
+
+This looks like a timing/frame counter or event scheduler function. The division and modulo suggest it's checking whether a frame counter has hit a particular interval. The shift and mask suggest bit-field extraction.
+
+Actually, let me reconsider. Let me think about what makes sense:
+
+- 0x80056C0C: could be a "timer active" flag
+- 0x80056C14: could be a period/interval
+- 0x80056C18: could be a bitmask for clearing certain bits
+- 0x80056C10: could be a bit shift to extract a field
+- 0x80056BE8: could be a table of 16-bit values (like per-character or per-entity timers)
+
+The a0 parameter being -1, -2, or a non-negative index suggests:
+- -1: "get" mode (return the shifted value, 16-bit)
+- -2: "get raw" mode (return the unshifted value)
+- >= 0: "set" mode (store to table[a0], return the value)
+
+This looks like a periodic event/timer system where:
+- A global counter (a1) is checked against a period
+- If it's not aligned to the period, it's adjusted
+- The result is shifted to extract a bit field
+- The result can be stored to a per-entity table or returned
+
+Let me write the C pseudocode now.
+
+Actually wait, I need to double-check the delay slot for the `beq a2, v0, 0x80038e5c` at 0x80038E40.
+
+```
+80038E3C  addiu   v0, zero, -0x2
+80038E40  beq     a2, v0, 0x80038e5c
+80038E44  move    v1, a3       ← delay slot
+```
+
+Yes, `move v1, a3` is in the delay slot of the beq. It always executes.
+
+```
+80038E48  addiu   v0, zero, -0x1
+80038E4C  bne     a2, v0, 0x80038e64
+80038E50  move    v0, a1       ← delay slot
+```
+
+`move v0, a1` is in the delay slot of the bne. It always executes (when we reach this point).
+
+```
+80038E54  j       0x80038e78
+80038E58  andi    v0, v1, 0xffff   ← delay slot
+```
+
+`andi v0, v1, 0xffff` is in the delay slot of the j. It always executes (when we reach this point).
+
+```
+80038E5C  j       0x80038e78
+80038E60  move    v0, a1       ← delay slot
+```
+
+`move v0, a1` is in the delay slot of the j at 0x80038E5C. It always executes (when we reach this point).
+
+```
+80038E64  lui     a0, 0x8005
+80038E68  lw      a0, 0x6be8(a0)  ; = 0x80056BE8
+80038E6C  sll     v1, a2, 1
+80038E70  addu    v1, v1, a0
+80038E74  sh      a3, 0x0(v1)
+80038E78  jr      ra
+80038E7C  nop
+```
+
+OK so let me trace each path to the return:
+
+**Path A: a2 == -2 (from beq at 0x80038E40)**
+- Delay slot of beq: v1 = a3
+- Jump to 0x80038E5C
+- j 0x80038E78, delay slot: v0 = a1
+- jr ra → return v0 = a1
+
+**Path B: a2 == -1 (from bne at 0x80038E4C, not taken)**
+- Delay slot of bne: v0 = a1
+- Fall through to 0x80038E54
+- j 0x80038E78, delay slot: v0 = v1 & 0xFFFF = a3 & 0xFFFF
+- jr ra → return v0 = a3 & 0xFFFF
+
+**Path C: a2 >= 0 (from bne at 0x80038E4C, taken)**
+- Delay slot of bne: v0 = a1
+- Jump to 0x80038E64
+- lui a0, 0x8005
+- lw a0, 0x6be8(a0) → a0 = *(0x80056BE8)
+- sll v1, a2, 1 → v1 = a2 * 2
+- addu v1, v1, a0 → v1 = *(0x80056BE8) + a2*2
+- sh a3, 0x0(v1) → *(0x80056BE8 + a2*2) = a3 (16-bit)
+- jr ra → return v0 = a1
+
+So the return values are:
+- a2 == -2: return a1 (the possibly-adjusted value)
+- a2 == -1: return a3 & 0xFFFF (the shifted value, 16-bit)
+- a2 >= 0: store a3 to table[a2], return a1
+
+Now let me think about what a1 is at this point:
+- If the early-exit paths were taken (enabler == 0 or a1 % divisor == 0): a1 = original_a1
+- If the normal path was taken: a1 = (original_a1 + divisor) & ~mask
+
+And a3 = a1 >> shift in all cases.
+
+Let me write the C code:
+
+```c
+uint32_t FUN_80038DDC(int32_t a0, uint32_t a1) {
+    // a0: mode (-1, -2, or >= 0 index)
+    // a1: input value (counter or raw value)
+    
+    uint32_t enabler = *(uint32_t*)0x80056C0C;
+    uint32_t divisor = *(uint32_t*)0x80056C14;
+    uint32_t mask = *(uint32_t*)0x80056C18;
+    uint32_t shift = *(uint32_t*)0x80056C10;
+    
+    if (enabler != 0 && divisor != 0 && (a1 % divisor) != 0) {
+        a1 = (a1 + divisor) & ~mask;
+    }
+    
+    uint32_t shifted = a1 >> shift;
+    
+    if (a0 == -2) {
+        return a1;
+    } else if (a0 == -1) {
+        return shifted & 0xFFFF;
+    } else {
+        // a0 >= 0
+        uint16_t *table = (uint16_t*)0x80056BE8;
+        table[a0] = shifted;
+        return a1;
+    }
+}
+```
+
+Wait, I need to be careful. The `divu` is unsigned division. And `a1 % divisor` is the unsigned remainder. Let me make sure I'm using unsigned types.
+
+Also, the `break` instruction at 0x80038E08 is a trap for division by zero. In C, I'll note it as a guard.
+
+Actually, looking more carefully at the flow:
+
+The `beqz v0, 0x80038e2c` at 0x80038DE8 checks if the enabler is 0. If so, we skip to the shift. But we still execute `move a2, a0` in the delay slot.
+
+The `bnez a0, 0x80038e0c` at 0x80038E00 checks if the divisor is non-zero. If zero, we hit the `break` (trap).
+
+The `beqz v0, 0x80038e2c` at 0x80038E10 checks if the remainder is 0. If so, we skip to the shift.
+
+So the condition for the "adjust" path is:
+- enabler != 0 AND divisor != 0 AND (a1 % divisor) != 0
+
+Let me also note: the `divu` at 0x80038DFC divides a1 by a0 (where a0 = divisor). The quotient goes to LO, remainder to HI. We only use HI (the remainder) via `mfhi v0`. We don't actually use the quotient. So this is effectively just computing a1 % divisor.
+
+Actually wait - I realize I should double-check: does `divu` modify a1 or a0? No, MIPS `divu` does not modify its operands. It puts results in LO and HI registers. So a1 and a0 remain unchanged after `divu`.
+
+Let me also verify: in the "adjust" path, we do `addu a1, a1, a0`. At this point, a0 still holds the divisor (it was loaded at 0x80038DF4 and never modified). And a1 still holds the original value. So a1 = original_a1 + divisor. Then `and a1, a1, v0` where v0 = ~mask. So a1 = (original_a1 + divisor) & ~mask. Confirmed.
+
+Now for the table at 0x80056BE8: the datarefs note says "size<= 4" but it's indexed with `a2 << 1` as an offset and stored as a halfword. The note says it's referenced by 107+ other locations. This is clearly a table of 16-bit values. The "size<= 4" in the datarefs probably means the minimum size inferred from a single reference is 4 bytes (one entry), but the actual table is larger.
+
+Let me think about what this could be in the context of Bust a Groove 2. This looks like it could be a frame-based event scheduler or a periodic timer system. The parameters suggest:
+- A global counter (a1) that increments each frame
+- A period (divisor) for when events fire
+- A mask to clear certain bits (maybe to align to a specific bit boundary)
+- A shift to extract a sub-field
+- A table of per-entity values
+
+The -1 and -2 modes suggest "query" vs "set" operations.
+
+Actually, thinking about it more carefully: if a1 is a frame counter, and we're checking if it's divisible by a period, and if not, we round it up to the next multiple (a1 + divisor) and then mask... that's a bit odd. Let me reconsider.
+
+Actually, `(a1 + divisor) & ~mask` doesn't necessarily round up to a multiple. It adds the divisor and then clears certain bits. This is more like: "advance the counter by one period, then clear the lower bits (or specific bits) defined by the mask."
+
+For example, if mask = 0x000F, then ~mask = 0xFFF0, and we'd be clearing the lower 4 bits. This would align the value to a 16-unit boundary.
+
+Combined with the shift, this could be extracting a "tick" or "beat" number from a frame counter.
+
+Let me finalize my analysis. I'm fairly confident in the control flow and the arithmetic. The semantic interpretation is a guess.
+
+One more thing to verify: the `sh` at 0x80038E74 stores a3 (32-bit) as a halfword (16-bit). So only the lower 16 bits of a3 are stored. This is consistent with the `andi v0, v1, 0xffff` in the -1 path, which also masks to 16 bits.
+
+Let me write the final answer.

@@ -1,0 +1,54 @@
+{
+  "method": "Ignore DMA link addresses and GPU-unused POLY_FT4 pad halfwords. Cursor colors depend on frame sine phase.",
+  "comparisons": [
+    {
+      "name": "Heading_Draw",
+      "same_scalar_arguments": true,
+      "same_defined_gpu_fields": true,
+      "old_frame": 625,
+      "new_frame": 121
+    },
+    {
+      "name": "Profile_Draw",
+      "same_scalar_arguments": true,
+      "same_defined_gpu_fields": true,
+      "old_frame": 626,
+      "new_frame": 122
+    },
+    {
+      "name": "NameLabel_Draw",
+      "same_scalar_arguments": true,
+      "same_defined_gpu_fields": true,
+      "old_frame": 627,
+      "new_frame": 123
+    },
+    {
+      "name": "PolyFT4_DrawRect",
+      "same_scalar_arguments": true,
+      "same_defined_gpu_fields": true,
+      "old_frame": 627,
+      "new_frame": 123
+    },
+    {
+      "name": "Tile_Draw",
+      "same_scalar_arguments": true,
+      "same_defined_gpu_fields": true,
+      "old_frame": 627,
+      "new_frame": 123
+    },
+    {
+      "name": "IconGrid_DrawCursor",
+      "same_scalar_arguments": true,
+      "same_defined_gpu_fields": false,
+      "old_frame": 628,
+      "new_frame": 124
+    },
+    {
+      "name": "CommandModeLabel_Draw",
+      "same_scalar_arguments": true,
+      "same_defined_gpu_fields": true,
+      "old_frame": 631,
+      "new_frame": 127
+    }
+  ]
+}

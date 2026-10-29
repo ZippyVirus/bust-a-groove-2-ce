@@ -1,0 +1,229 @@
+Let me carefully analyze this MIPS R3000A function at 0x80027AB0.
+
+Let me decode each instruction:
+
+```
+80027AB0  addiu   sp, sp, -0x28        # sp -= 0x28 (allocate 40 bytes of stack)
+80027AB4  sw      s0, 0x18(sp)         # save s0 at sp+0x18
+80027AB8  move    s0, a0               # s0 = a0 (first argument)
+80027ABC  sw      s1, 0x1c(sp)         # save s1 at sp+0x1c
+80027AC0  move    s1, v0               # s1 = v0 (return value from previous call / second argument?)
+80027AC4  sw      ra, 0x20(sp)         # save ra at sp+0x20
+80027AC8  beqz    s0, 0x80027afc       # if s0 == 0, jump to 0x80027AFC
+80027ACC  sw      v0, 0x10(sp)         # [DELAY SLOT of beqz] save v0 at sp+0x10
+80027AD0  lui     a0, 0x8006           # a0 = 0x80060000
+80027AD4  addiu   a0, a0, -0x1b30      # a0 = 0x80060000 - 0x1B30 = 0x8005E4D0
+80027AD8  addiu   a1, s0, 0x2c         # a1 = s0 + 0x2C
+80027ADC  jal     0x8004572c           # call FUN_8004572C
+80027AE0  addiu   a2, s0, 0x6c         # [DELAY SLOT of jal] a2 = s0 + 0x6C
+80027AE4  lw      a0, 0x94(s0)         # a0 = *(s0 + 0x94)
+80027AE8  jal     0x80027ab0           # call self (recursive call!)
+80027AEC  move    v0, s1               # [DELAY SLOT of jal] v0 = s1
+80027AF0  lw      a0, 0x98(s0)         # a0 = *(s0 + 0x98)
+80027AF4  jal     0x80027ab0           # call self (recursive call!)
+80027AF8  move    v0, s1               # [DELAY SLOT of jal] v0 = s1
+80027AFC  lw      ra, 0x20(sp)         # restore ra
+80027B00  lw      s1, 0x1c(sp)         # restore s1
+80027B04  lw      s0, 0x18(sp)         # restore s0
+80027B08  jr      ra                   # return
+80027B0C  addiu   sp, sp, 0x28         # [DELAY SLOT of jr] sp += 0x28
+```
+
+Now let me trace the control flow:
+
+1. Prologue: allocate 0x28 bytes, save s0, s1, ra. Set s0 = a0, s1 = v0.
+
+2. `beqz s0, 0x80027AFC` - if s0 (which is a0, the first argument) is zero, jump to epilogue.
+   - Delay slot: `sw v0, 0x10(sp)` - this ALWAYS executes (it's in the delay slot of the branch).
+
+3. If s0 != 0:
+   - `lui a0, 0x8006` → a0 = 0x80060000
+   - `addiu a0, a0, -0x1b30` → a0 = 0x80060000 - 0x1B30 = 0x8005E4D0
+   - `addiu a1, s0, 0x2c` → a1 = s0 + 0x2C
+   - `jal 0x8004572c` → call FUN_8004572C(a0=0x8005E4D0, a1=s0+0x2C, a2=s0+0x6C)
+     - Delay slot: `addiu a2, s0, 0x6c` → a2 = s0 + 0x6C
+
+4. `lw a0, 0x94(s0)` → a0 = *(s0 + 0x94)
+   - `jal 0x80027ab0` → recursive call to self with a0 = *(s0+0x94), v0 = s1 (from delay slot)
+     - Delay slot: `move v0, s1` → v0 = s1
+
+5. `lw a0, 0x98(s0)` → a0 = *(s0 + 0x98)
+   - `jal 0x80027ab0` → recursive call to self with a0 = *(s0+0x98), v0 = s1 (from delay slot)
+     - Delay slot: `move v0, s1` → v0 = s1
+
+6. Epilogue (0x80027AFC):
+   - `lw ra, 0x20(sp)`
+   - `lw s1, 0x1c(sp)`
+   - `lw s0, 0x18(sp)`
+   - `jr ra`
+   - Delay slot: `addiu sp, sp, 0x28`
+
+Now let me think about what this function does:
+
+The function takes:
+- a0: a pointer (s0) - this is the main object/struct pointer
+- v0: a value (s1) - this is interesting. v0 is typically a return value from a previous call. But here it's used as a parameter.
+
+Wait, let me reconsider. The function is called recursively. When it calls itself:
+- First recursive call: a0 = *(s0+0x94), v0 = s1 (the original v0)
+- Second recursive call: a0 = *(s0+0x98), v0 = s1 (the original v0)
+
+So the function is traversing a tree structure. Each node has:
+- offset 0x2C: some data (passed as a1 to FUN_8004572C)
+- offset 0x6C: some data (passed as a2 to FUN_8004572C)
+- offset 0x94: pointer to first child (or next node)
+- offset 0x98: pointer to second child (or next node)
+
+The v0 parameter (s1) is passed through all recursive calls but is never used in the function body itself (it's saved and restored, and passed to recursive calls, but not used in the FUN_8004572C call). Wait, actually it IS used - it's stored to sp+0x10 in the delay slot, and it's passed as v0 to recursive calls. But it's not used as an argument to FUN_8004572C.
+
+Actually wait - v0 in MIPS is the return value register. When this function is called, v0 might contain the return value of the previous instruction (which is common in compiler-generated code where the return value of a function call is in v0 and the next function call uses it as an argument). But here, the function saves v0 to s1 and passes it through recursive calls. This suggests v0 is actually a parameter - perhaps a "context" or "state" value that gets threaded through the recursion.
+
+Actually, looking more carefully: the function is called with a0 = pointer, and v0 = some value. The v0 is preserved and passed to recursive calls. This is a common pattern where a value is threaded through a recursive tree traversal.
+
+Let me look at the global 0x8005E4D0:
+- From datarefs.txt: "8005E4D0 size<= 32 exe:80012F34 exe:800131B4 ..." - it's a small global (≤32 bytes) referenced in many places
+- From o3refs.txt: "8005E4D0 size<=0 8008FC8C 8008FCD0 80090DD8" - interesting, size<=0 and referenced from addresses in the 0x8008-0x8009 range (which is beyond the 2MB game RAM at 0x80010000-0x801FFFFF... wait, 0x8008FC8C is within 0x80000000-0x801FFFFF, so it's in game RAM)
+
+Wait, 0x8005E4D0 is within the game RAM range (0x80010000-0x801FFFFF). It's a small global (≤32 bytes).
+
+Now let me think about what FUN_8004572C does. It's called with:
+- a0 = 0x8005E4D0 (a small global)
+- a1 = s0 + 0x2C (a field of the current node)
+- a2 = s0 + 0x6C (another field of the current node)
+
+This looks like it's processing/storing something from the node into the global, or comparing the node's fields against the global.
+
+The structure at s0 appears to be a binary tree node (or linked structure) with:
+- 0x2C: first data field
+- 0x6C: second data field  
+- 0x94: left/first child pointer
+- 0x98: right/second child pointer
+
+This is a classic binary tree traversal (pre-order: process node, then left, then right).
+
+Now, the v0 parameter: it's threaded through all calls. Since it's not used in the function body (only saved, restored, and passed to recursive calls), it might be a "result" accumulator or a context pointer that the caller needs to receive back. Or it could be a flag/state.
+
+Actually, wait. Let me re-examine. The function saves v0 to s1, then in the recursive calls, the delay slot sets v0 = s1. So when the recursive call returns, v0 will be whatever the recursive call returns. But then... the function doesn't use the return value of the recursive calls! It just falls through to the epilogue.
+
+In the epilogue, the function restores ra, s1, s0, and returns. The return value in v0 would be whatever was last written to v0. Let me trace:
+
+Path where s0 != 0:
+1. v0 is saved to sp+0x10 (delay slot of beqz)
+2. FUN_8004572C is called - this may modify v0
+3. First recursive call: v0 is set to s1 in delay slot. The recursive call may modify v0 upon return.
+4. Second recursive call: v0 is set to s1 in delay slot. The recursive call may modify v0 upon return.
+5. Epilogue: v0 is whatever the second recursive call returned (or s1 if the recursive call returned s1, which it would if its s0 was null)
+
+Path where s0 == 0:
+1. v0 is saved to sp+0x10 (delay slot of beqz)
+2. Jump to epilogue
+3. Epilogue: v0 is unchanged from when the function was entered (it was never modified)
+
+Wait, but in the s0==0 path, v0 is NOT modified. So the function returns the original v0. In the s0!=0 path, v0 is whatever the last recursive call returns.
+
+Actually, let me reconsider. The recursive call to self with a0 = *(s0+0x94):
+- If *(s0+0x94) is 0, the recursive call takes the null path and returns v0 = s1 (the original v0 passed in)
+- If *(s0+0x94) is non-zero, it processes that node and returns whatever its last recursive call returns
+
+So the return value is always s1 (the original v0) if all children are null, or it's threaded through the tree. Since the function never modifies v0 in its own body (it only sets v0 = s1 in delay slots before recursive calls), and the recursive calls also preserve v0... the return value is always the original v0!
+
+Wait, that's not quite right. Let me re-trace:
+
+When the function is called:
+- Entry: v0 = some value (let's call it V)
+- s1 = v0 = V
+- If s0 == 0: return with v0 = V (unchanged)
+- If s0 != 0:
+  - Call FUN_8004572C (this may change v0)
+  - Before first recursive call: v0 = s1 = V (delay slot)
+  - First recursive call: enters with a0 = *(s0+0x94), v0 = V
+    - If *(s0+0x94) == 0: returns v0 = V
+    - If *(s0+0x94) != 0: processes, eventually returns v0 = V (by induction)
+  - After first recursive call: v0 = V (by induction)
+  - Before second recursive call: v0 = s1 = V (delay slot)
+  - Second recursive call: enters with a0 = *(s0+0x98), v0 = V
+    - Returns v0 = V (by induction)
+  - After second recursive call: v0 = V
+  - Return: v0 = V
+
+So the function ALWAYS returns the original v0! The v0 is just threaded through. This means v0 is a parameter that the caller passes in and expects back unchanged. It might be a context pointer, a flag, or simply a value that the calling convention requires to be preserved.
+
+Actually, this is a common pattern in recursive functions where the compiler threads a value through. Or it could be that the caller uses v0 for something else and this function just needs to preserve it.
+
+Hmm, but actually in MIPS calling convention, v0 is the return value register. If this function is called as:
+```
+jal FUN_80027AB0
+# v0 now contains the return value
+```
+
+Then the "v0 parameter" is actually just whatever was in v0 before the call (the return value of the previous function). The fact that this function preserves it means it's not using v0 as a meaningful parameter - it's just not clobbering it.
+
+But wait, the recursive calls explicitly set v0 = s1 in the delay slot. This is deliberate - the compiler is ensuring v0 has a specific value when the recursive call starts. This suggests v0 IS meaningful as a parameter.
+
+Let me reconsider: maybe the function signature is `void FUN_80027AB0(void *node, int value)` where the "value" is passed in v0 (non-standard but possible in this codebase). The function threads this value through the recursion.
+
+Or maybe it's simpler: the function is called in a context where v0 already has a value (e.g., from a previous call), and this function just doesn't want to clobber it. The `move v0, s1` in delay slots is the compiler being careful.
+
+Let me look at the notes again:
+- 0x8005E4D0 is a small global (≤32 bytes) referenced in many places
+- It's also referenced from 0x8008FC8C, 0x8008FCD0, 0x80090DD8
+
+Given the tree traversal pattern and the small global, this could be:
+- A scene/object tree traversal
+- A level data structure traversal
+- A sprite/entity hierarchy traversal
+
+The global at 0x8005E4D0 might be a "current state" or "context" that gets updated as each node is processed.
+
+Let me now write the C pseudocode:
+
+```c
+// FUN_80027AB0(void *node, int v0_param)
+// Traverses a binary tree, calling FUN_8004572C on each node
+void FUN_80027AB0(void *node, int v0_param) {
+    if (node == NULL) return;
+    
+    FUN_8004572C((void *)0x8005E4D0, node + 0x2C, node + 0x6C);
+    FUN_80027AB0(*(void **)(node + 0x94), v0_param);
+    FUN_80027AB0(*(void **)(node + 0x98), v0_param);
+}
+```
+
+Wait, but I need to be more careful about the v0 handling. Let me re-examine.
+
+The function:
+1. Saves v0 to s1
+2. If node is null, returns (v0 unchanged)
+3. Calls FUN_8004572C (which may modify v0)
+4. Sets v0 = s1, then calls self recursively
+5. Sets v0 = s1, then calls self recursively
+6. Returns (v0 = whatever last recursive call left it as, which by induction is s1)
+
+So the net effect is: v0 is preserved (always returned as the input value). The function is essentially `void` in terms of v0.
+
+Actually, I realize I should double-check: does FUN_8004572C's return value matter? After the call, v0 is overwritten by the delay slot `move v0, s1` before the first recursive call. So no, FUN_8004572C's return value is discarded.
+
+Let me also note: the `sw v0, 0x10(sp)` in the beqz delay slot is interesting. It saves v0 to the stack. But this saved value is never read back (I don't see any `lw` from sp+0x10). So it's a dead store... unless it's there for debugging or the compiler is being conservative.
+
+Actually wait - could this be a compiler artifact where the compiler saves v0 to the stack as part of its register management, even though it's not strictly necessary? Or maybe it's for a different code path that I'm not seeing (but the listing seems complete for this function).
+
+Let me finalize my analysis:
+
+The function is a pre-order binary tree traversal:
+1. Process current node (call FUN_8004572C with global 0x8005E4D0 and two fields of the node)
+2. Recurse on left child (offset 0x94)
+3. Recurse on right child (offset 0x98)
+
+The v0 parameter is threaded through but not modified (always returned as-is).
+
+The global 0x8005E4D0 (≤32 bytes) is passed as the first argument to FUN_8004572C, likely serving as a context/state that gets modified by that function.
+
+Now let me think about what the node structure might be. Given this is Bust a Groove 2 (a beat-em-up), the tree could represent:
+- A level/scene structure
+- A sprite hierarchy
+- An animation tree
+- A state machine tree
+
+The offsets 0x2C and 0x6C are data fields, while 0x94 and 0x98 are child pointers. The 0x94 and 0x98 being adjacent (4 bytes apart) strongly suggests they are a pair of child pointers (left/right of a binary tree).
+
+Let me write up the final answer.

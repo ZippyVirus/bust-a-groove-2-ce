@@ -1,0 +1,111 @@
+--- decomp/character_select/readable/character_select/select_flow.c	2026-10-22 10:29:07.302400600 -0500
++++ notes/c_source/claude_flow_review/proposals/select_flow.proposed.c	2026-10-22 11:07:03.342380500 -0500
+@@ -1,4 +1,9 @@
+ /*
++ * PROPOSAL (not a build input): copy of readable select_flow.c (sha256
++ * 41b8ee6b...a3c0) with two reviewed changes, SelectState_Choosing (size)
++ * and SelectState_ExitFade (CE_DebugPractice_ExitState interface). See
++ * ../REVIEW.md 4.6/4.12, ../HOOK_ABIS.md 3 and select_flow.diff.
++ *
+  * select_flow.c -- screen entry, per-frame update and the 7-state machine.
+  * Component: Character Select (BUST2.BIN entry 5, RAM 0x8008F6C0).
+  *
+@@ -21,6 +26,9 @@
+ extern TimSprite SelectUiSprites[11];             /* 80096820 */
+ extern SelectIconUV Select_Icon_UV[24];           /* Select Extension 800A2840 */
+ extern int (*SelectStateHandlers[7])(void);       /* 80096A78 */
++/* PROPOSED: ordinary C replacement for the 8002D8D8 detour; see
++ * proposals/ce_debug_practice.c. Belongs in function_prototypes.h. */
++s16 CE_DebugPractice_ExitState(void);
+ 
+ /* ------------------------------------------------------------------------ */
+ /* 8008F76C  CharacterSelect_Init                       Confirmed           */
+@@ -212,17 +220,25 @@
+     int side, other;
+ 
+     IconGrid_ClearCursorBits(&g_SelectIconGroup);
+-    /* Order matters: command-mode cursors first, then choosing cursors. */
++    /* Order matters: command-mode cursors first, then choosing cursors.
++     * State is re-read in the second loop (lb 30(s1) at 8009014C/8009016C),
++     * so a cursor the first loop returns to choosing also gets input.
++     * PROPOSED CHANGE: GCC -Os fully peels these two-iteration loops; the
++     * peeled form is 648 bytes, 4 over the 644-byte slot. Keeping the loops
++     * rolled is a code-size choice only (the original also peels them). */
++#pragma GCC unroll 1
+     for (side = 0; side < 2; side++)
+         if (g_SelectCursor[side].state == CURSOR_COMMAND_MODE) {
+             CommandMode_Input(&g_SelectCursor[side]);
+             Cursor_MarkIcon(&g_SelectCursor[side]);
+         }
++#pragma GCC unroll 1
+     for (side = 0; side < 2; side++)
+         if (g_SelectCursor[side].state == CURSOR_CHOOSING) {
+             CharacterCursor_Input(&g_SelectCursor[side]);
+             Cursor_MarkIcon(&g_SelectCursor[side]);
+         }
++#pragma GCC unroll 1
+     for (side = 0; side < 2; side++) {
+         SelectCursor *c = &g_SelectCursor[side];
+         if (c->state == CURSOR_INACTIVE)
+@@ -398,30 +414,33 @@
+  * branch structure (the CE detour is only on the game-type >= 3, != 4 path). */
+ int SelectState_ExitFade(void)
+ {
+-    int other;
+-    s16 next = 0x16;
++    SelectCursor *other;
++    s16 next = 0x16, mode = 0;
+ 
+     if (!g_SelectScreen.exiting) {
+         Xa_RequestFade(15);
+         g_SelectScreen.exiting = 1;
+         g_SelectScreen.fade_timer = 0;
++        /* PROPOSED CHANGE (size only): one exit_state/exit_mode store pair
++         * shared by every branch, as the original's 80090BDC/80090BFC tails. */
+         if (g_GameType == 2) {
+-            g_SelectScreen.exit_state = 0x12; g_SelectScreen.exit_mode = 0;
++            next = 0x12;
+         } else if (g_GameType == 1) {
+-            g_SelectScreen.exit_state = 0x0E; g_SelectScreen.exit_mode = 0;
++            next = 0x0E;
+         } else if (g_GameType == 4) {                    /* Dance View */
+-            g_SelectScreen.exit_state = 0x18; g_SelectScreen.exit_mode = 1;
+-        } else {
+-            if (g_GameType >= 3) {
+-                /* CE (Ghidra edit at 80090BC8): j 8002D8D8, CE_DebugPractice_Finish.
+-                 * When g_CE_DebugRoute[0] == 2 it clears that flag, rewrites node 0 of all four
+-                 * route rows to the chosen stage (13 -> CPU marker 19), resets the
+-                 * route node and challenger flag, sets g_GameType = 1 and
+-                 * changes next to 0x0E. It then jumps back to 80090BFC. */
+-                CE_DebugPractice_Finish(&next);          /* modelled as a call */
+-            }
+-            g_SelectScreen.exit_state = next; g_SelectScreen.exit_mode = 0;
++            next = 0x18; mode = 1;
++        } else if (g_GameType >= 3) {
++            /* PROPOSED CHANGE: the complete CE_DebugPractice_Finish operation
++             * as an ordinary o32 leaf (proposals/ce_debug_practice.c),
++             * instead of modelling a routine that never returns (it ends with
++             * j 80090BFC and takes its input in v0) as a call. It returns
++             * 0x16, or 0x0E after rerouting Debug Practice; it may set
++             * g_GameType = 1, which the drawing code below reads again.
++             * Inlined, this function compiles to 524 bytes (slot 460). */
++            next = CE_DebugPractice_ExitState();
+         }
++        g_SelectScreen.exit_state = next;
++        g_SelectScreen.exit_mode = mode;
+     }
+ 
+     if (g_GameType == 2 && !g_ChallengerFlag) {
+@@ -438,9 +457,9 @@
+     PlayerPanel_Draw(&g_SelectCursor[g_ActiveSide]);
+     IconGrid_Draw(&g_SelectIconGroup);
+     PanelBackground_Draw();
+-    other = g_ActiveSide ^ 1;
+-    if (g_SelectCursor[other].state == CURSOR_DECIDED) {
+-        PlayerPanel_Draw(&g_SelectCursor[other]);
++    other = &g_SelectCursor[g_ActiveSide ^ 1];
++    if (other->state == CURSOR_DECIDED) {
++        PlayerPanel_Draw(other);
+         return 1;
+     }
+     Profile_Draw();

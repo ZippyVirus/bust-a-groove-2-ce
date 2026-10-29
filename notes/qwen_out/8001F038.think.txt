@@ -1,0 +1,340 @@
+Let me analyze this MIPS function at 0x8001F038 carefully.
+
+First, let me understand the structure:
+
+```
+8001F038  addiu   sp, sp, -0x18      ; push 0x18 bytes of stack
+8001F03C  sw      s0, 0x10(sp)       ; save s0
+8001F040  move    s0, a0             ; s0 = a0 (first argument - destination pointer)
+8001F044  andi    v0, s0, 0x3        ; v0 = a0 & 3 (check alignment)
+8001F048  bnez    v0, 0x8001f05c     ; if a0 is NOT 4-byte aligned, jump to 0x8001F05C
+8001F04C  sw      ra, 0x14(sp)       ; save ra (delay slot of bnez)
+8001F050  andi    v0, a1, 0x3        ; v0 = a1 & 3 (check alignment of source)
+8001F054  beqz    v0, 0x8001f06c     ; if a1 IS 4-byte aligned, jump to 0x8001F06C
+8001F058  srl     v0, a2, 2          ; v0 = a2 >> 2 (delay slot of beqz)
+8001F05C  jal     0x8004b5bc         ; call 0x8004B5BC
+8001F060  move    a0, s0             ; a0 = s0 (destination) (delay slot of jal)
+8001F064  j       0x8001f0b8         ; jump to epilogue (after the copy loops)
+8001F068  move    v0, s0             ; v0 = s0 (delay slot of j)
+8001F06C  andi    v1, a2, 0x3        ; v1 = a2 & 3 (remaining bytes after 4-byte chunks)
+8001F070  sll     v0, v0, 2          ; v0 = (a2 >> 2) << 2 = a2 & ~3 (number of full words)
+8001F074  addu    v0, a1, v0         ; v0 = a1 + (a2 & ~3) = end of word copy region
+8001F078  addu    v1, v0, v1         ; v1 = a1 + (a2 & ~3) + (a2 & 3) = a1 + a2 = end of copy
+8001F07C  beq     a1, v0, 0x8001f098 ; if no words to copy, skip to byte copy
+8001F080  nop
+8001F084  lw      t0, 0x0(a1)       ; load word from source
+8001F088  addiu   a1, a1, 0x4       ; source += 4
+8001F08C  addiu   s0, s0, 0x4       ; dest += 4
+8001F090  bne     a1, v0, 0x8001f084 ; loop while source < end of word region
+8001F094  sw      t0, -0x4(s0)      ; store last word (delay slot of bne)
+8001F098  beq     a1, v1, 0x8001f0b4 ; if no bytes to copy, skip to return
+8001F09C  nop
+8001F0A0  lbu     t0, 0x0(a1)       ; load byte from source
+8001F0A4  addiu   a1, a1, 0x1       ; source += 1
+8001F0A8  addiu   s0, s0, 0x1       ; dest += 1
+8001F0AC  bne     a1, v1, 0x8001f0a0 ; loop while source < end of all data
+8001F0B0  sb      t0, -0x1(s0)      ; store last byte (delay slot of bne)
+8001F0B4  move    v0, s0             ; v0 = s0 (destination pointer, now at end)
+8001F0B8  lw      ra, 0x14(sp)      ; restore ra
+8001F0BC  lw      s0, 0x10(sp)      ; restore s0
+8001F0C0  jr      ra                ; return
+8001F0C4  addiu   sp, sp, 0x18      ; pop stack (delay slot of jr)
+```
+
+Now let me trace the logic:
+
+**Arguments:**
+- a0: destination pointer
+- a1: source pointer
+- a2: number of bytes to copy
+
+**Path 1: a0 is NOT 4-byte aligned (a0 & 3 != 0)**
+- Falls through to 0x8001F05C
+- Calls 0x8004B5BC with a0 = s0 (destination), a1 = source, a2 = length
+- Then jumps to epilogue (0x8001F0B8)
+- Returns v0 (set by the called function, or s0 in delay slot)
+
+Wait, let me re-check. At 0x8001F05C:
+- jal 0x8004b5bc
+- delay slot: move a0, s0
+
+So the call is: a0 = s0 (dest), a1 = source, a2 = length. The function at 0x8004B5BC is called.
+
+After the call, v0 is whatever the called function returns. Then:
+- j 0x8001f0b8 (jump to epilogue)
+- delay slot: move v0, s0
+
+Wait, that's interesting. The delay slot of the `j` sets v0 = s0. So after the jump, v0 = s0 (the original destination pointer). But wait, the called function might have set v0 to something else. Let me re-read:
+
+```
+8001F05C  jal     0x8004b5bc         ; call function
+8001F060  move    a0, s0             ; delay slot: a0 = s0
+8001F064  j       0x8001f0b8         ; jump to epilogue
+8001F068  move    v0, s0             ; delay slot: v0 = s0
+```
+
+So after the jal returns, a0 = s0. Then j to 0x8001F0B8, and in the delay slot v0 = s0. So v0 is set to s0 (the original destination pointer).
+
+Wait, but the called function at 0x8004B5BC might modify s0? Let me check - s0 is a callee-saved register, so the called function should preserve it. So s0 is still the original a0 (destination).
+
+Hmm, but that means the return value on this path is just the original destination pointer, not the end of the copied data. That's a bit odd. Unless the called function does something different.
+
+Actually wait - let me re-read the flow more carefully.
+
+At 0x8001F048: `bnez v0, 0x8001f05c` - if a0 & 3 != 0, branch to 0x8001F05C.
+Delay slot: `sw ra, 0x14(sp)` - this always executes.
+
+So if a0 is not aligned:
+- ra is saved to stack (delay slot)
+- Jump to 0x8001F05C
+- Call 0x8004B5BC with a0=s0, a1=source, a2=length
+- Jump to 0x8001F0B8 (epilogue)
+- v0 = s0 (delay slot)
+- Restore ra, s0, pop stack, return
+
+If a0 IS aligned (a0 & 3 == 0):
+- ra is saved to stack (delay slot)
+- Fall through to 0x8001F050
+- andi v0, a1, 0x3 - check if a1 is aligned
+- beqz v0, 0x8001f06c - if a1 IS aligned, go to word copy
+- delay slot: srl v0, a2, 2
+
+If a1 is NOT aligned (a1 & 3 != 0):
+- v0 = a2 >> 2 (delay slot)
+- Fall through to 0x8001F05C
+- Call 0x8004B5BC with a0=s0, a1=source, a2=length
+- Jump to epilogue, v0 = s0
+
+If a1 IS aligned (a1 & 3 == 0):
+- v0 = a2 >> 2 (delay slot)
+- Jump to 0x8001F06C
+
+At 0x8001F06C:
+- v1 = a2 & 3 (remaining bytes)
+- v0 = (a2 >> 2) << 2 = a2 & ~3 (number of full word multiples)
+- v0 = a1 + (a2 & ~3) (end of word copy region in source)
+- v1 = a1 + (a2 & ~3) + (a2 & 3) = a1 + a2 (end of all data in source)
+
+Then:
+- If a1 == v0 (no words to copy), skip to byte copy at 0x8001F098
+- Otherwise, copy words in a loop
+- Then copy remaining bytes in a loop
+- v0 = s0 (destination, now at end)
+- Return
+
+So this is a **memcpy** function! It copies `a2` bytes from `a1` to `a0`.
+
+The optimization:
+- If either pointer is not 4-byte aligned, it delegates to 0x8004B5BC (a general-purpose memcpy, probably byte-at-a-time)
+- If both are 4-byte aligned, it does word-at-a-time copy for the bulk, then byte-at-a-time for the remainder
+
+The return value is the destination pointer (a0), which is standard for memcpy.
+
+Wait, let me double-check the return value on the aligned path:
+- At 0x8001F0B4: `move v0, s0` - v0 = s0
+
+But s0 has been modified in the loop! s0 is incremented by 4 for each word and by 1 for each byte. So s0 at the end = original_a0 + a2. 
+
+Hmm, that's the END of the destination, not the start. Standard memcpy returns the destination pointer (the start). Let me re-check...
+
+Actually wait, looking more carefully:
+
+In the word loop:
+```
+8001F084  lw      t0, 0x0(a1)
+8001F088  addiu   a1, a1, 0x4
+8001F08C  addiu   s0, s0, 0x4
+```
+
+s0 is being incremented. So at the end, s0 = original_dest + total_bytes_copied.
+
+Then `move v0, s0` returns the END of the copied region, not the start.
+
+Hmm, but on the unaligned path, v0 = s0 (which is the original, unmodified destination since the called function should preserve s0). So on that path, it returns the START.
+
+Wait, that's inconsistent. Let me re-check the unaligned path:
+
+```
+8001F05C  jal     0x8004b5bc
+8001F060  move    a0, s0
+8001F064  j       0x8001f0b8
+8001F068  move    v0, s0
+```
+
+s0 is callee-saved, so after the jal, s0 is still the original a0. So v0 = original_a0. Returns the start.
+
+On the aligned path, s0 is modified in the loops, so v0 = original_a0 + a2. Returns the end.
+
+This is inconsistent. Unless I'm wrong about something. Let me re-read...
+
+Actually, this is a common pattern in PS1 games. The function might be designed to return the destination pointer (start), and the aligned path has a bug, OR the function is designed to return the end pointer and the unaligned path is the one that's "wrong" (or the called function at 0x8004B5BC modifies s0 somehow - but it shouldn't since s0 is callee-saved).
+
+Actually, looking at the project note: "4 bytes (`0x8001F038`) to merge them into one 15-word packet." This suggests the function is used in the context of model/data packet construction, where you'd want to know where the next data should go (i.e., the end of the copied region).
+
+So the intended return value is likely the destination pointer (start), matching standard memcpy. The aligned path returning the end might be intentional for this specific use case, or it might be a minor inconsistency. Let me just document what the code actually does.
+
+Actually wait - I need to re-examine. Let me look at the word copy loop more carefully:
+
+```
+8001F07C  beq     a1, v0, 0x8001f098  ; if source == end_of_words, skip
+8001F080  nop
+8001F084  lw      t0, 0x0(a1)        ; t0 = *source
+8001F088  addiu   a1, a1, 0x4        ; source += 4
+8001F08C  addiu   s0, s0, 0x4        ; dest += 4
+8001F090  bne     a1, v0, 0x8001f084 ; if source != end_of_words, loop
+8001F094  sw      t0, -0x4(s0)       ; *dest = t0 (delay slot)
+```
+
+The loop structure:
+- Check if a1 == v0 (end of word region). If yes, skip.
+- Load word from a1
+- a1 += 4
+- s0 += 4
+- If a1 != v0, loop back
+- Store word at s0-4 (delay slot)
+
+Let me trace with a2 = 8 (2 words, 0 bytes):
+- v0 (end_of_words) = a1 + 8
+- v1 (end_all) = a1 + 8
+
+Iteration 1:
+- a1 != a1+8, so don't skip
+- t0 = *(a1), a1 = a1+4, s0 = s0+4
+- a1 = a1+4 != a1+8, loop
+- sw t0, s0-4 → stores at original_s0+4-4 = original_s0 ✓
+
+Iteration 2:
+- a1 = a1+4 != a1+8, so don't skip
+- t0 = *(a1+4), a1 = a1+8, s0 = s0+8
+- a1 = a1+8 == a1+8, don't loop
+- sw t0, s0-4 → stores at original_s0+8-4 = original_s0+4 ✓
+
+Good, both words are stored correctly.
+
+Let me trace with a2 = 10 (2 words, 2 bytes):
+- v0 (end_of_words) = a1 + 8
+- v1 (end_all) = a1 + 10
+
+Word loop (same as above, copies 2 words):
+- After: a1 = a1+8, s0 = original_s0+8
+
+Byte loop:
+- a1 = a1+8, v1 = a1+10, so a1 != v1, don't skip
+- Iteration 1: t0 = *(a1+8), a1 = a1+9, s0 = original_s0+9
+  - a1 = a1+9 != a1+10, loop
+  - sb t0, s0-1 → stores at original_s0+9-1 = original_s0+8 ✓
+- Iteration 2: t0 = *(a1+9), a1 = a1+10, s0 = original_s0+10
+  - a1 = a1+10 == a1+10, don't loop
+  - sb t0, s0-1 → stores at original_s0+10-1 = original_s0+9 ✓
+
+After all loops: s0 = original_s0 + 10. v0 = s0 = original_s0 + 10.
+
+So the return value on the aligned path is indeed the END of the destination buffer.
+
+On the unaligned path, v0 = s0 = original a0 (start of destination).
+
+This IS inconsistent. But looking at it from the caller's perspective, if the caller always uses the return value as "where to write next data," then the aligned path gives the correct answer (end = next write position) and the unaligned path gives the wrong answer (start, not end).
+
+OR, if the caller uses the return value as "the destination pointer" (like standard memcpy), then the unaligned path is correct and the aligned path is wrong.
+
+Given the project note about "merging into one 15-word packet," the caller probably wants to know where the next data goes, so the END is the useful value. The unaligned path might just be a fallback that doesn't care about the return value, or it's a minor bug.
+
+Actually, I just realized - maybe I should look at this differently. The function at 0x8004B5BC might be a general memcpy that returns the destination start. And this function (0x8001F038) is an optimized version that returns the destination END. The caller might not use the return value at all, or might use it differently depending on the path.
+
+Let me just document what the code does and note the inconsistency.
+
+Now let me also check: is there a case where a2 = 0?
+- a0 aligned, a1 aligned: v0 = a1 + 0 = a1, v1 = a1 + 0 = a1
+  - beq a1, v0 → yes, skip word loop
+  - beq a1, v1 → yes, skip byte loop
+  - v0 = s0 = original_a0. Return original_a0.
+- a0 not aligned: calls 0x8004B5BC with a2=0, returns s0 = original_a0.
+
+OK so for a2=0, both paths return the original destination. That's consistent.
+
+Let me now write the C pseudocode.
+
+```c
+void* memcpy_aligned(void* dest, const void* src, unsigned int len) {
+    // If destination is not 4-byte aligned, or source is not 4-byte aligned,
+    // delegate to general-purpose copy
+    if (((uintptr_t)dest & 3) != 0) {
+        return (void*)FUN_8004B5BC(dest, src, len);
+    }
+    if (((uintptr_t)src & 3) != 0) {
+        return (void*)FUN_8004B5BC(dest, src, len);
+    }
+    
+    // Both aligned: do word-at-a-time copy for the bulk
+    unsigned int word_count = len & ~3;  // number of bytes in full words
+    unsigned int byte_remainder = len & 3;
+    
+    const uint32_t* src_word = (const uint32_t*)src;
+    uint32_t* dest_word = (uint32_t*)dest;
+    
+    // Copy full words
+    for (unsigned int i = 0; i < word_count / 4; i++) {
+        dest_word[i] = src_word[i];
+    }
+    
+    // Copy remaining bytes
+    uint8_t* src_byte = (uint8_t*)(src + word_count);
+    uint8_t* dest_byte = (uint8_t*)(dest + word_count);
+    for (unsigned int i = 0; i < byte_remainder; i++) {
+        dest_byte[i] = src_byte[i];
+    }
+    
+    return (void*)((uint8_t*)dest + len);  // Note: returns END, not start
+}
+```
+
+Wait, but on the unaligned path, it returns the START (s0 unmodified). Let me be more precise:
+
+Actually, I realize I should double-check: does the called function at 0x8004B5BC potentially modify s0? No, s0 is callee-saved in MIPS ABI, so the called function must preserve it. So s0 is still the original dest after the call.
+
+Let me also note: the function saves ra to the stack before the call (in the bnez delay slot at 0x8001F04C). This is unusual - normally you'd save ra right before the jal. But here it's in the delay slot of the bnez, which means it's saved unconditionally (both paths execute it). This is correct because both paths need ra restored at the end.
+
+Wait, actually let me re-examine. The `sw ra, 0x14(sp)` is in the delay slot of `bnez v0, 0x8001f05c`. This means it ALWAYS executes, regardless of whether the branch is taken. So ra is always saved. Good.
+
+But then at 0x8001F0B8, `lw ra, 0x14(sp)` restores it. This is on both paths. Good.
+
+Now, the project note says: "4 bytes (`0x8001F038`) to merge them into one 15-word packet." This is from MODEL_FORMAT.md. This suggests the function is used in the context of 3D model data processing, where multiple small data chunks need to be merged into a single packet. The function is a memcpy used to copy model vertex/face data.
+
+Let me finalize my analysis and write up the answer.
+
+One more thing to check: the `sw t0, -0x4(s0)` and `sb t0, -0x1(s0)` in the delay slots. These are the stores for the LAST iteration of the loop. The loop structure is:
+
+```
+LOAD, INCREMENT, INCREMENT, BRANCH (loop back if not done), STORE (delay slot)
+```
+
+So the pattern is: load the current element, advance pointers, check if done, store the loaded element. This is a standard "load in advance" loop pattern. The store in the delay slot stores the value loaded in the current iteration.
+
+Let me verify: in the word loop, when we exit (a1 == v0):
+- The last iteration loaded t0 from the last word position
+- a1 was incremented to v0
+- s0 was incremented by 4
+- bne fails (a1 == v0), so we fall through
+- Delay slot: sw t0, -4(s0) → stores at s0-4, which is the correct position
+
+Yes, this is correct.
+
+Now for the C code, I need to be careful about the return value inconsistency. Let me just write it as the code does.
+
+Actually, I want to reconsider the return value. Let me look at this from a different angle.
+
+On the unaligned path:
+- v0 = s0 (original dest, unmodified)
+
+On the aligned path:
+- v0 = s0 (modified to dest + len)
+
+If this is meant to be a memcpy, standard returns the dest pointer (start). The unaligned path does this correctly. The aligned path returns dest + len, which is non-standard.
+
+However, in many PS1 game contexts, the "return" of a copy function is used as "where to write next," which would be dest + len. In that case, the aligned path is correct and the unaligned path is the odd one out.
+
+Given the project note about merging packets, I think the intended return is dest + len (the new write position). The unaligned path returning the start is either a bug or the caller doesn't use the return value on that path.
+
+I'll document both behaviors and note the inconsistency.
+
+Let me write the final answer now.

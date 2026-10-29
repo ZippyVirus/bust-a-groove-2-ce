@@ -1,0 +1,218 @@
+{
+  "results": [
+    {
+      "label": "pool_cpu_19",
+      "evidence": "pool_cpu_19.json",
+      "state": 15,
+      "phase": 1,
+      "step": 3,
+      "sub": 33,
+      "elapsed": 49621.8449148,
+      "game_type": 1,
+      "clock": 780,
+      "track": 27,
+      "beat": 8,
+      "judge_beat": 8,
+      "total": 192,
+      "winner": 0,
+      "scores": [
+        0,
+        630
+      ],
+      "ids": [
+        0,
+        0
+      ],
+      "packed": "0080"
+    },
+    {
+      "label": "pool_cpu_20",
+      "evidence": "pool_cpu_20.json",
+      "state": 15,
+      "phase": 1,
+      "step": 3,
+      "sub": 33,
+      "elapsed": 49654.564786,
+      "game_type": 1,
+      "clock": 782,
+      "track": 26,
+      "beat": 6,
+      "judge_beat": 6,
+      "total": 256,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ],
+      "ids": [
+        0,
+        21
+      ],
+      "packed": "0015"
+    },
+    {
+      "label": "pool_cpu_22",
+      "evidence": "pool_cpu_22.json",
+      "state": 15,
+      "phase": 1,
+      "step": 3,
+      "sub": 33,
+      "elapsed": 49686.3688733,
+      "game_type": 1,
+      "clock": 779,
+      "track": 27,
+      "beat": 8,
+      "judge_beat": 8,
+      "total": 192,
+      "winner": 0,
+      "scores": [
+        0,
+        300
+      ],
+      "ids": [
+        0,
+        0
+      ],
+      "packed": "0080"
+    },
+    {
+      "label": "frida_campaign",
+      "evidence": "frida_campaign.json",
+      "state": 15,
+      "phase": 1,
+      "step": 2,
+      "sub": 25,
+      "elapsed": 49759.7654218,
+      "game_type": 1,
+      "clock": 783,
+      "track": 2,
+      "beat": 20,
+      "judge_beat": 20,
+      "total": 320,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ],
+      "ids": [
+        0,
+        2
+      ],
+      "packed": "4002"
+    },
+    {
+      "label": "hamm_conditional_vs",
+      "evidence": "hamm_conditional_vs.json",
+      "state": 15,
+      "phase": 1,
+      "step": 1,
+      "sub": 25,
+      "elapsed": 49789.192216,
+      "game_type": 2,
+      "clock": 14,
+      "track": 2,
+      "beat": 0,
+      "judge_beat": 0,
+      "total": 320,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ],
+      "ids": [
+        0,
+        2
+      ],
+      "packed": "8002"
+    },
+    {
+      "label": "debug_stage_select",
+      "evidence": "debug_stage_select.json",
+      "state": 15,
+      "phase": 1,
+      "step": 2,
+      "sub": 25,
+      "elapsed": 49830.5078044,
+      "game_type": 1,
+      "clock": 777,
+      "track": 0,
+      "beat": 24,
+      "judge_beat": 24,
+      "total": 280,
+      "winner": 0,
+      "scores": [
+        0,
+        0
+      ],
+      "ids": [
+        0,
+        2
+      ],
+      "packed": "0002"
+    },
+    {
+      "label": "repeat_False",
+      "routes": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        11,
+        12,
+        12,
+        12,
+        12,
+        11,
+        12,
+        12,
+        11,
+        6
+      ]
+    },
+    {
+      "label": "repeat_True",
+      "routes": [
+        5,
+        12,
+        5,
+        5,
+        12,
+        5,
+        12,
+        11,
+        5,
+        5,
+        5,
+        12,
+        11,
+        5,
+        5,
+        11,
+        6
+      ]
+    }
+  ],
+  "records": [
+    {
+      "offset": 512,
+      "checksum_valid": true,
+      "p1": "0002",
+      "p2": "0000",
+      "tweak": 241,
+      "version": 3
+    },
+    {
+      "offset": 768,
+      "checksum_valid": true,
+      "p1": "0002",
+      "p2": "0000",
+      "tweak": 241,
+      "version": 3
+    }
+  ],
+  "note": "Loading checks passed. Final profile assertion corrected to compare against observed initial P1=0002/P2=0000, rather than assuming both zero. Card records verified against initial snapshot.",
+  "evidence_log": "loading.log"
+}

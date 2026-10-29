@@ -1,0 +1,373 @@
+Let me analyze this MIPS function at 0x80017DE8 carefully.
+
+First, let me trace through the instructions:
+
+```
+80017DE8  addiu   sp, sp, -0x48          ; allocate 0x48 bytes of stack
+80017DEC  move    a1, a0                  ; a1 = a0 (save original a0)
+80017DF0  sw      s0, 0x40(sp)            ; save s0
+80017DF4  addiu   s0, sp, 0x20            ; s0 = sp + 0x20 (points to stack area)
+80017DF8  sw      ra, 0x44(sp)            ; save ra
+80017DFC  jal     0x8001f0c8              ; call FUN_8001F0C8
+80017E00  move    a0, s0                  ; delay slot: a0 = s0 (arg for next call)
+```
+
+Wait, the jal at 0x80017DFC calls 0x8001f0c8, and the delay slot is `move a0, s0`. So the call is FUN_8001F0C8(a0=s0, a1=original_a0).
+
+Wait, let me re-read. At 0x80017DEC, a1 = a0 (the original argument). Then at 0x80017DFC, jal 0x8001f0c8 with delay slot a0 = s0. So the call is FUN_8001F0C8(a0=s0, a1=original_a0).
+
+But wait, what about a2 and a3? They weren't set before this call, so they're whatever was in them. Let me note that.
+
+Actually, looking more carefully:
+- a1 was set to a0 at 0x80017DEC
+- a0 is set to s0 in the delay slot of the jal
+- a2 and a3 are not explicitly set before this call
+
+So FUN_8001F0C8(a0=s0, a1=original_a0, a2=?, a3=?)
+
+Continuing:
+```
+80017E04  move    a0, s0                  ; a0 = s0
+80017E08  addiu   a1, sp, 0x10            ; a1 = sp + 0x10
+80017E0C  move    a2, a1                  ; a2 = sp + 0x10
+80017E10  lw      v0, 0x34(sp)            ; v0 = [sp+0x34]
+80017E14  lw      v1, 0x38(sp)            ; v1 = [sp+0x38]
+80017E18  lw      a3, 0x3c(sp)            ; a3 = [sp+0x3c]
+80017E1C  subu    v0, zero, v0            ; v0 = -v0
+80017E20  sw      v0, 0x10(sp)            ; [sp+0x10] = -v0
+80017E24  lhu     v0, 0x24(sp)            ; v0 = [sp+0x24] (unsigned halfword)
+80017E28  subu    v1, zero, v1            ; v1 = -v1
+80017E2C  sw      v1, 0x14(sp)            ; [sp+0x14] = -v1
+80017E30  lhu     v1, 0x2c(sp)            ; v1 = [sp+0x2c] (unsigned halfword)
+80017E34  subu    a3, zero, a3            ; a3 = -a3
+80017E38  sw      a3, 0x18(sp)            ; [sp+0x18] = -a3
+80017E3C  subu    v0, zero, v0            ; v0 = -v0
+80017E40  subu    v1, zero, v1            ; v1 = -v1
+80017E44  sh      v0, 0x24(sp)            ; [sp+0x24] = -v0 (halfword)
+80017E48  jal     0x8004588c              ; call FUN_8004588C
+80017E4C  sh      v1, 0x2c(sp)            ; delay slot: [sp+0x2c] = -v1 (halfword)
+```
+
+So before calling FUN_8004588C:
+- a0 = s0 (sp+0x20)
+- a1 = sp+0x10
+- a2 = sp+0x10
+- a3 = -[sp+0x3c]
+
+And the stack at sp+0x10 contains:
+- [sp+0x10] = -[sp+0x34] (word)
+- [sp+0x14] = -[sp+0x38] (word)
+- [sp+0x18] = -[sp+0x3c] (word)
+
+And [sp+0x24] and [sp+0x2c] get negated halfwords stored back.
+
+Wait, let me re-read the stack layout. The function allocated 0x48 bytes. Let me map the stack:
+
+sp+0x00 to sp+0x47 (0x48 bytes total)
+
+s0 = sp + 0x20
+
+So the stack from sp:
+- sp+0x00: 8 bytes (unknown, maybe alignment)
+- sp+0x08: 8 bytes (unknown)
+- sp+0x10: 12 bytes (3 words: the negated values)
+- sp+0x1C: 4 bytes (unknown)
+- sp+0x20: s0 points here (16 bytes: the "output" area)
+  - sp+0x20: 4 bytes
+  - sp+0x24: halfword (negated)
+  - sp+0x26: halfword (unknown)
+  - sp+0x28: 4 bytes
+  - sp+0x2C: halfword (negated)
+  - sp+0x2E: halfword (unknown)
+  - sp+0x30: 4 bytes
+  - sp+0x34: word (input)
+  - sp+0x38: word (input)
+  - sp+0x3C: word (input)
+- sp+0x40: s0 saved
+- sp+0x44: ra saved
+
+Wait, s0 = sp + 0x20, and the inputs are at sp+0x34, sp+0x38, sp+0x3c. Those are within the s0 area (s0+0x14, s0+0x18, s0+0x1c).
+
+So the structure at s0 (sp+0x20) seems to be:
+- s0+0x00: 4 bytes (sp+0x20)
+- s0+0x04: halfword (sp+0x24) - gets negated
+- s0+0x06: halfword (sp+0x26)
+- s0+0x08: 4 bytes (sp+0x28)
+- s0+0x0C: halfword (sp+0x2C) - gets negated
+- s0+0x0E: halfword (sp+0x2E)
+- s0+0x10: 4 bytes (sp+0x30)
+- s0+0x14: word (sp+0x34) - input, gets negated to sp+0x10
+- s0+0x18: word (sp+0x38) - input, gets negated to sp+0x14
+- s0+0x1C: word (sp+0x3C) - input, gets negated to sp+0x18
+
+Hmm, this is interesting. The function reads 3 words from the upper part of the s0 structure, negates them, and writes them to sp+0x10 (which is s0-0x10). It also reads 2 halfwords from the middle of the s0 structure, negates them, and writes them back.
+
+Now continuing:
+```
+80017E50  lui     a0, 0x8006
+80017E54  addiu   a0, a0, -0x1b00  ; = 0x8005E500
+80017E58  move    a1, s0
+80017E5C  lw      v0, 0x10(sp)
+80017E60  lw      v1, 0x14(sp)
+80017E64  lw      a3, 0x18(sp)
+80017E68  move    a2, a0  ; = 0x8005E500
+80017E6C  sw      v0, 0x34(sp)
+80017E70  sw      v1, 0x38(sp)
+80017E74  jal     0x8004572c
+80017E78  sw      a3, 0x3c(sp)
+80017E7C  lw      ra, 0x44(sp)
+80017E80  lw      s0, 0x40(sp)
+80017E84  jr      ra
+80017E88  addiu   sp, sp, 0x48
+```
+
+So before calling FUN_8004572C:
+- a0 = 0x8005E500
+- a1 = s0 (sp+0x20)
+- a2 = 0x8005E500
+- a3 = [sp+0x18] = -[sp+0x3c]
+
+And it stores back:
+- [sp+0x34] = [sp+0x10] (which was -original_[sp+0x34])
+- [sp+0x38] = [sp+0x14] (which was -original_[sp+0x38])
+- [sp+0x3c] = [sp+0x18] (which was -original_[sp+0x3c])
+
+Wait, but the values at sp+0x10, sp+0x14, sp+0x18 were set to the negated values. Then they're read back and stored to sp+0x34, sp+0x38, sp+0x3c. But were they modified by the call to FUN_8004588C?
+
+Actually, looking at the second call FUN_8004572C, it receives a3 = [sp+0x18]. But the values at sp+0x10, sp+0x14, sp+0x18 might have been modified by FUN_8004588C (since a1 and a2 both point to sp+0x10).
+
+So the flow is:
+1. Call FUN_8001F0C8(a0=s0, a1=original_a0) - this presumably fills in the structure at s0
+2. Read 3 words from s0+0x14, s0+0x18, s0+0x1C (sp+0x34, sp+0x38, sp+0x3C)
+3. Negate them, store to sp+0x10, sp+0x14, sp+0x18
+4. Read 2 halfwords from s0+0x04, s0+0x0C (sp+0x24, sp+0x2C)
+5. Negate them, store back to sp+0x24, sp+0x2C
+6. Call FUN_8004588C(a0=s0, a1=sp+0x10, a2=sp+0x10, a3=-[sp+0x3c])
+7. Read back the 3 words from sp+0x10, sp+0x14, sp+0x18
+8. Store them to sp+0x34, sp+0x38, sp+0x3c (overwriting the original values in the s0 structure)
+9. Call FUN_8004572C(a0=0x8005E500, a1=s0, a2=0x8005E500, a3=[sp+0x18])
+10. Restore and return
+
+Wait, I need to re-examine. The stores at 0x80017E6C, 0x80017E70, 0x80017E78 happen BEFORE the jal at 0x80017E74. Let me re-read:
+
+```
+80017E5C  lw      v0, 0x10(sp)            ; v0 = [sp+0x10]
+80017E60  lw      v1, 0x14(sp)            ; v1 = [sp+0x14]
+80017E64  lw      a3, 0x18(sp)            ; a3 = [sp+0x18]
+80017E68  move    a2, a0                   ; a2 = 0x8005E500
+80017E6C  sw      v0, 0x34(sp)            ; [sp+0x34] = v0
+80017E70  sw      v1, 0x38(sp)            ; [sp+0x38] = v1
+80017E74  jal     0x8004572c              ; call FUN_8004572C
+80017E78  sw      a3, 0x3c(sp)            ; delay slot: [sp+0x3c] = a3
+```
+
+So the stores to sp+0x34, sp+0x38, sp+0x3c happen BEFORE the call to FUN_8004572C. The values stored are whatever is in sp+0x10, sp+0x14, sp+0x18 at that point (which may have been modified by FUN_8004588C).
+
+Now let me think about what this function does overall:
+
+1. It takes a pointer (a0) as input
+2. It calls FUN_8001F0C8 with (s0, a0) - s0 is a local buffer
+3. It reads some values from the buffer, negates them
+4. It calls FUN_8004588C with the buffer and the negated values
+5. It reads back the (possibly modified) values
+6. It stores them back into the buffer
+7. It calls FUN_8004572C with 0x8005E500 and the buffer
+
+The address 0x8005E500 is referenced in the project notes as "8005E500 size<= 32" - so it's a 32-byte structure.
+
+The negation pattern (reading values, negating them, passing to a function, reading them back, storing them back) suggests this might be a coordinate transformation or some kind of mathematical operation where the function expects negated inputs but the caller wants to preserve the original sign convention.
+
+Actually, looking more carefully at the pattern:
+- Read 3 words from s0+0x14, s0+0x18, s0+0x1C
+- Negate them → store to sp+0x10, sp+0x14, sp+0x18
+- Read 2 halfwords from s0+0x04, s0+0x0C
+- Negate them → store back to s0+0x04, s0+0x0C
+
+Then call FUN_8004588C(a0=s0, a1=sp+0x10, a2=sp+0x10, a3=negated_word3)
+
+Then read back sp+0x10, sp+0x14, sp+0x18 and store to s0+0x14, s0+0x18, s0+0x1C.
+
+This looks like: the function FUN_8004588C takes a structure pointer, a pointer to 3 coordinates (negated), the same pointer again, and a 4th value (negated). It modifies the 3 coordinates in place. Then the caller writes the results back.
+
+The halfwords at s0+0x04 and s0+0x0C being negated and stored back suggests they are also coordinates (maybe x and z in a 2D sense, or some other pair).
+
+Given the context of Bust a Groove 2 (a beat-em-up game), this could be:
+- A camera/viewport transformation
+- A coordinate system conversion (e.g., between world and screen space)
+- A physics calculation
+
+The 0x8005E500 address (32 bytes) could be a camera struct or a player state struct.
+
+Let me now think about what FUN_8001F0C8 does. It's called with (a0=s0_buffer, a1=original_input). It presumably fills the buffer with some computed values based on the input.
+
+Let me also note: the function doesn't return any value (v0 is not set before jr ra). Actually wait, let me check... After the last jal (FUN_8004572C), v0 would contain whatever that function returned. Then the function does jr ra without modifying v0. So the return value of this function is the return value of FUN_8004572C.
+
+Actually wait - let me re-check. After the jal at 0x80017E74, the delay slot stores a3 to sp+0x3c. Then:
+```
+80017E7C  lw      ra, 0x44(sp)
+80017E80  lw      s0, 0x40(sp)
+80017E84  jr      ra
+80017E88  addiu   sp, sp, 0x48
+```
+
+v0 is not modified after the last call, so the return value is whatever FUN_8004572C returned. Confirmed.
+
+Now let me write the C pseudocode.
+
+Actually, let me reconsider the stack layout. The function allocates 0x48 bytes. Let me map it:
+
+sp+0x00: 0x10 bytes (sp+0x00 to sp+0x0F) - unused/alignment
+sp+0x10: 3 words (12 bytes) - the negated coordinate workspace
+sp+0x1C: 4 bytes - unused
+sp+0x20: s0 points here (the main buffer)
+  - sp+0x20 (s0+0x00): 4 bytes
+  - sp+0x24 (s0+0x04): halfword - negated in place
+  - sp+0x26 (s0+0x06): halfword
+  - sp+0x28 (s0+0x08): 4 bytes
+  - sp+0x2C (s0+0x0C): halfword - negated in place
+  - sp+0x2E (s0+0x0E): halfword
+  - sp+0x30 (s0+0x10): 4 bytes
+  - sp+0x34 (s0+0x14): word - negated, passed to FUN_8004588C, read back
+  - sp+0x38 (s0+0x18): word - negated, passed to FUN_8004588C, read back
+  - sp+0x3C (s0+0x1C): word - negated, passed as a3 to FUN_8004588C, read back
+sp+0x40: saved s0
+sp+0x44: saved ra
+
+Total from sp+0x20 to sp+0x3F = 0x20 = 32 bytes. That matches the "size<=32" note for 0x8005E500!
+
+So the buffer at s0 is 32 bytes, same size as the global at 0x8005E500. This strongly suggests the buffer is a local copy of the same type of structure.
+
+Now, the structure layout (32 bytes):
+- offset 0x00: 4 bytes (word) - unknown
+- offset 0x04: 2 bytes (halfword) - a coordinate that gets negated
+- offset 0x06: 2 bytes (halfword) - unknown
+- offset 0x08: 4 bytes (word) - unknown
+- offset 0x0C: 2 bytes (halfword) - a coordinate that gets negated
+- offset 0x0E: 2 bytes (halfword) - unknown
+- offset 0x10: 4 bytes (word) - unknown
+- offset 0x14: 4 bytes (word) - coordinate, negated for FUN_8004588C
+- offset 0x18: 4 bytes (word) - coordinate, negated for FUN_8004588C
+- offset 0x1C: 4 bytes (word) - coordinate, negated for FUN_8004588C
+
+Total: 0x20 = 32 bytes. ✓
+
+The fact that 0x8005E500 is 32 bytes and the local buffer is also 32 bytes, and the same structure is passed to FUN_8004572C, suggests this is a game object state (maybe a player or enemy position/velocity).
+
+Let me now write the pseudocode:
+
+```c
+// FUN_80017DE8(a0)
+// a0: pointer to input data (or a game object)
+// Returns: return value of FUN_8004572C
+
+int FUN_80017DE8(void *a0) {
+    struct {
+        int field_0x00;
+        short field_0x04;
+        short field_0x06;
+        int field_0x08;
+        short field_0x0C;
+        short field_0x0E;
+        int field_0x10;
+        int field_0x14;
+        int field_0x18;
+        int field_0x1C;
+    } buf;  // 32 bytes at s0 (sp+0x20)
+    
+    int coords[3];  // at sp+0x10, sp+0x14, sp+0x18
+    
+    // Call FUN_8001F0C8 to fill buf based on a0
+    FUN_8001F0C8(&buf, a0);
+    
+    // Negate the three word coordinates
+    coords[0] = -buf.field_0x14;
+    coords[1] = -buf.field_0x18;
+    coords[2] = -buf.field_0x1C;
+    
+    // Negate the two halfword fields in place
+    buf.field_0x04 = (short)(-buf.field_0x04);
+    buf.field_0x0C = (short)(-buf.field_0x0C);
+    
+    // Call FUN_8004588C with buf and negated coords
+    FUN_8004588C(&buf, coords, coords, coords[2]);
+    
+    // Read back the (possibly modified) coords and store into buf
+    buf.field_0x14 = coords[0];
+    buf.field_0x18 = coords[1];
+    buf.field_0x1C = coords[2];
+    
+    // Call FUN_8004572C with global 0x8005E500 and buf
+    return FUN_8004572C((void *)0x8005E500, &buf, (void *)0x8005E500, buf.field_0x1C);
+}
+```
+
+Wait, I need to be more careful. Let me re-trace the argument setup for FUN_8004572C:
+
+```
+80017E50  lui     a0, 0x8006
+80017E54  addiu   a0, a0, -0x1b00  ; a0 = 0x8005E500
+80017E58  move    a1, s0            ; a1 = &buf
+80017E5C  lw      v0, 0x10(sp)      ; v0 = coords[0]
+80017E60  lw      v1, 0x14(sp)      ; v1 = coords[1]
+80017E64  lw      a3, 0x18(sp)      ; a3 = coords[2]
+80017E68  move    a2, a0            ; a2 = 0x8005E500
+80017E6C  sw      v0, 0x34(sp)      ; buf.field_0x14 = coords[0]
+80017E70  sw      v1, 0x38(sp)      ; buf.field_0x18 = coords[1]
+80017E74  jal     0x8004572c        ; FUN_8004572C(a0=0x8005E500, a1=&buf, a2=0x8005E500, a3=coords[2])
+80017E78  sw      a3, 0x3c(sp)      ; buf.field_0x1C = coords[2]
+```
+
+So the stores to buf.field_0x14, buf.field_0x18, buf.field_0x1C happen BEFORE the call to FUN_8004572C. And a3 = coords[2] = buf.field_0x1C (the value that's about to be stored).
+
+Actually, a3 is loaded from sp+0x18 (coords[2]) at 0x80017E64, and then stored to sp+0x3c (buf.field_0x1C) in the delay slot. So a3 = the value being stored.
+
+Let me also double-check: is a3 the negated original or the value after FUN_8004588C modified it? It's whatever is in sp+0x18 at that point. If FUN_8004588C modified coords[2] (at sp+0x18), then a3 is the modified value. If not, it's the negated original.
+
+Since a1 and a2 both point to sp+0x10 (the coords array), FUN_8004588C could have modified them. So a3 is the value after FUN_8004588C.
+
+Now let me think about the return value. After FUN_8004572C returns, v0 holds its return value. The function then does:
+```
+80017E7C  lw      ra, 0x44(sp)
+80017E80  lw      s0, 0x40(sp)
+80017E84  jr      ra
+80017E88  addiu   sp, sp, 0x48
+```
+
+v0 is not modified, so the return value of FUN_80017DE8 is the return value of FUN_8004572C. Confirmed.
+
+Let me also note: the function doesn't check the return value of FUN_8001F0C8 or FUN_8004588C. It just proceeds.
+
+Now for the globals:
+- 0x8005E500: 32-byte structure, read and written (passed as a0 and a2 to FUN_8004572C). The project notes say "size<=32". This is likely a game state or camera/player structure.
+
+Functions called:
+1. FUN_8001F0C8(a0=&buf, a1=original_a0) - fills the buffer
+2. FUN_8004588C(a0=&buf, a1=&coords, a2=&coords, a3=coords[2]) - transforms/modifies coordinates
+3. FUN_8004572C(a0=0x8005E500, a1=&buf, a2=0x8005E500, a3=coords[2]) - final operation, returns value
+
+Let me think about what this could be in the context of Bust a Groove 2. The negation of coordinates suggests a coordinate system conversion (e.g., from one handedness to another, or from world to local space). The 32-byte structure with mixed word and halfword fields could be a player state (position, velocity, facing angle, etc.).
+
+Actually, in many PS1 beat-em-ups, the coordinate system uses different sign conventions for different subsystems. The pattern of:
+1. Get state (FUN_8001F0C8)
+2. Negate some coordinates
+3. Pass to a transformation function (FUN_8004588C)
+4. Write results back
+5. Pass to a final function (FUN_8004572C)
+
+This looks like it could be:
+- Getting a player's state
+- Converting to a different coordinate system (negating axes)
+- Applying some transformation (maybe camera-relative)
+- Storing the result somewhere (0x8005E500)
+
+The fact that 0x8005E500 is passed as both a0 and a2 to FUN_8004572C suggests it might be both an input and output (in-place modification), or it's a "context" parameter.
+
+Let me finalize my analysis. I'll note that I can't determine the exact semantics of the called functions without their code.
+
+One more thing to check: the `lhu` instructions. `lhu` loads an unsigned halfword. So if the value at sp+0x24 is 0xFFFF (which would be -1 as a signed halfword), lhu gives 0x0000FFFF = 65535. Then subu zero, v0 gives 0x00000001. Then sh stores 0x0001. So the negation works correctly for signed halfwords using lhu + subu + sh.
+
+Wait, actually: lhu loads 16 bits zero-extended to 32 bits. So if the halfword is 0x8001 (= -32767 as signed), lhu gives 0x00008001. subu zero, v0 gives 0xFFFF7FFF. sh stores the lower 16 bits: 0x7FFF (= 32767). That's correct negation of -32767.
+
+If the halfword is 0x8000 (= -32768 as signed), lhu gives 0x00008000. subu zero, v0 gives 0xFFFF8000. sh stores 0x8000 (= -32768). That's the overflow case - -(-32768) = 32768 which doesn't fit, so it wraps to -32768. This is standard two's complement behavior.
+
+OK, my analysis is solid. Let me write the final answer.

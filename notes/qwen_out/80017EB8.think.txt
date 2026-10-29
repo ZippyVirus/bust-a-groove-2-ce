@@ -1,0 +1,114 @@
+Let me analyze this MIPS function at 0x80017EB8 step by step.
+
+**Step-by-step disassembly:**
+
+```
+80017EB8  lui     v1, 0x8009          ; v1 = 0x80090000
+80017EBC  lw      a3, -0x5d38(v1)     ; a3 = *(0x80090000 - 0x5d38) = *(0x8008A2C8)  [resolved]
+80017EC0  addiu   sp, sp, -0x28       ; sp -= 0x28
+80017EC4  sw      ra, 0x20(sp)        ; save ra
+80017EC8  lw      v0, 0x0(a1)         ; v0 = *(a1 + 0x0)
+80017ECC  lw      v1, 0x48(a3)        ; v1 = *(a3 + 0x48)
+80017ED0  nop
+80017ED4  subu    v0, v0, v1          ; v0 = *(a1+0) - *(a3+0x48)
+80017ED8  sw      v0, 0x10(sp)        ; *(sp+0x10) = diff_x
+80017EDC  lw      v1, 0x4(a1)         ; v1 = *(a1 + 0x4)
+80017EE0  lw      v0, 0x4c(a3)        ; v0 = *(a3 + 0x4C)
+80017EE4  nop
+80017EE8  subu    v1, v1, v0          ; v1 = *(a1+4) - *(a3+0x4C)
+80017EEC  sw      v1, 0x14(sp)        ; *(sp+0x14) = diff_y
+80017EF0  lw      v0, 0x8(a1)         ; v0 = *(a1 + 0x8)
+80017EF4  lw      v1, 0x50(a3)        ; v1 = *(a3 + 0x50)
+80017EF8  addiu   a1, sp, 0x10        ; a1 = sp + 0x10 (pointer to the 3 diffs)
+80017EFC  subu    v0, v0, v1          ; v0 = *(a1+8) - *(a3+0x50)
+80017F00  jal     0x8004588c          ; call FUN_8004588C
+80017F04  sw      v0, 0x18(sp)        ; *(sp+0x18) = result of call
+80017F08  lw      ra, 0x20(sp)        ; restore ra
+80017F0C  nop
+80017F10  jr      ra                  ; return
+80017F14  addiu   sp, sp, 0x28        ; sp += 0x28 (delay slot of jr ra)
+```
+
+**Analysis:**
+
+The function:
+1. Loads a pointer from global `0x8008A2C8` into `a3`. This is a pointer to some structure (the "stage object" per the notes).
+2. Takes `a1` as an input pointer to a 3-component vector (12 bytes: offsets 0, 4, 8).
+3. Subtracts the stage object's fields at offsets 0x48, 0x4C, 0x50 from the input vector components.
+4. Stores the three differences on the stack at sp+0x10, sp+0x14, sp+0x18.
+5. Calls `0x8004588C` with `a1` pointing to the 3-difference vector.
+6. Stores the return value at sp+0x18.
+7. Returns.
+
+Wait - let me re-check. After the jal, the return value is stored at sp+0x18. But the function doesn't seem to return anything in v0 - it just does `jr ra`. Let me check if v0 is preserved...
+
+After `jal 0x8004588C`, v0 contains the return value. Then `sw v0, 0x18(sp)` stores it. Then `lw ra, 0x20(sp)` restores ra. Then `jr ra`. At this point v0 still holds the return value from the call (it wasn't overwritten). So the function returns the value from FUN_8004588C in v0.
+
+Wait, but the store to sp+0x18 overwrites the third difference component. So the caller's stack area (if a1 pointed there) would be modified. But a1 was changed to sp+0x10 before the call, so the caller's original a1 pointer is no longer used. The stack area sp+0x10..sp+0x1C is local.
+
+Actually wait - let me re-read. The function takes a1 as input. It reads from a1+0, a1+4, a1+8. Then it writes the differences to sp+0x10, sp+0x14, sp+0x18. Then it calls 0x8004588C with a1 = sp+0x10. Then it stores the return value at sp+0x18 (overwriting the z-difference). Then it returns.
+
+The function returns v0 (the result of FUN_8004588C) - Confirmed, since v0 is not modified between the jal return and jr ra.
+
+**What is 0x8008A2C8?**
+From the notes: "builds the stage object *0x8008A2C8" - so 0x8008A2C8 is a pointer to a stage object. The fields at 0x48, 0x4C, 0x50 are likely the stage's position (x, y, z) or center point.
+
+**What is 0x8004588C?**
+This is called with a pointer to a 3-component vector (the difference). It could be:
+- A vector length/magnitude function (returns sqrt(x²+y²+z²))
+- A dot product or normalization function
+- Some kind of distance calculation
+
+Given the context (subtracting a stage position from a point, then calling a function on the difference), this looks like computing the distance from a point to the stage center, or computing a vector relative to the stage.
+
+The most likely interpretation: this function computes the vector from the stage center to the input point, then passes it to a function that probably computes its magnitude (distance) or normalizes it.
+
+Let me write the C pseudocode:
+
+```c
+// FUN_80017EB8
+// a1: pointer to a 3-component vector (x, y, z)
+// Returns: result of FUN_8004588C called on the relative vector
+
+int FUN_80017EB8(void *input_vec) {
+    // a1 = input_vec (3 floats/words: x, y, z)
+    // 0x8008A2C8 = pointer to stage object
+    
+    int *stage = *(int **)0x8008A2C8;  // stage object pointer
+    
+    // Compute relative vector
+    int rel_x = input_vec[0] - stage[0x48/4];  // stage[18]
+    int rel_y = input_vec[1] - stage[0x4C/4];  // stage[19]
+    int rel_z = input_vec[2] - stage[0x50/4];  // stage[20]
+    
+    // Call function with the relative vector
+    int result = FUN_8004588C(&rel_x);  // a1 = &rel_x (points to 3 consecutive ints)
+    
+    return result;
+}
+```
+
+Wait, the offsets 0x48, 0x4C, 0x50 are 72, 76, 80 in decimal. As array indices (dividing by 4): 18, 19, 20. These are three consecutive 32-bit words, which strongly suggests a 3D position vector (x, y, z) stored in the stage object.
+
+The input a1 also has three consecutive 32-bit words at offsets 0, 4, 8 - another 3D vector.
+
+So this is: relative_pos = input_pos - stage_pos, then call FUN_8004588C(relative_pos).
+
+The function at 0x8004588C, given a 3-component vector, most likely computes the vector's magnitude (length) - i.e., sqrt(x² + y² + z²) - which would give the distance from the stage center to the input point. Or it could normalize the vector. Given it returns a single value (stored in v0), magnitude/distance is most likely.
+
+Let me also note: the store to sp+0x18 after the call overwrites rel_z. This is a bit odd - it means the caller can't inspect the relative vector afterward (it's on the local stack and the function is about to return). But since the function returns the scalar result, this is fine.
+
+Actually, I need to be more careful. The function stores the result at sp+0x18, but then immediately returns. The stack frame is destroyed. So the store to sp+0x18 is... pointless? Unless the caller is using the same stack location? No, that doesn't make sense.
+
+Wait - maybe I'm wrong about the return value. Let me re-trace v0:
+- After jal: v0 = return value of FUN_8004588C
+- sw v0, 0x18(sp): stores it (v0 unchanged)
+- lw ra, 0x20(sp): loads ra (v0 unchanged)
+- nop
+- jr ra: returns with v0 = return value of FUN_8004588C
+
+So yes, v0 is the return value. The store to sp+0x18 is redundant/unnecessary but harmless. Or perhaps it's a compiler artifact where the compiler stores the result for potential later use but then just returns it anyway.
+
+Actually, I wonder if the store to sp+0x18 is there because the compiler is being conservative - it stored the three components as a local array, called the function, and then stored the result back into the array (as if the function might modify it in place). But since the function returns a scalar, this is just dead code from the compiler's perspective.
+
+Let me finalize my analysis.

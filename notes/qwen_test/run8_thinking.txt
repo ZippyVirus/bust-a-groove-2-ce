@@ -1,0 +1,525 @@
+Let me carefully analyze this MIPS function at 0x8003564C.
+
+First, let me trace through the instructions:
+
+**Prologue:**
+```
+8003564C  addiu   sp, sp, -0x38        # Allocate 0x38 bytes of stack
+80035650  sw      ra, 0x34(sp)         # Save return address
+80035654  sw      s2, 0x30(sp)         # Save s2
+80035658  sw      s1, 0x2c(sp)         # Save s1
+8003565C  sw      s0, 0x28(sp)         # Save s0
+```
+
+**First SDK call (0x80040DFC):**
+```
+80035660  jal     0x80040dfc           # Call SDK function (no args set before this? Let me check)
+80035664  nop                          # Delay slot
+80035668  beqz    v0, 0x80035660      # If v0 == 0, loop back (retry)
+8003566C  lui     v0, 0x8009          # Delay slot: sets upper bits of v0 (but this is in the delay slot of the beqz)
+```
+
+Wait, let me re-read. The `beqz v0, 0x80035660` at 0x80035668 branches back to 0x80035660 if v0 is zero. The delay slot instruction is `lui v0, 0x8009` at 0x8003566C.
+
+Wait, that's important. If the branch is taken (v0 == 0), the delay slot `lui v0, 0x8009` still executes, overwriting v0. Then we jump back to 0x80035660 and call the SDK function again. But the SDK function call at 0x80035660 will overwrite v0 with its return value anyway. So the delay slot write to v0 is effectively lost when the branch is taken.
+
+If the branch is NOT taken (v0 != 0), the delay slot `lui v0, 0x8009` executes, setting v0 to 0x80090000. Then we continue to 0x80035670.
+
+So the loop at 0x80035660-0x80035668 is:
+- Call 0x80040DFC
+- If it returns 0, retry (loop)
+- If it returns non-zero, proceed
+
+The delay slot of the beqz sets up v0 for the next instruction, but if the branch is taken, v0 gets overwritten by the next SDK call anyway.
+
+Actually wait - let me reconsider. The `beqz v0, 0x80035660` - if v0 is zero, we branch back. The delay slot `lui v0, 0x8009` executes. But then we're at 0x80035660 again, which does `jal 0x80040dfc`. The jal will set v0 to the return value. So yes, the lui in the delay slot is effectively a no-op when the branch is taken.
+
+When the branch is NOT taken, `lui v0, 0x8009` executes, setting v0 = 0x80090000.
+
+**Setting up s2:**
+```
+80035670  addiu   s2, v0, -0x5cc8  ; = 0x8008A338
+```
+So s2 = 0x8008A338. This is the destination buffer pointer.
+
+**Setting up s1:**
+```
+80035674  lui     v1, 0x8005
+80035678  addiu   s1, v1, 0x6b78  ; = 0x80056B78
+```
+So s1 = 0x80056B78. This is the source buffer pointer.
+
+**Setting up s0 (loop counter):**
+```
+8003567C  addiu   s0, zero, 0x3
+```
+s0 = 3. This is the outer loop counter.
+
+**Inner loop:**
+```
+80035680  lw      a1, 0x0(s1)        # Load from source into a1
+80035684  jal     0x80040fcc         # Call SDK function (a0 = sp+0x10, a1 = loaded value)
+80035688  addiu   a0, sp, 0x10       # Delay slot: set a0 to sp+0x10 (stack buffer)
+8003568C  addiu   v0, v0, 0x1        # v0++
+80035690  sltiu   v0, v0, 0x2        # v0 = (v0 < 2) ? 1 : 0
+80035694  bnez    v0, 0x80035680     # If v0 != 0 (i.e., v0 was < 2), loop
+80035698  nop                        # Delay slot
+```
+
+Wait, let me re-trace the inner loop more carefully.
+
+At 0x80035680:
+- `lw a1, 0x0(s1)` - loads a word from s1 into a1
+- `jal 0x80040fcc` - calls SDK function with a0 = sp+0x10 (set in delay slot of jal), a1 = loaded word
+- Delay slot of jal: `addiu a0, sp, 0x10` - sets a0
+
+After the call returns:
+- `addiu v0, v0, 0x1` - v0 = v0 + 1
+- `sltiu v0, v0, 0x2` - v0 = (v0 < 2) ? 1 : 0
+- `bnez v0, 0x80035680` - if v0 != 0 (meaning v0 was < 2 before the increment), loop back
+
+Wait, let me think about this more carefully. v0 is being used as a counter here. But what's its initial value?
+
+Looking back: at 0x8003566C (delay slot of beqz), `lui v0, 0x8009` sets v0 = 0x80090000. Then at 0x80035670, `addiu s2, v0, -0x5cc8` uses v0 but doesn't modify it. So v0 is still 0x80090000 when we enter the inner loop.
+
+Wait, that can't be right for a counter. Let me re-read...
+
+Actually wait. Let me re-read the flow:
+
+```
+80035668  beqz    v0, 0x80035660      # Branch if v0==0
+8003566C  lui     v0, 0x8009          # DELAY SLOT
+80035670  addiu   s2, v0, -0x5cc8     # s2 = 0x8008A338
+```
+
+So after the beqz (not taken), v0 = 0x80090000 (from the delay slot). Then s2 = 0x80090000 + (-0x5cc8) = 0x8008A338.
+
+Then:
+```
+80035674  lui     v1, 0x8005
+80035678  addiu   s1, v1, 0x6b78      # s1 = 0x80056B78
+8003567C  addiu   s0, zero, 0x3       # s0 = 3 (outer loop count)
+```
+
+Now entering the inner loop at 0x80035680. But what is v0 at this point? v0 was set to 0x80090000 by the lui in the delay slot. It hasn't been modified since (the lui/addiu for s2 used v0 as source but didn't change it; the lui/addiu for s1 used v1; the addiu for s0 used zero).
+
+So v0 = 0x80090000 when we enter the inner loop. That's a huge number. Let me re-check the inner loop logic:
+
+```
+8003568C  addiu   v0, v0, 0x1        # v0 = 0x80090000 + 1 = 0x80090001
+80035690  sltiu   v0, v0, 0x2        # sltiu: v0 = (0x80090001 < 2) ? 1 : 0 = 0
+80035694  bnez    v0, 0x80035680     # v0 == 0, so branch NOT taken
+```
+
+So the inner loop executes exactly ONCE! Because v0 starts at 0x80090000 (or whatever large value), after incrementing it's still >= 2, so sltiu gives 0, and the branch is not taken.
+
+Hmm, that seems odd. Let me reconsider.
+
+Actually wait - I need to re-examine. The `beqz v0, 0x80035660` - what if the SDK function at 0x80040DFC returns 1 (or some small non-zero value)? Then v0 is non-zero, the branch is not taken, and the delay slot `lui v0, 0x8009` overwrites v0 to 0x80090000.
+
+But what if the SDK function returns 1? Then v0 = 1, branch not taken, delay slot sets v0 = 0x80090000.
+
+OK so v0 is always 0x80090000 when we get past the beqz (when not taken). So the inner loop runs exactly once.
+
+Wait, but that makes the inner loop structure weird. Let me re-read the code more carefully.
+
+Actually, I think I need to reconsider. Let me look at this differently.
+
+The inner loop:
+- Iteration 1: v0 = 0x80090000 (from delay slot)
+  - lw a1, 0(s1)  → loads word at s1
+  - jal 0x80040fcc with a0=sp+0x10, a1=loaded word
+  - v0 = v0 + 1 = 0x80090001
+  - sltiu v0, v0, 2 → 0 (since 0x80090001 >= 2)
+  - bnez v0 → not taken, exit loop
+
+So yes, the inner loop runs exactly once. The counter logic with sltiu v0, v0, 2 would only make sense if v0 started at 0 or 1. But it starts at 0x80090000.
+
+Hmm, wait. Let me reconsider whether the delay slot of the beqz really sets v0. Let me re-read:
+
+```
+80035668  beqz    v0, 0x80035660
+8003566C  lui     v0, 0x8009
+```
+
+Yes, the delay slot of a branch always executes. So if the branch is NOT taken, `lui v0, 0x8009` executes and v0 becomes 0x80090000.
+
+But wait - what if I'm wrong about the SDK function's return value? The beqz checks if v0 is zero. If the SDK function returns 0, we loop. If it returns non-zero, we proceed. The delay slot then overwrites v0 regardless.
+
+So the inner loop definitely runs once. The `sltiu v0, v0, 2` check is essentially dead code in this context (always evaluates to 0 since v0 is 0x80090000+).
+
+Actually, wait. Let me reconsider the whole thing. Maybe I'm misreading the flow. Let me look at this as a potential 2-iteration loop where the counter is supposed to start at 0.
+
+If v0 were 0 at the start of the inner loop:
+- Iteration 1: v0 = 0+1 = 1, sltiu(1, 2) = 1, bnez → taken, loop
+- Iteration 2: v0 = 1+1 = 2, sltiu(2, 2) = 0, bnez → not taken, exit
+
+That would give 2 iterations. But v0 is 0x80090000, not 0.
+
+Unless... the SDK function at 0x80040fcc modifies v0? Let me check. The jal at 0x80035684 calls 0x80040fcc. The return value of that function would be in v0. So after the call, v0 is whatever 0x80040fcc returned!
+
+So the flow is:
+1. v0 = 0x80090000 (from delay slot of beqz)
+2. Inner loop iteration:
+   - lw a1, 0(s1)
+   - jal 0x80040fcc → v0 = return value of 0x80040fcc
+   - v0 = v0 + 1
+   - sltiu v0, v0, 2
+   - bnez v0, loop
+
+So the loop counter is actually the return value of 0x80040fcc! If 0x80040fcc returns 0, then v0 becomes 1, sltiu(1,2)=1, loop again. If it returns 1, v0 becomes 2, sltiu(2,2)=0, exit. If it returns anything ≥ 1, exit after one iteration.
+
+Hmm, but that's a weird loop structure. Let me think about what 0x80040fcc might be.
+
+Actually, looking at the PS1 SDK, common functions at these addresses:
+- 0x80040DFC could be `CdControlB` or `CdControl` (CD-ROM control)
+- 0x80040FCC could be `CdRead` or `CdReadS` or similar
+
+Wait, let me think about this differently. The function:
+1. Calls 0x80040DFC in a retry loop until it returns non-zero
+2. Sets up a destination pointer (0x8008A338) and source pointer (0x80056B78)
+3. Sets outer loop counter to 3
+4. Inner loop: loads a word from source, calls 0x80040fcc with (sp+0x10, loaded_word), checks return value
+5. After inner loop: uses lwl/lwr to read a 32-bit value from sp+0x10, writes it to s2 (destination), advances s2 by 4
+6. Decrements outer counter, advances source by 4, loops
+
+Wait, I need to re-read the lwl/lwr section:
+
+```
+8003569C  lwl     v0, 0x13(sp)       # Load lower 3 bytes from sp+0x13 into lower 3 bytes of v0
+800356A0  lwr     v0, 0x10(sp)       # Load upper 3 bytes from sp+0x10 into upper 3 bytes of v0
+800356A4  nop
+800356A8  swl     v0, 0x3(s2)        # Store lower 3 bytes of v0 to s2+3
+800356AC  swr     v0, 0x0(s2)        # Store upper 3 bytes of v0 to s2+0
+800356B0  addiu   s2, s2, 0x4        # s2 += 4
+```
+
+So lwl/lwr reads a 32-bit value from sp+0x10 (unaligned access using two aligned loads), and swl/swr writes it to s2 (also handling potential misalignment). Since s2 starts at 0x8008A338 (which is 4-byte aligned: 0x338 / 4 = 0xCC2, so yes aligned), the swl/swr are equivalent to a simple sw. And sp+0x10 is also aligned, so lwl/lwr are equivalent to a simple lw.
+
+Actually wait - 0x8008A338: the last byte is 8, so 0x338 mod 4 = 0. Yes, it's aligned. And sp+0x10 is also aligned. So the lwl/lwr/swl/swr are just a 32-bit load and store. The compiler probably used them because it couldn't prove alignment at compile time, or it's a generic pattern.
+
+Actually, I realize the lwl/lwr pattern is specifically for unaligned 32-bit access. lwl loads the low bytes and lwr loads the high bytes. Together they form a 32-bit load from an arbitrary address. Similarly swl/swr form a 32-bit store. In this case, since both addresses happen to be aligned, it's equivalent to lw/sw, but the code is written to handle the general case.
+
+Now let me re-trace the full function:
+
+```
+// Prologue
+sp -= 0x38
+save ra, s2, s1, s0
+
+// First SDK call with retry
+loop:
+    call 0x80040DFC()  // no arguments? or a0 is whatever was in a0
+    if (v0 == 0) goto loop
+
+// Setup
+s2 = 0x8008A338  // destination
+s1 = 0x80056B78  // source
+s0 = 3           // outer loop count
+
+// Outer loop (3 iterations)
+outer_loop:
+    // Inner loop
+    inner_loop:
+        a1 = *(s1)       // load word from source
+        a0 = sp + 0x10   // buffer on stack
+        v0 = call 0x80040FCC(a0, a1)
+        v0++
+        if (v0 < 2) goto inner_loop  // i.e., if return value was 0, retry
+    
+    // Copy result from stack buffer to destination
+    temp = *(sp + 0x10)   // 32-bit value from stack
+    *s2 = temp
+    s2 += 4
+    
+    s0--
+    s1 += 4
+    if (s0 >= 0) goto outer_loop
+
+// Post-processing
+call 0x800356F8()
+v1 = 0x7F
+v0 = 0x8009... wait
+
+// Let me re-read:
+800356C0  jal     0x800356f8
+800356C4  nop
+800356C8  addiu   v1, zero, 0x7f       // v1 = 0x7F
+800356CC  lui     v0, 0x8009           // v0 = 0x80090000
+800356D0  addiu   a0, zero, 0x7f       // a0 = 0x7F
+800356D4  jal     0x800359a0           // call 0x800359A0(a0=0x7F)
+800356D8  sb      v1, -0x5cce(v0)      // *(0x8008A332) = 0x7F
+```
+
+Wait, let me check the address: lui v0, 0x8009 → v0 = 0x80090000. Then sb v1, -0x5cce(v0) → address = 0x80090000 - 0x5cce = 0x8008A332. And the comment confirms "; = 0x8008A332".
+
+So after the main loop:
+1. Call 0x800356F8 (game function)
+2. Set v1 = 0x7F, a0 = 0x7F
+3. Call 0x800359A0(0x7F) (game function)
+4. Store 0x7F to 0x8008A332
+
+Then epilogue:
+```
+800356DC  lw      ra, 0x34(sp)
+800356E0  lw      s2, 0x30(sp)
+800356E4  lw      s1, 0x2c(sp)
+800356E8  lw      s0, 0x28(sp)
+800356EC  move    v0, zero            // return 0
+800356F0  jr      ra
+800356F4  addiu   sp, sp, 0x38       // delay slot: restore sp
+```
+
+The function returns 0 (v0 = zero).
+
+Now let me think about what the SDK functions are:
+
+0x80040DFC: Called with no explicit arguments (a0 is whatever was in a0 from the caller). It's in a retry loop. This looks like it could be a CD-ROM initialization or status check. Given the context (the function reads data from a fixed address and writes it elsewhere), this might be `CdControlB` with a specific command, or it could be checking CD status.
+
+Actually, looking at the PS1 SDK reference:
+- `CdControl(u_char com, u_char *param, u_char *result)` - CD control
+- `CdControlB` - waits for completion
+
+The retry loop pattern (call, check return, retry if 0) is very typical of CD-ROM operations that need to wait for the drive to be ready.
+
+0x80040FCC: Called with a0 = sp+0x10 (a buffer) and a1 = a word loaded from source. The return value is checked (0 means retry). This looks like it could be a CD read operation where you pass a destination buffer and some parameter.
+
+Actually, thinking about it more:
+- 0x80040DFC could be `CdControlB` (or `CdControl`) - the retry loop suggests waiting for the CD to be ready
+- 0x80040FCC could be `CdRead` or `CdReadS` - reading data from CD
+
+But wait, the source data is at a fixed RAM address (0x80056B78), not from a CD. And the destination is also in RAM (0x8008A338). So this might not be CD reading at all.
+
+Let me reconsider. What if:
+- 0x80040DFC is some kind of "wait for ready" or "get status" function
+- 0x80040FCC is some kind of "read block" or "transfer" function
+
+Given the context of Bust a Groove 2, and the fact that the data is being copied from one RAM location to another in 32-bit chunks (3 iterations = 12 bytes total), this might be:
+- Reading configuration/status data from one area
+- Writing it to another area (perhaps a hardware register area or a different data structure)
+
+The address 0x8008A338 is in the upper RAM area. 0x80056B78 is in the middle of game RAM.
+
+Actually, let me reconsider the SDK functions. In the PsyQ SDK:
+- Common CD functions are around 0x80040xxx
+- 0x80040DFC and 0x80040FCC are 0x100 apart, which is typical for related SDK functions
+
+Looking at the pattern:
+- First call (0x80040DFC): no args, retry until non-zero → could be `CdControlB(1, NULL, NULL)` (Getstat) or similar initialization
+- Second call (0x80040FCC): args are (buffer, value), retry until non-zero → could be a read/seek operation
+
+Actually, I think I should look at this from the PS1 SDK perspective:
+- `CdControlB` typically takes (command, param, result)
+- `CdRead` takes (buffer, sector_count)
+
+Hmm, but the first call has no visible arguments set. Let me check if a0 might have been set by the caller or if it's truly a no-arg call.
+
+Looking at the code: the function starts, allocates stack, saves registers, then immediately calls 0x80040DFC. No arguments are set. So a0, a1, a2 are whatever the caller left them as. This is suspicious for a CD control call which needs at least a command number.
+
+Unless... 0x80040DFC is a function that doesn't take arguments, like a "wait for CD ready" or "get CD status" type function. Or it could be that the arguments are in registers that were set before the call (but we don't see that in this function).
+
+Wait, actually in MIPS calling convention, the first 4 arguments go in a0-a3. If the function at 0x80040DFC takes no arguments, that's fine. But if it's a CD control function, it would need arguments.
+
+Let me just note that I can't definitively identify these without more context. I'll mark them as guesses.
+
+Actually, re-reading the problem statement: "Calls to 0x80040DFC and 0x80040FCC go to Sony PsyQ SDK library functions."
+
+Given the retry pattern and the fact that this is a PS1 game, the most likely candidates are:
+- 0x80040DFC: `CdControlB` or a CD status/ready check
+- 0x80040FCC: `CdRead` or `CdReadS` or a CD data transfer
+
+But the data flow (RAM to RAM) makes me think it might be something else. Perhaps:
+- 0x80040DFC: Some kind of "wait for DMA/transfer ready"
+- 0x80040FCC: Some kind of "read block into buffer"
+
+Actually, you know what, let me reconsider. In many PS1 games, the pattern of:
+1. Call a function in a retry loop (waiting for something to be ready)
+2. Then call another function to actually do the data transfer
+
+This is very typical of CD-ROM reading:
+1. Wait for the CD to be ready (CdControlB with Getstat or similar)
+2. Read data (CdRead)
+
+But the source is in RAM... Unless the "source" at 0x80056B78 is actually a CD-ROM file descriptor or sector number that gets passed to the read function.
+
+Let me reconsider: a1 = *(s1) where s1 = 0x80056B78. This loads a 32-bit value. If this is a CD sector number or file pointer, it makes sense to pass it to a read function.
+
+And the result is stored at sp+0x10 (a 32-bit buffer), then copied to 0x8008A338.
+
+So the flow might be:
+1. Wait for CD ready
+2. For each of 3 items: read a 32-bit value from the CD (using the sector/file info at 0x80056B78+4*i), store the result at 0x8008A338+4*i
+3. Do some post-processing
+
+This makes more sense! The "source" isn't data being copied, it's parameters (like sector numbers) for the read operations.
+
+OK let me now think about the lwl/lwr/swl/swr question (task 4):
+
+The lwl/lwr at sp+0x10 and sp+0x13:
+- lwl v0, 0x13(sp): loads bytes from sp+0x13, sp+0x14, sp+0x15 into the low 3 bytes of v0 (bytes 0,1,2)
+- lwr v0, 0x10(sp): loads bytes from sp+0x10, sp+0x11, sp+0x12 into the high 3 bytes of v0 (bytes 1,2,3)
+
+Together: v0 = *(sp+0x10) as a 32-bit little-endian value.
+
+The swl/swr at s2+3 and s2+0:
+- swl v0, 0x3(s2): stores low 3 bytes of v0 to s2+3, s2+4, s2+5
+- swr v0, 0x0(s2): stores high 3 bytes of v0 to s2, s2+1, s2+2
+
+Together: *(s2) = v0 as a 32-bit little-endian value.
+
+Since both addresses are 4-byte aligned (sp+0x10 is aligned, s2=0x8008A338 is aligned), this is equivalent to a simple lw/sw. The compiler likely emitted the lwl/lwr/swl/swr pattern because it couldn't prove alignment at compile time, or because it's a generic unaligned-access pattern.
+
+Now let me think about what the function does overall:
+
+1. Waits for some SDK resource to be ready (retry loop on 0x80040DFC)
+2. Reads 3 × 32-bit values from a source (using 0x80040FCC), storing results at 0x8008A338, 0x8008A33C, 0x8008A340
+3. Calls 0x800356F8 (game function)
+4. Calls 0x800359A0(0x7F) (game function)
+5. Stores 0x7F at 0x8008A332
+6. Returns 0
+
+The 0x7F value stored at 0x8008A332 (which is 6 bytes before the data area at 0x8008A338) could be a flag or status byte.
+
+Given the context of Bust a Groove 2, and the fact that this reads 12 bytes of data and sets a flag, this could be:
+- Reading game configuration/settings
+- Reading high scores
+- Reading some kind of state data
+- Initializing some subsystem
+
+The 0x7F value could be a "ready" flag or a default value.
+
+Let me now write the C pseudocode:
+
+```c
+int FUN_8003564C(void) {
+    // First SDK call with retry
+    while (!SDK_80040DFC()) {}  // Wait until ready
+    
+    uint32_t *dest = (uint32_t *)0x8008A338;
+    uint32_t *src  = (uint32_t *)0x80056B78;
+    int i;
+    
+    for (i = 0; i < 3; i++) {
+        uint32_t param = *src;
+        uint32_t buffer;  // at sp+0x10
+        
+        // Retry until SDK call succeeds
+        do {
+            SDK_80040FCC(&buffer, param);
+        } while (/* return value was 0 */);
+        
+        *dest = buffer;
+        dest++;
+        src++;
+    }
+    
+    FUN_800356F8();
+    FUN_800359A0(0x7F);
+    *(uint8_t *)0x8008A332 = 0x7F;
+    
+    return 0;
+}
+```
+
+Wait, I need to be more careful about the inner loop. Let me re-trace:
+
+```
+80035680  lw      a1, 0x0(s1)        # a1 = *src
+80035684  jal     0x80040fcc         # v0 = SDK_80040FCC(a0, a1)
+80035688  addiu   a0, sp, 0x10       # a0 = &buffer (delay slot)
+8003568C  addiu   v0, v0, 0x1        # v0 = return_value + 1
+80035690  sltiu   v0, v0, 0x2        # v0 = (return_value + 1 < 2) = (return_value == 0)
+80035694  bnez    v0, 0x80035680     # if return_value == 0, retry
+80035698  nop
+```
+
+So the inner loop retries only if 0x80040FCC returns 0. If it returns non-zero, the loop exits after one successful call. This is the same retry pattern as the outer SDK call.
+
+So the corrected pseudocode:
+
+```c
+int FUN_8003564C(void) {
+    // Wait for SDK resource to be ready
+    while (SDK_80040DFC() == 0) {}
+    
+    uint32_t *dest = (uint32_t *)0x8008A338;
+    uint32_t *src  = (uint32_t *)0x80056B78;
+    int i;
+    
+    for (i = 0; i < 3; i++) {
+        uint32_t param = *src;
+        uint32_t buffer;  // at sp+0x10
+        
+        // Retry until SDK call succeeds (returns non-zero)
+        while (SDK_80040FCC(&buffer, param) == 0) {}
+        
+        *dest = buffer;
+        dest++;
+        src++;
+    }
+    
+    FUN_800356F8();
+    FUN_800359A0(0x7F);
+    *(uint8_t *)0x8008A332 = 0x7F;
+    
+    return 0;
+}
+```
+
+Now for the globals:
+
+1. 0x8008A338 - Written (3 × 32-bit values written here, 0x8008A338, 0x8008A33C, 0x8008A340)
+2. 0x80056B78 - Read (3 × 32-bit values read from here, 0x80056B78, 0x80056B7C, 0x80056B80)
+3. 0x8008A332 - Written (1 byte: 0x7F)
+
+Let me also check: is there anything at sp+0x10? That's a local buffer on the stack, used as the destination for the SDK_80040FCC call.
+
+Now let me think about what these addresses might represent in Bust a Groove 2:
+- 0x8008A338: This is in the upper part of game RAM. Could be a data table, configuration area, or hardware state.
+- 0x80056B78: Middle of game RAM. Could be a source data table, CD file descriptors, or sector numbers.
+- 0x8008A332: Just before the 0x8008A338 data. Writing 0x7F here could be a status/flag byte.
+
+Without more context from the project notes, I'll mark these as guesses.
+
+Let me also think about the SDK functions more carefully:
+
+0x80040DFC: 
+- Called with no arguments (or at least, no arguments are set in this function)
+- Returns 0 (retry) or non-zero (success)
+- In a tight retry loop
+- This pattern is very common for `CdControlB` with a Getstat command, or for waiting on a DMA transfer
+
+Actually, I just realized: if no arguments are set, and the function is called in a loop, it might be a "poll for ready" type function. In the PsyQ SDK, this could be:
+- `CdControlB(1, 0, 0)` - Getstat (but this needs args)
+- Or it could be a simpler "wait for CD ready" wrapper
+
+Since I can't see the arguments being set, and the problem says these are SDK functions, I'll note that the arguments might be set by the caller in registers, or the function might genuinely take no arguments.
+
+Wait, actually I need to reconsider. In the MIPS ABI, a0-a3 hold the first 4 arguments. When the function at 0x8003564C is called, a0-a3 might already contain values from the caller. But since we're looking at this function in isolation, we can only see what it explicitly sets.
+
+For 0x80040DFC: no arguments are explicitly set in this function before the call. So either:
+- The function takes no arguments
+- The arguments are passed via registers set by the caller (which we can't see)
+
+For 0x80040FCC: a0 = sp+0x10, a1 = *(source). These are explicitly set.
+
+I'll note this uncertainty.
+
+Let me finalize my analysis and write up the response.
+
+Actually, one more thought on the lwl/lwr/swl/swr: 
+
+The compiler might have used this pattern because:
+1. It's a generic way to do unaligned 32-bit access
+2. The stack pointer alignment isn't guaranteed at compile time (though in practice sp is always 16-byte aligned, so sp+0x10 is 4-byte aligned)
+3. The address 0x8008A338 is known to be aligned, but the compiler might not know that
+
+In practice, since both addresses are 4-byte aligned, this is equivalent to:
+```c
+uint32_t val = *(uint32_t*)(sp + 0x10);
+*(uint32_t*)s2 = val;
+```
+
+The lwl/lwr/swl/swr are just the compiler's way of handling potentially unaligned access.
+
+Let me write up the final answer now.

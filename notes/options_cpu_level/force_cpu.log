@@ -1,0 +1,16 @@
+levels 5014
+route 2
+match 5 {'state': 15, 'phase': 1, 'step': 1, 'sub': 25, 'elapsed': 38456.1531333, 'game_type': 1, 'clock': 32, 'track': 5, 'beat': 0, 'judge_beat': 0, 'total': 304, 'winner': 0, 'scores': [0, 0]}
+levels 5014
+route 1
+match 2 {'state': 15, 'phase': 1, 'step': 1, 'sub': 25, 'elapsed': 38505.7877093, 'game_type': 1, 'clock': 27, 'track': 2, 'beat': 0, 'judge_beat': 0, 'total': 320, 'winner': 0, 'scores': [0, 0]}
+FORCED scores 31150/20270
+step (4, 1) {'track': 2, 'clock': 9422, 'flag': 0, 'fever': 0, 'winner': 0, 'scores': [33430, 18290]}
+step (4, 5) {'track': 2, 'clock': 9566, 'flag': 0, 'fever': 1, 'winner': 1, 'scores': [31150, 20270]}
+step (5, 6) {'track': 2, 'clock': 9700, 'flag': 0, 'fever': 1, 'winner': 1, 'scores': [31150, 20270]}
+write {'pc': '0x800359A0', 'ra': '0x80035920', 's0': '0x80090000', 's3': '0x80060000', 'flag': 0, 'step': 5, 'sub': 6, 'clock': 9830, 'track': 2}
+write {'pc': '0x80035858', 'ra': '0x80035848', 's0': '0x0000000C', 's3': '0x00000000', 'flag': 0, 'step': 6, 'sub': 1, 'clock': 62, 'track': -1}
+step (6, 1) {'track': -1, 'clock': 62, 'flag': 0, 'fever': 1, 'winner': 1, 'scores': [31150, 20270]}
+step (7, 0) {'track': 28, 'clock': 44, 'flag': 0, 'fever': 1, 'winner': 1, 'scores': [31150, 20270]}
+step (7, 3) {'track': 28, 'clock': 98, 'flag': 0, 'fever': 1, 'winner': 1, 'scores': [31150, 20270]}
+final {'state': 15, 'phase': 1, 'step': 7, 'sub': 3, 'elapsed': 39405.9798424, 'game_type': 1, 'clock': 98, 'track': 28, 'beat': 1, 'judge_beat': 1, 'total': 32, 'winner': 1, 'scores': [31150, 20270], 'flag': 0, 'fever': 1}

@@ -1,0 +1,165 @@
+Let me analyze this function step by step.
+
+```
+800302CC  lui     t4, 0x1          ; t4 = 0x00010000
+800302D0  ori     t4, t4, 0x5058   ; t4 = 0x00015058
+800302D4  subu    sp, sp, t4       ; sp = sp - 0x15058
+800302D8  addu    t5, t4, sp       ; t5 = sp + 0x15058 (original sp)
+800302DC  move    v0, a1           ; v0 = a1 (second argument)
+800302E0  move    a3, a2           ; a3 = a2 (third argument)
+800302E4  addiu   a1, sp, 0x10     ; a1 = sp + 0x10 (points into the new stack frame)
+800302E8  sw      ra, -0x8(t5)     ; save ra at t5 - 8 = sp + 0x15058 - 8 = sp + 0x15050
+800302EC  jal     0x8002ff80       ; call 0x8002ff80
+800302F0  move    a2, v0           ; a2 = v0 (return value of call) -- DELAY SLOT of jal
+800302F4  lui     t4, 0x1          ; t4 = 0x00010000
+800302F8  ori     t4, t4, 0x5058   ; t4 = 0x00015058
+800302FC  addu    t5, t4, sp       ; t5 = sp + 0x15058 (original sp)
+80030300  lw      ra, -0x8(t5)     ; restore ra from t5 - 8
+80030304  nop
+80030308  jr      ra               ; return
+8003030C  addu    sp, sp, t4       ; sp = sp + 0x15058 -- DELAY SLOT of jr ra
+```
+
+Wait, let me re-examine the delay slots carefully.
+
+The `jal 0x8002ff80` at 0x800302EC has a delay slot at 0x800302F0: `move a2, v0`.
+
+Wait, but `move a2, v0` in the delay slot of `jal` means: a2 = v0 is executed BEFORE the jump to 0x8002ff80. But v0 was set by `move v0, a1` at 0x800302DC. So a2 = a1 at this point.
+
+Wait, let me re-read. The sequence is:
+- 0x800302DC: move v0, a1 → v0 = a1
+- 0x800302E0: move a3, a2 → a3 = a2
+- 0x800302E4: addiu a1, sp, 0x10 → a1 = sp + 0x10
+- 0x800302E8: sw ra, -0x8(t5) → save ra
+- 0x800302EC: jal 0x8002ff80 → jump to 0x8002ff80, ra = 0x800302F0
+- 0x800302F0: move a2, v0 → a2 = v0 (this is the delay slot of jal, executes BEFORE the jump takes effect)
+
+So in the delay slot of the jal, a2 = v0. At this point v0 = a1 (original second argument, since it was set at 0x800302DC and hasn't been changed). So a2 = original_a1.
+
+Wait, but a1 was already modified at 0x800302E4 (a1 = sp + 0x10). But v0 still holds the original a1 value. So a2 = original_a1.
+
+So the call to 0x8002ff80 has:
+- a0 = a0 (unchanged, first argument)
+- a1 = sp + 0x10 (modified, points into stack)
+- a2 = original_a1 (set in delay slot)
+- a3 = original_a2 (set at 0x800302E0)
+
+After the call returns:
+- 0x800302F4: lui t4, 0x1 → t4 = 0x10000
+- 0x800302F8: ori t4, t4, 0x5058 → t4 = 0x15058
+- 0x800302FC: addu t5, t4, sp → t5 = sp + 0x15058 = original_sp
+- 0x80030300: lw ra, -0x8(t5) → restore ra
+- 0x80030304: nop
+- 0x80030308: jr ra → return
+- 0x8003030C: addu sp, sp, t4 → sp = sp + 0x15058 (delay slot of jr ra, restores stack)
+
+Now, what does this function do?
+
+It:
+1. Allocates 0x15058 bytes of stack space
+2. Saves ra
+3. Sets up arguments for a call to 0x8002ff80:
+   - a0 = original a0 (first arg)
+   - a1 = sp + 0x10 (a pointer into the allocated stack area, at offset 0x10)
+   - a2 = original a1 (second arg)
+   - a3 = original a2 (third arg)
+4. Calls 0x8002ff80
+5. Restores ra and sp
+6. Returns (v0 from the callee is preserved)
+
+Wait, but v0 is not explicitly preserved. Let me check: after the jal, v0 contains the return value of 0x8002ff80. Then the epilogue doesn't modify v0. So the return value of this function IS the return value of 0x8002ff80.
+
+Actually wait - in the delay slot of jal, `move a2, v0` is executed. This reads v0 (which is original_a1) and writes it to a2. It doesn't modify v0. So after the call, v0 = return value of 0x8002ff80. The epilogue doesn't touch v0. So yes, v0 is passed through.
+
+The project note says: "loader `0x800302CC` at `0x800988B8`, beginning with child 1." This is from TITLE_LOGO_COMMUNITY_EDITION.md. So this is a loader function, and it's referenced at 0x800988B8.
+
+Let me think about what the arguments mean:
+- a0: first argument (unknown purpose, passed through to 0x8002ff80)
+- a1: second argument (original) - passed as a2 to 0x8002ff80, and also stored in v0 before the call
+- a2: third argument - passed as a3 to 0x8002ff80
+- The stack space at sp+0x10 is passed as a1 to 0x8002ff80 - this is likely a buffer for the callee to write into
+
+The 0x15058 bytes of stack is quite large (~84KB). This suggests the callee writes a large buffer. The buffer starts at sp+0x10 (16 bytes in), so the first 16 bytes of the allocation are unused (or used as a header).
+
+Let me think about naming:
+- The function is a wrapper around 0x8002ff80 that allocates a large stack buffer
+- From the notes, it's called a "loader"
+- a0 could be a file handle or stream ID
+- a1 (original) could be a size or a source pointer
+- a2 could be a destination or mode
+
+Actually, looking at the note more carefully: "loader `0x800302CC` at `0x800988B8`, beginning with child 1." This suggests it's part of a title logo loading sequence, and it's the first child in a sequence.
+
+Let me write the C pseudocode:
+
+```c
+// FUN_800302CC
+// Allocates a large stack buffer and calls FUN_8002ff80 with rearranged arguments.
+// From notes: loader at 0x800988B8, beginning with child 1.
+
+int FUN_800302CC(int arg0, int arg1, int arg2) {
+    // Allocate 0x15058 bytes on stack
+    // sp is now at the bottom
+    // Buffer for callee at sp + 0x10
+    
+    int *stack_buffer = (int *)(sp + 0x10);  // 0x15058 - 0x10 = 0x15048 bytes available
+    
+    // Call FUN_8002ff80(arg0, stack_buffer, arg1, arg2)
+    int result = FUN_8002ff80(arg0, stack_buffer, arg1, arg2);
+    
+    // Restore stack
+    // return result
+    return result;
+}
+```
+
+Wait, I need to be more careful. Let me re-examine:
+
+The arguments to FUN_8002ff80:
+- a0 = original a0 (unchanged)
+- a1 = sp + 0x10 (stack buffer pointer)
+- a2 = original a1 (set in delay slot of jal)
+- a3 = original a2 (set before the call)
+
+So the call is: FUN_8002ff80(a0, sp+0x10, a1, a2)
+
+The return value is v0 from FUN_8002ff80, passed through unchanged.
+
+Now let me check: does the function modify any globals? No, it only uses the stack. No global variables are touched.
+
+Let me also verify the stack frame:
+- Total allocation: 0x15058 bytes
+- ra saved at t5 - 8 = original_sp - 8 = (sp + 0x15058) - 8 = sp + 0x15050
+- Buffer at sp + 0x10
+- So the layout from sp (bottom) to original_sp (top):
+  - sp + 0x00 to sp + 0x0F: unused (16 bytes)
+  - sp + 0x10 to sp + 0x1504F: buffer (0x15040 bytes = 86,112 bytes)
+  - sp + 0x15050 to sp + 0x15053: saved ra (4 bytes)
+  - sp + 0x15054 to sp + 0x15057: unused (4 bytes)
+
+Wait, let me recompute. t5 = sp + 0x15058. ra is saved at t5 - 8 = sp + 0x15058 - 8 = sp + 0x15050.
+
+So from sp:
+- sp + 0x00: start of allocation
+- sp + 0x10: buffer start (passed to callee)
+- sp + 0x15050: saved ra
+- sp + 0x15058: original sp (top of allocation)
+
+Buffer size: 0x15050 - 0x10 = 0x15040 bytes = 86,112 bytes. That's about 84KB.
+
+Actually, I realize I should double-check: the buffer pointer is sp + 0x10, and the saved ra is at sp + 0x15050. So the buffer could theoretically extend up to sp + 0x1504F (just before the saved ra), giving 0x15040 bytes. But the callee might only use part of it.
+
+Let me finalize my analysis. The function is a thin wrapper that:
+1. Allocates ~84KB of stack space
+2. Calls FUN_8002ff80 with the first arg unchanged, a stack buffer as the second arg, and the original 2nd and 3rd args shifted to positions 3 and 4
+3. Returns the callee's return value
+
+This is consistent with the "loader" description in the notes - it's likely loading data (a title logo or similar) into a stack-allocated buffer.
+
+For the C code, I should note that in MIPS calling convention, the return value is in v0. The function doesn't modify v0 after the call, so it passes through.
+
+Let me also note: the function doesn't save/restore any other registers (only ra). It clobbers t4, t5, v0 (temporarily, then restored by callee's return), a1, a2, a3. This is typical for a leaf-like wrapper.
+
+Actually, it's not a leaf function since it calls another function. But it only saves ra, which is the minimum required.
+
+Let me write the final answer.

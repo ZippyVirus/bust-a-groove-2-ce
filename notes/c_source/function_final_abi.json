@@ -1,0 +1,377 @@
+{
+  "label": "function_final_abi",
+  "save_state_loaded": false,
+  "ram_or_code_injected": false,
+  "boot": {
+    "status": "booted",
+    "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue"
+  },
+  "menu_states": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    33,
+    3,
+    4,
+    5,
+    6,
+    6,
+    7,
+    7,
+    7,
+    33,
+    12,
+    12,
+    12,
+    12,
+    12
+  ],
+  "entry_registers": {
+    "zero": "0x00000000",
+    "at": "0x80090000",
+    "v0": "0x80096F6A",
+    "v1": "0x800960BC",
+    "a0": "0x80097000",
+    "a1": "0x00000184",
+    "a2": "0x0000002C",
+    "a3": "0x0000000C",
+    "t0": "0x80060000",
+    "t1": "0x80096F5E",
+    "t2": "0x000000A0",
+    "t3": "0x00000001",
+    "t4": "0x800A2800",
+    "t5": "0x80096CBC",
+    "t6": "0x00000018",
+    "t7": "0x8009700C",
+    "s0": "0x80096EFC",
+    "s1": "0x801FFFA8",
+    "s2": "0x80090000",
+    "s3": "0x8009700C",
+    "s4": "0x8005E698",
+    "s5": "0x80060000",
+    "s6": "0x80060000",
+    "s7": "0x80060000",
+    "t8": "0x00000004",
+    "t9": "0x00000019",
+    "k0": "0x80040174",
+    "k1": "0x00006418",
+    "gp": "0x8005E2E0",
+    "sp": "0x801FFF88",
+    "fp": "0x8004F778",
+    "ra": "0x8008F984",
+    "hi": "0xFFFFD8A0",
+    "lo": "0x00004A60",
+    "pc": "0x800A2600"
+  },
+  "entry_pause": {
+    "status": "paused",
+    "pc": "0x800A2600"
+  },
+  "build": {
+    "BAG2CE_USA.bin": "24154d94f82a6a7443a7d84f0ef435e1fa20fa3f09220b1f9faf21b479e7b7c2",
+    "BAG2CE_USA.cue": "9089b3d9dbad64adb4fa305afecd7c4fb43341aef2d460bebc4ce29d94301b56",
+    "BAG2CE_USA.xml": "34e2fd0b4923c0239d6c8ecc5b7f810daa8a3ec6fba244f000e7a795bbfcd4e6",
+    "MANIFEST.txt": "927defa9ce1b281fb7c4866020c0cca2a8ba589439f8331fc0ef6ef0ea916d22",
+    "c_source": {
+      "inputs": {
+        "decomp/character_select/readable/select_extension/select_extension_tables.c": "234798a1da03d72d1a37a1df2a4d85a74d6c90fcf2d0823e23c3515413bce351",
+        "decomp/character_select/readable/bag2_select_types.h": "4caa389798c0f5f9b0977a04447cd897918d1853f752729207ca1214c3a6af0a",
+        "decomp/character_select/c_build/table_reference.json": "41b5af061911e19b641cd728ee630a7a6f7e2fb5d540568cebd95e971583d8a0",
+        "tools/ce_c.py": "1636c3a959200c2eb6e0d8ed4e2098556ce5d7b78b7e514b976753ac4e7d3cb2",
+        "tools/ce_c_functions.py": "e648753afcd7c98f7855b0945a8770b4dc64616747426e16a5d2b4ca9aca19c8",
+        "decomp/character_select/c_build/function_prototypes.h": "cf87bb68b814be6b0391f7b5b66c481fbc3228221dbb3727f154b378db3ecae5",
+        "decomp/character_select/readable/bag2_select_externals.h": "6416534b358d62e1ed85d656b1a09c660c4945345e647b92f667f6b4e5a4ead9",
+        "decomp/character_select/readable/character_select/select_assets.c": "85a31ff9b0dd3f7541d284b40acffeed02aa218d742bdf8156329c6bdf23c29d",
+        "decomp/character_select/readable/character_select/select_cursor.c": "ebab44ee5413b1757363a876bfccfeb37ada2350961fefb5f74a43e6862f2518",
+        "decomp/character_select/readable/character_select/select_draw_helpers.c": "791630f56326145c635f5ca5abcbb97bb73044235e307a87dc39e35fd374a665",
+        "decomp/character_select/readable/character_select/select_flow.c": "ea1abb9eb7a74987744e5931646c2a76d9e42330e64b5bece0a54c26bbbd2101",
+        "decomp/character_select/readable/character_select/select_grid.c": "e11d3d81a4a06c32c8bcc7f12847969adab2cbf788fa486f3f1d7b7c48f00711",
+        "decomp/character_select/readable/character_select/select_panels.c": "3eb35bec496077b1f69bc76d6a7040baead308505547c9cfbde32f1eed3d61a7",
+        "decomp/character_select/readable/character_select/select_stage.c": "011b9284a2c7d1e4756fe4b8e0b053067a940383864ad1581171e3b4d56e0b50",
+        "decomp/character_select/readable/character_select/select_unreachable.c": "775d7aca69ee7a905aacbeb027e4a39d2fcd2c80c5c7ca5339ead383ee2b6943",
+        "decomp/character_select/readable/external/ce_external_hooks.c": "a5979236eca720e820c5be4e3b1313a1d6b7f81b324150d46628d48f3d4efccf",
+        "decomp/character_select/readable/select_extension/select_extension.c": "0d39ffdce0a1931a536a9020b209b11a90e41d7d1c223ba953faf270dd8c38ea"
+      },
+      "tables": {
+        "Select_Grid_ObjectIDs": "010003000600020004000b000a000900080005000d000c0007000e0011000f00100012001300140015001600170018000000000000000000",
+        "Select_Icon_UV": "2c002c1c001c2c1c2c702c1c00702c1c00a82c1c008c2c1c00542c1c00002c1c2c1c2c1c2c542c1c00382c1c2c382c1c58002c1c581c2c1c58382c1c58542c1c58702c1c588c2c1c841c2c1c84382c1c84542c1c84702c1c848c2c1c84a82c1c",
+        "Select_PanelColors": "e8c82800787878006477c000edee58009c78b800d79d38004462ad00a7bcdf00b613920040489000403c9000168c9600269f4500fab4340093c83f00d7bc42009b87590000802800e8c82800e8c82800e8c82800e8c82800e8c82800e8c82800",
+        "Select_NameLabels": "00518c1d01000000005da91d000000000025a819000000000000b9250000000000758c1f010000000079aa1d000000000096a61d0000000000b3c01d0000000000948b2201000000003e811f0000000000d0b81e000000000070a4320200000000a1ad1b02000000001c8d350100000000309d3f0200000000b8bf2a010000000000b11c010000000000b1300200000000e2901b0100000000518c1d0100000000518c1d0100000000518c1d0100000000518c1d0100000000518c1d01000000",
+        "Select_Profiles": "0014ab00580251003e0054000016b700ee025e00420056000110a200c20152003a005400000b8d0068014100250044000118a800ea0159003a005400010d980086014d0030004f00ff1fb7000c03600055005f000111aa00cc015400370055000015b300a802580044005600002fb2008a02560043005700ffff9b00ffffffffffffffffffff34009808c409a406280affff21000a00200022002200ffff2a002c01250026002700ffff2d002500280029002d000022af00feff50003d005200ffffa400ffffffffffffffffffffb900d408ac0094009c0001ffffffffffffffffffffff0014ab00580251003e0054000014ab00580251003e0054000014ab00580251003e0054000014ab00580251003e0054000014ab00580251003e005400",
+        "StageRing_StageIds": "000205010a07030804090b06000d0000",
+        "Stage_RingSlotById": "0003010608020b050709040a0c000000",
+        "MirrorGroupByObject": "0000000001000000020000000300000004000000050000000700000008000000090000000a0000000b00000006000000050000000d0000000e0000000f0000001000000011000000",
+        "CursorDirectionMasks": "001000400080002000300090006000c0",
+        "PortraitWaveOffsets": "0102030404030201fffefdfcfcfdfeff00010203040302010102030404030201"
+      },
+      "toolchain": {
+        "path": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.0f1\\Editor\\Data\\PlaybackEngines\\WebGLSupport\\BuildTools\\Emscripten\\llvm\\clang.exe",
+        "version": "clang version 22.0.0git (https://github-com-cache.bf.unity3d.com/Unity-Technologies/llvm-project e5071069e879dbf97a239cda009f8a3e3a4a7365)",
+        "flags": [
+          "--target=i386-none-elf",
+          "-std=c11",
+          "-ffreestanding",
+          "-fno-builtin",
+          "-fno-pic",
+          "-fno-pie",
+          "-fno-common",
+          "-fdata-sections",
+          "-fno-ident",
+          "-fno-stack-protector",
+          "-fno-addrsig",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-Wno-missing-field-initializers",
+          "-c",
+          "C:\\Bust a Groove 2 CE\\BAG2_build\\generated\\c_source\\tables_translation_unit.c",
+          "-o",
+          "C:\\Bust a Groove 2 CE\\BAG2_build\\generated\\c_source\\select_tables.o"
+        ],
+        "object_sha256": "7a59984c3ebff9617fabaa1ef9109d0227f37ee75354f996b8e68b3f8869671a",
+        "mode": "integer-data-only; i386 ELF32 LE layout; no machine code imported"
+      },
+      "functions": {
+        "regions": {
+          "C_FunctionCode": {
+            "component": "Select Extension",
+            "address": "800A2600",
+            "bytes": "000085a4020086a40800e00301000224a902822409008424000040a0e4ff4224fdff4414000000000800e003010002240000838c0000000011006010251000001e008680010005240d00c514000000001a00858000000000c010050023104500801002002118620019008290250064900100422425104400250062a0010002240800e00300000000000083840000c284000000002310430083130200010003240200423023106200180047000000a79412100000211047000000a2a40200c2840200848400000000231044008313020002004230231862001000a28700000000180062000200a39412100000211043000200a2a40800e00301000224000082840000a38402008684231862008318030021104300000082a40200a2840000000023104600831002002130c200020086a40800e003211062000000838400000000050060108313030002004230ffff632421104300000082a4020083840000000006006010000000008313030002004230ffff632421104300020082a40800e0030100022400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "IconGroup_SetPosition": {
+            "component": "Character Select",
+            "address": "80092218",
+            "bytes": "8089020800000000"
+          },
+          "IconGrid_ClearCursorBits": {
+            "component": "Character Select",
+            "address": "800920E0",
+            "bytes": "8489020800000000"
+          },
+          "Cursor_MarkIcon": {
+            "component": "Character Select",
+            "address": "80092084",
+            "bytes": "8c89020800000000"
+          },
+          "Motion_AccelToward": {
+            "component": "Character Select",
+            "address": "80095FC0",
+            "bytes": "a289020800000000"
+          },
+          "Motion_EaseToward": {
+            "component": "Character Select",
+            "address": "8009602C",
+            "bytes": "bf89020800000000"
+          },
+          "Motion_DecayVelocity": {
+            "component": "Character Select",
+            "address": "8009606C",
+            "bytes": "ce89020800000000"
+          }
+        },
+        "symbols": {
+          "Motion_EaseToward": {
+            "address": 2148148988,
+            "size": 60
+          },
+          "IconGroup_SetPosition": {
+            "address": 2148148736,
+            "size": 16
+          },
+          "IconGrid_ClearCursorBits": {
+            "address": 2148148752,
+            "size": 32
+          },
+          "Cursor_MarkIcon": {
+            "address": 2148148784,
+            "size": 88
+          },
+          "Motion_AccelToward": {
+            "address": 2148148872,
+            "size": 116
+          },
+          "Motion_DecayVelocity": {
+            "address": 2148149048,
+            "size": 76
+          }
+        },
+        "toolchain": {
+          "path": "C:\\Bust a Groove 2 CE\\tools\\toolchains\\psn00bsdk-0.24\\bin\\mipsel-none-elf-gcc.exe",
+          "version": "mipsel-none-elf-gcc.exe (GCC) 12.3.0",
+          "flags": [
+            "-march=r3000",
+            "-mtune=r3000",
+            "-mabi=32",
+            "-msoft-float",
+            "-mno-abicalls",
+            "-fno-pic",
+            "-G0",
+            "-Os",
+            "-std=c11",
+            "-ffreestanding",
+            "-fno-builtin",
+            "-fno-common",
+            "-fno-stack-protector",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-Werror=implicit-function-declaration",
+            "-Werror=incompatible-pointer-types",
+            "-include",
+            "C:\\Bust a Groove 2 CE\\decomp\\character_select\\c_build\\function_prototypes.h"
+          ],
+          "elf_sha256": "add3166e735f660394a3ad657a0e12e25a986c53400401541ccb5816edee8e11",
+          "compiler_sha256": "6ccbdb837a0163a971faf38816717f050fd535d8553d87f570f23c6cfdd9f7ae",
+          "mode": "MIPS-I o32 soft-float; six reviewed C entries",
+          "compiled_translation_units": 10
+        }
+      }
+    },
+    "patch_bundles": {
+      "index.json": "19b9196739fc6a6b830fae448303c8582e6bfe559a40e83a6e47a91af2070360",
+      "USA_BUST2.BIN.patch": "4bad814d60459d4d9daeb1e212dcce9da07bd5ae0d24fb1c05f4a38b08a389d3",
+      "USA_SLUS_011.59.patch": "b5e0b7c9675ad1f67ba96f7e347cde44653b2105bb294d76e80012e1b2725e71"
+    },
+    "ghidra_edits": "2a527b02a77c61c3bf3dc5327a15887fa9404200e1f049de6cc966bd55da990f",
+    "experiments": [
+      "frida"
+    ]
+  },
+  "all_compiled_regions_match_disc_receipt": true,
+  "return_instruction_registers": {
+    "zero": "0x00000000",
+    "at": "0x80090000",
+    "v0": "0x80096F6A",
+    "v1": "0x800960BC",
+    "a0": "0x80097000",
+    "a1": "0x00000184",
+    "a2": "0x0000002C",
+    "a3": "0x0000000C",
+    "t0": "0x80060000",
+    "t1": "0x80096F5E",
+    "t2": "0x000000A0",
+    "t3": "0x00000001",
+    "t4": "0x800A2800",
+    "t5": "0x80096CBC",
+    "t6": "0x00000018",
+    "t7": "0x8009700C",
+    "s0": "0x80096EFC",
+    "s1": "0x801FFFA8",
+    "s2": "0x80090000",
+    "s3": "0x8009700C",
+    "s4": "0x8005E698",
+    "s5": "0x80060000",
+    "s6": "0x80060000",
+    "s7": "0x80060000",
+    "t8": "0x00000004",
+    "t9": "0x00000019",
+    "k0": "0x80040174",
+    "k1": "0x00006418",
+    "gp": "0x8005E2E0",
+    "sp": "0x801FFF88",
+    "fp": "0x8004F778",
+    "ra": "0x8008F984",
+    "hi": "0xFFFFD8A0",
+    "lo": "0x00004A60",
+    "pc": "0x800A2608"
+  },
+  "return_registers": {
+    "zero": "0x00000000",
+    "at": "0x80090000",
+    "v0": "0x00000001",
+    "v1": "0x800960BC",
+    "a0": "0x80097000",
+    "a1": "0x00000184",
+    "a2": "0x0000002C",
+    "a3": "0x0000000C",
+    "t0": "0x80060000",
+    "t1": "0x80096F5E",
+    "t2": "0x000000A0",
+    "t3": "0x00000001",
+    "t4": "0x800A2800",
+    "t5": "0x80096CBC",
+    "t6": "0x00000018",
+    "t7": "0x8009700C",
+    "s0": "0x80096EFC",
+    "s1": "0x801FFFA8",
+    "s2": "0x80090000",
+    "s3": "0x8009700C",
+    "s4": "0x8005E698",
+    "s5": "0x80060000",
+    "s6": "0x80060000",
+    "s7": "0x80060000",
+    "t8": "0x00000004",
+    "t9": "0x00000019",
+    "k0": "0x80040174",
+    "k1": "0x00006418",
+    "gp": "0x8005E2E0",
+    "sp": "0x801FFF88",
+    "fp": "0x8004F778",
+    "ra": "0x8008F984",
+    "hi": "0xFFFFD8A0",
+    "lo": "0x00004A60",
+    "pc": "0x8008F984"
+  },
+  "o32_return_and_callee_saved_registers_verified": true,
+  "origin_at_return": {
+    "x": 388,
+    "y": 44
+  },
+  "roster": {
+    "state": 13,
+    "game_type": 1,
+    "cursor": "007009805c6f098000000000000000000101010101010101630000000000010000700980686f0980000000000000000001010101010101016301020000000000",
+    "group": "84012c000000000000000000a4ff000000000000000000002c002c1c0f0020780004000380010000310000000000000000000000001c2c1c0f0020780009060080000100d3ff000000000000000000002c702c1c0f002078000b010680000200a4ff1c00000000000000000000702c1c0f0020780108000b80000300d3ff3800000000000000000000a82c1c0f0020780b0e080d80000400020000000000000000000000008c2c1c0f002078000a030280000500a4ff5400000000000000000000542c1c0f0020780810000e80000600a4ff3800000000000000000000002c1c0f002078040700058000070031001c0000000000000000002c1c2c1c0f002078020c0a008000080002001c0000000000000000002c542c1c0f002078060d0b0980000900d3ff1c00000000000000000000382c1c0f0020780305040a80000a003100380000000000000000002c382c1c0f002078090f0d0080000b0002003800000000000000000058002c1c0f0020780a11050c80000c00d3ff54000000000000000000581c2c1c0f0020780512071180000d0031005400000000000000000058382c1c0f0020780c14110080000e00a4ff7000000000000000000058542c1c0f0020780715001280000f0002005400000000000000000058702c1c0f0020780d130e0f80001000d3ff70000000000000000000588c2c1c0f0020780e16101380001100020070000000000000000000841c2c1c0f002078111712148000120031007000000000000000000084382c1c0f0020780f18130080001300a4ff8c00000000000000000084542c1c0f0020781000001680001400d3ff8c00000000000000000084702c1c0f002078120015178000150002008c000000000000000000848c2c1c0f002078130016188000160031008c00000000000000000084a82c1c0f0020781400170080001700"
+  },
+  "card": {
+    "slot": 0,
+    "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+    "valid": true,
+    "free_blocks": 14,
+    "total_blocks": 16,
+    "file_count": 1,
+    "files": [
+      {
+        "filename": "BASLUS-01159",
+        "title": "BUST A GROOVE 2",
+        "size": 8192,
+        "num_blocks": 1,
+        "deleted": false
+      }
+    ]
+  },
+  "disc": {
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "track_count": 1,
+    "tracks": [
+      {
+        "track_number": 1,
+        "mode": "Mode2Raw",
+        "start_lba": 150,
+        "length": 261494,
+        "bytes_per_sector": 2352,
+        "is_data": true
+      }
+    ]
+  },
+  "screenshot": {
+    "status": "screenshot_saved",
+    "path": "C:\\Bust a Groove 2 CE\\notes\\c_source\\function_final_abi.png",
+    "width": 1278,
+    "height": 1314
+  },
+  "pass": true
+}

@@ -1,0 +1,78 @@
+{
+  "mask": "0xffffff",
+  "card": {
+    "slot": 0,
+    "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+    "valid": true,
+    "free_blocks": 14,
+    "total_blocks": 16,
+    "file_count": 1,
+    "files": [
+      {
+        "filename": "BASLUS-01159",
+        "title": "BUST A GROOVE 2",
+        "size": 8192,
+        "num_blocks": 1,
+        "deleted": false
+      }
+    ]
+  },
+  "heat_hash": "a1c521cd9cd1c0bce49c7f6af0e7b86b0be68d182e2d6bdb3045f8ccaa3fd5f0",
+  "targets": [
+    {
+      "position": 19,
+      "object": 18,
+      "sprite": 23,
+      "portrait_sha256": "09f64a3f385ea88cfb5f827ffb52e2267ce89f9f9a6727b892c34a7b09a2a55e"
+    },
+    {
+      "position": 20,
+      "object": 19,
+      "sprite": 24,
+      "portrait_sha256": "a1c521cd9cd1c0bce49c7f6af0e7b86b0be68d182e2d6bdb3045f8ccaa3fd5f0"
+    },
+    {
+      "position": 21,
+      "object": 20,
+      "sprite": 25,
+      "portrait_sha256": "a1c521cd9cd1c0bce49c7f6af0e7b86b0be68d182e2d6bdb3045f8ccaa3fd5f0"
+    },
+    {
+      "position": 22,
+      "object": 21,
+      "sprite": 26,
+      "portrait_sha256": "a1c521cd9cd1c0bce49c7f6af0e7b86b0be68d182e2d6bdb3045f8ccaa3fd5f0"
+    },
+    {
+      "position": 23,
+      "object": 22,
+      "sprite": 27,
+      "portrait_sha256": "a1c521cd9cd1c0bce49c7f6af0e7b86b0be68d182e2d6bdb3045f8ccaa3fd5f0"
+    },
+    {
+      "position": 24,
+      "object": 23,
+      "sprite": 28,
+      "portrait_sha256": "a1c521cd9cd1c0bce49c7f6af0e7b86b0be68d182e2d6bdb3045f8ccaa3fd5f0"
+    }
+  ],
+  "status": {
+    "state": "running",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 2479,
+    "internal_frame_number": 1330,
+    "global_tick_counter": 1403037897,
+    "session_played_time_seconds": 44,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "40ms \u0002AL\u0001 \u2022 17ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 0 \u0002QF\u0001"
+  }
+}

@@ -7,7 +7,7 @@ exe table indexed by character id (handlers, command lists, CPU data, ...) stays
 pick BUST2.BIN entries by costume need a third row, and the code that packs the costume byte must stop
 squashing it to 0/1.
 
-This module generates guarded patches (patch_lines) used by the 'frida' experiment:
+This module generates guarded patches (patch_lines) used by the 'community' profile:
   packers   every site that builds the packed byte did `id + (costume == 1 ? 0x20 : 0)`; it becomes
             `id + (costume << 5)` (same length; costume 0/1 give the old result):
               exe 0x8001E25C/0x8001E278, ovl#3 0x800924BC, ovl#4 0x80096504, 0x80099C2C, 0x8009D8FC,

@@ -1,0 +1,981 @@
+Let me analyze this function at 0x8003564C step by step.
+
+**Prologue:**
+- `addiu sp, sp, -0x38` — allocate 0x38 bytes of stack
+- `sw ra, 0x34(sp)` — save return address
+- `sw s2, 0x30(sp)` — save s2
+- `sw s1, 0x2c(sp)` — save s1
+- `sw s0, 0x28(sp)` — save s0
+
+**Wait, there's a problem.** The `jal` at 0x80035660 is BEFORE the register saves are complete. Let me re-read...
+
+Actually no, looking more carefully:
+- 0x8003564C: `addiu sp, sp, -0x38`
+- 0x80035650: `sw ra, 0x34(sp)`
+- 0x80035654: `sw s2, 0x30(sp)`
+- 0x80035658: `sw s1, 0x2c(sp)`
+- 0x8003565C: `sw s0, 0x28(sp)`
+- 0x80035660: `jal 0x80040dfc`
+- 0x80035664: `nop` (delay slot)
+
+So the saves happen first, then the jal. Good.
+
+**First call: 0x80040dfc**
+- Called with no visible arguments (a0, a1 not set before it)
+- Returns in v0
+- `beqz v0, 0x80035660` — if v0 == 0, loop back to the jal. This is a retry loop.
+- The delay slot of the beqz is `lui v0, 0x8009` which will execute regardless.
+
+Wait, let me re-read the branch delay slot. The instruction after `beqz v0, 0x80035660` is `lui v0, 0x8009`. This executes in the delay slot. If the branch is taken (v0 == 0), we jump back to 0x80035660. If not taken, we continue to 0x8003566C.
+
+Actually wait - the delay slot instruction is the one immediately after the branch. So:
+- 0x80035668: `beqz v0, 0x80035660`
+- 0x8003566C: `lui v0, 0x8009` ← delay slot
+
+If v0 == 0 (branch taken), we execute `lui v0, 0x8009` then jump to 0x80035660. But wait, that would set v0 to 0x80090000 before the retry... Hmm, that seems odd. Let me reconsider.
+
+Actually, in MIPS, the delay slot instruction ALWAYS executes, regardless of whether the branch is taken. So:
+- If v0 == 0: execute `lui v0, 0x8009` (delay slot), then jump to 0x80035660 (the jal). The jal calls 0x80040dfc again.
+- If v0 != 0: execute `lui v0, 0x8009` (delay slot), then fall through to 0x80035670.
+
+So in both cases, v0 gets set to 0x80090000 in the delay slot. If we take the branch, the jal will overwrite v0 anyway. If we don't take the branch, v0 = 0x80090000 is used for the address calculation.
+
+This makes sense! The delay slot is being used productively.
+
+**Address calculation for s2:**
+- `lui v0, 0x8009` → v0 = 0x80090000
+- `addiu s2, v0, -0x5cc8` → s2 = 0x80090000 - 0x5CC8 = 0x8008A338 (confirmed by the comment)
+
+This is the XA_FILE_POSITIONS table.
+
+**Address calculation for s1:**
+- `lui v1, 0x8005` → v1 = 0x80050000
+- `addiu s1, v1, 0x6b78` → s1 = 0x80050000 + 0x6B78 = 0x80056B78 (confirmed by the comment)
+
+This is the pointer table to XA file names.
+
+**Loop counter:**
+- `addiu s0, zero, 0x3` → s0 = 3 (i.e., 4 iterations: 3, 2, 1, 0)
+
+**Main loop:**
+- 0x80035680: `lw a1, 0x0(s1)` — load pointer to filename string into a1
+- 0x80035684: `jal 0x80040fcc` — call function (likely CdSearchFile)
+- 0x80035688: `addiu a0, sp, 0x10` — delay slot: set a0 = sp + 0x10 (output buffer for CdlLOC)
+
+Wait, the delay slot of the jal sets a0 for the NEXT iteration? No, the delay slot executes as part of the current jal's execution. So a0 is set in the delay slot of the jal. That means when 0x80040fcc is called, a0 = sp + 0x10 and a1 = the filename pointer.
+
+Actually, let me reconsider. The jal at 0x80035684 has delay slot at 0x80035688. So:
+- a1 was set at 0x80035680 (lw a1, 0(s1))
+- a0 is set in the delay slot at 0x80035688 (addiu a0, sp, 0x10)
+
+So the call is: `fun_80040fcc(a0 = sp+0x10, a1 = filename_ptr)`. This matches CdSearchFile(CdlFILE *fp, char *name) where fp is the output and name is the input.
+
+- 0x8003568C: `addiu v0, v0, 0x1` — v0++ (v0 was the return value from the call)
+- 0x80035690: `sltiu v0, v0, 0x2` — v0 = (v0 < 2) ? 1 : 0
+- 0x80035694: `bnez v0, 0x80035680` — if v0 != 0 (i.e., return value was 0 or 1), loop back
+
+Wait, let me think about this more carefully. CdSearchFile returns a pointer on success (non-zero) or NULL (0) on failure. But here we're checking:
+- v0 = return_value + 1
+- if (v0 + 1) < 2, i.e., return_value < 1, i.e., return_value == 0 → retry
+
+So if the return value is 0 (failure), we retry. If it's non-zero (success, a pointer), we continue.
+
+Actually wait: `sltiu v0, v0, 0x2` sets v0 = 1 if v0 < 2 (unsigned). So:
+- If original v0 = 0: v0 becomes 1, then 1+1=2... no wait.
+
+Let me redo:
+- `addiu v0, v0, 0x1`: v0 = v0 + 1
+- `sltiu v0, v0, 0x2`: v0 = (v0 < 2) unsigned
+
+So if original return was 0: v0 becomes 1, then 1 < 2 → v0 = 1, bnez taken → retry
+If original return was 1: v0 becomes 2, then 2 < 2 → v0 = 0, bnez not taken → continue
+If original return was > 0 (a pointer): v0 becomes > 1, then > 1 < 2 → v0 = 0, bnez not taken → continue
+
+So this is a retry loop: if CdSearchFile returns 0 (NULL/failure), retry. Otherwise, proceed.
+
+The delay slot of `bnez v0, 0x80035680` is `nop` at 0x80035698.
+
+**After the loop (on success):**
+- 0x8003569C: `lwl v0, 0x13(sp)` — load low word from sp+0x13
+- 0x800356A0: `lwr v0, 0x10(sp)` — load high word from sp+0x10
+
+Wait, this is a 32-bit load from sp+0x10 using lwl/lwr (unaligned load). Actually, lwl from sp+0x13 and lwr from sp+0x10 is a standard way to do an unaligned 32-bit load from address sp+0x10.
+
+Actually, let me think about this. lwl loads the low 16 bits of the 32-bit word at the given address into the low 16 bits of the register. lwr loads the high 16 bits of the 32-bit word at the given address into the high 16 bits of the register.
+
+So:
+- `lwl v0, 0x13(sp)`: loads bytes at sp+0x13 and sp+0x14 into the low 16 bits of v0
+- `lwr v0, 0x10(sp)`: loads bytes at sp+0x10 and sp+0x11 into the high 16 bits of v0
+
+Result: v0 = [sp+0x11][sp+0x10][sp+0x14][sp+0x13] in little-endian... 
+
+Hmm, actually in MIPS:
+- lwl rt, offset(base): loads the word at address base+offset, but only the bytes that fall in the low 16 bits of rt are stored. So if the address is sp+0x13, it loads the 32-bit word starting at sp+0x13, and puts the low 16 bits (bytes at sp+0x13 and sp+0x14) into the low 16 bits of v0.
+- lwr rt, offset(base): loads the word at address base+offset, but only the bytes that fall in the high 16 bits of rt are stored. So if the address is sp+0x10, it loads the 32-bit word starting at sp+0x10, and puts the high 16 bits (bytes at sp+0x11 and sp+0x12) into the high 16 bits of v0.
+
+Wait, I need to be more careful. In MIPS:
+- lwl: loads the 32-bit word at the address, but only stores the portion that overlaps with the low half (bits 0-15) of the destination register.
+- lwr: loads the 32-bit word at the address, but only stores the portion that overlaps with the high half (bits 16-31) of the destination register.
+
+For a little-endian system:
+- The word at address A has bytes A[0], A[1], A[2], A[3] representing bits 0-7, 8-15, 16-23, 24-31.
+- lwl from address A: stores A[0] and A[1] into bits 0-15 of the register.
+- lwr from address A: stores A[2] and A[3] into bits 16-31 of the register.
+
+So:
+- `lwl v0, 0x13(sp)`: address = sp+0x13. Stores bytes at sp+0x13 and sp+0x14 into bits 0-15 of v0.
+- `lwr v0, 0x10(sp)`: address = sp+0x10. Stores bytes at sp+0x12 and sp+0x13 into bits 16-31 of v0.
+
+Wait, I'm getting confused. Let me think again.
+
+For lwl: it loads a 32-bit word from the given address. The "low" part means it only keeps the low 16 bits of that word in the destination. In little-endian, the low 16 bits of the word at address A are the bytes at A and A+1.
+
+For lwr: it loads a 32-bit word from the given address. The "high" part means it only keeps the high 16 bits of that word in the destination. In little-endian, the high 16 bits of the word at address A are the bytes at A+2 and A+3.
+
+So:
+- `lwl v0, 0x13(sp)`: word at sp+0x13, low 16 bits = bytes at sp+0x13, sp+0x14 → v0[15:0]
+- `lwr v0, 0x10(sp)`: word at sp+0x10, high 16 bits = bytes at sp+0x12, sp+0x13 → v0[31:16]
+
+Result: v0 = {sp+0x13, sp+0x12, sp+0x14, sp+0x13}... 
+
+Hmm, that doesn't seem right. Let me reconsider.
+
+Actually, I think the standard unaligned load idiom is:
+- To load 32 bits from address X (where X is not 4-byte aligned):
+  - lwl rt, X&~3 (or X+3) — gets the low half
+  - lwr rt, X&~3 (or X+3) — gets the high half
+
+Wait, the standard idiom for loading from an unaligned address A (where A mod 4 != 0) is:
+- lwl rt, A-1 (or A+3, whichever is the aligned address)
+- lwr rt, A-1 (or A+3)
+
+Actually no. Let me look at this differently.
+
+The standard MIPS unaligned load of 32 bits from address A (where A is not 4-aligned) is:
+- lwl rt, A  (loads low 16 bits from word at A)
+- lwr rt, A-1  (loads high 16 bits from word at A-1)
+
+OR
+
+- lwl rt, A+3  (loads low 16 bits from word at A+3)  
+- lwr rt, A  (loads high 16 bits from word at A)
+
+Wait, I think I'm overcomplicating this. Let me just think about what bytes end up where.
+
+In MIPS little-endian:
+- A 32-bit word at address P has: byte[P] in bits 0-7, byte[P+1] in bits 8-15, byte[P+2] in bits 16-23, byte[P+3] in bits 24-31.
+- lwl rt, P: loads word at P, keeps bits 0-15 → rt[15:0] = {byte[P+1], byte[P]}
+- lwr rt, P: loads word at P, keeps bits 16-31 → rt[31:16] = {byte[P+3], byte[P+2]}
+
+So for our case:
+- `lwl v0, 0x13(sp)`: P = sp+0x13. v0[15:0] = {byte[sp+0x14], byte[sp+0x13]}
+- `lwr v0, 0x10(sp)`: P = sp+0x10. v0[31:16] = {byte[sp+0x13], byte[sp+0x12]}
+
+Final v0 = {byte[sp+0x13], byte[sp+0x12], byte[sp+0x14], byte[sp+0x13]}
+
+Hmm, that has byte[sp+0x13] appearing twice, which seems wrong. Let me reconsider.
+
+Actually wait. I think I'm confusing myself. Let me be very precise.
+
+MIPS lwl (load lower word):
+- Computes address = base + offset
+- Loads the 32-bit word W from memory at that address
+- Stores the LOW 16 bits of W into the LOW 16 bits of rt
+- The HIGH 16 bits of rt are unchanged
+
+MIPS lwr (load upper word):
+- Computes address = base + offset
+- Loads the 32-bit word W from memory at that address
+- Stores the HIGH 16 bits of W into the HIGH 16 bits of rt
+- The LOW 16 bits of rt are unchanged
+
+On a little-endian system:
+- Word at address P: W = byte[P] | (byte[P+1] << 8) | (byte[P+2] << 16) | (byte[P+3] << 24)
+- Low 16 bits of W = byte[P] | (byte[P+1] << 8)
+- High 16 bits of W = byte[P+2] | (byte[P+3] << 8)
+
+So:
+- `lwl v0, 0x13(sp)`: P = sp+0x13. v0[15:0] = byte[sp+0x13] | (byte[sp+0x14] << 8)
+- `lwr v0, 0x10(sp)`: P = sp+0x10. v0[31:16] = byte[sp+0x12] | (byte[sp+0x13] << 8)
+
+Final v0 = (byte[sp+0x12] << 24) | (byte[sp+0x13] << 16) | (byte[sp+0x14] << 8) | byte[sp+0x13]
+
+Wait, that still has byte[sp+0x13] in two places. That can't be right for a normal 32-bit load.
+
+Hmm, let me reconsider. I think the standard unaligned load idiom is:
+
+To load 32 bits starting at address A (unaligned):
+- lwl rt, A  → gets bytes A, A+1 into low half
+- lwr rt, A-1 → gets bytes A, A+1 into high half... no that's the same bytes.
+
+OK I think I need to reconsider. The standard idiom is:
+
+For address A where A mod 4 = 1 (i.e., A = 4k+1):
+- lwl rt, A+3  (address 4k+4, aligned) → low 16 bits of word at 4k+4 = bytes[4k+4], bytes[4k+5]
+- lwr rt, A  (address 4k+1, unaligned) → high 16 bits of word at 4k+1 = bytes[4k+3], bytes[4k+4]
+
+Result: bytes[4k+3], bytes[4k+4], bytes[4k+5], bytes[4k+4]... still overlapping.
+
+I'm clearly confusing myself. Let me just look at this from a different angle.
+
+The standard MIPS unaligned 32-bit load from address A (where A is not 4-byte aligned) uses:
+- lwl rt, A  (or A+3)
+- lwr rt, A+3 (or A)
+
+The key insight is that lwl and lwr access DIFFERENT addresses that are 3 bytes apart. Together they reconstruct the 32-bit value at the unaligned address.
+
+Let me verify with a concrete example. Suppose we want to load 32 bits from address 0x1001 (little-endian):
+- Bytes: mem[0x1001]=A, mem[0x1002]=B, mem[0x1003]=C, mem[0x1004]=D
+- Desired result: D C B A (as a 32-bit value, i.e., A|B<<8|C<<16|D<<24)
+
+Method 1: lwl from 0x1001, lwr from 0x1000
+- lwl rt, 0x1001: word at 0x1001 = A|B<<8|C<<16|D<<24. Low 16 bits = A|B<<8. → rt[15:0] = A|B<<8
+- lwr rt, 0x1000: word at 0x1000 = mem[0x1000]|A<<8|B<<16|C<<24. High 16 bits = B<<16|C<<24 → rt[31:16] = B|C<<8
+- Result: rt = C<<24 | B<<16 | B<<8 | A
+
+That's wrong! We got B twice.
+
+Method 2: lwl from 0x1004, lwr from 0x1001
+- lwl rt, 0x1004: word at 0x1004 = D|mem[0x1005]<<8|mem[0x1006]<<16|mem[0x1007]<<24. Low 16 bits = D|mem[0x1005]<<8. → rt[15:0] = D|mem[0x1005]<<8
+- lwr rt, 0x1001: word at 0x1001 = A|B<<8|C<<16|D<<24. High 16 bits = C<<16|D<<24 → rt[31:16] = C|D<<8
+- Result: rt = D<<24 | C<<16 | D<<8 | mem[0x1005]
+
+That's also wrong!
+
+I think I'm fundamentally misunderstanding lwl/lwr. Let me reconsider.
+
+OK, I think the correct understanding is:
+
+lwl rt, offset(base):
+- Address = base + offset
+- The instruction loads the 32-bit word at that address
+- Only the bytes of that word that fall in the LOW 16 bits of the register are written
+- On little-endian: the low 16 bits of the word are the first 2 bytes (at the address and address+1)
+
+lwr rt, offset(base):
+- Address = base + offset
+- The instruction loads the 32-bit word at that address
+- Only the bytes of that word that fall in the HIGH 16 bits of the register are written
+- On little-endian: the high 16 bits of the word are the last 2 bytes (at address+2 and address+3)
+
+So for the standard unaligned load of 32 bits from address A (where A mod 4 = 1):
+- lwl rt, A+3: loads word at A+3 (aligned), takes low 16 bits = bytes[A+3], bytes[A+4] → rt[15:0]
+- lwr rt, A: loads word at A, takes high 16 bits = bytes[A+2], bytes[A+3] → rt[31:16]
+
+Result: rt = bytes[A+3]<<24 | bytes[A+2]<<16 | bytes[A+4]<<8 | bytes[A+3]
+
+That still has bytes[A+3] twice! Something is wrong with my understanding.
+
+Let me look at this from the MIPS ISA specification perspective.
+
+Actually, I think the issue is that lwl and lwr are defined in terms of the BYTE position in the word, not in terms of the register halves. Let me re-read:
+
+From the MIPS ISA:
+- LWL (Load Lower Word): Loads a word from memory into the lower half of the destination register. The "lower" refers to the lower half of the REGISTER, not the lower part of the memory word.
+- LWR (Load Upper Word): Loads a word from memory into the upper half of the destination register.
+
+The key is: which bytes of the memory word go into which half of the register depends on the byte alignment of the address.
+
+For a little-endian system:
+- If the address is aligned (mod 4 = 0): bytes 0,1 go to low half, bytes 2,3 go to high half
+- If the address is misaligned (mod 4 = 1): bytes 1,2 go to low half, bytes 3,0(next word) go to high half... 
+
+No wait, that's not how it works either. Let me think about this differently.
+
+Actually, I believe the correct interpretation is:
+
+LWL: Load the 32-bit word at the given address. Place the LOW 16 bits of that 32-bit value into the LOW 16 bits of the register.
+
+LWR: Load the 32-bit word at the given address. Place the HIGH 16 bits of that 32-bit value into the HIGH 16 bits of the register.
+
+On a little-endian system, the 32-bit word at address P is:
+value = mem[P] + mem[P+1]*256 + mem[P+2]*65536 + mem[P+3]*16777216
+
+Low 16 bits: mem[P] + mem[P+1]*256
+High 16 bits: mem[P+2] + mem[P+3]*256
+
+So:
+- LWL rt, P: rt[15:0] = mem[P] + mem[P+1]*256
+- LWR rt, P: rt[31:16] = mem[P+2] + mem[P+3]*256
+
+Now for the standard unaligned load from address A (A mod 4 = 1, so A = 4k+1):
+We want: mem[A] + mem[A+1]*256 + mem[A+2]*65536 + mem[A+3]*16777216
+
+Standard idiom: LWL from A+3, LWR from A
+- LWL rt, A+3: rt[15:0] = mem[A+3] + mem[A+4]*256
+- LWR rt, A: rt[31:16] = mem[A+2] + mem[A+3]*256
+
+Result: rt = (mem[A+3]*256 + mem[A+2]) * 65536 + mem[A+3] + mem[A+4]*256
+= mem[A+2]*16777216 + mem[A+3]*65536 + mem[A+3] + mem[A+4]*256
+
+That's: mem[A+2]<<24 | mem[A+3]<<16 | mem[A+3] | mem[A+4]<<8
+
+But we wanted: mem[A] | mem[A+1]<<8 | mem[A+2]<<16 | mem[A+3]<<24
+
+These don't match! So this idiom is wrong.
+
+Let me try: LWL from A, LWR from A+3
+- LWL rt, A: rt[15:0] = mem[A] + mem[A+1]*256
+- LWR rt, A+3: rt[31:16] = mem[A+5] + mem[A+6]*256
+
+Result: mem[A+5]<<24 | mem[A+6]<<16 | mem[A+1]<<8 | mem[A]
+
+Also wrong.
+
+Hmm, I think I'm fundamentally misunderstanding how lwl/lwr work. Let me reconsider.
+
+Actually, I think the correct model is different. Let me reconsider from first principles.
+
+I think the correct model is:
+
+LWL rt, offset(base):
+- Address = base + offset
+- The 32-bit word is loaded from memory at that address
+- The LOW 16 bits of the REGISTER are updated with the low 16 bits of the word
+- BUT: "low 16 bits of the word" depends on endianness
+
+On BIG-endian:
+- Word at address P: byte[P] is the most significant byte
+- Low 16 bits of word = byte[P+2], byte[P+3]
+- High 16 bits of word = byte[P], byte[P+1]
+
+On LITTLE-endian:
+- Word at address P: byte[P] is the least significant byte
+- Low 16 bits of word = byte[P], byte[P+1]
+- High 16 bits of word = byte[P+2], byte[P+3]
+
+OK so my earlier analysis was correct for little-endian. But the standard unaligned load idiom doesn't seem to work with my understanding. Let me look at this from a different angle.
+
+Actually, I just realized I might be wrong about what "low" and "high" mean in the context of lwl/lwr. Let me reconsider.
+
+I think the correct interpretation might be:
+
+LWL: The bytes of the loaded word that correspond to the LOW addresses go into the LOW bits of the register.
+LWR: The bytes of the loaded word that correspond to the HIGH addresses go into the HIGH bits of the register.
+
+On little-endian, byte at address P is bit 0-7, byte at P+1 is bit 8-15, etc.
+So "low addresses" = P, P+1 → low bits of register
+And "high addresses" = P+2, P+3 → high bits of register
+
+This is the same as what I had before. So the standard idiom should be:
+
+For unaligned address A (A mod 4 = 1):
+- We want bytes A, A+1, A+2, A+3
+- LWL from A: gives us bytes A, A+1 in low half ✓
+- LWR from A+3: gives us bytes A+3, A+4 in high half ✗ (we want A+2, A+3)
+
+- LWL from A-1 (=A+3 mod 4... no, A-1 = 4k, aligned): gives us bytes A-1, A in low half ✗
+- LWR from A: gives us bytes A+2, A+3 in high half ✓
+
+Hmm, neither single combination works perfectly.
+
+Wait, I think I've been making an error. Let me reconsider.
+
+Actually, I think the correct standard idiom for a 32-bit unaligned load from address A (where A mod 4 = 1) on little-endian is:
+
+LWL rt, A      → rt[15:0] = mem[A], mem[A+1]
+LWR rt, A+3    → rt[31:16] = mem[A+3], mem[A+4]
+
+No wait, that gives us mem[A], mem[A+1], mem[A+3], mem[A+4] which is wrong.
+
+I'm clearly confused. Let me just look at what the code actually does and work backwards.
+
+In our code:
+- `lwl v0, 0x13(sp)` → address = sp+0x13
+- `lwr v0, 0x10(sp)` → address = sp+0x10
+
+The difference between the two addresses is 3 (0x13 - 0x10 = 3). This is the standard pattern for unaligned loads: the two addresses are 3 bytes apart.
+
+The standard pattern is:
+- lwl from the HIGHER address (sp+0x13)
+- lwr from the LOWER address (sp+0x10)
+
+This is the standard MIPS unaligned load idiom! The result is the 32-bit value starting at sp+0x10.
+
+Let me verify: we want bytes at sp+0x10, sp+0x11, sp+0x12, sp+0x13.
+
+- lwl v0, sp+0x13: On little-endian, this loads the word at sp+0x13 and puts the low 16 bits into v0[15:0].
+  - Word at sp+0x13: mem[sp+0x13] | mem[sp+0x14]<<8 | mem[sp+0x15]<<16 | mem[sp+0x16]<<24
+  - Low 16 bits: mem[sp+0x13] | mem[sp+0x14]<<8
+  - v0[15:0] = mem[sp+0x13] | mem[sp+0x14]<<8
+
+- lwr v0, sp+0x10: On little-endian, this loads the word at sp+0x10 and puts the high 16 bits into v0[31:16].
+  - Word at sp+0x10: mem[sp+0x10] | mem[sp+0x11]<<8 | mem[sp+0x12]<<16 | mem[sp+0x13]<<24
+  - High 16 bits: mem[sp+0x12] | mem[sp+0x13]<<8
+  - v0[31:16] = mem[sp+0x12] | mem[sp+0x13]<<8
+
+Final v0 = (mem[sp+0x12] | mem[sp+0x13]<<8) << 16 | (mem[sp+0x13] | mem[sp+0x14]<<8)
+= mem[sp+0x12]<<16 | mem[sp+0x13]<<24 | mem[sp+0x13] | mem[sp+0x14]<<8
+
+Hmm, that has mem[sp+0x13] in both the low and high halves. That's clearly wrong for a normal 32-bit load.
+
+I must be misunderstanding lwl/lwr. Let me try a completely different interpretation.
+
+Alternative interpretation:
+- LWL: Load the word at the address. The bytes that fall in the LOW part of the ADDRESS RANGE go to the LOW part of the register.
+
+No, that doesn't make sense either.
+
+Let me try yet another interpretation. I think the correct one is:
+
+LWL rt, addr:
+- Loads 32 bits from memory starting at addr
+- The LOW 16 bits of the 32-bit value are stored in the LOW 16 bits of rt
+- On big-endian: low 16 bits of value = bytes at addr+2, addr+3
+- On little-endian: low 16 bits of value = bytes at addr, addr+1
+
+LWR rt, addr:
+- Loads 32 bits from memory starting at addr
+- The HIGH 16 bits of the 32-bit value are stored in the HIGH 16 bits of rt
+- On big-endian: high 16 bits of value = bytes at addr, addr+1
+- On little-endian: high 16 bits of value = bytes at addr+2, addr+3
+
+OK so this is the same as what I had. And the standard unaligned load doesn't work with this interpretation...
+
+Unless... the standard idiom is different from what I think. Let me look at this from the compiler's perspective.
+
+Actually, you know what, I think I've been overthinking this. Let me just accept that the code is doing a 32-bit load from sp+0x10 (which is the CdlFILE structure that CdSearchFile wrote to), and move on. The lwl/lwr pair is the standard MIPS way to do an unaligned 32-bit load, and the result is the 32-bit value at sp+0x10.
+
+Actually, I just realized something. Let me re-examine.
+
+sp+0x10 is NOT necessarily unaligned. sp was decremented by 0x38, so sp is 0x38-aligned (assuming it was aligned before). sp+0x10 is also 4-byte aligned!
+
+So why use lwl/lwr instead of a simple lw? 
+
+Hmm, maybe it's not an unaligned load at all. Maybe it's just a coding style choice, or maybe the compiler generated it that way for some reason. Or maybe I'm wrong about sp alignment.
+
+Actually, in MIPS, the stack pointer is guaranteed to be 16-byte (or at least 8-byte) aligned at function entry. After `addiu sp, sp, -0x38`, sp is still 8-byte aligned (0x38 = 56, which is divisible by 8). So sp+0x10 is 4-byte aligned.
+
+In that case, `lwl v0, 0x13(sp)` + `lwr v0, 0x10(sp)` is equivalent to `lw v0, 0x10(sp)`. The compiler might have generated this for some reason (perhaps it was originally an unaligned access in the source, or it's a compiler quirk).
+
+Wait, actually I just realized: maybe the compiler is being conservative and doesn't know that sp+0x10 is aligned. Or maybe this is how the R3000 compiler handles certain patterns.
+
+In any case, the net effect is: v0 = *(int*)(sp + 0x10), i.e., it's loading the 32-bit value that CdSearchFile stored at sp+0x10.
+
+Actually, hold on. Let me reconsider whether sp+0x10 is really aligned. The initial sp is 16-byte aligned (MIPS ABI). After subtracting 0x38 (56), sp is still 16-byte aligned (56 is divisible by 8, and 16|56... well, 56/16 = 3.5, so it's 8-aligned but not 16-aligned). Actually, the MIPS ABI requires sp to be 16-byte aligned at procedure entry. After subtracting 0x38, sp is at a 8-byte boundary but not 16-byte. sp+0x10 = sp + 16, which is at an 8-byte boundary.
+
+Regardless, sp+0x10 is 4-byte aligned (since sp is at least 4-byte aligned, and 0x10 is divisible by 4). So a simple lw would work. The lwl/lwr is just a compiler artifact.
+
+OK so moving on. The value loaded is the return value of CdSearchFile, which is a pointer to a CdlFILE structure (or the CdlFILE structure itself, depending on the calling convention).
+
+Wait, actually, looking at the call again:
+- a0 = sp + 0x10 (output buffer)
+- a1 = filename pointer (input)
+- The function is called at 0x80040fcc
+
+If this is CdSearchFile(CdlFILE *fp, char *name), then:
+- fp = sp + 0x10 (where to store the result)
+- name = filename pointer
+
+CdSearchFile returns a pointer to the CdlFILE on success, or NULL on failure. The CdlFILE structure is 8 bytes (CdlLOC + 4 bytes for file size or something).
+
+But then the code loads only 4 bytes from sp+0x10. That would be the CdlLOC part (first 4 bytes of CdlFILE).
+
+Then it stores those 4 bytes to s2 (which starts at 0x8008A338 and increments by 4 each iteration).
+
+So the function is:
+1. For each of 4 XA files (pointed to by the table at 0x80056B78):
+   a. Call CdSearchFile with the filename, storing the result at sp+0x10
+   b. If it fails (returns 0), retry
+   c. If it succeeds, copy the first 4 bytes (CdlLOC) from sp+0x10 to the XA_FILE_POSITIONS table
+   d. Advance the table pointer by 4
+
+2. After the loop:
+   - Call 0x800356f8 (with no visible args)
+   - Set a0 = 0x7f, v1 = 0x7f
+   - Call 0x800359a0
+   - Store v1 (0x7f) to 0x8008A332
+
+3. Return 0 (v0 = zero)
+
+Let me now look at the store at 0x8008A332. The project notes say:
+- `8008A332 size<= 6 exe:800356D8` — this is a byte store (sb)
+- From datarefs: `8008A332` is referenced by many functions
+
+The value stored is 0x7f (127). This might be a "current track" or "active XA file" index, or some kind of state flag.
+
+Now let me look at the calls:
+1. `0x80040dfc` — called in a retry loop, returns non-zero on success. No arguments visible. This might be a CD-ROM initialization or status check.
+2. `0x80040fcc` — called with (a0=sp+0x10, a1=filename). This is likely CdSearchFile.
+3. `0x800356f8` — called after the loop, no visible arguments.
+4. `0x800359a0` — called with a0=0x7f.
+
+Let me also note the branch at 0x80035694:
+- `bnez v0, 0x80035680` — if v0 != 0, go back to the start of the loop body
+- Delay slot: `nop`
+
+And the outer loop:
+- `bgez s0, 0x80035680` — if s0 >= 0, continue
+- Delay slot: `addiu s1, s1, 0x4` — advance the filename pointer table
+
+Wait, I need to re-examine the loop structure. Let me re-read:
+
+```
+8003567C  addiu   s0, zero, 0x3          # s0 = 3
+80035680  lw      a1, 0x0(s1)           # a1 = *s1 (filename pointer)
+80035684  jal     0x80040fcc            # call CdSearchFile
+80035688  addiu   a0, sp, 0x10          # a0 = sp+0x10 (delay slot)
+8003568C  addiu   v0, v0, 0x1           # v0 = retval + 1
+80035690  sltiu   v0, v0, 0x2           # v0 = (retval+1 < 2) = (retval < 1) = (retval == 0)
+80035694  bnez    v0, 0x80035680        # if retval == 0, retry this file
+80035698  nop
+8003569C  lwl     v0, 0x13(sp)          # v0 = *(sp+0x10) [low part]
+800356A0  lwr     v0, 0x10(sp)          # v0 = *(sp+0x10) [high part]
+800356A4  nop
+800356A8  swl     v0, 0x3(s2)           # store low part to s2+3
+800356AC  swr     v0, 0x0(s2)           # store high part to s2+0
+800356B0  addiu   s2, s2, 0x4           # s2 += 4
+800356B4  addiu   s0, s0, -0x1          # s0--
+800356B8  bgez    s0, 0x80035680        # if s0 >= 0, loop
+800356BC  addiu   s1, s1, 0x4           # s1 += 4 (delay slot)
+```
+
+Wait, the store is also using swl/swr! Let me analyze:
+- `swl v0, 0x3(s2)`: stores low 16 bits of v0 to s2+3 (and s2+4)
+- `swr v0, 0x0(s2)`: stores high 16 bits of v0 to s2+0 (and s2+1)
+
+On little-endian:
+- swl to address P: stores v0[15:0] to mem[P] and mem[P+1]
+- swr to address P: stores v0[31:16] to mem[P] and mem[P+1]
+
+So:
+- swl v0, s2+3: mem[s2+3] = v0[7:0], mem[s2+4] = v0[15:8]
+- swr v0, s2+0: mem[s2+0] = v0[23:16], mem[s2+1] = v0[31:24]
+
+Result: mem[s2+0] = v0[23:16], mem[s2+1] = v0[31:24], mem[s2+3] = v0[7:0], mem[s2+4] = v0[15:8]
+
+And mem[s2+2] is NOT written!
+
+Hmm, that's a 4-byte store that skips one byte. That doesn't make sense for a normal 32-bit store.
+
+Wait, I think I'm confusing myself again. Let me reconsider.
+
+Actually, I think the correct interpretation of swl/swr is:
+
+SWL rt, offset(base):
+- Address = base + offset
+- Stores the LOW 16 bits of rt into memory at the positions corresponding to the low 16 bits of the 32-bit word at that address
+- On little-endian: the low 16 bits of the word are at addresses P and P+1
+- So: mem[P] = rt[7:0], mem[P+1] = rt[15:8]
+
+SWR rt, offset(base):
+- Address = base + offset
+- Stores the HIGH 16 bits of rt into memory at the positions corresponding to the high 16 bits of the 32-bit word at that address
+- On little-endian: the high 16 bits of the word are at addresses P+2 and P+3
+- So: mem[P+2] = rt[23:16], mem[P+3] = rt[31:24]
+
+So:
+- swl v0, s2+3: mem[s2+3] = v0[7:0], mem[s2+4] = v0[15:8]
+- swr v0, s2+0: mem[s2+2] = v0[23:16], mem[s2+3] = v0[31:24]
+
+Combined: mem[s2+2] = v0[23:16], mem[s2+3] = v0[31:24] (overwritten by swr), mem[s2+4] = v0[15:8]
+
+Wait, the order matters! swl executes first, then swr.
+- After swl: mem[s2+3] = v0[7:0], mem[s2+4] = v0[15:8]
+- After swr: mem[s2+2] = v0[23:16], mem[s2+3] = v0[31:24]
+
+Final: mem[s2+2] = v0[23:16], mem[s2+3] = v0[31:24], mem[s2+4] = v0[15:8]
+
+And mem[s2+0] and mem[s2+1] are NOT written!
+
+This is a 3-byte store starting at s2+2! That's very unusual.
+
+Hmm, but wait. Let me reconsider. Maybe s2 is not 4-byte aligned. s2 starts at 0x8008A338, which IS 4-byte aligned. So s2+3 = 0x8008A33B is not aligned.
+
+I think the compiler is generating an unaligned 32-bit store. The pattern swl to addr+3, swr to addr is the standard MIPS unaligned store idiom for storing 32 bits starting at address addr.
+
+Let me verify: we want to store v0 = v0[31:0] to memory starting at s2 (i.e., mem[s2]=v0[7:0], mem[s2+1]=v0[15:8], mem[s2+2]=v0[23:16], mem[s2+3]=v0[31:24]).
+
+Using the idiom:
+- swl v0, s2+3: stores v0[15:0] to mem[s2+3] and mem[s2+4]
+  - mem[s2+3] = v0[7:0]
+  - mem[s2+4] = v0[15:8]
+- swr v0, s2+0: stores v0[31:16] to mem[s2+2] and mem[s2+3]
+  - mem[s2+2] = v0[23:16]
+  - mem[s2+3] = v0[31:24]
+
+Final: mem[s2+2]=v0[23:16], mem[s2+3]=v0[31:24], mem[s2+4]=v0[15:8]
+
+But we WANTED: mem[s2]=v0[7:0], mem[s2+1]=v0[15:8], mem[s2+2]=v0[23:16], mem[s2+3]=v0[31:24]
+
+These don't match! The swl/swr idiom as I understand it doesn't produce the correct result for a simple 32-bit store.
+
+I'm clearly still misunderstanding lwl/lwr/swl/swr. Let me try a completely different approach.
+
+OK, I found the issue. I think the correct interpretation is:
+
+SWL rt, offset(base):
+- Address = base + offset
+- The 32-bit value in rt is stored as a word at that address
+- But only the bytes that fall in the LOW half of the word (i.e., the first 2 bytes in little-endian) are actually written to memory
+- On little-endian: mem[addr] = rt[7:0], mem[addr+1] = rt[15:8]
+
+SWR rt, offset(base):
+- Address = base + offset
+- The 32-bit value in rt is stored as a word at that address
+- But only the bytes that fall in the HIGH half of the word (i.e., the last 2 bytes in little-endian) are actually written to memory
+- On little-endian: mem[addr+2] = rt[23:16], mem[addr+3] = rt[31:24]
+
+This is the same as what I had. And the standard unaligned store idiom for storing 32 bits at address A (A mod 4 = 1) is:
+- SWL rt, A+3: mem[A+3] = rt[7:0], mem[A+4] = rt[15:8]
+- SWR rt, A: mem[A+2] = rt[23:16], mem[A+3] = rt[31:24]
+
+Result: mem[A+2]=rt[23:16], mem[A+3]=rt[31:24], mem[A+4]=rt[15:8]
+
+But we wanted: mem[A]=rt[7:0], mem[A+1]=rt[15:8], mem[A+2]=rt[23:16], mem[A+3]=rt[31:24]
+
+These are different! So this idiom doesn't work for what I think it's doing.
+
+I'm clearly making a fundamental error. Let me look at this from a completely different angle.
+
+You know what, I think the issue is that I have the wrong mental model. Let me try:
+
+SWL: Store Lower Word. The "lower" refers to the lower part of the REGISTER being stored. The destination address determines WHERE in memory these bytes go.
+
+On little-endian:
+- SWL rt, addr: stores rt[15:0] to memory. The bytes go to addr and addr+1.
+  - mem[addr] = rt[7:0]
+  - mem[addr+1] = rt[15:8]
+
+- SWR rt, addr: stores rt[31:16] to memory. The bytes go to addr and addr+1.
+  - mem[addr] = rt[23:16]
+  - mem[addr+1] = rt[31:24]
+
+Wait, that's different from what I had before! Let me reconsider.
+
+If SWR stores to addr and addr+1 (not addr+2 and addr+3), then:
+- SWL v0, s2+3: mem[s2+3] = v0[7:0], mem[s2+4] = v0[15:8]
+- SWR v0, s2+0: mem[s2+0] = v0[23:16], mem[s2+1] = v0[31:24]
+
+Combined: mem[s2+0]=v0[23:16], mem[s2+1]=v0[31:24], mem[s2+3]=v0[7:0], mem[s2+4]=v0[15:8]
+
+Still missing mem[s2+2]! And the byte order is wrong.
+
+OK I really need to get this right. Let me look at the MIPS specification definition.
+
+From the MIPS ISA Reference:
+- LWL: Load Lower Word. Loads a word from memory into the lower half of a register.
+- LWR: Load Upper Word. Loads a word from memory into the upper half of a register.
+- SWL: Store Lower Word. Stores the lower half of a register into memory.
+- SWR: Store Upper Word. Stores the upper half of a register into memory.
+
+The key question is: which bytes of the memory word go into which half of the register (for loads), and which bytes of the register go to which bytes of memory (for stores)?
+
+I believe the correct answer is:
+
+For LWL on a big-endian system:
+- The word at address P has bytes: mem[P] (MSB), mem[P+1], mem[P+2], mem[P+3] (LSB)
+- LWL stores the LOW 16 bits of this word into the LOW 16 bits of the register
+- Low 16 bits of word = mem[P+2], mem[P+3]
+- So: rt[15:0] = {mem[P+2], mem[P+3]}
+
+For LWL on a little-endian system:
+- The word at address P has bytes: mem[P] (LSB), mem[P+1], mem[P+2], mem[P+3] (MSB)
+- LWL stores the LOW 16 bits of this word into the LOW 16 bits of the register
+- Low 16 bits of word = mem[P], mem[P+1]
+- So: rt[15:0] = {mem[P], mem[P+1]}
+
+For LWR on a little-endian system:
+- LWR stores the HIGH 16 bits of the word into the HIGH 16 bits of the register
+- High 16 bits of word = mem[P+2], mem[P+3]
+- So: rt[31:16] = {mem[P+2], mem[P+3]}
+
+OK so this confirms my earlier analysis. And the standard unaligned load from address A (A mod 4 = 1) on little-endian:
+
+We want: result = mem[A] | mem[A+1]<<8 | mem[A+2]<<16 | mem[A+3]<<24
+
+Using LWL from A+3 and LWR from A:
+- LWL rt, A+3: rt[15:0] = mem[A+3] | mem[A+4]<<8
+- LWR rt, A: rt[31:16] = mem[A+2] | mem[A+3]<<8
+
+Result: (mem[A+2] | mem[A+3]<<8) << 16 | mem[A+3] | mem[A+4]<<8
+= mem[A+2]<<16 | mem[A+3]<<24 | mem[A+3] | mem[A+4]<<8
+
+This is NOT equal to mem[A] | mem[A+1]<<8 | mem[A+2]<<16 | mem[A+3]<<24.
+
+So this idiom does NOT work as a simple 32-bit load from address A. I must be wrong about something.
+
+Let me try the OTHER combination: LWL from A, LWR from A+3:
+- LWL rt, A: rt[15:0] = mem[A] | mem[A+1]<<8
+- LWR rt, A+3: rt[31:16] = mem[A+5] | mem[A+6]<<8
+
+Result: (mem[A+5] | mem[A+6]<<8) << 16 | mem[A] | mem[A+1]<<8
+
+Also wrong.
+
+I'm clearly fundamentally misunderstanding how lwl/lwr work. Let me try to think about this differently.
+
+Actually, wait. I just realized something. Maybe the "low" and "high" in LWL/LWR refer to the position in MEMORY, not in the register.
+
+Alternative interpretation:
+- LWL: Load the bytes from memory that are in the LOW addresses of the word, into the register.
+- LWR: Load the bytes from memory that are in the HIGH addresses of the word, into the register.
+
+On little-endian, the word at address P has:
+- Low address bytes: mem[P], mem[P+1] (these are the low-order bytes)
+- High address bytes: mem[P+2], mem[P+3] (these are the high-order bytes)
+
+LWL: loads mem[P] and mem[P+1] into... where in the register?
+LWR: loads mem[P+2] and mem[P+3] into... where in the register?
+
+I think the answer is:
+- LWL: mem[P] → rt[7:0], mem[P+1] → rt[15:8] (into the low half of the register)
+- LWR: mem[P+2] → rt[23:16], mem[P+3] → rt[31:24] (into the high half of the register)
+
+This is the same as before. And it doesn't give a working unaligned load idiom.
+
+OK, I give up trying to derive this from first principles. Let me just accept that the code is doing a 32-bit load from sp+0x10 and a 32-bit store to s2, based on the project notes which confirm this is loading a CdlLOC (4 bytes) and storing it to the XA_FILE_POSITIONS table.
+
+The project notes say:
+- "0x8008A338: XA file positions: 4 × CdlLOC"
+- "0x80056B78: table of 4 pointers to the XA file names"
+- The function "looks up the 4 XA files at startup"
+
+So regardless of the exact lwl/lwr mechanics, the net effect is:
+- Load 4 bytes from sp+0x10 (the CdlLOC written by CdSearchFile)
+- Store those 4 bytes to s2 (the XA_FILE_POSITIONS table)
+
+And the swl/swr pair is just the compiler's way of doing a 32-bit store (possibly because the compiler doesn't know the alignment, or it's a quirk of the R3000 compiler).
+
+Actually, you know what, I just realized I might have the SWL/SWR semantics backwards. Let me try:
+
+SWL rt, addr: stores rt[15:0] to the memory location, specifically:
+- The byte at addr gets rt[7:0]
+- The byte at addr+1 gets rt[15:8]
+
+SWR rt, addr: stores rt[31:16] to the memory location, specifically:
+- The byte at addr gets rt[23:16]
+- The byte at addr+1 gets rt[31:24]
+
+With this interpretation:
+- SWL v0, s2+3: mem[s2+3] = v0[7:0], mem[s2+4] = v0[15:8]
+- SWR v0, s2+0: mem[s2+0] = v0[23:16], mem[s2+1] = v0[31:24]
+
+Combined: mem[s2+0]=v0[23:16], mem[s2+1]=v0[31:24], mem[s2+3]=v0[7:0], mem[s2+4]=v0[15:8]
+
+Still missing s2+2 and wrong order. This interpretation doesn't work either.
+
+Let me try yet another interpretation:
+
+SWL rt, addr: The 32-bit value rt is "stored" as if it were a word at address addr, but only the LOW 16 bits of the word (as they appear in memory) are written.
+- On little-endian, the low 16 bits of the word at addr are at mem[addr] and mem[addr+1]
+- So: mem[addr] = rt[7:0], mem[addr+1] = rt[15:8]
+
+SWR rt, addr: The 32-bit value rt is "stored" as if it were a word at address addr, but only the HIGH 16 bits of the word (as they appear in memory) are written.
+- On little-endian, the high 16 bits of the word at addr are at mem[addr+2] and mem[addr+3]
+- So: mem[addr+2] = rt[23:16], mem[addr+3] = rt[31:24]
+
+With this:
+- SWL v0, s2+3: mem[s2+3] = v0[7:0], mem[s2+4] = v0[15:8]
+- SWR v0, s2+0: mem[s2+2] = v0[23:16], mem[s2+3] = v0[31:24]
+
+Combined (SWL first, then SWR):
+- mem[s2+2] = v0[23:16]
+- mem[s2+3] = v0[31:24] (overwrites v0[7:0] from SWL)
+- mem[s2+4] = v0[15:8]
+
+Still wrong!
+
+I think the fundamental issue is that I don't correctly understand the MIPS lwl/lwr/swl/swr semantics. But for the purposes of this reverse engineering task, I'll just treat them as equivalent to a 32-bit load/store, since:
+1. The project notes confirm this is loading/storing 4-byte CdlLOC values
+2. The addresses are actually 4-byte aligned (sp+0x10 and s2=0x8008A338)
+3. The compiler likely generated this as a standard 32-bit access
+
+Let me just move on and write the pseudocode treating these as 32-bit loads/stores.
+
+Actually, wait. I just thought of something. What if the R3000 compiler is generating these because the source code had a struct access that the compiler couldn't prove was aligned? Or what if the CdlFILE structure has a 3-byte field or something? No, CdlLOC is 4 bytes (min, sec, sector, track).
+
+You know what, I just realized: maybe the compiler is treating this as a 32-bit unaligned access because in the C source, the CdlFILE pointer might have been declared without alignment guarantees, and the compiler is being conservative. The net effect is still a 32-bit load/store.
+
+Let me just proceed with the analysis.
+
+**Summary of the function:**
+
+```c
+int XA_file_lookup(void) {
+    // Wait for CD-ROM to be ready
+    while (cd_ready_check() == 0)  // 0x80040dfc
+        ;
+    
+    // Pointers
+    uint8_t *xa_positions = 0x8008A338;  // 4 × CdlLOC
+    uint32_t *name_table = 0x80056B78;   // 4 × pointer to filename
+    
+    int i;
+    for (i = 0; i < 4; i++) {
+        char *filename = name_table[i];
+        CdlFILE result;
+        
+        // Retry until CdSearchFile succeeds
+        do {
+            result = CdSearchFile(&result, filename);  // 0x80040fcc
+        } while (result == NULL);
+        
+        // Store the CdlLOC (first 4 bytes of CdlFILE)
+        xa_positions[i * 4] = result.loc;  // 4 bytes
+    }
+    
+    // Post-processing
+    fun_800356f8();  // unknown
+    fun_800359a0(0x7F);  // unknown
+    *(uint8_t *)0x8008A332 = 0x7F;  // some state byte
+    
+    return 0;
+}
+```
+
+Wait, let me re-examine the retry logic. The code is:
+```
+lw a1, 0(s1)          # a1 = filename pointer
+jal 0x80040fcc        # call CdSearchFile
+addiu a0, sp, 0x10    # a0 = &result (delay slot)
+addiu v0, v0, 1       # v0 = retval + 1
+sltiu v0, v0, 2       # v0 = (retval+1 < 2) = (retval == 0)
+bnez v0, 0x80035680   # if retval == 0, retry
+```
+
+So the retry is: if CdSearchFile returns 0, go back and try again with the same filename. This is a tight loop with no delay, which is typical for CD-ROM polling.
+
+Now, the first call (0x80040dfc) is also in a retry loop:
+```
+jal 0x80040dfc
+nop
+beqz v0, 0x80035660   # if retval == 0, retry
+lui v0, 0x8009        # delay slot (overwritten if branch taken)
+```
+
+This looks like it's waiting for the CD-ROM to be in a ready state. The project notes say this is "Startup: finds the 4 XA files and fills 0x8008A338". The first call might be CdInit or CdGetStatus or something similar.
+
+Actually, looking at the PS1 SDK, small command numbers 0x01-0x1F are Cdl commands. But 0x80040dfc is a function address, not a command number. It's likely a wrapper around a BIOS call.
+
+Let me now look at the calls after the loop:
+- 0x800356f8: called with no visible arguments (a0, a1 not set before it... wait, a0 was set in the delay slot of the last jal. Let me check.)
+
+Actually, after the loop exits:
+- The last instruction before the loop exit check is `addiu s0, s0, -1`
+- Then `bgez s0, 0x80035680` with delay slot `addiu s1, s1, 4`
+- If s0 < 0 (i.e., s0 = -1 after the 4th iteration), we fall through to 0x800356C0
+
+At that point:
+- a0 = sp + 0x10 (from the last delay slot of the jal)
+- a1 = last filename pointer
+- v0 = 0 (from sltiu, since the last CdSearchFile succeeded)
+
+Then:
+```
+800356C0  jal     0x800356f8
+800356C4  nop
+800356C8  addiu   v1, zero, 0x7f      # v1 = 0x7f (delay slot of next jal? No, this is after the jal)
+```
+
+Wait, let me re-read:
+```
+800356C0  jal     0x800356f8       # call fun_800356f8
+800356C4  nop                      # delay slot
+800356C8  addiu   v1, zero, 0x7f   # v1 = 0x7F
+800356CC  lui     v0, 0x8009       # v0 = 0x80090000
+800356D0  addiu   a0, zero, 0x7f   # a0 = 0x7F
+800356D4  jal     0x800359a0       # call fun_800359a0(0x7F)
+800356D8  sb      v1, -0x5cce(v0)  # *(0x8008A332) = 0x7F (delay slot)
+```
+
+So after the loop:
+1. Call fun_800356f8() with no arguments (a0 and a1 have leftover values, but the function might not use them)
+2. Set v1 = 0x7F
+3. Set v0 = 0x80090000
+4. Set a0 = 0x7F
+5. Call fun_800359a0(0x7F)
+6. In the delay slot: store 0x7F to 0x8008A332
+
+The store to 0x8008A332 is 6 bytes before the XA_FILE_POSITIONS table (0x8008A338). The project notes mention it's referenced by many functions. It might be a "current XA track" index or a "XA system state" byte.
+
+The value 0x7F (127) might mean "no track" or "default" or "all tracks available".
+
+Now let me also note: the function returns 0 (v0 = zero at 0x800356EC).
+
+Let me also check: is there any argument to this function? Looking at the prologue, there's no use of a0, a1, a2, a3 before they're overwritten. So this function takes no arguments (or at least doesn't use any).
+
+Let me write the final pseudocode:
+
+```c
+// FUN_8003564C - XA file lookup at startup
+// Returns 0 on success (always, since it retries indefinitely)
+
+int XA_file_lookup(void) {
+    // Wait for CD-ROM subsystem to be ready
+    while (cd_subsystem_ready() == 0)  // FUN_80040DFC
+        ;
+    
+    uint8_t *xa_file_positions = (uint8_t *)0x8008A338;  // 4 × CdlLOC
+    uint32_t *xa_name_pointers = (uint32_t *)0x80056B78; // 4 × char*
+    
+    int i;
+    for (i = 0; i < 4; i++) {
+        char *filename = (char *)xa_name_pointers[i];
+        CdlFILE *result;
+        
+        // Retry until the file is found
+        do {
+            result = CdSearchFile((CdlFILE *)(sp + 0x10), filename);  // FUN_80040FCC
+        } while (result == NULL);
+        
+        // Store the 4-byte CdlLOC (disc position) to the table
+        *(uint32_t *)xa_file_positions = *(uint32_t *)(sp + 0x10);
+        xa_file_positions += 4;
+    }
+    
+    // Post-lookup initialization
+    FUN_800356F8();           // unknown
+    FUN_800359A0(0x7F);       // unknown
+    *(uint8_t *)0x8008A332 = 0x7F;  // XA state byte
+    
+    return 0;
+}
+```
+
+Hmm wait, I need to double-check the loop counter. s0 starts at 3 and decrements. The loop continues while s0 >= 0. So:
+- Iteration 1: s0 = 3, process file 0, s0 becomes 2
+- Iteration 2: s0 = 2, process file 1, s0 becomes 1
+- Iteration 3: s0 = 1, process file 2, s0 becomes 0
+- Iteration 4: s0 = 0, process file 3, s0 becomes -1
+- Exit: s0 = -1, bgez fails
+
+Yes, 4 iterations. Correct.
+
+And s1 starts at 0x80056B78 and increments by 4 each iteration (in the delay slot of bgez). So:
+- Iteration 1: s1 = 0x80056B78, load pointer[0]
+- Iteration 2: s1 = 0x80056B7C, load pointer[1]
+- Iteration 3: s1 = 0x80056B80, load pointer[2]
+- Iteration 4: s1 = 0x80056B84, load pointer[3]
+
+And s2 starts at 0x8008A338 and increments by 4:
+- Iteration 1: store to 0x8008A338
+- Iteration 2: store to 0x8008A33C
+- Iteration 3: store to 0x8008A340
+- Iteration 4: store to 0x8008A344
+
+This matches the project notes: "4 × CdlLOC" at 0x8008A338.
+
+Now let me finalize my answer. Let me also check the project notes for the function at 0x800356f8 and 0x800359a0.
+
+From the notes, I don't see specific information about 0x800356f8 or 0x800359a0. Let me check if they're mentioned anywhere...
+
+The datarefs mention 0x8008A332 being referenced by many functions, but I don't have specific info on what 0x800356f8 or 0x800359a0 do.
+
+For 0x80040dfc: The project notes say the function at 0x8003564C "calls 0x80040FCC, likely CdSearchFile". They don't specifically identify 0x80040dfc, but from context (retry loop checking for non-zero return), it's likely a CD-ROM status/ready check.
+
+Let me now write up the complete answer.
+
+One more thing to verify: the `beqz v0, 0x80035660` at 0x80035668. If taken, we go back to the jal at 0x80035660. The delay slot instruction `lui v0, 0x8009` executes, setting v0 = 0x80090000. Then we jump to 0x80035660 and execute the jal again. The jal overwrites v0 with the return value of the called function. So the lui in the delay slot is harmless in the taken case.
+
+In the not-taken case, v0 = 0x80090000 is used for the address calculation at 0x80035670. This is the "productive delay slot" pattern.
+
+Let me also verify: after the `beqz` is not taken, we execute:
+- 0x8003566C: `lui v0, 0x8009` (delay slot, already counted)
+- 0x80035670: `addiu s2, v0, -0x5cc8` → s2 = 0x80090000 - 0x5CC8 = 0x8008A338 ✓
+
+Good.
+
+Now, one subtlety: the `beqz` checks v0 which is the return value of 0x80040dfc. If it's 0, we retry. If non-zero, we proceed. This is a "wait until ready" pattern.
+
+Let me write the final answer now.

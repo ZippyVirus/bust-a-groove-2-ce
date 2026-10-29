@@ -1,0 +1,20 @@
+{
+  "Main Executable": [
+    {
+      "address": "8002DB10",
+      "old": "1800b08f0000c28c2418650024104400251862002420e4020000e3ae0000c28c3400b78f2410450025104400",
+      "new": "0000458c0680083c2140040158fb08910400a0140200082d0200001500000000ffff05240800e00300000000",
+      "disassemble": true,
+      "reason": "Visual identity: Heat host costumes >=2 are not native Heat mirrors"
+    }
+  ],
+  "Game Flow": [
+    {
+      "address": "800963E4",
+      "old": "0000458c",
+      "new": "c4b6000c",
+      "disassemble": true,
+      "reason": "Resolve physical character identity before campaign mirror check"
+    }
+  ]
+}

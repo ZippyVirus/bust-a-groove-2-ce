@@ -1,0 +1,495 @@
+Let me carefully analyze this MIPS function at 0x800223D8.
+
+First, let me understand the prologue:
+- `addiu sp, sp, -0x30` — allocate 0x30 bytes of stack
+- `sw s0, 0x18(sp)` — save s0
+- `move s0, a2` — s0 = a2 (3rd argument)
+- `sw s1, 0x1c(sp)` — save s1
+- `move s1, a0` — s1 = a0 (1st argument)
+- `sw s3, 0x24(sp)` — save s3
+- `move s3, a1` — s3 = a1 (2nd argument)
+- `sw s2, 0x20(sp)` — save s2
+- `move s2, v0` — s2 = v0 (some pre-existing value in v0, likely a return value from a previous call or a passed value)
+- `sw ra, 0x28(sp)` — save ra
+
+So the arguments are:
+- a0 → s1 (pointer to some object)
+- a1 → s3 (some value, used as a1 in calls)
+- a2 → s0 (pointer to some object, used as a2 in calls)
+- v0 → s2 (some pointer/value, used as s2 in the code)
+
+Wait, v0 is not a standard argument register. This is unusual. Let me re-read... The function takes a0, a1, a2 as arguments, and v0 is also captured. This suggests the caller had v0 set to something meaningful before calling this function. This could be a "tail call" pattern or the function expects v0 to be pre-set.
+
+Now let me trace the logic:
+
+**Path 1: s1 (a0) is zero**
+- `beqz s1, 0x8002252c` — if a0 == 0, jump to 0x8002252c
+- Delay slot: `sw v0, 0x10(sp)` — stores v0 to stack (but this is in the delay slot of the branch, so it always executes)
+
+Wait, let me re-read. The delay slot of `beqz s1, 0x8002252c` is `sw v0, 0x10(sp)`. So v0 is always stored to 0x10(sp).
+
+If s1 is zero, we jump to 0x8002252c:
+- `move v0, s0` — v0 = a2
+- Then epilogue and return.
+
+So if a0 is NULL, the function returns a2.
+
+**Path 2: s1 is non-zero**
+- `sw v0, 0x10(sp)` — (delay slot, always executes)
+- `lw v1, 0xa0(s1)` — v1 = *(s1 + 0xa0) — read a field from the object
+- `nop`
+- `sltiu v0, v1, 0x5` — v0 = (v1 < 5) unsigned
+- `beqz v0, 0x800224f0` — if v1 >= 5, jump to 0x800224f0
+  - Delay slot: `lui v0, 0x8001`
+
+So if the field at offset 0xa0 is >= 5, we go to 0x800224f0.
+
+**Path 2a: v1 < 5 (field at 0xa0 is 0, 1, 2, 3, or 4)**
+- `lui v0, 0x8001` — (delay slot of beqz)
+- `addiu v0, v0, 0x398` — v0 = 0x80010398
+- `sll v1, v1, 2` — v1 = v1 * 4
+- `addu v1, v1, v0` — v1 = 0x80010398 + v1*4
+- `lw a0, 0x0(v1)` — a0 = *(0x80010398 + v1*4) — function pointer table lookup
+- `nop`
+- `jr a0` — jump to the function pointer
+  - Delay slot: `nop`
+
+So this is a vtable/function pointer dispatch. The index is the value at s1+0xa0 (0-4), and the table is at 0x80010398.
+
+The function pointers are at:
+- Index 0: 0x80010398
+- Index 1: 0x8001039C
+- Index 2: 0x800103A0
+- Index 3: 0x800103A4
+- Index 4: 0x800103A8
+
+Let me see what each path does after the jr:
+
+**Index 0 path (starting at 0x80022438):**
+- `lw v0, 0x0(s2)` — v0 = *s2
+- `nop`
+- `lw v1, 0xc(v0)` — v1 = *(v0 + 0xc)
+- `move a1, s3` — a1 = s3 (= a1 original)
+- `sll v1, v1, 2` — v1 = v1 * 4
+- `addu v1, s1, v1` — v1 = s1 + v1*4
+- `sw s0, 0xa8(v1)` — *(s1 + v1*4 + 0xa8) = s0 (= a2)
+- `lw a0, 0x8c(s1)` — a0 = *(s1 + 0x8c)
+- `move a2, s0` — a2 = s0 (= a2 original)
+- `jal 0x8001ff34` — call 0x8001ff34(a0, a1, a2)
+  - Delay slot: `sw s0, 0xa4(s1)` — *(s1 + 0xa4) = s0
+- `j 0x800224dc` — jump to common epilogue
+  - Delay slot: `nop`
+
+**Index 1 path (starting at 0x8002246C):**
+- `lw v1, 0x0(s2)` — v1 = *s2
+- `nop`
+- `lw v0, 0xc(v1)` — v0 = *(v1 + 0xc)
+- `nop`
+- `sll v0, v0, 2` — v0 = v0 * 4
+- `addu v0, s1, v0` — v0 = s1 + v0*4
+- `sw s0, 0xa8(v0)` — *(s1 + v0*4 + 0xa8) = s0
+- `lw v1, 0x8c(s1)` — v1 = *(s1 + 0x8c)
+- `move a1, s3` — a1 = s3
+- `sw s0, 0xa4(s1)` — *(s1 + 0xa4) = s0
+- `lw a0, 0x8c(v1)` — a0 = *(v1 + 0x8c) = *(s1 + 0x8c + 0x8c)
+- `jal 0x8001ff34` — call 0x8001ff34(a0, a1, a2)
+  - Delay slot: `move a2, s0` — a2 = s0
+- `j 0x800224dc` — jump to common epilogue
+  - Delay slot: `nop`
+
+**Index 2 path (starting at 0x800224A8):**
+- `j 0x800224fc` — jump to 0x800224fc
+  - Delay slot: `sw zero, 0xa4(s1)` — *(s1 + 0xa4) = 0
+
+So index 2 just stores 0 at s1+0xa4 and falls through to the common epilogue.
+
+**Index 3 path (starting at 0x800224B0):**
+- `lw v0, 0x0(s2)` — v0 = *s2
+- `nop`
+- `lw v1, 0xc(v0)` — v1 = *(v0 + 0xc)
+- `nop`
+- `sll v1, v1, 2` — v1 = v1 * 4
+- `addu v1, s1, v1` — v1 = s1 + v1*4
+- `sw s0, 0xa8(v1)` — *(s1 + v1*4 + 0xa8) = s0
+- `lw a0, 0x8c(s1)` — a0 = *(s1 + 0x8c)
+- `move a1, s0` — a1 = s0
+- `jal 0x80021d5c` — call 0x80021d5c(a0, a1)
+  - Delay slot: `sw s0, 0xa4(s1)` — *(s1 + 0xa4) = s0
+- `j 0x800224dc` — jump to common epilogue
+  - Delay slot: `nop`
+
+**Index 4 path (starting at 0x800224DC):**
+Wait, 0x800224DC is the common epilogue that all paths jump to. Let me re-read...
+
+Actually wait. Let me re-check the function pointer table. The table is at 0x80010398, and the entries are:
+- 0x80010398: first entry (index 0)
+- 0x8001039C: second entry (index 1)
+- 0x800103A0: third entry (index 2)
+- 0x800103A4: fourth entry (index 3)
+- 0x800103A8: fifth entry (index 4)
+
+The jr a0 jumps to whatever is in the table. The code after the jr at 0x80022438 is the target for index 0. But the targets for the other indices could be anywhere in the code. Let me look at the structure more carefully.
+
+Actually, looking at the code layout:
+- 0x80022438: code for one path
+- 0x8002246C: code for another path
+- 0x800224A8: code for another path (just stores 0 and jumps)
+- 0x800224B0: code for another path
+- 0x800224DC: common epilogue (all paths jump here)
+- 0x800224F0: code for the "v1 >= 5" case
+
+The function pointer table at 0x80010398 contains 5 pointers. The code at 0x80022438, 0x8002246C, 0x800224A8, 0x800224B0 are likely the targets for indices 0-3 (or some subset). The 5th entry (index 4) might point somewhere else, or the ">= 5" case at 0x800224F0 handles it.
+
+Wait, let me re-read the branch logic:
+- `sltiu v0, v1, 0x5` — v0 = (v1 < 5)
+- `beqz v0, 0x800224f0` — if v1 >= 5, go to 0x800224f0
+
+So indices 0-4 go through the function pointer table, and index >= 5 goes to 0x800224F0.
+
+Now let me look at 0x800224F0:
+- `addiu a0, zero, 0x48` — a0 = 0x48
+- `jal 0x8004b64c` — call 0x8004b64c(0x48)
+  - Delay slot: `addiu a1, zero, 0x3a2` — a1 = 0x3a2
+- `move v0, s2` — v0 = s2
+
+Wait, this is interesting. The call at 0x8004b64c has a0=0x48 and a1=0x3a2. This looks like it could be a debug/assert or error reporting function. 0x48 = 72 (decimal), 0x3a2 = 930 (decimal). These could be file/line numbers for an assert.
+
+Actually, looking more carefully at the structure, I think the function pointer table entries point to the code blocks I identified. Let me assume:
+- Table[0] → 0x80022438
+- Table[1] → 0x8002246C
+- Table[2] → 0x800224A8
+- Table[3] → 0x800224B0
+- Table[4] → ??? (maybe 0x800224DC directly, or somewhere else)
+
+And the ">= 5" case at 0x800224F0 is an error/assert path.
+
+Now the common epilogue at 0x800224DC:
+- `lw v1, 0xa4(s1)` — v1 = *(s1 + 0xa4)
+- `move s0, v0` — s0 = v0 (save the return value from the call)
+- `subu v1, s0, v1` — v1 = s0 - v1 (i.e., new_value - old_value)
+- `j 0x800224fc` — jump to 0x800224fc
+  - Delay slot: `sw v1, 0xa4(s1)` — *(s1 + 0xa4) = s0 - old_value
+
+So after the call, it computes the difference between the return value and the old value at s1+0xa4, and stores that difference back.
+
+Then at 0x800224FC:
+- `move v0, s2` — v0 = s2
+- `move a1, s3` — a1 = s3
+- `lw a0, 0x94(s1)` — a0 = *(s1 + 0x94)
+- `jal 0x800223d8` — **recursive call to itself!**
+  - Delay slot: `move a2, s0` — a2 = s0
+- `move s0, v0` — s0 = v0 (update s0 with return value)
+- `move v0, s2` — v0 = s2
+- `move a1, s3` — a1 = s3
+- `lw a0, 0x98(s1)` — a0 = *(s1 + 0x98)
+- `jal 0x800223d8` — **another recursive call to itself!**
+  - Delay slot: `move a2, s0` — a2 = s0
+- `move s0, v0` — s0 = v0 (update s0 with return value)
+
+Then at 0x8002252C:
+- `move v0, s0` — v0 = s0 (final return value)
+- Epilogue...
+
+So the function is recursive! It calls itself with:
+- First recursive call: a0 = *(s1+0x94), a1 = s3, a2 = s0 (current), and v0 = s2 (pre-set)
+- Second recursive call: a0 = *(s1+0x98), a1 = s3, a2 = s0 (updated), and v0 = s2 (pre-set)
+
+This looks like it's traversing a tree structure (child pointers at 0x94 and 0x98), accumulating some value.
+
+Let me reconsider the overall structure:
+
+The function takes:
+- a0 (s1): pointer to a node/object
+- a1 (s3): some parameter (used as a1 in calls to 0x8001ff34 and 0x80021d5c)
+- a2 (s0): pointer to some object (used as a2 in calls, and stored into the node)
+- v0 (s2): a pre-set value (pointer to something, used as *s2 to get an index)
+
+The function:
+1. If a0 is NULL, return a2
+2. Read the "type" field at a0+0xa0
+3. If type >= 5, call an error function (assert?) and continue
+4. Based on type (0-4), perform a specific operation:
+   - Type 0: Store a2 into a sub-object, call 0x8001ff34 with (a0+0x8c, a1, a2), store result at a0+0xa4
+   - Type 1: Similar but reads a0+0x8c+0x8c as the first arg
+   - Type 2: Just stores 0 at a0+0xa4
+   - Type 3: Store a2 into sub-object, call 0x80021d5c with (a0+0x8c, a2), store result at a0+0xa4
+   - Type 4: (unknown, maybe falls through to epilogue)
+5. Compute delta = return_value - old_value_at_a0+0xa4, store delta back
+6. Recursively call self on children at a0+0x94 and a0+0x98
+7. Return the accumulated value (s0)
+
+This looks like a tree traversal that performs some operation (maybe a "set" or "update" operation) on each node and accumulates results.
+
+Let me now look at the v0/s2 usage more carefully. In the type 0 path:
+- `lw v0, 0x0(s2)` — dereference s2 to get a pointer
+- `lw v1, 0xc(v0)` — read offset 0xc from that pointer
+
+So s2 is a pointer to a pointer, and *(s2) is a pointer to an object with a field at offset 0xc. This field is used as an index into the node's sub-objects.
+
+In type 0:
+- index = *(*(s2) + 0xc)
+- node->sub[index]->field_0xa8 = a2  (where sub is at node + index*4)
+- call 0x8001ff34(node->field_0x8c, a1, a2)
+- node->field_0xa4 = a2
+
+Wait, I need to be more careful. Let me re-read:
+
+Type 0 (0x80022438):
+```
+lw v0, 0x0(s2)        ; v0 = *s2
+lw v1, 0xc(v0)        ; v1 = *(v0 + 0xc)
+move a1, s3           ; a1 = s3
+sll v1, v1, 2         ; v1 = v1 * 4
+addu v1, s1, v1       ; v1 = s1 + v1*4
+sw s0, 0xa8(v1)       ; *(s1 + v1*4 + 0xa8) = s0
+lw a0, 0x8c(s1)       ; a0 = *(s1 + 0x8c)
+move a2, s0           ; a2 = s0
+jal 0x8001ff34        ; call 0x8001ff34(a0, a1, a2)
+sw s0, 0xa4(s1)       ; *(s1 + 0xa4) = s0  (delay slot)
+j 0x800224dc
+```
+
+So:
+- `*(s1 + index*4 + 0xa8) = a2` — store a2 into a sub-structure
+- `0x8001ff34(*(s1+0x8c), a1, a2)` — call with the object at s1+0x8c
+- `*(s1 + 0xa4) = a2` — store a2 at s1+0xa4
+
+Wait, but the delay slot of jal stores s0 at s1+0xa4. And s0 is a2 (the original a2). So it stores a2 at s1+0xa4.
+
+Then the epilogue at 0x800224DC:
+- `lw v1, 0xa4(s1)` — read back what was just stored (a2)
+- `move s0, v0` — s0 = return value of 0x8001ff34
+- `subu v1, s0, v1` — v1 = retval - a2
+- `sw v1, 0xa4(s1)` — store (retval - a2) at s1+0xa4
+
+So the net effect is: s1+0xa4 = retval_of_call - a2. This is a delta calculation.
+
+For type 1 (0x8002246C):
+```
+lw v1, 0x0(s2)        ; v1 = *s2
+lw v0, 0xc(v1)        ; v0 = *(v1 + 0xc)
+sll v0, v0, 2         ; v0 = v0 * 4
+addu v0, s1, v0       ; v0 = s1 + v0*4
+sw s0, 0xa8(v0)       ; *(s1 + v0*4 + 0xa8) = s0
+lw v1, 0x8c(s1)       ; v1 = *(s1 + 0x8c)
+move a1, s3           ; a1 = s3
+sw s0, 0xa4(s1)       ; *(s1 + 0xa4) = s0
+lw a0, 0x8c(v1)       ; a0 = *(v1 + 0x8c) = *(s1 + 0x8c + 0x8c)
+jal 0x8001ff34        ; call 0x8001ff34(a0, a1, a2)
+move a2, s0           ; a2 = s0  (delay slot)
+j 0x800224dc
+```
+
+So for type 1:
+- Same sub-object store as type 0
+- But the first argument to 0x8001ff34 is `*(s1 + 0x8c + 0x8c)` instead of `*(s1 + 0x8c)`
+- a2 is set in the delay slot (after jal)
+
+Wait, that's a problem. The delay slot of `jal 0x8001ff34` is `move a2, s0`. So a2 is set to s0 AFTER the jal instruction is issued. But in MIPS, the delay slot executes before the jump takes effect, so a2 IS set before the called function starts. So the call is `0x8001ff34(a0, a1, s0)` where a0 = *(s1+0x8c+0x8c), a1 = s3, a2 = s0.
+
+Actually wait, let me re-check. In type 0, the delay slot of jal is `sw s0, 0xa4(s1)`. The a2 was set earlier with `move a2, s0`. So the call is `0x8001ff34(*(s1+0x8c), s3, s0)`.
+
+In type 1, a2 is set in the delay slot: `move a2, s0`. So the call is `0x8001ff34(*(s1+0x8c+0x8c), s3, s0)`.
+
+Both calls have the same arguments essentially, just different first argument.
+
+For type 3 (0x800224B0):
+```
+lw v0, 0x0(s2)        ; v0 = *s2
+lw v1, 0xc(v0)        ; v1 = *(v0 + 0xc)
+sll v1, v1, 2         ; v1 = v1 * 4
+addu v1, s1, v1       ; v1 = s1 + v1*4
+sw s0, 0xa8(v1)       ; *(s1 + v1*4 + 0xa8) = s0
+lw a0, 0x8c(s1)       ; a0 = *(s1 + 0x8c)
+move a1, s0           ; a1 = s0
+jal 0x80021d5c        ; call 0x80021d5c(a0, a1)
+sw s0, 0xa4(s1)       ; *(s1 + 0xa4) = s0  (delay slot)
+j 0x800224dc
+```
+
+So type 3 calls a different function (0x80021d5c) with (s1+0x8c, s0) and only 2 arguments.
+
+Now let me think about what v0/s2 is. It's captured from the caller's v0. In the recursive calls at the end:
+```
+move v0, s2           ; set v0 = s2 before the recursive call
+```
+
+So s2 is passed as v0 to the recursive call. This means the caller sets v0 to some meaningful value before calling this function, and it gets threaded through the recursion.
+
+Given the pattern of `*s2` being dereferenced to get a pointer, and then `+0xc` to get an index, s2 is likely a pointer to a context/state object.
+
+Now let me think about the overall purpose. The function:
+1. Takes a node (a0), a parameter (a1), a value to set (a2), and a context (v0)
+2. Based on the node's type (at offset 0xa0), performs a type-specific operation
+3. The operation involves storing a2 into sub-objects and calling a function
+4. Computes a delta (result - a2) and stores it
+5. Recursively processes children (at offsets 0x94 and 0x98)
+6. Returns the accumulated value
+
+This looks like it could be a "set property" or "apply change" function on a scene/object tree, where:
+- The node has a type (0xa0)
+- It has children (0x94, 0x98)
+- It has sub-objects indexed by a context value
+- The function applies a value and tracks the delta
+
+Given this is Bust a Groove 2, this could be related to:
+- Scene management
+- Object property setting
+- Animation parameter application
+- Some kind of tree-based state update
+
+Let me now write the C pseudocode.
+
+Actually, let me re-examine the ">= 5" path more carefully:
+
+0x800224F0:
+```
+addiu a0, zero, 0x48    ; a0 = 0x48 (72)
+jal 0x8004b64c          ; call 0x8004b64c(0x48, ...)
+addiu a1, zero, 0x3a2   ; a1 = 0x3a2 (930)  [delay slot]
+move v0, s2             ; v0 = s2
+```
+
+This looks like an assert/error function. 0x48 could be a line number (72) and 0x3a2 could be a file ID or another line number. Or 0x48 is an error code and 0x3a2 is a line number. In Sony SDK, there's often an assert mechanism.
+
+Actually, in many PS1 games, there's a pattern like:
+```
+assert(condition, "file", line)
+```
+where the function takes (error_id, line) or (line, file_id).
+
+Let me also note that after this error call, the code falls through to 0x800224FC (the common epilogue with recursive calls). So it's not a hard stop - it reports the error and continues.
+
+Wait, actually let me re-check. After `move v0, s2` at 0x800224FC, the code continues with the recursive calls. So the ">= 5" case just reports an error and then does the recursive traversal without doing the type-specific operation.
+
+Hmm, but that doesn't quite make sense. Let me re-read...
+
+Actually, I think the ">= 5" path is a default/error case that just logs an error and then proceeds to the recursive part. The type-specific operation is skipped.
+
+Let me also note: in the type 2 case (0x800224A8), the code just stores 0 at s1+0xa4 and jumps to 0x800224FC, skipping the delta calculation at 0x800224DC. So for type 2, no delta is computed.
+
+Wait, let me re-check. 0x800224A8:
+```
+j 0x800224fc           ; jump to 0x800224FC
+sw zero, 0xa4(s1)      ; *(s1 + 0xa4) = 0  [delay slot]
+```
+
+So type 2 stores 0 at s1+0xa4 and goes directly to the recursive part (0x800224FC), skipping the delta computation at 0x800224DC.
+
+But types 0, 1, 3 jump to 0x800224DC which does the delta computation before going to 0x800224FC.
+
+So the flow is:
+- Type 0, 1, 3: do operation → compute delta → recurse
+- Type 2: store 0 → recurse (no delta)
+- Type >= 5: log error → recurse (no delta, no operation)
+- Type 4: ??? (depends on what table[4] points to)
+
+Actually, I realize I don't know what table[4] points to. It could point to 0x800224DC directly (just delta + recurse), or to 0x800224FC (just recurse), or somewhere else entirely. Without knowing the table contents, I'll note this as unknown.
+
+Wait, actually, looking at the code layout again, the function pointer table is at 0x80010398. The code blocks are at:
+- 0x80022438 (type 0?)
+- 0x8002246C (type 1?)
+- 0x800224A8 (type 2?)
+- 0x800224B0 (type 3?)
+
+And the 5th entry (type 4) could point to 0x800224DC (just the delta + recurse) or 0x800224FC (just recurse). Given the code layout, it's plausible that table[4] points to 0x800224DC or 0x800224FC.
+
+Actually, I just realized something. Let me look at the code at 0x800224DC more carefully:
+
+```
+0x800224DC: lw v1, 0xa4(s1)
+0x800224E0: move s0, v0
+0x800224E4: subu v1, s0, v1
+0x800224E8: j 0x800224fc
+0x800224EC: sw v1, 0xa4(s1)
+```
+
+This reads the value at s1+0xa4, computes v0 - that_value, and stores the result back. This is the "delta" computation.
+
+If table[4] points here, then for type 4, it just computes the delta (using whatever v0 currently is) and recurses. But what would v0 be at that point? It would be s2 (set by `move v0, s2` at the top... wait, no. Let me trace v0.
+
+Actually, v0 is not explicitly set before the jr a0. Let me trace:
+- After `sltiu v0, v1, 0x5`, v0 = (v1 < 5) = 1
+- Delay slot of beqz: `lui v0, 0x8001` — v0 = 0x80010000
+- `addiu v0, v0, 0x398` — v0 = 0x80010398
+- `sll v1, v1, 2`
+- `addu v1, v1, v0`
+- `lw a0, 0x0(v1)`
+- `jr a0`
+
+So v0 = 0x80010398 when we jump to the target. But the target code will overwrite v0 as needed.
+
+For the type 0 path, v0 is loaded from s2: `lw v0, 0x0(s2)`. So v0 gets a new value.
+
+OK I think I've analyzed this enough. Let me also consider: what is s2/v0 in the context of the recursive call?
+
+In the recursive calls:
+```
+move v0, s2           ; v0 = s2 (the context pointer)
+move a1, s3           ; a1 = s3
+lw a0, 0x94(s1)       ; a0 = child1
+jal 0x800223d8        ; self(child1, s3, s0)
+move a2, s0           ; a2 = s0 (delay slot)
+```
+
+So the recursive call passes:
+- a0 = child pointer
+- a1 = s3 (same as original a1)
+- a2 = s0 (accumulated value)
+- v0 = s2 (same context)
+
+And after the call:
+```
+move s0, v0           ; s0 = return value of recursive call
+```
+
+So s0 accumulates the return values from the recursive calls. The final return value is s0.
+
+This strongly suggests the function is computing something recursively over a tree, where each node contributes a value (the delta or the stored value), and the total is the sum (or at least the last value, since it's an overwrite not an add).
+
+Wait, it's `move s0, v0` not `addu s0, s0, v0`. So it's not summing - it's taking the last return value. Unless the called functions do the accumulation internally.
+
+Hmm, actually looking more carefully:
+- First recursive call: a2 = s0 (current accumulated value)
+- After first call: s0 = v0 (return value)
+- Second recursive call: a2 = s0 (updated value)
+- After second call: s0 = v0 (return value)
+- Final: v0 = s0
+
+So it's passing the running value as a2 and updating it with the return value. This is like a fold/reduce operation over the tree.
+
+Let me now write the C code.
+
+Actually, I want to double-check one thing. In the type 0 path:
+```
+sw s0, 0xa8(v1)       ; store s0 (= a2) at s1 + index*4 + 0xa8
+```
+
+And in the epilogue:
+```
+sw v1, 0xa4(s1)       ; store delta at s1 + 0xa4
+```
+
+These are different offsets (0xa8 vs 0xa4). The 0xa8 store is into a sub-object (s1 + index*4 + 0xa8), while the 0xa4 store is directly on the node (s1 + 0xa4).
+
+Let me also note that in type 0, the store to 0xa8 happens BEFORE the jal, and the store to 0xa4 happens in the delay slot of jal. So the order is:
+1. Store a2 at sub-object+0xa8
+2. Call 0x8001ff34
+3. Store a2 at node+0xa4 (delay slot)
+
+Then in the epilogue:
+4. Read node+0xa4 (which is a2)
+5. Compute delta = retval - a2
+6. Store delta at node+0xa4
+
+So the net effect on node+0xa4 is: first set to a2, then overwritten with (retval - a2).
+
+OK, I think I have a good understanding now. Let me write the final answer.
+
+One more thing: the function at 0x8004b64c called with (0x48, 0x3a2) - this is very likely an assert or error reporting function. In many PS1 games, there's a function that takes (line_number, file_id) or (error_code, line_number). Given 0x48 = 72 and 0x3a2 = 930, these could be line numbers or file/line pairs.
+
+Let me also check: is there a possibility that the "v0" argument is actually meant to be passed in a0 or another register, and this is a calling convention quirk? In the MIPS ABI, a0-a3 are arguments and v0-v1 are return values. Having a function that expects v0 to be pre-set is unusual but not impossible - it could be a continuation of a previous call, or a deliberate design choice to save a register.
+
+Given that the recursive calls explicitly set `move v0, s2` before calling themselves, this confirms that v0 is indeed an implicit 4th parameter.
+
+Let me finalize my analysis and write the C code.

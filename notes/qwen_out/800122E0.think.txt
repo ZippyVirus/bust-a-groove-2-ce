@@ -1,0 +1,575 @@
+Let me analyze this MIPS function at 0x800122E0 carefully.
+
+First, let me note the cop2 (GTE) instructions - these are geometry transformation instructions on the PlayStation. Let me decode them:
+
+- `cop2 0x884800` - This is a GTE instruction. Let me decode: 0x884800 = 1000 1000 0100 1000 0000 0000 0000 0000
+- `cop2 0x895000` - 1000 1001 0101 0000 0000 0000 0000 0000
+- `cop2 0x8a5800` - 1000 1010 0101 1000 0000 0000 0000 0000
+- `cop2 0xa00428` - 1010 0000 0000 0100 0010 1000 0000 0000
+
+Actually, let me focus on the CPU instructions since the cop2 instructions are GTE operations that I can note but don't need to fully decode for the C pseudocode.
+
+Let me trace through the CPU instructions:
+
+```
+8001230C  addu    t7, t7, t8      ; t7 = t7 + t8
+80012310  addu    v0, t7, t9      ; v0 = t7 + t9
+80012318  addiu   t6, zero, 0x1f  ; t6 = 0x1F (31)
+80012324  addiu   at, zero, -0x2  ; at = -2 = 0xFFFFFFFE
+80012328  and     v1, v1, at      ; v1 = v1 & 0xFFFFFFFE (clear bit 0, i.e., make v1 even)
+8001232C  subu    t6, t6, v1      ; t6 = 0x1F - v1
+80012330  addiu   t7, v1, -0x18  ; t7 = v1 - 0x18
+80012334  bltz    t7, 0x80012344  ; if v1 < 0x18, branch to 0x80012344
+80012338  sra     t6, t6, 1      ; (delay slot) t6 = t6 >> 1 (arithmetic)
+8001233C  j       0x80012350     ; jump to 0x80012350
+80012340  sllv    t8, v0, t7     ; (delay slot of j) t8 = v0 << t7
+80012344  addiu   t7, zero, 0x18 ; t7 = 0x18
+80012348  subu    t7, t7, v1     ; t7 = 0x18 - v1
+8001234C  srav    t8, v0, t7     ; t8 = v0 >> t7 (arithmetic shift)
+80012350  addiu   t8, t8, -0x40  ; t8 = t8 - 0x40
+80012354  sll     t8, t8, 1      ; t8 = t8 * 2 (or t8 - 0x80)
+80012358  lui     at, 0x8001     ; at = 0x80010000
+8001235C  addu    at, at, t8     ; at = 0x80010000 + t8
+80012360  lh      t9, 0x0(at)   ; t9 = *(short*)(at)
+```
+
+Wait, let me re-examine the branch delay slot logic.
+
+At 0x80012334: `bltz t7, 0x80012344`
+- Delay slot: 0x80012338 `sra t6, t6, 1`
+- If taken (t7 < 0, i.e., v1 < 0x18): jump to 0x80012344
+- If not taken (t7 >= 0, i.e., v1 >= 0x18): fall through to 0x8001233C
+
+At 0x8001233C: `j 0x80012350`
+- Delay slot: 0x80012340 `sllv t8, v0, t7`
+- Jump to 0x80012350
+
+So if v1 >= 0x18:
+- t6 = (0x1F - v1) >> 1
+- t8 = v0 << t7 (where t7 = v1 - 0x18)
+- Then continue at 0x80012350
+
+If v1 < 0x18:
+- t6 = 0x1F - v1 (NOT shifted, because the sra is in the delay slot of bltz which always executes)
+
+Wait, no. The delay slot ALWAYS executes regardless of whether the branch is taken. So:
+
+At 0x80012334: `bltz t7, 0x80012344`
+- Delay slot (always executes): 0x80012338 `sra t6, t6, 1` → t6 = (0x1F - v1) >> 1
+
+If taken (v1 < 0x18): go to 0x80012344
+If not taken (v1 >= 0x18): go to 0x8001233C
+
+At 0x8001233C: `j 0x80012350`
+- Delay slot (always executes): 0x80012340 `sllv t8, v0, t7` → t8 = v0 << (v1 - 0x18)
+
+If not taken path (v1 >= 0x18):
+- t6 = (0x1F - v1) >> 1
+- t8 = v0 << (v1 - 0x18)
+- Continue at 0x80012350
+
+If taken path (v1 < 0x18): go to 0x80012344
+- t6 = (0x1F - v1) >> 1  [from delay slot]
+- At 0x80012344: t7 = 0x18
+- At 0x80012348: t7 = 0x18 - v1
+- At 0x8001234C: t8 = v0 >> (0x18 - v1)  [arithmetic shift right]
+- Continue at 0x80012350
+
+So the logic is:
+- If v1 >= 0x18: t8 = v0 << (v1 - 0x18), t6 = (0x1F - v1) >> 1
+- If v1 < 0x18: t8 = v0 >> (0x18 - v1), t6 = (0x1F - v1) >> 1
+
+This looks like it's extracting a bit field from v0! If v1 represents a bit position (0 to 30, since it's even), then:
+- We want to extract bits starting at position v1, with some width
+- The total shift is 0x18 (24 bits) - this suggests we're extracting a 24-bit value? No wait...
+
+Actually, let me think about this differently. This looks like it's extracting a sub-word from a larger register.
+
+If v1 is the bit offset (even, 0 to 30):
+- If v1 >= 24: shift left by (v1-24) to get the upper bits aligned, then we need to mask
+- If v1 < 24: shift right by (24-v1) to get the upper bits aligned
+
+Wait, but then t6 = (31 - v1) >> 1. And later we do `srav t0, t0, t6` and `srav t1, t1, t6`.
+
+Hmm, let me reconsider. The shift amount t6 = (31 - v1) >> 1.
+
+If v1 = 0: t6 = 31 >> 1 = 15
+If v1 = 2: t6 = 29 >> 1 = 14
+If v1 = 4: t6 = 27 >> 1 = 13
+...
+If v1 = 24: t6 = 7 >> 1 = 3
+If v1 = 26: t6 = 5 >> 1 = 2
+If v1 = 28: t6 = 3 >> 1 = 1
+If v1 = 30: t6 = 1 >> 1 = 0
+
+And for the extraction:
+If v1 >= 24: t8 = v0 << (v1-24), then t8 -= 0x40, t8 <<= 1 → t8 = (v0 << (v1-24)) - 0x80
+If v1 < 24: t8 = v0 >> (24-v1), then t8 -= 0x40, t8 <<= 1 → t8 = (v0 >> (24-v1)) - 0x80
+
+So t8 = (extracted_value) - 0x80. This looks like it's extracting a signed byte (8-bit) from a 32-bit register!
+
+The offset -0x80 converts from unsigned to signed (bias by 128).
+
+So the function extracts a signed 8-bit value from position v1 in the 32-bit register v0.
+
+Wait, but then what's t6 for? t6 = (31 - v1) >> 1. And it's used to shift t0 and t1 right.
+
+Hmm, let me reconsider. Maybe v1 is not a bit position but something else.
+
+Actually wait - v1 is masked to be even (v1 & 0xFFFFFFFE). So v1 is 0, 2, 4, ..., 30.
+
+Let me reconsider the extraction. If v1 is the bit position of a 16-bit value:
+- v1 ranges from 0 to 30 (even)
+- To extract 16 bits starting at position v1:
+  - If v1 >= 16: shift left by (v1-16)
+  - If v1 < 16: shift right by (16-v1)
+
+But the code uses 0x18 (24) as the threshold, not 0x10 (16). So it's extracting 8 bits (a byte) at position v1.
+
+To extract 8 bits at position v1:
+- If v1 >= 24: shift left by (v1-24) → bits v1..v1+7 move to bits 0..7
+- If v1 < 24: shift right by (24-v1) → bits v1..v1+7 move to bits 0..7
+
+Then subtract 0x80 to get signed.
+
+But wait, v1 is even and ranges 0 to 30. If v1 = 30, then v1 >= 24, shift left by 6. That would put bits 30,31 and... wait, that doesn't make sense for 8 bits.
+
+Hmm, let me reconsider. Maybe it's not extracting 8 bits. Let me look at what t6 does.
+
+t6 = (31 - v1) >> 1
+
+And later: srav t0, t0, t6; srav t1, t1, t6
+
+So t0 and t1 are being shifted right by (31-v1)/2.
+
+If v1 = 0: shift by 15
+If v1 = 2: shift by 14
+...
+If v1 = 30: shift by 0
+
+This is interesting. It's like we're extracting a value of width (31-v1)/2 + 1 bits? Or maybe the value has a specific width.
+
+Actually, wait. Let me reconsider the whole thing. Maybe this is related to the GTE (Geometry Transform Engine) on the PS1.
+
+Looking at the cop2 instructions:
+- `cop2 0x884800` - This could be a GTE instruction
+- The function ends with `jr ra` and in the delay slot `srav t2, t2, t6`
+
+So the function:
+1. Does some GTE operations (cop2 instructions)
+2. Computes t7 = t7 + t8, v0 = t7 + t9
+3. Extracts some value from v0 based on v1
+4. Loads a halfword from memory
+5. Does more GTE operations
+6. Returns t0 >> t6, t1 >> t6, t2 >> t6
+
+The return values are t0, t1, t2 all shifted right by t6. This looks like it's returning a 3-component vector (x, y, z) with some fixed-point normalization.
+
+Actually, this looks like it could be a GTE-related function that:
+1. Sets up some GTE state
+2. Computes a position (v0 = t7 + t8 + t9)
+3. Extracts a component and uses it as an index into a table
+4. Loads a value from the table
+5. Does more GTE operations
+6. Returns normalized coordinates
+
+Let me look at the memory access:
+```
+80012358  lui     at, 0x8001     ; at = 0x80010000
+8001235C  addu    at, at, t8     ; at = 0x80010000 + t8
+80012360  lh      t9, 0x0(at)   ; t9 = *(short*)(at)
+```
+
+Where t8 = (extracted_byte_from_v0) - 0x80, then * 2.
+
+So t8 is an even number (since it's *2), and it's in the range [-0x100, 0xFF] * 2 = [-0x200, 0x1FE].
+
+The address is 0x80010000 + t8, which is in the range 0x8000FE00 to 0x800101FE. That's in the BIOS area or just below game RAM.
+
+Hmm, actually 0x80010000 is the start of game RAM. So this is loading from game RAM at an offset determined by the extracted byte.
+
+Now let me think about what this function is in the context of Bust a Groove 2. Given the GTE instructions and the pattern of returning 3 shifted values, this looks like it could be a 3D transformation or projection function.
+
+Actually, looking more carefully at the structure:
+
+The function takes arguments in registers (since it's a MIPS function called via jal):
+- t7, t8, t9 are used as input (t7 + t8 + t9 = v0)
+- v1 is used as a bit position/index
+- t0, t1, t2 are output (shifted and returned)
+
+Wait, but in MIPS calling convention, arguments are in a0-a3 (v0, v1, a0, a1) or t0-t9 for internal use. Let me reconsider.
+
+Actually, looking at this more carefully, this might be a function that's part of a larger computation. The registers t0, t1, t2, t7, t8, t9, v0, v1 are all used. In MIPS, the calling convention uses a0-a3 for arguments and v0-v1 for return values. But this function seems to use many registers, suggesting it might be an inline function or part of a larger computation where the caller sets up the registers.
+
+Let me re-read the function:
+
+Inputs (registers set before the function is called, or set at the beginning):
+- t7, t8, t9: some values that get summed
+- v1: a bit position (even, 0-30)
+- t0, t1, t2: values that get shifted
+
+The function:
+1. Does GTE setup (cop2 instructions)
+2. Computes v0 = t7 + t8 + t9
+3. Extracts a signed byte from v0 at position v1
+4. Uses that as an index to load a halfword from 0x80010000 + index
+5. Does more GTE operations
+6. Returns t0 >> t6, t1 >> t6, t2 >> t6
+
+The GTE instructions suggest this is related to 3D geometry processing. The pattern of returning 3 values (t0, t1, t2) shifted by the same amount suggests these are x, y, z coordinates in fixed-point format.
+
+Let me look at the cop2 instructions more carefully:
+
+MIPS coprocessor 2 (GTE) instruction encoding:
+- Bits 31-28: Coprocessor select (1000 = cop2)
+- Bits 27-21: Function code
+- Bits 20-16: Source register
+- Bits 15-11: Destination register
+- Bits 10-6: Additional function
+- Bits 5-0: Additional data
+
+Let me decode:
+- `0x884800` = 1000 1000 0100 1000 0000 0000 0000 0000
+  - Cop: 1000 (cop2)
+  - Funct: 100001 (0x21)
+  - rs: 00100 (4)
+  - rt: 00000 (0)
+  - sa: 00000 (0)
+  - fd: 00000 (0)
+  
+  Hmm, I'm not sure about the exact GTE encoding. Let me just note them as GTE instructions.
+
+Actually, for the PS1 GTE, the instruction format is:
+- Bits 31-28: 1000 (cop2)
+- Bits 27-21: 7-bit function
+- Bits 20-16: 5-bit source
+- Bits 15-11: 5-bit destination
+- Bits 10-6: 5-bit additional
+- Bits 5-0: 6-bit additional
+
+Let me try to decode:
+- `0x884800`: 10001000010010000000000000000000
+  - Cop: 1000
+  - Funct: 1000010 (0x42)
+  - src: 00100 (4)
+  - dst: 00000 (0)
+  - extra1: 00000 (0)
+  - extra2: 000000 (0)
+
+I don't have a complete GTE instruction reference, so I'll just note these as GTE operations.
+
+Let me focus on what I can determine from the CPU instructions:
+
+The function appears to:
+1. Perform GTE operations (setting up transformation matrices or similar)
+2. Compute a sum: v0 = t7 + t8 + t9
+3. Extract a signed 8-bit value from v0 at bit position v1 (even)
+4. Use that value as an index into a table at 0x80010000
+5. Load a 16-bit value from the table
+6. Perform more GTE operations
+7. Return three values (t0, t1, t2) right-shifted by (31-v1)/2
+
+The shift pattern (31-v1)/2 is interesting. If v1 represents the bit position of a value in a packed register, then the width of that value would be related to (31-v1)/2.
+
+Actually, I think I might be overcomplicating this. Let me look at it from a different angle.
+
+In the PS1 GTE, coordinates are often stored in 16.16 fixed-point format (32 bits). The function might be:
+1. Computing a dot product or similar (t7 + t8 + t9)
+2. Extracting a component
+3. Looking up a value
+4. Returning normalized coordinates
+
+The fact that it returns t0, t1, t2 (three values) shifted by the same amount strongly suggests x, y, z coordinates.
+
+For the C pseudocode, I'll write it as a function that:
+- Takes parameters in registers (since this seems to be an internal function)
+- Returns three values (t0, t1, t2)
+
+Actually, in MIPS, a function can only return one value in v0. But this function returns in t0, t1, t2. This means either:
+1. It's not a standalone function but part of a larger computation (the caller reads t0, t1, t2 after the call)
+2. It's using a non-standard calling convention
+
+Given that it ends with `jr ra` and the delay slot has `srav t2, t2, t6`, this is indeed a function that returns via t0, t1, t2. The caller would read these registers after the jal returns.
+
+Let me write the pseudocode:
+
+```c
+// Assuming this is called with t7, t8, t9, v1, t0, t1, t2 pre-set
+// Returns in t0, t1, t2
+
+void FUN_800122E0() {
+    // GTE operations (setup)
+    GTE_op1(); // cop2 0x884800
+    GTE_op2(); // cop2 0x895000
+    GTE_op3(); // cop2 0x8a5800
+    GTE_op4(); // cop2 0xa00428
+    
+    int sum = t7 + t8 + t9;  // v0
+    int shift_base = 31;     // t6 = 0x1F
+    int bit_pos = v1 & ~1;   // v1 = v1 & 0xFFFFFFFE (make even)
+    
+    shift_base -= bit_pos;    // t6 = 31 - bit_pos
+    int threshold = bit_pos - 24; // t7 = v1 - 0x18
+    
+    int extracted;
+    if (threshold < 0) {
+        // bit_pos < 24
+        shift_base >>= 1;  // t6 = (31 - bit_pos) / 2
+        extracted = (sum >> (24 - bit_pos)); // arithmetic shift
+    } else {
+        shift_base >>= 1;  // t6 = (31 - bit_pos) / 2 (from delay slot)
+        extracted = (sum << (bit_pos - 24)); // logical shift
+    }
+    
+    // Convert to signed: extracted -= 128, then * 2
+    int index = (extracted - 0x40) << 1;  // = extracted * 2 - 0x80
+    
+    // Load from table
+    short table_val = *(short*)(0x80010000 + index);  // t9
+    
+    // More GTE operations
+    GTE_op5(); // cop2 0x884800
+    GTE_op6(); // cop2 0x994000
+    GTE_op7(); // cop2 0x895000
+    GTE_op8(); // cop2 0x8a5800
+    GTE_op9(); // cop2 0x190003d
+    
+    // Return shifted values
+    int shift = (31 - bit_pos) >> 1;  // t6
+    t0 >>= shift;
+    t1 >>= shift;
+    t2 >>= shift;  // in delay slot of jr ra
+}
+```
+
+Wait, I need to be more careful about the delay slots.
+
+Let me re-trace:
+
+```
+80012334  bltz    t7, 0x80012344   ; branch if t7 < 0 (i.e., v1 < 0x18)
+80012338  sra     t6, t6, 1        ; DELAY SLOT: t6 = t6 >> 1 (always executes)
+```
+
+If branch taken (v1 < 0x18):
+- t6 = (0x1F - v1) >> 1 [from delay slot]
+- Go to 0x80012344
+
+If branch not taken (v1 >= 0x18):
+- t6 = (0x1F - v1) >> 1 [from delay slot]
+- Fall through to 0x8001233C
+
+```
+8001233C  j       0x80012350       ; jump (always)
+80012340  sllv    t8, v0, t7       ; DELAY SLOT: t8 = v0 << t7 (always executes)
+```
+
+If we got here (v1 >= 0x18):
+- t8 = v0 << (v1 - 0x18) [from delay slot]
+- Go to 0x80012350
+
+```
+80012344  addiu   t7, zero, 0x18   ; t7 = 0x18
+80012348  subu    t7, t7, v1       ; t7 = 0x18 - v1
+8001234C  srav    t8, v0, t7       ; t8 = v0 >> (0x18 - v1) (arithmetic)
+```
+
+If we got here (v1 < 0x18):
+- t8 = v0 >> (0x18 - v1) [arithmetic shift right]
+- Fall through to 0x80012350
+
+```
+80012350  addiu   t8, t8, -0x40    ; t8 = t8 - 0x40
+80012354  sll     t8, t8, 1        ; t8 = (t8 - 0x40) * 2 = t8*2 - 0x80
+```
+
+So the final index calculation is:
+- If v1 >= 0x18: index = (v0 << (v1-24) - 0x40) << 1 = (v0 << (v1-24)) * 2 - 0x80
+- If v1 < 0x18: index = (v0 >> (24-v1) - 0x40) << 1 = (v0 >> (24-v1)) * 2 - 0x80
+
+In both cases: index = extracted_value * 2 - 0x80, where extracted_value is the 8-bit value at position v1 in v0.
+
+Wait, but if v1 >= 24, shifting left by (v1-24) means we're looking at bits v1 through v1+7 (or fewer if near 31). If v1 < 24, shifting right by (24-v1) means bits v1 through v1+7 move to bits 0 through 7.
+
+So yes, this extracts an 8-bit value from position v1 in the 32-bit register v0, converts it to signed (subtract 128), and uses it as a byte offset (times 2 for halfword alignment) into a table.
+
+Now for the address:
+```
+80012358  lui     at, 0x8001       ; at = 0x80010000
+8001235C  addu    at, at, t8       ; at = 0x80010000 + index
+80012360  lh      t9, 0x0(at)     ; t9 = *(int16*)(at)
+```
+
+The address is 0x80010000 + (extracted_signed_byte * 2). Since extracted_signed_byte ranges from -128 to 127, the address ranges from 0x8000FE00 to 0x800101FE.
+
+0x8000FE00 is in the BIOS kernel area (0x80000000-0x8000FFFF).
+0x800101FE is in game RAM.
+
+So the table could span the boundary between BIOS area and game RAM. This is a bit unusual but possible.
+
+Actually wait, let me reconsider. The PS1 has 2MB of RAM at 0x80000000-0x801FFFFF. The "BIOS kernel area" at 0x80000000-0x8000FFFF is actually just the first 64KB of RAM where the BIOS kernel runs. It's still RAM, so the game can use it.
+
+So the table is in RAM, starting at 0x80010000, with entries of 2 bytes each, indexed by a signed byte (-128 to 127).
+
+Now let me also note that the function modifies t9 (overwrites it with the loaded value). And it modifies t7, t8 (used as temporaries). And it modifies v0, v1, at, t6.
+
+The preserved registers (per MIPS ABI) would be s0-s7, but this function doesn't seem to use any. It clobbers t0-t9, v0, v1, at.
+
+Actually, I realize I should look at this differently. In the MIPS calling convention:
+- a0-a3 (v0, v1, a0, a1): arguments
+- v0-v1: return values
+- t0-t9: temporaries (caller-saved)
+- s0-s7: saved (callee-saved)
+
+But this function uses t0, t1, t2 as OUTPUTS and t7, t8, t9, v1 as INPUTS. This is a non-standard convention, suggesting this is an internal helper function where the caller sets up the registers before calling.
+
+Let me also note that the function clobbers: t6, t7, t8, v0, v1, at, t9
+And preserves (as output): t0, t1, t2 (shifted)
+And uses as input: t7, t8, t9, v1 (before they're clobbered)
+
+Wait, t9 is both input (used in the sum) and output (loaded from table). And t8 is both input (used in the sum) and clobbered (used as index). So the caller needs to save t8 and t9 if it needs them after the call... but t0, t1, t2 are the outputs.
+
+Actually, I think the register usage suggests:
+- Input: t7, t8, t9 (summed to get v0), v1 (bit position), t0, t1, t2 (to be shifted)
+- Output: t0, t1, t2 (shifted values)
+- Clobbered: t6, t7, t8, v0, v1, at, t9
+
+This is a very register-heavy function, typical of GTE-related code where the GTE registers interact with CPU registers.
+
+Let me finalize my analysis and write the pseudocode.
+
+One more thing to check: the `srav` (arithmetic shift right) vs `sllv` (logical shift left) usage.
+
+For the v1 >= 0x18 case: `sllv t8, v0, t7` - this is a LOGICAL shift left. So bits that shift out the top are filled with 0.
+For the v1 < 0x18 case: `srav t8, v0, t7` - this is an ARITHMETIC shift right. So the sign bit is replicated.
+
+This asymmetry is interesting. For the left shift case, we're extracting bits from the upper part of the register. For the right shift case, we're extracting bits from the lower part.
+
+If v1 = 30 (max even): shift left by 6. We get bits 30,31 and then 6 zeros. That's only 2 meaningful bits, not 8. So the "8-bit extraction" interpretation might not be quite right for all values of v1.
+
+Actually, for v1 = 30: the extracted value would be bits 30-31 (only 2 bits), then the rest are 0. After subtracting 0x40 and multiplying by 2, we get (bits30_31 - 128) * 2. Since bits 30-31 can only be 0, 1, 2, or 3, the result would be negative (around -256 to -250). That seems like a valid table index.
+
+For v1 = 0: shift right by 24. We get bits 0-7. After subtracting 0x40 and multiplying by 2, we get (byte0 - 128) * 2, ranging from -256 to 254.
+
+OK so the interpretation is: extract 8 bits starting at position v1 (if possible), sign-extend to 8-bit signed, use as a byte offset into a halfword table.
+
+Actually, I realize I should double-check: is v1 really a bit position, or could it be something else?
+
+v1 is masked to be even: `and v1, v1, 0xFFFFFFFE`. This clears bit 0. So v1 is always even: 0, 2, 4, ..., 30.
+
+If v1 is a bit position, the even constraint means we're always extracting from even bit positions. This is consistent with extracting 16-bit values (each starting at an even position) from a 32-bit register.
+
+But the threshold is 0x18 (24), not 0x10 (16). If we were extracting 16 bits, the threshold would be 16. Since it's 24, we're extracting 8 bits.
+
+The even constraint on v1 with 8-bit extraction means we're looking at pairs of bytes (byte 0, byte 2, byte 4, byte 6) in the 32-bit register. This could be for extracting one of multiple 8-bit values packed in a 32-bit register.
+
+OK, I think my analysis is correct. Let me write the final pseudocode.
+
+Actually, one more consideration: the GTE (cop2) instructions. In the PS1, the GTE has its own register file (R0-R31, Z0-Z31, etc.). The cop2 instructions operate on these GTE registers, not the CPU registers. So the cop2 instructions at the beginning and middle of the function are setting up or using GTE state.
+
+The pattern of cop2 instructions:
+- Start: 0x884800, 0x895000, 0x8a5800, 0xa00428
+- Middle: 0x884800, 0x994000, 0x895000, 0x8a5800, 0x190003d
+- End: 0xfc800, 0x18d000, 0x19d800
+
+These are likely:
+- Setting up rotation/translation matrices
+- Performing a transformation
+- Reading back results
+
+The fact that some cop2 instructions repeat (0x884800, 0x895000, 0x8a5800 appear in both groups) suggests they're setting up the same transformation context.
+
+For the pseudocode, I'll represent the GTE operations as opaque calls since I can't fully decode them without a GTE instruction reference.
+
+Let me write the final answer now.
+
+Actually, let me reconsider the function signature. Looking at it again:
+
+The function is at 0x800122E0 and ends at 0x800123A0 (the srav in the delay slot of jr ra).
+
+The inputs are in t7, t8, t9, v1, t0, t1, t2.
+The outputs are in t0, t1, t2.
+
+This is clearly an internal function with a non-standard calling convention. The caller sets up the registers before calling.
+
+Let me write clean pseudocode:
+
+```c
+// Internal GTE helper function
+// Input: t7, t8, t9 (components to sum), v1 (bit position, even), t0, t1, t2 (values to normalize)
+// Output: t0, t1, t2 (right-shifted by (31-v1)/2)
+// Clobbers: t6, t7, t8, v0, v1, at, t9
+
+void FUN_800122E0(void) {
+    // GTE setup
+    GTE_0x884800();
+    GTE_0x895000();
+    GTE_0x8a5800();
+    GTE_0xa00428();
+    
+    int sum = t7 + t8 + t9;          // v0
+    int shift_amt = 31;              // t6
+    int bit_pos = v1 & ~1;           // v1 (even)
+    shift_amt -= bit_pos;            // t6 = 31 - bit_pos
+    int diff = bit_pos - 24;         // t7
+    
+    int extracted;
+    shift_amt >>= 1;                 // t6 = (31 - bit_pos) / 2 (delay slot, always executes)
+    
+    if (diff < 0) {
+        // bit_pos < 24
+        extracted = (int)(sum >> (24 - bit_pos));  // arithmetic shift right
+    } else {
+        // bit_pos >= 24
+        extracted = sum << (bit_pos - 24);         // logical shift left
+    }
+    
+    int index = (extracted - 0x40) << 1;  // signed byte * 2
+    
+    int16_t table_val = *(int16_t*)(0x80010000 + index);  // t9
+    
+    // GTE operations
+    GTE_0x884800();
+    GTE_0x994000();
+    GTE_0x895000();
+    GTE_0x8a5800();
+    GTE_0x190003d();
+    
+    // Normalize output
+    t0 = (int)(t0 >> shift_amt);
+    t1 = (int)(t1 >> shift_amt);
+    t2 = (int)(t2 >> shift_amt);  // in delay slot of return
+}
+```
+
+Hmm wait, I need to double-check the shift. `srav t0, t0, t6` is arithmetic shift right. In C, for signed integers, `>>` is implementation-defined but typically arithmetic. I'll note this.
+
+Also, I should note that the `sllv` (logical shift left) in the v1 >= 24 case means we're doing a logical shift, not arithmetic. In C, for unsigned this is the same, but for signed it matters.
+
+Let me also reconsider: is the "extracted" value really 8 bits? Let's check:
+- If v1 = 0: we shift right by 24, getting bits 0-7 (8 bits) ✓
+- If v1 = 2: we shift right by 22, getting bits 2-9 (8 bits) ✓
+- If v1 = 22: we shift right by 2, getting bits 22-29 (8 bits) ✓
+- If v1 = 24: we shift left by 0, getting bits 24-31 (8 bits) ✓
+- If v1 = 26: we shift left by 2, getting bits 26-31 and 2 zeros (only 6 meaningful bits)
+- If v1 = 28: we shift left by 4, getting bits 28-31 and 4 zeros (only 4 meaningful bits)
+- If v1 = 30: we shift left by 6, getting bits 30-31 and 6 zeros (only 2 meaningful bits)
+
+So for v1 > 24, we don't actually get a full 8-bit value. But the code still subtracts 0x40 and multiplies by 2, treating it as if it were 8 bits. This means for v1 > 24, the "extracted" value is small (0-3 for v1=30), and the index will be very negative (around -256 to -250).
+
+This is fine as long as the table is large enough to handle these indices. Since the table is at 0x80010000 and the index ranges from about -256 to 254, the addresses range from 0x8000FE00 to 0x800101FE.
+
+OK, I think my analysis is solid. Let me write the final answer.
+
+One more thing: the `srav` at the end (0x800123A0) is in the delay slot of `jr ra`. So it executes before the return. This means t2 is shifted right by t6 as part of the return sequence.
+
+Let me also note: the function does NOT set v0 as a return value. It returns via t0, t1, t2. This is a non-standard convention.
+
+For the globals list:
+- 0x80010000 + index: read (16-bit load) - this is a table in RAM
+
+That's the only memory access (besides the GTE which has its own register file).
+
+For the functions called: none (no jal instructions). The cop2 instructions are GTE operations, not function calls.
+
+Let me finalize.

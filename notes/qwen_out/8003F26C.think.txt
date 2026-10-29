@@ -1,0 +1,65 @@
+Let me analyze this function at 0x8003F26C.
+
+The code is:
+```
+8003F26C  lui     at, 0x8009
+8003F270  jr      ra
+8003F274  sh      zero, -0x4b40(at)  ; = 0x8008B4C0
+```
+
+Let me trace through this carefully:
+
+1. `lui at, 0x8009` — Loads 0x80090000 into `at`.
+2. `jr ra` — Jumps to the return address. The instruction in the delay slot is `sh zero, -0x4b40(at)`.
+3. `sh zero, -0x4b40(at)` — This is in the branch delay slot of `jr ra`, so it executes BEFORE the jump.
+
+Now let me compute the address:
+- `at` = 0x80090000
+- Offset: -0x4b40 = sign-extended 16-bit immediate. The immediate is 0xB4C0 (which is -0x4B40 in signed 16-bit).
+- Address = 0x80090000 + (-0x4B40) = 0x80090000 - 0x4B40 = 0x8008B4C0
+
+This matches the resolved address comment: `; = 0x8008B4C0`
+
+So the function:
+1. Loads 0x80090000 into `at`
+2. Stores zero (16-bit) to address 0x8008B4C0
+3. Returns (jr ra)
+
+The `sh zero, offset(at)` instruction stores the value 0 (16-bit) to the computed address.
+
+This is a very simple function: it clears a 16-bit value at 0x8008B4C0 and returns.
+
+The function takes no arguments (none are used).
+It returns nothing meaningful (v0 is never set).
+
+From the project notes:
+- `notes/frida_port_research/roster/datarefs.txt:1185: 8008B4C0 size<= 2 exe:8003DD10 exe:8003E274 exe:8003E8E4 exe:8003EF60 exe:8003F268 exe:8003F274`
+
+This shows 0x8008B4C0 is a 2-byte (16-bit) variable that is referenced by multiple functions. The fact that this function writes zero to it suggests it's a flag or counter being cleared/reset.
+
+Let me check: the note says "size<= 2" which confirms it's a 16-bit value. Multiple functions write to it, and this one specifically writes zero.
+
+Let me write the C pseudocode:
+
+```c
+void FUN_8003F26C(void) {
+    *(uint16_t *)0x8008B4C0 = 0;
+}
+```
+
+That's it. Very simple.
+
+Let me verify:
+- No arguments used (a0-a3 are never read)
+- v0 is never set, so no return value
+- The only store is `sh zero` to 0x8008B4C0
+- The function is 3 instructions long (lui, jr, sh in delay slot)
+
+The function listing says "Boundaries are inferred" — this looks like a complete and self-contained function. It's a tail (3 instructions), no branches, no calls.
+
+Now for the globals list:
+- 0x8008B4C0: written (16-bit store of 0). From the notes, it's size<=2, referenced by multiple functions. Guess: some kind of flag or counter that gets cleared.
+
+Functions called: none.
+
+Let me format the answer properly.

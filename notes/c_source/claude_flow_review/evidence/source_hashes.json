@@ -1,0 +1,41 @@
+{
+ "recorded": "2026-10-22 (America/Chicago), after Codex build of 10:51:56",
+ "note": "Re-hash these before integrating; any change means the review must be rechecked for that input.",
+ "files": {
+  "decomp/character_select/readable/character_select/select_flow.c": "41b8ee6bc0989249903c6065d43f627911c12033bc9d01cde49ba84a6e84a3c0",
+  "decomp/character_select/readable/bag2_select_externals.h": "5aceaab188382714ebf08487a3b1f45f5c6d88338023ddf6a10bc1df6768c67f",
+  "decomp/character_select/readable/bag2_select_types.h": "4caa389798c0f5f9b0977a04447cd897918d1853f752729207ca1214c3a6af0a",
+  "decomp/character_select/c_build/function_prototypes.h": "cf87bb68b814be6b0391f7b5b66c481fbc3228221dbb3727f154b378db3ecae5",
+  "decomp/character_select/readable/external/ce_external_hooks.c": "a5979236eca720e820c5be4e3b1313a1d6b7f81b324150d46628d48f3d4efccf",
+  "decomp/character_select/annotations.json": "bb44f6c5169adcf53a6fff71c537d23b1b4f4a7ebb756485060c666fae7dee81",
+  "decomp/character_select/symbols.csv": "41bddfa3b675f14e4f47cd2e30ed4ca27f65361a05760c205637ee3fe57547c1",
+  "decomp/main_executable/annotations.json": "986a451aa776241f832ba12ff1fa07b5600445f8f5201dde1c51f36473fb8c74",
+  "tools/ce_c_functions.py": "1f21a1ba1a49ab48b572a7a3cd81835355e40c67b306fa6ceffd206b034741d2",
+  "tools/build_stage_select.py": "24be45c78a7e0164f31d1bbea33b8c6893eab1653bf062dfd2f8e86b6e2955b5",
+  "tools/frida_select_plan.py": "1d7100030bf3198f418597c4b631805c5bdb04e636115768f9f2133d97e80df3",
+  "ghidra/assembly/frida_runtime.s": "5b3673386a183c680c610ca8173e6919f29266b4e51d1651cbe9ac22b4d8f577",
+  "ghidra/assembly/frida_select_costumes.s": "7d9ad0a6270abe83a3d42e9afb1337e4eac73208678886e92b1fd7d3484478da",
+  "ghidra/assembly/select_icons.s": "6f53d518539cf607250daa8032e74f1e0d6bbb037aa3cb365b69cc0f010a63e5",
+  "patches/ghidra/edits.json": "6b7d6c7a731b405f7d803a9b1b6ae3faf356756f61a2c0001c3bf57c16750bcb",
+  "BAG2_build/generated/c_source/applied.json": "691bbe0a3b7883cf4446b48b87c72a823e9d00f68ab84868bc3df443af594d5d",
+  "BAG2_build/generated/ghidra/workspace.json": "4f6b23ae98bb9b36304cdb5ce32fc77ec6d58f38fdccf270940dd209d6a8f2f1",
+  "BAG2_build/candidate/BAG2CE_USA.bin": "e1de183a098114c11e4b95ff545173c68a300eba0ab00cb37dcaa623d1255d87",
+  "BAG2_build/candidate/BUILD.json": "16f682ec3f1fc5e51ba67fc3ac856eebf1fa897b4d7e13dfd5804b73c48b7887",
+  "BAG2_build/candidate/files/BUST2.BIN": "ea82a76865895946d95c6d713fa77c76dd0d9735ecd20037dc00e37126549c6b",
+  "BAG2_build/candidate/files/SLUS_011.59": "41ff460c7a437a05aa4f9d750108bf741692a9bae7e3710fbcb60652e9d0d254"
+ },
+ "live_images": {
+  "Main_Executable": "6f0c1b99100f003be24f95a5888571281bc436578f0b141e77af8ba03207f07c",
+  "Character_Select": "a56a2786b5b209e5e1a2e76f377a0d876909d8e3f08d3e2f7bc552184708d507",
+  "Select_Extension": "086c4f7f5ee2737212eac5f74d38c934bdc4843afdd79c94e73784f9263045b1",
+  "Game_Flow": "19306732294623ed150fe0306109a8e08d9c4cd8600cdc0a0f22ce4d9cbb288c",
+  "Picker": "3cab0d30d7c03421a2f41dd34a8cc680b89b9f96483bcdfafa85cb4041466087"
+ },
+ "live_images_note": "Studio baseline + patches/ghidra/edits.json (and entry 43 from the candidate). All four Studio images equal the candidate BUST2.BIN/SLUS_011.59 bodies byte for byte.",
+ "baselines": {
+  "Main Executable": "07fd109028d5fec41bf230f03d3039ee8dfd8b5be6bbb5a75f873d589189fb42",
+  "Game Flow": "430b9bea07f85cf8ac2142c9c873addc27f6a047b5175796ee4fd8638aecfa67",
+  "Character Select": "b036fc6b7aaa552ce64dd8503dc02b1eaa8fbfc11c5ba2152635d56837497e3f",
+  "Select Extension": "9689581c491ac86c5f333cb984b592e4c868c71b01447165ccc4acd1ab008aa1"
+ }
+}

@@ -1,0 +1,309 @@
+Let me carefully analyze this MIPS function at 0x8002BB14.
+
+First, let me trace through the instructions:
+
+```
+8002BB14  addiu   sp, sp, -0x20        # allocates 0x20 bytes on stack
+8002BB18  sw      s0, 0x10(sp)         # save s0
+8002BB1C  move    s0, a0               # s0 = a0 (first argument)
+8002BB20  sw      s1, 0x14(sp)         # save s1
+8002BB24  move    s1, a1               # s1 = a1 (second argument)
+8002BB28  beqz    s0, 0x8002bba4       # if s0 == 0, jump to 0x8002BBA4
+8002BB2C  sw      ra, 0x18(sp)         # save ra (delay slot of beqz)
+8002BB30  lh      v0, 0x32(s0)         # v0 = *(short*)(s0 + 0x32)
+8002BB34  nop
+8002BB38  mult    v0, s1               # v0 * s1
+8002BB3C  mflo    v0                   # v0 = low 32 bits of product
+8002BB40  lh      v1, 0x34(s0)         # v1 = *(short*)(s0 + 0x34)
+8002BB44  nop
+8002BB48  mult    v1, s1               # v1 * s1
+8002BB4C  mflo    v1                   # v1 = low 32 bits of product
+8002BB50  lh      a2, 0x36(s0)         # a2 = *(short*)(s0 + 0x36)
+8002BB54  nop
+8002BB58  mult    a2, s1               # a2 * s1
+8002BB5C  mflo    a2                   # a2 = low 32 bits of product
+8002BB60  lw      a3, 0x44(s0)         # a3 = *(int*)(s0 + 0x44)
+8002BB64  nop
+8002BB68  mult    a3, s1               # a3 * s1
+8002BB6C  lw      a0, 0x94(s0)         # a0 = *(int*)(s0 + 0x94)
+8002BB70  srl     v0, v0, 12           # v0 = v0 >> 12
+8002BB74  sh      v0, 0x32(s0)         # *(short*)(s0 + 0x32) = v0
+8002BB78  srl     v1, v1, 12           # v1 = v1 >> 12
+8002BB7C  sh      v1, 0x34(s0)         # *(short*)(s0 + 0x34) = v1
+8002BB80  srl     a2, a2, 12           # a2 = a2 >> 12
+8002BB84  sh      a2, 0x36(s0)         # *(short*)(s0 + 0x36) = a2
+8002BB88  mflo    a3                   # a3 = low 32 bits of (a3 * s1)
+8002BB8C  srl     a3, a3, 12           # a3 = a3 >> 12
+8002BB90  jal     0x8002bb14           # recursive call! a0 = *(int*)(s0 + 0x94)
+8002BB94  sw      a3, 0x44(s0)         # *(int*)(s0 + 0x44) = a3 (delay slot of jal)
+8002BB98  lw      a0, 0x98(s0)         # a0 = *(int*)(s0 + 0x98)
+8002BB9C  jal     0x8002bb14           # recursive call! a0 = *(int*)(s0 + 0x98)
+8002BBA0  move    a1, s1               # a1 = s1 (delay slot of jal)
+8002BBA4  lw      ra, 0x18(sp)         # restore ra
+8002BBA8  lw      s1, 0x14(sp)         # restore s1
+8002BBAC  lw      s0, 0x10(sp)         # restore s0
+8002BBB0  jr      ra                   # return
+8002BBB4  addiu   sp, sp, 0x20         # deallocate stack (delay slot of jr)
+```
+
+Wait, let me re-examine the jal delay slots carefully.
+
+At 0x8002BB90: `jal 0x8002bb14` — the delay slot is 0x8002BB94: `sw a3, 0x44(s0)`.
+
+So the recursive call at 0x8002BB90 is:
+- a0 = *(int*)(s0 + 0x94) — set at 0x8002BB6C
+- a1 = ? — Let me check. At this point, what is a1?
+
+Wait, let me re-trace the registers more carefully.
+
+At 0x8002BB90, the arguments for the jal are:
+- a0: set at 0x8002BB6C to *(int*)(s0 + 0x94)
+- a1: What is a1 at this point? Let me trace...
+
+Actually, a1 was set to s1 at 0x8002BB24, but then it's used as a temporary. Let me re-trace:
+
+- 0x8002BB24: s1 = a1 (a1 is the second argument)
+- 0x8002BB30: v0 = lh from s0+0x32
+- 0x8002BB38: mult v0, s1
+- 0x8002BB3C: v0 = mflo
+- 0x8002BB40: v1 = lh from s0+0x34
+- 0x8002BB48: mult v1, s1
+- 0x8002BB4C: v1 = mflo
+- 0x8002BB50: a2 = lh from s0+0x36
+- 0x8002BB58: mult a2, s1
+- 0x8002BB5C: a2 = mflo
+- 0x8002BB60: a3 = lw from s0+0x44
+- 0x8002BB68: mult a3, s1
+- 0x8002BB6C: a0 = lw from s0+0x94
+
+So at 0x8002BB90 (jal), the arguments are:
+- a0 = *(int*)(s0 + 0x94)
+- a1 = ??? 
+
+Let me check: a1 was the original second argument (moved to s1 at 0x8002BB24). Was a1 modified after that? Let me look...
+
+Looking at the instructions between 0x8002BB24 and 0x8002BB90:
+- 0x8002BB28: beqz s0, ... (doesn't modify a1)
+- 0x8002BB2C: sw ra, ... (doesn't modify a1)
+- 0x8002BB30: lh v0, ... (doesn't modify a1)
+- 0x8002BB38: mult v0, s1 (doesn't modify a1)
+- 0x8002BB3C: mflo v0 (doesn't modify a1)
+- 0x8002BB40: lh v1, ... (doesn't modify a1)
+- 0x8002BB48: mult v1, s1 (doesn't modify a1)
+- 0x8002BB4C: mflo v1 (doesn't modify a1)
+- 0x8002BB50: lh a2, ... (doesn't modify a1)
+- 0x8002BB58: mult a2, s1 (doesn't modify a1)
+- 0x8002BB5C: mflo a2 (doesn't modify a1)
+- 0x8002BB60: lw a3, ... (doesn't modify a1)
+- 0x8002BB68: mult a3, s1 (doesn't modify a1)
+- 0x8002BB6C: lw a0, ... (doesn't modify a1)
+- 0x8002BB70: srl v0, v0, 12 (doesn't modify a1)
+- 0x8002BB74: sh v0, ... (doesn't modify a1)
+- 0x8002BB78: srl v1, v1, 12 (doesn't modify a1)
+- 0x8002BB7C: sh v1, ... (doesn't modify a1)
+- 0x8002BB80: srl a2, a2, 12 (doesn't modify a1)
+- 0x8002BB84: sh a2, ... (doesn't modify a1)
+- 0x8002BB88: mflo a3 (doesn't modify a1)
+- 0x8002BB8C: srl a3, a3, 12 (doesn't modify a1)
+
+So a1 is never modified between 0x8002BB24 and 0x8002BB90. Therefore at the first jal (0x8002BB90), a1 still holds the original second argument (s1).
+
+Wait, but s1 = a1 was set at 0x8002BB24. And a1 was never modified. So a1 = the original second argument = s1.
+
+So the first recursive call at 0x8002BB90:
+- a0 = *(int*)(s0 + 0x94)
+- a1 = original second argument (the scale factor)
+
+And the delay slot at 0x8002BB94: `sw a3, 0x44(s0)` — stores the scaled value of field 0x44.
+
+Now the second jal at 0x8002BB9C:
+- a0 = *(int*)(s0 + 0x98) — set at 0x8002BB98
+- a1 = s1 — set at 0x8002BBA0 (delay slot of the jal at 0x8002BB9C)
+
+Wait, the delay slot of the jal at 0x8002BB9C is 0x8002BBA0: `move a1, s1`. So a1 is set to s1 in the delay slot. This means a1 = s1 = the original second argument.
+
+So the second recursive call at 0x8002BB9C:
+- a0 = *(int*)(s0 + 0x98)
+- a1 = s1 (the original second argument)
+
+Now let me understand the overall structure:
+
+This function takes a pointer (a0) and a scale factor (a1). If the pointer is non-null:
+1. It reads three 16-bit values at offsets 0x32, 0x34, 0x36 (these look like coordinates in GTE format, 12.4 fixed-point)
+2. It reads a 32-bit value at offset 0x44 (this could be a color or another coordinate)
+3. It multiplies all four by the scale factor
+4. It divides the three 16-bit values by 4096 (srl 12) and stores them back
+5. It divides the 32-bit value by 4096 (srl 12) and stores it back
+6. It recursively calls itself on the pointer at offset 0x94
+7. It recursively calls itself on the pointer at offset 0x98
+
+This looks like a recursive tree traversal that scales coordinates. The offsets 0x32, 0x34, 0x36 for three 16-bit values strongly suggest X, Y, Z coordinates in GTE fixed-point format (12.4). The value at 0x44 could be a W coordinate or a color.
+
+Actually, wait. Let me reconsider. The GTE uses 12.4 fixed-point for coordinates. The srl 12 after multiplying by a scale factor suggests that the scale factor is in 4.12 fixed-point format (i.e., the actual scale = a1 / 4096).
+
+The structure with two child pointers (0x94 and 0x98) suggests a binary tree of nodes, each with position data. This could be:
+- A bone hierarchy (skeletal animation)
+- A tree of objects
+- A scene graph
+
+Given that this is Bust a Groove 2 (a 3D action game), this is most likely a bone/joint hierarchy that gets scaled. The three 16-bit values at 0x32-0x36 are likely X, Y, Z position in 12.4 fixed-point, and the 32-bit at 0x44 might be a W coordinate or some other property.
+
+Actually, looking more carefully:
+- Offsets 0x32, 0x34, 0x36: three 16-bit values (X, Y, Z in 12.4 fixed-point)
+- Offset 0x44: one 32-bit value (could be a 4th coordinate, or a color, or a scale)
+- Offset 0x94: pointer to first child
+- Offset 0x98: pointer to second child
+
+The fact that it's a binary tree (two children) and has 3D coordinates suggests this might be a binary space partitioning (BSP) tree, or more likely a bone hierarchy where each bone has two children.
+
+Wait, actually in many PS1 games, the bone structure has:
+- 3 coordinates (x, y, z) as 16-bit 12.4 values
+- Maybe a 4th value
+- Pointers to children
+
+But a binary tree with exactly 2 children is a bit unusual for bones (which can have many children). Let me reconsider.
+
+Actually, it could be a tree of objects in a scene, or it could be a specific data structure for the game.
+
+Let me also note: the function returns nothing (v0 is not set before jr ra on any path). Actually, let me check:
+- If s0 == 0: jumps to 0x8002BBA4, which restores registers and returns. v0 is whatever it was before.
+- If s0 != 0: does the work, makes recursive calls, then falls through to 0x8002BBA4.
+
+The function doesn't explicitly set v0 to a return value. So it returns void (or whatever garbage is in v0).
+
+Let me also note: the function modifies the data in-place (writes back the scaled values to the same locations).
+
+Now let me write the C pseudocode:
+
+```c
+void scale_tree_node(struct node *node, int scale) {
+    if (node == NULL)
+        return;
+    
+    node->x = (node->x * scale) >> 12;
+    node->y = (node->y * scale) >> 12;
+    node->z = (node->z * scale) >> 12;
+    node->field_0x44 = (node->field_0x44 * scale) >> 12;
+    
+    scale_tree_node(node->child1, scale);  // offset 0x94
+    scale_tree_node(node->child2, scale);  // offset 0x98
+}
+```
+
+Wait, but I need to be careful about the order of operations. Let me re-trace:
+
+1. Read x (0x32), y (0x34), z (0x36) as 16-bit signed
+2. Read field_0x44 as 32-bit
+3. Multiply all by scale
+4. Write back x >> 12, y >> 12, z >> 12 as 16-bit
+5. Write back field_0x44 >> 12 as 32-bit
+6. Recurse on child at 0x94
+7. Recurse on child at 0x98
+
+Actually, looking at the instruction order more carefully:
+
+```
+8002BB30  lh      v0, 0x32(s0)         # v0 = x
+8002BB38  mult    v0, s1               # v0 *= scale
+8002BB3C  mflo    v0                   # v0 = low32
+8002BB40  lh      v1, 0x34(s0)         # v1 = y
+8002BB48  mult    v1, s1               # v1 *= scale
+8002BB4C  mflo    v1                   # v1 = low32
+8002BB50  lh      a2, 0x36(s0)         # a2 = z
+8002BB58  mult    a2, s1               # a2 *= scale
+8002BB5C  mflo    a2                   # a2 = low32
+8002BB60  lw      a3, 0x44(s0)         # a3 = field_0x44
+8002BB68  mult    a3, s1               # a3 *= scale
+8002BB6C  lw      a0, 0x94(s0)         # a0 = child1 ptr (for first recursive call)
+8002BB70  srl     v0, v0, 12           # v0 >>= 12
+8002BB74  sh      v0, 0x32(s0)         # store x
+8002BB78  srl     v1, v1, 12           # v1 >>= 12
+8002BB7C  sh      v1, 0x34(s0)         # store y
+8002BB80  srl     a2, a2, 12           # a2 >>= 12
+8002BB84  sh      a2, 0x36(s0)         # store z
+8002BB88  mflo    a3                   # a3 = low32 of (field_0x44 * scale)
+8002BB8C  srl     a3, a3, 12           # a3 >>= 12
+8002BB90  jal     0x8002bb14           # recurse on child1
+8002BB94  sw      a3, 0x44(s0)         # store field_0x44 (delay slot)
+8002BB98  lw      a0, 0x98(s0)         # a0 = child2 ptr
+8002BB9C  jal     0x8002bb14           # recurse on child2
+8002BBA0  move    a1, s1               # a1 = scale (delay slot)
+```
+
+So the actual execution order of stores is:
+1. sh to 0x32(s0) — store x
+2. sh to 0x34(s0) — store y
+3. sh to 0x36(s0) — store z
+4. jal (recursive call on child1)
+5. sw to 0x44(s0) — store field_0x44 (in delay slot of jal)
+6. lw a0, 0x98(s0) — load child2 ptr
+7. jal (recursive call on child2)
+8. move a1, s1 (delay slot of second jal)
+
+So the store to 0x44 happens AFTER the first recursive call but BEFORE the second. This is important for the C code.
+
+Let me write the C more carefully:
+
+```c
+void scale_tree_node(struct node *node, int scale) {
+    if (node == NULL)
+        return;
+    
+    // Scale and store x, y, z
+    node->x = (short)((node->x * scale) >> 12);
+    node->y = (short)((node->y * scale) >> 12);
+    node->z = (short)((node->z * scale) >> 12);
+    
+    // Recurse on first child
+    scale_tree_node(node->child_0x94, scale);
+    
+    // Store field_0x44 (scaled)
+    node->field_0x44 = (node->field_0x44 * scale) >> 12;
+    
+    // Recurse on second child
+    scale_tree_node(node->child_0x98, scale);
+}
+```
+
+Hmm, but actually the C compiler would likely reorder things. Let me just write it to match the execution order exactly.
+
+Actually wait - I need to double-check: the `mult` instruction in MIPS multiplies two 32-bit registers and puts the 64-bit result in LO:HI. `mflo` takes the low 32 bits. For a 16-bit * 32-bit multiplication, the low 32 bits of the 64-bit product are sufficient (since 16 * 32 = 48 bits max, and we only need the low 32). Actually, for signed 16-bit * signed 32-bit, the product fits in 48 bits, and the low 32 bits are what we want for the subsequent >> 12.
+
+Actually, let me reconsider. `lh` sign-extends to 32 bits. So if x is a 16-bit signed value, it's sign-extended to 32 bits. Then `mult v0, s1` does a 32x32 -> 64 bit multiply. `mflo` takes the low 32 bits. Then `srl v0, v0, 12` does a logical right shift by 12.
+
+Wait, `srl` is a LOGICAL right shift, not arithmetic! This is important. For negative values, this would give incorrect results. But in the context of GTE coordinates, the values might always be positive, or the game might not care about negative values here.
+
+Actually, for 12.4 fixed-point values that are typically in the range of a few thousand, multiplied by a scale factor (also in some fixed-point format), the result before >> 12 would be positive in most cases. But if the coordinate is negative, srl would give a wrong result.
+
+However, this is what the code does, so I'll represent it as a logical shift (unsigned right shift) in C.
+
+Let me also think about what the scale factor represents. If the coordinates are 12.4 fixed-point, and we multiply by scale then >> 12, the effective operation is:
+new_coord = (old_coord * scale) / 4096
+
+So scale is in 4.12 fixed-point format. A scale of 4096 would be 1.0 (no change).
+
+Now, for the globals: this function doesn't touch any global variables. It only operates on the data pointed to by a0 (and its recursive children). The only "globals" would be the data structures in memory, but those are passed as arguments, not accessed via fixed addresses.
+
+Let me finalize my analysis:
+
+**Function signature:** `void FUN_8002BB14(struct node *node, int scale)`
+
+**Arguments:**
+- a0: pointer to a tree node (or NULL)
+- a1: scale factor (in 4.12 fixed-point, so actual scale = a1/4096)
+
+**Node structure (based on offsets accessed):**
+- 0x32: short x (12.4 fixed-point)
+- 0x34: short y (12.4 fixed-point)
+- 0x36: short z (12.4 fixed-point)
+- 0x44: int field (32-bit, scaled the same way)
+- 0x94: pointer to first child node
+- 0x98: pointer to second child node
+
+**Return value:** None (void). v0 is not explicitly set before return on any path.
+
+**Functions called:** Only itself (recursive).
+
+**Globals touched:** None.
+
+Let me write the final answer now.

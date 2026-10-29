@@ -1,0 +1,181 @@
+"""Execute the final linked candidate C as MIPS: pool migration, unlock parity and clone rules."""
+import sys,struct,json,subprocess,unittest,random,hashlib
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'BAG2_build/generated/controller_remapping/test_deps'))
+from unicorn import Uc,UC_ARCH_MIPS,UC_MODE_MIPS32,UC_MODE_LITTLE_ENDIAN,UC_HOOK_CODE
+import unicorn.mips_const as r
+from hamm_studio import Plan
+from ce_c_functions import toolchain
+P=Plan()
+BUILD=json.loads((ROOT/'BAG2_build/candidate/BUILD.json').read_text())
+ELF=ROOT/'BAG2_build/generated/c_source/functions/select_functions.elf'
+assert hashlib.sha256(ELF.read_bytes()).hexdigest()==BUILD['c_source']['functions']['toolchain']['elf_sha256'], 'Build the current C before testing its final addresses'
+import ce_ghidra as G,relayout,native_tables
+EXE=(ROOT/'BAG2_build/candidate/files/SLUS_011.59').read_bytes()
+FILES={name:(ROOT/'BAG2_build/candidate/files'/name).read_bytes() for name in ('SLUS_011.59','BUST2.BIN')}
+FINAL={}
+for component in P.m['components']:
+ data=FILES[component['file']];loc=component['locator']
+ if loc['kind']=='packed':body=G.read_packed(data,loc)
+ else:
+  offset,length=G.span(data,loc);body=data[offset:offset+length]
+ FINAL[component['name']]=(int(component['base'],16),body)
+P.data=FINAL
+native_tables.layout()
+BASE=next(t.new for t in native_tables.TABLES if t.old==0x80052684)
+PRISTINE=next(t.new for t in native_tables.TABLES if t.name=='CampaignRoutePristine')
+ROUTE_INDEX=relayout.linked(0x8005fb50,EXE)
+listing=subprocess.check_output([str(toolchain()['objdump']),'-t',str(ROOT/'BAG2_build/generated/c_source/functions/select_functions.elf')],text=True)
+SYMS={f[-1]:int(f[0],16) for line in listing.splitlines() if len(f:=line.split())>=6 and len(f[0])==8}
+SAVE=0x800548CC
+PAIRS=[(5,12),(2,13),(10,14),(7,15),(4,16),(8,17)]
+MASK=sum(1<<i for i in list(range(21))+[22])
+class Pool(unittest.TestCase):
+ def setUp(self):
+  self.u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32|UC_MODE_LITTLE_ENDIAN);self.u.mem_map(0,0x200000)
+  for name in ('Main Executable','Character Select','Select Extension'):
+   a,data=P.data[name];self.write(a,bytes(data))
+  self.write(SAVE,bytes(148))
+ def write(self,a,data):self.u.mem_write(a&0x1fffffff,data)
+ def read(self,a,n):return bytes(self.u.mem_read(a&0x1fffffff,n))
+ def call(self,name,*args):
+  for i,v in enumerate(args):self.u.reg_write(getattr(r,'UC_MIPS_REG_A'+str(i)),v)
+  self.u.reg_write(r.UC_MIPS_REG_SP,0x801ff000);self.u.reg_write(r.UC_MIPS_REG_RA,0x80010000)
+  self.u.emu_start(SYMS[name],0x80010000,count=2000000)
+  self.assertEqual(self.u.reg_read(r.UC_MIPS_REG_PC),0x80010000,'routine must return')
+  return self.u.reg_read(r.UC_MIPS_REG_V0)
+ def store(self,pool):self.call('pool_store',pool)
+ def test_pool_exit_retains_edits_without_any_card_save(self):
+  self.store(MASK)
+  before=self.read(SAVE,148)
+  self.write(0x8002ed48,b'\x04')
+  self.write(0x80096cbc,struct.pack('<I',5))
+  self.write(0x80096ccc,struct.pack('<I',MASK))
+  self.write(0x80096cdc,struct.pack('<H',6))
+  self.write(0x80096ce1,b'\x01')
+  self.write(0x80096ce3,b'\x01') # Even an old dirty flag cannot cause saving.
+  self.write(relayout.linked(0x8005fbb8,EXE),b'\x00')
+  self.write(0x8008f9b0,struct.pack('<2I',0x03e00008,0))
+  def no_save(uc,address,size,data):
+   if address in (0x80023d90,0x80023e3c,0x800239cc):
+    self.fail('Character Pool exit called the memory-card save path')
+  self.u.hook_add(UC_HOOK_CODE,no_save)
+  for fade in (15,16,17):
+   self.write(0x80096cc4,struct.pack('<I',fade))
+   self.call('CE_Pool_SelectUpdate')
+  self.assertEqual(self.read(0x80096cdc,2),struct.pack('<H',20))
+  self.assertEqual(self.read(SAVE,148),before)
+  self.assertEqual(self.call('pool_load'),MASK)
+ def test_extended_pool_roundtrips_and_preserves_settings(self):
+  rng=random.Random(19)
+  for pool in [0,MASK]+[1<<i for i in range(24) if MASK>>i&1]+[rng.getrandbits(23)&MASK for _ in range(100)]:
+   before=bytearray(range(148));before[0x91]=0xC2;before[0x47]=0x3f
+   self.write(SAVE,bytes(before));self.store(pool)
+   self.assertEqual(self.call('pool_load'),pool)
+   after=self.read(SAVE,148)
+   self.assertEqual(after[0x47]&63,63)
+   for i in range(148):
+    if i not in (0x45,0x46,0x47,0x91):self.assertEqual(after[i],before[i],hex(i))
+ def test_legacy_shared_remaps_migrate_without_losing_p2(self):
+  self.write(SAVE+0x3f,b'\x54\x98');self.write(SAVE+0x91,b'\x01\x00\x00')
+  self.store(MASK);self.assertEqual(self.read(SAVE+0x92,2),b'\x54\x98')
+ def test_legacy_default_and_frida_do_not_invent_robo(self):
+  self.assertEqual(self.call('pool_load'),0x7bf)
+  self.write(SAVE+0x45,b'\x40\x08')
+  self.assertEqual(self.call('pool_load'),0x7bf|(1<<18))
+ def test_normal_and_pool_share_unlocked_roster(self):
+  for unlocked in (0,1):
+   self.write(SAVE+0x17,bytes([unlocked])*8)
+   masks=[]
+   for mode in (0,4):
+    self.write(0x8002ed48,bytes([mode]));self.write(0x80096ccc,bytes(4))
+    self.call('CharacterSelect_LoadUnlocks');masks.append(int.from_bytes(self.read(0x80096ccc,4),'little'))
+   self.assertEqual(*masks)
+   self.assertEqual(masks[0]&(1<<21|1<<23),0)
+   self.assertEqual(masks[0]&(1<<19|1<<20|1<<22),1<<19|1<<20|1<<22)
+   self.assertEqual(bool(masks[0]&1<<6),bool(unlocked))
+   self.assertEqual(bool(masks[0]&1<<11),bool(unlocked))
+ def test_all_clone_pairs_exclude_in_both_directions(self):
+  self.assertEqual(self.read(BASE+12,6),bytes(b for b,c in PAIRS))
+  row=0x801ef000
+  for base,clone in PAIRS:
+   for previous,excluded in ((base,clone),(clone,base)):
+    self.write(row,bytes([previous])+bytes(16))
+    self.write(SAVE+0x47,b'\x10')
+    self.assertEqual(self.call('pool_without_clones',MASK,row,1),MASK&~(1<<excluded))
+    self.assertEqual(self.call('pool_without_clones',MASK,row,0),MASK)
+    self.write(SAVE+0x47,b'\x30')
+    self.assertEqual(self.call('pool_without_clones',MASK,row,1),MASK)
+ def test_ports_are_not_their_template_clones(self):
+  row=0x801ef000
+  for previous in (0,18,19,20,21,22):
+   self.write(row,bytes([previous])+bytes(16))
+   self.assertEqual(self.call('pool_without_clones',MASK,row,1),MASK)
+ def route(self,pool,repeat):
+  self.write(SAVE+0x47,bytes([0x10|repeat]));self.store(pool)
+  self.write(0x80096ccc,struct.pack('<I',MASK));self.write(ROUTE_INDEX,bytes(4))
+  exe=(ROOT/'extracted/USA/SLUS_011.59').read_bytes();pristine=exe[0x800+0x426ac:0x800+0x426ac+68]
+  self.write(PRISTINE,pristine);self.write(0x800526ac,pristine)
+  self.write(SYMS['rivals_seed'],struct.pack('<2I',0x03e00008,0))
+  self.write(0x8004b5dc,struct.pack('<3I',0x03e00008,0,0))
+  counter=[0]
+  def rand(uc,a,size,data):
+   if a==0x8004b5dc:
+    counter[0]+=1;uc.reg_write(r.UC_MIPS_REG_V0,counter[0]&31)
+  self.u.hook_add(UC_HOOK_CODE,rand)
+  self.call('rivals_refill')
+  row=self.read(0x800526ac,17)
+  for node in (7,12,15,16):self.assertEqual(row[node],pristine[node])
+  return [v for i,v in enumerate(row) if i not in (7,12,15,16)]
+ def test_added_pool_characters_resolve_campaign_route_ids(self):
+  for obj,native in ((18,19),(19,20),(20,21),(22,20)):
+   self.assertEqual(set(self.route(1<<obj,0)),{native})
+ def test_repeat_off_strictly_prevents_counterpart_even_with_small_pool(self):
+  self.assertEqual(set(self.route((1<<5)|(1<<12),0)),{5})
+ def test_repeat_on_allows_both(self):
+  self.assertEqual(set(self.route((1<<5)|(1<<12),0x20)),{5,12})
+class RivalsUI(unittest.TestCase):
+ def setUp(self):
+  self.u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32|UC_MODE_LITTLE_ENDIAN);self.u.mem_map(0,0x200000)
+  for name in ('Main Executable','Title and Options','CE Options Pages','CE Options Menus'):
+   a,data=P.data[name];self.write(a,bytes(data))
+  self.symbols=json.loads((ROOT/'BAG2_build/generated/controller_remapping/symbols.json').read_text())['rivals']
+  self.calls=[]
+  for address in (0x80096990,0x80095e90,0x8001f970):self.write(address,struct.pack('<2I',0x03e00008,0))
+  def capture(uc,a,size,data):
+   if a in (0x80096990,0x80095e90,0x8001f970):
+    args=[uc.reg_read(getattr(r,'UC_MIPS_REG_A'+str(i))) for i in range(4)]
+    sp=uc.reg_read(r.UC_MIPS_REG_SP)
+    args+=list(struct.unpack('<5I',self.read(sp+16,20)))
+    self.calls.append((a,args,self.read(0x80191ad5,1)[0]))
+  self.u.hook_add(UC_HOOK_CODE,capture)
+ write=Pool.write
+ read=Pool.read
+ def call(self,name,args):
+  sp=0x801ff000
+  self.u.reg_write(r.UC_MIPS_REG_SP,sp);self.u.reg_write(r.UC_MIPS_REG_RA,0x80010000)
+  for i,v in enumerate(args[:4]):self.u.reg_write(getattr(r,'UC_MIPS_REG_A'+str(i)),v)
+  for i,v in enumerate(args[4:]):self.write(sp+16+4*i,struct.pack('<I',v))
+  self.u.emu_start(self.symbols[name],0x80010000,count=10000)
+ def test_text_frame_and_cursor_align_only_rivals(self):
+  for page,offset in ((5,28),(2,0),(0,0)):
+   self.write(0x8009e58c,bytes([page]));self.write(0x80191ad5,b'\x02')
+   args=[128,128,128,94,118,6,0,1,0x801e0000]
+   self.call('CE_RivalsText',args)
+   wanted=args[:];wanted[4]-=offset
+   self.assertEqual(self.calls[-1][1],wanted)
+   self.call('CE_RivalsFrame',[304,118,42,10,128,128,128,0])
+   self.assertEqual(self.calls[-1][1][1],118-offset)
+   self.call('CE_RivalsCursor',[1])
+   self.assertEqual(self.calls[-1][2],1 if page==5 else 2)
+   self.assertEqual(self.read(0x80191ad5,1),b'\x02')
+ def test_disabled_pool_has_only_dim_text_and_repeat_remains_visible(self):
+  self.write(0x8009e58c,b'\x05');self.write(SAVE+0x47,b'\x00')
+  self.call('CE_RivalsText',[128,128,128,94,146,5,0,1,0])
+  self.assertEqual(self.calls,[])
+  self.call('CE_RivalsText',[96,96,96,94,146,5,0,1,0])
+  self.assertEqual(self.calls[-1][1][4],118)
+  self.call('CE_RivalsText',[128,128,128,94,118,5,0,1,0])
+  self.assertEqual(self.calls[-1][1][4],90)
+if __name__=='__main__':unittest.main()

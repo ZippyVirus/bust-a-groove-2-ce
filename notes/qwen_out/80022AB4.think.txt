@@ -1,0 +1,484 @@
+Let me carefully analyze this MIPS function at 0x80022AB4.
+
+First, let me trace through the instructions carefully, respecting branch delay slots.
+
+**Prologue:**
+```
+80022AB4  addiu   sp, sp, -0x28          # allocate 0x28 bytes of stack
+80022AB8  sw      s2, 0x18(sp)           # save s2
+80022ABC  move    s2, a0                  # s2 = a0 (arg1)
+80022AC0  sw      s1, 0x14(sp)           # save s1
+80022AC4  move    s1, a1                  # s1 = a1 (arg2)
+80022AC8  sw      s3, 0x1c(sp)           # save s3
+80022ACC  move    s3, a2                  # s3 = a2 (arg3)
+80022AD0  sw      ra, 0x20(sp)           # save ra
+```
+
+**Branch at 0x80022AD4:**
+```
+80022AD4  bnez    s2, 0x80022ae8         # if s2 (a0) != 0, jump to 0x80022AE8
+80022AD8  sw      s0, 0x10(sp)           # DELAY SLOT: save s0
+80022ADC  lui     v0, 0x8006             # NOT in delay slot - this is the next instruction after the branch target
+```
+
+Wait, let me re-read. The branch is at 0x80022AD4. The delay slot instruction is at 0x80022AD8. Then if taken, we go to 0x80022AE8. If not taken, we continue to 0x80022ADC.
+
+So:
+- **If s2 == 0 (not taken):** Execute delay slot (sw s0, 0x10(sp)), then continue to 0x80022ADC:
+  ```
+  80022ADC  lui     v0, 0x8006
+  80022AE0  j       0x80022af0           # jump to 0x80022AF0
+  80022AE4  addiu   v0, v0, -0x290       # DELAY SLOT of jump: v0 = 0x80060000 - 0x290 = 0x8005FD70
+  ```
+  So v0 = 0x8005FD70, then jump to 0x80022AF0.
+
+- **If s2 != 0 (taken):** Execute delay slot (sw s0, 0x10(sp)), then jump to 0x80022AE8:
+  ```
+  80022AE8  lui     v0, 0x8006
+  80022AEC  addiu   v0, v0, -0x26e       # v0 = 0x80060000 - 0x26E = 0x8005FD92
+  ```
+  Then fall through to 0x80022AF0.
+
+So in both cases, we end up at 0x80022AF0 with v0 pointing to either 0x8005FD70 (if s2==0) or 0x8005FD92 (if s2!=0).
+
+**At 0x80022AF0:**
+```
+80022AF0  lbu     v0, 0x0(v0)           # v0 = *(unsigned char *)v0
+80022AF4  nop
+80022AF8  bnez    v0, 0x80022bc8        # if v0 != 0, jump to 0x80022BC8 (exit)
+80022AFC  addiu   v0, zero, 0x1         # DELAY SLOT: v0 = 1
+```
+
+So we load a byte from either 0x8005FD70 or 0x8005FD92. If that byte is non-zero, we jump to the exit (0x80022BC8). Otherwise, continue.
+
+**If we continue (byte was 0):**
+```
+80022B00  move    a0, s2                # a0 = s2 (arg1)
+80022B04  addiu   a1, zero, 0x2         # a1 = 2
+80022B08  move    a2, zero              # a2 = 0
+80022B0C  sra     v0, s2, 4             # v0 = s2 >> 4 (arithmetic shift, but s2 is likely small)
+80022B10  sll     t0, v0, 1             # t0 = v0 * 2
+80022B14  addu    t0, t0, v0            # t0 = v0 * 3
+80022B18  sll     t0, t0, 2             # t0 = v0 * 12
+80022B1C  andi    a3, s2, 0x3           # a3 = s2 & 3
+80022B20  sll     v1, a3, 1             # v1 = a3 * 2
+80022B24  addu    v1, v1, a3            # v1 = a3 * 3
+80022B28  lui     v0, 0x8006
+80022B2C  addiu   v0, v0, -0x2b8        # v0 = 0x80060000 - 0x2B8 = 0x8005FD48
+80022B30  addu    v1, v1, v0            # v1 = 0x8005FD48 + (s2 & 3) * 3
+80022B34  jal     0x8004c21c            # call FUN_8004C21C(s2, 2, 0, (s2&3)*3)
+80022B38  addu    s0, t0, v1            # DELAY SLOT: s0 = (s2>>4)*12 + (s2&3)*3 = (s2>>4)*12 + (s2&3)*3
+```
+
+Wait, let me re-examine. The `jal` is at 0x80022B34, and the delay slot is at 0x80022B38. So:
+- Call FUN_8004C21C with a0=s2, a1=2, a2=0, a3=(s2&3)*3
+- In the delay slot: s0 = t0 + v1 = (s2>>4)*12 + (s2&3)*3
+
+Actually, let me reconsider the computation:
+- v0 = s2 >> 4
+- t0 = v0 * 2 + v0 = v0 * 3
+- t0 = t0 << 2 = v0 * 12 = (s2 >> 4) * 12
+- a3 = s2 & 3
+- v1 = a3 * 2 + a3 = a3 * 3 = (s2 & 3) * 3
+- s0 = t0 + v1 = (s2 >> 4) * 12 + (s2 & 3) * 3
+
+This is equivalent to: for each "digit" in base-4 representation of s2, multiply by 3. So if s2 = 4*n + r, then s0 = n*12 + r*3 = 3*(4n + r) = 3*s2.
+
+Wait: (s2>>4)*12 + (s2&3)*3. Let's check: if s2 = 4n + r where 0 <= r <= 3, then s2>>4 = n (for s2 < 16). And (s2>>4)*12 + (s2&3)*3 = 12n + 3r = 3(4n+r) = 3*s2.
+
+But wait, sra is arithmetic shift. If s2 is a small positive number (which it likely is given the context), then sra s2, 4 = s2 >> 4.
+
+Actually, let me reconsider. s2 could be up to some value. Let's say s2 is in range 0-15 (4 bits). Then s2>>4 = 0, and s0 = (s2&3)*3. But that doesn't seem right for a general case.
+
+Actually wait - let me re-read:
+- `sra v0, s2, 4` - arithmetic right shift by 4
+- `sll t0, v0, 1` - t0 = v0 << 1 = v0 * 2
+- `addu t0, t0, v0` - t0 = v0 * 2 + v0 = v0 * 3
+- `sll t0, t0, 2` - t0 = v0 * 3 * 4 = v0 * 12
+
+So t0 = (s2 >> 4) * 12
+
+- `andi a3, s2, 0x3` - a3 = s2 & 3
+- `sll v1, a3, 1` - v1 = a3 * 2
+- `addu v1, v1, a3` - v1 = a3 * 3
+
+So v1 = (s2 & 3) * 3
+
+Then s0 = t0 + v1 = (s2>>4)*12 + (s2&3)*3
+
+For s2 in range 0-15: s2>>4 = 0, so s0 = (s2&3)*3.
+For s2 in range 16-31: s2>>4 = 1, so s0 = 12 + (s2&3)*3.
+
+Hmm, this is computing an index into a table at 0x8005FD48. The table entries are 3 bytes each (since the index is multiplied by 3). The table at 0x8005FD48 has size <= 24 bytes (from the notes), so it has 24/3 = 8 entries.
+
+So s2 ranges from 0 to 7 (8 entries). Let's verify:
+- s2=0: s0 = 0, index into table at offset 0
+- s2=1: s0 = 3, offset 3
+- s2=2: s0 = 6, offset 6
+- s2=3: s0 = 9, offset 9
+- s2=4: s0 = 12, offset 12
+- s2=5: s0 = 15, offset 15
+- s2=6: s0 = 18, offset 18
+- s2=7: s0 = 21, offset 21
+
+Yes! 8 entries of 3 bytes each = 24 bytes. This matches the notes (size<=24).
+
+So s0 = s2 * 3. The computation is just s2 * 3 done in a fancy way (probably to avoid a multiply instruction).
+
+**After the call:**
+```
+80022B3C  beqz    v0, 0x80022b50        # if v0 (return from FUN_8004C21C) == 0, go to 0x80022B50
+80022B40  addiu   v0, zero, 0x40        # DELAY SLOT: v0 = 0x40
+80022B44  sb      s1, 0x0(s0)           # *(char*)s0 = s1 (arg2)
+80022B48  j       0x80022b58            # jump to 0x80022B58
+80022B4C  sb      s3, 0x1(s0)           # DELAY SLOT: *(char*)(s0+1) = s3 (arg3)
+```
+
+So if FUN_8004C21C returns non-zero:
+- Write s1 to *s0
+- Write s3 to *(s0+1)
+- Jump to 0x80022B58 (skipping the stores at 0x80022B50-0x80022B54)
+
+If FUN_8004C21C returns zero:
+```
+80022B50  sb      v0, 0x0(s0)           # v0 is 0 (from the return), so *(char*)s0 = 0
+80022B54  sb      s1, 0x1(s0)           # *(char*)(s0+1) = s1 (arg2)
+```
+Then fall through to 0x80022B58.
+
+Wait, let me re-check. At 0x80022B3C, v0 is the return value from FUN_8004C21C. If v0 == 0, we go to 0x80022B50. The delay slot sets v0 = 0x40, but that's overwritten... wait no.
+
+Let me re-trace:
+- 0x80022B3C: `beqz v0, 0x80022b50` - branch if v0 == 0
+- 0x80022B40: `addiu v0, zero, 0x40` - DELAY SLOT, always executes
+
+If v0 was 0 (taken):
+- Delay slot executes: v0 = 0x40
+- Jump to 0x80022B50
+- 0x80022B50: `sb v0, 0x0(s0)` - stores 0x40 to *s0
+- 0x80022B54: `sb s1, 0x1(s0)` - stores s1 to *(s0+1)
+- Fall through to 0x80022B58
+
+If v0 was non-zero (not taken):
+- Delay slot executes: v0 = 0x40 (overwrites the return value!)
+- Continue to 0x80022B44
+- 0x80022B44: `sb s1, 0x0(s0)` - stores s1 to *s0
+- 0x80022B48: `j 0x80022b58` - jump
+- 0x80022B4C: `sb s3, 0x1(s0)` - DELAY SLOT of jump, stores s3 to *(s0+1)
+- At 0x80022B58
+
+So in both cases:
+- If FUN_8004C21C returns 0: *s0 = 0x40, *(s0+1) = s1
+- If FUN_8004C21C returns non-zero: *s0 = s1, *(s0+1) = s3
+
+**At 0x80022B58:**
+```
+80022B58  jal     0x8004c14c            # call FUN_8004C14C()
+80022B5C  move    a0, s2                # DELAY SLOT: a0 = s2
+```
+
+So call FUN_8004C14C(s2).
+
+```
+80022B60  move    s1, v0                # s1 = return value (overwrites original s1!)
+80022B64  addiu   s3, zero, 0x1         # s3 = 1
+80022B68  bne     s1, s3, 0x80022b74    # if s1 != 1, jump to 0x80022B74
+80022B6C  nop                           # DELAY SLOT
+80022B70  sb      zero, 0x2(s0)         # *(char*)(s0+2) = 0
+```
+
+If FUN_8004C14C returns 1: store 0 to *(s0+2).
+If FUN_8004C14C returns != 1: skip the store.
+
+**At 0x80022B74:**
+```
+80022B74  lbu     v0, 0x2(s0)           # v0 = *(unsigned char*)(s0+2)
+80022B78  nop
+80022B7C  bnez    v0, 0x80022bc8        # if v0 != 0, jump to exit
+80022B80  move    v0, zero              # DELAY SLOT: v0 = 0
+```
+
+Load the byte at s0+2. If non-zero, exit. If zero, continue.
+
+**At 0x80022B84:**
+```
+80022B84  move    a0, s2                # a0 = s2
+80022B88  move    a1, s0                # a1 = s0 (pointer to table entry)
+80022B8C  jal     0x8004bf9c            # call FUN_8004BF9C(s2, s0)
+80022B90  addiu   a2, zero, 0x2         # DELAY SLOT: a2 = 2
+```
+
+Call FUN_8004BF9C(s2, s0, 2).
+
+Wait, the delay slot sets a2 = 2. But a2 was set to 0 earlier at 0x80022B08. Let me check if a2 is still 0 or if it was modified. Looking back, a2 was set at 0x80022B08 and I don't see it modified before 0x80022B8C. So at the call, a2 = 2 (from the delay slot).
+
+Actually wait - the delay slot of the `jal` at 0x80022B8C is at 0x80022B90. So a2 = 2 is set in the delay slot. The call is FUN_8004BF9C(s2, s0, 2).
+
+**After the call:**
+```
+80022B94  addiu   v0, zero, 0x2         # v0 = 2
+80022B98  beq     s1, v0, 0x80022bc0    # if s1 == 2, jump to 0x80022BC0
+80022B9C  addiu   v0, zero, 0x6         # DELAY SLOT: v0 = 6
+80022BA0  bne     s1, v0, 0x80022bc8    # if s1 != 6, jump to exit
+80022BA4  move    v0, zero              # DELAY SLOT: v0 = 0
+```
+
+So after FUN_8004BF9C:
+- If s1 == 2: go to 0x80022BC0
+- If s1 == 6: continue to 0x80022BA8
+- Otherwise: go to exit (0x80022BC8)
+
+**If s1 == 6 (at 0x80022BA8):**
+```
+80022BA8  move    a0, s2                # a0 = s2
+80022BAC  lui     a1, 0x8005
+80022BB0  jal     0x8004bfdc            # call FUN_8004BFDC(s2, 0x80052840)
+80022BB4  addiu   a1, a1, 0x2840        # DELAY SLOT: a1 = 0x80052840
+80022BB8  beqz    v0, 0x80022bc8        # if v0 (return) == 0, jump to exit
+80022BBC  move    v0, zero              # DELAY SLOT: v0 = 0
+```
+
+Call FUN_8004BFDC(s2, 0x80052840). If returns 0, exit. Otherwise continue.
+
+**At 0x80022BC0 (reached if s1==2, or if s1==6 and FUN_8004BFDC returned non-zero):**
+```
+80022BC0  sb      s3, 0x2(s0)           # *(char*)(s0+2) = s3 (which is 1)
+80022BC4  move    v0, zero              # v0 = 0
+```
+
+**Exit (0x80022BC8):**
+```
+80022BC8  lw      ra, 0x20(sp)
+80022BCC  lw      s3, 0x1c(sp)
+80022BD0  lw      s2, 0x18(sp)
+80022BD4  lw      s1, 0x14(sp)
+80022BD8  lw      s0, 0x10(sp)
+80022BDC  jr      ra
+80022BE0  addiu   sp, sp, 0x28          # DELAY SLOT: restore sp
+```
+
+Now let me trace v0 (the return value) on each path:
+
+1. **Path: s2==0, byte at 0x8005FD70 != 0:** v0 = 1 (set in delay slot at 0x80022AFC), then jumps to exit. Returns 1.
+
+Wait, let me re-check. At 0x80022AF8: `bnez v0, 0x80022bc8`. The delay slot at 0x80022AFC sets v0 = 1. So if the byte is non-zero, v0 = 1 when we reach the exit.
+
+2. **Path: s2!=0, byte at 0x8005FD92 != 0:** Same, v0 = 1.
+
+3. **Path: byte is 0, FUN_8004C21C returns 0, FUN_8004C14C returns 1, byte at s0+2 is non-zero:** v0 = 0 (from delay slot at 0x80022B80). Returns 0.
+
+4. **Path: byte is 0, FUN_8004C21C returns 0, FUN_8004C14C returns 1, byte at s0+2 is 0, s1 (from FUN_8004C14C) == 2:** v0 = 0 (from 0x80022BC4). Returns 0.
+
+5. **Path: byte is 0, FUN_8004C21C returns 0, FUN_8004C14C returns 1, byte at s0+2 is 0, s1 == 6, FUN_8004BFDC returns non-zero:** v0 = 0 (from 0x80022BC4). Returns 0.
+
+6. **Path: byte is 0, FUN_8004C21C returns 0, FUN_8004C14C returns 1, byte at s0+2 is 0, s1 == 6, FUN_8004BFDC returns 0:** v0 = 0 (from delay slot at 0x80022BBC). Returns 0.
+
+7. **Path: byte is 0, FUN_8004C21C returns 0, FUN_8004C14C returns 1, byte at s0+2 is 0, s1 != 2 and s1 != 6:** v0 = 6 (from delay slot at 0x8002B9C). Wait, no.
+
+Let me re-trace this path:
+- 0x80022B94: v0 = 2
+- 0x80022B98: beq s1, v0 (s1, 2) → not taken (s1 != 2)
+- 0x80022B9C: v0 = 6 (delay slot)
+- 0x80022BA0: bne s1, v0 (s1, 6) → not taken (s1 != 6)
+- 0x80022BA4: v0 = 0 (delay slot)
+- Jump to 0x80022BC8 (exit)
+
+So v0 = 0. Returns 0.
+
+8. **Path: byte is 0, FUN_8004C21C returns non-zero, FUN_8004C14C returns 1, byte at s0+2 is non-zero:** v0 = 0 (from delay slot at 0x80022B80). Returns 0.
+
+9. **Path: byte is 0, FUN_8004C21C returns non-zero, FUN_8004C14C returns 1, byte at s0+2 is 0, s1 == 2:** v0 = 0. Returns 0.
+
+10. **Path: byte is 0, FUN_8004C21C returns non-zero, FUN_8004C14C returns != 1, byte at s0+2 is non-zero:** v0 = 0. Returns 0.
+
+Wait, let me re-check path 10. After FUN_8004C14C:
+- s1 = return value (not 1)
+- s3 = 1
+- bne s1, s3 → taken (s1 != 1), so we skip the store at 0x80022B70
+- 0x80022B74: lbu v0, 0x2(s0) - load byte at s0+2
+- If v0 != 0: jump to exit with v0 = 0 (delay slot at 0x80022B80)
+
+OK so in all the "continue" paths, the function returns 0.
+In the early-exit paths (byte at FD70/FD92 is non-zero), it returns 1.
+
+Actually wait, let me re-examine. The early exit at 0x80022AF8:
+- v0 was loaded from memory (lbu at 0x80022AF0)
+- Then bnez v0 checks if it's non-zero
+- Delay slot: v0 = 1
+- So if we take the branch, v0 = 1 at the exit
+
+And the other early exits (at 0x80022B7C, 0x80022BB8, 0x80022BA0):
+- 0x80022B7C: delay slot sets v0 = 0
+- 0x80022BB8: delay slot sets v0 = 0
+- 0x80022BA0: delay slot sets v0 = 0
+
+And the "success" path at 0x80022BC0:
+- v0 = 0 (set at 0x80022BC4)
+
+So the function returns 1 only when the flag byte is non-zero (meaning "already done/locked"), and 0 otherwise.
+
+Now let me think about what the function does:
+
+Arguments:
+- a0 (s2): An index (0-7), likely identifying a specific item/character/level
+- a1 (s1): A value to store (used when FUN_8004C21C returns non-zero)
+- a2 (s3): A value to store (used when FUN_8004C21C returns non-zero)
+
+The table at 0x8005FD48 has 8 entries of 3 bytes each. This looks like a state table for 8 items (maybe characters or levels).
+
+The flags at 0x8005FD70 and 0x8005FD92 (size<=34 and size<=38) look like they could be per-character or per-level flags.
+
+Let me think about the logic:
+1. Check a "done" flag (different flag for index 0 vs non-zero). If set, return 1.
+2. Compute table index: s0 = s2 * 3 (into the 24-byte table at 0x8005FD48)
+3. Call FUN_8004C21C(s2, 2, 0, (s2&3)*3) - some kind of setup/initialization
+4. Based on its return:
+   - If 0: store 0x40 to byte 0, store a1 to byte 1
+   - If non-zero: store a1 to byte 0, store a2 to byte 1
+5. Call FUN_8004C14C(s2) - get some state
+6. If state == 1: clear byte 2
+7. Check byte 2: if non-zero, return 0 (already processed?)
+8. Call FUN_8004BF9C(s2, s0, 2) - process something
+9. Based on the state from step 5 (s1):
+   - If 2: store 1 to byte 2, return 0
+   - If 6: call FUN_8004BFDC(s2, 0x80052840), if success store 1 to byte 2, return 0
+   - Otherwise: return 0
+
+This looks like a state machine for unlocking/progressing through items (characters, levels, etc.). The 3-byte table entry tracks:
+- Byte 0: some state (0x40 or a1)
+- Byte 1: some value (a1 or a2)
+- Byte 2: completion flag (0 or 1)
+
+The function seems to be a "try to advance/complete" function for a specific item index.
+
+Let me look at the data references more carefully:
+- 0x8005FD48: size<=24, used at 0x800228F4 and 0x80022B2C - this is the 8×3 byte state table
+- 0x8005FD70: size<=34, used at multiple places - this is a larger data block (maybe per-character data)
+- 0x8005FD92: size<=38, used at 0x80022AEC - similar data block
+- 0x80052840: size<=8, used at 0x80022BB4 - a small data structure
+
+The fact that index 0 uses a different flag (0x8005FD70) vs non-zero indices (0x8005FD92) suggests index 0 might be a special case (like a "main" or "default" entry).
+
+Now let me write the C pseudocode:
+
+```c
+// Globals:
+// 0x8005FD48: uint8_t state_table[24];  // 8 entries × 3 bytes
+// 0x8005FD70: uint8_t flag_block_a[34]; // flag/data for index 0
+// 0x8005FD92: uint8_t flag_block_b[38]; // flag/data for index != 0
+// 0x80052840: uint8_t data_80052840[8];
+
+int FUN_80022AB4(int index, int val_a, int val_b) {
+    uint8_t *entry;
+    int state;
+    
+    // Check if already completed
+    if (index == 0) {
+        if (flag_block_a[0] != 0) return 1;
+    } else {
+        if (flag_block_b[0] != 0) return 1;
+    }
+    
+    // Compute pointer into state table
+    entry = &state_table[index * 3];
+    
+    // Call setup function
+    int ret = FUN_8004C21C(index, 2, 0, (index & 3) * 3);
+    
+    if (ret == 0) {
+        entry[0] = 0x40;
+        entry[1] = val_a;
+    } else {
+        entry[0] = val_a;
+        entry[1] = val_b;
+    }
+    
+    // Get current state
+    state = FUN_8004C14C(index);
+    
+    if (state == 1) {
+        entry[2] = 0;
+    }
+    
+    // If already marked complete, return 0
+    if (entry[2] != 0) return 0;
+    
+    // Process
+    FUN_8004BF9C(index, entry, 2);
+    
+    if (state == 2) {
+        entry[2] = 1;
+        return 0;
+    }
+    
+    if (state == 6) {
+        if (FUN_8004BFDC(index, data_80052840) == 0) return 0;
+        entry[2] = 1;
+        return 0;
+    }
+    
+    return 0;
+}
+```
+
+Wait, I need to double-check the return value tracing. Let me re-verify:
+
+Path 1: flag non-zero → v0 = 1 (delay slot) → exit → returns 1 ✓
+Path 2: flag zero, all processing done, entry[2] set to 1 → v0 = 0 (at 0x80022BC4) → exit → returns 0 ✓
+Path 3: flag zero, entry[2] already non-zero → v0 = 0 (delay slot at 0x80022B80) → exit → returns 0 ✓
+Path 4: flag zero, state not 2 or 6 → v0 = 0 (delay slot at 0x80022BA4) → exit → returns 0 ✓
+Path 5: flag zero, state 6, FUN_8004BFDC returns 0 → v0 = 0 (delay slot at 0x80022BBC) → exit → returns 0 ✓
+
+So the function returns 1 only when the "already done" flag is set, and 0 in all other cases (whether it successfully processed or not).
+
+Hmm, actually that's a bit unusual. Let me re-read the code to make sure I'm not making an error.
+
+Actually, looking more carefully at the structure, I think this function is a "try to unlock/activate" function. It returns 1 if the item is already unlocked (so the caller knows not to do anything), and 0 if it either just unlocked it or couldn't unlock it.
+
+Actually, I realize I should double-check: when the function "succeeds" (sets entry[2] = 1), it still returns 0. And when it "fails" (can't advance), it also returns 0. The only time it returns 1 is when the item was already completed (flag set). This makes sense as a "check if already done" type function that also performs the work.
+
+Let me also reconsider the argument names. Given this is Bust a Groove 2:
+- The 8 entries could be 8 characters or 8 levels
+- index 0 being special (different flag) might mean it's the "default" or "first" character
+- val_a and val_b are values stored into the state table
+
+Let me finalize my analysis. I'll use neutral names since I can't confirm what exactly these represent.
+
+Actually, let me reconsider the s2 computation more carefully:
+
+```
+sra     v0, s2, 4             # v0 = s2 >> 4 (arithmetic)
+sll     t0, v0, 1             # t0 = (s2>>4) * 2
+addu    t0, t0, v0            # t0 = (s2>>4) * 3
+sll     t0, t0, 2             # t0 = (s2>>4) * 12
+andi    a3, s2, 0x3           # a3 = s2 & 3
+sll     v1, a3, 1             # v1 = (s2&3) * 2
+addu    v1, v1, a3            # v1 = (s2&3) * 3
+# s0 = t0 + v1 = (s2>>4)*12 + (s2&3)*3
+```
+
+For s2 = 0..7: s2>>4 = 0, s0 = (s2&3)*3
+- s2=0: s0=0
+- s2=1: s0=3
+- s2=2: s0=6
+- s2=3: s0=9
+- s2=4: s0=12
+- s2=5: s0=15
+- s2=6: s0=18
+- s2=7: s0=21
+
+So yes, s0 = s2 * 3 for s2 in range 0-7. The fancy computation is just a way to multiply by 3 without a multiply instruction (MIPS R3000 doesn't have mul).
+
+For the call to FUN_8004C21C, the 4th argument (a3) is (s2&3)*3:
+- s2=0: a3=0
+- s2=1: a3=3
+- s2=2: a3=6
+- s2=3: a3=9
+- s2=4: a3=0
+- s2=5: a3=3
+- s2=6: a3=6
+- s2=7: a3=9
+
+So a3 cycles through 0, 3, 6, 9 for s2 = 0-7. This is (s2 % 4) * 3.
+
+Now let me write the final answer.
