@@ -91,7 +91,7 @@ class PortedStageGuards(unittest.TestCase):
 
     def test_campaign_map_has_pinky_record_and_relinked_blink(self):
         import campaign_icons as I
-        for rival, want in ((21, I.PINKY_INDEX), (20, 19), (19, 13), (3, 3), (15, 12)):
+        for rival, want in ((22, I.GASO_INDEX), (21, I.PINKY_INDEX), (20, 19), (19, 13), (3, 3), (15, 12), (23, 12)):
             c = self.machine()
             # harness: ra = 80100200; a0 = rival; a1 = visible; call; then store v0 at 80100400
             for i, w in enumerate([0x3C1F8010, 0x37FF0200, 0x24040000 | rival,
@@ -137,12 +137,15 @@ class PortedStageGuards(unittest.TestCase):
         return c
 
     def stages(self):
-        import bag1_stage_presentation as P, pinky_stage, frida_camera, hamm_stage
+        import bag1_stage_presentation as P, pinky_stage, gaso_stage, frida_camera, hamm_stage, native_tables
         _, timing = hamm_stage.chart()
         hamm = frida_camera.build(P.HAMM_CAMERA_BASE, timing)[2]
         rep = pinky_stage.build()[2]
+        gas = gaso_stage.build()[2]
         return ((49, P.HAMM_CAMERA_C, int(hamm['extras'], 16)),
-                (150, int(rep['camera_c']['FridaCamera_Update'], 16), int(rep['camera']['extras'], 16)))
+                (150, int(rep['camera_c']['FridaCamera_Update'], 16), int(rep['camera']['extras'], 16)),
+                (native_tables.GASO_ROWS['stage'], int(gas['camera_c']['FridaCamera_Update'], 16),
+                 int(gas['camera']['extras'], 16)))
 
     def test_intro_ends_on_the_bag1_home_shot(self):
         # BAG1 80019774: path 0 over 300 ticks, 30-tick blend to eye (0,752,4000) -> (0,752,0), held.
@@ -172,10 +175,12 @@ class PortedStageGuards(unittest.TestCase):
         # frida_camera.py exits the director's removed BAG1 handlers with `j 800196B0` at
         # 80018CB4 and 800189C4 (relocated). Code placed in a delay slot runs on every solo exit
         # and hides the next instruction from the relink (Hamm, 2026-10-29).
-        import bag1_stage_presentation as P, pinky_stage
+        import bag1_stage_presentation as P, pinky_stage, gaso_stage, native_tables
         from frida_camera import START
         rep = pinky_stage.build()[2]
-        for row, base in ((41, 0x801DB6D8), (49, P.HAMM_CAMERA_BASE), (150, int(rep['camera_base'], 16))):
+        gas = gaso_stage.build()[2]
+        for row, base in ((41, 0x801DB6D8), (49, P.HAMM_CAMERA_BASE), (150, int(rep['camera_base'], 16)),
+                          (native_tables.GASO_ROWS['stage'], int(gas['camera_base'], 16))):
             body = kids(self.game[row])[0][12:]
             for old in (0x80018CB4,):          # 800189C4's slot keeps original BAG1 code
                 at = base + old - START - 0x801DB1B8

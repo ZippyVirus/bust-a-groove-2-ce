@@ -8,7 +8,7 @@
  */
 #include "../bag2_select_externals.h"
 
-extern s8 StageRing_StageIds[16];      /* 800960F8: 12 native, Frida, Hamm, Pinky, RANDOM */
+extern s8 StageRing_StageIds[17];      /* 800960F8: 12 native, Frida, Hamm, Pinky, Gas-O, RANDOM */
 extern TimSprite StagePreviewSprites[13];   /* 800964F0 */
 extern TimSprite SelectUiSprites[11];
 extern const char *CE_Picker_StageNamePtrs[16];   /* 800A8800 (entry 43): 13 retail, FRIDA, HAMM, PINKY */
@@ -155,6 +155,13 @@ int StagePreview_Upload(SelectCursor *st)
     if (st->stage_id == 15) {
         LoadImage((s16 *)0x80096518, (void *)0x800C4A20);
         LoadImage2((s16 *)0x80096510, (void *)0x800C4814);
+        return 1;
+    }
+    /* Gas-O's stage (16): his TIM (row 212) is loaded to 800C7800 by Gaso_SelectSetup
+     * (decomp/gaso/select/gaso_select.c), same layout. */
+    if (st->stage_id == 16) {
+        LoadImage((s16 *)0x80096518, (void *)0x800C7A20);
+        LoadImage2((s16 *)0x80096510, (void *)0x800C7814);
         return 1;
     }
     if (st->stage_id == 14) {

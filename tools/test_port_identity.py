@@ -28,6 +28,7 @@ from hamm_studio import Plan
 
 HEAT_ROWS = dict(models=(129, 130), fever=20)
 KELLY_ROWS = dict(models=(133,), fever=22)
+BIO_ROWS = dict(models=(123,), fever=15)
 PORTS = {
     'Frida': dict(bag1_id=2, template=HEAT_ROWS, models=(37,), fever=42, char_id=0,
                   programs=('Frida - Green - P1', 'Frida - Green - P2', 'Frida - Blue - P1', 'Frida - Blue - P2')),
@@ -35,6 +36,10 @@ PORTS = {
                  programs=('Hamm - P1', 'Hamm - P2', 'Hamm - Alt - P1', 'Hamm - Alt - P2')),
     'Pinky': dict(bag1_id=6, template=KELLY_ROWS, models=('model', 'alt_model'), fever='fever', char_id=21,
                   template_id=4, overlay_rows=('tex1', 'tex2', 'alt_tex1', 'alt_tex2')),
+    # Gas-O's rows are native_tables.GASO_ROWS (ints: _row passes them through)
+    'Gas-O': dict(bag1_id=9, template=BIO_ROWS, models=(nt.GASO_ROWS['model'], nt.GASO_ROWS['alt_model']),
+                  fever=nt.GASO_ROWS['fever'], char_id=22, template_id=9,
+                  overlay_rows=tuple((nt.GASO_ROWS[k], k[-1] == '1') for k in ('tex1', 'tex2', 'alt_tex1', 'alt_tex2'))),
 }
 # Native-id ports: per-character table rows still equal to the template's, with the reason.
 INHERITED = {
@@ -59,6 +64,26 @@ INHERITED = {
         'FeverClipCount': 'count matches her Fever package: it keeps the template\'s routine count (4)',
         'WinPoseCount': 'pending: number of result win poses (Kelly\'s 3); her own count not decoded',
     },
+    'Gas-O': {
+        'CharOverlay_HandlerA': 'entry addresses: his overlay keeps Bi-O\'s layout, the code there is his',
+        'CharOverlay_HandlerB': 'entry addresses (his per-frame hook / gas effect)',
+        'CharOverlay_Init': 'entry addresses (his node map)',
+        'CharOverlay_Setup': 'entry addresses (his init)',
+        'CharOverlay_Event': 'entry addresses (his hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (his attack wrapper)',
+        'CharTexSlots': 'texture record addresses of his own overlay copy',
+        'CommandTableShort': 'table addresses in his overlay; the lists are his (check 1)',
+        'CommandTableLong': 'table addresses in his overlay; the lists are his (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x3090/0x3091), his own BAG1 name calls are in his bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'HitReactionClip': 'clip byte only: 202, the generic hit reaction most natives use',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': 'pending: base-character byte (9), meaning for added ids not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'LoadPortraits': 'Bi-O\'s portrait by user request (2026-10-29); the name-only VS screen does not draw it',
+        'FeverClipCount': 'count matches his Fever package: three routines (BAG1 82, 83, 82) like Bi-O\'s',
+        'WinPoseCount': 'three win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+    },
 }
 NOT_CHARACTER_TABLES = {'CampaignRoutePristine'}     # indexed by route, not character
 
@@ -72,7 +97,7 @@ def _clips(rows, row, child):
 
 
 def _row(spec_value):
-    return nt._R[spec_value] if isinstance(spec_value, str) else spec_value
+    return nt.row_of(spec_value)
 
 
 class PortIdentity(unittest.TestCase):
@@ -94,8 +119,9 @@ class PortIdentity(unittest.TestCase):
                 o, s = span(game, c['locator'])
                 bodies.append((program, game[o:o + s], int(c['base'], 16)))
             for key in spec.get('overlay_rows', ()):
-                dbi = next(k for k in f.kids(rows[nt._R[key]]) if k[:4] == b'DBI_')
-                bodies.append((key, dbi[12:], 0x801CC510 if key.endswith('1') else 0x801D3B64))
+                row, p1 = (key if isinstance(key, tuple) else (nt._R[key], key.endswith('1')))
+                dbi = next(k for k in f.kids(rows[row]) if k[:4] == b'DBI_')
+                bodies.append((row, dbi[12:], 0x801CC510 if p1 else 0x801D3B64))
             for label, body, base in bodies:
                 side = 0 if base == 0x801CC510 else 1
                 got = b.read_lists(body, base, spec['char_id'] if spec['char_id'] < 18 else spec['template_id'], side)[0]
@@ -132,6 +158,8 @@ class PortIdentity(unittest.TestCase):
         t = next(t for t in nt.TABLES if t.name == 'CharAnimBlock')
         o = t.new - 0x80010000 + 0x800 + PORTS['Pinky']['char_id'] * 4
         self.assertEqual(struct.unpack_from('<H', files, o)[0], nt._R['fever'], 'Pinky\'s Fever row')
+        o = t.new - 0x80010000 + 0x800 + PORTS['Gas-O']['char_id'] * 4
+        self.assertEqual(struct.unpack_from('<H', files, o)[0], nt.GASO_ROWS['fever'], 'Gas-O\'s Fever row')
 
     def test_native_id_inheritance_is_reviewed(self):
         exe = (ce_paths.CANDIDATE/'files/SLUS_011.59').read_bytes()

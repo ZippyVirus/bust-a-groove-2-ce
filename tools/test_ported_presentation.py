@@ -70,14 +70,19 @@ class PortedPresentation(unittest.TestCase):
             self.assertEqual(struct.unpack_from('<I4H',tim,116),(10252,960,176,64,80))
             self.assertEqual(tim[20:116],assets['campaign_common_clut'])
             # Hamm's burger and the CLUT copies stay exact; Pinky's diamond (2026-10-29) fills
-            # x36..70, rows 0..20 of the otherwise-empty extended rows.
-            pinky=compile_source(menus.ROOT/'decomp/pinky/assets/campaign_icon.c')
-            px,_,pw,ph=pinky['campaign_pinky_rect'];prefix=tim[128:128+3072]
+            # x36..70 and Gas-O's G x72..106, rows 0..20 of the otherwise-empty extended rows.
+            icons=[]
+            for who in ('pinky','gaso'):
+                a=compile_source(menus.ROOT/f'decomp/{who}/assets/campaign_icon.c')
+                px,_,pw,ph=a[f'campaign_{who}_rect'];icons.append((px,pw,ph,a[f'campaign_{who}_pixels']))
+            prefix=tim[128:128+3072]
             for y in range(24):
                 for x in range(256):
                     o=y*128+x//2;shift=(x&1)*4;got=(prefix[o]>>shift)&15
-                    if px<=x<px+pw and y<ph:
-                        self.assertEqual(got,pinky['campaign_pinky_pixels'][y*pw+x-px])
+                    icon=next(((px,pw,pix) for px,pw,ph,pix in icons if px<=x<px+pw and y<ph),None)
+                    if icon:
+                        px,pw,pix=icon
+                        self.assertEqual(got,pix[y*pw+x-px])
                     else:
                         self.assertEqual(got,(assets['campaign_hamm_prefix'][o]>>shift)&15)
             # Uploading the expanded image must preserve all three CLUT rows.
@@ -95,13 +100,16 @@ class PortedPresentation(unittest.TestCase):
 
     def test_stage_ring_places_ports_before_random(self):
         select=self.game[5][12:];base=0x8008F6C0
-        # 16 slots since Pinky (tools/pinky_studio.py): Frida 12, Hamm 13, Pinky 14, RANDOM 15.
-        self.assertEqual(list(select[0x800960F8-base:0x80096108-base]),
-                         [0,2,5,1,10,7,3,8,4,9,11,6,13,14,15,0])
-        inverse=list(select[0x80096108-base:0x80096118-base])
-        self.assertEqual(inverse[12:16],[15,12,13,14])
+        # 17 slots since Gas-O (tools/gaso_studio.py): Frida 12, Hamm 13, Pinky 14, Gas-O 15,
+        # RANDOM 16. The inverse table moved to 80096118 (17 entries) and both readers follow it.
+        self.assertEqual(list(select[0x800960F8-base:0x80096109-base]),
+                         [0,2,5,1,10,7,3,8,4,9,11,6,13,14,15,16,0])
+        inverse=list(select[0x80096118-base:0x80096129-base])
+        self.assertEqual(inverse[12:17],[16,12,13,14,15])
+        for address in (0x8008FF0C,0x8009002C):
+            self.assertEqual(struct.unpack_from('<H',select,address-base)[0],0x6118,hex(address))
         for address in (0x8008FF48,0x80090060,0x800915EC,0x80091690,0x800917C0,0x80093AE0):
-            self.assertEqual(struct.unpack_from('<H',select,address-base)[0],15,hex(address))
+            self.assertEqual(struct.unpack_from('<H',select,address-base)[0],16,hex(address))
         # The label lookup still uses stage-name id12 for the RANDOM text.
         self.assertEqual(struct.unpack_from('<H',select,0x80093B0C-base)[0],12)
         hooks=self.game[43]

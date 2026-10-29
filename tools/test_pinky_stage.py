@@ -104,15 +104,22 @@ class PinkyStageTests(unittest.TestCase):
         pre = (ce_paths.CANDIDATE/'prelink/BUST2.BIN').read_bytes()
         fin = (ce_paths.CANDIDATE/'files/BUST2.BIN').read_bytes()
         exe = linked_exe()
+        _, _, modules = R.load({n: ce_paths.CANDIDATE/'prelink'/n for n in ('SLUS_011.59', 'BUST2.BIN')})
+        relinked = {m for m, _, _ in modules}
         for name, base, key, child in N.CODE_ROWS:
-            loc = dict(kind='overlay', path=[N.PINKY_ROWS[key], child])
+            self.assertIn(name, relinked, f'{name}: not part of the relinked program')
+            loc = dict(kind='overlay', path=[N.row_of(key), child])
             (a, n), (b, _) = g.span(pre, loc), g.span(fin, loc)
             old, new = pre[a:a + n], fin[b:b + n]
             keep = N.linked_ranges(name, base)
             for lo, hi in keep:
                 self.assertEqual(new[lo:hi], old[lo:hi], f'{name}: compiled C must keep its linked bytes')
             changed = [i for i in range(0, n, 4) if old[i:i + 4] != new[i:i + 4]]
-            self.assertGreater(len(changed), 50, f'{name}: not relinked')
+            # Gas-O's overlays keep almost no template code (gaso_overlay.install() zeroes Bi-O's
+            # dead code; his C is linked as built), so few or no words move: membership above is
+            # the check for them. Template-code rows must show the relink's work.
+            if not (name.startswith('Gas-O - ') and not name.endswith('Stage')):
+                self.assertGreater(len(changed), 50, f'{name}: not relinked')
         b, _ = g.span(fin, dict(kind='overlay', path=[N.PINKY_ROWS['stage'], 0]))
         hi, lo = (struct.unpack_from('<I', fin, b + at - 0x801DB1B8)[0] for at in (0x801E29B4, 0x801E29B8))
         self.assertEqual(((hi & 0xFFFF) << 16) + (lo & 0xFFFF) - ((lo & 0x8000) << 1), R.linked(0x8008A2C8, exe))

@@ -61,13 +61,14 @@ class HammPortTests(unittest.TestCase):
         self.assertEqual(self.code(exe,base,0x80038E80,1),['andi $t5, $a0, 0xffef'])   # tracks 0 and 16
         sel=self.candidate[5][12:]
         unlocks=self.code(sel,0x8008F6C0,0x800926B4,90)
-        # Select: Frida/Hamm, Pinky (object 20, native id 21) and the explicitly enabled
-        # Burger Dog alias (object 22). Dance View: 18/19/22 only (Pinky has no stage yet).
-        # Objects 21 and 23 remain reserved. No blanket final-row unlock.
-        self.assertEqual(sum(i.startswith('lui') and i.endswith(', 0x5c') for i in unlocks),1,'select mask bits 18/19/20/22')
+        # Select: Frida/Hamm, Pinky (object 20, native id 21), Gas-O (object 21, native id 22,
+        # 2026-10-29) and the explicitly enabled Burger Dog alias (object 22). Dance View:
+        # 18/19/22 only (the native-id ports are not wired for it yet).
+        # Object 23 remains reserved. No blanket final-row unlock.
+        self.assertEqual(sum(i.startswith('lui') and i.endswith(', 0x7c') for i in unlocks),1,'select mask bits 18..22')
         self.assertEqual(sum(i.startswith('lui') and i.endswith(', 0x4c') for i in unlocks),1,'Dance View mask bits 18/19/22')
-        self.assertFalse(any(i.startswith('lui') and i.endswith((', 0xfc', ', 0xdc', ', 0x7c')) for i in unlocks),
-                         'objects 21/23 must stay reserved')
+        self.assertFalse(any(i.startswith('lui') and i.endswith((', 0xfc', ', 0xdc')) for i in unlocks),
+                         'object 23 must stay reserved')
 
     def test_reused_model_rows_have_no_executable_users(self):
         exe=self.exe()

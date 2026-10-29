@@ -1,0 +1,36 @@
+"""Coverage and data references of Gas-O's stage body: entries = DRAW, INIT and every in-body code
+address formed by a lui/addiu pair (the runtime-built jalr tables), iterated to a fixed point.
+Prints unreached code ranges, the jalr tables, and every exe data address with its REMAP status."""
+import struct, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT/'tools'))
+import build_frida_model as f
+import frida_stage_ovl as ov, frida_reloc as reloc
+OLD, CODE, END = 0x801E17B0, 0x801E1808, 0x801E5388
+DRAW, INIT = 0x801E22C8, 0x801E41E0
+dbi = f.kids((f.BAG1/'STAGEE/ST_GAS.DFS').read_bytes())[0]
+size, bss = struct.unpack_from('<II', dbi, 4)
+body = dbi[12:12+size]; body += bytes(-len(body) % 4 + bss + 4)
+mem = ov.Mem(OLD, body)
+entries = {DRAW, INIT}
+while True:
+    uses, reached, _ = reloc.analyse(mem, sorted(entries), CODE, END)
+    new = {a for k, pc, d, a, op in uses if k == 'pair' and CODE <= a < END} - entries
+    if not new: break
+    print('pair entries', sorted(hex(a) for a in new)); entries |= new
+words = (END-CODE)//4
+print('reached', len(reached), 'of', words)
+miss = sorted(set(range(CODE, END, 4)) - set(reached))
+runs = []
+for a in miss:
+    if runs and runs[-1][1] == a: runs[-1][1] = a+4
+    else: runs.append([a, a+4])
+for lo, hi in runs: print('unreached', hex(lo), hex(hi))
+refs = {}
+for k, pc, d, a, op in uses:
+    if k == 'memoff' or not 0x80010000 <= a < 0x80100000: continue
+    refs.setdefault(a, []).append((k, pc))
+for a, s in sorted(refs.items()):
+    print(f'{a:08X} -> {ov.remap(a) and hex(ov.remap(a))}  {len(s)}x  first {s[0][1]:08X} {s[0][0]}')
+print('entries', sorted(hex(a) for a in entries))

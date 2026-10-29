@@ -2,7 +2,30 @@
   "schema": 1,
   "movement_policy": "Heat id 0 costumes >= 2 preserve spawn anchors on both native movement paths",
   "ports": [
-    {"name": "Frida", "costumes": [2, 3], "stage_row": 41, "xa_track": 29},
-    {"name": "Hamm", "costumes": [4, 5], "stage_row": 49, "xa_track": 27}
+    {
+      "name": "Frida",
+      "costumes": [
+        2,
+        3
+      ],
+      "stage_row": 41,
+      "xa_track": 29
+    },
+    {
+      "name": "Hamm",
+      "costumes": [
+        4,
+        5
+      ],
+      "stage_row": 49,
+      "xa_track": 27
+    },
+    {
+      "name": "Gas-O",
+      "char_id": 22,
+      "stage_row": 210,
+      "xa_track": 25,
+      "chart_offset": 64
+    }
   ]
 }

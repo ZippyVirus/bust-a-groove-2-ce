@@ -14,7 +14,7 @@ s16 Select_Grid_ObjectIDs[7][4] = {
     {  8 /*[ 9] obj  7 Kitty-N*/,  5 /*[10] obj  4 Kelly*/, 12 /*[11] obj 11 Robo-Z Gold*/, 7 /*[12] obj 6 Pander*/ },
     {  13 /*[13] obj 12 Columbo*/, 14 /*[14] obj 13 Sushi Boy*/, 17 /*[15] obj 16 McLoad*/, 15 /*[16] obj 14 Chichi and Sally*/ },
     { 16 /*[17] obj 15 Michael Doi*/, 18 /*[18] obj 17 Hustle Kong*/, 19 /*[19] obj 18 Frida (CE)*/, 20 /*[20] obj 19 Heat test (WIP Hamm)*/ },
-    { 21 /*[21] obj 20 Heat test (WIP Pinky)*/, 22 /*[22] obj 21 Heat test (WIP Gas-O)*/, 23 /*[23] obj 22 Heat test (WIP Burger Dog)*/, 24 /*[24] obj 23 Heat test (WIP J. Suneoka)*/ },
+    { 21 /*[21] obj 20 Pinky (native id 21)*/, 22 /*[22] obj 21 Gas-O (native id 22)*/, 23 /*[23] obj 22 Heat test (WIP Burger Dog)*/, 24 /*[24] obj 23 Heat test (WIP J. Suneoka)*/ },
     {  0,  0,  0,  0 },
 };
 
@@ -41,7 +41,7 @@ SelectIconUV Select_Icon_UV[24] = {
     { 132, 28, 44, 28 },  /* 18 Frida (CE) */
     { 132, 56, 44, 28 },  /* 19 Heat test */
     { 132, 84, 44, 28 },  /* 20 Pinky (native id 21): diamond tile */
-    { 132, 112, 44, 28 },  /* 21 Heat test */
+    { 132, 112, 44, 28 },  /* 21 Gas-O (native id 22): gas-mask G tile */
     { 132, 140, 44, 28 },  /* 22 Heat test */
     { 132, 168, 44, 28 },  /* 23 Heat test */
 };
@@ -69,7 +69,7 @@ SelectColor Select_PanelColors[24] = {
     { 232, 200, 40, 0 },  /* 18 Frida (CE) */
     { 232, 200, 40, 0 },  /* 19 Heat test */
     { 240, 120, 184, 0 },  /* 20 Pinky: placeholder pink, no supplied background */
-    { 232, 200, 40, 0 },  /* 21 Heat test */
+    { 64, 72, 144, 0 },  /* 21 Gas-O: Bi-O's tint, matching the Bi-O portrait he uses (user request) */
     { 74, 166, 184, 0 },  /* 22 Burger Dog: supplied background */
     { 232, 200, 40, 0 },  /* 23 Heat test */
 };
@@ -97,7 +97,7 @@ SelectNameLabel Select_NameLabels[24] = {
     { 0, 226, 144, 27, 1 },  /* 18 Frida (CE) */
     { 0, 202, 176, 50, 3 },  /* 19 Hamm: supplied TIM, dedicated palette */
     { 0, 0, 176, 34, 1 },  /* 20 Pinky: supplied TIM, dedicated sheet 800A2E00 (pinky_select.c) */
-    { 0, 81, 140, 29, 1 },  /* 21 Heat test */
+    { 0, 0, 176, 34, 1 },  /* 21 Gas-O: supplied TIM, dedicated sheet 800A2E40 (gaso_select.c) */
     { 0, 0, 177, 48, 1 },  /* 22 Burger Dog: native pixels, same area as Hustle Kong */
     { 0, 81, 140, 29, 1 },  /* 23 Heat test */
 };
@@ -125,12 +125,15 @@ SelectProfile Select_Profiles[24] = {
     { 1, 17, 166, 440, 83, 54, 86 },  /* 18 Frida (CE) */
     { 0, 30, 158, 880, 82, 94, 88 },  /* 19 Hamm (CE): user-supplied 2026-10-24 */
     { 1, -1, 176, 540, 88, 58, 90 },  /* 20 Pinky: user-supplied 2026-10-28 (age ???) */
-    { 0, 20, 171, 600, 81, 62, 84 },  /* 21 Heat test */
+    { 0, 15, 160, 560, 82, 66, 82 },  /* 21 Gas-O: user-supplied 2026-10-29 */
     { 0, -1, -1, -1, -1, -1, -1 },  /* 22 Burger Dog: male, other stats unknown */
     { 0, 20, 171, 600, 81, 62, 84 },  /* 23 Heat test */
 };
 
-/* Character Select data that the stage select uses (current bytes). */
+/* Character Select data that the stage select uses. The two stage-ring tables are Ghidra-owned
+ * since Pinky/Gas-O (tools/pinky_studio.py, tools/gaso_studio.py): the ring has 17 entries at
+ * 800960F8 and the inverse 17 entries at 80096118; the values below are the pre-Pinky snapshot
+ * that the C import leaves alone while they are unchanged here. Do not edit them in C. */
 s8 StageRing_StageIds[16] = { 0, 2, 5, 1, 10, 7, 3, 8, 4, 9, 11, 6, 13, 14, 0, 0 };  /* 800960F8: Frida, Hamm, RANDOM last */
 s8 Stage_RingSlotById[16] = { 0, 3, 1, 6, 8, 2, 11, 5, 7, 9, 4, 10, 14, 12, 13, 0 };  /* 80096108 */
 int MirrorGroupByObject[18] = { 0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 6, 5, 13, 14, 15, 16, 17 };  /* 80096AA8 */

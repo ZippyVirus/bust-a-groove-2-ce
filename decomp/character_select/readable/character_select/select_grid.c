@@ -21,16 +21,16 @@ extern TimSprite SelectUiSprites[11];         /* [6] = cursor frame / 1P-2P tags
 
 /* ------------------------------------------------------------------------ */
 /* 800926B4  CharacterSelect_LoadUnlocks                Confirmed           */
-/* Objects 21,23 stay reserved; 20 is Pinky (native id 21, stored by the select
- * fix-up at 800A8B30); 22 is the explicitly enabled Burger Dog alias. */
+/* Object 23 stays reserved; 20 is Pinky (native id 21) and 21 is Gas-O (native id 22),
+ * both stored by the select fix-up at 800A8B30; 22 is the explicitly enabled Burger Dog alias. */
 int CharacterSelect_LoadUnlocks(void)
 {
     u32 mask;
     int k, count = 0;
 
-    /* Objects 0-10,18-20,22 always unlocked; object 6 and 11..17 from save.
+    /* Objects 0-10,18-22 always unlocked; object 6 and 11..17 from save.
      * Clear reserved slots even if a prior screen left their mask bits set. */
-    mask = (g_SelectScreen.unlocked_mask | 0x5C07FF) & ~0xA00040u;
+    mask = (g_SelectScreen.unlocked_mask | 0x7C07FF) & ~0x800040u;
     mask |= (u32)g_SaveUnlockFlags[0] << 6;          /* 0x8004F667 -> object 6  */
     mask |= (u32)g_SaveUnlockFlags[1] << 11;         /* 0x8004F668 -> object 11 */
     g_SelectScreen.selectable_mask = mask
@@ -51,8 +51,10 @@ int CharacterSelect_LoadUnlocks(void)
          * they are always unlocked, so they are always available here too. */
         g_SelectScreen.selectable_mask |= 0x4C0000;
     }
-    /* Stage availability uses the first mask (before the bits 12..17 OR). */
-    g_SelectScreen.stage_mask = (mask & 0x7FF) | 0x1000;
+    /* Stage availability uses the first mask (before the bits 12..17 OR). StageSelect_Open ORs
+     * the added stages 13..15 (immediate 0xE800 at 80090460); Gas-O's stage 16 does not fit that
+     * 16-bit immediate, so it is set here (tools/gaso_studio.py). */
+    g_SelectScreen.stage_mask = (mask & 0x7FF) | 0x11000;
     /* The rival pool uses this same normal roster, including unlocked bosses
      * and added characters. Reserved cells remain excluded by the mask above. */
     return count;

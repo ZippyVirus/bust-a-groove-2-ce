@@ -25,9 +25,9 @@ import relayout as R
 ROOT = Path(__file__).resolve().parents[1]
 CAPACITY = 32
 # Id-major tables keep their row stride, so their capacity only bounds the ids present:
-# rows for ids 0..21 (native Frida 19, Hamm 20, Pinky 21). The data area cannot hold both
-# command tables at 32 rows (2026-10-28); grow this when a new id needs it.
-ID_MAJOR_CAPACITY = 22
+# rows for ids 0..22 (native Frida 19, Hamm 20, Pinky 21, Gas-O 22). The data area cannot hold
+# both command tables at 32 rows (2026-10-28); grow this when a new id needs it.
+ID_MAJOR_CAPACITY = 23
 
 
 class Table:
@@ -107,7 +107,9 @@ TABLES = [
     # Result win-pose count and Fever clip count per id (clip = base + rand() % count). Missed by
     # the first scope scan; id 21 read the pad bytes (5 and 6) and could name clips she does not
     # have: a stalled result or a Fever crash at 8002AA90 (found 2026-10-28, CPU LEVEL agent).
-    Table('WinPoseCount', 0x80052B5C, 1, (18,), 0),
+    # With id 22 the data area was 8 bytes short (2026-10-29): this table takes the free bytes of
+    # the vacated VsNames slot after the PINKY and GAS-O strings (80052808..8005283F).
+    Table('WinPoseCount', 0x80052B5C, 1, (18,), 0, home=0x80052808),
     Table('FeverClipCount', 0x80052B70, 1, (18,), 0),
     Table('CharAnimBlock', 0x80056704, 2, (18, 2), 0),
     Table('LoadNameVoice', 0x80056B2C, 2, (18, 2), 0),
@@ -134,14 +136,30 @@ TABLES = [
 PINKY = 21
 PINKY_ROWS = dict(tex1=124, tex2=126, model=128, alt_tex1=140, alt_tex2=142, alt_model=144,
                   fever=148, stage=150, preview=156)
-ROW_ALIASES = {124: 123, 126: 125, 128: 127, 140: 139, 142: 141, 144: 143, 148: 147, 150: 149, 156: 155}
+# Gas-O (2026-10-29) takes the next free copies, costume-2 P2 model rows 196..212 (each equal to the
+# odd row before it; readers: CharModelRows and the retail 80056850 copy only).
+GASO = 22
+GASO_ROWS = dict(tex1=196, tex2=198, model=200, alt_tex1=202, alt_tex2=204, alt_model=206,
+                 fever=208, stage=210, preview=212)
+ROW_ALIASES = {124: 123, 126: 125, 128: 127, 140: 139, 142: 141, 144: 143, 148: 147, 150: 149, 156: 155,
+               **{r: r - 1 for r in GASO_ROWS.values()}}
 # Code in those rows: (module name, load address, row key, DBI_ child). They are not Studio
 # components, so tools/relayout.py adds them to the relinked program itself; without that her
 # stage and the Kelly code her overlays keep read pre-relink BSS (2026-10-28: her stage draw
 # took a bus error at 801E2A08 through the stage-object pointer 8008A2C8).
+# A row key names PINKY_ROWS; an int is the row itself (row_of).
 CODE_ROWS = (('Pinky - P1', 0x801CC510, 'tex1', 1), ('Pinky - P2', 0x801D3B64, 'tex2', 0),
              ('Pinky - Alt - P1', 0x801CC510, 'alt_tex1', 1), ('Pinky - Alt - P2', 0x801D3B64, 'alt_tex2', 0),
-             ('Pinky - Stage', 0x801DB1B8, 'stage', 0))
+             ('Pinky - Stage', 0x801DB1B8, 'stage', 0),
+             # Gas-O on Bi-O's packages: P1 rows keep a TIM before the DBI_ (child 1), P2 rows do not
+             ('Gas-O - P1', 0x801CC510, GASO_ROWS['tex1'], 1), ('Gas-O - P2', 0x801D3B64, GASO_ROWS['tex2'], 0),
+             ('Gas-O - Alt - P1', 0x801CC510, GASO_ROWS['alt_tex1'], 1),
+             ('Gas-O - Alt - P2', 0x801D3B64, GASO_ROWS['alt_tex2'], 0),
+             ('Gas-O - Stage', 0x801DB1B8, GASO_ROWS['stage'], 0))
+
+
+def row_of(key):
+    return key if isinstance(key, int) else PINKY_ROWS[key]
 
 
 def linked_ranges(name, base):
@@ -149,32 +167,51 @@ def linked_ranges(name, base):
     the overlay C of tools/pinky_overlay.py links against relayout.linked() and the moved tables."""
     if name.endswith('Stage'):
         return []
-    import pinky_overlay
-    return [(o, o + len(c)) for o, c in pinky_overlay.compile_side(base).items()]
+    if name.startswith('Gas-O'):
+        import gaso_overlay as overlay
+    else:
+        import pinky_overlay as overlay
+    return [(o, o + len(c)) for o, c in overlay.compile_side(base).items()]
 # Template character per native id: its rows are copied for every table not overridden.
 # Pinky is built on Kelly (id 4) by user request (2026-10-28); other new ids copy Heat.
-TEMPLATES = {PINKY: 4}
+# Gas-O is built on Bi-O (id 9) by user request (2026-10-29).
+TEMPLATES = {PINKY: 4, GASO: 9}
 ALIASED_TABLES = ('CharModelRows',)
 _R = PINKY_ROWS
+_G = GASO_ROWS
 OVERRIDES = {   # table -> {coords: value}; costumes 2/3 exist for Heat's CE costumes only
-    'CharOverlayRows': {(c, s, PINKY): _R[('alt_' if c == 1 else '') + f'tex{s + 1}']
-                        for c in range(4) for s in range(2)},
-    'CharModelRows': {(c, s, PINKY): _R['alt_model' if c == 1 else 'model']
-                      for c in range(4) for s in range(2)},
-    # her own SFX bank replaces Kelly's: BAG1 winner voice 0x1604 (table 80054E3C[6]) -> 0x2304
-    'WinnerVoiceId': {(PINKY,): 0x2304},
+    'CharOverlayRows': {**{(c, s, PINKY): _R[('alt_' if c == 1 else '') + f'tex{s + 1}']
+                           for c in range(4) for s in range(2)},
+                        **{(c, s, GASO): _G[('alt_' if c == 1 else '') + f'tex{s + 1}']
+                           for c in range(4) for s in range(2)}},
+    'CharModelRows': {**{(c, s, PINKY): _R['alt_model' if c == 1 else 'model']
+                         for c in range(4) for s in range(2)},
+                      **{(c, s, GASO): _G['alt_model' if c == 1 else 'model']
+                         for c in range(4) for s in range(2)}},
+    # her own SFX bank replaces Kelly's: BAG1 winner voice 0x1604 (table 80054E3C[6]) -> 0x2304;
+    # his: BAG1 0x1804 (80054E3C[9]) -> 0x2404 (Bi-O's 0x1909 is Bi-O's voice)
+    'WinnerVoiceId': {(PINKY,): 0x2304, (GASO,): 0x2404},
     # victim effect when her attack lands (FUN_80019AE0 reaction id): 3 = the green spinning
     # skulls (HUD sprites 8004F6F8[8], CLUT row 7), a complete native effect no BAG2 id uses;
     # Kelly's 1 is the dizzy chicks. Clip byte [0] stays Kelly's 202.
-    'HitReactionClip': {(PINKY, 1): 3},
+    'HitReactionClip': {(PINKY, 1): 3,
+                        # Gas-O draws his own victim effect (gas jar, smoke, cough; gaso_attack.c):
+                        # 0 = no exe-side effect (as ids 2, 6, 7, 10, 13-15); Bi-O's 1 added stars
+                        (GASO, 1): 0},
     # Fever routine row (Fever_LoadStep 800313EC); the second entry (shared row 33) stays Kelly's
-    'CharAnimBlock': {(PINKY, 0): _R['fever']},
+    'CharAnimBlock': {(PINKY, 0): _R['fever'], (GASO, 0): _G['fever']},
     # name on the Japanese-style name-only VS screen (a plain string, drawn in the game's font)
-    'VsNames': {(PINKY,): 0x800527F4},
+    'VsNames': {(PINKY,): 0x800527F4, (GASO,): 0x80052800},
+    # HUD name label [costume][id] {u, v, w, h, texture slot, 0}: GAS-O (65 pixels) lettered into a
+    # free strip of his second model TIM (gaso_assets.LABEL); Bi-O's 45-pixel record is too narrow
+    'NameLabelRecords': {(c, GASO): bytes((0, 248, 65, 7, 1, 0)) for c in range(2)},
+    # actor normalisation (Actor_BindData): Bi-O's 98 would draw the boy taller than Heat. BAG1
+    # sizes Gas-O 116 against Heat's 128 (table 800558FC); BAG2 draws Heat at 85: 85*116/128 = 77
+    'CharDrawParam': {(GASO,): 77},
 }
 # Strings for new characters, placed in a vacated table slot (VsNames' old home) by
 # install_strings at link time.
-STRINGS = {0x800527F4: b'PINKY\0\0\0', 0x80052684: bytes(1),   # 80052684: g_AddedStageTrack (tools/added_stages.py)
+STRINGS = {0x800527F4: b'PINKY\0\0\0', 0x80052800: b'GAS-O\0\0\0', 0x80052684: bytes(1),   # 80052684: g_AddedStageTrack (tools/added_stages.py)
            0x800527FC: b'\xff\xff'}   # Options DEBUG P1/P2 CPU LEVEL, 0xFF = OFF (tools/options_menus/cpu_level.c)
 
 
@@ -205,13 +242,18 @@ def finish(tab, data):
         return original
     if tab.name not in ALIASED_TABLES and tab.name not in OVERRIDES:
         return bytes(data)
-    out = bytearray(data); fmt = {1: 'B', 2: '<H', 4: '<I'}[tab.elem]
+    out = bytearray(data); fmt = {1: 'B', 2: '<H', 4: '<I'}.get(tab.elem)
     if tab.name in ALIASED_TABLES:
         for i in range(0, len(out), tab.elem):
             v = struct.unpack_from(fmt, out, i)[0]
             struct.pack_into(fmt, out, i, ROW_ALIASES.get(v, v))
     for coords, v in OVERRIDES.get(tab.name, {}).items():
-        struct.pack_into(fmt, out, sum(c * s for c, s in zip(coords, tab.strides(tab.new_dims))), v)
+        at = sum(c * s for c, s in zip(coords, tab.strides(tab.new_dims)))
+        if isinstance(v, bytes):                   # a whole record (elements of other sizes)
+            assert len(v) == tab.elem, (tab.name, coords)
+            out[at:at + tab.elem] = v
+        else:
+            struct.pack_into(fmt, out, at, v)
     return bytes(out)
 
 

@@ -17,6 +17,7 @@ extern u8 g_AddedStageTrack;    /* 80052684 (vacated BaseCharacter slot, zeroed 
 typedef struct { u32 address, value; } Slot;
 extern const Slot HammSlots[SLOTS];      /* 800396DC (Hamm_Stage_Slots) */
 extern const u32 PinkyValues[SLOTS];     /* 800296E0 */
+extern const u32 GasoValues[SLOTS];      /* 8004F490 */
 
 extern int Archive_StartRead(int row, void *dest);   /* 8001F5E8 */
 extern int Frida_StageLoad(int row, void *dest);      /* 80018818 */
@@ -30,7 +31,7 @@ typedef struct {
     u32 stride;         /* ... every `stride` bytes (Hamm's sit in (address, value) pairs) */
 } AddedStage;
 
-/* The stage list lives in the dead padding after Pinky's values (8002971C), linked from
- * added_stages.c's .rodata.added; terminated by marker 0. */
+/* The stage list lives in the vacated CharDanceBytes slot (8004F460, after the campaign route
+ * backup), linked from added_stages.c's .rodata.added; terminated by marker 0. */
 extern const AddedStage added[];
 #endif

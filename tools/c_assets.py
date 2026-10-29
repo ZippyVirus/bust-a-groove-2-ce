@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 PINKY = ROOT / 'decomp/pinky/assets'
+SHARED_INCLUDE = PINKY / 'include'     # bag2_assets.h: the asset format types
 
 FLAGS = ['--target=i386-none-elf', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-pic', '-fno-pie',
          '-fno-common', '-fdata-sections', '-fno-ident', '-fno-stack-protector', '-fno-addrsig',
@@ -93,6 +94,8 @@ def compile_source(path):
     """{symbol: bytes} of every global const object in one asset C file."""
     path = Path(path).resolve()
     include = path.parent / 'include'
+    if not include.is_dir():
+        include = SHARED_INCLUDE           # ports after Pinky share her format header
     key = hashlib.sha256(path.read_bytes() + b''.join(p.read_bytes() for p in sorted(include.glob('*.h')))).hexdigest()
     if key in _cache:
         return dict(_cache[key])

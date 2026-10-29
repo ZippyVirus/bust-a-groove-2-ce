@@ -621,6 +621,35 @@ The C importer pins both reviewed Hamm XA helper versions, including the entire
 Dance View route/stage wrapper from notes/hamm_port/dance_view_fix.py. Do not
 replace its baseline or allow arbitrary Xa_Play edits when syncing newer C.
 
+### Second native-id port (Gas-O, id 22 on Bi-O, 2026-10-29): what had to grow
+
+Every "last free slot" Pinky used was full; a third native port will meet the same walls.
+Notes and evidence: `notes/gaso_port/PORTING_LOG.md`.
+- **Data area:** `ID_MAJOR_CAPACITY` 22 -> 23 made the relinked tables 8 bytes too big;
+  `WinPoseCount` now has a fixed home in the vacated VsNames slot (80052808). Grow capacity per id
+  and give small tables homes in vacated slots (`native_tables.layout()` raises when it does not fit).
+- **Archive rows:** 196..212 (costume-2 P2 model copies) after Pinky's 124..156. Rows 152/154/158
+  are read by ending tables (80056808, 4A868): never reuse them. `native_tables.row_of()` resolves
+  CODE_ROWS keys (Pinky's names or plain row numbers).
+- **Stage ring:** 17 slots no longer fit before the inverse table: `Stage_RingSlotById` moved to
+  80096118 (the retail panel-colour table, unread since Select Extension moved the colours) with its
+  readers 8008FF0C/8009002C; the row-43 stage-name pointers and stage->host byte map moved to
+  800A8880/800A88D0 (readers 80093B14/80091794). Stage bit 16 does not fit the `ori 0xE800` at
+  80090460: `CharacterSelect_LoadUnlocks` sets it. The two ring tables are Ghidra-owned now; their
+  C mirror in select_extension_tables.c is a stale snapshot (never edit it). `tools/gaso_studio.py`.
+- **Added-stage loader list:** moved from 8002971C (two entries' room) to the vacated CharDanceBytes
+  slot (8004F460, four entries) with Gas-O's values at 8004F490 (`tools/added_stages.py`).
+- **Route remap:** `CE_RemapRouteMarker` (800187B4/800187D0) now sends routes 19..22 to host stage
+  0; route 22 otherwise read 80052E14[10], a byte of the next table (12).
+- **Campaign map record:** `CE_CampaignMapIcon` was compacted to a byte lookup so record 117
+  (800485E4) is free; Gas-O's G icon is beside Pinky's diamond.
+- **Select setup chain:** Burger Dog -> Gas-O (800A8260) -> Pinky -> Hamm. Zero bytes inside a
+  reserved C room are not free: 800A8D9C.. belongs to `CE_DebugSelect_Update`'s 0x300 bytes
+  (`ce_c_functions.allocation_specs()`); the C import reported a region conflict.
+- **GCC switch tables:** an if-chain or a three-way choice in a relocated/in-place C function can
+  compile to `.rodata.CSWTCH.*`, which the ce_c link rejects ("Unexpected allocation or function
+  code exceeds reserved placement"). Write such mappings as arithmetic.
+
 ## 8. Studio workflow for a new port
 
 1. Generators produce assets and the initial overlay; build the candidate.

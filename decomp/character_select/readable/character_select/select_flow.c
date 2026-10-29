@@ -17,7 +17,7 @@ extern short CharacterSelect_InitArgs[4];         /* 8008F6CC {0,0,100,11} */
 extern int   IconGroup_OriginX_1P[2];             /* 800960BC {388,123} */
 extern int   IconGroup_OriginX_VS;                /* 800960C4 256 */
 extern short PanelSlot_X_BySide[4];               /* 800960C8 {0,_,360,_} */
-extern s8    Stage_RingSlotById[16];              /* 80096108 */
+extern s8    Stage_RingSlotById[17];              /* 80096118 since Gas-O (was 80096108[16]) */
 extern TimSprite SelectUiSprites[11];             /* 80096820 */
 extern SelectIconUV Select_Icon_UV[24];           /* Select Extension 800A2840 */
 extern int (*SelectStateHandlers[7])(void);       /* 80096A78 */
@@ -426,10 +426,8 @@ int SelectState_ExitFade(void)
                     u8 marker = g_CE_DebugRoute[1] & 0x7f;
                     /* Added stages pick their own dancer: 13 Frida (route 19),
                      * 14 Hamm (route 20; main exe helpers at 800187B0/8004819C),
-                     * 15 Pinky (route 21 = her native id; CPU route 21 not yet tested). */
-                    if (marker == 13) marker = 19;
-                    else if (marker == 14) marker = 20;
-                    else if (marker == 15) marker = 21;
+                     * 15 Pinky (route 21 = her native id), 16 Gas-O (route 22 = his native id). */
+                    if ((u8)(marker - 13) < 4) marker += 6;   /* no switch table (CSWTCH) */
                     g_CE_DebugRoute[0] = 3; /* active single debug match */
                     g_RouteTable[0] = marker;
                     g_RouteTable[17] = marker;

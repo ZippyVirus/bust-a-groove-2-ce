@@ -53,13 +53,13 @@ def compile_setup():
     return code
 
 
-def stage_preview_tim():
-    """The user-supplied stage preview as the 186x60 8bpp TIM the stage panel uploads (same layout,
+def stage_preview_tim(path=ROOT/'tools/assets/pinky/stage_preview.png'):
+    """A stage preview image as the 186x60 8bpp TIM the stage panel uploads (same layout,
     CLUT (512,511) and pixels (640,256), and same resize as Frida's: build_stage_select.stage_tim)."""
     from PIL import Image
-    im = Image.open(ROOT/'tools/assets/pinky/stage_preview.png').convert('RGB')
+    im = Image.open(path).convert('RGB')
     im = im.resize((186, 60), Image.Resampling.LANCZOS).quantize(colors=256)
-    palette = im.getpalette()
+    palette = (im.getpalette() + [0] * 768)[:768]     # an image with fewer colours has a shorter palette
     colors = [(palette[i*3] >> 3) | (palette[i*3+1] >> 3) << 5 | (palette[i*3+2] >> 3) << 10 or 1
               for i in range(256)]
     return (struct.pack('<III4H', 16, 9, 524, 512, 511, 256, 1) + struct.pack('<256H', *colors)

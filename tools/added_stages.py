@@ -6,8 +6,10 @@ controller-remapping resident code, it is installed by the final link (tools/rel
 apply -> install), compiled against the relinked addresses:
 
   8004F18C  AddedStage_Load (vacated CommandTableLong slot after NameLabelRecords, to 8004F24C)
-  800296E0  Pinky's 14 host-table values, then the added-stage list at 8002971C (dead padding
-            skipped by `b 80029740`, to 80029740)
+  800296E0  Pinky's 14 host-table values (dead padding skipped by `b 80029740`)
+  8004F460  the added-stage list (4 entries with the terminator), then Gas-O's 14 values at
+            8004F490 (vacated CharDanceBytes slot after the campaign route backup 8004F41C..8004F460,
+            to 8004F4C8; 2026-10-29: the old list room 8002971C..80029740 held only two stages)
   80052684  g_AddedStageTrack = 0 (vacated BaseCharacter slot; native_tables.STRINGS)
   80038EE4  the Dance View wrapper's `jal 800403E0` becomes `jal 8004F18C`
 
@@ -28,13 +30,17 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'decomp/pinky/stage'
 WORK = ROOT/'BAG2_build/generated/pinky/added_stages'
 LOAD, LOAD_END = 0x8004F18C, 0x8004F24C
-VALUES, LIST, LIST_END = 0x800296E0, 0x8002971C, 0x80029740
+VALUES, VALUES_END = 0x800296E0, 0x8002971C
+LIST, LIST_END = 0x8004F460, 0x8004F490
+GASO_VALUES, GASO_VALUES_END = 0x8004F490, 0x8004F4C8
+VACATED = ('CharDanceBytes', 0x8004F41C, 0x8004F53C)   # old slot of a moved table (native_tables)
 TRACK = 0x80052684
 WRAPPER_CALL = 0x80038EE4
 OLD_LOADER = 0x800403E0
 STUDIO = dict(g_DebugActive=0x8008A308, g_PackedP2=0x8008A319, g_StageMarker=0x8002ED49,
               g_FridaHookPtr=0x80055F64, g_AddedStageTrack=TRACK, HammSlots=0x800396DC,
-              PinkyValues=VALUES, Archive_StartRead=0x8001F5E8, Frida_StageLoad=0x80018818)
+              PinkyValues=VALUES, GasoValues=GASO_VALUES, Archive_StartRead=0x8001F5E8,
+              Frida_StageLoad=0x80018818)
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
          '-Os', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector',
          '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-ffunction-sections',
@@ -50,7 +56,8 @@ ROUTE_EDITS = {
 
 def linked_symbols(exe):
     import relayout as R
-    return {k: R.linked(v, exe) for k, v in STUDIO.items()}
+    fixed = {'GasoValues'}                  # inside the vacated table slot: not a relinked global
+    return {k: v if k in fixed else R.linked(v, exe) for k, v in STUDIO.items()}
 
 
 def compile_loader(symbols):
@@ -79,24 +86,41 @@ def compile_loader(symbols):
     return out
 
 
-def pinky_values():
-    import pinky_stage, hamm_stage
-    slots = pinky_stage.build()[1]
+def stage_values(module, end_room):
+    import hamm_stage
+    slots = module.build()[1]
     if list(slots) != list(hamm_stage.build()[1]):
-        raise ValueError('Pinky slot addresses differ from Hamm table 800396DC')
+        raise ValueError(f'{module.__name__} slot addresses differ from Hamm table 800396DC')
     data = b''.join(struct.pack('<I', v) for v in slots.values())
-    assert VALUES + len(data) <= LIST
+    assert len(data) <= end_room
     return data
+
+
+def pinky_values():
+    import pinky_stage
+    return stage_values(pinky_stage, VALUES_END - VALUES)
+
+
+def gaso_values():
+    import gaso_stage
+    return stage_values(gaso_stage, GASO_VALUES_END - GASO_VALUES)
 
 
 def install(exe):
     """Write the loader, its data and the call-site patch into the relinked executable image."""
     off = lambda a: 0x800 + a - 0x80010000
     import native_tables as N
+    name, lo, hi = VACATED
+    vacated = next(t for t in N.TABLES if t.name == name)
+    if vacated.home is not None or (vacated.old, vacated.old + vacated.size) != (lo, hi):
+        raise ValueError(f'{name} slot is no longer a vacated table slot')
     for t in N.TABLES:
-        if t.new is not None and t.new < LOAD_END and LOAD < t.new + t.new_size:
-            raise ValueError(f'added-stage loader overlaps {t.name}')
-    if any(exe[off(VALUES):off(LIST_END)]):
+        for a, b, what in ((LOAD, LOAD_END, 'loader'), (LIST, GASO_VALUES_END, 'list and Gas-O values')):
+            if t.new is not None and t.new < b and a < t.new + t.new_size:
+                raise ValueError(f'added-stage {what} overlaps {t.name}')
+    if any(a < GASO_VALUES_END and LIST < a + len(d) for a, d in N.STRINGS.items()):
+        raise ValueError('a native_tables string overlaps the added-stage list')
+    if any(exe[off(VALUES):off(0x80029740)]):
         raise ValueError('dead padding 800296E0..80029740 is not zero')
     old = struct.unpack_from('<I', exe, off(WRAPPER_CALL))[0]
     if old != 0x0C000000 | (OLD_LOADER >> 2) & 0x3FFFFFF:
@@ -105,7 +129,9 @@ def install(exe):
     exe[off(LOAD):off(LOAD) + len(code['.load'])] = code['.load']
     values = pinky_values()
     exe[off(VALUES):off(VALUES) + len(values)] = values
-    exe[off(LIST):off(LIST) + len(code['.list'])] = code['.list']
+    exe[off(LIST):off(LIST_END)] = code['.list'] + bytes(LIST_END - LIST - len(code['.list']))
+    values = gaso_values()
+    exe[off(GASO_VALUES):off(GASO_VALUES) + len(values)] = values
     struct.pack_into('<I', exe, off(WRAPPER_CALL), 0x0C000000 | (LOAD >> 2) & 0x3FFFFFF)
 
 

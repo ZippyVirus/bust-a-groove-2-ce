@@ -19,7 +19,7 @@ X, W, H = 36, 35, 21                     # beside the hamburger (x 0..34) in the
 RECT = (X, 232, W, H)                    # V 232 wraps to sheet row 176 (virtual origin 200)
 
 
-def pixels():
+def pixels(cell=CELL):
     import sys
     sys.path.insert(0, str(ROOT/'tools'))
     from c_assets import compile_source
@@ -30,7 +30,7 @@ def pixels():
     opaque = [i for i, v in enumerate(pal) if v]
     src = Image.open(ROOT/'tools/select_assets/character_icons.png').convert('RGBA')
     src = src.crop((0, 0, 178, 196)).resize((176, 196), Image.Resampling.NEAREST)
-    u, v, w, h = CELL
+    u, v, w, h = cell
     im = src.crop((u, v, u + w, v + h)).resize((W, H), Image.Resampling.LANCZOS)
     out = []
     for r, g, b, a in im.getdata():

@@ -36,10 +36,11 @@ def validate(candidate):
     registered=json.loads((ROOT/'tools/bag1_ports.json').read_text())['ports']
     costumes=[]
     for port in registered:
-        costumes+=port['costumes'];stage=children(game[port['stage_row']])
+        # costume ports (Heat id 0) list their costumes; native-id ports give char_id instead
+        costumes+=port.get('costumes',[]);stage=children(game[port['stage_row']])
         if len(clip_list(stage[-1]))!=28 or clip_list(stage[-1])[22:]!=native[22:]:
             raise ValueError(port['name']+': native event/result camera slots missing')
-        start,length,_=struct.unpack_from('<3H',stage[0],12)
+        start,length,_=struct.unpack_from('<3H',stage[0],12+port.get('chart_offset',0))
         cutoff=struct.unpack_from('<H',exe,0x80048CB0+port['xa_track']*2-0x80010000)[0]
         if cutoff*60<=start+length:
             raise ValueError(port['name']+': XA stops before chart completion')
@@ -47,7 +48,7 @@ def validate(candidate):
         raise ValueError('Invalid/overlapping registered port costumes')
     # These integration checks cover shared framing/Ready-Go, native announcers,
     # result cameras, matrix/hype relocation, supplied art and campaign map ABI.
-    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_hamm_port','test_ported_presentation','test_stage_actor_scale','test_stage_camera_policy','test_burger_select','test_visual_identity','test_bag1_animation_policy','test_port_identity','test_pinky_stage','test_ported_stage_guards'])
+    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_hamm_port','test_ported_presentation','test_stage_actor_scale','test_stage_camera_policy','test_burger_select','test_visual_identity','test_bag1_animation_policy','test_port_identity','test_pinky_stage','test_ported_stage_guards','test_gaso_port','test_gaso_stage'])
     result=unittest.TextTestRunner(verbosity=1).run(suite)
     if not result.wasSuccessful():raise ValueError('BAG1 candidate compatibility tests failed')
     return {'ports':[p['name'] for p in registered],'tests':result.testsRun,

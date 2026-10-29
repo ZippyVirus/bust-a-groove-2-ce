@@ -662,7 +662,7 @@ def load(src):
         out.append((c['name'], int(c['base'], 16), bytes(body)))
     import native_tables
     for name, base, key, child in native_tables.CODE_ROWS:     # native ids' rows, outside Studio
-        loc = dict(kind='overlay', path=[native_tables.PINKY_ROWS[key], child])
+        loc = dict(kind='overlay', path=[native_tables.row_of(key), child])
         try:
             off, size = g.span(files['BUST2.BIN'], loc)
         except ValueError:

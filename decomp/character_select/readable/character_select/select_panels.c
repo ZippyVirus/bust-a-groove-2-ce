@@ -193,9 +193,12 @@ int PlayerPanel_DrawDecided(SelectCursor *c)
 int NameLabel_Draw(int side, int object, int dx, int dy, int scale, u8 shade)
 {
     SelectNameLabel *lab = &Select_NameLabels[object];      /* CE thunk 800A24F0 */
-    /* Burger Dog (22) and Pinky (20, decomp/pinky/select/pinky_select.c) have dedicated sheets. */
+    /* Burger Dog (22), Pinky (20, decomp/pinky/select/pinky_select.c) and Gas-O (21,
+     * decomp/gaso/select/gaso_select.c) have dedicated sheets; Pinky's and Gas-O's are 0x40
+     * apart (computed: a three-way choice becomes a CSWTCH table this link has no room for). */
     TimSprite *sheet = object == 22 ? (TimSprite *)0x800A2DC0 :
-                       object == 20 ? (TimSprite *)0x800A2E00 : &LabelSheets[lab->sheet];
+                       (unsigned)(object - 20) < 2 ? (TimSprite *)(0x800A2E00 + (object - 20) * 0x40)
+                                                  : &LabelSheets[lab->sheet];
     int x = side * 268 + 122 - (lab->w >> 1);
     int y = 199 - (lab->h >> 1);
     /* Hamm's 48 visible rows match Hiro's 34 visible rows. */

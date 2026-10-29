@@ -12,6 +12,9 @@ CODE,TABLE,BRIDGE=0x80048560,0x80048410,0x8002D9DC
 # C code, read as TABLE + 118*4 (campaign_icons.c PINKY_RECORD). Her diamond sits beside the
 # hamburger in the extended sheet rows (decomp/pinky/assets/campaign_icon.c).
 PINKY_RECORD,PINKY_INDEX,CODE_END=0x800485E8,118,0x800485EC
+# Gas-O's record (campaign value 22) is the word before Pinky's, 800485E4 = TABLE + 117*4, which the
+# compacted CE_CampaignMapIcon left free (2026-10-29); his G sits beside her diamond.
+GASO_RECORD,GASO_INDEX=0x800485E4,117
 # The map's route-node read (blink) follows the icon bridge call. Its lui in the call's delay
 # slot made tools/relayout.py treat v0 as the call's result, so the read kept the pre-relink
 # g_RouteNode (blink on the wrong node, 2026-10-29): the lui now follows the call.
@@ -23,7 +26,8 @@ def compiled():
  assert symbols['CE_CampaignMapIcon']==CODE and len(code)<=140 and len(bridge)<=44
  assets=compile_source(ROOT/'decomp/hamm/assets/campaign_icon.c')
  assets.update(compile_source(ROOT/'decomp/pinky/assets/campaign_icon.c'))
- assert TABLE+PINKY_INDEX*4==PINKY_RECORD and CODE+len(code)<=PINKY_RECORD
+ assets.update(compile_source(ROOT/'decomp/gaso/assets/campaign_icon.c'))
+ assert TABLE+PINKY_INDEX*4==PINKY_RECORD and TABLE+GASO_INDEX*4==GASO_RECORD and CODE+len(code)<=GASO_RECORD
  original=(ROOT/'extracted/USA/SLUS_011.59').read_bytes()
  table=original[0x800+0x469fc:0x800+0x469fc+76]+assets['campaign_hamm_rect']
  return code,bridge+bytes(44-len(bridge)),table,symbols,assets
@@ -38,11 +42,12 @@ def make():
   if current!=data:
    assert current==old,f'Independent campaign icon edit at {address:08X}'
    p.put(name,address,data,why,code)
- for address,data,key in ((CODE,code+bytes(PINKY_RECORD-CODE-len(code)),'code'),(TABLE,table,'table')):
+ for address,data,key in ((CODE,code+bytes(GASO_RECORD-CODE-len(code)),'code'),(TABLE,table,'table')):
   old=(bytes.fromhex(prior[key]) if prior else original[0x800+address-0x80010000:])[:len(data)]
   put(address,data,old,'Compiled C campaign map '+key,key!='table')
  put(BRIDGE,bridge,bytes.fromhex(prior['bridge']) if prior else old_bridge,'Native map register bridge')
  put(PINKY_RECORD,assets['campaign_pinky_rect'],bytes(4),'Pinky map record (index 118)',False)
+ put(GASO_RECORD,assets['campaign_gaso_rect'],bytes(4),'Gas-O map record (index 117)',False)
  put(BLINK_SITE,BLINK_NEW,BLINK_OLD,'Route-node read after the bridge call (relinkable lui)')
  for address,old,target in ((0x80034704,0x3c028005,TABLE),(0x80034868,0x3c028005,TABLE+3),(0x800349f4,0x3c028005,TABLE),(0x80034bb0,0x3c028005,TABLE+3)):
   lo=struct.unpack('<I',p.get(name,address+4,4))[0]
@@ -55,7 +60,7 @@ def make():
  put(0x80032384,struct.pack('<I',hook),struct.pack('<I',old_hook),'Shared sheet upload and virtual UV origin')
  WORK.mkdir(parents=True,exist_ok=True)
  (WORK/'plan.json').write_text(json.dumps(p.changes,indent=2))
- (WORK/'next.json').write_text(json.dumps(dict(code=(code+bytes(PINKY_RECORD-CODE-len(code))).hex(),bridge=bridge.hex(),table=table.hex(),symbols=symbols),indent=2))
+ (WORK/'next.json').write_text(json.dumps(dict(code=(code+bytes(GASO_RECORD-CODE-len(code))).hex(),bridge=bridge.hex(),table=table.hex(),symbols=symbols),indent=2))
  return p
 
 def install_assets(archive,exe):
@@ -66,14 +71,15 @@ def install_assets(archive,exe):
  if current!=bridge or exe[at(CODE):at(CODE)+len(code)]!=code or exe[at(TABLE):at(TABLE)+80]!=table:
   raise ValueError('Campaign icon C differs from Studio import; sync campaign_icons.py first')
  canonical=child(child(archive,93),0);prefix=bytearray(assets['campaign_hamm_prefix'])
- if exe[at(PINKY_RECORD):at(PINKY_RECORD)+4]!=assets['campaign_pinky_rect']:
-  raise ValueError('Pinky campaign map record differs from Studio import; sync campaign_icons.py first')
- px,py,pw,ph=assets['campaign_pinky_rect'];py=((200+py)&255)-176   # virtual V origin 200: V 232 -> sheet row 176 = prefix row 0
- for y in range(ph):
-  for x in range(pw):
-   v=assets['campaign_pinky_pixels'][y*pw+x];o=(py+y)*128+(px+x)//2;shift=((px+x)&1)*4
-   assert not prefix[o]>>shift&15,'Pinky icon overlaps the extended sheet'
-   prefix[o]|=v<<shift
+ for who,record in (('pinky',PINKY_RECORD),('gaso',GASO_RECORD)):
+  if exe[at(record):at(record)+4]!=assets[f'campaign_{who}_rect']:
+   raise ValueError(f'{who} campaign map record differs from Studio import; sync campaign_icons.py first')
+  px,py,pw,ph=assets[f'campaign_{who}_rect'];py=((200+py)&255)-176   # virtual V origin 200: V 232 -> sheet row 176 = prefix row 0
+  for y in range(ph):
+   for x in range(pw):
+    v=assets[f'campaign_{who}_pixels'][y*pw+x];o=(py+y)*128+(px+x)//2;shift=((px+x)&1)*4
+    assert not prefix[o]>>shift&15,f'{who} icon overlaps the extended sheet'
+    prefix[o]|=v<<shift
  prefix=bytes(prefix)
  assert len(prefix)==3072 and canonical[20:116]==assets['campaign_common_clut']
  def extended(tim):
@@ -101,11 +107,13 @@ def install_assets(archive,exe):
  out+=bytes((-len(out))%2048)
  sources=('decomp/main_executable/readable/campaign_icons.c',
           'decomp/main_executable/readable/campaign_icon_bridge.c',
-          'decomp/hamm/assets/campaign_icon.c','decomp/pinky/assets/campaign_icon.c','tools/campaign_icons.py')
+          'decomp/hamm/assets/campaign_icon.c','decomp/pinky/assets/campaign_icon.c',
+          'decomp/gaso/assets/campaign_icon.c','tools/campaign_icons.py')
  return bytes(out),dict(rows=changed,sha256=hashlib.sha256(prefix).hexdigest(),
      source_sha256={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in sources},
      code_sha256=hashlib.sha256(code+bridge+table).hexdigest(),
-     sprite=[0,232,35,21],pinky_sprite=list(assets['campaign_pinky_rect']),virtual_origin=200,upload=[960,176,64,80])
+     sprite=[0,232,35,21],pinky_sprite=list(assets['campaign_pinky_rect']),
+     gaso_sprite=list(assets['campaign_gaso_rect']),virtual_origin=200,upload=[960,176,64,80])
 
 if __name__=='__main__':
  p=make()

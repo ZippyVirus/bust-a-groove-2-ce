@@ -24,9 +24,12 @@ class BurgerSelect(unittest.TestCase):
         self.assertIn('addiu $t1, $zero, 0x1f',setup)
         self.assertIn('lui $a0, 0x800c',setup)
         self.assertIn('addiu $a0, $a0, -0x6234',setup)
-        # Burger Dog's setup continues into Pinky's (decomp/pinky/select/pinky_select.c at
-        # 800A8A68), which ends in Hamm's setup at 800A8100: the chain still reaches Hamm.
-        self.assertIn('j 0x800a8a68',setup)
+        # Burger Dog's setup continues into Gas-O's (decomp/gaso/select/gaso_select.c at 800A8260),
+        # then Pinky's (decomp/pinky/select/pinky_select.c at 800A8A68), which ends in Hamm's setup
+        # at 800A8100: the chain still reaches Hamm.
+        self.assertIn('j 0x800a8260',setup)
+        gaso=[f'{i.mnemonic} {i.op_str}' for i in md.disasm(game[43][0x260:0x2F8],0x800A8260)]
+        self.assertIn('j 0x800a8a68',gaso)
         pinky=[f'{i.mnemonic} {i.op_str}' for i in md.disasm(game[43][0xA68:0xB00],0x800A8A68)]
         self.assertIn('j 0x800a8100',pinky)
         template=children(game[40])[1]

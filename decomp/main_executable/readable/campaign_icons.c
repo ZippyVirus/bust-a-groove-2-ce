@@ -1,15 +1,17 @@
 /* Shared campaign map identity. Route values are distinct from gameplay ids.
  * The native code reads record table 80048410 + index*4; its 20 records end
- * where live code begins, so Pinky's record (campaign value 21, native id 21)
- * is the last free word after this code, 800485E8 = table + 118*4
- * (tools/campaign_icons.py PINKY_RECORD). */
-#define PINKY_RECORD 118
+ * where live code begins, so the added records are the last free words after
+ * this code: Gas-O's (campaign value 22, native id 22) 800485E4 = table + 117*4
+ * and Pinky's (21) 800485E8 = table + 118*4 (tools/campaign_icons.py).
+ * Values 19..22 -> records 13 (Frida), 19 (Hamm), 118 (Pinky), 117 (Gas-O),
+ * one byte each of ADDED_RECORDS (a table lookup would need data the link
+ * places after the code). */
+#define ADDED_RECORDS 0x7576130Du
 int CE_CampaignMapIcon(int rival,int visible)
 {
+    unsigned added=rival-19;
     if(!visible)return 12;
-    if(rival==19)return 13;
-    if(rival==20)return 19;
-    if(rival==21)return PINKY_RECORD;
+    if(added<4)return ADDED_RECORDS>>(added*8)&0xFF;
     return (unsigned)rival<12?rival:12;
 }
 extern int NativeLoad(void *,void *,int);

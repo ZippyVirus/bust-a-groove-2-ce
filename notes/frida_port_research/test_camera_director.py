@@ -34,6 +34,9 @@ class CPU:
     if fn==0:wr=(rd,y<<sh)
     elif fn==2:wr=(rd,y>>sh)
     elif fn==3:wr=(rd,signed(y)>>sh)
+    elif fn==4:wr=(rd,y<<(x&31))                 # sllv / srlv / srav (shift by rs)
+    elif fn==6:wr=(rd,y>>(x&31))
+    elif fn==7:wr=(rd,signed(y)>>(x&31))
     elif fn==8:jump=x
     elif fn in (0x20,0x21):wr=(rd,x+y)
     elif fn in (0x22,0x23):wr=(rd,x-y)

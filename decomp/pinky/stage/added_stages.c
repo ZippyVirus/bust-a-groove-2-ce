@@ -17,13 +17,15 @@
  *
  * The slot addresses are the same for every added stage (the host stage-0 table entries), so
  * Hamm's original (address, value) table at 800396DC supplies them; Pinky's values live in the
- * dead padding 800296E0 (skipped by `b 80029740`), with g_AddedStageActive after them.
+ * dead padding 800296E0 (skipped by `b 80029740`). The list and Gas-O's values (2026-10-29) live in
+ * the vacated CharDanceBytes slot after the campaign route backup (8004F460..8004F4C8).
  */
 #include "added_stages.h"
 
 const AddedStage added[] __attribute__((section(".rodata.added"))) = {
-    {0x8E, 0x80, 49, 27, &HammSlots[0].value, 8},   /* Hamm: ring slot 14, Heat costume 4/5, JP DANCEXA1 ch 3 */
-    {0x8F, 0x15, 150, 26, PinkyValues, 4},          /* Pinky: ring slot 15, native id 21, JP DANCEXA1 ch 6 */
+    {0x8E, 0x80, 49, 27, &HammSlots[0].value, 8},   /* Hamm: stage 14, Heat costume 4/5, JP DANCEXA1 ch 3 */
+    {0x8F, 0x15, 150, 26, PinkyValues, 4},          /* Pinky: stage 15, native id 21, JP DANCEXA1 ch 6 */
+    {0x90, 0x16, 210, 25, GasoValues, 4},           /* Gas-O: stage 16, native id 22, USA DANCEXA2 ch 1 */
     {0},
 };
 

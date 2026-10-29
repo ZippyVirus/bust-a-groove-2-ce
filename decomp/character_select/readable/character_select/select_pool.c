@@ -157,12 +157,14 @@ __attribute__((noinline)) static void rivals_refill(void)
             pick = rand() & 31;
             if (!(eligible >> pick & 1))
                 continue;
-            if (pick == OBJ_FRIDA)
-                pick = ROUTE_FRIDA;
-            else if (pick == 19 || pick == 22)
-                pick = 20; /* Hamm and Burger Dog share the normal-select identity. */
-            else if (pick == 20)
-                pick = 21; /* Pinky's native id, distinct from select object 20. */
+            /* Objects 18..21 are one campaign value higher: Frida 19 (ROUTE_FRIDA), Hamm 20,
+             * Pinky 21 and Gas-O 22 (their native ids). Burger Dog (22) shares Hamm's identity.
+             * Arithmetic, not an if-chain: GCC turns that chain into a lookup table (CSWTCH)
+             * that the relocated function's link has no room for. */
+            if (pick == 22)
+                pick = 20;
+            else if ((unsigned)(pick - OBJ_FRIDA) < 4)
+                pick += ROUTE_FRIDA - OBJ_FRIDA;
             for (k = 0; k < 17; k++)
                 if ((shared >> k & 1) && row[k] == pick)
                     break;
