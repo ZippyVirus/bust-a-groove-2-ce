@@ -1,0 +1,258 @@
+[
+  {
+    "label": "just",
+    "offset": 2,
+    "bin_sha256": "26838ee5be387832c11b354c9f32d2d43e38a18894484f67511a3bff195da978",
+    "game_type": 1,
+    "character": 0,
+    "side": 0,
+    "cid": 63,
+    "sequence": [
+      8192,
+      8192,
+      64
+    ],
+    "bar": 48,
+    "target": 1914,
+    "before": {
+      "input_x": 184,
+      "input_age": 0,
+      "input_kind": 1,
+      "award_x": 0,
+      "award_age": 48,
+      "award_kind": 0,
+      "judged_time": 0,
+      "human": 1,
+      "result": 0,
+      "perfect": 0,
+      "score": 0,
+      "clock": 1917
+    },
+    "after": {
+      "input_x": 184,
+      "input_age": 24,
+      "input_kind": 0,
+      "award_x": 184,
+      "award_age": 48,
+      "award_kind": 3,
+      "judged_time": 96,
+      "human": 1,
+      "result": 1,
+      "perfect": 1,
+      "score": 660,
+      "clock": 1981
+    }
+  },
+  {
+    "label": "just_again",
+    "offset": 2,
+    "bin_sha256": "26838ee5be387832c11b354c9f32d2d43e38a18894484f67511a3bff195da978",
+    "game_type": 1,
+    "character": 0,
+    "side": 0,
+    "cid": 63,
+    "sequence": [
+      8192,
+      8192,
+      64
+    ],
+    "bar": 64,
+    "target": 2418,
+    "before": {
+      "input_x": 184,
+      "input_age": 0,
+      "input_kind": 1,
+      "award_x": 184,
+      "award_age": 48,
+      "award_kind": 0,
+      "judged_time": 96,
+      "human": 1,
+      "result": 0,
+      "perfect": 0,
+      "score": 660,
+      "clock": 2421
+    },
+    "after": {
+      "input_x": 184,
+      "input_age": 24,
+      "input_kind": 0,
+      "award_x": 184,
+      "award_age": 48,
+      "award_kind": 3,
+      "judged_time": 95,
+      "human": 1,
+      "result": 1,
+      "perfect": 1,
+      "score": 1320,
+      "clock": 2485
+    }
+  },
+  {
+    "label": "just_next_arrows",
+    "offset": 2,
+    "bin_sha256": "26838ee5be387832c11b354c9f32d2d43e38a18894484f67511a3bff195da978",
+    "game_type": 1,
+    "character": 0,
+    "side": 0,
+    "cid": 1,
+    "sequence": [
+      32
+    ],
+    "bar": 80,
+    "target": 2923,
+    "before": {
+      "input_x": 184,
+      "input_age": 2,
+      "input_kind": 1,
+      "award_x": 184,
+      "award_age": 48,
+      "award_kind": 0,
+      "judged_time": 95,
+      "human": 1,
+      "result": 0,
+      "perfect": 0,
+      "score": 1320,
+      "clock": 2926
+    },
+    "after": {
+      "input_x": 184,
+      "input_age": 24,
+      "input_kind": 0,
+      "award_x": 184,
+      "award_age": 48,
+      "award_kind": 3,
+      "judged_time": 96,
+      "human": 1,
+      "result": 1,
+      "perfect": 1,
+      "score": 1650,
+      "clock": 2998
+    }
+  },
+  {
+    "label": "early",
+    "offset": -9,
+    "bin_sha256": "26838ee5be387832c11b354c9f32d2d43e38a18894484f67511a3bff195da978",
+    "game_type": 1,
+    "character": 0,
+    "side": 0,
+    "cid": 1,
+    "sequence": [
+      32
+    ],
+    "bar": 88,
+    "target": 3175,
+    "before": {
+      "input_x": 162,
+      "input_age": 0,
+      "input_kind": 1,
+      "award_x": 184,
+      "award_age": 48,
+      "award_kind": 0,
+      "judged_time": 96,
+      "human": 1,
+      "result": 0,
+      "perfect": 0,
+      "score": 1650,
+      "clock": 3167
+    },
+    "after": {
+      "input_x": 162,
+      "input_age": 24,
+      "input_kind": 1,
+      "award_x": 184,
+      "award_age": 48,
+      "award_kind": 0,
+      "judged_time": 96,
+      "human": 1,
+      "result": 0,
+      "perfect": 0,
+      "score": 1650,
+      "clock": 3242
+    }
+  },
+  {
+    "label": "invalid",
+    "offset": 2,
+    "bin_sha256": "26838ee5be387832c11b354c9f32d2d43e38a18894484f67511a3bff195da978",
+    "game_type": 1,
+    "character": 0,
+    "side": 0,
+    "cid": 1,
+    "sequence": [
+      32
+    ],
+    "bar": 96,
+    "target": 3428,
+    "before": {
+      "input_x": 162,
+      "input_age": 24,
+      "input_kind": 1,
+      "award_x": 184,
+      "award_age": 48,
+      "award_kind": 0,
+      "judged_time": 96,
+      "human": 1,
+      "result": 0,
+      "perfect": 0,
+      "score": 1650,
+      "clock": 3431
+    },
+    "after": {
+      "input_x": 162,
+      "input_age": 24,
+      "input_kind": 1,
+      "award_x": 184,
+      "award_age": 48,
+      "award_kind": 0,
+      "judged_time": 96,
+      "human": 1,
+      "result": 0,
+      "perfect": 0,
+      "score": 1650,
+      "clock": 3495
+    }
+  },
+  {
+    "label": "miss",
+    "offset": null,
+    "bin_sha256": "26838ee5be387832c11b354c9f32d2d43e38a18894484f67511a3bff195da978",
+    "game_type": 1,
+    "character": 0,
+    "side": 0,
+    "cid": 1,
+    "sequence": [
+      32
+    ],
+    "bar": 104,
+    "target": 3680,
+    "before": {
+      "input_x": 162,
+      "input_age": 24,
+      "input_kind": 1,
+      "award_x": 184,
+      "award_age": 48,
+      "award_kind": 0,
+      "judged_time": 96,
+      "human": 1,
+      "result": 0,
+      "perfect": 0,
+      "score": 1650,
+      "clock": 3587
+    },
+    "after": {
+      "input_x": 162,
+      "input_age": 24,
+      "input_kind": 1,
+      "award_x": 184,
+      "award_age": 48,
+      "award_kind": 0,
+      "judged_time": 96,
+      "human": 1,
+      "result": 0,
+      "perfect": 0,
+      "score": 1650,
+      "clock": 3747
+    }
+  }
+]
