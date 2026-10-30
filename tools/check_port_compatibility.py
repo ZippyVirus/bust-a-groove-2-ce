@@ -27,7 +27,7 @@ def check_relink(candidate):
 
 def bag1_victim(bag1_id):
     """BAG1's victim reaction for an attacker: Gas-O (9) has his own branch (80022564: state
-    0x7B, the trapped standing pose, and no effect call); the others read table 80054E78."""
+    0x7B, his choking pose clip 70, and no effect call); the others read table 80054E78."""
     from frida_stage_ovl import bag1_exe
     e=bag1_exe()
     word=lambda a:struct.unpack_from('<I',e,a-0x80010000)[0]
@@ -37,10 +37,23 @@ def bag1_victim(bag1_id):
         return [0x7B,None]
     return list(e[0x80054E78-0x80010000+bag1_id*2:][:2])
 
+def state_clip(state,bag1,exe=None):
+    """Clip a victim state of 100..199 plays: BAG1 8005589C / BAG2 80052BF8 + state - 100 (BAG1
+    80030194.., BAG2 80028090; BAG2's 0x6A and 0xA0..0xA4 take other paths). exe: the built
+    BAG2 executable (with its 0x800 header)."""
+    if not 100<=state<200 or (not bag1 and (state==0x6A or 0xA0<=state<0xA5)):
+        raise ValueError(f'state {state:#x}: no plain state-table clip')
+    if bag1:
+        from frida_stage_ovl import bag1_exe
+        return bag1_exe()[0x8005589C-0x80010000+state-100]
+    return exe[0x800+0x80052BF8-0x80010000+state-100]
+
 def check_attacks(registered,linked):
     """Every port's attack effect is implemented and its victim reaction is the declared one:
     the BAG1 source still says what bag1_ports.json records, and the built HitReactionClip row
-    of the port's id (relinked table) holds the BAG2 reaction chosen for it."""
+    of the port's id (relinked table) holds the BAG2 reaction chosen for it. Where declared, the
+    clip each game's victim state plays is checked too (Gas-O: BAG1 0x7B plays clip 70; BAG2's
+    state must reach the slot his overlay lends BAG1's pose to, gaso_attack.c POSE_CLIP)."""
     import native_tables as nt
     nt.layout();t=next(t for t in nt.TABLES if t.name=='HitReactionClip')
     for port in registered:
@@ -52,6 +65,13 @@ def check_attacks(registered,linked):
         o=t.new-0x80010000+0x800+port.get('char_id',0)*2
         if list(linked[o:o+2])!=a['victim']:
             raise ValueError(port['name']+f': victim reaction {list(linked[o:o+2])} != declared {a["victim"]}')
+        if ('bag1_victim_clip' in a)!=('victim_clip' in a):
+            raise ValueError(port['name']+': declare both bag1_victim_clip and victim_clip, or neither')
+        if 'victim_clip' in a:
+            if state_clip(a['bag1_victim'][0],True)!=a['bag1_victim_clip']:
+                raise ValueError(port['name']+': BAG1 victim clip differs from bag1_ports.json')
+            if state_clip(a['victim'][0],False,linked)!=a['victim_clip']:
+                raise ValueError(port['name']+f': built victim state does not play clip slot {a["victim_clip"]}')
 
 def validate(candidate):
     check_relink(candidate)

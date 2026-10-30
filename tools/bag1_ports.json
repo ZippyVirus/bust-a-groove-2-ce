@@ -52,17 +52,19 @@
       "chart_offset": 64,
       "bag1_id": 9,
       "attack": {
-        "effect": "gas jar, gas, smoke and cough; victim held in the still stance (decomp/gaso/overlay/gaso_attack.c)",
+        "effect": "gas jar, gas, smoke and cough; the victim chokes in BAG1's pose clip 70, lent to its clip slot 70 (decomp/gaso/overlay/gaso_attack.c pose_lend)",
         "bag1_victim": [
           123,
           null
         ],
+        "bag1_victim_clip": 70,
         "victim": [
-          106,
+          108,
           0
-        ]
+        ],
+        "victim_clip": 70
       }
     }
   ],
-  "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports)"
+  "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports); bag1_victim_clip / victim_clip (optional): the clip BAG1's victim state plays (BAG1 state table 8005589C + state - 100) and the clip slot the BAG2 victim state plays (state table 80052BF8 + state - 100), both for states 100..199, checked in both executables"
 }

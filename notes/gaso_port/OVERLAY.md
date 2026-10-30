@@ -9,7 +9,7 @@ Files:
 - `decomp/gaso/overlay/gaso_attack.c` / `.h` - the BAG1 effects (jar, gas burst, victim smoke,
   cough, result state machine, 0x76E body puffs).
 - `tools/gaso_overlay.py` - compile/link per side, dead-range audit, `install(dbi, base)`.
-- `tools/test_gaso_overlay.py` - 23 tests (`python -m unittest test_gaso_overlay` from tools/;
+- `tools/test_gaso_overlay.py` - 24 tests (`python -m unittest test_gaso_overlay` from tools/;
   pytest is not installed in this Python, the class is pytest-compatible).
 - Source listing: `notes/gaso_port/research/gas_overlay.asm` (BAG1 P_GAS_A1 DBI_, body 801DA778).
 
@@ -142,7 +142,62 @@ target 0's jar is drawn (code returns on a null +0x9C); with none no jar at all.
 
 ## 7. Victim hit reaction
 
-**2026-10-29 (user report: the victim dropped to the floor instead of being trapped):** BAG1 gives
+**2026-10-30 (user report: the victim's animation in the jar is not BAG1's). Seen in BAG1, then
+ported.** Evidence and scripts: `notes/gaso_port/runtime/bag1_jar/`.
+- BAG1, cold boot, 2PLAYER GAME, Gas-O (P1, Triangle on the downbeat = attack, command list
+  80056CA0[mode][7] -> action 110) vs Heat (P2 idle): breakpoint at 80022578 (attacker 9 ->
+  state 0x7B), then per-frame log `heat1/log.json` + `heat1/f*.png`. The victim plays **clip 70**
+  (state table 8005589C + 0x7B - 100 = 800558B3), 2 frames, both keys equal: a static **choking
+  pose** - right arm thrown up over the head, left hand at the mouth, knees bent in (f032, f128,
+  f260) - not a still stance. It blends in from the dance (blend 0x400 +0x100 per frame: weight
+  0x500 on the first frame, full after ~12 frames), the request stretches the clip to 7 beats
+  ahead (204 vsyncs here), the state is re-requested once a bar later (i=104 in log.json; the
+  jar was briefly gone at i=96: Likely the attack clip's second 0x10 event re-running the
+  effect), it is held while the knock-down timer (+0xA, counted in bars) is above 0, and on the
+  bar it reaches
+  0 the victim gets clip 0 (blend 0x200 +0x40) on the same frame the jar goes (i=307).
+- Data: clip 70 has the same 19 joint angles in 12 of BAG1's 14 clip sets (Strike's second key
+  and Kitty-N's keys differ in track 5 only); only the root differs (`clip70_all.py`). No BAG2
+  clip is close: Heat's nearest of 101 is 226 angle units (~20 deg) off on average, his stance
+  71 391 units, clip 78 (BAG2 state 0x7B, an idle wait) 592 (`pose_match.py`).
+- BAG2 port: `HitReactionClip[22] = (0x6C, 0)`. State 0x6C plays clip slot 70 (80052C00), a
+  pre-song stance never requested mid-song, default blend 0x400/+0x100 (BAG1 0x7B's). His overlay
+  lends the slot BAG1 Heat's clip 70 (348 bytes, `bag1_pose`) from his attack event (value 1, a
+  bar or more before the hit request) until the effect ends: victim +0x824[70] -> a copy in his
+  bss with the victim's stance (clip 71) root x/z and root y * `pose_hip` (BAG1 y70/y60 of the
+  same character, else the median 3808/4096), +0x828[70] = 2, +0x82C[70] = its event list
+  (80012490's rule). The exe then requests (3 bars), holds and releases it as any hit. The slot
+  goes back on a dodge, a new attack, or the frame the victim plays any other clip after the pose
+  (`pose_watch`, which also covers a song ending mid-trap); init forgets the loan (tables rebuilt).
+  BAG2's clip decoder caches by clip pointer (8002B7C4..8002B994), so a swapped pointer is simply
+  decoded afresh; blends start from the pose snapshot +0x3EC.
+- Jar timing: BAG2's victim gets up a bar after recover_bars reaches 0 (the old port's jar left a
+  bar before the victim did). The jar now stays while the victim plays the pose and goes on the
+  frame it leaves it, as in BAG1; without a lent pose it keeps the recover_bars rule.
+- Prototype on the ff36e10 candidate by RAM writes (`bag2_lend_proto.py`, `proto1/`): Comet in the
+  jar takes BAG1's choking pose (proto1_130.png), blend 0x500 -> 0x1000 over 22 frames, hips 906
+  -> 862, slot 70 played for exactly 3 bars (i=73..381), then dancing resumed.
+- The compiled C itself, injected into the ff36e10 candidate (private copy) at the DBI loader's
+  return before any of his code ran (`bag2_inject_test.py`, `inj1/`; HitReactionClip byte set to
+  0x6C by RAM): Gas-O P1 (DEBUG CPU 80) vs Comet, his first jar landed. Slot 70 lent on his attack
+  event (i=1: +0x824[70] -> G.pose, frames 2; pose root -18/1675/1), hit at i=71 (clip 70, blend
+  0x500 -> 0x1000 by i=93, hips 841 -> 862), held 3 bars; at i=379 Comet requested clip 6 (her
+  dance, blend 0x240) and one frame later (i=381) the jar went (G.active 0), slot 70 was back to
+  her own clip (801939AC, 33 frames), seen 2. Screens inj1_130/200 (choking in the jar), 379, 400
+  (dancing, no jar). Injecting into an overlay already running crashed (bus error at 8001F0C8 via
+  PropMatrices): DuckStation kept its translation of the old `j gas_frame` wrapper, which landed
+  mid-jar_draw; MCP memory writes do not invalidate translated code. Not a property of the C.
+- Limits: one copy of the pose (a pair's second object uses the first one's root; two copies
+  would reach P2 +0x3EA7, the bytes the exe reads for Capoeira); Strike/Kitty-N get the shared
+  track 5; Frida/Hamm as Heat costumes take Heat's hip ratio; when Gas-O himself is hit by a
+  countered jar he plays his own slot 70 (BAG1's stance clip 60 by the ROLE map), not the pose.
+- Gate: bag1_ports.json `attack` (`victim` [108, 0], `bag1_victim_clip` 70, `victim_clip` 70,
+  checked in both executables by check_port_compatibility.check_attacks), test_gaso_port
+  `test_victim_chokes_in_bag1_pose`, test_gaso_overlay `test_victim_pose_is_bag1_clip_70` (pose
+  bytes = BAG1 Heat clip 70, pose_hip = BAG1 ratios).
+
+**2026-10-29 (superseded 2026-10-30; user report: the victim dropped to the floor instead of being
+trapped):** BAG1 gives
 attacker 9 its own victim state 0x7B (exe 80022564; clip 70, a 2-frame static standing pose shared
 by all BAG1 dancers; effect call skipped), held while the knock-down timer +0xA is above 0; the
 overlay keeps the jar on the same test (801DB3C8 `bgtz`). BAG2 now: `HitReactionClip[22] = (0x6A,
@@ -179,8 +234,8 @@ shows a better BAG1-like reaction.
 - Gas burst texture/CLUT row 15 and smoke CLUT row 14 from his TIM; HUD smoke frames for 0x76E.
 - Draw order (gas OT bias), frame composition (victim +0x14C4) on a scrolling stage and BAG1
   stages; pause during the effect (draw only); replay (init resets); two attacks in a row.
-- Result timing: dodge clears at once; hit keeps the jar until recover_bars < 2; sounds
-  0x2406/0x240A; cough loop stops with the effect.
+- Result timing: dodge clears at once; hit keeps the jar while the victim plays the lent pose
+  (section 7); sounds 0x2406/0x240A; cough loop stops with the effect.
 - Hand codes 0x76C/0x76D (head/hand swaps animate: root-3 tracks 11/13), 0x76E jets.
 - Feet +0x80C/+0x80D = 7/5 (exe 80028370 compares their heights).
 - Movement/anchor log through the attack (AGENTS.md), and no Bi-O behaviour (head throw, head
