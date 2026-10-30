@@ -12,84 +12,91 @@
       "functions": [
         {
           "entry": "800946E0",
-          "name": "CE_Timing_Marker",
+          "name": "CE_C_Hud_DrawScore",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "8009497C",
-          "name": "CE_TimingNext",
+          "entry": "80094984",
+          "name": "CE_TimingRead",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "80094A5C",
-          "name": "CE_Timing_Rect",
-          "confidence": "Confirmed",
-          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
-          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
-        },
-        {
-          "entry": "80094AB4",
-          "name": "CE_Timing_Feedback_enabled",
-          "confidence": "Confirmed",
-          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
-          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
-        },
-        {
-          "entry": "80094AF4",
-          "name": "CE_TimingScale",
+          "entry": "80094AFC",
+          "name": "CE_C_PolyGT4_DrawGradientRectMirrored",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
           "entry": "80094B4C",
-          "name": "CE_C_Hud_DrawCommandRow",
+          "name": "CE_Timing_Command_frame",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "80094E48",
-          "name": "CE_Timing_Gradient",
+          "entry": "80094FD4",
+          "name": "CE_TimingCpu",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "800958FC",
-          "name": "CE_C_Hud_DrawCommandFrame",
-          "confidence": "Confirmed",
-          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
-          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
-        },
-        {
-          "entry": "80095B14",
-          "name": "CE_C_Hud_ScoreColorForScore",
-          "confidence": "Confirmed",
-          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
-          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
-        },
-        {
-          "entry": "80095D20",
+          "entry": "80095528",
           "name": "CE_C_TimingGauge_Draw",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "80095EFC",
-          "name": "CE_C_Hud_AddResetDrawMode",
+          "entry": "8009570C",
+          "name": "CE_Timing_Score_panel",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "80095F58",
-          "name": "CE_TimingCpu",
+          "entry": "80095870",
+          "name": "CE_Timing_Tick",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "800958EC",
+          "name": "CE_C_Hud_DrawCommandFrame",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "800958FC",
+          "name": "CE_Timing_Marker",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80095B98",
+          "name": "CE_C_Hud_ScoreColorForScore",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80095DA4",
+          "name": "CE_Timing_Gradient",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80095E4C",
+          "name": "CE_Timing_Rect",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
@@ -102,22 +109,43 @@
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "800981DC",
-          "name": "CE_C_Hud_DrawScore",
+          "entry": "80098180",
+          "name": "CE_C_PolyGT4_DrawGradientRect",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "80098480",
-          "name": "CE_TimingRead",
+          "entry": "800981DC",
+          "name": "CE_C_Hud_DrawCommandRow",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "800984F0",
+          "name": "CE_TimingNext",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "800985D0",
+          "name": "CE_Timing_Feedback_enabled",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
           "entry": "80098618",
-          "name": "CE_Timing_Tick",
+          "name": "CE_C_Hud_AddResetDrawMode",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80098674",
+          "name": "CE_TimingScale",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
@@ -127,50 +155,56 @@
       "comments": [],
       "labels": [
         {
-          "at": "80098180",
+          "at": "80095EA4",
           "name": "CE_TimingState",
           "confidence": "Confirmed",
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
         },
         {
-          "at": "80094F00",
+          "at": "80095F3C",
           "name": "CE_TimingMode",
           "confidence": "Confirmed",
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
         },
         {
-          "at": "80094EFC",
+          "at": "800986A4",
           "name": "CE_PracticeTimingMode",
           "confidence": "Confirmed",
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
         },
         {
-          "at": "800985F8",
+          "at": "80095F08",
           "name": "flash_colors",
           "confidence": "Confirmed",
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
         },
         {
-          "at": "800981A8",
+          "at": "80095EEC",
           "name": "rainbow_hues",
           "confidence": "Confirmed",
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
         },
         {
-          "at": "800981C4",
+          "at": "80095F20",
           "name": "button_masks",
           "confidence": "Confirmed",
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
         },
         {
-          "at": "80094B24",
+          "at": "80095ECC",
           "name": "command_icons",
           "confidence": "Confirmed",
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
         },
         {
-          "at": "80094EF0",
+          "at": "80095F30",
           "name": "score_thresholds",
+          "confidence": "Confirmed",
+          "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
+        },
+        {
+          "at": "800981C4",
+          "name": "guidance_scale",
           "confidence": "Confirmed",
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
         }

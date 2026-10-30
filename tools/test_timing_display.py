@@ -184,6 +184,32 @@ class TimingTests(unittest.TestCase):
                     self.assertLessEqual(max(y for x,y in xy)-min(y for x,y in xy),20)
                     self.assertEqual((min(x for x,y in xy)+max(x for x,y in xy))//2,30+side*255+183)
 
+    def test_guidance_yields_to_active_native_just_popup(self):
+        for side in (0,1):
+            for clock in range(160,168):
+                m=self.guidance_row(side,clock,popup=1)
+                packets=self.gpu_packets(m)
+                self.assertFalse(any(p[7]&0xfc==0x2c for p in packets))
+                filled=[p for p in packets if p[7]==0x66 and p[4]==160]
+                self.assertEqual(sum(struct.unpack_from('<h',p,16)[0] for p in filled),168)
+                self.assertEqual(m.get(0x8009EE70+side*6+5,'B'),1)
+
+    def test_guidance_holds_when_paused_and_resets_at_native_next_bar(self):
+        for side in (0,1):
+            m=self.guidance_row(side,179)
+            m.write(0x8005F7E0,struct.pack('<9h',100,120,140,160,180,200,220,240,260))
+            m.put(0x8005FB74,4,'h')
+            for clock,expected in ((180,0),(200,56),(240,168),(259,168)):
+                reference=None
+                for _ in range(3):
+                    m.put(0x8008A354,clock);m.put(0x8005F7C0,5+(clock-180)//20,'h')
+                    m.put(0x80052E10,0x801E0000);m.write(0x801EF000,bytes(16))
+                    m.call(0x800981D4,30+side*255,113,0x801D0000,side)
+                    filled=[p for p in self.gpu_packets(m) if p[7]==0x66 and p[4] in (160,192)]
+                    self.assertEqual(sum(struct.unpack_from('<h',p,16)[0] for p in filled),expected)
+                    if reference is None:reference=m.packets()
+                    else:self.assertEqual(m.packets(),reference)
+
     def test_draw_mode_reset_matches_retail_packet_and_ordering(self):
         for link in (0,0x123456,0x09FFFFFF):
             old,new=self.pair()

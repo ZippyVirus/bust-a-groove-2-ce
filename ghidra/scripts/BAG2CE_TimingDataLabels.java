@@ -43,6 +43,7 @@ public class BAG2CE_TimingDataLabels extends GhidraScript {
                 case "button_masks" -> 16;
                 case "command_icons" -> 32;
                 case "score_thresholds" -> 10;
+                case "guidance_scale" -> 16;
                 default -> 1;
             };
             currentProgram.getListing().clearCodeUnits(at,at.add(size-1),false);

@@ -6,6 +6,9 @@ Implemented 2026-10-29; JUST rendering and native final-input filtering correcte
 `tools/timing_display.py`. The primary editing workspace remains
 `BAG2_ghidra/BAG2CE_Studio.gpr`; its existing Game Flow program owns the bytes.
 
+Command-row rhythm guidance is documented in `COMMAND_BAR_GUIDANCE.md`. It uses
+this same compiled HUD source, independently of the accuracy-display modes below.
+
 ## Display settings
 
 `CE_TimingMode` is the centralized configuration byte: 0 OFF, 1 PARTIAL,
@@ -160,18 +163,19 @@ The compiler reuses complete existing HUD instruction ranges:
 | Retail routine(s) | Existing range |
 | --- | --- |
 | Score colour interpolation | 800946D8..80094B43 |
-| Rolling score drawing | 80094B44..80094F03 |
+| Rolling score drawing | 80094B44..80095003 |
 | Button popup | 800958F4..80095F8F |
 | Command frame and original gauge | 80097DA0..800981D3 |
 | Command row | 800981D4..8009860F |
 | Native draw-mode reset | 80098610..800986A7 |
+| Score-panel gradient constructors | 80095520..800958F3 |
 
-The repetitive colour, digit, icon and packet blocks are compact C loops. Six
+The repetitive colour, digit, icon and packet blocks are compact C loops. Eight
 native entries retain eight-byte trampolines. The original gauge's sole caller
 is the replaced command row, so its C implementation may move within these
 ranges. Whole compiler sections are packed with hard size checks. The total
-range is 6,096 bytes, including six trampolines; current code/data uses 6,020
-bytes plus those 48 trampoline bytes. The added reset routine is verified
+range is 7,332 bytes, including eight trampolines; current code/data uses 7,188
+bytes plus those 64 trampoline bytes. The added reset routine is verified
 packet-for-packet against retail. The overlay size is unchanged.
 
 The importer checks current bytes against the preserved native baseline on
