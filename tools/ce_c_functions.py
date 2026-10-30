@@ -78,7 +78,10 @@ LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCurso
                    **{n: 'SelectState_ExitFade' for n in ('CE_Pool_SelectUpdate', 'rivals_refill',
                                                             'pool_frame')},
                      'pool_load': 'StagePreview_Upload', 'pool_block': 'StagePreview_Upload', 'pool_store': 'IconGrid_Initialize',
-                     'pool_without_clones': 'Profile_Draw', 'rivals_seed': 'Profile_Draw'}
+                     'pool_without_clones': 'Profile_Draw', 'rivals_seed': 'Profile_Draw',
+                     # Equal-chance clone rule (2026-10-30), in the debug select's padding (resident at select).
+                     'pool_pair_members': 'CE_DebugSelect_Update', 'rivals_slots': 'CE_DebugSelect_Update',
+                     'rand_below': 'LineG2_Draw', 'bit_count': 'LineG2_Draw'}
 # Static functions entered through a data pointer: name -> (component, pointer address).
 POINTER_HOOKS = {'CE_Pool_SelectUpdate': ('Main Executable', 0x8004F7AC)}   # state 13 table entry
 HOOK_ADDRESSES = {}

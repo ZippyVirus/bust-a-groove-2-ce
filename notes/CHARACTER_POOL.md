@@ -191,3 +191,56 @@ the first select-screen frame, where the root counters are frame-deterministic, 
 from Vcount, i.e. how long the player spent on title/menus. Runtime (cold boots, RANDOM SELECT on from
 the live card): identical scripted timing gives identical routes (expected); title waits 0 / 1.3 /
 2.7 s gave first rivals Hiro / Strike / Shorty. Reservation SelectState_ExitFade is now full (0x700).
+
+## 2026-10-30: skew report checked (no defect found)
+
+User report: first rivals felt skewed (Capoeira/Chichi, Hiro/Hustle Kong, Hamm often; Kitty-N/Michael Doi
+rarely), only ~4 distinct first rivals, "paths baked into the ROM". Checked on the candidate
+(`random_select_bias_20261030/`):
+- Linked code is right after the relink: refill reads g_RouteIndex 0x80060FF0 and pristine 0x8004F41C; the
+  new-campaign stub (0x8002EDE8) restores the chosen row from the same pristine copy; BIOS rand at
+  BFC02200 is the standard LCG (state A0009010).
+- Seed at the srand call: counter 2 is almost constant (high half 0x0F34/0x0F35); the low half (counter 0 ^
+  Vcount) varies widely with input timing. Over all 65536 low halves the first pick from the user's
+  17-dancer pool is 5.84-5.95% each (fair 5.88%), `seeds.py` + offline LCG model.
+- Runtime: 12 cold boots with different title waits gave 9 distinct first rivals (8.8 expected for a fair
+  17-way draw); 6 back-to-title re-entries in one boot each reseeded and refilled a fresh route. Across all
+  221 randomized nodes no dancer is significantly over-represented (chi-square 18 on 16 dof).
+- Identical input timing (scripted boots, the same save state with the same frame inputs) reproduces the
+  same seed and route by design; the wait-0 boot repeated exactly.
+- 60-boot follow-up (`first_match.py`, `tally.py`, `tally.txt`): every boot picked Heat and went into the
+  first match; the loaded opponent (0x8005FB94) always equalled route node 0, and the offline LCG model
+  predicted all 60 first rivals. 16 of 17 pool members came first (2-6 times each, expected 3.5;
+  chi-square 10.8 on 16 dof); Frida 0 is within chance (some dancer at 0 in 60 boots is ~35% likely).
+- Real but separate effect, later nodes only: with REPEAT RIVALS OFF a fought clone-pair member removes its
+  counterpart for the rest of that path, so the five dancers without a counterpart (Heat, Strike,
+  Tsutomu, Bi-O, Frida) fill 58-65 of 780 later slots while pair members fill 31-48 (expected 46).
+  REPEAT RIVALS ON disables that exclusion. Node 0 is unaffected.
+
+## 2026-10-30: equal chances under the clone rule (built, test build only)
+
+Requested after the skew check above. `rivals_refill` now gives every pool member chance 1/N at every
+node, with or without REPEAT RIVALS:
+- All four paths share seven slots (nodes 0-2, 3|8, 4|9, 5|10|13, 6|11|14). `rivals_slots` picks k of them
+  as "single" slots for members whose counterpart is not in the pool (all members while REPEAT RIVALS
+  is on); k = 7*S/N, rounded up with probability equal to the remainder, so its mean is exact. The other
+  slots take pair members. Picks inside a class stay uniform, so each member gets S/N * 1/S = 1/N.
+  Exact for pools of 14+ members or with no complete pair; a smaller pool with pairs clamps k (a few % off).
+- Fill order is 0 1 2 10 11 3 4 8 9 5 6 13 14, so every node only avoids dancers of one path and a
+  free member of its class always exists: no repeat or counterpart on a path for any pool that allows it
+  (the old order produced conflicts for pair-heavy pools, e.g. 10% of paths with 6 pairs + 2 singles).
+- Burger Dog (object 22) is dropped from the draw when Hamm (19) is pooled: both are route 20.
+- `rand_below` (exact, rejection) replaces modulo. Placement: `pool_pair_members`, `rivals_slots` in
+  CE_DebugSelect_Update padding (764/768), `rand_below`, `bit_count` in LineG2_Draw (364/412);
+  SelectState_ExitFade 1736/1792.
+- Tests: `tools/test_rival_pool.py` (`CE_TEST_BUILD=BAG2_build/random_fair_test`), new
+  `test_clone_rule_gives_every_member_an_equal_chance` runs the linked code with the BIOS LCG (2000
+  campaigns x 2 pools + 1000 with REPEAT ON): no path conflicts, every member within 10% of 1/N on later
+  nodes (the old rule failed at 1.35x). 14/14 pass. Simulation: `random_select_fair_20261030/`.
+- Runtime: test build `BAG2_build/random_fair_test` (port gate 93 tests passed), 16 cold boots playing
+  Heat into the first match (`first_match.py` with DISC/OUT): every route valid, opponent = node 0
+  (Frida first loads as Heat id 0 + costume 2, as designed).
+- Candidate rebuilt the same day once the Gas-O session released the disc (`ce_c.py build`, port gate 94
+  tests incl. the Retry camera test after `hamm_camera_import.py --apply` + saving Hamm - Stage); 8 cold
+  boots playing Heat (`candidate_runtime.json`, `random_select_fair_20261030/candidate_check.txt`): 8
+  distinct first rivals, every route valid. Not published, not committed.

@@ -1,5 +1,5 @@
 """Execute the final linked candidate C as MIPS: pool migration, unlock parity and clone rules."""
-import sys,struct,json,subprocess,unittest,random,hashlib
+import sys,os,struct,json,subprocess,unittest,random,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'BAG2_build/generated/controller_remapping/test_deps'))
@@ -8,12 +8,14 @@ import unicorn.mips_const as r
 from hamm_studio import Plan
 from ce_c_functions import toolchain
 P=Plan()
-BUILD=json.loads((ROOT/'BAG2_build/candidate/BUILD.json').read_text())
+# CE_TEST_BUILD selects a `ce_build.py build --out` folder instead of the candidate.
+BUILD_DIR=ROOT/os.environ.get('CE_TEST_BUILD','BAG2_build/candidate')
+BUILD=json.loads((BUILD_DIR/'BUILD.json').read_text())
 ELF=ROOT/'BAG2_build/generated/c_source/functions/select_functions.elf'
 assert hashlib.sha256(ELF.read_bytes()).hexdigest()==BUILD['c_source']['functions']['toolchain']['elf_sha256'], 'Build the current C before testing its final addresses'
 import ce_ghidra as G,relayout,native_tables
-EXE=(ROOT/'BAG2_build/candidate/files/SLUS_011.59').read_bytes()
-FILES={name:(ROOT/'BAG2_build/candidate/files'/name).read_bytes() for name in ('SLUS_011.59','BUST2.BIN')}
+EXE=(BUILD_DIR/'files/SLUS_011.59').read_bytes()
+FILES={name:(BUILD_DIR/'files'/name).read_bytes() for name in ('SLUS_011.59','BUST2.BIN')}
 FINAL={}
 for component in P.m['components']:
  data=FILES[component['file']];loc=component['locator']
@@ -36,7 +38,7 @@ POOLABLE=MASK&~HIDDEN
 class Pool(unittest.TestCase):
  def setUp(self):
   self.u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32|UC_MODE_LITTLE_ENDIAN);self.u.mem_map(0,0x200000)
-  for name in ('Main Executable','Character Select','Select Extension'):
+  for name in ('Main Executable','Character Select','Select Extension','CE Select Assets and Hooks'):
    a,data=P.data[name];self.write(a,bytes(data))
   self.write(SAVE,bytes(148))
  def write(self,a,data):self.u.mem_write(a&0x1fffffff,data)
@@ -141,6 +143,47 @@ class Pool(unittest.TestCase):
   self.assertEqual(set(self.route((1<<5)|(1<<12),0)),{5})
  def test_repeat_on_allows_both(self):
   self.assertEqual(set(self.route((1<<5)|(1<<12),0x20)),{5,12})
+ def lcg_routes(self,pool,repeat,runs):
+  """Refill `runs` campaigns from BIOS-rand seeds; returns the filled 17-node rows."""
+  self.write(SAVE+0x47,bytes([0x10|repeat]));self.store(pool)
+  self.write(0x80096ccc,struct.pack('<I',MASK))
+  exe=(ROOT/'extracted/USA/SLUS_011.59').read_bytes();pristine=exe[0x800+0x426ac:0x800+0x426ac+68]
+  self.write(PRISTINE,pristine)
+  self.write(SYMS['rivals_seed'],struct.pack('<2I',0x03e00008,0))
+  self.write(0x8004b5dc,struct.pack('<3I',0x03e00008,0,0))
+  state=[0]
+  def rand(uc,a,size,data):                    # BIOS A0:2Fh
+   state[0]=(state[0]*0x41C64E6D+0x3039)&0xffffffff
+   uc.reg_write(r.UC_MIPS_REG_V0,state[0]>>16&0x7fff)
+  self.u.hook_add(UC_HOOK_CODE,rand,begin=0x8004b5dc,end=0x8004b5dc)
+  rng=random.Random(30);rows=[]
+  for run in range(runs):
+   route=run&3;state[0]=rng.getrandbits(32)
+   self.write(0x800526ac,pristine);self.write(ROUTE_INDEX,bytes([route]))
+   self.call('rivals_refill')
+   rows.append(self.read(0x800526ac+route*17,17))
+  return rows
+ def test_clone_rule_gives_every_member_an_equal_chance(self):
+  # User report 2026-10-30: dancers without a clone counterpart were ~1.4x as likely on later nodes.
+  PATHS=[0x000FF,0x01C1F,0x01F07,0x1E307];RANDOM=[n for n in range(17) if not 0x19080>>n&1]
+  partner={}
+  for b,c in PAIRS:partner[b]=c;partner[c]=b
+  user17=sum(1<<i for i in (0,1,2,3,4,5,7,8,9,10,12,13,14,15,16,17,18))
+  for pool,repeat,runs in ((user17,0,2000),(POOLABLE,0,2000),(user17,0x20,1000)):
+   rows=self.lcg_routes(pool,repeat,runs)
+   members=sorted({v for row in rows for n in RANDOM for v in [row[n]]})
+   for row in rows:
+    for p in PATHS:
+     v=[row[n] for n in RANDOM if p>>n&1]
+     self.assertEqual(len(set(v)),7,('repeat on a path',list(row)))
+     if not repeat:self.assertFalse(any(partner.get(x) in v for x in v),('counterpart on a path',list(row)))
+   first=[row[0] for row in rows];later=[row[n] for row in rows for n in RANDOM[1:]]
+   for picks,tolerance in ((first,.35),(later,.10)):
+    expected=len(picks)/len(members)
+    for m in members:
+     self.assertLess(abs(picks.count(m)/expected-1),tolerance,(hex(pool),repeat,m,picks.count(m),round(expected)))
+   if pool==POOLABLE:   # Burger Dog (object 22) is Hamm's route 20: with both pooled, Hamm gets one share.
+    self.assertEqual(len(members),bin(POOLABLE&~(1<<22)).count('1'));self.assertIn(20,members)
 class RivalsUI(unittest.TestCase):
  def setUp(self):
   self.u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32|UC_MODE_LITTLE_ENDIAN);self.u.mem_map(0,0x200000)

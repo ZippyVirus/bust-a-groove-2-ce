@@ -132,24 +132,92 @@ __attribute__((noinline)) static u32 pool_without_clones(u32 pool,const u8 *row,
     return pool;
 }
 
+/* Pool members whose clone counterpart is also in the pool (none while Repeat Rivals is on). */
+__attribute__((noinline)) static u32 pool_pair_members(u32 pool)
+{
+    u32 pairs = 0;
+    int clone, base;
+    if (TWEAK_BYTE & 0x20) return 0;
+    for (clone = 12; clone < 18; clone++) {
+        base = ((const u8 *)0x80052684)[clone];
+        if ((pool >> clone & 1) && (pool >> base & 1))
+            pairs |= 1u << clone | 1u << base;
+    }
+    return pairs;
+}
+
+/* Uniform 0..n-1 (n <= 32) by rejection, so no value is favoured. */
+__attribute__((noinline)) static int rand_below(int n)
+{
+    int r;
+    do r = rand() & 31; while (r >= n);
+    return r;
+}
+
+__attribute__((noinline)) static int bit_count(u32 v)
+{
+    int n = 0;
+    for (; v; v &= v - 1) n++;
+    return n;
+}
+
+/* The random single slots (bits 0-6) of the seven every path shares; *singles = the pool's
+ * dancers without a counterpart in it. */
+__attribute__((noinline)) static u32 rivals_slots(u32 pool, u32 *singles)
+{
+    u32 slots = 0, bit;
+    int n = bit_count(pool), s, k;
+
+    *singles = pool & ~pool_pair_members(pool);
+    s = bit_count(*singles);
+    k = 7 * s / n;
+    if (rand_below(n) < 7 * s % n)
+        k++;
+    if (7 - k > (n - s) / 2)
+        k = 7 - (n - s) / 2;
+    if (k > s)
+        k = s;
+    while (k) {
+        bit = 1u << rand_below(7);
+        if (!(slots & bit)) {
+            slots |= bit;
+            k--;
+        }
+    }
+    return slots;
+}
+
 /* New campaign: the stub restored the route row; fill its non-boss nodes from
- * the pool, avoiding a repeat on any path while the retry budget lasts. */
+ * the pool, avoiding a repeat on any path while the retry budget lasts.
+ * Equal chances under the clone rule (user report 2026-10-30): excluding a
+ * fought dancer's counterpart made the five dancers without one about 1.4x as
+ * likely on later nodes. Every path has the same seven slots (nodes 0-2, 3|8,
+ * 4|9, 5|10|13, 6|11|14). Each path gets k "single" slots for dancers with no
+ * counterpart in the pool and 7-k pair slots, with k = 7*S/N rounded at random
+ * so its mean is exact, on random slots. Picks within a class are symmetric, so
+ * each of the N members has chance 1/N at every node (exact for pools of 14 or
+ * more; smaller pools with clone pairs are as close as the rule allows). Nodes
+ * 10-11 (paths B and C) are filled right after 0-2, so every node only avoids
+ * dancers of one path and a free dancer of its class always exists. */
 __attribute__((noinline)) static void rivals_refill(void)
 {
     u8 *row = &g_RouteTable[g_RouteIndex * 17];
     const u8 *pristine = ROUTE_PRISTINE + g_RouteIndex * 17;
-    u32 pool = pool_load() & g_SelectScreen.unlocked_mask, filled = 0, shared, eligible;
-    int node, k, pick, tries;
+    u32 pool = pool_load() & g_SelectScreen.unlocked_mask, filled = 0, shared, eligible, singles, slots, bit;
+    int node, k, pick, tries, i;
 
     for (node = 0; node < 17; node++)
         if (row[node] != pristine[node])
             return;                                  /* already filled */
     if (pool == 0)
         pool = POOL_DEFAULT;
+    if (pool >> 19 & 1)
+        pool &= ~(1u << 22);                         /* Burger Dog is Hamm: one entry, one chance */
     rivals_seed();
-    for (node = 0; node < 17; node++) {
-        if (BOSS_NODES >> node & 1)
-            continue;
+    slots = rivals_slots(pool, &singles);
+    for (i = 0; i < 13; i++) {
+        /* Fill order 0 1 2 10 11 3 4 8 9 5 6 13 14 (nibbles; a table would need .rodata). */
+        node = (i < 8 ? 0x843BA210u >> 4 * i : 0xED659u >> 4 * (i - 8)) & 15;
         shared = 0;
         if (PATH_A >> node & 1) shared |= PATH_A;
         if (PATH_B >> node & 1) shared |= PATH_B;
@@ -157,6 +225,9 @@ __attribute__((noinline)) static void rivals_refill(void)
         if (PATH_D >> node & 1) shared |= PATH_D;
         shared &= filled;
         eligible = pool_without_clones(pool,row,shared);
+        bit = slots >> (node < 8 ? node : node < 13 ? node - 5 : node - 8) & 1;
+        if (eligible & (bit ? singles : ~singles))
+            eligible &= bit ? singles : ~singles;
         tries = RIVAL_TRIES;
         for (;;) {
             pick = rand() & 31;
