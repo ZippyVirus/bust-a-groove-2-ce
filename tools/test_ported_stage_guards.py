@@ -2,6 +2,8 @@
 
 - Ready/Go: the shared BAG1-stage banner helper draws only before the first dance beat; Fever Time
   restarts the XA clock, which reopened its window under the Fever banner and on the result.
+- Retry: a restarted match (g_MatchTimer back to 0) replays the BAG1 fly-in, also when the pause
+  came before the first beat (2026-10-30).
 - Song level: an added stage's song reads its own track's volume byte, not host stage 0's.
 - Campaign map: route value 21 (Pinky) has her own record; the node-blink read is relinked.
 - DEBUG > P1/P2 CPU LEVEL stays chained after later Options imports.
@@ -20,7 +22,7 @@ cpu = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cpu)
 
 PRELINK = ce_paths.CANDIDATE/'prelink'
-FLOW_STEP, XA_CLOCK, INTRO_BEATS = 0x8005E7BC, 0x8008A354, 0x8005FBCC
+FLOW_STEP, XA_CLOCK, INTRO_BEATS, MATCH_TIMER = 0x8005E7BC, 0x8008A354, 0x8005FBCC, 0x8006EE78
 BEAT0, BEAT1, BEAT4 = 0x8005F7E0, 0x8005F7E2, 0x8005F7E8
 BANNER_READY, BANNER_GO, MARK = 0x80092A10, 0x80092B28, 0x80100000
 
@@ -157,6 +159,25 @@ class PortedStageGuards(unittest.TestCase):
             eye = [cpu.signed(c.get(0x8005E538 + 4 * i)) for i in range(3)]
             target = [cpu.signed(c.get(0x8005E4A8 + 4 * i)) for i in range(3)]
             self.assertEqual((eye, target), ([0, 752, 4000], [0, 752, 0]), row)
+
+    def test_restarted_match_replays_the_intro(self):
+        # Pause RETRY, CONTINUE and Practice RETRY restart the match without reloading the stage;
+        # Match_ReplayReset zeroes g_MatchTimer. Retried before the first beat, the song clock was
+        # below it on both sides of the retry, so the old song-clock test never fired and the retry
+        # opened on the home shot (user report 2026-10-30, notes/gaso_port/RETRY_CAMERA.md).
+        for row, entry, extras in ((41, 0x801DF000, 0x801DE8DC), *self.stages()):
+            for timer, last, restarted in ((9, 433, True), (434, 433, False), (0, 0, False)):
+                def setup(c):
+                    c.put(XA_CLOCK, 0)
+                    c.put(MATCH_TIMER, timer)
+                    c.put(extras + 0xF0, 330)                 # intro ticks full: on the home shot
+                    c.put(extras + 0xF8, last)
+                c = self.camera_run(row, entry, extras, setup)
+                eye = [cpu.signed(c.get(0x8005E538 + 4 * i)) for i in range(3)]
+                case = (row, timer, last)
+                self.assertEqual(c.get(extras + 0xF8), timer, case)
+                self.assertEqual(c.get(extras + 0xF0), 1 if restarted else 330, case)
+                self.assertEqual(eye == [0, 752, 4000], not restarted, case)
 
     def test_attacks_stay_with_the_bag1_director(self):
         # BAG1 mode 2 eases to the home two-shot while a record has bit 0x08; BAG2's attack owner
