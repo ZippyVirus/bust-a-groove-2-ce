@@ -28,17 +28,20 @@ SLOTS = [
     # Its old entry need not survive; the new C calls the relocated symbol.
     ('Hud_DrawCommandFrame', 0x80097DA0, 0x434),
     ('Hud_DrawCommandRow', 0x800981D4, 0x43C),
+    ('Hud_AddResetDrawMode', 0x80098610, 0x98),
 ]
 BINDINGS = dict(TimingGauge_TimeToX=0x80097D08, Command_SelectNext=0x80099280,
     TimingGauge_ScaleToPixels=0x80097C98, Tile_AddRect=0x8002E96C,
     PolyFT4_DrawScaledCentered_Exe=0x8002D68C, ButtonGlowColor=0x8009EC44,
-    ButtonPopup_X=0x8009EC64, PadJudge_ReadBar=0x80011C3C,
+    ButtonPopup_X=0x8009EC64, PadJudge_ReadBar=0x80011C3C, Cpu_AdvanceCommandInput=0x80099DC0,
     ScoreColor_Left=0x8009EC00, ScoreColor_Right=0x8009EC14)
 # Explicit runtime-global bindings, kept separate in compiler relocation pairs.
 BINDINGS.update({m[1]:int(m[2],16) for m in re.finditer(
     r'extern [^;]*?\b(\w+)(?:\[[^\]]*\])*;\s*/\* @0x([0-9A-Fa-f]{8}) \*/', SOURCE.read_text())})
 CALLS = {0x8009AC6C: ('PadJudge_ReadBar', 'CE_TimingRead'),
          0x8009ACA4: ('PadJudge_ReadBar', 'CE_TimingRead'),
+         0x8009AC88: ('Cpu_AdvanceCommandInput', 'CE_TimingCpu'),
+         0x8009ACC0: ('Cpu_AdvanceCommandInput', 'CE_TimingCpu'),
          0x8009C5EC: ('Command_SelectNext', 'CE_TimingNext'),
          0x80099B20: ('TimingGauge_ScaleToPixels', 'CE_TimingScale')}
 
@@ -120,7 +123,8 @@ def make():
     for address,(native,target) in CALLS.items():
         blobs[address]=struct.pack('<I',0x0C000000 | ((symbols[target]>>2)&0x3FFFFFF))
     for address,desired in blobs.items():
-        expected=bytes.fromhex(old['regions'][f'{address:08X}']) if old else baseline[address-base:address-base+len(desired)]
+        previous=old.get('regions',{}).get(f'{address:08X}')
+        expected=bytes.fromhex(previous) if previous is not None else baseline[address-base:address-base+len(desired)]
         current=p.get(name,address,len(desired))
         if current not in (expected,desired):
             raise ValueError(f'Independent Studio edit at {address:08X}; reconcile before import')
@@ -151,12 +155,12 @@ def record_annotations(receipt):
     symbols=receipt['symbols']; functions=[]; labels=[]
     for n,a in symbols.items():
         if (n.startswith('Hud_') or n.startswith('CE_Timing') and n not in ('CE_TimingState','CE_TimingMode')
-            or n in ('rect','marker','partial','tick','feedback_enabled','TimingGauge_Draw')):
+            or n in ('rect','gradient','marker','partial','tick','feedback_enabled','TimingGauge_Draw')):
             name='CE_C_'+n if n.startswith('Hud_') or n=='TimingGauge_Draw' else n if n.startswith('CE_') else 'CE_Timing_'+n.capitalize()
             functions.append(dict(entry=f'{a:08X}',name=name,confidence='Confirmed',
                 comment='Compiled implementation in timing_display.c; native clock and judgement are authoritative.',
                 evidence='Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests.'))
-    for n in ('CE_TimingState','CE_TimingMode','CE_PracticeTimingMode','flash_colors','button_masks','command_icons','score_thresholds'):
+    for n in ('CE_TimingState','CE_TimingMode','CE_PracticeTimingMode','flash_colors','rainbow_hues','button_masks','command_icons','score_thresholds'):
         labels.append(dict(at=f'{symbols[n]:08X}',name=n,confidence='Confirmed',
             comment='Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL.'))
     annotation=dict(schema=1,about='Computed compiler symbols for the guarded timing HUD import.',

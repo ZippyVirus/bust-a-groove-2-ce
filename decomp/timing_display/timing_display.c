@@ -44,7 +44,9 @@ extern s32 CE_PadHead; /* @0x800606F8 */
 extern u8 CE_PadHistory[]; /* @0x8005FDB8 */
 #undef g_PlayerCommandMode
 extern u8 g_PlayerCommandMode[2]; /* @0x8005FBBC */
-extern u16 CE_TimingPadMasks[3]; /* @0x8004EDB4 */
+/* The native gauge's timestamp is updated only by the final-input mask at
+ * 4EDAC. 4EDB4 also includes command-entry arrows and must not drive a cursor. */
+extern u16 CE_TimingFinalMasks[3]; /* @0x8004EDAC */
 
 extern u32 TimingGauge_TimeToX(int t);
 extern void Command_SelectNext(void);
@@ -60,11 +62,12 @@ _Static_assert(sizeof(SideAnim)==36 && sizeof(MatchSide)==50,"Native input ABI")
 _Static_assert(sizeof(TimSprite)==48 && sizeof(SPRT)==20,"Native GPU ABI");
 /* Small initialized, writable allocation inside the reclaimed HUD routine space.
  * No runtime heap or unallocated BSS. OFF bypasses pad/history/effect processing.
- * Practice retains retail FULL by default. Change these centralized bytes in Studio.
+ * Practice defaults to the same feedback plus its native pink phase cursor.
  */
 u8 CE_TimingMode = 1;                /* 0 OFF, 1 PARTIAL (default), 2 FULL */
 u8 CE_PracticeTimingMode = 2;
 Feedback CE_TimingState[2] = {0};
+enum { JUST_BUTTON_Y=0x79 };
 
 static __attribute__((noinline)) void rect(int x,int y,int w,int h,u32 rgb)
 {
@@ -100,7 +103,7 @@ void Hud_DrawButtonPopup(u8 side)
     if(b->timer>11) { b->timer=12; b->active=0; }
     angle=(b->timer<<10)/12+0x200;
     s=g_SinTable[angle&0xfff]; scale=(s>>1)+0x800;
-    PolyFT4_DrawScaledCentered_Exe(0x80,0x80,0x80,ButtonPopup_X[side],0x79,
+    PolyFT4_DrawScaledCentered_Exe(0x80,0x80,0x80,ButtonPopup_X[side],JUST_BUTTON_Y,
         b->icon<4?g_HudSprites[0].u-0x38:g_HudSprites[0].u+(b->icon-4)*22-0x80,
         b->icon<4?g_HudSprites[0].v+b->icon*24+0x60:g_HudSprites[0].v+0x40,
         b->clut,b->icon<4?40:21,b->icon<4?24:12,g_HudSprites[0].tpage,
@@ -108,7 +111,7 @@ void Hud_DrawButtonPopup(u8 side)
     if(angle<=0x400)
         PolyFT4_DrawScaledCentered_Exe((ButtonGlowColor[b->icon].r*s)>>12,
             (ButtonGlowColor[b->icon].g*s)>>12,(ButtonGlowColor[b->icon].b*s)>>12,
-            ButtonPopup_X[side],0x79,g_HudSprites[0].u-0x38,g_HudSprites[0].v-0x40,
+            ButtonPopup_X[side],JUST_BUTTON_Y,g_HudSprites[0].u-0x38,g_HudSprites[0].v-0x40,
             g_HudSprites[1].clut+0x100,55,32,g_HudSprites[0].tpage,(scale*15)/10,2,OT_TOP_SLOT(2));
 }
 
@@ -133,27 +136,19 @@ void Hud_DrawCommandFrame(s16 x,s16 y)
     }
 }
 
-/* FULL shares the original position lookup, cached marker, colours and gating. */
-void TimingGauge_Draw(s16 x,s16 y,int side,int flash)
+/* Packet-equivalent native draw-mode reset; keeps its original entry point. */
+void Hud_AddResetDrawMode(void)
 {
-    SideAnim *j=&g_SideAnim[side]; int px;
-    if(g_BeatIndex>0 && g_SectionTurn) {
-        px=TimingGauge_TimeToX(g_FramesSinceBar);
-        if(px<197) rect(x+px,y,2,3,0xff80ff);
-    }
-    if(g_CommandsStarted) {
-        px=j->input_gauge_x;
-        if(j->input_time>=0) px=j->input_gauge_x=TimingGauge_TimeToX(j->input_time);
-        if((u32)px<197) rect(x+px,y,2,3,0xffffff);
-    }
-    rect(x+g_GaugeX[1],y,g_GaugeX[5]-g_GaugeX[1]+1,3,flash>0?0x140aa0:0x14a00a);
+    u32 *p=g_PrimNext;
+    g_PrimNext=p+2; p[0]=0x01000000; p[1]=0xE1000600;
+    OT_LINK(OT_TOP_SLOT(3),p);
 }
 
-/* FULL keeps retail visuals and does not retain unseen coloured awards for
- * a later switch to PARTIAL. OFF skips feedback state entirely. */
+/* Both visible modes use the revamped feedback. FULL adds the native pink
+ * phase cursor; OFF skips cosmetic input/history work entirely. */
 static inline int feedback_enabled(void)
 {
-    return CE_TimingMode==1 && (g_GameType!=3 || CE_PracticeTimingMode==1);
+    return CE_TimingMode && (g_GameType!=3 || CE_PracticeTimingMode);
 }
 
 /* Called at the existing ordinary o32 next-command call, after final native
@@ -161,16 +156,28 @@ static inline int feedback_enabled(void)
  */
 void CE_TimingNext(void)
 {
-    int s;
+    int s,t;
     if(feedback_enabled()) for(s=0;s<2;s++) {
         Feedback *f=&CE_TimingState[s]; SideAnim *j=&g_SideAnim[s]; MatchSide *m=&g_MatchSide[s];
-        if(f->human && j->input_time>=0 && m->result_kind) {
-            f->award.x=TimingGauge_TimeToX(j->input_time);
+        if(j->input_time>=0 && m->result_kind) {
+            /* CPUs have no pad timestamp: retail writes input_time=0 and
+             * chooses a signed timing_offset at judgement. Plot that native
+             * error relative to the native fourth-beat centre, never time 0. */
+            t=f->human?j->input_time:((u8*)g_GaugeTime)[3]+j->timing_offset;
+            f->award.x=TimingGauge_TimeToX(t);
             f->award.age=0; f->award.kind=m->perfect?3:2;
-            f->judged_time=j->input_time; f->pending=1;
+            f->judged_time=t; f->pending=1;
         }
     }
     Command_SelectNext();
+}
+
+extern void Cpu_AdvanceCommandInput(MatchSide *cmd,SideAnim *ctl);
+void CE_TimingCpu(MatchSide *cmd,SideAnim *ctl)
+{
+    /* Native routing, including DEBUG CPU overrides, owns this distinction. */
+    CE_TimingState[ctl!=g_SideAnim].human=0;
+    Cpu_AdvanceCommandInput(cmd,ctl);
 }
 
 void CE_TimingScale(int centre)
@@ -182,34 +189,65 @@ void CE_TimingScale(int centre)
     TimingGauge_ScaleToPixels(centre);
 }
 
-/* Draw fixed rainbow bands and three deterministic two-pixel sparks.
- * The marker's X never moves. Bounce affects height only, using the native
- * button pop-up's sine envelope compressed into the first 6 vblanks.
- */
-static __attribute__((noinline)) void marker(int x,int y,Marker *m)
+/* Emitted after the command panel in slot 3: reverse OT playback draws this
+ * behind that panel and the popups. The native top OT has only four entries.
+ * Fixed RGB throughout the effect; disappearance is a geometry/coverage fade. */
+static __attribute__((noinline)) void gradient(int x,int y,int h,u32 top,u32 bottom)
 {
-    int age=m->age,h=1,i,v,fade; u32 color;
-    if(!m->kind || age>=15) return;
-    x+=m->x; fade=255-age*16;
-    if(m->kind<3) { rect(x,y,2,3,m->kind==2?(u32)fade*0x101:(u32)fade); return; }
-    if(age<6) h=1+(g_SinTable[(age*0x200+0x200)&0xfff]>2048);
-    for(i=0;i<3;i++) {
-        v=i;
-        color=(u32)fade<<(v*8);
-        if(age&2) color^=(u32)fade*0x010101;
-        /* Three bright primary bands cycle; complementary sparks widen the
-         * visible spectrum without a texture or palette mutation. */
-        rect(x,y+(i-1)*h,2,h,color);
-        if(age>=2 && age<10) rect(x+(i-1)*(age/2+2),y-2-age/3+(i&1)*6,1,2,color|0x404040);
+    /* Native 36-byte POLY_G4: tag, then four {colour, packed s16 XY} pairs.
+     * Packing explicitly avoids redundant signed-halfword assignment chains. */
+    u32 *p=g_PrimNext,lo=(u16)x,hi=(u16)(x+2),ty=(u32)y<<16,by=(u32)(y+h)<<16;
+    g_PrimNext=p+9; p[0]=0x08000000;
+    p[1]=top|0x38000000; p[3]=top; p[5]=p[7]=bottom;
+    p[2]=lo|ty; p[4]=hi|ty; p[6]=lo|by; p[8]=hi|by;
+    OT_LINK(OT_TOP_SLOT(3),p);
+}
+
+static const u32 rainbow_hues[7]={0x7f7fff,0x7fffff,0x7fff7f,0xffff7f,0xff7f7f,0xff7fff,0x7f7fff};
+
+/* Six bright hue transitions and six rounded dots in an outward spiral burst.
+ * Every dot starts at the centre. Radius and rotation follow the award age;
+ * positions are computed, not accumulated, so retriggers cannot leak particles.
+ * The marker's X never moves. A damped native-sine bounce settles over 24
+ * clock ticks, then contracts. Particle colour never darkens with age.
+ */
+static __attribute__((noinline)) void marker(int x,int y,Marker *m,int button_x)
+{
+    int age=m->age,i,a,r,dx,dy,size,phase; unsigned h=6,n,p=0; u32 color;
+    if(!m->kind || age>=48) return;
+    x+=m->x;
+    if(m->kind<3) {
+        /* Hold the entire mark, then fade RGB without clipping its height. */
+        if(age<24) {
+            color=age<9?255:(24-age)<<4;
+            if(m->kind==2) color|=color<<8;
+            rect(x,y,2,3,color);
+        }
+        return;
+    }
+    if(age<24) h+=(g_SinTable[(age*0x80)&0xfff]*(24-age)+8192)>>14;
+    else h=(50-age)>>2;
+    phase=age<32?age:32;
+    r=(phase*phase*(48-phase))>>9;
+    for(i=0;i<6;i++) {
+        color=rainbow_hues[i]; n=h*(i+1)/6;
+        gradient(x,y+1-h/2+p,n-p,color,rainbow_hues[i+1]); p=n;
+        size=(39+2*i-age)>>2; if(size>3) size=3;
+        if(size<=0) continue;
+        a=age*0x40+i*0x2aa;
+        dx=(r*g_SinTable[a&0xfff])>>12;
+        dy=(r*g_SinTable[(a+0x400)&0xfff])>>13;
+        rect(button_x+dx,JUST_BUTTON_Y+dy,size==3?2:size,size,color);
+        if(size==3) rect(button_x+dx-1,JUST_BUTTON_Y+dy+1,4,1,color);
     }
 }
 
 static __attribute__((noinline)) void tick(Feedback *f)
 {
     int n,delta=g_XaClock-f->last_clock;
-    if(delta<0 || delta>15) delta=15;
-    n=f->input.age+delta; f->input.age=n>15?15:n;
-    if(!f->pending) { n=f->award.age+delta; f->award.age=n>15?15:n; }
+    if(delta<0 || delta>48) delta=48;
+    n=f->input.age+delta; f->input.age=n>24?24:n;
+    if(!f->pending) { n=f->award.age+delta; f->award.age=n>48?48:n; }
     f->last_clock=g_XaClock;
 }
 
@@ -225,11 +263,14 @@ void CE_TimingRead(int side,int command,int judge_time)
     n=g_FrameStep; if(n>148) n=148;
     head=CE_PadHead;
     for(i=0;i<n;i++) {
-        if((*(u16*)(CE_PadHistory+2+side*0x4A0+head*8))&CE_TimingPadMasks[g_PlayerCommandMode[side]]) {
+        if((*(u16*)(CE_PadHistory+2+side*0x4A0+head*8))&CE_TimingFinalMasks[g_PlayerCommandMode[side]]) {
             t=g_XaClock-i-g_BarStartFrame;
             if(t<0 && g_BarBeat>=4) t=g_XaClock-i-g_BeatTimes[g_BarBeat-4];
             f->input_time=t; f->input.x=TimingGauge_TimeToX(t);
             f->input.kind=1; f->input.age=0;
+            /* A new event owns the display immediately. Do not leave the
+             * previous result bouncing/flashing alongside the next input. */
+            f->award.kind=f->pending=0;
             break;
         }
         if(--head<0) head=147;
@@ -238,13 +279,19 @@ void CE_TimingRead(int side,int command,int judge_time)
 
 static const u32 flash_colors[6]={0xA0F0FA,0x88E3D2,0x70D6AA,0x58C982,0x40BC5A,0x28AF32};
 
-static __attribute__((noinline)) void partial(int x,int y,int side)
+void TimingGauge_Draw(s16 x,s16 y,int side,int full)
 {
     Feedback *f=&CE_TimingState[side]; int n;
     tick(f);
     if(!g_CommandsStarted) f->input.kind=f->award.kind=0;
     if(f->pending) { f->pending=0; if(f->input_time==f->judged_time) f->input.kind=0; }
-    marker(x,y,&f->input); marker(x,y,&f->award);
+    marker(x,y,&f->input,0); marker(x,y,&f->award,ButtonPopup_X[side]);
+    /* Slot 3 is prepended: emit the cursor after markers, before the target,
+     * so the target draws behind it and coloured input feedback stays in front. */
+    if(full && g_BeatIndex>0 && g_SectionTurn) {
+        n=TimingGauge_TimeToX(g_FramesSinceBar);
+        if(n<197) rect(x+n,y,2,3,0xff80ff);
+    }
     n=f->award.age;
     rect(x+g_GaugeX[1],y,g_GaugeX[5]-g_GaugeX[1]+1,3,
         f->award.kind==3 && n<6?flash_colors[n]:0x14a00a);
@@ -252,14 +299,11 @@ static __attribute__((noinline)) void partial(int x,int y,int side)
 
 static __attribute__((always_inline)) inline void CE_TimingRow(s16 x,s16 y,int side)
 {
-    int mode=CE_TimingMode; SideAnim *j=&g_SideAnim[side];
+    int mode=CE_TimingMode;
     if(mode && g_GameType==3) mode=CE_PracticeTimingMode;
     if(!mode) return;
     y+=19;
-    if(mode==2) {
-        if(j->gauge_flash_req && g_CommandsStarted) j->gauge_flash_timer=60;
-        TimingGauge_Draw(x+2,y,side,j->gauge_flash_timer);
-    } else partial(x+2,y,side);
+    TimingGauge_Draw(x+2,y,side,mode==2);
     rect(x,y,188,3,0x007040);
 }
 

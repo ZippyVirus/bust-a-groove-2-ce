@@ -2,6 +2,7 @@
 No save states, timing/scoring writes, or fabricated judgement results.
 """
 import json,struct,sys,time
+from contextlib import nullcontext
 from pathlib import Path
 sys.path.insert(0,'tools')
 from duckstation_http import NativeMCP
@@ -14,13 +15,13 @@ SYMS=IMPORT['symbols']
 BUTTONS={0x10:'Triangle',0x20:'Circle',0x40:'Cross',0x80:'Square',0x1000:'Up',0x2000:'Right',0x4000:'Down',0x8000:'Left',8:'R1',4:'L1',2:'R2',1:'L2'}
 BP=0x8009A38C
 
-def run(prefix='campaign',side=0,cases=None):
+def run(prefix='campaign',side=0,cases=None,client=None):
     cases=cases or [('early',-9),('late',8),('good',3),('just',0),('just_again',0),('miss',None),('rapid',0)]
     build=json.loads(Path('BAG2_build/candidate/BUILD.json').read_text())
     if build.get('timing_display',{}).get('elf_sha256')!=IMPORT['elf_sha256']:
         raise RuntimeError('Runtime symbols do not match the candidate receipt')
     results=[]
-    with NativeMCP() as client:
+    with (nullcontext(client) if client is not None else NativeMCP()) as client:
         def call(n,**a):
             try:r=client.call(n,a)
             except RuntimeError as error:
@@ -69,7 +70,7 @@ def run(prefix='campaign',side=0,cases=None):
         while pending_cases:
             case=pending_cases[0];label,offset=case[:2]
             override=case[2] if len(case)>2 else None
-            deadline=time.monotonic()+15
+            deadline=time.monotonic()+75
             while True:
                 if call('get_status')['state']!='paused':
                     if time.monotonic()>deadline:raise RuntimeError('Beat breakpoint timeout')

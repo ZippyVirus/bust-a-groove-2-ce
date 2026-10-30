@@ -1,6 +1,8 @@
 imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 LampMeter=238 MeterLamp=12 RouteBranch=8 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36
+renamed user function CE_TimingState -> CE_Timing_Feedback_enabled
+renamed user function CE_TimingRead -> CE_C_TimingGauge_Draw
 label only (inside Hud_DrawCommandFrame): CE_C_Hud_DrawButtonPopup
-kept primary button_masks at 80094ed0; added score_thresholds
+renamed user function CE_C_TimingGauge_Draw -> CE_TimingRead
 applied, not yet saved: /CE Workspace/Game Flow
 applied, not yet saved: /CE Workspace/Main Executable
 done: 45 applied, 0 skipped

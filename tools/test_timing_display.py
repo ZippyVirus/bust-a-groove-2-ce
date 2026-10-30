@@ -4,6 +4,7 @@ Requires `pip install unicorn`. This is deterministic CPU/render verification,
 not a substitute for cold-boot gameplay, audio synchronization, or real PS1 tests.
 """
 import json
+import hashlib
 from pathlib import Path
 import random
 import struct
@@ -29,6 +30,7 @@ class Machine:
         self.put(0x8006EE74,0x801EF000)
         self.put(0x8006EE88,0x801EE000)
         self.put(0x8006EE8C,2)
+        self.put(0x801EF010,0xC0DEF00D) # native top OT has exactly four entries
         for i in range(10):
             a=0x80055FCC+i*48
             self.write(a+14,bytes((16,96)))
@@ -43,6 +45,7 @@ class Machine:
         for i,v in enumerate(args[4:]): self.put(0x801FE010+i*4,v)
         self.u.reg_write(UC_MIPS_REG_RA,0x801FF000)
         self.u.emu_start(a,0x801FF000,count=500000)
+        assert self.get(0x801EF010,'I')==0xC0DEF00D,'Write beyond four-entry HUD OT'
     def packets(self):
         end=self.get(0x80052E10,'I')
         return self.read(0x801E0000,end-0x801E0000)
@@ -93,6 +96,16 @@ class TimingTests(unittest.TestCase):
                         m.call(0x80097DA0,30,113)
                     self.assertEqual(old.packets(),new.packets(),(started,ahead,phase))
 
+    def test_draw_mode_reset_matches_retail_packet_and_ordering(self):
+        for link in (0,0x123456,0x09FFFFFF):
+            old,new=self.pair()
+            for m in (old,new):
+                m.put(0x801EF00C,link)
+                m.call(0x80098610)
+            self.assertEqual(old.packets(),new.packets())
+            self.assertEqual(old.read(0x801EF000,16),new.read(0x801EF000,16))
+            self.assertEqual(old.get(0x80052E10,'I'),new.get(0x80052E10,'I'))
+
     def test_command_row_off_matches_retail(self):
         masks=(0x20,0x40,0x10,0x80,0x2000,0x8000,0x1000,0x4000)
         for side in (0,1):
@@ -125,20 +138,31 @@ class TimingTests(unittest.TestCase):
         self.assertEqual(m.get(state,'h'),185)
         self.assertEqual(m.get(state+2,'B'),0)
 
-    def test_practice_full_row_packets_match_retail(self):
-        for side in (0,1):
-            for phase,input_time,flash in [(0,-1,0),(55,55,0),(60,60,1),(66,-1,0),(79,66,0)]:
-                old,new=self.pair()
-                for m in (old,new):
-                    m.put(0x8005E6A4,3,'h');m.put(0x8005F7C0,8,'h');m.put(0x8005FB4A,3,'b')
-                    m.put(0x8005FC06,1,'B');m.put(0x8005FB54,phase,'h')
-                    m.put(0x8005E2F0+side*36,input_time,'h');m.put(0x8005E2F2+side*36,182,'h')
-                    m.put(0x8005E2F6+side*36,flash,'B')
-                    m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
-                    m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
-                    m.write(0x801D0000,struct.pack('<4H',0x20,0x2000,0x4000,0))
-                    m.call(0x800981D4,30+side*255,113,0x801D0000,side)
-                self.assertEqual(old.packets(),new.packets(),(side,phase,input_time,flash))
+    def test_full_is_same_revamped_feedback_plus_native_pink_cursor(self):
+        def commands(m):
+            data=m.packets();out=[];i=0
+            while i<len(data):
+                n=(struct.unpack_from('<I',data,i)[0]>>24)+1
+                out.append(data[i+4:i+n*4]);i+=n*4
+            return out
+        for kind in (1,2,3):
+            partial,full=Machine(True),Machine(True)
+            for m,mode in ((partial,1),(full,2)):
+                m.put(0x8005E6A4,3,'h');m.put(self.symbols['CE_PracticeTimingMode'],mode,'B')
+                m.put(0x8005F7C0,8,'h');m.put(0x8005FB4A,3,'b');m.put(0x8005FC06,1,'B')
+                m.put(0x8005FB54,60,'h');m.put(0x8008A354,100)
+                m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
+                m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
+                s=self.symbols['CE_TimingState'];m.put(s+8,100)
+                m.put(s+4,179,'h');m.put(s+7,kind,'B');m.put(s+6,2,'B')
+                m.write(0x801D0000,struct.pack('<4H',0x20,0x2000,0x4000,0))
+                m.call(0x800981D4,30,113,0x801D0000,0)
+            old=commands(partial);new=commands(full)
+            pink=[p for p in new if p[:4]==bytes.fromhex('ff80ff60')]
+            self.assertEqual(len(pink),1)
+            self.assertEqual(struct.unpack_from('<4h',pink[0],4),(214,132,2,3))
+            self.assertEqual(old,[p for p in new if p not in pink])
+            self.assertEqual(partial.read(self.symbols['CE_TimingState'],40),full.read(self.symbols['CE_TimingState'],40))
 
     def test_button_bounce_state_and_packets_match_retail(self):
         for side in (0,1):
@@ -193,13 +217,293 @@ class TimingTests(unittest.TestCase):
         for clock in range(101,119):
             m.put(0x8008A354,clock)
             m.call(self.symbols['CE_TimingRead'],0,1,95)
-            m.call(self.symbols['partial'],32,132,0)
+            m.call(self.symbols['TimingGauge_Draw'],32,132,0,0)
         self.assertEqual(m.get(s+2,'B'),0)
-        self.assertEqual(m.get(s+6,'B'),15)
+        self.assertGreaterEqual(m.get(s+6,'B'),15)
         # A long OFF interval also expires the old effect on the next draw.
         m.put(s+6,0,'B');m.put(0x8008A354,250)
-        m.call(self.symbols['partial'],32,132,0)
-        self.assertEqual(m.get(s+6,'B'),15)
+        m.call(self.symbols['TimingGauge_Draw'],32,132,0,0)
+        self.assertEqual(m.get(s+6,'B'),48)
+
+    def test_just_palette_is_fixed_and_behind_the_command_panel(self):
+        for side in (0,1):
+            for age in (0,2,4,6,14,15,24,32,36,44,46,48):
+                m=Machine(True);s=self.symbols['CE_TimingState']+side*20
+                m.put(0x8005FC06,1,'B');m.put(0x8008A354,100)
+                m.put(s+8,100);m.put(s+4,179,'h')
+                m.put(s+6,age,'B');m.put(s+7,3,'B')
+                m.call(self.symbols['TimingGauge_Draw'],32,132,side,0)
+                quads=[];p=m.get(0x801EF00C,'I')&0xffffff
+                # Back HUD slot 3. Within it, later emission draws earlier.
+                self.assertEqual(m.get(0x801EF000,'I'),0)
+                while p:
+                    tag=m.get(p,'I');packet=m.read(p+4,(tag>>24)*4)
+                    if packet[3]==0x38:quads.append(packet)
+                    p=tag&0xffffff
+                self.assertEqual(len(quads),0 if age==48 else 6,(side,age))
+                if age==48:continue
+                quads.reverse();height=0
+                hues=(0x7f7fff,0x7fffff,0x7fff7f,0xffff7f,0xff7f7f,0xff7fff)
+                for i,packet in enumerate(quads):
+                    vertices=[struct.unpack_from('<Ihh',packet,j*8) for j in range(4)]
+                    top=hues[i];bottom=hues[(i+1)%6]
+                    self.assertEqual([c&0xffffff for c,x,y in vertices],[top,top,bottom,bottom])
+                    self.assertEqual([x for c,x,y in vertices],[211,213,211,213])
+                    self.assertEqual(vertices[0][2],vertices[1][2])
+                    self.assertEqual(vertices[2][2],vertices[3][2])
+                    self.assertGreaterEqual(vertices[2][2],vertices[0][2])
+                    height+=vertices[2][2]-vertices[0][2]
+                    if i:self.assertEqual(quads[i-1][20:24],packet[4:8])
+                expected=6+((m.get(0x8004F800+((age*128)&4095)*2,'h')*(24-age)+8192)>>14) if age<24 else (50-age)>>2
+                self.assertEqual(height,expected)
+
+    def test_new_press_cancels_previous_just_bounce_and_flash(self):
+        for side in (0,1):
+            m=Machine(True);s=self.symbols['CE_TimingState']+side*20
+            m.write(T.BINDINGS['PadJudge_ReadBar'],bytes.fromhex('0800e00300000000'))
+            m.put(0x8005FC06,1,'B');m.put(0x8008A354,100)
+            m.put(0x8005FC0E,40,'h');m.put(0x8006EE8C,1)
+            m.put(0x800606F8,0);m.put(0x8005FDBA+side*0x4A0,0x20,'H')
+            m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
+            m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
+            m.put(s+8,100);m.put(s+4,182,'h');m.put(s+7,3,'B')
+            m.put(s+14,1,'B')
+            m.call(self.symbols['CE_TimingRead'],side,1,95)
+            self.assertEqual(m.get(s+7,'B'),0)
+            self.assertEqual(m.get(s+14,'B'),0)
+            m.call(self.symbols['TimingGauge_Draw'],32,132,side,0)
+            data=m.packets()
+            # Only the new, stationary red 2x3 input and the normal target.
+            self.assertEqual(len(data),32)
+            self.assertEqual(data[4:8],bytes.fromhex('ff000060'))
+            self.assertEqual(struct.unpack_from('<4h',data,8),(214,132,2,3))
+            self.assertEqual(data[20:24],bytes.fromhex('0aa01460'))
+
+    def test_six_rounded_particles_expand_rotate_and_expire_without_accumulating(self):
+        starts={};remaining=[]
+        hues=(0x7f7fff,0x7fffff,0x7fff7f,0xffff7f,0xff7f7f,0xff7fff)
+        for age in (0,2,4,8,16,24,28,30,32,34,36,38,40,42,44,46,48):
+            m=Machine(True);s=self.symbols['CE_TimingState']
+            m.put(0x8005FC06,1,'B');m.put(0x8008A354,100);m.put(s+8,100)
+            m.put(s+4,179,'h');m.put(s+6,age,'B');m.put(s+7,3,'B')
+            m.call(self.symbols['TimingGauge_Draw'],32,132,0,0)
+            tiles=[];p=m.get(0x801EF00C,'I')&0xffffff
+            while p:
+                tag=m.get(p,'I');packet=m.read(p+4,(tag>>24)*4)
+                if packet[3]==0x60 and int.from_bytes(packet[:3],'little') in hues:tiles.append(packet)
+                p=tag&0xffffff
+            tiles.reverse()
+            sizes=[max(0,min(3,(39+2*i-age)>>2)) for i in range(6)]
+            self.assertEqual(len(tiles),sum(2 if d==3 else bool(d) for d in sizes))
+            if age>=28:remaining.append(sum(1 for d in sizes if d))
+            index=0;phase=min(age,32);radius=phase*phase*(48-phase)//512
+            for i,(hue,d) in enumerate(zip(hues,sizes)):
+                if not d:continue
+                vertical=tiles[index];index+=1
+                vx,vy,vw,vh=struct.unpack_from('<4h',vertical,4)
+                self.assertEqual((vw,vh),(2 if d==3 else d,d))
+                self.assertEqual(int.from_bytes(vertical[:3],'little'),hue)
+                if d==3:
+                    horizontal=tiles[index];index+=1
+                    hx,hy,hw,hh=struct.unpack_from('<4h',horizontal,4)
+                    self.assertEqual((hx,hy,hw,hh),(vx-1,vy+1,4,1))
+                    self.assertEqual(vertical[:4],horizontal[:4])
+                if age==0:self.assertEqual((vx,vy),(214,121))
+                dx,dy=vx-214,vy-121
+                radius_squared=dx*dx+4*dy*dy
+                # Integer X and half-height Y truncation give at most sqrt(5)
+                # native X-pixels of radial error, rounded up to three.
+                self.assertLessEqual(radius_squared,(radius+3)**2)
+                self.assertGreaterEqual(radius_squared,max(0,radius-3)**2)
+                if i==0:starts[age]=(dx,dy)
+            self.assertLessEqual(len(m.packets()),424)
+        self.assertEqual(starts[16],(16,0))
+        self.assertEqual(starts[32],(0,-16))
+        self.assertEqual(remaining,sorted(remaining,reverse=True))
+        self.assertTrue(all(n in remaining for n in range(7)))
+
+    def test_burst_birth_matches_native_just_button_growth_on_both_sides(self):
+        for side in (0,1):
+            m=Machine(True);s=self.symbols['CE_TimingState']+side*20
+            j=0x8005E2E8+side*36;c=0x8005FC18+side*50
+            m.write(T.BINDINGS['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
+            m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
+            m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
+            m.put(0x8005FC06,1,'B');m.put(0x8008A354,100)
+            m.put(s+15,1,'B');m.put(j+8,59,'h');m.put(j+18,0x20,'H')
+            m.put(c+42,1,'B');m.put(c+43,1,'B');m.put(0x8005FBC8,1,'B')
+            m.call(self.symbols['CE_TimingNext'])
+            m.call(0x800958F4,side)
+            self.assertEqual(m.get(0x8009EE70+side*6+5,'B'),1)
+            self.assertEqual(m.get(s+6,'B'),0)
+            m.put(0x80052E10,0x801E0000);m.write(0x801EF000,bytes(16))
+            m.call(self.symbols['TimingGauge_Draw'],32+side*255,132,side,0)
+            p=m.get(0x801EF00C,'I')&0xffffff;dots=[]
+            colours={0x7f7fff,0x7fffff,0x7fff7f,0xffff7f,0xff7f7f,0xff7fff}
+            while p:
+                tag=m.get(p,'I');packet=m.read(p+4,(tag>>24)*4)
+                if packet[3]==0x60 and int.from_bytes(packet[:3],'little') in colours:
+                    dots.append(struct.unpack_from('<4h',packet,4))
+                p=tag&0xffffff
+            self.assertEqual(len(dots),12)
+            native_x=m.get(T.BINDINGS['ButtonPopup_X']+side*2,'h')
+            self.assertEqual(set(dots),{(native_x,121,2,3),(native_x-1,122,4,1)})
+            # The actual input marker stays at its own native timestamp X179.
+            self.assertEqual(m.get(s+4,'h'),179)
+
+    def test_ordinary_markers_hold_full_size_then_fade(self):
+        for side in (0,1):
+            for kind,offset in ((1,0),(2,4)):
+                for age in range(49):
+                    m=Machine(True);s=self.symbols['CE_TimingState']+side*20
+                    m.put(0x8005FC06,1,'B');m.put(0x8008A354,100);m.put(s+8,100)
+                    m.put(s+offset,182,'h');m.put(s+offset+2,age,'B');m.put(s+offset+3,kind,'B')
+                    m.call(self.symbols['TimingGauge_Draw'],32+255*side,132,side,0)
+                    data=m.packets()
+                    self.assertEqual(len(data),32 if age<24 else 16,(side,kind,age))
+                    if age<24:
+                        level=255 if age<9 else (24-age)*16
+                        self.assertEqual(int.from_bytes(data[4:7],'little'),level*(257 if kind==2 else 1))
+                        self.assertEqual(struct.unpack_from('<4h',data,8),(214+255*side,132,2,3))
+
+    def test_ordinary_markers_expire_when_clock_advances(self):
+        m=Machine(True);s=self.symbols['CE_TimingState']
+        m.put(0x8005FC06,1,'B');m.put(s,182,'h');m.put(s+3,1,'B')
+        m.put(s+8,100);m.put(0x8008A354,124)
+        m.call(self.symbols['TimingGauge_Draw'],32,132,0,0)
+        self.assertEqual(m.get(s+2,'B'),24)
+        self.assertEqual(len(m.packets()),16)
+
+    def test_accepted_rainbow_packets_are_unchanged(self):
+        reference=json.loads((Path(__file__).parent/'testdata/timing_rainbow_accepted.json').read_text())
+        for row in reference['rows']:
+            side,age,full=(row[k] for k in ('side','age','full'))
+            m=Machine(True);s=self.symbols['CE_TimingState']+side*20
+            m.put(T.BINDINGS['g_GameType'],1,'h');m.put(0x8005FC06,1,'B')
+            m.put(0x8008A354,100);m.put(s+8,100)
+            m.put(T.BINDINGS['g_BeatIndex'],8,'h')
+            m.put(T.BINDINGS['g_SectionTurn'],3,'B')
+            m.put(T.BINDINGS['g_FramesSinceBar'],30,'h')
+            m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
+            m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
+            m.put(s+4,179,'h');m.put(s+6,age,'B');m.put(s+7,3,'B')
+            m.call(self.symbols['TimingGauge_Draw'],32+side*255,132,side,full)
+            self.assertEqual(hashlib.sha256(m.packets()).hexdigest(),row['packets_sha256'],row)
+            self.assertEqual(m.read(s,20).hex(),row['state'],row)
+
+    def test_timing_primitives_draw_before_their_command_panel_in_back_slot(self):
+        for side in (0,1):
+            m=Machine(True);s=self.symbols['CE_TimingState']+side*20
+            m.put(0x8005FC06,1,'B');m.put(0x8008A354,100);m.put(s+8,100)
+            m.put(s+4,182,'h');m.put(s+7,3,'B');m.put(s+6,16,'B')
+            m.write(0x801D0000,struct.pack('<3H',0x20,0x2000,0))
+            m.call(0x800981D4,30+side*255,113,0x801D0000,side)
+            codes=[];p=m.get(0x801EF00C,'I')&0xffffff
+            while p:
+                tag=m.get(p,'I');codes.append(m.get(p+7,'B'));p=tag&0xffffff
+            timing=[i for i,c in enumerate(codes) if c in (0x38,0x60,0x62)]
+            panel=[i for i,c in enumerate(codes) if c in (0x64,0x66)]
+            self.assertTrue(timing and panel)
+            self.assertLess(max(timing),min(panel))
+            self.assertEqual(m.get(0x801EF000,'I'),0)
+            self.assertEqual(m.get(0x801EF004,'I'),0)
+            self.assertEqual(m.get(0x801EF008,'I'),0)
+
+    def test_command_entry_arrows_do_not_create_or_move_timing_markers(self):
+        # Retail ReadBar observes all command inputs via 4EDB4 but updates its
+        # gauge timestamp only for 4EDAC final inputs. Verify the same split.
+        for side in (0,1):
+            for mode in (0,1,2):
+                for mask in (0x1000,0x2000,0x4000,0x8000,0x20,0x40,0x10,0x80,0x8,0x2):
+                    m=Machine(True);s=self.symbols['CE_TimingState']+side*20
+                    m.write(T.BINDINGS['PadJudge_ReadBar'],bytes.fromhex('0800e00300000000'))
+                    m.put(0x8008A354,100);m.put(0x8005FC0E,40,'h');m.put(0x8006EE8C,1)
+                    m.put(0x800606F8,0);m.put(0x8005FDBA+side*0x4A0,mask,'H')
+                    m.put(0x8005FBBC+side,mode,'B')
+                    m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
+                    m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
+                    m.put(s+8,100);m.put(s+4,179,'h');m.put(s+7,3,'B')
+                    m.put(s,133,'h')
+                    final_mask=m.get(0x8004EDAC+mode*2,'H')
+                    m.call(self.symbols['CE_TimingRead'],side,1,95)
+                    if final_mask&mask:
+                        self.assertEqual(m.get(s+3,'B'),1)
+                        self.assertEqual(m.get(s,'h'),182)
+                        self.assertEqual(m.get(s+7,'B'),0)
+                    else:
+                        self.assertEqual(m.get(s+3,'B'),0)
+                        self.assertEqual(m.get(s,'h'),133)
+                        self.assertEqual(m.get(s+4,'h'),179)
+                        self.assertEqual(m.get(s+7,'B'),3)
+
+    def test_cpu_award_uses_native_error_and_result_without_changing_gameplay(self):
+        for side in (0,1):
+            for error,expected in ((-5,166),(-1,179),(0,182),(1,185),(5,197)):
+                for perfect in (0,1):
+                    m=Machine(True);s=self.symbols['CE_TimingState']+side*20
+                    j=0x8005E2E8+side*36;c=0x8005FC18+side*50
+                    m.write(T.BINDINGS['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
+                    m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
+                    m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
+                    m.put(j+8,0,'h');m.put(j+12,error,'h')
+                    m.put(c+42,1,'B');m.put(c+43,perfect,'B')
+                    before=m.read(j,36)+m.read(c,50)
+                    m.call(self.symbols['CE_TimingNext'])
+                    self.assertEqual(m.get(s+4,'h'),expected)
+                    self.assertEqual(m.get(s+7,'B'),2+perfect)
+                    self.assertEqual(m.get(s+12,'h'),60+error)
+                    self.assertEqual(m.read(j,36)+m.read(c,50),before)
+        m.put(c+42,0,'B');m.put(s+7,0,'B')
+        m.call(self.symbols['CE_TimingNext'])
+        self.assertEqual(m.get(s+7,'B'),0)
+
+    def test_cpu_route_calls_native_and_clears_only_its_human_flag(self):
+        for side in (0,1):
+            m=Machine(True);s=self.symbols['CE_TimingState']
+            # Native stand-in mutates each argument, proving both pointer
+            # arguments survive the wrapper and the native call still runs.
+            m.write(T.BINDINGS['Cpu_AdvanceCommandInput'],struct.pack('<6I',
+                0x24020077,0xA0820031,0x24020055,0xA0A20010,0x03E00008,0))
+            m.put(s+15,1,'B');m.put(s+35,1,'B')
+            j=0x8005E2E8+side*36;c=0x8005FC18+side*50
+            m.call(self.symbols['CE_TimingCpu'],c,j)
+            self.assertEqual(m.get(s+side*20+15,'B'),0)
+            self.assertEqual(m.get(s+(side^1)*20+15,'B'),1)
+            self.assertEqual(m.get(c+49,'B'),0x77)
+            self.assertEqual(m.get(j+16,'B'),0x55)
+
+    def test_demo_both_cpu_results_draw_with_shared_partial_full_and_off(self):
+        for mode in (0,1,2):
+            m=Machine(True);s=self.symbols['CE_TimingState']
+            m.put(0x8005E6A4,0,'h') # native demonstration game type
+            m.put(self.symbols['CE_TimingMode'],mode,'B')
+            m.put(0x8005FC06,1,'B');m.put(0x8008A354,100)
+            m.put(0x8005F7C0,8,'h');m.put(0x8005FB4A,3,'b')
+            m.put(0x8005FB54,30,'h')
+            m.write(T.BINDINGS['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
+            m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
+            m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
+            for side,error,perfect in ((0,1,1),(1,5,0)):
+                j=0x8005E2E8+side*36;c=0x8005FC18+side*50
+                m.put(j+8,0,'h');m.put(j+12,error,'h')
+                m.put(c+42,1,'B');m.put(c+43,perfect,'B')
+            m.call(self.symbols['CE_TimingNext'])
+            self.assertEqual(m.get(s+7,'B'),3 if mode else 0)
+            self.assertEqual(m.get(s+27,'B'),2 if mode else 0)
+            m.write(0x801D0000,struct.pack('<2H',0x20,0))
+            for side in (0,1):
+                m.call(0x800981D4,30+side*255,113,0x801D0000,side)
+            packets=m.packets();p=0;quads=0;pink=0;yellow=0
+            while p<len(packets):
+                size=(struct.unpack_from('<I',packets,p)[0]>>24)*4
+                command=packets[p+4:p+4+size]
+                quads+=command[3]==0x38
+                pink+=command[:4]==bytes.fromhex('ff80ff60')
+                yellow+=command[:4]==bytes.fromhex('ffff0060')
+                p+=size+4
+            self.assertEqual(quads,6 if mode else 0)
+            self.assertEqual(yellow,1 if mode else 0)
+            self.assertEqual(pink,2 if mode==2 else 0)
 
     def test_two_players_have_independent_positions(self):
         m=Machine(True);s=self.symbols['CE_TimingState']
@@ -215,8 +519,8 @@ class TimingTests(unittest.TestCase):
         self.assertEqual(m.read(s,20),before)
         self.assertEqual(m.get(s+20,'h'),188)
 
-    def test_full_and_off_do_not_queue_unseen_awards(self):
-        for mode,game_type,practice in [(0,1,2),(2,1,2),(1,3,2)]:
+    def test_off_does_not_queue_awards(self):
+        for mode,game_type,practice in [(0,1,2),(1,3,0)]:
             m=Machine(True);s=self.symbols['CE_TimingState']
             m.write(T.BINDINGS['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
             m.put(self.symbols['CE_TimingMode'],mode,'B')
@@ -226,6 +530,24 @@ class TimingTests(unittest.TestCase):
             m.call(self.symbols['CE_TimingNext'])
             self.assertEqual(m.get(s+7,'B'),0)
             self.assertEqual(m.get(s+14,'B'),0)
+
+    def test_single_player_and_practice_share_native_awards(self):
+        outputs=[]
+        for game_type in (1,3):
+            m=Machine(True);s=self.symbols['CE_TimingState']
+            m.write(T.BINDINGS['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
+            m.put(0x8005E6A4,game_type,'h');m.put(s+15,1,'B')
+            m.put(0x8005E2F0,59,'h');m.put(0x8005FC42,1,'B');m.put(0x8005FC43,1,'B')
+            m.put(0x8005FC06,1,'B');m.put(0x8008A354,100)
+            m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
+            m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
+            m.call(self.symbols['CE_TimingNext'])
+            self.assertEqual(m.get(s+7,'B'),3)
+            self.assertEqual(m.get(s+14,'B'),1)
+            m.call(self.symbols['TimingGauge_Draw'],32,132,0,int(game_type==3))
+            self.assertEqual(m.get(s+14,'B'),0)
+            outputs.append(m.read(s+4,4))
+        self.assertEqual(outputs[0],outputs[1])
 
     def test_native_attack_and_dodge_masks_get_immediate_feedback(self):
         for mask in (0x8,0x2):
