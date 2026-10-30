@@ -1,5 +1,16 @@
 # Edit and build CE in Ghidra
 
+With simultaneous clients, first read `MULTI_LLM_WORKFLOW.md`. Studio is shared
+even across CodeBrowser windows and Git worktrees. Serialize each complete guarded
+import/save/export transaction, and release its ghidra lock before invoking
+ce_build.py, which acquires its own Studio/build locks. Automatic Git integration
+stops on Studio export changes; preserve and reconcile canonical byte edits.
+If the existing instance is occupied, clients may open their own instance with
+a verified free server port and a consistent task-owned project copy. Explicitly
+target that instance on every call. Separate windows/ports on the same project
+do not isolate bytes. Task changes return through guarded reconciliation into
+canonical BAG2CE_Studio, as specified in MULTI_LLM_WORKFLOW.md.
+
 The main editing workspace is `BAG2_ghidra/BAG2CE_Studio.gpr`.
 Double-click `Open BAG2 CE.cmd` in the project root to open Studio and its
 Character Select CodeBrowser automatically. The older BAG1

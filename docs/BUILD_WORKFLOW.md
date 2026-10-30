@@ -2,6 +2,12 @@
 
 Shared by Codex and Claude. Updated 2026-10-24.
 
+For simultaneous clients, follow `MULTI_LLM_WORKFLOW.md`. Task-owned test images
+under BAG2_build/tests/<task> are permitted with `ce_build.py build --out`; they
+do not replace the final combined candidate. The wrapper now locks Studio/build
+resources across worktrees for the entire command. Do not invoke it from inside
+a `multi_llm.py run --resource ghidra` transaction, or nest a build lock.
+
 ## Output locations
 
 - `C:\Bust a Groove 2 CE\BAG2_build\candidate\BAG2CE_USA.cue` is always the latest playable CE build.
@@ -17,7 +23,7 @@ snapshot "Bust A Groove 2 CE (Published Snapshot)" in `custom_properties.ini`.
 Check the path in game properties: `BAG2_build/candidate/BAG2CE_USA.cue`. Open an archived image directly
 when an old version is needed. Rescan the game list after rebuilding if needed.
 
-Reuse the existing candidate in place for each iteration. Do not create extra
+For single-client work reuse the existing candidate in place. Do not create extra
 playable copies or DuckStation game-list entries for individual tasks. Save
 development checkpoints with Git commits instead of accumulating test discs.
 

@@ -221,4 +221,6 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    from multi_llm import exclusive
+    with exclusive(PROJECT, 'ghidra'), exclusive(PROJECT, 'build'):
+        main()

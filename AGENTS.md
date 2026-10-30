@@ -1,5 +1,26 @@
 # Shared instructions for Codex and Claude
 
+For simultaneous clients, read `docs/MULTI_LLM_WORKFLOW.md` first. Use separate
+worktrees, explicit emulator endpoints and serialized Studio transactions. The
+coordination registry is shared through Git's common directory. Never assume
+another client's silence means it has finished. Finish through the sealed batch
+handoff; automatic source merging does not establish runtime compatibility.
+If DuckStation or Ghidra is occupied, clients may launch their own instance
+without asking again. Assign and verify a free task-owned port, record its PID
+and endpoint, and explicitly target it on every call. Never use another client's
+default endpoint. For independent Ghidra editing use a separate project copy;
+another window on the canonical project still shares its edits and requires
+serialized access. Follow the copy/reconciliation rules in the multi-client guide.
+
+The user authorizes end-to-end local integration after participating clients
+finish. The integration owner must merge completed work, resolve technical
+conflicts, reconcile Studio deltas, commit scoped results, rebuild candidate
+and run combined regressions without approval for each merge or routine fix.
+Completion includes the combined playable candidate and handoff, not merely
+awaiting_validation. Ask only when a real ambiguity requires changing intended
+behavior or discarding work. Preserve active clients until their explicit
+completion/handoff is established. Publication and pushing remain separate.
+
 Before any character, stage, song or port-related loader/UI change, read
 `docs/PORTING_BAG1.md` and follow its shared compatibility and regression rules.
 Reuse the established framing/countdown, camera-slot and sound-bank helpers;
@@ -19,7 +40,9 @@ the clip-transition hook does not cover the separate distance clamp.
 Read `docs/BUILD_WORKFLOW.md` before building or booting CE.
 Use the project's `BAG2_build` folder as the only disc output root. Do not
 create more sibling build folders. Use its single `candidate` subdirectory for
-work in progress. The top-level `BAG2CE_USA.cue` is the current published CE
+work in progress. Concurrent tests may use explicitly registered, isolated
+outputs under BAG2_build as described in MULTI_LLM_WORKFLOW.md; candidate remains
+the final combined entry point. The top-level `BAG2CE_USA.cue` is the current published CE
 disc; publishing moves the previous one into `BAG2_build/archive/`.
 Per the user's 2026-10-24 preference, candidate is always the latest playable
 build. Leave DuckStation on candidate after testing; publishing is optional
@@ -27,6 +50,8 @@ and must not change which path the user opens for the latest version.
 
 Generate and build with `python tools/ce_build.py build`. Cold-boot and test
 the candidate through native DuckStation MCP at `http://127.0.0.1:2346/mcp`.
+Concurrent isolated tests use their recorded task-owned endpoint instead; never
+fall back to 2346 when another client owns it.
 Shut down emulation before `python tools/ce_build.py publish`, then cold-boot
 the published image. Record actual tests and limitations in the handoff notes.
 Do not claim a test passed based only on successful compilation.
