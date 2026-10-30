@@ -26,6 +26,8 @@ extern s8 g_SectionTurn; /* @0x8005FB4A */
 extern u8 g_CommandsStarted; /* @0x8005FC06 */
 #undef g_FramesSinceBar
 extern s16 g_FramesSinceBar; /* @0x8005FB54 */
+#undef g_FramesSinceBeat
+extern s16 g_FramesSinceBeat; /* @0x8005FB5E */
 #undef g_XaClock
 extern s32 g_XaClock; /* @0x8008A354 */
 #undef g_BarStartFrame
@@ -115,26 +117,60 @@ void Hud_DrawButtonPopup(u8 side)
             g_HudSprites[1].clut+0x100,55,32,g_HudSprites[0].tpage,(scale*15)/10,2,OT_TOP_SLOT(2));
 }
 
-/* Compact equivalent of the retail seven-piece command-row frame. */
-void Hud_DrawCommandFrame(s16 x,s16 y)
+/* No independent animation clock. The bar starts at native beat 1 and reaches
+ * its end at the exact beat-4 judge centre, then holds until the next bar.
+ * guidance is side+1, or zero for the unchanged native entry/Mix mode. */
+static const s16 guidance_scale[8]={4352,4608,4512,4288,4096,4000,4064,4096};
+static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
 {
-    int i,mid=0,end=0; u32 *mode; SPRT *s;
+    int i,mid=0,end=0,fill=0,age=8,w,cut,shade,ox,u,v; u16 clut;
+    u32 *mode; SPRT *s;
     if(g_CommandsStarted && g_FramesSinceAheadBeat<5) {
         if((g_BeatAheadIndex&3)==0) end=-1; else mid=-1;
     }
+    if(guidance && g_CommandsStarted && g_BeatIndex>0) {
+        int start=g_BeatTimes[g_BarBeat],target=g_BeatTimes[g_BarBeat+3];
+        int elapsed=g_XaClock-start,span=target-start;
+        if(elapsed>0 && span>0) fill=elapsed>=span?168:elapsed*168/span;
+        age=g_XaClock-target;
+    } else guidance=0;
+    if(guidance) mid=0;
     for(i=0;i<7;i++) {
+        if(i==6) x++;
+        clut=g_HudSprites[3].clut+(i==6?end+5:mid+3)*0x40;
+        u=g_HudSprites[0].u+((i==0||i==6)?0x96:i==5?0xa8:0x88);
+        v=g_HudSprites[0].v+((i==0||i==6)?0x4d:0x70);
+        if(i==6 && (unsigned)age<8 && !g_ButtonPopup[guidance-1].active) {
+            PolyFT4_DrawScaledCentered_Exe(0x7f,0x7f,0x7f,x+14,y+8,
+                u,v,clut,28,17,g_HudSprites[0].tpage,guidance_scale[age],1,OT_TOP_SLOT(3));
+            continue;
+        }
+        /* Only the segment containing the moving edge needs splitting. Both
+         * pieces use the original UV/CLUT, so the silhouette stays unchanged.
+         * All filled pieces share one brightness, independent of arrow entry. */
+        cut=fill-i*28; if(cut>28) cut=28; if(cut<0) cut=0;
+        ox=0;
+        do {
+        w=28-ox; shade=0x7f;
+        if(cut && i<6 && !ox) {
+            w=cut; shade=0xa0;
+            if((g_BeatIndex&3)!=0 && g_FramesSinceBeat<5) shade=0xc0;
+        }
         mode=(u32*)g_PrimNext; s=(SPRT*)(mode+2); g_PrimNext=mode+7;
         s->tag=0x04000000; s->code=0x66;
-        s->r0=s->g0=s->b0=0x7f;
-        if(i==6) x++;
-        s->x0=x; s->y0=y; s->w=28; s->h=17;
-        s->clut=g_HudSprites[3].clut+(i==6?end+5:mid+3)*0x40;
-        s->u0=g_HudSprites[0].u+((i==0||i==6)?0x96:i==5?0xa8:0x88);
-        s->v0=g_HudSprites[0].v+((i==0||i==6)?0x4d:0x70);
+        s->r0=s->g0=s->b0=shade;
+        s->x0=x+ox; s->y0=y; s->w=w; s->h=17;
+        s->clut=clut; s->u0=u+ox; s->v0=v;
         mode[0]=0x01000000; mode[1]=0xE1000600|g_HudSprites[0].tpage;
-        OT_LINK(OT_TOP_SLOT(3),s); OT_LINK(OT_TOP_SLOT(3),mode); x+=28;
+        OT_LINK(OT_TOP_SLOT(3),s); OT_LINK(OT_TOP_SLOT(3),mode);
+        ox+=w;
+        } while(ox<28);
+        x+=28;
     }
 }
+
+/* Retain the public native ABI, including its packet-equivalent Mix flash. */
+void Hud_DrawCommandFrame(s16 x,s16 y) { command_frame(x,y,0); }
 
 /* Packet-equivalent native draw-mode reset; keeps its original entry point. */
 void Hud_AddResetDrawMode(void)
@@ -327,7 +363,7 @@ void Hud_DrawCommandRow(int x,int y,s16 *buttons,int side)
         OT_LINK(OT_TOP_SLOT(3),s); OT_LINK(OT_TOP_SLOT(3),mode);
         px-=i==0?30:28;
     }
-    Hud_DrawCommandFrame(x,y);
+    command_frame(x,y,g_PlayerCommandMode[side]==1?0:side+1);
     CE_TimingRow(x,y,side);
 }
 
@@ -371,7 +407,7 @@ void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
     c->last_target=target; v=c->shown;
     do {
         mode=(u32*)g_PrimNext; p=(SPRT*)(mode+2); g_PrimNext=mode+7;
-        p->tag=0x04000000; p->code=0x64; p->r0=p->g0=p->b0=0x80;
+        p->tag=0x04000000; *(u32*)&p->r0=0x64808080;
         p->x0=x+dx; p->y0=y+dy; p->w=16; p->h=5;
         p->u0=g_HudSprites[0].u+((v%10+9)%10)*16; p->v0=g_HudSprites[0].v-0x70;
         p->clut=g_HudSprites[4].clut;
@@ -380,3 +416,34 @@ void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
         x-=15; v/=10;
     } while(v>0);
 }
+
+/* The two native score-panel constructors differ only in horizontal UV/colour
+ * order. Share their packet writer to reclaim code, retaining both native ABIs.
+ * Preserve the untouched RGB/UV padding bytes exactly as the original does. */
+#define PANEL_PARAMS(U) u32 c0,u32 c1,u32 c2,u32 c3,s16 x,s16 y,U,u8 v,u16 clut,s16 w,s16 h,u16 tp,int abr,u32 *ot
+#define PANEL_ARGS PANEL_PARAMS(u8 u)
+#define PANEL_PASS c0,c1,c2,c3,x,y,u,v,clut,w,h,tp,abr,ot
+/* Internal U packs the mirror bit above its original byte. Keeping fourteen
+ * arguments permits o32 tail calls without extra argument-copy stack frames. */
+static __attribute__((noinline)) void score_panel(PANEL_PARAMS(unsigned packed_u))
+{
+    u32 colors[4]={c0,c1,c2,c3},*p=g_PrimNext,*q; int i,u=packed_u&255,mirror=packed_u>>8;
+    g_PrimNext=p+13; p[0]=0x0c000000;
+    for(i=0;i<4;i++) {
+        q=p+1+i*3;
+        ((u8*)q)[0]=colors[i^mirror];
+        ((u8*)q)[1]=colors[i^mirror]>>8;
+        ((u8*)q)[2]=colors[i^mirror]>>16;
+        ((s16*)q)[2]=x+((i&1)?w:0);
+        ((s16*)q)[3]=y+((i&2)?h:0);
+        ((u8*)q)[8]=u+(((i&1)^mirror)?w-mirror:0);
+        ((u8*)q)[9]=v+((i&2)?h:0);
+    }
+    ((u8*)p)[7]=abr?0x3e:0x3c;
+    ((u16*)p)[7]=clut;
+    ((u16*)p)[13]=tp|(abr?(abr-1)<<5:0);
+    OT_LINK(ot,p);
+}
+void PolyGT4_DrawGradientRect(PANEL_ARGS) { score_panel(PANEL_PASS); }
+void PolyGT4_DrawGradientRectMirrored(PANEL_ARGS)
+{ score_panel(c0,c1,c2,c3,x,y,u+256,v,clut,w,h,tp,abr,ot); }

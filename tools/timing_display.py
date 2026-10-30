@@ -22,13 +22,16 @@ WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [
     ('Hud_ScoreColorForScore', 0x800946D8, 0x46C),
-    ('Hud_DrawScore', 0x80094B44, 0x3C0),
+    # Native body ends at 95003, not 94F03 (raw decompile and instructions).
+    ('Hud_DrawScore', 0x80094B44, 0x4C0),
     ('Hud_DrawButtonPopup', 0x800958F4, 0x69C),
     # Retail TimingGauge_Draw has exactly one caller, the replaced row below.
     # Its old entry need not survive; the new C calls the relocated symbol.
     ('Hud_DrawCommandFrame', 0x80097DA0, 0x434),
     ('Hud_DrawCommandRow', 0x800981D4, 0x43C),
     ('Hud_AddResetDrawMode', 0x80098610, 0x98),
+    ('PolyGT4_DrawGradientRect', 0x80095520, 0x1E4),
+    ('PolyGT4_DrawGradientRectMirrored', 0x80095704, 0x1F0),
 ]
 BINDINGS = dict(TimingGauge_TimeToX=0x80097D08, Command_SelectNext=0x80099280,
     TimingGauge_ScaleToPixels=0x80097C98, Tile_AddRect=0x8002E96C,
@@ -124,7 +127,8 @@ def make():
         blobs[address]=struct.pack('<I',0x0C000000 | ((symbols[target]>>2)&0x3FFFFFF))
     for address,desired in blobs.items():
         previous=old.get('regions',{}).get(f'{address:08X}')
-        expected=bytes.fromhex(previous) if previous is not None else baseline[address-base:address-base+len(desired)]
+        expected=bytes.fromhex(previous) if previous is not None else b''
+        expected+=baseline[address-base+len(expected):address-base+len(desired)]
         current=p.get(name,address,len(desired))
         if current not in (expected,desired):
             raise ValueError(f'Independent Studio edit at {address:08X}; reconcile before import')
@@ -154,13 +158,13 @@ def verify_import():
 def record_annotations(receipt):
     symbols=receipt['symbols']; functions=[]; labels=[]
     for n,a in symbols.items():
-        if (n.startswith('Hud_') or n.startswith('CE_Timing') and n not in ('CE_TimingState','CE_TimingMode')
-            or n in ('rect','gradient','marker','partial','tick','feedback_enabled','TimingGauge_Draw')):
-            name='CE_C_'+n if n.startswith('Hud_') or n=='TimingGauge_Draw' else n if n.startswith('CE_') else 'CE_Timing_'+n.capitalize()
+        if (n.startswith(('Hud_','PolyGT4_')) or n.startswith('CE_Timing') and n not in ('CE_TimingState','CE_TimingMode')
+            or n in ('rect','gradient','marker','partial','tick','feedback_enabled','TimingGauge_Draw','command_frame','score_panel')):
+            name='CE_C_'+n if n.startswith(('Hud_','PolyGT4_')) or n=='TimingGauge_Draw' else n if n.startswith('CE_') else 'CE_Timing_'+n.capitalize()
             functions.append(dict(entry=f'{a:08X}',name=name,confidence='Confirmed',
                 comment='Compiled implementation in timing_display.c; native clock and judgement are authoritative.',
                 evidence='Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests.'))
-    for n in ('CE_TimingState','CE_TimingMode','CE_PracticeTimingMode','flash_colors','rainbow_hues','button_masks','command_icons','score_thresholds'):
+    for n in ('CE_TimingState','CE_TimingMode','CE_PracticeTimingMode','flash_colors','rainbow_hues','button_masks','command_icons','score_thresholds','guidance_scale'):
         labels.append(dict(at=f'{symbols[n]:08X}',name=n,confidence='Confirmed',
             comment='Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL.'))
     annotation=dict(schema=1,about='Computed compiler symbols for the guarded timing HUD import.',

@@ -96,6 +96,94 @@ class TimingTests(unittest.TestCase):
                         m.call(0x80097DA0,30,113)
                     self.assertEqual(old.packets(),new.packets(),(started,ahead,phase))
 
+    def test_compact_score_panels_match_native_including_padding(self):
+        rng=random.Random(431)
+        for entry in (0x80095520,0x80095704):
+            for abr in (0,1,2,3,4):
+                for _ in range(20):
+                    old,new=self.pair()
+                    args=[rng.getrandbits(32) for _ in range(4)]+[
+                        rng.randrange(-300,500),rng.randrange(-50,240),rng.randrange(256),rng.randrange(256),
+                        rng.randrange(65536),rng.randrange(1,256),rng.randrange(1,64),rng.randrange(1024),abr,0x801EF000]
+                    for m in (old,new):
+                        m.write(0x801E0000,b'\xa5'*52);m.put(0x801EF000,0x98765432)
+                        m.call(entry,*args)
+                    self.assertEqual(old.packets(),new.packets(),(entry,abr,args))
+                    self.assertEqual(old.read(0x801EF000,16),new.read(0x801EF000,16))
+
+    @staticmethod
+    def gpu_packets(m):
+        data=m.packets();i=0;out=[]
+        while i<len(data):
+            n=((struct.unpack_from('<I',data,i)[0]>>24)+1)*4
+            out.append(data[i:i+n]);i+=n
+        return out
+
+    def guidance_row(self,side,clock,beats=(100,120,140,160,180),mode=0,human=1,entered=0,popup=0):
+        m=Machine(True);m.put(self.symbols['CE_TimingMode'],0,'B')
+        m.put(0x8005FC06,1,'B');m.put(0x8005FB74,0,'h')
+        m.write(0x8005F7E0,struct.pack('<5h',*beats));m.put(0x8008A354,clock)
+        index=sum(t<=clock for t in beats)
+        ahead=sum(t<=clock+4 for t in beats)
+        m.put(0x8005F7C0,index,'h');m.put(0x8005FBDA,ahead,'h')
+        m.put(0x8005FB5E,clock-beats[max(0,index-1)],'h')
+        m.put(0x8005FC7E,clock+4-beats[max(0,ahead-1)],'h')
+        m.put(0x8005FBBC+side,mode,'B');m.put(0x8005E2F8+side*36,entered,'b')
+        m.put(self.symbols['CE_TimingState']+side*20+15,human,'B')
+        m.put(0x8009EE70+side*6+5,popup,'B') # ButtonPopup.active, confirmed struct offset
+        m.write(0x801D0000,struct.pack('<4H',0x20,0x2000,0x4000,0))
+        before=m.read(0x8005E2E8,72)+m.read(0x8005FC18,100)
+        m.call(0x800981D4,30+side*255,113,0x801D0000,side)
+        self.assertEqual(before,m.read(0x8005E2E8,72)+m.read(0x8005FC18,100))
+        return m
+
+    def test_guidance_fill_tracks_native_clock_for_both_control_routes(self):
+        for beats in ((100,120,140,160,180),(317,334,352,369,387),(7,41,76,110,145)):
+            for side in (0,1):
+                for mode in (0,2):
+                    for clock in range(beats[0],beats[4]):
+                        expected=min(168,(clock-beats[0])*168//(beats[3]-beats[0]))
+                        reference=None
+                        for human,entered in ((1,0),(1,2),(0,-1),(0,2)):
+                            m=self.guidance_row(side,clock,beats,mode,human,entered)
+                            packets=self.gpu_packets(m)
+                            frame=[p for p in packets if p[7]==0x66]
+                            filled=[p for p in frame if p[4] in (0xa0,0xc0)]
+                            self.assertEqual(sum(struct.unpack_from('<h',p,16)[0] for p in filled),expected)
+                            shades={p[4] for p in filled};self.assertLessEqual(len(shades),1)
+                            index=sum(t<=clock for t in beats)
+                            flash=(index&3)!=0 and clock-beats[index-1]<5
+                            if filled:self.assertEqual(shades,{0xc0 if flash else 0xa0})
+                            # Completion can dim icons; their XY/UV/dimensions stay native.
+                            icons=[p for p in packets if p[7]==0x64]
+                            geom=[p[8:] for p in icons]
+                            if reference is None:reference=geom
+                            else:self.assertEqual(reference,geom)
+                            self.assertLessEqual(len(m.packets()),3*28+8*28+12)
+
+    def test_mix_command_row_packets_match_native_for_each_side_and_beat(self):
+        for side in (0,1):
+            for clock in range(100,180):
+                m=self.guidance_row(side,clock,mode=1)
+                old=Machine()
+                for a,n in ((0x8005FC06,1),(0x8005FBDA,2),(0x8005FC7E,2),(0x8005E2F8+side*36,1)):
+                    old.write(a,m.read(a,n))
+                old.write(0x801D0000,struct.pack('<4H',0x20,0x2000,0x4000,0))
+                old.call(0x800981D4,30+side*255,113,0x801D0000,side)
+                self.assertEqual(old.packets(),m.packets(),(side,clock))
+
+    def test_fourth_beat_box_bounces_from_clock_without_a_success(self):
+        for side in (0,1):
+            for clock in range(156,170):
+                m=self.guidance_row(side,clock,human=0,entered=-1)
+                quads=[p for p in self.gpu_packets(m) if p[7]&0xfc==0x2c]
+                self.assertEqual(len(quads),int(160<=clock<168),(side,clock))
+                if quads:
+                    p=quads[0];xy=[struct.unpack_from('<hh',p,o) for o in (8,16,24,32)]
+                    self.assertLessEqual(max(x for x,y in xy)-min(x for x,y in xy),32)
+                    self.assertLessEqual(max(y for x,y in xy)-min(y for x,y in xy),20)
+                    self.assertEqual((min(x for x,y in xy)+max(x for x,y in xy))//2,30+side*255+183)
+
     def test_draw_mode_reset_matches_retail_packet_and_ordering(self):
         for link in (0,0x123456,0x09FFFFFF):
             old,new=self.pair()
