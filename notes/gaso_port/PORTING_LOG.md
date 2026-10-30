@@ -128,3 +128,33 @@ pre-fix logs in `runtime/fixes/before/`.
   - Not run: a pair victim (Capoeira / Chichi & Sally: the second object gets the stance but no
     hold), Gas-O on P2 (same C at the P2 overlay base), costume 2.
 - Live card unchanged after all runs (ef9334a2...).
+
+## 2026-10-30: the jar victim's animation is BAG1's choking pose (user report)
+
+User: the victim frozen in the jar does not play what BAG1 shows; play BAG1 and look. Runtime on
+a separate DuckStation (port 2347, its own empty cards; cold boots only, no save states). Scripts
+and evidence: `notes/gaso_port/runtime/bag1_jar/`; details `OVERLAY.md` section 7.
+- **BAG1 seen.** 2PLAYER GAME, Gas-O vs Heat (P2 pad idle, so no dodge). BAG1's attack is the
+  Triangle command, matched once per bar at the downbeat (80021D50.., command lists
+  80056CA0[mode][7] -> 110); `bag1_jar_watch.py` frame-steps to the downbeat and presses it. First
+  landed jar: breakpoint 80022578 (victim side 1, attacker id 9), log `heat1/log.json`, shots
+  `heat1/f*.png`. Heat plays clip 70: a static choking pose (right arm up over the head, left hand
+  at the mouth, knees bent in; f032/f128/f260), blended in from his dance step (weight 0x500 ->
+  0x1000), held until the knock-down timer reached 0 (2 bars after the re-request), then the basic
+  step (blend 0x200 +0x40) on the frame the jar went. Confirmed.
+- **Not in BAG2.** Clip 70's joint angles are identical in 12 of BAG1's 14 clip sets; BAG2 Heat's
+  101 clips have nothing within ~20 degrees (`pose_match.py`); the previous port's still stance
+  (clip 71) is ~34 degrees off. So no BAG2 state/clip is "the equivalent".
+- **Fix.** HitReactionClip[22][0] 0x6A -> 0x6C (slot 70, a pre-song stance); gaso_attack.c lends
+  that slot BAG1's clip 70 with the victim's own root from his attack until the jar goes
+  (pose_lend / pose_watch / pose_return), `victim_hold` removed; the jar now stays until the
+  victim leaves the pose (BAG2 releases the victim a bar after recover_bars reaches 0).
+- **Prototype on the ff36e10 candidate** (RAM writes doing what pose_lend does, `bag2_lend_proto.py`):
+  Comet took the pose in the jar (`proto1/proto1_130.png`), slot 70 played for exactly 3 bars,
+  dancing resumed after.
+- **The compiled C injected into that candidate** (`bag2_inject_test.py`, `inj1/`; written at the
+  DBI loader's return before his code first ran): lent at his attack, Comet choked in the jar for 3
+  bars, danced again at i=379 and the jar went and the slot came back one frame later. Confirmed
+  for the code; the rebuilt candidate still needs its own cold-boot check.
+- Static: overlay compiles (effect 8362/8428 bytes, P2 state end +0x3EA4 < +0x3EA7),
+  test_gaso_overlay 24/24. test_gaso_port's victim test and check_attacks need the rebuild.

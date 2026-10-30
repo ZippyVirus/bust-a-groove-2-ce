@@ -7,11 +7,13 @@
  * ring, additive, fading) blows out of it, and 33 frames later grey smoke puffs rise from
  * the victim's head in a loop of four while a cough sound repeats. If the attack is dodged
  * the jar vanishes as soon as the attack is resolved; on a hit it stays until the victim gets
- * up. Separately, dance clips fire hand code 0x76E: four jets of eight smoke puffs blow out
- * of his body (node 8, the gas tank) and fade.
+ * up. Inside it the victim chokes: BAG1's own victim pose (clip 70, lent to the victim, see
+ * "Victim pose" below). Separately, dance clips fire hand code 0x76E: four jets of eight smoke
+ * puffs blow out of his body (node 8, the gas tank) and fade.
  *
- * Visual and sound only: hits, knock-down and score are resolved by the executable (Game
- * Flow MatchSide), as for Frida's wolf, Hamm's burger and Pinky's cards.
+ * Hits, knock-down and score are resolved by the executable (Game Flow MatchSide), as for
+ * Frida's wolf, Hamm's burger and Pinky's cards; the effect is visual and sound, plus the
+ * victim pose clip it lends.
  *
  * Source: BAG1 USA PLAYER1E/P_GAS_A1.DFS, DBI_ child, body loaded at 801DA778 (P2 copy
  * P_GAS_B1 at 801DDF94 is the same code apart from the prop pointer 80069388); full listing
@@ -71,6 +73,8 @@
  *   sounds              0x1806 -> 0x2406 (result), 0x180A -> 0x240A (cough)
  *   victim actor record 800693A8 (+0x34 root-travel radius, set to 0x7FFFFFFF while the jar
  *                       sits, restored from +0x38): no BAG2 per-actor radius exists; not ported
+ *   victim clip tables  +0x370C frames / +0x3710 clips -> +0x828 / +0x824, events +0x82C
+ *                       (Confirmed: BAG2 set-up 80030B20..80030B6C, 80012418, 80012490)
  *
  * BAG1 world lengths are sized for his BAG1 actor scale 800558FC[9] = 116; every BAG1
  * constant length (heights, speeds, gravity, offsets, jar scale offsets) is converted by
@@ -85,7 +89,10 @@
  *     BAG1 value of the same character and 0x186 (BAG1's common value) for the others; BAG1's
  *     wider jar for BAG1 stage 11 / BAG1 id 13 has no BAG2 counterpart;
  *   - the gas quads' OT index (BAG1 otz - 0x60 - 500) is clamped at 0;
- *   - smoke frame u/v add the HUD record's u/v, as the BAG2 native users of the sheet do.
+ *   - smoke frame u/v add the HUD record's u/v, as the BAG2 native users of the sheet do;
+ *   - the victim pose: BAG1 dancers carry it as their own clip 70, BAG2 dancers have none, so
+ *     the overlay lends BAG1's to the victim while the attack runs (pose_lend); its root x/z
+ *     are the victim's stance's, its hip height the stance's lowered as BAG1 lowers it.
  */
 typedef signed char s8;
 typedef unsigned char u8;
@@ -137,7 +144,6 @@ extern volatile u8 g_paused;
 extern u8 *g_actor[2][2];                /* [side][object]: object 0 = the character */
 extern u8 *g_prop[2][2];                 /* [side][0]: prop model of the side's character */
 extern u8 g_match_side[2][0x32];         /* MatchSide records (Game Flow) */
-extern u8 g_anim_ctrl[2][0x98];          /* per-side clip controllers (Actor_RequestClip's a0) */
 extern MATRIX g_screen_mat;
 extern u8 *volatile g_light;             /* light matrix pointer native prop draws set */
 extern u32 *g_ot;                        /* current ordering table */
@@ -175,18 +181,28 @@ extern u8 g_hud_tex[];                   /* HUD/effect texture records, 0x30 byt
 #define TEX_CLUT         0x14
 #define TEX_TPAGE        0x16
 #define HUD_SMOKE_CLUT   0xA4    /* record 3's CLUT (+0x90 + 0x14) */
-/* MatchSide */
-/* Clip controller (FUN_8002ABA8, 80060CC8 + side * 0x98): +0 actor, +0x10 phase, +0x14 speed
- * added to the phase every frame; the actor's frame +0x1554 advances by phase >> 28. */
-#define CTRL_ACTOR       0x00
-#define CTRL_SPEED       0x14
-#define CHAR_CLIP        0x154C
-/* BAG1 traps Gas-O's victim standing in the jar: BAG1 80022564 gives attacker 9 victim state
- * 0x7B, a static standing pose (clip 70), held until the knock-down timer runs out. BAG2's
- * nearest is state 0x6A (HitReactionClip[22][0], native_tables), the still stance clip 71
- * (state table 80052BFE); its frame is held while the jar is down (victim_hold). */
-#define STILL_CLIP       71
-#define HOLD_DELAY       8       /* frames for the request's blend into the stance */
+/* Victim pose. BAG1 80022564 gives attacker 9 its own victim state 0x7B, which plays clip 70
+ * (state table 800558B3): one pose shared by every BAG1 dancer (the same 19 joint angles in
+ * 12 of the 14 BAG1 clip sets, Strike and Kitty-N bend one leg joint, track 5, differently;
+ * two equal keys; only the root differs). The victim chokes: right arm
+ * thrown up over the head, left hand at the mouth, knees bent in. BAG1 blends into it (0x400,
+ * +0x100 a frame), holds it until the knock-down timer runs out and blends back into the basic
+ * step (Confirmed at runtime, notes/gaso_port/runtime/bag1_jar/). No BAG2 dancer has this
+ * clip (Heat's nearest of 101 is ~20 degrees off on average; pose_match.py there), so the
+ * overlay lends it: from his attack until the jar goes, the victim's clip slot POSE_CLIP
+ * points at a copy of BAG1's clip with the victim's own root, and HitReactionClip[22][0] =
+ * state 0x6C (native_tables) plays that slot (state table 80052C00 = 70, the second pre-song
+ * stance, requested only before a song; BAG2's default blend 0x400 / +0x100 as BAG1's 0x7B).
+ * The exe requests, holds (recover_bars, 3 bars) and releases it as any hit reaction. */
+#define CHAR_CLIP        0x154C  /* clip playing (u32) */
+#define CHAR_CLIP_COUNT  0x820
+#define CHAR_CLIP_PTRS   0x824   /* u8 *[count]: clip data, after its size word */
+#define CHAR_CLIP_FRAMES 0x828   /* u16[count] */
+#define CHAR_CLIP_EVENTS 0x82C   /* u8 *[count]: clip + o + *(clip + o), o = *(u32 *)clip */
+#define POSE_CLIP        70
+#define STANCE_CLIP      71      /* BAG2 role of BAG1 clip 60, the stance (build_frida_model) */
+#define POSE_SIZE        348
+#define POSE_TRACKS      7       /* track count and list, 20 bytes */
 #define SIDE_RECOVER     0x22
 #define SIDE_ATTACK      0x2C
 #define SIDE_HIT         0x2D
@@ -228,9 +244,11 @@ static struct {
     u8 landed[2];        /* 801DDF26 */
     s8 puffs_on;         /* 801DDF28 */
     s8 cough_on;         /* 801DDF29 */
-    s8 frozen;           /* BAG2 only: the victim's clip speed is held at 0 (victim_hold) */
-    s32 frozen_speed;    /* its speed before the hold */
-    s32 hold;            /* frames in the hit state */
+    /* BAG2 only: the victim pose lent to the targets (pose_lend) and what target i's slot held.
+     * One copy: a pair's objects share their clip tables, or take the first object's root.
+     * (Two would reach P2 +0x3EA7, the bytes the exe reads for Capoeira, test_gaso_overlay.) */
+    u32 pose[POSE_SIZE / 4];
+    struct { u8 *actor, *clip, *events; u16 frames; u8 seen; } lent[2];
 } G __attribute__((section(".bss.gaso")));
 
 static const MATRIX identity = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, 0, {0, 0, 0}};
@@ -261,6 +279,45 @@ static const struct { u8 u, v; s16 w, h; } smoke_frame[16] = {
     {0x41, 0, 21, 16}, {0x5A, 2, 27, 19}, {0x77, 1, 32, 24}, {0x98, 2, 40, 28},
     {0xC0, 2, 40, 29}, {0x00, 18, 40, 29}, {0x28, 18, 40, 29}, {0x50, 27, 40, 28},
     {0x78, 34, 40, 29}, {0xA0, 35, 40, 29}, {0xC8, 34, 40, 29}, {0x00, 47, 39, 25},
+};
+
+/* BAG1 victim pose: clip 70 of BAG1 Heat (PLAYER2/P_HEATA2.DFS; the BAG1 and BAG2 clip formats
+ * and joint numbering are the same, tools/bag2anim.py). 2 frames, step 1, tracks 0..18, two
+ * equal keys; root x/y/z start values 20 / 1443 / -17 (replaced per victim, pose_lend); no
+ * events. */
+static const u8 bag1_pose[POSE_SIZE] __attribute__((aligned(4))) = {
+    0x1C,0x00,0x00,0x00,0x02,0x00,0x01,0x13,0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,
+    0x08,0x09,0x0A,0x0B,0x0C,0x0D,0x0E,0x0F,0x10,0x11,0x12,0x00,0x30,0x01,0x00,0x00,
+    0x05,0x00,0x14,0x00,0x00,0x05,0x00,0xA3,0x05,0x00,0x05,0x00,0xEF,0xFF,0x00,0x05,
+    0x00,0xF1,0x0F,0x78,0x05,0x00,0xEF,0x00,0x78,0x05,0x00,0xA6,0x0F,0x78,0x05,0x00,
+    0x09,0x00,0x78,0x05,0x00,0x64,0x0F,0x78,0x05,0x00,0xB8,0x0F,0x78,0x05,0x00,0x0E,
+    0x0E,0x78,0x05,0x00,0xB2,0x0F,0x78,0x05,0x00,0xBC,0x00,0x78,0x05,0x00,0x6E,0x01,
+    0x78,0x05,0x00,0x25,0x06,0x78,0x05,0x00,0xE7,0x0F,0x78,0x05,0x00,0x24,0x0C,0x78,
+    0x05,0x00,0xF3,0x0F,0x78,0x05,0x00,0x0D,0x00,0x78,0x05,0x00,0xDE,0x0F,0x78,0x05,
+    0x00,0x70,0x0F,0x78,0x05,0x00,0xB6,0x00,0x78,0x05,0x00,0x24,0x03,0x78,0x05,0x00,
+    0x0C,0x00,0x78,0x05,0x00,0x09,0x00,0x78,0x05,0x00,0xC4,0x0F,0x78,0x05,0x00,0x55,
+    0x0F,0x78,0x05,0x00,0x58,0x0F,0x78,0x05,0x00,0xFA,0x0F,0x78,0x05,0x00,0x42,0x0F,
+    0x78,0x05,0x00,0xCE,0x0F,0x78,0x05,0x00,0xF8,0x0F,0x78,0x05,0x00,0x30,0x08,0x78,
+    0x05,0x00,0x5D,0x0F,0x78,0x05,0x00,0xF8,0x0F,0x78,0x05,0x00,0x2F,0x00,0x78,0x05,
+    0x00,0x48,0x00,0x78,0x05,0x00,0xB5,0x0F,0x78,0x05,0x00,0x5A,0x00,0x78,0x05,0x00,
+    0x47,0x00,0x78,0x05,0x00,0x22,0x0F,0x78,0x05,0x00,0x21,0x00,0x78,0x05,0x00,0x4B,
+    0x0F,0x78,0x05,0x00,0xB1,0x0E,0x78,0x05,0x00,0x32,0x00,0x78,0x05,0x00,0x64,0x01,
+    0x78,0x05,0x00,0x4C,0x03,0x78,0x05,0x00,0xFB,0x09,0x78,0x05,0x00,0x90,0x06,0x78,
+    0x05,0x00,0xAE,0x06,0x78,0x05,0x00,0x5D,0x07,0x78,0x05,0x00,0xE3,0x06,0x78,0x05,
+    0x00,0x5A,0x0D,0x78,0x05,0x00,0x5D,0x09,0x78,0x05,0x00,0x3C,0x07,0x78,0x05,0x00,
+    0xFD,0x02,0x78,0x05,0x00,0x03,0x01,0x78,0x05,0x00,0x99,0x0E,0x78,0x05,0x00,0xEF,
+    0x01,0x78,0x05,0x00,0x3C,0x03,0x78,0x05,0x00,0x19,0x02,0x78,0x00,0x00,0x04,0x00,
+    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
+};
+
+/* Hip height in the pose against the stance, x4096, by BAG2 id: BAG1 root Y of clip 70 / clip
+ * 60 of the same character (Heat 1443/1571); characters BAG1 does not have take the median of
+ * BAG1's 14 clip sets. The victim's pose root Y = its own stance (clip 71) root Y * this. */
+static const u16 pose_hip[32] = {
+    3762, 3852, 3808, 3808, 3760, 3857, 3808, 3815,   /* Heat Strike Comet Tsutomu Kelly Shorty Pander Kitty-N */
+    3748, 3808, 3954, 3788, 3857, 3808, 3808, 3808,   /* Hiro Bi-O Capoeira Robo-Z Columbo SushiBoy Chichi Doi */
+    3808, 3808, 3808, 3594, 4373, 3699, 3802, 3808,   /* McLoad H-Kong 18 Frida Hamm Pinky Gas-O */
+    3808, 3808, 3808, 3808, 3808, 3808, 3808, 3808,
 };
 
 /* A BAG1 world length at his current BAG2 size. */
@@ -572,34 +629,111 @@ NOINLINE static void jar_update(u8 *c)
     }
 }
 
-/* BAG2 only: keeps the trapped victim still (BAG1's static pose) while the jar is down. Holds
- * only the stance clip, so a victim in any other clip is never touched; release puts the speed
- * back unless a later clip request has already set its own. */
-NOINLINE static void victim_hold(u8 *c, int on)
+/* Start value of root stream k (0 x, 1 y, 2 z) of a clip: the streams start at its offset word
+ * + 4, each {u16 size, s16 start, deltas} (bag2anim.py). Byte access: streams are unaligned. */
+NOINLINE static u8 *root_start(u8 *clip, int k)
 {
-    u8 *ctrl = g_anim_ctrl[c[CHAR_SIDE] ^ 1];
-    u8 *o = AT(ctrl, CTRL_ACTOR, u8 *);
+    u8 *p = clip + AT(clip, 0, u32) + 4;
 
-    if (on) {
-        G.hold += g_frame_step;
-        if (o == 0 || AT(o, CHAR_CLIP, s32) != STILL_CLIP || G.hold < HOLD_DELAY)
-            return;
-        if (!G.frozen) {
-            G.frozen_speed = AT(ctrl, CTRL_SPEED, s32);
-            G.frozen = 1;
+    while (k-- > 0)
+        p += p[0] | p[1] << 8;
+    return p + 2;
+}
+
+/* BAG2 only (see "Victim pose"): from his attack on, the targets' clip slot POSE_CLIP plays a
+ * copy of BAG1's pose with the first target's stance root (hips lowered by pose_hip). Only for a
+ * skeleton with the pose's joints (all 18 BAG2 dancers' stances have tracks 0..18); a pair's
+ * second object that shares the first one's tables is lent once. */
+NOINLINE static void pose_lend(u8 *c)
+{
+    int i, k;
+
+    for (i = 0; i <= G.pair; i++) {
+        u8 *o = target(c, i), *pose = (u8 *)G.pose, *stance, **clips;
+        s32 v;
+
+        if (!o || G.lent[i].actor || AT(o, CHAR_CLIP_COUNT, u32) <= STANCE_CLIP)
+            continue;
+        clips = AT(o, CHAR_CLIP_PTRS, u8 **);
+        if (i && clips == AT(target(c, 0), CHAR_CLIP_PTRS, u8 **))
+            continue;
+        stance = clips[STANCE_CLIP];
+        if (!stance || !AT(stance, 0, u32))
+            continue;
+        for (k = 0; k < 20; k++)
+            if (stance[POSE_TRACKS + k] != bag1_pose[POSE_TRACKS + k])
+                break;
+        if (k < 20)
+            continue;
+        if (!G.lent[0].actor) {              /* the first object lent fills the copy */
+            for (k = 0; k < POSE_SIZE; k++)
+                pose[k] = bag1_pose[k];
+            for (k = 0; k < 3; k++) {
+                u8 *from = root_start(stance, k), *to = root_start(pose, k);
+                v = (s16)(from[0] | from[1] << 8);
+                if (k == 1)
+                    v = v * pose_hip[o[CHAR_ID] & 31] >> 12;
+                to[0] = (u8)v;
+                to[1] = (u8)(v >> 8);
+            }
         }
-        AT(ctrl, CTRL_SPEED, s32) = 0;
-        return;
+        G.lent[i].actor = o;
+        G.lent[i].clip = clips[POSE_CLIP];
+        G.lent[i].frames = AT(o, CHAR_CLIP_FRAMES, u16 *)[POSE_CLIP];
+        G.lent[i].events = AT(o, CHAR_CLIP_EVENTS, u8 **)[POSE_CLIP];
+        k = AT(pose, 0, u32);
+        AT(o, CHAR_CLIP_EVENTS, u8 **)[POSE_CLIP] = pose + k + AT(pose + k, 0, u32);
+        AT(o, CHAR_CLIP_FRAMES, u16 *)[POSE_CLIP] = AT(pose, 4, u16);
+        clips[POSE_CLIP] = pose;
     }
-    if (G.frozen && AT(ctrl, CTRL_SPEED, s32) == 0)
-        AT(ctrl, CTRL_SPEED, s32) = G.frozen_speed;
-    G.frozen = 0;
-    G.hold = 0;
+}
+
+/* Gives target i's slot back (unless something else has rebuilt it since). */
+NOINLINE static void pose_return(int i)
+{
+    u8 *o = G.lent[i].actor;
+
+    if (!o)
+        return;
+    if (AT(o, CHAR_CLIP_PTRS, u8 **)[POSE_CLIP] == (u8 *)G.pose) {
+        AT(o, CHAR_CLIP_PTRS, u8 **)[POSE_CLIP] = G.lent[i].clip;
+        AT(o, CHAR_CLIP_FRAMES, u16 *)[POSE_CLIP] = G.lent[i].frames;
+        AT(o, CHAR_CLIP_EVENTS, u8 **)[POSE_CLIP] = G.lent[i].events;
+    }
+    G.lent[i].actor = 0;
+}
+
+NOINLINE static void pose_return_all(void)
+{
+    pose_return(0);
+    pose_return(1);
+}
+
+/* Every frame: seen 1 while a target plays the pose; when it then plays any other clip (it got
+ * up, or the song ended while it was trapped) seen 2 and the slot goes back. */
+NOINLINE static void pose_watch(void)
+{
+    int i;
+
+    for (i = 0; i < 2; i++) {
+        u8 *o = G.lent[i].actor;
+        if (!o)
+            continue;
+        if (AT(o, CHAR_CLIP, s32) == POSE_CLIP) {
+            G.lent[i].seen = 1;
+        } else if (G.lent[i].seen) {
+            G.lent[i].seen = 2;
+            pose_return(i);
+        }
+    }
 }
 
 /* 801DB2E8: result sound once the attack is resolved; a dodge ends the effect at once, a hit
  * when the victim gets up: BAG1 keeps the jar while the knock-down timer is above 0
- * (801DB3C8 lh +0xA; bgtz), here recover_bars (3 on the hit bar, dancing resumes at 0). */
+ * (801DB3C8 lh +0xA; bgtz) and the victim gets up on the frame it runs out. BAG2's victim gets
+ * up a bar after recover_bars reaches 0, so the jar stays while the victim plays the pose and
+ * goes on the frame it leaves it (the slot goes back then too); without the pose (none lent)
+ * while recover_bars is above 0. */
 NOINLINE static void hit_update(u8 *c)
 {
     u8 *opp = g_match_side[c[CHAR_SIDE] ^ 1];
@@ -613,14 +747,13 @@ NOINLINE static void hit_update(u8 *c)
         G.hit = opp[SIDE_HIT] ? 2 : 3;
         break;
     case 2:
-        if (AT(opp, SIDE_RECOVER, s16) > 0) {
-            victim_hold(c, 1);
+        if (G.lent[0].seen == 1 || (!G.lent[0].seen && AT(opp, SIDE_RECOVER, s16) > 0))
             break;
-        }
-        victim_hold(c, 0);
+        pose_return_all();
         G.active = 0;
         break;
     case 3:
+        pose_return_all();
         G.active = 0;
         break;
     }
@@ -743,12 +876,15 @@ NOINLINE static int has_pair(u8 *c)
 }
 
 /* 801DAAA4: every attack event resets the effect; value 1 starts it. The jar starts falling
- * 16 frames before the request ends. */
+ * 16 frames before the request ends. The victim pose is lent from here, a bar or more before
+ * the exe requests the hit reaction (BAG2 only). */
 void gas_attack(u8 *c, int value, int frames)
 {
     int i;
 
-    victim_hold(c, 0);                   /* a new attack ends any hold of the last one */
+    pose_return_all();                   /* a new attack ends the last one's loan */
+    G.lent[0].seen = 0;
+    G.lent[1].seen = 0;
     G.start_at = (s16)(frames - 0x10);
     if (value == 1)
         G.active = 1;
@@ -772,13 +908,16 @@ void gas_attack(u8 *c, int value, int frames)
     G.hit = -1;
     G.cough_on = 0;
     G.cough_timer = 0;
+    if (value == 1)
+        pose_lend(c);
 }
 
-/* 801DAF54 */
+/* 801DAF54 (+ BAG2's pose_watch) */
 void gas_frame(u8 *c)
 {
     int k;
 
+    pose_watch();
     if (G.active == 1) {
         G.elapsed += g_frame_step;
         if (G.start_at < G.elapsed) {
@@ -799,6 +938,8 @@ void gas_reset(void)
     G.puffs_on = 0;
     G.landed[0] = 0;
     G.landed[1] = 0;
-    G.frozen = 0;                        /* init: new clips set their own speeds */
-    G.hold = 0;
+    /* init (new actors, their clip tables built afresh): nothing is on loan, nothing to give
+     * back into tables that may no longer exist */
+    G.lent[0].actor = 0;
+    G.lent[1].actor = 0;
 }

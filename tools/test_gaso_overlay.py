@@ -39,7 +39,6 @@ ALLOWLIST = {
     'g_prop': (0x80060E20, 16, 'BAG1 80069380; loader FUN_80030A4C writes 80060E20/28'),
     'g_match_side': (0x8005FC18, 0x64, 'MatchSide [2], decomp/game_flow/readable/bag2_game_flow_types.h'),
     'g_light': (0x80060CB8, 4, 'Hamm burger prop draw'),
-    'g_anim_ctrl': (0x80060CC8, 2 * 0x98, 'clip controllers [2]: Actor_RequestClip a0, FUN_8002ABA8 +0x14 speed (victim_hold)'),
     'g_hud_tex': (0x80055FCC, 0xC0, 'BAG1 80058FF4; native stage 233 smoke draw'),
 }
 
@@ -391,6 +390,39 @@ class GasoOverlayTests(unittest.TestCase):
         self.assertEqual(offsets, struct.unpack_from('<15i', self.bag1_ovl, 0x801DCF04 - BAG1_BASE) + (0,))
         dirs = struct.unpack('<8i', self.rodata(go.P2, 'jet_dir', 32))
         self.assertEqual(dirs, struct.unpack_from('<8i', self.bag1_ovl, 0x801DA79C - BAG1_BASE))
+
+    def test_victim_pose_is_bag1_clip_70(self):
+        """BAG1 attacker 9 -> victim state 0x7B (80022564) -> clip 70 (state table 8005589C - 100):
+        one pose in all 14 BAG1 clip sets (same joint angles; only the root differs). The overlay
+        carries BAG1 Heat's clip 70 byte for byte and lends it (gaso_attack.c pose_lend); pose_hip
+        is BAG1's clip-70 / clip-60 root Y by BAG2 id, the median of the 14 for the others."""
+        import statistics
+        import bag2anim
+        import build_frida_model as f
+        self.assertEqual(self.bag1[0x800 + 0x8005589C - 0x80010000 + 0x7B - 100], 70)
+        name = lambda i: self.bag1[0x800 + 0x800146F8 - 0x18 * i - 0x80010000:][:8].decode()
+        clips = [bag2anim.clip_list(f.kids((f.BAG1 / 'PLAYER2' / f'{name(i)}.DFS').read_bytes())[1])[0]
+                 for i in range(14)]
+        self.assertEqual(name(0), 'P_HEATA2')
+        pose = self.rodata(go.P2, 'bag1_pose', 348)
+        self.assertEqual(pose, clips[0][70])
+        decoded = [bag2anim.decode_clip(c[70]) for c in clips]
+        bones = lambda d: {t: v for t, v in d['tracks'].items() if t != -1}
+        for i, d in enumerate(decoded):
+            self.assertEqual((d['frames'], sorted(bones(d))), (2, list(range(19))), name(i))
+            # Strike (1, second key) and Kitty-N (7) bend one leg joint (track 5) differently;
+            # the port lends the shared pose to every victim
+            differ = [t for t in range(19) if bones(d)[t] != bones(decoded[0])[t]]
+            self.assertEqual(differ, [5] if i in (1, 7) else [], name(i))
+        root_y = lambda c: bag2anim.decode_clip(c)['tracks'][-1][0][1]
+        hip = {i: round(root_y(c[70]) * 4096 / root_y(c[60])) for i, c in enumerate(clips)}
+        median = int(statistics.median(hip.values()))
+        twins = {0: 0, 1: 1, 4: 4, 5: 5, 7: 7, 8: 8, 10: 10, 11: 11, 12: 12, 19: 2, 20: 3, 21: 6, 22: 9}
+        got = struct.unpack('<32H', self.rodata(go.P2, 'pose_hip', 64))
+        self.assertEqual(got, tuple(hip[twins[i]] if i in twins else median for i in range(32)))
+        # the pose's root streams sit where pose_lend's root_start finds them
+        off = struct.unpack_from('<I', pose)[0]
+        self.assertEqual(struct.unpack_from('<Hh', pose, off + 4 + 5), (5, 1443))
 
     def test_smoke_table_is_a_bag2_native_one(self):
         """The 16 smoke frames also sit in BAG2's native stage overlays (drawn with HUD record

@@ -339,19 +339,33 @@ BAG1 `RotMatrix 8004BCEC` is BAG2 `800465CC` (both start like `8004633C`).
 
 - Every port implements its BAG1 attack effect (overlay side) **and** its BAG1 victim reaction
   (exe side). The reaction is not only the `[1]` effect byte: `HitReactionClip[attacker][0]` is
-  the victim's **state** (BAG2 80028150: 200..204 -> clips 85..93 via 80052C5C/64; 0x6A -> the
-  still stance, clip 71, 80052BFE). BAG1 picks it from table `80054E78[BAG1 id]`, except Gas-O
-  (80022564: his own state 0x7B, a static standing pose, no effect call). A template's 202 makes
-  the victim crumple to the floor; Gas-O's victim must stand trapped in the jar: state 0x6A plus
-  `victim_hold` in `decomp/gaso/overlay/gaso_attack.c`, which holds the stance's frame (clip
-  controller 80060CC8 + side*0x98, +0x14 speed = 0) only while that clip plays, and releases it
-  with the jar (BAG1 keeps both while the knock-down timer is above 0: recover_bars > 0).
+  the victim's **state** (BAG2 80028150: 200..204 -> clips 85..93 via 80052C5C/64; 100..199 ->
+  80052BF8 + state - 100, e.g. 0x6A -> the still stance 71, 0x6C -> 70). BAG1 picks it from table
+  `80054E78[BAG1 id]`, except Gas-O (80022564: his own state 0x7B, no effect call).
+- **Look at the reaction in BAG1 before choosing it** (user rule, 2026-10-30): a guessed "nearest"
+  state shipped twice for Gas-O (Bi-O's 202 crumpled the victim; 0x6A, a frozen still stance, was
+  not BAG1's either). BAG1's 0x7B plays clip 70, a static choking pose (arm over the head, hand at
+  the mouth) that every BAG1 clip set carries and no BAG2 clip resembles. Seen and logged with
+  `notes/gaso_port/runtime/bag1_jar/bag1_jar_watch.py` (BAG1 2P match, P2 idle; BAG1's attack is
+  the Triangle command, evaluated once per bar at the downbeat, so the script frame-steps to it).
+- When BAG2 has no such clip, the attacker's overlay can lend one: Gas-O's `pose_lend`
+  (`decomp/gaso/overlay/gaso_attack.c`) points the victim's clip slot 70 (+0x824/+0x828/+0x82C
+  tables, built per actor at 80030B20) at a copy of BAG1's clip 70 with the victim's own root,
+  from his attack event until the victim leaves the pose, and state 0x6C plays that slot (a
+  pre-song stance, never requested mid-song). BAG1 and BAG2 clips share their format and joint
+  numbering (tools/bag2anim.py); the decoder caches by clip pointer, so a swapped pointer is
+  decoded afresh. Lend before the exe requests the state: the request sizes the playback by the
+  slot's frame count.
+- Hold and release like BAG1: BAG1 frees the victim on the frame its knock-down timer runs out;
+  BAG2 frees it a bar after recover_bars reaches 0, so an effect that marks the trap (the jar)
+  should end when the victim leaves the reaction clip, not at recover_bars 0.
 - Gate: `tools/bag1_ports.json` `attack` per port: `effect`, `bag1_victim` (checked against the
   BAG1 executable) and `victim` (checked against the built, relinked HitReactionClip row of the
-  port's char_id; 0 for costume ports). `check_port_compatibility.check_attacks` fails the build
-  when the declaration is missing or either side drifts. New ports must add it.
+  port's char_id; 0 for costume ports); optional `bag1_victim_clip` / `victim_clip`: the clip each
+  game's victim state plays, checked in both executables. `check_port_compatibility.check_attacks`
+  fails the build when the declaration is missing or either side drifts. New ports must add it.
 - Runtime: land the attack on a native victim and log the victim's clip/frame/hips per frame
-  (`notes/gaso_port/runtime/jar_check.py`); a reaction that drops the hips is wrong for a jar.
+  (`notes/gaso_port/runtime/jar_check.py`), with screenshots next to BAG1's.
 
 ### Anti-clone gate (2026-10-28)
 

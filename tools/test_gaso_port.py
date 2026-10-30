@@ -82,16 +82,21 @@ class GasoPortTests(unittest.TestCase):
         for c in range(2):
             self.assertEqual(table_row(self.exe, 'NameLabelRecords', c, GASO), bytes(G.LABEL))
 
-    def test_victim_is_trapped_standing(self):
-        """BAG1 traps his victim standing in the jar (attacker-9 state 0x7B). BAG2's state 0x6A
-        plays the still stance (state table 80052BFE = clip 71), the clip gaso_attack.c holds;
-        202 (Bi-O's) crumpled the victim to the floor. No exe-side effect (his own smoke)."""
-        self.assertEqual(table_row(self.exe, 'HitReactionClip', GASO, 0), bytes([0x6A]))
+    def test_victim_chokes_in_bag1_pose(self):
+        """BAG1's victim of the jar plays attacker-9 state 0x7B = clip 70, a choking pose every
+        BAG1 dancer carries (runtime: notes/gaso_port/runtime/bag1_jar/). BAG2 dancers have no
+        such clip: state 0x6C plays slot 70 (state table 80052C00), which gaso_attack.c lends
+        BAG1's pose clip from his attack until the jar goes. Not 202 (Bi-O's: the victim
+        crumpled to the floor) nor 0x6A (the still stance, clip 71: not BAG1's pose). No
+        exe-side effect (his own smoke). The overlay test checks the pose bytes against BAG1."""
+        self.assertEqual(table_row(self.exe, 'HitReactionClip', GASO, 0), bytes([0x6C]))
         self.assertEqual(table_row(self.exe, 'HitReactionClip', GASO, 1), bytes([0]))
-        self.assertEqual(self.exe[at(0x80052BFE)], 71)
+        self.assertEqual(self.exe[at(0x80052BF8 + 0x6C - 100)], 70)
         src = (ce_paths.ROOT/'decomp/gaso/overlay/gaso_attack.c').read_text()
-        self.assertIn('#define STILL_CLIP       71', src)
-        self.assertIn('victim_hold(c, 1)', src)
+        self.assertIn('#define POSE_CLIP        70', src)
+        for call in ('pose_lend(c);', 'pose_watch();', 'pose_return_all();'):
+            self.assertIn(call, src)
+        self.assertNotIn('victim_hold', src)
 
     def test_hud_label_lettered_in_his_texture(self):
         label = G.hud_label()

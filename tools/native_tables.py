@@ -195,12 +195,15 @@ OVERRIDES = {   # table -> {coords: value}; costumes 2/3 exist for Heat's CE cos
     # skulls (HUD sprites 8004F6F8[8], CLUT row 7), a complete native effect no BAG2 id uses;
     # Kelly's 1 is the dizzy chicks. Clip byte [0] stays Kelly's 202.
     'HitReactionClip': {(PINKY, 1): 3,
-                        # Gas-O traps his victim standing in the jar. BAG1 gives attacker 9 its own
-                        # victim state 0x7B (80022564: a static standing pose, clip 70) instead of
-                        # its table 80054E78; BAG2's nearest is state 0x6A, the still stance (clip
-                        # 71, 80052BFE), whose frame gaso_attack.c holds while the jar is down.
-                        # Bi-O's 202 crumpled the victim to the floor (user report 2026-10-29).
-                        (GASO, 0): 0x6A,
+                        # Gas-O's victim chokes in the jar. BAG1 gives attacker 9 its own victim
+                        # state 0x7B (80022564) instead of its table 80054E78: clip 70, a static
+                        # choking pose every BAG1 dancer carries (runtime notes/gaso_port/runtime/
+                        # bag1_jar/). BAG2 dancers have no such clip; state 0x6C plays slot 70
+                        # (80052C00, a pre-song stance otherwise), which gaso_attack.c lends BAG1's
+                        # pose clip while his attack runs. Default blend 0x400/+0x100 as BAG1's.
+                        # Bi-O's 202 crumpled the victim to the floor (user report 2026-10-29); 0x6A
+                        # (the still stance, clip 71) was not BAG1's pose (user report 2026-10-30).
+                        (GASO, 0): 0x6C,
                         # Gas-O draws his own victim effect (gas jar, smoke, cough; gaso_attack.c):
                         # 0 = no exe-side effect (as ids 2, 6, 7, 10, 13-15); Bi-O's 1 added stars
                         (GASO, 1): 0},
