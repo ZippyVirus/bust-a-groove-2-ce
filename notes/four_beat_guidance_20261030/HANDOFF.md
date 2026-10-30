@@ -1,6 +1,6 @@
 # Four-beat command-bar guidance: implementation and runtime handoff
 
-2026-10-30. Implementation and isolated runtime validation are complete. Replacing the shared candidate remains pending explicit ownership of the running shared emulator on port 2346. An asynchronous ownership question was issued in this chat. No answer has been assumed. This is not a claim of final candidate integration or completion of the other clients' pending character work.
+2026-10-30. Implementation, canonical Studio integration, the standard candidate build and combined candidate HUD validation are complete. The user explicitly authorized use of candidate and port 2346. The final candidate is running at normal speed on that shared client. Other clients' pending character work is preserved and is not declared complete by this feature handoff.
 
 ## Implemented behavior
 
@@ -32,7 +32,7 @@ Command: `python tools/ce_build.py build --experiment community --out "C:/Bust a
 
 ## Runtime evidence
 
-All tests below used task-owned native DuckStation MCP http://127.0.0.1:2350/mcp. The private executable and current PID are in client.json; its listener was verified against that PID and path. It was copied from the installed project DuckStation executable with identical SHA256. Shared ports 2346/2347/2348 were not paused, reset, reconfigured or sent input. The persistent BAG2_build/memorycards/BAG2CE.mcd remains mounted with BASLUS-01159 present and was never copied over or reset.
+The isolated tests in this section used task-owned native DuckStation MCP http://127.0.0.1:2350/mcp. The private executable and current PID are in client.json; its listener was verified against that PID and path. It was copied from the installed project DuckStation executable with identical SHA256. During isolated validation, shared ports 2346/2347/2348 were not paused, reset, reconfigured or sent input. The persistent BAG2_build/memorycards/BAG2CE.mcd remains mounted with BASLUS-01159 present and was never copied over or reset.
 
 - Ordinary one-player Normal: 441 human and 435 CPU row samples. Both sides ranged 0..168 fill pixels, used whole-filled-area pulses and clock-driven fourth-beat quads. The native red flash palettes were observed. Every sampled fill matched the native beat table exactly.
 - Ordinary one-player Easy: 175 human and 169 CPU samples, mode bytes [2,2], stage 8. Both fills ranged 0..168. Native CPU JUST popup samples exercised precedence. Its tempo differs from the Normal campaign capture.
@@ -48,8 +48,18 @@ Each `*_rows.json` contains actual per-side native GPU packets decoded at the ro
 
 Screenshots cover beginning, partial fill, pulses, near-end fill, fourth-beat bounce and original Mix frames. `four_beat_native_cycle.webp` is a 109-native-frame crop of an actual CPU demo, encoded at 17 ms/frame. No generated imagery or simulated frames. Full original screenshots and cycle_trace.json remain beside it. `native_just_sequence.webp` preserves a separate original full-frame JUST recording. The final normal-speed snapshot reported 59.8173 video frames/s, target speed 1 and no taints; this does not measure original PS1 hardware cost.
 
-## Remaining work and limitations
+## Final shared candidate validation
 
-The shared candidate has not been overwritten because it is still mounted in the shared emulator and its ownership question is pending. No claim is made that the current candidate contains this feature. Once ownership is explicitly granted, shut down the permitted candidate-mounted emulation, run the standard wrapper for candidate, verify its hash/code, cold-boot and repeat the affected combined smoke checks, then leave candidate running. No publication or push has been performed. Other clients' pending character work remains preserved and is not declared complete by this handoff.
+After the user explicitly authorized port 2346, its executable/PID 7476 was verified, its candidate emulation was shut down without a resume-state save, and the standard `python tools/ce_build.py build --experiment community` completed. All 94 compatibility checks passed again. The BIN is byte-identical to the isolated validated image above, with the same timing ELF and unchanged canonical Studio export digest. The wrapper copied and SHA256-verified the BIN/CUE to the established local OneDrive ROM folder. Cloud upload status is not claimed.
+
+The exact candidate was cold-booted on http://127.0.0.1:2346/mcp for ordinary Normal, Easy, Mix, two-player Normal/Mix and Practice routes, then ordinary Normal again. Each route verified 7,314 immutable loaded bytes against candidate. Actual per-side GPU rows check native-clock fill widths, uniform pulse brightness, bounded/centred bounce, JUST precedence and Mix bypass. The shared candidate produced a native JUST with +330 points and a missed command with no score gain. `candidate/summary.json`, each candidate verified JSON and `candidate/FINAL.json` hold the results, mounted image/card, current defaults and running state. Native debugger taints were empty; final target speed was 1.
+
+The harness completed all gameplay checks and saved FINAL.json, then its final console print encountered a cp932 Unicode error in the status string. The print now uses ASCII-safe JSON. `candidate/verify_results.py` subsequently passed, and a live final recheck verified the mounted candidate, code bytes, Normal mode, card and running speed again. The console failure in runtime.log is retained and is not presented as a failed gameplay assertion.
+
+The private task client on 2350 was shut down and closed after candidate validation. Shared clients 2347/2348 remain untouched. The tested candidate remains running on the authorized shared client; no old save states were loaded and the persistent card was not reset or replaced.
+
+## Remaining limitations
+
+The completed candidate is C:/Bust a Groove 2 CE/BAG2_build/candidate/BAG2CE_USA.cue. No publication or push was performed. Other clients' pending character work remains preserved and is not declared complete by this handoff.
 
 Original PlayStation hardware, every stage/roster pairing, and independent audiovisual output-latency measurement were not tested. The feature is anchored to the game's native music/evaluator clock. Native input windows and direction latching were not altered. The emulator's native pixel/render cadence quantizes the otherwise clock-derived fill and bounce.
