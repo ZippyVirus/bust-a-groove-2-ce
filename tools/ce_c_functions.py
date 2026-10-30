@@ -73,6 +73,7 @@ LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCurso
                    'Bag1Stage_ApplyFraming': 'FridaCamera_Update',
                    'Bag1Stage_ApplyActorScale': 'FridaCamera_Update',
                    'Bag1Stage_IntroPose': 'FridaCamera_Update',
+                   'Bag1Camera_Restart': 'FridaCamera_Angle',     # Update's 0x800 is full
                    # CE character pool / random rivals (select_pool.c), in the select exit code's padding.
                    **{n: 'SelectState_ExitFade' for n in ('CE_Pool_SelectUpdate', 'rivals_refill',
                                                             'pool_frame')},

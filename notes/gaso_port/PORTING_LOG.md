@@ -83,3 +83,48 @@ Not yet tested: campaign CPU route to Gas-O (rival on his stage, static gate onl
 being dodged/countered; his attack by human input (R1); P2 side on his own stage; floor
 spotlight colour and smoke textures at hype changes (agent notes STAGE.md / OVERLAY.md s9);
 Practice; Ending Viewer; two-player VS input. Dance View excludes him (as Pinky).
+
+## 2026-10-29 follow-ups (user reports after commit ad1a5f8)
+
+Candidate built with `python tools/ce_c.py build` (gate: 93 tests plus the new attack check; ports
+Frida, Hamm, Gas-O). Runtime: cold boots, live card unchanged (ef9334a2...), no save states.
+Scripts and evidence: `runtime/drv.py` (driver, one MCP session), `runtime/pool_check.py`,
+`runtime/cam_check.py`, `runtime/cam_log.py`, `runtime/jar_check.py`; results in `runtime/fixes/`,
+pre-fix logs in `runtime/fixes/before/`.
+
+- **Character Pool: "Bi-O can't be selected".** Bi-O (object 9) toggled normally before the fix
+  (`fixes/pool_bio_toggled.png` is the post-fix run). The cell that could not be added was Gas-O's
+  (object 21, drawn with Bi-O's portrait): his pool bit had no save home. Fixed in select_pool.c
+  (expanded-save +91 bit 6). Post-fix, all 21 unlocked cells toggle on and back by real input
+  (`fixes/pool_check.json`). Confirmed.
+- **Character Pool: Robo-Z and Pander.** Locked in the editor and drawn nowhere (no tile):
+  `fixes/pool_end.png`; pool_load masks them so an old pool cannot pick them. Confirmed.
+- **Camera jitter after "Go" (all ported stages, shared camera.c).** Pre-fix log
+  `fixes/before/go_gaso_before.json`: at the first beat the pose jumped from (0,752,4000) to
+  (-91,731,3897) and eased back over ~28 frames (the director was seeded from the pose BAG2's own
+  director had already moved). Post-fix the largest per-frame change over the 40 frames after Go is
+  1 unit (`fixes/cam_go.json`). Confirmed on his stage.
+- **Retry restarts without the fly-in.** Post-fix, pause > RETRY replays the fly-in along the same
+  path as the first play (240 logged frames, none on the home shot) on his stage and on Frida's
+  (ring slot 12): `fixes/cam_retry.json`, `fixes/cam_retry_slot12.json`. Confirmed.
+- **Practice moved the camera.** Native stages in Practice fly in, then hold one shot
+  (`fixes/before/practice_heat_native*.json`). Post-fix, on his stage the BAG1 director entry
+  (801E769C, breakpoint) never ran during 12 s of input after the first beat (it does run in a
+  normal match: `director_runs_in_match`), and the pose stayed (0,752,4000)->(0,752,0)
+  (`fixes/cam_practice.json`); on Frida's stage with P1 scoring 300 the pose held the same shot
+  (`fixes/cam_practice_slot12.json`). Confirmed. Hamm's and Pinky's stages share the code (gate
+  checks the bytes); not separately run.
+- **Jar victim dropped to the floor (BAG1 traps it standing).** Post-fix, Debug match on his stage,
+  Gas-O P1 at DEBUG CPU 80 vs Comet (game level), breakpoint on his `gas_attack` (801CE914, value 1):
+  - beat 97: Comet dodged (`g_hit` 3, her dodge clip 76); the jar went at once and no hold was
+    applied (`fixes/jar_comet.json`). Confirmed.
+  - beat 177: landed (`fixes/jar_land.json`, `.log`, `jar_land_*.png`). Comet's reaction is clip 71
+    (the still stance; never 85..93), hips at standing height (819..928, as while dancing); the
+    hold set her clip speed to 0 eight frames after the hit and kept frame 1 for ~200 frames,
+    with the jar, gas and smoke on her (`jar_land_120.png`, `jar_land_200.png`). At recover_bars 0
+    the jar went and the speed came back (44433408); she danced again from the next bar.
+    Confirmed.
+  - At P2 DEBUG CPU 0 he never attacked in two whole matches (observation only).
+  - Not run: a pair victim (Capoeira / Chichi & Sally: the second object gets the stance but no
+    hold), Gas-O on P2 (same C at the P2 overlay base), costume 2.
+- Live card unchanged after all runs (ef9334a2...).

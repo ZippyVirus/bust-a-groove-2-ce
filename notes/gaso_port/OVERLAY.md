@@ -140,7 +140,19 @@ copy1 +0x9C, as BAG1 does for Gas-O). The CE build already hooks 80031104 ("id 0
 >= 4"); extend that hook (or the 7/15 branch) with `id == 22 -> s1 = 2`. With one copy only
 target 0's jar is drawn (code returns on a null +0x9C); with none no jar at all.
 
-## 7. Victim hit reaction (recommendation)
+## 7. Victim hit reaction
+
+**2026-10-29 (user report: the victim dropped to the floor instead of being trapped):** BAG1 gives
+attacker 9 its own victim state 0x7B (exe 80022564; clip 70, a 2-frame static standing pose shared
+by all BAG1 dancers; effect call skipped), held while the knock-down timer +0xA is above 0; the
+overlay keeps the jar on the same test (801DB3C8 `bgtz`). BAG2 now: `HitReactionClip[22] = (0x6A,
+0)`: state 0x6A plays clip 71, the native still stance (80052BFE), no follow-on, held through
+recover_bars; `victim_hold` (gaso_attack.c) holds its frame (clip controller 80060CC8+side*0x98,
++0x14 speed = 0) from 8 frames after the hit while that clip plays, and both the jar and the hold
+end when recover_bars reaches 0 (was `>= 2`, Hamm's rule). Gated by bag1_ports.json `attack` and
+test_gaso_port. Research scripts: the session scratchpad (victim/), not kept.
+
+Earlier recommendation (superseded for byte [0]):
 
 HitReactionClip[22] inherits Bi-O's (202, 1): reaction 1 = BAG2 dizzy chicks/stars, a Bi-O/BAG2
 remnant on top of Gas-O's own victim effect (jar + gas + head smoke + cough, all overlay-side).

@@ -25,6 +25,34 @@ def check_relink(candidate):
             if (Path(tmp)/n).read_bytes()!=(candidate/'files'/n).read_bytes():
                 raise ValueError(n+' is not the relink of the checked prelink file')
 
+def bag1_victim(bag1_id):
+    """BAG1's victim reaction for an attacker: Gas-O (9) has his own branch (80022564: state
+    0x7B, the trapped standing pose, and no effect call); the others read table 80054E78."""
+    from frida_stage_ovl import bag1_exe
+    e=bag1_exe()
+    word=lambda a:struct.unpack_from('<I',e,a-0x80010000)[0]
+    if bag1_id==9:
+        if (word(0x8002256C),word(0x8002257C))!=(0x24020009,0x2412007B):
+            raise ValueError('BAG1 attacker-9 victim branch not where expected')
+        return [0x7B,None]
+    return list(e[0x80054E78-0x80010000+bag1_id*2:][:2])
+
+def check_attacks(registered,linked):
+    """Every port's attack effect is implemented and its victim reaction is the declared one:
+    the BAG1 source still says what bag1_ports.json records, and the built HitReactionClip row
+    of the port's id (relinked table) holds the BAG2 reaction chosen for it."""
+    import native_tables as nt
+    nt.layout();t=next(t for t in nt.TABLES if t.name=='HitReactionClip')
+    for port in registered:
+        a=port.get('attack')
+        if not a or not a.get('effect'):
+            raise ValueError(port['name']+': attack effect not declared (bag1_ports.json attack)')
+        if bag1_victim(port['bag1_id'])!=a['bag1_victim']:
+            raise ValueError(port['name']+': BAG1 victim reaction differs from bag1_ports.json')
+        o=t.new-0x80010000+0x800+port.get('char_id',0)*2
+        if list(linked[o:o+2])!=a['victim']:
+            raise ValueError(port['name']+f': victim reaction {list(linked[o:o+2])} != declared {a["victim"]}')
+
 def validate(candidate):
     check_relink(candidate)
     exe=(candidate/'prelink/SLUS_011.59').read_bytes()[0x800:]
@@ -44,6 +72,7 @@ def validate(candidate):
         cutoff=struct.unpack_from('<H',exe,0x80048CB0+port['xa_track']*2-0x80010000)[0]
         if cutoff*60<=start+length:
             raise ValueError(port['name']+': XA stops before chart completion')
+    check_attacks(registered,(candidate/'files/SLUS_011.59').read_bytes())
     if len(set(costumes))!=len(costumes) or any(c<2 or c>7 for c in costumes):
         raise ValueError('Invalid/overlapping registered port costumes')
     # These integration checks cover shared framing/Ready-Go, native announcers,

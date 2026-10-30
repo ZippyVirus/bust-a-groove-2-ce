@@ -30,7 +30,9 @@ listing=subprocess.check_output([str(toolchain()['objdump']),'-t',str(ROOT/'BAG2
 SYMS={f[-1]:int(f[0],16) for line in listing.splitlines() if len(f:=line.split())>=6 and len(f[0])==8}
 SAVE=0x800548CC
 PAIRS=[(5,12),(2,13),(10,14),(7,15),(4,16),(8,17)]
-MASK=sum(1<<i for i in list(range(21))+[22])
+MASK=sum(1<<i for i in range(23))     # every select object but reserved 23 (21 = Gas-O, 2026-10-29)
+HIDDEN=1<<6|1<<11                      # Pander, Robo-Z: never pool members (user request 2026-10-29)
+POOLABLE=MASK&~HIDDEN
 class Pool(unittest.TestCase):
  def setUp(self):
   self.u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32|UC_MODE_LITTLE_ENDIAN);self.u.mem_map(0,0x200000)
@@ -66,13 +68,13 @@ class Pool(unittest.TestCase):
    self.call('CE_Pool_SelectUpdate')
   self.assertEqual(self.read(0x80096cdc,2),struct.pack('<H',20))
   self.assertEqual(self.read(SAVE,148),before)
-  self.assertEqual(self.call('pool_load'),MASK)
+  self.assertEqual(self.call('pool_load'),POOLABLE)
  def test_extended_pool_roundtrips_and_preserves_settings(self):
   rng=random.Random(19)
   for pool in [0,MASK]+[1<<i for i in range(24) if MASK>>i&1]+[rng.getrandbits(23)&MASK for _ in range(100)]:
    before=bytearray(range(148));before[0x91]=0xC2;before[0x47]=0x3f
    self.write(SAVE,bytes(before));self.store(pool)
-   self.assertEqual(self.call('pool_load'),pool)
+   self.assertEqual(self.call('pool_load'),pool&~HIDDEN)
    after=self.read(SAVE,148)
    self.assertEqual(after[0x47]&63,63)
    for i in range(148):
@@ -90,10 +92,11 @@ class Pool(unittest.TestCase):
    masks=[]
    for mode in (0,4):
     self.write(0x8002ed48,bytes([mode]));self.write(0x80096ccc,bytes(4))
-    self.call('CharacterSelect_LoadUnlocks');masks.append(int.from_bytes(self.read(0x80096ccc,4),'little'))
-   self.assertEqual(*masks)
-   self.assertEqual(masks[0]&(1<<21|1<<23),0)
-   self.assertEqual(masks[0]&(1<<19|1<<20|1<<22),1<<19|1<<20|1<<22)
+    self.call('CharacterSelect_LoadUnlocks')
+    masks.append(int.from_bytes(self.read(0x80096ccc,4),'little'))
+   self.assertEqual(masks[1],masks[0]&~HIDDEN)   # the editor has no Pander/Robo-Z cells
+   self.assertEqual(masks[0]&1<<23,0)
+   self.assertEqual(masks[0]&(1<<19|1<<20|1<<21|1<<22),1<<19|1<<20|1<<21|1<<22)
    self.assertEqual(bool(masks[0]&1<<6),bool(unlocked))
    self.assertEqual(bool(masks[0]&1<<11),bool(unlocked))
  def test_all_clone_pairs_exclude_in_both_directions(self):
@@ -107,6 +110,9 @@ class Pool(unittest.TestCase):
     self.assertEqual(self.call('pool_without_clones',MASK,row,0),MASK)
     self.write(SAVE+0x47,b'\x30')
     self.assertEqual(self.call('pool_without_clones',MASK,row,1),MASK)
+ def test_hidden_bosses_never_load_from_a_saved_pool(self):
+  self.store(MASK)                       # a pool saved before the bosses were hidden
+  self.assertEqual(self.call('pool_load')&HIDDEN,0)
  def test_ports_are_not_their_template_clones(self):
   row=0x801ef000
   for previous in (0,18,19,20,21,22):
@@ -129,7 +135,7 @@ class Pool(unittest.TestCase):
   for node in (7,12,15,16):self.assertEqual(row[node],pristine[node])
   return [v for i,v in enumerate(row) if i not in (7,12,15,16)]
  def test_added_pool_characters_resolve_campaign_route_ids(self):
-  for obj,native in ((18,19),(19,20),(20,21),(22,20)):
+  for obj,native in ((18,19),(19,20),(20,21),(21,22),(22,20)):
    self.assertEqual(set(self.route(1<<obj,0)),{native})
  def test_repeat_off_strictly_prevents_counterpart_even_with_small_pool(self):
   self.assertEqual(set(self.route((1<<5)|(1<<12),0)),{5})

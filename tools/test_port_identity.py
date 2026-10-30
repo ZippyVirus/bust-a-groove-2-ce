@@ -76,7 +76,6 @@ INHERITED = {
         'CommandTableLong': 'table addresses in his overlay; the lists are his (check 1)',
         'LoadNameVoice': 'same sfx ids (0x3090/0x3091), his own BAG1 name calls are in his bank at those ids',
         'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
-        'HitReactionClip': 'clip byte only: 202, the generic hit reaction most natives use',
         'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
         'BaseCharacter': 'pending: base-character byte (9), meaning for added ids not decoded yet',
         'VoiceGroup': 'pending: voice group, meaning not decoded yet',

@@ -14,6 +14,15 @@ on the same campaign path; ON permits both. The pool shares normal select's
 unlocked roster, including Hamm, Pinky and Burger Dog, and uses expanded-save
 schema 3. Current implementation, addresses, save migration and tests are in
 [`rivals_roster_20261028/HANDOFF.md`](rivals_roster_20261028/HANDOFF.md).
+2026-10-29 update (user report "Bi-O can't be selected"): the cell that could not be added was
+Gas-O's (object 21, which shows Bi-O's portrait); Bi-O (object 9) toggled normally in a runtime check.
+Object 21 had no save bit, so pool_store dropped it. It is now expanded-save byte +91 bit 6 (was a
+reserved, preserved bit; bit 7 stays preserved). Also by request, Pander (6) and Robo-Z (11) are no
+longer pool members: in the editor (marker 4) CharacterSelect_LoadUnlocks locks them and
+IconGrid_Initialize moves their icons below the screen (no tile at all), and pool_load masks them so a
+pool saved with them never yields them as rivals. Tests: tools/test_rival_pool.py; runtime:
+notes/gaso_port/runtime/pool_check.py.
+
 The sections below describe the original 2026-10-22 version, including its now
 removed reserved-character filter and superseded save layout.
 

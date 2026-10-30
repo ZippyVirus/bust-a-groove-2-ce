@@ -9,7 +9,19 @@
         3
       ],
       "stage_row": 41,
-      "xa_track": 29
+      "xa_track": 29,
+      "bag1_id": 2,
+      "attack": {
+        "effect": "painted wolf (tools/frida_fx.py)",
+        "bag1_victim": [
+          202,
+          1
+        ],
+        "victim": [
+          202,
+          1
+        ]
+      }
     },
     {
       "name": "Hamm",
@@ -18,14 +30,39 @@
         5
       ],
       "stage_row": 49,
-      "xa_track": 27
+      "xa_track": 27,
+      "bag1_id": 3,
+      "attack": {
+        "effect": "burger (tools/hamm_burger.py)",
+        "bag1_victim": [
+          202,
+          1
+        ],
+        "victim": [
+          202,
+          1
+        ]
+      }
     },
     {
       "name": "Gas-O",
       "char_id": 22,
       "stage_row": 210,
       "xa_track": 25,
-      "chart_offset": 64
+      "chart_offset": 64,
+      "bag1_id": 9,
+      "attack": {
+        "effect": "gas jar, gas, smoke and cough; victim held in the still stance (decomp/gaso/overlay/gaso_attack.c)",
+        "bag1_victim": [
+          123,
+          null
+        ],
+        "victim": [
+          106,
+          0
+        ]
+      }
     }
-  ]
+  ],
+  "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports)"
 }

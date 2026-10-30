@@ -335,6 +335,24 @@ BAG1 `RotMatrix 8004BCEC` is BAG2 `800465CC` (both start like `8004633C`).
   3 green skulls (unused by natives), 10-0x13/0x15 others. A port inherits its template's value;
   set the BAG1-appropriate one in `native_tables.OVERRIDES['HitReactionClip']`.
 
+### Attack effects are always implemented and gated (Gas-O, 2026-10-29)
+
+- Every port implements its BAG1 attack effect (overlay side) **and** its BAG1 victim reaction
+  (exe side). The reaction is not only the `[1]` effect byte: `HitReactionClip[attacker][0]` is
+  the victim's **state** (BAG2 80028150: 200..204 -> clips 85..93 via 80052C5C/64; 0x6A -> the
+  still stance, clip 71, 80052BFE). BAG1 picks it from table `80054E78[BAG1 id]`, except Gas-O
+  (80022564: his own state 0x7B, a static standing pose, no effect call). A template's 202 makes
+  the victim crumple to the floor; Gas-O's victim must stand trapped in the jar: state 0x6A plus
+  `victim_hold` in `decomp/gaso/overlay/gaso_attack.c`, which holds the stance's frame (clip
+  controller 80060CC8 + side*0x98, +0x14 speed = 0) only while that clip plays, and releases it
+  with the jar (BAG1 keeps both while the knock-down timer is above 0: recover_bars > 0).
+- Gate: `tools/bag1_ports.json` `attack` per port: `effect`, `bag1_victim` (checked against the
+  BAG1 executable) and `victim` (checked against the built, relinked HitReactionClip row of the
+  port's char_id; 0 for costume ports). `check_port_compatibility.check_attacks` fails the build
+  when the declaration is missing or either side drifts. New ports must add it.
+- Runtime: land the attack on a native victim and log the victim's clip/frame/hips per frame
+  (`notes/gaso_port/runtime/jar_check.py`); a reaction that drops the hips is wrong for a jar.
+
 ### Anti-clone gate (2026-10-28)
 
 `tools/test_port_identity.py` runs in the mandatory gate. It fails when a port's NORMAL commands are
@@ -450,6 +468,17 @@ check every row of the template package (Kelly's Fever row has four routines, He
   frame count (with interpolation), blends 30 ticks to the home shot and holds it through
   Ready/Go until the first beat. The old port played one path frame per tick and held the last
   frame (Pinky's 135-frame path decoded past its end). Guard: `test_intro_ends_on_the_bag1_home_shot`.
+- **Practice, Retry and "Go" on ported stages (2026-10-29).** `camera.c`:
+  - game types 3..5 (Practice, Dance View, 5) stay on the fly-in path after the first beat,
+    holding BAG1's home two-shot: the native frame update skips its director for these types
+    (Exe_FrameUpdateA 8001372C), so native stages hold the shot their fly-in ends on;
+  - the director's first frame keeps the shot the fly-in left in the BAG1 state. Seeding it from
+    the rendered pose took BAG2's own director's eased pose of that frame (a ~100-unit jump at
+    "Go", eased back over ~28 frames);
+  - Retry/replay restarts the song without reloading the stage: when the XA clock is back before
+    the first beat (flow step < 3, so not Fever) after the song had started, the BAG1 state and
+    private globals (zero at load) are cleared so the fly-in plays again (`Bag1Camera_Restart`;
+    Frida's build places it in FridaCamera_Angle's spare room).
 - **One camera source for every ported stage.** Frida (C import), Pinky (`pinky_stage.camera_c`)
   and Hamm (`bag1_stage_presentation.hamm_camera`, in his director's dead event-handler range
   801DDFD0..801DE9C0; his wrapper 801DB7B8 is now `j 801DDFD0`) all compile

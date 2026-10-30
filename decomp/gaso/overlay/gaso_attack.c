@@ -137,6 +137,7 @@ extern volatile u8 g_paused;
 extern u8 *g_actor[2][2];                /* [side][object]: object 0 = the character */
 extern u8 *g_prop[2][2];                 /* [side][0]: prop model of the side's character */
 extern u8 g_match_side[2][0x32];         /* MatchSide records (Game Flow) */
+extern u8 g_anim_ctrl[2][0x98];          /* per-side clip controllers (Actor_RequestClip's a0) */
 extern MATRIX g_screen_mat;
 extern u8 *volatile g_light;             /* light matrix pointer native prop draws set */
 extern u32 *g_ot;                        /* current ordering table */
@@ -175,6 +176,17 @@ extern u8 g_hud_tex[];                   /* HUD/effect texture records, 0x30 byt
 #define TEX_TPAGE        0x16
 #define HUD_SMOKE_CLUT   0xA4    /* record 3's CLUT (+0x90 + 0x14) */
 /* MatchSide */
+/* Clip controller (FUN_8002ABA8, 80060CC8 + side * 0x98): +0 actor, +0x10 phase, +0x14 speed
+ * added to the phase every frame; the actor's frame +0x1554 advances by phase >> 28. */
+#define CTRL_ACTOR       0x00
+#define CTRL_SPEED       0x14
+#define CHAR_CLIP        0x154C
+/* BAG1 traps Gas-O's victim standing in the jar: BAG1 80022564 gives attacker 9 victim state
+ * 0x7B, a static standing pose (clip 70), held until the knock-down timer runs out. BAG2's
+ * nearest is state 0x6A (HitReactionClip[22][0], native_tables), the still stance clip 71
+ * (state table 80052BFE); its frame is held while the jar is down (victim_hold). */
+#define STILL_CLIP       71
+#define HOLD_DELAY       8       /* frames for the request's blend into the stance */
 #define SIDE_RECOVER     0x22
 #define SIDE_ATTACK      0x2C
 #define SIDE_HIT         0x2D
@@ -216,6 +228,9 @@ static struct {
     u8 landed[2];        /* 801DDF26 */
     s8 puffs_on;         /* 801DDF28 */
     s8 cough_on;         /* 801DDF29 */
+    s8 frozen;           /* BAG2 only: the victim's clip speed is held at 0 (victim_hold) */
+    s32 frozen_speed;    /* its speed before the hold */
+    s32 hold;            /* frames in the hit state */
 } G __attribute__((section(".bss.gaso")));
 
 static const MATRIX identity = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, 0, {0, 0, 0}};
@@ -557,8 +572,34 @@ NOINLINE static void jar_update(u8 *c)
     }
 }
 
+/* BAG2 only: keeps the trapped victim still (BAG1's static pose) while the jar is down. Holds
+ * only the stance clip, so a victim in any other clip is never touched; release puts the speed
+ * back unless a later clip request has already set its own. */
+NOINLINE static void victim_hold(u8 *c, int on)
+{
+    u8 *ctrl = g_anim_ctrl[c[CHAR_SIDE] ^ 1];
+    u8 *o = AT(ctrl, CTRL_ACTOR, u8 *);
+
+    if (on) {
+        G.hold += g_frame_step;
+        if (o == 0 || AT(o, CHAR_CLIP, s32) != STILL_CLIP || G.hold < HOLD_DELAY)
+            return;
+        if (!G.frozen) {
+            G.frozen_speed = AT(ctrl, CTRL_SPEED, s32);
+            G.frozen = 1;
+        }
+        AT(ctrl, CTRL_SPEED, s32) = 0;
+        return;
+    }
+    if (G.frozen && AT(ctrl, CTRL_SPEED, s32) == 0)
+        AT(ctrl, CTRL_SPEED, s32) = G.frozen_speed;
+    G.frozen = 0;
+    G.hold = 0;
+}
+
 /* 801DB2E8: result sound once the attack is resolved; a dodge ends the effect at once, a hit
- * when the victim gets up (BAG1 knock-down timer -> recover_bars, as Hamm's burger). */
+ * when the victim gets up: BAG1 keeps the jar while the knock-down timer is above 0
+ * (801DB3C8 lh +0xA; bgtz), here recover_bars (3 on the hit bar, dancing resumes at 0). */
 NOINLINE static void hit_update(u8 *c)
 {
     u8 *opp = g_match_side[c[CHAR_SIDE] ^ 1];
@@ -572,8 +613,11 @@ NOINLINE static void hit_update(u8 *c)
         G.hit = opp[SIDE_HIT] ? 2 : 3;
         break;
     case 2:
-        if (AT(opp, SIDE_RECOVER, s16) >= 2)
+        if (AT(opp, SIDE_RECOVER, s16) > 0) {
+            victim_hold(c, 1);
             break;
+        }
+        victim_hold(c, 0);
         G.active = 0;
         break;
     case 3:
@@ -704,6 +748,7 @@ void gas_attack(u8 *c, int value, int frames)
 {
     int i;
 
+    victim_hold(c, 0);                   /* a new attack ends any hold of the last one */
     G.start_at = (s16)(frames - 0x10);
     if (value == 1)
         G.active = 1;
@@ -754,4 +799,6 @@ void gas_reset(void)
     G.puffs_on = 0;
     G.landed[0] = 0;
     G.landed[1] = 0;
+    G.frozen = 0;                        /* init: new clips set their own speeds */
+    G.hold = 0;
 }

@@ -82,6 +82,17 @@ class GasoPortTests(unittest.TestCase):
         for c in range(2):
             self.assertEqual(table_row(self.exe, 'NameLabelRecords', c, GASO), bytes(G.LABEL))
 
+    def test_victim_is_trapped_standing(self):
+        """BAG1 traps his victim standing in the jar (attacker-9 state 0x7B). BAG2's state 0x6A
+        plays the still stance (state table 80052BFE = clip 71), the clip gaso_attack.c holds;
+        202 (Bi-O's) crumpled the victim to the floor. No exe-side effect (his own smoke)."""
+        self.assertEqual(table_row(self.exe, 'HitReactionClip', GASO, 0), bytes([0x6A]))
+        self.assertEqual(table_row(self.exe, 'HitReactionClip', GASO, 1), bytes([0]))
+        self.assertEqual(self.exe[at(0x80052BFE)], 71)
+        src = (ce_paths.ROOT/'decomp/gaso/overlay/gaso_attack.c').read_text()
+        self.assertIn('#define STILL_CLIP       71', src)
+        self.assertIn('victim_hold(c, 1)', src)
+
     def test_hud_label_lettered_in_his_texture(self):
         label = G.hud_label()
         u, v, w = G.LABEL[:3]

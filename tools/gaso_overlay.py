@@ -94,6 +94,8 @@ GLOBALS = {
        ('g_frame_step', 'g_paused', 'g_actor', 'g_screen_mat', 'g_ot', 'g_prim_next')},
     'g_prop': (0x80060E20, 16, 0x80069380),
     'g_match_side': (0x8005FC18, 2 * 0x32, 0x80068758),
+    # per-side clip controllers, Actor_RequestClip(80060CC8 + side * 0x98, ...) (victim_hold)
+    'g_anim_ctrl': (0x80060CC8, 2 * 0x98, None),
     'g_light': (0x80060CB8, 4, None),
     'g_hud_tex': (0x80055FCC, 0xC0, 0x80058FF4),
 }

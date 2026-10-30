@@ -18,6 +18,9 @@ extern TimSprite SelectUiSprites[11];         /* [6] = cursor frame / 1P-2P tags
 #define GRID_ROWS 6     /* CE edits 80092350 / 8009267C: 5 -> 6 */
 #define GRID_COLS 4
 #define ICON_COUNT 24   /* CE edits 800924DC, 800925F8, 800929A8, ...: 18 -> 24 */
+#define POOL_EDITOR 4   /* CE marker 8002ED48 (select_pool.c POOL_MODE) */
+#define POOL_BOSSES (1u << 6 | 1u << 11)   /* Pander, Robo-Z */
+#define HIDDEN_Y 400    /* below the 240-line screen, inside the GPU's 11-bit vertex range */
 
 /* ------------------------------------------------------------------------ */
 /* 800926B4  CharacterSelect_LoadUnlocks                Confirmed           */
@@ -25,7 +28,7 @@ extern TimSprite SelectUiSprites[11];         /* [6] = cursor frame / 1P-2P tags
  * both stored by the select fix-up at 800A8B30; 22 is the explicitly enabled Burger Dog alias. */
 int CharacterSelect_LoadUnlocks(void)
 {
-    u32 mask;
+    u32 mask, sel;
     int k, count = 0;
 
     /* Objects 0-10,18-22 always unlocked; object 6 and 11..17 from save.
@@ -33,11 +36,18 @@ int CharacterSelect_LoadUnlocks(void)
     mask = (g_SelectScreen.unlocked_mask | 0x7C07FF) & ~0x800040u;
     mask |= (u32)g_SaveUnlockFlags[0] << 6;          /* 0x8004F667 -> object 6  */
     mask |= (u32)g_SaveUnlockFlags[1] << 11;         /* 0x8004F668 -> object 11 */
-    g_SelectScreen.selectable_mask = mask
+    sel = mask
         | (u32)g_SaveUnlockFlags[2] << 12 | (u32)g_SaveUnlockFlags[3] << 13
         | (u32)g_SaveUnlockFlags[4] << 14 | (u32)g_SaveUnlockFlags[5] << 15
         | (u32)g_SaveUnlockFlags[6] << 16 | (u32)g_SaveUnlockFlags[7] << 17;
-    g_SelectScreen.unlocked_mask = g_SelectScreen.selectable_mask;
+    /* CE Character Pool editor (marker 4): the bosses Pander (6) and Robo-Z (11) are not pool
+     * members (user request 2026-10-29). Locked, so the cursor skips their cells and X cannot
+     * add them; IconGrid_Initialize also leaves their cells empty. (The count below is not
+     * used by the caller.) */
+    if (g_CE_DebugRoute[0] == POOL_EDITOR)
+        sel &= ~POOL_BOSSES;
+    g_SelectScreen.selectable_mask = sel;
+    g_SelectScreen.unlocked_mask = sel;
 
     for (k = 0; k < 18; k++)
         if (g_SelectScreen.selectable_mask & (1u << k))
@@ -55,8 +65,8 @@ int CharacterSelect_LoadUnlocks(void)
      * the added stages 13..15 (immediate 0xE800 at 80090460); Gas-O's stage 16 does not fit that
      * 16-bit immediate, so it is set here (tools/gaso_studio.py). */
     g_SelectScreen.stage_mask = (mask & 0x7FF) | 0x11000;
-    /* The rival pool uses this same normal roster, including unlocked bosses
-     * and added characters. Reserved cells remain excluded by the mask above. */
+    /* The rival pool uses this same normal roster, including added characters, except the
+     * bosses removed above. Reserved cells remain excluded by the mask above. */
     return count;
 }
 
@@ -149,6 +159,9 @@ int IconGrid_Initialize(SelectIcon *icons, void *unused_args, SelectIconUV *uv,
                 icons[v - 1].pos.y = (s16)(row * 28);
             }
         }
+    /* Pool editor: no tile at all for the bosses (not even the locked one). */
+    if (g_CE_DebugRoute[0] == POOL_EDITOR)
+        icons[6].pos.y = icons[11].pos.y = HIDDEN_Y;
     return 1;
 }
 

@@ -30,10 +30,15 @@
 #define TWEAK_BYTE       RAM(u8, 0x8004F687)
 #define RANDOM_SELECT    0x10
 #define OBJ_PANDER       6
+#define OBJ_ROBO_Z       11
+/* Bosses stay out of the pool (user request 2026-10-29): the editor hides their cells
+ * (CharacterSelect_LoadUnlocks) and a pool saved with them never yields them as rivals. */
+#define POOL_HIDDEN      (1u << OBJ_PANDER | 1u << OBJ_ROBO_Z)
 #define OBJ_FRIDA        18
 #define ROUTE_FRIDA      19     /* route marker for Frida (experiment helpers resolve it) */
 /* Expanded-save layout byte +91: low bits 3 = independent remaps plus the
- * extended pool. Bits 2/3/4 store objects 19/20/22; bit 5 stores Pander.
+ * extended pool. Bits 2/3/4 store objects 19/20/22; bit 5 stores Pander;
+ * bit 6 stores Gas-O (object 21, 2026-10-29; it was a reserved, preserved bit).
  * Tweak bit 5 independently enables Repeat Rivals (both members of a pair).
  * Legacy raw bit 6 still stores Frida, and raw bit 11 now stores Robo-Z. */
 /* Separate call: callers use expanded-save offsets. Keeping the save anchor
@@ -90,9 +95,9 @@ __attribute__((noinline)) static u32 pool_load(void)
     u32 pool = (raw & ~(1u << OBJ_PANDER)) | ((raw & (1u << OBJ_PANDER)) << 12);
     if ((version & 3) == 3)
         pool |= (u32)(version & 0x20) << 1 | (u32)(version & 12) << 17
-              | (u32)(version & 16) << 18;
+              | (u32)(version & 16) << 18 | (u32)(version & 0x40) << 15;
     else pool &= ~(1u << 11); /* Previously reserved; do not invent a legacy choice. */
-    return pool ^ POOL_DEFAULT;
+    return (pool ^ POOL_DEFAULT) & ~POOL_HIDDEN;
 }
 
 __attribute__((noinline)) static void pool_store(u32 pool)
@@ -107,8 +112,8 @@ __attribute__((noinline)) static void pool_store(u32 pool)
     if ((version & 3) < 2) { /* Preserve a legacy shared P2 mapping on migration. */
         save[0x92] = save[0x3F];save[0x93] = save[0x40];
     }
-    save[0x91] = (version & 0xC0) | 3 | (u8)((pool >> 17) & 12) | (u8)((pool >> 18) & 16)
-              | (u8)((pool >> 1) & 0x20);
+    save[0x91] = (version & 0x80) | 3 | (u8)((pool >> 17) & 12) | (u8)((pool >> 18) & 16)
+              | (u8)((pool >> 1) & 0x20) | (u8)((pool >> 15) & 0x40);
 }
 
 /* The native BaseCharacter table defines the six clone pairs (12..17).
