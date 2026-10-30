@@ -475,10 +475,18 @@ check every row of the template package (Kelly's Fever row has four routines, He
   - the director's first frame keeps the shot the fly-in left in the BAG1 state. Seeding it from
     the rendered pose took BAG2's own director's eased pose of that frame (a ~100-unit jump at
     "Go", eased back over ~28 frames);
-  - Retry/replay restarts the song without reloading the stage: when the XA clock is back before
-    the first beat (flow step < 3, so not Fever) after the song had started, the BAG1 state and
-    private globals (zero at load) are cleared so the fly-in plays again (`Bag1Camera_Restart`;
-    Frida's build places it in FridaCamera_Angle's spare room).
+  - Pause RETRY, CONTINUE and Practice RETRY restart the match without reloading the stage
+    (Match_ReplayReset 80031E70). Every match (re)start zeroes g_MatchTimer 8006EE78, which
+    Frame_Begin only ever increases (Fever included); the camera keeps the value it saw last frame
+    (EXTRA+0xF8) and, when the timer is smaller, clears the BAG1 state and private globals (zero at
+    load) so the fly-in plays again (`Bag1Camera_Restart`; Frida's build places it in
+    FridaCamera_Angle's spare room). **Pitfall (2026-10-30):** the first version keyed this on the
+    song clock (back below the first beat after the song had started). A retry before the first
+    beat never fired it (the clock was below the first beat on both sides), so the retried song
+    opened on the home shot, the user's "camera pointed to the players instantly". The pause menu
+    also restarts the XA clock while it is open and the camera C keeps running under it. Test Retry
+    both before the first beat and mid-song, frame by frame against the first opening at the same
+    clocks: `notes/gaso_port/RETRY_CAMERA.md`, guard `test_restarted_match_replays_the_intro`.
 - **One camera source for every ported stage.** Frida (C import), Pinky (`pinky_stage.camera_c`)
   and Hamm (`bag1_stage_presentation.hamm_camera`, in his director's dead event-handler range
   801DDFD0..801DE9C0; his wrapper 801DB7B8 is now `j 801DDFD0`) all compile

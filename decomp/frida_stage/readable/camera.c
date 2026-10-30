@@ -82,10 +82,16 @@ static __attribute__((noinline)) void Bag1Stage_IntroPose(const void *path, int 
     R(s32,ROLL) -= R(s32,ROLL) * k / BAG1_BLEND_TICKS;
 }
 
-/* EXTRA+0xFC: set once the song has reached its first beat. Retry (pause menu) and replays
- * restart the song without reloading the stage, so the camera state would keep its end-of-song
- * values: the fly-in tick count stayed full and the retried song began on the home shot. */
-#define SONG_STARTED R(u8,EXTRA+0xFC)
+/* Pause RETRY, CONTINUE and Practice RETRY restart the match without reloading the stage
+ * (Match_ReplayReset 80031E70), so the camera state would keep its old values: the fly-in tick
+ * count stayed where the pause left it and the retried song began on the home shot. Every match
+ * (re)start zeroes g_MatchTimer 8006EE78 (Match_ReplayReset via Frame_ResetGraphics, and
+ * Match_Prepare step 3); Frame_Begin only adds g_FrameStep to it, Fever included. EXTRA+0xF8 is
+ * the value this camera saw last frame: a smaller one is a restarted match, whenever the pause
+ * came (the song clock cannot tell: before the first beat it was below it on both sides of a
+ * retry, notes/gaso_port/RETRY_CAMERA.md). */
+#define MATCH_TIMER R(s32,0x8006EE78)
+#define LAST_TIMER R(s32,EXTRA+0xF8)
 #define CAMERA_STATE_BYTES 0x200        /* tools/frida_camera.py: zero block of the BAG1 state */
 #define CAMERA_EXTRA_BYTES 0x100        /* and of the private globals (EXTRA..+0xFF) */
 
@@ -106,13 +112,11 @@ void FridaCamera_Update(void)
     Bag1Stage_ApplyFraming();
     Bag1Stage_ReadyGoDraw();
     started = R(s32,0x8008A354) >= R(s16,0x8005FB5A);
-    /* A restarted song: reset the director and intro state to their stage-load zeros so the
-     * fly-in plays again. Fever Time also restarts the XA clock, so only before the first
-     * dance beat (g_FlowStep 0..2, as Bag1Stage_ReadyGoDraw). */
-    if (!started && SONG_STARTED && R(s32,0x8005E7BC) < 3)
+    /* A restarted match: reset the director and intro state to their stage-load zeros so the
+     * fly-in plays again. */
+    if (MATCH_TIMER < LAST_TIMER)
         Bag1Camera_Restart();
-    if (started)
-        SONG_STARTED = 1;
+    LAST_TIMER = MATCH_TIMER;
     /* Practice, Dance View and game type 5: the native frame update skips its camera director
      * for game types 3..5 (Exe_FrameUpdateA 8001372C), so native stages keep the shot their
      * fly-in ends on. These stay on the fly-in path, which holds BAG1's home two-shot once
