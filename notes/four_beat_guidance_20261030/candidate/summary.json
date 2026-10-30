@@ -83,11 +83,19 @@
   },
   "candidate_two_mixed_rows": {
     "0": {
-      "samples": 2,
+      "samples": 116,
       "mode": 0,
       "human": 1,
-      "min_fill": 1,
+      "min_fill": 0,
       "max_fill": 168,
+      "bounce_samples": 8
+    },
+    "1": {
+      "samples": 110,
+      "mode": 1,
+      "human": 1,
+      "min_fill": 0,
+      "max_fill": 0,
       "bounce_samples": 0
     }
   }

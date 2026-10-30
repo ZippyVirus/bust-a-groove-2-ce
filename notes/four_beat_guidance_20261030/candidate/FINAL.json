@@ -1,16 +1,16 @@
 {
   "state": {
-    "clock": 1151,
-    "bar": 32,
+    "clock": 953,
+    "bar": 16,
     "beats": [
-      1141,
-      1169,
-      1198,
-      1227,
-      1255
+      948,
+      975,
+      1003,
+      1031,
+      1058
     ],
-    "index": 33,
-    "stage": 2,
+    "index": 17,
+    "stage": 9,
     "turn": 3,
     "started": 1,
     "modes": [
@@ -34,7 +34,7 @@
   "debug_request": 0,
   "characters": [
     0,
-    13
+    9
   ],
   "verified_bytes": 7314,
   "build": "26838ee5be387832c11b354c9f32d2d43e38a18894484f67511a3bff195da978",
@@ -79,10 +79,10 @@
     "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
     "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
     "region": "NTSC-U",
-    "frame_number": 3371,
-    "internal_frame_number": 1440,
-    "global_tick_counter": 1908091696,
-    "session_played_time_seconds": 38,
+    "frame_number": 3155,
+    "internal_frame_number": 1320,
+    "global_tick_counter": 1785791644,
+    "session_played_time_seconds": 36,
     "boot_mode": 2,
     "taints": [],
     "target_speed": 1,
@@ -90,6 +90,6 @@
     "fast_forward": false,
     "turbo": false,
     "rewinding": false,
-    "latency_stats": "88ms \u0002AL\u0001 \u2022 10ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 1 \u0002QF\u0001"
+    "latency_stats": "81ms \u0002AL\u0001 \u2022 10ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 1 \u0002QF\u0001"
   }
 }

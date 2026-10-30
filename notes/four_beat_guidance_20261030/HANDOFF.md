@@ -56,6 +56,8 @@ The exact candidate was cold-booted on http://127.0.0.1:2346/mcp for ordinary No
 
 The harness completed all gameplay checks and saved FINAL.json, then its final console print encountered a cp932 Unicode error in the status string. The print now uses ASCII-safe JSON. `candidate/verify_results.py` subsequently passed, and a live final recheck verified the mounted candidate, code bytes, Normal mode, card and running speed again. The console failure in runtime.log is retained and is not presented as a failed gameplay assertion.
 
+The final coverage audit found that the initial two-player candidate capture ended after two P1 rows at a bar boundary, before sampling P2. It was rerun across four observed bar boundaries. The completed capture contains 116 P1 Normal rows and 110 P2 Mix rows, with both native human flags set. P1 fill/bounce and P2 Mix bypass were verified explicitly. The offline verifier now requires both sides, at least twenty rows per side, and the expected per-mode bounce behavior before it can pass.
+
 The private task client on 2350 was shut down and closed after candidate validation. Shared clients 2347/2348 remain untouched. The tested candidate remains running on the authorized shared client; no old save states were loaded and the persistent card was not reset or replaced.
 
 ## Remaining limitations

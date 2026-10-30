@@ -36,6 +36,14 @@ for file in sorted(OUT.glob('*_rows.json')):
 required={'candidate_normal_rows','candidate_easy_rows','candidate_mix_rows',
     'candidate_two_mixed_rows','candidate_practice_rows','candidate_final_rows'}
 assert required<=summary.keys(),required-summary.keys()
+for route in ('candidate_normal_rows','candidate_easy_rows','candidate_mix_rows','candidate_final_rows'):
+    group=summary[route]
+    assert set(group)=={'0','1'} and all(group[s]['samples']>=20 for s in group),(route,group)
+mixed=summary['candidate_two_mixed_rows']
+assert set(mixed)=={'0','1'},('Both human HUDs must be sampled',mixed)
+assert all(mixed[s]['samples']>=20 and mixed[s]['human']==1 for s in mixed),mixed
+assert mixed['0']['mode']==0 and mixed['0']['bounce_samples']>0,mixed
+assert mixed['1']['mode']==1 and mixed['1']['bounce_samples']==0,mixed
 final=json.loads((OUT/'FINAL.json').read_text())
 assert final['status']['state']=='running' and final['status']['target_speed']==1,final
 assert final['game_type']==1 and final['state']['modes']==[0,0],final

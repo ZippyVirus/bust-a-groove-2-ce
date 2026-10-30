@@ -19,7 +19,7 @@ with NativeMCP('http://127.0.0.1:2346/mcp') as c:
     h.capture('candidate_mix',cycles=2)
     print('MIX',h.verify('candidate_mix'),flush=True)
     h.cold_boot((0,1),two=True,stage_moves=('Right',))
-    h.capture('candidate_two_mixed',cycles=2)
+    h.capture('candidate_two_mixed',cycles=4)
     print('TWO_MIXED',h.verify('candidate_two_mixed'),flush=True)
     h.cold_boot(0,practice=True)
     h.capture('candidate_practice',cycles=2)
