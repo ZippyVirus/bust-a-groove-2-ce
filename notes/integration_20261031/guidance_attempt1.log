@@ -1,0 +1,8 @@
+MATCH {'mode': 0, 'two': False, 'characters': '0000', 'modes': '0000'}
+BAR normal 28 [1026, 1054, 1083, 1112, 1141] 3
+BAR normal 32 [1141, 1169, 1198, 1227, 1255] 3
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\notes\integration_20261031\guidance_runtime.py", line 36, in <module>
+    assert len(data) >= 20, (name, side, len(data))
+           ^^^^^^^^^^^^^^^
+AssertionError: ('normal', 0, 2)

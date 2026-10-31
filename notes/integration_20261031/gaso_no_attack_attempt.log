@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\notes\integration_20261031\gaso_runtime.py", line 56, in <module>
+    runpy.run_path(str(ROOT/'notes/gaso_port/runtime/jar_check.py'), run_name='__main__')
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Bust a Groove 2 CE\notes\gaso_port\runtime\jar_check.py", line 79, in <module>
+    wait_attack()
+    ~~~~~~~~~~~^^
+  File "C:\Bust a Groove 2 CE\notes\gaso_port\runtime\jar_check.py", line 63, in wait_attack
+    raise RuntimeError(('match over', read(0x8005E7B4)))
+RuntimeError: ('match over', 33)

@@ -1,0 +1,11 @@
+Cold-boot jar attempt 0 P1 CPU 80, P2 native game level
+gas_attack value 0x00000001 beat 41
+attempt {'beat': 41, 'dodged': False, 'frames': 460}
+{'i': 0, 'clip': 6, 'frame': 19, 'speed': 163840000, 'ctrl_actor': '0x801a392c', 'hips_y': 867, 'recover': 0, 'hit': 0, 'attack': 1, 'beat': 41, 'g_hit': 0, 'g_frozen': 0}
+{'i': 1, 'clip': 6, 'frame': 20, 'speed': 163840000, 'ctrl_actor': '0x801a392c', 'hips_y': 867, 'recover': 0, 'hit': 0, 'attack': 1, 'beat': 41, 'g_hit': -1, 'g_frozen': 0}
+{'i': 71, 'clip': 70, 'frame': 0, 'speed': 851968, 'ctrl_actor': '0x801a392c', 'hips_y': 832, 'recover': 2, 'hit': 1, 'attack': 0, 'beat': 44, 'g_hit': 1, 'g_frozen': 0}
+{'i': 73, 'clip': 70, 'frame': 0, 'speed': 851968, 'ctrl_actor': '0x801a392c', 'hips_y': 841, 'recover': 2, 'hit': 1, 'attack': 0, 'beat': 44, 'g_hit': 2, 'g_frozen': 0}
+{'i': 173, 'clip': 70, 'frame': 0, 'speed': 851968, 'ctrl_actor': '0x801a392c', 'hips_y': 862, 'recover': 1, 'hit': 0, 'attack': 0, 'beat': 48, 'g_hit': 2, 'g_frozen': 0}
+{'i': 277, 'clip': 70, 'frame': 0, 'speed': 851968, 'ctrl_actor': '0x801a392c', 'hips_y': 862, 'recover': 0, 'hit': 0, 'attack': 0, 'beat': 52, 'g_hit': 2, 'g_frozen': 0}
+{'i': 379, 'clip': 6, 'frame': 0, 'speed': 171769856, 'ctrl_actor': '0x801a392c', 'hips_y': 862, 'recover': 0, 'hit': 0, 'attack': 0, 'beat': 56, 'g_hit': 2, 'g_frozen': 0}
+{"choking_samples": 308, "first_choke": 71, "last_choke": 378, "recovered_clip": 6, "anchor_samples": 402, "final_state": 33, "raw_evidence": "fixes/combined_choke_0.json", "tested": "P1 Gas-O DEBUG CPU 80, P2 Comet native CPU level, default costume, Gas-O stage", "status": {"state": "running", "game_serial": "SLUS-01159", "game_title": "Bust A Groove 2 CE (Latest - Candidate)", "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue", "region": "NTSC-U", "frame_number": 16084, "internal_frame_number": 9418, "global_tick_counter": 9106240275, "session_played_time_seconds": 138, "boot_mode": 2, "taints": [], "target_speed": 1, "video_frame_rate": 59.81733322143555, "fast_forward": false, "turbo": false, "rewinding": false, "latency_stats": "43ms \u0002AL\u0001 \u2022 1ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 1 \u0002QF\u0001"}}

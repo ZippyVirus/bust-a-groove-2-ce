@@ -1,0 +1,34 @@
+MATCH {'mode': 0, 'two': False, 'characters': '0000', 'modes': '0000'}
+BAR normal 32 [944, 971, 999, 1027, 1054] 3
+BAR normal 36 [1054, 1082, 1109, 1137, 1165] 3
+BAR normal 40 [1165, 1192, 1220, 1247, 1275] 3
+normal {"0": {"samples": 111, "mode": 0, "min_fill": 0, "max_fill": 168}}
+{'label': 'just', 'offset': 2, 'bin_sha256': '9dce28976a1fcf1aa90a024b86ee415676a27d80b149da0f3c6c82e1b9b1d2d7', 'game_type': 1, 'character': 0, 'side': 0, 'cid': 1, 'sequence': [32], 'bar': 44, 'target': 1358, 'before': {'input_x': 182, 'input_age': 2, 'input_kind': 1, 'award_x': 0, 'award_age': 48, 'award_kind': 0, 'judged_time': 0, 'human': 1, 'result': 0, 'perfect': 0, 'score': 0, 'clock': 1361}, 'after': {'input_x': 182, 'input_age': 24, 'input_kind': 0, 'award_x': 182, 'award_age': 48, 'award_kind': 3, 'judged_time': 83, 'human': 1, 'result': 1, 'perfect': 1, 'score': 330, 'clock': 1425}}
+{'label': 'miss', 'offset': None, 'bin_sha256': '9dce28976a1fcf1aa90a024b86ee415676a27d80b149da0f3c6c82e1b9b1d2d7', 'game_type': 1, 'character': 0, 'side': 0, 'cid': 1, 'sequence': [32], 'bar': 52, 'target': 1579, 'before': {'input_x': 182, 'input_age': 24, 'input_kind': 0, 'award_x': 182, 'award_age': 48, 'award_kind': 3, 'judged_time': 83, 'human': 1, 'result': 0, 'perfect': 0, 'score': 330, 'clock': 1497}, 'after': {'input_x': 182, 'input_age': 24, 'input_kind': 0, 'award_x': 182, 'award_age': 48, 'award_kind': 3, 'judged_time': 83, 'human': 1, 'result': 0, 'perfect': 0, 'score': 330, 'clock': 1646}}
+MATCH {'mode': 2, 'two': False, 'characters': '0000', 'modes': '0202'}
+BAR easy 32 [1141, 1169, 1198, 1227, 1255] 3
+BAR easy 36 [1255, 1284, 1313, 1342, 1370] 3
+BAR easy 40 [1370, 1399, 1428, 1456, 1485] 3
+easy {"0": {"samples": 114, "mode": 2, "min_fill": 0, "max_fill": 168}}
+MATCH {'mode': 1, 'two': False, 'characters': '0000', 'modes': '0101'}
+BAR mix 28 [1026, 1054, 1083, 1112, 1141] 3
+BAR mix 32 [1141, 1169, 1198, 1227, 1255] 3
+BAR mix 36 [1255, 1284, 1313, 1342, 1370] 3
+mix {"0": {"samples": 59, "mode": 1, "min_fill": 0, "max_fill": 0}}
+MATCH {'mode': (0, 1), 'two': True, 'characters': '0000', 'modes': '0001'}
+BAR two_mixed 32 [1141, 1169, 1198, 1227, 1255] 3
+BAR two_mixed 36 [1255, 1284, 1313, 1342, 1370] 3
+BAR two_mixed 40 [1370, 1399, 1428, 1456, 1485] 3
+BAR two_mixed 44 [1485, 1514, 1542, 1571, 1600] 3
+two_mixed {"0": {"samples": 173, "mode": 0, "min_fill": 0, "max_fill": 168}, "1": {"samples": 167, "mode": 1, "min_fill": 0, "max_fill": 0}}
+MATCH {'mode': 0, 'two': False, 'characters': '0000', 'modes': '0000'}
+BAR practice 32 [1036, 1067, 1099, 1130, 1161] 3
+BAR practice 36 [1161, 1193, 1224, 1256, 1287] 3
+BAR practice 40 [1287, 1319, 1350, 1382, 1413] 3
+practice {"0": {"samples": 126, "mode": 0, "min_fill": 1, "max_fill": 168}}
+MATCH {'mode': (0, 2), 'two': True, 'characters': '0000', 'modes': '0002'}
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\notes\integration_20261031\guidance_runtime.py", line 29, in <module>
+    assert h.raw(runtime.linked(0x8008A318), 1) == bytes([22]), 'Gas-O not selected'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Gas-O not selected

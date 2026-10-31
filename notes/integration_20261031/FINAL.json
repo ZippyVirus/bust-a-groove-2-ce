@@ -1,0 +1,97 @@
+{
+  "state": {
+    "clock": 1182,
+    "bar": 40,
+    "beats": [
+      1113,
+      1140,
+      1167,
+      1195,
+      1222
+    ],
+    "index": 43,
+    "stage": 7,
+    "turn": 3,
+    "started": 1,
+    "modes": [
+      0,
+      0
+    ],
+    "human": [
+      1,
+      0
+    ],
+    "popup": [
+      0,
+      0
+    ],
+    "scores": [
+      0,
+      630
+    ]
+  },
+  "game_type": 1,
+  "debug_request": 0,
+  "characters": [
+    0,
+    7
+  ],
+  "verified_bytes": 7314,
+  "build": "9dce28976a1fcf1aa90a024b86ee415676a27d80b149da0f3c6c82e1b9b1d2d7",
+  "elf": "c58f73007e0850442d75191149b3adf90f5614638eadc1e7ca231164b1e791eb",
+  "disc": {
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "track_count": 1,
+    "tracks": [
+      {
+        "track_number": 1,
+        "mode": "Mode2Raw",
+        "start_lba": 150,
+        "length": 269457,
+        "bytes_per_sector": 2352,
+        "is_data": true
+      }
+    ]
+  },
+  "card": {
+    "slot": 0,
+    "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+    "valid": true,
+    "free_blocks": 14,
+    "total_blocks": 16,
+    "file_count": 1,
+    "files": [
+      {
+        "filename": "BASLUS-01159",
+        "title": "BUST A GROOVE 2",
+        "size": 8192,
+        "num_blocks": 1,
+        "deleted": false
+      }
+    ]
+  },
+  "status": {
+    "state": "running",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 3406,
+    "internal_frame_number": 1455,
+    "global_tick_counter": 1927908801,
+    "session_played_time_seconds": 52,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "20ms \u0002AL\u0001 \u2022 106ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 1 \u0002QF\u0001"
+  },
+  "card_sha256": "ef9334a26d9042e28c3243e500c73f6ce08df8b2a365c35e6dac7f398189bac9",
+  "studio_export_sha256": "ff69a30ad0686dfb420e772152a79de533b34c2d89f0ba598cd49cac8f829915"
+}

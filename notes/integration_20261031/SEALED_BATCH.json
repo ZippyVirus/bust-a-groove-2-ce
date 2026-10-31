@@ -1,0 +1,46 @@
+{
+  "id": "combined-candidate-20261031",
+  "sealed": true,
+  "status": "complete",
+  "tasks": {
+    "gaso": {
+      "commit": "7d3900d58bbdd8ca9b59b26ec09375827a276da6",
+      "evidence": "notes/gaso_port/PORTING_LOG.md",
+      "completion": "Claude explicit final response 2026-10-31T20:06:43Z",
+      "status": "ready",
+      "merged": true
+    },
+    "random-select": {
+      "commit": "647e1b57c1e04f4cffeb2a2731a0eaccd49d6377",
+      "evidence": "notes/CHARACTER_POOL.md",
+      "completion": "Claude explicit final response 2026-10-30T19:51:39Z",
+      "status": "ready",
+      "merged": true
+    },
+    "command-bar": {
+      "commit": "046081bbdd9d17144b8237a2b28b1962b22a8c1c",
+      "evidence": "notes/four_beat_guidance_20261030/HANDOFF.md",
+      "completion": "Completed sealed batch four-beat-20261030",
+      "status": "ready",
+      "merged": true
+    }
+  },
+  "migration": "Three legacy source scopes were already merged in canonical history. Explicit author completion was reviewed before the integration owner secured remaining scoped edits as a7b1c01. No new automatic source merge was needed.",
+  "integration_commit": "a7b1c01bd44bd2e55f89ef42b9c1f0dcb0577d58",
+  "validation": {
+    "handoff": "notes/integration_20261031/HANDOFF.md",
+    "build": "BAG2_build/candidate/BUILD.json",
+    "candidate_updated": true,
+    "bin_sha256": "9dce28976a1fcf1aa90a024b86ee415676a27d80b149da0f3c6c82e1b9b1d2d7",
+    "studio_export_sha256": "ff69a30ad0686dfb420e772152a79de533b34c2d89f0ba598cd49cac8f829915",
+    "compatibility_tests": 94,
+    "timing_tests": 33,
+    "rival_tests": 14,
+    "gaso_overlay_tests": 24,
+    "emulator_url": "http://127.0.0.1:2346/mcp",
+    "emulator_pid": 7476,
+    "persistent_card_unchanged": true,
+    "runtime_evidence": "notes/integration_20261031/FINAL.json"
+  },
+  "completed_utc": "2026-10-31T20:28:35.619468+00:00"
+}

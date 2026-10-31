@@ -1,0 +1,7 @@
+MATCH {'mode': (0, 2), 'two': True, 'characters': '0000', 'modes': '0002'}
+BAR gaso_vs 32 [1036, 1067, 1099, 1130, 1161] 3
+BAR gaso_vs 36 [1161, 1193, 1224, 1256, 1287] 3
+BAR gaso_vs 40 [1287, 1319, 1350, 1382, 1413] 3
+BAR gaso_vs 44 [1413, 1445, 1476, 1508, 1539] 3
+gaso_vs {"0": {"samples": 190, "mode": 0, "min_fill": 0, "max_fill": 168}, "1": {"samples": 184, "mode": 2, "min_fill": 1, "max_fill": 168}}
+Combined guidance routes passed

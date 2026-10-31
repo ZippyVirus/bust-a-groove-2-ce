@@ -1,0 +1,23 @@
+{
+  "stage": "Gas-O",
+  "mode": "Debug Stage Select, P1 CPU 80",
+  "retry_at_ticks": 200,
+  "compared_clocks": 612,
+  "matching_clocks": 609,
+  "different_clocks": [
+    {
+      "clock": 43,
+      "error": 13326
+    },
+    {
+      "clock": 0,
+      "error": 15885
+    },
+    {
+      "clock": 1,
+      "error": 16136
+    }
+  ],
+  "raw_evidence": "notes\\gaso_port\\runtime\\retry\\runs\\combined_20261031_early200.json",
+  "candidate": "9dce28976a1fcf1aa90a024b86ee415676a27d80b149da0f3c6c82e1b9b1d2d7"
+}
