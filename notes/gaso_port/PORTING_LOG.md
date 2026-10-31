@@ -47,8 +47,8 @@ Overlay entries: node map 801DA7BC, hand 801DA8B0, init 801DB078, attack 801DAAA
 
 ## Open / not done
 
-- Stage preview `tools/assets/gaso/stage_preview.png` is a placeholder (gradient + text) until a
-  screenshot of his stage replaces it.
+- Stage preview `tools/assets/gaso/stage_preview.png`: the user's 500x320 picture of his stage
+  (2026-10-30), resized to the 186x60 panel by `pinky_select.stage_preview_tim`.
 - Dance View excludes him (as Pinky): `select_grid.c` ORs only 18/19/22 for game type 4.
 - Endings, two-player VS input: not tested (as Pinky).
 - Runtime evidence: see below.
@@ -158,3 +158,21 @@ and evidence: `notes/gaso_port/runtime/bag1_jar/`; details `OVERLAY.md` section 
   for the code; the rebuilt candidate still needs its own cold-boot check.
 - Static: overlay compiles (effect 8362/8428 bytes, P2 state end +0x3EA4 < +0x3EA7),
   test_gaso_overlay 24/24. test_gaso_port's victim test and check_attacks need the rebuild.
+
+## 2026-10-30: built and checked (merges 4c6982c Retry camera, 7d3900d jar pose)
+
+- **Build.** Test image `BAG2_build/tests/gaso_jar` (`ce_c.py sync`, `ce_build.py build --experiment
+  community --out ...`; the candidate was open in the user's emulator): gate 94 tests OK, BAG1
+  checks Frida, Hamm, Gas-O passed (test_victim_chokes_in_bag1_pose, check_attacks,
+  test_restarted_match_replays_the_intro).
+- **Jar, built code, no RAM writes** (`runtime/jar_check.py built_choke`, DEBUG P1 CPU 80, Comet):
+  at beat 297 the jar landed, the victim's clip was 70 from i=73 to 378 (3 bars, recover 2 -> 0),
+  clip 2 at i=379; `fixes/built_choke_200.png` choking in the jar, `built_choke_450.png` jar gone,
+  dancing. Two earlier matches: jars dodged or none thrown.
+- **Retry** (`runtime/retry/retry_log.py` on the candidate rebuilt with 4c6982c by another session):
+  Retry during Ready/Go (`--early 200`) on Gas-O, Frida, Pinky, during the fly-in on Hamm, mid-song
+  on Gas-O, and a 1P campaign match on Gas-O's stage all replay the fly-in; the pose differs from
+  the first opening only on the 2-4 frames around the Retry press (`runs/built_*.json`).
+- **Stage preview.** The user's 500x320 picture shows in the Debug Stage Select panel at slot 15
+  (`runtime/fixes/stage_preview_gaso.png`). `tools/assets/gaso/*` is git-ignored: add it with -f.
+- Not run: Gas-O on P2, costume 2, pair victims (Capoeira, Chichi & Sally), Practice RETRY.

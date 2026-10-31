@@ -80,18 +80,20 @@ for attempt in range(6):
     call('pause')
     victim = int.from_bytes(raw(ACTOR + 8, 4), 'little')
     rows = []
+    fresh = False                               # the hit byte keeps an earlier dodge's 3 until the new attack sets it
     for i in range(a.frames):
         r = row(i, victim)
         rows.append(r)
-        if r['g_hit'] == 3:                     # dodged: the jar goes at once; wait for the next one
+        fresh = fresh or r['g_hit'] != 3
+        if fresh and r['g_hit'] == 3:           # dodged: the jar goes at once; wait for the next one
             break
         if i in (0, 60, 120, 200, 300, 450) or i == a.frames - 1:
             shot(f'{a.name}_{i:03d}', OUT)
         call('frame_step')
-    attempts.append(dict(beat=rows[0]['beat'], dodged=rows[-1]['g_hit'] == 3, frames=len(rows)))
+    attempts.append(dict(beat=rows[0]['beat'], dodged=fresh and rows[-1]['g_hit'] == 3, frames=len(rows)))
     print('attempt', attempts[-1], flush=True)
     call('continue')
-    if rows[-1]['g_hit'] != 3:
+    if not attempts[-1]['dodged']:
         break
 (OUT/f'{a.name}.json').write_text(json.dumps(rows, indent=0))
 prev = None

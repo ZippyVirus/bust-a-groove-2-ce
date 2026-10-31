@@ -4,8 +4,8 @@ His packages are Bi-O's (BAG2 id 9) frames with Gas-O's model, prop, clips, text
 commands and overlay routines (tools/gaso_assets.py; C sources in decomp/gaso). His rows reuse
 retail rows that are byte-identical P2 model copies; tools/native_tables.py points their old users
 at the copy they equal (ROW_ALIASES) and gives id 22 these rows and Bi-O's for everything else.
-The stage is tools/gaso_stage.py; the stage preview is tools/assets/gaso/stage_preview.png (a
-placeholder until a screenshot of his stage replaces it; no BAG1 2D art).
+The stage is tools/gaso_stage.py; the stage preview is tools/assets/gaso/stage_preview.png (500x320
+picture of his stage supplied by the user 2026-10-30; no BAG1 2D art).
 """
 import json
 import math

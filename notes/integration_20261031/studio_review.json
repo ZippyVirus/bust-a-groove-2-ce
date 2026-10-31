@@ -1,0 +1,50 @@
+{
+  "instance": "http://127.0.0.1:8080/",
+  "pid": 35124,
+  "project": "BAG2CE_Studio",
+  "action": "Canonical export, baseline/locator and C/timing receipt verification",
+  "live_export_matches_disk": true,
+  "baseline_changes": 0,
+  "original_sha256": "e7ed8a71b5f79f94b73163214bd705156947892441cc49142328b64f87909783",
+  "export_sha256": "ff69a30ad0686dfb420e772152a79de533b34c2d89f0ba598cd49cac8f829915",
+  "delta": [
+    {
+      "component": "Character Select",
+      "changed_bytes": 60,
+      "first_offset": "0x6878",
+      "last_offset": "0x68ce"
+    },
+    {
+      "component": "Select Extension",
+      "changed_bytes": 455,
+      "first_offset": "0x9d30",
+      "last_offset": "0x9fc7"
+    },
+    {
+      "component": "Frida - Stage",
+      "changed_bytes": 1359,
+      "first_offset": "0x3e94",
+      "last_offset": "0x463b"
+    },
+    {
+      "component": "Hamm - Stage",
+      "changed_bytes": 1497,
+      "first_offset": "0x2e64",
+      "last_offset": "0x36d7"
+    },
+    {
+      "component": "CE Select Assets and Hooks",
+      "changed_bytes": 259,
+      "first_offset": "0xd9c",
+      "last_offset": "0xefb"
+    }
+  ],
+  "guidance_component_unchanged": true,
+  "c_inputs_synced": true,
+  "job": {
+    "state": "complete",
+    "action": "script",
+    "log": "Exported changes in 19 components to patches/ghidra/edits.json.\r\n",
+    "id": "0c127e6d-fa0a-4a7b-9cf1-16e75049e528"
+  }
+}
