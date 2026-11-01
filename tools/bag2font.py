@@ -300,6 +300,19 @@ def make_studio(out, font):
     (out/'BAG2_Lettering_Studio.html').write_text(html.replace('__FONT_DATA__',json.dumps(data)),encoding='utf-8')
 
 
+def refresh_studio(out):
+    """Rebuild only the Studio page from the current template, reusing the font data already
+    embedded in out/BAG2_Lettering_Studio.html (template-only changes; no outline rebuild, so
+    skia-pathops is not needed). The data is copied verbatim between `const FONT=` and its `;`."""
+    page = (out / 'BAG2_Lettering_Studio.html').read_text(encoding='utf-8')
+    start = page.index('const FONT=') + len('const FONT=')
+    end = page.index(';\nconst $=', start)
+    data = json.loads(page[start:end])
+    html = (ROOT / 'tools/font_assets/text_studio.html').read_text(encoding='utf-8')
+    (out / 'BAG2_Lettering_Studio.html').write_text(html.replace('__FONT_DATA__', json.dumps(data)), encoding='utf-8')
+    return data
+
+
 def lettering_palettes():
     """Exact retail CLUT rows, with matching index semantics for the AA ramp."""
     entries = children((ROOT / 'extracted/USA/BUST2.BIN').read_bytes())
@@ -323,6 +336,7 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     build = sub.add_parser('build', help='Extract glyphs, generate fonts, atlas and examples')
     build.add_argument('--no-ttf', action='store_true')
+    sub.add_parser('studio', help='Rebuild only the Lettering Studio page from its template, reusing the embedded font data')
     render = sub.add_parser('render', help='Assemble text without modifying the disc')
     render.add_argument('text', help='Text; literal \\n is accepted for line breaks')
     render.add_argument('--out', type=Path, required=True, help='Output basename for PNG/TIM/raw/JSON')
@@ -348,6 +362,9 @@ def main():
             guide = ROOT / 'docs/BAG2_DISPLAY_TYPEFACE.md'
             (args.font_dir / 'README.md').write_text(guide.read_text(encoding='utf-8'), encoding='utf-8')
             print(f'Built {len(font["glyphs"])} glyphs, atlas, fonts and specimens: {args.font_dir}')
+        elif args.command == 'studio':
+            refresh_studio(args.font_dir)
+            print(f'Rebuilt {args.font_dir / "BAG2_Lettering_Studio.html"} from tools/font_assets/text_studio.html')
         else:
             font = load_font(args.font_dir)
             template = args.template.read_bytes() if args.template else None

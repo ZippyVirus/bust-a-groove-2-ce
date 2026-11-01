@@ -213,3 +213,38 @@ equal 25/50/75/90-percentile distances from outline color9 to pale fill14/15.
 The mandatory port gate now checks that alongside the exact full CLUT and 20px
 visible TWEAKS height. See notes/options_vs_debug_20261025/HANDOFF.md for the
 candidate, actual controller/campaign tests and remaining coverage limits.
+
+## First Groove label (2026-11-01)
+
+The Studio preset **First Groove label · 132 × 16** renders the shared label drawn
+beneath the character-select name of every BAG1 (Bust A Groove) variant. It is one
+separate texture: it is never baked into a character's name texture, and the game
+never shows "SECOND GROOVE".
+
+- Text `FIRST GROOVE`, 132 × 16 pixels, 4 bpp, **no CLUT**: the game draws it with the
+  name's own resident character-select palette, including the command-mode colour row,
+  so it always matches the name above it. Keep proportions (not stretch).
+- Upload position: VRAM words (960,376), texture page 31 at u 0, v 120. These rows below
+  Gas-O's name were empty at the select screen (runtime VRAM read 2026-11-01).
+- Visible lettering is 127 × 16 with 2 px margins; the label fits the 24 free lines under
+  a one-line or two-line name without reaching the centre grid.
+
+To regenerate or restyle it:
+
+1. Open the Studio, choose the First Groove preset (it fills the text, size, palette,
+   resident-palette setting and upload position).
+2. **Download game texture** → save as `tools/assets/select/first_groove.tim`.
+   **Download settings** → save as `tools/assets/select/first_groove.json`.
+   Both are committed (`*.tim` is git-ignored: `git add -f`).
+3. Build normally. `tools/select_variants.py` validates the pair (preset name, text,
+   132 × 16, no CLUT, (960,376), select palette) and compiles the pixels into the select
+   variant package (archive row 212); a non-matching export stops the build.
+
+The committed export was produced by the Studio's own encoder (`BAG2Studio.encodeTim()`
+and `metadata()` with the preset selected), not by a separate rasterizer.
+
+`python tools/bag2font.py studio` rebuilds only the Studio page from
+`tools/font_assets/text_studio.html`, reusing the font data already embedded in the
+generated page. Template-only changes therefore do not need skia-pathops; the full
+`build` command is still required when outlines or palettes change. The refresh was
+checked to reproduce the previous page byte for byte from the previous template.

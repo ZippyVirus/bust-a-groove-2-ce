@@ -186,14 +186,16 @@ let renders=0;function render(){renders++;}
 const FONT={palettes:PALETTES,outlines:{select:5,options:2},glyphs:{A:{path:'M0 0H1V1Z',border_path:'M0 0H2V2Z',options_border_path:'M0 0H1.5V1.5Z'}}};
 const last={items:[{char:'A',x:0,y:0}],left:0,top:0,width:4,height:4,ox:0,oy:0,scaleX:1,scaleY:1};
 '''.replace('PALETTES',json.dumps(font.lettering_palettes()))+colors+svg+preset+'''
-for(const [name,w,h,p] of [['select-single',176,34,'select'],['select-double',177,48,'select'],['title',176,50,'options'],['options',220,25,'options']]){
+for(const [name,w,h,p] of [['select-single',176,34,'select'],['select-double',177,48,'select'],['title',176,50,'options'],['options',220,25,'options'],['first-groove',132,16,'select']]){
  $('preset').value=name;$('preset').onchange();
  assert.equal($('width').value,w);assert.equal($('height').value,h);assert.equal($('palette').value,p);
  assert.equal($('noClut').checked,p==='select');
 }
+assert.equal($('text').value,'FIRST GROOVE');assert.equal($('x').value,960);assert.equal($('y').value,376);
+assert.equal($('fit').value,'contain');assert($('importHelp').textContent.includes('first_groove.tim'));
 $('palette').value='select';const a=encodeSvg();
 $('palette').value='options';const b=encodeSvg();
-assert.notEqual(a,b);assert(b.includes('fill="'+color(15)+'"'));assert(b.includes('fill="'+color(9)+'"'));assert.equal(renders,4);
+assert.notEqual(a,b);assert(b.includes('fill="'+color(15)+'"'));assert(b.includes('fill="'+color(9)+'"'));assert.equal(renders,5);
 assert(a.includes('M0 0H2V2Z'));assert(b.includes('M0 0H1.5V1.5Z'));assert.equal(outline(),2);
 '''
         subprocess.run([node,'-e',script],check=True,capture_output=True,text=True)
