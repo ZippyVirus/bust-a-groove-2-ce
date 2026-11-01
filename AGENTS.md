@@ -69,6 +69,16 @@ exported edits to bypass baseline checks. Existing generators remain the backend
 for assets, allocations and the CE base. Prefer the named Ghidra data/instruction
 workflow for adjustments within already mapped components.
 
+## Decompile while adding features (user rule, 2026-11-01)
+
+Decompile, do not merely recompile. While adding any feature, decompile the
+original BAG2 logic it touches that is not yet verified: readable C reconciled
+with the current bytes, names with Confirmed/Likely/Unknown and evidence in the
+decomp annotations (`decomp/*/annotations.json`), Ghidra renames, then refresh
+the context packs. Never build new code around an original routine you have not
+read. New CE code stays clearly marked as new, never presented as decompiled
+original. Commit the decompilation together with the feature.
+
 ## Reusable development tools
 
 Use the existing BAG2 Lettering Studio as the starting point for additional

@@ -23,6 +23,11 @@ Current Options (TWEAKS/DEBUG/Soundtrack/ending viewer/boot skips) implementatio
 `notes/OPTIONS_TWEAKS_IMPLEMENTATION.md`. Older debug-menu history:
 `notes/DEBUG_MENU_IMPLEMENTATION.md` and `notes/DEBUG_MENU_CLAUDE_HANDOFF.md`.
 
+Decompile while adding features (user rule, 2026-11-01): decompile, do not merely
+recompile. Decompile the original BAG2 logic a feature touches (readable C checked
+against current bytes, annotations with evidence, Ghidra renames) in the same task;
+mark new CE code as new. Details in AGENTS.md.
+
 # Primary CE editing and release workflow
 
 Use `BAG2_ghidra/BAG2CE_Studio.gpr`, opened with `Open BAG2 CE.cmd`.

@@ -25,9 +25,49 @@ int CE_LoadStagePickerThenMusic(void)
     return SelectMusic_Start();                      /* j 0x80092928 */
 }
 
+/* ---- Select commit identity chain, re-decompiled from the current Studio bytes
+ * 2026-11-01 (the 2026-10-21 text below described an older two-step chain).
+ * Every step works on both sides with t0 = 0x80060000 (g_PlayerCharacter at
+ * -0x470/-0x46C, g_PlayerCostume at -0x4A8/-0x4A7) and ends with a j:
+ *
+ *   CharacterSelect_TryCommit / CE_Picker_Finalize
+ *    -> 800A211C (Select Extension)   j 800A8B00
+ *    -> 800A8B00 (CE Select Assets)   object 22 -> 19 (Burger Dog is Hamm),
+ *                                     then 21 -> 22 (Gas-O), then 20 -> 21 (Pinky)
+ *    -> 8003FA1C (Main)               object 19 -> id 0, costume (c & 1) | 4 (Hamm);
+ *                                     j 800A2124 with t1 = P1's id in the delay slot
+ *    -> 800A2124 (Select Extension)   ids >= 23 -> 0 with costume 0 (reserved cell 23)
+ *    -> 80096E00 (Character Select)   j 8002DA6C
+ *    -> 8002DA6C (Main)               object 18 -> id 0, costume (c & 1) | 2 (Frida)
+ *    -> 80090B34 SelectState_BeginExit, whose jr ra returns to the committer.
+ * The order matters: Gas-O's 21 -> 22 runs before Pinky's 20 -> 21.            */
+void Frida_Select_PreserveCostume(void);
+void CE_Select_CommitIdentity(void)
+{
+    int side;
+    for (side = 0; side < 2; side++) {
+        s32 *id = &g_PlayerCharacter[side];
+        u8 *costume = &g_PlayerCostume[side];
+        if (*id == 22) *id = 19;                          /* 800A8B00 */
+        if (*id == 21) *id = 22;                          /* 800A8B30 */
+        if (*id == 20) *id = 21;                          /* 800A8B60 */
+    }
+    for (side = 0; side < 2; side++)                      /* 8003FA1C */
+        if (g_PlayerCharacter[side] == 19) {
+            g_PlayerCharacter[side] = 0;
+            g_PlayerCostume[side] = (g_PlayerCostume[side] & 1) | 4;
+        }
+    for (side = 0; side < 2; side++)                      /* 800A2124 */
+        if ((u32)g_PlayerCharacter[side] >= 23) {
+            g_PlayerCharacter[side] = 0;
+            g_PlayerCostume[side] = 0;
+        }
+    Frida_Select_PreserveCostume();                       /* via 80096E00 */
+}
+
 /* 8002DA6C  Frida_Select_PreserveCostume (main exe, frida_select_costumes.s)
  * Entered by j from 80096E00. Object 18 is Frida = Heat (id 0) with costume
- * 2 or 3 (bit 0 keeps the Cross/Circle costume choice).                     */
+ * 2 or 3 (bit 0 keeps the Cross/Circle costume choice). Re-checked 2026-11-01. */
 void Frida_Select_PreserveCostume(void)
 {
     int side;

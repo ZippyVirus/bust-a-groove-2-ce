@@ -61,8 +61,12 @@ int CharacterCursor_Input(SelectCursor *c)
             c->costume = choice - 1;
             c->anim_timer = 0;
             g_SelectScreen.decide_time[side] = g_SelectFrameCounter;
-            /* Dance View skips the command-mode step. */
-            c->state = (g_GameType == 4) ? CURSOR_DECIDED : CURSOR_COMMAND_MODE;
+            /* Retail: Dance View skips the command-mode step (inline test).
+             * CE (re-decompiled 2026-11-01 from the current bytes): 80091D68 calls
+             * CE_SelectConfirmState (Main 800240FC) with a1 = g_GameType, a2 = 4; it
+             * also skips command mode while the CE debug launch marker 8002ED48 is 1
+             * (set by the Options DEBUG rows other than STAGE SELECT, ce_pages.c). */
+            c->state = (g_GameType == 4 || g_CE_DebugRoute[0] == 1) ? CURSOR_DECIDED : CURSOR_COMMAND_MODE;
         }
         return 1;
     }

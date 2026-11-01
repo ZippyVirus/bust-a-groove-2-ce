@@ -791,6 +791,69 @@
    "confidence": "Confirmed",
    "evidence": "Live Studio decompilation and cold-boot results: notes/port_regressions_20261024/.",
    "comment": "Confirmed camera path player: a non-null path starts mode 1 at 8005E520; a null path advances its fixed-point frame and clears mode at path end. Negative duration is direct fixed-point speed, so -1024 plays at quarter speed. MatchEnd_WaitIdleAndBranch waits for mode zero."
+  },
+  {
+   "address": "8004010C",
+   "component": "Main Executable",
+   "name": "VSync",
+   "confidence": "Confirmed",
+   "evidence": "PsyQ libetc VSync body: -1 returns the vblank counter at 80058790, 1 returns hsyncs since the last call, otherwise waits (2026-11-01, decomp/main_executable/readable/archive_load.c). Called by CdRead with -1 as a timestamp."
+  },
+  {
+   "address": "8001F5E8",
+   "component": "Main Executable",
+   "name": "Archive_StartRead",
+   "confidence": "Confirmed",
+   "evidence": "Reads the entry offset/size from the RAM TOC (8005E7F0), CdIntToPos(CdPosToInt(8005E7D8)+offset/2048), CdControl(2=Setloc), CdRead(sectors, dest, 0x80); returns the size (decomp/main_executable/readable/archive_load.c)."
+  },
+  {
+   "address": "8001F69C",
+   "component": "Main Executable",
+   "name": "Archive_PollRead",
+   "confidence": "Confirmed",
+   "evidence": "Returns CdReadSync(1, buf): sectors left; Archive_LoadEntry polls it until <= 0 (decomp/main_executable/readable/archive_load.c)."
+  },
+  {
+   "address": "80040F4C",
+   "component": "Main Executable",
+   "name": "CdPosToInt",
+   "confidence": "Likely",
+   "evidence": "BCD minute/second/sector -> (m*60+s)*75+f-150: PsyQ libcd CdPosToInt (no debug string)."
+  },
+  {
+   "address": "80043E0C",
+   "component": "Main Executable",
+   "name": "CdIntToPos",
+   "confidence": "Likely",
+   "evidence": "Called with a sector number and a CdlLOC buffer before CdControl(2, loc): PsyQ libcd CdIntToPos."
+  },
+  {
+   "address": "80043F5C",
+   "component": "Main Executable",
+   "name": "CdControl",
+   "confidence": "Likely",
+   "evidence": "Called as (2, loc, 0) to seek before CdRead: PsyQ libcd CdControl with CdlSetloc."
+  },
+  {
+   "address": "80044A6C",
+   "component": "Main Executable",
+   "name": "CdRead",
+   "confidence": "Likely",
+   "evidence": "(sectors, buf, mode): mode & 0x30 selects 0x200/0x249/0x246-word sectors, VSync(-1) timestamp: PsyQ libcd CdRead."
+  },
+  {
+   "address": "80044C08",
+   "component": "Main Executable",
+   "name": "CdReadSync",
+   "confidence": "Likely",
+   "evidence": "Polled with (1, result) until it returns <= 0: PsyQ libcd CdReadSync."
+  },
+  {
+   "address": "800240FC",
+   "component": "Main Executable",
+   "name": "CE_SelectConfirmState",
+   "confidence": "Confirmed",
+   "evidence": "CE fragment (not a separate Ghidra function; it sits in padding after 800240F8). Called from CharacterCursor_Input 80091D68 with a1 = g_GameType, a2 = 4: returns 3 (decided) for Dance View or when the CE debug launch marker 8002ED48 is 1, else 2 (command mode). Decompiled 2026-11-01 into decomp/character_select/readable/character_select/select_cursor.c."
   }
  ],
  "globals": [
@@ -1041,6 +1104,54 @@
    "confidence": "Confirmed",
    "evidence": "High 16 bits of the 32-bit counter-2 timer: incremented by the RCntCNT2 interrupt handler 0x8002281C, zeroed by Timer_Reset, read by Timer_Get32.",
    "comment": "High 16 bits of the 32-bit counter-2 timer: incremented by the RCntCNT2 interrupt handler 0x8002281C, zeroed by Timer_Reset, read by Timer_Get32."
+  },
+  {
+   "address": "8005F7A8",
+   "name": "g_FontGlyphTables",
+   "type": "pointer[3]",
+   "confidence": "Confirmed",
+   "evidence": "Font_DrawText/Font_TextWidth index it by font; runtime 800520D8/800522BC/800524A0, each table \"SF\", height, pad, 96 x {u,v,width} (decomp/main_executable/readable/font_text.c).",
+   "comment": "Glyph tables of fonts 0..2 (BSS: relinked)."
+  },
+  {
+   "address": "80052048",
+   "name": "g_FontSheets",
+   "type": "TimSprite[2]",
+   "confidence": "Confirmed",
+   "evidence": "Font_DrawText takes the CLUT of record 0 (palette < 16) or record 1 (palette >= 16) and always the tpage of record 0; runtime clut 3C38/3C3B (decomp/main_executable/readable/font_text.c).",
+   "comment": "Font texture sheets."
+  },
+  {
+   "address": "8005E7F0",
+   "name": "g_ArchiveToc",
+   "type": "pointer",
+   "confidence": "Confirmed",
+   "evidence": "Archive_StartRead: entry n offset/size at +8+n*8 (DF2_ header copy).",
+   "comment": "RAM copy of the BUST2.BIN table of contents."
+  },
+  {
+   "address": "8005E7D8",
+   "name": "g_Bust2Loc",
+   "type": "CdlLOC",
+   "confidence": "Confirmed",
+   "evidence": "Archive_StartRead copies it and adds the entry sector via CdPosToInt/CdIntToPos.",
+   "comment": "Disc position of BUST2.BIN."
+  },
+  {
+   "address": "80058790",
+   "name": "g_Vcount",
+   "type": "u32",
+   "confidence": "Confirmed",
+   "evidence": "VSync(-1) returns it (8004010C).",
+   "comment": "libetc vblank counter (60/s NTSC)."
+  },
+  {
+   "address": "8006EEE8",
+   "name": "g_SfxSlots",
+   "type": "s16[14][4]",
+   "confidence": "Confirmed",
+   "evidence": "Sfx_Play takes the first slot whose first halfword is -1 (decomp/main_executable/readable/archive_load.c).",
+   "comment": "Sound-effect voice slots."
   }
  ]
 }
