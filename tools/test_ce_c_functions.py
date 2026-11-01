@@ -22,7 +22,8 @@ class FunctionTests(unittest.TestCase):
     def test_real_mips_symbols_and_budget(self):
         self.assertEqual(len(self.payload), f.BUDGET)
         self.assertEqual(set(self.symbols), set(f.FUNCTIONS) | set(f.IN_PLACE) | set(f.RELOCATED))
-        self.assertEqual(self.compiler['compiled_translation_units'], 19)
+        # The reviewed source set already contains twenty translation units.
+        self.assertEqual(self.compiler['compiled_translation_units'], 20)
         self.assertNotIn('StagePreview_UploadRetailPath', self.symbols)
 
     def test_pool_pointer_hook_in_select_exit_reservation(self):

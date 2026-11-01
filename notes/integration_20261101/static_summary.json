@@ -1,0 +1,12 @@
+{
+  "tests": {
+    "test_timing_display.py": 0,
+    "test_select_variants.py": 0,
+    "test_bag2font.py": 0,
+    "test_ce_c.py": 0,
+    "test_ce_c_functions.py": 0
+  },
+  "font_runtime": "Bundled Python 3.12.14; local test-only fonttools 4.68.0, vtracer 0.6.15, aggdraw 1.4.1 and skia-pathops dependencies",
+  "correction": "Existing C-function count assertion was stale: actual reviewed set contains 20 translation units, not 19. Exact assertion corrected; all allocation and symbol checks retained.",
+  "attempts": "Missing optional font dependencies were installed under BAG2_build/tests/integration_20261101. Python 3.14 vtracer attempt crashed; font suite passed on bundled Python 3.12."
+}
