@@ -148,12 +148,20 @@ class TimingTests(unittest.TestCase):
                             m=self.guidance_row(side,clock,beats,mode,human,entered)
                             packets=self.gpu_packets(m)
                             frame=[p for p in packets if p[7]==0x66]
-                            filled=[p for p in frame if p[4] in (0xa0,0xc0)]
+                            filled=[p for p in frame if p[4]!=0x7f]
                             self.assertEqual(sum(struct.unpack_from('<h',p,16)[0] for p in filled),expected)
                             shades={p[4] for p in filled};self.assertLessEqual(len(shades),1)
-                            index=sum(t<=clock for t in beats)
-                            flash=(index&3)!=0 and clock-beats[index-1]<5
-                            if filled:self.assertEqual(shades,{0xc0 if flash else 0xa0})
+                            ages=[clock-t for t in beats[:3] if 0<=clock-t<8]
+                            want=0x60+(8-ages[-1])*19 if ages else 0x60
+                            if filled:self.assertEqual(shades,{want})
+                            # Full height, native flash-green row, and the unfilled part keeps its row.
+                            normal=[p for p in frame if p[4]==0x7f and struct.unpack_from('<h',p,8)[0]<30+side*255+168]
+                            for f in filled:
+                                self.assertEqual(struct.unpack_from('<h',f,18)[0],17)
+                                self.assertEqual(struct.unpack_from('<h',f,10)[0],113)
+                            if filled and normal:
+                                self.assertEqual(struct.unpack_from('<H',filled[0],14)[0]+0x40,
+                                                 struct.unpack_from('<H',normal[0],14)[0])
                             # Completion can dim icons; their XY/UV/dimensions stay native.
                             icons=[p for p in packets if p[7]==0x64]
                             geom=[p[8:] for p in icons]
@@ -180,8 +188,12 @@ class TimingTests(unittest.TestCase):
                 self.assertEqual(len(quads),int(160<=clock<168),(side,clock))
                 if quads:
                     p=quads[0];xy=[struct.unpack_from('<hh',p,o) for o in (8,16,24,32)]
-                    self.assertLessEqual(max(x for x,y in xy)-min(x for x,y in xy),32)
-                    self.assertLessEqual(max(y for x,y in xy)-min(y for x,y in xy),20)
+                    # Peak 1.25 stays under the native JUST glow's 1.5.
+                    self.assertLessEqual(max(x for x,y in xy)-min(x for x,y in xy),36)
+                    self.assertLessEqual(max(y for x,y in xy)-min(y for x,y in xy),22)
+                    # The native red flash row is held for the whole bounce.
+                    idle=[q for q in self.gpu_packets(self.guidance_row(side,150,human=0,entered=-1)) if q[7]==0x66]
+                    self.assertEqual(struct.unpack_from('<H',p,14)[0],struct.unpack_from('<H',idle[-1],14)[0]-0x40)
                     self.assertEqual((min(x for x,y in xy)+max(x for x,y in xy))//2,30+side*255+183)
 
     def test_guidance_yields_to_active_native_just_popup(self):
@@ -190,7 +202,7 @@ class TimingTests(unittest.TestCase):
                 m=self.guidance_row(side,clock,popup=1)
                 packets=self.gpu_packets(m)
                 self.assertFalse(any(p[7]&0xfc==0x2c for p in packets))
-                filled=[p for p in packets if p[7]==0x66 and p[4]==160]
+                filled=[p for p in packets if p[7]==0x66 and p[4]==0x60]
                 self.assertEqual(sum(struct.unpack_from('<h',p,16)[0] for p in filled),168)
                 self.assertEqual(m.get(0x8009EE70+side*6+5,'B'),1)
 
@@ -205,7 +217,7 @@ class TimingTests(unittest.TestCase):
                     m.put(0x8008A354,clock);m.put(0x8005F7C0,5+(clock-180)//20,'h')
                     m.put(0x80052E10,0x801E0000);m.write(0x801EF000,bytes(16))
                     m.call(0x800981D4,30+side*255,113,0x801D0000,side)
-                    filled=[p for p in self.gpu_packets(m) if p[7]==0x66 and p[4] in (160,192)]
+                    filled=[p for p in self.gpu_packets(m) if p[7]==0x66 and p[4]!=0x7f]
                     self.assertEqual(sum(struct.unpack_from('<h',p,16)[0] for p in filled),expected)
                     if reference is None:reference=m.packets()
                     else:self.assertEqual(m.packets(),reference)

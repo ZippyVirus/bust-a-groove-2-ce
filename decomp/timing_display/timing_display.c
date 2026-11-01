@@ -117,13 +117,18 @@ void Hud_DrawButtonPopup(u8 side)
             g_HudSprites[1].clut+0x100,55,32,g_HudSprites[0].tpage,(scale*15)/10,2,OT_TOP_SLOT(2));
 }
 
-/* No independent animation clock. The bar starts at native beat 1 and reaches
- * its end at the exact beat-4 judge centre, then holds until the next bar.
- * guidance is side+1, or zero for the unchanged native entry/Mix mode. */
-static const s16 guidance_scale[8]={4352,4608,4512,4288,4096,4000,4064,4096};
+/* CE code (new, not decompiled original). No independent animation clock: the
+ * fill starts at native beat 1, reaches the red box at the exact beat-4 judge
+ * centre, and holds until the next bar. guidance is side+1, or zero for the
+ * unchanged native entry/Mix mode.
+ * Native CLUT rows at runtime: 67 = normal green (0,0x40,0), 66 = the game's own
+ * flash green (0x50,0xD8,0), 69/68 = red and red flash. Rows share silhouette
+ * indices, so filled pixels switch to row 66 with no new texture or palette. */
+enum { FILL_SHADE=0x60, FILL_FLASH_STEP=19, BEAT_FX_TICKS=8 };
+static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
 static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
 {
-    int i,mid=0,end=0,fill=0,age=8,w,cut,shade,ox,u,v; u16 clut;
+    int i,mid=0,end=0,fill=0,age=BEAT_FX_TICKS,w,cut,shade,ox,u,v,lit=FILL_SHADE; u16 clut;
     u32 *mode; SPRT *s;
     if(g_CommandsStarted && g_FramesSinceAheadBeat<5) {
         if((g_BeatAheadIndex&3)==0) end=-1; else mid=-1;
@@ -133,29 +138,37 @@ static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
         int elapsed=g_XaClock-start,span=target-start;
         if(elapsed>0 && span>0) fill=elapsed>=span?168:elapsed*168/span;
         age=g_XaClock-target;
+        /* Beats 1,2,3 come from the same table; each flash decays to the held level. */
+        for(i=0;i<3;i++) {
+            unsigned beat=g_XaClock-g_BeatTimes[g_BarBeat+i];
+            if(beat<BEAT_FX_TICKS) lit=FILL_SHADE+(BEAT_FX_TICKS-beat)*FILL_FLASH_STEP;
+        }
     } else guidance=0;
-    if(guidance) mid=0;
+    if(guidance) {
+        mid=0;
+        /* Native red flash leads by four ticks; hold it through the bounce. */
+        if((unsigned)age<BEAT_FX_TICKS) end=-1;
+    }
     for(i=0;i<7;i++) {
         if(i==6) x++;
         clut=g_HudSprites[3].clut+(i==6?end+5:mid+3)*0x40;
         u=g_HudSprites[0].u+((i==0||i==6)?0x96:i==5?0xa8:0x88);
         v=g_HudSprites[0].v+((i==0||i==6)?0x4d:0x70);
-        if(i==6 && (unsigned)age<8 && !g_ButtonPopup[guidance-1].active) {
+        if(i==6 && (unsigned)age<BEAT_FX_TICKS && !g_ButtonPopup[guidance-1].active) {
             PolyFT4_DrawScaledCentered_Exe(0x7f,0x7f,0x7f,x+14,y+8,
                 u,v,clut,28,17,g_HudSprites[0].tpage,guidance_scale[age],1,OT_TOP_SLOT(3));
             continue;
         }
         /* Only the segment containing the moving edge needs splitting. Both
-         * pieces use the original UV/CLUT, so the silhouette stays unchanged.
-         * All filled pieces share one brightness, independent of arrow entry. */
+         * parts keep the original UV and full height, so the silhouette stays
+         * unchanged. All filled pieces share one brightness, independent of
+         * arrow entry. */
         cut=fill-i*28; if(cut>28) cut=28; if(cut<0) cut=0;
         ox=0;
         do {
         w=28-ox; shade=0x7f;
-        if(cut && i<6 && !ox) {
-            w=cut; shade=0xa0;
-            if((g_BeatIndex&3)!=0 && g_FramesSinceBeat<5) shade=0xc0;
-        }
+        if(cut && i<6 && !ox) { w=cut; shade=lit; clut-=0x40; }
+        else if(ox) clut+=0x40;
         mode=(u32*)g_PrimNext; s=(SPRT*)(mode+2); g_PrimNext=mode+7;
         s->tag=0x04000000; s->code=0x66;
         s->r0=s->g0=s->b0=shade;
