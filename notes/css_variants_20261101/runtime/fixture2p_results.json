@@ -1,0 +1,77 @@
+{
+ "mode": "fixture2p",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\css_variants_fixture\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "P1 and P2 variants independent",
+   "ok": true,
+   "state": {
+    "magic": 1398145024,
+    "screen": 1,
+    "applied": 0,
+    "family": [
+     0,
+     2
+    ],
+    "variant": [
+     2,
+     1
+    ],
+    "cursor": [
+     1,
+     1
+    ],
+    "shown": [
+     0,
+     2
+    ],
+    "confirmed": [
+     0,
+     0
+    ],
+    "switched": [
+     1929,
+     1995
+    ]
+   }
+  },
+  {
+   "name": "same family, different variants",
+   "ok": true,
+   "state": {
+    "magic": 1398145024,
+    "screen": 1,
+    "applied": 0,
+    "family": [
+     0,
+     0
+    ],
+    "variant": [
+     2,
+     4
+    ],
+    "cursor": [
+     1,
+     1
+    ],
+    "shown": [
+     0,
+     0
+    ],
+    "confirmed": [
+     0,
+     0
+    ],
+    "switched": [
+     1929,
+     2407
+    ]
+   }
+  }
+ ],
+ "shots": [
+  "fixture2p_01_vs_independent_variants.png",
+  "fixture2p_02_vs_numbers_faded_hints_remain.png",
+  "fixture2p_03_vs_same_family_different_variants.png"
+ ]
+}

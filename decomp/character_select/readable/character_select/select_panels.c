@@ -8,6 +8,7 @@
  * never by screen position.
  */
 #include "../bag2_select_externals.h"
+#include "../select_variants/select_variants.h"
 
 extern TimSprite Select_PortraitSprites[24];  /* 800A2900, runtime-filled */
 extern TimSprite Retail_PortraitSprites[19];  /* 80096160 (only .w/.h read here) */
@@ -188,6 +189,16 @@ int PlayerPanel_DrawDecided(SelectCursor *c)
     return 1;
 }
 
+/* CE select variants (NEW CE CODE, 2026-11-01): FIRST GROOVE beneath BAG1 variants' names,
+ * drawn by the variant package (select_variants.c) with this name's box top left and its scale
+ * (the package derives the shade from selectable_mask, as PlayerPanel_Draw does). A separate helper placed in CommandModeLabel_Draw's slot (ce_c_functions
+ * LOCAL_FUNCTIONS) keeps NameLabel_Draw inside its original range. */
+static __attribute__((noinline)) void variants_label(int side, int object, int x, int y, int scale)
+{
+    if (VARIANT_PACKAGE->magic == VARIANT_MAGIC)
+        VARIANT_PACKAGE->label(side, object, x, y, scale);
+}
+
 /* ------------------------------------------------------------------------ */
 /* 800932B0  NameLabel_Draw                             Confirmed           */
 int NameLabel_Draw(int side, int object, int dx, int dy, int scale, u8 shade)
@@ -199,8 +210,11 @@ int NameLabel_Draw(int side, int object, int dx, int dy, int scale, u8 shade)
     TimSprite *sheet = object == 22 ? (TimSprite *)0x800A2DC0 :
                        (unsigned)(object - 20) < 2 ? (TimSprite *)(0x800A2E00 + (object - 20) * 0x40)
                                                   : &LabelSheets[lab->sheet];
-    int x = side * 268 + 122 - (lab->w >> 1);
-    int y = 199 - (lab->h >> 1);
+    int x = side * 268 + 122 - (lab->w >> 1) + dx;
+    int y = 199 - (lab->h >> 1) + dy - ((object == 22) << 3);
+    /* CE 2026-11-01: Burger Dog's two-line (48-row) name sits 8 px higher so the FIRST GROOVE
+     * label beneath it ends on line 231, the last line inside the overscan-safe picture
+     * (DuckStation shows lines 8..231). One-line names already leave 16 lines. */
     /* Hamm's 48 visible rows match Hiro's 34 visible rows. */
     if (object == 19) scale = scale * 17 / 24;
     /* CLUT row advances with this side's command mode (Likely: label colour
@@ -211,7 +225,7 @@ int NameLabel_Draw(int side, int object, int dx, int dy, int scale, u8 shade)
         DR_TPAGE *mode;
         SPRT *s = alloc_sprt(&mode);
         s->r0 = s->g0 = s->b0 = shade;
-        s->x0 = (s16)(x + dx); s->y0 = (s16)(y + dy);
+        s->x0 = (s16)x; s->y0 = (s16)y;
         s->u0 = sheet->u + lab->u; s->v0 = sheet->v + lab->v;
         s->clut = clut;
         s->w = lab->w; s->h = lab->h;
@@ -222,7 +236,6 @@ int NameLabel_Draw(int side, int object, int dx, int dy, int scale, u8 shade)
         int sw = (lab->w * scale) >> 12;
         int sh = (lab->h * scale) >> 12;
         int sy;
-        x += dx; y += dy;
         sy = object == 19 || object == 22 ? y + ((lab->h - sh) >> 1) : y - ((lab->h - sh) >> 1);
         /* Note the asymmetric centring in the original: +(w-sw)/2 but -(h-sh)/2. */
         PolyFT4_DrawRect(shade, shade, shade,
@@ -231,6 +244,7 @@ int NameLabel_Draw(int side, int object, int dx, int dy, int scale, u8 shade)
                          sheet->u + lab->u, sheet->v + lab->v, clut, lab->w, lab->h,
                          sheet->tpage, 1, OT_SLOT(0x50));
     }
+    variants_label(side, object, x, y, scale);
     return 1;
 }
 

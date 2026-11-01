@@ -81,7 +81,9 @@ LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCurso
                      'pool_without_clones': 'Profile_Draw', 'rivals_seed': 'Profile_Draw',
                      # Equal-chance clone rule (2026-10-30), in the debug select's padding (resident at select).
                      'pool_pair_members': 'CE_DebugSelect_Update', 'rivals_slots': 'CE_DebugSelect_Update',
-                     'rand_below': 'LineG2_Draw', 'bit_count': 'LineG2_Draw'}
+                     'rand_below': 'LineG2_Draw', 'bit_count': 'LineG2_Draw',
+                     # CE select variant package hooks (select_variants.h, 2026-11-01).
+                     'variants_frame': 'Profile_FormatText', 'variants_label': 'CommandModeLabel_Draw'}
 # Static functions entered through a data pointer: name -> (component, pointer address).
 POINTER_HOOKS = {'CE_Pool_SelectUpdate': ('Main Executable', 0x8004F7AC)}   # state 13 table entry
 HOOK_ADDRESSES = {}
@@ -181,9 +183,17 @@ def allocation_specs():
             **{'.code.' + n: (v[1], v[2]) for n,v in RELOCATED.items()}}
 
 
+# The select variant package is NEW CE C built by its own generator (tools/select_variants.py,
+# appended to archive row 212); only its header, included by the two enabled hooks, is an input here.
+def readable_sources():
+    variants = READABLE / 'select_variants'          # READABLE is read at call time (tests relocate it)
+    return [p for p in sorted(READABLE.rglob('*.c')) if variants not in p.parents]
+
+
 def inputs():
     return [Path(__file__), FRIDA_READABLE / 'bag1_presentation.h', PROTOTYPES, READABLE / 'bag2_select_externals.h',
-            *sorted(READABLE.rglob('*.c')), *sorted(OPTIONS_READABLE.glob('*.c')), *sorted(FRIDA_READABLE.glob('*.c')), *sorted(FLOW_BUILD.glob('*.c')),
+            READABLE / 'select_variants/select_variants.h',
+            *readable_sources(), *sorted(OPTIONS_READABLE.glob('*.c')), *sorted(FRIDA_READABLE.glob('*.c')), *sorted(FLOW_BUILD.glob('*.c')),
             OPTIONS_READABLE / 'options.h',
             ROOT / 'decomp/game_flow/readable/bag2_game_flow_types.h',
             ROOT / 'decomp/game_flow/readable/game_flow_globals.h',
@@ -303,7 +313,7 @@ def compile_functions():
     translation_unit_flags = {}
     # Compile every reconstruction as MIPS, including excluded fragments. Their
     # compilation is diagnostic only; linker roots below control integration.
-    for source in [*sorted(READABLE.rglob('*.c')), *sorted(OPTIONS_READABLE.glob('*.c')), *sorted(FRIDA_READABLE.glob('*.c')), *sorted(FLOW_BUILD.glob('*.c'))]:
+    for source in [*readable_sources(), *sorted(OPTIONS_READABLE.glob('*.c')), *sorted(FRIDA_READABLE.glob('*.c')), *sorted(FLOW_BUILD.glob('*.c'))]:
         if source.name == 'select_extension_tables.c':
             continue
         obj = WORK / (source.stem + '.o')

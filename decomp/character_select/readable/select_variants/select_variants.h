@@ -1,0 +1,52 @@
+/*
+ * select_variants.h -- CE character-select variants: the package layout shared by the
+ * package (select_variants.c, built by tools/select_variants.py) and the two Studio C hooks
+ * that enter it (CE_Pool_SelectUpdate in select_pool.c, NameLabel_Draw in select_panels.c).
+ *
+ * Each select icon is a FAMILY (its select object). A family lists one or more VARIANTS
+ * (costumes and game versions). L1/R1 cycle the highlighted family's variants; the number of
+ * variants comes from the registry (tools/select_variants.json), never from a fixed maximum.
+ *
+ * MANUALLY MAINTAINED. Plain C only (also read by the package generator's layout checks).
+ */
+#ifndef SELECT_VARIANTS_H
+#define SELECT_VARIANTS_H
+
+/* The package is appended to the select extras row (archive row 212: Gas-O's stage preview and
+ * name label, loaded to 800C7800 by Gaso_SelectSetup in every CharacterSelect_Init) at offset
+ * 0x3A00. The load budget of that row ends at 800F8CF8 (decompressed entry 13). */
+#define VARIANT_PACKAGE_ADDR   0x800CB200u
+#define VARIANT_MAGIC          0x53560000u   /* lui-only constant: the hooks test it in two instructions */
+
+/* Variant flags. */
+#define VARIANT_FIRST_GROOVE   0x01   /* a Bust A Groove (BAG1) variant: draw FIRST GROOVE under the name */
+#define VARIANT_TEMP_PORTRAIT  0x02   /* test fixture: portrait is temporary art, labelled TEMP ART on screen */
+#define VARIANT_SWAP_RB        0x04   /* test fixture: portrait CLUT with red and blue exchanged */
+
+typedef struct SelectVariant {
+    unsigned char costume;     /* costume the commit stores (native path: 0/1 = the family's own costumes) */
+    signed char   identity;    /* -1: the family's normal commit path; >= 0: this character id is stored
+                                  after the commit (a separate BAG1 port, never a costume swap) */
+    signed char   portrait;    /* Select_PortraitSprites record (0..23) whose pixels are shown */
+    unsigned char flags;       /* VARIANT_* */
+} SelectVariant;
+
+typedef struct SelectFamily {
+    unsigned char first;       /* index of its first variant in the variant table */
+    unsigned char count;       /* number of selectable variants (0 or 1: no switching) */
+} SelectFamily;
+
+/* Package header at VARIANT_PACKAGE_ADDR. */
+typedef struct VariantPackage {
+    unsigned int magic;                                              /* VARIANT_MAGIC */
+    void (*frame)(void);                                             /* after CharacterSelect_Update */
+    void (*label)(int side, int object, int x, int y, int scale);  /* end of NameLabel_Draw:
+                                       name box top left and final scale */
+    const SelectFamily *families;                                    /* [24], for tests */
+    const SelectVariant *variants;
+    unsigned char *state;                                            /* struct VariantState, for tests */
+} VariantPackage;
+
+#define VARIANT_PACKAGE ((const VariantPackage *)VARIANT_PACKAGE_ADDR)
+
+#endif

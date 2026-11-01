@@ -11,6 +11,7 @@
  * notes/CHARACTER_POOL.md.
  */
 #include "../bag2_select_externals.h"
+#include "../select_variants/select_variants.h"
 
 /* ===== Editable controls =============================================== */
 #define POOL_MODE        4      /* CE marker 8002ED48: set by Options, cleared when it reopens */
@@ -288,6 +289,16 @@ static void pool_frame(void)
         icon[n].shade = pool >> n & 1 ? 0x80 : POOL_DIM;
 }
 
+/* CE select variants (NEW CE CODE, 2026-11-01): L1/R1 variants, number, hint and the confirmed
+ * variant's costume/identity, after the native frame, in the ordinary select mode only (not the
+ * pool editor or Debug Stage Select). Placed in Profile_FormatText's slot (LOCAL_FUNCTIONS):
+ * the select exit reservation is full. */
+static __attribute__((noinline)) void variants_frame(void)
+{
+    if (g_CE_DebugRoute[0] == 0 && VARIANT_PACKAGE->magic == VARIANT_MAGIC)
+        VARIANT_PACKAGE->frame();
+}
+
 /* State 13 (character select update). The table entry at 8004F7AC points here. */
 __attribute__((used)) static void CE_Pool_SelectUpdate(void)
 {
@@ -304,6 +315,7 @@ __attribute__((used)) static void CE_Pool_SelectUpdate(void)
     else if (mode == 0 && (TWEAK_BYTE & RANDOM_SELECT) && g_GameType == 1 && g_RouteNode == 0)
         rivals_refill();
     Native_CharacterSelect_Update();
+    variants_frame();
     if (mode != POOL_MODE || !s->exiting)
         return;
     if (s->exit_state == 6)

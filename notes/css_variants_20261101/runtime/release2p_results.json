@@ -1,0 +1,101 @@
+{
+ "mode": "release2p",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "VS: P1 Frida 02, P2 Gas-O 01",
+   "ok": true,
+   "state": {
+    "magic": 1398145024,
+    "screen": 1,
+    "applied": 0,
+    "family": [
+     18,
+     21
+    ],
+    "variant": [
+     1,
+     0
+    ],
+    "cursor": [
+     1,
+     1
+    ],
+    "shown": [
+     18,
+     21
+    ],
+    "confirmed": [
+     0,
+     0
+    ],
+    "switched": [
+     2281,
+     0
+    ]
+   }
+  },
+  {
+   "name": "VS: both Kelly, 01 and 02",
+   "ok": true,
+   "state": {
+    "magic": 1398145024,
+    "screen": 1,
+    "applied": 0,
+    "family": [
+     4,
+     4
+    ],
+    "variant": [
+     0,
+     1
+    ],
+    "cursor": [
+     1,
+     1
+    ],
+    "shown": [
+     4,
+     4
+    ],
+    "confirmed": [
+     0,
+     0
+    ],
+    "switched": [
+     0,
+     3401
+    ]
+   }
+  },
+  {
+   "name": "costumes from variants (P1 0, P2 1)",
+   "ok": true
+  },
+  {
+   "name": "VS commit: Kelly costume 0 vs Kelly costume 1",
+   "ok": true,
+   "p": [
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "loader packed bytes 04 24",
+   "ok": true,
+   "packed": "0424"
+  }
+ ],
+ "shots": [
+  "release2p_01_vs_bag1_both_first_groove.png",
+  "release2p_02_vs_same_family_kelly_01_02.png",
+  "release2p_03_vs_stage_select.png",
+  "release2p_04_vs_loading.png"
+ ]
+}

@@ -701,6 +701,34 @@ Notes and evidence: `notes/gaso_port/PORTING_LOG.md`.
   compile to `.rodata.CSWTCH.*`, which the ce_c link rejects ("Unexpected allocation or function
   code exceeds reserved placement"). Write such mappings as arithmetic.
 
+### Select variants: L1/R1 and FIRST GROOVE (2026-11-01)
+
+Every select icon is a family; L1/R1 cycle its variants (01, 02, ...), Cross/Circle confirm
+the shown variant (Circle no longer means "costume 2"). The registry is data:
+`tools/select_variants.json` (one family per select object 0..23, any number of variants).
+`tools/select_variants.py` keeps only variants whose `requires` hold for the build
+(Studio component, finished port in `tools/bag1_ports.json`, native-id costume rows) and
+compiles the NEW CE package `decomp/character_select/readable/select_variants/` into archive
+row 212 at 800CB200 (after Gas-O's preview and label; budget to 800F8CF8). Hooks: Studio C
+`variants_frame` (select_pool.c, Profile_FormatText's slot) and `variants_label`
+(select_panels.c, CommandModeLabel_Draw's slot). Notes/evidence:
+`notes/css_variants_20261101/HANDOFF.md`.
+
+For a new port:
+- Add or extend its family in `tools/select_variants.json` with `game: bag1` (FIRST GROOVE
+  appears under its name automatically) and a `requires` entry naming its registered port, so
+  it stays hidden until the port is finished. A BAG1 version of a BAG2 character is a variant
+  of that character's family with `identity: 'port'`: the package stores the port's own
+  character id after the commit chain. Never map an unported variant onto another character.
+- A two-line BAG1 name needs 16 free lines under its box above line 231 (overscan-safe); see
+  the Burger Dog raise in NameLabel_Draw.
+- Variant portraits: `portrait` picks a Select_PortraitSprites record. Temporary art is
+  accepted only in test fixtures (`tools/select_variants_fixture.json`, TEMP ART on screen).
+- Tests: `python tools/test_select_variants.py`; the gate's test_gaso_port checks row 212's
+  package bytes exactly. Runtime: `notes/css_variants_20261101/runtime/variants.py` and
+  `regress.py` (1P, VS, Practice, Dance View, pool editor, Debug Stage Select, challenger,
+  mirror). Debug Stage Select and the pool editor keep their native controls (no variants).
+
 ## 8. Studio workflow for a new port
 
 1. Generators produce assets and the initial overlay; build the candidate.

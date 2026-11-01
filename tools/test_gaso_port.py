@@ -141,7 +141,16 @@ class GasoPortTests(unittest.TestCase):
         self.assertEqual(get(S.SETUP, len(setup)), setup)
         self.assertEqual(get(S.BURGER_TAIL, 4), struct.pack('<I', 0x08000000 | (S.SETUP >> 2) & 0x3FFFFFF))
         row = self.game[N.GASO_ROWS['preview']]
-        self.assertEqual(row[S.LABEL_OFFSET:], S.label_block())
+        label = S.label_block()
+        self.assertEqual(row[S.LABEL_OFFSET:S.LABEL_OFFSET + len(label)], label)
+        # Row 212 is the select extras row: preview, Gas-O's label, then the character-select
+        # variant package (tools/select_variants.py) at its fixed offset, exactly as built.
+        import select_variants as V
+        self.assertEqual(row[S.LABEL_OFFSET + len(label):V.PACKAGE_OFFSET],
+                         bytes(V.PACKAGE_OFFSET - S.LABEL_OFFSET - len(label)))
+        self.assertEqual(row[V.PACKAGE_OFFSET:], (V.WORK / 'package.bin').read_bytes())
+        self.assertEqual(struct.unpack_from('<I', row, V.PACKAGE_OFFSET)[0], V.MAGIC)
+        self.assertLessEqual(V.ROW_BASE + len(row), V.ROW_LIMIT)
         for gap, first, rows in S.OLD_PARTS:            # the first import's misplaced copy is gone
             self.assertEqual(get(gap, 8 + 88 * rows), bytes(8 + 88 * rows))
         self.assertEqual(get(S.IDENTITY, len(S.identity_code())), S.identity_code())

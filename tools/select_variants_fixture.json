@@ -1,0 +1,103 @@
+{
+ "schema": 1,
+ "fixture": true,
+ "about": "TEST FIXTURE, never for the candidate: variant counts 1, 3, 4 and 5 with temporary art (TEMP ART on screen, red/blue CLUT swap) and explicit identities that load real ports (Frida, Hamm) from Heat's family. Selected with BAG2CE_SELECT_VARIANTS=tools/select_variants_fixture.json for an isolated --out test image.",
+ "base": "tools/select_variants.json",
+ "override": [
+  {
+   "object": 0,
+   "name": "Heat",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2"
+    },
+    {
+     "costume": 1,
+     "game": "bag2"
+    },
+    {
+     "costume": 2,
+     "game": "bag1",
+     "identity": 0,
+     "requires": [
+      "port:Frida/costume=2"
+     ],
+     "note": "fixture: Frida identity in Heat family"
+    },
+    {
+     "costume": 3,
+     "game": "bag1",
+     "identity": 0,
+     "requires": [
+      "port:Frida/costume=3"
+     ],
+     "temp_portrait": "swap_rb",
+     "note": "fixture: temp portrait"
+    },
+    {
+     "costume": 4,
+     "game": "bag1",
+     "identity": 0,
+     "requires": [
+      "port:Hamm/costume=4"
+     ],
+     "note": "fixture: Hamm identity"
+    }
+   ]
+  },
+  {
+   "object": 1,
+   "name": "Strike",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2"
+    }
+   ]
+  },
+  {
+   "object": 2,
+   "name": "Comet",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2"
+    },
+    {
+     "costume": 1,
+     "game": "bag2"
+    },
+    {
+     "costume": 0,
+     "game": "bag2",
+     "temp_portrait": "swap_rb"
+    }
+   ]
+  },
+  {
+   "object": 4,
+   "name": "Kelly",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2"
+    },
+    {
+     "costume": 1,
+     "game": "bag2"
+    },
+    {
+     "costume": 0,
+     "game": "bag2",
+     "temp_portrait": "swap_rb"
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "temp_portrait": "swap_rb"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,654 @@
+{
+ "schema": 1,
+ "about": "Character-select variant registry (CE). One family per select object (icon); variants in L1/R1 order, numbered 01, 02, ... on screen. tools/select_variants.py keeps only variants whose 'requires' all hold for the current build and compiles them into the select variant package (decomp/character_select/readable/select_variants). There is no fixed maximum per family. Fields: costume = the costume the select commit stores for the family's own commit path (0/1 for BAG2 characters; the commit chain turns Frida/Hamm into Heat id 0 costume 2|c / 4|c); game = bag1 shows FIRST GROOVE under the name; identity = 'port' takes the character id of the required BAG1 port (a separate character with its own data, never a costume swap), or an integer id; portrait = select portrait record (default: the family's own). requires: 'component:NAME' (a Studio component exists), 'port:NAME[/costume=N]' (finished port in tools/bag1_ports.json), 'rows:TABLE.KEY' (tools/native_tables.py row table entry).",
+ "families": [
+  {
+   "object": 0,
+   "name": "Heat",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Heat - Costume 1 - P1",
+      "component:Heat - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Heat - Costume 2 - P1",
+      "component:Heat - Costume 2 - P2"
+     ]
+    },
+    {
+     "costume": 0,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Heat (BAG1)"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Heat (BAG1)"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 1,
+   "name": "Strike",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Strike - Costume 1 - P1",
+      "component:Strike - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Strike - Costume 2 - P1",
+      "component:Strike - Costume 2 - P2"
+     ]
+    },
+    {
+     "costume": 0,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Strike (BAG1)"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Strike (BAG1)"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 2,
+   "name": "Comet",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Comet - Costume 1 - P1",
+      "component:Comet - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Comet - Costume 2 - P1",
+      "component:Comet - Costume 2 - P2"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 3,
+   "name": "Tsutomu",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Tsutomu - Costume 1 - P1",
+      "component:Tsutomu - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Tsutomu - Costume 2 - P1",
+      "component:Tsutomu - Costume 2 - P2"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 4,
+   "name": "Kelly",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Kelly - Costume 1 - P1",
+      "component:Kelly - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Kelly - Costume 2 - P1",
+      "component:Kelly - Costume 2 - P2"
+     ]
+    },
+    {
+     "costume": 0,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Kelly (BAG1)"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Kelly (BAG1)"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 5,
+   "name": "Shorty",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Shorty - Costume 1 - P1",
+      "component:Shorty - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Shorty - Costume 2 - P1",
+      "component:Shorty - Costume 2 - P2"
+     ]
+    },
+    {
+     "costume": 0,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Shorty (BAG1)"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Shorty (BAG1)"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 6,
+   "name": "Pander",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Pander - Costume 1 - P1",
+      "component:Pander - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Pander - Costume 2 - P1",
+      "component:Pander - Costume 2 - P2"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 7,
+   "name": "Kitty-N",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Kitty-N - Costume 1 - P1",
+      "component:Kitty-N - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Kitty-N - Costume 2 - P1",
+      "component:Kitty-N - Costume 2 - P2"
+     ]
+    },
+    {
+     "costume": 0,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Kitty-N (BAG1)"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Kitty-N (BAG1)"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 8,
+   "name": "Hiro",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Hiro - Costume 1 - P1",
+      "component:Hiro - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Hiro - Costume 2 - P1",
+      "component:Hiro - Costume 2 - P2"
+     ]
+    },
+    {
+     "costume": 0,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Hiro (BAG1)"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Hiro (BAG1)"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 9,
+   "name": "Bi-O",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Bi-O - Costume 1 - P1",
+      "component:Bi-O - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Bi-O - Costume 2 - P1",
+      "component:Bi-O - Costume 2 - P2"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 10,
+   "name": "Capoeira",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Capoeira - Costume 1 - P1",
+      "component:Capoeira - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Capoeira - Costume 2 - P1",
+      "component:Capoeira - Costume 2 - P2"
+     ]
+    },
+    {
+     "costume": 0,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Capoeira (BAG1)"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Capoeira (BAG1)"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 11,
+   "name": "Robo-Z Gold",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Robo-Z Gold - Costume 1 - P1",
+      "component:Robo-Z Gold - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Robo-Z Gold - Costume 2 - P1",
+      "component:Robo-Z Gold - Costume 2 - P2"
+     ]
+    },
+    {
+     "costume": 0,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Robo-Z (BAG1)"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Robo-Z (BAG1)"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 12,
+   "name": "Columbo",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Columbo - Costume 1 - P1",
+      "component:Columbo - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Columbo - Costume 2 - P1",
+      "component:Columbo - Costume 2 - P2"
+     ]
+    },
+    {
+     "costume": 0,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Columbo (BAG1)"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "identity": "port",
+     "requires": [
+      "port:Columbo (BAG1)"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 13,
+   "name": "Sushi Boy",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Sushi Boy - Costume 1 - P1",
+      "component:Sushi Boy - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Sushi Boy - Costume 2 - P1",
+      "component:Sushi Boy - Costume 2 - P2"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 14,
+   "name": "Chichi and Sally",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Chichi and Sally - Costume 1 - P1",
+      "component:Chichi and Sally - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Chichi and Sally - Costume 2 - P1",
+      "component:Chichi and Sally - Costume 2 - P2"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 15,
+   "name": "Michael Doi",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Michael Doi - Costume 1 - P1",
+      "component:Michael Doi - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Michael Doi - Costume 2 - P1",
+      "component:Michael Doi - Costume 2 - P2"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 16,
+   "name": "McLoad",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:McLoad - Costume 1 - P1",
+      "component:McLoad - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:McLoad - Costume 2 - P1",
+      "component:McLoad - Costume 2 - P2"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 17,
+   "name": "Hustle Kong",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag2",
+     "requires": [
+      "component:Hustle Kong - Costume 1 - P1",
+      "component:Hustle Kong - Costume 1 - P2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag2",
+     "requires": [
+      "component:Hustle Kong - Costume 2 - P1",
+      "component:Hustle Kong - Costume 2 - P2"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 18,
+   "name": "Frida",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag1",
+     "requires": [
+      "port:Frida/costume=2"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "requires": [
+      "port:Frida/costume=3"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 19,
+   "name": "Hamm",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag1",
+     "requires": [
+      "port:Hamm/costume=4"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "requires": [
+      "port:Hamm/costume=5"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 20,
+   "name": "Pinky",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag1",
+     "requires": [
+      "rows:PINKY_ROWS.model"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "requires": [
+      "rows:PINKY_ROWS.alt_model"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 21,
+   "name": "Gas-O",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag1",
+     "requires": [
+      "port:Gas-O",
+      "rows:GASO_ROWS.model"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "requires": [
+      "port:Gas-O",
+      "rows:GASO_ROWS.alt_model"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 22,
+   "name": "Burger Dog",
+   "alias": "Hamm",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag1",
+     "requires": [
+      "port:Hamm/costume=4"
+     ]
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "requires": [
+      "port:Hamm/costume=5"
+     ]
+    }
+   ]
+  },
+  {
+   "object": 23,
+   "name": "(reserved cell)",
+   "variants": []
+  }
+ ]
+}

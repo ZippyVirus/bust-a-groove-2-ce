@@ -1,0 +1,94 @@
+{
+ "mode": "release1p",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "release counts: 23 families with 2, reserved 0",
+   "ok": true,
+   "counts": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "name": "R1 -> 02",
+   "ok": true,
+   "state": {
+    "magic": 1398145024,
+    "screen": 1,
+    "applied": 0,
+    "family": [
+     0,
+     255
+    ],
+    "variant": [
+     1,
+     0
+    ],
+    "cursor": [
+     1,
+     0
+    ],
+    "shown": [
+     0,
+     0
+    ],
+    "confirmed": [
+     0,
+     0
+    ],
+    "switched": [
+     1923,
+     0
+    ]
+   }
+  },
+  {
+   "name": "Heat variant 02 committed as costume 1",
+   "ok": true,
+   "p1": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "loader packed byte 0x20 (Heat costume 2)",
+   "ok": true,
+   "packed": "2001"
+  }
+ ],
+ "shots": [
+  "release1p_01_heat_default.png",
+  "release1p_02_heat_02_number.png",
+  "release1p_03_heat_02_faded.png",
+  "release1p_04_bag1_18_first_groove.png",
+  "release1p_04_bag1_19_first_groove.png",
+  "release1p_04_bag1_20_first_groove.png",
+  "release1p_04_bag1_21_first_groove.png",
+  "release1p_04_bag1_22_first_groove.png",
+  "release1p_05_pinky_02.png",
+  "release1p_06_campaign_loading.png"
+ ]
+}

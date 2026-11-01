@@ -31,6 +31,8 @@ def main():
     import pinky_select
     import gaso_select
     new['preview'] = gaso_select.preview_row(pinky_select.stage_preview_tim(PREVIEW))   # + select label
+    import select_variants          # + the character-select variant package (row 212 = select extras)
+    new['preview'] = select_variants.attach(new['preview'])
     assert len(new['preview']) <= 0x800F8CF8 - 0x800C7800, 'preview must fit its load buffer'
     for key, row in nt.GASO_ROWS.items():
         end = (len(b) + 2047) & ~2047; b += bytes(end - len(b))

@@ -1,0 +1,271 @@
+"""Character-select variants: resolve the registry and build the select variant package.
+
+    python tools/select_variants.py            # resolve + compile; print the registry summary
+
+The package (decomp/character_select/readable/select_variants/select_variants.c, NEW CE C) is
+compiled with the PSn00bSDK GCC at VARIANT_PACKAGE_ADDR and appended to the select extras row
+(archive row 212: Gas-O's stage preview and name label, loaded to 800C7800 by Gaso_SelectSetup in
+every CharacterSelect_Init) by tools/build_gaso.py through attach(). Two enabled Studio C hooks
+enter it (CE_Pool_SelectUpdate and NameLabel_Draw; see select_variants.h).
+
+Registry: tools/select_variants.json, or the file named by BAG2CE_SELECT_VARIANTS (test fixtures
+only; a fixture package is refused for the candidate output unless BAG2CE_SELECT_VARIANTS is set
+explicitly). A variant is offered only when every 'requires' entry holds for this build:
+  component:NAME          a Studio component of that name exists (BAG2 costume packages)
+  port:NAME[/costume=N]   a finished port in tools/bag1_ports.json (with that costume)
+  rows:TABLE.KEY          tools/native_tables.py TABLE has KEY (native-id costume rows)
+Unavailable variants are dropped and reported, never mapped onto another character.
+"""
+import argparse
+import json
+import os
+import struct
+import subprocess
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_DIR = ROOT / 'decomp/character_select/readable/select_variants'
+REGISTRY = ROOT / 'tools/select_variants.json'
+LABEL_TIM = ROOT / 'tools/assets/select/first_groove.tim'
+LABEL_JSON = ROOT / 'tools/assets/select/first_groove.json'
+WORK = ROOT / 'BAG2_build/generated/select_variants'
+PACKAGE_ADDR = 0x800CB200          # select_variants.h VARIANT_PACKAGE_ADDR
+ROW_BASE = 0x800C7800              # row 212 load address (gaso_select.c PREVIEW)
+ROW_LIMIT = 0x800F8CF8             # end of the row's load budget (decompressed entry 13)
+PACKAGE_OFFSET = PACKAGE_ADDR - ROW_BASE
+MAGIC = 0x53560000
+OBJECTS = 24
+NUMBER_SOURCE = 7                  # select_variants.c NUMBER_SOURCE (font palette row)
+FLAG_FIRST_GROOVE, FLAG_TEMP, FLAG_SWAP_RB = 1, 2, 4
+FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
+         '-Os', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector',
+         '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-Wall', '-Werror']
+# Main Executable routines (code is never moved by the relink) and the routine in Character Select.
+ROUTINES = dict(LoadImage=0x80048234, LoadImage2=0x8004A6A4, Font_DrawText=0x8001F970,
+                Font_TextWidth=0x8001FD40, Sfx_Play=0x8002D230, VSync=0x8004010C,
+                PolyFT4_DrawRect=0x80095830)
+# Studio addresses of Main Executable globals; the package uses their relinked addresses.
+GLOBALS = dict(LINKED_PAD=0x8005FD60, LINKED_PLAYER_CHARACTER=0x8005FB90,
+               LINKED_PLAYER_COSTUME=0x8005FB58, LINKED_ORDERING_TABLE=0x8006EE88)
+
+
+def registry_path():
+    env = os.environ.get('BAG2CE_SELECT_VARIANTS')
+    return (ROOT / env) if env else REGISTRY
+
+
+def load_registry(path=None):
+    path = Path(path or registry_path())
+    doc = json.loads(path.read_text(encoding='utf-8'))
+    if doc.get('base'):
+        base = json.loads((ROOT / doc['base']).read_text(encoding='utf-8'))
+        families = {f['object']: f for f in base['families']}
+        for f in doc.get('override', []):
+            families[f['object']] = f
+        doc = dict(doc, families=[families[k] for k in sorted(families)])
+    return path, doc
+
+
+def build_facts():
+    """What this build actually contains: Studio components, finished ports, native-id rows."""
+    import ce_ghidra
+    import native_tables
+    manifest = json.loads(ce_ghidra.MANIFEST.read_text())
+    ports = json.loads((ROOT / 'tools/bag1_ports.json').read_text())['ports']
+    return dict(components={c['name'] for c in manifest['components']},
+                ports={p['name']: p for p in ports},
+                rows={'PINKY_ROWS': native_tables.PINKY_ROWS, 'GASO_ROWS': native_tables.GASO_ROWS})
+
+
+def requirement(req, facts):
+    """(ok, port record or None, reason)."""
+    kind, _, arg = req.partition(':')
+    if kind == 'component':
+        return arg in facts['components'], None, f'Studio component {arg!r}'
+    if kind == 'port':
+        name, _, cond = arg.partition('/')
+        port = facts['ports'].get(name)
+        if port is None:
+            return False, None, f'port {name!r} not registered in tools/bag1_ports.json'
+        if cond:
+            key, _, value = cond.partition('=')
+            if key != 'costume' or int(value) not in port.get('costumes', []):
+                return False, port, f'port {name!r} has no {cond}'
+        return True, port, f'port {name!r}'
+    if kind == 'rows':
+        table, _, key = arg.partition('.')
+        rows = facts['rows'].get(table, {})
+        return key in rows, None, f'native rows {arg}'
+    raise ValueError(f'unknown requirement {req!r}')
+
+
+def resolve(doc, facts):
+    """Families/variants that exist in this build, plus the dropped ones with reasons."""
+    families, variants, dropped = [], [], []
+    by_object = {f['object']: f for f in doc['families']}
+    if sorted(by_object) != list(range(OBJECTS)):
+        raise ValueError('the registry needs exactly one family per select object 0..23')
+    for obj in range(OBJECTS):
+        fam = by_object[obj]
+        first = len(variants)
+        for n, v in enumerate(fam['variants']):
+            reasons, port = [], None
+            for req in v.get('requires', []):
+                ok, p, why = requirement(req, facts)
+                port = port or p
+                if not ok:
+                    reasons.append(why)
+            if reasons:
+                dropped.append(dict(object=obj, family=fam['name'], variant=n, game=v.get('game'), why=reasons))
+                continue
+            identity = v.get('identity', -1)
+            if identity == 'port':
+                if port is None or 'char_id' not in port:
+                    raise ValueError(f"{fam['name']} variant {n}: identity 'port' needs a native-id port")
+                identity = port['char_id']
+            if identity == -1 and v['costume'] > 1 and obj < 18:
+                raise ValueError(f"{fam['name']} variant {n}: BAG2 characters have costumes 0/1 only")
+            flags = FLAG_FIRST_GROOVE if v.get('game') == 'bag1' else 0
+            if v.get('temp_portrait'):
+                if not doc.get('fixture'):
+                    raise ValueError('temporary portraits are allowed in test fixtures only')
+                flags |= FLAG_TEMP | (FLAG_SWAP_RB if v['temp_portrait'] == 'swap_rb' else 0)
+            variants.append(dict(costume=v['costume'], identity=identity, portrait=v.get('portrait', obj),
+                                 flags=flags, family=fam['name'], game=v.get('game')))
+        families.append(dict(object=obj, name=fam['name'], first=first, count=len(variants) - first))
+    if len(variants) > 255:
+        raise ValueError('the variant table index is a byte')
+    return families, variants, dropped
+
+
+def label_texture():
+    tim = LABEL_TIM.read_bytes()
+    meta = json.loads(LABEL_JSON.read_text())
+    tag, flag = struct.unpack_from('<II', tim)
+    _, x, y, w, h = struct.unpack_from('<I4H', tim, 8)
+    if (tag, flag, x, y, w, h) != (16, 0, 960, 376, 33, 16) or len(tim) != 20 + 66 * 16:
+        raise ValueError('first_groove.tim must be the Lettering Studio First Groove preset: '
+                         '132x16 4bpp, no CLUT, VRAM (960,376)')
+    if (meta.get('preset'), meta.get('text'), meta.get('width'), meta.get('height')) != ('first-groove', 'FIRST GROOVE', 132, 16):
+        raise ValueError('first_groove.json does not record the First Groove preset export')
+    return tim[20:]
+
+
+def font_palette_row(row):
+    """Row `row` of the font TIM CLUT (BUST2.BIN entry 0, child 0, CLUT at (896,240), 16x16)."""
+    data = (ROOT / 'extracted/USA/BUST2.BIN').read_bytes()
+    off, size = struct.unpack_from('<II', data, 8)
+    entry = data[off:off + size]
+    assert entry[:4] == b'DFS_'
+    child = struct.unpack_from('<I', entry, 8)[0]
+    tim = entry[child:]
+    tag, flag = struct.unpack_from('<II', tim)
+    _, cx, cy, cw, ch = struct.unpack_from('<I4H', tim, 8)
+    if (tag, flag & 8, cx, cy, cw, ch) != (16, 8, 896, 240, 16, 16):
+        raise ValueError('font TIM CLUT is not where Font_DrawText expects it')
+    return struct.unpack_from('<16H', tim, 20 + row * 32)
+
+
+def registry_c(families, variants):
+    out = ['/* GENERATED by tools/select_variants.py from the variant registry: do not edit. */',
+           '#include "select_variants.h"', '']
+    out.append('const SelectFamily variant_families[24] = {')
+    out += [f'    {{ {f["first"]}, {f["count"]} }},   /* {f["object"]:2} {f["name"]} */' for f in families]
+    out.append('};')
+    out.append(f'const SelectVariant variant_table[{max(len(variants), 1)}] = {{')
+    out += [f'    {{ {v["costume"]}, {v["identity"]}, {v["portrait"]}, 0x{v["flags"]:02X} }},   /* {v["family"]} ({v["game"]}) */'
+            for v in variants] or ['    { 0, -1, 0, 0 },']
+    out.append('};')
+    pix = label_texture()
+    out.append('/* tools/assets/select/first_groove.tim pixels (Lettering Studio First Groove preset). */')
+    out.append(f'const unsigned char first_groove_pixels[{len(pix)}] = {{')
+    out += ['    ' + ', '.join(f'0x{b:02X}' for b in pix[i:i + 16]) + ',' for i in range(0, len(pix), 16)]
+    out.append('};')
+    row = font_palette_row(NUMBER_SOURCE)
+    out.append(f'/* Font CLUT row {NUMBER_SOURCE} (BUST2.BIN entry 0 child 0): the number palette before STP. */')
+    out.append('const unsigned short number_source_row[16] = { ' + ', '.join(f'0x{c:04X}' for c in row) + ' };')
+    return '\n'.join(out) + '\n'
+
+
+def compile_package(families, variants):
+    import relayout
+    from ce_c_functions import toolchain
+    tools = toolchain()
+    tool = lambda name: str(tools['gcc']).replace('gcc.exe', name + '.exe')
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / 'registry.c').write_text(registry_c(families, variants), encoding='utf-8')
+    defines = [f'-D{k}=0x{relayout.linked(v):08X}u' for k, v in GLOBALS.items()]
+    objects = []
+    for src in (SOURCE_DIR / 'select_variants.c', WORK / 'registry.c'):
+        obj = WORK / (src.stem + '.o')
+        subprocess.run([str(tools['gcc']), *FLAGS, *defines, '-I', str(SOURCE_DIR), '-c', str(src), '-o', str(obj)],
+                       check=True)
+        objects.append(str(obj))
+    script = WORK / 'select_variants.ld'
+    script.write_text(''.join(f'{k} = 0x{v:08X};\n' for k, v in ROUTINES.items()) +
+                      'SECTIONS {\n'
+                      f' .text 0x{PACKAGE_ADDR:08X} : {{ KEEP(*(.header)) *(.text*) *(.rodata*) *(.data*) }}\n'
+                      ' .bss : { *(.bss*) *(.sbss*) *(COMMON) }\n'
+                      ' /DISCARD/ : { *(.comment) *(.MIPS.*) *(.reginfo) *(.pdr) *(.gnu.*) *(.note*) }\n}\n')
+    elf = WORK / 'select_variants.elf'
+    subprocess.run([tool('ld'), '-T', str(script), '-e', 'variant_package', *objects, '-o', str(elf)], check=True)
+    code = WORK / 'select_variants.text.bin'
+    subprocess.run([tool('objcopy'), '-O', 'binary', '-j', '.text', str(elf), str(code)], check=True)
+    syms = subprocess.run([tool('nm'), str(elf)], check=True, capture_output=True, text=True).stdout
+    sym = {line.split()[2]: int(line.split()[0], 16) & 0xFFFFFFFF for line in syms.splitlines() if len(line.split()) == 3}
+    if sym.get('variant_package') != PACKAGE_ADDR:
+        raise ValueError('the package header must be the first object')
+    head = subprocess.run([tool('objdump'), '-h', str(elf)], check=True, capture_output=True, text=True).stdout
+    bss = [l.split() for l in head.splitlines() if ' .bss ' in l]
+    bss_end = int(bss[0][3], 16) + int(bss[0][2], 16) if bss else 0
+    blob = code.read_bytes()
+    total = max(len(blob), bss_end - PACKAGE_ADDR)
+    blob += bytes(total - len(blob))                      # .bss is zero on the disc
+    if PACKAGE_ADDR + len(blob) > ROW_LIMIT:
+        raise ValueError('the package exceeds the select extras row load budget')
+    if struct.unpack_from('<I', blob)[0] != MAGIC:
+        raise ValueError('package magic missing')
+    dis = subprocess.run([tool('objdump'), '-d', str(elf)], check=True, capture_output=True, text=True).stdout
+    (WORK / 'select_variants.dis.txt').write_text(dis)
+    return blob, sym
+
+
+def build(write=True):
+    """write=False (tests): leave package.bin, the record test_gaso_port compares row 212 with."""
+    path, doc = load_registry()
+    families, variants, dropped = resolve(doc, build_facts())
+    blob, sym = compile_package(families, variants)
+    report = dict(registry=str(path.relative_to(ROOT)), fixture=bool(doc.get('fixture')),
+                  package=dict(address=f'0x{PACKAGE_ADDR:08X}', size=len(blob)),
+                  counts={f['name']: f['count'] for f in families}, dropped=dropped,
+                  globals={k: f'0x{__import__("relayout").linked(v):08X}' for k, v in GLOBALS.items()})
+    if not write:
+        return blob, report
+    (WORK / 'package.bin').write_bytes(blob)
+    (WORK / 'registry.json').write_text(json.dumps(dict(report, families=families, variants=variants), indent=1) + '\n')
+    return blob, report
+
+
+def attach(row):
+    """The select extras row with the package at PACKAGE_OFFSET (row 212, tools/build_gaso.py)."""
+    if len(row) > PACKAGE_OFFSET:
+        raise ValueError(f'row 212 is {len(row)} bytes; the variant package starts at +0x{PACKAGE_OFFSET:X}')
+    blob, report = build()
+    print(f"select variants: {report['registry']} ({'FIXTURE' if report['fixture'] else 'release'}), "
+          f"{len(blob)} bytes at 0x{PACKAGE_ADDR:08X}; dropped {len(report['dropped'])} unavailable variants")
+    return row + bytes(PACKAGE_OFFSET - len(row)) + blob
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.parse_args()
+    blob, report = build()
+    print(json.dumps({k: report[k] for k in ('registry', 'fixture', 'package', 'counts')}, indent=1))
+    for d in report['dropped']:
+        print('unavailable:', d['family'], 'variant', d['variant'] + 1, d['game'], '-', '; '.join(d['why']))
+
+
+if __name__ == '__main__':
+    main()
