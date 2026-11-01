@@ -4,11 +4,17 @@ The implementation lives in `decomp/timing_display/timing_display.c` and uses th
 
 ## Timing and rendering
 
-`g_XaClock`, `g_BarBeat` and the actual song-specific `g_BeatTimes` table own phase. The fill is `clamp((clock - beat[bar]) * 168 / (beat[bar+3] - beat[bar]), 0, 168)`. Beat 4 is the third interval after beat 1, exactly the centre used by the native final-input evaluator. The fill holds through the remainder of beat 4 and resets when the native bar advances. Before commands start, the native frame is retained. No independently incremented animation state is added.
+`g_XaClock`, `g_BarBeat` and the actual song-specific `g_BeatTimes` table own phase. The fill is `56 * count(clock >= beat[bar+k], k = 0..2)`: one third of the green section lights on each of beats 1, 2 and 3 (user decision 2026-11-01, replacing an earlier constant-speed fill). Beat 4, the centre used by the native final-input evaluator, belongs to the red box. The fill holds through the remainder of beat 4 and restarts when the native bar advances. Before commands start, the native frame is retained. No independently incremented animation state is added.
 
-The six green texture pieces retain their UVs, CLUT, silhouette and position. Filled pixels use neutral modulation 160, or 192 for the first five native clock ticks of beats 1/2/3. Unfilled pixels use the original 127. Only the texture piece crossing the moving edge splits into two disjoint sprites, adding at most 28 packet bytes per visible row. All filled pieces share the same brightness; there are no section or individual-command flashes. Icons retain the native coordinates, ordering and completion dimming.
+The six green texture pieces retain their UVs, silhouette, position and semi-transparent mode. Filled pixels switch from native CLUT row 67, the normal green `(0,0x40,0)`, to native row 66, the game's own flash green `(0x50,0xD8,0)`. Those rows share silhouette indices, so no texture or palette is added. Filled pixels use modulation 0x60; unfilled pixels keep the original row and 127. Each step lands on a piece boundary (56 pixels is two pieces), so no sprite splits and packet size matches the native row. There is no separate bar.
 
-The red seventh piece keeps its original palette flash, including its native four-tick advance. At the actual beat-4 centre it uses the native scaled textured-quad helper for eight ticks (about 134 ms at NTSC): scales 4352,4608,4512,4288,4096,4000,4064,4096 in 12-bit fixed point. Peak scale is 1.125. The centre remains fixed. If that side already has an active JUST popup, guidance leaves the native reward in control. No judgment, RNG, input window, score, palette, texture, or sound is changed.
+Correction, 2026-11-01: the first version only raised modulation on row 67 (127 to 160/192). After the 50% blend that adds about 8 units of green on screen, so the fill was nearly invisible and the bar did not read as filling. Geometry and timing were right; the colour was not.
+
+For eight native clock ticks after each of beats 1, 2 and 3, read from `g_BeatTimes` rather than a beat counter, modulation is `0x60 + (8 - age) * 19`: it peaks at 0xF8 and decays to the held level. All filled pieces share one brightness; there are no section or individual-command flashes. Icons retain the native coordinates, ordering and completion dimming.
+
+The red seventh piece keeps its original palette flash, including its native four-tick advance, and in guidance modes that flash is held through the bounce. Previously it ended one tick after the bounce began. At the actual beat-4 centre it uses the native scaled textured-quad helper for eight ticks (about 134 ms at NTSC): scales 4608,5120,4864,4352,4096,3968,4032,4096 in 12-bit fixed point. Peak scale is 1.25, below the 1.5 of the native JUST glow. The centre remains fixed. If that side already has an active JUST popup, guidance leaves the native reward in control. No judgment, RNG, input window, score, palette, texture, or sound is changed.
+
+The 188x3 strip under the row is not part of this feature. It is the separate timing display (`TIMING_DISPLAY.md`), controlled by `CE_TimingMode`; retail draws it only in Practice.
 
 ## Allocation
 
@@ -18,4 +24,4 @@ The source still occupies complete existing HUD function ranges in Game Flow. Th
 
 `python -m unittest discover -s tools -p test_timing_display.py -v` executes compiled MIPS. In addition to the existing feedback and JUST regressions, tests cover every clock tick at three song tempos/offsets, both sides, human/CPU state, complete/missed commands, fill width, shared flash brightness, stationary icons, unchanged gameplay records, Mix packets versus retail, and clock-driven bounce without successful input. Two hundred score-panel fixtures compare exact native packets, including nonzero prior contents/padding and all blend modes.
 
-Actual disc hashes, cold-boot modes, screenshots and remaining limitations belong in `notes/four_beat_guidance_20261030/HANDOFF.md`; compile/MIPS results alone are not runtime acceptance.
+Actual disc hashes, cold-boot modes, screenshots and remaining limitations belong in `notes/four_beat_guidance_20261030/HANDOFF.md` and, for the corrected fill, `notes/command_bar_fill_20261101/HANDOFF.md`; compile/MIPS results alone are not runtime acceptance.

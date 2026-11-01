@@ -1,0 +1,76 @@
+{
+  "state": {
+    "clock": 1080,
+    "bar": 20,
+    "beats": [
+      1080,
+      1110,
+      1140,
+      1170,
+      1200
+    ],
+    "index": 21,
+    "stage": 5,
+    "turn": 3,
+    "started": 1,
+    "modes": [
+      0,
+      0
+    ],
+    "human": [
+      1,
+      0
+    ],
+    "popup": [
+      0,
+      0
+    ],
+    "scores": [
+      0,
+      0
+    ]
+  },
+  "game_type": 1,
+  "debug_request": 0,
+  "characters": [
+    0,
+    12
+  ],
+  "verified_bytes": 7314,
+  "build": "cc9feb92024b8e3b452ceaafc2a53c56bc72a202fdac290294d9f80dabf0faf5",
+  "elf": "b7cd38f029dea137702d700abd46c53d80fcb572eda76d5f5714233506d28a72",
+  "disc": {
+    "media_path": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\command-bar-fill-fix\\BAG2_build\\tests\\command-bar-fill-fix\\BAG2CE_USA.cue",
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "track_count": 1,
+    "tracks": [
+      {
+        "track_number": 1,
+        "mode": "Mode2Raw",
+        "start_lba": 150,
+        "length": 269457,
+        "bytes_per_sector": 2352,
+        "is_data": true
+      }
+    ]
+  },
+  "card": {
+    "slot": 0,
+    "path": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\command-bar-fill-fix\\BAG2_build\\tests\\command-bar-fill-fix\\runtime\\memcards\\BAG2CE_private.mcd",
+    "valid": true,
+    "free_blocks": 14,
+    "total_blocks": 16,
+    "file_count": 1,
+    "files": [
+      {
+        "filename": "BASLUS-01159",
+        "title": "BUST A GROOVE 2",
+        "size": 8192,
+        "num_blocks": 1,
+        "deleted": false
+      }
+    ]
+  }
+}

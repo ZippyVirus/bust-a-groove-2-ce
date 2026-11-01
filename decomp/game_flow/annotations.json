@@ -557,7 +557,7 @@
      "name": "Hud_DrawCommandFrame",
      "prototype": "void Hud_DrawCommandFrame(s16 x, s16 y)",
      "confidence": "Likely",
-     "evidence": "Seven 28x17 semi-transparent sprites from HUD sheet 0x80055FCC (pieces end/middle x4/piece5/end), palette row of record 3's CLUT; palette row shifts by one on alternate beats when 0x8005FC06 is set. Only caller Hud_DrawCommandRow, after the icons.",
+     "evidence": "Seven 28x17 semi-transparent sprites from HUD sheet 0x80055FCC (pieces end/middle x4/piece5/end), palette row of record 3's CLUT; palette row shifts by one on alternate beats when 0x8005FC06 is set. Runtime 2026-11-01 (notes/command_bar_fill_20261101): tpage 0x18 4bpp abr 0; CLUT y=67 green (0,0x40,0), y=66 flash green (0x50,0xD8,0), y=69 red (0x40,8,0), y=68 flash red (0xE8,0x20,0), all STP set; texel indices 1/2 opaque-body, 0 transparent corners. Only caller Hud_DrawCommandRow, after the icons.",
      "comment": "Draws the box behind a command row into OT slot 3."
     },
     {
