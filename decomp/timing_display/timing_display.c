@@ -118,30 +118,30 @@ void Hud_DrawButtonPopup(u8 side)
 }
 
 /* CE code (new, not decompiled original). No independent animation clock: the
- * fill starts at native beat 1, reaches the red box at the exact beat-4 judge
- * centre, and holds until the next bar. guidance is side+1, or zero for the
- * unchanged native entry/Mix mode.
+ * green section lights one third on each of native beats 1, 2 and 3, the red box
+ * answers at the exact beat-4 judge centre, and the fill holds until the next bar.
+ * guidance is side+1, or zero for the unchanged native entry/Mix mode.
  * Native CLUT rows at runtime: 67 = normal green (0,0x40,0), 66 = the game's own
  * flash green (0x50,0xD8,0), 69/68 = red and red flash. Rows share silhouette
  * indices, so filled pixels switch to row 66 with no new texture or palette. */
-enum { FILL_SHADE=0x60, FILL_FLASH_STEP=19, BEAT_FX_TICKS=8 };
+enum { FILL_SHADE=0x60, FILL_FLASH_STEP=19, BEAT_FX_TICKS=8, FILL_STEP=56 };
 static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
 static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
 {
-    int i,mid=0,end=0,fill=0,age=BEAT_FX_TICKS,w,cut,shade,ox,u,v,lit=FILL_SHADE; u16 clut;
+    int i,mid=0,end=0,fill=0,age=BEAT_FX_TICKS,shade,u,v,lit=FILL_SHADE; u16 clut;
     u32 *mode; SPRT *s;
     if(g_CommandsStarted && g_FramesSinceAheadBeat<5) {
         if((g_BeatAheadIndex&3)==0) end=-1; else mid=-1;
     }
     if(guidance && g_CommandsStarted && g_BeatIndex>0) {
-        int start=g_BeatTimes[g_BarBeat],target=g_BeatTimes[g_BarBeat+3];
-        int elapsed=g_XaClock-start,span=target-start;
-        if(elapsed>0 && span>0) fill=elapsed>=span?168:elapsed*168/span;
-        age=g_XaClock-target;
-        /* Beats 1,2,3 come from the same table; each flash decays to the held level. */
+        age=g_XaClock-g_BeatTimes[g_BarBeat+3];
+        /* Beats 1,2,3 each add a segment; the flash decays to the held level. */
         for(i=0;i<3;i++) {
-            unsigned beat=g_XaClock-g_BeatTimes[g_BarBeat+i];
-            if(beat<BEAT_FX_TICKS) lit=FILL_SHADE+(BEAT_FX_TICKS-beat)*FILL_FLASH_STEP;
+            int beat=g_XaClock-g_BeatTimes[g_BarBeat+i];
+            if(beat>=0) {
+                fill+=FILL_STEP;
+                if(beat<BEAT_FX_TICKS) lit=FILL_SHADE+(BEAT_FX_TICKS-beat)*FILL_FLASH_STEP;
+            }
         }
     } else guidance=0;
     if(guidance) {
@@ -159,25 +159,17 @@ static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
                 u,v,clut,28,17,g_HudSprites[0].tpage,guidance_scale[age],1,OT_TOP_SLOT(3));
             continue;
         }
-        /* Only the segment containing the moving edge needs splitting. Both
-         * parts keep the original UV and full height, so the silhouette stays
-         * unchanged. All filled pieces share one brightness, independent of
-         * arrow entry. */
-        cut=fill-i*28; if(cut>28) cut=28; if(cut<0) cut=0;
-        ox=0;
-        do {
-        w=28-ox; shade=0x7f;
-        if(cut && i<6 && !ox) { w=cut; shade=lit; clut-=0x40; }
-        else if(ox) clut+=0x40;
+        /* Steps land on piece boundaries, so a piece is wholly lit or wholly
+         * native. All lit pieces share one brightness, independent of arrow entry. */
+        shade=0x7f;
+        if(i<6 && fill>i*28) { shade=lit; clut-=0x40; }
         mode=(u32*)g_PrimNext; s=(SPRT*)(mode+2); g_PrimNext=mode+7;
         s->tag=0x04000000; s->code=0x66;
         s->r0=s->g0=s->b0=shade;
-        s->x0=x+ox; s->y0=y; s->w=w; s->h=17;
-        s->clut=clut; s->u0=u+ox; s->v0=v;
+        s->x0=x; s->y0=y; s->w=28; s->h=17;
+        s->clut=clut; s->u0=u; s->v0=v;
         mode[0]=0x01000000; mode[1]=0xE1000600|g_HudSprites[0].tpage;
         OT_LINK(OT_TOP_SLOT(3),s); OT_LINK(OT_TOP_SLOT(3),mode);
-        ox+=w;
-        } while(ox<28);
         x+=28;
     }
 }

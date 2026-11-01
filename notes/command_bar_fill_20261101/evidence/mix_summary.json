@@ -1,7 +1,7 @@
 {
   "summary": {
     "0": {
-      "samples": 115,
+      "samples": 60,
       "native_mode": 1,
       "human_flag": 1,
       "min_fill": 0,
@@ -10,10 +10,10 @@
       "bounce_rows": 0,
       "bounce_w": [],
       "popup_rows": 0,
-      "arrow_rows": 115
+      "arrow_rows": 60
     },
     "1": {
-      "samples": 109,
+      "samples": 54,
       "native_mode": 1,
       "human_flag": 0,
       "min_fill": 0,
@@ -21,8 +21,8 @@
       "shades": [],
       "bounce_rows": 0,
       "bounce_w": [],
-      "popup_rows": 9,
-      "arrow_rows": 109
+      "popup_rows": 0,
+      "arrow_rows": 54
     }
   },
   "shots": [
@@ -48,30 +48,18 @@
     ],
     [
       1,
-      "beat2"
-    ],
-    [
-      1,
-      "beat3"
-    ],
-    [
-      1,
-      "bounce"
-    ],
-    [
-      1,
       "hold"
     ]
   ],
   "verified_bytes": 7314,
-  "build": "c67b7ca688e4355d12ccbfe97a8986036ac6f9840c1e5601012f9430ad3922b9",
-  "stage": 8,
+  "build": "cc9feb92024b8e3b452ceaafc2a53c56bc72a202fdac290294d9f80dabf0faf5",
+  "stage": 10,
   "dancers": [
     0,
     0,
     0,
     0,
-    8,
+    14,
     0,
     0,
     0

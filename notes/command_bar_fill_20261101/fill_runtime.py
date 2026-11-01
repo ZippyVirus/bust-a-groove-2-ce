@@ -62,7 +62,7 @@ def check(st, side, pk):
         assert not filled and not quads, st
         assert all(p['clut'] in (GREEN, GREEN_FLASH, RED, RED_FLASH) for p in frame)
         return
-    want = min(168, max(0, (clock - b[0]) * 168 // (b[3] - b[0])))
+    want = 56 * sum(clock >= t for t in b[:3])
     assert fill == want, (fill, want, clock, b)
     ages = [clock - t for t in b[:3] if 0 <= clock - t < 8]
     shade = 0x60 + (8 - ages[-1]) * 19 if ages else 0x60
@@ -90,12 +90,12 @@ def shot_key(st):
         return 'beat2'
     if 0 <= st['clock'] - st['beats'][2] < 2:
         return 'beat3'
-    if 38 <= f <= 46:
-        return 'fill25'
-    if 80 <= f <= 88:
-        return 'fill50'
-    if 122 <= f <= 130:
-        return 'fill75'
+    if f == 56 and st['clock'] - st['beats'][0] >= 2:
+        return 'seg1'
+    if f == 112 and st['clock'] - st['beats'][1] >= 2:
+        return 'seg2'
+    if f == 168 and age < 0 and st['clock'] - st['beats'][2] >= 2:
+        return 'seg3'
     if st['clock'] - st['beats'][0] < 2:
         return 'begin'
     return 'hold' if age >= 9 else None
@@ -176,6 +176,7 @@ def summarize(rows, mode):
             assert res[side]['max_fill'] == 0 and not q
         else:
             assert res[side]['max_fill'] == 168 and q and len(res[side]['shades']) > 1
+            assert {r['fill'] for r in d} <= {0, 56, 112, 168}, sorted({r['fill'] for r in d})
     return res
 
 

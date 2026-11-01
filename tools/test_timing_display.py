@@ -142,7 +142,7 @@ class TimingTests(unittest.TestCase):
             for side in (0,1):
                 for mode in (0,2):
                     for clock in range(beats[0],beats[4]):
-                        expected=min(168,(clock-beats[0])*168//(beats[3]-beats[0]))
+                        expected=56*sum(clock>=t for t in beats[:3])
                         reference=None
                         for human,entered in ((1,0),(1,2),(0,-1),(0,2)):
                             m=self.guidance_row(side,clock,beats,mode,human,entered)
@@ -211,7 +211,7 @@ class TimingTests(unittest.TestCase):
             m=self.guidance_row(side,179)
             m.write(0x8005F7E0,struct.pack('<9h',100,120,140,160,180,200,220,240,260))
             m.put(0x8005FB74,4,'h')
-            for clock,expected in ((180,0),(200,56),(240,168),(259,168)):
+            for clock,expected in ((180,56),(199,56),(200,112),(220,168),(240,168),(259,168)):
                 reference=None
                 for _ in range(3):
                     m.put(0x8008A354,clock);m.put(0x8005F7C0,5+(clock-180)//20,'h')
