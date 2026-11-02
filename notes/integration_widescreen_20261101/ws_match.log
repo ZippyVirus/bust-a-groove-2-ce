@@ -1,0 +1,8 @@
+MATCH {'mode': 0, 'two': False, 'characters': '0000', 'modes': '0000'}
+RESULT normal {"aspect": "0x1334", "magic": "0x4cccccce", "flag": "0x83", "stage": 2, "verified_bytes": 7314, "samples": 57}
+MATCH {'mode': 0, 'two': False, 'characters': '0000', 'modes': '0000'}
+RESULT practice {"aspect": "0x1334", "magic": "0x4cccccce", "flag": "0x83", "stage": 0, "verified_bytes": 7314, "samples": 63}
+MATCH {'mode': (0, 0), 'two': True, 'characters': '0000', 'modes': '0000'}
+RESULT two_comet {"aspect": "0x1334", "magic": "0x4cccccce", "flag": "0x83", "stage": 2, "verified_bytes": 7314, "samples": 57}
+MATCH {'mode': (0, 2), 'two': True, 'characters': '0000', 'modes': '0002'}
+RESULT gaso_vs {"aspect": "0x1334", "magic": "0x4cccccce", "flag": "0x83", "stage": 0, "verified_bytes": 7314, "samples": 63}

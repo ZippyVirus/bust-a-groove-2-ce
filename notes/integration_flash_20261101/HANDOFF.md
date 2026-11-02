@@ -1,7 +1,7 @@
 # Flash-only command fill: integration handoff
 
 2026-11-01. Requested by the user: merge into the current candidate. Source and Studio are merged on `gaso-port`.
-**`BAG2_build/candidate` is NOT rebuilt.** It is still `afc7c150...` from 576c0a2, which has the older fill that stays lit.
+Update: candidate has since been rebuilt with this behaviour; see `notes/integration_widescreen_20261101/HANDOFF.md`. The test image below remains the record for this step.
 
 ## Behaviour on guided rows (Normal, Easy)
 

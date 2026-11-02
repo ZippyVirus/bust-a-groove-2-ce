@@ -75,16 +75,19 @@ Cold-boot checks on the test image (`shots/`):
   (campaign, demo) stages. Covered judgement text, Ready, You Lose, combos and close camera cuts.
 - DEBUG CPU LEVEL still works (chained).
 
-## Known limitations / not done
+## Continued and integrated, 2026-11-01 (second client)
+
+The first client stopped at its session limit with the fade fix built but unverified. The feature is now merged, imported into
+canonical Studio and in the combined candidate. Results and evidence: `notes/integration_widescreen_20261101/HANDOFF.md`.
+The "test base" section above no longer applies: the mirrored timing files were not committed.
+
+Checked since the first client stopped, on the candidate: menu row, ending TV-off effect, Practice, 2P VS, Gas-O VS, command bar,
+Bi-O's panorama, frame time on Comet's stage, and SAVE DATA in both directions.
+
+## Known limitations
 
 - **FMV** (intro movie, possibly endings) stays stretched: the movie player uses its own 24-bit
   display mode, and no dot clock gives an exact 4:3 window for it.
-- Stage sweep incomplete. The waterfall stage seen in the first demo (Bi-O vs Shorty) draws a 2D
-  mountain panorama as two 512-px strips at the back of the main OT. With the narrower projection the
-  strips may not cover the extra width; not yet located or checked.
-- Not checked: winning results screen, Fever Time, Dance View, Practice, endings, 2P VS, pause.
-- Frame rate not measured. The view is wider, so more geometry is visible; Comet's stage is already
-  near the 30 fps budget.
 - An old version-1/2 save loses bit 7 if Controller Remap saves before any rival-pool save, because
-  `remapping.c` rewrites +0x91 = 2. Version-3 saves (the CE card) keep it.
-- No hardware test.
+  `remapping.c` rewrites +0x91 = 2. Version-3 saves (the CE card) keep it. Not re-tested.
+- No hardware test. GPU time was not measured.

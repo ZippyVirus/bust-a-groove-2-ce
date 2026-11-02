@@ -1,0 +1,40 @@
+MATCH {'mode': 0, 'two': False, 'characters': '0000', 'modes': '0000'}
+BAR normal 4 [745, 775, 804, 834, 864]
+BAR normal 8 [864, 894, 924, 954, 984]
+BAR normal 12 [984, 1014, 1044, 1074, 1104]
+{'label': 'just', 'offset': 2, 'bin_sha256': '204dd3fc134f41b0583d44713f8baec265d3711d87bce9b06d3c76f48232663d', 'game_type': 1, 'character': 0, 'side': 0, 'cid': 1, 'sequence': [32], 'bar': 16, 'target': 1193, 'before': {'input_x': 182, 'input_age': 2, 'input_kind': 1, 'award_x': 0, 'award_age': 48, 'award_kind': 0, 'judged_time': 0, 'human': 1, 'result': 0, 'perfect': 0, 'score': 0, 'clock': 1196}, 'after': {'input_x': 182, 'input_age': 24, 'input_kind': 0, 'award_x': 182, 'award_age': 48, 'award_kind': 3, 'judged_time': 89, 'human': 1, 'result': 1, 'perfect': 1, 'score': 330, 'clock': 1260}}
+{'label': 'miss', 'offset': None, 'bin_sha256': '204dd3fc134f41b0583d44713f8baec265d3711d87bce9b06d3c76f48232663d', 'game_type': 1, 'character': 0, 'side': 0, 'cid': 1, 'sequence': [32], 'bar': 24, 'target': 1433, 'before': {'input_x': 182, 'input_age': 24, 'input_kind': 0, 'award_x': 182, 'award_age': 48, 'award_kind': 3, 'judged_time': 89, 'human': 1, 'result': 0, 'perfect': 0, 'score': 330, 'clock': 1345}, 'after': {'input_x': 182, 'input_age': 24, 'input_kind': 0, 'award_x': 182, 'award_age': 48, 'award_kind': 3, 'judged_time': 89, 'human': 1, 'result': 0, 'perfect': 0, 'score': 330, 'clock': 1500}}
+PASS normal {"coverage": {"0": {"samples": 120, "native_mode": 0, "human_flag": 1, "min_fill": 0, "max_fill": 168, "shades": [248], "bounce_rows": 8, "bounce_w": [27, 28, 31, 33], "popup_rows": 0, "arrow_rows": 120}, "1": {"samples": 110, "native_mode": 0, "human_flag": 0, "min_fill": 0, "max_fill": 168, "shades": [248], "bounce_rows": 7, "bounce_w": [27, 28, 31, 33], "popup_rows": 0, "arrow_rows": 110}}, "build": "204dd3fc134f41b0583d44713f8baec265d3711d87bce9b06d3c76f48232663d", "verified_bytes": 7314, "shots": [[0, "beat2"], [0, "beat3"], [0, "begin"], [0, "between"], [0, "bounce"], [0, "hold"], [0, "seg1"], [0, "seg2"], [0, "seg3"], [1, "beat2"], [1, "beat3"], [1, "begin"], [1, "between"], [1, "bounce"], [1, "hold"], [1, "seg1"], [1, "seg2"], [1, "seg3"]]}
+MATCH {'mode': 2, 'two': False, 'characters': '0000', 'modes': '0202'}
+BAR easy 32 [895, 923, 950, 977, 1004]
+BAR easy 36 [1004, 1031, 1059, 1086, 1113]
+BAR easy 40 [1113, 1140, 1167, 1195, 1222]
+PASS easy {"coverage": {"0": {"samples": 110, "native_mode": 2, "human_flag": 1, "min_fill": 0, "max_fill": 168, "shades": [248], "bounce_rows": 8, "bounce_w": [27, 28, 29, 31, 33, 35], "popup_rows": 0, "arrow_rows": 110}, "1": {"samples": 100, "native_mode": 2, "human_flag": 0, "min_fill": 0, "max_fill": 168, "shades": [248], "bounce_rows": 7, "bounce_w": [27, 28, 29, 31, 33], "popup_rows": 0, "arrow_rows": 100}}, "build": "204dd3fc134f41b0583d44713f8baec265d3711d87bce9b06d3c76f48232663d", "verified_bytes": 7314, "shots": [[0, "beat2"], [0, "beat3"], [0, "begin"], [0, "between"], [0, "bounce"], [0, "hold"], [0, "seg1"], [0, "seg2"], [0, "seg3"], [1, "beat2"], [1, "beat3"], [1, "begin"], [1, "between"], [1, "bounce"], [1, "hold"], [1, "seg1"], [1, "seg2"], [1, "seg3"]]}
+MATCH {'mode': 1, 'two': False, 'characters': '0000', 'modes': '0101'}
+BAR mix 4 [745, 775, 804, 834, 864]
+BAR mix 8 [864, 894, 924, 954, 984]
+BAR mix 12 [984, 1014, 1044, 1074, 1104]
+PASS mix {"coverage": {"0": {"samples": 120, "native_mode": 1, "human_flag": 1, "min_fill": 0, "max_fill": 0, "shades": [], "bounce_rows": 0, "bounce_w": [], "popup_rows": 0, "arrow_rows": 120}, "1": {"samples": 113, "native_mode": 1, "human_flag": 0, "min_fill": 0, "max_fill": 0, "shades": [], "bounce_rows": 0, "bounce_w": [], "popup_rows": 0, "arrow_rows": 113}}, "build": "204dd3fc134f41b0583d44713f8baec265d3711d87bce9b06d3c76f48232663d", "verified_bytes": 7314, "shots": [[0, "beat2"], [0, "beat3"], [0, "begin"], [0, "between"], [0, "bounce"], [0, "hold"], [1, "beat2"], [1, "beat3"], [1, "begin"], [1, "between"], [1, "bounce"], [1, "hold"]]}
+MATCH {'mode': (0, 0), 'two': True, 'characters': '0000', 'modes': '0000'}
+BAR two_normal 32 [1141, 1169, 1198, 1227, 1255]
+BAR two_normal 36 [1255, 1284, 1313, 1342, 1370]
+BAR two_normal 40 [1370, 1399, 1428, 1456, 1485]
+BAR two_normal 44 [1485, 1514, 1542, 1571, 1600]
+PASS two_normal {"coverage": {"0": {"samples": 171, "native_mode": 0, "human_flag": 1, "min_fill": 0, "max_fill": 168, "shades": [248], "bounce_rows": 12, "bounce_w": [27, 28, 29, 31, 33, 35], "popup_rows": 0, "arrow_rows": 171}, "1": {"samples": 161, "native_mode": 0, "human_flag": 1, "min_fill": 0, "max_fill": 168, "shades": [248], "bounce_rows": 11, "bounce_w": [27, 28, 29, 31, 33], "popup_rows": 0, "arrow_rows": 161}}, "build": "204dd3fc134f41b0583d44713f8baec265d3711d87bce9b06d3c76f48232663d", "verified_bytes": 7314, "shots": [[0, "beat2"], [0, "beat3"], [0, "begin"], [0, "between"], [0, "bounce"], [0, "hold"], [0, "seg1"], [0, "seg2"], [0, "seg3"], [1, "beat2"], [1, "beat3"], [1, "begin"], [1, "between"], [1, "bounce"], [1, "hold"], [1, "seg1"], [1, "seg2"], [1, "seg3"]]}
+MATCH {'mode': (2, 1), 'two': True, 'characters': '0000', 'modes': '0201'}
+BAR two_mixed 16 [961, 990, 1020, 1050, 1080]
+BAR two_mixed 20 [1080, 1110, 1140, 1170, 1200]
+BAR two_mixed 24 [1200, 1230, 1260, 1290, 1320]
+BAR two_mixed 28 [1320, 1349, 1379, 1409, 1439]
+PASS two_mixed {"coverage": {"0": {"samples": 180, "native_mode": 2, "human_flag": 1, "min_fill": 0, "max_fill": 168, "shades": [248], "bounce_rows": 12, "bounce_w": [27, 28, 31, 33], "popup_rows": 0, "arrow_rows": 180}, "1": {"samples": 170, "native_mode": 1, "human_flag": 1, "min_fill": 0, "max_fill": 0, "shades": [], "bounce_rows": 0, "bounce_w": [], "popup_rows": 0, "arrow_rows": 170}}, "build": "204dd3fc134f41b0583d44713f8baec265d3711d87bce9b06d3c76f48232663d", "verified_bytes": 7314, "shots": [[0, "beat2"], [0, "beat3"], [0, "begin"], [0, "between"], [0, "bounce"], [0, "hold"], [0, "seg1"], [0, "seg2"], [0, "seg3"], [1, "beat2"], [1, "beat3"], [1, "begin"], [1, "between"], [1, "bounce"], [1, "hold"]]}
+MATCH {'mode': 0, 'two': False, 'characters': '0000', 'modes': '0000'}
+BAR practice 28 [910, 941, 973, 1004, 1036]
+BAR practice 32 [1036, 1067, 1099, 1130, 1161]
+BAR practice 36 [1161, 1193, 1224, 1256, 1287]
+PASS practice {"coverage": {"samples": 65}, "build": "204dd3fc134f41b0583d44713f8baec265d3711d87bce9b06d3c76f48232663d", "verified_bytes": 7314, "shots": [[0, "beat2"], [0, "beat3"], [0, "begin"], [0, "between"], [0, "bounce"], [0, "hold"], [0, "seg1"], [0, "seg2"], [0, "seg3"]]}
+MATCH {'mode': (0, 2), 'two': True, 'characters': '0000', 'modes': '0002'}
+BAR gaso_vs 32 [1036, 1067, 1099, 1130, 1161]
+BAR gaso_vs 36 [1161, 1193, 1224, 1256, 1287]
+BAR gaso_vs 40 [1287, 1319, 1350, 1382, 1413]
+BAR gaso_vs 44 [1413, 1445, 1476, 1508, 1539]
+PASS gaso_vs {"coverage": {"0": {"samples": 188, "native_mode": 0, "human_flag": 1, "min_fill": 0, "max_fill": 168, "shades": [248], "bounce_rows": 12, "bounce_w": [27, 28, 31, 33], "popup_rows": 0, "arrow_rows": 188}, "1": {"samples": 178, "native_mode": 2, "human_flag": 1, "min_fill": 0, "max_fill": 168, "shades": [248], "bounce_rows": 11, "bounce_w": [27, 28, 31, 33], "popup_rows": 0, "arrow_rows": 178}}, "build": "204dd3fc134f41b0583d44713f8baec265d3711d87bce9b06d3c76f48232663d", "verified_bytes": 7314, "shots": [[0, "beat2"], [0, "beat3"], [0, "begin"], [0, "between"], [0, "bounce"], [0, "hold"], [0, "seg1"], [0, "seg2"], [0, "seg3"], [1, "beat2"], [1, "beat3"], [1, "begin"], [1, "between"], [1, "bounce"], [1, "hold"], [1, "seg1"], [1, "seg2"], [1, "seg3"]]}

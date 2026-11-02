@@ -1,0 +1,24 @@
+MATCH {'mode': 0, 'two': False, 'characters': '0000', 'modes': '0000'}
+MATCH {'mode': 0, 'two': False, 'characters': '0000', 'modes': '0000'}
+MATCH {'mode': 0, 'two': False, 'characters': '0000', 'modes': '0000'}
+stage 2 attempt 2 route 1P vs CPU
+{
+ "off": {
+  "frames": 232,
+  "cpu_mean": 131488,
+  "cpu_p95": 135030,
+  "cpu_max": 144227,
+  "over_budget": 4,
+  "slow_frames": 7,
+  "slow_pct": 3.0
+ },
+ "on": {
+  "frames": 234,
+  "cpu_mean": 132699,
+  "cpu_p95": 134523,
+  "cpu_max": 196594,
+  "over_budget": 4,
+  "slow_frames": 3,
+  "slow_pct": 1.3
+ }
+}
