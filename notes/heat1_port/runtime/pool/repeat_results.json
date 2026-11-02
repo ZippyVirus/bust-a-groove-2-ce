@@ -1,0 +1,27 @@
+{
+ "mode": "repeat",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\heat1\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "pool written",
+   "ok": true,
+   "pool": "0x100030f"
+  },
+  {
+   "name": "pool written",
+   "ok": true,
+   "pool": "0x100030f"
+  },
+  {
+   "name": "pool written",
+   "ok": true,
+   "pool": "0x100030f"
+  },
+  {
+   "name": "Repeat Rivals off: BAG2 and BAG1 Heat never share a path",
+   "ok": true,
+   "clash": 0,
+   "runs_with_bag1": 1
+  }
+ ]
+}

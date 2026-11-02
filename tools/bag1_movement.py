@@ -17,7 +17,7 @@ Existing mapped bytes are imported with guarded Studio edits, never regenerated.
 from frida_extasm import ExtAssembler
 
 ANCHOR_HOOK,ANCHOR_GUARD=0x8002A7DC,0x8002DA08
-CLAMP_HOOK,CLAMP_GUARD=0x8002A858,0x8002DA34
+CLAMP_HOOK,CLAMP_GUARD=0x8002A858,0x8002DA20   # 8002DA34 until 2026-11-02; grew into the retired guard
 
 def asm(address,source):
     a=ExtAssembler(address);a.add(source);return a.finish()
@@ -26,14 +26,23 @@ ANCHOR_NATIVE=bytes.fromhex('d0ffbd272800b0af')   # retail 8002A7DC: addiu sp,sp
 SOFT_CLAMP=0x800403E0
 
 def patches():
-    # Clamp guard: native iff costume < 2 and id < 19. The native prologue's stack step sits
-    # in the branch delay slot; the ported path undoes it and enters the soft clamp with the
-    # clamp's own arguments (a1 = actor + 0x810).
+    # Clamp guard: native iff costume < 2 and id < 19 and the spawn is still the clamp's own origin.
+    # On a BAG1-framed stage the spawn is +-784 and the origin (ctrl+0x28) stays +-520, so a BAG2
+    # dancer's hard clamp sat off-centre: every outward step ratcheted the anchor inward, and Heat and
+    # Comet stood 950 apart by beat 20 instead of 1568 (user report, 2026-11-02). Every dancer on such
+    # a stage now takes BAG1's limit. The native prologue's stack step sits in the branch delay slot;
+    # the other path undoes it and enters the soft clamp with the clamp's own arguments
+    # (a1 = actor + 0x810).
     clamp=asm(CLAMP_GUARD,f'''lbu t0, -0x80c(a1)
  lbu t1, -0x80a(a1)
+ lw t2, 0xd14(a1)
+ lw t3, 0(a0)
  sltiu t0, t0, 19
  sltiu t1, t1, 2
  and t1, t1, t0
+ xor t2, t2, t3
+ sltiu t2, t2, 1
+ and t1, t1, t2
  bne t1, zero, native
  addiu sp, sp, -56
  j {SOFT_CLAMP}
@@ -42,8 +51,8 @@ native:
  j 0x8002a860
  sw ra, 52(sp)
 ''')
-    assert len(clamp)==44
+    assert len(clamp)==64
     return {ANCHOR_HOOK:ANCHOR_NATIVE,              # every dancer rebases (as BAG1)
-            ANCHOR_GUARD:bytes(44),                 # retired anchor guard
+            ANCHOR_GUARD:bytes(CLAMP_GUARD-ANCHOR_GUARD),   # retired anchor guard
             CLAMP_HOOK:asm(CLAMP_HOOK,f'j {CLAMP_GUARD}\nnop'),
             CLAMP_GUARD:clamp}

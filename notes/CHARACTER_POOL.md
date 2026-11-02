@@ -23,6 +23,15 @@ IconGrid_Initialize moves their icons below the screen (no tile at all), and poo
 pool saved with them never yields them as rivals. Tests: tools/test_rival_pool.py; runtime:
 notes/gaso_port/runtime/pool_check.py.
 
+2026-11-02 update (user rule): the editor inherits the single-player select: L1/R1, number, portrait,
+1st Groove label and the character-move transition, in the variant package (`select_variants.c pool_frame`;
+it used to be `select_pool.c`). One entry per identity: Heat has his BAG2 self and his 1st Groove self, not
+four costumes; a costume-only family has one entry and no hint. The 1st Groove entry is independent of the
+BAG2 one: pool bit 24, saved in Robo-Z's unused raw bit 11, drawn as route value 23 (native id 23, his stage
+17). With REPEAT RIVALS off they exclude each other on a path, like a clone pair; the equal-chance rule
+treats them as a pair. Legacy saves (version < 3) do not invent the entry. Tests: `test_rival_pool.py`,
+`test_ported_end_shots.py`.
+
 The sections below describe the original 2026-10-22 version, including its now
 removed reserved-character filter and superseded save layout.
 

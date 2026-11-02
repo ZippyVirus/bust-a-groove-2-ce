@@ -1,0 +1,822 @@
+{
+ "result": {
+  "name": "native",
+  "slot": 0,
+  "object": 0,
+  "per_frame_call": "0xc005e94",
+  "fever_tracks": [
+   -1,
+   28
+  ],
+  "fever_first": [
+   98
+  ],
+  "fever_frames": [
+   778
+  ],
+  "fever_beats": [
+   32
+  ],
+  "winner": [
+   0,
+   1
+  ],
+  "steps": [
+   0,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "dist_fever": [
+   1108,
+   3629
+  ],
+  "dist_result": [
+   2245,
+   3582
+  ],
+  "shots": [
+   {
+    "file": "native_00.png",
+    "t": 0.2,
+    "step": 3,
+    "started": 0,
+    "poses": 0,
+    "dist": 3001
+   },
+   {
+    "file": "native_01.png",
+    "t": 1.5,
+    "step": 4,
+    "started": 0,
+    "poses": 0,
+    "dist": 3001
+   },
+   {
+    "file": "native_02.png",
+    "t": 2.8,
+    "step": 4,
+    "started": 0,
+    "poses": 0,
+    "dist": 3001
+   },
+   {
+    "file": "native_03.png",
+    "t": 5.3,
+    "step": 5,
+    "started": 0,
+    "poses": 1,
+    "dist": 3355
+   },
+   {
+    "file": "native_04.png",
+    "t": 6.6,
+    "step": 5,
+    "started": 0,
+    "poses": 1,
+    "dist": 3582
+   },
+   {
+    "file": "native_05.png",
+    "t": 7.9,
+    "step": 5,
+    "started": 0,
+    "poses": 1,
+    "dist": 3198
+   },
+   {
+    "file": "native_06.png",
+    "t": 9.2,
+    "step": 6,
+    "started": 0,
+    "poses": 1,
+    "dist": 2245
+   },
+   {
+    "file": "native_07.png",
+    "t": 10.4,
+    "step": 7,
+    "started": 1,
+    "poses": 1,
+    "dist": 2245
+   },
+   {
+    "file": "native_08.png",
+    "t": 12.8,
+    "step": 7,
+    "started": 1,
+    "poses": 1,
+    "dist": 2518
+   },
+   {
+    "file": "native_09.png",
+    "t": 14.0,
+    "step": 7,
+    "started": 1,
+    "poses": 1,
+    "dist": 2178
+   },
+   {
+    "file": "native_10.png",
+    "t": 15.3,
+    "step": 7,
+    "started": 1,
+    "poses": 1,
+    "dist": 2671
+   },
+   {
+    "file": "native_11.png",
+    "t": 17.8,
+    "step": 7,
+    "started": 1,
+    "poses": 1,
+    "dist": 2979
+   },
+   {
+    "file": "native_12.png",
+    "t": 19.0,
+    "step": 7,
+    "started": 1,
+    "poses": 1,
+    "dist": 1976
+   },
+   {
+    "file": "native_13.png",
+    "t": 20.3,
+    "step": 7,
+    "started": 1,
+    "poses": 1,
+    "dist": 3629
+   },
+   {
+    "file": "native_14.png",
+    "t": 21.6,
+    "step": 7,
+    "started": 1,
+    "poses": 1,
+    "dist": 2722
+   },
+   {
+    "file": "native_15.png",
+    "t": 22.8,
+    "step": 7,
+    "started": 1,
+    "poses": 1,
+    "dist": 2261
+   }
+  ],
+  "score_written": 60000
+ },
+ "rows": [
+  {
+   "t": 0.2,
+   "step": 3,
+   "sub": 26,
+   "mode": 0,
+   "started": 0,
+   "poses": 0,
+   "track": 0,
+   "first": 28,
+   "frames": 8816,
+   "beats": 280,
+   "beat": 280,
+   "clock": 8818,
+   "winner": 0,
+   "call": "0xc005e94",
+   "eye": [
+    -1158,
+    2012,
+    2480
+   ],
+   "target": [
+    -469,
+    480,
+    -7
+   ],
+   "dist": 3001
+  },
+  {
+   "t": 1.5,
+   "step": 4,
+   "sub": 1,
+   "mode": 0,
+   "started": 0,
+   "poses": 0,
+   "track": 0,
+   "first": 28,
+   "frames": 8816,
+   "beats": 280,
+   "beat": 281,
+   "clock": 8890,
+   "winner": 0,
+   "call": "0xc005e94",
+   "eye": [
+    -1158,
+    2012,
+    2480
+   ],
+   "target": [
+    -469,
+    480,
+    -7
+   ],
+   "dist": 3001
+  },
+  {
+   "t": 2.8,
+   "step": 4,
+   "sub": 2,
+   "mode": 1,
+   "started": 0,
+   "poses": 0,
+   "track": 0,
+   "first": 28,
+   "frames": 8816,
+   "beats": 280,
+   "beat": 281,
+   "clock": 8962,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -1158,
+    2012,
+    2480
+   ],
+   "target": [
+    -469,
+    480,
+    -7
+   ],
+   "dist": 3001
+  },
+  {
+   "t": 4.1,
+   "step": 4,
+   "sub": 5,
+   "mode": 1,
+   "started": 0,
+   "poses": 0,
+   "track": 0,
+   "first": 28,
+   "frames": 8816,
+   "beats": 280,
+   "beat": 281,
+   "clock": 9033,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -1158,
+    2012,
+    2480
+   ],
+   "target": [
+    -469,
+    480,
+    -7
+   ],
+   "dist": 3001
+  },
+  {
+   "t": 5.3,
+   "step": 5,
+   "sub": 6,
+   "mode": 1,
+   "started": 0,
+   "poses": 1,
+   "track": 0,
+   "first": 28,
+   "frames": 8816,
+   "beats": 280,
+   "beat": 281,
+   "clock": 9102,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -3093,
+    2795,
+    -1685
+   ],
+   "target": [
+    -948,
+    952,
+    121
+   ],
+   "dist": 3355
+  },
+  {
+   "t": 6.6,
+   "step": 5,
+   "sub": 6,
+   "mode": 1,
+   "started": 0,
+   "poses": 1,
+   "track": -1,
+   "first": 28,
+   "frames": 8816,
+   "beats": 280,
+   "beat": 281,
+   "clock": 51,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -3282,
+    3127,
+    1429
+   ],
+   "target": [
+    -815,
+    868,
+    149
+   ],
+   "dist": 3582
+  },
+  {
+   "t": 7.9,
+   "step": 5,
+   "sub": 6,
+   "mode": 1,
+   "started": 0,
+   "poses": 1,
+   "track": -1,
+   "first": 28,
+   "frames": 8816,
+   "beats": 280,
+   "beat": 281,
+   "clock": 123,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -1887,
+    1282,
+    3103
+   ],
+   "target": [
+    -694,
+    788,
+    177
+   ],
+   "dist": 3198
+  },
+  {
+   "t": 9.2,
+   "step": 6,
+   "sub": 1,
+   "mode": 1,
+   "started": 0,
+   "poses": 1,
+   "track": -1,
+   "first": 28,
+   "frames": 8816,
+   "beats": 280,
+   "beat": 281,
+   "clock": 195,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -1215,
+    406,
+    2328
+   ],
+   "target": [
+    -619,
+    751,
+    191
+   ],
+   "dist": 2245
+  },
+  {
+   "t": 10.4,
+   "step": 7,
+   "sub": 0,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 0,
+   "clock": 28,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -1215,
+    406,
+    2328
+   ],
+   "target": [
+    -619,
+    751,
+    191
+   ],
+   "dist": 2245
+  },
+  {
+   "t": 11.6,
+   "step": 7,
+   "sub": 0,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 0,
+   "clock": 99,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -1215,
+    406,
+    2328
+   ],
+   "target": [
+    -619,
+    751,
+    191
+   ],
+   "dist": 2245
+  },
+  {
+   "t": 12.8,
+   "step": 7,
+   "sub": 3,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 3,
+   "clock": 168,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -1899,
+    1450,
+    1360
+   ],
+   "target": [
+    69,
+    629,
+    21
+   ],
+   "dist": 2518
+  },
+  {
+   "t": 14.0,
+   "step": 7,
+   "sub": 3,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 6,
+   "clock": 240,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    1211,
+    432,
+    2024
+   ],
+   "target": [
+    314,
+    754,
+    66
+   ],
+   "dist": 2178
+  },
+  {
+   "t": 15.3,
+   "step": 7,
+   "sub": 3,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 9,
+   "clock": 312,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    3243,
+    1909,
+    653
+   ],
+   "target": [
+    818,
+    889,
+    193
+   ],
+   "dist": 2671
+  },
+  {
+   "t": 16.6,
+   "step": 7,
+   "sub": 3,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 12,
+   "clock": 384,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    583,
+    1683,
+    2257
+   ],
+   "target": [
+    -437,
+    323,
+    52
+   ],
+   "dist": 2784
+  },
+  {
+   "t": 17.8,
+   "step": 7,
+   "sub": 3,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 15,
+   "clock": 453,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    2292,
+    1234,
+    -377
+   ],
+   "target": [
+    -437,
+    289,
+    355
+   ],
+   "dist": 2979
+  },
+  {
+   "t": 19.0,
+   "step": 7,
+   "sub": 3,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 18,
+   "clock": 525,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    403,
+    1781,
+    -1320
+   ],
+   "target": [
+    207,
+    598,
+    251
+   ],
+   "dist": 1976
+  },
+  {
+   "t": 20.3,
+   "step": 7,
+   "sub": 3,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 21,
+   "clock": 596,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -2097,
+    2183,
+    -2137
+   ],
+   "target": [
+    206,
+    716,
+    253
+   ],
+   "dist": 3629
+  },
+  {
+   "t": 21.6,
+   "step": 7,
+   "sub": 3,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 24,
+   "clock": 668,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -2396,
+    775,
+    1481
+   ],
+   "target": [
+    69,
+    684,
+    330
+   ],
+   "dist": 2722
+  },
+  {
+   "t": 22.8,
+   "step": 7,
+   "sub": 3,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 27,
+   "clock": 740,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -256,
+    1097,
+    2133
+   ],
+   "target": [
+    -175,
+    408,
+    -19
+   ],
+   "dist": 2261
+  },
+  {
+   "t": 24.2,
+   "step": 7,
+   "sub": 3,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 30,
+   "clock": 812,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    2359,
+    1715,
+    925
+   ],
+   "target": [
+    -176,
+    321,
+    142
+   ],
+   "dist": 2997
+  },
+  {
+   "t": 25.3,
+   "step": 7,
+   "sub": 3,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 33,
+   "clock": 881,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    2132,
+    639,
+    -1870
+   ],
+   "target": [
+    -175,
+    312,
+    699
+   ],
+   "dist": 3468
+  },
+  {
+   "t": 26.5,
+   "step": 7,
+   "sub": 5,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 33,
+   "clock": 950,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -30,
+    511,
+    1459
+   ],
+   "target": [
+    -30,
+    636,
+    358
+   ],
+   "dist": 1108
+  },
+  {
+   "t": 27.7,
+   "step": 7,
+   "sub": 5,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": 28,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 33,
+   "clock": 1020,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -30,
+    544,
+    1932
+   ],
+   "target": [
+    -30,
+    530,
+    348
+   ],
+   "dist": 1584
+  },
+  {
+   "t": 28.8,
+   "step": 0,
+   "sub": 0,
+   "mode": 1,
+   "started": 1,
+   "poses": 1,
+   "track": -1,
+   "first": 98,
+   "frames": 778,
+   "beats": 32,
+   "beat": 33,
+   "clock": 39,
+   "winner": 1,
+   "call": "0xc005e94",
+   "eye": [
+    -30,
+    599,
+    2346
+   ],
+   "target": [
+    -30,
+    438,
+    341
+   ],
+   "dist": 2011
+  }
+ ]
+}

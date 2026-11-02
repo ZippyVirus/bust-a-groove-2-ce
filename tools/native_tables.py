@@ -25,9 +25,13 @@ import relayout as R
 ROOT = Path(__file__).resolve().parents[1]
 CAPACITY = 32
 # Id-major tables keep their row stride, so their capacity only bounds the ids present:
-# rows for ids 0..22 (native Frida 19, Hamm 20, Pinky 21, Gas-O 22). The data area cannot hold
-# both command tables at 32 rows (2026-10-28); grow this when a new id needs it.
-ID_MAJOR_CAPACITY = 23
+# rows for ids 0..23 (native Frida 19, Hamm 20, Pinky 21, Gas-O 22, Heat (BAG1) 23). The data area
+# cannot hold both command tables at 32 rows (2026-10-28); grow this when a new id needs it. Id 23
+# (2026-11-02) needed 64 more bytes: VoiceGroup, CharDrawParam and FeverClipCount (24 bytes each)
+# moved to the vacated LoadNameVoice slot (80056B2C..80056B73, unused since LoadNameVoice moved).
+# Their own old slots stay unused; the widescreen code owns the old WinnerVoiceId/HitReactionClip
+# slots (tools/widescreen.py SLOTS), which therefore must stay data-area tables.
+ID_MAJOR_CAPACITY = 24
 
 
 class Table:
@@ -99,18 +103,18 @@ TABLES = [
     Table('CommandTableLong', 0x8004F00C, 4, (18, 4, 2), 0),
     Table('CharDanceBytes', 0x8004F41C, 1, (18, 16), 0),
     Table('BaseCharacter', 0x80052684, 1, (18,), 0),
-    Table('VoiceGroup', 0x80052698, 1, (18,), 0),
+    Table('VoiceGroup', 0x80052698, 1, (18,), 0, home=0x80056B2C),
     Table('WinnerVoiceId', 0x8005279C, 2, (18,), 0),
     Table('HitReactionClip', 0x800527D0, 1, (18, 2), 0),
     Table('VsNames', 0x800527F4, 4, (19,), 0),
-    Table('CharDrawParam', 0x80052C7C, 1, (18,), 0),
+    Table('CharDrawParam', 0x80052C7C, 1, (18,), 0, home=0x80056B44),
     # Result win-pose count and Fever clip count per id (clip = base + rand() % count). Missed by
     # the first scope scan; id 21 read the pad bytes (5 and 6) and could name clips she does not
     # have: a stalled result or a Fever crash at 8002AA90 (found 2026-10-28, CPU LEVEL agent).
     # With id 22 the data area was 8 bytes short (2026-10-29): this table takes the free bytes of
     # the vacated VsNames slot after the PINKY and GAS-O strings (80052808..8005283F).
     Table('WinPoseCount', 0x80052B5C, 1, (18,), 0, home=0x80052808),
-    Table('FeverClipCount', 0x80052B70, 1, (18,), 0),
+    Table('FeverClipCount', 0x80052B70, 1, (18,), 0, home=0x80056B5C),
     Table('CharAnimBlock', 0x80056704, 2, (18, 2), 0),
     Table('LoadNameVoice', 0x80056B2C, 2, (18, 2), 0),
     # archive rows per costume and side (2026-10-27, for native ids 19..21). The CE copies of
@@ -141,8 +145,14 @@ PINKY_ROWS = dict(tex1=124, tex2=126, model=128, alt_tex1=140, alt_tex2=142, alt
 GASO = 22
 GASO_ROWS = dict(tex1=196, tex2=198, model=200, alt_tex1=202, alt_tex2=204, alt_model=206,
                  fever=208, stage=210, preview=212)
+# Heat (BAG1) (2026-11-02): native id 23 on BAG2 Heat's packages, the next free costume-2 P2 model
+# copies 214..230 (each equal to the odd row before it; same readers as Gas-O's). His stage preview
+# lives in row 212 with the select variant package (tools/build_heat1.py), so no preview row.
+HEAT1 = 23
+HEAT1_ROWS = dict(tex1=214, tex2=216, model=220, alt_tex1=222, alt_tex2=224, alt_model=226,
+                  fever=228, stage=230)
 ROW_ALIASES = {124: 123, 126: 125, 128: 127, 140: 139, 142: 141, 144: 143, 148: 147, 150: 149, 156: 155,
-               **{r: r - 1 for r in GASO_ROWS.values()}}
+               **{r: r - 1 for r in GASO_ROWS.values()}, **{r: r - 1 for r in HEAT1_ROWS.values()}}
 # Code in those rows: (module name, load address, row key, DBI_ child). They are not Studio
 # components, so tools/relayout.py adds them to the relinked program itself; without that her
 # stage and the Kelly code her overlays keep read pre-relink BSS (2026-10-28: her stage draw
@@ -155,7 +165,13 @@ CODE_ROWS = (('Pinky - P1', 0x801CC510, 'tex1', 1), ('Pinky - P2', 0x801D3B64, '
              ('Gas-O - P1', 0x801CC510, GASO_ROWS['tex1'], 1), ('Gas-O - P2', 0x801D3B64, GASO_ROWS['tex2'], 0),
              ('Gas-O - Alt - P1', 0x801CC510, GASO_ROWS['alt_tex1'], 1),
              ('Gas-O - Alt - P2', 0x801D3B64, GASO_ROWS['alt_tex2'], 0),
-             ('Gas-O - Stage', 0x801DB1B8, GASO_ROWS['stage'], 0))
+             ('Gas-O - Stage', 0x801DB1B8, GASO_ROWS['stage'], 0),
+             # Heat (BAG1) on BAG2 Heat's packages: P1 rows keep a TIM before the DBI_, P2 rows do not
+             ('Heat (BAG1) - P1', 0x801CC510, HEAT1_ROWS['tex1'], 1),
+             ('Heat (BAG1) - P2', 0x801D3B64, HEAT1_ROWS['tex2'], 0),
+             ('Heat (BAG1) - Alt - P1', 0x801CC510, HEAT1_ROWS['alt_tex1'], 1),
+             ('Heat (BAG1) - Alt - P2', 0x801D3B64, HEAT1_ROWS['alt_tex2'], 0),
+             ('Heat (BAG1) - Stage', 0x801DB1B8, HEAT1_ROWS['stage'], 0))
 
 
 def row_of(key):
@@ -169,28 +185,38 @@ def linked_ranges(name, base):
         return []
     if name.startswith('Gas-O'):
         import gaso_overlay as overlay
+    elif name.startswith('Heat (BAG1)'):
+        import heat1_overlay as overlay
     else:
         import pinky_overlay as overlay
     return [(o, o + len(c)) for o, c in overlay.compile_side(base).items()]
 # Template character per native id: its rows are copied for every table not overridden.
 # Pinky is built on Kelly (id 4) by user request (2026-10-28); other new ids copy Heat.
 # Gas-O is built on Bi-O (id 9) by user request (2026-10-29).
-TEMPLATES = {PINKY: 4, GASO: 9}
+# Heat (BAG1) is built on BAG2 Heat (id 0) by user request (2026-11-02): the player picks him as
+# Heat's variants 03/04 (select_variants.json), but he is his own character id.
+TEMPLATES = {PINKY: 4, GASO: 9, HEAT1: 0}
 ALIASED_TABLES = ('CharModelRows',)
 _R = PINKY_ROWS
 _G = GASO_ROWS
+_H = HEAT1_ROWS
 OVERRIDES = {   # table -> {coords: value}; costumes 2/3 exist for Heat's CE costumes only
     'CharOverlayRows': {**{(c, s, PINKY): _R[('alt_' if c == 1 else '') + f'tex{s + 1}']
                            for c in range(4) for s in range(2)},
                         **{(c, s, GASO): _G[('alt_' if c == 1 else '') + f'tex{s + 1}']
+                           for c in range(4) for s in range(2)},
+                        **{(c, s, HEAT1): _H[('alt_' if c == 1 else '') + f'tex{s + 1}']
                            for c in range(4) for s in range(2)}},
     'CharModelRows': {**{(c, s, PINKY): _R['alt_model' if c == 1 else 'model']
                          for c in range(4) for s in range(2)},
                       **{(c, s, GASO): _G['alt_model' if c == 1 else 'model']
+                         for c in range(4) for s in range(2)},
+                      **{(c, s, HEAT1): _H['alt_model' if c == 1 else 'model']
                          for c in range(4) for s in range(2)}},
     # her own SFX bank replaces Kelly's: BAG1 winner voice 0x1604 (table 80054E3C[6]) -> 0x2304;
     # his: BAG1 0x1804 (80054E3C[9]) -> 0x2404 (Bi-O's 0x1909 is Bi-O's voice)
-    'WinnerVoiceId': {(PINKY,): 0x2304, (GASO,): 0x2404},
+    # BAG1 Heat: 0x1004 (80054E3C[0]) -> 0x2504 (BAG2 Heat's 0x1007 is BAG2 Heat's voice)
+    'WinnerVoiceId': {(PINKY,): 0x2304, (GASO,): 0x2404, (HEAT1,): 0x2504},
     # victim effect when her attack lands (FUN_80019AE0 reaction id): 3 = the green spinning
     # skulls (HUD sprites 8004F6F8[8], CLUT row 7), a complete native effect no BAG2 id uses;
     # Kelly's 1 is the dizzy chicks. Clip byte [0] stays Kelly's 202.
@@ -208,12 +234,15 @@ OVERRIDES = {   # table -> {coords: value}; costumes 2/3 exist for Heat's CE cos
                         # 0 = no exe-side effect (as ids 2, 6, 7, 10, 13-15); Bi-O's 1 added stars
                         (GASO, 1): 0},
     # Fever routine row (Fever_LoadStep 800313EC); the second entry (shared row 33) stays Kelly's
-    'CharAnimBlock': {(PINKY, 0): _R['fever'], (GASO, 0): _G['fever']},
+    'CharAnimBlock': {(PINKY, 0): _R['fever'], (GASO, 0): _G['fever'], (HEAT1, 0): _H['fever']},
     # name on the Japanese-style name-only VS screen (a plain string, drawn in the game's font)
     'VsNames': {(PINKY,): 0x800527F4, (GASO,): 0x80052800},
     # HUD name label [costume][id] {u, v, w, h, texture slot, 0}: GAS-O (65 pixels) lettered into a
     # free strip of his second model TIM (gaso_assets.LABEL); Bi-O's 45-pixel record is too narrow
-    'NameLabelRecords': {(c, GASO): bytes((0, 248, 65, 7, 1, 0)) for c in range(2)},
+    'NameLabelRecords': {**{(c, GASO): bytes((0, 248, 65, 7, 1, 0)) for c in range(2)},
+                         # BAG1 Heat: BAG2's retail HEAT label copied into the free bottom strip of his
+                         # second model TIM (heat1_assets.label_record(); test_heat1_port checks it)
+                         **{(c, HEAT1): bytes((0, 249, 62, 7, 1, 0)) for c in range(2)}},
     # actor normalisation (Actor_BindData): Bi-O's 98 would draw the boy taller than Heat. BAG1
     # sizes Gas-O 116 against Heat's 128 (table 800558FC); BAG2 draws Heat at 85: 85*116/128 = 77
     'CharDrawParam': {(GASO,): 77},

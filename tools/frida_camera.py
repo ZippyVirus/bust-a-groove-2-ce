@@ -15,25 +15,48 @@ STATE_START, STATE_END = 0x800612B0, 0x80061448
 STATIC_START, STATIC_END = 0x8005143C, 0x80051B74
 
 
-def build(base, song_timing=None):
+# BAG1's end-of-match event handlers: flag 0x100 win/lose shots, flag 0x200 Fever Time.
+EVENTS_START, EVENTS_END = 0x80018CB4, 0x800196B0
+# BAG1's side animation records (800693A8), which BAG2 does not have: the win/lose handler's first
+# lines hold both dancers' clips there. BAG2's own result poses run on their own.
+BAG1_ONLY = (0x80018CF8, 0x80018CFC, 0x80018D08)
+
+
+def build(base, song_timing=None, events_at=None, frozen=False):
+    """events_at: where BAG1's event handlers go when the block's own range holds something else
+    (Hamm's camera C). Their bytes are then report['events_code'] (hex) and the range here keeps
+    only a jump there. frozen: the block Frida's and Hamm's frozen Studio baselines were generated
+    with, event handlers removed; tools/bag1_event_camera.py puts them back as Studio edits."""
     import frida_stage_ovl as ov
     from build_frida_song import bag1_chart
     _, frames, beats, _ = bag1_chart() if song_timing is None else song_timing
     solo_ticks = (16 * frames + beats // 2) // beats
     exe = ov.bag1_exe()
     code = bytearray(exe[START - 0x80010000:END - 0x80010000])
-    # BAG2 owns attacks and Fever. Remove BAG1's event handlers, whose flags and
-    # character-specific clip/node contracts do not exist in BAG2. Both exits
-    # from ordinary solo selection enter this epilogue.
-    for pc in range(0x80018CB4, 0x800196B0, 4):
+    # BAG1's event handlers stay: every ported stage uses BAG1's win, lose and Fever cameras (user
+    # requests 2026-11-02). With neither flag set they fall straight through to the epilogue.
+    # (They were removed until then, with BAG2 owning those shots on these stages.)
+    if frozen:
+        for pc in range(EVENTS_START, EVENTS_END, 4):
+            struct.pack_into('<I', code, pc - START, 0)
+        for pc in (EVENTS_START, 0x800189C4):
+            struct.pack_into('<I', code, pc - START, 0x08000000 | ((EVENTS_END >> 2) & 0x3FFFFFF))
+    for pc in BAG1_ONLY if not frozen else ():
         struct.pack_into('<I', code, pc - START, 0)
-    for pc in (0x80018CB4, 0x800189C4):
-        struct.pack_into('<I', code, pc - START, 0x08000000 | ((0x800196B0 >> 2) & 0x3FFFFFF))
+    # The Fever handler's third close-up target reads a hand node with BAG1's 0x100 node stride; BAG2's is 0xB0 and
+    # its nodes hold other data. All three targets become the body one (Likely close to BAG1: the
+    # shot keeps its random framing around the dancer).
+    if not frozen:
+        assert struct.unpack_from('<I', code, 0x80019368 - START)[0] == 0x00431823
+        struct.pack_into('<I', code, 0x80019368 - START, 0x00001821)  # subu v1,v0,v1 -> move v1,zero
     state = base + len(code)
     static = state + 0x200
     extras = static + STATIC_END - STATIC_START
     wrapper = extras + 0x100
-    addr = lambda old: base + old - START
+    def addr(old):
+        if events_at is not None and EVENTS_START <= old < EVENTS_END:
+            return events_at + old - EVENTS_START
+        return base + old - START
     shadow = lambda old: state + old - STATE_START
     # Private globals: flags, common-object pointer, mode and beat times.
     variables = {
@@ -100,6 +123,22 @@ def build(base, song_timing=None):
         elif op == 36 and imm in (2, 5):  # BAG1 character id / special-size flag
             w = (w & 0xFFFF0000) | (imm + 2)
         struct.pack_into('<I', code, off, w)
+    events_code = b''
+    if events_at is not None:
+        # Moved: their relative branches to the epilogue (800196B0, 800196B4) land on this tail, and
+        # the director's relative branch to 80018CB4 lands on the jump left in place.
+        n = EVENTS_END - EVENTS_START
+        at = EVENTS_START - START
+        for off in range(at, at + n, 4):
+            w = struct.unpack_from('<I', code, off)[0]
+            op = w >> 26
+            if op in (1, 4, 5, 6, 7):
+                imm = w & 0xFFFF
+                target = START + off + 4 + ((imm - 0x10000 if imm & 0x8000 else imm) << 2)
+                assert EVENTS_START <= target <= 0x800196B4, f'{START + off:08X} branches out to {target:08X}'
+        events_code = bytes(code[at:at + n]) + bytes(code[EVENTS_END - START:EVENTS_END - START + 4]) + \
+            struct.pack('<II', 0x08000000 | ((addr(0x800196B4) >> 2) & 0x3FFFFFF), 0)
+        code[at:at + n] = struct.pack('<II', 0x08000000 | ((events_at >> 2) & 0x3FFFFFF), 0) + bytes(n - 8)
     a = ExtAssembler(wrapper)
     a.add(f'''
 angle:
@@ -247,4 +286,5 @@ done:
     blob = bytes(code) + bytes(0x200) + exe[STATIC_START - 0x80010000:STATIC_END - 0x80010000] + bytes(0x100) + a.finish()
     return blob, a.labels['frame'], {'base': hex(base), 'state': hex(state), 'frame': hex(a.labels['frame']),
                                      'angle': hex(a.labels['angle']), 'extras': hex(extras), 'solo_ticks': solo_ticks,
-                                     'bytes': len(blob), 'relocated_pairs': len(pairs)}
+                                     'bytes': len(blob), 'relocated_pairs': len(pairs),
+                                     'events': hex(addr(EVENTS_START)), 'events_code': events_code.hex()}

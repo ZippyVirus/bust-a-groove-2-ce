@@ -15,6 +15,12 @@ explicitly). A variant is offered only when every 'requires' entry holds for thi
   port:NAME[/costume=N]   a finished port in tools/bag1_ports.json (with that costume)
   rows:TABLE.KEY          tools/native_tables.py TABLE has KEY (native-id costume rows)
 Unavailable variants are dropped and reported, never mapped onto another character.
+
+Stage origins: the registry's 'stages' list marks stage ids whose game is 'bag1' (same 'requires'
+rules). Stage ids not listed are BAG2 stages. Origin metadata, not ids in code, decides every
+label (2026-11-02), by one rule for characters and stages: the 1st Groove label marks only a BAG1
+version of something BAG2 also has (a bag1 variant in a family with a bag2 variant; a bag1 stage
+with a 'counterpart' BAG2 stage id), never BAG1-only characters or their stages.
 """
 import argparse
 import json
@@ -35,8 +41,10 @@ PACKAGE_ADDR = 0x800CB200          # select_variants.h VARIANT_PACKAGE_ADDR
 ROW_BASE = 0x800C7800              # row 212 load address (gaso_select.c PREVIEW)
 ROW_LIMIT = 0x800F8CF8             # end of the row's load budget (decompressed entry 13)
 PACKAGE_OFFSET = PACKAGE_ADDR - ROW_BASE
+HEAT1_PREVIEW = 0x800CD000         # select_variants.h: Heat (BAG1) stage preview TIM after the package
 MAGIC = 0x53560000
 OBJECTS = 24
+STAGE_IDS = 32                     # select_variants.c STAGE_IDS (stage_flags entries)
 NUMBER_SOURCE = 7                  # select_variants.c NUMBER_SOURCE (font palette row)
 FLAG_FIRST_GROOVE, FLAG_TEMP, FLAG_SWAP_RB = 1, 2, 4
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
@@ -48,7 +56,10 @@ ROUTINES = dict(LoadImage=0x80048234, LoadImage2=0x8004A6A4, Font_DrawText=0x800
                 PolyFT4_DrawRect=0x80095830)
 # Studio addresses of Main Executable globals; the package uses their relinked addresses.
 GLOBALS = dict(LINKED_PAD=0x8005FD60, LINKED_PLAYER_CHARACTER=0x8005FB90,
-               LINKED_PLAYER_COSTUME=0x8005FB58, LINKED_ORDERING_TABLE=0x8006EE88)
+               LINKED_PLAYER_COSTUME=0x8005FB58, LINKED_ORDERING_TABLE=0x8006EE88,
+               LINKED_GAME_TYPE=0x8005E6A4, LINKED_CHALLENGER=0x8005FB71, LINKED_CE_MARKER=0x8002ED48,
+               LINKED_ACTIVE_SIDE=0x8005FBB8,
+               LINKED_SIN_TABLE=0x8004F800)
 
 
 def registry_path():
@@ -127,17 +138,49 @@ def resolve(doc, facts):
                 identity = port['char_id']
             if identity == -1 and v['costume'] > 1 and obj < 18:
                 raise ValueError(f"{fam['name']} variant {n}: BAG2 characters have costumes 0/1 only")
-            flags = FLAG_FIRST_GROOVE if v.get('game') == 'bag1' else 0
+            flags = 0                            # FIRST_GROOVE: set below (counterpart rule)
             if v.get('temp_portrait'):
                 if not doc.get('fixture'):
                     raise ValueError('temporary portraits are allowed in test fixtures only')
                 flags |= FLAG_TEMP | (FLAG_SWAP_RB if v['temp_portrait'] == 'swap_rb' else 0)
             variants.append(dict(costume=v['costume'], identity=identity, portrait=v.get('portrait', obj),
                                  flags=flags, family=fam['name'], game=v.get('game')))
+        # 1st Groove label (user rule 2026-11-02): only a BAG1 version of a character BAG2 also has, i.e. a
+        # bag1 variant in a family that offers a bag2 variant in this build (Heat 03/04). BAG1-only
+        # characters (Frida, Hamm, Pinky, Gas-O, Burger Dog) show their name alone.
+        if any(x['game'] == 'bag2' for x in variants[first:]):
+            for x in variants[first:]:
+                if x['game'] == 'bag1':
+                    x['flags'] |= FLAG_FIRST_GROOVE
         families.append(dict(object=obj, name=fam['name'], first=first, count=len(variants) - first))
     if len(variants) > 255:
         raise ValueError('the variant table index is a byte')
     return families, variants, dropped
+
+
+def resolve_stages(doc, facts):
+    """stage_flags[STAGE_IDS] from the registry's stage origins, plus the dropped entries."""
+    flags, previews, dropped, seen = [0] * STAGE_IDS, [0] * STAGE_IDS, [], set()
+    for entry in doc.get('stages', []):
+        sid = entry['stage']
+        if not 0 <= sid < STAGE_IDS or sid in seen:
+            raise ValueError(f'stage origin {sid}: out of range or listed twice')
+        seen.add(sid)
+        if entry.get('game') not in ('bag1', 'bag2'):
+            raise ValueError(f'stage {sid}: game must be bag1 or bag2')
+        reasons = [why for ok, _, why in (requirement(r, facts) for r in entry.get('requires', [])) if not ok]
+        if reasons:
+            dropped.append(dict(stage=sid, name=entry.get('name'), why=reasons))
+            continue
+        # 1st Groove over the preview (user rule 2026-11-02): only a BAG1 stage whose character also has
+        # a BAG2 stage ('counterpart': that stage id), e.g. Heat (BAG1) 17 -> Heat 0.
+        if entry['game'] == 'bag1' and 'counterpart' in entry:
+            if not 0 <= entry['counterpart'] < STAGE_IDS or entry['counterpart'] == sid:
+                raise ValueError(f'stage {sid}: bad counterpart')
+            flags[sid] = FLAG_FIRST_GROOVE
+        if 'preview' in entry:
+            previews[sid] = HEAT1_PREVIEW if entry['preview'] == 'HEAT1_PREVIEW' else int(entry['preview'], 16)
+    return (flags, previews), dropped
 
 
 def label_texture():
@@ -148,7 +191,7 @@ def label_texture():
     if (tag, flag, x, y, w, h) != (16, 0, 960, 376, 33, 16) or len(tim) != 20 + 66 * 16:
         raise ValueError('first_groove.tim must be the Lettering Studio First Groove preset: '
                          '132x16 4bpp, no CLUT, VRAM (960,376)')
-    if (meta.get('preset'), meta.get('text'), meta.get('width'), meta.get('height')) != ('first-groove', 'FIRST GROOVE', 132, 16):
+    if (meta.get('preset'), meta.get('text'), meta.get('width'), meta.get('height')) != ('first-groove', '1st Groove', 132, 16):
         raise ValueError('first_groove.json does not record the First Groove preset export')
     return tim[20:]
 
@@ -168,7 +211,7 @@ def font_palette_row(row):
     return struct.unpack_from('<16H', tim, 20 + row * 32)
 
 
-def registry_c(families, variants):
+def registry_c(families, variants, stage_flags=None):
     out = ['/* GENERATED by tools/select_variants.py from the variant registry: do not edit. */',
            '#include "select_variants.h"', '']
     out.append('const SelectFamily variant_families[24] = {')
@@ -178,6 +221,11 @@ def registry_c(families, variants):
     out += [f'    {{ {v["costume"]}, {v["identity"]}, {v["portrait"]}, 0x{v["flags"]:02X} }},   /* {v["family"]} ({v["game"]}) */'
             for v in variants] or ['    { 0, -1, 0, 0 },']
     out.append('};')
+    stage_flags, previews = stage_flags or ([0] * STAGE_IDS, [0] * STAGE_IDS)
+    out.append('/* Stage origins (registry "stages"): VARIANT_FIRST_GROOVE = a BAG1 stage. */')
+    out.append(f'const unsigned char stage_flags[{STAGE_IDS}] = {{ ' + ', '.join(str(f) for f in stage_flags) + ' };')
+    out.append('/* Added stages: preview TIM address (registry "preview"), 0 = native stage table. */')
+    out.append(f'const unsigned int stage_previews[{STAGE_IDS}] = {{ ' + ', '.join(f'0x{a:08X}' for a in previews) + ' };')
     pix = label_texture()
     out.append('/* tools/assets/select/first_groove.tim pixels (Lettering Studio First Groove preset). */')
     out.append(f'const unsigned char first_groove_pixels[{len(pix)}] = {{')
@@ -189,13 +237,13 @@ def registry_c(families, variants):
     return '\n'.join(out) + '\n'
 
 
-def compile_package(families, variants):
+def compile_package(families, variants, stage_flags=None):
     import relayout
     from ce_c_functions import toolchain
     tools = toolchain()
     tool = lambda name: str(tools['gcc']).replace('gcc.exe', name + '.exe')
     WORK.mkdir(parents=True, exist_ok=True)
-    (WORK / 'registry.c').write_text(registry_c(families, variants), encoding='utf-8')
+    (WORK / 'registry.c').write_text(registry_c(families, variants, stage_flags), encoding='utf-8')
     defines = [f'-D{k}=0x{relayout.linked(v):08X}u' for k, v in GLOBALS.items()]
     objects = []
     for src in (SOURCE_DIR / 'select_variants.c', WORK / 'registry.c'):
@@ -223,8 +271,8 @@ def compile_package(families, variants):
     blob = code.read_bytes()
     total = max(len(blob), bss_end - PACKAGE_ADDR)
     blob += bytes(total - len(blob))                      # .bss is zero on the disc
-    if PACKAGE_ADDR + len(blob) > ROW_LIMIT:
-        raise ValueError('the package exceeds the select extras row load budget')
+    if PACKAGE_ADDR + len(blob) > HEAT1_PREVIEW:
+        raise ValueError('the package runs into the Heat (BAG1) stage preview (select_variants.h HEAT1_PREVIEW)')
     if struct.unpack_from('<I', blob)[0] != MAGIC:
         raise ValueError('package magic missing')
     dis = subprocess.run([tool('objdump'), '-d', str(elf)], check=True, capture_output=True, text=True).stdout
@@ -235,11 +283,14 @@ def compile_package(families, variants):
 def build(write=True):
     """write=False (tests): leave package.bin, the record test_gaso_port compares row 212 with."""
     path, doc = load_registry()
-    families, variants, dropped = resolve(doc, build_facts())
-    blob, sym = compile_package(families, variants)
+    facts = build_facts()
+    families, variants, dropped = resolve(doc, facts)
+    stage_flags, stages_dropped = resolve_stages(doc, facts)
+    blob, sym = compile_package(families, variants, stage_flags)
     report = dict(registry=str(path.relative_to(ROOT)), fixture=bool(doc.get('fixture')),
                   package=dict(address=f'0x{PACKAGE_ADDR:08X}', size=len(blob)),
                   counts={f['name']: f['count'] for f in families}, dropped=dropped,
+                  bag1_stages=[i for i, f in enumerate(stage_flags[0]) if f], stages_dropped=stages_dropped,
                   globals={k: f'0x{__import__("relayout").linked(v):08X}' for k, v in GLOBALS.items()})
     if not write:
         return blob, report
@@ -255,7 +306,22 @@ def attach(row):
     blob, report = build()
     print(f"select variants: {report['registry']} ({'FIXTURE' if report['fixture'] else 'release'}), "
           f"{len(blob)} bytes at 0x{PACKAGE_ADDR:08X}; dropped {len(report['dropped'])} unavailable variants")
-    return row + bytes(PACKAGE_OFFSET - len(row)) + blob
+    row = row + bytes(PACKAGE_OFFSET - len(row)) + blob
+    heat1 = heat1_preview()
+    if heat1:
+        row += bytes(HEAT1_PREVIEW - ROW_BASE - len(row)) + heat1
+    if ROW_BASE + len(row) > ROW_LIMIT:
+        raise ValueError('the select extras row exceeds its load budget')
+    return row
+
+
+def heat1_preview():
+    """Heat (BAG1)'s stage preview TIM for HEAT1_PREVIEW, when his port is registered (else b'')."""
+    ports = json.loads((ROOT / 'tools/bag1_ports.json').read_text())['ports']
+    if not any(p['name'] == 'Heat (BAG1)' for p in ports):
+        return b''
+    import build_heat1
+    return build_heat1.preview_tim()
 
 
 def main():

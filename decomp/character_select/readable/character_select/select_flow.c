@@ -426,8 +426,9 @@ int SelectState_ExitFade(void)
                     u8 marker = g_CE_DebugRoute[1] & 0x7f;
                     /* Added stages pick their own dancer: 13 Frida (route 19),
                      * 14 Hamm (route 20; main exe helpers at 800187B0/8004819C),
-                     * 15 Pinky (route 21 = her native id), 16 Gas-O (route 22 = his native id). */
-                    if ((u8)(marker - 13) < 4) marker += 6;   /* no switch table (CSWTCH) */
+                     * 15 Pinky (route 21 = her native id), 16 Gas-O (route 22 = his native id),
+                     * 17 Heat (BAG1) (route 23 = his native id, 2026-11-02). */
+                    if ((u8)(marker - 13) < 5) marker += 6;   /* no switch table (CSWTCH) */
                     g_CE_DebugRoute[0] = 3; /* active single debug match */
                     g_RouteTable[0] = marker;
                     g_RouteTable[17] = marker;

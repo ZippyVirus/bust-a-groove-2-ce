@@ -105,6 +105,32 @@ static __attribute__((noinline)) void Bag1Camera_Restart(void)
         R(u32,EXTRA+i) = 0;
 }
 
+/* Win, lose and Fever Time (user requests 2026-11-02): BAG1's own cameras, the director's event
+ * handlers kept in the camera block (BAG1 80018CB4 and 800190E0, called through flags 80068704,
+ * here EXTRA).
+ * Flag 0x100, win/lose: at the winner a common shot picked at random (the loser's when a CPU won,
+ * as BAG2's Camera_StartResultShot descends from). Its side comes from the per-side record bit
+ * 0x200 (BAG1 80068758 +6 / +0x1A, here EXTRA+0x46 / +0x5A).
+ * Flag 0x200, Fever: one of seven common paths every 32 quarter-beats from the beat-time table
+ * 800519AC by the XA clock (BAG1 80097A68, here EXTRA+0xE0), 1 in 4 Fevers cutting to random
+ * close-ups near the end. Its dancer is the winner side (80061318).
+ * The section-type bits stay as they were, or the director would start an ordinary solo shot on the
+ * first frame. BAG2's native shots, which these replace, are framed for BAG2's stages and cut in
+ * far too close on these ones. The native camera still runs underneath: its shot length is what
+ * the result flow waits on. */
+static __attribute__((noinline)) void Bag1Camera_Event(const void **paths, int flag)
+{
+    int winner = R(u8,0x8005FB89);
+    R(s32,EXTRA) = (R(s32,EXTRA) & 0xC) | flag;
+    R(s32,EXTRA+0xE0) = R(s32,0x8008A354);
+    R(u32,EXTRA+4) = EXTRA+0x18;
+    R(const void **,EXTRA+0x1C) = paths+1;
+    R(unsigned short,EXTRA+0x46) = winner == 1 ? 0x200 : 0;
+    R(unsigned short,EXTRA+0x5A) = winner == 2 ? 0x200 : 0;
+    R(s32,SHADOW(0x80061318u)) = (winner - 1) & 1;
+    Bag1Camera_Direct();
+}
+
 void FridaCamera_Update(void)
 {
     int i, type, ticks, attack, started;
@@ -117,6 +143,17 @@ void FridaCamera_Update(void)
     if (MATCH_TIMER < LAST_TIMER)
         Bag1Camera_Restart();
     LAST_TIMER = MATCH_TIMER;
+    /* Practice, Dance View and game type 5 have no native director and no such shots. */
+    if ((unsigned)(R(unsigned short,0x8005E6A4) - 3) >= 3) {
+        if (R(u8,0x8005FC81) && R(u8,0x8005FBB0) == 1) {
+            Bag1Camera_Event(paths, 0x200);
+            return;
+        }
+        if (R(u8,0x8005FBCA)) {
+            Bag1Camera_Event(paths, 0x100);
+            return;
+        }
+    }
     /* Practice, Dance View and game type 5: the native frame update skips its camera director
      * for game types 3..5 (Exe_FrameUpdateA 8001372C), so native stages keep the shot their
      * fly-in ends on. These stay on the fly-in path, which holds BAG1's home two-shot once

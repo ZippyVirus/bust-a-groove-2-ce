@@ -1,0 +1,28 @@
+{
+ "mode": "pause_vs",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\heat1\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "ring slot 1",
+   "ok": true
+  },
+  {
+   "name": "match running",
+   "ok": true,
+   "beats": [
+    25,
+    53
+   ],
+   "pc": "0x80036530"
+  },
+  {
+   "name": "match running after Retry",
+   "ok": true,
+   "beats": [
+    12,
+    49
+   ],
+   "pc": "0x800402F4"
+  }
+ ]
+}

@@ -33,10 +33,11 @@ EXPERIMENTS = {
                'tools/build_frida_select_art.py', 'tools/select_icons.py',
                'tools/build_frida_model.py', 'tools/build_frida_cpu.py',
                'tools/build_frida_stage.py', 'tools/build_frida_xa.py', 'tools/build_hamm.py',
-               'tools/build_pinky.py', 'tools/build_gaso.py'],
+               'tools/build_pinky.py', 'tools/build_gaso.py', 'tools/build_heat1.py'],
               ['patches/experimental/frida', 'patches/experimental/frida_select', 'patches/experimental/frida_cpu',
                'patches/experimental/frida_stage'],
               [('BUST2.BIN', 'BAG2_build/generated/frida_model/BUST2.BIN'),
+               ('XA/BUST2_03.XA', 'BAG2_build/generated/frida_model/BUST2_03.XA'),
                ('XA/BUST2_04.XA', 'BAG2_build/generated/frida_model/BUST2_04.XA')]),
 }
 
@@ -123,6 +124,11 @@ def main():
         timing_source = verify_timing_import() if workspace_manifest.exists() else None
         from ce_ghidra import validate_profile
         validate_profile(args.experiment, args.costume)
+        if c_source and 'community' in args.experiment:
+            # Execute the compiled popup renderers and verify their Studio bytes.
+            # Vibration is the permanent style reference, including ON/OFF order.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_options_style.py')], check=True)
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_widescreen.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_menu.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_random_rivals.py')], check=True)
         extra = []
@@ -170,6 +176,9 @@ def main():
             receipt['experiments'] = args.experiment
         if args.costume:
             receipt['costumes'] = args.costume
+        from emulator_profile import write as write_emulator_profile
+        receipt['emulator_settings'] = write_emulator_profile(out_dir,
+            {name:receipt[name] for name in FILES if name.endswith(('.bin','.cue'))})
         (out_dir / 'BUILD.json').write_text(json.dumps(receipt, indent=2) + '\n')
         # Every entry point (CLI, Studio and edited C) uses this success-only hook.
         # Never sync after a failed generator, compatibility gate or receipt write.
@@ -200,10 +209,15 @@ def main():
         for name, expected in receipt.get('patch_bundles', {}).items():
             if Path(name).name != name or digest(CANDIDATE/'patches'/name) != expected:
                 raise SystemExit('Consolidated patch provenance changed since build. Rebuild and retest.')
+        if receipt.get('emulator_settings'):
+            from emulator_profile import verify as verify_emulator_profile
+            verify_emulator_profile(CANDIDATE, receipt['emulator_settings'])
         # Stop DuckStation before publishing; replacing a mounted disc is unsafe.
         ROOT.mkdir(parents=True, exist_ok=True)
         archive_published(receipt)
         for name in FILES:
+            shutil.copy2(CANDIDATE / name, ROOT / name)
+        for name in receipt.get('emulator_settings', {}):
             shutil.copy2(CANDIDATE / name, ROOT / name)
         shutil.copytree(CANDIDATE / 'files', ROOT / 'files', dirs_exist_ok=True)
         shutil.copytree(CANDIDATE / 'patches', ROOT / 'patches', dirs_exist_ok=True)

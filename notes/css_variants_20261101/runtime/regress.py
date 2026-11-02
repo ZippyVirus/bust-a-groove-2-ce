@@ -128,7 +128,9 @@ def pool():
     before = drv.poolmask()
     choose(0); tap('R1', .4); tap('L1', .4)
     s = st()
-    check('pool editor: variant frame inactive (no switching)', s['family'][0] == 255 and s['variant'][0] == 0, state=s)
+    # User rule 2026-11-02: the editor shares the select variants, one entry per identity.
+    # Details: notes/heat1_port/runtime/pool_rules.py editor.
+    check('pool editor: variant frame active, R1 then L1 back on entry 01', s['family'][0] == 0 and s['variant'][0] == 0, state=s)
     save('editor')
     tap('Cross', .4); tap('Cross', .4)
     check('pool editor X still toggles (restored)', drv.poolmask() == before, before=hex(before), after=hex(drv.poolmask()))

@@ -22,23 +22,35 @@
  */
 #include "added_stages.h"
 
-const AddedStage added[] __attribute__((section(".rodata.added"))) = {
-    {0x8E, 0x80, 49, 27, &HammSlots[0].value, 8},   /* Hamm: stage 14, Heat costume 4/5, JP DANCEXA1 ch 3 */
-    {0x8F, 0x15, 150, 26, PinkyValues, 4},          /* Pinky: stage 15, native id 21, JP DANCEXA1 ch 6 */
-    {0x90, 0x16, 210, 25, GasoValues, 4},           /* Gas-O: stage 16, native id 22, USA DANCEXA2 ch 1 */
-    {0},
+const AddedStage added[ADDED_STAGES] __attribute__((section(".rodata.added"))) = {
+    {0x8E, 0x80, 49, 27, &HammSlots[0].value, 8, 0, HAMM_CALL},   /* Hamm: stage 14, Heat costume 4/5, JP DANCEXA1 ch 3 */
+    {0x8F, 0x15, 150, 26, PinkyValues, 4, 0, PINKY_CALL},          /* Pinky: stage 15, native id 21, JP DANCEXA1 ch 6 */
+    {0x90, 0x16, 210, 25, GasoValues, 4, 0, GASO_CALL},           /* Gas-O: stage 16, native id 22, USA DANCEXA2 ch 1 */
+    /* Heat (BAG1): stage 17, native id 23, USA song; row/track/call from tools/added_stages.py */
+    {0x91, 0x17, HEAT1_ROW, HEAT1_TRACK, GasoValues, 4, 0, HEAT1_CALL},
 };
+
+/* The found path's tail, in the dead padding after Pinky's values (8002971C..80029740, skipped by
+ * `b 80029740`; the old list room): AddedStage_Load's own room is full (CE 2026-11-02). */
+__attribute__((noinline, section(".text.AddedStage_Finish")))
+int AddedStage_Finish(const AddedStage *s, void *dest)
+{
+    /* the per-frame jal's low half (its high half CALL_HIGH came with the values) */
+    *(volatile unsigned short *)CALL_ADDRESS = s->call;
+    g_AddedStageTrack = s->track;
+    return Archive_StartRead(s->row, dest);
+}
 
 int AddedStage_Load(int row, void *dest)
 {
-    const AddedStage *s;
+    const AddedStage *s = added;
     unsigned marker = g_StageMarker;
-    unsigned field = marker ? 0 : 1;                  /* match the marker, else the CPU identity */
+    unsigned field = marker == 0;                     /* match the marker, else the CPU identity */
     unsigned key = marker ? marker : (g_PackedP2 & 0xDF);
 
     g_AddedStageTrack = 0;
     if (g_DebugActive == 0) {
-        for (s = added; s->marker; s++) {
+        do {
             if (((const u8 *)s)[field] == key) {
                 const Slot *slot = HammSlots;
                 const u32 *v = s->values;
@@ -47,10 +59,9 @@ int AddedStage_Load(int row, void *dest)
                     *(u32 *)slot->address = *v;
                     v = (const u32 *)((const u8 *)v + step);
                 } while (++slot < HammSlots + SLOTS);
-                g_AddedStageTrack = s->track;
-                return Archive_StartRead(s->row, dest);
+                return AddedStage_Finish(s, dest);
             }
-        }
+        } while (++s != added + ADDED_STAGES);
     }
     g_FridaHookPtr = 0x80054A94;
     return Frida_StageLoad(row, dest);

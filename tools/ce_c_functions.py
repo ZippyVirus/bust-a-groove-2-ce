@@ -66,21 +66,21 @@ RELOCATED = {
     'SelectState_ExitFade': (0x80090B50, 0x800A1900, 0x700, 'C_SelectExitCode'),
     'StagePreview_Upload': (0x800921B8, 0x800A2200, 0x200, 'C_StagePreviewCode'),
     'FridaCamera_Update': (0x801DEA48, 0x801DF000, 0x800, 'C_FridaCameraCode'),
-    'FridaCamera_Angle': (0x801DE9DC, 0x801DF800, 0x100, 'C_FridaAngleCode'),
+    'FridaCamera_Angle': (0x801DE9DC, 0x801DF800, 0x800, 'C_FridaAngleCode'),
 }
 LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCursor',
                    'panels_alloc_sprt': 'Profile_Draw', 'link_blend_mode': 'Tile_Draw', 'Bag1Stage_ReadyGoDraw': 'FridaCamera_Update',
                    'Bag1Stage_ApplyFraming': 'FridaCamera_Update',
                    'Bag1Stage_ApplyActorScale': 'FridaCamera_Update',
-                   'Bag1Stage_IntroPose': 'FridaCamera_Update',
+                   'Bag1Stage_IntroPose': 'FridaCamera_Angle',    # Update's 0x800 is full
                    'Bag1Camera_Restart': 'FridaCamera_Angle',     # Update's 0x800 is full
+                   'Bag1Camera_Event': 'FridaCamera_Angle',
                    # CE character pool / random rivals (select_pool.c), in the select exit code's padding.
-                   **{n: 'SelectState_ExitFade' for n in ('CE_Pool_SelectUpdate', 'rivals_refill',
-                                                            'pool_frame')},
+                   **{n: 'SelectState_ExitFade' for n in ('CE_Pool_SelectUpdate', 'rivals_refill', 'pool_pair_members')},
                      'pool_load': 'StagePreview_Upload', 'pool_block': 'StagePreview_Upload', 'pool_store': 'IconGrid_Initialize',
                      'pool_without_clones': 'Profile_Draw', 'rivals_seed': 'Profile_Draw',
                      # Equal-chance clone rule (2026-10-30), in the debug select's padding (resident at select).
-                     'pool_pair_members': 'CE_DebugSelect_Update', 'rivals_slots': 'CE_DebugSelect_Update',
+                     'rivals_slots': 'CE_DebugSelect_Update',
                      'rand_below': 'LineG2_Draw', 'bit_count': 'LineG2_Draw',
                      # CE select variant package hooks (select_variants.h, 2026-11-01).
                      'variants_frame': 'Profile_FormatText', 'variants_label': 'CommandModeLabel_Draw'}
@@ -444,6 +444,8 @@ def merge_regions(regions, previous, components, images):
                 before = bytes.fromhex('00a0020800000000')
             if name in {'C_FunctionCode', *(v[3] for v in RELOCATED.values())} and any(before):
                 raise ValueError('C code reservation overlaps baseline data')
+        if name in {v[3] for v in RELOCATED.values()} and len(before) < len(desired) and not any(current[len(before):]):
+            before += bytes(len(desired) - len(before))    # a reservation grown over zero padding
         if len(before) != len(desired):
             raise ValueError('C function region size changed: ' + name)
         if current not in (before, desired):

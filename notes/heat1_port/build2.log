@@ -1,0 +1,90 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.319s
+
+OK
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.014s
+
+OK
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\Bust a Groove 2 CE\BAG2_build\tests\heat1\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+relinked: 18652 words changed; image 0x4f800 bytes; new data 8005E2E0..8005F780 (5272 bytes of character tables); directory cache 8 slots
+built C:\Bust a Groove 2 CE\BAG2_build\tests\heat1\BAG2CE_USA.bin
+manifest: C:\Bust a Groove 2 CE\BAG2_build\tests\heat1\MANIFEST.txt
+........................F......................F...............................................F..................................................................
+======================================================================
+FAIL: test_stage_ring_places_ports_before_random (test_ported_presentation.PortedPresentation.test_stage_ring_places_ports_before_random)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\test_ported_presentation.py", line 105, in test_stage_ring_places_ports_before_random
+    self.assertEqual(list(select[0x800960F8-base:0x80096109-base]),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     [0,2,5,1,10,7,3,8,4,9,11,6,13,14,15,16,0])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [0, 17, 2, 5, 1, 10, 7, 3, 8, 4, 9, 11, 6, 13, 14, 15, 16] != [0, 2, 5, 1, 10, 7, 3, 8, 4, 9, 11, 6, 13, 14, 15, 16, 0]
+
+First differing element 1:
+17
+2
+
+- [0, 17, 2, 5, 1, 10, 7, 3, 8, 4, 9, 11, 6, 13, 14, 15, 16]
+?     ----
+
++ [0, 2, 5, 1, 10, 7, 3, 8, 4, 9, 11, 6, 13, 14, 15, 16, 0]
+?                                                      +++
+
+
+======================================================================
+FAIL: test_code_rows_are_relinked (test_pinky_stage.PinkyStageTests.test_code_rows_are_relinked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\test_pinky_stage.py", line 125, in test_code_rows_are_relinked
+    self.assertGreater(len(changed), 50, f'{name}: not relinked')
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 not greater than 50 : Heat (BAG1) - P1: not relinked
+
+======================================================================
+FAIL: test_bag2_heat_is_untouched (test_heat1_port.Heat1PortTests.test_bag2_heat_is_untouched)
+BAG2 Heat (id 0, costumes 0/1) keeps his retail packages and table rows.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\test_heat1_port.py", line 62, in test_bag2_heat_is_untouched
+    self.assertEqual(self.game[row], self.retail[row], row)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'DFS[29 chars]0\x80(\x00\x00\xc0(\x00\x00LN\x00\x00\x0cw\x00[824859 chars]\x00' != b'DFS[29 chars]0\x80\x1c\x00\x00\xc0\x1c\x00\x00LN\x00\x00\x0[814180 chars]\x00' : 93
+
+----------------------------------------------------------------------
+Ran 162 tests in 25.212s
+
+FAILED (failures=3)
+relinked: 18652 words changed; image 0x4f800 bytes; new data 8005E2E0..8005F780 (5272 bytes of character tables); directory cache 8 slots
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\check_port_compatibility.py", line 107, in <module>
+    report=validate(ce_paths.CANDIDATE)
+  File "C:\Bust a Groove 2 CE\tools\check_port_compatibility.py", line 102, in validate
+    if not result.wasSuccessful():raise ValueError('BAG1 candidate compatibility tests failed')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: BAG1 candidate compatibility tests failed
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\ce_build.py", line 239, in <module>
+    main()
+    ~~~~^^
+  File "C:\Bust a Groove 2 CE\tools\ce_build.py", line 159, in main
+    subprocess.run([sys.executable, str(PROJECT / 'tools/check_port_compatibility.py')], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 'C:\\Bust a Groove 2 CE\\tools\\check_port_compatibility.py']' returned non-zero exit status 1.

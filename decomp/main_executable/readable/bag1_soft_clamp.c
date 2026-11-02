@@ -1,4 +1,5 @@
-/* BAG1's soft root-travel limit for ported BAG1 dancers (Frida, Hamm, Pinky).
+/* BAG1's soft root-travel limit for ported BAG1 dancers (Frida, Hamm, Pinky) and, since
+ * 2026-11-02, for any dancer on a BAG1-framed stage (the guard compares spawn and clamp origin).
  *
  * BAG1 80031574 folds each clip's end-of-clip root motion into the anchor at a clip
  * change (the same as BAG2's rebase 8002A7DC, which ported dancers now run again), and
@@ -8,7 +9,7 @@
  * dancers either drifted (both native paths) or snapped back at every clip change
  * (both skipped). Evidence: notes/pinky_port/PORTING_LOG.md 2026-10-29.
  *
- * Entered from the clamp guard 8002DA34 (tools/bag1_movement.py) with BAG2's clamp
+ * Entered from the clamp guard 8002DA20 (tools/bag1_movement.py) with BAG2's clamp
  * arguments: a0 = origin, a1 = actor + 0x810 (world position). Installed at link
  * time into the retired Hamm_Stage_Load slot (tools/bag1_soft_clamp.py).
  */

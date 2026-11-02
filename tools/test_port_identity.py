@@ -40,6 +40,10 @@ PORTS = {
     'Gas-O': dict(bag1_id=9, template=BIO_ROWS, models=(nt.GASO_ROWS['model'], nt.GASO_ROWS['alt_model']),
                   fever=nt.GASO_ROWS['fever'], char_id=22, template_id=9,
                   overlay_rows=tuple((nt.GASO_ROWS[k], k[-1] == '1') for k in ('tex1', 'tex2', 'alt_tex1', 'alt_tex2'))),
+    # Heat (BAG1) (2026-11-02): native id 23 on BAG2 Heat's packages (native_tables.HEAT1_ROWS)
+    'Heat (BAG1)': dict(bag1_id=0, template=HEAT_ROWS, models=(nt.HEAT1_ROWS['model'], nt.HEAT1_ROWS['alt_model']),
+                        fever=nt.HEAT1_ROWS['fever'], char_id=23, template_id=0,
+                        overlay_rows=tuple((nt.HEAT1_ROWS[k], k[-1] == '1') for k in ('tex1', 'tex2', 'alt_tex1', 'alt_tex2'))),
 }
 # Native-id ports: per-character table rows still equal to the template's, with the reason.
 INHERITED = {
@@ -81,6 +85,28 @@ INHERITED = {
         'VoiceGroup': 'pending: voice group, meaning not decoded yet',
         'LoadPortraits': 'Bi-O\'s portrait by user request (2026-10-29); the name-only VS screen does not draw it',
         'FeverClipCount': 'count matches his Fever package: three routines (BAG1 82, 83, 82) like Bi-O\'s',
+        'WinPoseCount': 'three win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+    },
+    'Heat (BAG1)': {
+        'CharOverlay_HandlerA': 'entry addresses: his overlay keeps the layout of BAG2 Heat, the code there is his',
+        'CharOverlay_HandlerB': 'entry addresses (his per-frame hook)',
+        'CharOverlay_Init': 'entry addresses (his node map)',
+        'CharOverlay_Setup': 'entry addresses (his init)',
+        'CharOverlay_Event': 'entry addresses (his hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (his attack wrapper)',
+        'CharTexSlots': 'texture record addresses of his own overlay copy',
+        'CommandTableShort': 'table addresses in his overlay; the lists are his (check 1)',
+        'CommandTableLong': 'table addresses in his overlay; the lists are his (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x3000/0x3001), his own BAG1 name calls are in his bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'HitReactionClip': 'BAG1 gives attacker 0 the same reaction (202, effect 1; table 80054E78[0])',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': 'pending: base-character byte (0), meaning for added ids not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'VsNames': 'his name is HEAT too (the name-only VS screen string)',
+        'CharDrawParam': 'BAG1 sizes Heat 128 (800558FC[0]) like his BAG2 85: 85*128/128 = 85',
+        'LoadPortraits': 'the portrait of BAG2 Heat (his select family); the name-only VS screen does not draw it',
+        'FeverClipCount': 'count matches his Fever package: three routines (BAG1 82, 83, 82) like BAG2 Heat',
         'WinPoseCount': 'three win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
     },
 }

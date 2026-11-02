@@ -1,0 +1,24 @@
+{
+ "mode": "hamm_vs",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\heat1\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "ring slot 14",
+   "ok": true
+  },
+  {
+   "name": "preview stage 14 (Hamm)",
+   "ok": true,
+   "sid": 14
+  },
+  {
+   "name": "match running on Hamm stage in VS",
+   "ok": true,
+   "beats": [
+    3,
+    47
+   ],
+   "pc": "0x800402AC"
+  }
+ ]
+}

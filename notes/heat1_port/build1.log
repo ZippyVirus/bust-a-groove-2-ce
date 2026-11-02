@@ -1,0 +1,46 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.310s
+
+OK
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.014s
+
+OK
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\Bust a Groove 2 CE\BAG2_build\tests\heat1\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\build.py", line 279, in <module>
+    main()
+    ~~~~^^
+  File "C:\Bust a Groove 2 CE\tools\build.py", line 243, in main
+    relayout.apply(dict(copies), dict(copies))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\tools\relayout.py", line 724, in apply
+    widescreen.install(exe)                 # Options > TWEAKS > WIDESCREEN resident code and sites
+    ~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Bust a Groove 2 CE\tools\widescreen.py", line 189, in install
+    raise ValueError(f'WIDESCREEN {s}: {at:08X} is not inside a vacated table slot')
+ValueError: WIDESCREEN .ws_data: 800527D0 is not inside a vacated table slot
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\ce_build.py", line 239, in <module>
+    main()
+    ~~~~^^
+  File "C:\Bust a Groove 2 CE\tools\ce_build.py", line 155, in main
+    subprocess.run([sys.executable, str(PROJECT / 'tools/build.py'), '--out', str(out_dir), *extra], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 'C:\\Bust a Groove 2 CE\\tools\\build.py', '--out', 'C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\heat1', '--extra-patches', 'C:\\Bust a Groove 2 CE\\patches\\experimental\\frida', '--extra-patches', 'C:\\Bust a Groove 2 CE\\patches\\experimental\\frida_select', '--extra-patches', 'C:\\Bust a Groove 2 CE\\patches\\experimental\\frida_cpu', '--extra-patches', 'C:\\Bust a Groove 2 CE\\patches\\experimental\\frida_stage', '--replace', 'BUST2.BIN=C:\\Bust a Groove 2 CE\\BAG2_build\\generated\\frida_model\\BUST2.BIN', '--replace', 'XA/BUST2_04.XA=C:\\Bust a Groove 2 CE\\BAG2_build\\generated\\frida_model\\BUST2_04.XA', '--extra-patches', 'C:\\Bust a Groove 2 CE\\patches\\debug_stage_select']' returned non-zero exit status 1.

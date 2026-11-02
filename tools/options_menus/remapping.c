@@ -187,7 +187,8 @@ void CE_RemapDispatch(void (*native)(void)) {
     dot(72,ROW==5?180:60+ROW*20);
     text("PLAYER",94,62,!ROW);
     if(!opened) {
-        selector_arrow(288,0);selector_arrow(350,1);
+        /* The P1/P2 arrows only while the PLAYER row is selected. */
+        if(!ROW){selector_arrow(288,0);selector_arrow(350,1);}
         text(player?"P2":"P1",312,62,!ROW);
     }
     for(i=0;i<4;i++) {

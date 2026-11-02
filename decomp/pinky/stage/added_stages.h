@@ -28,10 +28,22 @@ typedef struct {
     u8 row;             /* archive row of the stage package */
     u8 track;           /* its XA track */
     const u32 *values;  /* its 14 host-table values ... */
-    u32 stride;         /* ... every `stride` bytes (Hamm's sit in (address, value) pairs) */
+    u8 stride;          /* ... every `stride` bytes (Hamm's sit in (address, value) pairs) */
+    u8 pad;
+    unsigned short call;/* CE 2026-11-02: low half of the stage's per-frame `jal` (CALL_HIGH | call is
+                         * stored in host slot CALL_SLOT after the values, for every entry). The added
+                         * stages share the base 801DB1B8 and Pinky's prefix layout, so their values
+                         * differ only in that call: Heat (BAG1) reuses Gas-O's values with his own call
+                         * (no room for another 56-byte copy). tools/added_stages.py checks each entry's
+                         * call equals its own values[CALL_SLOT]. */
 } AddedStage;
 
+#define ADDED_STAGES 4  /* entries in added[]: a count, so four 12-byte entries fill the 48-byte room */
+#define CALL_SLOT    12 /* HammSlots[12] = Main 80013E18, the stage's per-frame jal */
+#define CALL_ADDRESS 0x80013E18u /* HammSlots[CALL_SLOT].address (code: never moved by the relink) */
+#define CALL_HIGH    0x0C070000u /* jal into 801C0000..801FFFFF (the stage window) */
+
 /* The stage list lives in the vacated CharDanceBytes slot (8004F460, after the campaign route
- * backup), linked from added_stages.c's .rodata.added; terminated by marker 0. */
-extern const AddedStage added[];
+ * backup), linked from added_stages.c's .rodata.added; ADDED_STAGES entries (no terminator). */
+extern const AddedStage added[ADDED_STAGES];
 #endif

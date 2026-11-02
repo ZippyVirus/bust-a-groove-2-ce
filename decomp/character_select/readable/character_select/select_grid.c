@@ -63,8 +63,9 @@ int CharacterSelect_LoadUnlocks(void)
     }
     /* Stage availability uses the first mask (before the bits 12..17 OR). StageSelect_Open ORs
      * the added stages 13..15 (immediate 0xE800 at 80090460); Gas-O's stage 16 does not fit that
-     * 16-bit immediate, so it is set here (tools/gaso_studio.py). */
-    g_SelectScreen.stage_mask = (mask & 0x7FF) | 0x11000;
+     * 16-bit immediate, so it is set here (tools/gaso_studio.py), as is Heat (BAG1)'s stage 17
+     * (2026-11-02, tools/heat1_studio.py). */
+    g_SelectScreen.stage_mask = (mask & 0x7FF) | 0x31000;
     /* The rival pool uses this same normal roster, including added characters, except the
      * bosses removed above. Reserved cells remain excluded by the mask above. */
     return count;

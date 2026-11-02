@@ -245,7 +245,7 @@ native:
     p.put(main,0x80056704,data,'Preserve animation aliases for repurposed rows',True)
     return p
 
-def request(endpoint,**params):
+def _request_once(endpoint,**params):
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
     r=urllib.request.Request('http://127.0.0.1:8080/'+endpoint,
                              data=urllib.parse.urlencode(params).encode())
@@ -255,6 +255,19 @@ def request(endpoint,**params):
         raise RuntimeError(error.read().decode()) from error
     if result.get('error'):raise RuntimeError(result)
     return result
+
+
+def request(endpoint, **params):
+    """A save right after a patch can hit the patch's closing transaction: retry only that."""
+    import time
+    for attempt in range(40):
+        try:
+            return _request_once(endpoint, **params)
+        except RuntimeError as error:
+            if endpoint != 'save_program' or 'PROGRAM_BUSY' not in str(error) or attempt == 39:
+                raise
+            time.sleep(.5)
+
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--apply',action='store_true');args=parser.parse_args()

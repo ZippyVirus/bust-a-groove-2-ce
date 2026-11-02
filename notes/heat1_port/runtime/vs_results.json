@@ -1,0 +1,97 @@
+{
+ "mode": "vs",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\heat1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2351/mcp",
+ "checks": [
+  {
+   "name": "VS: P1 Heat 01, P2 Heat 03",
+   "ok": true,
+   "state": {
+    "magic": "0x53560000",
+    "screen": 1,
+    "family": [
+     0,
+     0
+    ],
+    "variant": [
+     0,
+     2
+    ],
+    "confirmed": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "stage ring: Heat 0 then Heat (BAG1) 17, RANDOM last",
+   "ok": true,
+   "ring": [
+    0,
+    17,
+    2,
+    5,
+    1,
+    10,
+    7,
+    3,
+    8,
+    4,
+    9,
+    11,
+    6,
+    13,
+    14,
+    15,
+    16,
+    0
+   ]
+  },
+  {
+   "name": "stage slot 0 reached",
+   "ok": true
+  },
+  {
+   "name": "stage slot 1 reached",
+   "ok": true
+  },
+  {
+   "name": "slot 1 previews stage 17",
+   "ok": true,
+   "sid": 17
+  },
+  {
+   "name": "VS commit: (0,0) vs (23,0)",
+   "ok": true,
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     23,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "packed 00 17",
+   "ok": true,
+   "packed": "0017"
+  },
+  {
+   "name": "added stage track 24",
+   "ok": true,
+   "track": 24
+  }
+ ],
+ "shots": [
+  "vs_01_p1_bag2_p2_bag1.png",
+  "vs_02_stage_slot0_bag2_heat.png",
+  "vs_03_stage_slot1_bag1_heat.png",
+  "vs_04_stage_slot2.png",
+  "vs_05_stage_decided_shake.png",
+  "vs_06_vs_loading.png",
+  "vs_07_vs_match.png"
+ ]
+}

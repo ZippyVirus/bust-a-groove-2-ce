@@ -32,15 +32,28 @@ class RegistryTests(unittest.TestCase):
     def test_release_registry_offers_only_available_variants(self):
         families, variants, dropped = self.resolve('tools/select_variants.json')
         counts = {f['name']: f['count'] for f in families}
-        for name in ('Heat', 'Kelly', 'Hustle Kong', 'Frida', 'Hamm', 'Pinky', 'Gas-O', 'Burger Dog'):
+        for name in ('Kelly', 'Hustle Kong', 'Frida', 'Hamm', 'Pinky', 'Gas-O', 'Burger Dog'):
             self.assertEqual(counts[name], 2, name)
+        # Heat: BAG2 01/02, then BAG1 Heat (native id 23, registered 2026-11-02) as 03/04
+        self.assertEqual(counts['Heat'], 4)
+        heat = [v for v in variants if v['family'] == 'Heat']
+        self.assertEqual([(v['game'], v['costume'], v['identity']) for v in heat],
+                         [('bag2', 0, -1), ('bag2', 1, -1), ('bag1', 0, 23), ('bag1', 1, 23)])
         self.assertEqual(counts['(reserved cell)'], 0)
         # BAG1 versions of BAG2 characters are declared but not ported: never offered.
         self.assertTrue(dropped)
         self.assertTrue(all(d['game'] == 'bag1' and 'not registered' in d['why'][0] for d in dropped))
         self.assertFalse(any(v['flags'] & (sv.FLAG_TEMP | sv.FLAG_SWAP_RB) for v in variants))
         bag1 = {v['family'] for v in variants if v['flags'] & sv.FLAG_FIRST_GROOVE}
-        self.assertEqual(bag1, {'Frida', 'Hamm', 'Pinky', 'Gas-O', 'Burger Dog'})
+        # 1st Groove only for a BAG1 version of a BAG2 character (user rule 2026-11-02): never for
+        # the BAG1-only Frida, Hamm, Pinky, Gas-O, Burger Dog
+        self.assertEqual(bag1, {'Heat'})
+        self.assertEqual([v['flags'] & sv.FLAG_FIRST_GROOVE for v in heat], [0, 0, 1, 1])
+        (flags, previews), _ = sv.resolve_stages(sv.load_registry()[1], self.facts)
+        self.assertEqual([i for i, f in enumerate(flags) if f], [17])
+        self.assertEqual(previews[17], sv.HEAT1_PREVIEW)
+        self.assertTrue(all(previews[i] for i in (13, 14, 15, 16)))
+        self.assertFalse(any(v['flags'] & sv.FLAG_FIRST_GROOVE for v in heat if v['game'] == 'bag2'))
 
     def test_fixture_counts_one_three_four_five(self):
         families, variants, _ = self.resolve('tools/select_variants_fixture.json')
@@ -100,7 +113,7 @@ class AssetTests(unittest.TestCase):
     def test_studio_template_has_the_preset(self):
         html = (ROOT / 'tools/font_assets/text_studio.html').read_text(encoding='utf-8')
         self.assertIn('<option value="first-groove">First Groove label · 132 × 16</option>', html)
-        self.assertIn("'first-groove':{width:132,height:16,palette:'select',text:'FIRST GROOVE',x:960,y:376}", html)
+        self.assertIn("'first-groove':{width:132,height:16,palette:'select',text:'1st Groove',x:960,y:376}", html)
         for other in ('options', 'title', 'select-single', 'select-double', 'auto', 'custom'):
             self.assertIn(f'<option value="{other}"', html)
 
@@ -128,7 +141,7 @@ class PackageTests(unittest.TestCase):
         _, _, _, families, variants, _ = struct.unpack_from('<6I', self.blob)
         fam = self.blob[families - sv.PACKAGE_ADDR:families - sv.PACKAGE_ADDR + 48]
         counts = [fam[2 * i + 1] for i in range(24)]
-        self.assertEqual(counts[:23], [2] * 23)
+        self.assertEqual(counts[:23], [4] + [2] * 22)      # Heat 01-04 (BAG1 Heat 03/04)
         self.assertEqual(counts[23], 0)
 
     def test_relinked_globals(self):

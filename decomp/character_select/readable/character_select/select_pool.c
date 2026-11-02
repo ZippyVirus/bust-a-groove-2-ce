@@ -36,6 +36,13 @@
  * (CharacterSelect_LoadUnlocks) and a pool saved with them never yields them as rivals. */
 #define POOL_HIDDEN      (1u << OBJ_PANDER | 1u << OBJ_ROBO_Z)
 #define OBJ_FRIDA        18
+/* The 1st Groove variant of a family that also has its BAG2 self (Heat, user request 2026-11-02) is
+ * a pool entry of its own: pool bit 24, saved in Robo-Z's unused raw bit 11 (bosses stay out of the
+ * pool). L1/R1 pick the entry in the editor (select_variants.c pool_frame); costumes are not pooled.
+ * With REPEAT RIVALS off it is the BAG2 self's counterpart, like a clone pair. Route value 23. */
+#define POOL_PORT        (1u << 24)
+#define ROUTE_PORT       23
+#define OBJ_PORT_BASE    0
 #define ROUTE_FRIDA      19     /* route marker for Frida (experiment helpers resolve it) */
 /* Expanded-save layout byte +91: low bits 3 = independent remaps plus the
  * extended pool. Bits 2/3/4 store objects 19/20/22; bit 5 stores Pander;
@@ -98,7 +105,8 @@ __attribute__((noinline)) static u32 pool_load(void)
         pool |= (u32)(version & 0x20) << 1 | (u32)(version & 12) << 17
               | (u32)(version & 16) << 18 | (u32)(version & 0x40) << 15;
     else pool &= ~(1u << 11); /* Previously reserved; do not invent a legacy choice. */
-    return (pool ^ POOL_DEFAULT) & ~POOL_HIDDEN;
+    pool ^= POOL_DEFAULT;
+    return (pool & ~POOL_HIDDEN) | (pool >> 11 & 1) << 24;   /* POOL_PORT: legacy saves cleared bit 11 */
 }
 
 __attribute__((noinline)) static void pool_store(u32 pool)
@@ -106,7 +114,7 @@ __attribute__((noinline)) static void pool_store(u32 pool)
     u32 raw = pool ^ POOL_DEFAULT;
     u8 *save = pool_block();
     u8 version = save[0x91];
-    raw = (raw & ~(1u << OBJ_PANDER)) | ((pool >> 12) & (1u << OBJ_PANDER));
+    raw = (raw & ~(1u << OBJ_PANDER | 1u << 11)) | ((pool >> 12) & (1u << OBJ_PANDER)) | (pool >> 24 & 1) << 11;
     save[0x45] = (u8)raw;
     save[0x46] = (u8)(raw >> 8);
     save[0x47] = (save[0x47] & 0x3F) | (u8)((raw >> 10) & 0xC0);
@@ -124,12 +132,15 @@ __attribute__((noinline)) static u32 pool_without_clones(u32 pool,const u8 *row,
 {
     int node,clone;
     if (TWEAK_BYTE & 0x20) return pool;
-    for (node=0;node<17;node++) if (shared>>node&1)
+    for (node=0;node<17;node++) if (shared>>node&1) {
+        if(row[node]==OBJ_PORT_BASE) pool &= ~POOL_PORT;
+        if(row[node]==ROUTE_PORT) pool &= ~(1u<<OBJ_PORT_BASE);
         for (clone=12;clone<18;clone++) {
             int base=((const u8 *)0x80052684)[clone];
             if(row[node]==base) pool &= ~(1u<<clone);
             if(row[node]==clone) pool &= ~(1u<<base);
         }
+    }
     return pool;
 }
 
@@ -139,6 +150,8 @@ __attribute__((noinline)) static u32 pool_pair_members(u32 pool)
     u32 pairs = 0;
     int clone, base;
     if (TWEAK_BYTE & 0x20) return 0;
+    if ((pool & POOL_PORT) && (pool >> OBJ_PORT_BASE & 1))
+        pairs |= POOL_PORT | 1u << OBJ_PORT_BASE;
     for (clone = 12; clone < 18; clone++) {
         base = ((const u8 *)0x80052684)[clone];
         if ((pool >> clone & 1) && (pool >> base & 1))
@@ -204,7 +217,7 @@ __attribute__((noinline)) static void rivals_refill(void)
 {
     u8 *row = &g_RouteTable[g_RouteIndex * 17];
     const u8 *pristine = ROUTE_PRISTINE + g_RouteIndex * 17;
-    u32 pool = pool_load() & g_SelectScreen.unlocked_mask, filled = 0, shared, eligible, singles, slots, bit;
+    u32 pool = pool_load() & (g_SelectScreen.unlocked_mask | POOL_PORT), filled = 0, shared, eligible, singles, slots, bit;
     int node, k, pick, tries, i;
 
     for (node = 0; node < 17; node++)
@@ -240,6 +253,8 @@ __attribute__((noinline)) static void rivals_refill(void)
              * that the relocated function's link has no room for. */
             if (pick == 22)
                 pick = 20;
+            else if (pick == 24)
+                pick = ROUTE_PORT;
             else if ((unsigned)(pick - OBJ_FRIDA) < 4)
                 pick += ROUTE_FRIDA - OBJ_FRIDA;
             for (k = 0; k < 17; k++)
@@ -253,49 +268,13 @@ __attribute__((noinline)) static void rivals_refill(void)
     }
 }
 
-/* The pool editor, before the native update. X or Circle adds or removes the
- * character under the cursor; Triangle leaves only while the pool is not
- * empty. L1/R1 stay free for alternate-skin selection. */
-static void pool_frame(void)
-{
-    SelectScreenState *s = &g_SelectScreen;
-    int side = g_ActiveSide, n;
-    SelectCursor *c = &g_SelectCursor[side];
-    SelectIcon *icon = g_SelectIconGroup.icon;
-    u32 pool = pool_load(), bit;
-    u16 pressed;
-
-    /* LoadUnlocks supplies the normal unlocked roster, including added dancers. */
-    if (s->state == SELECT_STATE_SETUP_CURSORS
-            && ((u32)g_PlayerCharacter[side] >= 24 || !(s->unlocked_mask >> g_PlayerCharacter[side] & 1)))
-        g_PlayerCharacter[side] = 0;
-    PAD_PRESSED(side ^ 1) = 0;
-    if (!s->exiting && c->state == CURSOR_CHOOSING) {
-        pressed = PAD_PRESSED(side);
-        bit = 1u << c->index;
-        if ((pressed & (PAD_CROSS | PAD_CIRCLE)) && (s->unlocked_mask & bit)) {
-            pool ^= bit;
-            pool_store(pool);
-            Sfx_Play(pool & bit ? SFX_ADD : SFX_REMOVE, -1, -1, -1);
-        }
-        pressed &= ~(PAD_CROSS | PAD_CIRCLE | PAD_SELECT | PAD_START);
-        if (!(pool & s->unlocked_mask))
-            pressed &= ~PAD_TRIANGLE;
-        PAD_PRESSED(side) = pressed;
-    }
-    pool &= s->unlocked_mask;
-    s->selectable_mask = pool;                       /* portrait dims outside the pool */
-    for (n = 0; n < 24; n++)
-        icon[n].shade = pool >> n & 1 ? 0x80 : POOL_DIM;
-}
-
-/* CE select variants (NEW CE CODE, 2026-11-01): L1/R1 variants, number, hint and the confirmed
- * variant's costume/identity, after the native frame, in the ordinary select mode only (not the
- * pool editor or Debug Stage Select). Placed in Profile_FormatText's slot (LOCAL_FUNCTIONS):
- * the select exit reservation is full. */
+/* CE select variants (NEW CE CODE, 2026-11-01): L1/R1 variants, number, hint, the 1st Groove
+ * labels and the confirmed variant's costume/identity, after the native frame. The package decides
+ * per mode (2026-11-02: ordinary select, Debug Stage Select and the pool editor). Placed in
+ * Profile_FormatText's slot (LOCAL_FUNCTIONS): the select exit reservation is full. */
 static __attribute__((noinline)) void variants_frame(void)
 {
-    if (g_CE_DebugRoute[0] == 0 && VARIANT_PACKAGE->magic == VARIANT_MAGIC)
+    if (VARIANT_PACKAGE->magic == VARIANT_MAGIC)
         VARIANT_PACKAGE->frame();
 }
 
@@ -307,12 +286,14 @@ __attribute__((used)) static void CE_Pool_SelectUpdate(void)
 
     if (mode == 2) {
         CE_DebugSelect_Update();
+        variants_frame();
         return;
     }
 
-    if (mode == POOL_MODE)
-        pool_frame();
-    else if (mode == 0 && (TWEAK_BYTE & RANDOM_SELECT) && g_GameType == 1 && g_RouteNode == 0)
+    if (mode == POOL_MODE) {
+        if (VARIANT_PACKAGE->magic == VARIANT_MAGIC)
+            VARIANT_PACKAGE->pool_frame(pool_load, pool_store);
+    } else if (mode == 0 && (TWEAK_BYTE & RANDOM_SELECT) && g_GameType == 1 && g_RouteNode == 0)
         rivals_refill();
     Native_CharacterSelect_Update();
     variants_frame();

@@ -290,7 +290,15 @@ def write_offline(p):
             runs.append(q)
             i = j
         comp['changes'] = runs
-    g.EDITS.write_text(json.dumps(doc, indent=2) + '\n', encoding='utf-8', newline='\n')
+    import time
+    for attempt in range(10):           # another program can hold the file open briefly (EINVAL)
+        try:
+            g.EDITS.write_text(json.dumps(doc, indent=2) + '\n', encoding='utf-8', newline='\n')
+            break
+        except OSError:
+            if attempt == 9:
+                raise
+            time.sleep(0.5)
 
 
 if __name__ == '__main__':

@@ -7,7 +7,8 @@ apply -> install), compiled against the relinked addresses:
 
   8004F18C  AddedStage_Load (vacated CommandTableLong slot after NameLabelRecords, to 8004F24C)
   800296E0  Pinky's 14 host-table values (dead padding skipped by `b 80029740`)
-  8004F460  the added-stage list (4 entries with the terminator), then Gas-O's 14 values at
+  8004F460  the added-stage list (ADDED_STAGES = 4 entries of 12 bytes, a count since 2026-11-02:
+            Hamm, Pinky, Gas-O, Heat (BAG1)), then Gas-O's 14 values at
             8004F490 (vacated CharDanceBytes slot after the campaign route backup 8004F41C..8004F460,
             to 8004F4C8; 2026-10-29: the old list room 8002971C..80029740 held only two stages)
   80052684  g_AddedStageTrack = 0 (vacated BaseCharacter slot; native_tables.STRINGS)
@@ -31,6 +32,7 @@ SRC = ROOT/'decomp/pinky/stage'
 WORK = ROOT/'BAG2_build/generated/pinky/added_stages'
 LOAD, LOAD_END = 0x8004F18C, 0x8004F24C
 VALUES, VALUES_END = 0x800296E0, 0x8002971C
+FINISH, FINISH_END = 0x8002971C, 0x80029740     # AddedStage_Finish (the rest of the dead padding)
 LIST, LIST_END = 0x8004F460, 0x8004F490
 GASO_VALUES, GASO_VALUES_END = 0x8004F490, 0x8004F4C8
 VACATED = ('CharDanceBytes', 0x8004F41C, 0x8004F53C)   # old slot of a moved table (native_tables)
@@ -54,35 +56,90 @@ ROUTE_EDITS = {
 }
 
 
+# Heat (BAG1, native id 23, 2026-11-02): stage 17, archive row 230, XA track 24 (BUST2_04 channel 0,
+# a filler Fever copy). His 14 host values equal Gas-O's except the per-frame call (slot 12), so his
+# entry shares GasoValues and carries that call (AddedStage.call; no room for another 56-byte copy).
+HEAT1_ROW, HEAT1_TRACK, CALL_SLOT, STAGE_BASE = 230, 24, 12, 0x801DB1B8
+
+
+def heat1_call():
+    """AddedStage.call for Heat (BAG1): his per-frame jal as a word offset from the stage base,
+    after checking every other host value equals Gas-O's."""
+    import gaso_stage
+    import heat1_stage
+    mine, gaso = list(heat1_stage.build()[1].values()), list(gaso_stage.build()[1].values())
+    other = [i for i in range(len(mine)) if i != CALL_SLOT and mine[i] != gaso[i]]
+    if other:
+        raise ValueError(f'Heat (BAG1) host values differ from those of Gas-O outside the call slot: {other}')
+    return low_call(mine[CALL_SLOT], 'Heat (BAG1)')
+
+
+def low_call(jal, who):
+    """AddedStage.call: the low half of a stage's per-frame jal (high half CALL_HIGH)."""
+    if jal >> 16 != 0x0C07:
+        raise ValueError(f'{who}: call slot {jal:08X} is not a jal into 801C0000..801FFFFF')
+    return jal & 0xFFFF
+
+
+def hamm_call():
+    """Hamm's per-frame call is the installed slot table's (Studio, Hamm_Stage_Slots at HammSlots: the
+    wrapper 801DB7B8 into the shared camera C). hamm_stage.build() describes its frozen baseline, whose
+    camera copy at the end of the package is dead: calling that one skipped the shared camera."""
+    from hamm_studio import Plan
+    slot = STUDIO['HammSlots'] + CALL_SLOT*8
+    address, value = struct.unpack('<II', Plan().get('Main Executable', slot, 8))
+    if address != 0x80013E18:
+        raise ValueError(f'Hamm slot {CALL_SLOT} is for {address:08X}, not the per-frame call')
+    return low_call(value, 'Hamm')
+
+
+def entry_calls(heat1=None):
+    """Each entry's per-frame call, from its own host values (the loader stores it after them)."""
+    import pinky_stage
+    import gaso_stage
+    out = dict(HAMM=hamm_call(),
+               PINKY=low_call(list(pinky_stage.build()[1].values())[CALL_SLOT], 'Pinky'),
+               GASO=low_call(list(gaso_stage.build()[1].values())[CALL_SLOT], 'Gas-O'))
+    out['HEAT1'] = heat1 if heat1 is not None else heat1_call()
+    return out
+
+
 def linked_symbols(exe):
     import relayout as R
     fixed = {'GasoValues'}                  # inside the vacated table slot: not a relinked global
     return {k: v if k in fixed else R.linked(v, exe) for k, v in STUDIO.items()}
 
 
-def compile_loader(symbols):
+def compile_loader(symbols, call=None):
     tools = toolchain()
     tool = lambda name: str(tools['gcc']).replace('gcc.exe', name + '.exe')
     WORK.mkdir(parents=True, exist_ok=True)
     obj, elf = WORK/'added_stages.o', WORK/'added_stages.elf'
-    subprocess.run([str(tools['gcc']), *FLAGS, '-c', str(SRC/'added_stages.c'), '-o', str(obj)], check=True)
+    calls = entry_calls(heat1=call)
+    defines = [f'-DHEAT1_ROW={HEAT1_ROW}', f'-DHEAT1_TRACK={HEAT1_TRACK}'] + \
+              [f'-D{k}_CALL=0x{v:04X}' for k, v in calls.items()]
+    subprocess.run([str(tools['gcc']), *FLAGS, *defines, '-c', str(SRC/'added_stages.c'), '-o', str(obj)], check=True)
     script = WORK/'added_stages.ld'
     script.write_text(''.join(f'{k} = 0x{v:08X};\n' for k, v in symbols.items()) + 'SECTIONS {\n'
                       f' .load 0x{LOAD:08X} : {{ *(.text.AddedStage_Load) }}\n'
+                      f' .finish 0x{FINISH:08X} : {{ *(.text.AddedStage_Finish) }}\n'
                       f' .list 0x{LIST:08X} : {{ *(.rodata.added) }}\n'
                       ' /DISCARD/ : { *(.comment) *(.MIPS.*) *(.reginfo) *(.pdr) *(.gnu.*) *(.note*) }\n}\n')
     subprocess.run([tool('ld'), '-T', str(script), '-e', 'AddedStage_Load', str(obj), '-o', str(elf)], check=True)
     out = {}
-    for sect in ('.load', '.list'):
+    for sect in ('.load', '.finish', '.list'):
         blob = WORK/f'{sect[1:]}.bin'
         subprocess.run([tool('objcopy'), '-O', 'binary', '-j', sect, str(elf), str(blob)], check=True)
         out[sect] = blob.read_bytes()
     sections = subprocess.run([tool('objdump'), '-h', str(elf)], check=True, capture_output=True, text=True).stdout
-    for kind in ('.text ', '.data ', '.bss ', '.rodata '):
-        if f' {kind}' in sections:
-            raise ValueError(f'unplaced section {kind.strip()} in added_stages.c')
-    if len(out['.load']) > LOAD_END - LOAD or len(out['.list']) > LIST_END - LIST:
-        raise ValueError(f"loader {len(out['.load'])} B, list {len(out['.list'])} B: too large")
+    for kind in ('.text', '.data', '.bss', '.rodata'):
+        if any(line.split()[1].startswith(kind) and line.split()[1] not in ('.load', '.finish', '.list')
+               for line in sections.splitlines() if len(line.split()) > 1 and line.split()[0].isdigit()):
+            raise ValueError(f'unplaced section {kind} in added_stages.c')
+    if len(out['.load']) > LOAD_END - LOAD or len(out['.list']) > LIST_END - LIST \
+            or len(out['.finish']) > FINISH_END - FINISH:
+        raise ValueError(f"loader {len(out['.load'])} B, finish {len(out['.finish'])} B, "
+                         f"list {len(out['.list'])} B: too large")
     return out
 
 
@@ -129,6 +186,7 @@ def install(exe):
     exe[off(LOAD):off(LOAD) + len(code['.load'])] = code['.load']
     values = pinky_values()
     exe[off(VALUES):off(VALUES) + len(values)] = values
+    exe[off(FINISH):off(FINISH) + len(code['.finish'])] = code['.finish']
     exe[off(LIST):off(LIST_END)] = code['.list'] + bytes(LIST_END - LIST - len(code['.list']))
     values = gaso_values()
     exe[off(GASO_VALUES):off(GASO_VALUES) + len(values)] = values
@@ -136,5 +194,5 @@ def install(exe):
 
 
 if __name__ == '__main__':
-    out = compile_loader(STUDIO)
+    out = compile_loader(STUDIO, call=int(sys.argv[1], 0) if len(sys.argv) > 1 else None)
     print({k: len(v) for k, v in out.items()}, 'loader room', LOAD_END - LOAD, 'list room', LIST_END - LIST)

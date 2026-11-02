@@ -257,15 +257,12 @@ class GasoStageTests(unittest.TestCase):
         self.assertNotEqual(poses[0], poses[1], 'the fly-in must advance along his path')
         self.assertTrue(all(abs(v) < 30000 for p in poses for v in p), poses)
 
-    def test_director_exit_delay_slots_stay_nop(self):
-        from frida_camera import START
+    def test_director_exit_reaches_bag1s_event_handlers(self):
+        # BAG1's win, lose and Fever handlers start at 80018CB4, in place (user requests 2026-11-02).
+        from frida_camera import START, EVENTS_START
         base = int(self.report['camera_base'], 16)
-        jump, slot = struct.unpack('<II', self.at(base+0x80018CB4-START, 8))
-        self.assertEqual(jump >> 26, 2)
-        self.assertEqual(slot, 0)
-        self.assertGreaterEqual(int(self.report['camera_c']['base'], 16), base+0x80018CB4-START+8)
+        self.assertEqual(self.w(base + EVENTS_START - START) >> 26, 15, 'the handlers start with BAG1 lui v0')
 
-    # --- host tables and layout -------------------------------------------------------------
     def test_slot_addresses_equal_hamms_table(self):
         src = (ROOT/'tools/hamm_stage.py').read_text()
         hamm = re.findall(r'(0x8[0-9A-Fa-f]{7}):', src[src.index('slots={'):src.index('report.update')])

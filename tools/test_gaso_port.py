@@ -116,16 +116,20 @@ class GasoPortTests(unittest.TestCase):
         mine = [e for e in entries if e[0] == 0x90]
         self.assertEqual(len(mine), 1)
         self.assertEqual(tuple(mine[0][:4]), (0x90, GASO, N.GASO_ROWS['stage'], 25))
-        self.assertEqual(struct.unpack_from('<II', mine[0], 4), (A.GASO_VALUES, 4))
-        self.assertEqual(entries[-1], bytes(12))
+        # 2026-11-02 list format: values, u8 stride, pad, u16 call (the low half of his own per-frame
+        # jal, stored after the values); a count of A entries, no terminator
+        values, stride, _, call = struct.unpack_from('<IBBH', mine[0], 4)
+        self.assertEqual((values, stride), (A.GASO_VALUES, 4))
+        self.assertEqual(call, struct.unpack_from('<I', A.gaso_values(), 4 * A.CALL_SLOT)[0] & 0xFFFF)
+        self.assertEqual(len(entries), 4)
         values = A.gaso_values()
         self.assertEqual(self.exe[at(A.GASO_VALUES):at(A.GASO_VALUES) + len(values)], values)
 
     def test_route_song_and_remap(self):
         self.assertEqual(struct.unpack_from('<H', self.exe, at(0x80048CB0 + 25 * 2))[0], 153)
         self.assertGreater(153 * 60, 612 + 8204)
-        for a in (0x800187B4, 0x800187D0):
-            self.assertEqual(word(self.exe, a), 0x2C210004, hex(a))
+        for a in (0x800187B4, 0x800187D0):         # routes 19..23 (Heat (BAG1) 23 since 2026-11-02)
+            self.assertEqual(word(self.exe, a), 0x2C210005, hex(a))
 
     def test_campaign_record(self):
         import campaign_icons as C
@@ -148,7 +152,11 @@ class GasoPortTests(unittest.TestCase):
         import select_variants as V
         self.assertEqual(row[S.LABEL_OFFSET + len(label):V.PACKAGE_OFFSET],
                          bytes(V.PACKAGE_OFFSET - S.LABEL_OFFSET - len(label)))
-        self.assertEqual(row[V.PACKAGE_OFFSET:], (V.WORK / 'package.bin').read_bytes())
+        package = (V.WORK / 'package.bin').read_bytes()
+        self.assertEqual(row[V.PACKAGE_OFFSET:V.PACKAGE_OFFSET + len(package)], package)
+        # then Heat (BAG1)'s stage preview at HEAT1_PREVIEW (test_heat1_port checks its bytes)
+        rest = row[V.PACKAGE_OFFSET + len(package):V.HEAT1_PREVIEW - V.ROW_BASE]
+        self.assertEqual(rest, bytes(len(rest)))
         self.assertEqual(struct.unpack_from('<I', row, V.PACKAGE_OFFSET)[0], V.MAGIC)
         self.assertLessEqual(V.ROW_BASE + len(row), V.ROW_LIMIT)
         for gap, first, rows in S.OLD_PARTS:            # the first import's misplaced copy is gone

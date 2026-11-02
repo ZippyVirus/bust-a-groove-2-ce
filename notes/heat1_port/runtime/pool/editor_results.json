@@ -1,0 +1,94 @@
+{
+ "mode": "editor",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\heat1\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "editor open, package present",
+   "ok": true
+  },
+  {
+   "name": "Heat: entry 1 is his BAG2 self",
+   "ok": true,
+   "st": {
+    "family": 0,
+    "variant": 0,
+    "magic": "0x53560000"
+   }
+  },
+  {
+   "name": "X on the BAG2 entry toggles only object 0",
+   "ok": true,
+   "pool": "0x7f7be"
+  },
+  {
+   "name": "toggled back",
+   "ok": true
+  },
+  {
+   "name": "R1 restarts the panel transition",
+   "ok": true,
+   "timer": 4
+  },
+  {
+   "name": "R1 goes to the 1st Groove entry, skipping the alt costume",
+   "ok": true,
+   "st": {
+    "family": 0,
+    "variant": 2,
+    "magic": "0x53560000"
+   }
+  },
+  {
+   "name": "X on the 1st Groove entry toggles only bit 24",
+   "ok": true,
+   "pool": "0x107f7bf"
+  },
+  {
+   "name": "R1 wraps to the BAG2 entry",
+   "ok": true,
+   "st": {
+    "family": 0,
+    "variant": 0,
+    "magic": "0x53560000"
+   }
+  },
+  {
+   "name": "L1 wraps back to the 1st Groove entry",
+   "ok": true,
+   "st": {
+    "family": 0,
+    "variant": 2,
+    "magic": "0x53560000"
+   }
+  },
+  {
+   "name": "Frida has one entry: L1/R1 do nothing",
+   "ok": true,
+   "st": {
+    "family": 18,
+    "variant": 0,
+    "magic": "0x53560000"
+   }
+  },
+  {
+   "name": "Kelly has one entry",
+   "ok": true,
+   "st": {
+    "family": 4,
+    "variant": 0,
+    "magic": "0x53560000"
+   }
+  },
+  {
+   "name": "entry removed again",
+   "ok": true,
+   "pool": "0x7f7bf",
+   "start": "0x7f7bf"
+  },
+  {
+   "name": "Triangle leaves the editor",
+   "ok": true,
+   "state": 33
+  }
+ ]
+}

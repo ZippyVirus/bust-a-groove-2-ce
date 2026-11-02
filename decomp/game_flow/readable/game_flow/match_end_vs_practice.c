@@ -216,6 +216,8 @@ void MatchEnd_WaitIdleAndBranch(void)
 /* Checked: raw/linked 8009901C; instructions 8009901C-8009918C.            */
 /* Match step 6. Loads the Fever dance entry, starts XA track 28, waits     */
 /* for the stream to move, then loads chart 12.                             */
+/* CE 2026-11-02: retail bytes; a stub on Xa_Play (tools/bag1_fever.py)     */
+/* turns this into BAG1's Fever Time on a ported stage.                     */
 void FeverTime_Begin(void)
 {
     switch (g_FlowSubStep) {

@@ -100,16 +100,17 @@ class PortedPresentation(unittest.TestCase):
 
     def test_stage_ring_places_ports_before_random(self):
         select=self.game[5][12:];base=0x8008F6C0
-        # 17 slots since Gas-O (tools/gaso_studio.py): Frida 12, Hamm 13, Pinky 14, Gas-O 15,
-        # RANDOM 16. The inverse table moved to 80096118 (17 entries) and both readers follow it.
-        self.assertEqual(list(select[0x800960F8-base:0x80096109-base]),
-                         [0,2,5,1,10,7,3,8,4,9,11,6,13,14,15,16,0])
-        inverse=list(select[0x80096118-base:0x80096129-base])
-        self.assertEqual(inverse[12:17],[16,12,13,14,15])
+        # 18 slots since Heat (BAG1) (tools/heat1_studio.py, 2026-11-02): his BAG1 stage 17 right after
+        # BAG2 Heat's stage 0 (user order), Frida 13, Hamm 14, Pinky 15, Gas-O 16 at slots 13..16, RANDOM 17.
+        # The inverse table at 80096118 (18 entries) follows the ring; both readers use it.
+        self.assertEqual(list(select[0x800960F8-base:0x8009610A-base]),
+                         [0,17,2,5,1,10,7,3,8,4,9,11,6,13,14,15,16,0])
+        inverse=list(select[0x80096118-base:0x8009612A-base])
+        self.assertEqual(inverse,[0,4,2,7,9,3,12,6,8,10,5,11,17,13,14,15,16,1])
         for address in (0x8008FF0C,0x8009002C):
             self.assertEqual(struct.unpack_from('<H',select,address-base)[0],0x6118,hex(address))
         for address in (0x8008FF48,0x80090060,0x800915EC,0x80091690,0x800917C0,0x80093AE0):
-            self.assertEqual(struct.unpack_from('<H',select,address-base)[0],16,hex(address))
+            self.assertEqual(struct.unpack_from('<H',select,address-base)[0],17,hex(address))
         # The label lookup still uses stage-name id12 for the RANDOM text.
         self.assertEqual(struct.unpack_from('<H',select,0x80093B0C-base)[0],12)
         hooks=self.game[43]

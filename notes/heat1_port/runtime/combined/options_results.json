@@ -1,0 +1,11 @@
+{
+ "mode": "options",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\heat1\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "confirming the shown value keeps the widescreen bit",
+   "ok": true,
+   "flag": "0x83"
+  }
+ ]
+}

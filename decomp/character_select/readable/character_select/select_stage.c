@@ -7,6 +7,7 @@
  * MANUALLY MAINTAINED readable representation (see select_flow.c header).
  */
 #include "../bag2_select_externals.h"
+#include "../select_variants/select_variants.h"
 
 extern s8 StageRing_StageIds[17];      /* 800960F8: 12 native, Frida, Hamm, Pinky, Gas-O, RANDOM */
 extern TimSprite StagePreviewSprites[13];   /* 800964F0 */
@@ -150,28 +151,14 @@ int StageCursor_Input(SelectCursor *st)
 int StagePreview_Upload(SelectCursor *st)
 {
     TimSprite *dst = &StagePreviewSprites[0];        /* its rects are the VRAM slot */
-    /* Pinky's stage (15): her TIM (row 156) is loaded to 800C4800 by Pinky_SelectSetup
-     * (decomp/pinky/select/pinky_select.c); same layout and VRAM slot as Hamm's below. */
-    if (st->stage_id == 15) {
-        LoadImage((s16 *)0x80096518, (void *)0x800C4A20);
-        LoadImage2((s16 *)0x80096510, (void *)0x800C4814);
-        return 1;
-    }
-    /* Gas-O's stage (16): his TIM (row 212) is loaded to 800C7800 by Gaso_SelectSetup
-     * (decomp/gaso/select/gaso_select.c), same layout. */
-    if (st->stage_id == 16) {
-        LoadImage((s16 *)0x80096518, (void *)0x800C7A20);
-        LoadImage2((s16 *)0x80096510, (void *)0x800C7814);
-        return 1;
-    }
-    if (st->stage_id == 14) {
-        LoadImage((s16 *)0x80096518, (void *)0x800B7220);
-        LoadImage2((s16 *)0x80096510, (void *)0x800B7014);
-        return 1;
-    }
-    if (st->stage_id == 13) {
-        LoadImage(dst->pixel_rect, (void *)0x800A9220);   /* picker TIM pixels */
-        LoadImage2(dst->clut_rect, (void *)0x800A9014);   /* picker TIM CLUT   */
+    /* Added stages (13 Frida, 14 Hamm, 15 Pinky, 16 Gas-O, 17 Heat (BAG1)): their preview TIMs are
+     * loaded by the select setup chain (rows 43 and 212) at the addresses the select variant
+     * package's stage table lists (tools/select_variants.json "preview", 2026-11-02; replaces one
+     * hard-coded branch per stage). Same 186x60 8bpp layout: CLUT at +0x14, pixels at +0x220. */
+    u32 tim = VARIANT_PACKAGE->magic == VARIANT_MAGIC ? VARIANT_PACKAGE->stage_previews[(u8)st->stage_id & 31] : 0;
+    if (tim) {
+        LoadImage(dst->pixel_rect, (void *)(tim + 0x220));
+        LoadImage2(dst->clut_rect, (void *)(tim + 0x14));
         return 1;
     }
     /* The old retail path began at 800921C0 with an existing stack frame.
@@ -251,11 +238,16 @@ int StagePanel_DrawName(int stage_id)
                   (s16)(StagePreviewSprites[0].h + 81), 3, 0, 1, name);
 
     pulse = ((s16)g_SinTable[(g_SelectFrameCounter & 0x7F) * 0x20] >> 7) - 0x80;
+    /* The 12 is register s8, which the compiler shares with the RANDOM slot constant above.
+     * CE 2026-11-02 (tools/stage_arrows.py): when the stage ring grew (RANDOM 12 -> 17) the
+     * arrows were drawn at that size and showed neighbouring sheet art; s8 is reloaded with 12
+     * before these calls. The mirrored right arrow samples u+w .. u+1 (it lost its own tip column
+     * and showed the next image's first column, also in retail), so it is passed u - 1. */
     PolyFT4_DrawScaledCentered_Exe(pulse, pulse, 0x80, (s16)(g_PanelSlot[2].x + 1),
                           (s16)(StagePreviewSprites[0].h + 86), arrow->u, arrow->v, arrow->clut,
                           12, 12, arrow->tpage, 0x1000, 1, OT_SLOT(0x28));     /* left arrow */
     PolyFT4_DrawScaledCentered(pulse, pulse, 0x80, (s16)(g_PanelSlot[2].x + 185),
-                               (s16)(StagePreviewSprites[0].h + 86), arrow->u, arrow->v, arrow->clut,
+                               (s16)(StagePreviewSprites[0].h + 86), arrow->u - 1, arrow->v, arrow->clut,
                                12, 12, arrow->tpage, 0x1000, 1, OT_SLOT(0x28)); /* right arrow (helper mirrors it) */
     return 1;
 }

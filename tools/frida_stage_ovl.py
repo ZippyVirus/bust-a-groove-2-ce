@@ -308,7 +308,7 @@ def build():
     sprite = port_sprite(lab['sprite'], report)
     block += sprite
     import frida_camera
-    camera, camera_frame, camera_report = frida_camera.build(ST2_BASE + len(block))
+    camera, camera_frame, camera_report = frida_camera.build(ST2_BASE + len(block), frozen=True)
     block += camera
     report['camera'] = camera_report
     assert ST2_BASE + len(block) <= ST1_BASE, 'hook block overlaps her body'

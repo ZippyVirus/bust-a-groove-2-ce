@@ -94,7 +94,7 @@ def build():
         # Patched below only after validating the branch window in Ghidra.
         pass
     import frida_camera
-    cb,timing=chart();camera,frame,creport=frida_camera.build(camera_base,timing)
+    cb,timing=chart();camera,frame,creport=frida_camera.build(camera_base,timing,frozen=True)
     prefix=bytearray(OLD-BASE)
     _,tl=ov.heat_chart_timeline();prefix[:28]=cb;prefix[28:56]=tl
     a=ExtAssembler(BASE+0x100)

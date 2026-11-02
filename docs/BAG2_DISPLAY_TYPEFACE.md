@@ -214,20 +214,29 @@ The mandatory port gate now checks that alongside the exact full CLUT and 20px
 visible TWEAKS height. See notes/options_vs_debug_20261025/HANDOFF.md for the
 candidate, actual controller/campaign tests and remaining coverage limits.
 
-## First Groove label (2026-11-01)
+## First Groove label (2026-11-01; text "1st Groove" since 2026-11-02)
 
 The Studio preset **First Groove label · 132 × 16** renders the shared label drawn
-beneath the character-select name of every BAG1 (Bust A Groove) variant. It is one
-separate texture: it is never baked into a character's name texture, and the game
-never shows "SECOND GROOVE".
+beneath the character-select name of a BAG1 (Bust A Groove) version of a character BAG2
+also has (Heat 03/04) and, since 2026-11-02, over the stage-select preview of a BAG1 stage
+whose character also has a BAG2 stage (Heat's BAG1 stage). BAG1-only characters (Frida,
+Hamm, Pinky, Gas-O, Burger Dog) and their stages show no label (user rule 2026-11-02). It is
+one separate texture: it is never baked into a character's name texture or a stage picture,
+and the game never shows "SECOND GROOVE". Whether it is drawn comes only from metadata in
+`tools/select_variants.json` (variant `game` within a family that has a `bag2` variant;
+stage `game` plus `counterpart`).
 
-- Text `FIRST GROOVE`, 132 × 16 pixels, 4 bpp, **no CLUT**: the game draws it with the
+- Text `1st Groove` (mixed case, as the BAG2 select names are; Tengoku Mix has the
+  lowercase glyphs), 132 × 16 pixels, 4 bpp, **no CLUT**: the game draws it with the
   name's own resident character-select palette, including the command-mode colour row,
   so it always matches the name above it. Keep proportions (not stretch).
 - Upload position: VRAM words (960,376), texture page 31 at u 0, v 120. These rows below
   Gas-O's name were empty at the select screen (runtime VRAM read 2026-11-01).
-- Visible lettering is 127 × 16 with 2 px margins; the label fits the 24 free lines under
-  a one-line or two-line name without reaching the centre grid.
+- Visible lettering is 86 × 16 (columns 23..108, centred). Under a name it sits right
+  below the lettering (7 lines above the name box's bottom, user requests 2026-11-02),
+  scaled with the name's animation. On a stage
+  preview it sits in the lower right corner, ink 5 px from the right and 3 px from the
+  bottom edge (the user's reference picture), with the retail name palette.
 
 To regenerate or restyle it:
 
@@ -241,7 +250,11 @@ To regenerate or restyle it:
    variant package (archive row 212); a non-matching export stops the build.
 
 The committed export was produced by the Studio's own encoder (`BAG2Studio.encodeTim()`
-and `metadata()` with the preset selected), not by a separate rasterizer.
+and `metadata()` with the preset selected), not by a separate rasterizer. The 2026-11-02
+re-export ("1st Groove") was taken the same way from the running Studio page, after the
+page reproduced the previous FIRST GROOVE TIM byte for byte. The Python mirror
+(`lettering_font.native_pixels`) differs from the browser by antialiasing on about 330
+edge pixels at this size, so it must not be used to regenerate the label.
 
 `python tools/bag2font.py studio` rebuilds only the Studio page from
 `tools/font_assets/text_studio.html`, reusing the font data already embedded in the

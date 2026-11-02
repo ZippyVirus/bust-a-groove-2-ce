@@ -13,6 +13,7 @@
  *
  * Linked into CE Options Menus 800A7500..800A77FF. Wraps the update/dispatch chain
  * (previous: DEBUG CPU LEVEL, then Controller Remap, then the CE submenus). */
+#include "options_style.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
@@ -24,7 +25,7 @@ typedef unsigned int u32;
 #define TRANSITION W(0x80191BE4)            /* native panel flash active */
 #define PAD1_NEW H(0x8005FD62)
 #define PAD2_NEW H(0x8005FD6A)
-enum { TWEAKS_PAGE = 1, WIDESCREEN_ROW = 3, ROW_Y = 62 + WIDESCREEN_ROW * 28, VALUE_X = 312 };
+enum { TWEAKS_PAGE = 1, WIDESCREEN_ROW = 3, ROW_Y = 62 + WIDESCREEN_ROW * 28, VALUE_X = OPTIONS_VALUE_X };
 enum { PAD_OK = 0x0840 /* Cross | Start */ };
 enum { SAVE_FLAGS = 0x91, WIDESCREEN_BIT = 0x80 };
 
@@ -37,7 +38,7 @@ const char CE_WidescreenLabel[] = "WIDESCREEN";
 static const char *const value[2] = { "OFF", "ON" };
 
 /* The popup frame finished growing (CE_MenuPopupHook: 42 x 10). */
-static int popup_ready(void) { return W(0x80191AC4) == 42 && W(0x80191AC8) == 10; }
+static int popup_ready(void) { return W(0x80191AC4) == OPTIONS_POPUP_W && W(0x80191AC8) == OPTIONS_POPUP_H; }
 static int widescreen(void) { return !!(save[SAVE_FLAGS] & WIDESCREEN_BIT); }
 
 void CE_WidescreenUpdate(void)
@@ -69,11 +70,11 @@ void CE_WidescreenDispatch(void (*native)(void))
     if (STATE[1] && ROW == WIDESCREEN_ROW) {
         /* Choices inside the popup, as the packed controller draws Soundtrack's. */
         if (popup_ready()) {
-            Text(128,128,128,VALUE_X,ROW_Y + 3,STATE[3] ? 5 : 6,0,1,value[0]);
-            Text(128,128,128,VALUE_X,ROW_Y + 15,STATE[3] ? 6 : 5,0,1,value[1]);
+            /* Native Vibration order: ON above OFF. STATE[3] remains the bit value. */
+            Text(128,128,128,VALUE_X,ROW_Y + OPTIONS_CHOICE_TOP,STATE[3] ? 6 : 5,0,1,value[OPTIONS_VALUE_ON]);
+            Text(128,128,128,VALUE_X,ROW_Y + OPTIONS_CHOICE_BOTTOM,STATE[3] ? 5 : 6,0,1,value[OPTIONS_VALUE_OFF]);
         }
         return;
     }
-    /* Same value column, font and highlight as the other Tweaks ON/OFF rows. */
-    Text(128,128,128,VALUE_X,ROW_Y,ROW == WIDESCREEN_ROW ? 6 : 5,0,1,value[widescreen()]);
+    /* Preserve Claude's Vibration-style row: the value appears only in the popup. */
 }

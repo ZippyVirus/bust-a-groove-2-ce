@@ -94,7 +94,7 @@ class PortedStageGuards(unittest.TestCase):
 
     def test_campaign_map_has_pinky_record_and_relinked_blink(self):
         import campaign_icons as I
-        for rival, want in ((22, I.GASO_INDEX), (21, I.PINKY_INDEX), (20, 19), (19, 13), (3, 3), (15, 12), (23, 12)):
+        for rival, want in ((22, I.GASO_INDEX), (21, I.PINKY_INDEX), (20, 19), (19, 13), (3, 3), (15, 12), (23, 0), (24, 12)):
             c = self.machine()
             # harness: ra = 80100200; a0 = rival; a1 = visible; call; then store v0 at 80100400
             for i, w in enumerate([0x3C1F8010, 0x37FF0200, 0x24040000 | rival,
@@ -157,10 +157,14 @@ class PortedStageGuards(unittest.TestCase):
         hamm = frida_camera.build(P.HAMM_CAMERA_BASE, timing)[2]
         rep = pinky_stage.build()[2]
         gas = gaso_stage.build()[2]
+        import heat1_stage
+        heat = heat1_stage.build()[2]
         return ((49, P.HAMM_CAMERA_C, int(hamm['extras'], 16)),
                 (150, int(rep['camera_c']['FridaCamera_Update'], 16), int(rep['camera']['extras'], 16)),
                 (native_tables.GASO_ROWS['stage'], int(gas['camera_c']['FridaCamera_Update'], 16),
-                 int(gas['camera']['extras'], 16)))
+                 int(gas['camera']['extras'], 16)),
+                (native_tables.HEAT1_ROWS['stage'], int(heat['camera_c']['FridaCamera_Update'], 16),
+                 int(heat['camera']['extras'], 16)))
 
     def test_intro_ends_on_the_bag1_home_shot(self):
         # BAG1 80019774: path 0 over 300 ticks, 30-tick blend to eye (0,752,4000) -> (0,752,0), held.
@@ -206,21 +210,28 @@ class PortedStageGuards(unittest.TestCase):
                 self.assertNotEqual(c.get(extras + 0x90, 2), 0, f'row {row} owner {owner}: director bypassed')
 
     def test_director_exit_delay_slots_stay_nop(self):
-        # frida_camera.py exits the director's removed BAG1 handlers with `j 800196B0` at
-        # 80018CB4 and 800189C4 (relocated). Code placed in a delay slot runs on every solo exit
-        # and hides the next instruction from the relink (Hamm, 2026-10-29).
+        # BAG1's event handlers start at 80018CB4 (user requests 2026-11-02: every ported stage uses
+        # them). Where the block's range holds other code (Hamm's camera C) a `j` to their new home
+        # stands there, and code placed in its delay slot would run on every solo exit and hide the
+        # next instruction from the relink (Hamm, 2026-10-29). Elsewhere they start in place.
         import bag1_stage_presentation as P, pinky_stage, gaso_stage, native_tables
         from frida_camera import START
         rep = pinky_stage.build()[2]
         gas = gaso_stage.build()[2]
+        import heat1_stage
+        heat = heat1_stage.build()[2]
         for row, base in ((41, 0x801DB6D8), (49, P.HAMM_CAMERA_BASE), (150, int(rep['camera_base'], 16)),
-                          (native_tables.GASO_ROWS['stage'], int(gas['camera_base'], 16))):
+                          (native_tables.GASO_ROWS['stage'], int(gas['camera_base'], 16)),
+                          (native_tables.HEAT1_ROWS['stage'], int(heat['camera_base'], 16))):
             body = kids(self.game[row])[0][12:]
             for old in (0x80018CB4,):          # 800189C4's slot keeps original BAG1 code
                 at = base + old - START - 0x801DB1B8
                 jump, slot = struct.unpack_from('<II', body, at)
-                self.assertEqual(jump >> 26, 2, (row, hex(old)))
-                self.assertEqual(slot, 0, f'row {row}: delay slot after {base + old - START:08X} is not a nop')
+                if row == 49:
+                    self.assertEqual(jump >> 26, 2, (row, hex(old)))
+                    self.assertEqual(slot, 0, f'row {row}: delay slot after {base + old - START:08X} is not a nop')
+                else:
+                    self.assertEqual(jump >> 26, 15, (row, 'the handlers start with BAG1 lui v0'))
 
     def test_relinked_intro_matches_the_studio_code(self):
         # The intro on the RELINKED code that ships (globals at their linked homes) must give the
@@ -261,6 +272,7 @@ class PortedStageGuards(unittest.TestCase):
         self.assertEqual(final_exe[0x800 + 0x8002A7DC - 0x80010000:][:8], bytes.fromhex('d0ffbd272800b0af'),
                          'every dancer must run the native clip-change rebase')
         actor = 0x80100000
+        native_origin = [-784]
         def clamp(ident, costume, x, base=132):
             c = cpu.CPU()
             c.blob(0x80010000, final_exe[0x800:])
@@ -269,7 +281,7 @@ class PortedStageGuards(unittest.TestCase):
             c.put(actor + 0x1514, base); c.put(actor + 0x1524, -784); c.put(actor + 0x152C, 0)
             c.put(actor + 0x810, x); c.put(actor + 0x818, 0)
             c.put(actor + 0x14B8, 100); c.put(actor + 0x14C0, 0)
-            c.put(0x80100500, -784); c.put(0x80100508, 0)          # native origin (ctrl+0x28)
+            c.put(0x80100500, native_origin[0]); c.put(0x80100508, 0)   # native origin (ctrl+0x28)
             a = ExtAssembler(0x80100300)
             a.add(f"""li a0, 0x80100500
  li a1, {actor + 0x810}
@@ -284,6 +296,12 @@ class PortedStageGuards(unittest.TestCase):
             return cpu.signed(c.get(actor + 0x14B8))
         for ident, costume in ((0, 4), (0, 2), (21, 0)):
             self.assertEqual(clamp(ident, costume, -784 + 1200), 100 - (1200 >> 5), (ident, costume))
+        # A BAG2 dancer on a BAG1-framed stage: spawn -784, clamp origin still -520 (2026-11-02).
+        native_origin[0] = -520
+        self.assertEqual(clamp(2, 0, -784 + 1200), 100 - (1200 >> 5), 'framed stage: BAG1 limit for natives')
+        self.assertFalse(self.last_mark, 'framed stage: not the hard clamp')
+        native_origin[0] = -784
+        for ident, costume in ((0, 4), (0, 2), (21, 0)):
             self.assertEqual(clamp(ident, costume, -784 + 400), 100, 'inside radius 480: untouched')
             self.assertEqual(clamp(ident, costume, -784 + 400, base=85), 100 - (400 >> 5),
                              'radius scales with base scale (309 at 85)')

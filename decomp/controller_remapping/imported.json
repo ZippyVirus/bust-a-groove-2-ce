@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "sources": {
-    "tools/options_menus/remapping.c": "e2735003db416446291535a58208bf871d3bfa4aeb38597a3dbe84f74f910e79",
+    "tools/options_menus/remapping.c": "f9e6a969c95fdcb43f44faa135bc4eef288951db2981f8ebc09fc7e2de15315c",
     "tools/options_menus/remap_input.c": "d7cfcc4af117fb5bc8eb802c873047f6b2de20d693e8d05cadf91e07d37622eb",
     "decomp/controller_remapping/assets/remap_art.c": "bdaa789facd5dd1564792072219f4cbcb99bc0ea85428cf375878c1b57dd9c6f",
-    "tools/options_menus/rivals_menu.c": "8aa0fbd4203b9942357e4bf4c05e4cd15fbadd8d85028391a2843adbd29426a9"
+    "tools/options_menus/rivals_menu.c": "68a5155b67a541889014f68b3ffad1a4a24804263ccf1c377566e67ef387ca90"
   },
-  "allocation_sha256": "2a16569bc8faae34caa0f59d9ce3d5e8474ed2783413b715bc7252789e3057a1",
+  "allocation_sha256": "12e0597379aa125217d3b2f4db2a5be086505ae1d59daefb6117d6691f19e17d",
   "heading_sha256": "7147ebe223b8a9d8e2422b07f0fdac6b55c91fa36038246bc9613721640e89bd",
   "icons_sha256": "6d9586b3b963e982dd7605e2cffcd5b62b48a79422650d53913351c94ab0c4df",
-  "rivals_sha256": "d9493f78d74086c63966f0f9719eb9163f08656c0c8f45728390a7dd9567cab7",
+  "rivals_sha256": "9c787820e31100d9629be95132dd9856b94f9080a62cf099a821fc9d5b1f2914",
   "symbols": {
     "menu": {
       ".code": 2148147200,
@@ -21,22 +21,22 @@
       "dot": 2148147460,
       "text": 2148147608,
       "shown": 2148147680,
-      "player": 2148151968,
-      "draft": 2148151952,
+      "player": 2148151988,
+      "draft": 2148151972,
       "value": 2148147804,
-      "names": 2148151884,
-      "pending": 2148151984,
-      "saving": 2148151964,
-      "clut.2": 2148151860,
-      "pixels.1": 2148151852,
-      "status": 2148151960,
-      "ready": 2148151972,
-      "opened": 2148151980,
-      "header_reload": 2148151956,
-      "offsets.0": 2148151844,
-      "choice": 2148151976,
-      "shoulders": 2148151868,
-      "CE_RemapLabel": 2148151932,
+      "names": 2148151904,
+      "pending": 2148152004,
+      "saving": 2148151984,
+      "clut.2": 2148151880,
+      "pixels.1": 2148151872,
+      "status": 2148151980,
+      "ready": 2148151992,
+      "opened": 2148152000,
+      "header_reload": 2148151976,
+      "offsets.0": 2148151864,
+      "choice": 2148151996,
+      "shoulders": 2148151888,
+      "CE_RemapLabel": 2148151952,
       "CE_RemapPopup": 2148150148,
       "CE_RemapUpdate": 2148148024,
       "CE_RemapDispatch": 2148150344
@@ -78,10 +78,10 @@
     "rivals": {
       ".code": 2148141568,
       "rivals_menu.c": 0,
-      "CE_RivalsCursor": 2148141804,
+      "CE_RivalsCursor": 2148142100,
       "CE_RivalsFrame": 2148141568,
       "CE_RivalsText": 2148141640,
-      "CE_RepeatRivalsLabel": 2148141896
+      "CE_RepeatRivalsLabel": 2148142192
     }
   }
 }

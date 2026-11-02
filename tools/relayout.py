@@ -718,6 +718,8 @@ def apply(src, dst):
     controller_remapping.install(exe, bodies_by_name)
     import added_stages
     added_stages.install(exe)
+    import bag1_fever
+    bag1_fever.install(exe)
     import bag1_soft_clamp
     bag1_soft_clamp.install(exe)            # after added_stages retargets the old loader's caller
     import widescreen

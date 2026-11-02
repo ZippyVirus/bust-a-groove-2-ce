@@ -9,10 +9,12 @@ from hamm_studio import Plan
 from ce_c_functions import toolchain
 P=Plan()
 # CE_TEST_BUILD selects a `ce_build.py build --out` folder instead of the candidate.
-BUILD_DIR=ROOT/os.environ.get('CE_TEST_BUILD','BAG2_build/candidate')
-BUILD=json.loads((BUILD_DIR/'BUILD.json').read_text())
+import ce_paths
+BUILD_DIR=ROOT/os.environ['CE_TEST_BUILD'] if os.environ.get('CE_TEST_BUILD') else ce_paths.CANDIDATE
+GATE=os.environ.get('BAG2CE_PORT_GATE')=='1'   # inside ce_build: the receipt comes after the gate
+BUILD=None if GATE else json.loads((BUILD_DIR/'BUILD.json').read_text())
 ELF=ROOT/'BAG2_build/generated/c_source/functions/select_functions.elf'
-assert hashlib.sha256(ELF.read_bytes()).hexdigest()==BUILD['c_source']['functions']['toolchain']['elf_sha256'], 'Build the current C before testing its final addresses'
+if not GATE: assert hashlib.sha256(ELF.read_bytes()).hexdigest()==BUILD['c_source']['functions']['toolchain']['elf_sha256'], 'Build the current C before testing its final addresses'
 import ce_ghidra as G,relayout,native_tables
 EXE=(BUILD_DIR/'files/SLUS_011.59').read_bytes()
 FILES={name:(BUILD_DIR/'files'/name).read_bytes() for name in ('SLUS_011.59','BUST2.BIN')}
@@ -35,6 +37,8 @@ PAIRS=[(5,12),(2,13),(10,14),(7,15),(4,16),(8,17)]
 MASK=sum(1<<i for i in range(23))     # every select object but reserved 23 (21 = Gas-O, 2026-10-29)
 HIDDEN=1<<6|1<<11                      # Pander, Robo-Z: never pool members (user request 2026-10-29)
 POOLABLE=MASK&~HIDDEN
+PORT=1<<24                             # the 1st Groove entry (Heat (BAG1), route value 23)
+PATHS=[[n for n in range(17) if p>>n&1] for p in (0x000FF,0x01C1F,0x01F07,0x1E307)]
 class Pool(unittest.TestCase):
  def setUp(self):
   self.u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32|UC_MODE_LITTLE_ENDIAN);self.u.mem_map(0,0x200000)
@@ -112,6 +116,30 @@ class Pool(unittest.TestCase):
     self.assertEqual(self.call('pool_without_clones',MASK,row,0),MASK)
     self.write(SAVE+0x47,b'\x30')
     self.assertEqual(self.call('pool_without_clones',MASK,row,1),MASK)
+ def test_first_groove_entry_is_its_own_pool_member_and_saved(self):
+  # User rule 2026-11-02: BAG1 Heat is pool bit 24 beside BAG2 Heat, in or out independently.
+  for pool in (1,PORT,1|PORT,MASK&~HIDDEN|PORT,MASK&~HIDDEN&~1|PORT):
+   self.store(pool)
+   self.assertEqual(self.call('pool_load'),pool)
+ def test_first_groove_is_bound_by_repeat_rivals(self):
+  row=0x801ef000
+  for previous,excluded in ((0,PORT),(23,1)):
+   self.write(row,bytes([previous])+bytes(16))
+   self.write(SAVE+0x47,b'\x10')
+   self.assertEqual(self.call('pool_without_clones',1|PORT|2,row,1),(1|PORT|2)&~excluded)
+   self.write(SAVE+0x47,b'\x30')
+   self.assertEqual(self.call('pool_without_clones',1|PORT|2,row,1),1|PORT|2)
+ def test_first_groove_never_shares_a_path_with_its_bag2_self(self):
+  for row in self.route_rows(1|PORT,0):
+   for nodes in PATHS:
+    picks={row[n] for n in nodes if n not in (7,12,15,16)}
+    self.assertFalse(0 in picks and 23 in picks,row.hex())
+  picks=set().union(*map(set,self.route_rows(1|PORT,0x20)))
+  self.assertLessEqual({0,23},picks,'Repeat Rivals on: both may appear')
+ def test_first_groove_entry_alone_routes_to_his_id(self):
+  self.assertEqual(set(self.route(PORT,0)),{23})
+ def route_rows(self,pool,repeat):
+  return self.lcg_routes(pool,repeat,60)
  def test_hidden_bosses_never_load_from_a_saved_pool(self):
   self.store(MASK)                       # a pool saved before the bosses were hidden
   self.assertEqual(self.call('pool_load')&HIDDEN,0)

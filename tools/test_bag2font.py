@@ -191,7 +191,7 @@ for(const [name,w,h,p] of [['select-single',176,34,'select'],['select-double',17
  assert.equal($('width').value,w);assert.equal($('height').value,h);assert.equal($('palette').value,p);
  assert.equal($('noClut').checked,p==='select');
 }
-assert.equal($('text').value,'FIRST GROOVE');assert.equal($('x').value,960);assert.equal($('y').value,376);
+assert.equal($('text').value,'1st Groove');assert.equal($('x').value,960);assert.equal($('y').value,376);
 assert.equal($('fit').value,'contain');assert($('importHelp').textContent.includes('first_groove.tim'));
 $('palette').value='select';const a=encodeSvg();
 $('palette').value='options';const b=encodeSvg();

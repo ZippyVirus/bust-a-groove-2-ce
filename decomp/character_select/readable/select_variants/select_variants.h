@@ -17,9 +17,14 @@
  * 0x3A00. The load budget of that row ends at 800F8CF8 (decompressed entry 13). */
 #define VARIANT_PACKAGE_ADDR   0x800CB200u
 #define VARIANT_MAGIC          0x53560000u   /* lui-only constant: the hooks test it in two instructions */
+/* Heat (BAG1)'s stage preview TIM (186x60 8bpp, the layout of every stage preview) follows the
+ * package in the same row (tools/build_heat1.py places it; StagePreview_Upload reads it for stage 17;
+ * tools/select_variants.py checks the package ends before it). 2026-11-02. */
+#define HEAT1_PREVIEW          0x800CD000u
 
 /* Variant flags. */
-#define VARIANT_FIRST_GROOVE   0x01   /* a Bust A Groove (BAG1) variant: draw FIRST GROOVE under the name */
+#define VARIANT_FIRST_GROOVE   0x01   /* Bust A Groove (BAG1) origin: draw "1st Groove" under the name
+                                         (variants) or over the stage-select preview (stage_flags) */
 #define VARIANT_TEMP_PORTRAIT  0x02   /* test fixture: portrait is temporary art, labelled TEMP ART on screen */
 #define VARIANT_SWAP_RB        0x04   /* test fixture: portrait CLUT with red and blue exchanged */
 
@@ -45,6 +50,10 @@ typedef struct VariantPackage {
     const SelectFamily *families;                                    /* [24], for tests */
     const SelectVariant *variants;
     unsigned char *state;                                            /* struct VariantState, for tests */
+    const unsigned int *stage_previews;                              /* [32] preview TIM address per stage id
+                                       (0: a native stage), read by StagePreview_Upload (2026-11-02) */
+    void (*pool_frame)(unsigned int (*load)(void), void (*store)(unsigned int)); /* the pool editor,
+                                       before CharacterSelect_Update (2026-11-02) */
 } VariantPackage;
 
 #define VARIANT_PACKAGE ((const VariantPackage *)VARIANT_PACKAGE_ADDR)

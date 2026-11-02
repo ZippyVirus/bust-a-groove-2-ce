@@ -1,5 +1,13 @@
 # Porting BAG1 characters, stages and songs into BAG2 CE
 
+Shared widescreen HUD rule (2026-11-02): retain the corrected sprite-to-quad
+sampling in `tools/widescreen/resident.S` and the mandatory widescreen/Options
+style tests in `ce_build.py`. Polygon UV edges are exclusive; v+h-1 loses the
+bottom texel row of short score sprites and popup text. Use CE's in-game
+widescreen setting with emulator 16:9 and emulator Widescreen Rendering OFF.
+For global HUD changes verify both dancers' scores and RETRY/QUIT as well as
+ordinary campaign loading. Evidence: `notes/widescreen_followup_20261102/HANDOFF.md`.
+
 This is the checklist distilled from the Frida (2026-10-16..20) and Hamm
 (2026-10-22..24) ports. It lists every piece a port touches, where it lives,
 how to verify it, and the mistakes that have already cost a rebuild. Per-port
@@ -189,13 +197,16 @@ change after a travelling finisher):
   scaled by +1514/132) of spawn +1524/+152C, anchor -= offset >> 5 per update (BAG1
   8003161C). BAG2's clamp is hard (440) and on BAG1-framed stages centred on the unframed
   spawn (ctrl+0x28 stays at +-520), which is why ported dancers drifted when it ran.
-- Natives keep both native paths. Native dancers on BAG1-framed stages still clamp around
-  +-520 (separate, untouched finding).
+- Natives keep both native paths on native stages. On a BAG1-framed stage every dancer takes the
+  soft clamp (2026-11-02, user report that BAG2 dancers stood too close): the start itself was right,
+  +-784 as BAG1's 80030990/800309AC, but BAG2's clamp stayed centred on +-520, so outward steps ratcheted
+  the anchor inward (Heat vs Comet: 950 apart by beat 20). The guard compares spawn x with the clamp's
+  origin x. Guard: `test_end_shots.StartPositions` in `tools/test_ported_end_shots.py`.
 Guard: `test_ported_stage_guards.test_ported_dancers_use_bag1_soft_clamp` (runs the shipped
 clamp entry). Runtime (Hamm, CPU 90): no position jump at 57 clip changes (max 230 per
 0.23 s sample vs 423 within clips), max 584 from spawn; anchor -795..9 (was -1283..-66).
 
-The clamp guard occupies 8002DA34..8002DA5F, the retired icon-only map table (the retired
+The clamp guard occupies 8002DA20..8002DA5F (it grew into the retired anchor guard), the retired icon-only map table (the retired
 anchor guard 8002DA08..8002DA33 is zeroed).
 The map must continue using the complete native table at 800569FC, and the
 active select helper at 8002DA6C must remain intact. Never regenerate the old
@@ -715,8 +726,9 @@ row 212 at 800CB200 (after Gas-O's preview and label; budget to 800F8CF8). Hooks
 `notes/css_variants_20261101/HANDOFF.md`.
 
 For a new port:
-- Add or extend its family in `tools/select_variants.json` with `game: bag1` (FIRST GROOVE
-  appears under its name automatically) and a `requires` entry naming its registered port, so
+- Add or extend its family in `tools/select_variants.json` with `game: bag1` (the 1st Groove label
+  appears under its name only when the family also has a `bag2` variant; its stage gets a `stages`
+  entry with `game: bag1`, `preview` and, for a BAG1 version of a BAG2 stage, `counterpart`) and a `requires` entry naming its registered port, so
   it stays hidden until the port is finished. A BAG1 version of a BAG2 character is a variant
   of that character's family with `identity: 'port'`: the package stores the port's own
   character id after the commit chain. Never map an unported variant onto another character.
@@ -728,6 +740,79 @@ For a new port:
   package bytes exactly. Runtime: `notes/css_variants_20261101/runtime/variants.py` and
   `regress.py` (1P, VS, Practice, Dance View, pool editor, Debug Stage Select, challenger,
   mirror). Debug Stage Select and the pool editor keep their native controls (no variants).
+
+### Fever, win and lose on ported stages (shared, 2026-11-02)
+
+Every ported stage uses BAG1's Fever Time theme and timing and BAG1's Fever, win and lose cameras (user
+request; BAG2's native shots are framed for BAG2's stages and cut in too close here). Details and evidence:
+`notes/heat1_port/FEVER.md`.
+- `tools/frida_camera.py` keeps the director's event handlers; a new stage gets them from its builder and
+  needs nothing else. `camera.c Bag1Camera_Event` enters them, before the pre-roll hold (Fever restarts the
+  XA clock), never in game types 3..5. A stage in Studio (Frida, Hamm) has a frozen baseline and takes them
+  as edits (`tools/bag1_event_camera.py`).
+- FeverTime_Begin stays retail; a stub on `Xa_Play` (`tools/bag1_fever.py`) picks XA track 22 and chart
+  timing 113 / 895 when 80013E18 is not `jal Camera_BuildMatrix`, and every other song restores 98 / 778.
+- **Zero on disc is not free:** check a RAM dump from a running match first. A moved table's old slot is
+  safe because nothing reads it any more (`native_tables`), once you check widescreen does not own it.
+- Guards: `tools/test_ported_end_shots.py`, in the mandatory gate. Run Fever at runtime: the gate cannot
+  see a table the game fills at boot.
+
+### BAG1 version of a BAG2 character (Heat (BAG1), native id 23, 2026-11-02)
+
+The first port of a character BAG2 already has. Per-port log: `notes/heat1_port/PORTING_LOG.md`.
+- **Identity:** a native id (23) on the BAG2 character as template (`TEMPLATES[23] = 0`), never extra
+  costumes of the BAG2 id. The player picks it as variants 03/04 of the BAG2 family
+  (`select_variants.json`, `identity: 'port'`); BAG2 Heat (id 0, costumes 0/1) keeps every row.
+  The VS name-only screen and HUD reuse the BAG2 name (VsNames inherited; the retail HUD label pixels
+  are copied into a free strip of the port's own TIM with its own NameLabelRecords record).
+- **Same family, two identities:** the native mirror rule compares select objects, so BAG2 Heat vs
+  BAG1 Heat flipped a costume. The variant package (`apply_identities`) now gives both sides of one
+  family the costume their variant chose and flips only equal final (id, costume) pairs (later player).
+  Dance View has no route for added ids: L1/R1 skip identity variants there.
+- **Debug Stage Select has variants** (2026-11-02): controller 1 cycles the active player's variants,
+  so the CPU opponent can be any variant.
+- **Character Pool (user rule 2026-11-02):** the editor shares the select variants: hint, number,
+  portrait, label, transition. It offers one entry per identity, not per costume: Heat has 2 (BAG2, 1st
+  Groove), a costume-only family 1 (`select_variants.c pool_entry`). The 1st Groove entry is pool bit 24,
+  saved in Robo-Z's unused raw bit 11, route value 23, map icon Heat's. With REPEAT RIVALS off it is the
+  BAG2 self's counterpart, like a clone pair (`select_pool.c`). The save has room for this one entry; a
+  second BAG1 version of a BAG2 character needs another bit.
+- **Data area (ID_MAJOR_CAPACITY 24):** 64 bytes short; VoiceGroup, CharDrawParam and FeverClipCount
+  (24 B each) got homes filling the vacated LoadNameVoice slot (80056B2C..80056B73). Pitfall: widescreen
+  (`widescreen.install`) accepts only old slots of tables moved to the data area (`home is None`), and
+  it owns HitReactionClip's and WinnerVoiceId's old slots, so those two must stay data-area tables. Remaining free vacated space is tiny (VsNames tail
+  80052820..8005283F; 17/18-byte old u8 slots). Widescreen owns WinnerVoiceId/HitReactionClip old slots,
+  CharDanceBytes' tail 8004F4C8.., and the CharOverlay/ModelRows old slots.
+- **Added-stage list:** a fixed count (`ADDED_STAGES` = 4 entries of 12 B, no terminator) with
+  `{marker, identity, row, track, values, u8 stride, pad, u16 call}`. Added stages share the base
+  801DB1B8 and Pinky's prefix, so their 14 host values differ only in slot 12 (Main 80013E18, the
+  per-frame `jal`): an entry may reuse another stage's values and carry its own call (low half; the
+  high half 0x0C07 comes with the values). `added_stages.heat1_call()` refuses any other difference.
+  The found path's tail `AddedStage_Finish` lives in the dead padding 8002971C..8002973F (the loader's
+  192-byte room is full). A fifth added stage needs new room for the list.
+- **Archive rows:** 214..230 (costume-2 P2 model copies, aliased). Remaining identical copies:
+  410/468/500 (read by ending tables or unverified) — none proven free.
+- **Stage previews are data:** `select_variants.json` `stages[].preview` gives each added stage's
+  preview TIM address; `StagePreview_Upload` reads the package's `stage_previews[32]` (one generic path
+  replaced the per-stage branches, which no longer fit its 0x200 room). Heat (BAG1)'s TIM follows the
+  package in row 212 at `HEAT1_PREVIEW` 800CD000.
+- **Stage ring:** a stage may be inserted mid-ring (Heat (BAG1)'s 17 at slot 1, right after Heat's 0);
+  stage ids never change, only `StageRing_StageIds`/`Stage_RingSlotById` and the RANDOM slot
+  (`tools/heat1_studio.py`). Debug markers stay stage ids (`marker - 13 < 5` -> route 19..23).
+- **1st Groove labels (user rule 2026-11-02):** only for a BAG1 version of something BAG2 already
+  has: a `bag1` variant in a family that also offers a `bag2` variant (Heat 03/04), and a `bag1`
+  stage with a `counterpart` BAG2 stage id (Heat's 17 -> 0). BAG1-only characters (Frida, Hamm, Pinky,
+  Gas-O, Burger Dog) and their stages show no label. Same texture for both; the character label sits
+  right under the name's lettering, the stage label in the preview's lower right.
+- **Stage package size limit (VS):** during the VS loading screen (game state 19) a call stack lives
+  at about 801EAD00..801EAEE0 inside the stage window (VSync frame at sp 801EAD48), with resident code
+  from 801EAEE0. An added stage whose package reaches it is overwritten there (Heat (BAG1)'s first
+  layout ended 801EADF4: bus error in the shared camera C). Keep packages at or below Gas-O's end
+  (801E9DA4, `heat1_stage.PACKAGE_LIMIT`). When the BAG1 body keeps a late load address, put the
+  private copies and the camera block + camera C in the gap between the texture records and the
+  body, as `heat1_stage.py` now does (package end 801E6944, the body's own end). Hamm's stage ends
+  801EC09C, but everything past 801E8B58 is a dead camera copy (and his event handlers); runtime result:
+  `notes/heat1_port/runtime/combined/hamm_vs_results.json`.
 
 ## 8. Studio workflow for a new port
 

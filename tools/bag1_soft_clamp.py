@@ -3,7 +3,7 @@
 Like tools/added_stages.py, the C is installed by the final link (tools/relayout.py apply)
 into the relinked executable: the retired Hamm_Stage_Load slot 800403E0..8004046F, whose only
 caller (the Dance View wrapper 80038EE4) the added-stage install retargets to 8004F18C. The
-code uses no globals, only actor fields. The clamp guard 8002DA34 (tools/bag1_movement.py)
+code uses no globals, only actor fields. The clamp guard 8002DA20 (tools/bag1_movement.py)
 jumps here for ported dancers.
 
     python tools/bag1_soft_clamp.py      # compile and print the size
@@ -50,7 +50,7 @@ def install(exe):
     callers = [0x80010000 + 4 * i for i, w in enumerate(words)
                if w >> 26 in (2, 3) and (0x80000000 | (w & 0x3FFFFFF) << 2) == SOFT_CLAMP]
     import bag1_movement
-    entry = bag1_movement.CLAMP_GUARD + 7 * 4          # the clamp guard's `j 800403E0` for ported dancers
+    entry = bag1_movement.CLAMP_GUARD + 12 * 4         # the clamp guard's `j 800403E0`
     stray = [a for a in callers if a != entry]
     if stray or entry not in callers:
         raise ValueError('soft clamp slot callers ' + ', '.join(f'{a:08X}' for a in callers)

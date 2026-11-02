@@ -924,6 +924,22 @@
    "name": "Sprite3D_DrawFT4Rotated",
    "confidence": "Confirmed",
    "evidence": "Loads 8005E4D0; corners rotated by g_SinTable[angle] / [angle+0x400]. Width magic at 8002E6AC/B0 (register a0)."
+  },
+  {
+   "name": "Camera_PlaySlot",
+   "confidence": "Confirmed",
+   "evidence": "Listing: index below 0x100 reads the stage object list +0xA4, else the shared list *8005E668 + 4 at index - 0x100, then Camera_PlayPath. Read for the BAG1 Fever camera work 2026-11-02.",
+   "comment": "Plays a camera path by index; sets the shot length byte 8005E49C from per-stage tables, by g_FeverMode for index >= 0x100.",
+   "address": "80014328",
+   "component": "Main Executable"
+  },
+  {
+   "name": "Camera_FeverShots",
+   "confidence": "Likely",
+   "evidence": "Called from Exe_FrameUpdateA 80013D08 when g_FeverStarted and g_FeverMode 1. Same picker as BAG1 800190E0: a random shared path at a beat interval, never the same twice.",
+   "comment": "Native Fever camera. On ported stages BAG1 handler 800190E0 overrides its pose (notes/heat1_port/FEVER.md).",
+   "address": "800156E8",
+   "component": "Main Executable"
   }
  ],
  "globals": [
