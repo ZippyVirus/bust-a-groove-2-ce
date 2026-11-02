@@ -1,0 +1,7 @@
+PASS VS: P1 Frida 02, P2 Gas-O 01 {'state': {'magic': 1398145024, 'screen': 1, 'applied': 0, 'family': [18, 21], 'variant': [1, 0], 'cursor': [1, 1], 'shown': [18, 21], 'confirmed': [0, 0], 'switched': [2281, 0]}}
+PASS VS: both Kelly, 01 and 02 {'state': {'magic': 1398145024, 'screen': 1, 'applied': 0, 'family': [4, 4], 'variant': [0, 1], 'cursor': [1, 1], 'shown': [4, 4], 'confirmed': [0, 0], 'switched': [0, 3401]}}
+PASS costumes from variants (P1 0, P2 1) 
+PASS VS commit: Kelly costume 0 vs Kelly costume 1 {'p': [(4, 0), (4, 1)]}
+PASS loader packed bytes 04 24 {'packed': '0424'}
+ALL PASS []
+COMBINED SELECT PASS release2p 5

@@ -1,0 +1,6 @@
+PASS release counts: 23 families with 2, reserved 0 {'counts': [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0]}
+PASS R1 -> 02 {'state': {'magic': 1398145024, 'screen': 1, 'applied': 0, 'family': [0, 255], 'variant': [1, 0], 'cursor': [1, 0], 'shown': [0, 0], 'confirmed': [0, 0], 'switched': [1923, 0]}}
+PASS Heat variant 02 committed as costume 1 {'p1': (0, 1)}
+PASS loader packed byte 0x20 (Heat costume 2) {'packed': '2009'}
+ALL PASS []
+COMBINED SELECT PASS release1p 4
