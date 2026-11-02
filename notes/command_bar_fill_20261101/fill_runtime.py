@@ -65,7 +65,7 @@ def check(st, side, pk):
     ages = [clock - t for t in b[:3] if 0 <= clock - t < 8]
     want = 56 * sum(clock >= t for t in b[:3]) if ages else 0  # nothing lit between flashes
     assert fill == want, (fill, want, clock, b)
-    shade = 0x20 + (8 - ages[-1]) * 27 if ages else None
+    shade = 0xF8  # one flash level: no fade, no remnant
     for p in filled:
         assert p['clut'] == GREEN_FLASH and p['h'] == 17 and p['shade'] == shade, (p, shade, st)
     for p in frame:
@@ -177,7 +177,7 @@ def summarize(rows, mode):
         if sel == 1:
             assert res[side]['max_fill'] == 0 and not q
         else:
-            assert res[side]['max_fill'] == 168 and q and len(res[side]['shades']) > 1
+            assert res[side]['max_fill'] == 168 and q and res[side]['shades'] == [0xF8]
             assert {r['fill'] for r in d} <= {0, 56, 112, 168}, sorted({r['fill'] for r in d})
             assert any(r['fill'] == 0 and r['clock'] >= r['beats'][0] + 8 for r in d), 'never dark between flashes'
     return res
