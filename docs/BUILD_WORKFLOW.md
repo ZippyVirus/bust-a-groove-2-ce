@@ -1,5 +1,15 @@
 # CE builds and persistent save
 
+Successful builds also emit `EMULATOR_SETTINGS.json`, `DuckStation-BAG2CE.ini`
+and `EMULATOR_SETTINGS.txt`, hashed in `BUILD.json`. Include these companions
+in patch downloads and derived disc bundles. The JSON identifies the source
+disc and the recommended emulator/game settings; the disc cannot apply them.
+A launcher or patcher must explicitly consume the profile. The INI is for
+merging into a selected per-game profile, preserving other preferences.
+Never replace global settings, controller mappings or memory cards.
+Audio buffer size is a device-dependent starting point. Publication verifies
+and copies the same companions. Existing OneDrive sync still copies only BIN/CUE.
+
 Shared by Codex and Claude. Updated 2026-10-24.
 
 For simultaneous clients, follow `MULTI_LLM_WORKFLOW.md`. Task-owned test images

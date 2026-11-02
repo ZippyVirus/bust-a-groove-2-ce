@@ -1,0 +1,14 @@
+/* Retail VIBRATION is the Options style reference. See docs/OPTIONS_STYLE.md.
+ * Keep saved bit values separate from their visual order (ON above OFF). */
+#ifndef CE_OPTIONS_STYLE_H
+#define CE_OPTIONS_STYLE_H
+enum {
+    OPTIONS_POPUP_X = 304, OPTIONS_VALUE_X = 312,
+    OPTIONS_POPUP_W = 42, OPTIONS_POPUP_H = 10,
+    OPTIONS_POPUP_STEP_W = 8, OPTIONS_POPUP_STEP_H = 2,
+    OPTIONS_CHOICE_TOP = 3, OPTIONS_CHOICE_BOTTOM = 14,
+    OPTIONS_LEGACY_CHOICE_BOTTOM = 15,
+    OPTIONS_FONT_IDLE = 5, OPTIONS_FONT_SELECTED = 6,
+    OPTIONS_VALUE_OFF = 0, OPTIONS_VALUE_ON = 1
+};
+#endif

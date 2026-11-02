@@ -49,3 +49,11 @@ tables that tools/native_tables.py moved (checked with
 `notes/widescreen_20261101/vacated_slots.py`). Those slots total about 920 bytes in five
 pieces, and the compiled C version needed about 1.3 KB, so the installed routine is
 hand-scheduled MIPS with `reference.c` as its readable model.
+# 2026-11-02 sprite sampling follow-up
+
+The installed sprite-to-quad path uses exclusive UV endpoints u+w/v+h, with
+page-edge 256 saturated to 255. Using v+h-1 dropped the last visible texel row
+of score digits and popup text. Regression tests execute installed MIPS with
+real score/pause dimensions. Evidence and remaining integration work:
+`notes/widescreen_followup_20261102/HANDOFF.md`.
+

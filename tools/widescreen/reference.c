@@ -124,8 +124,9 @@ RECTS static u32 *rect(u32 *tag, u32 *w, u32 *end, u32 tpage)
         return next;                                /* no room: keep the size, move the centre */
     }
     PRIM_NEXT = q + 10;
-    /* Texels u0..u0+w-1 and v0..v0+h-1 span the quad (never past 255 within a page). */
-    width = width - 1;
+    /* Polygon right/bottom edges are exclusive, unlike the last sampled texel.
+     * Saturate endpoint 256, which cannot be represented in an 8-bit UV. */
+    width -= (((w[2] & 255) + width) >> 8);
     q[0] = (9u << 24) | (*tag & 0xFFFFFF);
     q[1] = (*w & 0x03FFFFFF) | 0x2C000000;          /* sprite 64h..67h -> quad 2Ch..2Fh */
     q[2] = (xy & 0xFFFF0000u) | x0;
@@ -133,7 +134,8 @@ RECTS static u32 *rect(u32 *tag, u32 *w, u32 *end, u32 tpage)
     q[4] = (xy & 0xFFFF0000u) | x1;
     q[5] = ((w[2] + width) & 0xFFFF) | tpage << 16;
     q[6] = (xy & 0xFFFF0000u) + dy + x0;
-    q[7] = (w[2] & 0xFFFF) + (dy >> 8) - 0x100;
+    q[7] = (w[2] & 0xFFFF) + (dy >> 8);
+    q[7] -= (q[7] >> 16) << 8; /* exclusive bottom edge; endpoint 256 saturates */
     q[8] = (xy & 0xFFFF0000u) + dy + x1;
     q[9] = q[7] + width;
     /* The packet keeps its earlier commands and continues with the quad. */

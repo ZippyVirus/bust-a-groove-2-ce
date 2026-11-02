@@ -123,7 +123,11 @@ quad_tail:
     andi  $v1, $t3, 0xFFFF
     srl   $t8, $t8, 8
     addu  $v1, $v1, $t8
-    addiu $v1, $v1, -0x100              /* v0 + h - 1 */
+    /* Polygon edges are exclusive: v+h samples the sprite's final row.
+     * Only the unrepresentable page-edge endpoint 256 saturates to 255. */
+    srl   $at, $v1, 16
+    sll   $at, $at, 8
+    subu  $v1, $v1, $at
     sw    $v1, 28($t5)                  /* q[7] uv2 */
     addu  $v1, $v1, $t7
     j     CE_WsNextPacket               /* the walk continues after the quad */
@@ -292,8 +296,11 @@ sprite:
     or    $v1, $v1, $at
     sw    $v1, 0($a0)
     move  $a0, $t5                      /* the walk resumes from the quad's link */
-    addiu $t7, $t7, -1                  /* texels u0 .. u0+w-1 (never past 255 in a page) */
+    lbu   $v1, 8($a1)                  /* exclusive u+w; saturate page-edge 256 to 255 */
     andi  $t1, $t1, 0xFFFF
+    addu  $v1, $v1, $t7
+    srl   $v1, $v1, 8
+    subu  $t7, $t7, $v1
     j     quad_tail
     andi  $t2, $t2, 0xFFFF
 rect_done:

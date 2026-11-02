@@ -1,5 +1,10 @@
 # Shared instructions for Codex and Claude
 
+Before Options menu/UI changes, read `docs/OPTIONS_STYLE.md`. Use vanilla
+Vibration's frame, font, palettes, padding and opening animation. Boolean
+dropdowns show ON above OFF without changing saved bit semantics. Preserve
+the mandatory Options style and widescreen regression gates in `ce_build.py`.
+
 For simultaneous clients, read `docs/MULTI_LLM_WORKFLOW.md` first. Use separate
 worktrees, explicit emulator endpoints and serialized Studio transactions. The
 coordination registry is shared through Git's common directory. Never assume

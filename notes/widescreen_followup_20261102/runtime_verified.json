@@ -1,0 +1,68 @@
+{
+  "endpoint": "http://127.0.0.1:2346/mcp",
+  "status": {
+    "state": "running",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\widescreen-followup-20261102\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 3174,
+    "internal_frame_number": 1175,
+    "global_tick_counter": 1796549527,
+    "session_played_time_seconds": 53,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "23ms \u0002AL\u0001 • 18ms \u0002AF\u0001 • 0ms \u0002PF\u0001 • 17ms \u0002IL\u0001 • 0 \u0002QF\u0001"
+  },
+  "settings": {
+    "GPU": {
+      "renderer": "Automatic",
+      "resolution_scale": 3,
+      "texture_filter": "Nearest",
+      "multisamples": 1,
+      "pgxp_enable": false,
+      "pgxp_depth_buffer": false,
+      "widescreen_rendering": false,
+      "widescreen_hack": false
+    },
+    "Display": {
+      "aspect_ratio": "16:9",
+      "crop_mode": "Overscan",
+      "vsync": false
+    },
+    "CPU": {
+      "execution_mode": "Recompiler",
+      "overclock_enable": false,
+      "overclock_numerator": 1,
+      "overclock_denominator": 1
+    },
+    "Emulation": {
+      "emulation_speed": 1,
+      "fast_forward_speed": 0,
+      "turbo_speed": 0,
+      "fast_boot": false,
+      "region": "Auto"
+    },
+    "Audio": {
+      "output_volume": 100,
+      "muted": false
+    },
+    "CDROM": {
+      "read_speedup": 1,
+      "seek_speedup": 1,
+      "mute_cd_audio": false
+    }
+  },
+  "tests": {
+    "options_style": 3,
+    "widescreen": 10,
+    "compatibility": 94
+  },
+  "bin_sha256": "aa0ae8cdf7f036a351ee66dd375787a88ca6bec9cf77d8fa3cba4de97b3c9d86",
+  "candidate_promotion": "blocked: active Heat port client 2351 mounts candidate"
+}

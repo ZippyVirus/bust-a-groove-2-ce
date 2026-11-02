@@ -69,6 +69,25 @@ class Machine:
 
 
 class HudSqueeze(unittest.TestCase):
+    def test_short_score_and_pause_sprites_keep_the_final_texture_row(self):
+        # Real HUD dimensions: score digits are only five pixels tall. A UV
+        # endpoint of v+h-1 drops a whole visible row because polygon edges
+        # exclude the bottom edge. Exercise actual installed MIPS, not a C copy.
+        for u,v,w,h in ((32,144,16,5),(88,188,16,10),(0,192,88,32),(240,248,16,8)):
+            m=Machine()
+            page=m.packet([0xE1000618])
+            spr=m.packet([0x64808080,xy(100,100),0x11FF0000 | v<<8 | u,h<<16 | w])
+            m.chain([page,spr]);m.squeeze()
+            q=PACKETS+0x100
+            uv_top=m.c.get(q+12)&65535
+            uv_bottom=m.c.get(q+28)&65535
+            self.assertEqual(uv_top,v<<8|u)
+            self.assertEqual(uv_bottom,min(v+h,255)<<8|u)
+            self.assertEqual(m.c.get(q+20)&65535,v<<8|min(u+w,255))
+            if v+h<256:
+                sampled_last=v+((uv_bottom>>8)-v)*(h-1)//h
+                self.assertEqual(sampled_last,v+h-1,'last screen row samples final sprite texel')
+
     def test_polygons_tiles_and_texture_page(self):
         m = Machine()
         ft4 = m.packet([0x2C808080, xy(18, 10), 0x11223344, xy(218, 10), 0x00995566,
@@ -123,8 +142,8 @@ class HudSqueeze(unittest.TestCase):
         x0, x1, u, v = sx(454), sx(454 + 28), 0x96, 0x4D
         # 66h (semi-transparent sprite) -> 2Eh; the quad's page is the E1 value's polygon bits.
         self.assertEqual(m.words(q + 4, 9), [
-            0x2E7F7F7F, xy(x0, 113), 0x117E4D96, xy(x1, 113), (u + 27) | v << 8 | (0x60E & 0x9FF) << 16,
-            xy(x0, 130), u | (v + 16) << 8, xy(x1, 130), (u + 27) | (v + 16) << 8])
+            0x2E7F7F7F, xy(x0, 113), 0x117E4D96, xy(x1, 113), (u + 28) | v << 8 | (0x60E & 0x9FF) << 16,
+            xy(x0, 130), u | (v + 17) << 8, xy(x1, 130), (u + 28) | (v + 17) << 8])
         self.assertEqual(m.c.get(after + 8), xy(sx(300), 0), 'the walk continues after the quad')
 
     def test_sprite_without_room_or_not_last_keeps_its_size(self):

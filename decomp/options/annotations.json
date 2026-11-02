@@ -151,6 +151,13 @@
      "confidence": "Confirmed",
      "evidence": "Pre-import instruction/decompiler evidence: raw/studio/800976E0.json and .c. CE integration references: tools/build_debug_menu.py.",
      "comment": "Options_InputDown. Readable reconstruction and build status: decomp/options/README.md. Animation state lives at 80191AB8 and related runtime globals; this overlay shares RAM addresses with other overlays."
+    },
+    {
+     "entry": "800952DC",
+     "name": "Options_UpdateBooleanPopup",
+     "confidence": "Confirmed",
+     "evidence": "Live Studio decompiler and byte-reconciled native_popup.asm, 2026-11-02; raw/studio/800952DC.c and .json. Drawing/setup excerpts in boolean_popup_reference.c.",
+     "comment": "Retail Vibration/save-confirmation popup. ON at frame x+8,y+3; OFF y+14. CLUT +64 selects choice 0/1. Frame 42x10 inner, 8px borders. Keep CE styling consistent; docs/OPTIONS_STYLE.md."
     }
    ],
    "labels": []

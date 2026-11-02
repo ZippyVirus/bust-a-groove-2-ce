@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\ce_build.py", line 230, in <module>
+    with exclusive(PROJECT, 'ghidra'), exclusive(PROJECT, 'build'):
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "C:\Bust a Groove 2 CE\tools\multi_llm.py", line 33, in exclusive
+    with (folder/(key(name)+'.lock')).open('a+b') as f:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Bust a Groove 2 CE\\.git\\bag2ce-coordination\\ghidra.lock'
