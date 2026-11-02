@@ -9,6 +9,7 @@
 - DEBUG > P1/P2 CPU LEVEL stays chained after later Options imports.
 """
 import importlib.util
+import json
 import struct
 import unittest
 
@@ -115,10 +116,22 @@ class PortedStageGuards(unittest.TestCase):
     def test_debug_cpu_level_page_stays_chained(self):
         _, _, modules = R.load({n: PRELINK/n for n in ('SLUS_011.59', 'BUST2.BIN')})
         base, body = next((b, d) for n, b, d in modules if n == 'CE Options Menus')
-        for entry in (0x800A0000, 0x800A0010):
+        for entry, key in ((0x800A0000, 'PreviousUpdate'), (0x800A0010, 'PreviousDispatch')):
             w = struct.unpack_from('<I', body, entry - base)[0]
             target = 0x80000000 | (w & 0x3FFFFFF) << 2
             self.assertEqual(w >> 26, 2, hex(entry))
+            # TWEAKS > WIDESCREEN (tools/widescreen.py menu) wraps ahead of CPU LEVEL. Then the
+            # built allocation must be exactly its import receipt, whose predecessors are the
+            # CPU LEVEL entries, so CPU LEVEL is still reached on every frame.
+            import widescreen as W
+            if W.MENU_BASE <= target < W.MENU_LIMIT:
+                receipt = json.loads(W.MENU_RECEIPT.read_text())
+                built = body[W.MENU_BASE - base:W.MENU_LIMIT - base]
+                self.assertEqual(built.hex(), receipt['allocation'],
+                                 'WIDESCREEN menu bytes differ from decomp/widescreen/menu_import.json')
+                self.assertEqual(target, int(receipt['symbols'][
+                    'CE_WidescreenUpdate' if key == 'PreviousUpdate' else 'CE_WidescreenDispatch'], 16))
+                target = receipt['previous'][key]
             self.assertTrue(0x800A7800 <= target < 0x800A7AC0,
                             f'{entry:08X} -> {target:08X}: rerun tools/options_menus/cpu_level.py after Options imports')
 
