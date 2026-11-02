@@ -1,0 +1,11 @@
+{'success': True, 'data': {'saved': False, 'changes': 2, 'path': '/CE Workspace/CE Additions/Options/CE Options Pages'}}
+/CE Workspace/CE Additions/Options/CE Options Pages {'success': True, 'data': {'saved_programs': 1}}
+/CE Workspace/CE Additions/Options/CE Options Menus {'success': True, 'data': {'saved_programs': 1}}
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\notes\integration_widescreen_20261101\studio_resume.py", line 56, in <module>
+    script('BAG2CE_ApplyAnnotations.java', [str(ROOT/'decomp/main_executable/annotations.json'), 'studio', str(OUT/'ghidra_annotations.txt')])
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\notes\integration_widescreen_20261101\studio_resume.py", line 20, in script
+    if job.get('state') in ('failed', 'error', 'cancelled') or time.monotonic() > deadline: raise RuntimeError(job)
+                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: {'log': '', 'action': 'script', 'id': '5903f620-6006-42b5-b2d9-a53dbe694ef4', 'state': 'failed', 'error': 'java.lang.NullPointerException: Cannot invoke "com.google.gson.JsonElement.getAsString()" because the return value of "com.google.gson.JsonObject.get(String)" is null'}

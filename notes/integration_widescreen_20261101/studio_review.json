@@ -1,0 +1,15 @@
+{
+  "annotations_parent": "decomp/game_flow/annotations.json",
+  "annotations_changed_bytes": false,
+  "after_sha256": "7e0dc6a8d2cd23f50e4808ed056b7074b04e6d575a9456ca904a428595ccfc00",
+  "endpoint": "http://127.0.0.1:8080/",
+  "project": "BAG2CE_Studio",
+  "changed_components": [
+    "CE Options Menus",
+    "CE Options Pages"
+  ],
+  "export_equals_plan": true,
+  "menu_bytes_match_tested": true,
+  "chain_matches_tested": true,
+  "note": "First attempt patched Menus then hit PROGRAM_BUSY on save; studio_resume.py finished it."
+}

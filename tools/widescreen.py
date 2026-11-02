@@ -25,6 +25,7 @@ import json
 import struct
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -303,7 +304,14 @@ if __name__ == '__main__':
                 path = next(c['project_path'] for c in plan.m['components'] if c['name'] == name)
                 print(request('patch_bytes', project='BAG2CE_Studio', path=path,
                               changes=json.dumps([{k: v for k, v in c.items() if k != 'reason'} for c in changes])))
-                print(request('save_program', project='BAG2CE_Studio', path=path))
+                for attempt in range(40):       # a patch's transaction can still be closing
+                    try:
+                        print(request('save_program', project='BAG2CE_Studio', path=path))
+                        break
+                    except RuntimeError as error:
+                        if 'PROGRAM_BUSY' not in str(error) or attempt == 39:
+                            raise
+                        time.sleep(.5)
         elif '--offline' in sys.argv:
             write_offline(plan)
             print('wrote', ', '.join(plan.changes), 'into patches/ghidra/edits.json (this checkout only)')

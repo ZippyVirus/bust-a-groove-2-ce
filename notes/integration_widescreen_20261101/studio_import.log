@@ -1,0 +1,37 @@
+Prepared 5 guarded edits: C:\Bust a Groove 2 CE\BAG2_build\generated\widescreen\menu_plan.json
+{'success': True, 'data': {'saved': False, 'changes': 3, 'path': '/CE Workspace/CE Additions/Options/CE Options Menus'}}
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\hamm_studio.py", line 253, in request
+    with opener.open(r,timeout=40) as response:result=json.load(response)
+         ~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 493, in open
+    response = meth(req, response)
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 464, in _call_chain
+    result = func(*args)
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 409: Conflict
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\widescreen.py", line 306, in <module>
+    print(request('save_program', project='BAG2CE_Studio', path=path))
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\tools\hamm_studio.py", line 255, in request
+    raise RuntimeError(error.read().decode()) from error
+RuntimeError: {"success":false,"error":{"code":"PROGRAM_BUSY","message":"The program has an active transaction; retry saving after analysis/editing settles."}}
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\notes\integration_widescreen_20261101\studio_import.py", line 31, in <module>
+    subprocess.run([sys.executable, str(ROOT/'tools/widescreen.py'), 'menu', '--apply'], cwd=ROOT, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 'C:\\Bust a Groove 2 CE\\tools\\widescreen.py', 'menu', '--apply']' returned non-zero exit status 1.
