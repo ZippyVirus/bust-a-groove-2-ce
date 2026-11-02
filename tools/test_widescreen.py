@@ -1,0 +1,217 @@
+"""Tests for Options > TWEAKS > WIDESCREEN (tools/widescreen.py, tools/widescreen/resident.S).
+
+The installed MIPS is executed from its receipt (decomp/widescreen/resident.json) in the small
+interpreter the port guards use, on hand-built ordering tables, and compared with the C model's
+rules (tools/widescreen/reference.c).
+"""
+import importlib.util
+import json
+import struct
+import unittest
+
+import ce_paths
+import widescreen as W
+
+spec = importlib.util.spec_from_file_location('camera_cpu', ce_paths.ROOT/'notes/frida_port_research/test_camera_director.py')
+cpu = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cpu)
+
+SAVE_FLAGS, CAMERA_MARK, PRIM_NEXT, OT_TOP = 0x8005495D, 0x8005F982, 0x80052E10, 0x80070314
+PACKETS, HALF = 0x80082048, 0x4B80
+PUT_DISP_ENV = 0x800487B8
+TOP = 0x80100000                      # fixture top table (4 entries) and packets after it
+END = 0x00FFFFFF
+
+
+def sx(x):
+    return 256 + (((x - 256) * 3) >> 2)
+
+
+def xy(x, y):
+    return ((y & 0xFFFF) << 16) | (x & 0xFFFF)
+
+
+class Machine:
+    def __init__(self):
+        self.c = cpu.CPU()
+        data = W.receipt()
+        for slot in data['slots'].values():
+            self.c.blob(int(slot['address'], 16), bytes.fromhex(slot['code']))
+        self.sym = {k: int(v, 16) for k, v in data['symbols'].items()}
+        self.c.put(PUT_DISP_ENV, 0x03E00008)              # jr ra; nop stands in for libgpu
+        self.c.put(PUT_DISP_ENV + 4, 0)
+        self.at = TOP + 0x10
+        self.calls = []
+
+    def packet(self, words):
+        """Append a packet (tag + words); returns its address. Linking is done by chain()."""
+        a = self.at
+        self.c.put(a, len(words) << 24)
+        for i, w in enumerate(words):
+            self.c.put(a + 4 + 4 * i, w)
+        self.at += 4 + 4 * len(words)
+        return a
+
+    def chain(self, packets, terminator=None):
+        """top[3] -> packets ... -> top[0] -> terminator (or end)."""
+        nodes = [TOP + 12] + packets + [TOP]
+        for a, b in zip(nodes, nodes[1:]):
+            self.c.put(a, (self.c.get(a) & 0xFF000000) | (b & 0xFFFFFF))
+        self.c.put(TOP, (terminator or END) & 0xFFFFFF)
+        self.c.put(OT_TOP, TOP)
+
+    def squeeze(self, prim_next=PACKETS + 0x100):
+        self.c.put(PRIM_NEXT, prim_next)
+        self.c.run(self.sym['CE_WsSqueezeHud'])
+
+    def words(self, a, n):
+        return [self.c.get(a + 4 * i) for i in range(n)]
+
+
+class HudSqueeze(unittest.TestCase):
+    def test_polygons_tiles_and_texture_page(self):
+        m = Machine()
+        ft4 = m.packet([0x2C808080, xy(18, 10), 0x11223344, xy(218, 10), 0x00995566,
+                        xy(18, 30), 0x7788, xy(218, 30), 0x99AA])
+        g4 = m.packet([0x38FF0000, xy(10, 5), 0x0000FF00, xy(600, 5), 0x000000FF, xy(100, 9),
+                       0x00FFFFFF, xy(500, 9)])
+        tile = m.packet([0x62112233, xy(285, 200), (3 << 16) | 188])
+        tile16 = m.packet([0x78445566, xy(100, 50)])
+        m.chain([ft4, g4, tile, tile16])
+        m.squeeze()
+        w = m.words(ft4 + 4, 9)
+        self.assertEqual([w[1], w[3], w[5], w[7]], [xy(sx(18), 10), xy(sx(218), 10), xy(sx(18), 30), xy(sx(218), 30)])
+        self.assertEqual([w[0], w[2], w[4], w[6], w[8]], [0x2C808080, 0x11223344, 0x00995566, 0x7788, 0x99AA])
+        w = m.words(g4 + 4, 8)
+        self.assertEqual([w[1], w[3], w[5], w[7]], [xy(sx(10), 5), xy(sx(600), 5), xy(sx(100), 9), xy(sx(500), 9)])
+        self.assertEqual([w[0], w[2], w[4], w[6]], [0x38FF0000, 0x0000FF00, 0x000000FF, 0x00FFFFFF])
+        w = m.words(tile + 4, 3)
+        self.assertEqual(w, [0x62112233, xy(sx(285), 200), (3 << 16) | (sx(285 + 188) - sx(285))])
+        self.assertEqual(m.words(tile16 + 4, 2), [0x78445566, xy(sx(100), 50)])
+        self.assertEqual(m.c.get(PRIM_NEXT), PACKETS + 0x100)
+
+    def test_full_width_fades_keep_their_size(self):
+        m = Machine()
+        fade = m.packet([0x62000000, xy(0, 0), (240 << 16) | 512])          # Tile_AddRect fade
+        band = m.packet([0x60FFFFFF, xy(-8, 100), (20 << 16) | 530])
+        tile = m.packet([0x60FFFFFF, xy(0, 100), (20 << 16) | 300])         # left edge only
+        f4 = m.packet([0x2A000000, xy(0, 0), xy(512, 0), xy(0, 240), xy(512, 240)])
+        g4 = m.packet([0x38FF0000, xy(-20, 5), 0xFF00, xy(600, 5), 0xFF, xy(-20, 9), 0xFFFFFF, xy(600, 9)])
+        half = m.packet([0x28000000, xy(0, 0), xy(256, 0), xy(0, 240), xy(256, 240)])
+        after = m.packet([0x78445566, xy(100, 50)])
+        m.chain([fade, band, tile, f4, g4, half, after])
+        m.squeeze()
+        self.assertEqual(m.words(fade + 4, 3), [0x62000000, xy(0, 0), (240 << 16) | 512])
+        self.assertEqual(m.words(band + 4, 3), [0x60FFFFFF, xy(-8, 100), (20 << 16) | 530])
+        self.assertEqual(m.words(tile + 4, 3), [0x60FFFFFF, xy(sx(0), 100), (20 << 16) | (sx(300) - sx(0))])
+        self.assertEqual(m.words(f4 + 4, 5), [0x2A000000, xy(0, 0), xy(512, 0), xy(0, 240), xy(512, 240)])
+        self.assertEqual(m.words(g4 + 4, 8)[1::2], [xy(-20, 5), xy(600, 5), xy(-20, 9), xy(600, 9)])
+        self.assertEqual(m.words(half + 4, 5)[1:], [xy(sx(0), 0), xy(sx(256), 0), xy(sx(0), 240), xy(sx(256), 240)])
+        self.assertEqual(m.words(after + 4, 2), [0x78445566, xy(sx(100), 50)], 'walk continues')
+
+    def test_sprite_becomes_quad(self):
+        m = Machine()
+        page = m.packet([0xE1000618])
+        spr = m.packet([0xE100060E, 0x667F7F7F, xy(454, 113), 0x117E4D96, (17 << 16) | 28])
+        after = m.packet([0x2C808080, xy(300, 0), 0, xy(310, 0), 0, xy(300, 5), 0, xy(310, 5), 0])
+        m.chain([page, spr, after])
+        m.squeeze()
+        q = PACKETS + 0x100
+        self.assertEqual(m.c.get(PRIM_NEXT), q + 40)
+        self.assertEqual(m.c.get(spr), (1 << 24) | (q & 0xFFFFFF), 'packet keeps its E1 word, then the quad')
+        self.assertEqual(m.c.get(q), (9 << 24) | (after & 0xFFFFFF))
+        x0, x1, u, v = sx(454), sx(454 + 28), 0x96, 0x4D
+        # 66h (semi-transparent sprite) -> 2Eh; the quad's page is the E1 value's polygon bits.
+        self.assertEqual(m.words(q + 4, 9), [
+            0x2E7F7F7F, xy(x0, 113), 0x117E4D96, xy(x1, 113), (u + 27) | v << 8 | (0x60E & 0x9FF) << 16,
+            xy(x0, 130), u | (v + 16) << 8, xy(x1, 130), (u + 27) | (v + 16) << 8])
+        self.assertEqual(m.c.get(after + 8), xy(sx(300), 0), 'the walk continues after the quad')
+
+    def test_sprite_without_room_or_not_last_keeps_its_size(self):
+        for prim_next, words in ((PACKETS + HALF - 20, [0x64808080, xy(100, 10), 0x1234, (8 << 16) | 40]),
+                                 (0x80010000, [0x64808080, xy(100, 10), 0x1234, (8 << 16) | 40]),
+                                 (PACKETS + 0x100, [0x64808080, xy(100, 10), 0x1234, (8 << 16) | 40, 0xE2000000])):
+            m = Machine()
+            spr = m.packet(words)
+            m.chain([spr])
+            m.squeeze(prim_next)
+            self.assertEqual(m.c.get(PRIM_NEXT), prim_next)
+            self.assertEqual(m.c.get(spr) >> 24, len(words))
+            self.assertEqual(m.c.get(spr + 8), xy(sx(100), 10), 'only the left edge moves')
+
+    def test_second_half_and_terminator_untouched(self):
+        m = Machine()
+        spr = m.packet([0x64808080, xy(256, 10), 0x1234, (8 << 16) | 40])
+        lib = 0x8005E140                                   # libgpu's own packet, below the image end
+        m.c.put(lib, (2 << 24) | END)
+        m.c.put(lib + 4, 0x2C000000)
+        m.c.put(lib + 8, xy(0, 0))
+        m.chain([spr], terminator=lib)
+        m.squeeze(PACKETS + HALF + 8)
+        self.assertEqual(m.c.get(PRIM_NEXT), PACKETS + HALF + 48)
+        self.assertEqual(m.words(lib, 3), [(2 << 24) | END, 0x2C000000, 0])
+
+
+class DisplayStep(unittest.TestCase):
+    ENV = 0x80101000
+
+    def frame(self, m, on, mark, env=(0, 256, 512, 240, 0, 0, 0, 0, 0, 0)):
+        m.c.put(SAVE_FLAGS, 0x83 if on else 0x03, 1)
+        m.c.put(CAMERA_MARK, mark, 2)
+        for i, v in enumerate(env):
+            m.c.put(self.ENV + 2 * i, v, 2)
+        m.c.put(OT_TOP, TOP)
+        m.c.put(TOP, END)
+        m.c.put(TOP + 4, END)
+        m.c.put(TOP + 8, END)
+        m.c.put(TOP + 12, END)
+        # PutDispEnv stand-in records its argument: lui at,0x8010; sw a0,0x2000(at); jr ra
+        for i, w in enumerate((0x3C018010, 0xAC242000, 0x03E00008, 0)):
+            m.c.put(PUT_DISP_ENV + 4 * i, w)
+        m.c.put(0x80102000, 0)
+        # Game_Main's call: a0 = env, then the wrapper (the interpreter starts with a0 = 0).
+        call = 0x80103000
+        for i, w in enumerate((0x3C040000 | self.ENV >> 16, 0x34840000 | self.ENV & 0xFFFF,
+                               0x08000000 | (m.sym['CE_WsPutDispEnv'] >> 2) & 0x3FFFFFF, 0)):
+            m.c.put(call + 4 * i, w)
+        m.c.run(call)
+        return m.c.get(0x80102000)
+
+    def test_constants_and_pillarbox(self):
+        m = Machine()
+        aspect, magic = m.sym['g_ViewAspectX'], m.sym['g_BillboardMagic']
+        self.assertEqual(self.frame(m, False, 0), self.ENV)
+        self.assertEqual((m.c.get(aspect, 2), m.c.get(magic)), (0x199A, 0x66666667))
+        env = self.frame(m, True, 0)
+        self.assertEqual((m.c.get(aspect, 2), m.c.get(magic)), (0x1334, 0x4CCCCCCE))
+        self.assertEqual(env, m.sym['ws_pillar'])
+        self.assertEqual([m.c.get(env + 2 * i, 2) for i in range(8)], [16, 256, 640, 240, 79, 0, 192, 0])
+        self.assertEqual(self.frame(m, True, 0, env=(0, 0, 320, 240, 0, 0, 0, 0, 0, 0)), self.ENV,
+                         'other display modes (movies) are left alone')
+
+    def test_3d_frames_keep_512_one_frame_later(self):
+        m = Machine()
+        self.assertEqual(self.frame(m, True, 0x1000), m.sym['ws_pillar'], 'shows the previous (2D) image')
+        self.assertEqual(m.c.get(CAMERA_MARK, 2), 0)
+        self.assertEqual(self.frame(m, True, 0), self.ENV, 'the 3D image is shown in 512-dot mode')
+        self.assertEqual(self.frame(m, True, 0), m.sym['ws_pillar'])
+
+
+class Install(unittest.TestCase):
+    def test_edits_are_same_size_and_slots_fit(self):
+        data = W.receipt()
+        for s, (lo, hi, _) in W.SLOTS.items():
+            self.assertLessEqual(data['slots'][s]['size'], hi - lo, s)
+        sym = {k: int(v, 16) for k, v in data['symbols'].items()}
+        for address, old, new, why in W.exe_edits(sym):
+            self.assertEqual(len(old), len(new), why)
+            self.assertEqual(len(old) % 4, 0)
+
+    def test_menu_receipt_chains_cpu_level(self):
+        receipt = json.loads(W.MENU_RECEIPT.read_text())
+        self.assertEqual(receipt['previous'], dict(PreviousUpdate=0x800A7800, PreviousDispatch=0x800A7970))
+        self.assertLessEqual(len(bytes.fromhex(receipt['allocation'])), W.MENU_LIMIT - W.MENU_BASE)
+
+
+if __name__ == '__main__':
+    unittest.main()

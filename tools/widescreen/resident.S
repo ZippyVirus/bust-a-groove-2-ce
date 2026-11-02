@@ -1,0 +1,353 @@
+/* WIDESCREEN (Options > TWEAKS), resident frame-end support. New CE code, 2026-11-01.
+ *
+ * Hand-scheduled MIPS: it must fit the executable's vacated character-table slots
+ * (36 + 36 + 272 + 288 + 288 bytes). reference.c is the readable C model of every routine
+ * here; tools/test_widescreen.py runs this code (through a small MIPS model) against it.
+ *
+ * Linked at FINAL addresses, after the global-data relink; tools/widescreen.py installs it
+ * from tools/relayout.py. Relinked addresses used (Studio address + 14A0 for moved BSS):
+ *   8005495D  g_Save+0x91 (8004F650 -> 800548CC); bit 7 = WIDESCREEN
+ *   8005F982  pad halfword of the camera MATRIX 8005E4D0 (8005E4E2 + 14A0): the camera
+ *             builder 80017A50 marks "3D this frame" there (see tools/widescreen.py)
+ *   80070314  g_OrderingTableTop (8006EE74 + 14A0), the 4-entry top table (HUD)
+ *   80052E10  g_PrimNext (not moved); packets 80082048 + 2 x 4B80 (80080BA8 + 14A0)
+ *   8005F780  end of the executable image
+ *   800487B8  PutDispEnv, 800486AC DrawOTagEnv (libgpu)
+ *
+ * With WIDESCREEN ON the picture is meant for a 16:9 screen (the TV or emulator stretches
+ * the normal 4:3 signal):
+ *  - 3D frames: camera x scale 1.2 instead of 1.6 (g_ViewAspectX), billboard widths x4.8
+ *    instead of x6.4 (g_BillboardMagic), and the HUD squeezed by 3/4 about x = 256.
+ *  - other frames: the 512-dot picture in 640-dot mode over 1920 of the 2560 NTSC
+ *    scanline cycles: the exact 4:3 centre of the screen (VRAM x 16..495 shown).
+ */
+    .set noreorder
+    .set noat
+
+/* ---------------------------------------------------------------- 800527D0, 36 bytes */
+    .section .ws_data, "aw"
+    .globl g_BillboardMagic, g_ViewAspectX
+g_BillboardMagic: .word 0x66666667      /* (n << 5) * m >> 33: n * 6.4 (ON: 0x4CCCCCCD, n * 4.8) */
+g_ViewAspectX:    .half 0x199A          /* 1.6 in 4.12 (ON: 0x1333, 1.2) */
+ws_drawn3d:       .half 0               /* the frame about to be drawn ran the 3D camera */
+ws_shown3d:       .half 0               /* the frame about to be shown did */
+/* DISPENV {disp 16,y,640,240; screen 79,0,192,0}: PutDispEnv counts screen.x in 4-cycle
+ * 640-mode dots from cycle 620 and takes screen.w as a fraction /256 of 2560 cycles. */
+ws_pillar:        .half 16, 0, 640, 240, 79, 0, 192, 0, 0, 0
+
+/* ---------------------------------------------------------------- 8005279C, 36 bytes */
+/* v1 = 256 + (x - 256) * 3 / 4 for the signed 11-bit x in v0's low bits. Clobbers t8. */
+    .section .ws_sx, "ax"
+    .globl CE_WsSx
+CE_WsSx:
+    sll   $v1, $v0, 21
+    sra   $v1, $v1, 21
+    addiu $v1, $v1, -256
+    sll   $t8, $v1, 1
+    addu  $v1, $v1, $t8
+    sra   $v1, $v1, 2
+    jr    $ra
+    addiu $v1, $v1, 256
+
+/* ---------------------------------------------------------------- 8005663C, 272 bytes */
+    .section .ws_frame, "ax"
+
+/* Game_Main 8001EAC8: jal PutDispEnv -> here, same argument (a0 = DISPENV). At this call
+ * the ordering table about to be drawn (the next call, DrawOTagEnv) is complete, so its
+ * HUD is squeezed here too. */
+    .globl CE_WsPutDispEnv
+CE_WsPutDispEnv:
+    lui   $at, 0x8005
+    lbu   $t0, 0x495D($at)
+    lui   $t1, %hi(ws_drawn3d)
+    lhu   $t2, %lo(ws_drawn3d)($t1)
+    lui   $t3, 0x8006
+    lhu   $t4, -0x067E($t3)             /* camera mark 8005F982 */
+    srl   $t0, $t0, 7                   /* WIDESCREEN */
+    sh    $t2, %lo(ws_shown3d)($t1)     /* this frame shows the image drawn last frame */
+    sh    $t4, %lo(ws_drawn3d)($t1)
+    sh    $zero, -0x067E($t3)
+    negu  $t5, $t0                      /* ON: each constant minus a quarter of itself */
+    andi  $t6, $t5, 0x199A >> 2
+    li    $t7, 0x199A
+    subu  $t7, $t7, $t6
+    sh    $t7, %lo(g_ViewAspectX)($t1)  /* 0x199A or 0x1334 */
+    lui   $t7, 0x6666
+    ori   $t7, $t7, 0x6667
+    srl   $t6, $t7, 2
+    and   $t6, $t6, $t5
+    subu  $t7, $t7, $t6
+    beqz  $t0, put
+    sw    $t7, %lo(g_BillboardMagic)($t1)   /* 0x66666667 or 0x4CCCCCCE */
+    beqz  $t4, 1f                       /* the frame being drawn has no 3D camera */
+    addiu $sp, $sp, -8
+    sw    $ra, 0($sp)
+    jal   CE_WsSqueezeHud
+    sw    $a0, 4($sp)
+    lw    $a0, 4($sp)
+    lw    $ra, 0($sp)
+    lui   $t1, %hi(ws_shown3d)
+    lhu   $t2, %lo(ws_shown3d)($t1)
+1:  addiu $sp, $sp, 8
+    bnez  $t2, put                      /* the image on screen is a 3D frame */
+    lw    $t6, 4($a0)
+    lui   $t7, 240
+    ori   $t7, $t7, 512
+    bne   $t6, $t7, put                 /* only the game's own 512x240 buffers */
+    lh    $t6, 2($a0)
+    addiu $a0, $t1, %lo(ws_pillar)
+    sh    $t6, 2($a0)                   /* which of the two buffers */
+put:
+    j     0x800487B8
+    nop
+
+/* Sprite -> quad, second half (from CE_WsRect): t5 = q, v0 = y << 16, t1/t2 = squeezed
+ * left/right, t7 = width - 1, t8 = height << 16, a3 = texture page. */
+quad_tail:
+    lw    $t3, 8($a1)                   /* sprite uv0 + clut */
+    or    $v1, $v0, $t1
+    sw    $v1, 8($t5)                   /* q[2] top left */
+    or    $v1, $v0, $t2
+    sw    $v1, 16($t5)                  /* q[4] top right */
+    sw    $t3, 12($t5)                  /* q[3] uv0 + clut */
+    addu  $v1, $t3, $t7
+    andi  $v1, $v1, 0xFFFF
+    sll   $at, $a3, 16
+    or    $v1, $v1, $at
+    sw    $v1, 20($t5)                  /* q[5] uv1 + texture page */
+    addu  $v0, $v0, $t8
+    or    $v1, $v0, $t1
+    sw    $v1, 24($t5)                  /* q[6] bottom left */
+    or    $v1, $v0, $t2
+    sw    $v1, 32($t5)                  /* q[8] bottom right */
+    andi  $v1, $t3, 0xFFFF
+    srl   $t8, $t8, 8
+    addu  $v1, $v1, $t8
+    addiu $v1, $v1, -0x100              /* v0 + h - 1 */
+    sw    $v1, 28($t5)                  /* q[7] uv2 */
+    addu  $v1, $v1, $t7
+    j     CE_WsNextPacket               /* the walk continues after the quad */
+    sw    $v1, 36($t5)                  /* q[9] uv3 */
+
+/* ---------------------------------------------------------------- 8003B8BC, 288 bytes */
+/* Squeeze every 2D primitive in the frame's top ordering table (the game's HUD):
+ *   polygons 20h..3Fh   every vertex
+ *   tiles    60h..7Fh   the left edge; variable-size tiles also their width
+ *   sprites  64h..67h   variable size and last in their packet: a textured quad from the
+ *                       frame's packet buffer replaces them; otherwise (or without room)
+ *                       only their left edge moves
+ *   E1h                 remembered as the sprites' texture page
+ *   00h/01h/E2h..E6h    skipped; anything else ends the packet (lines, fills, transfers)
+ * Packets below the image end (libgpu's terminator) are not touched.
+ * Uses caller-saved registers only; t9 keeps the return address.
+ * Walk registers: a0 tag, a1 command, a2 packet end, a3 sprite texture page. */
+    .section .ws_hud, "ax"
+    .globl CE_WsSqueezeHud
+CE_WsSqueezeHud:
+    move  $t9, $ra
+    lui   $at, 0x8007
+    lw    $a0, 0x0314($at)
+    move  $a3, $zero
+    addiu $a0, $a0, 12                  /* entry 3 is drawn first */
+packet:
+    lui   $at, 0x8005
+    ori   $at, $at, 0xF780
+    sltu  $at, $a0, $at
+    bnez  $at, CE_WsNextPacket
+    lw    $t0, 0($a0)
+    addiu $a1, $a0, 4
+    srl   $t0, $t0, 24
+    sll   $t0, $t0, 2
+    addu  $a2, $a1, $t0
+    .globl CE_WsCommand
+CE_WsCommand:
+    sltu  $at, $a1, $a2
+    beqz  $at, CE_WsNextPacket
+    nop
+    lw    $t2, 0($a1)
+    nop
+    srl   $t3, $t2, 24                  /* command */
+    addiu $at, $t3, -0x20
+    sltiu $at, $at, 0x20
+    beqz  $at, not_polygon
+    andi  $t5, $t3, 0x10
+    srl   $t5, $t5, 2                   /* gouraud: a colour word before later vertices */
+    andi  $t6, $t3, 4                   /* textured: a uv word after each vertex */
+    addiu $t6, $t6, 4
+    addu  $t6, $t6, $t5                 /* bytes from one vertex to the next */
+    andi  $t7, $t3, 8
+    srl   $t7, $t7, 3
+    j     CE_WsPolyScan                 /* full-width polygons are left alone */
+    addiu $t7, $t7, 3                   /* 3 or 4 vertices */
+    .globl CE_WsPolySqueeze
+CE_WsPolySqueeze:
+    addiu $a1, $a1, 4
+vertex:
+    lw    $v0, 0($a1)
+    jal   CE_WsSx
+    addiu $t7, $t7, -1
+    andi  $v1, $v1, 0xFFFF
+    srl   $v0, $v0, 16
+    sll   $v0, $v0, 16
+    or    $v0, $v0, $v1
+    sw    $v0, 0($a1)
+    bnez  $t7, vertex
+    addu  $a1, $a1, $t6
+    b     CE_WsCommand
+    subu  $a1, $a1, $t5                 /* no colour word after the last vertex */
+not_polygon:
+    addiu $at, $t3, -0x60
+    sltiu $at, $at, 0x20
+    bnez  $at, CE_WsRect
+    addiu $at, $t3, -0xE1
+    bnez  $at, not_texpage
+    andi  $at, $t2, 0x9FF
+    move  $a3, $at
+skip:
+    b     CE_WsCommand
+    addiu $a1, $a1, 4
+not_texpage:
+    sltiu $at, $t3, 2
+    bnez  $at, skip
+    addiu $at, $t3, -0xE2
+    sltiu $at, $at, 5
+    bnez  $at, skip
+    .globl CE_WsNextPacket
+CE_WsNextPacket:                        /* (the bnez delay slot above only loads t0) */
+    lw    $t0, 0($a0)
+    lui   $at, 0x00FF
+    ori   $at, $at, 0xFFFF
+    and   $t0, $t0, $at
+    beq   $t0, $at, 1f
+    lui   $at, 0x8000
+    b     packet
+    or    $a0, $t0, $at
+1:  jr    $t9
+    nop
+
+/* ---------------------------------------------------------------- 800448CC, 288 bytes */
+/* Rectangle at a1 (t2 = command word, t3 = command); continues the walk. */
+    .section .ws_rect, "ax"
+    .globl CE_WsRect
+CE_WsRect:
+    lw    $t0, 4($a1)                   /* xy */
+    andi  $t4, $t3, 4
+    addu  $t4, $t4, $a1                 /* size word at 8(t4) (after a sprite's uv word) */
+    andi  $t5, $t3, 0x18                /* 1/8/16-pixel forms have no size word */
+    sltiu $t6, $t5, 1
+    sll   $t6, $t6, 2
+    addu  $t6, $t6, $t4
+    addiu $t6, $t6, 8                   /* next command */
+    lw    $t8, 8($t4)
+    move  $v0, $t0
+    jal   CE_WsSx
+    andi  $t7, $t8, 0x3FF               /* width */
+    move  $t1, $v1                      /* left */
+    jal   CE_WsSx
+    addu  $v0, $t0, $t7
+    move  $t2, $v1                      /* right */
+    lw    $t8, 8($t4)                   /* the size word again (CE_WsSx uses t8) */
+    srl   $v0, $t0, 16
+    sll   $v0, $v0, 16                  /* y << 16 */
+    andi  $v1, $t1, 0xFFFF
+    or    $v1, $v1, $v0
+    bnez  $t5, rect_done                /* fixed size: the corner only */
+    sw    $v1, 4($a1)
+    andi  $t5, $t3, 4
+    srl   $t8, $t8, 16
+    beqz  $t5, CE_WsTile
+    sll   $t8, $t8, 16                  /* height << 16 */
+sprite:
+    bne   $t6, $a2, rect_done           /* the quad must end its packet */
+    lui   $at, 0x8005
+    lw    $t5, 0x2E10($at)              /* q = g_PrimNext */
+    lui   $at, 0x8008
+    ori   $at, $at, 0x2048
+    subu  $v1, $t5, $at                 /* offset into the two frame buffers */
+    sltiu $at, $v1, 0x4B80 - 40 + 1     /* room in the first half */
+    bnez  $at, 1f
+    addiu $v1, $v1, -0x4B80
+    sltiu $at, $v1, 0x4B80 - 40 + 1     /* room in the second half */
+    beqz  $at, rect_done
+1:  addiu $v1, $t5, 40
+    lui   $at, 0x8005
+    sw    $v1, 0x2E10($at)
+    lw    $v1, 0($a0)                   /* q[0]: 9 words, then the packet's old successor */
+    lui   $at, 0x0900
+    sll   $v1, $v1, 8
+    srl   $v1, $v1, 8
+    or    $v1, $v1, $at
+    sw    $v1, 0($t5)
+    lw    $v1, 0($a1)                   /* q[1]: colour; sprite 64h..67h -> quad 2Ch..2Fh */
+    lui   $at, 0x2C00
+    sll   $v1, $v1, 6
+    srl   $v1, $v1, 6
+    or    $v1, $v1, $at
+    sw    $v1, 4($t5)
+    subu  $v1, $a1, $a0                 /* the packet keeps the words before the sprite */
+    addiu $v1, $v1, -4
+    sll   $v1, $v1, 22
+    sll   $at, $t5, 8
+    srl   $at, $at, 8
+    or    $v1, $v1, $at
+    sw    $v1, 0($a0)
+    move  $a0, $t5                      /* the walk resumes from the quad's link */
+    addiu $t7, $t7, -1                  /* texels u0 .. u0+w-1 (never past 255 in a page) */
+    andi  $t1, $t1, 0xFFFF
+    j     quad_tail
+    andi  $t2, $t2, 0xFFFF
+rect_done:
+    j     CE_WsCommand
+    move  $a1, $t6
+
+/* ---------------------------------------------------------------- 8004F4C8, 116 bytes */
+/* Polygon at a1 (t5 gouraud bytes, t6 vertex stride, t7 vertices): a polygon that spans the
+ * whole screen (some x <= 0 and some x >= 511: a fade, flash or full-width band) keeps its
+ * coordinates; any other continues to CE_WsPolySqueeze. */
+    .section .ws_poly, "ax"
+    .globl CE_WsPolyScan
+CE_WsPolyScan:
+    addiu $t0, $a1, 4
+    move  $t1, $t7
+    move  $t2, $zero                    /* some x <= 0 */
+    move  $t4, $zero                    /* some x >= 511 */
+1:  lw    $v0, 0($t0)
+    addiu $t1, $t1, -1
+    sll   $v0, $v0, 21
+    sra   $v0, $v0, 21
+    slti  $at, $v0, 1
+    or    $t2, $t2, $at
+    slti  $at, $v0, 511
+    xori  $at, $at, 1
+    or    $t4, $t4, $at
+    bnez  $t1, 1b
+    addu  $t0, $t0, $t6
+    and   $t2, $t2, $t4
+    beqz  $t2, CE_WsPolySqueeze
+    nop
+    j     CE_WsCommand
+    subu  $a1, $t0, $t5                 /* no colour word after the last vertex */
+
+/* ---------------------------------------------------------------- 80056990, 72 bytes */
+/* Variable-size tile (from CE_WsRect; t0 original xy, t1/t2 squeezed left/right, t7 width,
+ * t8 height << 16, t4 + 8 size word, t6 next command). A tile spanning the whole screen
+ * (fades, flashes) keeps its original position and size. */
+    .section .ws_tile, "ax"
+    .globl CE_WsTile
+CE_WsTile:
+    sll   $v0, $t0, 21
+    sra   $v0, $v0, 21                  /* original x */
+    addu  $at, $v0, $t7
+    slti  $at, $at, 511
+    bnez  $at, 1f                       /* right edge before 511: squeeze */
+    slti  $at, $v0, 1
+    beqz  $at, 1f                       /* left edge after 0: squeeze */
+    nop
+    sw    $t0, 4($a1)                   /* full width: undo the left-edge move */
+    j     CE_WsCommand
+    move  $a1, $t6
+1:  subu  $v1, $t2, $t1                 /* the squeezed width */
+    or    $v1, $v1, $t8
+    sw    $v1, 8($t4)
+    j     CE_WsCommand
+    move  $a1, $t6

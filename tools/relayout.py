@@ -720,6 +720,8 @@ def apply(src, dst):
     added_stages.install(exe)
     import bag1_soft_clamp
     bag1_soft_clamp.install(exe)            # after added_stages retargets the old loader's caller
+    import widescreen
+    widescreen.install(exe)                 # Options > TWEAKS > WIDESCREEN resident code and sites
     for n, d in files.items():
         if isinstance(dst, dict):
             Path(dst[n]).write_bytes(d)
