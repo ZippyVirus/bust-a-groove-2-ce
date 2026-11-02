@@ -41,6 +41,7 @@ PACKAGE_ADDR = 0x800CB200          # select_variants.h VARIANT_PACKAGE_ADDR
 ROW_BASE = 0x800C7800              # row 212 load address (gaso_select.c PREVIEW)
 ROW_LIMIT = 0x800F8CF8             # end of the row's load budget (decompressed entry 13)
 PACKAGE_OFFSET = PACKAGE_ADDR - ROW_BASE
+HEAT_PORTRAIT = 0x800D0000        # supplied 152x227 art in the fixed 152x240 TIM slot
 HEAT1_PREVIEW = 0x800CD000         # select_variants.h: Heat (BAG1) stage preview TIM after the package
 MAGIC = 0x53560000
 OBJECTS = 24
@@ -310,9 +311,27 @@ def attach(row):
     heat1 = heat1_preview()
     if heat1:
         row += bytes(HEAT1_PREVIEW - ROW_BASE - len(row)) + heat1
+    art = heat_portrait()
+    if ROW_BASE + len(row) > HEAT_PORTRAIT:
+        raise ValueError('stage preview overlaps the supplied Heat portrait')
+    row += bytes(HEAT_PORTRAIT - ROW_BASE - len(row)) + art
     if ROW_BASE + len(row) > ROW_LIMIT:
         raise ValueError('the select extras row exceeds its load budget')
     return row
+
+
+def heat_portrait():
+    """Keep the supplied texels at their authored size, top-left in the retail slot."""
+    from PIL import Image
+    from hamm_assets import rgba_tim
+    source = Image.open(ROOT / 'tools/assets/heat/select_art.png').convert('RGBA')
+    if source.size != (152, 227):
+        raise ValueError('Expected the supplied 152x227 Heat image')
+    canvas = Image.new('RGBA', (152, 240))
+    canvas.paste(source, (0, 0))
+    tim = rgba_tim(canvas, 1, (512, 0), (512, 240))
+    assert len(tim) == 0x90A0
+    return tim
 
 
 def heat1_preview():
