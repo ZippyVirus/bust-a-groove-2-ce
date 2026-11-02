@@ -55,9 +55,8 @@ FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abica
 def source_digest():
     h = hashlib.sha256()
     for path in SOURCES:
-        h.update(path.read_bytes().replace(b'
-', b'
-'))   # independent of checkout line endings
+        # Independent of checkout line endings.
+        h.update(path.read_bytes().replace(bytes((13, 10)), bytes((10,))))
     return h.hexdigest()
 
 
