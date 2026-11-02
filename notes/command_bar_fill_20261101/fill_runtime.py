@@ -62,10 +62,10 @@ def check(st, side, pk):
         assert not filled and not quads, st
         assert all(p['clut'] in (GREEN, GREEN_FLASH, RED, RED_FLASH) for p in frame)
         return
-    want = 56 * sum(clock >= t for t in b[:3])
-    assert fill == want, (fill, want, clock, b)
     ages = [clock - t for t in b[:3] if 0 <= clock - t < 8]
-    shade = 0x60 + (8 - ages[-1]) * 19 if ages else 0x60
+    want = 56 * sum(clock >= t for t in b[:3]) if ages else 0  # nothing lit between flashes
+    assert fill == want, (fill, want, clock, b)
+    shade = 0x20 + (8 - ages[-1]) * 27 if ages else None
     for p in filled:
         assert p['clut'] == GREEN_FLASH and p['h'] == 17 and p['shade'] == shade, (p, shade, st)
     for p in frame:
@@ -98,6 +98,8 @@ def shot_key(st):
         return 'seg3'
     if st['clock'] - st['beats'][0] < 2:
         return 'begin'
+    if f == 0 and age < 0 and st['clock'] - st['beats'][0] >= 8:
+        return 'between'
     return 'hold' if age >= 9 else None
 
 
@@ -177,6 +179,7 @@ def summarize(rows, mode):
         else:
             assert res[side]['max_fill'] == 168 and q and len(res[side]['shades']) > 1
             assert {r['fill'] for r in d} <= {0, 56, 112, 168}, sorted({r['fill'] for r in d})
+            assert any(r['fill'] == 0 and r['clock'] >= r['beats'][0] + 8 for r in d), 'never dark between flashes'
     return res
 
 

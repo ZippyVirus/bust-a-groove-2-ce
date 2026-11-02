@@ -27,7 +27,7 @@ if 'sheet' not in sys.argv:
         h.call('set_speed', speed=1)
         h.call('continue')
 
-rows = ['begin', 'seg1', 'beat2', 'seg2', 'beat3', 'seg3', 'bounce', 'hold']
+rows = ['begin', 'seg1', 'between', 'beat2', 'seg2', 'beat3', 'seg3', 'bounce', 'hold']
 for name, side in (('normal', 0), ('normal', 1), ('easy', 1), ('mix', 0), ('two_normal', 1), ('gaso_vs', 0)):
     found = [(k, OUT / f'{name}_side{side}_{k}.png') for k in rows]
     found = [f for f in found if f[1].exists()]

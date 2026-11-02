@@ -1,20 +1,16 @@
 {
   "summary": {
     "0": {
-      "samples": 125,
+      "samples": 143,
       "native_mode": 2,
       "human_flag": 1,
-      "min_fill": 56,
+      "min_fill": 0,
       "max_fill": 168,
       "shades": [
-        96,
-        115,
-        134,
-        153,
-        172,
-        191,
-        210,
-        229,
+        86,
+        140,
+        194,
+        221,
         248
       ],
       "bounce_rows": 8,
@@ -25,23 +21,18 @@
         33
       ],
       "popup_rows": 0,
-      "arrow_rows": 125
+      "arrow_rows": 143
     },
     "1": {
-      "samples": 116,
+      "samples": 133,
       "native_mode": 2,
       "human_flag": 0,
-      "min_fill": 56,
+      "min_fill": 0,
       "max_fill": 168,
       "shades": [
-        96,
-        115,
-        134,
-        153,
-        172,
-        191,
-        210,
-        229,
+        86,
+        140,
+        194,
         248
       ],
       "bounce_rows": 7,
@@ -52,7 +43,7 @@
         33
       ],
       "popup_rows": 0,
-      "arrow_rows": 116
+      "arrow_rows": 133
     }
   },
   "shots": [
@@ -67,6 +58,10 @@
     [
       0,
       "begin"
+    ],
+    [
+      0,
+      "between"
     ],
     [
       0,
@@ -95,6 +90,10 @@
     [
       1,
       "beat3"
+    ],
+    [
+      1,
+      "between"
     ],
     [
       1,
@@ -118,14 +117,14 @@
     ]
   ],
   "verified_bytes": 7314,
-  "build": "cc9feb92024b8e3b452ceaafc2a53c56bc72a202fdac290294d9f80dabf0faf5",
-  "stage": 0,
+  "build": "396e71119eba35d82745403678fe675f40a73897fd5ac3002ae3c728e5732d22",
+  "stage": 4,
   "dancers": [
     0,
     0,
     0,
     0,
-    0,
+    16,
     0,
     0,
     0
