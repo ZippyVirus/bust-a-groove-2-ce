@@ -1,4 +1,4 @@
-"""Recheck both completed features on the combined candidate via owned port 2346."""
+"""Recheck both completed features on the combined candidate on private port 2351, test image."""
 import importlib.util
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / 'guidance'
 OUT.mkdir(exist_ok=True)
-sys.path[:0] = [str(ROOT/'tools'), str(ROOT/'notes/four_beat_guidance_20261030/candidate')]
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT/'tools'), str(ROOT/'notes/four_beat_guidance_20261030/candidate')]
 import mcp_client
 import runtime
 
@@ -21,9 +21,9 @@ def load(name, path):
 fill = load('combined_fill', ROOT/'notes/command_bar_fill_20261101/fill_runtime.py')
 trace = load('combined_trace', ROOT/'notes/four_beat_guidance_20261030/trace_play.py')
 fill.OUT = runtime.OUT = trace.OUT = OUT
-runtime.IMAGE = ROOT/'BAG2_build/candidate'
+runtime.IMAGE = ROOT/'BAG2_build/tests/integration-flash'
 summary = {}
-with mcp_client.NativeMCP('http://127.0.0.1:2346/mcp') as client:
+with mcp_client.NativeMCP('http://127.0.0.1:2351/mcp') as client:
     h = runtime.Harness(client)
     for name in sys.argv[1:] or list(fill.ROUTES):
         mode, kw = fill.ROUTES[name]

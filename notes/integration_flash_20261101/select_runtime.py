@@ -13,7 +13,8 @@ import types
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent/'select'
 OUT.mkdir(exist_ok=True)
-os.environ['DUCKSTATION_MCP_URL'] = 'http://127.0.0.1:2346/mcp'
+os.environ['DUCKSTATION_MCP_URL'] = 'http://127.0.0.1:2351/mcp'
+os.environ['BAG2CE_CANDIDATE'] = str(ROOT/'BAG2_build/tests/integration-flash')
 sys.path.insert(0,str(ROOT/'notes/css_variants_20261101/runtime'))
 import css
 css.OUT = OUT

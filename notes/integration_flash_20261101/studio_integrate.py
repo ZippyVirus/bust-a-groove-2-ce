@@ -48,7 +48,7 @@ b = {c['name']: c for c in json.loads(after)['components']}
 assert a.keys() == b.keys()
 changed = [n for n in a if a[n] != b[n]]
 assert changed == ['Game Flow'], changed
-incoming = json.loads(subprocess.check_output(['git', 'show', '5f69391:patches/ghidra/edits.json'], cwd=ROOT))
+incoming = json.loads(subprocess.check_output(['git', 'show', '9cb12cb:patches/ghidra/edits.json'], cwd=ROOT))
 expected = next(c for c in incoming['components'] if c['name'] == 'Game Flow')
 assert b['Game Flow'] == expected, 'Canonical Game Flow differs from reviewed task delta'
 for n in a:
