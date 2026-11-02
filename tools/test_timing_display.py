@@ -142,7 +142,9 @@ class TimingTests(unittest.TestCase):
             for side in (0,1):
                 for mode in (0,2):
                     for clock in range(beats[0],beats[4]):
-                        expected=56*sum(clock>=t for t in beats[:3])
+                        # Progress shows only during a beat's flash; between flashes the row is native.
+                        ages=[clock-t for t in beats[:3] if 0<=clock-t<8]
+                        expected=56*sum(clock>=t for t in beats[:3]) if ages else 0
                         reference=None
                         for human,entered in ((1,0),(1,2),(0,-1),(0,2)):
                             m=self.guidance_row(side,clock,beats,mode,human,entered)
@@ -151,9 +153,7 @@ class TimingTests(unittest.TestCase):
                             filled=[p for p in frame if p[4]!=0x7f]
                             self.assertEqual(sum(struct.unpack_from('<h',p,16)[0] for p in filled),expected)
                             shades={p[4] for p in filled};self.assertLessEqual(len(shades),1)
-                            ages=[clock-t for t in beats[:3] if 0<=clock-t<8]
-                            want=0x60+(8-ages[-1])*19 if ages else 0x60
-                            if filled:self.assertEqual(shades,{want})
+                            if filled:self.assertEqual(shades,{0x20+(8-ages[-1])*27})
                             # Full height, native flash-green row, and the unfilled part keeps its row.
                             normal=[p for p in frame if p[4]==0x7f and struct.unpack_from('<h',p,8)[0]<30+side*255+168]
                             for f in filled:
@@ -202,8 +202,9 @@ class TimingTests(unittest.TestCase):
                 m=self.guidance_row(side,clock,popup=1)
                 packets=self.gpu_packets(m)
                 self.assertFalse(any(p[7]&0xfc==0x2c for p in packets))
-                filled=[p for p in packets if p[7]==0x66 and p[4]==0x60]
-                self.assertEqual(sum(struct.unpack_from('<h',p,16)[0] for p in filled),168)
+                # Beat 4 belongs to the red box: the green is back on its native row.
+                filled=[p for p in packets if p[7]==0x66 and p[4]!=0x7f]
+                self.assertEqual(filled,[])
                 self.assertEqual(m.get(0x8009EE70+side*6+5,'B'),1)
 
     def test_guidance_holds_when_paused_and_resets_at_native_next_bar(self):
@@ -211,7 +212,7 @@ class TimingTests(unittest.TestCase):
             m=self.guidance_row(side,179)
             m.write(0x8005F7E0,struct.pack('<9h',100,120,140,160,180,200,220,240,260))
             m.put(0x8005FB74,4,'h')
-            for clock,expected in ((180,56),(199,56),(200,112),(220,168),(240,168),(259,168)):
+            for clock,expected in ((180,56),(187,56),(188,0),(199,0),(200,112),(207,112),(208,0),(220,168),(227,168),(228,0),(240,0),(259,0)):
                 reference=None
                 for _ in range(3):
                     m.put(0x8008A354,clock);m.put(0x8005F7C0,5+(clock-180)//20,'h')

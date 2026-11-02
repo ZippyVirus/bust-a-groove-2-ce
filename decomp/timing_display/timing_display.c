@@ -118,29 +118,31 @@ void Hud_DrawButtonPopup(u8 side)
 }
 
 /* CE code (new, not decompiled original). No independent animation clock: the
- * green section lights one third on each of native beats 1, 2 and 3, the red box
- * answers at the exact beat-4 judge centre, and the fill holds until the next bar.
+ * green section shows its progress only while a beat flashes: one third on native
+ * beat 1, two on beat 2, all on beat 3, returning to the native dark row between
+ * flashes. The red box answers at the exact beat-4 judge centre.
  * guidance is side+1, or zero for the unchanged native entry/Mix mode.
  * Native CLUT rows at runtime: 67 = normal green (0,0x40,0), 66 = the game's own
  * flash green (0x50,0xD8,0), 69/68 = red and red flash. Rows share silhouette
  * indices, so filled pixels switch to row 66 with no new texture or palette. */
-enum { FILL_SHADE=0x60, FILL_FLASH_STEP=19, BEAT_FX_TICKS=8, FILL_STEP=56 };
+enum { FILL_FADE=0x20, FILL_FLASH_STEP=27, BEAT_FX_TICKS=8, FILL_STEP=56 };
 static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
 static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
 {
-    int i,mid=0,end=0,fill=0,age=BEAT_FX_TICKS,shade,u,v,lit=FILL_SHADE; u16 clut;
+    int i,mid=0,end=0,fill=0,age=BEAT_FX_TICKS,shade,u,v,lit=0; u16 clut;
     u32 *mode; SPRT *s;
     if(g_CommandsStarted && g_FramesSinceAheadBeat<5) {
         if((g_BeatAheadIndex&3)==0) end=-1; else mid=-1;
     }
     if(guidance && g_CommandsStarted && g_BeatIndex>0) {
         age=g_XaClock-g_BeatTimes[g_BarBeat+3];
-        /* Beats 1,2,3 each add a segment; the flash decays to the held level. */
+        /* Beats 1,2,3 each add a segment. Nothing is lit once the flash has faded
+         * (lit stays 0): it ends near the native green, so there is no hard cut. */
         for(i=0;i<3;i++) {
             int beat=g_XaClock-g_BeatTimes[g_BarBeat+i];
             if(beat>=0) {
                 fill+=FILL_STEP;
-                if(beat<BEAT_FX_TICKS) lit=FILL_SHADE+(BEAT_FX_TICKS-beat)*FILL_FLASH_STEP;
+                if(beat<BEAT_FX_TICKS) lit=FILL_FADE+(BEAT_FX_TICKS-beat)*FILL_FLASH_STEP;
             }
         }
     } else guidance=0;
@@ -162,7 +164,7 @@ static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
         /* Steps land on piece boundaries, so a piece is wholly lit or wholly
          * native. All lit pieces share one brightness, independent of arrow entry. */
         shade=0x7f;
-        if(i<6 && fill>i*28) { shade=lit; clut-=0x40; }
+        if(i<6 && lit && fill>i*28) { shade=lit; clut-=0x40; }
         mode=(u32*)g_PrimNext; s=(SPRT*)(mode+2); g_PrimNext=mode+7;
         s->tag=0x04000000; s->code=0x66;
         s->r0=s->g0=s->b0=shade;
