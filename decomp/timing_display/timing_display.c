@@ -125,7 +125,7 @@ void Hud_DrawButtonPopup(u8 side)
  * Native CLUT rows at runtime: 67 = normal green (0,0x40,0), 66 = the game's own
  * flash green (0x50,0xD8,0), 69/68 = red and red flash. Rows share silhouette
  * indices, so filled pixels switch to row 66 with no new texture or palette. */
-enum { FILL_FADE=0x20, FILL_FLASH_STEP=27, BEAT_FX_TICKS=8, FILL_STEP=56 };
+enum { FILL_FLASH=0xF8, BEAT_FX_TICKS=8, FILL_STEP=56 };
 static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
 static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
 {
@@ -136,13 +136,13 @@ static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
     }
     if(guidance && g_CommandsStarted && g_BeatIndex>0) {
         age=g_XaClock-g_BeatTimes[g_BarBeat+3];
-        /* Beats 1,2,3 each add a segment. Nothing is lit once the flash has faded
-         * (lit stays 0): it ends near the native green, so there is no hard cut. */
+        /* Beats 1,2,3 each add a segment. The flash is all or nothing: full brightness
+         * for its whole length, then the native dark row with no fade or remnant. */
         for(i=0;i<3;i++) {
             int beat=g_XaClock-g_BeatTimes[g_BarBeat+i];
             if(beat>=0) {
                 fill+=FILL_STEP;
-                if(beat<BEAT_FX_TICKS) lit=FILL_FADE+(BEAT_FX_TICKS-beat)*FILL_FLASH_STEP;
+                if(beat<BEAT_FX_TICKS) lit=FILL_FLASH;
             }
         }
     } else guidance=0;

@@ -14,7 +14,7 @@ own flash green (0x50,0xD8,0), rows 69/68 are red and red flash. The silhouette 
 - Lit pixels use native row 66. All other pixels keep row 67 at 127. Height stays 17.
 - User correction, same day: the fill no longer moves at constant speed. One third lights on each of beats 1, 2 and 3 (56 pixels, two pieces); beat 4 belongs to the red box. This overrides "continuous" in the task brief. Steps land on piece boundaries, so the sprite split was removed and row packet size matches native.
 - Second user correction, same day: progress is visible only during flashes. Between flashes the row is the native dark row; it no longer stays lit.
-- Beats 1, 2 and 3 are read from `g_BeatTimes`. For 8 ticks, modulation is `0x20 + (8-age)*27` (peak 0xF8, fades close to native green), then nothing is lit.
+- Beats 1, 2 and 3 are read from `g_BeatTimes`. For 8 ticks, modulation is a constant 0xF8, then nothing is lit. Third user correction, same day: the fade left a green remnant, so it was removed and the row has only two shades.
 - The native red flash is held through the bounce. It used to end one tick after the bounce began.
 - Bounce peak is 1.25 (was 1.125), below the native JUST glow's 1.5.
 - Timing, the Mix bypass, JUST precedence and input handling are unchanged. No new textures, palettes, heap or OT slots.

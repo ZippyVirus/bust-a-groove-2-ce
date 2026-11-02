@@ -153,7 +153,7 @@ class TimingTests(unittest.TestCase):
                             filled=[p for p in frame if p[4]!=0x7f]
                             self.assertEqual(sum(struct.unpack_from('<h',p,16)[0] for p in filled),expected)
                             shades={p[4] for p in filled};self.assertLessEqual(len(shades),1)
-                            if filled:self.assertEqual(shades,{0x20+(8-ages[-1])*27})
+                            if filled:self.assertEqual(shades,{0xF8})
                             # Full height, native flash-green row, and the unfilled part keeps its row.
                             normal=[p for p in frame if p[4]==0x7f and struct.unpack_from('<h',p,8)[0]<30+side*255+168]
                             for f in filled:
