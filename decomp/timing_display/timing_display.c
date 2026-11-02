@@ -134,6 +134,9 @@ static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
     if(g_CommandsStarted && g_FramesSinceAheadBeat<5) {
         if((g_BeatAheadIndex&3)==0) end=-1; else mid=-1;
     }
+    /* Guided rows never use the native whole-row lead flash, including the one
+     * before the first beat: zero beats looks exactly like between beats. */
+    if(guidance) mid=0;
     if(guidance && g_CommandsStarted && g_BeatIndex>0) {
         age=g_XaClock-g_BeatTimes[g_BarBeat+3];
         /* Beats 1,2,3 each add a segment. The flash is all or nothing: full brightness
@@ -147,7 +150,6 @@ static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
         }
     } else guidance=0;
     if(guidance) {
-        mid=0;
         /* Native red flash leads by four ticks; hold it through the bounce. */
         if((unsigned)age<BEAT_FX_TICKS) end=-1;
     }

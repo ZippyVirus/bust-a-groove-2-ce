@@ -169,9 +169,29 @@ class TimingTests(unittest.TestCase):
                             else:self.assertEqual(reference,geom)
                             self.assertLessEqual(len(m.packets()),3*28+8*28+12)
 
+    def test_guided_row_has_two_shades_and_zero_beats_matches_between_beats(self):
+        beats=(100,120,140,160,180)
+        def green(clock,side,mode):
+            frame=[p for p in self.gpu_packets(self.guidance_row(side,clock,beats,mode)) if p[7]==0x66]
+            return [(p[4],struct.unpack_from('<H',p,14)[0]) for p in frame][:6]
+        for side in (0,1):
+            for mode in (0,2):
+                # Between beats (past beat 1's flash) is the reference dark row.
+                dark=green(110,side,mode)
+                self.assertEqual({s for s,_ in dark},{0x7f})
+                # Zero beats, including the four ticks in which native code leads the first beat.
+                for clock in range(80,100):
+                    self.assertEqual(green(clock,side,mode),dark,(side,mode,clock))
+                for clock in range(100,180):
+                    row=green(clock,side,mode)
+                    self.assertLessEqual({s for s,_ in row},{0x7f,0xF8},clock)
+                    lit=any(0<=clock-t<8 for t in beats[:3])
+                    if not lit:self.assertEqual(row,dark,(side,mode,clock))
+                    self.assertEqual(any(s==0xF8 for s,_ in row),lit,clock)
+
     def test_mix_command_row_packets_match_native_for_each_side_and_beat(self):
         for side in (0,1):
-            for clock in range(100,180):
+            for clock in range(80,180):
                 m=self.guidance_row(side,clock,mode=1)
                 old=Machine()
                 for a,n in ((0x8005FC06,1),(0x8005FBDA,2),(0x8005FC7E,2),(0x8005E2F8+side*36,1)):
