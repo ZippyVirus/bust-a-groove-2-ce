@@ -154,23 +154,37 @@ static int portrait_key(int object, const SelectVariant *v)
 {
     if (!v)
         return object;
-    return (u8)v->portrait | (v->flags & VARIANT_SWAP_RB ? 0x80 : 0);
+    if (v->portrait < 0)
+        return 0x40;                 /* explicit empty portrait, distinct from the 0xFF cache sentinel */
+    return (v->portrait == 0 ? 0x20 : (u8)v->portrait) | (v->flags & VARIANT_SWAP_RB ? 0x80 : 0);
 }
 
 /* Portrait_Upload (80092100) with the variant's image. */
 static void upload_portrait(int side, int key)
 {
-    TimSprite *slot = &PORTRAITS[side], *img = &PORTRAITS[key & 0x7F];
+    TimSprite *slot = &PORTRAITS[side], *img = &PORTRAITS[key & 0x1F];
     const void *clut = img->clut_data;
+    const void *pixels = img->pixel_data;
     int i;
+
+    /* NEW CE asset: both Heat versions share the supplied art. The row is
+     * loaded before the native update; never alter the retail archive or descriptor. */
+    if ((key & 0x1F) == 0) {
+        clut = (const void *)0x800D0014;
+        pixels = (const void *)0x800D0220;
+    }
 
     slot->w = 152;
     slot->h = 240;
     slot->pixel_rect[2] = 76;
     slot->pixel_rect[3] = 240;
-    LoadImage(slot->pixel_rect, img->pixel_data);
-    if (key & 0x80) {
-        const u16 *src = img->clut_data;
+    LoadImage(slot->pixel_rect, pixels);
+    if (key & 0x40) {
+        for (i = 0; i < 256; i++)
+            st.portrait_clut[i] = 0;  /* every index transparent, including the prior portrait */
+        clut = st.portrait_clut;
+    } else if (key & 0x80) {
+        const u16 *src = clut;
         for (i = 0; i < 256; i++) {
             u16 c = src[i];
             st.portrait_clut[i] = (c & 0x83E0) | (c >> 10 & 31) | (c & 31) << 10;
