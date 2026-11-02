@@ -1,0 +1,62 @@
+2351 {"status":"shutdown","save_resume_state":false}
+2346 {"status":"shutdown","save_resume_state":false}
+build attempt 1 exit 0
+BIN 204dd3fc134f41b0583d44713f8baec265d3711d87bce9b06d3c76f48232663d same as tested: True
+MATCH {'mode': 0, 'two': False, 'characters': '0000', 'modes': '0000'}
+{
+  "source_commit": "4a46b89a71c2b8c77c220269aafad30632eb7441",
+  "bin_sha256": "204dd3fc134f41b0583d44713f8baec265d3711d87bce9b06d3c76f48232663d",
+  "studio_export_sha256": "7e0dc6a8d2cd23f50e4808ed056b7074b04e6d575a9456ca904a428595ccfc00",
+  "card_sha256": "ef9334a26d9042e28c3243e500c73f6ce08df8b2a365c35e6dac7f398189bac9",
+  "card_unchanged": true,
+  "select_checks": {
+    "release1p": 4,
+    "release2p": 5,
+    "frida1p": 4,
+    "practice": 4,
+    "danceview": 3,
+    "pool": 2,
+    "debug": 2,
+    "challenger": 2,
+    "mirror": 2
+  },
+  "guidance_rows": 1786,
+  "status": {
+    "state": "running",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+    "game_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "region": "NTSC-U",
+    "frame_number": 3191,
+    "internal_frame_number": 1343,
+    "global_tick_counter": 1806174978,
+    "session_played_time_seconds": 49,
+    "boot_mode": 2,
+    "taints": [],
+    "target_speed": 1,
+    "video_frame_rate": 59.81733322143555,
+    "fast_forward": false,
+    "turbo": false,
+    "rewinding": false,
+    "latency_stats": "0ms \u0002AL\u0001 \u2022 350ms \u0002AF\u0001 \u2022 0ms \u0002PF\u0001 \u2022 17ms \u0002IL\u0001 \u2022 1 \u0002QF\u0001"
+  },
+  "card": {
+    "slot": 0,
+    "path": "C:\\Bust a Groove 2 CE\\BAG2_build\\memorycards\\BAG2CE.mcd",
+    "valid": true,
+    "free_blocks": 14,
+    "total_blocks": 16,
+    "file_count": 1,
+    "files": [
+      {
+        "filename": "BASLUS-01159",
+        "title": "BUST A GROOVE 2",
+        "size": 8192,
+        "num_blocks": 1,
+        "deleted": false
+      }
+    ]
+  },
+  "verified_bytes": 7314
+}
+finalize exit 0

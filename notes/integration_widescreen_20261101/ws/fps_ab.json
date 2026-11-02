@@ -1,0 +1,1894 @@
+{
+ "window": 60,
+ "rounds": 8,
+ "report": {
+  "off": {
+   "frames": 232,
+   "cpu_mean": 131488,
+   "cpu_p95": 135030,
+   "cpu_max": 144227,
+   "over_budget": 4,
+   "slow_frames": 7,
+   "slow_pct": 3.0
+  },
+  "on": {
+   "frames": 234,
+   "cpu_mean": 132699,
+   "cpu_p95": 134523,
+   "cpu_max": 196594,
+   "over_budget": 4,
+   "slow_frames": 3,
+   "slow_pct": 1.3
+  }
+ },
+ "samples": {
+  "off": [
+   {
+    "cpu": 130268,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128605,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131266,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128790,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130591,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129929,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130313,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128957,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130813,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130514,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131549,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130427,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129649,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134194,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134357,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132723,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134864,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132487,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133776,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134011,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134036,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133670,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133953,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132606,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133822,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131377,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131405,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133263,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131596,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134421,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129930,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131640,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131328,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131781,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130062,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132021,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131629,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131899,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130647,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133344,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132926,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131893,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133829,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131936,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132514,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133333,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133091,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132575,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134604,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132745,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130758,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131421,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129811,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132555,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130038,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131256,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130730,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130993,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129534,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131905,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129618,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129024,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130068,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130631,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130870,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130650,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129324,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133838,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133384,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132602,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133586,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133840,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133711,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132809,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133535,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133751,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133662,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132746,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131291,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131945,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129837,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131565,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131725,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131519,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130034,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132313,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129721,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131018,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129840,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131300,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130252,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130384,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129342,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130516,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134184,
+    "vblanks": 2
+   },
+   {
+    "cpu": 135555,
+    "vblanks": 3
+   },
+   {
+    "cpu": 134032,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134033,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133928,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133718,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132294,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134797,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133409,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134607,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132945,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133185,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132118,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133817,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131637,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132777,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132309,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131619,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132072,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132573,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131985,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132546,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131857,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130327,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132557,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129606,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133511,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133093,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131820,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133780,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131982,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132772,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133051,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133071,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132141,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134078,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132403,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129626,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131969,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129531,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131582,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130699,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130941,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131380,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131585,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129658,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132182,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129665,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131018,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130771,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129830,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131027,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129284,
+    "vblanks": 2
+   },
+   {
+    "cpu": 135588,
+    "vblanks": 3
+   },
+   {
+    "cpu": 135470,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134281,
+    "vblanks": 2
+   },
+   {
+    "cpu": 135030,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134031,
+    "vblanks": 2
+   },
+   {
+    "cpu": 135206,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133310,
+    "vblanks": 2
+   },
+   {
+    "cpu": 135521,
+    "vblanks": 3
+   },
+   {
+    "cpu": 142349,
+    "vblanks": 3
+   },
+   {
+    "cpu": 134337,
+    "vblanks": 2
+   },
+   {
+    "cpu": 135437,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131863,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133397,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131819,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131791,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132365,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130619,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132592,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132010,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132227,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131667,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132293,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130364,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132949,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129835,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131693,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131264,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130478,
+    "vblanks": 2
+   },
+   {
+    "cpu": 144227,
+    "vblanks": 3
+   },
+   {
+    "cpu": 143697,
+    "vblanks": 3
+   },
+   {
+    "cpu": 135442,
+    "vblanks": 2
+   },
+   {
+    "cpu": 141777,
+    "vblanks": 3
+   },
+   {
+    "cpu": 134253,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134251,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134530,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134312,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133803,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133120,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131315,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131979,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129999,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128773,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129603,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128983,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129446,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127274,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129671,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127301,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128753,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128083,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127554,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127937,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127474,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129193,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127465,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129115,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128079,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129755,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127717,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129782,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127695,
+    "vblanks": 2
+   },
+   {
+    "cpu": 126411,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128852,
+    "vblanks": 2
+   },
+   {
+    "cpu": 126363,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127650,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127453,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127649,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127213,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127608,
+    "vblanks": 2
+   },
+   {
+    "cpu": 126024,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128442,
+    "vblanks": 2
+   },
+   {
+    "cpu": 126161,
+    "vblanks": 2
+   },
+   {
+    "cpu": 126374,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128499,
+    "vblanks": 2
+   },
+   {
+    "cpu": 126520,
+    "vblanks": 2
+   },
+   {
+    "cpu": 128598,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127097,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127473,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127830,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127656,
+    "vblanks": 2
+   },
+   {
+    "cpu": 126625,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127266,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127400,
+    "vblanks": 2
+   },
+   {
+    "cpu": 126116,
+    "vblanks": 2
+   },
+   {
+    "cpu": 127576,
+    "vblanks": 2
+   }
+  ],
+  "on": [
+   {
+    "cpu": 133409,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133975,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134038,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133718,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132922,
+    "vblanks": 2
+   },
+   {
+    "cpu": 135470,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133131,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132285,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134230,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132145,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134414,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131849,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133217,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133012,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133962,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132128,
+    "vblanks": 2
+   },
+   {
+    "cpu": 141618,
+    "vblanks": 3
+   },
+   {
+    "cpu": 132104,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134171,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132013,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132557,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132770,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132804,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132033,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132813,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133020,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132617,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132917,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132408,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132170,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131321,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133213,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132474,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131569,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133229,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131314,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131902,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131748,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131917,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130632,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132594,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130452,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131386,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132033,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129935,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132463,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131021,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131729,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131412,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131607,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130221,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132148,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131695,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131836,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131697,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130664,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132657,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130530,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132238,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131333,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132413,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131690,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134053,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131718,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132411,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132827,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134611,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132053,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133599,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133720,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130456,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132163,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130631,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133039,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130354,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131819,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132684,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132333,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130486,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130719,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132292,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130502,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131379,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131862,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131806,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130512,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131408,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131880,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131511,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131972,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131704,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134091,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131853,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133165,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132836,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133608,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131583,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133930,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131853,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134244,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131603,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132020,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133992,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131926,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133028,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134523,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134223,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131991,
+    "vblanks": 2
+   },
+   {
+    "cpu": 135062,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133617,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134061,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133145,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131478,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133762,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131441,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133336,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133271,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133620,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130854,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131961,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132519,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131867,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130674,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132073,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131924,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130313,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133005,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130685,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132179,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131511,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131851,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130408,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132062,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131759,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132221,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133407,
+    "vblanks": 2
+   },
+   {
+    "cpu": 196594,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131942,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132311,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132126,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131338,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133144,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131563,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131426,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133790,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131729,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132961,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130921,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133382,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132873,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131762,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133646,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131949,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132552,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132463,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131918,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132445,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131267,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130074,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130946,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132116,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130845,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133861,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131023,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134339,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132877,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133321,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132173,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134824,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132141,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133650,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133239,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133254,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134860,
+    "vblanks": 2
+   },
+   {
+    "cpu": 145263,
+    "vblanks": 3
+   },
+   {
+    "cpu": 144511,
+    "vblanks": 3
+   },
+   {
+    "cpu": 132814,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131412,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132574,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132387,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130746,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133614,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130795,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132899,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132435,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132861,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132429,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132399,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130918,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134049,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130777,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132577,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133218,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131017,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133444,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131510,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133123,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131016,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132282,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132517,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132985,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132648,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130974,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132048,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132246,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130659,
+    "vblanks": 2
+   },
+   {
+    "cpu": 129728,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130779,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130569,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130930,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130169,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130409,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132678,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130670,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131777,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131287,
+    "vblanks": 2
+   },
+   {
+    "cpu": 132625,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130641,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131291,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131796,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131401,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131404,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130434,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133027,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130687,
+    "vblanks": 2
+   },
+   {
+    "cpu": 131948,
+    "vblanks": 2
+   },
+   {
+    "cpu": 130814,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134899,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134146,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133520,
+    "vblanks": 2
+   },
+   {
+    "cpu": 135410,
+    "vblanks": 2
+   },
+   {
+    "cpu": 133270,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134037,
+    "vblanks": 2
+   },
+   {
+    "cpu": 134458,
+    "vblanks": 2
+   }
+  ]
+ }
+}
