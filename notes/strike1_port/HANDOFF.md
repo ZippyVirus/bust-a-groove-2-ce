@@ -2,7 +2,7 @@
 
 Native id 24 on BAG2 Strike, picked as Strike's variants 03/04, with his prison stage (id 18) at ring slot 5 and the
 Japanese song, model and overlay by user request. Started by a Claude client that ran out of usage; finished by
-another on the same checkout (`gaso-port`). **Committed in 768d5f0 (not pushed). Not published, and `candidate` does not have him yet.**
+another on the same checkout (`gaso-port`). **Committed in 768d5f0 (not pushed). Not published. `candidate` has had him since 2026-11-03, built with the capacity restructure (160a567).**
 
 Details: `PORTING_LOG.md`, `OVERLAY.md`, `STAGE.md` (s10: the bug), `ROW_AUDIT.md`.
 
@@ -11,7 +11,7 @@ Details: `PORTING_LOG.md`, `OVERLAY.md`, `STAGE.md` (s10: the bug), `ROW_AUDIT.m
 | Item | Status |
 |---|---|
 | Latest image with him | `BAG2_build/tests/strike1/BAG2CE_USA.cue`, sha256 `af17ab3d748085e0...`, gate passed (284 tests) |
-| `BAG2_build/candidate` | **Not rebuilt.** The shared DuckStation (2346) has it mounted; stopping that was refused by the permission check. Once it is closed: `python tools/ce_build.py build --experiment community` |
+| `BAG2_build/candidate` | Built 2026-11-03 with the capacity restructure, sha256 `0c716ce2...1700`, gate 299 OK; `notes/character_capacity/HANDOFF.md` |
 | Canonical Studio | Edits applied, saved and exported to `patches/ghidra/edits.json` |
 | `workspace.json` | Three components retired (`strike1_studio.RETIRED`). The file is generated and not in Git, so another machine must run the same retirement |
 | Git | 768d5f0 on `gaso-port`, not pushed. Left out on purpose: another client's work (`.codex/`, `tools/duckstation_window_identity/`, `tools/duckstation_http.py`, `tools/test_duckstation_http.py`, the `.gitignore` line, the identity paragraph in `docs/MULTI_LLM_WORKFLOW.md`), Heat's re-run `select1p_results.json`/`vs_results.json`, and this port's build logs |
