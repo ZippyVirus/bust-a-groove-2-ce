@@ -783,7 +783,7 @@ The first port of a character BAG2 already has. Per-port log: `notes/heat1_port/
   Groove), a costume-only family 1 (`select_variants.c pool_entry`). The 1st Groove entry is pool bit 24,
   saved in Robo-Z's unused raw bit 11, route value 23, map icon Heat's. With REPEAT RIVALS off it is the
   BAG2 self's counterpart, like a clone pair (`select_pool.c`). The save has room for this one entry; a
-  second BAG1 version of a BAG2 character needs another bit.
+  second BAG1 version of a BAG2 character needs another bit (superseded 2026-11-02: see Adding a character).
 - **Data area (ID_MAJOR_CAPACITY 24):** 64 bytes short; VoiceGroup, CharDrawParam and FeverClipCount
   (24 B each) got homes filling the vacated LoadNameVoice slot (80056B2C..80056B73). Pitfall: widescreen
   (`widescreen.install`) accepts only old slots of tables moved to the data area (`home is None`), and
@@ -844,7 +844,7 @@ listed was full. What grew, and the rules that came out of it:
   row is a byte, so an added stage's row must be below 256 (`added_stages.strike1_row`).
 - **Character Pool:** the 1st Groove entry of family object k is pool bit 24+k and route 23+k (Heat 24/23,
   Strike 25/24). Strike's bit is saved in expanded-save +91 bit 5, which stored Pander (hidden, never
-  pooled). A third 1st Groove family needs another save bit and object k < 8.
+  pooled). Superseded 2026-11-02: entries are a registry table of up to 8 (`pool_entries`), saved as below.
 - **Campaign map:** routes 23/24 use their BAG2 selves' records 0/1 (`campaign_icons.c`, 132-byte room
   full).
 - **Stage ring:** 19 slots; each BAG1 version follows its BAG2 self (Strike (BAG1)'s 18 at slot 5). The
@@ -864,6 +864,49 @@ listed was full. What grew, and the rules that came out of it:
 - **A 4:3 screenshot with WIDESCREEN on looks too narrow.** The card copy used in these tests had the option on, so 3D
   draws at 1.2 instead of 1.6 (world-screen row 0). Dancers then seem closer than BAG1's although both start at +-784;
   read the anchors instead of judging from the picture.
+
+## 7a. Adding a character (2026-11-02, read this first)
+
+Adding a character is a registry record plus assets. Design, measured limits and evidence:
+`notes/character_capacity/DESIGN.md`. Older sections above describe how earlier ports found room; do not repeat their row and byte hunts.
+
+**Identity.** Ids 0..24 are fixed and have their own table rows; none is free. Ids 25 and 26 are **loaded slots** and ids 27..31 stay unused.
+A new character is a **roster id from 32** (`roster` in `tools/bag1_ports.json`, up to id 87). It can be picked (a select variant's `identity`), be a
+campaign rival (a route value) or be anyone's opponent, because `g_PlayerCharacter` holds a whole word until the scene loads. `Roster_Bind`
+(`decomp/main_executable/c_build/roster.c`, entered from the first instruction of `Scene_LoadStep`) then writes the character's record into the slot's rows of the
+ordinary tables, and everything after that sees id 25 (P1) or 26 (P2). Packed bytes, actors and all table readers are untouched. Never read `g_PlayerCharacter` as a table
+index before that call, and never save a slot id: it does not say who the character is, `g_Roster[side]` does.
+
+**The record** (`roster` entry): `name`, `id`, `template`, `overlay`, `rows`, `winner_voice`, optional `hit_reaction`, `vs_name` (`text`), `name_label`, `draw_param`,
+`map_icon`, and `stage` (`id`, `track`, `module`, `name_from`). `tools/roster.py` builds the on-disc record from these at link time. Also add the finished port to `ports`, as the gate
+requires; `requires: port:<name>` in a variant then releases it.
+
+**Rows.** Use `archive_dir.put_row(data, row, body)`, with rows from 568 up, about 8 per character. There is no twin hunting any more. These rows are in the file's directory only: the character's
+record points the RAM directory's window rows (557..567) at them when it binds, so it costs one RAM row, its record row (501 + id - 32). A row may be any size up to 1,048,560 B. `Archive_StartRead` returns a size rounded up to 16 B, so
+never rely on an exact size; the sector count read stays exact.
+
+**Stage.** Stage ids 19..31 belong to roster characters 32..44 in order, and the entry lives in the record: same base 801DB1B8 and same host values as Gas-O's, with its own per-frame call.
+Add the stage to `stage_ring` in the registry, in the order the ring should show it. `tools/stage_ring.py` derives every synchronized site at link: no Studio edit, no
+`<port>_studio.py`. The ring holds 32 slots, and a stage id has to fit the 32-bit availability mask.
+Keep `PACKAGE_LIMIT`, and compare the stage with a real BAG1 run.
+
+**Song.** Tracks 16 and 19 are the last free filler channels. After them, extend a short `BUST2Exx` ending file: 89 of its channels are silent, and their track numbers,
+duration and level entries already exist. A channel plays as long as its file, and existing clips keep their sectors. Measure with `notes/character_capacity/research/xa_channels.py`.
+
+**Rival pool.** A character without its own select object needs a `pool_entries` entry (`[family object, route value]`, at most 8). Entries 2..7 are saved in `cleared[27]`
+bits 0..5, which old cards hold as zero, meaning not in the pool.
+
+**Select.** Ids in a variant are `identity`. The 24 cells are not growing, see the open question in `DESIGN.md` section 8.
+
+**Test.** `tools/capacity_fixture.json` with `BAG2CE_PORT_FIXTURE` and `tools/capacity_variants.json` with `BAG2CE_SELECT_VARIANTS` build a throwaway id 32 into a test image; the
+cases are in `notes/character_capacity/runtime/rt.py` (`rostervs`, `rosterdebug`, `roster1p`, `rostercpu`). `ce_build.py` refuses a fixture without `--out`. Never register the fixture.
+
+**Rules that came out of it.**
+- `test_port_registry` is in the mandatory gate: rows unique, roster rows above the RAM directory, window rows empty on disc, the data area and freed RAM fit, the freed-RAM addresses Studio C uses still match.
+- Freed RAM (`archive_dir.FREED_START`..`FREED_END`, 8005FC98..80060368) is loaded with the executable because the startup clear at 80038270 begins after it. New initialised data goes there
+  through `native_tables` (`freed=True`, `FREED_RESERVED`). Studio C names these at their Studio address, final minus `relayout.SHIFT`.
+- The ending tables are not bound by slots. **The ending viewer hangs on Gas-O (id 22), reference image included**, and no roster ending has run: test a port's ending and report it, see `DESIGN.md` s7.
+- Select reopens its cursors from the stored characters. Ids >= 19 go back to the cell the commit picked (`Roster_SelectOpen`), so a port need not be its own cell's number.
 
 ## 8. Studio workflow for a new port
 

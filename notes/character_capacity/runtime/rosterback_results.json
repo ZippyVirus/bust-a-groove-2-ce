@@ -1,0 +1,83 @@
+{
+ "mode": "rosterback",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\capacity_fixture\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2361/mcp",
+ "checks": [
+  {
+   "name": "first match: id 25",
+   "ok": true,
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "VS returns to select",
+   "ok": true,
+   "states": [
+    19,
+    33,
+    16,
+    13
+   ],
+   "cursors": [
+    21,
+    0
+   ],
+   "p": [
+    [
+     21,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "select cursors are real cells",
+   "ok": true,
+   "cursors": [
+    21,
+    0
+   ],
+   "want": [
+    21,
+    0
+   ]
+  },
+  {
+   "name": "second match: native ids, no slot",
+   "ok": true,
+   "p": [
+    [
+     4,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "packed": [
+    "0x4",
+    "0x0"
+   ],
+   "beats": [
+    7,
+    23
+   ]
+  }
+ ],
+ "shots": [
+  "rosterback_02_after_match.png",
+  "rosterback_03_second_match.png"
+ ]
+}

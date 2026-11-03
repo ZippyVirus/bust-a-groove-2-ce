@@ -8,6 +8,7 @@ from bag2icons import child
 ROOT=Path(__file__).resolve().parents[1]
 WORK=ROOT/'BAG2_build/generated/hamm/campaign_icons'
 CODE,TABLE,BRIDGE=0x80048560,0x80048410,0x8002D9DC
+ROSTER_MAP_ICON=0x8005FE90   # first routine of tools/roster.py (test_port_registry checks it); absolute, the relink keeps it
 # Pinky's record: the table is full (live code follows it), so it is the last free word after the
 # C code, read as TABLE + 118*4 (campaign_icons.c PINKY_RECORD). Her diamond sits beside the
 # hamburger in the extended sheet rows (decomp/pinky/assets/campaign_icon.c).
@@ -21,7 +22,7 @@ GASO_RECORD,GASO_INDEX=0x800485E4,117
 BLINK_SITE,BLINK_OLD,BLINK_NEW=0x80034768,bytes.fromhex('0680023c00000000'),bytes.fromhex('000000000680023c')
 
 def compiled():
- code,symbols=compile_unit('decomp/main_executable/readable/campaign_icons.c',CODE,dict(NativeLoad=0x800302cc))
+ code,symbols=compile_unit('decomp/main_executable/readable/campaign_icons.c',CODE,dict(NativeLoad=0x800302cc,Roster_MapIcon=ROSTER_MAP_ICON))
  bridge,_=compile_unit('decomp/main_executable/readable/campaign_icon_bridge.c',BRIDGE,dict(CE_CampaignMapIcon=symbols['CE_CampaignMapIcon']))
  assert symbols['CE_CampaignMapIcon']==CODE and len(code)<=140 and len(bridge)<=44
  assets=compile_source(ROOT/'decomp/hamm/assets/campaign_icon.c')

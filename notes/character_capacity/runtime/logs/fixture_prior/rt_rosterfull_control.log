@@ -1,0 +1,9 @@
+state 33 0
+state 15 1
+state 33 93
+side 0 anchor offset x -409 472 z -1154 400 clips 40 ids [22]
+side 1 anchor offset x -806 594 z -2179 2049 clips 31 ids [2]
+PASS full match: reached the end of the match and left it {'states': [33, 15, 33], 'seconds': 93}
+PASS full match: P1 danced many clips {'clips': [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 16, 17, 18, 20, 21, 23, 24, 25, 26, 30, 32, 34, 35, 39, 45, 49, 50, 51, 53, 64, 65, 71, 72, 74, 78, 79, 96, 101]}
+RANGE {0: {'x': (-409, 472), 'z': (-1154, 400)}, 1: {'x': (-806, 594), 'z': (-2179, 2049)}}
+ALL PASS []

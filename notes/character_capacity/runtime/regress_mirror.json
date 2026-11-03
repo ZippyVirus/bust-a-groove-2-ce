@@ -1,0 +1,29 @@
+{
+ "case": "mirror",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\capacity_final\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "package code/registry intact in stage select",
+   "ok": true
+  },
+  {
+   "name": "native mirror rule: both Kelly 01 -> later player gets costume 1",
+   "ok": true,
+   "p": [
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "left": true
+  }
+ ],
+ "shots": [
+  "regress_mirror_stage_select.png",
+  "regress_mirror_loading.png"
+ ]
+}

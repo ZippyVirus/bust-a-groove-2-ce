@@ -165,7 +165,7 @@ class Strike1PortTests(unittest.TestCase):
         self.assertGreater(133 * 60, 920 + 6264)
         self.assertEqual(self.exe[at(0x80048E70 + A.STRIKE1_TRACK)], 251, 'his song is -3.67 dB against native (strike1_studio)')
         for a in (0x800187B4, 0x800187D0):
-            self.assertEqual(word(self.exe, a), 0x2C210006, hex(a))
+            self.assertEqual(word(self.exe, a), 0x2C21006D, hex(a))   # routes 19..127 since the roster (2026-11-02)
 
     def test_song_is_the_japanese_one(self):
         import build_strike1 as B

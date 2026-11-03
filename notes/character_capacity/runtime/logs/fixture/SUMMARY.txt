@@ -1,0 +1,17 @@
+dir exit=0 pass=2 fail=0 INFO image size 0x50800 file 331776
+rt:rosterdebug exit=0 pass=3 fail=0 ALL PASS []
+rt:rostervs exit=0 pass=4 fail=0 ALL PASS []
+rt:roster1p exit=0 pass=3 fail=0 ALL PASS []
+rt:rostercpu exit=0 pass=3 fail=0 ALL PASS []
+rt:rostermirror exit=0 pass=4 fail=0 ALL PASS []
+rt:rosterretry exit=0 pass=2 fail=0 ALL PASS []
+0a4d6d0d19e9e367a7650bd277e9c828246efe773567646d9115349a80957d91 */c/Bust A Groove 2 CE/BAG2_build/tests/capacity_fixture/BAG2CE_USA.bin
+rt:rosterpractice exit=0 pass=3 fail=0 ALL PASS []
+rt:rosterfull exit=0 pass=2 fail=0 ALL PASS []
+rt:rosterback exit=0 pass=4 fail=0 ALL PASS []
+rt:spawns,32 exit=0 pass=1 fail=0 ALL PASS []
+rt:rosterload,cpu exit=0 pass=1 fail=0 ALL PASS []
+rt:ending,21,0 exit=0 pass=0 fail=2 FAILED: ['ending viewer: frames were drawn after leaving select']
+0a4d6d0d19e9e367a7650bd277e9c828246efe773567646d9115349a80957d91 */c/Bust A Groove 2 CE/BAG2_build/tests/capacity_fixture/BAG2CE_USA.bin
+rt:rosterback exit=0 pass=4 fail=0 ALL PASS []
+0a4d6d0d19e9e367a7650bd277e9c828246efe773567646d9115349a80957d91 */c/Bust A Groove 2 CE/BAG2_build/tests/capacity_fixture/BAG2CE_USA.bin

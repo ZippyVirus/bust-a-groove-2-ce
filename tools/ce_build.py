@@ -139,6 +139,11 @@ def main():
                 subprocess.run([sys.executable, str(PROJECT / generator)], check=True, stdout=subprocess.DEVNULL)
             extra += [arg for d in patch_dirs for arg in ('--extra-patches', str(PROJECT / d))]
             extra += [arg for disc, path in replace for arg in ('--replace', f'{disc}={PROJECT / path}')]
+        # Test only: a throwaway character from BAG2CE_PORT_FIXTURE (tools/capacity_fixture.py). Never in a candidate.
+        if os.environ.get('BAG2CE_PORT_FIXTURE'):
+            if out_dir == CANDIDATE:
+                raise SystemExit('BAG2CE_PORT_FIXTURE is for test builds: pass --out')
+            subprocess.run([sys.executable, str(PROJECT / 'tools/capacity_fixture.py')], check=True)
         # Costume edits go on top of whichever BUST2.BIN the experiments produced (or the retail one).
         for k, spec in enumerate(args.costume):
             ent, glb = spec.split('=', 1)
@@ -175,6 +180,8 @@ def main():
             receipt['ghidra_edits'] = digest(EDITS)
         if args.experiment:
             receipt['experiments'] = args.experiment
+        if os.environ.get('BAG2CE_PORT_FIXTURE'):
+            receipt['test_fixture'] = os.environ['BAG2CE_PORT_FIXTURE']
         if args.costume:
             receipt['costumes'] = args.costume
         from emulator_profile import write as write_emulator_profile

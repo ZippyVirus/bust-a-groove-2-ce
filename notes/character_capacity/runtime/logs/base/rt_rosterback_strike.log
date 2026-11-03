@@ -1,0 +1,8 @@
+PASS first match: id 24 {'p': [(24, 0), (0, 0)]}
+state 19 0
+state 33 74
+state 16 76
+state 13 77
+PASS VS returns to select {'states': [19, 33, 16, 13], 'cursors': [24, 0], 'p': [(24, 0), (0, 0)]}
+FAIL select cursors are real cells {'cursors': [24, 0], 'want': [1, 0]}
+FAILED: ['select cursors are real cells']

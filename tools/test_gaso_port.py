@@ -129,7 +129,7 @@ class GasoPortTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<H', self.exe, at(0x80048CB0 + 25 * 2))[0], 153)
         self.assertGreater(153 * 60, 612 + 8204)
         for a in (0x800187B4, 0x800187D0):         # routes 19..23 (Heat (BAG1) 23 since 2026-11-02)
-            self.assertEqual(word(self.exe, a), 0x2C210006, hex(a))   # routes 19..24 since Strike (BAG1)
+            self.assertEqual(word(self.exe, a), 0x2C21006D, hex(a))   # routes 19..127 since the roster (2026-11-02)
 
     def test_campaign_record(self):
         import campaign_icons as C

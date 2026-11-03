@@ -63,7 +63,9 @@
 #define POOL_DIM         0x30    /* icon brightness outside the pool (0x80 = normal) */
 #define POOL_PORT_BIT    24      /* select_pool.c POOL_PORT: the 1st Groove variant of family object k
                                   * has pool bit 24 + k (Heat 24, Strike 25; 2026-11-02) */
-#define POOL_PORTS       (3u << POOL_PORT_BIT)
+#define POOL_PORTS       (0xFFu << POOL_PORT_BIT)
+#define SELECT_OBJECTS   ((volatile u8 *)LINKED_SELECT_OBJECTS)
+#define POOL_ENTRIES     ((const u8 *)LINKED_POOL_ENTRIES)     /* {object, route}[8], tools/port_registry.py */
 /* ===== End of editable controls ======================================== */
 
 /* 1st Groove texture (tools/assets/select/first_groove.tim, Lettering Studio First Groove preset):
@@ -276,6 +278,8 @@ static void apply_identities(void)
         v[side] = st.confirmed[side] && (u8)c->index < 24 ? current(side, c->index) : 0;
         if (v[side] && v[side]->identity >= 0)
             own |= 1 << side;
+        if (st.confirmed[side] && (u8)c->index < 24)
+            SELECT_OBJECTS[side] = c->index;   /* where CharacterSelect_LoadUnlocks reopens the cursor */
     }
     if (!own)
         return;
@@ -342,11 +346,22 @@ static int pool_entries(const SelectFamily *f, int upto)
     return n;
 }
 
+/* The pool entry of an identity (its route value), or -1. */
+static int pool_entry_of(int identity)
+{
+    int k;
+    for (k = 0; k < 8; k++)
+        if (POOL_ENTRIES[k * 2 + 1] == identity)
+            return k;
+    return -1;
+}
+
 /* The pool bit of the entry the side shows. */
 static u32 pool_bit(int side, int object)
 {
     const SelectVariant *v = current(side, object);
-    return 1u << (v && v->identity >= 0 ? POOL_PORT_BIT + object : object);
+    int k = v && v->identity >= 0 ? pool_entry_of(v->identity) : -1;
+    return 1u << (k >= 0 ? POOL_PORT_BIT + k : object);
 }
 
 /* The pool editor, before the native update (moved here from select_pool.c, 2026-11-02, to share
@@ -388,8 +403,11 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
         const SelectFamily *f = &variant_families[n];
         int i;
         for (i = 0; i < f->count; i++)
-            if (pool_entry(f, i) && variant_table[f->first + i].identity >= 0 && (pool >> (POOL_PORT_BIT + n) & 1))
-                lit |= 1u << n;
+            if (pool_entry(f, i) && variant_table[f->first + i].identity >= 0) {
+                int k = pool_entry_of(variant_table[f->first + i].identity);
+                if (k >= 0 && (pool >> (POOL_PORT_BIT + k) & 1))
+                    lit |= 1u << n;
+            }
         icon[n].shade = lit >> n & 1 ? 0x80 : POOL_DIM;
     }
     /* Portrait and name follow the entry under the cursor. */

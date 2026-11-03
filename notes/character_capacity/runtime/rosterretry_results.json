@@ -1,0 +1,63 @@
+{
+ "mode": "rosterretry",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\capacity_fixture\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2361/mcp",
+ "checks": [
+  {
+   "name": "retry: dances again as the slot",
+   "ok": true,
+   "beats": [
+    9,
+    28
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "retry: slot 25 bound to id 32",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "TEST ID 32"
+   },
+   "window": {
+    "tex": [
+     51179,
+     14004
+    ],
+    "alt_tex": [
+     51289,
+     14004
+    ],
+    "model": [
+     45178,
+     19400
+    ],
+    "alt_model": [
+     45531,
+     19407
+    ],
+    "fever": [
+     45683,
+     3745
+    ]
+   },
+   "packed": "0x19",
+   "roster": "20002000"
+  }
+ ],
+ "shots": [
+  "rosterretry_01_paused.png",
+  "rosterretry_02_retried.png"
+ ]
+}
