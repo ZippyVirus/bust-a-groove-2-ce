@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "about": "Original BAG2 Kitty-N analysis for gameplay fixes. Names remain provisional until the original routine and its callers are reconciled. No enabled replacement is declared here.",
+ "types_header": "../game_flow/readable/bag2_game_flow_types.h",
+ "types_category": "/BAG2CE_GameFlow",
+ "globals": [],
+ "externals": [],
+ "sections": [
+  {
+   "component": "Kitty-N - Costume 1 - P1",
+   "program": "/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1",
+   "functions": [
+    {
+     "entry": "801CFAF0",
+     "name": "Kitty_AttackEvent",
+     "confidence": "Likely",
+     "evidence": "Main Executable per-character attack callback table at 80056674, index 7, contains 801CFAF0. Original mapped Kitty-N P1 bytes, current Studio export reviewed 2026-11-02. Function purpose and complete ABI still being checked."
+    }
+   ],
+   "flow_overrides": [],
+   "comments": [],
+   "labels": []
+  }
+ ]
+}

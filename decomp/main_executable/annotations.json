@@ -513,8 +513,8 @@
    "address": "80011C3C",
    "component": "Main Executable",
    "name": "PadJudge_ReadBar",
-   "confidence": "Unknown",
-   "evidence": "Human input path of the bar judge in Match_UpdateFrame."
+   "confidence": "Confirmed",
+   "evidence": "Current Studio decompile/disassembly 2026-11-02, 80011C3C..80011EFC: replays newly sampled history at +side*0x4A0, reads that side's mode, counts entries through 80011758, and updates +08 only through FINAL masks 8004EDAC. The broader ENTRY masks 8004EDB4 also permit arrows. Readable reconstruction: readable/pad_input.c; snapshots: notes/gameplay_fixes_20261103/studio_reads."
   },
   {
    "address": "80011F00",
@@ -1010,6 +1010,13 @@
    "name": "Model_DrawTreeTyped",
    "confidence": "Likely",
    "evidence": "Recursive walk that accepts types 1 and 2 (8002A1D4..8002A1FC, type 2 derefs +0x8C); same test as BAG1 8002DDFC. Its callers were not traced."
+  },
+  {
+   "address": "80011758",
+   "component": "Main Executable",
+   "name": "PadJudge_CountCommandSteps",
+   "confidence": "Confirmed",
+   "evidence": "Current Studio instructions 80011758..800118F0, 2026-11-02. Scans chronological 148-entry pad history against a reversed command list; ENTRY mask per side, tolerance count, final-button gate at judge-time argument. Called by PadJudge_ReadBar. Readable reconstruction readable/pad_input.c."
   }
  ],
  "globals": [

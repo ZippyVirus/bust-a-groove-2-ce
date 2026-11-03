@@ -1,0 +1,8 @@
+{
+  "function": {
+    "name": "FUN_800118f4",
+    "address": "800118f4"
+  },
+  "code": "\r\nuint FUN_800118f4(int param_1,int param_2,ushort *param_3,int param_4,int param_5,int param_6)\r\n\r\n{\r\n  ushort uVar1;\r\n  ushort uVar2;\r\n  uint uVar3;\r\n  int iVar4;\r\n  int iVar5;\r\n  int iVar6;\r\n  \r\n  iVar6 = 0;\r\n  if (0 < param_4) {\r\n    iVar5 = param_5;\r\n    do {\r\n      uVar2 = *(ushort *)(param_2 * 8 + param_1 + 2) &\r\n              *(ushort *)(&DAT_8004edb4 + (uint)(byte)(&DAT_8005fbbc)[param_6] * 2);\r\n      if (uVar2 != 0) {\r\n        uVar1 = *param_3;\r\n        uVar3 = (uint)uVar2 & ~(uint)uVar1 & 0xf0fa;\r\n        if (((param_5 < 0xff) || (iVar5 == 0xff)) && (uVar3 != 0)) {\r\n          iVar4 = 0;\r\n          do {\r\n            if (((uVar3 & 1) != 0) && (iVar5 = iVar5 + 1, param_5 < iVar5)) {\r\n              return 0xffffffff;\r\n            }\r\n            iVar4 = iVar4 + 1;\r\n            uVar3 = (int)uVar3 >> 1;\r\n          } while (iVar4 < 0x10);\r\n        }\r\n        if ((*param_3 != 0) && ((uint)(uVar2 & uVar1) == (uint)uVar1)) {\r\n          param_3 = param_3 + 1;\r\n          iVar5 = 0;\r\n        }\r\n      }\r\n      param_2 = param_2 + -1;\r\n      if (param_2 < 0) {\r\n        param_2 = 0x93;\r\n      }\r\n      iVar6 = iVar6 + 1;\r\n    } while (iVar6 < param_4);\r\n  }\r\n  return (uint)(*param_3 == 0);\r\n}\r\n\r\n",
+  "truncated": false
+}

@@ -5,6 +5,7 @@
 #include "../game_flow/readable/bag2_game_flow_types.h"
 #include "../game_flow/readable/game_flow_globals.h"
 #include "../game_flow/readable/bag2_game_flow_externals.h"
+#include "../../tools/options_menus/remap_policy.h"
 
 /* Separate linker symbols prevent GCC from sharing a LUI across globals
  * that the CE RAM relinker moves to different upper halves. */
@@ -49,6 +50,27 @@ extern u8 g_PlayerCommandMode[2]; /* @0x8005FBBC */
 /* The native gauge's timestamp is updated only by the final-input mask at
  * 4EDAC. 4EDB4 also includes command-entry arrows and must not drive a cursor. */
 extern u16 CE_TimingFinalMasks[3]; /* @0x8004EDAC */
+#undef g_FlowStep
+extern s32 g_FlowStep; /* @0x8005E7BC */
+#undef g_SectionBeatsLeft
+extern s16 g_SectionBeatsLeft; /* @0x8005FB48 */
+#undef g_NextSectionType
+extern u8 g_NextSectionType; /* @0x8005FC0D */
+#undef g_BeatAheadIndex
+extern s16 g_BeatAheadIndex; /* @0x8005FBDA */
+extern u8 CE_StockTables[28]; /* @0x8009EC28 */
+#undef g_MatchTimer
+extern s32 g_MatchTimer; /* @0x8006EE78 */
+#undef g_ScorePanelPulse
+extern u8 g_ScorePanelPulse[2]; /* @0x8005FB42 */
+#undef g_ScoreFlashRequest
+extern u8 g_ScoreFlashRequest[2]; /* @0x8005FBC6 */
+#undef g_ScoreShakeRequest
+extern u8 g_ScoreShakeRequest[2]; /* @0x8005FC12 */
+#undef g_ScorePanelFx
+extern ScorePanelFx g_ScorePanelFx[2]; /* @0x8009EE10 */
+#undef g_AttackStockAnim
+extern AttackStockAnim g_AttackStockAnim[2]; /* @0x8009EE40 */
 
 extern u32 TimingGauge_TimeToX(int t);
 extern void Command_SelectNext(void);
@@ -85,11 +107,69 @@ static const u8 command_icons[8][4]={
     {0x80,0x40,9,3},{0x96,0x40,9,2},{0xac,0x40,9,0},{0xc2,0x40,9,1}
 };
 
+/* New CE hints. The original attack-state/power parity (Match_UpdateFrame D6a)
+ * determines the recipient, including a reflected attack. One preferred binding
+ * per hint keeps the display compact; explicit remaps remain authoritative. */
+typedef struct { s16 beat; u8 owner,power; } ActionHint;
+ActionHint CE_ActionHints[2]={0};
+static __attribute__((noinline)) u8 *hint_save(void)
+{
+    /* Opaque return keeps expanded-save offsets out of the native-field relink,
+     * exactly as select_pool.c's established pool_block helper. */
+    return (u8 *)g_SaveUnlockFlags-0x17;
+}
+static __attribute__((noinline)) void action_label(int side,int action,int x,int y,int right)
+{
+    u8 *save=hint_save(); unsigned at=side && save[0x91]>=2?0x92:0x3F;
+    unsigned profile=ce_remap_profile(save[at]|((unsigned)save[at+1]<<8)),mode=g_PlayerCommandMode[side];
+    static const u8 priorities[2][4]={{2,1,0,3},{3,0,1,2}};
+    const char *suffix=action==2?" Attack":" Dodge",*text;
+    char label[12]; int i,row=-1,n;
+    for(i=0;i<4;i++) {
+        unsigned r=priorities[action-2][i],id=ce_remap_shown_id((profile>>(r*4))&15,r,mode);
+        if(id==(unsigned)action || (mode>=2 && id==(unsigned)action+7)) {row=r;break;}
+    }
+    if(row<0) {
+        if(mode<2)return;
+        text=action==2?"Circle Attack":"Cross Dodge";
+    } else {
+        label[0]=row<2?'L':'R';label[1]='1'+(row&1);
+        for(n=0;(label[2+n]=suffix[n]);n++);
+        text=label;
+    }
+    if(right)x-=Font_TextWidth(text,0);
+    /* Font 0 uses palette indices 1/2, unlike the larger Options font. Its
+     * native palette 0 supplies white/blue; modulation makes the face blue. */
+    Font_DrawText(0x20,0x50,0x80,x,y,0,0,0,text);
+}
+static __attribute__((noinline)) void action_hints(int side)
+{
+    MatchSide *m=&g_MatchSide[side],*other=&g_MatchSide[side^1],*source=0;
+    ActionHint *h=&CE_ActionHints[side]; int owner=0,cutoff;
+    if(other->attack_state && (other->attack_power&1)) {source=other;owner=(side^1)+1;}
+    else if(m->attack_state && !(m->attack_power&1)) {source=m;owner=side+1;}
+    if(!source)h->owner=0;
+    else if(h->owner!=owner || h->power!=source->attack_power) {
+        h->owner=owner;h->power=source->attack_power;h->beat=g_BeatIndex;
+    }
+    if(!g_CommandsStarted || g_FlowStep!=3 || g_GameType>=3 || g_SectionTurn!=3 ||
+       m->recover_bars>0 || !m->command_id)return;
+    if(source && g_BeatIndex>=h->beat+2)
+        action_label(side,3,227+side*255,102,1);
+    if(!m->attack_stock || (!source && m->attack_state))return;
+    /* Section countdown advances four ticks early. Translate its remaining
+     * beats back to the actual chart timestamp, then hide two beats before solo. */
+    cutoff=g_BeatAheadIndex+g_SectionBeatsLeft-3;
+    if((unsigned)(g_NextSectionType-1)<2 && cutoff>=0 && g_XaClock>=g_BeatTimes[cutoff])return;
+    action_label(side,2,side?464:48,166,side);
+}
+
 /* Preserve the original 12-vblank sine-envelope button animation. */
 void Hud_DrawButtonPopup(u8 side)
 {
     ButtonPopup *b=&g_ButtonPopup[side]; MatchSide *m=&g_MatchSide[side];
     int angle,scale,s,icon=-1; u16 mask; const u8 *d;
+    action_hints(side);
     if (g_JudgeTick && m->perfect==1 && m->result_kind) {
         mask=m->result_kind==1?g_SideAnim[side].first_mask:m->first_mask;
         for(icon=0;icon<8;icon++) if(mask==button_masks[icon]) break;
@@ -121,7 +201,8 @@ void Hud_DrawButtonPopup(u8 side)
  * green section shows its progress only while a beat flashes: one third on native
  * beat 1, two on beat 2, all on beat 3, returning to the native dark row between
  * flashes. The red box answers at the exact beat-4 judge centre.
- * guidance is side+1, or zero for the unchanged native entry/Mix mode.
+ * guidance is side+1, zero for the native entry/Mix mode, or -1 for an
+ * unavailable command. The latter suppresses both native and CE beat effects.
  * Native CLUT rows at runtime: 67 = normal green (0,0x40,0), 66 = the game's own
  * flash green (0x50,0xD8,0), 69/68 = red and red flash. Rows share silhouette
  * indices, so filled pixels switch to row 66 with no new texture or palette. */
@@ -131,7 +212,9 @@ static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
 {
     int i,mid=0,end=0,fill=0,age=BEAT_FX_TICKS,shade,u,v,lit=0; u16 clut;
     u32 *mode; SPRT *s;
-    if(g_CommandsStarted && g_FramesSinceAheadBeat<5) {
+    int animate=guidance>=0;
+    if(!animate) guidance=0;
+    if(animate && g_CommandsStarted && g_FramesSinceAheadBeat<5) {
         if((g_BeatAheadIndex&3)==0) end=-1; else mid=-1;
     }
     /* Guided rows never use the native whole-row lead flash, including the one
@@ -372,7 +455,11 @@ void Hud_DrawCommandRow(int x,int y,s16 *buttons,int side)
         OT_LINK(OT_TOP_SLOT(3),s); OT_LINK(OT_TOP_SLOT(3),mode);
         px-=i==0?30:28;
     }
-    command_frame(x,y,g_PlayerCommandMode[side]==1?0:side+1);
+    /* Native Command_SelectNext (80099280) offers command zero while a dancer
+     * sits out a finisher/hit. Recovery also covers the transition frame before
+     * that selection. Preserve judgment and the dark frame, without a beat cue. */
+    command_frame(x,y,!g_MatchSide[side].command_id || g_MatchSide[side].recover_bars>0
+        ?-1:g_PlayerCommandMode[side]==1?0:side+1);
     CE_TimingRow(x,y,side);
 }
 
@@ -456,3 +543,104 @@ static __attribute__((noinline)) void score_panel(PANEL_PARAMS(unsigned packed_u
 void PolyGT4_DrawGradientRect(PANEL_ARGS) { score_panel(PANEL_PASS); }
 void PolyGT4_DrawGradientRectMirrored(PANEL_ARGS)
 { score_panel(c0,c1,c2,c3,x,y,u+256,v,clut,w,h,tp,abr,ot); }
+
+/* Compact equivalents of the native stock/panel constructors, reconciled with
+ * hud_score_and_match_setup.c and hud_words_banners_panels.c. Their shared
+ * arithmetic frees the bounded space used by the new hints above. */
+extern void Hud_AnimateAttackStock(u8 stock,AttackStockAnim *a);
+extern void Hud_UpdateScorePanelColors(int side,Rgb4 *left,Rgb4 *right);
+static __attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy)
+{
+    ScorePanelFx *fx=&g_ScorePanelFx[side];int a,left;
+    *dx=*dy=0;
+    if(fx->effect!=2)return;
+    left=96-fx->timer;a=(fx->timer&7)*0x200;
+    *dx=((left>>3)*g_SinTable[a])>>12;
+    *dy=((left>>4)*g_SinTable[a+0x400])>>12;
+}
+void Hud_DrawAttackStockP1(void)
+{
+    s16 dx,dy;AttackStockAnim *a=&g_AttackStockAnim[0];u32 *mode;SPRT *s;
+    hud_shake(0,&dx,&dy);
+    Hud_AnimateAttackStock(g_MatchSide[0].attack_stock,a);
+        mode=(u32*)g_PrimNext;s=(SPRT*)(mode+2);g_PrimNext=mode+7;
+        s->tag=0x04000000;*(u32*)&s->r0=0x64808080;
+        s->x0=24-dx;s->y0=205-dy;s->u0=g_HudSprites[0].u+a->u+2;
+        s->v0=g_HudSprites[0].v-84;s->w=23;s->h=14;
+        s->clut=g_HudSprites[6].clut+a->palette*0x40;
+        mode[0]=0x01000000;mode[1]=0xE1000600|g_HudSprites[0].tpage;
+        OT_LINK((u32*)g_OrderingTableTop,s);OT_LINK((u32*)g_OrderingTableTop,mode);
+}
+void Hud_DrawAttackStockP2(void)
+{
+    s16 dx,dy;AttackStockAnim *a=&g_AttackStockAnim[1];POLY_FT4 *p;
+    hud_shake(1,&dx,&dy);
+    Hud_AnimateAttackStock(g_MatchSide[1].attack_stock,a);
+        p=(POLY_FT4*)g_PrimNext;g_PrimNext=(u32*)g_PrimNext+10;
+        p->tag=0x09000000;*(u32*)&p->r0=0x2C808080;
+        p->x0=p->x2=465+dx;p->x1=p->x3=489+dx;
+        p->y0=p->y1=205+dy;p->y2=p->y3=219+dy;
+        p->u0=p->u2=g_HudSprites[0].u+a->u+25;
+        p->u1=p->u3=g_HudSprites[0].u+a->u+1;
+        p->v0=p->v1=g_HudSprites[0].v-84;p->v2=p->v3=g_HudSprites[0].v-70;
+        p->clut=g_HudSprites[6].clut+a->palette*0x40;p->tpage=g_HudSprites[0].tpage;
+        OT_LINK((u32*)g_OrderingTableTop,p);
+}
+static __attribute__((noinline)) void hud_panel(int side)
+{
+    s16 dx,dy;ScorePanelFx *fx=&g_ScorePanelFx[side];u32 left,right;
+    hud_shake(side,&dx,&dy);
+    Hud_UpdateScorePanelColors(side,&fx->out_left,&fx->out_right);
+    left=*(u32*)&fx->out_left;right=*(u32*)&fx->out_right;
+    score_panel(left,right,left,right,side?294+dx:18-dx,side?202+dy:202-dy,
+        g_HudSprites[0].u+side*256,g_HudSprites[0].v-104,
+        g_HudSprites[4].clut+0x40,200,20,g_HudSprites[0].tpage,0,OT_TOP_SLOT(1));
+}
+void Hud_DrawScorePanelP1(void){hud_panel(0);}
+void Hud_DrawScorePanelP2(void){hud_panel(1);}
+void Hud_UpdateScorePanelColors(int side,Rgb4 *left,Rgb4 *right)
+{
+    ScorePanelFx *fx=&g_ScorePanelFx[side];int s,t,i,a;u8 *out,*current;
+    Hud_ScoreColorForScore(g_Score[side],left,right);
+    if(g_ScoreFlashRequest[side]) {fx->effect=1;fx->timer=0;g_ScoreFlashRequest[side]=0;}
+    if(g_ScoreShakeRequest[side]) {fx->effect=2;fx->timer=0;g_ScoreShakeRequest[side]=0;}
+    if(fx->effect==1) {
+        s=g_SinTable[(fx->timer*165)&4095];t=s+4096;
+        left->g=right->g=(t*16)>>13;
+        left->r=right->r=left->g+(((4096-s)*127)>>13);
+        left->b=right->b=(t*15)>>11;
+    } else if(!fx->effect) {
+        for(i=0;i<8;i++) {
+            if((i&3)==3)continue;
+            out=(u8*)(i<4?left:right)+(i&3);
+            current=(u8*)&fx->cur_left+i;
+            if(*out!=*current) {*current+=1-(((int)*out-*current)>>6&2);*out=*current;}
+        }
+    }
+    fx->timer+=g_FrameStep;if(fx->timer>96)fx->effect=0;
+    if(g_ScorePanelPulse[side]==1) {
+        a=(g_MatchTimer&63)*64;s=g_SinTable[a];t=g_SinTable[a+1024];
+        right->r=128-(u8)((s*127)>>12);right->g=128-(u8)((t*-127)>>12);
+        right->b=128-(u8)((s*-127)>>12);left->r=right->g;left->g=right->b;
+        left->b=128-(u8)((t*127)>>12);
+    }
+}
+void Hud_AnimateAttackStock(u8 stock,AttackStockAnim *a)
+{
+    int shown=a->shown;
+    if(shown==stock) {
+        a->u=CE_StockTables[16+shown];a->palette=CE_StockTables[shown]+CE_StockTables[4+a->frame];
+        a->idle_timer+=(u8)g_FrameStep;
+        if(a->idle_timer>11) {a->frame=(a->frame+1)%CE_StockTables[12+shown];a->idle_timer=0;}
+    } else {
+        a->u=CE_StockTables[17];a->palette=CE_StockTables[19+shown]+a->lose_step;
+        a->lose_timer+=(u8)g_FrameStep;
+        if(a->lose_timer>11) {
+            a->lose_step++;
+            if(a->lose_step>=CE_StockTables[23+shown]) {
+                a->lose_step=a->frame=a->idle_timer=0;a->shown=shown-1;
+            }
+            a->lose_timer=0;
+        }
+    }
+}

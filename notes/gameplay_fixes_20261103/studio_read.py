@@ -1,0 +1,41 @@
+"""Read current Studio under multi_llm.py's ghidra lock. No byte/analysis edits."""
+import json, sys, urllib.parse, urllib.request
+from pathlib import Path
+
+OUT=Path(__file__).resolve().parent/'studio_reads'
+OUT.mkdir(exist_ok=True)
+HTTP=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+URL='http://127.0.0.1:8080/'
+def request(endpoint,post=False,**params):
+    data=urllib.parse.urlencode(params).encode()
+    req=urllib.request.Request(URL+endpoint+('' if post else '?'+data.decode()),data=data if post else None)
+    with HTTP.open(req,timeout=60) as r: result=json.load(r)
+    if result.get('error'):raise RuntimeError(result)
+    return result.get('data',result)
+
+assert request('project_job').get('state') in (None,'idle','complete','failed','error','cancelled')
+groups={
+ 'main':('/CE Workspace/Main Executable',['80011758','80011C3C','800229FC','80011F00','800118F4','80011A04']),
+ 'frame':('/CE Workspace/Main Executable',['8001361C','8002F1EC']),
+ 'kitty':('/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1',['801CFAF0']),
+ 'flow':('/CE Workspace/Game Flow',['80099280','8009A058','80093CA0']),
+}
+for key in sys.argv[1:] or ['main','flow']:
+    path,addresses=groups[key]
+    request('select_program',True,project='BAG2CE_Studio',path=path)
+    info=request('program_info')
+    assert info['project_path']==path,info
+    (OUT/(key+'_info.json')).write_text(json.dumps(info,indent=2))
+    for address in addresses:
+        for endpoint in ('decompile_function','disassemble_function'):
+            params=dict(address=address)
+            if endpoint=='disassemble_function':params.update(offset=0,limit=2000)
+            result=request(endpoint,**params)
+            if endpoint=='disassemble_function':
+                items=result['items'][:]
+                while result.get('has_more'):
+                    params['offset']+=len(result['items'])
+                    result=request(endpoint,**params);items.extend(result['items'])
+                result['items']=items;result['offset']=0
+            (OUT/(key+'_'+address+'_'+endpoint+'.json')).write_text(json.dumps(result,indent=2))
+        print('Read',path,address,flush=True)

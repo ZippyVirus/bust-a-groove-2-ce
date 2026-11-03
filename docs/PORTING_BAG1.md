@@ -274,6 +274,13 @@ in `notes/options_popup_20261027/HANDOFF.md`.
 Controller Remapping and campaign backup (2026-10-28): preserve the new C menu
 and its reserved texture slot when adding Tweaks rows. Options and Character
 Select reuse addresses, so relink edges must respect their overlay ownership.
+When remapping's compiled entries move, re-import the existing CPU LEVEL wrapper
+and then WIDESCREEN's menu wrapper under the Studio lock. Preserve their guarded
+allocations and chain; the mandatory port gate checks that CPU LEVEL remains
+reachable. The shared `remap_policy.h` defines the zero-profile L1/R2 Dodge
+default, including Easy mode, while explicit nonzero saved mappings keep their
+meaning. Gameplay hints show one binding per action, preferring R1 Attack and
+R2 Dodge, then another effective mapping if the preferred one is remapped.
 The old autosave shim's delay-slot instruction overlaps the first halfword of
 the campaign backup at 8002EF8A. `native_tables.CampaignRoutePristine` relocates
 the verified 4x17 bytes to 8004F41C; never restore that halfword over the autosave

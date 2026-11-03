@@ -52,14 +52,14 @@ input translation accepts the flagged versions as independent P1/P2 layouts.
 The pool codec migrates a shared legacy P2 mapping before setting tag 3. See
 `notes/rivals_roster_20261028/HANDOFF.md` and the compiled-code regression tests.
 The original unlock, route, character-pool and ranking fields are preserved.
-Values: 0 legacy native behavior, 1 Unused, 2 Jammer, 3 Dodge, 4 Up, 5 Right,
+Values: 0 current default (L1/R2 Dodge, other shoulders native), 1 Unused, 2 Jammer, 3 Dodge, 4 Up, 5 Right,
 6 Down, 7 Left, 8 Triangle, 9 Circle, 10 Cross, 11 Square. Jammer and Dodge
 follow each controller's selected command mode. Raw menu/pause controls are
 unchanged. The timing-history records are translated only in gameplay states
 15/19/23; attract/demo state 11 remains unchanged.
 
 Zero is not a dropdown choice. The menu displays the effective native action
-for zero, and only Reset to Default writes zeros to the selected player's draft.
+for zero, including L1/R2 Dodge, and only Reset to Default writes zeros to the selected player's draft.
 P1/P2 drafts remain independent while switching players. Triangle from the
 closed menu commits both changed profiles before returning to Tweaks. An
 unchanged exit does not write the card. Triangle inside a dropdown only closes

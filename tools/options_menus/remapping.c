@@ -2,6 +2,7 @@
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
+#include "remap_policy.h"
 #define B(a) (*(volatile u8 *)(a))
 #define H(a) (*(volatile u16 *)(a))
 #define W(a) (*(volatile u32 *)(a))
@@ -39,15 +40,11 @@ static u16 stored(int p) {
     int at=p && save[0x91]>=2?0x92:0x3F;
     return save[at]|((u16)save[at+1]<<8);
 }
-static int get(int row) { return (draft[player] >> (row*4)) & 15; }
 static void put(int row,int v) {
     draft[player]=(draft[player]&~(15u<<(row*4)))|(v<<(row*4));status=0;
 }
 static int shown(int row) {
-    int v=get(row);
-    if(v>0 && v<12)return v;
-    if(row<2 || B(0x8005FBBC+player)>=2)return 1;
-    return row==2?2:3;
+    return ce_remap_shown(draft[player],row,B(0x8005FBBC+player));
 }
 static int changed(void) { return draft[0]!=stored(0)||draft[1]!=stored(1); }
 static void commit(void) {

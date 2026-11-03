@@ -1,0 +1,1 @@
+Gameplay checkpoint before completed capacity integration. HUD/remapping source and tests implemented. Latest blue tint and outgoing-attack suppression are compiled but not yet imported, built or runtime validated. Previous gray version cold-booted in Debug and ordinary campaign. Other requested gameplay issues remain pending. This checkpoint is not a completed handoff.
