@@ -29,6 +29,7 @@ from hamm_studio import Plan
 HEAT_ROWS = dict(models=(129, 130), fever=20)
 KELLY_ROWS = dict(models=(133,), fever=22)
 BIO_ROWS = dict(models=(123,), fever=15)
+STRIKE_ROWS = dict(models=(143, 144), fever=30)
 PORTS = {
     'Frida': dict(bag1_id=2, template=HEAT_ROWS, models=(37,), fever=42, char_id=0,
                   programs=('Frida - Green - P1', 'Frida - Green - P2', 'Frida - Blue - P1', 'Frida - Blue - P2')),
@@ -44,6 +45,13 @@ PORTS = {
     'Heat (BAG1)': dict(bag1_id=0, template=HEAT_ROWS, models=(nt.HEAT1_ROWS['model'], nt.HEAT1_ROWS['alt_model']),
                         fever=nt.HEAT1_ROWS['fever'], char_id=23, template_id=0,
                         overlay_rows=tuple((nt.HEAT1_ROWS[k], k[-1] == '1') for k in ('tex1', 'tex2', 'alt_tex1', 'alt_tex2'))),
+    # Strike (BAG1) (2026-11-02): native id 24 on BAG2 Strike's packages (native_tables.STRIKE1_ROWS),
+    # assets from the Japanese BAG1 disc
+    'Strike (BAG1)': dict(bag1_id=1, template=STRIKE_ROWS,
+                          models=(nt.STRIKE1_ROWS['model'], nt.STRIKE1_ROWS['alt_model']),
+                          fever=nt.STRIKE1_ROWS['fever'], char_id=24, template_id=1,
+                          overlay_rows=tuple((nt.STRIKE1_ROWS[k], k[-1] == '1')
+                                             for k in ('tex1', 'tex2', 'alt_tex1', 'alt_tex2'))),
 }
 # Native-id ports: per-character table rows still equal to the template's, with the reason.
 INHERITED = {
@@ -107,6 +115,27 @@ INHERITED = {
         'CharDrawParam': 'BAG1 sizes Heat 128 (800558FC[0]) like his BAG2 85: 85*128/128 = 85',
         'LoadPortraits': 'the portrait of BAG2 Heat (his select family); the name-only VS screen does not draw it',
         'FeverClipCount': 'count matches his Fever package: three routines (BAG1 82, 83, 82) like BAG2 Heat',
+        'WinPoseCount': 'three win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+    },
+    'Strike (BAG1)': {
+        'CharOverlay_HandlerA': 'entry addresses: his overlay keeps the layout of BAG2 Strike, the code there is his',
+        'CharOverlay_HandlerB': 'entry addresses (his per-frame hook)',
+        'CharOverlay_Init': 'entry addresses (his node map)',
+        'CharOverlay_Setup': 'entry addresses (his init)',
+        'CharOverlay_Event': 'entry addresses (his hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (his attack wrapper)',
+        'CharTexSlots': 'texture record addresses of his own overlay copy',
+        'CommandTableShort': 'table addresses in his overlay; the lists are his (check 1)',
+        'CommandTableLong': 'table addresses in his overlay; the lists are his (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x3010/0x3011), his own BAG1 name calls are in his bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'HitReactionClip': 'BAG1 gives attacker 1 the same reaction (202, effect 1; table 80054E78[1])',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': 'pending: base-character byte (1), meaning for added ids not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'VsNames': 'his name is STRIKE too (the name-only VS screen string)',
+        'LoadPortraits': 'the portrait of BAG2 Strike (his select family); the name-only VS screen does not draw it',
+        'FeverClipCount': 'count matches his Fever package: five routines (BAG1 82, 83, 82, 83, 82) like BAG2 Strike',
         'WinPoseCount': 'three win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
     },
 }

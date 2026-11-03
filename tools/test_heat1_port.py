@@ -141,7 +141,7 @@ class Heat1PortTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<H', self.exe, at(0x80048CB0 + A.HEAT1_TRACK * 2))[0], 139)
         self.assertGreater(139 * 60, 816 + 6565)
         for a in (0x800187B4, 0x800187D0):
-            self.assertEqual(word(self.exe, a), 0x2C210005, hex(a))
+            self.assertEqual(word(self.exe, a), 0x2C210006, hex(a))   # routes 19..24 since Strike (BAG1)
 
     def test_stage_ring_and_names(self):
         import heat1_studio as S
@@ -149,7 +149,7 @@ class Heat1PortTests(unittest.TestCase):
         get = lambda a, n: row43[a - 0x800A8000:a - 0x800A8000 + n]
         names = struct.unpack('<18I', get(S.NAMES, 72))
         self.assertEqual(names[17], names[0])
-        self.assertEqual(list(get(S.HOSTS, 18)), list(range(13)) + [0] * 5)
+        self.assertEqual(list(get(S.HOSTS, 18)), list(range(13)) + [0] * 5)    # Strike (BAG1)'s 18 follows
 
     def test_stage_preview_follows_the_variant_package(self):
         import build_heat1

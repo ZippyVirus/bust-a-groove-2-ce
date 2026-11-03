@@ -1,0 +1,24 @@
+particle_spawn     JP 801D588C ( 41 w)  US 801DA77C ( 40 w)  same constants/calls
+shot_spawn         JP 801D5930 (131 w)  US 801DA81C (127 w)  same constants/calls
+effect_reset       JP 801D5B3C ( 20 w)  US 801DAA18 ( 22 w)  
+     only JP: {('addiu', 532): 1, ('addiu', 1248): 1}
+     only US: {('addiu', 19): 1, ('addiu', 39): 1}
+attack_both_guns   JP 801D5B8C ( 33 w)  US 801DAA70 ( 32 w)  same constants/calls
+shot_one_gun       JP 801D5C10 ( 14 w)  US 801DAAF0 ( 14 w)  same constants/calls
+effect_frame       JP 801D5C48 (461 w)  US 801DAB28 (465 w)  
+     only JP: {('shift', 'sll', 16): 1, ('addiu', 1): 1, ('addiu', 128): 2, ('addiu', 65535): 2}
+     only US: {}
+rnd                JP 801D637C ( 19 w)  US 801DB26C ( 18 w)  same constants/calls
+rnd_mod            JP 801D63C8 ( 19 w)  US 801DB2B4 ( 18 w)  same constants/calls
+node_map           JP 801D6414 ( 57 w)  US 801DB2FC ( 63 w)  same constants/calls
+spin_left          JP 801D64F8 ( 18 w)  US 801DB3F8 ( 17 w)  same constants/calls
+spin_right         JP 801D6540 ( 18 w)  US 801DB43C ( 17 w)  same constants/calls
+palette_a          JP 801D6588 ( 41 w)  US 801DB480 ( 42 w)  same constants/calls
+palette_b          JP 801D662C ( 41 w)  US 801DB528 ( 42 w)  same constants/calls
+hand               JP 801D66D0 (215 w)  US 801DB5D0 (212 w)  same constants/calls
+attack_wrapper     JP 801D6A2C (  8 w)  US 801DB920 (  8 w)  same constants/calls
+frame_hook         JP 801D6A4C ( 53 w)  US 801DB940 ( 49 w)  same constants/calls
+init               JP 801D6B20 (160 w)  US 801DBA04 (159 w)  same constants/calls
+data tail identical: True
+JP P2 vs P1: same size True words differing 142 all relocation True
+US P2 vs P1: same size True words differing 105 all relocation True

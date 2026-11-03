@@ -1,0 +1,2097 @@
+== JP 801d5888..801d5888  US 801da778..801da778  (1)
+-- replace JP 0x4..0x14 US 0x4..0x14
+   JP 801d588c  lui $a3, 0x801d
+   JP 801d5890  lbu $a3, 0x6dd8($a3)
+   JP 801d5894  lui $v0, 0x801d
+   JP 801d5898  addiu $v0, $v0, 0x700c
+   US 801da77c  lui $t0, 0x801e
+   US 801da780  lui $v0, 0x801e
+   US 801da784  lbu $a3, -0x435b($t0)
+   US 801da788  addiu $v0, $v0, -0x4124
+== JP 801d589c..801d58c0  US 801da78c..801da7b0  (10)
+-- insert JP 0x3c..0x3c US 0x3c..0x40
+   US 801da7b4  sb $a3, -0x435b($t0)
+== JP 801d58c4..801d58c8  US 801da7b8..801da7bc  (2)
+-- replace JP 0x44..0x48 US 0x48..0x4c
+   JP 801d58cc  andi $a3, $a3, 0xff
+   US 801da7c0  andi $a0, $a3, 0xff
+== JP 801d58d0..801d58d8  US 801da7c4..801da7cc  (3)
+-- replace JP 0x54..0x58 US 0x58..0x5c
+   JP 801d58dc  multu $a3, $v0
+   US 801da7d0  multu $a0, $v0
+== JP 801d58e0..801d5904  US 801da7d4..801da7f8  (10)
+-- replace JP 0x80..0x88 US 0x84..0x8c
+   JP 801d5908  mfhi $t0
+   JP 801d590c  srl $v1, $t0, 5
+   US 801da7fc  mfhi $t1
+   US 801da800  srl $v1, $t1, 5
+== JP 801d5910..801d5918  US 801da804..801da80c  (3)
+-- replace JP 0x94..0xa0 US 0x98..0x9c
+   JP 801d591c  subu $a3, $a3, $v0
+   JP 801d5920  lui $at, 0x801d
+   JP 801d5924  sb $a3, 0x6dd8($at)
+   US 801da810  subu $a0, $a0, $v0
+== JP 801d5928..801d5928  US 801da814..801da814  (1)
+-- replace JP 0xa4..0xa8 US 0xa0..0xa4
+   JP 801d592c  nop 
+   US 801da818  sb $a0, -0x435b($t0)
+== JP 801d5930..801d5930  US 801da81c..801da81c  (1)
+-- insert JP 0xac..0xac US 0xa8..0xbc
+   US 801da820  sw $s5, 0x2c($sp)
+   US 801da824  move $s5, $a0
+   US 801da828  lui $t1, 0x801e
+   US 801da82c  sw $s3, 0x24($sp)
+   US 801da830  move $s3, $a3
+== JP 801d5934..801d5934  US 801da834..801da834  (1)
+-- replace JP 0xb0..0xb4 US 0xc0..0xe4
+   JP 801d5938  move $s4, $a0
+   US 801da838  lw $s4, 0x48($sp)
+   US 801da83c  lbu $a0, -0x435c($t1)
+   US 801da840  lw $t2, 0x4c($sp)
+   US 801da844  sll $a2, $a2, 0x10
+   US 801da848  sw $ra, 0x30($sp)
+   US 801da84c  sw $s2, 0x20($sp)
+   US 801da850  addiu $v0, $a0, 1
+   US 801da854  sb $v0, -0x435c($t1)
+   US 801da858  andi $t0, $v0, 0xff
+== JP 801d593c..801d5940  US 801da85c..801da860  (2)
+-- replace JP 0xbc..0xec US 0xec..0xf0
+   JP 801d5944  sw $s3, 0x24($sp)
+   JP 801d5948  move $s3, $a3
+   JP 801d594c  lui $v1, 0x801d
+   JP 801d5950  lbu $v1, 0x6dd4($v1)
+   JP 801d5954  lhu $t0, 0x4c($sp)
+   JP 801d5958  sll $a2, $a2, 0x10
+   JP 801d595c  sw $ra, 0x30($sp)
+   JP 801d5960  sw $s5, 0x2c($sp)
+   JP 801d5964  sw $s2, 0x20($sp)
+   JP 801d5968  addiu $a0, $v1, 1
+   JP 801d596c  andi $a0, $a0, 0xff
+   JP 801d5970  multu $a0, $v0
+   US 801da864  multu $t0, $v0
+== JP 801d5974..801d5978  US 801da868..801da86c  (2)
+-- replace JP 0xf4..0x10c US 0xf8..0x110
+   JP 801d597c  sll $v0, $v1, 3
+   JP 801d5980  subu $v0, $v0, $v1
+   JP 801d5984  sll $v0, $v0, 2
+   JP 801d5988  lui $v1, 0x801d
+   JP 801d598c  addiu $v1, $v1, 0x6ddc
+   JP 801d5990  addu $s1, $v0, $v1
+   US 801da870  sll $v1, $a0, 3
+   US 801da874  subu $v1, $v1, $a0
+   US 801da878  sll $v1, $v1, 2
+   US 801da87c  lui $v0, 0x801e
+   US 801da880  addiu $v0, $v0, -0x4354
+   US 801da884  addu $s1, $v1, $v0
+== JP 801d5994..801d5998  US 801da888..801da88c  (2)
+-- replace JP 0x114..0x124 US 0x118..0x124
+   JP 801d599c  sh $t0, 8($s1)
+   JP 801d59a0  lw $s5, 0x48($sp)
+   JP 801d59a4  mfhi $t1
+   JP 801d59a8  srl $v1, $t1, 4
+   US 801da890  sh $t2, 8($s1)
+   US 801da894  mfhi $t3
+   US 801da898  srl $v1, $t3, 4
+== JP 801d59ac..801d59b4  US 801da89c..801da8a4  (3)
+-- replace JP 0x130..0x134 US 0x130..0x134
+   JP 801d59b8  subu $a0, $a0, $v0
+   US 801da8a8  subu $t0, $t0, $v0
+== JP 801d59bc..801d59bc  US 801da8ac..801da8ac  (1)
+-- replace JP 0x138..0x140 US 0x138..0x13c
+   JP 801d59c0  lui $at, 0x801d
+   JP 801d59c4  sb $a0, 0x6dd4($at)
+   US 801da8b0  sb $t0, -0x435c($t1)
+== JP 801d59c8..801d59c8  US 801da8b4..801da8b4  (1)
+-- replace JP 0x144..0x148 US 0x140..0x144
+   JP 801d59cc  bnez $a2, @154
+   US 801da8b8  bnez $a2, @150
+== JP 801d59d0..801d59d0  US 801da8bc..801da8bc  (1)
+-- replace JP 0x14c..0x158 US 0x148..0x154
+   JP 801d59d4  j @158
+   JP 801d59d8  addiu $s2, $s4, 0x1b14
+   JP 801d59dc  addiu $s2, $s4, 0x1a14
+   US 801da8c0  j @154
+   US 801da8c4  addiu $s2, $s5, 0x1b14
+   US 801da8c8  addiu $s2, $s5, 0x1a14
+== JP 801d59e0..801d59e4  US 801da8cc..801da8d0  (2)
+-- replace JP 0x160..0x16c US 0x15c..0x168
+   JP 801d59e8  lui $a1, 0x801d
+   JP 801d59ec  addiu $a1, $a1, 0x6da4
+   JP 801d59f0  jal 8004ae2c
+   US 801da8d4  lui $a1, 0x801e
+   US 801da8d8  addiu $a1, $a1, -0x437c
+   US 801da8dc  jal 0x8004ae2c
+== JP 801d59f4..801d59f4  US 801da8e0..801da8e0  (1)
+-- delete JP 0x170..0x174 US 0x16c..0x16c
+   JP 801d59f8  lw $v1, 0x40($s2)
+== JP 801d59fc..801d59fc  US 801da8e4..801da8e4  (1)
+-- insert JP 0x178..0x178 US 0x170..0x174
+   US 801da8e8  lhu $v1, 0x40($s2)
+== JP 801d5a00..801d5a08  US 801da8ec..801da8f4  (3)
+-- delete JP 0x184..0x188 US 0x180..0x180
+   JP 801d5a0c  lw $v1, 0x44($s2)
+== JP 801d5a10..801d5a10  US 801da8f8..801da8f8  (1)
+-- insert JP 0x18c..0x18c US 0x184..0x188
+   US 801da8fc  lhu $v1, 0x44($s2)
+== JP 801d5a14..801d5a1c  US 801da900..801da908  (3)
+-- delete JP 0x198..0x19c US 0x194..0x194
+   JP 801d5a20  lw $v1, 0x48($s2)
+== JP 801d5a24..801d5a24  US 801da90c..801da90c  (1)
+-- replace JP 0x1a0..0x1a4 US 0x198..0x1a0
+   JP 801d5a28  nop 
+   US 801da910  lhu $v1, 0x48($s2)
+   US 801da914  move $a0, $s0
+== JP 801d5a2c..801d5a34  US 801da918..801da920  (3)
+-- replace JP 0x1b0..0x1b8 US 0x1ac..0x1b4
+   JP 801d5a38  move $a0, $s0
+   JP 801d5a3c  sw $v0, ($s5)
+   US 801da924  lui $a1, 0x801e
+   US 801da928  sw $v0, ($s4)
+== JP 801d5a40..801d5a40  US 801da92c..801da92c  (1)
+-- replace JP 0x1bc..0x1c8 US 0x1b8..0x1c0
+   JP 801d5a44  lui $a1, 0x801d
+   JP 801d5a48  addiu $a1, $a1, 0x6dac
+   JP 801d5a4c  sw $v0, 4($s5)
+   US 801da930  addiu $a1, $a1, -0x4374
+   US 801da934  sw $v0, 4($s4)
+== JP 801d5a50..801d5a54  US 801da938..801da93c  (2)
+-- replace JP 0x1d0..0x1dc US 0x1c8..0x1d0
+   JP 801d5a58  jal 8004ae2c
+   JP 801d5a5c  sw $v0, 8($s5)
+   JP 801d5a60  lw $v1, 0x40($s2)
+   US 801da940  jal 0x8004ae2c
+   US 801da944  sw $v0, 8($s4)
+== JP 801d5a64..801d5a64  US 801da948..801da948  (1)
+-- insert JP 0x1e0..0x1e0 US 0x1d4..0x1d8
+   US 801da94c  lhu $v1, 0x40($s2)
+== JP 801d5a68..801d5a70  US 801da950..801da958  (3)
+-- delete JP 0x1ec..0x1f0 US 0x1e4..0x1e4
+   JP 801d5a74  lw $v1, 0x44($s2)
+== JP 801d5a78..801d5a78  US 801da95c..801da95c  (1)
+-- insert JP 0x1f4..0x1f4 US 0x1e8..0x1ec
+   US 801da960  lhu $v1, 0x44($s2)
+== JP 801d5a7c..801d5a84  US 801da964..801da96c  (3)
+-- delete JP 0x200..0x204 US 0x1f8..0x1f8
+   JP 801d5a88  lw $v1, 0x48($s2)
+== JP 801d5a8c..801d5a8c  US 801da970..801da970  (1)
+-- insert JP 0x208..0x208 US 0x1fc..0x200
+   US 801da974  lhu $v1, 0x48($s2)
+== JP 801d5a90..801d5aac  US 801da978..801da994  (8)
+-- insert JP 0x228..0x228 US 0x220..0x240
+   US 801da998  lui $v1, 0x8007
+   US 801da99c  sw $v0, 8($s3)
+   US 801da9a0  lbu $v0, 3($s5)
+   US 801da9a4  addiu $v1, $v1, -0x6c70
+   US 801da9a8  xori $v0, $v0, 1
+   US 801da9ac  sll $v0, $v0, 3
+   US 801da9b0  addu $v0, $v0, $v1
+   US 801da9b4  lw $v0, ($v0)
+== JP 801d5ab0..801d5ab0  US 801da9b8..801da9b8  (1)
+-- replace JP 0x22c..0x234 US 0x244..0x258
+   JP 801d5ab4  sw $v0, 8($s3)
+   JP 801d5ab8  lbu $v0, 3($s4)
+   US 801da9bc  lhu $a0, 0x36f4($v0)
+   US 801da9c0  addiu $v0, $zero, 0x3e8
+   US 801da9c4  sh $v0, 0x18($s1)
+   US 801da9c8  sh $a0, 0x16($s1)
+   US 801da9cc  lbu $v0, 3($s5)
+== JP 801d5abc..801d5ac4  US 801da9d0..801da9d8  (3)
+-- replace JP 0x240..0x24c US 0x264..0x26c
+   JP 801d5ac8  lui $at, 0x8007
+   JP 801d5acc  addu $at, $at, $v0
+   JP 801d5ad0  lw $v0, -0x938($at)
+   US 801da9dc  addu $v0, $v0, $v1
+   US 801da9e0  lw $v0, ($v0)
+== JP 801d5ad4..801d5ad4  US 801da9e4..801da9e4  (1)
+-- replace JP 0x250..0x284 US 0x270..0x274
+   JP 801d5ad8  lw $v1, 0x36f4($v0)
+   JP 801d5adc  addiu $v0, $zero, 0x3e8
+   JP 801d5ae0  sh $v0, 0x18($s1)
+   JP 801d5ae4  sh $v1, 0x16($s1)
+   JP 801d5ae8  lbu $v0, 3($s4)
+   JP 801d5aec  nop 
+   JP 801d5af0  xori $v0, $v0, 1
+   JP 801d5af4  sll $v0, $v0, 3
+   JP 801d5af8  lui $at, 0x8007
+   JP 801d5afc  addu $at, $at, $v0
+   JP 801d5b00  lw $v0, -0x938($at)
+   JP 801d5b04  nop 
+   JP 801d5b08  lw $v0, 0x36fc($v0)
+   US 801da9e8  lhu $v0, 0x36fc($v0)
+== JP 801d5b0c..801d5b2c  US 801da9ec..801daa0c  (9)
+-- insert JP 0x2a8..0x2a8 US 0x298..0x29c
+   US 801daa10  jr $ra
+== JP 801d5b30..801d5b30  US 801daa14..801daa14  (1)
+-- replace JP 0x2ac..0x2f0 US 0x2a0..0x2ec
+   JP 801d5b34  jr $ra
+   JP 801d5b38  nop 
+   JP 801d5b3c  addiu $v0, $zero, 0x214
+   JP 801d5b40  lui $at, 0x801d
+   JP 801d5b44  sb $zero, 0x6dd4($at)
+   JP 801d5b48  lui $at, 0x801d
+   JP 801d5b4c  sb $zero, 0x6dd8($at)
+   JP 801d5b50  lui $at, 0x801d
+   JP 801d5b54  addu $at, $at, $v0
+   JP 801d5b58  sb $zero, 0x6ddc($at)
+   JP 801d5b5c  addiu $v0, $v0, -0x1c
+   JP 801d5b60  bgez $v0, @2c8
+   JP 801d5b64  nop 
+   JP 801d5b68  addiu $v0, $zero, 0x4e0
+   JP 801d5b6c  lui $at, 0x801d
+   JP 801d5b70  addu $at, $at, $v0
+   JP 801d5b74  sh $zero, 0x700c($at)
+   US 801daa18  addiu $v1, $zero, 0x13
+   US 801daa1c  lui $v0, 0x801e
+   US 801daa20  addiu $v0, $v0, -0x4354
+   US 801daa24  addiu $a0, $v0, 0x214
+   US 801daa28  lui $v0, 0x801e
+   US 801daa2c  sb $zero, -0x435c($v0)
+   US 801daa30  lui $v0, 0x801e
+   US 801daa34  sb $zero, -0x435b($v0)
+   US 801daa38  sb $zero, ($a0)
+   US 801daa3c  addiu $v1, $v1, -1
+   US 801daa40  bgez $v1, @2c0
+   US 801daa44  addiu $a0, $a0, -0x1c
+   US 801daa48  addiu $v1, $zero, 0x27
+   US 801daa4c  lui $v0, 0x801e
+   US 801daa50  addiu $v0, $v0, -0x4124
+   US 801daa54  addiu $v0, $v0, 0x4e0
+   US 801daa58  sh $zero, ($v0)
+   US 801daa5c  addiu $v1, $v1, -1
+   US 801daa60  bgez $v1, @2e0
+== JP 801d5b78..801d5b78  US 801daa64..801daa64  (1)
+-- delete JP 0x2f4..0x2fc US 0x2f0..0x2f0
+   JP 801d5b7c  bgez $v0, @2e4
+   JP 801d5b80  nop 
+== JP 801d5b84..801d5b8c  US 801daa68..801daa70  (3)
+-- replace JP 0x308..0x310 US 0x2fc..0x304
+   JP 801d5b90  sw $s2, 0x40($sp)
+   JP 801d5b94  move $s2, $a0
+   US 801daa74  sw $s3, 0x44($sp)
+   US 801daa78  move $s3, $a0
+== JP 801d5b98..801d5bac  US 801daa7c..801daa90  (6)
+-- replace JP 0x328..0x330 US 0x31c..0x324
+   JP 801d5bb0  sw $s3, 0x44($sp)
+   JP 801d5bb4  addiu $s3, $zero, 1
+   US 801daa94  sw $s2, 0x40($sp)
+   US 801daa98  addiu $s2, $zero, 1
+== JP 801d5bb8..801d5bbc  US 801daa9c..801daaa0  (2)
+-- replace JP 0x338..0x33c US 0x32c..0x330
+   JP 801d5bc0  move $a0, $s2
+   US 801daaa4  move $a0, $s3
+== JP 801d5bc4..801d5bd0  US 801daaa8..801daab4  (4)
+-- replace JP 0x34c..0x354 US 0x340..0x348
+   JP 801d5bd4  jal @a8
+   JP 801d5bd8  sw $s3, 0x14($sp)
+   US 801daab8  jal @a4
+   US 801daabc  sw $s2, 0x14($sp)
+== JP 801d5bdc..801d5be0  US 801daac0..801daac4  (2)
+-- replace JP 0x35c..0x360 US 0x350..0x354
+   JP 801d5be4  bnez $v0, @338
+   US 801daac8  bnez $v0, @32c
+== JP 801d5be8..801d5c00  US 801daacc..801daae4  (7)
+-- insert JP 0x37c..0x37c US 0x370..0x374
+   US 801daae8  jr $ra
+== JP 801d5c04..801d5c04  US 801daaec..801daaec  (1)
+-- delete JP 0x380..0x388 US 0x378..0x378
+   JP 801d5c08  jr $ra
+   JP 801d5c0c  nop 
+== JP 801d5c10..801d5c2c  US 801daaf0..801dab0c  (8)
+-- replace JP 0x3a8..0x3ac US 0x398..0x39c
+   JP 801d5c30  jal @a8
+   US 801dab10  jal @a4
+== JP 801d5c34..801d5c38  US 801dab14..801dab18  (2)
+-- insert JP 0x3b4..0x3b4 US 0x3a4..0x3ac
+   US 801dab1c  nop 
+   US 801dab20  jr $ra
+== JP 801d5c3c..801d5c3c  US 801dab24..801dab24  (1)
+-- replace JP 0x3b8..0x3c8 US 0x3b0..0x3b8
+   JP 801d5c40  jr $ra
+   JP 801d5c44  nop 
+   JP 801d5c48  addiu $sp, $sp, -0xb0
+   JP 801d5c4c  sw $s7, 0xa4($sp)
+   US 801dab28  addiu $sp, $sp, -0xa8
+   US 801dab2c  sw $s7, 0x9c($sp)
+== JP 801d5c50..801d5c50  US 801dab30..801dab30  (1)
+-- replace JP 0x3cc..0x3f8 US 0x3bc..0x3f0
+   JP 801d5c54  sw $s5, 0x9c($sp)
+   JP 801d5c58  move $s5, $zero
+   JP 801d5c5c  sw $s6, 0xa0($sp)
+   JP 801d5c60  addiu $s6, $sp, 0x58
+   JP 801d5c64  sw $ra, 0xa8($sp)
+   JP 801d5c68  sw $s4, 0x98($sp)
+   JP 801d5c6c  sw $s3, 0x94($sp)
+   JP 801d5c70  sw $s2, 0x90($sp)
+   JP 801d5c74  sw $s1, 0x8c($sp)
+   JP 801d5c78  sw $s0, 0x88($sp)
+   JP 801d5c7c  sll $v0, $s5, 0x10
+   US 801dab34  sw $s6, 0x98($sp)
+   US 801dab38  move $s6, $zero
+   US 801dab3c  lui $v0, 0x8005
+   US 801dab40  sw $fp, 0xa0($sp)
+   US 801dab44  addiu $fp, $v0, 0x7e54
+   US 801dab48  sw $ra, 0xa4($sp)
+   US 801dab4c  sw $s5, 0x94($sp)
+   US 801dab50  sw $s4, 0x90($sp)
+   US 801dab54  sw $s3, 0x8c($sp)
+   US 801dab58  sw $s2, 0x88($sp)
+   US 801dab5c  sw $s1, 0x84($sp)
+   US 801dab60  sw $s0, 0x80($sp)
+   US 801dab64  sll $v0, $s6, 0x10
+== JP 801d5c80..801d5c8c  US 801dab68..801dab74  (4)
+-- replace JP 0x408..0x418 US 0x400..0x410
+   JP 801d5c90  lui $v0, 0x801d
+   JP 801d5c94  addiu $v0, $v0, 0x6ddc
+   JP 801d5c98  addu $s2, $v1, $v0
+   JP 801d5c9c  lb $v1, ($s2)
+   US 801dab78  lui $v0, 0x801e
+   US 801dab7c  addiu $v0, $v0, -0x4354
+   US 801dab80  addu $s3, $v1, $v0
+   US 801dab84  lb $v1, ($s3)
+== JP 801d5ca0..801d5ca0  US 801dab88..801dab88  (1)
+-- replace JP 0x41c..0x424 US 0x414..0x41c
+   JP 801d5ca4  beqz $v1, @8dc
+   JP 801d5ca8  addiu $v0, $s5, 1
+   US 801dab8c  beqz $v1, @8d4
+   US 801dab90  addiu $v0, $s6, 1
+== JP 801d5cac..801d5cac  US 801dab94..801dab94  (1)
+-- replace JP 0x428..0x430 US 0x420..0x428
+   JP 801d5cb0  bne $v1, $v0, @714
+   JP 801d5cb4  nop 
+   US 801dab98  bne $v1, $v0, @70c
+   US 801dab9c  lui $v0, 0x8006
+== JP 801d5cb8..801d5cc8  US 801daba0..801dabb0  (5)
+-- replace JP 0x444..0x454 US 0x43c..0x448
+   JP 801d5ccc  lhu $v1, 0xa($s2)
+   JP 801d5cd0  lui $at, 0x8005
+   JP 801d5cd4  addu $at, $at, $v0
+   JP 801d5cd8  lw $s3, 0x3b70($at)
+   US 801dabb4  addu $v0, $v0, $fp
+   US 801dabb8  lhu $v1, 0xa($s3)
+   US 801dabbc  lw $s4, 4($v0)
+== JP 801d5cdc..801d5cdc  US 801dabc0..801dabc0  (1)
+-- replace JP 0x458..0x45c US 0x44c..0x450
+   JP 801d5ce0  lhu $v0, 0xc($s2)
+   US 801dabc4  lhu $v0, 0xc($s3)
+== JP 801d5ce4..801d5ce8  US 801dabc8..801dabcc  (2)
+-- replace JP 0x464..0x468 US 0x458..0x45c
+   JP 801d5cec  lhu $v0, 0xe($s2)
+   US 801dabd0  lhu $v0, 0xe($s3)
+== JP 801d5cf0..801d5cf4  US 801dabd4..801dabd8  (2)
+-- replace JP 0x470..0x478 US 0x464..0x46c
+   JP 801d5cf8  lhu $v0, 0x10($s2)
+   JP 801d5cfc  nop 
+   US 801dabdc  lhu $v0, 0x10($s3)
+   US 801dabe0  lui $s0, 0x8006
+== JP 801d5d00..801d5d00  US 801dabe4..801dabe4  (1)
+-- replace JP 0x47c..0x488 US 0x470..0x478
+   JP 801d5d04  lhu $v0, 0x12($s2)
+   JP 801d5d08  lui $s0, 0x8007
+   JP 801d5d0c  addiu $s0, $s0, -0x9b0
+   US 801dabe8  lhu $v0, 0x12($s3)
+   US 801dabec  addiu $s0, $s0, 0x13b8
+== JP 801d5d10..801d5d10  US 801dabf0..801dabf0  (1)
+-- replace JP 0x48c..0x490 US 0x47c..0x480
+   JP 801d5d14  lhu $v0, 0x14($s2)
+   US 801dabf4  lhu $v0, 0x14($s3)
+== JP 801d5d18..801d5d18  US 801dabf8..801dabf8  (1)
+-- replace JP 0x494..0x498 US 0x484..0x488
+   JP 801d5d1c  jal 8004affc
+   US 801dabfc  jal 0x8004affc
+== JP 801d5d20..801d5d20  US 801dac00..801dac00  (1)
+-- replace JP 0x49c..0x4a0 US 0x48c..0x490
+   JP 801d5d24  jal 8004b08c
+   US 801dac04  jal 0x8004b08c
+== JP 801d5d28..801d5d30  US 801dac08..801dac10  (3)
+-- replace JP 0x4ac..0x4b8 US 0x49c..0x4ac
+   JP 801d5d34  move $a2, $s6
+   JP 801d5d38  addiu $s0, $sp, 0x5c
+   JP 801d5d3c  jal 8004b47c
+   US 801dac14  addiu $s1, $sp, 0x78
+   US 801dac18  move $a2, $s1
+   US 801dac1c  addiu $s0, $sp, 0x7c
+   US 801dac20  jal 0x8004b47c
+== JP 801d5d40..801d5d40  US 801dac24..801dac24  (1)
+-- replace JP 0x4bc..0x4c0 US 0x4b0..0x4b4
+   JP 801d5d44  move $s1, $v0
+   US 801dac28  move $s2, $v0
+== JP 801d5d48..801d5d4c  US 801dac2c..801dac30  (2)
+-- replace JP 0x4c8..0x4d0 US 0x4bc..0x4c4
+   JP 801d5d50  move $a2, $s6
+   JP 801d5d54  jal 8004b47c
+   US 801dac34  move $a2, $s1
+   US 801dac38  jal 0x8004b47c
+== JP 801d5d58..801d5d58  US 801dac3c..801dac3c  (1)
+-- replace JP 0x4d4..0x4d8 US 0x4c8..0x4cc
+   JP 801d5d5c  bnez $s1, @4ec
+   US 801dac40  bnez $s2, @4e0
+== JP 801d5d60..801d5d60  US 801dac44..801dac44  (1)
+-- replace JP 0x4dc..0x4f0 US 0x4d0..0x4e4
+   JP 801d5d64  bnez $a0, @4f0
+   JP 801d5d68  addu $v0, $s1, $a0
+   JP 801d5d6c  addiu $s1, $zero, 1
+   JP 801d5d70  addiu $a0, $zero, 1
+   JP 801d5d74  addu $v0, $s1, $a0
+   US 801dac48  bnez $a0, @4e4
+   US 801dac4c  addu $v0, $s2, $a0
+   US 801dac50  addiu $s2, $zero, 1
+   US 801dac54  move $a0, $s2
+   US 801dac58  addu $v0, $s2, $a0
+== JP 801d5d78..801d5d7c  US 801dac5c..801dac60  (2)
+-- replace JP 0x4f8..0x500 US 0x4ec..0x4f4
+   JP 801d5d80  sra $s4, $v0, 1
+   JP 801d5d84  addiu $v0, $s4, -0x60
+   US 801dac64  sra $s5, $v0, 1
+   US 801dac68  addiu $v0, $s5, -0x60
+== JP 801d5d88..801d5d88  US 801dac6c..801dac6c  (1)
+-- replace JP 0x504..0x508 US 0x4f8..0x504
+   JP 801d5d8c  beqz $v0, @714
+   US 801dac70  beqz $v0, @70c
+   US 801dac74  lui $v0, 0x8006
+   US 801dac78  lw $v0, 0x7c($sp)
+== JP 801d5d90..801d5d90  US 801dac7c..801dac7c  (1)
+-- replace JP 0x50c..0x510 US 0x508..0x514
+   JP 801d5d94  lw $v0, 0x5c($sp)
+   US 801dac80  bltz $v0, @70c
+   US 801dac84  lui $v0, 0x8006
+   US 801dac88  beqz $s2, @70c
+== JP 801d5d98..801d5d98  US 801dac8c..801dac8c  (1)
+-- replace JP 0x514..0x528 US 0x518..0x51c
+   JP 801d5d9c  bltz $v0, @714
+   JP 801d5da0  nop 
+   JP 801d5da4  beqz $s1, @714
+   JP 801d5da8  nop 
+   JP 801d5dac  beqz $a0, @714
+   US 801dac90  beqz $a0, @708
+== JP 801d5db0..801d5db0  US 801dac94..801dac94  (1)
+-- replace JP 0x52c..0x530 US 0x520..0x524
+   JP 801d5db4  div $zero, $v0, $s1
+   US 801dac98  div $zero, $v0, $s2
+== JP 801d5db8..801d5dc8  US 801dac9c..801dacac  (5)
+-- replace JP 0x544..0x548 US 0x538..0x53c
+   JP 801d5dcc  addiu $a0, $sp, 0x60
+   US 801dacb0  addiu $a0, $sp, 0x58
+== JP 801d5dd0..801d5ddc  US 801dacb4..801dacc0  (4)
+-- replace JP 0x558..0x560 US 0x54c..0x554
+   JP 801d5de0  addiu $a1, $sp, 0x70
+   JP 801d5de4  sw $zero, 0x68($sp)
+   US 801dacc4  addiu $a1, $sp, 0x68
+   US 801dacc8  sw $zero, 0x60($sp)
+== JP 801d5de8..801d5dec  US 801daccc..801dacd0  (2)
+-- replace JP 0x568..0x578 US 0x55c..0x56c
+   JP 801d5df0  sw $v0, 0x60($sp)
+   JP 801d5df4  jal 8004a5bc
+   JP 801d5df8  sw $v1, 0x64($sp)
+   JP 801d5dfc  lw $v1, 0x70($sp)
+   US 801dacd4  sw $v0, 0x58($sp)
+   US 801dacd8  jal 0x8004a5bc
+   US 801dacdc  sw $v1, 0x5c($sp)
+   US 801dace0  lw $v1, 0x68($sp)
+== JP 801d5e00..801d5e0c  US 801dace4..801dacf0  (4)
+-- replace JP 0x588..0x58c US 0x57c..0x580
+   JP 801d5e10  bgez $v0, @594
+   US 801dacf4  bgez $v0, @588
+== JP 801d5e14..801d5e18  US 801dacf8..801dacfc  (2)
+-- replace JP 0x594..0x59c US 0x588..0x590
+   JP 801d5e1c  mflo $v1
+   JP 801d5e20  bgez $v1, @5a4
+   US 801dad00  mflo $a0
+   US 801dad04  bgez $a0, @598
+== JP 801d5e24..801d5e24  US 801dad08..801dad08  (1)
+-- replace JP 0x5a0..0x5a8 US 0x594..0x59c
+   JP 801d5e28  addiu $v1, $v1, 0xfff
+   JP 801d5e2c  lw $a0, 0x74($sp)
+   US 801dad0c  addiu $a0, $a0, 0xfff
+   US 801dad10  lw $v1, 0x6c($sp)
+== JP 801d5e30..801d5e30  US 801dad14..801dad14  (1)
+-- replace JP 0x5ac..0x5b0 US 0x5a0..0x5a4
+   JP 801d5e34  mult $a0, $s0
+   US 801dad18  mult $v1, $s0
+== JP 801d5e38..801d5e38  US 801dad1c..801dad1c  (1)
+-- replace JP 0x5b4..0x5bc US 0x5a8..0x5b0
+   JP 801d5e3c  bgez $v0, @5c0
+   JP 801d5e40  sra $t1, $v1, 0xc
+   US 801dad20  bgez $v0, @5b4
+   US 801dad24  sra $t1, $a0, 0xc
+== JP 801d5e44..801d5e44  US 801dad28..801dad28  (1)
+-- replace JP 0x5c0..0x5c4 US 0x5b4..0x5b8
+   JP 801d5e48  mult $a0, $s1
+   US 801dad2c  mult $v1, $s1
+== JP 801d5e4c..801d5e4c  US 801dad30..801dad30  (1)
+-- replace JP 0x5c8..0x5cc US 0x5bc..0x5c0
+   JP 801d5e50  bgez $a2, @5d4
+   US 801dad34  bgez $a2, @5c8
+== JP 801d5e54..801d5e5c  US 801dad38..801dad40  (3)
+-- replace JP 0x5d8..0x5dc US 0x5cc..0x5d0
+   JP 801d5e60  lw $v1, 0x2a74($v1)
+   US 801dad44  lw $v0, 0x6d48($v1)
+== JP 801d5e64..801d5e64  US 801dad48..801dad48  (1)
+-- replace JP 0x5e0..0x5ec US 0x5d4..0x5e0
+   JP 801d5e68  addiu $v0, $v1, 0x28
+   JP 801d5e6c  lui $at, 0x8005
+   JP 801d5e70  sw $v0, 0x2a74($at)
+   US 801dad4c  move $a0, $v0
+   US 801dad50  addiu $v0, $v0, 0x28
+   US 801dad54  sw $v0, 0x6d48($v1)
+== JP 801d5e74..801d5e74  US 801dad58..801dad58  (1)
+-- replace JP 0x5f0..0x5f4 US 0x5e4..0x5e8
+   JP 801d5e78  sb $v0, 3($v1)
+   US 801dad5c  sb $v0, 3($a0)
+== JP 801d5e7c..801d5e7c  US 801dad60..801dad60  (1)
+-- replace JP 0x5f8..0x600 US 0x5ec..0x5f4
+   JP 801d5e80  sb $v0, 7($v1)
+   JP 801d5e84  lhu $v0, 0x46($s3)
+   US 801dad64  sb $v0, 7($a0)
+   US 801dad68  lhu $v0, 0x46($s4)
+== JP 801d5e88..801d5e90  US 801dad6c..801dad74  (3)
+-- replace JP 0x60c..0x618 US 0x600..0x60c
+   JP 801d5e94  sh $v0, 0x16($v1)
+   JP 801d5e98  lh $a0, 2($s2)
+   JP 801d5e9c  lhu $a1, 0x44($s3)
+   US 801dad78  sh $v0, 0x16($a0)
+   US 801dad7c  lh $v1, 2($s3)
+   US 801dad80  lhu $a1, 0x44($s4)
+== JP 801d5ea0..801d5ea0  US 801dad84..801dad84  (1)
+-- replace JP 0x61c..0x628 US 0x610..0x61c
+   JP 801d5ea4  sb $v0, 4($v1)
+   JP 801d5ea8  sb $v0, 5($v1)
+   JP 801d5eac  sb $v0, 6($v1)
+   US 801dad88  sb $v0, 4($a0)
+   US 801dad8c  sb $v0, 5($a0)
+   US 801dad90  sb $v0, 6($a0)
+== JP 801d5eb0..801d5eb0  US 801dad94..801dad94  (1)
+-- replace JP 0x62c..0x634 US 0x620..0x628
+   JP 801d5eb4  sb $v0, 0x24($v1)
+   JP 801d5eb8  sb $v0, 0x1c($v1)
+   US 801dad98  sb $v0, 0x24($a0)
+   US 801dad9c  sb $v0, 0x1c($a0)
+== JP 801d5ebc..801d5ebc  US 801dada0..801dada0  (1)
+-- replace JP 0x638..0x65c US 0x62c..0x650
+   JP 801d5ec0  sb $zero, 0x14($v1)
+   JP 801d5ec4  sb $zero, 0xc($v1)
+   JP 801d5ec8  sb $zero, 0x1d($v1)
+   JP 801d5ecc  sb $zero, 0xd($v1)
+   JP 801d5ed0  sb $v0, 0x25($v1)
+   JP 801d5ed4  sb $v0, 0x15($v1)
+   JP 801d5ed8  sll $a0, $a0, 6
+   JP 801d5edc  addu $a1, $a1, $a0
+   JP 801d5ee0  sh $a1, 0xe($v1)
+   US 801dada4  sb $zero, 0x14($a0)
+   US 801dada8  sb $zero, 0xc($a0)
+   US 801dadac  sb $zero, 0x1d($a0)
+   US 801dadb0  sb $zero, 0xd($a0)
+   US 801dadb4  sb $v0, 0x25($a0)
+   US 801dadb8  sb $v0, 0x15($a0)
+   US 801dadbc  sll $v1, $v1, 6
+   US 801dadc0  addu $a1, $a1, $v1
+   US 801dadc4  sh $a1, 0xe($a0)
+== JP 801d5ee4..801d5eec  US 801dadc8..801dadd0  (3)
+-- replace JP 0x668..0x66c US 0x65c..0x660
+   JP 801d5ef0  sh $v0, 8($v1)
+   US 801dadd4  sh $v0, 8($a0)
+== JP 801d5ef4..801d5efc  US 801dadd8..801dade0  (3)
+-- replace JP 0x678..0x67c US 0x66c..0x670
+   JP 801d5f00  sh $v0, 0xa($v1)
+   US 801dade4  sh $v0, 0xa($a0)
+== JP 801d5f04..801d5f0c  US 801dade8..801dadf0  (3)
+-- replace JP 0x688..0x68c US 0x67c..0x680
+   JP 801d5f10  sh $v0, 0x10($v1)
+   US 801dadf4  sh $v0, 0x10($a0)
+== JP 801d5f14..801d5f14  US 801dadf8..801dadf8  (1)
+-- replace JP 0x690..0x694 US 0x684..0x688
+   JP 801d5f18  sra $a0, $a2, 0xb
+   US 801dadfc  sra $v1, $a2, 0xb
+== JP 801d5f1c..801d5f1c  US 801dae00..801dae00  (1)
+-- replace JP 0x698..0x69c US 0x68c..0x690
+   JP 801d5f20  sh $v0, 0x12($v1)
+   US 801dae04  sh $v0, 0x12($a0)
+== JP 801d5f24..801d5f24  US 801dae08..801dae08  (1)
+-- replace JP 0x6a0..0x6ac US 0x694..0x6a0
+   JP 801d5f28  sll $a1, $s4, 2
+   JP 801d5f2c  addu $v0, $v0, $a0
+   JP 801d5f30  sh $v0, 0x18($v1)
+   US 801dae0c  sll $a1, $s5, 2
+   US 801dae10  addu $v0, $v0, $v1
+   US 801dae14  sh $v0, 0x18($a0)
+== JP 801d5f34..801d5f3c  US 801dae18..801dae20  (3)
+-- replace JP 0x6b8..0x6bc US 0x6ac..0x6b0
+   JP 801d5f40  sh $v0, 0x1a($v1)
+   US 801dae24  sh $v0, 0x1a($a0)
+== JP 801d5f44..801d5f48  US 801dae28..801dae2c  (2)
+-- replace JP 0x6c4..0x6cc US 0x6b8..0x6c0
+   JP 801d5f4c  subu $v0, $v0, $a0
+   JP 801d5f50  sh $v0, 0x20($v1)
+   US 801dae30  subu $v0, $v0, $v1
+   US 801dae34  sh $v0, 0x20($a0)
+== JP 801d5f54..801d5f5c  US 801dae38..801dae40  (3)
+-- replace JP 0x6d8..0x6dc US 0x6cc..0x6d0
+   JP 801d5f60  sh $v0, 0x22($v1)
+   US 801dae44  sh $v0, 0x22($a0)
+== JP 801d5f64..801d5f64  US 801dae48..801dae48  (1)
+-- replace JP 0x6e0..0x6e8 US 0x6d4..0x6dc
+   JP 801d5f68  lw $v0, 0x5efc($v0)
+   JP 801d5f6c  lw $a0, ($v1)
+   US 801dae4c  lw $v0, 0x74e4($v0)
+   US 801dae50  lw $v1, ($a0)
+== JP 801d5f70..801d5f74  US 801dae54..801dae58  (2)
+-- replace JP 0x6f0..0x6f4 US 0x6e4..0x6e8
+   JP 801d5f78  and $a0, $a0, $a2
+   US 801dae5c  and $v1, $v1, $a2
+== JP 801d5f7c..801d5f7c  US 801dae60..801dae60  (1)
+-- replace JP 0x6f8..0x700 US 0x6ec..0x6f4
+   JP 801d5f80  or $a0, $a0, $v0
+   JP 801d5f84  sw $a0, ($v1)
+   US 801dae64  or $v1, $v1, $v0
+   US 801dae68  sw $v1, ($a0)
+== JP 801d5f88..801d5f88  US 801dae6c..801dae6c  (1)
+-- replace JP 0x704..0x708 US 0x6f8..0x6fc
+   JP 801d5f8c  and $v1, $v1, $a3
+   US 801dae70  and $a0, $a0, $a3
+== JP 801d5f90..801d5f90  US 801dae74..801dae74  (1)
+-- replace JP 0x70c..0x710 US 0x700..0x704
+   JP 801d5f94  or $v0, $v0, $v1
+   US 801dae78  or $v0, $v0, $a0
+== JP 801d5f98..801d5f98  US 801dae7c..801dae7c  (1)
+-- replace JP 0x714..0x71c US 0x708..0x710
+   JP 801d5f9c  lui $v0, 0x8008
+   JP 801d5fa0  lbu $v0, 0x6121($v0)
+   US 801dae80  lui $v0, 0x8006
+   US 801dae84  lbu $v0, 0x74a4($v0)
+== JP 801d5fa4..801d5fa4  US 801dae88..801dae88  (1)
+-- replace JP 0x720..0x728 US 0x714..0x71c
+   JP 801d5fa8  bnez $v0, @8dc
+   JP 801d5fac  addiu $v0, $s5, 1
+   US 801dae8c  bnez $v0, @8d4
+   US 801dae90  addiu $v0, $s6, 1
+== JP 801d5fb0..801d5fb0  US 801dae94..801dae94  (1)
+-- replace JP 0x72c..0x730 US 0x720..0x724
+   JP 801d5fb4  lw $v0, 0x5f00($v0)
+   US 801dae98  lw $v0, 0x74e8($v0)
+== JP 801d5fb8..801d5fb8  US 801dae9c..801dae9c  (1)
+-- replace JP 0x734..0x740 US 0x728..0x734
+   JP 801d5fbc  blez $v0, @8dc
+   JP 801d5fc0  addiu $v0, $s5, 1
+   JP 801d5fc4  lb $v1, ($s2)
+   US 801daea0  blez $v0, @8d4
+   US 801daea4  addiu $v0, $s6, 1
+   US 801daea8  lb $v1, ($s3)
+== JP 801d5fc8..801d5fc8  US 801daeac..801daeac  (1)
+-- replace JP 0x744..0x750 US 0x738..0x744
+   JP 801d5fcc  bne $v1, $v0, @774
+   JP 801d5fd0  nop 
+   JP 801d5fd4  lhu $v0, 2($s2)
+   US 801daeb0  bne $v1, $v0, @770
+   US 801daeb4  lui $v0, 0x8007
+   US 801daeb8  lhu $v0, 2($s3)
+== JP 801d5fd8..801d5fdc  US 801daebc..801daec0  (2)
+-- replace JP 0x758..0x75c US 0x74c..0x750
+   JP 801d5fe0  sh $v0, 2($s2)
+   US 801daec4  sh $v0, 2($s3)
+== JP 801d5fe4..801d5fec  US 801daec8..801daed0  (3)
+-- replace JP 0x768..0x76c US 0x75c..0x764
+   JP 801d5ff0  bnez $v0, @774
+   US 801daed4  bnez $v0, @770
+   US 801daed8  lui $v0, 0x8007
+== JP 801d5ff4..801d5ff4  US 801daedc..801daedc  (1)
+-- replace JP 0x770..0x778 US 0x768..0x76c
+   JP 801d5ff8  sb $v0, ($s2)
+   JP 801d5ffc  lw $v1, 4($s2)
+   US 801daee0  sb $v0, ($s3)
+== JP 801d6000..801d6000  US 801daee4..801daee4  (1)
+-- replace JP 0x77c..0x780 US 0x770..0x778
+   JP 801d6004  lw $v0, 0x5f00($v0)
+   US 801daee8  lw $v1, 4($s3)
+   US 801daeec  lw $v0, 0x74e8($v0)
+== JP 801d6008..801d600c  US 801daef0..801daef4  (2)
+-- replace JP 0x788..0x794 US 0x780..0x78c
+   JP 801d6010  bgtz $v1, @8d8
+   JP 801d6014  sw $v1, 4($s2)
+   JP 801d6018  lh $v0, 8($s2)
+   US 801daef8  bgtz $v1, @8d0
+   US 801daefc  sw $v1, 4($s3)
+   US 801daf00  lh $v0, 8($s3)
+== JP 801d601c..801d601c  US 801daf04..801daf04  (1)
+-- replace JP 0x798..0x79c US 0x790..0x794
+   JP 801d6020  beqz $v0, @8d4
+   US 801daf08  beqz $v0, @8cc
+== JP 801d6024..801d6028  US 801daf0c..801daf10  (2)
+-- replace JP 0x7a4..0x7b0 US 0x79c..0x7a8
+   JP 801d602c  addiu $a2, $zero, -1
+   JP 801d6030  jal 800350e4
+   JP 801d6034  addiu $a3, $zero, -1
+   US 801daf14  move $a2, $a1
+   US 801daf18  jal 0x800350e4
+   US 801daf1c  move $a3, $a1
+== JP 801d6038..801d6044  US 801daf20..801daf2c  (4)
+-- replace JP 0x7c0..0x7c4 US 0x7b8..0x7bc
+   JP 801d6048  beqz $v0, @830
+   US 801daf30  beqz $v0, @828
+== JP 801d604c..801d6058  US 801daf34..801daf40  (4)
+-- replace JP 0x7d4..0x7d8 US 0x7cc..0x7d0
+   JP 801d605c  lh $v1, 0x16($s2)
+   US 801daf44  lh $v1, 0x16($s3)
+== JP 801d6060..801d6060  US 801daf48..801daf48  (1)
+-- replace JP 0x7dc..0x7e0 US 0x7d4..0x7f0
+   JP 801d6064  sw $a1, 0x64($sp)
+   US 801daf4c  sw $a1, 0x5c($sp)
+   US 801daf50  addu $v1, $v1, $v0
+   US 801daf54  sll $v1, $v1, 0xc
+   US 801daf58  jal @af4
+   US 801daf5c  sw $v1, 0x58($sp)
+   US 801daf60  lh $v1, 0x1a($s3)
+   US 801daf64  addiu $a0, $zero, 0x1000
+== JP 801d6068..801d6074  US 801daf68..801daf74  (4)
+-- replace JP 0x7f0..0x7f4 US 0x800..0x864
+   JP 801d6078  lh $v1, 0x1a($s2)
+   US 801daf78  addiu $a0, $zero, 0x1000
+   US 801daf7c  sll $v0, $v0, 5
+   US 801daf80  jal @b3c
+   US 801daf84  sw $v0, 0x68($sp)
+   US 801daf88  addiu $a0, $zero, 0x1000
+   US 801daf8c  sll $v0, $v0, 7
+   US 801daf90  jal @af4
+   US 801daf94  sw $v0, 0x6c($sp)
+   US 801daf98  j @89c
+   US 801daf9c  sll $v0, $v0, 5
+   US 801dafa0  jal @af4
+   US 801dafa4  addiu $a0, $zero, 0x100
+   US 801dafa8  lh $v1, 0x16($s3)
+   US 801dafac  addiu $a0, $zero, 0x100
+   US 801dafb0  addu $v1, $v1, $v0
+   US 801dafb4  sll $v1, $v1, 0xc
+   US 801dafb8  jal @af4
+   US 801dafbc  sw $v1, 0x58($sp)
+   US 801dafc0  lh $v1, 0x18($s3)
+   US 801dafc4  addiu $a0, $zero, 0x100
+   US 801dafc8  addu $v1, $v1, $v0
+   US 801dafcc  sll $v1, $v1, 0xc
+   US 801dafd0  jal @af4
+   US 801dafd4  sw $v1, 0x5c($sp)
+   US 801dafd8  lh $v1, 0x1a($s3)
+== JP 801d607c..801d6088  US 801dafdc..801dafe8  (4)
+-- replace JP 0x804..0x818 US 0x874..0x878
+   JP 801d608c  sw $v1, 0x68($sp)
+   JP 801d6090  addiu $a0, $zero, 0x1000
+   JP 801d6094  sll $v0, $v0, 5
+   JP 801d6098  jal @b40
+   JP 801d609c  sw $v0, 0x70($sp)
+   US 801dafec  sw $v1, 0x60($sp)
+== JP 801d60a0..801d60a8  US 801daff0..801daff8  (3)
+-- replace JP 0x824..0x890 US 0x884..0x888
+   JP 801d60ac  sw $v0, 0x74($sp)
+   JP 801d60b0  j @8a4
+   JP 801d60b4  sll $v0, $v0, 5
+   JP 801d60b8  jal @af4
+   JP 801d60bc  addiu $a0, $zero, 0x100
+   JP 801d60c0  lh $v1, 0x16($s2)
+   JP 801d60c4  addiu $a0, $zero, 0x100
+   JP 801d60c8  addu $v1, $v1, $v0
+   JP 801d60cc  sll $v1, $v1, 0xc
+   JP 801d60d0  jal @af4
+   JP 801d60d4  sw $v1, 0x60($sp)
+   JP 801d60d8  lh $v1, 0x18($s2)
+   JP 801d60dc  addiu $a0, $zero, 0x100
+   JP 801d60e0  addu $v1, $v1, $v0
+   JP 801d60e4  sll $v1, $v1, 0xc
+   JP 801d60e8  jal @af4
+   JP 801d60ec  sw $v1, 0x64($sp)
+   JP 801d60f0  lh $v1, 0x1a($s2)
+   JP 801d60f4  addiu $a0, $zero, 0x1000
+   JP 801d60f8  addu $v1, $v1, $v0
+   JP 801d60fc  sll $v1, $v1, 0xc
+   JP 801d6100  jal @af4
+   JP 801d6104  sw $v1, 0x68($sp)
+   JP 801d6108  addiu $a0, $zero, 0x1000
+   JP 801d610c  sll $v0, $v0, 7
+   JP 801d6110  jal @af4
+   JP 801d6114  sw $v0, 0x70($sp)
+   US 801daffc  sw $v0, 0x68($sp)
+== JP 801d6118..801d6120  US 801db000..801db008  (3)
+-- replace JP 0x89c..0x8a0 US 0x894..0x898
+   JP 801d6124  sw $v0, 0x74($sp)
+   US 801db00c  sw $v0, 0x6c($sp)
+== JP 801d6128..801d6128  US 801db010..801db010  (1)
+-- replace JP 0x8a4..0x8b0 US 0x89c..0x8a8
+   JP 801d612c  sw $v0, 0x78($sp)
+   JP 801d6130  addiu $a0, $sp, 0x60
+   JP 801d6134  addiu $a1, $sp, 0x70
+   US 801db014  sw $v0, 0x70($sp)
+   US 801db018  addiu $a0, $sp, 0x58
+   US 801db01c  addiu $a1, $sp, 0x68
+== JP 801d6138..801d6150  US 801db020..801db038  (7)
+-- replace JP 0x8cc..0x8d0 US 0x8c4..0x8c8
+   JP 801d6154  bnez $v0, @7b8
+   US 801db03c  bnez $v0, @7b0
+== JP 801d6158..801d6158  US 801db040..801db040  (1)
+-- replace JP 0x8d4..0x8e0 US 0x8cc..0x8d8
+   JP 801d615c  sb $zero, ($s2)
+   JP 801d6160  addiu $v0, $s5, 1
+   JP 801d6164  move $s5, $v0
+   US 801db044  sb $zero, ($s3)
+   US 801db048  addiu $v0, $s6, 1
+   US 801db04c  move $s6, $v0
+== JP 801d6168..801d6170  US 801db050..801db058  (3)
+-- replace JP 0x8ec..0x8fc US 0x8e4..0x904
+   JP 801d6174  bnez $v0, @3f8
+   JP 801d6178  sll $v0, $s5, 0x10
+   JP 801d617c  move $s5, $zero
+   JP 801d6180  sll $v0, $s5, 0x10
+   US 801db05c  bnez $v0, @3f0
+   US 801db060  sll $v0, $s6, 0x10
+   US 801db064  move $s6, $zero
+   US 801db068  lui $v0, 0x8005
+   US 801db06c  addiu $s2, $v0, 0x7e54
+   US 801db070  lui $v0, 0x801e
+   US 801db074  addiu $s1, $v0, -0x4380
+   US 801db078  sll $v0, $s6, 0x10
+== JP 801d6184..801d6184  US 801db07c..801db07c  (1)
+-- replace JP 0x900..0x908 US 0x908..0x910
+   JP 801d6188  lui $v1, 0x801d
+   JP 801d618c  addiu $v1, $v1, 0x700c
+   US 801db080  lui $v1, 0x801e
+   US 801db084  addiu $v1, $v1, -0x4124
+== JP 801d6190..801d619c  US 801db088..801db094  (4)
+-- replace JP 0x918..0x91c US 0x920..0x924
+   JP 801d61a0  addiu $v0, $s5, 1
+   US 801db098  addiu $v0, $s6, 1
+== JP 801d61a4..801d61b4  US 801db09c..801db0ac  (5)
+-- replace JP 0x930..0x940 US 0x938..0x944
+   JP 801d61b8  lui $at, 0x8005
+   JP 801d61bc  addu $at, $at, $v0
+   JP 801d61c0  lw $t0, 0x3b70($at)
+   JP 801d61c4  bgez $a0, @94c
+   US 801db0b0  addu $v0, $v0, $s2
+   US 801db0b4  lw $t0, 4($v0)
+   US 801db0b8  bgez $a0, @950
+== JP 801d61c8..801d61dc  US 801db0bc..801db0d0  (6)
+-- replace JP 0x958..0x95c US 0x95c..0x960
+   JP 801d61e0  bgez $v0, @964
+   US 801db0d4  bgez $v0, @968
+== JP 801d61e4..801d61f8  US 801db0d8..801db0ec  (6)
+-- replace JP 0x974..0x978 US 0x978..0x97c
+   JP 801d61fc  bgez $v0, @980
+   US 801db0f0  bgez $v0, @984
+== JP 801d6200..801d6208  US 801db0f4..801db0fc  (3)
+-- replace JP 0x984..0x988 US 0x988..0x98c
+   JP 801d620c  addiu $a1, $zero, 0x80
+   US 801db100  move $a1, $a0
+== JP 801d6210..801d6214  US 801db104..801db108  (2)
+-- replace JP 0x990..0x994 US 0x994..0x998
+   JP 801d6218  addiu $a2, $zero, 0x80
+   US 801db10c  move $a2, $a0
+== JP 801d621c..801d6234  US 801db110..801db128  (7)
+-- replace JP 0x9b0..0x9bc US 0x9b4..0x9bc
+   JP 801d6238  lui $at, 0x801d
+   JP 801d623c  addu $at, $at, $v0
+   JP 801d6240  lb $a3, 0x6da0($at)
+   US 801db12c  addu $v0, $v0, $s1
+   US 801db130  lb $a3, ($v0)
+== JP 801d6244..801d6260  US 801db134..801db150  (8)
+-- delete JP 0x9dc..0x9e4 US 0x9dc..0x9dc
+   JP 801d6264  lui $v1, 0x8007
+   JP 801d6268  lw $v1, 0x5efc($v1)
+== JP 801d626c..801d6270  US 801db154..801db158  (2)
+-- insert JP 0x9ec..0x9ec US 0x9e4..0x9e8
+   US 801db15c  lui $v0, 0x8007
+== JP 801d6274..801d6274  US 801db160..801db160  (1)
+-- insert JP 0x9f0..0x9f0 US 0x9ec..0x9f0
+   US 801db164  lw $v1, 0x74e4($v0)
+== JP 801d6278..801d6280  US 801db168..801db170  (3)
+-- replace JP 0x9fc..0xa00 US 0x9fc..0xa00
+   JP 801d6284  jal 80035a30
+   US 801db174  jal 0x80035a30
+== JP 801d6288..801d6288  US 801db178..801db178  (1)
+-- replace JP 0xa04..0xa0c US 0xa04..0xa0c
+   JP 801d628c  lui $v0, 0x8008
+   JP 801d6290  lbu $v0, 0x6121($v0)
+   US 801db17c  lui $v0, 0x8006
+   US 801db180  lbu $v0, 0x74a4($v0)
+== JP 801d6294..801d6294  US 801db184..801db184  (1)
+-- replace JP 0xa10..0xa20 US 0xa10..0xa20
+   JP 801d6298  bnez $v0, @aa8
+   JP 801d629c  nop 
+   JP 801d62a0  lui $v1, 0x8007
+   JP 801d62a4  lw $v1, 0x5f00($v1)
+   US 801db188  bnez $v0, @aac
+   US 801db18c  addiu $v0, $s6, 1
+   US 801db190  lui $v0, 0x8007
+   US 801db194  lw $v1, 0x74e8($v0)
+== JP 801d62a8..801d62ac  US 801db198..801db19c  (2)
+-- replace JP 0xa28..0xa2c US 0xa28..0xa2c
+   JP 801d62b0  addiu $v0, $s5, 1
+   US 801db1a0  addiu $v0, $s6, 1
+== JP 801d62b4..801d632c  US 801db1a4..801db21c  (31)
+-- replace JP 0xaa8..0xab0 US 0xaa8..0xab0
+   JP 801d6330  addiu $v0, $s5, 1
+   JP 801d6334  move $s5, $v0
+   US 801db220  addiu $v0, $s6, 1
+   US 801db224  move $s6, $v0
+== JP 801d6338..801d6340  US 801db228..801db230  (3)
+-- replace JP 0xabc..0xaec US 0xabc..0xaec
+   JP 801d6344  bnez $v0, @8fc
+   JP 801d6348  sll $v0, $s5, 0x10
+   JP 801d634c  lw $ra, 0xa8($sp)
+   JP 801d6350  lw $s7, 0xa4($sp)
+   JP 801d6354  lw $s6, 0xa0($sp)
+   JP 801d6358  lw $s5, 0x9c($sp)
+   JP 801d635c  lw $s4, 0x98($sp)
+   JP 801d6360  lw $s3, 0x94($sp)
+   JP 801d6364  lw $s2, 0x90($sp)
+   JP 801d6368  lw $s1, 0x8c($sp)
+   JP 801d636c  lw $s0, 0x88($sp)
+   JP 801d6370  addiu $sp, $sp, 0xb0
+   US 801db234  bnez $v0, @900
+   US 801db238  nop 
+   US 801db23c  lw $ra, 0xa4($sp)
+   US 801db240  lw $fp, 0xa0($sp)
+   US 801db244  lw $s7, 0x9c($sp)
+   US 801db248  lw $s6, 0x98($sp)
+   US 801db24c  lw $s5, 0x94($sp)
+   US 801db250  lw $s4, 0x90($sp)
+   US 801db254  lw $s3, 0x8c($sp)
+   US 801db258  lw $s2, 0x88($sp)
+   US 801db25c  lw $s1, 0x84($sp)
+   US 801db260  lw $s0, 0x80($sp)
+== JP 801d6374..801d6374  US 801db264..801db264  (1)
+-- replace JP 0xaf0..0xaf4 US 0xaf0..0xaf4
+   JP 801d6378  nop 
+   US 801db268  addiu $sp, $sp, 0xa8
+== JP 801d637c..801d638c  US 801db26c..801db27c  (5)
+-- replace JP 0xb08..0xb0c US 0xb08..0xb0c
+   JP 801d6390  jal 800500fc
+   US 801db280  jal 0x800500fc
+== JP 801d6394..801d63b8  US 801db284..801db2a8  (10)
+-- insert JP 0xb34..0xb34 US 0xb34..0xb38
+   US 801db2ac  jr $ra
+== JP 801d63bc..801d63bc  US 801db2b0..801db2b0  (1)
+-- delete JP 0xb38..0xb40 US 0xb3c..0xb3c
+   JP 801d63c0  jr $ra
+   JP 801d63c4  nop 
+== JP 801d63c8..801d63d0  US 801db2b4..801db2bc  (3)
+-- replace JP 0xb4c..0xb50 US 0xb48..0xb4c
+   JP 801d63d4  beqz $s0, @b74
+   US 801db2c0  beqz $s0, @b70
+== JP 801d63d8..801d63d8  US 801db2c4..801db2c4  (1)
+-- replace JP 0xb54..0xb58 US 0xb50..0xb54
+   JP 801d63dc  jal 800500fc
+   US 801db2c8  jal 0x800500fc
+== JP 801d63e0..801d63e0  US 801db2cc..801db2cc  (1)
+-- replace JP 0xb5c..0xb60 US 0xb58..0xb5c
+   JP 801d63e4  beqz $v0, @b74
+   US 801db2d0  beqz $v0, @b70
+== JP 801d63e8..801d63f0  US 801db2d4..801db2dc  (3)
+-- replace JP 0xb6c..0xb70 US 0xb68..0xb6c
+   JP 801d63f4  j @b78
+   US 801db2e0  j @b74
+== JP 801d63f8..801d6404  US 801db2e4..801db2f0  (4)
+-- insert JP 0xb80..0xb80 US 0xb7c..0xb80
+   US 801db2f4  jr $ra
+== JP 801d6408..801d6408  US 801db2f8..801db2f8  (1)
+-- insert JP 0xb84..0xb84 US 0xb84..0xc78
+   US 801db2fc  addiu $sp, $sp, -8
+   US 801db300  addiu $v0, $a0, 0x36b4
+   US 801db304  sw $s0, ($sp)
+   US 801db308  addiu $s0, $zero, 1
+   US 801db30c  addiu $t7, $zero, 2
+   US 801db310  addiu $t6, $zero, 3
+   US 801db314  addiu $t5, $zero, 4
+   US 801db318  addiu $v1, $zero, 5
+   US 801db31c  addiu $t3, $zero, 6
+   US 801db320  sb $zero, 0x36b4($a0)
+   US 801db324  sb $v1, 5($v0)
+   US 801db328  addiu $v1, $zero, 7
+   US 801db32c  addiu $a1, $zero, 8
+   US 801db330  sb $v1, 7($v0)
+   US 801db334  addiu $v1, $zero, 9
+   US 801db338  sb $v1, 9($v0)
+   US 801db33c  addiu $v1, $zero, 0xa
+   US 801db340  addiu $t2, $zero, 0xb
+   US 801db344  addiu $t4, $zero, 0xc
+   US 801db348  addiu $t1, $zero, 0xd
+   US 801db34c  addiu $a2, $zero, 0xe
+   US 801db350  addiu $t0, $zero, 0xf
+   US 801db354  addiu $a3, $zero, 0x10
+   US 801db358  sb $v1, 0xa($v0)
+   US 801db35c  addiu $v1, $zero, 0x11
+   US 801db360  sb $v1, 0x13($v0)
+   US 801db364  addiu $v1, $zero, 0x12
+   US 801db368  sb $s0, 1($v0)
+   US 801db36c  sb $t7, 2($v0)
+   US 801db370  sb $t6, 3($v0)
+   US 801db374  sb $t5, 4($v0)
+   US 801db378  sb $t3, 6($v0)
+   US 801db37c  sb $a1, 8($v0)
+   US 801db380  sb $t2, 0xb($v0)
+   US 801db384  sb $t4, 0xc($v0)
+   US 801db388  sb $t1, 0xe($v0)
+   US 801db38c  sb $a2, 0xf($v0)
+   US 801db390  sb $t0, 0x10($v0)
+   US 801db394  sb $a3, 0x12($v0)
+   US 801db398  sb $v1, 0x14($v0)
+   US 801db39c  addiu $v0, $a0, 0x36d2
+   US 801db3a0  sb $zero, 0x36d2($a0)
+   US 801db3a4  sb $v1, 7($v0)
+   US 801db3a8  addiu $v1, $zero, 0x13
+   US 801db3ac  sb $s0, 1($v0)
+   US 801db3b0  sb $t7, 2($v0)
+   US 801db3b4  sb $t6, 3($v0)
+   US 801db3b8  sb $t5, 4($v0)
+   US 801db3bc  sb $t3, 5($v0)
+   US 801db3c0  sb $a1, 6($v0)
+   US 801db3c4  sb $a2, 8($v0)
+   US 801db3c8  sb $t2, 9($v0)
+   US 801db3cc  sb $t1, 0xa($v0)
+   US 801db3d0  sb $t0, 0xb($v0)
+   US 801db3d4  sb $a3, 0xc($v0)
+   US 801db3d8  sb $v1, 0xd($v0)
+   US 801db3dc  addiu $v1, $zero, 0x14
+   US 801db3e0  sb $v1, 0xe($v0)
+   US 801db3e4  sb $t4, 0x36f2($a0)
+   US 801db3e8  sb $a1, 0x36f3($a0)
+   US 801db3ec  lw $s0, ($sp)
+== JP 801d640c..801d640c  US 801db3f0..801db3f0  (1)
+-- replace JP 0xb88..0xc70 US 0xc7c..0xc80
+   JP 801d6410  nop 
+   JP 801d6414  addiu $t7, $zero, 1
+   JP 801d6418  addiu $t6, $zero, 2
+   JP 801d641c  addiu $t5, $zero, 3
+   JP 801d6420  addiu $t4, $zero, 4
+   JP 801d6424  addiu $v0, $zero, 5
+   JP 801d6428  addiu $t2, $zero, 6
+   JP 801d642c  sb $v0, 0x36b9($a0)
+   JP 801d6430  addiu $v0, $zero, 7
+   JP 801d6434  addiu $v1, $zero, 8
+   JP 801d6438  sb $v0, 0x36bb($a0)
+   JP 801d643c  addiu $v0, $zero, 9
+   JP 801d6440  sb $v0, 0x36bd($a0)
+   JP 801d6444  addiu $v0, $zero, 0xa
+   JP 801d6448  addiu $t1, $zero, 0xb
+   JP 801d644c  addiu $t3, $zero, 0xc
+   JP 801d6450  addiu $t0, $zero, 0xd
+   JP 801d6454  addiu $a1, $zero, 0xe
+   JP 801d6458  addiu $a3, $zero, 0xf
+   JP 801d645c  addiu $a2, $zero, 0x10
+   JP 801d6460  sb $v0, 0x36be($a0)
+   JP 801d6464  addiu $v0, $zero, 0x11
+   JP 801d6468  sb $v0, 0x36c7($a0)
+   JP 801d646c  addiu $v0, $zero, 0x12
+   JP 801d6470  sb $v0, 0x36c8($a0)
+   JP 801d6474  sb $v0, 0x36d9($a0)
+   JP 801d6478  addiu $v0, $zero, 0x13
+   JP 801d647c  sb $v0, 0x36df($a0)
+   JP 801d6480  addiu $v0, $zero, 0x14
+   JP 801d6484  sb $zero, 0x36b4($a0)
+   JP 801d6488  sb $t7, 0x36b5($a0)
+   JP 801d648c  sb $t6, 0x36b6($a0)
+   JP 801d6490  sb $t5, 0x36b7($a0)
+   JP 801d6494  sb $t4, 0x36b8($a0)
+   JP 801d6498  sb $t2, 0x36ba($a0)
+   JP 801d649c  sb $v1, 0x36bc($a0)
+   JP 801d64a0  sb $t1, 0x36bf($a0)
+   JP 801d64a4  sb $t3, 0x36c0($a0)
+   JP 801d64a8  sb $t0, 0x36c2($a0)
+   JP 801d64ac  sb $a1, 0x36c3($a0)
+   JP 801d64b0  sb $a3, 0x36c4($a0)
+   JP 801d64b4  sb $a2, 0x36c6($a0)
+   JP 801d64b8  sb $zero, 0x36d2($a0)
+   JP 801d64bc  sb $t7, 0x36d3($a0)
+   JP 801d64c0  sb $t6, 0x36d4($a0)
+   JP 801d64c4  sb $t5, 0x36d5($a0)
+   JP 801d64c8  sb $t4, 0x36d6($a0)
+   JP 801d64cc  sb $t2, 0x36d7($a0)
+   JP 801d64d0  sb $v1, 0x36d8($a0)
+   JP 801d64d4  sb $a1, 0x36da($a0)
+   JP 801d64d8  sb $t1, 0x36db($a0)
+   JP 801d64dc  sb $t0, 0x36dc($a0)
+   JP 801d64e0  sb $a3, 0x36dd($a0)
+   JP 801d64e4  sb $a2, 0x36de($a0)
+   JP 801d64e8  sb $v0, 0x36e0($a0)
+   JP 801d64ec  sb $t3, 0x36f2($a0)
+   JP 801d64f0  jr $ra
+   JP 801d64f4  sb $v1, 0x36f3($a0)
+   US 801db3f4  addiu $sp, $sp, 8
+== JP 801d64f8..801d64f8  US 801db3f8..801db3f8  (1)
+-- delete JP 0xc74..0xc7c US 0xc84..0xc84
+   JP 801d64fc  sw $s0, 0x10($sp)
+   JP 801d6500  move $s0, $a0
+== JP 801d6504..801d6508  US 801db3fc..801db400  (2)
+-- insert JP 0xc84..0xc84 US 0xc8c..0xc94
+   US 801db404  sw $s0, 0x10($sp)
+   US 801db408  addiu $s0, $a0, 0x1114
+== JP 801d650c..801d650c  US 801db40c..801db40c  (1)
+-- replace JP 0xc88..0xc9c US 0xc98..0xcac
+   JP 801d6510  lw $a1, 0x113c($s0)
+   JP 801d6514  jal 8001ded8
+   JP 801d6518  addiu $a0, $s0, 0x1114
+   JP 801d651c  lw $a1, 0x113c($s0)
+   JP 801d6520  jal 8004bf7c
+   US 801db410  lw $a1, 0x28($s0)
+   US 801db414  jal 0x8001ded8
+   US 801db418  move $a0, $s0
+   US 801db41c  lw $a1, 0x28($s0)
+   US 801db420  jal 0x8004bf7c
+== JP 801d6524..801d6530  US 801db424..801db430  (4)
+-- insert JP 0xcac..0xcac US 0xcbc..0xcc0
+   US 801db434  jr $ra
+== JP 801d6534..801d6534  US 801db438..801db438  (1)
+-- delete JP 0xcb0..0xcb8 US 0xcc4..0xcc4
+   JP 801d6538  jr $ra
+   JP 801d653c  nop 
+== JP 801d6540..801d6540  US 801db43c..801db43c  (1)
+-- delete JP 0xcbc..0xcc4 US 0xcc8..0xcc8
+   JP 801d6544  sw $s0, 0x10($sp)
+   JP 801d6548  move $s0, $a0
+== JP 801d654c..801d6550  US 801db440..801db444  (2)
+-- insert JP 0xccc..0xccc US 0xcd0..0xcd8
+   US 801db448  sw $s0, 0x10($sp)
+   US 801db44c  addiu $s0, $a0, 0x1514
+== JP 801d6554..801d6554  US 801db450..801db450  (1)
+-- replace JP 0xcd0..0xce4 US 0xcdc..0xcf0
+   JP 801d6558  lw $a1, 0x153c($s0)
+   JP 801d655c  jal 8001ded8
+   JP 801d6560  addiu $a0, $s0, 0x1514
+   JP 801d6564  lw $a1, 0x153c($s0)
+   JP 801d6568  jal 8004bf7c
+   US 801db454  lw $a1, 0x28($s0)
+   US 801db458  jal 0x8001ded8
+   US 801db45c  move $a0, $s0
+   US 801db460  lw $a1, 0x28($s0)
+   US 801db464  jal 0x8004bf7c
+== JP 801d656c..801d6578  US 801db468..801db474  (4)
+-- insert JP 0xcf4..0xcf4 US 0xd00..0xd04
+   US 801db478  jr $ra
+== JP 801d657c..801d657c  US 801db47c..801db47c  (1)
+-- replace JP 0xcf8..0xd0c US 0xd08..0xd18
+   JP 801d6580  jr $ra
+   JP 801d6584  nop 
+   JP 801d6588  lui $v0, 0x801d
+   JP 801d658c  lbu $v0, 0x6dbc($v0)
+   JP 801d6590  addiu $sp, $sp, -0x20
+   US 801db480  addiu $sp, $sp, -0x28
+   US 801db484  sw $s1, 0x1c($sp)
+   US 801db488  lui $s1, 0x801e
+   US 801db48c  lbu $v0, -0x4364($s1)
+== JP 801d6594..801d6598  US 801db490..801db494  (2)
+-- replace JP 0xd14..0xd2c US 0xd20..0xd3c
+   JP 801d659c  beq $v0, $s0, @d90
+   JP 801d65a0  sw $ra, 0x1c($sp)
+   JP 801d65a4  lbu $v1, 3($a0)
+   JP 801d65a8  nop 
+   JP 801d65ac  sll $v0, $v1, 3
+   JP 801d65b0  subu $v0, $v0, $v1
+   US 801db498  beq $v0, $s0, @d9c
+   US 801db49c  sw $ra, 0x20($sp)
+   US 801db4a0  lui $v1, 0x8005
+   US 801db4a4  lbu $a0, 3($a0)
+   US 801db4a8  addiu $v1, $v1, 0x7e54
+   US 801db4ac  sll $v0, $a0, 3
+   US 801db4b0  subu $v0, $v0, $a0
+== JP 801d65b4..801d65b4  US 801db4b4..801db4b4  (1)
+-- replace JP 0xd30..0xd3c US 0xd40..0xd48
+   JP 801d65b8  lui $at, 0x8005
+   JP 801d65bc  addu $at, $at, $v0
+   JP 801d65c0  lw $a1, 0x3b70($at)
+   US 801db4b8  addu $v0, $v0, $v1
+   US 801db4bc  lw $a1, 4($v0)
+== JP 801d65c4..801d65d0  US 801db4c0..801db4cc  (4)
+-- replace JP 0xd4c..0xd58 US 0xd58..0xd68
+   JP 801d65d4  lui $at, 0x801d
+   JP 801d65d8  addu $at, $at, $s0
+   JP 801d65dc  lbu $a0, 0x6db4($at)
+   US 801db4d0  lui $v0, 0x801e
+   US 801db4d4  addiu $v0, $v0, -0x436c
+   US 801db4d8  addu $v0, $s0, $v0
+   US 801db4dc  lbu $a0, ($v0)
+== JP 801d65e0..801d6604  US 801db4e0..801db504  (10)
+-- replace JP 0xd80..0xd84 US 0xd90..0xd94
+   JP 801d6608  jal 8004d044
+   US 801db508  jal 0x8004d044
+== JP 801d660c..801d660c  US 801db50c..801db50c  (1)
+-- replace JP 0xd88..0xd94 US 0xd98..0xda4
+   JP 801d6610  lui $at, 0x801d
+   JP 801d6614  sb $s0, 0x6dbc($at)
+   JP 801d6618  lw $ra, 0x1c($sp)
+   US 801db510  sb $s0, -0x4364($s1)
+   US 801db514  lw $ra, 0x20($sp)
+   US 801db518  lw $s1, 0x1c($sp)
+== JP 801d661c..801d661c  US 801db51c..801db51c  (1)
+-- delete JP 0xd98..0xd9c US 0xda8..0xda8
+   JP 801d6620  addiu $sp, $sp, 0x20
+== JP 801d6624..801d6624  US 801db520..801db520  (1)
+-- replace JP 0xda0..0xdb0 US 0xdac..0xdc0
+   JP 801d6628  nop 
+   JP 801d662c  lui $v0, 0x801d
+   JP 801d6630  lbu $v0, 0x6dc0($v0)
+   JP 801d6634  addiu $sp, $sp, -0x20
+   US 801db524  addiu $sp, $sp, 0x28
+   US 801db528  addiu $sp, $sp, -0x28
+   US 801db52c  sw $s1, 0x1c($sp)
+   US 801db530  lui $s1, 0x801e
+   US 801db534  lbu $v0, -0x4363($s1)
+== JP 801d6638..801d663c  US 801db538..801db53c  (2)
+-- replace JP 0xdb8..0xdd0 US 0xdc8..0xde4
+   JP 801d6640  beq $v0, $s0, @e34
+   JP 801d6644  sw $ra, 0x1c($sp)
+   JP 801d6648  lbu $v1, 3($a0)
+   JP 801d664c  nop 
+   JP 801d6650  sll $v0, $v1, 3
+   JP 801d6654  subu $v0, $v0, $v1
+   US 801db540  beq $v0, $s0, @e44
+   US 801db544  sw $ra, 0x20($sp)
+   US 801db548  lui $v1, 0x8005
+   US 801db54c  lbu $a0, 3($a0)
+   US 801db550  addiu $v1, $v1, 0x7e54
+   US 801db554  sll $v0, $a0, 3
+   US 801db558  subu $v0, $v0, $a0
+== JP 801d6658..801d6658  US 801db55c..801db55c  (1)
+-- replace JP 0xdd4..0xde0 US 0xde8..0xdf0
+   JP 801d665c  lui $at, 0x8005
+   JP 801d6660  addu $at, $at, $v0
+   JP 801d6664  lw $a1, 0x3b70($at)
+   US 801db560  addu $v0, $v0, $v1
+   US 801db564  lw $a1, 4($v0)
+== JP 801d6668..801d6674  US 801db568..801db574  (4)
+-- replace JP 0xdf0..0xdfc US 0xe00..0xe10
+   JP 801d6678  lui $at, 0x801d
+   JP 801d667c  addu $at, $at, $s0
+   JP 801d6680  lbu $a0, 0x6db8($at)
+   US 801db578  lui $v0, 0x801e
+   US 801db57c  addiu $v0, $v0, -0x4368
+   US 801db580  addu $v0, $s0, $v0
+   US 801db584  lbu $a0, ($v0)
+== JP 801d6684..801d66a8  US 801db588..801db5ac  (10)
+-- replace JP 0xe24..0xe28 US 0xe38..0xe3c
+   JP 801d66ac  jal 8004d044
+   US 801db5b0  jal 0x8004d044
+== JP 801d66b0..801d66b0  US 801db5b4..801db5b4  (1)
+-- replace JP 0xe2c..0xe38 US 0xe40..0xe4c
+   JP 801d66b4  lui $at, 0x801d
+   JP 801d66b8  sb $s0, 0x6dc0($at)
+   JP 801d66bc  lw $ra, 0x1c($sp)
+   US 801db5b8  sb $s0, -0x4363($s1)
+   US 801db5bc  lw $ra, 0x20($sp)
+   US 801db5c0  lw $s1, 0x1c($sp)
+== JP 801d66c0..801d66c0  US 801db5c4..801db5c4  (1)
+-- delete JP 0xe3c..0xe40 US 0xe50..0xe50
+   JP 801d66c4  addiu $sp, $sp, 0x20
+== JP 801d66c8..801d66c8  US 801db5c8..801db5c8  (1)
+-- replace JP 0xe44..0xe48 US 0xe54..0xe58
+   JP 801d66cc  nop 
+   US 801db5cc  addiu $sp, $sp, 0x28
+== JP 801d66d0..801d66d8  US 801db5d0..801db5d8  (3)
+-- insert JP 0xe54..0xe54 US 0xe64..0xe68
+   US 801db5dc  addiu $v1, $s0, 0x14
+== JP 801d66dc..801d66dc  US 801db5e0..801db5e0  (1)
+-- replace JP 0xe58..0xe5c US 0xe6c..0xe70
+   JP 801d66e0  beq $a1, $v0, @1020
+   US 801db5e4  beq $a1, $v0, @1030
+== JP 801d66e4..801d66e8  US 801db5e8..801db5ec  (2)
+-- replace JP 0xe64..0xe68 US 0xe78..0xe7c
+   JP 801d66ec  beqz $v0, @eec
+   US 801db5f0  beqz $v0, @f00
+== JP 801d66f0..801d66f0  US 801db5f4..801db5f4  (1)
+-- insert JP 0xe6c..0xe6c US 0xe80..0xea8
+   US 801db5f8  beq $a1, $v0, @fd4
+   US 801db5fc  sltiu $v0, $a1, 5
+   US 801db600  beqz $v0, @eb8
+   US 801db604  addiu $v0, $zero, 1
+   US 801db608  beq $a1, $v0, @fa0
+   US 801db60c  addiu $v0, $s0, 0x1014
+   US 801db610  beqz $a1, @111c
+   US 801db614  addiu $v0, $zero, 2
+   US 801db618  beq $a1, $v0, @fb0
+   US 801db61c  addiu $v0, $zero, 3
+== JP 801d66f4..801d66f4  US 801db620..801db620  (1)
+-- delete JP 0xe70..0xe98 US 0xeac..0xeac
+   JP 801d66f8  sltiu $v0, $a1, 5
+   JP 801d66fc  beqz $v0, @ea4
+   JP 801d6700  addiu $v0, $zero, 1
+   JP 801d6704  beq $a1, $v0, @f8c
+   JP 801d6708  nop 
+   JP 801d670c  beqz $a1, @1114
+   JP 801d6710  addiu $v0, $zero, 2
+   JP 801d6714  beq $a1, $v0, @fa0
+   JP 801d6718  addiu $v0, $zero, 3
+   JP 801d671c  beq $a1, $v0, @fb4
+== JP 801d6720..801d6720  US 801db624..801db624  (1)
+-- replace JP 0xe9c..0xea0 US 0xeb0..0xeb4
+   JP 801d6724  j @1190
+   US 801db628  j @1198
+== JP 801d6728..801d672c  US 801db62c..801db630  (2)
+-- insert JP 0xea8..0xea8 US 0xebc..0xed4
+   US 801db634  beq $a1, $v0, @100c
+   US 801db638  sltiu $v0, $a1, 0x44d
+   US 801db63c  beqz $v0, @ee4
+   US 801db640  addiu $v0, $zero, 5
+   US 801db644  beq $a1, $v0, @fe8
+   US 801db648  addiu $v0, $zero, 6
+== JP 801d6730..801d6730  US 801db64c..801db64c  (1)
+-- delete JP 0xeac..0xec4 US 0xed8..0xed8
+   JP 801d6734  sltiu $v0, $a1, 0x44d
+   JP 801d6738  beqz $v0, @ed0
+   JP 801d673c  addiu $v0, $zero, 5
+   JP 801d6740  beq $a1, $v0, @fd8
+   JP 801d6744  addiu $v0, $zero, 6
+   JP 801d6748  beq $a1, $v0, @fec
+== JP 801d674c..801d674c  US 801db650..801db650  (1)
+-- replace JP 0xec8..0xecc US 0xedc..0xee0
+   JP 801d6750  j @1190
+   US 801db654  j @1198
+== JP 801d6754..801d6758  US 801db658..801db65c  (2)
+-- replace JP 0xed4..0xed8 US 0xee8..0xeec
+   JP 801d675c  beq $a1, $v0, @1010
+   US 801db660  beq $a1, $v0, @1020
+== JP 801d6760..801d6760  US 801db664..801db664  (1)
+-- replace JP 0xedc..0xee0 US 0xef0..0xef4
+   JP 801d6764  beq $a1, $v0, @1034
+   US 801db668  beq $a1, $v0, @1044
+== JP 801d6768..801d6768  US 801db66c..801db66c  (1)
+-- replace JP 0xee4..0xee8 US 0xef8..0xefc
+   JP 801d676c  j @1190
+   US 801db670  j @1198
+== JP 801d6770..801d6774  US 801db674..801db678  (2)
+-- insert JP 0xef0..0xef0 US 0xf04..0xf48
+   US 801db67c  beq $a1, $v0, @109c
+   US 801db680  sltiu $v0, $a1, 0x45b
+   US 801db684  beqz $v0, @f58
+   US 801db688  addiu $v0, $zero, 0x457
+   US 801db68c  beq $a1, $v0, @1064
+   US 801db690  sltiu $v0, $a1, 0x458
+   US 801db694  beqz $v0, @f3c
+   US 801db698  addiu $v0, $zero, 0x450
+   US 801db69c  beq $a1, $v0, @1040
+   US 801db6a0  addiu $v0, $zero, 0x456
+   US 801db6a4  beq $a1, $v0, @1054
+   US 801db6a8  move $a0, $s0
+   US 801db6ac  j @1198
+   US 801db6b0  nop 
+   US 801db6b4  addiu $v0, $zero, 0x458
+   US 801db6b8  beq $a1, $v0, @1078
+   US 801db6bc  addiu $v0, $zero, 0x459
+== JP 801d6778..801d6778  US 801db6c0..801db6c0  (1)
+-- replace JP 0xef4..0xf1c US 0xf4c..0x10ec
+   JP 801d677c  sltiu $v0, $a1, 0x45b
+   JP 801d6780  beqz $v0, @f44
+   JP 801d6784  addiu $v0, $zero, 0x457
+   JP 801d6788  beq $a1, $v0, @1054
+   JP 801d678c  sltiu $v0, $a1, 0x458
+   JP 801d6790  beqz $v0, @f28
+   JP 801d6794  addiu $v0, $zero, 0x450
+   JP 801d6798  beq $a1, $v0, @1030
+   JP 801d679c  addiu $v0, $zero, 0x456
+   JP 801d67a0  beq $a1, $v0, @1044
+   US 801db6c4  move $a0, $s0
+   US 801db6c8  j @1198
+   US 801db6cc  nop 
+   US 801db6d0  addiu $v0, $zero, 0x45d
+   US 801db6d4  beq $a1, $v0, @10e4
+   US 801db6d8  sltiu $v0, $a1, 0x45e
+   US 801db6dc  beqz $v0, @f84
+   US 801db6e0  addiu $v0, $zero, 0x45b
+   US 801db6e4  beq $a1, $v0, @10b4
+   US 801db6e8  addiu $v0, $zero, 0x45c
+   US 801db6ec  beq $a1, $v0, @10d0
+   US 801db6f0  lui $v0, 0x801e
+   US 801db6f4  j @1198
+   US 801db6f8  nop 
+   US 801db6fc  addiu $v0, $zero, 0x460
+   US 801db700  beq $a1, $v0, @10f8
+   US 801db704  addiu $v0, $zero, 0x461
+   US 801db708  beq $a1, $v0, @110c
+   US 801db70c  move $a0, $s0
+   US 801db710  j @1198
+   US 801db714  nop 
+   US 801db718  sw $v0, 0xfe8($v1)
+   US 801db71c  addiu $v0, $zero, 0x10
+   US 801db720  j @1198
+   US 801db724  sb $v0, 0x36de($s0)
+   US 801db728  addiu $v0, $s0, 0x1614
+   US 801db72c  sw $v0, 0xfe8($v1)
+   US 801db730  addiu $v0, $zero, 0x16
+   US 801db734  j @1198
+   US 801db738  sb $v0, 0x36de($s0)
+   US 801db73c  sw $v0, 0xfe8($v1)
+   US 801db740  addiu $v0, $zero, 0x18
+   US 801db744  j @1198
+   US 801db748  sb $v0, 0x36de($s0)
+   US 801db74c  addiu $v0, $s0, 0x1414
+   US 801db750  sw $v0, 0x13e8($v1)
+   US 801db754  addiu $v0, $zero, 0x14
+   US 801db758  j @1198
+   US 801db75c  sb $v0, 0x36e0($s0)
+   US 801db760  addiu $v0, $s0, 0x1714
+   US 801db764  sw $v0, 0x13e8($v1)
+   US 801db768  addiu $v0, $zero, 0x17
+   US 801db76c  j @1198
+   US 801db770  sb $v0, 0x36e0($s0)
+   US 801db774  sw $v0, 0x13e8($v1)
+   US 801db778  addiu $v0, $zero, 0x19
+   US 801db77c  j @1198
+   US 801db780  sb $v0, 0x36e0($s0)
+   US 801db784  addiu $v0, $s0, 0x1a14
+   US 801db788  sw $v0, 0x10e8($v1)
+   US 801db78c  sw $v0, 0x16e8($v1)
+   US 801db790  j @1198
+   US 801db794  sw $v0, 0x18e8($v1)
+   US 801db798  sw $zero, 0x10e8($v1)
+   US 801db79c  sw $zero, 0x16e8($v1)
+   US 801db7a0  j @1198
+   US 801db7a4  sw $zero, 0x18e8($v1)
+   US 801db7a8  sw $zero, 0x14e8($v1)
+   US 801db7ac  sw $zero, 0x17e8($v1)
+   US 801db7b0  j @1198
+   US 801db7b4  sw $zero, 0x19e8($v1)
+   US 801db7b8  addiu $v0, $s0, 0x1c14
+   US 801db7bc  sw $v0, 0x14e8($v1)
+   US 801db7c0  sw $v0, 0x17e8($v1)
+   US 801db7c4  j @1198
+   US 801db7c8  sw $v0, 0x19e8($v1)
+   US 801db7cc  jal @d08
+   US 801db7d0  addiu $a1, $zero, 1
+   US 801db7d4  j @1198
+   US 801db7d8  nop 
+   US 801db7dc  move $a0, $s0
+   US 801db7e0  jal @d08
+   US 801db7e4  move $a1, $zero
+   US 801db7e8  j @1198
+   US 801db7ec  nop 
+   US 801db7f0  move $a0, $s0
+   US 801db7f4  jal @db0
+   US 801db7f8  addiu $a1, $zero, 1
+   US 801db7fc  j @1198
+   US 801db800  nop 
+   US 801db804  jal @db0
+   US 801db808  move $a1, $zero
+   US 801db80c  j @1198
+   US 801db810  nop 
+   US 801db814  lui $v0, 0x801e
+   US 801db818  addiu $v1, $zero, 1
+   US 801db81c  sb $v1, -0x4362($v0)
+   US 801db820  lui $v0, 0x801e
+   US 801db824  j @1198
+   US 801db828  sh $zero, -0x4360($v0)
+   US 801db82c  lui $v0, 0x801e
+   US 801db830  sb $zero, -0x4362($v0)
+   US 801db834  move $a0, $s0
+   US 801db838  jal @c80
+   US 801db83c  move $a1, $zero
+   US 801db840  j @1198
+   US 801db844  nop 
+   US 801db848  addiu $v1, $zero, 1
+   US 801db84c  sb $v1, -0x4361($v0)
+   US 801db850  lui $v0, 0x801e
+   US 801db854  j @1198
+   US 801db858  sh $zero, -0x435e($v0)
+   US 801db85c  lui $v0, 0x801e
+   US 801db860  sb $zero, -0x4361($v0)
+== JP 801d67a4..801d67a8  US 801db864..801db868  (2)
+-- delete JP 0xf24..0x10ec US 0x10f4..0x10f4
+   JP 801d67ac  nop 
+   JP 801d67b0  addiu $v0, $zero, 0x458
+   JP 801d67b4  beq $a1, $v0, @1068
+   JP 801d67b8  addiu $v0, $zero, 0x459
+   JP 801d67bc  beq $a1, $v0, @107c
+   JP 801d67c0  move $a0, $s0
+   JP 801d67c4  j @1190
+   JP 801d67c8  nop 
+   JP 801d67cc  addiu $v0, $zero, 0x45d
+   JP 801d67d0  beq $a1, $v0, @10dc
+   JP 801d67d4  sltiu $v0, $a1, 0x45e
+   JP 801d67d8  beqz $v0, @f70
+   JP 801d67dc  addiu $v0, $zero, 0x45b
+   JP 801d67e0  beq $a1, $v0, @10a8
+   JP 801d67e4  addiu $v0, $zero, 0x45c
+   JP 801d67e8  beq $a1, $v0, @10c4
+   JP 801d67ec  addiu $v0, $zero, 1
+   JP 801d67f0  j @1190
+   JP 801d67f4  nop 
+   JP 801d67f8  addiu $v0, $zero, 0x460
+   JP 801d67fc  beq $a1, $v0, @10f0
+   JP 801d6800  addiu $v0, $zero, 0x461
+   JP 801d6804  beq $a1, $v0, @1104
+   JP 801d6808  move $a0, $s0
+   JP 801d680c  j @1190
+   JP 801d6810  nop 
+   JP 801d6814  addiu $v0, $s0, 0x1014
+   JP 801d6818  sw $v0, 0xffc($s0)
+   JP 801d681c  addiu $v0, $zero, 0x10
+   JP 801d6820  j @1190
+   JP 801d6824  sb $v0, 0x36de($s0)
+   JP 801d6828  addiu $v0, $s0, 0x1614
+   JP 801d682c  sw $v0, 0xffc($s0)
+   JP 801d6830  addiu $v0, $zero, 0x16
+   JP 801d6834  j @1190
+   JP 801d6838  sb $v0, 0x36de($s0)
+   JP 801d683c  sw $v0, 0xffc($s0)
+   JP 801d6840  addiu $v0, $zero, 0x18
+   JP 801d6844  j @1190
+   JP 801d6848  sb $v0, 0x36de($s0)
+   JP 801d684c  addiu $v0, $s0, 0x1414
+   JP 801d6850  sw $v0, 0x13fc($s0)
+   JP 801d6854  addiu $v0, $zero, 0x14
+   JP 801d6858  j @1190
+   JP 801d685c  sb $v0, 0x36e0($s0)
+   JP 801d6860  addiu $v0, $s0, 0x1714
+   JP 801d6864  sw $v0, 0x13fc($s0)
+   JP 801d6868  addiu $v0, $zero, 0x17
+   JP 801d686c  j @1190
+   JP 801d6870  sb $v0, 0x36e0($s0)
+   JP 801d6874  sw $v0, 0x13fc($s0)
+   JP 801d6878  addiu $v0, $zero, 0x19
+   JP 801d687c  j @1190
+   JP 801d6880  sb $v0, 0x36e0($s0)
+   JP 801d6884  addiu $v0, $s0, 0x1a14
+   JP 801d6888  sw $v0, 0x10fc($s0)
+   JP 801d688c  sw $v0, 0x16fc($s0)
+   JP 801d6890  j @1190
+   JP 801d6894  sw $v0, 0x18fc($s0)
+   JP 801d6898  sw $zero, 0x10fc($s0)
+   JP 801d689c  sw $zero, 0x16fc($s0)
+   JP 801d68a0  j @1190
+   JP 801d68a4  sw $zero, 0x18fc($s0)
+   JP 801d68a8  sw $zero, 0x14fc($s0)
+   JP 801d68ac  sw $zero, 0x17fc($s0)
+   JP 801d68b0  j @1190
+   JP 801d68b4  sw $zero, 0x19fc($s0)
+   JP 801d68b8  addiu $v0, $s0, 0x1c14
+   JP 801d68bc  sw $v0, 0x14fc($s0)
+   JP 801d68c0  sw $v0, 0x17fc($s0)
+   JP 801d68c4  j @1190
+   JP 801d68c8  sw $v0, 0x19fc($s0)
+   JP 801d68cc  jal @d00
+   JP 801d68d0  addiu $a1, $zero, 1
+   JP 801d68d4  j @1190
+   JP 801d68d8  nop 
+   JP 801d68dc  move $a0, $s0
+   JP 801d68e0  jal @d00
+   JP 801d68e4  move $a1, $zero
+   JP 801d68e8  j @1190
+   JP 801d68ec  nop 
+   JP 801d68f0  move $a0, $s0
+   JP 801d68f4  jal @da4
+   JP 801d68f8  addiu $a1, $zero, 1
+   JP 801d68fc  j @1190
+   JP 801d6900  nop 
+   JP 801d6904  jal @da4
+   JP 801d6908  move $a1, $zero
+   JP 801d690c  j @1190
+   JP 801d6910  nop 
+   JP 801d6914  addiu $v0, $zero, 1
+   JP 801d6918  lui $at, 0x801d
+   JP 801d691c  sb $v0, 0x6dc4($at)
+   JP 801d6920  lui $at, 0x801d
+   JP 801d6924  sh $zero, 0x6dcc($at)
+   JP 801d6928  j @1190
+   JP 801d692c  nop 
+   JP 801d6930  lui $at, 0x801d
+   JP 801d6934  sb $zero, 0x6dc4($at)
+   JP 801d6938  move $a0, $s0
+   JP 801d693c  jal @c70
+   JP 801d6940  move $a1, $zero
+   JP 801d6944  j @1190
+   JP 801d6948  nop 
+   JP 801d694c  lui $at, 0x801d
+   JP 801d6950  sb $v0, 0x6dc8($at)
+   JP 801d6954  lui $at, 0x801d
+   JP 801d6958  sh $zero, 0x6dd0($at)
+   JP 801d695c  j @1190
+   JP 801d6960  nop 
+   JP 801d6964  lui $at, 0x801d
+   JP 801d6968  sb $zero, 0x6dc8($at)
+   JP 801d696c  move $a0, $s0
+   JP 801d6970  j @1188
+== JP 801d6974..801d6978  US 801db86c..801db870  (2)
+-- replace JP 0x10f4..0x10f8 US 0x10fc..0x1100
+   JP 801d697c  jal @388
+   US 801db874  jal @378
+== JP 801d6980..801d6980  US 801db878..801db878  (1)
+-- replace JP 0x10fc..0x1100 US 0x1104..0x1108
+   JP 801d6984  j @1190
+   US 801db87c  j @1198
+== JP 801d6988..801d6988  US 801db880..801db880  (1)
+-- replace JP 0x1104..0x1108 US 0x110c..0x1110
+   JP 801d698c  jal @388
+   US 801db884  jal @378
+== JP 801d6990..801d6990  US 801db888..801db888  (1)
+-- replace JP 0x110c..0x1110 US 0x1114..0x1118
+   JP 801d6994  j @1190
+   US 801db88c  j @1198
+== JP 801d6998..801d69a4  US 801db890..801db89c  (4)
+-- replace JP 0x1120..0x1124 US 0x1128..0x112c
+   JP 801d69a8  sw $v0, 0xffc($s0)
+   US 801db8a0  sw $v0, 0xfe8($v1)
+== JP 801d69ac..801d69b4  US 801db8a4..801db8ac  (3)
+-- replace JP 0x1130..0x1134 US 0x1138..0x113c
+   JP 801d69b8  sw $v0, 0x13fc($s0)
+   US 801db8b0  sw $v0, 0x13e8($v1)
+== JP 801d69bc..801d69c0  US 801db8b4..801db8b8  (2)
+-- replace JP 0x113c..0x1158 US 0x1144..0x1160
+   JP 801d69c4  sw $zero, 0x10fc($s0)
+   JP 801d69c8  sw $zero, 0x16fc($s0)
+   JP 801d69cc  sw $zero, 0x18fc($s0)
+   JP 801d69d0  sw $zero, 0x14fc($s0)
+   JP 801d69d4  sw $zero, 0x17fc($s0)
+   JP 801d69d8  jal @d00
+   JP 801d69dc  sw $zero, 0x19fc($s0)
+   US 801db8bc  sw $zero, 0x10e8($v1)
+   US 801db8c0  sw $zero, 0x16e8($v1)
+   US 801db8c4  sw $zero, 0x18e8($v1)
+   US 801db8c8  sw $zero, 0x14e8($v1)
+   US 801db8cc  sw $zero, 0x17e8($v1)
+   US 801db8d0  jal @d08
+   US 801db8d4  sw $zero, 0x19e8($v1)
+== JP 801d69e0..801d69e0  US 801db8d8..801db8d8  (1)
+-- replace JP 0x115c..0x1174 US 0x1164..0x1168
+   JP 801d69e4  jal @da4
+   JP 801d69e8  move $a1, $zero
+   JP 801d69ec  move $a0, $s0
+   JP 801d69f0  lui $at, 0x801d
+   JP 801d69f4  sb $zero, 0x6dc4($at)
+   JP 801d69f8  jal @c70
+   US 801db8dc  jal @db0
+== JP 801d69fc..801d6a04  US 801db8e0..801db8e8  (3)
+-- replace JP 0x1180..0x118c US 0x1174..0x1194
+   JP 801d6a08  lui $at, 0x801d
+   JP 801d6a0c  sb $zero, 0x6dc8($at)
+   JP 801d6a10  jal @cb8
+   US 801db8ec  lui $v0, 0x801e
+   US 801db8f0  jal @c80
+   US 801db8f4  sb $zero, -0x4362($v0)
+   US 801db8f8  move $a0, $s0
+   US 801db8fc  move $a1, $zero
+   US 801db900  lui $v0, 0x801e
+   US 801db904  sb $zero, -0x4361($v0)
+   US 801db908  jal @cc4
+== JP 801d6a14..801d6a1c  US 801db90c..801db914  (3)
+-- insert JP 0x1198..0x1198 US 0x11a0..0x11a4
+   US 801db918  jr $ra
+== JP 801d6a20..801d6a20  US 801db91c..801db91c  (1)
+-- delete JP 0x119c..0x11a4 US 0x11a8..0x11a8
+   JP 801d6a24  jr $ra
+   JP 801d6a28  nop 
+== JP 801d6a2c..801d6a30  US 801db920..801db924  (2)
+-- replace JP 0x11ac..0x11b0 US 0x11b0..0x11b4
+   JP 801d6a34  jal @304
+   US 801db928  jal @2f8
+== JP 801d6a38..801d6a3c  US 801db92c..801db930  (2)
+-- insert JP 0x11b8..0x11b8 US 0x11bc..0x11c4
+   US 801db934  nop 
+   US 801db938  jr $ra
+== JP 801d6a40..801d6a40  US 801db93c..801db93c  (1)
+-- insert JP 0x11bc..0x11bc US 0x11c8..0x1284
+   US 801db940  lui $v0, 0x801e
+   US 801db944  lbu $v0, -0x4362($v0)
+   US 801db948  addiu $sp, $sp, -0x20
+   US 801db94c  sw $s1, 0x14($sp)
+   US 801db950  move $s1, $a0
+   US 801db954  sw $ra, 0x18($sp)
+   US 801db958  beqz $v0, @1224
+   US 801db95c  sw $s0, 0x10($sp)
+   US 801db960  lui $s0, 0x801e
+   US 801db964  lhu $a1, -0x4360($s0)
+   US 801db968  jal @c80
+   US 801db96c  nop 
+   US 801db970  lui $v0, 0x8007
+   US 801db974  lw $v1, 0x74e8($v0)
+   US 801db978  nop 
+   US 801db97c  sll $v0, $v1, 1
+   US 801db980  addu $v0, $v0, $v1
+   US 801db984  sll $v0, $v0, 4
+   US 801db988  addu $v0, $v0, $v1
+   US 801db98c  lhu $v1, -0x4360($s0)
+   US 801db990  sll $v0, $v0, 2
+   US 801db994  addu $v1, $v1, $v0
+   US 801db998  sh $v1, -0x4360($s0)
+   US 801db99c  lui $v0, 0x801e
+   US 801db9a0  lbu $v0, -0x4361($v0)
+   US 801db9a4  nop 
+   US 801db9a8  beqz $v0, @1270
+   US 801db9ac  lui $s0, 0x801e
+   US 801db9b0  lhu $a1, -0x435e($s0)
+   US 801db9b4  jal @cc4
+   US 801db9b8  move $a0, $s1
+   US 801db9bc  lui $v0, 0x8007
+   US 801db9c0  lw $v1, 0x74e8($v0)
+   US 801db9c4  nop 
+   US 801db9c8  sll $v0, $v1, 1
+   US 801db9cc  addu $v0, $v0, $v1
+   US 801db9d0  sll $v0, $v0, 4
+   US 801db9d4  addu $v0, $v0, $v1
+   US 801db9d8  lhu $v1, -0x435e($s0)
+   US 801db9dc  sll $v0, $v0, 2
+   US 801db9e0  addu $v1, $v1, $v0
+   US 801db9e4  sh $v1, -0x435e($s0)
+   US 801db9e8  jal @3b0
+   US 801db9ec  move $a0, $s1
+   US 801db9f0  lw $ra, 0x18($sp)
+   US 801db9f4  lw $s1, 0x14($sp)
+   US 801db9f8  lw $s0, 0x10($sp)
+== JP 801d6a44..801d6a44  US 801db9fc..801db9fc  (1)
+-- replace JP 0x11c0..0x11cc US 0x1288..0x128c
+   JP 801d6a48  nop 
+   JP 801d6a4c  lui $v0, 0x801d
+   JP 801d6a50  lbu $v0, 0x6dc4($v0)
+   US 801dba00  addiu $sp, $sp, 0x20
+== JP 801d6a54..801d6a5c  US 801dba04..801dba0c  (3)
+-- replace JP 0x11d8..0x11dc US 0x1298..0x12ac
+   JP 801d6a60  beqz $v0, @1224
+   US 801dba10  addiu $t0, $s0, 0x1614
+   US 801dba14  addiu $a3, $s0, 0x1014
+   US 801dba18  addiu $a2, $s0, 0x1034
+   US 801dba1c  lui $v0, 0x801e
+   US 801dba20  addiu $a1, $s0, 0x14
+== JP 801d6a64..801d6a64  US 801dba24..801dba24  (1)
+-- replace JP 0x11e0..0x1244 US 0x12b0..0x14e4
+   JP 801d6a68  lui $a1, 0x801d
+   JP 801d6a6c  lhu $a1, 0x6dcc($a1)
+   JP 801d6a70  jal @c70
+   JP 801d6a74  nop 
+   JP 801d6a78  lui $v0, 0x8007
+   JP 801d6a7c  lw $v0, 0x5f00($v0)
+   JP 801d6a80  nop 
+   JP 801d6a84  sll $v1, $v0, 1
+   JP 801d6a88  addu $v1, $v1, $v0
+   JP 801d6a8c  sll $v1, $v1, 4
+   JP 801d6a90  addu $v1, $v1, $v0
+   JP 801d6a94  lui $v0, 0x801d
+   JP 801d6a98  lhu $v0, 0x6dcc($v0)
+   JP 801d6a9c  sll $v1, $v1, 2
+   JP 801d6aa0  addu $v0, $v0, $v1
+   JP 801d6aa4  lui $at, 0x801d
+   JP 801d6aa8  sh $v0, 0x6dcc($at)
+   JP 801d6aac  lui $v0, 0x801d
+   JP 801d6ab0  lbu $v0, 0x6dc8($v0)
+   JP 801d6ab4  nop 
+   JP 801d6ab8  beqz $v0, @127c
+   JP 801d6abc  nop 
+   JP 801d6ac0  lui $a1, 0x801d
+   JP 801d6ac4  lhu $a1, 0x6dd0($a1)
+   JP 801d6ac8  jal @cb8
+   US 801dba28  lw $v1, 0x1028($a1)
+   US 801dba2c  addiu $a0, $zero, 0xff
+   US 801dba30  sb $a0, -0x4364($v0)
+   US 801dba34  lui $v0, 0x801e
+   US 801dba38  sb $a0, -0x4363($v0)
+   US 801dba3c  sw $v1, 0x1628($a1)
+   US 801dba40  lw $t1, ($a3)
+   US 801dba44  lw $t2, 4($a3)
+   US 801dba48  lw $t3, 8($a3)
+   US 801dba4c  lw $t4, 0xc($a3)
+   US 801dba50  sw $t1, ($t0)
+   US 801dba54  sw $t2, 4($t0)
+   US 801dba58  sw $t3, 8($t0)
+   US 801dba5c  sw $t4, 0xc($t0)
+   US 801dba60  addiu $a3, $a3, 0x10
+   US 801dba64  bne $a3, $a2, @12c8
+   US 801dba68  addiu $t0, $t0, 0x10
+   US 801dba6c  addiu $a2, $a1, 0x1700
+   US 801dba70  addiu $v1, $a1, 0x1400
+   US 801dba74  lw $t1, ($a3)
+   US 801dba78  lw $t2, 4($a3)
+   US 801dba7c  sw $t1, ($t0)
+   US 801dba80  sw $t2, 4($t0)
+   US 801dba84  lw $v0, 0x1428($a1)
+   US 801dba88  addiu $a0, $a1, 0x1420
+   US 801dba8c  sw $v0, 0x1728($a1)
+   US 801dba90  lw $t1, ($v1)
+   US 801dba94  lw $t2, 4($v1)
+   US 801dba98  lw $t3, 8($v1)
+   US 801dba9c  lw $t4, 0xc($v1)
+   US 801dbaa0  sw $t1, ($a2)
+   US 801dbaa4  sw $t2, 4($a2)
+   US 801dbaa8  sw $t3, 8($a2)
+   US 801dbaac  sw $t4, 0xc($a2)
+   US 801dbab0  addiu $v1, $v1, 0x10
+   US 801dbab4  bne $v1, $a0, @1318
+   US 801dbab8  addiu $a2, $a2, 0x10
+   US 801dbabc  addiu $a3, $a1, 0x1800
+   US 801dbac0  addiu $a0, $a1, 0x1000
+   US 801dbac4  lw $t1, ($v1)
+   US 801dbac8  lw $t2, 4($v1)
+   US 801dbacc  sw $t1, ($a2)
+   US 801dbad0  sw $t2, 4($a2)
+   US 801dbad4  lw $v0, 0x1028($a1)
+   US 801dbad8  addiu $v1, $a1, 0x1020
+   US 801dbadc  sw $v0, 0x1828($a1)
+   US 801dbae0  lw $t1, ($a0)
+   US 801dbae4  lw $t2, 4($a0)
+   US 801dbae8  lw $t3, 8($a0)
+   US 801dbaec  lw $t4, 0xc($a0)
+   US 801dbaf0  sw $t1, ($a3)
+   US 801dbaf4  sw $t2, 4($a3)
+   US 801dbaf8  sw $t3, 8($a3)
+   US 801dbafc  sw $t4, 0xc($a3)
+   US 801dbb00  addiu $a0, $a0, 0x10
+   US 801dbb04  bne $a0, $v1, @1368
+   US 801dbb08  addiu $a3, $a3, 0x10
+   US 801dbb0c  addiu $a2, $a1, 0x1900
+   US 801dbb10  addiu $v1, $a1, 0x1400
+   US 801dbb14  lw $t1, ($a0)
+   US 801dbb18  lw $t2, 4($a0)
+   US 801dbb1c  sw $t1, ($a3)
+   US 801dbb20  sw $t2, 4($a3)
+   US 801dbb24  lw $v0, 0x1428($a1)
+   US 801dbb28  addiu $a0, $a1, 0x1420
+   US 801dbb2c  sw $v0, 0x1928($a1)
+   US 801dbb30  lw $t1, ($v1)
+   US 801dbb34  lw $t2, 4($v1)
+   US 801dbb38  lw $t3, 8($v1)
+   US 801dbb3c  lw $t4, 0xc($v1)
+   US 801dbb40  sw $t1, ($a2)
+   US 801dbb44  sw $t2, 4($a2)
+   US 801dbb48  sw $t3, 8($a2)
+   US 801dbb4c  sw $t4, 0xc($a2)
+   US 801dbb50  addiu $v1, $v1, 0x10
+   US 801dbb54  bne $v1, $a0, @13b8
+   US 801dbb58  addiu $a2, $a2, 0x10
+   US 801dbb5c  addiu $a3, $a1, 0x1a00
+   US 801dbb60  addiu $a0, $a1, 0x1100
+   US 801dbb64  lw $t1, ($v1)
+   US 801dbb68  lw $t2, 4($v1)
+   US 801dbb6c  sw $t1, ($a2)
+   US 801dbb70  sw $t2, 4($a2)
+   US 801dbb74  lw $v0, 0x1128($a1)
+   US 801dbb78  addiu $v1, $a1, 0x1120
+   US 801dbb7c  sw $v0, 0x1a28($a1)
+   US 801dbb80  lw $t1, ($a0)
+   US 801dbb84  lw $t2, 4($a0)
+   US 801dbb88  lw $t3, 8($a0)
+   US 801dbb8c  lw $t4, 0xc($a0)
+   US 801dbb90  sw $t1, ($a3)
+   US 801dbb94  sw $t2, 4($a3)
+   US 801dbb98  sw $t3, 8($a3)
+   US 801dbb9c  sw $t4, 0xc($a3)
+   US 801dbba0  addiu $a0, $a0, 0x10
+   US 801dbba4  bne $a0, $v1, @1408
+   US 801dbba8  addiu $a3, $a3, 0x10
+   US 801dbbac  addiu $t0, $a1, 0x1b00
+   US 801dbbb0  addiu $a2, $a1, 0x1500
+   US 801dbbb4  lw $t1, ($a0)
+   US 801dbbb8  lw $t2, 4($a0)
+   US 801dbbbc  sw $t1, ($a3)
+   US 801dbbc0  sw $t2, 4($a3)
+   US 801dbbc4  lw $v0, 0x1528($a1)
+   US 801dbbc8  addiu $v1, $a1, 0x1520
+   US 801dbbcc  sw $v0, 0x1b28($a1)
+   US 801dbbd0  lw $t1, ($a2)
+   US 801dbbd4  lw $t2, 4($a2)
+   US 801dbbd8  lw $t3, 8($a2)
+   US 801dbbdc  lw $t4, 0xc($a2)
+   US 801dbbe0  sw $t1, ($t0)
+   US 801dbbe4  sw $t2, 4($t0)
+   US 801dbbe8  sw $t3, 8($t0)
+   US 801dbbec  sw $t4, 0xc($t0)
+   US 801dbbf0  addiu $a2, $a2, 0x10
+   US 801dbbf4  bne $a2, $v1, @1458
+   US 801dbbf8  addiu $t0, $t0, 0x10
+   US 801dbbfc  addiu $a0, $a1, 0x1c00
+   US 801dbc00  addiu $v1, $a1, 0x1500
+   US 801dbc04  lw $t1, ($a2)
+   US 801dbc08  lw $t2, 4($a2)
+   US 801dbc0c  sw $t1, ($t0)
+   US 801dbc10  sw $t2, 4($t0)
+   US 801dbc14  lw $v0, 0x1528($a1)
+   US 801dbc18  addiu $a2, $a1, 0x1520
+   US 801dbc1c  sw $v0, 0x1c28($a1)
+   US 801dbc20  lw $t1, ($v1)
+   US 801dbc24  lw $t2, 4($v1)
+   US 801dbc28  lw $t3, 8($v1)
+   US 801dbc2c  lw $t4, 0xc($v1)
+   US 801dbc30  sw $t1, ($a0)
+   US 801dbc34  sw $t2, 4($a0)
+   US 801dbc38  sw $t3, 8($a0)
+   US 801dbc3c  sw $t4, 0xc($a0)
+   US 801dbc40  addiu $v1, $v1, 0x10
+   US 801dbc44  bne $v1, $a2, @14a8
+   US 801dbc48  addiu $a0, $a0, 0x10
+   US 801dbc4c  lw $t1, ($v1)
+   US 801dbc50  lw $t2, 4($v1)
+   US 801dbc54  sw $t1, ($a0)
+   US 801dbc58  sw $t2, 4($a0)
+== JP 801d6acc..801d6acc  US 801dbc5c..801dbc5c  (1)
+-- replace JP 0x1248..0x1280 US 0x14e8..0x14f4
+   JP 801d6ad0  lui $v0, 0x8007
+   JP 801d6ad4  lw $v0, 0x5f00($v0)
+   JP 801d6ad8  nop 
+   JP 801d6adc  sll $v1, $v0, 1
+   JP 801d6ae0  addu $v1, $v1, $v0
+   JP 801d6ae4  sll $v1, $v1, 4
+   JP 801d6ae8  addu $v1, $v1, $v0
+   JP 801d6aec  lui $v0, 0x801d
+   JP 801d6af0  lhu $v0, 0x6dd0($v0)
+   JP 801d6af4  sll $v1, $v1, 2
+   JP 801d6af8  addu $v0, $v0, $v1
+   JP 801d6afc  lui $at, 0x801d
+   JP 801d6b00  sh $v0, 0x6dd0($at)
+   JP 801d6b04  jal @3c0
+   US 801dbc60  jal @e58
+   US 801dbc64  move $a1, $zero
+   US 801dbc68  jal @2a0
+== JP 801d6b08..801d6b10  US 801dbc6c..801dbc74  (3)
+-- insert JP 0x128c..0x128c US 0x1500..0x1504
+   US 801dbc78  jr $ra
+== JP 801d6b14..801d6b14  US 801dbc7c..801dbc7c  (1)
+-- delete JP 0x1290..0x1518 US 0x1508..0x1508
+   JP 801d6b18  jr $ra
+   JP 801d6b1c  nop 
+   JP 801d6b20  addiu $sp, $sp, -0x18
+   JP 801d6b24  sw $s0, 0x10($sp)
+   JP 801d6b28  move $s0, $a0
+   JP 801d6b2c  addiu $a2, $s0, 0x14
+   JP 801d6b30  addiu $t0, $s0, 0x1614
+   JP 801d6b34  addiu $a3, $s0, 0x1014
+   JP 801d6b38  addiu $t1, $s0, 0x1034
+   JP 801d6b3c  sw $ra, 0x14($sp)
+   JP 801d6b40  lw $v1, 0x103c($s0)
+   JP 801d6b44  addiu $v0, $zero, 0xff
+   JP 801d6b48  lui $at, 0x801d
+   JP 801d6b4c  sb $v0, 0x6dbc($at)
+   JP 801d6b50  lui $at, 0x801d
+   JP 801d6b54  sb $v0, 0x6dc0($at)
+   JP 801d6b58  sw $v1, 0x163c($s0)
+   JP 801d6b5c  lw $v0, ($a3)
+   JP 801d6b60  lw $v1, 4($a3)
+   JP 801d6b64  lw $a0, 8($a3)
+   JP 801d6b68  lw $a1, 0xc($a3)
+   JP 801d6b6c  sw $v0, ($t0)
+   JP 801d6b70  sw $v1, 4($t0)
+   JP 801d6b74  sw $a0, 8($t0)
+   JP 801d6b78  sw $a1, 0xc($t0)
+   JP 801d6b7c  addiu $a3, $a3, 0x10
+   JP 801d6b80  bne $a3, $t1, @12d4
+   JP 801d6b84  addiu $t0, $t0, 0x10
+   JP 801d6b88  lw $v0, ($a3)
+   JP 801d6b8c  lw $v1, 4($a3)
+   JP 801d6b90  sw $v0, ($t0)
+   JP 801d6b94  sw $v1, 4($t0)
+   JP 801d6b98  addiu $t0, $a2, 0x1700
+   JP 801d6b9c  addiu $a3, $a2, 0x1400
+   JP 801d6ba0  lw $v0, 0x1428($a2)
+   JP 801d6ba4  addiu $t1, $a2, 0x1420
+   JP 801d6ba8  sw $v0, 0x1728($a2)
+   JP 801d6bac  lw $v0, ($a3)
+   JP 801d6bb0  lw $v1, 4($a3)
+   JP 801d6bb4  lw $a0, 8($a3)
+   JP 801d6bb8  lw $a1, 0xc($a3)
+   JP 801d6bbc  sw $v0, ($t0)
+   JP 801d6bc0  sw $v1, 4($t0)
+   JP 801d6bc4  sw $a0, 8($t0)
+   JP 801d6bc8  sw $a1, 0xc($t0)
+   JP 801d6bcc  addiu $a3, $a3, 0x10
+   JP 801d6bd0  bne $a3, $t1, @1324
+   JP 801d6bd4  addiu $t0, $t0, 0x10
+   JP 801d6bd8  lw $v0, ($a3)
+   JP 801d6bdc  lw $v1, 4($a3)
+   JP 801d6be0  sw $v0, ($t0)
+   JP 801d6be4  sw $v1, 4($t0)
+   JP 801d6be8  addiu $t0, $a2, 0x1800
+   JP 801d6bec  addiu $a3, $a2, 0x1000
+   JP 801d6bf0  lw $v0, 0x1028($a2)
+   JP 801d6bf4  addiu $t1, $a2, 0x1020
+   JP 801d6bf8  sw $v0, 0x1828($a2)
+   JP 801d6bfc  lw $v0, ($a3)
+   JP 801d6c00  lw $v1, 4($a3)
+   JP 801d6c04  lw $a0, 8($a3)
+   JP 801d6c08  lw $a1, 0xc($a3)
+   JP 801d6c0c  sw $v0, ($t0)
+   JP 801d6c10  sw $v1, 4($t0)
+   JP 801d6c14  sw $a0, 8($t0)
+   JP 801d6c18  sw $a1, 0xc($t0)
+   JP 801d6c1c  addiu $a3, $a3, 0x10
+   JP 801d6c20  bne $a3, $t1, @1374
+   JP 801d6c24  addiu $t0, $t0, 0x10
+   JP 801d6c28  lw $v0, ($a3)
+   JP 801d6c2c  lw $v1, 4($a3)
+   JP 801d6c30  sw $v0, ($t0)
+   JP 801d6c34  sw $v1, 4($t0)
+   JP 801d6c38  addiu $t0, $a2, 0x1900
+   JP 801d6c3c  addiu $a3, $a2, 0x1400
+   JP 801d6c40  lw $v0, 0x1428($a2)
+   JP 801d6c44  addiu $t1, $a2, 0x1420
+   JP 801d6c48  sw $v0, 0x1928($a2)
+   JP 801d6c4c  lw $v0, ($a3)
+   JP 801d6c50  lw $v1, 4($a3)
+   JP 801d6c54  lw $a0, 8($a3)
+   JP 801d6c58  lw $a1, 0xc($a3)
+   JP 801d6c5c  sw $v0, ($t0)
+   JP 801d6c60  sw $v1, 4($t0)
+   JP 801d6c64  sw $a0, 8($t0)
+   JP 801d6c68  sw $a1, 0xc($t0)
+   JP 801d6c6c  addiu $a3, $a3, 0x10
+   JP 801d6c70  bne $a3, $t1, @13c4
+   JP 801d6c74  addiu $t0, $t0, 0x10
+   JP 801d6c78  lw $v0, ($a3)
+   JP 801d6c7c  lw $v1, 4($a3)
+   JP 801d6c80  sw $v0, ($t0)
+   JP 801d6c84  sw $v1, 4($t0)
+   JP 801d6c88  addiu $t0, $a2, 0x1a00
+   JP 801d6c8c  addiu $a3, $a2, 0x1100
+   JP 801d6c90  lw $v0, 0x1128($a2)
+   JP 801d6c94  addiu $t1, $a2, 0x1120
+   JP 801d6c98  sw $v0, 0x1a28($a2)
+   JP 801d6c9c  lw $v0, ($a3)
+   JP 801d6ca0  lw $v1, 4($a3)
+   JP 801d6ca4  lw $a0, 8($a3)
+   JP 801d6ca8  lw $a1, 0xc($a3)
+   JP 801d6cac  sw $v0, ($t0)
+   JP 801d6cb0  sw $v1, 4($t0)
+   JP 801d6cb4  sw $a0, 8($t0)
+   JP 801d6cb8  sw $a1, 0xc($t0)
+   JP 801d6cbc  addiu $a3, $a3, 0x10
+   JP 801d6cc0  bne $a3, $t1, @1414
+   JP 801d6cc4  addiu $t0, $t0, 0x10
+   JP 801d6cc8  lw $v0, ($a3)
+   JP 801d6ccc  lw $v1, 4($a3)
+   JP 801d6cd0  sw $v0, ($t0)
+   JP 801d6cd4  sw $v1, 4($t0)
+   JP 801d6cd8  addiu $a0, $a2, 0x1b00
+   JP 801d6cdc  addiu $v1, $a2, 0x1500
+   JP 801d6ce0  lw $v0, 0x1528($a2)
+   JP 801d6ce4  addiu $a1, $a2, 0x1520
+   JP 801d6ce8  sw $v0, 0x1b28($a2)
+   JP 801d6cec  lw $t2, ($v1)
+   JP 801d6cf0  lw $t3, 4($v1)
+   JP 801d6cf4  lw $t4, 8($v1)
+   JP 801d6cf8  lw $t5, 0xc($v1)
+   JP 801d6cfc  sw $t2, ($a0)
+   JP 801d6d00  sw $t3, 4($a0)
+   JP 801d6d04  sw $t4, 8($a0)
+   JP 801d6d08  sw $t5, 0xc($a0)
+   JP 801d6d0c  addiu $v1, $v1, 0x10
+   JP 801d6d10  bne $v1, $a1, @1464
+   JP 801d6d14  addiu $a0, $a0, 0x10
+   JP 801d6d18  lw $t2, ($v1)
+   JP 801d6d1c  lw $t3, 4($v1)
+   JP 801d6d20  sw $t2, ($a0)
+   JP 801d6d24  sw $t3, 4($a0)
+   JP 801d6d28  addiu $a0, $a2, 0x1c00
+   JP 801d6d2c  addiu $v1, $a2, 0x1500
+   JP 801d6d30  lw $v0, 0x1528($a2)
+   JP 801d6d34  addiu $a1, $a2, 0x1520
+   JP 801d6d38  sw $v0, 0x1c28($a2)
+   JP 801d6d3c  lw $t2, ($v1)
+   JP 801d6d40  lw $t3, 4($v1)
+   JP 801d6d44  lw $t4, 8($v1)
+   JP 801d6d48  lw $t5, 0xc($v1)
+   JP 801d6d4c  sw $t2, ($a0)
+   JP 801d6d50  sw $t3, 4($a0)
+   JP 801d6d54  sw $t4, 8($a0)
+   JP 801d6d58  sw $t5, 0xc($a0)
+   JP 801d6d5c  addiu $v1, $v1, 0x10
+   JP 801d6d60  bne $v1, $a1, @14b4
+   JP 801d6d64  addiu $a0, $a0, 0x10
+   JP 801d6d68  lw $t2, ($v1)
+   JP 801d6d6c  lw $t3, 4($v1)
+   JP 801d6d70  sw $t2, ($a0)
+   JP 801d6d74  sw $t3, 4($a0)
+   JP 801d6d78  move $a0, $s0
+   JP 801d6d7c  jal @e48
+   JP 801d6d80  move $a1, $zero
+   JP 801d6d84  jal @2b4
+   JP 801d6d88  move $a0, $s0
+   JP 801d6d8c  lw $ra, 0x14($sp)
+   JP 801d6d90  lw $s0, 0x10($sp)
+   JP 801d6d94  addiu $sp, $sp, 0x18
+   JP 801d6d98  jr $ra
+   JP 801d6d9c  nop 
+== JP 801d6da0..801d6db4  US 801dbc80..801dbc94  (6)

@@ -39,6 +39,11 @@ class RegistryTests(unittest.TestCase):
         heat = [v for v in variants if v['family'] == 'Heat']
         self.assertEqual([(v['game'], v['costume'], v['identity']) for v in heat],
                          [('bag2', 0, -1), ('bag2', 1, -1), ('bag1', 0, 23), ('bag1', 1, 23)])
+        # Strike: the same, BAG1 Strike (native id 24, registered 2026-11-02) as 03/04
+        self.assertEqual(counts['Strike'], 4)
+        strike = [v for v in variants if v['family'] == 'Strike']
+        self.assertEqual([(v['game'], v['costume'], v['identity']) for v in strike],
+                         [('bag2', 0, -1), ('bag2', 1, -1), ('bag1', 0, 24), ('bag1', 1, 24)])
         self.assertEqual(counts['(reserved cell)'], 0)
         # BAG1 versions of BAG2 characters are declared but not ported: never offered.
         self.assertTrue(dropped)
@@ -47,11 +52,12 @@ class RegistryTests(unittest.TestCase):
         bag1 = {v['family'] for v in variants if v['flags'] & sv.FLAG_FIRST_GROOVE}
         # 1st Groove only for a BAG1 version of a BAG2 character (user rule 2026-11-02): never for
         # the BAG1-only Frida, Hamm, Pinky, Gas-O, Burger Dog
-        self.assertEqual(bag1, {'Heat'})
+        self.assertEqual(bag1, {'Heat', 'Strike'})
         self.assertEqual([v['flags'] & sv.FLAG_FIRST_GROOVE for v in heat], [0, 0, 1, 1])
         (flags, previews), _ = sv.resolve_stages(sv.load_registry()[1], self.facts)
-        self.assertEqual([i for i, f in enumerate(flags) if f], [17])
+        self.assertEqual([i for i, f in enumerate(flags) if f], [17, 18])
         self.assertEqual(previews[17], sv.HEAT1_PREVIEW)
+        self.assertEqual(previews[18], sv.STRIKE1_PREVIEW)
         self.assertTrue(all(previews[i] for i in (13, 14, 15, 16)))
         self.assertFalse(any(v['flags'] & sv.FLAG_FIRST_GROOVE for v in heat if v['game'] == 'bag2'))
 
@@ -141,7 +147,7 @@ class PackageTests(unittest.TestCase):
         _, _, _, families, variants, _ = struct.unpack_from('<6I', self.blob)
         fam = self.blob[families - sv.PACKAGE_ADDR:families - sv.PACKAGE_ADDR + 48]
         counts = [fam[2 * i + 1] for i in range(24)]
-        self.assertEqual(counts[:23], [4] + [2] * 22)      # Heat 01-04 (BAG1 Heat 03/04)
+        self.assertEqual(counts[:23], [4, 4] + [2] * 21)   # Heat, Strike 01-04 (BAG1 versions 03/04)
         self.assertEqual(counts[23], 0)
 
     def test_relinked_globals(self):

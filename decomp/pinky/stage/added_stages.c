@@ -17,8 +17,9 @@
  *
  * The slot addresses are the same for every added stage (the host stage-0 table entries), so
  * Hamm's original (address, value) table at 800396DC supplies them; Pinky's values live in the
- * dead padding 800296E0 (skipped by `b 80029740`). The list and Gas-O's values (2026-10-29) live in
- * the vacated CharDanceBytes slot after the campaign route backup (8004F460..8004F4C8).
+ * dead padding 800296E0 (skipped by `b 80029740`). The list lives in the vacated CharDanceBytes slot
+ * after the campaign route backup (8004F460..8004F4C8); Gas-O's values (2026-10-29) moved from there
+ * to the new data area on 2026-11-02 (tools/native_tables.py RESERVED).
  */
 #include "added_stages.h"
 
@@ -28,6 +29,9 @@ const AddedStage added[ADDED_STAGES] __attribute__((section(".rodata.added"))) =
     {0x90, 0x16, 210, 25, GasoValues, 4, 0, GASO_CALL},           /* Gas-O: stage 16, native id 22, USA DANCEXA2 ch 1 */
     /* Heat (BAG1): stage 17, native id 23, USA song; row/track/call from tools/added_stages.py */
     {0x91, 0x17, HEAT1_ROW, HEAT1_TRACK, GasoValues, 4, 0, HEAT1_CALL},
+    /* Strike (BAG1): stage 18, native id 24, JP song (BUST2_03 ch 1); row/track/call from
+     * tools/added_stages.py (2026-11-02) */
+    {0x92, 0x18, STRIKE1_ROW, STRIKE1_TRACK, GasoValues, 4, 0, STRIKE1_CALL},
 };
 
 /* The found path's tail, in the dead padding after Pinky's values (8002971C..80029740, skipped by

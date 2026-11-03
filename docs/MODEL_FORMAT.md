@@ -35,8 +35,9 @@ s16 rot[3], pad      4096 = 360 degrees; R = Rz*Ry*Rx (X first)   Confirmed (0x8
 s32 scale[3], pad    4096 = 1.0; scales the CHILDREN's offsets only, never the node's own mesh  Confirmed (0x80012D34)
 s32 trans[3], pad    game units; Y up (root ~26401 = hip height, feet ~0); multiplied by the accumulated parent scale
 ```
-Node types (jump table `0x80010380`): 0 = no mesh (4 bytes), 1 = full mesh, 2 = reuse mesh of node[idx]
-(`u32 idx`), 3 = small mesh (`+8` count, data `+0xC`, count x 8), 4 = small mesh (`+0x10`,`+0x14`,`+0x16`
+Node types (jump table `0x80010380`): 0 = no mesh (4 bytes), 1 = full mesh, 2 = reuse the mesh of the node
+`idx` entries after this one (`u32 idx`, relative: `80022304` stores this node + idx*0xB0 at +0x8C; drawn by
+`8002A00C`, **not** by the stage path `80029DBC`, which only draws type 1), 3 = small mesh (`+8` count, data `+0xC`, count x 8), 4 = small mesh (`+0x10`,`+0x14`,`+0x16`
 counts, data `+0x4C`). Types 3/4 are drawn by `0x8002A2E4` (simple flat lists). **Confirmed** (layout), purpose **Unknown**.
 
 ## Type-1 mesh (fixup `0x80021E24`)

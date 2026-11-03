@@ -299,6 +299,10 @@ def expand():
     candidate = ROOT/'BAG2_build/candidate'
     covered = {tuple(c['locator'].get('path', [c['locator'].get('entry')]))
                for c in m['components'] if c['locator']['kind'] == 'overlay'}
+    # Native ids' code rows live outside Studio and are relinked by relayout (native_tables.CODE_ROWS);
+    # their row numbers may still name another character in the retail tables overlay_identity reads.
+    import native_tables
+    covered |= {(native_tables.row_of(key), child) for _, _, key, child in native_tables.CODE_ROWS}
     additions = []
     for path in code_paths(files['BUST2.BIN']):
         if tuple(path) in covered:

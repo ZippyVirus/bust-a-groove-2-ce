@@ -38,6 +38,7 @@ MASK=sum(1<<i for i in range(23))     # every select object but reserved 23 (21 
 HIDDEN=1<<6|1<<11                      # Pander, Robo-Z: never pool members (user request 2026-10-29)
 POOLABLE=MASK&~HIDDEN
 PORT=1<<24                             # the 1st Groove entry (Heat (BAG1), route value 23)
+STRIKE=1<<25                           # the 1st Groove entry of object 1 (Strike (BAG1), route value 24)
 PATHS=[[n for n in range(17) if p>>n&1] for p in (0x000FF,0x01C1F,0x01F07,0x1E307)]
 class Pool(unittest.TestCase):
  def setUp(self):
@@ -138,6 +139,26 @@ class Pool(unittest.TestCase):
   self.assertLessEqual({0,23},picks,'Repeat Rivals on: both may appear')
  def test_first_groove_entry_alone_routes_to_his_id(self):
   self.assertEqual(set(self.route(PORT,0)),{23})
+ # Strike (BAG1) (2026-11-02): pool bit 25 beside BAG2 Strike (object 1), route value 24, the same rules.
+ def test_second_first_groove_entry_is_independent_and_saved(self):
+  for pool in (2,STRIKE,2|STRIKE,PORT|STRIKE,MASK&~HIDDEN|PORT|STRIKE,MASK&~HIDDEN&~2|STRIKE):
+   self.store(pool)
+   self.assertEqual(self.call('pool_load'),pool)
+ def test_second_first_groove_is_bound_by_repeat_rivals(self):
+  row=0x801ef000
+  for previous,excluded in ((1,STRIKE),(24,2)):
+   self.write(row,bytes([previous])+bytes(16))
+   self.write(SAVE+0x47,b'')
+   self.assertEqual(self.call('pool_without_clones',1|STRIKE|2,row,1),(1|STRIKE|2)&~excluded)
+   self.write(SAVE+0x47,b'0')
+   self.assertEqual(self.call('pool_without_clones',1|STRIKE|2,row,1),1|STRIKE|2)
+ def test_second_first_groove_never_shares_a_path_with_its_bag2_self(self):
+  for row in self.route_rows(2|STRIKE,0):
+   for nodes in PATHS:
+    picks={row[n] for n in nodes if n not in (7,12,15,16)}
+    self.assertFalse(1 in picks and 24 in picks,row.hex())
+ def test_second_first_groove_entry_alone_routes_to_his_id(self):
+  self.assertEqual(set(self.route(STRIKE,0)),{24})
  def route_rows(self,pool,repeat):
   return self.lcg_routes(pool,repeat,60)
  def test_hidden_bosses_never_load_from_a_saved_pool(self):

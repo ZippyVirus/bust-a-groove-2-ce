@@ -7,10 +7,12 @@ apply -> install), compiled against the relinked addresses:
 
   8004F18C  AddedStage_Load (vacated CommandTableLong slot after NameLabelRecords, to 8004F24C)
   800296E0  Pinky's 14 host-table values (dead padding skipped by `b 80029740`)
-  8004F460  the added-stage list (ADDED_STAGES = 4 entries of 12 bytes, a count since 2026-11-02:
-            Hamm, Pinky, Gas-O, Heat (BAG1)), then Gas-O's 14 values at
-            8004F490 (vacated CharDanceBytes slot after the campaign route backup 8004F41C..8004F460,
-            to 8004F4C8; 2026-10-29: the old list room 8002971C..80029740 held only two stages)
+  8004F460  the added-stage list (ADDED_STAGES entries of 12 bytes, a count since 2026-11-02:
+            Hamm, Pinky, Gas-O, Heat (BAG1), Strike (BAG1)) in the vacated CharDanceBytes slot after
+            the campaign route backup 8004F41C..8004F460, to 8004F4C8 (8 entries; 2026-10-29: the old
+            list room 8002971C..80029740 held only two stages)
+  data area Gas-O's 14 values (native_tables.reserved('GasoValues'); at 8004F490 until 2026-11-02,
+            when the list needed their room)
   80052684  g_AddedStageTrack = 0 (vacated BaseCharacter slot; native_tables.STRINGS)
   80038EE4  the Dance View wrapper's `jal 800403E0` becomes `jal 8004F18C`
 
@@ -33,12 +35,20 @@ WORK = ROOT/'BAG2_build/generated/pinky/added_stages'
 LOAD, LOAD_END = 0x8004F18C, 0x8004F24C
 VALUES, VALUES_END = 0x800296E0, 0x8002971C
 FINISH, FINISH_END = 0x8002971C, 0x80029740     # AddedStage_Finish (the rest of the dead padding)
-LIST, LIST_END = 0x8004F460, 0x8004F490
-GASO_VALUES, GASO_VALUES_END = 0x8004F490, 0x8004F4C8
+LIST, LIST_END = 0x8004F460, 0x8004F4C8
+GASO_VALUES_SIZE = 56
 VACATED = ('CharDanceBytes', 0x8004F41C, 0x8004F53C)   # old slot of a moved table (native_tables)
 TRACK = 0x80052684
 WRAPPER_CALL = 0x80038EE4
 OLD_LOADER = 0x800403E0
+def gaso_values_address():
+    """Gas-O's values: a block of the new data area (tools/native_tables.py RESERVED)."""
+    import native_tables
+    return native_tables.reserved('GasoValues')
+
+
+GASO_VALUES = gaso_values_address()
+GASO_VALUES_END = GASO_VALUES + GASO_VALUES_SIZE
 STUDIO = dict(g_DebugActive=0x8008A308, g_PackedP2=0x8008A319, g_StageMarker=0x8002ED49,
               g_FridaHookPtr=0x80055F64, g_AddedStageTrack=TRACK, HammSlots=0x800396DC,
               PinkyValues=VALUES, GasoValues=GASO_VALUES, Archive_StartRead=0x8001F5E8,
@@ -60,18 +70,39 @@ ROUTE_EDITS = {
 # a filler Fever copy). His 14 host values equal Gas-O's except the per-frame call (slot 12), so his
 # entry shares GasoValues and carries that call (AddedStage.call; no room for another 56-byte copy).
 HEAT1_ROW, HEAT1_TRACK, CALL_SLOT, STAGE_BASE = 230, 24, 12, 0x801DB1B8
+# Strike (BAG1, native id 24, 2026-11-02): stage 18, XA track 17 (BUST2_03 channel 1, a filler Fever
+# copy); his row is native_tables.STRIKE1_ROWS['stage']. Same rule as Heat (BAG1): Gas-O's values with
+# his own per-frame call.
+STRIKE1_TRACK = 17
+
+
+def shared_call(stage, who):
+    """AddedStage.call for a stage that reuses Gas-O's values: its per-frame jal's low half, after
+    checking every other host value equals Gas-O's."""
+    import gaso_stage
+    mine, gaso = list(stage.build()[1].values()), list(gaso_stage.build()[1].values())
+    other = [i for i in range(len(mine)) if i != CALL_SLOT and mine[i] != gaso[i]]
+    if other:
+        raise ValueError(f'{who} host values differ from those of Gas-O outside the call slot: {other}')
+    return low_call(mine[CALL_SLOT], who)
 
 
 def heat1_call():
-    """AddedStage.call for Heat (BAG1): his per-frame jal as a word offset from the stage base,
-    after checking every other host value equals Gas-O's."""
-    import gaso_stage
     import heat1_stage
-    mine, gaso = list(heat1_stage.build()[1].values()), list(gaso_stage.build()[1].values())
-    other = [i for i in range(len(mine)) if i != CALL_SLOT and mine[i] != gaso[i]]
-    if other:
-        raise ValueError(f'Heat (BAG1) host values differ from those of Gas-O outside the call slot: {other}')
-    return low_call(mine[CALL_SLOT], 'Heat (BAG1)')
+    return shared_call(heat1_stage, 'Heat (BAG1)')
+
+
+def strike1_call():
+    import strike1_stage
+    return shared_call(strike1_stage, 'Strike (BAG1)')
+
+
+def strike1_row():
+    import native_tables
+    row = native_tables.STRIKE1_ROWS['stage']
+    if not 0 < row < 256:
+        raise ValueError('the added-stage list stores the stage row in a byte')
+    return row
 
 
 def low_call(jal, who):
@@ -93,7 +124,7 @@ def hamm_call():
     return low_call(value, 'Hamm')
 
 
-def entry_calls(heat1=None):
+def entry_calls(heat1=None, strike1=None):
     """Each entry's per-frame call, from its own host values (the loader stores it after them)."""
     import pinky_stage
     import gaso_stage
@@ -101,12 +132,13 @@ def entry_calls(heat1=None):
                PINKY=low_call(list(pinky_stage.build()[1].values())[CALL_SLOT], 'Pinky'),
                GASO=low_call(list(gaso_stage.build()[1].values())[CALL_SLOT], 'Gas-O'))
     out['HEAT1'] = heat1 if heat1 is not None else heat1_call()
+    out['STRIKE1'] = strike1 if strike1 is not None else strike1_call()
     return out
 
 
 def linked_symbols(exe):
     import relayout as R
-    fixed = {'GasoValues'}                  # inside the vacated table slot: not a relinked global
+    fixed = {'GasoValues'}                  # in the new data area (a final address): not a relinked global
     return {k: v if k in fixed else R.linked(v, exe) for k, v in STUDIO.items()}
 
 
@@ -116,7 +148,8 @@ def compile_loader(symbols, call=None):
     WORK.mkdir(parents=True, exist_ok=True)
     obj, elf = WORK/'added_stages.o', WORK/'added_stages.elf'
     calls = entry_calls(heat1=call)
-    defines = [f'-DHEAT1_ROW={HEAT1_ROW}', f'-DHEAT1_TRACK={HEAT1_TRACK}'] + \
+    defines = [f'-DHEAT1_ROW={HEAT1_ROW}', f'-DHEAT1_TRACK={HEAT1_TRACK}',
+               f'-DSTRIKE1_ROW={strike1_row()}', f'-DSTRIKE1_TRACK={STRIKE1_TRACK}'] + \
               [f'-D{k}_CALL=0x{v:04X}' for k, v in calls.items()]
     subprocess.run([str(tools['gcc']), *FLAGS, *defines, '-c', str(SRC/'added_stages.c'), '-o', str(obj)], check=True)
     script = WORK/'added_stages.ld'
@@ -160,7 +193,7 @@ def pinky_values():
 
 def gaso_values():
     import gaso_stage
-    return stage_values(gaso_stage, GASO_VALUES_END - GASO_VALUES)
+    return stage_values(gaso_stage, GASO_VALUES_SIZE)
 
 
 def install(exe):
@@ -171,11 +204,15 @@ def install(exe):
     vacated = next(t for t in N.TABLES if t.name == name)
     if vacated.home is not None or (vacated.old, vacated.old + vacated.size) != (lo, hi):
         raise ValueError(f'{name} slot is no longer a vacated table slot')
+    N.layout()
     for t in N.TABLES:
-        for a, b, what in ((LOAD, LOAD_END, 'loader'), (LIST, GASO_VALUES_END, 'list and Gas-O values')):
+        for a, b, what in ((LOAD, LOAD_END, 'loader'), (LIST, LIST_END, 'list'),
+                           (GASO_VALUES, GASO_VALUES_END, 'Gas-O values')):
             if t.new is not None and t.new < b and a < t.new + t.new_size:
                 raise ValueError(f'added-stage {what} overlaps {t.name}')
-    if any(a < GASO_VALUES_END and LIST < a + len(d) for a, d in N.STRINGS.items()):
+    if GASO_VALUES != N.reserved('GasoValues'):
+        raise ValueError('Gas-O values are not at their reserved data-area block')
+    if any(a < LIST_END and LIST < a + len(d) for a, d in N.STRINGS.items()):
         raise ValueError('a native_tables string overlaps the added-stage list')
     if any(exe[off(VALUES):off(0x80029740)]):
         raise ValueError('dead padding 800296E0..80029740 is not zero')

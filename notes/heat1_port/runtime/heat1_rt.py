@@ -13,7 +13,7 @@ from pathlib import Path
 HERE1 = Path(__file__).resolve().parent
 ROOT1 = HERE1.parents[2]
 os.environ['DUCKSTATION_MCP_URL'] = 'http://127.0.0.1:2351/mcp'
-os.environ['BAG2CE_CANDIDATE'] = str(ROOT1 / 'BAG2_build/tests/heat1')
+os.environ.setdefault('BAG2CE_CANDIDATE', str(ROOT1 / 'BAG2_build/tests/heat1'))
 sys.path.insert(0, str(ROOT1 / 'notes/css_variants_20261101/runtime'))
 from css import *            # noqa: F401,F403  (drv: boot, tap, read, raw, rt, call, choose, shot ...)
 import drv

@@ -940,6 +940,76 @@
    "comment": "Native Fever camera. On ported stages BAG1 handler 800190E0 overrides its pose (notes/heat1_port/FEVER.md).",
    "address": "800156E8",
    "component": "Main Executable"
+  },
+  {
+   "address": "8001F454",
+   "component": "Main Executable",
+   "name": "Archive_OpenToc",
+   "confidence": "Confirmed",
+   "evidence": "Called once from Game_Main 8001E8F4. Builds \"\\NAME;1\" (800102B4/800102B8, upper-cased), CdSearchFile 80040FCC, CdRead 2 sectors (4096 B, room for 511 entries) into a stack buffer until the read succeeds and IsDf2Magic holds, stores the CdlFILE at 8005E7D8, Memcpy_Fast 0xFB0 bytes (501 entries) to 8005E7F8 and points g_ArchiveToc there; returns the count. Globals follow the copy at 8005F7A8, so rows cannot be appended without moving them (decomp/main_executable/readable/archive_load.c)."
+  },
+  {
+   "address": "8001F8B4",
+   "component": "Main Executable",
+   "name": "IsDf2Magic",
+   "confidence": "Confirmed",
+   "evidence": "Returns word(a0) == 0x5F324644 (\"DF2_\"); used by Archive_OpenToc."
+  },
+  {
+   "address": "8004B55C",
+   "component": "Main Executable",
+   "name": "strcat",
+   "confidence": "Confirmed",
+   "evidence": "BIOS A(0x15) stub (li t2,0xA0; jr t2; li t1,0x15); Archive_OpenToc appends the file name and \";1\"."
+  },
+  {
+   "address": "80021E24",
+   "component": "Main Executable",
+   "name": "Mesh_Fixup",
+   "confidence": "Confirmed",
+   "evidence": "Called only by Model_LoadNode; turns a mesh's file offsets into pointers by type (docs/MODEL_FORMAT.md). readable/model_nodes.c."
+  },
+  {
+   "address": "80022290",
+   "component": "Main Executable",
+   "name": "Model_LoadNode",
+   "confidence": "Confirmed",
+   "evidence": "Recursive node load with jump table 80010380 for node types 0..4; type 2 stores node + idx*0xB0 at +0x8C (80022304..80022328). readable/model_nodes.c."
+  },
+  {
+   "address": "80029C6C",
+   "component": "Main Executable",
+   "name": "Model_DrawTree",
+   "confidence": "Confirmed",
+   "evidence": "Recursive walk of +0x94/+0x98, draws type 1 only (80029CB8). Dancers reach it through 80029D4C: runtime breakpoint with a0 = the actor node array (notes/strike1_port/runtime/draw_path.py)."
+  },
+  {
+   "address": "80029D4C",
+   "component": "Main Executable",
+   "name": "Model_DrawTreeEntry",
+   "confidence": "Confirmed",
+   "evidence": "Wrapper with the work area on the stack; a0 = actor node array at runtime (draw_path.py)."
+  },
+  {
+   "address": "80029DBC",
+   "component": "Main Executable",
+   "name": "Stage_DrawNode",
+   "confidence": "Confirmed",
+   "evidence": "Recursive walk with a per-node visibility byte; draws type 1 only (80029E34..80029E3C), so a type-2 node draws nothing. readable/model_nodes.c."
+  },
+  {
+   "address": "80029F04",
+   "component": "Main Executable",
+   "name": "Stage_DrawNodeList",
+   "confidence": "Confirmed",
+   "evidence": "Called by Exe_FrameUpdateB 8002F4A0; a0 = stage nodes at runtime (draw_path.py). Enters Stage_DrawNode."
+  },
+  {
+   "address": "8002A00C",
+   "component": "Main Executable",
+   "name": "Model_DrawTreeTyped",
+   "confidence": "Likely",
+   "evidence": "Recursive walk that accepts types 1 and 2 (8002A1D4..8002A1FC, type 2 derefs +0x8C); same test as BAG1 8002DDFC. Its callers were not traced."
   }
  ],
  "globals": [

@@ -5,7 +5,7 @@ Layout (USA SLUS_011.59; loader 0x80022170 / 0x80022290 / 0x80021E24):
   N x {s32 a, b, c, d}          a=parent(+0x90) b=next sibling(+0x94) c=first child(+0x98) d=next root(+0x9C); -1 = none
   then per node, in load order (node, then subtree of b, then subtree of c):
      u32 type                   0 none | 1 full mesh | 2 reuse mesh of node[idx] | 3,4 small meshes
-     type-specific data (type 0: nothing more; type 2: u32 idx)
+     type-specific data (type 0: nothing more; type 2: u32 idx, relative to this node: 80022304)
      40 bytes node transform    copied to node+0x00..0x27
 """
 import struct, sys

@@ -92,9 +92,36 @@ class PortedStageGuards(unittest.TestCase):
         self.assertEqual(self.exe[table + 26 - 0x80010000], 255, 'Pinky JP: measured -4.4 dB below native median')
         self.assertEqual(self.exe[table + 27 - 0x80010000], 255, 'Hamm JP: measured -8.4 dB below native median')
 
+    def test_ported_stage_models_have_no_mesh_reusing_nodes(self):
+        """BAG2 draws a stage through 80029F04 -> 80029DBC, which only draws type-1 nodes (80029E34), so a
+        type-2 node (reuses another node's mesh; BAG1 draws those on stages) would silently vanish. Strike
+        (BAG1)'s prison lost 30 of 44 nodes that way until bag1conv.expand_reused_meshes (2026-11-02)."""
+        import bag2model
+        import build_frida_model as f
+        import native_tables
+        check = (ce_paths.ROOT/'extracted/USA/SLUS_011.59').read_bytes()[0x800 + 0x80029E38 - 0x80010000:][:4]
+        self.assertEqual(check, bytes.fromhex('01000224'), '80029E38: addiu v0, zero, 1 (the type-1-only check)')
+        game = f.kids((ce_paths.CANDIDATE/'prelink/BUST2.BIN').read_bytes())
+        for name, row in (('Frida', 41), ('Hamm', 49), ('Pinky', native_tables.PINKY_ROWS['stage']),
+                          ('Gas-O', native_tables.GASO_ROWS['stage']), ('Heat (BAG1)', native_tables.HEAT1_ROWS['stage']),
+                          ('Strike (BAG1)', native_tables.STRIKE1_ROWS['stage'])):
+            parsed = None
+            for child in f.kids(game[row]):
+                if child[:4] in (b'DBI_', b'SEDT', bytes.fromhex('10000000')):
+                    continue
+                try:
+                    nodes, _, end = bag2model.parse_model(child)
+                except Exception:
+                    continue
+                if end == len(child):
+                    parsed = nodes
+                    break
+            self.assertIsNotNone(parsed, name)
+            self.assertEqual([i for i, n in enumerate(parsed) if n['type'] == 2], [], name)
+
     def test_campaign_map_has_pinky_record_and_relinked_blink(self):
         import campaign_icons as I
-        for rival, want in ((22, I.GASO_INDEX), (21, I.PINKY_INDEX), (20, 19), (19, 13), (3, 3), (15, 12), (23, 0), (24, 12)):
+        for rival, want in ((22, I.GASO_INDEX), (21, I.PINKY_INDEX), (20, 19), (19, 13), (3, 3), (15, 12), (23, 0), (24, 1), (25, 12)):
             c = self.machine()
             # harness: ra = 80100200; a0 = rival; a1 = visible; call; then store v0 at 80100400
             for i, w in enumerate([0x3C1F8010, 0x37FF0200, 0x24040000 | rival,

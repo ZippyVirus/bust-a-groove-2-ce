@@ -43,6 +43,10 @@ ROW_LIMIT = 0x800F8CF8             # end of the row's load budget (decompressed 
 PACKAGE_OFFSET = PACKAGE_ADDR - ROW_BASE
 HEAT_PORTRAIT = 0x800D0000        # supplied 152x227 art in the fixed 152x240 TIM slot
 HEAT1_PREVIEW = 0x800CD000         # select_variants.h: Heat (BAG1) stage preview TIM after the package
+STRIKE1_PREVIEW = 0x800DA000       # Strike (BAG1) stage preview TIM after the Heat portrait (2026-11-02)
+# Named stage previews stored in this row: registry name -> (address, registered port, builder module)
+NAMED_PREVIEWS = {'HEAT1_PREVIEW': (HEAT1_PREVIEW, 'Heat (BAG1)', 'build_heat1'),
+                  'STRIKE1_PREVIEW': (STRIKE1_PREVIEW, 'Strike (BAG1)', 'build_strike1')}
 MAGIC = 0x53560000
 OBJECTS = 24
 STAGE_IDS = 32                     # select_variants.c STAGE_IDS (stage_flags entries)
@@ -180,7 +184,8 @@ def resolve_stages(doc, facts):
                 raise ValueError(f'stage {sid}: bad counterpart')
             flags[sid] = FLAG_FIRST_GROOVE
         if 'preview' in entry:
-            previews[sid] = HEAT1_PREVIEW if entry['preview'] == 'HEAT1_PREVIEW' else int(entry['preview'], 16)
+            name = entry['preview']
+            previews[sid] = NAMED_PREVIEWS[name][0] if name in NAMED_PREVIEWS else int(name, 16)
     return (flags, previews), dropped
 
 
@@ -308,13 +313,14 @@ def attach(row):
     print(f"select variants: {report['registry']} ({'FIXTURE' if report['fixture'] else 'release'}), "
           f"{len(blob)} bytes at 0x{PACKAGE_ADDR:08X}; dropped {len(report['dropped'])} unavailable variants")
     row = row + bytes(PACKAGE_OFFSET - len(row)) + blob
-    heat1 = heat1_preview()
-    if heat1:
-        row += bytes(HEAT1_PREVIEW - ROW_BASE - len(row)) + heat1
-    art = heat_portrait()
-    if ROW_BASE + len(row) > HEAT_PORTRAIT:
-        raise ValueError('stage preview overlaps the supplied Heat portrait')
-    row += bytes(HEAT_PORTRAIT - ROW_BASE - len(row)) + art
+    parts = [(address, named_preview(name)) for name, (address, _, _) in NAMED_PREVIEWS.items()]
+    parts.append((HEAT_PORTRAIT, heat_portrait()))
+    for address, data in sorted(parts):
+        if not data:
+            continue
+        if ROW_BASE + len(row) > address:
+            raise ValueError(f'row 212 parts overlap before {address:08X}')
+        row += bytes(address - ROW_BASE - len(row)) + data
     if ROW_BASE + len(row) > ROW_LIMIT:
         raise ValueError('the select extras row exceeds its load budget')
     return row
@@ -334,13 +340,19 @@ def heat_portrait():
     return tim
 
 
+def named_preview(name):
+    """A port's stage preview TIM for NAMED_PREVIEWS[name], when the port is registered (else b'')."""
+    _, port, module = NAMED_PREVIEWS[name]
+    ports = json.loads((ROOT / 'tools/bag1_ports.json').read_text())['ports']
+    if not any(p['name'] == port for p in ports):
+        return b''
+    import importlib
+    return importlib.import_module(module).preview_tim()
+
+
 def heat1_preview():
     """Heat (BAG1)'s stage preview TIM for HEAT1_PREVIEW, when his port is registered (else b'')."""
-    ports = json.loads((ROOT / 'tools/bag1_ports.json').read_text())['ports']
-    if not any(p['name'] == 'Heat (BAG1)' for p in ports):
-        return b''
-    import build_heat1
-    return build_heat1.preview_tim()
+    return named_preview('HEAT1_PREVIEW')
 
 
 def main():

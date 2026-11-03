@@ -121,7 +121,7 @@ class FeverTheme(unittest.TestCase):
         for k, sector in enumerate(audio):
             pos = (F.CHANNEL + k * 8) * 2336
             self.assertEqual(built[pos+8:pos+2332], sector[8:2332], f'sector {k}')
-        for channel in {0, 1, 2, 3, 4, 5, 7}:
+        for channel in {0, 2, 3, 4, 5, 7}:     # channel 1 is Strike (BAG1)'s song (test_strike1_port)
             pos = channel * 2336
             self.assertEqual(built[pos:pos+2336], retail[pos:pos+2336])
 
@@ -248,7 +248,8 @@ class EndCameras(unittest.TestCase):
         slot = word(Plan().get('Main Executable', A.STUDIO['HammSlots'] + A.CALL_SLOT * 8 + 4, 4), 0)
         self.assertEqual(word(Plan().get('Main Executable', A.STUDIO['HammSlots'] + A.CALL_SLOT * 8, 4), 0), 0x80013E18)
         self.assertEqual(A.hamm_call(), slot & 0xFFFF, "Hamm's list entry must call the installed wrapper")
-        rows = {0: 49, 1: N.PINKY_ROWS['stage'], 2: N.GASO_ROWS['stage'], 3: N.HEAT1_ROWS['stage']}
+        rows = {0: 49, 1: N.PINKY_ROWS['stage'], 2: N.GASO_ROWS['stage'], 3: N.HEAT1_ROWS['stage'],
+                4: N.STRIKE1_ROWS['stage']}
         for i, row in rows.items():
             call = struct.unpack_from('<H', e, at(A.LIST) + i * 12 + 10)[0]
             target = 0x80000000 | (0x0C070000 | call) << 2 & 0x0FFFFFFF
@@ -258,7 +259,7 @@ class EndCameras(unittest.TestCase):
 
     def test_packages_stay_below_the_vs_stack(self):
         for name, row in (('Pinky', N.PINKY_ROWS['stage']), ('Gas-O', N.GASO_ROWS['stage']),
-                          ('Heat (BAG1)', N.HEAT1_ROWS['stage'])):
+                          ('Heat (BAG1)', N.HEAT1_ROWS['stage']), ('Strike (BAG1)', N.STRIKE1_ROWS['stage'])):
             with self.subTest(name):
                 self.assertLess(BASE + len(stage_body(row)), VS_STACK)
 

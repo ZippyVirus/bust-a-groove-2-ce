@@ -814,6 +814,50 @@ The first port of a character BAG2 already has. Per-port log: `notes/heat1_port/
   801EC09C, but everything past 801E8B58 is a dead camera copy (and his event handlers); runtime result:
   `notes/heat1_port/runtime/combined/hamm_vs_results.json`.
 
+### Second BAG1 version of a BAG2 character (Strike (BAG1), native id 24, 2026-11-02)
+
+Heat (BAG1)'s recipe again (per-port log `notes/strike1_port/PORTING_LOG.md`); every "one more" wall it
+listed was full. What grew, and the rules that came out of it:
+- **The relink shift is frozen.** The widescreen and Controller Remap residents are linked at the
+  current `relayout.SHIFT` (0x14A0) and refuse any other. Growing the data area, or the archive
+  directory copy, moves every global and breaks them. Find room inside the data area instead.
+- **Data area (ID_MAJOR_CAPACITY 25):** a side-major table keeps its CAPACITY (32) row stride, but no id
+  at or above ID_MAJOR_CAPACITY exists, so a data-area table no longer allocates the last row's tail
+  (`native_tables` TAIL_TRIM, ~190 bytes back). FeverClipCount moved to the VsNames slot's tail
+  (80052824), CharDrawParam to 80056B48. Other initialised data can take a block after the tables
+  (`native_tables.RESERVED` / `reserved(name)`; Gas-O's host values since 2026-11-02).
+- **No archive rows are left.** Strike took the last eight identical twins (`native_tables.STRIKE1_TWINS`). Those read
+  through unmoved tables (410, 468, 500) need Studio data edits, and three Studio components were retired
+  (`tools/strike1_studio.py`). A further port needs another source of rows.
+- **Archive directory (Confirmed, Archive_OpenToc 8001F454, readable C in
+  `decomp/main_executable/readable/archive_load.c`):** the game reads two sectors (room for 511 entries)
+  but copies only 0xFB0 bytes (501) to 8005E7F8, and globals follow at 8005F7A8. Rows still come from
+  byte-identical twins whose readers can all use the twin (audit: `notes/strike1_port/ROW_AUDIT.md`).
+- **Added-stage list:** grows in place to 8 entries (8004F460..8004F4C8, up to the widescreen block); the
+  row is a byte, so an added stage's row must be below 256 (`added_stages.strike1_row`).
+- **Character Pool:** the 1st Groove entry of family object k is pool bit 24+k and route 23+k (Heat 24/23,
+  Strike 25/24). Strike's bit is saved in expanded-save +91 bit 5, which stored Pander (hidden, never
+  pooled). A third 1st Groove family needs another save bit and object k < 8.
+- **Campaign map:** routes 23/24 use their BAG2 selves' records 0/1 (`campaign_icons.c`, 132-byte room
+  full).
+- **Stage ring:** 19 slots; each BAG1 version follows its BAG2 self (Strike (BAG1)'s 18 at slot 5). The
+  row-43 name table now ends exactly at the host-byte table (800A88CC); a 20th slot needs new room.
+- **Stage previews** in row 212 are named (`select_variants.NAMED_PREVIEWS`): Strike (BAG1)'s at
+  800DA000, after Heat's portrait.
+- **Regional assets:** BAG1 JP and USA Strike share clips byte for byte; the JP model, second model
+  TIM and overlay differ. Take a region's model, TIMs and overlay together, and its song with the same
+  region's chart (JP table 8004D980).
+- **Type-2 nodes vanish on stages (pitfall, 2026-11-02).** A model node of type 2 reuses another node's mesh. BAG1's
+  stage draw takes them; BAG2's (`Stage_DrawNode 80029DBC`) draws type 1 only, silently. Strike's prison lost 30 of 44
+  nodes and every static test passed. Use `bag1conv.expand_reused_meshes` for a stage model; the mandatory gate
+  now fails on any type-2 node in a ported stage. Evidence: `notes/strike1_port/STAGE.md` s10.
+- **Compare every new stage with a BAG1 run.** Boot the BAG1 disc on a task emulator and put the same shots side by
+  side (`notes/strike1_port/runtime/bag1_jp/`). The Japanese disc confirms with Circle; the USA one needs a second
+  Start after the unskippable intro. Without the comparison the missing prison looked like a plausible dark stage.
+- **A 4:3 screenshot with WIDESCREEN on looks too narrow.** The card copy used in these tests had the option on, so 3D
+  draws at 1.2 instead of 1.6 (world-screen row 0). Dancers then seem closer than BAG1's although both start at +-784;
+  read the anchors instead of judging from the picture.
+
 ## 8. Studio workflow for a new port
 
 1. Generators produce assets and the initial overlay; build the candidate.

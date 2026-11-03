@@ -61,7 +61,9 @@
 #define SFX_POOL_ADD     0x201
 #define SFX_POOL_REMOVE  0x200
 #define POOL_DIM         0x30    /* icon brightness outside the pool (0x80 = normal) */
-#define POOL_PORT_BIT    24      /* select_pool.c POOL_PORT: the 1st Groove variant's pool bit */
+#define POOL_PORT_BIT    24      /* select_pool.c POOL_PORT: the 1st Groove variant of family object k
+                                  * has pool bit 24 + k (Heat 24, Strike 25; 2026-11-02) */
+#define POOL_PORTS       (3u << POOL_PORT_BIT)
 /* ===== End of editable controls ======================================== */
 
 /* 1st Groove texture (tools/assets/select/first_groove.tim, Lettering Studio First Groove preset):
@@ -325,7 +327,7 @@ static void stage_label(void)
                      (u32 *)((u8 *)ORDERING_TABLE + 0x50));
 }
 
-/* The pool editor offers one entry per identity (Heat: his BAG2 self and his 1st Groove self), not
+/* The pool editor offers one entry per identity (Heat, Strike: the BAG2 self and the 1st Groove self), not
  * every costume: a variant counts only if the one before it has another identity. */
 static int pool_entry(const SelectFamily *f, int i)
 {
@@ -344,7 +346,7 @@ static int pool_entries(const SelectFamily *f, int upto)
 static u32 pool_bit(int side, int object)
 {
     const SelectVariant *v = current(side, object);
-    return 1u << (v && v->identity >= 0 ? POOL_PORT_BIT : object);
+    return 1u << (v && v->identity >= 0 ? POOL_PORT_BIT + object : object);
 }
 
 /* The pool editor, before the native update (moved here from select_pool.c, 2026-11-02, to share
@@ -357,7 +359,7 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
     int side = ACTIVE_SIDE, object, n;
     SelectCursor *c = &CURSORS[side];
     SelectIcon *icon = ICON_GROUP->icon;
-    u32 pool = load(), bit, allowed = s->unlocked_mask | 1u << POOL_PORT_BIT;
+    u32 pool = load(), bit, allowed = s->unlocked_mask | POOL_PORTS;
     u32 lit;
     u16 pressed;
 
@@ -386,7 +388,7 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
         const SelectFamily *f = &variant_families[n];
         int i;
         for (i = 0; i < f->count; i++)
-            if (pool_entry(f, i) && variant_table[f->first + i].identity >= 0 && (pool >> POOL_PORT_BIT & 1))
+            if (pool_entry(f, i) && variant_table[f->first + i].identity >= 0 && (pool >> (POOL_PORT_BIT + n) & 1))
                 lit |= 1u << n;
         icon[n].shade = lit >> n & 1 ? 0x80 : POOL_DIM;
     }

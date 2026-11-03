@@ -39,6 +39,60 @@ void Sfx_PlayInSlot(int slot, int id, int a, int b, int c);   /* 8002D050 */
 int VSync(int mode);
 
 /* ------------------------------------------------------------------------ */
+/* 8001F454  Archive_OpenToc                             Confirmed           */
+/* Decompiled 2026-11-02 (Strike (BAG1) port: why archive rows cannot be appended).
+ * Called once from Game_Main (8001E8F4) with the file name. Builds "\NAME;1"
+ * (upper-cased; strings 800102B4 "\\" and 800102B8 ";1"), finds it with
+ * CdSearchFile, reads the first two sectors (4096 bytes: room for 511 entries)
+ * into a stack buffer, retrying until the read succeeds and the tag is "DF2_",
+ * keeps the file's CdlFILE record (position at 8005E7D8 g_Bust2Loc, +6 words),
+ * then copies only 0xFB0 bytes (header + 501 entries) to 8005E7F8, which the
+ * globals at 8005F7A8 follow. g_ArchiveToc points at the stack buffer during the
+ * read and at the copy afterwards. Returns the entry count. A larger directory
+ * needs a larger copy, and the globals after it moved (tools/relayout.py moves
+ * the whole BSS by one shift only; notes/strike1_port/PORTING_LOG.md).          */
+typedef struct { CdlLOC pos; u32 size; char name[16]; } CdlFILE;  /* PsyQ, 24 bytes */
+extern CdlFILE g_Bust2File;                 /* 8005E7D8 (g_Bust2Loc is its .pos) */
+extern ArchiveToc g_ArchiveTocCopy;         /* 8005E7F8, 0xFB0 bytes */
+CdlFILE *CdSearchFile(CdlFILE *fp, const char *name);   /* 80040FCC (Likely: libcd body) */
+char *strcat(char *d, const char *s);       /* 8004B55C: BIOS A(0x15) */
+void Memcpy_Fast(void *d, const void *s, int n);        /* 8001F038 */
+
+static int IsDf2Magic(const ArchiveToc *t) /* 8001F8B4, Confirmed */
+{
+    return *(const u32 *)t->tag == 0x5F324644;          /* "DF2_" */
+}
+
+u32 Archive_OpenToc(const char *file)
+{
+    char path[80] = "\\";
+    u32 buffer[1024];                       /* the two sectors read */
+    CdlFILE fp;
+    u8 result[8];
+    char *c;
+    int left;
+
+    strcat(path, file);
+    g_ArchiveToc = (ArchiveToc *)buffer;
+    for (c = path; *c; c++)
+        if ((u8)(*c - 'a') < 26)
+            *c -= 0x20;
+    strcat(path, ";1");
+    do {
+        while ((u32)CdSearchFile(&fp, path) + 1 < 2)   /* NULL or -1: search again */
+            ;
+        CdControl(2, (const u8 *)&fp.pos, 0);
+        CdRead(2, (u32 *)g_ArchiveToc, 0x80);
+        while ((left = CdReadSync(1, result)) > 0)
+            ;
+    } while (left != 0 || !IsDf2Magic(g_ArchiveToc));
+    g_Bust2File = fp;
+    Memcpy_Fast(&g_ArchiveTocCopy, g_ArchiveToc, 0xFB0);
+    g_ArchiveToc = &g_ArchiveTocCopy;
+    return g_ArchiveTocCopy.count;
+}
+
+/* ------------------------------------------------------------------------ */
 /* 8001F5E8  Archive_StartRead                           Confirmed           */
 /* Seek to the entry's sector (its offset is 2048-aligned) and start a 2048-byte
  * sector read of the whole entry into dest. Returns the entry size in bytes.    */

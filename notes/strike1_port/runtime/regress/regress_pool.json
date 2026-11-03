@@ -1,0 +1,35 @@
+{
+ "case": "pool",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\strike1\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "pool editor: variant frame active, R1 then L1 back on entry 01",
+   "ok": true,
+   "state": {
+    "magic": 1398145024,
+    "family": [
+     0,
+     255
+    ],
+    "variant": [
+     0,
+     0
+    ],
+    "confirmed": [
+     0,
+     0
+    ],
+    "applied": 0
+   }
+  },
+  {
+   "name": "pool editor X still toggles (restored)",
+   "ok": true,
+   "before": "0x7f7bf",
+   "after": "0x7f7bf"
+  }
+ ],
+ "shots": [
+  "regress_pool_editor.png"
+ ]
+}

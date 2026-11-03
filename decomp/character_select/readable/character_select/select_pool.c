@@ -36,16 +36,19 @@
  * (CharacterSelect_LoadUnlocks) and a pool saved with them never yields them as rivals. */
 #define POOL_HIDDEN      (1u << OBJ_PANDER | 1u << OBJ_ROBO_Z)
 #define OBJ_FRIDA        18
-/* The 1st Groove variant of a family that also has its BAG2 self (Heat, user request 2026-11-02) is
- * a pool entry of its own: pool bit 24, saved in Robo-Z's unused raw bit 11 (bosses stay out of the
- * pool). L1/R1 pick the entry in the editor (select_variants.c pool_frame); costumes are not pooled.
- * With REPEAT RIVALS off it is the BAG2 self's counterpart, like a clone pair. Route value 23. */
+/* The 1st Groove variant of a family that also has its BAG2 self (Heat, user request 2026-11-02;
+ * Strike, 2026-11-02) is a pool entry of its own: pool bit 24 + k for family object k, route value
+ * 23 + k (Heat 24 / 23, Strike 25 / 24). Heat's is saved in Robo-Z's unused raw bit 11, Strike's in
+ * expanded-save +91 bit 5, which held Pander (bosses stay out of the pool). L1/R1 pick the entry in
+ * the editor (select_variants.c pool_frame); costumes are not pooled. With REPEAT RIVALS off it is
+ * the BAG2 self's counterpart, like a clone pair. */
 #define POOL_PORT        (1u << 24)
+#define POOL_PORTS       (3u << 24)
 #define ROUTE_PORT       23
-#define OBJ_PORT_BASE    0
 #define ROUTE_FRIDA      19     /* route marker for Frida (experiment helpers resolve it) */
 /* Expanded-save layout byte +91: low bits 3 = independent remaps plus the
- * extended pool. Bits 2/3/4 store objects 19/20/22; bit 5 stores Pander;
+ * extended pool. Bits 2/3/4 store objects 19/20/22; bit 5 stored Pander (hidden since 2026-10-29,
+ * so never pooled) and stores Strike's 1st Groove entry (pool bit 25) since 2026-11-02;
  * bit 6 stores Gas-O (object 21, 2026-10-29; it was a reserved, preserved bit).
  * Tweak bit 5 independently enables Repeat Rivals (both members of a pair).
  * Legacy raw bit 6 still stores Frida, and raw bit 11 now stores Robo-Z. */
@@ -102,7 +105,7 @@ __attribute__((noinline)) static u32 pool_load(void)
     u8 version = save[0x91];
     u32 pool = (raw & ~(1u << OBJ_PANDER)) | ((raw & (1u << OBJ_PANDER)) << 12);
     if ((version & 3) == 3)
-        pool |= (u32)(version & 0x20) << 1 | (u32)(version & 12) << 17
+        pool |= (u32)(version & 0x20) << 20 | (u32)(version & 12) << 17
               | (u32)(version & 16) << 18 | (u32)(version & 0x40) << 15;
     else pool &= ~(1u << 11); /* Previously reserved; do not invent a legacy choice. */
     pool ^= POOL_DEFAULT;
@@ -122,7 +125,7 @@ __attribute__((noinline)) static void pool_store(u32 pool)
         save[0x92] = save[0x3F];save[0x93] = save[0x40];
     }
     save[0x91] = (version & 0x80) | 3 | (u8)((pool >> 17) & 12) | (u8)((pool >> 18) & 16)
-              | (u8)((pool >> 1) & 0x20) | (u8)((pool >> 15) & 0x40);
+              | (u8)((pool >> 20) & 0x20) | (u8)((pool >> 15) & 0x40);
 }
 
 /* The native BaseCharacter table defines the six clone pairs (12..17).
@@ -133,8 +136,9 @@ __attribute__((noinline)) static u32 pool_without_clones(u32 pool,const u8 *row,
     int node,clone;
     if (TWEAK_BYTE & 0x20) return pool;
     for (node=0;node<17;node++) if (shared>>node&1) {
-        if(row[node]==OBJ_PORT_BASE) pool &= ~POOL_PORT;
-        if(row[node]==ROUTE_PORT) pool &= ~(1u<<OBJ_PORT_BASE);
+        /* 1st Groove entries: object/route k (0 Heat, 1 Strike) <-> pool bit 24+k / route 23+k */
+        if((unsigned)row[node]<2) pool &= ~(POOL_PORT<<row[node]);
+        if((unsigned)(row[node]-ROUTE_PORT)<2) pool &= ~(1u<<(row[node]-ROUTE_PORT));
         for (clone=12;clone<18;clone++) {
             int base=((const u8 *)0x80052684)[clone];
             if(row[node]==base) pool &= ~(1u<<clone);
@@ -150,8 +154,8 @@ __attribute__((noinline)) static u32 pool_pair_members(u32 pool)
     u32 pairs = 0;
     int clone, base;
     if (TWEAK_BYTE & 0x20) return 0;
-    if ((pool & POOL_PORT) && (pool >> OBJ_PORT_BASE & 1))
-        pairs |= POOL_PORT | 1u << OBJ_PORT_BASE;
+    pairs = (pool >> 24) & pool & 3;                 /* 1st Groove entry k and its BAG2 self k */
+    pairs |= pairs << 24;
     for (clone = 12; clone < 18; clone++) {
         base = ((const u8 *)0x80052684)[clone];
         if ((pool >> clone & 1) && (pool >> base & 1))
@@ -217,7 +221,7 @@ __attribute__((noinline)) static void rivals_refill(void)
 {
     u8 *row = &g_RouteTable[g_RouteIndex * 17];
     const u8 *pristine = ROUTE_PRISTINE + g_RouteIndex * 17;
-    u32 pool = pool_load() & (g_SelectScreen.unlocked_mask | POOL_PORT), filled = 0, shared, eligible, singles, slots, bit;
+    u32 pool = pool_load() & (g_SelectScreen.unlocked_mask | POOL_PORTS), filled = 0, shared, eligible, singles, slots, bit;
     int node, k, pick, tries, i;
 
     for (node = 0; node < 17; node++)
@@ -253,8 +257,8 @@ __attribute__((noinline)) static void rivals_refill(void)
              * that the relocated function's link has no room for. */
             if (pick == 22)
                 pick = 20;
-            else if (pick == 24)
-                pick = ROUTE_PORT;
+            else if (pick >= 24)
+                pick -= 24 - ROUTE_PORT;             /* 1st Groove Heat 23, Strike 24 */
             else if ((unsigned)(pick - OBJ_FRIDA) < 4)
                 pick += ROUTE_FRIDA - OBJ_FRIDA;
             for (k = 0; k < 17; k++)

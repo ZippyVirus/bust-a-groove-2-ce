@@ -334,8 +334,8 @@
      "costume": 1,
      "game": "bag2",
      "requires": [
-      "component:Capoeira - Costume 2 - P1",
-      "component:Capoeira - Costume 2 - P2"
+      "component:Capoeira - Costume 1 - P1",
+      "component:Capoeira - Costume 1 - P2"
      ]
     },
     {
@@ -703,6 +703,16 @@
    ],
    "preview": "HEAT1_PREVIEW",
    "counterpart": 0
+  },
+  {
+   "stage": 18,
+   "name": "Strike",
+   "game": "bag1",
+   "requires": [
+    "port:Strike (BAG1)"
+   ],
+   "preview": "STRIKE1_PREVIEW",
+   "counterpart": 1
   }
  ]
 }

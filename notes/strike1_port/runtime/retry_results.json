@@ -1,0 +1,49 @@
+{
+ "mode": "retry",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\strike1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2353/mcp",
+ "checks": [
+  {
+   "name": "stage slot 5",
+   "ok": true
+  },
+  {
+   "name": "match reached beat 20",
+   "ok": true
+  },
+  {
+   "name": "match running",
+   "ok": true,
+   "beats": [
+    21,
+    43
+   ]
+  },
+  {
+   "name": "after Retry the song restarts: beat 0 region",
+   "ok": true,
+   "beat": 0
+  },
+  {
+   "name": "match reached beat 8 after both Retries",
+   "ok": true
+  },
+  {
+   "name": "running after Retry",
+   "ok": true,
+   "beats": [
+    10,
+    32
+   ]
+  }
+ ],
+ "shots": [
+  "retry_r0_match.png",
+  "retry_r1_pause.png",
+  "retry_r2_after_retry_2s.png",
+  "retry_r3_after_retry_4s.png",
+  "retry_r4_retry_before_first_beat_2s.png",
+  "retry_r5_retry_before_first_beat_5s.png",
+  "retry_r6_after.png"
+ ]
+}
