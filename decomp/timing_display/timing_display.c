@@ -118,29 +118,39 @@ static __attribute__((noinline)) u8 *hint_save(void)
      * exactly as select_pool.c's established pool_block helper. */
     return (u8 *)g_SaveUnlockFlags-0x17;
 }
+/* Shared native SPRT packet construction. Callers supply packed GPU words;
+ * texture page and OT semantics are identical to the original score/stock. */
+static __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh)
+{
+    u32 *p=g_PrimNext;g_PrimNext=p+7;
+    p[0]=0x01000000;p[1]=0xE1000600|g_HudSprites[0].tpage;
+    p[2]=0x04000000;p[3]=0x64808080;p[4]=xy;p[5]=uvclut;p[6]=wh;
+    OT_LINK((u32*)g_OrderingTableTop,p+2);OT_LINK((u32*)g_OrderingTableTop,p);
+}
+#define XY(x,y) ((u16)(x)|((u32)(u16)(y)<<16))
+#define UVC(u,v,c) ((u8)(u)|((u32)(u8)(v)<<8)|((u32)(u16)(c)<<16))
+/* New CE sheet rectangles from tools/hud_hints.py. The seven-row letters are
+ * the exact retail name-label pixels, using the native blue name CLUT row 12. */
+static const u8 hint_words[8][3]={{0,224,23},{28,224,29},{60,224,24},{90,224,30},
+    {0,232,80},{84,232,71},{124,224,89},{156,232,75}};
 static __attribute__((noinline)) void action_label(int side,int action,int x,int y,int right)
 {
     u8 *save=hint_save(); unsigned at=side && save[0x91]>=2?0x92:0x3F;
     unsigned profile=ce_remap_profile(save[at]|((unsigned)save[at+1]<<8)),mode=g_PlayerCommandMode[side];
     static const u8 priorities[2][4]={{2,1,0,3},{3,0,1,2}};
-    const char *suffix=action==2?" Attack":" Dodge",*text;
-    char label[12]; int i,row=-1,n;
+    int i,row=-1,word,button;
     for(i=0;i<4;i++) {
         unsigned r=priorities[action-2][i],id=ce_remap_shown_id((profile>>(r*4))&15,r,mode);
         if(id==(unsigned)action || (mode>=2 && id==(unsigned)action+7)) {row=r;break;}
     }
-    if(row<0) {
-        if(mode<2)return;
-        text=action==2?"Circle Attack":"Cross Dodge";
-    } else {
-        label[0]=row<2?'L':'R';label[1]='1'+(row&1);
-        for(n=0;(label[2+n]=suffix[n]);n++);
-        text=label;
+    if(row<0 && mode<2)return;
+    button=row<0?action+2:row;word=action+4;
+    if(right)x-=hint_words[button][2]+5+hint_words[word][2];
+    for(i=0;i<2;i++) {
+        const u8 *d=hint_words[i?word:button];
+        hud_sprite(XY(x,y),UVC(g_HudSprites[0].u+d[0],g_HudSprites[0].v+d[1],
+            g_HudSprites[1].clut+12*0x40),XY(d[2],7));x+=d[2]+5;
     }
-    if(right)x-=Font_TextWidth(text,0);
-    /* Font 0 uses palette indices 1/2, unlike the larger Options font. Its
-     * native palette 0 supplies white/blue; modulation makes the face blue. */
-    Font_DrawText(0x20,0x50,0x80,x,y,0,0,0,text);
 }
 static __attribute__((noinline)) void action_hints(int side)
 {
@@ -161,7 +171,7 @@ static __attribute__((noinline)) void action_hints(int side)
      * beats back to the actual chart timestamp, then hide two beats before solo. */
     cutoff=g_BeatAheadIndex+g_SectionBeatsLeft-3;
     if((unsigned)(g_NextSectionType-1)<2 && cutoff>=0 && g_XaClock>=g_BeatTimes[cutoff])return;
-    action_label(side,2,side?464:48,166,side);
+    action_label(side,2,side?464:48,184,side);
 }
 
 /* Preserve the original 12-vblank sine-envelope button animation. */
@@ -487,7 +497,7 @@ void Hud_ScoreColorForScore(int score,Rgb4 *left,Rgb4 *right)
 
 void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
 {
-    ScorePanelFx *fx=&g_ScorePanelFx[side]; int a,left,dx=0,dy=0,v; u32 *mode; SPRT *p;
+    ScorePanelFx *fx=&g_ScorePanelFx[side]; int a,left,dx=0,dy=0,v;
     if(fx->effect==2) {
         left=96-fx->timer; a=(fx->timer&7)*0x200;
         dx=(((left>>3)*g_SinTable[a]*16)>>16)*(side*2-1);
@@ -502,13 +512,8 @@ void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
     }
     c->last_target=target; v=c->shown;
     do {
-        mode=(u32*)g_PrimNext; p=(SPRT*)(mode+2); g_PrimNext=mode+7;
-        p->tag=0x04000000; *(u32*)&p->r0=0x64808080;
-        p->x0=x+dx; p->y0=y+dy; p->w=16; p->h=5;
-        p->u0=g_HudSprites[0].u+((v%10+9)%10)*16; p->v0=g_HudSprites[0].v-0x70;
-        p->clut=g_HudSprites[4].clut;
-        mode[0]=0x01000000; mode[1]=0xE1000600|g_HudSprites[0].tpage;
-        OT_LINK((u32*)g_OrderingTableTop,p); OT_LINK((u32*)g_OrderingTableTop,mode);
+        hud_sprite(XY(x+dx,y+dy),UVC(g_HudSprites[0].u+((v%10+9)%10)*16,
+            g_HudSprites[0].v-0x70,g_HudSprites[4].clut),XY(16,5));
         x-=15; v/=10;
     } while(v>0);
 }
@@ -560,16 +565,11 @@ static __attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy)
 }
 void Hud_DrawAttackStockP1(void)
 {
-    s16 dx,dy;AttackStockAnim *a=&g_AttackStockAnim[0];u32 *mode;SPRT *s;
+    s16 dx,dy;AttackStockAnim *a=&g_AttackStockAnim[0];
     hud_shake(0,&dx,&dy);
     Hud_AnimateAttackStock(g_MatchSide[0].attack_stock,a);
-        mode=(u32*)g_PrimNext;s=(SPRT*)(mode+2);g_PrimNext=mode+7;
-        s->tag=0x04000000;*(u32*)&s->r0=0x64808080;
-        s->x0=24-dx;s->y0=205-dy;s->u0=g_HudSprites[0].u+a->u+2;
-        s->v0=g_HudSprites[0].v-84;s->w=23;s->h=14;
-        s->clut=g_HudSprites[6].clut+a->palette*0x40;
-        mode[0]=0x01000000;mode[1]=0xE1000600|g_HudSprites[0].tpage;
-        OT_LINK((u32*)g_OrderingTableTop,s);OT_LINK((u32*)g_OrderingTableTop,mode);
+    hud_sprite(XY(24-dx,205-dy),UVC(g_HudSprites[0].u+a->u+2,
+        g_HudSprites[0].v-84,g_HudSprites[6].clut+a->palette*0x40),XY(23,14));
 }
 void Hud_DrawAttackStockP2(void)
 {

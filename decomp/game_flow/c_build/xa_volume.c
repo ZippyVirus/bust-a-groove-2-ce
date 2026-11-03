@@ -10,40 +10,33 @@
  *
  * CE: for request 0 or Dance View's 16, an installed added stage (Hamm,
  * Pinky: g_AddedStageTrack != 0, the track the route hook will play) reads
- * its own track's byte. Frida's stage (own loader, track 29) is not in the
- * added-stage list and keeps stage 0's byte: her song is within the native
- * level range, and the slot has no room for a callback comparison. Ported songs are quieter than native ones (measurements:
+ * its own track's byte. Frida's installed pre-draw callback selects her own track29 byte as well. Ported songs are quieter than native ones (measurements:
  * notes/song_volume_20261026/HANDOFF.md and notes/pinky_port/PORTING_LOG.md),
  * and their bytes in 80048E70 are raised accordingly (Studio data edits).
  */
+/* New CE implementation. The o32 body tail-jumps to the native mixer,
+ * preserving its caller's ra. Bounded inline MIPS keeps the Frida selection
+ * and exact division in the original104-byte slot. The equivalent control
+ * flow is: if request0/16, use added track, else Frida29 when installed;
+ * applied=(master*trackByte)/127; store its low byte and pass that to mixer.
+ * R3000: two instructions separate mflo from the next HI/LO writer. Loads
+ * likewise have a full intervening instruction before their first use.
+ * Original retail C is decomp/main_executable/readable/xa_volume_native.c.
+ */
 #include "../readable/bag2_game_flow_types.h"
-#define R(type, addr) (*(volatile type *)(addr))
-
-/* Two lui bases, as retail addresses these (the slot has no room for a
- * lui/ori pair per global). Offsets: 80048E70 volume bytes, 80052684
- * g_AddedStageTrack (added_stages.c), 80052F44 installed stage draw callback;
- * 8008A332 master volume, 8008A35C applied volume. */
-#define BASE_8005(name) u8 *name = (u8 *)0x80050000; __asm__("" : "+r"(name))
-#define BASE_8009(name) u8 *name = (u8 *)0x80090000; __asm__("" : "+r"(name))
-
-void Xa_ApplyCdMixVolume(int volume);
-
 void Xa_ApplyTrackVolume(int request)
 {
-    BASE_8005(lo);
-    BASE_8009(hi);
-    u32 track = request & 0xFF, added, volume;
-
-    if ((track & ~0x10u) == 0) {
-        /* AddedStage_Load clears g_AddedStageTrack on every stage load and sets
-         * it only when it installs an added stage. */
-        added = lo[0x2684];
-        if (added)
-            track = added;
-    }
-    volume = (u32)hi[0x8A332 - 0x90000] * (lo - 0x7190)[track];
-    /* volume / 127 for volume <= 255 * 255, as retail's reciprocal multiply */
-    volume = (u32)(((unsigned long long)volume * 0x81020409u) >> 38);
-    hi[0x8A35C - 0x90000] = volume;
-    Xa_ApplyCdMixVolume(volume & 0xFF);
+ register u32 track __asm__("a0")=(u32)request;
+ __asm__ volatile(
+ ".set push\n.set noreorder\n"
+ "andi %0,%0,255\nandi $8,%0,239\nbnez $8,1f\nlui $2,0x8005\n"
+ "lbu $8,0x2684($2)\nlw $9,0x2f44($2)\nbnez $8,2f\nlui $10,0x801d\n"
+ "ori $10,$10,0xb214\nbne $9,$10,1f\naddiu $8,$0,29\n"
+ "2: addu %0,$8,$0\n"
+ "1: addu $2,$2,%0\nlbu %0,-0x7190($2)\nlui $3,0x8009\n"
+ "lbu $2,-0x5cce($3)\naddiu $8,$0,127\nmultu %0,$2\nmflo %0\n"
+ "nop\nnop\ndivu $0,%0,$8\nmflo %0\nsb %0,-0x5ca4($3)\n"
+ "j 0x800359a0\nandi %0,%0,255\n.set pop\n"
+ : "+r"(track) : : "v0","v1","t0","t1","t2","hi","lo","memory");
+ __builtin_unreachable();
 }

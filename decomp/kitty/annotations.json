@@ -1,25 +1,79 @@
 {
- "schema": 1,
- "about": "Original BAG2 Kitty-N analysis for gameplay fixes. Names remain provisional until the original routine and its callers are reconciled. No enabled replacement is declared here.",
- "types_header": "../game_flow/readable/bag2_game_flow_types.h",
- "types_category": "/BAG2CE_GameFlow",
- "globals": [],
- "externals": [],
- "sections": [
-  {
-   "component": "Kitty-N - Costume 1 - P1",
-   "program": "/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1",
-   "functions": [
+  "schema": 1,
+  "about": "Original BAG2 Kitty-N analysis for gameplay fixes. Names remain provisional until the original routine and its callers are reconciled. No enabled replacement is declared here.",
+  "types_header": "../game_flow/readable/bag2_game_flow_types.h",
+  "types_category": "/BAG2CE_GameFlow",
+  "globals": [],
+  "externals": [],
+  "sections": [
     {
-     "entry": "801CFAF0",
-     "name": "Kitty_AttackEvent",
-     "confidence": "Likely",
-     "evidence": "Main Executable per-character attack callback table at 80056674, index 7, contains 801CFAF0. Original mapped Kitty-N P1 bytes, current Studio export reviewed 2026-11-02. Function purpose and complete ABI still being checked."
+      "component": "Kitty-N - Costume 1 - P1",
+      "program": "/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1",
+      "functions": [
+        {
+          "entry": "801CFAF0",
+          "name": "Kitty_AttackEvent",
+          "confidence": "Confirmed",
+          "evidence": "Original 801CFAF0..801CFB17 forwards callback arguments (actor,event,duration) as Kitty_ClawStart(actor,duration); event is ignored. Executed through real R1 inputs on Pinky stage, phases 0,1,2,3,6 observed 2026-11-03. Readable C in readable/kitty_claw.c."
+        },
+        {
+          "entry": "801CDAD8",
+          "name": "Kitty_ClawStart",
+          "confidence": "Confirmed",
+          "evidence": "Original mapped instructions 801CDAD8..801CDDA7: initializes claw pose at 801D2974, owner record 801D29C4, duration-derived motion, active flag 801D29B8 and sound 170A; called by per-character attack callback 801CFAF0. Reviewed 2026-11-03 against original overlay_99_1 bytes; analysis only."
+        },
+        {
+          "entry": "801CDDA8",
+          "name": "Kitty_ClawRetarget",
+          "confidence": "Likely",
+          "evidence": "Original instructions 801CDDA8..801CE013 reseed target pose from opposing actor and duration. Called from claw phase-0 update at 801CE184; full semantics under investigation. Reviewed 2026-11-03 against original overlay_99_1 bytes; analysis only."
+        },
+        {
+          "entry": "801CE014",
+          "name": "Kitty_ClawTick",
+          "confidence": "Confirmed",
+          "evidence": "Original instructions 801CE014..801CE067: when active flag 801D29B8 is set, conditionally reconciles attack state at 801CE848, then advances claw state through 801CE068. Called by character frame handler 801CFDA4. Reviewed 2026-11-03 against original overlay_99_1 bytes; analysis only."
+        },
+        {
+          "entry": "801CE068",
+          "name": "Kitty_ClawAdvance",
+          "confidence": "Likely",
+          "evidence": "Original instructions 801CE068..801CE847 update nine phases indexed by 801D29B4, target coordinates and timers. Full native phase meanings under investigation. Reviewed 2026-11-03 against original overlay_99_1 bytes; analysis only."
+        },
+        {
+          "entry": "801CE848",
+          "name": "Kitty_ClawSyncAttack",
+          "confidence": "Likely",
+          "evidence": "Original instructions 801CE848..801CEA17 reconcile MatchSide attack state, attack duration and reset counters. Full behavior still being checked. Reviewed 2026-11-03 against original overlay_99_1 bytes; analysis only."
+        },
+        {
+          "entry": "801CEE68",
+          "name": "Kitty_ClawInitTargetEffects",
+          "confidence": "Likely",
+          "evidence": "Original caller 801CDD04 after attack initialization; initializes target-related effect state using dancer table 80060E30 and scene effect pointer. Exact draw ABI pending. Reviewed 2026-11-03 against original overlay_99_1 bytes; analysis only."
+        },
+        {
+          "entry": "801CD988",
+          "name": "Kitty_ClawInitOwner",
+          "confidence": "Confirmed",
+          "evidence": "Original 801CD988..801CDA03 copies owner, companion, opponent and opponent companion pointers from 80060E30 using attacker side +5. Readable C in readable/kitty_claw.c, reconciled with current bytes on 2026-11-03."
+        },
+        {
+          "entry": "801CFDA4",
+          "name": "Kitty_FrameEffects",
+          "confidence": "Likely",
+          "evidence": "Original per-character HandlerB table 80052D78 index7 contains this address. Calls event dispatcher then claw tick every frame. Reviewed 2026-11-03 against original overlay_99_1 bytes; analysis only."
+        },
+        {
+          "entry": "801CF3E4",
+          "name": "Kitty_DispatchEvent",
+          "confidence": "Likely",
+          "evidence": "Original Event table 800565DC index7 contains address; large switch on event argument. Full draw/update split pending. Reviewed 2026-11-03 against original overlay_99_1 bytes; analysis only."
+        }
+      ],
+      "flow_overrides": [],
+      "comments": [],
+      "labels": []
     }
-   ],
-   "flow_overrides": [],
-   "comments": [],
-   "labels": []
-  }
- ]
+  ]
 }

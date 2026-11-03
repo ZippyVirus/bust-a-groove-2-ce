@@ -54,6 +54,8 @@ def main():
     assert request('project_job').get('state') in (None,'idle','complete','failed','error','cancelled')
     edits=ROOT/'patches/ghidra/edits.json'
     previous=json.loads(edits.read_text())
+    backups=Path(__file__).parent/'studio_reads'
+    (backups/('before_import_'+hashlib.sha256(edits.read_bytes()).hexdigest()[:12]+'.json')).write_bytes(edits.read_bytes())
     print(script('BAG2CE_ExportEdits.java',[str(ROOT)])[-500:],flush=True)
     current=json.loads(edits.read_text())
     if current!=previous:
@@ -69,7 +71,7 @@ def main():
                 for change in changes:
                     address=int(change['address'],16)
                     allowed.setdefault(name,{}).update({address+i:b for i,b in enumerate(bytes.fromhex(change['new']))})
-        allowed.setdefault('Game Flow',{}).update({0x800913E8+i:b for i,b in enumerate(bytes.fromhex('b6000224'))})
+        allowed.setdefault('Game Flow',{}).update({0x800913E8+i:b for i,b in enumerate(bytes.fromhex('92000224'))})
         for component in manifest['components']:
             name=component['name'];base=int(component['base'],16)
             def image(document):
@@ -84,8 +86,8 @@ def main():
     import timing_display as timing,controller_remapping as remap
     tp=timing.make();rp=remap.make()
     old=tp.get('Game Flow',0x800913E8,4)
-    assert old in (bytes.fromhex('a6000224'),bytes.fromhex('b6000224')),old.hex()
-    tp.put('Game Flow',0x800913E8,bytes.fromhex('b6000224'),'Combo/freeze above nameplates',True)
+    assert old in (bytes.fromhex('a6000224'),bytes.fromhex('b6000224'),bytes.fromhex('92000224')),old.hex()
+    tp.put('Game Flow',0x800913E8,bytes.fromhex('92000224'),'Combo/freeze immediately below timing bar',True)
     for plan in (tp,rp):apply_plan(plan)
     timing.RECEIPT.write_bytes((timing.WORK/'imported.next.json').read_bytes())
     timing.record_annotations(json.loads(timing.RECEIPT.read_text()))
@@ -107,4 +109,6 @@ def main():
         analysis_programs=['Main Executable'])
     (Path(__file__).parent/'studio_import.json').write_text(json.dumps(report,indent=2)+'\n')
     print(report,flush=True)
+    if '--sync-c' in sys.argv:
+        print(script('BAG2CE_CompileC.java',[str(ROOT),'sync']),flush=True)
 if __name__=='__main__':main()

@@ -57,3 +57,11 @@ of score digits and popup text. Regression tests execute installed MIPS with
 real score/pause dimensions. Evidence and remaining integration work:
 `notes/widescreen_followup_20261102/HANDOFF.md`.
 
+2026-11-03 packet ownership fix: the converter may allocate only inside the
+finished frame's packet half, selected by `g_FrameParity ^ 1` after Game_Main
+flips parity. Accepting either half let Kitty's ending cross 80086BC8; the
+following frame overwrote those quads and left a self-linked GPU packet.
+`test_conversion_stays_in_finished_frame_buffer` reproduces the spill with
+the previous resident and verifies the other half remains untouched. Native
+buffer setup/handoff is decompiled in main_executable/readable/frame_display.c.
+

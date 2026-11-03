@@ -167,6 +167,12 @@ def main():
         receipt = {name: digest(out_dir / name) for name in FILES}
         if timing_source:
             receipt['timing_display'] = timing_source
+        if 'community' in args.experiment:
+            from song_loudness import ASSET as level_asset, RECIPE as level_recipe, verify as verify_song_level
+            verify_song_level()
+            receipt['song_loudness'] = {'asset_sha256': digest(level_asset), 'recipe_sha256': digest(level_recipe)}
+        if (out_dir / 'HUD_HINTS.json').exists():
+            receipt['hud_hints'] = digest(out_dir / 'HUD_HINTS.json')
         if (out_dir / 'CAMPAIGN_ICONS.json').exists():
             receipt['campaign_icons'] = digest(out_dir / 'CAMPAIGN_ICONS.json')
         if c_source and 'community' in args.experiment:

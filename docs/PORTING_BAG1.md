@@ -8,6 +8,33 @@ widescreen setting with emulator 16:9 and emulator Widescreen Rendering OFF.
 For global HUD changes verify both dancers' scores and RETRY/QUIT as well as
 ordinary campaign loading. Evidence: `notes/widescreen_followup_20261102/HANDOFF.md`.
 
+Widescreen packet ownership (2026-11-03): sprite-to-quad conversions must stay
+inside the finished frame's 0x4B80-byte packet buffer. Game_Main has already
+flipped g_FrameParity, so the draw hook owns parity^1. Accepting space in either
+half let Kitty's ending at timer 11300 spill into the next frame; its writes
+then made a GPU packet at 80086BC8 link to itself and DrawSync never finished.
+Keep the two-buffer boundary regression in test_widescreen.py. The fallback
+retains the native sprite when this frame has no room. Evidence and runtime
+status: notes/gameplay_fixes_20261103/PROGRESS.md.
+
+Shared action hints (2026-11-03): `tools/hud_hints.py` composes seven-row
+letters from BAG2's native HUD character names into verified empty rows of the
+existing shared HUD sheet. Keep native CLUTs and other texels byte-exact. Blue
+hints use name CLUT row12; do not substitute the thin resident text font.
+The `HUD_HINTS.json` receipt is hashed by the build wrapper, and the mandatory
+port gate compares the built sheet against the reviewed art. Combo/freeze
+centres at y146 directly below the timing bar; attack hints sit at y184 above
+names (y198), while Dodge right-aligns above each fourth box.
+
+Shared camera song-end wait (2026-11-03): hold when BeatAheadIndex exceeds
+ChartTotalBeats, after the explicit Fever/result checks. The native section
+clock advances four ticks early (8009A358..8009A39C), so both phase4-only and
+actual-beat guards are late: the director can cache home while phase is still3
+and the actual index equals the total. Hamm cold boot verifies the final pose
+holds through that boundary and phase4, then native result events take over.
+Do not change actor/audio waits. Mapped Frida/Hamm require guarded imports as
+well as regenerated stage builds. See the per-port task handoff and PROGRESS.
+
 This is the checklist distilled from the Frida (2026-10-16..20) and Hamm
 (2026-10-22..24) ports. It lists every piece a port touches, where it lives,
 how to verify it, and the mistakes that have already cost a rebuild. Per-port
@@ -415,9 +442,18 @@ check every row of the template package (Kelly's Fever row has four routines, He
   8.4 dB below the native USA-song median in RMS energy, Frida US about3.2 dB
   below and within the native range. Cold-boot Heat/Hamm/Frida all used gain170
   with master127 and identical SPU main/CD volumes; source coding/audio hashes
-  match exactly. Do not infer a volume-routing defect or apply a large uniform
-  boost without checking peaks. No volume correction was applied. Evidence:
-  `notes/song_volume_20261026/HANDOFF.md`.
+  matched exactly in that investigation. Current corrections (2026-11-03):
+  the bounded104-byte volume body routes Frida through her own track29 byte
+  (240), as well as added stages; Heat uses185. Keep Strike's existing251,
+  Gas-O165, Pinky255 and Hamm255. Original byte arithmetic and remapped-stage
+  routing are tested exhaustively. Hamm additionally uses a reviewed Japanese
+  source level asset, +3.39dB decoded RMS with linked-channel limiting. Its
+ 2185 sectors, sample count, coding, headers and padding remain native;
+  only sound groups and EDC change. The normal build uses pinned asset/recipe
+  hashes and needs no encoder. Keep the loudness and timing gates; do not
+  remove the Japanese-source, chart or duration checks. Runtime status and
+  asset provenance: notes/gameplay_fixes_20261103/PROGRESS.md and
+  tools/audio_assets/hamm_level.json.
 
 ## 6. Stages
 

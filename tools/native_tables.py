@@ -281,7 +281,7 @@ EXCLUDE = {
     ('Main Executable', 0x8002EF2C): 'secret->stage table 80052E14 indexed by id 12..17 (base - 12)',
     ('Main Executable', 0x8002EF48): 'secret->stage table 80052E14 indexed by id 12..17 (base - 12)',
     ('Main Executable', 0x80038EB0): 'song route reads g_AddedStageTrack 80052684 (tools/added_stages.py)',
-    ('Main Executable', 0x80035BF4): 'Xa_ApplyTrackVolume reads g_AddedStageTrack 80052684 (game_flow/c_build/xa_volume.c)',
+    ('Main Executable', 0x80035BF0): 'Bounded Xa_ApplyTrackVolume lbu t0,2684(v0) reads g_AddedStageTrack 80052684 (game_flow/c_build/xa_volume.c)',
 }
 
 def _sll(rd, rt, sa):

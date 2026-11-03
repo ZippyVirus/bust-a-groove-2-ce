@@ -1,0 +1,34 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.294s
+
+OK
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.014s
+
+OK
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\Bust a Groove 2 CE\BAG2_build\tests\gameplay-fixes-20261103\hud_names\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+  added action hints in native HUD name lettering
+relinked: 18621 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5104 bytes of character tables); directory cache 8 slots
+built C:\Bust a Groove 2 CE\BAG2_build\tests\gameplay-fixes-20261103\hud_names\BAG2CE_USA.bin
+manifest: C:\Bust a Groove 2 CE\BAG2_build\tests\gameplay-fixes-20261103\hud_names\MANIFEST.txt
+..............................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 302 tests in 82.982s
+
+OK
+relinked: 18621 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5104 bytes of character tables); directory cache 8 slots
+BAG1 compatibility checks passed: Frida, Hamm, Gas-O, Heat (BAG1), Strike (BAG1)
+Test build: OneDrive ROM copy skipped. Output: C:\Bust a Groove 2 CE\BAG2_build\tests\gameplay-fixes-20261103\hud_names

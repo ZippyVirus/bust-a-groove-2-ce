@@ -528,7 +528,7 @@
    "component": "Main Executable",
    "name": "Exe_FrameUpdateA",
    "confidence": "Unknown",
-   "evidence": "Per-frame exe update that also runs while paused (2100 bytes)."
+   "evidence": "Per-frame exe update that also runs while paused (2100 bytes). 2026-11-03: final block 80013D64..80013E4F reconciled in readable/camera_frame_excerpt.c. Native camera modes run before final camera build call at80013E18, replaced by the BAG1 wrapper for ports. Hamm cold-boot phase3->4 overwrote eye(-2359,424,-3457) with native home(0,752,4000); the CE wrapper now reapplies its cached pose during phase4 before result flags."
   },
   {
    "address": "8002F1EC",
@@ -1017,6 +1017,13 @@
    "name": "PadJudge_CountCommandSteps",
    "confidence": "Confirmed",
    "evidence": "Current Studio instructions 80011758..800118F0, 2026-11-02. Scans chronological 148-entry pad history against a reversed command list; ENTRY mask per side, tolerance count, final-button gate at judge-time argument. Called by PadJudge_ReadBar. Readable reconstruction readable/pad_input.c."
+  },
+  {
+   "address": "8002A938",
+   "component": "Main Executable",
+   "name": "Anim_PeekEndFlags",
+   "confidence": "Confirmed",
+   "evidence": "Original 8002A938..8002A9CB reconciled byte-for-byte with current prelink, 2026-11-03. Predicts next update frame using controller fraction/rate and g_FrameStep, returns bit0 end-of-clip and bit1 loop byte. Readable animation_status.c. Actor_GetAnimStatus gates it until ctrl+44 wait<1; match result exit waits on both bit0 values."
   }
  ],
  "globals": [

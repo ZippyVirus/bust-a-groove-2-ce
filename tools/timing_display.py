@@ -167,12 +167,12 @@ def record_annotations(receipt):
     for n,a in symbols.items():
         if (n.startswith(('Hud_','PolyGT4_')) or n.startswith('CE_Timing') and n not in ('CE_TimingState','CE_TimingMode')
             or n in ('rect','gradient','marker','partial','tick','feedback_enabled','TimingGauge_Draw','command_frame','score_panel',
-                     'hint_save','action_label','action_hints','hud_shake','hud_panel')):
+                     'hint_save','action_label','action_hints','hud_shake','hud_panel','hud_sprite')):
             name='CE_C_'+n if n.startswith(('Hud_','PolyGT4_')) or n=='TimingGauge_Draw' else n if n.startswith('CE_') else 'CE_Timing_'+n.capitalize()
             functions.append(dict(entry=f'{a:08X}',name=name,confidence='Confirmed',
                 comment='Compiled implementation in timing_display.c; native clock and judgement are authoritative.',
                 evidence='Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests.'))
-    for n in ('CE_TimingState','CE_ActionHints','CE_TimingMode','CE_PracticeTimingMode','flash_colors','rainbow_hues','button_masks','command_icons','score_thresholds','guidance_scale'):
+    for n in ('CE_TimingState','CE_ActionHints','CE_TimingMode','CE_PracticeTimingMode','flash_colors','rainbow_hues','button_masks','command_icons','hint_words','score_thresholds','guidance_scale'):
         labels.append(dict(at=f'{symbols[n]:08X}',name=n,confidence='Confirmed',
             comment='Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL.'))
     annotation=dict(schema=1,about='Computed compiler symbols for the guarded timing HUD import.',

@@ -3,6 +3,6 @@
     "name": "Kitty_AttackEvent",
     "address": "801cfaf0"
   },
-  "code": "\r\n/* Kitty_AttackEvent [Likely] @801CFAF0\r\n   \r\n   Evidence: Main Executable per-character attack callback table at 80056674, index 7, contains\r\n   801CFAF0. Original mapped Kitty-N P1 bytes, current Studio export reviewed 2026-11-02. Function\r\n   purpose and complete ABI still being checked. */\r\n\r\nvoid Kitty_AttackEvent(undefined4 param_1,undefined4 param_2,undefined4 param_3)\r\n\r\n{\r\n  FUN_801cdad8(param_1,param_3,param_2);\r\n  return;\r\n}\r\n\r\n",
+  "code": "\r\n/* Kitty_AttackEvent [Likely] @801CFAF0\r\n   \r\n   Evidence: Main Executable per-character attack callback table at 80056674, index 7, contains\r\n   801CFAF0. Original mapped Kitty-N P1 bytes, current Studio export reviewed 2026-11-02. Function\r\n   purpose and complete ABI still being checked. */\r\n\r\nvoid Kitty_AttackEvent(undefined4 param_1,undefined4 param_2,undefined4 param_3)\r\n\r\n{\r\n  Kitty_ClawStart(param_1,param_3,param_2);\r\n  return;\r\n}\r\n\r\n",
   "truncated": false
 }

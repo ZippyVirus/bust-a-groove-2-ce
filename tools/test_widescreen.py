@@ -18,6 +18,7 @@ spec.loader.exec_module(cpu)
 
 SAVE_FLAGS, CAMERA_MARK, PRIM_NEXT, OT_TOP = 0x8005495D, 0x8005F982, 0x80052E10, 0x80070314
 PACKETS, HALF = 0x80082048, 0x4B80
+FRAME_PARITY = 0x8005FC68            # Frame_Begin's buffer index, flipped at hand-off
 PUT_DISP_ENV = 0x800487B8
 TOP = 0x80100000                      # fixture top table (4 entries) and packets after it
 END = 0x00FFFFFF
@@ -41,6 +42,7 @@ class Machine:
         self.c.put(PUT_DISP_ENV, 0x03E00008)              # jr ra; nop stands in for libgpu
         self.c.put(PUT_DISP_ENV + 4, 0)
         self.at = TOP + 0x10
+        self.c.put(FRAME_PARITY, 1)   # finished draw buffer 0
         self.calls = []
 
     def packet(self, words):
@@ -160,6 +162,7 @@ class HudSqueeze(unittest.TestCase):
 
     def test_second_half_and_terminator_untouched(self):
         m = Machine()
+        m.c.put(FRAME_PARITY, 0)
         spr = m.packet([0x64808080, xy(256, 10), 0x1234, (8 << 16) | 40])
         lib = 0x8005E140                                   # libgpu's own packet, below the image end
         m.c.put(lib, (2 << 24) | END)
@@ -169,6 +172,24 @@ class HudSqueeze(unittest.TestCase):
         m.squeeze(PACKETS + HALF + 8)
         self.assertEqual(m.c.get(PRIM_NEXT), PACKETS + HALF + 48)
         self.assertEqual(m.words(lib, 3), [(2 << 24) | END, 0x2C000000, 0])
+
+    def test_conversion_stays_in_finished_frame_buffer(self):
+        # Kitty's ending at timer11300 filled the first half exactly. The
+        # next conversion used half1, which Frame_Begin overwrote next frame,
+        # leaving a self-linked GPU packet at 80086BC8 and DrawSync spinning.
+        for shown in (0,1):
+            m=Machine();m.c.put(FRAME_PARITY,shown)
+            first=m.packet([0x64808080,xy(100,10),0x1234,(8<<16)|40])
+            second=m.packet([0x64808080,xy(150,10),0x1234,(8<<16)|40])
+            m.chain([first,second])
+            boundary=PACKETS+(2-shown)*HALF
+            sentinel=[0xA5A5A5A5]*10
+            for i,w in enumerate(sentinel):m.c.put(boundary+i*4,w)
+            m.squeeze(boundary-40)
+            self.assertEqual(m.c.get(PRIM_NEXT),boundary,shown)
+            self.assertEqual(m.words(boundary,10),sentinel,shown)
+            self.assertEqual(m.c.get(second)>>24,4,'second sprite must retain its packet')
+            self.assertEqual(m.c.get(boundary-40)&0xFFFFFF,second&0xFFFFFF)
 
 
 class DisplayStep(unittest.TestCase):

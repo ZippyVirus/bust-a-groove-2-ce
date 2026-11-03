@@ -6,12 +6,12 @@ import hashlib,json,os,struct,sys,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 os.environ['DUCKSTATION_MCP_URL']='http://127.0.0.1:2346/mcp'
-os.environ['BAG2CE_CANDIDATE']='C:/Bust a Groove 2 CE/BAG2_build/tests/gameplay-fixes-20261103/hud'
+os.environ.setdefault('BAG2CE_CANDIDATE','C:/Bust a Groove 2 CE/BAG2_build/tests/gameplay-fixes-20261103/hud_blue')
 sys.path.insert(0,str(ROOT/'notes/css_variants_20261101/runtime'))
 from css import *
 import drv
 MODE=sys.argv[1] if len(sys.argv)>1 else 'debug'
-OUT=Path(__file__).resolve().parent/('runtime_hud_'+MODE);OUT.mkdir(exist_ok=True)
+OUT=Path(__file__).resolve().parent/('runtime_'+drv.CUE.parent.name+'_'+MODE);OUT.mkdir(exist_ok=True)
 CARD=Path('C:/Bust a Groove 2 CE/BAG2_build/memorycards/BAG2CE.mcd')
 REPORT={'mode':MODE,'endpoint':drv.URL,'cue':str(drv.CUE),'checks':[]}
 def check(name,ok,**data):
@@ -48,7 +48,7 @@ receipt=json.loads((drv.CUE.parent/'BUILD.json').read_text())
 REPORT['disc_sha256']=receipt['BAG2CE_USA.bin']
 boot(speed=2)
 if MODE=='debug':
-    debug_stage(16,obj=7,p1_cpu=90,p2_cpu=90)
+    debug_stage(16,obj=7,p1_cpu=int(os.environ.get('HUD_P1_CPU','90')),p2_cpu=int(os.environ.get('HUD_P2_CPU','90')))
 else:
     one_player();choose(7);tap('Cross',.8);tap('Cross',1.5)
     wait(STATE,15,60)
@@ -57,7 +57,7 @@ check('exact isolated image mounted',Path(call('get_disc_info')['media_path'])==
 check('persistent completed card valid',call('get_memory_card_info',slot=0)['valid'])
 check('ordinary match running',state() in (15,19,23),state=state())
 snap('opening')
-seen=set();rows=[];end=time.monotonic()+(110 if MODE=='debug' else 12)
+seen=set();rows=[];end=time.monotonic()+float(os.environ.get('HUD_SECONDS','110' if MODE=='debug' else '12'))
 while time.monotonic()<end and state() in (15,19,23):
     sides=[]
     for side in (0,1):

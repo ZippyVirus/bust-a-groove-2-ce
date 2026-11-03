@@ -78,7 +78,7 @@ class PortedStageGuards(unittest.TestCase):
 
     def test_added_stage_song_reads_its_own_volume_byte(self):
         table = 0x80048E70
-        for request, added, track in ((0, 26, 26), (0, 27, 27), (16, 26, 26), (0, 0, 0), (5, 26, 5), (0x1C, 26, 0x1C)):
+        for request, added, track in ((0, 29, 29), (16, 29, 29), (0, 26, 26), (0, 27, 27), (16, 26, 26), (0, 0, 0), (5, 26, 5), (0x1C, 26, 0x1C)):
             c = self.machine()
             stub(c, 0x800359A0)                                 # Xa_ApplyCdMixVolume
             c.put(0x8008A332, 127, 1)
@@ -89,6 +89,12 @@ class PortedStageGuards(unittest.TestCase):
             c.put(0x80100104, 0x24040000 | request)
             c.run(0x80100100)
             self.assertEqual(c.get(0x8008A35C, 1), self.exe[table + track - 0x80010000], (request, added))
+        for request in (0,16):
+            c=self.machine();stub(c,0x800359A0)
+            c.put(0x8008A332,127,1);c.put(0x80052684,0,1);c.put(0x80052F44,0x801DB214)
+            c.put(0x80100100,0x08000000|(0x80035BE0>>2)&0x3FFFFFF)
+            c.put(0x80100104,0x24040000|request);c.run(0x80100100)
+            self.assertEqual(c.get(0x8008A35C,1),240,'Frida reads its own raised byte')
         self.assertEqual(self.exe[table + 26 - 0x80010000], 255, 'Pinky JP: measured -4.4 dB below native median')
         self.assertEqual(self.exe[table + 27 - 0x80010000], 255, 'Hamm JP: measured -8.4 dB below native median')
 
@@ -208,6 +214,26 @@ class PortedStageGuards(unittest.TestCase):
             eye = [cpu.signed(c.get(0x8005E538 + 4 * i)) for i in range(3)]
             target = [cpu.signed(c.get(0x8005E4A8 + 4 * i)) for i in range(3)]
             self.assertEqual((eye, target), ([0, 752, 4000], [0, 752, 0]), row)
+
+    def test_song_end_wait_keeps_last_bag1_pose_before_result_event(self):
+        # Runtime resets on the final beat advance while phase is still 3,
+        # one frame BEFORE phase4. Test both boundaries, not only phase4.
+        for row, entry, extras in ((41, 0x801DF000, 0x801DE8DC), *self.stages()):
+            for phase,beat in ((3,192),(3,193),(4,193)):
+                eye=(-2359,424,-3457);target=(-1110,1087,157)
+                def setup(c):
+                    c.put(FLOW_STEP,phase);c.put(XA_CLOCK,6790)
+                    c.put(0x8005F7C0,beat,2);c.put(0x8005FCA2,192,2)
+                    c.put(0x8005E6A4,1,2);c.put(0x8005FBDA,193,2)
+                    c.put(0x8005FBB0,1,1)
+                    c.put(MATCH_TIMER,100);c.put(extras+0xF8,100)
+                    for i in range(3):
+                        c.put(extras-0x7D0+4*i,eye[i])
+                        c.put(extras-0x850+4*i,target[i])
+                        c.put(0x8005E538+4*i,(0,752,4000)[i])
+                c=self.camera_run(row,entry,extras,setup)
+                self.assertEqual(tuple(cpu.signed(c.get(0x8005E538+4*i)) for i in range(3)),eye,(row,phase,beat))
+                self.assertEqual(tuple(cpu.signed(c.get(0x8005E4A8+4*i)) for i in range(3)),target,(row,phase,beat))
 
     def test_restarted_match_replays_the_intro(self):
         # Pause RETRY, CONTINUE and Practice RETRY restart the match without reloading the stage;

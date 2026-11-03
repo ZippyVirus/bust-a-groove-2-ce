@@ -15,9 +15,15 @@ def request(endpoint,post=False,**params):
 
 assert request('project_job').get('state') in (None,'idle','complete','failed','error','cancelled')
 groups={
+ 'anim_status':('/CE Workspace/Main Executable',['8002A938']),
  'main':('/CE Workspace/Main Executable',['80011758','80011C3C','800229FC','80011F00','800118F4','80011A04']),
  'frame':('/CE Workspace/Main Executable',['8001361C','8002F1EC']),
- 'kitty':('/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1',['801CFAF0']),
+ 'scene':('/CE Workspace/Main Executable',['80033324','80034FC8']),
+ 'actor_clip':('/CE Workspace/Main Executable',['80027A80','80027B10']),
+ 'ending':('/CE Workspace/Stage Play',['80092450','800927F8','80091E24','80091F50','80093510']),
+ 'ending_wait':('/CE Workspace/Stage Play',['80091980','800925F0','80095258','80094FC0']),
+ 'kitty':('/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1',['801CFAF0','801CDAD8','801CDDA8','801CEE68','801CD988']),
+ 'kitty_frame':('/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1',['801CFDA4','801CF3E4','801CE014','801CE068','801CE848']),
  'flow':('/CE Workspace/Game Flow',['80099280','8009A058','80093CA0']),
 }
 for key in sys.argv[1:] or ['main','flow']:

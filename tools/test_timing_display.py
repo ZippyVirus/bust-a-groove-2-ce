@@ -89,18 +89,6 @@ class TimingTests(unittest.TestCase):
 
     def hint_machine(self,side=0,profile=0,profile2=0,version=3):
         m=Machine(True);calls=[]
-        for address in (T.BINDINGS['Font_DrawText'],T.BINDINGS['Font_TextWidth']):
-            m.write(address,bytes.fromhex('0800e00300000000'))
-        def cstr(address):
-            return m.read(address,80).split(b'\0',1)[0].decode('ascii')
-        def spy(uc,address,size,user):
-            sp=uc.reg_read(UC_MIPS_REG_SP)
-            if address==T.BINDINGS['Font_TextWidth']:
-                uc.reg_write(UC_MIPS_REG_V0,len(cstr(uc.reg_read(UC_MIPS_REG_A0)))*9)
-            if address==T.BINDINGS['Font_DrawText']:
-                calls.append(dict(text=cstr(m.get(sp+32,'I')),rgb=[uc.reg_read(UC_MIPS_REG_A0+i) for i in range(3)],x=uc.reg_read(UC_MIPS_REG_A0+3),
-                    y=m.get(sp+16),palette=m.get(sp+20),font=m.get(sp+28)))
-        m.u.hook_add(UC_HOOK_CODE,spy)
         m.put(0x8004F650+0x3F,profile,'H');m.put(0x8004F650+0x92,profile2,'H')
         m.put(0x8004F650+0x91,version,'B');m.put(0x8005FC06,1,'B')
         m.put(0x8005E7BC,3);m.put(0x8005FB4A,3,'B');m.put(0x8005F7C0,12,'h')
@@ -108,7 +96,23 @@ class TimingTests(unittest.TestCase):
         return m,calls
 
     def hints(self,m,side,calls):
-        calls.clear();m.call(self.symbols['action_hints'],side);return [c['text'] for c in calls]
+        import hud_hints as H
+        calls.clear();m.put(0x80052E10,0x801E0000)
+        m.call(self.symbols['action_hints'],side)
+        packets=m.packets()
+        for at in range(0,len(packets),56):
+            pair=[]
+            for offset in (at,at+28):
+                p=packets[offset:offset+28]
+                u,v=p[20]-16,(p[21]-96)&255;w,h=struct.unpack_from('<hh',p,24)
+                index=H.RECTS.index((u,v,w));pair.append(H.LABELS[index])
+                self.assertEqual(h,7)
+                self.assertEqual(struct.unpack_from('<H',p,22)[0],0x74+12*0x40)
+            x,y=struct.unpack_from('<hh',packets,at+16)
+            calls.append(dict(text=pair[0].title()+' '+pair[1].title(),x=x,y=y,
+                width=H.RECTS[H.LABELS.index(pair[0])][2]+5+H.RECTS[H.LABELS.index(pair[1])][2],
+                palette=12,rgb=list(packets[at+12:at+15]),font='name'))
+        return [c['text'] for c in calls]
 
     def test_action_hints_prefer_one_r1_attack_and_one_r2_dodge(self):
         for side in (0,1):
@@ -118,8 +122,8 @@ class TimingTests(unittest.TestCase):
             self.assertEqual(self.hints(m,side,calls),['R1 Attack'])
             m.put(0x8005F7C0,13,'h');self.assertEqual(self.hints(m,side,calls),['R1 Attack'])
             m.put(0x8005F7C0,14,'h');self.assertEqual(self.hints(m,side,calls),['R2 Dodge','R1 Attack'])
-            self.assertTrue(all(c['palette']==0 and c['rgb']==[32,80,128] and c['font']==0 and '/' not in c['text'] for c in calls))
-            self.assertEqual(calls[0]['x']+len('R2 Dodge')*9,227+side*255)
+            self.assertTrue(all(c['palette']==12 and c['rgb']==[128,128,128] and c['font']=='name' and '/' not in c['text'] for c in calls))
+            self.assertEqual(calls[0]['x']+calls[0]['width'],227+side*255)
             self.assertEqual(calls[0]['y'],102)
 
     def test_action_hints_follow_explicit_independent_profiles(self):

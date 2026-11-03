@@ -1,0 +1,28 @@
+{
+  "base_commit": "6e0aff8087efc38ab9bf7d24ab8889064bbec0b6",
+  "changed_components": [
+    "Frida - Stage",
+    "Game Flow",
+    "Hamm - Stage",
+    "Main Executable"
+  ],
+  "preserved_components": [
+    "CE Options Menus",
+    "CE Options Pages",
+    "CE Select Assets and Hooks",
+    "Character Select",
+    "Frida - Blue - P1",
+    "Frida - Blue - P2",
+    "Frida - Green - P1",
+    "Frida - Green - P2",
+    "Hamm - Alt - P1",
+    "Hamm - Alt - P2",
+    "Hamm - P1",
+    "Hamm - P2",
+    "Select Extension",
+    "Stage Play",
+    "Title and Options"
+  ],
+  "export_sha256": "5cb3d6ef9c72751d4f639930ff5e48f0a0f44238011593b4e8acc84312236411",
+  "note": "Only scoped gameplay/remap/camera components changed. Capacity/character/select component exports remain exact."
+}
