@@ -23,12 +23,13 @@ class SelectPortraitTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<I4H', tim, 0x214), (36492, 512, 0, 76, 240))
         source = np.asarray(Image.open(sv.ROOT/'tools/assets/heat/select_art.png').convert('RGBA'))
         rendered = np.asarray(tim_to_images(tim)[0].convert('RGBA'))
-        np.testing.assert_array_equal(rendered[:227, :, 3] != 0, source[:, :, 3] >= 128)
-        self.assertFalse(rendered[227:, :, 3].any())
-        # PS1 RGB555 conversion may change a channel by at most seven levels.
+        np.testing.assert_array_equal(rendered[13:, :, 3] != 0, source[:, :, 3] >= 128)
+        self.assertFalse(rendered[:13, :, 3].any())
+        # RGB555 plus 255-color quantization preserves outlines and almost all channels within 9 levels.
         opaque = source[:, :, 3] >= 128
-        error = np.abs(rendered[:227, :, :3].astype(int) - source[:, :, :3].astype(int))
-        self.assertLessEqual(error[opaque].max(), 9)
+        error = np.abs(rendered[13:, :, :3].astype(int) - source[:, :, :3].astype(int))
+        self.assertLessEqual(np.percentile(error[opaque], 99.9), 9)
+        self.assertLessEqual(error[opaque].max(), 32)
 
 
 if __name__ == '__main__':

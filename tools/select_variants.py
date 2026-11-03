@@ -321,14 +321,14 @@ def attach(row):
 
 
 def heat_portrait():
-    """Keep the supplied texels at their authored size, top-left in the retail slot."""
+    """Keep the supplied texels at their authored size, bottom-aligned in the retail slot."""
     from PIL import Image
     from hamm_assets import rgba_tim
     source = Image.open(ROOT / 'tools/assets/heat/select_art.png').convert('RGBA')
     if source.size != (152, 227):
         raise ValueError('Expected the supplied 152x227 Heat image')
     canvas = Image.new('RGBA', (152, 240))
-    canvas.paste(source, (0, 0))
+    canvas.paste(source, (0, 240 - source.height))
     tim = rgba_tim(canvas, 1, (512, 0), (512, 240))
     assert len(tim) == 0x90A0
     return tim

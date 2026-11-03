@@ -879,7 +879,7 @@ Main global base into unrelated compiled C and corrupts its member offsets.
 Shared select-art rule (2026-11-02): use registry portrait -1 for missing port art.
 Hamm, Pinky and Gas-O now leave the portrait area empty, including the former Bi-O
 substitute. Keep Frida/Burger Dog custom art. Heat uses tools/assets/heat/select_art.png,
-152x227 at top-left in a 152x240 slot, appended to row 212 at 800D0000.
+152x227 bottom-aligned (Y=13) in a 152x240 slot, appended to row 212 at 800D0000.
 The variant uploader uses a distinct empty-art cache key and a fully transparent
 CLUT; preserve this on cursor moves, back steps, both sides and stage select.
 See notes/heat_select_art_20261102/HANDOFF.md and tools/test_select_portraits.py.
