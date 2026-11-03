@@ -123,6 +123,11 @@ class PortedStageGuards(unittest.TestCase):
         import campaign_icons as I
         for rival, want in ((22, I.GASO_INDEX), (21, I.PINKY_INDEX), (20, 19), (19, 13), (3, 3), (15, 12), (23, 0), (24, 1), (25, 12)):
             c = self.machine()
+            # the routine it falls back to lives in the freed RAM: the linked image's bytes (tools/roster.py)
+            import archive_dir as D
+            linked = (ce_paths.CANDIDATE/'files/SLUS_011.59').read_bytes()
+            for a in range(D.FREED_START, D.FREED_END, 4):
+                c.put(a, struct.unpack_from('<I', linked, 0x800 + a - 0x80010000)[0])
             # harness: ra = 80100200; a0 = rival; a1 = visible; call; then store v0 at 80100400
             for i, w in enumerate([0x3C1F8010, 0x37FF0200, 0x24040000 | rival,
                                    0x08000000 | (I.CODE >> 2) & 0x3FFFFFF, 0x24050001]):

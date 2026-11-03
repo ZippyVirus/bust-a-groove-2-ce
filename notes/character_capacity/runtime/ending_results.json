@@ -1,0 +1,54 @@
+{
+ "mode": "ending",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\capacity_fixture\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2361/mcp",
+ "checks": [
+  {
+   "name": "ending viewer: frames were drawn after leaving select",
+   "ok": false,
+   "lit": 0,
+   "states": [
+    27
+   ],
+   "frames": 34
+  }
+ ],
+ "shots": [
+  "ending_00_debug_row.png",
+  "ending_01_select.png",
+  "ending_ending_00.png",
+  "ending_ending_01.png",
+  "ending_ending_02.png",
+  "ending_ending_03.png",
+  "ending_ending_04.png",
+  "ending_ending_05.png",
+  "ending_ending_06.png",
+  "ending_ending_07.png",
+  "ending_ending_08.png",
+  "ending_ending_09.png",
+  "ending_ending_10.png",
+  "ending_ending_11.png",
+  "ending_ending_12.png",
+  "ending_ending_13.png",
+  "ending_ending_14.png",
+  "ending_ending_15.png",
+  "ending_ending_16.png",
+  "ending_ending_17.png",
+  "ending_ending_18.png",
+  "ending_ending_19.png",
+  "ending_ending_20.png",
+  "ending_ending_21.png",
+  "ending_ending_22.png",
+  "ending_ending_23.png",
+  "ending_ending_24.png",
+  "ending_ending_25.png",
+  "ending_ending_26.png",
+  "ending_ending_27.png",
+  "ending_ending_28.png",
+  "ending_ending_29.png",
+  "ending_ending_30.png",
+  "ending_ending_31.png",
+  "ending_ending_32.png",
+  "ending_ending_33.png"
+ ]
+}

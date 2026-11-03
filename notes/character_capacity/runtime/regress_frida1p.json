@@ -1,0 +1,33 @@
+{
+ "case": "frida1p",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\capacity_final\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "unlocked mask recorded",
+   "ok": true,
+   "unlocked": "0x7fffff"
+  },
+  {
+   "name": "Frida 02 selected",
+   "ok": true
+  },
+  {
+   "name": "Frida 02 committed as id 0 costume 3 (BAG1 blue)",
+   "ok": true,
+   "p1": [
+    0,
+    3
+   ],
+   "left": true
+  },
+  {
+   "name": "loader packed 0x60 for P1; CPU rival loaded for P2",
+   "ok": true,
+   "packed": "600f",
+   "state": 15
+  }
+ ],
+ "shots": [
+  "regress_frida1p_loading.png"
+ ]
+}

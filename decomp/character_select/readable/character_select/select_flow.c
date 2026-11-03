@@ -430,6 +430,7 @@ int SelectState_ExitFade(void)
                      * 17 Heat (BAG1) (route 23 = his native id, 2026-11-02),
                      * 18 Strike (BAG1) (route 24 = his native id, 2026-11-02). */
                     if ((u8)(marker - 13) < 6) marker += 6;   /* no switch table (CSWTCH) */
+                    else if (marker >= 19) marker += 13;      /* stage 19 is roster character 32's, and so on */
                     g_CE_DebugRoute[0] = 3; /* active single debug match */
                     g_RouteTable[0] = marker;
                     g_RouteTable[17] = marker;

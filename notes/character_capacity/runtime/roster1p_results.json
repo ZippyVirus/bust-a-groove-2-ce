@@ -1,0 +1,79 @@
+{
+ "mode": "roster1p",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\capacity_fixture\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2361/mcp",
+ "checks": [
+  {
+   "name": "campaign id 32 as P1: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    22
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     4,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "campaign: slot 25 bound to id 32",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "TEST ID 32"
+   },
+   "window": {
+    "tex": [
+     51179,
+     14004
+    ],
+    "alt_tex": [
+     51289,
+     14004
+    ],
+    "model": [
+     45178,
+     19400
+    ],
+    "alt_model": [
+     45531,
+     19407
+    ],
+    "fever": [
+     45683,
+     3745
+    ]
+   },
+   "packed": "0x19",
+   "roster": "20002000"
+  },
+  {
+   "name": "campaign: P1 stored as slot 25",
+   "ok": true,
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     4,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "roster1p_01_1p_select.png",
+  "roster1p_02_1p_after_commit.png",
+  "roster1p_03_1p_map.png",
+  "roster1p_04_1p_match.png"
+ ]
+}

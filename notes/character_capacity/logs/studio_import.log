@@ -1,0 +1,42 @@
+Main Executable {'success': True, 'data': {'saved': False, 'changes': 2, 'path': '/CE Workspace/Main Executable'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Exported changes in 19 components to patches/ghidra/edits.json.
+
+> tools/ce_c.py sync
+MIPS integration allowlist: IconGroup_SetPosition, IconGrid_ClearCursorBits, Cursor_MarkIcon, Motion_AccelToward, Motion_EaseToward, Motion_DecayVelocity, CE_DebugSelect_Update, CE_DebugGameFlowInit, CE_EndingViewerDispatch, GameFlow_FinishMatch, CE_DebugScene_LoadStep, Xa_ApplyTrackVolume, Portrait_Upload, CharacterCursor_Init, IconGrid_Initialize, CharacterSelect_LoadUnlocks, SelectMusic_Start, Profile_FormatText, FormatDecimal, IconGrid_DrawCursor, NameLabel_Draw, Profile_Draw, Heading_Draw, CommandModeLabel_Draw, PolyFT4_DrawRect, Tile_Draw, LineG2_Draw, Options_PopupAnimateOpen, Options_TransitionUpdate, Options_TransitionStart, Options_TransitionAtPeak, Selection_ApplyMirrorCostume, SelectState_ExitFade, StagePreview_Upload, FridaCamera_Update, FridaCamera_Angle. Other function bodies are compiled for diagnostics only, not linked into the disc.
+Compiled 10 C tables and 36 MIPS functions; 6 guarded regions. Plan: C:\Bust a Groove 2 CE\BAG2_build\generated\c_source\plan.json
+Imported CE_DebugSelect_Update at 800a8c00
+Imported IconGrid_Initialize at 80092274
+Imported CharacterSelect_LoadUnlocks at 800926b4
+Imported Profile_Draw at 80093fb0
+Imported C_SelectExitCode at 800a1900
+Imported C_StagePreviewCode at 800a2200
+C tables and MIPS functions synced and exported. Existing Ghidra edits and analysis preserved.
+
+Exported changes in 19 components to patches/ghidra/edits.json.
+
+> tools/campaign_icons.py --apply
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\tools\campaign_icons.py", line 120, in <module>
+    p=make()
+  File "C:\Bust a Groove 2 CE\tools\campaign_icons.py", line 37, in make
+    p=Plan();code,bridge,table,symbols,assets=compiled();name='Main Executable'
+                                              ~~~~~~~~^^
+  File "C:\Bust a Groove 2 CE\tools\campaign_icons.py", line 31, in compiled
+    assert TABLE+PINKY_INDEX*4==PINKY_RECORD and TABLE+GASO_INDEX*4==GASO_RECORD and CODE+len(code)<=GASO_RECORD
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\notes\character_capacity\studio_import.py", line 94, in <module>
+    main()
+    ~~~~^^
+  File "C:\Bust a Groove 2 CE\notes\character_capacity\studio_import.py", line 89, in main
+    run('tools/campaign_icons.py', '--apply')
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\notes\character_capacity\studio_import.py", line 55, in run
+    subprocess.run([sys.executable, *cmd], cwd=ROOT, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 'tools/campaign_icons.py', '--apply']' returned non-zero exit status 1.

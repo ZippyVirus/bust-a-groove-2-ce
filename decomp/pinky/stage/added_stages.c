@@ -23,15 +23,10 @@
  */
 #include "added_stages.h"
 
+/* One initialiser per registered stage, in order (tools/bag1_ports.json `added_stages`, written by
+ * tools/added_stages.py): marker, identity, row, track, values, stride, 0, call. */
 const AddedStage added[ADDED_STAGES] __attribute__((section(".rodata.added"))) = {
-    {0x8E, 0x80, 49, 27, &HammSlots[0].value, 8, 0, HAMM_CALL},   /* Hamm: stage 14, Heat costume 4/5, JP DANCEXA1 ch 3 */
-    {0x8F, 0x15, 150, 26, PinkyValues, 4, 0, PINKY_CALL},          /* Pinky: stage 15, native id 21, JP DANCEXA1 ch 6 */
-    {0x90, 0x16, 210, 25, GasoValues, 4, 0, GASO_CALL},           /* Gas-O: stage 16, native id 22, USA DANCEXA2 ch 1 */
-    /* Heat (BAG1): stage 17, native id 23, USA song; row/track/call from tools/added_stages.py */
-    {0x91, 0x17, HEAT1_ROW, HEAT1_TRACK, GasoValues, 4, 0, HEAT1_CALL},
-    /* Strike (BAG1): stage 18, native id 24, JP song (BUST2_03 ch 1); row/track/call from
-     * tools/added_stages.py (2026-11-02) */
-    {0x92, 0x18, STRIKE1_ROW, STRIKE1_TRACK, GasoValues, 4, 0, STRIKE1_CALL},
+#include "added_stage_list.inc"
 };
 
 /* The found path's tail, in the dead padding after Pinky's values (8002971C..80029740, skipped by
@@ -67,6 +62,5 @@ int AddedStage_Load(int row, void *dest)
             }
         } while (++s != added + ADDED_STAGES);
     }
-    g_FridaHookPtr = 0x80054A94;
-    return Frida_StageLoad(row, dest);
+    return Roster_StageLoad(row, dest);   /* a roster character's stage, else the native path into Frida's loader */
 }

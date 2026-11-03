@@ -71,5 +71,5 @@ back. It was not compared with BAG1's own figure.
 
 ## Limits for the next port
 
-No identical archive rows remain, the stage ring's name table is full at 19 slots, the save has no third 1st Groove bit, and
+No identical archive rows remain, the stage ring's name table is full at 19 slots, the save has no third 1st Groove bit (corrected 2026-11-02: entries 2..7 are saved in cleared[27], notes/character_capacity/DESIGN.md s5), and
 the campaign icon room is full. `docs/PORTING_BAG1.md` lists these.

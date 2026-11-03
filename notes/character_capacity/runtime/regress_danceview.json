@@ -1,0 +1,30 @@
+{
+ "case": "danceview",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\capacity_final\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "Dance View game type 4",
+   "ok": true,
+   "gametype": 4
+  },
+  {
+   "name": "Dance View confirms straight to decided with the variant costume",
+   "ok": true,
+   "state": 3,
+   "costume": 1
+  },
+  {
+   "name": "Dance View: Kelly 02 committed",
+   "ok": true,
+   "p1": [
+    4,
+    1
+   ],
+   "left": true
+  }
+ ],
+ "shots": [
+  "regress_danceview_kelly_02.png",
+  "regress_danceview_loading.png"
+ ]
+}

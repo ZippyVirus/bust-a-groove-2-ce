@@ -43,8 +43,16 @@
  * the editor (select_variants.c pool_frame); costumes are not pooled. With REPEAT RIVALS off it is
  * the BAG2 self's counterpart, like a clone pair. */
 #define POOL_PORT        (1u << 24)
-#define POOL_PORTS       (3u << 24)
-#define ROUTE_PORT       23
+#define POOL_PORTS       (0xFFu << 24)
+/* Pool entry k: its family's select object and its route value, from the registry (tools/port_registry.py,
+ * written at link into the freed RAM; Studio address, the relink moves it). */
+/* An explicit lui/addiu pair: GCC would otherwise share an upper half with other globals, and the relink moves this
+ * address and BaseCharacter's far enough apart that no shared upper half can reach both. */
+#define POOL_ENTRIES     ({ const u8 *p_; __asm__("lui %0, 0x8006; addiu %0, %0, -0x1658" : "=r"(p_)); p_; })
+#define POOL_ENTRY_MAX   8
+/* Entries 2..7 are saved in bits 0..5 of cleared[27], a byte of the save that ids never use and old cards hold
+ * as zero, which means "not in the pool". */
+#define POOL_ENTRY_SAVE  0x3A
 #define ROUTE_FRIDA      19     /* route marker for Frida (experiment helpers resolve it) */
 /* Expanded-save layout byte +91: low bits 3 = independent remaps plus the
  * extended pool. Bits 2/3/4 store objects 19/20/22; bit 5 stored Pander (hidden since 2026-10-29,
@@ -106,7 +114,8 @@ __attribute__((noinline)) static u32 pool_load(void)
     u32 pool = (raw & ~(1u << OBJ_PANDER)) | ((raw & (1u << OBJ_PANDER)) << 12);
     if ((version & 3) == 3)
         pool |= (u32)(version & 0x20) << 20 | (u32)(version & 12) << 17
-              | (u32)(version & 16) << 18 | (u32)(version & 0x40) << 15;
+              | (u32)(version & 16) << 18 | (u32)(version & 0x40) << 15
+              | (u32)(save[POOL_ENTRY_SAVE] & 0x3F) << 26;
     else pool &= ~(1u << 11); /* Previously reserved; do not invent a legacy choice. */
     pool ^= POOL_DEFAULT;
     return (pool & ~POOL_HIDDEN) | (pool >> 11 & 1) << 24;   /* POOL_PORT: legacy saves cleared bit 11 */
@@ -124,6 +133,7 @@ __attribute__((noinline)) static void pool_store(u32 pool)
     if ((version & 3) < 2) { /* Preserve a legacy shared P2 mapping on migration. */
         save[0x92] = save[0x3F];save[0x93] = save[0x40];
     }
+    save[POOL_ENTRY_SAVE] = (u8)(pool >> 26) & 0x3F;
     save[0x91] = (version & 0x80) | 3 | (u8)((pool >> 17) & 12) | (u8)((pool >> 18) & 16)
               | (u8)((pool >> 20) & 0x20) | (u8)((pool >> 15) & 0x40);
 }
@@ -134,11 +144,14 @@ __attribute__((noinline)) static void pool_store(u32 pool)
 __attribute__((noinline)) static u32 pool_without_clones(u32 pool,const u8 *row,u32 shared)
 {
     int node,clone;
+    const u8 *entry = POOL_ENTRIES;
     if (TWEAK_BYTE & 0x20) return pool;
     for (node=0;node<17;node++) if (shared>>node&1) {
-        /* 1st Groove entries: object/route k (0 Heat, 1 Strike) <-> pool bit 24+k / route 23+k */
-        if((unsigned)row[node]<2) pool &= ~(POOL_PORT<<row[node]);
-        if((unsigned)(row[node]-ROUTE_PORT)<2) pool &= ~(1u<<(row[node]-ROUTE_PORT));
+        /* An entry and its family's own character count as a pair */
+        for (clone = 0; clone < POOL_ENTRY_MAX; clone++) {
+            if (row[node] == entry[clone * 2]) pool &= ~(POOL_PORT << clone);
+            if (row[node] == entry[clone * 2 + 1]) pool &= ~(1u << entry[clone * 2]);
+        }
         for (clone=12;clone<18;clone++) {
             int base=((const u8 *)0x80052684)[clone];
             if(row[node]==base) pool &= ~(1u<<clone);
@@ -153,9 +166,11 @@ __attribute__((noinline)) static u32 pool_pair_members(u32 pool)
 {
     u32 pairs = 0;
     int clone, base;
+    const u8 *entry = POOL_ENTRIES;
     if (TWEAK_BYTE & 0x20) return 0;
-    pairs = (pool >> 24) & pool & 3;                 /* 1st Groove entry k and its BAG2 self k */
-    pairs |= pairs << 24;
+    for (clone = 0; clone < POOL_ENTRY_MAX; clone++)  /* entry k and its family's own character */
+        if ((pool >> (24 + clone) & 1) && (pool >> entry[clone * 2] & 1))
+            pairs |= POOL_PORT << clone | 1u << entry[clone * 2];
     for (clone = 12; clone < 18; clone++) {
         base = ((const u8 *)0x80052684)[clone];
         if ((pool >> clone & 1) && (pool >> base & 1))
@@ -258,7 +273,7 @@ __attribute__((noinline)) static void rivals_refill(void)
             if (pick == 22)
                 pick = 20;
             else if (pick >= 24)
-                pick -= 24 - ROUTE_PORT;             /* 1st Groove Heat 23, Strike 24 */
+                pick = POOL_ENTRIES[(pick - 24) * 2 + 1];
             else if ((unsigned)(pick - OBJ_FRIDA) < 4)
                 pick += ROUTE_FRIDA - OBJ_FRIDA;
             for (k = 0; k < 17; k++)

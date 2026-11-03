@@ -1,0 +1,32 @@
+{
+ "case": "practice",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\capacity_final\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "Practice game type 3",
+   "ok": true
+  },
+  {
+   "name": "package present in Practice",
+   "ok": true
+  },
+  {
+   "name": "Practice: Gas-O 02 committed as id 22 costume 1",
+   "ok": true,
+   "p1": [
+    22,
+    1
+   ],
+   "left": true
+  },
+  {
+   "name": "Practice loader packed 0x36 (Gas-O costume 2)",
+   "ok": true,
+   "packed": "36ff"
+  }
+ ],
+ "shots": [
+  "regress_practice_gaso_02.png",
+  "regress_practice_loading.png"
+ ]
+}

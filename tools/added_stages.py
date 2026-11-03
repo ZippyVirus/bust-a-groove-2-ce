@@ -22,12 +22,14 @@ g_AddedStageTrack instead of Hamm's constant track 27.
 
     python tools/added_stages.py      # compile and print sizes
 """
+import importlib
 import struct
 import subprocess
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ce_c_functions import toolchain
+import port_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'decomp/pinky/stage'
@@ -52,7 +54,7 @@ GASO_VALUES_END = GASO_VALUES + GASO_VALUES_SIZE
 STUDIO = dict(g_DebugActive=0x8008A308, g_PackedP2=0x8008A319, g_StageMarker=0x8002ED49,
               g_FridaHookPtr=0x80055F64, g_AddedStageTrack=TRACK, HammSlots=0x800396DC,
               PinkyValues=VALUES, GasoValues=GASO_VALUES, Archive_StartRead=0x8001F5E8,
-              Frida_StageLoad=0x80018818)
+              Roster_StageLoad=0)   # resolved in compile_loader: it follows the freed RAM's layout
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
          '-Os', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector',
          '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-ffunction-sections',
@@ -66,14 +68,12 @@ ROUTE_EDITS = {
 }
 
 
-# Heat (BAG1, native id 23, 2026-11-02): stage 17, archive row 230, XA track 24 (BUST2_04 channel 0,
-# a filler Fever copy). His 14 host values equal Gas-O's except the per-frame call (slot 12), so his
-# entry shares GasoValues and carries that call (AddedStage.call; no room for another 56-byte copy).
-HEAT1_ROW, HEAT1_TRACK, CALL_SLOT, STAGE_BASE = 230, 24, 12, 0x801DB1B8
-# Strike (BAG1, native id 24, 2026-11-02): stage 18, XA track 17 (BUST2_03 channel 1, a filler Fever
-# copy); his row is native_tables.STRIKE1_ROWS['stage']. Same rule as Heat (BAG1): Gas-O's values with
-# his own per-frame call.
-STRIKE1_TRACK = 17
+# The list itself is data: tools/bag1_ports.json `added_stages`, in order. A stage that reuses another
+# stage's 14 host values carries only its own per-frame call (slot 12, Main 80013E18).
+CALL_SLOT, STAGE_BASE = 12, 0x801DB1B8
+_entry = {e['port']: e for e in port_registry.ADDED_STAGES}
+HEAT1_ROW, HEAT1_TRACK = port_registry.stage_row(_entry['Heat (BAG1)']), _entry['Heat (BAG1)']['track']
+STRIKE1_TRACK = _entry['Strike (BAG1)']['track']
 
 
 def shared_call(stage, who):
@@ -87,22 +87,23 @@ def shared_call(stage, who):
     return low_call(mine[CALL_SLOT], who)
 
 
-def heat1_call():
-    import heat1_stage
-    return shared_call(heat1_stage, 'Heat (BAG1)')
-
-
-def strike1_call():
-    import strike1_stage
-    return shared_call(strike1_stage, 'Strike (BAG1)')
-
-
-def strike1_row():
-    import native_tables
-    row = native_tables.STRIKE1_ROWS['stage']
+def stage_row_byte(entry):
+    row = port_registry.stage_row(entry)
     if not 0 < row < 256:
         raise ValueError('the added-stage list stores the stage row in a byte')
     return row
+
+
+def strike1_row():
+    return stage_row_byte(_entry['Strike (BAG1)'])
+
+
+def heat1_call():
+    return entry_call(_entry['Heat (BAG1)'])
+
+
+def strike1_call():
+    return entry_call(_entry['Strike (BAG1)'])
 
 
 def low_call(jal, who):
@@ -124,16 +125,24 @@ def hamm_call():
     return low_call(value, 'Hamm')
 
 
-def entry_calls(heat1=None, strike1=None):
-    """Each entry's per-frame call, from its own host values (the loader stores it after them)."""
-    import pinky_stage
-    import gaso_stage
-    out = dict(HAMM=hamm_call(),
-               PINKY=low_call(list(pinky_stage.build()[1].values())[CALL_SLOT], 'Pinky'),
-               GASO=low_call(list(gaso_stage.build()[1].values())[CALL_SLOT], 'Gas-O'))
-    out['HEAT1'] = heat1 if heat1 is not None else heat1_call()
-    out['STRIKE1'] = strike1 if strike1 is not None else strike1_call()
-    return out
+def entry_call(e):
+    """An entry's per-frame call, from its own host values (the loader stores it after them)."""
+    if e['call'] == 'hamm':
+        return hamm_call()
+    module = importlib.import_module(e['module'])
+    if e['call'] == 'shared':
+        return shared_call(module, e['port'])
+    return low_call(list(module.build()[1].values())[CALL_SLOT], e['port'])
+
+
+def list_source():
+    """The C initialisers of the stage list, in registry order, for added_stages.c to include."""
+    lines = []
+    for e in port_registry.ADDED_STAGES:
+        values = '&HammSlots[0].value' if e['values'] == 'HammSlots' else e['values']
+        lines.append(f"    {{{0x80 + e['stage']:#x}, {e['identity']:#x}, {stage_row_byte(e)}, {e['track']}, "
+                     f"{values}, {e['stride']}, 0, {entry_call(e):#x}}},   /* {e['port']} */\n")
+    return ''.join(lines)
 
 
 def linked_symbols(exe):
@@ -142,15 +151,15 @@ def linked_symbols(exe):
     return {k: v if k in fixed else R.linked(v, exe) for k, v in STUDIO.items()}
 
 
-def compile_loader(symbols, call=None):
+def compile_loader(symbols):
+    import roster
+    symbols = dict(symbols, Roster_StageLoad=roster.compile_code()[1]['Roster_StageLoad'])
     tools = toolchain()
     tool = lambda name: str(tools['gcc']).replace('gcc.exe', name + '.exe')
     WORK.mkdir(parents=True, exist_ok=True)
     obj, elf = WORK/'added_stages.o', WORK/'added_stages.elf'
-    calls = entry_calls(heat1=call)
-    defines = [f'-DHEAT1_ROW={HEAT1_ROW}', f'-DHEAT1_TRACK={HEAT1_TRACK}',
-               f'-DSTRIKE1_ROW={strike1_row()}', f'-DSTRIKE1_TRACK={STRIKE1_TRACK}'] + \
-              [f'-D{k}_CALL=0x{v:04X}' for k, v in calls.items()]
+    (WORK/'added_stage_list.inc').write_text(list_source())
+    defines = [f'-DADDED_STAGES={len(port_registry.ADDED_STAGES)}', '-I', str(WORK)]
     subprocess.run([str(tools['gcc']), *FLAGS, *defines, '-c', str(SRC/'added_stages.c'), '-o', str(obj)], check=True)
     script = WORK/'added_stages.ld'
     script.write_text(''.join(f'{k} = 0x{v:08X};\n' for k, v in symbols.items()) + 'SECTIONS {\n'
@@ -231,5 +240,5 @@ def install(exe):
 
 
 if __name__ == '__main__':
-    out = compile_loader(STUDIO, call=int(sys.argv[1], 0) if len(sys.argv) > 1 else None)
+    out = compile_loader(STUDIO)
     print({k: len(v) for k, v in out.items()}, 'loader room', LOAD_END - LOAD, 'list room', LIST_END - LIST)

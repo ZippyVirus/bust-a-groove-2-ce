@@ -1,0 +1,9 @@
+PASS VS: P1 Strike 01, P2 Strike 03 {'state': {'magic': '0x53560000', 'screen': 1, 'family': [1, 1], 'variant': [0, 2], 'confirmed': [0, 0]}}
+PASS stage ring: Strike 1 then Strike (BAG1) 18, RANDOM last {'ring': [0, 17, 2, 5, 1, 18, 10, 7, 3, 8, 4, 9, 11, 6, 13, 14, 15, 16, 0]}
+PASS stage slot 4 reached 
+PASS stage slot 5 reached 
+PASS slot 5 previews stage 18 {'sid': 18}
+PASS VS commit: (1,0) vs (24,0) {'p': [(1, 0), (24, 0)]}
+PASS packed 01 18 {'packed': '0118'}
+PASS added stage track 17 {'track': 17}
+ALL PASS []

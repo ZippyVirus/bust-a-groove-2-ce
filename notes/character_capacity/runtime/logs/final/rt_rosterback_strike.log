@@ -1,0 +1,8 @@
+PASS first match: id 24 {'p': [(24, 0), (0, 0)]}
+state 19 0
+state 16 76
+state 13 77
+PASS VS returns to select {'states': [19, 16, 13], 'cursors': [1, 0], 'p': [(1, 0), (0, 0)]}
+PASS select cursors are real cells {'cursors': [1, 0], 'want': [1, 0]}
+PASS second match: native ids, no slot {'p': [(4, 0), (0, 0)], 'packed': ['0x18', '0x0']}
+ALL PASS []

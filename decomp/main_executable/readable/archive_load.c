@@ -2,6 +2,10 @@
  * archive_load.c -- synchronous BUST2.BIN entry loads, the libetc vblank counter and the
  * sound-effect slot allocator (Main Executable).
  *
+ * CE 2026-11-02: the disc no longer runs Archive_OpenToc or Archive_StartRead as written here. The final link replaces both with
+ * ../c_build/archive_dir.c (tools/archive_dir.py), a compact RAM directory. This file stays the record of the retail logic,
+ * and the Studio program still holds those bytes.
+ *
  * DECOMPILED from the current Studio bytes (Ghidra output reconciled with the disassembly,
  * 2026-11-01). Readable representation; not built into the disc. The CE select setup chain
  * (Burger Dog -> Gas-O -> Pinky -> Hamm) loads its rows with Archive_LoadEntry before the select
