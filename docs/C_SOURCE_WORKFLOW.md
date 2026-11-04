@@ -7,6 +7,9 @@ under `raw/tables/`, so it cannot overwrite this file.
 With BAG2CE_Studio open and GhidraMCP enabled, run **Build Edited C.cmd**, or
 press **Ctrl+Shift+B** in VS Code and select **BAG2 CE: Build edited C**.
 The equivalent terminal command is `python tools/ce_c.py build`.
+This editor build also compiles and guard-imports
+`decomp/timing_display/timing_display.c`, then exports both C pipelines before
+building the disc. Saving a source file alone does not update candidate.
 Use the Python executable recorded in `BAG2_build/generated/ghidra/workspace.json`
 if the Windows `python` alias does not work. The launcher does this automatically.
 
