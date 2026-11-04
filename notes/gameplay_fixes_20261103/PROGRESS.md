@@ -224,3 +224,30 @@ Four generated camera blocks are byte-identical after this metadata correction;
 the new compatibility test verifies local addresses and unchanged built bytes.
 Current full gate includes that test (326). No canonical source merge, final
 combined candidate integration, publication or push has yet been performed.
+
+## Additional native coverage, November4
+
+P2 Kitty normal and alternate costumes versus Pinky on Pinky's stage each have
+112 high-hold frames, fully hidden settled victim captures, and floor-level
+permanent/spawn anchors after release. P1 alternate Kitty also passes with114
+high-hold frames. Normal P2 holds pass on Frida, Hamm, Gas-O, Heat and Strike;
+the inspected settled frames hide Pinky and both actors return toY0. The eight
+new run records/video/trace hashes are in claw_coverage.json. A RANDOM-slot test
+and invalid slot were not counted as named-stage checks. The corrected helper
+asserts the registry slot and actual cursor stage ID (field+1D, not previous
+index+1B). All these runs kept the card unchanged.
+
+Full native-speed widescreen Pinky/Hamm songs reached26940/18060points, win,
+Fever and exit33. Their28/21pre-result phase4samples each retain one exact camera
+pose; both spawnY values and ordinary-dance permanentY remain0. The sampled GPU
+walks find0other effects reading the new lettering texels. Eight full-frame
+movie samples per stage did not reproduce Pinky's left-edge black particles or
+another Hamm camera fault. This is limited non-reproduction, not an assertion
+that every reported case is repaired. Reports retain movie and trace hashes.
+
+Fresh focused tests pass46HUD/timing and24controller-remapping checks. A locked
+live Studio export matches all23changed components exactly, SHA256
+fe3b7570ed8048c229b2193b74273a2d3614e00abe8ad64a1ef7666e887c9851.
+The ordinary-story QA driver now also installs the task's persistent HTTP
+transport and supplies DEBUG CPU parameters before the first native match reset.
+No game source changed after the d2a9b7b build checkpoint.

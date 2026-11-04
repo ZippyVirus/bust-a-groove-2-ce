@@ -2,7 +2,9 @@
 import os,runpy,sys,json
 from pathlib import Path
 PROBE_DIR=Path(__file__).resolve().parent
+import runtime_http;runtime_http.install()
 os.environ.setdefault('BAG2CE_CANDIDATE','C:/Bust a Groove 2 CE/BAG2_build/tests/gameplay-fixes-20261103/hud_names')
+os.environ['CAMPAIGN_CPU_FIXTURE']='1'
 runpy.run_path(str(PROBE_DIR/'pinky_campaign_map_probe.py'),run_name='__main__')
 sys.path.insert(0,str(PROBE_DIR.parents[1]/'notes/gaso_port/runtime'))
 import drv

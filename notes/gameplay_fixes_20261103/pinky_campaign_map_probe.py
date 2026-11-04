@@ -22,6 +22,7 @@ if (save[0x91]&3)<2:save[0x92:0x94]=save[0x3F:0x41]
 save[0x3A]=(pool>>26)&0x3F
 save[0x91]=(save[0x91]&0x80)|3|((pool>>17)&12)|((pool>>18)&16)|((pool>>20)&32)|((pool>>15)&64)
 call('write_memory',address=hex(base),data=save.hex());assert poolmask()==pool
+if os.environ.get('CAMPAIGN_CPU_FIXTURE')=='1':write(0x800527FC,bytes((100,0)))
 one_player();choose(7);tap('Cross',.3);tap('Cross',.03)
 rows=[]
 for i in range(45):

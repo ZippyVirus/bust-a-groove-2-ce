@@ -35,7 +35,17 @@ Kitty's bounded claw hold parks at7000after crossing the native ceiling on a
 ported stage, retaining the original ascent threshold/release timing. Four
 side/costume overlays execute against their native counterparts; normal P1 Kitty
 vs Pinky on Pinky's stage was cold-boot verified offscreen at hold, with return
-after release. Actual P2/costume/other-stage runtime coverage remains pending.
+after release. P2 normal and alternate costumes are now also verified against
+P1 Pinky on that stage. Both have112sampled high-hold frames and return both
+permanent/spawn Y anchors to0. The first few lift frames can still show Pinky's
+last boot exiting; later settled hold frames are fully offscreen. Additional
+ported-stage P2 checks now also pass on Frida, Hamm, Gas-O, Heat and Strike.
+The normal P2 holds span60..144sampled frames, all selected settled captures
+hide Pinky, and both permanent/spawnY anchors return to0. P1 alternate Kitty on
+Pinky also passes (114high-hold frames). claw_coverage.json binds eight native
+runs to their video/trace hashes. The first attempted slot18was RANDOM, not a
+Heat check, and slot19was invalid; neither is counted. Correct Heat/Strike
+checks use registry slots1/5 and assert actual stage IDs17/18 before confirming.
 
 The movement guard preserves native ending origins via the installed camera
 predicate, while ported stages/imported dancers keep soft limits. Native Kitty
@@ -69,6 +79,15 @@ campaign_pinky_icons_fixed and kitty_pinky_win_pose_geometry_win retain precise
 coverage/hashes. The Mix runs include1200distinct clocks/two real attacks plus a
 2400clock/142edge phase sweep, with no arrow-caused P2 red input markers. This is
 non-reproduction, not a generic mask replacement. Hardware is untested.
+
+Full-song native widescreen runs on Pinky (26940points) and Hamm (18060points)
+completed win/Fever to exit state33. Their28/21sampled pre-result phase4poses
+each stay exact; both spawnY values and ordinary-dance permanentY remain0.
+The GPU scans found0references from other effects to the added HUD lettering.
+Eight reviewed full-frame movie samples per stage did not reproduce Pinky's
+black left-edge particles or establish another Hamm camera fault. These are
+limited non-reproductions, not fixes for every reported case. Capture/trace
+hashes and precise coverage are in each *_full_watch/results.json.
 
 Final canonical candidate build, union of affected native checks, any remaining
 Studio reconciliation and sealed batch finalization remain pending. Primary

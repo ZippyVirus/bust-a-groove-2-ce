@@ -9,17 +9,26 @@ sys.path.insert(0,str(ROOT/'notes/css_variants_20261101/runtime'))
 from css import *
 import drv
 
-def prepare(p1=18,p2=7,mode2=1,costume2=0,start_clock=600):
- boot(speed=1);two_player();choose(p1,0);choose(p2,1)
+def prepare(p1=18,p2=7,mode2=1,costume2=0,start_clock=600,stage=16,p1_cpu=255,p2_cpu=255,costume1=0):
+ import port_registry
+ ring=port_registry.STAGE_RING
+ assert 0<=stage<len(ring)-1,('specific stage-picker slot required',stage,ring)
+ boot(speed=1);write(0x800527FC,bytes((p1_cpu,p2_cpu)));two_player();choose(p1,0);choose(p2,1)
+ if costume1:tap('R1',.4,0)
  tap('Cross',.5,0);tap('Cross',.5,0)
- tap('Circle' if costume2 else 'Cross',.5,1)
+ # CE families select costumes with L1/R1; their chosen variant overrides the
+ # retail Cross/Circle costume byte when confirming (select_variants.c).
+ if costume2:tap('R1',.4,1)
+ tap('Cross',.5,1)
  assert cursor_state(1)['state']==2,cursor_state(1)
+ assert cursor_state(1)['costume']==costume2,cursor_state(1)
  if mode2:tap('Down',.4,1)
  tap('Cross',.8,1)
  for _ in range(19):
-  if read(0x80096F56,1)==16:break
+  if read(0x80096F56,1)==stage:break
   tap('Right',.25)
- assert read(0x80096F56,1)==16
+ assert read(0x80096F56,1)==stage
+ assert read(0x80096F59,1)==ring[stage],('stage ID',read(0x80096F59,1),ring[stage])
  call('press_button',button='Cross',slot=0,duration_frames=3)
  time.sleep(.05);call('release_button',button='Cross',slot=0)
  wait(STATE,19,60);call('set_speed',speed=8)
