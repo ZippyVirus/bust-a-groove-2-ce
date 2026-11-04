@@ -10,8 +10,8 @@ CE C helpers) are reached. Results: results_<mode>.json and shots/ next to this 
 """
 import json, os, struct, subprocess, sys, time
 from pathlib import Path
-OUT = Path(__file__).resolve().parent      # (css/drv export their own HERE)
-ROOT = OUT.parents[2]
+TASK_DIR = Path(__file__).resolve().parent  # (css/drv export their own HERE and OUT)
+ROOT = TASK_DIR.parents[2]
 IMAGE = Path(sys.argv[1]).resolve()
 os.environ['DUCKSTATION_MCP_URL'] = 'http://127.0.0.1:2351/mcp'
 os.environ['BAG2CE_CANDIDATE'] = str(IMAGE)
@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from css import *              # noqa: F401,F403
 import drv
 
-SHOTS = OUT / 'shots'; SHOTS.mkdir(exist_ok=True)
+SHOTS = TASK_DIR / 'shots'; SHOTS.mkdir(exist_ok=True)
 RESULTS = {}
 BUILD = json.loads((IMAGE / 'BUILD.json').read_text())
 ELF = ROOT / 'BAG2_build/generated/c_source/functions/select_functions.elf'
@@ -233,7 +233,7 @@ if __name__ == '__main__':
             globals()['m_' + m]()
         except Exception as e:
             check(m, 'completed without driver error', False, error=repr(e))
-        (OUT / f'results_{m}.json').write_text(json.dumps(dict(image=str(IMAGE), endpoint=drv.URL,
+        (TASK_DIR / f'results_{m}.json').write_text(json.dumps(dict(image=str(IMAGE), endpoint=drv.URL,
             bin_sha256=BUILD.get('BAG2CE_USA.bin'), checks=RESULTS.get(m, [])), indent=1))
     bad = [(m, c['name']) for m, cs in RESULTS.items() for c in cs if not c['ok']]
     print('FAILED:' if bad else 'ALL PASS', bad)
