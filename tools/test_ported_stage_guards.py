@@ -331,9 +331,10 @@ class PortedStageGuards(unittest.TestCase):
                          'every dancer must run the native clip-change rebase')
         actor = 0x80100000
         native_origin = [-784]
-        def clamp(ident, costume, x, base=132):
+        def clamp(ident, costume, x, base=132, camera=0x0C005E94):
             c = cpu.CPU()
             c.blob(0x80010000, final_exe[0x800:])
+            c.put(0x80013E18, camera)
             stub(c, 0x8002A860, 1)       # BAG2's hard-clamp body (GTE sqrt is not emulated): mark entry
             c.put(actor + 4, ident, 1); c.put(actor + 6, costume, 1)
             c.put(actor + 0x1514, base); c.put(actor + 0x1524, -784); c.put(actor + 0x152C, 0)
@@ -356,7 +357,7 @@ class PortedStageGuards(unittest.TestCase):
             self.assertEqual(clamp(ident, costume, -784 + 1200), 100 - (1200 >> 5), (ident, costume))
         # A BAG2 dancer on a BAG1-framed stage: spawn -784, clamp origin still -520 (2026-11-02).
         native_origin[0] = -520
-        self.assertEqual(clamp(2, 0, -784 + 1200), 100 - (1200 >> 5), 'framed stage: BAG1 limit for natives')
+        self.assertEqual(clamp(2, 0, -784 + 1200, camera=0x0C077880), 100 - (1200 >> 5), 'framed stage: BAG1 limit for natives')
         self.assertFalse(self.last_mark, 'framed stage: not the hard clamp')
         native_origin[0] = -784
         for ident, costume in ((0, 4), (0, 2), (21, 0)):
@@ -366,6 +367,9 @@ class PortedStageGuards(unittest.TestCase):
             self.assertEqual(self.last_mark, 0, 'ported dancers must not enter the native clamp')
         self.assertEqual(clamp(3, 0, -784 + 1200), 100, 'natives keep the hard clamp')
         self.assertEqual(self.last_mark, 1, 'natives must enter the native clamp body 8002A860')
+        native_origin[0] = 0  # an ending script moves its origin independently of spawn
+        self.assertEqual(clamp(7, 0, -4000), 100, 'native ending keeps its scripted origin')
+        self.assertEqual(self.last_mark, 1, 'ending must use the original hard-clamp body')
 
 
 if __name__ == '__main__':

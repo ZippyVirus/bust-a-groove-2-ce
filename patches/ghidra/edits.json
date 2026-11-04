@@ -942,13 +942,8 @@
         },
         {
           "offset": 108632,
-          "old": "c8ffbd2734",
-          "new": "88b6000800"
-        },
-        {
-          "offset": 108638,
-          "old": "bfaf",
-          "new": "0000"
+          "old": "c8ffbd273400bfaf",
+          "new": "88b60008c8ffbd27"
         },
         {
           "offset": 118864,
@@ -1187,38 +1182,28 @@
         },
         {
           "offset": 121374,
-          "old": "e2a20f00e39123101e021500e3a20d",
-          "new": "0000f4f7a890f6f7a990140daa8c00"
+          "old": "e2a20f00e39123101e021500e3a20d00e3a21400e4952318510210",
+          "new": "0000f4f7a890f6f7a99001800a3c183e4a8d000c0b3c945e6b3513"
         },
         {
-          "offset": 121390,
-          "old": "e3a214",
-          "new": "8b8c13"
-        },
-        {
-          "offset": 121394,
-          "old": "e495231851021000e2a621101e02218851021200e3a60e",
-          "new": "082d0200292d2448280126504b0101004a2d24482a0103"
+          "offset": 121402,
+          "old": "e2a621101e02218851021200e3a60e",
+          "new": "082d0200292d2448280126504b0101"
         },
         {
           "offset": 121418,
-          "old": "e4a60e00e39110",
-          "new": "2015c8ffbd27f8"
+          "old": "e4a60e00e3911000e49121800a0218",
+          "new": "4a2d24482a0183f320153400bfaff8"
         },
         {
-          "offset": 121426,
-          "old": "e49121800a02",
-          "new": "01083800bd27"
-        },
-        {
-          "offset": 121433,
-          "old": "00e2a61a",
-          "new": "aa000834"
+          "offset": 121434,
+          "old": "e2a61a",
+          "new": "010838"
         },
         {
           "offset": 121438,
           "old": "f1a621186400ffff63242400e3a21400e3a20f00e291",
-          "new": "bfaf6c002315b4152315d81523150680083c90fb098d"
+          "new": "bd276c002315b4152315d81523150680083c90fb098d"
         },
         {
           "offset": 121462,
@@ -8160,7 +8145,7 @@
         {
           "offset": 25702,
           "old": "c2a09061829421186500f756",
-          "new": "b1afb8000724020005247953"
+          "new": "b1afaa000724020005247953"
         },
         {
           "offset": 25715,
@@ -34105,6 +34090,374 @@
           "offset": 20028,
           "old": "44",
           "new": "1c"
+        }
+      ]
+    },
+    {
+      "name": "Kitty-N - Costume 1 - P1",
+      "file": "BUST2.BIN",
+      "locator": {
+        "kind": "overlay",
+        "path": [
+          99,
+          1
+        ]
+      },
+      "size": 25556,
+      "baseline_sha256": "7b7de944161939158d1f5b38d0e3780a7b403b6323b7054970c8923179048eb6",
+      "mapping_evidence": "Character overlay; original loader table. CE may redirect a costume to another package.",
+      "address_status": "Static loader mapping; not runtime-verified in this expansion",
+      "changes": [
+        {
+          "offset": 8456,
+          "old": "3f",
+          "new": "40"
+        },
+        {
+          "offset": 8641,
+          "old": "00a3900b00022408",
+          "new": "2404000324040000"
+        },
+        {
+          "offset": 8650,
+          "old": "62140014040003140200591b42281b0040141d80",
+          "new": "a390581b02240b000524020065100180053cb80b"
+        },
+        {
+          "offset": 8671,
+          "old": "3c581b0224d53907080a",
+          "new": "242a1844001600601000"
+        },
+        {
+          "offset": 8682,
+          "old": "c2a403140200b90b4228140040141d80023cb80b0224d53907080a00c2a40980023cc8a2438c",
+          "new": "0000183ea48c000c033c945e63340200831000000000581b0224d43907080a00c2a40980023c"
+        },
+        {
+          "offset": 8724,
+          "old": "000064900b",
+          "new": "c8a2428c00"
+        },
+        {
+          "offset": 8730,
+          "old": "022408",
+          "new": "000000"
+        },
+        {
+          "offset": 8734,
+          "old": "82141d80023c7429",
+          "new": "42900b0003240500"
+        },
+        {
+          "offset": 8743,
+          "old": "26",
+          "new": "14"
+        },
+        {
+          "offset": 8746,
+          "old": "02",
+          "new": "03"
+        },
+        {
+          "offset": 8748,
+          "old": "1d80043c40",
+          "new": "400083a401"
+        },
+        {
+          "offset": 8754,
+          "old": "62a401",
+          "new": "032402"
+        },
+        {
+          "offset": 8758,
+          "old": "0224d5390708a72c82",
+          "new": "0010a72c43a2440080"
+        },
+        {
+          "offset": 8768,
+          "old": "b829",
+          "new": "a62c"
+        },
+        {
+          "offset": 8771,
+          "old": "a01d80023ca62c40a0",
+          "new": "a20000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "Kitty-N - Costume 1 - P2",
+      "file": "BUST2.BIN",
+      "locator": {
+        "kind": "overlay",
+        "path": [
+          100,
+          0
+        ]
+      },
+      "size": 16340,
+      "baseline_sha256": "d4b10628d09e1866142500ccf19874e14d4aa88a27b81e54492d0ee486acf45f",
+      "mapping_evidence": "Character overlay; original loader table. CE may redirect a costume to another package.",
+      "address_status": "Static loader mapping; not runtime-verified in this expansion",
+      "changes": [
+        {
+          "offset": 6352,
+          "old": "3f",
+          "new": "40"
+        },
+        {
+          "offset": 6537,
+          "old": "00a3900b00022408",
+          "new": "2404000324040000"
+        },
+        {
+          "offset": 6546,
+          "old": "62140014040003140200591b42281b0040141d80",
+          "new": "a390581b02240b000524020065100180053cb80b"
+        },
+        {
+          "offset": 6567,
+          "old": "3c581b02245c5507080a",
+          "new": "242a1844001600601000"
+        },
+        {
+          "offset": 6578,
+          "old": "c2a403140200b90b4228140040141d80023cb80b02245c5507080a00c2a40980023cc8a2438c",
+          "new": "0000183ea48c000c033c945e63340200831000000000581b02245b5507080a00c2a40980023c"
+        },
+        {
+          "offset": 6620,
+          "old": "000064900b",
+          "new": "c8a2428c00"
+        },
+        {
+          "offset": 6626,
+          "old": "022408",
+          "new": "000000"
+        },
+        {
+          "offset": 6630,
+          "old": "82141d80023cc87b",
+          "new": "42900b0003240500"
+        },
+        {
+          "offset": 6639,
+          "old": "26",
+          "new": "14"
+        },
+        {
+          "offset": 6642,
+          "old": "02",
+          "new": "03"
+        },
+        {
+          "offset": 6644,
+          "old": "1d80043c40",
+          "new": "400083a401"
+        },
+        {
+          "offset": 6650,
+          "old": "62a401",
+          "new": "032402"
+        },
+        {
+          "offset": 6654,
+          "old": "02245c550708fb7e82",
+          "new": "0010fb7e43a2440080"
+        },
+        {
+          "offset": 6664,
+          "old": "0c7c",
+          "new": "fa7e"
+        },
+        {
+          "offset": 6667,
+          "old": "a01d80023cfa7e40a0",
+          "new": "a20000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "Kitty-N - Costume 2 - P1",
+      "file": "BUST2.BIN",
+      "locator": {
+        "kind": "overlay",
+        "path": [
+          171,
+          1
+        ]
+      },
+      "size": 25556,
+      "baseline_sha256": "7b7de944161939158d1f5b38d0e3780a7b403b6323b7054970c8923179048eb6",
+      "mapping_evidence": "Character overlay; original loader table. CE may redirect a costume to another package.",
+      "address_status": "Static loader mapping; not runtime-verified in this expansion",
+      "changes": [
+        {
+          "offset": 8456,
+          "old": "3f",
+          "new": "40"
+        },
+        {
+          "offset": 8641,
+          "old": "00a3900b00022408",
+          "new": "2404000324040000"
+        },
+        {
+          "offset": 8650,
+          "old": "62140014040003140200591b42281b0040141d80",
+          "new": "a390581b02240b000524020065100180053cb80b"
+        },
+        {
+          "offset": 8671,
+          "old": "3c581b0224d53907080a",
+          "new": "242a1844001600601000"
+        },
+        {
+          "offset": 8682,
+          "old": "c2a403140200b90b4228140040141d80023cb80b0224d53907080a00c2a40980023cc8a2438c",
+          "new": "0000183ea48c000c033c945e63340200831000000000581b0224d43907080a00c2a40980023c"
+        },
+        {
+          "offset": 8724,
+          "old": "000064900b",
+          "new": "c8a2428c00"
+        },
+        {
+          "offset": 8730,
+          "old": "022408",
+          "new": "000000"
+        },
+        {
+          "offset": 8734,
+          "old": "82141d80023c7429",
+          "new": "42900b0003240500"
+        },
+        {
+          "offset": 8743,
+          "old": "26",
+          "new": "14"
+        },
+        {
+          "offset": 8746,
+          "old": "02",
+          "new": "03"
+        },
+        {
+          "offset": 8748,
+          "old": "1d80043c40",
+          "new": "400083a401"
+        },
+        {
+          "offset": 8754,
+          "old": "62a401",
+          "new": "032402"
+        },
+        {
+          "offset": 8758,
+          "old": "0224d5390708a72c82",
+          "new": "0010a72c43a2440080"
+        },
+        {
+          "offset": 8768,
+          "old": "b829",
+          "new": "a62c"
+        },
+        {
+          "offset": 8771,
+          "old": "a01d80023ca62c40a0",
+          "new": "a20000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "Kitty-N - Costume 2 - P2",
+      "file": "BUST2.BIN",
+      "locator": {
+        "kind": "overlay",
+        "path": [
+          172,
+          0
+        ]
+      },
+      "size": 16340,
+      "baseline_sha256": "d4b10628d09e1866142500ccf19874e14d4aa88a27b81e54492d0ee486acf45f",
+      "mapping_evidence": "Character overlay; original loader table. CE may redirect a costume to another package.",
+      "address_status": "Static loader mapping; not runtime-verified in this expansion",
+      "changes": [
+        {
+          "offset": 6352,
+          "old": "3f",
+          "new": "40"
+        },
+        {
+          "offset": 6537,
+          "old": "00a3900b00022408",
+          "new": "2404000324040000"
+        },
+        {
+          "offset": 6546,
+          "old": "62140014040003140200591b42281b0040141d80",
+          "new": "a390581b02240b000524020065100180053cb80b"
+        },
+        {
+          "offset": 6567,
+          "old": "3c581b02245c5507080a",
+          "new": "242a1844001600601000"
+        },
+        {
+          "offset": 6578,
+          "old": "c2a403140200b90b4228140040141d80023cb80b02245c5507080a00c2a40980023cc8a2438c",
+          "new": "0000183ea48c000c033c945e63340200831000000000581b02245b5507080a00c2a40980023c"
+        },
+        {
+          "offset": 6620,
+          "old": "000064900b",
+          "new": "c8a2428c00"
+        },
+        {
+          "offset": 6626,
+          "old": "022408",
+          "new": "000000"
+        },
+        {
+          "offset": 6630,
+          "old": "82141d80023cc87b",
+          "new": "42900b0003240500"
+        },
+        {
+          "offset": 6639,
+          "old": "26",
+          "new": "14"
+        },
+        {
+          "offset": 6642,
+          "old": "02",
+          "new": "03"
+        },
+        {
+          "offset": 6644,
+          "old": "1d80043c40",
+          "new": "400083a401"
+        },
+        {
+          "offset": 6650,
+          "old": "62a401",
+          "new": "032402"
+        },
+        {
+          "offset": 6654,
+          "old": "02245c550708fb7e82",
+          "new": "0010fb7e43a2440080"
+        },
+        {
+          "offset": 6664,
+          "old": "0c7c",
+          "new": "fa7e"
+        },
+        {
+          "offset": 6667,
+          "old": "a01d80023cfa7e40a0",
+          "new": "a20000000000000000"
         }
       ]
     },

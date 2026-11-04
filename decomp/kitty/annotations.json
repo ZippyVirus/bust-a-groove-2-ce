@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "about": "Original BAG2 Kitty-N analysis for gameplay fixes. Names remain provisional until the original routine and its callers are reconciled. No enabled replacement is declared here.",
+  "about": "Original BAG2 Kitty-N analysis, with a clearly marked new CE hold-policy instruction block. Original phase meanings remain provisional where stated. No whole-function CE replacement is declared.",
   "types_header": "../game_flow/readable/bag2_game_flow_types.h",
   "types_category": "/BAG2CE_GameFlow",
   "globals": [],
@@ -38,7 +38,7 @@
           "entry": "801CE068",
           "name": "Kitty_ClawAdvance",
           "confidence": "Likely",
-          "evidence": "Original instructions 801CE068..801CE847 update nine phases indexed by 801D29B4, target coordinates and timers. Full native phase meanings under investigation. Reviewed 2026-11-03 against original overlay_99_1 bytes; analysis only."
+          "evidence": "Original instructions 801CE068..801CE847 update nine phases indexed by 801D29B4, target coordinates and timers. Full native phase meanings under investigation. Reviewed 2026-11-03 against original overlay_99_1 bytes; analysis only. Phase6 body801CE5E4..801CE75F reconciled in readable/claw_hold_excerpt.c: draws claw, writes victim/companion permanent anchors, raises primary claw Y to cap3000 (7000 on stage11), clears active when native control+44 is nonpositive. A phase6 entry screenshot atY1862 is ascent, not full lift. Native Pinky-stage hold probe atY3000 has victim out of view; wider reported case still unresolved."
         },
         {
           "entry": "801CE848",
@@ -69,11 +69,94 @@
           "name": "Kitty_DispatchEvent",
           "confidence": "Likely",
           "evidence": "Original Event table 800565DC index7 contains address; large switch on event argument. Full draw/update split pending. Reviewed 2026-11-03 against original overlay_99_1 bytes; analysis only."
+        },
+        {
+          "entry": "801CEA18",
+          "name": "Kitty_ClawDrawPose",
+          "confidence": "Likely",
+          "evidence": "Original body801CEA18..801CEE67 builds prop matrices at claw primary/companion poses, emits Model_DrawTree calls80029D84 and restores camera matrix. Called before held-victim anchor update at801CE5E4. Exact prop-node/draw ABI remains partly unnamed; no CE replacement."
         }
       ],
       "flow_overrides": [],
       "comments": [],
-      "labels": []
+      "labels": [
+        {
+          "at": "801CE6AC",
+          "name": "CE_KittyClawHoldPolicy",
+          "confidence": "Confirmed",
+          "comment": "NEW CE bounded instruction block: native3000 threshold parks at7000 only with a ported camera installed. Both native stage ceilings, companion pre-clamp sum and release timer path retained.",
+          "evidence": "tools/kitty_claw_visibility.py, readable/ce_claw_hold_policy.c and test_kitty_claw_visibility.py. Native reference remains in readable/claw_hold_excerpt.c and saved pre-edit disassembly."
+        }
+      ]
+    },
+    {
+      "component": "Kitty-N - Costume 1 - P2",
+      "program": "/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P2",
+      "functions": [
+        {
+          "entry": "801D4E84",
+          "name": "Kitty_ClawAdvance",
+          "confidence": "Likely",
+          "evidence": "Native function prologue and the hold/release instruction sequence reconciled against this overlay baseline and original archive. P1 hold801CE6AC..801CE75F, P2 hold801D54C8..801D557B. Same physical anchor writes and3000/7000 cap; private claw/flag offsets differ by side. readable/claw_hold_excerpt.c describes the phase6 subset only. Full phase meanings remain under investigation."
+        }
+      ],
+      "flow_overrides": [],
+      "comments": [],
+      "labels": [
+        {
+          "at": "801D54C8",
+          "name": "CE_KittyClawHoldPolicy",
+          "confidence": "Confirmed",
+          "comment": "NEW CE bounded instruction block: native3000 threshold parks at7000 only with a ported camera installed. Both native stage ceilings, companion pre-clamp sum and release timer path retained.",
+          "evidence": "tools/kitty_claw_visibility.py, readable/ce_claw_hold_policy.c and test_kitty_claw_visibility.py. Native reference remains in readable/claw_hold_excerpt.c and saved pre-edit disassembly."
+        }
+      ]
+    },
+    {
+      "component": "Kitty-N - Costume 2 - P1",
+      "program": "/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P1",
+      "functions": [
+        {
+          "entry": "801CE068",
+          "name": "Kitty_ClawAdvance",
+          "confidence": "Likely",
+          "evidence": "Native function prologue and the hold/release instruction sequence reconciled against this overlay baseline and original archive. P1 hold801CE6AC..801CE75F, P2 hold801D54C8..801D557B. Same physical anchor writes and3000/7000 cap; private claw/flag offsets differ by side. readable/claw_hold_excerpt.c describes the phase6 subset only. Full phase meanings remain under investigation."
+        }
+      ],
+      "flow_overrides": [],
+      "comments": [],
+      "labels": [
+        {
+          "at": "801CE6AC",
+          "name": "CE_KittyClawHoldPolicy",
+          "confidence": "Confirmed",
+          "comment": "NEW CE bounded instruction block: native3000 threshold parks at7000 only with a ported camera installed. Both native stage ceilings, companion pre-clamp sum and release timer path retained.",
+          "evidence": "tools/kitty_claw_visibility.py, readable/ce_claw_hold_policy.c and test_kitty_claw_visibility.py. Native reference remains in readable/claw_hold_excerpt.c and saved pre-edit disassembly."
+        }
+      ]
+    },
+    {
+      "component": "Kitty-N - Costume 2 - P2",
+      "program": "/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P2",
+      "functions": [
+        {
+          "entry": "801D4E84",
+          "name": "Kitty_ClawAdvance",
+          "confidence": "Likely",
+          "evidence": "Native function prologue and the hold/release instruction sequence reconciled against this overlay baseline and original archive. P1 hold801CE6AC..801CE75F, P2 hold801D54C8..801D557B. Same physical anchor writes and3000/7000 cap; private claw/flag offsets differ by side. readable/claw_hold_excerpt.c describes the phase6 subset only. Full phase meanings remain under investigation."
+        }
+      ],
+      "flow_overrides": [],
+      "comments": [],
+      "labels": [
+        {
+          "at": "801D54C8",
+          "name": "CE_KittyClawHoldPolicy",
+          "confidence": "Confirmed",
+          "comment": "NEW CE bounded instruction block: native3000 threshold parks at7000 only with a ported camera installed. Both native stage ceilings, companion pre-clamp sum and release timer path retained.",
+          "evidence": "tools/kitty_claw_visibility.py, readable/ce_claw_hold_policy.c and test_kitty_claw_visibility.py. Native reference remains in readable/claw_hold_excerpt.c and saved pre-edit disassembly."
+        }
+      ]
     }
   ]
 }

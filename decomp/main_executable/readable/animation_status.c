@@ -18,7 +18,7 @@ _Static_assert(__builtin_offsetof(NativeAnimCtrl,request_wait)==0x44,"native req
 extern s32 g_FrameStep; /* prelink8006EE8C */
 
 /* 8002A938..8002A9CB, Confirmed. Bit0 predicts end on the next animation
- * update; bit1 reports the clip's loop byte. All arithmetic wraps as u32. */
+ * update; bit1 reports nonzero clip-descriptor byte5 (meaning unknown). All arithmetic wraps as u32. */
 u32 Anim_PeekEndFlags(NativeAnimCtrl *ctrl)
 {
     u32 actor=ctrl->actor,advance,clip,frame,table,flags;

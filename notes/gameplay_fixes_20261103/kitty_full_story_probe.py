@@ -9,8 +9,9 @@ import drv
 assert drv.state()==15
 drv.write(0x800527FC,bytes((100,0)))
 print('Existing DEBUG CPU override fixture P1=100 P2=0. Native campaign progression, no route/score writes.',flush=True)
-os.environ['CAMERA_PROBE_NAME']='kitty_full_story'
-os.environ['CAMERA_SECONDS']='480'
+os.environ.setdefault('CAMERA_PROBE_NAME','kitty_full_story')
+os.environ.setdefault('CAMERA_SECONDS','480')
+os.environ['RESTORE_STORY_POOL']='1'
 os.environ['ALLOW_ENDING']='1'
 os.environ['CAPTURE_RESULTS']='1'
 os.environ['UV_AUDIT']='1'

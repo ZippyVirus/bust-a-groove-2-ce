@@ -171,7 +171,8 @@ static __attribute__((noinline)) void action_hints(int side)
      * beats back to the actual chart timestamp, then hide two beats before solo. */
     cutoff=g_BeatAheadIndex+g_SectionBeatsLeft-3;
     if((unsigned)(g_NextSectionType-1)<2 && cutoff>=0 && g_XaClock>=g_BeatTimes[cutoff])return;
-    action_label(side,2,side?464:48,184,side);
+    /* Leave the native MISS text at y180 clear below this seven-pixel label. */
+    action_label(side,2,side?464:48,170,side);
 }
 
 /* Preserve the original 12-vblank sine-envelope button animation. */

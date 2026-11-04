@@ -1,0 +1,62 @@
+{
+  "ending_vram_sheet_matches_gameplay_sheet": false,
+  "ending_hint_strips": [
+    {
+      "text": "L1",
+      "identical_to_hint": false,
+      "nonzero": 30,
+      "hint_ink_pixels": 125,
+      "different_pixels": 127
+    },
+    {
+      "text": "L2",
+      "identical_to_hint": false,
+      "nonzero": 45,
+      "hint_ink_pixels": 162,
+      "different_pixels": 163
+    },
+    {
+      "text": "R1",
+      "identical_to_hint": false,
+      "nonzero": 45,
+      "hint_ink_pixels": 152,
+      "different_pixels": 149
+    },
+    {
+      "text": "R2",
+      "identical_to_hint": false,
+      "nonzero": 16,
+      "hint_ink_pixels": 190,
+      "different_pixels": 186
+    },
+    {
+      "text": "CIRCLE",
+      "identical_to_hint": false,
+      "nonzero": 194,
+      "hint_ink_pixels": 490,
+      "different_pixels": 498
+    },
+    {
+      "text": "CROSS",
+      "identical_to_hint": false,
+      "nonzero": 16,
+      "hint_ink_pixels": 457,
+      "different_pixels": 457
+    },
+    {
+      "text": "ATTACK",
+      "identical_to_hint": false,
+      "nonzero": 0,
+      "hint_ink_pixels": 518,
+      "different_pixels": 518
+    },
+    {
+      "text": "DODGE",
+      "identical_to_hint": false,
+      "nonzero": 0,
+      "hint_ink_pixels": 483,
+      "different_pixels": 483
+    }
+  ],
+  "interpretation": "Ending sampled the same VRAM page, but it contains a different texture. Every hint strip is byte-distinct from the gameplay lettering."
+}

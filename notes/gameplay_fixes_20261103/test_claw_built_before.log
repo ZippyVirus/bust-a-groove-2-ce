@@ -1,0 +1,14 @@
+.F...
+======================================================================
+FAIL: test_built_four_overlays_change_only_the_reviewed_hold_and_release_entry (test_kitty_claw_visibility.ClawVisibility.test_built_four_overlays_change_only_the_reviewed_hold_and_release_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\workspace\gameplay-fixes-20261103\tools\test_kitty_claw_visibility.py", line 72, in test_built_four_overlays_change_only_the_reviewed_hold_and_release_entry
+    self.assertEqual(archive[offset:offset+size],expected,name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'\x10\x00\x00\x00\x00\x00\x00\x00 \x00\x0[86613 chars]\x80' != bytearray(b'\x10\x00\x00\x00\x00\x00\x00\x[86641 chars]x80') : Kitty-N - Costume 1 - P1
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.337s
+
+FAILED (failures=1)

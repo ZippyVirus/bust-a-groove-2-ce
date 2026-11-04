@@ -125,6 +125,8 @@ class TimingTests(unittest.TestCase):
             self.assertTrue(all(c['palette']==12 and c['rgb']==[128,128,128] and c['font']=='name' and '/' not in c['text'] for c in calls))
             self.assertEqual(calls[0]['x']+calls[0]['width'],227+side*255)
             self.assertEqual(calls[0]['y'],102)
+            self.assertLessEqual(calls[1]['y']+7,180, 'attack hint must clear native MISS text')
+            self.assertGreater(calls[1]['y'],146+12, 'leave room below the combo/freeze word')
 
     def test_action_hints_follow_explicit_independent_profiles(self):
         for side in (0,1):

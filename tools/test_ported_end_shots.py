@@ -99,14 +99,15 @@ class StartPositions(unittest.TestCase):
         self.assertIn('(slot ? 520 : -520)', header)
         self.assertIn('slot ? 264 : -264', header, '520 + 264 = 784')
 
-    def test_clamp_guard_compares_spawn_and_origin(self):
+    def test_clamp_guard_uses_the_installed_stage_camera(self):
         import bag1_movement as M
         e = exe()
         guard = M.patches()[M.CLAMP_GUARD]
         self.assertEqual(e[at(M.CLAMP_GUARD):at(M.CLAMP_GUARD) + len(guard)], guard)
         words = struct.unpack(f'<{len(guard)//4}I', guard)
-        self.assertIn(0x8CAA0D14, words, 'lw t2,0xd14(a1): spawn x (actor +0x1524)')
-        self.assertIn(0x8C8B0000, words, 'lw t3,0(a0): the clamp origin')
+        self.assertIn(0x8D4A3E18, words, 'lw t2,0x3e18(t2): final stage-camera call')
+        self.assertNotIn(0x8CAA0D14, words, 'scripted origins need not equal spawn')
+        self.assertLessEqual(M.CLAMP_GUARD+len(guard),0x8002DA6C, 'preserve the select fix-up')
         self.assertEqual(word(e, at(M.CLAMP_HOOK)), 0x08000000 | (M.CLAMP_GUARD >> 2) & 0x3FFFFFF)
 
 
@@ -143,16 +144,23 @@ class FeverTheme(unittest.TestCase):
         self.assertEqual(word(e, at(F.SITE)), 0x08000000 | (F.STUB >> 2) & 0x3FFFFFF)
         self.assertLessEqual(F.STUB + len(code), F.STUB_END)
 
-    def test_stub_slot_is_a_vacated_table(self):
-        """Zero on disc is not free: the game fills some zero ranges at boot. A moved table's old slot
-        has no reader left, which is what makes this one safe."""
-        table = next(t for t in N.TABLES if t.old == F.STUB)
-        self.assertIsNone(table.home)
-        self.assertNotEqual(table.new, table.old)
-        self.assertGreaterEqual(table.size, F.STUB_END - F.STUB)
+    def test_stub_has_its_own_reserved_data_area_allocation(self):
+        self.assertEqual(F.STUB, N.reserved('FeverStub'))
+        self.assertEqual(F.STUB_END - F.STUB, dict(N.RESERVED)['FeverStub'])
+        self.assertGreaterEqual(F.STUB, N.R.BSS_START)
+        self.assertLessEqual(F.STUB_END, N.R.BSS_START + N.R.SHIFT)
+        for table in N.TABLES:
+            self.assertTrue(table.new + table.new_size <= F.STUB or F.STUB_END <= table.new,
+                            f'Fever playback overlaps {table.name}')
         import widescreen
         for lo, hi, _ in widescreen.SLOTS.values():
             self.assertTrue(hi <= F.STUB or F.STUB_END <= lo, 'the widescreen code owns this slot')
+
+    def test_stub_does_not_overlap_runtime_save_buffers(self):
+        import save_block
+        for s in save_block.INSTANCES:
+            self.assertTrue(s.new + save_block.NEW_SIZE <= F.STUB or F.STUB_END <= s.new,
+                            f'Fever playback overlaps runtime {s.name}')
 
     def test_feverbegin_stays_retail(self):
         """The native routine is untouched: only the stub decides."""
@@ -173,6 +181,12 @@ class FeverTheme(unittest.TestCase):
             u = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 | UC_MODE_LITTLE_ENDIAN)
             u.mem_map(0, 0x200000)                # the MIPS model maps kseg0 onto physical memory
             u.mem_write(0x10000, e[0x800:])
+            # Ordinary campaign completion/card activity writes the backup buffers.
+            # Their zero initial image is not a valid code-allocation test.
+            import save_block
+            backup = next(s for s in save_block.INSTANCES if s.name == 'g_SaveBackupB')
+            saved = b'BUST_A_GROOVE_2\0'.ljust(save_block.NEW_SIZE, b'\0')
+            u.mem_write(backup.new & 0x1FFFFFFF, saved)
             u.mem_write(0x13E18, struct.pack('<I', call))
             u.mem_write(F.CHART & 0x1FFFFFFF, struct.pack('<2H', *chart))
             u.reg_write(r.UC_MIPS_REG_A0, track)
@@ -194,6 +208,7 @@ class FeverTheme(unittest.TestCase):
             self.assertEqual(u.reg_read(r.UC_MIPS_REG_A1), 0x55, 'Xa_Play keeps its second argument')
             self.assertEqual(u.reg_read(r.UC_MIPS_REG_RA), 0x80012340, 'and its return address')
             self.assertEqual(u.reg_read(r.UC_MIPS_REG_SP), 0x801ff000)
+            self.assertEqual(bytes(u.mem_read(backup.new & 0x1FFFFFFF, len(saved))), saved)
             return route, volume, head
         native, ported = F.NATIVE_FRAME_CALL, 0x0C077DC0
         retail = (98, 778)

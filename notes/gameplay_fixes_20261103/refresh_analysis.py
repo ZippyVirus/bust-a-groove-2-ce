@@ -4,6 +4,11 @@ from studio_import import *
 edits=ROOT/'patches/ghidra/edits.json';before=json.loads(edits.read_text())
 for name in ('timing_display','kitty','main_executable','frida_stage'):
  source=ROOT/'decomp'/name/'annotations.json'
+ if name=='kitty':
+  # Retain GUI consumers for every program while the script applies and releases
+  # its own consumer; otherwise a previously unopened unsaved program can close.
+  for section in json.loads(source.read_text())['sections']:
+   request('select_program',True,project='BAG2CE_Studio',path=section['program'])
  if name=='main_executable':
   payload=json.loads(source.read_text())
   payload['types_header']=str(ROOT/'decomp/game_flow/readable/bag2_game_flow_types.h')
@@ -27,6 +32,9 @@ for name in ('timing_display','kitty','main_executable','frida_stage'):
  print(script('BAG2CE_ApplyAnnotations.java',[str(source),'studio']),flush=True)
 for path in ('/CE Workspace/Game Flow','/CE Workspace/Main Executable',
  '/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1',
+ '/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P2',
+ '/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P1',
+ '/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P2',
  '/CE Workspace/Stages/Frida - Stage','/CE Workspace/Stages/Hamm - Stage'):
  # Resolve stage paths from the manifest; avoid assuming the folder name.
  if '/Stages/' in path:

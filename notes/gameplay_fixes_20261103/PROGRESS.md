@@ -3,7 +3,8 @@
 Worktree: C:/workspace/gameplay-fixes-20261103. Canonical unrelated dirty work preserved.
 Completed capacity source secured in 160a567, reconciled with gameplay checkpoint in 6e0aff8.
 Shared Studio byte union was verified, not resolved by choosing a JSON side.
-Primary DuckStation 2346 is explicitly authorized; PID7476 verified. No old states or card saves.
+Primary DuckStation 2346 is explicitly authorized; PID7476 verified. No old states. The full campaign
+test invoked native autosave. See the card-preference restoration evidence below.
 
 ## Implemented and evidence
 
@@ -26,3 +27,94 @@ Primary DuckStation 2346 is explicitly authorized; PID7476 verified. No old stat
 The latest requested Combo/name-font revision is implemented and cold-boot verified in the isolated hud_names image. Full requested scope includes claw consistency, Pinky left-edge particles, Kitty result truncation, icon corners/height, song loudness, ending completion/Z placement, intermittent P2 Mix markers and Hamm camera stability. Do not mark all13 requests complete from build gates or these partial observations. Final canonical candidate integration and sealed handoff have not been performed. No publication or push.
 
 Native Pinky campaign observations: five wins reached with real campaign transitions from the RAM-only pool fixture, then P1 lost on node5 at CPU30 vs0. Card unchanged. This is not story completion. Two result MP4 captures and native clip-frame traces are in kitty_story_continuation; animation truncation has not yet been established.
+
+## Later full-story evidence and Fever/save-buffer fix
+
+The full Kitty story fixture (real 1P selection, temporary RAM rival pool and existing DEBUG CPU
+override, no route/score writes) reached all eight native nodes, autosave and ending entry, then
+raised ReservedInstruction with EPC80052D78. Paused RAM contains the save signature there. The
+final-linked Xa_Play jump targets this same address: bag1_fever's stub reused g_SaveBackupB's
+runtime home. This is a second defect, separate from the previously repaired GPU packet-half
+boundary. Retired-layout regressions in test_fever_overlap_before.log show the actual CPU exception
+after populating that buffer, and the exact allocation overlap.
+
+FeverStub now has its own 152-byte reservation at8005F6D0 in the inserted data area (132 code bytes).
+Existing tables, fixed freed-RAM roster/icon allocations and save-buffer homes retain their addresses.
+build_fever_allocation.log passed310 port/11 widescreen/3 Options checks. Disc SHA256:
+26807137935965df996bfcd72160dba560fe06ea95fa9fa5f10b65fe00c5416c.
+
+The cold-booted retest in kitty_story_fever_fixed completed native route0..7, Fever and Kitty's
+credits/ending (timer0..19004 sampled) and reached native state30 via33. In final RAM, g_SaveBackupB
+contains the save signature while the new Fever stub still exactly matches the disc. No CPU state
+or route transition was forced. This verifies the reproduced normal-Kitty story crash fix, not
+every character/costume ending or the reported ending Z issue. The HUD UV audit found no other
+gameplay-state primitive sampling the new hint glyph strips. Ending-state hits require a separate
+VRAM texture-lifetime check because the credits reuse that page.
+
+The first full story's autosave also persisted temporary rival-pool fixture bytes45..47. That was
+an unintended test side effect. Only those preferences were restored from the recorded pre-fixture
+RAM, through native Options > MEMORY CARD > SAVE DATA, then verified by cold reload. No card file
+was reset/replaced. fixture_preferences_restored/results.json records the native save, valid record
+checksums and preserved new campaign-clear flag. The corrected full-story harness restores all
+temporary pool fields in RAM once node7 is loaded, before native autosave. Its retest left the card
+byte-identical (SHA25649ca0841751c3aff17c57bfd3906d64da8b96f89a63d9d1f287bae3edb30b9c8).
+
+## Claw clarification
+
+The user means the grabbed opponent remaining visible at the top after the lift finishes, not
+missing claw geometry. Native P1/normal Kitty's hold body801CE5E4..801CE75F writes the victim's
+permanent anchor from the claw pose and clamps primary claw Y at3000, or7000 on native stage11.
+The prior phase6 screenshot was at Y1862 during ascent, so it was not evidence about full lift.
+claw_hold_stage_16 captures a real Kitty-versus-Comet attack on Pinky's stage at Y3000: the victim
+is out of view in that home shot. A separately labelled RAM-only7000 experiment also hides it;
+that experiment is not a changed-disc fix or feature validation. Need other angles/opponents and
+ported stages before selecting the visibility fix. Card unchanged by this probe.
+
+Later exact reproduction: the user specified Kitty versus Pinky on Pinky's stage. Real selections
+and R1 attacks in claw_kitty_pinky_repro show Pinky's feet at the top edge while claw Y is3000.
+The new bounded hold block in tools/kitty_claw_visibility.py is imported into both sides/costumes.
+It retains the native ceiling threshold and release timer, but crossing that ceiling on a ported
+stage parks at the existing native-stage11 offscreen height7000. A gradual higher ceiling alone
+can outlast a short attack; the changed-disc policy does not add ascent time. Native stages and
+all four release paths match original instructions in execution tests. The whole built overlays
+differ from their native baselines only at this reviewed block and its release branch.
+
+build_claw_ending_guard_retry.log passed318 port/11 widescreen/3 Options checks. Disc SHA256:
+ac88658369adeb15901e0e598f6eacc8ff08235e27a5deb7080c418418c39eee.
+claw_kitty_pinky_fixed is a cold boot of that disc, without RAM code changes: Pinky is fully out
+of view during the high hold, then back at currentY945/permanentY0 by clock4490. Card unchanged.
+Actual P2/costume runtime checks and other stages remain to be run, beyond four-overlay execution.
+
+## Ending origin and hint spacing
+
+The old movement guard inferred port framing from spawnX!=controlOriginX. Kitty's native ending
+deliberately moves origin to(0,80,-4550) at timer2136 while spawn stays(-672,0,0). The old guard
+selected the spawn-centred soft clamp and pulled her from Z-4247 to-427 over142 ticks. The new
+guard uses the installed stage-camera call to identify port framing, retains native handling for
+native dancers in native scenes, and still uses soft limits for imported dancers/ported stages.
+Original clamp body8002A858..8002A937 is reconciled in readable/actor_root_clamp.c. Its guard still
+fits64 bytes without touching unknown data at8002DA60..8002DA6B or the select helper at8002DA6C.
+The stack step is in the entry jump delay and RA save in the guard branch delay. Three focused
+guard tests plus the shipped-entry integration fixture preserve the framed-stage behavior and
+add the ending-origin case. The old fixture was updated to install its actual ported camera,
+retaining its original soft-limit assertion. No gate was removed or relaxed.
+
+kitty_ending_origin_fixed cold-booted the native Ending Viewer:19 samples in timer2150..3000 keep
+the scriptedZ-4550 origin and dancer within1100 of it. Credits complete through timer19012 to
+state6, card unchanged. This verifies normal Kitty placement, not all characters/costumes.
+Ending GPU audit hits use a separately uploaded texture: ending_texture_lifetime.json compares
+native VRAM with the gameplay HUD sheet and confirms all eight hint strips differ.
+
+Native audio_runtime cold boots verify Frida track29/master127/applied240, Hamm27/127/255 and
+Heat(BAG1)24/127/185. Ten-second native audio/video captures were retained; card unchanged.
+
+The attack hint moved from184 to170 after a capture showed overlap with native MISS at180.
+Seven-pixel blue name lettering, Combo/freeze centre146 and Dodge102 remain. The spacing change
+is imported into Studio,41 timing tests pass, and only Game Flow exported bytes changed during
+that import. This last spacing revision has not yet been rebuilt or cold-boot checked.
+
+Latest user clarifications: icon defect is the ordinary single-player loading map, not Stage
+Select or the VS logo; the animation report means Kitty's win pose after YOU WIN. The corrected
+campaign_loading_probe captures through the full load rather than stopping on state15 entry.
+campaign_pinky_icons_full reproduces the dark bitmap shadow and restores fixture preferences in
+RAM; card unchanged. Icon-shadow correction and precise win-pose end tracing remain pending.

@@ -227,14 +227,19 @@ change after a travelling finisher):
 - Natives keep both native paths on native stages. On a BAG1-framed stage every dancer takes the
   soft clamp (2026-11-02, user report that BAG2 dancers stood too close): the start itself was right,
   +-784 as BAG1's 80030990/800309AC, but BAG2's clamp stayed centred on +-520, so outward steps ratcheted
-  the anchor inward (Heat vs Comet: 950 apart by beat 20). The guard compares spawn x with the clamp's
-  origin x. Guard: `test_end_shots.StartPositions` in `tools/test_ported_end_shots.py`.
+  the anchor inward (Heat vs Comet: 950 apart by beat20). The guard now compares the installed camera
+  call at80013E18 with the native call. Spawn and scripted origin can differ on native endings:
+  Kitty's ending moves origin to(0,80,-4550) while spawn stays(-672,0,0), and the former spawn/origin
+  heuristic incorrectly pulled her back toward spawn. The guard still fits its64 bytes: the native
+  stack step moved into the entry jump delay, and the guard branch saves RA before entering either
+  path. Preserve both delay slots. Guards: `tools/test_movement_stage_guard.py`,
+  `test_ported_end_shots.StartPositions` and the shipped-entry test below.
 Guard: `test_ported_stage_guards.test_ported_dancers_use_bag1_soft_clamp` (runs the shipped
 clamp entry). Runtime (Hamm, CPU 90): no position jump at 57 clip changes (max 230 per
 0.23 s sample vs 423 within clips), max 584 from spawn; anchor -795..9 (was -1283..-66).
 
 The clamp guard occupies 8002DA20..8002DA5F (it grew into the retired anchor guard), the retired icon-only map table (the retired
-anchor guard 8002DA08..8002DA33 is zeroed).
+anchor guard 8002DA08..8002DA1F is zeroed).
 The map must continue using the complete native table at 800569FC, and the
 active select helper at 8002DA6C must remain intact. Never regenerate the old
 Frida runtime/map layout over these live Studio edits.
@@ -795,10 +800,15 @@ request; BAG2's native shots are framed for BAG2's stages and cut in too close h
   as edits (`tools/bag1_event_camera.py`).
 - FeverTime_Begin stays retail; a stub on `Xa_Play` (`tools/bag1_fever.py`) picks XA track 22 and chart
   timing 113 / 895 when 80013E18 is not `jal Camera_BuildMatrix`, and every other song restores 98 / 778.
-- **Zero on disc is not free:** check a RAM dump from a running match first. A moved table's old slot is
-  safe because nothing reads it any more (`native_tables`), once you check widescreen does not own it.
+- **Zero on disc is not free:** account for every runtime owner, including relocated save buffers.
+  The old HandlerB table at80052D78 is `g_SaveBackupB`, not a code cave. A Fever stub placed there
+  ran until campaign autosave replaced it with `BUST_A_GROOVE_2`, then the next XA call raised a CPU
+  exception. `tools/bag1_fever.py` now uses the 152-byte `native_tables.RESERVED` FeverStub allocation
+  at8005F6D0, after the other data-area blocks. Do not reuse the save-buffer slot or move the fixed
+  roster/icon allocations. Runtime story evidence: `notes/gameplay_fixes_20261103/PROGRESS.md`.
 - Guards: `tools/test_ported_end_shots.py`, in the mandatory gate. Run Fever at runtime: the gate cannot
-  see a table the game fills at boot.
+  infer unknown runtime owners. Its save-buffer overlap check and execution with a populated save
+  backup fail the retired placement; the exact arithmetic and routing checks remain mandatory.
 
 ### BAG1 version of a BAG2 character (Heat (BAG1), native id 23, 2026-11-02)
 

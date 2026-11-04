@@ -28,14 +28,14 @@
    "component": "Main Executable",
    "name": "Actor_RebaseRootOnClipChange",
    "confidence": "Confirmed",
-   "evidence": "Retail routine samples current clip root with 800128CC and sets actor+14B8/+14C0 to world X/Z (+810/+818) minus root X/Z when actor+3 is nonzero. Called by animation update on clip transitions/loops. CE shared guard preserves imported id-0 costume>=2 anchors. See notes/hamm_movement_20261024."
+   "evidence": "Retail routine samples current clip root with 800128CC and sets actor+14B8/+14C0 to world X/Z (+810/+818) minus root X/Z when actor+3 is nonzero. Called by animation update on clip transitions/loops. CE retains this original rebasing for every dancer; the separate travel clamp selects the port policy. See notes/hamm_movement_20261024."
   },
   {
    "address": "8002A858",
    "component": "Main Executable",
    "name": "Actor_ClampRootTravel",
    "confidence": "Confirmed",
-   "evidence": "Retail routine computes XZ distance from origin param1 to world position param2 and subtracts normalized excess beyond param3 from permanent anchor param4. Animation update passes actor+810 and actor+14B8. Separate from clip-transition rebasing; observed Hamm anchor drift until the shared CE import guard was added. See notes/hamm_movement_20261024."
+   "evidence": "Retail routine computes XZ distance from origin param1 to world position param2 and subtracts normalized excess beyond param3 from permanent anchor param4. Animation update passes actor+810 and actor+14B8. Separate from clip-transition rebasing; observed Hamm anchor drift until the shared CE import guard was added. See notes/hamm_movement_20261024. Original8002A858..8002A937 reconciled in readable/actor_root_clamp.c and native_clamp_listing.txt. CE framing guard uses installed stage-camera call, not spawn!=origin: native ending scripts deliberately change their clamp origin (Kitty timer2136 origin(0,80,-4550), spawn(-672,0,0))."
   },
   {
    "address": "80048234",
@@ -1023,7 +1023,7 @@
    "component": "Main Executable",
    "name": "Anim_PeekEndFlags",
    "confidence": "Confirmed",
-   "evidence": "Original 8002A938..8002A9CB reconciled byte-for-byte with current prelink, 2026-11-03. Predicts next update frame using controller fraction/rate and g_FrameStep, returns bit0 end-of-clip and bit1 loop byte. Readable animation_status.c. Actor_GetAnimStatus gates it until ctrl+44 wait<1; match result exit waits on both bit0 values."
+   "evidence": "Original 8002A938..8002A9CB reconciled byte-for-byte with current prelink, 2026-11-03. Predicts next update frame using controller fraction/rate and g_FrameStep, returns bit0 end-of-clip and bit1 when clip-descriptor byte5 is nonzero (its semantic meaning remains unknown). Readable animation_status.c. Actor_GetAnimStatus gates it until ctrl+44 wait<1; match result exit waits on both bit0 values."
   }
  ],
  "globals": [

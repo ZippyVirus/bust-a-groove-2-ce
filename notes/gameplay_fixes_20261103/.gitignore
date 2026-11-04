@@ -1,0 +1,13 @@
+# Runtime captures remain on disk. Curated handoff evidence is added explicitly.
+*.log
+*.ram
+*.mp4
+*.png
+*.bin
+*.txt
+*.json
+/*/
+# Retained earlier failed/one-off diagnostics, not required by the handoff.
+ending_extend.py
+options_continue.py
+annotate_kitty.py

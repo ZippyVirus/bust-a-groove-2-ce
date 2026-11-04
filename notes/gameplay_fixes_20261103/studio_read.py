@@ -15,6 +15,13 @@ def request(endpoint,post=False,**params):
 
 assert request('project_job').get('state') in (None,'idle','complete','failed','error','cancelled')
 groups={
+ 'xa_start':('/CE Workspace/Main Executable',['80035760','80038E80']),
+ 'actor_draw':('/CE Workspace/Main Executable',['8002F4A0','80029D4C']),
+ 'root_clamp':('/CE Workspace/Main Executable',['8002A858','8002ABA8']),
+ 'kitty_target':('/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1',['801CEA18']),
+ 'kitty_p2_hold':('/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P2',['801D4E84']),
+ 'kitty_altp1_hold':('/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P1',['801CE068']),
+ 'kitty_altp2_hold':('/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P2',['801D4E84']),
  'anim_status':('/CE Workspace/Main Executable',['8002A938']),
  'main':('/CE Workspace/Main Executable',['80011758','80011C3C','800229FC','80011F00','800118F4','80011A04']),
  'frame':('/CE Workspace/Main Executable',['8001361C','8002F1EC']),

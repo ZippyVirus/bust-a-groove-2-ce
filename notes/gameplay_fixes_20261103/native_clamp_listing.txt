@@ -1,0 +1,63 @@
+
+notes\gameplay_fixes_20261103\native_clamp.bin:     file format binary
+
+
+Disassembly of section .data:
+
+8002a858 <.data>:
+8002a858:	27bdffc8 	addiu	sp,sp,-56
+8002a85c:	afbf0034 	sw	ra,52(sp)
+8002a860:	afb40030 	sw	s4,48(sp)
+8002a864:	afb3002c 	sw	s3,44(sp)
+8002a868:	afb20028 	sw	s2,40(sp)
+8002a86c:	afb10024 	sw	s1,36(sp)
+8002a870:	afb00020 	sw	s0,32(sp)
+8002a874:	8ca30000 	lw	v1,0(a1)
+8002a878:	8c820000 	lw	v0,0(a0)
+8002a87c:	00000000 	nop
+8002a880:	00628823 	subu	s1,v1,v0
+8002a884:	02310018 	mult	s1,s1
+8002a888:	8ca30008 	lw	v1,8(a1)
+8002a88c:	8c820008 	lw	v0,8(a0)
+8002a890:	00004012 	mflo	t0
+8002a894:	00628023 	subu	s0,v1,v0
+8002a898:	00000000 	nop
+8002a89c:	02100018 	mult	s0,s0
+8002a8a0:	00c0a021 	move	s4,a2
+8002a8a4:	00e09821 	move	s3,a3
+8002a8a8:	00002012 	mflo	a0
+8002a8ac:	0c0114b7 	jal	0x800452dc
+8002a8b0:	01042021 	addu	a0,t0,a0
+8002a8b4:	00409021 	move	s2,v0
+8002a8b8:	0292102b 	sltu	v0,s4,s2
+8002a8bc:	10400016 	beqz	v0,0x8002a918
+8002a8c0:	27a40010 	addiu	a0,sp,16
+8002a8c4:	00802821 	move	a1,a0
+8002a8c8:	afb10010 	sw	s1,16(sp)
+8002a8cc:	afa00014 	sw	zero,20(sp)
+8002a8d0:	0c011503 	jal	0x8004540c
+8002a8d4:	afb00018 	sw	s0,24(sp)
+8002a8d8:	8fa30010 	lw	v1,16(sp)
+8002a8dc:	02542823 	subu	a1,s2,s4
+8002a8e0:	00650018 	mult	v1,a1
+8002a8e4:	00001812 	mflo	v1
+8002a8e8:	8fa40018 	lw	a0,24(sp)
+8002a8ec:	00000000 	nop
+8002a8f0:	00850018 	mult	a0,a1
+8002a8f4:	8e620000 	lw	v0,0(s3)
+8002a8f8:	00031b03 	sra	v1,v1,0xc
+8002a8fc:	00431023 	subu	v0,v0,v1
+8002a900:	8e630008 	lw	v1,8(s3)
+8002a904:	ae620000 	sw	v0,0(s3)
+8002a908:	00002012 	mflo	a0
+8002a90c:	00042303 	sra	a0,a0,0xc
+8002a910:	00641823 	subu	v1,v1,a0
+8002a914:	ae630008 	sw	v1,8(s3)
+8002a918:	8fbf0034 	lw	ra,52(sp)
+8002a91c:	8fb40030 	lw	s4,48(sp)
+8002a920:	8fb3002c 	lw	s3,44(sp)
+8002a924:	8fb20028 	lw	s2,40(sp)
+8002a928:	8fb10024 	lw	s1,36(sp)
+8002a92c:	8fb00020 	lw	s0,32(sp)
+8002a930:	03e00008 	jr	ra
+8002a934:	27bd0038 	addiu	sp,sp,56

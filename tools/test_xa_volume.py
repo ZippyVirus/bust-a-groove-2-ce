@@ -7,9 +7,14 @@ class XaVolume(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   cls.code,_=compile_unit('decomp/game_flow/c_build/xa_volume.c',0x80035BE0,{})
- def machine(self):
+ def machine(self,native=False):
   u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32|UC_MODE_LITTLE_ENDIAN);u.mem_map(0,0x200000)
-  u.mem_write(0x35BE0,self.code);u.mem_write(0x359A0,bytes.fromhex('0800e00300000000'))
+  code=self.code
+  if native:
+   from pathlib import Path
+   original=(Path(__file__).resolve().parents[1]/'extracted/USA/SLUS_011.59').read_bytes()
+   code=original[0x800+0x25BE0:0x800+0x25BE0+104]
+  u.mem_write(0x35BE0,code);u.mem_write(0x359A0,bytes.fromhex('0800e00300000000'))
   u.reg_write(UC_MIPS_REG_SP,0x801FE000);u.reg_write(UC_MIPS_REG_RA,0x801FF000)
   for i in range(32):u.mem_write(0x48E70+i,bytes((17+i,)))
   return u
@@ -37,13 +42,14 @@ class XaVolume(unittest.TestCase):
   self.assertEqual(struct.unpack_from('<I',self.code,0x10)[0],0x90482684)
  def test_full_byte_arithmetic_and_native_byte_wrap(self):
   self.assertEqual(len(self.code),104)
-  u=self.machine()
+  u=self.machine();original=self.machine(native=True)
   for master in range(256):
-   u.mem_write(0x8A332,bytes((master,)))
+   u.mem_write(0x8A332,bytes((master,)));original.mem_write(0x8A332,bytes((master,)))
    for table in range(256):
-    u.mem_write(0x48E75,bytes((table,)))
+    u.mem_write(0x48E75,bytes((table,)));original.mem_write(0x56BCD,bytes((table,)))
     want=(master*table//127)&255
     self.assertEqual(self.run_body(u,5),(want,want),(master,table))
+    self.assertEqual(self.run_body(original,5),(want,want),('retail',master,table))
  def test_actual_stage_routing_and_nonstage_requests(self):
   for request,added,draw,track in ((0,0,0,0),(16,0,0,16),
     (0,0,0x801DB214,29),(16,0,0x801DB214,29),(0,26,0x801DB214,26),
