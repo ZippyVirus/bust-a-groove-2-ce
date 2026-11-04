@@ -53,6 +53,18 @@ IN_PLACE = {
     'PolyFT4_DrawRect': (0x80095830, 0x188),
     'Tile_Draw': (0x800959B8, 0x16C),
     'LineG2_Draw': (0x80095E24, 0x19C),
+    # Ordinary 1P select path (2026-11-04, notes/select_1p_c_20261104): whole original routines.
+    'CharacterSelect_Update': (0x8008F9B0, 0x1F8),
+    'ScreenFade_UpdateExit': (0x8008FBA8, 0x13C),
+    'SelectState_Setup': (0x8008FCE4, 0x20),
+    'SelectState_Choosing': (0x800900D4, 0x284),
+    'SelectState_BeginExit': (0x80090B34, 0x1C),
+    'CharacterSelect_TryCommit': (0x800917EC, 0x1AC),
+    'CommandMode_Input': (0x80091A2C, 0x220),
+    'CharacterCursor_Input': (0x80091C4C, 0x438),
+    'SelectCursors_Setup': (0x8008FD04, 0x3D0),
+    'Challenger_Begin': (0x80090D1C, 0x150),
+    'SelectState_Challenger': (0x80090E6C, 0x1F0),
     'Options_PopupAnimateOpen': (0x800951E8, 0xF4),
     'Options_TransitionUpdate': (0x80096254, 0x118),
     'Options_TransitionStart': (0x8009636C, 0x20),
@@ -83,7 +95,11 @@ LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCurso
                      'rivals_slots': 'CE_DebugSelect_Update',
                      'rand_below': 'LineG2_Draw', 'bit_count': 'LineG2_Draw',
                      # CE select variant package hooks (select_variants.h, 2026-11-01).
-                     'variants_frame': 'Profile_FormatText', 'variants_label': 'CommandModeLabel_Draw'}
+                     'variants_frame': 'Profile_FormatText', 'variants_label': 'CommandModeLabel_Draw',
+                  # 1P select path (2026-11-04): NEW CE C identity chain in the cursor input's spare bytes.
+                  'select_commit_identity': 'CharacterCursor_Input', 'command_mode_step': 'CommandMode_Input',
+                  'select_stage_for_marker': 'CommandMode_Input', 'choosing_input_pass': 'SelectCursors_Setup',
+                  'select_store_choices': 'CharacterSelect_TryCommit'}
 # Static functions entered through a data pointer: name -> (component, pointer address).
 POINTER_HOOKS = {'CE_Pool_SelectUpdate': ('Main Executable', 0x8004F7AC)}   # state 13 table entry
 HOOK_ADDRESSES = {}
@@ -107,7 +123,6 @@ BINDINGS = {
     'MirrorGroupByObject': ('Character Select', 0x80096AA8, 72, 'data'),
     'CE_DebugMode': ('Main Executable', 0x8002ED48, 1, 'data'),
     'GameFlow_Init': ('Game Flow', 0x800972BC, 16, 'function'),
-    'Native_IconGrid_Draw': ('Character Select', 0x80092988, 16, 'function'),
     'Scene_LoadStep': ('Main Executable', 0x80033324, 16, 'function'),
     'Frame_EndCleanup': ('Main Executable', 0x8002C9CC, 16, 'function'),
     'Sfx_StopAll': ('Main Executable', 0x8002CF88, 16, 'function'),
@@ -115,14 +130,8 @@ BINDINGS = {
     'Match_StopAudio': ('Game Flow', 0x80096A58, 16, 'function'),
     'Campaign_RecordClearUnlocks': ('Game Flow', 0x800968CC, 16, 'function'),
     'Xa_RequestFade': ('Main Executable', 0x80035A80, 16, 'function'),
-    'Native_CharacterSelect_Update': ('Character Select', 0x8008F9B0, 16, 'function'),
     'MemCard_ProbeRetry': ('Main Executable', 0x80023D90, 16, 'function'),
     'MemCard_SaveRetry': ('Main Executable', 0x80023E3C, 16, 'function'),
-    'Native_PlayerPanel_Draw': ('Character Select', 0x80092EB0, 16, 'function'),
-    'Native_StagePanel_DrawPreview': ('Character Select', 0x80093610, 16, 'function'),
-    'Native_StagePanel_DrawName': ('Character Select', 0x80093AD0, 16, 'function'),
-    'Native_CenterEmblem_Draw': ('Character Select', 0x80093D04, 16, 'function'),
-    'Native_PanelBackground_Draw': ('Character Select', 0x80094B20, 16, 'function'),
     'Bag1Camera_Decode': ('Frida - Stage', 0x801DB6D8, 16, 'function'),
     'Bag1Camera_Direct': ('Frida - Stage', 0x801DCDCC, 16, 'function'),
     'Camera_LookAt': ('Main Executable', 0x80017998, 16, 'function'),
@@ -171,11 +180,120 @@ BINDINGS = {
     's_B': ('Character Select', 0x8008F760, 4, 'data'),
     's_W': ('Character Select', 0x8008F764, 4, 'data'),
     's_H': ('Character Select', 0x8008F768, 4, 'data'),
+    # 1P select path (2026-11-04)
+    'CursorDirectionMasks': ('Character Select', 0x80096AF0, 16, 'data'),
+    'SelectStateHandlers': ('Character Select', 0x80096A78, 28, 'data'),
+    'Stage_RingSlotById': ('Character Select', 0x80096118, 17, 'data'),
+    'IconGroup_OriginX_1P': ('Character Select', 0x800960BC, 8, 'data'),
+    'IconGroup_OriginX_VS': ('Character Select', 0x800960C4, 4, 'data'),
+    'PanelSlot_X_BySide': ('Character Select', 0x800960C8, 8, 'data'),
+    'Frame_Begin': ('Main Executable', 0x8002C7F0, 16, 'function'),
+    'Frame_ResetGraphics': ('Main Executable', 0x8002CA20, 16, 'function'),
+    'Sound_UpdateVoiceSlots': ('Main Executable', 0x8002CFCC, 16, 'function'),
+    'Sound_SetMixLevel': ('Main Executable', 0x8002D574, 16, 'function'),
+    'Sound_CloseBanksFrom': ('Main Executable', 0x8002CE88, 16, 'function'),
 }
 for _name, _binding in marker_bindings([ROOT / 'decomp/game_flow/readable/game_flow_globals.h',
                                         ROOT / 'decomp/game_flow/readable/bag2_game_flow_externals.h',
                                         READABLE / 'bag2_select_externals.h']).items():
     BINDINGS.setdefault(_name, _binding)
+
+
+# Original select routines stay callable at their unchanged entries. Enabled C reaches every
+# routine that is not itself enabled as Native_<name> (an explicit, guarded entry binding), never
+# through the diagnostic reconstruction compiled beside it. Names/entries: the select annotations.
+SELECT_ANNOTATIONS = ROOT / 'decomp/character_select/annotations.json'
+# Studio byte edits inside an original routine that a C replacement adopts. Each word pins BOTH
+# the preserved baseline value and the exported edited value; nothing else is accepted.
+ADOPTED_EDITS = ROOT / 'decomp/character_select/c_build/adopted_studio_edits.json'
+
+
+def select_entries():
+    data = json.loads(SELECT_ANNOTATIONS.read_text(encoding='utf-8'))
+    return {f['name']: (sec['component'], int(f['entry'], 16)) for sec in data['sections']
+            if sec['component'] in ('Character Select', 'Select Extension') for f in sec['functions']}
+
+
+def defined_functions(text):
+    import re
+    return {m.group(1) for m in re.finditer(r'^(?:[A-Za-z_][\w \t\*]*?[\s\*])?(\w+)\s*\([^;{}()]*\)\s*\{', text, re.M)}
+
+
+def native_aliases(source, defined_by_unit):
+    """-D flags binding every non-enabled select routine defined elsewhere to its original entry."""
+    enabled = set(FUNCTIONS) | set(IN_PLACE) | set(RELOCATED) | set(LOCAL_FUNCTIONS)
+    own = defined_by_unit.get(source.name, set())
+    every = set().union(*defined_by_unit.values()) if defined_by_unit else set()
+    flags = []
+    for name, (component, entry) in sorted(select_entries().items()):
+        if name in enabled or name in own or name not in every:
+            continue
+        BINDINGS.setdefault('Native_' + name, (component, entry, 16, 'function'))
+        flags.append(f'-D{name}=Native_{name}')
+    return flags
+
+
+def adopted_edits():
+    return json.loads(ADOPTED_EDITS.read_text(encoding='utf-8')) if ADOPTED_EDITS.exists() else {}
+
+
+# Character Select bodies keep their original entry addresses. A body larger than its own slot
+# (and the overlay's private helpers) is placed in spare bytes of another compiled Character
+# Select slot; its original entry then holds `j body; nop` (an 8-byte entry thunk), which keeps
+# every original caller, state-table pointer and CE jump valid. Placement is first-fit
+# decreasing over the slots in address order, computed from the compiled section sizes before
+# linking, and recorded in the receipt (toolchain.placement). Only these helpers are packed:
+POOLED_COMPONENT = 'Character Select'
+PLACEMENT = {}          # name -> section label ('.fn.<slot owner>'), filled by plan_placement()
+SPILLED = set()         # IN_PLACE names whose body moved; their entry slot starts with a thunk
+
+
+def in_place_component(name):
+    return ('CE Select Assets and Hooks' if name == 'CE_DebugSelect_Update' else
+            'Main Executable' if name in ('CE_DebugScene_LoadStep', 'CE_EndingViewerDispatch', 'CE_DebugGameFlowInit', 'Xa_ApplyTrackVolume') else
+            'Game Flow' if name == 'GameFlow_FinishMatch' else
+            'Title and Options' if name in OPTIONS_FUNCTIONS else 'Character Select')
+
+
+def section_sizes(objdump, objects):
+    """Sizes of every .text.<name> input section (the final sizes: MIPS links without relaxation)."""
+    import re
+    sizes = {}
+    for obj in objects:
+        listing = subprocess.check_output([str(objdump), '-h', str(obj)], text=True)
+        for m in re.finditer(r'^\s*\d+\s+\.text\.(\w+)\s+([0-9a-f]+)\s', listing, re.M):
+            sizes.setdefault(m.group(1), []).append(int(m.group(2), 16))
+    return sizes
+
+
+def plan_placement(sizes):
+    """Fill PLACEMENT/SPILLED: pooled helpers and oversized Character Select bodies -> slot spare."""
+    PLACEMENT.clear(); SPILLED.clear()
+    def size_of(name):
+        found = sizes.get(name, [])
+        if len(found) != 1:
+            raise ValueError(f'Expected exactly one compiled body for {name}, found {len(found)}')
+        return found[0]
+    slots = sorted((a, n) for n, (a, _) in IN_PLACE.items() if in_place_component(n) == POOLED_COMPONENT)
+    used, items = {}, []
+    for a, n in slots:
+        body = size_of(n)
+        if body > IN_PLACE[n][1]:
+            SPILLED.add(n); used[n] = 8; items.append((body, n))
+        else:
+            used[n] = body
+    for local, owner in LOCAL_FUNCTIONS.items():
+        if owner in IN_PLACE and in_place_component(owner) == POOLED_COMPONENT:
+            items.append((size_of(local), local))
+    for size, name in sorted(items, key=lambda x: (-x[0], x[1])):
+        for a, n in slots:
+            if used[n] + size <= IN_PLACE[n][1]:
+                PLACEMENT[name] = '.fn.' + n; used[n] += size
+                break
+        else:
+            raise ValueError(f'No spare Character Select slot fits {name} ({size} bytes)')
+    return dict(placed=dict(sorted(PLACEMENT.items())), spilled=sorted(SPILLED),
+                spare={n: IN_PLACE[n][1] - used[n] for _, n in slots})
 
 
 def allocation_specs():
@@ -274,14 +392,20 @@ def linked_image(data):
                 continue
             if info & 15 == 2:
                 owner = LOCAL_FUNCTIONS.get(name, name)
-                section = '.text' if owner in FUNCTIONS else ('.code.' if owner in RELOCATED else '.fn.') + owner
+                section = PLACEMENT.get(name) or (
+                    '.text' if owner in FUNCTIONS else ('.code.' if owner in RELOCATED else '.fn.') + owner)
                 if (index not in allocated or allocated[index][0] != section or not size or value % 4
                         or value < allocated[index][1] or value + size > allocated[index][2]):
                     raise ValueError('Unexpected function placement: ' + name)
                 if name in FUNCTIONS or name in IN_PLACE or name in RELOCATED:
-                    if (name in symbols or (name in IN_PLACE and value != IN_PLACE[name][0])
+                    if (name in symbols or (name in IN_PLACE and name not in SPILLED and value != IN_PLACE[name][0])
                             or (name in RELOCATED and value != RELOCATED[name][1])):
                         raise ValueError('Duplicate/moved function entry: ' + name)
+                    if name in SPILLED:
+                        thunk = payloads['.fn.' + name][:8]
+                        if (IN_PLACE[name][0] + 4) >> 28 != value >> 28 or thunk != struct.pack(
+                                '<II', 0x08000000 | ((value >> 2) & 0x03FFFFFF), 0):
+                            raise ValueError('Spilled entry thunk does not reach its body: ' + name)
                     symbols[name] = dict(address=value, size=size)
                 elif name not in LOCAL_FUNCTIONS or info >> 4:
                     raise ValueError('Unreviewed helper: ' + name)
@@ -311,6 +435,7 @@ def compile_functions():
              '-include', str(PROTOTYPES)]
     objects = []
     translation_unit_flags = {}
+    defined_by_unit = {p.name: defined_functions(p.read_text(encoding='utf-8')) for p in readable_sources()}
     # Compile every reconstruction as MIPS, including excluded fragments. Their
     # compilation is diagnostic only; linker roots below control integration.
     for source in [*readable_sources(), *sorted(OPTIONS_READABLE.glob('*.c')), *sorted(FRIDA_READABLE.glob('*.c')), *sorted(FLOW_BUILD.glob('*.c'))]:
@@ -321,8 +446,15 @@ def compile_functions():
         # source name. Give the panel helper a distinct section/symbol name so
         # the linker can place each in its reviewed owner's original slot.
         extra = ['-Dalloc_sprt=panels_alloc_sprt'] if source.name == 'select_panels.c' else []
-        if source.name == 'select_flow.c':
-            extra += ['-DPlayerPanel_Draw=Native_PlayerPanel_Draw', '-DStagePanel_DrawPreview=Native_StagePanel_DrawPreview', '-DStagePanel_DrawName=Native_StagePanel_DrawName', '-DCenterEmblem_Draw=Native_CenterEmblem_Draw', '-DPanelBackground_Draw=Native_PanelBackground_Draw', '-DIconGrid_Draw=Native_IconGrid_Draw']
+        if source.parent.parent == READABLE or source.parent == READABLE:
+            extra += native_aliases(source, defined_by_unit)
+            # The final relink (tools/relayout.py) follows each lui through the code and, as the
+            # o32 ABI says, ends a value at a call when it lives in a caller-saved register.
+            # GCC's -fipa-ra keeps such values live across calls to functions in the same unit
+            # (2026-11-04: %hi(g_PlayerCharacter) in t1 across Selection_ApplyMirrorCostume),
+            # and the relink then leaves that use at its Studio address. Select code uses the
+            # standard call-clobber convention instead.
+            extra += ['-fno-ipa-ra']
         unit_flags = flags[:-2] if source.parent in (FRIDA_READABLE,FLOW_BUILD) else flags
         translation_unit_flags[source.name] = extra + (['no-select-prototypes'] if unit_flags != flags else [])
         subprocess.run([str(tools['gcc']), *unit_flags, *extra, '-c', str(source), '-o', str(obj)], check=True)
@@ -341,14 +473,26 @@ def compile_functions():
             'sizeof(TILE) == 16', 'sizeof(LINE_G2) == 20', 'sizeof(DR_TPAGE) == 8',
             'offsetof(SPRT,code) == 7', 'offsetof(POLY_FT4,tpage) == 22']) + '\n', encoding='utf-8')
     subprocess.run([str(tools['gcc']), *flags, '-c', str(assertions), '-o', str(WORK / 'abi.o')], check=True)
+    placement = plan_placement(section_sizes(tools['objdump'], objects))
+    if SPILLED:
+        thunks = WORK / 'entry_thunks.s'
+        thunks.write_text('.set noreorder\n' + ''.join(
+            f'.section .text.__thunk_{n},"ax",@progbits\n j {n}\n nop\n' for n in sorted(SPILLED)), encoding='ascii')
+        subprocess.run([str(tools['gcc']), *flags[:-2], '-c', str(thunks), '-o', str(WORK / 'entry_thunks.o')], check=True)
+        objects.append(WORK / 'entry_thunks.o')
+
+    def slot_contents(n):
+        first = f'__thunk_{n}' if n in SPILLED else n
+        placed = sorted(x for x, label in PLACEMENT.items() if label == '.fn.' + n)
+        fixed = [local for local, owner in LOCAL_FUNCTIONS.items() if owner == n and local not in PLACEMENT]
+        return ' '.join(f'KEEP(*(.text.{x}))' for x in [first, *fixed, *placed])
     script = WORK / 'functions.ld'
     script.write_text('OUTPUT_ARCH(mips)\n' +
         '\n'.join(f'PROVIDE({n} = 0x{b[1]:08X});' for n,b in BINDINGS.items()) +
         f'\nSECTIONS {{\n .text 0x{CAVE:08X} : {{\n' +
         '\n'.join(f' KEEP(*(.text.{name}))' for name in FUNCTIONS) +
         '\n }\n' + '\n'.join(
-            f'.fn.{n} 0x{a:08X} : {{ KEEP(*(.text.{n})) ' +
-            ' '.join(f'KEEP(*(.text.{local}))' for local,owner in LOCAL_FUNCTIONS.items() if owner == n) + ' }\n' +
+            f'.fn.{n} 0x{a:08X} : {{ {slot_contents(n)} }}\n' +
             f'ASSERT(SIZEOF(.fn.{n}) <= 0x{s:X}, "{n} exceeds original slot")'
             for n,(a,s) in IN_PLACE.items()) +
         '\n' + '\n'.join(f'.code.{n} 0x{v[1]:08X} : {{ KEEP(*(.text.{n})) ' + ' '.join(f'KEEP(*(.text.{local}))' for local,owner in LOCAL_FUNCTIONS.items() if owner == n) + ' }\n'
@@ -364,6 +508,11 @@ def compile_functions():
     (WORK / 'functions.bin').write_bytes(payload)
     disassembly = subprocess.check_output([str(tools['objdump']), '-dr', str(elf)], text=True)
     (WORK / 'functions.dis.txt').write_text(disassembly, encoding='utf-8')
+    # A Native_ alias is PROVIDE'd whenever any compiled (even discarded diagnostic) body names it.
+    # Only aliases the installed code actually calls are bindings; their entries stay guarded.
+    import re
+    called = {int(t, 16) for t in re.findall(r'\bj(?:al)?\s+(?:0x)?([0-9a-f]{8})\b', disassembly)}
+    used_bindings = {n: v for n, v in used_bindings.items() if not n.startswith('Native_') or v in called}
     return payload, symbols, dict(path=str(tools['gcc']),
         version=subprocess.check_output([str(tools['gcc']), '--version'], text=True).splitlines()[0],
         flags=flags, elf_sha256=ce_c.sha(elf.read_bytes()),
@@ -371,6 +520,7 @@ def compile_functions():
         compiler_sha256=ce_c.sha(tools['gcc'].read_bytes()), mode='MIPS-I o32 soft-float; reviewed relocated and in-place entries',
         in_place_bytes={n: payloads['.fn.' + n].hex() for n in IN_PLACE},
         relocated_bytes={n: payloads['.code.' + n].hex() for n in RELOCATED},
+        placement=placement,
         used_bindings=used_bindings,
         compiled_translation_units=len(objects))
 
@@ -442,6 +592,12 @@ def merge_regions(regions, previous, components, images):
                 if before != bytes.fromhex('e0ffbd271400b1af'):
                     raise ValueError('Unexpected original stage-preview prologue')
                 before = bytes.fromhex('00a0020800000000')
+            pins = adopted_edits().get(name, {})
+            for at_hex, (original, edited) in sorted(pins.items()):
+                at = int(at_hex, 16) - address
+                if not 0 <= at <= len(before) - 4 or before[at:at + 4] != bytes.fromhex(original):
+                    raise ValueError(f'Adopted Studio edit no longer matches the baseline: {name} {at_hex}')
+                before = before[:at] + bytes.fromhex(edited) + before[at + 4:]
             if name in {'C_FunctionCode', *(v[3] for v in RELOCATED.values())} and any(before):
                 raise ValueError('C code reservation overlaps baseline data')
         if name in {v[3] for v in RELOCATED.values()} and len(before) < len(desired) and not any(current[len(before):]):

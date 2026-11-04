@@ -83,8 +83,14 @@ void CharacterSelect_Init(void)
 
 /* ------------------------------------------------------------------------ */
 /* 8008F9B0  CharacterSelect_Update                     Confirmed           */
-/* Checked: raw/linked 8008F9B0.                                             */
-void CharacterSelect_Update(void)
+/* ENABLED C (in place, 2026-11-04). Retail-original: all 126 instructions
+ * 8008F9B0..8008FBA7 equal the retail overlay. Checked against every
+ * instruction: the two Triangle tests read the cursors' state bytes as s8;
+ * g_XaTrackPlaying is an s16 compared with -1; the challenger auto-decide
+ * stores command_mode, costume, anim_timer, state, then decide_time (read
+ * after Sfx_Play). exit_mode/exit_state are passed as sign-extended s16 (lh).
+ * The original returns the state handler's v0 (no explicit li v0).         */
+int CharacterSelect_Update(void)
 {
     int side;
 
@@ -119,22 +125,26 @@ void CharacterSelect_Update(void)
             }
         }
     }
-    ScreenFade_UpdateExit(33, (s8)g_SelectScreen.exit_mode, g_SelectScreen.exit_state);
-    SelectStateHandlers[g_SelectScreen.state]();
+    ScreenFade_UpdateExit(33, g_SelectScreen.exit_mode, g_SelectScreen.exit_state);
+    return SelectStateHandlers[g_SelectScreen.state]();
 }
 
 /* ------------------------------------------------------------------------ */
 /* 8008FBA8  ScreenFade_UpdateExit                      Confirmed           */
-/* Checked: raw/linked 8008FBA8. Tile semi mode 3 -> GPU mode 2 (subtractive,
- * Likely), i.e. a fade to black.                                            */
-int ScreenFade_UpdateExit(int next_global_state, s8 exit_mode, int exit_state)
+/* ENABLED C (in place, 2026-11-04). Retail-original (79 instructions equal
+ * retail). Tile semi mode 3 -> GPU mode 2 (subtractive, Likely), i.e. a fade
+ * to black. The brightness is the low byte of fade_timer shifted left by 4
+ * (lbu; sll 4; andi 0xFF), the full Tile at >= 16; the hand-off happens on
+ * the frame fade_timer reaches 19 (slti 19), after that frame's Tile.
+ * exit_mode is stored as a byte (sb) into g_NextOverlayMode.               */
+int ScreenFade_UpdateExit(int next_global_state, int exit_mode, int exit_state)
 {
     int v;
 
     if (g_SelectScreen.exiting) {
         g_SelectScreen.fade_timer++;
         if (g_SelectScreen.fade_timer < 16) {
-            v = (g_SelectScreen.fade_timer & 15) << 4;
+            v = (u8)(g_SelectScreen.fade_timer << 4);
             Tile_Draw(v, v, v, 0, 0, 512, 240, 3, g_OrderingTableTop);
         } else {
             Tile_Draw(255, 255, 255, 0, 0, 512, 240, 3, g_OrderingTableTop);
@@ -153,6 +163,7 @@ int ScreenFade_UpdateExit(int next_global_state, s8 exit_mode, int exit_state)
 
 /* ------------------------------------------------------------------------ */
 /* 8008FCE4  SelectState_Setup (state 0)                Confirmed           */
+/* ENABLED C (in place, 2026-11-04). Retail-original; returns 1.             */
 int SelectState_Setup(void)
 {
     SelectCursors_Setup();
@@ -161,10 +172,17 @@ int SelectState_Setup(void)
 
 /* ------------------------------------------------------------------------ */
 /* 8008FD04  SelectCursors_Setup                        Confirmed           */
-/* Checked: raw/linked 8008FD04. Also called at the end of the challenger slide. */
+/* ENABLED C (in place, 2026-11-04). Also called at the end of the challenger
+ * slide. Retail-original except two CE Studio edits, adopted: the stage ring
+ * table moved to 80096118 (8008FF0C/8009002C; retail 80096108) and the
+ * RANDOM ring slot is 18 (8008FF48/80090060; retail 14). Checked against all
+ * 244 instructions: player ids are passed as full words (the callee keeps
+ * the low byte); the stage slot is Stage_RingSlotById[(s16)g_StageId] (lb);
+ * only the 1P branch refreshes the profile text; all paths end with
+ * Sound_SetMixLevel(40, 40).                                               */
 int SelectCursors_Setup(void)
 {
-    int active = g_ActiveSide, other = g_ActiveSide ^ 1;
+    int active = g_ActiveSide, other = (s8)(g_ActiveSide ^ 1);
     SelectIconGroup *group = &g_SelectIconGroup;
 
     g_SelectScreen.state = SELECT_STATE_CHOOSING;
@@ -187,7 +205,7 @@ int SelectCursors_Setup(void)
             CharacterCursor_Init(&g_SelectCursor[2], (s8)9999, group, active, CURSOR_INACTIVE, 99, &g_PanelSlot[2]);
         }
         if (g_StageRandom)
-            g_SelectCursor[2].index = 14;                /* RANDOM ring slot */
+            g_SelectCursor[2].index = 18;                /* RANDOM ring slot (CE; retail 14) */
         Portrait_Upload(&g_SelectCursor[0]);
         Portrait_Upload(&g_SelectCursor[1]);
     } else {
@@ -195,7 +213,7 @@ int SelectCursors_Setup(void)
         CharacterCursor_Init(&g_SelectCursor[other], g_PlayerCharacter[other], group, other, CURSOR_INACTIVE, 99, &g_PanelSlot[other]);
         CharacterCursor_Init(&g_SelectCursor[2], Stage_RingSlotById[g_StageId], group, active, CURSOR_INACTIVE, 99, &g_PanelSlot[2]);
         if (g_StageRandom)
-            g_SelectCursor[2].index = 14;
+            g_SelectCursor[2].index = 18;
         Portrait_Upload(&g_SelectCursor[0]);
         Portrait_Upload(&g_SelectCursor[1]);
         Profile_FormatText(g_SelectCursor[active].index);
@@ -206,23 +224,35 @@ int SelectCursors_Setup(void)
 
 /* ------------------------------------------------------------------------ */
 /* 800900D4  SelectState_Choosing (state 1)             Confirmed           */
-/* Checked: raw/linked 800900D4.                                             */
+/* ENABLED C (in place, 2026-11-04). Retail-original except the CE-base icon
+ * group address (800900E0/80090278: 80097000, retail 80096CEC). Checked
+ * against all 161 instructions: command-mode cursors are
+ * handled before choosing cursors (each state re-read); the Triangle step
+ * back reads the state after PlayerPanel_Draw; `other` is (s8)(side ^ 1)
+ * (lbu, xori, sign extension); the challenger stores the group pointer into
+ * the idle cursor before Challenger_Begin.                                  */
+/* One input pass of SelectState_Choosing: P1 then P2, each only if its state
+ * (re-read per side) equals `state`; the cursor is marked on its icon after
+ * the input. The original repeats this pattern inline for both passes. */
+__attribute__((noinline)) static void choosing_input_pass(int state, int (*input)(SelectCursor *))
+{
+    int side;
+
+    for (side = 0; side < 2; side++)
+        if (g_SelectCursor[side].state == state) {
+            input(&g_SelectCursor[side]);
+            Cursor_MarkIcon(&g_SelectCursor[side]);
+        }
+}
+
 int SelectState_Choosing(void)
 {
     int side, other;
 
     IconGrid_ClearCursorBits(&g_SelectIconGroup);
     /* Order matters: command-mode cursors first, then choosing cursors. */
-    for (side = 0; side < 2; side++)
-        if (g_SelectCursor[side].state == CURSOR_COMMAND_MODE) {
-            CommandMode_Input(&g_SelectCursor[side]);
-            Cursor_MarkIcon(&g_SelectCursor[side]);
-        }
-    for (side = 0; side < 2; side++)
-        if (g_SelectCursor[side].state == CURSOR_CHOOSING) {
-            CharacterCursor_Input(&g_SelectCursor[side]);
-            Cursor_MarkIcon(&g_SelectCursor[side]);
-        }
+    choosing_input_pass(CURSOR_COMMAND_MODE, CommandMode_Input);
+    choosing_input_pass(CURSOR_CHOOSING, CharacterCursor_Input);
     for (side = 0; side < 2; side++) {
         SelectCursor *c = &g_SelectCursor[side];
         if (c->state == CURSOR_INACTIVE)
@@ -239,7 +269,7 @@ int SelectState_Choosing(void)
     }
     IconGrid_Draw(&g_SelectIconGroup);
 
-    other = g_ActiveSide ^ 1;
+    other = (s8)(g_ActiveSide ^ 1);
     if (g_GameType != 2 && g_SelectCursor[other].state == CURSOR_INACTIVE) {
         Profile_Draw();
         /* Start on the idle pad in normal 1P: "here comes a new challenger". */
@@ -383,8 +413,10 @@ int SelectState_IconsReturn(void)
 
 /* ------------------------------------------------------------------------ */
 /* 80090B34  SelectState_BeginExit                      Confirmed           */
-/* No direct caller remains. Reached by: CE_Select_StoreFixup_Range (800A211C)
- * -> j 80096E00 -> j 8002DA6C (main exe Frida costume rule) -> j here.      */
+/* ENABLED C (in place, 2026-11-04). Retail-original. Reached by the CE store
+ * fix-up chain (VS stage commit: CE_Picker_Finalize -> 800A211C -> ... ->
+ * 8002DA6C -> j here) and, since 2026-11-04, called directly by the compiled
+ * CharacterSelect_TryCommit after its C identity rules.                     */
 int SelectState_BeginExit(void)
 {
     g_SelectScreen.state = SELECT_STATE_EXIT_FADE;
@@ -470,7 +502,13 @@ int SelectState_ExitFade(void)
 }
 
 /* ------------------------------------------------------------------------ */
-/* 80090D1C  Challenger_Begin                           Likely (role)       */
+/* 80090D1C  Challenger_Begin                           Confirmed           */
+/* ENABLED C (in place, 2026-11-04). Retail-original (84 instructions equal
+ * retail). Called by SelectState_Choosing when the idle pad presses Start in
+ * a 1P game: plays 0x202, sets the challenger flag and state 6, sends the
+ * group origin toward (IconGroup_OriginX_VS, 46), saves every icon's
+ * position as home and scatters it horizontally (odd icons +8..+23, even
+ * icons -8..-23, one BIOS rand() each), and sets both panels' homes.       */
 int Challenger_Begin(void)
 {
     int i;
@@ -500,6 +538,10 @@ int Challenger_Begin(void)
 
 /* ------------------------------------------------------------------------ */
 /* 80090E6C  SelectState_Challenger (state 6)           Confirmed           */
+/* ENABLED C (in place, 2026-11-04). Retail-original (124 instructions equal
+ * retail). The slide lasts until timer (advanced by g_FrameStep) reaches 32;
+ * then the incumbent's id is stored, cursors are set up again, the newcomer
+ * chooses and every icon snaps to its home X. Returns 0 on that frame.     */
 int SelectState_Challenger(void)
 {
     int i, active = g_ActiveSide, other = g_ActiveSide ^ 1;

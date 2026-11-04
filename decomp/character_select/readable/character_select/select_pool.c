@@ -76,7 +76,6 @@ __attribute__((noinline)) static u8 *pool_block(void)
 /* Pristine route table kept by the CE new-campaign stub (random_rivals.patch). */
 #define ROUTE_PRISTINE   ((const u8 *)0x8002EF8A)
 
-void Native_CharacterSelect_Update(void);    /* 8008F9B0 */
 void CE_DebugSelect_Update(void);
 
 /* The game never seeds the BIOS generator (no srand call or stub anywhere), so
@@ -314,7 +313,7 @@ __attribute__((used)) static void CE_Pool_SelectUpdate(void)
             VARIANT_PACKAGE->pool_frame(pool_load, pool_store);
     } else if (mode == 0 && (TWEAK_BYTE & RANDOM_SELECT) && g_GameType == 1 && g_RouteNode == 0)
         rivals_refill();
-    Native_CharacterSelect_Update();
+    CharacterSelect_Update();                    /* 8008F9B0, compiled in place since 2026-11-04 */
     variants_frame();
     if (mode != POOL_MODE || !s->exiting)
         return;
