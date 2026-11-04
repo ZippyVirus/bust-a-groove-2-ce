@@ -153,6 +153,10 @@ static const SelectVariant *current(int side, int object)
     return f->count ? &variant_table[f->first + v] : 0;
 }
 
+/* NEW CE: Gas-O's supplied portrait TIM (152x240 8bpp) in row 212 (tools/select_variants.py GASO_PORTRAIT). 2026-11-03. */
+#define GASO_PORTRAIT          0x800DD000u
+#define GASO_PORTRAIT_RECORD   21
+
 /* Portrait key: record, plus 0x80 for the red/blue fixture CLUT. */
 static int portrait_key(int object, const SelectVariant *v)
 {
@@ -160,7 +164,10 @@ static int portrait_key(int object, const SelectVariant *v)
         return object;
     if (v->portrait < 0)
         return 0x40;                 /* explicit empty portrait, distinct from the 0xFF cache sentinel */
-    return (v->portrait == 0 ? 0x20 : (u8)v->portrait) | (v->flags & VARIANT_SWAP_RB ? 0x80 : 0);
+    /* Bit 0x20: the record's image is replaced by supplied art, so the key must differ from the
+     * [object] key the native cursor move leaves in st.shown, or the native image stays up. */
+    return (v->portrait == 0 || v->portrait == GASO_PORTRAIT_RECORD ? 0x20 | v->portrait : (u8)v->portrait)
+           | (v->flags & VARIANT_SWAP_RB ? 0x80 : 0);
 }
 
 /* Portrait_Upload (80092100) with the variant's image. */
@@ -176,6 +183,11 @@ static void upload_portrait(int side, int key)
     if ((key & 0x1F) == 0) {
         clut = (const void *)0x800D0014;
         pixels = (const void *)0x800D0220;
+    }
+    /* NEW CE asset: Gas-O's supplied art replaces his record's inherited image the same way. */
+    if ((key & 0x1F) == GASO_PORTRAIT_RECORD) {
+        clut = (const void *)(GASO_PORTRAIT + 0x14);
+        pixels = (const void *)(GASO_PORTRAIT + 0x220);
     }
 
     slot->w = 152;
