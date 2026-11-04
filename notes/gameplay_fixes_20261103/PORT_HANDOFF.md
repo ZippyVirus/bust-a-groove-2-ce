@@ -2,7 +2,8 @@
 
 Work in progress on codex/gameplay-fixes-20261103. Canonical independent dirty
 work is preserved. Capacity and the explicit completed Gas-O art handoffs are
-included. This is a checkpoint, not the final sealed integration handoff.
+included. The completed candidate validation is now in FINAL_HANDOFF.md/FINAL.json;
+this file retains the implementation checkpoint and its coverage boundaries.
 No publication or push.
 
 The shared HUD suppresses native/CE bar flashes and fourth-box bounce during

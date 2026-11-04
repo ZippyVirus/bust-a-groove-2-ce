@@ -3,7 +3,7 @@ import os,sys,json,hashlib,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 os.environ['DUCKSTATION_MCP_URL']='http://127.0.0.1:2346/mcp'
-os.environ['BAG2CE_CANDIDATE']='C:/Bust a Groove 2 CE/BAG2_build/tests/gameplay-fixes-20261103/hud_names'
+os.environ.setdefault('BAG2CE_CANDIDATE','C:/Bust a Groove 2 CE/BAG2_build/tests/gameplay-fixes-20261103/hud_names')
 sys.path.insert(0,str(ROOT/'notes/css_variants_20261101/runtime'))
 from css import *
 import drv

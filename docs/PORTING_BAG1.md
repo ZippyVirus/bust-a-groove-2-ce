@@ -1066,3 +1066,17 @@ Only Hamm's camera linker imports external Bag1Stage_ApplyActorScale at801DB4F0;
 other stages keep their local helpers. Do not add an unconditional absolute
 symbol that hides those local function addresses in generated reports.
 See notes/gameplay_fixes_20261103/PORT_HANDOFF.md for exact evidence and limits.
+
+
+### Combined gameplay candidate validation (2026-11-04)
+
+See [the final gameplay handoff](../notes/gameplay_fixes_20261103/FINAL_HANDOFF.md)
+for the shared HUD, claw hold, model-height camera references, end-pose hold,
+Fever/save allocation and native ending-clamp fixes. The canonical candidate
+passed326 port,12 widescreen and3 Options gates plus ordinary campaign, VS,
+Debug, attack/solo/CONTINUE and Gas-O portrait checks. Source remains secured in
+the isolated integration checkout while independent primary edits are dirty;
+rebuild from that checkout until source integration into primary is available.
+Particle, early win-pose timing, intermittent Mix and broader camera-jitter
+reports remain explicitly unconfirmed. Hardware and exhaustive seed/roster
+cross-products are not established by the passing checks.

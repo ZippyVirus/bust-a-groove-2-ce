@@ -7,7 +7,7 @@ import runtime_http;runtime_http.install()
 runpy.run_path(str(PROBE_DIR/'campaign_loading_probe.py'),run_name='__main__')
 sys.path.insert(0,str(ROOT/'notes/gaso_port/runtime'))
 from drv import *
-OUT=PROBE_DIR/'continue_aligned';OUT.mkdir(exist_ok=True)
+OUT=PROBE_DIR/os.environ.get('CONTINUE_PROBE_NAME','continue_aligned');OUT.mkdir(exist_ok=True)
 CARD=Path('C:/Bust a Groove 2 CE/BAG2_build/memorycards/BAG2CE.mcd')
 before=hashlib.sha256(CARD.read_bytes()).hexdigest();rows=[];visited=False
 call('set_speed',speed=8);call('continue');end=time.monotonic()+90

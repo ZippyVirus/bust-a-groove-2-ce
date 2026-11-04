@@ -1,0 +1,126 @@
+{
+  "native_win_clips": {
+    "95": {
+      "length": 180,
+      "first": 0,
+      "last": 179,
+      "samples": 116,
+      "callbacks": [
+        "0xc005e94"
+      ]
+    },
+    "94": {
+      "length": 144,
+      "first": 3,
+      "last": 143,
+      "samples": 33,
+      "callbacks": [
+        "0xc005e94"
+      ]
+    },
+    "96": {
+      "length": 125,
+      "first": 5,
+      "last": 124,
+      "samples": 19,
+      "callbacks": [
+        "0xc077a92"
+      ]
+    }
+  },
+  "ending_origin_transitions": [
+    {
+      "first_timer": 0,
+      "origin": [
+        -672,
+        0,
+        0
+      ],
+      "permanent": [
+        -672,
+        0,
+        0
+      ],
+      "spawn": [
+        -672,
+        0,
+        0
+      ],
+      "current": [
+        -609,
+        630,
+        17
+      ]
+    },
+    {
+      "first_timer": 2146,
+      "origin": [
+        0,
+        80,
+        -4550
+      ],
+      "permanent": [
+        0,
+        80,
+        -4550
+      ],
+      "spawn": [
+        -672,
+        0,
+        0
+      ],
+      "current": [
+        0,
+        712,
+        -4530
+      ]
+    },
+    {
+      "first_timer": 6841,
+      "origin": [
+        -450,
+        0,
+        0
+      ],
+      "permanent": [
+        -450,
+        0,
+        0
+      ],
+      "spawn": [
+        -672,
+        0,
+        0
+      ],
+      "current": [
+        -454,
+        641,
+        17
+      ]
+    },
+    {
+      "first_timer": 8146,
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "permanent": [
+        0,
+        0,
+        0
+      ],
+      "spawn": [
+        -672,
+        0,
+        0
+      ],
+      "current": [
+        -13,
+        629,
+        16
+      ]
+    }
+  ],
+  "explanation": "Include result phase6/7: the completed final pose remains held there. Restricting observations to phase5 missed clip96 final frame124 and would falsely suggest truncation."
+}

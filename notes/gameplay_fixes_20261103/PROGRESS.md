@@ -251,3 +251,39 @@ fe3b7570ed8048c229b2193b74273a2d3614e00abe8ad64a1ef7666e887c9851.
 The ordinary-story QA driver now also installs the task's persistent HTTP
 transport and supplies DEBUG CPU parameters before the first native match reset.
 No game source changed after the d2a9b7b build checkpoint.
+
+
+## Final canonical candidate, November4
+
+Reviewed source merge507a1c5 and receipt commit35110fc produced canonical
+candidate BIN25190b10445871bbe55e2d064036c4c80918c3d6ad5e46896323ddcdbaf6a7bd.
+326port/12widescreen/3Options gates passed. The remaining hash difference from
+the isolated image is the pre-existing canonical Frida label override, preserved
+by the builder's explicit override policy. Executable/all other archive leaves,
+audio, C source inputs, timing ELF and HUD lettering are unchanged.
+
+The saved-pool ordinary Kitty campaign completed eight native match nodes,
+autosave/Fever/ending0..19008 and state30. All three observed win clips94/95/96
+reach143/179/124final frames; completed pose96 remains held in phases6/7. Ending
+origin[0,80,-4550] and permanentZ-4550 coincide at timer2146. The initial
+fixed-node pool-restoration harness failed on a branching route; its settings
+were restored through native Options back to the exact old card. That fixture
+is retired. The subsequent ordinary campaign legitimately added clear flag+42;
+in-memory reversal of only that flag/checksums reconstructs the entire old hash.
+The actual card preserves new progress, hash e7afcd28b526334cb4935ca3e98a75a1ad6c66f4276923b58be1b0189137761c.
+
+Final native VS passes1200distinct clocks,240attack samples and0P2arrow marks.
+Both finishers and a real Pinky knockdown have all7dark pieces; Parry/Dodge is
+captured on the fourth beat and the blue hint fades on knockdown. The corrected
+GPU audit distinguishes unsqueezed queued sprites from converted quads; it does
+not lower the color/count requirement. Solo clears at3411before boundary3416.
+CONTINUE completes718steps to6without AdEL.12Gas-O portrait VRAM checks pass
+on the same candidate. High-hype Pinky attacks (15030points/hype2,1073steps,
+10inspected frames) produce no HUD texture collisions or reproduced particles;
+a settled high-hype Kitty hold is also fully offscreen.
+
+Final Studio export remains exact across23components (fe3b7570ed8048c229b2193b74273a2d3614e00abe8ad64a1ef7666e887c9851),
+Csync0byte changes. Candidate is paused in authorized primary2346/PID7476,
+both sides human. Unreproduced particle/win-timing/Mix/jitter reports and
+primary dirty-source preservation remain explicit in FINAL_HANDOFF.md. No
+publication/push, card reset/replacement or old state validation.

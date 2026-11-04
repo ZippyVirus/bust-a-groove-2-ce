@@ -1,16 +1,18 @@
 """Restore only fixture-changed rival settings, using native SAVE DATA; preserve progression."""
 import os,sys,json,hashlib,struct,time
+import runtime_http;runtime_http.install()
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 os.environ['DUCKSTATION_MCP_URL']='http://127.0.0.1:2346/mcp'
-os.environ['BAG2CE_CANDIDATE']='C:/Bust a Groove 2 CE/BAG2_build/tests/gameplay-fixes-20261103/hud_names'
+os.environ.setdefault('BAG2CE_CANDIDATE','C:/Bust a Groove 2 CE/BAG2_build/tests/gameplay-fixes-20261103/hud_names')
 sys.path.insert(0,str(ROOT/'notes/css_variants_20261101/runtime'))
 from css import *
 import drv
-OUT=Path(__file__).parent/'fixture_preferences_restored';OUT.mkdir(exist_ok=True)
-evidence=json.loads((Path(__file__).parent/'kitty_story_hang/card_delta.json').read_text())
+OUT=Path(__file__).parent/os.environ.get('RESTORE_PROBE_NAME','fixture_preferences_restored');OUT.mkdir(exist_ok=True)
+evidence=json.loads((Path(__file__).parent/os.environ.get('PREFERENCE_FIXTURE','kitty_story_hang/card_delta.json')).read_text())
 original=bytes.fromhex(evidence['original_settings'])
 fixture=bytes.fromhex(evidence['fixture_settings'])
+evidence.setdefault('fixture_changed_offsets',[i for i,(a,b) in enumerate(zip(original,fixture)) if a!=b])
 CARD=Path('C:/Bust a Groove 2 CE/BAG2_build/memorycards/BAG2CE.mcd')
 before=CARD.read_bytes()
 boot(speed=2)

@@ -1,0 +1,60 @@
+{
+  "compared_payload_files": 2,
+  "differences": [
+    [
+      "BUST2.BIN",
+      102955008,
+      102955008
+    ]
+  ],
+  "candidate_bin": "25190b10445871bbe55e2d064036c4c80918c3d6ad5e46896323ddcdbaf6a7bd",
+  "generated_audio_comparison": [
+    {
+      "file": "BUST2_03.XA",
+      "candidate_sha256": "9119a5a34903301bd2c35ad1d9277f250742e192ed1b15686bc3c09f40437d0b",
+      "isolated_sha256": "9119a5a34903301bd2c35ad1d9277f250742e192ed1b15686bc3c09f40437d0b",
+      "identical": true
+    },
+    {
+      "file": "BUST2_04.XA",
+      "candidate_sha256": "bf356308b89f4745d4eded381c4758cc7b3ca3d5397fb0d2869665747580f369",
+      "isolated_sha256": "bf356308b89f4745d4eded381c4758cc7b3ca3d5397fb0d2869665747580f369",
+      "identical": true
+    }
+  ],
+  "archive_leaf_diff": [
+    {
+      "path": [
+        40,
+        0
+      ],
+      "size": [
+        1964,
+        1964
+      ],
+      "differing_bytes": 1163,
+      "first_offsets": [
+        33,
+        34,
+        35,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        105,
+        106,
+        107,
+        108
+      ],
+      "before": "55555500000000000000000000000000000000000000000000000000000000000000000000000000",
+      "after": "00000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "archive_difference_explanation": "The canonical generated/frida_assets/frida_out/select_name_label.tim is an existing explicit override. The isolated worktree has no override and used the typeface fallback. tools/build_frida_select_art.py intentionally gives the existing override priority; preserved it. No other archive leaf differs; SLUS_011.59 is exact.",
+  "existing_frida_override_sha256": "2af123bdbbed95f45784882ef2e3cff58b2bb00b9bebf01526e308859571836c"
+}

@@ -3,6 +3,7 @@ No old states, card saves, injected code or score writes. Debug CPU overrides
 are selected through their existing menu. Snapshots describe native state.
 """
 import hashlib,json,os,struct,sys,time
+import runtime_http;runtime_http.install()
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 os.environ['DUCKSTATION_MCP_URL']='http://127.0.0.1:2346/mcp'
@@ -19,7 +20,7 @@ def check(name,ok,**data):
 def u32(memory,address):return struct.unpack_from('<I',memory,address&0x1FFFFF)[0]
 def snap(name):
     shot(name,OUT)
-    p=OUT/'latest.ram';call('read_memory',address='0x80000000',size=2097152,path=str(p))
+    p=OUT/(name+'.ram');call('read_memory',address='0x80000000',size=2097152,path=str(p))
     memory=p.read_bytes();ot=u32(memory,R.linked(0x8006EE74,drv.EXE))
     packets=[];address=u32(memory,ot+12)&0xFFFFFF;seen=set()
     while address not in seen and 0x10000<=address<0x200000 and len(seen)<2000:
@@ -36,9 +37,14 @@ def snap(name):
             big=b[40],attack=b[44],hit=b[46]))
         bars=[]
         for p in packets:
-            if p[3]==0x66 and len(p)==16:
+            if (p[3]==0x66 and len(p)==16) or ((p[3]&0xFC)==0x2C and len(p)==36):
                 x,y=struct.unpack_from('<hh',p,4)
-                if y==113 and 30+side*255<=x<=200+side*255:
+                on=bool(memory[R.linked(0x8004F650,drv.EXE)+0x91&0x1FFFFF]&128)
+                low,high=30+side*255,200+side*255
+                # Current queues may still contain native sprites. Only quads
+                # produced by the frame-end converter use squeezed coordinates.
+                if on and (p[3]&0xFC)==0x2C:low,high=256+((low-256)*3//4),256+((high-256)*3//4)
+                if y==113 and low<=x<=high:
                     bars.append(dict(x=x,y=y,rgb=list(p[:3]),clut=int.from_bytes(p[10:12],'little')))
         row['bars'].append(bars)
     (OUT/(name+'.json')).write_text(json.dumps(row,indent=2)+'\n')
@@ -53,7 +59,7 @@ else:
     one_player();choose(7);tap('Cross',.8);tap('Cross',1.5)
     wait(STATE,15,60)
 time.sleep(12)
-check('exact isolated image mounted',Path(call('get_disc_info')['media_path'])==drv.CUE)
+check('exact requested image mounted',Path(call('get_disc_info')['media_path'])==drv.CUE)
 check('persistent completed card valid',call('get_memory_card_info',slot=0)['valid'])
 check('ordinary match running',state() in (15,19,23),state=state())
 snap('opening')

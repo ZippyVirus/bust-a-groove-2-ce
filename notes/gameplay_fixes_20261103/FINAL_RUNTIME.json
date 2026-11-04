@@ -1,0 +1,1116 @@
+{
+  "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+  "endpoint": "http://127.0.0.1:2346/mcp",
+  "disc_sha256": "25190b10445871bbe55e2d064036c4c80918c3d6ad5e46896323ddcdbaf6a7bd",
+  "memory_card_unchanged": false,
+  "initial_card_sha256": "49ca0841751c3aff17c57bfd3906d64da8b96f89a63d9d1f287bae3edb30b9c8",
+  "post_story_card_sha256": "e7afcd28b526334cb4935ca3e98a75a1ad6c66f4276923b58be1b0189137761c",
+  "remaining_checks_card_unchanged": true,
+  "card_sha256": "e7afcd28b526334cb4935ca3e98a75a1ad6c66f4276923b58be1b0189137761c",
+  "story": {
+    "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "endpoint": "http://127.0.0.1:2346/mcp",
+    "samples": 4522,
+    "disc_sha256": "25190b10445871bbe55e2d064036c4c80918c3d6ad5e46896323ddcdbaf6a7bd",
+    "restored_fixture_offsets": null,
+    "memory_card_unchanged": false,
+    "route_nodes": [
+      0,
+      1,
+      2,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "saved_preferences_preserved": true,
+    "native_route_clear_changes": [
+      {
+        "record": 8704,
+        "changes": [
+          {
+            "offset": 66,
+            "before": 0,
+            "after": 1
+          }
+        ]
+      },
+      {
+        "record": 8960,
+        "changes": [
+          {
+            "offset": 66,
+            "before": 0,
+            "after": 1
+          }
+        ]
+      }
+    ],
+    "ending_timer_range": [
+      0,
+      19008
+    ],
+    "final_state": 30,
+    "fever_stub_address": "0x8005f6d0",
+    "runtime_stub_matches_disc": true,
+    "save_backup_signature": "00000000000000000000000000000000"
+  },
+  "vs": {
+    "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "endpoint": "http://127.0.0.1:2346/mcp",
+    "modes": "0001",
+    "samples": 1200,
+    "disc_sha256": "25190b10445871bbe55e2d064036c4c80918c3d6ad5e46896323ddcdbaf6a7bd",
+    "unique_clocks": 1200,
+    "attack_samples": 240,
+    "input_markers_from_arrows": [],
+    "memory_card_unchanged": true
+  },
+  "hud": {
+    "mode": "debug",
+    "endpoint": "http://127.0.0.1:2346/mcp",
+    "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "checks": [
+      {
+        "name": "exact requested image mounted",
+        "ok": true
+      },
+      {
+        "name": "persistent completed card valid",
+        "ok": true
+      },
+      {
+        "name": "ordinary match running",
+        "ok": true,
+        "state": 15
+      },
+      {
+        "name": "P1 finisher has dark bar pieces",
+        "ok": true,
+        "native": {
+          "command": 0,
+          "stock": 2,
+          "sitout": 1,
+          "recovery": 1,
+          "big": 1,
+          "attack": 0,
+          "hit": 0
+        },
+        "bar": [
+          {
+            "x": 199,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4478
+          },
+          {
+            "x": 170,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          },
+          {
+            "x": 142,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          },
+          {
+            "x": 114,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          },
+          {
+            "x": 86,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          },
+          {
+            "x": 58,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          },
+          {
+            "x": 30,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          }
+        ]
+      },
+      {
+        "name": "P2 finisher has dark bar pieces",
+        "ok": true,
+        "native": {
+          "command": 0,
+          "stock": 2,
+          "sitout": 1,
+          "recovery": 1,
+          "big": 1,
+          "attack": 0,
+          "hit": 0
+        },
+        "bar": [
+          {
+            "x": 454,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4478
+          },
+          {
+            "x": 425,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          },
+          {
+            "x": 397,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          },
+          {
+            "x": 369,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          },
+          {
+            "x": 341,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          },
+          {
+            "x": 313,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          },
+          {
+            "x": 285,
+            "y": 113,
+            "rgb": [
+              127,
+              127,
+              127
+            ],
+            "clut": 4350
+          }
+        ]
+      },
+      {
+        "name": "memory card unchanged",
+        "ok": true
+      }
+    ],
+    "disc_sha256": "25190b10445871bbe55e2d064036c4c80918c3d6ad5e46896323ddcdbaf6a7bd",
+    "observed_states": [
+      [
+        0,
+        "finisher"
+      ],
+      [
+        1,
+        "finisher"
+      ]
+    ]
+  },
+  "solo": {
+    "endpoint": "http://127.0.0.1:2346/mcp",
+    "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "solo_timestamp": 3476,
+    "two_beats_before": 3416,
+    "fully_faded_clock": 3411,
+    "rows": [
+      {
+        "clock": 3345,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3346,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3347,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3348,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3349,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3350,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3351,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3352,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3353,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3354,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3355,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3356,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3357,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3358,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3359,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3360,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3361,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3362,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3363,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3364,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3365,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3366,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3367,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3368,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3369,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3370,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3371,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3372,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3373,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3374,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3375,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3376,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3377,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3378,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3379,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3380,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3381,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3382,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3383,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3384,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3385,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3386,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3387,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3388,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3389,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3390,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3391,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3392,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3393,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3394,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3395,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3396,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3397,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3398,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3399,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3400,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3401,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3402,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3403,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3404,
+        "alpha": 128,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3405,
+        "alpha": 96,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3406,
+        "alpha": 96,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3407,
+        "alpha": 64,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3408,
+        "alpha": 64,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3409,
+        "alpha": 32,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3410,
+        "alpha": 32,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3411,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3412,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3413,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3414,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3415,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3416,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3417,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3418,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3419,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3420,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3421,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3422,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3423,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3424,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3425,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3426,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3427,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3428,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3429,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3430,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3431,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3432,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3433,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3434,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3435,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3436,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3437,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3438,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3439,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3440,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3441,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3442,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3443,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3444,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3445,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3446,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3447,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3448,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3449,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3450,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3451,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3452,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3453,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3454,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3455,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3456,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3457,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3458,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3459,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3460,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3461,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3462,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3463,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3464,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3465,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3466,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3467,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3468,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3469,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3470,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3471,
+        "alpha": 0,
+        "turn": 3,
+        "stock": 2
+      },
+      {
+        "clock": 3472,
+        "alpha": 0,
+        "turn": 1,
+        "stock": 2
+      },
+      {
+        "clock": 3473,
+        "alpha": 0,
+        "turn": 1,
+        "stock": 2
+      },
+      {
+        "clock": 3474,
+        "alpha": 0,
+        "turn": 1,
+        "stock": 2
+      },
+      {
+        "clock": 3475,
+        "alpha": 0,
+        "turn": 1,
+        "stock": 2
+      },
+      {
+        "clock": 3476,
+        "alpha": 0,
+        "turn": 1,
+        "stock": 2
+      },
+      {
+        "clock": 3477,
+        "alpha": 0,
+        "turn": 1,
+        "stock": 2
+      },
+      {
+        "clock": 3478,
+        "alpha": 0,
+        "turn": 1,
+        "stock": 2
+      },
+      {
+        "clock": 3479,
+        "alpha": 0,
+        "turn": 1,
+        "stock": 2
+      },
+      {
+        "clock": 3480,
+        "alpha": 0,
+        "turn": 1,
+        "stock": 2
+      },
+      {
+        "clock": 3481,
+        "alpha": 0,
+        "turn": 1,
+        "stock": 2
+      }
+    ],
+    "disc_sha256": "25190b10445871bbe55e2d064036c4c80918c3d6ad5e46896323ddcdbaf6a7bd",
+    "memory_card_unchanged": true
+  },
+  "status": {
+    "state": "paused",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+    "frame_number": 3932,
+    "internal_frame_number": 2147,
+    "global_tick_counter": 2225731971
+  }
+}

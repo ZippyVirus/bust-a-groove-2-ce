@@ -1,5 +1,9 @@
 # Gameplay fixes source handoff, 2026-11-04
 
+Final candidate validation is recorded in FINAL_HANDOFF.md and FINAL.json. This
+source handoff was pinned at8b0c65b before that integration. Its historical
+"work remaining" section describes the handoff boundary, not current status.
+
 The sealed task is `gameplay-fixes-20261103/gameplay`, branch
 `codex/gameplay-fixes-20261103`, worktree `C:/workspace/gameplay-fixes-20261103`.
 Its source includes completed capacity commit `160a567` and completed Gas-O supplied

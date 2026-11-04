@@ -1,10 +1,11 @@
 """Observe the already cold-booted Pinky match through native result transitions.
-Full RAM reads give one coherent observation per sample; no states. The optional
-story fixture restores its temporary pool settings in RAM before native autosave.
+Full RAM reads give one coherent observation per sample; no states. Temporary
+pool settings are retired because branching routes may never visit node7.
 """
 import hashlib,json,os,struct,sys,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
+assert os.environ.get('RESTORE_STORY_POOL')!='1','Fixed-node pool fixture retired: use saved rivals'
 os.environ['DUCKSTATION_MCP_URL']='http://127.0.0.1:2346/mcp'
 os.environ.setdefault('BAG2CE_CANDIDATE','C:/Bust a Groove 2 CE/BAG2_build/tests/gameplay-fixes-20261103/hud_camera')
 sys.path.insert(0,str(ROOT/'notes/gaso_port/runtime'))
@@ -63,15 +64,6 @@ while time.monotonic()<end:
         for hit in inspect(b,lambda a:R.linked(a,EXE)):
             uv_hits.setdefault(str(hit),dict(hit,clock=row['clock'],state=row['state']))
     rows.append(row)
-    if os.environ.get('RESTORE_STORY_POOL')=='1' and restored_fixture is None and row['state']==15 and row['route_node']==7:
-        fixture=json.loads((Path(__file__).parent/'pinky_campaign_map/results.json').read_text())
-        old=bytes.fromhex(fixture['original_settings']);temporary=bytes.fromhex(fixture['fixture_settings'])
-        restored_fixture=[]
-        for i,(before_byte,test_byte) in enumerate(zip(old,temporary)):
-            if before_byte!=test_byte:
-                call('write_memory',address=hex(R.linked(0x8004F650,EXE)+i),data=bytes((before_byte,)).hex())
-                restored_fixture.append(i)
-        print('Restored temporary pool preferences before final match autosave',restored_fixture,flush=True)
     key=tuple(row[k] for k in ('state','phase','substep','winner','result','fever','mode'))
     if key!=last:
         name=f'{len(rows):04d}_state{row["state"]}_phase{row["phase"]}_{row["substep"]}'

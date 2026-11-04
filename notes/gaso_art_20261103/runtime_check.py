@@ -2,14 +2,14 @@
 import os, sys, json, struct, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
-HERE = Path(__file__).resolve().parent
+HERE = Path(os.environ.get('GASO_ART_OUTPUT',str(Path(__file__).resolve().parent)))
 os.environ.setdefault('DUCKSTATION_MCP_URL', 'http://127.0.0.1:2347/mcp')
 sys.path.insert(0, str(ROOT/'notes/css_variants_20261101/runtime'))
 sys.path.insert(0, str(ROOT/'tools'))
 from css import *
 import drv
 import select_variants as sv
-HERE = Path(__file__).resolve().parent
+HERE = Path(os.environ.get('GASO_ART_OUTPUT',str(Path(__file__).resolve().parent)))
 shots = HERE/'shots'; shots.mkdir(exist_ok=True)
 GASO, HEAT = sv.gaso_portrait(), sv.heat_portrait()
 results = []

@@ -3,12 +3,12 @@ import hashlib,json,os,struct,sys,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 os.environ['DUCKSTATION_MCP_URL']='http://127.0.0.1:2346/mcp'
-os.environ['BAG2CE_CANDIDATE']='C:/Bust a Groove 2 CE/BAG2_build/tests/gameplay-fixes-20261103/hud_names'
+os.environ.setdefault('BAG2CE_CANDIDATE','C:/Bust a Groove 2 CE/BAG2_build/tests/gameplay-fixes-20261103/hud_names')
 import runtime_http;runtime_http.install()
 sys.path.insert(0,str(ROOT/'notes/css_variants_20261101/runtime'))
 from css import *
 import drv
-OUT=Path(__file__).parent/'vs_mix_counter';OUT.mkdir(exist_ok=True)
+OUT=Path(__file__).parent/os.environ.get('VS_PROBE_NAME','vs_mix_counter');OUT.mkdir(exist_ok=True)
 CARD=Path('C:/Bust a Groove 2 CE/BAG2_build/memorycards/BAG2CE.mcd')
 before=hashlib.sha256(CARD.read_bytes()).hexdigest()
 boot(speed=1);write(0x800527FC,bytes((255,255)));two_player();choose(18,0);choose(7,1)
