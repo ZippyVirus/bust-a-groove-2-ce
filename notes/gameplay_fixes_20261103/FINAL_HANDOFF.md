@@ -1,5 +1,10 @@
 # Gameplay candidate validation, 2026-11-04
 
+This is the prior full validation record. The latest binding-animation correction
+and current candidate are documented in BINDING_SCALE_HANDOFF.md. FINAL.json
+now identifies that newer scoped validation; FINAL_RUNTIME.json retains the
+actual earlier campaign/ending artifact and was not relabelled.
+
 The latest playable candidate is built and native-tested at
 `C:/Bust a Groove 2 CE/BAG2_build/candidate/BAG2CE_USA.cue`.
 BIN SHA256: `25190b10445871bbe55e2d064036c4c80918c3d6ad5e46896323ddcdbaf6a7bd`.

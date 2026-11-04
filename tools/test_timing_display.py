@@ -192,6 +192,7 @@ class TimingTests(unittest.TestCase):
                         base=102 if c['text'].startswith('Dodge') else 139
                         self.assertEqual(c['y'],base,'the word remains stationary')
                         self.assertEqual(c['word_bounds'][3]-c['word_bounds'][1],7)
+                        self.assertEqual(c['word_bounds'][2]-c['word_bounds'][0],c['width']-c['button_width']-5)
                         x0,y0,x1,y1=c['button_bounds'];w=c['button_width']
                         self.assertEqual((x1-x0,y1-y0),(w*scale>>12,7*scale>>12))
                         self.assertEqual(((x0+x1)//2,(y0+y1)//2),

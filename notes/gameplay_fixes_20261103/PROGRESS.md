@@ -287,3 +287,20 @@ Csync0byte changes. Candidate is paused in authorized primary2346/PID7476,
 both sides human. Unreproduced particle/win-timing/Mix/jitter reports and
 primary dirty-source preservation remain explicit in FINAL_HANDOFF.md. No
 publication/push, card reset/replacement or old state validation.
+
+
+## Binding animation clarification, November4
+
+User clarified that bouncing means growth/expansion like the fourth input box.
+Source6ce3221 uses the same eight-step scale curve and original8002D68C renderer
+for R1/L1 about fixed centers, keeping the words unchanged. Native renderer
+119instructions are byte-exact to the original and reconciled in readable C;
+annotations/context pack refreshed. Shared sprite construction preserves native
+command/score/stock packets and leaves10272/10372reviewed bytes.47HUD tests pass.
+Canonical candidate6d3f276b178f13e33c64d084f24c31fb7421b4df5fc1f9e503ee8391752cc31a
+passes326port/12widescreen/3Options checks. Real attacks on both receiving sides
+show normal Attack R1 and Parry R1/Dodge L1 expanding (R1 24x7->30x8,
+L1 23x7->28x8), centerY142/105fixed, words7rows. A further attack verifies
+knockdown/fade and7dark pieces. Card unchanged. Prior full campaign/ending
+record remains bound to its old artifact; no false repeat claim. Latest scope
+and limitations are in BINDING_SCALE_HANDOFF.md/FINAL.json.

@@ -2,7 +2,7 @@
 import os,json,hashlib,struct
 os.environ['BAG2CE_CANDIDATE']='C:/Bust a Groove 2 CE/BAG2_build/candidate'
 from vs_setup import *
-OUT=Path(__file__).parent/'final_candidate_attack';OUT.mkdir(exist_ok=True)
+OUT=Path(__file__).parent/os.environ.get('ATTACK_PROBE_NAME','final_candidate_attack');OUT.mkdir(exist_ok=True)
 CARD=Path('C:/Bust a Groove 2 CE/BAG2_build/memorycards/BAG2CE.mcd')
 before=hashlib.sha256(CARD.read_bytes()).hexdigest()
 assert Path(call('get_disc_info')['media_path'])==drv.CUE

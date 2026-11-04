@@ -25,3 +25,13 @@ The source still occupies complete existing HUD function ranges in Game Flow. Th
 `python -m unittest discover -s tools -p test_timing_display.py -v` executes compiled MIPS. In addition to the existing feedback and JUST regressions, tests cover every clock tick at three song tempos/offsets, both sides, human/CPU state, complete/missed commands, fill width, shared flash brightness, stationary icons, unchanged gameplay records, Mix packets versus retail, and clock-driven bounce without successful input. Two hundred score-panel fixtures compare exact native packets, including nonzero prior contents/padding and all blend modes.
 
 Actual disc hashes, cold-boot modes, screenshots and remaining limitations belong in `notes/four_beat_guidance_20261030/HANDOFF.md` and, for the corrected fill, `notes/command_bar_fill_20261101/HANDOFF.md`; compile/MIPS results alone are not runtime acceptance.
+
+
+## Action-binding pulse correction, 2026-11-04
+
+R1 and L1 use the same `guidance_scale` curve and native centered scaled-quad
+renderer as the fourth command box. This replaces the earlier vertical bob.
+Only the binding expands; the action word stays at unit scale. Availability,
+color, response windows, stock and fade rules remain unchanged. See
+[the scoped handoff](../notes/gameplay_fixes_20261103/BINDING_SCALE_HANDOFF.md)
+for candidate identity, native geometry captures and validation limits.
