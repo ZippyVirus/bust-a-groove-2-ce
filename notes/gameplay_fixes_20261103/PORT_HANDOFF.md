@@ -1,56 +1,76 @@
-# Shared port fixes, local work in progress
+# Shared gameplay/port checkpoint, 2026-11-04
 
-The gameplay worktree preserves canonical independent edits. Capacity source
-was secured in160a567 and reconciled into6e0aff8. No publication or push.
+Work in progress on codex/gameplay-fixes-20261103. Canonical independent dirty
+work is preserved. Capacity and the explicit completed Gas-O art handoffs are
+included. This is a checkpoint, not the final sealed integration handoff.
+No publication or push.
 
-## All ported stages
+The shared HUD suppresses native/CE bar flashes and fourth-box bounce during
+unavailable commands/recovery. Current layout restores retail Combo/freeze y166,
+blue Attack R1 below the fourth timing indicator, and red Dodge L1 above it.
+Dodge appears on the incoming response bar's third/fourth beats; Attack becomes
+Parry during that window. Only the binding bounces. Explicit nonzero remaps stay
+truthful; both L1 and R2 remain default Dodge, with one displayed L1 binding.
+Attack/Parry requires stock and usable commands; outgoing attacks, knockdown,
+unavoidable victim holds and solo exclusions suppress it with an8tick fade.
+The solo fade starts12ticks before the two-beat boundary to clear the buffered
+image too. Native retail seven-row name glyphs/CLUTs are reused. PARRY occupies
+verified empty row240. All old atlas pixels/resources remain exact.
 
-The name-font action hints and Combo layout use one shared HUD implementation.
-Both finishers and an attack knockdown produced seven dark command-bar packets.
-Native 7px name glyphs and blue CLUT12 are used, with one preferred binding per
-hint (R1 Attack, R2 Dodge). L1 and R2 remain effective default Dodge bindings.
-Explicit nonzero saved mappings are preserved. HUD art occupies verified empty
-texels; native atlas pixels and CLUTs are checked byte-exact.
+The actor-scale helper now scales model reference offsets with the enlarged
+mesh; native+1538 is camera height. Original8002B40C/80014068 excerpts, annotations
+and context packs are reconciled. Hamm reuses his mapped scale helper instead of
+duplicating it in camera.c (2244/2544bytes); other stages retain local helpers.
+The generated report's old duplicate absolute symbols were corrected without
+changing four generated camera blocks. Native Kitty win clip94 reached143/144,
+with the raised arm/head visible in the inspected result shots. Other victory
+variants/shot seeds remain untested; no early clip stop was reproduced.
 
-The shared camera now holds from BeatAheadIndex>ChartTotalBeats. Native section
-countdown is4ticks early. Holding only phase4 or the actual beat was too late.
-Mapped Frida/Hamm were guarded-imported; generated Pinky/Gas-O/Heat inherit the
-same source. Hamm native cold boot preserved the last solo through the wait,
-then native result flag switched cameras. This does not establish that every
-reported Hamm camera instability has been solved.
+Campaign loading-map buttons lose only their outer dark shadow in build copies.
+Native35x21records, CLUT copies, connectors and other pixels remain exact. The
+ordinary1P Pinky diamond capture shows the corrected corner. This location is
+neither Stage Select nor the VS logo.
 
-## Hamm music
+Kitty's bounded claw hold parks at7000after crossing the native ceiling on a
+ported stage, retaining the original ascent threshold/release timing. Four
+side/costume overlays execute against their native counterparts; normal P1 Kitty
+vs Pinky on Pinky's stage was cold-boot verified offscreen at hold, with return
+after release. Actual P2/costume/other-stage runtime coverage remains pending.
 
-The authored Japanese song retains2185 sectors,4404960 stereo samples and the
-original coding, subheaders, timing, padding and EOF. Only sound groups and EDC
-change. A pinned asset makes normal builds independent of any encoder download.
-Decoded RMS rises3.386dB; modeled saturated output samples fall from0.186% to
-0.000216%. Recipe/provenance is tools/audio_assets/hamm_level.json. Runtime
-confirmation on the combined audio image is pending.
+The movement guard preserves native ending origins via the installed camera
+predicate, while ported stages/imported dancers keep soft limits. Native Kitty
+ending retained Z-4550and completed. The widescreen packet allocator stays in
+the finished frame half, fixing the reproduced ending GPU self-link. Fever's
+stub has a reserved152byte allocation, outside g_SaveBackupB; native full Kitty
+campaign0..7, Fever and ending completed on the earlier fixed disc. All temporary
+pool fields are restored before autosave. Original card preferences were restored
+through native Options after the first fixture's unintended pool save; no card
+was reset/replaced, and the legitimate clear flag is retained.
 
-## Frida, Heat and Strike music
+The additional CONTINUE fault used the unaligned CE pillarbox DISPENV527DA.
+Original libgpu48840loads env+16 with lw; native BadVAddr527EA and an execution
+regression match. The record is now word-aligned at527DC (32/36reserved bytes).
+Current ordinary1P loss/CONTINUE completed its countdown to title6/7, card unchanged.
 
-The bounded104-byte routing function includes Frida's own track29 setting.
-Frida240 and Heat185 follow measured source levels. Strike's existing251 is
-preserved; Gas-O165, Pinky255, Hamm255 remain. Full byte arithmetic and routing
-cases execute in test_xa_volume.py. Native-table relocation excludes exactly
-its g_AddedStageTrack read at80035BF0, with an instruction guard.
+Hamm's authored limited ADPCM raises decoded RMS3.386dB while reducing modeled
+saturation. Frida240, Heat185, Strike251, Pinky255, Hamm255, Gas-O165 preserve track
+routing. All65536master/table byte pairs match native arithmetic. Native Frida,
+Hamm and Heat applied-level/audio captures passed on the earlier combined disc.
+The final-song camera holds from BeatAheadIndex>ChartTotalBeats; native Hamm held
+its end pose through phase4. Broader Hamm instability and Pinky left-edge black
+particles still need targeted native checks and are not declared solved.
 
-## Kitty / Pinky
+Current disc: BAG2_build/tests/gameplay-fixes-20261103/hud_names/BAG2CE_USA.cue
+SHA256 b661c4532ca88bd207657dd438da51180f81e9f8ddad4b8076593a871d35f687.
+CURRENT_BUILD.json and CURRENT_PORT_COMPATIBILITY.json identify the artifact.
+Build:326port,12widescreen,3Options checks; focused HUD:46passed.
+Native: vs_mix_counter, mix_arrow_sweep, solo_fade_render_lead, continue_aligned,
+campaign_pinky_icons_fixed and kitty_pinky_win_pose_geometry_win retain precise
+coverage/hashes. The Mix runs include1200distinct clocks/two real attacks plus a
+2400clock/142edge phase sweep, with no arrow-caused P2 red input markers. This is
+non-reproduction, not a generic mask replacement. Hardware is untested.
 
-Kitty claw was visible during real attacks on Pinky in normal costume/P1.
-Remaining stages, alternate costume and P2 need coverage. Native ending viewer
-completed after the widescreen packet-owner correction and returned to title,
-card unchanged. Story completion and ending Z placement are still pending.
-Five native campaign wins on a RAM-only Pinky rival-pool fixture were recorded;
-a later match was lost at CPU30 vs0, so this is not a complete story test.
-Two win-pose MP4 captures and native animation-frame traces are preserved.
-No animation-duration change has been made without a reproduced early exit.
-
-## Open coverage
-
-Pinky's left-edge black particles, icon corners/height on the user-described
-screen, intermittent P2 Mix direction marks, broad claw/camera coverage and
-Kitty full story/ending placement remain open. No generic Mix mask replacement
-was made after100 direction-only frames produced no marker. Compilation and
-callback tests are not claimed as full feature regression.
+Final canonical candidate build, union of affected native checks, any remaining
+Studio reconciliation and sealed batch finalization remain pending. Primary
+DuckStation2346 is the explicitly authorized runtime; never take other clients'
+endpoints. Task-local runtime_http.py prevents ephemeral TCP-port exhaustion.

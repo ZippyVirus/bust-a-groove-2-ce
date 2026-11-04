@@ -43,7 +43,8 @@ static u16 shown3d DATA;            /* ... and the frame about to be shown */
 /* The pillarbox DISPENV: VRAM 16..495 of the game's 512x240 buffer in 640-dot mode, over
  * 1920 of the 2560 NTSC scanline cycles, centred (PutDispEnv 800487B8: screen.x counts
  * 4 cycles per 640-mode dot from 620, screen.w is a fraction /256 of the full width). */
-static s16 pillar[10] DATA = { 16, 0, 640, 240, 79, 0, 192, 0, 0, 0 };
+/* libgpu80048840 reads env+16 with lw: the halfword array needs word alignment. */
+static s16 pillar[10] DATA __attribute__((aligned(4))) = { 16, 0, 640, 240, 79, 0, 192, 0, 0, 0 };
 
 #define FRAME __attribute__((section(".ws_frame"), noinline))
 

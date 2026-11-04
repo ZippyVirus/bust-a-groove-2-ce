@@ -70,9 +70,12 @@ def pack(items, capacities):
     """Place whole compiler sections. Never split instructions or spill a slot."""
     items = sorted(items, key=lambda p: -p[1])
     bins = [[] for _ in capacities]
+    failed=set()
     def visit(i):
         if i == len(items):
             return True
+        key=(i,tuple(sorted(capacities)))
+        if key in failed:return False
         name, size = items[i]; seen = set()
         for k in sorted(range(len(capacities)), key=lambda k: capacities[k]):
             if capacities[k] < size or capacities[k] in seen:
@@ -81,8 +84,9 @@ def pack(items, capacities):
             if visit(i+1):
                 return True
             bins[k].pop(); capacities[k] += size
+        failed.add(key)
         return False
-    if not visit(0):
+    if sum(n for _,n in items)>sum(capacities) or not visit(0):
         raise ValueError(f'Timing HUD needs {sum(n for _,n in items)} bytes; cannot fit reviewed slots')
     return bins
 
@@ -167,7 +171,7 @@ def record_annotations(receipt):
     for n,a in symbols.items():
         if (n.startswith(('Hud_','PolyGT4_')) or n.startswith('CE_Timing') and n not in ('CE_TimingState','CE_TimingMode')
             or n in ('rect','gradient','marker','partial','tick','feedback_enabled','TimingGauge_Draw','command_frame','score_panel',
-                     'hint_save','action_label','action_hints','hud_shake','hud_panel','hud_sprite')):
+                     'hint_save','action_label','action_hints','hud_shake','hud_panel','hud_sprite','attack_stock')):
             name='CE_C_'+n if n.startswith(('Hud_','PolyGT4_')) or n=='TimingGauge_Draw' else n if n.startswith('CE_') else 'CE_Timing_'+n.capitalize()
             functions.append(dict(entry=f'{a:08X}',name=name,confidence='Confirmed',
                 comment='Compiled implementation in timing_display.c; native clock and judgement are authoritative.',

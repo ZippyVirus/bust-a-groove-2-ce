@@ -32,7 +32,10 @@ g_ViewAspectX:    .half 0x199A          /* 1.6 in 4.12 (ON: 0x1333, 1.2) */
 ws_drawn3d:       .half 0               /* the frame about to be drawn ran the 3D camera */
 ws_shown3d:       .half 0               /* the frame about to be shown did */
 /* DISPENV {disp 16,y,640,240; screen 79,0,192,0}: PutDispEnv counts screen.x in 4-cycle
- * 640-mode dots from cycle 620 and takes screen.w as a fraction /256 of 2560 cycles. */
+ * 640-mode dots from cycle 620 and takes screen.w as a fraction /256 of 2560 cycles.
+ * The SDK loads its final flags/pad as a WORD at env+16 (80048840), even though
+ * the rectangle fields are halfwords. The old527DA address faulted on CONTINUE. */
+    .balign 4
 ws_pillar:        .half 16, 0, 640, 240, 79, 0, 192, 0, 0, 0
 
 /* ---------------------------------------------------------------- 8005279C, 36 bytes */

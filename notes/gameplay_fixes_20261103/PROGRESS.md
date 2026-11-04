@@ -118,3 +118,109 @@ Select or the VS logo; the animation report means Kitty's win pose after YOU WIN
 campaign_loading_probe captures through the full load rather than stopping on state15 entry.
 campaign_pinky_icons_full reproduces the dark bitmap shadow and restores fixture preferences in
 RAM; card unchanged. Icon-shadow correction and precise win-pose end tracing remain pending.
+
+
+## November3 follow-up: map, geometry and revised action hints
+
+The icon location is the ordinary1P route map. campaign_pinky_icons_fixed captures
+the changed disc with Pinky's diamond's outer dark shadow removed. Native35x21
+records, palettes, connectors and other pixels remain; only the rounded32x18
+front face survives in build-copy port buttons. Card unchanged.
+
+Actor_InitTransform8002B40C derives actor+1534/+1538/+153C from model offsets and
+bind scale. Actor_GetCameraTarget80014068 uses +1538 as camera height. These
+original excerpts are reconciled in actor_camera_geometry.c, named in Studio,
+and their context packs refreshed. The shared once-only132/85 stage scaling now
+also updates these offsets. Hamm reuses its mapped396-byte scale helper, reducing
+his bounded camera.c block from2544 to2244 bytes. Frida's helper resides in the
+angle-code reservation. The325-check geometry/map/Gas-O-art build passed; native
+Kitty vs Pinky won with clip94 reaching frame143 of144, height646->1003, and the
+captured raised arm/head visible. Other win variants/shot seeds remain untested.
+No early animation stop was reproduced in either successful win-pose trace.
+
+A first geometry retest instead lost and later raised AdEL at EPC80048840 with
+BadVAddr800527EA on CONTINUE. Cause unknown; it is retained as a separate native
+failure, not attributed to the height change or declared fixed. Its QA CPU levels
+had been set after Match_ResetState snapshots skill. The corrected harness sets
+DEBUG CPU levels before loading and preserves card preferences. That winning
+retest completed its pose wait to native Match_SetExitPhase; card unchanged.
+
+The user's later layout replaces the earlier Combo/hint choices: Combo/freeze
+returns to the exact retail y166 word at800913E8. Attack R1 is right-aligned at
+each fourth input's right edge below the indicator (baseline139); Dodge L1 sits
+above (baseline102), in red from native grey CLUT4 with red modulation. Blue
+Attack/Parry uses native name CLUT12. Both words precede one binding. Saved
+explicit mappings remain truthful; L1 and R2 both remain effective defaults.
+Only the button glyph bounces, using the fourth-box native-clock envelope.
+Attack/Parry fades over8 game ticks when unavailable, including empty stock,
+knockdown, outgoing attack and the two-beat solo approach. It returns immediately
+when usable. Native unavoidable victim holds do not advertise a response.
+
+The seven-pixel PARRY glyphs come from the same retail name lettering, in verified
+empty row240 texels. All existing HUD resources remain byte-exact. Sharing the
+native stock/score constructors and shake arithmetic fits the revised code in
+10368/10372 reviewed bytes, without expanding the overlay. Full retail packet
+comparisons still pass. A new regression preserves the OT tag's command-count
+byte in the compact sprite writer. The packer now rejects aggregate overflow
+before searching and memoizes impossible equivalent bin states.
+
+Native trace vs_mix_tag shows launch at clock696/BeatIndex4, third response beat
+at780/index7, fourth at810/index8. The first window ended at the fourth beat and
+could not show L1's fourth-beat bounce. The updated tests fail that version; the
+new window uses launch+3/+4 and all46 focused HUD tests pass. The corrected disc
+build_hint_counter.log passed325 port/11 widescreen/3 Options gates. Native visual
+retest vs_mix_counter is in progress; do not claim it passed before inspection.
+
+The two completed long VS Mix traces (vs_mix_long_reuse and vs_mix_tag) each
+advanced1200 distinct clocks, exercised two real P1 R1 attacks/240 attack samples,
+and saw no red P2 input markers from directional presses. This is non-reproduction
+in that setup, not a generic Mix fix. The native per-mode final masks stay intact.
+A broader input-phase sweep is still useful. The task-local runtime_http.py reuses
+one TCP connection (1000 read-only native calls verified); it does not replace
+other clients' independent shared-tool work. All these probes preserved the card.
+
+
+## November4 native verification and display fault
+
+vs_mix_counter cold-booted e5d5e17cb3d82bda612de2b35edf2b9c3c779ddb6fb35e97fe166bebd69ce9a2.
+Native captures show red Dodge L1 and blue Parry R1 on the fourth beat, button-only
+bounce, and the blue prompt fading when Kitty is knocked down. The record reaches
+word8 on the third response beat and retains it on the fourth. The1200frames
+include240attack samples, no directional red input marks and an unchanged card.
+
+mix_arrow_sweep continued that same match for2400distinct clocks,142direction
+press edges spaced17frames apart (covering differing beat/judge phases),2020
+active-command frames and the first solo. No P2 red input marks occurred. This
+remains non-reproduction in this setup, not a claim that every reported Mix case
+is fixed. All mask values and original judgement behavior remain authoritative.
+
+The first solo fade began at the two-beat boundary. An8tick lead made state alpha
+zero on time, but a captured frame still showed the last dark text. The final
+12tick lead accounts for8fade ticks plus4buffered-display ticks. On current disc,
+solo_fade_render_lead shows alpha zero at3411, no displayed hint at boundary3416,
+and continued absence through solo timestamp3476 while P2 still has2attacks.
+All46focused HUD tests pass. Code remains10368/10372reviewed bytes.
+
+The separate CONTINUE crash is traced to new CE widescreen data, not attributed
+to actor geometry: old ws_pillar527DA is unaligned, while original libgpu48840
+loads env+16 with lw. Its native BadVAddr527EA exactly matches that operand.
+The regression executes the actual SDK load and reproduces the retired fault.
+.balign4 moves only the record to527DC, within its existing36byte slot. The
+original function was read in full and its mode condition reconciled in
+libgpu_display_excerpt.c; Studio evidence and context pack are refreshed.
+
+build_disp_env_align.log passed326port/12widescreen/3Options gates, BIN SHA256
+b661c4532ca88bd207657dd438da51180f81e9f8ddad4b8076593a871d35f687.
+continue_aligned cold-booted a real1P Kitty vs Pinky loss with CPU levels set
+before reset. It displayed CONTINUE, completed726stepped frames to state6, then
+reached ready title7 without the prior exception. Card unchanged. Fixture pool
+fields were restored in RAM before play. Capture artifacts were moved from an
+accidental drv.HERE-derived output folder into this task's continue_aligned;
+the harness now uses PROBE_DIR to avoid star-import name collisions.
+
+The camera linker now defines the external scale-helper address only for Hamm.
+Other stages had a duplicate absolute symbol hiding their local helper in reports.
+Four generated camera blocks are byte-identical after this metadata correction;
+the new compatibility test verifies local addresses and unchanged built bytes.
+Current full gate includes that test (326). No canonical source merge, final
+combined candidate integration, publication or push has yet been performed.

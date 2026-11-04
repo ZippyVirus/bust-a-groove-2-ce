@@ -791,6 +791,14 @@ For a new port:
 
 ### Fever, win and lose on ported stages (shared, 2026-11-02)
 
+Single-player loading-map icons (2026-11-03): keep the native35x21 records and
+the full connector table. `campaign_icons.py` clips only the supplied port
+buttons' outer shadow to their32x18 rounded front face, in build copies of the
+map TIMs. Hamm/Pinky/Gas-O occupy the added prefix; Frida occupies its existing
+cell. CLUT copies, UV origin200, other native pixels and source PNGs stay exact.
+This removes the reported dark bottom-right corner and aligns the visible face
+with the map nodes. Never alter the VS logo or Stage Select photo for this fix.
+
 Every ported stage uses BAG1's Fever Time theme and timing and BAG1's Fever, win and lose cameras (user
 request; BAG2's native shots are framed for BAG2's stages and cut in too close here). Details and evidence:
 `notes/heat1_port/FEVER.md`.
@@ -1030,3 +1038,31 @@ his native Bi-O copy: replacing a record's image needs key bit 0x20 (portrait_ke
 caches key [object] in st.shown and the upload is otherwise skipped. Keep package-only defines in select_variants.c:
 select_variants.h is a ce_c input, so editing it forces a Studio sync. Hamm and Pinky remain empty (portrait -1).
 See notes/gaso_art_20261103/HANDOFF.md.
+
+Shared actor geometry correction (2026-11-03): the132/85 stage scale must also
+scale the model reference offsets actor+1534/+1538/+153C, once under the base-scale
+guard. Native8002B40C derived them from model+18/+1C/+20 times bind scale /4096.
+The Y value is camera height, not an independent fixed character constant.
+Hamm camera.c calls its existing mapped scale helper at801DB4F0, avoiding a second
+copy in the bounded camera block. Frida stores the same helper in its angle-code
+reservation. See notes/gameplay_fixes_20261103/PORT_HANDOFF.md.
+
+Shared gameplay follow-up (2026-11-04): Combo/freeze retains retail y166. The
+name-font hints read Attack R1 below the fourth-box timing indicator and red
+Dodge L1 above it; during response beats3/4 and4/4 Attack becomes Parry. Only the
+binding glyph bounces. Prefer L1 for the displayed dodge while keeping both
+L1/R2 effective defaults and explicit saves. Fade unavailable Attack/Parry over
+8 game ticks. Start the solo fade12ticks before the two-beat exclusion boundary
+(8fade+4buffered-display lead), so no final dark glyph remains at that boundary.
+Native beat counters count crossed timestamps: after launch index4, response
+beats3/4 and4/4 are indices7/8, not6/7. The counter test fails the earlier window.
+
+The shared widescreen pillarbox DISPENV must be word-aligned. Original libgpu
+80048840 reads its final flags/pad with lw at env+16. The old CE record527DA caused
+AdEL/BadVAddr527EA on CONTINUE; .balign4 places it at527DC, still32/36reserved bytes.
+The actual original load reproduces the old fault in test_widescreen. Ordinary
+1P Kitty loss/CONTINUE now counts down to title states6/7 with the card unchanged.
+Only Hamm's camera linker imports external Bag1Stage_ApplyActorScale at801DB4F0;
+other stages keep their local helpers. Do not add an unconditional absolute
+symbol that hides those local function addresses in generated reports.
+See notes/gameplay_fixes_20261103/PORT_HANDOFF.md for exact evidence and limits.

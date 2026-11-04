@@ -71,7 +71,7 @@ RELOCATED = {
 LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCursor',
                    'panels_alloc_sprt': 'Profile_Draw', 'link_blend_mode': 'Tile_Draw', 'Bag1Stage_ReadyGoDraw': 'FridaCamera_Update',
                    'Bag1Stage_ApplyFraming': 'FridaCamera_Update',
-                   'Bag1Stage_ApplyActorScale': 'FridaCamera_Update',
+                   'Bag1Stage_ApplyActorScale': 'FridaCamera_Angle',
                    'Bag1Stage_IntroPose': 'FridaCamera_Angle',    # Update's 0x800 is full
                    'Bag1Camera_Restart': 'FridaCamera_Angle',     # Update's 0x800 is full
                    'Bag1Camera_Event': 'FridaCamera_Angle',

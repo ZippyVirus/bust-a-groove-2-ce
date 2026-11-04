@@ -2,7 +2,7 @@
 import struct
 from pathlib import Path
 RECTS=((0,224,23),(28,224,29),(60,224,24),(90,224,30),
-       (0,232,80),(84,232,71),(124,224,89),(156,232,75))
+       (0,232,80),(84,232,71),(124,224,89),(156,232,75),(0,240,76))
 def inspect(b,L):
  def word(a):return struct.unpack_from('<I',b,a&0x1FFFFF)[0]
  hits=[]

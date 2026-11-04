@@ -238,6 +238,28 @@ class DisplayStep(unittest.TestCase):
 
 
 class Install(unittest.TestCase):
+    def sdk_tail_load(self, pointer):
+        # Execute the original instruction that faulted on the native CONTINUE
+        # screen, rather than the frame fixture's jr-ra stand-in for libgpu.
+        from unicorn import Uc,UC_ARCH_MIPS,UC_MODE_MIPS32,UC_MODE_LITTLE_ENDIAN
+        from unicorn.mips_const import UC_MIPS_REG_S1,UC_MIPS_REG_V0
+        original=(ce_paths.ROOT/'extracted/USA/SLUS_011.59').read_bytes()
+        instruction=original[0x800+0x80048840-0x80010000:][:4]
+        self.assertEqual(instruction,bytes.fromhex('1000228e')) # lw v0,16(s1)
+        u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32|UC_MODE_LITTLE_ENDIAN);u.mem_map(0,0x200000)
+        u.mem_write(0x1000,instruction+bytes(4))
+        u.mem_write((pointer+16)&0x1fffff,struct.pack('<I',0x11223344))
+        u.reg_write(UC_MIPS_REG_S1,pointer)
+        u.emu_start(0x80001000,0x80001008,count=2)
+        return u.reg_read(UC_MIPS_REG_V0)
+
+    def test_pillar_supports_libgpu_disp_env_word_access(self):
+        from unicorn import UcError
+        # Native failure: old ws_pillar527DA -> lw at527EA -> AdEL, EPC48840.
+        with self.assertRaises(UcError):self.sdk_tail_load(0x800527DA)
+        pointer=int(W.receipt()['symbols']['ws_pillar'],16)
+        self.assertEqual(self.sdk_tail_load(pointer),0x11223344)
+
     def test_edits_are_same_size_and_slots_fit(self):
         data = W.receipt()
         for s, (lo, hi, _) in W.SLOTS.items():

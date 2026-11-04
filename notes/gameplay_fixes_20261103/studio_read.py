@@ -15,6 +15,8 @@ def request(endpoint,post=False,**params):
 
 assert request('project_job').get('state') in (None,'idle','complete','failed','error','cancelled')
 groups={
+ 'gpu_display':('/CE Workspace/Main Executable',['800487B8']),
+ 'actor_bind':('/CE Workspace/Main Executable',['80029088','8002B40C','80014068','80013FC4']),
  'xa_start':('/CE Workspace/Main Executable',['80035760','80038E80']),
  'actor_draw':('/CE Workspace/Main Executable',['8002F4A0','80029D4C']),
  'root_clamp':('/CE Workspace/Main Executable',['8002A858','8002ABA8']),

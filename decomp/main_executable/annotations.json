@@ -500,7 +500,7 @@
    "component": "Main Executable",
    "name": "Scene_LoadStep",
    "confidence": "Likely",
-   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md). CE 2026-11-02: its first two instructions moved to Roster_SceneEntry in the freed RAM (tools/roster.py), which runs Roster_Bind when a0 == 0."
+   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md). CE 2026-11-02: its first two instructions moved to Roster_SceneEntry in the freed RAM (tools/roster.py), which runs Roster_Bind when a0 == 0. Map-node sprite fields around80034770..800348CC are reconciled in readable/campaign_map_sprite_excerpt.c: native shade128/96, node XY, descriptor+rect UV, CLUT and unsigned record width/height. Separate height-table pointer must follow the base. The port shadow correction edits only TIM pixels, not this renderer."
   },
   {
    "address": "800313EC",
@@ -881,7 +881,7 @@
    "component": "Main Executable",
    "name": "PutDispEnv",
    "confidence": "Confirmed",
-   "evidence": "libgpu debug string \"PutDispEnv(%08x)...\"; disp.w selects 256/320/384/512/640 dots, screen.x adds dots x (10,8,7,5,4) cycles from the table at 8005E154, screen.w scales the 2560-cycle width by /256."
+   "evidence": "libgpu debug string \"PutDispEnv(%08x)...\"; disp.w selects 256/320/384/512/640 dots, screen.x adds dots x (10,8,7,5,4) cycles from the table at 8005E154, screen.w scales the 2560-cycle width by /256. SDK80048840 loads env+16 with lw (8E220010); the argument must be word-aligned despite its halfword rectangles. Native CONTINUE failed at that instruction with BadVAddr800527EA, old CE ws_pillar527DA. libgpu_display_excerpt.c reconciles this original condition; test_widescreen executes the actual SDK load and reproduces the retired misalignment exception."
   },
   {
    "address": "800486AC",
@@ -1024,6 +1024,27 @@
    "name": "Anim_PeekEndFlags",
    "confidence": "Confirmed",
    "evidence": "Original 8002A938..8002A9CB reconciled byte-for-byte with current prelink, 2026-11-03. Predicts next update frame using controller fraction/rate and g_FrameStep, returns bit0 end-of-clip and bit1 when clip-descriptor byte5 is nonzero (its semantic meaning remains unknown). Readable animation_status.c. Actor_GetAnimStatus gates it until ctrl+44 wait<1; match result exit waits on both bit0 values."
+  },
+  {
+   "address": "8002B40C",
+   "component": "Main Executable",
+   "name": "Actor_InitTransform",
+   "confidence": "Confirmed",
+   "evidence": "Studio bytes8002B40C..8002B63B: sets actor current/permanent/spawn XYZ and current/base scale; model+18/+1C/+20 times bind scale /4096 becomes actor+1534/+1538/+153C. Y offset is used as camera height by80014068 and relocated BAG1 director. readable/actor_camera_geometry.c reconciles the relevant original tail."
+  },
+  {
+   "address": "80014068",
+   "component": "Main Executable",
+   "name": "Actor_GetCameraTarget",
+   "confidence": "Confirmed",
+   "evidence": "Studio bytes80014068..800140E8: calls80013FC4 for world center, averages centerY with actor+1538, then adds height*bias[character]/16 if nonzero. readable/actor_camera_geometry.c."
+  },
+  {
+   "address": "80013FC4",
+   "component": "Main Executable",
+   "name": "Actor_GetWorldCenter",
+   "confidence": "Confirmed",
+   "evidence": "Studio bytes80013FC4..80014064: ordinary actor XYZ from+810; ids10/14 average with companion from80060E34+side*8."
   }
  ],
  "globals": [

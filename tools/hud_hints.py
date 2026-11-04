@@ -8,8 +8,8 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 # Fixed placements, shared with the compiled packet writer; no resident font changes.
 RECTS=((0,224,23),(28,224,29),(60,224,24),(90,224,30),
-       (0,232,80),(84,232,71),(124,224,89),(156,232,75))
-LABELS=('L1','L2','R1','R2','CIRCLE','CROSS','ATTACK','DODGE')
+       (0,232,80),(84,232,71),(124,224,89),(156,232,75),(0,240,76))
+LABELS=('L1','L2','R1','R2','CIRCLE','CROSS','ATTACK','DODGE','PARRY')
 
 @lru_cache(maxsize=1)
 def ingredients():
@@ -28,7 +28,8 @@ def ingredients():
   col=np.flatnonzero(a.any(axis=0));return a[:,col[0]:col[-1]+1].copy()
  g={k:trim(a) for k,a in dict(A=heat[:,31:47],T=heat[:,46:62],E=heat[:,16:32],
   R=pander[:,76:92],I=kitty[:,14:22],K=kitty[:,:15],C=comet[:,:15],
-  O=comet[:,14:30],D=pander[:,46:62],L=kelly[:,28:43],S=strike[:,:14]).items()}
+  O=comet[:,14:30],D=pander[:,46:62],L=kelly[:,28:43],S=strike[:,:14],
+  P=pander[:,:16],Y=kitty[:,51:67]).items()}
  from gaso_assets import G_GLYPH
  g['G']=G_GLYPH
  # Native HUD score digits have five rows. Preserve their fill and add the

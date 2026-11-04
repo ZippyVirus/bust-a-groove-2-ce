@@ -25,6 +25,9 @@ BAG1_PRESENTATION_LINKAGE void Bag1Stage_ReadyGoDraw(void)
     }
 }
 
+#ifdef BAG1_SCALE_EXTERNAL
+extern void Bag1Stage_ApplyActorScale(u32 actor);
+#else
 BAG1_PRESENTATION_LINKAGE __attribute__((noinline))
 void Bag1Stage_ApplyActorScale(u32 actor)
 {
@@ -64,8 +67,15 @@ void Bag1Stage_ApplyActorScale(u32 actor)
             R(s32,actor+0x1528) = scaled_y;
             R(s32,actor+0x14BC) += delta;
             R(s32,actor+0x814) += delta;
+            /* Actor_InitTransform (8002B40C) derives these model offsets
+             * from the bind scale. The camera reads +1538 as dancer height.
+             * Keep that geometry consistent with the enlarged mesh, once. */
+            for (axis=0; axis<3; ++axis)
+                R(s32,actor+0x1534u+axis*4)=
+                    (R(s32,actor+0x1534u+axis*4)*132)/85;
         }
 }
+#endif
 
 BAG1_PRESENTATION_LINKAGE void Bag1Stage_ApplyFraming(void)
 {

@@ -27,7 +27,15 @@
       ],
       "flow_overrides": [],
       "comments": [],
-      "labels": []
+      "labels": [
+        {
+          "at": "801DF88C",
+          "name": "Bag1Stage_ApplyActorScaleCE",
+          "confidence": "Confirmed",
+          "comment": "New CE scale helper: mesh and model reference offsets132/85 exactly once; Y+1538 is camera height.",
+          "evidence": "Original8002B40C and80014068 reconciled in actor_camera_geometry.c; test_stage_actor_scale executes the built helper. Hamm reuses this mapped helper instead of duplicating it in camera.c."
+        }
+      ]
     },
     {
       "component": "Hamm - Stage",
@@ -42,7 +50,15 @@
       ],
       "flow_overrides": [],
       "comments": [],
-      "labels": []
+      "labels": [
+        {
+          "at": "801DB4F0",
+          "name": "Bag1Stage_ApplyActorScaleCE",
+          "confidence": "Confirmed",
+          "comment": "New CE scale helper: mesh and model reference offsets132/85 exactly once; Y+1538 is camera height.",
+          "evidence": "Original8002B40C and80014068 reconciled in actor_camera_geometry.c; test_stage_actor_scale executes the built helper. Hamm reuses this mapped helper instead of duplicating it in camera.c."
+        }
+      ]
     }
   ]
 }

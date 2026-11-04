@@ -110,7 +110,7 @@ static const u8 command_icons[8][4]={
 /* New CE hints. The original attack-state/power parity (Match_UpdateFrame D6a)
  * determines the recipient, including a reflected attack. One preferred binding
  * per hint keeps the display compact; explicit remaps remain authoritative. */
-typedef struct { s16 beat; u8 owner,power; } ActionHint;
+typedef struct { s16 beat; u8 power,alpha,word; } ActionHint;
 ActionHint CE_ActionHints[2]={0};
 static __attribute__((noinline)) u8 *hint_save(void)
 {
@@ -120,59 +120,77 @@ static __attribute__((noinline)) u8 *hint_save(void)
 }
 /* Shared native SPRT packet construction. Callers supply packed GPU words;
  * texture page and OT semantics are identical to the original score/stock. */
-static __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh)
+static __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rgb)
 {
-    u32 *p=g_PrimNext;g_PrimNext=p+7;
-    p[0]=0x01000000;p[1]=0xE1000600|g_HudSprites[0].tpage;
-    p[2]=0x04000000;p[3]=0x64808080;p[4]=xy;p[5]=uvclut;p[6]=wh;
-    OT_LINK((u32*)g_OrderingTableTop,p+2);OT_LINK((u32*)g_OrderingTableTop,p);
+    u32 *p=g_PrimNext,*ot=(u32*)g_OrderingTableTop;g_PrimNext=p+7;
+    p[0]=0x01000000|((u32)(p+2)&0xffffff);p[1]=0xE1000600|g_HudSprites[0].tpage;
+    p[2]=0x04000000|(*ot&0xffffff);p[3]=0x64000000|rgb;p[4]=xy;p[5]=uvclut;p[6]=wh;
+    *ot=(*ot&0xff000000u)|((u32)p&0xffffff);
 }
 #define XY(x,y) ((u16)(x)|((u32)(u16)(y)<<16))
 #define UVC(u,v,c) ((u8)(u)|((u32)(u8)(v)<<8)|((u32)(u16)(c)<<16))
 /* New CE sheet rectangles from tools/hud_hints.py. The seven-row letters are
  * the exact retail name-label pixels, using the native blue name CLUT row 12. */
-static const u8 hint_words[8][3]={{0,224,23},{28,224,29},{60,224,24},{90,224,30},
-    {0,232,80},{84,232,71},{124,224,89},{156,232,75}};
-static __attribute__((noinline)) void action_label(int side,int action,int x,int y,int right)
+static const u8 hint_words[9][3]={{0,224,23},{28,224,29},{60,224,24},{90,224,30},
+    {0,232,80},{84,232,71},{124,224,89},{156,232,75},{0,240,76}};
+enum { FILL_FLASH=0xF8, BEAT_FX_TICKS=8, FILL_STEP=56 };
+static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
+static __attribute__((noinline)) void action_label(int side,int word,int alpha,int bounce)
 {
     u8 *save=hint_save(); unsigned at=side && save[0x91]>=2?0x92:0x3F;
     unsigned profile=ce_remap_profile(save[at]|((unsigned)save[at+1]<<8)),mode=g_PlayerCommandMode[side];
-    static const u8 priorities[2][4]={{2,1,0,3},{3,0,1,2}};
-    int i,row=-1,word,button;
-    for(i=0;i<4;i++) {
-        unsigned r=priorities[action-2][i],id=ce_remap_shown_id((profile>>(r*4))&15,r,mode);
+    unsigned priorities=word==7?0x9C:0xC6; /* low two bits first: L1/R2/L2/R1 or R1/L2/L1/R2 */
+    int i,row=-1,button,x=227+side*255,age,dy=0,action=word==7?3:2,y=word==7?102:139; u32 rgb;
+    for(i=0;i<4;i++,priorities>>=2) {
+        unsigned r=priorities&3,id=(profile>>(r*4))&15;
+        if(!id && r==2 && mode<2)id=2;
         if(id==(unsigned)action || (mode>=2 && id==(unsigned)action+7)) {row=r;break;}
     }
     if(row<0 && mode<2)return;
-    button=row<0?action+2:row;word=action+4;
-    if(right)x-=hint_words[button][2]+5+hint_words[word][2];
+    button=row<0?action+2:row;
+    x-=hint_words[button][2]+5+hint_words[word][2];
+    age=g_XaClock-g_BeatTimes[g_BarBeat+3];
+    if(bounce && (unsigned)age<BEAT_FX_TICKS)dy=(4096-guidance_scale[age])>>8;
+    rgb=action==3?alpha:alpha*0x010101u;
     for(i=0;i<2;i++) {
-        const u8 *d=hint_words[i?word:button];
-        hud_sprite(XY(x,y),UVC(g_HudSprites[0].u+d[0],g_HudSprites[0].v+d[1],
-            g_HudSprites[1].clut+12*0x40),XY(d[2],7));x+=d[2]+5;
+        const u8 *d=hint_words[i?button:word];
+        hud_sprite(XY(x,y+(i?dy:0)),UVC(g_HudSprites[0].u+d[0],g_HudSprites[0].v+d[1],
+            g_HudSprites[1].clut+(action==3?4:12)*0x40),XY(d[2],7),rgb);x+=d[2]+5;
     }
 }
 static __attribute__((noinline)) void action_hints(int side)
 {
     MatchSide *m=&g_MatchSide[side],*other=&g_MatchSide[side^1],*source=0;
-    ActionHint *h=&CE_ActionHints[side]; int owner=0,cutoff;
-    if(other->attack_state && (other->attack_power&1)) {source=other;owner=(side^1)+1;}
-    else if(m->attack_state && !(m->attack_power&1)) {source=m;owner=side+1;}
-    if(!source)h->owner=0;
-    else if(h->owner!=owner || h->power!=source->attack_power) {
-        h->owner=owner;h->power=source->attack_power;h->beat=g_BeatIndex;
-    }
+    ActionHint *h=&CE_ActionHints[side]; int cutoff,attack=0,word=6,step,power;
+    if(other->attack_state && (other->attack_power&1)) source=other;
+    else if(m->attack_state && !(m->attack_power&1)) source=m;
+    power=source?source->attack_power:0;
+    if(h->power!=power) {h->power=power;h->beat=g_BeatIndex;}
     if(!g_CommandsStarted || g_FlowStep!=3 || g_GameType>=3 || g_SectionTurn!=3 ||
-       m->recover_bars>0 || !m->command_id)return;
-    if(source && g_BeatIndex>=h->beat+2)
-        action_label(side,3,227+side*255,102,1);
-    if(!m->attack_stock || (!source && m->attack_state))return;
-    /* Section countdown advances four ticks early. Translate its remaining
-     * beats back to the actual chart timestamp, then hide two beats before solo. */
+       m->recover_bars>0 || !m->command_id ||
+       (m->last_attacker&~1)==6 || m->last_attacker==15)goto fade;
+    /* Native D6b/D6c rejects responses during these unavoidable victim holds. */
+    if(source) {
+        /* Launch is judged just after the previous fourth beat. BeatIndex
+         * counts crossed timestamps: response beats3/4 are launch+3/+4.
+         * Native trace: launch index4, third7, fourth8 (clock780/810). */
+        if((unsigned)(g_BeatIndex-h->beat-3)<2) {
+            action_label(side,7,128,1);word=8;
+        }
+    } else if(m->attack_state)goto fade;
+    if(!m->attack_stock)goto fade;
+    /* The section clock leads by four ticks; use the actual chart timestamp. */
     cutoff=g_BeatAheadIndex+g_SectionBeatsLeft-3;
-    if((unsigned)(g_NextSectionType-1)<2 && cutoff>=0 && g_XaClock>=g_BeatTimes[cutoff])return;
-    /* Leave the native MISS text at y180 clear below this seven-pixel label. */
-    action_label(side,2,side?464:48,170,side);
+    /* Eight fade ticks plus four for the native buffered display. The last
+     * dark glyph frame must also be gone at the two-beat exclusion boundary. */
+    if((unsigned)(g_NextSectionType-1)<2 && cutoff>=0 && g_XaClock>=g_BeatTimes[cutoff]-12)goto fade;
+    attack=1;h->alpha=128;h->word=word;
+fade:
+    if(!attack) {
+        step=g_FrameStep*16;
+        h->alpha=h->alpha>step?h->alpha-step:0;
+    }
+    if(h->alpha)action_label(side,h->word,h->alpha,attack);
 }
 
 /* Preserve the original 12-vblank sine-envelope button animation. */
@@ -217,8 +235,6 @@ void Hud_DrawButtonPopup(u8 side)
  * Native CLUT rows at runtime: 67 = normal green (0,0x40,0), 66 = the game's own
  * flash green (0x50,0xD8,0), 69/68 = red and red flash. Rows share silhouette
  * indices, so filled pixels switch to row 66 with no new texture or palette. */
-enum { FILL_FLASH=0xF8, BEAT_FX_TICKS=8, FILL_STEP=56 };
-static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
 static __attribute__((noinline)) void command_frame(int x,int y,int guidance)
 {
     int i,mid=0,end=0,fill=0,age=BEAT_FX_TICKS,shade,u,v,lit=0; u16 clut;
@@ -324,6 +340,7 @@ void CE_TimingScale(int centre)
     int s;
     for(s=0;s<2;s++) { Feedback *f=&CE_TimingState[s];
         f->input.kind=f->award.kind=f->pending=f->human=0; f->last_clock=-1;
+        CE_ActionHints[s].power=CE_ActionHints[s].alpha=0;
     }
     TimingGauge_ScaleToPixels(centre);
 }
@@ -484,26 +501,24 @@ void Hud_ScoreColorForScore(int score,Rgb4 *left,Rgb4 *right)
 {
     s16 th[5]; int i,k,span,blend,lead,d,side,c; u8 *out,*lo,*hi;
     for(k=0;k<5;k++) th[k]=g_ChartScoringBeats*score_thresholds[k]/256;
-    i=4;
-    if(score<th[4]) { i=0; for(k=3;k>=0;k--) if(score>=th[k]) { i=k; break; } }
+    i=4;while(i && score<th[i])i--;
     span=(s16)(th[i==4?4:i+1]-th[i]); blend=span/2; lead=span/10; d=(s16)(score-th[i]);
     for(side=0;side<2;side++) {
         out=(u8*)(side?right:left); lo=(u8*)ScoreColor_Left+side*20+i*4;
         hi=lo+4;
-        if(i==4 || d<lead) for(c=0;c<4;c++) out[c]=lo[c];
-        else if(d>lead+blend) for(c=0;c<4;c++) out[c]=hi[c];
-        else for(c=0;c<3;c++) out[c]=lo[c]+(hi[c]-lo[c])*(d-lead)/blend;
+        if(i<4 && d>=lead) {
+            if(d>lead+blend)lo=hi;
+            else {for(c=0;c<3;c++)out[c]=lo[c]+(hi[c]-lo[c])*(d-lead)/blend;continue;}
+        }
+        for(c=0;c<4;c++)out[c]=lo[c];
     }
 }
 
+static __attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy);
 void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
 {
-    ScorePanelFx *fx=&g_ScorePanelFx[side]; int a,left,dx=0,dy=0,v;
-    if(fx->effect==2) {
-        left=96-fx->timer; a=(fx->timer&7)*0x200;
-        dx=(((left>>3)*g_SinTable[a]*16)>>16)*(side*2-1);
-        dy=(((left>>4)*g_SinTable[a+0x400]*16)>>16)*(side*2-1);
-    }
+    s16 dx,dy; int v;
+    hud_shake(side,&dx,&dy);dx*=side*2-1;dy*=side*2-1;
     if(c->last_target!=target) c->step=((target-c->shown)/100)*10;
     if(c->shown!=target) {
         c->shown+=c->step*g_FrameStep;
@@ -514,7 +529,7 @@ void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
     c->last_target=target; v=c->shown;
     do {
         hud_sprite(XY(x+dx,y+dy),UVC(g_HudSprites[0].u+((v%10+9)%10)*16,
-            g_HudSprites[0].v-0x70,g_HudSprites[4].clut),XY(16,5));
+            g_HudSprites[0].v-0x70,g_HudSprites[4].clut),XY(16,5),0x808080);
         x-=15; v/=10;
     } while(v>0);
 }
@@ -564,29 +579,27 @@ static __attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy)
     *dx=((left>>3)*g_SinTable[a])>>12;
     *dy=((left>>4)*g_SinTable[a+0x400])>>12;
 }
-void Hud_DrawAttackStockP1(void)
+static __attribute__((noinline)) void attack_stock(int side)
 {
-    s16 dx,dy;AttackStockAnim *a=&g_AttackStockAnim[0];
-    hud_shake(0,&dx,&dy);
-    Hud_AnimateAttackStock(g_MatchSide[0].attack_stock,a);
-    hud_sprite(XY(24-dx,205-dy),UVC(g_HudSprites[0].u+a->u+2,
-        g_HudSprites[0].v-84,g_HudSprites[6].clut+a->palette*0x40),XY(23,14));
+    s16 dx,dy;AttackStockAnim *a=&g_AttackStockAnim[side];u32 *p;int u,v;
+    hud_shake(side,&dx,&dy);Hud_AnimateAttackStock(g_MatchSide[side].attack_stock,a);
+    u=g_HudSprites[0].u+a->u;v=g_HudSprites[0].v-84;
+    if(!side) {
+        hud_sprite(XY(24-dx,205-dy),UVC(u+2,v,g_HudSprites[6].clut+a->palette*0x40),XY(23,14),0x808080);
+        return;
+    }
+    p=g_PrimNext;g_PrimNext=p+10;
+    p[0]=0x09000000;p[1]=0x2C808080;
+    p[2]=XY(465+dx,205+dy);p[4]=XY(489+dx,205+dy);
+    p[6]=p[2]+(14u<<16);p[8]=p[4]+(14u<<16);
+    p[3]=UVC(u+25,v,g_HudSprites[6].clut+a->palette*0x40);
+    p[5]=UVC(u+1,v,g_HudSprites[0].tpage);
+    *(u16*)(p+7)=(u8)(u+25)|((u8)(v+14)<<8);
+    *(u16*)(p+9)=(u8)(u+1)|((u8)(v+14)<<8);
+    OT_LINK((u32*)g_OrderingTableTop,p);
 }
-void Hud_DrawAttackStockP2(void)
-{
-    s16 dx,dy;AttackStockAnim *a=&g_AttackStockAnim[1];POLY_FT4 *p;
-    hud_shake(1,&dx,&dy);
-    Hud_AnimateAttackStock(g_MatchSide[1].attack_stock,a);
-        p=(POLY_FT4*)g_PrimNext;g_PrimNext=(u32*)g_PrimNext+10;
-        p->tag=0x09000000;*(u32*)&p->r0=0x2C808080;
-        p->x0=p->x2=465+dx;p->x1=p->x3=489+dx;
-        p->y0=p->y1=205+dy;p->y2=p->y3=219+dy;
-        p->u0=p->u2=g_HudSprites[0].u+a->u+25;
-        p->u1=p->u3=g_HudSprites[0].u+a->u+1;
-        p->v0=p->v1=g_HudSprites[0].v-84;p->v2=p->v3=g_HudSprites[0].v-70;
-        p->clut=g_HudSprites[6].clut+a->palette*0x40;p->tpage=g_HudSprites[0].tpage;
-        OT_LINK((u32*)g_OrderingTableTop,p);
-}
+void Hud_DrawAttackStockP1(void){attack_stock(0);}
+void Hud_DrawAttackStockP2(void){attack_stock(1);}
 static __attribute__((noinline)) void hud_panel(int side)
 {
     s16 dx,dy;ScorePanelFx *fx=&g_ScorePanelFx[side];u32 left,right;
