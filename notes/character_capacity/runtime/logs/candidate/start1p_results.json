@@ -1,0 +1,35 @@
+{
+ "mode": "start1p",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\..\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2361/mcp",
+ "checks": [
+  {
+   "name": "variant",
+   "ok": true,
+   "state": {
+    "magic": "0x53560000",
+    "screen": 1,
+    "family": [
+     1,
+     255
+    ],
+    "variant": [
+     2,
+     0
+    ],
+    "confirmed": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "commit id 24",
+   "ok": true,
+   "p": [
+    24,
+    0
+   ]
+  }
+ ]
+}

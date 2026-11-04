@@ -11,7 +11,15 @@ more than the game intended." Which character comes next was not stated, so desi
 The goal is that adding a character stops being a hunt for free bytes and rows. The user's standing preference is
 native-looking results rather than hooks (memory `native-not-hooks`).
 
-## State of the tree
+## Current state, 2026-11-03
+
+`BAG2_build/candidate` now holds this work: BIN sha256 `0c716ce2ef57aff843c4fd68b411c0e14e12cd2283c2a5dc11d3ed1c87521700`, byte-identical to `tests/capacity_final`, gate 299 OK, `ghidra_edits` `547ddb15...`. `gaso-port` was fast-forwarded to 160a567, which another client had already committed with the same file contents. Not pushed, not published.
+
+Cold boots of the candidate itself, port 2361, private card: directory 501 rows equal the file, `start1p` 2/2, `select1p` 9/9, `vs` 8/8, `debug` 4/4; results in `runtime/logs/candidate/`. It is **not** running in shared client 2346, which holds the gameplay-fixes image `tests/gameplay-fixes-20261103/hud_camera`, so the candidate was tested on a task-owned instance and that instance was stopped.
+
+The candidate does **not** contain the gameplay-fixes work (6e0aff8 plus that worktree's uncommitted changes). Canonical Studio does hold those bytes, so a Studio Build Candidate or a fresh export would bring them in; `patches/ghidra/edits.json` here has only the export described under Shared Studio below.
+
+## State of the tree when this work started
 
 - Branch `gaso-port`. Latest commits: 96d6040 (handoff note), 768d5f0 (Strike (BAG1) port). Not pushed or merged.
 - Left uncommitted on purpose, not yours: `.gitignore`, `docs/MULTI_LLM_WORKFLOW.md`, `tools/duckstation_http.py`,
@@ -116,7 +124,7 @@ a dark stand-in; variants 03/04 use BAG2 Strike's portrait. Correct the statemen
 ## Results (2026-11-03)
 
 Requirement added by the user during the work: "well more than 7 characters need to be implemented", so the 5-bit id had to stop being a ceiling. Design, options and every measured limit: `DESIGN.md`. New rules for adding a character: `docs/PORTING_BAG1.md` section 7a.
-Nothing is committed, pushed or published, and candidate was not rebuilt. Emulator: task-owned, port 2361, PID 47608, private card, stopped at the end.
+At the time of these results nothing was committed or published and candidate was not rebuilt; see Current state at the top. Emulator: task-owned, port 2361, PID 47608, private card, stopped at the end.
 
 | Step | Image (`BAG2_build/tests/...`) | BIN sha256 | Gate | Runtime |
 |---|---|---|---|---|
