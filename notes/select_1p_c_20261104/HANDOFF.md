@@ -111,3 +111,10 @@ Character Pool editor back to Options. Persistent card unchanged (`e7afcd28…76
 - The canonical Studio now holds this task's bytes (export 428a5fa0…); the primary checkout's
   `patches/ghidra/edits.json` is older until this branch is integrated.
 - No push, no publication.
+
+## Worktree note
+
+The 50 paths in `eol_only_paths.txt` are byte-copies of the clean integration checkout (mixed LF/CRLF
+that receipt hashes depend on, e.g. tools/options_menus/remap_policy.h). Their content equals HEAD
+(`git diff --ignore-cr-at-eol` is empty); git's autocrlf stat view still listed them, so they are marked
+`assume-unchanged` in this worktree's index only. Nothing in them was edited.
