@@ -22,6 +22,9 @@ import port_registry
 
 CS, ROW43 = 'Character Select', 'CE Select Assets and Hooks'
 RANDOM_SITES = (0x8008FF48, 0x80090060, 0x800915EC, 0x80091690, 0x800917C0, 0x80093AE0)
+# Sites inside routines that are compiled C (tools/ce_c_functions.py IN_PLACE): their C takes the
+# RANDOM slot from the registry at compile time (-DSTAGE_RING_RANDOM_SLOT), so the relink leaves them.
+C_OWNED_SITES = {0x8008FF48: 'SelectCursors_Setup', 0x80090060: 'SelectCursors_Setup'}
 RING, INVERSE = 0x800960F8, 0x80096118
 BOUNDS = (0x80091110, 0x80091580)
 RANDOM_MODULO = 0x800A8308
@@ -83,7 +86,10 @@ def install(bodies, bases):
     slots = len(ring)
     # sites guarded: each must still hold the Studio values before it is rewritten
     random_old = STUDIO_SLOTS - 1
+    import ce_c_functions
     for a in RANDOM_SITES:
+        if C_OWNED_SITES.get(a) in ce_c_functions.IN_PLACE:
+            continue
         if _word(cs, cb, a) & 0xFFFF != random_old:
             raise ValueError(f'{a:08X}: not the RANDOM slot immediate')
         _imm(cs, cb, a, slots - 1)

@@ -17,6 +17,8 @@ import select_frames as F
 SNAP = Path(r'C:/Bust a Groove 2 CE/BAG2_build/tests/select-1p-c/snapshots')
 WORK = Path(r'C:/Bust a Groove 2 CE/BAG2_build/tests/select-1p-c/fastdiff')
 RESIDENT = {'Character Select', 'Select Extension', 'CE Select Assets and Hooks', 'Main Executable'}
+# Components that CharacterSelect_Init loads with Archive_LoadEntry at their base (rows 40 and 43).
+BASES = {'Select Extension': 0x80098000, 'CE Select Assets and Hooks': 0x800A8000}
 
 
 def tap(button, side=0, hold=2, after=6):
@@ -54,6 +56,25 @@ SCENARIOS = {
     # Triangle while choosing: fade back to the title.
     'p1_cancel': ('1p', seq([(3, {})], tap('Right'), tap('Triangle'), [(40, {})])),
     # P2 presses Start: challenger slide, both choose, both confirm, straight to the match.
+    # Cold entry: CharacterSelect_Init with the recorded loads replayed, then choose, decide, commit.
+    'init_1p': ('init1p', seq([(1, {})], [(30, {})], tap('Right'), tap('Down'), tap('Cross', after=12),
+                              tap('Down'), tap('Cross', after=12), [(60, {})])),
+    # VS: both choose and decide, stage select opens (original routines drawing compiled panels), P2
+    # cancels back, both decide again, the stage cursor moves, the stage is committed, the exit fades.
+    'vs_full': ('vs', seq([(3, {})], tap('Right'), tap('Down', side=1), tap('Cross', after=10),
+                          tap('Circle', side=1, after=10), tap('Down'), tap('Up', side=1),
+                          tap('Cross', after=8), tap('Cross', side=1, after=40),
+                          tap('Right'), tap('Right'), tap('Triangle', side=1, after=40),
+                          tap('Cross', after=10), tap('Cross', side=1, after=10), tap('Cross', after=8),
+                          tap('Cross', side=1, after=40), tap('Left'), tap('Left'), tap('Right'),
+                          tap('Cross', after=40), [(60, {})])),
+    # Options > CHARACTER POOL: the editor (variant package pool_frame) toggles cells, then backs out.
+    'pool_edit': ('pool', seq([(3, {})], tap('Right'), tap('Cross', after=8), tap('Down'), tap('Cross', after=8),
+                              tap('R1', after=8), tap('Cross', after=8), tap('L1', after=8), tap('Left'),
+                              tap('Cross', after=8), tap('Triangle', after=8), [(40, {})])),
+    # Options > DEBUG > STAGE SELECT: the sequential selector (CE_DebugSelect_Update) picks P1, then the rival.
+    'debug_pick': ('debug', seq([(3, {})], tap('Right'), tap('Cross', after=20), tap('Down'), tap('Right'),
+                                tap('Cross', after=20), tap('Right'), tap('Cross', after=40), [(80, {})])),
     'p1_challenger': ('1p', seq([(3, {})], tap('Start', side=1, after=40), tap('Right', side=1), tap('Down'),
                                 tap('Cross', side=1, after=10), tap('Cross', after=10), tap('Cross', side=1, after=8),
                                 tap('Triangle', side=1, after=8), tap('Cross', side=1, after=8),
@@ -79,6 +100,8 @@ def main(names):
         snap, script = SCENARIOS[name]
         if snap not in cache:
             cache[snap] = F.load_snapshot(SNAP / f'{snap}.ram')
+            rp = SNAP / f'{snap}.replay.json'
+            cache[snap + ':replay'] = json.loads(rp.read_text()) if rp.exists() else None
         ram, scratch, meta = cache[snap]
         ram_b = bytearray(ram)
         changed = []
@@ -101,7 +124,10 @@ def main(names):
                    tuple(a.read(a.linked(0x8005FB58), 2)), struct.unpack('<h', a.read(a.linked(0x8005E6A4), 2))[0])
             if not trace or trace[-1][1:] != row:
                 trace.append((i,) + row)
-        frames, problem = F.run_pair(ram, bytes(ram_b), scratch, meta, script, exe=exe, report=report)
+        frames, problem = F.run_pair(ram, bytes(ram_b), scratch, meta, script, exe=exe, report=report,
+                                     replay=cache[snap + ':replay'], regions_b=[(BASES[regions[n]['component']], a, d)
+                                                                              for a, d, n in rel
+                                                                              if regions[n]['component'] in BASES])
         results[name] = dict(snapshot=snap, frames=frames, ok=problem is None, problem=problem,
                              replaced=sorted(changed),
                              trace_columns='frame, select state, exiting, cursors (state,index,costume,mode), '

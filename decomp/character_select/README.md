@@ -5,9 +5,13 @@ Readable, traceable analysis of the character select screen: the retail
 **Character Select** overlay (BUST2.BIN entry 5, `8008F6C0`) and the CE
 **Select Extension** (entry 40, `80098000`), as they exist in the current
 `BAG2CE_Studio` workspace. It is meant for reading and for planning edits to
-character order, icons, cursor behaviour, portraits and selection. Twenty-two
-public functions now compile as checked replacements through the existing
-Ghidra/patch pipeline; other readable functions remain diagnostic inputs.
+character order, icons, cursor behaviour, portraits and selection. Since
+2026-11-04 the ordinary one-player path runs compiled C for its screen logic
+(47 select routines, plus CE hooks reconstructed as marked CE C); VS-only
+stage-select routines and two deliberate CE machine-code links stay original.
+The exact list, boundaries and the differential test are in
+`../../docs/C_SOURCE_WORKFLOW.md` ("Ordinary one-player select path") and
+`coverage.md` ("Execution status"). Other readable functions remain diagnostic.
 
 **Editable C tables and selected functions are supported.** Edit
 `readable/select_extension/select_extension_tables.c`, then run **Build Edited C.cmd**

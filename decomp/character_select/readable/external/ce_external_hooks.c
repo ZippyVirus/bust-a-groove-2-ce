@@ -18,11 +18,31 @@
 extern TimSprite StagePreviewSprites[13];
 
 /* 8002D9B4  CE_LoadStagePickerThenMusic (main exe, frida_runtime.s load_stage_ui)
- * Entered by j from CE_Select_LoadIconsAndDescriptors.                       */
+ * NOT replaced: an external dependency of the compiled select loader, kept as
+ * CE machine code (ten words, all Studio edits) because the final relink owns
+ * its tail: tools/roster.py rewrites the j 800A8A00 at 8002D9D4 to enter
+ * Roster_SelectOpen (decomp/main_executable/c_build/roster.c), which restores
+ * roster characters' select cells and then continues at 800A8A00. Entered by a
+ * tail call from CE_Select_LoadIconsAndDescriptors (enabled C), which binds
+ * its entry (pinned in ce_c_functions.PINNED_BINDING_ENTRIES). The readable
+ * body below is diagnostic. It loads the stage-picker package, then the PORT
+ * ASSET CHAIN, owned by the port generators (CE Select Assets and Hooks,
+ * re-read 2026-11-04):
+ *   800A8A00 CE_BurgerDog_SetupNativeLabel: record 22's TIM pointers, its
+ *            native name TIM upload -> 800A8260;
+ *   800A8260 loads row 212 (Gas-O preview + the variant package, 800C7800),
+ *            uploads, copies record 9 -> 21 -> 800A8A68;
+ *   800A8A68 loads row 156 (800C4800), uploads -> 800A8100;
+ *   800A8100 record 19's TIM pointers (Hamm), label sheet fields, uploads
+ *            -> SelectMusic_Start (80092928, enabled C), whose jr ra returns
+ *            to CharacterSelect_Init.
+ * Every link keeps an o32 frame and tail-calls with ra restored, so the head
+ * is an ordinary callable entry. New ports extend that chain, not this C.  */
+int CE_BurgerDog_SetupNativeLabel(void);              /* 800A8A00, port-owned */
 int CE_LoadStagePickerThenMusic(void)
 {
     Archive_LoadEntry(43, (void *)0x800A8000);      /* stage picker package */
-    return SelectMusic_Start();                      /* j 0x80092928 */
+    return CE_BurgerDog_SetupNativeLabel();          /* j 0x800A8A00 */
 }
 
 /* ---- Select commit identity chain, re-decompiled from the current Studio bytes

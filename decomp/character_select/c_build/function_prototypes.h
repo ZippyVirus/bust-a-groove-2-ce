@@ -12,7 +12,7 @@ int CommandMode_Input(SelectCursor *c);
 int Selection_ApplyMirrorCostume(void);
 int CharacterSelect_TryCommit(void);
 int StageSelect_TryCommit(void);
-int PolyFT4_DrawRect(u8 r, u8 g, u8 b, s16 x0, s16 y0, s16 x1, s16 y1, u8 u, u8 v, u16 clut, u8 tw, u8 th, u16 tpage, int semi, u32 *ot);
+int PolyFT4_DrawRect(u8 r, u8 g, u8 b, int x0, int y0, int x1, int y1, u8 u, u8 v, u16 clut, u8 tw, u8 th, u16 tpage, int semi, u32 *ot);
 int Tile_Draw(u8 r, u8 g, u8 b, s16 x, s16 y, s16 w, s16 h, int semi, u32 *ot);
 int LineG2_Draw(u8 r0, u8 g0, u8 b0, u8 r1, u8 g1, u8 b1, s16 x0, s16 y0, s16 x1, s16 y1, int semi, u32 *ot);
 void PolyFT4_DrawScaledCentered(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, int scale, int semi, u32 *ot);

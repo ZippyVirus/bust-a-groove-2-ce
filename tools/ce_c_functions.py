@@ -65,6 +65,18 @@ IN_PLACE = {
     'SelectCursors_Setup': (0x8008FD04, 0x3D0),
     'Challenger_Begin': (0x80090D1C, 0x150),
     'SelectState_Challenger': (0x80090E6C, 0x1F0),
+    'IconGrid_Draw': (0x80092988, 0x10C),
+    'PlayerPanel_Draw': (0x80092EB0, 0x400),
+    'PlayerTag_Draw': (0x80094A28, 0xF8),
+    'PanelBackground_Draw': (0x80094B20, 0xCC),
+    'PlayerPanel_DrawChoosing': (0x80094E78, 0x1F8),
+    'PlayerPanel_DrawCommandMode': (0x80095070, 0x20C),
+    'PlayerPanel_DrawDecided': (0x8009527C, 0x1B8),
+    'Sprite_DrawWaveStrips': (0x80095434, 0x220),
+    'CharacterSelect_Init': (0x8008F76C, 0x244),
+    'SelectAssets_Load': (0x8009281C, 0x10C),
+    'CE_Select_LoadIconsAndDescriptors': (0x800A2000, 0xA4),
+    'CE_IconGrid_InitWrapper': (0x800A20A4, 0x78),
     'Options_PopupAnimateOpen': (0x800951E8, 0xF4),
     'Options_TransitionUpdate': (0x80096254, 0x118),
     'Options_TransitionStart': (0x8009636C, 0x20),
@@ -99,12 +111,22 @@ LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCurso
                   # 1P select path (2026-11-04): NEW CE C identity chain in the cursor input's spare bytes.
                   'select_commit_identity': 'CharacterCursor_Input', 'command_mode_step': 'CommandMode_Input',
                   'select_stage_for_marker': 'CommandMode_Input', 'choosing_input_pass': 'SelectCursors_Setup',
-                  'select_store_choices': 'CharacterSelect_TryCommit'}
+                  'select_store_choices': 'CharacterSelect_TryCommit', 'ot_link_pair': 'Sprite_DrawWaveStrips'}
 # Static functions entered through a data pointer: name -> (component, pointer address).
 POINTER_HOOKS = {'CE_Pool_SelectUpdate': ('Main Executable', 0x8004F7AC)}   # state 13 table entry
 HOOK_ADDRESSES = {}
 # Explicit addresses checked against linked reconstruction and preserved Studio
 # mappings. No fragment/interior-entry symbol can resolve implicitly.
+# CE function entries that are exported Studio edits rather than baseline bytes, bound by compiled
+# C as ordinary o32 callees. Each pins the exact current 16 entry bytes; any other change stops.
+PINNED_BINDING_ENTRIES = {
+    # Port asset chain head (CE Select Assets and Hooks; BAG2CE_NativeLabel import, 2026-10-25).
+    'CE_BurgerDog_SetupNativeLabel': 'e8ffbd271000bfaf0a80083c202d0825',
+    # Select loader tail in Main (frida_runtime.s load_stage_ui, Studio edits): load row 43, j 800A8A00.
+    'Native_CE_LoadStagePickerThenMusic': 'e8ffbd271000bfaf2b0004240b80053c',
+}
+
+
 def marker_bindings(headers):
     """Globals declared `extern T name...; /* @0xADDR */` in the C headers, as 'global' bindings."""
     import re
@@ -187,6 +209,24 @@ BINDINGS = {
     'IconGroup_OriginX_1P': ('Character Select', 0x800960BC, 8, 'data'),
     'IconGroup_OriginX_VS': ('Character Select', 0x800960C4, 4, 'data'),
     'PanelSlot_X_BySide': ('Character Select', 0x800960C8, 8, 'data'),
+    'Select_PanelColors': ('Select Extension', 0x800A2E80, 96, 'data'),
+    'Retail_PortraitSprites': ('Character Select', 0x80096160, 19 * 48, 'data'),
+    'PortraitWaveOffsets': ('Character Select', 0x80096DB4, 32, 'data'),
+    'CharacterSelect_InitArgs': ('Character Select', 0x8008F6CC, 8, 'data'),
+    'Select_Icon_UV': ('Select Extension', 0x800A2840, 96, 'data'),
+    'LabelSheets': ('Character Select', 0x80096760, 4 * 48, 'data'),
+    'memset': ('Main Executable', 0x8004B5CC, 16, 'function'),
+    'Archive_LoadEntry': ('Main Executable', 0x8001F6C0, 16, 'function'),
+    'IsBpeMagic': ('Main Executable', 0x8001F89C, 16, 'function'),
+    'Archive_GetChild': ('Main Executable', 0x8001F8CC, 16, 'function'),
+    'Bpe_Decompress': ('Main Executable', 0x80035DC4, 16, 'function'),
+    'TimTable_DecompressUpload': ('Main Executable', 0x800302CC, 16, 'function'),
+    'TimTable_Resolve': ('Main Executable', 0x80030310, 16, 'function'),
+    'Sound_OpenBankGroup': ('Main Executable', 0x8002CDF4, 16, 'function'),
+    'Sound_SetReverb': ('Main Executable', 0x8002D494, 16, 'function'),
+    # Port asset chain head (port-generated CE code; see ce_external_hooks.c). Its entry words are
+    # exported Studio edits, pinned exactly in PINNED_BINDING_ENTRIES.
+    'CE_BurgerDog_SetupNativeLabel': ('CE Select Assets and Hooks', 0x800A8A00, 16, 'function'),
     'Frame_Begin': ('Main Executable', 0x8002C7F0, 16, 'function'),
     'Frame_ResetGraphics': ('Main Executable', 0x8002CA20, 16, 'function'),
     'Sound_UpdateVoiceSlots': ('Main Executable', 0x8002CFCC, 16, 'function'),
@@ -208,10 +248,19 @@ SELECT_ANNOTATIONS = ROOT / 'decomp/character_select/annotations.json'
 ADOPTED_EDITS = ROOT / 'decomp/character_select/c_build/adopted_studio_edits.json'
 
 
+# CE routines outside both select programs that have a diagnostic body in readable/external and stay
+# machine code; compiled callers bind their entries like the select routines'.
+EXTERNAL_ENTRIES = {
+    # Select loader tail; tools/roster.py retargets its j at 8002D9D4 at relink (Roster_SelectOpen).
+    'CE_LoadStagePickerThenMusic': ('Main Executable', 0x8002D9B4),
+}
+
+
 def select_entries():
     data = json.loads(SELECT_ANNOTATIONS.read_text(encoding='utf-8'))
-    return {f['name']: (sec['component'], int(f['entry'], 16)) for sec in data['sections']
-            if sec['component'] in ('Character Select', 'Select Extension') for f in sec['functions']}
+    entries = {f['name']: (sec['component'], int(f['entry'], 16)) for sec in data['sections']
+               if sec['component'] in ('Character Select', 'Select Extension') for f in sec['functions']}
+    return {**entries, **EXTERNAL_ENTRIES}
 
 
 def defined_functions(text):
@@ -243,7 +292,8 @@ def adopted_edits():
 # every original caller, state-table pointer and CE jump valid. Placement is first-fit
 # decreasing over the slots in address order, computed from the compiled section sizes before
 # linking, and recorded in the receipt (toolchain.placement). Only these helpers are packed:
-POOLED_COMPONENT = 'Character Select'
+# Select Extension is loaded at every CharacterSelect_Init and stays resident with the overlay.
+POOLED_COMPONENTS = ('Character Select', 'Select Extension')
 PLACEMENT = {}          # name -> section label ('.fn.<slot owner>'), filled by plan_placement()
 SPILLED = set()         # IN_PLACE names whose body moved; their entry slot starts with a thunk
 
@@ -251,6 +301,7 @@ SPILLED = set()         # IN_PLACE names whose body moved; their entry slot star
 def in_place_component(name):
     return ('CE Select Assets and Hooks' if name == 'CE_DebugSelect_Update' else
             'Main Executable' if name in ('CE_DebugScene_LoadStep', 'CE_EndingViewerDispatch', 'CE_DebugGameFlowInit', 'Xa_ApplyTrackVolume') else
+            'Select Extension' if name in ('CE_Select_LoadIconsAndDescriptors', 'CE_IconGrid_InitWrapper') else
             'Game Flow' if name == 'GameFlow_FinishMatch' else
             'Title and Options' if name in OPTIONS_FUNCTIONS else 'Character Select')
 
@@ -274,16 +325,18 @@ def plan_placement(sizes):
         if len(found) != 1:
             raise ValueError(f'Expected exactly one compiled body for {name}, found {len(found)}')
         return found[0]
-    slots = sorted((a, n) for n, (a, _) in IN_PLACE.items() if in_place_component(n) == POOLED_COMPONENT)
+    slots = sorted((a, n) for n, (a, _) in IN_PLACE.items() if in_place_component(n) in POOLED_COMPONENTS)
     used, items = {}, []
     for a, n in slots:
         body = size_of(n)
         if body > IN_PLACE[n][1]:
+            if IN_PLACE[n][1] < 8:
+                raise ValueError(f'{n} exceeds its {IN_PLACE[n][1]}-byte slot, too small for an entry thunk')
             SPILLED.add(n); used[n] = 8; items.append((body, n))
         else:
             used[n] = body
     for local, owner in LOCAL_FUNCTIONS.items():
-        if owner in IN_PLACE and in_place_component(owner) == POOLED_COMPONENT:
+        if owner in IN_PLACE and in_place_component(owner) in POOLED_COMPONENTS:
             items.append((size_of(local), local))
     for size, name in sorted(items, key=lambda x: (-x[0], x[1])):
         for a, n in slots:
@@ -291,9 +344,21 @@ def plan_placement(sizes):
                 PLACEMENT[name] = '.fn.' + n; used[n] += size
                 break
         else:
-            raise ValueError(f'No spare Character Select slot fits {name} ({size} bytes)')
+            spare = {n: IN_PLACE[n][1] - used[n] for _, n in slots}
+            raise ValueError(f'No spare select slot fits {name} ({size} bytes); spare {spare}; '
+                             f'sizes {dict((n, sizes.get(n)) for _, n in slots)}')
     return dict(placed=dict(sorted(PLACEMENT.items())), spilled=sorted(SPILLED),
                 spare={n: IN_PLACE[n][1] - used[n] for _, n in slots})
+
+
+def section_component(label):
+    if label == '.text':
+        return 'Select Extension'
+    name = label.split('.', 2)[2]
+    if label.startswith('.code.'):
+        return ('Frida - Stage' if name.startswith('FridaCamera_') else
+                'CE Select Assets and Hooks' if name == 'Selection_ApplyMirrorCostume' else 'Select Extension')
+    return in_place_component(name)
 
 
 def allocation_specs():
@@ -370,6 +435,13 @@ def linked_image(data):
             allocated[i] = (label, s[3], s[3] + s[5])
     if set(payloads) != set(specs):
         raise ValueError('Missing/alignment-invalid MIPS text')
+    # ld runs with --no-check-sections because overlays share RAM (Title and Options and
+    # Character Select both have compiled code at 8009xxxx, never resident together). Code of
+    # one component must still never overlap: check every pair within each component.
+    spans = sorted((section_component(label), lo, hi, label) for label, lo, hi in allocated.values())
+    for (c1, lo1, hi1, l1), (c2, lo2, hi2, l2) in zip(spans, spans[1:]):
+        if c1 == c2 and lo2 < hi1:
+            raise ValueError(f'Overlapping compiled sections in {c1}: {l1}, {l2}')
     symbols = {}
     used_bindings = {}
     for s in sections:
@@ -455,6 +527,8 @@ def compile_functions():
             # and the relink then leaves that use at its Studio address. Select code uses the
             # standard call-clobber convention instead.
             extra += ['-fno-ipa-ra']
+            import port_registry
+            extra += [f'-DSTAGE_RING_RANDOM_SLOT={len(port_registry.STAGE_RING) - 1}']
         unit_flags = flags[:-2] if source.parent in (FRIDA_READABLE,FLOW_BUILD) else flags
         translation_unit_flags[source.name] = extra + (['no-select-prototypes'] if unit_flags != flags else [])
         subprocess.run([str(tools['gcc']), *unit_flags, *extra, '-c', str(source), '-o', str(obj)], check=True)
@@ -500,7 +574,7 @@ def compile_functions():
         '\n.unexpected : { *(.text .text.*) }\n /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .comment .note* .gnu.attributes) }\n' +
         f' ASSERT(SIZEOF(.text) <= 0x{BUDGET:X}, "CE C function area overflow")\n}}\n', encoding='ascii')
     elf = WORK / 'select_functions.elf'
-    subprocess.run([str(tools['ld']), '--gc-sections', '--no-undefined', '--fatal-warnings',
+    subprocess.run([str(tools['ld']), '--gc-sections', '--no-undefined', '--fatal-warnings', '--no-check-sections',
                     '-T', str(script), '-Map', str(WORK / 'functions.map'),
                     '-o', str(elf), *map(str, objects)], check=True)
     payloads, symbols, used_bindings = linked_image(elf.read_bytes())
@@ -626,9 +700,7 @@ def plan_functions(previous, components, images):
         regions[name] = dict(component='Character Select', address=f'{entry:08X}',
                             bytes=struct.pack('<II', 0x08000000 | ((target >> 2) & 0x03ffffff), 0).hex())
     for name, (address, _) in IN_PLACE.items():
-        component = ('CE Select Assets and Hooks' if name == 'CE_DebugSelect_Update' else
-                     'Main Executable' if name in ('CE_DebugScene_LoadStep','CE_EndingViewerDispatch','CE_DebugGameFlowInit','Xa_ApplyTrackVolume') else 'Game Flow' if name == 'GameFlow_FinishMatch' else
-                     'Title and Options' if name in OPTIONS_FUNCTIONS else 'Character Select')
+        component = in_place_component(name)
         regions[name] = dict(component=component, address=f'{address:08X}', bytes=compiler['in_place_bytes'][name])
     for name,(entry,target,_,region_name) in RELOCATED.items():
         if (entry+4)>>28 != target>>28:
@@ -693,7 +765,8 @@ def plan_functions(previous, components, images):
             rivals_frame=(hashlib.sha256(bytes(images[component][at:at+0x600])).hexdigest()==receipt.get('rivals_sha256')
                 and hashlib.sha256((ROOT/'tools/options_menus/rivals_menu.c').read_bytes()).hexdigest()==
                     receipt.get('sources',{}).get('tools/options_menus/rivals_menu.c'))
-        if kind == 'function' and actual != baseline and not hamm_xa and not rivals_frame:
+        pinned = PINNED_BINDING_ENTRIES.get(name) == actual.hex()
+        if kind == 'function' and actual != baseline and not hamm_xa and not rivals_frame and not pinned:
             raise ValueError('Retail function binding entry changed in Ghidra: ' + name)
         bindings[name] = dict(component=component, address=f'{address:08X}', bytes=actual.hex(), kind=kind)
     changes = merge_regions(regions, previous, components, images)

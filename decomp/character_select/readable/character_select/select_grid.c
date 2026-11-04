@@ -189,6 +189,11 @@ int Cursor_MarkIcon(SelectCursor *c)
 
 /* ------------------------------------------------------------------------ */
 /* 80092988  IconGrid_Draw                              Confirmed           */
+/* ENABLED C (in place, 2026-11-04). Retail-original except the CE-base icon count
+ * (800929A8: 24, retail 18). Checked against all 67 instructions: each
+ * icon is a 44x28 textured quad at origin + icon position (s16 sums), shade
+ * as RGB, semi 0, OT slot 0xA0; the cursor frame follows when bit 0 or 1 of
+ * cursor_bits is set.                                                       */
 int IconGrid_Draw(SelectIconGroup *group)
 {
     int n;

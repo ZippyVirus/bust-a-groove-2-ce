@@ -14,7 +14,11 @@ extern TimSprite LabelSheets[4];              /* 80096760 */
 
 /* ------------------------------------------------------------------------ */
 /* 8009281C  SelectAssets_Load                          Likely (callee roles) */
-/* Checked: raw/linked 8009281C.                                              */
+/* ENABLED C (in place, 2026-11-04). Retail-original (67 instructions equal
+ * retail). Checked against every instruction: the load repeats until the
+ * BPE_ magic is present; the decompressed archive starts at the next word
+ * boundary after the compressed copy (signed (size + 3) / 4 * 4); the sound
+ * handle is cleared before the bank lookup and set from the bank group.     */
 int SelectAssets_Load(void)
 {
     int size, child;
@@ -63,10 +67,16 @@ int SelectMusic_Start(void)
 
 /* ------------------------------------------------------------------------ */
 /* 80096E3C  CE_Select_LoadRow40                        Confirmed (CE code) */
-/* Generated originally by tools/build_frida_select_art.py; lives in the
- * former slot padding after the retail overlay body. Instructions checked
- * 80096E3C..80096E6C. A chain of tail jumps, so control finally returns to
- * CharacterSelect_Init from SelectMusic_Start.                              */
+/* KEPT AS CE MACHINE CODE (deliberately; read in full 2026-11-04, 13
+ * instructions, generated originally by tools/build_frida_select_art.py into
+ * the former slot padding after the retail overlay body). This readable body
+ * is diagnostic; the compiled CharacterSelect_Init calls the original entry.
+ * Reason: Sprite_DrawWaveStrips reads PortraitWaveOffsets (80096DB4, 32
+ * entries) with the UNMASKED frame counter for its first strip (a retail
+ * quirk), so these bytes are sampled as wave offsets at counters 136..187 of
+ * every visit; changing them moves that portrait strip during the wipe.
+ * Each link of the load chain is an ordinary o32 function that tail-calls the
+ * next, so control finally returns to CharacterSelect_Init.                 */
 int CE_Select_LoadRow40(void)
 {
     Archive_LoadEntry(40, (void *)0x80098000);        /* the Select Extension package */

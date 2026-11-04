@@ -25,7 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 SENTINEL = 0x80000100          # return address of each frame call (kernel area, never executed)
 STACK_TOP = 0x801FFF00
-STACK_WINDOW = (0x801F8000, 0x80200000)   # scratch stack of the emulated frame (excluded from diffs)
+# Dead stack below the frames (excluded from RAM diffs and replay): Bpe_Decompress alone reaches
+# 801EAD98 during CharacterSelect_Init, so the window starts below that depth.
+STACK_WINDOW = (0x801E8000, 0x80200000)
 IO = (0x1F801000, 0x1F803000)
 SCRATCH = 0x1F800000
 REG = {n: getattr(r, 'UC_MIPS_REG_' + n.upper()) for n in
@@ -52,7 +54,11 @@ class Machine:
         self.exe = exe
         self.steps = 0
         self.seed = 0x24040001
-        self.u.hook_add(UC_HOOK_CODE, self._code)
+        self.replay, self.replay_at = [], 0
+        self.disc_regions = []          # (load address, address, bytes) this image's disc places in rows
+        # One hook per stubbed entry: everything else runs at unicorn's native speed.
+        for address in stubs:
+            self.u.hook_add(UC_HOOK_CODE, self._code, begin=address, end=address)
         self.u.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, self._io, begin=IO[0], end=IO[1])
 
     def linked(self, a):
@@ -91,10 +97,10 @@ class Machine:
         if self.trace_io:
             self.io.append((self.reg('pc'), access, address, size, value))
 
-    def call(self, entry, args=(), limit=20_000_000):
+    def call(self, entry, args=(), limit=400_000_000, sp=STACK_TOP):
         for n, v in zip(('a0', 'a1', 'a2', 'a3'), args):
             self.reg(n, v)
-        self.reg('sp', STACK_TOP)
+        self.reg('sp', sp)
         self.reg('ra', SENTINEL)
         self.steps = 0
         try:
@@ -183,11 +189,45 @@ STUBS = {   # address: (name, v0 or callable, logged argument count)
     # interrupt never arrives here. 0 = command accepted; the command byte is logged (the
     # parameter block's contents are compared through RAM).
     0x80043338: ('CD_command', 0, 1),
+    # Game wrapper around libspu reverb setup (SPU transfers/callbacks); its 3 arguments are logged.
+    0x8002D494: ('Sound_SetReverb', 0, 3),
+    # libgpu sync (DrawSync's worker, entered through its function table): polls GPU status bits.
+    0x8004A350: ('GPU_sync', 0, 1),
 }
 
 
-def bios_stubs():
-    return dict(STUBS)
+def replay_call(name):
+    """Stub for a CD/SPU-bound call recorded from the real run (capture.py init): the next record must
+    name the same routine with the same arguments; its RAM changes are applied and its v0 returned."""
+    def stub(m):
+        if m.replay_at >= len(m.replay):
+            raise RuntimeError(f'replay exhausted at {name}({m.reg("a0"):#x}, {m.reg("a1"):#x})')
+        rec = m.replay[m.replay_at]; m.replay_at += 1
+        if (rec['fn'], rec['a0'], rec['a1']) != (name, m.reg('a0'), m.reg('a1')):
+            raise RuntimeError(f"replay mismatch: called {name}({m.reg('a0'):#x}, {m.reg('a1'):#x}), "
+                               f"recorded {rec['fn']}({rec['a0']:#x}, {rec['a1']:#x})")
+        for address, data in rec['writes']:
+            # The recorded run's own stack frames are not results of the call; replaying them
+            # would overwrite live frames of the (differently sized) compiled callers.
+            if STACK_WINDOW[0] <= address < STACK_WINDOW[1]:
+                continue
+            m.write(address, bytes.fromhex(data))
+        # The recording loaded the candidate's rows. The other image's own disc holds its code in the
+        # rows it loads at a component's base (row 40 -> Select Extension, row 43 -> CE Select Assets).
+        for base, at, code in m.disc_regions:     # only for the load that brings in that component
+            if rec['fn'] == 'Archive_LoadEntry' and rec['a1'] == base:
+                m.write(at, code)
+        m.log.append(('replayed', name, rec['a0'], rec['a1']))
+        return rec['v0']
+    return stub
+
+
+REPLAY_STUBS = {0x8001F6C0: ('Archive_LoadEntry', replay_call('Archive_LoadEntry'), 2),
+                0x8002CDF4: ('Sound_OpenBankGroup', replay_call('Sound_OpenBankGroup'), 2)}
+
+
+def bios_stubs(replay=False):
+    return {**STUBS, **(REPLAY_STUBS if replay else {})}
 
 
 def discover(snapshot, frames=3, extra=None):
@@ -305,11 +345,17 @@ def script_frames(script):
             prev = now
 
 
-def run_pair(ram_a, ram_b, scratch, meta, script, exe=None, stop_on_state_change=True, report=None):
-    """Run A and B frame by frame. Returns (frames run, first difference or None)."""
+def run_pair(ram_a, ram_b, scratch, meta, script, exe=None, stop_on_state_change=True, report=None, replay=None,
+             regions_b=()):
+    """Run A and B frame by frame. Returns (frames run, first difference or None). With `replay`
+    (records from capture.py init), the snapshot is paused on CharacterSelect_Init: the first call is
+    Init itself, with the recorded archive loads and sound-bank open replayed, then frames follow."""
     sym = symbolizer()
-    a = Machine(ram_a, scratch, bios_stubs(), exe=exe)
-    b = Machine(ram_b, scratch, bios_stubs(), exe=exe)
+    a = Machine(ram_a, scratch, bios_stubs(replay is not None), exe=exe)
+    b = Machine(ram_b, scratch, bios_stubs(replay is not None), exe=exe)
+    for m in (a, b):
+        m.replay = list(replay or [])
+    b.disc_regions = list(regions_b)
     entry = handler_entry(a, meta)
     state = a.linked(0x8005E7B4)
     code = [(x, y) for x, y in meta.get('code_ranges', [])]
@@ -318,21 +364,36 @@ def run_pair(ram_a, ram_b, scratch, meta, script, exe=None, stop_on_state_change
             for side, (held, pressed) in enumerate(pads):
                 m.pad(side, held, pressed)
             m.log.clear()
-        va = a.call(entry); vb = b.call(entry)
+        first = int(meta['handler'], 16) if (replay is not None and i == 0) else entry
+        sp = int(meta['registers']['sp'], 16) if first != entry else STACK_TOP
+        try:
+            va = a.call(first, sp=sp)
+        except RuntimeError as e:
+            return i, dict(kind='A failed', error=str(e), frame=i)
+        try:
+            vb = b.call(first, sp=sp)
+        except RuntimeError as e:
+            return i, dict(kind='B failed', error=str(e), frame=i)
         ma, mb = a.read(0x80000000, 0x200000), b.read(0x80000000, 0x200000)
         diffs = [(x, y) for x, y in ranges(ma, mb)
                  if not (STACK_WINDOW[0] <= x < STACK_WINDOW[1]) and not any(c0 <= x < c1 for c0, c1 in code)]
-        sa, sb = a.read(SCRATCH, 0x400), b.read(SCRATCH, 0x400)
+        # Bpe_Decompress (Main 80035DC4) saves its caller's s0/s1 at scratchpad +0/+4 and restores
+        # them before returning: those two words reflect each caller's register allocation.
+        sa, sb = a.read(SCRATCH + 8, 0x3F8), b.read(SCRATCH + 8, 0x3F8)
         problem = None
         if diffs:
             problem = dict(kind='ram', ranges=[(sym(x), hex(x), y - x, ma[x - 0x80000000:y - 0x80000000].hex()[:64],
                                                 mb[x - 0x80000000:y - 0x80000000].hex()[:64]) for x, y in diffs[:12]])
         elif sa != sb:
-            problem = dict(kind='scratchpad')
+            problem = dict(kind='scratchpad', ranges=[(hex(x), y - x, sa[x - SCRATCH - 8:y - SCRATCH - 8].hex()[:64],
+                                                       sb[x - SCRATCH - 8:y - SCRATCH - 8].hex()[:64])
+                                                      for x, y in ranges(sa, sb, SCRATCH + 8)][:12])
         elif a.log != b.log:
             k = next(j for j, (p, q) in enumerate(zip(a.log + [None], b.log + [None])) if p != q)
             problem = dict(kind='calls', index=k, a=a.log[k:k + 3], b=b.log[k:k + 3])
-        elif va != vb:
+        elif va != vb and first == entry:
+            # (CharacterSelect_Init's v0 is dead: its caller, the overlay loader, calls 800227EC
+            # right after the jalr at 8001EB84, so Init's return is not compared.)
             problem = dict(kind='return', a=va, b=vb)
         if report:
             report(i, a, b)

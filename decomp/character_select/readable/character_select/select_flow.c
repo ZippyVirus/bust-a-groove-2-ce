@@ -23,8 +23,32 @@ extern SelectIconUV Select_Icon_UV[24];           /* Select Extension 800A2840 *
 extern int (*SelectStateHandlers[7])(void);       /* 80096A78 */
 
 /* ------------------------------------------------------------------------ */
+/* The grid's Y position (CE Studio edits 8008F88C/8008F8D4/8008F95C, adopted
+ * when this routine became C; retail 32). Ghidra's BAG2CE_GridPosition Y helper
+ * targets those instructions and now fails its precondition: edit this value. */
+#define GRID_Y 44
+
+/* The RANDOM slot of the stage ring is its last slot. tools/ce_c_functions.py
+ * passes len(port_registry.STAGE_RING) - 1, so a port that grows the ring past
+ * the 19 Studio slots updates this C as tools/stage_ring.py updates the
+ * remaining machine-code sites (CE Studio edits 8008FF48/80090060, adopted;
+ * retail 14). */
+#ifndef STAGE_RING_RANDOM_SLOT
+#define STAGE_RING_RANDOM_SLOT 18
+#endif
+
 /* 8008F76C  CharacterSelect_Init                       Confirmed           */
-/* Checked: raw/linked 8008F76C; instructions 8008F814 (UV thunk), 8008F834. */
+/* ENABLED C (in place, 2026-11-04). Overlay entry. Retail-original except the
+ * CE base (8008F7F0 jal CE_Select_LoadRow40, the UV thunk at 8008F814 ->
+ * 800A243C, 8008F834 jal CE_IconGrid_InitWrapper) and the GRID_Y edits.
+ * Checked against all 145 instructions: the 8-byte argument block is copied
+ * to the stack (lwl/lwr); g_SelectFrameCounter and g_UnknownE6CC are cleared
+ * before their calls; both decide times start at 0x7FFFFFFF; the three
+ * cursors are cleared (32 bytes each); VS places both panels and sets the
+ * group position twice; 1P puts the idle panel off screen (-152, or 512
+ * for P2); the state machine starts at state 0 and g_GlobalState becomes 13.
+ * The original leaves v0 = 13 from that store; its caller (the overlay loader,
+ * jalr at 8001EB84) ignores it and calls 800227EC next, so this C is void.  */
 void CharacterSelect_Init(void)
 {
     short args[4];
@@ -64,18 +88,18 @@ void CharacterSelect_Init(void)
         g_PanelSlot[1].x = PanelSlot_X_BySide[2];        /* 360 */
         /* Called twice with identical arguments in the original code.
          * y = 44 is the CE GridY_Setter value (8008F88C/8008F8D4/8008F95C). */
-        IconGroup_SetPosition(&g_SelectIconGroup.origin, (short)IconGroup_OriginX_VS, 44);
-        IconGroup_SetPosition(&g_SelectIconGroup.origin, (short)IconGroup_OriginX_VS, 44);
+        IconGroup_SetPosition(&g_SelectIconGroup.origin, (short)IconGroup_OriginX_VS, GRID_Y);
+        IconGroup_SetPosition(&g_SelectIconGroup.origin, (short)IconGroup_OriginX_VS, GRID_Y);
     } else {                                             /* 1P-style layouts */
         g_PanelSlot[g_ActiveSide].x = PanelSlot_X_BySide[g_ActiveSide * 2];
         g_PanelSlot[g_ActiveSide].y = 0;
-        other = g_ActiveSide ^ 1;
+        other = (s8)(g_ActiveSide ^ 1);
         g_PanelSlot[other].x = -152;                     /* off-screen left  */
         if (other == 1)
             g_PanelSlot[1].x = 512;                      /* off-screen right */
         g_PanelSlot[other].y = 0;
         IconGroup_SetPosition(&g_SelectIconGroup.origin,
-                              (short)IconGroup_OriginX_1P[g_ActiveSide], 44);
+                              (short)IconGroup_OriginX_1P[g_ActiveSide], GRID_Y);
     }
     g_SelectScreen.state = SELECT_STATE_SETUP_CURSORS;
     g_GlobalState = 13;
@@ -205,7 +229,7 @@ int SelectCursors_Setup(void)
             CharacterCursor_Init(&g_SelectCursor[2], (s8)9999, group, active, CURSOR_INACTIVE, 99, &g_PanelSlot[2]);
         }
         if (g_StageRandom)
-            g_SelectCursor[2].index = 18;                /* RANDOM ring slot (CE; retail 14) */
+            g_SelectCursor[2].index = STAGE_RING_RANDOM_SLOT;   /* RANDOM ring slot (CE; retail 14) */
         Portrait_Upload(&g_SelectCursor[0]);
         Portrait_Upload(&g_SelectCursor[1]);
     } else {
@@ -213,7 +237,7 @@ int SelectCursors_Setup(void)
         CharacterCursor_Init(&g_SelectCursor[other], g_PlayerCharacter[other], group, other, CURSOR_INACTIVE, 99, &g_PanelSlot[other]);
         CharacterCursor_Init(&g_SelectCursor[2], Stage_RingSlotById[g_StageId], group, active, CURSOR_INACTIVE, 99, &g_PanelSlot[2]);
         if (g_StageRandom)
-            g_SelectCursor[2].index = 18;
+            g_SelectCursor[2].index = STAGE_RING_RANDOM_SLOT;
         Portrait_Upload(&g_SelectCursor[0]);
         Portrait_Upload(&g_SelectCursor[1]);
         Profile_FormatText(g_SelectCursor[active].index);

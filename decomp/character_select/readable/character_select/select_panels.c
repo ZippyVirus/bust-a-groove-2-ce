@@ -63,7 +63,15 @@ int Portrait_Upload(SelectCursor *c)
 
 /* ------------------------------------------------------------------------ */
 /* 80092EB0  PlayerPanel_Draw                           Confirmed           */
-/* Checked: raw/linked 80092EB0, raw/studio 80092EB0 (thunks 800A2464/24B4). */
+/* ENABLED C (in place, 2026-11-04). Retail-original except two CE-base relocation
+ * thunks (80092EC8 -> 800A2464: portrait record table 800A2900 and width
+ * 152; 80092F44 -> 800A24B4: tint table 800A2E80), which this C reads
+ * directly. Checked against all 256 instructions: dim shade 0x20 unless the
+ * object is selectable (0x80); while anim_timer < 9 the state draw comes
+ * first, then the tag (the choosing slide reads anim_timer after the state
+ * draw incremented it), then the name label at scale anim*0x80 + 0xC00;
+ * settled, a DR_TPAGE+SPRT portrait at OT 0x190 and the breathing tag; the
+ * backdrop tile takes the RETAIL record's w/h (80096160 + side*0x30).     */
 int PlayerPanel_Draw(SelectCursor *c)
 {
     int side = c->side, wob, a;
@@ -77,7 +85,10 @@ int PlayerPanel_Draw(SelectCursor *c)
     slot->pixel_rect[3] = 256;
     if (g_SelectScreen.selectable_mask & (1u << c->index))
         shade = 0x80;
-    rgb = Select_PanelColors[c->index];
+    /* The original copies the 4-byte record with lwl/lwr; only r, g, b are read. */
+    rgb.r = Select_PanelColors[c->index].r;
+    rgb.g = Select_PanelColors[c->index].g;
+    rgb.b = Select_PanelColors[c->index].b;
 
     if (c->anim_timer < 9) {                             /* animating after move/decision */
         if (c->state == CURSOR_COMMAND_MODE) {
@@ -121,6 +132,11 @@ int PlayerPanel_Draw(SelectCursor *c)
 
 /* ------------------------------------------------------------------------ */
 /* 80094E78  PlayerPanel_DrawChoosing                   Confirmed           */
+/* ENABLED C (in place, 2026-11-04). Retail-original except two CE-base thunks
+ * (80094EC8 -> 800A2478 portrait records; 80094F34 -> 800A24C8 tint table).
+ * Checked against all 126 instructions: wave strips at OT 0x190 with
+ * amplitude (8 - anim) >> 1; each tint channel is (cur*anim + prev*(8-anim))
+ * / 8 rounded toward zero; anim_timer then increments.                      */
 int PlayerPanel_DrawChoosing(SelectCursor *c, u8 *rgb_out, u8 shade)
 {
     TimSprite *slot = &Select_PortraitSprites[c->side];
@@ -142,6 +158,10 @@ int PlayerPanel_DrawChoosing(SelectCursor *c, u8 *rgb_out, u8 shade)
 
 /* ------------------------------------------------------------------------ */
 /* 80095070  PlayerPanel_DrawCommandMode                Confirmed           */
+/* ENABLED C (in place, 2026-11-04). Retail-original except two CE-base thunks
+ * (800950BC -> 800A248C portrait records; 800951F8 -> 800A24DC tints).
+ * Checked against all 131 instructions; the banner height is read unsigned
+ * (lhu), its growth is anim * 16.                                           */
 int PlayerPanel_DrawCommandMode(SelectCursor *c, u8 *rgb_out)
 {
     TimSprite *slot = &Select_PortraitSprites[c->side];
@@ -159,7 +179,7 @@ int PlayerPanel_DrawCommandMode(SelectCursor *c, u8 *rgb_out)
     OT_LINK(OT_SLOT(0x190), mode);
 
     /* Banner opens vertically from its centre. */
-    CommandModeLabel_Draw(c, 0, (banner->h >> 1) - ((banner->h * grow) >> 8), 0x80, grow);
+    CommandModeLabel_Draw(c, 0, ((u16)banner->h >> 1) - (((u16)banner->h * grow) >> 8), 0x80, grow);
     rgb_out[0] = Select_PanelColors[c->index].r;
     rgb_out[1] = Select_PanelColors[c->index].g;
     rgb_out[2] = Select_PanelColors[c->index].b;
@@ -170,6 +190,10 @@ int PlayerPanel_DrawCommandMode(SelectCursor *c, u8 *rgb_out)
 
 /* ------------------------------------------------------------------------ */
 /* 8009527C  PlayerPanel_DrawDecided                    Confirmed           */
+/* ENABLED C (in place, 2026-11-04). Retail-original except the CE-base thunk
+ * (800952C0 -> 800A24A0 portrait records). Checked against all 110
+ * instructions: the shake reads g_SelectCursor[side].anim_timer & 7 and
+ * the sine table as s16 >> 10 (lhu, sll 16, sra 26).                       */
 int PlayerPanel_DrawDecided(SelectCursor *c)
 {
     TimSprite *slot = &Select_PortraitSprites[c->side];
@@ -385,6 +409,9 @@ int Heading_Draw(s16 dx, s16 dy, s8 variant)
 
 /* ------------------------------------------------------------------------ */
 /* 80094A28  PlayerTag_Draw                             Likely (content)    */
+/* ENABLED C (in place, 2026-11-04). Retail-original (62 instructions equal retail):
+ * SelectUiSprites[1], V + side*28 as a byte, 96x28 scaled by 4.12 factors,
+ * semi 1, OT slot 0x28.                                                     */
 int PlayerTag_Draw(SelectCursor *c, int dx, int dy, int scale_x, int scale_y)
 {
     TimSprite *t = &SelectUiSprites[1];
@@ -397,6 +424,7 @@ int PlayerTag_Draw(SelectCursor *c, int dx, int dy, int scale_x, int scale_y)
 
 /* ------------------------------------------------------------------------ */
 /* 80094B20  PanelBackground_Draw                       Confirmed           */
+/* ENABLED C (in place, 2026-11-04). Retail-original (51 instructions equal retail).    */
 int PanelBackground_Draw(void)
 {
     s16 x = g_PanelSlot[0].x + 152;
