@@ -6,6 +6,21 @@ from bag2font import children
 import build_options_menus as menus
 import bag1_stage_presentation as shared
 
+def compiled_body(name):
+    """(address, size) of a select routine that runs compiled C (the guarded C import receipt), else None."""
+    import json
+    receipt = ce_paths.ROOT/'BAG2_build/generated/c_source/applied.json'
+    if not receipt.exists():
+        return None
+    symbol = json.loads(receipt.read_text()).get('functions', {}).get('symbols', {}).get(name)
+    return (symbol['address'], symbol['size']) if symbol else None
+
+
+def body_words(data, base, body):
+    at, size = body
+    return list(struct.unpack_from('<%dI' % (size // 4), data, at - base))
+
+
 class PortedPresentation(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -139,9 +154,19 @@ class PortedPresentation(unittest.TestCase):
                          [0,17,2,5,1,18,10,7,3,8,4,9,11,6,13,14,15,16,0])
         inverse=list(select[0x80096118-base:0x8009612B-base])
         self.assertEqual(inverse,[0,4,2,8,10,3,13,7,9,11,6,12,18,14,15,16,17,1,5])
-        for address in (0x8008FF0C,0x8009002C):
+        import stage_ring
+        body=compiled_body('SelectCursors_Setup')
+        if body:
+            # Compiled C (2026-11-04): SelectCursors_Setup reads the inverse table through its own
+            # lui/addiu 0x6118 pair and sets the RANDOM slot with an `li 18` (STAGE_RING_RANDOM_SLOT).
+            words=body_words(select,base,body)
+            self.assertTrue(any(w>>26 in (9,0x20) and w&0xFFFF==0x6118 for w in words),'inverse table 80096118')
+            self.assertTrue(any(w>>26==9 and (w>>21)&31==0 and w&0xFFFF==18 for w in words),'RANDOM slot 18')
+        for address in (0x8008FF0C,0x8009002C):         # inside SelectCursors_Setup's original range
+            if body:continue
             self.assertEqual(struct.unpack_from('<H',select,address-base)[0],0x6118,hex(address))
         for address in (0x8008FF48,0x80090060,0x800915EC,0x80091690,0x800917C0,0x80093AE0):
+            if body and stage_ring.C_OWNED_SITES.get(address)=='SelectCursors_Setup':continue
             self.assertEqual(struct.unpack_from('<H',select,address-base)[0],18,hex(address))
         # The label lookup still uses stage-name id12 for the RANDOM text.
         self.assertEqual(struct.unpack_from('<H',select,0x80093B0C-base)[0],12)

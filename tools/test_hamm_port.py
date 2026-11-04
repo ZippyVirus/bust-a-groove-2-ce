@@ -7,6 +7,21 @@ import hamm_assets as h
 from bag2font import children
 from bag1_portraits import select_portrait
 
+def compiled_body(name):
+    """(address, size) of a select routine that runs compiled C (the guarded C import receipt), else None."""
+    import json
+    receipt = ce_paths.ROOT/'BAG2_build/generated/c_source/applied.json'
+    if not receipt.exists():
+        return None
+    symbol = json.loads(receipt.read_text()).get('functions', {}).get('symbols', {}).get(name)
+    return (symbol['address'], symbol['size']) if symbol else None
+
+
+def body_words(data, base, body):
+    at, size = body
+    return list(struct.unpack_from('<%dI' % (size // 4), data, at - base))
+
+
 class HammPortTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -50,6 +65,25 @@ class HammPortTests(unittest.TestCase):
 
     def test_ending_viewer_skips_command_mode_prompt(self):
         sel=self.candidate[5][12:]
+        body=compiled_body('CharacterCursor_Input')
+        if body:
+            # Compiled C (select_cursor.c select_confirm_state, 2026-11-04) reads the debug launch
+            # marker 8002ED48 itself (lui 0x8002; ori 0xED48; lbu 0, or lui 0x8003; lbu -0x12b8) and
+            # compares it with 1 and g_GameType with 4; the CE fragment 800240FC is no longer called.
+            words=body_words(sel,0x8008F6C0,body)
+            def upper(i,reg):                 # the nearest preceding lui into reg
+                for w in reversed(words[:i]):
+                    if w>>26==15 and (w>>16)&31==reg:return w&0xFFFF
+            reads=False
+            for i,w in enumerate(words):
+                if w>>26==13 and w&0xFFFF==0xED48 and upper(i,(w>>21)&31)==0x8002:       # ori: 8002ED48 built
+                    reg=(w>>16)&31
+                    reads|=any(x>>26==0x24 and (x>>21)&31==reg and x&0xFFFF==0 for x in words[i+1:i+4])
+                if w>>26==0x24 and w&0xFFFF==0xED48 and upper(i,(w>>21)&31)==0x8003:       # lbu -0x12b8
+                    reads=True
+            self.assertTrue(reads,'compiled confirm rule must read the marker 8002ED48')
+            self.assertTrue(any(w>>26==9 and (w>>21)&31==0 and w&0xFFFF in (1,4) for w in words))
+            return
         helper=self.jal_target(sel,0x8008F6C0,0x80091D68)
         self.assertIn('lbu $t0, -0x12b8($t0)',self.code(self.exe(),0x80010000,helper,10))
 

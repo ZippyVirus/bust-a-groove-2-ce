@@ -596,7 +596,7 @@ def compile_functions():
         relocated_bytes={n: payloads['.code.' + n].hex() for n in RELOCATED},
         placement=placement,
         used_bindings=used_bindings,
-        compiled_translation_units=len(objects))
+        compiled_translation_units=len([o for o in objects if o.stem != 'entry_thunks']))
 
 
 def merge_regions(regions, previous, components, images):

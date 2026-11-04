@@ -189,18 +189,18 @@ class FunctionTests(unittest.TestCase):
         # A select body larger than its slot moves into spare select bytes; its entry holds j body; nop.
         with tempfile.TemporaryDirectory(dir=f.WORK) as directory:
             slots=dict(f.IN_PLACE)
-            slots['FormatDecimal']=(0x80094774,16)
+            slots['SelectMusic_Start']=(0x80092928,16)
             with patch.object(f,'IN_PLACE',slots), patch.object(f,'WORK',Path(directory)):
                 payload, symbols, compiler = f.compile_functions()
-                self.assertIn('FormatDecimal', f.SPILLED)
-                body = symbols['FormatDecimal']['address']
-                self.assertNotEqual(body, 0x80094774)
-                thunk = bytes.fromhex(compiler['in_place_bytes']['FormatDecimal'])[:8]
+                self.assertIn('SelectMusic_Start', f.SPILLED)
+                body = symbols['SelectMusic_Start']['address']
+                self.assertNotEqual(body, 0x80092928)
+                thunk = bytes.fromhex(compiler['in_place_bytes']['SelectMusic_Start'])[:8]
                 self.assertEqual(thunk, struct.pack('<II', 0x08000000 | (body >> 2) & 0x3FFFFFF, 0))
         # A slot too small for the thunk itself is refused before linking.
         with tempfile.TemporaryDirectory(dir=f.WORK) as directory:
             slots=dict(f.IN_PLACE)
-            slots['FormatDecimal']=(0x80094774,4)
+            slots['SelectMusic_Start']=(0x80092928,4)
             with patch.object(f,'IN_PLACE',slots), patch.object(f,'WORK',Path(directory)):
                 with self.assertRaises(ValueError):
                     f.compile_functions()

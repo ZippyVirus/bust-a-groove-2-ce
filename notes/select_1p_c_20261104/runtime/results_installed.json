@@ -1,0 +1,117 @@
+{
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\select-1p-c\\build",
+ "endpoint": "http://127.0.0.1:2351/mcp",
+ "bin_sha256": "79c79f76db2bdef05dc63cf56554c2045f7bb545a6e6db920ac61dc80a3b33a9",
+ "checks": [
+  {
+   "name": "reached CharacterSelect_Init (C) at 8008F76C",
+   "ok": true
+  },
+  {
+   "name": "every compiled select region in RAM equals the image",
+   "ok": true,
+   "mismatched": []
+  },
+  {
+   "name": "placement recorded",
+   "ok": true,
+   "placement": {
+    "placed": {
+     "CE_IconGrid_InitWrapper": ".fn.LineG2_Draw",
+     "IconGrid_Draw": ".fn.Profile_Draw",
+     "alloc_sprt": ".fn.IconGrid_Initialize",
+     "bit_count": ".fn.SelectCursors_Setup",
+     "choosing_input_pass": ".fn.PlayerPanel_Draw",
+     "command_mode_step": ".fn.SelectCursors_Setup",
+     "link_blend_mode": ".fn.CharacterSelect_Init",
+     "link_for": ".fn.IconGrid_DrawCursor",
+     "ot_link_pair": ".fn.SelectState_Choosing",
+     "panels_alloc_sprt": ".fn.IconGrid_Initialize",
+     "pool_store": ".fn.IconGrid_Draw",
+     "pool_without_clones": ".fn.CharacterCursor_Input",
+     "rand_below": ".fn.Profile_Draw",
+     "rivals_seed": ".fn.CharacterSelect_TryCommit",
+     "select_commit_identity": ".fn.CommandMode_Input",
+     "select_stage_for_marker": ".fn.Profile_FormatText",
+     "select_store_choices": ".fn.Profile_Draw",
+     "variants_frame": ".fn.CharacterSelect_Update",
+     "variants_label": ".fn.FormatDecimal"
+    },
+    "spilled": [
+     "CE_IconGrid_InitWrapper",
+     "IconGrid_Draw"
+    ],
+    "spare": {
+     "CharacterSelect_Init": 0,
+     "CharacterSelect_Update": 4,
+     "ScreenFade_UpdateExit": 8,
+     "SelectState_Setup": 0,
+     "SelectCursors_Setup": 0,
+     "SelectState_Choosing": 24,
+     "SelectState_BeginExit": 4,
+     "Challenger_Begin": 48,
+     "SelectState_Challenger": 48,
+     "CharacterSelect_TryCommit": 8,
+     "CommandMode_Input": 20,
+     "CharacterCursor_Input": 12,
+     "Portrait_Upload": 36,
+     "CharacterCursor_Init": 0,
+     "IconGrid_Initialize": 4,
+     "CharacterSelect_LoadUnlocks": 8,
+     "SelectAssets_Load": 8,
+     "SelectMusic_Start": 4,
+     "IconGrid_Draw": 40,
+     "IconGrid_DrawCursor": 28,
+     "PlayerPanel_Draw": 36,
+     "NameLabel_Draw": 44,
+     "Profile_FormatText": 24,
+     "Profile_Draw": 20,
+     "FormatDecimal": 24,
+     "Heading_Draw": 44,
+     "PlayerTag_Draw": 8,
+     "PanelBackground_Draw": 0,
+     "CommandModeLabel_Draw": 132,
+     "PlayerPanel_DrawChoosing": 132,
+     "PlayerPanel_DrawCommandMode": 36,
+     "PlayerPanel_DrawDecided": 64,
+     "Sprite_DrawWaveStrips": 68,
+     "PolyFT4_DrawRect": 8,
+     "Tile_Draw": 112,
+     "LineG2_Draw": 0,
+     "CE_Select_LoadIconsAndDescriptors": 0,
+     "CE_IconGrid_InitWrapper": 112
+    }
+   }
+  },
+  {
+   "name": "reached CharacterCursor_Input at 80091C4C",
+   "ok": true
+  },
+  {
+   "name": "reached Sprite_DrawWaveStrips at 80095434",
+   "ok": true
+  },
+  {
+   "name": "reached CommandMode_Input at 80091A2C",
+   "ok": true
+  },
+  {
+   "name": "reached select_commit_identity (NEW CE C) at 80091B84",
+   "ok": true
+  },
+  {
+   "name": "spilled bodies listed",
+   "ok": true,
+   "spilled": [
+    "CE_IconGrid_InitWrapper",
+    "IconGrid_Draw"
+   ]
+  },
+  {
+   "name": "commit: left select into loading/match",
+   "ok": true,
+   "state": 15,
+   "packed": "020c"
+  }
+ ]
+}
