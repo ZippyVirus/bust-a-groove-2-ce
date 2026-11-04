@@ -229,6 +229,15 @@ def main():
             with open(os.path.join(a.out, 'CAMPAIGN_ICONS.json'), 'w') as stream:
                 json.dump(icon_receipt, stream, indent=2)
             print('  added Hamm campaign icon; existing map icons and connectors preserved')
+    if ghidra_digest:
+        from hud_hints import install as add_hud_hints
+        with open(copies['BUST2.BIN'], 'rb') as stream:
+            hint_archive, hint_receipt = add_hud_hints(stream.read())
+        with open(copies['BUST2.BIN'], 'wb') as stream:
+            stream.write(hint_archive)
+        with open(os.path.join(a.out, 'HUD_HINTS.json'), 'w') as stream:
+            json.dump(hint_receipt, stream, indent=2)
+        print('  added action hints in native HUD name lettering')
     relinked = False
     if region == 'USA' and not a.no_patches and {'SLUS_011.59', 'BUST2.BIN'} <= set(copies):
         # Final link step: move the executable's globals to make room for larger tables

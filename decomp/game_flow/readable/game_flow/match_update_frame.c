@@ -163,7 +163,12 @@ void Match_UpdateFrame(void)
         }
         g_BeatIndex = t;
 
-        /* D2. ahead-beat advance (4 frames early) and section countdown */
+        /* D2. ahead-beat advance (4 frames early) and section countdown.
+         * Confirmed block 8009A344..8009A3A8: XA+4 compared to BeatTimes[ahead],
+         * ahead increment at A380/A38C, section countdown at A390..A39C.
+         * 2026-11-03 original retail bytes match the current prelink block.
+         * This may clear the last solo while BeatIndex still equals total;
+         * a port camera that holds only after the actual beat/phase4 is late. */
         old_type = g_SectionTurn;
         if (g_BeatTimes[g_BeatAheadIndex] <= g_XaClock + 4) {
             g_BeatAheadIndex++;

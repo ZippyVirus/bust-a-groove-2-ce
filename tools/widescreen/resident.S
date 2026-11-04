@@ -32,7 +32,10 @@ g_ViewAspectX:    .half 0x199A          /* 1.6 in 4.12 (ON: 0x1333, 1.2) */
 ws_drawn3d:       .half 0               /* the frame about to be drawn ran the 3D camera */
 ws_shown3d:       .half 0               /* the frame about to be shown did */
 /* DISPENV {disp 16,y,640,240; screen 79,0,192,0}: PutDispEnv counts screen.x in 4-cycle
- * 640-mode dots from cycle 620 and takes screen.w as a fraction /256 of 2560 cycles. */
+ * 640-mode dots from cycle 620 and takes screen.w as a fraction /256 of 2560 cycles.
+ * The SDK loads its final flags/pad as a WORD at env+16 (80048840), even though
+ * the rectangle fields are halfwords. The old527DA address faulted on CONTINUE. */
+    .balign 4
 ws_pillar:        .half 16, 0, 640, 240, 79, 0, 192, 0, 0, 0
 
 /* ---------------------------------------------------------------- 8005279C, 36 bytes */
@@ -265,15 +268,19 @@ sprite:
     bne   $t6, $a2, rect_done           /* the quad must end its packet */
     lui   $at, 0x8005
     lw    $t5, 0x2E10($at)              /* q = g_PrimNext */
+    /* Game_Main has flipped parity: only parity^1's finished buffer belongs
+     * to this draw. Accepting either half allowed conversion to spill into
+     * the next frame, whose writes then made the old GPU chain cyclic. */
+    lui   $at, 0x8006
+    lw    $v1, -0x0398($at)            /* g_FrameParity (8005E7C8 + 14A0) */
     lui   $at, 0x8008
+    bnez  $v1, 1f                      /* shown parity 1: finished half 0 */
     ori   $at, $at, 0x2048
-    subu  $v1, $t5, $at                 /* offset into the two frame buffers */
-    sltiu $at, $v1, 0x4B80 - 40 + 1     /* room in the first half */
-    bnez  $at, 1f
-    addiu $v1, $v1, -0x4B80
-    sltiu $at, $v1, 0x4B80 - 40 + 1     /* room in the second half */
+    addiu $at, $at, 0x4B80             /* shown parity 0: finished half 1 */
+1:  subu  $v1, $t5, $at
+    sltiu $at, $v1, 0x4B80 - 40 + 1     /* room in this half only */
     beqz  $at, rect_done
-1:  addiu $v1, $t5, 40
+    addiu $v1, $t5, 40
     lui   $at, 0x8005
     sw    $v1, 0x2E10($at)
     lw    $v1, 0($a0)                   /* q[0]: 9 words, then the packet's old successor */

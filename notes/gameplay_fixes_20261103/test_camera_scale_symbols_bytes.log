@@ -1,0 +1,11 @@
+C:\workspace\gameplay-fixes-20261103\tools\frida_stage_ovl.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='C:/workspace/gameplay-fixes-20261103/extracted/BAG1_USA/SCUS_942.63'>
+  e = open(R + 'extracted/BAG1_USA/SCUS_942.63', 'rb').read(); return e[0x800:]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\workspace\gameplay-fixes-20261103\tools\frida_stage_ovl.py:297: ResourceWarning: unclosed file <_io.BufferedReader name='C:/workspace/gameplay-fixes-20261103/extracted/USA/BUST2.BIN'>
+  b = open(R + 'extracted/USA/BUST2.BIN', 'rb').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 1 test in 1.202s
+
+OK

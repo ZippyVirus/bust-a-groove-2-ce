@@ -103,7 +103,12 @@ class HammPortTests(unittest.TestCase):
         src=(h.BAG1_JPN/'XA/DANCEXA1.XA').read_bytes()
         jp=[src[i+8:i+2332] for i in range(0,len(src),2336) if src[i+1]==3 and src[i+2]&4]
         ours=[xa[i+8:i+2332] for i in range(0,len(xa),2336) if xa[i+1]==3 and xa[i+2]&4][:len(jp)]
-        self.assertEqual(len(jp),2185);self.assertEqual(ours,jp)
+        # The user requested a louder mix. Preserve Japanese region, exact
+        # timing, padding and source identity; sound groups use the reviewed asset.
+        import song_loudness
+        authored,spec=song_loudness.verify()
+        expected=[authored[i*2304:(i+1)*2304]+s[2304:] for i,s in enumerate(jp)]
+        self.assertEqual(len(jp),2185);self.assertEqual(ours,expected)
         cutoff=struct.unpack_from('<H',self.exe(),0x80048CB0+27*2-0x80010000)[0]
         self.assertEqual(cutoff,117)  # full XA, not the old seconds-minus-four cutoff
         body=children(self.candidate[49])[0][12:]

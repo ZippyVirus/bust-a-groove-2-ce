@@ -25,6 +25,8 @@ def main():
     data=bytearray(dest.read_bytes());src=(h.BAG1_JPN/'XA/DANCEXA1.XA').read_bytes()
     channel=3;sectors=[src[i:i+2336] for i in range(0,len(src),2336)
                        if src[i+1]==3 and src[i+2]&4]
+    from song_loudness import apply as level_hamm_song
+    sectors=level_hamm_song(sectors)
     positions=list(range(channel,len(data)//2336,8));assert len(sectors)<=len(positions)
     filler=next(data[i*2336:(i+1)*2336] for i in positions if not data[i*2336+2]&4)
     for k,pos in enumerate(positions):
@@ -33,7 +35,7 @@ def main():
         data[pos*2336:(pos+1)*2336]=sector
     dest.write_bytes(data)
     (h.OUT/'assets.json').write_text(json.dumps(dict(entries=h.ENTRIES,sizes={k:len(v) for k,v in new.items()},
-        xa=dict(source='BAG1 JPN DANCEXA1.XA channel 3',track=27,channel=3,sectors=len(sectors),seconds=len(sectors)/18.75,
+        xa=dict(level_asset='tools/audio_assets/hamm_level.adpcm',source='BAG1 JPN DANCEXA1.XA channel 3',track=27,channel=3,sectors=len(sectors),seconds=len(sectors)/18.75,
                 table_length=math.ceil(len(sectors)/18.75))),indent=2)+'\n')
     print('Hamm assets appended, originals unchanged')
 

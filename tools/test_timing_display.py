@@ -9,8 +9,8 @@ from pathlib import Path
 import random
 import struct
 import unittest
-from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
-from unicorn.mips_const import UC_MIPS_REG_A0, UC_MIPS_REG_SP, UC_MIPS_REG_RA
+from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN, UC_HOOK_CODE
+from unicorn.mips_const import UC_MIPS_REG_A0, UC_MIPS_REG_SP, UC_MIPS_REG_RA, UC_MIPS_REG_V0
 import timing_display as T
 
 
@@ -57,6 +57,177 @@ class TimingTests(unittest.TestCase):
         cls.blobs,cls.symbols=T.compile_code()
 
     def pair(self): return Machine(),Machine(True)
+
+    def test_compact_stock_state_and_gpu_packets_match_native(self):
+        for side in (0,1):
+            for stock,shown in ((0,0),(1,1),(2,2),(1,2),(0,1),(0,2)):
+                for timer in (0,10,11,95):
+                    old,new=self.pair()
+                    for m in (old,new):
+                        m.put(0x8005FC33+side*50,stock,'B')
+                        m.write(0x8009EE40+side*7,bytes((0,0,shown,0,0,timer&15,timer&15)))
+                        m.put(0x8009EE20+side*20,timer,'h');m.put(0x8009EE22+side*20,2,'h')
+                        m.write(0x801E0000,b'\xa5'*64)
+                        m.call(0x80095004 if not side else 0x800951F0)
+                    self.assertEqual(old.read(0x8009EE40+side*7,7),new.read(0x8009EE40+side*7,7))
+                    self.assertEqual(old.packets(),new.packets(),(side,stock,shown,timer))
+
+    def test_compact_score_panels_colors_effects_and_packets_match_native(self):
+        for side in (0,1):
+            for effect in (0,1,2):
+                for timer in (0,19,95,97):
+                    for pulse in (0,1):
+                        old,new=self.pair()
+                        for m in (old,new):
+                            m.put(0x8005F7D8,264,'h');m.put(0x8005FBE8+side*4,14000)
+                            m.write(0x8009EE10+side*20,bytes((12,44,67,99,45,22,71,98,31,52,66,97,75,32,54,96))+struct.pack('<hh',timer,effect))
+                            m.put(0x8005FB42+side,pulse,'B');m.put(0x8006EE78,37)
+                            m.write(0x801E0000,b'\xa5'*64)
+                            m.call(0x80093FA4 if not side else 0x800940FC)
+                        self.assertEqual(old.read(0x8009EE10+side*20,20),new.read(0x8009EE10+side*20,20),(side,effect,timer,pulse))
+                        self.assertEqual(old.packets(),new.packets(),(side,effect,timer,pulse))
+
+    def hint_machine(self,side=0,profile=0,profile2=0,version=3):
+        m=Machine(True);calls=[]
+        m.put(0x8004F650+0x3F,profile,'H');m.put(0x8004F650+0x92,profile2,'H')
+        m.put(0x8004F650+0x91,version,'B');m.put(0x8005FC06,1,'B')
+        m.put(0x8005E7BC,3);m.put(0x8005FB4A,3,'B');m.put(0x8005F7C0,12,'h')
+        m.put(0x8005FC1A+side*50,1,'H');m.put(0x8005FC33+side*50,2,'B')
+        m.put(0x8008A354,150);m.put(0x8005FB74,12,'h');m.put(0x8005F7E0+15*2,160,'h')
+        return m,calls
+
+    def hints(self,m,side,calls):
+        import hud_hints as H
+        calls.clear();m.put(0x80052E10,0x801E0000)
+        m.call(self.symbols['action_hints'],side)
+        packets=m.packets()
+        for at in range(0,len(packets),56):
+            pair=[]
+            for offset in (at,at+28):
+                p=packets[offset:offset+28]
+                u,v=p[20]-16,(p[21]-96)&255;w,h=struct.unpack_from('<hh',p,24)
+                index=H.RECTS.index((u,v,w));pair.append(H.LABELS[index])
+                self.assertEqual(h,7)
+                palette=4 if pair[0]=='DODGE' else 12
+                self.assertEqual(struct.unpack_from('<H',p,22)[0],0x74+palette*0x40)
+            x,y=struct.unpack_from('<hh',packets,at+16)
+            calls.append(dict(text=pair[0].title()+' '+pair[1].title(),x=x,y=y,
+                width=H.RECTS[H.LABELS.index(pair[0])][2]+5+H.RECTS[H.LABELS.index(pair[1])][2],
+                palette=palette,rgb=list(packets[at+12:at+15]),font='name',
+                button_xy=struct.unpack_from('<hh',packets,at+44)))
+        return [c['text'] for c in calls]
+
+    def test_action_hints_use_word_then_one_r1_attack_and_one_l1_dodge(self):
+        for side in (0,1):
+            m,calls=self.hint_machine(side)
+            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
+            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            m.put(0x8005F7C0,13,'h');self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            m.put(0x8005F7C0,14,'h');self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            m.put(0x8005F7C0,15,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
+            self.assertEqual([(c['palette'],c['rgb']) for c in calls],[(4,[128,0,0]),(12,[128,128,128])])
+            self.assertTrue(all(c['font']=='name' and '/' not in c['text'] for c in calls))
+            self.assertEqual(calls[0]['x']+calls[0]['width'],227+side*255)
+            self.assertEqual(calls[0]['y'],102)
+            self.assertEqual(calls[1]['y'],139)
+            self.assertEqual(calls[1]['x']+calls[1]['width'],227+side*255)
+            m.put(0x8005F7C0,17,'h');self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+
+    def test_action_hints_follow_explicit_independent_profiles(self):
+        for side in (0,1):
+            profile=0x1120 # R1/R2 unused, L2 Attack, default L1 Dodge.
+            m,calls=self.hint_machine(side,profile if not side else 0,profile if side else 0)
+            self.assertEqual(self.hints(m,side,calls),['Attack L2'])
+            other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
+            self.hints(m,side,calls);m.put(0x8005F7C0,15,'h')
+            self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry L2'])
+
+    def test_outgoing_attack_hides_attack_hint_and_reflection_restarts_dodge_delay(self):
+        for side in (0,1):
+            m,calls=self.hint_machine(side)
+            m.put(0x8005FC44+side*50,1,'B');m.put(0x8005FC3E+side*50,1,'h')
+            self.assertEqual(self.hints(m,side,calls),[])
+            m.put(0x8005FC44+side*50,2,'B');m.put(0x8005FC3E+side*50,2,'h')
+            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            m.put(0x8005F7C0,15,'h')
+            self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
+
+    def test_attack_hint_hides_for_solo_approach_knockdown_and_empty_stock(self):
+        for side in (0,1):
+            for turn,stock,recovery,command in ((1,2,0,1),(2,2,0,1),(3,0,0,1),(3,2,1,1),(3,2,0,0)):
+                m,calls=self.hint_machine(side)
+                m.put(0x8005FB4A,turn,'B');m.put(0x8005FC33+side*50,stock,'B')
+                m.put(0x8005FC3A+side*50,recovery,'h');m.put(0x8005FC1A+side*50,command,'H')
+                self.assertEqual(self.hints(m,side,calls),[])
+            m,calls=self.hint_machine(side)
+            m.put(0x8005FC0D,1,'B');m.put(0x8005FBDA,10,'h');m.put(0x8005FB48,4,'h')
+            m.put(0x8005F7E0+11*2,200,'h');m.put(0x8008A354,187)
+            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            m.put(0x8008A354,188);self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            self.assertEqual(calls[0]['rgb'],[96]*3)
+            for clock in (190,192,194):
+                m.put(0x8008A354,clock);self.hints(m,side,calls)
+            self.assertEqual(calls,[])
+            m.put(0x8008A354,200);self.assertEqual(self.hints(m,side,calls),[])
+
+    def test_action_button_bounces_share_the_actual_fourth_beat_clock(self):
+        for side in (0,1):
+            for incoming in (False,True):
+                m,calls=self.hint_machine(side)
+                if incoming:
+                    m.put(0x8005FC44+(side^1)*50,1,'B');m.put(0x8005FC3E+(side^1)*50,1,'h')
+                self.hints(m,side,calls);m.put(0x8005F7C0,16,'h')
+                for clock,dy in ((159,0),(160,-2),(161,-4),(162,-3),(163,-1),(164,0),(168,0)):
+                    m.put(0x8008A354,clock);self.hints(m,side,calls)
+                    self.assertEqual([c['text'] for c in calls],
+                                     ['Dodge L1','Parry R1'] if incoming else ['Attack R1'])
+                    for c in calls:
+                        base=102 if c['text'].startswith('Dodge') else 139
+                        self.assertEqual(c['y'],base,'only the button bounces')
+                        self.assertEqual(c['button_xy'][1],base+dy)
+
+    def test_shared_sprite_preserves_the_native_ot_command_count(self):
+        m=Machine(True);m.put(0x801EF000,0x01801000)
+        m.call(self.symbols['hud_sprite'],0,0,0,0x808080)
+        self.assertEqual(m.get(0x801EF000,'I'),0x011E0000)
+        self.assertEqual(m.get(0x801E0008,'I'),0x04801000)
+        self.assertEqual(m.get(0x801E0000,'I'),0x011E0008)
+
+    def test_attack_and_parry_fade_when_unavailable_and_reappear_with_stock(self):
+        for side in (0,1):
+            for field,value,fmt in ((0x8005FC33+side*50,0,'B'),(0x8005FC3A+side*50,1,'h'),
+                                    (0x8005FC1A+side*50,0,'H'),(0x8005FB4A,1,'B')):
+                m,calls=self.hint_machine(side);m.put(0x8006EE8C,1)
+                m.put(0x8005FC33+side*50,1,'B');self.hints(m,side,calls)
+                m.put(field,value,fmt)
+                for alpha in range(112,-1,-16):
+                    result=self.hints(m,side,calls)
+                    self.assertEqual(result,['Attack R1'] if alpha else [])
+                    if alpha:self.assertEqual(calls[0]['rgb'],[alpha]*3)
+                m.put(field,3 if field==0x8005FB4A else 1 if field in (0x8005FC33+side*50,0x8005FC1A+side*50) else 0,fmt)
+                self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+                self.assertEqual(calls[0]['rgb'],[128]*3)
+            m,calls=self.hint_machine(side);m.put(0x8006EE8C,1)
+            m.put(0x8005FC44+(side^1)*50,1,'B');m.put(0x8005FC3E+(side^1)*50,1,'h')
+            self.hints(m,side,calls);m.put(0x8005F7C0,15,'h');self.hints(m,side,calls)
+            m.put(0x8005FC3A+side*50,1,'h')
+            self.assertEqual(self.hints(m,side,calls),['Parry R1'])
+            self.assertEqual(calls[0]['rgb'],[112]*3)
+
+    def test_unavoidable_native_victim_holds_never_advertise_a_response(self):
+        for side in (0,1):
+            for attacker in (6,7,15):
+                m,calls=self.hint_machine(side)
+                m.put(0x8005FC44+(side^1)*50,1,'B');m.put(0x8005FC3E+(side^1)*50,1,'h')
+                m.put(0x8005FC47+side*50,attacker,'B')
+                self.assertEqual(self.hints(m,side,calls),[])
+                m.put(0x8005F7C0,15,'h');self.assertEqual(self.hints(m,side,calls),[])
+
+    def test_packer_rejects_over_budget_and_preserves_feasible_sections(self):
+        with self.assertRaisesRegex(ValueError,'cannot fit'):
+            T.pack([('a',8),('b',8)],[4,8])
+        self.assertEqual(sorted(sum(T.pack([('a',8),('b',4),('c',4)],[8,8]),[])),['a','b','c'])
 
     def test_score_color_matches_retail(self):
         rng=random.Random(2926)
@@ -119,7 +290,7 @@ class TimingTests(unittest.TestCase):
             out.append(data[i:i+n]);i+=n
         return out
 
-    def guidance_row(self,side,clock,beats=(100,120,140,160,180),mode=0,human=1,entered=0,popup=0):
+    def guidance_row(self,side,clock,beats=(100,120,140,160,180),mode=0,human=1,entered=0,popup=0,command=1,recovery=0):
         m=Machine(True);m.put(self.symbols['CE_TimingMode'],0,'B')
         m.put(0x8005FC06,1,'B');m.put(0x8005FB74,0,'h')
         m.write(0x8005F7E0,struct.pack('<5h',*beats));m.put(0x8008A354,clock)
@@ -131,11 +302,29 @@ class TimingTests(unittest.TestCase):
         m.put(0x8005FBBC+side,mode,'B');m.put(0x8005E2F8+side*36,entered,'b')
         m.put(self.symbols['CE_TimingState']+side*20+15,human,'B')
         m.put(0x8009EE70+side*6+5,popup,'B') # ButtonPopup.active, confirmed struct offset
+        m.put(0x8005FC1A+side*50,command,'H')
+        m.put(0x8005FC3A+side*50,recovery,'h')
         m.write(0x801D0000,struct.pack('<4H',0x20,0x2000,0x4000,0))
         before=m.read(0x8005E2E8,72)+m.read(0x8005FC18,100)
         m.call(0x800981D4,30+side*255,113,0x801D0000,side)
         self.assertEqual(before,m.read(0x8005E2E8,72)+m.read(0x8005FC18,100))
         return m
+
+    def test_unavailable_commands_have_no_native_flash_guidance_or_box_bounce(self):
+        for side in (0,1):
+            for mode in (0,1,2):
+                for command,recovery in ((0,0),(0,1),(1,1),(0,2)):
+                    reference=None
+                    for clock in range(96,169):
+                        m=self.guidance_row(side,clock,mode=mode,command=command,recovery=recovery)
+                        packets=self.gpu_packets(m)
+                        frame=[p for p in packets if p[7]==0x66]
+                        self.assertEqual(len(frame),7)
+                        self.assertEqual({p[4] for p in frame},{0x7f})
+                        self.assertFalse(any(p[7]&0xfc==0x2c for p in packets))
+                        geometry=[p[8:] for p in frame]
+                        if reference is None:reference=geometry
+                        else:self.assertEqual(reference,geometry,(side,mode,command,recovery,clock))
 
     def test_guidance_fill_tracks_native_clock_for_both_control_routes(self):
         for beats in ((100,120,140,160,180),(317,334,352,369,387),(7,41,76,110,145)):

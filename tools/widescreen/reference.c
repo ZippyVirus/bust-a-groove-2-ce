@@ -43,7 +43,8 @@ static u16 shown3d DATA;            /* ... and the frame about to be shown */
 /* The pillarbox DISPENV: VRAM 16..495 of the game's 512x240 buffer in 640-dot mode, over
  * 1920 of the 2560 NTSC scanline cycles, centred (PutDispEnv 800487B8: screen.x counts
  * 4 cycles per 640-mode dot from 620, screen.w is a fraction /256 of the full width). */
-static s16 pillar[10] DATA = { 16, 0, 640, 240, 79, 0, 192, 0, 0, 0 };
+/* libgpu80048840 reads env+16 with lw: the halfword array needs word alignment. */
+static s16 pillar[10] DATA __attribute__((aligned(4))) = { 16, 0, 640, 240, 79, 0, 192, 0, 0, 0 };
 
 #define FRAME __attribute__((section(".ws_frame"), noinline))
 
@@ -88,6 +89,7 @@ typedef short s16;
 #define PACKETS      0x80082048u
 #define PACKET_HALF  0x4B80u
 #define IMAGE_END    0x8005F780u
+#define FRAME_PARITY MEM(0x8005FC68) /* Game_Main flipped it before the draw hook */
 #define HUD
 #define RECTS
 
@@ -102,7 +104,7 @@ HUD static u32 squeeze(u32 xy) { return (xy & 0xFFFF0000u) | (sx(xy) & 0xFFFF); 
 
 /* Rectangle (GP0 60h..7Fh) at w; returns the next command. A variable-size sprite that ends
  * its packet becomes a squeezed textured quad from the frame's packet buffer, linked in its
- * place; otherwise sprites keep their size and only their centre moves. */
+ * place; otherwise sprites keep their size and only their left edge moves. */
 RECTS static u32 *rect(u32 *tag, u32 *w, u32 *end, u32 tpage)
 {
     u32 cmd = *w >> 24, xy = w[1], *q = PRIM_NEXT;
@@ -110,7 +112,8 @@ RECTS static u32 *rect(u32 *tag, u32 *w, u32 *end, u32 tpage)
     u32 width = *size & 0x3FF, dy = *size & 0xFFFF0000u;
     int left = sx(xy), right = sx(xy + width);
     u32 x0 = left & 0xFFFF, x1 = right & 0xFFFF;
-    u32 half = (u32)q < PACKETS + PACKET_HALF ? PACKETS + PACKET_HALF : PACKETS + 2 * PACKET_HALF;
+    u32 first = PACKETS + ((FRAME_PARITY ^ 1) & 1) * PACKET_HALF;
+    u32 half = first + PACKET_HALF;
     w[1] = (xy & 0xFFFF0000u) | x0;
     if (cmd & 0x18) return next;                    /* 1, 8, 16: move the corner only */
     if (!(cmd & 4)) {                               /* tile: both edges, unless it */
@@ -119,9 +122,8 @@ RECTS static u32 *rect(u32 *tag, u32 *w, u32 *end, u32 tpage)
         else *size = dy | (right - left);
         return next;
     }
-    if (next != end || (u32)q < PACKETS || (u32)(q + 10) > half) {
-        w[1] = (xy & 0xFFFF0000u) | ((sx(xy + width / 2) - width / 2) & 0xFFFF);
-        return next;                                /* no room: keep the size, move the centre */
+    if (next != end || (u32)q < first || (u32)(q + 10) > half) {
+        return next;                                /* no room in this frame's buffer */
     }
     PRIM_NEXT = q + 10;
     /* Polygon right/bottom edges are exclusive, unlike the last sampled texel.

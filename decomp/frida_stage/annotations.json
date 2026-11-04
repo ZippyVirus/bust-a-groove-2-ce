@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "about": "New CE shared camera wrappers. These functions are compiled CE code, not decompiled BAG1 routines. Original native final-camera branch is recorded in main_executable/readable/camera_frame_excerpt.c.",
+  "types_header": "../game_flow/readable/bag2_game_flow_types.h",
+  "types_category": "/BAG2CE_GameFlow",
+  "globals": [],
+  "externals": [
+    {
+      "address": "8001361C",
+      "component": "Main Executable",
+      "name": "Exe_FrameUpdateA",
+      "confidence": "Unknown",
+      "evidence": "Native final block 80013D64..80013E4F is reconciled in camera_frame_excerpt.c. Native modes precede final camera callback at80013E18. 2026-11-03 Hamm cold boot proved the cache resets on four-tick-early final section advance while phase is still3, before phase4. Shared CE wrapper now holds from BeatAheadIndex>ChartTotalBeats; runtime retest pending."
+    }
+  ],
+  "sections": [
+    {
+      "component": "Frida - Stage",
+      "program": "/CE Workspace/CE Additions/Frida/Frida - Stage",
+      "functions": [
+        {
+          "entry": "801DF000",
+          "name": "FridaCamera_Update",
+          "confidence": "Confirmed",
+          "evidence": "New CE camera.c, compiled into bounded mapped padding with exact old-byte guards. Holds cached BAG1 pose from BeatAheadIndex>ChartTotalBeats, after explicit result/Fever checks. The boundary test fails the previous phase4-only and actual-beat versions. camera_ahead_import.json records import; Hamm cold boot 2026-11-03 held the last pose from ahead193/actual192 through phase4, then native result flag changed the camera; card unchanged. See hamm_camera_ahead/results.json."
+        }
+      ],
+      "flow_overrides": [],
+      "comments": [],
+      "labels": [
+        {
+          "at": "801DF88C",
+          "name": "Bag1Stage_ApplyActorScaleCE",
+          "confidence": "Confirmed",
+          "comment": "New CE scale helper: mesh and model reference offsets132/85 exactly once; Y+1538 is camera height.",
+          "evidence": "Original8002B40C and80014068 reconciled in actor_camera_geometry.c; test_stage_actor_scale executes the built helper. Hamm reuses this mapped helper instead of duplicating it in camera.c."
+        }
+      ]
+    },
+    {
+      "component": "Hamm - Stage",
+      "program": "/CE Workspace/CE Additions/Hamm/Hamm - Stage",
+      "functions": [
+        {
+          "entry": "801DDFD0",
+          "name": "HammCamera_UpdateCE",
+          "confidence": "Confirmed",
+          "evidence": "New CE camera.c, compiled into bounded mapped padding with exact old-byte guards. Holds cached BAG1 pose from BeatAheadIndex>ChartTotalBeats, after explicit result/Fever checks. The boundary test fails the previous phase4-only and actual-beat versions. camera_ahead_import.json records import; Hamm cold boot 2026-11-03 held the last pose from ahead193/actual192 through phase4, then native result flag changed the camera; card unchanged. See hamm_camera_ahead/results.json."
+        }
+      ],
+      "flow_overrides": [],
+      "comments": [],
+      "labels": [
+        {
+          "at": "801DB4F0",
+          "name": "Bag1Stage_ApplyActorScaleCE",
+          "confidence": "Confirmed",
+          "comment": "New CE scale helper: mesh and model reference offsets132/85 exactly once; Y+1538 is camera height.",
+          "evidence": "Original8002B40C and80014068 reconciled in actor_camera_geometry.c; test_stage_actor_scale executes the built helper. Hamm reuses this mapped helper instead of duplicating it in camera.c."
+        }
+      ]
+    }
+  ]
+}

@@ -154,6 +154,16 @@ void FridaCamera_Update(void)
             return;
         }
     }
+    /* New CE: the section clock is four ticks early (Match_UpdateFrame D2).
+     * It clears the last solo before the actual beat index passes the chart,
+     * while phase is still3. Freeze on that ahead-beat boundary, before the
+     * ordinary director caches home. Explicit result/Fever events above still
+     * take over normally. No actor/audio waits are changed. */
+    if (R(s16,0x8005FBDA) > R(s16,0x8005FCA2)) {
+        FridaCamera_Angle();
+        Camera_BuildMatrix();
+        return;
+    }
     /* Practice, Dance View and game type 5: the native frame update skips its camera director
      * for game types 3..5 (Exe_FrameUpdateA 8001372C), so native stages keep the shot their
      * fly-in ends on. These stay on the fly-in path, which holds BAG1's home two-shot once
@@ -193,7 +203,7 @@ void FridaCamera_Update(void)
      * 0..2) has already eased that pose toward its native shot this frame, and the BAG1 shot
      * jumped ~100 units at "Go" and eased back over ~28 frames (runtime 2026-10-29). Only a
      * state the fly-in never filled (eye z still 0) takes the rendered pose. */
-    if (R(s32,SHADOW(0x800613B0)) == 0 && R(s32,SHADOW(0x80061418u)+8) == 0) {
+    if ((R(s32,SHADOW(0x800613B0)) | R(s32,SHADOW(0x80061418u)+8)) == 0) {
         for (i=0; i<3; ++i) {
             R(s32,SHADOW(0x80061418u)+4*i) = R(s32,0x8005E538u+4*i);
             R(s32,SHADOW(0x80061398u)+4*i) = R(s32,0x8005E4A8u+4*i);

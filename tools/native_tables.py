@@ -281,7 +281,7 @@ EXCLUDE = {
     ('Main Executable', 0x8002EF2C): 'secret->stage table 80052E14 indexed by id 12..17 (base - 12)',
     ('Main Executable', 0x8002EF48): 'secret->stage table 80052E14 indexed by id 12..17 (base - 12)',
     ('Main Executable', 0x80038EB0): 'song route reads g_AddedStageTrack 80052684 (tools/added_stages.py)',
-    ('Main Executable', 0x80035BF4): 'Xa_ApplyTrackVolume reads g_AddedStageTrack 80052684 (game_flow/c_build/xa_volume.c)',
+    ('Main Executable', 0x80035BF0): 'Bounded Xa_ApplyTrackVolume lbu t0,2684(v0) reads g_AddedStageTrack 80052684 (game_flow/c_build/xa_volume.c)',
 }
 
 def _sll(rd, rt, sa):
@@ -395,7 +395,9 @@ def apply_range_fixes(prog):
 # GasoValues (2026-11-02): Gas-O's 14 added-stage host values (tools/added_stages.py) moved here from
 # the vacated CharDanceBytes slot, so the added-stage list there can grow to 8 entries (Strike (BAG1)).
 # RosterState: g_Roster[2], g_RosterBound[2]. RosterNames: the VS names of the two bound roster characters.
-RESERVED = (('GasoValues', 56), ('RosterState', 4), ('RosterNames', 24))
+# FeverStub must have its own live allocation. HandlerB's old slot is the
+# runtime g_SaveBackupB buffer, even though its initial executable bytes are zero.
+RESERVED = (('GasoValues', 56), ('RosterState', 4), ('RosterNames', 24), ('FeverStub', 152))
 # Blocks in the freed RAM after its tables. RosterIcons: map record per roster id. PoolEntries: {object, route} per
 # rival pool entry (bit 24 + k). Their addresses are fixed: Studio C reads them (select_pool.c, campaign_icons.c).
 FREED_RESERVED = (('PoolEntries', 16), ('RosterIcons', 56))

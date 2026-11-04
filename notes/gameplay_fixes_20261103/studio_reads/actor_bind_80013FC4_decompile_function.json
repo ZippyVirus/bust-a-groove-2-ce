@@ -1,0 +1,8 @@
+{
+  "function": {
+    "name": "FUN_80013fc4",
+    "address": "80013fc4"
+  },
+  "code": "\r\nvoid FUN_80013fc4(int param_1,int *param_2)\r\n\r\n{\r\n  int iVar1;\r\n  \r\n  if ((*(char *)(param_1 + 4) != '\\n') && (*(char *)(param_1 + 4) != '\\x0e')) {\r\n    *param_2 = *(int *)(param_1 + 0x810);\r\n    param_2[1] = *(int *)(param_1 + 0x814);\r\n    param_2[2] = *(int *)(param_1 + 0x818);\r\n    return;\r\n  }\r\n  iVar1 = *(int *)(&DAT_80060e34 + (uint)*(byte *)(param_1 + 5) * 8);\r\n  *param_2 = *(int *)(param_1 + 0x810) + *(int *)(iVar1 + 0x810) >> 1;\r\n  param_2[1] = *(int *)(param_1 + 0x814) + *(int *)(iVar1 + 0x814) >> 1;\r\n  param_2[2] = *(int *)(param_1 + 0x818) + *(int *)(iVar1 + 0x818) >> 1;\r\n  return;\r\n}\r\n\r\n",
+  "truncated": false
+}

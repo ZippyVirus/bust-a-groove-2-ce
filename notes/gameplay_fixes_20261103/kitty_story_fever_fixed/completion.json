@@ -1,0 +1,88 @@
+{
+  "results": {
+    "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\gameplay-fixes-20261103\\hud_names\\BAG2CE_USA.cue",
+    "endpoint": "http://127.0.0.1:2346/mcp",
+    "samples": 3983,
+    "disc_sha256": "26807137935965df996bfcd72160dba560fe06ea95fa9fa5f10b65fe00c5416c",
+    "restored_fixture_offsets": [
+      69,
+      70,
+      71,
+      145
+    ],
+    "memory_card_unchanged": true
+  },
+  "states": [
+    15,
+    26,
+    27,
+    30,
+    32,
+    33
+  ],
+  "route_nodes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "ending_timer_range": [
+    0,
+    19004
+  ],
+  "final_state": 30,
+  "save_backup_signature": "425553545f415f47524f4f56455f3200",
+  "fever_stub_address": "0x8005f6d0",
+  "runtime_stub_matches_disc": true,
+  "end_actor_ranges": {
+    "0": {
+      "permanent": [
+        [
+          -1343,
+          -61
+        ],
+        [
+          0,
+          80
+        ],
+        [
+          -4131,
+          668
+        ]
+      ],
+      "spawn": [
+        [
+          -672,
+          -672
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "current": [
+        [
+          -1221,
+          -43
+        ],
+        [
+          54,
+          788
+        ],
+        [
+          -4247,
+          706
+        ]
+      ]
+    }
+  },
+  "anchor_filter": "P1 only: ending phase2, timer>100, valid clip length<2000 and current coordinates within30000; discard stale loading-time actor pointers. This is sampled evidence, not ending-placement validation."
+}

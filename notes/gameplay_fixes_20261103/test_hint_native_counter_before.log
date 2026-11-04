@@ -1,0 +1,48 @@
+Timing code/data: 10368 bytes, capacity 10372
+FF
+======================================================================
+FAIL: test_action_button_bounces_share_the_actual_fourth_beat_clock (test_timing_display.TimingTests.test_action_button_bounces_share_the_actual_fourth_beat_clock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\workspace\gameplay-fixes-20261103\tools\test_timing_display.py", line 181, in test_action_button_bounces_share_the_actual_fourth_beat_clock
+    self.assertEqual([c['text'] for c in calls],
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     ['Dodge L1','Parry R1'] if incoming else ['Attack R1'])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Attack R1'] != ['Dodge L1', 'Parry R1']
+
+First differing element 0:
+'Attack R1'
+'Dodge L1'
+
+Second list contains 1 additional elements.
+First extra element 1:
+'Parry R1'
+
+- ['Attack R1']
++ ['Dodge L1', 'Parry R1']
+
+======================================================================
+FAIL: test_action_hints_use_word_then_one_r1_attack_and_one_l1_dodge (test_timing_display.TimingTests.test_action_hints_use_word_then_one_r1_attack_and_one_l1_dodge)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\workspace\gameplay-fixes-20261103\tools\test_timing_display.py", line 127, in test_action_hints_use_word_then_one_r1_attack_and_one_l1_dodge
+    m.put(0x8005F7C0,14,'h');self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Dodge L1', 'Parry R1'] != ['Attack R1']
+
+First differing element 0:
+'Dodge L1'
+'Attack R1'
+
+First list contains 1 additional elements.
+First extra element 1:
+'Parry R1'
+
+- ['Dodge L1', 'Parry R1']
++ ['Attack R1']
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.583s
+
+FAILED (failures=2)

@@ -1,0 +1,8 @@
+{
+  "function": {
+    "name": "Hud_DrawBothSides",
+    "address": "80093ca0"
+  },
+  "code": "\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n/* WARNING: Unknown calling convention -- yet parameter storage is locked */\r\n/* Hud_DrawBothSides [Likely] @80093CA0\r\n   Draws the full two-side match HUD: name labels, scores (0x8005FBE8 words, cheat-confirmed in\r\n   notes/RANDOM_OPPONENTS_RESEARCH.md), bottom gauges, popup words and the handler selected by\r\n   0x8009EF69.\r\n   Evidence: Only caller 80093AD4. Calls 80093D88(0/1), Hud_DrawScore(0xA2/0x1A7, 0xD5, score\r\n   0x8005FBE8/EC, 0x8009EE50/60, side), 80093FA4, 800940FC, Hud_DrawAttackStockP1,\r\n   Hud_DrawAttackStockP2, HudPopup_UpdateSide(side, 0x8005FC2E/0x8005FC60), indirect call\r\n   0x8009EB18[0x8009EF69] (8008FA3C or 800905B8), Hud_DrawButtonPopup(0/1). */\r\n\r\nvoid Hud_DrawBothSides(void)\r\n\r\n{\r\n  Hud_DrawNameLabel('\\0');\r\n  Hud_DrawNameLabel('\\x01');\r\n  Hud_DrawScore(0xa2,0xd5,_g_Score,(ScoreCounter *)&g_ScoreCounter,0);\r\n  Hud_DrawScore(0x1a7,0xd5,_DAT_8005fbec,(ScoreCounter *)0x8009ee60,1);\r\n  Hud_DrawScorePanelP1();\r\n  Hud_DrawScorePanelP2();\r\n  Hud_DrawAttackStockP1();\r\n  Hud_DrawAttackStockP2();\r\n  HudPopup_UpdateSide('\\0',DAT_8005fc2e);\r\n  HudPopup_UpdateSide('\\x01',DAT_8005fc60);\r\n  (*(code *)LampMeter_Handlers[g_HudHandlerIndex])();\r\n  Hud_DrawButtonPopup('\\0');\r\n  Hud_DrawButtonPopup('\\x01');\r\n  return;\r\n}\r\n\r\n",
+  "truncated": false
+}

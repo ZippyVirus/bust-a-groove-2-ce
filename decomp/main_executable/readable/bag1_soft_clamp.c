@@ -1,5 +1,7 @@
 /* BAG1's soft root-travel limit for ported BAG1 dancers (Frida, Hamm, Pinky) and, since
- * 2026-11-02, for any dancer on a BAG1-framed stage (the guard compares spawn and clamp origin).
+ * 2026-11-02, for any dancer on a BAG1-framed stage. The guard now identifies
+ * those stages by their installed camera; native ending origins can differ
+ * from spawn deliberately and must not select this spawn-centred policy.
  *
  * BAG1 80031574 folds each clip's end-of-clip root motion into the anchor at a clip
  * change (the same as BAG2's rebase 8002A7DC, which ported dancers now run again), and

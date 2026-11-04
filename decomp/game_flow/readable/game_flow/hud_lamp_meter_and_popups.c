@@ -504,7 +504,10 @@ void HudPopup_UpdateSide(u8 side, u8 level)
                     goto started;                   /* miss without a word: text only */
             }
             HudPopup_LayoutGlyphs(PopupGlyphTables[p->type], PopupGlyphCount[p->type], p,
-                                  (s16)(side * 0x100 + (0x100 - width) / 2), 0xA6);
+                                  (s16)(side * 0x100 + (0x100 - width) / 2), 0x92);
+            /* CE 2026-11-03: guarded li at 800913E8 changes the original A6 to
+             * 92, placing combo/freeze immediately below the timing bar. Other layout,
+             * including MISS and the native lamp fly-out, remains native. */
         started:
             p->state++;
         }   /* fall through */

@@ -8,6 +8,33 @@ widescreen setting with emulator 16:9 and emulator Widescreen Rendering OFF.
 For global HUD changes verify both dancers' scores and RETRY/QUIT as well as
 ordinary campaign loading. Evidence: `notes/widescreen_followup_20261102/HANDOFF.md`.
 
+Widescreen packet ownership (2026-11-03): sprite-to-quad conversions must stay
+inside the finished frame's 0x4B80-byte packet buffer. Game_Main has already
+flipped g_FrameParity, so the draw hook owns parity^1. Accepting space in either
+half let Kitty's ending at timer 11300 spill into the next frame; its writes
+then made a GPU packet at 80086BC8 link to itself and DrawSync never finished.
+Keep the two-buffer boundary regression in test_widescreen.py. The fallback
+retains the native sprite when this frame has no room. Evidence and runtime
+status: notes/gameplay_fixes_20261103/PROGRESS.md.
+
+Shared action hints (2026-11-03): `tools/hud_hints.py` composes seven-row
+letters from BAG2's native HUD character names into verified empty rows of the
+existing shared HUD sheet. Keep native CLUTs and other texels byte-exact. Blue
+hints use name CLUT row12; do not substitute the thin resident text font.
+The `HUD_HINTS.json` receipt is hashed by the build wrapper, and the mandatory
+port gate compares the built sheet against the reviewed art. Combo/freeze
+centres at y146 directly below the timing bar; attack hints sit at y184 above
+names (y198), while Dodge right-aligns above each fourth box.
+
+Shared camera song-end wait (2026-11-03): hold when BeatAheadIndex exceeds
+ChartTotalBeats, after the explicit Fever/result checks. The native section
+clock advances four ticks early (8009A358..8009A39C), so both phase4-only and
+actual-beat guards are late: the director can cache home while phase is still3
+and the actual index equals the total. Hamm cold boot verifies the final pose
+holds through that boundary and phase4, then native result events take over.
+Do not change actor/audio waits. Mapped Frida/Hamm require guarded imports as
+well as regenerated stage builds. See the per-port task handoff and PROGRESS.
+
 This is the checklist distilled from the Frida (2026-10-16..20) and Hamm
 (2026-10-22..24) ports. It lists every piece a port touches, where it lives,
 how to verify it, and the mistakes that have already cost a rebuild. Per-port
@@ -200,14 +227,19 @@ change after a travelling finisher):
 - Natives keep both native paths on native stages. On a BAG1-framed stage every dancer takes the
   soft clamp (2026-11-02, user report that BAG2 dancers stood too close): the start itself was right,
   +-784 as BAG1's 80030990/800309AC, but BAG2's clamp stayed centred on +-520, so outward steps ratcheted
-  the anchor inward (Heat vs Comet: 950 apart by beat 20). The guard compares spawn x with the clamp's
-  origin x. Guard: `test_end_shots.StartPositions` in `tools/test_ported_end_shots.py`.
+  the anchor inward (Heat vs Comet: 950 apart by beat20). The guard now compares the installed camera
+  call at80013E18 with the native call. Spawn and scripted origin can differ on native endings:
+  Kitty's ending moves origin to(0,80,-4550) while spawn stays(-672,0,0), and the former spawn/origin
+  heuristic incorrectly pulled her back toward spawn. The guard still fits its64 bytes: the native
+  stack step moved into the entry jump delay, and the guard branch saves RA before entering either
+  path. Preserve both delay slots. Guards: `tools/test_movement_stage_guard.py`,
+  `test_ported_end_shots.StartPositions` and the shipped-entry test below.
 Guard: `test_ported_stage_guards.test_ported_dancers_use_bag1_soft_clamp` (runs the shipped
 clamp entry). Runtime (Hamm, CPU 90): no position jump at 57 clip changes (max 230 per
 0.23 s sample vs 423 within clips), max 584 from spawn; anchor -795..9 (was -1283..-66).
 
 The clamp guard occupies 8002DA20..8002DA5F (it grew into the retired anchor guard), the retired icon-only map table (the retired
-anchor guard 8002DA08..8002DA33 is zeroed).
+anchor guard 8002DA08..8002DA1F is zeroed).
 The map must continue using the complete native table at 800569FC, and the
 active select helper at 8002DA6C must remain intact. Never regenerate the old
 Frida runtime/map layout over these live Studio edits.
@@ -274,6 +306,13 @@ in `notes/options_popup_20261027/HANDOFF.md`.
 Controller Remapping and campaign backup (2026-10-28): preserve the new C menu
 and its reserved texture slot when adding Tweaks rows. Options and Character
 Select reuse addresses, so relink edges must respect their overlay ownership.
+When remapping's compiled entries move, re-import the existing CPU LEVEL wrapper
+and then WIDESCREEN's menu wrapper under the Studio lock. Preserve their guarded
+allocations and chain; the mandatory port gate checks that CPU LEVEL remains
+reachable. The shared `remap_policy.h` defines the zero-profile L1/R2 Dodge
+default, including Easy mode, while explicit nonzero saved mappings keep their
+meaning. Gameplay hints show one binding per action, preferring R1 Attack and
+R2 Dodge, then another effective mapping if the preferred one is remapped.
 The old autosave shim's delay-slot instruction overlaps the first halfword of
 the campaign backup at 8002EF8A. `native_tables.CampaignRoutePristine` relocates
 the verified 4x17 bytes to 8004F41C; never restore that halfword over the autosave
@@ -408,9 +447,18 @@ check every row of the template package (Kelly's Fever row has four routines, He
   8.4 dB below the native USA-song median in RMS energy, Frida US about3.2 dB
   below and within the native range. Cold-boot Heat/Hamm/Frida all used gain170
   with master127 and identical SPU main/CD volumes; source coding/audio hashes
-  match exactly. Do not infer a volume-routing defect or apply a large uniform
-  boost without checking peaks. No volume correction was applied. Evidence:
-  `notes/song_volume_20261026/HANDOFF.md`.
+  matched exactly in that investigation. Current corrections (2026-11-03):
+  the bounded104-byte volume body routes Frida through her own track29 byte
+  (240), as well as added stages; Heat uses185. Keep Strike's existing251,
+  Gas-O165, Pinky255 and Hamm255. Original byte arithmetic and remapped-stage
+  routing are tested exhaustively. Hamm additionally uses a reviewed Japanese
+  source level asset, +3.39dB decoded RMS with linked-channel limiting. Its
+ 2185 sectors, sample count, coding, headers and padding remain native;
+  only sound groups and EDC change. The normal build uses pinned asset/recipe
+  hashes and needs no encoder. Keep the loudness and timing gates; do not
+  remove the Japanese-source, chart or duration checks. Runtime status and
+  asset provenance: notes/gameplay_fixes_20261103/PROGRESS.md and
+  tools/audio_assets/hamm_level.json.
 
 ## 6. Stages
 
@@ -743,6 +791,14 @@ For a new port:
 
 ### Fever, win and lose on ported stages (shared, 2026-11-02)
 
+Single-player loading-map icons (2026-11-03): keep the native35x21 records and
+the full connector table. `campaign_icons.py` clips only the supplied port
+buttons' outer shadow to their32x18 rounded front face, in build copies of the
+map TIMs. Hamm/Pinky/Gas-O occupy the added prefix; Frida occupies its existing
+cell. CLUT copies, UV origin200, other native pixels and source PNGs stay exact.
+This removes the reported dark bottom-right corner and aligns the visible face
+with the map nodes. Never alter the VS logo or Stage Select photo for this fix.
+
 Every ported stage uses BAG1's Fever Time theme and timing and BAG1's Fever, win and lose cameras (user
 request; BAG2's native shots are framed for BAG2's stages and cut in too close here). Details and evidence:
 `notes/heat1_port/FEVER.md`.
@@ -752,10 +808,15 @@ request; BAG2's native shots are framed for BAG2's stages and cut in too close h
   as edits (`tools/bag1_event_camera.py`).
 - FeverTime_Begin stays retail; a stub on `Xa_Play` (`tools/bag1_fever.py`) picks XA track 22 and chart
   timing 113 / 895 when 80013E18 is not `jal Camera_BuildMatrix`, and every other song restores 98 / 778.
-- **Zero on disc is not free:** check a RAM dump from a running match first. A moved table's old slot is
-  safe because nothing reads it any more (`native_tables`), once you check widescreen does not own it.
+- **Zero on disc is not free:** account for every runtime owner, including relocated save buffers.
+  The old HandlerB table at80052D78 is `g_SaveBackupB`, not a code cave. A Fever stub placed there
+  ran until campaign autosave replaced it with `BUST_A_GROOVE_2`, then the next XA call raised a CPU
+  exception. `tools/bag1_fever.py` now uses the 152-byte `native_tables.RESERVED` FeverStub allocation
+  at8005F6D0, after the other data-area blocks. Do not reuse the save-buffer slot or move the fixed
+  roster/icon allocations. Runtime story evidence: `notes/gameplay_fixes_20261103/PROGRESS.md`.
 - Guards: `tools/test_ported_end_shots.py`, in the mandatory gate. Run Fever at runtime: the gate cannot
-  see a table the game fills at boot.
+  infer unknown runtime owners. Its save-buffer overlap check and execution with a populated save
+  backup fail the retired placement; the exact arithmetic and routing checks remain mandatory.
 
 ### BAG1 version of a BAG2 character (Heat (BAG1), native id 23, 2026-11-02)
 
@@ -970,3 +1031,38 @@ substitute. Keep Frida/Burger Dog custom art. Heat uses tools/assets/heat/select
 The variant uploader uses a distinct empty-art cache key and a fully transparent
 CLUT; preserve this on cursor moves, back steps, both sides and stage select.
 See notes/heat_select_art_20261102/HANDOFF.md and tools/test_select_portraits.py.
+
+Gas-O select art (2026-11-03): supplied art in tools/assets/gaso/select_art.png (324x835, git-ignored path: add -f),
+scaled full width with the 8/5 texel aspect, top-aligned, bottom cropped, mirrored, at row 212 800DD000. Record 21 is
+his native Bi-O copy: replacing a record's image needs key bit 0x20 (portrait_key), because a native cursor move
+caches key [object] in st.shown and the upload is otherwise skipped. Keep package-only defines in select_variants.c:
+select_variants.h is a ce_c input, so editing it forces a Studio sync. Hamm and Pinky remain empty (portrait -1).
+See notes/gaso_art_20261103/HANDOFF.md.
+
+Shared actor geometry correction (2026-11-03): the132/85 stage scale must also
+scale the model reference offsets actor+1534/+1538/+153C, once under the base-scale
+guard. Native8002B40C derived them from model+18/+1C/+20 times bind scale /4096.
+The Y value is camera height, not an independent fixed character constant.
+Hamm camera.c calls its existing mapped scale helper at801DB4F0, avoiding a second
+copy in the bounded camera block. Frida stores the same helper in its angle-code
+reservation. See notes/gameplay_fixes_20261103/PORT_HANDOFF.md.
+
+Shared gameplay follow-up (2026-11-04): Combo/freeze retains retail y166. The
+name-font hints read Attack R1 below the fourth-box timing indicator and red
+Dodge L1 above it; during response beats3/4 and4/4 Attack becomes Parry. Only the
+binding glyph bounces. Prefer L1 for the displayed dodge while keeping both
+L1/R2 effective defaults and explicit saves. Fade unavailable Attack/Parry over
+8 game ticks. Start the solo fade12ticks before the two-beat exclusion boundary
+(8fade+4buffered-display lead), so no final dark glyph remains at that boundary.
+Native beat counters count crossed timestamps: after launch index4, response
+beats3/4 and4/4 are indices7/8, not6/7. The counter test fails the earlier window.
+
+The shared widescreen pillarbox DISPENV must be word-aligned. Original libgpu
+80048840 reads its final flags/pad with lw at env+16. The old CE record527DA caused
+AdEL/BadVAddr527EA on CONTINUE; .balign4 places it at527DC, still32/36reserved bytes.
+The actual original load reproduces the old fault in test_widescreen. Ordinary
+1P Kitty loss/CONTINUE now counts down to title states6/7 with the card unchanged.
+Only Hamm's camera linker imports external Bag1Stage_ApplyActorScale at801DB4F0;
+other stages keep their local helpers. Do not add an unconditional absolute
+symbol that hides those local function addresses in generated reports.
+See notes/gameplay_fixes_20261103/PORT_HANDOFF.md for exact evidence and limits.

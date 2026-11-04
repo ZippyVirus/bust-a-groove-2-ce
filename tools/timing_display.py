@@ -32,12 +32,19 @@ SLOTS = [
     ('Hud_AddResetDrawMode', 0x80098610, 0x98),
     ('PolyGT4_DrawGradientRect', 0x80095520, 0x1E4),
     ('PolyGT4_DrawGradientRectMirrored', 0x80095704, 0x1F0),
+    ('Hud_DrawAttackStockP1', 0x80095004, 0x1EC),
+    ('Hud_DrawAttackStockP2', 0x800951F0, 0x1E4),
+    ('Hud_DrawScorePanelP1', 0x80093FA4, 0x158),
+    ('Hud_DrawScorePanelP2', 0x800940FC, 0x150),
+    ('Hud_UpdateScorePanelColors', 0x8009424C, 0x48C),
+    ('Hud_AnimateAttackStock', 0x800953D4, 0x14C),
 ]
 BINDINGS = dict(TimingGauge_TimeToX=0x80097D08, Command_SelectNext=0x80099280,
     TimingGauge_ScaleToPixels=0x80097C98, Tile_AddRect=0x8002E96C,
     PolyFT4_DrawScaledCentered_Exe=0x8002D68C, ButtonGlowColor=0x8009EC44,
     ButtonPopup_X=0x8009EC64, PadJudge_ReadBar=0x80011C3C, Cpu_AdvanceCommandInput=0x80099DC0,
-    ScoreColor_Left=0x8009EC00, ScoreColor_Right=0x8009EC14)
+    ScoreColor_Left=0x8009EC00, ScoreColor_Right=0x8009EC14,
+    Font_DrawText=0x8001F970, Font_TextWidth=0x8001FD40)
 # Explicit runtime-global bindings, kept separate in compiler relocation pairs.
 BINDINGS.update({m[1]:int(m[2],16) for m in re.finditer(
     r'extern [^;]*?\b(\w+)(?:\[[^\]]*\])*;\s*/\* @0x([0-9A-Fa-f]{8}) \*/', SOURCE.read_text())})
@@ -54,7 +61,7 @@ def digest(data):
 
 
 def inputs():
-    paths = [SOURCE, Path(__file__), *[ROOT/'decomp/game_flow/readable'/s for s in
+    paths = [SOURCE, Path(__file__), ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
     return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
 
@@ -63,9 +70,12 @@ def pack(items, capacities):
     """Place whole compiler sections. Never split instructions or spill a slot."""
     items = sorted(items, key=lambda p: -p[1])
     bins = [[] for _ in capacities]
+    failed=set()
     def visit(i):
         if i == len(items):
             return True
+        key=(i,tuple(sorted(capacities)))
+        if key in failed:return False
         name, size = items[i]; seen = set()
         for k in sorted(range(len(capacities)), key=lambda k: capacities[k]):
             if capacities[k] < size or capacities[k] in seen:
@@ -74,8 +84,9 @@ def pack(items, capacities):
             if visit(i+1):
                 return True
             bins[k].pop(); capacities[k] += size
+        failed.add(key)
         return False
-    if not visit(0):
+    if sum(n for _,n in items)>sum(capacities) or not visit(0):
         raise ValueError(f'Timing HUD needs {sum(n for _,n in items)} bytes; cannot fit reviewed slots')
     return bins
 
@@ -159,12 +170,13 @@ def record_annotations(receipt):
     symbols=receipt['symbols']; functions=[]; labels=[]
     for n,a in symbols.items():
         if (n.startswith(('Hud_','PolyGT4_')) or n.startswith('CE_Timing') and n not in ('CE_TimingState','CE_TimingMode')
-            or n in ('rect','gradient','marker','partial','tick','feedback_enabled','TimingGauge_Draw','command_frame','score_panel')):
+            or n in ('rect','gradient','marker','partial','tick','feedback_enabled','TimingGauge_Draw','command_frame','score_panel',
+                     'hint_save','action_label','action_hints','hud_shake','hud_panel','hud_sprite','attack_stock')):
             name='CE_C_'+n if n.startswith(('Hud_','PolyGT4_')) or n=='TimingGauge_Draw' else n if n.startswith('CE_') else 'CE_Timing_'+n.capitalize()
             functions.append(dict(entry=f'{a:08X}',name=name,confidence='Confirmed',
                 comment='Compiled implementation in timing_display.c; native clock and judgement are authoritative.',
                 evidence='Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests.'))
-    for n in ('CE_TimingState','CE_TimingMode','CE_PracticeTimingMode','flash_colors','rainbow_hues','button_masks','command_icons','score_thresholds','guidance_scale'):
+    for n in ('CE_TimingState','CE_ActionHints','CE_TimingMode','CE_PracticeTimingMode','flash_colors','rainbow_hues','button_masks','command_icons','hint_words','score_thresholds','guidance_scale'):
         labels.append(dict(at=f'{symbols[n]:08X}',name=n,confidence='Confirmed',
             comment='Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL.'))
     annotation=dict(schema=1,about='Computed compiler symbols for the guarded timing HUD import.',

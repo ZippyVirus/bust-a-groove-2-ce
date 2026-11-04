@@ -57,6 +57,21 @@ class PortedPresentation(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<I',exe,0x80039740-0x80010000)[0],
                          0x0c000000|(shared.WRAPPER>>2)&0x3ffffff)
 
+    def test_generated_camera_scale_symbols_name_the_local_helpers(self):
+        # Only Hamm imports the external mapped helper. An unconditional linker
+        # assignment produced a second absolute symbol that hid local symbols
+        # in the other stages' reports, though their calls still bound locally.
+        import pinky_stage,gaso_stage,heat1_stage,strike1_stage,native_tables as N
+        for module,row in ((pinky_stage,N.PINKY_ROWS['stage']),(gaso_stage,N.GASO_ROWS['stage']),
+                           (heat1_stage,N.HEAT1_ROWS['stage']),(strike1_stage,N.STRIKE1_ROWS['stage'])):
+            package,_,full=module.build();report=full['camera_c']
+            base=int(report['base'],16);helper=int(report['Bag1Stage_ApplyActorScale'],16)
+            self.assertTrue(base<=helper<base+report['bytes'],module.__name__)
+            actual=children(self.game[row])[0][12:];expected=children(package)[0][12:]
+            at=base-0x801DB1B8;n=report['bytes']
+            self.assertEqual(actual[at:at+n],expected[at:at+n],
+                             'symbol metadata correction must not change emitted camera bytes')
+
     def test_hamm_map_icon_extends_the_complete_native_map_without_palette_loss(self):
         import campaign_icons
         from c_assets import compile_source
@@ -74,8 +89,10 @@ class PortedPresentation(unittest.TestCase):
             icons=[]
             for who in ('pinky','gaso'):
                 a=compile_source(menus.ROOT/f'decomp/{who}/assets/campaign_icon.c')
-                px,_,pw,ph=a[f'campaign_{who}_rect'];icons.append((px,pw,ph,a[f'campaign_{who}_pixels']))
+                px,_,pw,ph=a[f'campaign_{who}_rect'];icons.append((px,pw,ph,campaign_icons.without_outer_shadow(a[f'campaign_{who}_pixels'],pw,ph)))
             prefix=tim[128:128+3072]
+            hamm_prefix=bytearray(assets['campaign_hamm_prefix'])
+            campaign_icons.clip_sheet_icon(hamm_prefix,0,0)
             for y in range(24):
                 for x in range(256):
                     o=y*128+x//2;shift=(x&1)*4;got=(prefix[o]>>shift)&15
@@ -84,7 +101,7 @@ class PortedPresentation(unittest.TestCase):
                         px,pw,pix=icon
                         self.assertEqual(got,pix[y*pw+x-px])
                     else:
-                        self.assertEqual(got,(assets['campaign_hamm_prefix'][o]>>shift)&15)
+                        self.assertEqual(got,(hamm_prefix[o]>>shift)&15)
             # Uploading the expanded image must preserve all three CLUT rows.
             for palette_row in range(3):
                 start=128+(21+palette_row)*128
@@ -97,6 +114,20 @@ class PortedPresentation(unittest.TestCase):
                 if 216<=x<251 and 21<=y<42:continue
                 o=y*128+x//2;shift=(x&1)*4
                 self.assertEqual((actual[o]>>shift)&15,(native[128+o]>>shift)&15)
+
+    def test_added_map_icons_have_no_outer_shadow_and_keep_glyph_interiors(self):
+        import campaign_icons as C
+        from c_assets import compile_source
+        # Native-sized records remain35x21. Only the outer button shadow is removed.
+        for who in ('pinky','gaso'):
+            a=compile_source(menus.ROOT/f'decomp/{who}/assets/campaign_icon.c')
+            original=a[f'campaign_{who}_pixels'];clean=C.without_outer_shadow(original)
+            for y in range(21):
+                for x in range(35):
+                    if x>=32 or y>=18:self.assertEqual(clean[y*35+x],0,(who,x,y))
+                    if 4<=x<28 and 4<=y<14:self.assertEqual(clean[y*35+x],original[y*35+x])
+            self.assertEqual(clean[17*35+31],0,'bottom-right outside rounded face')
+            self.assertNotEqual(clean,original,'fixture must include the reported shadow')
 
     def test_stage_ring_places_ports_before_random(self):
         select=self.game[5][12:];base=0x8008F6C0

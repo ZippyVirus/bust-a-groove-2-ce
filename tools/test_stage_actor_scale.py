@@ -102,6 +102,18 @@ class StageActorScaleTests(unittest.TestCase):
             self.assertEqual(get(0x14ec),((native//2)*132+42)//85)
             before=m.copy();execute(self.code,m);self.assertEqual(m,before)
 
+    def test_bind_model_offsets_track_the_enlarged_mesh_once(self):
+        # Kitty's native height646 was left unchanged while her mesh grew.
+        # Exercise candidate instructions, including signed offset truncation.
+        for ident in range(18):
+            m,_,get,put,actor=self.fixture(ident,0)
+            offsets=(-23,646,71)
+            for i,v in enumerate(offsets):put(actor+0x1534+4*i,v)
+            execute(self.code,m)
+            self.assertEqual([get(0x1534+4*i) for i in range(3)],
+                             [int(v*132/85)&0xffffffff for v in offsets])
+            first=m.copy();execute(self.code,m);self.assertEqual(m,first)
+
     def test_empty_actor_slots_are_safe(self):
         m={};execute(self.code,m)
         self.assertFalse(any(a<0x801eff00 for a in m))
