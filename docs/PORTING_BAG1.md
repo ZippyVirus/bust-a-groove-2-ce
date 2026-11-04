@@ -970,3 +970,10 @@ substitute. Keep Frida/Burger Dog custom art. Heat uses tools/assets/heat/select
 The variant uploader uses a distinct empty-art cache key and a fully transparent
 CLUT; preserve this on cursor moves, back steps, both sides and stage select.
 See notes/heat_select_art_20261102/HANDOFF.md and tools/test_select_portraits.py.
+
+Gas-O select art (2026-11-03): supplied art in tools/assets/gaso/select_art.png (324x835, git-ignored path: add -f),
+scaled full width with the 8/5 texel aspect, top-aligned, bottom cropped, mirrored, at row 212 800DD000. Record 21 is
+his native Bi-O copy: replacing a record's image needs key bit 0x20 (portrait_key), because a native cursor move
+caches key [object] in st.shown and the upload is otherwise skipped. Keep package-only defines in select_variants.c:
+select_variants.h is a ce_c input, so editing it forces a Studio sync. Hamm and Pinky remain empty (portrait -1).
+See notes/gaso_art_20261103/HANDOFF.md.

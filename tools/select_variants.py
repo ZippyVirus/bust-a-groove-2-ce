@@ -44,6 +44,8 @@ PACKAGE_OFFSET = PACKAGE_ADDR - ROW_BASE
 HEAT_PORTRAIT = 0x800D0000        # supplied 152x227 art in the fixed 152x240 TIM slot
 HEAT1_PREVIEW = 0x800CD000         # select_variants.h: Heat (BAG1) stage preview TIM after the package
 STRIKE1_PREVIEW = 0x800DA000       # Strike (BAG1) stage preview TIM after the Heat portrait (2026-11-02)
+GASO_PORTRAIT = 0x800DD000         # supplied Gas-O art, top-aligned in the fixed 152x240 TIM slot (2026-11-03)
+GASO_CROP_LEFT, GASO_CROP_BOTTOM = 66, 540   # source pixels: the portrait window ends at the upper leg
 # Named stage previews stored in this row: registry name -> (address, registered port, builder module)
 NAMED_PREVIEWS = {'HEAT1_PREVIEW': (HEAT1_PREVIEW, 'Heat (BAG1)', 'build_heat1'),
                   'STRIKE1_PREVIEW': (STRIKE1_PREVIEW, 'Strike (BAG1)', 'build_strike1')}
@@ -315,6 +317,7 @@ def attach(row):
     row = row + bytes(PACKAGE_OFFSET - len(row)) + blob
     parts = [(address, named_preview(name)) for name, (address, _, _) in NAMED_PREVIEWS.items()]
     parts.append((HEAT_PORTRAIT, heat_portrait()))
+    parts.append((GASO_PORTRAIT, gaso_portrait()))
     for address, data in sorted(parts):
         if not data:
             continue
@@ -336,6 +339,31 @@ def heat_portrait():
     canvas = Image.new('RGBA', (152, 240))
     canvas.paste(source, (0, 240 - source.height))
     tim = rgba_tim(canvas, 1, (512, 0), (512, 240))
+    assert len(tim) == 0x90A0
+    return tim
+
+
+def gaso_portrait_image():
+    """The supplied square-pixel art at select-screen proportions: top-aligned, cropped at the upper leg, mirrored.
+
+    The select screen is 512x240 at 4:3, so a texel is 5/8 as wide as tall (frida_assets.select_art).
+    Source rows 0-539 fill the slot height (user request 2026-11-03), which leaves room for only 213.75 source
+    columns: the window keeps the whole gas mask, so the backpack's far side and the outer glove run off the slot."""
+    from PIL import Image
+    source = Image.open(ROOT / 'tools/assets/gaso/select_art.png').convert('RGBA')
+    if source.size != (324, 835):
+        raise ValueError('Expected the supplied 324x835 Gas-O image')
+    width = 152 * (GASO_CROP_BOTTOM / 240) * 5 / 8
+    box = (GASO_CROP_LEFT, 0, GASO_CROP_LEFT + width, GASO_CROP_BOTTOM)
+    # Premultiplied so transparent pixels do not bleed into the ink lines.
+    scaled = source.convert('RGBa').resize((152, 240), Image.LANCZOS, box=box).convert('RGBA')
+    # Mirrored by user request (2026-11-03): the asset faces right, the portrait faces left.
+    return scaled.transpose(Image.FLIP_LEFT_RIGHT)
+
+
+def gaso_portrait():
+    from hamm_assets import rgba_tim
+    tim = rgba_tim(gaso_portrait_image(), 1, (512, 0), (512, 240))
     assert len(tim) == 0x90A0
     return tim
 
