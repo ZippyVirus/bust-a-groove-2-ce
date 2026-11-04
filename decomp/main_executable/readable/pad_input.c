@@ -55,6 +55,10 @@ int PadJudge_CountCommandSteps(u8 *history,int last,const u16 *command,int frame
  * In Mix, FINAL_MASK is 0x00FA and cannot react to a directional bit alone.
  * Actor +5 chooses the side-specific table, +4 the character, independently
  * of the controller index used for the history and mode.
+ * Display audit 2026-11-04: the final-mask timestamp write below is independent
+ * of steps_entered. In Mix a face-button entry can therefore update input_time
+ * before the entry sequence is complete. New CE feedback gating belongs in
+ * CE_TimingRead; it must not change this original command matcher/judgment.
  */
 void PadJudge_ReadBar(int side,int command,int final_opens)
 {

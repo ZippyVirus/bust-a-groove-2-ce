@@ -416,14 +416,22 @@ static __attribute__((noinline)) void tick(Feedback *f)
 extern void PadJudge_ReadBar(int side,int command,int judge_time);
 void CE_TimingRead(int side,int command,int judge_time)
 {
-    Feedback *f=&CE_TimingState[side]; int i,n,head,t;
+    Feedback *f=&CE_TimingState[side]; int i,n,head,t,mask;
+    SideAnim *j=&g_SideAnim[side];
+    int entered=j->steps_entered+1;
     PadJudge_ReadBar(side,command,judge_time);
     if(!feedback_enabled()) return;
     tick(f); f->human=1;
+    /* New CE display gate: native matcher progress is authoritative. A batch
+     * that completes both entry and final can report its final press; completing
+     * just the last entry cannot. Shoulder feedback remains independent. */
+    if(entered<j->steps_entered)entered=j->steps_entered;
+    mask=CE_TimingFinalMasks[g_PlayerCommandMode[side]];
+    if(g_PlayerCommandMode[side]==2 && entered<g_MatchSide[side].command_len)mask&=~0xF0;
     n=g_FrameStep; if(n>148) n=148;
     head=CE_PadHead;
     for(i=0;i<n;i++) {
-        if((*(u16*)(CE_PadHistory+2+side*0x4A0+head*8))&CE_TimingFinalMasks[g_PlayerCommandMode[side]]) {
+        if((*(u16*)(CE_PadHistory+2+side*0x4A0+head*8))&mask) {
             t=g_XaClock-i-g_BarStartFrame;
             if(t<0 && g_BarBeat>=4) t=g_XaClock-i-g_BeatTimes[g_BarBeat-4];
             f->input_time=t; f->input.x=TimingGauge_TimeToX(t);

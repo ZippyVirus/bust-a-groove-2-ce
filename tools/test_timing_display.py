@@ -13,6 +13,9 @@ from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN, UC_
 from unicorn.mips_const import UC_MIPS_REG_A0, UC_MIPS_REG_SP, UC_MIPS_REG_RA, UC_MIPS_REG_V0
 import timing_display as T
 
+# Concurrent worktrees must not overwrite another client's compiler artifacts.
+T.WORK = T.ROOT/'BAG2_build/tests/timing-mips'/hashlib.sha256(str(T.ROOT).encode()).hexdigest()[:12]
+
 
 class Machine:
     def __init__(self, patched=False):
@@ -52,6 +55,41 @@ class Machine:
 
 
 class TimingTests(unittest.TestCase):
+    def test_mix_face_feedback_waits_for_entry_completion(self):
+        for side in (0,1):
+            for before,after,mask,visible in (
+                (0,1,0x20,False),(1,2,0x40,False), # includes the last entry
+                (2,2,0x20,True),(2,3,0x40,True),   # early/final after entry
+                (0,3,0x40,True),                  # batched entry and final
+                (-1,-1,0x20,False),(0,0,0x8,True) # failed entry; independent R1
+            ):
+                m=Machine(True);s=self.symbols['CE_TimingState']+side*20
+                m.put(0x8005FBBC+side,2,'B');m.put(0x8005FC20+side*50,3,'B')
+                m.put(0x8004EDAC+4,0xFA,'H') # effective remap includes R1/L2
+                m.put(0x8005E2F8+side*36,before,'b')
+                # Native ReadBar remains authoritative; isolate the display's
+                # before/after progress contract without changing its judgment.
+                stub=(0x24020000|(after&0xffff),0x3c088006,
+                      0xa1020000|((0xe2f8+side*36)&0xffff),0x03e00008,0)
+                m.write(T.BINDINGS['PadJudge_ReadBar'],struct.pack('<5I',*stub))
+                m.put(0x8008A354,100);m.put(0x8005FC0E,40,'h');m.put(0x8006EE8C,3)
+                m.put(0x800606F8,0);m.put(0x8005FDBA+side*0x4A0,mask,'H')
+                m.put(s+8,100)
+                m.call(self.symbols['CE_TimingRead'],side,1,95)
+                self.assertEqual(m.get(s+3,'B'),int(visible),(side,before,after,mask))
+                self.assertEqual(m.get(0x8005E2F8+side*36,'b'),after)
+
+    def test_battle_names_use_yellow_in_all_command_modes(self):
+        for side in (0,1):
+            for mode in (0,1,2):
+                m=Machine(True)
+                m.put(0x80060E30+side*8,0x801c0000)
+                m.put(0x800548CC+side*19*4,0x801c0100)
+                m.put(0x801c0100+22,0x19,'H')
+                m.put(0x8005FBBC+side,mode,'B')
+                m.call(0x80093D88,side)
+                self.assertEqual(m.get(0x801e0016,'H'),m.get(0x80056010,'H')+5*0x40)
+
     @classmethod
     def setUpClass(cls):
         cls.blobs,cls.symbols=T.compile_code()

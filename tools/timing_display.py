@@ -102,10 +102,18 @@ def compile_code():
     listing = subprocess.check_output([str(tc['objdump']), '-h', str(obj)], text=True)
     sections = [(m[1], (int(m[2],16)+3)&~3) for m in
         re.finditer(r'\d+ (\.(?:text|rodata|data|bss)\.\S+)\s+([0-9a-f]+)', listing)]
-    placements = pack(sections, [size-8 for _,_,size in SLOTS])
+    # Eight-byte public tail-call wrappers fit directly at their native entry,
+    # without a second jump/nop veneer. All reviewed ranges remain unchanged.
+    sizes = dict(sections)
+    direct = {name for name,_,_ in SLOTS if sizes['.text.'+name] == 8}
+    roots = {'.text.'+name for name in direct}
+    placements = pack([(n,z) for n,z in sections if n not in roots],
+        [size-8 for name,_,size in SLOTS])
+    placements = [(['.text.'+name] if name in direct else [])+items
+                  for (name,_,_),items in zip(SLOTS,placements)]
     ld.write_text('OUTPUT_ARCH(mips)\n'+''.join(f'PROVIDE({n} = 0x{a:X});\n' for n,a in BINDINGS.items())+
         'SECTIONS {\n'+''.join(
-        f'.slot{i} 0x{a:X} : {{ LONG(0x08000000 | (({n} >> 2) & 0x03FFFFFF)); LONG(0); '+
+        f'.slot{i} 0x{a:X} : {{ '+('' if n in direct else f'LONG(0x08000000 | (({n} >> 2) & 0x03FFFFFF)); LONG(0); ')+
         ' '.join(f'*({section}) . = ALIGN(4);' for section in placements[i])+ ' }\n'+
         f'ASSERT(SIZEOF(.slot{i}) <= 0x{size:X}, "Timing slot overflow")\n'
         for i,(n,a,size) in enumerate(SLOTS))+
@@ -115,6 +123,8 @@ def compile_code():
     symtext = subprocess.check_output([str(tc['objdump']), '-t', str(elf)], text=True)
     symbols = {f[-1]:int(f[0],16) for line in symtext.splitlines()
         if len(f:=line.split())>=6 and len(f[0])==8 and re.fullmatch('[0-9a-fA-F]{8}',f[0])}
+    for name,address,_ in SLOTS:
+        if name in direct and symbols[name]!=address: raise ValueError('Public HUD entry moved: '+name)
     blobs = {}
     for i,(_,address,size) in enumerate(SLOTS):
         out=WORK/f'slot{i}.bin'
@@ -123,9 +133,11 @@ def compile_code():
         b=out.read_bytes()
         if len(b)>size: raise ValueError('Compiler output escaped slot')
         blobs[address]=b+bytes(size-len(b))
+    blobs[0x8009EBFC]=bytes((5,5,5)) # New CE policy: yellow battle names in all three modes.
     (WORK/'timing.dis.txt').write_text(subprocess.check_output([str(tc['objdump']),'-dr',str(elf)],text=True))
     (WORK/'symbols.json').write_text(json.dumps(symbols,indent=2)+'\n')
-    print('Timing code/data:',sum(n for _,n in sections),'bytes, capacity',sum(n-8 for _,_,n in SLOTS))
+    print('Timing code/data plus entry veneers:',sum(n for _,n in sections)+8*(len(SLOTS)-len(direct)),
+          'bytes, capacity',sum(n for _,_,n in SLOTS))
     return blobs, symbols
 
 
@@ -143,7 +155,7 @@ def make():
         current=p.get(name,address,len(desired))
         if current not in (expected,desired):
             raise ValueError(f'Independent Studio edit at {address:08X}; reconcile before import')
-        p.put(name,address,desired,'Timing HUD C and native result/input hooks',True)
+        p.put(name,address,desired,'Timing HUD C and native result/input hooks',address!=0x8009EBFC)
     receipt=dict(schema=1,inputs=started,symbols=symbols,
         regions={f'{a:08X}':b.hex() for a,b in blobs.items()},
         compiler_sha256=digest(toolchain()['gcc'].read_bytes()),
