@@ -81,7 +81,7 @@ except dead stack, the scratchpad (minus Bpe_Decompress's s0/s1 save words) and 
 (uploads with data digests, CD commands, reverb, OT clears, return values) must match after every frame.
 Final results (`tools/fastdiff_results.json`): p1_full 705 frames, p1_select_cross 52, p1_cancel 30,
 init_1p 97 (cold Init through commit), vs_full 297 (stage select, cancel, re-decide, VS commit),
-pool_edit 106, debug_pick 201, p1_challenger 153 — all identical. Traces show movement (taps, diagonals,
+pool_edit 106, debug_pick 201, p1_challenger 153 - all identical. Traces show movement (taps, diagonals,
 held repeat), all three command modes, Triangle back-steps, Circle costume, mirror costume flip, commit,
 exit fade to state 33 and the challenger hand-off.
 
@@ -89,7 +89,7 @@ Build: `ce_build.py build --experiment community --out BAG2_build/tests/select-1
 (Options 3, widescreen 12, port compatibility 326; Frida, Hamm, Gas-O, Heat (BAG1), Strike (BAG1)).
 BIN `79c79f76db2bdef05dc63cf56554c2045f7bb545a6e6db920ac61dc80a3b33a9`, Studio export
 `428a5fa06d1affb8d6d07560107a02692c954fa72d2d7dfabfc91a3f5e8c4aa1` (only Main Executable pool pointer,
-Character Select, Select Extension and CE Select Assets changed), select ELF `24d68bc6…1a05`.
+Character Select, Select Extension and CE Select Assets changed), select ELF `24d68bc6...1a05`.
 Unit tests: test_ce_c_functions + test_ce_c, 31 OK.
 
 Runtime, cold boots of that image on 2351 (`runtime/runtime_tests.py`, results_*.json, shots/):
@@ -98,17 +98,17 @@ CharacterCursor_Input, Sprite_DrawWaveStrips, CommandMode_Input and the CE C ide
 command mode 1 into the campaign match (Heat vs Kelly); Pinky -> id 21, Gas-O -> 22, Hamm -> Heat costume 4,
 Frida -> Heat costume 2, Heat (BAG1) variant 03 -> id 23, each into campaign loading; challenger to VS with
 both identities; Triangle back to the title; VS through stage select to loading; Debug Stage Select commit;
-Character Pool editor back to Options. Persistent card unchanged (`e7afcd28…761c`).
+Character Pool editor back to Options. Persistent card unchanged (`e7afcd28...761c`).
 
 ## Not done / limits
 
 - **Canonical candidate not replaced.** Rebuilding `BAG2_build/candidate` requires stopping emulation on
   the shared client 2346 (PID 7476, paused on the previous candidate); that action was not permitted in
-  this session. Candidate remains `6d3f276b…cc31a`. To finish: shut 2346 down, run
+  this session. Candidate remains `6d3f276b...cc31a`. To finish: shut 2346 down, run
   `python tools/ce_build.py build --experiment community` from this worktree, cold-boot candidate.
 - Differential runs cover the scripted paths; Dance View selection (game type 4), Practice and the ending
   viewer paths were not exercised in this task's runtime tests.
-- The canonical Studio now holds this task's bytes (export 428a5fa0…); the primary checkout's
+- The canonical Studio now holds this task's bytes (export 428a5fa0...); the primary checkout's
   `patches/ghidra/edits.json` is older until this branch is integrated.
 - No push, no publication.
 
