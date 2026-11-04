@@ -75,7 +75,7 @@ extern AttackStockAnim g_AttackStockAnim[2]; /* @0x8009EE40 */
 extern u32 TimingGauge_TimeToX(int t);
 extern void Command_SelectNext(void);
 extern void TimingGauge_ScaleToPixels(int centre);
-extern void PolyFT4_DrawScaledCentered_Exe(u8,u8,u8,s16,s16,u8,u8,u16,s16,s16,u16,s16,int,void*);
+extern void PolyFT4_DrawScaledCentered_Exe(u8,u8,u8,s16,s16,u8,u8,u16,s16,s16,u16,int,int,void*);
 extern Rgb4 ButtonGlowColor[8];
 extern s16 ButtonPopup_X[2];
 
@@ -120,9 +120,9 @@ static __attribute__((noinline)) u8 *hint_save(void)
 }
 /* Shared native SPRT packet construction. Callers supply packed GPU words;
  * texture page and OT semantics are identical to the original score/stock. */
-static __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rgb)
+static __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rgb,int slot)
 {
-    u32 *p=g_PrimNext,*ot=(u32*)g_OrderingTableTop;g_PrimNext=p+7;
+    u32 *p=g_PrimNext,*ot=(u32*)g_OrderingTableTop+slot;g_PrimNext=p+7;
     p[0]=0x01000000|((u32)(p+2)&0xffffff);p[1]=0xE1000600|g_HudSprites[0].tpage;
     p[2]=0x04000000|(*ot&0xffffff);p[3]=0x64000000|rgb;p[4]=xy;p[5]=uvclut;p[6]=wh;
     *ot=(*ot&0xff000000u)|((u32)p&0xffffff);
@@ -135,12 +135,12 @@ static const u8 hint_words[9][3]={{0,224,23},{28,224,29},{60,224,24},{90,224,30}
     {0,232,80},{84,232,71},{124,224,89},{156,232,75},{0,240,76}};
 enum { FILL_FLASH=0xF8, BEAT_FX_TICKS=8, FILL_STEP=56 };
 static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
-static __attribute__((noinline)) void action_label(int side,int word,int alpha,int bounce)
+static __attribute__((noinline)) void action_label(int side,int word,u8 alpha,int bounce)
 {
     u8 *save=hint_save(); unsigned at=side && save[0x91]>=2?0x92:0x3F;
     unsigned profile=ce_remap_profile(save[at]|((unsigned)save[at+1]<<8)),mode=g_PlayerCommandMode[side];
-    unsigned priorities=word==7?0x9C:0xC6; /* low two bits first: L1/R2/L2/R1 or R1/L2/L1/R2 */
-    int i,row=-1,button,x=227+side*255,age,dy=0,action=word==7?3:2,y=word==7?102:139; u32 rgb;
+    int dodge=word==7; unsigned priorities=dodge?0x9C:0xC6; /* low two bits first: L1/R2/L2/R1 or R1/L2/L1/R2 */
+    int i,row=-1,button,x=227+side*255,age,scale=4096,action=2+dodge,y=139-dodge*37; u8 tint;
     for(i=0;i<4;i++,priorities>>=2) {
         unsigned r=priorities&3,id=(profile>>(r*4))&15;
         if(!id && r==2 && mode<2)id=2;
@@ -150,12 +150,16 @@ static __attribute__((noinline)) void action_label(int side,int word,int alpha,i
     button=row<0?action+2:row;
     x-=hint_words[button][2]+5+hint_words[word][2];
     age=g_XaClock-g_BeatTimes[g_BarBeat+3];
-    if(bounce && (unsigned)age<BEAT_FX_TICKS)dy=(4096-guidance_scale[age])>>8;
-    rgb=action==3?alpha:alpha*0x010101u;
+    if(bounce && (unsigned)age<BEAT_FX_TICKS)scale=guidance_scale[age];
+    tint=dodge?0:alpha;
     for(i=0;i<2;i++) {
         const u8 *d=hint_words[i?button:word];
-        hud_sprite(XY(x,y+(i?dy:0)),UVC(g_HudSprites[0].u+d[0],g_HudSprites[0].v+d[1],
-            g_HudSprites[1].clut+(action==3?4:12)*0x40),XY(d[2],7),rgb);x+=d[2]+5;
+        /* The native fourth-box renderer expands around a fixed center. Keep
+         * the word at unit scale; apply its exact pulse only to the binding. */
+        PolyFT4_DrawScaledCentered_Exe(alpha,tint,tint,x+d[2]/2,y+3,
+            g_HudSprites[0].u+d[0],g_HudSprites[0].v+d[1],
+            g_HudSprites[1].clut+(12-dodge*8)*0x40,d[2],7,
+            g_HudSprites[0].tpage,i?scale:4096,0,OT_TOP_SLOT(0));x+=d[2]+5;
     }
 }
 static __attribute__((noinline)) void action_hints(int side)
@@ -465,7 +469,7 @@ static __attribute__((always_inline)) inline void CE_TimingRow(s16 x,s16 y,int s
 
 void Hud_DrawCommandRow(int x,int y,s16 *buttons,int side)
 {
-    int count=0,i,k,px=x+0xad,shade; const u8 *d; u32 *mode; SPRT *s;
+    int count=0,i,k,px=x+0xad,shade; const u8 *d;
     while(buttons[count]) count++;
     for(i=0;i<count;i++) {
         for(k=0;k<8;k++) if((u16)buttons[i]==button_masks[k]) break;
@@ -473,14 +477,9 @@ void Hud_DrawCommandRow(int x,int y,s16 *buttons,int side)
         d=command_icons[k];
         shade=g_SideAnim[side].steps_entered<0?0:
             count-i<=g_SideAnim[side].steps_entered && i>0?0x40:0x80;
-        mode=(u32*)g_PrimNext; s=(SPRT*)(mode+2); g_PrimNext=mode+7;
-        s->tag=0x04000000; s->code=0x64; s->r0=s->g0=s->b0=shade;
-        s->x0=px; s->y0=y+2; s->w=21; s->h=13;
-        s->u0=d[0]+((k==2||k==3)?0:g_HudSprites[0].u);
-        s->v0=d[1]+((k==2||k==3)?0:g_HudSprites[0].v);
-        s->clut=g_HudSprites[d[2]].clut+d[3]*0x40;
-        mode[0]=0x01000000; mode[1]=0xE1000600|g_HudSprites[0].tpage;
-        OT_LINK(OT_TOP_SLOT(3),s); OT_LINK(OT_TOP_SLOT(3),mode);
+        hud_sprite(XY(px,y+2),UVC(d[0]+((k==2||k==3)?0:g_HudSprites[0].u),
+            d[1]+((k==2||k==3)?0:g_HudSprites[0].v),g_HudSprites[d[2]].clut+d[3]*0x40),
+            XY(21,13),shade*0x010101u,3);
         px-=i==0?30:28;
     }
     /* Native Command_SelectNext (80099280) offers command zero while a dancer
@@ -529,7 +528,7 @@ void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
     c->last_target=target; v=c->shown;
     do {
         hud_sprite(XY(x+dx,y+dy),UVC(g_HudSprites[0].u+((v%10+9)%10)*16,
-            g_HudSprites[0].v-0x70,g_HudSprites[4].clut),XY(16,5),0x808080);
+            g_HudSprites[0].v-0x70,g_HudSprites[4].clut),XY(16,5),0x808080,0);
         x-=15; v/=10;
     } while(v>0);
 }
@@ -585,7 +584,7 @@ static __attribute__((noinline)) void attack_stock(int side)
     hud_shake(side,&dx,&dy);Hud_AnimateAttackStock(g_MatchSide[side].attack_stock,a);
     u=g_HudSprites[0].u+a->u;v=g_HudSprites[0].v-84;
     if(!side) {
-        hud_sprite(XY(24-dx,205-dy),UVC(u+2,v,g_HudSprites[6].clut+a->palette*0x40),XY(23,14),0x808080);
+        hud_sprite(XY(24-dx,205-dy),UVC(u+2,v,g_HudSprites[6].clut+a->palette*0x40),XY(23,14),0x808080,0);
         return;
     }
     p=g_PrimNext;g_PrimNext=p+10;

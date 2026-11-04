@@ -1,0 +1,16 @@
+Exported changes in 23 components to patches/ghidra/edits.json.
+
+
+Timing code/data: 10272 bytes, capacity 10372
+Import Game Flow 18
+Exported changes in 23 components to patches/ghidra/edits.json.
+
+
+MIPS integration allowlist: IconGroup_SetPosition, IconGrid_ClearCursorBits, Cursor_MarkIcon, Motion_AccelToward, Motion_EaseToward, Motion_DecayVelocity, CE_DebugSelect_Update, CE_DebugGameFlowInit, CE_EndingViewerDispatch, GameFlow_FinishMatch, CE_DebugScene_LoadStep, Xa_ApplyTrackVolume, Portrait_Upload, CharacterCursor_Init, IconGrid_Initialize, CharacterSelect_LoadUnlocks, SelectMusic_Start, Profile_FormatText, FormatDecimal, IconGrid_DrawCursor, NameLabel_Draw, Profile_Draw, Heading_Draw, CommandModeLabel_Draw, PolyFT4_DrawRect, Tile_Draw, LineG2_Draw, Options_PopupAnimateOpen, Options_TransitionUpdate, Options_TransitionStart, Options_TransitionAtPeak, Selection_ApplyMirrorCostume, SelectState_ExitFade, StagePreview_Upload, FridaCamera_Update, FridaCamera_Angle. Other function bodies are compiled for diagnostics only, not linked into the disc.
+
+Compiled 10 C tables and 36 MIPS functions; 0 guarded regions. Plan: C:\Bust a Groove 2 CE\.git\bag2ce-integration\gameplay-fixes-20261103\BAG2_build\generated\c_source\plan.json
+
+C tables and MIPS functions synced and exported. Existing Ghidra edits and analysis preserved.
+
+
+Only Game Flow changed. Retail Combo word restored; explicit remaps preserved.

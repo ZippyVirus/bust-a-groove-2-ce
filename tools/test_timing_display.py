@@ -101,20 +101,24 @@ class TimingTests(unittest.TestCase):
         calls.clear();m.put(0x80052E10,0x801E0000)
         m.call(self.symbols['action_hints'],side)
         packets=m.packets()
-        for at in range(0,len(packets),56):
-            pair=[]
-            for offset in (at,at+28):
-                p=packets[offset:offset+28]
-                u,v=p[20]-16,(p[21]-96)&255;w,h=struct.unpack_from('<hh',p,24)
+        for at in range(0,len(packets),80):
+            pair=[];boxes=[]
+            for offset in (at,at+40):
+                p=packets[offset:offset+40]
+                self.assertEqual(p[7],0x2c)
+                u,v=p[12]-16,(p[13]-96)&255;w=(p[20]-p[12])&255
                 index=H.RECTS.index((u,v,w));pair.append(H.LABELS[index])
-                self.assertEqual(h,7)
+                self.assertEqual((p[29]-p[13])&255,7)
                 palette=4 if pair[0]=='DODGE' else 12
-                self.assertEqual(struct.unpack_from('<H',p,22)[0],0x74+palette*0x40)
-            x,y=struct.unpack_from('<hh',packets,at+16)
+                self.assertEqual(struct.unpack_from('<H',p,14)[0],0x74+palette*0x40)
+                xy=[struct.unpack_from('<hh',p,o) for o in (8,16,24,32)]
+                boxes.append((min(x for x,y in xy),min(y for x,y in xy),max(x for x,y in xy),max(y for x,y in xy)))
+            x,y=struct.unpack_from('<hh',packets,at+8)
             calls.append(dict(text=pair[0].title()+' '+pair[1].title(),x=x,y=y,
                 width=H.RECTS[H.LABELS.index(pair[0])][2]+5+H.RECTS[H.LABELS.index(pair[1])][2],
-                palette=palette,rgb=list(packets[at+12:at+15]),font='name',
-                button_xy=struct.unpack_from('<hh',packets,at+44)))
+                palette=palette,rgb=list(packets[at+4:at+7]),font='name',
+                word_bounds=boxes[0],button_bounds=boxes[1],
+                button_width=H.RECTS[H.LABELS.index(pair[1])][2]))
         return [c['text'] for c in calls]
 
     def test_action_hints_use_word_then_one_r1_attack_and_one_l1_dodge(self):
@@ -171,28 +175,44 @@ class TimingTests(unittest.TestCase):
             self.assertEqual(calls,[])
             m.put(0x8008A354,200);self.assertEqual(self.hints(m,side,calls),[])
 
-    def test_action_button_bounces_share_the_actual_fourth_beat_clock(self):
+    def test_action_buttons_expand_about_fixed_centers_with_fourth_box_scale(self):
+        curve=(4608,5120,4864,4352,4096,3968,4032,4096)
         for side in (0,1):
             for incoming in (False,True):
                 m,calls=self.hint_machine(side)
                 if incoming:
                     m.put(0x8005FC44+(side^1)*50,1,'B');m.put(0x8005FC3E+(side^1)*50,1,'h')
                 self.hints(m,side,calls);m.put(0x8005F7C0,16,'h')
-                for clock,dy in ((159,0),(160,-2),(161,-4),(162,-3),(163,-1),(164,0),(168,0)):
+                for clock in range(159,170):
+                    scale=curve[clock-160] if 160<=clock<168 else 4096
                     m.put(0x8008A354,clock);self.hints(m,side,calls)
                     self.assertEqual([c['text'] for c in calls],
                                      ['Dodge L1','Parry R1'] if incoming else ['Attack R1'])
                     for c in calls:
                         base=102 if c['text'].startswith('Dodge') else 139
-                        self.assertEqual(c['y'],base,'only the button bounces')
-                        self.assertEqual(c['button_xy'][1],base+dy)
+                        self.assertEqual(c['y'],base,'the word remains stationary')
+                        self.assertEqual(c['word_bounds'][3]-c['word_bounds'][1],7)
+                        x0,y0,x1,y1=c['button_bounds'];w=c['button_width']
+                        self.assertEqual((x1-x0,y1-y0),(w*scale>>12,7*scale>>12))
+                        self.assertEqual(((x0+x1)//2,(y0+y1)//2),
+                                         (227+side*255-w+w//2,base+3),'fixed button center, no vertical bob')
 
     def test_shared_sprite_preserves_the_native_ot_command_count(self):
-        m=Machine(True);m.put(0x801EF000,0x01801000)
-        m.call(self.symbols['hud_sprite'],0,0,0,0x808080)
-        self.assertEqual(m.get(0x801EF000,'I'),0x011E0000)
-        self.assertEqual(m.get(0x801E0008,'I'),0x04801000)
-        self.assertEqual(m.get(0x801E0000,'I'),0x011E0008)
+        for slot in (0,3):
+            m=Machine(True);m.put(0x801EF000+slot*4,0x01801000)
+            m.call(self.symbols['hud_sprite'],0,0,0,0x808080,slot)
+            self.assertEqual(m.get(0x801EF000+slot*4,'I'),0x011E0000)
+            self.assertEqual(m.get(0x801E0008,'I'),0x04801000)
+            self.assertEqual(m.get(0x801E0000,'I'),0x011E0008)
+
+    def test_unavailable_binding_fades_at_normal_size_even_on_peak_beat(self):
+        for side in (0,1):
+            m,calls=self.hint_machine(side);self.hints(m,side,calls)
+            m.put(0x8008A354,161);m.put(0x8005FC33+side*50,0,'B')
+            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            x0,y0,x1,y1=calls[0]['button_bounds']
+            self.assertEqual((x1-x0,y1-y0),(calls[0]['button_width'],7))
+            self.assertLess(calls[0]['rgb'][0],128)
 
     def test_attack_and_parry_fade_when_unavailable_and_reappear_with_stock(self):
         for side in (0,1):

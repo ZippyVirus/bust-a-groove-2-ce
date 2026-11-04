@@ -241,7 +241,7 @@
    "component": "Main Executable",
    "name": "PolyFT4_DrawScaledCentered_Exe",
    "confidence": "Confirmed",
-   "evidence": "Same maths as the overlay's PolyFT4_DrawScaledCentered but corners not swapped, so the image is not mirrored. Used for the left stage arrow."
+   "evidence": "Same maths as the overlay's PolyFT4_DrawScaledCentered but corners not swapped, so the image is not mirrored. Used for the left stage arrow. Current Studio instructions8002D68C..8002D867 rechecked2026-11-04; readable/gpu_scaled_quad.c reconciles complete packet/scale logic. Full signed32-bit scale multiplies width/height before >>12, then centers the scaled extents; unit scale preserves odd dimensions. Native execution tests verify hint glyph dimensions and fixed centers against the fourth-box curve. New CE policy remains in timing_display.c."
   },
   {
    "address": "800356F8",
