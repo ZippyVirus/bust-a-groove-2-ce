@@ -481,7 +481,7 @@ static void frame(void)
         key = portrait_key(object, v);
         if (key != st.shown[side])
             upload_portrait(side, key);
-        if (s->state == SELECT_STATE_CHOOSING && !s->exiting && c->state == CURSOR_CHOOSING
+        if (s->state == SELECT_STATE_CHOOSING && !s->exiting
                 && (in_pool ? pool_entries(f, f->count - 1) > 1 : f->count > 1)
                 && !(debug && side && CURSORS[0].state != CURSOR_DECIDED))
             draw_stats_labels(side,v,in_pool?pool_entries(f,st.variant[side]):st.variant[side]+1,
