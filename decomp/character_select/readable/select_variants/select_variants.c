@@ -368,8 +368,8 @@ static u32 pool_bit(int side, int object)
 
 /* The pool editor, before the native update (moved here from select_pool.c, 2026-11-02, to share
  * the variant state). X or Circle adds or removes the entry under the cursor; Triangle leaves only
- * while the pool is not empty. An icon is lit while any of its entries is in the pool; the portrait
- * and name dim by the entry shown. */
+ * while the pool is not empty. Unfocused families show whether any entry is enabled;
+ * the focused icon, portrait and name all follow the particular entry shown. */
 static void pool_frame(u32 (*load)(void), void (*store)(u32))
 {
     SelectScreenState *s = &SCREEN;
@@ -400,6 +400,7 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
         PAD_PRESSED(side) = pressed;
     }
     pool &= allowed;
+    bit = pool_bit(side, object) & pool;
     lit = pool & s->unlocked_mask;
     for (n = 0; n < 24; n++) {
         const SelectFamily *f = &variant_families[n];
@@ -410,10 +411,10 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
                 if (k >= 0 && (pool >> (POOL_PORT_BIT + k) & 1))
                     lit |= 1u << n;
             }
-        icon[n].shade = lit >> n & 1 ? 0x80 : POOL_DIM;
+        icon[n].shade = (n == object ? bit : lit >> n & 1) ? 0x80 : POOL_DIM;
     }
     /* Portrait and name follow the entry under the cursor. */
-    s->selectable_mask = pool_bit(side, object) & pool ? lit | 1u << object : lit & ~(1u << object);
+    s->selectable_mask = bit ? lit | 1u << object : lit & ~(1u << object);
 }
 
 static void frame(void)

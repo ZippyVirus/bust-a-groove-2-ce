@@ -7,6 +7,11 @@
 #include "../game_flow/readable/bag2_game_flow_externals.h"
 #include "../../tools/options_menus/remap_policy.h"
 
+/* The per-function optimization attributes below retain the existing reviewed
+ * HUD reservations (10480/10484 bytes). Native packet/state comparisons cover
+ * the unchanged score/stock paths. No overlay or packet allocation grows.
+ */
+
 /* Separate linker symbols prevent GCC from sharing a LUI across globals
  * that the CE RAM relinker moves to different upper halves. */
 #undef g_SideAnim
@@ -135,13 +140,14 @@ static const u8 hint_words[9][3]={{0,224,23},{28,224,29},{60,224,24},{90,224,30}
     {0,232,80},{84,232,71},{124,224,89},{156,232,75},{0,240,76}};
 enum { FILL_FLASH=0xF8, BEAT_FX_TICKS=8, FILL_STEP=56 };
 static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
-static __attribute__((noinline)) void action_label(int side,int word,u8 alpha,int bounce)
+static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void action_label(int side,int word,u8 alpha,int bounce)
 {
     u8 *save=hint_save(); unsigned at=side && save[0x91]>=2?0x92:0x3F;
     unsigned profile=ce_remap_profile(save[at]|((unsigned)save[at+1]<<8)),mode=g_PlayerCommandMode[side];
     int dodge=word==7; unsigned priorities=dodge?0x9C:0xC6; /* low two bits first: L1/R2/L2/R1 or R1/L2/L1/R2 */
-    int i,row=-1,button,x,age,scale=4096,action=2+dodge,y=139-dodge*37; u8 tint;
-    for(i=0;i<4;i++,priorities>>=2) {
+    int i,row=-1,button,x,age,scale=4096,action=2+dodge,y=139-dodge*37;
+
+    for(i=4;i--;priorities>>=2) {
         unsigned r=priorities&3,id=(profile>>(r*4))&15;
         if(!id && r==2 && mode<2)id=2;
         if(id==(unsigned)action || (mode>=2 && id==(unsigned)action+7)) {row=r;break;}
@@ -153,31 +159,38 @@ static __attribute__((noinline)) void action_label(int side,int word,u8 alpha,in
     x=214+side*255-(hint_words[button][2]*3u/4)/2-10-hint_words[word][2]*3u/4;
     age=g_XaClock-g_BeatTimes[g_BarBeat+3];
     if(bounce && (unsigned)age<BEAT_FX_TICKS)scale=guidance_scale[age];
-    tint=dodge?alpha*3u/4:alpha;
-    for(i=0;i<2;i++) {
-        const u8 *d=hint_words[i?button:word];
+    /* Name gray row4 ends at RGB5(23,23,23). This modulation produces
+     * RGB5(31,10,6), the Circle icon's bright red ink (palette index7). */
+
+    for(i=2;i--;) {
+        const u8 *d=hint_words[i?word:button];
         /* The native fourth-box renderer expands around a fixed center. Keep
          * the word at 0.75x; pulse only the binding around that smaller base. */
-        PolyFT4_DrawScaledCentered_Exe(alpha,tint,tint,x+(d[2]*3u/4)/2,y+2,
+        PolyFT4_DrawScaledCentered_Exe(dodge?173:alpha,dodge?56:alpha,dodge?34:alpha,x+(d[2]*3u/4)/2,y+2,
             g_HudSprites[0].u+d[0],g_HudSprites[0].v+d[1],
             g_HudSprites[1].clut+(12-dodge*8)*0x40,d[2],7,
-            g_HudSprites[0].tpage,i?scale*3u/4:3072,0,OT_TOP_SLOT(0));x+=d[2]*3u/4+10;
+            g_HudSprites[0].tpage,i?3072:scale*3u/4,0,OT_TOP_SLOT(0));x+=d[2]*3u/4+10;
     }
 }
-static __attribute__((noinline)) void action_hints(int side)
+static __attribute__((noinline)) __attribute__((optimize("O2"))) void action_hints(int side)
 {
     MatchSide *m=&g_MatchSide[side],*other=&g_MatchSide[side^1],*source=0;
-    ActionHint *h=&CE_ActionHints[side]; int cutoff,attack=0,word=6,step;
+    ActionHint *h=&CE_ActionHints[side]; int cutoff,attack=0,word=6,step,power;
     if(other->attack_state && (other->attack_power&1)) source=other;
     else if(m->attack_state && !(m->attack_power&1)) source=m;
+    power=source?source->attack_power:0;
+    if(h->power!=power)h->beat=g_BeatIndex;
+    h->power=power;
     if(!g_CommandsStarted || g_FlowStep!=3 || g_GameType>=3 || g_SectionTurn!=3 ||
        m->recover_bars>0 || !m->command_id ||
        (m->last_attacker&~1)==6 || m->last_attacker==15)goto fade;
     /* Native D6b/D6c rejects responses during these unavoidable victim holds. */
     if(source) {
-        /* New CE policy: show the response for the entire incoming attack,
-         * including all four response beats. Native power parity handles reflects. */
-        action_label(side,7,128,1);word=8;
+        /* Parry spans all four response beats. Dodge appears only on3/4;
+         * launch is judged just after the previous fourth beat. Tracking
+         * power also starts a new response window for a reflected attack. */
+        if((unsigned)(g_BeatIndex-h->beat-3)<2)action_label(side,7,128,1);
+        word=8;
     } else if(m->attack_state)goto fade;
     if(!m->attack_stock)goto fade;
     /* The section clock leads by four ticks; use the actual chart timestamp. */
@@ -368,7 +381,7 @@ static const u32 rainbow_hues[7]={0x7f7fff,0x7fffff,0x7fff7f,0xffff7f,0xff7f7f,0
  * The marker's X never moves. A damped native-sine bounce settles over 24
  * clock ticks, then contracts. Particle colour never darkens with age.
  */
-static __attribute__((noinline)) void marker(int x,int y,Marker *m,int button_x)
+static __attribute__((noinline)) __attribute__((optimize("O2"))) void marker(int x,int y,Marker *m,int button_x)
 {
     int age=m->age,i,a,r,dx,dy,size,phase; unsigned h=6,n,p=0; u32 color;
     if(!m->kind || age>=48) return;
@@ -504,7 +517,7 @@ void Hud_DrawCommandRow(int x,int y,s16 *buttons,int side)
  */
 extern Rgb4 ScoreColor_Left[5],ScoreColor_Right[5];
 static const s16 score_thresholds[5]={0,4500,9300,14100,18900};
-void Hud_ScoreColorForScore(int score,Rgb4 *left,Rgb4 *right)
+__attribute__((optimize("no-tree-dominator-opts"))) void Hud_ScoreColorForScore(int score,Rgb4 *left,Rgb4 *right)
 {
     s16 th[5]; int i,k,span,blend,lead,d,side,c; u8 *out,*lo,*hi;
     for(k=0;k<5;k++) th[k]=g_ChartScoringBeats*score_thresholds[k]/256;
@@ -522,9 +535,9 @@ void Hud_ScoreColorForScore(int score,Rgb4 *left,Rgb4 *right)
 }
 
 static __attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy);
-void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
+__attribute__((optimize("no-tree-fre"))) void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
 {
-    s16 dx,dy; int v;
+    s16 dx,dy; int v,digit;
     hud_shake(side,&dx,&dy);dx*=side*2-1;dy*=side*2-1;
     if(c->last_target!=target) c->step=((target-c->shown)/100)*10;
     if(c->shown!=target) {
@@ -535,7 +548,8 @@ void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
     }
     c->last_target=target; v=c->shown;
     do {
-        hud_sprite(XY(x+dx,y+dy),UVC(g_HudSprites[0].u+((v%10+9)%10)*16,
+        digit=v%10; digit+=digit>0?-1:9;
+        hud_sprite(XY(x+dx,y+dy),UVC(g_HudSprites[0].u+digit*16,
             g_HudSprites[0].v-0x70,g_HudSprites[4].clut),XY(16,5),0x808080,0);
         x-=15; v/=10;
     } while(v>0);
@@ -607,7 +621,7 @@ static __attribute__((noinline)) void attack_stock(int side)
 }
 void Hud_DrawAttackStockP1(void){attack_stock(0);}
 void Hud_DrawAttackStockP2(void){attack_stock(1);}
-static __attribute__((noinline)) void hud_panel(int side)
+static __attribute__((noinline)) __attribute__((optimize("O2"))) void hud_panel(int side)
 {
     s16 dx,dy;ScorePanelFx *fx=&g_ScorePanelFx[side];u32 left,right;
     hud_shake(side,&dx,&dy);
@@ -646,7 +660,7 @@ void Hud_UpdateScorePanelColors(int side,Rgb4 *left,Rgb4 *right)
         left->b=128-(u8)((t*127)>>12);
     }
 }
-void Hud_AnimateAttackStock(u8 stock,AttackStockAnim *a)
+void __attribute__((optimize("O2"))) Hud_AnimateAttackStock(u8 stock,AttackStockAnim *a)
 {
     int shown=a->shown;
     if(shown==stock) {
