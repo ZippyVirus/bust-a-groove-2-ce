@@ -137,6 +137,7 @@ void FridaCamera_Update(void)
     const void **paths = *(const void ***)((u8 *)R(void *,0x8008A2C8)+0xA4);
     Bag1Stage_ApplyFraming();
     Bag1Stage_ReadyGoDraw();
+    Bag1Stage_StartNeutral();
     started = R(s32,0x8008A354) >= R(s16,0x8005FB5A);
     /* A restarted match: reset the director and intro state to their stage-load zeros so the
      * fly-in plays again. */

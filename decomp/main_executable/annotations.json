@@ -479,7 +479,7 @@
    "component": "Main Executable",
    "name": "Actor_RequestClip",
    "confidence": "Likely",
-   "evidence": "(ctrl, mode, clip, 0x1000, param): clip request each frame; mode 0 idle, 1 play next_clip, 5 forced."
+   "evidence": "Likely overall; confirmed dispatch excerpt animation_request_excerpt.c: 80027C60..80027CAC maps logical 0 through 80052B84 to physical 0; mode 0 advances/falls back, not start Neutral. Logical106 maps to physical71 and uses blend steps512/64 at80027D58..80027D78. Match_UpdateFrame J queues through mode1 after camera callback. Zero-intro Frida/Hamm cold boots stayed physical71 until first fourth-beat judgment; native Kitty intro reached physical0 before commands. Full paired/root/clamp routine is not yet fully verified."
   },
   {
    "address": "80029088",

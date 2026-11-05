@@ -42,6 +42,14 @@ history stays in `notes/FRIDA_PORT_RESEARCH.md`, `notes/FRIDA_ALT_COSTUME.md`
 and `notes/HAMM_PORT.md`. Build and publication rules are in
 `docs/BUILD_WORKFLOW.md`; Studio rules in `docs/GHIDRA_WORKFLOW.md`.
 
+Shared opening Neutral (2026-11-05): zero-intro charts skip the native intro
+judgment that queues logical clip0. The shared camera helper
+`Bag1Stage_StartNeutral` queues it for both idle dancers before the first
+fourth-beat judgment, through the existing animation flush. Keep its pending,
+forced, physical-idle, Practice-side, first-bar and flow guards. Never write
+actor anchors to start a dance. Mapped Frida/Hamm require guarded imports as
+well as regenerated ports. Evidence: notes/opening_neutral_20261105/HANDOFF.md.
+
 ## 0. Ground rules
 
 - **No BAG1 2D artwork (user rule, 2026-10-28).** Never take 2D artwork from

@@ -140,7 +140,7 @@ static __attribute__((noinline)) void action_label(int side,int word,u8 alpha,in
     u8 *save=hint_save(); unsigned at=side && save[0x91]>=2?0x92:0x3F;
     unsigned profile=ce_remap_profile(save[at]|((unsigned)save[at+1]<<8)),mode=g_PlayerCommandMode[side];
     int dodge=word==7; unsigned priorities=dodge?0x9C:0xC6; /* low two bits first: L1/R2/L2/R1 or R1/L2/L1/R2 */
-    int i,row=-1,button,x=227+side*255,age,scale=4096,action=2+dodge,y=139-dodge*37; u8 tint;
+    int i,row=-1,button,x,age,scale=4096,action=2+dodge,y=139-dodge*37; u8 tint;
     for(i=0;i<4;i++,priorities>>=2) {
         unsigned r=priorities&3,id=(profile>>(r*4))&15;
         if(!id && r==2 && mode<2)id=2;
@@ -148,7 +148,9 @@ static __attribute__((noinline)) void action_label(int side,int word,u8 alpha,in
     }
     if(row<0 && mode<2)return;
     button=row<0?action+2:row;
-    x-=hint_words[button][2]*3u/4+5+hint_words[word][2]*3u/4;
+    /* Shared binding center: the bright timing window is x=214/469.
+     * Keep it fixed for Attack, Parry, Dodge and remapped bindings. */
+    x=214+side*255-(hint_words[button][2]*3u/4)/2-10-hint_words[word][2]*3u/4;
     age=g_XaClock-g_BeatTimes[g_BarBeat+3];
     if(bounce && (unsigned)age<BEAT_FX_TICKS)scale=guidance_scale[age];
     tint=dodge?alpha*3u/4:alpha;
@@ -159,7 +161,7 @@ static __attribute__((noinline)) void action_label(int side,int word,u8 alpha,in
         PolyFT4_DrawScaledCentered_Exe(alpha,tint,tint,x+(d[2]*3u/4)/2,y+2,
             g_HudSprites[0].u+d[0],g_HudSprites[0].v+d[1],
             g_HudSprites[1].clut+(12-dodge*8)*0x40,d[2],7,
-            g_HudSprites[0].tpage,i?scale*3u/4:3072,0,OT_TOP_SLOT(0));x+=d[2]*3u/4+5;
+            g_HudSprites[0].tpage,i?scale*3u/4:3072,0,OT_TOP_SLOT(0));x+=d[2]*3u/4+10;
     }
 }
 static __attribute__((noinline)) void action_hints(int side)
@@ -392,8 +394,11 @@ static __attribute__((noinline)) void marker(int x,int y,Marker *m,int button_x)
         a=age*0x40+i*0x2aa;
         dx=(r*g_SinTable[a&0xfff])>>12;
         dy=(r*g_SinTable[(a+0x400)&0xfff])>>13;
-        rect(button_x+dx,JUST_BUTTON_Y+dy,size==3?2:size,size,color);
-        if(size==3) rect(button_x+dx-1,JUST_BUTTON_Y+dy+1,4,1,color);
+        /* Double each particle's radius around its orbit point. Retain
+         * the native-clock orbit, colors, staggered shrink and lifetime. */
+        rect(button_x+dx-(size==3?2:size),JUST_BUTTON_Y+dy-size,
+             size==3?4:size*2,size*2,color);
+        if(size==3) rect(button_x+dx-4,JUST_BUTTON_Y+dy-1,8,2,color);
     }
 }
 

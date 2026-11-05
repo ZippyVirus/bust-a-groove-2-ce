@@ -153,7 +153,7 @@ class TimingTests(unittest.TestCase):
                 boxes.append((min(x for x,y in xy),min(y for x,y in xy),max(x for x,y in xy),max(y for x,y in xy)))
             x,y=struct.unpack_from('<hh',packets,at+8)
             calls.append(dict(text=pair[0].title()+' '+pair[1].title(),x=x,y=y,
-                width=H.RECTS[H.LABELS.index(pair[0])][2]*3//4+5+H.RECTS[H.LABELS.index(pair[1])][2]*3//4,
+                width=H.RECTS[H.LABELS.index(pair[0])][2]*3//4+10+H.RECTS[H.LABELS.index(pair[1])][2]*3//4,
                 word_width=H.RECTS[H.LABELS.index(pair[0])][2],
                 palette=palette,rgb=list(packets[at+4:at+7]),font='name',
                 word_bounds=boxes[0],button_bounds=boxes[1],
@@ -171,10 +171,10 @@ class TimingTests(unittest.TestCase):
             m.put(0x8005F7C0,15,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
             self.assertEqual([(c['palette'],c['rgb']) for c in calls],[(4,[128,96,96]),(12,[128,128,128])])
             self.assertTrue(all(c['font']=='name' and '/' not in c['text'] for c in calls))
-            self.assertLessEqual(abs(calls[0]['x']+calls[0]['width']-(227+side*255)),1)
+            self.assertEqual(sum((calls[0]['button_bounds'][0],calls[0]['button_bounds'][2]))//2,214+side*255)
             self.assertEqual(calls[0]['y'],102)
             self.assertEqual(calls[1]['y'],139)
-            self.assertLessEqual(abs(calls[1]['x']+calls[1]['width']-(227+side*255)),1)
+            self.assertEqual(sum((calls[1]['button_bounds'][0],calls[1]['button_bounds'][2]))//2,214+side*255)
             m.put(0x8005F7C0,16,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
             m.put(0x8005FC44+other*50,0,'B')
             m.put(0x8005F7C0,17,'h');self.assertEqual(self.hints(m,side,calls),['Attack R1'])
@@ -237,7 +237,7 @@ class TimingTests(unittest.TestCase):
                         x0,y0,x1,y1=c['button_bounds'];w=c['button_width']
                         self.assertEqual((x1-x0,y1-y0),(w*scale>>12,7*scale>>12))
                         self.assertEqual(((x0+x1)//2,(y0+y1)//2),
-                                         (227+side*255-w*3//4+(w*3//4)//2,base+2),'fixed button center, no vertical bob')
+                                         (214+side*255,base+2),'fixed button center, no vertical bob')
 
     def test_shared_sprite_preserves_the_native_ot_command_count(self):
         for slot in (0,3):
@@ -699,15 +699,15 @@ class TimingTests(unittest.TestCase):
                 if not d:continue
                 vertical=tiles[index];index+=1
                 vx,vy,vw,vh=struct.unpack_from('<4h',vertical,4)
-                self.assertEqual((vw,vh),(2 if d==3 else d,d))
+                self.assertEqual((vw,vh),(4 if d==3 else 2*d,2*d))
                 self.assertEqual(int.from_bytes(vertical[:3],'little'),hue)
                 if d==3:
                     horizontal=tiles[index];index+=1
                     hx,hy,hw,hh=struct.unpack_from('<4h',horizontal,4)
-                    self.assertEqual((hx,hy,hw,hh),(vx-1,vy+1,4,1))
+                    self.assertEqual((hx,hy,hw,hh),(vx-2,vy+2,8,2))
                     self.assertEqual(vertical[:4],horizontal[:4])
-                if age==0:self.assertEqual((vx,vy),(214,121))
-                dx,dy=vx-214,vy-121
+                if age==0:self.assertEqual((vx,vy),(212,118))
+                dx,dy=vx+(2 if d==3 else d)-214,vy+d-121
                 radius_squared=dx*dx+4*dy*dy
                 # Integer X and half-height Y truncation give at most sqrt(5)
                 # native X-pixels of radial error, rounded up to three.
@@ -745,7 +745,7 @@ class TimingTests(unittest.TestCase):
                 p=tag&0xffffff
             self.assertEqual(len(dots),12)
             native_x=m.get(T.BINDINGS['ButtonPopup_X']+side*2,'h')
-            self.assertEqual(set(dots),{(native_x,121,2,3),(native_x-1,122,4,1)})
+            self.assertEqual(set(dots),{(native_x-2,118,4,6),(native_x-4,120,8,2)})
             # The actual input marker stays at its own native timestamp X179.
             self.assertEqual(m.get(s+4,'h'),179)
 
@@ -772,7 +772,7 @@ class TimingTests(unittest.TestCase):
         self.assertEqual(m.get(s+2,'B'),24)
         self.assertEqual(len(m.packets()),16)
 
-    def test_accepted_rainbow_packets_are_unchanged(self):
+    def test_rainbow_changes_only_particle_size_from_accepted_effect(self):
         reference=json.loads((Path(__file__).parent/'testdata/timing_rainbow_accepted.json').read_text())
         for row in reference['rows']:
             side,age,full=(row[k] for k in ('side','age','full'))
@@ -786,6 +786,20 @@ class TimingTests(unittest.TestCase):
             m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
             m.put(s+4,179,'h');m.put(s+6,age,'B');m.put(s+7,3,'B')
             m.call(self.symbols['TimingGauge_Draw'],32+side*255,132,side,full)
+            # Restore only the requested doubled particle geometry before comparing
+            # the old whole-frame golden. Orbit, color, lifetime, marker and state
+            # must remain byte-exact. The larger geometry is asserted separately.
+            p=m.get(0x801EF00C,'I')&0xffffff
+            hues={0x7f7fff,0x7fffff,0x7fff7f,0xffff7f,0xff7f7f,0xff7fff}
+            while p:
+                tag=m.get(p,'I');packet=m.read(p+4,(tag>>24)*4)
+                if packet[3]==0x60 and int.from_bytes(packet[:3],'little') in hues:
+                    x,y,w,h=struct.unpack_from('<4h',packet,4)
+                    if w==8:x,y,w,h=x+3,y+2,4,1
+                    else:
+                        d=h//2;x,y,w,h=x+w//2,y+d,w//2,d
+                    m.write(p+8,struct.pack('<4h',x,y,w,h))
+                p=tag&0xffffff
             self.assertEqual(hashlib.sha256(m.packets()).hexdigest(),row['packets_sha256'],row)
             self.assertEqual(m.read(s,20).hex(),row['state'],row)
 
