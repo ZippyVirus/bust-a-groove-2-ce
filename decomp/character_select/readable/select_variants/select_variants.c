@@ -484,7 +484,7 @@ static void frame(void)
         if (s->state == SELECT_STATE_CHOOSING && !s->exiting
                 && (in_pool ? pool_entries(f, f->count - 1) > 1 : f->count > 1)
                 && !(debug && side && CURSORS[0].state != CURSOR_DECIDED))
-            draw_stats_labels(side,v,in_pool?pool_entries(f,st.variant[side]):st.variant[side]+1,
+            draw_stats_labels(side, v, in_pool ? pool_entries(f, st.variant[side]) : st.variant[side] + 1,
                          in_pool?pool_entries(f,f->count-1):f->count);
     }
     if (s->state == SELECT_STATE_EXIT_FADE && !in_pool) {
