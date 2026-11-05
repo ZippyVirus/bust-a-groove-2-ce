@@ -64,8 +64,9 @@ back. It was not compared with BAG1's own figure.
 
 ## For the user to decide
 
-- **Stage preview:** `tools/assets/strike1/stage_preview.png` is a crop of a CE screenshot of his stage (no BAG1 2D art), a
-  stand-in. It is dark. Heat's and Gas-O's came from you; replace the 500x320 PNG to change it.
+- **Stage preview, updated 2026-11-05:** `tools/assets/strike1/stage_preview.png` now uses the user's supplied
+  Strike's_stage_BAG.webp image, converted to PNG at its original500x320 size. The stage-picker generator
+  makes the usual186x60 TIM. See notes/opening_neutral_20261105/HANDOFF.md for the combined candidate.
 - **Select portrait:** 03/04 show BAG2 Strike's portrait, the family default. Heat got supplied art; Strike has none.
 - **Campaign icon:** route 24 uses BAG2 Strike's icon, as Heat (BAG1)'s uses Heat's.
 

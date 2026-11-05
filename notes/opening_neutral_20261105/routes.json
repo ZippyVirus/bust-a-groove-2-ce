@@ -1,0 +1,112 @@
+{
+ "campaign": {
+  "clock": 726,
+  "beat": 17,
+  "bar": 16,
+  "phase": 3,
+  "intro": 16,
+  "sides": [
+   {
+    "actor": "0x80131708",
+    "clip": 0,
+    "frame": 13,
+    "permanent": [
+     -418,
+     0,
+     -103
+    ],
+    "spawn": [
+     -520,
+     0,
+     0
+    ],
+    "next_clip": -1,
+    "logical": -1,
+    "command": 1,
+    "big": 0,
+    "perfect": 0,
+    "result": 0,
+    "attack": 0,
+    "hit": 0
+   },
+   {
+    "actor": "0x801a6624",
+    "clip": 0,
+    "frame": 12,
+    "permanent": [
+     576,
+     0,
+     -65
+    ],
+    "spawn": [
+     520,
+     0,
+     0
+    ],
+    "next_clip": -1,
+    "logical": -1,
+    "command": 1,
+    "big": 0,
+    "perfect": 0,
+    "result": 0,
+    "attack": 0,
+    "hit": 0
+   }
+  ]
+ },
+ "debug": {
+  "clock": 630,
+  "beat": 1,
+  "bar": 0,
+  "phase": 3,
+  "intro": 0,
+  "sides": [
+   {
+    "actor": "0x80131708",
+    "clip": 0,
+    "frame": 0,
+    "permanent": [
+     -699,
+     0,
+     455
+    ],
+    "spawn": [
+     -784,
+     0,
+     0
+    ],
+    "next_clip": -1,
+    "logical": -1,
+    "command": 1,
+    "big": 0,
+    "perfect": 0,
+    "result": 0,
+    "attack": 0,
+    "hit": 0
+   },
+   {
+    "actor": "0x801a3934",
+    "clip": 0,
+    "frame": 0,
+    "permanent": [
+     661,
+     0,
+     425
+    ],
+    "spawn": [
+     784,
+     0,
+     0
+    ],
+    "next_clip": -1,
+    "logical": -1,
+    "command": 1,
+    "big": 0,
+    "perfect": 0,
+    "result": 0,
+    "attack": 0,
+    "hit": 0
+   }
+  ]
+ }
+}

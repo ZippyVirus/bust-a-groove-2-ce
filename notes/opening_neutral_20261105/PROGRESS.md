@@ -1,3 +1,5 @@
+Completed locally. See HANDOFF.md for final build, runtime evidence and limits.
+
 # Opening Neutral and HUD follow-up
 
 Task: opening-neutral-20261105/opening. Worktree C:/workspace/ported-opening-neutral-20261105;

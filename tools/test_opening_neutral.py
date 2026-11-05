@@ -30,6 +30,12 @@ class OpeningNeutral(unittest.TestCase):
     def run_helper(self,c):c.run(self.symbols['Bag1Stage_StartNeutral'])
     def pending(self,c):return [c.get(0x8005E300+s*36,2) for s in (0,1)]
 
+    def test_candidate_native_neutral_and_standing_idle_mapping(self):
+        exe=(P.ROOT/'BAG2_build/candidate/prelink/SLUS_011.59').read_bytes()
+        byte=lambda a:exe[0x800+a-0x80010000]
+        self.assertEqual(byte(0x80052B84),0,'logical Neutral maps to physical0')
+        self.assertEqual(byte(0x80052B94+106),71,'logical idle106 maps to physical71')
+
     def test_both_sides_start_through_native_queue_without_anchor_writes(self):
         c=self.machine()
         anchors=lambda:[c.get(0x80140000+s*0x2000+o)for s in(0,1)

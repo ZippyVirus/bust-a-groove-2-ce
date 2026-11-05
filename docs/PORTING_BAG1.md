@@ -1089,13 +1089,16 @@ Particle, early win-pose timing, intermittent Mix and broader camera-jitter
 reports remain explicitly unconfirmed. Hardware and exhaustive seed/roster
 cross-products are not established by the passing checks.
 
-Shared CSS/HUD layout (2026-11-04): the static CHANGE VARIANT: L1/R1 caption
-is drawn once at the bottom right (right margin32, y214), retaining the native
-font1 lettering and palette5. Resident font0 supplies the colon/slash absent
-from font1, vertically centred at y215; no font tables/palettes are modified.
-Attack/Parry/Dodge hints render at0.75x (source texel crops unchanged); the
-binding's fourth-beat pulse scales around that base. Dodge uses the native
-greyscale row4 with RGB modulation128/96/96 for pale red. Incoming attack
-power parity selects Parry for its entire active response, including all four
-beats; do not reintroduce the former beats3/4-only delay. Binding names remain
-remap-aware. See notes/css_hud_layout_20261104/HANDOFF.md for actual QA limits.
+Shared CSS/HUD layout (updated2026-11-05): the static CHANGE VARIANT: L1/R1
+caption draws once at the bottom right (right edge480, y214) at0.75x font1,
+palette5. Matching private colon/slash bitmaps occupy verified blank resident
+font texels; tools/select_caption.py preserves every other pixel and palette.
+No global glyph table changes. Attack/Parry/Dodge bindings share centers214/469
+and a10-pixel word gap, at0.75x with centered fourth-beat growth. Dodge uses gray
+row4 modulated173/56/34, giving the Circle icon's bright red RGB5(31,10,6).
+Incoming power parity selects Parry throughout the response; Dodge appears
+only on response beats3/4 and4/4, including reflected attacks. Labels remain
+remap-aware. Individual Just particles are twice their former size, with the
+same orbit, native clock, colors and lifetime. Pool editor: the focused icon,
+portrait and name follow the selected identity's bit, independently of its
+other version. See notes/opening_neutral_20261105/HANDOFF.md for exact coverage.

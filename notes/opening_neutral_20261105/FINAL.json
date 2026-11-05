@@ -1,0 +1,50 @@
+{
+  "source_code_commit": "3a0c0b1",
+  "disc_sha256": "acd14415c7232a59f627d01eeaa544e7d342e6e62e6ee555c857bc4bbe950e4f",
+  "candidate": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+  "endpoint": "http://127.0.0.1:2346/mcp",
+  "studio_endpoint": "http://127.0.0.1:8080/",
+  "studio_reconciled": true,
+  "mandatory_tests": {
+    "port": 326,
+    "widescreen": 12,
+    "options": 3
+  },
+  "additional_tests": {
+    "hud": 49,
+    "neutral": 5,
+    "pool": 2,
+    "variants": 14,
+    "glyphs": 3
+  },
+  "final_status": {
+    "state": "paused",
+    "game_serial": "SLUS-01159",
+    "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+    "frame_number": 2368,
+    "internal_frame_number": 1013,
+    "global_tick_counter": 1340189267
+  },
+  "disc": {
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "track_count": 1,
+    "tracks": [
+      {
+        "track_number": 1,
+        "mode": "Mode2Raw",
+        "start_lba": 150,
+        "length": 271597,
+        "bytes_per_sector": 2352,
+        "is_data": true
+      }
+    ]
+  },
+  "persistent_card_sha256": "e7afcd28b526334cb4935ca3e98a75a1ad6c66f4276923b58be1b0189137761c",
+  "memory_card_valid": true,
+  "all_runtime_card_checks_unchanged": true,
+  "published": false,
+  "pushed": false
+}
