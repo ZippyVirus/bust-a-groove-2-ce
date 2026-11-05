@@ -1080,3 +1080,14 @@ rebuild from that checkout until source integration into primary is available.
 Particle, early win-pose timing, intermittent Mix and broader camera-jitter
 reports remain explicitly unconfirmed. Hardware and exhaustive seed/roster
 cross-products are not established by the passing checks.
+
+Shared CSS/HUD layout (2026-11-04): the static CHANGE VARIANT: L1/R1 caption
+is drawn once at the bottom right (right margin12, y214), retaining the native
+font1 lettering and palette5. Resident font0 supplies the colon/slash absent
+from font1, vertically centred at y215; no font tables/palettes are modified.
+Attack/Parry/Dodge hints render at0.75x (source texel crops unchanged); the
+binding's fourth-beat pulse scales around that base. Dodge uses the native
+greyscale row4 with RGB modulation128/96/96 for pale red. Incoming attack
+power parity selects Parry for its entire active response, including all four
+beats; do not reintroduce the former beats3/4-only delay. Binding names remain
+remap-aware. See notes/css_hud_layout_20261104/HANDOFF.md for actual QA limits.

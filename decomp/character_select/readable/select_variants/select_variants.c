@@ -225,50 +225,19 @@ static void upload_assets(void)
     LoadImage2(number_rect, st.number_clut);
 }
 
-static void format_number(char *out, int n)
+/* New CE: one static bottom-right caption. Retail font 1 lacks punctuation;
+ * borrow the resident font-0 colon/slash with the same CLUT and modulation. */
+static void draw_variant_hint(void)
 {
-    /* Two digits minimum (01, 02 ...); more digits only for families with 100+ variants. */
-    char tmp[4];
-    int k = 0;
-    do {
-        tmp[k++] = (char)('0' + n % 10);
-        n /= 10;
-    } while (n && k < 3);
-    if (k < 2)
-        tmp[k++] = '0';
-    while (k)
-        *out++ = tmp[--k];
-    *out = 0;
+    const char *caption="CHANGE VARIANT  L1 R1";
+    int x=512-CORNER_X-Font_TextWidth(caption,FONT);
+    Font_DrawText(0x80,0x80,0x80,x,214,HINT_PALETTE,0,FONT,caption);
+    Font_DrawText(0x80,0x80,0x80,x+Font_TextWidth("CHANGE VARIANT",FONT),215,HINT_PALETTE,0,0,":");
+    Font_DrawText(0x80,0x80,0x80,x+Font_TextWidth("CHANGE VARIANT  L1",FONT),215,HINT_PALETTE,0,0,"/");
 }
-
-/* L1 [number] R1 at the outer top corner of the side's portrait. */
 static void draw_cluster(int side, u32 now, const SelectVariant *v, int number)
 {
-    int wl = Font_TextWidth("L1", FONT), wr = Font_TextWidth("R1", FONT);
-    int slot = Font_TextWidth("00", FONT);
-    int total = wl + CLUSTER_GAP + slot + CLUSTER_GAP + wr;
-    int x = side ? 512 - CORNER_X - total : CORNER_X;
-    u32 elapsed = now - st.switched[side];
-    char text[4];
-
-    Font_DrawText(0x80, 0x80, 0x80, x, CORNER_Y, HINT_PALETTE, 0, FONT, "L1");
-    Font_DrawText(0x80, 0x80, 0x80, x + total - wr, CORNER_Y, HINT_PALETTE, 0, FONT, "R1");
-    if (st.switched[side] && elapsed < NUMBER_SHOW + NUMBER_FADE) {
-        int semi = 0, level = NUMBER_LEVEL, w;
-        if (elapsed >= NUMBER_SHOW) {
-            int k = elapsed - NUMBER_SHOW;                       /* 0 .. NUMBER_FADE-1 */
-            if (k < NUMBER_FADE / 3) {
-                semi = 1;                                        /* 50% blend */
-            } else {
-                semi = 2;                                        /* additive, dimming to nothing */
-                level = (NUMBER_LEVEL >> 1) * (NUMBER_FADE - k) / (NUMBER_FADE - NUMBER_FADE / 3);
-            }
-        }
-        format_number(text, number);
-        w = Font_TextWidth(text, FONT);
-        Font_DrawText(level, level, level, x + wl + CLUSTER_GAP + ((slot - w) >> 1), CORNER_Y,
-                      NUMBER_PALETTE, semi, FONT, text);
-    }
+    (void)now;(void)number;
     if (v && (v->flags & VARIANT_TEMP_PORTRAIT))
         Font_DrawText(0x80, 0x80, 0x80, side ? 512 - 8 - Font_TextWidth("TEMP ART", FONT) : 8, 150,
                       HINT_PALETTE + 1, 0, FONT, "TEMP ART");
@@ -440,6 +409,7 @@ static void frame(void)
     if (CE_MARKER != 0 && !debug && !in_pool)
         return;
     stage_label();
+    if(s->state==SELECT_STATE_CHOOSING && !s->exiting)draw_variant_hint();
     for (side = 0; side < 2; side++) {
         SelectCursor *c = &CURSORS[side];
         int object = c->index, key;

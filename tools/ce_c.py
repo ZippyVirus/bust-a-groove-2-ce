@@ -286,7 +286,7 @@ def run_studio_script(script, args):
         return result.get('data', result)
 
     job = request('project_action', dict(project='BAG2CE_Studio', action='script',
-                  script_path=str(ROOT / 'ghidra/scripts' / script), arguments=json.dumps(args)))
+                  script_path=str(Path(os.environ.get('BAG2CE_SCRIPT_ROOT', ROOT)) / 'ghidra/scripts' / script), arguments=json.dumps(args)))
     expected_id = job.get('id')
     while True:
         result = request('project_job')
@@ -297,7 +297,7 @@ def run_studio_script(script, args):
             print(result.get('log', 'C sync complete'))
             return
         if state in ('failed', 'error', 'cancelled'):
-            raise RuntimeError(result.get('log', str(result)))
+            raise RuntimeError(result.get('error') or result.get('log') or str(result))
         time.sleep(0.5)
 
 

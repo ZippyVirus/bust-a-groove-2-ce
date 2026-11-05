@@ -148,39 +148,34 @@ static __attribute__((noinline)) void action_label(int side,int word,u8 alpha,in
     }
     if(row<0 && mode<2)return;
     button=row<0?action+2:row;
-    x-=hint_words[button][2]+5+hint_words[word][2];
+    x-=hint_words[button][2]*3u/4+5+hint_words[word][2]*3u/4;
     age=g_XaClock-g_BeatTimes[g_BarBeat+3];
     if(bounce && (unsigned)age<BEAT_FX_TICKS)scale=guidance_scale[age];
-    tint=dodge?0:alpha;
+    tint=dodge?alpha*3u/4:alpha;
     for(i=0;i<2;i++) {
         const u8 *d=hint_words[i?button:word];
         /* The native fourth-box renderer expands around a fixed center. Keep
-         * the word at unit scale; apply its exact pulse only to the binding. */
-        PolyFT4_DrawScaledCentered_Exe(alpha,tint,tint,x+d[2]/2,y+3,
+         * the word at 0.75x; pulse only the binding around that smaller base. */
+        PolyFT4_DrawScaledCentered_Exe(alpha,tint,tint,x+(d[2]*3u/4)/2,y+2,
             g_HudSprites[0].u+d[0],g_HudSprites[0].v+d[1],
             g_HudSprites[1].clut+(12-dodge*8)*0x40,d[2],7,
-            g_HudSprites[0].tpage,i?scale:4096,0,OT_TOP_SLOT(0));x+=d[2]+5;
+            g_HudSprites[0].tpage,i?scale*3u/4:3072,0,OT_TOP_SLOT(0));x+=d[2]*3u/4+5;
     }
 }
 static __attribute__((noinline)) void action_hints(int side)
 {
     MatchSide *m=&g_MatchSide[side],*other=&g_MatchSide[side^1],*source=0;
-    ActionHint *h=&CE_ActionHints[side]; int cutoff,attack=0,word=6,step,power;
+    ActionHint *h=&CE_ActionHints[side]; int cutoff,attack=0,word=6,step;
     if(other->attack_state && (other->attack_power&1)) source=other;
     else if(m->attack_state && !(m->attack_power&1)) source=m;
-    power=source?source->attack_power:0;
-    if(h->power!=power) {h->power=power;h->beat=g_BeatIndex;}
     if(!g_CommandsStarted || g_FlowStep!=3 || g_GameType>=3 || g_SectionTurn!=3 ||
        m->recover_bars>0 || !m->command_id ||
        (m->last_attacker&~1)==6 || m->last_attacker==15)goto fade;
     /* Native D6b/D6c rejects responses during these unavoidable victim holds. */
     if(source) {
-        /* Launch is judged just after the previous fourth beat. BeatIndex
-         * counts crossed timestamps: response beats3/4 are launch+3/+4.
-         * Native trace: launch index4, third7, fourth8 (clock780/810). */
-        if((unsigned)(g_BeatIndex-h->beat-3)<2) {
-            action_label(side,7,128,1);word=8;
-        }
+        /* New CE policy: show the response for the entire incoming attack,
+         * including all four response beats. Native power parity handles reflects. */
+        action_label(side,7,128,1);word=8;
     } else if(m->attack_state)goto fade;
     if(!m->attack_stock)goto fade;
     /* The section clock leads by four ticks; use the actual chart timestamp. */
