@@ -290,7 +290,7 @@
    "component": "Main Executable",
    "name": "CE_StageForRouteOpponent",
    "confidence": "Confirmed",
-   "evidence": "a0 = route marker: 19 (CE Frida marker) -> 0; else j 8002EF38 which maps a0 >= 12 through byte table 0x80052E08. CharacterSelect_TryCommit stores the result (a0) to 0x8005FB56. CE 2026-11-02: the bound at 800187D0 covers routes 19..127 (Studio edit)."
+   "evidence": "a0 = route marker: 19 (CE Frida marker) -> 0; else j 8002EF38 which maps a0 >= 12 through byte table 0x80052E08. CharacterSelect_TryCommit stores the result (a0) to 0x8005FB56. CE 2026-11-02: the bound at 800187D0 covers routes 19..127 (Studio edit). Effective table base 80052E14 indexed by marker-12 (tools/native_tables.py EXCLUDE). Reconstructed 2026-11-04 as select_stage_for_marker() inside the compiled CharacterSelect_TryCommit; the VS path does not use it."
   },
   {
    "address": "8002D8B0",
@@ -313,7 +313,7 @@
    "component": "Main Executable",
    "name": "CE_LoadStagePickerThenMusic",
    "confidence": "Confirmed",
-   "evidence": "frida_runtime.s load_stage_ui; loads entry 43 to 0x800A8000, j 80092928.",
+   "evidence": "frida_runtime.s load_stage_ui, all ten words Studio edits: loads entry 43 to 0x800A8000, then j 800A8A00 (the port asset chain 800A8A00 -> 800A8260 -> 800A8A68 -> 800A8100 -> SelectMusic_Start, re-read 2026-11-04). tools/roster.py retargets the j at 8002D9D4 to Roster_SelectOpen at relink. Tail-called by the compiled CE_Select_LoadIconsAndDescriptors (entry pinned).",
    "label_only": true
   },
   {
@@ -321,7 +321,7 @@
    "component": "Main Executable",
    "name": "Frida_Select_PreserveCostume",
    "confidence": "Confirmed",
-   "evidence": "frida_select_costumes.s; id 18 -> 0 with costume (c&1)|2; j 80090B34. Name kept from the existing Main Executable analysis.",
+   "evidence": "frida_select_costumes.s; id 18 -> 0 with costume (c&1)|2; j 80090B34. Name kept from the existing Main Executable analysis. 2026-11-04: the 1P commit applies this rule (and the whole identity chain) in compiled C (select_commit_identity); the VS stage commit still jumps here.",
    "label_only": true,
    "retired": [
     "CE_FridaSelectCostume"
@@ -853,7 +853,7 @@
    "component": "Main Executable",
    "name": "CE_SelectConfirmState",
    "confidence": "Confirmed",
-   "evidence": "CE fragment (not a separate Ghidra function; it sits in padding after 800240F8). Called from CharacterCursor_Input 80091D68 with a1 = g_GameType, a2 = 4: returns 3 (decided) for Dance View or when the CE debug launch marker 8002ED48 is 1, else 2 (command mode). Decompiled 2026-11-01 into decomp/character_select/readable/character_select/select_cursor.c."
+   "evidence": "CE fragment (not a separate Ghidra function; it sits in padding after 800240F8). Called from CharacterCursor_Input 80091D68 with a1 = g_GameType, a2 = 4: returns 3 (decided) for Dance View or when the CE debug launch marker 8002ED48 is 1, else 2 (command mode). Decompiled 2026-11-01 into decomp/character_select/readable/character_select/select_cursor.c. 2026-11-04: inlined as select_confirm_state() in the compiled CharacterCursor_Input; no remaining caller executes the fragment."
   },
   {
    "address": "80017A50",

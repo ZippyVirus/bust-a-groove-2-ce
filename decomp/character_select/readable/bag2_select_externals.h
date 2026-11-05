@@ -29,34 +29,41 @@
 #define g_SelectScreen        RAM(SelectScreenState, 0x80096CBC)
 
 /* ---- Main executable globals (Confirmed unless noted) ---------------------- */
-#define g_GameType            RAM(s16, 0x8005E6A4) /* Likely values: 1 1P, 2 VS, 3 one-player + stage select (CE Debug Practice), 4 Dance View, 5 ending */
-#define g_GlobalState         RAM(s32, 0x8005E7B4) /* 33 = overlay transition */
-#define g_NextState           RAM(s32, 0x80060CC0)
-#define g_NextOverlayMode     RAM(s8, 0x80060CC4)
-#define g_PlayerCharacter     ((s32 *)0x8005FB90) /* [side] */
-#define g_PlayerCostume       ((u8 *)0x8005FB58) /* [side]; CE uses 2/3 for Frida */
-#define g_PlayerCommandMode   ((u8 *)0x8005FBBC) /* [side] */
-#define g_ActiveSide          RAM(s8, 0x8005FBB8)
-#define g_StageId             RAM(s16, 0x8005FB56)
-#define g_StageRandom         RAM(u8, 0x8005FB4C) /* Likely */
-#define g_ChallengerFlag      RAM(u8, 0x8005FB71) /* Likely */
+/* Since 2026-11-04 every global the final relink moves (tools/relayout.py: BSS from
+ * 8005E2E0, the save instances, the libcd cache) is an address-marked extern, not a
+ * raw-address macro: ce_c_functions.marker_bindings binds it as a symbol, so each
+ * access gets its own %hi/%lo pair. GCC shares one lui between nearby constant
+ * addresses, which the relink cannot split once they move into different upper
+ * halves (it stops the build: "no common upper half after the move"). */
+extern s16 g_GameType; /* @0x8005E6A4 */          /* Likely values: 1 1P, 2 VS, 3 one-player + stage select (CE Debug Practice), 4 Dance View, 5 ending */
+extern s32 g_GlobalState; /* @0x8005E7B4 */       /* 33 = overlay transition */
+extern s32 g_NextState; /* @0x80060CC0 */
+extern s8 g_NextOverlayMode; /* @0x80060CC4 */
+extern s32 g_PlayerCharacter[2]; /* @0x8005FB90 */ /* [side] */
+extern u8 g_PlayerCostume[2]; /* @0x8005FB58 */   /* [side]; CE uses 2/3 for Frida */
+extern u8 g_PlayerCommandMode[2]; /* @0x8005FBBC */ /* [side] */
+extern s8 g_ActiveSide; /* @0x8005FBB8 */
+extern s16 g_StageId; /* @0x8005FB56 */
+extern u8 g_StageRandom; /* @0x8005FB4C */        /* Likely */
+extern u8 g_ChallengerFlag; /* @0x8005FB71 */     /* Likely */
 extern u8 g_RouteIndex; /* @0x8005FB50 */
 extern u8 g_RouteNode; /* @0x8005FC7C */
-#define g_RouteTable          ((u8 *)0x800526AC) /* 4 routes x 17 */
-#define g_SaveUnlockFlags     ((u8 *)0x8004F667) /* 8 bytes -> objects 6, 11..17 */
-#define g_SaveDanceViewFlags  ((u8 *)0x8004F66F) /* 18 bytes, Likely */
-#define g_XaTrackPlaying      RAM(s16, 0x8008A350) /* -1 = none */
-#define g_FrameStep           RAM(s32, 0x8006EE8C) /* frames since last update (Frame_Begin) */
-#define g_PrimNext            RAM(u32 *, 0x80052E10) /* GPU packet allocator */
-#define g_OrderingTable       RAM(u32 *, 0x8006EE88) /* UI ordering table */
-#define g_OrderingTableTop    RAM(u32 *, 0x8006EE74) /* 4-entry table: text and the exit fade */
-#define g_SinTable            ((s16 *)0x8004F800) /* Likely 4096-step sine; +0x400 = cosine */
-#define g_UnknownE6CC         RAM(s32, 0x8005E6CC) /* cleared at init. Unknown */
-#define g_CE_DebugRoute       ((u8 *)0x8002ED48) /* CE: [0]==2 Debug Practice, [1] stage|0x80 */
+#define g_RouteTable          ((u8 *)0x800526AC) /* 4 routes x 17 (a native table; tools/native_tables.py) */
+extern u8 g_SaveUnlockFlags[8]; /* @0x8004F667 */ /* -> objects 6, 11..17 (save instance; tools/save_block.py) */
+extern u8 g_SaveDanceViewFlags[18]; /* @0x8004F66F */ /* Likely */
+extern s16 g_XaTrackPlaying; /* @0x8008A350 */    /* -1 = none */
+extern s32 g_FrameStep; /* @0x8006EE8C */         /* frames since last update (Frame_Begin) */
+#define g_PrimNext            RAM(u32 *, 0x80052E10) /* GPU packet allocator (initialised data, not moved) */
+extern u32 *g_OrderingTable; /* @0x8006EE88 */    /* UI ordering table */
+extern u32 *g_OrderingTableTop; /* @0x8006EE74 */ /* 4-entry table: text and the exit fade */
+#define g_SinTable            ((s16 *)0x8004F800) /* Likely 4096-step sine; +0x400 = cosine (not moved) */
+extern s32 g_UnknownE6CC; /* @0x8005E6CC */       /* cleared at init. Unknown */
+#define g_CE_DebugRoute       ((u8 *)0x8002ED48) /* CE: [0]==2 Debug Practice, [1] stage|0x80 (code area) */
 
-/* Pad words, 8-byte stride per side. */
-#define PAD_HELD(side)        RAM(u16, 0x8005FD60 + (side) * 8)
-#define PAD_PRESSED(side)     RAM(u16, 0x8005FD62 + (side) * 8)
+/* Pad words, 8-byte stride per side: +0 held, +2 newly pressed. */
+extern u16 g_PadWords[8]; /* @0x8005FD60 */
+#define PAD_HELD(side)        (g_PadWords[(side) * 4])
+#define PAD_PRESSED(side)     (g_PadWords[(side) * 4 + 1])
 
 /* ---- Ordering-table slots (byte offsets into g_OrderingTable) -------------- */
 /* Each select draw call links its packet at a fixed slot; observed offsets:   */

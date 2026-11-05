@@ -13,7 +13,7 @@
      "keep_name": true,
      "prototype": "void CharacterSelect_Init(void)",
      "confidence": "Confirmed",
-     "evidence": "Called through the overlay entry; clears 0x80096CBC, loads assets, builds unlock masks, calls the CE grid init at 0x800A20A4.",
+     "evidence": "Called through the overlay entry; clears 0x80096CBC, loads assets, builds unlock masks, calls the CE grid init at 0x800A20A4. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Screen entry. Resets SelectScreenState (0x80096CBC), loads entry-13 assets (SelectAssets_Load), runs the CE row-40 loader (CE_Select_LoadRow40 via 80096E3C), builds unlock masks, then builds the 24-cell grid through CE_IconGrid_InitWrapper (800A20A4, jal at 8008F834) with the CE UV table (thunk at 8008F814). Clears the three SelectCursor records and places the icon group: VS (game type 2) centres it at x=256,y=44; 1P uses IconGroup_OriginX_1P[side]. Leaves state 0 and sets global state 0x8005E7B4 = 13. CE edits: 8008F88C/8008F8D4/8008F95C y=44."
     },
     {
@@ -22,7 +22,7 @@
      "keep_name": true,
      "prototype": "void CharacterSelect_Update(void)",
      "confidence": "Confirmed",
-     "evidence": "Calls the state handler table 0x80096A78 indexed by 0x80096CBC every frame.",
+     "evidence": "Calls the state handler table 0x80096A78 indexed by 0x80096CBC every frame. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Per-frame update. Advances the frame counter 0x80096F80, updates XA music, starts an exit fade when Triangle is pressed by a choosing player or the music stopped (0x8008A350 == -1), runs ScreenFade_UpdateExit(33, exit_mode, exit_state), then calls SelectStateHandlers[state]."
     },
     {
@@ -30,7 +30,7 @@
      "name": "ScreenFade_UpdateExit",
      "prototype": "int ScreenFade_UpdateExit(int next_global_state, char exit_mode, int exit_state)",
      "confidence": "Confirmed",
-     "evidence": "Writes 0x8005E7B4/0x80060CC0/0x80060CC4 after 0x12 fade frames; documented mode-change globals in docs/RESEARCH.md.",
+     "evidence": "Writes 0x8005E7B4/0x80060CC0/0x80060CC4 after 0x12 fade frames; documented mode-change globals in docs/RESEARCH.md. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "While SelectScreenState.exiting is set: fades a full-screen tile over 16 frames, then after frame 0x12 stores next_global_state to 0x8005E7B4 (33 = overlay transition), exit_state to 0x80060CC0 and exit_mode to 0x80060CC4, sets the mix level to 0, closes the sound groups opened by this screen (Sound_CloseBanksFrom(sound_handle)) and resets frame/graphics state (Frame_ResetGraphics: SetDispMask(0)). Returns 1."
     },
     {
@@ -38,7 +38,7 @@
      "name": "SelectState_Setup",
      "prototype": "int SelectState_Setup(void)",
      "confidence": "Confirmed",
-     "evidence": "Entry 0 of 0x80096A78; tail of SelectCursors_Setup.",
+     "evidence": "Entry 0 of 0x80096A78; tail of SelectCursors_Setup. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "State 0 handler: SelectCursors_Setup(); returns 1."
     },
     {
@@ -46,7 +46,7 @@
      "name": "SelectCursors_Setup",
      "prototype": "int SelectCursors_Setup(void)",
      "confidence": "Confirmed",
-     "evidence": "Calls CharacterCursor_Init for 0x80096EFC/0x80096F1C/0x80096F3C; sets state 1.",
+     "evidence": "Calls CharacterCursor_Init for 0x80096EFC/0x80096F1C/0x80096F3C; sets state 1. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Initialises the P1/P2/stage cursors from the last selections (0x8005FB90/94, 0x8005FB56) and sets state 1. VS: both players choose (state 1); challenger VS: the incumbent is pre-decided (state 3) and the challenger chooses. 1P: only the active side (0x8005FBB8) chooses. Uploads both portraits and, in 1P, formats the profile. Also called after the challenger slide."
     },
     {
@@ -54,7 +54,7 @@
      "name": "SelectState_Choosing",
      "prototype": "int SelectState_Choosing(void)",
      "confidence": "Confirmed",
-     "evidence": "Entry 1 of 0x80096A78.",
+     "evidence": "Entry 1 of 0x80096A78. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "State 1 handler: clears icon cursor bits, runs CommandMode_Input or CharacterCursor_Input per cursor state, marks cursor cells, draws panels, Triangle backs out of command mode/decided, draws the grid. In 1P with the idle side's pad Start (0x800) starts the challenger sequence. Draws profile, heading, background and finally CharacterSelect_TryCommit."
     },
     {
@@ -110,7 +110,7 @@
      "name": "SelectState_BeginExit",
      "prototype": "int SelectState_BeginExit(void)",
      "confidence": "Confirmed",
-     "evidence": "Writes state 5 and fade_timer 0. Retail target of the final-store jal at 800917D0/80091974; CE now reaches it through the Frida fix-up chain.",
+     "evidence": "Writes state 5 and fade_timer 0. Retail target of the final-store jal at 800917D0/80091974; CE now reaches it through the Frida fix-up chain. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "state = 5, fade_timer = 0, returns 1. No direct caller remains: reached by the CE chain 800A211C -> 80096E00 -> 8002DA6C (main exe) -> j here."
     },
     {
@@ -125,8 +125,8 @@
      "entry": "80090D1C",
      "name": "Challenger_Begin",
      "prototype": "int Challenger_Begin(void)",
-     "confidence": "Likely",
-     "evidence": "Sets 0x8005FB71=1 and state 6 when the idle 1P pad presses Start; documented 'special mode flag' in DEBUG_MENU notes.",
+     "confidence": "Confirmed",
+     "evidence": "Sets 0x8005FB71=1 and state 6 when the idle 1P pad presses Start; documented 'special mode flag' in DEBUG_MENU notes. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104). Role confirmed: reached only from SelectState_Choosing when the idle pad presses Start in 1P; the p1_challenger differential scenario runs it into the VS commit.",
      "comment": "'Here comes a challenger': plays sound 0x202, sets 0x8005FB71 (challenger VS flag), state 6, and gives icons alternating sideways velocities for the slide."
     },
     {
@@ -134,7 +134,7 @@
      "name": "SelectState_Challenger",
      "prototype": "int SelectState_Challenger(void)",
      "confidence": "Confirmed",
-     "evidence": "Entry 6 of 0x80096A78.",
+     "evidence": "Entry 6 of 0x80096A78. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "State 6: slides the group back to centre and both panels into VS positions; after 32 frames stores the incumbent's choice, re-runs SelectCursors_Setup and makes the newcomer choose."
     },
     {
@@ -158,7 +158,7 @@
      "name": "CharacterSelect_TryCommit",
      "prototype": "int CharacterSelect_TryCommit(void)",
      "confidence": "Confirmed",
-     "evidence": "Writes 0x8005FB90/94 and 0x8005FB58/59; jal 800A211C at 80091974.",
+     "evidence": "Writes 0x8005FB90/94 and 0x8005FB58/59; jal 800A211C at 80091974. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "When neither cursor is still choosing and both anim_timers reached 8: 1P/challenger: mirror rule, store characters/costumes, first opponent id into 0x8005FB56 from route table 0x800526AC (main-exe 800187CC in between), then CE fix-up 800A211C (objects >= 19 -> Heat; 18 -> Heat costume 2 = Frida) which ends in SelectState_BeginExit. VS without challenger, and game type 3: store both choices, sound 0x202 and StageSelect_Open."
     },
     {
@@ -174,7 +174,7 @@
      "name": "CommandMode_Input",
      "prototype": "int CommandMode_Input(SelectCursor *cursor)",
      "confidence": "Confirmed",
-     "evidence": "Up/Down cycle +0x1F 0..2, copied to 0x8005FBBC[side]; Cross/Circle -> state 3.",
+     "evidence": "Up/Down cycle +0x1F 0..2, copied to 0x8005FBBC[side]; Cross/Circle -> state 3. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Cursor state 2: Up/Down (with auto-repeat) cycle command_mode 0..2 and store it to 0x8005FBBC[side]; Cross/Circle confirms (sound 0x201, state 3). Draws the mode label after 8 frames."
     },
     {
@@ -182,7 +182,7 @@
      "name": "CharacterCursor_Input",
      "prototype": "int CharacterCursor_Input(SelectCursor *cursor)",
      "confidence": "Confirmed",
-     "evidence": "Direction masks 0x80096AF0 x icon links +0x14..+0x17; selectable_mask test; Portrait_Upload on move.",
+     "evidence": "Direction masks 0x80096AF0 x icon links +0x14..+0x17; selectable_mask test; Portrait_Upload on move. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Cursor state 1. Cross (costume 0, or 1 when Select/Start held) or Circle (costume 1) confirm if selectable_mask has the object: sound 0x201, decide_time, state 2 (3 in Dance View). Otherwise 8 directions (4 links + 4 diagonals via neighbours' links) with auto-repeat move to the linked object if unlocked: sound 0x200, Portrait_Upload, profile refresh."
     },
     {
@@ -257,7 +257,7 @@
      "name": "SelectAssets_Load",
      "prototype": "int SelectAssets_Load(void)",
      "confidence": "Confirmed",
-     "evidence": "Loads BUST2 entry 13 to 0x80096FCC, checks BPE_, decompresses, resolves TIM tables 0x80096820/0x80096160/0x800964F0/0x80096760.",
+     "evidence": "Loads BUST2 entry 13 to 0x80096FCC, checks BPE_, decompresses, resolves TIM tables 0x80096820/0x80096160/0x800964F0/0x80096760. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Loads archive entry 13 (retries until the BPE_ magic is present), decompresses it after the compressed copy, opens sound group 0 of child 0 (handle kept in SelectScreenState.sound_handle) and sets reverb type 3 at full depth; then TimTable_DecompressUpload(UI sheets, child 1..) -> TimTable_Resolve(portraits) -> TimTable_Resolve(stage previews) -> TimTable_DecompressUpload(label sheets)."
     },
     {
@@ -274,7 +274,7 @@
      "keep_name": true,
      "prototype": "int IconGrid_Draw(SelectIconGroup *group)",
      "confidence": "Confirmed",
-     "evidence": "24-iteration loop (CE edit 800929A8) calling PolyFT4_DrawRect; cursor frame via IconGrid_DrawCursor.",
+     "evidence": "24-iteration loop (CE edit 800929A8) calling PolyFT4_DrawRect; cursor frame via IconGrid_DrawCursor. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Draws 24 44x28 icons at origin+icon.pos with their UV/CLUT/tpage, then the cursor frame for any icon with cursor_bits."
     },
     {
@@ -291,7 +291,7 @@
      "name": "PlayerPanel_Draw",
      "prototype": "int PlayerPanel_Draw(SelectCursor *cursor)",
      "confidence": "Confirmed",
-     "evidence": "Thunks 800A2464 (portraits) and 800A24B4 (colours).",
+     "evidence": "Thunks 800A2464 (portraits) and 800A24B4 (colours). Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Draws one side's portrait panel: per-state portrait animation (choosing/command mode/decided), player tag, name label and the tinted background. Dim (0x20) when the object is not selectable."
     },
     {
@@ -363,7 +363,7 @@
      "name": "PlayerTag_Draw",
      "prototype": "int PlayerTag_Draw(SelectCursor *cursor, int dx, int dy, int scale_x, int scale_y)",
      "confidence": "Likely",
-     "evidence": "96x28 FT4 from UI record 0x80096850, V offset side*28.",
+     "evidence": "96x28 FT4 from UI record 0x80096850, V offset side*28. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Draws the side's 96x28 player tag above its panel at x = 116 + 184*side."
     },
     {
@@ -371,7 +371,7 @@
      "name": "PanelBackground_Draw",
      "prototype": "int PanelBackground_Draw(void)",
      "confidence": "Confirmed",
-     "evidence": "Two TILE fills between the panel slots.",
+     "evidence": "Two TILE fills between the panel slots. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Fills the two coloured background bands between the P1 and P2 panel slots."
     },
     {
@@ -387,7 +387,7 @@
      "name": "PlayerPanel_DrawChoosing",
      "prototype": "int PlayerPanel_DrawChoosing(SelectCursor *cursor, u8 *rgb_out, u8 shade)",
      "confidence": "Confirmed",
-     "evidence": "Thunks 800A2478 (portraits) and 800A24C8 (colours).",
+     "evidence": "Thunks 800A2478 (portraits) and 800A24C8 (colours). Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Wave-strip wipe-in of the portrait for 8 frames after a move and cross-fades the panel colour from prev_index to index."
     },
     {
@@ -395,7 +395,7 @@
      "name": "PlayerPanel_DrawCommandMode",
      "prototype": "int PlayerPanel_DrawCommandMode(SelectCursor *cursor, u8 *rgb_out)",
      "confidence": "Confirmed",
-     "evidence": "Thunks 800A248C and 800A24DC.",
+     "evidence": "Thunks 800A248C and 800A24DC. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Draws the portrait plus the growing command-mode banner."
     },
     {
@@ -403,7 +403,7 @@
      "name": "PlayerPanel_DrawDecided",
      "prototype": "int PlayerPanel_DrawDecided(SelectCursor *cursor)",
      "confidence": "Confirmed",
-     "evidence": "Thunk 800A24A0.",
+     "evidence": "Thunk 800A24A0. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Draws the portrait with a short shake after the decision."
     },
     {
@@ -411,7 +411,7 @@
      "name": "Sprite_DrawWaveStrips",
      "prototype": "int Sprite_DrawWaveStrips(u8 r, u8 g, u8 b, short x, int y, u8 u, int v, u16 clut, u16 w, int h, u16 tpage, int semi, int strips, int amplitude, u32 *ot)",
      "confidence": "Confirmed",
-     "evidence": "Loops strips SPRT with X offsets from PortraitWaveOffsets (0x80096DB4).",
+     "evidence": "Loops strips SPRT with X offsets from PortraitWaveOffsets (0x80096DB4). Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104). QUIRK: first strip reads PortraitWaveOffsets[g_SelectFrameCounter] unmasked, past the table.",
      "comment": "Draws a sprite as horizontal strips offset by PortraitWaveOffsets. Quirk: the first strip indexes the 32-byte table with the unmasked frame counter (masking happens after, 800954B0/80095544)."
     },
     {
@@ -483,7 +483,7 @@
      "name": "CE_Select_LoadRow40",
      "prototype": "int CE_Select_LoadRow40(void)",
      "confidence": "Confirmed",
-     "evidence": "CE code (frida_select_row_art); loads BUST2 entry 40 (0x28) to 0x80098000 then tail-jumps to 0x800A2000.",
+     "evidence": "CE code (frida_select_row_art); loads BUST2 entry 40 (0x28) to 0x80098000 then tail-jumps to 0x800A2000. Kept as CE machine code on purpose (2026-11-04): Sprite_DrawWaveStrips samples these bytes through its retail out-of-bounds first-strip read (counters 136..187).",
      "comment": "CE. Called from CharacterSelect_Init (replacing the retail music start). Loads archive entry 40 (the Select Extension) to 0x80098000, uploads the FRIDA label TIM, then j CE_Select_LoadIconsAndDescriptors (800A2000), which continues to the picker loader 8002D9B4 and finally SelectMusic_Start."
     },
     {
@@ -802,7 +802,7 @@
      "keep_name": true,
      "prototype": "int CE_Select_LoadIconsAndDescriptors(void)",
      "confidence": "Confirmed",
-     "evidence": "Source ghidra/assembly/select_icons.s 'load'; tail jump edited in Ghidra to 8002D9B4.",
+     "evidence": "Source ghidra/assembly/select_icons.s 'load'; tail jump edited in Ghidra to 8002D9B4. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Uploads the 24-icon atlas (VRAM 960,0), copies the 18 resolved retail portrait records to Select_PortraitSprites, fills records 18..23 with copies of Heat's, points record 18 at Frida's CLUT/pixels in this package, then tail-jumps to main exe 8002D9B4 (loads stage picker entry 43 to 0x800A8000, then SelectMusic_Start)."
     },
     {
@@ -810,7 +810,7 @@
      "name": "CE_IconGrid_InitWrapper",
      "prototype": "int CE_IconGrid_InitWrapper(SelectIcon *icons, void *unused, SelectIconUV *uv, u16 tpage, u16 clut, u8 shade, u8 cursor_bits)",
      "confidence": "Confirmed",
-     "evidence": "select_icons.s 'init'; jal from 8008F834.",
+     "evidence": "select_icons.s 'init'; jal from 8008F834. Compiled C since 2026-11-04 (tools/ce_c_functions.py IN_PLACE; every current instruction read; frame-level differential test, notes/select_1p_c_20261104).",
      "comment": "Zeroes 0x80097000..0x800972AB, re-pushes the three stack arguments and calls IconGrid_Initialize, then sets tpage = 15 for all 24 icons. Returns 1."
     },
     {

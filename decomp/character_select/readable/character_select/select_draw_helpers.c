@@ -31,9 +31,19 @@ static void link_blend_mode(u32 *ot, int semi)
     g_PrimNext = p + 2;
 }
 
+/* NOTATION (inline in the original): link a primitive and then its DR_TPAGE
+ * into the same ordering-table entry, in that order. */
+__attribute__((noinline)) static void ot_link_pair(u32 *ot, void *prim, void *mode)
+{
+    OT_LINK(ot, prim);
+    OT_LINK(ot, mode);
+}
+
 /* ------------------------------------------------------------------------ */
 /* 80095830  PolyFT4_DrawRect                           Confirmed           */
-int PolyFT4_DrawRect(u8 r, u8 g, u8 b, s16 x0, s16 y0, s16 x1, s16 y1,
+/* The corners are full-width register arguments, as the original callers pass
+ * them (unnarrowed sums); only their low halves are stored (sh). */
+int PolyFT4_DrawRect(u8 r, u8 g, u8 b, int x0, int y0, int x1, int y1,
                      u8 u, u8 v, u16 clut, u8 tw, u8 th, u16 tpage, int semi, u32 *ot)
 {
     POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
@@ -146,8 +156,16 @@ void PolyFT4_DrawRotScaled(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clu
 
 /* ------------------------------------------------------------------------ */
 /* 80095434  Sprite_DrawWaveStrips                      Confirmed           */
-/* Checked: raw/linked 80095434; instructions 800954B0 and 80095544 for the
- * unmasked first wave index.                                                */
+/* ENABLED C (in place, 2026-11-04). Retail-original (136 instructions equal retail).
+ * Checked against every instruction, including the unmasked first wave index
+ * (800954B0/80095544), the signed strip height h / strips (break 7 on zero)
+ * and the half-strip start offset rounded toward zero.
+ * QUIRK (retail, preserved): the first strip reads PortraitWaveOffsets[counter]
+ * past the 32-byte table, i.e. the byte at 80096DB4 + g_SelectFrameCounter.
+ * That samples the overlay's tail (CE_Select_LoadRow40 at counters 136..187,
+ * kept byte-identical for this reason), runtime data, the Select Extension's
+ * textures and, after about 12 minutes on the screen, its code area, whose
+ * bytes every C import may change (as earlier imports already did).        */
 int Sprite_DrawWaveStrips(u8 r, u8 g, u8 b, s16 x, int y, u8 u, int v, u16 clut, u16 w,
                           int h, u16 tpage, int semi, int strips, int amplitude, u32 *ot)
 {
@@ -174,8 +192,7 @@ int Sprite_DrawWaveStrips(u8 r, u8 g, u8 b, s16 x, int y, u8 u, int v, u16 clut,
         s->w = w; s->h = (s16)strip_h;
         wave = (wave + 1) & 31;
         SetDrawTPage(mode, 1, 1, tp);
-        OT_LINK(ot, s);
-        OT_LINK(ot, mode);
+        ot_link_pair(ot, s, mode);
         y += strip_h;
         v += strip_h;
     }

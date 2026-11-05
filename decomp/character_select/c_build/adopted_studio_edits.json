@@ -1,0 +1,55 @@
+{
+ "_about": "Exported Studio edits inside original routines that a C replacement owns. Each word pins the preserved baseline bytes and the exported edited bytes (tools/ce_c_functions.py merge_regions). The C source reproduces the edited behaviour; see the routine comment.",
+ "CharacterCursor_Input": {
+  "80091D68": [
+   "0200a614",
+   "3f90000c"
+  ],
+  "80091D6C": [
+   "02000224",
+   "00000000"
+  ],
+  "80091D70": [
+   "03000224",
+   "00000000"
+  ]
+ },
+ "SelectCursors_Setup": {
+  "8008FF0C": [
+   "08614224",
+   "18614224"
+  ],
+  "8008FF48": [
+   "0c000224",
+   "12000224"
+  ],
+  "8009002C": [
+   "08614224",
+   "18614224"
+  ],
+  "80090060": [
+   "0c000224",
+   "12000224"
+  ]
+ },
+ "CharacterSelect_Init": {
+  "8008F88C": [
+   "22000624",
+   "2c000624"
+  ],
+  "8008F8D4": [
+   "22000624",
+   "2c000624"
+  ],
+  "8008F95C": [
+   "22000624",
+   "2c000624"
+  ]
+ },
+ "CE_Select_LoadIconsAndDescriptors": {
+  "800A209C": [
+   "4a4a0208",
+   "6db60008"
+  ]
+ }
+}

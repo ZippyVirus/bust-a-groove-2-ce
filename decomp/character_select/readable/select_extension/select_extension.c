@@ -32,9 +32,14 @@ extern TimSprite Select_PortraitSprites[24];       /* 800A2900 */
 
 /* ------------------------------------------------------------------------ */
 /* 800A2000  CE_Select_LoadIconsAndDescriptors           Confirmed          */
-/* Entered by a tail jump from CE_Select_LoadRow40 (80096E68).              */
+/* ENABLED C (in place, 2026-11-04). NEW CE C reconstructing CE code (41
+ * instructions, all read; the tail jump 800A209C is a Studio edit, adopted).
+ * Entered by a tail call from CE_Select_LoadRow40. The records are copied
+ * word by word, as the original loops do (no struct-copy helper exists).    */
 int CE_Select_LoadIconsAndDescriptors(void)
 {
+    u32 *dst = (u32 *)Select_PortraitSprites;
+    const u32 *src = (const u32 *)Retail_PortraitSprites;
     int i;
 
     /* 1) Upload the 24-icon atlas: RECT at 0x800A320C = (960,0,44,196). */
@@ -42,28 +47,33 @@ int CE_Select_LoadIconsAndDescriptors(void)
 
     /* 2) Copy the 18 retail portrait records, already resolved by
      *    SelectAssets_Load, word by word (0xD8 words = 18 * 0x30 bytes). */
-    for (i = 0; i < 18; i++)
-        Select_PortraitSprites[i] = Retail_PortraitSprites[i];
+    for (i = 0; i < 18 * 12; i++)
+        *dst++ = *src++;
 
     /* 3) Objects 18..23 start as complete copies of Heat's record (0x30 bytes
      *    = 12 words, copied six times). */
-    for (i = 18; i < 24; i++)
-        Select_PortraitSprites[i] = Select_PortraitSprites[0];
+    for (i = 0; i < 6; i++) {
+        int k;
+        for (k = 0; k < 12; k++)
+            *dst++ = ((const u32 *)Select_PortraitSprites)[k];
+    }
 
     /* 4) Object 18 (Frida) points at the portrait inside this package. */
     Select_PortraitSprites[18].clut_data  = (void *)0x80098814;
     Select_PortraitSprites[18].pixel_data = (void *)0x80098A20;
 
     /* 5) CE (Ghidra edit 800A209C): j 0x8002D9B4 in the main executable:
-     *    Archive_LoadEntry(43, 0x800A8000) (stage picker), then j 80092928
-     *    SelectMusic_Start. The stack frame is popped in the delay slot. */
+     *    Archive_LoadEntry(43, 0x800A8000) (stage picker), then the port
+     *    asset chain and SelectMusic_Start. The frame is popped in the delay slot. */
     return CE_LoadStagePickerThenMusic();
 }
 
 /* ------------------------------------------------------------------------ */
 /* 800A20A4  CE_IconGrid_InitWrapper                     Confirmed          */
-/* Called (jal at 8008F834) with IconGrid_Initialize's 7 arguments: a0..a3
- * in registers and 3 more on the caller's stack, which it re-pushes.       */
+/* ENABLED C (in place, 2026-11-04). NEW CE C reconstructing CE code (30
+ * instructions, all read). Called (jal at 8008F834) with IconGrid_Initialize's
+ * 7 arguments: a0..a3 in registers and 3 more on the caller's stack, which
+ * it re-pushes.                                                            */
 int CE_IconGrid_InitWrapper(SelectIcon *icons, void *unused, SelectIconUV *uv,
                             u16 tpage, u16 clut, u8 shade, u8 cursor_bits)
 {
