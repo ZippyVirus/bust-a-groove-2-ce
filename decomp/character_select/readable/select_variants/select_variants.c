@@ -3,7 +3,7 @@
  *
  * Each select icon is a family; L1/R1 cycle the highlighted family's variants (costumes and
  * game versions) from a data-driven registry (tools/select_variants.json -> registry.c, built by
- * tools/select_variants.py). Shows a two-digit variant number that fades after the last switch,
+ * tools/select_variants.py). Shows a persistent current/total counter below the stats, ALT above them on even variants,
  * a persistent L1/R1 hint while a family with several variants is highlighted, and the shared
  * "1st Groove" label beneath the name of every BAG1 variant and over the stage-select preview of
  * every BAG1 stage. Both players are independent. Whether a label is drawn comes only from origin
@@ -37,19 +37,13 @@
 #include "select_variants.h"
 
 /* ===== Editable controls =============================================== */
-#define VBL_PER_SECOND   60      /* NTSC USA disc: VSync(-1) counts 60 per second */
-#define NUMBER_SHOW      VBL_PER_SECOND             /* visible for one second after the last switch */
-#define NUMBER_FADE      (VBL_PER_SECOND / 4)       /* then fades for a quarter second */
-#define HINT_PALETTE     5       /* Controller Remap row colour (Text(..., 5, 0, 1, ...)) */
-#define NUMBER_SOURCE    7       /* font palette row copied for the number: white fill with a blue
-                                    outline, the stats font's palette 3 (cream fill, orange outline)
-                                    in the complementary hue. Row 4's ramp runs the other way and
-                                    washed out on blue portraits (runtime screenshots 2026-11-01). */
-#define FONT             1       /* the stats font, also the Controller Remap font */
-#define CORNER_X         12      /* hint cluster inset from the outer screen edge (overscan-safe) */
-#define CORNER_Y         16
-#define NUMBER_LEVEL     0x80    /* texture modulation (0x80 = neutral; brighter washed the outline out) */
-#define CLUSTER_GAP      4
+#define HINT_PALETTE     5       /* native blue hint font palette */
+#define FONT             1       /* native stats font */
+#define HINT_Y           219     /* lowered five pixels from214 */
+#define STATS_PALETTE    3       /* same cream/orange as the stat values */
+#define STATS_INSET      4       /* from the card's right edge */
+#define COUNTER_GAP      4       /* below the stats frame */
+#define ALT_GAP          12      /* above the stats frame */
 #define LABEL_GAP        1       /* pixels between the name box and the 1st Groove label */
 #define LABEL_RAISE      7       /* ... minus the name box's empty bottom rows: the label sits right
                                     under the lettering (user requests 2026-11-02: "much higher" from
@@ -77,14 +71,6 @@
 #define LABEL_U          0
 #define LABEL_V          120
 #define LABEL_INK_RIGHT  109     /* first column right of the label's ink (Studio export, 1st Groove) */
-/* The number's palette: NUMBER_SOURCE with the STP bit on every visible entry (the font CLUT has
- * STP only on its last entry, so blend modes would barely touch the glyphs), uploaded to a free
- * CLUT row at (944, 440). Font_DrawText reaches it as palette 16 + 200: palettes >= 16 take the
- * CLUT column of g_FontSheets[1] (944, 240) but keep the glyph page of g_FontSheets[0]. */
-#define NUMBER_CLUT_X    944
-#define NUMBER_CLUT_Y    440
-#define NUMBER_PALETTE   (16 + (NUMBER_CLUT_Y - 240))
-
 #define PAD_L1           0x0004
 #define PAD_R1           0x0008
 #define PAD_POOL_KEEP    (~(0x0040 | 0x0020 | 0x0100 | 0x0800))   /* not Cross, Circle, Select, Start */
@@ -123,7 +109,6 @@ int  PolyFT4_DrawRect(u8 r, u8 g, u8 b, s16 x0, s16 y0, s16 x1, s16 y1, u8 u, u8
 extern const SelectFamily variant_families[24];      /* registry.c (generated) */
 extern const SelectVariant variant_table[];
 extern const u8 first_groove_pixels[LABEL_W / 2 * LABEL_H];
-extern const u16 number_source_row[16];
 extern const u8 stage_flags[STAGE_IDS];              /* registry.c: VARIANT_FIRST_GROOVE per stage id */
 extern const unsigned int stage_previews[STAGE_IDS]; /* registry.c: added stages' preview TIM addresses */
 
@@ -136,7 +121,6 @@ typedef struct VariantState {
     u8  shown[2];              /* portrait key believed to be in the side's VRAM slot */
     u8  confirmed[2];          /* the side confirmed this family/variant itself */
     u32 switched[2];           /* VSync(-1) at the last L1/R1 (0: none since the family changed) */
-    u16 number_clut[16];
     u16 portrait_clut[256];    /* VARIANT_SWAP_RB fixture CLUT */
     s8  stage_timer;           /* stage cursor anim_timer seen last frame (stage label shake) */
 } VariantState;
@@ -144,7 +128,6 @@ typedef struct VariantState {
 static VariantState st = { 0xFF, 0, { 0xFF, 0xFF } };
 
 static const s16 label_rect[4] = { 960, 376, LABEL_W / 4, LABEL_H };
-static const s16 number_rect[4] = { NUMBER_CLUT_X, NUMBER_CLUT_Y, 16, 1 };
 
 static const SelectVariant *current(int side, int object)
 {
@@ -215,14 +198,7 @@ static void upload_portrait(int side, int key)
  * case another upload reused the rows. The number palette is rebuilt from the live font CLUT. */
 static void upload_assets(void)
 {
-    int i;
-
     LoadImage(label_rect, first_groove_pixels);
-    /* number_source_row: font palette row NUMBER_SOURCE, copied by the generator from the font
-     * TIM's CLUT (BUST2.BIN entry 0 child 0, uploaded to (896,240)); entry 0 stays transparent. */
-    for (i = 0; i < 16; i++)
-        st.number_clut[i] = number_source_row[i] ? (number_source_row[i] | 0x8000) : 0;
-    LoadImage2(number_rect, st.number_clut);
 }
 
 /* NEW CE: stats-font caption with dedicated colon/slash glyphs from
@@ -236,32 +212,43 @@ static const CaptionGlyph *caption_glyph(int c,const u8 *table)
     if(c=='/')return &caption_punctuation[1];
     return (const CaptionGlyph *)(table+4+(c-32)*3);
 }
-static void draw_variant_hint(void)
+static void draw_small_text(const char *caption,int right,int y,int palette)
 {
-    const char *caption="CHANGE VARIANT: L1/R1",*text;
+    const char *text;
     const u8 *table=(*(const u8 * volatile *)(LINKED_FONT_TABLES+FONT*4));
     const TimSprite *sheet=(const TimSprite *)LINKED_FONT_SHEETS;
     int width=0,advance=0,left;
     for(text=caption;*text;text++)
         width+=*text==' '?9:caption_glyph(*text,table)->width;
-    left=480-width*3/4;
+    left=right-width*3/4;
     for(text=caption;*text;text++) {
         const CaptionGlyph *g;
         if(*text==' ') {advance+=9;continue;}
         g=caption_glyph(*text,table);
-        PolyFT4_DrawRect(0x80,0x80,0x80,left+advance*3/4,214,
-            left+(advance+g->width)*3/4,214+table[2]*3/4,
-            sheet->u+g->u,sheet->v+g->v,sheet->clut+HINT_PALETTE*0x40,
+        PolyFT4_DrawRect(0x80,0x80,0x80,left+advance*3/4,y,
+            left+(advance+g->width)*3/4,y+table[2]*3/4,
+            sheet->u+g->u,sheet->v+g->v,sheet->clut+palette*0x40,
             g->width,table[2],sheet->tpage,0,(*(u32 * volatile *)LINKED_FONT_OT_TOP));
         advance+=g->width;
     }
 }
-static void draw_cluster(int side, u32 now, const SelectVariant *v, int number)
+static void draw_stats_labels(int side,const SelectVariant *v,int number,int total)
 {
-    (void)now;(void)number;
+    const TimSprite *card=(const TimSprite *)0x80096970; /* SelectUiSprites[7] */
+    int right;
+    char text[6];
     if (v && (v->flags & VARIANT_TEMP_PORTRAIT))
         Font_DrawText(0x80, 0x80, 0x80, side ? 512 - 8 - Font_TextWidth("TEMP ART", FONT) : 8, 150,
                       HINT_PALETTE + 1, 0, FONT, "TEMP ART");
+    /* Profile_Draw (80093FB0) draws this card only for the active side,
+     * outside VS, while the other cursor is inactive. Match its real frame
+     * geometry so these labels follow the stats on either side. */
+    if(side!=ACTIVE_SIDE || GAME_TYPE==2 || CURSORS[side^1].state!=CURSOR_INACTIVE)return;
+    right=0xA3+card->w+side*(0xBC-card->w)-STATS_INSET;
+    text[0]='0'+number/10; text[1]='0'+number%10; text[2]='/';
+    text[3]='0'+total/10; text[4]='0'+total%10; text[5]=0;
+    draw_small_text(text,right,0x4B+card->h+COUNTER_GAP,STATS_PALETTE);
+    if(st.variant[side]&1)draw_small_text("ALT",right,0x4B-ALT_GAP,STATS_PALETTE);
 }
 
 /* Explicit identities (separate BAG1 ports): after the native commit chain has stored and fixed
@@ -431,7 +418,8 @@ static void frame(void)
     if (CE_MARKER != 0 && !debug && !in_pool)
         return;
     stage_label();
-    if(s->state==SELECT_STATE_CHOOSING && !s->exiting)draw_variant_hint();
+    if(s->state==SELECT_STATE_CHOOSING && !s->exiting)
+        draw_small_text("CHANGE VARIANT: L1/R1",480,HINT_Y,HINT_PALETTE);
     for (side = 0; side < 2; side++) {
         SelectCursor *c = &CURSORS[side];
         int object = c->index, key;
@@ -468,7 +456,6 @@ static void frame(void)
                 }
                 st.variant[side] = (u8)i;
                 st.switched[side] = now | 1;
-                LoadImage2(number_rect, st.number_clut);
                 Sfx_Play(SFX_SWITCH, -1, -1, -1);
                 /* The same transition as moving to another character: CharacterCursor_Input
                  * restarts the panel animation with the old colour as the cross-fade source
@@ -497,7 +484,8 @@ static void frame(void)
         if (s->state == SELECT_STATE_CHOOSING && !s->exiting && c->state == CURSOR_CHOOSING
                 && (in_pool ? pool_entries(f, f->count - 1) > 1 : f->count > 1)
                 && !(debug && side && CURSORS[0].state != CURSOR_DECIDED))
-            draw_cluster(side, now, v, in_pool ? pool_entries(f, st.variant[side]) : st.variant[side] + 1);
+            draw_stats_labels(side,v,in_pool?pool_entries(f,st.variant[side]):st.variant[side]+1,
+                         in_pool?pool_entries(f,f->count-1):f->count);
     }
     if (s->state == SELECT_STATE_EXIT_FADE && !in_pool) {
         if (!st.applied)
