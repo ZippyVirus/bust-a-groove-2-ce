@@ -51,3 +51,9 @@ Hardware, exhaustive character/controller/mode combinations and full campaigns
 were not repeated for these UI-only changes. Source and handoff are scoped;
 pre-existing primary edits remain preserved. Local OneDrive BIN/CUE copies were
 hash-verified by the wrapper; cloud upload is not claimed.
+
+Worktree index note: EOL_ONLY_PATHS.json lists unchanged-text source copies
+whose exact line endings were retained for guarded receipt hashes. As in the
+select task's handoff, they are assume-unchanged only in this isolated task's
+index after normalized bytes were checked against HEAD. The primary index is
+untouched; ordinary source edits there remain visible.
