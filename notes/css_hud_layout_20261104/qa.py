@@ -14,7 +14,7 @@ sys.path.insert(0,str(ROOT/'tools'))
 import hud_hints as H
 card=Path('C:/Bust a Groove 2 CE/BAG2_build/memorycards/BAG2CE.mcd')
 before=hashlib.sha256(card.read_bytes()).hexdigest()
-report={'endpoint':drv.URL,'candidate':str(drv.CUE),'checks':{},'attack':[]}
+report={'disc_sha256':json.loads((drv.CUE.parent/'BUILD.json').read_text(encoding='utf-8'))['BAG2CE_USA.bin'],'endpoint':drv.URL,'candidate':str(drv.CUE),'checks':{},'attack':[]}
 
 def packets(name):
     path=OUT/(name+'.ram')
@@ -35,10 +35,19 @@ def packets(name):
     shot(name,OUT)
     return hints
 
-boot(speed=2);one_player();call('pause');shot('css_caption',OUT)
+boot(speed=2);one_player();time.sleep(3);call('pause')
+for _ in range(4):V.step()
+shot('css_caption',OUT)
 report['checks']['css_state']=state()==13
 call('continue');choose(7);tap('Cross',.5);tap('Cross',1.5);wait(STATE,15,60)
-time.sleep(2);call('pause');report['campaign']=packets('campaign_hints')
+deadline=time.monotonic()+60
+while time.monotonic()<deadline:
+    if read(0x8005E7B8)==1 and read(0x8005E7BC)==3 and read(0x8005FC06,1):break
+    time.sleep(.1)
+else:raise RuntimeError('Campaign did not reach active gameplay')
+call('pause')
+for _ in range(4):V.step()
+report['campaign']=packets('campaign_hints')
 report['checks']['campaign_loaded']=state()==15
 V.prepare(p1=7,p2=20,mode2=1,stage=16,p1_cpu=255,p2_cpu=255,start_clock=600)
 # Launch a genuine P2 R1 attack at the fourth beat; no judgment/state writes.
@@ -46,14 +55,15 @@ for frame in range(220):
     now=read(0x8008A354)
     bar=read(0x8005FB74,2)
     target=read(0x8005F7E0+(bar+3)*2,2)
-    if 0<=target-now<=2:break
+    if read(0x8005FC06,1) and 0<=target-now<=2:break
     V.step()
 else:raise RuntimeError('Could not reach a fourth beat')
-call('press_button',button='R1',slot=1)
-for _ in range(4):V.step()
-call('release_button',button='R1',slot=1)
-s=raw(0x8005FC18+50,50)
-if not s[44]:raise RuntimeError('P2 R1 did not launch a native attack')
+call('press_button',button='Circle',slot=0,duration_frames=1)
+call('press_button',button='R1',slot=1,duration_frames=1)
+for _ in range(40):
+    V.step();s=raw(0x8005FC18+50,50)
+    if s[44]:break
+else:raise RuntimeError('P2 R1 did not launch a native attack')
 seen=set()
 for frame in range(190):
     beat=read(0x8005F7C0,2);s=raw(0x8005FC18+50,50)

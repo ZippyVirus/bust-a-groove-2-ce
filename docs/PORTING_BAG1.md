@@ -1082,7 +1082,7 @@ reports remain explicitly unconfirmed. Hardware and exhaustive seed/roster
 cross-products are not established by the passing checks.
 
 Shared CSS/HUD layout (2026-11-04): the static CHANGE VARIANT: L1/R1 caption
-is drawn once at the bottom right (right margin12, y214), retaining the native
+is drawn once at the bottom right (right margin32, y214), retaining the native
 font1 lettering and palette5. Resident font0 supplies the colon/slash absent
 from font1, vertically centred at y215; no font tables/palettes are modified.
 Attack/Parry/Dodge hints render at0.75x (source texel crops unchanged); the
