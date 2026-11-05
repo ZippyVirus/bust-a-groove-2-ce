@@ -194,8 +194,8 @@ static void upload_portrait(int side, int key)
     st.shown[side] = (u8)key;
 }
 
-/* Uploads that must be in VRAM while the screen runs; repeated on every screen-state change in
- * case another upload reused the rows. The number palette is rebuilt from the live font CLUT. */
+/* Re-upload the 1st Groove label after screen-state changes in case another
+ * upload reused its rows. Stats labels use the native font palette directly. */
 static void upload_assets(void)
 {
     LoadImage(label_rect, first_groove_pixels);

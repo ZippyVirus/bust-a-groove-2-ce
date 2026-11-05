@@ -9,7 +9,7 @@ class StatsLabels(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.blob,cls.report=V.build(write=False)
 
-    def draw(self,variant,side=0,object=0,mode=1,other=0,cursor_state=1):
+    def draw(self,variant,side=0,object=0,mode=1,other=0,cursor_state=1,pool=False):
         u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32|UC_MODE_LITTLE_ENDIAN);u.mem_map(0,0x200000)
         def put(a,v,n=4):u.mem_write(a&0x1fffff,(v&((1<<(n*8))-1)).to_bytes(n,'little'))
         def get(a,n=4):return int.from_bytes(u.mem_read(a&0x1fffff,n),'little')
@@ -18,6 +18,7 @@ class StatsLabels(unittest.TestCase):
         g={k:int(v,16)for k,v in self.report['globals'].items()}
         put(state,1,1);put(state+2+side,object,1);put(state+4+side,variant,1)
         put(g['LINKED_ACTIVE_SIDE'],side,1);put(g['LINKED_GAME_TYPE'],mode,2)
+        if pool:put(g['LINKED_CE_MARKER'],4,1)
         put(0x80096CBC,1);put(0x80096EFC+side*32+26,object,1)
         put(0x80096EFC+side*32+30,cursor_state,1);put(0x80096EFC+(side^1)*32+30,other,1)
         put(0x80096970+16,144,2);put(0x80096970+18,112,2)
@@ -59,6 +60,11 @@ class StatsLabels(unittest.TestCase):
         calls=self.draw(1,cursor_state=2)
         self.assertEqual(''.join(c['char']for c in calls if c['y']==63),'ALT')
         self.assertEqual(''.join(c['char']for c in calls if c['y']==191),'02/04')
+
+    def test_pool_counts_identities_and_does_not_call_first_groove_an_alt(self):
+        calls=self.draw(2,pool=True)
+        self.assertEqual(''.join(c['char']for c in calls if c['y']==191),'02/02')
+        self.assertFalse(any(c['y']==63 for c in calls))
 
     def test_no_stats_labels_without_a_stats_card(self):
         for mode,other in ((2,0),(1,1)):
