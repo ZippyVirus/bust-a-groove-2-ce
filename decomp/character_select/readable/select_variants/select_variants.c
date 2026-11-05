@@ -40,8 +40,7 @@
 #define HINT_PALETTE     5       /* native blue hint font palette */
 #define FONT             1       /* native stats font */
 #define HINT_Y           219     /* lowered five pixels from214 */
-#define STATS_PALETTE    3       /* same cream/orange as the stat values */
-#define STATS_INSET      4       /* from the card's right edge */
+#define STATS_INSET      8       /* from the card's right edge (4 until 2026-11-05: "slightly to the left") */
 #define COUNTER_GAP      4       /* below the stats frame */
 #define ALT_GAP          12      /* above the stats frame */
 #define LABEL_GAP        1       /* pixels between the name box and the 1st Groove label */
@@ -203,16 +202,20 @@ static void upload_assets(void)
 
 /* NEW CE: stats-font caption with dedicated colon/slash glyphs from
  * tools/select_caption.py. No global font-table changes or borrowed font0 art.
- * Render at 3/4 scale with the verified native quad helper (80095830). */
+ * Drawn at quarters scale (3 = the caption's 3/4, 4 = full stats size) with the
+ * verified native quad helper (80095830). The glyphs sit at sheet (128,160)/
+ * (136,160): the resident font is never reloaded, and gameplay rows 8/246 upload
+ * over its top-left, which erased the first (0,0)/(8,0) placement after any
+ * match. The right UV edge u+8 must stay below 256 (8-bit wrap). */
 typedef struct CaptionGlyph { u8 u,v,width; } CaptionGlyph;
-static const CaptionGlyph caption_punctuation[2]={{0,0,8},{8,0,8}};
+static const CaptionGlyph caption_punctuation[2]={{128,160,8},{136,160,8}};
 static const CaptionGlyph *caption_glyph(int c,const u8 *table)
 {
     if(c==':')return &caption_punctuation[0];
     if(c=='/')return &caption_punctuation[1];
     return (const CaptionGlyph *)(table+4+(c-32)*3);
 }
-static void draw_small_text(const char *caption,int right,int y,int palette)
+static void draw_small_text(const char *caption,int right,int y,int palette,int quarters)
 {
     const char *text;
     const u8 *table=(*(const u8 * volatile *)(LINKED_FONT_TABLES+FONT*4));
@@ -220,13 +223,13 @@ static void draw_small_text(const char *caption,int right,int y,int palette)
     int width=0,advance=0,left;
     for(text=caption;*text;text++)
         width+=*text==' '?9:caption_glyph(*text,table)->width;
-    left=right-width*3/4;
+    left=right-width*quarters/4;
     for(text=caption;*text;text++) {
         const CaptionGlyph *g;
         if(*text==' ') {advance+=9;continue;}
         g=caption_glyph(*text,table);
-        PolyFT4_DrawRect(0x80,0x80,0x80,left+advance*3/4,y,
-            left+(advance+g->width)*3/4,y+table[2]*3/4,
+        PolyFT4_DrawRect(0x80,0x80,0x80,left+advance*quarters/4,y,
+            left+(advance+g->width)*quarters/4,y+table[2]*quarters/4,
             sheet->u+g->u,sheet->v+g->v,sheet->clut+palette*0x40,
             g->width,table[2],sheet->tpage,0,(*(u32 * volatile *)LINKED_FONT_OT_TOP));
         advance+=g->width;
@@ -247,8 +250,9 @@ static void draw_stats_labels(int side,const SelectVariant *v,int number,int tot
     right=0xA3+card->w+side*(0xBC-card->w)-STATS_INSET;
     text[0]='0'+number/10; text[1]='0'+number%10; text[2]='/';
     text[3]='0'+total/10; text[4]='0'+total%10; text[5]=0;
-    draw_small_text(text,right,0x4B+card->h+COUNTER_GAP,STATS_PALETTE);
-    if(st.variant[side]&1)draw_small_text("ALT",right,0x4B-ALT_GAP,STATS_PALETTE);
+    /* Full stats-text size in the CHANGE VARIANT caption's blue (user, 2026-11-05). */
+    draw_small_text(text,right,0x4B+card->h+COUNTER_GAP,HINT_PALETTE,4);
+    if(st.variant[side]&1)draw_small_text("ALT",right,0x4B-ALT_GAP,HINT_PALETTE,4);
 }
 
 /* Explicit identities (separate BAG1 ports): after the native commit chain has stored and fixed
@@ -419,7 +423,7 @@ static void frame(void)
         return;
     stage_label();
     if(s->state==SELECT_STATE_CHOOSING && !s->exiting)
-        draw_small_text("CHANGE VARIANT: L1/R1",480,HINT_Y,HINT_PALETTE);
+        draw_small_text("CHANGE VARIANT: L1/R1",480,HINT_Y,HINT_PALETTE,3);
     for (side = 0; side < 2; side++) {
         SelectCursor *c = &CURSORS[side];
         int object = c->index, key;

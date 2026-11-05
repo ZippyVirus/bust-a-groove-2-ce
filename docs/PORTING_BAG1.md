@@ -1102,3 +1102,28 @@ remap-aware. Individual Just particles are twice their former size, with the
 same orbit, native clock, colors and lifetime. Pool editor: the focused icon,
 portrait and name follow the selected identity's bit, independently of its
 other version. See notes/opening_neutral_20261105/HANDOFF.md for exact coverage.
+
+CSS/HUD follow-up (2026-11-05, notes/css_glyph_persist_20261105/HANDOFF.md):
+- Shared rule: the resident font sheet (BUST2 row 0, VRAM 896,0 64x240) loads
+  once at boot and is never reloaded. Gameplay rows 8 and 246 upload TIMs over
+  its top left as scratch ((896,0,60,72), (912,72,46,32), (896,0,27,64),
+  (923,0,11,33)). Any CE texels added to that sheet must avoid every other TIM
+  upload on the disc, or they vanish after the first match. The colon/slash
+  now sit at sheet (128,160)/(136,160); test_select_caption.py scans the disc.
+  A textured quad's right UV edge (u+w) must stay below 256: at (248,0) the
+  slash wrapped to u 0 and drew the whole row backwards as a dark streak.
+- The variant counter and ALT draw at full stats size in the caption's blue
+  palette5, 4 px further left (STATS_INSET 8).
+- Hint lettering: cut glyphs drop edge texels that belong to the neighbouring
+  letter of their source name (ATTACK's stray line between the T's; L is cut
+  from KELLY at 30, so L1/L2/CIRCLE are 2 px narrower).
+- Hints: Parry is absent for the whole response bar whose judge would see fewer
+  than four section beats left (native D6c "counter too late": cancel only),
+  i.e. the last bar before a solo or the song end; Dodge stays. Parry needs no
+  stock (D6c never reads it). Dodge fades over 8 ticks. Dodge and
+  Attack/Parry words share one right edge. The binding pops on beat four with
+  the JUST popup's 12-tick half sine, 0.75x to 1.75x.
+- Just burst: rounded 6x5 dots centred on the fourth command box (213/468,121),
+  emitted after the 188x3 base so they draw behind the whole timing row.
+- Code space: the five Result_Draw* banner constructors are one table plus
+  8-byte native entries (packet-identical, tested); their ranges are timing slots.

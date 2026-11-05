@@ -132,6 +132,9 @@ class TimingTests(unittest.TestCase):
         m.put(0x8005E7BC,3);m.put(0x8005FB4A,3,'B');m.put(0x8005F7C0,12,'h')
         m.put(0x8005FC1A+side*50,1,'H');m.put(0x8005FC33+side*50,2,'B')
         m.put(0x8008A354,150);m.put(0x8005FB74,12,'h');m.put(0x8005F7E0+15*2,160,'h')
+        # Ahead index 12 + 32 section beats left: section end 44, far from the
+        # last bar, so D6c would still reflect a counter here.
+        m.put(0x8005FBDA,12,'h');m.put(0x8005FB48,32,'h')
         return m,calls
 
     def hints(self,m,side,calls):
@@ -172,15 +175,22 @@ class TimingTests(unittest.TestCase):
             self.assertEqual([(c['palette'],c['rgb']) for c in calls],[(4,[173,56,34]),(12,[128,128,128])])
             self.assertTrue(all(c['font']=='name' and '/' not in c['text'] for c in calls))
             self.assertEqual(sum((calls[0]['button_bounds'][0],calls[0]['button_bounds'][2]))//2,214+side*255)
+            # 2026-11-05: Dodge and Parry words end at one right edge (aligned
+            # rows) whatever their bindings' widths; bindings stay centred.
+            self.assertEqual(calls[0]['word_bounds'][2],calls[1]['word_bounds'][2])
             for c in calls:
                 gap=c['button_bounds'][0]-c['word_bounds'][2]
-                self.assertTrue(9<=gap<=11,(c['text'],gap))
+                self.assertTrue(9<=gap<=15,(c['text'],gap))
             self.assertEqual(calls[0]['y'],102)
             self.assertEqual(calls[1]['y'],139)
             self.assertEqual(sum((calls[1]['button_bounds'][0],calls[1]['button_bounds'][2]))//2,214+side*255)
             m.put(0x8005F7C0,16,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
             m.put(0x8005FC44+other*50,0,'B')
-            m.put(0x8005F7C0,17,'h');self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            # Dodge now fades out (frame step 2: 128 -> 96) instead of vanishing.
+            m.put(0x8005F7C0,17,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Attack R1'])
+            self.assertEqual(calls[0]['rgb'],[173*96>>7,56*96>>7,34*96>>7])
+            for _ in range(3):self.hints(m,side,calls)
+            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
 
     def test_action_hints_follow_explicit_independent_profiles(self):
         for side in (0,1):
@@ -201,6 +211,32 @@ class TimingTests(unittest.TestCase):
             m.put(0x8005F7C0,15,'h')
             self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
 
+    def test_parry_is_absent_for_the_last_bar_before_a_solo_but_dodge_stays(self):
+        # Native D6c: a counter judged with g_SectionBeatsLeft < 4 only cancels.
+        # The response bar's judge sees ahead = its start + 4, so the whole bar
+        # whose start is within 8 ahead-beats of the section end loses Parry.
+        for side in (0,1):
+            for judged,bar in ((0,12),(1,8)):
+                for left,parry in ((7,False),(8,True)):
+                    m,calls=self.hint_machine(side)
+                    m.put(0x8005FC0D,1,'B')                       # a solo follows
+                    m.put(0x8005FB74,bar,'h');m.put(0x8005FC01,judged,'B')
+                    m.put(0x8005FBDA,12,'h');m.put(0x8005FB48,left,'h')
+                    m.put(0x8005F7E0+(12+left-3)*2,30000,'h')      # far-off ATTACK cutoff
+                    other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
+                    self.assertEqual(self.hints(m,side,calls),['Parry R1'] if parry else [],(side,judged,left))
+                    m.put(0x8005F7C0,15,'h')
+                    self.assertEqual(self.hints(m,side,calls),
+                                     ['Dodge L1','Parry R1'] if parry else ['Dodge L1'],(side,judged,left))
+
+    def test_parry_needs_no_attack_stock(self):
+        # D6c never reads the stock (+0x1B); only D6d's launch does.
+        for side in (0,1):
+            m,calls=self.hint_machine(side);m.put(0x8005FC33+side*50,0,'B')
+            self.assertEqual(self.hints(m,side,calls),[])
+            other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
+            self.assertEqual(self.hints(m,side,calls),['Parry R1'])
+
     def test_attack_hint_hides_for_solo_approach_knockdown_and_empty_stock(self):
         for side in (0,1):
             for turn,stock,recovery,command in ((1,2,0,1),(2,2,0,1),(3,0,0,1),(3,2,1,1),(3,2,0,0)):
@@ -219,16 +255,18 @@ class TimingTests(unittest.TestCase):
             self.assertEqual(calls,[])
             m.put(0x8008A354,200);self.assertEqual(self.hints(m,side,calls),[])
 
-    def test_action_buttons_expand_about_fixed_centers_with_fourth_box_scale(self):
-        curve=(4608,5120,4864,4352,4096,3968,4032,4096)
+    def test_action_buttons_pop_to_just_popup_size_about_fixed_centers(self):
         for side in (0,1):
             for incoming in (False,True):
                 m,calls=self.hint_machine(side)
                 if incoming:
                     m.put(0x8005FC44+(side^1)*50,1,'B');m.put(0x8005FC3E+(side^1)*50,1,'h')
                 self.hints(m,side,calls);m.put(0x8005F7C0,16,'h')
-                for clock in range(159,170):
-                    scale=(curve[clock-160] if 160<=clock<168 else 4096)*3//4
+                peak=0
+                for clock in range(159,175):
+                    age=clock-160
+                    scale=3072+(m.get(0x8004F800+((age<<11)//12)*2,'h') if 0<=age<12 else 0)
+                    peak=max(peak,scale)
                     m.put(0x8008A354,clock);self.hints(m,side,calls)
                     self.assertEqual([c['text'] for c in calls],
                                      ['Dodge L1','Parry R1'] if incoming else ['Attack R1'])
@@ -241,6 +279,8 @@ class TimingTests(unittest.TestCase):
                         self.assertEqual((x1-x0,y1-y0),(w*scale>>12,7*scale>>12))
                         self.assertEqual(((x0+x1)//2,(y0+y1)//2),
                                          (214+side*255,base+2),'fixed button center, no vertical bob')
+                # The JUST popup's size: a 1.75x peak (an L1/R1 about 40-52 px wide).
+                self.assertEqual(peak,7168)
 
     def test_shared_sprite_preserves_the_native_ot_command_count(self):
         for slot in (0,3):
@@ -277,8 +317,9 @@ class TimingTests(unittest.TestCase):
             m.put(0x8005FC44+(side^1)*50,1,'B');m.put(0x8005FC3E+(side^1)*50,1,'h')
             self.hints(m,side,calls);m.put(0x8005F7C0,15,'h');self.hints(m,side,calls)
             m.put(0x8005FC3A+side*50,1,'h')
-            self.assertEqual(self.hints(m,side,calls),['Parry R1'])
-            self.assertEqual(calls[0]['rgb'],[112]*3)
+            self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
+            self.assertEqual(calls[0]['rgb'],[173*112>>7,56*112>>7,34*112>>7])
+            self.assertEqual(calls[1]['rgb'],[112]*3)
 
     def test_unavoidable_native_victim_holds_never_advertise_a_response(self):
         for side in (0,1):
@@ -674,11 +715,13 @@ class TimingTests(unittest.TestCase):
             self.assertEqual(m.get(s+14,'B'),0)
             m.call(self.symbols['TimingGauge_Draw'],32,132,side,0)
             data=m.packets()
-            # Only the new, stationary red 2x3 input and the normal target.
-            self.assertEqual(len(data),32)
+            # Only the new, stationary red 2x3 input, the normal target and the
+            # 188x3 base (part of TimingGauge_Draw since 2026-11-05); no burst.
+            self.assertEqual(len(data),56)
             self.assertEqual(data[4:8],bytes.fromhex('ff000060'))
             self.assertEqual(struct.unpack_from('<4h',data,8),(214,132,2,3))
             self.assertEqual(data[20:24],bytes.fromhex('0aa01460'))
+            self.assertIn(struct.pack('<4h',30,132,188,3),data[32:])
 
     def test_six_rounded_particles_expand_rotate_and_expire_without_accumulating(self):
         starts={};remaining=[]
@@ -702,22 +745,25 @@ class TimingTests(unittest.TestCase):
                 if not d:continue
                 vertical=tiles[index];index+=1
                 vx,vy,vw,vh=struct.unpack_from('<4h',vertical,4)
-                self.assertEqual((vw,vh),(4 if d==3 else 2*d,2*d))
+                # 2026-11-05: a rounded 6x5 dot (26 px), between the first 4x3
+                # (8 px) and the doubled 8x6 (32 px); then 4x4 and 2x2.
+                self.assertEqual((vw,vh),(4,5) if d==3 else (2*d,2*d))
                 self.assertEqual(int.from_bytes(vertical[:3],'little'),hue)
                 if d==3:
                     horizontal=tiles[index];index+=1
                     hx,hy,hw,hh=struct.unpack_from('<4h',horizontal,4)
-                    self.assertEqual((hx,hy,hw,hh),(vx-2,vy+2,8,2))
+                    self.assertEqual((hx,hy,hw,hh),(vx-1,vy+1,6,3))
                     self.assertEqual(vertical[:4],horizontal[:4])
-                if age==0:self.assertEqual((vx,vy),(212,118))
-                dx,dy=vx+(2 if d==3 else d)-214,vy+d-121
+                # Born at the fourth command box's centre (213,121), not ButtonPopup_X.
+                if age==0:self.assertEqual((vx,vy),(211,119))
+                dx,dy=vx+(2 if d==3 else d)-213,vy+(2 if d==3 else d)-121
                 radius_squared=dx*dx+4*dy*dy
                 # Integer X and half-height Y truncation give at most sqrt(5)
                 # native X-pixels of radial error, rounded up to three.
                 self.assertLessEqual(radius_squared,(radius+3)**2)
                 self.assertGreaterEqual(radius_squared,max(0,radius-3)**2)
                 if i==0:starts[age]=(dx,dy)
-            self.assertLessEqual(len(m.packets()),424)
+            self.assertLessEqual(len(m.packets()),448)
         self.assertEqual(starts[16],(16,0))
         self.assertEqual(starts[32],(0,-16))
         self.assertEqual(remaining,sorted(remaining,reverse=True))
@@ -747,10 +793,49 @@ class TimingTests(unittest.TestCase):
                     dots.append(struct.unpack_from('<4h',packet,4))
                 p=tag&0xffffff
             self.assertEqual(len(dots),12)
-            native_x=m.get(T.BINDINGS['ButtonPopup_X']+side*2,'h')
-            self.assertEqual(set(dots),{(native_x-2,118,4,6),(native_x-4,120,8,2)})
+            # The burst is centred on the fourth command box (command_frame draws
+            # it at row x+169 for 28 px, rows y..y+17 from row y 113): 213/468,121.
+            box_x=30+side*255+169+14
+            self.assertEqual(set(dots),{(box_x-2,119,4,5),(box_x-3,120,6,3)})
             # The actual input marker stays at its own native timestamp X179.
             self.assertEqual(m.get(s+4,'h'),179)
+
+    def test_burst_draws_behind_the_timing_bar_and_markers(self):
+        # Slot 3 is prepended: traversal order is draw order. Every burst dot
+        # must come before the base bar, green window and rainbow line.
+        hues={0x7f7fff,0x7fffff,0x7fff7f,0xffff7f,0xff7f7f,0xff7fff}
+        for side in (0,1):
+            for age in (0,8,24,36):
+                m=Machine(True);s=self.symbols['CE_TimingState']+side*20
+                m.put(0x8005FC06,1,'B');m.put(0x8008A354,100);m.put(s+8,100)
+                m.put(s+4,179,'h');m.put(s+6,age,'B');m.put(s+7,3,'B')
+                m.call(self.symbols['TimingGauge_Draw'],32+side*255,132,side,0)
+                order=[];p=m.get(0x801EF00C,'I')&0xffffff
+                while p:
+                    tag=m.get(p,'I');packet=m.read(p+4,(tag>>24)*4)
+                    colour=int.from_bytes(packet[:3],'little')
+                    order.append('dot' if packet[3]==0x60 and colour in hues else
+                                 'base' if len(packet)>=12 and struct.unpack_from('<4h',packet,4)[2:]==(188,3) else 'other')
+                    p=tag&0xffffff
+                self.assertIn('dot',order,(side,age))
+                last_dot=max(i for i,k in enumerate(order) if k=='dot')
+                self.assertTrue(all(k=='dot' for k in order[:last_dot+1]),(side,age,order))
+                # Then the base's own draw-mode word and the base tile itself.
+                self.assertEqual(order[last_dot+1:last_dot+3],['other','base'])
+
+    def test_result_banners_match_retail_packets(self):
+        # Compact table-driven equivalents of the five retail constructors.
+        for entry in (0x80092FB8,0x800931E0,0x80093404,0x80093620,0x80093840):
+            old,new=self.pair()
+            for m in (old,new):
+                for i in (2,8):
+                    a=0x80055FCC+i*48
+                    m.write(a+14,bytes((0x40+i,0x90-i)));m.put(a+20,0x7123+i,'H');m.put(a+22,0x15+i,'H')
+                m.write(0x801E0000,b'\xa5'*96);m.write(0x801EF000,bytes(16))
+                m.call(entry)
+            self.assertEqual(old.packets(),new.packets(),hex(entry))
+            self.assertEqual(old.read(0x801EF000,16),new.read(0x801EF000,16),hex(entry))
+            self.assertEqual(new.read(entry,4)[3]>>2,0x08>>2,'native entry is a direct j')
 
     def test_ordinary_markers_hold_full_size_then_fade(self):
         for side in (0,1):
@@ -761,7 +846,7 @@ class TimingTests(unittest.TestCase):
                     m.put(s+offset,182,'h');m.put(s+offset+2,age,'B');m.put(s+offset+3,kind,'B')
                     m.call(self.symbols['TimingGauge_Draw'],32+255*side,132,side,0)
                     data=m.packets()
-                    self.assertEqual(len(data),32 if age<24 else 16,(side,kind,age))
+                    self.assertEqual(len(data),56 if age<24 else 40,(side,kind,age))
                     if age<24:
                         level=255 if age<9 else (24-age)*16
                         self.assertEqual(int.from_bytes(data[4:7],'little'),level*(257 if kind==2 else 1))
@@ -773,10 +858,16 @@ class TimingTests(unittest.TestCase):
         m.put(s+8,100);m.put(0x8008A354,124)
         m.call(self.symbols['TimingGauge_Draw'],32,132,0,0)
         self.assertEqual(m.get(s+2,'B'),24)
-        self.assertEqual(len(m.packets()),16)
+        self.assertEqual(len(m.packets()),40) # target + 24-byte base only
 
-    def test_rainbow_changes_only_particle_size_from_accepted_effect(self):
+    def test_rainbow_keeps_everything_but_the_burst_from_accepted_effect(self):
         reference=json.loads((Path(__file__).parent/'testdata/timing_rainbow_accepted.json').read_text())
+        canon={(r['side'],r['age'],r['full']):r['canonical_sha256'] for r in json.loads(
+            (Path(__file__).parent/'testdata/timing_rainbow_canonical.json').read_text())['rows']}
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('rainbow_canonical',
+            T.ROOT/'notes/css_glyph_persist_20261105/make_rainbow_canonical.py')
+        R=importlib.util.module_from_spec(spec);spec.loader.exec_module(R)
         for row in reference['rows']:
             side,age,full=(row[k] for k in ('side','age','full'))
             m=Machine(True);s=self.symbols['CE_TimingState']+side*20
@@ -789,21 +880,11 @@ class TimingTests(unittest.TestCase):
             m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
             m.put(s+4,179,'h');m.put(s+6,age,'B');m.put(s+7,3,'B')
             m.call(self.symbols['TimingGauge_Draw'],32+side*255,132,side,full)
-            # Restore only the requested doubled particle geometry before comparing
-            # the old whole-frame golden. Orbit, color, lifetime, marker and state
-            # must remain byte-exact. The larger geometry is asserted separately.
-            p=m.get(0x801EF00C,'I')&0xffffff
-            hues={0x7f7fff,0x7fffff,0x7fff7f,0xffff7f,0xff7f7f,0xff7fff}
-            while p:
-                tag=m.get(p,'I');packet=m.read(p+4,(tag>>24)*4)
-                if packet[3]==0x60 and int.from_bytes(packet[:3],'little') in hues:
-                    x,y,w,h=struct.unpack_from('<4h',packet,4)
-                    if w==8:x,y,w,h=x+3,y+2,4,1
-                    else:
-                        d=h//2;x,y,w,h=x+w//2,y+d,w//2,d
-                    m.write(p+8,struct.pack('<4h',x,y,w,h))
-                p=tag&0xffffff
-            self.assertEqual(hashlib.sha256(m.packets()).hexdigest(),row['packets_sha256'],row)
+            # 2026-11-05: the burst moved (fourth-box centre, 6x5 dots, emitted
+            # after the base) and the base joined TimingGauge_Draw. Everything
+            # else must stay byte-exact to the accepted source (626722e): compare
+            # the canonical slot-3 payloads (see make_rainbow_canonical.py).
+            self.assertEqual(R.canonical(m),canon[(side,age,full)],row)
             self.assertEqual(m.read(s,20).hex(),row['state'],row)
 
     def test_timing_primitives_draw_before_their_command_panel_in_back_slot(self):

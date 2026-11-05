@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 # Fixed placements, shared with the compiled packet writer; no resident font changes.
-RECTS=((0,224,23),(28,224,29),(60,224,24),(90,224,30),
-       (0,232,80),(84,232,71),(124,224,89),(156,232,75),(0,240,76))
+RECTS=((0,224,21),(28,224,27),(60,224,24),(90,224,30),
+       (0,232,78),(84,232,71),(124,224,89),(156,232,75),(0,240,76))
 LABELS=('L1','L2','R1','R2','CIRCLE','CROSS','ATTACK','DODGE','PARRY')
 
 @lru_cache(maxsize=1)
@@ -25,10 +25,17 @@ def ingredients():
   a=read_tim(tims[slot])[0];return a[v:v+h,u:u+w].copy()
  heat,strike,comet,kelly,kitty,pander=(name(i) for i in (0,1,2,4,7,6))
  def trim(a):
-  col=np.flatnonzero(a.any(axis=0));return a[:,col[0]:col[-1]+1].copy()
+  # A cut overlaps its neighbouring letter by one column. Outline texels in an
+  # edge column with nothing beside them inside the cut belong to that neighbour
+  # (T's column 0 rows 3..6 are HEAT's A leg: a stray line between ATTACK's two
+  # T's, 2026-11-05; also L's left, E's and Y's right). Clear them in place and
+  # keep the column, so every sheet rectangle and the compiled widths stay exact.
+  col=np.flatnonzero(a.any(axis=0));a=a[:,col[0]:col[-1]+1].copy()
+  for edge,inner in ((0,1),(-1,-2)):a[:,edge][a[:,inner]==0]=0
+  return a
  g={k:trim(a) for k,a in dict(A=heat[:,31:47],T=heat[:,46:62],E=heat[:,16:32],
   R=pander[:,76:92],I=kitty[:,14:22],K=kitty[:,:15],C=comet[:,:15],
-  O=comet[:,14:30],D=pander[:,46:62],L=kelly[:,28:43],S=strike[:,:14],
+  O=comet[:,14:30],D=pander[:,46:62],L=kelly[:,30:43],S=strike[:,:14],
   P=pander[:,:16],Y=kitty[:,51:67]).items()}
  from gaso_assets import G_GLYPH
  g['G']=G_GLYPH

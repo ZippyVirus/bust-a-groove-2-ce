@@ -32,7 +32,7 @@ class StatsLabels(unittest.TestCase):
             if address==V.ROUTINES['PolyFT4_DrawRect']:
                 sp=uc.reg_read(UC_MIPS_REG_SP)
                 a=[uc.reg_read(UC_MIPS_REG_A0+i)for i in range(4)]+[get(sp+16+i*4)for i in range(11)]
-                char='/'if a[7]==8 and a[8]==0 else ':'if a[7]==0 and a[8]==0 else chr((a[7]-1)//2+32)
+                char='/'if a[7]==136 and a[8]==160 else ':'if a[7]==128 and a[8]==160 else chr((a[7]-1)//2+32)
                 calls.append(dict(char=char,x=a[3],y=a[4],right=a[5],bottom=a[6],clut=a[9]))
         u.hook_add(UC_HOOK_CODE,hook)
         u.reg_write(UC_MIPS_REG_SP,0x801FF000);u.reg_write(UC_MIPS_REG_RA,0x801FFF00)
@@ -44,14 +44,19 @@ class StatsLabels(unittest.TestCase):
             for variant in range(4):
                 calls=self.draw(variant,side);counter=[c for c in calls if c['y']==191]
                 self.assertEqual(''.join(c['char']for c in counter),f'{variant+1:02}/04')
-                self.assertEqual(counter[-1]['right'],303+44*side)
-                self.assertTrue(all(c['clut']==3*64 for c in counter))
+                # 2026-11-05: 4 px further left, full stats size, caption blue.
+                self.assertEqual(counter[-1]['right'],299+44*side)
+                self.assertTrue(all(c['clut']==5*64 for c in counter))
+                self.assertTrue(all(c['bottom']-c['y']==10 for c in counter))
+                self.assertEqual(counter[-1]["right"]-counter[0]["x"],4*10+8)
                 alt=[c for c in calls if c['y']==63]
                 self.assertEqual(''.join(c['char']for c in alt),'ALT'if variant&1 else '')
+                self.assertTrue(all(c['clut']==5*64 and c['bottom']-c['y']==10 for c in alt))
                 if alt:self.assertEqual(alt[-1]['right'],counter[-1]['right'])
                 hint=[c for c in calls if c['y']==219]
                 self.assertEqual(''.join(c['char']for c in hint),'CHANGEVARIANT:L1/R1')
                 self.assertEqual(hint[-1]['right'],480)
+                self.assertTrue(all(c['clut']==5*64 and c['bottom']-c['y']==7 for c in hint))
 
     def test_two_variant_family_uses_its_real_total(self):
         self.assertEqual(''.join(c['char']for c in self.draw(1,object=4)if c['y']==191),'02/02')

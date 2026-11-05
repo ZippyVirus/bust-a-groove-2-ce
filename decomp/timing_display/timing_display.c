@@ -63,6 +63,8 @@ extern s16 g_SectionBeatsLeft; /* @0x8005FB48 */
 extern u8 g_NextSectionType; /* @0x8005FC0D */
 #undef g_BeatAheadIndex
 extern s16 g_BeatAheadIndex; /* @0x8005FBDA */
+#undef g_BarJudged
+extern u8 g_BarJudged; /* @0x8005FC01 */
 extern u8 CE_StockTables[28]; /* @0x8009EC28 */
 #undef g_MatchTimer
 extern s32 g_MatchTimer; /* @0x8006EE78 */
@@ -115,7 +117,9 @@ static const u8 command_icons[8][4]={
 /* New CE hints. The original attack-state/power parity (Match_UpdateFrame D6a)
  * determines the recipient, including a reflected attack. One preferred binding
  * per hint keeps the display compact; explicit remaps remain authoritative. */
-typedef struct { s16 beat; u8 power,alpha,word; } ActionHint;
+/* fade[0] Dodge, fade[1] Attack/Parry (word): each its own 0..128 brightness. */
+typedef struct { s16 beat; u8 power,word,fade[2]; } ActionHint;
+_Static_assert(sizeof(ActionHint)==6,"Hint state keeps its reviewed size");
 ActionHint CE_ActionHints[2]={0};
 static __attribute__((noinline)) u8 *hint_save(void)
 {
@@ -124,20 +128,25 @@ static __attribute__((noinline)) u8 *hint_save(void)
     return (u8 *)g_SaveUnlockFlags-0x17;
 }
 /* Shared native SPRT packet construction. Callers supply packed GPU words;
- * texture page and OT semantics are identical to the original score/stock. */
+ * texture page and OT semantics are identical to the original score/stock.
+ * slot = top-OT entry | g_HudSprites index << 4 for the texture page (score,
+ * stock and command icons use sheet 0; the result banners sheets 2 and 8). */
 static __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rgb,int slot)
 {
-    u32 *p=g_PrimNext,*ot=(u32*)g_OrderingTableTop+slot;g_PrimNext=p+7;
-    p[0]=0x01000000|((u32)(p+2)&0xffffff);p[1]=0xE1000600|g_HudSprites[0].tpage;
+    u32 *p=g_PrimNext,*ot=(u32*)g_OrderingTableTop+(slot&15);g_PrimNext=p+7;
+    p[0]=0x01000000|((u32)(p+2)&0xffffff);p[1]=0xE1000600|g_HudSprites[slot>>4].tpage;
     p[2]=0x04000000|(*ot&0xffffff);p[3]=0x64000000|rgb;p[4]=xy;p[5]=uvclut;p[6]=wh;
     *ot=(*ot&0xff000000u)|((u32)p&0xffffff);
 }
 #define XY(x,y) ((u16)(x)|((u32)(u16)(y)<<16))
 #define UVC(u,v,c) ((u8)(u)|((u32)(u8)(v)<<8)|((u32)(u16)(c)<<16))
 /* New CE sheet rectangles from tools/hud_hints.py. The seven-row letters are
- * the exact retail name-label pixels, using the native blue name CLUT row 12. */
-static const u8 hint_words[9][3]={{0,224,23},{28,224,29},{60,224,24},{90,224,30},
-    {0,232,80},{84,232,71},{124,224,89},{156,232,75},{0,240,76}};
+ * the exact retail name-label pixels, using the native blue name CLUT row 12.
+ * L1/L2/CIRCLE are 2 px narrower since 2026-11-05: L is cut where KELLY's L
+ * starts, without the preceding E's arm tips. */
+static const u8 hint_rgb[2][3]={{128,128,128},{173,56,34}}; /* neutral; Dodge's red */
+static const u8 hint_words[9][3]={{0,224,21},{28,224,27},{60,224,24},{90,224,30},
+    {0,232,78},{84,232,71},{124,224,89},{156,232,75},{0,240,76}};
 enum { FILL_FLASH=0xF8, BEAT_FX_TICKS=8, FILL_STEP=56 };
 static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
 static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void action_label(int side,int word,u8 alpha,int bounce)
@@ -145,7 +154,8 @@ static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void a
     u8 *save=hint_save(); unsigned at=side && save[0x91]>=2?0x92:0x3F;
     unsigned profile=ce_remap_profile(save[at]|((unsigned)save[at+1]<<8)),mode=g_PlayerCommandMode[side];
     int dodge=word==7; unsigned priorities=dodge?0x9C:0xC6; /* low two bits first: L1/R2/L2/R1 or R1/L2/L1/R2 */
-    int i,row=-1,button,x,age,scale=4096,action=2+dodge,y=139-dodge*37;
+    const u8 *red=hint_rgb[dodge];
+    int i,row=-1,button,cx=214+side*255,half,age,scale=3072,action=2+dodge,y=141-dodge*37;
 
     for(i=4;i--;priorities>>=2) {
         unsigned r=priorities&3,id=(profile>>(r*4))&15;
@@ -155,57 +165,116 @@ static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void a
     if(row<0 && mode<2)return;
     button=row<0?action+2:row;
     /* Shared binding center: the bright timing window is x=214/469.
-     * Keep it fixed for Attack, Parry, Dodge and remapped bindings. */
-    x=214+side*255-(hint_words[button][2]*3u/4)/2-10-hint_words[word][2]*3u/4;
+     * Keep it fixed for Attack, Parry, Dodge and remapped bindings. Words end
+     * at one fixed right edge (the widest shoulder binding's half, 11), so the
+     * stacked Dodge and Attack/Parry rows align whatever their bindings are
+     * (2026-11-05). Wider Circle/Cross fallbacks keep their 10 px gap. */
+    half=(hint_words[button][2]*3u/4)/2; if(half<11)half=11;
+    /* The JUST button popup's pop (Hud_DrawButtonPopup, 12 ticks of half a sine):
+     * on the fourth beat the binding grows from its 0.75x rest to 1.75x, about
+     * the popup's own on-screen size, and settles back (user, 2026-11-05). */
     age=g_XaClock-g_BeatTimes[g_BarBeat+3];
-    if(bounce && (unsigned)age<BEAT_FX_TICKS)scale=guidance_scale[age];
+    if(bounce && (unsigned)age<12)scale+=g_SinTable[(age<<11)/12];
     /* Name gray row4 ends at RGB5(23,23,23). This modulation produces
-     * RGB5(31,10,6), the Circle icon's bright red ink (palette index7). */
+     * RGB5(31,10,6), the Circle icon's bright red ink (palette index7);
+     * Dodge fades by scaling that red with its own alpha. */
 
     for(i=2;i--;) {
         const u8 *d=hint_words[i?word:button];
         /* The native fourth-box renderer expands around a fixed center. Keep
          * the word at 0.75x; pulse only the binding around that smaller base. */
-        PolyFT4_DrawScaledCentered_Exe(dodge?173:alpha,dodge?56:alpha,dodge?34:alpha,x+(d[2]*3u/4)/2,y+2,
+        PolyFT4_DrawScaledCentered_Exe(red[0]*alpha>>7,red[1]*alpha>>7,red[2]*alpha>>7,
+            i?cx-half-10-(d[2]*3u/4+1)/2:cx,y,
             g_HudSprites[0].u+d[0],g_HudSprites[0].v+d[1],
             g_HudSprites[1].clut+(12-dodge*8)*0x40,d[2],7,
-            g_HudSprites[0].tpage,i?3072:scale*3u/4,0,OT_TOP_SLOT(0));x+=d[2]*3u/4+10;
+            g_HudSprites[0].tpage,i?3072:scale,0,OT_TOP_SLOT(0));
     }
 }
-static __attribute__((noinline)) __attribute__((optimize("O2"))) void action_hints(int side)
+/* Which hints are available this frame: the Attack/Parry word (6/8, 0 none)
+ * plus 16 while Dodge is. Early returns keep one shared fade tail below. */
+static __attribute__((noinline)) __attribute__((optimize("no-thread-jumps"))) int hint_word(int side,ActionHint *h)
 {
     MatchSide *m=&g_MatchSide[side],*other=&g_MatchSide[side^1],*source=0;
-    ActionHint *h=&CE_ActionHints[side]; int cutoff,attack=0,word=6,step,power;
+    int end,dodge=0,power;
     if(other->attack_state && (other->attack_power&1)) source=other;
     else if(m->attack_state && !(m->attack_power&1)) source=m;
     power=source?source->attack_power:0;
     if(h->power!=power)h->beat=g_BeatIndex;
     h->power=power;
+    /* Native D6b/D6c rejects responses during these unavoidable victim holds. */
     if(!g_CommandsStarted || g_FlowStep!=3 || g_GameType>=3 || g_SectionTurn!=3 ||
        m->recover_bars>0 || !m->command_id ||
-       (m->last_attacker&~1)==6 || m->last_attacker==15)goto fade;
-    /* Native D6b/D6c rejects responses during these unavoidable victim holds. */
+       (m->last_attacker&~1)==6 || m->last_attacker==15)return 0;
+    /* Ahead-beat index at which this section ends (D2: BeatsLeft counts down
+     * as the ahead index advances, so the sum is constant in a section). */
+    end=g_BeatAheadIndex+g_SectionBeatsLeft;
     if(source) {
         /* Parry spans all four response beats. Dodge appears only on3/4;
          * launch is judged just after the previous fourth beat. Tracking
          * power also starts a new response window for a reflected attack. */
-        if((unsigned)(g_BeatIndex-h->beat-3)<2)action_label(side,7,128,1);
-        word=8;
-    } else if(m->attack_state)goto fade;
-    if(!m->attack_stock)goto fade;
-    /* The section clock leads by four ticks; use the actual chart timestamp. */
-    cutoff=g_BeatAheadIndex+g_SectionBeatsLeft-3;
-    /* Eight fade ticks plus four for the native buffered display. The last
+        dodge=((unsigned)(g_BeatIndex-h->beat-3)<2)<<4;
+        /* D6c (match_update_frame.c): a counter judged with fewer than four
+         * section beats left only cancels the attack, never reflects it. The
+         * response bar is the next unjudged one, and its judge runs with the
+         * ahead index at its start + 4. So Parry is absent for the whole last
+         * bar before a solo or the song's end (user, 2026-11-05). Dodge still
+         * works there and stays. Counters need no attack stock (D6c never reads
+         * +0x1B; only D6d's launch does), so Parry shows with an empty stock. */
+        if(end-g_BarBeat-(g_BarJudged?4:0)<8)return dodge;
+        power=8;
+    } else if(m->attack_state || !m->attack_stock)return 0;
+    else power=6;
+    /* The section clock leads by four ticks; use the actual chart timestamp.
+     * Eight fade ticks plus four for the native buffered display. The last
      * dark glyph frame must also be gone at the two-beat exclusion boundary. */
-    if((unsigned)(g_NextSectionType-1)<2 && cutoff>=0 && g_XaClock>=g_BeatTimes[cutoff]-12)goto fade;
-    attack=1;h->alpha=128;h->word=word;
-fade:
-    if(!attack) {
-        step=g_FrameStep*16;
-        h->alpha=h->alpha>step?h->alpha-step:0;
-    }
-    if(h->alpha)action_label(side,h->word,h->alpha,attack);
+    if((unsigned)(g_NextSectionType-1)<2 && end>=3 && g_XaClock>=g_BeatTimes[end-3]-12)return dodge;
+    return dodge|power;
 }
+static __attribute__((noinline)) u8 fade_step(u8 alpha)
+{
+    int step=g_FrameStep*16;
+    return alpha>step?alpha-step:0;
+}
+static __attribute__((noinline)) void action_hints(int side)
+{
+    ActionHint *h=&CE_ActionHints[side]; int w=hint_word(side,h);
+    /* Dodge, then Attack/Parry: each holds full brightness while available and
+     * fades over 8 game ticks when not (Dodge cut off abruptly until 2026-11-05). */
+    h->fade[0]=w&16?128:fade_step(h->fade[0]);
+    if(w&15) {h->fade[1]=128;h->word=w&15;} else h->fade[1]=fade_step(h->fade[1]);
+    if(h->fade[0])action_label(side,7,h->fade[0],w&16);
+    if(h->fade[1])action_label(side,h->word,h->fade[1],w&15);
+}
+
+/* Result banners: compact equivalents of the five retail constructors
+ * (hud_words_banners_panels.c: Result_DrawLose1P 80092FB8, Win1P 800931E0,
+ * P1Wins 80093404, P2Wins 80093620, Draw 80093840). Each wrote its one or two
+ * sprites out in full (2460 bytes); one table and the shared packet writer
+ * give the same packets, buffer order and OT links (test_timing_display.py
+ * compares them with retail), and their ranges fund the 2026-11-05 hint and
+ * burst changes. Records: x, y, sheet, u/v offsets, CLUT row, w, h. */
+typedef struct { s16 x,y; u8 sheet; s8 du,dv; u8 row,w,h; } Banner;
+static const Banner banners[9]={
+    {0x83,0x67,2,0,-0x21,11,0x6B,0x21},{0xF5,0x6B,2,0x74,-0x1C,11,0x87,0x1A}, /* lose (1P) */
+    {0x99,0x67,2,0,-0x21,10,0x6B,0x21},{0x10B,0x6A,2,0,-0x68,10,0x5C,0x1B},  /* win (1P) */
+    {0x59,0x66,8,0,0,0,0xEB,0x24},{0x14B,0x6A,2,0,-0x68,10,0x5C,0x1B},       /* 1P wins */
+    {0x5C,0x67,8,0,0x24,0,0xE5,0x21},{0x148,0x6A,2,0,-0x68,10,0x5C,0x1B},    /* 2P wins */
+    {0xAE,0x68,2,0,0x70,0,0xA4,0x1F}};                                      /* draw */
+/* which = first record | count << 4, so every native entry is one j + li. */
+static __attribute__((noinline)) void banner(int which)
+{
+    const Banner *b=banners+(which&15); const TimSprite *t;
+    for(which>>=4;which--;b++) {
+        t=&g_HudSprites[b->sheet];
+        hud_sprite(XY(b->x,b->y),UVC(t->u+b->du,t->v+b->dv,t->clut+b->row*0x40),
+            XY(b->w,b->h),0x808080,1|b->sheet<<4);
+    }
+}
+void Result_DrawLose1P(void){banner(0x20);}
+void Result_DrawWin1P(void){banner(0x22);}
+void Result_DrawP1Wins(void){banner(0x24);}
+void Result_DrawP2Wins(void){banner(0x26);}
+void Result_DrawDraw(void){banner(0x18);}
 
 /* Preserve the original 12-vblank sine-envelope button animation. */
 void Hud_DrawButtonPopup(u8 side)
@@ -354,7 +423,7 @@ void CE_TimingScale(int centre)
     int s;
     for(s=0;s<2;s++) { Feedback *f=&CE_TimingState[s];
         f->input.kind=f->award.kind=f->pending=f->human=0; f->last_clock=-1;
-        CE_ActionHints[s].power=CE_ActionHints[s].alpha=0;
+        CE_ActionHints[s].power=CE_ActionHints[s].fade[0]=CE_ActionHints[s].fade[1]=0;
     }
     TimingGauge_ScaleToPixels(centre);
 }
@@ -381,17 +450,16 @@ static const u32 rainbow_hues[7]={0x7f7fff,0x7fffff,0x7fff7f,0xffff7f,0xff7f7f,0
  * The marker's X never moves. A damped native-sine bounce settles over 24
  * clock ticks, then contracts. Particle colour never darkens with age.
  */
-static __attribute__((noinline)) __attribute__((optimize("O2"))) void marker(int x,int y,Marker *m,int button_x)
+static __attribute__((noinline)) __attribute__((optimize("O2"))) void marker(int x,int y,Marker *m,int burst)
 {
-    int age=m->age,i,a,r,dx,dy,size,phase; unsigned h=6,n,p=0; u32 color;
+    int age=m->age,i,a,r,size,phase; unsigned h=6,n,p=0; u32 color;
     if(!m->kind || age>=48) return;
-    x+=m->x;
     if(m->kind<3) {
         /* Hold the entire mark, then fade RGB without clipping its height. */
-        if(age<24) {
+        if(age<24 && !burst) {
             color=age<9?255:(24-age)<<4;
             if(m->kind==2) color|=color<<8;
-            rect(x,y,2,3,color);
+            rect(x+m->x,y,2,3,color);
         }
         return;
     }
@@ -400,18 +468,27 @@ static __attribute__((noinline)) __attribute__((optimize("O2"))) void marker(int
     phase=age<32?age:32;
     r=(phase*phase*(48-phase))>>9;
     for(i=0;i<6;i++) {
-        color=rainbow_hues[i]; n=h*(i+1)/6;
-        gradient(x,y+1-h/2+p,n-p,color,rainbow_hues[i+1]); p=n;
+        color=rainbow_hues[i];
+        if(!burst) {
+            n=h*(i+1)/6;
+            gradient(x+m->x,y+1-h/2+p,n-p,color,rainbow_hues[i+1]); p=n;
+            continue;
+        }
+        /* The JUST burst (burst=1, x/y = the fourth command box's centre). It is
+         * emitted after the whole timing row, so reverse slot-3 playback draws it
+         * behind the bar, markers and command panel (user, 2026-11-05: it drew
+         * over the timing bar). The centre is the point the box's native bounce
+         * scales about (command_frame: row x+183, y+8 = 213/468); ButtonPopup_X
+         * 214/470 sat 1-2 px right of it. A full-size dot is a rounded 6x5
+         * (26 px): smaller than the doubled 8x6 (32 px), larger than the first
+         * 4x3. Native-clock orbit, colours, staggered shrink and lifetime stay. */
         size=(39+2*i-age)>>2; if(size>3) size=3;
         if(size<=0) continue;
         a=age*0x40+i*0x2aa;
-        dx=(r*g_SinTable[a&0xfff])>>12;
-        dy=(r*g_SinTable[(a+0x400)&0xfff])>>13;
-        /* Double each particle's radius around its orbit point. Retain
-         * the native-clock orbit, colors, staggered shrink and lifetime. */
-        rect(button_x+dx-(size==3?2:size),JUST_BUTTON_Y+dy-size,
-             size==3?4:size*2,size*2,color);
-        if(size==3) rect(button_x+dx-4,JUST_BUTTON_Y+dy-1,8,2,color);
+        n=x+((r*g_SinTable[a&0xfff])>>12);
+        a=y+((r*g_SinTable[(a+0x400)&0xfff])>>13);
+        if(size==3) { rect(n-2,a-2,4,5,color); rect(n-3,a-1,6,3,color); }
+        else rect(n-size,a-size,size*2,size*2,color);
     }
 }
 
@@ -466,7 +543,7 @@ void TimingGauge_Draw(s16 x,s16 y,int side,int full)
     tick(f);
     if(!g_CommandsStarted) f->input.kind=f->award.kind=0;
     if(f->pending) { f->pending=0; if(f->input_time==f->judged_time) f->input.kind=0; }
-    marker(x,y,&f->input,0); marker(x,y,&f->award,ButtonPopup_X[side]);
+    marker(x,y,&f->input,0); marker(x,y,&f->award,0);
     /* Slot 3 is prepended: emit the cursor after markers, before the target,
      * so the target draws behind it and coloured input feedback stays in front. */
     if(full && g_BeatIndex>0 && g_SectionTurn) {
@@ -476,6 +553,9 @@ void TimingGauge_Draw(s16 x,s16 y,int side,int full)
     n=f->award.age;
     rect(x+g_GaugeX[1],y,g_GaugeX[5]-g_GaugeX[1]+1,3,
         f->award.kind==3 && n<6?flash_colors[n]:0x14a00a);
+    /* The 188x3 base (x-2), then the JUST burst last of all this row. */
+    rect(x-2,y,188,3,0x007040);
+    marker(x+181,y-11,&f->award,1);
 }
 
 static __attribute__((always_inline)) inline void CE_TimingRow(s16 x,s16 y,int side)
@@ -483,9 +563,7 @@ static __attribute__((always_inline)) inline void CE_TimingRow(s16 x,s16 y,int s
     int mode=CE_TimingMode;
     if(mode && g_GameType==3) mode=CE_PracticeTimingMode;
     if(!mode) return;
-    y+=19;
-    TimingGauge_Draw(x+2,y,side,mode==2);
-    rect(x,y,188,3,0x007040);
+    TimingGauge_Draw(x+2,y+19,side,mode==2);
 }
 
 void Hud_DrawCommandRow(int x,int y,s16 *buttons,int side)
