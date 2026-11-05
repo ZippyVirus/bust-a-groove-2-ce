@@ -230,7 +230,7 @@ static void upload_assets(void)
 static void draw_variant_hint(void)
 {
     const char *caption="CHANGE VARIANT  L1 R1";
-    int x=512-CORNER_X-Font_TextWidth(caption,FONT);
+    int x=512-32-Font_TextWidth(caption,FONT);
     Font_DrawText(0x80,0x80,0x80,x,214,HINT_PALETTE,0,FONT,caption);
     Font_DrawText(0x80,0x80,0x80,x+Font_TextWidth("CHANGE VARIANT",FONT),215,HINT_PALETTE,0,0,":");
     Font_DrawText(0x80,0x80,0x80,x+Font_TextWidth("CHANGE VARIANT  L1",FONT),215,HINT_PALETTE,0,0,"/");
