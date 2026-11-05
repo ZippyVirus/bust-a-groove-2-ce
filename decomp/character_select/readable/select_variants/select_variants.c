@@ -225,15 +225,36 @@ static void upload_assets(void)
     LoadImage2(number_rect, st.number_clut);
 }
 
-/* New CE: one static bottom-right caption. Retail font 1 lacks punctuation;
- * borrow the resident font-0 colon/slash with the same CLUT and modulation. */
+/* NEW CE: stats-font caption with dedicated colon/slash glyphs from
+ * tools/select_caption.py. No global font-table changes or borrowed font0 art.
+ * Render at 3/4 scale with the verified native quad helper (80095830). */
+typedef struct CaptionGlyph { u8 u,v,width; } CaptionGlyph;
+static const CaptionGlyph caption_punctuation[2]={{0,0,8},{8,0,8}};
+static const CaptionGlyph *caption_glyph(int c,const u8 *table)
+{
+    if(c==':')return &caption_punctuation[0];
+    if(c=='/')return &caption_punctuation[1];
+    return (const CaptionGlyph *)(table+4+(c-32)*3);
+}
 static void draw_variant_hint(void)
 {
-    const char *caption="CHANGE VARIANT  L1 R1";
-    int x=512-32-Font_TextWidth(caption,FONT);
-    Font_DrawText(0x80,0x80,0x80,x,214,HINT_PALETTE,0,FONT,caption);
-    Font_DrawText(0x80,0x80,0x80,x+Font_TextWidth("CHANGE VARIANT",FONT),215,HINT_PALETTE,0,0,":");
-    Font_DrawText(0x80,0x80,0x80,x+Font_TextWidth("CHANGE VARIANT  L1",FONT),215,HINT_PALETTE,0,0,"/");
+    const char *caption="CHANGE VARIANT: L1/R1",*text;
+    const u8 *table=(*(const u8 * volatile *)(LINKED_FONT_TABLES+FONT*4));
+    const TimSprite *sheet=(const TimSprite *)LINKED_FONT_SHEETS;
+    int width=0,advance=0,left;
+    for(text=caption;*text;text++)
+        width+=*text==' '?9:caption_glyph(*text,table)->width;
+    left=480-width*3/4;
+    for(text=caption;*text;text++) {
+        const CaptionGlyph *g;
+        if(*text==' ') {advance+=9;continue;}
+        g=caption_glyph(*text,table);
+        PolyFT4_DrawRect(0x80,0x80,0x80,left+advance*3/4,214,
+            left+(advance+g->width)*3/4,214+table[2]*3/4,
+            sheet->u+g->u,sheet->v+g->v,sheet->clut+HINT_PALETTE*0x40,
+            g->width,table[2],sheet->tpage,0,(*(u32 * volatile *)LINKED_FONT_OT_TOP));
+        advance+=g->width;
+    }
 }
 static void draw_cluster(int side, u32 now, const SelectVariant *v, int number)
 {
