@@ -102,10 +102,14 @@ Character Pool editor back to Options. Persistent card unchanged (`e7afcd28...76
 
 ## Not done / limits
 
-- **Canonical candidate not replaced.** Rebuilding `BAG2_build/candidate` requires stopping emulation on
-  the shared client 2346 (PID 7476, paused on the previous candidate); that action was not permitted in
-  this session. Candidate remains `6d3f276b...cc31a`. To finish: shut 2346 down, run
-  `python tools/ce_build.py build --experiment community` from this worktree, cold-boot candidate.
+- Canonical candidate rebuilt after the user approved stopping 2346 (2026-11-04): emulation on 2346
+  (PID 7476) was shut down without a resume state, `python tools/ce_build.py build --experiment community`
+  ran from this worktree and passed every gate again (Options 3, widescreen 12, port compatibility 326).
+  Candidate BIN `79c79f76db2bdef05dc63cf56554c2045f7bb545a6e6db920ac61dc80a3b33a9` (identical to the tested
+  isolated image), Studio export 428a5fa0...; local OneDrive ROM copy hash-verified (cloud upload not
+  claimed). Cold boot of the candidate on 2351: installed-code and reach checks and the 1P Heat campaign
+  load pass (runtime/candidate/). The candidate was then cold-booted on 2346 and left running; the
+  task-owned 2351 instance (PID 14092) was shut down and closed.
 - Differential runs cover the scripted paths; Dance View selection (game type 4), Practice and the ending
   viewer paths were not exercised in this task's runtime tests.
 - The canonical Studio now holds this task's bytes (export 428a5fa0...); the primary checkout's
