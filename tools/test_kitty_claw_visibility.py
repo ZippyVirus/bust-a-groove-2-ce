@@ -69,6 +69,12 @@ class ClawVisibility(unittest.TestCase):
    c=self.components[name];offset,size=G.span(archive,c['locator'])
    expected=bytearray(Path(c['baseline']).read_bytes());load=int(c['base'],16)
    for at,blob in K.patches(name).items():expected[at-load:at-load+len(blob)]=blob
+   # The English ending subtitles also edit the P1 overlays' ending sprite data (reviewed plan, see
+   # tools/ending_subtitles.py); every other byte must still match.
+   plan=json.loads((Path(__file__).resolve().parent/'assets/ending_subtitles/studio_edits.json').read_text())
+   for e in plan:
+    if e['component']==name:
+     at=int(e['address'],16)-load;new=bytes.fromhex(e['new']);expected[at:at+len(new)]=new
    self.assertEqual(archive[offset:offset+size],expected,name)
 
 if __name__=='__main__':unittest.main()

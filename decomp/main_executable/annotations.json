@@ -258,6 +258,13 @@
    "evidence": "docs/PS1_SDK_REFERENCE.md."
   },
   {
+   "address": "800358C8",
+   "component": "Main Executable",
+   "name": "Xa_StopNow",
+   "confidence": "Confirmed",
+   "evidence": "Studio decompilation 2026-11-06: CdControl(0x0B), CdlPause (9) via 800441CC until accepted, 8008A350 = -1, 8008A354 = 0, 8008A348 = 0, re-applies 8008A35C. Called by every ending music-list step and by Xa_Update."
+  },
+  {
    "address": "80035930",
    "component": "Main Executable",
    "name": "Xa_SeekFile",
@@ -275,8 +282,8 @@
    "address": "80035AA8",
    "component": "Main Executable",
    "name": "Xa_Update",
-   "confidence": "Likely",
-   "evidence": "docs/PS1_SDK_REFERENCE.md."
+   "confidence": "Confirmed",
+   "evidence": "Studio decompilation 2026-11-06 (decomp/endings/readable/ending_music.c): if a track plays (8008A350 != -1) and 8008A354/60 >= length table 80048CB0[track], stops it (Xa_StopNow) or, with flag 8008A348 bit 0, replays it; bit 1 steps the fade (8008A330/31) through Xa_ApplyCdMixVolume."
   },
   {
    "address": "80035BE0",
@@ -851,9 +858,9 @@
   {
    "address": "800240FC",
    "component": "Main Executable",
-   "name": "CE_SelectConfirmState",
+   "name": "CE_EndingHostIndex",
    "confidence": "Confirmed",
-   "evidence": "CE fragment (not a separate Ghidra function; it sits in padding after 800240F8). Called from CharacterCursor_Input 80091D68 with a1 = g_GameType, a2 = 4: returns 3 (decided) for Dance View or when the CE debug launch marker 8002ED48 is 1, else 2 (command mode). Decompiled 2026-11-01 into decomp/character_select/readable/character_select/select_cursor.c. 2026-11-04: inlined as select_confirm_state() in the compiled CharacterCursor_Input; no remaining caller executes the fragment."
+   "evidence": "NEW CE 2026-11-06 (replaces the unreferenced CE_SelectConfirmState fragment): Scene_LoadStep 80034078 host row index, id >= 18 -> 12 (row 320)."
   },
   {
    "address": "80017A50",
@@ -1059,6 +1066,27 @@
    "name": "CE_PropClassHook",
    "confidence": "Confirmed",
    "evidence": "NEW CE code, not original: entered by j at 80031104; maps the actor to the id whose prop class it takes (Hamm id 0 costume 4/5 -> 4; ids 22..26 through PropClass ^ id, tools/roster.py prop_hook, link time 2026-11-05)."
+  },
+  {
+   "address": "800481FC",
+   "component": "Main Executable",
+   "name": "CE_EndingScriptIndex",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE (rewritten 2026-11-06): ending script index for the Stage Play init (80092554): costume >= 2 or winner id >= 18 -> 12 (secret ending). decomp/endings/readable/ending_identity.c."
+  },
+  {
+   "address": "800240D4",
+   "component": "Main Executable",
+   "name": "CE_EndingActorIndex",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE (rewritten 2026-11-06): effects (8002EC78) / subtitle bank (Stage Play 800926A4) index from the P1 actor: costume >= 2 or id >= 18 -> 12. decomp/endings/readable/ending_identity.c."
+  },
+  {
+   "address": "80024114",
+   "component": "Main Executable",
+   "name": "CE_EndingModelGameType",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE 2026-11-06 (dead retail tail of 800240AC): Scene_LoadStep 80034248 game type for the P1 model step; 0 for ids >= 18 so ports load their own model in the ending."
   }
  ],
  "globals": [

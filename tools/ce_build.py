@@ -34,12 +34,17 @@ EXPERIMENTS = {
                'tools/build_frida_model.py', 'tools/build_frida_cpu.py',
                'tools/build_frida_stage.py', 'tools/build_frida_xa.py', 'tools/build_hamm.py',
                'tools/build_pinky.py', 'tools/build_gaso.py', 'tools/build_heat1.py',
-               'tools/build_strike1.py', 'tools/build_bdog.py'],
+               'tools/build_strike1.py', 'tools/build_bdog.py',
+               # Last: English ending subtitles edit the regenerated archive in place (guarded, same-size).
+               'tools/ending_subtitles.py',
+               # Character themes under the ending backstories (BUST2E01..E23, 2026-11-06).
+               'tools/ending_themes.py'],
               ['patches/experimental/frida', 'patches/experimental/frida_select', 'patches/experimental/frida_cpu',
                'patches/experimental/frida_stage'],
               [('BUST2.BIN', 'BAG2_build/generated/frida_model/BUST2.BIN'),
                ('XA/BUST2_03.XA', 'BAG2_build/generated/frida_model/BUST2_03.XA'),
-               ('XA/BUST2_04.XA', 'BAG2_build/generated/frida_model/BUST2_04.XA')]),
+               ('XA/BUST2_04.XA', 'BAG2_build/generated/frida_model/BUST2_04.XA')]
+              + [(f'XA/BUST2E{n:02d}.XA', f'BAG2_build/generated/ending_themes/BUST2E{n:02d}.XA') for n in range(1, 24)]),
 }
 
 
@@ -171,6 +176,10 @@ def main():
             from song_loudness import ASSET as level_asset, RECIPE as level_recipe, verify as verify_song_level
             verify_song_level()
             receipt['song_loudness'] = {'asset_sha256': digest(level_asset), 'recipe_sha256': digest(level_recipe)}
+        if 'community' in args.experiment:
+            themes = PROJECT / 'BAG2_build/generated/ending_themes/report.json'
+            receipt['ending_themes'] = {'report_sha256': digest(themes),
+                                        'plan_sha256': digest(PROJECT / 'tools/assets/ending_themes/studio_edits.json')}
         if (out_dir / 'HUD_HINTS.json').exists():
             receipt['hud_hints'] = digest(out_dir / 'HUD_HINTS.json')
         if (out_dir / 'CAMPAIGN_ICONS.json').exists():

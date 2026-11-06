@@ -89,7 +89,7 @@
 #define ORDERING_TABLE   RAM(u32 *, LINKED_ORDERING_TABLE)
 #define GAME_TYPE        RAM(s16, LINKED_GAME_TYPE)
 #define CHALLENGER       RAM(u8, LINKED_CHALLENGER)
-#define CE_MARKER        RAM(u8, LINKED_CE_MARKER)   /* 0 select, 2 Debug Stage Select, 4 pool editor */
+#define CE_MARKER        RAM(u8, LINKED_CE_MARKER)   /* 0 select, 1 ending viewer, 2 Debug Stage Select, 4 pool editor */
 #define SIN_TABLE        ((const s16 *)LINKED_SIN_TABLE)
 #define STAGE_PANEL      ((const SelectMotion *)0x80096F74)   /* g_PanelSlot[2] */
 #define STAGE_PREVIEW    ((const TimSprite *)0x800964F0)      /* StagePreviewSprites[0]: the panel's slot */
@@ -422,7 +422,11 @@ static void frame(void)
     st.screen_state = (u8)s->state;
     debug = CE_MARKER == 2 || CE_MARKER == 3;        /* Debug Stage Select (3 once it exits) */
     in_pool = CE_MARKER == 4;                        /* the pool editor shares all of this */
-    if (CE_MARKER != 0 && !debug && !in_pool)
+    /* DEBUG > ENDING VIEWER (marker 1) is the ONE PLAYER select (game type 1) without command mode, so
+     * it takes the whole 1P variant layer: L1/R1, the variant's costume, explicit identities at the
+     * exit fade. 2026-11-06 fix: it used to return here, so the viewer committed the native chain's
+     * id with costume 0 (BAG1 Heat -> Heat, Burger Dog -> Hamm, Comet costume 2 -> costume 1). */
+    if (CE_MARKER != 0 && CE_MARKER != 1 && !debug && !in_pool)
         return;
     stage_label();
     if(s->state==SELECT_STATE_CHOOSING && !s->exiting)
