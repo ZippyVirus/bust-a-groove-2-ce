@@ -38,7 +38,7 @@ EDITS = [
     (0x80093C84, 0x00021403, 0x00000000, 'nop (was sra v0,v0,16)'),
 ]
 GUARDS = [  # unchanged instructions this fix depends on
-    (0x80093AE0, 0x241E0011, 'RANDOM slot 17 in s8 (compare at 80093B04)'),
+    (0x80093AE0, 0x241E0012, 'RANDOM slot 18 in s8 (compare at 80093B04; 17 before Strike (BAG1))'),
     (0x80093BA4, 0x3C118005, 'lui s1,0x8005 (sin table upper half)'),
     (0x80093BB0, 0xAFBE0020, 'sw s8,0x20(sp) left arrow w'),
     (0x80093BB4, 0xAFBE0024, 'sw s8,0x24(sp) left arrow h'),

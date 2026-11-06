@@ -10,17 +10,16 @@ typedef unsigned int u32;
 extern u8 g_DebugActive;        /* Studio 8008A308: nonzero = native debug stage path */
 extern u8 g_PackedP2;           /* Studio 8008A319: CPU identity, costume << 5 | id */
 extern u8 g_StageMarker;        /* 8002ED49: Debug Stage Select 0x80 | ring slot */
-extern u32 g_FridaHookPtr;      /* 80055F64 */
 extern u8 g_AddedStageTrack;    /* 80052684 (vacated BaseCharacter slot, zeroed at link time):
                                  * XA track of the installed added stage, 0 none */
 
 typedef struct { u32 address, value; } Slot;
 extern const Slot HammSlots[SLOTS];      /* 800396DC (Hamm_Stage_Slots) */
 extern const u32 PinkyValues[SLOTS];     /* 800296E0 */
-extern const u32 GasoValues[SLOTS];      /* 8004F490 */
+extern const u32 GasoValues[SLOTS];      /* new data area (native_tables RESERVED; 8004F490 until 2026-11-02) */
 
 extern int Archive_StartRead(int row, void *dest);   /* 8001F5E8 */
-extern int Frida_StageLoad(int row, void *dest);      /* 80018818 */
+extern int Roster_StageLoad(int row, void *dest);     /* decomp/main_executable/c_build/roster.c */
 
 typedef struct {
     u8 marker;          /* Debug Stage Select marker */
@@ -38,12 +37,15 @@ typedef struct {
                          * call equals its own values[CALL_SLOT]. */
 } AddedStage;
 
-#define ADDED_STAGES 4  /* entries in added[]: a count, so four 12-byte entries fill the 48-byte room */
+#ifndef ADDED_STAGES    /* tools/added_stages.py passes the registry's count (room for 8 12-byte entries, 8004F460..8004F4C8) */
+#error build with tools/added_stages.py
+#endif
 #define CALL_SLOT    12 /* HammSlots[12] = Main 80013E18, the stage's per-frame jal */
 #define CALL_ADDRESS 0x80013E18u /* HammSlots[CALL_SLOT].address (code: never moved by the relink) */
 #define CALL_HIGH    0x0C070000u /* jal into 801C0000..801FFFFF (the stage window) */
 
 /* The stage list lives in the vacated CharDanceBytes slot (8004F460, after the campaign route
- * backup), linked from added_stages.c's .rodata.added; ADDED_STAGES entries (no terminator). */
+ * backup, up to the widescreen block at 8004F4C8), linked from added_stages.c's .rodata.added;
+ * ADDED_STAGES entries (no terminator). */
 extern const AddedStage added[ADDED_STAGES];
 #endif

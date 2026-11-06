@@ -1,0 +1,31 @@
+FE
+======================================================================
+ERROR: test_stub_chooses_by_the_per_frame_call (tools.test_ported_end_shots.FeverTheme.test_stub_chooses_by_the_per_frame_call)
+Runs the stub: every other song restores retail's chart; Fever on a ported stage is BAG1's.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\workspace\gameplay-fixes-20261103\tools\test_ported_end_shots.py", line 213, in test_stub_chooses_by_the_per_frame_call
+    self.assertEqual(run(native, 28), ([28], [], retail), 'native Fever is retail')
+                     ~~~^^^^^^^^^^^^
+  File "C:\workspace\gameplay-fixes-20261103\tools\test_ported_end_shots.py", line 204, in run
+    u.emu_start(F.STUB, 0, count=80)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\unicorn\unicorn_py3\unicorn.py", line 766, in emu_start
+    raise UcError(status)
+unicorn.unicorn_py3.unicorn.UcError: Unhandled CPU exception (UC_ERR_EXCEPTION)
+
+======================================================================
+FAIL: test_stub_does_not_overlap_runtime_save_buffers (tools.test_ported_end_shots.FeverTheme.test_stub_does_not_overlap_runtime_save_buffers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\workspace\gameplay-fixes-20261103\tools\test_ported_end_shots.py", line 160, in test_stub_does_not_overlap_runtime_save_buffers
+    self.assertTrue(s.new + save_block.NEW_SIZE <= F.STUB or F.STUB_END <= s.new,
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f'Fever playback overlaps runtime {s.name}')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Fever playback overlaps runtime g_SaveBackupB
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.071s
+
+FAILED (failures=1, errors=1)

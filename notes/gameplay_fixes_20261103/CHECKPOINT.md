@@ -1,0 +1,1 @@
+Current implementation and native coverage are in PORT_HANDOFF.md and the latest dated section of PROGRESS.md. Earlier checkpoint descriptions there are historical. The build receipt is CURRENT_BUILD.json. Final candidate integration is recorded separately; an isolated cold boot alone does not establish completion.

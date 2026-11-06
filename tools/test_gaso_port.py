@@ -112,7 +112,7 @@ class GasoPortTests(unittest.TestCase):
 
     def test_added_stage_entry(self):
         list_bytes = self.exe[at(A.LIST):at(A.LIST_END)]
-        entries = [list_bytes[i:i + 12] for i in range(0, len(list_bytes), 12)]
+        entries = [list_bytes[i:i + 12] for i in range(0, len(list_bytes) - 11, 12)]
         mine = [e for e in entries if e[0] == 0x90]
         self.assertEqual(len(mine), 1)
         self.assertEqual(tuple(mine[0][:4]), (0x90, GASO, N.GASO_ROWS['stage'], 25))
@@ -121,7 +121,7 @@ class GasoPortTests(unittest.TestCase):
         values, stride, _, call = struct.unpack_from('<IBBH', mine[0], 4)
         self.assertEqual((values, stride), (A.GASO_VALUES, 4))
         self.assertEqual(call, struct.unpack_from('<I', A.gaso_values(), 4 * A.CALL_SLOT)[0] & 0xFFFF)
-        self.assertEqual(len(entries), 4)
+        self.assertEqual(len(entries), (A.LIST_END - A.LIST) // 12)   # 8 entries' room since 2026-11-02
         values = A.gaso_values()
         self.assertEqual(self.exe[at(A.GASO_VALUES):at(A.GASO_VALUES) + len(values)], values)
 
@@ -129,7 +129,7 @@ class GasoPortTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<H', self.exe, at(0x80048CB0 + 25 * 2))[0], 153)
         self.assertGreater(153 * 60, 612 + 8204)
         for a in (0x800187B4, 0x800187D0):         # routes 19..23 (Heat (BAG1) 23 since 2026-11-02)
-            self.assertEqual(word(self.exe, a), 0x2C210005, hex(a))
+            self.assertEqual(word(self.exe, a), 0x2C21006D, hex(a))   # routes 19..127 since the roster (2026-11-02)
 
     def test_campaign_record(self):
         import campaign_icons as C

@@ -6,6 +6,21 @@ from bag2font import children
 import build_options_menus as menus
 import bag1_stage_presentation as shared
 
+def compiled_body(name):
+    """(address, size) of a select routine that runs compiled C (the guarded C import receipt), else None."""
+    import json
+    receipt = ce_paths.ROOT/'BAG2_build/generated/c_source/applied.json'
+    if not receipt.exists():
+        return None
+    symbol = json.loads(receipt.read_text()).get('functions', {}).get('symbols', {}).get(name)
+    return (symbol['address'], symbol['size']) if symbol else None
+
+
+def body_words(data, base, body):
+    at, size = body
+    return list(struct.unpack_from('<%dI' % (size // 4), data, at - base))
+
+
 class PortedPresentation(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -57,6 +72,21 @@ class PortedPresentation(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<I',exe,0x80039740-0x80010000)[0],
                          0x0c000000|(shared.WRAPPER>>2)&0x3ffffff)
 
+    def test_generated_camera_scale_symbols_name_the_local_helpers(self):
+        # Only Hamm imports the external mapped helper. An unconditional linker
+        # assignment produced a second absolute symbol that hid local symbols
+        # in the other stages' reports, though their calls still bound locally.
+        import pinky_stage,gaso_stage,heat1_stage,strike1_stage,native_tables as N
+        for module,row in ((pinky_stage,N.PINKY_ROWS['stage']),(gaso_stage,N.GASO_ROWS['stage']),
+                           (heat1_stage,N.HEAT1_ROWS['stage']),(strike1_stage,N.STRIKE1_ROWS['stage'])):
+            package,_,full=module.build();report=full['camera_c']
+            base=int(report['base'],16);helper=int(report['Bag1Stage_ApplyActorScale'],16)
+            self.assertTrue(base<=helper<base+report['bytes'],module.__name__)
+            actual=children(self.game[row])[0][12:];expected=children(package)[0][12:]
+            at=base-0x801DB1B8;n=report['bytes']
+            self.assertEqual(actual[at:at+n],expected[at:at+n],
+                             'symbol metadata correction must not change emitted camera bytes')
+
     def test_hamm_map_icon_extends_the_complete_native_map_without_palette_loss(self):
         import campaign_icons
         from c_assets import compile_source
@@ -74,8 +104,10 @@ class PortedPresentation(unittest.TestCase):
             icons=[]
             for who in ('pinky','gaso'):
                 a=compile_source(menus.ROOT/f'decomp/{who}/assets/campaign_icon.c')
-                px,_,pw,ph=a[f'campaign_{who}_rect'];icons.append((px,pw,ph,a[f'campaign_{who}_pixels']))
+                px,_,pw,ph=a[f'campaign_{who}_rect'];icons.append((px,pw,ph,campaign_icons.without_outer_shadow(a[f'campaign_{who}_pixels'],pw,ph)))
             prefix=tim[128:128+3072]
+            hamm_prefix=bytearray(assets['campaign_hamm_prefix'])
+            campaign_icons.clip_sheet_icon(hamm_prefix,0,0)
             for y in range(24):
                 for x in range(256):
                     o=y*128+x//2;shift=(x&1)*4;got=(prefix[o]>>shift)&15
@@ -84,7 +116,7 @@ class PortedPresentation(unittest.TestCase):
                         px,pw,pix=icon
                         self.assertEqual(got,pix[y*pw+x-px])
                     else:
-                        self.assertEqual(got,(assets['campaign_hamm_prefix'][o]>>shift)&15)
+                        self.assertEqual(got,(hamm_prefix[o]>>shift)&15)
             # Uploading the expanded image must preserve all three CLUT rows.
             for palette_row in range(3):
                 start=128+(21+palette_row)*128
@@ -98,19 +130,44 @@ class PortedPresentation(unittest.TestCase):
                 o=y*128+x//2;shift=(x&1)*4
                 self.assertEqual((actual[o]>>shift)&15,(native[128+o]>>shift)&15)
 
+    def test_added_map_icons_have_no_outer_shadow_and_keep_glyph_interiors(self):
+        import campaign_icons as C
+        from c_assets import compile_source
+        # Native-sized records remain35x21. Only the outer button shadow is removed.
+        for who in ('pinky','gaso'):
+            a=compile_source(menus.ROOT/f'decomp/{who}/assets/campaign_icon.c')
+            original=a[f'campaign_{who}_pixels'];clean=C.without_outer_shadow(original)
+            for y in range(21):
+                for x in range(35):
+                    if x>=32 or y>=18:self.assertEqual(clean[y*35+x],0,(who,x,y))
+                    if 4<=x<28 and 4<=y<14:self.assertEqual(clean[y*35+x],original[y*35+x])
+            self.assertEqual(clean[17*35+31],0,'bottom-right outside rounded face')
+            self.assertNotEqual(clean,original,'fixture must include the reported shadow')
+
     def test_stage_ring_places_ports_before_random(self):
         select=self.game[5][12:];base=0x8008F6C0
-        # 18 slots since Heat (BAG1) (tools/heat1_studio.py, 2026-11-02): his BAG1 stage 17 right after
-        # BAG2 Heat's stage 0 (user order), Frida 13, Hamm 14, Pinky 15, Gas-O 16 at slots 13..16, RANDOM 17.
-        # The inverse table at 80096118 (18 entries) follows the ring; both readers use it.
-        self.assertEqual(list(select[0x800960F8-base:0x8009610A-base]),
-                         [0,17,2,5,1,10,7,3,8,4,9,11,6,13,14,15,16,0])
-        inverse=list(select[0x80096118-base:0x8009612A-base])
-        self.assertEqual(inverse,[0,4,2,7,9,3,12,6,8,10,5,11,17,13,14,15,16,1])
-        for address in (0x8008FF0C,0x8009002C):
+        # 19 slots since Strike (BAG1) (tools/strike1_studio.py, 2026-11-02): each BAG1 version right after
+        # its BAG2 self (Heat (BAG1) 17 after Heat 0, Strike (BAG1) 18 after Strike 1), Frida 13, Hamm 14,
+        # Pinky 15, Gas-O 16 at slots 14..17, RANDOM 18. The inverse table at 80096118 (19 entries) follows
+        # the ring; both readers use it.
+        self.assertEqual(list(select[0x800960F8-base:0x8009610B-base]),
+                         [0,17,2,5,1,18,10,7,3,8,4,9,11,6,13,14,15,16,0])
+        inverse=list(select[0x80096118-base:0x8009612B-base])
+        self.assertEqual(inverse,[0,4,2,8,10,3,13,7,9,11,6,12,18,14,15,16,17,1,5])
+        import stage_ring
+        body=compiled_body('SelectCursors_Setup')
+        if body:
+            # Compiled C (2026-11-04): SelectCursors_Setup reads the inverse table through its own
+            # lui/addiu 0x6118 pair and sets the RANDOM slot with an `li 18` (STAGE_RING_RANDOM_SLOT).
+            words=body_words(select,base,body)
+            self.assertTrue(any(w>>26 in (9,0x20) and w&0xFFFF==0x6118 for w in words),'inverse table 80096118')
+            self.assertTrue(any(w>>26==9 and (w>>21)&31==0 and w&0xFFFF==18 for w in words),'RANDOM slot 18')
+        for address in (0x8008FF0C,0x8009002C):         # inside SelectCursors_Setup's original range
+            if body:continue
             self.assertEqual(struct.unpack_from('<H',select,address-base)[0],0x6118,hex(address))
         for address in (0x8008FF48,0x80090060,0x800915EC,0x80091690,0x800917C0,0x80093AE0):
-            self.assertEqual(struct.unpack_from('<H',select,address-base)[0],17,hex(address))
+            if body and stage_ring.C_OWNED_SITES.get(address)=='SelectCursors_Setup':continue
+            self.assertEqual(struct.unpack_from('<H',select,address-base)[0],18,hex(address))
         # The label lookup still uses stage-name id12 for the RANDOM text.
         self.assertEqual(struct.unpack_from('<H',select,0x80093B0C-base)[0],12)
         hooks=self.game[43]

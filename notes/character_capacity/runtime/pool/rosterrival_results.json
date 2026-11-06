@@ -1,0 +1,58 @@
+{
+ "mode": "rosterrival",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\capacity_fixture\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "pool written",
+   "ok": true,
+   "pool": "0x4000000"
+  },
+  {
+   "name": "route rewritten to value 32",
+   "ok": true,
+   "row": [
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    11,
+    32,
+    32,
+    32,
+    32,
+    11,
+    32,
+    32,
+    11,
+    6
+   ],
+   "route": 3
+  },
+  {
+   "name": "rival is the slot",
+   "ok": true,
+   "p": 26
+  },
+  {
+   "name": "his stage: added-stage track 25",
+   "ok": true,
+   "track": 25
+  },
+  {
+   "name": "loader packed P2 byte",
+   "ok": true,
+   "packed": "081a"
+  },
+  {
+   "name": "match running",
+   "ok": true,
+   "beats": [
+    12,
+    50
+   ]
+  }
+ ]
+}

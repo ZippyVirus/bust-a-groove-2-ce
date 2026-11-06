@@ -1,0 +1,49 @@
+{
+  "status": "validated_candidate_with_open_reports",
+  "candidate": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+  "disc_sha256": "6d3f276b178f13e33c64d084f24c31fb7421b4df5fc1f9e503ee8391752cc31a",
+  "build_source_commit": "6ce3221",
+  "branch": "codex/integrate-gameplay-fixes-20261103",
+  "checkout": "C:\\Bust a Groove 2 CE\\.git\\bag2ce-integration\\gameplay-fixes-20261103",
+  "animation": "Native fourth-box scale curve; fixed R1/L1 centers; words unscaled",
+  "tests": {
+    "port": 326,
+    "widescreen": 12,
+    "options_style": 3,
+    "timing_hud": 47,
+    "native_hud_sides": 2,
+    "native_knockdown_fade": true
+  },
+  "prior_full_validation_commit": "38d4896",
+  "prior_full_native_receipt": "notes/gameplay_fixes_20261103/FINAL_RUNTIME.json",
+  "studio_sha256": "d38eec98d6ddd77ce12ac95e1f0ef9b220999521076f286837b1db4763fef873",
+  "timing_bytes": 10272,
+  "timing_capacity": 10372,
+  "primary_checkout_updated": false,
+  "primary_independent_changes_preserved": true,
+  "emulator": {
+    "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+    "endpoint": "http://127.0.0.1:2346/mcp",
+    "status": {
+      "state": "paused",
+      "game_serial": "SLUS-01159",
+      "game_title": "Bust A Groove 2 CE (Latest - Candidate)",
+      "frame_number": 3931,
+      "internal_frame_number": 2148,
+      "global_tick_counter": 2225165767
+    },
+    "packed": "0715",
+    "debug_cpu_overrides": "ffff",
+    "disc_sha256": "6d3f276b178f13e33c64d084f24c31fb7421b4df5fc1f9e503ee8391752cc31a",
+    "card_sha256": "e7afcd28b526334cb4935ca3e98a75a1ad6c66f4276923b58be1b0189137761c"
+  },
+  "persistent_card_unchanged": true,
+  "open_reports": [
+    "Pinky left-edge black particles not reproduced",
+    "Kitty early win-animation stop not reproduced; camera height references corrected",
+    "Intermittent P2 Mix directional red marks not reproduced",
+    "Broader Hamm camera jitter not reproduced; end-reset fixed"
+  ],
+  "published": false,
+  "pushed": false
+}

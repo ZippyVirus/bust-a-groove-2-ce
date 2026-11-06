@@ -1,0 +1,10 @@
+PASS Strike variant 01 shown {'state': {'magic': '0x53560000', 'screen': 1, 'family': [1, 255], 'variant': [0, 0], 'confirmed': [0, 0]}}
+PASS Strike variant 02 shown {'state': {'magic': '0x53560000', 'screen': 1, 'family': [1, 255], 'variant': [1, 0], 'confirmed': [0, 0]}}
+PASS Strike variant 03 shown {'state': {'magic': '0x53560000', 'screen': 1, 'family': [1, 255], 'variant': [2, 0], 'confirmed': [0, 0]}}
+PASS Strike variant 04 shown {'state': {'magic': '0x53560000', 'screen': 1, 'family': [1, 255], 'variant': [3, 0], 'confirmed': [0, 0]}}
+PASS R1 wraps 04 -> 01 
+PASS L1 wraps 01 -> 04 
+PASS Strike 03 selected before confirm 
+PASS 1P commit: BAG1 Strike = id 24 costume 0 {'p': (24, 0)}
+PASS loader packed P1 byte 0x18 {'packed': '1810'}
+ALL PASS []

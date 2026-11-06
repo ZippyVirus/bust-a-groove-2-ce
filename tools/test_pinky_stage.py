@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ce_paths
 import added_stages as A
 import native_tables as N
+import port_registry
 
 
 def linked_exe():
@@ -118,10 +119,10 @@ class PinkyStageTests(unittest.TestCase):
             for lo, hi in keep:
                 self.assertEqual(new[lo:hi], old[lo:hi], f'{name}: compiled C must keep its linked bytes')
             changed = [i for i in range(0, n, 4) if old[i:i + 4] != new[i:i + 4]]
-            # Gas-O's and Heat (BAG1)'s overlays keep almost no template code (their install()
+            # Gas-O's, Heat (BAG1)'s and Strike (BAG1)'s overlays keep almost no template code (their install()
             # zeroes the template's dead code; their C is linked as built), so few or no words move:
             # membership above is the check for them. Template-code rows must show the relink's work.
-            if not (name.startswith(('Gas-O - ', 'Heat (BAG1) - ')) and not name.endswith('Stage')):
+            if not (port_registry.overlay_module(name) != 'pinky_overlay' and not name.endswith('Stage')):
                 self.assertGreater(len(changed), 50, f'{name}: not relinked')
         b, _ = g.span(fin, dict(kind='overlay', path=[N.PINKY_ROWS['stage'], 0]))
         hi, lo = (struct.unpack_from('<I', fin, b + at - 0x801DB1B8)[0] for at in (0x801E29B4, 0x801E29B8))

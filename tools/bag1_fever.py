@@ -19,9 +19,10 @@ FeverTime_Begin stays exactly retail. A stub on Xa_Play (`install`, at the final
 A ported stage is recognised by what installs it: each one points the per-frame call at 80013E18 at its
 own camera. Frida's stage has its own loader and no added-stage entry, so g_AddedStageTrack cannot tell.
 
-The stub lives in the old slot of the moved table CharOverlay_HandlerB (80052D78, 152 B). Do not use a
-range merely because the disc image shows zeros there: 80038988..800389F7 is zero on disc and is where
-the game writes its XA position table at boot, which destroyed the first version of these hooks.
+The stub has a 152-byte reservation in native_tables.RESERVED, in the inserted data area. The old
+HandlerB slot (80052D78) belongs to g_SaveBackupB and is overwritten by campaign/card activity.
+Zero initial executable bytes do not establish a free runtime range. The XA position table at
+80038988..800389F7 is another runtime-written range that destroyed an earlier version of these hooks.
 
     python tools/bag1_fever.py          # plan the Studio table edits
     python tools/bag1_fever.py --apply  # import them (hold the Studio lock)
@@ -49,7 +50,9 @@ LEVEL = 200                                     # 2.05 dB over native Fever's 16
 FIRST_BEAT, FRAMES = 113, 895                   # BAG1 800519AC: 113 .. 1008, 32 beats
 NATIVE_FIRST_BEAT, NATIVE_FRAMES = 98, 778      # retail chart 12
 CHART = 0x8004F274
-STUB, STUB_END = 0x80052D78, 0x80052E0C         # the vacated CharOverlay_HandlerB slot, its zero part
+import native_tables
+STUB = native_tables.reserved('FeverStub')
+STUB_END = STUB + dict(native_tables.RESERVED)['FeverStub']
 SITE, ROUTE = 0x80035768, 0x80038E80            # Xa_Play's hook word, and the route it jumps to
 APPLY_VOLUME = 0x80035BE0                       # Xa_ApplyTrackVolume
 FRAME_CALL, NATIVE_FRAME_CALL = 0x80013E18, 0x0C005E94
@@ -99,6 +102,12 @@ store:
 def install(exe):
     """The stub and Xa_Play's jump into it, in the relinked image; every byte guarded."""
     off = lambda a: 0x800 + a - 0x80010000
+    import save_block
+    if not native_tables.R.BSS_START <= STUB < STUB_END <= native_tables.R.BSS_START + native_tables.R.SHIFT:
+        raise ValueError('Fever stub must be allocated in the inserted data area')
+    for s in save_block.INSTANCES:
+        if STUB < s.new + save_block.NEW_SIZE and s.new < STUB_END:
+            raise ValueError(f'Fever stub overlaps runtime {s.name}')
     if any(exe[off(STUB):off(STUB_END)]):
         raise ValueError(f'Fever stub slot {STUB:08X} is not empty')
     route = 0x08000000 | (ROUTE >> 2) & 0x3FFFFFF

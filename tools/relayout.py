@@ -681,6 +681,9 @@ def apply(src, dst):
     bodies, total = relink(prog, flows)
     import native_tables
     built = {n: d for n, _, d in modules}
+    import stage_ring
+    bases = {n: b for n, b, _ in modules}
+    stage_ring.install(bodies, bases)
     for name, base, _, _ in native_tables.CODE_ROWS:
         if name in bodies:
             body = bytearray(bodies[name])
@@ -700,7 +703,8 @@ def apply(src, dst):
     data_end = BSS_START - 0x80010000 + 0x800
     if any(exe[data_end:]):
         raise ValueError('executable image has bytes after its initialised data')
-    image = (BSS_START + SHIFT - 0x80010000 + 0x7FF) & ~0x7FF
+    import archive_dir
+    image = archive_dir.IMAGE_END - 0x80010000       # through the freed RAM of the archive directory slot
     exe[data_end:] = bytes(0x800 + image - data_end)
     struct.pack_into('<I', exe, 0x1C, image)
     import native_tables
@@ -724,6 +728,13 @@ def apply(src, dst):
     bag1_soft_clamp.install(exe)            # after added_stages retargets the old loader's caller
     import widescreen
     widescreen.install(exe)                 # Options > TWEAKS > WIDESCREEN resident code and sites
+    archive_dir.install_code(exe)           # compact RAM directory, and the startup clear past its freed RAM
+    archive_dir.reserve(files['BUST2.BIN'])
+    import roster
+    old_tables = {t.name: bodies_by_name[t.module][1][t.old - bodies_by_name[t.module][0]:][:t.size]
+                  for t in native_tables.TABLES if t.name != 'CampaignRoutePristine'}
+    roster.install(exe, files, old_tables)  # slot binding code, Scene_LoadStep's hook, roster records, pool entries
+    archive_dir.check_limits(files['BUST2.BIN'])
     for n, d in files.items():
         if isinstance(dst, dict):
             Path(dst[n]).write_bytes(d)

@@ -78,7 +78,7 @@ class PortedStageGuards(unittest.TestCase):
 
     def test_added_stage_song_reads_its_own_volume_byte(self):
         table = 0x80048E70
-        for request, added, track in ((0, 26, 26), (0, 27, 27), (16, 26, 26), (0, 0, 0), (5, 26, 5), (0x1C, 26, 0x1C)):
+        for request, added, track in ((0, 29, 29), (16, 29, 29), (0, 26, 26), (0, 27, 27), (16, 26, 26), (0, 0, 0), (5, 26, 5), (0x1C, 26, 0x1C)):
             c = self.machine()
             stub(c, 0x800359A0)                                 # Xa_ApplyCdMixVolume
             c.put(0x8008A332, 127, 1)
@@ -89,13 +89,51 @@ class PortedStageGuards(unittest.TestCase):
             c.put(0x80100104, 0x24040000 | request)
             c.run(0x80100100)
             self.assertEqual(c.get(0x8008A35C, 1), self.exe[table + track - 0x80010000], (request, added))
+        for request in (0,16):
+            c=self.machine();stub(c,0x800359A0)
+            c.put(0x8008A332,127,1);c.put(0x80052684,0,1);c.put(0x80052F44,0x801DB214)
+            c.put(0x80100100,0x08000000|(0x80035BE0>>2)&0x3FFFFFF)
+            c.put(0x80100104,0x24040000|request);c.run(0x80100100)
+            self.assertEqual(c.get(0x8008A35C,1),240,'Frida reads its own raised byte')
         self.assertEqual(self.exe[table + 26 - 0x80010000], 255, 'Pinky JP: measured -4.4 dB below native median')
         self.assertEqual(self.exe[table + 27 - 0x80010000], 255, 'Hamm JP: measured -8.4 dB below native median')
 
+    def test_ported_stage_models_have_no_mesh_reusing_nodes(self):
+        """BAG2 draws a stage through 80029F04 -> 80029DBC, which only draws type-1 nodes (80029E34), so a
+        type-2 node (reuses another node's mesh; BAG1 draws those on stages) would silently vanish. Strike
+        (BAG1)'s prison lost 30 of 44 nodes that way until bag1conv.expand_reused_meshes (2026-11-02)."""
+        import bag2model
+        import build_frida_model as f
+        import native_tables
+        check = (ce_paths.ROOT/'extracted/USA/SLUS_011.59').read_bytes()[0x800 + 0x80029E38 - 0x80010000:][:4]
+        self.assertEqual(check, bytes.fromhex('01000224'), '80029E38: addiu v0, zero, 1 (the type-1-only check)')
+        game = f.kids((ce_paths.CANDIDATE/'prelink/BUST2.BIN').read_bytes())
+        for name, row in (('Frida', 41), ('Hamm', 49), ('Pinky', native_tables.PINKY_ROWS['stage']),
+                          ('Gas-O', native_tables.GASO_ROWS['stage']), ('Heat (BAG1)', native_tables.HEAT1_ROWS['stage']),
+                          ('Strike (BAG1)', native_tables.STRIKE1_ROWS['stage'])):
+            parsed = None
+            for child in f.kids(game[row]):
+                if child[:4] in (b'DBI_', b'SEDT', bytes.fromhex('10000000')):
+                    continue
+                try:
+                    nodes, _, end = bag2model.parse_model(child)
+                except Exception:
+                    continue
+                if end == len(child):
+                    parsed = nodes
+                    break
+            self.assertIsNotNone(parsed, name)
+            self.assertEqual([i for i, n in enumerate(parsed) if n['type'] == 2], [], name)
+
     def test_campaign_map_has_pinky_record_and_relinked_blink(self):
         import campaign_icons as I
-        for rival, want in ((22, I.GASO_INDEX), (21, I.PINKY_INDEX), (20, 19), (19, 13), (3, 3), (15, 12), (23, 0), (24, 12)):
+        for rival, want in ((22, I.GASO_INDEX), (21, I.PINKY_INDEX), (20, 19), (19, 13), (3, 3), (15, 12), (23, 0), (24, 1), (25, 12)):
             c = self.machine()
+            # the routine it falls back to lives in the freed RAM: the linked image's bytes (tools/roster.py)
+            import archive_dir as D
+            linked = (ce_paths.CANDIDATE/'files/SLUS_011.59').read_bytes()
+            for a in range(D.FREED_START, D.FREED_END, 4):
+                c.put(a, struct.unpack_from('<I', linked, 0x800 + a - 0x80010000)[0])
             # harness: ra = 80100200; a0 = rival; a1 = visible; call; then store v0 at 80100400
             for i, w in enumerate([0x3C1F8010, 0x37FF0200, 0x24040000 | rival,
                                    0x08000000 | (I.CODE >> 2) & 0x3FFFFFF, 0x24050001]):
@@ -176,6 +214,26 @@ class PortedStageGuards(unittest.TestCase):
             eye = [cpu.signed(c.get(0x8005E538 + 4 * i)) for i in range(3)]
             target = [cpu.signed(c.get(0x8005E4A8 + 4 * i)) for i in range(3)]
             self.assertEqual((eye, target), ([0, 752, 4000], [0, 752, 0]), row)
+
+    def test_song_end_wait_keeps_last_bag1_pose_before_result_event(self):
+        # Runtime resets on the final beat advance while phase is still 3,
+        # one frame BEFORE phase4. Test both boundaries, not only phase4.
+        for row, entry, extras in ((41, 0x801DF000, 0x801DE8DC), *self.stages()):
+            for phase,beat in ((3,192),(3,193),(4,193)):
+                eye=(-2359,424,-3457);target=(-1110,1087,157)
+                def setup(c):
+                    c.put(FLOW_STEP,phase);c.put(XA_CLOCK,6790)
+                    c.put(0x8005F7C0,beat,2);c.put(0x8005FCA2,192,2)
+                    c.put(0x8005E6A4,1,2);c.put(0x8005FBDA,193,2)
+                    c.put(0x8005FBB0,1,1)
+                    c.put(MATCH_TIMER,100);c.put(extras+0xF8,100)
+                    for i in range(3):
+                        c.put(extras-0x7D0+4*i,eye[i])
+                        c.put(extras-0x850+4*i,target[i])
+                        c.put(0x8005E538+4*i,(0,752,4000)[i])
+                c=self.camera_run(row,entry,extras,setup)
+                self.assertEqual(tuple(cpu.signed(c.get(0x8005E538+4*i)) for i in range(3)),eye,(row,phase,beat))
+                self.assertEqual(tuple(cpu.signed(c.get(0x8005E4A8+4*i)) for i in range(3)),target,(row,phase,beat))
 
     def test_restarted_match_replays_the_intro(self):
         # Pause RETRY, CONTINUE and Practice RETRY restart the match without reloading the stage;
@@ -273,9 +331,10 @@ class PortedStageGuards(unittest.TestCase):
                          'every dancer must run the native clip-change rebase')
         actor = 0x80100000
         native_origin = [-784]
-        def clamp(ident, costume, x, base=132):
+        def clamp(ident, costume, x, base=132, camera=0x0C005E94):
             c = cpu.CPU()
             c.blob(0x80010000, final_exe[0x800:])
+            c.put(0x80013E18, camera)
             stub(c, 0x8002A860, 1)       # BAG2's hard-clamp body (GTE sqrt is not emulated): mark entry
             c.put(actor + 4, ident, 1); c.put(actor + 6, costume, 1)
             c.put(actor + 0x1514, base); c.put(actor + 0x1524, -784); c.put(actor + 0x152C, 0)
@@ -298,7 +357,7 @@ class PortedStageGuards(unittest.TestCase):
             self.assertEqual(clamp(ident, costume, -784 + 1200), 100 - (1200 >> 5), (ident, costume))
         # A BAG2 dancer on a BAG1-framed stage: spawn -784, clamp origin still -520 (2026-11-02).
         native_origin[0] = -520
-        self.assertEqual(clamp(2, 0, -784 + 1200), 100 - (1200 >> 5), 'framed stage: BAG1 limit for natives')
+        self.assertEqual(clamp(2, 0, -784 + 1200, camera=0x0C077880), 100 - (1200 >> 5), 'framed stage: BAG1 limit for natives')
         self.assertFalse(self.last_mark, 'framed stage: not the hard clamp')
         native_origin[0] = -784
         for ident, costume in ((0, 4), (0, 2), (21, 0)):
@@ -308,6 +367,9 @@ class PortedStageGuards(unittest.TestCase):
             self.assertEqual(self.last_mark, 0, 'ported dancers must not enter the native clamp')
         self.assertEqual(clamp(3, 0, -784 + 1200), 100, 'natives keep the hard clamp')
         self.assertEqual(self.last_mark, 1, 'natives must enter the native clamp body 8002A860')
+        native_origin[0] = 0  # an ending script moves its origin independently of spawn
+        self.assertEqual(clamp(7, 0, -4000), 100, 'native ending keeps its scripted origin')
+        self.assertEqual(self.last_mark, 1, 'ending must use the original hard-clamp body')
 
 
 if __name__ == '__main__':

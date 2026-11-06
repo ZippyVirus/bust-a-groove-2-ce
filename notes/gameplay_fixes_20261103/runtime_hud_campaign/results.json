@@ -1,0 +1,26 @@
+{
+  "mode": "campaign",
+  "endpoint": "http://127.0.0.1:2346/mcp",
+  "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\gameplay-fixes-20261103\\hud\\BAG2CE_USA.cue",
+  "checks": [
+    {
+      "name": "exact isolated image mounted",
+      "ok": true
+    },
+    {
+      "name": "persistent completed card valid",
+      "ok": true
+    },
+    {
+      "name": "ordinary match running",
+      "ok": true,
+      "state": 15
+    },
+    {
+      "name": "memory card unchanged",
+      "ok": true
+    }
+  ],
+  "disc_sha256": "0af437c927dce50a25c7f1b3a35b1fb932266e8861c57114e54b2eb79ecd00ce",
+  "observed_states": []
+}

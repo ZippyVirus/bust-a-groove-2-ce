@@ -274,7 +274,7 @@ def require_synced():
     return receipt
 
 
-def run_studio(build):
+def run_studio_script(script, args):
     http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def request(endpoint, params=None):
@@ -285,9 +285,8 @@ def run_studio(build):
             raise RuntimeError(str(result['error']))
         return result.get('data', result)
 
-    args = [str(ROOT), 'build' if build else 'sync']
     job = request('project_action', dict(project='BAG2CE_Studio', action='script',
-                  script_path=str(ROOT / 'ghidra/scripts/BAG2CE_CompileC.java'), arguments=json.dumps(args)))
+                  script_path=str(Path(os.environ.get('BAG2CE_SCRIPT_ROOT', ROOT)) / 'ghidra/scripts' / script), arguments=json.dumps(args)))
     expected_id = job.get('id')
     while True:
         result = request('project_job')
@@ -298,8 +297,26 @@ def run_studio(build):
             print(result.get('log', 'C sync complete'))
             return
         if state in ('failed', 'error', 'cancelled'):
-            raise RuntimeError(result.get('log', str(result)))
+            raise RuntimeError(result.get('error') or result.get('log') or str(result))
         time.sleep(0.5)
+
+
+def run_studio(build):
+    run_studio_script('BAG2CE_CompileC.java', [str(ROOT), 'build' if build else 'sync'])
+
+
+def build_edited_c():
+    """One editor action imports both supported C pipelines before disc generation."""
+    from multi_llm import exclusive
+    # Keep the complete import/export sequence serialized. The disc wrapper
+    # acquires its own locks after this transaction releases them.
+    with exclusive(ROOT, 'ghidra'):
+        run_studio(False)
+        subprocess.run([sys.executable, str(ROOT/'tools/timing_display.py'), '--apply'],
+                       cwd=ROOT, check=True)
+        run_studio_script('BAG2CE_ExportEdits.java', [str(ROOT)])
+    subprocess.run([sys.executable, str(ROOT/'tools/ce_build.py'), 'build'],
+                   cwd=ROOT, check=True)
 
 
 def main():
@@ -310,8 +327,10 @@ def main():
     try:
         if args.command == 'compile':
             plan_import(args.edits)
+        elif args.command == 'build':
+            build_edited_c()
         else:
-            run_studio(args.command == 'build')
+            run_studio(False)
     except (ValueError, RuntimeError, OSError, subprocess.CalledProcessError) as error:
         raise SystemExit(str(error)) from error
 

@@ -28,14 +28,14 @@
    "component": "Main Executable",
    "name": "Actor_RebaseRootOnClipChange",
    "confidence": "Confirmed",
-   "evidence": "Retail routine samples current clip root with 800128CC and sets actor+14B8/+14C0 to world X/Z (+810/+818) minus root X/Z when actor+3 is nonzero. Called by animation update on clip transitions/loops. CE shared guard preserves imported id-0 costume>=2 anchors. See notes/hamm_movement_20261024."
+   "evidence": "Retail routine samples current clip root with 800128CC and sets actor+14B8/+14C0 to world X/Z (+810/+818) minus root X/Z when actor+3 is nonzero. Called by animation update on clip transitions/loops. CE retains this original rebasing for every dancer; the separate travel clamp selects the port policy. See notes/hamm_movement_20261024."
   },
   {
    "address": "8002A858",
    "component": "Main Executable",
    "name": "Actor_ClampRootTravel",
    "confidence": "Confirmed",
-   "evidence": "Retail routine computes XZ distance from origin param1 to world position param2 and subtracts normalized excess beyond param3 from permanent anchor param4. Animation update passes actor+810 and actor+14B8. Separate from clip-transition rebasing; observed Hamm anchor drift until the shared CE import guard was added. See notes/hamm_movement_20261024."
+   "evidence": "Retail routine computes XZ distance from origin param1 to world position param2 and subtracts normalized excess beyond param3 from permanent anchor param4. Animation update passes actor+810 and actor+14B8. Separate from clip-transition rebasing; observed Hamm anchor drift until the shared CE import guard was added. See notes/hamm_movement_20261024. Original8002A858..8002A937 reconciled in readable/actor_root_clamp.c and native_clamp_listing.txt. CE framing guard uses installed stage-camera call, not spawn!=origin: native ending scripts deliberately change their clamp origin (Kitty timer2136 origin(0,80,-4550), spawn(-672,0,0))."
   },
   {
    "address": "80048234",
@@ -241,7 +241,7 @@
    "component": "Main Executable",
    "name": "PolyFT4_DrawScaledCentered_Exe",
    "confidence": "Confirmed",
-   "evidence": "Same maths as the overlay's PolyFT4_DrawScaledCentered but corners not swapped, so the image is not mirrored. Used for the left stage arrow."
+   "evidence": "Same maths as the overlay's PolyFT4_DrawScaledCentered but corners not swapped, so the image is not mirrored. Used for the left stage arrow. Current Studio instructions8002D68C..8002D867 rechecked2026-11-04; readable/gpu_scaled_quad.c reconciles complete packet/scale logic. Full signed32-bit scale multiplies width/height before >>12, then centers the scaled extents; unit scale preserves odd dimensions. Native execution tests verify hint glyph dimensions and fixed centers against the fourth-box curve. New CE policy remains in timing_display.c."
   },
   {
    "address": "800356F8",
@@ -256,6 +256,13 @@
    "name": "Xa_Play",
    "confidence": "Likely",
    "evidence": "docs/PS1_SDK_REFERENCE.md."
+  },
+  {
+   "address": "800358C8",
+   "component": "Main Executable",
+   "name": "Xa_StopNow",
+   "confidence": "Confirmed",
+   "evidence": "Studio decompilation 2026-11-06: CdControl(0x0B), CdlPause (9) via 800441CC until accepted, 8008A350 = -1, 8008A354 = 0, 8008A348 = 0, re-applies 8008A35C. Called by every ending music-list step and by Xa_Update."
   },
   {
    "address": "80035930",
@@ -275,8 +282,8 @@
    "address": "80035AA8",
    "component": "Main Executable",
    "name": "Xa_Update",
-   "confidence": "Likely",
-   "evidence": "docs/PS1_SDK_REFERENCE.md."
+   "confidence": "Confirmed",
+   "evidence": "Studio decompilation 2026-11-06 (decomp/endings/readable/ending_music.c): if a track plays (8008A350 != -1) and 8008A354/60 >= length table 80048CB0[track], stops it (Xa_StopNow) or, with flag 8008A348 bit 0, replays it; bit 1 steps the fade (8008A330/31) through Xa_ApplyCdMixVolume."
   },
   {
    "address": "80035BE0",
@@ -290,7 +297,7 @@
    "component": "Main Executable",
    "name": "CE_StageForRouteOpponent",
    "confidence": "Confirmed",
-   "evidence": "a0 = route marker: 19 (CE Frida marker) -> 0; else j 8002EF38 which maps a0 >= 12 through byte table 0x80052E08. CharacterSelect_TryCommit stores the result (a0) to 0x8005FB56."
+   "evidence": "a0 = route marker: 19 (CE Frida marker) -> 0; else j 8002EF38 which maps a0 >= 12 through byte table 0x80052E08. CharacterSelect_TryCommit stores the result (a0) to 0x8005FB56. CE 2026-11-02: the bound at 800187D0 covers routes 19..127 (Studio edit). Effective table base 80052E14 indexed by marker-12 (tools/native_tables.py EXCLUDE). Reconstructed 2026-11-04 as select_stage_for_marker() inside the compiled CharacterSelect_TryCommit; the VS path does not use it."
   },
   {
    "address": "8002D8B0",
@@ -313,7 +320,7 @@
    "component": "Main Executable",
    "name": "CE_LoadStagePickerThenMusic",
    "confidence": "Confirmed",
-   "evidence": "frida_runtime.s load_stage_ui; loads entry 43 to 0x800A8000, j 80092928.",
+   "evidence": "frida_runtime.s load_stage_ui, all ten words Studio edits: loads entry 43 to 0x800A8000, then j 800A8A00 (the port asset chain 800A8A00 -> 800A8260 -> 800A8A68 -> 800A8100 -> SelectMusic_Start, re-read 2026-11-04). tools/roster.py retargets the j at 8002D9D4 to Roster_SelectOpen at relink. Tail-called by the compiled CE_Select_LoadIconsAndDescriptors (entry pinned).",
    "label_only": true
   },
   {
@@ -321,7 +328,7 @@
    "component": "Main Executable",
    "name": "Frida_Select_PreserveCostume",
    "confidence": "Confirmed",
-   "evidence": "frida_select_costumes.s; id 18 -> 0 with costume (c&1)|2; j 80090B34. Name kept from the existing Main Executable analysis.",
+   "evidence": "frida_select_costumes.s; id 18 -> 0 with costume (c&1)|2; j 80090B34. Name kept from the existing Main Executable analysis. 2026-11-04: the 1P commit applies this rule (and the whole identity chain) in compiled C (select_commit_identity); the VS stage commit still jumps here.",
    "label_only": true,
    "retired": [
     "CE_FridaSelectCostume"
@@ -479,7 +486,7 @@
    "component": "Main Executable",
    "name": "Actor_RequestClip",
    "confidence": "Likely",
-   "evidence": "(ctrl, mode, clip, 0x1000, param): clip request each frame; mode 0 idle, 1 play next_clip, 5 forced."
+   "evidence": "Likely overall; confirmed dispatch excerpt animation_request_excerpt.c: 80027C60..80027CAC maps logical 0 through 80052B84 to physical 0; mode 0 advances/falls back, not start Neutral. Logical106 maps to physical71 and uses blend steps512/64 at80027D58..80027D78. Match_UpdateFrame J queues through mode1 after camera callback. Zero-intro Frida/Hamm cold boots stayed physical71 until first fourth-beat judgment; native Kitty intro reached physical0 before commands. Full paired/root/clamp routine is not yet fully verified."
   },
   {
    "address": "80029088",
@@ -500,7 +507,7 @@
    "component": "Main Executable",
    "name": "Scene_LoadStep",
    "confidence": "Likely",
-   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md)."
+   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md). CE 2026-11-02: its first two instructions moved to Roster_SceneEntry in the freed RAM (tools/roster.py), which runs Roster_Bind when a0 == 0. Map-node sprite fields around80034770..800348CC are reconciled in readable/campaign_map_sprite_excerpt.c: native shade128/96, node XY, descriptor+rect UV, CLUT and unsigned record width/height. Separate height-table pointer must follow the base. The port shadow correction edits only TIM pixels, not this renderer."
   },
   {
    "address": "800313EC",
@@ -513,8 +520,8 @@
    "address": "80011C3C",
    "component": "Main Executable",
    "name": "PadJudge_ReadBar",
-   "confidence": "Unknown",
-   "evidence": "Human input path of the bar judge in Match_UpdateFrame."
+   "confidence": "Confirmed",
+   "evidence": "Current Studio decompile/disassembly 2026-11-02, 80011C3C..80011EFC: replays newly sampled history at +side*0x4A0, reads that side's mode, counts entries through 80011758, and updates +08 only through FINAL masks 8004EDAC. The broader ENTRY masks 8004EDB4 also permit arrows. Readable reconstruction: readable/pad_input.c; snapshots: notes/gameplay_fixes_20261103/studio_reads."
   },
   {
    "address": "80011F00",
@@ -528,7 +535,7 @@
    "component": "Main Executable",
    "name": "Exe_FrameUpdateA",
    "confidence": "Unknown",
-   "evidence": "Per-frame exe update that also runs while paused (2100 bytes)."
+   "evidence": "Per-frame exe update that also runs while paused (2100 bytes). 2026-11-03: final block 80013D64..80013E4F reconciled in readable/camera_frame_excerpt.c. Native camera modes run before final camera build call at80013E18, replaced by the BAG1 wrapper for ports. Hamm cold-boot phase3->4 overwrote eye(-2359,424,-3457) with native home(0,752,4000); the CE wrapper now reapplies its cached pose during phase4 before result flags."
   },
   {
    "address": "8002F1EC",
@@ -542,7 +549,7 @@
    "component": "Main Executable",
    "name": "CE_RemapRouteMarker",
    "confidence": "Confirmed",
-   "evidence": "CE (patches/random_rivals_secret.patch remap_v1): takes and returns v1; 19 -> 0; every other value >= 12 -> 0x80052E08[v] (12..17 -> 5,2,10,7,4,8; 18 -> 0); smaller values unchanged."
+   "evidence": "CE (patches/random_rivals_secret.patch remap_v1): takes and returns v1; 19 -> 0; every other value >= 12 -> 0x80052E08[v] (12..17 -> 5,2,10,7,4,8; 18 -> 0); smaller values unchanged. CE 2026-11-02: the bound at 800187B4 covers routes 19..127 (Studio edit), so a new character needs no edit here."
   },
   {
    "address": "800187E8",
@@ -804,7 +811,7 @@
    "component": "Main Executable",
    "name": "Archive_StartRead",
    "confidence": "Confirmed",
-   "evidence": "Reads the entry offset/size from the RAM TOC (8005E7F0), CdIntToPos(CdPosToInt(8005E7D8)+offset/2048), CdControl(2=Setloc), CdRead(sectors, dest, 0x80); returns the size (decomp/main_executable/readable/archive_load.c)."
+   "evidence": "Reads the entry offset/size from the RAM TOC (8005E7F0), CdIntToPos(CdPosToInt(8005E7D8)+offset/2048), CdControl(2=Setloc), CdRead(sectors, dest, 0x80); returns the size (decomp/main_executable/readable/archive_load.c). CE 2026-11-02: the final link replaces this routine with decomp/main_executable/c_build/archive_dir.c; it returns the size rounded up to 16 bytes. Only row 13 (Character Select 8009284C) sees a change, 4 bytes (notes/character_capacity/research/size_users.py)."
   },
   {
    "address": "8001F69C",
@@ -851,9 +858,9 @@
   {
    "address": "800240FC",
    "component": "Main Executable",
-   "name": "CE_SelectConfirmState",
+   "name": "CE_EndingHostIndex",
    "confidence": "Confirmed",
-   "evidence": "CE fragment (not a separate Ghidra function; it sits in padding after 800240F8). Called from CharacterCursor_Input 80091D68 with a1 = g_GameType, a2 = 4: returns 3 (decided) for Dance View or when the CE debug launch marker 8002ED48 is 1, else 2 (command mode). Decompiled 2026-11-01 into decomp/character_select/readable/character_select/select_cursor.c."
+   "evidence": "NEW CE 2026-11-06 (replaces the unreferenced CE_SelectConfirmState fragment): Scene_LoadStep 80034078 host row index, id >= 18 -> 12 (row 320)."
   },
   {
    "address": "80017A50",
@@ -881,7 +888,7 @@
    "component": "Main Executable",
    "name": "PutDispEnv",
    "confidence": "Confirmed",
-   "evidence": "libgpu debug string \"PutDispEnv(%08x)...\"; disp.w selects 256/320/384/512/640 dots, screen.x adds dots x (10,8,7,5,4) cycles from the table at 8005E154, screen.w scales the 2560-cycle width by /256."
+   "evidence": "libgpu debug string \"PutDispEnv(%08x)...\"; disp.w selects 256/320/384/512/640 dots, screen.x adds dots x (10,8,7,5,4) cycles from the table at 8005E154, screen.w scales the 2560-cycle width by /256. SDK80048840 loads env+16 with lw (8E220010); the argument must be word-aligned despite its halfword rectangles. Native CONTINUE failed at that instruction with BadVAddr800527EA, old CE ws_pillar527DA. libgpu_display_excerpt.c reconciles this original condition; test_widescreen executes the actual SDK load and reproduces the retired misalignment exception."
   },
   {
    "address": "800486AC",
@@ -940,6 +947,146 @@
    "comment": "Native Fever camera. On ported stages BAG1 handler 800190E0 overrides its pose (notes/heat1_port/FEVER.md).",
    "address": "800156E8",
    "component": "Main Executable"
+  },
+  {
+   "address": "8001F454",
+   "component": "Main Executable",
+   "name": "Archive_OpenToc",
+   "confidence": "Confirmed",
+   "evidence": "Called once from Game_Main 8001E8F4. Builds \"\\NAME;1\" (800102B4/800102B8, upper-cased), CdSearchFile 80040FCC, CdRead 2 sectors (4096 B, room for 511 entries) into a stack buffer until the read succeeds and IsDf2Magic holds, stores the CdlFILE at 8005E7D8, Memcpy_Fast 0xFB0 bytes (501 entries) to 8005E7F8 and points g_ArchiveToc there; returns the count. Globals follow the copy at 8005F7A8, so rows cannot be appended without moving them (decomp/main_executable/readable/archive_load.c). CE 2026-11-02: the final link replaces this routine with decomp/main_executable/c_build/archive_dir.c (compact RAM directory); the Studio program keeps the retail bytes."
+  },
+  {
+   "address": "8001F8B4",
+   "component": "Main Executable",
+   "name": "IsDf2Magic",
+   "confidence": "Confirmed",
+   "evidence": "Returns word(a0) == 0x5F324644 (\"DF2_\"); used by Archive_OpenToc."
+  },
+  {
+   "address": "8004B55C",
+   "component": "Main Executable",
+   "name": "strcat",
+   "confidence": "Confirmed",
+   "evidence": "BIOS A(0x15) stub (li t2,0xA0; jr t2; li t1,0x15); Archive_OpenToc appends the file name and \";1\"."
+  },
+  {
+   "address": "80021E24",
+   "component": "Main Executable",
+   "name": "Mesh_Fixup",
+   "confidence": "Confirmed",
+   "evidence": "Called only by Model_LoadNode; turns a mesh's file offsets into pointers by type (docs/MODEL_FORMAT.md). readable/model_nodes.c."
+  },
+  {
+   "address": "80022290",
+   "component": "Main Executable",
+   "name": "Model_LoadNode",
+   "confidence": "Confirmed",
+   "evidence": "Recursive node load with jump table 80010380 for node types 0..4; type 2 stores node + idx*0xB0 at +0x8C (80022304..80022328). readable/model_nodes.c."
+  },
+  {
+   "address": "80029C6C",
+   "component": "Main Executable",
+   "name": "Model_DrawTree",
+   "confidence": "Confirmed",
+   "evidence": "Recursive walk of +0x94/+0x98, draws type 1 only (80029CB8). Dancers reach it through 80029D4C: runtime breakpoint with a0 = the actor node array (notes/strike1_port/runtime/draw_path.py)."
+  },
+  {
+   "address": "80029D4C",
+   "component": "Main Executable",
+   "name": "Model_DrawTreeEntry",
+   "confidence": "Confirmed",
+   "evidence": "Wrapper with the work area on the stack; a0 = actor node array at runtime (draw_path.py)."
+  },
+  {
+   "address": "80029DBC",
+   "component": "Main Executable",
+   "name": "Stage_DrawNode",
+   "confidence": "Confirmed",
+   "evidence": "Recursive walk with a per-node visibility byte; draws type 1 only (80029E34..80029E3C), so a type-2 node draws nothing. readable/model_nodes.c."
+  },
+  {
+   "address": "80029F04",
+   "component": "Main Executable",
+   "name": "Stage_DrawNodeList",
+   "confidence": "Confirmed",
+   "evidence": "Called by Exe_FrameUpdateB 8002F4A0; a0 = stage nodes at runtime (draw_path.py). Enters Stage_DrawNode."
+  },
+  {
+   "address": "8002A00C",
+   "component": "Main Executable",
+   "name": "Model_DrawTreeTyped",
+   "confidence": "Likely",
+   "evidence": "Recursive walk that accepts types 1 and 2 (8002A1D4..8002A1FC, type 2 derefs +0x8C); same test as BAG1 8002DDFC. Its callers were not traced."
+  },
+  {
+   "address": "80011758",
+   "component": "Main Executable",
+   "name": "PadJudge_CountCommandSteps",
+   "confidence": "Confirmed",
+   "evidence": "Current Studio instructions 80011758..800118F0, 2026-11-02. Scans chronological 148-entry pad history against a reversed command list; ENTRY mask per side, tolerance count, final-button gate at judge-time argument. Called by PadJudge_ReadBar. Readable reconstruction readable/pad_input.c."
+  },
+  {
+   "address": "8002A938",
+   "component": "Main Executable",
+   "name": "Anim_PeekEndFlags",
+   "confidence": "Confirmed",
+   "evidence": "Original 8002A938..8002A9CB reconciled byte-for-byte with current prelink, 2026-11-03. Predicts next update frame using controller fraction/rate and g_FrameStep, returns bit0 end-of-clip and bit1 when clip-descriptor byte5 is nonzero (its semantic meaning remains unknown). Readable animation_status.c. Actor_GetAnimStatus gates it until ctrl+44 wait<1; match result exit waits on both bit0 values."
+  },
+  {
+   "address": "8002B40C",
+   "component": "Main Executable",
+   "name": "Actor_InitTransform",
+   "confidence": "Confirmed",
+   "evidence": "Studio bytes8002B40C..8002B63B: sets actor current/permanent/spawn XYZ and current/base scale; model+18/+1C/+20 times bind scale /4096 becomes actor+1534/+1538/+153C. Y offset is used as camera height by80014068 and relocated BAG1 director. readable/actor_camera_geometry.c reconciles the relevant original tail."
+  },
+  {
+   "address": "80014068",
+   "component": "Main Executable",
+   "name": "Actor_GetCameraTarget",
+   "confidence": "Confirmed",
+   "evidence": "Studio bytes80014068..800140E8: calls80013FC4 for world center, averages centerY with actor+1538, then adds height*bias[character]/16 if nonzero. readable/actor_camera_geometry.c."
+  },
+  {
+   "address": "80013FC4",
+   "component": "Main Executable",
+   "name": "Actor_GetWorldCenter",
+   "confidence": "Confirmed",
+   "evidence": "Studio bytes80013FC4..80014064: ordinary actor XYZ from+810; ids10/14 average with companion from80060E34+side*8."
+  },
+  {
+   "address": "80030A4C",
+   "component": "Main Executable",
+   "name": "Actor_LoadModelPackage",
+   "confidence": "Likely",
+   "evidence": "Studio/retail bytes 80030A4C..800313E8: reads the model package children (Archive_GetChild 8001F8CC x2), builds the clip tables +0x824/+0x828/+0x82C, loads nodes (Model_LoadNode), calls CharOverlay_Init/Setup [side][id] (80054964/800549FC), then the prop-object count 800310E0..80031174 (decomp/main_executable/readable/model_prop_class.c) for child 2 into 80060E20/28."
+  },
+  {
+   "address": "800240AC",
+   "component": "Main Executable",
+   "name": "CE_PropClassHook",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE code, not original: entered by j at 80031104; maps the actor to the id whose prop class it takes (Hamm id 0 costume 4/5 -> 4; ids 22..26 through PropClass ^ id, tools/roster.py prop_hook, link time 2026-11-05)."
+  },
+  {
+   "address": "800481FC",
+   "component": "Main Executable",
+   "name": "CE_EndingScriptIndex",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE (rewritten 2026-11-06): ending script index for the Stage Play init (80092554): costume >= 2 or winner id >= 18 -> 12 (secret ending). decomp/endings/readable/ending_identity.c."
+  },
+  {
+   "address": "800240D4",
+   "component": "Main Executable",
+   "name": "CE_EndingActorIndex",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE (rewritten 2026-11-06): effects (8002EC78) / subtitle bank (Stage Play 800926A4) index from the P1 actor: costume >= 2 or id >= 18 -> 12. decomp/endings/readable/ending_identity.c."
+  },
+  {
+   "address": "80024114",
+   "component": "Main Executable",
+   "name": "CE_EndingModelGameType",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE 2026-11-06 (dead retail tail of 800240AC): Scene_LoadStep 80034248 game type for the P1 model step; 0 for ids >= 18 so ports load their own model in the ending."
   }
  ],
  "globals": [

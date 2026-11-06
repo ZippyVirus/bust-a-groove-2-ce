@@ -1,0 +1,122 @@
+{
+ "mode": "select1p",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\..\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2361/mcp",
+ "checks": [
+  {
+   "name": "Strike variant 01 shown",
+   "ok": true,
+   "state": {
+    "magic": "0x53560000",
+    "screen": 1,
+    "family": [
+     1,
+     255
+    ],
+    "variant": [
+     0,
+     0
+    ],
+    "confirmed": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "Strike variant 02 shown",
+   "ok": true,
+   "state": {
+    "magic": "0x53560000",
+    "screen": 1,
+    "family": [
+     1,
+     255
+    ],
+    "variant": [
+     1,
+     0
+    ],
+    "confirmed": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "Strike variant 03 shown",
+   "ok": true,
+   "state": {
+    "magic": "0x53560000",
+    "screen": 1,
+    "family": [
+     1,
+     255
+    ],
+    "variant": [
+     2,
+     0
+    ],
+    "confirmed": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "Strike variant 04 shown",
+   "ok": true,
+   "state": {
+    "magic": "0x53560000",
+    "screen": 1,
+    "family": [
+     1,
+     255
+    ],
+    "variant": [
+     3,
+     0
+    ],
+    "confirmed": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "R1 wraps 04 -> 01",
+   "ok": true
+  },
+  {
+   "name": "L1 wraps 01 -> 04",
+   "ok": true
+  },
+  {
+   "name": "Strike 03 selected before confirm",
+   "ok": true
+  },
+  {
+   "name": "1P commit: BAG1 Strike = id 24 costume 0",
+   "ok": true,
+   "p": [
+    24,
+    0
+   ]
+  },
+  {
+   "name": "loader packed P1 byte 0x18",
+   "ok": true,
+   "packed": "1802"
+  }
+ ],
+ "shots": [
+  "select1p_strike_01.png",
+  "select1p_strike_02.png",
+  "select1p_strike_03.png",
+  "select1p_strike_04.png",
+  "select1p_family_heat.png",
+  "select1p_strike_03_before_confirm.png",
+  "select1p_campaign_loading.png",
+  "select1p_campaign_match.png"
+ ]
+}

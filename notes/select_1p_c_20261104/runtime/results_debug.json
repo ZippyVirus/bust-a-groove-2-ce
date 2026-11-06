@@ -1,0 +1,21 @@
+{
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\select-1p-c\\build",
+ "endpoint": "http://127.0.0.1:2351/mcp",
+ "bin_sha256": "79c79f76db2bdef05dc63cf56554c2045f7bb545a6e6db920ac61dc80a3b33a9",
+ "checks": [
+  {
+   "name": "debug stage select committed",
+   "ok": true,
+   "p1": [
+    0,
+    0,
+    0
+   ],
+   "p2": [
+    2,
+    0,
+    0
+   ]
+  }
+ ]
+}

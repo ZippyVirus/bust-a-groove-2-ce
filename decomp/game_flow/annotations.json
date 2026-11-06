@@ -1272,7 +1272,7 @@
      "type": "u8[4]",
      "confidence": "Confirmed",
      "evidence": "{5,12,7,0}; 80093EC4 indexed by 0x8005FBBC[side].",
-     "comment": "Label CLUT row per command mode."
+     "comment": "Retail label CLUT row per command mode {5,12,7,0}. New CE yellow-name policy in tools/timing_display.py installs {5,5,5,0}; native row 5 is preserved and the hints keep their independent blue row 12. Guarded Studio import completed 2026-11-04."
     },
     {
      "at": "8009EC00",

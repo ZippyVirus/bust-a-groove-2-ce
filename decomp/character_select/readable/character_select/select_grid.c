@@ -63,9 +63,9 @@ int CharacterSelect_LoadUnlocks(void)
     }
     /* Stage availability uses the first mask (before the bits 12..17 OR). StageSelect_Open ORs
      * the added stages 13..15 (immediate 0xE800 at 80090460); Gas-O's stage 16 does not fit that
-     * 16-bit immediate, so it is set here (tools/gaso_studio.py), as is Heat (BAG1)'s stage 17
-     * (2026-11-02, tools/heat1_studio.py). */
-    g_SelectScreen.stage_mask = (mask & 0x7FF) | 0x31000;
+     * 16-bit immediate, so it is set here (tools/gaso_studio.py), as are Heat (BAG1)'s stage 17
+     * and Strike (BAG1)'s stage 18 (2026-11-02, tools/heat1_studio.py, tools/strike1_studio.py). */
+    g_SelectScreen.stage_mask = (mask & 0x7FF) | 0xFFFF1000u;   /* every added stage id; the ring lists the real ones */
     /* The rival pool uses this same normal roster, including added characters, except the
      * bosses removed above. Reserved cells remain excluded by the mask above. */
     return count;
@@ -189,6 +189,11 @@ int Cursor_MarkIcon(SelectCursor *c)
 
 /* ------------------------------------------------------------------------ */
 /* 80092988  IconGrid_Draw                              Confirmed           */
+/* ENABLED C (in place, 2026-11-04). Retail-original except the CE-base icon count
+ * (800929A8: 24, retail 18). Checked against all 67 instructions: each
+ * icon is a 44x28 textured quad at origin + icon position (s16 sums), shade
+ * as RGB, semi 0, OT slot 0xA0; the cursor frame follows when bit 0 or 1 of
+ * cursor_bits is set.                                                       */
 int IconGrid_Draw(SelectIconGroup *group)
 {
     int n;

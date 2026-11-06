@@ -246,7 +246,14 @@ public class BAG2CE_ApplyAnnotations extends GhidraScript {
             if (!fn.getName().equals(name)) {
                 if (isDefault || !keep) {
                     if (!isDefault) note("renamed user function " + fn.getName() + " -> " + name);
-                    fn.setName(name, SourceType.USER_DEFINED);
+                    try { fn.setName(name, SourceType.USER_DEFINED); }
+                    catch (ghidra.util.exception.DuplicateNameException duplicate) {
+                        boolean present = false;
+                        for (Symbol alias : p.getSymbolTable().getSymbols(x))
+                            if (alias.getName().equals(name)) present = true;
+                        if (!present) throw duplicate;
+                        note("kept existing alias " + name + " at " + x);
+                    }
                 } else note("kept existing name " + fn.getName() + " (annotation " + name + ")");
             }
             fn.setComment(merge(fn.getComment(), name + " [", plate));
@@ -273,6 +280,8 @@ public class BAG2CE_ApplyAnnotations extends GhidraScript {
 
     void createLabel(Program p, Address x, String name) throws Exception {
         SymbolTable st = p.getSymbolTable();
+        for (Symbol existing : st.getSymbols(x))
+            if (existing.getName().equals(name)) return;
         Symbol prim = st.getPrimarySymbol(x);
         boolean userNamed = prim != null && prim.getSource() != SourceType.DEFAULT && prim.getSource() != SourceType.ANALYSIS && !prim.getName().equals(name)
             && !prim.getName().startsWith("DAT_") && !prim.getName().startsWith("PTR_") && !prim.getName().startsWith("FUN_");

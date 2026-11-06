@@ -1,0 +1,78 @@
+{
+ "mode": "rostercpu",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\capacity_fixture\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2361/mcp",
+ "checks": [
+  {
+   "name": "campaign id 32 as the CPU: dances past beat 8",
+   "ok": true,
+   "beats": [
+    10,
+    29
+   ],
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "campaign cpu: slot 26 bound to id 32",
+   "ok": true,
+   "got": {
+    "overlay": 562,
+    "model": 564,
+    "fever": 566,
+    "name": "TEST ID 32"
+   },
+   "window": {
+    "tex": [
+     45085,
+     11840
+    ],
+    "alt_tex": [
+     45438,
+     11840
+    ],
+    "model": [
+     45178,
+     19400
+    ],
+    "alt_model": [
+     45531,
+     19407
+    ],
+    "fever": [
+     45683,
+     3745
+    ]
+   },
+   "packed": "0x1a",
+   "roster": "00200020"
+  },
+  {
+   "name": "campaign cpu: route value became slot 26, stage 0 host",
+   "ok": true,
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "rostercpu_01_cpu_select.png",
+  "rostercpu_02_cpu_map.png",
+  "rostercpu_03_cpu_match.png"
+ ]
+}

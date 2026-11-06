@@ -1,0 +1,111 @@
+{
+ "schema": 1,
+ "fixture": true,
+ "about": "TEST FIXTURE, never for the candidate: the throwaway roster id 32 as Gas-O's last two variants (tools/capacity_fixture.py).",
+ "base": "tools/select_variants.json",
+ "override": [
+  {
+   "object": 21,
+   "name": "Gas-O",
+   "variants": [
+    {
+     "costume": 0,
+     "game": "bag1",
+     "requires": [
+      "port:Gas-O",
+      "rows:GASO_ROWS.model"
+     ],
+     "portrait": -1
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "requires": [
+      "port:Gas-O",
+      "rows:GASO_ROWS.alt_model"
+     ],
+     "portrait": -1
+    },
+    {
+     "costume": 0,
+     "game": "bag1",
+     "identity": 32,
+     "note": "test only: the throwaway id",
+     "portrait": -1
+    },
+    {
+     "costume": 1,
+     "game": "bag1",
+     "identity": 32,
+     "note": "test only: the throwaway id",
+     "portrait": -1
+    }
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "stage": 13,
+   "name": "Frida",
+   "game": "bag1",
+   "requires": [
+    "port:Frida"
+   ],
+   "preview": "0x800A9000"
+  },
+  {
+   "stage": 14,
+   "name": "Hamm",
+   "game": "bag1",
+   "requires": [
+    "port:Hamm"
+   ],
+   "preview": "0x800B7000"
+  },
+  {
+   "stage": 15,
+   "name": "Pinky",
+   "game": "bag1",
+   "requires": [
+    "rows:PINKY_ROWS.stage"
+   ],
+   "preview": "0x800C4800"
+  },
+  {
+   "stage": 16,
+   "name": "Gas-O",
+   "game": "bag1",
+   "requires": [
+    "port:Gas-O"
+   ],
+   "preview": "0x800C7800"
+  },
+  {
+   "stage": 17,
+   "name": "Heat",
+   "game": "bag1",
+   "requires": [
+    "port:Heat (BAG1)"
+   ],
+   "preview": "HEAT1_PREVIEW",
+   "counterpart": 0
+  },
+  {
+   "stage": 18,
+   "name": "Strike",
+   "game": "bag1",
+   "requires": [
+    "port:Strike (BAG1)"
+   ],
+   "preview": "STRIKE1_PREVIEW",
+   "counterpart": 1
+  },
+  {
+   "stage": 19,
+   "name": "Gas-O",
+   "game": "bag1",
+   "preview": "0x800C7800",
+   "note": "test only: the throwaway stage shows Gas-O's preview"
+  }
+ ]
+}

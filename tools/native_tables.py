@@ -17,9 +17,10 @@ shipped code, applied by tools/relayout.py as part of the final link:
 
     python tools/native_tables.py report [TABLE]   # every reader, its index, the planned edit
 """
-import collections, struct, sys
+import collections, importlib, struct, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import port_registry
 import relayout as R
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,16 +32,24 @@ CAPACITY = 32
 # moved to the vacated LoadNameVoice slot (80056B2C..80056B73, unused since LoadNameVoice moved).
 # Their own old slots stay unused; the widescreen code owns the old WinnerVoiceId/HitReactionClip
 # slots (tools/widescreen.py SLOTS), which therefore must stay data-area tables.
-ID_MAJOR_CAPACITY = 24
+# Id 24 (Strike (BAG1), 2026-11-02) needed 120 more bytes with no vacated slot left and the relink
+# shift fixed (widescreen and Controller Remap residents are linked at the current shift). A side-
+# major table keeps its CAPACITY row stride, but only ids below ID_MAJOR_CAPACITY exist, so the
+# last row's tail (ids 25..31) is never read: data-area tables no longer allocate it (TAIL_TRIM).
+# Ids 25 and 26 (2026-11-02) are the loaded slots of tools/roster.py: P1 dances as 25, P2 as 26, for any roster
+# character (id >= 32). Their rows are filled when a scene loads. Ids 27..31 stay unused so that a roster id can
+# never equal a slot id (notes/character_capacity/DESIGN.md s3); capacity no longer follows the character count.
+ID_MAJOR_CAPACITY = 27
 
 
 class Table:
     def __init__(self, name, old, elem, dims, char_axis, template=0, new_dims=None,
-                 module='Main Executable', home=None):
+                 module='Main Executable', home=None, freed=False):
         self.name, self.old, self.elem, self.dims = name, old, elem, tuple(dims)
         self.char_axis = char_axis
         self.module = module       # where the old bytes are (a code module's table moves too)
         self.home = home           # fixed new address (a vacated old table slot), else allocated
+        self.freed = freed         # allocated in the archive directory slot's freed RAM (tools/archive_dir.py)
         nd = list(dims); nd[char_axis] = ID_MAJOR_CAPACITY if char_axis == 0 else CAPACITY
         self.new_dims = tuple(new_dims or nd)
         self.template = template
@@ -50,6 +59,11 @@ class Table:
         self.new_size = elem
         for d in self.new_dims:
             self.new_size *= d
+        # TAIL_TRIM (2026-11-02): a data-area table whose character axis is its last axis and has
+        # CAPACITY ids allocates only up to id ID_MAJOR_CAPACITY - 1 of its final row; readers keep
+        # the CAPACITY stride, and no id at or above ID_MAJOR_CAPACITY exists to read the rest.
+        if home is None and char_axis and char_axis == len(self.new_dims) - 1                 and self.new_dims[char_axis] == CAPACITY:
+            self.new_size -= (CAPACITY - ID_MAJOR_CAPACITY) * elem
         self.new = None            # assigned by layout()
 
     def strides(self, dims):
@@ -101,20 +115,23 @@ TABLES = [
     # and made id 21 read the long table's old slot (found 2026-10-28).
     Table('CommandTableShort', 0x8004EDCC, 4, (18, 4, 2), 0),
     Table('CommandTableLong', 0x8004F00C, 4, (18, 4, 2), 0),
-    Table('CharDanceBytes', 0x8004F41C, 1, (18, 16), 0),
+    # Slots need about 270 more bytes in the data area: this table moved to the archive slot's freed RAM (2026-11-02).
+    Table('CharDanceBytes', 0x8004F41C, 1, (18, 16), 0, freed=True),
     Table('BaseCharacter', 0x80052684, 1, (18,), 0),
     Table('VoiceGroup', 0x80052698, 1, (18,), 0, home=0x80056B2C),
     Table('WinnerVoiceId', 0x8005279C, 2, (18,), 0),
     Table('HitReactionClip', 0x800527D0, 1, (18, 2), 0),
     Table('VsNames', 0x800527F4, 4, (19,), 0),
-    Table('CharDrawParam', 0x80052C7C, 1, (18,), 0, home=0x80056B44),
+    Table('CharDrawParam', 0x80052C7C, 1, (18,), 0, home=0x80056B48),
     # Result win-pose count and Fever clip count per id (clip = base + rand() % count). Missed by
     # the first scope scan; id 21 read the pad bytes (5 and 6) and could name clips she does not
     # have: a stalled result or a Fever crash at 8002AA90 (found 2026-10-28, CPU LEVEL agent).
     # With id 22 the data area was 8 bytes short (2026-10-29): this table takes the free bytes of
     # the vacated VsNames slot after the PINKY and GAS-O strings (80052808..8005283F).
     Table('WinPoseCount', 0x80052B5C, 1, (18,), 0, home=0x80052808),
-    Table('FeverClipCount', 0x80052B70, 1, (18,), 0, home=0x80056B5C),
+    # Id 24 (2026-11-02): three 25-byte tables no longer fit the 72-byte LoadNameVoice slot, so this
+    # one moved to the rest of the vacated VsNames slot, after WinPoseCount (80052824..8005283C).
+    Table('FeverClipCount', 0x80052B70, 1, (18,), 0, home=0x80052824),
     Table('CharAnimBlock', 0x80056704, 2, (18, 2), 0),
     Table('LoadNameVoice', 0x80056B2C, 2, (18, 2), 0),
     # archive rows per costume and side (2026-10-27, for native ids 19..21). The CE copies of
@@ -134,44 +151,22 @@ TABLES = [
     Table('CampaignRoutePristine', 0x8002EF8A, 1, (4, 17), 0,
           new_dims=(4,17), home=0x8004F41C),
 ]
-# Native characters' own archive rows (tools/build_pinky.py writes them). The rows reused are
-# byte-identical P2 model copies; ROW_ALIASES points their previous users at the twin they equal
-# (the only live reader is CharModelRows; 8004A868 and the retail 80056850 copy have none).
-PINKY = 21
-PINKY_ROWS = dict(tex1=124, tex2=126, model=128, alt_tex1=140, alt_tex2=142, alt_model=144,
-                  fever=148, stage=150, preview=156)
-# Gas-O (2026-10-29) takes the next free copies, costume-2 P2 model rows 196..212 (each equal to the
-# odd row before it; readers: CharModelRows and the retail 80056850 copy only).
-GASO = 22
-GASO_ROWS = dict(tex1=196, tex2=198, model=200, alt_tex1=202, alt_tex2=204, alt_model=206,
-                 fever=208, stage=210, preview=212)
-# Heat (BAG1) (2026-11-02): native id 23 on BAG2 Heat's packages, the next free costume-2 P2 model
-# copies 214..230 (each equal to the odd row before it; same readers as Gas-O's). His stage preview
-# lives in row 212 with the select variant package (tools/build_heat1.py), so no preview row.
-HEAT1 = 23
-HEAT1_ROWS = dict(tex1=214, tex2=216, model=220, alt_tex1=222, alt_tex2=224, alt_model=226,
-                  fever=228, stage=230)
-ROW_ALIASES = {124: 123, 126: 125, 128: 127, 140: 139, 142: 141, 144: 143, 148: 147, 150: 149, 156: 155,
-               **{r: r - 1 for r in GASO_ROWS.values()}, **{r: r - 1 for r in HEAT1_ROWS.values()}}
-# Code in those rows: (module name, load address, row key, DBI_ child). They are not Studio
-# components, so tools/relayout.py adds them to the relinked program itself; without that her
-# stage and the Kelly code her overlays keep read pre-relink BSS (2026-10-28: her stage draw
-# took a bus error at 801E2A08 through the stage-object pointer 8008A2C8).
-# A row key names PINKY_ROWS; an int is the row itself (row_of).
-CODE_ROWS = (('Pinky - P1', 0x801CC510, 'tex1', 1), ('Pinky - P2', 0x801D3B64, 'tex2', 0),
-             ('Pinky - Alt - P1', 0x801CC510, 'alt_tex1', 1), ('Pinky - Alt - P2', 0x801D3B64, 'alt_tex2', 0),
-             ('Pinky - Stage', 0x801DB1B8, 'stage', 0),
-             # Gas-O on Bi-O's packages: P1 rows keep a TIM before the DBI_ (child 1), P2 rows do not
-             ('Gas-O - P1', 0x801CC510, GASO_ROWS['tex1'], 1), ('Gas-O - P2', 0x801D3B64, GASO_ROWS['tex2'], 0),
-             ('Gas-O - Alt - P1', 0x801CC510, GASO_ROWS['alt_tex1'], 1),
-             ('Gas-O - Alt - P2', 0x801D3B64, GASO_ROWS['alt_tex2'], 0),
-             ('Gas-O - Stage', 0x801DB1B8, GASO_ROWS['stage'], 0),
-             # Heat (BAG1) on BAG2 Heat's packages: P1 rows keep a TIM before the DBI_, P2 rows do not
-             ('Heat (BAG1) - P1', 0x801CC510, HEAT1_ROWS['tex1'], 1),
-             ('Heat (BAG1) - P2', 0x801D3B64, HEAT1_ROWS['tex2'], 0),
-             ('Heat (BAG1) - Alt - P1', 0x801CC510, HEAT1_ROWS['alt_tex1'], 1),
-             ('Heat (BAG1) - Alt - P2', 0x801D3B64, HEAT1_ROWS['alt_tex2'], 0),
-             ('Heat (BAG1) - Stage', 0x801DB1B8, HEAT1_ROWS['stage'], 0))
+# Native characters' own archive rows and their twins now live in the registry (tools/bag1_ports.json,
+# tools/port_registry.py). Reused rows are byte-identical copies; ROW_ALIASES points their previous users at
+# the twin they equal. Twins read through tables that are not moved (Strike's 410, 468, 500) are also guarded
+# Studio data edits (tools/strike1_studio.py); the entries here record the twin for the asserts.
+_ids = {p['name']: p for p in port_registry.NATIVE}
+PINKY, PINKY_ROWS = _ids['Pinky']['id'], _ids['Pinky']['rows']
+GASO, GASO_ROWS = _ids['Gas-O']['id'], _ids['Gas-O']['rows']
+HEAT1, HEAT1_ROWS = _ids['Heat (BAG1)']['id'], _ids['Heat (BAG1)']['rows']
+STRIKE1, STRIKE1_ROWS = _ids['Strike (BAG1)']['id'], _ids['Strike (BAG1)']['rows']
+STRIKE1_TWINS = {int(a): t for a, t in _ids['Strike (BAG1)']['twins'].items()}
+_R, _G, _H, _S = PINKY_ROWS, GASO_ROWS, HEAT1_ROWS, STRIKE1_ROWS    # short names the anti-clone gate reads
+ROW_ALIASES = port_registry.row_table()
+# Code in those rows: (module name, load address, row, DBI_ child). They are not Studio components, so
+# tools/relayout.py adds them to the relinked program itself; without that a port's stage and the template code
+# its overlays keep read pre-relink BSS (2026-10-28: Pinky's stage draw took a bus error at 801E2A08).
+CODE_ROWS = port_registry.code_rows()
 
 
 def row_of(key):
@@ -183,73 +178,55 @@ def linked_ranges(name, base):
     the overlay C of tools/pinky_overlay.py links against relayout.linked() and the moved tables."""
     if name.endswith('Stage'):
         return []
-    if name.startswith('Gas-O'):
-        import gaso_overlay as overlay
-    elif name.startswith('Heat (BAG1)'):
-        import heat1_overlay as overlay
-    else:
-        import pinky_overlay as overlay
+    overlay = importlib.import_module(port_registry.overlay_module(name))
     return [(o, o + len(c)) for o, c in overlay.compile_side(base).items()]
-# Template character per native id: its rows are copied for every table not overridden.
-# Pinky is built on Kelly (id 4) by user request (2026-10-28); other new ids copy Heat.
-# Gas-O is built on Bi-O (id 9) by user request (2026-10-29).
-# Heat (BAG1) is built on BAG2 Heat (id 0) by user request (2026-11-02): the player picks him as
-# Heat's variants 03/04 (select_variants.json), but he is his own character id.
-TEMPLATES = {PINKY: 4, GASO: 9, HEAT1: 0}
-ALIASED_TABLES = ('CharModelRows',)
-_R = PINKY_ROWS
-_G = GASO_ROWS
-_H = HEAT1_ROWS
-OVERRIDES = {   # table -> {coords: value}; costumes 2/3 exist for Heat's CE costumes only
-    'CharOverlayRows': {**{(c, s, PINKY): _R[('alt_' if c == 1 else '') + f'tex{s + 1}']
-                           for c in range(4) for s in range(2)},
-                        **{(c, s, GASO): _G[('alt_' if c == 1 else '') + f'tex{s + 1}']
-                           for c in range(4) for s in range(2)},
-                        **{(c, s, HEAT1): _H[('alt_' if c == 1 else '') + f'tex{s + 1}']
-                           for c in range(4) for s in range(2)}},
-    'CharModelRows': {**{(c, s, PINKY): _R['alt_model' if c == 1 else 'model']
-                         for c in range(4) for s in range(2)},
-                      **{(c, s, GASO): _G['alt_model' if c == 1 else 'model']
-                         for c in range(4) for s in range(2)},
-                      **{(c, s, HEAT1): _H['alt_model' if c == 1 else 'model']
-                         for c in range(4) for s in range(2)}},
-    # her own SFX bank replaces Kelly's: BAG1 winner voice 0x1604 (table 80054E3C[6]) -> 0x2304;
-    # his: BAG1 0x1804 (80054E3C[9]) -> 0x2404 (Bi-O's 0x1909 is Bi-O's voice)
-    # BAG1 Heat: 0x1004 (80054E3C[0]) -> 0x2504 (BAG2 Heat's 0x1007 is BAG2 Heat's voice)
-    'WinnerVoiceId': {(PINKY,): 0x2304, (GASO,): 0x2404, (HEAT1,): 0x2504},
-    # victim effect when her attack lands (FUN_80019AE0 reaction id): 3 = the green spinning
-    # skulls (HUD sprites 8004F6F8[8], CLUT row 7), a complete native effect no BAG2 id uses;
-    # Kelly's 1 is the dizzy chicks. Clip byte [0] stays Kelly's 202.
-    'HitReactionClip': {(PINKY, 1): 3,
-                        # Gas-O's victim chokes in the jar. BAG1 gives attacker 9 its own victim
-                        # state 0x7B (80022564) instead of its table 80054E78: clip 70, a static
-                        # choking pose every BAG1 dancer carries (runtime notes/gaso_port/runtime/
-                        # bag1_jar/). BAG2 dancers have no such clip; state 0x6C plays slot 70
-                        # (80052C00, a pre-song stance otherwise), which gaso_attack.c lends BAG1's
-                        # pose clip while his attack runs. Default blend 0x400/+0x100 as BAG1's.
-                        # Bi-O's 202 crumpled the victim to the floor (user report 2026-10-29); 0x6A
-                        # (the still stance, clip 71) was not BAG1's pose (user report 2026-10-30).
-                        (GASO, 0): 0x6C,
-                        # Gas-O draws his own victim effect (gas jar, smoke, cough; gaso_attack.c):
-                        # 0 = no exe-side effect (as ids 2, 6, 7, 10, 13-15); Bi-O's 1 added stars
-                        (GASO, 1): 0},
-    # Fever routine row (Fever_LoadStep 800313EC); the second entry (shared row 33) stays Kelly's
-    'CharAnimBlock': {(PINKY, 0): _R['fever'], (GASO, 0): _G['fever'], (HEAT1, 0): _H['fever']},
-    # name on the Japanese-style name-only VS screen (a plain string, drawn in the game's font)
-    'VsNames': {(PINKY,): 0x800527F4, (GASO,): 0x80052800},
-    # HUD name label [costume][id] {u, v, w, h, texture slot, 0}: GAS-O (65 pixels) lettered into a
-    # free strip of his second model TIM (gaso_assets.LABEL); Bi-O's 45-pixel record is too narrow
-    'NameLabelRecords': {**{(c, GASO): bytes((0, 248, 65, 7, 1, 0)) for c in range(2)},
-                         # BAG1 Heat: BAG2's retail HEAT label copied into the free bottom strip of his
-                         # second model TIM (heat1_assets.label_record(); test_heat1_port checks it)
-                         **{(c, HEAT1): bytes((0, 249, 62, 7, 1, 0)) for c in range(2)}},
-    # actor normalisation (Actor_BindData): Bi-O's 98 would draw the boy taller than Heat. BAG1
-    # sizes Gas-O 116 against Heat's 128 (table 800558FC); BAG2 draws Heat at 85: 85*116/128 = 77
-    'CharDrawParam': {(GASO,): 77},
-}
+# Template character per native id: its rows are copied for every table not overridden; a registry
+# record's `why` says what was chosen and why (other new ids copy Heat).
+TEMPLATES = {p['id']: p['template'] for p in port_registry.characters()}
+ALIASED_TABLES = ('CharModelRows', 'CharOverlayRows')
+
+
+def character_overrides(p):
+    """Table -> {coords: value} of one character. Costumes 2/3 of the row tables exist for Heat's CE costumes only."""
+    out = {n: {} for n in ('CharOverlayRows', 'CharModelRows', 'WinnerVoiceId', 'HitReactionClip', 'CharAnimBlock',
+                           'VsNames', 'NameLabelRecords', 'CharDrawParam')}
+    if True:
+        i, r = p['id'], p['rows']
+        for c in range(4):
+            for s in range(2):
+                out['CharOverlayRows'][(c, s, i)] = r[('alt_' if c == 1 else '') + f'tex{s + 1}']
+                out['CharModelRows'][(c, s, i)] = r['alt_model' if c == 1 else 'model']
+        # the port's own SFX bank replaces the template's, so the winner voice is its own id range
+        out['WinnerVoiceId'][(i,)] = p['winner_voice']
+        for k, v in p.get('hit_reaction', {}).items():
+            out['HitReactionClip'][(i, int(k))] = v     # victim state [0], victim effect [1]
+        # Fever routine row (Fever_LoadStep 800313EC); the second entry (shared row 33) stays the template's
+        out['CharAnimBlock'][(i, 0)] = r['fever']
+        if 'address' in p.get('vs_name', {}):           # a plain string, drawn in the game's font
+            out['VsNames'][(i,)] = p['vs_name']['address']
+        if 'name_label' in p:                           # HUD name label [costume][id] {u, v, w, h, slot, 0}
+            for c in range(2):
+                out['NameLabelRecords'][(c, i)] = bytes(p['name_label'])
+        if 'draw_param' in p:                           # actor normalisation (Actor_BindData)
+            out['CharDrawParam'][(i,)] = p['draw_param']
+    return out
+
+
+def _overrides():
+    """Overrides of the characters with their own rows. A roster character's go in its record (tools/roster.py)."""
+    out = {}
+    for p in port_registry.NATIVE:
+        for table, values in character_overrides(p).items():
+            out.setdefault(table, {}).update(values)
+    return out
+
+
+OVERRIDES = _overrides()
 # Strings for new characters, placed in a vacated table slot (VsNames' old home) by
 # install_strings at link time.
-STRINGS = {0x800527F4: b'PINKY\0\0\0', 0x80052800: b'GAS-O\0\0\0', 0x80052684: bytes(1),   # 80052684: g_AddedStageTrack (tools/added_stages.py)
+STRINGS = {**{p['vs_name']['address']: p['vs_name']['text'].encode().ljust(8, b'\0')
+              for p in port_registry.NATIVE if 'vs_name' in p},
+           0x80052684: bytes(1),   # g_AddedStageTrack (tools/added_stages.py)
            0x800527FC: b'\xff\xff'}   # Options DEBUG P1/P2 CPU LEVEL, 0xFF = OFF (tools/options_menus/cpu_level.c)
 
 
@@ -304,7 +281,7 @@ EXCLUDE = {
     ('Main Executable', 0x8002EF2C): 'secret->stage table 80052E14 indexed by id 12..17 (base - 12)',
     ('Main Executable', 0x8002EF48): 'secret->stage table 80052E14 indexed by id 12..17 (base - 12)',
     ('Main Executable', 0x80038EB0): 'song route reads g_AddedStageTrack 80052684 (tools/added_stages.py)',
-    ('Main Executable', 0x80035BF4): 'Xa_ApplyTrackVolume reads g_AddedStageTrack 80052684 (game_flow/c_build/xa_volume.c)',
+    ('Main Executable', 0x80035BF0): 'Bounded Xa_ApplyTrackVolume lbu t0,2684(v0) reads g_AddedStageTrack 80052684 (game_flow/c_build/xa_volume.c)',
 }
 
 def _sll(rd, rt, sa):
@@ -413,11 +390,33 @@ def apply_range_fixes(prog):
         mod.W[i:i + len(old)] = new
 
 
+# Other initialised data placed in the new data area after the tables (name -> bytes); its owner
+# writes the bytes at link time and links against reserved(name).
+# GasoValues (2026-11-02): Gas-O's 14 added-stage host values (tools/added_stages.py) moved here from
+# the vacated CharDanceBytes slot, so the added-stage list there can grow to 8 entries (Strike (BAG1)).
+# RosterState: g_Roster[2], g_RosterBound[2]. RosterNames: the VS names of the two bound roster characters.
+# PropClass (2026-11-05): the model loader's prop class of ids 22..26, class ^ id (tools/roster.py prop_hook);
+# the slots' bytes are written by their roster records.
+# FeverStub must have its own live allocation. HandlerB's old slot is the
+# runtime g_SaveBackupB buffer, even though its initial executable bytes are zero.
+RESERVED = (('GasoValues', 56), ('RosterState', 4), ('RosterNames', 24), ('FeverStub', 152), ('PropClass', 8))
+# Blocks in the freed RAM after its tables. RosterIcons: map record per roster id. PoolEntries: {object, route} per
+# rival pool entry (bit 24 + k). Their addresses are fixed: Studio C reads them (select_pool.c, campaign_icons.c).
+FREED_RESERVED = (('PoolEntries', 16), ('RosterIcons', 56))
+_reserved = {}
+
+
 def layout():
     """Assign each table its place in the new data area (8-byte aligned), or its fixed home in a
-    vacated table slot."""
+    vacated table slot, then the RESERVED blocks."""
+    import archive_dir
     off = 0
+    freed = archive_dir.FREED_START
     for t in TABLES:
+        if t.freed:
+            t.new = freed
+            freed += (t.new_size + 7) & ~7
+            continue
         if t.home is not None:
             t.new = t.home
             hole = next((h for h in TABLES if h.home is None and h.old <= t.home
@@ -427,9 +426,30 @@ def layout():
             continue
         t.new = R.BSS_START + off
         off += (t.new_size + 7) & ~7
+    for name, size in RESERVED:
+        _reserved[name] = R.BSS_START + off
+        off += (size + 7) & ~7
     if off > R.SHIFT:
         raise ValueError(f'tables need {off} bytes; the new data area has {R.SHIFT}')
+    for name, size in FREED_RESERVED:
+        _reserved[name] = freed
+        freed += size
+    if freed > archive_dir.FREED_END:
+        raise ValueError(f'freed RAM blocks end {freed:08X}, past {archive_dir.FREED_END:08X}')
+    _reserved['_freed_end'] = freed
     return off
+
+
+def layout_freed_end():
+    """First free address in the archive slot's freed RAM, after its tables and blocks."""
+    layout()
+    return _reserved['_freed_end']
+
+
+def reserved(name):
+    """Address of a RESERVED block in the new data area."""
+    layout()
+    return _reserved[name]
 
 
 def table_at(address, mod=None, prog=None):

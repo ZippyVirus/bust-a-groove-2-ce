@@ -1,0 +1,25 @@
+{
+ "mode": "attackwatch",
+ "image": "C:\\workspace\\burger-dog-port-20261105\\BAG2_build\\tests\\burger-dog\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2371/mcp",
+ "checks": [
+  {
+   "name": "attack: his attack clip played",
+   "ok": false,
+   "count": 0
+  },
+  {
+   "name": "attack: a landed burger flattened the victim",
+   "ok": false,
+   "flattened": 0
+  },
+  {
+   "name": "hot dog: clip 73 seen",
+   "ok": true
+  }
+ ],
+ "shots": [
+  "attackwatch_hotdog.png"
+ ],
+ "attacks": []
+}

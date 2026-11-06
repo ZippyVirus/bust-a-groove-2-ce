@@ -1,0 +1,21 @@
+{
+ "mode": "hotdog",
+ "image": "C:\\workspace\\burger-dog-port-20261105\\BAG2_build\\tests\\burger-dog\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2371/mcp",
+ "checks": [
+  {
+   "name": "hot dog clip captured mid-match",
+   "ok": true
+  }
+ ],
+ "shots": [
+  "hotdog_hd_00.png",
+  "hotdog_hd_03.png",
+  "hotdog_hd_06.png",
+  "hotdog_hd_09.png",
+  "hotdog_hd_12.png",
+  "hotdog_hd_15.png",
+  "hotdog_hd_18.png",
+  "hotdog_hd_21.png"
+ ]
+}

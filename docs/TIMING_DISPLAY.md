@@ -131,15 +131,18 @@ height contraction. The timing marker's X stays at the original input position.
 The six gradient strips partition that total height, including zero-height strips
 near the end; no additional heap, sprites or texture assets are needed.
 
-Six rounded particles start at the native JUST button popup centre, using
-`ButtonPopup_X[side]` and the same Y=121 constant as its original growth animation.
-The same native JUST judgment starts both effects. The timing line keeps its own
+Six rounded particles start at the fourth command box's centre (row x+183, y+8:
+213/468, 121), the point the box's native bounce scales about. Until 2026-11-05
+they used `ButtonPopup_X[side]` (214/470), 1-2 px right of the box. They are
+emitted after the 188x3 base, so slot-3 playback draws them behind the base,
+markers and command panel. The same native JUST judgment starts both effects. The timing line keeps its own
 actual input position; the particles do not originate from that line. They spiral out to **32 native X pixels**
 over 32 ticks using cubic smoothstep. Rotation advances 1/64 turn per tick;
 vertical travel is halved for the game's non-square native pixels. They keep
 rotating at the final radius while their visible area contracts. Particle i ends
 at tick 36+2*i, so the six lifetimes are staggered from roughly 600 to 767 ms.
-A rounded 4x3 dot (8 pixels) contracts to 2x2 (4 pixels), then 1x1, then disappears.
+A rounded 6x5 dot (26 pixels; first 4x3, then a doubled 8x6) contracts to 4x4,
+then 2x2, then disappears.
 The combined burst loses coverage in small steps while every remaining pixel
 keeps its palette colour. This is a geometric fade, not arbitrary per-pixel alpha.
 The native low-resolution raster necessarily quantizes these size changes.
@@ -169,9 +172,14 @@ The compiler reuses complete existing HUD instruction ranges:
 | Command row | 800981D4..8009860F |
 | Native draw-mode reset | 80098610..800986A7 |
 | Score-panel gradient constructors | 80095520..800958F3 |
+| Result banners (Lose1P, Win1P, P1Wins, P2Wins, Draw) | 80092FB8..80093953 |
 
 The repetitive colour, digit, icon and packet blocks are compact C loops. Eight
-native entries retain eight-byte trampolines. The original gauge's sole caller
+native entries retain eight-byte trampolines. The five result banners (added
+2026-11-05) are one 9-record table and the shared sprite writer; each native
+entry is a direct `j banner; li a0,first|count<<4`, packet-identical to retail
+(`test_result_banners_match_retail_packets`). With the later stock/panel slots
+the total is 12,944 bytes; the 2026-11-05 code/data plus veneers use 11,156. The original gauge's sole caller
 is the replaced command row, so its C implementation may move within these
 ranges. Whole compiler sections are packed with hard size checks. The total
 range is 7,332 bytes, including eight trampolines; current code/data uses 7,188

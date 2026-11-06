@@ -1,0 +1,59 @@
+{
+  "endpoint": "http://127.0.0.1:2346/mcp",
+  "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+  "visited_continue": true,
+  "final_state": 6,
+  "frames": 718,
+  "new_pillar": "800527DC",
+  "pillar_bytes": "100000008002f0004f000000c000000000000000",
+  "cop0": {
+    "sr": {
+      "bits": "0x40000401",
+      "IEc": true,
+      "KUc": false,
+      "IEp": false,
+      "KUp": false,
+      "IEo": false,
+      "KUo": false,
+      "Im": 4,
+      "Isc": false,
+      "Swc": false,
+      "BEV": false,
+      "CU0": false,
+      "CE1": false,
+      "CE2": true,
+      "CE3": false
+    },
+    "cause": {
+      "bits": "0x00000420",
+      "Excode": 8,
+      "Excode_name": "Syscall",
+      "Ip": 4,
+      "CE": 0,
+      "BD": false,
+      "BT": false
+    },
+    "dcic": {
+      "bits": "0x00000000",
+      "status_any_break": false,
+      "status_bpc_code_break": false,
+      "status_bda_data_break": false,
+      "execution_breakpoint_enable": false,
+      "data_access_breakpoint": false,
+      "break_on_data_read": false,
+      "break_on_data_write": false,
+      "master_enable_break": false,
+      "super_master_enable_1": false
+    },
+    "EPC": "0x8004B6F0",
+    "BadVaddr": "0x00000000",
+    "BPC": "0x00000000",
+    "BDA": "0x00000000",
+    "BPCM": "0x00000000",
+    "BDAM": "0x00000000",
+    "TAR": "0x00000000",
+    "PRID": "0x00000002"
+  },
+  "disc_sha256": "25190b10445871bbe55e2d064036c4c80918c3d6ad5e46896323ddcdbaf6a7bd",
+  "memory_card_unchanged": true
+}

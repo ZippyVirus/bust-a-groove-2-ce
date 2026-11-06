@@ -1,0 +1,77 @@
+{
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\select-1p-c\\build",
+ "endpoint": "http://127.0.0.1:2351/mcp",
+ "bin_sha256": "79c79f76db2bdef05dc63cf56554c2045f7bb545a6e6db920ac61dc80a3b33a9",
+ "checks": [
+  {
+   "name": "Pinky (object 20 -> native id 21)",
+   "ok": true,
+   "p": [
+    21,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Pinky (object 20 -> native id 21): loading continues",
+   "ok": true,
+   "state": 15
+  },
+  {
+   "name": "Gas-O (object 21 -> native id 22)",
+   "ok": true,
+   "p": [
+    22,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Gas-O (object 21 -> native id 22): loading continues",
+   "ok": true,
+   "state": 15
+  },
+  {
+   "name": "Hamm (object 19 -> Heat costume 4/5)",
+   "ok": true,
+   "p": [
+    0,
+    4,
+    0
+   ]
+  },
+  {
+   "name": "Hamm (object 19 -> Heat costume 4/5): loading continues",
+   "ok": true,
+   "state": 15
+  },
+  {
+   "name": "Frida (object 18 -> Heat costume 2/3)",
+   "ok": true,
+   "p": [
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "name": "Frida (object 18 -> Heat costume 2/3): loading continues",
+   "ok": true,
+   "state": 15
+  },
+  {
+   "name": "Heat (BAG1) variant 03 -> id 23",
+   "ok": true,
+   "p": [
+    23,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Heat (BAG1) variant 03 -> id 23: loading continues",
+   "ok": true,
+   "state": 15
+  }
+ ]
+}

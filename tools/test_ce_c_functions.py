@@ -177,11 +177,32 @@ class FunctionTests(unittest.TestCase):
         self.fail('LoadImage binding not present')
 
     def test_in_place_function_overflow_fails_link(self):
+        # A non-select slot cannot spill: its body must fit or the link fails.
         with tempfile.TemporaryDirectory(dir=f.WORK) as directory:
             slots=dict(f.IN_PLACE)
-            slots['FormatDecimal']=(0x80094774,16)
+            slots['Options_TransitionStart']=(0x8009636C,8)
             with patch.object(f,'IN_PLACE',slots), patch.object(f,'WORK',Path(directory)):
                 with self.assertRaises(subprocess.CalledProcessError):
+                    f.compile_functions()
+
+    def test_select_overflow_spills_behind_an_entry_thunk(self):
+        # A select body larger than its slot moves into spare select bytes; its entry holds j body; nop.
+        with tempfile.TemporaryDirectory(dir=f.WORK) as directory:
+            slots=dict(f.IN_PLACE)
+            slots['SelectMusic_Start']=(0x80092928,16)
+            with patch.object(f,'IN_PLACE',slots), patch.object(f,'WORK',Path(directory)):
+                payload, symbols, compiler = f.compile_functions()
+                self.assertIn('SelectMusic_Start', f.SPILLED)
+                body = symbols['SelectMusic_Start']['address']
+                self.assertNotEqual(body, 0x80092928)
+                thunk = bytes.fromhex(compiler['in_place_bytes']['SelectMusic_Start'])[:8]
+                self.assertEqual(thunk, struct.pack('<II', 0x08000000 | (body >> 2) & 0x3FFFFFF, 0))
+        # A slot too small for the thunk itself is refused before linking.
+        with tempfile.TemporaryDirectory(dir=f.WORK) as directory:
+            slots=dict(f.IN_PLACE)
+            slots['SelectMusic_Start']=(0x80092928,4)
+            with patch.object(f,'IN_PLACE',slots), patch.object(f,'WORK',Path(directory)):
+                with self.assertRaises(ValueError):
                     f.compile_functions()
 
     def test_ordinary_call_does_not_bind_analysis_placeholder(self):

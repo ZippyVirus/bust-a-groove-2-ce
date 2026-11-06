@@ -1,0 +1,55 @@
+{
+  "endpoint": "http://127.0.0.1:2372/mcp",
+  "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\css-glyph-persist-20261105\\BAG2CE_USA.cue",
+  "checks": [
+    {
+      "name": "css_before_match",
+      "glyph_cell_intact": true
+    },
+    {
+      "name": "in_match_after_gameplay_load",
+      "glyph_cell_intact": true
+    },
+    {
+      "name": "font_page_words_overwritten_by_gameplay",
+      "count": 3431,
+      "bbox": [
+        896,
+        0,
+        957,
+        100
+      ]
+    },
+    {
+      "name": "attack_hint",
+      "captured": true,
+      "award_age": 48,
+      "award_kind": 0,
+      "hint_word": 6,
+      "dodge": 0,
+      "word_fade": 128
+    },
+    {
+      "name": "just_burst",
+      "captured": true,
+      "award_age": 24,
+      "award_kind": 3,
+      "hint_word": 6,
+      "dodge": 0,
+      "word_fade": 0
+    },
+    {
+      "name": "dodge_parry",
+      "captured": true,
+      "award_age": 48,
+      "award_kind": 3,
+      "hint_word": 8,
+      "dodge": 128,
+      "word_fade": 128
+    },
+    {
+      "name": "css_after_match",
+      "glyph_cell_intact": true
+    }
+  ]
+}

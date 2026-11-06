@@ -50,7 +50,11 @@ def install(exe):
     callers = [0x80010000 + 4 * i for i, w in enumerate(words)
                if w >> 26 in (2, 3) and (0x80000000 | (w & 0x3FFFFFF) << 2) == SOFT_CLAMP]
     import bag1_movement
-    entry = bag1_movement.CLAMP_GUARD + 12 * 4         # the clamp guard's `j 800403E0`
+    guard = bag1_movement.patches()[bag1_movement.CLAMP_GUARD]
+    jump = struct.pack('<I', 0x08000000 | (SOFT_CLAMP >> 2) & 0x3FFFFFF)
+    if guard.count(jump) != 1:
+        raise ValueError('movement guard must have exactly one soft-clamp jump')
+    entry = bag1_movement.CLAMP_GUARD + guard.index(jump)
     stray = [a for a in callers if a != entry]
     if stray or entry not in callers:
         raise ValueError('soft clamp slot callers ' + ', '.join(f'{a:08X}' for a in callers)

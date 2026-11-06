@@ -3,6 +3,7 @@
  * their 148-entry format; raw UI/pause input remains untouched. */
 typedef unsigned short u16;
 typedef unsigned char u8;
+#include "remap_policy.h"
 #define H(a) (*(volatile u16 *)(a))
 #define W(a) (*(volatile int *)(a))
 static const u16 masks[12]={0,0,8,2,0x1000,0x2000,0x4000,0x8000,16,32,64,128};
@@ -10,7 +11,7 @@ static u16 map(u16 raw,int side) {
     volatile u8 *p=(volatile u8 *)0x8005490B;
     unsigned cfg,out=raw&~15u,i;
     if(side && *(volatile u8 *)0x8005495D>=2)p=(volatile u8 *)0x8005495E;
-    cfg=p[0]|((unsigned)p[1]<<8);
+    cfg=ce_remap_profile(p[0]|((unsigned)p[1]<<8));
     static const u8 bits[4]={4,1,8,2};
     for(i=0;i<4;i++) {
         unsigned id=(cfg>>(i*4))&15;

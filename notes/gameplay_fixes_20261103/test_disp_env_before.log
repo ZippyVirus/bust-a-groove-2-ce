@@ -1,0 +1,19 @@
+E
+======================================================================
+ERROR: test_pillar_supports_libgpu_disp_env_word_access (test_widescreen.Install.test_pillar_supports_libgpu_disp_env_word_access)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\workspace\gameplay-fixes-20261103\tools\test_widescreen.py", line 261, in test_pillar_supports_libgpu_disp_env_word_access
+    self.assertEqual(self.sdk_tail_load(pointer),0x11223344)
+                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\workspace\gameplay-fixes-20261103\tools\test_widescreen.py", line 253, in sdk_tail_load
+    u.emu_start(0x80001000,0x80001008,count=2)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\unicorn\unicorn_py3\unicorn.py", line 766, in emu_start
+    raise UcError(status)
+unicorn.unicorn_py3.unicorn.UcError: Read from unaligned memory (UC_ERR_READ_UNALIGNED)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.026s
+
+FAILED (errors=1)

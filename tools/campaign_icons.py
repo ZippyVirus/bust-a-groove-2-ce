@@ -8,6 +8,7 @@ from bag2icons import child
 ROOT=Path(__file__).resolve().parents[1]
 WORK=ROOT/'BAG2_build/generated/hamm/campaign_icons'
 CODE,TABLE,BRIDGE=0x80048560,0x80048410,0x8002D9DC
+ROSTER_MAP_ICON=0x8005FE90   # first routine of tools/roster.py (test_port_registry checks it); absolute, the relink keeps it
 # Pinky's record: the table is full (live code follows it), so it is the last free word after the
 # C code, read as TABLE + 118*4 (campaign_icons.c PINKY_RECORD). Her diamond sits beside the
 # hamburger in the extended sheet rows (decomp/pinky/assets/campaign_icon.c).
@@ -15,13 +16,34 @@ PINKY_RECORD,PINKY_INDEX,CODE_END=0x800485E8,118,0x800485EC
 # Gas-O's record (campaign value 22) is the word before Pinky's, 800485E4 = TABLE + 117*4, which the
 # compacted CE_CampaignMapIcon left free (2026-10-29); his G sits beside her diamond.
 GASO_RECORD,GASO_INDEX=0x800485E4,117
+# Keep native35x21 sprite records. The supplied button's outer shadow falls
+# outside its32x18 rounded face and produces the reported bottom-right corner.
+FACE_W,FACE_H,FACE_RADIUS=32,18,3
+
+def icon_face_pixel(x,y):
+ if not(0<=x<FACE_W and 0<=y<FACE_H):return False
+ cx=min(max(x,FACE_RADIUS),FACE_W-1-FACE_RADIUS)
+ cy=min(max(y,FACE_RADIUS),FACE_H-1-FACE_RADIUS)
+ return (x-cx)**2+(y-cy)**2<=FACE_RADIUS**2
+
+def without_outer_shadow(pixels,w=35,h=21):
+ assert len(pixels)==w*h
+ return bytes(pixels[y*w+x] if icon_face_pixel(x,y) else 0 for y in range(h) for x in range(w))
+
+def clip_sheet_icon(pixels,x,y,w=35,h=21):
+ """4bpp build-copy edit. All pixels outside this icon and every CLUT stay exact."""
+ for dy in range(h):
+  for dx in range(w):
+   if not icon_face_pixel(dx,dy):
+    off=(y+dy)*128+(x+dx)//2;shift=((x+dx)&1)*4
+    pixels[off]&=~(15<<shift)
 # The map's route-node read (blink) follows the icon bridge call. Its lui in the call's delay
 # slot made tools/relayout.py treat v0 as the call's result, so the read kept the pre-relink
 # g_RouteNode (blink on the wrong node, 2026-10-29): the lui now follows the call.
 BLINK_SITE,BLINK_OLD,BLINK_NEW=0x80034768,bytes.fromhex('0680023c00000000'),bytes.fromhex('000000000680023c')
 
 def compiled():
- code,symbols=compile_unit('decomp/main_executable/readable/campaign_icons.c',CODE,dict(NativeLoad=0x800302cc))
+ code,symbols=compile_unit('decomp/main_executable/readable/campaign_icons.c',CODE,dict(NativeLoad=0x800302cc,Roster_MapIcon=ROSTER_MAP_ICON))
  bridge,_=compile_unit('decomp/main_executable/readable/campaign_icon_bridge.c',BRIDGE,dict(CE_CampaignMapIcon=symbols['CE_CampaignMapIcon']))
  assert symbols['CE_CampaignMapIcon']==CODE and len(code)<=140 and len(bridge)<=44
  assets=compile_source(ROOT/'decomp/hamm/assets/campaign_icon.c')
@@ -80,6 +102,9 @@ def install_assets(archive,exe):
     v=assets[f'campaign_{who}_pixels'][y*pw+x];o=(py+y)*128+(px+x)//2;shift=((px+x)&1)*4
     assert not prefix[o]>>shift&15,f'{who} icon overlaps the extended sheet'
     prefix[o]|=v<<shift
+ clip_sheet_icon(prefix,0,0)        # Hamm
+ clip_sheet_icon(prefix,36,0)       # Pinky
+ clip_sheet_icon(prefix,72,0)       # Gas-O
  prefix=bytes(prefix)
  assert len(prefix)==3072 and canonical[20:116]==assets['campaign_common_clut']
  def extended(tim):
@@ -91,6 +116,7 @@ def install_assets(archive,exe):
    for x in range(216,251):
     o=y*128+x//2;shift=(x&1)*4
     pixels[o]=(pixels[o]&~(15<<shift))|(canonical[128+o]&(15<<shift))
+  clip_sheet_icon(pixels,216,21)    # Frida, in the original sheet portion
   return tim[:116]+struct.pack('<I4H',10252,960,176,64,80)+prefix+pixels
  out=bytearray(archive);changed=[]
  from build_frida_model import dfs,kids
@@ -112,6 +138,7 @@ def install_assets(archive,exe):
  return bytes(out),dict(rows=changed,sha256=hashlib.sha256(prefix).hexdigest(),
      source_sha256={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in sources},
      code_sha256=hashlib.sha256(code+bridge+table).hexdigest(),
+     icon_face=[FACE_W,FACE_H,FACE_RADIUS],
      sprite=[0,232,35,21],pinky_sprite=list(assets['campaign_pinky_rect']),
      gaso_sprite=list(assets['campaign_gaso_rect']),virtual_origin=200,upload=[960,176,64,80])
 

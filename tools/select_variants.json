@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "about": "Character-select variant registry (CE). One family per select object (icon); variants in L1/R1 order, numbered 01, 02, ... on screen. tools/select_variants.py keeps only variants whose 'requires' all hold for the current build and compiles them into the select variant package (decomp/character_select/readable/select_variants). There is no fixed maximum per family. Fields: costume = the costume the select commit stores for the family's own commit path (0/1 for BAG2 characters; the commit chain turns Frida/Hamm into Heat id 0 costume 2|c / 4|c); game = bag1 shows the 1st Groove label under the name when the family also offers a bag2 variant (a BAG1 version of a BAG2 character; BAG1-only characters show the name alone); identity = 'port' takes the character id of the required BAG1 port (a separate character with its own data, never a costume swap), or an integer id; portrait = select portrait record (default: the family's own). requires: 'component:NAME' (a Studio component exists), 'port:NAME[/costume=N]' (finished port in tools/bag1_ports.json), 'rows:TABLE.KEY' (tools/native_tables.py row table entry). Stage origins ('stages'): stage id -> game (unlisted stages are BAG2); 'counterpart' = the BAG2 stage id of the same character, and only a bag1 stage with a counterpart gets the 1st Groove label over its stage-select preview, with the same 'requires' rules; 'preview' = the RAM address of the stage's preview TIM (186x60 8bpp) that StagePreview_Upload uploads for an added stage.",
+ "about": "Character-select variant registry (CE). One family per select object (icon); variants in L1/R1 order, numbered 01, 02, ... on screen. tools/select_variants.py keeps only variants whose 'requires' all hold for the current build and compiles them into the select variant package (decomp/character_select/readable/select_variants). There is no fixed maximum per family. Fields: costume = the costume the select commit stores for the family's own commit path (0/1 for BAG2 characters; the commit chain turns Frida/Hamm into Heat id 0 costume 2|c / 4|c); game = bag1 shows the 1st Groove label under the name when the family also offers a bag2 variant (a BAG1 version of a BAG2 character; BAG1-only characters show the name alone); identity = 'port' takes the character id of the required BAG1 port (a separate character with its own data, never a costume swap), or an integer id; portrait = select portrait record (default: the family's own). requires: 'component:NAME' (a Studio component exists), 'port:NAME[/costume=N]' (finished port in tools/bag1_ports.json), 'rows:TABLE.KEY' (tools/native_tables.py row table entry). Stage origins ('stages'): stage id -> game (unlisted stages are BAG2); 'counterpart' = the BAG2 stage id of the same character, and only a bag1 stage with a counterpart gets the 1st Groove label over its stage-select preview, with the same 'requires' rules; 'preview' = the RAM address of the stage's preview TIM (186x60 8bpp) that StagePreview_Upload uploads for an added stage. A portrait of -1 explicitly leaves the portrait area empty. Heat uses tools/assets/heat/select_art.png and Gas-O tools/assets/gaso/select_art.png for both versions.",
  "families": [
   {
    "object": 0,
@@ -334,8 +334,8 @@
      "costume": 1,
      "game": "bag2",
      "requires": [
-      "component:Capoeira - Costume 2 - P1",
-      "component:Capoeira - Costume 2 - P2"
+      "component:Capoeira - Costume 1 - P1",
+      "component:Capoeira - Costume 1 - P2"
      ]
     },
     {
@@ -571,14 +571,16 @@
      "game": "bag1",
      "requires": [
       "port:Hamm/costume=4"
-     ]
+     ],
+     "portrait": -1
     },
     {
      "costume": 1,
      "game": "bag1",
      "requires": [
       "port:Hamm/costume=5"
-     ]
+     ],
+     "portrait": -1
     }
    ]
   },
@@ -591,14 +593,16 @@
      "game": "bag1",
      "requires": [
       "rows:PINKY_ROWS.model"
-     ]
+     ],
+     "portrait": -1
     },
     {
      "costume": 1,
      "game": "bag1",
      "requires": [
       "rows:PINKY_ROWS.alt_model"
-     ]
+     ],
+     "portrait": -1
     }
    ]
   },
@@ -627,20 +631,21 @@
   {
    "object": 22,
    "name": "Burger Dog",
-   "alias": "Hamm",
    "variants": [
     {
      "costume": 0,
      "game": "bag1",
+     "identity": "port",
      "requires": [
-      "port:Hamm/costume=4"
+      "port:Burger Dog"
      ]
     },
     {
      "costume": 1,
      "game": "bag1",
+     "identity": "port",
      "requires": [
-      "port:Hamm/costume=5"
+      "port:Burger Dog"
      ]
     }
    ]
@@ -697,6 +702,16 @@
    ],
    "preview": "HEAT1_PREVIEW",
    "counterpart": 0
+  },
+  {
+   "stage": 18,
+   "name": "Strike",
+   "game": "bag1",
+   "requires": [
+    "port:Strike (BAG1)"
+   ],
+   "preview": "STRIKE1_PREVIEW",
+   "counterpart": 1
   }
  ]
 }

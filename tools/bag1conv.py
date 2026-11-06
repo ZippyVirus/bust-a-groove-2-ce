@@ -32,6 +32,53 @@ def bag1_mesh_end(b, o):
     return p
 
 
+def expand_reused_meshes(model):
+    """A BAG2 model block with every type-2 node (reuse the mesh of the node `idx` table entries after
+    it: BAG2 80022304, BAG1 alike) turned into a type-1 node with its own copy of that mesh.
+
+    For stage models. BAG2 draws a stage with 80029F04 -> 80029DBC, which only draws type 1 (80029E34);
+    BAG1's stage path and BAG2's 8002A00C also take type 2. No native BAG2 stage has type-2 nodes, so
+    the native path never needed them. Strike's stage is the first BAG1 one that does: 30 of its 44
+    nodes, and without this they draw nothing (found 2026-11-02 against a BAG1 run).
+    A mesh is position independent in the file (its pointers are offsets the loader's fixup adds to its
+    own address), and its copy gets its own +0xEC and runtime lists from the loader."""
+    n = struct.unpack_from('<i', model, 0)[0]
+    nodes, _, _ = M.parse_model(model)
+    links = [struct.unpack_from('<4i', model, 4 + 16 * i) for i in range(n)]
+    out = bytearray(model[:4 + 16 * n])
+    mesh = {}
+    for i, nd in enumerate(nodes):
+        if nd['type'] == 1:
+            start = nd['mesh']['off']
+            mesh[i] = model[start:M.parse_mesh1(model, start)[1]]
+    p = 4 + 16 * n
+
+    def load(i, p):
+        while i >= 0:
+            t = struct.unpack_from('<i', model, p)[0]
+            if t == 0: q = p + 4; out.extend(model[p:q])
+            elif t == 2:
+                q = p + 8
+                out.extend(mesh[i + struct.unpack_from('<i', model, p + 4)[0]])
+            elif t == 1: q = M.parse_mesh1(model, p)[1]; out.extend(model[p:q])
+            elif t == 3: q = p + 0xC + 8 * struct.unpack_from('<i', model, p + 8)[0]; out.extend(model[p:q])
+            elif t == 4:
+                c1 = struct.unpack_from('<i', model, p + 0x10)[0]; c2, c3 = struct.unpack_from('<hh', model, p + 0x14)
+                q = p + 0x4C + 8 * (c1 + c2 + c3); out.extend(model[p:q])
+            else:
+                raise ValueError(f'node {i}: unknown type {t} at {p:#x}')
+            out.extend(model[q:q + 40]); p = q + 40
+            p = load(links[i][1], p)
+            i = links[i][2]
+        return p
+    root = 0
+    while root >= 0:
+        p = load(root, p)
+        root = links[root][3]
+    assert p == len(model), (p, len(model))
+    return bytes(out)
+
+
 def convert(b):
     """BAG1 model block -> BAG2 model block (walks the node tree in load order, same as the game's loader)."""
     n = struct.unpack_from('<i', b, 0)[0]

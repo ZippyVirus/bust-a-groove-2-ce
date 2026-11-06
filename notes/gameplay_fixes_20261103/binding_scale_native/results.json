@@ -1,0 +1,102 @@
+{
+  "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+  "endpoint": "http://127.0.0.1:2346/mcp",
+  "disc_sha256": "6d3f276b178f13e33c64d084f24c31fb7421b4df5fc1f9e503ee8391752cc31a",
+  "cases": [
+    {
+      "side": 0,
+      "samples": 142,
+      "incoming_samples": 18,
+      "fixed_centers": true,
+      "words_unscaled": true,
+      "both_bindings_expand": true,
+      "fourth_box_peak_in_packet_samples": false,
+      "normal_attack_r1_peak_observed": true,
+      "r1_sizes": [
+        [
+          23,
+          6
+        ],
+        [
+          24,
+          7
+        ],
+        [
+          25,
+          7
+        ],
+        [
+          30,
+          8
+        ]
+      ],
+      "l1_sizes": [
+        [
+          22,
+          6
+        ],
+        [
+          23,
+          7
+        ],
+        [
+          24,
+          7
+        ],
+        [
+          28,
+          8
+        ]
+      ],
+      "movie_sha256": "cf1f20d8e494ffd05e21ce703173943c6b482d14d1cd23846b9eed09b69ce135"
+    },
+    {
+      "side": 1,
+      "samples": 252,
+      "incoming_samples": 18,
+      "fixed_centers": true,
+      "words_unscaled": true,
+      "both_bindings_expand": true,
+      "fourth_box_peak_in_packet_samples": false,
+      "normal_attack_r1_peak_observed": true,
+      "r1_sizes": [
+        [
+          23,
+          6
+        ],
+        [
+          24,
+          7
+        ],
+        [
+          25,
+          7
+        ],
+        [
+          30,
+          8
+        ]
+      ],
+      "l1_sizes": [
+        [
+          22,
+          6
+        ],
+        [
+          23,
+          7
+        ],
+        [
+          24,
+          7
+        ],
+        [
+          28,
+          8
+        ]
+      ],
+      "movie_sha256": "1c7f12ba19a36152f3a3edb3edecad95daeae6f49e9414eef59d098d1bee8e71"
+    }
+  ],
+  "memory_card_unchanged": true
+}

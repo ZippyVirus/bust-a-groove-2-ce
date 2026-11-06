@@ -1,0 +1,8 @@
+C:\Bust a Groove 2 CE\tools\frida_stage_ovl.py:124: ResourceWarning: unclosed file <_io.BufferedReader name='C:/Bust a Groove 2 CE/extracted/BAG1_USA/SCUS_942.63'>
+  e = open(R + 'extracted/BAG1_USA/SCUS_942.63', 'rb').read(); return e[0x800:]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.268s
+
+OK

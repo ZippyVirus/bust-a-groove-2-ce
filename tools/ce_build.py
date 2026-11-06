@@ -33,12 +33,18 @@ EXPERIMENTS = {
                'tools/build_frida_select_art.py', 'tools/select_icons.py',
                'tools/build_frida_model.py', 'tools/build_frida_cpu.py',
                'tools/build_frida_stage.py', 'tools/build_frida_xa.py', 'tools/build_hamm.py',
-               'tools/build_pinky.py', 'tools/build_gaso.py', 'tools/build_heat1.py'],
+               'tools/build_pinky.py', 'tools/build_gaso.py', 'tools/build_heat1.py',
+               'tools/build_strike1.py', 'tools/build_bdog.py',
+               # Last: English ending subtitles edit the regenerated archive in place (guarded, same-size).
+               'tools/ending_subtitles.py',
+               # Character themes under the ending backstories (BUST2E01..E23, 2026-11-06).
+               'tools/ending_themes.py'],
               ['patches/experimental/frida', 'patches/experimental/frida_select', 'patches/experimental/frida_cpu',
                'patches/experimental/frida_stage'],
               [('BUST2.BIN', 'BAG2_build/generated/frida_model/BUST2.BIN'),
                ('XA/BUST2_03.XA', 'BAG2_build/generated/frida_model/BUST2_03.XA'),
-               ('XA/BUST2_04.XA', 'BAG2_build/generated/frida_model/BUST2_04.XA')]),
+               ('XA/BUST2_04.XA', 'BAG2_build/generated/frida_model/BUST2_04.XA')]
+              + [(f'XA/BUST2E{n:02d}.XA', f'BAG2_build/generated/ending_themes/BUST2E{n:02d}.XA') for n in range(1, 24)]),
 }
 
 
@@ -138,6 +144,11 @@ def main():
                 subprocess.run([sys.executable, str(PROJECT / generator)], check=True, stdout=subprocess.DEVNULL)
             extra += [arg for d in patch_dirs for arg in ('--extra-patches', str(PROJECT / d))]
             extra += [arg for disc, path in replace for arg in ('--replace', f'{disc}={PROJECT / path}')]
+        # Test only: a throwaway character from BAG2CE_PORT_FIXTURE (tools/capacity_fixture.py). Never in a candidate.
+        if os.environ.get('BAG2CE_PORT_FIXTURE'):
+            if out_dir == CANDIDATE:
+                raise SystemExit('BAG2CE_PORT_FIXTURE is for test builds: pass --out')
+            subprocess.run([sys.executable, str(PROJECT / 'tools/capacity_fixture.py')], check=True)
         # Costume edits go on top of whichever BUST2.BIN the experiments produced (or the retail one).
         for k, spec in enumerate(args.costume):
             ent, glb = spec.split('=', 1)
@@ -161,6 +172,16 @@ def main():
         receipt = {name: digest(out_dir / name) for name in FILES}
         if timing_source:
             receipt['timing_display'] = timing_source
+        if 'community' in args.experiment:
+            from song_loudness import ASSET as level_asset, RECIPE as level_recipe, verify as verify_song_level
+            verify_song_level()
+            receipt['song_loudness'] = {'asset_sha256': digest(level_asset), 'recipe_sha256': digest(level_recipe)}
+        if 'community' in args.experiment:
+            themes = PROJECT / 'BAG2_build/generated/ending_themes/report.json'
+            receipt['ending_themes'] = {'report_sha256': digest(themes),
+                                        'plan_sha256': digest(PROJECT / 'tools/assets/ending_themes/studio_edits.json')}
+        if (out_dir / 'HUD_HINTS.json').exists():
+            receipt['hud_hints'] = digest(out_dir / 'HUD_HINTS.json')
         if (out_dir / 'CAMPAIGN_ICONS.json').exists():
             receipt['campaign_icons'] = digest(out_dir / 'CAMPAIGN_ICONS.json')
         if c_source and 'community' in args.experiment:
@@ -174,6 +195,8 @@ def main():
             receipt['ghidra_edits'] = digest(EDITS)
         if args.experiment:
             receipt['experiments'] = args.experiment
+        if os.environ.get('BAG2CE_PORT_FIXTURE'):
+            receipt['test_fixture'] = os.environ['BAG2CE_PORT_FIXTURE']
         if args.costume:
             receipt['costumes'] = args.costume
         from emulator_profile import write as write_emulator_profile

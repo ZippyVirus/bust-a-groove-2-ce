@@ -14,6 +14,7 @@ from unicorn.mips_const import UC_MIPS_REG_SP,UC_MIPS_REG_RA,UC_MIPS_REG_A0
 import unicorn.mips_const as regs
 from controller_remapping import RESIDENT
 import relayout
+from ce_paths import CANDIDATE
 
 class OverlayOwnership(unittest.TestCase):
     def test_extension_resolves_only_its_native_overlay(self):
@@ -70,16 +71,21 @@ class Input(unittest.TestCase):
         self.uc.emu_start(RESIDENT,0x80010000,count=20000)
         n=(index+1)%148
         return [struct.unpack('<3H',self.read(0x80061258+s*0x4A0+n*8,6)) for s in range(2)]
-    def test_defaults_identity(self):
+    def test_defaults_l1_dodge_and_other_inputs_unchanged(self):
         for state in (11,15,19,23,21):
-            for raw in (0,1,2,4,8,15,0xFFFF,0x1014):
-                self.assertEqual(self.run_input(0,raw,state=state),[(raw,)*3]*2)
+            for mode in (0,1,2):
+                for raw in (0,1,2,4,8,15,0xFFFF,0x1014):
+                    expected=raw
+                    if state in (15,19,23):
+                        expected=raw&~(4|2)
+                        if raw&(4|2):expected|=64 if mode==2 else 2
+                    self.assertEqual(self.run_input(0,raw,mode=mode,state=state),[(expected,)*3]*2)
     def test_every_mapping_both_sides_and_all_ring_fields(self):
         targets=[None,0,8,2,0x1000,0x2000,0x4000,0x8000,16,32,64,128]
         for mode in range(3):
             for i,bit in enumerate((4,1,8,2)):
                 for choice,target in enumerate(targets):
-                    if target is None:target=bit
+                    if target is None:target=(64 if mode==2 else 2) if i in (0,3) else bit
                     if mode==2 and choice in (2,3):target=32 if choice==2 else 64
                     self.assertEqual(self.run_input(choice<<(i*4),bit|0x1000,mode),
                         [(target|0x1000,)*3]*2,(i,choice,mode))
@@ -101,7 +107,7 @@ class Input(unittest.TestCase):
     def test_command_modes_resolve_per_player(self):
         self.assertEqual(self.run_input(0x2222,8,mode=(0,2)),[(8,)*3,(32,)*3])
     def test_vblank_bridge_preserves_temporaries(self):
-        exe=(ROOT/'BAG2_build/candidate/files/SLUS_011.59').read_bytes()
+        exe=(CANDIDATE/'files/SLUS_011.59').read_bytes()
         at=0x800+0x800229FC-0x80010000
         self.write(0x800229FC,exe[at:at+0xB8])
         self.w(0x8005FC54,15)
@@ -206,7 +212,8 @@ class Menu(unittest.TestCase):
         self.assertEqual(self.calls,[])
     def test_dropdown_never_offers_legacy_default(self):
         self.h(self.s['draft'],0);self.frame(1,0x40)
-        self.assertEqual(self.val('choice'),1)
+        self.assertEqual(self.val('choice'),3)
+        self.w(self.s['choice'],1)
         self.w(self.s['ready'],1);self.frame(1,0x1000)
         self.assertEqual(self.val('choice'),11)
         self.frame(1,0x4000);self.assertEqual(self.val('choice'),1)
@@ -214,6 +221,15 @@ class Menu(unittest.TestCase):
             for choice in range(1,12):
                 self.w(self.s['choice'],choice);self.frame(1,key)
                 self.assertTrue(1<=self.val('choice')<=11)
+    def test_zero_and_reset_profiles_show_both_default_dodge_bindings(self):
+        for player in (0,1):
+            for mode in (0,1,2):
+                self.w(self.s['player'],player)
+                self.h(self.s['draft']+player*2,0)
+                self.write(0x8005FBBC+player,bytes([mode]))
+                for row in (1,4):
+                    self.w(self.s['opened'],0);self.frame(row,0x40)
+                    self.assertEqual(self.val('choice'),3,(player,mode,row))
     def test_dropdown_tracks_each_row_and_stays_above_reset(self):
         self.stub('PopupFrame',0)
         observed=[]

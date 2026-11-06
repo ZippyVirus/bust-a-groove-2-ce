@@ -57,3 +57,19 @@ of score digits and popup text. Regression tests execute installed MIPS with
 real score/pause dimensions. Evidence and remaining integration work:
 `notes/widescreen_followup_20261102/HANDOFF.md`.
 
+2026-11-03 packet ownership fix: the converter may allocate only inside the
+finished frame's packet half, selected by `g_FrameParity ^ 1` after Game_Main
+flips parity. Accepting either half let Kitty's ending cross 80086BC8; the
+following frame overwrote those quads and left a self-linked GPU packet.
+`test_conversion_stays_in_finished_frame_buffer` reproduces the spill with
+the previous resident and verifies the other half remains untouched. Native
+buffer setup/handoff is decompiled in main_executable/readable/frame_display.c.
+
+
+
+2026-11-04 alignment correction: ws_pillar is at800527DC, aligned to4, with the
+.ws_data payload32/36bytes. Original PutDispEnv80048840 performs lw env+16; the
+old527DA record faults at527EA on CONTINUE. The new regression executes that
+original SDK instruction, reproduces the retired address error, and reads the
+aligned record. Native1P loss/CONTINUE returned to ready title state7; see
+notes/gameplay_fixes_20261103/continue_aligned/results.json.

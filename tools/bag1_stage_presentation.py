@@ -96,13 +96,16 @@ def compile_camera(base,camera_base,creport,work):
     tc=toolchain();tool=lambda n:str(tc['gcc']).replace('gcc.exe',n+'.exe')
     subprocess.run([str(tc['gcc']),'-march=r3000','-mtune=r3000','-mabi=32','-msoft-float','-mno-abicalls',
         '-fno-pic','-G0','-Os','-ffreestanding','-fno-builtin','-ffunction-sections','-fno-unwind-tables',
-        '-fno-asynchronous-unwind-tables','-Wall','-Werror',f'-DBAG1_CAMERA_STATE={state:#x}u',
+        '-fno-asynchronous-unwind-tables','-Wall','-Werror',
+        *(['-DBAG1_SCALE_EXTERNAL','-DBAG1_PRESENTATION_EXTERNAL'] if base==HAMM_CAMERA_C else []),f'-DBAG1_CAMERA_STATE={state:#x}u',
         f'-DBAG1_CAMERA_EXTRA={extras:#x}u',f'-DBAG1_SOLO_TICKS={creport["solo_ticks"]}',
         '-c',str(source),'-o',str(obj)],check=True)
     script=work/'camera.ld'
     script.write_text(f'''OUTPUT_ARCH(mips)
 Bag1Camera_Decode = {camera_base:#x};
 Bag1Camera_Direct = {camera_base+DIRECTOR-START:#x};
+{f'Bag1Stage_ApplyActorScale = {SCALE:#x};' if base==HAMM_CAMERA_C else ''}
+{f'Bag1Stage_ApplyFraming = {FRAMING:#x}; Bag1Stage_ReadyGoDraw = {READY:#x};' if base==HAMM_CAMERA_C else ''}
 Camera_LookAt = 0x80017998;
 Camera_BuildMatrix = 0x80017A50;
 Hud_DrawBanner_80092A10 = 0x80092A10;

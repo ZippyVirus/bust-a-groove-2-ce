@@ -36,16 +36,27 @@
  * (CharacterSelect_LoadUnlocks) and a pool saved with them never yields them as rivals. */
 #define POOL_HIDDEN      (1u << OBJ_PANDER | 1u << OBJ_ROBO_Z)
 #define OBJ_FRIDA        18
-/* The 1st Groove variant of a family that also has its BAG2 self (Heat, user request 2026-11-02) is
- * a pool entry of its own: pool bit 24, saved in Robo-Z's unused raw bit 11 (bosses stay out of the
- * pool). L1/R1 pick the entry in the editor (select_variants.c pool_frame); costumes are not pooled.
- * With REPEAT RIVALS off it is the BAG2 self's counterpart, like a clone pair. Route value 23. */
+/* The 1st Groove variant of a family that also has its BAG2 self (Heat, user request 2026-11-02;
+ * Strike, 2026-11-02) is a pool entry of its own: pool bit 24 + k for family object k, route value
+ * 23 + k (Heat 24 / 23, Strike 25 / 24). Heat's is saved in Robo-Z's unused raw bit 11, Strike's in
+ * expanded-save +91 bit 5, which held Pander (bosses stay out of the pool). L1/R1 pick the entry in
+ * the editor (select_variants.c pool_frame); costumes are not pooled. With REPEAT RIVALS off it is
+ * the BAG2 self's counterpart, like a clone pair. */
 #define POOL_PORT        (1u << 24)
-#define ROUTE_PORT       23
-#define OBJ_PORT_BASE    0
+#define POOL_PORTS       (0xFFu << 24)
+/* Pool entry k: its family's select object and its route value, from the registry (tools/port_registry.py,
+ * written at link into the freed RAM; Studio address, the relink moves it). */
+/* An explicit lui/addiu pair: GCC would otherwise share an upper half with other globals, and the relink moves this
+ * address and BaseCharacter's far enough apart that no shared upper half can reach both. */
+#define POOL_ENTRIES     ({ const u8 *p_; __asm__("lui %0, 0x8006; addiu %0, %0, -0x1658" : "=r"(p_)); p_; })
+#define POOL_ENTRY_MAX   8
+/* Entries 2..7 are saved in bits 0..5 of cleared[27], a byte of the save that ids never use and old cards hold
+ * as zero, which means "not in the pool". */
+#define POOL_ENTRY_SAVE  0x3A
 #define ROUTE_FRIDA      19     /* route marker for Frida (experiment helpers resolve it) */
 /* Expanded-save layout byte +91: low bits 3 = independent remaps plus the
- * extended pool. Bits 2/3/4 store objects 19/20/22; bit 5 stores Pander;
+ * extended pool. Bits 2/3/4 store objects 19/20/22; bit 5 stored Pander (hidden since 2026-10-29,
+ * so never pooled) and stores Strike's 1st Groove entry (pool bit 25) since 2026-11-02;
  * bit 6 stores Gas-O (object 21, 2026-10-29; it was a reserved, preserved bit).
  * Tweak bit 5 independently enables Repeat Rivals (both members of a pair).
  * Legacy raw bit 6 still stores Frida, and raw bit 11 now stores Robo-Z. */
@@ -65,7 +76,6 @@ __attribute__((noinline)) static u8 *pool_block(void)
 /* Pristine route table kept by the CE new-campaign stub (random_rivals.patch). */
 #define ROUTE_PRISTINE   ((const u8 *)0x8002EF8A)
 
-void Native_CharacterSelect_Update(void);    /* 8008F9B0 */
 void CE_DebugSelect_Update(void);
 
 /* The game never seeds the BIOS generator (no srand call or stub anywhere), so
@@ -102,8 +112,9 @@ __attribute__((noinline)) static u32 pool_load(void)
     u8 version = save[0x91];
     u32 pool = (raw & ~(1u << OBJ_PANDER)) | ((raw & (1u << OBJ_PANDER)) << 12);
     if ((version & 3) == 3)
-        pool |= (u32)(version & 0x20) << 1 | (u32)(version & 12) << 17
-              | (u32)(version & 16) << 18 | (u32)(version & 0x40) << 15;
+        pool |= (u32)(version & 0x20) << 20 | (u32)(version & 12) << 17
+              | (u32)(version & 16) << 18 | (u32)(version & 0x40) << 15
+              | (u32)(save[POOL_ENTRY_SAVE] & 0x3F) << 26;
     else pool &= ~(1u << 11); /* Previously reserved; do not invent a legacy choice. */
     pool ^= POOL_DEFAULT;
     return (pool & ~POOL_HIDDEN) | (pool >> 11 & 1) << 24;   /* POOL_PORT: legacy saves cleared bit 11 */
@@ -121,8 +132,9 @@ __attribute__((noinline)) static void pool_store(u32 pool)
     if ((version & 3) < 2) { /* Preserve a legacy shared P2 mapping on migration. */
         save[0x92] = save[0x3F];save[0x93] = save[0x40];
     }
+    save[POOL_ENTRY_SAVE] = (u8)(pool >> 26) & 0x3F;
     save[0x91] = (version & 0x80) | 3 | (u8)((pool >> 17) & 12) | (u8)((pool >> 18) & 16)
-              | (u8)((pool >> 1) & 0x20) | (u8)((pool >> 15) & 0x40);
+              | (u8)((pool >> 20) & 0x20) | (u8)((pool >> 15) & 0x40);
 }
 
 /* The native BaseCharacter table defines the six clone pairs (12..17).
@@ -131,10 +143,14 @@ __attribute__((noinline)) static void pool_store(u32 pool)
 __attribute__((noinline)) static u32 pool_without_clones(u32 pool,const u8 *row,u32 shared)
 {
     int node,clone;
+    const u8 *entry = POOL_ENTRIES;
     if (TWEAK_BYTE & 0x20) return pool;
     for (node=0;node<17;node++) if (shared>>node&1) {
-        if(row[node]==OBJ_PORT_BASE) pool &= ~POOL_PORT;
-        if(row[node]==ROUTE_PORT) pool &= ~(1u<<OBJ_PORT_BASE);
+        /* An entry and its family's own character count as a pair */
+        for (clone = 0; clone < POOL_ENTRY_MAX; clone++) {
+            if (row[node] == entry[clone * 2]) pool &= ~(POOL_PORT << clone);
+            if (row[node] == entry[clone * 2 + 1]) pool &= ~(1u << entry[clone * 2]);
+        }
         for (clone=12;clone<18;clone++) {
             int base=((const u8 *)0x80052684)[clone];
             if(row[node]==base) pool &= ~(1u<<clone);
@@ -149,9 +165,11 @@ __attribute__((noinline)) static u32 pool_pair_members(u32 pool)
 {
     u32 pairs = 0;
     int clone, base;
+    const u8 *entry = POOL_ENTRIES;
     if (TWEAK_BYTE & 0x20) return 0;
-    if ((pool & POOL_PORT) && (pool >> OBJ_PORT_BASE & 1))
-        pairs |= POOL_PORT | 1u << OBJ_PORT_BASE;
+    for (clone = 0; clone < POOL_ENTRY_MAX; clone++)  /* entry k and its family's own character */
+        if ((pool >> (24 + clone) & 1) && (pool >> entry[clone * 2] & 1))
+            pairs |= POOL_PORT << clone | 1u << entry[clone * 2];
     for (clone = 12; clone < 18; clone++) {
         base = ((const u8 *)0x80052684)[clone];
         if ((pool >> clone & 1) && (pool >> base & 1))
@@ -217,16 +235,17 @@ __attribute__((noinline)) static void rivals_refill(void)
 {
     u8 *row = &g_RouteTable[g_RouteIndex * 17];
     const u8 *pristine = ROUTE_PRISTINE + g_RouteIndex * 17;
-    u32 pool = pool_load() & (g_SelectScreen.unlocked_mask | POOL_PORT), filled = 0, shared, eligible, singles, slots, bit;
+    u32 pool = pool_load() & (g_SelectScreen.unlocked_mask | POOL_PORTS), filled = 0, shared, eligible, singles, slots, bit;
     int node, k, pick, tries, i;
+    int burger = Variant_ObjectIdentity(22);        /* NEW CE 2026-11-05: his roster id, or -1 (Hamm alias) */
 
     for (node = 0; node < 17; node++)
         if (row[node] != pristine[node])
             return;                                  /* already filled */
     if (pool == 0)
         pool = POOL_DEFAULT;
-    if (pool >> 19 & 1)
-        pool &= ~(1u << 22);                         /* Burger Dog is Hamm: one entry, one chance */
+    if ((pool >> 19 & 1) && burger < 0)
+        pool &= ~(1u << 22);                         /* the Hamm alias: one entry, one chance */
     rivals_seed();
     slots = rivals_slots(pool, &singles);
     for (i = 0; i < 13; i++) {
@@ -248,13 +267,14 @@ __attribute__((noinline)) static void rivals_refill(void)
             if (!(eligible >> pick & 1))
                 continue;
             /* Objects 18..21 are one campaign value higher: Frida 19 (ROUTE_FRIDA), Hamm 20,
-             * Pinky 21 and Gas-O 22 (their native ids). Burger Dog (22) shares Hamm's identity.
+             * Pinky 21 and Gas-O 22 (their native ids). Burger Dog (22) is his own identity (roster
+             * id 32, 2026-11-05) or, without his port, the Hamm alias's route 20.
              * Arithmetic, not an if-chain: GCC turns that chain into a lookup table (CSWTCH)
              * that the relocated function's link has no room for. */
             if (pick == 22)
-                pick = 20;
-            else if (pick == 24)
-                pick = ROUTE_PORT;
+                pick = burger >= 0 ? burger : 20;
+            else if (pick >= 24)
+                pick = POOL_ENTRIES[(pick - 24) * 2 + 1];
             else if ((unsigned)(pick - OBJ_FRIDA) < 4)
                 pick += ROUTE_FRIDA - OBJ_FRIDA;
             for (k = 0; k < 17; k++)
@@ -295,7 +315,7 @@ __attribute__((used)) static void CE_Pool_SelectUpdate(void)
             VARIANT_PACKAGE->pool_frame(pool_load, pool_store);
     } else if (mode == 0 && (TWEAK_BYTE & RANDOM_SELECT) && g_GameType == 1 && g_RouteNode == 0)
         rivals_refill();
-    Native_CharacterSelect_Update();
+    CharacterSelect_Update();                    /* 8008F9B0, compiled in place since 2026-11-04 */
     variants_frame();
     if (mode != POOL_MODE || !s->exiting)
         return;

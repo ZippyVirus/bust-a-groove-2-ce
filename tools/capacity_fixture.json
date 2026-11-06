@@ -1,0 +1,74 @@
+{
+ "about": "TEST ONLY, never registered or shipped. A throwaway roster character, id 32, copied from Gas-O's rows, proving ids above 31, rows above the retail directory and the record path. tools/capacity_fixture.py.",
+ "roster": [
+  {
+   "name": "Capacity Test",
+   "id": 32,
+   "template": 9,
+   "overlay": "gaso_overlay",
+   "copy_of": "Gas-O",
+   "rows": {
+    "tex1": 576,
+    "tex2": 577,
+    "model": 578,
+    "alt_tex1": 579,
+    "alt_tex2": 580,
+    "alt_model": 581,
+    "fever": 582,
+    "stage": 583
+   },
+   "winner_voice": 9220,
+   "hit_reaction": {
+    "0": 108,
+    "1": 0
+   },
+   "vs_name": {
+    "text": "TEST ID 32"
+   },
+   "name_label": [
+    0,
+    248,
+    65,
+    7,
+    1,
+    0
+   ],
+   "draw_param": 77,
+   "map_icon": 12,
+   "stage": {
+    "id": 19,
+    "track": 25,
+    "module": "gaso_stage",
+    "name_from": 16
+   }
+  }
+ ],
+ "pool_entries": [
+  [
+   21,
+   32
+  ]
+ ],
+ "stage_ring": [
+  0,
+  17,
+  2,
+  5,
+  1,
+  18,
+  10,
+  7,
+  3,
+  8,
+  4,
+  9,
+  11,
+  6,
+  13,
+  14,
+  15,
+  16,
+  19,
+  0
+ ]
+}

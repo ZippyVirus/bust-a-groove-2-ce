@@ -26,33 +26,34 @@ ANCHOR_NATIVE=bytes.fromhex('d0ffbd272800b0af')   # retail 8002A7DC: addiu sp,sp
 SOFT_CLAMP=0x800403E0
 
 def patches():
-    # Clamp guard: native iff costume < 2 and id < 19 and the spawn is still the clamp's own origin.
+    # Clamp guard: native iff costume < 2, id < 19 and the native stage camera is installed.
     # On a BAG1-framed stage the spawn is +-784 and the origin (ctrl+0x28) stays +-520, so a BAG2
-    # dancer's hard clamp sat off-centre: every outward step ratcheted the anchor inward, and Heat and
-    # Comet stood 950 apart by beat 20 instead of 1568 (user report, 2026-11-02). Every dancer on such
-    # a stage now takes BAG1's limit. The native prologue's stack step sits in the branch delay slot;
-    # the other path undoes it and enters the soft clamp with the clamp's own arguments
+    # dancer's hard clamp sat off-centre. Every dancer on a ported stage takes BAG1's limit.
+    # Spawn != origin is not a stage test: the ending script deliberately moves the clamp origin
+    # (Kitty timer2136: originZ=-4550, spawnZ=0). Soft-clamping that pose pulls her to the old spawn.
+    # Reuse the installed-camera predicate already used by BAG1 Fever. The hook's jump delay slot
+    # performs the native stack step; the guard's branch delay slot saves ra. The soft path undoes
+    # the stack step and enters the soft clamp with the clamp's own arguments
     # (a1 = actor + 0x810).
     clamp=asm(CLAMP_GUARD,f'''lbu t0, -0x80c(a1)
  lbu t1, -0x80a(a1)
- lw t2, 0xd14(a1)
- lw t3, 0(a0)
+ lui t2, 0x8001
+ lw t2, 0x3e18(t2)
+ lui t3, 0x0c00
+ ori t3, t3, 0x5e94
  sltiu t0, t0, 19
  sltiu t1, t1, 2
  and t1, t1, t0
  xor t2, t2, t3
  sltiu t2, t2, 1
  and t1, t1, t2
- bne t1, zero, native
- addiu sp, sp, -56
+ bne t1, zero, 0x8002a860
+ sw ra, 52(sp)
  j {SOFT_CLAMP}
  addiu sp, sp, 56
-native:
- j 0x8002a860
- sw ra, 52(sp)
 ''')
     assert len(clamp)==64
     return {ANCHOR_HOOK:ANCHOR_NATIVE,              # every dancer rebases (as BAG1)
             ANCHOR_GUARD:bytes(CLAMP_GUARD-ANCHOR_GUARD),   # retired anchor guard
-            CLAMP_HOOK:asm(CLAMP_HOOK,f'j {CLAMP_GUARD}\nnop'),
+            CLAMP_HOOK:asm(CLAMP_HOOK,f'j {CLAMP_GUARD}\naddiu sp, sp, -56'),
             CLAMP_GUARD:clamp}

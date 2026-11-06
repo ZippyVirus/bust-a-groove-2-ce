@@ -199,3 +199,104 @@ against the live Studio bytes and the candidate disc files instead.
 | 800A24DC | CE_Thunk_Colors_CommandMode | 20 | ok | ok | select_extension/select_extension.c (thunk table) | Confirmed |
 | 800A24F0 | CE_Thunk_NameLabels | 20 | ok | ok | select_extension/select_extension.c (thunk table) | Confirmed |
 | 800A2504 | CE_Thunk_Profiles | 20 | ok | ok | select_extension/select_extension.c (thunk table) | Confirmed |
+
+## Execution status (2026-11-04)
+
+Old counts above describe readable coverage on 2026-10-21; this table says what
+actually executes in the current build. "compiled C" means the routine's entry
+runs code compiled from `readable/` (tools/ce_c_functions.py; a few bodies sit in
+spare bytes of another compiled slot behind an 8-byte `j` at the entry, recorded
+in the receipt's `toolchain.placement`). Evidence: notes/select_1p_c_20261104.
+
+| Address | Name | Executes as |
+| --- | --- | --- |
+| 8008F76C | CharacterSelect_Init | compiled C |
+| 8008F9B0 | CharacterSelect_Update | compiled C |
+| 8008FBA8 | ScreenFade_UpdateExit | compiled C |
+| 8008FCE4 | SelectState_Setup | compiled C |
+| 8008FD04 | SelectCursors_Setup | compiled C |
+| 800900D4 | SelectState_Choosing | compiled C |
+| 80090358 | StageSelect_Open | original machine code (VS / Practice / debug stage select only) |
+| 80090500 | SelectState_IconsFlyOut | original machine code (VS / Practice / debug stage select only) |
+| 80090670 | SelectState_EnterStageSelect | original machine code (VS / Practice / debug stage select only) |
+| 800906A0 | SelectState_StageSelect | original machine code (VS / Practice / debug stage select only) |
+| 80090874 | StageSelect_Cancel | original machine code (VS / Practice / debug stage select only) |
+| 800908D0 | SelectState_IconsReturn | original machine code (VS / Practice / debug stage select only) |
+| 80090B34 | SelectState_BeginExit | compiled C |
+| 80090B50 | SelectState_ExitFade | compiled C |
+| 80090D1C | Challenger_Begin | compiled C |
+| 80090E6C | SelectState_Challenger | compiled C |
+| 8009105C | StageCursor_Input | original machine code (VS / Practice / debug stage select only) |
+| 80091700 | StageSelect_TryCommit | original machine code (VS / Practice / debug stage select only) |
+| 800917EC | CharacterSelect_TryCommit | compiled C |
+| 80091998 | Selection_ApplyMirrorCostume | compiled C |
+| 80091A2C | CommandMode_Input | compiled C |
+| 80091C4C | CharacterCursor_Input | compiled C |
+| 80092084 | Cursor_MarkIcon | compiled C |
+| 800920E0 | IconGrid_ClearCursorBits | compiled C |
+| 80092100 | Portrait_Upload | compiled C |
+| 800921B8 | StagePreview_Upload | compiled C |
+| 800921C0 | StagePreview_UploadRetailPath | original machine code (VS / Practice / debug stage select only) |
+| 80092218 | IconGroup_SetPosition | compiled C |
+| 80092228 | CharacterCursor_Init | compiled C |
+| 80092274 | IconGrid_Initialize | compiled C |
+| 800926B4 | CharacterSelect_LoadUnlocks | compiled C |
+| 8009281C | SelectAssets_Load | compiled C |
+| 80092928 | SelectMusic_Start | compiled C |
+| 80092988 | IconGrid_Draw | compiled C |
+| 80092A94 | IconGrid_DrawCursor | compiled C |
+| 80092EB0 | PlayerPanel_Draw | compiled C |
+| 800932B0 | NameLabel_Draw | compiled C |
+| 80093610 | StagePanel_DrawPreview | original machine code (VS / Practice / debug stage select only) |
+| 80093AD0 | StagePanel_DrawName | original machine code (VS / Practice / debug stage select only) |
+| 80093D04 | CenterEmblem_Draw | original machine code (VS / Practice / debug stage select only) |
+| 80093D90 | Profile_FormatText | compiled C |
+| 80093FB0 | Profile_Draw | compiled C |
+| 80094774 | FormatDecimal | compiled C |
+| 800948B8 | Heading_Draw | compiled C |
+| 80094A28 | PlayerTag_Draw | compiled C |
+| 80094B20 | PanelBackground_Draw | compiled C |
+| 80094BEC | CommandModeLabel_Draw | compiled C |
+| 80094E78 | PlayerPanel_DrawChoosing | compiled C |
+| 80095070 | PlayerPanel_DrawCommandMode | compiled C |
+| 8009527C | PlayerPanel_DrawDecided | compiled C |
+| 80095434 | Sprite_DrawWaveStrips | compiled C |
+| 80095654 | PolyFT4_DrawScaledCentered | original machine code (VS / Practice / debug stage select only) |
+| 80095830 | PolyFT4_DrawRect | compiled C |
+| 800959B8 | Tile_Draw | compiled C |
+| 80095B24 | PolyFT4_DrawRotScaled | original machine code (VS / Practice / debug stage select only) |
+| 80095E24 | LineG2_Draw | compiled C |
+| 80095FC0 | Motion_AccelToward | compiled C |
+| 8009602C | Motion_EaseToward | compiled C |
+| 8009606C | Motion_DecayVelocity | compiled C |
+| 80096E3C | CE_Select_LoadRow40 | CE machine code kept byte-identical (1P path; wave-strip quirk samples its bytes) |
+| 800A2000 | CE_Select_LoadIconsAndDescriptors | compiled C |
+| 800A20A4 | CE_IconGrid_InitWrapper | compiled C |
+| 800A211C | CE_Select_StoreFixup_Range | original machine code (VS / Practice / debug stage select only) |
+| 800A2400 | CE_Thunk_Grid_InitScan | CE relocation thunk; bypassed by every compiled caller |
+| 800A2414 | CE_Thunk_Grid_Neighbours | CE relocation thunk; bypassed by every compiled caller |
+| 800A2428 | CE_Thunk_Grid_Positions | CE relocation thunk; bypassed by every compiled caller |
+| 800A243C | CE_Thunk_IconUV_Init | CE relocation thunk; bypassed by every compiled caller |
+| 800A2450 | CE_Thunk_Portraits_Upload | CE relocation thunk; bypassed by every compiled caller |
+| 800A2464 | CE_Thunk_Portraits_Panel | CE relocation thunk; bypassed by every compiled caller |
+| 800A2478 | CE_Thunk_Portraits_Choosing | CE relocation thunk; bypassed by every compiled caller |
+| 800A248C | CE_Thunk_Portraits_CommandMode | CE relocation thunk; bypassed by every compiled caller |
+| 800A24A0 | CE_Thunk_Portraits_Decided | CE relocation thunk; bypassed by every compiled caller |
+| 800A24B4 | CE_Thunk_Colors_Panel | CE relocation thunk; bypassed by every compiled caller |
+| 800A24C8 | CE_Thunk_Colors_Choosing | CE relocation thunk; bypassed by every compiled caller |
+| 800A24DC | CE_Thunk_Colors_CommandMode | CE relocation thunk; bypassed by every compiled caller |
+| 800A24F0 | CE_Thunk_NameLabels | CE relocation thunk; bypassed by every compiled caller |
+| 800A2504 | CE_Thunk_Profiles | CE relocation thunk; bypassed by every compiled caller |
+
+CE code outside both programs on the 1P path:
+
+| Address | Name | Executes as |
+| --- | --- | --- |
+| Main 800240FC | CE_SelectConfirmState | inlined in compiled CharacterCursor_Input (NEW CE C) |
+| Main 800187CC | CE_StageForRouteOpponent | inlined in compiled CharacterSelect_TryCommit (NEW CE C) |
+| 800A211C, 800A8B00, 8003FA1C, 800A2124, 80096E00, 8002DA6C | commit identity chain | 1P: compiled C (select_commit_identity); VS stage commit: CE machine code |
+| Main 8002D9B4 | CE_LoadStagePickerThenMusic | CE machine code (relink site of tools/roster.py) |
+| 800A8A00 -> 800A8260 -> 800A8A68 -> 800A8100 | port asset chain | CE machine code generated by the port tools |
+| Main 8004F7AC (state 13) -> 800A1ACC | CE_Pool_SelectUpdate | compiled C (select_pool.c) |
+| row 212, 800CB200 | select variant package | NEW CE C (tools/select_variants.py) |
+| Main Frame_Begin, Xa_*, Sfx_*, Font_*, Archive_*, Bpe_*, TimTable_*, libgpu/libspu/libcd | services | external dependencies (bindings) |

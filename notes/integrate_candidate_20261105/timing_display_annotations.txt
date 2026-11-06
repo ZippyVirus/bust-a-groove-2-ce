@@ -1,0 +1,35 @@
+imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 LampMeter=238 MeterLamp=12 RouteBranch=8 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36
+renamed user function Result_DrawLose1P -> CE_C_Result_DrawLose1P
+renamed user function Result_DrawWin1P -> CE_C_Result_DrawWin1P
+renamed user function Result_DrawP1Wins -> CE_C_Result_DrawP1Wins
+label only (inside CE_C_Result_DrawP1Wins): CE_C_TimingGauge_Draw
+renamed user function Result_DrawP2Wins -> CE_C_Result_DrawP2Wins
+label only (inside CE_Timing_Attack_stock): CE_Timing_Attack_stock
+label only (inside CE_C_Result_DrawP2Wins): CE_Timing_Fade_step
+renamed user function Result_DrawDraw -> CE_C_Result_DrawDraw
+renamed user function CE_Timing_Hud_sprite -> CE_Timing_Banner
+renamed user function CE_TimingNext -> CE_Timing_Action_hints
+label only (inside CE_Timing_Attack_stock): CE_Timing_Score_panel
+label only (inside CE_Timing_Attack_stock): CE_C_PolyGT4_DrawGradientRectMirrored
+renamed user function CE_C_Hud_DrawCommandRow -> CE_Timing_Action_label
+kept existing alias CE_Timing_Action_label at 800946e0
+renamed user function CE_C_Hud_DrawScore -> CE_C_Hud_DrawCommandRow
+kept existing alias CE_C_Hud_DrawCommandRow at 80094b4c
+renamed user function CE_C_Hud_ScoreColorForScore -> CE_TimingRead
+renamed user function CE_C_Hud_DrawAttackStockP2 -> CE_Timing_Rect
+label only (inside CE_Timing_Rect): CE_C_PolyGT4_DrawGradientRect
+renamed user function CE_TimingRead -> CE_Timing_Hud_sprite
+renamed user function CE_C_TimingGauge_Draw -> CE_C_Hud_ScoreColorForScore
+renamed user function CE_Timing_Marker -> CE_C_Hud_UpdateScorePanelColors
+label only (inside CE_C_Hud_ScoreColorForScore): CE_Timing_Hint_word
+kept primary CE_Timing_Rect at 80095dcc; added CE_C_Hud_DrawScore
+label only (inside CE_C_PolyGT4_DrawGradientRect): CE_C_Hud_DrawScore
+renamed user function CE_C_PolyGT4_DrawGradientRectMirrored -> CE_TimingScale
+renamed user function CE_Timing_Tick -> CE_Timing_Hud_shake
+kept existing alias CE_Timing_Hud_shake at 80098618
+kept primary CE_Timing_Hint_save at 80098604; added CE_ActionHints
+kept primary CE_C_Hud_DrawCommandFrame at 800986a0; added hint_rgb
+kept primary CE_C_Hud_DrawAttackStockP2 at 80095f84; added score_thresholds
+applied, not yet saved: /CE Workspace/Game Flow
+applied, not yet saved: /CE Workspace/Main Executable
+done: 79 applied, 0 skipped

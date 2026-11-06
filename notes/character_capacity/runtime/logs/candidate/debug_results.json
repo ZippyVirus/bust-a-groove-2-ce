@@ -1,0 +1,57 @@
+{
+ "mode": "debug",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\..\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2361/mcp",
+ "checks": [
+  {
+   "name": "debug: P1 Strike 04, CPU Strike 03",
+   "ok": true,
+   "state": {
+    "magic": "0x53560000",
+    "screen": 1,
+    "family": [
+     1,
+     1
+    ],
+    "variant": [
+     3,
+     2
+    ],
+    "confirmed": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "name": "debug commit: (24,1) vs (24,0)",
+   "ok": true,
+   "p": [
+    [
+     24,
+     1
+    ],
+    [
+     24,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "packed 38 18",
+   "ok": true,
+   "packed": "3818"
+  },
+  {
+   "name": "added stage track 17",
+   "ok": true,
+   "track": 17
+  }
+ ],
+ "shots": [
+  "debug_01_debug_p1_strike04.png",
+  "debug_02_debug_cpu_strike03.png",
+  "debug_03_debug_stage_slot5.png",
+  "debug_04_debug_match.png"
+ ]
+}

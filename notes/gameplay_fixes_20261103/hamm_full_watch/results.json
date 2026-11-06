@@ -1,0 +1,40 @@
+{
+  "endpoint": "http://127.0.0.1:2346/mcp",
+  "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\gameplay-fixes-20261103\\hud_names\\BAG2CE_USA.cue",
+  "packed": "8007",
+  "samples": 795,
+  "max_score": 18060,
+  "phases": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    9
+  ],
+  "final_state": 33,
+  "uv_intersections": 0,
+  "disc_sha256": "b661c4532ca88bd207657dd438da51180f81e9f8ddad4b8076593a871d35f687",
+  "memory_card_unchanged": true,
+  "capture_sha256": "2621c205eeee1fba4991c74b9e1409825de43a1149080633d30dd550fa40b279",
+  "trace_sha256": "479e38edd97d2b1ff2c4aec94b81b9d6e16347d160ea38cba3928fc188990e33",
+  "phase4_camera_poses": [
+    [
+      -379,
+      715,
+      -1642,
+      -916,
+      936,
+      93
+    ]
+  ],
+  "phase4_samples": 21,
+  "both_spawn_y_values": [
+    0
+  ],
+  "normal_dance_permanent_y_values": [
+    0
+  ],
+  "visual_review": "Eight full-frame movie samples in review_sheet.jpg; no claim of exhaustive frame inspection.",
+  "unreproduced_report": "Hamm camera instability beyond the reproduced end reset"
+}

@@ -49,6 +49,8 @@ class CPU:
      p=(signed(x)*signed(y) if fn==24 else x*y)&0xffffffffffffffff;lo=p&0xffffffff;hi=p>>32
     elif fn==26:
      a,b=signed(x),signed(y);q=abs(a)//abs(b)*(1 if a*b>=0 else -1);lo=q&0xffffffff;hi=(a-q*b)&0xffffffff
+    elif fn==27: # DIVU, required by the bounded CE XA-volume implementation
+     lo=x//y if y else 0xffffffff;hi=x%y if y else x
     elif fn==16:wr=(rd,hi)
     elif fn==18:wr=(rd,lo)
     else:raise AssertionError((hex(pc),hex(w)))

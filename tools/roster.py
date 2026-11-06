@@ -1,0 +1,341 @@
+"""Loaded character slots: the final-link half. NEW CE tool (2026-11-02, notes/character_capacity/DESIGN.md s3).
+
+Ids 25 and 26 are slots; roster characters are ids from ROSTER_FIRST. decomp/main_executable/c_build/roster.c binds them.
+This module places that code in the archive slot's freed RAM, hooks Scene_LoadStep, and writes each roster character's
+record into its own archive row.
+
+    python tools/roster.py     # compile and print sizes
+"""
+import struct
+import subprocess
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ce_c_functions import toolchain
+import archive_dir as D
+import port_registry
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT/'decomp/main_executable/c_build/roster.c'
+WORK = ROOT/'BAG2_build/generated/roster'
+SLOT_FIRST, ROSTER_FIRST, RECORD_ROWS, RECORD_FIRST_ROW = 25, 32, 56, 501
+# The window: directory rows a record points at its character's rows. The tables hold these row numbers.
+WINDOW = RECORD_FIRST_ROW + RECORD_ROWS
+WINDOW_KEYS = ('tex', 'alt_tex', 'model', 'alt_model', 'fever')
+STAGE_WINDOW = WINDOW + 2 * len(WINDOW_KEYS)
+FIRST_FILE_ROW = D.RAM_ROWS                # a roster character's own rows start here in the file
+if STAGE_WINDOW + 1 != D.RAM_ROWS:
+    raise ValueError('archive_dir.RAM_ROWS must be retail + records + window')
+FIRST_ROSTER_STAGE = 19                  # stage 19 is roster character 32's, and so on
+SELECT_OBJECTS = D.FREED_END - 8
+SCENE_LOAD = 0x80033324
+SELECT_SETUP = 0x8002D9D4              # the select setup's tail: j 800A8A00
+SCENE_WORDS = (0x27BDFF98, 0xAFBF0064)   # addiu sp, sp, -0x68 / sw ra, 0x64(sp)
+FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
+         '-Os', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector',
+         '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-ffunction-sections', '-fdata-sections',
+         '-fno-ivopts', '-Wall', '-Werror', f'-DSLOT_FIRST={SLOT_FIRST}', f'-DROSTER_FIRST={ROSTER_FIRST}',
+         f'-DRECORD_ROWS={RECORD_ROWS}', f'-DRECORD_FIRST_ROW={RECORD_FIRST_ROW}',
+         f'-DFIRST_ROSTER_STAGE={FIRST_ROSTER_STAGE}', f'-DSTAGE_WINDOW={STAGE_WINDOW}', '-DCALL_ADDRESS=0x80013E18u']
+ICONS_SIZE = RECORD_ROWS
+if ICONS_SIZE != dict(__import__('native_tables').FREED_RESERVED)['RosterIcons']:
+    raise ValueError('native_tables.FREED_RESERVED RosterIcons must hold RECORD_ROWS bytes')
+# The model loader's prop class (FUN_80030A4C 80031104..80031174, retail, read 2026-11-05): ids 3, 4, 5, 8..12, 14
+# and 16 load one prop object from the model package's child 2 into 80060E20/28 (s1 = 1), 7 and 15 two (s1 = 2), and
+# every other id none; in game type 5 (ending) only id 0x12 does (one). CE's hook at 800240AC (Studio, entered from
+# 80031104) maps an id to the id whose class it should take before that chain: Hamm (id 0, costume 4/5) -> 4,
+# Gas-O (22) -> 7. prop_hook() rewrites that hook so ids 22..26 read the class from PropClass instead: Gas-O 7,
+# Heat (BAG1) and Strike (BAG1) none, and the two slots whatever their bound roster character's record wrote. The
+# table holds class ^ id, so the hook's last instruction is one xor for both paths (NEW CE code).
+PROP_FIRST = 22
+PROP_CLASS = {0: 0, 1: 4, 2: 7}          # prop objects -> an id of that class in the retail chain
+PROP_HOOK = 0x800240AC
+PROP_HOOK_WORDS = (0x93C30004, 0x93C80006, 0x38690016, 0x31080004, 0x15200002, 0x00681825, 0x24030007, 0x0800C443,
+                   0x00000000, 0x00000000)   # Gas-O's version: lbu v1,4(fp); lbu t0,6(fp); xori t1,v1,0x16; ...
+ORDER = ('Roster_MapIcon', 'Roster_SelectOpen', 'Roster_SelectCells', 'Roster_SceneEntry', 'Roster_Bind', 'Roster_StageLoad')   # helpers follow; Roster_MapIcon stays first (campaign_icons.py)
+
+
+def code_start():
+    """After the tables and blocks in the freed RAM (native_tables.layout())."""
+    import native_tables
+    return native_tables.layout_freed_end()
+
+
+def icons_address():
+    import native_tables
+    return native_tables.reserved('RosterIcons')
+
+
+def symbols(exe=None):
+    import relayout as R
+    import native_tables
+    state = native_tables.reserved('RosterState')
+    return dict(g_PlayerCharacter=R.linked(0x8005FB90), g_PlayerCostume=R.linked(0x8005FB58),
+                g_PackedPlayer=R.linked(0x8008A318), g_StageMarker=0x8002ED49, g_FridaHookPtr=0x80055F64,
+                g_AddedStageTrack=0x80052684, HammSlots=0x800396DC,
+                g_ArchiveDir=D.DIR_START, Archive_LoadEntry=0x8001F6C0, Archive_StartRead=0x8001F5E8,
+                Frida_StageLoad=0x80018818, Memcpy_Fast=0x8001F038, g_Roster=state, g_RosterBound=state + 2, g_SelectObjects=SELECT_OBJECTS, g_RosterIcons=icons_address())
+
+
+def compile_code():
+    tools = toolchain()
+    tool = lambda name: str(tools['gcc']).replace('gcc.exe', name + '.exe')
+    WORK.mkdir(parents=True, exist_ok=True)
+    obj, elf, script, blob = WORK/'roster.o', WORK/'roster.elf', WORK/'roster.ld', WORK/'roster.bin'
+    subprocess.run([str(tools['gcc']), *FLAGS, '-c', str(SRC), '-o', str(obj)], check=True)
+    text = ''.join(f' *(.text.{n})\n' for n in ORDER)
+    script.write_text(''.join(f'{k} = 0x{v:08X};\n' for k, v in symbols().items()) + 'SECTIONS {\n'
+                      f' .roster 0x{code_start():08X} : {{\n{text} *(.text.*) }}\n'
+                      ' /DISCARD/ : { *(.comment) *(.MIPS.*) *(.reginfo) *(.pdr) *(.gnu.*) *(.note*) }\n}\n')
+    subprocess.run([tool('ld'), '-T', str(script), '-e', 'Roster_SceneEntry', str(obj), '-o', str(elf)], check=True)
+    subprocess.run([tool('objcopy'), '-O', 'binary', '-j', '.roster', str(elf), str(blob)], check=True)
+    code = blob.read_bytes()
+    # the last 8 bytes of the freed RAM keep the commit's select cells (Studio C reads them at SELECT_OBJECTS - SHIFT)
+    if code_start() + len(code) > SELECT_OBJECTS:
+        raise ValueError(f'roster code ends {code_start() + len(code):08X}, past {SELECT_OBJECTS:08X}')
+    listing = subprocess.run([tool('nm'), str(elf)], check=True, capture_output=True, text=True).stdout
+    entries = {p[2]: int(p[0], 16) & 0xFFFFFFFF for p in (l.split() for l in listing.splitlines()) if len(p) == 3}
+    return code, entries
+
+
+def prop_value(character, slot):
+    """PropClass byte of a slot bound to character: its prop class (registry `prop`: objects in the model
+    package's child 2, default none) xor the slot id."""
+    return PROP_CLASS[character.get('prop', 0)] ^ slot
+
+
+def prop_table():
+    """PropClass's initial bytes, ids PROP_FIRST..SLOT_FIRST + 1: Gas-O two objects, Heat (BAG1) and Strike
+    (BAG1) none (they never reach the hook's table path otherwise), unbound slots none."""
+    classes = {22: 7}
+    return bytes(classes.get(i, 0) ^ i for i in range(PROP_FIRST, SLOT_FIRST + 2))
+
+
+def prop_hook(exe, table):
+    """Rewrite the prop-class hook at PROP_HOOK (guarded: Gas-O's exact version) to read ids >= PROP_FIRST
+    from table (PropClass). Ids below keep `id | (costume & 4)`, which xor gives as well: only id 0 has costume 4/5.
+        lbu v1,4(fp); lbu t0,6(fp); sltiu t1,v1,22; bnez t1,CC; andi t0,t0,4
+        lui t1,%hi(T-22); addu t1,t1,v1; lbu t0,%lo(T-22)(t1)
+    CC: j 8003110C; xor v1,v1,t0"""
+    off = 0x800 + PROP_HOOK - 0x80010000
+    words = struct.unpack_from('<10I', exe, off)
+    if words != PROP_HOOK_WORDS:
+        raise ValueError(f'{PROP_HOOK:08X}: not the prop-class hook Gas-O installed: ' + ' '.join(f'{w:08X}' for w in words))
+    base = table - PROP_FIRST
+    hi, lo = (base + 0x8000) >> 16, base & 0xFFFF
+    new = (0x93C30004, 0x93C80006, 0x2C690000 | PROP_FIRST, 0x15200004, 0x31080004,
+           0x3C090000 | hi, 0x01234821, 0x91280000 | lo, 0x0800C443, 0x00681826)
+    struct.pack_into('<10I', exe, off, *new)
+    return new
+
+
+def window_row(key, side):
+    """The directory row that stands for a character's row `key` on a side."""
+    return WINDOW + side * len(WINDOW_KEYS) + WINDOW_KEYS.index(key)
+
+
+def character_rows(table, old_bytes, character, slot):
+    """(byte offset in the new table, bytes) of a roster character's rows, as if it were `slot`."""
+    import native_tables as N
+    template = character['template']
+    overrides = dict(N.character_overrides(character).get(table.name, {}))
+    side = slot - SLOT_FIRST
+    if table.name in ('CharOverlayRows', 'CharModelRows', 'CharAnimBlock'):      # its rows are the window rows
+        own = {v: k for k, v in character['rows'].items()}
+        for coords, row in overrides.items():
+            key = own[row].removesuffix('1').removesuffix('2')
+            overrides[coords] = window_row(key, side)
+    out = []
+    count = table.new_size // table.elem
+    for i in range(count):
+        coords, idx = [], i
+        for d in reversed(table.new_dims):
+            idx, c = divmod(idx, d)
+            coords.append(c)
+        coords.reverse()
+        if coords[table.char_axis] != slot:
+            continue
+        source = list(coords)
+        source[table.char_axis] = template
+        src = sum(c * s for c, s in zip(source, table.strides(table.dims)))
+        value = bytes(old_bytes[src:src + table.elem])
+        if table.name in N.ALIASED_TABLES and table.elem == 2:
+            value = struct.pack('<H', N.ROW_ALIASES.get(struct.unpack('<H', value)[0], struct.unpack('<H', value)[0]))
+        key = list(coords)
+        key[table.char_axis] = character['id']
+        over = overrides.get(tuple(key))
+        if isinstance(over, bytes):
+            value = over
+        elif over is not None:
+            value = over.to_bytes(table.elem, 'little')
+        out.append((i * table.elem, value))
+    return out
+
+
+def directory_entry(file_rows, row):
+    """A row's 4-byte RAM directory entry, from the file's 8-byte one."""
+    offset, size = file_rows[row]
+    if offset % 2048 or offset >> 11 > 0xFFFF or size > 0xFFFF0 or not size:
+        raise ValueError(f'row {row}: offset {offset:#x} size {size} does not fit the RAM directory')
+    return struct.pack('<HH', offset >> 11, (size + 15) >> 4)
+
+
+def record_bytes(character, old_tables, file_rows):
+    """The record of one roster character. old_tables: {table name: its old bytes}; file_rows: the archive's entries."""
+    import native_tables as N
+    N.layout()
+    blocks = [[], []]
+    rows = character['rows']
+    for side in range(2):
+        slot = SLOT_FIRST + side
+        own = dict(tex=rows['tex1' if side == 0 else 'tex2'], alt_tex=rows['alt_tex1' if side == 0 else 'alt_tex2'],
+                   model=rows['model'], alt_model=rows['alt_model'], fever=rows['fever'])
+        window = bytearray().join(directory_entry(file_rows, own[k]) for k in WINDOW_KEYS)
+        blocks[side].append([D.DIR_START + window_row('tex', side) * 4, window])
+        for table in N.TABLES:
+            if table.name not in old_tables:
+                continue
+            run = None
+            for offset, value in character_rows(table, old_tables[table.name], character, slot):
+                dest = table.new + offset
+                if run and run[0] + len(run[1]) == dest:
+                    run[1] += value
+                else:
+                    run = [dest, bytearray(value)]
+                    blocks[side].append(run)
+        if 'vs_name' in character:
+            names = N.reserved('RosterNames') + side * 12
+            text = character['vs_name']['text'].encode() + b'\0'
+            if len(text) > 12:
+                raise ValueError('a roster VS name holds 11 letters')
+            blocks[side].append([names, bytearray(text)])
+            vs = next(t for t in N.TABLES if t.name == 'VsNames')
+            blocks[side].append([vs.new + slot * vs.elem, bytearray(struct.pack('<I', names))])
+        # the prop loader's class for this slot (prop_hook): every record writes it, so a slot keeps no stale class
+        blocks[side].append([N.reserved('PropClass') + slot - PROP_FIRST, bytearray((prop_value(character, slot),))])
+    stage = character.get('stage')
+    # the stage's own directory entry, for the stage window, and where its 14 host values are
+    head = (directory_entry(file_rows, stage['row']) if stage else bytes(4)) + \
+        struct.pack('<HBBHH', stage['call'] if stage else 0, stage['track'] if stage else 0, 1 if stage else 0,
+                    len(blocks[0]), len(blocks[1])) + \
+        struct.pack('<IHH', stage['values'] if stage else 0, stage['stride'] if stage else 0, 0)
+    body = bytearray(head)
+    for side in range(2):
+        for dest, data in blocks[side]:
+            body += struct.pack('<IH', dest, len(data)) + data
+            body += bytes((-(6 + len(data))) % 4)
+    if len(body) > 2048:
+        raise ValueError(f"{character['name']}: record of {len(body)} B does not fit one sector")
+    return bytes(body)
+
+
+HEADER = '<4sHBBHHIHH'              # roster.c RosterHeader
+HEADER_SIZE = struct.calcsize(HEADER)
+
+
+def parse_record(record):
+    """(header fields, [blocks of slot 0, blocks of slot 1]) of a record; a block is (dest, data)."""
+    stage, call, track, has_stage, n0, n1, values, stride, _ = struct.unpack_from(HEADER, record)
+    blocks, p = [[], []], HEADER_SIZE
+    for side, count in enumerate((n0, n1)):
+        for _ in range(count):
+            dest, length = struct.unpack_from('<IH', record, p)
+            blocks[side].append((dest, bytes(record[p + 6:p + 6 + length])))
+            p += (6 + length + 3) & ~3
+    head = dict(stage=stage, call=call, track=track, has_stage=has_stage, values=values, stride=stride)
+    return head, blocks
+
+
+def record_of(archive, roster_id):
+    """A roster character's record row, from a built BUST2.BIN."""
+    _, rows = D.read_header(archive)
+    offset, size = rows[RECORD_FIRST_ROW + roster_id - ROSTER_FIRST]
+    return bytes(archive[offset:offset + size])
+
+
+def bound_bytes(archive, roster_id, side, address, length):
+    """The bytes a roster character's record writes at address..address+length when it binds to a side
+    (the bytes its slot's table rows hold in a match); raises if the record does not write them all."""
+    _, blocks = parse_record(record_of(archive, roster_id))
+    out = bytearray(length)
+    seen = set()
+    for dest, data in blocks[side]:
+        for i in range(length):
+            if dest <= address + i < dest + len(data):
+                out[i] = data[address + i - dest]
+                seen.add(i)
+    if len(seen) != length:
+        raise ValueError(f'roster {roster_id} side {side}: its record does not write {address:08X}+{length}')
+    return bytes(out)
+
+
+def stage_entry(character, exe=None):
+    """Resolve a registry stage (row, call, track, host values and their stride) for the record.
+
+    `stage: {"shared": port}` (2026-11-05): the character dances on that port's added stage, as BAG1 sends
+    Burger Dog to Hamm's (BAG1 80032264: stage 13 -> 3). The record then names the same row, call, track and
+    host values as that stage's added-stage entry, so the character needs no stage id or row of its own.
+    Otherwise `stage: {id, track, module}` is its own stage in its own row, on the host values added
+    stages share (Gas-O's)."""
+    import added_stages as A
+    import importlib
+    import native_tables as N
+    s = character.get('stage')
+    if not s:
+        return character
+    if 'shared' in s:
+        e = port_registry.added_stage(s['shared'])
+        symbols = A.linked_symbols(exe) if exe is not None else dict(A.STUDIO)
+        values = symbols['HammSlots'] + 4 if e['values'] == 'HammSlots' else symbols[e['values']]
+        return dict(character, stage=dict(s, row=port_registry.stage_row(e), call=A.entry_call(e), track=e['track'],
+                                          values=values, stride=e['stride']))
+    module = importlib.import_module(s['module'])
+    call = A.low_call(list(module.build()[1].values())[A.CALL_SLOT], character['name'])
+    return dict(character, stage=dict(s, row=character['rows']['stage'], call=call, values=N.reserved('GasoValues'),
+                                      stride=4))
+
+
+def install(exe, files, old_tables):
+    """Place the code in the relinked executable and the records in the relinked archive."""
+    off = lambda a: 0x800 + a - 0x80010000
+    code, entries = compile_code()
+    exe[off(code_start()):off(code_start()) + len(code)] = code
+    words = struct.unpack_from('<2I', exe, off(SCENE_LOAD))
+    if words != SCENE_WORDS:
+        raise ValueError(f'Scene_LoadStep starts {words[0]:08X} {words[1]:08X}')
+    struct.pack_into('<2I', exe, off(SCENE_LOAD), 0x08000000 | (entries['Roster_SceneEntry'] >> 2) & 0x3FFFFFF, 0)
+    word = struct.unpack_from('<I', exe, off(SELECT_SETUP))[0]
+    if word != 0x08000000 | (0x800A8A00 >> 2) & 0x3FFFFFF:
+        raise ValueError(f'8002D9D4 holds {word:08X}: not the select setup chain')
+    struct.pack_into('<I', exe, off(SELECT_SETUP), 0x08000000 | (entries['Roster_SelectOpen'] >> 2) & 0x3FFFFFF)
+    icons = bytearray(b'\x0c' * ICONS_SIZE)        # record 12 is the '?' icon
+    for character in port_registry.ROSTER:
+        if not ROSTER_FIRST <= character['id'] < ROSTER_FIRST + RECORD_ROWS:
+            raise ValueError(f"{character['name']}: roster ids are {ROSTER_FIRST}..{ROSTER_FIRST + RECORD_ROWS - 1}")
+        icons[character['id'] - ROSTER_FIRST] = character.get('map_icon', 12)
+        for key, row in character['rows'].items():
+            if row < FIRST_FILE_ROW:
+                raise ValueError(f"{character['name']} {key}: a roster character's rows start at {FIRST_FILE_ROW}")
+        _, file_rows = D.read_header(files['BUST2.BIN'])
+        D.put_row(files['BUST2.BIN'], RECORD_FIRST_ROW + character['id'] - ROSTER_FIRST,
+                  record_bytes(stage_entry(character, exe), old_tables, file_rows))
+    exe[off(icons_address()):off(icons_address()) + ICONS_SIZE] = icons
+    import native_tables as N
+    prop = N.reserved('PropClass')
+    exe[off(prop):off(prop) + SLOT_FIRST + 2 - PROP_FIRST] = prop_table()
+    prop_hook(exe, prop)
+    import native_tables as N
+    entries_at = N.reserved('PoolEntries')
+    table = bytearray(b'\xff' * 16)            # 0xFF: no entry
+    if len(port_registry.POOL_ENTRIES) > 8:
+        raise ValueError('the rival pool holds 8 entries, bits 24..31')
+    for k, (obj, route) in enumerate(port_registry.POOL_ENTRIES):
+        table[k * 2:k * 2 + 2] = bytes((obj, route))
+    exe[off(entries_at):off(entries_at) + 16] = table
+    return entries
+
+
+if __name__ == '__main__':
+    code, entries = compile_code()
+    print(len(code), 'B from', hex(code_start()), 'to', hex(code_start() + len(code)), 'room ends', hex(D.FREED_END))
+    print({k: hex(v) for k, v in entries.items() if k.startswith('Roster')})

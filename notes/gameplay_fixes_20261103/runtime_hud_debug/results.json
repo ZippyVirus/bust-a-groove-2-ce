@@ -1,0 +1,205 @@
+{
+  "mode": "debug",
+  "endpoint": "http://127.0.0.1:2346/mcp",
+  "cue": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\gameplay-fixes-20261103\\hud\\BAG2CE_USA.cue",
+  "checks": [
+    {
+      "name": "exact isolated image mounted",
+      "ok": true
+    },
+    {
+      "name": "persistent completed card valid",
+      "ok": true
+    },
+    {
+      "name": "ordinary match running",
+      "ok": true,
+      "state": 15
+    },
+    {
+      "name": "P2 finisher has dark bar pieces",
+      "ok": true,
+      "native": {
+        "command": 0,
+        "stock": 2,
+        "sitout": 1,
+        "recovery": 1,
+        "big": 1,
+        "attack": 0,
+        "hit": 0
+      },
+      "bar": [
+        {
+          "x": 454,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4478
+        },
+        {
+          "x": 425,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        },
+        {
+          "x": 397,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        },
+        {
+          "x": 369,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        },
+        {
+          "x": 341,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        },
+        {
+          "x": 313,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        },
+        {
+          "x": 285,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        }
+      ]
+    },
+    {
+      "name": "P1 finisher has dark bar pieces",
+      "ok": true,
+      "native": {
+        "command": 0,
+        "stock": 2,
+        "sitout": 1,
+        "recovery": 1,
+        "big": 1,
+        "attack": 0,
+        "hit": 0
+      },
+      "bar": [
+        {
+          "x": 199,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4478
+        },
+        {
+          "x": 170,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        },
+        {
+          "x": 142,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        },
+        {
+          "x": 114,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        },
+        {
+          "x": 86,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        },
+        {
+          "x": 58,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        },
+        {
+          "x": 30,
+          "y": 113,
+          "rgb": [
+            127,
+            127,
+            127
+          ],
+          "clut": 4350
+        }
+      ]
+    },
+    {
+      "name": "memory card unchanged",
+      "ok": true
+    }
+  ],
+  "disc_sha256": "0af437c927dce50a25c7f1b3a35b1fb932266e8861c57114e54b2eb79ecd00ce",
+  "observed_states": [
+    [
+      0,
+      "finisher"
+    ],
+    [
+      1,
+      "finisher"
+    ]
+  ]
+}

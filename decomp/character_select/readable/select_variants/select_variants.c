@@ -3,7 +3,7 @@
  *
  * Each select icon is a family; L1/R1 cycle the highlighted family's variants (costumes and
  * game versions) from a data-driven registry (tools/select_variants.json -> registry.c, built by
- * tools/select_variants.py). Shows a two-digit variant number that fades after the last switch,
+ * tools/select_variants.py). Shows a persistent current/total counter below the stats, ALT above them on even variants,
  * a persistent L1/R1 hint while a family with several variants is highlighted, and the shared
  * "1st Groove" label beneath the name of every BAG1 variant and over the stage-select preview of
  * every BAG1 stage. Both players are independent. Whether a label is drawn comes only from origin
@@ -37,19 +37,12 @@
 #include "select_variants.h"
 
 /* ===== Editable controls =============================================== */
-#define VBL_PER_SECOND   60      /* NTSC USA disc: VSync(-1) counts 60 per second */
-#define NUMBER_SHOW      VBL_PER_SECOND             /* visible for one second after the last switch */
-#define NUMBER_FADE      (VBL_PER_SECOND / 4)       /* then fades for a quarter second */
-#define HINT_PALETTE     5       /* Controller Remap row colour (Text(..., 5, 0, 1, ...)) */
-#define NUMBER_SOURCE    7       /* font palette row copied for the number: white fill with a blue
-                                    outline, the stats font's palette 3 (cream fill, orange outline)
-                                    in the complementary hue. Row 4's ramp runs the other way and
-                                    washed out on blue portraits (runtime screenshots 2026-11-01). */
-#define FONT             1       /* the stats font, also the Controller Remap font */
-#define CORNER_X         12      /* hint cluster inset from the outer screen edge (overscan-safe) */
-#define CORNER_Y         16
-#define NUMBER_LEVEL     0x80    /* texture modulation (0x80 = neutral; brighter washed the outline out) */
-#define CLUSTER_GAP      4
+#define HINT_PALETTE     5       /* native blue hint font palette */
+#define FONT             1       /* native stats font */
+#define HINT_Y           219     /* lowered five pixels from214 */
+#define STATS_INSET      8       /* from the card's right edge (4 until 2026-11-05: "slightly to the left") */
+#define COUNTER_GAP      4       /* below the stats frame */
+#define ALT_GAP          12      /* above the stats frame */
 #define LABEL_GAP        1       /* pixels between the name box and the 1st Groove label */
 #define LABEL_RAISE      7       /* ... minus the name box's empty bottom rows: the label sits right
                                     under the lettering (user requests 2026-11-02: "much higher" from
@@ -61,7 +54,11 @@
 #define SFX_POOL_ADD     0x201
 #define SFX_POOL_REMOVE  0x200
 #define POOL_DIM         0x30    /* icon brightness outside the pool (0x80 = normal) */
-#define POOL_PORT_BIT    24      /* select_pool.c POOL_PORT: the 1st Groove variant's pool bit */
+#define POOL_PORT_BIT    24      /* select_pool.c POOL_PORT: the 1st Groove variant of family object k
+                                  * has pool bit 24 + k (Heat 24, Strike 25; 2026-11-02) */
+#define POOL_PORTS       (0xFFu << POOL_PORT_BIT)
+#define SELECT_OBJECTS   ((volatile u8 *)LINKED_SELECT_OBJECTS)
+#define POOL_ENTRIES     ((const u8 *)LINKED_POOL_ENTRIES)     /* {object, route}[8], tools/port_registry.py */
 /* ===== End of editable controls ======================================== */
 
 /* 1st Groove texture (tools/assets/select/first_groove.tim, Lettering Studio First Groove preset):
@@ -73,14 +70,6 @@
 #define LABEL_U          0
 #define LABEL_V          120
 #define LABEL_INK_RIGHT  109     /* first column right of the label's ink (Studio export, 1st Groove) */
-/* The number's palette: NUMBER_SOURCE with the STP bit on every visible entry (the font CLUT has
- * STP only on its last entry, so blend modes would barely touch the glyphs), uploaded to a free
- * CLUT row at (944, 440). Font_DrawText reaches it as palette 16 + 200: palettes >= 16 take the
- * CLUT column of g_FontSheets[1] (944, 240) but keep the glyph page of g_FontSheets[0]. */
-#define NUMBER_CLUT_X    944
-#define NUMBER_CLUT_Y    440
-#define NUMBER_PALETTE   (16 + (NUMBER_CLUT_Y - 240))
-
 #define PAD_L1           0x0004
 #define PAD_R1           0x0008
 #define PAD_POOL_KEEP    (~(0x0040 | 0x0020 | 0x0100 | 0x0800))   /* not Cross, Circle, Select, Start */
@@ -100,7 +89,7 @@
 #define ORDERING_TABLE   RAM(u32 *, LINKED_ORDERING_TABLE)
 #define GAME_TYPE        RAM(s16, LINKED_GAME_TYPE)
 #define CHALLENGER       RAM(u8, LINKED_CHALLENGER)
-#define CE_MARKER        RAM(u8, LINKED_CE_MARKER)   /* 0 select, 2 Debug Stage Select, 4 pool editor */
+#define CE_MARKER        RAM(u8, LINKED_CE_MARKER)   /* 0 select, 1 ending viewer, 2 Debug Stage Select, 4 pool editor */
 #define SIN_TABLE        ((const s16 *)LINKED_SIN_TABLE)
 #define STAGE_PANEL      ((const SelectMotion *)0x80096F74)   /* g_PanelSlot[2] */
 #define STAGE_PREVIEW    ((const TimSprite *)0x800964F0)      /* StagePreviewSprites[0]: the panel's slot */
@@ -119,7 +108,6 @@ int  PolyFT4_DrawRect(u8 r, u8 g, u8 b, s16 x0, s16 y0, s16 x1, s16 y1, u8 u, u8
 extern const SelectFamily variant_families[24];      /* registry.c (generated) */
 extern const SelectVariant variant_table[];
 extern const u8 first_groove_pixels[LABEL_W / 2 * LABEL_H];
-extern const u16 number_source_row[16];
 extern const u8 stage_flags[STAGE_IDS];              /* registry.c: VARIANT_FIRST_GROOVE per stage id */
 extern const unsigned int stage_previews[STAGE_IDS]; /* registry.c: added stages' preview TIM addresses */
 
@@ -132,7 +120,6 @@ typedef struct VariantState {
     u8  shown[2];              /* portrait key believed to be in the side's VRAM slot */
     u8  confirmed[2];          /* the side confirmed this family/variant itself */
     u32 switched[2];           /* VSync(-1) at the last L1/R1 (0: none since the family changed) */
-    u16 number_clut[16];
     u16 portrait_clut[256];    /* VARIANT_SWAP_RB fixture CLUT */
     s8  stage_timer;           /* stage cursor anim_timer seen last frame (stage label shake) */
 } VariantState;
@@ -140,7 +127,6 @@ typedef struct VariantState {
 static VariantState st = { 0xFF, 0, { 0xFF, 0xFF } };
 
 static const s16 label_rect[4] = { 960, 376, LABEL_W / 4, LABEL_H };
-static const s16 number_rect[4] = { NUMBER_CLUT_X, NUMBER_CLUT_Y, 16, 1 };
 
 static const SelectVariant *current(int side, int object)
 {
@@ -149,28 +135,54 @@ static const SelectVariant *current(int side, int object)
     return f->count ? &variant_table[f->first + v] : 0;
 }
 
+/* NEW CE: Gas-O's supplied portrait TIM (152x240 8bpp) in row 212 (tools/select_variants.py GASO_PORTRAIT). 2026-11-03. */
+#define GASO_PORTRAIT          0x800DD000u
+#define GASO_PORTRAIT_RECORD   21
+
 /* Portrait key: record, plus 0x80 for the red/blue fixture CLUT. */
 static int portrait_key(int object, const SelectVariant *v)
 {
     if (!v)
         return object;
-    return (u8)v->portrait | (v->flags & VARIANT_SWAP_RB ? 0x80 : 0);
+    if (v->portrait < 0)
+        return 0x40;                 /* explicit empty portrait, distinct from the 0xFF cache sentinel */
+    /* Bit 0x20: the record's image is replaced by supplied art, so the key must differ from the
+     * [object] key the native cursor move leaves in st.shown, or the native image stays up. */
+    return (v->portrait == 0 || v->portrait == GASO_PORTRAIT_RECORD ? 0x20 | v->portrait : (u8)v->portrait)
+           | (v->flags & VARIANT_SWAP_RB ? 0x80 : 0);
 }
 
 /* Portrait_Upload (80092100) with the variant's image. */
 static void upload_portrait(int side, int key)
 {
-    TimSprite *slot = &PORTRAITS[side], *img = &PORTRAITS[key & 0x7F];
+    TimSprite *slot = &PORTRAITS[side], *img = &PORTRAITS[key & 0x1F];
     const void *clut = img->clut_data;
+    const void *pixels = img->pixel_data;
     int i;
+
+    /* NEW CE asset: both Heat versions share the supplied art. The row is
+     * loaded before the native update; never alter the retail archive or descriptor. */
+    if ((key & 0x1F) == 0) {
+        clut = (const void *)0x800D0014;
+        pixels = (const void *)0x800D0220;
+    }
+    /* NEW CE asset: Gas-O's supplied art replaces his record's inherited image the same way. */
+    if ((key & 0x1F) == GASO_PORTRAIT_RECORD) {
+        clut = (const void *)(GASO_PORTRAIT + 0x14);
+        pixels = (const void *)(GASO_PORTRAIT + 0x220);
+    }
 
     slot->w = 152;
     slot->h = 240;
     slot->pixel_rect[2] = 76;
     slot->pixel_rect[3] = 240;
-    LoadImage(slot->pixel_rect, img->pixel_data);
-    if (key & 0x80) {
-        const u16 *src = img->clut_data;
+    LoadImage(slot->pixel_rect, pixels);
+    if (key & 0x40) {
+        for (i = 0; i < 256; i++)
+            st.portrait_clut[i] = 0;  /* every index transparent, including the prior portrait */
+        clut = st.portrait_clut;
+    } else if (key & 0x80) {
+        const u16 *src = clut;
         for (i = 0; i < 256; i++) {
             u16 c = src[i];
             st.portrait_clut[i] = (c & 0x83E0) | (c >> 10 & 31) | (c & 31) << 10;
@@ -181,67 +193,66 @@ static void upload_portrait(int side, int key)
     st.shown[side] = (u8)key;
 }
 
-/* Uploads that must be in VRAM while the screen runs; repeated on every screen-state change in
- * case another upload reused the rows. The number palette is rebuilt from the live font CLUT. */
+/* Re-upload the 1st Groove label after screen-state changes in case another
+ * upload reused its rows. Stats labels use the native font palette directly. */
 static void upload_assets(void)
 {
-    int i;
-
     LoadImage(label_rect, first_groove_pixels);
-    /* number_source_row: font palette row NUMBER_SOURCE, copied by the generator from the font
-     * TIM's CLUT (BUST2.BIN entry 0 child 0, uploaded to (896,240)); entry 0 stays transparent. */
-    for (i = 0; i < 16; i++)
-        st.number_clut[i] = number_source_row[i] ? (number_source_row[i] | 0x8000) : 0;
-    LoadImage2(number_rect, st.number_clut);
 }
 
-static void format_number(char *out, int n)
+/* NEW CE: stats-font caption with dedicated colon/slash glyphs from
+ * tools/select_caption.py. No global font-table changes or borrowed font0 art.
+ * Drawn at quarters scale (3 = the caption's 3/4, 4 = full stats size) with the
+ * verified native quad helper (80095830). The glyphs sit at sheet (128,160)/
+ * (136,160): the resident font is never reloaded, and gameplay rows 8/246 upload
+ * over its top-left, which erased the first (0,0)/(8,0) placement after any
+ * match. The right UV edge u+8 must stay below 256 (8-bit wrap). */
+typedef struct CaptionGlyph { u8 u,v,width; } CaptionGlyph;
+static const CaptionGlyph caption_punctuation[2]={{128,160,8},{136,160,8}};
+static const CaptionGlyph *caption_glyph(int c,const u8 *table)
 {
-    /* Two digits minimum (01, 02 ...); more digits only for families with 100+ variants. */
-    char tmp[4];
-    int k = 0;
-    do {
-        tmp[k++] = (char)('0' + n % 10);
-        n /= 10;
-    } while (n && k < 3);
-    if (k < 2)
-        tmp[k++] = '0';
-    while (k)
-        *out++ = tmp[--k];
-    *out = 0;
+    if(c==':')return &caption_punctuation[0];
+    if(c=='/')return &caption_punctuation[1];
+    return (const CaptionGlyph *)(table+4+(c-32)*3);
 }
-
-/* L1 [number] R1 at the outer top corner of the side's portrait. */
-static void draw_cluster(int side, u32 now, const SelectVariant *v, int number)
+static void draw_small_text(const char *caption,int right,int y,int palette,int quarters)
 {
-    int wl = Font_TextWidth("L1", FONT), wr = Font_TextWidth("R1", FONT);
-    int slot = Font_TextWidth("00", FONT);
-    int total = wl + CLUSTER_GAP + slot + CLUSTER_GAP + wr;
-    int x = side ? 512 - CORNER_X - total : CORNER_X;
-    u32 elapsed = now - st.switched[side];
-    char text[4];
-
-    Font_DrawText(0x80, 0x80, 0x80, x, CORNER_Y, HINT_PALETTE, 0, FONT, "L1");
-    Font_DrawText(0x80, 0x80, 0x80, x + total - wr, CORNER_Y, HINT_PALETTE, 0, FONT, "R1");
-    if (st.switched[side] && elapsed < NUMBER_SHOW + NUMBER_FADE) {
-        int semi = 0, level = NUMBER_LEVEL, w;
-        if (elapsed >= NUMBER_SHOW) {
-            int k = elapsed - NUMBER_SHOW;                       /* 0 .. NUMBER_FADE-1 */
-            if (k < NUMBER_FADE / 3) {
-                semi = 1;                                        /* 50% blend */
-            } else {
-                semi = 2;                                        /* additive, dimming to nothing */
-                level = (NUMBER_LEVEL >> 1) * (NUMBER_FADE - k) / (NUMBER_FADE - NUMBER_FADE / 3);
-            }
-        }
-        format_number(text, number);
-        w = Font_TextWidth(text, FONT);
-        Font_DrawText(level, level, level, x + wl + CLUSTER_GAP + ((slot - w) >> 1), CORNER_Y,
-                      NUMBER_PALETTE, semi, FONT, text);
+    const char *text;
+    const u8 *table=(*(const u8 * volatile *)(LINKED_FONT_TABLES+FONT*4));
+    const TimSprite *sheet=(const TimSprite *)LINKED_FONT_SHEETS;
+    int width=0,advance=0,left;
+    for(text=caption;*text;text++)
+        width+=*text==' '?9:caption_glyph(*text,table)->width;
+    left=right-width*quarters/4;
+    for(text=caption;*text;text++) {
+        const CaptionGlyph *g;
+        if(*text==' ') {advance+=9;continue;}
+        g=caption_glyph(*text,table);
+        PolyFT4_DrawRect(0x80,0x80,0x80,left+advance*quarters/4,y,
+            left+(advance+g->width)*quarters/4,y+table[2]*quarters/4,
+            sheet->u+g->u,sheet->v+g->v,sheet->clut+palette*0x40,
+            g->width,table[2],sheet->tpage,0,(*(u32 * volatile *)LINKED_FONT_OT_TOP));
+        advance+=g->width;
     }
+}
+static void draw_stats_labels(int side,const SelectVariant *v,int number,int total)
+{
+    const TimSprite *card=(const TimSprite *)0x80096970; /* SelectUiSprites[7] */
+    int right;
+    char text[6];
     if (v && (v->flags & VARIANT_TEMP_PORTRAIT))
         Font_DrawText(0x80, 0x80, 0x80, side ? 512 - 8 - Font_TextWidth("TEMP ART", FONT) : 8, 150,
                       HINT_PALETTE + 1, 0, FONT, "TEMP ART");
+    /* Profile_Draw (80093FB0) draws this card only for the active side,
+     * outside VS, while the other cursor is inactive. Match its real frame
+     * geometry so these labels follow the stats on either side. */
+    if(side!=ACTIVE_SIDE || GAME_TYPE==2 || CURSORS[side^1].state!=CURSOR_INACTIVE)return;
+    right=0xA3+card->w+side*(0xBC-card->w)-STATS_INSET;
+    text[0]='0'+number/10; text[1]='0'+number%10; text[2]='/';
+    text[3]='0'+total/10; text[4]='0'+total%10; text[5]=0;
+    /* Full stats-text size in the CHANGE VARIANT caption's blue (user, 2026-11-05). */
+    draw_small_text(text,right,0x4B+card->h+COUNTER_GAP,HINT_PALETTE,4);
+    if(st.variant[side]&1)draw_small_text("ALT",right,0x4B-ALT_GAP,HINT_PALETTE,4);
 }
 
 /* Explicit identities (separate BAG1 ports): after the native commit chain has stored and fixed
@@ -249,7 +260,10 @@ static void draw_cluster(int side, u32 now, const SelectVariant *v, int number)
  * rule compares select objects, so two variants of one family (BAG2 Heat and BAG1 Heat) would have
  * one costume flipped although they are different characters (2026-11-02): when an identity was
  * applied on either side, both sides of that family get the costume their variant chose, and only
- * two equal final (id, costume) pairs flip the later player's costume, as the native rule does. */
+ * two equal final (id, costume) pairs flip the later player's costume, as the native rule does.
+ * Dance View (game type 4) has no route for added character ids (L1/R1 skip identity variants there):
+ * a family whose shown variant has its own identity commits through the native chain instead
+ * (2026-11-05: Burger Dog's cell, whose variants are all the roster port, stays Hamm there as before). */
 static void apply_identities(void)
 {
     const SelectVariant *v[2];
@@ -260,8 +274,10 @@ static void apply_identities(void)
         v[side] = st.confirmed[side] && (u8)c->index < 24 ? current(side, c->index) : 0;
         if (v[side] && v[side]->identity >= 0)
             own |= 1 << side;
+        if (st.confirmed[side] && (u8)c->index < 24)
+            SELECT_OBJECTS[side] = c->index;   /* where CharacterSelect_LoadUnlocks reopens the cursor */
     }
-    if (!own)
+    if (!own || GAME_TYPE == 4)
         return;
     same = CURSORS[0].index == CURSORS[1].index && v[0] && v[1];
     for (side = 0; side < 2; side++) {
@@ -311,7 +327,7 @@ static void stage_label(void)
                      (u32 *)((u8 *)ORDERING_TABLE + 0x50));
 }
 
-/* The pool editor offers one entry per identity (Heat: his BAG2 self and his 1st Groove self), not
+/* The pool editor offers one entry per identity (Heat, Strike: the BAG2 self and the 1st Groove self), not
  * every costume: a variant counts only if the one before it has another identity. */
 static int pool_entry(const SelectFamily *f, int i)
 {
@@ -326,24 +342,35 @@ static int pool_entries(const SelectFamily *f, int upto)
     return n;
 }
 
+/* The pool entry of an identity (its route value), or -1. */
+static int pool_entry_of(int identity)
+{
+    int k;
+    for (k = 0; k < 8; k++)
+        if (POOL_ENTRIES[k * 2 + 1] == identity)
+            return k;
+    return -1;
+}
+
 /* The pool bit of the entry the side shows. */
 static u32 pool_bit(int side, int object)
 {
     const SelectVariant *v = current(side, object);
-    return 1u << (v && v->identity >= 0 ? POOL_PORT_BIT : object);
+    int k = v && v->identity >= 0 ? pool_entry_of(v->identity) : -1;
+    return 1u << (k >= 0 ? POOL_PORT_BIT + k : object);
 }
 
 /* The pool editor, before the native update (moved here from select_pool.c, 2026-11-02, to share
  * the variant state). X or Circle adds or removes the entry under the cursor; Triangle leaves only
- * while the pool is not empty. An icon is lit while any of its entries is in the pool; the portrait
- * and name dim by the entry shown. */
+ * while the pool is not empty. Unfocused families show whether any entry is enabled;
+ * the focused icon, portrait and name all follow the particular entry shown. */
 static void pool_frame(u32 (*load)(void), void (*store)(u32))
 {
     SelectScreenState *s = &SCREEN;
     int side = ACTIVE_SIDE, object, n;
     SelectCursor *c = &CURSORS[side];
     SelectIcon *icon = ICON_GROUP->icon;
-    u32 pool = load(), bit, allowed = s->unlocked_mask | 1u << POOL_PORT_BIT;
+    u32 pool = load(), bit, allowed = s->unlocked_mask | POOL_PORTS;
     u32 lit;
     u16 pressed;
 
@@ -367,17 +394,21 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
         PAD_PRESSED(side) = pressed;
     }
     pool &= allowed;
+    bit = pool_bit(side, object) & pool;
     lit = pool & s->unlocked_mask;
     for (n = 0; n < 24; n++) {
         const SelectFamily *f = &variant_families[n];
         int i;
         for (i = 0; i < f->count; i++)
-            if (pool_entry(f, i) && variant_table[f->first + i].identity >= 0 && (pool >> POOL_PORT_BIT & 1))
-                lit |= 1u << n;
-        icon[n].shade = lit >> n & 1 ? 0x80 : POOL_DIM;
+            if (pool_entry(f, i) && variant_table[f->first + i].identity >= 0) {
+                int k = pool_entry_of(variant_table[f->first + i].identity);
+                if (k >= 0 && (pool >> (POOL_PORT_BIT + k) & 1))
+                    lit |= 1u << n;
+            }
+        icon[n].shade = (n == object ? bit : lit >> n & 1) ? 0x80 : POOL_DIM;
     }
     /* Portrait and name follow the entry under the cursor. */
-    s->selectable_mask = pool_bit(side, object) & pool ? lit | 1u << object : lit & ~(1u << object);
+    s->selectable_mask = bit ? lit | 1u << object : lit & ~(1u << object);
 }
 
 static void frame(void)
@@ -391,9 +422,15 @@ static void frame(void)
     st.screen_state = (u8)s->state;
     debug = CE_MARKER == 2 || CE_MARKER == 3;        /* Debug Stage Select (3 once it exits) */
     in_pool = CE_MARKER == 4;                        /* the pool editor shares all of this */
-    if (CE_MARKER != 0 && !debug && !in_pool)
+    /* DEBUG > ENDING VIEWER (marker 1) is the ONE PLAYER select (game type 1) without command mode, so
+     * it takes the whole 1P variant layer: L1/R1, the variant's costume, explicit identities at the
+     * exit fade. 2026-11-06 fix: it used to return here, so the viewer committed the native chain's
+     * id with costume 0 (BAG1 Heat -> Heat, Burger Dog -> Hamm, Comet costume 2 -> costume 1). */
+    if (CE_MARKER != 0 && CE_MARKER != 1 && !debug && !in_pool)
         return;
     stage_label();
+    if(s->state==SELECT_STATE_CHOOSING && !s->exiting)
+        draw_small_text("CHANGE VARIANT: L1/R1",480,HINT_Y,HINT_PALETTE,3);
     for (side = 0; side < 2; side++) {
         SelectCursor *c = &CURSORS[side];
         int object = c->index, key;
@@ -430,7 +467,6 @@ static void frame(void)
                 }
                 st.variant[side] = (u8)i;
                 st.switched[side] = now | 1;
-                LoadImage2(number_rect, st.number_clut);
                 Sfx_Play(SFX_SWITCH, -1, -1, -1);
                 /* The same transition as moving to another character: CharacterCursor_Input
                  * restarts the panel animation with the old colour as the cross-fade source
@@ -456,10 +492,11 @@ static void frame(void)
         key = portrait_key(object, v);
         if (key != st.shown[side])
             upload_portrait(side, key);
-        if (s->state == SELECT_STATE_CHOOSING && !s->exiting && c->state == CURSOR_CHOOSING
+        if (s->state == SELECT_STATE_CHOOSING && !s->exiting
                 && (in_pool ? pool_entries(f, f->count - 1) > 1 : f->count > 1)
                 && !(debug && side && CURSORS[0].state != CURSOR_DECIDED))
-            draw_cluster(side, now, v, in_pool ? pool_entries(f, st.variant[side]) : st.variant[side] + 1);
+            draw_stats_labels(side, v, in_pool ? pool_entries(f, st.variant[side]) : st.variant[side] + 1,
+                         in_pool?pool_entries(f,f->count-1):f->count);
     }
     if (s->state == SELECT_STATE_EXIT_FADE && !in_pool) {
         if (!st.applied)

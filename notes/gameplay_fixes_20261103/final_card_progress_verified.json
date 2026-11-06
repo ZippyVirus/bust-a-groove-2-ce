@@ -1,0 +1,7 @@
+{
+  "card_written": false,
+  "current_sha256": "e7afcd28b526334cb4935ca3e98a75a1ad6c66f4276923b58be1b0189137761c",
+  "original_sha256": "49ca0841751c3aff17c57bfd3906d64da8b96f89a63d9d1f287bae3edb30b9c8",
+  "reconstructed_baseline_sha256": "49ca0841751c3aff17c57bfd3906d64da8b96f89a63d9d1f287bae3edb30b9c8",
+  "explanation": "Read-only in-memory reversal of the new +0x42 clear flag and both native XOR checksums exactly reconstructs the pre-campaign card; no other byte changes. The actual card keeps the legitimate new clear flag."
+}

@@ -1,0 +1,53 @@
+{
+  "endpoint": "http://127.0.0.1:8080/",
+  "project": "BAG2CE_Studio",
+  "source_commit": "507a1c51e205d702d6a870708cb6aa3efb955f6b",
+  "live_export_unchanged": true,
+  "studio_sha256": "fe3b7570ed8048c229b2193b74273a2d3614e00abe8ad64a1ef7666e887c9851",
+  "c_inputs": {
+    "decomp/character_select/readable/select_extension/select_extension_tables.c": "d9e4fac1614ed6d669cd0edfb6698056181860f210f47ab7a8362c1d3f4e6ea8",
+    "decomp/character_select/readable/bag2_select_types.h": "cc0c50b2008789c741afc5ae75d5fc60ab9983d714bbf463154d85fc07081de3",
+    "decomp/character_select/c_build/table_reference.json": "41b5af061911e19b641cd728ee630a7a6f7e2fb5d540568cebd95e971583d8a0",
+    "tools/ce_c.py": "0e51046bb07e49d088ceac90d431b2d8f5fc309f9677ee440ff0fd6096903478",
+    "tools/ce_c_functions.py": "b606dd9187b37c578430a14f5a7861232ef830051ba52e64511133922172575d",
+    "decomp/frida_stage/readable/bag1_presentation.h": "69231227bf63009af8a3245667e4ef1921dc9e5c398f842b94b5cdb56eec1f50",
+    "decomp/character_select/c_build/function_prototypes.h": "cf87bb68b814be6b0391f7b5b66c481fbc3228221dbb3727f154b378db3ecae5",
+    "decomp/character_select/readable/bag2_select_externals.h": "25e46172ffcc52d3829eec0d6b8026070e2ddf247625fa71bc15eec001e547de",
+    "decomp/character_select/readable/select_variants/select_variants.h": "8de427c59dc400385eab24cca0be776d9566d18383d1588203bb8530426f48fc",
+    "decomp/character_select/readable/character_select/debug_select.c": "83dffc4748164da6b777b63e66849c2064bee0533b0ac44c20c1923a60dfcdfb",
+    "decomp/character_select/readable/character_select/select_assets.c": "85a31ff9b0dd3f7541d284b40acffeed02aa218d742bdf8156329c6bdf23c29d",
+    "decomp/character_select/readable/character_select/select_cursor.c": "f348631f859e0578496b7567636183e0ebafde60cf29f08f1ee42324aac179b4",
+    "decomp/character_select/readable/character_select/select_draw_helpers.c": "791630f56326145c635f5ca5abcbb97bb73044235e307a87dc39e35fd374a665",
+    "decomp/character_select/readable/character_select/select_flow.c": "08e272c9d64d5a0d722652ccf9e1d8ad01a34d43f0a16bed08fdba049e1b3bc9",
+    "decomp/character_select/readable/character_select/select_grid.c": "495de26edee77f754605e310600eeda1bbeef29f25bdc0e11a00d8c733934fd7",
+    "decomp/character_select/readable/character_select/select_panels.c": "937578d555c8f2084f7448139a5c9d608a2d47f093f6ab73b96fc89d50e3280d",
+    "decomp/character_select/readable/character_select/select_pool.c": "fab23ede25645c686393c4bc32d608beaa784e1c371fa1ecc565ce752e5779d6",
+    "decomp/character_select/readable/character_select/select_stage.c": "da6ee78c3973d04cb2062ab4473de5ab33dd6c430da4ed9e2cbb57ae7c5d6948",
+    "decomp/character_select/readable/character_select/select_unreachable.c": "9c3bc7166059150e45c6b3b661b2f5f8202d7030d9a47d2cae7a1f426c659931",
+    "decomp/character_select/readable/external/ce_external_hooks.c": "c32c6ed9b5727f60d9021a0dae8b17ec67e44c2d7d490fda7741a9cd8709d14c",
+    "decomp/character_select/readable/select_extension/select_extension.c": "0d39ffdce0a1931a536a9020b209b11a90e41d7d1c223ba953faf270dd8c38ea",
+    "decomp/options/readable/ce_pages.c": "92bccbc76664be6979cbbe95e12b52f32a9b9413b7f3e3da837acf0a601963f5",
+    "decomp/options/readable/options_animation.c": "8611587cc60b8f95acc918dedd1782f3cacbd9d21b99c657f7235dc612d16429",
+    "decomp/options/readable/options_draw.c": "ea7190dbbfb1419079ab69196d8cfe9bc8d24d3e3cbd7ab00576d2c939ea678a",
+    "decomp/options/readable/options_input.c": "c0b5385e20a0c1eb59d3ced1331d515dd639f535457d9fc130db26982fd1d873",
+    "decomp/frida_stage/readable/camera.c": "d29c4f0a9a4cc1d8ef2228929387490196def1b8c8ad368c601d30e5e01dc3d8",
+    "decomp/frida_stage/readable/ready_go.c": "e4ca00a2f81ac9dff7dc3f1e1a333f4d0ce3dc73d86fbd3a89dc045f247aeb2b",
+    "decomp/game_flow/c_build/debug_match.c": "c1bbe1e469d3def036f770b422597390b8d0e52a71e669559f2b391651c07ba0",
+    "decomp/game_flow/c_build/xa_volume.c": "a0fac4a7eeec44d2c6a004c37cc6e1d863bccdca650484936eb6c311eada9a91",
+    "decomp/options/readable/options.h": "97cfcad50b14ef2c5dad4d7356fde9d6988de6b48aa1677a3e228fb27638e9f0",
+    "decomp/game_flow/readable/bag2_game_flow_types.h": "80a7bf816d9acbadee4ffa11f0ee3f84d524c2c179c1e99013f7408f7a54b277",
+    "decomp/game_flow/readable/game_flow_globals.h": "29eb77a0bb5327146b0bb7ae52d69ee0d847bbfb760de1e96748187d3df9ddc5",
+    "decomp/game_flow/readable/bag2_game_flow_externals.h": "6554cde17086b074af4c4c8edada6d4be7b85476cc1f932f69c8c8989fbc4091"
+  },
+  "timing": {
+    "inputs": {
+      "decomp/timing_display/timing_display.c": "c7d4ab87f44cd4ef07db927f079198057783d0521a64f6b64aa27255d80150bc",
+      "tools/timing_display.py": "30c14db35eaae0a91e5f81ee20348f5e9c0e887cf1e3812df9bb43af1dceac04",
+      "tools/options_menus/remap_policy.h": "f2cae19d6fcd5a6d5f88e57ae8de20097cec9074e00ed9240d75628476050790",
+      "decomp/game_flow/readable/bag2_game_flow_types.h": "80a7bf816d9acbadee4ffa11f0ee3f84d524c2c179c1e99013f7408f7a54b277",
+      "decomp/game_flow/readable/game_flow_globals.h": "29eb77a0bb5327146b0bb7ae52d69ee0d847bbfb760de1e96748187d3df9ddc5",
+      "decomp/game_flow/readable/bag2_game_flow_externals.h": "6554cde17086b074af4c4c8edada6d4be7b85476cc1f932f69c8c8989fbc4091"
+    },
+    "elf_sha256": "254b4d531128dae03c375ee982ad7978fad49af440324f50f49afb0e9b5d99e3"
+  }
+}

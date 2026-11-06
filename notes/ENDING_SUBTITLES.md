@@ -1,5 +1,9 @@
 # Ending subtitles: how they are drawn, and English options
 
+> 2026-11-05: option 3 (hybrid) is implemented: English script -> CE MS Gothic ending font -> text pages,
+> with re-laid sprite records and a CE bank-load schedule. See `notes/ending_english_20261105/HANDOFF.md`
+> and `decomp/endings/README.md`.
+
 2026-10-16. Research only (no patch). Static analysis plus TIM extraction; one page was
 checked by eye (Heat 314/2).
 

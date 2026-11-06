@@ -83,7 +83,330 @@
           1
         ]
       }
+    },
+    {
+      "name": "Strike (BAG1)",
+      "char_id": 24,
+      "stage_row": 152,
+      "xa_track": 17,
+      "chart_offset": 64,
+      "bag1_id": 1,
+      "attack": {
+        "effect": "two-gun tracer shots with impact sparks, five events per attack (decomp/strike1/overlay/strike1_attack.c)",
+        "bag1_victim": [
+          202,
+          1
+        ],
+        "victim": [
+          202,
+          1
+        ]
+      }
+    },
+    {
+      "name": "Burger Dog",
+      "char_id": 32,
+      "stage_row": 49,
+      "xa_track": 27,
+      "bag1_id": 13,
+      "attack": {
+        "effect": "burger taken out and thrown (BAG1 attack events 1 and 2), the victim flattened (decomp/bdog/overlay/bdog_burger.c)",
+        "bag1_victim": [
+          202,
+          1
+        ],
+        "victim": [
+          202,
+          1
+        ]
+      }
     }
   ],
-  "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports); bag1_victim_clip / victim_clip (optional): the clip BAG1's victim state plays (BAG1 state table 8005589C + state - 100) and the clip slot the BAG2 victim state plays (state table 80052BF8 + state - 100), both for states 100..199, checked in both executables"
+  "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports); bag1_victim_clip / victim_clip (optional): the clip BAG1's victim state plays (BAG1 state table 8005589C + state - 100) and the clip slot the BAG2 victim state plays (state table 80052BF8 + state - 100), both for states 100..199, checked in both executables",
+  "native_ids_policy": "Character ids with their own table rows. One record per character: tools/port_registry.py reads this and native_tables, added_stages, the relink and the tests derive their constants from it. rows: archive rows by role. twins: reused row -> the row with the same retail bytes, whose readers now use the twin (ROW_ALIASES). template: the id whose rows the character inherits. overlay: module whose compile_side() lists the C ranges the relink must leave as built. Pinky predates the gate's ports list and stays out of it; this section is what she shares with the others.",
+  "native_ids": [
+    {
+      "name": "Pinky",
+      "id": 21,
+      "template": 4,
+      "overlay": "pinky_overlay",
+      "rows": {
+        "tex1": 124,
+        "tex2": 126,
+        "model": 128,
+        "alt_tex1": 140,
+        "alt_tex2": 142,
+        "alt_model": 144,
+        "fever": 148,
+        "stage": 150,
+        "preview": 156
+      },
+      "twins": {
+        "124": 123,
+        "126": 125,
+        "128": 127,
+        "140": 139,
+        "142": 141,
+        "144": 143,
+        "148": 147,
+        "150": 149,
+        "156": 155
+      },
+      "winner_voice": 8964,
+      "hit_reaction": {
+        "1": 3
+      },
+      "vs_name": {
+        "address": 2147821556,
+        "text": "PINKY"
+      },
+      "why": "Built on Kelly by user request 2026-10-28. Winner voice is BAG1 0x1604 in her own bank. Victim effect 3 = the green skulls; Kelly's clip byte stays."
+    },
+    {
+      "name": "Gas-O",
+      "id": 22,
+      "template": 9,
+      "overlay": "gaso_overlay",
+      "rows": {
+        "tex1": 196,
+        "tex2": 198,
+        "model": 200,
+        "alt_tex1": 202,
+        "alt_tex2": 204,
+        "alt_model": 206,
+        "fever": 208,
+        "stage": 210,
+        "preview": 212
+      },
+      "twins": {
+        "196": 195,
+        "198": 197,
+        "200": 199,
+        "202": 201,
+        "204": 203,
+        "206": 205,
+        "208": 207,
+        "210": 209,
+        "212": 211
+      },
+      "winner_voice": 9220,
+      "hit_reaction": {
+        "0": 108,
+        "1": 0
+      },
+      "vs_name": {
+        "address": 2147821568,
+        "text": "GAS-O"
+      },
+      "name_label": [
+        0,
+        248,
+        65,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 77,
+      "why": "Built on Bi-O by user request 2026-10-29. State 0x6C plays the slot his overlay lends BAG1's choking pose; effect 0 because he draws his own. BAG1 sizes him 116 against Heat's 128: 85*116/128 = 77."
+    },
+    {
+      "name": "Heat (BAG1)",
+      "id": 23,
+      "template": 0,
+      "overlay": "heat1_overlay",
+      "rows": {
+        "tex1": 214,
+        "tex2": 216,
+        "model": 220,
+        "alt_tex1": 222,
+        "alt_tex2": 224,
+        "alt_model": 226,
+        "fever": 228,
+        "stage": 230
+      },
+      "twins": {
+        "214": 213,
+        "216": 215,
+        "220": 219,
+        "222": 221,
+        "224": 223,
+        "226": 225,
+        "228": 227,
+        "230": 229
+      },
+      "winner_voice": 9476,
+      "name_label": [
+        0,
+        249,
+        62,
+        7,
+        1,
+        0
+      ],
+      "why": "Built on BAG2 Heat by user request 2026-11-02; Heat's variants 03/04. BAG1 winner voice 0x1004."
+    },
+    {
+      "name": "Strike (BAG1)",
+      "id": 24,
+      "template": 1,
+      "overlay": "strike1_overlay",
+      "rows": {
+        "tex1": 161,
+        "tex2": 162,
+        "model": 500,
+        "alt_tex1": 154,
+        "alt_tex2": 158,
+        "alt_model": 410,
+        "fever": 468,
+        "stage": 152
+      },
+      "twins": {
+        "152": 151,
+        "154": 153,
+        "158": 157,
+        "161": 89,
+        "162": 90,
+        "410": 320,
+        "468": 409,
+        "500": 499
+      },
+      "winner_voice": 9735,
+      "name_label": [
+        0,
+        249,
+        80,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 84,
+      "why": "Built on BAG2 Strike 2026-11-02; Strike's variants 03/04. BAG1 sizes him 127 against Heat's 128: 85*127/128 = 84. 410, 468 and 500 are read through unmoved tables, so their twins are also Studio edits (tools/strike1_studio.py)."
+    }
+  ],
+  "added_stages_policy": "The loader's list, in order (tools/added_stages.py, decomp/pinky/stage/added_stages.c). stage: id, marker is 0x80 + stage. identity: packed CPU byte & 0xDF. values: the symbol holding its 14 host values, every stride bytes. call: own = the per-frame jal of its own values; shared = its module's call on another stage's values, every other value checked equal; hamm = the installed Studio slot.",
+  "added_stages": [
+    {
+      "port": "Hamm",
+      "stage": 14,
+      "identity": 128,
+      "row": 49,
+      "track": 27,
+      "values": "HammSlots",
+      "stride": 8,
+      "call": "hamm",
+      "module": "hamm_stage"
+    },
+    {
+      "port": "Pinky",
+      "stage": 15,
+      "identity": 21,
+      "track": 26,
+      "values": "PinkyValues",
+      "stride": 4,
+      "call": "own",
+      "module": "pinky_stage"
+    },
+    {
+      "port": "Gas-O",
+      "stage": 16,
+      "identity": 22,
+      "track": 25,
+      "values": "GasoValues",
+      "stride": 4,
+      "call": "own",
+      "module": "gaso_stage"
+    },
+    {
+      "port": "Heat (BAG1)",
+      "stage": 17,
+      "identity": 23,
+      "track": 24,
+      "values": "GasoValues",
+      "stride": 4,
+      "call": "shared",
+      "module": "heat1_stage"
+    },
+    {
+      "port": "Strike (BAG1)",
+      "stage": 18,
+      "identity": 24,
+      "track": 17,
+      "values": "GasoValues",
+      "stride": 4,
+      "call": "shared",
+      "module": "strike1_stage"
+    }
+  ],
+  "stage_ring": [
+    0,
+    17,
+    2,
+    5,
+    1,
+    18,
+    10,
+    7,
+    3,
+    8,
+    4,
+    9,
+    11,
+    6,
+    13,
+    14,
+    15,
+    16,
+    0
+  ],
+  "pool_entries_policy": "Rival pool entries beyond the select objects: [family object, route value], in pool-bit order (bit 24 + index, at most 8). A BAG1 version of a BAG2 character needs one so it can be a campaign rival without its family's own character being one.",
+  "pool_entries": [
+    [
+      0,
+      23
+    ],
+    [
+      1,
+      24
+    ]
+  ],
+  "roster": [
+    {
+      "name": "Burger Dog",
+      "id": 32,
+      "template": 0,
+      "overlay": "bdog_overlay",
+      "rows": {
+        "tex1": 568,
+        "tex2": 569,
+        "model": 570,
+        "alt_tex1": 571,
+        "alt_tex2": 572,
+        "alt_model": 573,
+        "fever": 574
+      },
+      "winner_voice": 9989,
+      "hit_reaction": {
+        "0": 202,
+        "1": 1
+      },
+      "vs_name": {
+        "text": "B-DOG"
+      },
+      "name_label": [
+        0,
+        249,
+        66,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 58,
+      "map_icon": 19,
+      "prop": 1,
+      "stage": {
+        "shared": "Hamm"
+      },
+      "why": "BAG1 Burger Dog (BAG1 id 13, files P_SHOP*), user request 2026-11-05: the first roster character, on BAG2 Heat (template 0) as Heat (BAG1), with his BAG1 overlay routines in C (tools/bdog_overlay.py). BAG1 sends him to Hamm's stage and song (80032264: stage 13 -> 3), so his record names Hamm's added stage. HUD/VS name B-DOG, BAG1's own in-game string (user choice). BAG1 winner voice 0x1D05 -> 0x2705 (his bank renumbered past Hamm's 0x1Dxx). Victim reaction (202, 1) = BAG1 80054E78[13], as Hamm's. BAG1 sizes him 88 against Heat's 128: 85*88/128 = 58. One prop (the burger, child 2 of his model package). Map icon: Hamm's hamburger record 19."
+    }
+  ]
 }

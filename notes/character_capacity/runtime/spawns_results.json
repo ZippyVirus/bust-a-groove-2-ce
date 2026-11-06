@@ -1,0 +1,40 @@
+{
+ "mode": "spawns",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\capacity_fixture\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2361/mcp",
+ "checks": [
+  {
+   "name": "route 32: reached beat 4",
+   "ok": true,
+   "out": {
+    "0": {
+     "id": 0,
+     "spawn": [
+      -784,
+      0
+     ],
+     "anchor": [
+      -694,
+      319
+     ],
+     "scale": 132
+    },
+    "1": {
+     "id": 26,
+     "spawn": [
+      784,
+      0
+     ],
+     "anchor": [
+      591,
+      305
+     ],
+     "scale": 120
+    }
+   }
+  }
+ ],
+ "shots": [
+  "spawns_spawn_32.png"
+ ]
+}

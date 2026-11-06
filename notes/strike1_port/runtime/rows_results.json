@@ -1,0 +1,85 @@
+{
+ "mode": "rows",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\strike1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2353/mcp",
+ "checks": [
+  {
+   "name": "Capoeira 02 P1 v Sushi Boy P2: loads and dances",
+   "ok": true,
+   "p": [
+    [
+     10,
+     1
+    ],
+    [
+     13,
+     0
+    ]
+   ],
+   "beats": [
+    9,
+    24
+   ]
+  },
+  {
+   "name": "Heat P1 v Capoeira 02 P2: loads and dances",
+   "ok": true,
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     1
+    ]
+   ],
+   "beats": [
+    10,
+    25
+   ]
+  },
+  {
+   "name": "Heat P1 v McLoad P2: loads and dances",
+   "ok": true,
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     16,
+     0
+    ]
+   ],
+   "beats": [
+    9,
+    24
+   ]
+  },
+  {
+   "name": "Heat P1 v Hustle Kong P2: loads and dances",
+   "ok": true,
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     17,
+     0
+    ]
+   ],
+   "beats": [
+    10,
+    25
+   ]
+  }
+ ],
+ "shots": [
+  "rows_rows_Capoeira_02_P1_v_Sushi_Boy_P2.png",
+  "rows_rows_Heat_P1_v_Capoeira_02_P2.png",
+  "rows_rows_Heat_P1_v_McLoad_P2.png",
+  "rows_rows_Heat_P1_v_Hustle_Kong_P2.png"
+ ]
+}

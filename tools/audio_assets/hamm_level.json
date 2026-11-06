@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "character": "Hamm",
+  "source": "extracted/BAG1_JPN/XA/DANCEXA1.XA channel3",
+  "original_payload_sha256": "c957f1bda7390ae2dc0e959c99ec632866a51c0045acd8dd14ebb30c2bb241e4",
+  "authored_payload_sha256": "515c1ffc23dedf7d1fad221dbff969c185ebaba2aef5e1db81be81c86ce9c42c",
+  "source_samples": 4404960,
+  "sectors": 2185,
+  "sample_rate": 37800,
+  "channels": 2,
+  "coding": 1,
+  "authoring": {
+    "gain_db": 8,
+    "peak_threshold": 0.49,
+    "lookahead_ms": 5,
+    "release_ms": 50,
+    "stereo_linked": true,
+    "script": "notes/gameplay_fixes_20261103/audio_levels_variants.py",
+    "encoder": "psxavenc 0.3.1",
+    "encoder_executable_sha256": "81fdfb812032bda7963779c703c5ccc3d18c82834ca24af5bff3176993694af6",
+    "encoder_archive_sha256": "b44a4cf5a8c293a27182cddcca513428b26f0e143189ad53e29e6729b3d9a7a5",
+    "encoder_source": "https://github.com/WonderfulToolchain/psxavenc/tree/v0.3.1",
+    "encoder_arguments": [
+      "-q",
+      "-t",
+      "xa",
+      "-f",
+      "37800",
+      "-c",
+      "2",
+      "-b",
+      "4"
+    ]
+  },
+  "expected_original": {
+    "samples": 4404960,
+    "rms_dbfs": -20.32117021989432,
+    "peak": 0.9447021484375,
+    "postmix_clipped_fraction": 0.0018614243943191311
+  },
+  "expected_authored": {
+    "samples": 4404960,
+    "rms_dbfs": -16.935180674106476,
+    "peak": 0.51971435546875,
+    "postmix_clipped_fraction": 2.1566597653554177e-06
+  }
+}

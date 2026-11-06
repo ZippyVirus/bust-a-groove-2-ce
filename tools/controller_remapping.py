@@ -14,6 +14,7 @@ RESIDENT=0x8004EDCC
 TRANSPORT=0x800A3800
 RECEIPT=ROOT/'decomp/controller_remapping/imported.json'
 SOURCES=('tools/options_menus/remapping.c','tools/options_menus/remap_input.c',
+         'tools/options_menus/remap_policy.h',
          'decomp/controller_remapping/assets/remap_art.c','tools/options_menus/rivals_menu.c')
 
 def record_import():

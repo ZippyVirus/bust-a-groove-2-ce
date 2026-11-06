@@ -1,0 +1,97 @@
+imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 LampMeter=238 MeterLamp=12 RouteBranch=8 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36
+
+kept primary CE_Timing_Hint_save at 800940f0; added CE_ActionHints
+
+kept primary CE_PracticeTimingMode at 80095000; added CE_TimingMode
+
+kept primary score_thresholds at 8009550c; added button_masks
+
+kept primary CE_C_Hud_AddResetDrawMode at 80095efc; added hint_words
+
+kept primary CE_Timing_Hud_sprite at 80093fac; added CE_Timing_Gradient
+
+kept primary CE_Timing_Tick at 80094054; added CE_Timing_Hud_sprite
+
+kept primary CE_TimingNext at 80094104; added CE_C_Hud_AnimateAttackStock
+
+kept primary CE_Timing_Marker at 80094254; added CE_Timing_Action_hints
+
+kept primary score_thresholds at 800946cc; added CE_C_Hud_DrawAttackStockP1
+
+kept primary CE_C_Hud_DrawCommandRow at 800946e0; added CE_Timing_Action_label
+
+kept primary CE_C_Hud_DrawScore at 80094b4c; added CE_C_Hud_DrawCommandRow
+
+kept primary CE_C_Hud_DrawAttackStockP2 at 8009500c; added CE_C_Hud_DrawScore
+
+kept primary CE_TimingRead at 800951f8; added CE_C_Hud_ScoreColorForScore
+
+kept primary CE_C_Hud_DrawScorePanelP1 at 800953cc; added CE_C_Hud_DrawScorePanelP2
+
+kept primary CE_TimingRead at 8009570c; added CE_Timing_Score_panel
+
+kept primary CE_C_Hud_DrawCommandFrame at 800958ec; added CE_C_Hud_DrawScorePanelP1
+
+kept primary CE_Timing_Score_panel at 80095b98; added CE_C_Hud_UpdateScorePanelColors
+
+kept primary CE_Timing_Rect at 80095e30; added CE_Timing_Feedback_enabled
+
+kept primary score_thresholds at 80095f30; added CE_C_Hud_DrawAttackStockP2
+
+kept primary CE_Timing_Tick at 80098618; added CE_Timing_Hud_shake
+
+applied, not yet saved: /CE Workspace/Game Flow
+
+applied, not yet saved: /CE Workspace/Main Executable
+
+done: 102 applied, 0 skipped
+
+
+imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 LampMeter=238 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 MeterLamp=12 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36 RouteBranch=8
+
+applied, not yet saved: /CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1
+
+imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 LampMeter=238 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 MeterLamp=12 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36 RouteBranch=8
+
+applied, not yet saved: /CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P2
+
+imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 LampMeter=238 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 MeterLamp=12 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36 RouteBranch=8
+
+applied, not yet saved: /CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P1
+
+imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 LampMeter=238 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 MeterLamp=12 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36 RouteBranch=8
+
+applied, not yet saved: /CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P2
+
+applied, not yet saved: /CE Workspace/Main Executable
+
+done: 118 applied, 0 skipped
+
+
+imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 LampMeter=238 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 MeterLamp=12 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36 RouteBranch=8
+
+kept primary Current_Game_State at 8005e7b4; added g_GlobalState
+
+applied, not yet saved: /CE Workspace/Main Executable
+
+kept existing name CE_DebugScene_LoadStep (annotation CE_DebugPractice_Finish)
+
+applied, not yet saved: /CE Workspace/Main Executable
+
+done: 217 applied, 0 skipped
+
+
+imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 LampMeter=238 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 MeterLamp=12 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36 RouteBranch=8
+
+applied, not yet saved: /CE Workspace/CE Additions/Frida/Frida - Stage
+
+imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 LampMeter=238 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 MeterLamp=12 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36 RouteBranch=8
+
+applied, not yet saved: /CE Workspace/CE Additions/Hamm/Hamm - Stage
+
+WARNING: had unsaved changes before this script; applied, not yet saved: /CE Workspace/Main Executable
+
+done: 55 applied, 0 skipped
+
+
+Exported changes in 23 components to patches/ghidra/edits.json.

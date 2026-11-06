@@ -38,6 +38,7 @@ MASK=sum(1<<i for i in range(23))     # every select object but reserved 23 (21 
 HIDDEN=1<<6|1<<11                      # Pander, Robo-Z: never pool members (user request 2026-10-29)
 POOLABLE=MASK&~HIDDEN
 PORT=1<<24                             # the 1st Groove entry (Heat (BAG1), route value 23)
+STRIKE=1<<25                           # the 1st Groove entry of object 1 (Strike (BAG1), route value 24)
 PATHS=[[n for n in range(17) if p>>n&1] for p in (0x000FF,0x01C1F,0x01F07,0x1E307)]
 class Pool(unittest.TestCase):
  def setUp(self):
@@ -45,6 +46,9 @@ class Pool(unittest.TestCase):
   for name in ('Main Executable','Character Select','Select Extension','CE Select Assets and Hooks'):
    a,data=P.data[name];self.write(a,bytes(data))
   self.write(SAVE,bytes(148))
+  # the link writes this table into the freed RAM; C reads it at its Studio address (tools/roster.py)
+  import port_registry
+  self.write(0x8005E9A8,(bytes(v for e in port_registry.POOL_ENTRIES for v in e)+bytes([255]*16))[:16])
  def write(self,a,data):self.u.mem_write(a&0x1fffffff,data)
  def read(self,a,n):return bytes(self.u.mem_read(a&0x1fffffff,n))
  def call(self,name,*args):
@@ -84,7 +88,13 @@ class Pool(unittest.TestCase):
    after=self.read(SAVE,148)
    self.assertEqual(after[0x47]&63,63)
    for i in range(148):
-    if i not in (0x45,0x46,0x47,0x91):self.assertEqual(after[i],before[i],hex(i))
+    if i not in (0x3A,0x45,0x46,0x47,0x91):self.assertEqual(after[i],before[i],hex(i))   # +3A: cleared[27], pool entries 2..7
+ def test_entries_above_the_first_two_are_saved(self):
+  for k in range(8):
+   self.write(SAVE,bytes(148));self.write(SAVE+0x91,bytes([3]));self.store(0x7bf|1<<(24+k))
+   self.assertEqual(self.call('pool_load')>>24,1<<k,k)
+   if k>=2:self.assertEqual(self.read(SAVE+0x3A,1)[0],1<<(k-2),k)
+  self.write(SAVE,bytes(148));self.assertEqual(self.call('pool_load')>>24,0,'an old card has no entry in the pool')
  def test_legacy_shared_remaps_migrate_without_losing_p2(self):
   self.write(SAVE+0x3f,b'\x54\x98');self.write(SAVE+0x91,b'\x01\x00\x00')
   self.store(MASK);self.assertEqual(self.read(SAVE+0x92,2),b'\x54\x98')
@@ -138,6 +148,26 @@ class Pool(unittest.TestCase):
   self.assertLessEqual({0,23},picks,'Repeat Rivals on: both may appear')
  def test_first_groove_entry_alone_routes_to_his_id(self):
   self.assertEqual(set(self.route(PORT,0)),{23})
+ # Strike (BAG1) (2026-11-02): pool bit 25 beside BAG2 Strike (object 1), route value 24, the same rules.
+ def test_second_first_groove_entry_is_independent_and_saved(self):
+  for pool in (2,STRIKE,2|STRIKE,PORT|STRIKE,MASK&~HIDDEN|PORT|STRIKE,MASK&~HIDDEN&~2|STRIKE):
+   self.store(pool)
+   self.assertEqual(self.call('pool_load'),pool)
+ def test_second_first_groove_is_bound_by_repeat_rivals(self):
+  row=0x801ef000
+  for previous,excluded in ((1,STRIKE),(24,2)):
+   self.write(row,bytes([previous])+bytes(16))
+   self.write(SAVE+0x47,b'')
+   self.assertEqual(self.call('pool_without_clones',1|STRIKE|2,row,1),(1|STRIKE|2)&~excluded)
+   self.write(SAVE+0x47,b'0')
+   self.assertEqual(self.call('pool_without_clones',1|STRIKE|2,row,1),1|STRIKE|2)
+ def test_second_first_groove_never_shares_a_path_with_its_bag2_self(self):
+  for row in self.route_rows(2|STRIKE,0):
+   for nodes in PATHS:
+    picks={row[n] for n in nodes if n not in (7,12,15,16)}
+    self.assertFalse(1 in picks and 24 in picks,row.hex())
+ def test_second_first_groove_entry_alone_routes_to_his_id(self):
+  self.assertEqual(set(self.route(STRIKE,0)),{24})
  def route_rows(self,pool,repeat):
   return self.lcg_routes(pool,repeat,60)
  def test_hidden_bosses_never_load_from_a_saved_pool(self):

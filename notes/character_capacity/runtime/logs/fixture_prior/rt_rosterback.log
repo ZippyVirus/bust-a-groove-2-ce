@@ -1,0 +1,18 @@
+PASS first match: slot 25 {'p': [(25, 0), (0, 0)]}
+state 19 0
+state 33 74
+state 16 76
+state 13 77
+PASS VS returns to select {'states': [19, 33, 16, 13], 'cursors': [25, 0], 'p': [(25, 0), (0, 0)]}
+FAIL select cursors are real cells {'cursors': [25, 0]}
+Traceback (most recent call last):
+  File "C:\Bust A Groove 2 CE\notes\character_capacity\runtime\rt.py", line 665, in <module>
+    globals()[MODE]()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Bust A Groove 2 CE\notes\character_capacity\runtime\rt.py", line 651, in rosterback
+    choose(4, side=0); choose(0, side=1)
+    ~~~~~~^^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\notes\gaso_port\runtime\drv.py", line 154, in choose
+    r, c = pos[v]
+           ~~~^^^
+KeyError: 25

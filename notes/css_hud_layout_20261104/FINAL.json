@@ -1,0 +1,37 @@
+{
+  "status": "complete",
+  "build_source_commit": "7cd10bb07b2ae307ed5419006fc7a6515298d704",
+  "candidate": "C:/Bust a Groove 2 CE/BAG2_build/candidate/BAG2CE_USA.cue",
+  "disc_sha256": "99ed162832e87b749a5d2e06c90e7bc5c12405ed093bd93367e54e5b73805a9f",
+  "studio_sha256": "66f846b525a15b12deb853c4eb017324183d1f66f134e75f6d5e3db6d6392dfc",
+  "tests": {
+    "hud_mips": 49,
+    "editor_build": 2,
+    "port": 326,
+    "widescreen": 12,
+    "options": 3
+  },
+  "runtime": {
+    "css_caption_visually_checked": true,
+    "ordinary_campaign_gameplay": true,
+    "vs_real_p2_r1_attack": true,
+    "parry_on_response_beats": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "screenshots": [
+      "attack_2.png",
+      "attack_3.png",
+      "attack_4.png",
+      "attack_5.png"
+    ],
+    "persistent_card_unchanged": true,
+    "left_on_candidate_css": true
+  },
+  "endpoint": "http://127.0.0.1:2346/mcp",
+  "emulator_pid": 7476,
+  "publication": false,
+  "push": false
+}

@@ -58,4 +58,16 @@ typedef struct VariantPackage {
 
 #define VARIANT_PACKAGE ((const VariantPackage *)VARIANT_PACKAGE_ADDR)
 
+/* NEW CE (2026-11-05): the character id a select object's first variant stores after the commit, or -1
+ * for the family's native commit chain (also when no package is loaded). Burger Dog's cell 22 carries
+ * his roster id once his port is registered (tools/select_variants.json); without it the cell is the
+ * older Hamm alias, which the pool and the mirror rule still treat as Hamm. */
+static inline int Variant_ObjectIdentity(int object)
+{
+    const VariantPackage *p = VARIANT_PACKAGE;
+    if (p->magic != VARIANT_MAGIC || !p->families[object].count)
+        return -1;
+    return p->variants[p->families[object].first].identity;
+}
+
 #endif

@@ -2,7 +2,6 @@
  * Both visual cursor sides retain their identity; only pad samples are routed.
  * Native VS layout, portraits, stage picker and cancellation animations run. */
 #include "../bag2_select_externals.h"
-void Native_CharacterSelect_Update(void);
 void CE_DebugSelect_Update(void)
 {
     SelectScreenState *s=&g_SelectScreen;
@@ -29,7 +28,7 @@ void CE_DebugSelect_Update(void)
     PAD_HELD(0)=second?0:held; PAD_PRESSED(0)=second?0:pressed;
     PAD_HELD(1)=second?held:0; PAD_PRESSED(1)=second?pressed:0;
     if (s->state==SELECT_STATE_STAGE_SELECT) g_SelectCursor[2].side=0;
-    Native_CharacterSelect_Update();
+    CharacterSelect_Update();
     if (s->exiting && s->exit_state==6) s->exit_state=20;
     /* Discard the routed samples. The next frame's pad poll supplies new ones. */
     PAD_HELD(0)=held;PAD_PRESSED(0)=pressed;

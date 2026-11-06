@@ -1,0 +1,49 @@
+{
+  "disc_sha256": "99ed162832e87b749a5d2e06c90e7bc5c12405ed093bd93367e54e5b73805a9f",
+  "endpoint": "http://127.0.0.1:2346/mcp",
+  "candidate": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+  "checks": {
+    "css_state": true,
+    "campaign_loaded": true,
+    "persistent_card_unchanged": true
+  },
+  "attack": [
+    {
+      "beat": 4,
+      "state": 1,
+      "power": 1,
+      "hints": []
+    },
+    {
+      "beat": 5,
+      "state": 1,
+      "power": 1,
+      "hints": []
+    },
+    {
+      "beat": 6,
+      "state": 1,
+      "power": 1,
+      "hints": []
+    },
+    {
+      "beat": 7,
+      "state": 1,
+      "power": 1,
+      "hints": []
+    },
+    {
+      "beat": 8,
+      "state": 1,
+      "power": 1,
+      "hints": []
+    },
+    {
+      "beat": 8,
+      "state": 0,
+      "power": 0,
+      "hints": []
+    }
+  ],
+  "campaign": []
+}

@@ -41,7 +41,14 @@ PACKAGE_ADDR = 0x800CB200          # select_variants.h VARIANT_PACKAGE_ADDR
 ROW_BASE = 0x800C7800              # row 212 load address (gaso_select.c PREVIEW)
 ROW_LIMIT = 0x800F8CF8             # end of the row's load budget (decompressed entry 13)
 PACKAGE_OFFSET = PACKAGE_ADDR - ROW_BASE
+HEAT_PORTRAIT = 0x800D0000        # supplied 152x227 art in the fixed 152x240 TIM slot
 HEAT1_PREVIEW = 0x800CD000         # select_variants.h: Heat (BAG1) stage preview TIM after the package
+STRIKE1_PREVIEW = 0x800DA000       # Strike (BAG1) stage preview TIM after the Heat portrait (2026-11-02)
+GASO_PORTRAIT = 0x800DD000         # supplied Gas-O art, top-aligned in the fixed 152x240 TIM slot (2026-11-03)
+GASO_CROP_LEFT, GASO_CROP_BOTTOM = 66, 540   # source pixels: the portrait window ends at the upper leg
+# Named stage previews stored in this row: registry name -> (address, registered port, builder module)
+NAMED_PREVIEWS = {'HEAT1_PREVIEW': (HEAT1_PREVIEW, 'Heat (BAG1)', 'build_heat1'),
+                  'STRIKE1_PREVIEW': (STRIKE1_PREVIEW, 'Strike (BAG1)', 'build_strike1')}
 MAGIC = 0x53560000
 OBJECTS = 24
 STAGE_IDS = 32                     # select_variants.c STAGE_IDS (stage_flags entries)
@@ -56,10 +63,12 @@ ROUTINES = dict(LoadImage=0x80048234, LoadImage2=0x8004A6A4, Font_DrawText=0x800
                 PolyFT4_DrawRect=0x80095830)
 # Studio addresses of Main Executable globals; the package uses their relinked addresses.
 GLOBALS = dict(LINKED_PAD=0x8005FD60, LINKED_PLAYER_CHARACTER=0x8005FB90,
+               LINKED_FONT_TABLES=0x8005F7A8, LINKED_FONT_SHEETS=0x80052048,
+               LINKED_FONT_OT_TOP=0x8006EE74,
                LINKED_PLAYER_COSTUME=0x8005FB58, LINKED_ORDERING_TABLE=0x8006EE88,
                LINKED_GAME_TYPE=0x8005E6A4, LINKED_CHALLENGER=0x8005FB71, LINKED_CE_MARKER=0x8002ED48,
                LINKED_ACTIVE_SIDE=0x8005FBB8,
-               LINKED_SIN_TABLE=0x8004F800)
+               LINKED_SIN_TABLE=0x8004F800, LINKED_POOL_ENTRIES=0x8005E9A8, LINKED_SELECT_OBJECTS=0x8005EEC0)
 
 
 def registry_path():
@@ -179,7 +188,8 @@ def resolve_stages(doc, facts):
                 raise ValueError(f'stage {sid}: bad counterpart')
             flags[sid] = FLAG_FIRST_GROOVE
         if 'preview' in entry:
-            previews[sid] = HEAT1_PREVIEW if entry['preview'] == 'HEAT1_PREVIEW' else int(entry['preview'], 16)
+            name = entry['preview']
+            previews[sid] = NAMED_PREVIEWS[name][0] if name in NAMED_PREVIEWS else int(name, 16)
     return (flags, previews), dropped
 
 
@@ -307,21 +317,72 @@ def attach(row):
     print(f"select variants: {report['registry']} ({'FIXTURE' if report['fixture'] else 'release'}), "
           f"{len(blob)} bytes at 0x{PACKAGE_ADDR:08X}; dropped {len(report['dropped'])} unavailable variants")
     row = row + bytes(PACKAGE_OFFSET - len(row)) + blob
-    heat1 = heat1_preview()
-    if heat1:
-        row += bytes(HEAT1_PREVIEW - ROW_BASE - len(row)) + heat1
+    parts = [(address, named_preview(name)) for name, (address, _, _) in NAMED_PREVIEWS.items()]
+    parts.append((HEAT_PORTRAIT, heat_portrait()))
+    parts.append((GASO_PORTRAIT, gaso_portrait()))
+    for address, data in sorted(parts):
+        if not data:
+            continue
+        if ROW_BASE + len(row) > address:
+            raise ValueError(f'row 212 parts overlap before {address:08X}')
+        row += bytes(address - ROW_BASE - len(row)) + data
     if ROW_BASE + len(row) > ROW_LIMIT:
         raise ValueError('the select extras row exceeds its load budget')
     return row
 
 
+def heat_portrait():
+    """Keep the supplied texels at their authored size, bottom-aligned in the retail slot."""
+    from PIL import Image
+    from hamm_assets import rgba_tim
+    source = Image.open(ROOT / 'tools/assets/heat/select_art.png').convert('RGBA')
+    if source.size != (152, 227):
+        raise ValueError('Expected the supplied 152x227 Heat image')
+    canvas = Image.new('RGBA', (152, 240))
+    canvas.paste(source, (0, 240 - source.height))
+    tim = rgba_tim(canvas, 1, (512, 0), (512, 240))
+    assert len(tim) == 0x90A0
+    return tim
+
+
+def gaso_portrait_image():
+    """The supplied square-pixel art at select-screen proportions: top-aligned, cropped at the upper leg, mirrored.
+
+    The select screen is 512x240 at 4:3, so a texel is 5/8 as wide as tall (frida_assets.select_art).
+    Source rows 0-539 fill the slot height (user request 2026-11-03), which leaves room for only 213.75 source
+    columns: the window keeps the whole gas mask, so the backpack's far side and the outer glove run off the slot."""
+    from PIL import Image
+    source = Image.open(ROOT / 'tools/assets/gaso/select_art.png').convert('RGBA')
+    if source.size != (324, 835):
+        raise ValueError('Expected the supplied 324x835 Gas-O image')
+    width = 152 * (GASO_CROP_BOTTOM / 240) * 5 / 8
+    box = (GASO_CROP_LEFT, 0, GASO_CROP_LEFT + width, GASO_CROP_BOTTOM)
+    # Premultiplied so transparent pixels do not bleed into the ink lines.
+    scaled = source.convert('RGBa').resize((152, 240), Image.LANCZOS, box=box).convert('RGBA')
+    # Mirrored by user request (2026-11-03): the asset faces right, the portrait faces left.
+    return scaled.transpose(Image.FLIP_LEFT_RIGHT)
+
+
+def gaso_portrait():
+    from hamm_assets import rgba_tim
+    tim = rgba_tim(gaso_portrait_image(), 1, (512, 0), (512, 240))
+    assert len(tim) == 0x90A0
+    return tim
+
+
+def named_preview(name):
+    """A port's stage preview TIM for NAMED_PREVIEWS[name], when the port is registered (else b'')."""
+    _, port, module = NAMED_PREVIEWS[name]
+    ports = json.loads((ROOT / 'tools/bag1_ports.json').read_text())['ports']
+    if not any(p['name'] == port for p in ports):
+        return b''
+    import importlib
+    return importlib.import_module(module).preview_tim()
+
+
 def heat1_preview():
     """Heat (BAG1)'s stage preview TIM for HEAT1_PREVIEW, when his port is registered (else b'')."""
-    ports = json.loads((ROOT / 'tools/bag1_ports.json').read_text())['ports']
-    if not any(p['name'] == 'Heat (BAG1)' for p in ports):
-        return b''
-    import build_heat1
-    return build_heat1.preview_tim()
+    return named_preview('HEAT1_PREVIEW')
 
 
 def main():
