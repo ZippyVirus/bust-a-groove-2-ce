@@ -336,6 +336,12 @@ void Continue_DrawGameOver(void)
 }
 
 /* ------------------------------------------------------------------------ */
+/* CE 2026-11-05: the five Result_Draw* constructors below are the retail     */
+/* logic. In CE builds their ranges hold the packet-identical table version  */
+/* in decomp/timing_display/timing_display.c (banner(), banners[]); each     */
+/* native entry is `j banner; li a0,first|count<<4`. Verified against these   */
+/* retail bytes by test_result_banners_match_retail_packets.                 */
+/* ------------------------------------------------------------------------ */
 /* 80092FB8  Result_DrawLose1P                          Likely              */
 /* Checked: raw/linked 80092FB8; instructions 80092FB8-800931DC.            */
 void Result_DrawLose1P(void)
