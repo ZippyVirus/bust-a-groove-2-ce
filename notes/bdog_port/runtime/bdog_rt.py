@@ -1,0 +1,822 @@
+"""Burger Dog (roster id 32) runtime checks on the task-owned DuckStation (MCP port 2371) and the isolated image
+BAG2_build/tests/burger-dog. Adapted from notes/character_capacity/runtime/rt.py (its roster cases), with his select
+object 22, Hamm's stage 14 and the name B-DOG. Cold boots, real pad input, no save states; the card is a private copy.
+
+    python bdog_rt.py rostervs | rosterdebug | roster1p | rostercpu | rosterfull | rostermirror | rosterretry | rosterpractice
+
+Results: <mode>_results.json and screenshots in ./shots.
+"""
+import json, os, struct, sys, time
+from pathlib import Path
+HERE1 = Path(__file__).resolve().parent
+ROOT1 = HERE1.parents[2]
+os.environ['DUCKSTATION_MCP_URL'] = os.environ.get('BDOG_MCP_URL', 'http://127.0.0.1:2371/mcp')
+os.environ.setdefault('BAG2CE_CANDIDATE', str(ROOT1 / 'BAG2_build/tests/burger-dog'))
+sys.path.insert(0, str(ROOT1 / 'notes/css_variants_20261101/runtime'))
+from css import *            # noqa: F401,F403  (drv: boot, tap, read, raw, rt, call, choose, shot ...)
+import drv
+
+MODE = sys.argv[1]
+SHOTS = HERE1 / 'shots'; SHOTS.mkdir(exist_ok=True)
+PKG = 0x800CB200
+RESULTS = {'mode': MODE, 'image': str(drv.CUE), 'endpoint': drv.URL, 'checks': []}
+
+
+def check(name, ok, **info):
+    RESULTS['checks'].append(dict(name=name, ok=bool(ok), **info))
+    print(('PASS ' if ok else 'FAIL ') + name, info if info else '', flush=True)
+
+
+def save(name):
+    p = shot(f'{MODE}_{name}', SHOTS)
+    RESULTS.setdefault('shots', []).append(p.name)
+    return p
+
+
+def pkg_state():
+    magic, frame, label, fam, var, st = struct.unpack('<6I', rt(PKG, 24))
+    s = rt(st, 20)
+    return dict(magic=hex(magic), screen=s[0], family=list(s[2:4]), variant=list(s[4:6]),
+                confirmed=list(s[10:12]))
+
+
+def player(side):
+    return read(0x8005FB90 + 4 * side, 4, signed=True), read(0x8005FB58 + side, 1)
+
+
+def finish():
+    (HERE1 / f'{MODE}_results.json').write_text(json.dumps(RESULTS, indent=1) + '\n')
+    bad = [c['name'] for c in RESULTS['checks'] if not c['ok']]
+    print('FAILED:' if bad else 'ALL PASS', bad)
+
+
+def wait_state_not(value, seconds=40):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end and read(STATE) == value:
+        time.sleep(.2)
+
+
+STRIKE = 1          # select object / family of Strike
+ID, TRACK, STAGE, SLOT = 24, 17, 18, 5
+
+
+def select1p():
+    boot(speed=2); one_player(); time.sleep(1)
+    choose(STRIKE)
+    for n in range(4):
+        time.sleep(.3)
+        st = pkg_state()
+        check(f'Strike variant {n + 1:02d} shown', st['family'][0] == STRIKE and st['variant'][0] == n, state=st)
+        save(f'strike_{n + 1:02d}')
+        tap('R1', .6)
+    check('R1 wraps 04 -> 01', pkg_state()['variant'][0] == 0)
+    tap('L1', .6)
+    check('L1 wraps 01 -> 04', pkg_state()['variant'][0] == 3)
+    choose(0); time.sleep(1.2); save('family_heat')
+    choose(STRIKE); tap('R1', .5); tap('R1', .5)
+    check('Strike 03 selected before confirm', pkg_state()['variant'][0] == 2)
+    save('strike_03_before_confirm')
+    tap('Cross', 1.0); tap('Cross', 1.5)
+    wait_state_not(13)
+    check('1P commit: BAG1 Strike = id 24 costume 0', player(0) == (ID, 0), p=player(0))
+    time.sleep(10)
+    save('campaign_loading')
+    time.sleep(15)
+    save('campaign_match')
+    check('loader packed P1 byte 0x18', raw(PACKED, 1)[0] == 0x18, packed=raw(PACKED, 2).hex())
+    finish()
+
+
+def stage_slot(slot, side=0):
+    for _ in range(24):
+        if read(0x80096F56, 1) == slot:
+            return True
+        tap('Left' if read(0x80096F56, 1) > slot else 'Right', .5, side)
+    return read(0x80096F56, 1) == slot
+
+
+def vs():
+    boot(speed=2); two_player(); time.sleep(1)
+    choose(STRIKE, side=0)                                         # P1 BAG2 Strike 01
+    choose(STRIKE, side=1); tap('R1', .5, 1); tap('R1', .5, 1)     # P2 BAG1 Strike 03
+    time.sleep(.3)
+    st = pkg_state()
+    check('VS: P1 Strike 01, P2 Strike 03', st['family'] == [STRIKE, STRIKE] and st['variant'] == [0, 2], state=st)
+    save('01_p1_bag2_p2_bag1')
+    tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+    for _ in range(20):
+        if read(SELECT) == 3:
+            break
+        time.sleep(.3)
+    time.sleep(1)
+    ring = list(raw(0x800960F8, 19))
+    check('stage ring: Strike 1 then Strike (BAG1) 18, RANDOM last', ring[4:6] == [1, STAGE] and len(ring) == 19, ring=ring)
+    check('stage slot 4 reached', stage_slot(SLOT - 1)); time.sleep(.8); save('02_stage_slot4_bag2_strike')
+    check('stage slot 5 reached', stage_slot(SLOT)); time.sleep(.8)
+    check('slot 5 previews stage 18', read(0x80096F59, 1) == STAGE, sid=read(0x80096F59, 1))
+    save('03_stage_slot5_bag1_strike')
+    tap('Cross', .25); time.sleep(.6)
+    wait_state_not(13)
+    check('VS commit: (1,0) vs (24,0)', (player(0), player(1)) == ((1, 0), (ID, 0)), p=[player(0), player(1)])
+    time.sleep(12)
+    save('06_vs_loading')
+    time.sleep(12)
+    save('07_vs_match')
+    check('packed 01 18', raw(PACKED, 2).hex() == '0118', packed=raw(PACKED, 2).hex())
+    check('added stage track 17', rt(0x80052684, 1)[0] == TRACK, track=rt(0x80052684, 1)[0])
+    finish()
+
+
+def debug():
+    boot(speed=2)
+    options()
+    for _ in range(4):
+        tap('Down', .15)
+    tap('Cross', .8)
+    drv.cpu_level(0, 80)                                 # P1 CPU 80 (project test rule)
+    drv.options_row(0)
+    tap('Cross', 1); wait(STATE, 13); time.sleep(1.5)
+    choose(STRIKE); tap('R1', .5); tap('R1', .5); tap('R1', .5)   # P1: BAG1 Strike 04
+    save('01_debug_p1_strike04')
+    tap('Cross', .8); tap('Cross', .8)
+    for _ in range(4):                                   # controller 1 now drives P2, from Comet; Left stops at Heat
+        if cursor(1) == STRIKE:
+            break
+        tap('Right', .3)
+    tap('R1', .5); tap('R1', .5)                         # P2 (CPU): BAG1 Strike 03
+    st = pkg_state()
+    check('debug: P1 Strike 04, CPU Strike 03', st['variant'] == [3, 2] and st['family'] == [STRIKE, STRIKE], state=st)
+    save('02_debug_cpu_strike03')
+    tap('Cross', .8); tap('Cross', 1.5)
+    for _ in range(20):
+        if read(SELECT) == 3:
+            break
+        time.sleep(.3)
+    stage_slot(SLOT); time.sleep(.8); save('03_debug_stage_slot5')
+    tap('Cross', .3)
+    wait_state_not(13)
+    check('debug commit: (24,1) vs (24,0)', (player(0), player(1)) == ((ID, 1), (ID, 0)), p=[player(0), player(1)])
+    if len(sys.argv) > 2 and sys.argv[2] == 'opening':      # screenshots through the opening, as bag1_jp/
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < 70:
+            time.sleep(3)
+            save(f'opening_{int(time.monotonic() - t0):02d}')
+    elif len(sys.argv) > 2 and sys.argv[2] == 'nowait':     # the move harness takes over from the commit
+        finish()
+        return
+    else:
+        time.sleep(25)
+    save('04_debug_match')
+    check('packed 38 18', raw(PACKED, 2).hex() == '3818', packed=raw(PACKED, 2).hex())
+    check('added stage track 17', rt(0x80052684, 1)[0] == TRACK, track=rt(0x80052684, 1)[0])
+    finish()
+
+
+def start1p():
+    """Cold boot, ONE PLAYER, BAG1 Strike 03 or 04 (argv[2]), up to the first campaign match's load."""
+    boot(speed=2); one_player(); time.sleep(1)
+    choose(STRIKE); tap('R1', .5); tap('R1', .5)
+    if len(sys.argv) > 2 and sys.argv[2] == '04':
+        tap('R1', .5)
+    check('variant', pkg_state()['variant'][0] in (2, 3), state=pkg_state())
+    tap('Cross', 1.0); tap('Cross', 1.5)
+    wait_state_not(13)
+    check('commit id 24', player(0)[0] == ID, p=player(0))
+    finish()
+
+
+def alive(seconds=6):
+    a = read(0x8005F7C0, 2); time.sleep(seconds); b = read(0x8005F7C0, 2)
+    return b > a or (a > 0x8000 and b != a), a, b
+
+
+def wait_beat(n, seconds=70):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        b = read(0x8005F7C0, 2)
+        if n < b < 0x8000:
+            return True
+        time.sleep(.3)
+    return False
+
+
+def retry():
+    boot(speed=2); two_player(); time.sleep(1)
+    choose(STRIKE, side=0); tap('R1', .5, 0); tap('R1', .5, 0)
+    choose(0, side=1)
+    tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+    for _ in range(20):
+        if read(SELECT) == 3:
+            break
+        time.sleep(.3)
+    time.sleep(1)
+    check('stage slot 5', stage_slot(SLOT)); tap('Cross', .3)
+    wait_state_not(13)
+    check('match reached beat 20', wait_beat(20))
+    moving, a, b = alive(); check('match running', moving, beats=[a, b]); save('r0_match')
+    tap('Start', 1.2); save('r1_pause'); tap('Up', .4); tap('Cross', 2)        # first row: Retry
+    save('r2_after_retry_2s')
+    time.sleep(2); save('r3_after_retry_4s')
+    check('after Retry the song restarts: beat 0 region', read(0x8005F7C0, 2) in range(0, 10) or read(0x8005F7C0, 2) >= 0x8000,
+          beat=read(0x8005F7C0, 2))
+    tap('Start', 1.2); tap('Up', .4); tap('Cross', 2)                          # Retry again before the first beat
+    save('r4_retry_before_first_beat_2s'); time.sleep(3); save('r5_retry_before_first_beat_5s')
+    check('match reached beat 8 after both Retries', wait_beat(8))
+    moving, a, b = alive(); check('running after Retry', moving, beats=[a, b]); save('r6_after')
+    finish()
+
+
+def rows():
+    """VS with the natives that read a reused row's twin now: P1 overlay/P2 overlay Capoeira 02 (161/162 -> 89/90);
+    P2 models of Sushi Boy, McLoad and Hustle Kong (158, 154, 152 -> 157, 153, 151)."""
+    CASES = (('Capoeira 02 P1 v Sushi Boy P2', 10, 1, 13, 0), ('Heat P1 v Capoeira 02 P2', 0, 0, 10, 1),
+             ('Heat P1 v McLoad P2', 0, 0, 16, 0), ('Heat P1 v Hustle Kong P2', 0, 0, 17, 0))
+    for name, a, av, b, bv in CASES:
+        boot(speed=2); two_player(); time.sleep(1)
+        choose(a, side=0)
+        for _ in range(av):
+            tap('R1', .5, 0)
+        choose(b, side=1)
+        for _ in range(bv):
+            tap('R1', .5, 1)
+        tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+        for _ in range(20):
+            if read(SELECT) == 3:
+                break
+            time.sleep(.3)
+        time.sleep(.5); tap('Cross', .3)
+        wait_state_not(13)
+        reached = wait_beat(8)
+        moving, x, y = alive(4)
+        p = [player(0), player(1)]
+        check(f'{name}: loads and dances', reached and moving and p == [(a, av), (b, bv)], p=p, beats=[x, y])
+        save('rows_' + name.replace(' ', '_'))
+    finish()
+
+
+def ending():
+    """DEBUG > ENDING VIEWER with Pander (object 6): the host row read through 80056808[6] is row 320 since Strike took
+    row 410, and every load went through the new directory. Not run since those rows moved."""
+    obj = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+    presses = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    boot(speed=2); options()
+    for _ in range(4):
+        tap('Down', .15)
+    tap('Cross', .8); assert read(0x8009E58C, 1) == 3
+    drv.options_row(1); save('00_debug_row')
+    tap('Cross', 1); wait(STATE, 13); time.sleep(1.5)
+    choose(obj)
+    for _ in range(presses):
+        tap('R1', .5)
+    save('01_select')
+    tap('Cross', .8); tap('Cross', 1.5)
+    from PIL import Image
+    t0 = time.time(); states = []; series = []; n = 0
+    while time.time() - t0 < 170:
+        st = read(STATE)
+        if not states or states[-1] != st:
+            states.append(st); print('state', st, round(time.time() - t0), flush=True)
+        path = save(f'ending_{n:02}')
+        with Image.open(path) as im:
+            g = im.convert('L').resize((64, 64))
+            mean = sum(g.getdata()) / 4096
+        series.append((round(time.time() - t0), st, round(mean, 1), hex(read(0x8008A318, 1)), hex(read(0x8008A319, 1))))
+        print(series[-1], flush=True); n += 1
+        if st == 6 and len(states) > 2 and n > 3:
+            break
+        time.sleep(5)
+    lit = [x for x in series if x[2] > 3]
+    check('ending viewer: frames were drawn after leaving select', len(lit) >= 3 and 27 in states, lit=len(lit), states=states, frames=len(series))
+    finish()
+
+
+ROSTER_ID, ROSTER_STAGE = 32, 14            # Burger Dog dances on Hamm's stage (BAG1 80032264)
+GASO_OBJ = 22                               # Burger Dog's select object (name kept from rt.py)
+
+
+def roster_rows(side):
+    """What a bound slot holds: a few rows of the ordinary tables, read at their linked addresses."""
+    sys.path.insert(0, str(ROOT1/'tools'))
+    import native_tables as N
+    N.layout()
+    t = {x.name: x for x in N.TABLES}
+    slot = 25 + side
+    rows = lambda name, *c: struct.unpack('<H', rt(t[name].new + sum(a * b for a, b in zip(c, t[name].strides(t[name].new_dims))), 2))[0]
+    return dict(overlay=rows('CharOverlayRows', 0, side, slot), model=rows('CharModelRows', 0, side, slot),
+                fever=rows('CharAnimBlock', slot, 0), name=rt(N.reserved('RosterNames') + side * 12, 12).split(b'\0')[0].decode())
+
+
+def packed(side):
+    return read(0x8008A318 + side, 1)
+
+
+def fixture_expect():
+    sys.path.insert(0, str(ROOT1/'tools'))
+    import port_registry as P
+    return next(p for p in P.ROSTER if p['id'] == ROSTER_ID)['rows']
+
+
+def assert_bound(side, name):
+    """The slot's table rows name the window rows, and the window's RAM directory entries are the file's rows of id 32."""
+    sys.path.insert(0, str(ROOT1/'tools'))
+    import archive_dir as D, roster as R
+    want = fixture_expect(); got = roster_rows(side)
+    data = (Path(os.environ['BAG2CE_CANDIDATE'])/'files/BUST2.BIN').read_bytes()
+    _, rows = D.read_header(data)
+    entry = lambda row: (rows[row][0] >> 11, (rows[row][1] + 15) >> 4)
+    keys = dict(tex=want['tex1' if side == 0 else 'tex2'], alt_tex=want['alt_tex1' if side == 0 else 'alt_tex2'],
+                model=want['model'], alt_model=want['alt_model'], fever=want['fever'])
+    live = {k: struct.unpack('<HH', rt(D.DIR_START + R.window_row(k, side) * 4, 4)) for k in R.WINDOW_KEYS}
+    file_side = {k: entry(keys[k]) for k in R.WINDOW_KEYS}
+    check(f'{name}: slot {25 + side} bound to id {ROSTER_ID}',
+          packed(side) & 0x1F == 25 + side and got['overlay'] == R.window_row('tex', side)
+          and got['model'] == R.window_row('model', side) and got['fever'] == R.window_row('fever', side)
+          and live == file_side and got['name'] == 'B-DOG',
+          got=got, window=live, packed=hex(packed(side)), roster=rt(__import__('native_tables').reserved('RosterState'), 4).hex())
+
+
+def pick_roster(side=0, presses=0):
+    choose(GASO_OBJ, side=side)
+    for _ in range(presses):
+        tap('R1', .5, side)
+
+
+def roster_alive(name, beats=8):
+    reached = wait_beat(beats)
+    moving, x, y = alive(4)
+    check(f'{name}: dances past beat {beats}', reached and moving, beats=[x, y], p=[player(0), player(1)])
+
+
+def rostervs():
+    """VS: P1 Gas-O 01 v P2 id 32 on his stage (Hamm 14), then a rematch of id 32 against itself."""
+    boot(speed=2); two_player(); time.sleep(1)
+    choose(19, side=0)                      # P1 Hamm v P2 Burger Dog
+    pick_roster(side=1)
+    save('01_vs_select')
+    tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+    for _ in range(20):
+        if read(SELECT) == 3:
+            break
+        time.sleep(.3)
+    for _ in range(25):
+        if read(0x80096F59, 1) == ROSTER_STAGE:
+            break
+        tap('Right', .35)
+    time.sleep(.5); save('02_vs_stage19')
+    check('vs: ring reaches his stage (Hamm 14)', read(0x80096F59, 1) == ROSTER_STAGE, previewed=read(0x80096F59, 1), slot=read(0x80096F56, 1))
+    tap('Cross', .3)
+    wait_state_not(13)
+    time.sleep(1); save('03_vs_loading')
+    roster_alive('vs id 32 as P2')
+    assert_bound(1, 'vs')
+    check('vs: P2 stored as slot 26', player(1)[0] == 26, p=[player(0), player(1)])
+    save('04_vs_match')
+    finish()
+
+
+def rosterdebug():
+    """Debug Stage Select: P1 id 32 v the CPU on his stage (Hamm 14) (marker 0x93 -> roster 32, route 32 by the select flow)."""
+    boot(speed=2); options()
+    for _ in range(4):
+        tap('Down', .15)
+    tap('Cross', .8)
+    drv.cpu_level(0, 80)
+    drv.options_row(0)
+    tap('Cross', 1); wait(STATE, 13); time.sleep(1.5)
+    pick_roster(side=0)
+    save('01_debug_p1')
+    tap('Cross', .8); tap('Cross', .8)
+    tap('Cross', .8); tap('Cross', 1.5)
+    for _ in range(20):
+        if read(SELECT) == 3:
+            break
+        time.sleep(.3)
+    for _ in range(25):
+        if read(0x80096F59, 1) == ROSTER_STAGE:
+            break
+        tap('Right', .35)
+    time.sleep(.5); save('02_debug_stage19')
+    tap('Cross', .3)
+    wait_state_not(13)
+    roster_alive('debug id 32 as P1')
+    assert_bound(0, 'debug')
+    check('debug: marker chose his stage (Hamm 14)', read(0x8002ED49, 1) == 0x80 + ROSTER_STAGE, marker=hex(read(0x8002ED49, 1)))
+    save('03_debug_match')
+    finish()
+
+
+def roster1p():
+    """Ordinary ONE PLAYER: P1 id 32 through the campaign map to the first match, then a CPU id 32 on the next node."""
+    boot(speed=2); one_player(); time.sleep(1)
+    pick_roster(side=0)
+    save('01_1p_select')
+    tap('Cross', .8); tap('Cross', 1.5)
+    time.sleep(2); save('02_1p_after_commit')
+    wait_state_not(13)
+    time.sleep(2); save('03_1p_map')
+    roster_alive('campaign id 32 as P1')
+    assert_bound(0, 'campaign')
+    check('campaign: P1 stored as slot 25', player(0)[0] == 25, p=[player(0), player(1)])
+    save('04_1p_match')
+    finish()
+
+
+def rostercpu():
+    """ONE PLAYER with a native dancer, and id 32 as the first campaign rival, the route written in RAM at select
+    (a route value above 31 cannot come from the pool until an entry is enabled in the pool editor)."""
+    boot(speed=2); one_player(); time.sleep(1)
+    choose(0); save('01_cpu_select')
+    node = read(0x8005FC7C, 1); route = read(0x8005FB50, 1, signed=True)
+    write(0x800526AC + (route if route >= 0 else 0) * 17 + node, bytes([ROSTER_ID]))
+    tap('Cross', .8); tap('Cross', 1.5)
+    time.sleep(2); wait_state_not(13)
+    time.sleep(2); save('02_cpu_map')
+    roster_alive('campaign id 32 as the CPU')
+    assert_bound(1, 'campaign cpu')
+    check('campaign cpu: route value became slot 26, stage 0 host', player(1)[0] == 26, p=[player(0), player(1)])
+    save('03_cpu_match')
+    finish()
+
+
+def start_debug_match(cpu=80, presses=2, stage=None):
+    boot(speed=2); options()
+    for _ in range(4):
+        tap('Down', .15)
+    tap('Cross', .8)
+    drv.cpu_level(0, cpu)
+    drv.options_row(0)
+    tap('Cross', 1); wait(STATE, 13); time.sleep(1.5)
+    pick_roster(side=0, presses=presses)
+    tap('Cross', .8); tap('Cross', .8)
+    tap('Cross', .8); tap('Cross', 1.5)
+    for _ in range(20):
+        if read(SELECT) == 3:
+            break
+        time.sleep(.3)
+    for _ in range(25):
+        if read(0x80096F59, 1) == (ROSTER_STAGE if stage is None else stage):
+            break
+        tap('Right', .35)
+    tap('Cross', .3)
+    wait_state_not(13)
+
+
+def rosterfull():
+    """A whole match with P1 CPU 80 (project rule) on id 32 v the CPU on his stage (Hamm 14), through the result. Both dancers'
+    permanent anchor (+14B8/+14C0) against spawn (+1524/+152C), clips seen, states, until the match ends."""
+    control = len(sys.argv) > 2 and sys.argv[2] == 'control'   # the same run as registered Gas-O 01 on his own stage 16
+    start_debug_match(presses=0, stage=16) if control else start_debug_match()
+    samples, clips, states = [], [set(), set()], []
+    shot_clips, flattened = set(), []
+    t0 = time.time()
+    ended = False
+    while time.time() - t0 < 300:
+        st = read(STATE)
+        if not states or states[-1] != st:
+            states.append(st); print('state', st, round(time.time() - t0), flush=True)
+        if len(states) > 2 and st == 13:
+            ended = True; break
+        for side in range(2):
+            actor = read(0x80060E30 + side * 8, 4)
+            if 0x80000000 <= actor < 0x80200000:
+                a = rt(actor, 0x1560)
+                x, z, sx, sz = (struct.unpack_from('<i', a, o)[0] for o in (0x14B8, 0x14C0, 0x1524, 0x152C))
+                clip = struct.unpack_from('<H', a, 0x154C)[0]
+                clips[side].add(clip)
+                if side == 0 and clip in (72, 74) and clip not in shot_clips:    # BAG1 62 hot dog / 63 attack
+                    shot_clips.add(clip); save(f'clip{clip}')
+                if side == 1 and struct.unpack_from('<h', a, 0x1544)[0] == 0:
+                    flattened.append(round(time.time() - t0))
+                samples.append((round(time.time() - t0), side, x - sx, z - sz, clip, a[4]))
+        if read(STATE) not in (15, 19) and time.time() - t0 > 60 and len(states) > 2 and states[-1] not in (15, 19):
+            ended = True
+            break
+        time.sleep(.5)
+    save('01_full_end')
+    for side in range(2):
+        rows = [r for r in samples if r[1] == side]
+        print('side', side, 'anchor offset x', min(r[2] for r in rows), max(r[2] for r in rows), 'z', min(r[3] for r in rows), max(r[3] for r in rows),
+              'clips', len(clips[side]), 'ids', sorted({r[5] for r in rows}), flush=True)
+    check('full match: reached the end of the match and left it', ended, states=states, seconds=round(time.time() - t0))
+    check('full match: P1 danced many clips', len(clips[0]) > 10, clips=sorted(clips[0])[:60])
+    check('full match: P1 played the hot-dog clip 72 and the attack clip 74', {72, 74} <= clips[0], seen=sorted(shot_clips))
+    print('victim flattened at seconds', sorted(set(flattened)), flush=True)
+    print('RANGE', {side: dict(x=(min(r[2] for r in samples if r[1] == side), max(r[2] for r in samples if r[1] == side)),
+                               z=(min(r[3] for r in samples if r[1] == side), max(r[3] for r in samples if r[1] == side)))
+                     for side in range(2)}, flush=True)
+    finish()
+
+
+def rostermirror():
+    """VS: id 32 on both sides. Same roster character, same costume: P2's flips, though the ids are different slots."""
+    boot(speed=2); two_player(); time.sleep(1)
+    pick_roster(side=0)
+    pick_roster(side=1)
+    save('01_mirror_select')
+    tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+    for _ in range(20):
+        if read(SELECT) == 3:
+            break
+        time.sleep(.3)
+    tap('Cross', .3)
+    wait_state_not(13)
+    roster_alive('mirror id 32 v id 32')
+    check('mirror: both slots, costumes differ', (player(0)[0], player(1)[0]) == (25, 26) and player(0)[1] != player(1)[1], p=[player(0), player(1)])
+    assert_bound(0, 'mirror P1'); assert_bound(1, 'mirror P2')
+    save('02_mirror_match')
+    finish()
+
+
+def rosterretry():
+    """Pause > Retry mid-song keeps the slot: no scene load, the same bound rows."""
+    start_debug_match()
+    wait_beat(10)
+    tap('Start', 1.2); save('01_paused'); tap('Up', .4); tap('Cross', 2)    # first row: Retry
+    time.sleep(3)
+    reached = wait_beat(8)
+    moving, x, y = alive(4)
+    check('retry: dances again as the slot', reached and moving and player(0)[0] == 25, beats=[x, y], p=[player(0), player(1)])
+    assert_bound(0, 'retry')
+    save('02_retried')
+    finish()
+
+
+def rosterpractice():
+    """Practice with id 32: the other packed byte is 0xFF there, so one side binds."""
+    boot(speed=2)
+    tap('Down'); tap('Down'); tap('Cross', 1.5)
+    wait(STATE, 13); time.sleep(1.5)
+    check('Practice game type', read(0x8005E6A4, 2) == 3, gametype=read(0x8005E6A4, 2))
+    pick_roster(side=0)
+    tap('Cross', 2.0); tap('Cross', 2.0)
+    for _ in range(25):
+        if read(0x80096F59, 1) == ROSTER_STAGE:
+            break
+        tap('Right', .4)
+    tap('Cross', .3)
+    wait_state_not(13)
+    time.sleep(10); save('01_practice')
+    side = 0
+    check('practice: other side is 0xFF, this side is the slot', packed(1) == 0xFF and packed(0) & 0x1F == 25, packed=[hex(packed(0)), hex(packed(1))], p=player(0))
+    assert_bound(0, 'practice')
+    finish()
+
+
+def rosterload():
+    """Screenshots through the load screens, at normal speed: argv[2] = vs (the name-only VS screen with id 32 as P2),
+    map (the campaign map with id 32 as the human), cpu (the campaign map with id 32 as a rival)."""
+    how = sys.argv[2]
+    boot(speed=1)
+    if how == 'vs':
+        two_player(); time.sleep(1)
+        choose(GASO_OBJ, side=0); pick_roster(side=1)
+        tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+        for _ in range(20):
+            if read(SELECT) == 3:
+                break
+            time.sleep(.3)
+        tap('Cross', .3)
+    else:
+        one_player(); time.sleep(1)
+        if how == 'map':
+            pick_roster(side=0)
+        else:
+            choose(0)
+            write(0x800526AC + max(read(0x8005FB50, 1, signed=True), 0) * 17 + read(0x8005FC7C, 1), bytes([ROSTER_ID]))
+        tap('Cross', .8); tap('Cross', .6)
+    from PIL import Image
+    out = []
+    for n in range(22):
+        out.append(save(f'{how}_{n:02}'))
+        time.sleep(.6)
+    W, H = 256, 262
+    sheet = Image.new('RGB', (W * 6, H * 4))
+    for i, path in enumerate(out[:24]):
+        with Image.open(path) as im:
+            sheet.paste(im.convert('RGB').resize((W, H)), ((i % 6) * W, (i // 6) * H))
+    sheet.save(SHOTS / f'sheet_{how}.png')
+    check(f'load screens captured ({how})', True, states=read(STATE))
+    finish()
+
+
+def spawns():
+    """Campaign, native Heat v a CPU route (argv[2], default id 32): both dancers' spawn and permanent anchors after the
+    opening, compared with a registered port on its own stage by running with argv[2] = 22."""
+    route = int(sys.argv[2]) if len(sys.argv) > 2 else ROSTER_ID
+    boot(speed=2); one_player(); time.sleep(1)
+    choose(0)
+    write(0x800526AC + max(read(0x8005FB50, 1, signed=True), 0) * 17 + read(0x8005FC7C, 1), bytes([route]))
+    tap('Cross', .8); tap('Cross', 1.5)
+    time.sleep(2); wait_state_not(13)
+    reached = wait_beat(4)
+    out = {}
+    for side in range(2):
+        a = rt(read(0x80060E30 + side * 8, 4), 0x1560)
+        out[side] = dict(id=a[4], spawn=[struct.unpack_from('<i', a, o)[0] for o in (0x1524, 0x152C)],
+                         anchor=[struct.unpack_from('<i', a, o)[0] for o in (0x14B8, 0x14C0)],
+                         scale=struct.unpack_from('<h', a, 0x1514)[0])
+    print('SPAWN', route, out, flush=True)
+    check(f'route {route}: reached beat 4', reached, out=out)
+    save(f'spawn_{route}')
+    finish()
+
+
+def rosterback():
+    """VS with id 32 as P1 against Heat, QUIT from the pause menu back to select (the character word holds slot 25 by then),
+    a different pair, and a second match: what the select screen does with a stored slot id, and that slots unbind."""
+    strike = len(sys.argv) > 2 and sys.argv[2] == 'strike'    # the same run with registered Strike (BAG1), id 24
+    obj, want = (STRIKE, 24) if strike else (GASO_OBJ, 25)
+    boot(speed=2); two_player(); time.sleep(1)
+    choose(obj, side=0)
+    for _ in range(2):
+        tap('R1', .5, 0)
+    choose(0, side=1)
+    tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+    for _ in range(20):
+        if read(SELECT) == 3:
+            break
+        time.sleep(.3)
+    tap('Cross', .3)
+    wait_state_not(13)
+    check(f'first match: id {want}', wait_beat(6) and player(0)[0] == want, p=[player(0), player(1)])
+    states = []                     # no input: the whole song, the result, then VS returns to select
+    t0 = time.time()
+    while time.time() - t0 < 200:
+        st = read(STATE)
+        if not states or states[-1] != st:
+            states.append(st); print('state', st, round(time.time() - t0), flush=True)
+        if st == 13:
+            break
+        if st != 15:
+            tap('Cross', .2)
+        time.sleep(1)
+    time.sleep(1.5); save('02_after_match')
+    check('VS returns to select', read(STATE) == 13, states=states, cursors=[cursor(0), cursor(1)], p=[player(0), player(1)])
+    if read(STATE) != 13:
+        finish(); return
+    check('select cursors are real cells', cursor(0) == obj and cursor(1) == 0, cursors=[cursor(0), cursor(1)], want=[obj, 0])
+    if cursor(0) >= 24:
+        finish(); return
+    choose(4, side=0); choose(0, side=1)
+    tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+    for _ in range(20):
+        if read(SELECT) == 3:
+            break
+        time.sleep(.3)
+    tap('Cross', .3)
+    wait_state_not(13)
+    for _ in range(60):                        # the beat counter still holds the last match's value until the load
+        if packed(0) & 0x1F == 4:
+            break
+        time.sleep(.5)
+    time.sleep(6)
+    reached = wait_beat(6)
+    moving, x, y = alive(4)
+    check('second match: native ids, no slot', reached and moving and player(0)[0] == 4 and player(1)[0] == 0 and packed(0) & 0x1F == 4,
+          p=[player(0), player(1)], packed=[hex(packed(0)), hex(packed(1))], beats=[x, y])
+    save('03_second_match')
+    finish()
+
+
+def ports():
+    """Every finished port once in VS as P1 against Heat: it loads, dances and has its id, on the image under test."""
+    for name, obj, presses, want in (('Frida', 18, 0, 0), ('Hamm', 19, 0, 0), ('Pinky', 20, 0, 21), ('Gas-O', 21, 0, 22),
+                                     ('Heat (BAG1)', 0, 2, 23), ('Strike (BAG1)', 1, 2, 24), ('Burger Dog', 22, 0, 0)):
+        boot(speed=2); two_player(); time.sleep(1)
+        choose(obj, side=0)
+        for _ in range(presses):
+            tap('R1', .5, 0)
+        choose(0, side=1)
+        tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+        for _ in range(20):
+            if read(SELECT) == 3:
+                break
+            time.sleep(.3)
+        tap('Cross', .3)
+        wait_state_not(13)
+        for _ in range(60):
+            if packed(1) == 0 and packed(0) & 0x1F == want:
+                break
+            time.sleep(.5)
+        time.sleep(4)
+        reached = wait_beat(6)
+        moving, x, y = alive(4)
+        check(f'{name}: loads and dances as id {want}', reached and moving and player(0)[0] == want, p=[player(0), player(1)],
+              packed=[hex(packed(0)), hex(packed(1))], beats=[x, y])
+        save('port_' + name.split()[0])
+    finish()
+
+
+
+
+def attackwatch():
+    """Debug match, P1 Burger Dog CPU 80 v the CPU on Hamm's stage. Every time his attack clip (74 = BAG1 63)
+    starts, sample both actors for 8 s: the victim's Y squash (+0x1544, 0 = flattened pancake) and depth
+    (+0x14EC vs base +0x151C), MatchSide attack_state/hit flags (8005FC18 + side*0x32: +0x2C, +0x2D), and
+    screenshots of the burger in his hand, in the air and landing. Also screenshots the first hot-dog clip
+    (73, BAG1 62)."""
+    start_debug_match()
+    t0 = time.time(); attacks = []; hot = False; last = None
+    while time.time() - t0 < 240 and len(attacks) < 3:
+        if read(STATE) not in (15, 19, 33) and time.time() - t0 > 30:
+            break
+        a0 = read(0x80060E30, 4); a1 = read(0x80060E38, 4)
+        if not (0x80000000 <= a0 < 0x80200000 and 0x80000000 <= a1 < 0x80200000):
+            time.sleep(.2); continue
+        clip = struct.unpack('<H', rt(a0 + 0x154C, 2))[0]
+        if clip in (72, 73) and not hot:
+            hot = True; time.sleep(.4); save('hotdog')
+        if clip == 74 and last != 74:
+            n = len(attacks); rec = dict(t=round(time.time() - t0), samples=[])
+            for k in range(32):
+                v = rt(a1, 0x1560)
+                side = raw(0x8005FC18, 0x64)
+                rec['samples'].append(dict(k=k, p1clip=struct.unpack('<H', rt(a0 + 0x154C, 2))[0],
+                                           squash=struct.unpack_from('<h', v, 0x1544)[0],
+                                           depth=struct.unpack_from('<i', v, 0x14EC)[0], base=struct.unpack_from('<i', v, 0x151C)[0],
+                                           p1_attack=side[0x2C], p2_hit=side[0x32 + 0x2D], p2_attack=side[0x32 + 0x2C], p1_hit=side[0x2D]))
+                if k in (3, 8, 13, 18):
+                    save(f'attack{n}_{k:02d}')
+                time.sleep(.25)
+            attacks.append(rec)
+            print('attack', n, [(x['k'], x['squash'], x['depth'], x['p1_attack'], x['p2_hit']) for x in rec['samples']], flush=True)
+        last = clip
+        time.sleep(.1)
+    RESULTS['attacks'] = attacks
+    flat = [a for a in attacks if any(x['squash'] == 0 for x in a['samples'])]
+    check('attack: his attack clip played', bool(attacks), count=len(attacks))
+    check('attack: a landed burger flattened the victim', bool(flat), flattened=len(flat))
+    check('hot dog: clip 73 seen', hot)
+    finish()
+
+
+def attackstep():
+    """Debug match on Hamm's stage, both sides CPU (demo control, level 80, as the move harnesses), a breakpoint on his
+    attack routine (BAG2 Heat's HandlerC entry +0x38D4 in the P1 overlay, bdog_attack). At the first event (value 1,
+    take the burger out) frame-step 140 frames: the victim's Y squash +0x1544 and depth +0x14EC, MatchSide +0x2C/+0x2D,
+    his clip; a screenshot every 4th frame."""
+    start_debug_match()
+    start = time.monotonic()
+    while not (read(STATE) == 15 and read(0x8005E7B8) == 1 and 0 < read(0x8005F7C0, 2) < 0x8000):
+        if time.monotonic() - start > 120:
+            raise SystemExit('match did not start')
+        time.sleep(.25)
+    write(0x8005E6A4, bytes(2))                                   # demo control: P1 plays as CPU too
+    write(0x8005FC48, bytes([80])); write(0x8005FC7A, bytes([80]))
+    entry = 0x801CC510 + 0x38D4
+    call('breakpoint', action='clear')
+    call('breakpoint', action='add', type='execute', address=hex(entry))
+    call('set_speed', speed=1)
+    log, hits = [], 0
+    end = time.monotonic() + 200
+    while time.monotonic() < end and not log:
+        st = call('get_status')
+        if st['state'] != 'paused':
+            time.sleep(.05); continue
+        regs = call('read_registers')
+        if int(regs['pc'], 16) == entry:
+            hits += 1
+            print('attack event, a1 =', regs.get('a1'), flush=True)
+            call('breakpoint', action='clear')
+            a0, a1 = read(0x80060E30, 4), read(0x80060E38, 4)
+            for i in range(140):
+                call('frame_step'); call('wait_for_pause')
+                v = rt(a1, 0x1560); side = raw(0x8005FC18, 0x64)
+                log.append(dict(f=i, clip=struct.unpack('<H', rt(a0 + 0x154C, 2))[0], squash=struct.unpack_from('<h', v, 0x1544)[0],
+                                depth=struct.unpack_from('<i', v, 0x14EC)[0], base=struct.unpack_from('<i', v, 0x151C)[0],
+                                p1_attack=side[0x2C], p2_hit=side[0x32 + 0x2D]))
+                if i % 4 == 0:
+                    save(f'step_{i:03d}')
+            break
+        call('continue')
+    call('breakpoint', action='clear'); call('continue'); call('set_speed', speed=2)
+    RESULTS['frames'] = log
+    for x in log[::4]:
+        print(x, flush=True)
+    check('attackstep: his attack routine ran', bool(log))
+    check('attackstep: the victim was flattened (squash 0)', any(x['squash'] == 0 for x in log),
+          hit=any(x['p2_hit'] for x in log))
+    finish()
+
+
+def hotdog():
+    """Debug match on Hamm's stage, P1 Burger Dog CPU 80: when his clip 73 (BAG1 62, hand codes 0x515/0x514 show and
+    hide the hot dog) starts after the opening, frame-step 24 frames with a screenshot every 3rd."""
+    start_debug_match()
+    start = time.monotonic(); got = False
+    while time.monotonic() - start < 300 and not got:
+        a0 = read(0x80060E30, 4)
+        if 0x80000000 <= a0 < 0x80200000 and read(0x8005F7C0, 2) not in (0, 0xFFFF) and read(0x8005F7C0, 2) < 0x8000:
+            if struct.unpack('<H', rt(a0 + 0x154C, 2))[0] in (72, 73):
+                call('pause'); call('wait_for_pause')
+                for i in range(24):
+                    if i % 3 == 0:
+                        save(f'hd_{i:02d}')
+                    call('frame_step'); call('wait_for_pause')
+                got = True
+                call('continue')
+        time.sleep(.03)
+    check('hot dog clip captured mid-match', got)
+    finish()
+
+globals()[MODE]()

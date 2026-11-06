@@ -34,7 +34,7 @@ EXPERIMENTS = {
                'tools/build_frida_model.py', 'tools/build_frida_cpu.py',
                'tools/build_frida_stage.py', 'tools/build_frida_xa.py', 'tools/build_hamm.py',
                'tools/build_pinky.py', 'tools/build_gaso.py', 'tools/build_heat1.py',
-               'tools/build_strike1.py'],
+               'tools/build_strike1.py', 'tools/build_bdog.py'],
               ['patches/experimental/frida', 'patches/experimental/frida_select', 'patches/experimental/frida_cpu',
                'patches/experimental/frida_stage'],
               [('BUST2.BIN', 'BAG2_build/generated/frida_model/BUST2.BIN'),

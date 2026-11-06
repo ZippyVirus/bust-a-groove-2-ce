@@ -1045,6 +1045,20 @@
    "name": "Actor_GetWorldCenter",
    "confidence": "Confirmed",
    "evidence": "Studio bytes80013FC4..80014064: ordinary actor XYZ from+810; ids10/14 average with companion from80060E34+side*8."
+  },
+  {
+   "address": "80030A4C",
+   "component": "Main Executable",
+   "name": "Actor_LoadModelPackage",
+   "confidence": "Likely",
+   "evidence": "Studio/retail bytes 80030A4C..800313E8: reads the model package children (Archive_GetChild 8001F8CC x2), builds the clip tables +0x824/+0x828/+0x82C, loads nodes (Model_LoadNode), calls CharOverlay_Init/Setup [side][id] (80054964/800549FC), then the prop-object count 800310E0..80031174 (decomp/main_executable/readable/model_prop_class.c) for child 2 into 80060E20/28."
+  },
+  {
+   "address": "800240AC",
+   "component": "Main Executable",
+   "name": "CE_PropClassHook",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE code, not original: entered by j at 80031104; maps the actor to the id whose prop class it takes (Hamm id 0 costume 4/5 -> 4; ids 22..26 through PropClass ^ id, tools/roster.py prop_hook, link time 2026-11-05)."
   }
  ],
  "globals": [

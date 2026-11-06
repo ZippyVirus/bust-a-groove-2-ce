@@ -66,8 +66,9 @@ def code_rows():
     for p in characters():
         r, n = p['rows'], p['name']
         out += [(f'{n} - P1', P1_BASE, r['tex1'], 1), (f'{n} - P2', P2_BASE, r['tex2'], 0),
-                (f'{n} - Alt - P1', P1_BASE, r['alt_tex1'], 1), (f'{n} - Alt - P2', P2_BASE, r['alt_tex2'], 0),
-                (f'{n} - Stage', STAGE_BASE, r['stage'], 0)]
+                (f'{n} - Alt - P1', P1_BASE, r['alt_tex1'], 1), (f'{n} - Alt - P2', P2_BASE, r['alt_tex2'], 0)]
+        if 'stage' in r:                     # a character on another port's stage (stage.shared) has no stage row
+            out += [(f'{n} - Stage', STAGE_BASE, r['stage'], 0)]
     return tuple(out)
 
 

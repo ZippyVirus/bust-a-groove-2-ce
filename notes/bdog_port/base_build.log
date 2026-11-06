@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "C:\workspace\burger-dog-port-20261105\tools\multi_llm.py", line 41, in exclusive
+    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\workspace\burger-dog-port-20261105\tools\ce_build.py", line 253, in <module>
+    with exclusive(PROJECT, 'ghidra'), exclusive(PROJECT, 'build'):
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "C:\workspace\burger-dog-port-20261105\tools\multi_llm.py", line 46, in exclusive
+    raise RuntimeError(f'{name} is busy; do not remove the lock file') from e
+RuntimeError: ghidra is busy; do not remove the lock file
+
+real	0m0.223s
+user	0m0.015s
+sys	0m0.030s
+exit=1

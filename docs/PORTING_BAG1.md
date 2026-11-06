@@ -732,12 +732,46 @@ The independent name descriptor is at 800A2DC0, outside the 24 portrait records.
 Burger Dog's 144x27 source name is drawn in Hustle Kong's 177x48 name box,
 centered at the same name-label anchor. Source UVs and pixels stay unchanged;
 the same scale animation applies to the target box on either player side.
-This is a select-screen addition and gameplay alias, not a completed model port;
-do not register it as a new independent port in bag1_ports.json.
+Superseded 2026-11-05: Burger Dog is now a registered port (roster id 32, "First roster port"
+below); object 22 keeps this select art, label and setup chain, and its variants carry his identity.
 
 The C importer pins both reviewed Hamm XA helper versions, including the entire
 Dance View route/stage wrapper from notes/hamm_port/dance_view_fix.py. Do not
 replace its baseline or allow arbitrary Xa_Play edits when syncing newer C.
+
+### First roster port: Burger Dog (BAG1 id 13, roster id 32, 2026-11-05)
+
+Section 7a's recipe for real, on Heat (BAG1)'s tools (`tools/bdog_assets.py`, `bdog_overlay.py`,
+`build_bdog.py`, C in `decomp/bdog`; gate `test_bdog_port`). Handoff and BAG1 evidence:
+`notes/bdog_port/HANDOFF.md`, `OVERLAY_DIFF.md`, `bag1_bdog_overlay.c`, `bag1_billboard.c`.
+- **A character may share another port's stage.** BAG1 sends him to Hamm's stage (80032264: stage 13 ->
+  3), so his record says `stage: {"shared": "Hamm"}` and names that added stage's row, per-frame call,
+  track and host values. The record header now carries the host values' address and stride (Hamm's are
+  {address, value} pairs, stride 8; Gas-O's shared set, stride 4); `Roster_StageLoad` reads them instead
+  of Gas-O's fixed values. Such a character has no `stage` row, stage id or ring slot; roster stage ids
+  still follow roster ids (stage 19 stays unused). `port_registry.code_rows` skips the missing stage row.
+- **Props for roster slots.** The model loader's prop count is a retail if-chain on the actor id
+  (`decomp/main_executable/readable/model_prop_class.c`); CE's hook at 800240AC maps ids first.
+  `roster.prop_hook` rewrites it at link time (guarded by Gas-O's exact words) so ids 22..26 read
+  `PropClass` (native_tables RESERVED, 8 bytes): Gas-O 7, ids 23/24 none, and each slot the class its
+  record writes (registry `prop`: objects in model child 2). A record always writes its slot's byte.
+- **Sound ids collide across ports.** BAG1 Burger Dog's 0x1D00..0x1D09 equal CE Hamm's renumbered bank:
+  his are 0x27xx (winner 0x2705). Check every new bank against all registered ranges.
+- **The gate reads roster rows from the record.** `roster.bound_bytes` (what a record writes in a slot
+  when it binds) backs `check_attacks` and `test_port_identity` for ids >= 32.
+- **Variant package room:** 44 bytes were left after his Dance View guard (`apply_identities` returns in
+  game type 4, so an all-identity family commits through the native chain there; his cell stays Hamm in
+  Dance View, which has no route for added ids). The package must end before 800CD000.
+- **Shared select C, at integration:** `notes/bdog_port/studio_c_select.patch` makes the pool route of
+  object 22 its first variant's identity (else Hamm's 20) and drops the mirror rule's 22 -> Hamm group when
+  the cell has its own identity (`Variant_ObjectIdentity`, select_variants.h). Importing Studio C from a
+  task worktree changes the shared C receipt and blocks every other checkout's build until the source is
+  merged, and even `ce_c.py compile` rewrites the shared select ELF the gate reads: do it under the
+  integration step, not from a task build.
+- **Ranking (audit, 2026-11-05):** name entry stores `g_PlayerCharacter[winner]` low byte (Title 8009172C)
+  and the display indexes an 18-entry 6-byte table at 8009BE8C (Title 80091018/8009102C). Every id >= 18
+  reads past it (ids 21..25: zeros, 26: other data), so added characters show a wrong ranking icon, and a
+  slot id does not say who it was. Pre-existing for ids 21..24; not fixed here.
 
 ### Second native-id port (Gas-O, id 22 on Bi-O, 2026-10-29): what had to grow
 

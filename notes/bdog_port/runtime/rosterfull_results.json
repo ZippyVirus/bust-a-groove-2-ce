@@ -1,0 +1,57 @@
+{
+ "mode": "rosterfull",
+ "image": "C:\\workspace\\burger-dog-port-20261105\\BAG2_build\\tests\\burger-dog\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2371/mcp",
+ "checks": [
+  {
+   "name": "full match: reached the end of the match and left it",
+   "ok": true,
+   "states": [
+    33,
+    15,
+    33
+   ],
+   "seconds": 67
+  },
+  {
+   "name": "full match: P1 danced many clips",
+   "ok": true,
+   "clips": [
+    0,
+    3,
+    4,
+    5,
+    6,
+    9,
+    10,
+    11,
+    17,
+    19,
+    21,
+    25,
+    33,
+    50,
+    53,
+    64,
+    66,
+    71,
+    73,
+    74,
+    79,
+    80,
+    94
+   ]
+  },
+  {
+   "name": "full match: P1 played the hot-dog clip 72 and the attack clip 74",
+   "ok": false,
+   "seen": [
+    74
+   ]
+  }
+ ],
+ "shots": [
+  "rosterfull_clip74.png",
+  "rosterfull_01_full_end.png"
+ ]
+}

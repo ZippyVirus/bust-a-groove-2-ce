@@ -1,0 +1,16 @@
+== rostervs
+PASS vs: ring reaches his stage (Hamm 14) {'previewed': 14, 'slot': 15}
+PASS vs id 32 as P2: dances past beat 8 {'beats': [9, 24], 'p': [(0, 4), (26, 0)]}
+PASS vs: slot 26 bound to id 32 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'B-DOG'}, 'window': {'tex': (45091, 10861), 'alt_tex': (45408, 10861), 'model': (45176, 17780), 'alt_model': (45493, 17780), 'fever': (45632, 4334)}, 'packed': '0x1a', 'roster': '00200020'}
+PASS vs: P2 stored as slot 26 {'p': [(0, 4), (26, 0)]}
+ALL PASS []
+== roster1p
+PASS campaign id 32 as P1: dances past beat 8 {'beats': [9, 25], 'p': [(25, 0), (2, 0)]}
+PASS campaign: slot 25 bound to id 32 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'B-DOG'}, 'window': {'tex': (50941, 12001), 'alt_tex': (51035, 12001), 'model': (45176, 17780), 'alt_model': (45493, 17780), 'fever': (45632, 4334)}, 'packed': '0x19', 'roster': '20002000'}
+PASS campaign: P1 stored as slot 25 {'p': [(25, 0), (2, 0)]}
+ALL PASS []
+== rostercpu
+PASS campaign id 32 as the CPU: dances past beat 8 {'beats': [9, 24], 'p': [(0, 0), (26, 0)]}
+PASS campaign cpu: slot 26 bound to id 32 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'B-DOG'}, 'window': {'tex': (45091, 10861), 'alt_tex': (45408, 10861), 'model': (45176, 17780), 'alt_model': (45493, 17780), 'fever': (45632, 4334)}, 'packed': '0x1a', 'roster': '00200020'}
+PASS campaign cpu: route value became slot 26, stage 0 host {'p': [(0, 0), (26, 0)]}
+ALL PASS []

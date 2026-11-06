@@ -1,0 +1,69 @@
+{
+ "mode": "rosterdebug",
+ "image": "C:\\workspace\\burger-dog-port-20261105\\BAG2_build\\tests\\burger-dog\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2371/mcp",
+ "checks": [
+  {
+   "name": "debug id 32 as P1: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    24
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "debug: slot 25 bound to id 32",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "B-DOG"
+   },
+   "window": {
+    "tex": [
+     50941,
+     12001
+    ],
+    "alt_tex": [
+     51035,
+     12001
+    ],
+    "model": [
+     45176,
+     17780
+    ],
+    "alt_model": [
+     45493,
+     17780
+    ],
+    "fever": [
+     45632,
+     4334
+    ]
+   },
+   "packed": "0x19",
+   "roster": "20002000"
+  },
+  {
+   "name": "debug: marker chose his stage (Hamm 14)",
+   "ok": true,
+   "marker": "0x8e"
+  }
+ ],
+ "shots": [
+  "rosterdebug_01_debug_p1.png",
+  "rosterdebug_02_debug_stage19.png",
+  "rosterdebug_03_debug_match.png"
+ ]
+}

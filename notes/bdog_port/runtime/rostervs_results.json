@@ -1,0 +1,85 @@
+{
+ "mode": "rostervs",
+ "image": "C:\\workspace\\burger-dog-port-20261105\\BAG2_build\\tests\\burger-dog\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2371/mcp",
+ "checks": [
+  {
+   "name": "vs: ring reaches his stage (Hamm 14)",
+   "ok": true,
+   "previewed": 14,
+   "slot": 15
+  },
+  {
+   "name": "vs id 32 as P2: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    24
+   ],
+   "p": [
+    [
+     0,
+     4
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "vs: slot 26 bound to id 32",
+   "ok": true,
+   "got": {
+    "overlay": 562,
+    "model": 564,
+    "fever": 566,
+    "name": "B-DOG"
+   },
+   "window": {
+    "tex": [
+     45091,
+     10861
+    ],
+    "alt_tex": [
+     45408,
+     10861
+    ],
+    "model": [
+     45176,
+     17780
+    ],
+    "alt_model": [
+     45493,
+     17780
+    ],
+    "fever": [
+     45632,
+     4334
+    ]
+   },
+   "packed": "0x1a",
+   "roster": "00200020"
+  },
+  {
+   "name": "vs: P2 stored as slot 26",
+   "ok": true,
+   "p": [
+    [
+     0,
+     4
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "rostervs_01_vs_select.png",
+  "rostervs_02_vs_stage19.png",
+  "rostervs_03_vs_loading.png",
+  "rostervs_04_vs_match.png"
+ ]
+}
