@@ -103,6 +103,9 @@ Everything else is retail code. Each site is noted in the function's comment.
 
 ## Where to start reading
 
+For the rules of the battle itself (what a press is, how bars are judged and scored,
+turns, attacks, Fever), read [BATTLE.md](BATTLE.md) first.
+
 1. `GameFlow_Update` and `Match_Update` (`readable/game_flow/flow_pause_sound_gauge.c`,
    `hud_score_and_match_setup.c`) for the frame loop.
 2. `Match_UpdateFrame` (`readable/game_flow/match_update_frame.c`) section by section,

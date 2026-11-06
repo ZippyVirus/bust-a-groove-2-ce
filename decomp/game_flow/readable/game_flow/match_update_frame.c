@@ -43,7 +43,7 @@
 #define VoiceGroup      ((u8 *)0x80052698)   /* [char] 1 -> Voice_BigMoveA_Group1 */
 #define CommandPoints   ((u16 *)0x800526F0)  /* [cmd] points of a judged command */
 #define HitReactionClip(ch)  RAM(u8, 0x800527D0 + (ch) * 2)  /* clip played when hit by char ch */
-#define HitReaction(ch)      RAM(u8, 0x800527D1 + (ch) * 2)  /* FUN_80019ae0 reaction id, 0 none */
+#define HitReaction(ch)      RAM(u8, 0x800527D1 + (ch) * 2)  /* Actor_StartEffect id, 0 none */
 #define EndPoseCount    ((u8 *)0x80052B48)   /* [char] number of end-of-section poses (clips 0x65+) */
 #define FeverClipCount  ((u8 *)0x80052B70)   /* [char] number of Fever routine clips (0xA0+) */
 #define SpecialStartIds ((u8 *)0x8004ED94)   /* [24] specials that restart the streak at 1
@@ -544,7 +544,7 @@ void Match_UpdateFrame(void)
                                 if (ch != 7 && ch != 0x0F && ch != 6) {
                                     S->hit_flag_a = 1;  S->hit_flag_b = 1;
                                     if (HitReaction(ch) != 0)
-                                        FUN_80019ae0(ACTOR(s), HitReaction(ch));
+                                        Actor_StartEffect(ACTOR(s), HitReaction(ch));
                                 }
                                 if (ACTOR(s)[7] == 0)
                                     Dancer_StartVibration(ACTOR(s));   /* a0 = g_Actors[s].actor, lw at 8009B950 */
@@ -564,7 +564,7 @@ void Match_UpdateFrame(void)
                             S->last_attacker = atk[4];
                             g_SideAnim[s].next_clip = HitReactionClip(atk[4]);
                             if (HitReaction(ACTOR(tgt)[4]) != 0)
-                                FUN_80019ae0(ACTOR(s), HitReaction(ACTOR(tgt)[4]));
+                                Actor_StartEffect(ACTOR(s), HitReaction(ACTOR(tgt)[4]));
                             bars[s] = 3;
                             S->recover_bars = 3;
                         hit_common:                               /* LAB_8009b974 */
@@ -592,7 +592,7 @@ void Match_UpdateFrame(void)
                         g_MatchSide[tgt].attack_timer = g_BeatTimes[g_BarBeat + 11] - g_BeatTimes[g_BarBeat + 3];
                         *(s16 *)(ACTOR(s) + 0x1726) =
                             g_BeatTimes[g_BarBeat + 7] - g_BeatTimes[g_BarBeat + 3];
-                        FUN_80019ae0(ACTOR(s), 0x15);
+                        Actor_StartEffect(ACTOR(s), 0x15);
                     }
                 }
                 /* scores never go below 0: the excess is taken back from the other side */
@@ -683,14 +683,14 @@ void Match_UpdateFrame(void)
                         S->streak = st;
                         if (S->streak > 3) {
                             int k = S->streak - 4; if (k > 4) k = 4;
-                            FUN_80019ae0(actor, k + 0x0F);        /* streak reaction 0x0F..0x13 */
+                            Actor_StartEffect(actor, k + 0x0F);        /* streak reaction 0x0F..0x13 */
                         }
                     } else if ((u32)(cmd - 0x32) < 0x1F) {       /* special moves 50..80 */
                         S->streak++;
                         for (i = 0; i < 0x18; i++)               /* SpecialStartIds 0x8004ED94[24] */
                             if (cmd == SpecialStartIds[i]) { S->streak = 1; break; }
                         if (S->streak > 2) {
-                            FUN_80019ae0(actor, S->streak + 0x0F);
+                            Actor_StartEffect(actor, S->streak + 0x0F);
                             if (S->streak > 3) {
                                 g_SfxSide = s;
                                 Sfx_Play(0x0F, -1, -1, -1);

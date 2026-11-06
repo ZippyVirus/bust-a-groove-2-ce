@@ -11,8 +11,14 @@
 #define g_CE_DebugRouteFlag        ((s8 *)0x8002ED48) /* Confirmed: CE flag (2 = Debug Practice route) and route/stage byte at +1. */
 #define g_CmdByLevel               ((u8 *)0x8004ED8C) /* Unknown: Possibly one contiguous table viewed through several windows. */
 #define g_SpecialStartIds          ((u8 *)0x8004ED94) /* Likely: Special command candidates read by Match_UpdateFrame/Command_SelectNext; inside the region */
+#define g_PadFinalMask             ((u16 *)0x8004EDAC) /* Confirmed: Main executable global. */
+#define g_PadEntryMask             ((u16 *)0x8004EDB4) /* Confirmed: Main executable global. */
+#define g_PadJammerDodgeSeqs       ((u16 *)0x8004EDBC) /* Confirmed: Main executable global. */
 #define g_CommandTableShort        ((void * *)0x8004EDCC) /* Likely:  */
 #define g_CommandTableLong         ((void * *)0x8004F00C) /* Likely:  */
+#define g_PadCandidateSeqs         ((u8 *)0x8004F24C) /* type: u16 *[2][4] */ /* Confirmed: Main executable global. */
+#define g_PadCandidateIds          ((u8 *)0x8004F26C) /* Confirmed: Main executable global. */
+#define g_PadCandidateTolerance    ((u8 *)0x8004F270) /* Confirmed: Main executable global. */
 #define g_ChartTable               ((void * *)0x8004F280) /* Likely: Index 12 = Fever chart. */
 #define g_SaveUnlockFlags          ((s8 *)0x8004F667) /* Confirmed: Character unlock bytes -> objects 6, 11..17. */
 #define g_SaveDanceViewFlags       ((s8 *)0x8004F66F) /* Likely: Dance View completion per character. */
@@ -20,39 +26,52 @@
 #define g_SaveScoreThreshold       RAM(u32, 0x8004F6CC) /* Unknown: Likely the lowest ranking score; state 30 is then name entry (unverified). */
 #define g_SinTable                 ((s16 *)0x8004F800) /* Likely: 4096-step sine table (Likely). */
 #define g_IdentityMatrix           ((u32 *)0x80052000) /* Likely: Identity MATRIX constant. */
+#define g_FontSheets               ((TimSprite *)0x80052048) /* Confirmed: Font texture sheets. */
 #define g_BaseCharacter            ((u8 *)0x80052684) /* Likely: Match_UpdateFrame maps a character id to its base character (secret ids share a base). */
 #define g_VoiceGroup               ((u8 *)0x80052698) /* Likely: Match_UpdateFrame selects the big-move voice group per character. */
 #define g_RouteTable               ((s8 *)0x800526AC) /* Confirmed: 4 routes x 17 nodes. */
-#define g_CommandPoints            ((u8 *)0x800526F0) /* Likely: Match_UpdateFrame score points per command. */
+#define g_CommandPoints            ((u16 *)0x800526F0) /* Confirmed: Match_UpdateFrame score points per command. */
 #define g_ScoreTierThresholds      ((s16 *)0x80052794) /* Likely: Tier thresholds, multiplied by g_ChartScoringBeats/256. */
 #define g_WinnerVoiceId            ((u16 *)0x8005279C) /* Likely: Per character. */
 #define g_StageMixLevel            ((u8 *)0x800527C0) /* Unknown: Sound_SetMixLevel itself is Unknown. | Other readings: C: Per-opponent/stage sound mix lev */
-#define g_HitReactionClip          ((u8 *)0x800527D0) /* Likely: Match_UpdateFrame: clip/reaction played when hit (pairs with 0x800527D1). */
+#define g_HitReactionClip          ((u8 *)0x800527D0) /* Confirmed: Match_UpdateFrame: clip/reaction played when hit (pairs with 0x800527D1). */
 #define g_MessageGroups            ((void * *)0x80052B38) /* Likely: Pointers into the exe's message string-pointer list at 0x80052A98. */
 #define g_ChallengerTextSets       ((void * *)0x80052B40) /* Likely: Pointer to message-pointer pairs; [1] is the challenger banner. */
-#define g_EndPoseCount             ((u8 *)0x80052B48) /* Likely: Number of end-of-match poses per character (Match_UpdateFrame). */
+#define g_EndPoseCount             ((u8 *)0x80052B48) /* Confirmed: Number of end-of-match poses per character (Match_UpdateFrame). */
 #define g_WinPoseCount             ((u8 *)0x80052B5C) /* Likely: Per character. */
-#define g_FeverClipCount           ((u8 *)0x80052B70) /* Likely: Fever Time clip count per character (Match_UpdateFrame). */
+#define g_FeverClipCount           ((u8 *)0x80052B70) /* Confirmed: Fever Time clip count per character (Match_UpdateFrame). */
 #define g_StageAliasTable          ((u8 *)0x80052E08) /* Likely:  */
 #define g_PrimNext                 RAM(void *, 0x80052E10) /* Confirmed: Primitive packet pointer. */
 #define g_CharTexSlots             ((void * *)0x800548CC) /* Confirmed: Per side/character pointer to TimSprite-shaped texture slot records (+0x0E u, +0x0F v, +0x */
 #define g_HudSprites               ((TimSprite *)0x80055FCC) /* Likely: Exe HUD image table filled at load time by the TimTable loaders (loader call not located i */
+#define g_ActorEventHandlers       ((u8 *)0x800565DC) /* type: void *[2][19] */ /* Confirmed: Main executable global. */
+#define g_Vcount                   RAM(u32, 0x80058790) /* Confirmed: libetc vblank counter (60/s NTSC). */
 #define g_SideAnim                 ((SideAnim *)0x8005E2E8) /* Likely:  | Other readings: C: Per-side block with a button word, probably CPU/command input. Unkno */
+#define g_CameraView               RAM(MATRIX, 0x8005E4D0) /* Confirmed: World-to-view matrix incl. the 1.6 x pixel-aspect scale. CE WIDESCREEN uses its pad (+0x12 */
+#define g_CameraRot                RAM(MATRIX, 0x8005E500) /* Likely: Camera rotation before the aspect scale. */
 #define g_WaitCondE520             RAM(s32, 0x8005E520) /* Unknown: Unknown wait condition. */
+#define g_DrawTopHead              ((u8 *)0x8005E698) /* type: u32*[2] */ /* Confirmed: The 4-entry top table: the HUD (drawn after the main OT). */
 #define g_GameType                 RAM(s16, 0x8005E6A4) /* Likely: Main executable global. */
 #define g_TextSetIndex             RAM(s8, 0x8005E6A6) /* Unknown: Selects a message set; 0 in normal play (Likely). | Other readings: A: Byte that also sele */
 #define g_UnknownE6B4              RAM(s32, 0x8005E6B4) /* Unknown: Set on quit; reader not in slice D. | Other readings: C: Unknown flag set when the match a */
 #define g_UnknownE6CC              RAM(s32, 0x8005E6CC) /* Unknown: Unknown. | Other readings: D: Global mode word; 2 while a match is running (meaning Unknow */
+#define g_DrawEnv                  ((DRAWENV *)0x8005E6D0) /* Confirmed:  */
+#define g_DispEnv                  ((DISPENV *)0x8005E788) /* Confirmed: {0,0,512,240} and {0,256,512,240}; screen all 0. */
 #define g_GlobalState              RAM(s32, 0x8005E7B4) /* Confirmed: Main executable global. */
 #define g_FlowPhase                RAM(s32, 0x8005E7B8) /* Confirmed: Level-2 state word of the current global state; in state 15: match phase. | Other readings */
 #define g_FlowStep                 RAM(s32, 0x8005E7BC) /* Confirmed: Level-3 state word (step inside the phase). | Other readings: B: In-match phase. Values se */
 #define g_FlowSubStep              RAM(s32, 0x8005E7C0) /* Likely: Level-4 state word / counter. | Other readings: D: Frame counter / small step counter of t */
 #define g_PauseFlag                RAM(u8, 0x8005E7C4) /* Likely: Non-zero while the game is paused. */
+#define g_FrameParity              RAM(s32, 0x8005E7C8) /* Confirmed: Double-buffer index. */
+#define g_DrawOTHead               ((u8 *)0x8005E7D0) /* type: u32*[2] */ /* Confirmed:  */
+#define g_Bust2Loc                 RAM(CdlLOC, 0x8005E7D8) /* Confirmed: Disc position of BUST2.BIN. */
+#define g_ArchiveToc               RAM(void *, 0x8005E7F0) /* Confirmed: RAM copy of the BUST2.BIN table of contents. */
+#define g_FontGlyphTables          ((void * *)0x8005F7A8) /* Confirmed: Glyph tables of fonts 0..2 (BSS: relinked). */
 #define g_BeatIndex                RAM(s16, 0x8005F7C0) /* Likely: Index into the beat-time table. */
 #define g_QueuedBeatSound          RAM(s16, 0x8005F7C2) /* Likely: Sound id waiting for the next beat with index%4==2, -1 = none. */
 #define g_XaWaitStart              RAM(s32, 0x8005F7C4) /* Unknown: 1 while waiting for an XA stream to start; Practice records only when 0. | Other readings: */
 #define g_MatchMusicStarted        RAM(s8, 0x8005F7C8) /* Likely: Gate for the per-frame match logic in Match_UpdateFrame. | Other readings: C: Enables the  */
-#define g_BarJudgeOffset           RAM(s16, 0x8005F7CA) /* Likely:  | Other readings: D: Frames from measure start to the judged (4th) beat. */
+#define g_BarJudgeOffset           RAM(s16, 0x8005F7CA) /* Confirmed: Ticks from the bar start to its 4th (judged) beat. */
 #define g_XaStartSnapshot          RAM(u32, 0x8005F7D4) /* Unknown: Copy of an XA driver word taken when the song is requested. */
 #define g_ChartScoringBeats        RAM(s16, 0x8005F7D8) /* Likely: Score thresholds scale with this beat count. | Other readings: C: Song-length-like factor  */
 #define g_BeatTimes                ((s16 *)0x8005F7E0) /* Confirmed:  | Other readings: F: Frame of each beat. */
@@ -61,7 +80,7 @@
 #define g_ChartDuration            RAM(s16, 0x8005FB44) /* Likely:  */
 #define g_SectionBeatsLeft         RAM(s16, 0x8005FB48) /* Likely:  | Other readings: E: Counter of measures (or turns) in the song; unit not checked. */
 #define g_SectionTurn              RAM(s8, 0x8005FB4A) /* Likely: Per-measure result code (1/2 side, 3 both?). | Other readings: E: 0 none, 1 P1, 2 P2, 3 bo */
-#define g_JudgeWindowPerfect       RAM(s8, 0x8005FB4B) /* Likely:  | Other readings: D: Inner timing window half-width (frames). */
+#define g_JudgeWindowPerfect       RAM(s8, 0x8005FB4B) /* Confirmed: Just window half-width in XA ticks (1 = about 17 ms). */
 #define g_StageRandom              RAM(s8, 0x8005FB4C) /* Likely: Main executable global. */
 #define g_RouteBranchTaken         ((s8 *)0x8005FB4E) /* Likely: Which branch was taken at branch nodes (index 0: node 2, 1: nodes 4/9). */
 extern u8 g_RouteIndex; /* @0x8005FB50 */ /* Confirmed: notes/RANDOM_OPPONENTS_RESEARCH.md: route row selected at 0x8005FB50 (rand() % 4). */
@@ -108,9 +127,9 @@ extern s8 g_RouteNodeState[]; /* @0x8005FB78 */ /* Confirmed: Per-node state of 
 #define g_TurnOwner                RAM(u8, 0x8005FBDE) /* Unknown:  */
 #define g_Score                    ((s32 *)0x8005FBE8) /* Confirmed: Dance score per side. | Other readings: B: Per-side dance score. / D: Per-side score of th */
 #define g_LoopSfxFadeStart         RAM(u8, 0x8005FBF0) /* Likely:  Read unsigned (lbu). */
-#define g_JudgeWindowGood          RAM(s8, 0x8005FBF1) /* Likely:  | Other readings: D: Outer timing window half-width (frames). */
+#define g_JudgeWindowGood          RAM(s8, 0x8005FBF1) /* Confirmed: Good window half-width in XA ticks (5 = about 83 ms). */
 #define g_LampMatchLatched         RAM(u8, 0x8005FBF4) /* Likely: Copy of g_LampMatchPlayers that survives its reset to -1. */
-#define g_ChartParamF5             RAM(s8, 0x8005FBF5) /* Unknown: Unknown chart parameter. */
+#define g_InputWindowDelay         RAM(s8, 0x8005FBF5) /* Confirmed: Delay (XA ticks) before a new command input window opens. */
 #define g_BeatAheadTick            RAM(u8, 0x8005FBF6) /* Likely:  */
 #define g_JustCommandTotal         ((s32 *)0x8005FBF8) /* Unknown:  */
 #define g_BarJudged                RAM(u8, 0x8005FC01) /* Likely:  */
@@ -124,7 +143,7 @@ extern s8 g_RouteNodeState[]; /* @0x8005FB78 */ /* Confirmed: Per-node state of 
 #define g_LoopSfxFadeTarget        RAM(u8, 0x8005FC0B) /* Likely: Peak / target volume. Read unsigned (lbu). */
 #define g_ContinueCount            RAM(s8, 0x8005FC0C) /* Likely: Continue countdown digit. | Other readings: C: CONTINUE countdown digit. */
 #define g_NextSectionType          RAM(u8, 0x8005FC0D) /* Likely:  */
-#define g_BarStartFrame            RAM(s16, 0x8005FC0E) /* Likely:  */
+#define g_BarStartFrame            RAM(s16, 0x8005FC0E) /* Confirmed: XA clock of the current bar's first beat. */
 #define g_LoopSfxVolume            RAM(u8, 0x8005FC10) /* Likely: Current loop volume. Read unsigned (lbu). */
 #define g_ScoreShakeRequest        ((u8 *)0x8005FC12) /* Likely: One-shot request for the score-panel shake. */
 #define g_StealCount               RAM(u8, 0x8005FC15) /* Unknown:  */
@@ -142,6 +161,8 @@ extern u8 g_RouteNode; /* @0x8005FC7C */ /* Confirmed: notes/RANDOM_OPPONENTS_RE
 #define g_ChartTotalBeats          RAM(s16, 0x8005FCA2) /* Likely:  */
 #define g_TimerHigh                RAM(u32, 0x8005FD30) /* Confirmed: High 16 bits of the 32-bit counter-2 timer: incremented by the RCntCNT2 interrupt handler  */
 #define g_Pad                      ((u16 *)0x8005FD60) /* Confirmed: [side*4+0] held, [side*4+1] newly pressed. */
+#define g_PadHistory               ((u8 *)0x8005FDB8) /* Confirmed: Main executable global. */
+#define g_PadHistoryIndex          RAM(s32, 0x800606F8) /* Confirmed: Main executable global. */
 #define g_PadStatus                ((u16 *)0x800606FC) /* Likely: First halfword of each port's pad receive data. */
 #define g_NextState                RAM(s32, 0x80060CC0) /* Confirmed: Main executable global. */
 #define g_NextOverlayMode          RAM(s8, 0x80060CC4) /* Confirmed: Main executable global. */
@@ -152,9 +173,11 @@ extern u8 g_RouteNode; /* @0x8005FC7C */ /* Confirmed: notes/RANDOM_OPPONENTS_RE
 #define g_SideWorkBuffer           ((void * *)0x80060E40) /* Unknown: Probably a per-side work/data area that the absent opponent does not need. */
 #define g_OrderingTableTop         RAM(void *, 0x8006EE74) /* Confirmed: Small 4-entry table used by text and the exit fade. */
 #define g_MatchTimer               RAM(s32, 0x8006EE78) /* Unknown: Counter reset at match start. Unit Unknown. */
+#define g_GeomScreenH              RAM(s32, 0x8006EE84) /* Confirmed: GTE projection distance H. */
 #define g_OrderingTable            RAM(void *, 0x8006EE88) /* Confirmed: This frame's main ordering table (0x1001 entries); select draw code links at fixed byte of */
 #define g_FrameStep                RAM(s32, 0x8006EE8C) /* Confirmed: Frames elapsed since the previous update. */
 #define g_SoundSlots               ((s8 *)0x8006EEE8) /* Likely: +0 u16 = id playing in the slot. */
+#define g_SfxSlots                 ((s16 *)0x8006EEE8) /* Confirmed: Sound-effect voice slots. */
 #define g_SfxSide                  RAM(s16, 0x80080676) /* Unknown: Possibly a pan/side parameter for the next sound. */
 #define g_StageObject              RAM(void *, 0x8008A2C8) /* Likely: Current stage object; first byte = stage number (80096E04 compares it with 11). | Other re */
 #define g_SceneParam304            RAM(void *, 0x8008A304) /* Unknown: Scene schedule/camera table pointer. */
@@ -194,25 +217,50 @@ extern u8 g_RouteNode; /* @0x8005FC7C */ /* Confirmed: notes/RANDOM_OPPONENTS_RE
 #define g_PracticeResultFade       RAM(s32, 0x801CC504) /* Likely:  */
 #define g_PracticeCommentPlayed    RAM(s8, 0x801CC508) /* Likely:  */
 #define g_Stage11Side              RAM(s8, 0x801EA08C) /* Unknown:  */
-/* 80011C3C  PadJudge_ReadBar               Unknown */
-/* 80011F00  PadJudge_FinishBar             Unknown */
-/* 8001361C  Exe_FrameUpdateA               Unknown */
+/* 80011700  PadJudge_OpenWindow            Confirmed */
+/* 80011758  PadJudge_CountCommandSteps     Confirmed */
+/* 800118F4  PadJudge_MatchBackward         Confirmed */
+/* 80011A04  PadJudge_RecognizeCommand      Confirmed */
+/* 80011C3C  PadJudge_ReadBar               Confirmed */
+/* 80011F00  PadJudge_FinishBar             Confirmed */
+/* 80012084  PadJudge_ResetSides            Confirmed */
+/* 8001361C  Exe_FrameUpdateA               Likely */
+/* 80013E50  Camera_InitMatch               Likely */
+/* 80013FC4  Actor_GetWorldCenter           Confirmed */
+/* 80014068  Actor_GetCameraTarget          Confirmed */
+/* 80014328  Camera_PlaySlot                Confirmed */
 /* 8001467C  Camera_PlayPath                Confirmed */
 /* 8001525C  Camera_StartResultShot         Confirmed */
+/* 800156E8  Camera_FeverShots              Likely */
+/* 800163DC  Camera_UpdateAttackTarget      Confirmed */
+/* 80017A50  Camera_BuildView               Confirmed */
+/* 80017DE8  Camera_ConcatTargetInverse     Likely */
 /* 80018068  Random                         Confirmed */
 /* 800187B0  CE_RemapRouteMarker            Confirmed */
 /* 800187CC  CE_StageForRouteOpponent       Confirmed */
 /* 800187E8  CE_FridaCpuCostumeJump         Confirmed */
+/* 80018BE0  Effect_StartCounterRing        Likely */
+/* 80019AE0  Actor_StartEffect              Confirmed */
+/* 80019D20  Effect_StartHitB               Likely */
+/* 8001A640  Effect_StartHitA               Likely */
+/* 8001B320  Effect_StartBurst              Likely */
+/* 8001DFAC  Match_LoadSharedArchive        Likely */
 /* 8001F038  Memcpy_Fast                    Confirmed */
 /* 8001F0C8  Copy32Bytes                    Confirmed */
+/* 8001F454  Archive_OpenToc                Confirmed */
+/* 8001F5E8  Archive_StartRead              Confirmed */
+/* 8001F69C  Archive_PollRead               Confirmed */
 /* 8001F6C0  Archive_LoadEntry              Confirmed */
 /* 8001F86C  IsDfsMagic                     Confirmed */
 /* 8001F89C  IsBpeMagic                     Confirmed */
+/* 8001F8B4  IsDf2Magic                     Confirmed */
 /* 8001F8CC  Archive_GetChild               Confirmed */
 /* 8001F970  Font_DrawText                  Confirmed */
 /* 8001FC48  Font_DrawNumber                Likely */
 /* 8001FD40  Font_TextWidth                 Confirmed */
 /* 8001FE24  Campaign_InitNewRun            Confirmed */
+/* 80021E24  Mesh_Fixup                     Confirmed */
+/* 80022290  Model_LoadNode                 Confirmed */
 /* 80022758  Timer_Init                     Confirmed */
 /* 800227C4  Timer_Reset                    Confirmed */
 /* 800227EC  Timer_Get32                    Confirmed */
@@ -221,11 +269,19 @@ extern u8 g_RouteNode; /* @0x8005FC7C */ /* Confirmed: notes/RANDOM_OPPONENTS_RE
 /* 800236C8  MemCard_ClearEvents            Confirmed */
 /* 80023814  MemCard_Probe                  Confirmed */
 /* 80023D90  MemCard_ProbeRetry             Confirmed */
+/* 800240FC  CE_SelectConfirmState          Confirmed */
 /* 80027A80  Actor_GetAnimStatus            Likely */
 /* 80027B10  Actor_RequestClip              Likely */
 /* 80029088  Actor_BindData                 Unknown */
+/* 80029C6C  Model_DrawTree                 Confirmed */
+/* 80029D4C  Model_DrawTreeEntry            Confirmed */
+/* 80029DBC  Stage_DrawNode                 Confirmed */
+/* 80029F04  Stage_DrawNodeList             Confirmed */
+/* 8002A00C  Model_DrawTreeTyped            Likely */
 /* 8002A7DC  Actor_RebaseRootOnClipChange   Confirmed */
 /* 8002A858  Actor_ClampRootTravel          Confirmed */
+/* 8002A938  Anim_PeekEndFlags              Confirmed */
+/* 8002B40C  Actor_InitTransform            Confirmed */
 /* 8002C7F0  Frame_Begin                    Confirmed */
 /* 8002C9CC  Frame_EndCleanup               Unknown */
 /* 8002CA20  Frame_ResetGraphics            Confirmed */
@@ -238,31 +294,44 @@ extern u8 g_RouteNode; /* @0x8005FC7C */ /* Confirmed: notes/RANDOM_OPPONENTS_RE
 /* 8002D3C0  Sfx_SetSlotVolume              Likely */
 /* 8002D494  Sound_SetReverb                Likely */
 /* 8002D574  Sound_SetMixLevel              Unknown */
+/* 8002D650  PrimBuffer_Reset               Confirmed */
 /* 8002D68C  PolyFT4_DrawScaledCentered_Exe Confirmed */
 /* 8002D8B0  CE_SelectType_Practice         Confirmed */
 /* 8002D8D8  CE_DebugPractice_Finish        Confirmed */
 /* 8002D944  CE_SelectedStage               Confirmed */
 /* 8002D9B4  CE_LoadStagePickerThenMusic    Confirmed */
 /* 8002DA6C  Frida_Select_PreserveCostume   Confirmed */
+/* 8002DB48  Sprite3D_DrawFT4Cam            Confirmed */
 /* 8002DDE4  Sprite3D_DrawFT4               Confirmed */
+/* 8002E064  Sprite3D_DrawFT4Mirror         Confirmed */
+/* 8002E2E4  Sprite3D_DrawFT4Base           Confirmed */
+/* 8002E580  Sprite3D_DrawFT4Rotated        Confirmed */
 /* 8002E96C  Tile_AddRect                   Likely */
-/* 8002F1EC  Exe_FrameUpdateB               Unknown */
+/* 8002F1EC  Exe_FrameUpdateB               Likely */
 /* 8002FF80  TimTable_LoadCore              Confirmed */
 /* 800302CC  TimTable_DecompressUpload      Confirmed */
 /* 80030310  TimTable_Resolve               Confirmed */
-/* 80030600  Actor_SendEvent                Likely */
+/* 80030600  Actor_SendEvent                Confirmed */
 /* 800313EC  Fever_LoadStep                 Likely */
-/* 80031E70  Match_ReplayReset              Unknown */
+/* 80031E70  Match_ReplayReset              Likely */
+/* 8003227C  SharedArchive_LoadEntry8       Likely */
 /* 80033324  Scene_LoadStep                 Likely */
 /* 800356F8  Xa_Stop                        Likely */
 /* 80035760  Xa_Play                        Likely */
 /* 80035930  Xa_SeekFile                    Confirmed */
+/* 800359A0  Xa_ApplyCdMixVolume            Confirmed */
 /* 80035A80  Xa_RequestFade                 Likely */
 /* 80035AA8  Xa_Update                      Likely */
 /* 80035BE0  Xa_ApplyTrackVolume            Confirmed */
 /* 80035DC4  Bpe_Decompress                 Likely */
 /* 80038400  Spu_GetAllVoiceStatus          Likely */
 /* 80038F64  Delay_Spin                     Confirmed */
+/* 8004010C  VSync                          Confirmed */
+/* 80040F4C  CdPosToInt                     Likely */
+/* 80043E0C  CdIntToPos                     Likely */
+/* 80043F5C  CdControl                      Likely */
+/* 80044A6C  CdRead                         Likely */
+/* 80044C08  CdReadSync                     Likely */
 /* 80045C3C  ApplyRotMatrixLV               Likely */
 /* 80045F4C  SetRotMatrix                   Likely */
 /* 8004607C  SetGeomOffset                  Likely */
@@ -272,6 +341,9 @@ extern u8 g_RouteNode; /* @0x8005FC7C */ /* Confirmed: notes/RANDOM_OPPONENTS_RE
 /* 80047EF0  SetDispMask                    Confirmed */
 /* 80048234  LoadImage                      Confirmed */
 /* 80048474  ClearOTagR                     Confirmed */
+/* 800485EC  PutDrawEnv                     Confirmed */
+/* 800486AC  DrawOTagEnv                    Confirmed */
+/* 800487B8  PutDispEnv                     Confirmed */
 /* 8004A6A4  LoadImage2                     Confirmed */
 /* 8004A9F8  CE_HudLabelOffset              Confirmed */
 /* 8004ACFC  GetTPage                       Likely */
@@ -285,6 +357,7 @@ extern u8 g_RouteNode; /* @0x8005FC7C */ /* Confirmed: notes/RANDOM_OPPONENTS_RE
 /* 8004AF6C  SetDrawTPage                   Confirmed */
 /* 8004B0DC  _card_info                     Confirmed */
 /* 8004B0EC  _card_load                     Confirmed */
+/* 8004B55C  strcat                         Confirmed */
 /* 8004B58C  strncpy                        Confirmed */
 /* 8004B59C  strlen                         Confirmed */
 /* 8004B5BC  memcpy                         Confirmed */
