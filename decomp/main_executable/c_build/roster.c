@@ -13,7 +13,9 @@
  * the synchronous read does not interrupt a song. Retry skips Scene_LoadStep and keeps the binding.
  *
  * A record is one archive row, generated at link time by tools/roster.py:
- *     stage directory entry (u16 sector, u16 size16), u16 call, u8 track, u8 has_stage, u16 blocks[2]
+ *     stage directory entry (u16 sector, u16 size16), u16 call, u8 track, u8 has_stage, u16 blocks[2],
+ *     u32 values, u16 stride, u16 pad: the stage's 14 host values, every stride bytes (2026-11-05: Gas-O's
+ *     shared values, or those of the added stage a character shares, e.g. Burger Dog's on Hamm's stage)
  *     then blocks for slot 0, then for slot 1: u32 dest, u16 length, data, padded to 4 bytes
  * A record's blocks also write the RAM directory's window rows, which the tables' rows for the slot name, so a
  * roster character's own rows need no RAM directory row at all. Nothing here knows that: it is just another block.
@@ -23,7 +25,7 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef struct { u32 address, value; } Slot;
 typedef struct { u16 sector, size16; } DirEntry;
-typedef struct { DirEntry stage; u16 call; u8 track, has_stage; u16 blocks[2]; } RosterHeader;
+typedef struct { DirEntry stage; u16 call; u8 track, has_stage; u16 blocks[2]; const u32 *values; u16 stride, pad; } RosterHeader;
 typedef struct { u32 dest; u16 length; u8 data[2]; } RosterBlock;
 
 extern int g_PlayerCharacter[2];             /* 8005FB90, relinked: a full word per side */
@@ -33,7 +35,6 @@ extern u8 g_StageMarker;                     /* 8002ED49: Debug Stage Select 0x8
 extern u32 g_FridaHookPtr;                   /* 80055F64 */
 extern u8 g_AddedStageTrack;                 /* 80052684 */
 extern const Slot HammSlots[14];             /* 800396DC: the host stage's slot addresses */
-extern const u32 GasoValues[14];             /* the host values added stages share */
 extern DirEntry g_ArchiveDir[];              /* the RAM directory */
 extern const u8 g_RosterIcons[];             /* map record per roster id */
 extern int Archive_LoadEntry(int row, void *dest);
@@ -154,9 +155,12 @@ __attribute__((noinline)) int Roster_StageLoad(int row, void *dest)
     else if (!marker && (g_PackedPlayer[1] & 0x1F) == SLOT_FIRST + 1)
         roster = g_Roster[1];
     if (read_record(roster, buffer) && h->has_stage) {
-        int i;
-        for (i = 0; i < 14; i++)
-            *(u32 *)HammSlots[i].address = GasoValues[i];
+        const Slot *slot = HammSlots;
+        const u32 *v = h->values;
+        do {
+            *(u32 *)slot->address = *v;
+            v = (const u32 *)((const u8 *)v + h->stride);
+        } while (++slot < HammSlots + 14);
         *(u16 *)CALL_ADDRESS = h->call;
         g_AddedStageTrack = h->track;
         g_ArchiveDir[STAGE_WINDOW] = h->stage;

@@ -9,7 +9,9 @@ routine (found 2026-10-28). This test reads the built candidate and fails when:
 2. any clip of a port's model/alt/Fever packages is byte-identical to a clip of its template;
 3. a port's Fever load does not resolve to its own Fever row;
 4. (native-id ports) a per-character table row equals the template's without a reviewed reason
-   in INHERITED below, or a reviewed entry no longer applies (keep the list honest).
+   in INHERITED below, or a reviewed entry no longer applies (keep the list honest). A roster port
+   (id >= 32, docs/PORTING_BAG1.md s7a) has no rows of its own: its rows are what its record writes
+   into slot 25 when it binds as P1 (tools/roster.py bound_bytes), compared with the template's.
 
 Adding a port: add it to PORTS (and to bag1_ports.json when finished); test_registered_ports_covered
 fails until it is here. Reviewed inheritance is allowed only with a reason; 'pending' reasons are
@@ -52,6 +54,9 @@ PORTS = {
                           fever=nt.STRIKE1_ROWS['fever'], char_id=24, template_id=1,
                           overlay_rows=tuple((nt.STRIKE1_ROWS[k], k[-1] == '1')
                                              for k in ('tex1', 'tex2', 'alt_tex1', 'alt_tex2'))),
+    # Burger Dog (2026-11-05): roster id 32 on BAG2 Heat's packages, rows from the registry's roster record
+    'Burger Dog': dict(bag1_id=13, template=HEAT_ROWS, models=(570, 573), fever=574, char_id=32, template_id=0,
+                       overlay_rows=((568, True), (569, False), (571, True), (572, False))),
 }
 # Native-id ports: per-character table rows still equal to the template's, with the reason.
 INHERITED = {
@@ -138,6 +143,26 @@ INHERITED = {
         'FeverClipCount': 'count matches his Fever package: five routines (BAG1 82, 83, 82, 83, 82) like BAG2 Strike',
         'WinPoseCount': 'three win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
     },
+    'Burger Dog': {
+        'CharOverlay_HandlerA': 'entry addresses: his overlay keeps the layout of BAG2 Heat, the code there is his',
+        'CharOverlay_HandlerB': 'entry addresses (his per-frame hook / burger)',
+        'CharOverlay_Init': 'entry addresses (his node map)',
+        'CharOverlay_Setup': 'entry addresses (his init)',
+        'CharOverlay_Event': 'entry addresses (his hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (his attack wrapper)',
+        'CharTexSlots': 'texture record addresses of his own overlay copy',
+        'CommandTableShort': 'table addresses in his overlay; the lists are his (check 1)',
+        'CommandTableLong': 'table addresses in his overlay; the lists are his (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x3000/0x3001), his own BAG1 name calls are in his bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'HitReactionClip': 'BAG1 gives attacker 13 the same reaction (202, effect 1; table 80054E78[13])',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': 'pending: base-character byte (0), meaning for added ids not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'LoadPortraits': 'the portrait of BAG2 Heat (his template); the name-only VS screen does not draw it',
+        'FeverClipCount': 'count matches his Fever package: three routines (BAG1 82, 83, 82) like BAG2 Heat',
+        'WinPoseCount': 'three win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+    },
 }
 NOT_CHARACTER_TABLES = {'CampaignRoutePristine'}     # indexed by route, not character
 
@@ -216,7 +241,9 @@ class PortIdentity(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<H', files, o)[0], nt.GASO_ROWS['fever'], 'Gas-O\'s Fever row')
 
     def test_native_id_inheritance_is_reviewed(self):
+        import roster
         exe = (ce_paths.CANDIDATE/'files/SLUS_011.59').read_bytes()
+        archive = (ce_paths.CANDIDATE/'files/BUST2.BIN').read_bytes()
         nt.layout()
         for name, spec in PORTS.items():
             if spec['char_id'] < 18:
@@ -231,7 +258,14 @@ class PortIdentity(unittest.TestCase):
                         c = list(rest); c.insert(ax, ch)
                         o = t.new - 0x80010000 + 0x800 + sum(a * s for a, s in zip(c, st))
                         return exe[o:o + t.elem]
-                    if row(spec['char_id']) == row(spec['template_id']):
+
+                    def own():
+                        if spec['char_id'] < roster.ROSTER_FIRST:
+                            return row(spec['char_id'])
+                        c = list(rest); c.insert(ax, roster.SLOT_FIRST)
+                        return roster.bound_bytes(archive, spec['char_id'], 0,
+                                                  t.new + sum(a * s for a, s in zip(c, st)), t.elem)
+                    if own() == row(spec['template_id']):
                         same.add(t.name)
             reviewed = set(INHERITED.get(name, {}))
             self.assertEqual(sorted(same - reviewed), [], f'{name}: unreviewed template rows')

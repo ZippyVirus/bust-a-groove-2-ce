@@ -49,12 +49,14 @@ def state_clip(state,bag1,exe=None):
         return bag1_exe()[0x8005589C-0x80010000+state-100]
     return exe[0x800+0x80052BF8-0x80010000+state-100]
 
-def check_attacks(registered,linked):
+def check_attacks(registered,linked,archive=None):
     """Every port's attack effect is implemented and its victim reaction is the declared one:
     the BAG1 source still says what bag1_ports.json records, and the built HitReactionClip row
     of the port's id (relinked table) holds the BAG2 reaction chosen for it. Where declared, the
     clip each game's victim state plays is checked too (Gas-O: BAG1 0x7B plays clip 70; BAG2's
-    state must reach the slot his overlay lends BAG1's pose to, gaso_attack.c POSE_CLIP)."""
+    state must reach the slot his overlay lends BAG1's pose to, gaso_attack.c POSE_CLIP). A roster port
+    (char_id >= 32, archive given) has no row of its own: both slots' rows are what its record writes
+    when it binds (tools/roster.py bound_bytes), checked for P1 and P2."""
     import native_tables as nt
     nt.layout();t=next(t for t in nt.TABLES if t.name=='HitReactionClip')
     for port in registered:
@@ -63,9 +65,18 @@ def check_attacks(registered,linked):
             raise ValueError(port['name']+': attack effect not declared (bag1_ports.json attack)')
         if bag1_victim(port['bag1_id'])!=a['bag1_victim']:
             raise ValueError(port['name']+': BAG1 victim reaction differs from bag1_ports.json')
-        o=t.new-0x80010000+0x800+port.get('char_id',0)*2
-        if list(linked[o:o+2])!=a['victim']:
-            raise ValueError(port['name']+f': victim reaction {list(linked[o:o+2])} != declared {a["victim"]}')
+        import roster
+        if port.get('char_id',0)>=roster.ROSTER_FIRST:
+            if archive is None:
+                raise ValueError(port['name']+': a roster port is checked against its record (archive)')
+            got=[list(roster.bound_bytes(archive,port['char_id'],side,t.new+(roster.SLOT_FIRST+side)*2,2))
+                 for side in range(2)]
+            if got!=[a['victim']]*2:
+                raise ValueError(port['name']+f': bound victim reactions {got} != declared {a["victim"]}')
+        else:
+            o=t.new-0x80010000+0x800+port.get('char_id',0)*2
+            if list(linked[o:o+2])!=a['victim']:
+                raise ValueError(port['name']+f': victim reaction {list(linked[o:o+2])} != declared {a["victim"]}')
         if ('bag1_victim_clip' in a)!=('victim_clip' in a):
             raise ValueError(port['name']+': declare both bag1_victim_clip and victim_clip, or neither')
         if 'victim_clip' in a:
@@ -93,13 +104,13 @@ def validate(candidate):
         cutoff=struct.unpack_from('<H',exe,0x80048CB0+port['xa_track']*2-0x80010000)[0]
         if cutoff*60<=start+length:
             raise ValueError(port['name']+': XA stops before chart completion')
-    check_attacks(registered,(candidate/'files/SLUS_011.59').read_bytes())
+    check_attacks(registered,(candidate/'files/SLUS_011.59').read_bytes(),(candidate/'files/BUST2.BIN').read_bytes())
     if len(set(costumes))!=len(costumes) or any(c<2 or c>7 for c in costumes):
         raise ValueError('Invalid/overlapping registered port costumes')
     # These integration checks cover shared framing/Ready-Go, native announcers,
     # result cameras, matrix/hype relocation, supplied art and campaign map ABI.
     os.environ['BAG2CE_PORT_GATE']='1'
-    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_xa_volume','test_song_loudness','test_hud_hints','test_select_portraits','test_kitty_claw_visibility','test_movement_stage_guard','test_ported_end_shots','test_rival_pool','test_hamm_port','test_ported_presentation','test_stage_actor_scale','test_stage_camera_policy','test_burger_select','test_visual_identity','test_bag1_animation_policy','test_port_identity','test_pinky_stage','test_ported_stage_guards','test_gaso_port','test_gaso_stage','test_heat1_port','test_heat1_stage','test_heat1_overlay','test_strike1_port','test_strike1_stage','test_strike1_overlay','test_port_registry'])
+    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_xa_volume','test_song_loudness','test_hud_hints','test_select_portraits','test_kitty_claw_visibility','test_movement_stage_guard','test_ported_end_shots','test_rival_pool','test_hamm_port','test_ported_presentation','test_stage_actor_scale','test_stage_camera_policy','test_burger_select','test_visual_identity','test_bag1_animation_policy','test_port_identity','test_pinky_stage','test_ported_stage_guards','test_gaso_port','test_gaso_stage','test_heat1_port','test_heat1_stage','test_heat1_overlay','test_strike1_port','test_strike1_stage','test_strike1_overlay','test_bdog_port','test_port_registry'])
     result=unittest.TextTestRunner(verbosity=1).run(suite)
     if not result.wasSuccessful():raise ValueError('BAG1 candidate compatibility tests failed')
     return {'ports':[p['name'] for p in registered],'tests':result.testsRun,

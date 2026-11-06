@@ -631,20 +631,21 @@
   {
    "object": 22,
    "name": "Burger Dog",
-   "alias": "Hamm",
    "variants": [
     {
      "costume": 0,
      "game": "bag1",
+     "identity": "port",
      "requires": [
-      "port:Hamm/costume=4"
+      "port:Burger Dog"
      ]
     },
     {
      "costume": 1,
      "game": "bag1",
+     "identity": "port",
      "requires": [
-      "port:Hamm/costume=5"
+      "port:Burger Dog"
      ]
     }
    ]

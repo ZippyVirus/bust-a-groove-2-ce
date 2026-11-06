@@ -1,0 +1,615 @@
+===== node_map: BDOG 801DA7C8 (33 ins)  HAMM 801DA7C8 (62 ins)  ratio 0.084
+  -- replace
+   B 801DA7C8 addiu $v1, $a0, 0x36b4
+   B 801DA7CC addiu $v0, $zero, 1
+   B 801DA7D0 addiu $t1, $zero, 2
+   B 801DA7D4 addiu $t0, $zero, 3
+   H 801DA7C8 addiu $sp, $sp, -8
+   H 801DA7CC addiu $v0, $a0, 0x36b4
+   H 801DA7D0 sw $s1, 4($sp)
+   H 801DA7D4 addiu $s1, $zero, 1
+   H 801DA7D8 sw $s0, ($sp)
+   H 801DA7DC addiu $s0, $zero, 2
+   H 801DA7E0 addiu $t7, $zero, 3
+   H 801DA7E4 addiu $t6, $zero, 4
+   H 801DA7E8 addiu $v1, $zero, 5
+   H 801DA7EC addiu $t5, $zero, 6
+   H 801DA7F0 sb $zero, 0x36b4($a0)
+   H 801DA7F4 sb $v1, 5($v0)
+   H 801DA7F8 addiu $v1, $zero, 7
+  -- replace
+   B 801DA7DC addiu $a3, $zero, 9
+   B 801DA7E0 addiu $a2, $zero, 0xa
+   B 801DA7E4 sb $zero, 0x36b4($a0)
+   B 801DA7E8 sb $v0, 1($v1)
+   B 801DA7EC addiu $v0, $zero, 0xb
+   B 801DA7F0 sb $v0, 7($v1)
+   B 801DA7F4 addiu $v0, $zero, 0xc
+   B 801DA7F8 sb $v0, 8($v1)
+   B 801DA7FC addiu $v0, $zero, 0xd
+   B 801DA800 sb $v0, 9($v1)
+   B 801DA804 addiu $v0, $zero, 0x10
+   B 801DA808 sb $v0, 0xa($v1)
+   H 801DA800 sb $v1, 7($v0)
+   H 801DA804 addiu $v1, $zero, 9
+   H 801DA808 sb $v1, 9($v0)
+   H 801DA80C addiu $v1, $zero, 0xa
+   H 801DA810 addiu $t3, $zero, 0xb
+   H 801DA814 addiu $t4, $zero, 0xc
+   H 801DA818 addiu $t1, $zero, 0xd
+   H 801DA81C addiu $t2, $zero, 0xe
+   H 801DA820 addiu $t0, $zero, 0xf
+   H 801DA824 sb $v1, 0xa($v0)
+   H 801DA828 addiu $v1, $zero, 0x10
+   H 801DA82C addiu $a3, $zero, 0x11
+   H 801DA830 addiu $a2, $zero, 0x12
+   H 801DA834 sb $s1, 1($v0)
+   H 801DA838 sb $s0, 2($v0)
+   H 801DA83C sb $t7, 3($v0)
+   H 801DA840 sb $t6, 4($v0)
+   H 801DA844 sb $t5, 6($v0)
+   H 801DA848 sb $a1, 8($v0)
+   H 801DA84C sb $t3, 0xb($v0)
+   H 801DA850 sb $t4, 0xc($v0)
+   H 801DA854 sb $t1, 0xd($v0)
+   H 801DA858 sb $t2, 0xe($v0)
+   H 801DA85C sb $t0, 0xf($v0)
+   H 801DA860 sb $v1, 0x10($v0)
+   H 801DA864 sb $a3, 0x11($v0)
+   H 801DA868 sb $a2, 0x12($v0)
+  -- delete
+   B 801DA810 sb $t1, 2($v1)
+   B 801DA814 sb $t0, 3($v1)
+   B 801DA818 sb $a1, 4($v1)
+   B 801DA81C sb $a3, 5($v1)
+   B 801DA820 sb $a2, 6($v1)
+  -- replace
+   B 801DA828 sb $t1, 1($v0)
+   B 801DA82C sb $t0, 2($v0)
+   B 801DA830 sb $a2, 3($v0)
+   B 801DA834 sb $a3, 4($v0)
+   B 801DA838 sb $a1, 5($v0)
+   B 801DA83C addiu $v0, $zero, 4
+   B 801DA840 sb $a1, 0x36f2($a0)
+   H 801DA874 sb $s1, 1($v0)
+   H 801DA878 sb $s0, 2($v0)
+   H 801DA87C sb $t7, 3($v0)
+   H 801DA880 sb $t6, 4($v0)
+   H 801DA884 sb $t5, 5($v0)
+   H 801DA888 sb $a1, 6($v0)
+   H 801DA88C sb $v1, 7($v0)
+   H 801DA890 sb $t1, 8($v0)
+   H 801DA894 sb $t3, 9($v0)
+   H 801DA898 sb $t2, 0xa($v0)
+   H 801DA89C sb $t0, 0xb($v0)
+   H 801DA8A0 sb $a3, 0xc($v0)
+   H 801DA8A4 sb $a2, 0xd($v0)
+   H 801DA8A8 sb $t4, 0x36f2($a0)
+   H 801DA8AC sb $a1, 0x36f3($a0)
+   H 801DA8B0 lw $s1, 4($sp)
+   H 801DA8B4 lw $s0, ($sp)
+  -- replace
+   B 801DA848 sb $v0, 0x36f3($a0)
+   H 801DA8BC addiu $sp, $sp, 8
+===== hand: BDOG 801DA84C (166 ins)  HAMM 801DA8C0 (213 ins)  ratio 0.570
+  -- replace
+   B 801DA850 addiu $v0, $zero, 0x67
+   H 801DA8C4 addiu $v1, $a0, 0x14
+   H 801DA8C8 addiu $v0, $zero, 6
+  -- replace
+   B 801DA864 sltiu $v0, $a1, 0x68
+   H 801DA8DC sltiu $v0, $a1, 7
+   H 801DA8E0 beqz $v0, L
+   H 801DA8E4 addiu $v0, $zero, 2
+   H 801DA8E8 beq $a1, $v0, L
+   H 801DA8EC sltiu $v0, $a1, 3
+   H 801DA8F0 beqz $v0, L
+   H 801DA8F4 addiu $v0, $zero, 4
+   H 801DA8F8 beqz $a1, L
+   H 801DA8FC addiu $v0, $zero, 1
+   H 801DA900 beq $a1, $v0, L
+   H 801DA904 addiu $v0, $a0, 0xf14
+   H 801DA908 j L
+   H 801DA90C nop 
+   H 801DA910 beq $a1, $v0, L
+   H 801DA914 sltiu $v0, $a1, 5
+   H 801DA918 beqz $v0, L
+   H 801DA91C addiu $v0, $v1, 0x1500
+   H 801DA920 j L
+   H 801DA924 sw $v0, 0xee8($v1)
+   H 801DA928 addiu $v0, $zero, 0x514
+   H 801DA92C beq $a1, $v0, L
+   H 801DA930 sltiu $v0, $a1, 0x515
+   H 801DA934 beqz $v0, L
+   H 801DA938 addiu $v0, $zero, 0x66
+   H 801DA93C beq $a1, $v0, L
+   H 801DA940 sltiu $v0, $a1, 0x67
+  -- replace
+   B 801DA874 sltiu $v0, $a1, 0x66
+   B 801DA878 beqz $v0, L
+   B 801DA87C lui $s1, 0x801e
+   B 801DA880 beqz $a1, L
+   B 801DA884 lui $v1, 0x8005
+   H 801DA950 lui $s0, 0x801e
+  -- replace
+   B 801DA890 addiu $v0, $zero, 0x515
+   H 801DA95C addiu $v0, $zero, 0x67
+  -- replace
+   B 801DA898 sltiu $v0, $a1, 0x516
+   B 801DA89C beqz $v0, L
+   B 801DA8A0 addiu $v0, $zero, 0x514
+   B 801DA8A4 beq $a1, $v0, L
+   B 801DA8A8 lui $v0, 0x801e
+   H 801DA964 lui $s1, 0x801e
+  -- insert
+   H 801DA978 sltu $v0, $a1, $v0
+   H 801DA97C bnez $v0, L
+   H 801DA980 lui $v1, 0x801e
+  -- replace
+   B 801DA8D0 lui $s0, 0x801e
+   H 801DA998 sw $v0, 0xee8($v1)  ; [801E0EE8]
+   H 801DA99C j L
+   H 801DA9A0 addiu $v1, $zero, 0xf
+   H 801DA9A4 addiu $v0, $a0, 0x1314
+   H 801DA9A8 sw $v0, 0xee8($v1)
+   H 801DA9AC j L
+   H 801DA9B0 addiu $v1, $zero, 0x13
+   H 801DA9B4 addiu $v1, $zero, 0x15
+   H 801DA9B8 lui $v0, 0x801e
+   H 801DA9BC sb $v1, 0x36dd($a0)
+   H 801DA9C0 j L
+   H 801DA9C4 sb $v1, LO($v0)  ; D+7D
+   H 801DA9C8 addiu $v0, $a0, 0x1214
+   H 801DA9CC sw $v0, 0x11e8($v1)
+   H 801DA9D0 j L
+   H 801DA9D4 addiu $v1, $zero, 0x12
+   H 801DA9D8 addiu $v0, $a0, 0x1414
+   H 801DA9DC sw $v0, 0x11e8($v1)
+   H 801DA9E0 j L
+   H 801DA9E4 addiu $v1, $zero, 0x14
+   H 801DA9E8 addiu $v0, $a0, 0x1614
+   H 801DA9EC sw $v0, 0x11e8($v1)
+   H 801DA9F0 addiu $v1, $zero, 0x16
+   H 801DA9F4 lui $v0, 0x801e
+   H 801DA9F8 sb $v1, 0x36df($a0)
+   H 801DA9FC j L
+   H 801DAA00 sb $v1, LO($v0)  ; D+7E
+  -- replace
+   B 801DA8FC lw $a2, 0x34($v0)
+   H 801DAA2C lw $a2, 0xc($v0)
+  -- replace
+   B 801DA904 lhu $v0, 0x28($a2)
+   H 801DAA34 lhu $v0, 0x58($a2)
+  -- delete
+   B 801DA90C addiu $v0, $v0, 0x1e
+  -- replace
+   B 801DA914 lhu $v1, 0x2a($a2)
+   B 801DA918 addiu $v0, $zero, 0xa
+   H 801DAA40 lhu $v1, 0x5a($a2)
+   H 801DAA44 addiu $v0, $zero, 0x10
+  -- replace
+   B 801DA920 addiu $v0, $zero, 0x50
+   H 801DAA4C addiu $v0, $zero, 0x70
+  -- delete
+   B 801DA928 addiu $v1, $v1, 0xa0
+  -- insert
+   H 801DAA60 addiu $a1, $a1, 0x18
+  -- replace
+   B 801DA93C addiu $a1, $a1, 0x14
+   H 801DAA68 addiu $a2, $a2, 8
+  -- insert
+   H 801DAA74 lui $s1, 0x801e
+  -- replace
+   B 801DA970 lw $a2, 0x34($v0)
+   H 801DAAA0 lw $a2, 0xc($v0)
+  -- replace
+   B 801DA978 lhu $v0, 0x28($a2)
+   H 801DAAA8 lhu $v0, 0x58($a2)
+  -- delete
+   B 801DA980 addiu $v0, $v0, 0x14
+   B 801DA984 sh $v0, 0x10($sp)
+   B 801DA988 lhu $v1, 0x2a($a2)
+   B 801DA98C addiu $v0, $zero, 0xa
+   B 801DA990 sh $v0, 0x14($sp)
+   B 801DA994 addiu $v0, $zero, 0x50
+   B 801DA998 sh $v0, 0x16($sp)
+  -- replace
+   B 801DA9A0 addiu $v1, $v1, 0x50
+   B 801DA9A4 lui $s1, 0x801e
+   H 801DAAB4 addiu $v0, $v0, 0x10
+  -- replace
+   B 801DA9D0 lw $a2, 0x34($v0)
+   H 801DAAE0 lw $a2, 0xc($v0)
+  -- replace
+   B 801DA9D8 lhu $v0, 0x28($a2)
+   H 801DAAE8 lhu $v0, 0x58($a2)
+  -- replace
+   B 801DA9E0 addiu $v0, $v0, 0x14
+   H 801DAAF0 addiu $v0, $v0, 0x20
+  -- replace
+   B 801DA9E8 lhu $v1, 0x2a($a2)
+   B 801DA9EC addiu $v0, $zero, 0xa
+   H 801DAAF8 lhu $v1, 0x5a($a2)
+   H 801DAAFC addiu $v0, $zero, 0x10
+  -- replace
+   B 801DA9F4 addiu $v0, $zero, 0x50
+   H 801DAB04 addiu $v0, $zero, 0x70
+  -- delete
+   B 801DA9FC addiu $v1, $v1, 0xa0
+  -- insert
+   H 801DAB18 addiu $a1, $a1, 0x18
+  -- replace
+   B 801DAA10 addiu $a1, $a1, 0x14
+   H 801DAB20 addiu $a2, $a2, 8
+  -- insert
+   H 801DAB2C lui $v0, 0x801e
+  -- replace
+   B 801DAA20 sb $zero, LO($v0)
+   B 801DAA24 lui $v1, 0x801e
+   H 801DAB34 sb $zero, LO($v0)  ; D+7F
+  -- replace
+   B 801DAA30 sb $v0, LO($v1)  ; D+7F
+   H 801DAB40 sb $v0, LO($v1)
+  -- replace
+   B 801DAA48 sb $v0, LO($v1)  ; D+80
+   H 801DAB58 sb $v0, LO($v1)
+   H 801DAB5C addiu $v0, $a0, 0xf14
+   H 801DAB60 addiu $s1, $zero, 0xf
+   H 801DAB64 sw $v0, 0xee8($v1)
+   H 801DAB68 addiu $v0, $a0, 0x1214
+   H 801DAB6C addiu $s0, $zero, 0x12
+   H 801DAB70 sb $s1, 0x36dd($a0)
+   H 801DAB74 sw $v0, 0x11e8($v1)
+   H 801DAB78 lui $v1, 0x8005
+   H 801DAB7C sb $s0, 0x36df($a0)
+  -- replace
+   B 801DAA50 addiu $v1, $v1, 0x7e54  ; =801E7E54
+   H 801DAB84 addiu $v1, $v1, 0x7e54  ; =80057E54
+  -- replace
+   B 801DAA64 lw $a2, 0x34($v0)
+   B 801DAA68 addiu $s0, $zero, 0xa
+   B 801DAA6C lhu $v0, 0x28($a2)
+   H 801DAB98 lw $a2, 0xc($v0)
+   H 801DAB9C nop 
+   H 801DABA0 lhu $v0, 0x58($a2)
+  -- delete
+   B 801DAA74 addiu $v0, $v0, 0x1e
+  -- replace
+   B 801DAA7C lhu $v1, 0x2a($a2)
+   B 801DAA80 addiu $v0, $zero, 0x50
+   B 801DAA84 sh $s0, 0x14($sp)
+   H 801DABAC lhu $v1, 0x5a($a2)
+   H 801DABB0 addiu $v0, $zero, 0x10
+   H 801DABB4 sh $v0, 0x14($sp)
+   H 801DABB8 addiu $v0, $zero, 0x70
+  -- delete
+   B 801DAA8C addiu $v1, $v1, 0xa0
+  -- insert
+   H 801DABCC addiu $a1, $a1, 0x18
+  -- replace
+   B 801DAAA0 addiu $a1, $a1, 0x14
+   H 801DABD4 addiu $a2, $a2, 8
+  -- delete
+   B 801DAAB8 lui $v1, 0x801e
+  -- replace
+   B 801DAAC0 addiu $v0, $zero, 9
+   B 801DAAC4 sb $v0, LO($v1)  ; D+7D
+   H 801DABF0 lui $v0, 0x801e
+   H 801DABF4 sb $s1, LO($v0)  ; D+7D
+===== attack: BDOG 801DAAE4 (88 ins)  HAMM 801DAC14 (88 ins)  ratio 1.000
+===== blink: BDOG 801DAC44 (65 ins)  HAMM 801DAD74 (65 ins)  ratio 1.000
+===== frame: BDOG 801DAD48 (199 ins)  HAMM 801DAE78 (187 ins)  ratio 0.813
+  -- replace
+   B 801DAE18 lw $s1, 0x34($v0)
+   H 801DAF48 lw $s1, 0xc($v0)
+  -- replace
+   B 801DAE40 nop 
+   H 801DAF70 addiu $a0, $zero, 0x80
+  -- replace
+   B 801DAE54 nop 
+   H 801DAF84 move $a1, $a0
+  -- replace
+   B 801DAE60 addiu $v0, $zero, 0x6d
+   B 801DAE64 sw $zero, 0x10($sp)
+   H 801DAF90 addiu $v0, $zero, 0xd8
+   H 801DAF94 sw $v0, 0x10($sp)
+   H 801DAF98 addiu $v0, $zero, 0xe0
+  -- replace
+   B 801DAE70 addiu $v0, $zero, 0x40
+   H 801DAFA4 addiu $v0, $zero, 0x28
+  -- replace
+   B 801DAE78 addiu $v0, $zero, 0x2f
+   H 801DAFAC addiu $v0, $zero, 0x20
+  -- replace
+   B 801DAE80 addiu $v1, $v1, 0x140
+   H 801DAFB4 addiu $v1, $v1, 0x240
+  -- replace
+   B 801DAE90 lui $a0, 0x2e8b
+   H 801DAFC4 move $a2, $a0
+  -- insert
+   H 801DAFCC lui $v0, 0x8007
+  -- delete
+   B 801DAE9C ori $a0, $a0, 0xa2e9  ; =2E8BA2E9
+   B 801DAEA0 sll $v1, $v1, 6
+   B 801DAEA4 mult $v1, $a0
+   B 801DAEA8 lui $v0, 0x8007
+  -- delete
+   B 801DAEB8 addiu $a0, $zero, 0x80
+   B 801DAEBC move $a1, $a0
+   B 801DAEC0 move $a2, $a0
+   B 801DAEC4 sra $v1, $v1, 0x1f
+  -- replace
+   B 801DAECC mfhi $t0
+   B 801DAED0 sra $v0, $t0, 4
+   B 801DAED4 subu $v0, $v0, $v1
+   H 801DAFE4 srl $v0, $v1, 0x1f
+   H 801DAFE8 addu $v1, $v1, $v0
+   H 801DAFEC sra $v1, $v1, 1
+  -- replace
+   B 801DAEDC sw $v0, 0x28($sp)
+   H 801DAFF4 sw $v1, 0x28($sp)
+  -- replace
+   B 801DAF30 lw $s1, 0x34($v0)
+   H 801DB048 lw $s1, 0xc($v0)
+  -- replace
+   B 801DAF58 nop 
+   H 801DB070 addiu $a0, $zero, 0x80
+  -- replace
+   B 801DAF6C nop 
+   H 801DB084 move $a1, $a0
+  -- replace
+   B 801DAF78 addiu $v0, $zero, 0x6d
+   B 801DAF7C sw $zero, 0x10($sp)
+   H 801DB090 addiu $v0, $zero, 0xd8
+   H 801DB094 sw $v0, 0x10($sp)
+   H 801DB098 addiu $v0, $zero, 0xe0
+  -- replace
+   B 801DAF88 addiu $v0, $zero, 0x40
+   H 801DB0A4 addiu $v0, $zero, 0x28
+  -- replace
+   B 801DAF90 addiu $v0, $zero, 0x2f
+   H 801DB0AC addiu $v0, $zero, 0x20
+  -- replace
+   B 801DAF98 addiu $v1, $v1, 0x140
+   H 801DB0B4 addiu $v1, $v1, 0x240
+  -- replace
+   B 801DAFA8 lui $a0, 0x2e8b
+   H 801DB0C4 move $a2, $a0
+  -- insert
+   H 801DB0CC lui $v0, 0x8007
+  -- delete
+   B 801DAFB4 ori $a0, $a0, 0xa2e9  ; =2E8BA2E9
+   B 801DAFB8 sll $v1, $v1, 6
+   B 801DAFBC mult $v1, $a0
+   B 801DAFC0 lui $v0, 0x8007
+  -- delete
+   B 801DAFD0 addiu $a0, $zero, 0x80
+   B 801DAFD4 move $a1, $a0
+   B 801DAFD8 move $a2, $a0
+   B 801DAFDC sra $v1, $v1, 0x1f
+  -- replace
+   B 801DAFE4 mfhi $t0
+   B 801DAFE8 sra $v0, $t0, 4
+   B 801DAFEC subu $v0, $v0, $v1
+   H 801DB0E4 srl $v0, $v1, 0x1f
+   H 801DB0E8 addu $v1, $v1, $v0
+   H 801DB0EC sra $v1, $v1, 1
+  -- replace
+   B 801DAFF4 sw $v0, 0x28($sp)
+   H 801DB0F4 sw $v1, 0x28($sp)
+===== init: BDOG 801DB064 (19 ins)  HAMM 801DB164 (101 ins)  ratio 0.300
+  -- insert
+   H 801DB170 addiu $a2, $s0, 0x1314
+   H 801DB174 addiu $a0, $s0, 0xf14
+   H 801DB178 addiu $v1, $s0, 0x14
+  -- insert
+   H 801DB180 lw $v0, 0xf28($v1)
+   H 801DB184 addiu $a1, $s0, 0xf34
+   H 801DB188 sw $v0, 0x1328($v1)
+   H 801DB18C lw $t1, ($a0)
+   H 801DB190 lw $t2, 4($a0)
+   H 801DB194 lw $t3, 8($a0)
+   H 801DB198 lw $t4, 0xc($a0)
+   H 801DB19C sw $t1, ($a2)
+   H 801DB1A0 sw $t2, 4($a2)
+   H 801DB1A4 sw $t3, 8($a2)
+   H 801DB1A8 sw $t4, 0xc($a2)
+   H 801DB1AC addiu $a0, $a0, 0x10
+   H 801DB1B0 bne $a0, $a1, L
+   H 801DB1B4 addiu $a2, $a2, 0x10
+   H 801DB1B8 addiu $a3, $v1, 0x1400
+   H 801DB1BC addiu $a1, $v1, 0x1200
+   H 801DB1C0 lw $t1, ($a0)
+   H 801DB1C4 lw $t2, 4($a0)
+   H 801DB1C8 sw $t1, ($a2)
+   H 801DB1CC sw $t2, 4($a2)
+   H 801DB1D0 lw $v0, 0x1228($v1)
+   H 801DB1D4 addiu $a0, $v1, 0x1220
+   H 801DB1D8 sw $v0, 0x1428($v1)
+   H 801DB1DC lw $t1, ($a1)
+   H 801DB1E0 lw $t2, 4($a1)
+   H 801DB1E4 lw $t3, 8($a1)
+   H 801DB1E8 lw $t4, 0xc($a1)
+   H 801DB1EC sw $t1, ($a3)
+   H 801DB1F0 sw $t2, 4($a3)
+   H 801DB1F4 sw $t3, 8($a3)
+   H 801DB1F8 sw $t4, 0xc($a3)
+   H 801DB1FC addiu $a1, $a1, 0x10
+   H 801DB200 bne $a1, $a0, L
+   H 801DB204 addiu $a3, $a3, 0x10
+   H 801DB208 addiu $t0, $v1, 0x1500
+   H 801DB20C addiu $a0, $v1, 0xf00
+   H 801DB210 lw $t1, ($a1)
+   H 801DB214 lw $t2, 4($a1)
+   H 801DB218 sw $t1, ($a3)
+   H 801DB21C sw $t2, 4($a3)
+   H 801DB220 lw $v0, 0xf28($v1)
+   H 801DB224 addiu $a1, $v1, 0xf20
+   H 801DB228 sw $v0, 0x1528($v1)
+   H 801DB22C lw $t1, ($a0)
+   H 801DB230 lw $t2, 4($a0)
+   H 801DB234 lw $t3, 8($a0)
+   H 801DB238 lw $t4, 0xc($a0)
+   H 801DB23C sw $t1, ($t0)
+   H 801DB240 sw $t2, 4($t0)
+   H 801DB244 sw $t3, 8($t0)
+   H 801DB248 sw $t4, 0xc($t0)
+   H 801DB24C addiu $a0, $a0, 0x10
+   H 801DB250 bne $a0, $a1, L
+   H 801DB254 addiu $t0, $t0, 0x10
+   H 801DB258 addiu $a3, $v1, 0x1600
+   H 801DB25C addiu $a2, $v1, 0x1200
+   H 801DB260 lw $t1, ($a0)
+   H 801DB264 lw $t2, 4($a0)
+   H 801DB268 sw $t1, ($t0)
+   H 801DB26C sw $t2, 4($t0)
+   H 801DB270 lw $v0, 0x1228($v1)
+   H 801DB274 addiu $a0, $v1, 0x1220
+   H 801DB278 sw $v0, 0x1628($v1)
+   H 801DB27C lw $t1, ($a2)
+   H 801DB280 lw $t2, 4($a2)
+   H 801DB284 lw $t3, 8($a2)
+   H 801DB288 lw $t4, 0xc($a2)
+   H 801DB28C sw $t1, ($a3)
+   H 801DB290 sw $t2, 4($a3)
+   H 801DB294 sw $t3, 8($a3)
+   H 801DB298 sw $t4, 0xc($a3)
+   H 801DB29C addiu $a2, $a2, 0x10
+   H 801DB2A0 bne $a2, $a0, L
+   H 801DB2A4 addiu $a3, $a3, 0x10
+   H 801DB2A8 move $a0, $s0
+   H 801DB2AC move $a1, $zero
+   H 801DB2B0 lw $t1, ($a2)
+   H 801DB2B4 lw $t2, 4($a2)
+   H 801DB2B8 sw $t1, ($a3)
+  -- replace
+   B 801DB078 move $a1, $zero
+   H 801DB2C0 sw $t2, 4($a3)
+===== hit: BDOG 801DB0B0 (263 ins)  HAMM 801DB2F8 (263 ins)  ratio 0.996
+  -- replace
+   B 801DB108 addiu $a0, $zero, 0x1d04
+   H 801DB350 addiu $a0, $zero, 0x1306
+===== dispatch: BDOG 801DB4CC (47 ins)  HAMM 801DB714 (47 ins)  ratio 1.000
+===== hold: BDOG 801DB588 (55 ins)  HAMM 801DB7D0 (55 ins)  ratio 1.000
+===== rise: BDOG 801DB664 (130 ins)  HAMM 801DB8AC (101 ins)  ratio 0.571
+  -- replace
+   B 801DB674 move $a3, $a0
+   B 801DB678 lui $v0, 0x801e
+   B 801DB67C addiu $a0, $v0, LO  ; D+30
+   H 801DB8BC move $t2, $a0
+   H 801DB8C0 lui $t1, 0x801e
+   H 801DB8C4 addiu $a1, $t1, LO  ; D+30
+  -- replace
+   B 801DB684 lw $v1, 0x3c($a0)
+   B 801DB688 lw $v0, 0x74e8($v0)  ; [800774E8]
+   H 801DB8CC lw $v1, 0x3c($a1)
+   H 801DB8D0 lw $a0, 0x74e8($v0)  ; [800774E8]
+  -- replace
+   B 801DB690 mult $v1, $v0
+   B 801DB694 lw $v0, 0x34($a0)
+   B 801DB698 mflo $t0
+   B 801DB69C addu $v0, $v0, $t0
+   B 801DB6A0 sw $v0, 0x34($a0)
+   H 801DB8D8 mult $v1, $a0
+   H 801DB8DC lw $v0, 0x34($a1)
+   H 801DB8E0 mflo $t3
+   H 801DB8E4 addu $v0, $v0, $t3
+   H 801DB8E8 sw $v0, 0x34($a1)
+  -- replace
+   B 801DB6AC lui $v0, 0x8009
+   H 801DB8F4 lui $v1, 0x8005
+  -- replace
+   B 801DB6B4 sw $v0, 0x34($a0)
+   B 801DB6B8 lui $v0, 0x8009
+   B 801DB6BC lw $v0, 0x79d4($v0)  ; [800979D4]
+   B 801DB6C0 nop 
+   B 801DB6C4 lbu $v1, ($v0)
+   B 801DB6C8 addiu $v0, $zero, 0xb
+   B 801DB6CC bne $v1, $v0, L
+   B 801DB6D0 lui $v1, 0x8005
+   B 801DB6D4 lw $v0, 0x34($a0)
+   H 801DB8FC sw $v0, 0x34($a1)
+  -- replace
+   B 801DB6DC andi $v0, $v0, 0xfff
+   H 801DB904 lw $a3, 0x38($a1)
+   H 801DB908 lw $t0, 0x34($a1)
+   H 801DB90C mult $a3, $a0
+   H 801DB910 andi $v0, $t0, 0xfff
+  -- replace
+   B 801DB6EC nop 
+   H 801DB920 lw $a0, 0x30($a1)
+  -- replace
+   B 801DB6F8 lw $v1, 0x14($a0)
+   B 801DB6FC j L
+   B 801DB700 sra $v0, $v0, 4
+   B 801DB704 lw $v0, 0x34($a0)
+   B 801DB708 addiu $v1, $v1, 0x1b74
+   B 801DB70C andi $v0, $v0, 0xfff
+   B 801DB710 sll $v0, $v0, 1
+   B 801DB714 addu $v0, $v0, $v1
+   B 801DB718 lh $v1, ($v0)
+   B 801DB71C nop 
+   B 801DB720 sll $v0, $v1, 1
+   B 801DB724 addu $v0, $v0, $v1
+   B 801DB728 sll $v0, $v0, 3
+   B 801DB72C addu $v0, $v0, $v1
+   B 801DB730 lw $v1, 0x14($a0)
+   B 801DB734 sra $v0, $v0, 6
+   B 801DB738 addu $v1, $v1, $v0
+   B 801DB73C sw $v1, 4($a0)
+   B 801DB740 lui $a2, 0x801e
+   B 801DB744 addiu $a1, $a2, LO  ; D+30
+   B 801DB748 lui $v0, 0x8007
+   B 801DB74C lw $a0, 0x38($a1)
+   B 801DB750 lw $v0, 0x74e8($v0)  ; [800774E8]
+   B 801DB754 nop 
+   B 801DB758 mult $a0, $v0
+   B 801DB75C lw $v0, 0x30($a1)
+   B 801DB760 mflo $t0
+   B 801DB764 addu $v1, $v0, $t0
+   B 801DB768 slti $v0, $v1, 0x1000
+   H 801DB92C lw $v1, 0x14($a1)
+   H 801DB930 sra $v0, $v0, 5
+   H 801DB934 addu $a2, $v1, $v0
+   H 801DB938 sw $a2, 4($a1)
+   H 801DB93C mflo $t3
+   H 801DB940 addu $a0, $a0, $t3
+   H 801DB944 slti $v0, $a0, 0x1000
+  -- replace
+   B 801DB770 sw $v1, 0x30($a1)
+   B 801DB774 addiu $v0, $v1, -0x1000
+   H 801DB94C sw $a0, 0x30($a1)
+   H 801DB950 addiu $v0, $a0, -0x1000
+  -- replace
+   B 801DB77C addiu $v0, $a0, -0xa
+   H 801DB958 addiu $v0, $a3, -0xa
+  -- delete
+   B 801DB78C lw $v1, 0x34($a1)
+  -- replace
+   B 801DB794 bne $v1, $v0, L
+   H 801DB96C bne $t0, $v0, L
+  -- delete
+   B 801DB79C lw $a0, 4($a1)
+  -- replace
+   B 801DB7B0 sw $a0, 0x14($a1)
+   B 801DB7B4 lbu $v0, 3($a3)
+   H 801DB984 sw $a2, 0x14($a1)
+   H 801DB988 lbu $v0, 3($t2)
+  -- replace
+   B 801DB7D8 sw $v0, LO($a2)  ; D+30
+   B 801DB7DC lbu $v0, 3($a3)
+   H 801DB9AC sw $v0, LO($t1)  ; D+30
+   H 801DB9B0 lbu $v0, 3($t2)
+  -- replace
+   B 801DB804 lbu $v0, 3($a3)
+   H 801DB9D8 lbu $v0, 3($t2)
+  -- replace
+   B 801DB850 sw $v0, LO($a2)  ; D+30
+   H 801DBA24 sw $v0, LO($t1)  ; D+30
+  -- replace
+   B 801DB860 sw $v0, LO($a2)  ; D+30
+   H 801DBA34 sw $v0, LO($t1)  ; D+30
+===== fall: BDOG 801DB86C (87 ins)  HAMM 801DBA40 (87 ins)  ratio 1.000
+===== wobble: BDOG 801DB9C8 (88 ins)  HAMM 801DBB9C (88 ins)  ratio 1.000
+===== end: BDOG 801DBB28 (43 ins)  HAMM 801DBCFC (43 ins)  ratio 1.000
+===== draw: BDOG 801DBBD4 (64 ins)  HAMM 801DBDA8 (64 ins)  ratio 1.000

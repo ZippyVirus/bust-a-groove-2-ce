@@ -1,0 +1,36 @@
+{
+ "mode": "rosterload",
+ "image": "C:\\workspace\\burger-dog-port-20261105\\BAG2_build\\tests\\burger-dog\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2371/mcp",
+ "checks": [
+  {
+   "name": "load screens captured (cpu)",
+   "ok": true,
+   "states": 15
+  }
+ ],
+ "shots": [
+  "rosterload_cpu_00.png",
+  "rosterload_cpu_01.png",
+  "rosterload_cpu_02.png",
+  "rosterload_cpu_03.png",
+  "rosterload_cpu_04.png",
+  "rosterload_cpu_05.png",
+  "rosterload_cpu_06.png",
+  "rosterload_cpu_07.png",
+  "rosterload_cpu_08.png",
+  "rosterload_cpu_09.png",
+  "rosterload_cpu_10.png",
+  "rosterload_cpu_11.png",
+  "rosterload_cpu_12.png",
+  "rosterload_cpu_13.png",
+  "rosterload_cpu_14.png",
+  "rosterload_cpu_15.png",
+  "rosterload_cpu_16.png",
+  "rosterload_cpu_17.png",
+  "rosterload_cpu_18.png",
+  "rosterload_cpu_19.png",
+  "rosterload_cpu_20.png",
+  "rosterload_cpu_21.png"
+ ]
+}

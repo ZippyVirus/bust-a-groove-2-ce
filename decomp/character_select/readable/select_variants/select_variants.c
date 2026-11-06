@@ -256,7 +256,10 @@ static void draw_stats_labels(int side,const SelectVariant *v,int number,int tot
  * rule compares select objects, so two variants of one family (BAG2 Heat and BAG1 Heat) would have
  * one costume flipped although they are different characters (2026-11-02): when an identity was
  * applied on either side, both sides of that family get the costume their variant chose, and only
- * two equal final (id, costume) pairs flip the later player's costume, as the native rule does. */
+ * two equal final (id, costume) pairs flip the later player's costume, as the native rule does.
+ * Dance View (game type 4) has no route for added character ids (L1/R1 skip identity variants there):
+ * a family whose shown variant has its own identity commits through the native chain instead
+ * (2026-11-05: Burger Dog's cell, whose variants are all the roster port, stays Hamm there as before). */
 static void apply_identities(void)
 {
     const SelectVariant *v[2];
@@ -270,7 +273,7 @@ static void apply_identities(void)
         if (st.confirmed[side] && (u8)c->index < 24)
             SELECT_OBJECTS[side] = c->index;   /* where CharacterSelect_LoadUnlocks reopens the cursor */
     }
-    if (!own)
+    if (!own || GAME_TYPE == 4)
         return;
     same = CURSORS[0].index == CURSORS[1].index && v[0] && v[1];
     for (side = 0; side < 2; side++) {
