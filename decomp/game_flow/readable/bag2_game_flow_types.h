@@ -35,8 +35,10 @@ typedef struct Rgb4 {
 typedef struct MatchSide {
     s16 force_clip;         /* +00 >=0: clip forced with anim mode 5, then -1. Likely */
     u16 command_id;         /* +02 command offered this bar: 1..42 normal, 50..80 special; tables 0x8004EDCC / 0x8004F00C. Confirmed */
-    u16 first_mask;         /* +04 first button mask of the command (copied to SideAnim.first_mask). Likely */
-    u16 prev_first_mask;    /* +06 first_mask of the previous command. Likely */
+    u16 first_mask;         /* +04 FINAL button of the command = masks[0] (sequences are stored final-first);
+                             * copied to SideAnim.first_mask for the CPU. Confirmed 2026-11-06 (Command_SelectNext,
+                             * PadJudge_RecognizeCommand). Name kept: compiled by decomp/timing_display. */
+    u16 prev_first_mask;    /* +06 final button of the previous command. Likely */
     u8  command_len;        /* +08 button masks in the command; CPU fails if steps < len-1. Likely */
     u8  special_used_a[3];  /* +09 used flags for special candidates 0x8004ED94[3] (specials 0x32..0x34). Likely */
     u8  special_used_b[6];  /* +0C used flags for candidates 0x8004ED9C[6]. Likely */
@@ -48,15 +50,19 @@ typedef struct MatchSide {
     u16 level;              /* +1C 0..4 from score thresholds 0x80052794 (Score_UpdateTier); Practice shows level+1. Confirmed */
     s16 attack_timer;       /* +1E frames, two bars at launch, decays by g_FrameStep. Likely */
     s16 sitout_bars;        /* +20 bars this side does not dance; nonzero -> command 0. Likely */
-    s16 recover_bars;       /* +22 bars after a hit / big move. Unknown name */
-    s16 timer_0x24;         /* +24 one bar while an attack is in flight; decays. Unknown */
+    s16 recover_bars;       /* +22 bars the dancer is busy after a hit (3) or a two-bar move (2); while 0 the hit
+                             * flag +2E clears, while < 2 last_attacker resets. Likely */
+    s16 timer_0x24;         /* +24 set to one bar each judged bar while attack_state != 0; decays by g_FrameStep.
+                             * No reader in Game Flow or the main executable (2026-11-06 xrefs); probably read by
+                             * stage/character overlays. Unknown */
     s16 attack_power;       /* +26 1 at launch, +1 per counter; odd = travelling to the opponent. Likely */
     u8  big_move;           /* +28 1 = big move this bar, skip attack classification. Likely */
     u8  miss;               /* +29 bar missed; shows "MISS" pop-up and grey CLUT row. Likely */
     u8  result_kind;        /* +2A 0 none, 1 move, 2 attack/dodge command. Likely */
     u8  perfect;            /* +2B |timing| <= perfect window. Confirmed */
     u8  attack_state;       /* +2C 0 none, 1 launched, 2 countered. Likely */
-    u8  hit_flag_a;         /* +2D set when hit this bar. Unknown */
+    u8  hit_flag_a;         /* +2D landed hit this bar; cleared at every judged bar. No main-exe reader; read by
+                             * character overlays (decomp/hamm/hamm_burger.c). Likely */
     u8  hit_flag_b;         /* +2E hit; next solo turn goes to the other side; suppresses a miss pop-up. Likely */
     u8  last_attacker;      /* +2F character that hit this side, 0xFF none. Likely */
     u8  cpu_level;          /* +30 CE: this side's CPU level, g_CpuLevel at match reset (800998E0),
@@ -68,16 +74,20 @@ typedef struct MatchSide {
 
 /* Per-side dancer animation / input record, 0x8005E2E8 + side*0x24 (g_SideAnim). */
 typedef struct SideAnim {
-    s32 field_0x00;         /* +00 frame value compared with the bar's 4th beat. Unknown */
-    s32 field_0x04;         /* +04 frame value compared with the XA clock before judging. Unknown */
+    s32 field_0x00;         /* +00 window_open: XA clock from which presses count, = clock + g_InputWindowDelay at
+                             * PadJudge_OpenWindow (80011700). Confirmed 2026-11-06 (name kept for compiled users) */
+    s32 field_0x04;         /* +04 last_read_clock: XA clock of the last PadJudge_ReadBar, 0 at window open.
+                             * Confirmed 2026-11-06 */
     s16 input_time;         /* +08 bar-relative frame of the last input, <0 none (0 for CPU). Likely */
     s16 input_gauge_x;      /* +0A gauge X cached by TimingGauge_Draw; -1 when the bar is hidden. Likely */
     s16 timing_offset;      /* +0C input timing error in frames. Likely */
-    u8  gauge_flash_req;    /* +0E nonzero reloads the gauge flash timer; cleared by CPU input. Unknown meaning */
+    u8  gauge_flash_req;    /* +0E just_flash: 1 when the judged final press was within g_JudgeWindowPerfect
+                             * (PadJudge_FinishBar); reloads the gauge flash timer; cleared by CPU input. Confirmed */
     s8  gauge_flash_timer;  /* +0F >0 draws the window bar red; decays by g_FrameStep. Likely */
     s8  steps_entered;      /* +10 command steps entered; -1 = the CPU will slip. Likely */
     s8  steps_latched;      /* +11 steps_entered latched before judging. Likely */
-    u16 first_mask;         /* +12 copy of MatchSide.first_mask (CPU path). Unknown use */
+    u16 first_mask;         /* +12 pressed_final: final-mask buttons of the judged press (human, PadJudge_FinishBar)
+                             * or the command's final button (CPU); icon of the JUST button pop-up. Confirmed */
     s16 entered_cmd;        /* +14 command the side entered, 0 none. Likely */
     s16 judged_cmd;         /* +16 judged result or miss clip 0x7C..0x81. Likely */
     s16 next_clip;          /* +18 clip to start this frame, -1 none (0x6A at scene load). Confirmed */

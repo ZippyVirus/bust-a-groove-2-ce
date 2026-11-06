@@ -464,8 +464,8 @@
    "address": "80031E70",
    "component": "Main Executable",
    "name": "Match_ReplayReset",
-   "confidence": "Unknown",
-   "evidence": "Called when a retry/continue replays the same match, after stopping voices (Game Flow slice D)."
+   "confidence": "Likely",
+   "evidence": "2026-11-06 Studio pseudocode: Frame_ResetGraphics; per side with a dancer: flags, motion words, scale 0x1000, spawn transform/root restored (+0x1514.. -> +0x14E4.., +0x1524.. -> +0x14B8..), model node reset 80031E50 (character-specific node offsets 8, 11, 13, 17), companion actor likewise, per-character init 0x800549FC[side*19+character]; then stage reset 8002F0E8 and stage-kind callback 0x80055F98. Called on retry/continue. readable/battle_support.c."
   },
   {
    "address": "80022BE4",
@@ -499,8 +499,8 @@
    "address": "80030600",
    "component": "Main Executable",
    "name": "Actor_SendEvent",
-   "confidence": "Likely",
-   "evidence": "(actor, event): per-character events (0x848/0x849/0x852, 0x640) and pending clip events. docs: actor method on the host."
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 instructions 80030600..800306B0: handler 0x800565DC[(actor side & 1) * 19 + character](actor, event); word +4 & 0x2FF == 0x20C (character 12 Columbo, companion bit) uses entry 5 of the row. readable/battle_support.c."
   },
   {
    "address": "80033324",
@@ -521,28 +521,28 @@
    "component": "Main Executable",
    "name": "PadJudge_ReadBar",
    "confidence": "Confirmed",
-   "evidence": "Current Studio decompile/disassembly 2026-11-02, 80011C3C..80011EFC: replays newly sampled history at +side*0x4A0, reads that side's mode, counts entries through 80011758, and updates +08 only through FINAL masks 8004EDAC. The broader ENTRY masks 8004EDB4 also permit arrows. Readable reconstruction: readable/pad_input.c; snapshots: notes/gameplay_fixes_20261103/studio_reads."
+   "evidence": "Current Studio decompile/disassembly 2026-11-02, 80011C3C..80011EFC: replays newly sampled history at +side*0x4A0, reads that side's mode, counts entries through 80011758, and updates +08 only through FINAL masks 8004EDAC. The broader ENTRY masks 8004EDB4 also permit arrows. Readable reconstruction: readable/pad_input.c; snapshots: notes/gameplay_fixes_20261103/studio_reads. 2026-11-06: tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack)."
   },
   {
    "address": "80011F00",
    "component": "Main Executable",
    "name": "PadJudge_FinishBar",
-   "confidence": "Unknown",
-   "evidence": "(side, cmd): finishes the human input for the bar."
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 every instruction 80011F00..80012080 and tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack). (side, command), once per bar per human side at beat 4 + good window: scans back from the newest sample to min(window_open, g_BarStartFrame), judges only the newest final-mask press: SideAnim +12 pressed buttons, +08 input_time = clock - bar start, +14 entered_cmd = PadJudge_RecognizeCommand, +0C timing_offset = clock - (bar start + g_BarJudgeOffset) (frames from the 4th beat), +0E = |offset| <= g_JudgeWindowPerfect. No final press leaves input_time -1 (no judgement, no miss). readable/pad_input.c."
   },
   {
    "address": "8001361C",
    "component": "Main Executable",
    "name": "Exe_FrameUpdateA",
-   "confidence": "Unknown",
-   "evidence": "Per-frame exe update that also runs while paused (2100 bytes). 2026-11-03: final block 80013D64..80013E4F reconciled in readable/camera_frame_excerpt.c. Native camera modes run before final camera build call at80013E18, replaced by the BAG1 wrapper for ports. Hamm cold-boot phase3->4 overwrote eye(-2359,424,-3457) with native home(0,752,4000); the CE wrapper now reapplies its cached pose during phase4 before result flags."
+   "confidence": "Likely",
+   "evidence": "Per-frame exe update that also runs while paused (2100 bytes). 2026-11-03: final block 80013D64..80013E4F reconciled in readable/camera_frame_excerpt.c. Native camera modes run before final camera build call at80013E18, replaced by the BAG1 wrapper for ports. Hamm cold-boot phase3->4 overwrote eye(-2359,424,-3457) with native home(0,752,4000); the CE wrapper now reapplies its cached pose during phase4 before result flags. 2026-11-06: role Likely = per-frame match camera director. With game type not 3..5, section none/both and owner 0x8005E525 == 0: P1 attack_state 8005FC44 only -> owner 1, P2 8005FC76 only -> owner 2, both -> owner 3 (hold 0x8005E44E 30/30/0; stage kind 11: 25). Then solo-turn, result and Fever shots and Camera_BuildView. Name kept for continuity; readable/battle_support.c."
   },
   {
    "address": "8002F1EC",
    "component": "Main Executable",
    "name": "Exe_FrameUpdateB",
-   "confidence": "Unknown",
-   "evidence": "Per-frame exe update that also runs while paused; overlay #3 calls it too."
+   "confidence": "Likely",
+   "evidence": "2026-11-06 Studio pseudocode: per-frame stage update and draw. Stage-kind callback 0x80052F44 before and 0x80052F78 after; RotTransPers on-screen test of each stage node; Stage_DrawNodeList for visible nodes (forced visible nodes for stage kinds 5, 6, 12). Runs while paused and in overlay 3. Name kept for continuity."
   },
   {
    "address": "800187B0",
@@ -1023,7 +1023,7 @@
    "component": "Main Executable",
    "name": "PadJudge_CountCommandSteps",
    "confidence": "Confirmed",
-   "evidence": "Current Studio instructions 80011758..800118F0, 2026-11-02. Scans chronological 148-entry pad history against a reversed command list; ENTRY mask per side, tolerance count, final-button gate at judge-time argument. Called by PadJudge_ReadBar. Readable reconstruction readable/pad_input.c."
+   "evidence": "Current Studio instructions 80011758..800118F0, 2026-11-02. Scans chronological 148-entry pad history against a reversed command list; ENTRY mask per side, tolerance count, final-button gate at judge-time argument. Called by PadJudge_ReadBar. Readable reconstruction readable/pad_input.c. 2026-11-06: tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack)."
   },
   {
    "address": "8002A938",
@@ -1087,6 +1087,90 @@
    "name": "CE_EndingModelGameType",
    "confidence": "Confirmed",
    "evidence": "NEW CE 2026-11-06 (dead retail tail of 800240AC): Scene_LoadStep 80034248 game type for the P1 model step; 0 for ids >= 18 so ports load their own model in the ending."
+  },
+  {
+   "address": "80011700",
+   "component": "Main Executable",
+   "name": "PadJudge_OpenWindow",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 Studio 80011700..80011754 and tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack). (delay): both sides input_time=-1 (input_gauge_x=-1 first when it already was -1), entered_cmd=-1, steps_entered=0, +04=0, +00 window_open = XA clock + delay. Callers Command_SelectNext (g_InputWindowDelay 8005FBF5 = 5) and PadJudge_ResetSides (0). readable/pad_input.c."
+  },
+  {
+   "address": "800118F4",
+   "component": "Main Executable",
+   "name": "PadJudge_MatchBackward",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 Studio pseudocode and tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack). (history, index, seq, frames, tolerance, side): walks the 148-entry ring backward matching seq final-button-first; 1 matched, 0 not, -1 too many wrong bits (pressed & ~want & 0xF0FA). Retail passes only tolerance 0xFF: a wrong bit is fatal only before the first match. Only caller PadJudge_RecognizeCommand 80011BBC. readable/pad_input.c."
+  },
+  {
+   "address": "80011A04",
+   "component": "Main Executable",
+   "name": "PadJudge_RecognizeCommand",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 instructions 80011A04..80011C38 and tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack). (history, index, frames, command, side) -> u8 id: candidates {Jammer, Dodge, offered} from 8004F24C (modes 0-1) / 8004F25C (mode 2), ids 8004F26C {0x6E,0xAA,cmd}, tolerances 8004F270 {0xFF,0xFF,2}; slot 2 rewritten in place. Jammer/Dodge via PadJudge_MatchBackward; the offered command when (s8)steps_entered >= (u8)MatchSide.command_len. Invalid id clears slot 2. readable/pad_input.c."
+  },
+  {
+   "address": "80012084",
+   "component": "Main Executable",
+   "name": "PadJudge_ResetSides",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 Studio 80012084..800120BC and tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack). Both sides gauge_flash_timer=0, input_time=-1, +0E=0, then PadJudge_OpenWindow(0). Caller Match_ResetState (overlay 80099748). readable/pad_input.c."
+  },
+  {
+   "address": "80019AE0",
+   "component": "Main Executable",
+   "name": "Actor_StartEffect",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 instructions 80019AE0..80019BA0, jump table 0x80010198 over id-1 < 21. (actor, id): stores id at actor+0x1724; 1 -> 8001A640, 2/3 -> actor+0x1722 = 0/7 then 80019D20, 10..18 -> 8001B320, 19 -> 8001B320 and clears 0x8005E670[actor side], 21 -> 80018BE0; others store only. Battle callers: hit reaction id (0x800527D1 + attacker*2), streak 0x0F..0x13, counter 0x15. readable/battle_support.c."
+  },
+  {
+   "address": "8001A640",
+   "component": "Main Executable",
+   "name": "Effect_StartHitA",
+   "confidence": "Likely",
+   "evidence": "Actor_StartEffect id 1 (HitReaction value 1 for most attackers). Body not decompiled (2026-11-06)."
+  },
+  {
+   "address": "80019D20",
+   "component": "Main Executable",
+   "name": "Effect_StartHitB",
+   "confidence": "Likely",
+   "evidence": "Actor_StartEffect ids 2/3 (variant byte actor+0x1722 = 0 / 7); HitReaction value 2 for attackers 8 Hiro and 17 Hustle Kong. Body not decompiled (2026-11-06)."
+  },
+  {
+   "address": "8001B320",
+   "component": "Main Executable",
+   "name": "Effect_StartBurst",
+   "confidence": "Likely",
+   "evidence": "Actor_StartEffect ids 10..19 (streak reactions 0x0F..0x13): ids 10..14 radius 300/400/500/600 x actor scale +0x1518, ids 15..19 sizes from 0x8004F748.. x stage scale; particle state at actor+0x15A0; stage kind 11 shrinks the non-stage-side dancer. Studio pseudocode 2026-11-06."
+  },
+  {
+   "address": "80018BE0",
+   "component": "Main Executable",
+   "name": "Effect_StartCounterRing",
+   "confidence": "Likely",
+   "evidence": "Actor_StartEffect id 21 (perfect counter): 24 particles at angle step 0x2AA around the dancer (Capoeira/Chichi and Sally: between both bodies), duration from actor+0x1726 (set to one bar by Match_UpdateFrame), then +0x1726 cleared. Studio pseudocode 2026-11-06."
+  },
+  {
+   "address": "80013E50",
+   "component": "Main Executable",
+   "name": "Camera_InitMatch",
+   "confidence": "Likely",
+   "evidence": "2026-11-06 Studio pseudocode: resets the match camera director (owner 0x8005E525, shot timers 0x8005E41C..0x8005E44C, mode 0x8005E4CC), default eye (0,0x1F5,0xA6A), first stage camera path (80014300) or the game-type-4 result path, seeds the camera RNG with rand()*GetRCnt(2). Called by Match_Prepare, VsMatch_LoadScene, Practice_LoadScene. readable/battle_support.c."
+  },
+  {
+   "address": "8001DFAC",
+   "component": "Main Executable",
+   "name": "Match_LoadSharedArchive",
+   "confidence": "Likely",
+   "evidence": "2026-11-06 Studio pseudocode: (buffer, scratch) -> SharedArchive_LoadEntry8(buffer, &0x8005E668, scratch); 0x8005E66C = buffer end. Called before the scene load with 0x800DDF88/0x800DDF98. readable/battle_support.c."
+  },
+  {
+   "address": "8003227C",
+   "component": "Main Executable",
+   "name": "SharedArchive_LoadEntry8",
+   "confidence": "Likely",
+   "evidence": "2026-11-06 Studio pseudocode: loads BUST2.BIN entry 8 until DFS magic, copies child 0 to the buffer, builds an index with 800140EC, uploads its TIMs (TimTable_DecompressUpload 0x80055FCC), stores the index pointer, returns bytes used."
   }
  ],
  "globals": [
@@ -1277,33 +1361,33 @@
   {
    "address": "800526F0",
    "name": "g_CommandPoints",
-   "type": "u8[]",
-   "confidence": "Likely",
-   "evidence": "Match_UpdateFrame score points per command.",
+   "type": "u16[82]",
+   "confidence": "Confirmed",
+   "evidence": "[command] points of a judged command (Match_UpdateFrame lhu); Just adds 30 (normal 1..42) or 60 (special 50..80); doubled while g_BonusBars. Values 300..600 for ordinary moves, 900..2850 for the two-bar moves 4,10,16,22,30,36,40,42; 600..870 for specials; 0 for 0 and 43..49. Followed by g_ScoreTierThresholds. Values: decomp/game_flow/BATTLE.md.",
    "comment": "Match_UpdateFrame score points per command."
   },
   {
    "address": "800527D0",
    "name": "g_HitReactionClip",
-   "type": "u8[]",
-   "confidence": "Likely",
-   "evidence": "Match_UpdateFrame: clip/reaction played when hit (pairs with 0x800527D1).",
+   "type": "u8[18][2]",
+   "confidence": "Confirmed",
+   "evidence": "[attacker character] {clip played by the hit side, Actor_StartEffect id (0 none)}: clip 0xCA most, 0xC8 Capoeira/Chichi and Sally, 0xC9 Hiro/Hustle Kong, 0xCB Kitty-N/Michael Doi, 0xCC Pander. Read at 800527D0/800527D1 + ch*2 by Match_UpdateFrame D6c.",
    "comment": "Match_UpdateFrame: clip/reaction played when hit (pairs with 0x800527D1)."
   },
   {
    "address": "80052B48",
    "name": "g_EndPoseCount",
-   "type": "u8[]",
-   "confidence": "Likely",
-   "evidence": "Number of end-of-match poses per character (Match_UpdateFrame).",
+   "type": "u8[20]",
+   "confidence": "Confirmed",
+   "evidence": "[character] number of end-of-section poses, clips 0x65 + rand % n (2 for most, McLoad 1). Match_UpdateFrame D6e.",
    "comment": "Number of end-of-match poses per character (Match_UpdateFrame)."
   },
   {
    "address": "80052B70",
    "name": "g_FeverClipCount",
-   "type": "u8[]",
-   "confidence": "Likely",
-   "evidence": "Fever Time clip count per character (Match_UpdateFrame).",
+   "type": "u8[20]",
+   "confidence": "Confirmed",
+   "evidence": "[character] number of Fever Time routine clips, 0xA0 + rand % n. Match_UpdateFrame H.",
    "comment": "Fever Time clip count per character (Match_UpdateFrame)."
   },
   {
@@ -1449,6 +1533,78 @@
    "confidence": "Confirmed",
    "evidence": "Frame_Begin stores top+0xC; Game_Main links OT[-1] to it.",
    "comment": "The 4-entry top table: the HUD (drawn after the main OT)."
+  },
+  {
+   "address": "8004EDAC",
+   "name": "g_PadFinalMask",
+   "type": "u16[4]",
+   "confidence": "Confirmed",
+   "evidence": "[command mode] buttons that complete a command / are judged: Normal 0x006A (O X R1 R2), Mix 0x00FA (+Tri Sq), Easy 0xF060 (arrows O X). Read by PadJudge_ReadBar/FinishBar; differential-tested 2026-11-06.",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "8004EDB4",
+   "name": "g_PadEntryMask",
+   "type": "u16[4]",
+   "confidence": "Confirmed",
+   "evidence": "[command mode] buttons that count as command steps: Normal 0xF06A, Mix 0xF0FA, Easy 0xF060. Read by PadJudge_CountCommandSteps/MatchBackward.",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "8004EDBC",
+   "name": "g_PadJammerDodgeSeqs",
+   "type": "u16[4][2]",
+   "confidence": "Confirmed",
+   "evidence": "One-button sequences {R1},{R2} (Normal/Mix Jammer, Dodge) and {O},{X} (Easy), each 0-terminated; pointed to by g_PadCandidateSeqs. Also decomp/controller_remapping/README.md.",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "8004F24C",
+   "name": "g_PadCandidateSeqs",
+   "type": "u16 *[2][4]",
+   "confidence": "Confirmed",
+   "evidence": "[mode > 1][slot]: {Jammer seq, Dodge seq, offered command seq, 0}; slot 2 rewritten by PadJudge_RecognizeCommand every call.",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "8004F26C",
+   "name": "g_PadCandidateIds",
+   "type": "u8[4]",
+   "confidence": "Confirmed",
+   "evidence": "{0x6E Jammer, 0xAA Dodge, offered command id, 0}; slot 2 rewritten by PadJudge_RecognizeCommand.",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "8004F270",
+   "name": "g_PadCandidateTolerance",
+   "type": "u8[4]",
+   "confidence": "Confirmed",
+   "evidence": "{0xFF, 0xFF, 2, 0} wrong-button tolerance per candidate; slot 2 unused (offered command uses the step count).",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "8005FDB8",
+   "name": "g_PadHistory",
+   "type": "u8[2][0x4A0]",
+   "confidence": "Confirmed",
+   "evidence": "Per controller 148 samples of 8 bytes; +2 = newly pressed buttons. Read by every PadJudge_* routine; filled by the pad driver (CE remap: tools/options_menus/remap_input.c).",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "800606F8",
+   "name": "g_PadHistoryIndex",
+   "type": "int",
+   "confidence": "Confirmed",
+   "evidence": "Index of the newest g_PadHistory sample (0..147). Read by PadJudge_ReadBar and PadJudge_FinishBar.",
+   "comment": "Main executable global."
+  },
+  {
+   "address": "800565DC",
+   "name": "g_ActorEventHandlers",
+   "type": "void *[2][19]",
+   "confidence": "Confirmed",
+   "evidence": "[side & 1][character] event handler used by Actor_SendEvent (80030600).",
+   "comment": "Main executable global."
   }
  ]
 }

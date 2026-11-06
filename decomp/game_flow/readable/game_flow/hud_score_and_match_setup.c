@@ -82,8 +82,8 @@ extern s8   Retail_SecretOf[12];       /* 8009EC74 (CE: no longer read here) */
 extern char Str_RETRY[], Str_QUIT[], Str_CONTOROLLER[], Str_CONTROLLER[], Str_REMOVED[]; /* 8008F774.. */
 
 /* ---- Routines without a project name (main executable) ------------------- */
-void FUN_8001dfac(u32 a, u32 b);       /* called before the scene load with 0x800DDF88, 0x800DDF98. Unknown */
-void FUN_80013e50(void);               /* called at match init. Unknown */
+void Match_LoadSharedArchive(u32 buffer, u32 scratch); /* exe 8001DFAC: archive entry 8 into buffer (main_executable/readable/battle_support.c). Likely */
+void Camera_InitMatch(void);               /* exe 80013E50: reset the match camera director. Likely */
 
 /* NOTATION (inline in the original, repeated in five functions): the hit-shake
  * offset of a score panel while fx->effect == 2. */
@@ -608,7 +608,7 @@ void Match_Prepare(void)
 
     case 1:
         Frame_ResetGraphics();
-        FUN_8001dfac(0x800DDF88, 0x800DDF98);
+        Match_LoadSharedArchive(0x800DDF88, 0x800DDF98);
         /* Packed player bytes: id + (costume << 5) (CE, frida_slot);
          * retail: id + (costume == 1 ? 0x20 : 0). */
         g_PackedPlayer[0] = (u8)(g_PlayerCharacter[0] + (g_PlayerCostume[0] << 5));   /* 0x8008A318 */
@@ -635,7 +635,7 @@ void Match_Prepare(void)
         g_MatchTimer = 0;                                /* 0x8006EE78 */
         g_MatchMusicStarted = 0;                         /* 0x8005F7C8 */
         g_UnknownE6CC = 0;
-        FUN_80013e50();
+        Camera_InitMatch();
         Actor_BindData(&g_SideAnimCtrl[0x00], ((void **)g_Actors)[0]);   /* 0x80060CC8, *0x80060E30 */
         Actor_BindData(&g_SideAnimCtrl[0x98], ((void **)g_Actors)[2]);   /* 0x80060D60, *0x80060E38 */
         Actor_BindData(&g_SideAnimCtrl[0x4C], ((void **)g_Actors)[1]);   /* 0x80060D14, *0x80060E34 */

@@ -10,13 +10,15 @@ retry, and route progression. It follows the same conventions as
 Start here:
 
 1. [FLOW.md](FLOW.md): how a match runs, state by state; CE changes; where to start reading.
+   [BATTLE.md](BATTLE.md): the complete 1v1 battle rules (input, judging, scoring, turns,
+   attacks, Fever) with the code behind each rule.
 2. [coverage.md](coverage.md): what is covered, what is uncertain, and the data map.
 
 ## Layout
 
 | Path | Kind | What |
 | --- | --- | --- |
-| `README.md`, `FLOW.md`, `coverage.md` | manual (coverage tables generated) | documentation |
+| `README.md`, `FLOW.md`, `BATTLE.md`, `coverage.md` | manual (coverage tables generated) | documentation |
 | `annotations.json` | **manual, source of truth** | names, prototypes, comments, labels, globals, confidence, evidence |
 | `../main_executable/annotations.json` | **manual, shared** | Main Executable routines/globals used here and by Character Select |
 | `symbols.csv` | generated | component, address, name, kind, confidence, evidence |

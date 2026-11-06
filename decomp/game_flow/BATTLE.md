@@ -1,0 +1,310 @@
+<!-- MANUALLY MAINTAINED. Written 2026-11-06 from the readable C and the current Studio bytes. -->
+# The 1v1 battle system
+
+This is the complete rule set of a Bust a Groove 2 dance battle. Each rule points to the
+decompiled code that implements it. It covers everything from the chart's beat table
+to the winner and Fever Time. The code lives in two places:
+
+| Part | Where | Readable C |
+| --- | --- | --- |
+| Beat engine, turns, judging, scoring, attacks, end of song | Game Flow overlay, `Match_UpdateFrame` `8009A058` | [`readable/game_flow/match_update_frame.c`](readable/game_flow/match_update_frame.c) |
+| Next command, CPU input, chart load, winner, Fever | Game Flow overlay | [`readable/game_flow/match_end_vs_practice.c`](readable/game_flow/match_end_vs_practice.c) |
+| Pad command recognition and timing (human side) | Main executable `80011700..800120BC` | [`../main_executable/readable/pad_input.c`](../main_executable/readable/pad_input.c) |
+| Dancer effects, actor events, camera/stage per frame, replay reset | Main executable | [`../main_executable/readable/battle_support.c`](../main_executable/readable/battle_support.c) |
+
+**Evidence levels:**
+
+- **Differential-tested.** The seven pad-judgement routines were compiled from the
+  readable C and run against the retail MIPS. They matched on about 7,000
+  randomized battle states (`tools/test_pad_judge_decomp.py`).
+- **Static only.** The overlay rules below were read from the decompiler output and
+  the instructions (FLOW.md, coverage.md). None of them has been runtime-tested in
+  an emulator yet.
+
+Addresses are prelink/retail. Character ids: 0 Heat, 1 Strike, 2 Comet, 3 Tsutomu, 4 Kelly,
+5 Shorty, 6 Pander, 7 Kitty-N, 8 Hiro, 9 Bi-O, 10 Capoeira, 11 Robo-Z Gold, 12 Columbo,
+13 Sushi Boy, 14 Chichi & Sally, 15 Michael Doi, 16 McLoad, 17 Hustle Kong.
+
+## 1. Time: beats, bars and sections
+
+- **Clock.** `g_XaClock` (`0x8008A354`) follows the XA music stream at 60 ticks per second.
+  All windows below are in these ticks.
+- **Beat table.** `Chart_Load` fills `g_BeatTimes[]` (`0x8005F7E0`) with
+  `start + round(i * duration / beat_count)`.
+- **Bars.** Every 4th beat starts a bar. At the bar start, `g_BarStartFrame` is set to
+  the bar's first beat and `g_BarJudgeOffset` to the distance to its **4th beat**.
+  That 4th beat is the beat the final button must hit.
+- **Ahead beat.** A second "ahead" beat counter runs 4 ticks early and drives the
+  chart sections (D2).
+- **Sections.** The chart body is a list of 16-bit words `beats | type << 8`,
+  ended by `0xFFFF`. The types are:
+
+  | type | name | meaning |
+  | --- | --- | --- |
+  | 0 | rest | nobody is judged; both sides sit out |
+  | 1 | P1 solo | P1 dances, P2 sits out |
+  | 2 | P2 solo | P2 dances, P1 sits out |
+  | 3 | both | both dance; **attacks only exist here** |
+
+  The side that is not dancing gets `sitout_bars = beats / 4` (MatchSide +0x20).
+  The count goes down once per judged bar.
+- **Practice (type 3).** After the first section, the rest of the song becomes one
+  "both" section.
+- **Match steps.** These are the per-frame `g_FlowStep` values (FLOW.md). Judging
+  runs only in steps 2 (intro beats) and 3 (dance). Step 4 starts when the beat
+  index passes the chart's beat count.
+
+## 2. Input: what a press is
+
+**Command modes.** Each player chooses a mode on the select screen
+(`g_PlayerCommandMode` `0x8005FBBC+side`). The mode sets which buttons complete a
+command and which count as steps:
+
+| Mode | Final buttons (`0x8004EDAC`) | Step buttons (`0x8004EDB4`) | Jammer | Dodge |
+| --- | --- | --- | --- | --- |
+| 0 Normal | O X R1 R2 | + arrows | R1 | R2 |
+| 1 Mix | O X Tri Sq R1 R2 | + arrows | R1 | R2 |
+| 2 Easy | arrows O X | same | O | X |
+
+Easy commands are made of arrows only, so their final step is an arrow.
+
+**Command sequences.** These are per character, mode and side. The table pointers
+are at `0x8004EDCC` (ids 1–42) and `0x8004F00C` (ids 50–80, biased by −200 bytes).
+They point into the character overlay. Each sequence is stored **final button first**,
+then the earlier arrows in reverse order. `tools/bag2_moves.py` decodes them; the
+Move Studio shows them.
+
+**History.** Each controller has a 148-sample ring at `0x8005FDB8 + side*0x4A0`.
+Byte +2 of a sample holds the newly pressed buttons. Its newest index is at
+`0x800606F8`.
+
+**Per frame, human side: `PadJudge_ReadBar` `80011C3C`.**
+
+- It replays the new samples, ignoring anything older than `window_open`
+  (SideAnim +0x00).
+- It counts how many steps of the offered command were entered, in order
+  (`PadJudge_CountCommandSteps`). Up to 2 wrong button bits between two correct
+  steps are forgiven; one more fails the command.
+- The final step only counts from `final_opens` onward, which is the 4th beat minus
+  the Good window. Before that, only the arrows can advance.
+
+**Window.** After each bar is judged, `Command_SelectNext` picks the next command.
+It opens a new window `g_InputWindowDelay` = 5 ticks later
+(`PadJudge_OpenWindow` `80011700`). Presses made during the previous judgement
+therefore never carry over.
+
+**Once per bar: `PadJudge_FinishBar` `80011F00`.**
+
+- **When.** It runs at the 4th beat + Good window, for each human side.
+- **Which press.** It takes the **newest** final-button press since the window
+  opened. Only that one press is judged.
+- **What it decides.** `PadJudge_RecognizeCommand` `80011A04` tries the candidates
+  in this order:
+  1. **Jammer:** the newest press is exactly the Jammer button.
+  2. **Dodge:** the same, for the Dodge button.
+  3. **The offered command:** the forward step count reached the command's length.
+
+  If none matches, the result is 0, a wrong command.
+- **Timing.** `timing_offset = press − 4th beat`, in ticks, signed.
+  `just_flash` = |offset| ≤ Just window.
+- **No final press at all.** `input_time` stays −1 and **nothing is judged that bar**:
+  no miss, no points, the streak breaks.
+
+**Windows.** `Chart_Load` sets both every chart.
+
+| Window | Half-width | Meaning |
+| --- | --- | --- |
+| Just (`g_JudgeWindowPerfect` `0x8005FB4B`) | 1 tick (±17 ms; 3 ticks wide) | perfect: bonus points, `g_PerfectCount`, JUST COMMAND RATE |
+| Good (`g_JudgeWindowGood` `0x8005FBF1`) | 5 ticks (±83 ms; 11 ticks wide) | accepted; outside = miss |
+
+**CPU sides: `Cpu_AdvanceCommandInput` `80099DC0`, plus the D6b block.** The CPU
+completes the steps on a timing pattern. On each frame it can slip with chance
+`1 / ((L+50)*8)`, where `L` is the CPU level. If it completed the command, it is:
+
+- **Good or Just:** Good when `rand % ((L>>2)+90) < 71`, otherwise Just.
+- **Responding to an incoming attack:** gated by `rand % 200 < L+60`. It then
+  chooses Jammer (counter) or Dodge with `rand % 280` against `L+50`.
+- **Attacking on its own:** only in a both section with stock, at 1 in 32 per bar,
+  then `rand % 90 < L+30`.
+
+`L` is the campaign skill (+10 per stage cleared) or the CE Options override.
+Details: `notes/CPU_AND_COMMAND_SELECTION.md`.
+
+## 3. Judging a bar (D6b)
+
+Each side's result for the bar is computed in this order:
+
+1. **Sitting out (`sitout_bars > 0`).** Not judged. The dancer plays idle
+   (clip 0, or 0x7B "watching" for the side whose turn was taken).
+2. **Final press present.** The judged command depends on what was entered:
+   - **Entered command 0, or |offset| > Good window:** a **miss**. The dancer plays
+     the miss chain 0x7C, 0x7D … 0x81, one step further per consecutive miss, then
+     0x7C again.
+   - **Otherwise:** the result is the entered command (a move, 0x6E Jammer or
+     0xAA Dodge). Just if |offset| ≤ Just window.
+3. **Jammer/Dodge outside a both section.** They count as nothing; clip 0x7B.
+
+`g_DanceRateTotal`, `g_JustCommandTotal`, `g_GoodCount` and `g_PerfectCount` feed
+the Practice result rates.
+
+## 4. Scoring (D6e)
+
+`points = g_CommandPoints[cmd]` (`0x800526F0`, `u16[82]`), plus these adjustments:
+
+- **Just:** +30 for a normal move (ids 1–42), +60 for a special (50–80).
+- **Sixth consecutive miss (0x81):** 1 point.
+- **Bonus bars:** ×2 while the side has `g_BonusBars > 0` (see §9).
+
+Score changes from attacks (§7) move points from one side to the other. A score
+never goes below 0; the deficit is taken back from the other side.
+
+| ids | points |
+| --- | --- |
+| 1–42 ordinary moves | 300 (id 1) rising to 600 (id 41) |
+| two-bar moves 4, 10, 16, 22, 30, 36, 40, 42 | 900, 1500, 1650, 1800, 2400, 2550, 2700, 2850 |
+| specials 50–80 | 600–870 |
+| 0, 43–49 | 0 |
+
+**Score tier.** Each side has a level 0–4 (`Score_UpdateTier`, MatchSide +0x1C). Its
+thresholds are `{4500, 9300, 14100, 18900} × N / 256` (`0x80052794`), where N is the
+chart's scoring beats. The tier picks which commands are offered, in levels starting
+at ids 1, 5, 11, 17 and 23. It is separate from the CPU level.
+
+## 5. Streaks, two-bar moves and specials
+
+- **Streak (+0x16).** A normal move repeats the streak only if it equals the
+  offered command and the previous bar was also a normal move; otherwise it
+  restarts at 1.
+  - From 4: the dancer gets effect `0x0F + min(streak−4, 4)` (`Actor_StartEffect`
+    `80019AE0`).
+  - From 3: the HUD pops a word.
+  - Specials continue the streak: effect from 3, sound 0x0F from 4. A chain start
+    (`0x8004ED94` list) restarts it.
+  - A miss sets the streak to the miss-chain position. Anything else resets it.
+- **Two-bar moves.** These are ids 4, 10, 16, 22, 30, 36, 40, 42 and miss 0x81.
+  - The dancer is busy for 2 bars: `big_move`, recover 2, sit-out 2.
+  - They play sound 0x0F and an announcer call (voice tables `0x8009ED98..`);
+    ids 4 and 0x81 have no call.
+  - If fewer than 4 beats are left in the section, the dancer strikes an
+    end-of-section pose (`0x65 + rand % g_EndPoseCount[char]`) instead.
+- **Perfect last bar.** A perfect normal move in the section's last bar also
+  strikes an end pose, when the next section is a rest or the chart ends.
+- **Specials 50–80.** These are offered in solo turns: singles 50–52 (1 bar),
+  pairs 53–64 (2 bars) and four-chains 65–80 (4 bars).
+  - Only the first id of a pair or chain starts its clip (`SpecialClipMap`
+    `0x8009EDB8`). The following ids keep the clip running.
+  - Used specials are flagged so they are not offered again. Retail quirk: the
+    four-chain flags land in the pair flags (MatchSide +0x0C), so +0x12 is never
+    set.
+
+## 6. Turns and turn stealing (D2)
+
+- **Steal after a hit.** At the first solo section after a rest or both section, a
+  side that was hit (`hit_flag_b`, +0x2E) loses its turn: the **other side dances
+  the solo**.
+  - If the merged length stays ≤ 16 beats, the following section is merged into
+    it.
+  - If the hit side is Hiro (id 8), he gets a voice line (`Hiro_PlayVoice`).
+- **Alternation.** Later solo sections alternate starting from the side that stole
+  the turn.
+- **Watching pose.** The side whose turn was taken plays clip 0x7B.
+
+## 7. Attacks: Jammer, Dodge and Counter (D6a–D6d)
+
+- **Launching.**
+  - **How:** enter the Jammer (0x6E) in a both section, with at least 4 beats of the
+    section left.
+  - **Cost:** it uses one of 2 stocked attacks (`attack_stock` +0x1B, the HUD stock
+    icons).
+  - **Cancelled** (clip 0x7B) with no stock, with too few beats, or while your own
+    attack is still in flight.
+  - **State:** `attack_state = 1`, `attack_power = 1`, timer = two bars.
+  - **Practice:** launching never uses stock.
+- **Incoming.** An attack reaches the opponent on the **next** judged bar.
+  - An odd `attack_power` travels to the opponent.
+  - An even one has been countered and is coming back to the attacker.
+- **Responses in that bar:**
+
+  | Response | Result |
+  | --- | --- |
+  | Jammer, **Just** (perfect counter) | Sent back: power +1, it now targets the attacker, effect 0x15 ring, clip 0xAC. With < 4 beats left in the section, the attack is just cancelled instead. A counter needs no stock. |
+  | Dodge, Just | Fully dodged, nothing lost. |
+  | Dodge, not Just | Clip 0xAB; lose `200 + 40*(power−1)` to the attacker. |
+  | Anything else (incl. no press, a move, an imperfect Jammer) | **Hit**, see below. |
+
+- **A hit costs** `1000 + 200*(power−1)` points, handed to the attacker. Each
+  counter therefore raises the stake by 200. On a hit:
+  - **Reaction:** the hit side plays the attacker's reaction clip and effect
+    (`g_HitReactionClip` `0x800527D0[attacker] = {clip, effect}`). The clip is 0xCA
+    for most attackers; 0xC8 Capoeira/Chichi & Sally, 0xC9 Hiro/Hustle Kong,
+    0xCB Kitty-N/Michael Doi, 0xCC Pander.
+  - **Busy:** the hit side is busy for 3 bars (sit-out and recover 3) and loses its
+    bonus bars.
+  - **Turn:** its next solo turn is stolen (§6).
+  - **Feedback:** the pad vibrates, the score panels flash and shake, and the
+    announcer calls 0x107/0x10A.
+- **Immune during a two-bar move.** A side in the second bar of a two-bar move still
+  has `big_move` set, so its response is not classified. An incoming attack then
+  resolves like a full Dodge: the attack is spent and nothing is lost.
+- **Retail quirk.** For one bar after being hit by Pander, Kitty-N or Michael Doi,
+  a further incoming attack is unblockable (`autohit`). When the attacker is one of
+  those three, that hit also leaves the turn-steal flag and reaction alone. The
+  design purpose is unknown.
+- **Camera.** While an attack is in flight, the camera director (`Exe_FrameUpdateA`)
+  frames the attacking side, or both.
+
+## 8. End of the song
+
+These steps are `MatchEnd_DecideWinner` `800988CC`:
+
+- **Winner.** It is chosen when both dancers are idle: the higher score wins, and
+  equal scores are a draw. Winners strike `0x8C + rand % g_WinPoseCount[char]`;
+  others strike 0x96–0x98.
+- **Fever Time** (`g_FeverMode = 1`). The best score (1P: only if the player won)
+  must reach `24000 × N / 256`, about 93.75 per scoring beat. On stage kind 11 a draw
+  never qualifies.
+- **Shared dance** (`g_FeverMode = 2`). Both scores reach the threshold and differ
+  by less than 1000.
+- **Fever playback.** Fever loads its own chart (12) and XA track 0x1C. The winner
+  dances `0xA0 + rand % g_FeverClipCount[char]`. In the shared dance both dance the
+  paired clips `0xB4..` (Capoeira and Chichi & Sally together use `0xBE..`), and the
+  loser reacts with 0xBA.
+- **After the match.** 1P loss leads to CONTINUE; otherwise the game leaves the
+  match (`GameFlow_FinishMatch`).
+
+## 9. Hype, lamp meter and bonus bars
+
+- **Hype.** During a long both section, `g_HypeLevel` rises at bar boundaries when
+  the leading score passes `{10500, 21000} × N / 256` (`0x8009EDB0`). It is read
+  outside Game Flow (not traced). Voice 0x10F plays once in such a section while a
+  lamp match is active.
+- **Lamp meter.** Streak pop-up words of types 3–5 fly into the three lamp columns
+  (hud_lamp_meter_and_popups.c).
+- **Bonus bars.** When the meter "matches", the side(s) recorded in
+  `g_LampMatchLatched` get `g_BonusBars = 8`, i.e. **double points for 8 bars**
+  (latched once per match in section C of `Match_UpdateFrame`). The pulsing score panel shows them.
+- **Open.** What exactly completes a lamp match, and who sets `g_LampMatchPlayers`
+  to −1, is not yet traced (coverage.md).
+
+## 10. Character-specific code in the battle
+
+| Character | Where | Effect |
+| --- | --- | --- |
+| Pander (6) | D6b | As a CPU with actor byte 0 = 0: never launches a spontaneous attack, and every command fails after ahead beat 55 (event 0x640). |
+| Pander, Kitty-N, Michael Doi (6, 7, 15) | D6b/D6c | `autohit` quirk (§7) |
+| Hiro (8) | `Hiro_PlayVoice` | turn/steal voices; random voices in his Fever |
+| Robo-Z Gold (11) | D2, H | events 0x848/0x849 at section changes; on stage kind 11, special Fever handling (0x852) |
+| Strike (1), Comet (2), Sushi Boy (13) with pose 0x68; Hiro (8), Hustle Kong (17) with 0x67 | F (Ready) | that intro pose starts at once, before READY; Comet/Sushi Boy also send events 0x4B0/0x8FD |
+| Kelly (4), Comet (2), Kitty-N (7) | D6e | random voice 0x106 on certain moves |
+| Capoeira (10), Chichi & Sally (14) | H, result | own shared-dance clips; counter ring between both bodies; VS winner call 0x1A08 |
+
+## 11. Open items
+
+- Runtime confirmation in DuckStation of the scoring formulas and the attack
+  outcomes; all of §3–§8 is static.
+- `MatchSide` +0x24 (`timer_0x24`) has no reader in Game Flow or the main
+  executable; it is probably read by a stage or character overlay.
+- Lamp-meter match condition (§9). The effect routines behind `Actor_StartEffect`
+  are named but not decompiled (visual only).
+- `Actor_RequestClip` (`80027B10`, 1374 instructions) remains a verified excerpt,
+  not a full reconstruction; it belongs to the animation system.

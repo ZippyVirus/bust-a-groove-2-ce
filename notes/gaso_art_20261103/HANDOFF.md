@@ -26,3 +26,13 @@ Runtime: own portable DuckStation on MCP 2347 (2346 belongs to another task), co
   earlier boot; VS both decided into stage select with both portraits still byte-exact.
 Not tested: real hardware, VS match after stage select, Practice/Dance View entry on this exact build. In the match
 no input was given, so "You Lose" is expected. In select, the L1/R1 hint sits over his hair and the name over his boots.
+
+## Update 2026-11-03: zoomed crop
+
+User request: crop the portrait at the upper leg and zoom in. Source rows 0-539 now fill the 240-row slot (1.5x the
+previous scale). The slot then holds only 213.75 source columns: `GASO_CROP_LEFT = 66` keeps the whole mask filter
+and clips the backpack's far side, the outer glove and the hair tips. The figures above for "245 rows cropped to 240"
+describe the earlier full-width version. Candidate BIN sha256
+7afe68bc7ec608ba3378c22477a93d49f2bbcb45167b09a64dadb5654bbeafab, 304 tests and the port gate passed; 12/12 VRAM
+byte-exact checks by runtime_check.py on 2347 (shots/gaso_01.png, shots/two_p2_gaso.png). Only the portrait's bytes
+changed since the earlier run, so the campaign and VS flow checks in runtime_flow.py were not repeated.

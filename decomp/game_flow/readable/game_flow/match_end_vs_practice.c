@@ -60,7 +60,7 @@ extern char  Str_QUIT[];                       /* here: the copy at 8008F85C (al
  *   RAM(s32, 0x8008A350)  XA track playing, -1 = none (read as "music stopped")
  *   RAM(u32, 0x8008A30C)  Fever loader parameter (FeverTime_Begin)
  *   RAM(u8,  0x8005FC81)  set when Fever Time starts, cleared by Match_ResetState
- *   RAM(s8,  0x8005FBF5)  argument of FUN_80011700; 5 after Chart_Load
+ *   g_InputWindowDelay 0x8005FBF5  argument of PadJudge_OpenWindow; 5 after Chart_Load
  *   RAM(s32, 0x8005E520)  must be 0 before MatchEnd_WaitIdleAndBranch branches */
 
 /* ------------------------------------------------------------------------ */
@@ -377,7 +377,7 @@ void Command_SelectNext(void)
         p->command_len = k;
         p->cpu_variant = 0;
     }
-    FUN_80011700(RAM(s8, 0x8005FBF5));
+    PadJudge_OpenWindow(g_InputWindowDelay);     /* next input window opens g_InputWindowDelay (5) ticks from now */
 }
 
 /* ------------------------------------------------------------------------ */
@@ -447,7 +447,7 @@ void Match_ResetState(void)
         for (i = 0; i < 4; i++) p->special_used_c[i] = 0;
     }
     Command_SelectNext();
-    FUN_80012084();
+    PadJudge_ResetSides();
     g_SideAnim[0].input_gauge_x = -1;        /* 0x8005E2F2 */
     g_SideAnim[1].input_gauge_x = -1;        /* 0x8005E316 */
 }
@@ -493,7 +493,7 @@ void Chart_Load(int chart)
     g_JudgeWindowPerfect = 1;
     g_TurnOwner2 = 0;
     g_JudgeWindowGood = 5;
-    RAM(s8, 0x8005FBF5) = 5;
+    g_InputWindowDelay = 5;
     g_BarFrames = g_BeatTimes[4] - g_BeatTimes[0];        /* frames per 4 beats */
     g_BarJudgeOffset = g_BeatTimes[3] - g_BeatTimes[0];
     TimingGauge_BuildTimes();
@@ -527,7 +527,7 @@ void VsMatch_LoadScene(void)
         /* fall through */
     case 1:
         Frame_ResetGraphics();
-        FUN_8001dfac((void *)0x800DDF88, (void *)0x800DDF98);
+        Match_LoadSharedArchive((void *)0x800DDF88, (void *)0x800DDF98);
         /* CE (frida_slot_bin.patch 80099C34/3C/50/58): character + (costume << 5).
          * Retail: character + (costume == 1 ? 0x20 : 0). */
         g_PackedPlayer[0] = g_PlayerCharacter[0] + (g_PlayerCostume[0] << 5);
@@ -547,7 +547,7 @@ void VsMatch_LoadScene(void)
         g_MatchTimer = 0;
         g_MatchMusicStarted = 0;
         g_UnknownE6CC = 0;
-        FUN_80013e50();
+        Camera_InitMatch();
         Actor_BindData(&g_SideAnimCtrl[0x00], ((u8 **)g_Actors)[0]);   /* 0x80060CC8, side 0 actor  */
         Actor_BindData(&g_SideAnimCtrl[0x98], ((u8 **)g_Actors)[2]);   /* 0x80060D60, side 1 actor  */
         Actor_BindData(&g_SideAnimCtrl[0x4C], ((u8 **)g_Actors)[1]);   /* 0x80060D14, side 0 object */
@@ -707,7 +707,7 @@ void Practice_LoadScene(void)
         /* fall through */
     case 1:
         Frame_ResetGraphics();
-        FUN_8001dfac((void *)0x800DDF88, (void *)0x800DDF98);
+        Match_LoadSharedArchive((void *)0x800DDF88, (void *)0x800DDF98);
         /* CE (frida_slot_bin.patch 8009D904/0C/34/3C): costume << 5. */
         if (g_ActiveSide == 0) {
             g_PackedPlayer[0] = g_PlayerCharacter[0] + (g_PlayerCostume[0] << 5);
@@ -738,7 +738,7 @@ void Practice_LoadScene(void)
         g_PracticeRecord = g_SideWorkBuffer[(s8)(g_ActiveSide ^ 1)];   /* inactive side's area */
         rec = (PracticeRecord *)g_PracticeRecord;
         rec->count = 0;
-        FUN_80013e50();
+        Camera_InitMatch();
         Actor_BindData(&g_SideAnimCtrl[0x00], ((u8 **)g_Actors)[0]);
         Actor_BindData(&g_SideAnimCtrl[0x98], ((u8 **)g_Actors)[2]);
         Actor_BindData(&g_SideAnimCtrl[0x4C], ((u8 **)g_Actors)[1]);

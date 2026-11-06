@@ -91,6 +91,12 @@ void Actor_BindData(void *obj, void *data);                        /* 80029088 *
 int  Actor_GetAnimStatus(void *ctrl);                              /* 80027A80 */
 void Actor_RequestClip(void *ctrl, int mode, int clip, int speed, u32 param); /* 80027B10 */
 void Actor_SendEvent(void *actor, int event);                      /* 80030600 */
+void Actor_StartEffect(void *actor, u16 id);                       /* 80019AE0: hit/streak/counter effect */
+/* Pad judgement, readable C in decomp/main_executable/readable/pad_input.c: */
+void PadJudge_OpenWindow(int delay);                               /* 80011700 */
+void PadJudge_ReadBar(int side, int command, int final_opens);     /* 80011C3C: every frame, human side */
+void PadJudge_FinishBar(int side, int command);                    /* 80011F00: once per bar, human side */
+void PadJudge_ResetSides(void);                                    /* 80012084 */
 void Match_ReplayReset(void);                                      /* 80031E70 */
 void Exe_FrameUpdateA(void);                                       /* 8001361C */
 void Exe_FrameUpdateB(void);                                       /* 8002F1EC */

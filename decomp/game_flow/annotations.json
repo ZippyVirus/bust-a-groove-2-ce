@@ -670,7 +670,7 @@
      "prototype": "void Command_SelectNext(void)",
      "confidence": "Likely",
      "evidence": "Writes the command id 0x8005FC1A (+side*0x32), read as the current command 'cid' in notes/frida_port_research/input_validation.py, and resolves it through 0x8004EDCC (id < 50) / 0x8004F00C (id >= 50) indexed by character*32 + mode*8 (same script). Counts the zero-terminated u16 mask list into +0x08. Called from Match_UpdateFrame and Match_ResetState.",
-     "comment": "For each side (Practice: active side only) chooses the next command: 0 when the side is off (+0x20, early measures with 0x8005FC06, or not its turn); for turn 3 (both) from level table 0x8004ED8C or pair table 0x8009EC98; for its own turn from 0x8009ECBE (forced index) or a level band chosen by the measure counter 0x8005FB48 with 'used' flags at +0x09/+0x0C/+0x12 (candidates 0x8004ED94/9C/A4). Then stores the first mask (+0x04, previous to +0x06), the length (+0x08), clears the CPU variant (+0x31) and calls FUN_80011700((s8)0x8005FBF5)."
+     "comment": "For each side (Practice: active side only) chooses the next command: 0 when the side is off (+0x20, early measures with 0x8005FC06, or not its turn); for turn 3 (both) from level table 0x8004ED8C or pair table 0x8009EC98; for its own turn from 0x8009ECBE (forced index) or a level band chosen by the measure counter 0x8005FB48 with 'used' flags at +0x09/+0x0C/+0x12 (candidates 0x8004ED94/9C/A4). Then stores the first mask (+0x04, previous to +0x06), the length (+0x08), clears the CPU variant (+0x31) and calls PadJudge_OpenWindow((s8)0x8005FBF5)."
     },
     {
      "entry": "80099748",
@@ -678,7 +678,7 @@
      "prototype": "void Match_ResetState(void)",
      "confidence": "Likely",
      "evidence": "Straight-line clears of score 0x8005FBE8, winner 0x8005FB89, Fever mode 0x8005FBB0, finish-combo and rate counters later shown by PracticeResult_DrawAndInput, and every field of the two 0x32-byte 0x8005FC18 records. Called at the end of both scene loaders (80099D58, 8009D824 path) and from Match_Prepare.",
-     "comment": "Resets per-match state before play: flags (0x8005FC80, FC07 pause, FC02 finished, FC81, FB52/53, FBCA, F7C2 = 0xFFFF), both sides' score, combo and rate counters, and both MatchSide records (+0x00 = -1, +0x1B = 2, +0x2F = 0xFF, rest 0, used flags cleared). Then picks the first commands (Command_SelectNext), calls FUN_80012084 and sets 0x8005E2F2/0x8005E316 to -1."
+     "comment": "Resets per-match state before play: flags (0x8005FC80, FC07 pause, FC02 finished, FC81, FB52/53, FBCA, F7C2 = 0xFFFF), both sides' score, combo and rate counters, and both MatchSide records (+0x00 = -1, +0x1B = 2, +0x2F = 0xFF, rest 0, used flags cleared). Then picks the first commands (Command_SelectNext), calls PadJudge_ResetSides and sets 0x8005E2F2/0x8005E316 to -1."
     },
     {
      "entry": "8009999C",
@@ -1811,9 +1811,9 @@
    "address": "8005F7CA",
    "name": "g_BarJudgeOffset",
    "type": "s16",
-   "confidence": "Likely",
-   "evidence": "= beat[bar+3]-beat[bar]; used by TimingGauge_BuildTimes for the judge-window bytes",
-   "comment": " | Other readings: D: Frames from measure start to the judged (4th) beat."
+   "confidence": "Confirmed",
+   "evidence": "BeatTimes[bar+3] - bar start (Match_UpdateFrame D1, Chart_Load); PadJudge_FinishBar timing_offset = press - (bar start + this).",
+   "comment": "Ticks from the bar start to its 4th (judged) beat."
   },
   {
    "address": "8005F7D4",
@@ -1883,9 +1883,9 @@
    "address": "8005FB4B",
    "name": "g_JudgeWindowPerfect",
    "type": "s8",
-   "confidence": "Likely",
-   "evidence": "init 1 (8009999C); |timing| <= it = perfect",
-   "comment": " | Other readings: D: Inner timing window half-width (frames)."
+   "confidence": "Confirmed",
+   "evidence": "init 1 (8009999C); |timing| <= it = Just (perfect) in Match_UpdateFrame and in PadJudge_FinishBar (lb, signed compare).",
+   "comment": "Just window half-width in XA ticks (1 = about 17 ms)."
   },
   {
    "address": "8005FB4E",
@@ -2195,9 +2195,9 @@
    "address": "8005FBF1",
    "name": "g_JudgeWindowGood",
    "type": "s8",
-   "confidence": "Likely",
-   "evidence": "init 5 (8009999C); |timing| > it = miss",
-   "comment": " | Other readings: D: Outer timing window half-width (frames)."
+   "confidence": "Confirmed",
+   "evidence": "init 5 (8009999C); |timing| > it = miss in Match_UpdateFrame; the bar is judged at beat 4 + it.",
+   "comment": "Good window half-width in XA ticks (5 = about 83 ms)."
   },
   {
    "address": "8005FBF4",
@@ -2315,9 +2315,9 @@
    "address": "8005FC0E",
    "name": "g_BarStartFrame",
    "type": "s16",
-   "confidence": "Likely",
-   "evidence": "= g_BeatTimes[bar] at bar start",
-   "comment": ""
+   "confidence": "Confirmed",
+   "evidence": "BeatTimes[bar beat] at each bar (Match_UpdateFrame D1); input_time and timing_offset are measured from it (PadJudge_ReadBar/FinishBar, lhu).",
+   "comment": "XA clock of the current bar's first beat."
   },
   {
    "address": "8005FC10",
@@ -2809,11 +2809,11 @@
   },
   {
    "address": "8005FBF5",
-   "name": "g_ChartParamF5",
+   "name": "g_InputWindowDelay",
    "type": "s8",
-   "confidence": "Unknown",
-   "evidence": "Chart_Load sets it to 5; passed to exe 80011700.",
-   "comment": "Unknown chart parameter."
+   "confidence": "Confirmed",
+   "evidence": "Chart_Load sets 5; Command_SelectNext passes it to PadJudge_OpenWindow (80011700), so the next input window opens this many ticks after the bar was judged.",
+   "comment": "Delay (XA ticks) before a new command input window opens."
   },
   {
    "address": "8005E520",
