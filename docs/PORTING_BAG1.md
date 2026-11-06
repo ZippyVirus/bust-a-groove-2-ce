@@ -762,12 +762,14 @@ Section 7a's recipe for real, on Heat (BAG1)'s tools (`tools/bdog_assets.py`, `b
 - **Variant package room:** 44 bytes were left after his Dance View guard (`apply_identities` returns in
   game type 4, so an all-identity family commits through the native chain there; his cell stays Hamm in
   Dance View, which has no route for added ids). The package must end before 800CD000.
-- **Shared select C, at integration:** `notes/bdog_port/studio_c_select.patch` makes the pool route of
-  object 22 its first variant's identity (else Hamm's 20) and drops the mirror rule's 22 -> Hamm group when
-  the cell has its own identity (`Variant_ObjectIdentity`, select_variants.h). Importing Studio C from a
-  task worktree changes the shared C receipt and blocks every other checkout's build until the source is
-  merged, and even `ce_c.py compile` rewrites the shared select ELF the gate reads: do it under the
-  integration step, not from a task build.
+- **Shared select C (imported 2026-11-05, integrate-candidate-20261105):** the pool route of object 22 is
+  its first variant's identity (else Hamm's 20; `Variant_ObjectIdentity`, select_variants.h, in
+  `rivals_refill`). The patch's mirror half was dropped: `Selection_ApplyMirrorCostume` uses 0xEC of its
+  0x100 relocated reservation (data follows at 800A9000) and the package read costs about 0x44, so cell 22
+  stays in Hamm's mirror group (Hamm v Burger Dog in one costume flips the later decider: lookalikes).
+  Pitfall: importing Studio C from a task worktree changes the shared C receipt and blocks every other
+  checkout's build until the source is merged, and even `ce_c.py compile` rewrites the shared select ELF
+  the gate reads: do it under the integration step, and compile the patch there before relying on it.
 - **Ranking (audit, 2026-11-05):** name entry stores `g_PlayerCharacter[winner]` low byte (Title 8009172C)
   and the display indexes an 18-entry 6-byte table at 8009BE8C (Title 80091018/8009102C). Every id >= 18
   reads past it (ids 21..25: zeros, 26: other data), so added characters show a wrong ranking icon, and a

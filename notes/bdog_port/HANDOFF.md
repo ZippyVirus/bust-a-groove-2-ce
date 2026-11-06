@@ -63,8 +63,8 @@ BIN sha256 `5c94e227458f1e61155c8b95b5a153bd611f24b375ace5b753458d0e6f15f614`. C
 
 ## Not done / limitations
 
-- Shared select C (`studio_c_select.patch`): until imported, random rivals give object 22 Hamm's route 20 and
-  Hamm v Burger Dog may flip a costume the identities would not need. Import at integration (see PORTING_BAG1.md).
+- Shared select C: imported at integration 2026-11-05 (pool route only; the mirror half did not fit its
+  reservation and was dropped, see docs/PORTING_BAG1.md and notes/integrate_candidate_20261105/HANDOFF.md).
 - Hot-dog sprite: implemented from BAG1's billboard (bag1_billboard.c). `bdog_rt.py hotdog` paused at his clip 73
   mid-match: an outlined red-over-orange sprite appears beside his arm at the frame edge (shots/hd_zoom.png) while
   the camera is on Comet; not yet seen framed, so its size/offset against BAG1 is unverified.

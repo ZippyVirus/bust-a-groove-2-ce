@@ -259,7 +259,10 @@ int Selection_ApplyMirrorCostume(void)
     SelectCursor *e = &g_SelectCursor[earlier], *l = &g_SelectCursor[later];
     int ei=e->index, li=l->index;
     /* Added objects have their own visual identities, never out-of-bounds
-     * words from the native 18-entry table. Burger Dog currently aliases Hamm. */
+     * words from the native 18-entry table. Cell 22 (Burger Dog) stays in Hamm's group 19 even
+     * with his own port identity (2026-11-05): the two look alike, so the later decider's costume
+     * still flips. An identity test does not fit: 0xEC of the 0x100 reservation are used, and the
+     * package read alone is about 0x44 (notes/integrate_candidate_20261105/HANDOFF.md). */
     int eg=ei<18?MirrorGroupByObject[ei]:ei;
     int lg=li<18?MirrorGroupByObject[li]:li;
     if (ei==22) eg=19;

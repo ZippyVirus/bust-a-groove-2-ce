@@ -237,14 +237,15 @@ __attribute__((noinline)) static void rivals_refill(void)
     const u8 *pristine = ROUTE_PRISTINE + g_RouteIndex * 17;
     u32 pool = pool_load() & (g_SelectScreen.unlocked_mask | POOL_PORTS), filled = 0, shared, eligible, singles, slots, bit;
     int node, k, pick, tries, i;
+    int burger = Variant_ObjectIdentity(22);        /* NEW CE 2026-11-05: his roster id, or -1 (Hamm alias) */
 
     for (node = 0; node < 17; node++)
         if (row[node] != pristine[node])
             return;                                  /* already filled */
     if (pool == 0)
         pool = POOL_DEFAULT;
-    if (pool >> 19 & 1)
-        pool &= ~(1u << 22);                         /* Burger Dog is Hamm: one entry, one chance */
+    if ((pool >> 19 & 1) && burger < 0)
+        pool &= ~(1u << 22);                         /* the Hamm alias: one entry, one chance */
     rivals_seed();
     slots = rivals_slots(pool, &singles);
     for (i = 0; i < 13; i++) {
@@ -266,11 +267,12 @@ __attribute__((noinline)) static void rivals_refill(void)
             if (!(eligible >> pick & 1))
                 continue;
             /* Objects 18..21 are one campaign value higher: Frida 19 (ROUTE_FRIDA), Hamm 20,
-             * Pinky 21 and Gas-O 22 (their native ids). Burger Dog (22) shares Hamm's identity.
+             * Pinky 21 and Gas-O 22 (their native ids). Burger Dog (22) is his own identity (roster
+             * id 32, 2026-11-05) or, without his port, the Hamm alias's route 20.
              * Arithmetic, not an if-chain: GCC turns that chain into a lookup table (CSWTCH)
              * that the relocated function's link has no room for. */
             if (pick == 22)
-                pick = 20;
+                pick = burger >= 0 ? burger : 20;
             else if (pick >= 24)
                 pick = POOL_ENTRIES[(pick - 24) * 2 + 1];
             else if ((unsigned)(pick - OBJ_FRIDA) < 4)
