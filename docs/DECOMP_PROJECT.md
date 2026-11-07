@@ -126,3 +126,22 @@ bss after `g_SelectScreen`, and passed the audit.
   recorded in project memory (USA exe built with PsyQ 4.7). The matching compiler is Milestone 2.
 - splat prints "Unable to determine a segment" for the main-executable names in the symbol list. They are
   outside this program on purpose, and the output is unaffected.
+
+## Milestone 1 findings so far (2026-11-07)
+
+**Inbound fixed references (Confirmed by scanning the candidate):** entry 40 (Select Extension) has 35 and
+entry 43 (Stage Picker) 38 `j`/`jal`/data words that land inside entry 5, several mid-function (CE hooks
+returning into select code, e.g. `j 8008F81C`, `j 80092ED0`). The main exe has ~39 hits in the range, but
+other overlays share that RAM, so each needs checking. Proposed: link entries 5, 40 and 43 as one group
+(each split, one link) so these become symbols; main exe pinned. Alternative: keep every inbound target fixed.
+
+**Moving the compiled CE C into src (design notes):**
+- ce_c compiles whole readable units (`decomp/character_select/readable/character_select/*.c`) with `-Os`,
+  `-fno-ipa-ra`, `-include function_prototypes.h` and `-D<Name>=Native_<Name>` for routines defined in other
+  units, then keeps only the allowlisted sections. Compiling the same units with the same flags in `src` should
+  reproduce the snapshot's instructions, which makes "matches" a real check of the migration.
+- `bag2_select_externals.h` reaches five globals by absolute address (`RAM(type, addr)`); g_SelectScreen
+  (80096CBC) is inside the overlay and is exactly the shared-base `lui` the audit reports. In the src build
+  those must become `extern` symbols.
+- After migration, src must be the only home of that C (ce_c stops compiling select units), so the disc
+  integration lands in the same step.
