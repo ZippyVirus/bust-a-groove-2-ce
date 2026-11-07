@@ -28,7 +28,25 @@ S.OP_3C_HAS_BYTE = False
 # version string -> CC1PSX path relative to the project's psyq folder. The 2.7.2 DOS build needs DOSBox.
 COMPILERS = {
     '2.95.2': 'psyq/bin/CC1PSX.EXE',           # PsyQ 4.6 (CC1PSX 1999-11-11), Win32
+    '2.7.2': 'psyq/psyq/CC1PSX.EXE',           # GCC 2.7.2.SN.1 (1995-12-20), DOS go32: run in DOSBox-X
 }
+DOSBOX = 'tools_ext/dosbox-x/bin/x64/Release/dosbox-x.exe'   # portable DOSBox-X 2026.10.01 (not in git)
+
+
+def run_dos_cc1(cc1, pre, asm, flags):
+    """Run a DOS CC1PSX in DOSBox-X: 8.3 names, its CWSDPMI next to it, output copied back."""
+    import shutil
+    work = Path(tempfile.mkdtemp(prefix='psyq_dos_'))
+    shutil.copy(cc1, work / 'CC1PSX.EXE')
+    shutil.copy(cc1.parent / 'CWSDPMI.EXE', work / 'CWSDPMI.EXE')
+    shutil.copy(pre, work / 'UNIT.I')
+    command = 'CC1PSX.EXE -quiet ' + ' '.join(flags) + ' UNIT.I -o UNIT.S > ERR.TXT'
+    subprocess.run([str(D.project_file(DOSBOX)), '-silent', '-nogui', '-nomenu', '-exit',
+                    '-c', f'mount c "{work}"', '-c', 'c:', '-c', command],
+                   capture_output=True, timeout=600)
+    if not (work / 'UNIT.S').exists() or not (work / 'UNIT.S').stat().st_size:
+        raise SystemExit('DOS CC1PSX failed: ' + (work / 'ERR.TXT').read_text(errors='replace'))
+    shutil.copy(work / 'UNIT.S', asm)
 
 
 def psyq_bin():
@@ -43,9 +61,13 @@ def compile_object(source, cc, flags, defines=()):
                     *[f'-D{d}' for d in defines], '-I', str(D.ROOT / 'include'), str(source), '-o', str(pre)],
                    check=True)
     cc1 = D.project_file(COMPILERS[cc])
-    result = subprocess.run([str(cc1), '-quiet', *flags, str(pre), '-o', str(asm)], capture_output=True, text=True)
-    if result.returncode:
-        raise SystemExit(result.stderr)
+    if cc == '2.7.2':
+        run_dos_cc1(cc1, pre, asm, flags)
+    else:
+        result = subprocess.run([str(cc1), '-quiet', *flags, str(pre), '-o', str(asm)], capture_output=True,
+                                text=True)
+        if result.returncode:
+            raise SystemExit(result.stderr)
     result = subprocess.run([str(psyq_bin() / 'ASPSX.EXE'), '-q', str(asm), '-o', str(obj)], capture_output=True,
                             text=True)
     if result.returncode or not obj.exists():

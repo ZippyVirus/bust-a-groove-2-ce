@@ -14,7 +14,7 @@ inserting compiled functions at their original addresses. Milestone 1 connects t
 | --- | --- | --- |
 | 0 | Retail Character Select: split, rebuild byte-identical, relocation audit, status table | **done 2026-11-07** |
 | 1 | `select` link group from the CE bytes (done), move the compiled CE C into src, plug into the disc build, campaign/VS tests | **in progress** |
-| 2 | Matching check with the game's compiler: tool done, compiler Likely GCC 2.95.2 -O2 -G0, 3 retail functions match | **in progress** |
+| 2 | Matching check: tool done; compiler = GCC 2.95.2 -O2 -G0 (2.7.2 ruled out); 3 retail functions match | **in progress** |
 | 3 | Game Flow, Options and the other overlays | open |
 | 4 | Main executable by subsystem (stays at fixed addresses until every overlay is source-built) | open |
 
@@ -191,10 +191,12 @@ agree. Most other routines differ at the source level, not the compiler level: t
 behaviour, uses raw-address macros where the game used symbols (`ori` vs `lui/addiu`, and no register
 reuse of the base), or has different local variable layouts.
 
-**Compiler (Likely): PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`.** Evidence: exact matches above, and the USA exe
-links PsyQ Library 4.7 (Feb 2000), whose toolchain ships this compiler. Not ruled out: GCC 2.7.2/2.8.x
-also produce these simple functions; that needs a routine where they differ and DOSBox for the 2.7.2 build.
-The JP release (libs 4.4) may have used an older compiler.
+**Compiler (Confirmed for these routines): PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`.** Three routines match the
+game exactly with it. The older GCC 2.7.2.SN.1 (run in DOSBox-X, `--cc 2.7.2`) matches none of them except
+`IconGroup_SetPosition` (it gets 2/29 on `Motion_AccelToward`, 17/25 on `SelectMusic_Start`, with different
+sizes), so it did not build this code. GCC 2.8.x is not on disk and remains untested, but it is not needed:
+2.95.2 reproduces the game's instructions. The USA exe also links PsyQ Library 4.7 (Feb 2000), which ships
+2.95.2. DOSBox-X 2026.10.01 portable is in `tools_ext/dosbox-x` (not in git).
 
 ## What is not known yet
 
