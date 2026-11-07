@@ -14,7 +14,7 @@ inserting compiled functions at their original addresses. Milestone 1 connects t
 | --- | --- | --- |
 | 0 | Retail Character Select: split, rebuild byte-identical, relocation audit, status table | **done 2026-11-07** |
 | 1 | `select` link group from the CE bytes (done), move the compiled CE C into src, plug into the disc build, campaign/VS tests | **in progress** |
-| 2 | Matching check with the game's compiler (US exe links PsyQ Library 4.7; the compiler version is still Unknown) | open |
+| 2 | Matching check with the game's compiler: tool done, compiler Likely GCC 2.95.2 -O2 -G0, 3 retail functions match | **in progress** |
 | 3 | Game Flow, Options and the other overlays | open |
 | 4 | Main executable by subsystem (stays at fixed addresses until every overlay is source-built) | open |
 
@@ -170,6 +170,31 @@ The install replays byte-exactly onto the candidate files.
 **Not yet tested:** VS select (states 16/17; statically checked: both table words hold the built
 addresses), Debug Stage Select, a full port compatibility run (it needs a full build from one consistent
 tree: the candidate was built from another workspace, so relayout cannot be re-run here).
+
+## Milestone 2: matching the game's compiler (started 2026-11-07)
+
+**Compilers on disk** (outside git): `psyq/bin/CC1PSX.EXE` = GCC 2.95.2 19991024 (PsyQ 4.6, Win32, runs
+natively) with `ASPSX.EXE` 2.86; `psyq/psyq/CC1PSX.EXE` = GCC 2.7.2.SN.1 (DOS, go32; needs DOSBox, not
+installed). No 2.8.x build was found in `psyq_releases/downloads` (the 4.5 and 4.7 archives hold no compiler).
+
+**Tool:** `python tools/psyq_match.py FILE.c [--program character_select_retail]` preprocesses with the
+mipsel GCC, compiles with CC1PSX `-O2 -G0`, assembles with ASPSX (which fills delay slots the way the game's
+code does), reads the SN object with `tools/psyq_sigmatch.py` (from the PsyQ-signatures branch; record 0x3C
+is one byte shorter in ASPSX objects) and compares every function word by word with the retail split,
+relocated fields masked.
+
+**First results on the readable select C (retail split):** `Motion_AccelToward`, `Motion_EaseToward` and
+`IconGroup_SetPosition` match exactly. `SelectMusic_Start` differs in one instruction only: `lb` in retail
+where the readable C has `lbu`, because the header declares `g_ChallengerFlag` as `u8` while the game reads
+it as signed. Prologue order, `$ra` slot (0x14 with one saved register), delay-slot use and scheduling all
+agree. Most other routines differ at the source level, not the compiler level: the readable C describes CE
+behaviour, uses raw-address macros where the game used symbols (`ori` vs `lui/addiu`, and no register
+reuse of the base), or has different local variable layouts.
+
+**Compiler (Likely): PsyQ CC1PSX GCC 2.95.2, `-O2 -G0`.** Evidence: exact matches above, and the USA exe
+links PsyQ Library 4.7 (Feb 2000), whose toolchain ships this compiler. Not ruled out: GCC 2.7.2/2.8.x
+also produce these simple functions; that needs a routine where they differ and DOSBox for the 2.7.2 build.
+The JP release (libs 4.4) may have used an older compiler.
 
 ## What is not known yet
 
