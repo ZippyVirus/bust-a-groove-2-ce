@@ -65,6 +65,7 @@
   Pander's stage (stage 6): code always loads one of 238/239/240; their photo-collage textures are not used by the
   dome model. Where his "TV and usual area" comes from is Unknown; needs a DuckStation run (ANSWER_KEY_STAGES.md).
 - 2026-11-06: **PsyQ library check.** tools/psyq_sigmatch.py reads the SDK's .LIB modules, masks relocations and finds them in the exe: 362 USA library functions Confirmed (all names already in the decomp agree; 15 raised from Likely), CdControlB/CdSearchFile identified, packet structs checked against LIBGPU.H. Names applied to the Studio Main Executable. docs/PSYQ_SIGNATURES.md.
+- 2026-11-07: **PsyQ release comparison.** Downloaded the Psy-Q archives from psx.arthus.net (kept outside git in `psyq_releases/`), compared releases 3.0 to 4.7 with tools/psyq_compare.py: USA = 4.7 (Confirmed), JPN = 4.4 (Likely). Re-matched the USA exe against 4.7 (377 Confirmed, static helpers labelled) and the JPN exe against 4.4.
 
 ## Needs the user
 See **ASSIGNMENTS.md** (learning assignments A1-A9, chores C1-C6).

@@ -309,6 +309,11 @@ def func_spans(mod: ObjModule, sec: Section):
         if s == sec.num:
             names.setdefault(o, []).append(nm)
     spans = []
+    if offs and offs[0] > 0:
+        # Code before the first export is a static (file-local) function whose
+        # name the library does not keep, e.g. LIBCD's CD interrupt reader in
+        # front of CD_sync. Label it by library, module and offset.
+        spans.append((["%s_%s_static_0000" % (mod.lib.split(".")[0].upper(), mod.name)], 0, offs[0]))
     for i, o in enumerate(offs):
         e = offs[i + 1] if i + 1 < len(offs) else len(sec.data)
         if o in names:
@@ -393,13 +398,15 @@ def main():
                     continue
                 a = choose_anchor(words)
                 hits = find_all(words, ex_words, a)
-                entry = {"lib": lf, "module": mod.name, "size": len(sec.data),
+                entry = {"lib": lf.upper(), "module": mod.name, "size": len(sec.data),
                          "relocs": len(sec.masks),
                          "hits": ["0x%08X" % (t_addr + 4 * h) for h in hits]}
                 report["modules"].append(entry)
                 for names, o, e in func_spans(mod, sec):
+                    if "_static_" in names[0] and len(hits) != 1:
+                        continue  # only name statics inside a whole-module match
                     fw = build_sig(sec, o, e)
-                    rec = {"lib": lf, "module": mod.name, "size": e - o}
+                    rec = {"lib": lf.upper(), "module": mod.name, "size": e - o}
                     if len(hits) == 1:
                         rec.update(level="module", addr="0x%08X" % (t_addr + 4 * hits[0] + o))
                     else:
@@ -415,7 +422,7 @@ def main():
                                                    for h in (hits if len(hits) > 1 else fh)][:8])
                         else:
                             rec.update(level="none")
-                    rec["caller_id"] = "%s:%s:%s" % (lf, mod.name, names[0])
+                    rec["caller_id"] = "%s:%s:%s" % (lf.upper(), mod.name, names[0])
                     if rec.get("addr"):
                         # Relocation cross-check: every j/jal in a placed function
                         # that names an external symbol shows where the linker put it.
