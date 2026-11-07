@@ -113,24 +113,41 @@ Never commit the assembly or the extracted bytes: they are game code.
 `SelectState_Setup` by 0x10 bytes moved every later Character Select function, and the Select Extension's
 `j L_80092ED0` (CE_Thunk_Portraits_Panel) and entry 43's jumps followed (`j 80092EE0`).
 
-**Open relocation hazards (Confirmed, 6):** CE C compiled by `ce_c.py` shares one `lui $s0, 0x8009` across
-several globals (CharacterSelect_Init, SelectCursors_Setup, SelectState_Choosing, Challenger_Begin), and
-`CE_Thunk_IconUV_Init` (800A2444) passes `lui $v0, 0x8009` into the middle of CharacterSelect_Init. No
-relocation pairs with these, so Character Select must not actually move until those functions are C in
-`src/`. The audit lists them on every build.
+**Compiled CE C (2026-11-07, Confirmed):** the 71 routines `ce_c.py` compiles into entries 5/40/43 are
+compiled again by the decomp build from `decomp/character_select/readable` with ce_c's flags, prototypes and
+`-D<Name>=Native_<Name>` bindings (`compile_ce_c_units`), and each is linked exactly where its assembly block
+was (every INCLUDE_ASM block is its own `.text.<name>` section). `src/select/*.c` lists them as
+`/* Name: compiled CE C ... */` comments. Diagnostic routines in those units are made local, so the assembly
+of every routine that is not enabled stays the one used. ce_c's bindings become aliases of this build's
+symbols inside the group (`ce_c_bindings.ld`). With `-DBAG2_DECOMP_LINK`, `g_SelectScreen` is a symbol
+(`bag2_select_externals.h`; ce_c's own build is unchanged). Result: 53 of the 71 compile to the snapshot's
+instructions (the rest differ through the symbolic g_SelectScreen or the old slot padding), entry 5 shrinks
+from 0x77B0 to 0x73AC because the padding inside the old fixed slots is gone, and the relocation audit
+reports no raw address into the movable entry.
 
-## Next: moving the compiled CE C into src
+**Jumps into the middle of compiled C (Confirmed, harmless today):** 13 `L_` labels are reached only from
+the 14 `CE_Thunk_*` routines in entry 40 (800A2400..800A2518). Nothing in the group or the main exe jumps
+to those thunks (scanned 2026-11-07), so they are dead leftovers from before the select code became C
+(see `decomp/character_select/CONNECTIONS.md`, dated 2026-10-21). The other inner labels are branches
+inside compiled routines that the split cut apart. `inner_labels.ld` keeps all of them at their old offsets
+and the build prints them.
 
-- ce_c compiles whole readable units (`decomp/character_select/readable/character_select/*.c`) with `-Os`,
-  `-fno-ipa-ra`, `-include function_prototypes.h` and `-D<Name>=Native_<Name>` for routines defined in other
-  units, then keeps only the allowlisted sections. Compiling the same code with the same flags in `src`
-  should reproduce the snapshot's instructions, which makes the status table's "matches" column a real
-  check of the move.
-- `bag2_select_externals.h` reaches five globals by absolute address (`RAM(type, addr)`). g_SelectScreen
-  (80096CBC) is inside the overlay and is exactly the shared-base `lui` the audit reports. In `src` those
-  must become `extern` symbols.
-- After the move, `src/` is the only home of that C (ce_c stops compiling the select units), so the disc
-  integration lands in the same step: the build writes entries 5, 40 and 43 from `select`.
+## Next: the disc build (Milestone 1, open)
+
+1. **Main-exe references into entry 5.** The main exe's state table holds select entry points
+   (8004F7B8 = CharacterSelect_Init 8008F76C, 8004F7BC = CharacterSelect_Update 8008F9B0, 8004F7B4 =
+   80096E04 in the CE tail) and CE cave code jumps into select code (8002D8D0 `j 8008F76C`, 8002DAB0
+   `j 80090B34`). With the compiled C relinked, CharacterSelect_Update no longer sits at 8008F9B0, so these
+   must be rewritten from the build's symbols at install time. Some hits are ambiguous because other
+   overlays share 8008F6C0.. (8002EDBC/8002EDE0 `j 8008F92C`, 8002ECA8 = 8008FA90, 8004F780 = 8008F858):
+   each needs evidence of which overlay is loaded when that code runs.
+2. **Archive writer.** Entry 5 keeps its DBI header: `'DBI_'`, size, and a third word that is a per-overlay
+   constant minus the size (entry 5: size + word = 0x12C88C in both retail and CE; Likely the length the
+   loader clears after the overlay). An entry that outgrows its sectors moves to the end of BUST2.BIN, as
+   CE already does for entry 2.
+3. **Install step in tools/build.py**, after the relayout: stop if entries 5/40/43 differ from the
+   snapshot (rebase), build `select`, write the entries and the main-exe references.
+4. **Tests:** cold boot, campaign 1P select, Debug Stage Select, VS, port compatibility gate.
 
 ## What is not known yet
 
