@@ -26,7 +26,13 @@
 #define g_ProfileText         ((char *)0x80096F8C) /* 0x80096F8C..0x80096FC7 */
 #define g_Entry13Buffer       ((u8 *)0x80096FCC) /* compressed entry 13 */
 /* Inside the Character Select program but zero on disc: */
+#ifdef BAG2_DECOMP_LINK
+/* Whole-program decomp build (tools/bag2_decomp.py, new 2026-11-07): the overlay is relinked, so the
+ * screen state is a linker symbol there. ce_c.py (no BAG2_DECOMP_LINK) keeps the fixed address. */
+extern SelectScreenState g_SelectScreen;
+#else
 #define g_SelectScreen        RAM(SelectScreenState, 0x80096CBC)
+#endif
 
 /* ---- Main executable globals (Confirmed unless noted) ---------------------- */
 /* Since 2026-11-04 every global the final relink moves (tools/relayout.py: BSS from

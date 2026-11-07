@@ -6,8 +6,10 @@
 #ifndef INCLUDE_ASM_H
 #define INCLUDE_ASM_H
 
+/* Each block is its own section, .text.<NAME>, so the link can put a C function compiled elsewhere in the
+ * exact place of the block it replaces (tools/bag2_decomp.py linker_script). */
 #define INCLUDE_ASM(TYPE, FOLDER, NAME) \
-    __asm__(".section .text\n" \
+    __asm__(".section .text." #NAME ",\"ax\",@progbits\n" \
             "\t.include \"asm/nonmatchings/" FOLDER "/" #NAME ".s\"\n" \
             "\t.set reorder\n\t.set at\n\t.section .text\n")
 

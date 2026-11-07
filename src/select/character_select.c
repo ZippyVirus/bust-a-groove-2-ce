@@ -1,28 +1,28 @@
 #include "common.h"
 
-INCLUDE_ASM(const s32, "character_select", CharacterSelect_Init);
+/* CharacterSelect_Init: compiled CE C, select_flow.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", func_8008F81C);
+/* func_8008F81C: inside CharacterSelect_Init at +0xB0 (CE jump target; covered by its C) */
 
-INCLUDE_ASM(const s32, "character_select", link_blend_mode);
+/* link_blend_mode: compiled CE C, select_draw_helpers.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", CharacterSelect_Update);
+/* CharacterSelect_Update: compiled CE C, select_flow.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", variants_frame);
+/* variants_frame: compiled CE C, select_pool.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", ScreenFade_UpdateExit);
+/* ScreenFade_UpdateExit: compiled CE C, select_flow.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", SelectState_Setup);
+/* SelectState_Setup: compiled CE C, select_flow.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", SelectCursors_Setup);
+/* SelectCursors_Setup: compiled CE C, select_flow.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", bit_count);
+/* bit_count: compiled CE C, select_pool.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", command_mode_step);
+/* command_mode_step: compiled CE C, select_cursor.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", SelectState_Choosing);
+/* SelectState_Choosing: compiled CE C, select_flow.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", ot_link_pair);
+/* ot_link_pair: compiled CE C, select_draw_helpers.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "character_select", StageSelect_Open);
 
@@ -36,39 +36,39 @@ INCLUDE_ASM(const s32, "character_select", StageSelect_Cancel);
 
 INCLUDE_ASM(const s32, "character_select", SelectState_IconsReturn);
 
-INCLUDE_ASM(const s32, "character_select", SelectState_BeginExit);
+/* SelectState_BeginExit: compiled CE C, select_flow.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "character_select", SelectState_ExitFade_entry);
 
 INCLUDE_ASM(const s32, "character_select", func_80090B58);
 
-INCLUDE_ASM(const s32, "character_select", Challenger_Begin);
+/* Challenger_Begin: compiled CE C, select_flow.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", SelectState_Challenger);
+/* SelectState_Challenger: compiled CE C, select_flow.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "character_select", StageCursor_Input);
 
 INCLUDE_ASM(const s32, "character_select", StageSelect_TryCommit);
 
-INCLUDE_ASM(const s32, "character_select", CharacterSelect_TryCommit);
+/* CharacterSelect_TryCommit: compiled CE C, select_cursor.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", func_80091850);
+/* func_80091850: inside CharacterSelect_TryCommit at +0x64 (CE jump target; covered by its C) */
 
-INCLUDE_ASM(const s32, "character_select", func_8009193C);
+/* func_8009193C: inside CharacterSelect_TryCommit at +0x150 (CE jump target; covered by its C) */
 
-INCLUDE_ASM(const s32, "character_select", rivals_seed);
+/* rivals_seed: compiled CE C, select_pool.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "character_select", Selection_ApplyMirrorCostume_entry);
 
 INCLUDE_ASM(const s32, "character_select", func_800919A0);
 
-INCLUDE_ASM(const s32, "character_select", CommandMode_Input);
+/* CommandMode_Input: compiled CE C, select_cursor.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", select_commit_identity);
+/* select_commit_identity: compiled CE C, select_cursor.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", CharacterCursor_Input);
+/* CharacterCursor_Input: compiled CE C, select_cursor.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", pool_without_clones);
+/* pool_without_clones: compiled CE C, select_pool.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "character_select", Cursor_MarkIcon_entry);
 
@@ -78,7 +78,7 @@ INCLUDE_ASM(const s32, "character_select", IconGrid_ClearCursorBits_entry);
 
 INCLUDE_ASM(const s32, "character_select", func_800920E8);
 
-INCLUDE_ASM(const s32, "character_select", Portrait_Upload);
+/* Portrait_Upload: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "character_select", StagePreview_Upload_entry);
 
@@ -88,33 +88,33 @@ INCLUDE_ASM(const s32, "character_select", IconGroup_SetPosition_entry);
 
 INCLUDE_ASM(const s32, "character_select", func_80092220);
 
-INCLUDE_ASM(const s32, "character_select", CharacterCursor_Init);
+/* CharacterCursor_Init: compiled CE C, select_cursor.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", IconGrid_Initialize);
+/* IconGrid_Initialize: compiled CE C, select_grid.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", alloc_sprt);
+/* alloc_sprt: compiled CE C, select_grid.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", panels_alloc_sprt);
+/* panels_alloc_sprt: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", CharacterSelect_LoadUnlocks);
+/* CharacterSelect_LoadUnlocks: compiled CE C, select_grid.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", SelectAssets_Load);
+/* SelectAssets_Load: compiled CE C, select_assets.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", SelectMusic_Start);
+/* SelectMusic_Start: compiled CE C, select_assets.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "character_select", IconGrid_Draw_entry);
 
-INCLUDE_ASM(const s32, "character_select", pool_store);
+/* pool_store: compiled CE C, select_pool.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", IconGrid_DrawCursor);
+/* IconGrid_DrawCursor: compiled CE C, select_grid.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", link_for);
+/* link_for: compiled CE C, select_grid.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", PlayerPanel_Draw);
+/* PlayerPanel_Draw: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", choosing_input_pass);
+/* choosing_input_pass: compiled CE C, select_flow.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", NameLabel_Draw);
+/* NameLabel_Draw: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "character_select", StagePanel_DrawPreview);
 
@@ -122,83 +122,49 @@ INCLUDE_ASM(const s32, "character_select", StagePanel_DrawName);
 
 INCLUDE_ASM(const s32, "character_select", CenterEmblem_Draw);
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F6C0);
+/* Profile_FormatText: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F6C4);
+/* select_stage_for_marker: compiled CE C, select_cursor.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F6C8);
+/* Profile_Draw: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", CharacterSelect_InitArgs);
+/* IconGrid_Draw: compiled CE C, select_grid.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F6D4);
+/* rand_below: compiled CE C, select_pool.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F6DC);
+/* select_store_choices: compiled CE C, select_cursor.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F6E8);
+/* FormatDecimal: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F6F4);
+/* variants_label: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F6FC);
+/* Heading_Draw: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F704);
+/* PlayerTag_Draw: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F70C);
+/* PanelBackground_Draw: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F714);
+/* CommandModeLabel_Draw: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F71C);
+/* PlayerPanel_DrawChoosing: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F724);
+/* PlayerPanel_DrawCommandMode: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F72C);
+/* PlayerPanel_DrawDecided: compiled CE C, select_panels.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_RODATA(const s32, "character_select", D_8008F734);
-
-INCLUDE_RODATA(const s32, "character_select", D_8008F73C);
-
-INCLUDE_ASM(const s32, "character_select", Profile_FormatText);
-
-INCLUDE_ASM(const s32, "character_select", select_stage_for_marker);
-
-INCLUDE_ASM(const s32, "character_select", Profile_Draw);
-
-INCLUDE_ASM(const s32, "character_select", IconGrid_Draw);
-
-INCLUDE_ASM(const s32, "character_select", rand_below);
-
-INCLUDE_ASM(const s32, "character_select", select_store_choices);
-
-INCLUDE_ASM(const s32, "character_select", FormatDecimal);
-
-INCLUDE_ASM(const s32, "character_select", variants_label);
-
-INCLUDE_ASM(const s32, "character_select", Heading_Draw);
-
-INCLUDE_ASM(const s32, "character_select", PlayerTag_Draw);
-
-INCLUDE_ASM(const s32, "character_select", PanelBackground_Draw);
-
-INCLUDE_ASM(const s32, "character_select", CommandModeLabel_Draw);
-
-INCLUDE_ASM(const s32, "character_select", PlayerPanel_DrawChoosing);
-
-INCLUDE_ASM(const s32, "character_select", PlayerPanel_DrawCommandMode);
-
-INCLUDE_ASM(const s32, "character_select", PlayerPanel_DrawDecided);
-
-INCLUDE_ASM(const s32, "character_select", Sprite_DrawWaveStrips);
+/* Sprite_DrawWaveStrips: compiled CE C, select_draw_helpers.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "character_select", PolyFT4_DrawScaledCentered);
 
-INCLUDE_ASM(const s32, "character_select", PolyFT4_DrawRect);
+/* PolyFT4_DrawRect: compiled CE C, select_draw_helpers.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", Tile_Draw);
+/* Tile_Draw: compiled CE C, select_draw_helpers.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "character_select", PolyFT4_DrawRotScaled);
 
-INCLUDE_ASM(const s32, "character_select", LineG2_Draw);
+/* LineG2_Draw: compiled CE C, select_draw_helpers.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "character_select", CE_IconGrid_InitWrapper);
+/* CE_IconGrid_InitWrapper: compiled CE C, select_extension.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "character_select", Motion_AccelToward_entry);
 

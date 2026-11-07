@@ -1,16 +1,16 @@
 #include "common.h"
 
-INCLUDE_ASM(const s32, "select_extension", SelectState_ExitFade);
+/* SelectState_ExitFade: compiled CE C, select_flow.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "select_extension", CE_Pool_SelectUpdate);
+/* CE_Pool_SelectUpdate: compiled CE C, select_pool.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "select_extension", rivals_refill);
+/* rivals_refill: compiled CE C, select_pool.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "select_extension", pool_pair_members);
+/* pool_pair_members: compiled CE C, select_pool.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "select_extension", func_800A1F04);
+/* func_800A1F04: inside pool_pair_members at +0x58 (CE jump target; covered by its C) */
 
-INCLUDE_ASM(const s32, "select_extension", CE_Select_LoadIconsAndDescriptors);
+/* CE_Select_LoadIconsAndDescriptors: compiled CE C, select_extension.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "select_extension", CE_IconGrid_InitWrapper_entry);
 
@@ -18,11 +18,11 @@ INCLUDE_ASM(const s32, "select_extension", CE_Select_StoreFixup_Range);
 
 INCLUDE_ASM(const s32, "select_extension", func_800A2128);
 
-INCLUDE_ASM(const s32, "select_extension", StagePreview_Upload);
+/* StagePreview_Upload: compiled CE C, select_stage.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "select_extension", pool_load);
+/* pool_load: compiled CE C, select_pool.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "select_extension", pool_block);
+/* pool_block: compiled CE C, select_pool.c in decomp/character_select/readable (ce_c unit) */
 
 INCLUDE_ASM(const s32, "select_extension", CE_Thunk_Grid_InitScan);
 
@@ -52,14 +52,14 @@ INCLUDE_ASM(const s32, "select_extension", CE_Thunk_NameLabels);
 
 INCLUDE_ASM(const s32, "select_extension", CE_Thunk_Profiles);
 
-INCLUDE_ASM(const s32, "select_extension", IconGroup_SetPosition);
+/* IconGroup_SetPosition: compiled CE C, select_grid.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "select_extension", IconGrid_ClearCursorBits);
+/* IconGrid_ClearCursorBits: compiled CE C, select_grid.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "select_extension", Cursor_MarkIcon);
+/* Cursor_MarkIcon: compiled CE C, select_grid.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "select_extension", Motion_AccelToward);
+/* Motion_AccelToward: compiled CE C, select_draw_helpers.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "select_extension", Motion_EaseToward);
+/* Motion_EaseToward: compiled CE C, select_draw_helpers.c in decomp/character_select/readable (ce_c unit) */
 
-INCLUDE_ASM(const s32, "select_extension", Motion_DecayVelocity);
+/* Motion_DecayVelocity: compiled CE C, select_draw_helpers.c in decomp/character_select/readable (ce_c unit) */

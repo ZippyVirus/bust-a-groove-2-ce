@@ -57,7 +57,10 @@ PROGRAMS = {
         # The CE tail code of entry 5 (80096DD4..) follows its data in the file; keep it there when relinking.
         text_after_data=['character_select_tail'],
         # Entries whose code may grow and move. The others are split into pinned regions for now.
-        movable=['character_select']),
+        movable=['character_select'],
+        # The C that tools/ce_c_functions.py compiles into these entries is compiled here too and placed
+        # where its assembly was (src/ lists it as a comment instead of INCLUDE_ASM).
+        ce_c_units=True),
     # Retail reference (matching work, Milestone 2). Assembly only; no src tree.
     'character_select_retail': dict(
         archive='extracted/USA/BUST2.BIN', sha1='be2da351b8ec1098ff25f66da022da91063eb9a3', symbols=SELECT_SYMBOLS,
@@ -111,7 +114,7 @@ def venv_python():
 def toolchain():
     folder = Path(os.environ['BAG2_MIPS_BIN']) if os.environ.get('BAG2_MIPS_BIN') else \
         project_file('tools/toolchains/psn00bsdk-0.24/bin')
-    return {n: folder / f'mipsel-none-elf-{n}.exe' for n in ('gcc', 'as', 'ld', 'objcopy', 'objdump')}
+    return {n: folder / f'mipsel-none-elf-{n}.exe' for n in ('gcc', 'as', 'ld', 'objcopy', 'objdump', 'nm')}
 
 
 def entry_bytes(program):
@@ -194,6 +197,14 @@ def symbol_rows(program):
     seen = {}
     for address, (name, kind) in ce_c_symbols(program).items():
         seen[address] = (name, kind, owner(program, address)['components'][0])
+    if spec.get('ce_c_units'):
+        # ce_c's own bindings name more of the group (strings s_MALE.., CE_BurgerDog_SetupNativeLabel).
+        import ce_c_functions as F
+        for name, (component, address, size, kind) in F.BINDINGS.items():
+            entry = owner(program, address)
+            if entry and matches_component(entry, component) and address not in seen and C_NAME.match(name):
+                seen[address] = (name, 'func' if kind == 'function' else (size if size % 4 == 0 else None),
+                                 component)
     elf_names = {name for name, _kind, _component in seen.values()}
     for path in spec['symbols']:
         for row in csv.DictReader(open(ROOT / path, encoding='utf-8')):
@@ -411,7 +422,7 @@ def write_external_addresses(program):
     (out / 'undefined_extra.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
-def check_sources(program):
+def check_sources(program, compiled_elsewhere=frozenset()):
     """Each extracted block must be used exactly once: INCLUDE_ASM/INCLUDE_RODATA or a C definition."""
     import ce_c_functions
     blocks = {p.stem for p in (work(program) / 'asm/nonmatchings').glob('*/*.s')}
@@ -420,6 +431,7 @@ def check_sources(program):
         text = path.read_text(encoding='utf-8')
         used += re.findall(r'^INCLUDE_(?:ASM|RODATA)\([^,]+,\s*"[^"]+",\s*(\w+)\)', text, re.M)
         defined |= ce_c_functions.defined_functions(text)
+    defined |= set(compiled_elsewhere)
     problems = [f'{n} is included twice' for n in sorted({n for n in used if used.count(n) > 1})]
     problems += [f'{n} is both INCLUDE_ASM and C' for n in sorted(defined & set(used))]
     problems += [f'{n}.s does not exist (re-run split?)' for n in sorted(set(used) - blocks)]
@@ -434,7 +446,13 @@ def build(program, require_match=False):
     tools = toolchain()
     if not (out / 'asm').is_dir() or not (out / 'undefined_extra.txt').is_file():
         split(program)                        # fresh checkout: the assembly is generated, never committed
-    check_sources(program)
+    replaced, swallowed = {}, {}
+    if PROGRAMS[program].get('ce_c_units'):
+        replaced, swallowed = ce_c_replacements(program, compile_ce_c_units(program))
+        localize_unused(program, replaced)
+        write_bindings(program, replaced)
+        write_inner_labels(program, replaced, swallowed)
+    check_sources(program, set(replaced) | set(swallowed))
     ld = (out / f'{program}.ld').read_text(encoding='utf-8')
     for obj in sorted(set(re.findall(r'(BAG2_build/decomp/[^\s()]+\.o)', ld))):
         target = ROOT / obj
@@ -451,10 +469,11 @@ def build(program, require_match=False):
         else:
             raise ValueError(f'no rule for {obj}')
         subprocess.run(command, cwd=ROOT, check=True)
-    script = linker_script(program, ld)
+    script = linker_script(program, ld, replaced, swallowed)
     elf = out / f'{program}.elf'
     subprocess.run([str(tools['ld']), '-EL', '-nostdlib', '--no-check-sections', '--emit-relocs', '-T', str(script),
                     *[a for n in ('undefined_funcs_auto.txt', 'undefined_syms_auto.txt', 'undefined_extra.txt')
+                      + (('ce_c_bindings.ld', 'inner_labels.ld') if replaced else ())
                       for a in ('-T', str(out / n))],
                     '-Map', str(out / f'{program}.map'), '-o', str(elf)], cwd=ROOT, check=True)
     sections = elf_sections(elf)
@@ -517,12 +536,178 @@ def entry_images(program, elf, sections):
     return images
 
 
-def linker_script(program, ld):
+CE_C_SOURCES_NOTE = 'C in decomp/character_select/readable (compiled as ce_c units)'
+
+
+def compile_ce_c_units(program):
+    """Compile the readable select units exactly as tools/ce_c_functions.py does (same compiler, flags,
+    prototypes and -D<Name>=Native_<Name> bindings), each function in its own .text.<name> section.
+
+    Returns {function name: object} for every compiled function. While ce_c.py still builds the disc
+    from these files, they stay where they are and both builds compile the same source; the decomp
+    build places each enabled function where its assembly was (see linker_script)."""
+    import ce_c_functions as F
+    out, tools = work(program), toolchain()
+    folder = out / 'build' / 'ce_c'
+    folder.mkdir(parents=True, exist_ok=True)
+    # Mirrors ce_c_functions.compile_functions (keep in step with it).
+    flags = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls',
+             '-fno-pic', '-G0', '-Os', '-std=c11', '-ffreestanding', '-fno-builtin',
+             '-fno-common', '-fno-stack-protector', '-fno-unwind-tables',
+             '-fno-asynchronous-unwind-tables', '-ffunction-sections', '-fdata-sections',
+             '-Werror=implicit-function-declaration', '-Werror=incompatible-pointer-types',
+             '-include', str(F.PROTOTYPES),
+             '-DBAG2_DECOMP_LINK']                    # new: in-group globals as symbols (bag2_select_externals.h)
+    sources = [p for p in F.readable_sources() if p.name != 'select_extension_tables.c']
+    defined_by_unit = {p.name: F.defined_functions(p.read_text(encoding='utf-8')) for p in sources}
+    import port_registry
+    owners = {}
+    for source in sources:
+        extra = ['-Dalloc_sprt=panels_alloc_sprt'] if source.name == 'select_panels.c' else []
+        extra += F.native_aliases(source, defined_by_unit)
+        extra += ['-fno-ipa-ra', f'-DSTAGE_RING_RANDOM_SLOT={len(port_registry.STAGE_RING) - 1}']
+        obj = folder / (source.stem + '.o')
+        subprocess.run([str(tools['gcc']), *flags, *extra, '-c', str(source), '-o', str(obj)], check=True)
+        listing = subprocess.run([str(tools['objdump']), '-h', str(obj)], capture_output=True, text=True,
+                                 check=True).stdout
+        for name in re.findall(r'^\s*\d+\s+\.text\.(\w+)\s', listing, re.M):
+            owners[name] = obj
+    return owners
+
+
+def ce_c_extents(program):
+    """name -> (address, size) of every routine ce_c.py placed in this group (its linked ELF)."""
+    spec = PROGRAMS[program]
+    placed = {name for name, kind in ce_c_symbols(program).values() if kind == 'func'}
+    listing = subprocess.run([str(toolchain()['objdump']), '-t', str(project_file(spec['ce_c_elf']))],
+                             capture_output=True, text=True, check=True).stdout
+    extents = {}
+    for line in listing.splitlines():
+        parts = line.split()
+        if len(parts) >= 6 and 'F' in parts[2:-3] and parts[-1] in placed and inside(program, int(parts[0], 16)):
+            extents[parts[-1]] = (int(parts[0], 16), int(parts[-2], 16))
+    return extents
+
+
+def ce_c_replacements(program, compiled):
+    """Which assembly blocks are code ce_c.py compiled.
+
+    replaced: name -> (object, folder) for a block named after a compiled function (from ce_c's linked
+    ELF) whose body was compiled now. swallowed: name -> (routine, offset) for a further block that lies
+    inside such a routine (the split cut it at a CE jump target); the C covers it, so it is dropped and
+    its name becomes an alias at the same offset."""
+    extents = ce_c_extents(program)
+    blocks = {}
+    for path in (work(program) / 'asm/nonmatchings').glob('*/*.s'):
+        first = re.search(r'/\* [0-9A-F]+ ([0-9A-F]{8}) ', path.read_text(encoding='utf-8'))
+        if first:
+            blocks[path.stem] = (int(first.group(1), 16), path.parent.name)
+    replaced = {n: (compiled[n], blocks[n][1]) for n in blocks if n in extents and n in compiled}
+    swallowed = {}
+    for name, (address, _folder) in blocks.items():
+        if name in replaced:
+            continue
+        for routine in replaced:
+            start, size = extents[routine]
+            if start < address < start + size:
+                swallowed[name] = (routine, address - start)
+    return replaced, swallowed
+
+
+def localize_unused(program, replaced):
+    """The readable units also define their diagnostic (not enabled) routines, whose assembly stays in
+    the build. Make those definitions local to their object, so the assembly's global symbol is the one
+    every other file reaches; their sections are then discarded with the rest of the unit."""
+    tools = toolchain()
+    keep = set(replaced)
+    for obj in sorted({o for o, _f in replaced.values()} |
+                      set((work(program) / 'build' / 'ce_c').glob('*.o'))):
+        listing = subprocess.run([str(tools['nm']), '-g', '--defined-only', str(obj)], capture_output=True,
+                                 text=True, check=True).stdout
+        names = [line.split()[-1] for line in listing.splitlines() if line.strip()]
+        local = [n for n in names if n not in keep]
+        # Static helpers that ce_c placed as routines of their own (rivals_refill, bit_count..) are blocks
+        # here and may be named from other files (labels, bindings): make them global.
+        listing = subprocess.run([str(tools['nm']), '--defined-only', str(obj)], capture_output=True,
+                                 text=True, check=True).stdout
+        statics = [p[-1] for p in (l.split() for l in listing.splitlines()) if len(p) == 3 and p[1] == 't'
+                   and p[-1] in keep]
+        flags = [f'--localize-symbol={n}' for n in local] + [f'--globalize-symbol={n}' for n in statics]
+        if flags:
+            subprocess.run([str(tools['objcopy']), *flags, str(obj)], check=True)
+
+
+def write_inner_labels(program, replaced, swallowed):
+    """Names that fell inside a routine now compiled from C (labels L_<addr>, and blocks the split cut
+    at a CE jump target) have no counterpart in the C. Keep them at their old offset from the routine's
+    start and report them: such a jump into the middle of a C function is only valid while that function
+    is byte-identical to the snapshot."""
+    out = work(program)
+    extents = {n: e for n, e in ce_c_extents(program).items() if n in replaced}
+    found = dict(swallowed)
+    for line in (out / 'symbol_addrs.txt').read_text(encoding='utf-8').splitlines():
+        m = re.match(r'(L_[0-9A-F]{8}) = 0x([0-9A-F]{8});', line)
+        if m:
+            address = int(m.group(2), 16)
+            for name, (start, size) in extents.items():
+                if start < address < start + size:
+                    found[m.group(1)] = (name, address - start)
+    lines = []
+    for label, (name, offset) in sorted(found.items()):
+        lines.append(f'{label} = {name} + 0x{offset:X};')
+        print(f'  warning: {label} is inside {name} (now C) at +0x{offset:X}; valid only while it is unchanged')
+    (out / 'inner_labels.ld').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+def write_bindings(program, replaced):
+    """ce_c's bindings for the compiled units, as linker definitions. Inside the group they become
+    aliases of this build's symbols (so they move with the code); outside they stay fixed addresses."""
+    import ce_c_functions as F
+    out = work(program)
+    by_address = {}
+    for line in (out / 'symbol_addrs.txt').read_text(encoding='utf-8').splitlines():
+        m = re.match(r'(\w+) = 0x([0-9A-F]{8});', line)
+        if m and 'dont_allocate' not in line:
+            by_address.setdefault(int(m.group(2), 16), m.group(1))
+    wanted = set()
+    for obj in {o for o, _folder in replaced.values()}:
+        listing = subprocess.run([str(toolchain()['nm']), '-u', str(obj)], capture_output=True, text=True,
+                                 check=True).stdout
+        wanted |= {line.split()[-1] for line in listing.splitlines() if line.strip()}
+    lines = []
+    for name, (_component, address, _size, _kind) in sorted(F.BINDINGS.items()):
+        if name not in wanted:
+            continue
+        if inside(program, address):
+            target = by_address.get(address)
+            if target is None:
+                raise SystemExit(f'{name}: ce_c binds it to {address:08X}, where this split has no symbol')
+            if target != name:
+                lines.append(f'{name} = {target};')
+        else:
+            lines.append(f'PROVIDE({name} = 0x{address:08X});')
+    (out / 'ce_c_bindings.ld').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+def linker_script(program, ld, replaced=None, swallowed=()):
     """splat's script links only the sections each file had in the split. New C code may also add its own
     .data/.bss (and GCC's .rodata.* / .text.* names): keep those, at the end of the file's output section.
-    Code that a file keeps after its data (text_after_data) moves to the end of its output section too."""
+    Code that a file keeps after its data (text_after_data) moves to the end of its output section too.
+    Each INCLUDE_ASM block is its own .text.<name> section (include_asm.h), listed here in the split's
+    order; a block compiled from C elsewhere (replaced) takes the compiled section in the same place."""
     out = work(program)
-    ld = re.sub(r'(\S+?\.c\.o)\(\.text\);', r'\1(.text .text.*);', ld)
+    replaced = replaced or {}
+
+    def expand_text(match):
+        obj = match.group(1)
+        listing = out / 'generated_src' / Path(obj).name[:-2]
+        names = re.findall(r'^INCLUDE_ASM\([^,]+,\s*"[^"]+",\s*(\w+)\)', listing.read_text(encoding='utf-8'), re.M) \
+            if listing.exists() else []
+        lines = [f'{replaced[n][0].relative_to(ROOT).as_posix()}(.text.{n});' if n in replaced else f'{obj}(.text.{n});'
+                 for n in names if n not in swallowed]
+        return '\n        '.join(lines + [f'{obj}(.text .text.*);'])
+
+    ld = re.sub(r'(\S+?\.c\.o)\(\.text\);', expand_text, ld)
     ld = re.sub(r'(\S+?\.c\.o)\(\.rodata\);', r'\1(.rodata .rodata.*);', ld)
     late = PROGRAMS[program].get('text_after_data', [])
 
@@ -604,33 +789,47 @@ def relocation_audit(program, elf, sections):
                     loose.append(f'{address:08X} {"jal" if op == 3 else "j"} {target:08X}')
             elif op == 0x0F and kind != 'R_MIPS_HI16' and any(
                     (lo >> 16) <= (word & 0xFFFF) <= ((hi + 0x8000) >> 16) for lo, hi in built_ranges):
-                targets = lui_targets(image, off, word)
+                targets, resolved = lui_targets(image, off, word)
                 hits = [t for t in targets if in_group(t)]
-                if not targets or hits:
+                if hits or (not targets and not resolved):
                     loose.append(f'{address:08X} lui {word & 0xFFFF:04X} -> '
                                  + (', '.join(f'{t:08X}' for t in sorted(set(hits))) or 'unknown use')
                                  + (' (shared base register: convert this function to C)' if len(targets) > 1 else ''))
     return loose
 
 
-def lui_targets(image, off, word):
-    """Addresses formed from a lui by the following instructions that use its register as a base,
-    until the register is overwritten (compiled CE C shares one lui across several globals)."""
+def lui_targets(image, off, word, depth=2):
+    """Addresses formed from a lui by the following instructions that use its register as a base, until
+    the register is overwritten (compiled CE C shares one lui across several globals). A lui in a branch
+    delay slot is also followed from the branch target. Returns (targets, resolved): resolved is False
+    when the scan ran out before the register was overwritten or the routine returned."""
     reg, upper = (word >> 16) & 31, (word & 0xFFFF) << 16
-    found = []
-    for step in range(4, 4 * 64, 4):
-        if off + step + 4 > len(image):
-            break
-        nxt = int.from_bytes(image[off + step:off + step + 4], 'little')
-        op, rs, rt, imm = nxt >> 26, (nxt >> 21) & 31, (nxt >> 16) & 31, nxt & 0xFFFF
-        if rs == reg and op in (0x09, 0x0D, 0x20, 0x21, 0x23, 0x24, 0x25, 0x28, 0x29, 0x2B):
-            low = imm if op == 0x0D else (imm - 0x10000 if imm & 0x8000 else imm)
-            found.append((upper + low) & 0xFFFFFFFF)
-        writes = rt if op not in (0, 0x28, 0x29, 0x2B, 0x04, 0x05, 0x01) else (
-            (nxt >> 11) & 31 if op == 0 else None)
-        if writes == reg or nxt == 0x03E00008:
-            break
-    return found
+    found, resolved = [], False
+
+    def follow(start):
+        nonlocal resolved
+        for step in range(start, start + 4 * 64, 4):
+            if step < 0 or step + 4 > len(image):
+                return
+            nxt = int.from_bytes(image[step:step + 4], 'little')
+            op, rs, rt, imm = nxt >> 26, (nxt >> 21) & 31, (nxt >> 16) & 31, nxt & 0xFFFF
+            if rs == reg and op in (0x09, 0x0D, 0x20, 0x21, 0x23, 0x24, 0x25, 0x28, 0x29, 0x2B):
+                low = imm if op == 0x0D else (imm - 0x10000 if imm & 0x8000 else imm)
+                found.append((upper + low) & 0xFFFFFFFF)
+            writes = rt if op not in (0, 0x28, 0x29, 0x2B, 0x04, 0x05, 0x01) else (
+                (nxt >> 11) & 31 if op == 0 else None)
+            if writes == reg or nxt == 0x03E00008:
+                resolved = True
+                return
+
+    follow(off + 4)
+    if depth and off >= 4:
+        branch = int.from_bytes(image[off - 4:off], 'little')
+        bop = branch >> 26
+        if bop in (1, 4, 5, 6, 7):                    # lui in this branch's delay slot: follow the target too
+            imm = branch & 0xFFFF
+            follow(off + ((imm - 0x10000 if imm & 0x8000 else imm) << 2))
+    return found, resolved
 
 
 def main():

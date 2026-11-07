@@ -101,6 +101,8 @@ def src_c_functions(program):
         text = path.read_text(encoding='utf-8')
         asm |= set(re.findall(r'^INCLUDE_ASM\([^,]+,\s*"[^"]+",\s*(\w+)\)', text, re.M))
         defined |= ce_c_functions.defined_functions(text)
+        # compiled CE C placed by the build (tools/bag2_decomp.py ce_c units), listed as comments
+        defined |= set(re.findall(r'^/\* (\w+): compiled CE C', text, re.M))
     return defined, asm
 
 

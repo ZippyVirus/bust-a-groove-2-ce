@@ -30,7 +30,8 @@ options:
   generate_asm_macros_files: False
   ld_align_segment_vram_end: False
   ld_align_section_vram_end: False
-  migrate_rodata_to_functions: True
+  # Rodata stays in its own INCLUDE_RODATA blocks, so replacing a function by C never drops it.
+  migrate_rodata_to_functions: False
   find_file_boundaries: False
   ld_bss_is_noload: True
   ld_dependencies: False
@@ -42,7 +43,7 @@ segments:
     start: 0x0
     vram: 0x8008F6C0
     subsegments:
-      - [0x0000, .rodata, character_select]
+      - [0x0000, rodata, character_select]
       # Retail code, with CE edits and the C that tools/ce_c_functions.py compiled in place.
       - [0x00AC, c, character_select]
       # Retail data, then the CE tail: g_SelectScreen (zero on disc), old CE tables, PortraitWaveOffsets.
