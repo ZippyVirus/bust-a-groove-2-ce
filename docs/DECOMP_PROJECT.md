@@ -1,0 +1,103 @@
+# Whole-program decomp (C + extracted assembly)
+
+Started 2026-11-07. Goal: every BAG2 program (main executable and each overlay) builds from one source tree,
+so anyone (Dylan, or an LLM) can rewrite any function in C and build it into BAG2CE. Functions not yet
+converted stay as extracted retail assembly. Byte-matching the original compiler is a bonus, never a gate.
+
+This is separate from `tools/ce_c.py` (`Build Edited C.cmd`), which still builds today's CE disc by
+inserting compiled functions at their original addresses. Milestone 1 connects the two.
+
+## Status
+
+| Milestone | What | State |
+| --- | --- | --- |
+| 0 | Character Select: split, rebuild byte-identical, relocation audit, status table | **done 2026-11-07** |
+| 1 | Character Select in the CE build: decide retail-vs-CE source, move the 1P select C in, disc + campaign test | next |
+| 2 | Matching check with the right PsyQ compiler (needs the library/compiler version finding) | open |
+| 3 | Game Flow, Options and the other overlays | open |
+| 4 | Main executable by subsystem (stays at fixed addresses until every overlay is source-built) | open |
+
+Per-function state: [`DECOMP_STATUS.md`](DECOMP_STATUS.md) (generated).
+
+## Commands
+
+```
+python tools/bag2_decomp.py split character_select    # extract retail bytes + Ghidra names, run splat
+python tools/bag2_decomp.py build character_select    # compile + link from source, audit, compare
+python tools/bag2_decomp.py build character_select --match   # also fail unless byte-identical
+python tools/bag2_decomp.py status                    # rewrite docs/DECOMP_STATUS.md
+```
+
+`build` runs `split` by itself on a fresh checkout. One-time setup, from the project folder
+(`C:\Bust a Groove 2 CE`, not a worktree):
+
+```
+python -m venv .venv_decomp
+.venv_decomp\Scripts\python -m pip install -r tools\requirements-decomp.txt
+```
+
+The compiler and binutils are the existing `tools/toolchains/psn00bsdk-0.24` (mipsel-none-elf GCC), the same
+ones `ce_c.py` uses. `BAG2_MIPS_BIN` and `BAG2_PROJECT` override where they and `extracted/` are found.
+
+## Files
+
+| Path | Committed | What |
+| --- | --- | --- |
+| `decomp/splat/<program>.yaml` | yes | splat config: where code, data and bss start |
+| `src/<program>/*.c` | yes | **the source**: C functions plus `INCLUDE_ASM` lines for the rest |
+| `include/common.h`, `include_asm.h`, `macro.inc` | yes | types, the INCLUDE_ASM macro, label macros |
+| `decomp/splat/tested.json` | yes | test evidence per function (feeds the status table) |
+| `tools/bag2_decomp.py`, `tools/bag2_decomp_status.py` | yes | the driver and the status table |
+| `BAG2_build/decomp/<program>/` | **no** | retail bytes, symbol list, assembly, linker script, objects, ELF |
+
+Never commit the assembly or the extracted bytes: they are game code. They are regenerated from
+`extracted/USA/BUST2.BIN`, whose SHA-1 is checked.
+
+Names come from `decomp/<component>/symbols.csv` (the same names applied in Ghidra). Unnamed functions and
+data get splat's `func_`/`D_` names. After renaming things, re-run `split`. Splat never overwrites an existing
+`src` file. If a split adds or removes blocks, `build` stops and lists the INCLUDE lines to fix.
+
+## Converting a function
+
+1. Read its assembly, `BAG2_build/decomp/<program>/asm/nonmatchings/<program>/<Name>.s`, and any readable C in
+   `decomp/<component>/readable` (that C may describe CE behaviour, so check it against the assembly).
+2. Replace its `INCLUDE_ASM(..., Name);` line in `src/<program>/<program>.c` with the C function.
+3. `python tools/bag2_decomp.py build <program>`. The output may now differ from retail. That is expected.
+   The build fails only on compile/link errors or a failed relocation audit.
+4. Test it (differential or runtime), add the evidence to `decomp/splat/tested.json`, and run `status`.
+
+## How the build stays relocatable
+
+splat splits the binary at every function and labelled data block, and spimdisasm writes each address as a
+symbol (`%hi(Name)`, `jal Name`, `.word Name`). The linker places everything again from the source order, so a
+function that grows pushes everything after it, and every reference follows.
+
+`build` proves this every time. It links with `--emit-relocs` and checks that every address inside the
+program has a relocation. That covers `jal`/`j` into the program, `lui` of a program address, and data words
+pointing into the program. A bare number would silently keep pointing at the old location.
+
+Two things splat missed, both now handled in `bag2_decomp.py`:
+
+- **Pointers into the middle of rodata.** The name tables point at strings inside one block (for example
+  `8008F714`). spimdisasm only symbolizes a data word whose target starts a symbol. `split` therefore adds a
+  `D_` label at every in-program address that data points to.
+- **New C globals.** splat's linker script keeps only the sections each file had in retail. `build` writes
+  `<program>.build.ld`, which also keeps a C file's own `.data`/`.bss`.
+
+Verified 2026-11-07 (**Confirmed**): replacing `SelectState_Setup` with a longer C version moved every later
+function by 0x10, updated the calls to them (for example `jal SelectCursors_Setup`), put the new global in
+bss after `g_SelectScreen`, and passed the audit.
+
+## What is not known yet
+
+- **Unknown:** whether a relinked overlay runs in game. The overlay is loaded from a fixed archive entry with
+  fixed RAM after it (the Select Extension at 80098000), so a larger overlay must still fit. That is
+  Milestone 1.
+- **Unknown:** retail or CE as the source baseline. Today's CE overlay is retail plus Studio byte edits plus
+  `ce_c.py` inserts. Milestone 1 decides whether `src/character_select` holds retail code (with CE changes as
+  marked C) or is split from the CE bytes.
+- **Likely:** the retail compiler is GCC 2.x via PsyQ. Modern GCC saves `$ra` at `0x14($sp)` where retail uses
+  `0x10($sp)` (seen in `SelectState_Setup`), so modern GCC will not byte-match. The PsyQ library version is
+  recorded in project memory (USA exe built with PsyQ 4.7). The matching compiler is Milestone 2.
+- splat prints "Unable to determine a segment" for the main-executable names in the symbol list. They are
+  outside this program on purpose, and the output is unaffected.
