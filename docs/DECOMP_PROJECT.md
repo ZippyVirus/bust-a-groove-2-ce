@@ -12,17 +12,43 @@ inserting compiled functions at their original addresses. Milestone 1 connects t
 | Milestone | What | State |
 | --- | --- | --- |
 | 0 | Character Select: split, rebuild byte-identical, relocation audit, status table | **done 2026-11-07** |
-| 1 | Character Select in the CE build: decide retail-vs-CE source, move the 1P select C in, disc + campaign test | next |
+| 1 | Character Select in the CE build: source split from the CE bytes (done), move the compiled CE C in, plug into the disc build, campaign/VS test | **in progress** |
 | 2 | Matching check with the right PsyQ compiler (needs the library/compiler version finding) | open |
 | 3 | Game Flow, Options and the other overlays | open |
 | 4 | Main executable by subsystem (stays at fixed addresses until every overlay is source-built) | open |
 
 Per-function state: [`DECOMP_STATUS.md`](DECOMP_STATUS.md) (generated).
 
+## CE source baseline (Milestone 1, 2026-11-07)
+
+Dylan chose to split the source from the **CE bytes**, not retail. `character_select` is now the CE overlay
+(entry 5 of `BAG2_build/candidate/files/BUST2.BIN`, 0x77B0 bytes, 8008F6C0..80096E70); `character_select_retail`
+is kept, assembly only, as the retail reference for matching work. The CE snapshot's SHA-1 is in
+`decomp/splat/character_select.yaml`; first snapshot `225bc9c0…` (2026-11-07 candidate).
+
+- Names: `symbols.csv` plus the compiled CE C helpers, read from ce_c's linked ELF
+  (`select_functions.elf`, sections `.fn.<owner>` of Character Select routines only). Where compiled C moved
+  a body (IconGrid_Draw now at 800945D8), the old entry, now a jump, is `<name>_entry`.
+- The CE tail code (80096DD4..80096E70) is `src/character_select/character_select_tail.c`, linked after the
+  data as in the file.
+- Jumps into other programs (`j 800A1900` etc.) get fixed addresses in `undefined_extra.txt`.
+- Data tables are split as words (`type:u32`), so pointers inside them become symbols. Otherwise spimdisasm
+  typed tables by the compiled C's halfword reads.
+
+**Rebasing.** The rest of the CE build (Studio edits, port tools that patch this overlay at fixed offsets,
+`ce_c.py`) keeps changing entry 5. `split` refuses a new snapshot; `split --rebase` accepts it and regenerates
+the assembly, while functions already converted to C in `src/` stay as written.
+
+**Relocation hazards (Confirmed, 5):** CE C compiled by `ce_c.py` shares one `lui $s0, 0x8009` across several
+globals (CharacterSelect_Init, SelectCursors_Setup, SelectState_Choosing, Challenger_Begin), so no
+relocation pairs with it. Those functions must be in `src` as C before the overlay is relinked; the audit
+lists them on every build.
+
 ## Commands
 
 ```
-python tools/bag2_decomp.py split character_select    # extract retail bytes + Ghidra names, run splat
+python tools/bag2_decomp.py split character_select    # extract the CE snapshot + names, run splat
+python tools/bag2_decomp.py split character_select --rebase   # accept a newer CE candidate
 python tools/bag2_decomp.py build character_select    # compile + link from source, audit, compare
 python tools/bag2_decomp.py build character_select --match   # also fail unless byte-identical
 python tools/bag2_decomp.py status                    # rewrite docs/DECOMP_STATUS.md
@@ -90,12 +116,11 @@ bss after `g_SelectScreen`, and passed the audit.
 
 ## What is not known yet
 
+- **Open (Milestone 1):** how the source build replaces entry 5 in the disc build, and which external code
+  calls into the overlay at fixed addresses (those entries must stay put or be updated).
 - **Unknown:** whether a relinked overlay runs in game. The overlay is loaded from a fixed archive entry with
   fixed RAM after it (the Select Extension at 80098000), so a larger overlay must still fit. That is
   Milestone 1.
-- **Unknown:** retail or CE as the source baseline. Today's CE overlay is retail plus Studio byte edits plus
-  `ce_c.py` inserts. Milestone 1 decides whether `src/character_select` holds retail code (with CE changes as
-  marked C) or is split from the CE bytes.
 - **Likely:** the retail compiler is GCC 2.x via PsyQ. Modern GCC saves `$ra` at `0x14($sp)` where retail uses
   `0x10($sp)` (seen in `SelectState_Setup`), so modern GCC will not byte-match. The PsyQ library version is
   recorded in project memory (USA exe built with PsyQ 4.7). The matching compiler is Milestone 2.

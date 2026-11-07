@@ -1,12 +1,12 @@
-/* Character Select overlay (BUST2.BIN entry 5, 8008F6C0), whole-program source.
- * Every INCLUDE_ASM line is a retail function still in extracted assembly. To convert one, replace its line
- * with the C function and run: python tools/bag2_decomp.py build character_select
- * Generated once by splat (2026-11-07); from now on this file is edited by hand. Mark new CE code as CE. */
 #include "common.h"
 
 INCLUDE_ASM(const s32, "character_select", CharacterSelect_Init);
 
+INCLUDE_ASM(const s32, "character_select", link_blend_mode);
+
 INCLUDE_ASM(const s32, "character_select", CharacterSelect_Update);
+
+INCLUDE_ASM(const s32, "character_select", variants_frame);
 
 INCLUDE_ASM(const s32, "character_select", ScreenFade_UpdateExit);
 
@@ -14,7 +14,13 @@ INCLUDE_ASM(const s32, "character_select", SelectState_Setup);
 
 INCLUDE_ASM(const s32, "character_select", SelectCursors_Setup);
 
+INCLUDE_ASM(const s32, "character_select", bit_count);
+
+INCLUDE_ASM(const s32, "character_select", command_mode_step);
+
 INCLUDE_ASM(const s32, "character_select", SelectState_Choosing);
+
+INCLUDE_ASM(const s32, "character_select", ot_link_pair);
 
 INCLUDE_ASM(const s32, "character_select", StageSelect_Open);
 
@@ -42,11 +48,17 @@ INCLUDE_ASM(const s32, "character_select", StageSelect_TryCommit);
 
 INCLUDE_ASM(const s32, "character_select", CharacterSelect_TryCommit);
 
+INCLUDE_ASM(const s32, "character_select", rivals_seed);
+
 INCLUDE_ASM(const s32, "character_select", Selection_ApplyMirrorCostume);
 
 INCLUDE_ASM(const s32, "character_select", CommandMode_Input);
 
+INCLUDE_ASM(const s32, "character_select", select_commit_identity);
+
 INCLUDE_ASM(const s32, "character_select", CharacterCursor_Input);
+
+INCLUDE_ASM(const s32, "character_select", pool_without_clones);
 
 INCLUDE_ASM(const s32, "character_select", Cursor_MarkIcon);
 
@@ -62,17 +74,27 @@ INCLUDE_ASM(const s32, "character_select", CharacterCursor_Init);
 
 INCLUDE_ASM(const s32, "character_select", IconGrid_Initialize);
 
+INCLUDE_ASM(const s32, "character_select", alloc_sprt);
+
+INCLUDE_ASM(const s32, "character_select", panels_alloc_sprt);
+
 INCLUDE_ASM(const s32, "character_select", CharacterSelect_LoadUnlocks);
 
 INCLUDE_ASM(const s32, "character_select", SelectAssets_Load);
 
 INCLUDE_ASM(const s32, "character_select", SelectMusic_Start);
 
-INCLUDE_ASM(const s32, "character_select", IconGrid_Draw);
+INCLUDE_ASM(const s32, "character_select", IconGrid_Draw_entry);
+
+INCLUDE_ASM(const s32, "character_select", pool_store);
 
 INCLUDE_ASM(const s32, "character_select", IconGrid_DrawCursor);
 
+INCLUDE_ASM(const s32, "character_select", link_for);
+
 INCLUDE_ASM(const s32, "character_select", PlayerPanel_Draw);
+
+INCLUDE_ASM(const s32, "character_select", choosing_input_pass);
 
 INCLUDE_ASM(const s32, "character_select", NameLabel_Draw);
 
@@ -118,9 +140,19 @@ INCLUDE_RODATA(const s32, "character_select", D_8008F73C);
 
 INCLUDE_ASM(const s32, "character_select", Profile_FormatText);
 
+INCLUDE_ASM(const s32, "character_select", select_stage_for_marker);
+
 INCLUDE_ASM(const s32, "character_select", Profile_Draw);
 
+INCLUDE_ASM(const s32, "character_select", IconGrid_Draw);
+
+INCLUDE_ASM(const s32, "character_select", rand_below);
+
+INCLUDE_ASM(const s32, "character_select", select_store_choices);
+
 INCLUDE_ASM(const s32, "character_select", FormatDecimal);
+
+INCLUDE_ASM(const s32, "character_select", variants_label);
 
 INCLUDE_ASM(const s32, "character_select", Heading_Draw);
 
@@ -147,6 +179,8 @@ INCLUDE_ASM(const s32, "character_select", Tile_Draw);
 INCLUDE_ASM(const s32, "character_select", PolyFT4_DrawRotScaled);
 
 INCLUDE_ASM(const s32, "character_select", LineG2_Draw);
+
+INCLUDE_ASM(const s32, "character_select", CE_IconGrid_InitWrapper);
 
 INCLUDE_ASM(const s32, "character_select", Motion_AccelToward);
 

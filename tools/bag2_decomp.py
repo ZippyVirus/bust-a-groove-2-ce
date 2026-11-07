@@ -31,14 +31,30 @@ def project_file(relative):
     raise FileNotFoundError(f'{relative} not found; set BAG2_PROJECT to the main project folder')
 
 
-# One entry per program. archive_entry/header: where the retail bytes come from.
+# One entry per program. archive_entry/header: where the bytes come from. text: code ranges (file offsets).
+# A program with sha1=None is split from the current CE candidate build: the split records that snapshot's
+# SHA-1 in the yaml, and later splits refuse to replace a different snapshot unless --rebase is given.
 PROGRAMS = {
+    # The CE source of truth for the overlay (Dylan, 2026-11-07: split from the CE bytes).
     'character_select': dict(
-        text=(0xAC, 0x69FC), bss_size=0x28,
+        text=[(0xAC, 0x69FC), (0x7714, 0x77B0)], bss_size=0,
+        archive='BAG2_build/candidate/files/BUST2.BIN', archive_entry=5, header=12, size=0x77B0, vram=0x8008F6C0,
+        symbols=['decomp/character_select/symbols.csv'], component='Character Select', sha1=None,
+        # Names of the CE C helpers that tools/ce_c_functions.py placed in spare bytes of select routines.
+        ce_c_elf='BAG2_build/generated/c_source/functions/select_functions.elf',
+        # The CE tail code (80096DD4..) sits after the data in the file; keep it there when relinking.
+        text_after_data=['character_select_tail']),
+    # Retail reference (matching work, Milestone 2). Assembly only; no src tree.
+    'character_select_retail': dict(
+        text=[(0xAC, 0x69FC)], bss_size=0x28,
         archive='extracted/USA/BUST2.BIN', archive_entry=5, header=12, size=0x75FC, vram=0x8008F6C0,
         symbols=['decomp/character_select/symbols.csv'], component='Character Select',
         sha1='be2da351b8ec1098ff25f66da022da91063eb9a3'),
 }
+
+
+def in_text(spec, offset):
+    return any(lo <= offset < hi for lo, hi in spec['text'])
 
 GCC_FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
              '-O2', '-std=gnu11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector',
@@ -65,8 +81,9 @@ def retail_bytes(program):
     archive = project_file(spec['archive']).read_bytes()
     offset, size = table(archive)[spec['archive_entry']]
     data = archive[offset + spec['header']:offset + size]
-    assert len(data) == spec['size'], hex(len(data))
-    assert hashlib.sha1(data).hexdigest() == spec['sha1'], 'retail overlay bytes differ from the expected USA release'
+    assert len(data) == spec['size'], f'{program}: entry is {len(data):#x} bytes, config says {spec["size"]:#x}'
+    if spec['sha1']:
+        assert hashlib.sha1(data).hexdigest() == spec['sha1'], 'retail overlay bytes differ from the expected USA release'
     return data
 
 
@@ -84,9 +101,42 @@ def data_size(kind):
     return TYPE_SIZES[match.group(1)] * int(match.group(2) or 1)
 
 
+def ce_c_symbols(program):
+    """address -> (name, kind) for code ce_c.py compiled into this program, read from its linked ELF.
+
+    Only sections owned by this program's routines count (.fn.<Owner>): the same RAM also holds other
+    overlays' compiled C (Options, Game Flow), which share these addresses at other times."""
+    spec = PROGRAMS[program]
+    if not spec.get('ce_c_elf'):
+        return {}
+    owners = {row['name'] for path in spec['symbols']
+              for row in csv.DictReader(open(ROOT / path, encoding='utf-8')) if row['component'] == spec['component']}
+    listing = subprocess.run([str(toolchain()['objdump']), '-t', str(project_file(spec['ce_c_elf']))],
+                             capture_output=True, text=True, check=True).stdout
+    lo, hi = spec['vram'], spec['vram'] + spec['size']
+    result = {}
+    for line in listing.splitlines():
+        parts = line.split()
+        if len(parts) < 6 or not parts[-3].startswith('.fn.') or parts[-3][4:] not in owners:
+            continue
+        address, flags, name = int(parts[0], 16), parts[2:-3], parts[-1]
+        if not (lo <= address < hi) or not C_NAME.match(name) or name.startswith('.'):
+            continue
+        if 'F' in flags:
+            result[address] = (name, 'func')
+        elif 'O' in flags:
+            result.setdefault(address, (name, int(parts[-2], 16) or None))
+    return result
+
+
 def symbol_rows(program):
-    """(address, name, kind) from the decomp folders' symbols.csv files, functions and data, any component."""
-    seen = {}
+    """name -> (address, kind, component): compiled CE C names first, then the decomp folders' symbols.csv.
+
+    A symbols.csv function whose name the compiled C now uses elsewhere (its body was moved and the old
+    entry became a jump) is kept as <name>_entry."""
+    spec = PROGRAMS[program]
+    seen = {address: (name, kind, spec['component']) for address, (name, kind) in ce_c_symbols(program).items()}
+    elf_names = {name for name, _kind, _component in seen.values()}
     for path in PROGRAMS[program]['symbols']:
         for row in csv.DictReader(open(ROOT / path, encoding='utf-8')):
             name, address = row['name'].strip(), int(row['address'], 16)
@@ -95,6 +145,10 @@ def symbol_rows(program):
             if 'fragment' in row['kind']:
                 continue                       # mid-function labels; splat finds branch targets itself
             kind = 'func' if row['kind'].startswith('function') else data_size(row['kind'])
+            if address in seen and seen[address][0] == name:
+                continue
+            if name in elf_names:
+                name += '_entry'
             seen.setdefault(address, (name, kind, row['component']))
     names = {}
     for address, (name, kind, component) in sorted(seen.items()):
@@ -111,10 +165,9 @@ def data_pointer_targets(program, data, named):
     would stay a raw number and break as soon as the program relinks. Each target gets a D_ label."""
     spec = PROGRAMS[program]
     lo, hi = spec['vram'], spec['vram'] + spec['size'] + spec['bss_size']
-    text_lo, text_hi = spec['text']
     targets = set()
     for off in range(0, len(data) - 3, 4):
-        if text_lo <= off < text_hi:
+        if in_text(spec, off):
             continue
         word = int.from_bytes(data[off:off + 4], 'little')
         if lo <= word < hi and word not in named:
@@ -132,7 +185,14 @@ def write_symbols(program, data):
             continue                          # another program's name at an address this overlay also uses
         if not inside and component in (spec['component'],):
             continue
-        attrs = (' type:func' if kind == 'func' else f' size:0x{kind:X}' if kind else '') +             ('' if inside else ' dont_allocate:True')
+        attrs = (' type:func' if kind == 'func' else f' size:0x{kind:X}' if kind else '') + \
+            ('' if inside else ' dont_allocate:True')
+        # Word-sized view of word-aligned data tables. Otherwise spimdisasm types a table by how the code
+        # reads it (halfword loads in compiled CE C) and emits pointers inside it as raw .short pairs.
+        if inside and isinstance(kind, int) and kind % 4 == 0 and address % 4 == 0 and \
+                not in_text(spec, address - spec['vram']) and data[address - spec['vram']:][:4] != b'' and \
+                address - spec['vram'] >= spec['text'][0][1]:
+            attrs += ' type:u32'
         lines.append(f'{name} = 0x{address:08X};' + (f' //{attrs}' if attrs else ''))
     named = {address for address, _kind, _component in symbol_rows(program).values()}
     for address in data_pointer_targets(program, data, named):
@@ -141,21 +201,51 @@ def write_symbols(program, data):
     return len(lines)
 
 
-def split(program):
+def split(program, rebase=False):
     out = work(program)
     out.mkdir(parents=True, exist_ok=True)
     data = retail_bytes(program)
+    config = ROOT / 'decomp/splat' / f'{program}.yaml'
+    text = config.read_text(encoding='utf-8')
+    recorded = re.search(r'^sha1: (\w+)', text, re.M).group(1)
+    current = hashlib.sha1(data).hexdigest()
+    if recorded != current:
+        if PROGRAMS[program]['sha1'] or not (rebase or recorded == 'none'):
+            raise SystemExit(
+                f'{program}: the CE build now has different bytes ({current}) than the snapshot this source was '
+                f'split from ({recorded}).\nRe-split with --rebase: assembly is regenerated from the new bytes; '
+                'functions already converted to C in src/ stay as they are (check that the CE build did not '
+                'change them).')
+        config.write_text(re.sub(r'^sha1: \w+', f'sha1: {current}', text, count=1, flags=re.M), encoding='utf-8')
+        print(f'{program}: snapshot {recorded} -> {current}')
     (out / 'baserom.bin').write_bytes(data)
     count = write_symbols(program, data)
     print(f'{count} named symbols')
     subprocess.run([str(venv_python()), '-m', 'splat', 'split', str(ROOT / 'decomp/splat' / f'{program}.yaml')],
                    cwd=ROOT, check=True)
+    write_external_addresses(program)
+
+
+def write_external_addresses(program):
+    """splat's undefined_*_auto lists miss targets reached only by `j` (CE code jumps into other programs).
+    Define every auto-named address outside this program at its fixed address."""
+    out, spec = work(program), PROGRAMS[program]
+    lo, hi = spec['vram'], spec['vram'] + spec['size'] + spec['bss_size']
+    known = set()
+    for name in ('undefined_funcs_auto.txt', 'undefined_syms_auto.txt'):
+        known |= set(re.findall(r'^(\w+) =', (out / name).read_text(encoding='utf-8'), re.M))
+    found = set()
+    for path in (out / 'asm').rglob('*.s'):
+        found |= set(re.findall(r'\b((?:func|D|jtbl)_([0-9A-F]{8}))\b', path.read_text(encoding='utf-8')))
+    lines = [f'{name} = 0x{address};' for name, address in sorted(found)
+             if name not in known and not (lo <= int(address, 16) < hi)]
+    (out / 'undefined_extra.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
 def check_sources(program):
     """Each extracted block must be used exactly once: INCLUDE_ASM/INCLUDE_RODATA or a C definition."""
     import ce_c_functions
-    blocks = {p.stem for p in (work(program) / 'asm/nonmatchings' / program).glob('*.s')}
+    blocks = {p.stem for p in (work(program) / 'asm/nonmatchings').glob('*/*.s')}
     used, defined = [], set()
     for path in sorted((ROOT / 'src' / program).glob('*.c')):
         text = path.read_text(encoding='utf-8')
@@ -172,7 +262,7 @@ def check_sources(program):
 def build(program, require_match=False):
     out = work(program)
     tools = toolchain()
-    if not (out / 'asm').is_dir() or not (out / f'{program}.ld').is_file():
+    if not (out / 'asm').is_dir() or not (out / 'undefined_extra.txt').is_file():
         split(program)                        # fresh checkout: the assembly is generated, never committed
     check_sources(program)
     objects = []
@@ -198,7 +288,7 @@ def build(program, require_match=False):
     elf = out / f'{program}.elf'
     subprocess.run([str(tools['ld']), '-EL', '-nostdlib', '--no-check-sections', '--emit-relocs',
                     '-T', str(script),
-                    '-T', str(out / 'undefined_funcs_auto.txt'), '-T', str(out / 'undefined_syms_auto.txt'),
+                    '-T', str(out / 'undefined_funcs_auto.txt'), '-T', str(out / 'undefined_syms_auto.txt'), '-T', str(out / 'undefined_extra.txt'),
                     '-Map', str(out / f'{program}.map'), '-o', str(elf)], cwd=ROOT, check=True)
     binary = out / f'{program}.bin'
     subprocess.run([str(tools['objcopy']), '-O', 'binary', str(elf), str(binary)], check=True)
@@ -233,8 +323,16 @@ def linker_script(program, ld):
     extra_bss = ''.join(f'\n        {o}(.bss .bss.* COMMON);' for o in c_objects)
     ld, n_data = re.subn(r'(\S+?\.data\.s\.o\(\.data\);)', lambda m: m.group(1) + extra_data, ld, count=1)
     ld, n_bss = re.subn(r'(\S+?\.bss\.s\.o\(\.bss\);)', lambda m: m.group(1) + extra_bss, ld, count=1)
-    if not (n_data and n_bss):
-        raise ValueError('generated linker script has no data/bss file to attach new C data to')
+    if not n_data:
+        raise ValueError('generated linker script has no data file to attach new C data to')
+    if not n_bss:                             # no bss in this program: new zeroed C globals go after the data
+        ld = ld.replace(extra_data, extra_data + extra_bss, 1)
+    # Code that the file keeps after the data (CE tail code): move its .text line after the data lines.
+    for name in PROGRAMS[program].get('text_after_data', []):
+        line = re.search(rf'\n\s*(\S+/{name}\.c\.o\(\.text \.text\.\*\);)', ld)
+        ld = ld.replace(line.group(0), '', 1)
+        anchor = (extra_data + extra_bss) if not n_bss else extra_data
+        ld = ld.replace(anchor, anchor + '\n        ' + line.group(1), 1)
     path = out / f'{program}.build.ld'
     path.write_text(ld, encoding='utf-8')
     return path
@@ -248,7 +346,6 @@ def relocation_audit(program, elf, image):
     keep pointing at the old address after a function grows and the linker moves everything after it."""
     spec = PROGRAMS[program]
     lo, hi = spec['vram'], spec['vram'] + spec['size'] + spec['bss_size']
-    text_lo, text_hi = spec['text']
     listing = subprocess.run([str(toolchain()['objdump']), '-r', str(elf)], capture_output=True, text=True,
                              check=True).stdout
     relocs = {}
@@ -261,7 +358,7 @@ def relocation_audit(program, elf, image):
         address = spec['vram'] + off
         word = int.from_bytes(image[off:off + 4], 'little')
         kind = relocs.get(address)
-        if not (text_lo <= off < text_hi):
+        if not in_text(spec, off):
             if lo <= word < hi and kind != 'R_MIPS_32':
                 loose.append(f'{address:08X} data word {word:08X}')
             continue
@@ -271,18 +368,44 @@ def relocation_audit(program, elf, image):
             if lo <= target < hi and kind != 'R_MIPS_26':
                 loose.append(f'{address:08X} {"jal" if op == 3 else "j"} {target:08X}')
         elif op == 0x0F and (lo >> 16) <= (word & 0xFFFF) <= ((hi + 0x8000) >> 16) and kind != 'R_MIPS_HI16':
-            loose.append(f'{address:08X} lui {word & 0xFFFF:04X}')
+            targets = lui_targets(image, off, word)
+            inside = [t for t in targets if lo <= t < hi]
+            if not targets or inside:
+                loose.append(f'{address:08X} lui {word & 0xFFFF:04X} -> '
+                             + (', '.join(f'{t:08X}' for t in sorted(set(inside))) or 'unknown use')
+                             + (' (shared base register: convert this function to C)' if len(targets) > 1 else ''))
     return loose
+
+
+def lui_targets(image, off, word):
+    """Addresses formed from a lui by the following instructions that use its register as a base,
+    until the register is overwritten (compiled CE C shares one lui across several globals)."""
+    reg, upper = (word >> 16) & 31, (word & 0xFFFF) << 16
+    found = []
+    for step in range(4, 4 * 64, 4):
+        if off + step + 4 > len(image):
+            break
+        nxt = int.from_bytes(image[off + step:off + step + 4], 'little')
+        op, rs, rt, imm = nxt >> 26, (nxt >> 21) & 31, (nxt >> 16) & 31, nxt & 0xFFFF
+        if rs == reg and op in (0x09, 0x0D, 0x20, 0x21, 0x23, 0x24, 0x25, 0x28, 0x29, 0x2B):
+            low = imm if op == 0x0D else (imm - 0x10000 if imm & 0x8000 else imm)
+            found.append((upper + low) & 0xFFFFFFFF)
+        writes = rt if op not in (0, 0x28, 0x29, 0x2B, 0x04, 0x05, 0x01) else (
+            (nxt >> 11) & 31 if op == 0 else None)
+        if writes == reg or nxt == 0x03E00008:
+            break
+    return found
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('command', choices=['split', 'build', 'status'])
     parser.add_argument('program', nargs='?', default='character_select', choices=sorted(PROGRAMS))
-    parser.add_argument('--match', action='store_true', help='build: fail unless byte-identical to retail')
+    parser.add_argument('--match', action='store_true', help='build: fail unless byte-identical to the split bytes')
+    parser.add_argument('--rebase', action='store_true', help='split: accept a newer CE snapshot')
     args = parser.parse_args()
     if args.command == 'split':
-        split(args.program)
+        split(args.program, args.rebase)
     elif args.command == 'build':
         sys.exit(build(args.program, args.match))
     else:

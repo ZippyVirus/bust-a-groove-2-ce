@@ -1,9 +1,10 @@
-# splat config for the retail Character Select overlay (BUST2.BIN entry 5, DBI header skipped).
-# Paths are relative to the repository root. Everything it writes goes under BAG2_build/decomp,
-# which git ignores: the assembly and the extracted bytes are game code and are never committed.
-# Run through tools/bag2_decomp.py (it extracts the bytes and the symbol list first).
-name: Character Select (USA)
-sha1: be2da351b8ec1098ff25f66da022da91063eb9a3
+# splat config for the CE Character Select overlay (BUST2.BIN entry 5 of the CE candidate, DBI header skipped).
+# This is the source of truth for the overlay (Dylan, 2026-11-07: split from the CE bytes, not retail).
+# sha1 is the CE snapshot the source was split from; tools/bag2_decomp.py split --rebase moves it forward.
+# Paths are relative to the repository root. Generated files go under BAG2_build/decomp (git-ignored):
+# the assembly and the extracted bytes are game code and are never committed.
+name: Character Select (CE)
+sha1: 225bc9c0042aca700041d357c4d6eb8f4f6959cd
 options:
   basename: character_select
   base_path: ../..
@@ -29,16 +30,19 @@ options:
   ld_bss_is_noload: True
   ld_dependencies: False
   section_order: [".rodata", ".text", ".data", ".bss"]
-  # No $gp-relative accesses in this overlay (checked 2026-11-07).
+  # No $gp-relative accesses (checked on retail 2026-11-07).
 segments:
   - name: character_select
     type: code
     start: 0x0
     vram: 0x8008F6C0
-    bss_size: 0x28
     subsegments:
       - [0x0000, .rodata, character_select]
+      # Retail code, with CE edits and the C that tools/ce_c_functions.py compiled in place.
       - [0x00AC, c, character_select]
+      # Retail data, then the CE tail: g_SelectScreen (zero on disc), old CE tables, PortraitWaveOffsets.
       - [0x69FC, data, character_select]
-      - { start: 0x75FC, type: bss, vram: 0x80096CBC, name: character_select }
-  - [0x75FC]
+      # CE tail code (80096DD4..80096E70): old init hook, commit-identity jumps, CE_Select_LoadRow40.
+      # Linked after the data, as in the file (text_after_data in tools/bag2_decomp.py).
+      - [0x7714, c, character_select_tail]
+  - [0x77B0]
