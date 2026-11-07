@@ -46,6 +46,14 @@ segments:
       - [0x0000, rodata, character_select]
       # Retail code, with CE edits and the C that tools/ce_c_functions.py compiled in place.
       - [0x00AC, c, character_select]
+  # Character Select's data stays at its address (2026-11-07): the select variants package in archive row
+  # 212 and CE code outside the group read it at fixed addresses (g_SelectScreen, LabelSheets..).
+  # Code before it may grow into the gap up to 800960BC.
+  - name: character_select_data
+    type: code
+    start: 0x69FC
+    vram: 0x800960BC
+    subsegments:
       # Retail data, then the CE tail: g_SelectScreen (zero on disc), old CE tables, PortraitWaveOffsets.
       - [0x69FC, data, character_select]
       # CE tail code (80096DD4..80096E70); linked after the data, as in the file (text_after_data).

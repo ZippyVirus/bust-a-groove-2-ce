@@ -19,6 +19,7 @@ import hashlib
 import os
 from pathlib import Path
 import re
+import struct
 import subprocess
 import sys
 
@@ -35,7 +36,8 @@ def project_file(relative):
     raise FileNotFoundError(f'{relative} not found; set BAG2_PROJECT to the main project folder')
 
 
-CE_ARCHIVE = 'BAG2_build/candidate/files/BUST2.BIN'
+# The CE candidate (or the test build named by BAG2CE_CANDIDATE, as tools/ce_paths.py does).
+CE_ARCHIVE = str(Path(os.environ['BAG2CE_CANDIDATE']) / 'files/BUST2.BIN') if os.environ.get('BAG2CE_CANDIDATE')     else 'BAG2_build/candidate/files/BUST2.BIN'
 CE_C_ELF = 'BAG2_build/generated/c_source/functions/select_functions.elf'
 SELECT_SYMBOLS = ['decomp/character_select/symbols.csv']
 
@@ -56,6 +58,9 @@ PROGRAMS = {
         ],
         # The CE tail code of entry 5 (80096DD4..) follows its data in the file; keep it there when relinking.
         text_after_data=['character_select_tail'],
+        # Split from the final (relinked) files: main-exe global names are translated to their final
+        # addresses (tools/relayout.py linked()).
+        relinked_exe=True,
         # Entries whose code may grow and move. The others are split into pinned regions for now.
         movable=['character_select'],
         # The C that tools/ce_c_functions.py compiles into these entries is compiled here too and placed
@@ -72,6 +77,15 @@ GCC_FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-a
              '-O2', '-std=gnu11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector',
              '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-mno-shared', '-mno-gpopt',
              '-fno-toplevel-reorder']
+
+
+def runtime_address(address):
+    """The final address of a main-exe global named at its Studio address. The CE build relinks the
+    executable's BSS after everything else (tools/relayout.py); the select group is split from, and
+    installed into, those final files, while the names (symbols.csv, ce_c's bindings) use Studio
+    addresses."""
+    import relayout
+    return relayout.linked(address)
 
 
 def entry_range(entry):
@@ -267,6 +281,8 @@ def write_symbols(program, images):
             continue                          # another program's name at an address this group also uses
         if not entry and any(matches_component(e, component) for e in PROGRAMS[program]['entries']):
             continue                          # stale name of ours outside the snapshot
+        if not entry and PROGRAMS[program].get('relinked_exe'):
+            address = runtime_address(address)
         attrs = (' type:func' if kind == 'func' else f' size:0x{kind:X}' if kind else '') + \
             ('' if entry else ' dont_allocate:True')
         # Word-sized view of word-aligned data tables. Otherwise spimdisasm types a table by how the code
@@ -685,7 +701,7 @@ def write_bindings(program, replaced):
             if target != name:
                 lines.append(f'{name} = {target};')
         else:
-            lines.append(f'PROVIDE({name} = 0x{address:08X});')
+            lines.append(f'PROVIDE({name} = 0x{runtime_address(address):08X});')
     (out / 'ce_c_bindings.ld').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
@@ -830,6 +846,164 @@ def lui_targets(image, off, word, depth=2):
             imm = branch & 0xFFFF
             follow(off + ((imm - 0x10000 if imm & 0x8000 else imm) << 2))
     return found, resolved
+
+
+# ---------------------------------------------------------------------------------------------- disc install
+# Code outside the group that reaches into it at a fixed address (2026-11-07 scan of the candidate's main
+# exe and every archive row; other overlays that share 8008F6C0.. were excluded by the state they run in).
+# (file, address or None, kind, symbol[+offset])  file 'exe' = SLUS_011.59 (RAM address);
+# ('row', N) = archive row N: every `jal` there to the symbol's snapshot address (count checked).
+IMPORTS = {
+    'select': [
+        ('exe', 0x8002D8D0, 'j', 'CharacterSelect_Init'),          # CE state-12 stub (frida_runtime.s)
+        ('exe', 0x8002DAB0, 'j', 'SelectState_BeginExit'),         # CE select cave
+        ('exe', 0x8003FA5C, 'j', 'CE_Select_StoreFixup_Range+8'),  # commit identity chain (8003FA1C)
+        ('exe', 0x8004F7AC, 'word', 'CE_Pool_SelectUpdate'),       # state table: state 13 (1P select update)
+        ('exe', 0x8004F7B8, 'word', 'CharacterSelect_Init'),       # state 16 (VS select init)
+        ('exe', 0x8004F7BC, 'word', 'CharacterSelect_Update'),     # state 17 (VS select update)
+        ('exe', 0x8005FF00, 'j', 'CE_BurgerDog_SetupNativeLabel'), # select setup chain
+        (('row', 212), None, 'jal', 'PolyFT4_DrawRect', 3),        # select variants package (800C7800)
+    ],
+}
+# DBI overlay header: 'DBI_', size, and a word that is a per-overlay constant minus the size (entry 5:
+# size + word = 0x12C88C in retail and CE; Likely the length cleared after the overlay).
+
+
+def symbol_table(elf):
+    listing = subprocess.run([str(toolchain()['objdump']), '-t', str(elf)], capture_output=True, text=True,
+                             check=True).stdout
+    table = {}
+    for line in listing.splitlines():
+        parts = line.split()
+        if len(parts) >= 5 and len(parts[0]) == 8 and C_NAME.match(parts[-1]):
+            table.setdefault(parts[-1], int(parts[0], 16))
+    return table
+
+
+def resolve(table, ref):
+    name, _, offset = ref.partition('+')
+    if name not in table:
+        raise SystemExit(f'install: no symbol {name}')
+    return table[name] + (int(offset, 16) if offset else 0)
+
+
+def encode(kind, address):
+    return address if kind == 'word' else ((2 if kind == 'j' else 3) << 26) | ((address >> 2) & 0x3FFFFFF)
+
+
+def archive_rows(archive):
+    count = struct.unpack_from('<I', archive, 4)[0]
+    return [struct.unpack_from('<II', archive, 8 + 8 * i) for i in range(count)]
+
+
+def install_plan(program, exe, archive):
+    """What installing the built group into these (relinked, final) files writes: entry bodies and the
+    patched words. Refuses files whose group entries are not the snapshot the source was split from."""
+    import json
+    spec, out = PROGRAMS[program], work(program)
+    rows = archive_rows(archive)
+    current = b''
+    for entry in spec['entries']:
+        offset, size = rows[entry['archive_entry']]
+        current += archive[offset + entry['header']:offset + size]
+    recorded = re.search(r'^sha1: (\w+)', (ROOT / 'decomp/splat' / f'{program}.yaml').read_text(encoding='utf-8'),
+                         re.M).group(1)
+    if hashlib.sha1(current).hexdigest() != recorded:
+        raise SystemExit(f'{program}: this build\'s entries differ from the snapshot the source was split from '
+                         f'({recorded[:12]}). Run `tools/bag2_decomp.py split {program} --rebase` and rebuild.')
+    if build(program) != 0:
+        raise SystemExit(f'{program}: the source build failed its checks; not installing')
+    built = symbol_table(out / f'{program}.elf')
+    snapshot = {}
+    for line in (out / 'symbol_addrs.txt').read_text(encoding='utf-8').splitlines():
+        m = re.match(r'(\w+) = 0x([0-9A-F]{8});', line)
+        if m and 'dont_allocate' not in line:
+            snapshot.setdefault(m.group(1), int(m.group(2), 16))
+    entries = {}
+    for entry in spec['entries']:
+        image = (out / f'{entry["name"]}.bin').read_bytes()
+        if entry['header']:
+            offset, _size = rows[entry['archive_entry']]
+            magic, old_size, word = struct.unpack_from('<4sII', archive, offset)
+            if magic != b'DBI_' or entry['header'] != 12:
+                raise SystemExit(f'{entry["name"]}: unexpected overlay header')
+            image = struct.pack('<4sII', magic, len(image), old_size + word - len(image)) + image
+        entries[entry['archive_entry']] = image
+    words = []
+    for item in IMPORTS.get(program, []):
+        where, address, kind, ref = item[:4]
+        old, new = encode(kind, resolve(snapshot, ref)), encode(kind, resolve(built, ref))
+        if where == 'exe':
+            at = 0x800 + address - 0x80010000
+            if struct.unpack_from('<I', exe, at)[0] != old:
+                raise SystemExit(f'install: exe {address:08X} is not the snapshot reference to {ref}')
+            words.append(('exe', at, new))
+        else:
+            row = where[1]
+            offset, size = rows[row]
+            sites = [offset + i for i in range(0, size - 3, 4) if struct.unpack_from('<I', archive, offset + i)[0] == old]
+            if len(sites) != item[4]:
+                raise SystemExit(f'install: row {row} has {len(sites)} `{kind} {ref}`, expected {item[4]}')
+            words += [('archive', at, new) for at in sites]
+    return dict(entries=entries, words=words)
+
+
+def apply_plan(plan, exe, archive):
+    """Write a plan into bytearrays: entries in place when they fit their sectors, else at the end."""
+    rows = archive_rows(archive)
+    for kind, at, value in plan['words']:
+        struct.pack_into('<I', exe if kind == 'exe' else archive, at, value)
+    starts = sorted(o for o, s in rows if s)
+    for row, body in sorted(plan['entries'].items()):
+        offset, size = rows[row]
+        following = next((o for o in starts if o > offset), len(archive))
+        if len(body) <= following - offset:
+            archive[offset:offset + max(size, len(body))] = body + bytes(max(size, len(body)) - len(body))
+        else:
+            offset = (len(archive) + 2047) & ~2047
+            archive += bytes(offset - len(archive)) + body + bytes((-len(body)) % 2048)
+        struct.pack_into('<II', archive, 8 + 8 * row, offset, len(body))
+
+
+def install(files, program='select', receipt=None):
+    """Install the built group into final disc files ({name: path}, edited in place) and write a receipt
+    with everything written, so the port gate can repeat it exactly (replay)."""
+    import json
+    exe = bytearray(Path(files['SLUS_011.59']).read_bytes())
+    archive = bytearray(Path(files['BUST2.BIN']).read_bytes())
+    plan = install_plan(program, exe, archive)
+    apply_plan(plan, exe, archive)
+    Path(files['SLUS_011.59']).write_bytes(exe)
+    Path(files['BUST2.BIN']).write_bytes(archive)
+    if receipt:
+        store = Path(receipt).with_suffix('')
+        store.mkdir(parents=True, exist_ok=True)
+        for row, body in plan['entries'].items():
+            (store / f'row{row}.bin').write_bytes(body)
+        Path(receipt).write_text(json.dumps(dict(
+            program=program, snapshot=re.search(r'^sha1: (\w+)', (ROOT / 'decomp/splat' / f'{program}.yaml')
+                                                .read_text(encoding='utf-8'), re.M).group(1),
+            entries={str(r): dict(file=f'{store.name}/row{r}.bin', sha256=hashlib.sha256(b).hexdigest())
+                     for r, b in plan['entries'].items()},
+            words=[[k, a, v] for k, a, v in plan['words']]), indent=1), encoding='utf-8')
+    print(f'{program}: installed entries {sorted(plan["entries"])} and {len(plan["words"])} references')
+
+
+def replay(files, receipt):
+    """Repeat a recorded install exactly (tools/check_port_compatibility.py)."""
+    import json
+    data = json.loads(Path(receipt).read_text(encoding='utf-8'))
+    entries = {}
+    for row, info in data['entries'].items():
+        body = (Path(receipt).parent / info['file']).read_bytes()
+        if hashlib.sha256(body).hexdigest() != info['sha256']:
+            raise ValueError(f'decomp install receipt: row {row} body changed')
+        entries[int(row)] = body
+    exe = bytearray(Path(files['SLUS_011.59']).read_bytes())
+    archive = bytearray(Path(files['BUST2.BIN']).read_bytes())
+    apply_plan(dict(entries=entries, words=[tuple(w) for w in data['words']]), exe, archive)
+    Path(files['SLUS_011.59']).write_bytes(exe)
+    Path(files['BUST2.BIN']).write_bytes(archive)
 
 
 def main():

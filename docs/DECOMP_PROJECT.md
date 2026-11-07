@@ -132,22 +132,44 @@ to those thunks (scanned 2026-11-07), so they are dead leftovers from before the
 inside compiled routines that the split cut apart. `inner_labels.ld` keeps all of them at their old offsets
 and the build prints them.
 
-## Next: the disc build (Milestone 1, open)
+## Disc build (Milestone 1, 2026-11-07)
 
-1. **Main-exe references into entry 5.** The main exe's state table holds select entry points
-   (8004F7B8 = CharacterSelect_Init 8008F76C, 8004F7BC = CharacterSelect_Update 8008F9B0, 8004F7B4 =
-   80096E04 in the CE tail) and CE cave code jumps into select code (8002D8D0 `j 8008F76C`, 8002DAB0
-   `j 80090B34`). With the compiled C relinked, CharacterSelect_Update no longer sits at 8008F9B0, so these
-   must be rewritten from the build's symbols at install time. Some hits are ambiguous because other
-   overlays share 8008F6C0.. (8002EDBC/8002EDE0 `j 8008F92C`, 8002ECA8 = 8008FA90, 8004F780 = 8008F858):
-   each needs evidence of which overlay is loaded when that code runs.
-2. **Archive writer.** Entry 5 keeps its DBI header: `'DBI_'`, size, and a third word that is a per-overlay
-   constant minus the size (entry 5: size + word = 0x12C88C in both retail and CE; Likely the length the
-   loader clears after the overlay). An entry that outgrows its sectors moves to the end of BUST2.BIN, as
-   CE already does for entry 2.
-3. **Install step in tools/build.py**, after the relayout: stop if entries 5/40/43 differ from the
-   snapshot (rebase), build `select`, write the entries and the main-exe references.
-4. **Tests:** cold boot, campaign 1P select, Debug Stage Select, VS, port compatibility gate.
+`BAG2CE_DECOMP=select python tools/ce_build.py build ...` installs the select group built from source into
+the final (relinked) disc files, right after `tools/relayout.py` in `tools/build.py`
+(`bag2_decomp.install`):
+
+1. It stops unless the build's entries 5/40/43 are the snapshot the source was split from (otherwise:
+   `split select --rebase`).
+2. It builds `select` (the relocation audit must pass), writes entries 5/40/43 (entry 5 keeps its DBI
+   header: `'DBI_'`, size, and per-overlay constant minus size; an entry that outgrows its sectors moves to
+   the end of BUST2.BIN), and rewrites the fixed references other code makes into the group (`IMPORTS`):
+   main-exe state table entries 13/16/17, CE cave jumps 8002D8D0/8002DAB0/8003FA5C/8005FF00, and the three
+   `jal PolyFT4_DrawRect` in the select variants package (row 212). Each site must hold the snapshot value
+   first.
+3. It writes `DECOMP_INSTALL.json` (+ `DECOMP_INSTALL/row*.bin`). `check_port_compatibility.py` replays that
+   receipt on top of the relayout of the prelink files, so `files/` must still be exactly reproducible.
+
+Main-exe hits that belong to other overlays sharing 8008F6C0.. were excluded by the state that runs them
+(state table: 2/3 title, 15 GameFlow_Update at 80096E04, 18-31 others). The scan of every archive row found
+only row 212 calling into the group.
+
+**Fixes found by the boot test (Confirmed):**
+- Compiled C named main-exe globals at their Studio (pre-relink) addresses; the split and install use the
+  final files. Names outside the group now go through `relayout.linked()` (both symbol_addrs and ce_c's
+  bindings). Symptom: the select screen hung in the sound bank open after the first entry-13 load.
+- The select variants package (row 212) reads Character Select data at fixed addresses (g_SelectScreen
+  80096CBC.., LabelSheets 80096760) through shared `lui` bases. Character Select's data is now its own
+  pinned segment at 800960BC; only the code before it moves (it may grow into the gap the old slot padding
+  left, about 0x400 bytes).
+
+**Runtime test, 2026-11-07 (test disc = current candidate + this install, `BAG2_build/tests/decomp_select`):**
+cold boot → attract → Start → 1P character select (state 13): grid, cursor, portraits with the wave effect,
+profile text, Heat/Comet/Bi-O, command-mode popup; confirm → first campaign match (Bi-O vs Strike) loads and
+runs (state 15). CharacterSelect_Update now sits at 8008F9B8 (was 8008F9B0) and the state table follows.
+The install replays byte-exactly onto the candidate files.
+**Not yet tested:** VS select (states 16/17; statically checked: both table words hold the built
+addresses), Debug Stage Select, a full port compatibility run (it needs a full build from one consistent
+tree: the candidate was built from another workspace, so relayout cannot be re-run here).
 
 ## What is not known yet
 
