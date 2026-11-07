@@ -2,6 +2,8 @@
 
 INCLUDE_ASM(const s32, "character_select", CharacterSelect_Init);
 
+INCLUDE_ASM(const s32, "character_select", func_8008F81C);
+
 INCLUDE_ASM(const s32, "character_select", link_blend_mode);
 
 INCLUDE_ASM(const s32, "character_select", CharacterSelect_Update);
@@ -36,7 +38,9 @@ INCLUDE_ASM(const s32, "character_select", SelectState_IconsReturn);
 
 INCLUDE_ASM(const s32, "character_select", SelectState_BeginExit);
 
-INCLUDE_ASM(const s32, "character_select", SelectState_ExitFade);
+INCLUDE_ASM(const s32, "character_select", SelectState_ExitFade_entry);
+
+INCLUDE_ASM(const s32, "character_select", func_80090B58);
 
 INCLUDE_ASM(const s32, "character_select", Challenger_Begin);
 
@@ -48,9 +52,15 @@ INCLUDE_ASM(const s32, "character_select", StageSelect_TryCommit);
 
 INCLUDE_ASM(const s32, "character_select", CharacterSelect_TryCommit);
 
+INCLUDE_ASM(const s32, "character_select", func_80091850);
+
+INCLUDE_ASM(const s32, "character_select", func_8009193C);
+
 INCLUDE_ASM(const s32, "character_select", rivals_seed);
 
-INCLUDE_ASM(const s32, "character_select", Selection_ApplyMirrorCostume);
+INCLUDE_ASM(const s32, "character_select", Selection_ApplyMirrorCostume_entry);
+
+INCLUDE_ASM(const s32, "character_select", func_800919A0);
 
 INCLUDE_ASM(const s32, "character_select", CommandMode_Input);
 
@@ -60,15 +70,23 @@ INCLUDE_ASM(const s32, "character_select", CharacterCursor_Input);
 
 INCLUDE_ASM(const s32, "character_select", pool_without_clones);
 
-INCLUDE_ASM(const s32, "character_select", Cursor_MarkIcon);
+INCLUDE_ASM(const s32, "character_select", Cursor_MarkIcon_entry);
 
-INCLUDE_ASM(const s32, "character_select", IconGrid_ClearCursorBits);
+INCLUDE_ASM(const s32, "character_select", func_80092090);
+
+INCLUDE_ASM(const s32, "character_select", IconGrid_ClearCursorBits_entry);
+
+INCLUDE_ASM(const s32, "character_select", func_800920E8);
 
 INCLUDE_ASM(const s32, "character_select", Portrait_Upload);
 
-INCLUDE_ASM(const s32, "character_select", StagePreview_Upload);
+INCLUDE_ASM(const s32, "character_select", StagePreview_Upload_entry);
 
-INCLUDE_ASM(const s32, "character_select", IconGroup_SetPosition);
+INCLUDE_ASM(const s32, "character_select", func_800921C0);
+
+INCLUDE_ASM(const s32, "character_select", IconGroup_SetPosition_entry);
+
+INCLUDE_ASM(const s32, "character_select", func_80092220);
 
 INCLUDE_ASM(const s32, "character_select", CharacterCursor_Init);
 
@@ -182,8 +200,14 @@ INCLUDE_ASM(const s32, "character_select", LineG2_Draw);
 
 INCLUDE_ASM(const s32, "character_select", CE_IconGrid_InitWrapper);
 
-INCLUDE_ASM(const s32, "character_select", Motion_AccelToward);
+INCLUDE_ASM(const s32, "character_select", Motion_AccelToward_entry);
 
-INCLUDE_ASM(const s32, "character_select", Motion_EaseToward);
+INCLUDE_ASM(const s32, "character_select", func_80095FC8);
 
-INCLUDE_ASM(const s32, "character_select", Motion_DecayVelocity);
+INCLUDE_ASM(const s32, "character_select", Motion_EaseToward_entry);
+
+INCLUDE_ASM(const s32, "character_select", func_80096034);
+
+INCLUDE_ASM(const s32, "character_select", Motion_DecayVelocity_entry);
+
+INCLUDE_ASM(const s32, "character_select", func_80096074);

@@ -1,6 +1,6 @@
 {
  "about": "Functions with test evidence, per program. The evidence string says which version was tested. Add an entry when a src C function passes a differential or runtime test.",
- "character_select": {
+ "select": {
   "CharacterSelect_Init": "CE C: differential test, notes/select_1p_c_20261104",
   "CharacterSelect_Update": "CE C: differential test, notes/select_1p_c_20261104",
   "ScreenFade_UpdateExit": "CE C: differential test, notes/select_1p_c_20261104",

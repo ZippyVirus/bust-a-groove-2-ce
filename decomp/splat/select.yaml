@@ -1,0 +1,96 @@
+# splat config for the `select` link group: the three CE programs in RAM together on the character select
+# screen, split and linked in one step so every jump or pointer between them is a symbol (Dylan, 2026-11-07:
+# CE bytes as the baseline, link group for free growth). The target is the three entries concatenated:
+#   0x00000  entry 5  Character Select    8008F6C0  0x77B0  (DBI header skipped)
+#   0x077B0  entry 40 Select Extension    80098000  0xF574
+#   0x16D24  entry 43 CE select hooks     800A8000  0x1C0A0
+# Character Select is one segment, so its functions can grow and move. Entries 40 and 43 are split into
+# pinned regions (code/data/assets at their current addresses) for now.
+# sha1 is the CE snapshot the source was split from; `tools/bag2_decomp.py split select --rebase` moves it.
+# Generated files go under BAG2_build/decomp/select (git-ignored): assembly and bytes are never committed.
+name: BAG2 CE select group
+sha1: 4d105782d18ad880bd556ed6b259c230ecd296c5
+options:
+  basename: select
+  base_path: ../..
+  target_path: BAG2_build/decomp/select/baserom.bin
+  platform: psx
+  compiler: GCC
+  asm_path: BAG2_build/decomp/select/asm
+  src_path: src/select
+  build_path: BAG2_build/decomp/select/build
+  ld_script_path: BAG2_build/decomp/select/select.ld
+  symbol_addrs_path: BAG2_build/decomp/select/symbol_addrs.txt
+  undefined_funcs_auto_path: BAG2_build/decomp/select/undefined_funcs_auto.txt
+  undefined_syms_auto_path: BAG2_build/decomp/select/undefined_syms_auto.txt
+  create_undefined_funcs_auto: True
+  create_undefined_syms_auto: True
+  use_legacy_include_asm: True
+  emit_subalign: False
+  generate_asm_macros_files: False
+  ld_align_segment_vram_end: False
+  ld_align_section_vram_end: False
+  migrate_rodata_to_functions: True
+  find_file_boundaries: False
+  ld_bss_is_noload: True
+  ld_dependencies: False
+  section_order: [".rodata", ".text", ".data", ".bss"]
+segments:
+  # ---- entry 5: Character Select (relocatable) ----
+  - name: character_select
+    type: code
+    start: 0x0
+    vram: 0x8008F6C0
+    subsegments:
+      - [0x0000, .rodata, character_select]
+      # Retail code, with CE edits and the C that tools/ce_c_functions.py compiled in place.
+      - [0x00AC, c, character_select]
+      # Retail data, then the CE tail: g_SelectScreen (zero on disc), old CE tables, PortraitWaveOffsets.
+      - [0x69FC, data, character_select]
+      # CE tail code (80096DD4..80096E70); linked after the data, as in the file (text_after_data).
+      - [0x7714, c, character_select_tail]
+  # ---- entry 40: Select Extension (pinned regions) ----
+  - name: select_extension_assets
+    type: code
+    start: 0x77B0
+    vram: 0x80098000
+    subsegments:
+      - [0x77B0, data, select_extension_assets]
+  - name: select_extension
+    type: code
+    start: 0x110B0
+    vram: 0x800A1900
+    subsegments:
+      - [0x110B0, c, select_extension]
+  - name: select_extension_tables
+    type: code
+    start: 0x11FB0
+    vram: 0x800A2800
+    subsegments:
+      - [0x11FB0, data, select_extension_tables]
+  # ---- entry 43: CE select hooks and assets (pinned regions) ----
+  - name: select_hooks_a
+    type: code
+    start: 0x16D24
+    vram: 0x800A8000
+    subsegments:
+      - [0x16D24, c, select_hooks_a]
+  - name: select_hooks_names
+    type: code
+    start: 0x17524
+    vram: 0x800A8800
+    subsegments:
+      - [0x17524, data, select_hooks_names]
+  - name: select_hooks_b
+    type: code
+    start: 0x17724
+    vram: 0x800A8A00
+    subsegments:
+      - [0x17724, c, select_hooks_b]
+  - name: select_hooks_assets
+    type: code
+    start: 0x17D24
+    vram: 0x800A9000
+    subsegments:
+      - [0x17D24, data, select_hooks_assets]
+  - [0x32DC4]
