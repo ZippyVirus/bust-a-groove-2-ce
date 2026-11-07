@@ -153,6 +153,11 @@ The scene loader (USA `0x80033324`, JPN `0x800342DC`) loads models/overlays from
 - **Link order differs** between the builds: some blocks of functions moved. For example, USA `80035C48` = JPN `80018CD0`. Never assume addresses line up between regions.
 - Spot-checked: USA `8003564C` = JPN `800357A4` (XA lookup; JPN loops over the 28-entry name table at `0x80055538`). The XA playback functions also match (see the answer key).
 
+## PsyQ library functions **Confirmed** (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md)
+- 362 USA library functions confirmed by matching the PsyQ 4.6 `.LIB` modules with relocations masked; 136 call targets cross-check with no disagreement. Names in `decomp/main_executable/psyq_symbols_USA.csv`, applied to the Studio Main Executable.
+- The USA exe embeds the same `$Id` strings as SDK 4.6, but some LIBSPU/LIBSND/LIBCD/LIBPAD code differs: a nearby release, exact version **Unknown**.
+- CE builds reuse 32 library functions that have no callers in retail (DrawOTag, SetDrawEnv, InitPAD, ...).
+
 ## Build pipeline **Confirmed** (Linux test; Windows test pending)
 - `tools\build.py` applies `patches\*.patch` (each line checks the original bytes first) to copies, writes a mkpsxiso XML, and builds `C:\BAG2_build\BAG2CE_USA.bin/.cue` plus MANIFEST.txt.
 - Patches can target BUST2.BIN with raw offsets (`@0x...`). For overlay #3 (USA): file offset = `0x64000 + 12 + (RAM address − 0x8008F6C0)`.
@@ -169,6 +174,7 @@ The scene loader (USA `0x80033324`, JPN `0x800342DC`) loads models/overlays from
 | `bpe.py` | decompress BPE_ entries |
 | `tim2png.py` | TIM → PNG; `--dump BUST2.BIN outdir` converts every image (needs Pillow) |
 | `funcmatch.py` | match functions between two executables → CSV |
+| `psyq_sigmatch.py` | find PsyQ SDK library functions in an exe (relocations masked) → JSON report + symbol CSV |
 | `overlays.py` | list/extract DBI_ code overlays with auto-detected load base; `--calls ADDR` finds overlays calling a function |
 | `build.py` | apply patches and build a disc image |
 | `bag2model.py` | parse a model block (node tree, meshes, primitive lists) |

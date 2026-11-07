@@ -64,6 +64,7 @@
 - 2026-10-14: **All textures exported** (tools/bag2textures.py → BAG2_decoded\textures_USA, 3,000 PNGs, per-group zips).
   Pander's stage (stage 6): code always loads one of 238/239/240; their photo-collage textures are not used by the
   dome model. Where his "TV and usual area" comes from is Unknown; needs a DuckStation run (ANSWER_KEY_STAGES.md).
+- 2026-11-06: **PsyQ library check.** tools/psyq_sigmatch.py reads the SDK's .LIB modules, masks relocations and finds them in the exe: 362 USA library functions Confirmed (all names already in the decomp agree; 15 raised from Likely), CdControlB/CdSearchFile identified, packet structs checked against LIBGPU.H. Names applied to the Studio Main Executable. docs/PSYQ_SIGNATURES.md.
 
 ## Needs the user
 See **ASSIGNMENTS.md** (learning assignments A1-A9, chores C1-C6).
