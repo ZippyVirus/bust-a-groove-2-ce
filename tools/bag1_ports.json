@@ -425,12 +425,13 @@
         0
       ],
       "draw_param": 58,
+      "bag1_draw_offset": -80,
       "map_icon": 19,
       "prop": 1,
       "stage": {
         "shared": "Hamm"
       },
-      "why": "BAG1 Burger Dog (BAG1 id 13, files P_SHOP*), user request 2026-11-05: the first roster character, on BAG2 Heat (template 0) as Heat (BAG1), with his BAG1 overlay routines in C (tools/bdog_overlay.py). BAG1 sends him to Hamm's stage and song (80032264: stage 13 -> 3), so his record names Hamm's added stage. HUD/VS name B-DOG, BAG1's own in-game string (user choice). BAG1 winner voice 0x1D05 -> 0x2705 (his bank renumbered past Hamm's 0x1Dxx). Victim reaction (202, 1) = BAG1 80054E78[13], as Hamm's. BAG1 sizes him 88 against Heat's 128: 85*88/128 = 58. One prop (the burger, child 2 of his model package). Map icon: Hamm's hamburger record 19."
+      "why": "BAG1 Burger Dog (BAG1 id 13, files P_SHOP*), user request 2026-11-05: the first roster character, on BAG2 Heat (template 0) as Heat (BAG1), with his BAG1 overlay routines in C (tools/bdog_overlay.py). BAG1 sends him to Hamm's stage and song (80032264: stage 13 -> 3), so his record names Hamm's added stage. HUD/VS name B-DOG, BAG1's own in-game string (user choice). BAG1 winner voice 0x1D05 -> 0x2705 (his bank renumbered past Hamm's 0x1Dxx). Victim reaction (202, 1) = BAG1 80054E78[13], as Hamm's. BAG1 sizes him 88 against Heat's 128: 85*88/128 = 58. One prop (the burger, child 2 of his model package). Floor offset: BAG1 bind 800309D0..80030A04 gives BAG1 id 13 a spawn Y of -80 (BAG2 -52 in the slot's floor-offset byte, tools/roster.py draw_offset_hook); without it he floated about 80 units above the floor (2026-11-07, notes/bdog_port/FLOAT_FIX.md). Map icon: Hamm's hamburger record 19."
     },
     {
       "name": "Kelly (BAG1)",

@@ -393,6 +393,22 @@ BAG1 `RotMatrix 8004BCEC` is BAG2 `800465CC` (both start like `8004633C`).
   3 green skulls (unused by natives), 10-0x13/0x15 others. A port inherits its template's value;
   set the BAG1-appropriate one in `native_tables.OVERRIDES['HitReactionClip']`.
 
+### Floor offset at bind (Burger Dog, 2026-11-07)
+
+- BAG1's bind (SCUS_942.63 800309D0..80030A04) gives three characters a vertical bind offset in its
+  {x, y, z} bind position: BAG1 id 12 (Columbo) -64, id 13 (Burger Dog) -80, id 5 +56; every other
+  id 0. BAG2's Actor_BindData does the same for its secrets from `80052C9C[id - 12]` (negative lowers
+  the dancer). A port that drops it floats or sinks by that much: Burger Dog stood about 80 units
+  above Hamm's floor until 2026-11-07. Check this table for every new BAG1 port.
+- Roster characters: set `bag1_draw_offset` (BAG1 units) in the record; `tools/roster.py
+  draw_offset_hook` widens Actor_BindData's lookup to ids 12..26 (signed bytes x 4 in the vacated
+  CharDrawParam slot 80052C7C) and every record writes its slot's byte (value x 85/128). On a
+  BAG1-framed stage the shared actor-scale helper scales it by 132/85 like any spawn Y. Native ids
+  19..24 have no BAG1 offset and read 0. Evidence: `notes/bdog_port/FLOAT_FIX.md`,
+  `decomp/main_executable/readable/actor_floor_offset.c`.
+- Diagnose a float with `notes/bdog_port/runtime/float/` (pose math: root height plus lowest posed
+  vertex per clip; runtime: write the actor's +0x14BC Y and compare feet to the shadow).
+
 ### Attack effects are always implemented and gated (Gas-O, 2026-10-29)
 
 - Every port implements its BAG1 attack effect (overlay side) **and** its BAG1 victim reaction

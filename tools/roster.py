@@ -52,7 +52,19 @@ PROP_CLASS = {0: 0, 1: 4, 2: 7}          # prop objects -> an id of that class i
 PROP_HOOK = 0x800240AC
 PROP_HOOK_WORDS = (0x93C30004, 0x93C80006, 0x38690016, 0x31080004, 0x15200002, 0x00681825, 0x24030007, 0x0800C443,
                    0x00000000, 0x00000000)   # Gas-O's version: lbu v1,4(fp); lbu t0,6(fp); xori t1,v1,0x16; ...
-ORDER = ('Roster_MapIcon', 'Roster_SelectOpen', 'Roster_SelectCells', 'Roster_SceneEntry', 'Roster_Bind', 'Roster_StageLoad')   # helpers follow; Roster_MapIcon stays first (campaign_icons.py)
+# Floor offset (NEW CE data, 2026-11-07, notes/bdog_port/FLOAT_FIX.md). Actor_BindData (80029088) gives the retail
+# secret ids 12..17 a vertical spawn offset from the halfword table 80052C9C[id - 12] (McLoad -236, H-Kong -144 ...);
+# CE's range fix (native_tables.RANGE_FIXES, 80029390) limits that to ids 12..18. BAG1 has the same kind of offset
+# (BAG1 bind 800309D0..80030A04: BAG1 id 12 -64, id 13 Burger Dog -80, id 5 +56), and a port without it floats or
+# sinks. draw_offset_hook() widens the lookup to ids 12..26 so the two slots take a value from their record:
+# the table becomes signed bytes in units of 4 (every retail value is a multiple of 4) in the vacated CharDrawParam
+# slot 80052C7C (18 B; CharDrawParam lives at 80056B48 since 2026-11-02 and nothing reads the old slot).
+DRAW_OFFSET_HOOK = 0x80029390
+DRAW_OFFSET_TABLE = 0x80052C7C
+DRAW_OFFSET_FIRST = 12
+DRAW_OFFSET_COUNT = SLOT_FIRST + 2 - DRAW_OFFSET_FIRST
+RETAIL_DRAW_OFFSETS = (-88, -80, -88, -40, -236, -144)   # retail 80052C9C, ids 12..17
+ORDER = ('Roster_MapIcon','Roster_SelectOpen', 'Roster_SelectCells', 'Roster_SceneEntry', 'Roster_Bind', 'Roster_StageLoad')   # helpers follow; Roster_MapIcon stays first (campaign_icons.py)
 
 
 def code_start():
@@ -109,6 +121,51 @@ def prop_table():
     (BAG1) none (they never reach the hook's table path otherwise), unbound slots none."""
     classes = {22: 7}
     return bytes(classes.get(i, 0) ^ i for i in range(PROP_FIRST, SLOT_FIRST + 2))
+
+
+def draw_offset_value(character):
+    """A roster character's floor-offset byte: BAG1's offset (registry `bag1_draw_offset`, BAG1 units) in BAG2 units
+    (BAG2 85 = BAG1 128, the CharDrawParam rule), in units of 4. On a BAG1-framed stage the shared actor-scale helper
+    multiplies the spawn Y by 132/85 as for every dancer (Burger Dog: -80 -> -52 here -> -81 on Hamm's stage)."""
+    bag1 = character.get('bag1_draw_offset', 0)
+    value = round(bag1 * 85 / 128 / 4)
+    if not -128 <= value <= 127:
+        raise ValueError(f"{character['name']}: floor offset {bag1} does not fit the signed byte table")
+    return value & 0xFF
+
+
+def draw_offset_table():
+    """The table's initial bytes, ids 12..26: the retail secrets 12..17, the ending host 18 and the native ports
+    19..24 none (BAG1 gives Frida, Hamm, Pinky, Gas-O, Heat and Strike none), the slots none until a record binds."""
+    values = [v // 4 for v in RETAIL_DRAW_OFFSETS] + [0] * (DRAW_OFFSET_COUNT - len(RETAIL_DRAW_OFFSETS))
+    return bytes(v & 0xFF for v in values)
+
+
+def draw_offset_hook(exe):
+    """Rewrite CE's Actor_BindData range fix (guarded: native_tables.RANGE_FIXES' exact words) to read ids
+    12..26 from the byte table (NEW CE code, same 15 words; $at scratch as before):
+        lbu v0,4(s1); nop; addiu v0,v0,-12; sltiu at,v0,15; beqz at,800293CC; lui v1,0x8005
+        lui at,%hi(T); addiu at,at,%lo(T); addu at,at,v0; lb a0,0(at); nop; sll a0,a0,2
+        sw a0,0x14(sp); nop; lui v1,0x8005"""
+    import native_tables as N
+    off = lambda a: 0x800 + a - 0x80010000
+    fixed = N.RANGE_FIXES[('Main Executable', DRAW_OFFSET_HOOK)][1]
+    words = list(struct.unpack_from('<15I', exe, off(DRAW_OFFSET_HOOK)))
+    if words != fixed:
+        raise ValueError(f'{DRAW_OFFSET_HOOK:08X}: not the Actor_BindData range fix: ' + ' '.join(f'{w:08X}' for w in words))
+    retail = struct.unpack_from(f'<{len(RETAIL_DRAW_OFFSETS)}h', exe, off(0x80052C9C))
+    if retail != RETAIL_DRAW_OFFSETS:
+        raise ValueError(f'80052C9C holds {retail}, not the retail secret offsets')
+    old = bytes(exe[off(DRAW_OFFSET_TABLE):off(DRAW_OFFSET_TABLE) + 18])
+    if old != bytes.fromhex('5562554255475c5a5c624a551a35355a5562'):
+        raise ValueError(f'{DRAW_OFFSET_TABLE:08X}: not the vacated retail CharDrawParam slot ({old.hex()})')
+    hi, lo = (DRAW_OFFSET_TABLE + 0x8000) >> 16, DRAW_OFFSET_TABLE & 0xFFFF
+    new = list(fixed)
+    new[3] = 0x2C410000 | DRAW_OFFSET_COUNT        # sltiu at, v0, 15
+    new[6:12] = [0x3C010000 | hi, 0x24210000 | lo, 0x00220821, 0x80240000, 0x00000000, 0x00042080]
+    struct.pack_into('<15I', exe, off(DRAW_OFFSET_HOOK), *new)
+    exe[off(DRAW_OFFSET_TABLE):off(DRAW_OFFSET_TABLE) + DRAW_OFFSET_COUNT] = draw_offset_table()
+    return new
 
 
 def prop_hook(exe, table):
@@ -213,6 +270,8 @@ def record_bytes(character, old_tables, file_rows):
             blocks[side].append([vs.new + slot * vs.elem, bytearray(struct.pack('<I', names))])
         # the prop loader's class for this slot (prop_hook): every record writes it, so a slot keeps no stale class
         blocks[side].append([N.reserved('PropClass') + slot - PROP_FIRST, bytearray((prop_value(character, slot),))])
+        # the slot's floor offset (draw_offset_hook): every record writes it, so a slot keeps no stale offset
+        blocks[side].append([DRAW_OFFSET_TABLE + slot - DRAW_OFFSET_FIRST, bytearray((draw_offset_value(character),))])
     stage = character.get('stage')
     # the stage's own directory entry, for the stage window, and where its 14 host values are
     head = (directory_entry(file_rows, stage['row']) if stage else bytes(4)) + \
@@ -326,6 +385,7 @@ def install(exe, files, old_tables):
     prop = N.reserved('PropClass')
     exe[off(prop):off(prop) + SLOT_FIRST + 2 - PROP_FIRST] = prop_table()
     prop_hook(exe, prop)
+    draw_offset_hook(exe)
     import native_tables as N
     entries_at = N.reserved('PoolEntries')
     table = bytearray(b'\xff' * 16)            # 0xFF: no entry
