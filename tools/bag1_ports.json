@@ -120,6 +120,25 @@
           1
         ]
       }
+    },
+    {
+      "name": "Kelly (BAG1)",
+      "char_id": 33,
+      "stage_row": 591,
+      "xa_track": 16,
+      "chart_offset": 64,
+      "bag1_id": 4,
+      "attack": {
+        "effect": "BAG1 Kelly's attack effect (decomp/kelly1/overlay/kelly1_attack.c)",
+        "bag1_victim": [
+          201,
+          2
+        ],
+        "victim": [
+          201,
+          2
+        ]
+      }
     }
   ],
   "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports); bag1_victim_clip / victim_clip (optional): the clip BAG1's victim state plays (BAG1 state table 8005589C + state - 100) and the clip slot the BAG2 victim state plays (state table 80052BF8 + state - 100), both for states 100..199, checked in both executables",
@@ -349,6 +368,7 @@
     3,
     8,
     4,
+    20,
     9,
     11,
     6,
@@ -367,6 +387,10 @@
     [
       1,
       24
+    ],
+    [
+      4,
+      33
     ]
   ],
   "roster": [
@@ -407,6 +431,49 @@
         "shared": "Hamm"
       },
       "why": "BAG1 Burger Dog (BAG1 id 13, files P_SHOP*), user request 2026-11-05: the first roster character, on BAG2 Heat (template 0) as Heat (BAG1), with his BAG1 overlay routines in C (tools/bdog_overlay.py). BAG1 sends him to Hamm's stage and song (80032264: stage 13 -> 3), so his record names Hamm's added stage. HUD/VS name B-DOG, BAG1's own in-game string (user choice). BAG1 winner voice 0x1D05 -> 0x2705 (his bank renumbered past Hamm's 0x1Dxx). Victim reaction (202, 1) = BAG1 80054E78[13], as Hamm's. BAG1 sizes him 88 against Heat's 128: 85*88/128 = 58. One prop (the burger, child 2 of his model package). Map icon: Hamm's hamburger record 19."
+    },
+    {
+      "name": "Kelly (BAG1)",
+      "id": 33,
+      "template": 4,
+      "overlay": "kelly1_overlay",
+      "rows": {
+        "tex1": 584,
+        "tex2": 585,
+        "model": 586,
+        "alt_tex1": 587,
+        "alt_tex2": 588,
+        "alt_model": 589,
+        "fever": 590,
+        "stage": 591
+      },
+      "winner_voice": 10243,
+      "hit_reaction": {
+        "0": 201,
+        "1": 2
+      },
+      "vs_name": {
+        "text": "KELLY"
+      },
+      "name_label": [
+        0,
+        168,
+        72,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 86,
+      "map_icon": 4,
+      "stage": {
+        "id": 20,
+        "track": 16,
+        "module": "kelly1_stage",
+        "name_from": 4,
+        "alt_track": 19,
+        "alt_bit": 1
+      },
+      "why": "BAG1 Kelly (BAG1 id 4, files P_KERY*, stage ST_KERY), user request 2026-11-07: \"Kelly (1G)\", Kelly's variants 03/04, on BAG2 Kelly (template 4), USA model/textures/overlay. Her stage is stage 20 (roster stage of id 33), ring slot after BAG2 Kelly's stage 4, shown with Kelly's stage name and the 1st Groove label. Songs: USA (BAG1 USA DANCEXA1 ch 4) as XA track 16, the default; JP (BAG1 JP DANCEXA1 ch 4) as track 19, chosen by TWEAKS > SOUNDTRACK \"Kelly (1G)\" (save +0x3B bit 0; alt_track/alt_bit). BAG1 winner voice 0x1403 -> 0x2803 (bank renumbered 0x28xx past Burger Dog's 0x27xx). Victim reaction (201, 2) = BAG1 80054E78[4], pink hearts. BAG1 sizes her 131 against Heat's 128: 85*131/128 = 86. Map icon: BAG2 Kelly's record 4. HUD/VS name: BAG2's own KELLY lettering. No prop."
     }
   ]
 }

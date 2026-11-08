@@ -57,6 +57,9 @@ PORTS = {
     # Burger Dog (2026-11-05): roster id 32 on BAG2 Heat's packages, rows from the registry's roster record
     'Burger Dog': dict(bag1_id=13, template=HEAT_ROWS, models=(570, 573), fever=574, char_id=32, template_id=0,
                        overlay_rows=((568, True), (569, False), (571, True), (572, False))),
+    # Kelly (BAG1) (2026-11-07): roster id 33 on BAG2 Kelly's packages, rows from the registry's roster record
+    'Kelly (BAG1)': dict(bag1_id=4, template=KELLY_ROWS, models=(586, 589), fever=590, char_id=33, template_id=4,
+                         overlay_rows=((584, True), (585, False), (587, True), (588, False))),
 }
 # Native-id ports: per-character table rows still equal to the template's, with the reason.
 INHERITED = {
@@ -162,6 +165,25 @@ INHERITED = {
         'LoadPortraits': 'the portrait of BAG2 Heat (his template); the name-only VS screen does not draw it',
         'FeverClipCount': 'count matches his Fever package: three routines (BAG1 82, 83, 82) like BAG2 Heat',
         'WinPoseCount': 'three win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+    },
+    'Kelly (BAG1)': {
+        'CharOverlay_HandlerA': 'entry addresses: her overlay keeps the layout of BAG2 Kelly, the code there is hers',
+        'CharOverlay_HandlerB': 'entry addresses (her per-frame hook / sparkles)',
+        'CharOverlay_Init': 'entry addresses (her node map)',
+        'CharOverlay_Setup': 'entry addresses (her init)',
+        'CharOverlay_Event': 'entry addresses (her hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (her attack wrapper)',
+        'CharTexSlots': 'texture record addresses of her own overlay copy',
+        'CommandTableShort': 'table addresses in her overlay; the lists are hers (check 1)',
+        'CommandTableLong': 'table addresses in her overlay; the lists are hers (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x3040/0x3041), her own BAG1 name calls are in her bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': 'pending: base-character byte (4), meaning for added ids not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'LoadPortraits': 'the portrait of BAG2 Kelly (her select family); the name-only VS screen does not draw it',
+        'FeverClipCount': 'count matches her Fever package: four routines (BAG1 82, 83, 82, 83) like BAG2 Kelly',
+        'WinPoseCount': 'win poses: her own BAG1 result clips fill 94..96 (bag1_animation_policy)',
     },
 }
 NOT_CHARACTER_TABLES = {'CampaignRoutePristine'}     # indexed by route, not character

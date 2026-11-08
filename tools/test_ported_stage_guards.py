@@ -158,6 +158,17 @@ class PortedStageGuards(unittest.TestCase):
             w = struct.unpack_from('<I', body, entry - base)[0]
             target = 0x80000000 | (w & 0x3FFFFFF) << 2
             self.assertEqual(w >> 26, 2, hex(entry))
+            # SOUNDTRACK ports rows (tools/kelly1_studio.py, 2026-11-07) wrap ahead of WIDESCREEN: the same
+            # rule, its allocation must be its receipt and its predecessors the next wrapper's entries.
+            import kelly1_studio as K
+            if K.MENU_BASE <= target < K.MENU_LIMIT:
+                receipt = json.loads(K.MENU_RECEIPT.read_text())
+                built = body[K.MENU_BASE - base:K.MENU_LIMIT - base]
+                self.assertEqual(built.hex(), receipt['allocation'],
+                                 'SOUNDTRACK ports bytes differ from decomp/options/soundtrack_ports_import.json')
+                self.assertEqual(target, int(receipt['symbols'][
+                    'CE_SoundtrackPortsUpdate' if key == 'PreviousUpdate' else 'CE_SoundtrackPortsDispatch'], 16))
+                target = receipt['previous'][key]
             # TWEAKS > WIDESCREEN (tools/widescreen.py menu) wraps ahead of CPU LEVEL. Then the
             # built allocation must be exactly its import receipt, whose predecessors are the
             # CPU LEVEL entries, so CPU LEVEL is still reached on every frame.

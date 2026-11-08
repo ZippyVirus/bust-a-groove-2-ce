@@ -158,10 +158,13 @@ class PortedPresentation(unittest.TestCase):
         body=compiled_body('SelectCursors_Setup')
         if body:
             # Compiled C (2026-11-04): SelectCursors_Setup reads the inverse table through its own
-            # lui/addiu 0x6118 pair and sets the RANDOM slot with an `li 18` (STAGE_RING_RANDOM_SLOT).
+            # lui/addiu 0x6118 pair and sets the RANDOM slot with an `li` of STAGE_RING_RANDOM_SLOT, the registry
+            # ring's last slot (ce_c_functions; 19 since Kelly (BAG1)'s stage 20, 2026-11-07).
+            import port_registry
+            random_slot=len(port_registry.STAGE_RING)-1
             words=body_words(select,base,body)
             self.assertTrue(any(w>>26 in (9,0x20) and w&0xFFFF==0x6118 for w in words),'inverse table 80096118')
-            self.assertTrue(any(w>>26==9 and (w>>21)&31==0 and w&0xFFFF==18 for w in words),'RANDOM slot 18')
+            self.assertTrue(any(w>>26==9 and (w>>21)&31==0 and w&0xFFFF==random_slot for w in words),f'RANDOM slot {random_slot}')
         for address in (0x8008FF0C,0x8009002C):         # inside SelectCursors_Setup's original range
             if body:continue
             self.assertEqual(struct.unpack_from('<H',select,address-base)[0],0x6118,hex(address))

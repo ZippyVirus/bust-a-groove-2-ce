@@ -1,0 +1,78 @@
+{
+ "mode": "rostercpu",
+ "image": "C:\\workspace\\kelly1-port-20261107\\BAG2_build\\tests\\kelly1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2372/mcp",
+ "checks": [
+  {
+   "name": "campaign id 33 as the CPU: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    23
+   ],
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "campaign cpu: slot 26 bound to id 33",
+   "ok": true,
+   "got": {
+    "overlay": 562,
+    "model": 564,
+    "fever": 566,
+    "name": "KELLY"
+   },
+   "window": {
+    "tex": [
+     45767,
+     10750
+    ],
+    "alt_tex": [
+     46092,
+     10750
+    ],
+    "model": [
+     45851,
+     18799
+    ],
+    "alt_model": [
+     46176,
+     18838
+    ],
+    "fever": [
+     46324,
+     5321
+    ]
+   },
+   "packed": "0x1a",
+   "roster": "00210021"
+  },
+  {
+   "name": "campaign cpu: route value became slot 26, stage 0 host",
+   "ok": true,
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "rostercpu_01_cpu_select.png",
+  "rostercpu_02_cpu_map.png",
+  "rostercpu_03_cpu_match.png"
+ ]
+}

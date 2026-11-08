@@ -122,7 +122,8 @@ class FeverTheme(unittest.TestCase):
         for k, sector in enumerate(audio):
             pos = (F.CHANNEL + k * 8) * 2336
             self.assertEqual(built[pos+8:pos+2332], sector[8:2332], f'sector {k}')
-        for channel in {0, 2, 3, 4, 5, 7}:     # channel 1 is Strike (BAG1)'s song (test_strike1_port)
+        # channel 1 is Strike (BAG1)'s song (test_strike1_port), 0 and 3 Kelly (BAG1)'s USA/JP songs (test_kelly1_port)
+        for channel in {2, 4, 5, 7}:
             pos = channel * 2336
             self.assertEqual(built[pos:pos+2336], retail[pos:pos+2336])
 
@@ -358,7 +359,8 @@ class Pool(unittest.TestCase):
                 for r in v['requires'])]
             return sum(i == 0 or v.get('identity') != variants[i - 1].get('identity') for i, v in enumerate(variants))
         self.assertEqual(entries(families['Heat']), 2)
-        for name in ('Frida', 'Hamm', 'Pinky', 'Gas-O', 'Burger Dog', 'Hiro', 'Kelly'):
+        self.assertEqual(entries(families['Kelly']), 2)     # BAG2 Kelly and Kelly (BAG1), 2026-11-07
+        for name in ('Frida', 'Hamm', 'Pinky', 'Gas-O', 'Burger Dog', 'Hiro'):
             self.assertEqual(entries(families[name]), 1, name)
 
 

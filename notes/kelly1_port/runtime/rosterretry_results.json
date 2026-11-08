@@ -1,0 +1,63 @@
+{
+ "mode": "rosterretry",
+ "image": "C:\\workspace\\kelly1-port-20261107\\BAG2_build\\tests\\kelly1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2372/mcp",
+ "checks": [
+  {
+   "name": "retry: dances again as the slot",
+   "ok": true,
+   "beats": [
+    9,
+    22
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "retry: slot 25 bound to id 33",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "KELLY"
+   },
+   "window": {
+    "tex": [
+     52024,
+     12178
+    ],
+    "alt_tex": [
+     52120,
+     12178
+    ],
+    "model": [
+     45851,
+     18799
+    ],
+    "alt_model": [
+     46176,
+     18838
+    ],
+    "fever": [
+     46324,
+     5321
+    ]
+   },
+   "packed": "0x19",
+   "roster": "21002100"
+  }
+ ],
+ "shots": [
+  "rosterretry_01_paused.png",
+  "rosterretry_02_retried.png"
+ ]
+}

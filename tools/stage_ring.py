@@ -64,7 +64,7 @@ def name_stage(stage):
     """Whose name a stage shows: a roster stage's record says so; otherwise its own."""
     for p in port_registry.characters():
         s = p.get('stage')
-        if s and s['id'] == stage:
+        if s and s.get('id') == stage:          # a shared stage ({'shared': port}) has no id of its own
             return s['name_from']
     return stage
 
@@ -114,7 +114,9 @@ def install(bodies, bases):
     names = list(struct.unpack_from(f'<{STUDIO_SLOTS}I', row43, NAMES - rb))
     hosts = list(row43[HOSTS - rb:HOSTS - rb + STUDIO_SLOTS])
     stages = max(STUDIO_SLOTS, max(ring) + 1)
-    names += [names[name_stage(s)] for s in range(STUDIO_SLOTS, stages)]
+    # a stage id below the highest ring stage may belong to no character (stage 19: Burger Dog shares Hamm's
+    # stage, so roster id 32 has none); it is not in the ring and never shown, so it takes stage 0's name
+    names += [names[n] if (n := name_stage(s)) < STUDIO_SLOTS else names[0] for s in range(STUDIO_SLOTS, stages)]
     hosts += [0] * (stages - STUDIO_SLOTS)
     struct.pack_into(f'<{stages}I', row43, NEW_NAMES - rb, *names)
     row43[NEW_HOSTS - rb:NEW_HOSTS - rb + stages] = bytes(hosts)

@@ -244,6 +244,12 @@ def main():
         with open(copies['BUST2.BIN'], 'wb') as stream:
             stream.write(caption_archive)
         print('  added matching CSS colon and slash in blank resident font texels')
+        from font_parens import install as add_options_parens
+        with open(copies['BUST2.BIN'], 'rb') as stream:
+            paren_archive = add_options_parens(stream.read())
+        with open(copies['BUST2.BIN'], 'wb') as stream:
+            stream.write(paren_archive)
+        print('  added Options-font parentheses in blank resident font texels')
     relinked = False
     if region == 'USA' and not a.no_patches and {'SLUS_011.59', 'BUST2.BIN'} <= set(copies):
         # Final link step: move the executable's globals to make room for larger tables

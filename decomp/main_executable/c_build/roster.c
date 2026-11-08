@@ -14,8 +14,10 @@
  *
  * A record is one archive row, generated at link time by tools/roster.py:
  *     stage directory entry (u16 sector, u16 size16), u16 call, u8 track, u8 has_stage, u16 blocks[2],
- *     u32 values, u16 stride, u16 pad: the stage's 14 host values, every stride bytes (2026-11-05: Gas-O's
- *     shared values, or those of the added stage a character shares, e.g. Burger Dog's on Hamm's stage)
+ *     u32 values, u16 stride, u8 alt_track, u8 alt_bit: the stage's 14 host values, every stride bytes
+ *     (2026-11-05: Gas-O's shared values, or those of the added stage a character shares, e.g. Burger Dog's
+ *     on Hamm's stage); alt_track (2026-11-07, Kelly (BAG1)'s JP song) plays instead of track while the
+ *     TWEAKS > SOUNDTRACK bit alt_bit of save byte +0x3B is set (tools/options_menus/soundtrack_ports.c)
  *     then blocks for slot 0, then for slot 1: u32 dest, u16 length, data, padded to 4 bytes
  * A record's blocks also write the RAM directory's window rows, which the tables' rows for the slot name, so a
  * roster character's own rows need no RAM directory row at all. Nothing here knows that: it is just another block.
@@ -25,7 +27,7 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef struct { u32 address, value; } Slot;
 typedef struct { u16 sector, size16; } DirEntry;
-typedef struct { DirEntry stage; u16 call; u8 track, has_stage; u16 blocks[2]; const u32 *values; u16 stride, pad; } RosterHeader;
+typedef struct { DirEntry stage; u16 call; u8 track, has_stage; u16 blocks[2]; const u32 *values; u16 stride; u8 alt_track, alt_bit; } RosterHeader;
 typedef struct { u32 dest; u16 length; u8 data[2]; } RosterBlock;
 
 extern int g_PlayerCharacter[2];             /* 8005FB90, relinked: a full word per side */
@@ -41,6 +43,7 @@ extern int Archive_LoadEntry(int row, void *dest);
 extern int Archive_StartRead(int row, void *dest);
 extern int Frida_StageLoad(int row, void *dest);
 extern void Memcpy_Fast(void *d, const void *s, int n);   /* 8001F038 */
+extern u8 g_Save[];                          /* the save block, relinked (g_Save + 0x3B: ported-song bits) */
 
 /* The roster character each slot holds, and the one its rows were last written for (the data area) */
 extern u8 g_Roster[2];
@@ -162,7 +165,7 @@ __attribute__((noinline)) int Roster_StageLoad(int row, void *dest)
             v = (const u32 *)((const u8 *)v + h->stride);
         } while (++slot < HammSlots + 14);
         *(u16 *)CALL_ADDRESS = h->call;
-        g_AddedStageTrack = h->track;
+        g_AddedStageTrack = g_Save[0x3B] & h->alt_bit ? h->alt_track : h->track;
         g_ArchiveDir[STAGE_WINDOW] = h->stage;
         return Archive_StartRead(STAGE_WINDOW, dest);
     }

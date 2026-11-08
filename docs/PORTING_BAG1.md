@@ -963,6 +963,40 @@ listed was full. What grew, and the rules that came out of it:
   draws at 1.2 instead of 1.6 (world-screen row 0). Dancers then seem closer than BAG1's although both start at +-784;
   read the anchors instead of judging from the picture.
 
+### First roster port with its own stage and two songs: Kelly (BAG1) ("Kelly (1G)", roster id 33, 2026-11-07)
+
+BAG1 Kelly (id 4, `P_KERY*`, `ST_KERY`) on BAG2 Kelly (template 4), Kelly's variants 03/04, stage 20 after BAG2 Kelly's
+stage in the ring. Tools `kelly1_assets.py`, `kelly1_overlay.py`, `kelly1_stage.py`, `build_kelly1.py`, `kelly1_studio.py`;
+gate `test_kelly1_port`, `test_kelly1_overlay`. Handoff: `notes/kelly1_port/HANDOFF.md`, `STAGE.md`, `OVERLAY.md`.
+- **Stage objects can arrive as arguments (pitfall).** BAG1 stage DRAW gets the stage object in a0 (BAG2's callback passes
+  BAG2's: runtime 800B2660 = *(8008A2C8)). `fieldflow.py` seeds only from `800979D4` loads, so a routine that takes the
+  object as a parameter is invisible to it. Kelly's 801E1E78 wrote nodes 3..6's transform scale through BAG1's `+0x0C` at
+  BAG1's stride (`index << 8`, +0x308..+0x310): the first frame built a broken GPU packet and `DrawSync` never returned
+  (native Kelly hung there too). A shift cannot become the 0xB0 stride, so the branch is reassembled for BAG2's layout in
+  the private gap (`kelly1_stage.NODE_SCALE_FIX`). For every new stage grep `0x..(\$a0..a3)` and node-stride shifts too,
+  and bisect a stage hang by stubbing routines from a breakpoint at DRAW (`notes/kelly1_port/runtime/stub_probe.py`).
+- **Static call tables in stage data** (801E39E0: four code words) are relocation entries like runtime-built ones; the body
+  keeps its load address, so the words stay valid. Assert them from the body (`STATIC_TARGETS`).
+- **Zero-fill dead overlay ranges you do not fill.** A template's retired code left behind a smaller C block is still
+  analysed by the global relink, which stopped on a retail lui pair (`unexplained use`). `kelly1_overlay.compile_side`
+  returns every replaced extent padded with zeros, so `native_tables.linked_ranges` keeps all of it as built.
+- **Two songs for one stage:** the record header's last halfword is `alt_track` / `alt_bit` (`roster.py`, `roster.c`
+  `Roster_StageLoad`): the alternate track plays while that bit of save byte +0x3B (cleared[28], expanded layout, which
+  no id uses) is set. Kelly: USA track 16 (default), JP 19 (BUST2_03 channels 0/3, the last filler channels), one chart
+  (the regions' charts are identical). Duration and level entries are Studio edits. The next port needs extended
+  BUST2Exx channels (s7a Song).
+- **SOUNDTRACK rows for ports:** `tools/options_menus/soundtrack_ports.c` (CE Options Menus 800A6600..800A6DEF, the unused
+  tail of the DEBUG heading slot) extends navigation past the packed controller's last row, opens and stores the popup
+  itself and draws the row; CE Options Pages holds the label and a six-entry row-y table for the popup choices. Options
+  font 1 has no lowercase and had no parentheses: `tools/font_parens.py` adds `(` `)` in blank resident font texels and
+  their glyph-table entries. Read the relinked save block at its new address (800548CC), not `relayout.linked()` of an
+  old field offset: the block grew.
+- **Latent link-time bugs fixed:** `stage_ring` with a roster stage past Studio's 19 slots (stage 19 has no character;
+  Burger Dog's shared stage has no `id`).
+- **Receipts follow line endings and comment edits:** a decomp header edited without a C import (main's game-flow
+  headers, 2026-11-06) blocks every build until `ce_c.py build` re-imports with Studio open (done at this port's
+  integration); the timing receipt expects `tools/options_menus/remap_policy.h` with LF endings.
+
 ## 7a. Adding a character (2026-11-02, read this first)
 
 Adding a character is a registry record plus assets. Design, measured limits and evidence:

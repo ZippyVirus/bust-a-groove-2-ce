@@ -1,0 +1,111 @@
+{
+ "mode": "rostermirror",
+ "image": "C:\\workspace\\kelly1-port-20261107\\BAG2_build\\tests\\kelly1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2372/mcp",
+ "checks": [
+  {
+   "name": "mirror id 32 v id 32: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    24
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     26,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "mirror: both slots, costumes differ",
+   "ok": true,
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     26,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "mirror P1: slot 25 bound to id 33",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "KELLY"
+   },
+   "window": {
+    "tex": [
+     52024,
+     12178
+    ],
+    "alt_tex": [
+     52120,
+     12178
+    ],
+    "model": [
+     45851,
+     18799
+    ],
+    "alt_model": [
+     46176,
+     18838
+    ],
+    "fever": [
+     46324,
+     5321
+    ]
+   },
+   "packed": "0x19",
+   "roster": "21212121"
+  },
+  {
+   "name": "mirror P2: slot 26 bound to id 33",
+   "ok": true,
+   "got": {
+    "overlay": 562,
+    "model": 564,
+    "fever": 566,
+    "name": "KELLY"
+   },
+   "window": {
+    "tex": [
+     45767,
+     10750
+    ],
+    "alt_tex": [
+     46092,
+     10750
+    ],
+    "model": [
+     45851,
+     18799
+    ],
+    "alt_model": [
+     46176,
+     18838
+    ],
+    "fever": [
+     46324,
+     5321
+    ]
+   },
+   "packed": "0x3a",
+   "roster": "21212121"
+  }
+ ],
+ "shots": [
+  "rostermirror_01_mirror_select.png",
+  "rostermirror_02_mirror_match.png"
+ ]
+}

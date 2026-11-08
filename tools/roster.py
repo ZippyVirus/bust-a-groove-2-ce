@@ -73,7 +73,7 @@ def symbols(exe=None):
     return dict(g_PlayerCharacter=R.linked(0x8005FB90), g_PlayerCostume=R.linked(0x8005FB58),
                 g_PackedPlayer=R.linked(0x8008A318), g_StageMarker=0x8002ED49, g_FridaHookPtr=0x80055F64,
                 g_AddedStageTrack=0x80052684, HammSlots=0x800396DC,
-                g_ArchiveDir=D.DIR_START, Archive_LoadEntry=0x8001F6C0, Archive_StartRead=0x8001F5E8,
+                g_Save=R.linked(0x8004F650), g_ArchiveDir=D.DIR_START, Archive_LoadEntry=0x8001F6C0, Archive_StartRead=0x8001F5E8,
                 Frida_StageLoad=0x80018818, Memcpy_Fast=0x8001F038, g_Roster=state, g_RosterBound=state + 2, g_SelectObjects=SELECT_OBJECTS, g_RosterIcons=icons_address())
 
 
@@ -218,7 +218,8 @@ def record_bytes(character, old_tables, file_rows):
     head = (directory_entry(file_rows, stage['row']) if stage else bytes(4)) + \
         struct.pack('<HBBHH', stage['call'] if stage else 0, stage['track'] if stage else 0, 1 if stage else 0,
                     len(blocks[0]), len(blocks[1])) + \
-        struct.pack('<IHH', stage['values'] if stage else 0, stage['stride'] if stage else 0, 0)
+        struct.pack('<IHBB', stage['values'] if stage else 0, stage['stride'] if stage else 0,
+                    stage.get('alt_track', 0) if stage else 0, stage.get('alt_bit', 0) if stage else 0)
     body = bytearray(head)
     for side in range(2):
         for dest, data in blocks[side]:
@@ -229,20 +230,21 @@ def record_bytes(character, old_tables, file_rows):
     return bytes(body)
 
 
-HEADER = '<4sHBBHHIHH'              # roster.c RosterHeader
+HEADER = '<4sHBBHHIHBB'             # roster.c RosterHeader
 HEADER_SIZE = struct.calcsize(HEADER)
 
 
 def parse_record(record):
     """(header fields, [blocks of slot 0, blocks of slot 1]) of a record; a block is (dest, data)."""
-    stage, call, track, has_stage, n0, n1, values, stride, _ = struct.unpack_from(HEADER, record)
+    stage, call, track, has_stage, n0, n1, values, stride, alt_track, alt_bit = struct.unpack_from(HEADER, record)
     blocks, p = [[], []], HEADER_SIZE
     for side, count in enumerate((n0, n1)):
         for _ in range(count):
             dest, length = struct.unpack_from('<IH', record, p)
             blocks[side].append((dest, bytes(record[p + 6:p + 6 + length])))
             p += (6 + length + 3) & ~3
-    head = dict(stage=stage, call=call, track=track, has_stage=has_stage, values=values, stride=stride)
+    head = dict(stage=stage, call=call, track=track, has_stage=has_stage, values=values, stride=stride,
+                alt_track=alt_track, alt_bit=alt_bit)
     return head, blocks
 
 
