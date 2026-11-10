@@ -1071,5 +1071,75 @@ def natives():
     finish()
 
 
+def crowd():
+    """Her stage's hype levels and Fever on screen (stage 21, P1 Shorty (1G) CPU 100 v CPU Comet, demo control).
+    Hype byte 801DB8B8 (stage package, STAGE.md s7: leading score 5000 / 14999). Phase 1: P1's score is raised in RAM
+    (8005FBE8) to 6000, then 16000, screenshots after each; phase 2: the rest of the match samples g_FeverMode
+    (8005FBB0) / g_FeverStarted (8005FC81) and screenshots while Fever runs."""
+    start_debug_match(cpu=100)
+    write(0x8005E6A4, bytes(2))
+    end = time.monotonic() + 60
+    while time.monotonic() < end and not wait_beat(16, 5):
+        pass
+    hype = lambda: rt(0x801DB8B8, 2).hex()
+    RESULTS['hype'] = []
+    for score in (0, 6000, 16000):
+        if score:
+            write(0x8005FBE8, struct.pack('<i', score))
+        time.sleep(4)
+        RESULTS['hype'].append((score, read(0x8005FBE8, 4, True), hype()))
+        print('score', score, 'hype', hype(), flush=True)
+        save(f'hype_{score:05d}_a'); time.sleep(1.5); save(f'hype_{score:05d}_b')
+    t0 = time.time(); fever = []; shots = 0
+    while time.time() - t0 < 150:
+        st = read(STATE)
+        fm, fs = read(0x8005FBB0, 1), read(0x8005FC81, 1)
+        fever.append((round(time.time() - t0), st, fm, fs, hype()))
+        if (fm or fs) and shots < 8:
+            save(f'fever_{shots:02d}'); shots += 1
+        if st not in (15, 19) and time.time() - t0 > 30:
+            break
+        time.sleep(1)
+    RESULTS['fever'] = fever
+    levels = {h for _, _, h in RESULTS['hype']}
+    check('crowd: hype byte changes with the leading score', len(levels) >= 3, hype=RESULTS['hype'])
+    check('crowd: Fever ran on her stage', any(x[2] or x[3] for x in fever), fever_samples=sum(1 for x in fever if x[2] or x[3]))
+    finish()
+
+
+def endingxa():
+    """DEBUG > ENDING VIEWER with Bi-O (object 9): his backstory theme is XA track 201 = BUST2E22 channel 1, the file
+    Shorty (1G)'s two songs grew (3,008 -> 23,256 sectors). Samples the playing track (8008A350) and the CD position;
+    the file's LBA range from the disc listing."""
+    obj = int(sys.argv[2]) if len(sys.argv) > 2 else 9
+    boot(speed=1); options()
+    for _ in range(4):
+        tap('Down', .15)
+    tap('Cross', .8)
+    drv.options_row(1); tap('Cross', 1); wait(STATE, 13); time.sleep(1.5)
+    choose(obj); save('xa_01_select')
+    tap('Cross', .8); tap('Cross', 1.5)
+    files = call('list_disc_files')
+    RESULTS['disc_files'] = [f for f in (files.get('files', files) if isinstance(files, dict) else files)
+                             if 'BUST2E2' in str(f)]
+    t0 = time.time(); series = []; n = 0
+    while time.time() - t0 < 200:
+        st = read(STATE)
+        cd = call('get_cdrom_state')
+        series.append(dict(t=round(time.time() - t0), state=st, track=read(0x8008A350, 4, True),
+                           cd={k: cd[k] for k in list(cd)[:12]}))
+        print(series[-1], flush=True)
+        if n % 3 == 0:
+            save(f'xa_ending_{n:02}')
+        n += 1
+        if st == 6 and n > 6:
+            break
+        time.sleep(5)
+    RESULTS['series'] = series
+    tracks = [x['track'] for x in series]
+    check('Bi-O ending: track 201 played', 201 in tracks, tracks=sorted(set(tracks)))
+    finish()
+
+
 if MODE in globals():
     globals()[MODE]()

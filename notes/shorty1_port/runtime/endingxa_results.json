@@ -1,0 +1,707 @@
+{
+ "mode": "endingxa",
+ "image": "C:\\workspace\\shorty1-port-20261109\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "Bi-O ending: track 201 played",
+   "ok": true,
+   "tracks": [
+    31,
+    41,
+    57,
+    89,
+    105,
+    121,
+    137,
+    153,
+    169,
+    185,
+    201,
+    65535
+   ]
+  }
+ ],
+ "shots": [
+  "endingxa_xa_01_select.png",
+  "endingxa_xa_ending_00.png",
+  "endingxa_xa_ending_03.png",
+  "endingxa_xa_ending_06.png",
+  "endingxa_xa_ending_09.png",
+  "endingxa_xa_ending_12.png",
+  "endingxa_xa_ending_15.png",
+  "endingxa_xa_ending_18.png",
+  "endingxa_xa_ending_21.png",
+  "endingxa_xa_ending_24.png",
+  "endingxa_xa_ending_27.png",
+  "endingxa_xa_ending_30.png",
+  "endingxa_xa_ending_33.png",
+  "endingxa_xa_ending_36.png"
+ ],
+ "disc_files": [],
+ "series": [
+  {
+   "t": 0,
+   "state": 27,
+   "track": 65535,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000058",
+    "current_lba": 180,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 5,
+   "state": 27,
+   "track": 65535,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000058",
+    "current_lba": 28119,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 10,
+   "state": 27,
+   "track": 41,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 183419,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 15,
+   "state": 27,
+   "track": 41,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 184184,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 21,
+   "state": 27,
+   "track": 41,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 184956,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 26,
+   "state": 27,
+   "track": 41,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 185721,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 31,
+   "state": 27,
+   "track": 41,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 186486,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 36,
+   "state": 27,
+   "track": 41,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 187258,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 41,
+   "state": 27,
+   "track": 41,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 188023,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 46,
+   "state": 27,
+   "track": 41,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 188788,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 51,
+   "state": 27,
+   "track": 41,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 189560,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 57,
+   "state": 27,
+   "track": 89,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 209112,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 62,
+   "state": 27,
+   "track": 89,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 209877,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 67,
+   "state": 27,
+   "track": 105,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 215516,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 72,
+   "state": 27,
+   "track": 105,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 216281,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 77,
+   "state": 27,
+   "track": 105,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000058",
+    "current_lba": 28623,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 82,
+   "state": 27,
+   "track": 121,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 221020,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 87,
+   "state": 27,
+   "track": 121,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 221785,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 93,
+   "state": 27,
+   "track": 137,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 226248,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 98,
+   "state": 27,
+   "track": 153,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 231434,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 103,
+   "state": 27,
+   "track": 153,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000058",
+    "current_lba": 28787,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 108,
+   "state": 27,
+   "track": 169,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 236552,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 113,
+   "state": 27,
+   "track": 185,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 241564,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 118,
+   "state": 27,
+   "track": 185,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 242326,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 123,
+   "state": 27,
+   "track": 201,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 246148,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 129,
+   "state": 27,
+   "track": 201,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 246872,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 134,
+   "state": 27,
+   "track": 201,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 247637,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 139,
+   "state": 27,
+   "track": 201,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 248402,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 144,
+   "state": 27,
+   "track": 57,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 196141,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 149,
+   "state": 27,
+   "track": 57,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 196906,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 154,
+   "state": 27,
+   "track": 57,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 197671,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 159,
+   "state": 27,
+   "track": 57,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x0000001B",
+    "current_lba": 198443,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 165,
+   "state": 27,
+   "track": 31,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 148095,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 170,
+   "state": 27,
+   "track": 31,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 148860,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 175,
+   "state": 27,
+   "track": 31,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 149635,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 180,
+   "state": 27,
+   "track": 31,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 150400,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 185,
+   "state": 27,
+   "track": 31,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 151165,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 190,
+   "state": 27,
+   "track": 31,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 151937,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  },
+  {
+   "t": 195,
+   "state": 27,
+   "track": 31,
+   "cd": {
+    "has_media": true,
+    "disc_region": "NTSC-U",
+    "is_ps1_disc": true,
+    "is_audio_cd": false,
+    "current_sub_image": 0,
+    "status_register": "0x00000018",
+    "current_lba": 152702,
+    "current_track": 1,
+    "track_count": 1,
+    "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue"
+   }
+  }
+ ]
+}

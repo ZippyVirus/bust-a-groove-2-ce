@@ -65,13 +65,50 @@ captured side by side.
   ce_pages.c note), candidate build, candidate cold boots. Kelly's `kelly1_studio.py` no longer compiles the row-5 C
   (superseded by the pages; its song/glyph edits are unchanged).
 - Columbo's jump-off (gated off, above); BAG1's mode/level conditions on it have no known BAG2 twin.
-- **Nobody listened**: songs, levels (237 / 255 from RMS; the JP song stays ~2.5 dB under the native median), voices,
-  Bi-O's ending (track 201) from the grown BUST2E22.
-- SOUNDTRACK in CE widescreen; card save of +0x3B bit 1 (RAM only tested).
-- Stage: hype 1/2, Fever, win/lose shots not checked on screen; no side-by-side with BAG1; texture 12 is 0x0.
+- **Nobody listened**: songs, levels (237 / 255 from RMS; the JP song stays ~2.5 dB under the native median), voices.
+- SOUNDTRACK in CE widescreen.
+- Stage: no side-by-side with BAG1 yet (s Continue here); win/lose shots not looked at separately; texture 12 is 0x0.
 - Kelly (1G) likely misses her own executable-called routine (BAG1 80031100 -> 801DB5A0) and her template-4 pose branch:
   outside this task (`template_branches` is not enabled for her).
 - Ending (credits-only for roster ids), Dance View, 2 human players, hardware.
 - Pre-existing, unrelated: `test_select_variants` fails 3 tests on main (not in the gate); `tools/font_assets/
   ending_msgothic/atlas.png` is git-ignored although `ending_subtitles.py` says it is committed (regenerated here,
   deterministic, added with `-f`).
+
+## Follow-up tests (2026-11-10, same image, port 2373; this session's emulator PID 24908)
+
+| Item | Result |
+|---|---|
+| Card save of SHORTY (1G) JP (`runtime/card.py`, `nav.py`) | PASS: SOUNDTRACK JP -> OPTIONS > MEMORY CARD > SAVE DATA > YES ("SAVE OK") -> cold boot reads g_Save+0x3B = 0x2. The save writes card offsets 0x223B / 0x233B (+0x3B of both save copies) and their checksums 0x22FF / 0x23FF, nothing else |
+| Bi-O's ending music from the grown BUST2E22 (`shorty_rt.py endingxa`) | PASS: DEBUG > ENDING VIEWER Bi-O plays the backstory themes in turn; track 201 played at 2:03..2:20 with the CD at LBA 246,148..248,402, inside BUST2E22 (LBA 245,990..269,246; its original 3,008 sectors end at 248,998), then the next theme (57) |
+| Her stage's crowd / hype and Fever (`shorty_rt.py crowd`) | PASS: hype byte 801DB8B8 0 -> 1 -> 2 at P1 scores 3,810 / 7,650 / 18,700 (forced in RAM, 8005FBE8); hype 1 flying sweets/cans, hype 2 lollipops, candies and the bouncing snowman (`shots/crowd_sheet.png`); g_FeverMode on at 0:47 in state 15, Fever solo after YOU WIN on her stage |
+
+**Pitfall found (fixed for this copy):** the DuckStation copy was cloned from another task's runtime whose
+`gamesettings/SLUS-01159.ini` points card 1 at the **persistent** `BAG2_build/memorycards/BAG2CE.mcd`, overriding
+`settings.ini`. The first save test therefore wrote SHORTY (1G) JP to the persistent card (09:48:12); it was reverted
+in game (US + SAVE DATA from the data just loaded, 09:51:25), and the diff of the revert is exactly the 4 bytes above,
+so the persistent card is back to its prior content. The copy's per-game file now names the private card. Every
+earlier run here was read-only on the card. Other tasks' runtimes (2348..2350) carry the same per-game override.
+
+## Continue here (for the next LLM)
+
+1. **BAG1 side-by-side of her stage**: not done. `runtime/bag1nav.py boot` boots `roms/Bust A Groove (USA)` on 2373;
+   then `bag1nav.py NAME key ...` taps keys and saves `shots/NAME.png` (no BAG1 RAM map: navigate by screenshots to a
+   1P/VS match as Shorty on her stage) and compare with `shots/crowd_*` / `rosterdebug_*` (hype 0/1/2, intro camera).
+   Shut the game down (`shutdown_system`) before any rebuild: a mounted image blocks mkpsxiso.
+2. **Kelly (1G) template-4 branch**: unfinished. WIP patch `notes/shorty1_port/kelly1_template_wip.patch` (applies
+   cleanly: `git apply`) from a stopped sub-task: edits `tools/kelly1_overlay.py`, `tools/test_kelly1_overlay.py`, new
+   `decomp/kelly1/overlay/kelly1_hair.c`; unreviewed, tests not run. Goal: BAG2's pose selector 8002C0EC sends id 4 to
+   8002C128, which calls her overlay at +0x3AEC (801CFFFC / 801D7650) **instead of** the generic pose; Kelly (1G)'s
+   kelly1_attack.c code sits there, so `template_branches` must not be enabled for her until +0x3AEC is a real entry.
+   BAG1's executable also calls 801DB5A0 for id 4 at 80031100 (BAG1 Kelly's overlay; OVERLAY.md's "never entered"
+   claim for 801DAAA8..801DB7F4 is wrong for it). Decompile both (BAG2 Kelly's +0x3AEC, rows 97/98; BAG1 801DB5A0),
+   re-place her effect C around +0x3AEC in `kelly1_overlay.py`, set `"template_branches": true` for Kelly (BAG1) in
+   `tools/bag1_ports.json` (CRLF, json.dumps indent=2), update tests and `notes/kelly1_port/OVERLAY.md`, rebuild the
+   test image and rerun `shorty_rt.py natives` plus Kelly's own cases (`notes/kelly1_port/runtime/kelly_rt.py`).
+3. **Columbo's jump-off** (gated, `COLUMBO_RELEASE 0`): TEMPLATE_BRANCHES.md s5.
+4. **Integration** (needs the user's go-ahead): `shorty1_studio.py --apply` under the Studio lock, restore the
+   held-back `ce_pages.c` note (`git apply notes/shorty1_port/build/ce_pages_note.patch`), `ce_c.py build` with Studio
+   open (RANDOM-slot `li` 19 -> 20), then `ce_build.py build --experiment community` (candidate), cold boots. Another
+   session's candidate change (ported-stage lamp bonus, memory note 2026-11-09) is also pending: combine them.
+5. Still open: SOUNDTRACK in CE widescreen; listening to both songs; 2 human players; hardware.
