@@ -30,6 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import frida_stage_ovl as ov
+import stage_bonus_bridge
 import frida_reloc as reloc
 from frida_extasm import ExtAssembler
 import build_frida_model as f
@@ -241,6 +242,7 @@ def build():
     report['camera_c'] = {'base': hex(c_base), 'bytes': len(ccode),
                           **{k: hex(v) for k, v in csym.items() if k.startswith(('FridaCamera', 'Bag1Stage'))}}
     prefix = bytearray(OLD-BASE)
+    update = stage_bonus_bridge.install(prefix, BASE)
     _, tl = ov.heat_chart_timeline(); prefix[:28] = tl; prefix[0x40:0x80] = cb
     a = ExtAssembler(BASE+0x100)
     a.add(f'''stub:
@@ -301,7 +303,7 @@ store:
     prefix[0x800:0x800+4*48] = record*3+struct.pack('<I', 0x80010D50)+bytes(44)
     full = prefix+body+spr+camera
     assert BASE+len(full) < 0x801F0000
-    slots = {0x80052F10: a.labels['stub'], 0x80052F44: d.labels['draw'], 0x80052F78: a.labels['stub'],
+    slots = {0x80052F10: update, 0x80052F44: d.labels['draw'], 0x80052F78: a.labels['stub'],
              0x80055F98: a.labels['init'], 0x8004F280: BASE+0x40,
              0x80052E50: BASE, 0x80052E80: BASE+4, 0x80052EB0: BASE+0xC, 0x80052EE0: BASE+0x14,
              0x8005674C: SCALE, 0x80056750: SCALE, 0x80056754: SCALE,

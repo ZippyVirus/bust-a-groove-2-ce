@@ -49,7 +49,30 @@ Tool output: 8 pages, 51 sheets, 4 model entries (361 appended; others in place)
 Not tested: the cigarette close-up, the icon appearing in play (the sheet is in VRAM at the
 expected location; pixels were not decoded), Hiro as P2, Hiro's ending (360/361), VS mode, real hardware.
 
-## Not done
+## In the candidate (2026-11-09)
 
-The tool is not wired into `ce_build.py`, and the candidate is unchanged. `build.py` must run it
-before the relink/prelink copy so `check_port_compatibility` still holds. See the thread for the decision.
+`tools/build.py` runs the restore just before the relink, so `prelink/` holds these assets and `files/` stays exactly its relink.
+Candidate BIN SHA256 `0394d9ec180542bacb69426faa2fe3aa6e2dc61ebdc6170db86361e0ef5b3b97`; port gate 385 tests OK.
+
+The gate's `test_ported_presentation` required every pixel of the row-93 sheet to equal retail USA. By the user's decision (2026-11-08), Hiro's cell
+must now equal retail JPN exactly; every other pixel is still checked against USA. Measured before the change: 516 pixels differed, all in that cell, all equal to JPN.
+
+Cold boots on the candidate, real input (`runtime/hiro_rt.py`, results and screenshots in `runtime/`): Hiro as P1 and as P2 in VS against Kitty-N, and One Player against Bi-O.
+In each: 32 of 33 JP-only mesh windows found in RAM, 0 of 34 US-only windows, the VRAM icon cell equals retail JPN, match still running at beat 90+.
+P2 slot header intact with Hiro as P1. Persistent card hash unchanged.
+
+Not tested: Debug Stage Select, Hiro's ending (360/361), his second costume on this build (earlier test disc only), a finished match,
+the icon drawn on screen during an attack, a cigarette close-up (camera never framed it in screenshots; shape reading stays **Likely**), real hardware.
+
+## Smoke and select icon (2026-11-09)
+
+Reported by the user: the model had the cigarette, but no smoke and no cigarette icon on character select.
+
+**Smoke (Confirmed).** USA kept JPN's smoke routines in all four Hiro overlays and removed only the calls to them from the end of 801CCA3C. In USA, 801CCE30 and 801CD440 (JPN 801CCA1C and 801CCFF8) have no caller.
+JPN, after that routine's existing work: `on = state == 1 && a[0] && a[1] && a[2]; if (on) Smoke_Animate(a); Smoke_SelectFrame(a, !on);`. `research/` holds the comparison scripts; the load addresses that matter are USA 801CC510 and JPN 801CC090.
+`tools/hiro_jp.py` restores those calls. The overlay has no free or dead code (801CC9E4, which looked unreferenced, is the middle of the live routine at 801CC9DC), so the new 22 words go after its bss: bss becomes explicit zeros and the header's bss size becomes 0. The overlay grows by 476 bytes and stays inside its window.
+This is a build step and not a Studio edit because Studio cannot grow a program.
+
+**Select icon (Confirmed).** The grid icon is a separate sheet from the attack icon: USA row 13 / JPN row 15 (BPE), TIM child 1, cell (44,28,44,28). CE's grid comes from a redrawn atlas in the row-40 package, 1 pixel left of the retail cell, so only the pixels that differ between the regions are painted, at the measured offset.
+
+Tested on `BAG2_build/tests/port-fixes-20261109` (cold boots, real input, `notes/stage_bonus_bridge_20261109/runtime/`): Hiro as P1 on eight stages, as P2 on Comet, and One Player. His second costume was not reached (see the handoff); the smoke state runs and the smoke is visible in `shots/comet_smoke_state_1.png`; the select atlas in VRAM equals the built one, and the tile shows the cigarette.

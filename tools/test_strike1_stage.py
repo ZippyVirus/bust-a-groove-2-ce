@@ -13,6 +13,7 @@ handlers (executed on the retail exe), the two camera ABIs (28 paths, native res
 Hamm's 14 host-table slots and Gas-O's values except the per-frame call, the stage window limit, VRAM
 placement, the JP chart and the song duration.
 """
+import stage_bonus_bridge
 import importlib.util
 import math
 import re
@@ -476,8 +477,9 @@ class Strike1StageTests(unittest.TestCase):
         self.assertEqual(s[0x8004F280], S.BASE+0x40)
         self.assertEqual([s[k] for k in (0x80052E50, 0x80052E80, 0x80052EB0, 0x80052EE0)],
                          [S.BASE, S.BASE+4, S.BASE+0xC, S.BASE+0x14])
-        self.assertEqual(s[0x80052F10], s[0x80052F78])
-        self.assertEqual(self.at(s[0x80052F10], 8), struct.pack('<II', 0x03E00008, 0))
+        self.assertEqual(s[0x80052F10], stage_bonus_bridge.ADDRESS)     # lamp bonus request, as native stages
+        self.assertEqual(self.at(s[0x80052F10], len(stage_bonus_bridge.CODE)), stage_bonus_bridge.CODE)
+        self.assertEqual(self.at(s[0x80052F78], 8), struct.pack('<II', 0x03E00008, 0))
         self.assertEqual(len(s), 14)
 
     def test_host_values_equal_gasos_except_the_call(self):

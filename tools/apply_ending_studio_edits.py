@@ -115,8 +115,7 @@ async def main():
                     print(await call('patch_program_bytes', project=PROJECT, path=path, changes=changes[i:i + 200]))
                 for attempt in range(40):         # code edits re-disassemble: saving can be PROGRAM_BUSY for a while
                     result = await session.call_tool('save_project_program', dict(project=PROJECT, path=path))
-                    text = '
-'.join(i.text for i in result.content if i.type == 'text')
+                    text = '\n'.join(i.text for i in result.content if i.type == 'text')
                     if not result.isError:
                         print(text)
                         break

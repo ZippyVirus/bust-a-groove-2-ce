@@ -250,6 +250,13 @@ def main():
         with open(copies['BUST2.BIN'], 'wb') as stream:
             stream.write(paren_archive)
         print('  added Options-font parentheses in blank resident font texels')
+        # Before the relink, so prelink/ holds these assets and files/ stays exactly its relink.
+        from hiro_jp import install as restore_hiro_jp
+        with open(copies['BUST2.BIN'], 'rb') as stream:
+            hiro_archive = restore_hiro_jp(stream.read())
+        with open(copies['BUST2.BIN'], 'wb') as stream:
+            stream.write(hiro_archive)
+        print('  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke')
     relinked = False
     if region == 'USA' and not a.no_patches and {'SLUS_011.59', 'BUST2.BIN'} <= set(copies):
         # Final link step: move the executable's globals to make room for larger tables
@@ -279,6 +286,7 @@ def main():
         m.write("patches applied:\n")
         if ghidra_digest:
             m.write(f'  - Ghidra workspace edits [patches/ghidra/edits.json] sha256 {ghidra_digest}\n')
+            m.write('  - Hiro JPN model, textures, attack and select icons, cigarette smoke [tools/hiro_jp.py]\n')
         if region == 'USA' and not a.no_patches:
             m.write('  - Community Edition title artwork [tools/build_title_logo.py]\n')
         if relinked:

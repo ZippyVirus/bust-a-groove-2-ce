@@ -12,6 +12,7 @@ attack camera (executed on the retail exe), the two camera ABIs (28 paths, nativ
 22..27), Hamm's 14 host-table slots, the stage window limit, VRAM placement and nop delay slots after
 the director's exits.
 """
+import stage_bonus_bridge
 import importlib.util
 import math
 import re
@@ -443,8 +444,9 @@ class Heat1StageTests(unittest.TestCase):
         self.assertEqual(s[0x8004F280], H.BASE+0x40)
         self.assertEqual([s[k] for k in (0x80052E50, 0x80052E80, 0x80052EB0, 0x80052EE0)],
                          [H.BASE, H.BASE+4, H.BASE+0xC, H.BASE+0x14])
-        self.assertEqual(s[0x80052F10], s[0x80052F78])
-        self.assertEqual(self.at(s[0x80052F10], 8), struct.pack('<II', 0x03E00008, 0))
+        self.assertEqual(s[0x80052F10], stage_bonus_bridge.ADDRESS)     # lamp bonus request, as native stages
+        self.assertEqual(self.at(s[0x80052F10], len(stage_bonus_bridge.CODE)), stage_bonus_bridge.CODE)
+        self.assertEqual(self.at(s[0x80052F78], 8), struct.pack('<II', 0x03E00008, 0))
         self.assertEqual(len(s), 14)
 
     def test_package_fits_the_stage_window(self):

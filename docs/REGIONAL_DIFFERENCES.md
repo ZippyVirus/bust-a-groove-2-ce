@@ -46,4 +46,4 @@ Entry number mapping (from content hashes): USA 15-32 = JPN +2; USA 123-230 ≈ 
 - What do the 429 "other" blocks and 190 SEDT blocks hold?
 
 ## Hiro (cigarette)
-JPN Hiro has a cigarette; USA removed it from both meshes and texture pages and replaced the attack icon with "I ♥ ME". **Confirmed** (bytes; icon seen). Details and restore tool: notes/hiro_jp_restore/FINDINGS.md.
+JPN Hiro has a cigarette; USA removed it from both meshes and texture pages, replaced the attack icon and the character-select icon with "I ♥ ME", and removed the calls to the smoke routines (the routines remain in the USA overlays). **Confirmed** (bytes; icons seen). Details and restore tool: notes/hiro_jp_restore/FINDINGS.md.

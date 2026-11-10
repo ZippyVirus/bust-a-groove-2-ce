@@ -122,13 +122,18 @@ class PortedPresentation(unittest.TestCase):
                 start=128+(21+palette_row)*128
                 self.assertEqual(tim[start:start+32],tim[20+palette_row*32:52+palette_row*32])
         native=children(self.retail[93])[0]
+        # Hiro's cell holds the retail JPN icon instead (tools/hiro_jp.py, user decision 2026-11-08).
+        import hiro_jp
+        japanese=children(children((Path(hiro_jp.ROOT)/'extracted/JPN/BUST2.BIN').read_bytes())[hiro_jp.ATTACK_SHEET[1]])[hiro_jp.ATTACK_SHEET[2]]
+        hiro_x=range(hiro_jp.CELL_COLS[0]*2,hiro_jp.CELL_COLS[1]*2);hiro_y=range(*hiro_jp.CELL_ROWS)
         actual=children(self.game[93])[0][128+3072:]
         # Every old atlas pixel outside the pre-existing Frida cell is preserved.
         for y in range(56):
             for x in range(256):
                 if 216<=x<251 and 21<=y<42:continue
                 o=y*128+x//2;shift=(x&1)*4
-                self.assertEqual((actual[o]>>shift)&15,(native[128+o]>>shift)&15)
+                expected=japanese if x in hiro_x and y in hiro_y else native
+                self.assertEqual((actual[o]>>shift)&15,(expected[128+o]>>shift)&15)
 
     def test_added_map_icons_have_no_outer_shadow_and_keep_glyph_interiors(self):
         import campaign_icons as C

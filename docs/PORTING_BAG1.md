@@ -488,6 +488,11 @@ check every row of the template package (Kelly's Fever row has four routines, He
   function start as an entry and diff (`notes/hamm_port/stage_hype_reloc_fix.py`).
   Test every hype level: force a score in RAM if the input harness cannot
   reach it, and say so in the evidence.
+- **Lamp bonus on every added stage (2026-11-09):** a stage's update callback (slot 80052F10) must
+  turn `g_HypeVoiceTick` into `g_BonusStageRequest`, as native stages do. BAG1 has no such callback,
+  and an empty one shows the lamp match but pays nothing and never sets the campaign route override.
+  New stages: `stage_bonus_bridge.install(prefix, BASE)` and use its address as the slot value
+  (`tools/test_stage_bonus_bridge.py` checks it; add the stage there). Stage transformations (FC93) stay out.
 - **Added-stage loader (2026-10-28, C):** `decomp/pinky/stage/added_stages.c` /
   `tools/added_stages.py` replaced Hamm_Stage_Load with one data-driven loader for every
   stage on host stage 0 (list entries: Debug marker, CPU identity, archive row, XA track,

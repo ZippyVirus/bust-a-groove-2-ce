@@ -1,0 +1,29 @@
+===  hiro_c2
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 2 
+PASS dance section reached 
+FAIL second costume stayed packed {'packed': '0807'}
+PASS second-costume overlay in RAM has the smoke call 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 37}
+PASS bonus latched {'beat': 37}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'0': 327, '1': 119}, 'changes': 12}
+PASS match running, or its song finished {'beats': [241, 253], 'total': 320}
+===  hiro_c2_p2
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 2 
+PASS dance section reached 
+FAIL second costume stayed packed {'packed': '0708'}
+PASS second-costume overlay in RAM has the smoke call 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 37}
+PASS bonus latched {'beat': 37}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'1': 137, '0': 309}, 'changes': 13}
+PASS match running, or its song finished {'beats': [241, 253], 'total': 320}
+FAILED {'hiro_c2': ['second costume stayed packed'], 'hiro_c2_p2': ['second costume stayed packed']}

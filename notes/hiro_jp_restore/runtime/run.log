@@ -1,0 +1,28 @@
+===  vs_p1
+PASS gameplay reached beat 20 
+PASS Hiro packed on side 1 {'packed': '0807'}
+PASS P1 Hiro: JPN mesh data in RAM {'jp_only_found': 32, 'jp_only_windows': 33}
+PASS P1 Hiro: no USA-only mesh data in RAM {'us_only_found': 0, 'us_only_windows': 34}
+PASS P1 Hiro: VRAM icon cell equals retail JPN 
+PASS P1 Hiro: VRAM icon cell differs from retail USA 
+PASS P2 slot header intact 
+PASS match still running {'beats': [114, 133]}
+===  vs_p2
+PASS gameplay reached beat 20 
+PASS Hiro packed on side 2 {'packed': '0708'}
+PASS P2 Hiro: JPN mesh data in RAM {'jp_only_found': 32, 'jp_only_windows': 33}
+PASS P2 Hiro: no USA-only mesh data in RAM {'us_only_found': 0, 'us_only_windows': 34}
+PASS P2 Hiro: VRAM icon cell equals retail JPN 
+PASS P2 Hiro: VRAM icon cell differs from retail USA 
+PASS match still running {'beats': [114, 133]}
+===  one_player
+PASS left character select {'state': 15}
+PASS Hiro committed {'player': 8}
+FAIL campaign gameplay reached beat 20 
+FAIL 1P Hiro: JPN mesh data in RAM {'jp_only_found': 0, 'jp_only_windows': 33}
+PASS 1P Hiro: no USA-only mesh data in RAM {'us_only_found': 0, 'us_only_windows': 34}
+PASS 1P Hiro: VRAM icon cell equals retail JPN 
+PASS 1P Hiro: VRAM icon cell differs from retail USA 
+PASS P2 slot header intact 
+PASS match still running {'beats': [101, 123]}
+FAILED {'vs_p1': [], 'vs_p2': [], 'one_player': ['campaign gameplay reached beat 20', '1P Hiro: JPN mesh data in RAM']}
