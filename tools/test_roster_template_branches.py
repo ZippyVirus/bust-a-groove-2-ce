@@ -128,7 +128,14 @@ class TemplateBranches(unittest.TestCase):
         self.assertIn('TB.install(exe)', src)
         import port_registry
         kelly = next(p for p in port_registry.ROSTER if p['name'] == 'Kelly (BAG1)')
-        self.assertFalse(kelly.get('template_branches'), 'BAG2 Kelly\'s id-4 branch calls into kelly1_attack.c code')
+        # Kelly (1G) takes template 4's pose branch since 2026-11-10: BAG2 Kelly's id-4 entry (+0x3AEC) holds her own
+        # pose with the hair spring (kelly1_pose). Until then that offset was inside kelly1_attack.c's code.
+        import kelly1_overlay
+        self.assertTrue(kelly.get('template_branches'))
+        self.assertEqual(T.branch_value(kelly, 25), 4)
+        self.assertEqual(kelly1_overlay.ROUTINES['kelly1_pose'][0], kelly1_overlay.POSE_ENTRY)
+        for site, base in ((0x8002C164, kelly1_overlay.P1), (0x8002C19C, kelly1_overlay.P2)):
+            self.assertEqual((0x80000000 | (word(self.base, site) & 0x3FFFFFF) << 2) - base, kelly1_overlay.POSE_ENTRY)
 
     # ---- S1 pose selector ---------------------------------------------------------------------------------
     POSE = {0x8002C1AC: 'id5', 0x8002C128: 'id4', 0x8002C20C: 'id7', 0x8002C2C4: 'generic'}

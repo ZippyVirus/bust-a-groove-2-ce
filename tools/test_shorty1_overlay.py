@@ -35,7 +35,7 @@ ALLOWLIST = {
     'g_frame_step': (0x8006EE8C, 4), 'g_paused': (0x8005E7C4, 1), 'g_actor': (0x80060E30, 16),
     'g_screen_mat': (0x8005E4D0, 0x20), 'g_ot': (0x8006EE88, 4), 'g_prim_next': (0x80052E10, 4),
     'g_voices': (0x8006EEE8, 14 * 8), 'g_sin': (0x8004F800, 0x2800), 'g_sfx_pan': (0x80080676, 2),
-    'g_tex_slots': (0x800548CC, 0x100),
+    'g_tex_slots': (0x800548CC, 0x100), 'g_game_type': (0x8005E6A4, 2),
 }
 
 
@@ -339,6 +339,39 @@ class Shorty1OverlayTests(unittest.TestCase):
             self.assertEqual(word(self.bag1, site), j(target, 3), f'{site:08X}')
         self.assertEqual(word(self.bag1, 0x800310B4), 0x24020005)          # li v0, 5 before the id-5 branch
         self.assertEqual(word(self.bag1, 0x800392A4), 0x2402000C)          # li v0, 12
+
+    def test_columbo_jump_moves_his_pose_frame(self):
+        """Columbo's jump writes the translation of the frame the pose branch passes to the pose: BAG1 +0x4388
+        (+0x439C..), BAG2 +0x14A4 (+0x14B8..), which is also what BAG2 Shorty's own Columbo jump writes. The C is
+        released (COLUMBO_RELEASE 1) and keeps both games' game-type test."""
+        self.assertEqual(word(self.bag1, 0x800310E8), 0x26654388)        # addiu a1, s3, 0x4388 (Kelly's branch)
+        self.assertEqual(word(self.bag1, 0x80031164), 0x26654388)        # the same frame on Shorty's branch
+        self.assertEqual(word(self.exe, 0x8002C1AC), 0x264214A4)         # addiu v0, s2, 0x14a4 (id-5 pose branch)
+        self.assertEqual(word(self.exe, 0x8002C1B0), 0x00402821)         # move a1, v0
+        body = self.body(so.P1)
+        at = lambda a: struct.unpack_from('<I', body, a - so.P1)[0]
+        self.assertEqual(at(0x801CE950), 0xAC8214B8)                     # BAG2 Shorty's release: his +0x14B8/BC/C0
+        self.assertEqual(at(0x801CE964), 0xAC8214BC)
+        self.assertEqual(at(0x801CE978), 0xAC8214C0)
+        self.assertEqual(at(0x801CE8E4) & 0xFFFF, 0xE6A4)                # lh a0, -0x195c(v0): game type 8005E6A4
+        self.assertEqual(at(0x801CE8E8), 0x24030004)                     # == 4 -> return
+        self.assertEqual(struct.unpack_from('<I', self.body1, 0x801DAEE0 - BAG1_BASE)[0] & 0xFFFF, 0x1560)
+        self.assertEqual(struct.unpack_from('<I', self.body1, 0x801DAF80 - BAG1_BASE)[0], 0xAC62439C)
+        src = (so.SOURCE_DIR / 'shorty1_attack.c').read_text(encoding='utf-8')
+        self.assertIn('#define COLUMBO_RELEASE 1', src)
+        self.assertIn('#define CHAR_POSE_X      0x14B8', src)
+        self.assertFalse('CHAR_FRAME_Y' in src, 'no code on the old frame translation +0x14D8..')
+        self.assertEqual(so.GLOBALS['g_game_type'][::2], (0x8005E6A4, 0x80061560))
+
+    def test_normalize_uses_unshifted_gte_commands(self):
+        """BAG1 801DC408 squares with SQR(0) and scales with GPF0 (sf = 0): no >> 12 on either product. The first C
+        shifted both, which made every pigtail axis 64 times too short (found at runtime on Kelly (1G), 2026-11-10)."""
+        at = lambda a: struct.unpack_from('<I', self.body1, a - BAG1_BASE)[0]
+        self.assertEqual(at(0x801DC414), 0x4AA00428)
+        self.assertEqual(at(0x801DC49C), 0x4B90003D)
+        src = (so.SOURCE_DIR / 'shorty1_hair.c').read_text(encoding='utf-8')
+        self.assertIn('sum = x * x + y * y + z * z;', src)
+        self.assertIn('v[0] = (x * f) >> shift;', src)
 
     def test_rsqrt_table_is_the_overlays(self):
         src = (so.SOURCE_DIR / 'shorty1_hair.c').read_text()

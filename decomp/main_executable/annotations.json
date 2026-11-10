@@ -1226,6 +1226,27 @@
    "confidence": "Confirmed",
    "label_only": true,
    "evidence": "NEW CE 2026-11-09: 32-byte id -> branch-id table written at link time into the freed id-5 copy of the companion clip request (800289FC..80028A84); identity except the roster slots 25/26, which each roster record writes (template when template_branches, else the slot). decomp/main_executable/readable/template_branches.c, tools/roster_template_branches.py (2026-11-09)"
+  },
+  {
+   "address": "80012AE0",
+   "component": "Main Executable",
+   "name": "Pose_RootTree",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-10 bytes read against the C of decomp/kelly1/overlay/kelly1_hair.c (kelly1_pose has this shape): (root node, frame MATRIX, scale VECTOR, world MATRIX, blend, root position). Clears the node counter 8005E330, scales the root's local translation by scale >> 7, root position = frame.t + local.t (LoadAverage12 with the previous one while blend < 0x1000), world = frame x local (Pose_BlendMatrix + LoadAverage12 with last frame's world while blend < 0x1000), copies it into the root (+0x2C), then Pose_NodeTree for the root's sibling (frame, scale) and child (world, scale x node scale). Callers: Actor_PoseSelect id-5 branch 8002C1D4 and the generic blended branch 8002C320. BAG1 twin 8001602C. BAG2 Kelly's overlay +0x3AEC and BAG1 Kelly's 801DB5A0 are copies with their own counter and recursion (hair spring)."
+  },
+  {
+   "address": "80012D34",
+   "component": "Main Executable",
+   "name": "Pose_NodeTree",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-10 bytes (kelly1_pose_node has this shape): (node, parent MATRIX, parent scale VECTOR), null node returns. Counts the node in 8005E330, child scale = parent scale x node scale (+0x08) >> 12, local translation (+0x28 -> t) = node offset (+0x18) x parent scale >> 12, world (+0x2C) = parent x local (CompMatrix 8004572C, Copy32Bytes), then itself for the sibling (+0x94: same parent and scale) and the child (+0x98: this world, child scale). BAG1 twin 80016284. docs/MODEL_FORMAT.md."
+  },
+  {
+   "address": "80012140",
+   "component": "Main Executable",
+   "name": "Pose_BlendMatrix",
+   "confidence": "Likely",
+   "evidence": "2026-11-10 call sites only (not read in full): Pose_RootTree 80012CA8 calls it as (new MATRIX, last frame's world, out = world, blend, 1) while blend < 0x1000, before averaging the translations with LoadAverage12; BAG1 8001602C calls its twin 80015718 at the same place with the same arguments. docs/MODEL_FORMAT.md: blend between clips."
   }
  ],
  "globals": [
@@ -1667,6 +1688,14 @@
    "type": "Actor *[2][2]",
    "confidence": "Confirmed",
    "evidence": "2026-11-09: {P1, P1 companion, P2, P2 companion}; companions created by Actor_LoadCompanion (ids 5/6/10/14), cleared at 800330B4 for a missing side; read by Actor_RequestClip, Fever_LoadStep, Match_ReplayReset, Actor_GetWorldCenter (kitty_claw.c uses the same name).",
+   "comment": "Relinked by the global-data relink like other BSS."
+  },
+  {
+   "address": "80060E1C",
+   "name": "g_PoseActor_Kelly",
+   "type": "Actor *",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-10 bytes: Actor_PoseSelect's id-4 branch 8002C128 stores the dancer here before calling BAG2 Kelly's overlay pose +0x3AEC (801CFFFC / 801D7650), whose node recursion reads it for the hair spring. BAG1 twin 8006937C (80031040 id-4 branch). Kelly (1G)'s kelly1_pose reads it as g_pose_actor (tools/kelly1_overlay.py GLOBALS). The id-7 branch 8002C20C stores its dancer in 80060E24.",
    "comment": "Relinked by the global-data relink like other BSS."
   }
  ]

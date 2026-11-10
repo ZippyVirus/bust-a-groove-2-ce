@@ -39,11 +39,10 @@ carry the same events in both regions, and the SFX/name banks have the same ids.
 | 801DCEC8 | init: node copies 20->24, 23->25, 20->26, 23->27; hand 0; blink reset; 801DD1F7 = 1 | `kelly1_init` + `kelly1_effect_reset` |
 | exe 80035A30 | billboard (no BAG2 twin; `notes/bdog_port/bag1_billboard.c`) | `star_draw` |
 
-**801DAAA8..801DB7F4 (six routines, 801DAAA8, 801DABB8, 801DAC8C, 801DAD8C, 801DB3BC, 801DB5A0) is never
-entered**: no exe table row of id 4, no pointer word and no jal outside the range reaches it (the exe words that
-point into that window are other characters' rows, whose overlays load at the same address). It calls stage/light
-routines (80015718, 80019AC0, 80019D0C) and looks like leftover code; not ported
-(`test_unreached_bag1_routines`).
+**801DAAA8..801DB7F4 (six routines: 801DAAA8, 801DABB8, 801DAC8C, 801DAD8C, 801DB3BC, 801DB5A0) is her pose with
+the hair spring** (corrected 2026-11-10, s9): no table row and no jal inside the overlay reaches it, but BAG1's
+executable calls 801DB5A0 directly for id 4 (80031100, P2 copy 801DEDBC at 80031128). The 2026-11-07 reading looked
+for table rows and overlay calls only and judged the window unreached.
 
 Her overlay plays no sound: there is no call to Sfx_Play 800350E4 / 80034F40. Her sounds come from clip events.
 
@@ -118,10 +117,53 @@ sparkles were alive, as in BAG1).
 | kelly1_frame | +0x4D24 | 8 / 244 |
 | kelly1_init | +0x4E1C | 154 / 240 |
 | kelly1_attack | +0x4A70 | 8 / 8 |
-| effect (kelly1_attack.c + state 0x158) | +0x1E4 | 4608 / 15320 |
+| kelly1_pose (exe 8002C128, id-4 pose branch) | +0x3AEC | 492 / 720 |
+| effect (kelly1_attack.c + kelly1_hair.c + state) | +0x1E4 | 7960 / 14600 (ends at the pose entry) |
 
 ## 8. Not verified
 
 Nothing here has run. Open: the look against a BAG1 run (sparkle size, the x4 spawn swoop, the arrival), whether
 `g_common_sprites` record 0/3 hold the kyotu00 page and kyotu12 CLUT during a match on every stage (Gas-O's stage
 uses them; a native stage was not checked), the feet pair 8/6, and the face places on her converted TIMs.
+
+## 9. Her pose and hair spring (2026-11-10; C `kelly1_hair.c`, NEW CE code)
+
+**Who calls it (Confirmed: bytes).** BAG1's per-dancer pose 80031040 sends id 4 to 800310D0: it stores the dancer in
+8006937C and calls 801DB5A0 (P2 801DEDBC) with the generic pose's arguments (root node +0x14, frame +0x4388, scale
++0x43A8, world +0x3694, blend [+0x43EA], root position +0x36F4) **instead of** the generic pose 8001602C. BAG2's pose
+selector 8002C0EC does the same for id 4 at 8002C128: dancer into 80060E1C, then BAG2 Kelly's overlay +0x3AEC
+(801CFFFC / 801D7650) with the arguments of 80012AE0 (root [+0x28], frame +0x14A4, scale, world +0x7AC, blend
+[+0x1546], root position +0x810). The composite 80012E7C follows on every path.
+
+**What the routines are (Confirmed: listings read against the C).**
+
+| BAG1 | what | C |
+|---|---|---|
+| 801DB5A0 | = generic pose 8001602C with her own node counter 801DD0A5 and recursion | `kelly1_pose` (BAG2 80012AE0's shape) |
+| 801DB3BC | = 80016284: scale, offset, compose into the node; after the 14th..17th node visited calls 801DAD8C(dancer, 0..3) | `kelly1_pose_node` (BAG2 80012D34's shape) |
+| 801DAD8C | one hair segment (below) | `hair_segment` |
+| 801DAC8C | segment tip: translation + 4 * ((-6281 * y axis) >> 19), rounding towards zero (about 196 down the y axis) | `tip` |
+| 801DAAA8 / 801DABB8 | orthonormalize keeping y / normalize with the overlay's 1/sqrt table (the same code as Shorty's 801DC2F8 / 801DC408) | `ortho_y` / `normalize` |
+| exe 80019AC0 | where the line p0 -> p1 crosses the plane through q0, q1, q2 (1 = none) | `line_plane` |
+| exe 80019E2C | both terms of the ratio shifted right by (17 - fewer leading sign bits) & 31 | `ratio_scale` |
+
+`hair_segment(k)`: segment k is node 14 + k under node 13 + k (her hair chain 12 -> 13 -> .. -> 17; the test checks both
+converted costumes and that visit n is node n). On her first posed frame the lagging tip (801DD060 + 16k) is just put
+at the segment's tip. Otherwise: kept at or above the floor; held outside her body by a plane through a point 1/48
+(segments 0, 1) or 1/32 (2, 3) of the anchor's z axis behind the anchor node (node 9, 1, 0, 0), spanned by the anchor's
+x and y axes (when the tip is behind it, it moves to where the line along the anchor's z axis crosses the plane); the
+segment's y axis is aimed from the tip to the node (+32 in y) plus the parent's y axis / (4k + 4), x and z are the
+parent's, the matrix is made orthonormal around y, and the tip is taken again. While her depth scale is below its
+base (flattened by an attack: BAG1 +0x43B0 < +0x43C0, BAG2 +0x14EC < +0x151C) the segment is pushed back by the
+head node's z axis / 64.
+
+**BAG2 side.** `kelly1_pose` stands at +0x3AEC (room 0x2D0 up to the node map), so the effect room now ends there
+(both stay inside Pinky's audited dead range). Her registry record has `"template_branches": true`
+(`tools/roster_template_branches.py`: BRANCH[slot] = 4), which sends her roster slot to 8002C128; template 4 has no
+other id-specific executable branch (companions and the clip-request mirror are ids 5/6/10/14). New twins:
+OuterProduct0 8004B408 = 80047B4C (byte-identical, 22 words); Pose_BlendMatrix 80015718 = 80012140 and LoadAverage12
+8004A7CC = 800479DC (the same calls at the same places of 8001602C / 80012AE0).
+
+Deviations: floor = her spawn height +0x1528 (BAG1 literal 0); no wind (BAG1 stage 2 only, as Shorty (1G)); lengths
+stay BAG1's (her BAG1 actor scale 131 is within 3% of BAG2's size).
+

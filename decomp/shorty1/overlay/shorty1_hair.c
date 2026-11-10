@@ -155,7 +155,9 @@ NOINLINE static void normalize(s32 *v)
     s32 x = (s16)v[0], y = (s16)v[1], z = (s16)v[2], sum, lz, shift, f;
     u32 t;
 
-    sum = ((x * x) >> 12) + ((y * y) >> 12) + ((z * z) >> 12);
+    /* BAG1's commands are SQR(0) (0x4AA00428) and GPF0 (0x4B90003D), sf = 0: neither product is shifted by 12.
+     * (Corrected 2026-11-10: the first version shifted both and returned vectors 64 times too short.) */
+    sum = x * x + y * y + z * z;
     if (sum <= 0) {
         v[0] = v[1] = v[2] = 0;
         return;
@@ -164,9 +166,9 @@ NOINLINE static void normalize(s32 *v)
     shift = (31 - lz) >> 1;
     t = lz >= 24 ? (u32)sum << (lz - 24) : (u32)sum >> (24 - lz);
     f = rsqrt_table[(t - 64) & 0xFF];
-    v[0] = ((x * f) >> 12) >> shift;
-    v[1] = ((y * f) >> 12) >> shift;
-    v[2] = ((z * f) >> 12) >> shift;
+    v[0] = (x * f) >> shift;
+    v[1] = (y * f) >> shift;
+    v[2] = (z * f) >> shift;
 }
 
 /* GTE OP (sf = 1): a x b >> 12, a with 16-bit components. */

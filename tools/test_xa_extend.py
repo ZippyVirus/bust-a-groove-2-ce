@@ -44,7 +44,8 @@ class Extend(unittest.TestCase):
         ext = X.extend(data, {0: tune, 3: tune[:6]})
         X.check_extended(data, ext, {0: tune, 3: tune[:6]})
         new = X.sectors_of(ext)
-        self.assertEqual(len(new), 80)
+        rows = X.rows_for(10)                    # duration entry 1 s = 19 rows, + the 57 guard rows
+        self.assertEqual((rows, len(new)), (76, 76 * 8))
         self.assertEqual(new[-1], X.sectors_of(data)[-1])
         for i, s in enumerate(X.sectors_of(data)[:-1]):
             if i % 8 not in (0, 3):
@@ -57,20 +58,31 @@ class Extend(unittest.TestCase):
         self.assertEqual(got[-1][2], 0xE4, "the song's own EOF flag is kept")
         # every slot that is neither original nor song is the file's silent filler
         filler = X.filler_of(X.sectors_of(data))
-        for i in range(len(X.sectors_of(data)) - 1, 79):
+        for i in range(len(X.sectors_of(data)) - 1, len(new) - 1):
             if not (i % 8 == 0 and i // 8 < 10) and not (i % 8 == 3 and i // 8 < 6):
                 self.assertEqual(new[i], filler)
 
     def test_channel_7_song_keeps_the_last_slot_free(self):
         data = synthetic()
         ext = X.extend(data, {7: song(10)})
-        self.assertEqual(len(ext) // S, 88)
+        self.assertEqual(len(ext) // S, 76 * 8)           # the guard rows already keep the last slot free
         self.assertFalse(X.is_audio(X.sectors_of(ext)[-1]))
         X.check_extended(data, ext, {7: song(10)})
 
     def test_short_song_does_not_grow_the_file(self):
-        data = synthetic(rows=6)
+        data = synthetic(rows=80)                # longer than the song's cutoff + guard (76 rows)
         self.assertEqual(len(X.extend(data, {2: song(4)})), len(data))
+
+    def test_file_never_ends_at_the_song(self):
+        """A song that would fill the file to its last row gets silent rows up to its cutoff and the guard."""
+        data = synthetic()
+        tune = song(300)                         # 16 s exactly: duration entry 16, cutoff row 300
+        new = X.sectors_of(X.extend(data, {0: tune}))
+        self.assertEqual(len(new) // 8, 300 + X.GUARD_ROWS)
+        self.assertFalse(any(X.is_audio(new[row * 8]) for row in range(300, len(new) // 8)))
+        with self.assertRaises(ValueError):      # the old layout (file ends with the song) is refused
+            short = b''.join(new[:300 * 8 - 1]) + X.sectors_of(data)[-1]
+            X.check_extended(data, short, {0: tune})
 
     def test_refusals(self):
         data = synthetic()
@@ -151,7 +163,30 @@ class ShortySongs(unittest.TestCase):
         ext = path.read_bytes()
         base = X.base_path('BUST2E22.XA').read_bytes()
         X.check_extended(base, ext, {p['channel']: p['sectors'] for p in self.placements})
-        self.assertEqual(len(ext) // S, 23256)
+        self.assertEqual(len(ext) // S, 23856)
+
+    def test_songs_are_cut_off_inside_the_file(self):
+        """The track is stopped when its clock reaches the duration entry, up to a second after the song's last
+        sector; the drive reads on until then and the XA filter would pass the next file's same channel (BUST2E23
+        channel 0, Heat's ending clip, follows BUST2E22 on the disc). So the file keeps silent rows past the cutoff."""
+        import shorty1_studio as St
+        durations = {t: v[3] for t, v in St.SONG_TRACKS.items()}
+        for p in self.placements:
+            n = len(p['sectors'])
+            track = X.track_of(p['file'], p['channel'])
+            self.assertEqual(X.duration_entry(n), durations[track])
+            self.assertGreaterEqual(X.rows_for(n), durations[track] * 18.75 + 3 * 18.75)
+        self.assertEqual(max(X.rows_for(len(p['sectors'])) for p in self.placements), 2982)
+        path = X.OUT / 'BUST2E22.XA'
+        if not path.exists():
+            self.skipTest('port songs not generated (python tools/xa_extend.py)')
+        sectors = X.sectors_of(path.read_bytes())
+        rows = len(sectors) // 8
+        for p in self.placements:
+            n, ch = len(p['sectors']), p['channel']
+            self.assertGreaterEqual(rows, X.rows_for(n))
+            tail = [sectors[row * 8 + ch] for row in range(n, rows)]
+            self.assertTrue(tail and not any(X.is_audio(t) for t in tail), ch)
 
 
 if __name__ == '__main__':

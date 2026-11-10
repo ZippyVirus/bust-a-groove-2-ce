@@ -59,9 +59,16 @@
  *   nodes               inline +0x14, stride 0x100 -> *(+0x28), stride 0xB0; world translation +0x40
  *   opponent head node  +0x36F2 -> +0x80A (Confirmed: the node maps of both games write it)
  *   position x / z      +0x36F4 / +0x36FC -> +0x810 / +0x818 (Confirmed)
- *   second object       80069390[side] +4 -> g_actor[side][1]; BAG1 +0x4388 actor frame (its translation
- *                       +0x439C/A0/A4) -> +0x14C4 (+0x14D8/DC/E0) (Likely: BAG1 copies +0x4388..+0x43B4 and
- *                       +0x43A8 is the scale, BAG2 +0x14E4 = +0x14C4 + 0x20); spawn y +0x43CC -> +0x1528
+ *   second object       80069390[side] +4 -> g_actor[side][1]; spawn y +0x43CC -> +0x1528
+ *   actor pose frame    BAG1 +0x4388 (translation +0x439C/A0/A4) -> BAG2 +0x14A4 (translation +0x14B8/BC/C0)
+ *                       (Confirmed 2026-11-10: it is the frame each game's pose branch passes to the pose, BAG1
+ *                       80031040 `addiu a1, s3, 0x4388`, BAG2 8002BEB4 `addiu a1, s2, 0x14a4`, and BAG2 Shorty's own
+ *                       Columbo jump 801CE6D0 / 801CE8D4 writes his +0x14B8/BC/C0). The earlier reading, +0x14C4
+ *                       (+0x14D8..), is a different matrix: a jump written there left him hanging (runtime
+ *                       2026-11-09, notes/shorty1_port/TEMPLATE_BRANCHES.md s5). +0x14C4 stays her drawing frame
+ *                       for the candies (CHAR_FRAME below, runtime-checked).
+ *   game type           80061560 -> 8005E6A4 (Confirmed: BAG2 Shorty's own release 801CE8D4 opens with the same
+ *                       `== 4 -> return` test BAG1 801DAED0 has)
  *   sounds              0x1504 Columbo jumps, 0x1507 candy lands -> 0x2904 / 0x2907 (bank 0x15xx -> 0x29xx)
  *   Sfx_Play            800350E4 -> 8002D230 (Confirmed, Frida/Hamm); Sfx_PlayOnVoice 80034F40 -> 8002D050
  *                       (Likely, Pinky's mapping)
@@ -75,8 +82,9 @@
  * Deviations from BAG1, all forced by BAG2 or defensive (OVERLAY.md s5):
  *   - Columbo (BAG1 id 12) is a second actor the executable creates for Shorty (BAG1 80030504.., BAG2
  *     likewise only for id 5); a roster character gets none, so g_actor[side][1] is checked (and must be an
- *     id-12 actor) before his jump runs. BAG1's two other conditions, game mode 80061560 != 4 and the side
- *     record 80068758[side] +4 >= 7, have no known BAG2 twin and are not checked;
+ *     id-12 actor) before his jump runs. BAG1's game type condition (80061560 != 4) is kept (8005E6A4); its
+ *     other one, the side record 80068758[side] +4 >= 7, has no known BAG2 twin and BAG2 Shorty's own release
+ *     (801CE8D4) has no such test: not checked;
  *   - BAG1 divides Columbo's fall by 8 on stage 11 (800979D4 type 0xB); BAG2 stage numbers differ: 1 here;
  *   - a voice index past BAG2's 14 slots reads as "not this sound" (BAG1 reads unbounded);
  *   - divisions by 0 give 0 (GCC's R3000 code traps); no opponent object: the candies fall over her.
@@ -123,6 +131,7 @@ extern u32 *g_ot;                        /* current ordering table */
 extern POLY_FT4 *g_prim_next;            /* next free packet */
 extern const s16 g_sin[];                /* 5120 entries: sin at [a], cos at [a + 0x400], a < 0x1000 */
 extern volatile u16 g_voices[14][4];     /* SFX voice slots: [0] 0xFFFF = free, [3] = sound id */
+extern volatile s16 g_game_type;         /* 8005E6A4 = BAG1 80061560: 4 = no Columbo jump (both games) */
 extern volatile s16 g_sfx_pan;           /* pan of the next Sfx_Play: -1 left (P1), 1 right (P2) */
 extern u8 *g_tex_slots[2][32];           /* [side][id] -> texture records (native table, capacity 32) */
 
@@ -136,12 +145,12 @@ extern u8 *g_tex_slots[2][32];           /* [side][id] -> texture records (nativ
 #define CHAR_HEAD_NODE   0x80A   /* BAG1 +0x36F2 */
 #define CHAR_POS_X       0x810   /* BAG1 +0x36F4 */
 #define CHAR_POS_Z       0x818   /* BAG1 +0x36FC */
-#define CHAR_STAGE_MAT   0x14C4  /* BAG1 +0x4388 (the second actor's frame) */
-#define CHAR_FRAME_X     0x14D8  /* BAG1 +0x439C: translation of +0x14C4 */
-#define CHAR_FRAME_Y     0x14DC  /* BAG1 +0x43A0 */
-#define CHAR_FRAME_Z     0x14E0  /* BAG1 +0x43A4 */
+#define CHAR_STAGE_MAT   0x14C4  /* her drawing frame for the candies (not the pose frame +0x14A4) */
 #define CHAR_BASE_SCALE  0x1514  /* BAG1 +0x43B8 */
 #define CHAR_SPAWN_Y     0x1528  /* BAG1 +0x43CC */
+#define CHAR_POSE_X      0x14B8  /* BAG1 +0x439C: translation of the pose frame +0x14A4 (BAG1 +0x4388) */
+#define CHAR_POSE_Y      0x14BC  /* BAG1 +0x43A0 */
+#define CHAR_POSE_Z      0x14C0  /* BAG1 +0x43A4 */
 /* dancer node */
 #define NODE_SIZE        0xB0
 #define NODE_POS         0x40    /* x, y, z: the world matrix's translation */
@@ -632,27 +641,24 @@ NOINLINE static u8 *columbo(u8 *c)
 
 /* 801DAED0, hand code 1500: Columbo jumps off. Once per overlay load (the counter stops when he lands): his actor comes on at the node he sat on,
  * her body goes back to the nodes without him (hand code 0x10001), and his jump sound plays on her side. */
-/* Gated off (2026-11-09, runtime): with template branches her slot has BAG2's Columbo companion, and a forced clip 46
- * released him, but BAG2 draws a companion from its anchor (+0x14B8..+0x14C0), not from the frame translation this
- * jump moves (+0x14D8..+0x14E0, BAG1 +0x439C..), so he hung at shoulder height beside her while her body switched to
- * the plain nodes. Until the BAG2 companion placement is mapped (notes/shorty1_port/TEMPLATE_BRANCHES.md s5), she keeps
- * Columbo on her body as BAG1 does before the release; the code below stays implemented. */
-#define COLUMBO_RELEASE 0
+/* 2026-11-10: he is placed through his pose frame's translation (+0x14B8.., the mapping above). The first version
+ * wrote +0x14D8.. and was gated off after the runtime check; COLUMBO_RELEASE stays as the one switch. */
+#define COLUMBO_RELEASE 1
 
 void shorty1_columbo_release(u8 *c)
 {
     u8 *p = columbo(c);
     u8 *seat;
 
-    if (!COLUMBO_RELEASE || !p || S.columbo_t)
+    if (!COLUMBO_RELEASE || g_game_type == 4 || !p || S.columbo_t)
         return;
     S.columbo_t = 1;
     p[0] = 1;
     shorty1_hand(c, 0x10001);
     seat = AT(c, CHAR_NODES, u8 *) + COLUMBO_SEAT * NODE_SIZE;
-    AT(p, CHAR_FRAME_X, s32) = AT(seat, NODE_POS + 0, s32);
-    AT(p, CHAR_FRAME_Y, s32) = AT(seat, NODE_POS + 4, s32);
-    AT(p, CHAR_FRAME_Z, s32) = AT(seat, NODE_POS + 8, s32);
+    AT(p, CHAR_POSE_X, s32) = AT(seat, NODE_POS + 0, s32);
+    AT(p, CHAR_POSE_Y, s32) = AT(seat, NODE_POS + 4, s32);
+    AT(p, CHAR_POSE_Z, s32) = AT(seat, NODE_POS + 8, s32);
     g_sfx_pan = c[CHAR_SIDE] ? 1 : -1;
     Sfx_Play(SFX_JUMP, -1, -1, -1);
 }
@@ -667,13 +673,13 @@ NOINLINE static void columbo_jump(u8 *c)
 
     if (!p)
         return;
-    y = AT(p, CHAR_FRAME_Y, s32);
+    y = AT(p, CHAR_POSE_Y, s32);
     floor = AT(p, CHAR_SPAWN_Y, s32);
     if (!(floor < y))
         return;
     y -= len((S.columbo_t - 24) * step);
-    AT(p, CHAR_FRAME_Y, s32) = y < floor ? floor : y;
-    AT(p, CHAR_FRAME_X, s32) += c[CHAR_SIDE] ? len(10 * step) : -len(10 * step);
+    AT(p, CHAR_POSE_Y, s32) = y < floor ? floor : y;
+    AT(p, CHAR_POSE_X, s32) += c[CHAR_SIDE] ? len(10 * step) : -len(10 * step);
     S.columbo_t = (u8)(S.columbo_t + step);
 }
 

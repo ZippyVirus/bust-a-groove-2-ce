@@ -14,7 +14,12 @@ Layout rules (checked by tools/test_xa_extend.py):
   01 00 00 00, submode 0: not audio, so the ADPCM decoder skips it), as the retail files fill unused slots;
 - song sectors keep their payload and their own EOF flags; only the file/channel bytes of both subheader
   copies are rewritten and the form-2 EDC recomputed (as tools/build_kelly1.install_songs does);
-- the file's last slot is never song audio (a row is added when it would be).
+- the file's last slot is never song audio (a row is added when it would be);
+- **a song never ends at the end of its file** (2026-11-10): Xa_Update stops a track when its clock reaches the
+  duration entry, ceil(sectors / 18.75) seconds, up to a second after the song's last sector. Until then the drive
+  keeps reading, and the XA filter (file number 1, the song's channel) also passes the next file on the disc
+  (BUST2E23 channel 0, Heat's ending clip, follows BUST2E22). So the file is at least
+  ceil(duration entry * 18.75) + GUARD_ROWS rows long: the read stays in this file's silent slots.
 
 Channel policy (eligible()): since 2026-11-06 tools/ending_themes.py owns, in BUST2E01..E23, every track in
 its report (BAG2_build/generated/ending_themes/report.json), and the ending music list moves requests on
@@ -48,7 +53,19 @@ THEMES = ROOT / 'BAG2_build/generated/ending_themes'
 OUT = ROOT / 'BAG2_build/generated/port_songs'
 MOVED_CHANNELS = (2, 4, 5, 7)              # ending music-list soundtrack moves (ending_themes.JP_OFFSET)
 PORT_SONGS = ('build_shorty1',)            # modules with song_placements(); later ports add theirs here
-GEN = 1                                    # bump to invalidate cached outputs
+GEN = 2                                    # bump to invalidate cached outputs
+ROWS_PER_SECOND = 18.75                    # one channel's sectors a second (150 sectors / 8 channels)
+GUARD_ROWS = 57                            # 3 s of silent rows after the duration entry's cutoff
+
+
+def duration_entry(sectors):
+    """The XA length-table value of a song of this many audio sectors (docs/PORTING_BAG1.md s5)."""
+    return math.ceil(sectors / ROWS_PER_SECOND)
+
+
+def rows_for(sectors):
+    """Rows a file needs so a song of this many sectors is cut off (duration entry) inside the file."""
+    return math.ceil(duration_entry(sectors) * ROWS_PER_SECOND) + GUARD_ROWS
 
 
 def file_index(name):
@@ -135,7 +152,7 @@ def extend(data, songs):
     filler = filler_of(old)
     file_number = eof[0]
     placed = {ch: relabel(secs, file_number, ch) for ch, secs in songs.items()}
-    rows = max([math.ceil(len(old) / 8)] + [len(s) for s in placed.values()])
+    rows = max([math.ceil(len(old) / 8)] + [rows_for(len(s)) for s in placed.values()])
     if 7 in placed and len(placed[7]) >= rows:
         rows += 1                                     # keep the last slot for the EOF sector
     total = rows * 8
@@ -172,6 +189,9 @@ def check_extended(original, extended, songs):
     for ch in range(8):
         if ch not in songs and audio_counts(extended)[ch] != audio_counts(original)[ch]:
             raise ValueError(f'channel {ch} audio count changed')
+    for ch, secs in songs.items():
+        if len(new) // 8 < rows_for(len(secs)):
+            raise ValueError(f'channel {ch}: the file ends before the song is cut off (duration entry + guard)')
 
 
 # ------------------------------------------------------------------------------------------------
@@ -242,7 +262,8 @@ def generate():
         for ch, (module, label, secs) in sorted(chans.items()):
             report['tracks'][str(track_of(name, ch))] = dict(file=name, channel=ch, module=module, label=label,
                                                              sectors=len(secs),
-                                                             duration_entry=math.ceil(len(secs) / 18.75))
+                                                             duration_entry=duration_entry(len(secs)),
+                                                             silent_rows_after=len(ext) // SECTOR // 8 - len(secs))
     (OUT / 'report.json').write_text(json.dumps(report, indent=1) + '\n')
     return report
 
