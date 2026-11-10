@@ -1,6 +1,6 @@
 {
  "case": "heat1",
- "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\port-fixes-20261109",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate",
  "checks": [
   {
    "name": "select atlas in VRAM equals the built atlas (Hiro rows)",
@@ -64,17 +64,17 @@
    "name": "smoke state machine runs",
    "ok": true,
    "states": {
-    "0": 306,
-    "1": 139
+    "0": 287,
+    "1": 160
    },
-   "changes": 14
+   "changes": 16
   },
   {
    "name": "match running, or its song finished",
    "ok": true,
    "beats": [
-    242,
-    256
+    243,
+    257
    ],
    "total": 256
   }
@@ -83,7 +83,7 @@
   {
    "event": "owners",
    "owners": 1,
-   "beat": 11
+   "beat": 10
   },
   {
    "event": "sentinel negative",
@@ -108,8 +108,8 @@
   ]
  },
  "smoke_states": {
-  "0": 306,
-  "1": 139
+  "0": 287,
+  "1": 160
  },
  "after": {
   "sentinel": -1,

@@ -1,13 +1,13 @@
 {
  "case": "gaso",
- "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\port-fixes-20261109",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate",
  "checks": [
   {
    "name": "select atlas in VRAM equals the built atlas (Hiro rows)",
    "ok": true
   },
   {
-   "name": "stage ring slot 18",
+   "name": "stage ring slot 19",
    "ok": true
   },
   {
@@ -64,10 +64,10 @@
    "name": "smoke state machine runs",
    "ok": true,
    "states": {
-    "1": 108,
-    "0": 338
+    "0": 306,
+    "1": 140
    },
-   "changes": 11
+   "changes": 14
   },
   {
    "name": "match running, or its song finished",
@@ -108,8 +108,8 @@
   ]
  },
  "smoke_states": {
-  "1": 108,
-  "0": 338
+  "0": 306,
+  "1": 140
  },
  "after": {
   "sentinel": -1,

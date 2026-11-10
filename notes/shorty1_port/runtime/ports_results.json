@@ -1,0 +1,170 @@
+{
+ "mode": "ports",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "Frida: loads and dances as id 0",
+   "ok": true,
+   "p": [
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "packed": [
+    "0x40",
+    "0x0"
+   ],
+   "beats": [
+    7,
+    22
+   ]
+  },
+  {
+   "name": "Hamm: loads and dances as id 0",
+   "ok": true,
+   "p": [
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "packed": [
+    "0x80",
+    "0x0"
+   ],
+   "beats": [
+    8,
+    23
+   ]
+  },
+  {
+   "name": "Pinky: loads and dances as id 21",
+   "ok": true,
+   "p": [
+    [
+     21,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "packed": [
+    "0x15",
+    "0x0"
+   ],
+   "beats": [
+    7,
+    23
+   ]
+  },
+  {
+   "name": "Gas-O: loads and dances as id 22",
+   "ok": true,
+   "p": [
+    [
+     22,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "packed": [
+    "0x16",
+    "0x0"
+   ],
+   "beats": [
+    7,
+    22
+   ]
+  },
+  {
+   "name": "Heat (BAG1): loads and dances as id 23",
+   "ok": true,
+   "p": [
+    [
+     23,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "packed": [
+    "0x17",
+    "0x0"
+   ],
+   "beats": [
+    7,
+    22
+   ]
+  },
+  {
+   "name": "Strike (BAG1): loads and dances as id 24",
+   "ok": true,
+   "p": [
+    [
+     24,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "packed": [
+    "0x18",
+    "0x0"
+   ],
+   "beats": [
+    8,
+    23
+   ]
+  },
+  {
+   "name": "Burger Dog: loads and dances as id 0",
+   "ok": false,
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "packed": [
+    "0x19",
+    "0x0"
+   ],
+   "beats": [
+    7,
+    22
+   ]
+  }
+ ],
+ "shots": [
+  "ports_port_Frida.png",
+  "ports_port_Hamm.png",
+  "ports_port_Pinky.png",
+  "ports_port_Gas-O.png",
+  "ports_port_Heat.png",
+  "ports_port_Strike.png",
+  "ports_port_Burger.png"
+ ]
+}

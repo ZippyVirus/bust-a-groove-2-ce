@@ -1,6 +1,6 @@
 {
  "case": "hiro_p2",
- "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\port-fixes-20261109",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate",
  "checks": [
   {
    "name": "select atlas in VRAM equals the built atlas (Hiro rows)",
@@ -56,10 +56,10 @@
    "name": "smoke state machine runs",
    "ok": true,
    "states": {
-    "1": 95,
-    "0": 351
+    "0": 367,
+    "1": 80
    },
-   "changes": 9
+   "changes": 8
   },
   {
    "name": "match running, or its song finished",
@@ -100,8 +100,8 @@
   ]
  },
  "smoke_states": {
-  "1": 95,
-  "0": 351
+  "0": 367,
+  "1": 80
  },
  "after": {
   "sentinel": -1,

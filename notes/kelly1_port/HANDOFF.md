@@ -88,3 +88,9 @@ nodes 3..6's scale through an argument-borne stage object at BAG1's node stride.
 1. `python tools/kelly1_studio.py --apply` (durations, levels, font glyph entries, Options row), then export.
 2. `python tools/ce_c.py build` with Studio open (re-imports main's game-flow headers; see TEST_BASE_MIRRORED.txt).
 3. Restore the mirrored headers and `remap_policy.h` to HEAD, build the candidate, cold-boot.
+
+## 2026-11-10: her hair spring
+
+Her pose with the hair spring (BAG1 801DB5A0, which BAG1's executable calls for id 4) is ported
+(`decomp/kelly1/overlay/kelly1_hair.c`, OVERLAY.md s9) and her record takes `template_branches`. Done in the Shorty
+(1G) branch and in the candidate of 2026-11-10 (sha256 afd6859a...): `notes/shorty1_port/HANDOFF.md`.

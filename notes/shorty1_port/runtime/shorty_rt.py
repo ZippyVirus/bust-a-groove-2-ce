@@ -692,7 +692,7 @@ def rosterback():
 def ports():
     """Every finished port once in VS as P1 against Heat: it loads, dances and has its id, on the image under test."""
     for name, obj, presses, want in (('Frida', 18, 0, 0), ('Hamm', 19, 0, 0), ('Pinky', 20, 0, 21), ('Gas-O', 21, 0, 22),
-                                     ('Heat (BAG1)', 0, 2, 23), ('Strike (BAG1)', 1, 2, 24), ('Burger Dog', 22, 0, 0)):
+                                     ('Heat (BAG1)', 0, 2, 23), ('Strike (BAG1)', 1, 2, 24), ('Burger Dog', 22, 0, 25)):   # roster: slot 25
         boot(speed=2); two_player(); time.sleep(1)
         choose(obj, side=0)
         for _ in range(presses):

@@ -1,13 +1,13 @@
 {
  "case": "kelly1",
- "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\port-fixes-20261109",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate",
  "checks": [
   {
    "name": "select atlas in VRAM equals the built atlas (Hiro rows)",
    "ok": true
   },
   {
-   "name": "stage ring slot 11",
+   "name": "stage ring slot 12",
    "ok": true
   },
   {
@@ -65,7 +65,7 @@
    "ok": true,
    "states": {
     "0": 328,
-    "1": 119
+    "1": 120
    },
    "changes": 12
   },
@@ -83,7 +83,11 @@
   {
    "event": "owners",
    "owners": 1,
-   "beat": 10
+   "beat": 9
+  },
+  {
+   "event": "sentinel negative",
+   "beat": 13
   },
   {
    "event": "latch",
@@ -92,10 +96,6 @@
     8,
     0
    ]
-  },
-  {
-   "event": "sentinel negative",
-   "beat": 13
   }
  ],
  "stage_id": 0,
@@ -109,7 +109,7 @@
  },
  "smoke_states": {
   "0": 328,
-  "1": 119
+  "1": 120
  },
  "after": {
   "sentinel": -1,

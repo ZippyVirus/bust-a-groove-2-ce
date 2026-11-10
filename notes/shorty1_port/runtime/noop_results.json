@@ -1,6 +1,6 @@
 {
  "mode": "noop",
- "image": "C:\\workspace\\shorty1-port-20261109\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
  "endpoint": "http://127.0.0.1:2373/mcp",
  "checks": [
   {
@@ -16,7 +16,7 @@
    "name": "hair: kelly1_pose entered every frame",
    "ok": true,
    "hits": 30,
-   "frames": 31,
+   "frames": 30,
    "args": [
     "0x80128DB0",
     "0x80128B2C",
@@ -32,29 +32,29 @@
    "name": "hair: segments 14..17 swing (their y axes move by more than 15% of their length over 3 s)",
    "ok": true,
    "spread": [
-    99,
-    80,
-    140,
-    113,
-    72,
-    99,
-    128,
-    37,
-    97,
-    144,
-    39,
-    83,
     112,
+    52,
+    113,
+    109,
+    52,
+    71,
+    132,
+    37,
+    75,
+    120,
+    32,
+    48,
+    128,
     29,
-    72
+    78
    ],
-   "base": 134.3
+   "base": 134.2
   },
   {
    "name": "hair: segment axes keep the length of the other nodes (+- 3%)",
    "ok": true,
-   "lo": 0.989,
-   "hi": 1.003
+   "lo": 0.991,
+   "hi": 1.004
   }
  ],
  "shots": [
