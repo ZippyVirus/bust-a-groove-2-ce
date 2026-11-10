@@ -1,7 +1,8 @@
 """Tests for tools/roster_template_branches.py (NEW CE code, 2026-11-09, Shorty (1G) port).
 
-The four rewritten id selectors are run under the small R3000 interpreter of test_soundtrack_pages.py, the built
-candidate's final executable as it is (retail selectors) against the same image with the rewrite installed: every
+The four rewritten id selectors are run under the small R3000 interpreter of test_soundtrack_pages.py, an executable
+with the retail selectors against the same image with the rewrite installed (the build under test's final executable
+while it still has the retail selectors, else its prelink copy, else retail; see image()): every
 id 0..26 must take the same exit with the same observable state, and a slot whose BRANCH byte names template 5 must
 take id 5's exits. Static checks: guards, room, the table, the pose entry retarget, the roster wiring.
 """
@@ -13,16 +14,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import roster_template_branches as T
 from test_soundtrack_pages import Machine
 
+import ce_paths
+
 ROOT = Path(__file__).resolve().parents[1]
-CANDIDATE = ROOT/'BAG2_build/candidate/files/SLUS_011.59'
+FINAL = ce_paths.CANDIDATE/'files/SLUS_011.59'       # the build under test (BAG2CE_CANDIDATE for --out builds)
+PRELINK = ce_paths.CANDIDATE/'prelink/SLUS_011.59'   # the same build before the final link step (retail selectors)
 RETAIL = ROOT/'extracted/USA/SLUS_011.59'
 TRAMPOLINE = 0x80100000
 ACTOR, COMPANION, ROW, SAVED = 0x80180000, 0x80182000, 0x80184000, 0x80186000
 
 
 def image():
-    path = CANDIDATE if CANDIDATE.exists() else RETAIL
-    return bytearray(path.read_bytes())
+    """An executable that still has the retail selectors. Until 2026-11-10 this was always BAG2_build/candidate's final
+    executable, which worked only while the candidate predated the rewrite: once the candidate itself was built with
+    it, install()'s guard refused it and the whole class errored in the gate."""
+    for path in (FINAL, PRELINK, RETAIL):
+        if path.exists():
+            data = bytearray(path.read_bytes())
+            if not T.installed(data):
+                return data
+    raise FileNotFoundError('no executable with the retail id selectors')
 
 
 def word(exe, a):
@@ -116,6 +127,19 @@ class TemplateBranches(unittest.TestCase):
             else:
                 continue
             self.assertFalse(T.FREED[0] <= t < T.FREED[1], f'{pc:08X} -> {t:08X}')
+
+    def test_built_image_carries_the_rewrite(self):
+        """The build under test: its final executable has the rewrite and an identity BRANCH table (roster.install),
+        its prelink copy does not."""
+        if not FINAL.exists():
+            self.skipTest('no built image')
+        final = FINAL.read_bytes()
+        self.assertTrue(T.installed(final))
+        off = 0x800 + T.BRANCH - 0x80010000
+        self.assertEqual(final[off:off + T.BRANCH_SIZE], bytes(range(T.BRANCH_SIZE)))
+        self.assertEqual(word(final, T.POSE_RETARGET), T._branch(T.POSE_RETARGET, 0x8002C0EC, 5, V1, V0))
+        if PRELINK.exists():
+            self.assertFalse(T.installed(PRELINK.read_bytes()))
 
     def test_pose_entry_retargeted(self):
         self.assertEqual(word(self.new, T.POSE_RETARGET), T._branch(T.POSE_RETARGET, 0x8002C0EC, 5, V1, V0))

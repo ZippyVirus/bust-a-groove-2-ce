@@ -15,10 +15,10 @@ run shorty_rt.py rostermirror
 run shorty_rt.py natives
 run feverend.py
 run feverend.py jp
-run force46_step.py
+run columbo_full.py
 run kelly_hair.py
 run shorty_rt.py endingxa
 run shorty_rt.py ports
 run bonus_combined.py shorty1 comet heat1 strike1 kelly1 frida hamm pinky gaso hiro_p2
 run kelly_tracks.py
-( cd ../../kelly1_port/runtime && run kelly_rt.py rosterdebug; run kelly_rt.py roster1p )
+( cd ../../kelly1_port/runtime && run kelly_rt.py rosterdebug; run kelly_rt.py roster1p; run kelly_rt.py rostervs )
