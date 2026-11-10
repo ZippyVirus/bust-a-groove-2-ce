@@ -1,0 +1,26 @@
+{
+ "mode": "noop",
+ "image": "C:\\workspace\\shorty1-port-20261109\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "hair: her hair spring entry runs every frame",
+   "ok": true,
+   "hits": 30,
+   "frames": 31,
+   "a0_is_her": true
+  },
+  {
+   "name": "hair: it changes node 13 (left pigtail) after posing",
+   "ok": true,
+   "changed": [
+    true,
+    true,
+    true
+   ]
+  }
+ ],
+ "shots": [
+  "noop_hair.png"
+ ]
+}

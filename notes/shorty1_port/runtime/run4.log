@@ -1,0 +1,46 @@
+=== hair
+Traceback (most recent call last):
+    raise RuntimeError(r)
+RuntimeError: {'content': [{'type': 'text', 'text': 'Could not find a return within 10000 instructions from PC=0x801CFE7C. Are you inside a valid function?'}], 'isError': True}
+=== force46
+before {'word': '0x20c', 'b0': '000101000c020000', 'x': -948, 'y': -137, 'z': 0, 'clip': 0}
+request mode 0x00000001 logical 0x00000002 -> 42
+1 her clip 46 {'word': '0x20c', 'b0': '000101000c020000', 'x': -948, 'y': -137, 'z': 0, 'clip': 0}
+2 her clip 19 {'word': '0x20c', 'b0': '000101000c020000', 'x': -948, 'y': -137, 'z': 0, 'clip': 0}
+3 her clip 26 {'word': '0x20c', 'b0': '000101000c020000', 'x': -948, 'y': -137, 'z': 0, 'clip': 0}
+4 her clip 26 {'word': '0x20c', 'b0': '000101000c020000', 'x': -948, 'y': -137, 'z': 0, 'clip': 0}
+5 her clip 36 {'word': '0x20c', 'b0': '000101000c020000', 'x': -948, 'y': -137, 'z': 0, 'clip': 0}
+6 her clip 52 {'word': '0x20c', 'b0': '000101000c020000', 'x': -948, 'y': -137, 'z': 0, 'clip': 0}
+7 her clip 52 {'word': '0x20c', 'b0': '000101000c020000', 'x': -948, 'y': -137, 'z': 0, 'clip': 0}
+8 her clip 52 {'word': '0x20c', 'b0': '000101000c020000', 'x': -948, 'y': -137, 'z': 0, 'clip': 0}
+=== rosterdebug
+PASS debug id 34 as P1: dances past beat 8 {'beats': [9, 26], 'p': [(25, 0), (2, 0)]}
+PASS debug: slot 25 bound to id 34 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'SHORTY'}, 'window': {'tex': (53096, 11720), 'alt_tex': (53188, 11716), 'model': (46739, 19631), 'alt_mo
+PASS debug: marker chose her stage 21 {'marker': '0x95'}
+PASS debug: US song (track 200) by default {'track': 200}
+ALL PASS []
+=== jpsong
+PASS soundtrack page open {'page': 2}
+PASS JP set {'value': '0x2'}
+PASS DEBUG page {'page': 3}
+PASS JP song match: dances past beat 8 {'beats': [9, 26], 'p': [(25, 0), (2, 0)]}
+PASS JP: added-stage track 203 {'track': 203}
+ALL PASS []
+=== rostervs
+PASS vs: ring reaches his stage (Hamm 14) {'previewed': 21, 'slot': 4}
+PASS vs id 34 as P2: dances past beat 8 {'beats': [9, 27], 'p': [(5, 0), (26, 0)]}
+PASS vs: slot 26 bound to id 34 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'SHORTY'}, 'window': {'tex': (46658, 10244), 'alt_tex': (46984, 10240), 'model': (46739, 19631), 'alt_model
+PASS vs: P2 stored as slot 26 {'p': [(5, 0), (26, 0)]}
+ALL PASS []
+=== roster1p
+PASS campaign id 34 as P1: dances past beat 8 {'beats': [9, 23], 'p': [(25, 0), (16, 0)]}
+PASS campaign: slot 25 bound to id 34 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'SHORTY'}, 'window': {'tex': (53096, 11720), 'alt_tex': (53188, 11716), 'model': (46739, 19631), 'alt
+PASS campaign: P1 stored as slot 25 {'p': [(25, 0), (16, 0)]}
+ALL PASS []
+=== natives
+PASS native Shorty: dances past beat 8 {'p': [(5, 0), (2, 0)], 'id': 5, 'companion': '0x20c'}
+PASS native Pander: dances past beat 8 {'p': [(6, 0), (2, 0)], 'id': 6, 'companion': '0x206'}
+PASS native Kitty-N: dances past beat 8 {'p': [(7, 0), (2, 0)], 'id': 7, 'companion': None}
+PASS native Capoeira: dances past beat 8 {'p': [(10, 0), (2, 0)], 'id': 10, 'companion': '0x20a'}
+PASS native Chichi: dances past beat 8 {'p': [(14, 0), (2, 0)], 'id': 14, 'companion': '0x20e'}
+ALL PASS []

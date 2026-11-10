@@ -32,6 +32,7 @@ HEAT_ROWS = dict(models=(129, 130), fever=20)
 KELLY_ROWS = dict(models=(133,), fever=22)
 BIO_ROWS = dict(models=(123,), fever=15)
 STRIKE_ROWS = dict(models=(143, 144), fever=30)
+SHORTY_ROWS = dict(models=(141, 142), fever=29)
 PORTS = {
     'Frida': dict(bag1_id=2, template=HEAT_ROWS, models=(37,), fever=42, char_id=0,
                   programs=('Frida - Green - P1', 'Frida - Green - P2', 'Frida - Blue - P1', 'Frida - Blue - P2')),
@@ -60,6 +61,9 @@ PORTS = {
     # Kelly (BAG1) (2026-11-07): roster id 33 on BAG2 Kelly's packages, rows from the registry's roster record
     'Kelly (BAG1)': dict(bag1_id=4, template=KELLY_ROWS, models=(586, 589), fever=590, char_id=33, template_id=4,
                          overlay_rows=((584, True), (585, False), (587, True), (588, False))),
+    # Shorty (BAG1) (2026-11-09): roster id 34 on BAG2 Shorty's packages, rows from the registry's roster record
+    'Shorty (BAG1)': dict(bag1_id=5, template=SHORTY_ROWS, models=(594, 597), fever=598, char_id=34, template_id=5,
+                          overlay_rows=((592, True), (593, False), (595, True), (596, False))),
 }
 # Native-id ports: per-character table rows still equal to the template's, with the reason.
 INHERITED = {
@@ -183,6 +187,26 @@ INHERITED = {
         'VoiceGroup': 'pending: voice group, meaning not decoded yet',
         'LoadPortraits': 'the portrait of BAG2 Kelly (her select family); the name-only VS screen does not draw it',
         'FeverClipCount': 'count matches her Fever package: four routines (BAG1 82, 83, 82, 83) like BAG2 Kelly',
+        'WinPoseCount': 'win poses: her own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+    },
+    'Shorty (BAG1)': {
+        'CharOverlay_HandlerA': 'entry addresses: her overlay keeps the layout of BAG2 Shorty, the code there is hers',
+        'CharOverlay_HandlerB': 'entry addresses (her per-frame hook)',
+        'CharOverlay_Init': 'entry addresses (her node map)',
+        'CharOverlay_Setup': 'entry addresses (her init)',
+        'CharOverlay_Event': 'entry addresses (her hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (her attack wrapper)',
+        'CharTexSlots': 'texture record addresses of her own overlay copy',
+        'CommandTableShort': 'table addresses in her overlay; the lists are hers (check 1)',
+        'CommandTableLong': 'table addresses in her overlay; the lists are hers (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x3050/0x3051), her own BAG1 name calls are in her bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'HitReactionClip': 'BAG1 gives attacker 5 the same reaction as BAG2 Shorty (202, effect 1; table 80054E78[5])',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': 'pending: base-character byte (5), meaning for added ids not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'LoadPortraits': 'the portrait of BAG2 Shorty (her select family); the name-only VS screen does not draw it',
+        'FeverClipCount': 'count matches her Fever package: three routines (BAG1 82, 83, 82) like BAG2 Shorty',
         'WinPoseCount': 'win poses: her own BAG1 result clips fill 94..96 (bag1_animation_policy)',
     },
 }

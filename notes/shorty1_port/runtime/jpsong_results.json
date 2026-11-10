@@ -1,0 +1,48 @@
+{
+ "mode": "jpsong",
+ "image": "C:\\workspace\\shorty1-port-20261109\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "soundtrack page open",
+   "ok": true,
+   "page": 2
+  },
+  {
+   "name": "JP set",
+   "ok": true,
+   "value": "0x2"
+  },
+  {
+   "name": "DEBUG page",
+   "ok": true,
+   "page": 3
+  },
+  {
+   "name": "JP song match: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    26
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "JP: added-stage track 203",
+   "ok": true,
+   "track": 203
+  }
+ ],
+ "shots": [
+  "jpsong_01_jp_match.png"
+ ]
+}

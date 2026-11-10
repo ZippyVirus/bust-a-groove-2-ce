@@ -1,0 +1,63 @@
+{
+ "mode": "rosterretry",
+ "image": "C:\\workspace\\shorty1-port-20261109\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "retry: dances again as the slot",
+   "ok": true,
+   "beats": [
+    9,
+    27
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "retry: slot 25 bound to id 34",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "SHORTY"
+   },
+   "window": {
+    "tex": [
+     53096,
+     11720
+    ],
+    "alt_tex": [
+     53188,
+     11716
+    ],
+    "model": [
+     46739,
+     19631
+    ],
+    "alt_model": [
+     47064,
+     19631
+    ],
+    "fever": [
+     47218,
+     4104
+    ]
+   },
+   "packed": "0x19",
+   "roster": "22002200"
+  }
+ ],
+ "shots": [
+  "rosterretry_01_paused.png",
+  "rosterretry_02_retried.png"
+ ]
+}

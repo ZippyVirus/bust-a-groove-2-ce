@@ -1,0 +1,111 @@
+{
+ "mode": "rostermirror",
+ "image": "C:\\workspace\\shorty1-port-20261109\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "mirror id 32 v id 32: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    24
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     26,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "mirror: both slots, costumes differ",
+   "ok": true,
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     26,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "mirror P1: slot 25 bound to id 34",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "SHORTY"
+   },
+   "window": {
+    "tex": [
+     53096,
+     11720
+    ],
+    "alt_tex": [
+     53188,
+     11716
+    ],
+    "model": [
+     46739,
+     19631
+    ],
+    "alt_model": [
+     47064,
+     19631
+    ],
+    "fever": [
+     47218,
+     4104
+    ]
+   },
+   "packed": "0x19",
+   "roster": "22222222"
+  },
+  {
+   "name": "mirror P2: slot 26 bound to id 34",
+   "ok": true,
+   "got": {
+    "overlay": 562,
+    "model": 564,
+    "fever": 566,
+    "name": "SHORTY"
+   },
+   "window": {
+    "tex": [
+     46658,
+     10244
+    ],
+    "alt_tex": [
+     46984,
+     10240
+    ],
+    "model": [
+     46739,
+     19631
+    ],
+    "alt_model": [
+     47064,
+     19631
+    ],
+    "fever": [
+     47218,
+     4104
+    ]
+   },
+   "packed": "0x3a",
+   "roster": "22222222"
+  }
+ ],
+ "shots": [
+  "rostermirror_01_mirror_select.png",
+  "rostermirror_02_mirror_match.png"
+ ]
+}

@@ -1,5 +1,37 @@
 # Porting BAG1 characters, stages and songs into BAG2 CE
 
+## Current port recipe (read this first; distilled from Kelly (1G) and Shorty (1G), 2026-11-09)
+
+The sections below are history; this is the order that actually ran for a roster port with its own stage and two songs.
+
+1. **Worktree**: own branch and worktree (`MULTI_LLM_WORKFLOW.md`); junction `BAG2_build` and `extracted` to the primary
+   checkout; copy the git-ignored inputs (`tools/assets`, `tools/font_assets`, `dumpsxiso.exe`, `mkpsxiso.exe`).
+   `tools/font_assets/ending_msgothic/atlas.png` is git-ignored: regenerate it with `python tools/ending_subtitles.py font`
+   (deterministic). Convert `tools/options_menus/remap_policy.h` to LF and mark it assume-unchanged (timing receipt).
+2. **Facts**: BAG1 id from the name table (USA 800594B8), template rows from the retail row tables 80056778 (overlay)
+   / 80056850 (model) and CharAnimBlock (Fever), BAG1 per-id tables (actor scale 800558FC, winner voice 80054E3C, victim
+   80054E78, name calls 80059B78). `tools/bag1_stage_research.py <STAGE>` for the stage inventory, field flow (it follows
+   argument-borne stage objects now) and exe-call map.
+3. **Assets**: `<port>_assets.py` + one-time `<port>_asset_export.py` (C under `decomp/<port>/assets`, round trip).
+   The model-package limit is Heat's model row (340,816 B), not the template's row.
+4. **Overlay**: decompile the whole BAG1 overlay, **including routines the executable calls directly by id** (Shorty's
+   pigtail spring 801DC6F4 from 80031194, Kelly's 801DB5A0 from 80031100) and the targets of static `jalr` tables.
+   For a template not used before, write a DEAD-range placement like `strike1_overlay.py` / `shorty1_overlay.py`.
+5. **Stage**: `<port>_stage.py` (Kelly's or Shorty's); assert every rewrite's old value.
+6. **Songs**: `tools/xa_extend.py` puts both regions' songs into silent channels of one ending file (the file grows to
+   songs x 8 sectors); duration/level entries are Studio edits in `<port>_studio.song_edits()`.
+7. **Registry**: `tools/bag1_ports.json` `ports` + `roster` (`stage.alt_track` / `alt_bit` = next free bit of save
+   +0x3B), `stage_ring`, `pool_entries`; select stage entry with `counterpart`; named preview in row 212
+   (`select_variants.NAMED_PREVIEWS`). SOUNDTRACK rows follow the registry (`tools/options_menus/soundtrack_rows.py`).
+8. **Gate**: `test_<port>_port`, `_overlay`, `_stage` in `check_port_compatibility.py`, entries in `test_port_identity`
+   (template rows; twins such as 142/214 are reused by native ports, so exclude them from "untouched" checks) and
+   `test_ported_end_shots`.
+9. **Test build**: `<port>_studio.py --offline`, `ce_build.py build --experiment community --out BAG2_build/tests/<port>`.
+   A new stage grows the ring, so `SelectCursors_Setup`'s RANDOM-slot `li` needs `ce_c.py build` with Studio open
+   (integration): until then only `test_stage_ring_places_ports_before_random` fails. Any edit to a C receipt input
+   (`decomp/options/readable/*.c`, comments included) also needs that re-import.
+10. **Runtime**: own DuckStation copy and port; `notes/<port>/runtime/<port>_rt.py` (copied from `shorty_rt.py`).
+
 Shared widescreen HUD rule (2026-11-02): retain the corrected sprite-to-quad
 sampling in `tools/widescreen/resident.S` and the mandatory widescreen/Options
 style tests in `ce_build.py`. Polygon UV edges are exclusive; v+h-1 loses the
@@ -996,6 +1028,27 @@ gate `test_kelly1_port`, `test_kelly1_overlay`. Handoff: `notes/kelly1_port/HAND
 - **Receipts follow line endings and comment edits:** a decomp header edited without a C import (main's game-flow
   headers, 2026-11-06) blocks every build until `ce_c.py build` re-imports with Studio open (done at this port's
   integration); the timing receipt expects `tools/options_menus/remap_policy.h` with LF endings.
+
+### Roster port on a new template with a companion: Shorty (BAG1) ("Shorty (1G)", roster id 34, 2026-11-09)
+
+BAG1 Shorty (id 5, `P_SYOW*`, `ST_SYOW`) on BAG2 Shorty (template 5), Shorty's variants 03/04, stage 21 after BAG2
+Shorty's stage in the ring. Tools `shorty1_assets.py`, `shorty1_overlay.py`, `shorty1_stage.py`, `build_shorty1.py`,
+`shorty1_studio.py`, `xa_extend.py`; gate `test_shorty1_port`, `test_shorty1_overlay`, `test_shorty1_stage`,
+`test_soundtrack_pages`, `test_xa_extend`. Handoff: `notes/shorty1_port/HANDOFF.md` (OVERLAY.md, STAGE.md, SONGS.md,
+SOUNDTRACK.md, TEMPLATE_BRANCHES.md).
+- **Executable calls into the overlay by id.** BAG1 80031194 calls 801DC6F4 (her pigtail spring) for id 5 and 800392B8
+  calls 801DA9F0 (Columbo's node map, stored in her file) for id 12; Kelly's file has the same pattern (80031100 ->
+  801DB5A0). BAG2 has the same shape: the pose branch 8002C0F4 has id-4/5/7 cases that call overlay code. A roster slot
+  is id 25/26 and takes the generic branch, so template-specific executable paths need roster support
+  (TEMPLATE_BRANCHES.md).
+- **Companions.** Her model package's child 2 is Columbo (BAG1 `P_PET_A2` child 0), a second actor the executable creates
+  for id 5 only; it is not a prop (the registry has no `prop` for her).
+- **Model package limit** is Heat's row (340,816 B): her BAG1 clips and Columbo make 314,092 B, more than BAG2 Shorty's row.
+- **Songs in extended ending files** (`xa_extend.py`, first use): USA track 200 and JP track 203 in BUST2E22 channels 0/3;
+  the file grows from 3,008 to 23,256 sectors (+20,248, two songs for one extension). Ending files are found by name, so
+  the later LBAs simply move.
+- **SOUNDTRACK pages** replaced Kelly's single row 5: a PAGE row with the Controller Remap arrows, four songs a page, rows
+  from the registry (`soundtrack_rows.py`); `kelly1_studio.py` no longer compiles the row.
 
 ## 7a. Adding a character (2026-11-02, read this first)
 

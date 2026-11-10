@@ -1,0 +1,121 @@
+{
+ "mode": "soundtrack",
+ "image": "C:\\workspace\\shorty1-port-20261109\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "soundtrack page open",
+   "ok": true,
+   "page": 2
+  },
+  {
+   "name": "opens on page 1, PAGE row, not armed",
+   "ok": true,
+   "page": 0,
+   "row": 1,
+   "armed": 0
+  },
+  {
+   "name": "page 1: Down x4 reaches KELLY (row 5)",
+   "ok": true,
+   "row": 5
+  },
+  {
+   "name": "page 1: Down wraps to the PAGE row",
+   "ok": true,
+   "row": 1
+  },
+  {
+   "name": "page 1: Up wraps to row 5",
+   "ok": true,
+   "row": 5
+  },
+  {
+   "name": "Cross arms the PAGE row",
+   "ok": true,
+   "armed": 1
+  },
+  {
+   "name": "Right: page 2",
+   "ok": true,
+   "page": 1
+  },
+  {
+   "name": "Right wraps to page 1",
+   "ok": true,
+   "page": 0
+  },
+  {
+   "name": "Left wraps to page 2",
+   "ok": true,
+   "page": 1
+  },
+  {
+   "name": "Cross disarms on page 2",
+   "ok": true,
+   "armed": 0
+  },
+  {
+   "name": "page 2: Down reaches KELLY (1G) (row 2)",
+   "ok": true,
+   "row": 2
+  },
+  {
+   "name": "page 2: Down reaches SHORTY (1G) (row 3)",
+   "ok": true,
+   "row": 3
+  },
+  {
+   "name": "page 2: Down wraps to the PAGE row",
+   "ok": true,
+   "row": 1
+  },
+  {
+   "name": "page 2: Up wraps to SHORTY (1G)",
+   "ok": true,
+   "row": 3
+  },
+  {
+   "name": "popup opens on US",
+   "ok": true,
+   "popup": 1,
+   "choice": 0
+  },
+  {
+   "name": "JP stored: g_Save+0x3B bit 1 set, other bits kept",
+   "ok": true,
+   "before": "0x0",
+   "after": "0x2"
+  },
+  {
+   "name": "US stored again",
+   "ok": true,
+   "value": "0x0"
+  },
+  {
+   "name": "Triangle leaves SOUNDTRACK",
+   "ok": true,
+   "options_page": 1
+  },
+  {
+   "name": "reopened on page 1",
+   "ok": true,
+   "options_page": 2,
+   "page": 0,
+   "row": 1
+  }
+ ],
+ "shots": [
+  "soundtrack_01_page1.png",
+  "soundtrack_02_page1_kelly.png",
+  "soundtrack_03_armed_page1.png",
+  "soundtrack_04_armed_page2.png",
+  "soundtrack_05_page2.png",
+  "soundtrack_06_page2_shorty1.png",
+  "soundtrack_07_popup_us.png",
+  "soundtrack_08_popup_jp.png",
+  "soundtrack_09_value_jp.png",
+  "soundtrack_10_value_us.png",
+  "soundtrack_11_reopened.png"
+ ]
+}

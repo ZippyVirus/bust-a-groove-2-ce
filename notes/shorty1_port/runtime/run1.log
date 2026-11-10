@@ -1,0 +1,65 @@
+=== soundtrack
+PASS soundtrack page open {'page': 2}
+PASS opens on page 1, PAGE row, not armed {'page': 0, 'row': 1, 'armed': 0}
+PASS page 1: Down x4 reaches KELLY (row 5) {'row': 5}
+PASS page 1: Down wraps to the PAGE row {'row': 1}
+PASS page 1: Up wraps to row 5 {'row': 5}
+PASS Cross arms the PAGE row {'armed': 1}
+PASS Right: page 2 {'page': 1}
+PASS Right wraps to page 1 {'page': 0}
+PASS Left wraps to page 2 {'page': 1}
+PASS Cross disarms on page 2 {'armed': 0}
+PASS page 2: Down reaches KELLY (1G) (row 2) {'row': 2}
+PASS page 2: Down reaches SHORTY (1G) (row 3) {'row': 3}
+PASS page 2: Down wraps to the PAGE row {'row': 1}
+PASS page 2: Up wraps to SHORTY (1G) {'row': 3}
+PASS popup opens on US {'popup': 1, 'choice': 0}
+PASS JP stored: g_Save+0x3B bit 1 set, other bits kept {'before': '0x0', 'after': '0x2'}
+PASS US stored again {'value': '0x0'}
+PASS Triangle leaves SOUNDTRACK {'options_page': 1}
+PASS reopened on page 1 {'options_page': 2, 'page': 0, 'row': 1}
+ALL PASS []
+=== jpsong
+PASS soundtrack page open {'page': 2}
+PASS JP set {'value': '0x2'}
+PASS DEBUG page {'page': 3}
+PASS JP song match: dances past beat 8 {'beats': [9, 26], 'p': [(25, 0), (2, 0)]}
+PASS JP: added-stage track 203 {'track': 203}
+ALL PASS []
+=== rostervs
+PASS vs: ring reaches his stage (Hamm 14) {'previewed': 21, 'slot': 4}
+PASS vs id 34 as P2: dances past beat 8 {'beats': [9, 27], 'p': [(5, 0), (26, 0)]}
+PASS vs: slot 26 bound to id 34 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'SHORTY'}, 'window': {'tex': (46658, 10244), 'alt_tex': (46984, 10240), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed': '0x1a'
+PASS vs: P2 stored as slot 26 {'p': [(5, 0), (26, 0)]}
+ALL PASS []
+=== roster1p
+PASS campaign id 34 as P1: dances past beat 8 {'beats': [10, 26], 'p': [(25, 0), (5, 0)]}
+PASS campaign: slot 25 bound to id 34 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'SHORTY'}, 'window': {'tex': (53096, 11720), 'alt_tex': (53188, 11716), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed': 
+PASS campaign: P1 stored as slot 25 {'p': [(25, 0), (5, 0)]}
+ALL PASS []
+=== rostercpu
+PASS campaign id 34 as the CPU: dances past beat 8 {'beats': [9, 27], 'p': [(0, 0), (26, 0)]}
+PASS campaign cpu: slot 26 bound to id 34 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'SHORTY'}, 'window': {'tex': (46658, 10244), 'alt_tex': (46984, 10240), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packe
+PASS campaign cpu: route value became slot 26, stage 0 host {'p': [(0, 0), (26, 0)]}
+ALL PASS []
+=== rostermirror
+PASS mirror id 32 v id 32: dances past beat 8 {'beats': [9, 24], 'p': [(25, 0), (26, 1)]}
+PASS mirror: both slots, costumes differ {'p': [(25, 0), (26, 1)]}
+PASS mirror P1: slot 25 bound to id 34 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'SHORTY'}, 'window': {'tex': (53096, 11720), 'alt_tex': (53188, 11716), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed':
+PASS mirror P2: slot 26 bound to id 34 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'SHORTY'}, 'window': {'tex': (46658, 10244), 'alt_tex': (46984, 10240), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed':
+ALL PASS []
+=== rosterretry
+PASS retry: dances again as the slot {'beats': [9, 27], 'p': [(25, 0), (2, 0)]}
+PASS retry: slot 25 bound to id 34 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'SHORTY'}, 'window': {'tex': (53096, 11720), 'alt_tex': (53188, 11716), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed': '0x
+ALL PASS []
+=== rosterpractice
+PASS Practice game type {'gametype': 3}
+PASS practice: other side is 0xFF, this side is the slot {'packed': ['0x19', '0xff'], 'p': (25, 0)}
+PASS practice: slot 25 bound to id 34 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'SHORTY'}, 'window': {'tex': (53096, 11720), 'alt_tex': (53188, 11716), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed': 
+ALL PASS []
+=== bisect_stage
+PASS native Shorty on stage 21 reaches beat 6 {'p': [(5, 0), (2, 0)], 'frame': 4008}
+ALL PASS []
+=== bisect_char
+PASS Shorty (BAG1) on stage 0 reaches beat 6 {'p': [(25, 0), (2, 0)], 'frame': 3618}
+ALL PASS []

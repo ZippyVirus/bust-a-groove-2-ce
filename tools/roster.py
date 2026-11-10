@@ -213,6 +213,10 @@ def record_bytes(character, old_tables, file_rows):
             blocks[side].append([vs.new + slot * vs.elem, bytearray(struct.pack('<I', names))])
         # the prop loader's class for this slot (prop_hook): every record writes it, so a slot keeps no stale class
         blocks[side].append([N.reserved('PropClass') + slot - PROP_FIRST, bytearray((prop_value(character, slot),))])
+        # the slot's id-branch byte (tools/roster_template_branches.py): its template for a record with
+        # template_branches, else the slot itself; every record writes it, so a slot keeps no stale branch
+        import roster_template_branches as TB
+        blocks[side].append([TB.BRANCH + slot, bytearray((TB.branch_value(character, slot),))])
     stage = character.get('stage')
     # the stage's own directory entry, for the stage window, and where its 14 host values are
     head = (directory_entry(file_rows, stage['row']) if stage else bytes(4)) + \
@@ -326,6 +330,8 @@ def install(exe, files, old_tables):
     prop = N.reserved('PropClass')
     exe[off(prop):off(prop) + SLOT_FIRST + 2 - PROP_FIRST] = prop_table()
     prop_hook(exe, prop)
+    import roster_template_branches as TB
+    TB.install(exe)                 # id-specific sites read BRANCH[id]; records write the slots' bytes
     import native_tables as N
     entries_at = N.reserved('PoolEntries')
     table = bytearray(b'\xff' * 16)            # 0xFF: no entry

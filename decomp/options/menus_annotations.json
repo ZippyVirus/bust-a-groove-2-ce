@@ -69,6 +69,22 @@
           "confidence": "Confirmed",
           "evidence": "Linked menus.c",
           "comment": "Native control-legend scaled sprite helper."
+        },
+        {
+          "entry": "800A67A0",
+          "name": "CE_SoundtrackPortsUpdate",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE code (2026-11-09): linked tools/options_menus/soundtrack_ports.c (tools/options_menus/soundtrack_pages.py, receipt decomp/options/soundtrack_ports_import.json); tools/test_soundtrack_pages.py runs it.",
+          "comment": "TWEAKS > SOUNDTRACK pages, update chain head (800A0000): PAGE row (Cross arms, Left/Right page), Up/Down wrap within the page, US/JP box open and store for every song row; then the previous update (WIDESCREEN).",
+          "prototype": "void CE_SoundtrackPortsUpdate(void)"
+        },
+        {
+          "entry": "800A6A40",
+          "name": "CE_SoundtrackPortsDispatch",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE code (2026-11-09): linked tools/options_menus/soundtrack_ports.c (tools/options_menus/soundtrack_pages.py, receipt decomp/options/soundtrack_ports_import.json); tools/test_soundtrack_pages.py runs it.",
+          "comment": "TWEAKS > SOUNDTRACK pages, dispatch chain head (800A0010): selector arrows while the PAGE row is armed, the previous dispatch, then the PAGE row and the page's song labels and US/JP values.",
+          "prototype": "void CE_SoundtrackPortsDispatch(void * native)"
         }
       ],
       "comments": [],

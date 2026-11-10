@@ -147,10 +147,13 @@ def parens(p):
 
 
 def make():
+    """Kelly's song and glyph edits. Her SOUNDTRACK row 5 (soundtrack_row, kept for the record) was superseded on
+    2026-11-09 by the paged SOUNDTRACK of tools/options_menus/soundtrack_pages.py (tools/shorty1_studio.options_edits),
+    which owns soundtrack_ports.c and its receipt now; this returns that plan's receipt when it is built."""
     p = hs.Plan()
     songs(p)
     parens(p)
-    receipt = soundtrack_row(p)
+    receipt = json.loads(MENU_RECEIPT.read_text()) if MENU_RECEIPT.exists() else None
     return p, receipt
 
 
@@ -162,9 +165,7 @@ def main():
     p, receipt = make()
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK/'plan.json').write_text(json.dumps(p.changes, indent=2) + '\n')
-    print(json.dumps({k: len(v) for k, v in p.changes.items()}), 'code', len(bytes.fromhex(receipt['allocation']).rstrip(b'\0')), 'B')
-    if a.offline or a.apply:
-        MENU_RECEIPT.write_text(json.dumps(receipt, indent=1) + '\n', encoding='utf-8', newline='\n')
+    print(json.dumps({k: len(v) for k, v in p.changes.items()}))
     if a.offline:
         import widescreen
         widescreen.write_offline(p)

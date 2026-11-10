@@ -360,6 +360,7 @@ class Pool(unittest.TestCase):
             return sum(i == 0 or v.get('identity') != variants[i - 1].get('identity') for i, v in enumerate(variants))
         self.assertEqual(entries(families['Heat']), 2)
         self.assertEqual(entries(families['Kelly']), 2)     # BAG2 Kelly and Kelly (BAG1), 2026-11-07
+        self.assertEqual(entries(families['Shorty']), 2)    # BAG2 Shorty and Shorty (BAG1), 2026-11-09
         for name in ('Frida', 'Hamm', 'Pinky', 'Gas-O', 'Burger Dog', 'Hiro'):
             self.assertEqual(entries(families[name]), 1, name)
 

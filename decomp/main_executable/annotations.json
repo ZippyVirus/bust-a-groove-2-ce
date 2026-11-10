@@ -1171,6 +1171,61 @@
    "name": "SharedArchive_LoadEntry8",
    "confidence": "Likely",
    "evidence": "2026-11-06 Studio pseudocode: loads BUST2.BIN entry 8 until DFS magic, copies child 0 to the buffer, builds an index with 800140EC, uploads its TIMs (TimTable_DecompressUpload 0x80055FCC), stores the index pointer, returns bytes used."
+  },
+  {
+   "address": "80030704",
+   "component": "Main Executable",
+   "name": "Actor_LoadCompanion",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-09 Studio pseudocode and bytes: reads the next model-package child (Archive_GetChild), shares the main actor's clip data (+0x10), writes id/side+2/costume, node list, clip tables +0x820..+0x82C, node maps 0xFF, then the companion's node map: id 6 -> 801CF6B0/801D6D04, id 12 -> 801CED3C/801D6390 (overlay +0x282C), else CharOverlay_Init[side][id]; inactive (+0 = 0); stores it in slots[1]. Called from Actor_LoadModelPackage for ids 5 (companion 12), 6, 10, 14. decomp/main_executable/readable/template_branches.c, tools/roster_template_branches.py (2026-11-09)"
+  },
+  {
+   "address": "8002C0EC",
+   "component": "Main Executable",
+   "name": "Actor_PoseSelect",
+   "confidence": "Confirmed",
+   "label_only": true,
+   "evidence": "2026-11-09 bytes: id 5 -> 8002C1AC (pose 80012AE0, then overlay +0x396C hair 801CFE7C/801D74D0), id 4 -> 8002C128 (overlay 801CFFFC/801D7650), id 7 -> 8002C20C (801CD734/801D4550), else 8002C2C4 (pose 80012F84). Entered from 8002C0B0/8002C0DC and, for non-Columbo companions, 8002C0C0 (CE: retargeted from 8002C0F4). CE link time: reads BRANCH[id] 80028A00. decomp/main_executable/readable/template_branches.c, tools/roster_template_branches.py (2026-11-09)"
+  },
+  {
+   "address": "8002C0B8",
+   "component": "Main Executable",
+   "name": "Actor_CompanionPrePose",
+   "confidence": "Confirmed",
+   "label_only": true,
+   "evidence": "2026-11-09 bytes: a companion with id 12 (Columbo) calls overlay +0x4410 (801D0920 P1 / 801D7F74 P2) before Actor_PoseSelect. decomp/main_executable/readable/template_branches.c, tools/roster_template_branches.py (2026-11-09)"
+  },
+  {
+   "address": "80030EB8",
+   "component": "Main Executable",
+   "name": "ActorLoad_CompanionSelect",
+   "confidence": "Confirmed",
+   "label_only": true,
+   "evidence": "2026-11-09 bytes: Actor_LoadModelPackage creates a companion for id 6 (80030F28), 5 (80030EFC, companion id 12 = Columbo from child 2), 10 (80030F64), 14 (8003100C), else slots[1] = 0. CE link time: reads BRANCH[id]. decomp/main_executable/readable/template_branches.c, tools/roster_template_branches.py (2026-11-09)"
+  },
+  {
+   "address": "80027E2C",
+   "component": "Main Executable",
+   "name": "ActorClip_PlaceShortyCompanion",
+   "confidence": "Confirmed",
+   "label_only": true,
+   "evidence": "2026-11-09 bytes/pseudocode: Actor_RequestClip clips 0xA0..0xA4 outside game types 3/4: id 5 places the companion (80060E34+side*8) at her root offset plus the spawn difference; 10/14 at 80027EC0. CE link time: BRANCH[id] loaded at 80027DFC. decomp/main_executable/readable/template_branches.c, tools/roster_template_branches.py (2026-11-09)"
+  },
+  {
+   "address": "800289D4",
+   "component": "Main Executable",
+   "name": "ActorClip_MirrorToCompanion",
+   "confidence": "Confirmed",
+   "label_only": true,
+   "evidence": "2026-11-09 bytes/pseudocode: Actor_RequestClip end: outside game type 4, ids 5 and 6 repeat the request on an active companion (8002ABA8 with 80060D14 / 80060DAC); two identical bodies. CE link time: one body for id 6 or BRANCH[id] 5, the other's words hold BRANCH (80028A00). decomp/main_executable/readable/template_branches.c, tools/roster_template_branches.py (2026-11-09)"
+  },
+  {
+   "address": "80028A00",
+   "component": "Main Executable",
+   "name": "CE_TemplateBranch",
+   "confidence": "Confirmed",
+   "label_only": true,
+   "evidence": "NEW CE 2026-11-09: 32-byte id -> branch-id table written at link time into the freed id-5 copy of the companion clip request (800289FC..80028A84); identity except the roster slots 25/26, which each roster record writes (template when template_branches, else the slot). decomp/main_executable/readable/template_branches.c, tools/roster_template_branches.py (2026-11-09)"
   }
  ],
  "globals": [
@@ -1605,6 +1660,14 @@
    "confidence": "Confirmed",
    "evidence": "[side & 1][character] event handler used by Actor_SendEvent (80030600).",
    "comment": "Main executable global."
+  },
+  {
+   "address": "80060E30",
+   "name": "g_DancerObjects",
+   "type": "Actor *[2][2]",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-09: {P1, P1 companion, P2, P2 companion}; companions created by Actor_LoadCompanion (ids 5/6/10/14), cleared at 800330B4 for a missing side; read by Actor_RequestClip, Fever_LoadStep, Match_ReplayReset, Actor_GetWorldCenter (kitty_claw.c uses the same name).",
+   "comment": "Relinked by the global-data relink like other BSS."
   }
  ]
 }
