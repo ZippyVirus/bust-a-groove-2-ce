@@ -30,8 +30,8 @@ Levels: native median -11.85 dBFS (tracks 0..11, `notes/song_volume_20261026/lev
   requests by +4/+8 under soundtrack bits), and channel 6 only while channel 2 of the same file is silent (6 is
   the +4 target of 2). `python tools/xa_extend.py channels` lists them: E06..E18 even files ch 3; E19 ch 3/6;
   E20 0/3/6; E21 1/3/6; E22 0/3/6; E23 1/3/6; E24 1/3/6.
-- One extension grows a file to 8 x (longest song) sectors whatever its channels hold, so both songs share one
-  file. Of the files with two eligible channels among 0/1/3, E22 is the largest (3008 sectors), so the cheapest.
+- One extension grows a file to 8 x (longest song + the silent rows after its cutoff) sectors whatever its channels
+  hold, so both songs share one file. Of the files with two eligible channels among 0/1/3, E22 is the largest (3008 sectors), so the cheapest.
   Its channel 6 (track 206) stays free for a later song of up to 2906 sectors at no further disc cost.
 - E22's audio: ch 1 = track 201, Bi-O's backstory (ending 9 requests it at t=6120); ch 5/7 = ending_themes JP
   copies. All keep their sectors and positions. No ending music list (all 18 read) requests 200 or 203.
@@ -42,7 +42,8 @@ Shorty), at most 3 per file (E19..E24) and 1 in each even file E06..E18.
 
 ## Disc growth
 
-BUST2E22.XA 3008 -> 23256 sectors (**+20,248 sectors**, about 47.6 MB at 2352 B). Current candidate
+BUST2E22.XA 3008 -> 24600 sectors (**+21,592 sectors**, about 50.8 MB at 2352 B; 23,256 before the silent rows
+of 2026-11-10, see "The end of the file" below). Current candidate
 `BAG2CE_USA.bin` = 275,247 sectors: 74-min CD-R (333,000) free 57,753 -> **37,505 after**; 80-min (360,000)
 84,753 -> 64,505.
 
@@ -75,3 +76,28 @@ not be rerun for this: it never reads the port_songs output, and its report/cach
 - Bi-O's ending (DEBUG > ENDING VIEWER, character 9) still plays its backstory clip from the grown E22 (track 201)
   and its JP theme copies.
 - The image still fits the chosen CD-R size; mkpsxiso places the larger file (LBA shift of later files only).
+
+## The end of the file (2026-11-10)
+
+**Problem (Confirmed: bytes and disc layout; not heard).** The first layout made BUST2E22 exactly 8 x 2907 sectors: the
+USA song's last audio sector sat in the file's last row. Xa_Update (80035AA8) stops a track when its clock reaches the
+duration entry, here 156 s = ceil(2907 / 18.75), which is 0.96 s (18 rows, 144 sectors) after the song's last sector.
+Until the stop the drive reads on. The next file on the disc is BUST2E23.XA, its sectors carry the same XA file number
+(1), and its channel 0 holds audio from its first sector (track 208, a scene clip of Heat's ending), so the filter
+"file 1, channel 0" passes it: whenever track 200 is played to its end, up to a second of an ending clip could sound
+after the song. The JP song (2834 sectors) ended 73 rows before the file did and was not affected. In an ordinary match
+the song is cut earlier (the chart ends at 147 s, then the result or Fever restarts the XA clock), so this needs a
+play-through to the song's last second.
+
+**Runtime (build 9, `runtime/feverend.py`, 2026-11-10).** In a match that ends with Fever the song is not cut at the
+chart's end: track 200 played until its clock reached 9,348 of 9,360 frames, and only then did the Fever theme (track
+22) start. The read position ran ahead of the clock by about 1.6 s: at clock 153.8 s it was at sector 23,312 of the
+file and at 155.8 s at 23,615, both past the old end of the file (23,256). So with the first layout the last two to
+three seconds before "Fever Time" were read from BUST2E23 channel 0. In build 9 (57 guard rows, 23,856 sectors) every
+sample of track 200 was inside BUST2E22 and no other XA track was requested (tracks seen: 200, 22, then the result's 15).
+
+**Fix.** `xa_extend.extend` keeps `rows_for(song) = ceil(duration entry * 18.75) + GUARD_ROWS` rows for every song, so
+the read stays in this file's silent slots until the cutoff. GUARD_ROWS is 150 (8 s; 57 in build 9, which left 1.4 s
+beyond the furthest position logged): 3075 rows, 24,600 sectors.
+`check_extended` refuses a file that ends before a song's cutoff; `test_songs_are_cut_off_inside_the_file`.
+The retail song files are not exposed the same way: a port song laid into BUST2_03/04 is shorter than its file.

@@ -1,0 +1,16 @@
+PASS Kelly (1G): slot 25 dances {'p': (25, 0), 'actor_id': 25}
+PASS hair: kelly1_pose entered every frame {'hits': 30, 'frames': 31, 'args': ('0x80128DB0', '0x80128B2C', '0x80127E34'), 'want': ('0x80128db0', '0x80128b2c', '0x80127e34')}
+axis length of node 13 134.2 y-axis spread per node (13..17) x/y/z [79, 88, 177, 99, 27, 102, 120, 29, 69, 159, 79, 97, 121, 64, 120]
+PASS hair: segments 14..17 swing (their y axes move by more than 15% of their length over 3 s) {'spread': [79, 88, 177, 99, 27, 102, 120, 29, 69, 159, 79, 97, 121, 64, 120], 'base': 134.2}
+PASS hair: segment axes keep the length of the other nodes (+- 3%) {'lo': 0.991, 'hi': 1.004}
+ALL PASS []
+PASS debug id 34 as P1: dances past beat 8 {'beats': [9, 26], 'p': [(25, 0), (2, 0)]}
+PASS debug: slot 25 bound to id 34 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'SHORTY'}, 'window': {'tex': (53096, 11720), 'alt_tex': (53188, 11716), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed': '0x19', 'roster': '22002200'}
+PASS debug: marker chose her stage 21 {'marker': '0x95'}
+PASS debug: US song (track 200) by default {'track': 200}
+ALL PASS []
+PASS hair: her hair spring entry runs every frame {'hits': 30, 'frames': 31, 'note': 'P2 is Comet (no id-5 branch): every hit is her slot'}
+PASS hair: it changes node 13 (left pigtail) after posing {'changed': [True, True, True]}
+ALL PASS []
+files [(120158, 147318, '//XA/BUST2_03.XA'), (245990, 269246, '//XA/BUST2E22.XA'), (269246, 271350, '//XA/BUST2E23.XA')]
+track at beat 16: 200

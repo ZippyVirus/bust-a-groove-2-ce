@@ -44,8 +44,8 @@ class Extend(unittest.TestCase):
         ext = X.extend(data, {0: tune, 3: tune[:6]})
         X.check_extended(data, ext, {0: tune, 3: tune[:6]})
         new = X.sectors_of(ext)
-        rows = X.rows_for(10)                    # duration entry 1 s = 19 rows, + the 57 guard rows
-        self.assertEqual((rows, len(new)), (76, 76 * 8))
+        rows = X.rows_for(10)                    # duration entry 1 s = 19 rows, + the 150 guard rows
+        self.assertEqual((rows, len(new)), (169, 169 * 8))
         self.assertEqual(new[-1], X.sectors_of(data)[-1])
         for i, s in enumerate(X.sectors_of(data)[:-1]):
             if i % 8 not in (0, 3):
@@ -65,12 +65,12 @@ class Extend(unittest.TestCase):
     def test_channel_7_song_keeps_the_last_slot_free(self):
         data = synthetic()
         ext = X.extend(data, {7: song(10)})
-        self.assertEqual(len(ext) // S, 76 * 8)           # the guard rows already keep the last slot free
+        self.assertEqual(len(ext) // S, 169 * 8)          # the guard rows already keep the last slot free
         self.assertFalse(X.is_audio(X.sectors_of(ext)[-1]))
         X.check_extended(data, ext, {7: song(10)})
 
     def test_short_song_does_not_grow_the_file(self):
-        data = synthetic(rows=80)                # longer than the song's cutoff + guard (76 rows)
+        data = synthetic(rows=180)               # longer than the song's cutoff + guard (169 rows)
         self.assertEqual(len(X.extend(data, {2: song(4)})), len(data))
 
     def test_file_never_ends_at_the_song(self):
@@ -163,7 +163,7 @@ class ShortySongs(unittest.TestCase):
         ext = path.read_bytes()
         base = X.base_path('BUST2E22.XA').read_bytes()
         X.check_extended(base, ext, {p['channel']: p['sectors'] for p in self.placements})
-        self.assertEqual(len(ext) // S, 23856)
+        self.assertEqual(len(ext) // S, 24600)
 
     def test_songs_are_cut_off_inside_the_file(self):
         """The track is stopped when its clock reaches the duration entry, up to a second after the song's last
@@ -175,8 +175,10 @@ class ShortySongs(unittest.TestCase):
             n = len(p['sectors'])
             track = X.track_of(p['file'], p['channel'])
             self.assertEqual(X.duration_entry(n), durations[track])
-            self.assertGreaterEqual(X.rows_for(n), durations[track] * 18.75 + 3 * 18.75)
-        self.assertEqual(max(X.rows_for(len(p['sectors'])) for p in self.placements), 2982)
+            self.assertGreaterEqual(X.rows_for(n), durations[track] * 18.75 + 8 * 18.75)
+        # 2026-11-10 runtime log: with track 200 still playing the read position reached row 2952 (sector 23,615)
+        self.assertGreater(max(X.rows_for(len(p['sectors'])) for p in self.placements), 2952 + 100)
+        self.assertEqual(max(X.rows_for(len(p['sectors'])) for p in self.placements), 3075)
         path = X.OUT / 'BUST2E22.XA'
         if not path.exists():
             self.skipTest('port songs not generated (python tools/xa_extend.py)')

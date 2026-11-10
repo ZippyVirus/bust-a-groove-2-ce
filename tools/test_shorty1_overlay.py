@@ -373,6 +373,23 @@ class Shorty1OverlayTests(unittest.TestCase):
         self.assertIn('sum = x * x + y * y + z * z;', src)
         self.assertIn('v[0] = (x * f) >> shift;', src)
 
+    def test_columbo_gets_the_clip_aliases(self):
+        """His actor has its own clip tables (Actor_LoadCompanion 80030704), built by the same loader routines as hers
+        (800123E8 / 80012418 / 80012490: an empty slot of the clip block = null clip, 0 frames). Once released he
+        repeats her clip requests, and an empty slot divides by 0 in 8002AA5C (`break` 8002AB14: the match froze at
+        her clip 12, runtime 2026-11-10). Both node maps call the shared aliasing."""
+        self.assertEqual(word(self.exe, 0x800307E8), j(0x800123E8, 3))        # companion: the same three builders
+        self.assertEqual(word(self.exe, 0x80030818), j(0x80012418, 3))
+        self.assertEqual(word(self.exe, 0x8003082C), j(0x80012490, 3))
+        self.assertEqual(word(self.exe, 0x80030B28), j(0x800123E8, 3))        # main actor
+        self.assertEqual(word(self.exe, 0x8002AB14) & 0xFC00003F, 0x0000000D)  # break after divu by the frame count
+        for base in so.BASES:
+            target = j(self.names(base)['clip_aliases'], 3)
+            for routine in ('shorty1_node_map', 'shorty1_columbo_map'):
+                code = self.blocks(base)[routine][2]
+                words = struct.unpack(f'<{len(code) // 4}I', code[:len(code) // 4 * 4])
+                self.assertIn(target, words, (hex(base), routine))
+
     def test_rsqrt_table_is_the_overlays(self):
         src = (so.SOURCE_DIR / 'shorty1_hair.c').read_text()
         table = re.search(r'rsqrt_table\[192\] = \{(.*?)\};', src, re.S).group(1)

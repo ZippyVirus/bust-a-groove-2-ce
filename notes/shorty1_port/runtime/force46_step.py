@@ -38,9 +38,9 @@ while time.monotonic() - t < 60 and not done:
     call('continue')
 call('breakpoint', action='clear')
 call('pause') if call('get_status')['state'] != 'paused' else None
-for k in range(1, 41):
+for k in range(1, 97):
     call('frame_step'); call('wait_for_pause')
-    if k % 4 == 0:
+    if k % 4 == 0 or k < 4:
         print(k, 'her clip', struct.unpack('<H', rt(a + 0x154C, 2))[0], comp_state(), flush=True)
         T.save(f'step_{k:02d}')
 call('continue')

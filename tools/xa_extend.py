@@ -16,9 +16,10 @@ Layout rules (checked by tools/test_xa_extend.py):
   copies are rewritten and the form-2 EDC recomputed (as tools/build_kelly1.install_songs does);
 - the file's last slot is never song audio (a row is added when it would be);
 - **a song never ends at the end of its file** (2026-11-10): Xa_Update stops a track when its clock reaches the
-  duration entry, ceil(sectors / 18.75) seconds, up to a second after the song's last sector. Until then the drive
-  keeps reading, and the XA filter (file number 1, the song's channel) also passes the next file on the disc
-  (BUST2E23 channel 0, Heat's ending clip, follows BUST2E22). So the file is at least
+  duration entry, ceil(sectors / 18.75) seconds, up to a second after the song's last sector, and the drive runs
+  ahead of that clock (measured 1.6 s: at clock 155.8 s the read position was row 2952 of a 2907-row song). Until
+  the stop the drive keeps reading, and the XA filter (file number 1, the song's channel) also passes the next file
+  on the disc (BUST2E23 channel 0, Heat's ending clip, follows BUST2E22). So the file is at least
   ceil(duration entry * 18.75) + GUARD_ROWS rows long: the read stays in this file's silent slots.
 
 Channel policy (eligible()): since 2026-11-06 tools/ending_themes.py owns, in BUST2E01..E23, every track in
@@ -55,7 +56,8 @@ MOVED_CHANNELS = (2, 4, 5, 7)              # ending music-list soundtrack moves 
 PORT_SONGS = ('build_shorty1',)            # modules with song_placements(); later ports add theirs here
 GEN = 2                                    # bump to invalidate cached outputs
 ROWS_PER_SECOND = 18.75                    # one channel's sectors a second (150 sectors / 8 channels)
-GUARD_ROWS = 57                            # 3 s of silent rows after the duration entry's cutoff
+GUARD_ROWS = 150                           # 8 s of silent rows after the duration entry's cutoff (the drive's
+                                           # read position led the clock by 1.6 s in the runtime log, 2026-11-10)
 
 
 def duration_entry(sectors):

@@ -81,24 +81,37 @@ static const u8 track_map[60] __attribute__((section(".rodata.map"))) = {
  * Confirmed). */
 static const u8 hand_nodes[4] __attribute__((section(".rodata.map"))) = {12, 8, 7, 5};
 
+/* Shared by her node map and Columbo's; linked into the effect block (the tool's `*shorty1_overlay.o(.text*)`),
+ * so both entries stay at the start of their own blocks. */
+__attribute__((noinline)) static void clip_aliases(u8 *chr);
+
 /* CharOverlay_Init, BAG1 801DA8FC (+ the shared clip aliasing every BAG1 port applies here). */
 void shorty1_node_map(u8 *chr)
+{
+    int i;
+
+    clip_aliases(chr);
+    for (i = 0; i < 60; i++)
+        chr[CHAR_TRACKS + i] = track_map[i];
+    for (i = 0; i < 4; i++)
+        chr[CHAR_HANDS + i] = hand_nodes[i];
+}
+
+/* The shared clip aliasing of every BAG1 port, for one actor's clip tables. BAG2's loaders (main actor 80030A4C,
+ * companion 80030704) both build the tables with Clip_* 800123E8 / 80012418 / 80012490, which leave an empty slot
+ * of the clip block with a null clip, null event list and 0 frames. */
+static void clip_aliases(u8 *chr)
 {
     void **clips = AT(chr, CHAR_CLIPS, void **);
     u16 *frames = AT(chr, CHAR_FRAMES, u16 *);
     void **events = AT(chr, CHAR_EVENTS, void **);
     const ClipAlias *a;
-    int i;
 
     for (a = clip_alias; a->index != 0xFF; a++) {
         clips[a->index] = clips[a->source];
         events[a->index] = events[a->source];
         frames[a->index] = frames[a->source];
     }
-    for (i = 0; i < 60; i++)
-        chr[CHAR_TRACKS + i] = track_map[i];
-    for (i = 0; i < 4; i++)
-        chr[CHAR_HANDS + i] = hand_nodes[i];
 }
 
 /* Hand codes 0x10000 / 0x10001 (BAG1 801DADC0 / 801DADD8): the root's child is node 21 (her body with
@@ -202,12 +215,17 @@ void shorty1_attack(u8 *chr, int value, int frames)
  * Actor_LoadCompanion 80030704 calls +0x282C directly). BAG1 +0x36B4 -> BAG2 +0x7CC, +0x36D2 -> +0x7EA,
  * +0x36F2/3 -> +0x80A/B; +0x80C/D (BAG2-only feet pair) = 7, 5: his legs 2->6->7 and 3->4->5, the nodes BAG2's own
  * Columbo map writes (801CED3C). Checked against the BAG1 bytes 801DA9F0..801DAA98 (notes/shorty1_port/TEMPLATE_BRANCHES.md s3).
- * Written without static tables: this block's room holds code only. */
+ * Written without static tables: this block's room holds code only.
+ * His actor shares her clip block and has its own clip tables, built by the same loader routines: the aliased slots
+ * are empty in his tables too. Once he is released the executable repeats her clip requests on him (Actor_RequestClip
+ * 800289D4), and a request for an empty slot divides by its frame count in 8002AA5C: `break` at 8002AB14, the game
+ * stops (runtime 2026-11-10, her clip 12 at beat 144). So his tables take the same aliases here. */
 void shorty1_columbo_map(u8 *chr)
 {
     u8 *r1 = chr + 0x7CC, *r3 = chr + 0x7EA;
     int i;
 
+    clip_aliases(chr);
     for (i = 0; i < 14; i++)
         r1[i] = (u8)i;                 /* root 1/2 tracks 0..13 */
     r1[14] = 16;

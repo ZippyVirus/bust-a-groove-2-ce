@@ -140,7 +140,9 @@ def options_edits(p, registry=None, receipt_path=RECEIPT, work=WORK):
     if bits not in (OLD_BITS, bytes(4)):
         raise ValueError(f'{PAGES} {BITS:08X}: SOUNDTRACK bit table changed; reconcile')
 
-    p.put(PAGES, LABEL_POINTERS, empty, 'SOUNDTRACK rows are drawn by soundtrack_ports.c (pages)', False)
+    # As code: canonical Studio lists these pointer words as instructions, and patch_bytes refuses a data change
+    # over an instruction ("Memory change conflicts with instruction at 8009e5d8", integration 2026-11-10).
+    p.put(PAGES, LABEL_POINTERS, empty, 'SOUNDTRACK rows are drawn by soundtrack_ports.c (pages)', True)
     p.put(PAGES, BITS, bytes(4), 'SOUNDTRACK bits are stored by soundtrack_ports.c (pages)', False)
     p.put(MENUS, MENU_BASE, desired, 'SOUNDTRACK pages C (soundtrack_ports.c)', True)
     p.jump(MENUS, CHAIN[0], symbols['CE_SoundtrackPortsUpdate'], why='SOUNDTRACK pages update wrapper')

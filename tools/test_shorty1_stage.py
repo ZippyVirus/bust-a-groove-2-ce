@@ -170,6 +170,13 @@ class Shorty1StageTests(unittest.TestCase):
         self.assertLessEqual(S.BASE+len(self.full), S.PACKAGE_LIMIT)
         self.assertEqual(S.gaso_comparison(), [12])
         self.assertEqual(self.slots[0x80055F64], S.TEX)
+        # the lamp/lottery bonus callback of every ported stage (tools/stage_bonus_bridge.py), in the zero padding
+        # before her body; the post-draw slot stays the empty stub
+        import stage_bonus_bridge
+        at = lambda a, n: bytes(self.full[a - S.BASE:a - S.BASE + n])
+        self.assertEqual(self.slots[0x80052F10], stage_bonus_bridge.ADDRESS)
+        self.assertEqual(at(stage_bonus_bridge.ADDRESS, len(stage_bonus_bridge.CODE)), stage_bonus_bridge.CODE)
+        self.assertEqual(at(self.slots[0x80052F78], 8), struct.pack('<II', 0x03E00008, 0))
 
     def test_relink_dry_run(self):
         """The global-data relink finds no unexplained use in her stage body (Kelly's body: none either)."""

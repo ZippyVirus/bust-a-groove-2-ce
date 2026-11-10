@@ -49,8 +49,9 @@ game types 0/4, and checks exits, stores, `a2` and the companion requests.
 Each roster record writes `BRANCH[slot]` (one block per side): its `template` when the registry record has
 **`"template_branches": true`**, else the slot id; every record writes it, so a slot keeps no stale branch.
 
-**Kelly (1G) must not set it**: BAG2 Kelly's id-4 branch calls +0x3AEC, inside kelly1_attack.c's code in her
-overlay. Her missing branch (BAG2 Kelly's own pose routine) is a separate question for her port. Burger Dog: none.
+**Kelly (1G) sets it since 2026-11-10**: BAG2 Kelly's id-4 branch calls +0x3AEC, where her own pose with the hair
+spring now stands (`kelly1_pose`, `notes/kelly1_port/OVERLAY.md` s9). Before that the offset was inside
+kelly1_attack.c's code and the flag had to stay off. Burger Dog: none.
 
 ## 3. What the main session must do
 
@@ -107,3 +108,37 @@ overlay. Her missing branch (BAG2 Kelly's own pose routine) is a separate questi
   the release in BAG1. Open: map BAG2's companion placement (Actor_RequestClip's id-5 anchor copies at 80027E2C and the
   companion pose path 8002C0B8) and move the jump onto it, then set COLUMBO_RELEASE 1 and rerun force46.py.
 - Her pigtail spring is entered through the template branch (breakpoint check in HANDOFF.md).
+
+## 6. Columbo's jump-off (2026-11-10, build 8, port 2373)
+
+**Cause (Confirmed).** The jump was written to +0x14D8..+0x14E0, the translation of +0x14C4. The frame both games pass
+to the pose is another one: BAG1 80031040 passes `dancer + 0x4388` (translation +0x439C.., what BAG1 801DAED0 and the
+jump write), BAG2 8002BEB4 passes `dancer + 0x14A4` (translation **+0x14B8..+0x14C0**). BAG2 Shorty's own Columbo code
+confirms it: her release 801CE8D4 copies a node position of hers into his +0x14B8/BC/C0 and her per-frame jump 801CE6D0
+(called from the id-12 pose hook +0x4410) moves the same three words, landing on his +0x1528.
+
+**Fix.** `shorty1_attack.c`: CHAR_POSE_X/Y/Z = +0x14B8/BC/C0 for the release and the jump; `COLUMBO_RELEASE 1`;
+BAG1's game-type test kept (80061560 == 4 -> BAG2 8005E6A4 == 4, the same test at the top of BAG2 Shorty's release).
+BAG1's other condition (side record 80068758[side] +4 >= 7) has no known twin and BAG2's own release has none.
+
+**Runtime.** `runtime/force46_step.py` (forced logical clip 42 = physical 46, frame-stepped): his actor comes on at her
+shoulder (y 857 with the floor at -137), rises to 1020 at frame 20, lands at frame 68 (y -137) about 500 units to her
+left, drifting 10 a frame while in the air; her body switches to the plain nodes at the release
+(`shots/columbo_jump_sheet.png`). `runtime/force46.py`: after landing he repeats her clip requests (6, 11, 21, 53)
+beside her for the rest of the match (`shots/columbo_after_sheet.png`). After he lands his x moves back towards her by
+about 5 a frame for a while: BAG2's own placement of an active companion, not this code (not traced).
+Not checked: the jump on side 1 (P2), the release reached by actual play (the CPU never chose clip 46 in four matches),
+a match restart after the release (BAG1 keeps him off until the overlay reloads; init resets the counter here).
+
+**Freeze found with the release on (Confirmed, build 8).** In a CPU 100 match the CPU released him by itself, and at
+beat 144 the game stopped in the BIOS exception loop: Excode BP, EPC 8002AB14, the `break` after `divu` by a clip's frame
+count in 8002AA5C (called from 8002ABA8, the clip player). His clip table had null entries for the 14 aliased slots
+(1, 4, 8, 12, 16, 50, 60, 61, 62, 66, 70, 71, 73, 97): Actor_LoadCompanion builds his own tables with the same routines
+as the main actor's loader (800123E8 / 80012418 / 80012490: an empty slot of the clip block gives a null clip and 0
+frames), and only her node map applied the shared BAG1 clip aliases. Once he is active Actor_RequestClip repeats her
+requests on him; her clip 12 was the first aliased one. Fix: `shorty1_columbo_map` (his node map, called by the loader
+right after his tables are built) applies the same aliases (`clip_aliases`, shared with `shorty1_node_map`);
+`test_columbo_gets_the_clip_aliases`. Fever_LoadStep rebuilds her tables from the clip block plus the Fever block (the
+aliased slots are empty again, for her as for every BAG1 port: Fever requests its own clips) and then points his
+tables at hers (80031644..80031670), so in Fever he is in the same position as she is. The forced-clip checks above
+never requested an aliased clip, which is why they passed.

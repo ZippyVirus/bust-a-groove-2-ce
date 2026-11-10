@@ -1,0 +1,30 @@
+files [(120494, 147654, '//XA/BUST2_03.XA'), (246326, 270182, '//XA/BUST2E22.XA'), (270182, 272286, '//XA/BUST2E23.XA')]
+track at beat 16: 200
+{'t': 0.08, 'state': 15, 'track': 200, 'elapsed': 6542, 'flags': 0, 'lba': 262905, 'file': '//XA/BUST2E22.XA', 'off': 16579, 'beat': 209, 'fever': 0, 'fstart': 0, 'columbo': 0}
+{'t': 20.11, 'state': 15, 'track': 200, 'elapsed': 8924, 'flags': 0, 'lba': 268878, 'file': '//XA/BUST2E22.XA', 'off': 22552, 'beat': 293, 'fever': 1, 'fstart': 0, 'columbo': 0}
+{'t': 24.02, 'state': 15, 'track': 65535, 'elapsed': 12, 'flags': 0, 'lba': 47562, 'file': '/BUST2.BIN', 'off': 47376, 'beat': 293, 'fever': 1, 'fstart': 0, 'columbo': 0}
+{'t': 24.71, 'state': 15, 'track': 22, 'elapsed': 1, 'flags': 0, 'lba': 120652, 'file': '//XA/BUST2_03.XA', 'off': 158, 'beat': 293, 'fever': 1, 'fstart': 0, 'columbo': 0}
+{'t': 34.95, 'state': 33, 'track': 65535, 'elapsed': 3, 'flags': 0, 'lba': 47826, 'file': '/BUST2.BIN', 'off': 47640, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+{'t': 35.5, 'state': 20, 'track': 65535, 'elapsed': 67, 'flags': 0, 'lba': 731, 'file': '/BUST2.BIN', 'off': 545, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+{'t': 36.05, 'state': 20, 'track': 65535, 'elapsed': 25, 'flags': 0, 'lba': 80972, 'file': '//XA/BUST2_02.XA', 'off': 158, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+{'t': 36.36, 'state': 21, 'track': 15, 'elapsed': 29, 'flags': 0, 'lba': 81054, 'file': '//XA/BUST2_02.XA', 'off': 240, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+PASS fever end: tracks played {'tracks': [15, 22, 200, 65535], 'max_elapsed_frames': {15: 754, 22: 1157, 200: 9348, 65535: 101}}
+FAIL fever end: Columbo was released during the match and the match went on {'released_rows': 0}
+PASS fever end: Fever ran 
+PASS fever end: the CD never plays outside the playing track's file {'spill': [], 'count': 0}
+PASS fever end: Bi-O's backstory (track 201) is never requested {'tracks': [15, 22, 200, 65535]}
+FAILED: ['fever end: Columbo was released during the match and the match went on']
+PASS stage 21 loaded for the comparison {'marker': '0x95', 'p': [(25, 0), (26, 1)]}
+ALL PASS []
+PASS native Shorty: dances past beat 8 {'p': [(5, 0), (2, 0)], 'id': 5, 'companion': '0x20c'}
+PASS native Pander: dances past beat 8 {'p': [(6, 0), (2, 0)], 'id': 6, 'companion': '0x206'}
+PASS native Kitty-N: dances past beat 8 {'p': [(7, 0), (2, 0)], 'id': 7, 'companion': None}
+PASS native Capoeira: dances past beat 8 {'p': [(10, 0), (2, 0)], 'id': 10, 'companion': '0x20a'}
+PASS native Chichi: dances past beat 8 {'p': [(14, 0), (2, 0)], 'id': 14, 'companion': '0x20e'}
+ALL PASS []
+PASS Kelly (1G): slot 25 dances {'p': (25, 0), 'actor_id': 25}
+PASS hair: kelly1_pose entered every frame {'hits': 30, 'frames': 31, 'args': ('0x80128DB0', '0x80128B2C', '0x80127E34'), 'want': ('0x80128db0', '0x80128b2c', '0x80127e34')}
+axis length of node 13 134.3 y-axis spread per node (13..17) x/y/z [99, 80, 140, 113, 72, 99, 128, 37, 97, 144, 39, 83, 112, 29, 72]
+PASS hair: segments 14..17 swing (their y axes move by more than 15% of their length over 3 s) {'spread': [99, 80, 140, 113, 72, 99, 128, 37, 97, 144, 39, 83, 112, 29, 72], 'base': 134.3}
+PASS hair: segment axes keep the length of the other nodes (+- 3%) {'lo': 0.989, 'hi': 1.003}
+ALL PASS []

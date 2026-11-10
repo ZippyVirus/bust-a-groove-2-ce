@@ -8,7 +8,8 @@ sys.path.insert(0, str(ROOT / 'notes/gaso_port/runtime'))
 import drv
 SHOTS = Path(__file__).resolve().parent / 'shots'
 if sys.argv[1] == 'boot':
-    drv.call('shutdown_system', save_resume_state=False)
+    if drv.call('get_status').get('state') != 'shutdown':
+        drv.call('shutdown_system', save_resume_state=False)
     drv.call('boot_game', path=r'C:\Bust a Groove 2 CE\roms\Bust A Groove (USA)\Bust A Groove (USA).cue', fast_boot=True)
     drv.call('set_speed', speed=2); time.sleep(20); name = 'bag1_00_boot'
 else:

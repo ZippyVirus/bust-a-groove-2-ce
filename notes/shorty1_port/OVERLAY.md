@@ -98,7 +98,9 @@ Mapping tables: headers of `shorty1_attack.c` and `shorty1_hair.c`. New twins fo
 TransposeMatrix 8004BA1C = 800462FC (byte-identical), dot product 80019D0C = 80035C48 (byte-identical),
 8004A0A8 = 800478BC (identical apart from calls; orthonormalize from z), ratan2 8004C45C = 8004765C (88/93),
 SFX pan 8008760E = **80080676** (both clip-event players store it the same way before Sfx_Play), char +1 (first
-posed frame) = BAG2 **+3** (BAG1 80031060 / BAG2 8002BF94), second actor frame +0x4388 = +0x14C4 (Likely).
+posed frame) = BAG2 **+3** (BAG1 80031060 / BAG2 8002BF94), actor pose frame +0x4388 = **+0x14A4** (Confirmed
+2026-11-10: the frame each game's pose branch passes to the pose; the first reading, +0x14C4, was wrong and left
+Columbo hanging: TEMPLATE_BRANCHES.md s6).
 
 Lengths: the candies run in BAG1 units (unlen() in, len() out; BAG1 floor 0 = her spawn height +0x1528); hair
 speed cap and fling converted with len() (Likely). Deviations: no Columbo unless her own second actor exists and has
@@ -119,3 +121,14 @@ divisions by 0 give 0; no opponent: candies fall over her.
   draws: **prop 0** unless second-actor support is added.
 - Not seen: the candies' size and height against a BAG1 run, the face places on her converted TIMs, the CLUT rows,
   the landing-sound spacing, Sfx_PlayOnVoice's mapping (Likely, Pinky's), the second-actor frame offsets.
+
+## 7. Corrections after the first runtime look (2026-11-10)
+
+- **normalize (801DC408) used the wrong GTE shift.** BAG1's commands are SQR(0) (0x4AA00428) and GPF0 (0x4B90003D):
+  neither product is shifted right by 12. The first C shifted both, so every axis `ortho_y` returned was 64 times too
+  short and both pigtails were scaled to nothing: they were missing on screen, which the 2026-11-09 checks (entry hit,
+  node 13 changed) could not show. Found on Kelly (1G)'s hair, which shares the code. Fixed in both files and pinned
+  by `test_normalize_uses_unshifted_gte_commands`. Build 8: a pigtail hangs behind her as in BAG1
+  (`runtime/shots/rosterdebug_03_debug_match.png` against `bag1_intro_12.png`).
+- **Columbo's jump** moves his pose frame, not +0x14C4 (TEMPLATE_BRANCHES.md s6); the release is on.
+- s6's two open points (the id-5 pose branch and Columbo's second actor) were closed by the template branches.

@@ -17,9 +17,22 @@ The sections below are history; this is the order that actually ran for a roster
 4. **Overlay**: decompile the whole BAG1 overlay, **including routines the executable calls directly by id** (Shorty's
    pigtail spring 801DC6F4 from 80031194, Kelly's 801DB5A0 from 80031100) and the targets of static `jalr` tables.
    For a template not used before, write a DEAD-range placement like `strike1_overlay.py` / `shorty1_overlay.py`.
-5. **Stage**: `<port>_stage.py` (Kelly's or Shorty's); assert every rewrite's old value.
-6. **Songs**: `tools/xa_extend.py` puts both regions' songs into silent channels of one ending file (the file grows to
-   songs x 8 sectors); duration/level entries are Studio edits in `<port>_studio.song_edits()`.
+   Three mistakes of 2026-11-09 that only the picture showed (2026-11-10): (a) **GTE command words**: read the `sf`
+   bit (bit 19) of every COP2 command. SQR(0) 0x4AA00428 and GPF0 0x4B90003D do not shift by 12; treating them as the
+   shifted forms made both hair springs' axes 64 times too short (pigtails and Kelly's hair collapsed to nothing).
+   (b) **The actor frame a second actor is placed by** is the one the pose branch passes to the pose: BAG1 `+0x4388`
+   (translation `+0x439C`) = BAG2 `+0x14A4` (`+0x14B8`), not `+0x14C4`. (c) **A companion has its own clip tables**
+   (Actor_LoadCompanion 80030704), built by the same routines as the main actor's, so its node map must apply the BAG1
+   clip aliases too: an aliased slot left empty divides by a 0 frame count in 8002AA5C once the executable repeats the
+   dancer's clip requests on it (`break` 8002AB14, the game stops). Check a new overlay routine by looking at it move
+   in both games, not by counting entries.
+5. **Stage**: `<port>_stage.py` (Kelly's or Shorty's); assert every rewrite's old value. Install the lamp/lottery
+   bonus callback (`stage_bonus_bridge.install(prefix, BASE)` as the update slot 80052F10) and add the stage's row to
+   `test_stage_bonus_bridge.STAGES`.
+6. **Songs**: `tools/xa_extend.py` puts both regions' songs into silent channels of one ending file; duration/level
+   entries are Studio edits in `<port>_studio.song_edits()`. The file grows to 8 x (longest song's cutoff + 150 silent
+   rows): a song must never end at the end of its file, because the track is only stopped at the duration entry (up
+   to a second later) and the XA filter also passes the next file on the disc (`notes/shorty1_port/SONGS.md`).
 7. **Registry**: `tools/bag1_ports.json` `ports` + `roster` (`stage.alt_track` / `alt_bit` = next free bit of save
    +0x3B), `stage_ring`, `pool_entries`; select stage entry with `counterpart`; named preview in row 212
    (`select_variants.NAMED_PREVIEWS`). SOUNDTRACK rows follow the registry (`tools/options_menus/soundtrack_rows.py`).
@@ -27,10 +40,17 @@ The sections below are history; this is the order that actually ran for a roster
    (template rows; twins such as 142/214 are reused by native ports, so exclude them from "untouched" checks) and
    `test_ported_end_shots`.
 9. **Test build**: `<port>_studio.py --offline`, `ce_build.py build --experiment community --out BAG2_build/tests/<port>`.
+   At integration the offline edits must come out of `edits.json` again before `--apply` (export canonical Studio
+   first: the plan's old bytes are Studio's), and an import receipt the offline run rewrote (SOUNDTRACK:
+   `decomp/options/soundtrack_ports_import.json`) must be the base's version, or its guard stops the apply
+   (`notes/shorty1_port/integrate.py`). Data edits over words Studio lists as instructions go in as code.
    A new stage grows the ring, so `SelectCursors_Setup`'s RANDOM-slot `li` needs `ce_c.py build` with Studio open
    (integration): until then only `test_stage_ring_places_ports_before_random` fails. Any edit to a C receipt input
    (`decomp/options/readable/*.c`, comments included) also needs that re-import.
 10. **Runtime**: own DuckStation copy and port; `notes/<port>/runtime/<port>_rt.py` (copied from `shorty_rt.py`).
+    Play at least one whole CPU 100 match through Fever to the result with the frame counter watched
+    (`notes/shorty1_port/runtime/feverend.py`): a forced-clip check of a rarely chosen move does not show what the
+    game does afterwards.
 
 Shared widescreen HUD rule (2026-11-02): retain the corrected sprite-to-quad
 sampling in `tools/widescreen/resident.S` and the mandatory widescreen/Options
@@ -1050,8 +1070,12 @@ SOUNDTRACK.md, TEMPLATE_BRANCHES.md).
   for id 5 only; it is not a prop (the registry has no `prop` for her).
 - **Model package limit** is Heat's row (340,816 B): her BAG1 clips and Columbo make 314,092 B, more than BAG2 Shorty's row.
 - **Songs in extended ending files** (`xa_extend.py`, first use): USA track 200 and JP track 203 in BUST2E22 channels 0/3;
-  the file grows from 3,008 to 23,256 sectors (+20,248, two songs for one extension). Ending files are found by name, so
-  the later LBAs simply move.
+  the file grows from 3,008 to 24,600 sectors (+21,592, two songs for one extension, with the silent rows after the
+  cutoff). Ending files are found by name, so the later LBAs simply move.
+- **Kelly (1G) follow-up (2026-11-10)**: her pose with the hair spring (BAG1 801DB5A0, called by the executable for id 4)
+  stands at BAG2 Kelly's id-4 pose entry +0x3AEC and her record takes `template_branches`
+  (`notes/kelly1_port/OVERLAY.md` s9).
+- **Columbo's jump-off** is on (`notes/shorty1_port/TEMPLATE_BRANCHES.md` s6).
 - **SOUNDTRACK pages** replaced Kelly's single row 5: a PAGE row with the Controller Remap arrows, four songs a page, rows
   from the registry (`soundtrack_rows.py`); `kelly1_studio.py` no longer compiles the row.
 

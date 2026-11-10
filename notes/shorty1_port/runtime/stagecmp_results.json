@@ -1,0 +1,51 @@
+{
+ "mode": "stagecmp",
+ "image": "C:\\workspace\\shorty1-port-20261109\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "stage 21 loaded for the comparison",
+   "ok": true,
+   "marker": "0x95",
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     26,
+     1
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "noop_port_intro_00.png",
+  "noop_port_intro_01.png",
+  "noop_port_intro_02.png",
+  "noop_port_intro_03.png",
+  "noop_port_intro_04.png",
+  "noop_port_intro_05.png",
+  "noop_port_intro_06.png",
+  "noop_port_intro_07.png",
+  "noop_port_intro_08.png",
+  "noop_port_intro_09.png",
+  "noop_port_intro_10.png",
+  "noop_port_intro_11.png",
+  "noop_port_intro_12.png",
+  "noop_port_intro_13.png",
+  "noop_port_intro_14.png",
+  "noop_port_intro_15.png",
+  "noop_port_intro_16.png",
+  "noop_port_intro_17.png",
+  "noop_port_intro_18.png",
+  "noop_port_intro_19.png",
+  "noop_port_intro_20.png",
+  "noop_port_intro_21.png",
+  "noop_port_intro_22.png",
+  "noop_port_intro_23.png",
+  "noop_port_intro_24.png",
+  "noop_port_intro_25.png",
+  "noop_port_intro_26.png"
+ ]
+}

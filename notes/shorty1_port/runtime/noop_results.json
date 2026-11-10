@@ -4,23 +4,67 @@
  "endpoint": "http://127.0.0.1:2373/mcp",
  "checks": [
   {
-   "name": "hair: her hair spring entry runs every frame",
+   "name": "Kelly (1G): slot 25 dances",
+   "ok": true,
+   "p": [
+    25,
+    0
+   ],
+   "actor_id": 25
+  },
+  {
+   "name": "hair: kelly1_pose entered every frame",
    "ok": true,
    "hits": 30,
    "frames": 31,
-   "a0_is_her": true
+   "args": [
+    "0x80128DB0",
+    "0x80128B2C",
+    "0x80127E34"
+   ],
+   "want": [
+    "0x80128db0",
+    "0x80128b2c",
+    "0x80127e34"
+   ]
   },
   {
-   "name": "hair: it changes node 13 (left pigtail) after posing",
+   "name": "hair: segments 14..17 swing (their y axes move by more than 15% of their length over 3 s)",
    "ok": true,
-   "changed": [
-    true,
-    true,
-    true
-   ]
+   "spread": [
+    99,
+    80,
+    140,
+    113,
+    72,
+    99,
+    128,
+    37,
+    97,
+    144,
+    39,
+    83,
+    112,
+    29,
+    72
+   ],
+   "base": 134.3
+  },
+  {
+   "name": "hair: segment axes keep the length of the other nodes (+- 3%)",
+   "ok": true,
+   "lo": 0.989,
+   "hi": 1.003
   }
  ],
  "shots": [
-  "noop_hair.png"
+  "noop_kelly_hair_00.png",
+  "noop_kelly_hair_01.png",
+  "noop_kelly_hair_02.png",
+  "noop_kelly_hair_03.png",
+  "noop_kelly_hair_04.png",
+  "noop_kelly_hair_05.png",
+  "noop_kelly_hair_06.png",
+  "noop_kelly_hair_07.png"
  ]
 }
