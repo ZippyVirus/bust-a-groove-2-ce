@@ -1,0 +1,52 @@
+{
+ "mode": "vs_p2",
+ "checks": [
+  {
+   "name": "gameplay reached beat 20",
+   "ok": true
+  },
+  {
+   "name": "Hiro packed on side 2",
+   "ok": true,
+   "packed": "0708"
+  },
+  {
+   "name": "P2 Hiro: JPN mesh data in RAM",
+   "ok": true,
+   "jp_only_found": 32,
+   "jp_only_windows": 33
+  },
+  {
+   "name": "P2 Hiro: no USA-only mesh data in RAM",
+   "ok": true,
+   "us_only_found": 0,
+   "us_only_windows": 34
+  },
+  {
+   "name": "P2 Hiro: VRAM icon cell equals retail JPN",
+   "ok": true
+  },
+  {
+   "name": "P2 Hiro: VRAM icon cell differs from retail USA",
+   "ok": true
+  },
+  {
+   "name": "match still running",
+   "ok": true,
+   "beats": [
+    114,
+    133
+   ]
+  }
+ ],
+ "states": [
+  [
+   919185,
+   33
+  ],
+  [
+   919186,
+   19
+  ]
+ ]
+}

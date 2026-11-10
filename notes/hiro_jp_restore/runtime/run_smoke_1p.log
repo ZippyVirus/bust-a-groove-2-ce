@@ -1,0 +1,11 @@
+===  one_player
+PASS left character select {'state': 15}
+PASS Hiro committed {'player': 8}
+PASS campaign gameplay reached beat 20 
+PASS 1P Hiro: JPN mesh data in RAM {'jp_only_found': 32, 'jp_only_windows': 33}
+PASS 1P Hiro: no USA-only mesh data in RAM {'us_only_found': 0, 'us_only_windows': 34}
+PASS 1P Hiro: VRAM icon cell equals retail JPN 
+PASS 1P Hiro: VRAM icon cell differs from retail USA 
+PASS P2 slot header intact 
+PASS match still running {'beats': [85, 105]}
+ALL PASS {'one_player': []}

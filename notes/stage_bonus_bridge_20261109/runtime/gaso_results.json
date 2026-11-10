@@ -1,0 +1,121 @@
+{
+ "case": "gaso",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\port-fixes-20261109",
+ "checks": [
+  {
+   "name": "select atlas in VRAM equals the built atlas (Hiro rows)",
+   "ok": true
+  },
+  {
+   "name": "stage ring slot 18",
+   "ok": true
+  },
+  {
+   "name": "dance section reached",
+   "ok": true
+  },
+  {
+   "name": "this stage is the one loaded (BAG1 body equals its row)",
+   "ok": true
+  },
+  {
+   "name": "bonus callback in RAM equals the disc",
+   "ok": true
+  },
+  {
+   "name": "no bonus before the finale",
+   "ok": true,
+   "sentinel": 0,
+   "latch": 0,
+   "scores": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "native HUD published the match",
+   "ok": true,
+   "owners": 1
+  },
+  {
+   "name": "sentinel went negative",
+   "ok": true,
+   "beat": 13
+  },
+  {
+   "name": "bonus latched",
+   "ok": true,
+   "beat": 13
+  },
+  {
+   "name": "both sides got eight measures",
+   "ok": true,
+   "peak": [
+    8,
+    0
+   ]
+  },
+  {
+   "name": "counters ran down",
+   "ok": true,
+   "distinct": 9
+  },
+  {
+   "name": "smoke state machine runs",
+   "ok": true,
+   "states": {
+    "1": 108,
+    "0": 338
+   },
+   "changes": 11
+  },
+  {
+   "name": "match running, or its song finished",
+   "ok": true,
+   "beats": [
+    243,
+    257
+   ],
+   "total": 320
+  }
+ ],
+ "timeline": [
+  {
+   "event": "owners",
+   "owners": 1,
+   "beat": 10
+  },
+  {
+   "event": "sentinel negative",
+   "beat": 13
+  },
+  {
+   "event": "latch",
+   "beat": 13,
+   "counters": [
+    8,
+    0
+   ]
+  }
+ ],
+ "stage_id": 0,
+ "before": {
+  "sentinel": 0,
+  "latch": 0,
+  "scores": [
+   0,
+   0
+  ]
+ },
+ "smoke_states": {
+  "1": 108,
+  "0": 338
+ },
+ "after": {
+  "sentinel": -1,
+  "scores": [
+   0,
+   0
+  ]
+ }
+}
