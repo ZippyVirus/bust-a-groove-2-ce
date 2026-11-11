@@ -64,17 +64,17 @@
    "name": "smoke state machine runs",
    "ok": true,
    "states": {
-    "0": 368,
-    "1": 79
+    "0": 266,
+    "1": 178
    },
-   "changes": 8
+   "changes": 18
   },
   {
    "name": "match running, or its song finished",
    "ok": true,
    "beats": [
-    229,
-    243
+    228,
+    242
    ],
    "total": 292
   }
@@ -86,16 +86,16 @@
    "beat": 10
   },
   {
-   "event": "sentinel negative",
-   "beat": 13
-  },
-  {
    "event": "latch",
    "beat": 13,
    "counters": [
-    8,
+    0,
     0
    ]
+  },
+  {
+   "event": "sentinel negative",
+   "beat": 13
   }
  ],
  "stage_id": 0,
@@ -108,8 +108,8 @@
   ]
  },
  "smoke_states": {
-  "0": 368,
-  "1": 79
+  "0": 266,
+  "1": 178
  },
  "after": {
   "sentinel": -1,

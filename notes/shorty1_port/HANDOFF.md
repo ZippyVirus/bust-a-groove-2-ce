@@ -208,3 +208,32 @@ not from audio.
 - Kelly (1G)'s hair on side 1 was seen only through `kelly_rt.py rostervs` passing (not looked at closely).
 - The lamp-bonus items its own handoff lists (`notes/stage_bonus_bridge_20261109/HANDOFF.md`), Hiro's second costume.
 - Pre-existing: `test_select_variants` fails 3 tests on main (not in the gate).
+
+## 2026-11-10, later: Burger Dog's floor fix merged, candidate rebuilt, branch pushed
+
+User: "Merge all new changes to candidate, and push as new branch." Of the branches with work not yet in this one, one
+is a finished game fix: `claude/project-thread-y54bvn` (1c4344d, 2026-11-07, Burger Dog floating above the floor:
+roster slots carry BAG1's bind offset; `notes/bdog_port/FLOAT_FIX.md`). Merged here as 59b24e7 (conflict in
+`tools/roster.py`: both sides add a per-slot block and an install step, both kept; the floor table 80052C7C and
+Actor_BindData 80029390 do not touch the template-branch sites). No Studio change; `g_SecretFloorOffset` 80052C9C
+renamed in Studio.
+
+**Candidate** rebuilt: sha256 `81f2ab7c41c78b6b22f64bff6925bb23a5338828484d60598ceec80ec8c8afa5`, gate **495 OK** (`build/candidate_build2.log`), copied to OneDrive by the wrapper.
+Cold boots (`runtime/candidate_checks2.sh`, log `runtime/candidate/run2.log`, port 2373, emulator PID 36564):
+**85 checks passed, none failed**: Burger Dog on Hamm's stage and stage 0 (spawn / permanent Y -81 and -52, the
+fix's own values), his VS and ONE PLAYER cases, Shorty (1G) rosterdebug / roster1p / rostervs, natives, columbo_full,
+feverend, Kelly (1G) tracks and hair, every port once, the groove bonus on Shorty (1G)'s, Hamm's and Kelly (1G)'s stages.
+
+**Pushed** as `candidate-20261110` (this branch's head; it carries main's unpushed Kelly (1G) commit 6b29ef1 too). main is
+untouched, nothing is published.
+
+Left out on purpose (not game changes, or old): the PsyQ / compilable-decomp branches `claude/vigorous-tesla-c1d276`
+and `claude/dreamy-robinson-a0e269` (decomp documents and tools), `codex/four-beat-guidance` and its integration
+branch (2026-10-30, never taken into main), `claude/cranky-goldwasser-ad65ef` and `claude/project-thread-1dx7cj`
+(2026-10-27, superseded), the retired Qwen branch, and the primary checkout's uncommitted tool edits
+(`tools/duckstation_http.py`, `docs/MULTI_LLM_WORKFLOW.md`).
+
+Seen while merging, not acted on: BAG1's bind gives id 5 (Shorty) a y offset of +0x38 in the same if-chain that gives
+Burger Dog -0x50 (FLOAT_FIX.md, "Cause"). Shorty (1G)'s record has no `bag1_draw_offset`; whether she stands about 37
+BAG2 units low against BAG1 was not measured.
+

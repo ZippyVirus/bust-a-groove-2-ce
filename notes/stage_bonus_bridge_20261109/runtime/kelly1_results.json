@@ -45,7 +45,7 @@
   {
    "name": "bonus latched",
    "ok": true,
-   "beat": 13
+   "beat": 12
   },
   {
    "name": "both sides got eight measures",
@@ -64,10 +64,10 @@
    "name": "smoke state machine runs",
    "ok": true,
    "states": {
-    "0": 328,
-    "1": 120
+    "1": 96,
+    "0": 350
    },
-   "changes": 12
+   "changes": 10
   },
   {
    "name": "match running, or its song finished",
@@ -83,19 +83,19 @@
   {
    "event": "owners",
    "owners": 1,
-   "beat": 9
+   "beat": 10
+  },
+  {
+   "event": "latch",
+   "beat": 12,
+   "counters": [
+    0,
+    0
+   ]
   },
   {
    "event": "sentinel negative",
    "beat": 13
-  },
-  {
-   "event": "latch",
-   "beat": 13,
-   "counters": [
-    8,
-    0
-   ]
   }
  ],
  "stage_id": 0,
@@ -108,8 +108,8 @@
   ]
  },
  "smoke_states": {
-  "0": 328,
-  "1": 120
+  "1": 96,
+  "0": 350
  },
  "after": {
   "sentinel": -1,
