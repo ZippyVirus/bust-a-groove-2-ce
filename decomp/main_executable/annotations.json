@@ -493,7 +493,7 @@
    "component": "Main Executable",
    "name": "Actor_BindData",
    "confidence": "Unknown",
-   "evidence": "(obj, data): binds a dancer object to its data at scene setup."
+   "evidence": "(obj, data): binds a dancer object to its data at scene setup. Confirmed excerpt (2026-11-07, readable/actor_floor_offset.c): 80029390..800293CC gives ids 12+ a vertical bind offset from 80052C9C[id - 12] (negative lowers the dancer; runtime-checked with Burger Dog), then scales by CharDrawParam and calls 8002B40C with the {x, y, z} bind position. CE rewrites that excerpt twice: the range fix (ids 12..18) and tools/roster.py draw_offset_hook (ids 12..26 from the byte table at 80052C7C, the roster slots written by their records)."
   },
   {
    "address": "80030600",
@@ -1250,6 +1250,14 @@
   }
  ],
  "globals": [
+  {
+   "address": "80052C9C",
+   "name": "g_SecretFloorOffset",
+   "type": "short[6]",
+   "confidence": "Confirmed",
+   "evidence": "Actor_BindData 80029390..800293CC: vertical bind offset of ids 12..17 (-88, -80, -88, -40, -236 McLoad, -144 H-Kong); negative lowers the dancer (runtime 2026-11-07). CE reads a signed-byte copy in units of 4 at 80052C7C instead (tools/roster.py draw_offset_hook), which adds the roster slots 25/26.",
+   "comment": "Main executable global. readable/actor_floor_offset.c"
+  },
   {
    "address": "8005E6A4",
    "name": "g_GameType",
