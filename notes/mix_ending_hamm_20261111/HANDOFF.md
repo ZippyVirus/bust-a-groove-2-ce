@@ -118,8 +118,30 @@ pose_lend follow the target); gate: `attack.reflect` in `bag1_ports.json` and an
 comparison check in `check_port_compatibility.check_attacks`; runtime: CPU 100 counters with a
 reflected hit and a re-counter. Frida's effect is assembly (`frida_fx.py`).
 
+## Candidate
+
+`candidate-20261110` fast-forwarded to this branch (local only; `origin/candidate-20261110` is still
+da78dfb). `BAG2_build/candidate` rebuilt from it: BIN sha256 55ebfa2e81a0e5e7ff8109f3d64d17cafaedb7ed01c6f83dfeab3fea595b0f9c,
+all eight port compatibility checks passed (`candidate_build.log`). Cold boots on it: ONE PLAYER to the
+first campaign match, beats advancing (`campaign_boot.json`); Hamm's stage CPU v CPU, after each solo the
+director stays in its duo state and moves (`hamm_cam_candidate.json`). Emulation shut down afterwards.
+
+Studio holds: Game Flow (Mix gate), Frida - Stage (camera.c, delay slot), Hamm - Stage (camera.c, delay
+slot). Another session (`claude/variant-mix-commands-20261111`, worktree `C:/workspace/variant-mix-20261111`,
+also on da78dfb) edits BAG1 ports' Mix commands and `docs/PORTING_BAG1.md`; expect a docs merge there.
+
+## Mix marker, live (`mix_marker.py`)
+
+- The command tables moved in the capacity relayout (8004EDCC -> 8005E970, 8004F00C -> 8005ECD0); the
+  build patches marker_mask's reads too (read back from the running image: `lui 0x8006 / addiu -0x1690`).
+- Natural Mix play, P1 human not entering commands: 55/55 presses on arrow-only Mix commands raised the
+  marker as Normal (`mix_marker.json`). Heat never reached a Mix command with a face entry this way.
+- Forced (`FORCE_CMD=39`, the id written at bar start): 43/50 Triangle presses with face entries pending
+  raised no marker; the 7 that did were all on the bar's final beat. A rerun showed the native code
+  rewrites MatchSide's command id within the bar, so this harness cannot separate a boundary artifact
+  from a miss. Not settled by a person playing Mix.
+
 ## Not verified
 
-- Mix marker: MIPS differential tests only (53); not played with a pad in Mix on this build.
 - Ending: no listening test; clips checked numerically against retail narration.
 - Map icons: checked in the built TIM pixels and by the gate, not on the live campaign map.
