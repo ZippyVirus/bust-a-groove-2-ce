@@ -49,3 +49,11 @@ CommandTableShort/Long rows (0x8005E970 / 0x8005ECD0) for [slot][MIX][side] and 
   the commit is the loading of that match, not a hang (`camp_ab.py` A/B against the shared candidate).
 
 Not covered: Debug Stage Select; a full played MIX match with judged inputs.
+
+## Candidate (2026-11-12)
+
+Merged into local `candidate-20261110` as 4d64249 (on 8bd8c97, Hamm camera / Mix marker). `BAG2_build/candidate`
+rebuilt from it: BIN sha256 25c620446463548de6663db5d0867b399cc2733270f8f5de73db8644b94ba400, gate 496 tests OK,
+all eight BAG1 compatibility checks passed (`candidate_build.log`). Cold boots on the candidate (own DuckStation,
+port 2391, shut down afterwards): `vs1`, `vs2` and `camp` ALL PASS (`runtime/candidate/*.json`).
+Not pushed (origin/candidate-20261110 is still da78dfb).
