@@ -36,7 +36,11 @@
  * side*0x32: attack_state +0x2C leaves 1 when the attack is resolved,
  * hit_flag_a +0x2D marks a landed hit for that bar, recover_bars +0x22 is set
  * to 3 on a hit and counts down once per bar (2 for the bar after the hit).
- * A counter (attack_state 2) is treated as a dodge.
+ * The result is read as native BAG2 effects read it (decomp/ports/port_reflect.h, NEW CE code,
+ * reconstructing Heat_CheckArrival 801CC860): on the judgement frame a hit on the target squashes
+ * it, a counter (Hamm's attack_state 2) sends the burger back from the parrier to Hamm, and
+ * anything else is a dodge. The reflect, the target side and every "follow the target" use below
+ * are new CE code (2026-11-12); BAG1 only ever threw at side ^ 1.
  *
  * The flattening is the Y squash: 0 (a pancake on the floor) for the bar after
  * the hit, then 0x1000. BAG1 also writes the opponent's depth scale back to
@@ -55,6 +59,9 @@ typedef int s32;
 typedef unsigned int u32;
 
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
+
+#include "../ports/port_reflect.h"
+
 typedef struct { s16 x, y, z, pad; } SVECTOR;
 
 #define U8(a)  (*(volatile u8 *)(a))
@@ -105,6 +112,8 @@ static struct {
     s32 spin, phase, spin_speed, phase_speed;
     s32 hit, wobbles;
     u8  motion, active, flip, hits;
+    s32 lift;                     /* NEW CE: hand height at the throw, where a reflected burger starts */
+    PortPair R;                   /* NEW CE: who throws / who receives (port_reflect.h) */
 } B __attribute__((section(".data")));
 
 /* Small helpers stay out of line so tools/hamm_burger.py can split the code
@@ -113,7 +122,8 @@ static struct {
 
 static const SVECTOR hand_offset = { 0, -7200, 0, 0 };   /* BAG1 801DBEA8 / 801DBEC0 */
 
-NOINLINE static u8 *opponent(u8 *c) { return ACTOR(c[5] ^ 1); }
+/* NEW CE: the burger's current target (BAG1: always the opponent, ACTOR(c[5] ^ 1)). */
+NOINLINE static u8 *target(void) { return ACTOR(B.R.dst); }
 
 NOINLINE static void hand_position(u8 *c)
 {
@@ -127,9 +137,9 @@ NOINLINE static void hand_position(u8 *c)
     B.pos[2] = (s16)(v.z + *(s16 *)(hand + 0x48));
 }
 
-NOINLINE static void target_opponent(u8 *c)
+NOINLINE static void target_opponent(void)
 {
-    u8 *o = opponent(c);
+    u8 *o = target();
     B.pos[0] = S32(o + 0x810);
     B.pos[2] = S32(o + 0x818);
     if (o[4] == 10)                   /* Capoeira's pair: aim between the two */
@@ -142,7 +152,9 @@ void hamm_attack(u8 *c, int value, int duration)
     B.active = 1;
     hand_position(c);
     B.start[0] = B.pos[0]; B.start[1] = B.pos[1]; B.start[2] = B.pos[2];
+    port_pair_arm(&B.R, c);           /* NEW CE: armed at the throw (value 2) */
     if (value == 1) {
+        B.R.armed = 0;
         B.scale[0] = 0x60; B.scale[1] = 0x40; B.scale[2] = 0x60;
         B.spin_speed = 0xA0;
         B.flip = 0; B.spin = 0; B.phase = 0;
@@ -154,6 +166,7 @@ void hamm_attack(u8 *c, int value, int duration)
         B.hit = -1;
         B.wobbles = 0;
         B.motion = 2;
+        B.lift = B.start[1];
     }
 }
 
@@ -191,7 +204,7 @@ NOINLINE static int inflate(u8 *o)
 /* 801DB2F8 */
 NOINLINE static void hit_update(u8 *c)
 {
-    int os = c[5] ^ 1;
+    int os = B.R.dst;                 /* NEW CE: the target, Hamm himself after a reflect */
     u8 *o = ACTOR(os);
     switch (B.hit) {
     case 0:
@@ -248,17 +261,17 @@ NOINLINE static void burger_rise(u8 *c)
         B.motion = 3;
         B.spin = 0;
         B.start[1] = B.pos[1];
-        target_opponent(c);
+        target_opponent();
     }
 }
 
 /* 801DBA40: drops onto the opponent, growing */
-NOINLINE static void burger_fall(u8 *c)
+NOINLINE static void burger_fall(void)
 {
     B.phase += FRAME_STEP * 0x40;
     if (B.phase > 0x7FF) B.phase = 0x800;
     B.pos[1] = SIN(B.phase) * B.start[1] >> 12;
-    target_opponent(c);
+    target_opponent();
     if (B.phase == 0x800) B.motion = 4;
     B.scale[0] = B.scale[1] = B.scale[2] = 0x180;
 }
@@ -278,6 +291,23 @@ NOINLINE static void burger_wobble(void)
     down = (s * -0x60 + 0x182000) >> 12;
     if (!B.flip) { B.scale[0] = B.scale[2] = up; B.scale[1] = down; }
     else         { B.scale[0] = B.scale[2] = down; B.scale[1] = up; }
+}
+
+/* NEW CE (port_reflect.h, after Heat_Relaunch 801CC7A4): the parrier knocks the burger back up from
+ * where it stands, and it drops onto Hamm at the native arrival time (wait + flight, four fifths
+ * of a bar). The rise takes everything but the 16-frame fall, as at Hamm's own throw. */
+NOINLINE static void burger_reflect(u8 *c)
+{
+    u8 *s = ACTOR(B.R.src);
+    int frames = port_reflect_arrive(c) - 16;
+    B.pos[0] = S32(s + 0x810);
+    B.pos[2] = S32(s + 0x818);
+    B.pos[1] = B.start[1] = B.lift;
+    B.scale[0] = 0x60; B.scale[1] = 0x40; B.scale[2] = 0x60;
+    B.spin = 0; B.phase = 0; B.flip = 0; B.wobbles = 0;
+    B.spin_speed = 0xA0;
+    B.phase_speed = 0x400 / (frames > 0 ? frames : 1);
+    B.motion = 2;
 }
 
 /* 801DBDA8 */
@@ -310,17 +340,20 @@ NOINLINE static void burger_draw(u8 *c)
 void hamm_frame(u8 *c)
 {
     if (!B.active) return;
-    if (B.hit == -1 && SIDE(c[5])[0x2C] != 1) B.hit = 0;   /* attack resolved */
+    switch (port_result(&B.R, c)) {          /* NEW CE: BAG1 had no reflect */
+    case PORT_HIT: case PORT_DODGED: B.hit = 0; break;   /* resolved: hit_update reads the target */
+    case PORT_REFLECT: burger_reflect(c); break;
+    }
     hit_update(c);
     if (!B.active) return;
     if (!PAUSED) {
         switch (B.motion) {
         case 1: burger_hold(c); break;
         case 2: burger_rise(c); break;
-        case 3: burger_fall(c); break;
+        case 3: burger_fall(); break;
         case 4: burger_wobble(); break;
         case 5:                               /* 801DBCFC: burger gone, pancake pops up */
-            if (S16(opponent(c) + 0x1544) == 0) { squash(opponent(c), 0x1000); thin_depth(opponent(c)); }
+            if (S16(target() + 0x1544) == 0) { squash(target(), 0x1000); thin_depth(target()); }
             B.motion = 6;
             break;
         }
@@ -332,4 +365,5 @@ void hamm_frame(u8 *c)
 void hamm_reset(void)
 {
     B.active = 0; B.motion = 0; B.hits = 0; B.hit = -2;
+    B.R.armed = 0;
 }

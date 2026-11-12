@@ -324,9 +324,15 @@ MANUAL = {
                                       (0x80041B04, 0x00021080, 0)],
     ('Main Executable', 0x8004AA24): [],
 }
+# Frida's parry reflect (NEW CE, 2026-11-12, tools/frida_fx.py reflect=True, Studio edits by
+# tools/frida_reflect.py) moves her draw routine by the reflect code's length: the same two sites,
+# shifted. Each entry applies only where its reference is found, so the generated default and the
+# Studio build are both covered.
+FRIDA_REFLECT_SHIFT = 0xFC              # frida_fx draw label, reflect=True minus default
 for _side, _ref, _k in (('P1', 0x801CCBAC, 0x801CCB98), ('P2', 0x801D4200, 0x801D41EC)):
     for _c in ('Green', 'Blue'):        # Frida's camera code multiplies side by the row size
-        MANUAL[(f'Frida - {_c} - {_side}', _ref)] = [(_k, FRIDA_STRIDE, 0x240B0080)]
+        for _d in (0, FRIDA_REFLECT_SHIFT):
+            MANUAL[(f'Frida - {_c} - {_side}', _ref + _d)] = [(_k + _d, FRIDA_STRIDE, 0x240B0080)]
 
 
 def _i(op, rs, rt, imm):

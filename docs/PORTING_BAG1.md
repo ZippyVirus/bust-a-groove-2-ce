@@ -493,6 +493,51 @@ BAG1 `RotMatrix 8004BCEC` is BAG2 `800465CC` (both start like `8004633C`).
 - Runtime: land the attack on a native victim and log the victim's clip/frame/hips per frame
   (`notes/gaso_port/runtime/jar_check.py`), with screenshots next to BAG1's.
 
+### Parry reflect: a countered attack comes back (shared, 2026-11-12)
+
+- BAG2 can counter an attack; BAG1 could not. The executable scores it (Game Flow D6c: the
+  launcher's `attack_state` +0x2C becomes 2, `attack_power` +0x26 grows, the parrier plays clip
+  0xAC and effect 0x15), but the reflected projectile is drawn by the **attacker's own overlay**.
+  Native BAG2 effects (Heat P1 `Heat_CheckArrival` 801CC860, decompiled in
+  `decomp/heat/readable/heat_attack_result.c`) read the result on the `g_JudgeTick` (8005FBC8)
+  frame: target's `hit_flag_a` +0x2D == 1 -> hit; else own `attack_state` == 2 -> swap source and
+  target (`Heat_SwapPair` 801CC590) and relaunch (`Heat_Relaunch` 801CC7A4: hidden for
+  `timer_0x24 / 5 * 3`, then flies `timer_0x24 / 5`, arriving just before the next judgement);
+  else dodged. Every native character overlay has exactly one such test. BAG1 effect code has
+  none, so until 2026-11-12 a parried ported attack simply vanished (or, for Hamm / Burger Dog /
+  Gas-O, which read `attack_state != 1`, played as a dodge).
+- Every port uses `decomp/ports/port_reflect.h` (NEW CE): `port_pair_arm` at the attack event,
+  `port_result` exactly once per frame from the per-frame hook (an edge latch on `g_JudgeTick`),
+  every travelling/impact stage aimed at the pair's target side (never `c[CHAR_SIDE] ^ 1`), and on
+  `PORT_REFLECT` a replay from the new source arriving `port_reflect_arrive()` frames later. Link
+  `g_match_side` and `g_judge_tick` as resident symbols (`pinky_overlay.REFLECT_GLOBALS`) so the
+  relink moves them. A re-counter swaps again; the reflect replays each time.
+- How each port comes back (pick what fits the effect's shape; arrive at the native time):
+  Hamm / Burger Dog: the parrier knocks the burger up and it drops onto the attacker, who is
+  squashed on a reflected hit (`squash`/`thin_depth`/`inflate` follow the target). Gas-O: the jar
+  drops onto Gas-O and `pose_lend` lends the BAG1 choke pose to **him** (a reflected hit plays
+  `HitReactionClip[22][0]` = 0x6C on the original attacker). Heat (1G): the column burns at the
+  parrier's feet and comes down on Heat. Strike (1G): a return tracer from the parrier's chest
+  with impact sparks on Strike. Kelly (1G) and Frida: hidden for the native wait, then the
+  sparkles / the wolf fly back in the native flight time. Pinky: a card dealt at the parrier's
+  head is thrown back. Shorty (1G): a candy wave rains on Shorty.
+- Space: Gas-O's effect block was full; `gaso_overlay.EXTRA_TEXT` links `pose_watch` and
+  `gas_reflect` into the spare room after `gaso_init` / `gaso_hand`, and his `G` may not grow
+  (narrowed `pair` / `hit` to s8 for the pair). Frida's effect is generated into the Studio
+  baseline, so the reflect variant (`frida_fx.build(reflect=True)`) is installed as Studio edits
+  by `tools/frida_reflect.py` (as `tools/hamm_burger.py` installs Hamm's); it moves her draw routine
+  by 0xFC, so `native_tables.MANUAL` carries her texture-table stride sites at both layouts
+  (`FRIDA_REFLECT_SHIFT`, guarded by `test_port_reflect`).
+- Gate: `bag1_ports.json` `attack.reflect` (how it comes back; costume ports list their overlay
+  rows) and `check_port_compatibility.check_reflect`, which scans every built overlay of each port
+  (and registry characters outside the port list, e.g. Pinky) with
+  `tools/port_reflect_check.py` for an `attack_state == 2` test and a `g_JudgeTick` read. A new
+  port without the reflect fails the build. Tests: `tools/test_port_reflect.py` (native
+  `Heat_CheckArrival` against `port_result` and Frida's assembly in unicorn, case by case).
+- Runtime: both sides CPU 100 (Options > DEBUG), port on P1, keep `attack_stock` +0x1B topped up,
+  log MatchSide and the port's pair on every change and shoot the bar after a counter:
+  `notes/port_parry_reflect_20261112/reflect_rt.py`.
+
 ### Anti-clone gate (2026-10-28)
 
 `tools/test_port_identity.py` runs in the mandatory gate. It fails when a port's NORMAL commands are

@@ -94,8 +94,9 @@ FUNCTIONS = {
                   '(checked); BAG2 Heat\'s own blink calls it the same way'),
 }
 # Resident globals at their Studio (pre-relink) address: name -> (address, bytes, BAG1 twin).
-GLOBALS = {name: pinky_overlay.GLOBALS[name] for name in
-           ('g_frame_step', 'g_paused', 'g_actor', 'g_screen_mat', 'g_ot', 'g_prim_next')}
+GLOBALS = {**{name: pinky_overlay.GLOBALS[name] for name in
+             ('g_frame_step', 'g_paused', 'g_actor', 'g_screen_mat', 'g_ot', 'g_prim_next')},
+           **pinky_overlay.REFLECT_GLOBALS}
 TABLES = dict(pinky_overlay.TABLES)                # g_tex_slots -> CharTexSlots[2][32]
 FLAGS = pinky_overlay.FLAGS
 SFX = {0x1005: 0x2505}                             # BAG1 id -> his renumbered bank (played by the C)

@@ -83,6 +83,12 @@ FUNCTIONS = {
     'Sfx_Play': (0x8002D230, 0x800350E4, 'Frida/Hamm mapping, runtime-tested'),
     'Sfx_PlayOnVoice': (0x8002D050, 0x80034F40, 'Likely: same slot layout, called the same way by Sfx_Play'),
 }
+# NEW CE parry reflect (decomp/ports/port_reflect.h, 2026-11-12): MatchSide and g_JudgeTick, read the way
+# native BAG2 attack effects read them. BAG1 has no twin (its per-side record 80068758 is another layout).
+REFLECT_GLOBALS = {
+    'g_match_side': (0x8005FC18, 2 * 0x32, None),
+    'g_judge_tick': (0x8005FBC8, 1, None),
+}
 # Resident globals at their Studio (pre-relink) address: name -> (address, bytes, BAG1 twin).
 GLOBALS = {
     'g_frame_step': (0x8006EE8C, 4, 0x800774E8),
@@ -92,6 +98,7 @@ GLOBALS = {
     'g_ot': (0x8006EE88, 4, 0x800774E4),
     'g_prim_next': (0x80052E10, 4, 0x80056D48),
     'g_voices': (0x8006EEE8, 14 * 8, 0x80077540),
+    **REFLECT_GLOBALS,
 }
 # Per-character executable tables that tools/native_tables.py moves: symbol -> table name.
 TABLES = {'g_tex_slots': 'CharTexSlots'}

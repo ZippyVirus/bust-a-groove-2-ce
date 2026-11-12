@@ -44,6 +44,7 @@ ALLOWLIST = {
     'Pose_BlendMatrix': (0x80012140, None), 'LoadAverage12': (0x800479DC, None), 'VectorNormal': (0x8004540C, None),
     'Dot3': (0x80035C48, None), 'TransposeMatrix': (0x800462FC, None), 'OuterProduct0': (0x80047B4C, None),
     'g_pose_actor': (0x80060E1C, 4),
+    'g_match_side': (0x8005FC18, 0x64), 'g_judge_tick': (0x8005FBC8, 1),     # NEW CE parry reflect
 }
 
 

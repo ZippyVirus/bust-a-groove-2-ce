@@ -83,6 +83,7 @@ GLOBALS = {
     'g_sin': (0x8004F800, 5120 * 2, 0x80051B74),            # byte-identical, 5120 entries (cos at +0x400)
     'g_common_sprites': (0x80055FCC, 6 * 0x30, 0x80058FF4),  # kyotu00.. records (gaso_port/STAGE.md s3)
     'g_pose_actor': (0x80060E1C, 4, 0x8006937C),             # the id-4 pose branch stores the dancer here
+    **P.REFLECT_GLOBALS,
 }
 TABLES = dict(P.TABLES)                    # g_tex_slots -> CharTexSlots[2][32]
 FLAGS = P.FLAGS

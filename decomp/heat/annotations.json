@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "about": "Original BAG2 Heat (costume 1, P1) attack-result analysis: how a native effect reads hit / counter / dodge on the judgement frame and reflects a parried attack. Analysis only; no CE code in this overlay. Readable C: readable/heat_attack_result.c. The CE reconstruction for BAG1 ports is decomp/ports/port_reflect.h (new code).",
+  "types_header": "../game_flow/readable/bag2_game_flow_types.h",
+  "types_category": "/BAG2CE_GameFlow",
+  "globals": [],
+  "externals": [],
+  "sections": [
+    {
+      "component": "Heat - Costume 1 - P1",
+      "program": "/CE Workspace/Characters/Heat/Heat - Costume 1 - P1",
+      "functions": [
+        {
+          "entry": "801CC514",
+          "name": "Heat_LoadPair",
+          "confidence": "Confirmed",
+          "evidence": "801CC514..801CC58F: stores g_Actor[self+5][0/1] and g_Actor[(self+5)^1][0/1] (80060E30) to a1+0/4/8/C; only caller Heat_LaunchAttack with a1 = 801D1370. Read 2026-11-12."
+        },
+        {
+          "entry": "801CC590",
+          "name": "Heat_SwapPair",
+          "confidence": "Confirmed",
+          "evidence": "801CC590..801CC5B3: exchanges words +0/+4 with +8/+C of a0; only caller 801CCA54 in Heat_CheckArrival's attack_state == 2 branch (a0 = 801D1370). Read 2026-11-12."
+        },
+        {
+          "entry": "801CC5B4",
+          "name": "Heat_ResetAttacks",
+          "confidence": "Likely",
+          "evidence": "801CC5B4..801CC69B clears 801D2936, the three slots' +0x28 shorts, the trail points (801D14D0), projectile flags (801D13C0+0x54), sparks (801D26D0) and rings (801D2840); called from the overlay's init at 801D05DC."
+        },
+        {
+          "entry": "801CC69C",
+          "name": "Heat_LaunchAttack",
+          "confidence": "Confirmed",
+          "evidence": "Called only from the attack event wrapper 801CFDE4 (actor, value, duration) -> (actor, duration). Loads the pair, takes the first free slot of 801D1380 (stride 0x14): active 1, stage 1, duration, wait 0, Heat_ProjectileSetup(slot, duration/3*2)."
+        },
+        {
+          "entry": "801CC7A4",
+          "name": "Heat_Relaunch",
+          "confidence": "Confirmed",
+          "evidence": "Only caller 801CCAB0 after Heat_SwapPair. stage 1, duration = MatchSide[self+5].timer_0x24 (8005FC18 + side*0x32 + 0x24), wait (+0xA) = bar/5*3 (0x66666667 multiply, sra 1), Heat_ProjectileSetup(slot, bar/5)."
+        },
+        {
+          "entry": "801CC860",
+          "name": "Heat_CheckArrival",
+          "confidence": "Confirmed",
+          "evidence": "Returns unless g_JudgeTick (8005FBC8). Hit: MatchSide[pair.dst+5].hit_flag_a (+0x2D) == 1 -> result 2, stage+1, sparks, Sfx 0x1009. Else MatchSide[self+5].attack_state (+0x2C) == 2 -> Heat_SwapPair + Heat_Relaunch. Else dodged: slot inactive, result 10. Matches Game Flow D6c (match_update_frame.c): a counter sets the launcher's attack_state 2, a hit sets the defender's hit_flag_a."
+        },
+        {
+          "entry": "801CCB34",
+          "name": "Heat_UpdateAttacks",
+          "confidence": "Confirmed",
+          "evidence": "Called from 801D0160. For each of 3 slots with active == 1: Heat_CheckArrival, then Heat_StepAttack unless g_Paused (8005E7C4); then 801CEB74 draws the slot."
+        },
+        {
+          "entry": "801CCC10",
+          "name": "Heat_StepAttack",
+          "confidence": "Likely",
+          "evidence": "elapsed (+6) += g_FrameStep (8006EE8C). Stage 1: wait (+0xA) -= step, at <= 0 stage 2 and projectile +0x54 = 1. Stage 2: Sfx 0x1008 once, 801CD008. Stage 3: Sfx 0x100A once, 801CD8D0 when elapsed >= duration. Stage 4: trail fade, sparks and rings."
+        },
+        {
+          "entry": "801CCE3C",
+          "name": "Heat_ProjectileSetup",
+          "confidence": "Likely",
+          "evidence": "Projectile 801D13C0 + slot*0x55: start = pair.src +0x810/+0x818 (midpoint with pair.src2 when its byte 0 == 1), angle step 0x800/frames, +0x54 cleared (not moving until stage 2)."
+        }
+      ],
+      "flow_overrides": [],
+      "comments": [
+        {
+          "at": "801CCA44",
+          "text":"lbu attack_state (+0x2C) of the overlay's OWN side: 2 = the opponent countered, so the projectile is sent back (swap + relaunch). The BAG1 ports reproduce this in decomp/ports/port_reflect.h (new CE code)."
+        }
+      ],
+      "labels": []
+    }
+  ]
+}

@@ -14,6 +14,12 @@ The fx needs ~2.1 KB, more than the already-dead head-flame block +0x2818..+0x2D
 Heat's projectile code, which nothing reaches after the redirect.
 
 Exe hit / score logic is untouched (it never depends on the overlay: the attack hit with T_b stubbed).
+
+reflect=True (NEW CE, 2026-11-12; installed as guarded Studio edits by tools/frida_reflect.py, so the generated
+baseline, built with the default reflect=False, does not change): the result is read on g_JudgeTick as native BAG2
+effects read it (decomp/ports/port_reflect.h, after native Heat_CheckArrival 801CC860): a counter swaps the
+source/target sides kept in the state, hides the wolf for the native wait (timer_0x24 / 5 * 3, through the auto
+countdown) and replays the leap from the parrier to Frida in the native flight time (timer_0x24 / 5).
 """
 import struct
 from frida_extasm import ExtAssembler
@@ -40,9 +46,12 @@ OT_BIAS = 0x64       # retain BAG1's ordering bias after transforming into BAG2'
 SFX = 0x1C06         # Frida's unique bank ID, distinct from a Heat opponent
 ABR_BITS = 0x60      # BAG1 ORs (abr-1)<<5 into the shared record each call: steady state = 0x60 (B + F/4)
 STATE = 0x58
+STATE_REFLECT = 0x60   # + 0x58 armed, 0x59 source side, 0x5A target side, 0x5B judgement seen (port_reflect.h)
+JUDGE_TICK = 0x8005FBC8                                         # g_JudgeTick (Studio address; the relink moves it)
+MATCH_SIDE = 0x8005FC18                                         # MatchSide[2], 0x32 bytes each
 
 
-def source(stage_hook=False, sfx=SFX):
+def source(stage_hook=False, sfx=SFX, reflect=False):
     s = []
     s.append(f'''
 fx_attack:                      # a0 char, a1 event value, a2 frames left in the request (exe [s3+0x20])
@@ -51,7 +60,17 @@ fx_attack:                      # a0 char, a1 event value, a2 frames left in the
     sw s0, 20(sp)
     sw s1, 16(sp)
     la s0, st
-    move s1, a1
+    move s1, a1''')
+    if reflect:
+        s.append('''
+    lbu t0, 5(a0)               # NEW CE: arm the pair, Frida -> side ^ 1 (port_pair_arm)
+    li t1, 1
+    sb t1, 0x58(s0)
+    sb t0, 0x59(s0)
+    xori t0, t0, 1
+    sb t0, 0x5a(s0)
+    sb zero, 0x5b(s0)''')
+    s.append(f'''
     li t0, 3
     bne a1, t0, att1
     nop
@@ -125,7 +144,19 @@ p3a:
     bne t0, zero, p3b
     nop
     li a1, 120
-p3b:
+p3b:''')
+    if reflect:
+        s.append(f'''
+    lbu t3, 0x59(t9)            # NEW CE: from the source side's dancer to the target side's
+    lbu t4, 0x5a(t9)
+    la t5, {CHARS}
+    sll t3, t3, 3
+    sll t4, t4, 3
+    addu t3, t5, t3
+    addu t4, t5, t4
+    lw a0, 0(t3)                # source
+    lw t4, 0(t4)                # target''')
+    s.append(f'''
     li t0, 0x400
     divu t0, a1
     lw t0, 0x810(a0)
@@ -138,7 +169,9 @@ p3b:
     sw t2, 0x18(t9)
     sw t0, 0x28(t9)
     sw t1, 0x2c(t9)
-    sw t2, 0x30(t9)
+    sw t2, 0x30(t9)''')
+    if not reflect:
+        s.append(f'''
     lbu t3, 5(a0)
     nop
     xori t3, t3, 1
@@ -146,7 +179,8 @@ p3b:
     la t4, {CHARS}
     addu t4, t4, t3
     lw t4, 0(t4)                # opponent
-    nop
+    nop''')
+    s.append(f'''
     lw t0, 0x810(t4)
     lw t3, 0x810(a0)
     nop
@@ -189,7 +223,67 @@ fx_frame:                       # T_b (exe 0x80052D78), a0 char ; BAG1 0x801DBF4
     sw s0, 20(sp)
     sw s1, 16(sp)
     la s0, st
-    move s1, a0
+    move s1, a0''')
+    if reflect:
+        s.append(f'''
+    la t0, {JUDGE_TICK}         # NEW CE: Heat_CheckArrival 801CC860 (port_result), once per judgement
+    lbu t0, 0(t0)
+    nop
+    bne t0, zero, rf_tick
+    lbu t1, 0x5b(s0)            # seen
+    b rf_done
+    sb zero, 0x5b(s0)
+rf_tick:
+    lbu t2, 0x58(s0)            # armed
+    bne t1, zero, rf_done
+    nop
+    beq t2, zero, rf_done
+    li t1, 1
+    sb t1, 0x5b(s0)
+    lbu t0, 0x5a(s0)            # target side
+    la t2, {MATCH_SIDE}
+    sll t3, t0, 5               # side * 0x32
+    sll t4, t0, 4
+    addu t3, t3, t4
+    sll t4, t0, 1
+    addu t3, t3, t4
+    addu t3, t3, t2
+    lbu t3, 0x2d(t3)            # hit_flag_a of the target
+    li t4, 1
+    beq t3, t4, rf_end          # hit
+    lbu t0, 5(s1)               # own side
+    nop
+    sll t3, t0, 5
+    sll t4, t0, 4
+    addu t3, t3, t4
+    sll t4, t0, 1
+    addu t3, t3, t4
+    addu t3, t3, t2
+    lbu t4, 0x2c(t3)            # own attack_state
+    lh t5, 0x24(t3)             # timer_0x24: one bar
+    li t6, 2
+    bne t4, t6, rf_end          # dodged, or a counter cancelled at the section end
+    li t6, 5
+    div t5, t6                  # reflect (attack_state == 2)
+    lbu t0, 0x59(s0)            # swap the sides (Heat_SwapPair)
+    lbu t1, 0x5a(s0)
+    sb zero, 0x4c(s0)           # the wolf goes for the wait
+    sb t1, 0x59(s0)
+    sb t0, 0x5a(s0)
+    mflo t5                     # flight = bar / 5 (Heat_Relaunch)
+    sw t5, 0x54(s0)             # phase 3's frames
+    sll t6, t5, 1
+    addu t6, t6, t5             # wait = bar / 5 * 3, through the auto countdown
+    bgtz t6, rf_wait
+    nop
+    li t6, 1
+rf_wait:
+    b rf_done
+    sw t6, 0x50(s0)
+rf_end:
+    sb zero, 0x58(s0)           # resolved
+rf_done:''')
+    s.append(f'''
     lw t0, 0x50(s0)
     la t1, {PAUSE}
     beq t0, zero, ff_noauto
@@ -598,7 +692,7 @@ def build(base, **kw):
     code = a.finish()
     st = a.labels['st']
     assert st == base + OFF_FX + len(code)
-    blob = code + bytes(STATE)
+    blob = code + bytes(STATE_REFLECT if kw.get('reflect') else STATE)
     assert len(blob) <= FX_LIMIT, f'fx {len(blob)} > {FX_LIMIT}'
     j = lambda target: struct.pack('<II', 0x08000000 | ((target >> 2) & 0x3FFFFFF), 0)
     return {OFF_FX: blob, OFF_ATTACK: j(a.labels['fx_attack']), OFF_TB: j(a.labels['fx_frame'])}, a.labels

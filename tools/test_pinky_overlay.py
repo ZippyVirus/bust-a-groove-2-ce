@@ -46,6 +46,8 @@ ALLOWLIST = {
     'g_prim_next': (0x80052E10, 4, 'BAG1 80056D48; tools/frida_fx.py PKT_PTR; annotations.json g_PrimNext'),
     'g_voices': (0x8006EEE8, 0x70, 'BAG1 80077540; Sfx_Play: 14 slots of 8 bytes, +0 0xFFFF free, +6 id'),
     'g_tex_slots': (0x800548CC, 0x100, 'native_tables CharTexSlots [2][19] -> [2][32]; tools/frida_fx.py TEXREC'),
+    'g_match_side': (0x8005FC18, 0x64, 'NEW CE parry reflect: MatchSide [2], decomp/ports/port_reflect.h'),
+    'g_judge_tick': (0x8005FBC8, 1, 'NEW CE parry reflect: g_JudgeTick, decomp/ports/port_reflect.h'),
 }
 # Every direct j/jal from the retail executable into the character overlay windows, with the
 # exact character id that gates it (read by hand from the branches before each call).

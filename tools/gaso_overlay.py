@@ -57,6 +57,9 @@ ROUTINES = {
     'gaso_frame': (0x250C, 0x20, ()),
     'gaso_init': (0x252C, 0x1F4, ('init',)),
 }
+# Effect functions linked after a routine, in its spare room (the effect block is full; NEW CE
+# parry reflect 2026-11-12). The routine's own entry stays first in its room.
+EXTRA_TEXT = {'gaso_init': ('pose_watch',), 'gaso_hand': ('gas_reflect',)}
 # Gas-O's effect (every section of gaso_attack.c) over Bi-O's effect code (P2 offsets).
 EFFECT = (0x64, 0x2150)
 EFFECT_ROOM = EFFECT[1] - EFFECT[0]
@@ -94,6 +97,7 @@ GLOBALS = {
        ('g_frame_step', 'g_paused', 'g_actor', 'g_screen_mat', 'g_ot', 'g_prim_next')},
     'g_prop': (0x80060E20, 16, 0x80069380),
     'g_match_side': (0x8005FC18, 2 * 0x32, 0x80068758),
+    'g_judge_tick': (0x8005FBC8, 1, None),      # g_JudgeTick: the reflect check (decomp/ports/port_reflect.h)
     'g_light': (0x80060CB8, 4, None),
     'g_hud_tex': (0x80055FCC, 0xC0, 0x80058FF4),
 }
@@ -155,7 +159,8 @@ def link_side(base):
     elf = WORK/f'gaso_overlay_{base:08X}.elf'
     symbols = ''.join(f'{name} = 0x{address:08X};\n' for name, (address, _) in resident().items())
     sections = ''.join(
-        f' .{name} 0x{base + offset(base, off):08X} : {{ *(.text.{name}) __{name}_text_end = .; '
+        f' .{name} 0x{base + offset(base, off):08X} : {{ *(.text.{name}) '
+        + ''.join(f'*(.text.{x}) ' for x in EXTRA_TEXT.get(name, ())) + f'__{name}_text_end = .; '
         f'*(.rodata.{name}) ' + ''.join(f'*(.rodata.{d}) ' for d in data) + '}\n'
         for name, (off, room, data) in ROUTINES.items())
     lo, hi = effect(base)

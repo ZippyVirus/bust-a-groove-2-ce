@@ -38,6 +38,7 @@ ALLOWLIST = {
     'SetBackColor': (0x8004603C, None, 'Hamm burger prop draw'),
     'g_prop': (0x80060E20, 16, 'BAG1 80069380; loader FUN_80030A4C writes 80060E20/28'),
     'g_match_side': (0x8005FC18, 0x64, 'MatchSide [2], decomp/game_flow/readable/bag2_game_flow_types.h'),
+    'g_judge_tick': (0x8005FBC8, 1, 'NEW CE parry reflect: g_JudgeTick, decomp/ports/port_reflect.h'),
     'g_light': (0x80060CB8, 4, 'Hamm burger prop draw'),
     'g_hud_tex': (0x80055FCC, 0xC0, 'BAG1 80058FF4; native stage 233 smoke draw'),
 }

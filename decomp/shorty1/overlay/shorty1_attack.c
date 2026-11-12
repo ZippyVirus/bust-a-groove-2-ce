@@ -19,6 +19,12 @@
  * wave slot). Her effect never reads the attack's result: the victim's reaction (state 202, effect 1 = chicks,
  * BAG1 table 80054E78[5]) is the executable's.
  *
+ * Parry (NEW CE code, 2026-11-12, decomp/ports/port_reflect.h): BAG2 attacks can be countered and native
+ * effects then fly back (native Heat_CheckArrival 801CC860 / Heat_Relaunch 801CC7A4). On the judgement frame
+ * after a counter a new wave starts over Shorty herself, timed like her own (candies move 24 frames before its
+ * length runs out) so that the first candy lands at the native arrival time; a re-counter sends the next wave
+ * back. Each wave keeps the side it rains on; the candies already falling on the parrier finish as they are.
+ *
  * Source: BAG1 USA PLAYER1E/P_SYOWA1.DFS, DBI_ child, body loaded at 801DA778 (11660 bytes, bss 1226
  * from 801DD504; P2 copy P_SYOWB1 at 801DDF94). Function map (Confirmed, disassembly
  * notes/shorty1_port/research/usa_syow_p1.lst):
@@ -110,6 +116,7 @@ typedef struct {                  /* libgpu POLY_FT4, 0x28 bytes */
 } POLY_FT4;
 
 #include "shorty1_attack.h"
+#include "../../ports/port_reflect.h"
 
 /* ---- resident BAG2 executable (tools/shorty1_overlay.py FUNCTIONS / GLOBALS) ---- */
 extern MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);       /* 8004572C = BAG1 8004AB6C */
@@ -210,7 +217,7 @@ typedef struct {
     u8 sounding;           /* +0x0C */
     u8 landings;           /* +0x0D */
     u8 active;             /* +0x0E */
-    u8 pad0f;
+    u8 side;               /* +0x0F NEW CE (was padding): the side the candies rain on */
     s32 frames;            /* +0x10: the attack request's length */
     s32 clock2;            /* +0x14: frames since the attack event */
 } Wave;
@@ -230,6 +237,7 @@ static struct {
     u8 current;                    /* 801DD9CD: wave of the last attack */
     s32 base;                      /* BAG2 only: her base scale, for len() / unlen() */
     s32 floor;                     /* BAG2 only: her spawn height (BAG1's floor 0) */
+    PortPair R;                    /* NEW CE: the attack's source/target (port_reflect.h) */
 } S = {0};
 
 static const u8 candy_colors[3] = {2, 6, 7};      /* 801DD4E8 */
@@ -364,7 +372,7 @@ NOINLINE static void candy_paint(u8 *c, Candy *k)
 NOINLINE static void candy_spawn(int g, int i, u8 *c)
 {
     Candy *k = &S.candy[g][i];
-    u8 *o = g_actor[c[CHAR_SIDE] ^ 1][0];
+    u8 *o = g_actor[S.wave[g].side][0];     /* NEW CE: the wave's side (BAG1: c[CHAR_SIDE] ^ 1) */
     u8 *head;
     s32 a, ox, oz, hy;
 
@@ -552,17 +560,17 @@ NOINLINE static void wave_draw_paused(int g, u8 *c)
 
 /* 801DB00C: the attack event starts a wave (the next of three when one is running): its first candy at once,
  * timed against the request's length `frames`. BAG1 ignores the event value (her clip sends 1). */
-void shorty1_effect_attack(u8 *c, int value, int frames)
+NOINLINE static void wave_start(u8 *c, int side, int frames)
 {
     Wave *w;
     int g, i;
 
-    (void)value;
     measure(c);
     g = (S.current + S.running) % WAVES;
     S.current = (u8)g;
     for (i = 0; i < CANDIES; i++)
         S.candy[g][i].active = 0;
+    S.wave[g].side = (u8)side;   /* NEW CE */
     candy_spawn(g, 0, c);
     S.candy[g][0].active = 1;
     w = &S.wave[g];
@@ -578,6 +586,13 @@ void shorty1_effect_attack(u8 *c, int value, int frames)
     w->frames = frames;
     w->active = 1;
     S.running = 1;
+}
+
+void shorty1_effect_attack(u8 *c, int value, int frames)
+{
+    (void)value;
+    port_pair_arm(&S.R, c);      /* NEW CE */
+    wave_start(c, S.R.dst, frames);
 }
 
 /* Hand codes 101..103 / 107..109 and 0 (BAG1 801DAB54..801DAEB4): copy face frame `frame` from her second
@@ -697,6 +712,8 @@ void shorty1_effect_frame(u8 *c)
         shorty1_blink(c, 1, !(Rand() & 0xFF) && !g_paused);
     if (S.columbo_t)
         columbo_jump(c);
+    if (port_result(&S.R, c) == PORT_REFLECT)   /* NEW CE: a wave over the new target, landing at the */
+        wave_start(c, S.R.dst, port_reflect_arrive(c));   /* native arrival time */
     if (S.running != 1)
         return;
     for (g = 0; g < WAVES; g++) {
@@ -735,4 +752,5 @@ void shorty1_effect_reset(u8 *c)
     S.current = 0;
     for (g = 0; g < WAVES; g++)
         S.wave[g].active = 0;
+    S.R.armed = 0;
 }

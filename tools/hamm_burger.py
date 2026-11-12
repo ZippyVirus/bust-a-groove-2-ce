@@ -34,7 +34,7 @@ FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abica
 
 
 GLOBALS = dict(g_frame_step=0x8006EE8C, g_paused=0x8005E7C4, g_sin=0x8004F800, g_actor=0x80060E30,
-               g_prop=0x80060E20, g_match_side=0x8005FC18, g_screen_mat=0x8005E4D0, g_light=0x80060CB8,
+               g_prop=0x80060E20, g_match_side=0x8005FC18, g_judge_tick=0x8005FBC8, g_screen_mat=0x8005E4D0, g_light=0x80060CB8,
                g_sfx_side=0x80080676)
 A_SECTIONS = ('hamm_frame', 'hit_update', 'burger_draw', 'burger_rise', 'burger_wobble', 'burger_fall',
               'burger_hold', 'hamm_reset')

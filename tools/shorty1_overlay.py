@@ -125,6 +125,7 @@ GLOBALS = {
     'g_sin': (0x8004F800, 5120 * 2, 0x80051B74),            # byte-identical, 5120 entries (cos at +0x400)
     'g_sfx_pan': (0x80080676, 2, 0x8008760E),               # clip-event pan: BAG2 8002AE3C, BAG1 80031C70
     'g_game_type': (0x8005E6A4, 2, 0x80061560),             # 4 = no Columbo jump: BAG2 801CE8E4, BAG1 801DAEE0
+    **P.REFLECT_GLOBALS,
 }
 TABLES = dict(P.TABLES)                   # g_tex_slots -> CharTexSlots[2][32]
 FLAGS = P.FLAGS
