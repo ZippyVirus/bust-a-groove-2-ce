@@ -503,6 +503,20 @@ Hamm kept all of Heat's command lists, Pinky all of Kelly's plus Kelly's fourth 
 Add every new port to its PORTS table. Template data the port does not replace is the usual leak:
 check every row of the template package (Kelly's Fever row has four routines, Heat's three).
 
+### MIX of a 1st Groove variant is its BAG2 counterpart's (shared, 2026-11-11)
+
+A BAG1 version of a BAG2 character (`bag1_commands.counterpart_ports()`: a select family with a bag2
+variant and a bag1 `identity: port` variant; today Heat, Strike, Kelly and Shorty (BAG1)) keeps its
+BAG1 NORMAL lists and its directions-based EASY, but **MIX is the BAG2 character's own lists, unchanged**
+(user request). Command mode changes only the inputs per id, never the clip, so the dancer still
+performs their BAG1 moves. Mechanism: `bag1_commands.modes(..., counterpart=True)` leaves MIX empty, the
+`<port>_commands.c` MIX block stays empty, and `repack()` keeps every list it is not given, so each side's
+overlay keeps the template's retail MIX lists (P1 and P2 lists are identical for all four templates).
+BAG1-only characters (Frida, Hamm, Pinky, Gas-O, Burger Dog) keep the earlier rule: their directions plus
+the template's MIX final button. Gate: `test_port_identity.test_variant_mix_is_counterparts` compares
+each variant's built P1/P2 overlays with the retail template overlays (add the template's rows to
+TEMPLATE_TEX_ROWS for a new counterpart). A new variant port passes `counterpart=True` in its export.
+
 ## 5. Songs
 
 - Audio: copy the BAG1 XA channel sector for sector into a free BAG2 channel

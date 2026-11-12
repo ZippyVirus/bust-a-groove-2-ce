@@ -14,7 +14,7 @@ Files written:
   heat1_sounds.c     heat1_sfx_bank    his SFX SEDT, ids 0x10xx -> 0x25xx (heat1_assets.sound_bank)
                      heat1_name_calls  BAG1 name-call SEDT reduced to his two calls (0x2000, 0x2001)
   heat1_fever.c      heat1_fever_clip_a, heat1_fever_clip_b   BAG1 clips 82, 83 after heat1_assets.events()
-  heat1_commands.c   heat1_commands    [mode][id] dance commands (bag1_commands.modes(0, BAG2 Heat))
+  heat1_commands.c   heat1_commands    [mode][id] dance commands (bag1_commands.modes(0, BAG2 Heat, counterpart=True))
 
 No BAG1 2D artwork (docs/PORTING_BAG1.md s0): P_HEATA1 children 0-2 are never exported.
 
@@ -83,7 +83,7 @@ def sources():
 
 def commands():
     import bag1_commands
-    return bag1_commands.modes(g.BAG1_ID, g.template_commands())
+    return bag1_commands.modes(g.BAG1_ID, g.template_commands(), counterpart=True)
 
 
 def commands_bytes():
@@ -106,10 +106,12 @@ def commands_c():
              " * BAG2's Just chain: a no-Just keeps BAG1's column (the easier successor), a Just moves one column",
              ' * harder (user decision 2026-10-28). NORMAL ids 50-80: his own BAG1 solo chains (table 80056D10[0]):',
              ' * singles = first steps, pairs = consecutive steps, fours = whole chains, 77-80 = BAG1 finishers.',
-             " * MIX: his directions + BAG2 Heat's MIX final button for that id. EASY: his directions, or BAG2",
-             " * Heat's EASY list where the BAG1 command is a lone button. Ids 0, 43-49 are unused.",
+             " * MIX: none here, on purpose. A 1st Groove variant inherits BAG2 Heat's own MIX lists: the packer",
+             ' * keeps every list this table leaves empty (bag1_commands.modes(counterpart=True), user request',
+             " * 2026-11-11). EASY: his directions, or BAG2 Heat's EASY list where the BAG1 command is a lone",
+             ' * button. Ids 0, 43-49 are unused.',
              ' *',
-             ' * Generated once by tools/heat1_asset_export.py (bag1_commands.modes(0, BAG2 Heat)) from the original',
+             ' * Generated once by tools/heat1_asset_export.py (bag1_commands.modes(0, BAG2 Heat, counterpart=True)) from the original',
              ' * discs; this file is now the source of truth. Each entry lists the inputs in the order the player',
              " * enters them, ended by 0 (at most 7). tools/heat1_assets.py packs them into BAG2 Heat's list region. */",
              '#include "bag2_assets.h"', '']
@@ -117,6 +119,8 @@ def commands_c():
     lines += ['', 'typedef struct { u16 input[8]; } Bag2Command;', '', 'const Bag2Command heat1_commands[3][81] = {']
     for cfg, (label, lists) in enumerate(zip(('NORMAL', 'MIX', 'EASY'), commands().values())):
         lines.append(f'    [{cfg}] = {{   /* {label} */')
+        if not lists:
+            lines.append(f"        /* inherited: BAG2 Heat's own {label} lists stay in the overlay */")
         for cid in sorted(lists):
             lines.append(f'        [{cid}] = {{{{ {", ".join(NAMES[m] for m in lists[cid])} }}}},')
         lines.append('    },')

@@ -1,0 +1,65 @@
+{
+ "mode": "camp",
+ "image": "C:\\workspace\\variant-mix-20261111\\BAG2_build\\tests\\variant-mix\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2391/mcp",
+ "checks": [
+  {
+   "name": "campaign match reached (state 15, ONE PLAYER)",
+   "ok": true,
+   "state": 15,
+   "gametype": 1,
+   "p2": 16
+  },
+  {
+   "name": "Shorty (BAG1) side 1: MIX selected",
+   "ok": true,
+   "mode": 1,
+   "slot": 25
+  },
+  {
+   "name": "Shorty (BAG1) side 1: live MIX lists = BAG2 counterpart",
+   "ok": true,
+   "slot": 25,
+   "differing": [],
+   "ids": 74,
+   "sample": {
+    "1": [
+     32
+    ],
+    "9": [
+     32,
+     32,
+     8192,
+     32
+    ],
+    "39": [
+     128,
+     16,
+     8192,
+     4096,
+     64
+    ],
+    "54": [
+     128,
+     128,
+     32768,
+     16384,
+     8192,
+     4096,
+     128
+    ],
+    "80": [
+     64,
+     64,
+     4096,
+     16
+    ]
+   }
+  },
+  {
+   "name": "Shorty (BAG1) side 1: live NORMAL lists still BAG1",
+   "ok": true,
+   "differing": []
+  }
+ ]
+}

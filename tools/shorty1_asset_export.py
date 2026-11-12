@@ -15,7 +15,7 @@ Files written:
   shorty1_sounds.c     shorty1_sfx_bank    her SFX SEDT, ids 0x15xx -> 0x29xx (shorty1_assets.sound_bank)
                      shorty1_name_calls  BAG1 name-call SEDT reduced to her two calls (0x2050, 0x2051)
   shorty1_fever.c      shorty1_fever_clip_a, shorty1_fever_clip_b   BAG1 clips 82, 83 after shorty1_assets.events()
-  shorty1_commands.c   shorty1_commands    [mode][id] dance commands (bag1_commands.modes(5, BAG2 Shorty))
+  shorty1_commands.c   shorty1_commands    [mode][id] dance commands (bag1_commands.modes(5, BAG2 Shorty, counterpart=True))
 
 No BAG1 2D artwork (docs/PORTING_BAG1.md s0): P_SYOWA1 children 0-2 are never exported.
 
@@ -86,7 +86,7 @@ def sources():
 
 def commands():
     import bag1_commands
-    return bag1_commands.modes(g.BAG1_ID, g.template_commands())
+    return bag1_commands.modes(g.BAG1_ID, g.template_commands(), counterpart=True)
 
 
 def commands_bytes():
@@ -109,10 +109,12 @@ def commands_c():
              " * BAG2's Just chain: a no-Just keeps BAG1's column (the easier successor), a Just moves one column",
              ' * harder (user decision 2026-10-28). NORMAL ids 50-80: her own BAG1 solo chains (table 80056D10[5]):',
              ' * singles = first steps, pairs = consecutive steps, fours = whole chains, 77-80 = BAG1 finishers.',
-             " * MIX: her directions + BAG2 Shorty's MIX final button for that id. EASY: her directions, or BAG2",
-             " * Shorty's EASY list where the BAG1 command is a lone button. Ids 0, 43-49 are unused.",
+             " * MIX: none here, on purpose. A 1st Groove variant inherits BAG2 Shorty's own MIX lists: the packer",
+             ' * keeps every list this table leaves empty (bag1_commands.modes(counterpart=True), user request',
+             " * 2026-11-11). EASY: her directions, or BAG2 Shorty's EASY list where the BAG1 command is a lone",
+             ' * button. Ids 0, 43-49 are unused.',
              ' *',
-             ' * Generated once by tools/shorty1_asset_export.py (bag1_commands.modes(5, BAG2 Shorty)) from the original',
+             ' * Generated once by tools/shorty1_asset_export.py (bag1_commands.modes(5, BAG2 Shorty, counterpart=True)) from the original',
              ' * discs; this file is now the source of truth. Each entry lists the inputs in the order the player',
              " * enters them, ended by 0 (at most 7). tools/shorty1_assets.py packs them into BAG2 Shorty's list region. */",
              '#include "bag2_assets.h"', '']
@@ -120,6 +122,8 @@ def commands_c():
     lines += ['', 'typedef struct { u16 input[8]; } Bag2Command;', '', 'const Bag2Command shorty1_commands[3][81] = {']
     for cfg, (label, lists) in enumerate(zip(('NORMAL', 'MIX', 'EASY'), commands().values())):
         lines.append(f'    [{cfg}] = {{   /* {label} */')
+        if not lists:
+            lines.append(f"        /* inherited: BAG2 Shorty's own {label} lists stay in the overlay */")
         for cid in sorted(lists):
             lines.append(f'        [{cid}] = {{{{ {", ".join(NAMES[m] for m in lists[cid])} }}}},')
         lines.append('    },')
