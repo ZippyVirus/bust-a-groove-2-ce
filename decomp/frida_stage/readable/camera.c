@@ -192,6 +192,17 @@ void FridaCamera_Update(void)
         return;
     }
     type = R(u8,0x8005FB4A);
+    /* New CE (user report 2026-11-10, Hamm's stage): the director (BAG1 80018978..80018998) starts a
+     * path only when the requested mode (flags bits 2..3) differs from the one it plays (state
+     * 80061350 bits 2..3). BAG1's charts alternate their solos; BAG2 can hand two solo sections in a
+     * row to the same side (runtime: Hamm's last two solos both P2). The second then kept the first
+     * one's path running past its end, extrapolating the eye to y ~6000 above both dancers. When a
+     * new section starts (its beat countdown 8005FB48 goes up) as a solo, forget the playing mode so
+     * the director picks a fresh solo path, as it does for every alternating solo. EXTRA+0xFC: the
+     * countdown seen last frame (a free private slot). */
+    if (R(s16,0x8005FB48) > R(s32,EXTRA+0xFC) && (type == 1 || type == 2))
+        R(s32,SHADOW(0x80061350u)) &= ~0xC;
+    R(s32,EXTRA+0xFC) = R(s16,0x8005FB48);
     R(s32,EXTRA) = type < 3 ? type*4 : 0;
     R(s32,EXTRA+0x20) = R(s32,0x8005FBE8)*3;
     R(s32,EXTRA+0x24) = R(s32,0x8005FBEC)*3;

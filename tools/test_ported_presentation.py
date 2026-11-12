@@ -104,10 +104,10 @@ class PortedPresentation(unittest.TestCase):
             icons=[]
             for who in ('pinky','gaso'):
                 a=compile_source(menus.ROOT/f'decomp/{who}/assets/campaign_icon.c')
-                px,_,pw,ph=a[f'campaign_{who}_rect'];icons.append((px,pw,ph,campaign_icons.without_outer_shadow(a[f'campaign_{who}_pixels'],pw,ph)))
+                px,_,pw,ph=a[f'campaign_{who}_rect'];icons.append((px,pw,ph,campaign_icons.native_frame(a[f'campaign_{who}_pixels'],pw,ph)))
             prefix=tim[128:128+3072]
             hamm_prefix=bytearray(assets['campaign_hamm_prefix'])
-            campaign_icons.clip_sheet_icon(hamm_prefix,0,0)
+            campaign_icons.frame_sheet_icon(hamm_prefix,0,0)
             for y in range(24):
                 for x in range(256):
                     o=y*128+x//2;shift=(x&1)*4;got=(prefix[o]>>shift)&15
@@ -117,6 +117,11 @@ class PortedPresentation(unittest.TestCase):
                         self.assertEqual(got,pix[y*pw+x-px])
                     else:
                         self.assertEqual(got,(hamm_prefix[o]>>shift)&15)
+            # Frida's cell (original sheet rows, after the 24-row prefix): her framed CSS face.
+            import pinky_campaign_icon
+            frida=campaign_icons.native_frame(pinky_campaign_icon.pixels(campaign_icons.FRIDA_CELL))
+            sheet=tim[128+3072:]
+            self.assertEqual(bytes((sheet[(21+y)*128+(216+x)//2]>>(((216+x)&1)*4))&15 for y in range(21) for x in range(35)),frida)
             # Uploading the expanded image must preserve all three CLUT rows.
             for palette_row in range(3):
                 start=128+(21+palette_row)*128
@@ -135,19 +140,29 @@ class PortedPresentation(unittest.TestCase):
                 expected=japanese if x in hiro_x and y in hiro_y else native
                 self.assertEqual((actual[o]>>shift)&15,(expected[128+o]>>shift)&15)
 
-    def test_added_map_icons_have_no_outer_shadow_and_keep_glyph_interiors(self):
+    def test_added_map_icons_take_the_native_frame_and_keep_glyph_interiors(self):
         import campaign_icons as C
         from c_assets import compile_source
-        # Native-sized records remain35x21. Only the outer button shadow is removed.
+        # Native-sized records remain 35x21 (user report 2026-11-10: port icons lacked the native
+        # rounded corners). Outside the face the retail blank cell's frame is copied (transparent
+        # corners, grey rim); inside, every glyph pixel is kept and only rim-joined face pixels
+        # become the native face index.
+        t=C.native_frame_template()
+        self.assertEqual((t[0],t[34],t[20*35],t[20*35+34]),(0,0,0,0),'retail frame corners are transparent')
+        h=compile_source(menus.ROOT/'decomp/hamm/assets/campaign_icon.c')['campaign_hamm_prefix']
+        cells={'hamm':bytes((h[y*128+x//2]>>((x&1)*4))&15 for y in range(21) for x in range(35))}
         for who in ('pinky','gaso'):
-            a=compile_source(menus.ROOT/f'decomp/{who}/assets/campaign_icon.c')
-            original=a[f'campaign_{who}_pixels'];clean=C.without_outer_shadow(original)
-            for y in range(21):
-                for x in range(35):
-                    if x>=32 or y>=18:self.assertEqual(clean[y*35+x],0,(who,x,y))
-                    if 4<=x<28 and 4<=y<14:self.assertEqual(clean[y*35+x],original[y*35+x])
-            self.assertEqual(clean[17*35+31],0,'bottom-right outside rounded face')
-            self.assertNotEqual(clean,original,'fixture must include the reported shadow')
+            cells[who]=compile_source(menus.ROOT/f'decomp/{who}/assets/campaign_icon.c')[f'campaign_{who}_pixels']
+        import pinky_campaign_icon
+        cells['frida']=pinky_campaign_icon.pixels(C.FRIDA_CELL)
+        for who,original in cells.items():
+            framed=C.native_frame(original)
+            for i in range(35*21):
+                if t[i]!=C.FACE:self.assertEqual(framed[i],t[i],(who,i%35,i//35))
+                elif original[i] not in (0xE,0xF):self.assertEqual(framed[i],original[i],(who,i%35,i//35))
+            # The face reaches the native edge: no drop-shadow columns/rows are left inside it.
+            self.assertEqual([framed[10*35+x] for x in (1,33)],[C.FACE,C.FACE],who)
+            self.assertNotEqual(framed,original,'the frame must change the generated art')
 
     def test_stage_ring_places_ports_before_random(self):
         select=self.game[5][12:];base=0x8008F6C0

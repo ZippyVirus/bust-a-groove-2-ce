@@ -7,6 +7,9 @@ quantized to the map sheet's first CLUT row with alpha < 128 transparent. Re-con
 cell this way reproduces his stored bitmap exactly (735/735 pixels), which fixed the method.
 
     python tools/pinky_campaign_icon.py      # rewrite the C asset
+    python tools/pinky_campaign_icon.py hamm # rewrite Hamm's cell (x 0..34, rows 0..20) of his packed prefix
+
+2026-11-11: the face only (no drop shadow) is resized, see pixels(); Hamm's cell is regenerated the same way.
 """
 import struct
 from pathlib import Path
@@ -17,6 +20,9 @@ OUT = ROOT/'decomp/pinky/assets/campaign_icon.c'
 CELL = (132, 84, 44, 28)                 # Select_Icon_UV[20]
 X, W, H = 36, 35, 21                     # beside the hamburger (x 0..34) in the extended rows
 RECT = (X, 232, W, H)                    # V 232 wraps to sheet row 176 (virtual origin 200)
+SHADOW = 4                               # drop shadow at the right and bottom of a select cell
+HAMM_CELL = (132, 56, 44, 28)            # Select_Icon_UV[19]: Hamm's hamburger
+HAMM_OUT = ROOT/'decomp/hamm/assets/campaign_icon.c'
 
 
 def pixels(cell=CELL):
@@ -31,7 +37,10 @@ def pixels(cell=CELL):
     src = Image.open(ROOT/'tools/select_assets/character_icons.png').convert('RGBA')
     src = src.crop((0, 0, 178, 196)).resize((176, 196), Image.Resampling.NEAREST)
     u, v, w, h = cell
-    im = src.crop((u, v, u + w, v + h)).resize((W, H), Image.Resampling.LANCZOS)
+    # Only the button face (2026-11-11): the cell's last 4 columns and rows are the CSS drop shadow,
+    # which shrank the face to ~32x18 inside the map's 35x21. tools/campaign_icons.py native_frame()
+    # then gives it the native corners and rim.
+    im = src.crop((u, v, u + w - SHADOW, v + h - SHADOW)).resize((W, H), Image.Resampling.LANCZOS)
     out = []
     for r, g, b, a in im.getdata():
         out.append(0 if a < 128 else min(opaque, key=lambda i: sum((p - q) ** 2 for p, q in zip((r, g, b), rgb[i]))))
@@ -53,5 +62,23 @@ const unsigned char campaign_pinky_rect[4] = {{ {", ".join(map(str, RECT))} }};
     print('wrote', OUT)
 
 
+def hamm():
+    """Rewrite the hamburger (x 0..34, rows 0..20) inside Hamm's packed prefix; the rest stays byte for byte."""
+    import re
+    text = HAMM_OUT.read_text(encoding='utf-8')
+    m = re.search(r'(const unsigned char campaign_hamm_prefix\[3072\] = \{)(.*?)(\};)', text, re.S)
+    data = bytearray(int(v, 16) for v in re.findall(r'0x([0-9A-Fa-f]{2})', m.group(2)))
+    assert len(data) == 3072
+    cell = pixels(HAMM_CELL)
+    for y in range(H):
+        for x in range(W):
+            o, shift = y * 128 + x // 2, (x & 1) * 4
+            data[o] = (data[o] & ~(15 << shift)) | (cell[y * W + x] << shift)
+    rows = ',\n'.join('    ' + ','.join(f'0x{b:02X}' for b in data[i:i + 16]) for i in range(0, 3072, 16))
+    HAMM_OUT.write_text(text[:m.start(2)] + '\n' + rows + '\n' + text[m.end(2):], encoding='utf-8')
+    print('wrote', HAMM_OUT)
+
+
 if __name__ == '__main__':
-    main()
+    import sys
+    hamm() if sys.argv[1:] == ['hamm'] else main()

@@ -16,27 +16,49 @@ PINKY_RECORD,PINKY_INDEX,CODE_END=0x800485E8,118,0x800485EC
 # Gas-O's record (campaign value 22) is the word before Pinky's, 800485E4 = TABLE + 117*4, which the
 # compacted CE_CampaignMapIcon left free (2026-10-29); his G sits beside her diamond.
 GASO_RECORD,GASO_INDEX=0x800485E4,117
-# Keep native35x21 sprite records. The supplied button's outer shadow falls
-# outside its32x18 rounded face and produces the reported bottom-right corner.
-FACE_W,FACE_H,FACE_RADIUS=32,18,3
+# Keep native 35x21 sprite records. Port icons take the native button frame (user report 2026-11-10:
+# Hamm's burger and the other port icons lacked the rounded corners the CSS shows). Every native map
+# icon shares one frame: transparent corner pixels (indices 0/1, both 0x0000), a soft grey rim and
+# face index 0xD (7BBD). The retail blank cell at sheet (216,21) (extracted BUST2.BIN row 93 child 0;
+# built archives put Frida there) is that frame alone. Where it is not face, the frame pixel wins;
+# inside, the port pixel stays, and plain face pixels (0xE/0xF, 7BDE/7FFF) joined to the rim become
+# 0xD so the face matches the natives while white parts of a glyph stay white. Replaces the
+# 2026-11-03 hard radius-3 clip of a 32x18 face (the art now comes from the CSS cell's face without
+# its drop shadow, tools/pinky_campaign_icon.py).
+FACE,FRAME_CELL=0xD,(216,21)
+FRIDA_CELL=(132,28,44,28)   # Select_Icon_UV[18], Frida's CSS cell
 
-def icon_face_pixel(x,y):
- if not(0<=x<FACE_W and 0<=y<FACE_H):return False
- cx=min(max(x,FACE_RADIUS),FACE_W-1-FACE_RADIUS)
- cy=min(max(y,FACE_RADIUS),FACE_H-1-FACE_RADIUS)
- return (x-cx)**2+(y-cy)**2<=FACE_RADIUS**2
+def native_frame_template(w=35,h=21):
+ tim=child(child((ROOT/'extracted/USA/BUST2.BIN').read_bytes(),93),0);px=tim[128:];x0,y0=FRAME_CELL
+ return bytes((px[(y0+y)*128+(x0+x)//2]>>(((x0+x)&1)*4))&15 for y in range(h) for x in range(w))
 
-def without_outer_shadow(pixels,w=35,h=21):
+def native_frame(pixels,w=35,h=21,template=None):
+ """35x21 CLUT-row-0 indices -> the same icon inside the native button frame."""
  assert len(pixels)==w*h
- return bytes(pixels[y*w+x] if icon_face_pixel(x,y) else 0 for y in range(h) for x in range(w))
+ t=template or native_frame_template(w,h);out=bytearray(pixels)
+ inside=lambda i:t[i]==FACE
+ todo=[i for i in range(w*h) if inside(i) and out[i] in (0xE,0xF) and any(
+     not(0<=x<w and 0<=y<h) or not inside(y*w+x)
+     for x,y in ((i%w-1,i//w),(i%w+1,i//w),(i%w,i//w-1),(i%w,i//w+1)))]
+ seen=set(todo)
+ while todo:
+  i=todo.pop();out[i]=FACE;x,y=i%w,i//w
+  for nx,ny in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
+   j=ny*w+nx
+   if 0<=nx<w and 0<=ny<h and j not in seen and inside(j) and out[j] in (0xE,0xF):
+    seen.add(j);todo.append(j)
+ for i in range(w*h):
+  if not inside(i):out[i]=t[i]
+ return bytes(out)
 
-def clip_sheet_icon(pixels,x,y,w=35,h=21):
+def frame_sheet_icon(pixels,x,y,w=35,h=21,template=None):
  """4bpp build-copy edit. All pixels outside this icon and every CLUT stay exact."""
+ cell=bytes((pixels[(y+dy)*128+(x+dx)//2]>>(((x+dx)&1)*4))&15 for dy in range(h) for dx in range(w))
+ framed=native_frame(cell,w,h,template)
  for dy in range(h):
   for dx in range(w):
-   if not icon_face_pixel(dx,dy):
-    off=(y+dy)*128+(x+dx)//2;shift=((x+dx)&1)*4
-    pixels[off]&=~(15<<shift)
+   off=(y+dy)*128+(x+dx)//2;shift=((x+dx)&1)*4
+   pixels[off]=(pixels[off]&~(15<<shift))|(framed[dy*w+dx]<<shift)
 # The map's route-node read (blink) follows the icon bridge call. Its lui in the call's delay
 # slot made tools/relayout.py treat v0 as the call's result, so the read kept the pre-relink
 # g_RouteNode (blink on the wrong node, 2026-10-29): the lui now follows the call.
@@ -102,21 +124,25 @@ def install_assets(archive,exe):
     v=assets[f'campaign_{who}_pixels'][y*pw+x];o=(py+y)*128+(px+x)//2;shift=((px+x)&1)*4
     assert not prefix[o]>>shift&15,f'{who} icon overlaps the extended sheet'
     prefix[o]|=v<<shift
- clip_sheet_icon(prefix,0,0)        # Hamm
- clip_sheet_icon(prefix,36,0)       # Pinky
- clip_sheet_icon(prefix,72,0)       # Gas-O
+ frame=native_frame_template()
+ import pinky_campaign_icon
+ frida=native_frame(pinky_campaign_icon.pixels(FRIDA_CELL),template=frame)
+ frame_sheet_icon(prefix,0,0,template=frame)        # Hamm
+ frame_sheet_icon(prefix,36,0,template=frame)       # Pinky
+ frame_sheet_icon(prefix,72,0,template=frame)       # Gas-O
  prefix=bytes(prefix)
  assert len(prefix)==3072 and canonical[20:116]==assets['campaign_common_clut']
  def extended(tim):
   assert tim[:8]==canonical[:8] and tim[20:116]==assets['campaign_common_clut']
   assert struct.unpack_from('<I4H',tim,116)==(7180,960,200,64,56)
   pixels=bytearray(tim[128:])
-  # Propagate the established Frida cell to port-owned copies of this same sheet.
-  for y in range(21,42):
-   for x in range(216,251):
-    o=y*128+x//2;shift=(x&1)*4
-    pixels[o]=(pixels[o]&~(15<<shift))|(canonical[128+o]&(15<<shift))
-  clip_sheet_icon(pixels,216,21)    # Frida, in the original sheet portion
+  # Frida's cell in every copy of this sheet: her CSS face (no drop shadow) in the native frame, as the
+  # other ports (2026-11-11). build_stage_select.map_icon, inside her model generator, resized the
+  # whole cell with its shadow; its output stays as generated and is replaced here.
+  for y in range(21):
+   for x in range(35):
+    o=(21+y)*128+(216+x)//2;shift=((216+x)&1)*4
+    pixels[o]=(pixels[o]&~(15<<shift))|(frida[y*35+x]<<shift)
   return tim[:116]+struct.pack('<I4H',10252,960,176,64,80)+prefix+pixels
  out=bytearray(archive);changed=[]
  from build_frida_model import dfs,kids
@@ -134,11 +160,11 @@ def install_assets(archive,exe):
  sources=('decomp/main_executable/readable/campaign_icons.c',
           'decomp/main_executable/readable/campaign_icon_bridge.c',
           'decomp/hamm/assets/campaign_icon.c','decomp/pinky/assets/campaign_icon.c',
-          'decomp/gaso/assets/campaign_icon.c','tools/campaign_icons.py')
+          'decomp/gaso/assets/campaign_icon.c','tools/campaign_icons.py','tools/pinky_campaign_icon.py')
  return bytes(out),dict(rows=changed,sha256=hashlib.sha256(prefix).hexdigest(),
      source_sha256={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in sources},
      code_sha256=hashlib.sha256(code+bridge+table).hexdigest(),
-     icon_face=[FACE_W,FACE_H,FACE_RADIUS],
+     icon_frame=dict(cell=list(FRAME_CELL),face=FACE),
      sprite=[0,232,35,21],pinky_sprite=list(assets['campaign_pinky_rect']),
      gaso_sprite=list(assets['campaign_gaso_rect']),virtual_origin=200,upload=[960,176,64,80])
 

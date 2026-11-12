@@ -55,6 +55,12 @@ extern u8 g_PlayerCommandMode[2]; /* @0x8005FBBC */
 /* The native gauge's timestamp is updated only by the final-input mask at
  * 4EDAC. 4EDB4 also includes command-entry arrows and must not drive a cursor. */
 extern u16 CE_TimingFinalMasks[3]; /* @0x8004EDAC */
+/* Native command tables, [character][mode][actor side] -> sequence pointers by
+ * command id (the long table by id-50). Sequences are stored final-first and
+ * zero-terminated (pad_input.c, PadJudge_ReadBar/CountCommandSteps). */
+extern const u16 **CE_CommandTableShort[]; /* @0x8004EDCC */
+extern const u16 **CE_CommandTableLong[]; /* @0x8004F00C */
+extern u8 *CE_ActorSlots[4]; /* @0x80060E30 */
 #undef g_FlowStep
 extern s32 g_FlowStep; /* @0x8005E7BC */
 #undef g_SectionBeatsLeft
@@ -501,23 +507,48 @@ static __attribute__((noinline)) void tick(Feedback *f)
     f->last_clock=g_XaClock;
 }
 
+/* New CE display gate (user, 2026-11-10); the native matcher and judgement are
+ * untouched. Returns the buttons that may raise a timing marker in this batch.
+ * Mix is command mode 1 (native final mask 0x00FA); 2 is Easy. Some Mix
+ * commands hold face buttons among their entry steps (Heat 39: Left Right Up
+ * Triangle Up, then Triangle), and the native final mask cannot tell such an
+ * entry from the final press. A face press therefore raises no marker while a
+ * face-button entry step is still unentered. Progress is the native matcher's
+ * count: the larger of the count before this batch and one less than the count
+ * after it, so a batch that enters the last face step and the final together
+ * shows its final. A failed command (-1) counts as nothing entered. Sequences
+ * are stored final-first: unentered entry steps are sequence[1..len-1-entered].
+ * Table selection and id ranges are PadJudge_ReadBar's. Shoulder buttons stay
+ * ungated. The 2026-11-04 gate tested mode 2, so it never ran in Mix and hid
+ * Easy's Circle/Cross markers instead. */
+static __attribute__((noinline)) int marker_mask(int side,int command,int entered)
+{
+    int mode=g_PlayerCommandMode[side],mask=CE_TimingFinalMasks[mode],i;
+    const u8 *actor=CE_ActorSlots[side*2];
+    unsigned at=actor[4]*8+2+actor[5];
+    const u16 *sequence;
+    if(mode!=1) return mask;
+    if((unsigned)(command-1)<42) sequence=CE_CommandTableShort[at][command];
+    else if((unsigned)(command-50)<31) sequence=CE_CommandTableLong[at][command-50];
+    else return mask;
+    if(entered<g_SideAnim[side].steps_entered-1) entered=g_SideAnim[side].steps_entered-1;
+    entered=g_MatchSide[side].command_len-1-entered;
+    for(i=1;i<=entered && sequence[i];i++)
+        if(sequence[i]&0xF0) return mask&~0xF0;
+    return mask;
+}
+
 /* Called only at the two native human-input call sites. The original pad
  * reader still runs first and is the only command evaluator. */
 extern void PadJudge_ReadBar(int side,int command,int judge_time);
 void CE_TimingRead(int side,int command,int judge_time)
 {
     Feedback *f=&CE_TimingState[side]; int i,n,head,t,mask;
-    SideAnim *j=&g_SideAnim[side];
-    int entered=j->steps_entered+1;
+    int entered=g_SideAnim[side].steps_entered;
     PadJudge_ReadBar(side,command,judge_time);
     if(!feedback_enabled()) return;
     tick(f); f->human=1;
-    /* New CE display gate: native matcher progress is authoritative. A batch
-     * that completes both entry and final can report its final press; completing
-     * just the last entry cannot. Shoulder feedback remains independent. */
-    if(entered<j->steps_entered)entered=j->steps_entered;
-    mask=CE_TimingFinalMasks[g_PlayerCommandMode[side]];
-    if(g_PlayerCommandMode[side]==2 && entered<g_MatchSide[side].command_len)mask&=~0xF0;
+    mask=marker_mask(side,command,entered);
     n=g_FrameStep; if(n>148) n=148;
     head=CE_PadHead;
     for(i=0;i<n;i++) {

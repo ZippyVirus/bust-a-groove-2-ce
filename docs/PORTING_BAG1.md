@@ -610,6 +610,11 @@ check every row of the template package (Kelly's Fever row has four routines, He
   framing (132, anchors -784/+784) and native Ready/Go banners for zero-intro
   charts. Frida compiles it through the C importer; Hamm's guarded pre-camera
   hook compiles the same header via `tools/bag1_stage_presentation.py`.
+- **Back-to-back solos of one side (2026-11-11).** BAG1's director (80018978) starts a path only when the
+  requested mode differs from the playing one (state 80061350 bits 2..3); BAG1 charts alternate solos, BAG2
+  can give one side two solo sections in a row (Hamm's last two, runtime). The second kept extrapolating the
+  first path (eye y ~6000, "camera hangs above both dancers"). `camera.c` clears the playing mode when a solo
+  section starts (countdown 8005FB48 rises; last value in EXTRA+0xFC). Every stage built from camera.c has it.
 - **Attacks use BAG1's camera (user request 2026-10-29; supersedes the 2026-10-26 rule that
   yielded to BAG2's attacker close-up).** BAG1's mode-2 director (BAG1 800179E4..80017A3C)
   eases 1/8 per frame to its home two-shot, eye (0,752,4000) -> target (0,752,0), while either
@@ -908,13 +913,16 @@ For a new port:
 
 ### Fever, win and lose on ported stages (shared, 2026-11-02)
 
-Single-player loading-map icons (2026-11-03): keep the native35x21 records and
-the full connector table. `campaign_icons.py` clips only the supplied port
-buttons' outer shadow to their32x18 rounded front face, in build copies of the
-map TIMs. Hamm/Pinky/Gas-O occupy the added prefix; Frida occupies its existing
-cell. CLUT copies, UV origin200, other native pixels and source PNGs stay exact.
-This removes the reported dark bottom-right corner and aligns the visible face
-with the map nodes. Never alter the VS logo or Stage Select photo for this fix.
+Single-player loading-map icons (2026-11-03, frame 2026-11-11): keep the native 35x21 records and
+the full connector table. A port's map icon is its CSS cell's face only (the cell's last 4 columns and
+rows are the drop shadow; `pinky_campaign_icon.py`, `... hamm`) resized to 35x21, and
+`campaign_icons.py native_frame()` gives it the native button frame in build copies of the map TIMs:
+the retail blank cell (216,21) supplies the transparent corners and grey rim, and rim-joined face pixels
+take the native face index 0xD. (The 2026-11-03 hard radius-3 clip of a 32x18 face left port icons
+smaller, whiter and square-cornered: user report 2026-11-10.) Hamm/Pinky/Gas-O occupy the added prefix;
+Frida occupies its existing cell. CLUT copies, UV origin 200, other native pixels and source PNGs stay
+exact. A new port with its own map art: generate it the same way and frame it in `install_assets`.
+Never alter the VS logo or Stage Select photo for this fix.
 
 Every ported stage uses BAG1's Fever Time theme and timing and BAG1's Fever, win and lose cameras (user
 request; BAG2's native shots are framed for BAG2's stages and cut in too close here). Details and evidence:

@@ -1,5 +1,7 @@
 """Character theme under the ending backstory (NEW CE generator, 2026-11-06).
 
+REMOVED 2026-11-11 (GAIN = 0, reason below at GAIN): the clips now carry narration only.
+
 User request (2026-11-06): in the ten character endings with a backstory (Heat, Strike, Comet, Tsutomu, Kelly,
 Shorty, Kitty-N, Hiro, Bi-O, Capoeira) the character's theme plays at 50% volume under James's narration,
 starting when the ending cuts from the studio to the backstory and fading out when it cuts back to James and
@@ -52,7 +54,12 @@ SECTOR, PAYLOAD, SPS, RATE = 2336, 2304, 2016, 37800     # SPS: stereo frames pe
 CHARS = (0, 1, 2, 3, 4, 5, 7, 8, 9, 10)                   # endings with a backstory
 SOUNDTRACK_BIT = {7: 1, 4: 2, 5: 4, 2: 8}                 # theme track / channel -> 8004F687 bit
 JP_OFFSET = {2: 4, 4: 8, 5: 8, 7: 8}                       # ending track channel -> JP copy offset
-GAIN = 0.5                                                 # theme level relative to its in-game level
+# Theme removed 2026-11-11 (user): every scene change reads the next CG/text bank synchronously from the one
+# CD drive (EndingBank_Load 80091F50), so the XA stream, and the theme mixed into it, stops for about a second
+# at each change. One drive cannot stream XA during a data read, so the gap cannot be closed; the user chose to
+# remove the theme. GAIN 0 keeps the clip layout, lengths and soundtrack copies (no Studio change) and writes
+# narration only; the extensions after each line are silence. Set 0.5 to bring the theme back.
+GAIN = 0.0                                                 # theme level relative to its in-game level
 MARGIN = 0.75                                              # s past the successor's request (it stops us)
 FADE_PRE, FADE_POST = 1.0, 2.0                              # s around the cut back to the studio
 LIMIT = 31000                                              # peak for narration + theme

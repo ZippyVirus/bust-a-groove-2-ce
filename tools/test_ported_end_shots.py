@@ -225,9 +225,11 @@ class EndCameras(unittest.TestCase):
             with self.subTest(name):
                 body = stage_body(row, prelink=True)
                 blob, _, report = fc.build(base, timing, events_at=moved)
-                # The director's solo exit reaches them.
+                # The director's solo exit reaches them, with its delay slot: that `lui v0` is the high
+                # half of the flags word the handlers read first (2026-11-11: a frozen baseline's BAG1
+                # 0x8007 there stopped Hamm's director on every return to the duo shot).
                 site = base + 0x800189C4 - fc.START
-                self.assertEqual(body[site - BASE:site - BASE + 4], blob[0x800189C4 - fc.START:0x800189C4 - fc.START + 4])
+                self.assertEqual(body[site - BASE:site - BASE + 8], blob[0x800189C4 - fc.START:0x800189C4 - fc.START + 8])
                 if moved:
                     code = bytes.fromhex(report['events_code'])
                     self.assertEqual(body[moved - BASE:moved - BASE + len(code)], code)
