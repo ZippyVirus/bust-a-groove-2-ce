@@ -1,0 +1,118 @@
+{
+ "mode": "vs",
+ "image": "C:\\workspace\\disc-compact-20261112\\BAG2_build\\tests\\disc-compact-20261112\\BAG2CE_USA.cue",
+ "bin_sha256": "17bbea9889e84d9c7731bc50f6d0f66b4584203328915322dd119052a8915ee6",
+ "endpoint": "http://127.0.0.1:2392/mcp",
+ "checks": [
+  {
+   "name": "vs: match state 19 reached and frames advance",
+   "ok": true,
+   "state": 19,
+   "frames": [
+    4753,
+    5354,
+    5955,
+    6556
+   ]
+  },
+  {
+   "name": "Kelly (BAG1) side 1: bound to slot 25, window rows point at its compacted rows",
+   "ok": true,
+   "slot": 25,
+   "got": {
+    "tex": [
+     39713,
+     12178
+    ],
+    "alt_tex": [
+     39809,
+     12178
+    ],
+    "model": [
+     33181,
+     18799
+    ],
+    "alt_model": [
+     33412,
+     18838
+    ],
+    "fever": [
+     33560,
+     5321
+    ]
+   },
+   "want": {
+    "tex": [
+     39713,
+     12178
+    ],
+    "alt_tex": [
+     39809,
+     12178
+    ],
+    "model": [
+     33181,
+     18799
+    ],
+    "alt_model": [
+     33412,
+     18838
+    ],
+    "fever": [
+     33560,
+     5321
+    ]
+   }
+  },
+  {
+   "name": "Shorty (BAG1) side 2: bound to slot 26, window rows point at its compacted rows",
+   "ok": true,
+   "slot": 26,
+   "got": {
+    "tex": [
+     33797,
+     10244
+    ],
+    "alt_tex": [
+     34032,
+     10240
+    ],
+    "model": [
+     33878,
+     19631
+    ],
+    "alt_model": [
+     34112,
+     19631
+    ],
+    "fever": [
+     34266,
+     4104
+    ]
+   },
+   "want": {
+    "tex": [
+     33797,
+     10244
+    ],
+    "alt_tex": [
+     34032,
+     10240
+    ],
+    "model": [
+     33878,
+     19631
+    ],
+    "alt_model": [
+     34112,
+     19631
+    ],
+    "fever": [
+     34266,
+     4104
+    ]
+   }
+  }
+ ],
+ "cdrom": "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 45930, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+}

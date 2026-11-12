@@ -730,6 +730,7 @@ def apply(src, dst):
     widescreen.install(exe)                 # Options > TWEAKS > WIDESCREEN resident code and sites
     archive_dir.install_code(exe)           # compact RAM directory, and the startup clear past its freed RAM
     archive_dir.reserve(files['BUST2.BIN'])
+    removed = archive_dir.compact(files['BUST2.BIN'])   # before the roster records store row sectors
     import roster
     old_tables = {t.name: bodies_by_name[t.module][1][t.old - bodies_by_name[t.module][0]:][:t.size]
                   for t in native_tables.TABLES if t.name != 'CampaignRoutePristine'}
@@ -741,6 +742,7 @@ def apply(src, dst):
         else:
             (Path(dst) / 'files').mkdir(parents=True, exist_ok=True)
             (Path(dst) / 'files' / n).write_bytes(d)
+    print(f'archive compacted: {removed} unreferenced sectors removed, {len(files["BUST2.BIN"]) // 2048} left')
     print(f'relinked: {total} words changed; image {image:#x} bytes; new data {BSS_START:08X}..{BSS_START + SHIFT:08X} '
           f'({used} bytes of character tables); directory cache {DIR_SLOTS} slots')
 
