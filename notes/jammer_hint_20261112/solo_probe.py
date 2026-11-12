@@ -51,6 +51,9 @@ while True:
 while read(CLOCK) < four - 75:
     time.sleep(.01)
 call('pause'); call('set_speed', speed=1)
+# Re-derive the section end while paused: the two counters read separately on a running
+# system can straddle a beat (2026-11-12 slot 1 run was one beat early).
+end = s16(AHEAD) + s16(LEFT); four, two, solo = beat(end - 5), beat(end - 3), beat(end - 1)
 rows = []; shots = []; last = None
 while True:
     step()
@@ -73,4 +76,6 @@ report = dict(image=str(drv.CUE), stage_slot=SLOT, four_beats_before=four, two_b
               disc_sha256=json.loads((drv.CUE.parent / 'BUILD.json').read_text()).get('BAG2CE_USA.bin'))
 (PROBE / f'solo_probe_slot{SLOT}.json').write_text(json.dumps(report, indent=2) + '\n')
 print({k: v for k, v in report.items() if k not in ('rows', 'shots')})
-print('PASS' if shown_before and not late else 'FAIL')
+turn_change = next(r['clock'] for r in rows if r['turn'] != 3)
+print('turn change', turn_change)
+print('PASS' if shown_before and not late and abs(turn_change - solo) <= 6 else 'FAIL')

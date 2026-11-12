@@ -28,7 +28,14 @@ port gate passed. Cold boot, DEBUG stage select slot 0, Heat vs Comet, CPU 80/80
 at 1911; four-beats-before = 1917, two-beats = 1980, solo 2043 (turn change 2040). P1 faded at 1893
 from the existing no-command rule (no attack involved).
 
-Not done: candidate (BAG2_build/candidate) not rebuilt/merged; only the test image has the change.
+## Candidate (2026-11-12)
+Fast-forwarded local `candidate-20261110` to this branch and rebuilt BAG2_build/candidate
+(`--experiment community`, `candidate_build.log`): BIN 39ef8aa2..., identical to the test image;
+port gate passed; test_hud_hints OK against it. Cold boot of the candidate, stage slot 1
+(`solo_probe_slot1.json`): both sides' JAMMER alpha 0 at 2349, four-beats-before 2355, solo 2457
+(turn change 2454). PASS. `solo_probe_slot1_offbyone.json` is an earlier run whose probe read the
+ahead/left counters on a running system and computed `end` one beat early (probe bug, code was right);
+the probe now re-derives `end` while paused and checks the solo turn change. Not pushed.
 
 ## Pitfalls
 - New worktree: junction `extracted` and `BAG2_build`, copy ignored `tools/assets/*` etc. from the
