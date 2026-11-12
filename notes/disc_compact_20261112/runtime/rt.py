@@ -8,6 +8,8 @@ records carry row sectors), and the opening movie, which is now the last file on
     python rt.py opening   # boot with no input; the opening movie runs to its end and the game goes on
     python rt.py vs        # VS: P1 Kelly (1G) v P2 Shorty (1G) (roster ids 33, 34)
     python rt.py camp      # ONE PLAYER: Burger Dog (roster id 32), first campaign match
+
+The candidate: DISC_COMPACT_MCP_URL=http://127.0.0.1:2346/mcp BAG2CE_CANDIDATE=<root>/BAG2_build/candidate; results in candidate/.
 """
 import json, os, struct, sys, time
 from pathlib import Path
@@ -23,10 +25,12 @@ import archive_dir as D
 import roster
 
 MODE = sys.argv[1]
-SHOTS = TASK / 'shots'; SHOTS.mkdir(exist_ok=True)
 IMAGE = Path(os.environ['BAG2CE_CANDIDATE'])
+OUT_DIR = TASK / 'candidate' if IMAGE.name == 'candidate' else TASK       # the candidate's runs keep their own results
+SHOTS = OUT_DIR / 'shots'; SHOTS.mkdir(parents=True, exist_ok=True)
 ARCHIVE = (IMAGE / 'files/BUST2.BIN').read_bytes()
-LAYOUT = json.loads((IMAGE / 'DISC_COMPACT.json').read_text())
+LAYOUT = (json.loads((IMAGE / 'DISC_COMPACT.json').read_text()) if (IMAGE / 'DISC_COMPACT.json').exists() else
+          {'bin_sha256': json.loads((IMAGE / 'BUILD.json').read_text())['BAG2CE_USA.bin']})
 RESULTS = {'mode': MODE, 'image': str(drv.CUE), 'bin_sha256': LAYOUT['bin_sha256'], 'endpoint': drv.URL, 'checks': []}
 
 
@@ -36,7 +40,7 @@ def check(name, ok, **info):
 
 
 def finish():
-    (TASK / f'{MODE}_results.json').write_text(json.dumps(RESULTS, indent=1) + '\n')
+    (OUT_DIR / f'{MODE}_results.json').write_text(json.dumps(RESULTS, indent=1) + '\n')
     bad = [c['name'] for c in RESULTS['checks'] if not c['ok']]
     print('FAILED:' if bad else 'ALL PASS', bad)
 

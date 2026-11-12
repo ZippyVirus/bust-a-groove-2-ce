@@ -5,8 +5,8 @@ tracks, 5 ported stages, 7 ported characters (2 brand new), a replicated BAG1 ch
 FMV (BAG1's 11 ending movies, 36,698 sectors), a second audio track for the opening. User rule, same day: tracks and
 movies stay as lossy as their original PS1 releases, so nothing is re-encoded to save room.
 
-This task is the first two lossless steps. Test build only: not in `BAG2_build/candidate`. Committed on `claude/disc-compact-20261112` (worktree
-`C:/workspace/disc-compact-20261112`, base 37c1d40); not merged, not pushed.
+This task is the first two lossless steps. In `BAG2_build/candidate` since 2026-11-12 (see Candidate below). Committed on `claude/disc-compact-20261112`
+(80c0fe9) and merged into local `candidate-20261110` (a6e480f); not pushed, not published.
 
 | | Sectors | MB (raw) | Free on 74 min (333,000) | Free on 80 min (360,000) |
 |---|---|---|---|---|
@@ -62,13 +62,23 @@ prelink files with this branch, and writes the image from the same disc files th
 | `camp`: ONE PLAYER, Burger Dog | PASS: state 15, bound to slot 25, window rows correct, rival id 3 |
 | `opening`: boot with no input, speed 1 | PASS: the movie plays from LBA 262,334 to at least 271,176 (file ends 271,304), then title music, then the attract demo; frames advance for 154 s |
 
+## Candidate (2026-11-12)
+
+Merged into local `candidate-20261110` as a6e480f (on 52dd41f, the JAMMER record) and rebuilt `BAG2_build/candidate`
+from the build worktree `C:/workspace/candidate-build-20261112` with `ce_build.py build --experiment community`
+(`candidate_build.log`): BIN sha256 `17bbea98...`, 272,204 sectors, **byte-identical to the test image**, so the
+relink shortcut and the wrapper agree. Port gate 496 tests OK, all 8 ports; OneDrive copy verified by the wrapper.
+Emulation in the shared client (2346) was shut down before the build. Cold boots of the candidate itself on 2346
+(`runtime/candidate/*.json`): `dir`, `vs` and `camp` ALL PASS, mounted path and 272,354-sector track checked. The
+`opening` run was not repeated on the candidate (same bytes as the test image, where it passed). 2346 was left
+running the candidate at speed 1.
+
 ## Limits
 
 - Nothing ran on a console. The emulator does not model an outer-edge read or a drive running into the lead-out.
 - Not run: Practice, Dance View, endings, native-id ports (Pinky, Gas-O, Heat/Strike (BAG1)), a full match, saving.
   They load rows the same way, so the directory check covers them only indirectly.
-- The image came from the relink shortcut, not from `ce_build.py build`. A wrapper build from this branch should give
-  the same bytes; that was not run, because the shared C receipt belongs to another client's build today.
+- The test image came from the relink shortcut; the wrapper build of the candidate later gave the same bytes.
 - `tools/options_menus/remap_policy.h` and `tools/timing_display.py` are LF in this worktree only to match their
   receipts. Do not commit them.
 - Tools that address `files/BUST2.BIN` by a fixed file offset (not through the directory) would now be wrong. None
