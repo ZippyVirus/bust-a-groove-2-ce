@@ -4,10 +4,12 @@
  * BAG2's Just chain: a no-Just keeps BAG1's column (the easier successor), a Just moves one column
  * harder (user decision 2026-10-28). NORMAL ids 50-80: her own BAG1 solo chains (table 80056D10[5]):
  * singles = first steps, pairs = consecutive steps, fours = whole chains, 77-80 = BAG1 finishers.
- * MIX: her directions + BAG2 Shorty's MIX final button for that id. EASY: her directions, or BAG2
- * Shorty's EASY list where the BAG1 command is a lone button. Ids 0, 43-49 are unused.
+ * MIX: none here, on purpose. A 1st Groove variant inherits BAG2 Shorty's own MIX lists: the packer
+ * keeps every list this table leaves empty (bag1_commands.modes(counterpart=True), user request
+ * 2026-11-11). EASY: her directions, or BAG2 Shorty's EASY list where the BAG1 command is a lone
+ * button. Ids 0, 43-49 are unused.
  *
- * Generated once by tools/shorty1_asset_export.py (bag1_commands.modes(5, BAG2 Shorty)) from the original
+ * Generated once by tools/shorty1_asset_export.py (bag1_commands.modes(5, BAG2 Shorty, counterpart=True)) from the original
  * discs; this file is now the source of truth. Each entry lists the inputs in the order the player
  * enters them, ended by 0 (at most 7). tools/shorty1_assets.py packs them into BAG2 Shorty's list region. */
 #include "bag2_assets.h"
@@ -100,79 +102,7 @@ const Bag2Command shorty1_commands[3][81] = {
         [80] = {{ RIGHT, RIGHT, RIGHT, CIRCLE }},
     },
     [1] = {   /* MIX */
-        [1] = {{ CIRCLE }},
-        [2] = {{ SQUARE }},
-        [3] = {{ RIGHT, TRIANGLE }},
-        [4] = {{ DOWN, TRIANGLE }},
-        [5] = {{ CROSS }},
-        [6] = {{ RIGHT, SQUARE }},
-        [7] = {{ LEFT, CIRCLE }},
-        [8] = {{ DOWN, CIRCLE }},
-        [9] = {{ DOWN, DOWN, CIRCLE }},
-        [10] = {{ RIGHT, RIGHT, CROSS }},
-        [11] = {{ CROSS }},
-        [12] = {{ RIGHT, CIRCLE }},
-        [13] = {{ UP, UP, SQUARE }},
-        [14] = {{ UP, UP, CROSS }},
-        [15] = {{ LEFT, RIGHT, CIRCLE }},
-        [16] = {{ DOWN, RIGHT, CROSS }},
-        [17] = {{ CROSS }},
-        [18] = {{ RIGHT, SQUARE }},
-        [19] = {{ UP, UP, CIRCLE }},
-        [20] = {{ UP, RIGHT, CIRCLE }},
-        [21] = {{ LEFT, RIGHT, CIRCLE }},
-        [22] = {{ DOWN, DOWN, DOWN, SQUARE }},
-        [23] = {{ TRIANGLE }},
-        [24] = {{ RIGHT, TRIANGLE }},
-        [25] = {{ UP, UP, CIRCLE }},
-        [26] = {{ UP, RIGHT, SQUARE }},
-        [27] = {{ UP, UP, UP, TRIANGLE }},
-        [28] = {{ LEFT, LEFT, LEFT, TRIANGLE }},
-        [29] = {{ RIGHT, UP, RIGHT, CIRCLE }},
-        [30] = {{ UP, DOWN, UP, DOWN, CROSS }},
-        [31] = {{ UP, UP, CROSS }},
-        [32] = {{ UP, RIGHT, CIRCLE }},
-        [33] = {{ UP, UP, UP, CROSS }},
-        [34] = {{ UP, DOWN, LEFT, RIGHT, CROSS }},
-        [35] = {{ DOWN, UP, DOWN, UP, SQUARE }},
-        [36] = {{ LEFT, LEFT, UP, RIGHT, RIGHT, CIRCLE }},
-        [37] = {{ UP, UP, UP, CIRCLE }},
-        [38] = {{ UP, DOWN, LEFT, RIGHT, SQUARE }},
-        [39] = {{ DOWN, DOWN, RIGHT, LEFT, LEFT, CROSS }},
-        [40] = {{ DOWN, LEFT, RIGHT, UP, LEFT, CROSS }},
-        [41] = {{ DOWN, DOWN, RIGHT, LEFT, LEFT, CROSS }},
-        [42] = {{ DOWN, LEFT, RIGHT, UP, LEFT, CIRCLE }},
-        [50] = {{ DOWN, DOWN, DOWN, CROSS }},
-        [51] = {{ DOWN, TRIANGLE }},
-        [52] = {{ CIRCLE }},
-        [53] = {{ UP, UP, DOWN, CIRCLE }},
-        [54] = {{ UP, DOWN, LEFT, RIGHT, SQUARE }},
-        [55] = {{ DOWN, DOWN, DOWN, CIRCLE }},
-        [56] = {{ LEFT, RIGHT, UP, TRIANGLE }},
-        [57] = {{ UP, DOWN, CROSS }},
-        [58] = {{ DOWN, DOWN, UP, CROSS }},
-        [59] = {{ DOWN, CIRCLE }},
-        [60] = {{ LEFT, RIGHT, SQUARE }},
-        [61] = {{ UP, CROSS }},
-        [62] = {{ LEFT, SQUARE }},
-        [63] = {{ CIRCLE }},
-        [64] = {{ RIGHT, CROSS }},
-        [65] = {{ DOWN, DOWN, DOWN, CROSS }},
-        [66] = {{ LEFT, RIGHT, UP, TRIANGLE }},
-        [67] = {{ UP, UP, DOWN, SQUARE }},
-        [68] = {{ UP, DOWN, LEFT, RIGHT, SQUARE }},
-        [69] = {{ DOWN, TRIANGLE }},
-        [70] = {{ LEFT, RIGHT, SQUARE }},
-        [71] = {{ UP, DOWN, TRIANGLE }},
-        [72] = {{ DOWN, DOWN, UP, CROSS }},
-        [73] = {{ SQUARE }},
-        [74] = {{ RIGHT, CROSS }},
-        [75] = {{ UP, CIRCLE }},
-        [76] = {{ LEFT, TRIANGLE }},
-        [77] = {{ UP, RIGHT, SQUARE }},
-        [78] = {{ UP, DOWN, UP, CROSS }},
-        [79] = {{ LEFT, RIGHT, LEFT, TRIANGLE }},
-        [80] = {{ RIGHT, RIGHT, RIGHT, TRIANGLE }},
+        /* inherited: BAG2 Shorty's own MIX lists stay in the overlay */
     },
     [2] = {   /* EASY */
         [1] = {{ UP }},

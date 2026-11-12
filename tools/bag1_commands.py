@@ -18,6 +18,9 @@ sections; per command mode cfg 0 NORMAL, 1 MIX, 2 EASY.
   steps, fours = whole chains, 77-80 = four BAG1 finishers).
 - MIX: her directions + the template's MIX final button for that id. EASY: her directions, or the
   template's EASY list where the BAG1 command is a lone button.
+- 1st Groove variants (a BAG1 version of a BAG2 character, counterpart_ports()) keep their BAG2
+  counterpart's MIX lists unchanged (user request 2026-11-11): modes(counterpart=True) leaves MIX empty
+  and repack() keeps every list it is not given, so the template overlay's own lists stay, per side.
 """
 import json
 import struct
@@ -114,16 +117,35 @@ def normal(bag1_id):
     return out
 
 
-def modes(bag1_id, template):
+def modes(bag1_id, template, counterpart=False):
     """{cfg: {id: masks}} for NORMAL/MIX/EASY. template = {cfg: {id: masks}} of the BAG2 character
-    whose MIX final buttons and EASY fallbacks are used (the port's template)."""
+    whose MIX final buttons and EASY fallbacks are used (the port's template).
+    counterpart: the port is a 1st Groove variant of its template (counterpart_ports()); MIX stays
+    empty so the packed overlay keeps the BAG2 character's own MIX lists (repack keeps unlisted ids)."""
     base = normal(bag1_id)
     out = {0: dict(base), 1: {}, 2: {}}
     for cid, masks in base.items():
         dirs = [m for m in masks if m & DIRECTIONS]
-        out[1][cid] = dirs + [template[1][cid][-1]]
+        if not counterpart:
+            out[1][cid] = dirs + [template[1][cid][-1]]
         out[2][cid] = dirs or list(template[2][cid])
     return out
+
+
+def counterpart_ports():
+    """Names of the finished ports that are 1st Groove variants of a BAG2 character: a select family
+    (tools/select_variants.json) offering a bag2 variant and a bag1 variant of identity 'port'.
+    These inherit the BAG2 character's MIX lists (modes(counterpart=True))."""
+    reg = json.loads((ROOT/'tools/select_variants.json').read_text(encoding='utf-8'))
+    out = set()
+    for fam in reg['families']:
+        games = {v.get('game') for v in fam['variants']}
+        if 'bag2' not in games:
+            continue
+        for v in fam['variants']:
+            if v.get('game') == 'bag1' and v.get('identity') == 'port':
+                out.update(r[5:] for r in v.get('requires', ()) if r.startswith('port:'))
+    return sorted(out)
 
 
 # ---------------------------------------------------------------- lists inside a character overlay
