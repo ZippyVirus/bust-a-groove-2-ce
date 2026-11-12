@@ -152,7 +152,7 @@ static __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rg
  * starts, without the preceding E's arm tips. */
 static const u8 hint_rgb[2][3]={{128,128,128},{173,56,34}}; /* neutral; Dodge's red */
 static const u8 hint_words[9][3]={{0,224,21},{28,224,27},{60,224,24},{90,224,30},
-    {0,232,78},{84,232,71},{124,224,89},{156,232,75},{0,240,76}};
+    {0,232,78},{84,232,71},{124,224,99},{156,232,75},{0,240,76}};
 enum { FILL_FLASH=0xF8, BEAT_FX_TICKS=8, FILL_STEP=56 };
 static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
 static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void action_label(int side,int word,u8 alpha,int bounce)
@@ -231,9 +231,13 @@ static __attribute__((noinline)) __attribute__((optimize("no-thread-jumps"))) in
     } else if(m->attack_state || !m->attack_stock)return 0;
     else power=6;
     /* The section clock leads by four ticks; use the actual chart timestamp.
-     * Eight fade ticks plus four for the native buffered display. The last
-     * dark glyph frame must also be gone at the two-beat exclusion boundary. */
-    if((unsigned)(g_NextSectionType-1)<2 && end>=3 && g_XaClock>=g_BeatTimes[end-3]-12)return dodge;
+     * Eight fade ticks plus four for the native buffered display. D6d launches
+     * only while g_SectionBeatsLeft > 3 at the bar judge, so an attack entered
+     * in the last bar before a solo is refused (result cleared, clip 0x7B).
+     * BeatTimes[end-1] is the solo's first beat (runtime: the 2-beat boundary
+     * end-3 was 3416, solo 3476), so end-5 is four beats before it: the whole
+     * dead bar. Was end-3 (two beats) until 2026-11-12; the user asked for 4. */
+    if((unsigned)(g_NextSectionType-1)<2 && end>=5 && g_XaClock>=g_BeatTimes[end-5]-12)return dodge;
     return dodge|power;
 }
 static __attribute__((noinline)) u8 fade_step(u8 alpha)

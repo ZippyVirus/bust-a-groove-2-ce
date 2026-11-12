@@ -1260,6 +1260,11 @@ L1/R2 effective defaults and explicit saves. Fade unavailable Attack/Parry over
 Native beat counters count crossed timestamps: after launch index4, response
 beats3/4 and4/4 are indices7/8, not6/7. The counter test fails the earlier window.
 
+Hint follow-up (2026-11-12): the Attack word now reads JAMMER (new CE J from TSUTOMU's U,
+M from COMET; sheet rect 124,224,99). Its solo cutoff moved from BeatTimes[end-3] (two beats) to
+BeatTimes[end-5], four beats: native D6d launches only with g_SectionBeatsLeft > 3 at the bar judge,
+so the whole last bar before a solo is dead. See notes/jammer_hint_20261112/HANDOFF.md.
+
 The shared widescreen pillarbox DISPENV must be word-aligned. Original libgpu
 80048840 reads its final flags/pad with lw at env+16. The old CE record527DA caused
 AdEL/BadVAddr527EA on CONTINUE; .balign4 places it at527DC, still32/36reserved bytes.

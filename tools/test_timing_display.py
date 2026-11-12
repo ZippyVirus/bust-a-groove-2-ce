@@ -189,7 +189,7 @@ class TimingTests(unittest.TestCase):
     def test_action_hints_use_word_then_one_r1_attack_and_one_l1_dodge(self):
         for side in (0,1):
             m,calls=self.hint_machine(side)
-            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
             other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
             self.assertEqual(self.hints(m,side,calls),['Parry R1'])
             m.put(0x8005F7C0,13,'h');self.assertEqual(self.hints(m,side,calls),['Parry R1'])
@@ -210,16 +210,16 @@ class TimingTests(unittest.TestCase):
             m.put(0x8005F7C0,16,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
             m.put(0x8005FC44+other*50,0,'B')
             # Dodge now fades out (frame step 2: 128 -> 96) instead of vanishing.
-            m.put(0x8005F7C0,17,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Attack R1'])
+            m.put(0x8005F7C0,17,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Jammer R1'])
             self.assertEqual(calls[0]['rgb'],[173*96>>7,56*96>>7,34*96>>7])
             for _ in range(3):self.hints(m,side,calls)
-            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
 
     def test_action_hints_follow_explicit_independent_profiles(self):
         for side in (0,1):
             profile=0x1120 # R1/R2 unused, L2 Attack, default L1 Dodge.
             m,calls=self.hint_machine(side,profile if not side else 0,profile if side else 0)
-            self.assertEqual(self.hints(m,side,calls),['Attack L2'])
+            self.assertEqual(self.hints(m,side,calls),['Jammer L2'])
             other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
             self.hints(m,side,calls);m.put(0x8005F7C0,15,'h')
             self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry L2'])
@@ -245,7 +245,7 @@ class TimingTests(unittest.TestCase):
                     m.put(0x8005FC0D,1,'B')                       # a solo follows
                     m.put(0x8005FB74,bar,'h');m.put(0x8005FC01,judged,'B')
                     m.put(0x8005FBDA,12,'h');m.put(0x8005FB48,left,'h')
-                    m.put(0x8005F7E0+(12+left-3)*2,30000,'h')      # far-off ATTACK cutoff
+                    m.put(0x8005F7E0+(12+left-5)*2,30000,'h')      # far-off JAMMER cutoff
                     other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
                     self.assertEqual(self.hints(m,side,calls),['Parry R1'] if parry else [],(side,judged,left))
                     m.put(0x8005F7C0,15,'h')
@@ -269,9 +269,9 @@ class TimingTests(unittest.TestCase):
                 self.assertEqual(self.hints(m,side,calls),[])
             m,calls=self.hint_machine(side)
             m.put(0x8005FC0D,1,'B');m.put(0x8005FBDA,10,'h');m.put(0x8005FB48,4,'h')
-            m.put(0x8005F7E0+11*2,200,'h');m.put(0x8008A354,187)
-            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
-            m.put(0x8008A354,188);self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            m.put(0x8005F7E0+9*2,200,'h');m.put(0x8008A354,187) # end=14: four beats before the solo
+            self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
+            m.put(0x8008A354,188);self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
             self.assertEqual(calls[0]['rgb'],[96]*3)
             for clock in (190,192,194):
                 m.put(0x8008A354,clock);self.hints(m,side,calls)
@@ -292,7 +292,7 @@ class TimingTests(unittest.TestCase):
                     peak=max(peak,scale)
                     m.put(0x8008A354,clock);self.hints(m,side,calls)
                     self.assertEqual([c['text'] for c in calls],
-                                     ['Dodge L1','Parry R1'] if incoming else ['Attack R1'])
+                                     ['Dodge L1','Parry R1'] if incoming else ['Jammer R1'])
                     for c in calls:
                         base=102 if c['text'].startswith('Dodge') else 139
                         self.assertEqual(c['y'],base,'the word remains stationary')
@@ -317,7 +317,7 @@ class TimingTests(unittest.TestCase):
         for side in (0,1):
             m,calls=self.hint_machine(side);self.hints(m,side,calls)
             m.put(0x8008A354,161);m.put(0x8005FC33+side*50,0,'B')
-            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
             x0,y0,x1,y1=calls[0]['button_bounds']
             self.assertEqual((x1-x0,y1-y0),(calls[0]['button_width']*3//4,5))
             self.assertLess(calls[0]['rgb'][0],128)
@@ -331,10 +331,10 @@ class TimingTests(unittest.TestCase):
                 m.put(field,value,fmt)
                 for alpha in range(112,-1,-16):
                     result=self.hints(m,side,calls)
-                    self.assertEqual(result,['Attack R1'] if alpha else [])
+                    self.assertEqual(result,['Jammer R1'] if alpha else [])
                     if alpha:self.assertEqual(calls[0]['rgb'],[alpha]*3)
                 m.put(field,3 if field==0x8005FB4A else 1 if field in (0x8005FC33+side*50,0x8005FC1A+side*50) else 0,fmt)
-                self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+                self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
                 self.assertEqual(calls[0]['rgb'],[128]*3)
             m,calls=self.hint_machine(side);m.put(0x8006EE8C,1)
             m.put(0x8005FC44+(side^1)*50,1,'B');m.put(0x8005FC3E+(side^1)*50,1,'h')
