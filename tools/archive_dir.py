@@ -105,6 +105,40 @@ def reserve(data):
     data[8 + 8 * count:HEADER_ROOM] = bytes(HEADER_ROOM - 8 - 8 * count)
 
 
+def compact(data):
+    """Close the gaps between rows of a bytearray file. NEW CE code (2026-11-12). Returns the sectors removed.
+
+    A generator that grows a row writes the new body at the end of the file and leaves the old sectors where
+    they were (put_row, tools/hiro_jp.py, the port builders), so a built archive carries sectors that no
+    directory entry covers: 13,206 of 53,619 on 2026-11-12, where retail has none. The game reads the archive
+    only through the directory (Archive_StartRead, a row's whole sector span), so it cannot reach them.
+    Rows keep their order and every byte of their sector span; only their offsets change. Rows that share an
+    offset stay shared. Run it after reserve() and before anything stores a row's sector: tools/roster.py
+    writes directory entries into its records."""
+    reserve(data)
+    count, rows = read_header(data)
+    out = bytearray(data[:HEADER_ROOM])
+    placed, old_end = {}, HEADER_ROOM
+    for offset, size, row in sorted((offset, size, row) for row, (offset, size) in enumerate(rows) if size):
+        span = (size + 2047) & ~2047
+        if offset % 2048 or offset < HEADER_ROOM:
+            raise ValueError(f'row {row}: offset {offset:#x} is not a sector past the header')
+        if offset in placed:                                  # an alias of the row just placed
+            if span > placed[offset][1]:
+                raise ValueError(f'row {row}: shares offset {offset:#x} with a shorter row')
+        elif offset < old_end:
+            raise ValueError(f'row {row}: offset {offset:#x} overlaps the row before it')
+        else:
+            body = bytes(data[offset:offset + span])
+            placed[offset] = (len(out), span)
+            out += body + bytes(span - len(body))             # a last row may stop short of its sector
+            old_end = offset + span
+        struct.pack_into('<I', out, 8 + 8 * row, placed[offset][0])
+    removed = (((len(data) + 2047) & ~2047) - len(out)) // 2048
+    data[:] = out
+    return removed
+
+
 def put_row(data, row, body):
     """Write body as `row` at the end of a bytearray file, extending the count."""
     if row >= FILE_ROWS:

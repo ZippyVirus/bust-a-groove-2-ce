@@ -1,0 +1,71 @@
+{
+ "mode": "dir",
+ "image": "C:\\workspace\\disc-compact-20261112\\BAG2_build\\tests\\disc-compact-20261112\\BAG2CE_USA.cue",
+ "bin_sha256": "17bbea9889e84d9c7731bc50f6d0f66b4584203328915322dd119052a8915ee6",
+ "endpoint": "http://127.0.0.1:2392/mcp",
+ "checks": [
+  {
+   "name": "title reached on the test image",
+   "ok": true,
+   "state": 7,
+   "serial": "SLUS-01159"
+  },
+  {
+   "name": "RAM directory rows 0..556 equal the compacted file directory",
+   "ok": true,
+   "differing": [],
+   "rows": 557,
+   "sample": {
+    "0": [
+     32599,
+     1990
+    ],
+    "2": [
+     34530,
+     6293
+    ],
+    "123": [
+     5745,
+     18774
+    ],
+    "231": [
+     13598,
+     27519
+    ],
+    "500": [
+     31979,
+     20260
+    ],
+    "501": [
+     40425,
+     78
+    ]
+   }
+  }
+ ],
+ "status": {
+  "state": "running",
+  "game_serial": "SLUS-01159",
+  "game_title": "Bust A Groove 2",
+  "frame_number": 2073,
+  "internal_frame_number": 614,
+  "global_tick_counter": 1173159153
+ },
+ "disc": {
+  "media_path": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\disc-compact-20261112\\BAG2CE_USA.cue",
+  "disc_region": "NTSC-U",
+  "is_ps1_disc": true,
+  "is_audio_cd": false,
+  "track_count": 1,
+  "tracks": [
+   {
+    "track_number": 1,
+    "mode": "Mode2Raw",
+    "start_lba": 150,
+    "length": 272354,
+    "bytes_per_sector": 2352,
+    "is_data": true
+   }
+  ]
+ }
+}
