@@ -2,9 +2,10 @@
 
 Follow the component-by-component hybrid build rule in `AGENTS.md`. For game
 code, loaders or build changes, read `docs/DECOMPILATION_ARCHITECTURE_PLAN.md`.
-The long-term target is a full functional decompilation of USA retail BAG2.
-Use the component's current owner and record progress and remaining binary
-dependencies in the task handoff.
+The targets are a full functional decompilation of vanilla USA BAG2 and a full
+source build of BAG2CE, including reconstruction of legacy CE executable code.
+Keep shared behavior in one implementation. Record the retail and CE baselines,
+evidence gained and remaining binary dependencies separately in the handoff.
 
 Follow `AGENTS.md` and `docs/BUILD_WORKFLOW.md` for build output, publication,
 the persistent completed memory card, and MCP testing.
