@@ -98,7 +98,7 @@ def main():
             ordered_guards_passed=sum(s['ordered_guard_operations'] for s in catalog),
             retail_guards_passed=sum(s['retail_guard_operations'] for s in catalog),
             prelink_equal_operations=sum(s['unchanged_in_candidate_prelink_operations'] for s in catalog)))
-    (out / 'legacy_patch_catalog.json').write_text(json.dumps(report, indent=2) + '\n')
+    (out / 'legacy_patch_catalog.json').write_text(json.dumps(report, indent=2) + '\n', newline='\n')
     rows = ['# Legacy guarded patch catalog, 2026-11-13', '',
         'Reference: candidate BIN receipt `17bbea9889e84d9c7731bc50f6d0f66b4584203328915322dd119052a8915ee6`. '+
         'Operation evidence is in `legacy_patch_catalog.json`. Replayed in recorded order against untouched USA inputs. '+
@@ -109,7 +109,7 @@ def main():
         rows.append(f"| {s['feature']} / `{s['source']}` | {s['changes']} | {s['retail_guard_operations']} | {s['ordered_guard_operations']} | {s['unchanged_in_candidate_prelink_operations']} | {s['source_owner']}. {s['gap']} |")
     rows += ['', 'Patch `tested` headers are historical author reports, not new validation. Some are explicitly stale/untested. '+
         'All 24 entries are mapped; this is a catalog, not a claim that all legacy executable ranges have readable C.', '']
-    (out / 'legacy_patch_catalog.md').write_text('\n'.join(rows))
+    (out / 'legacy_patch_catalog.md').write_text('\n'.join(rows), newline='\n')
     # Byte-sourced disassembly for new reconstructions. Decoder reused from the
     # generic MIPS helper; no Qwen draft or model output is consulted.
     ranges = [('SLUS_011.59', 0, 0x80010000, 0x8001FE24, 0x8001FEF4, 'Campaign_InitNewRun'),
@@ -133,9 +133,9 @@ def main():
             listing.append(f'\n{name} {label} {target}+{off:X} {start:08X}..{end-1:08X} sha256={sha(data)}')
             for pc in range(start, end, 4):
                 m, operands, _ = decoder.decode(pc)
-                listing.append(f'{pc:08X} {decoder.word(pc):08X}  {m} {operands}')
-    (out / 'legacy_byte_listings.txt').write_text('\n'.join(listing) + '\n')
-    (out / 'legacy_range_hashes.json').write_text(json.dumps(range_records, indent=2) + '\n')
+                listing.append(f'{pc:08X} {decoder.word(pc):08X}  {m} {operands}'.rstrip())
+    (out / 'legacy_byte_listings.txt').write_text('\n'.join(listing) + '\n', newline='\n')
+    (out / 'legacy_range_hashes.json').write_text(json.dumps(range_records, indent=2) + '\n', newline='\n')
     print(json.dumps(report['totals']))
 
 if __name__ == '__main__':
