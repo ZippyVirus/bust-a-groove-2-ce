@@ -1,6 +1,6 @@
 {
  "mode": "rosterfull",
- "image": "C:\\workspace\\hiro1-port-20261113\\BAG2_build\\tests\\hiro1\\BAG2CE_USA.cue",
+ "image": "C:\\workspace\\candidate-build-20261112\\BAG2_build\\candidate\\BAG2CE_USA.cue",
  "endpoint": "http://127.0.0.1:2381/mcp",
  "checks": [
   {
@@ -9,9 +9,9 @@
    "states": [
     33,
     15,
-    33
+    20
    ],
-   "seconds": 84
+   "seconds": 94
   },
   {
    "name": "full match: P1 danced many clips",
@@ -24,34 +24,37 @@
     5,
     6,
     7,
+    8,
     9,
     10,
     11,
+    12,
     13,
     15,
-    19,
+    17,
     20,
-    23,
+    22,
     24,
+    25,
     26,
-    30,
+    27,
     32,
+    33,
+    35,
     36,
-    39,
+    37,
     50,
+    51,
     52,
-    56,
-    64,
+    54,
+    57,
     66,
-    67,
     71,
-    72,
+    73,
     74,
-    76,
     79,
-    89,
-    90,
-    95,
+    94,
+    103,
     58916
    ]
   },
@@ -59,13 +62,11 @@
    "name": "full match: P1 played the attack clip 74",
    "ok": true,
    "seen": [
-    72,
     74
    ]
   }
  ],
  "shots": [
-  "rosterfull_clip72.png",
   "rosterfull_clip74.png",
   "rosterfull_01_full_end.png"
  ]

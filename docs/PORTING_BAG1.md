@@ -550,6 +550,37 @@ TEMPLATE_TEX_ROWS for a new counterpart). A new variant port passes `counterpart
   asset provenance: notes/gameplay_fixes_20261103/PROGRESS.md and
   tools/audio_assets/hamm_level.json.
 
+### Song titles in the match intro (shared, 2026-11-13)
+
+Every ported song's XA track needs an entry in `NAMES` in `tools/song_title.py` (arcade
+capitals, lettered from the arcade glyphs when the arcade has no strip), then
+`python tools/song_title.py`, `timing_display.py --apply` under the Studio lock and an export.
+A JP alternate track gets its own entry (`ALT_TRACK` maps US -> JP for SOUNDTRACK). Use the
+**simplified** titles (user rule): the US title for US recordings, the romanized JP title for
+JP recordings, no subtitles.
+
+BAG1 songs (sourced by the user from the Bust A Groove fandom wiki, 2026-11-13):
+
+| Character | Title (US / JP) | Vocals | Composer |
+|---|---|---|---|
+| Heat | 2Bad | Sweet Jodi | Sweet Jodi |
+| Frida | Sora to Umi to Niji no Yume (空と海と虹の夢) | Akiko Sugawara feat. DJ IKE | Devi Kobayashi |
+| Strike | Power | Terry T & Sweet Jodi | Sweet Jodi |
+| Hamm | i luv hamburgers | RAVEMAN feat. Terry T & Sweet Jodi | t-kimura |
+| Shorty | SHORTY and the EZ MOUSE / Waratte Pon (笑ってぽん) | Crystal Kay / Rina Genga | Tomoki Ishizuka |
+| Kelly | Transform (both; US has English vocals) | Robbie Danzie / Atsuko Yamaoka, feat. Kaleb James | Tomoki Ishizuka |
+| Gas-O | CHEMICAL LOVE | Devi Kobayashi feat. Kaleb James & Chey | Devi Kobayashi |
+| Pinky | I Know | Donyale Fredericks feat. Kaleb James | Tomoo Ishizuka |
+| Hiro | The Natural Playboy | Kaleb James | Tomoo Ishizuka |
+| Kitty-N | Bust A Groove / Aozora no Knife (青空のknife; new US arrangement) | Sharon Woolf / Hatsumi Morinaga | David Ford |
+| Robo-Z | FLY'N TO YOUR SOUL | US-TOM feat. Donna | MOTSU |
+| Capoeira | CAPOEIRA / Uwasa no Capoeira (噂のカポエラ) | Dawn Moore / Rui Tsurumizu | Devi Kobayashi |
+| Ending theme | Blue Knife Dream (Orchestra Stall Mix) | David Ford | David Ford |
+
+In the table already: tracks 24 2BAD, 29 SORA TO UMI TO NIJI NO YUME, 17 POWER, 27 I LUV
+HAMBURGERS, 200/203 SHORTY AND THE EZ MOUSE / WARATTE PON, 16/19 TRANSFORM, 25 CHEMICAL LOVE,
+26 I KNOW, 206 THE NATURAL PLAYBOY.
+
 ## 6. Stages
 
 - The stage overlay is BAG1 code relocated by `frida_stage_ovl`/`hamm_stage`.

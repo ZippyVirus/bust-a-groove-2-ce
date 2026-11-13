@@ -1,0 +1,22 @@
+PASS campaign id 35 as P1: dances past beat 8 {'beats': [9, 26], 'p': [(25, 0), (15, 0)]}
+PASS campaign: slot 25 bound to id 35 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'HIRO'}, 'window': {'tex': (40790, 12632), 'alt_tex': (40889, 13438), 'model': (34542, 20398), 'alt_model': (34795, 20184), 'fever': (34953, 5262)}, 'packed': '0x19', 'roster': '23002300'}
+PASS campaign: P1 stored as slot 25 {'p': [(25, 0), (15, 0)]}
+ALL PASS []
+PASS vs: ring reaches his stage (Hamm 14) {'previewed': 22, 'slot': 11}
+PASS vs id 35 as P2: dances past beat 8 {'beats': [9, 24], 'p': [(8, 0), (26, 0)]}
+PASS vs: slot 26 bound to id 35 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'HIRO'}, 'window': {'tex': (34455, 11076), 'alt_tex': (34702, 11882), 'model': (34542, 20398), 'alt_model': (34795, 20184), 'fever': (34953, 5262)}, 'packed': '0x1a', 'roster': '00230023'}
+PASS vs: P2 stored as slot 26 {'p': [(8, 0), (26, 0)]}
+ALL PASS []
+PASS campaign id 35 as the CPU: dances past beat 8 {'beats': [9, 25], 'p': [(0, 0), (26, 0)]}
+PASS campaign cpu: slot 26 bound to id 35 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'HIRO'}, 'window': {'tex': (34455, 11076), 'alt_tex': (34702, 11882), 'model': (34542, 20398), 'alt_model': (34795, 20184), 'fever': (34953, 5262)}, 'packed': '0x1a', 'roster': '00230023'}
+PASS campaign cpu: route value became slot 26, stage 0 host {'p': [(0, 0), (26, 0)]}
+ALL PASS []
+PASS retry: dances again as the slot {'beats': [9, 25], 'p': [(25, 0), (1, 0)]}
+PASS retry: slot 25 bound to id 35 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'HIRO'}, 'window': {'tex': (40790, 12632), 'alt_tex': (40889, 13438), 'model': (34542, 20398), 'alt_model': (34795, 20184), 'fever': (34953, 5262)}, 'packed': '0x19', 'roster': '23002300'}
+ALL PASS []
+PASS Practice game type {'gametype': 3}
+PASS practice: other side is 0xFF, this side is the slot {'packed': ['0x19', '0xff'], 'p': (25, 0)}
+PASS practice: slot 25 bound to id 35 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'HIRO'}, 'window': {'tex': (40790, 12632), 'alt_tex': (40889, 13438), 'model': (34542, 20398), 'alt_model': (34795, 20184), 'fever': (34953, 5262)}, 'packed': '0x19', 'roster': '23002300'}
+ALL PASS []
+{"slot": 0, "tag": "", "track": 0, "stage": 0, "timer": 160, "alpha": 128, "shot": "C:\\workspace\\candidate-build-20261112\\notes\\song_title_20261112\\runtime\\shots\\titles_00_settled.png", "pulse": "C:\\workspace\\candidate-build-20261112\\notes\\song_title_20261112\\runtime\\shots\\titles_00_pulse.png", "early": {"band_a": true, "band_b": true, "b_left": true}, "late": {"band_a": true, "band_b": true, "b_left": true}, "track_late": 0}
+{"slot": 1, "tag": "", "track": 24, "stage": 0, "timer": 162, "alpha": 128, "shot": "C:\\workspace\\candidate-build-20261112\\notes\\song_title_20261112\\runtime\\shots\\titles_01_settled.png", "pulse": "C:\\workspace\\candidate-build-20261112\\notes\\song_title_20261112\\runtime\\shots\\titles_01_pulse.png", "early": {"band_a": true, "band_b": true, "b_left": true}, "late": {"band_a": true, "band_b": true, "b_left": true}, "track_late": 24}

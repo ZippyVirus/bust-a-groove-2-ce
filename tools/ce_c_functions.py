@@ -767,7 +767,19 @@ def plan_functions(previous, components, images):
                 and hashlib.sha256((ROOT/'tools/options_menus/rivals_menu.c').read_bytes()).hexdigest()==
                     receipt.get('sources',{}).get('tools/options_menus/rivals_menu.c'))
         pinned = PINNED_BINDING_ENTRIES.get(name) == actual.hex()
-        if kind == 'function' and actual != baseline and not hamm_xa and not rivals_frame and not pinned:
+        # Public HUD entries rebuilt by tools/timing_display.py (song title, 2026-11-13: Hud_DrawReady /
+        # Hud_DrawGo at their retail addresses, called by the Frida stage C): accepted only when a
+        # named timing slot starts at this exact address and its first word is a `j` into the timing slots.
+        timing_entry = False
+        if kind == 'function' and component == 'Game Flow':
+            import timing_display
+            slot = next((s for s in timing_display.SLOTS if s[0] and s[1] == address), None)
+            word = struct.unpack('<I', actual[:4])[0]
+            target = (address & 0xF0000000) | ((word & 0x03FFFFFF) << 2)
+            timing_entry = bool(slot and word >> 26 == 2 and
+                                any(a <= target < a + n for _, a, n in timing_display.SLOTS))
+        if kind == 'function' and actual != baseline and not hamm_xa and not rivals_frame and not pinned \
+                and not timing_entry:
             raise ValueError('Retail function binding entry changed in Ghidra: ' + name)
         bindings[name] = dict(component=component, address=f'{address:08X}', bytes=actual.hex(), kind=kind)
     changes = merge_regions(regions, previous, components, images)
