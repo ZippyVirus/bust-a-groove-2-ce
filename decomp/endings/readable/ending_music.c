@@ -1,5 +1,5 @@
 /* MANUALLY MAINTAINED readable C. Ending music list (Stage Play, overlay #3) and the XA routines it drives.
- * Decompiled 2026-11-06 for the ending backstory themes (tools/ending_themes.py), from the USA bytes
+ * Decompiled 2026-11-06 for the ending backstory themes (tools/ending_themes.py, removed 2026-11-13), from the USA bytes
  * (Studio Stage Play / Main Executable; the candidate's linked overlay was compared word for word, its
  * exe-BSS addresses are these + 0x14A0). Exe BSS names below are Studio addresses.
  *
@@ -52,7 +52,7 @@ void Xa_Update(int arg)
  * first. Otherwise CdlMute, CdlSetfilter {file 1, channel = track & 7}, CdlSetmode 0xC8, retries the
  * read at XA file track >> 3's position (table filled at boot by name lookup), CdlDemute, then records
  * g_XaTrack = track and the loop flag. One XA channel streams at a time: a second song cannot be mixed
- * at run time, which is why the CE backstory themes are mixed into the narration clips offline. */
+ * at run time (the removed CE backstory themes were mixed into the narration clips offline for that reason). */
 int Xa_Play(int track, int loop);
 
 /* ---- Stage Play (overlay #3), inside the ending update (state 27, 800927F8) ------------------- */
@@ -75,8 +75,7 @@ static void EndingMusic_Step(int *ready /* sp+0x60 */)
             return;
         Xa_StopNow();                                    /* cuts the previous clip */
         track = g_EndingMusicList[1];
-        /* NEW CE (80092B08 jal 800926C8, 2026-11-06): track = CE_EndingMusic_SoundtrackTrack(track);
-         * see below. Retail had the load-delay nop here. */
+        /* (a CE soundtrack-swap call lived here 2026-11-06..13, jal 800926C8; removed, retail load-delay nop restored) */
         Xa_ApplyTrackVolume(track & 0xFF);              /* 80035BE0: master * g_XaVolume[track] / 127 */
         Xa_Play(track, 0);
         MUSIC_BUSY_S4_0C64 = 1;                          /* *(s4 + 0xC64), Unknown */
@@ -99,23 +98,4 @@ static void EndingMusic_Step(int *ready /* sp+0x60 */)
             g_EndingMusicState = 0;
         return;
     }
-}
-
-/* NEW CE: 800926C8..80092707 (16 words in the unreachable tail of the retail hard-coded pointer code;
- * the CE pointer-table init jumps from 800925E8 to 80092708). Hand-assembled by tools/ending_themes.py
- * swap_code(); entered with s0 = the list's track (loaded in the jal's delay slot), returns it in s0.
- * Tracks >= 32 whose channel has a TWEAKS > SOUNDTRACK bit set (8004F687: ch 7 Kitty-N 1, ch 4 Kelly 2,
- * ch 5 Shorty 4, ch 2 Comet 8) move to their JP-theme copy: Comet +4 (ch 6 of the same odd file), the
- * others +8 (same channel of the next, even file). Capoeira's ch-2 tracks on even files move as well
- * and find an identical copy there. */
-static s32 CE_EndingMusic_SoundtrackTrack(s32 track)
-{
-    u32 nibble;
-
-    if ((u32)track >> 5 == 0)
-        return track;
-    nibble = (0x00802401u << (4 * (track & 7))) & ((u32)RAM(u8, 0x8004F687) << 28);
-    if (nibble == 0)
-        return track;
-    return track + ((s32)nibble < 0 ? 4 : 8);
 }

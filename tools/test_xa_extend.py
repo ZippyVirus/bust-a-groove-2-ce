@@ -100,17 +100,14 @@ class Extend(unittest.TestCase):
 
 
 class Policy(unittest.TestCase):
-    def test_eligible_channels_avoid_moved_and_owned(self):
-        report = X.themes_report()
-        if report is None:
-            self.skipTest('ending themes not generated')
-        owned = {int(t) for t in report['tracks']}
+    def test_eligible_channels_are_silent_in_retail(self):
         for n in range(1, 25):
             name = f'BUST2E{n:02d}.XA'
-            for ch in X.eligible(name, report):
-                self.assertNotIn(ch, X.MOVED_CHANNELS)
-                self.assertNotIn(X.track_of(name, ch), owned)
-        self.assertEqual(X.eligible('BUST2E22.XA', report), [0, 3, 6])
+            counts = X.audio_counts((X.RETAIL / name).read_bytes())
+            self.assertEqual(X.eligible(name), [ch for ch in range(8) if not counts[ch]])
+        self.assertIn(0, X.eligible('BUST2E22.XA'))
+        self.assertIn(3, X.eligible('BUST2E22.XA'))
+        self.assertNotIn(1, X.eligible('BUST2E22.XA'))        # Bi-O's backstory clip (track 201)
 
 
 class ShortySongs(unittest.TestCase):
@@ -124,10 +121,8 @@ class ShortySongs(unittest.TestCase):
         self.assertEqual([(p['file'], p['channel'], len(p['sectors'])) for p in self.placements],
                          [('BUST2E22.XA', 0, 2907), ('BUST2E22.XA', 3, 2834)])
         self.assertEqual((self.B.TRACK, self.B.ALT_TRACK), (200, 203))
-        report = X.themes_report()
-        if report is not None:
-            for p in self.placements:
-                self.assertIn(p['channel'], X.eligible(p['file'], report))
+        for p in self.placements:
+            self.assertIn(p['channel'], X.eligible(p['file']))
 
     def test_one_chart_for_both_and_durations(self):
         data, (start, frames, beats, sections) = self.B.song_chart()

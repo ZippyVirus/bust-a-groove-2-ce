@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / 'tools/assets/ending_subtitles/studio_edits.json'
-if '--plan' in sys.argv:          # another plan in the same format (tools/assets/ending_themes/studio_edits.json)
+if '--plan' in sys.argv:          # another plan in the same format (the removed ending-theme plan was one)
     PLAN = Path(sys.argv[sys.argv.index('--plan') + 1]).resolve()
 EDITS = ROOT / 'patches/ghidra/edits.json'
 PROJECT = 'BAG2CE_Studio'
