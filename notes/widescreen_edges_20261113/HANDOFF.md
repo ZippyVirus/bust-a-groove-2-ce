@@ -335,3 +335,50 @@ Reading: the origin-plus-fixed-radius test is too tight for an object whose mesh
 exposes it more often. A fix would scale r for WIDESCREEN (the `mflo a0` at 8002F324 is where r appears; it cannot be hooked the
 way 8002F314 was because its delay slot is the following `bnez`), or a per-stage mask. Left open: a few hundred pixels on one
 stage, and it costs frame time on every stage. User decision.
+
+## 12. Option 1 built: exact projection for saturated objects, bounded cost (2026-11-13, later)
+Request: use the true projected position for saturated objects, keep widescreen performance consistent.
+
+**What the survey showed** (`runtime/sat_survey.py`, `sat_need.py`; data `sat_s5.json`, `need_s5.json`). Saturated-origin
+objects are common on stage 5: about 3.7 per frame. For each one the fix newly admitted, hiding it alone changed the picture
+in 2 of 104 cases (object 14, true sx -1251, 1,266 px; object 21, sx +2296, 598 px). Their world-space gap beyond the picture
+(pixels outside x otz) was 258,680 and 325,260; the 104 span 106k..1.1M. So an exact range test alone (r = K/otz, up to 20,000
+px on stage 5) would still admit nearly all of them: the cost comes from K, not from the clamp.
+
+**Rule installed.** x-saturated object (FLAG bit 14), WIDESCREEN on: admit only if |sx-256| < 256 + R with R = K/(4 otz), i.e.
+|IR1| * H < 256 * SZ3 + K (division-free; SZ3 = 4 otz). A quarter of the allowance retail gives unsaturated objects. Both needed
+objects pass with 1.8x and 2.5x margin; 70 % of the other admitted objects are rejected (`audit` data: cap 600,000 on stage 5
+= K/4 keeps 34 of 104). y saturation (bit 13) and divide overflow (bit 17) still reject, as retail. K scales per stage, so
+the rule scales with each stage's own allowance. WIDESCREEN off: v0 unchanged (retail). Code: `CE_WsCullFlag`, 116 bytes,
+`tools/widescreen/resident.S`; call site 8002F314 (`tools/widescreen.py`). Reconstructed C and the derivation:
+`decomp/main_executable/readable/stage_visibility.c`.
+
+**Where it lives.** All vacated slots are taken (the stage list owns 8004F460..F4C8, the save loader 8004F18C..F24C), so the
+routine sits in the unreferenced PsyQ routine `FUN_8004BD18` (8004BD18..8004BD90, 120 bytes; an event/handler setup that nothing
+calls; `dead_scan.py` reports it unreferenced; breakpoints on it and its neighbours never fired in a cold boot to the title
+and demo at 4x, nor in 100 s of a stage 5 match). The installer (`DEAD_SLOTS` in `tools/widescreen.py`) refuses to write unless
+the retail bytes there hash to b35bde42... . Its two handlers (8004BD90, 8004BDF8) are now unreferenced too. Risk: a dynamic
+call path never exercised. Memory-card save/load and the ending/Dance View screens were not run under those breakpoints.
+
+**Measured** (test image `BAG2_build/archive/tests/ws-edges-fix2`; the wrapper put it under `archive/tests` because the build
+ran from `tools/`; images `ws-edges-ref` = before, `ws-edges-fix` = first fix):
+- Stage 5 culling audit, 30 samples: 0 differences.
+- All-stage audit (8 samples x 7 s; ids 0-4, 6-11, 13-18, 20, 21): clean except stage 14 (1 px) and **stage 18: one sample, 685
+  px at the right edge** (clean in the first fix's run; a different moment, cause not examined: the bounded rule may drop an
+  object there, or it is a y-range case like stage 16's). Stage 16 was clean this time (it varies by moment).
+- Frame cost, game timers, debug interpreter, 80 s, WS on, 3 runs each, stage 5 CPU mean: before 115.9-117.8k (117.1k),
+  first fix 118.1-122.0k (120.7k, +3.0 %), this fix 118.3-118.9k (118.7k, +1.4 %). Frames over the 2-vblank budget are too
+  noisy to rank (before: 25, 0, 12; first fix: 34, 48, 56; this fix: 26, 29, 56 of 958). Comet's stage: before 104.1-107.8k,
+  this fix 107.2-107.2k, no frame over budget in any run (+~1 %).
+- `tools/test_widescreen.py`: 15 pass. The GTE paths cannot run in unicorn; the saturated path was exercised by the stage 5
+  audit and the sat_need survey only (not by a unit test).
+- Port gate passed in the build.
+
+**Remaining.** The residual +1.4 % on stage 5 is the objects that are admitted and needed or marginal; the next step would be per-object
+radii. Stage 18's sliver and stage 16's y-range case are open. Dancer test, campaign load of stage 5, Fever/win/lose, endings,
+Dance View: not run.
+
+**Build environment note.** Another session rebuilt the shared `BAG2_build/generated/c_source/applied.json` from an uncommitted
+candidate (a locally modified `tools/ce_c_functions.py` in `C:/workspace/candidate-build-20261112`), so this branch was
+returned to dcc840b and built with a private `BAG2_build` (own `generated/` with the receipt restored from the earlier test
+build's BUILD.json, own `tests/`; the other folders are junctions to the shared ones).

@@ -45,8 +45,10 @@ SLOTS = {
     '.ws_rect': (0x800448CC, 0x800449EC, 'CharOverlayRows'),
     '.ws_poly': (0x8004F4C8, 0x8004F53C, 'CharDanceBytes tail (after added_stages, 8004F4C8)'),
     '.ws_tile': (0x80056990, 0x800569D8, 'LoadPortraits'),
-    '.ws_cull': (0x8004F18C, 0x8004F24C, 'CommandTableLong'),
+    '.ws_cull': (0x8004BD18, 0x8004BD90, 'dead PsyQ routine FUN_8004BD18'),
 }
+# Slots that are not vacated tables but unreferenced library code: install checks the retail bytes.
+DEAD_SLOTS = {'.ws_cull': 'b35bde426de4e1b19238a6bc06a601db2535aeac07de29c5a45461dd62283c01'}
 LIBGPU = dict(PutDispEnv=0x800487B8, DrawOTagEnv=0x800486AC)
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls',
          '-fno-pic', '-G0', '-Os', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common',
@@ -190,10 +192,15 @@ def install(exe):
         code = bytes.fromhex(slot['code'])
         if int(slot['address'], 16) != lo or len(code) > hi - lo:
             raise ValueError(f'WIDESCREEN {s}: receipt does not match slot {lo:08X}')
-        at = lo                     # adjacent vacated slots may together hold one piece
-        for t in sorted(N.TABLES, key=lambda t: t.old):
-            if t.home is None and t.module == 'Main Executable' and t.old <= at < t.old + t.size:
-                at = t.old + t.size
+        if s in DEAD_SLOTS:
+            if hashlib.sha256(bytes(exe[off(lo):off(hi)])).hexdigest() != DEAD_SLOTS[s]:
+                raise ValueError(f'WIDESCREEN {s}: {lo:08X}..{hi:08X} is not the expected unreferenced library routine')
+            at = hi
+        else:
+            at = lo                 # adjacent vacated slots may together hold one piece
+            for t in sorted(N.TABLES, key=lambda t: t.old):
+                if t.home is None and t.module == 'Main Executable' and t.old <= at < t.old + t.size:
+                    at = t.old + t.size
         if at < hi:
             raise ValueError(f'WIDESCREEN {s}: {at:08X} is not inside a vacated table slot')
         if any(a < hi and lo < b for a, b in homes):

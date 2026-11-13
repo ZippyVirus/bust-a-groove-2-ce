@@ -247,13 +247,15 @@ class StageCullFlag(unittest.TestCase):
         from unicorn.mips_const import UC_MIPS_REG_V0, UC_MIPS_REG_RA
         data = W.receipt()
         sym = {k: int(v, 16) for k, v in data['symbols'].items()}
-        code = bytes.fromhex(data['slots']['.ws_cull']['code'])
-        base = int(data['slots']['.ws_cull']['address'], 16)
-        # unicorn has no GTE: the COP2 moves (mfc2/cfc2) become nops; only the paths that do not use them are run.
-        code = b''.join(bytes(4) if struct.unpack('<I', code[i:i+4])[0] >> 26 == 0x12 else code[i:i+4] for i in range(0, len(code), 4))
         u = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 + UC_MODE_LITTLE_ENDIAN)
         u.mem_map(0, 0x200000)
-        u.mem_write(base & 0x1fffff, code)
+        # The routine is spread over several vacated slots. unicorn has no GTE: the COP2 moves (mfc2/cfc2)
+        # become nops; only the paths that do not use them are run.
+        for slot in data['slots'].values():
+            code = bytes.fromhex(slot['code'])
+            code = b''.join(bytes(4) if struct.unpack('<I', code[i:i+4])[0] >> 26 == 0x12 else code[i:i+4]
+                            for i in range(0, len(code), 4))
+            u.mem_write(int(slot['address'], 16) & 0x1fffff, code)
         u.mem_write(sym['g_ViewAspectX'] & 0x1fffff, struct.pack('<H', aspect))
         u.mem_write(0x1000, bytes(4))
         u.reg_write(UC_MIPS_REG_V0, flag)
@@ -273,7 +275,7 @@ class StageCullFlag(unittest.TestCase):
         # No x/y saturation: accepted unless divide overflow (bit 17), exactly as retail's sign test.
         for flag in (0, 0x1000):
             self.assertEqual(self.run_flag(flag, 0x1334), 0)
-        for flag in (0x8006F000, 0x8006B000):
+        for flag in (0x8006F000, 0x8006B000, 0x80003000):   # divide overflow; y saturated (object 1)
             self.assertTrue(self.rejects(flag, 0x1334))
 
     # Saturated x/y (FLAG 0x80005000 / 0x80003000) reads the GTE (mfc2/cfc2), which the unicorn model lacks; that

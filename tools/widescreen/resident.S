@@ -342,74 +342,62 @@ CE_WsPolyScan:
     j     CE_WsCommand
     subu  $a1, $t0, $t5                 /* no colour word after the last vertex */
 
-/* ---------------------------------------------------------------- 8004F18C, 192 bytes */
+/* ---------------------------------------------------------------- 8004BD18, 116 of 120 bytes */
 /* Exe_FrameUpdateB 8002F314 (stage object visibility, 8002F1EC). On entry v0 = the GTE FLAG that
  * RotTransPers returned for the object's origin, v1 = its otz, s1 = the stage's cull scale K, and
- * the GTE still holds that projection (IR1/IR2 = view x/y, SZ3, H, OFX, OFY). The caller rejects
- * the object when v0 < 0; the range tests that follow read the clamped sx/sy at sp+0x70/0x72.
+ * the GTE still holds that projection (IR1 = view x, SZ3 = 4 * otz, H). The caller rejects the object
+ * when v0 < 0; the range tests that follow read the clamped sx/sy at sp+0x70/0x72.
  *
- * Retail rejects on ANY error bit, including x/y saturation (|sx| or |sy| clamped at 1024), which
- * drops a large object whose origin lies far outside the picture while its mesh reaches into it.
+ * Retail rejects on ANY error bit, including x saturation (|sx| clamped at 1024), which drops a large
+ * object whose origin lies far outside the picture while its mesh reaches into it. The wide view
+ * shows more of such objects (Shorty's tunnel, stage 5, object 14: sx -1251, otz 260).
  * WIDESCREEN off (g_ViewAspectX 0x199A): v0 unchanged, i.e. retail. WIDESCREEN on (0x1334):
- *  - divide overflow (bit 17): reject, as retail;
- *  - no x/y saturation: accept (the caller's own range tests decide);
- *  - x/y saturated: rebuild the true projection sx = OFX/65536 + IR1*H/SZ3 (same for y) and admit the
- *    object only if it lies within R = K/(4*otz) of the 512x240 picture, i.e. a quarter of the
- *    allowance the caller grants unsaturated objects. Admitting them all cost frame time: of 104
- *    saturated objects measured on stage 5, 2 changed the picture, at 1.8 and 2.5 times less than
- *    this distance (notes/widescreen_edges_20261113/HANDOFF.md section 12).
- * An admitted object has |sx| > 1024 or |sy| > 1024, hence R > 1024 and the caller's range test
- * (against the clamped value and r = K/otz = 4R) passes. Clobbers a0, t0..t7, at. */
+ *  - divide overflow (bit 17) or y saturation (bit 13): reject, as retail (the wide view adds no
+ *    vertical range);
+ *  - no x saturation: accept (the caller's own range tests decide);
+ *  - x saturated: admit the object only if its TRUE projected x lies within R = K/(4 otz) = K/SZ3 of
+ *    the 512-wide picture, a quarter of the allowance the caller grants an unsaturated object.
+ *    sx = 256 + IR1*H/SZ3, so |sx - 256| < 256 + R  <=>  |IR1|*H < 256*SZ3 + K (no division).
+ *    Admitting every saturated object cost frame time: of 104 measured on stage 5, 2 changed the
+ *    picture, at 1.8 and 2.5 times less than this distance (notes/widescreen_edges_20261113/HANDOFF.md
+ *    section 12).
+ * An admitted object has |sx| > 1024, hence R > 1024 and the caller's range test (r = 4R) passes.
+ * Clobbers a0, t0..t4, at. Home: the unreferenced PsyQ routine FUN_8004BD18 (an event/handler setup
+ * that nothing calls; never reached in cold-boot, menu and match runs, 2026-11-13). */
     .section .ws_cull, "ax"
     .globl CE_WsCullFlag
 CE_WsCullFlag:
     lui   $a0, %hi(g_ViewAspectX)
     lhu   $a0, %lo(g_ViewAspectX)($a0)
-    andi  $at, $v0, 0x6000              /* SX2 / SY2 saturated */
+    andi  $at, $v0, 0x4000              /* SX2 saturated */
     sltiu $a0, $a0, 0x1800              /* 1 = WIDESCREEN on */
-    beqz  $a0, 9f                       /* off: unchanged */
+    beqz  $a0, cull_off                 /* off: unchanged */
     sll   $a0, $v0, 14                  /* bit 17 (divide overflow) to bit 31 */
-    bltz  $a0, 8f                       /* reject, as retail */
+    bltz  $a0, cull_reject
+    sll   $a0, $v0, 18                  /* bit 13 (SY2 saturated) to bit 31 */
+    bltz  $a0, cull_reject
     mfc2  $t0, $19                      /* SZ3 (delay slot) */
-    beqz  $at, 7f                       /* not saturated: accept */
+    beqz  $at, cull_accept              /* x not saturated: accept */
     cfc2  $t1, $26                      /* H (delay slot) */
     mfc2  $t2, $9                       /* IR1 */
-    mfc2  $t3, $10                      /* IR2 */
-    cfc2  $t4, $24                      /* OFX */
-    cfc2  $t5, $25                      /* OFY */
+    sll   $t3, $t0, 8
+    addu  $t3, $t3, $s1                 /* 256 * SZ3 + K */
+    sra   $t4, $t2, 31
+    xor   $t2, $t2, $t4
+    subu  $t2, $t2, $t4                 /* |IR1| */
     mult  $t2, $t1
     mflo  $t2
-    sra   $t4, $t4, 16
-    sra   $t5, $t5, 16
-    div   $zero, $t2, $t0
-    mflo  $t2
-    addu  $t2, $t2, $t4                 /* true sx */
-    sll   $t7, $v1, 2
-    mult  $t3, $t1
-    mflo  $t3
+    sltu  $t2, $t2, $t3                 /* |IR1| * H < 256 * SZ3 + K */
+    beqz  $t2, cull_reject
     nop
-    nop
-    div   $zero, $t3, $t0
-    mflo  $t3
-    addu  $t3, $t3, $t5                 /* true sy */
-    nop
-    nop
-    divu  $zero, $s1, $t7
-    mflo  $t6                           /* R */
-    sll   $t7, $t6, 1
-    addiu $t7, $t7, 512                 /* 2R + 512 */
-    addu  $t0, $t2, $t6
-    sltu  $t0, $t7, $t0                 /* (sx + R) > 512 + 2R unsigned: outside [-R, 512 + R] */
-    bnez  $t0, 8f
-    addiu $t7, $t7, -272                /* 2R + 240 */
-    addu  $t0, $t3, $t6
-    sltu  $t0, $t7, $t0
-    bnez  $t0, 8f
-7:  jr    $ra
-    move  $v0, $zero                    /* accept */
-8:  jr    $ra
-    lui   $v0, 0x8000                   /* reject */
-9:  jr    $ra
+cull_accept:
+    jr    $ra
+    move  $v0, $zero
+cull_reject:
+    jr    $ra
+    lui   $v0, 0x8000
+cull_off:
+    jr    $ra
     nop
 
 /* ---------------------------------------------------------------- 80056990, 72 bytes */

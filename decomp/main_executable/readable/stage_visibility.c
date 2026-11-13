@@ -74,18 +74,18 @@ void Exe_FrameUpdateB(void)
 
 /* The GTE FLAG test at 8002F318 (CE WIDESCREEN, 2026-11-13).
  *
- * RotTransPers returns the FLAG register in flag. Bit 31 is the OR of the error bits, so
- * `flag < 0` rejects an object for: x/y saturation (bits 14/13: the projected origin is beyond
- * +-1024 and was clamped), IR0 saturation (bit 12), and divide overflow (bit 17: view z under
- * H/2). Only the last one makes sxy unusable; a saturated sxy is the true value clamped to
- * +-1024, which the range test below still orders correctly against the radius allowance r
- * (K / otz is 10082 at otz 234 on stage 5, far beyond 1024).
+ * RotTransPers returns the FLAG register in flag. Bit 31 is the OR of the error bits, so `flag < 0` rejects an
+ * object for: x/y saturation (bits 14/13: the projected origin is beyond +-1024 and was clamped), IR0 saturation
+ * (bit 12), and divide overflow (bit 17: view z under H/2). Only the last makes sxy unusable.
  *
- * Stage 5 tunnel, measured 2026-11-13 (WIDESCREEN on): object 14 had otz 234, sx = -1024
- * (SX2 saturated, FLAG 0x80005000), was dropped by this test, and its mesh is what fills
- * the left edge band (buffer x 0..63) of that camera shot. Forcing it visible filled 8,643
- * pixels of the 16:9 picture, all in that band, none elsewhere.
+ * Stage 5 tunnel, measured 2026-11-13 (WIDESCREEN on): object 14 had otz 234, sx = -1024 (FLAG 0x80005000), was
+ * dropped by this test, and its mesh fills the left edge band (buffer x 0..63) of that shot (8,643 px).
  *
- * CE change: with WIDESCREEN on, only bit 17 rejects (CE_WsCullFlag, resident, 8004F518,
- * called at 8002F314; the bltz moved to 8002F31C with the divu as its delay slot). With it off
- * the value is returned unchanged, i.e. retail. */
+ * CE change, with WIDESCREEN on only (CE_WsCullFlag, resident at 8004BD18, called at 8002F314; the bltz moved to
+ * 8002F31C with the divu as its delay slot):
+ *   if (flag & DIVIDE_OVERFLOW(1<<17) || flag & SY2_SAT(1<<13)) reject;          // as retail
+ *   else if (!(flag & SX2_SAT(1<<14))) accept;                                  // caller's range tests decide
+ *   else accept iff |IR1| * H < (SZ3 << 8) + K;                                  // true |sx - 256| < 256 + K/SZ3
+ * SZ3 = 4 * otz, so K/SZ3 = K/(4 otz) = a quarter of the caller's allowance r. IR1, SZ3, H are read from the GTE
+ * (still holding the object's projection). With it off the value is returned unchanged (retail). Measured on stage 5:
+ * 2 of 104 admitted saturated objects changed the picture, both inside this bound with 1.8x / 2.5x margin. */
