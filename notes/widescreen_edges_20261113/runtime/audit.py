@@ -44,6 +44,8 @@ for s in range(samples):
     res.append(r); print(r, flush=True)
     if r['left'] or r['right']:
         Image.fromarray(a.astype('uint8')).save(SHOT(f'{s:02d}_normal')); Image.fromarray(b.astype('uint8')).save(SHOT(f'{s:02d}_forced'))
+    if (r['left'] or r['right']) and '--stop' in sys.argv:
+        print('HOLE kept in slot 1'); call('load_state', slot=1); break
     call('load_state', slot=1); call('continue')
     if state() not in (15, 33): break
 json.dump(res, open(MY/f'audit_{tag}.json', 'w'), indent=1)

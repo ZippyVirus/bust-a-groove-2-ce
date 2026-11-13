@@ -323,3 +323,15 @@ that is not a stage. Eight samples per stage is coarse; a stage with rare edge s
   stretch, magenta lines at buffer x 64 and 448.
 - Nothing promoted, pushed or published; candidate not rebuilt. DuckStation instance PID 32192 (port 2348) still running; the
   private card copy is in the session scratchpad.
+
+## 11. Follow-up: stage 16 right-edge sliver (second session turn, same day)
+Reproduced on the fix image (`audit.py 16 s16 40 5 --stop`, hole at sample 10: 2,945 px right band, 492 mid). Stage kind 0,
+33 objects, K = 0xC0000. Origins at the saved moment (breakpoint 8002F300): objects 21..32 (identical origin, otz 1139,
+sx 520, sy -703, FLAG 0x1000) are rejected by the retail **y range test** (-r < sy needs -690 < -703, r = K/otz = 690), not by the
+flag test; forcing object 23 added ~1,000 right-band pixels (the other per-object counts in `e1_perobject_s16.json` are
+void: that run's base frame differed from every forced frame by the same amount, i.e. timing noise). Objects 18/19 (otz 19/38)
+are depth-rejected (below 0x60) and nearer than the camera; not examined.
+Reading: the origin-plus-fixed-radius test is too tight for an object whose mesh extends well past its origin; the wide view
+exposes it more often. A fix would scale r for WIDESCREEN (the `mflo a0` at 8002F324 is where r appears; it cannot be hooked the
+way 8002F314 was because its delay slot is the following `bnez`), or a per-stage mask. Left open: a few hundred pixels on one
+stage, and it costs frame time on every stage. User decision.

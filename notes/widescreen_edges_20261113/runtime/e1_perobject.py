@@ -1,6 +1,6 @@
 """E1b: from the state in slot 1, force each normally-culled stage object visible alone; report pixels changed per band.
 Frame timing: the frame built at the 8002F418 breakpoint is on screen after 4 frame_steps (checked with a hide-all control)."""
-import json
+import json, sys
 from e1_force import *
 from PIL import Image, ImageChops
 import numpy as np
@@ -24,4 +24,4 @@ for i in range(n):
     out[i] = dict(left=int(d[:, :105].sum()), mid=int(d[:, 105:770].sum()), right=int(d[:, 770:].sum()))
     print(i, out[i], flush=True)
 call('load_state', slot=1)
-json.dump(dict(vis=''.join(str(b) for b in cur), culled=out), open(MY/'e1_perobject.json', 'w'), indent=1)
+json.dump(dict(vis=''.join(str(b) for b in cur), culled=out), open(MY/(sys.argv[1] if len(sys.argv)>1 else 'e1_perobject.json'), 'w'), indent=1)
