@@ -137,3 +137,26 @@ Sushi-Boy, state 15, beats 6 -> 23); `runtime/campaign_obj19.json`, screenshot `
   touch is `docs/PORTING_BAG1.md` (different sections); its Studio export (`patches/ghidra/edits.json`) is unchanged
   there, so this branch's export (8bd8c97's + the 8 Hamm/Frida programs) applies on top. After merging, rebuild the
   candidate (Studio already holds these edits) and rerun `reflect_rt.py` for one port as a smoke.
+
+## Merged into candidate-20261110 (2026-11-13)
+
+User: "merge to candidate". Merged local `candidate-20261110` (a5dc7ba: Hiro (1G), song title HUD, disc compaction,
+JAMMER, variant MIX) into this branch (2447371; one conflict, the gate's test list: both lists kept), then:
+
+- **Hiro (1G)** (new since the branch started) got the reflect too (cb4c108): after the native wait a card leaves the
+  parrier's head, flies at the camera and his picture shows on the attacker's half of the screen (x 0x80; a
+  re-counter shows it at BAG1's 0x180). Registered in `bag1_ports.json`, covered by `check_reflect` and
+  `test_port_reflect`.
+- `patches/ghidra/edits.json` merged as the exact union (candidate changed Character Select / Game Flow / Main
+  Executable, this branch the 8 Hamm/Frida programs; no overlap). The live Studio holds both (Hamm P1 and Frida Blue
+  P1 bytes read back).
+- Local `candidate-20261110` fast-forwarded to this branch. Not pushed.
+- Build of the merged branch: `BAG2_build/tests/candidate-reflect-20261113` (BIN sha256
+  `29982adb7a96a74760b4e055d0e70574a27d420e49e8712efccb527cd2c80ac0`), gate 562 tests OK, all nine port checks
+  (`runtime/merged/candidate_build.log`). **`BAG2_build/candidate` was NOT rebuilt**: the user's emulator (2346) had
+  `BAG2_build/candidate/BAG2CE_USA.cue` mounted and running, and an image must not be replaced while mounted. It is
+  still c9e80840 (a5dc7ba, without the reflect). Rebuild it with `ce_build.py build --experiment community` from
+  `C:/workspace/candidate-build-20261112` once it is closed.
+- Runtime on the merged image (own emulator 2397, cold boots): Hiro (1G) 5 reflects / 1 re-counter / 4 reflected
+  hits, ALL PASS (`hirobag1_sheet.jpg`); Hamm, Frida, Gas-O ALL PASS (`runtime/merged/`); ONE PLAYER campaign with
+  Hiro (1G) to the first match (v McLoad, state 15, beats 6 -> 20).
