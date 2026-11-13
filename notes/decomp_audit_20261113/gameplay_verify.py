@@ -120,7 +120,5 @@ result=dict(source_sha256=sha(source.read_bytes()),retail_exe_sha256=sha(retail)
     total_cases=sum(counts.values()),
     limits='SDK replies are stubbed; compares shared XA RAM, ordered CD calls, SP and saved registers. '
         'Return registers and stack scratch excluded. No physical CD, frame timing or native emulator test.')
-Path(__file__).with_name('gameplay_xa_verification.json').write_text(json.dumps(result,indent=2)+'\n')
+Path(__file__).with_name('gameplay_xa_verification.json').write_bytes((json.dumps(result,indent=2)+'\n').encode())
 print(json.dumps(result,indent=2))
-
-
