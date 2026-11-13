@@ -45,6 +45,7 @@ SLOTS = {
     '.ws_rect': (0x800448CC, 0x800449EC, 'CharOverlayRows'),
     '.ws_poly': (0x8004F4C8, 0x8004F53C, 'CharDanceBytes tail (after added_stages, 8004F4C8)'),
     '.ws_tile': (0x80056990, 0x800569D8, 'LoadPortraits'),
+    '.ws_cull': (0x8004F18C, 0x8004F24C, 'CommandTableLong'),
 }
 LIBGPU = dict(PutDispEnv=0x800487B8, DrawOTagEnv=0x800486AC)
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls',

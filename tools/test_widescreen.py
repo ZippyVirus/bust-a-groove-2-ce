@@ -247,8 +247,10 @@ class StageCullFlag(unittest.TestCase):
         from unicorn.mips_const import UC_MIPS_REG_V0, UC_MIPS_REG_RA
         data = W.receipt()
         sym = {k: int(v, 16) for k, v in data['symbols'].items()}
-        code = bytes.fromhex(data['slots']['.ws_poly']['code'])
-        base = int(data['slots']['.ws_poly']['address'], 16)
+        code = bytes.fromhex(data['slots']['.ws_cull']['code'])
+        base = int(data['slots']['.ws_cull']['address'], 16)
+        # unicorn has no GTE: the COP2 moves (mfc2/cfc2) become nops; only the paths that do not use them are run.
+        code = b''.join(bytes(4) if struct.unpack('<I', code[i:i+4])[0] >> 26 == 0x12 else code[i:i+4] for i in range(0, len(code), 4))
         u = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 + UC_MODE_LITTLE_ENDIAN)
         u.mem_map(0, 0x200000)
         u.mem_write(base & 0x1fffff, code)
@@ -267,12 +269,15 @@ class StageCullFlag(unittest.TestCase):
             self.assertEqual(self.run_flag(flag, 0x199A), flag)
             self.assertEqual(self.rejects(flag, 0x199A), bool(flag & 0x80000000))
 
-    def test_on_rejects_only_divide_overflow(self):
-        self.assertFalse(self.rejects(0x80005000, 0x1334))      # object 14: sx saturated
-        self.assertFalse(self.rejects(0x80003000, 0x1334))      # object 1: sy saturated
-        self.assertFalse(self.rejects(0x1000, 0x1334))
-        for flag in (0x8006F000, 0x8006B000):                   # divide overflow
+    def test_on_without_saturation_follows_the_flag(self):
+        # No x/y saturation: accepted unless divide overflow (bit 17), exactly as retail's sign test.
+        for flag in (0, 0x1000):
+            self.assertEqual(self.run_flag(flag, 0x1334), 0)
+        for flag in (0x8006F000, 0x8006B000):
             self.assertTrue(self.rejects(flag, 0x1334))
+
+    # Saturated x/y (FLAG 0x80005000 / 0x80003000) reads the GTE (mfc2/cfc2), which the unicorn model lacks; that
+    # path was measured at runtime: notes/widescreen_edges_20261113/HANDOFF.md section 12.
 
     def test_exe_edit_keeps_the_branch_and_delay_slot(self):
         sym = {k: int(v, 16) for k, v in W.receipt()['symbols'].items()}
