@@ -1,5 +1,12 @@
 # CE project workflow
 
+Follow the component-by-component hybrid build rule in `AGENTS.md`. For game
+code, loaders or build changes, read `docs/DECOMPILATION_ARCHITECTURE_PLAN.md`.
+The targets are a full functional decompilation of vanilla USA BAG2 and a full
+source build of BAG2CE, including reconstruction of legacy CE executable code.
+Keep shared behavior in one implementation. Record the retail and CE baselines,
+evidence gained and remaining binary dependencies separately in the handoff.
+
 Follow `AGENTS.md` and `docs/BUILD_WORKFLOW.md` for build output, publication,
 the persistent completed memory card, and MCP testing.
 Porting BAG1 characters, stages or songs (or porting anything): follow the
@@ -32,7 +39,8 @@ mark new CE code as new. Details in AGENTS.md.
 
 Use `BAG2_ghidra/BAG2CE_Studio.gpr`, opened with `Open BAG2 CE.cmd`.
 Read `docs/GHIDRA_WORKFLOW.md`, `ghidra/mcp/README.md`, and `patches/README.md`. Make mapped code/data
-adjustments in Ghidra and run BAG2CE_BuildCandidate to export and build.
+adjustments in Ghidra for Studio-owned ranges. For source-owned ranges, edit
+the authoritative source and run its guarded import/build workflow.
 Python generators remain the backend for assets, allocations, and the CE base;
 do not add another generator for a simple mapped instruction/data adjustment.
 Preserve the workspace and its exported edits when a baseline check fails.

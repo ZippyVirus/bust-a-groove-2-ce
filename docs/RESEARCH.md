@@ -17,7 +17,7 @@ BUST2.BIN           packed data archive (DF2_ format, see below)
 XA/BUST2_01..04.XA  XA audio streams (type "mixed")
 XA/BUST2E01..24.XA  XA audio streams (cut endings, see XA_AUDIO_MAP.md)
 STR/BUST2_OP.STR    opening FMV
-DUMMY.BIN           27,648,000-byte filler file (purpose unverified)
+DUMMY.BIN           27,648,000-byte filler file of zeros; neither SLUS_011.59 nor BUST2.BIN names it (checked 2026-11-12). CE test builds leave it out: notes/disc_compact_20261112/HANDOFF.md
 ```
 
 ## Boot: SYSTEM.CNF [both] **Confirmed**

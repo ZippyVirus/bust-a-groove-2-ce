@@ -548,6 +548,20 @@ Hamm kept all of Heat's command lists, Pinky all of Kelly's plus Kelly's fourth 
 Add every new port to its PORTS table. Template data the port does not replace is the usual leak:
 check every row of the template package (Kelly's Fever row has four routines, Heat's three).
 
+### MIX of a 1st Groove variant is its BAG2 counterpart's (shared, 2026-11-11)
+
+A BAG1 version of a BAG2 character (`bag1_commands.counterpart_ports()`: a select family with a bag2
+variant and a bag1 `identity: port` variant; today Heat, Strike, Kelly and Shorty (BAG1)) keeps its
+BAG1 NORMAL lists and its directions-based EASY, but **MIX is the BAG2 character's own lists, unchanged**
+(user request). Command mode changes only the inputs per id, never the clip, so the dancer still
+performs their BAG1 moves. Mechanism: `bag1_commands.modes(..., counterpart=True)` leaves MIX empty, the
+`<port>_commands.c` MIX block stays empty, and `repack()` keeps every list it is not given, so each side's
+overlay keeps the template's retail MIX lists (P1 and P2 lists are identical for all four templates).
+BAG1-only characters (Frida, Hamm, Pinky, Gas-O, Burger Dog) keep the earlier rule: their directions plus
+the template's MIX final button. Gate: `test_port_identity.test_variant_mix_is_counterparts` compares
+each variant's built P1/P2 overlays with the retail template overlays (add the template's rows to
+TEMPLATE_TEX_ROWS for a new counterpart). A new variant port passes `counterpart=True` in its export.
+
 ## 5. Songs
 
 - Audio: copy the BAG1 XA channel sector for sector into a free BAG2 channel
@@ -580,6 +594,37 @@ check every row of the template package (Kelly's Fever row has four routines, He
   remove the Japanese-source, chart or duration checks. Runtime status and
   asset provenance: notes/gameplay_fixes_20261103/PROGRESS.md and
   tools/audio_assets/hamm_level.json.
+
+### Song titles in the match intro (shared, 2026-11-13)
+
+Every ported song's XA track needs an entry in `NAMES` in `tools/song_title.py` (arcade
+capitals, lettered from the arcade glyphs when the arcade has no strip), then
+`python tools/song_title.py`, `timing_display.py --apply` under the Studio lock and an export.
+A JP alternate track gets its own entry (`ALT_TRACK` maps US -> JP for SOUNDTRACK). Use the
+**simplified** titles (user rule): the US title for US recordings, the romanized JP title for
+JP recordings, no subtitles.
+
+BAG1 songs (sourced by the user from the Bust A Groove fandom wiki, 2026-11-13):
+
+| Character | Title (US / JP) | Vocals | Composer |
+|---|---|---|---|
+| Heat | 2Bad | Sweet Jodi | Sweet Jodi |
+| Frida | Sora to Umi to Niji no Yume (空と海と虹の夢) | Akiko Sugawara feat. DJ IKE | Devi Kobayashi |
+| Strike | Power | Terry T & Sweet Jodi | Sweet Jodi |
+| Hamm | i luv hamburgers | RAVEMAN feat. Terry T & Sweet Jodi | t-kimura |
+| Shorty | SHORTY and the EZ MOUSE / Waratte Pon (笑ってぽん) | Crystal Kay / Rina Genga | Tomoki Ishizuka |
+| Kelly | Transform (both; US has English vocals) | Robbie Danzie / Atsuko Yamaoka, feat. Kaleb James | Tomoki Ishizuka |
+| Gas-O | CHEMICAL LOVE | Devi Kobayashi feat. Kaleb James & Chey | Devi Kobayashi |
+| Pinky | I Know | Donyale Fredericks feat. Kaleb James | Tomoo Ishizuka |
+| Hiro | The Natural Playboy | Kaleb James | Tomoo Ishizuka |
+| Kitty-N | Bust A Groove / Aozora no Knife (青空のknife; new US arrangement) | Sharon Woolf / Hatsumi Morinaga | David Ford |
+| Robo-Z | FLY'N TO YOUR SOUL | US-TOM feat. Donna | MOTSU |
+| Capoeira | CAPOEIRA / Uwasa no Capoeira (噂のカポエラ) | Dawn Moore / Rui Tsurumizu | Devi Kobayashi |
+| Ending theme | Blue Knife Dream (Orchestra Stall Mix) | David Ford | David Ford |
+
+In the table already: tracks 24 2BAD, 29 SORA TO UMI TO NIJI NO YUME, 17 POWER, 27 I LUV
+HAMBURGERS, 200/203 SHORTY AND THE EZ MOUSE / WARATTE PON, 16/19 TRANSFORM, 25 CHEMICAL LOVE,
+26 I KNOW, 206 THE NATURAL PLAYBOY.
 
 ## 6. Stages
 
@@ -1148,6 +1193,37 @@ SOUNDTRACK.md, TEMPLATE_BRANCHES.md).
 - **SOUNDTRACK pages** replaced Kelly's single row 5: a PAGE row with the Controller Remap arrows, four songs a page, rows
   from the registry (`soundtrack_rows.py`); `kelly1_studio.py` no longer compiles the row.
 
+### JPN character, USA stage, one song: Hiro (BAG1) ("Hiro (1G)", roster id 35, 2026-11-13)
+
+BAG1 Hiro (id 8, `P_HIRO*`, `ST_HIRO`) on BAG2 Hiro (template 8), Hiro's variants 03/04, stage 22 after BAG2 Hiro's stage
+8 in the ring. Tools `hiro1_assets.py`, `hiro1_asset_export.py`, `hiro1_overlay.py`, `hiro1_stage.py`, `build_hiro1.py`,
+`hiro1_studio.py`; gate `test_hiro1_port`, `test_hiro1_overlay`, `test_hiro1_stage`. Plan and evidence:
+`notes/hiro1_port/PLAN.md`, `HANDOFF.md` (OVERLAY.md, STAGE.md).
+- **Mixed regions are allowed when each piece is self-consistent.** Character from JPN (user rule: the cigarette), stage
+  from USA: the regions' ST_HIRO differ only in the floor logo (BUST A MOVE / BUST A GROOVE) and in the overlay being
+  compiled against its own executable; the stage tools are built on SCUS_942.63. Compare every child of both regions
+  before choosing (`notes/hiro1_port/PLAN.md` "Region choices"), and take a region's model, TIMs, overlay, SFX and name
+  calls together.
+- **A template may already have BAG1's texture layout.** BAG2 Hiro descends from BAG1 Hiro: three model TIMs in both, and
+  BAG2's costume-2 third TIM is 64x128 like BAG1's costume-2 one (costume 1: 32x96 against BAG1's 18x96). Place costume-2
+  TIMs at the template's **costume-2** package positions (rows 167/168), not costume 1's.
+- **One song in a channel an earlier extension already paid for.** BUST2E22 was grown to 24,600 sectors for Shorty (1G)'s
+  2907-row songs; his 2906-row USA song takes its eligible channel 6 (track 206) with no disc growth. When one regional
+  song is chosen, a single `xa_track` with no `alt_track` needs no SOUNDTRACK row (`soundtrack_rows.py` lists only records
+  with `alt_track`). Check `xa_extend.py channels` before choosing a file: a song longer than the file's rows grows it by
+  8 sectors a row.
+- **Relocation misses a base register spilled to the stack (pitfall, stage freeze).** BAG1 Hiro's floor-letter routine
+  801E23EC loads `lui t8, 0x8005` once, saves t8 at 0x60(sp) and later builds BAG1's packet pointer 80056D48 as
+  `0x6D48(t8)` at six sites; `reloc.analyse` does not follow a register through a stack slot, so those low halves kept
+  BAG1's address and the first frame took a bus error (native Hiro froze on the stage too). `hiro1_stage.SPILLED_LO`
+  rewrites them; `test_hiro1_stage.test_no_unrelocated_lo_half` scans the relocated body for any memory/addiu
+  immediate equal to the low half of a mapped BAG1 address. Run that scan on every new stage.
+- **Fever row with four slots** (BAG2 Hiro's row 21, like Kelly's): two BAG1 routines fill it a, b, a, b.
+- **Retail row 13 must keep its size.** Character Select reads its compressed package at 80096FCC and decompresses to just
+  after it (80096FCC + rounded size = 800F8CF8); CE loads rows 40/43/212 into the dead compressed copy up to 800F8CF8
+  (`select_variants.ROW_LIMIT`). Any change to row 13 (Hiro's JPN icon cell, `hiro_jp.select_sheet`) re-encodes so the
+  row stays 400,683 bytes; a shorter row would move the decompressed package into CE's budget.
+
 ## 7a. Adding a character (2026-11-02, read this first)
 
 Adding a character is a registry record plus assets. Design, measured limits and evidence:
@@ -1290,6 +1366,11 @@ L1/R2 effective defaults and explicit saves. Fade unavailable Attack/Parry over
 (8fade+4buffered-display lead), so no final dark glyph remains at that boundary.
 Native beat counters count crossed timestamps: after launch index4, response
 beats3/4 and4/4 are indices7/8, not6/7. The counter test fails the earlier window.
+
+Hint follow-up (2026-11-12): the Attack word now reads JAMMER (new CE J from TSUTOMU's U,
+M from COMET; sheet rect 124,224,99). Its solo cutoff moved from BeatTimes[end-3] (two beats) to
+BeatTimes[end-5], four beats: native D6d launches only with g_SectionBeatsLeft > 3 at the bar judge,
+so the whole last bar before a solo is dead. See notes/jammer_hint_20261112/HANDOFF.md.
 
 The shared widescreen pillarbox DISPENV must be word-aligned. Original libgpu
 80048840 reads its final flags/pad with lw at env+16. The old CE record527DA caused

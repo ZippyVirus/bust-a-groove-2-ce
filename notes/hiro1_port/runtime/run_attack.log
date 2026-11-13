@@ -1,0 +1,29 @@
+attack event, a1 = 0x00000000
+{'f': 0, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 8, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 16, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 24, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 32, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 40, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 48, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 56, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 64, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 72, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 80, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 88, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 96, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 104, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 112, 'clip': 74, 'victim_clip': 21, 'victim_state': '0201', 'p1_attack': 1, 'p2_hit': 0}
+{'f': 120, 'clip': 6, 'victim_clip': 87, 'victim_state': '0201', 'p1_attack': 0, 'p2_hit': 1}
+{'f': 128, 'clip': 6, 'victim_clip': 87, 'victim_state': '0201', 'p1_attack': 0, 'p2_hit': 1}
+{'f': 136, 'clip': 6, 'victim_clip': 87, 'victim_state': '0201', 'p1_attack': 0, 'p2_hit': 1}
+{'f': 144, 'clip': 6, 'victim_clip': 87, 'victim_state': '0201', 'p1_attack': 0, 'p2_hit': 1}
+{'f': 152, 'clip': 6, 'victim_clip': 87, 'victim_state': '0201', 'p1_attack': 0, 'p2_hit': 1}
+{'f': 160, 'clip': 6, 'victim_clip': 87, 'victim_state': '0201', 'p1_attack': 0, 'p2_hit': 1}
+{'f': 168, 'clip': 6, 'victim_clip': 87, 'victim_state': '0201', 'p1_attack': 0, 'p2_hit': 1}
+{'f': 176, 'clip': 6, 'victim_clip': 87, 'victim_state': '0201', 'p1_attack': 0, 'p2_hit': 1}
+{'f': 184, 'clip': 6, 'victim_clip': 87, 'victim_state': '0201', 'p1_attack': 0, 'p2_hit': 1}
+{'f': 192, 'clip': 6, 'victim_clip': 87, 'victim_state': '0201', 'p1_attack': 0, 'p2_hit': 1}
+PASS attack: her attack routine ran {'events': ['0x00000000']}
+PASS attack: the victim was hit (MatchSide +0x2D) or dodged {'hit': True, 'victim_clips': [21, 87]}
+ALL PASS []

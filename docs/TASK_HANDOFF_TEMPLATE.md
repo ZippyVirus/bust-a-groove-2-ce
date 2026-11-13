@@ -15,6 +15,21 @@ while required checks or implementation remain unfinished.
 
 ## Evidence
 
+For work touching game code, include the following so the integration owner
+can reconcile the component backlog.
+
+- Vanilla USA BAG2 contribution. Give the component, overlay lifetime, original
+  entries, retail-input evidence and what was recovered or verified.
+- BAG2CE contribution. Give the accepted candidate commit or receipt, affected
+  entries, shared retail implementation or CE-specific difference, and what was
+  reconstructed, authored or tested. If a track was unaffected, state why.
+- Production owner before and after. Identify any patch or hook retired.
+- Retail reconstruction, CE adaptation or new CE code. Identify the reference
+  build and distinguish static review, compiled output, tested behavior and
+  an exact retail byte comparison.
+- Remaining binary dependencies or unclassified ranges, with the next
+  verifiable step. Link the component record or coverage table updated.
+
 - Exact commands and outcomes, including failed attempts and their resolution.
 - Build CUE path, BIN hash, BUILD.json and C/ELF receipt hashes.
 - Emulator endpoint, executable, PID, mounted image and memory-card path.

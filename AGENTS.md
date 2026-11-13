@@ -1,5 +1,38 @@
 # Shared instructions for Codex and Claude
 
+## Component-by-component hybrid build
+
+Work toward two deliverables one component at a time: a full functional
+decompilation of vanilla USA BAG2 and a full source build of BAG2CE, including
+reconstruction of legacy CE patches, hooks and ported executable code.
+For game-code, loader or build changes, read
+[`docs/DECOMPILATION_ARCHITECTURE_PLAN.md`](docs/DECOMPILATION_ARCHITECTURE_PLAN.md)
+and identify the component, its active lifetime, its current source of truth,
+and the retail or accepted CE behavior you will compare against.
+
+Edit a source-owned range in its authoritative C, assembly or data definition.
+Use the existing guarded Studio/import and build workflow to put it on disc.
+For a binary-owned range, preserve its current owner and guards until its
+source replacement reproduces the accepted no-change output or passes a
+reviewed behavioral comparison with every intended difference explained.
+Transfer ownership once and retire the superseded writer for that range.
+Merge source and guarded component changes, then rebuild the combined image.
+
+For each task touching game code, record the retail component and entries,
+evidence gained, remaining binary dependencies, and the next verifiable step
+in the handoff. Label retail reconstructions, CE adaptations and new CE code.
+Track exact retail matches separately from behavioral evidence. The integration
+owner reviews these fields and carries outstanding work into the roadmap's
+component backlog, including systems that feature work rarely touches.
+Use the available build path while the proposed migration tooling is developed.
+
+When a feature changes inherited gameplay code, reconcile the original path
+against untouched USA bytes and the CE path against a pinned candidate. Share
+one implementation for common behavior and isolate intentional CE differences.
+Record each track's evidence separately. Credit new CE code as authored source;
+give an unaffected track a brief scope note. Asset-only work earns no code
+coverage by itself. Use dedicated batches to close gaps in either track.
+
 Before Options menu/UI changes, read `docs/OPTIONS_STYLE.md`. Use vanilla
 Vibration's frame, font, palettes, padding and opening animation. Boolean
 dropdowns show ON above OFF without changing saved bit semantics. Preserve
@@ -72,7 +105,8 @@ and exports byte edits to `patches/ghidra/edits.json`. Preserve existing Ghidra
 edits and analysis; do not overwrite/reimport workspace programs or discard
 exported edits to bypass baseline checks. Existing generators remain the backend
 for assets, allocations and the CE base. Prefer the named Ghidra data/instruction
-workflow for adjustments within already mapped components.
+workflow for adjustments in mapped ranges still owned by Studio. For a
+source-owned range, change its source and use its established importer.
 
 ## Decompile while adding features (user rule, 2026-11-01)
 

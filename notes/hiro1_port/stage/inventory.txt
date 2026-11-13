@@ -1,0 +1,35 @@
+ST_HIRO: BAG1 stage 8, DRAW 801E3B54, INIT 801E4330, DBI 11988 + bss 252, data end 801E4684, bss end 801E4780, code 801E17B4..801E45C4
+  child  0  12000  12256 4442495f DIFFERS
+  child  1 150184 150184 53454454 same
+  child  2  33024  33024 10000000 same
+  child  3  33312  33312 10000000 same
+  child  4  32960  32960 10000000 DIFFERS
+  child  5    256    256 10000000 same
+  child  6  24608  24608 10000000 same
+  child  7  41804  41804 1d000000 same
+  child  8   1632   1632 58060000 same
+  leading table []
+  indirect jumps []
+  exe call 80019D0C x1 ['0x801e4144']
+  exe call 8001DED8 x1 ['0x801e3384']
+  exe call 8001E1A4 x2 ['0x801e34c0', '0x801e35d8']
+  exe call 80035F10 x1 ['0x801e3e78']
+  exe call 8004A48C x1 ['0x801e4154']
+  exe call 8004AFFC x6 ['0x801e190c', '0x801e2860', '0x801e2fdc', '0x801e3398', '0x801e34a4', '0x801e3d68']
+  exe call 8004B08C x6 ['0x801e1914', '0x801e2868', '0x801e2fe4', '0x801e33a0', '0x801e34ac', '0x801e3d70']
+  exe call 8004B47C x2 ['0x801e2ff8', '0x801e39c4']
+  exe call 8004B50C x1 ['0x801e3418']
+  exe call 8004B53C x1 ['0x801e37c0']
+  exe call 8004B56C x2 ['0x801e2930', '0x801e2c04']
+  exe call 8004C11C x1 ['0x801e3ec0']
+  exe call 8004D044 x3 ['0x801e4014', '0x801e40a8', '0x801e410c']
+  exe call 8004F96C x1 ['0x801e29bc']
+  exe call 8004FA0C x5 ['0x801e30f8', '0x801e319c', '0x801e3838', '0x801e3a04', '0x801e419c']
+  exe call 8004FA6C x1 ['0x801e39f8']
+  exe call 8004FAEC x3 ['0x801e2c94', '0x801e30ec', '0x801e3190']
+  exe call 8004FB0C x5 ['0x801e1bcc', '0x801e294c', '0x801e2d14', '0x801e2d9c', '0x801e2e58']
+  exe call 8004FB2C x1 ['0x801e382c']
+  exe call 8004FB8C x1 ['0x801e4190']
+  exe call 8004FBEC x4 ['0x801e3220', '0x801e3820', '0x801e3ac8', '0x801e4188']
+  exe call 800500EC x1 ['0x801e3c94']
+  exe call 800500FC x3 ['0x801e24ac', '0x801e25c0', '0x801e3f18']

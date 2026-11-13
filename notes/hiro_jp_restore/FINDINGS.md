@@ -76,3 +76,21 @@ This is a build step and not a Studio edit because Studio cannot grow a program.
 **Select icon (Confirmed).** The grid icon is a separate sheet from the attack icon: USA row 13 / JPN row 15 (BPE), TIM child 1, cell (44,28,44,28). CE's grid comes from a redrawn atlas in the row-40 package, 1 pixel left of the retail cell, so only the pixels that differ between the regions are painted, at the measured offset.
 
 Tested on `BAG2_build/tests/port-fixes-20261109` (cold boots, real input, `notes/stage_bonus_bridge_20261109/runtime/`): Hiro as P1 on eight stages, as P2 on Comet, and One Player. His second costume was not reached (see the handoff); the smoke state runs and the smoke is visible in `shots/comet_smoke_state_1.png`; the select atlas in VRAM equals the built one, and the tile shows the cigarette.
+
+## Select package icon sheet (2026-11-13)
+
+User report: Hiro's icon in the character icon sheet was still the USA one. Scan of every TIM in retail USA vs JPN
+BUST2.BIN (same VRAM rectangle, differing pixels): only two icon sheets differ, the attack/map sheet (960,200 64x56;
+CE 960,176 64x80, all 53 copies already JPN) and Character Select's own package, retail USA row 13 / JPN row 15,
+child 1 (88x224 4bpp at VRAM 512,256). CE draws the grid from its row-40 atlas (already JPN), but row 13 is still
+loaded and was byte-identical to retail USA in the 2026-11-12 candidate. **Confirmed** by byte comparison.
+
+The row is BPE_-compressed (203 blocks). Both regions cut the package into the same block sizes around Hiro's cell,
+and the 206 differing bytes all lie in block 7 (decompressed 31132..36131). `hiro_jp.select_sheet` takes JPN's block 7
+into the USA stream: the result decodes to USA bytes except exactly Hiro's cell (asserted). JPN's block is 63 bytes
+shorter, and the row must keep its size: Character Select reads the compressed row at 80096FCC and decompresses it to
+just after the compressed copy (80096FCC + rounded size = 800F8CF8), and CE loads rows 40/43/212 into that dead copy
+up to 800F8CF8 (select_variants.ROW_LIMIT), so a shorter row would move the package into their budget.
+`padded_block` re-encodes block 7's pair table less tightly (more, shorter records; same pairs) to the USA block's
+2,017 bytes: the row stays 400,683 bytes (asserted) and is written in place. Gate: `test_ported_presentation.test_select_package_icon_sheet_has_hiros_japanese_icon`.
+Child 33 also differs between regions (not an icon; untouched).

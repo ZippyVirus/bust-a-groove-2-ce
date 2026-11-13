@@ -203,6 +203,148 @@ def restore_css_icon(out, us, jp):
     return dx, dy
 
 
+def bpe_blocks(blob):
+    """Split a BPE_ entry into its blocks: [(compressed block bytes, decompressed size)]."""
+    from bpe import decompress
+    total, pos, blocks = struct.unpack_from('>I', blob, 4)[0], 8, []
+    while pos < total:
+        start, c = pos, 0
+        while True:
+            count = blob[pos]; pos += 1
+            if count > 127:
+                c, count = c + count - 127, 0
+            if c == 256:
+                break
+            for _ in range(count + 1):
+                pos += 1 if blob[pos] == c else 2
+                c += 1
+            if c == 256:
+                break
+        pos += 2 + (blob[pos] << 8 | blob[pos + 1])
+        block = blob[start:pos]
+        blocks.append((block, len(decompress(b'BPE_' + struct.pack('>I', 8 + len(block)) + block))))
+    return blocks
+
+
+def bpe_table(block):
+    """(left, right, table length) of one BPE block's pair table (bpe.decompress's reading)."""
+    left, right, pos, c = list(range(256)), [0] * 256, 0, 0
+    while True:
+        count = block[pos]; pos += 1
+        if count > 127:
+            c, count = c + count - 127, 0
+        if c == 256:
+            break
+        for _ in range(count + 1):
+            left[c] = block[pos]; pos += 1
+            if c != left[c]:
+                right[c] = block[pos]; pos += 1
+            c += 1
+        if c == 256:
+            break
+    return left, right, pos
+
+
+def encode_table(left, right, explicit, run):
+    """A pair table in Gage's format listing the codes in `explicit` (plus every pair code and every code a skip
+    lands on) in records of at most `run` entries. Several encodings decode to the same table; this one lets
+    the caller choose the length."""
+    out, c = bytearray(), 0
+    want = set(explicit) | {i for i in range(256) if left[i] != i}
+    def entry(i):
+        out.append(left[i])
+        if left[i] != i:
+            out.append(right[i])
+    while c < 256:
+        if c not in want:
+            gap = next((i for i in range(c, 256) if i in want), 256) - c
+            gap = min(gap, 128)
+            out.append(127 + gap)
+            c += gap
+            if c == 256:
+                break
+            entry(c)
+            c += 1
+            continue
+        n = 1
+        while n < run and c + n < 256 and c + n in want:
+            n += 1
+        out.append(n - 1)
+        for i in range(c, c + n):
+            entry(i)
+        c += n
+    return bytes(out)
+
+
+def padded_block(block, length):
+    """The same BPE block (same decoded bytes) re-encoded to exactly `length` bytes by listing its pair table
+    less tightly. Character Select decompresses row 13 to just after the compressed copy (output at
+    80096FCC + its rounded size, notes: 800F8CF8), and CE loads other rows into that dead copy up to 800F8CF8,
+    so the row must keep its size."""
+    left, right, size = bpe_table(block)
+    data = block[size:]
+    literal = [i for i in range(256) if left[i] == i]
+    for n in range(len(literal) + 1):
+        for run in range(128, 0, -1):
+            table = encode_table(left, right, literal[:n], run)
+            if len(table) + len(data) == length and bpe_table(table + data)[:2] == (left, right):
+                return table + data
+    raise ValueError(f'cannot re-encode the block to {length} bytes')
+
+
+def select_sheet(us, jp):
+    """(USA select package, the same package with Hiro's JPN grid icon) as BPE_ entries.
+
+    Retail row 13 (JPN 15) is Character Select's own package; child 1 is the 88x224 icon sheet it uploads to VRAM
+    (512,256). CE draws its grid from the row-40 atlas, but the package is still loaded, so its sheet changes too
+    (user request 2026-11-13). Both regions split the package into the same blocks; the one block holding Hiro's
+    cell is taken from JPN, re-encoded to the USA block's length (padded_block), so the result decodes to USA bytes
+    everywhere except that cell and keeps the row's size (both asserted)."""
+    from bpe import decompress
+    us_row, jp_row = entry(us, table(us), CSS_ROWS[0]), entry(jp, table(jp), CSS_ROWS[1])
+    us_plain, jp_plain = decompress(us_row), decompress(jp_row)
+    us_blocks, jp_blocks = bpe_blocks(us_row), bpe_blocks(jp_row)
+    sheet = children(us_plain)[1]
+    first = us_plain.find(sheet) + tim_pixels(sheet)[0]
+    y0, y1, x0, x1 = CSS_CELL
+    stride = tim_pixels(sheet)[1]
+    cell = {first + y * stride + x for y in range(y0, y1) for x in range(x0, x1)}
+    out, at = [], 0
+    for (block, size), (jp_block, jp_size) in zip(us_blocks, jp_blocks):
+        hit = size == jp_size and any(at <= i < at + size for i in cell)
+        out.append(padded_block(jp_block, len(block)) if hit else block)
+        at += size
+    body = b''.join(out)
+    new = b'BPE_' + struct.pack('>I', 8 + len(body)) + body
+    plain = decompress(new)
+    changed = [i for i in range(len(us_plain)) if us_plain[i] != plain[i]]
+    if len(plain) != len(us_plain) or not changed or not set(changed) <= cell \
+            or any(plain[i] != jp_plain[i] for i in cell) or children(plain)[1] != children(jp_plain)[1]:
+        raise ValueError('select package: the spliced JPN block does not give exactly the JPN icon cell')
+    if len(new) != len(us_row):
+        raise ValueError(f'select package: {len(new)} bytes, the USA row has {len(us_row)}')
+    return us_row, new
+
+
+def restore_select_sheet(out, us, jp):
+    """Replace every copy of the USA select package (retail row 13) in place; returns the number replaced."""
+    us_row, new = select_sheet(us, jp)
+    current, done = table(bytes(out)), 0
+    for i in range(len(current)):
+        if bytes(entry(out, current, i)) != us_row:
+            continue
+        space = room(current, i, len(out))
+        if len(new) > space:
+            raise ValueError(f'entry {i}: JPN select package does not fit ({len(new)} > {space})')
+        where = current[i][0]
+        out[where:where + space] = new.ljust(space, b'\0')
+        struct.pack_into('<II', out, 8 + 8 * i, where, len(new))
+        done += 1
+    if done != 1:
+        raise ValueError(f'expected 1 select package entry, found {done}')
+    return done
+
+
 def restore(data, us, jp, log=print):
     """Return a patched copy of data. Raises if anything expected is missing."""
     out = bytearray(data)
@@ -305,9 +447,11 @@ def restore(data, us, jp, log=print):
     if smoked != 4:
         raise ValueError(f'expected 4 Hiro overlays, found {smoked}')
     css_at = restore_css_icon(out, us, jp)
+    packages = restore_select_sheet(out, us, jp)
 
     out.extend(b'\0' * (-len(out) & 0x7FF))
-    log(f'{pages} texture pages, {sheets} icon sheets, {replaced} model entries, {smoked} overlays with smoke, select icon art offset {css_at}')
+    log(f'{pages} texture pages, {sheets} icon sheets, {replaced} model entries, {smoked} overlays with smoke, '
+        f'select icon art offset {css_at}, {packages} select package icon sheet')
     return bytes(out)
 
 

@@ -1,0 +1,186 @@
+{
+ "mode": "opening",
+ "image": "C:\\workspace\\disc-compact-20261112\\BAG2_build\\tests\\disc-compact-20261112\\BAG2CE_USA.cue",
+ "bin_sha256": "17bbea9889e84d9c7731bc50f6d0f66b4584203328915322dd119052a8915ee6",
+ "endpoint": "http://127.0.0.1:2392/mcp",
+ "checks": [
+  {
+   "name": "frames advanced through the whole run with no input",
+   "ok": true,
+   "first": [
+    0.6,
+    39,
+    0
+   ],
+   "last": [
+    154.4,
+    9146,
+    11
+   ]
+  }
+ ],
+ "log": [
+  [
+   0.6,
+   39,
+   0,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000019\", \"current_lba\": 336, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   6.4,
+   389,
+   0,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 8, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   12.3,
+   739,
+   1,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000058\", \"current_lba\": 515, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   18.1,
+   1089,
+   3,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000058\", \"current_lba\": 640, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   24.0,
+   1442,
+   3,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000058\", \"current_lba\": 640, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   29.9,
+   1793,
+   5,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 262334, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   35.8,
+   2144,
+   5,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 263214, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   42.0,
+   2500,
+   5,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 264107, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   47.9,
+   2853,
+   5,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 264992, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   53.8,
+   3206,
+   5,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 265877, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   59.7,
+   3556,
+   5,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 266755, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   66.2,
+   3911,
+   5,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 267645, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   72.0,
+   4262,
+   5,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 268525, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   77.9,
+   4613,
+   5,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 269405, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   83.8,
+   4964,
+   5,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 270285, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   90.2,
+   5319,
+   5,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 271176, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   96.0,
+   5669,
+   9,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 135093, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   101.9,
+   6019,
+   9,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x0000001B\", \"current_lba\": 135369, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   107.7,
+   6369,
+   33,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000058\", \"current_lba\": 541, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   113.7,
+   6723,
+   11,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000058\", \"current_lba\": 16659, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   119.5,
+   7073,
+   11,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 40970, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   125.4,
+   7423,
+   11,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 41848, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   131.2,
+   7773,
+   11,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 42725, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   137.3,
+   8127,
+   11,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 43613, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   143.2,
+   8478,
+   11,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 44493, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ],
+  [
+   149.1,
+   8830,
+   11,
+   "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 45376, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+  ]
+ ],
+ "last": [
+  154.4,
+  9146,
+  11,
+  "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 46168, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+ ]
+}

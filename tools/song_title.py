@@ -1,0 +1,449 @@
+"""Song title HUD assets (NEW CE feature, 2026-11-12). Not retail console behaviour.
+
+During the match intro the name of the playing song fades in at the top right, with the
+arcade game's music-note icon beside it (decomp/timing_display/timing_display.c, "Song
+title"). This tool supplies the textures and the table the C code is compiled with.
+
+Sources, all read-only and never committed:
+- Song names, in the arcade game's stage-select style (user's choice, 2026-11-13): the
+  arcade's own 14-row cyan title strips where it has the song (tools/arcade_lettering.py,
+  mask ROM mtr-bam-a02, VRAM 640,399, CLUT 640,510: a linear ramp, index 0 transparent ..
+  15 cyan 73A0), else lettering cut from those strips. Index = ink coverage in sixteenths.
+  (The first version used the console BGM TEST strips, Options pack entry 11 children
+  13..24; tools/bgm_lettering.py remains for that style.)
+- Music note: "Bust A Move 2 Dance Tengoku Mix" arcade (MAME set bam2), mask ROM
+  mtr-bam-a02.u24. The 26x16 note is the left half of the TIM at banked offset 0x757600
+  (VRAM 640,413, directly under the arcade's own song-title strip at 640,399; the right
+  half is the Jammer icon, CLUT row 1 is that icon's). Its grown version is the 50x32 note
+  of the arcade HUD sheet at banked 0x5DB81C (texels 0,72), drawn with the same 16 colours.
+
+- Titles are keyed on the XA track that plays (g_XaTrackPlaying), so the SOUNDTRACK US/JP
+  choice picks the name: JP recordings use their romanized names (Comet's JP song is the
+  arcade's own "HIZASHINO OKUNO HAPPY HEART" strip), ported songs their simplified names.
+
+VRAM: the 16 rows between the frame buffers (y 240..255, x < 512) and below the second one
+(y 496..511, x 32..511; x 0..31 is in use) are unused in a match (runtime dumps,
+notes/song_title_20261112). Uploaded with the HUD pack:
+
+    static  (396,240) 52x16   x 396..408 grown note top half, 409..421 its bottom half,
+                              422..428 note, 432..447 six CLUT rows
+    pieces  every title's lettering, 16 rows a piece (one line each in the arcade style; two-
+            line sources would be cut into two pieces), packed into texture pages of both bands
+
+Two band images travel as extra children of the HUD pack (BUST2.BIN entry 8):
+child 11 = band A, (0,240) 512x16 words: pieces plus the static block; child 12 = band B,
+(32,496) 480x16 words. The SongTitleRec table is compiled into the timing HUD C
+(song_title_data.h, song_titles[]).
+
+Every title is resident for the whole match: the stage cannot tell which song will play
+(added stages share host stage 0 and are chosen by marker, CPU identity or roster), but
+the intro can, from g_XaTrackPlaying, looking it up in song_titles[] (one SongTitleRec per
+titled track, compiled into the HUD code). An earlier version kept table and drawing code in
+"free" RAM at 8009F600; that is Match_Prepare's staging buffer (8009F3C0) and is overwritten
+during setup (notes/song_title_20261112/HANDOFF.md).
+
+CE_SongTitle_Load uploads both bands after the native TimTable upload; the native loader
+stops at its ten sprite records and never reads them.
+
+    python tools/song_title.py            # write the generated header and preview PNGs
+"""
+import hashlib
+import struct
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+
+HEADER = ROOT / 'decomp/timing_display/song_title_data.h'
+ARCADE_ROM = ROOT / 'roms/Windy Fairy - BAM2 MAME/roms/bam2/mtr-bam-a02.u24'
+ARCADE_ROM_SHA256 = 'fda928fcb7e1a2f4975e8a53394f7c21f45bb59dec2851eb0ef474426cbdba08'
+NOTE_TIM = 0x757600 - 0x400000      # offsets inside mtr-bam-a02.u24 (banked ROM 0x400000..0x7FFFFF)
+HUD_TIM = 0x5DB81C - 0x400000
+GROWN_RECT = (0, 72, 50, 32)        # u, v, w, h in the arcade HUD sheet
+NOTE_SIZE = (26, 16)
+
+# XA track -> its name in the arcade style. BAG2 tracks 0..11 are the BGM TEST songs in BGM
+# TEST order (BGM TEST plays track = cursor); the JP SOUNDTRACK tracks 18/20/21/23 replace
+# 2/4/5/7 (soundtrack_select.patch). Ported songs: the user's simplified names (2026-11-12),
+# romanized for JP recordings. A name the arcade has is its strip; the rest are lettered.
+NAMES = {0: 'THE HEAT IS ON', 1: 'HERE COMES TROUBLE', 2: 'MAGIC TOWER', 3: 'GOT TO BE HAPPY',
+         4: 'MOON LIGHT PARTY', 5: 'HAPPY HEART IN THE SUNSHINE', 6: 'ENKA 1', 7: 'HELLO KITTY',
+         8: 'LET THE MUSIC TAKE CONTROL', 9: 'ZOMBIE HOPPER', 10: 'ALLEGRETTO BREAK', 11: 'ACID-LINE',
+         18: 'MAGIC TOWER', 20: 'MOON LIGHT PARTY', 21: 'HIZASHINO OKUNO HAPPY HEART', 23: 'HELLO KITTY-N',
+         24: '2BAD', 29: 'SORA TO UMI TO NIJI NO YUME', 17: 'POWER', 27: 'I LUV HAMBURGERS',
+         200: 'SHORTY AND THE EZ MOUSE', 203: 'WARATTE PON', 16: 'TRANSFORM', 19: 'TRANSFORM',
+         25: 'CHEMICAL LOVE', 26: 'I KNOW', 206: 'THE NATURAL PLAYBOY'}
+ALT_TRACK = {2: 18, 4: 20, 5: 21, 7: 23, 16: 19, 200: 203}   # SOUNDTRACK JP / port alternates
+# Texture-page bins for pieces: (x, y, words). A piece never crosses a page (64 words).
+BINS = [(x, 240, 64) for x in range(0, 384, 64)] + [(448, 240, 64), (32, 496, 32)] + \
+       [(x, 496, 64) for x in range(64, 512, 64)]
+BOX_PAD = 2                          # rows of box above/below the ink
+OPTIONS_ENTRY, HUD_ENTRY = 11, 8
+STRIP_ROWS = (3, 19)                # the 16 rows of a one-line title's piece within its strip
+ARC_TOP = 5                         # arcade strips (14 rows) sit at strip rows 5..18: capitals centre
+                                    # on row 29 on screen, the STAGE label's centre line
+STATIC_CHILD, TITLE_CHILD = 11, 12
+
+STATIC_X, STATIC_W, PIECE_W, Y, H = 396, 52, 48, 240, 16
+GROWN_TOP_X, GROWN_BOTTOM_X, NOTE_X, CLUT_X = 396, 409, 422, 432
+STATIC_BYTES, PIECE_BYTES = STATIC_W * H * 2, PIECE_W * H * 2
+BAND_A, BAND_B = (0, 240, 512, 16), (32, 496, 480, 16)          # x, y, words, rows
+# CLUT rows in the static block: a colour row and, right below it, its coverage mask.
+ROW_TITLE, ROW_NOTE, ROW_STAGE = 0, 2, 4
+STAGE_FONT_PALETTE = 8              # Hud_DrawStageNumber: Font_DrawText(..., palette 8, font 1)
+STP = 0x8000
+
+
+def rom():
+    if not ARCADE_ROM.is_file():
+        raise FileNotFoundError(f'The arcade ROM is needed for the music note: {ARCADE_ROM}')
+    data = ARCADE_ROM.read_bytes()
+    if hashlib.sha256(data).hexdigest() != ARCADE_ROM_SHA256:
+        raise ValueError(f'{ARCADE_ROM.name} is not the bam2 (1999/07/17) mask ROM this tool was written for')
+    return data
+
+
+def tim(data, at=0):
+    """(pixels HxW of 4bpp indices, CLUT rows) of a 4bpp TIM with a CLUT."""
+    magic, flags = struct.unpack_from('<II', data, at)
+    if magic != 16 or flags != 8:
+        raise ValueError('Expected a 4bpp TIM with a CLUT')
+    size, _, _, cw, ch = struct.unpack_from('<I4H', data, at + 8)
+    if cw != 16:
+        raise ValueError('Expected 16-colour CLUT rows')
+    cluts = np.frombuffer(data[at + 20:at + 8 + size], '<u2').reshape(ch, 16)
+    p = at + 8 + size
+    size, _, _, words, height = struct.unpack_from('<I4H', data, p)
+    raw = np.frombuffer(data[p + 12:p + size], np.uint8).reshape(height, words * 2)
+    px = np.empty((height, words * 4), np.uint8)
+    px[:, ::2], px[:, 1::2] = raw & 15, raw >> 4
+    return px, cluts
+
+
+def kids(blob):
+    n = struct.unpack_from('<I', blob, 4)[0]
+    return [blob[o:o + s] for o, s in struct.iter_unpack('<II', blob[8:8 + 8 * n])]
+
+
+def notes():
+    """(note 16x26, grown 32x50, 16 colours) from the arcade ROM."""
+    data = rom()
+    small, cluts = tim(data, NOTE_TIM)
+    sheet, _ = tim(data, HUD_TIM)
+    u, v, w, h = GROWN_RECT
+    grown = sheet[v:v + h, u:u + w]
+    note = small[:NOTE_SIZE[1], :NOTE_SIZE[0]]
+    if not (note.any() and grown.any()) or small[:16, NOTE_SIZE[0]:28].any():
+        raise ValueError('Unexpected arcade note data')
+    # Both must be whole sprites: transparent corners, ink on every edge.
+    for a in (note, grown):
+        if a[0, 0] or a[-1, -1] or not (a[0].any() and a[-1].any() and a[:, 0].any() and a[:, -1].any()):
+            raise ValueError('Arcade note rectangle is not the sprite expected')
+    return note.copy(), grown.copy(), [int(c) for c in cluts[0]]
+
+
+def retail_options():
+    return kids(kids((ROOT / 'extracted/USA/BUST2.BIN').read_bytes())[OPTIONS_ENTRY])
+
+
+def title(child, options=None):
+    """(16x192 indices with 0 transparent, ink width, colour row, mask row) of a BGM TEST strip."""
+    px, cluts = tim((options or retail_options())[child])
+    if px.shape != (20, 192):
+        raise ValueError('BGM TEST strip is not 192x20')
+    pal = [int(c) for c in cluts[0]]
+    ink_rows = np.flatnonzero((px < 15).any(axis=1))
+    top, bottom = STRIP_ROWS
+    if ink_rows[0] < top or ink_rows[-1] >= bottom:
+        raise ValueError(f'Title ink rows {ink_rows[0]}..{ink_rows[-1]} do not fit the 16-row block')
+    crop = px[top:bottom]
+    width = int(np.flatnonzero((crop < 15).any(axis=0))[-1]) + 1
+    # Retail index 15 is transparent and 0 is full ink; VRAM needs 0 transparent.
+    out = (15 - crop).astype(np.uint8)
+    rgb = lambda c: np.array([c & 31, c >> 5 & 31, c >> 10 & 31], float)
+    ink, panel = rgb(pal[0]), rgb(pal[14])
+    span = (panel - ink)[1:].sum()          # red hardly changes (25 -> 26): use green and blue
+    colour, mask = [0] * 16, [0] * 16
+    for i in range(15):
+        cover = min(1.0, max(0.0, (panel - rgb(pal[i]))[1:].sum() / span))
+        c = [int(round(v * cover)) for v in ink]
+        m = int(round(31 * cover))
+        colour[15 - i] = (c[0] | c[1] << 5 | c[2] << 10 | STP) if any(c) else 0
+        mask[15 - i] = (m * 0x421 | STP) if m else 0
+    return out, width, colour, mask
+
+
+def strip(source, options=None):
+    """A title source as a 20-row strip of "retail" indices (15 = no ink .. 0 = full ink): the
+    arcade's own strip ('ARC', banked offset) or arcade-style lettering ('text', name)."""
+    import arcade_lettering as A
+    kind, value = source
+    idx = A.strip(value) if kind == 'ARC' else A.indices(lettering().render(value))
+    out = np.full((20, idx.shape[1]), 15, np.uint8)
+    out[ARC_TOP:ARC_TOP + A.ROWS] = 15 - idx
+    return out
+
+
+_lettering = []
+
+
+def lettering():
+    if not _lettering:
+        import arcade_lettering
+        _lettering.append(arcade_lettering.Lettering())
+    return _lettering[0]
+
+
+def title_palette():
+    """(colour row, coverage-mask row) for the title pieces: piece index i = arcade index i =
+    i/15 ink. The colour is the arcade ramp itself (ink already scaled by coverage)."""
+    import arcade_lettering as A
+    pal = A.palette()
+    colour = [(c | STP) if i and c else 0 for i, c in enumerate(pal)]
+    mask = [(round(31 * i / 15) * 0x421 | STP) if i else 0 for i in range(16)]
+    return colour, mask
+
+
+def pieces(px):
+    """A strip -> (width, [(indices Hxw with 0 transparent, dx, dy)]). A strip whose ink fits
+    16 rows is one piece (rows 3..18, where every one-line title sits). A two-line strip is
+    cut at its emptiest row between the lines; each part keeps its exact strip offset, so the
+    cut may pass through letters that touch both lines. dy is relative to rows 3..18."""
+    has = px < 15
+    ys = np.flatnonzero(has.any(axis=1))
+    if ys[-1] - ys[0] < H:
+        top = max(min(STRIP_ROWS[0], ys[0]), ys[-1] - H + 1)
+        bands = [(top, top + H)]
+    else:
+        lo, hi = ys[-1] - H + 1, ys[0] + H - 1          # the cut keeps both parts within 16 rows
+        rows = (15 - px).sum(axis=1)
+        cut = lo + int(np.argmin(rows[lo:hi + 1]))      # last row of the first part
+        bands = [(ys[0], cut + 1), (cut + 1, ys[-1] + 1)]
+    x0 = int(np.flatnonzero(has.any(axis=0))[0])
+    out = []
+    for r0, r1 in bands:
+        part = np.zeros_like(has); part[r0:r1] = has[r0:r1]
+        xs = np.flatnonzero(part.any(axis=0))
+        a = np.zeros((H, xs[-1] - xs[0] + 1), np.uint8)
+        a[:r1 - r0] = np.where(part, 15 - px, 0)[r0:r1, xs[0]:xs[-1] + 1]
+        if a.shape[1] > 256:                       # one texture page (BINS are page-limited)
+            raise ValueError('a text line is wider than a piece')
+        out.append((a, int(xs[0] - x0), int(r0 - STRIP_ROWS[0])))
+    width = max(dx + a.shape[1] for a, dx, _ in out)
+    return width, out
+
+
+def titles():
+    """[(track, name, source)] in table order: the arcade strip when it has the name."""
+    import arcade_lettering as A
+    own = {text: off for off, text in A.STRIPS.items() if off not in A.CROP}
+    return [(t, name, ('ARC', own[name]) if name in own else ('text', name)) for t, name in NAMES.items()]
+
+
+def font_palette(archive):
+    """The resident font's CLUT row for STAGE n, from the archive being built."""
+    for child in kids(kids(archive)[0]):
+        if child[:8] == b'\x10\0\0\0\x08\0\0\0' and struct.unpack_from('<2H', child, 12) == (896, 240):
+            _, cluts = tim(child)
+            return [int(c) for c in cluts[STAGE_FONT_PALETTE]]
+    raise ValueError('Resident font sheet (CLUT 896,240) not found in entry 0')
+
+
+def pack4(px):
+    """4bpp indices HxW -> VRAM words Hx(W/4, rounded up)."""
+    px = np.pad(px.astype(np.uint16), ((0, 0), (0, -px.shape[1] & 3)))
+    return px[:, 0::4] | px[:, 1::4] << 4 | px[:, 2::4] << 8 | px[:, 3::4] << 12
+
+
+def faded(palette):
+    """A CLUT row usable both opaque and semi-transparent, and its white coverage mask.
+    A zero colour is transparent on the PS1 and stays so in both rows."""
+    colour = [(c | STP) if i and c else 0 for i, c in enumerate(palette)]
+    return colour, [(0x7FFF | STP) if c else 0 for c in colour]
+
+
+def static_block(archive):
+    note, grown, note_pal = notes()
+    block = np.zeros((H, STATIC_W), np.uint16)
+    rows = {}
+    rows[ROW_TITLE], rows[ROW_TITLE + 1] = title_palette()
+    rows[ROW_NOTE], rows[ROW_NOTE + 1] = faded(note_pal)
+    rows[ROW_STAGE], rows[ROW_STAGE + 1] = faded(font_palette(archive))
+    for r, values in rows.items():
+        block[r, CLUT_X - STATIC_X:CLUT_X - STATIC_X + 16] = values
+    for x, a in ((GROWN_TOP_X, grown[:16]), (GROWN_BOTTOM_X, grown[16:]), (NOTE_X, note)):
+        words = pack4(a)
+        block[:, x - STATIC_X:x - STATIC_X + words.shape[1]] = words
+    return block.astype('<u2').tobytes()
+
+
+def place(widths):
+    """First fit, widest first: piece index -> (x, y) in BINS."""
+    free = [list(b) for b in BINS]
+    at = {}
+    for i in sorted(range(len(widths)), key=lambda i: -widths[i]):
+        words = (widths[i] + 3) // 4
+        for b in free:
+            if b[2] >= words:
+                at[i] = (b[0], b[1]); b[0] += words; b[2] -= words; break
+        else:
+            raise ValueError('song title pieces do not fit the VRAM bins')
+    return at
+
+
+def title_blocks(static=None):
+    """(band A bytes, child 12 bytes = table + band B, table rows). Band A carries the
+    static block when it is given (install); without it that area stays zero."""
+    made = []
+    for track, name, source in titles():
+        width, ps = pieces(strip(source))
+        if len(ps) > 2 or width > 255:
+            raise ValueError(f'title for track {track} has {len(ps)} pieces, width {width}')
+        made.append((track, name, source, width, ps))
+    flat = [a for *_, ps in made for a, _, _ in ps]
+    at = place([a.shape[1] for a in flat])
+    bands = {240: np.zeros((H, BAND_A[2]), np.uint16), 496: np.zeros((H, BAND_B[2]), np.uint16)}
+    origin = {240: BAND_A[0], 496: BAND_B[0]}
+    if static is not None:
+        bands[240][:, STATIC_X:STATIC_X + STATIC_W] = np.frombuffer(static, '<u2').reshape(H, STATIC_W)
+    recs, lines, table, k = [], [], [], 0
+    for track, name, source, width, ps in made:
+        u, tp, w, dx, dy = [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]
+        ink = []
+        for i, (a, x, y) in enumerate(ps):
+            vx, vy = at[k]; k += 1
+            u[i], tp[i] = vx % 64 * 4, vx // 64 | (16 if vy >= 256 else 0)
+            w[i], dx[i], dy[i] = a.shape[1], x, y
+            words = (a.shape[1] + 3) // 4
+            block = np.zeros((H, words * 4), np.uint8); block[:, :a.shape[1]] = a
+            x0 = vx - origin[vy]
+            bands[vy][:, x0:x0 + words] = pack4(block)
+            rows = np.flatnonzero((a > 0).any(axis=1))
+            ink += [y + rows[0], y + rows[-1]]
+        top, bottom = min(ink) - BOX_PAD, max(ink) + BOX_PAD + 1
+        if dx[0] != 0:
+            raise ValueError(f'title for track {track}: its first line does not start the title')
+        line = 0
+        if len(ps) == 2:
+            lines.append((u[1], tp[1], w[1], dx[1], dy[1])); line = len(lines)
+        recs.append(struct.pack('<hBBBBbbBB', track, width, u[0], tp[0], w[0], dy[0], top, bottom - top, line))
+        table.append(dict(track=track, width=width, pieces=len(ps), vram=[[(t & 15) * 64 + uu // 4, 496 if t & 16 else 240]
+                          for uu, t in zip(u[:len(ps)], tp[:len(ps)])], name=name,
+                          source='arcade strip' if source[0] == 'ARC' else 'lettered'))
+    return bands[240].astype('<u2').tobytes(), bands[496].astype('<u2').tobytes(), table, (recs, lines)
+
+
+def header_text(table, recs):
+    lines = ['/* GENERATED by tools/song_title.py. Do not edit: rerun the tool. NEW CE data. */',
+             '#ifndef SONG_TITLE_DATA_H', '#define SONG_TITLE_DATA_H',
+             f'#define SONG_STATIC_CHILD {STATIC_CHILD}', f'#define SONG_TITLE_CHILD {TITLE_CHILD}',
+             f'#define SONG_STATIC_X {STATIC_X}', f'#define SONG_STATIC_W {STATIC_W}',
+             f'#define SONG_PIECE_W {PIECE_W}', f'#define SONG_PIECE_BYTES {PIECE_BYTES}',
+             f'#define SONG_Y {Y}', f'#define SONG_H {H}',
+             f'#define SONG_BAND_A {{{", ".join(map(str, BAND_A))}}}',
+             f'#define SONG_BAND_B {{{", ".join(map(str, BAND_B))}}}',
+             '/* CLUT ids (y << 6 | x >> 4); each colour row has its coverage mask one row below. */',
+             f'#define SONG_CLUT_TITLE 0x{(Y + ROW_TITLE) << 6 | CLUT_X >> 4:04X}',
+             f'#define SONG_CLUT_NOTE 0x{(Y + ROW_NOTE) << 6 | CLUT_X >> 4:04X}',
+             f'#define SONG_CLUT_STAGE 0x{(Y + ROW_STAGE) << 6 | CLUT_X >> 4:04X}',
+             '/* 4bpp texture pages (x / 64) and texel columns inside them. */',
+             f'#define SONG_TPAGE_NOTE {STATIC_X // 64}',
+             f'#define SONG_U_GROWN_TOP {GROWN_TOP_X % 64 * 4}',
+             f'#define SONG_U_GROWN_BOTTOM {GROWN_BOTTOM_X % 64 * 4}',
+             f'#define SONG_U_NOTE {NOTE_X % 64 * 4}',
+             f'#define SONG_NOTE_W {NOTE_SIZE[0]}', f'#define SONG_NOTE_H {NOTE_SIZE[1]}',
+             f'#define SONG_GROWN_W {GROWN_RECT[2]}', f'#define SONG_GROWN_H {GROWN_RECT[3]}',
+             '/* One record per titled XA track: its first line\'s texel u and texture page (bit 4 =',
+             ' * the y 256 band) in VRAM, width and dy (from the one-line rows; dx is 0), the',
+             ' * backing box rows from the title origin, and line = 1 + index of a second line',
+             ' * in song_title_lines[] (0: one line). width is the whole title\'s. */',
+             'typedef struct { s16 track; u8 width,u,tpage,w; s8 dy,box_top; u8 box_h,line; } SongTitleRec;',
+             'typedef struct { u8 u,tpage,w,dx; s8 dy; } SongTitleLine;',
+             f'#define SONG_TITLE_COUNT {len(recs[0])}',
+             f'/* {len(table)} titles: ' + '; '.join(f"{t['track']} {t['name']}" for t in table) + ' */',
+             'static const SongTitleRec song_titles[SONG_TITLE_COUNT]={',
+             *['    {' + ','.join(map(str, struct.unpack('<hBBBBbbBB', r))) + '},' for r in recs[0]],
+             '};',
+             f'static const SongTitleLine song_title_lines[{max(1, len(recs[1]))}]={{',
+             *['    {' + ','.join(map(str, l)) + '},' for l in recs[1]],
+             '};',
+             '#endif', '']
+    return '\n'.join(lines)
+
+
+def install(archive):
+    """Build step (tools/build.py, after hud_hints): the HUD pack gains children 11 and 12."""
+    from hiro_jp import table as toc_of, room
+    band_a, titles, table, recs = title_blocks(static_block(archive))
+    if not HEADER.is_file() or HEADER.read_text() != header_text(table, recs):
+        raise ValueError('decomp/timing_display/song_title_data.h is stale: run tools/song_title.py, '
+                         'then tools/timing_display.py --apply and export Studio')
+    toc = toc_of(archive)
+    offset, size = toc[HUD_ENTRY]
+    pack = archive[offset:offset + size]
+    old = kids(pack)
+    if len(old) != STATIC_CHILD:
+        raise ValueError(f'HUD pack has {len(old)} children; expected the retail {STATIC_CHILD}')
+    from build_frida_model import dfs
+    new = dfs(old + [band_a, titles])
+    if kids(new)[:STATIC_CHILD] != old:
+        raise AssertionError('HUD pack children changed while appending')
+    out = bytearray(archive)
+    space = room(toc, HUD_ENTRY, len(out))
+    if len(new) <= space:
+        where = offset
+        out[where:where + space] = new.ljust(space, b'\0')
+    else:
+        out.extend(b'\0' * (-len(out) & 0x7FF))
+        where = len(out)
+        out.extend(new)
+        out.extend(b'\0' * (-len(out) & 0x7FF))
+    struct.pack_into('<II', out, 8 + 8 * HUD_ENTRY, where, len(new))
+    receipt = dict(titles=table, alt_track=ALT_TRACK,
+                   static_rect=[STATIC_X, Y, STATIC_W, H], bins=BINS,
+                   hud_pack_bytes=len(new), moved=where != offset,
+                   band_a_sha256=hashlib.sha256(kids(new)[STATIC_CHILD]).hexdigest(),
+                   titles_sha256=hashlib.sha256(titles).hexdigest(),
+                   arcade_rom_sha256=hashlib.sha256(rom()).hexdigest(),
+                   source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                   lettering_sha256=hashlib.sha256((ROOT / 'tools/arcade_lettering.py').read_bytes()).hexdigest())
+    return bytes(out), receipt
+
+
+def preview(out):
+    """Every title as the match shows it (ink colour over a dark panel), and the notes."""
+    from PIL import Image
+    note, grown, pal = notes()
+    out.mkdir(parents=True, exist_ok=True)
+    def rgba(a, palette):
+        lut = np.array([(c & 31, c >> 5 & 31, c >> 10 & 31, 31 if c else 0) for c in palette], float) * 255 / 31
+        return Image.fromarray(lut.astype(np.uint8)[a])
+    for name, a in (('note', note), ('note_grown', grown)):
+        im = rgba(a, pal); im.resize((im.width * 4, im.height * 4), Image.Resampling.NEAREST).save(out / f'{name}.png')
+    colour, mask = title_palette()
+    cov_lut = np.array([(c & 31) / 31 if c else 0 for c in mask])
+    col_lut = np.array([((c & 31) * 8, (c >> 5 & 31) * 8, (c >> 10 & 31) * 8) for c in colour], float)
+    rows = []
+    for track, name, source in titles():
+        width, ps = pieces(strip(source))
+        canvas = np.zeros((H + 14, 256, 3)); canvas[:] = (40, 30, 45)
+        for a, dx, dy in ps:
+            y0 = 5 + dy
+            reg = canvas[y0:y0 + H, 8 + dx:8 + dx + a.shape[1]]
+            k = cov_lut[a][:reg.shape[0], :reg.shape[1], None]
+            reg[:] = reg * (1 - k) + col_lut[a][:reg.shape[0], :reg.shape[1]]
+        rows.append((track, canvas))
+    sheet = np.concatenate([c for _, c in rows])
+    Image.fromarray(sheet.clip(0, 255).astype(np.uint8)).resize((256 * 3, sheet.shape[0] * 3),
+        Image.Resampling.NEAREST).save(out / 'titles.png')
+    print('titles', [t for t, _ in rows])
+
+
+if __name__ == '__main__':
+    _, _, table, recs = title_blocks()
+    HEADER.write_text(header_text(table, recs), newline='\n')
+    print('wrote', HEADER.relative_to(ROOT), table)
+    preview(ROOT / 'BAG2_build/generated/song_title')

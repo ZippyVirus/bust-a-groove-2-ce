@@ -125,8 +125,8 @@
      "name": "PolyFT4_DrawScaledCenteredY85",
      "prototype": "void PolyFT4_DrawScaledCenteredY85(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, int scale, int semi, u32 *ot)",
      "confidence": "Confirmed",
-     "evidence": "Instructions 800919F8..80091BFC: identical in structure to exe PolyFT4_DrawScaledCentered_Exe (8002D68C) except the height term (scale*h*0x55)/100 >> 12 and UV extent u+w-1 / v+h-1. Only caller 800918D4.",
-     "comment": "Builds an axis-aligned POLY_FT4 of size (w*scale, h*scale*0.85) centred on (cx,cy) with optional semi-transparency (semi-1 into tpage bits 5..6) and links it into ot. Not mirrored."
+     "evidence": "Instructions 800919F8..80091BFC: identical in structure to exe PolyFT4_DrawScaledCentered_Exe (8002D68C) except the height term (scale*h*0x55)/100 >> 12 and UV extent u+w-1 / v+h-1. Only caller 800918D4. Equals exe 8002D68C called with w=(scale*w)>>12, h=((scale*h*85)/100)>>12, scale 0x1000, then u1/u3 = u+w-1 and v2/v3 = v+h-1 (both routines halve with the sign of their product; pad halves untouched).",
+     "comment": "Builds an axis-aligned POLY_FT4 of size (w*scale, h*scale*0.85) centred on (cx,cy) with optional semi-transparency (semi-1 into tpage bits 5..6) and links it into ot. Not mirrored. CE 2026-11-13: rebuilt as compact C in decomp/timing_display/timing_display.c (native entry kept as a jump; retail-identical packets, tools/test_song_title.py RewriteTests) to give the song title room in the reviewed slots."
     },
     {
      "entry": "80091C00",
@@ -173,23 +173,23 @@
      "name": "Hud_DrawJitterWord",
      "prototype": "void Hud_DrawJitterWord(void)",
      "confidence": "Likely",
-     "evidence": "Only caller FeverTime_Update (match phase 7 handler, case 7 of 8009A058) while 0x8005FB5A < 0xB5 in its sub-state 0. Loops 9 glyphs from 0x8009EAD4 with x adjust bytes 0x8009EB0C {0,0,0,-3,0,16,-3,0,0}; x = adj+pen+0x86+rand()%5, y = rand()%5+0x66, scale = (rand()%16)*0x40+0xE00; draws with PolyFT4_DrawScaledCentered_Exe on OT entry 1 (instructions 80092868-800929B0).",
-     "comment": "Draws a 9-letter title (5 + gap + 4 letters) with each letter jittering in position and size, from HUD sheet record 2. Hypothesis only: the glyph-repeat pattern (letters 2, 4 and 9 identical, gap after letter 5) fits 'FEVER TIME', and phase 7 later fades the XA track (Xa_RequestFade(0x50)); not confirmed visually."
+     "evidence": "Only caller FeverTime_Update (match phase 7 handler, case 7 of 8009A058) while 0x8005FB5A < 0xB5 in its sub-state 0. Loops 9 glyphs from 0x8009EAD4 with x adjust bytes 0x8009EB0C {0,0,0,-3,0,16,-3,0,0}; x = adj+pen+0x86+rand()%5, y = rand()%5+0x66, scale = (rand()%16)*0x40+0xE00; draws with PolyFT4_DrawScaledCentered_Exe on OT entry 1 (instructions 80092868-800929B0). Tables: glyphs 8009EAD4 (6-byte PopupGlyphDef), x adjustments 8009EB0C (s8); rand() is BIOS A0 2Fh; three calls per letter in x, y, scale order (instructions).",
+     "comment": "Draws a 9-letter title (5 + gap + 4 letters) with each letter jittering in position and size, from HUD sheet record 2. Hypothesis only: the glyph-repeat pattern (letters 2, 4 and 9 identical, gap after letter 5) fits 'FEVER TIME', and phase 7 later fades the XA track (Xa_RequestFade(0x50)); not confirmed visually. CE 2026-11-13: rebuilt as compact C in decomp/timing_display/timing_display.c (native entry kept as a jump; retail-identical packets, tools/test_song_title.py RewriteTests) to give the song title room in the reviewed slots."
     },
     {
      "entry": "80092A10",
-     "name": "Hud_DrawBanner_80092A10",
-     "prototype": "void Hud_DrawBanner_80092A10(void)",
-     "confidence": "Unknown",
-     "evidence": "Only caller 8009A058 (8009CD..: 0 < remaining time, 0x8005F7C0 >= 1 and 2 <= (s16)0x8005FB48 <= 4). One SPRT 197x34 at (0x9D,0x67), u=rec2.u, v=rec2.v-0x43, CLUT rec2+0x340 (row 13), tpage rec2, OT entry 1.",
+     "name": "Hud_DrawReady",
+     "prototype": "void Hud_DrawReady(void)",
+     "confidence": "Confirmed",
+     "evidence": "Only caller 8009A058 (8009CD..: 0 < remaining time, 0x8005F7C0 >= 1 and 2 <= (s16)0x8005FB48 <= 4). One SPRT 197x34 at (0x9D,0x67), u=rec2.u, v=rec2.v-0x43, CLUT rec2+0x340 (row 13), tpage rec2, OT entry 1. 2026-11-12: its 197x34 rectangle of HUD sheet 2 (CLUT row 13) holds the \"Ready\" lettering (VRAM dump of a running match, notes/song_title_20261112); Match_UpdateFrame draws it while two or more intro beats are left.",
      "comment": "Draws a fixed 197x34 HUD banner from HUD sheet record 2 (CLUT row 13) at the screen centre. Shown by the per-frame state machine during a song section while the counter 0x8005FB48 is 2..4. The text it shows is not identified."
     },
     {
      "entry": "80092B28",
-     "name": "Hud_DrawBanner_80092B28",
-     "prototype": "void Hud_DrawBanner_80092B28(void)",
-     "confidence": "Unknown",
-     "evidence": "Only caller 8009A058, same block as 80092A10 when (s16)0x8005FB48 < 2. One SPRT 105x32 at (0xCB,0x68), u=rec2.u+0x5C, v=rec2.v-0x68, CLUT row 13.",
+     "name": "Hud_DrawGo",
+     "prototype": "void Hud_DrawGo(void)",
+     "confidence": "Confirmed",
+     "evidence": "Only caller 8009A058, same block as 80092A10 when (s16)0x8005FB48 < 2. One SPRT 105x32 at (0xCB,0x68), u=rec2.u+0x5C, v=rec2.v-0x68, CLUT row 13. 2026-11-12: its 105x32 rectangle holds the \"Go!\" lettering (same VRAM dump); drawn when fewer than two intro beats are left.",
      "comment": "Draws a fixed 105x32 HUD banner from HUD sheet record 2 (CLUT row 13). Shown instead of Hud_DrawBanner_80092A10 when 0x8005FB48 < 2. Text not identified."
     },
     {
@@ -214,7 +214,7 @@
      "prototype": "void Continue_DrawGameOver(void)",
      "confidence": "Likely",
      "evidence": "Caller 800966A4 sub-state 1, entered when the continue countdown reaches 0 without START; held 0x78 frames or until START, then 0x8005E7B8 = 2. SPRT of whole HUD sheet record 7 (0x8005611C: u,v,w,h,clut,tpage) centred on 512x240.",
-     "comment": "Draws the full image of HUD sheet record 7 centred on the screen after the continue countdown runs out, most likely the GAME OVER picture. OT entry 1."
+     "comment": "Draws the full image of HUD sheet record 7 centred on the screen after the continue countdown runs out, most likely the GAME OVER picture. OT entry 1. CE 2026-11-13: rebuilt as compact C in decomp/timing_display/timing_display.c (native entry kept as a jump; retail-identical packets, tools/test_song_title.py RewriteTests) to give the song title room in the reviewed slots."
     },
     {
      "entry": "80092FB8",
@@ -381,8 +381,8 @@
      "name": "RetryMenu_Draw",
      "prototype": "void RetryMenu_Draw(u8 selection)",
      "confidence": "Likely",
-     "evidence": "Draws strings 'RETRY' (8008F774) and 'QUIT' (8008F77C) with palettes 0x8009EC68[sel^1]/[sel] = 0x0B/0x0C; when Pad_ReadPressedCheckConnected (pad connected/type check on 0x800606FC) returns 0 draws 'CONTROLLER' 'REMOVED'. Only caller Pause_UpdateMenu, which moves 0x8005FC08 with up/down and on X/Start sets the retry flag 0x8005FC92 (RETRY) or queues state 6 (QUIT).",
-     "comment": "Draws the RETRY/QUIT choice centred on the 512-wide screen with the selected line highlighted, over a semi-transparent 88x32 box; if the controller is missing, adds a 'CONTROLLER REMOVED' message and a scaled box instead. The width is measured on the misspelt 'CONTOROLLER' (8008F784) and centred on 0x210."
+     "evidence": "Draws strings 'RETRY' (8008F774) and 'QUIT' (8008F77C) with palettes 0x8009EC68[sel^1]/[sel] = 0x0B/0x0C; when Pad_ReadPressedCheckConnected (pad connected/type check on 0x800606FC) returns 0 draws 'CONTROLLER' 'REMOVED'. Only caller Pause_UpdateMenu, which moves 0x8005FC08 with up/down and on X/Start sets the retry flag 0x8005FC92 (RETRY) or queues state 6 (QUIT). Ends at 800962E8; 800962EC is a separate jr ra stub. Palettes 8009EC68 (lui 800A / -5016), strings 8008F774..8008F79C.",
+     "comment": "Draws the RETRY/QUIT choice centred on the 512-wide screen with the selected line highlighted, over a semi-transparent 88x32 box; if the controller is missing, adds a 'CONTROLLER REMOVED' message and a scaled box instead. The width is measured on the misspelt 'CONTOROLLER' (8008F784) and centred on 0x210. CE 2026-11-13: rebuilt as compact C in decomp/timing_display/timing_display.c (native entry kept as a jump; retail-identical packets, tools/test_song_title.py RewriteTests) to give the song title room in the reviewed slots."
     },
     {
      "entry": "800962F4",

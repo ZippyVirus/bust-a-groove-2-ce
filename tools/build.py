@@ -114,7 +114,15 @@ def apply_patches(patches, region, src_dir, build_dir, replace=None):
     return copies
 
 
-def write_xml(src_xml, region, src_dir, copies, out_xml):
+# NEW CE (2026-11-12): the retail disc ends with DUMMY.BIN, 13,500 sectors of zeros that no game file names
+# (purpose unverified; the usual reason is to keep real data off the outer edge and give the drive something to
+# run into after the last streamed file). CE needs the room, so the file is left out and the image ends with
+# END_GUARD_SECTORS of dummy sectors instead (6 s at double speed; retail has 150 after DUMMY.BIN).
+DROPPED_FILES = ('DUMMY.BIN',)
+END_GUARD_SECTORS = 900
+
+
+def write_xml(src_xml, region, src_dir, copies, out_xml, slim=False):
     tree = ET.parse(src_xml)
     root = tree.getroot()
     for lic in root.iter('license'):
@@ -132,6 +140,14 @@ def write_xml(src_xml, region, src_dir, copies, out_xml):
                 walk(child, os.path.join(rel, child.get('name')) if rel else child.get('name'))
     for dt in root.iter('directory_tree'):
         walk(dt, '')
+        if not slim:
+            continue
+        for child in [c for c in dt if c.tag == 'file' and c.get('name') in DROPPED_FILES]:
+            dt.remove(child)
+        guards = [c for c in dt if c.tag == 'dummy']
+        if len(guards) != 1 or guards[0] is not dt[-1]:
+            raise ValueError('expected one <dummy> element, at the end of the disc')
+        guards[0].set('sectors', str(END_GUARD_SECTORS))
     tree.write(out_xml)
 
 
@@ -238,6 +254,15 @@ def main():
         with open(os.path.join(a.out, 'HUD_HINTS.json'), 'w') as stream:
             json.dump(hint_receipt, stream, indent=2)
         print('  added action hints in native HUD name lettering')
+        # After hud_hints (same pack, same-size sheet edit) and before the relink's compaction.
+        from song_title import install as add_song_title
+        with open(copies['BUST2.BIN'], 'rb') as stream:
+            song_archive, song_receipt = add_song_title(stream.read())
+        with open(copies['BUST2.BIN'], 'wb') as stream:
+            stream.write(song_archive)
+        with open(os.path.join(a.out, 'SONG_TITLE.json'), 'w') as stream:
+            json.dump(song_receipt, stream, indent=2)
+        print('  added song title lettering and the arcade music note to the HUD pack')
         from select_caption import install as add_css_punctuation
         with open(copies['BUST2.BIN'], 'rb') as stream:
             caption_archive = add_css_punctuation(stream.read())
@@ -271,7 +296,7 @@ def main():
         relayout.apply(dict(copies), dict(copies))
         relinked = True
     out_xml = os.path.join(a.out, f'BAG2CE_{region}.xml')
-    write_xml(src_xml, region, src_dir, {**replace, **copies}, out_xml)
+    write_xml(src_xml, region, src_dir, {**replace, **copies}, out_xml, slim=region == 'USA' and not a.no_patches)
     out_bin = os.path.join(a.out, f'BAG2CE_{region}.bin')
     out_cue = os.path.join(a.out, f'BAG2CE_{region}.cue')
     if not os.path.exists(a.mkpsxiso):
@@ -287,6 +312,7 @@ def main():
         if ghidra_digest:
             m.write(f'  - Ghidra workspace edits [patches/ghidra/edits.json] sha256 {ghidra_digest}\n')
             m.write('  - Hiro JPN model, textures, attack and select icons, cigarette smoke [tools/hiro_jp.py]\n')
+            m.write('  - Song title lettering and arcade music note in the HUD pack [tools/song_title.py]\n')
         if region == 'USA' and not a.no_patches:
             m.write('  - Community Edition title artwork [tools/build_title_logo.py]\n')
         if relinked:
