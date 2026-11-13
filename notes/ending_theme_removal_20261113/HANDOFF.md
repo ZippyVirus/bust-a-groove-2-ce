@@ -35,3 +35,23 @@ after the next export equals the committed edits.json.
 
 ## Verification
 See the end of this file (updated after the build).
+
+### Verification (2026-11-13)
+- Test image `BAG2_build/tests/ending_theme_preload/removal` (community profile, built from this branch with
+  `BAG2CE_MAIN` set to the worktree; see the pitfall below): the compatibility gate passed (Frida, Hamm, Gas-O, Heat
+  (BAG1), Strike (BAG1), Burger Dog, Kelly (BAG1), Shorty (BAG1)); `test_ported_ending`, `test_xa_extend` pass.
+- 270,444 sectors against the candidate's 272,204 (1,760 fewer); all 23 BUST2E01..E23 files in the image are
+  byte-identical to retail, BUST2E22 carries Shorty's songs on retail.
+- Cold boot, Heat's ending through the viewer values (own DuckStation, port 2399, no save states): music list requests
+  0x20, 0x50, 0x60 play with each clip stopping by its retail length (stop at timer 2664, next request 2673), stream
+  moved each time (`trace_heat_removal.json`). Only the first 2700 timer units were run; other endings, the JP
+  SOUNDTRACK variants, and a campaign-entered ending were not run. Nothing was listened to.
+- Not rebuilt: `BAG2_build/candidate` (still the theme-era image). The shared `generated/port_songs` was restored to its
+  previous content after the test build.
+
+### Pitfall found
+`tools/pinky_env.py` puts the MAIN checkout's `tools/` first on `sys.path` (the folder that contains
+`.claude/worktrees`), so a worktree build of Pinky's stage compiles the main checkout's *uncommitted* decomp/tools and
+the gate fails on stage bytes (7 failures: Hamm camera, Pinky bonus bridge, Kelly/Shorty stage package). Build from a
+worktree with `BAG2CE_MAIN=<the worktree path>`. Also copy `tools/timing_display.py` and
+`tools/options_menus/remap_policy.h` (LF) from the candidate-build tree and keep them uncommitted.
