@@ -99,3 +99,8 @@ for pattern in ('decomp/main_executable/c_build/*.c','decomp/*/overlay/*.c','dec
  for path in sorted(ROOT.glob(pattern)):
   report['existing_source_manifest'][path.relative_to(ROOT).as_posix()]=sha(path.read_bytes())
 (HERE/'ports_byte_audit.json').write_text(json.dumps(report,indent=2)+'\n')
+
+# Stable text artifacts across Windows and Unix.
+for path in HERE.glob("ports*"):
+ if path.suffix in (".txt", ".json", ".md", ".py"):
+  path.write_bytes(("\n".join(line.rstrip() for line in path.read_text().splitlines())+"\n").encode())

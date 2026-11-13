@@ -31,6 +31,8 @@ Character models, texture/portrait/name lettering, charts, XA and sound-bank ass
 
 ## Verification and gaps
 
+The candidate changed concurrently between initial and final capture. Final JSON/listings pin prelink EXE09f9e8c63ed73aadc97bfbe0cb4e143dd3623c60595ab5565a8dc12355202438 and linked EXE3bd12943c0f008b2768b8833ef23c7781eacc9688729feed222f98f65b0d64a3. Base registry/source observations do not claim to inventory any newly added content in that updated candidate.
+
 Passed: read-only capture asserts all four Hiro generator outputs equal installed prelink DBIs; all eight stage bridges exactly match; native Heat bonus prefix equality; fixed mode-loader word guards and only-two-word prelink delta; installer/magic equality across retail/prelink/linked. Clip/camera helper windows are byte-identical across all three inputs. C99 MIPS-I/o32 syntax checks with GCC12.3.0 and Wall/Wextra passed for all four new C files, including both mode-loader configurations. `git diff --check` passed. No tests of reconstructed C against executing original code were run. No candidate rebuilt or emulator booted.
 
 New resident Ghidra names requested:8002A6C0 ModeOverlay_Load,8001F7E0 Dbi_Install,8001F884 IsDbiMagic,800123E8 ClipList_Append,80012418 ClipList_BuildLengths,80012490 ClipList_BuildEvents,800140EC CameraList_Append; retain existing800313EC Fever_LoadStep. Use confidence/evidence in annotations; do not create artificial function entries for stage fragments or chain-combined CE pseudocode. The native stage fragment801DC8E0..801DC903 needs a comment only until whole callback boundaries and semantics are audited.
