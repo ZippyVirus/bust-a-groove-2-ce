@@ -342,6 +342,25 @@ CE_WsPolyScan:
     j     CE_WsCommand
     subu  $a1, $t0, $t5                 /* no colour word after the last vertex */
 
+/* Exe_FrameUpdateB 8002F314 (stage object visibility, 8002F1EC): v0 = the GTE FLAG that
+ * RotTransPers returned for the object's origin; the caller rejects the object when v0 < 0.
+ * Retail rejects on ANY error bit, including x/y saturation (|sx| or |sy| beyond 1024), which
+ * drops a large object whose origin lies far outside the picture while its mesh still reaches
+ * into it. With WIDESCREEN on (g_ViewAspectX 0x1334) only the divide overflow (bit 17) rejects:
+ * the saturated sx/sy still go through the caller's own range tests (-r < sx < r + 512), where
+ * a saturated value is as safe as the true one. Off (0x199A): v0 unchanged, retail behaviour.
+ * Stage 5 (Shorty), tunnel: object 14 was dropped this way and left the left edge band empty. */
+    .globl CE_WsCullFlag
+CE_WsCullFlag:
+    lui   $a0, %hi(g_ViewAspectX)
+    lhu   $a0, %lo(g_ViewAspectX)($a0)
+    nop
+    sltiu $a0, $a0, 0x1800              /* 1 = WIDESCREEN on */
+    subu  $a0, $zero, $a0
+    andi  $a0, $a0, 14                  /* shift 14 (on) or 0 (off) */
+    jr    $ra
+    sllv  $v0, $v0, $a0                 /* on: bit 17 to bit 31; off: unchanged */
+
 /* ---------------------------------------------------------------- 80056990, 72 bytes */
 /* Variable-size tile (from CE_WsRect; t0 original xy, t1/t2 squeezed left/right, t7 width,
  * t8 height << 16, t4 + 8 size word, t6 next command). A tile spanning the whole screen

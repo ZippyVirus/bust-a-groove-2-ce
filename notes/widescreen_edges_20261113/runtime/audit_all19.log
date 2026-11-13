@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\epic-hopper-5838e9\notes\widescreen_edges_20261113\runtime\audit.py", line 32, in <module>
+    start(stage)
+    ~~~~~^^^^^^^
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\epic-hopper-5838e9\notes\widescreen_edges_20261113\runtime\e0_boot.py", line 37, in start
+    debug_stage_id(stage, obj=obj)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\epic-hopper-5838e9\notes\widescreen_edges_20261113\runtime\e0_boot.py", line 32, in debug_stage_id
+    assert read(0x80096F59, 1) == stage, read(0x80096F59, 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 21

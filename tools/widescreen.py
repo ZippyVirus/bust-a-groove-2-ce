@@ -145,6 +145,14 @@ def exe_edits(symbols):
          + _li(LUI, 0, V0, 0x1F80) + _li(SH, S0, V1, 0x12),
          'Camera_BuildView: horizontal scale from g_ViewAspectX; 3D-frame mark'),
     ]
+    # Exe_FrameUpdateB 8002F1EC stage object visibility. Retail: lw v0,84h(sp) (the GTE FLAG);
+    # nop; bltz v0,8002F378 (reject on any error bit); nop. The jal returns v0 for the same bltz,
+    # which now sits one word later: its delay slot is the divu that already followed it.
+    # Evidence and measurements: notes/widescreen_edges_20261113/HANDOFF.md.
+    edits.append((0x8002F314,
+                  struct.pack('<III', 0, 0x04400017, 0),
+                  jal(symbols['CE_WsCullFlag']) + struct.pack('<II', 0, 0x04400016),
+                  'stage object visibility: widescreen rejects on divide overflow only, not x/y saturation'))
     # The five billboard routines (Sprite3D_DrawFT4 8002DDE4 and its four siblings) divide
     # (w * k) << 5 by 5 with the magic 0x66666667 (lui/ori around one mflo); the magic now
     # comes from g_BillboardMagic (lw in the ori's place: its user is two instructions on).
