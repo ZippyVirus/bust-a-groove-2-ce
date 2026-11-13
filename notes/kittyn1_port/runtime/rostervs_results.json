@@ -1,0 +1,85 @@
+{
+ "mode": "rostervs",
+ "image": "C:\\workspace\\kittyn1-port-20261113\\BAG2_build\\tests\\kittyn1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2382/mcp",
+ "checks": [
+  {
+   "name": "vs: ring reaches his stage (Hamm 14)",
+   "ok": true,
+   "previewed": 23,
+   "slot": 9
+  },
+  {
+   "name": "vs id 36 as P2: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    27
+   ],
+   "p": [
+    [
+     7,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "vs: slot 26 bound to id 36",
+   "ok": true,
+   "got": {
+    "overlay": 562,
+    "model": 564,
+    "fever": 566,
+    "name": "KITTY-N"
+   },
+   "window": {
+    "tex": [
+     35196,
+     10050
+    ],
+    "alt_tex": [
+     35433,
+     10050
+    ],
+    "model": [
+     35275,
+     20137
+    ],
+    "alt_model": [
+     35512,
+     20057
+    ],
+    "fever": [
+     35669,
+     6797
+    ]
+   },
+   "packed": "0x1a",
+   "roster": "00240024"
+  },
+  {
+   "name": "vs: P2 stored as slot 26",
+   "ok": true,
+   "p": [
+    [
+     7,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "rostervs_01_vs_select.png",
+  "rostervs_02_vs_stage19.png",
+  "rostervs_03_vs_loading.png",
+  "rostervs_04_vs_match.png"
+ ]
+}

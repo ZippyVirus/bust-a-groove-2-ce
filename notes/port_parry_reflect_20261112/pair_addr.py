@@ -13,6 +13,7 @@ C_PORTS = {   # port name -> (overlay module, source, state symbol)
     'Kelly (BAG1)': ('kelly1_overlay', 'decomp/kelly1/overlay/kelly1_attack.c', 'K'),
     'Shorty (BAG1)': ('shorty1_overlay', 'decomp/shorty1/overlay/shorty1_attack.c', 'S'),
     'Hiro (BAG1)': ('hiro1_overlay', 'decomp/hiro1/overlay/hiro1_attack.c', 'S'),
+    'Kitty-N (BAG1)': ('kittyn1_overlay', 'decomp/kittyn1/overlay/kittyn1_attack.c', 'S'),
     'Pinky': ('pinky_overlay', 'decomp/pinky/overlay/pinky_tarot.c', 'T'),
 }
 

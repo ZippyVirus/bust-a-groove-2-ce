@@ -75,8 +75,9 @@ NAMES = {0: 'THE HEAT IS ON', 1: 'HERE COMES TROUBLE', 2: 'MAGIC TOWER', 3: 'GOT
          18: 'MAGIC TOWER', 20: 'MOON LIGHT PARTY', 21: 'HIZASHINO OKUNO HAPPY HEART', 23: 'HELLO KITTY-N',
          24: '2BAD', 29: 'SORA TO UMI TO NIJI NO YUME', 17: 'POWER', 27: 'I LUV HAMBURGERS',
          200: 'SHORTY AND THE EZ MOUSE', 203: 'WARATTE PON', 16: 'TRANSFORM', 19: 'TRANSFORM',
-         25: 'CHEMICAL LOVE', 26: 'I KNOW', 206: 'THE NATURAL PLAYBOY'}
-ALT_TRACK = {2: 18, 4: 20, 5: 21, 7: 23, 16: 19, 200: 203}   # SOUNDTRACK JP / port alternates
+         25: 'CHEMICAL LOVE', 26: 'I KNOW', 206: 'THE NATURAL PLAYBOY', 193: 'BUST A GROOVE',
+         195: 'AOZORA NO KNIFE'}
+ALT_TRACK = {2: 18, 4: 20, 5: 21, 7: 23, 16: 19, 200: 203, 193: 195}   # SOUNDTRACK JP / port alternates
 # Texture-page bins for pieces: (x, y, words). A piece never crosses a page (64 words).
 BINS = [(x, 240, 64) for x in range(0, 384, 64)] + [(448, 240, 64), (32, 496, 32)] + \
        [(x, 496, 64) for x in range(64, 512, 64)]

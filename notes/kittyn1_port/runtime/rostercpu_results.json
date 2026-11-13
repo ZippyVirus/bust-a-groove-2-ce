@@ -1,0 +1,78 @@
+{
+ "mode": "rostercpu",
+ "image": "C:\\workspace\\kittyn1-port-20261113\\BAG2_build\\tests\\kittyn1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2382/mcp",
+ "checks": [
+  {
+   "name": "campaign id 36 as the CPU: dances past beat 8",
+   "ok": true,
+   "beats": [
+    10,
+    27
+   ],
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "campaign cpu: slot 26 bound to id 36",
+   "ok": true,
+   "got": {
+    "overlay": 562,
+    "model": 564,
+    "fever": 566,
+    "name": "KITTY-N"
+   },
+   "window": {
+    "tex": [
+     35196,
+     10050
+    ],
+    "alt_tex": [
+     35433,
+     10050
+    ],
+    "model": [
+     35275,
+     20137
+    ],
+    "alt_model": [
+     35512,
+     20057
+    ],
+    "fever": [
+     35669,
+     6797
+    ]
+   },
+   "packed": "0x1a",
+   "roster": "00240024"
+  },
+  {
+   "name": "campaign cpu: route value became slot 26, stage 0 host",
+   "ok": true,
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "rostercpu_01_cpu_select.png",
+  "rostercpu_02_cpu_map.png",
+  "rostercpu_03_cpu_match.png"
+ ]
+}
