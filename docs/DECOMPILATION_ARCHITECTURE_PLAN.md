@@ -1,6 +1,6 @@
 # BAG2CE source-compilation roadmap
 
-Research snapshot, 13 November 2026. Use the hybrid build for current CE development and work toward a full functional decompilation of USA retail BAG2. Give one component at a time a reproducible build from source. Retail binaries supply the remaining components during the transition. The inventory and build hashes below describe the audit date. The component backlog in section 10 is maintained as work lands.
+Research snapshot, 13 November 2026. Use the hybrid build to deliver two independently verifiable outputs: a full functional decompilation of vanilla USA BAG2 and a full source build of BAG2CE, including reconstruction of legacy CE executable code. Give one component at a time a reproducible build from source. Retail binaries supply the remaining components during the transition. The inventory and build hashes below describe the audit date. Sections 10 and 11 track remaining work for each output.
 
 ## 1. Which build the plan describes
 
@@ -113,6 +113,8 @@ For this goal, reviewed source means readable C or documented assembly for origi
 
 **Verification at each layer**
 
+The CE completion test in section 11 runs alongside the retail milestones. A CE component can move to source ownership before other retail components are recovered.
+
 - **Build and binary comparison.** Validate input hashes, compiler/assembler/linker versions and flags, undefined symbols and allowed relocations. Check initialized size, BSS, stack, loader buffers, packed capacity, sector rounding and co-residency. Diff at object, logical component, final EXE/archive-row and disc-sector levels. Reopen the packed image to validate row directories, streams and loadable payload hashes. Distinguish allowed repacking or relocated fields from unrelated changes and reject unexplained byte differences. A hash failure should report the first producing step. Retain legacy expected-byte checks and mandatory Options, widescreen and port gates.
 - **Execution.** Use unit and layout tests first. Differential-test touched functions against original USA bytes for a retail-preserving reconstruction or a named accepted CE baseline for CE semantics. Compare signed widths, return and preserved registers, live RAM, ordered hardware calls and timing-sensitive events. Document replay, exclusions and deliberate deltas. Cold-boot the exact candidate via the owned DuckStation endpoint, verify the mounted image/hash, exercise both sides, mode transitions and a full affected sequence. Port changes require ordinary campaign, Debug and conditional VS. GPU/display, audio, saving and character motion have distinct observables. A screenshot alone cannot establish input or stream timing. [Select replay harness](../tools/select_frames.py) · [Current candidate compatibility receipt](../BAG2_build/candidate/PORT_COMPATIBILITY.json)
 - **Console acceptance.** Use a compatible physical PS1 and a known-working way to load the same image. Record console/region, media or loading device, build hash and capture. Check cold boot, both pads, save/load on test media, full match/ending, XA/STR transitions and frame/audio timing against the accepted build. Measure worst-case stack and load-buffer headroom for layout changes. Use an optical drive for seeking and end-of-disc claims. The recorded compacted candidate passed a 496-test gate and emulator boots. The outer-disc guard and physical timing remain unverified. [Compaction runtime report](../../workspace/candidate-build-20261112/notes/disc_compact_20261112/HANDOFF.md)
@@ -156,3 +158,18 @@ The integration owner maintains this index. Use the existing component annotatio
 | Ending hosts and other executable ranges | Shared host copies, reviewed ending excerpts and unresolved executable boundaries | Verify host identity and load base, trace a retail ending through its callbacks, then reconcile archive and runtime discoveries against the inventory. |
 
 When planning the next dedicated decompilation batch, pick an open row, name the specific range or discovery question and its completion test. If a repeatedly touched system already has source ownership, select an uncovered dependency or an untouched family. Report progress as counts by component and evidence level, with a dated denominator. The November census is a starting inventory and can grow when new executable ranges are found.
+
+## 11. BAG2CE source coverage and completion
+
+Maintain two configurations over shared source. For example, when changing a popup animation, identify the vanilla routine and verify its original dimensions and frame sequence against USA retail. For CE, identify which menus call that routine, record their intentional differences, and test the resulting sequence against the accepted candidate or the requested change. One verified shared routine can support both builds. A new CE menu with no retail counterpart advances CE source coverage only.
+
+| CE executable work remaining | Next verification |
+|---|---|
+| Inherited retail routines and CE adaptations | Map each active CE entry to its vanilla implementation or a documented replacement. Record intentional behavior differences against pinned inputs. |
+| Studio edits, guarded patches and generated MIPS | Inventory executable changes from the patch index, Studio export, generators and final relink. Trace changed bytes back to their producers. Recover readable C or documented assembly for legacy modifications and retire each superseded writer after verification. |
+| CE-only modules and imported port code | Account for menus, HUD, loaders, roster and packed modules. Verify existing authored source against installed code. Recover opaque executable routines shipped from BAG1 ports and test the callbacks actually used in CE. The scope is the port code CE ships. |
+| Final installed image | Inspect the linked resident EXE and unpacked overlays, including code installed after Studio export. Classify executable ranges by component, load lifetime, origin and source owner. Use the pinned CE commit and image hash as the denominator for progress. |
+
+**CE completion test.** From a fresh checkout and identified external inputs, build the pinned CE configuration with every shipped game-code range accounted for by reviewed shared source, CE-specific source, or reconstructed port source. Require zero unexplained executable ranges and zero opaque game-code payloads. Document SDK/BIOS dependencies and asset inputs. Compare the emitted EXE and unpacked modules against the named CE reference, explain intentional byte differences, then pass the combined CE regressions and hardware checks. Keep vanilla independently buildable and verified against untouched USA inputs. Record exact binary matching only where a reproducible byte comparison establishes it.
+
+At integration, update the relevant records in both backlogs. Record remaining gaps for whichever track a feature did not advance. Select dedicated reconstruction work from both backlogs so that CE-only patches and rarely exercised retail paths receive attention even when no feature request touches them.

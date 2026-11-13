@@ -18,7 +18,11 @@ while required checks or implementation remain unfinished.
 For work touching game code, include the following so the integration owner
 can reconcile the component backlog.
 
-- Retail component, overlay lifetime and affected entries or ranges.
+- Vanilla USA BAG2 contribution. Give the component, overlay lifetime, original
+  entries, retail-input evidence and what was recovered or verified.
+- BAG2CE contribution. Give the accepted candidate commit or receipt, affected
+  entries, shared retail implementation or CE-specific difference, and what was
+  reconstructed, authored or tested. If a track was unaffected, state why.
 - Production owner before and after. Identify any patch or hook retired.
 - Retail reconstruction, CE adaptation or new CE code. Identify the reference
   build and distinguish static review, compiled output, tested behavior and

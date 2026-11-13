@@ -2,8 +2,10 @@
 
 ## Component-by-component hybrid build
 
-Develop BAG2CE one component at a time toward a full functional decompilation
-of the USA retail game. For game-code, loader or build changes, read
+Work toward two deliverables one component at a time: a full functional
+decompilation of vanilla USA BAG2 and a full source build of BAG2CE, including
+reconstruction of legacy CE patches, hooks and ported executable code.
+For game-code, loader or build changes, read
 [`docs/DECOMPILATION_ARCHITECTURE_PLAN.md`](docs/DECOMPILATION_ARCHITECTURE_PLAN.md)
 and identify the component, its active lifetime, its current source of truth,
 and the retail or accepted CE behavior you will compare against.
@@ -23,6 +25,13 @@ Track exact retail matches separately from behavioral evidence. The integration
 owner reviews these fields and carries outstanding work into the roadmap's
 component backlog, including systems that feature work rarely touches.
 Use the available build path while the proposed migration tooling is developed.
+
+When a feature changes inherited gameplay code, reconcile the original path
+against untouched USA bytes and the CE path against a pinned candidate. Share
+one implementation for common behavior and isolate intentional CE differences.
+Record each track's evidence separately. Credit new CE code as authored source;
+give an unaffected track a brief scope note. Asset-only work earns no code
+coverage by itself. Use dedicated batches to close gaps in either track.
 
 Before Options menu/UI changes, read `docs/OPTIONS_STYLE.md`. Use vanilla
 Vibration's frame, font, palettes, padding and opening animation. Boolean
