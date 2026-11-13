@@ -127,6 +127,10 @@ static const u8 command_icons[8][4]={
 typedef struct { s16 beat; u8 power,word,fade[2]; } ActionHint;
 _Static_assert(sizeof(ActionHint)==6,"Hint state keeps its reviewed size");
 ActionHint CE_ActionHints[2]={0};
+/* Song title intro (new CE, see the end of this file): ticks since it appeared, 0..128 fade. */
+#include "song_title_data.h"
+typedef struct { s16 timer; u8 alpha,pad; } SongTitle;
+SongTitle CE_SongTitle={0};
 static __attribute__((noinline)) u8 *hint_save(void)
 {
     /* Opaque return keeps expanded-save offsets out of the native-field relink,
@@ -264,12 +268,15 @@ static __attribute__((noinline)) void action_hints(int side)
  * compares them with retail), and their ranges fund the 2026-11-05 hint and
  * burst changes. Records: x, y, sheet, u/v offsets, CLUT row, w, h. */
 typedef struct { s16 x,y; u8 sheet; s8 du,dv; u8 row,w,h; } Banner;
-static const Banner banners[9]={
+static const Banner banners[11]={
     {0x83,0x67,2,0,-0x21,11,0x6B,0x21},{0xF5,0x6B,2,0x74,-0x1C,11,0x87,0x1A}, /* lose (1P) */
     {0x99,0x67,2,0,-0x21,10,0x6B,0x21},{0x10B,0x6A,2,0,-0x68,10,0x5C,0x1B},  /* win (1P) */
     {0x59,0x66,8,0,0,0,0xEB,0x24},{0x14B,0x6A,2,0,-0x68,10,0x5C,0x1B},       /* 1P wins */
     {0x5C,0x67,8,0,0x24,0,0xE5,0x21},{0x148,0x6A,2,0,-0x68,10,0x5C,0x1B},    /* 2P wins */
-    {0xAE,0x68,2,0,0x70,0,0xA4,0x1F}};                                      /* draw */
+    {0xAE,0x68,2,0,0x70,0,0xA4,0x1F},                                       /* draw */
+    /* 2026-11-12: the two intro banners (hud_words_banners_panels.c 80092A10 READY,
+     * 80092B28 GO; one caller each, Match_UpdateFrame section F). Same packets. */
+    {0x9D,0x67,2,0,-0x43,13,0xC5,0x22},{0xCB,0x68,2,0x5C,-0x68,13,0x69,0x20}};
 /* which = first record | count << 4, so every native entry is one j + li. */
 static __attribute__((noinline)) void banner(int which)
 {
@@ -285,6 +292,8 @@ void Result_DrawWin1P(void){banner(0x22);}
 void Result_DrawP1Wins(void){banner(0x24);}
 void Result_DrawP2Wins(void){banner(0x26);}
 void Result_DrawDraw(void){banner(0x18);}
+void Hud_DrawReady(void){banner(0x19);}
+void Hud_DrawGo(void){banner(0x1A);}
 
 /* Preserve the original 12-vblank sine-envelope button animation. */
 void Hud_DrawButtonPopup(u8 side)
@@ -435,6 +444,7 @@ void CE_TimingScale(int centre)
         f->input.kind=f->award.kind=f->pending=f->human=0; f->last_clock=-1;
         CE_ActionHints[s].power=CE_ActionHints[s].fade[0]=CE_ActionHints[s].fade[1]=0;
     }
+    CE_SongTitle.timer=CE_SongTitle.alpha=0;
     TimingGauge_ScaleToPixels(centre);
 }
 
@@ -791,4 +801,316 @@ void __attribute__((optimize("O2"))) Hud_AnimateAttackStock(u8 stock,AttackStock
             a->lose_timer=0;
         }
     }
+}
+
+/* ======================================================================== */
+/* Song title (NEW CE feature, user request 2026-11-12; not retail console code).
+ *
+ * While the one-player "STAGE n" label shows, the playing song's name fades in at
+ * the top right and the arcade game's music note rolls in from the left edge,
+ * stops upright beside the name and then bounces on every beat. When READY
+ * appears all three fade out together. Assets and the VRAM layout come from
+ * tools/song_title.py (song_title_data.h); a track without a title shows neither.
+ *
+ * Original logic this replaces or calls, all decompiled and checked first:
+ * - Match_UpdateFrame section F banner choice, 8009CCEC..8009CD78
+ *   (game_flow/match_update_frame.c): t <= 0 nothing; first beat not reached or
+ *   more than four intro beats left -> "STAGE n" when game type 1 and 14 < t < 600;
+ *   fewer than two beats left -> GO; otherwise READY. CE_IntroHud keeps that
+ *   choice and is called from 8009CCEC in its place.
+ * - Hud_DrawStageNumber 80092C44 (hud_words_banners_panels.c): "STAGE " at
+ *   (0x38,0x18), font 1 palette 8, number centred in the width of "10".
+ * - Font_DrawText 8001F970 (main_executable/font_text.c): glyph records and the
+ *   nine-pixel advance of a missing glyph, reproduced by glyphs() so the label
+ *   can use the fade CLUT rows; at full strength the pixels equal retail's.
+ * - SharedArchive_LoadEntry8 8003227C via Match_LoadSharedArchive 8001DFAC: the
+ *   whole HUD pack stays in the scratch buffer after its ten sprite records are
+ *   uploaded (TimTable_LoadCore decompresses onto its own stack).
+ */
+#undef g_StageId
+extern s16 g_StageId; /* @0x8005FB56 */
+#undef g_StagesCleared
+extern u8 g_StagesCleared; /* @0x8005FB61 */
+#undef g_FontGlyphTables
+extern const u8 *g_FontGlyphTables[3]; /* @0x8005F7A8 */
+#undef g_XaWaitStart
+extern s32 g_XaWaitStart; /* @0x8005F7C4 */
+extern void Match_LoadSharedArchive(void *buffer,void *scratch);
+extern int Archive_GetChild(void *archive,int index,void *child);
+extern void DrawSync(int mode);
+#undef g_XaTrackPlaying
+extern s16 g_XaTrackPlaying; /* @0x8008A350 */
+
+enum { SONG_RIGHT=456,        /* right edge of the name: mirrors STAGE's x 0x38 */
+       SONG_TOP=21,           /* block top; its ink centre meets the label's (y 29) */
+       NOTE_Y=29, NOTE_GAP=8, /* centre line; pixels between the note and the name */
+       NOTE_DROP=1,           /* the note sits 1 px below the line (user, 2026-11-13) */
+       ROLL_TICKS=128, ROLL_RATE=32, /* roll-in length (slowed 2026-11-12); sine units per pixel */
+       PULSE_TICKS=16, GROW_AT=4096+600,
+       BOX_SIDE=5, BOX_H=23,          /* box margin left/right of the name; rows 18..40: its ink (24..34) centred */
+       BOX_DARK=0x28,                 /* subtracted at full strength: a light see-through tint (user) */
+       TWIN_ROWS=0xE20F03C0   /* texture window: v wraps inside rows 240..255 */ };
+
+/* Called in place of Match_LoadSharedArchive, with the same arguments, from the
+ * 1P, VS and Practice match setups (Game Flow 800964EC, 80099C14, 8009D8D4: the
+ * HUD pack is loaded there, runtime-checked 2026-11-12) and from FUN_8001DFE8
+ * (Main Executable 8001E244, which also calls Game Flow 80093954/8009999C).
+ * Every title goes to VRAM now, while the pack is in the scratch buffer: which song
+ * plays is only known once it plays (added stages share host stage 0). Child 11 is
+ * band A (y 240), child 12 band B (y 496); song_titles[] (song_title_data.h) says
+ * where each title's pieces sit. */
+void CE_SongTitle_Load(void *buffer,u8 *scratch)
+{
+    static const s16 band_a[4]=SONG_BAND_A,band_b[4]=SONG_BAND_B;
+    u32 *child;
+    Match_LoadSharedArchive(buffer,scratch);
+    if(*(u32*)(scratch+4)<=SONG_TITLE_CHILD) return;   /* a pack without the CE children */
+    Archive_GetChild(scratch,SONG_STATIC_CHILD,&child);
+    LoadImage(band_a,child); DrawSync(0);              /* pieces and the static block */
+    Archive_GetChild(scratch,SONG_TITLE_CHILD,&child);
+    LoadImage(band_b,child); DrawSync(0);
+}
+
+/* A packet of `words` words after its tag, linked at the front of top-table
+ * entry 0 (the entry Font_DrawText uses). The table plays back in reverse, so
+ * what is linked later draws earlier. */
+static __attribute__((noinline)) u32 *prim(int words)
+{
+    u32 *p=g_PrimNext,*ot=OT_TOP_SLOT(0); g_PrimNext=p+words+1;
+    p[0]=(u32)words<<24|(*ot&0xffffff); *ot=(*ot&0xff000000u)|((u32)p&0xffffff);
+    return p;
+}
+
+/* A sprite that can be faded against the picture: the coverage mask (CLUT row
+ * below the colour row) is subtracted, then the colour is added, both scaled by
+ * alpha. 128 gives exactly the opaque sprite, 0 leaves the picture untouched.
+ * The additive colour pass is linked first, so the mask draws first. */
+static __attribute__((noinline)) void fade_sprite(u32 xy,u32 uv,u32 wh,int clut,int tpage,int alpha)
+{
+    int blend; u32 *p;
+    for(blend=0x20;blend<=0x40;blend+=0x20,clut+=0x40) {
+        p=prim(4); p[1]=0x66000000|alpha*0x010101u; p[2]=xy; p[3]=uv|(u32)clut<<16; p[4]=wh;
+        prim(1)[1]=0xE1000600|tpage|blend;
+    }
+}
+
+/* Sixteen texture rows of a note as a rotated, scaled quad about (cx,cy). The
+ * picture is 512 wide on a 4:3 screen, so a pixel is 5/8 as wide as it is
+ * tall: the rotation is done in square units (the 8/5 of Character Select's
+ * rotated quad, 80095B24, here as 13/8). Two passes as fade_sprite. Needs the
+ * TWIN_ROWS texture window: rows 240..255 end at the page edge, where a
+ * polygon's v cannot reach 256. */
+typedef struct { s8 x,y; u8 w,u; } NotePiece;   /* top-left from the centre, width, texel column */
+static const NotePiece note_pieces[3]={{-SONG_NOTE_W/2,-8,SONG_NOTE_W,SONG_U_NOTE},
+    {-SONG_GROWN_W/2,-16,SONG_GROWN_W,SONG_U_GROWN_TOP},{-SONG_GROWN_W/2,0,SONG_GROWN_W,SONG_U_GROWN_BOTTOM}};
+static __attribute__((noinline)) void note_quad(int cx,int cy,const NotePiece *piece,int angle,int scale,int alpha)
+{
+    int c=(g_SinTable[(angle+0x400)&0xfff]*scale)>>12,s=(g_SinTable[angle&0xfff]*scale)>>12;
+    int wide=(s*13)>>3,tall=(s*5)>>3,blend,i,clut=SONG_CLUT_NOTE; u32 *p;
+    for(blend=0x20;blend<=0x40;blend+=0x20,clut+=0x40) {
+        p=prim(9); p[1]=0x2E000000|alpha*0x010101u;
+        for(i=0;i<4;i++) {
+            int w=(i&1)?piece->w:0,x=piece->x+w,y=piece->y+((i&2)?16:0);
+            p[2+i*2]=XY(cx+((x*c-y*wide)>>12),cy+((x*tall+y*c)>>12));
+            p[3+i*2]=(u8)(piece->u+w)|((i&2)?16<<8:0);
+        }
+        p[3]|=(u32)clut<<16; p[5]|=(u32)(SONG_TPAGE_NOTE|blend)<<16;
+    }
+}
+
+/* The note: rolls in from beyond the left edge with a sine ease-out, turning
+ * as far as it travels so it arrives upright; afterwards each beat makes it
+ * grow and hop. Past GROW_AT the arcade's own larger drawing takes over. */
+static __attribute__((noinline)) void song_note(int home,int timer,int alpha)
+{
+    int x=home,y=NOTE_Y+NOTE_DROP,angle=0,size=4096,age=g_FramesSinceBeat,beat;
+    if(timer<ROLL_TICKS) {
+        beat=((home+SONG_NOTE_W)*(4096-g_SinTable[timer*(0x400/ROLL_TICKS)]))>>12;   /* distance left */
+        x-=beat; angle=-beat*ROLL_RATE;
+    } else {
+        /* g_FramesSinceBeat counts from the last beat once the chart's first beat
+         * has passed. Before it the song is already playing: count back from
+         * that beat in the chart's own beat length. */
+        if(g_BeatIndex<1) {
+            beat=g_BeatTimes[1]-g_BeatTimes[0]; age=PULSE_TICKS;
+            if(beat>0) {age=(g_XaClock-g_BeatTimes[0])%beat; if(age<0) age+=beat;}
+        }
+        if((unsigned)age<PULSE_TICKS) {
+            beat=g_SinTable[0x400+age*(0x400/PULSE_TICKS)];   /* 4096 on the beat, easing to 0 */
+            size+=(beat*5)>>4; y-=(beat*2)>>12;   /* peak 1.31x, 2 px hop (user, 2026-11-12) */
+        }
+    }
+    prim(1)[1]=0xE2000000;
+    if(size>=GROW_AT) {
+        size=(size*(SONG_NOTE_W*256/SONG_GROWN_W))>>8;
+        note_quad(x,y,note_pieces+1,angle,size,alpha);
+        note_quad(x,y,note_pieces+2,angle,size,alpha);
+    } else note_quad(x,y,note_pieces,angle,size,alpha);
+    prim(1)[1]=TWIN_ROWS;
+}
+
+/* Font 1 text in the STAGE label's colours; returns the pen position. */
+static __attribute__((noinline)) int glyphs(int x,const char *text,int alpha)
+{
+    const u8 *table=g_FontGlyphTables[1],*g; unsigned c;
+    for(;(c=(u8)*text);text++) {
+        g=table+4+(c-0x20)*3;
+        if(c-0x21>=0x5F || g[0]==0xFF) {x+=9;continue;}
+        fade_sprite(XY(x,0x18),g[0]|g[1]<<8,XY(g[2],table[2]),SONG_CLUT_STAGE,g_FontSheets[0].tpage,alpha);
+        x+=g[2];
+    }
+    return x;
+}
+static __attribute__((noinline)) void stage_number(int stage,int alpha)
+{
+    char number[3]="0"; const char *digits=number+1; int x;
+    for(;stage>=10;stage-=10) {number[0]++; digits=number;}
+    number[1]=stage+'0'; number[2]=0;
+    x=glyphs(0x38,"STAGE ",alpha);
+    glyphs(x+(Font_TextWidth("10",1)-Font_TextWidth(digits,1))/2,digits,alpha);
+}
+/* The darkened box behind the name (user request 2026-11-12): flat tiles in
+ * subtractive mode, so it fades with the name; corners rounded by two rows of
+ * inset 2 and 1 px. Linked after the name and note, so it draws beneath them. */
+static __attribute__((noinline)) void title_box(const SongTitleRec *t,int x,int alpha)
+{
+    /* BOX_SIDE either side of the name only; the note stays outside, to its left
+     * (user, 2026-11-13). BOX_H rows centred on the name's ink (rows 24..34). */
+    u32 c=0x62000000|((BOX_DARK*alpha)>>7)*0x010101u,*p;
+    int i,in,rows,y=NOTE_Y-BOX_H/2,w=t->width+2*BOX_SIDE;   /* 6 rows above and below the ink */
+    x-=BOX_SIDE;
+    for(i=0;i<5;i++,y+=rows) {
+        in=i<3?2-i:i-2; rows=i==2?BOX_H-4:1;
+        p=prim(3); p[1]=c; p[2]=XY(x+in,y); p[3]=XY(w-2*in,rows);
+    }
+    prim(1)[1]=0xE1000640;                             /* subtractive blending */
+}
+/* Native entry kept; its only retail caller is the block CE_IntroHud replaces. */
+void Hud_DrawStageNumber(u8 stage){stage_number(stage,128);}
+
+/* t = frames until the intro section ends (Match_UpdateFrame's s2). */
+void CE_IntroHud(int t)
+{
+    SongTitle *st=&CE_SongTitle; int shown=0,alpha;
+    if(t>0) {
+        if(g_BeatIndex<1 || g_SectionBeatsLeft>4) shown=t>14 && t<600;
+        else if(g_SectionBeatsLeft<2) Hud_DrawGo();
+        else Hud_DrawReady();
+    }
+    /* In over 32 ticks while the label's window is open, out over 16 after it. */
+    alpha=st->alpha+(shown?g_FrameStep*4:-g_FrameStep*8);
+    if(alpha>128) alpha=128;
+    if(alpha<=0) {st->alpha=0; if(!shown) st->timer=0; return;}
+    st->alpha=alpha;
+    if(shown && st->timer<0x4000) st->timer+=g_FrameStep;
+    /* Retail shows the label at once and only in the one-player game. */
+    if(g_GameType==1) stage_number(g_StagesCleared+1,shown?128:alpha);
+    /* The name of the track actually playing: SOUNDTRACK US/JP and the port tracks
+     * all end up in g_XaTrackPlaying. A track without a title shows no name or note. */
+    /* The name of the track actually playing: SOUNDTRACK US/JP and the port tracks all
+     * end up in g_XaTrackPlaying. A track without a title shows neither name nor note.
+     * Name pieces, note, then the box, linked last so it draws first, beneath them. */
+    {
+        const SongTitleRec *t=song_titles; const SongTitleLine *l; int i,x;
+        for(i=0;i<SONG_TITLE_COUNT;i++,t++) if(t->track==g_XaTrackPlaying) {
+            x=SONG_RIGHT-t->width;
+            fade_sprite(XY(x,SONG_TOP+t->dy),t->u|SONG_Y<<8,XY(t->w,SONG_H),SONG_CLUT_TITLE,t->tpage,alpha);
+            if(t->line) {
+                l=&song_title_lines[t->line-1];
+                fade_sprite(XY(x+l->dx,SONG_TOP+l->dy),l->u|SONG_Y<<8,XY(l->w,SONG_H),SONG_CLUT_TITLE,l->tpage,alpha);
+            }
+            song_note(x-NOTE_GAP-SONG_NOTE_W/2,st->timer,alpha);
+            title_box(t,x,alpha);
+            break;
+        }
+    }
+}
+
+/* ======================================================================== */
+/* Compact rewrites of four native HUD routines (CE 2026-11-13). Not new
+ * behaviour: each builds exactly the retail packets (test_song_title.py runs
+ * retail and rebuilt Game Flow side by side). They exist to give the reviewed
+ * slots room for the song title. Decompiled from the instructions listed with
+ * each (game_flow/readable hud_words_banners_panels.c, hud_score_and_match_setup.c);
+ * every native entry keeps its address. */
+
+/* 80092E78..80092FB4 Continue_DrawGameOver: the whole GAME OVER image (HUD
+ * sprite 7) centred on the 512x240 screen, top-OT entry 1. */
+void Continue_DrawGameOver(void)
+{
+    const TimSprite *t=&g_HudSprites[7];
+    hud_sprite(XY((0x200-t->w)/2,(0xF0-t->h)/2),UVC(t->u,t->v,t->clut),XY(t->w,t->h),0x808080,1|7<<4);
+}
+
+/* 80092818..80092A0C Hud_DrawJitterWord: the nine letters of a pop-up word
+ * (glyphs 8009EAD4, x adjustments 8009EB0C), each nudged by rand() in x then y
+ * then scale, through the executable's scaled quad, top-OT entry 1. */
+#undef JitterWord_Glyphs
+extern const PopupGlyphDef JitterWord_Glyphs[9]; /* @0x8009EAD4 */
+#undef JitterWord_XAdjust
+extern const s8 JitterWord_XAdjust[9]; /* @0x8009EB0C */
+void Hud_DrawJitterWord(void)
+{
+    const PopupGlyphDef *g=JitterWord_Glyphs; const TimSprite *t=&g_HudSprites[2];
+    int i; s16 pen=0,x,y,scale;
+    for(i=0;i<9;i++,g++) {
+        x=(s16)(JitterWord_XAdjust[i]+pen+0x86+rand()%5);
+        y=(s16)(rand()%5+0x66);
+        scale=(s16)((rand()%16)*0x40+0xE00);
+        PolyFT4_DrawScaledCentered_Exe(0x80,0x80,0x80,x,y,t->u+g->u,t->v+g->v,t->clut+g->clut_row*0x40,
+            g->w,g->h,t->tpage,scale,0,OT_TOP_SLOT(1));
+        pen=(s16)(pen+g->w+JitterWord_XAdjust[i]);
+    }
+}
+
+/* 800919F8..80091BFC PolyFT4_DrawScaledCenteredY85: the executable's scaled quad
+ * (8002D68C, same halving, stores and OT link; pad halves untouched) with the
+ * size already scaled, 85% as tall, and UVs ending at u+w-1 / v+h-1 instead of
+ * u+w / v+h. With scale 0x1000 the executable's (s*w)>>12 is w itself and its
+ * halving sign is the sign of that product, as in the original. */
+typedef struct { u32 tag; u8 r0,g0,b0,code; s16 x0,y0; u8 u0,v0; u16 clut; s16 x1,y1;
+    u8 u1,v1; u16 tpage; s16 x2,y2; u8 u2,v2; u16 pad1; s16 x3,y3; u8 u3,v3; u16 pad2; } FT4;
+void PolyFT4_DrawScaledCenteredY85(u8 r,u8 g,u8 b,s16 cx,s16 cy,u8 u,u8 v,u16 clut,
+    s16 w,s16 h,u16 tpage,int scale,int semi,u32 *ot)
+{
+    FT4 *p=(FT4*)g_PrimNext;
+    PolyFT4_DrawScaledCentered_Exe(r,g,b,cx,cy,u,v,clut,(scale*w)>>12,((scale*h*0x55)/100)>>12,
+        tpage,0x1000,semi,ot);
+    p->u1=p->u3=u+w-1; p->v2=p->v3=v+h-1;
+}
+
+/* 80095F90..800962E8 RetryMenu_Draw: RETRY / QUIT (palettes 8009EC68 by
+ * selection) and, with no pad, "CONTROLLER REMOVED" over a dark panel, else the
+ * cyan selection bar. "CONTROLLER" is centred on 528 by the width of the
+ * misspelt "CONTOROLLER", as retail does. */
+#undef RetryMenu_Palette
+extern const u8 RetryMenu_Palette[2]; /* @0x8009EC68 */
+#undef Str_RETRY
+extern const char Str_RETRY[]; /* @0x8008F774 */
+#undef Str_QUIT
+extern const char Str_QUIT[]; /* @0x8008F77C */
+#undef Str_CONTOROLLER
+extern const char Str_CONTOROLLER[]; /* @0x8008F784 */
+#undef Str_CONTROLLER
+extern const char Str_CONTROLLER[]; /* @0x8008F790 */
+#undef Str_REMOVED
+extern const char Str_REMOVED[]; /* @0x8008F79C */
+extern int Pad_ReadPressedCheckConnected(u32 *pressed);
+/* Font 1 text centred on span/2 by the width of `measure`, as each retail line is. */
+static __attribute__((noinline)) void centred_text(const char *measure,const char *text,int span,int y,int palette)
+{
+    Font_DrawText(0x80,0x80,0x80,(span-Font_TextWidth(measure,1))/2,y,palette,0,1,text);
+}
+void RetryMenu_Draw(u8 selection)
+{
+    u32 pressed; int ok=Pad_ReadPressedCheckConnected(&pressed);
+    const TimSprite *t=g_HudSprites;
+    centred_text(Str_RETRY,Str_RETRY,0x200,0x6B,RetryMenu_Palette[selection^1]);
+    centred_text(Str_QUIT,Str_QUIT,0x200,0x7B,RetryMenu_Palette[selection]);
+    if(!ok) {
+        centred_text(Str_CONTOROLLER,Str_CONTROLLER,0x210,0x8E,6);
+        centred_text(Str_REMOVED,Str_REMOVED,0x200,0x9A,6);
+        PolyFT4_DrawScaledCentered_Exe(0x00,0x14,0x8F,0x100,0x87,t[0].u,t[0].v+0xC0,t[4].clut+0x80,
+            0x58,0x20,t[0].tpage,0x1F80,1,OT_TOP_SLOT(1));
+    } else hud_sprite(XY(0xD4,0x68),UVC(t[0].u,t[0].v+0xC0,t[4].clut+0x80),XY(0x58,0x20),0x02AFA800,1);
 }

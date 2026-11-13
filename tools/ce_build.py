@@ -187,6 +187,8 @@ def main():
                                         'plan_sha256': digest(PROJECT / 'tools/assets/ending_themes/studio_edits.json')}
         if (out_dir / 'HUD_HINTS.json').exists():
             receipt['hud_hints'] = digest(out_dir / 'HUD_HINTS.json')
+        if (out_dir / 'SONG_TITLE.json').exists():
+            receipt['song_title'] = digest(out_dir / 'SONG_TITLE.json')
         if (out_dir / 'CAMPAIGN_ICONS.json').exists():
             receipt['campaign_icons'] = digest(out_dir / 'CAMPAIGN_ICONS.json')
         if c_source and 'community' in args.experiment:

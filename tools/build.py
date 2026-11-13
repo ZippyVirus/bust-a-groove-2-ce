@@ -254,6 +254,15 @@ def main():
         with open(os.path.join(a.out, 'HUD_HINTS.json'), 'w') as stream:
             json.dump(hint_receipt, stream, indent=2)
         print('  added action hints in native HUD name lettering')
+        # After hud_hints (same pack, same-size sheet edit) and before the relink's compaction.
+        from song_title import install as add_song_title
+        with open(copies['BUST2.BIN'], 'rb') as stream:
+            song_archive, song_receipt = add_song_title(stream.read())
+        with open(copies['BUST2.BIN'], 'wb') as stream:
+            stream.write(song_archive)
+        with open(os.path.join(a.out, 'SONG_TITLE.json'), 'w') as stream:
+            json.dump(song_receipt, stream, indent=2)
+        print('  added song title lettering and the arcade music note to the HUD pack')
         from select_caption import install as add_css_punctuation
         with open(copies['BUST2.BIN'], 'rb') as stream:
             caption_archive = add_css_punctuation(stream.read())
@@ -303,6 +312,7 @@ def main():
         if ghidra_digest:
             m.write(f'  - Ghidra workspace edits [patches/ghidra/edits.json] sha256 {ghidra_digest}\n')
             m.write('  - Hiro JPN model, textures, attack and select icons, cigarette smoke [tools/hiro_jp.py]\n')
+            m.write('  - Song title lettering and arcade music note in the HUD pack [tools/song_title.py]\n')
         if region == 'USA' and not a.no_patches:
             m.write('  - Community Edition title artwork [tools/build_title_logo.py]\n')
         if relinked:
