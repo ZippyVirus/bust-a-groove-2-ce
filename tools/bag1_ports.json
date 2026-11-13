@@ -158,6 +158,25 @@
           1
         ]
       }
+    },
+    {
+      "name": "Hiro (BAG1)",
+      "char_id": 35,
+      "stage_row": 607,
+      "xa_track": 206,
+      "chart_offset": 64,
+      "bag1_id": 8,
+      "attack": {
+        "effect": "BAG1 Hiro's attack effect (decomp/hiro1/overlay/hiro1_attack.c)",
+        "bag1_victim": [
+          201,
+          2
+        ],
+        "victim": [
+          201,
+          2
+        ]
+      }
     }
   ],
   "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports); bag1_victim_clip / victim_clip (optional): the clip BAG1's victim state plays (BAG1 state table 8005589C + state - 100) and the clip slot the BAG2 victim state plays (state table 80052BF8 + state - 100), both for states 100..199, checked in both executables",
@@ -387,6 +406,7 @@
     7,
     3,
     8,
+    22,
     4,
     20,
     9,
@@ -415,6 +435,10 @@
     [
       5,
       34
+    ],
+    [
+      8,
+      35
     ]
   ],
   "roster": [
@@ -544,6 +568,47 @@
       },
       "why": "BAG1 Shorty (BAG1 id 5, files P_SYOW*, stage ST_SYOW), user request 2026-11-08: \"Shorty (1G)\", Shorty's variants 03/04, on BAG2 Shorty (template 5, user: use BAG2 Shorty as a base), USA model/textures/overlay. Her stage is stage 21 (roster stage of id 34), ring slot after BAG2 Shorty's stage 5, shown with Shorty's stage name and the 1st Groove label. Songs: USA (BAG1 USA DANCEXA1 ch 5) as XA track 200 (BUST2E22 ch 0, extended ending file), the default; JP (BAG1 JP DANCEXA1 ch 5) as track 203 (BUST2E22 ch 3), chosen by TWEAKS > SOUNDTRACK \"SHORTY (1G)\" (save +0x3B bit 1; alt_track/alt_bit). BAG1 winner voice 0x1506 -> 0x2906 (bank renumbered 0x29xx past Kelly (BAG1)'s 0x28xx). Victim reaction (202, 1) = BAG1 80054E78[5], as BAG2 Shorty's. BAG1 sizes her 122 against Heat's 128: 85*122/128 = 81. Map icon: BAG2 Shorty's record 5. HUD/VS name: BAG2's own SHORTY lettering. No prop: her model package's child 2 is Columbo, BAG1's second actor, which her overlay never draws (prop 0 until second-actor support exists, notes/shorty1_port/OVERLAY.md s6). template_branches: her slot takes BAG2 Shorty's id-5 executable branches (pigtail spring, Columbo companion; tools/roster_template_branches.py).",
       "template_branches": true
+    },
+    {
+      "name": "Hiro (BAG1)",
+      "id": 35,
+      "template": 8,
+      "overlay": "hiro1_overlay",
+      "rows": {
+        "tex1": 600,
+        "tex2": 601,
+        "model": 602,
+        "alt_tex1": 603,
+        "alt_tex2": 604,
+        "alt_model": 605,
+        "fever": 606,
+        "stage": 607
+      },
+      "winner_voice": 10757,
+      "hit_reaction": {
+        "0": 201,
+        "1": 2
+      },
+      "vs_name": {
+        "text": "HIRO"
+      },
+      "name_label": [
+        112,
+        249,
+        53,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 95,
+      "map_icon": 8,
+      "stage": {
+        "id": 22,
+        "track": 206,
+        "module": "hiro1_stage",
+        "name_from": 8
+      },
+      "why": "BAG1 Hiro (BAG1 id 8, files P_HIRO*, stage ST_HIRO), user request 2026-11-13: \"Hiro (1G)\", Hiro's variants 03/04, on BAG2 Hiro (template 8), character from the JAPANESE disc (model with the cigarette, textures, overlay, sounds, name calls). His stage is stage 22 (roster stage of id 35), ring slot after BAG2 Hiro's stage 8, USA ST_HIRO (the only asset difference to JP is the floor logo: BUST A GROOVE against BUST A MOVE), shown with Hiro's stage name and the 1st Groove label. Song: USA BAG1 DANCEXA2 ch 0 as XA track 206 (BUST2E22 ch 6, no disc growth); one chart for both regions; no SOUNDTRACK row (one song). BAG1 winner voice 0x1705 -> 0x2A05 (bank renumbered 0x2Axx past Shorty (BAG1)'s 0x29xx). Victim reaction (201, 2) = BAG1 80054E78[8]. BAG1 sizes him 144 against Heat's 128: 85*144/128 = 95. Map icon: BAG2 Hiro's record 8. HUD/VS name: BAG2's own HIRO lettering. No prop: BAG1 Hiro's model package has no child 2. notes/hiro1_port/PLAN.md."
     }
   ]
 }

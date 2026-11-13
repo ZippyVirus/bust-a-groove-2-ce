@@ -1,0 +1,16 @@
+{
+ "mode": "icons",
+ "image": "C:\\workspace\\hiro1-port-20261113\\BAG2_build\\tests\\hiro1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2381/mcp",
+ "checks": [
+  {
+   "name": "select VRAM 512,256: Hiro cell is the JPN one",
+   "ok": true,
+   "differs_from_us": true,
+   "got_len": 616
+  }
+ ],
+ "shots": [
+  "icons_01_select.png"
+ ]
+}

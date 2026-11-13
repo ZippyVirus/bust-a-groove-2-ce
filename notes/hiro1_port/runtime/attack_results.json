@@ -1,0 +1,1652 @@
+{
+ "mode": "attack",
+ "image": "C:\\workspace\\hiro1-port-20261113\\BAG2_build\\tests\\hiro1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2381/mcp",
+ "checks": [
+  {
+   "name": "attack: her attack routine ran",
+   "ok": true,
+   "events": [
+    "0x00000000"
+   ]
+  },
+  {
+   "name": "attack: the victim was hit (MatchSide +0x2D) or dodged",
+   "ok": true,
+   "hit": true,
+   "victim_clips": [
+    21,
+    87
+   ]
+  }
+ ],
+ "shots": [
+  "attack_step_000.png",
+  "attack_step_008.png",
+  "attack_step_016.png",
+  "attack_step_024.png",
+  "attack_step_032.png",
+  "attack_step_040.png",
+  "attack_step_048.png",
+  "attack_step_056.png",
+  "attack_step_064.png",
+  "attack_step_072.png",
+  "attack_step_080.png",
+  "attack_step_088.png",
+  "attack_step_096.png",
+  "attack_step_104.png",
+  "attack_step_112.png",
+  "attack_step_120.png",
+  "attack_step_128.png",
+  "attack_step_136.png",
+  "attack_step_144.png",
+  "attack_step_152.png",
+  "attack_step_160.png",
+  "attack_step_168.png",
+  "attack_step_176.png",
+  "attack_step_184.png",
+  "attack_step_192.png"
+ ],
+ "frames": [
+  {
+   "f": 0,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 1,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 2,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 3,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 4,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 5,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 6,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 7,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 8,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 9,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 10,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 11,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 12,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 13,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 14,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 15,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 16,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 17,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 18,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 19,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 20,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 21,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 22,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 23,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 24,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 25,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 26,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 27,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 28,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 29,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 30,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 31,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 32,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 33,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 34,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 35,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 36,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 37,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 38,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 39,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 40,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 41,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 42,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 43,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 44,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 45,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 46,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 47,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 48,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 49,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 50,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 51,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 52,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 53,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 54,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 55,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 56,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 57,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 58,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 59,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 60,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 61,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 62,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 63,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 64,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 65,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 66,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 67,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 68,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 69,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 70,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 71,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 72,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 73,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 74,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 75,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 76,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 77,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 78,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 79,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 80,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 81,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 82,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 83,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 84,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 85,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 86,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 87,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 88,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 89,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 90,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 91,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 92,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 93,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 94,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 95,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 96,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 97,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 98,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 99,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 100,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 101,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 102,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 103,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 104,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 105,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 106,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 107,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 108,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 109,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 110,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 111,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 112,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 113,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 114,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 115,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 116,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 117,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 118,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 119,
+   "clip": 74,
+   "victim_clip": 21,
+   "victim_state": "0201",
+   "p1_attack": 1,
+   "p2_hit": 0
+  },
+  {
+   "f": 120,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 121,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 122,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 123,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 124,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 125,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 126,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 127,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 128,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 129,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 130,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 131,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 132,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 133,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 134,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 135,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 136,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 137,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 138,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 139,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 140,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 141,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 142,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 143,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 144,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 145,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 146,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 147,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 148,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 149,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 150,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 151,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 152,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 153,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 154,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 155,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 156,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 157,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 158,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 159,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 160,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 161,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 162,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 163,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 164,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 165,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 166,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 167,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 168,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 169,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 170,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 171,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 172,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 173,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 174,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 175,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 176,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 177,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 178,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 179,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 180,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 181,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 182,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 183,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 184,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 185,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 186,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 187,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 188,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 189,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 190,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 191,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 192,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 193,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 194,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 195,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 196,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 197,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 198,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  },
+  {
+   "f": 199,
+   "clip": 6,
+   "victim_clip": 87,
+   "victim_state": "0201",
+   "p1_attack": 0,
+   "p2_hit": 1
+  }
+ ]
+}

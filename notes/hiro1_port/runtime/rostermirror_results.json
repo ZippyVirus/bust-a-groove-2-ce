@@ -1,0 +1,111 @@
+{
+ "mode": "rostermirror",
+ "image": "C:\\workspace\\hiro1-port-20261113\\BAG2_build\\tests\\hiro1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2381/mcp",
+ "checks": [
+  {
+   "name": "mirror id 32 v id 32: dances past beat 8",
+   "ok": true,
+   "beats": [
+    10,
+    25
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     26,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "mirror: both slots, costumes differ",
+   "ok": true,
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     26,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "mirror P1: slot 25 bound to id 35",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "HIRO"
+   },
+   "window": {
+    "tex": [
+     40830,
+     12632
+    ],
+    "alt_tex": [
+     40929,
+     13438
+    ],
+    "model": [
+     34582,
+     20398
+    ],
+    "alt_model": [
+     34835,
+     20184
+    ],
+    "fever": [
+     34993,
+     5262
+    ]
+   },
+   "packed": "0x19",
+   "roster": "23232323"
+  },
+  {
+   "name": "mirror P2: slot 26 bound to id 35",
+   "ok": true,
+   "got": {
+    "overlay": 562,
+    "model": 564,
+    "fever": 566,
+    "name": "HIRO"
+   },
+   "window": {
+    "tex": [
+     34495,
+     11076
+    ],
+    "alt_tex": [
+     34742,
+     11882
+    ],
+    "model": [
+     34582,
+     20398
+    ],
+    "alt_model": [
+     34835,
+     20184
+    ],
+    "fever": [
+     34993,
+     5262
+    ]
+   },
+   "packed": "0x3a",
+   "roster": "23232323"
+  }
+ ],
+ "shots": [
+  "rostermirror_01_mirror_select.png",
+  "rostermirror_02_mirror_match.png"
+ ]
+}

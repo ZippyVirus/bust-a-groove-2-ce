@@ -1117,6 +1117,37 @@ SOUNDTRACK.md, TEMPLATE_BRANCHES.md).
 - **SOUNDTRACK pages** replaced Kelly's single row 5: a PAGE row with the Controller Remap arrows, four songs a page, rows
   from the registry (`soundtrack_rows.py`); `kelly1_studio.py` no longer compiles the row.
 
+### JPN character, USA stage, one song: Hiro (BAG1) ("Hiro (1G)", roster id 35, 2026-11-13)
+
+BAG1 Hiro (id 8, `P_HIRO*`, `ST_HIRO`) on BAG2 Hiro (template 8), Hiro's variants 03/04, stage 22 after BAG2 Hiro's stage
+8 in the ring. Tools `hiro1_assets.py`, `hiro1_asset_export.py`, `hiro1_overlay.py`, `hiro1_stage.py`, `build_hiro1.py`,
+`hiro1_studio.py`; gate `test_hiro1_port`, `test_hiro1_overlay`, `test_hiro1_stage`. Plan and evidence:
+`notes/hiro1_port/PLAN.md`, `HANDOFF.md` (OVERLAY.md, STAGE.md).
+- **Mixed regions are allowed when each piece is self-consistent.** Character from JPN (user rule: the cigarette), stage
+  from USA: the regions' ST_HIRO differ only in the floor logo (BUST A MOVE / BUST A GROOVE) and in the overlay being
+  compiled against its own executable; the stage tools are built on SCUS_942.63. Compare every child of both regions
+  before choosing (`notes/hiro1_port/PLAN.md` "Region choices"), and take a region's model, TIMs, overlay, SFX and name
+  calls together.
+- **A template may already have BAG1's texture layout.** BAG2 Hiro descends from BAG1 Hiro: three model TIMs in both, and
+  BAG2's costume-2 third TIM is 64x128 like BAG1's costume-2 one (costume 1: 32x96 against BAG1's 18x96). Place costume-2
+  TIMs at the template's **costume-2** package positions (rows 167/168), not costume 1's.
+- **One song in a channel an earlier extension already paid for.** BUST2E22 was grown to 24,600 sectors for Shorty (1G)'s
+  2907-row songs; his 2906-row USA song takes its eligible channel 6 (track 206) with no disc growth. When one regional
+  song is chosen, a single `xa_track` with no `alt_track` needs no SOUNDTRACK row (`soundtrack_rows.py` lists only records
+  with `alt_track`). Check `xa_extend.py channels` before choosing a file: a song longer than the file's rows grows it by
+  8 sectors a row.
+- **Relocation misses a base register spilled to the stack (pitfall, stage freeze).** BAG1 Hiro's floor-letter routine
+  801E23EC loads `lui t8, 0x8005` once, saves t8 at 0x60(sp) and later builds BAG1's packet pointer 80056D48 as
+  `0x6D48(t8)` at six sites; `reloc.analyse` does not follow a register through a stack slot, so those low halves kept
+  BAG1's address and the first frame took a bus error (native Hiro froze on the stage too). `hiro1_stage.SPILLED_LO`
+  rewrites them; `test_hiro1_stage.test_no_unrelocated_lo_half` scans the relocated body for any memory/addiu
+  immediate equal to the low half of a mapped BAG1 address. Run that scan on every new stage.
+- **Fever row with four slots** (BAG2 Hiro's row 21, like Kelly's): two BAG1 routines fill it a, b, a, b.
+- **Retail row 13 must keep its size.** Character Select reads its compressed package at 80096FCC and decompresses to just
+  after it (80096FCC + rounded size = 800F8CF8); CE loads rows 40/43/212 into the dead compressed copy up to 800F8CF8
+  (`select_variants.ROW_LIMIT`). Any change to row 13 (Hiro's JPN icon cell, `hiro_jp.select_sheet`) re-encodes so the
+  row stays 400,683 bytes; a shorter row would move the decompressed package into CE's budget.
+
 ## 7a. Adding a character (2026-11-02, read this first)
 
 Adding a character is a registry record plus assets. Design, measured limits and evidence:

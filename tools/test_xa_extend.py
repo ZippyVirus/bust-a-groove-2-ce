@@ -162,7 +162,10 @@ class ShortySongs(unittest.TestCase):
             self.skipTest('port songs not generated (python tools/xa_extend.py)')
         ext = path.read_bytes()
         base = X.base_path('BUST2E22.XA').read_bytes()
-        X.check_extended(base, ext, {p['channel']: p['sectors'] for p in self.placements})
+        # every registered song in this file (Shorty (1G)'s two, Hiro (1G)'s channel 6 since 2026-11-13)
+        songs = {ch: secs for ch, (_, _, secs) in X.placements()['BUST2E22.XA'].items()}
+        self.assertTrue({p['channel'] for p in self.placements} <= set(songs))
+        X.check_extended(base, ext, songs)
         self.assertEqual(len(ext) // S, 24600)
 
     def test_songs_are_cut_off_inside_the_file(self):

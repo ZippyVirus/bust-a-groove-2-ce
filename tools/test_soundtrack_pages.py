@@ -207,14 +207,16 @@ class Rows(unittest.TestCase):
 
     def test_bad_registry_rows(self):
         doc = json.loads(R.REGISTRY.read_text())
+        # the last record with an alternate song (later roster ports may have one song only, Hiro (BAG1) 2026-11-13)
+        k = max(i for i, e in enumerate(doc['roster']) if 'alt_track' in (e.get('stage') or {}))
         bad = copy.deepcopy(doc)
-        bad['roster'][-1]['stage']['alt_bit'] = 1
+        bad['roster'][k]['stage']['alt_bit'] = 1
         self.assertRaises(ValueError, R.port_rows, bad)
         bad = copy.deepcopy(doc)
-        bad['roster'][-1]['stage']['soundtrack_label'] = 'Shorty (1G)'
+        bad['roster'][k]['stage']['soundtrack_label'] = 'Shorty (1G)'
         self.assertRaises(ValueError, R.port_rows, bad)
         bad = copy.deepcopy(doc)
-        bad['roster'][-1]['stage']['alt_bit'] = 3
+        bad['roster'][k]['stage']['alt_bit'] = 3
         self.assertRaises(ValueError, R.port_rows, bad)
         none = copy.deepcopy(doc)
         for e in none['roster']:
