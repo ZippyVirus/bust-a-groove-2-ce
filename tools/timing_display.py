@@ -46,13 +46,32 @@ SLOTS = [
     ('Result_DrawP1Wins', 0x80093404, 0x21C),
     ('Result_DrawP2Wins', 0x80093620, 0x220),
     ('Result_DrawDraw', 0x80093840, 0x114),
+    # 2026-11-12 song title: the READY and GO banners join the banner table, and the
+    # STAGE label is drawn by the fading glyph writer. Exact instruction ranges
+    # (hud_words_banners_panels.c); each has one caller, Match_UpdateFrame section F.
+    ('Hud_DrawReady', 0x80092A10, 0x118),
+    ('Hud_DrawGo', 0x80092B28, 0x11C),
+    ('Hud_DrawStageNumber', 0x80092C44, 0x144),
+    # 2026-11-13: room for the song title. Four native HUD routines rebuilt as compact C
+    # with retail-identical packets (test_song_title.py); exact instruction ranges, each
+    # entry kept. RetryMenu_Draw stops before the separate `jr ra` stub at 800962EC.
+    ('Continue_DrawGameOver', 0x80092E78, 0x140),
+    ('Hud_DrawJitterWord', 0x80092818, 0x1F8),
+    ('PolyFT4_DrawScaledCenteredY85', 0x800919F8, 0x208),
+    ('RetryMenu_Draw', 0x80095F90, 0x35C),
+    # The rest of Match_UpdateFrame's banner block after the four-instruction call
+    # to CE_IntroHud (see INTRO_BLOCK): unreachable, so plain room with no entry.
+    (None, 0x8009CCFC, 0x80),
 ]
 BINDINGS = dict(TimingGauge_TimeToX=0x80097D08, Command_SelectNext=0x80099280,
     TimingGauge_ScaleToPixels=0x80097C98, Tile_AddRect=0x8002E96C,
     PolyFT4_DrawScaledCentered_Exe=0x8002D68C, ButtonGlowColor=0x8009EC44,
     ButtonPopup_X=0x8009EC64, PadJudge_ReadBar=0x80011C3C, Cpu_AdvanceCommandInput=0x80099DC0,
     ScoreColor_Left=0x8009EC00, ScoreColor_Right=0x8009EC14,
-    Font_DrawText=0x8001F970, Font_TextWidth=0x8001FD40)
+    Font_DrawText=0x8001F970, Font_TextWidth=0x8001FD40,
+    Match_LoadSharedArchive=0x8001DFAC, Archive_GetChild=0x8001F8CC,
+    LoadImage=0x80048234, DrawSync=0x80047F88, rand=0x8004B5DC, SetPolyFT4=0x8004AE6C,
+    SetSemiTrans=0x8004AD9C, Pad_ReadPressedCheckConnected=0x80097384)
 # Explicit runtime-global bindings, kept separate in compiler relocation pairs.
 BINDINGS.update({m[1]:int(m[2],16) for m in re.finditer(
     r'extern [^;]*?\b(\w+)(?:\[[^\]]*\])*;\s*/\* @0x([0-9A-Fa-f]{8}) \*/', SOURCE.read_text())})
@@ -61,7 +80,22 @@ CALLS = {0x8009AC6C: ('PadJudge_ReadBar', 'CE_TimingRead'),
          0x8009AC88: ('Cpu_AdvanceCommandInput', 'CE_TimingCpu'),
          0x8009ACC0: ('Cpu_AdvanceCommandInput', 'CE_TimingCpu'),
          0x8009C5EC: ('Command_SelectNext', 'CE_TimingNext'),
-         0x80099B20: ('TimingGauge_ScaleToPixels', 'CE_TimingScale')}
+         0x80099B20: ('TimingGauge_ScaleToPixels', 'CE_TimingScale'),
+         # Song title: the match setups load the HUD pack themselves (runtime 2026-11-12:
+         # breakpoint on SharedArchive_LoadEntry8 returned to 800964F4 in a 1P match;
+         # FUN_8001DFE8 below never ran). 1P, VS and Practice setup, case 1.
+         0x800964EC: ('Match_LoadSharedArchive', 'CE_SongTitle_Load'),
+         0x80099C14: ('Match_LoadSharedArchive', 'CE_SongTitle_Load'),
+         0x8009D8D4: ('Match_LoadSharedArchive', 'CE_SongTitle_Load')}
+# Song title (2026-11-12). Match_UpdateFrame section F chose the intro banner in
+# 8009CCEC..8009CD78 (36 instructions, t in s2, continuing at 8009CD7C). CE_IntroHud
+# makes the same choice, so the block becomes: jal CE_IntroHud / move a0,s2 /
+# j 8009CD7C / nop, and the unreachable rest is cleared.
+INTRO_BLOCK = (0x8009CCEC, 0x8009CD7C)
+assert (None, INTRO_BLOCK[0] + 16, INTRO_BLOCK[1] - INTRO_BLOCK[0] - 16) in SLOTS
+# FUN_8001DFE8's Match_LoadSharedArchive call (Main Executable; its only caller is
+# FUN_8001E70C, not the 1P/VS/Practice setups, which are hooked in CALLS above).
+MAIN_CALLS = {0x8001E244: ('Match_LoadSharedArchive', 'CE_SongTitle_Load')}
 
 
 def digest(data):
@@ -69,7 +103,7 @@ def digest(data):
 
 
 def inputs():
-    paths = [SOURCE, Path(__file__), ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
+    paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
     return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
 
@@ -113,15 +147,15 @@ def compile_code():
     # Eight-byte public tail-call wrappers fit directly at their native entry,
     # without a second jump/nop veneer. All reviewed ranges remain unchanged.
     sizes = dict(sections)
-    direct = {name for name,_,_ in SLOTS if sizes['.text.'+name] == 8}
+    direct = {name for name,_,_ in SLOTS if name and sizes['.text.'+name] == 8}
     roots = {'.text.'+name for name in direct}
     placements = pack([(n,z) for n,z in sections if n not in roots],
-        [size-8 for name,_,size in SLOTS])
+        [size-8 if name else size for name,_,size in SLOTS])
     placements = [(['.text.'+name] if name in direct else [])+items
                   for (name,_,_),items in zip(SLOTS,placements)]
     ld.write_text('OUTPUT_ARCH(mips)\n'+''.join(f'PROVIDE({n} = 0x{a:X});\n' for n,a in BINDINGS.items())+
         'SECTIONS {\n'+''.join(
-        f'.slot{i} 0x{a:X} : {{ '+('' if n in direct else f'LONG(0x08000000 | (({n} >> 2) & 0x03FFFFFF)); LONG(0); ')+
+        f'.slot{i} 0x{a:X} : {{ '+('' if n in direct or not n else f'LONG(0x08000000 | (({n} >> 2) & 0x03FFFFFF)); LONG(0); ')+
         ' '.join(f'*({section}) . = ALIGN(4);' for section in placements[i])+ ' }\n'+
         f'ASSERT(SIZEOF(.slot{i}) <= 0x{size:X}, "Timing slot overflow")\n'
         for i,(n,a,size) in enumerate(SLOTS))+
@@ -142,11 +176,22 @@ def compile_code():
         if len(b)>size: raise ValueError('Compiler output escaped slot')
         blobs[address]=b+bytes(size-len(b))
     blobs[0x8009EBFC]=bytes((5,5,5)) # New CE policy: yellow battle names in all three modes.
+
     (WORK/'timing.dis.txt').write_text(subprocess.check_output([str(tc['objdump']),'-dr',str(elf)],text=True))
     (WORK/'symbols.json').write_text(json.dumps(symbols,indent=2)+'\n')
-    print('Timing code/data plus entry veneers:',sum(n for _,n in sections)+8*(len(SLOTS)-len(direct)),
+    print('Timing code/data plus entry veneers:',sum(n for _,n in sections)+8*(sum(1 for n,_,_ in SLOTS if n)-len(direct)),
           'bytes, capacity',sum(n for _,_,n in SLOTS))
     return blobs, symbols
+
+
+def hooks(symbols):
+    """Game Flow call sites that enter the compiled code."""
+    out={address:struct.pack('<I',0x0C000000 | ((symbols[target]>>2)&0x3FFFFFF))
+         for address,(native,target) in CALLS.items()}
+    start,resume=INTRO_BLOCK
+    out[start]=struct.pack('<4I',0x0C000000|((symbols['CE_IntroHud']>>2)&0x3FFFFFF),0x02402021,
+        0x08000000|((resume>>2)&0x3FFFFFF),0)
+    return out
 
 
 def make():
@@ -154,18 +199,29 @@ def make():
     old=json.loads(RECEIPT.read_text()) if RECEIPT.exists() else {}
     comp=next(c for c in p.m['components'] if c['name']==name)
     baseline=Path(comp['baseline']).read_bytes(); base=int(comp['base'],16)
-    for address,(native,target) in CALLS.items():
-        blobs[address]=struct.pack('<I',0x0C000000 | ((symbols[target]>>2)&0x3FFFFFF))
-    for address,desired in blobs.items():
-        previous=old.get('regions',{}).get(f'{address:08X}')
+    blobs.update(hooks(symbols))
+    def place(name,address,desired,previous,code):
+        comp=next(c for c in p.m['components'] if c['name']==name)
+        baseline=Path(comp['baseline']).read_bytes(); base=int(comp['base'],16)
         expected=bytes.fromhex(previous) if previous is not None else b''
         expected+=baseline[address-base+len(expected):address-base+len(desired)]
         current=p.get(name,address,len(desired))
         if current not in (expected,desired):
             raise ValueError(f'Independent Studio edit at {address:08X}; reconcile before import')
-        p.put(name,address,desired,'Timing HUD C and native result/input hooks',address!=0x8009EBFC)
+        p.put(name,address,desired,'Timing HUD C and native result/input hooks',code)
+    for address,desired in blobs.items():
+        place(name,address,desired,old.get('regions',{}).get(f'{address:08X}'),address!=0x8009EBFC)
+    main={}
+    for address,(native,target) in MAIN_CALLS.items():
+        main[address]=struct.pack('<I',0x0C000000 | ((symbols[target]>>2)&0x3FFFFFF))
+        if p.get('Main Executable',address,4) not in (main[address],
+                struct.pack('<I',0x0C000000 | ((BINDINGS[native]>>2)&0x3FFFFFF)),
+                bytes.fromhex(old.get('main_regions',{}).get(f'{address:08X}','00'*4))):
+            raise ValueError(f'Main Executable {address:08X} is not the expected call; reconcile before import')
+        p.put('Main Executable',address,main[address],'Song title HUD pack hook',True)
     receipt=dict(schema=1,inputs=started,symbols=symbols,
         regions={f'{a:08X}':b.hex() for a,b in blobs.items()},
+        main_regions={f'{a:08X}':b.hex() for a,b in main.items()},
         compiler_sha256=digest(toolchain()['gcc'].read_bytes()),
         elf_sha256=digest((WORK/'timing.linked').read_bytes()))
     (WORK/'import_plan.json').write_text(json.dumps(p.changes,indent=2)+'\n')
@@ -183,6 +239,9 @@ def verify_import():
         b=bytes.fromhex(h)
         if p.get('Game Flow',int(a,16),len(b))!=b:
             raise ValueError('Timing HUD export differs from imported C at '+a)
+    for a,h in receipt.get('main_regions',{}).items():
+        if p.get('Main Executable',int(a,16),4)!=bytes.fromhex(h):
+            raise ValueError('Song title HUD pack hook missing from the export at '+a)
     return dict(inputs=receipt['inputs'],elf_sha256=receipt['elf_sha256'])
 
 
@@ -190,13 +249,14 @@ def record_annotations(receipt):
     symbols=receipt['symbols']; functions=[]; labels=[]
     for n,a in symbols.items():
         if (n.startswith(('Hud_','PolyGT4_','Result_Draw')) or n.startswith('CE_Timing') and n not in ('CE_TimingState','CE_TimingMode')
+            or n in ('CE_SongTitle_Load','CE_IntroHud','fade_sprite','note_quad','texture_window','song_note','glyphs','stage_number','prim')
             or n in ('rect','gradient','marker','partial','tick','feedback_enabled','TimingGauge_Draw','command_frame','score_panel',
                      'hint_save','action_label','action_hints','hint_word','fade_step','banner','hud_shake','hud_panel','hud_sprite','attack_stock')):
             name='CE_C_'+n if n.startswith(('Hud_','PolyGT4_','Result_Draw')) or n=='TimingGauge_Draw' else n if n.startswith('CE_') else 'CE_Timing_'+n.capitalize()
             functions.append(dict(entry=f'{a:08X}',name=name,confidence='Confirmed',
                 comment='Compiled implementation in timing_display.c; native clock and judgement are authoritative.',
                 evidence='Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests.'))
-    for n in ('CE_TimingState','CE_ActionHints','CE_TimingMode','CE_PracticeTimingMode','flash_colors','rainbow_hues','button_masks','command_icons','hint_words','hint_rgb','banners','score_thresholds','guidance_scale'):
+    for n in ('CE_SongTitle','note_pieces','CE_TimingState','CE_ActionHints','CE_TimingMode','CE_PracticeTimingMode','flash_colors','rainbow_hues','button_masks','command_icons','hint_words','hint_rgb','banners','score_thresholds','guidance_scale'):
         labels.append(dict(at=f'{symbols[n]:08X}',name=n,confidence='Confirmed',
             comment='Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL.'))
     annotation=dict(schema=1,about='Computed compiler symbols for the guarded timing HUD import.',
@@ -209,16 +269,16 @@ def record_annotations(receipt):
 if __name__=='__main__':
     plan=make()
     if '--apply' in sys.argv:
-        path='/CE Workspace/Game Flow'
-        for changes in plan.changes.values():
+        for component,changes in plan.changes.items():
+            path=next(c for c in plan.m['components'] if c['name']==component)['project_path']
             print(request('patch_bytes',project='BAG2CE_Studio',path=path,
                 changes=json.dumps([{k:v for k,v in c.items() if k!='reason'} for c in changes])))
-        for attempt in range(8):
-            try:
-                print(request('save_program',project='BAG2CE_Studio',path=path))
-                break
-            except RuntimeError as error:
-                if 'PROGRAM_BUSY' not in str(error) or attempt==7: raise
-                time.sleep(.5)
+            for attempt in range(8):
+                try:
+                    print(request('save_program',project='BAG2CE_Studio',path=path))
+                    break
+                except RuntimeError as error:
+                    if 'PROGRAM_BUSY' not in str(error) or attempt==7: raise
+                    time.sleep(.5)
         RECEIPT.write_bytes((WORK/'imported.next.json').read_bytes())
         record_annotations(json.loads(RECEIPT.read_text()))

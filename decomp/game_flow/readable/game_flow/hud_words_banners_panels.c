@@ -265,9 +265,9 @@ void Hud_DrawJitterWord(void)
 }
 
 /* ------------------------------------------------------------------------ */
-/* 80092A10  Hud_DrawBanner_80092A10                    Unknown             */
+/* 80092A10  Hud_DrawReady                              Confirmed           */
 /* Checked: raw/linked 80092A10; instructions 80092A10-80092B24.            */
-void Hud_DrawBanner_80092A10(void)
+void Hud_DrawReady(void)  /* "Ready": VRAM dump 2026-11-12 */
 {
     TimSprite *t = &g_HudSprites[2];                       /* 0x8005602C */
     hud_sprite(0x9D, 0x67, t->u, (u8)(t->v - 0x43), t->clut + 0x340 /* row 13 */,
@@ -275,9 +275,9 @@ void Hud_DrawBanner_80092A10(void)
 }
 
 /* ------------------------------------------------------------------------ */
-/* 80092B28  Hud_DrawBanner_80092B28                    Unknown             */
+/* 80092B28  Hud_DrawGo                                 Confirmed           */
 /* Checked: raw/linked 80092B28; instructions 80092B28-80092C40.            */
-void Hud_DrawBanner_80092B28(void)
+void Hud_DrawGo(void)     /* "Go!": VRAM dump 2026-11-12 */
 {
     TimSprite *t = &g_HudSprites[2];
     hud_sprite(0xCB, 0x68, (u8)(t->u + 0x5C), (u8)(t->v - 0x68), t->clut + 0x340 /* row 13 */,

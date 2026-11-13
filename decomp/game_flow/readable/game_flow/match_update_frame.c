@@ -870,13 +870,13 @@ void Match_UpdateFrame(void)
         if (t > 0) {
             if (g_BeatIndex < 1) goto stage_label;
             if (g_SectionBeatsLeft < 2)
-                Hud_DrawBanner_80092B28();                      /* intro sprite B (Likely "GO") */
+                Hud_DrawGo();                                   /* "Go!" (CE: CE_IntroHud replaces this block) */
             else if (g_SectionBeatsLeft > 4) {
             stage_label:                                        /* LAB_8009cd44 */
                 if (g_GameType == 1 && 0x0E < t && t < 600)
                     Hud_DrawStageNumber(g_StagesCleared + 1);   /* "STAGE n" */
             } else
-                Hud_DrawBanner_80092A10();                      /* intro sprite A (Likely "READY") */
+                Hud_DrawReady();                                /* "Ready" (CE: CE_IntroHud replaces this block) */
         }
     }
 
