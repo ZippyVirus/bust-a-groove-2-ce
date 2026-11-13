@@ -30,7 +30,7 @@ import drv
 
 PORT = sys.argv[1]
 MATCHES = int(sys.argv[2]) if len(sys.argv) > 2 else 3        # -1: re-score saved results
-SELECT_CELL = {'Heat (BAG1)': (0, 2), 'Strike (BAG1)': (1, 2), 'Kelly (BAG1)': (4, 2), 'Shorty (BAG1)': (5, 2), 'Hiro (BAG1)': (8, 2),
+SELECT_CELL = {'Heat (BAG1)': (0, 2), 'Strike (BAG1)': (1, 2), 'Kelly (BAG1)': (4, 2), 'Shorty (BAG1)': (5, 2), 'Hiro (BAG1)': (8, 2), 'Kitty-N (BAG1)': (7, 2),
                'Frida': (18, 0), 'Hamm': (19, 0), 'Pinky': (20, 0), 'Gas-O': (21, 0), 'Burger Dog': (22, 0)}
 OPPONENT = 2                 # Comet, costume 1 (a native rival with the native reflect)
 PKG = 0x800CB200

@@ -282,6 +282,7 @@ EXCLUDE = {
     ('Main Executable', 0x8002EF48): 'secret->stage table 80052E14 indexed by id 12..17 (base - 12)',
     ('Main Executable', 0x80038EB0): 'song route reads g_AddedStageTrack 80052684 (tools/added_stages.py)',
     ('Main Executable', 0x80035BF0): 'Bounded Xa_ApplyTrackVolume lbu t0,2684(v0) reads g_AddedStageTrack 80052684 (game_flow/c_build/xa_volume.c)',
+    ('Kitty-N (BAG1) - Stage', 0x801DB2D8): 'her stage init lbu t2,2684(t1) reads g_AddedStageTrack 80052684 to pick the JP chart (tools/kittyn1_stage.py TRACK_READ)',
 }
 
 def _sll(rd, rt, sa):

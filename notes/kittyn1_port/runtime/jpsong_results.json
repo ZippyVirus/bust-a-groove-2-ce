@@ -1,0 +1,54 @@
+{
+ "mode": "jpsong",
+ "image": "C:\\workspace\\kittyn1-port-20261113\\BAG2_build\\tests\\kittyn1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2382/mcp",
+ "checks": [
+  {
+   "name": "soundtrack page open",
+   "ok": true,
+   "page": 2
+  },
+  {
+   "name": "JP set",
+   "ok": true,
+   "value": "0x6"
+  },
+  {
+   "name": "DEBUG page",
+   "ok": true,
+   "page": 3
+  },
+  {
+   "name": "JP song match: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    27
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "JP: added-stage track 195",
+   "ok": true,
+   "track": 195
+  },
+  {
+   "name": "JP: JP chart (first beat 1065)",
+   "ok": true,
+   "chart": "0x801db238",
+   "start": 1065
+  }
+ ],
+ "shots": [
+  "jpsong_01_jp_match.png"
+ ]
+}

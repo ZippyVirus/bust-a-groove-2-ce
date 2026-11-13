@@ -201,8 +201,9 @@ def effects(calls):
 class Rows(unittest.TestCase):
     def test_registry_rows(self):
         rows = R.rows()
-        self.assertEqual([r[0] for r in rows], ['COMET', 'SHORTY', 'KITTY-N', 'KELLY', 'KELLY (1G)', 'SHORTY (1G)'])
-        self.assertEqual([(r[2], r[3]) for r in rows[4:]], [(0x3B, 1), (0x3B, 2)])
+        self.assertEqual([r[0] for r in rows], ['COMET', 'SHORTY', 'KITTY-N', 'KELLY', 'KELLY (1G)', 'SHORTY (1G)',
+                                                'KITTY-N (1G)'])
+        self.assertEqual([(r[2], r[3]) for r in rows[4:]], [(0x3B, 1), (0x3B, 2), (0x3B, 4)])
         self.assertEqual([(r[2], r[3]) for r in rows[:4]], [(0x37, 8), (0x37, 4), (0x37, 1), (0x37, 2)])
 
     def test_bad_registry_rows(self):
@@ -237,12 +238,12 @@ class Pages(unittest.TestCase):
     def test_fits_with_room_for_more_ports(self):
         self.assertLessEqual(len(self.f.code), S.MENU_LIMIT - S.MENU_BASE)
         doc = json.loads(R.REGISTRY.read_text())
-        for k, bit in enumerate((4, 8, 16, 32, 64, 128)):
+        for k, bit in enumerate((8, 16, 32, 64, 128)):      # bits 1, 2, 4: Kelly, Shorty, Kitty-N (1G)
             e = copy.deepcopy(doc['roster'][-1])
             e['name'], e['stage']['alt_bit'], e['stage']['soundtrack_label'] = f'X{k}', bit, f'PORT {k} (1G)'
             doc['roster'].append(e)
         work = Path(tempfile.mkdtemp(prefix='soundtrack_pages_'))
-        code, _ = S.compile_menu(PREVIOUS, doc, work)       # 12 songs, 3 pages: every alt bit in use
+        code, _ = S.compile_menu(PREVIOUS, doc, work)       # 13 songs, 4 pages: every alt bit in use
         self.assertLessEqual(len(code), S.MENU_LIMIT - S.MENU_BASE)
         shutil.rmtree(work, ignore_errors=True)
 
@@ -265,7 +266,7 @@ class Pages(unittest.TestCase):
 
     def test_up_down_wrap_within_each_page(self):
         f = self.f
-        for page, last in ((0, 5), (1, 3)):
+        for page, last in ((0, 5), (1, 4)):
             for row, key, want in ((1, UP, last), (last, DOWN, 1), (1, DOWN, 2), (2, UP, 1)):
                 m = f.settle(f.machine(row=row, keys=key), page)
                 calls = f.update(m)
@@ -318,7 +319,8 @@ class Pages(unittest.TestCase):
                          [(288, 62, 0, 48, (502 << 6) | 60, 12, 12), (350, 62, 12, 48, (502 << 6) | 60, 12, 12)])
         self.assertEqual(texts(m, calls), [
             (94, 62, 6, 'PAGE'), (325 - 15 // 2, 62, 6, '2'),
-            (94, 90, 5, 'KELLY (1G)'), (312, 90, 5, 'US'), (94, 118, 5, 'SHORTY (1G)'), (312, 118, 5, 'JP')])
+            (94, 90, 5, 'KELLY (1G)'), (312, 90, 5, 'US'), (94, 118, 5, 'SHORTY (1G)'), (312, 118, 5, 'JP'),
+            (94, 146, 5, 'KITTY-N (1G)'), (312, 146, 5, 'US')])
 
     def test_open_box_and_store_a_port_song(self):
         f = self.f
@@ -380,7 +382,7 @@ class StudioPlan(unittest.TestCase):
             self.assertEqual((w & 0x3FFFFFF) << 2 | 0x80000000, int(first['symbols'][symbol], 16))
         old = json.loads(S.RECEIPT.read_text())['previous']
         self.assertEqual(first['previous'], {k: int(v) for k, v in old.items()}, 'predecessors kept')
-        self.assertEqual([r['label'] for r in first['rows']][4:], ['KELLY (1G)', 'SHORTY (1G)'])
+        self.assertEqual([r['label'] for r in first['rows']][4:], ['KELLY (1G)', 'SHORTY (1G)', 'KITTY-N (1G)'])
         S.write_receipt(first, receipt)
         count = {k: len(v) for k, v in p.changes.items()}
         again = S.options_edits(p, receipt_path=receipt, work=tmp)

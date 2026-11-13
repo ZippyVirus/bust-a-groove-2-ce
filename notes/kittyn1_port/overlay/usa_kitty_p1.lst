@@ -1,0 +1,2087 @@
+801DA778  00000011  mthi $zero  
+801DA77C  0fe01000  jal 0x8f804000  ; EXE
+801DA780  0fa30fc1  jal 0x8e8c3f04  ; EXE
+801DA784  0f680f85  jal 0x8da03e14  ; EXE
+801DA788  0f300f4c  jal 0x8cc03d30  ; EXE
+801DA78C  0efb0f15  jal 0x8bec3c54  ; EXE
+801DA790  0ec70ee1  jal 0x8b1c3b84  ; EXE
+801DA794  0e960eae  jal 0x8a583ab8  ; EXE
+801DA798  0e660e7e  jal 0x899839f8  ; EXE
+801DA79C  0e380e4f  jal 0x88e0393c  ; EXE
+801DA7A0  0e0c0e22  jal 0x88303888  ; EXE
+801DA7A4  0de20df7  jal 0x878837dc  ; EXE
+801DA7A8  0db90dcd  jal 0x86e43734  ; EXE
+801DA7AC  0d910da5  jal 0x86443694  ; EXE
+801DA7B0  0d6b0d7e  jal 0x85ac35f8  ; EXE
+801DA7B4  0d450d58  jal 0x85143560  ; EXE
+801DA7B8  0d210d33  jal 0x848434cc  ; EXE
+801DA7BC  0cff0d10  jal 0x83fc3440  ; EXE
+801DA7C0  0cdd0cee  jal 0x837433b8  ; EXE
+801DA7C4  0cbc0ccc  jal 0x82f03330  ; EXE
+801DA7C8  0c9c0cac  jal 0x827032b0  ; EXE
+801DA7CC  0c7d0c8d  jal 0x81f43234  ; EXE
+801DA7D0  0c5f0c6e  jal 0x817c31b8  ; EXE
+801DA7D4  0c420c51  jal 0x81083144  ; EXE
+801DA7D8  0c260c34  jal 0x809830d0  ; EXE
+801DA7DC  0c0a0c18  jal 0x80283060  ; EXE
+801DA7E0  0bef0bfd  j 0x8fbc2ff4  ; EXE
+801DA7E4  0bd50be2  j 0x8f542f88  ; EXE
+801DA7E8  0bbb0bc8  j 0x8eec2f20  ; EXE
+801DA7EC  0ba20baf  j 0x8e882ebc  ; EXE
+801DA7F0  0b8a0b96  j 0x8e282e58  ; EXE
+801DA7F4  0b720b7e  j 0x8dc82df8  ; EXE
+801DA7F8  0b5b0b67  j 0x8d6c2d9c  ; EXE
+801DA7FC  0b450b50  j 0x8d142d40  ; EXE
+801DA800  0b2e0b39  j 0x8cb82ce4  ; EXE
+801DA804  0b190b24  j 0x8c642c90  ; EXE
+801DA808  0b040b0e  j 0x8c102c38  ; EXE
+801DA80C  0aef0af9  j 0x8bbc2be4  ; EXE
+801DA810  0adb0ae5  j 0x8b6c2b94  ; EXE
+801DA814  0ac70ad1  j 0x8b1c2b44  ; EXE
+801DA818  0ab40abd  j 0x8ad02af4  ; EXE
+801DA81C  0aa10aaa  j 0x8a842aa8  ; EXE
+801DA820  0a8e0a97  j 0x8a382a5c  ; EXE
+801DA824  0a7c0a85  j 0x89f02a14  ; EXE
+801DA828  0a6a0a73  j 0x89a829cc  ; EXE
+801DA82C  0a590a61  j 0x89642984  ; EXE
+801DA830  0a470a50  j 0x891c2940  ; EXE
+801DA834  0a370a3f  j 0x88dc28fc  ; EXE
+801DA838  0a260a2e  j 0x889828b8  ; EXE
+801DA83C  0a160a1e  j 0x88582878  ; EXE
+801DA840  0a060a0e  j 0x88182838  ; EXE
+801DA844  09f609fe  j 0x87d827f8  ; EXE
+801DA848  09e709ef  j 0x879c27bc  ; EXE
+801DA84C  09d809e0  j 0x87602780  ; EXE
+801DA850  09c909d1  j 0x87242744  ; EXE
+801DA854  09bb09c2  j 0x86ec2708  ; EXE
+801DA858  09ad09b4  j 0x86b426d0  ; EXE
+801DA85C  099e09a5  j 0x86782694  ; EXE
+801DA860  09910998  j 0x86442660  ; EXE
+801DA864  0983098a  j 0x860c2628  ; EXE
+801DA868  0976097c  j 0x85d825f0  ; EXE
+801DA86C  0969096f  j 0x85a425bc  ; EXE
+801DA870  095c0962  j 0x85702588  ; EXE
+801DA874  094f0955  j 0x853c2554  ; EXE
+801DA878  09430949  j 0x850c2524  ; EXE
+801DA87C  0936093c  j 0x84d824f0  ; EXE
+801DA880  092a0930  j 0x84a824c0  ; EXE
+801DA884  091e0924  j 0x84782490  ; EXE
+801DA888  09120918  j 0x84482460  ; EXE
+801DA88C  0907090d  j 0x841c2434  ; EXE
+801DA890  08fb0901  j 0x83ec2404  ; EXE
+801DA894  08f008f6  j 0x83c023d8  ; EXE
+801DA898  08e508eb  j 0x839423ac  ; EXE
+801DA89C  08da08e0  j 0x83682380  ; EXE
+801DA8A0  08cf08d5  j 0x833c2354  ; EXE
+801DA8A4  08c508ca  j 0x83142328  ; EXE
+801DA8A8  08ba08bf  j 0x82e822fc  ; EXE
+801DA8AC  08b008b5  j 0x82c022d4  ; EXE
+801DA8B0  08a608ab  j 0x829822ac  ; EXE
+801DA8B4  089c08a1  j 0x82702284  ; EXE
+801DA8B8  08920897  j 0x8248225c  ; EXE
+801DA8BC  0888088d  j 0x82202234  ; EXE
+801DA8C0  087e0883  j 0x81f8220c  ; EXE
+801DA8C4  0875087a  j 0x81d421e8  ; EXE
+801DA8C8  086b0870  j 0x81ac21c0  ; EXE
+801DA8CC  08620867  j 0x8188219c  ; EXE
+801DA8D0  0859085e  j 0x81642178  ; EXE
+801DA8D4  08500855  j 0x81402154  ; EXE
+801DA8D8  0847084c  j 0x811c2130  ; EXE
+801DA8DC  083e0843  j 0x80f8210c  ; EXE
+801DA8E0  0836083a  j 0x80d820e8  ; EXE
+801DA8E4  082d0831  j 0x80b420c4  ; EXE
+801DA8E8  08240829  j 0x809020a4  ; EXE
+801DA8EC  081c0820  j 0x80702080  ; EXE
+801DA8F0  08140818  j 0x80502060  ; EXE
+801DA8F4  080c0810  j 0x80302040  ; EXE
+801DA8F8  08040808  j 0x80102020  ; EXE
+801DA8FC  801db994  lb $sp, -0x466c($zero)  
+801DA900  801db6a4  lb $sp, -0x495c($zero)  
+801DA904  801db6b8  lb $sp, -0x4948($zero)  
+801DA908  801db6cc  lb $sp, -0x4934($zero)  
+801DA90C  801db6e0  lb $sp, -0x4920($zero)  
+801DA910  801db6ec  lb $sp, -0x4914($zero)  
+801DA914  801db6f8  lb $sp, -0x4908($zero)  
+801DA918  801dba68  lb $sp, -0x4598($zero)  
+801DA91C  801dba68  lb $sp, -0x4598($zero)  
+801DA920  801dba68  lb $sp, -0x4598($zero)  
+801DA924  801dba68  lb $sp, -0x4598($zero)  
+801DA928  801dba68  lb $sp, -0x4598($zero)  
+801DA92C  801dba68  lb $sp, -0x4598($zero)  
+801DA930  801dba68  lb $sp, -0x4598($zero)  
+801DA934  801dba68  lb $sp, -0x4598($zero)  
+801DA938  801dba68  lb $sp, -0x4598($zero)  
+801DA93C  801dba68  lb $sp, -0x4598($zero)  
+801DA940  801dba68  lb $sp, -0x4598($zero)  
+801DA944  801dba68  lb $sp, -0x4598($zero)  
+801DA948  801dba68  lb $sp, -0x4598($zero)  
+801DA94C  801dba68  lb $sp, -0x4598($zero)  
+801DA950  801dba68  lb $sp, -0x4598($zero)  
+801DA954  801dba68  lb $sp, -0x4598($zero)  
+801DA958  801dba68  lb $sp, -0x4598($zero)  
+801DA95C  801dba68  lb $sp, -0x4598($zero)  
+801DA960  801dba68  lb $sp, -0x4598($zero)  
+801DA964  801dba68  lb $sp, -0x4598($zero)  
+801DA968  801dba68  lb $sp, -0x4598($zero)  
+801DA96C  801dba68  lb $sp, -0x4598($zero)  
+801DA970  801dba68  lb $sp, -0x4598($zero)  
+801DA974  801dba68  lb $sp, -0x4598($zero)  
+801DA978  801dba68  lb $sp, -0x4598($zero)  
+801DA97C  801dba68  lb $sp, -0x4598($zero)  
+801DA980  801dba68  lb $sp, -0x4598($zero)  
+801DA984  801dba68  lb $sp, -0x4598($zero)  
+801DA988  801dba68  lb $sp, -0x4598($zero)  
+801DA98C  801dba68  lb $sp, -0x4598($zero)  
+801DA990  801dba68  lb $sp, -0x4598($zero)  
+801DA994  801dba68  lb $sp, -0x4598($zero)  
+801DA998  801dba68  lb $sp, -0x4598($zero)  
+801DA99C  801dba68  lb $sp, -0x4598($zero)  
+801DA9A0  801dba68  lb $sp, -0x4598($zero)  
+801DA9A4  801dba68  lb $sp, -0x4598($zero)  
+801DA9A8  801dba68  lb $sp, -0x4598($zero)  
+801DA9AC  801dba68  lb $sp, -0x4598($zero)  
+801DA9B0  801dba68  lb $sp, -0x4598($zero)  
+801DA9B4  801dba68  lb $sp, -0x4598($zero)  
+801DA9B8  801dba68  lb $sp, -0x4598($zero)  
+801DA9BC  801dba68  lb $sp, -0x4598($zero)  
+801DA9C0  801dba68  lb $sp, -0x4598($zero)  
+801DA9C4  801dba68  lb $sp, -0x4598($zero)  
+801DA9C8  801dba68  lb $sp, -0x4598($zero)  
+801DA9CC  801dba68  lb $sp, -0x4598($zero)  
+801DA9D0  801dba68  lb $sp, -0x4598($zero)  
+801DA9D4  801dba68  lb $sp, -0x4598($zero)  
+801DA9D8  801dba68  lb $sp, -0x4598($zero)  
+801DA9DC  801dba68  lb $sp, -0x4598($zero)  
+801DA9E0  801dba68  lb $sp, -0x4598($zero)  
+801DA9E4  801dba68  lb $sp, -0x4598($zero)  
+801DA9E8  801dba68  lb $sp, -0x4598($zero)  
+801DA9EC  801dba68  lb $sp, -0x4598($zero)  
+801DA9F0  801dba68  lb $sp, -0x4598($zero)  
+801DA9F4  801dba68  lb $sp, -0x4598($zero)  
+801DA9F8  801dba68  lb $sp, -0x4598($zero)  
+801DA9FC  801dba68  lb $sp, -0x4598($zero)  
+801DAA00  801dba68  lb $sp, -0x4598($zero)  
+801DAA04  801dba68  lb $sp, -0x4598($zero)  
+801DAA08  801dba68  lb $sp, -0x4598($zero)  
+801DAA0C  801dba68  lb $sp, -0x4598($zero)  
+801DAA10  801dba68  lb $sp, -0x4598($zero)  
+801DAA14  801dba68  lb $sp, -0x4598($zero)  
+801DAA18  801dba68  lb $sp, -0x4598($zero)  
+801DAA1C  801dba68  lb $sp, -0x4598($zero)  
+801DAA20  801dba68  lb $sp, -0x4598($zero)  
+801DAA24  801dba68  lb $sp, -0x4598($zero)  
+801DAA28  801dba68  lb $sp, -0x4598($zero)  
+801DAA2C  801dba68  lb $sp, -0x4598($zero)  
+801DAA30  801dba68  lb $sp, -0x4598($zero)  
+801DAA34  801dba68  lb $sp, -0x4598($zero)  
+801DAA38  801dba68  lb $sp, -0x4598($zero)  
+801DAA3C  801dba68  lb $sp, -0x4598($zero)  
+801DAA40  801dba68  lb $sp, -0x4598($zero)  
+801DAA44  801dba68  lb $sp, -0x4598($zero)  
+801DAA48  801dba68  lb $sp, -0x4598($zero)  
+801DAA4C  801dba68  lb $sp, -0x4598($zero)  
+801DAA50  801dba68  lb $sp, -0x4598($zero)  
+801DAA54  801dba68  lb $sp, -0x4598($zero)  
+801DAA58  801dba68  lb $sp, -0x4598($zero)  
+801DAA5C  801dba68  lb $sp, -0x4598($zero)  
+801DAA60  801dba68  lb $sp, -0x4598($zero)  
+801DAA64  801dba68  lb $sp, -0x4598($zero)  
+801DAA68  801dba68  lb $sp, -0x4598($zero)  
+801DAA6C  801dba68  lb $sp, -0x4598($zero)  
+801DAA70  801dba68  lb $sp, -0x4598($zero)  
+801DAA74  801dba68  lb $sp, -0x4598($zero)  
+801DAA78  801dba68  lb $sp, -0x4598($zero)  
+801DAA7C  801dba68  lb $sp, -0x4598($zero)  
+801DAA80  801dba68  lb $sp, -0x4598($zero)  
+801DAA84  801dba68  lb $sp, -0x4598($zero)  
+801DAA88  801dba68  lb $sp, -0x4598($zero)  
+801DAA8C  801dba68  lb $sp, -0x4598($zero)  
+801DAA90  801db714  lb $sp, -0x48ec($zero)  
+801DAA94  801db784  lb $sp, -0x487c($zero)  
+801DAA98  801db7e0  lb $sp, -0x4820($zero)  
+801DAA9C  801db854  lb $sp, -0x47ac($zero)  
+801DAAA0  801db8c4  lb $sp, -0x473c($zero)  
+801DAAA4  801db920  lb $sp, -0x46e0($zero)  
+801DAAA8  00000600  sll $zero, $zero, 0x18  
+801DAAAC  00000600  sll $zero, $zero, 0x18  
+801DAAB0  00000600  sll $zero, $zero, 0x18  
+801DAAB4  00000000  nop   
+801DAAB8  00001000  sll $v0, $zero, 0  
+801DAABC  00000000  nop   
+801DAAC0  00001000  sll $v0, $zero, 0  
+801DAAC4  00000000  nop   
+801DAAC8  00001000  sll $v0, $zero, 0  
+801DAACC  00000000  nop   
+801DAAD0  00000000  nop   
+801DAAD4  00000000  nop   
+
+801DAAD8 <fn>
+801DAAD8  27bdfff8  addiu $sp, $sp, -8  
+801DAADC  afbf0000  sw $ra, ($sp)  
+801DAAE0  84880000  lh $t0, ($a0)  
+801DAAE4  84890002  lh $t1, 2($a0)  
+801DAAE8  848a0004  lh $t2, 4($a0)  
+801DAAEC  848b0006  lh $t3, 6($a0)  
+801DAAF0  848c0008  lh $t4, 8($a0)  
+801DAAF4  848d000a  lh $t5, 0xa($a0)  
+801DAAF8  48420000  .word 48420000  
+801DAAFC  48431000  .word 48431000  
+801DAB00  48462000  .word 48462000  
+801DAB04  48cb0000  .word 48cb0000  
+801DAB08  48cc1000  .word 48cc1000  
+801DAB0C  48cd2000  .word 48cd2000  
+801DAB10  488a5800  mtc2 $t2, $t3, 0  
+801DAB14  48884800  mtc2 $t0, $t1, 0  
+801DAB18  48895000  mtc2 $t1, $t2, 0  
+801DAB1C  00000000  nop   
+801DAB20  4b78000c  .word 4b78000c  
+801DAB24  24010001  addiu $at, $zero, 1  
+801DAB28  1420ffff  bnez $at, 0x801dab28  
+801DAB2C  2421ffff  addiu $at, $at, -1  
+801DAB30  480fc800  mfc2 $t7, $t9, 0  
+801DAB34  4818d000  mfc2 $t8, $k0, 0  
+801DAB38  4819d800  mfc2 $t9, $k1, 0  
+801DAB3C  48cf0000  .word 48cf0000  
+801DAB40  48d81000  .word 48d81000  
+801DAB44  48d92000  .word 48d92000  
+801DAB48  488d5800  mtc2 $t5, $t3, 0  
+801DAB4C  488b4800  mtc2 $t3, $t1, 0  
+801DAB50  488c5000  mtc2 $t4, $t2, 0  
+801DAB54  00000000  nop   
+801DAB58  4b78000c  .word 4b78000c  
+801DAB5C  488f0000  mtc2 $t7, $zero, 0  
+801DAB60  48980800  mtc2 $t8, $at, 0  
+801DAB64  48991000  mtc2 $t9, $v0, 0  
+801DAB68  00000000  nop   
+801DAB6C  00000000  nop   
+801DAB70  4808c800  mfc2 $t0, $t9, 0  
+801DAB74  4809d000  mfc2 $t1, $k0, 0  
+801DAB78  480ad800  mfc2 $t2, $k1, 0  
+801DAB7C  48c20000  .word 48c20000  
+801DAB80  48c31000  .word 48c31000  
+801DAB84  48c62000  .word 48c62000  
+801DAB88  0c076afa  jal 0x801dabe8  ; overlay
+801DAB8C  00000000  nop   
+801DAB90  a4a80000  sh $t0, ($a1)  
+801DAB94  a4a90002  sh $t1, 2($a1)  
+801DAB98  a4aa0004  sh $t2, 4($a1)  
+801DAB9C  01604021  move $t0, $t3  
+801DABA0  01804821  move $t1, $t4  
+801DABA4  0c076afa  jal 0x801dabe8  ; overlay
+801DABA8  01a05021  move $t2, $t5  
+801DABAC  a4a80006  sh $t0, 6($a1)  
+801DABB0  a4a90008  sh $t1, 8($a1)  
+801DABB4  a4aa000a  sh $t2, 0xa($a1)  
+801DABB8  48080000  mfc2 $t0, $zero, 0  
+801DABBC  48090800  mfc2 $t1, $at, 0  
+801DABC0  480a1000  mfc2 $t2, $v0, 0  
+801DABC4  0c076afa  jal 0x801dabe8  ; overlay
+801DABC8  00000000  nop   
+801DABCC  00084023  negu $t0, $t0  
+801DABD0  a4a8000c  sh $t0, 0xc($a1)  
+801DABD4  00094823  negu $t1, $t1  
+801DABD8  a4a9000e  sh $t1, 0xe($a1)  
+801DABDC  000a5023  negu $t2, $t2  
+801DABE0  08076b2b  j 0x801dacac  ; overlay
+801DABE4  a4aa0010  sh $t2, 0x10($a1)  
+
+801DABE8 <fn>
+801DABE8  48884800  mtc2 $t0, $t1, 0  
+801DABEC  48895000  mtc2 $t1, $t2, 0  
+801DABF0  488a5800  mtc2 $t2, $t3, 0  
+801DABF4  4aa00428  .word 4aa00428  
+801DABF8  00000000  nop   
+801DABFC  00000000  nop   
+801DAC00  00000000  nop   
+801DAC04  00000000  nop   
+801DAC08  480fc800  mfc2 $t7, $t9, 0  
+801DAC0C  4818d000  mfc2 $t8, $k0, 0  
+801DAC10  4819d800  mfc2 $t9, $k1, 0  
+801DAC14  01f87821  addu $t7, $t7, $t8  
+801DAC18  01f91021  addu $v0, $t7, $t9  
+801DAC1C  4882f000  mtc2 $v0, $fp, 0  
+801DAC20  240e001f  addiu $t6, $zero, 0x1f  
+801DAC24  00000000  nop   
+801DAC28  4803f800  mfc2 $v1, $ra, 0  
+801DAC2C  2401fffe  addiu $at, $zero, -2  
+801DAC30  00611824  and $v1, $v1, $at  
+801DAC34  01c37023  subu $t6, $t6, $v1  
+801DAC38  246fffe8  addiu $t7, $v1, -0x18  
+801DAC3C  05e00003  bltz $t7, 0x801dac4c  
+801DAC40  000e7043  sra $t6, $t6, 1  
+801DAC44  08076b16  j 0x801dac58  ; overlay
+801DAC48  01e2c004  sllv $t8, $v0, $t7  
+801DAC4C  240f0018  addiu $t7, $zero, 0x18  
+801DAC50  01e37823  subu $t7, $t7, $v1  
+801DAC54  01e2c007  srav $t8, $v0, $t7  
+801DAC58  2718ffc0  addiu $t8, $t8, -0x40  
+801DAC5C  0018c040  sll $t8, $t8, 1  
+801DAC60  3c01801e  lui $at, 0x801e  
+801DAC64  00380821  addu $at, $at, $t8  
+801DAC68  8439a77c  lh $t9, -0x5884($at)  ; -> 801DA77C
+801DAC6C  48884800  mtc2 $t0, $t1, 0  
+801DAC70  48994000  mtc2 $t9, $t0, 0  
+801DAC74  48895000  mtc2 $t1, $t2, 0  
+801DAC78  488a5800  mtc2 $t2, $t3, 0  
+801DAC7C  4b90003d  .word 4b90003d  
+801DAC80  00000000  nop   
+801DAC84  00000000  nop   
+801DAC88  00000000  nop   
+801DAC8C  00000000  nop   
+801DAC90  4808c800  mfc2 $t0, $t9, 0  
+801DAC94  4809d000  mfc2 $t1, $k0, 0  
+801DAC98  480ad800  mfc2 $t2, $k1, 0  
+801DAC9C  01c84007  srav $t0, $t0, $t6  
+801DACA0  01c94807  srav $t1, $t1, $t6  
+801DACA4  03e00008  jr $ra  
+801DACA8  01ca5007  srav $t2, $t2, $t6  
+801DACAC  8fbf0000  lw $ra, ($sp)  
+801DACB0  00000000  nop   
+801DACB4  03e00008  jr $ra  
+801DACB8  27bd0008  addiu $sp, $sp, 8  
+
+801DACBC <fn>
+801DACBC  84830002  lh $v1, 2($a0)  
+801DACC0  00000000  nop   
+801DACC4  00031040  sll $v0, $v1, 1  
+801DACC8  00431021  addu $v0, $v0, $v1  
+801DACCC  00021100  sll $v0, $v0, 4  
+801DACD0  00431021  addu $v0, $v0, $v1  
+801DACD4  00021100  sll $v0, $v0, 4  
+801DACD8  00431021  addu $v0, $v0, $v1  
+801DACDC  000210c0  sll $v0, $v0, 3  
+801DACE0  00431021  addu $v0, $v0, $v1  
+801DACE4  00021823  negu $v1, $v0  
+801DACE8  04610005  bgez $v1, 0x801dad00  
+801DACEC  000314c3  sra $v0, $v1, 0x13  
+801DACF0  3c020007  lui $v0, 7  
+801DACF4  3442ffff  ori $v0, $v0, 0xffff  ; = 0007FFFF
+801DACF8  00621821  addu $v1, $v1, $v0  
+801DACFC  000314c3  sra $v0, $v1, 0x13  
+801DAD00  8c830014  lw $v1, 0x14($a0)  
+801DAD04  00021080  sll $v0, $v0, 2  
+801DAD08  00621821  addu $v1, $v1, $v0  
+801DAD0C  aca30000  sw $v1, ($a1)  
+801DAD10  84830008  lh $v1, 8($a0)  
+801DAD14  00000000  nop   
+801DAD18  00031040  sll $v0, $v1, 1  
+801DAD1C  00431021  addu $v0, $v0, $v1  
+801DAD20  00021100  sll $v0, $v0, 4  
+801DAD24  00431021  addu $v0, $v0, $v1  
+801DAD28  00021100  sll $v0, $v0, 4  
+801DAD2C  00431021  addu $v0, $v0, $v1  
+801DAD30  000210c0  sll $v0, $v0, 3  
+801DAD34  00431021  addu $v0, $v0, $v1  
+801DAD38  00021823  negu $v1, $v0  
+801DAD3C  04610005  bgez $v1, 0x801dad54  
+801DAD40  000314c3  sra $v0, $v1, 0x13  
+801DAD44  3c020007  lui $v0, 7  
+801DAD48  3442ffff  ori $v0, $v0, 0xffff  ; = 0007FFFF
+801DAD4C  00621821  addu $v1, $v1, $v0  
+801DAD50  000314c3  sra $v0, $v1, 0x13  
+801DAD54  8c830018  lw $v1, 0x18($a0)  
+801DAD58  00021080  sll $v0, $v0, 2  
+801DAD5C  00621821  addu $v1, $v1, $v0  
+801DAD60  aca30004  sw $v1, 4($a1)  
+801DAD64  8483000e  lh $v1, 0xe($a0)  
+801DAD68  00000000  nop   
+801DAD6C  00031040  sll $v0, $v1, 1  
+801DAD70  00431021  addu $v0, $v0, $v1  
+801DAD74  00021100  sll $v0, $v0, 4  
+801DAD78  00431021  addu $v0, $v0, $v1  
+801DAD7C  00021100  sll $v0, $v0, 4  
+801DAD80  00431021  addu $v0, $v0, $v1  
+801DAD84  000210c0  sll $v0, $v0, 3  
+801DAD88  00431021  addu $v0, $v0, $v1  
+801DAD8C  00021823  negu $v1, $v0  
+801DAD90  04610005  bgez $v1, 0x801dada8  
+801DAD94  000314c3  sra $v0, $v1, 0x13  
+801DAD98  3c020007  lui $v0, 7  
+801DAD9C  3442ffff  ori $v0, $v0, 0xffff  ; = 0007FFFF
+801DADA0  00621821  addu $v1, $v1, $v0  
+801DADA4  000314c3  sra $v0, $v1, 0x13  
+801DADA8  00021080  sll $v0, $v0, 2  
+801DADAC  8c83001c  lw $v1, 0x1c($a0)  
+801DADB0  8ca40004  lw $a0, 4($a1)  
+801DADB4  00621821  addu $v1, $v1, $v0  
+801DADB8  04810002  bgez $a0, 0x801dadc4  
+801DADBC  aca30008  sw $v1, 8($a1)  
+801DADC0  aca00004  sw $zero, 4($a1)  
+801DADC4  03e00008  jr $ra  
+801DADC8  00000000  nop   
+
+801DADCC <fn>
+801DADCC  27bdff98  addiu $sp, $sp, -0x68  
+801DADD0  afb00040  sw $s0, 0x40($sp)  
+801DADD4  00808021  move $s0, $a0  
+801DADD8  afb40050  sw $s4, 0x50($sp)  
+801DADDC  00a0a021  move $s4, $a1  
+801DADE0  00141200  sll $v0, $s4, 8  
+801DADE4  24430514  addiu $v1, $v0, 0x514  ; = 00070514
+801DADE8  afb7005c  sw $s7, 0x5c($sp)  
+801DADEC  0203b821  addu $s7, $s0, $v1  
+801DADF0  afb10044  sw $s1, 0x44($sp)  
+801DADF4  26f1002c  addiu $s1, $s7, 0x2c  
+801DADF8  24420414  addiu $v0, $v0, 0x414  ; = 00070414
+801DADFC  afb60058  sw $s6, 0x58($sp)  
+801DAE00  0202b021  addu $s6, $s0, $v0  
+801DAE04  afb20048  sw $s2, 0x48($sp)  
+801DAE08  26d2002c  addiu $s2, $s6, 0x2c  
+801DAE0C  afbf0060  sw $ra, 0x60($sp)  
+801DAE10  afb50054  sw $s5, 0x54($sp)  
+801DAE14  afb3004c  sw $s3, 0x4c($sp)  
+801DAE18  92020001  lbu $v0, 1($s0)  
+801DAE1C  00000000  nop   
+801DAE20  1440001c  bnez $v0, 0x801dae94  
+801DAE24  26150040  addiu $s5, $s0, 0x40  
+801DAE28  02202021  move $a0, $s1  
+801DAE2C  00141100  sll $v0, $s4, 4  
+801DAE30  3c05801e  lui $a1, 0x801e  
+801DAE34  24a5c754  addiu $a1, $a1, -0x38ac  ; = 801DC754
+801DAE38  0c076b2f  jal 0x801dacbc  ; overlay
+801DAE3C  00452821  addu $a1, $v0, $a1  
+801DAE40  3c02801e  lui $v0, 0x801e  
+801DAE44  244bc7b4  addiu $t3, $v0, -0x384c  ; = 801DC7B4
+801DAE48  8e080040  lw $t0, 0x40($s0)  
+801DAE4C  8e090044  lw $t1, 0x44($s0)  
+801DAE50  8e0a0048  lw $t2, 0x48($s0)  
+801DAE54  ad680000  sw $t0, ($t3)  
+801DAE58  ad690004  sw $t1, 4($t3)  
+801DAE5C  ad6a0008  sw $t2, 8($t3)  
+801DAE60  8e08004c  lw $t0, 0x4c($s0)  
+801DAE64  8e090050  lw $t1, 0x50($s0)  
+801DAE68  8e0a0054  lw $t2, 0x54($s0)  
+801DAE6C  ad68000c  sw $t0, 0xc($t3)  
+801DAE70  ad690010  sw $t1, 0x10($t3)  
+801DAE74  ad6a0014  sw $t2, 0x14($t3)  
+801DAE78  8e080058  lw $t0, 0x58($s0)  
+801DAE7C  8e09005c  lw $t1, 0x5c($s0)  
+801DAE80  ad680018  sw $t0, 0x18($t3)  
+801DAE84  ad69001c  sw $t1, 0x1c($t3)  
+801DAE88  3c02801e  lui $v0, 0x801e  
+801DAE8C  08076c2f  j 0x801db0bc  ; overlay
+801DAE90  ac40c7d4  sw $zero, -0x382c($v0)  ; -> 801DC7D4
+801DAE94  3c028006  lui $v0, 0x8006  
+801DAE98  904274a4  lbu $v0, 0x74a4($v0)  ; -> 800674A4
+801DAE9C  00000000  nop   
+801DAEA0  14400012  bnez $v0, 0x801daeec  
+801DAEA4  3c02801e  lui $v0, 0x801e  
+801DAEA8  3c02801e  lui $v0, 0x801e  
+801DAEAC  2442c7b4  addiu $v0, $v0, -0x384c  ; = 801DC7B4
+801DAEB0  84440010  lh $a0, 0x10($v0)  ; -> 801E0010
+801DAEB4  84450004  lh $a1, 4($v0)  ; -> 801E0004
+801DAEB8  0c013117  jal 0x8004c45c  ; EXE
+801DAEBC  00000000  nop   
+801DAEC0  86240010  lh $a0, 0x10($s1)  
+801DAEC4  86250004  lh $a1, 4($s1)  
+801DAEC8  0c013117  jal 0x8004c45c  ; EXE
+801DAECC  00408021  move $s0, $v0  
+801DAED0  00501023  subu $v0, $v0, $s0  
+801DAED4  04410002  bgez $v0, 0x801daee0  
+801DAED8  00000000  nop   
+801DAEDC  00021023  negu $v0, $v0  
+801DAEE0  3c03801e  lui $v1, 0x801e  
+801DAEE4  ac62c7d4  sw $v0, -0x382c($v1)  ; -> 801DC7D4
+801DAEE8  3c02801e  lui $v0, 0x801e  
+801DAEEC  86a30004  lh $v1, 4($s5)  
+801DAEF0  8c47c7d4  lw $a3, -0x382c($v0)  ; -> 801DC7D4
+801DAEF4  00000000  nop   
+801DAEF8  00670018  mult $v1, $a3  
+801DAEFC  3c02801e  lui $v0, 0x801e  
+801DAF00  2442c754  addiu $v0, $v0, -0x38ac  ; = 801DC754
+801DAF04  00141900  sll $v1, $s4, 4  
+801DAF08  00629821  addu $s3, $v1, $v0  
+801DAF0C  8e220014  lw $v0, 0x14($s1)  
+801DAF10  8e630000  lw $v1, ($s3)  
+801DAF14  00000000  nop   
+801DAF18  00431023  subu $v0, $v0, $v1  
+801DAF1C  00021fc2  srl $v1, $v0, 0x1f  
+801DAF20  00431021  addu $v0, $v0, $v1  
+801DAF24  00002012  mflo $a0  
+801DAF28  04810004  bgez $a0, 0x801daf3c  
+801DAF2C  00021843  sra $v1, $v0, 1  
+801DAF30  3c020001  lui $v0, 1  
+801DAF34  3442ffff  ori $v0, $v0, 0xffff  ; = 0001FFFF
+801DAF38  00822021  addu $a0, $a0, $v0  
+801DAF3C  00041443  sra $v0, $a0, 0x11  
+801DAF40  00623021  addu $a2, $v1, $v0  
+801DAF44  afa60010  sw $a2, 0x10($sp)  
+801DAF48  8e630004  lw $v1, 4($s3)  
+801DAF4C  8e220018  lw $v0, 0x18($s1)  
+801DAF50  00000000  nop   
+801DAF54  00621823  subu $v1, $v1, $v0  
+801DAF58  24020020  addiu $v0, $zero, 0x20  
+801DAF5C  00431023  subu $v0, $v0, $v1  
+801DAF60  00021fc2  srl $v1, $v0, 0x1f  
+801DAF64  00431021  addu $v0, $v0, $v1  
+801DAF68  00022843  sra $a1, $v0, 1  
+801DAF6C  afa50014  sw $a1, 0x14($sp)  
+801DAF70  86a20010  lh $v0, 0x10($s5)  
+801DAF74  00000000  nop   
+801DAF78  00470018  mult $v0, $a3  
+801DAF7C  8e630008  lw $v1, 8($s3)  
+801DAF80  8e22001c  lw $v0, 0x1c($s1)  
+801DAF84  00000000  nop   
+801DAF88  00431023  subu $v0, $v0, $v1  
+801DAF8C  00021fc2  srl $v1, $v0, 0x1f  
+801DAF90  00431021  addu $v0, $v0, $v1  
+801DAF94  00002012  mflo $a0  
+801DAF98  04810004  bgez $a0, 0x801dafac  
+801DAF9C  00021843  sra $v1, $v0, 1  
+801DAFA0  3c020001  lui $v0, 1  
+801DAFA4  3442ffff  ori $v0, $v0, 0xffff  ; = 0001FFFF
+801DAFA8  00822021  addu $a0, $a0, $v0  
+801DAFAC  00041443  sra $v0, $a0, 0x11  
+801DAFB0  00621821  addu $v1, $v1, $v0  
+801DAFB4  04a10008  bgez $a1, 0x801dafd8  
+801DAFB8  afa30018  sw $v1, 0x18($sp)  
+801DAFBC  00061040  sll $v0, $a2, 1  
+801DAFC0  afa20010  sw $v0, 0x10($sp)  
+801DAFC4  00031040  sll $v0, $v1, 1  
+801DAFC8  00431021  addu $v0, $v0, $v1  
+801DAFCC  00021040  sll $v0, $v0, 1  
+801DAFD0  afa00014  sw $zero, 0x14($sp)  
+801DAFD4  afa20018  sw $v0, 0x18($sp)  
+801DAFD8  27a40010  addiu $a0, $sp, 0x10  
+801DAFDC  0c01296f  jal 0x8004a5bc  ; EXE
+801DAFE0  00802821  move $a1, $a0  
+801DAFE4  00142040  sll $a0, $s4, 1  
+801DAFE8  00942021  addu $a0, $a0, $s4  
+801DAFEC  86430002  lh $v1, 2($s2)  
+801DAFF0  24840004  addiu $a0, $a0, 4  
+801DAFF4  0064001a  div $zero, $v1, $a0  
+801DAFF8  00001812  mflo $v1  
+801DAFFC  97a20010  lhu $v0, 0x10($sp)  
+801DB000  00000000  nop   
+801DB004  00431021  addu $v0, $v0, $v1  
+801DB008  a6220002  sh $v0, 2($s1)  
+801DB00C  86430008  lh $v1, 8($s2)  
+801DB010  00000000  nop   
+801DB014  0064001a  div $zero, $v1, $a0  
+801DB018  00001812  mflo $v1  
+801DB01C  97a20014  lhu $v0, 0x14($sp)  
+801DB020  00000000  nop   
+801DB024  00431021  addu $v0, $v0, $v1  
+801DB028  a6220008  sh $v0, 8($s1)  
+801DB02C  8643000e  lh $v1, 0xe($s2)  
+801DB030  00000000  nop   
+801DB034  0064001a  div $zero, $v1, $a0  
+801DB038  00001812  mflo $v1  
+801DB03C  97a20018  lhu $v0, 0x18($sp)  
+801DB040  00000000  nop   
+801DB044  00431021  addu $v0, $v0, $v1  
+801DB048  a622000e  sh $v0, 0xe($s1)  
+801DB04C  96c2002c  lhu $v0, 0x2c($s6)  
+801DB050  00000000  nop   
+801DB054  a6e2002c  sh $v0, 0x2c($s7)  
+801DB058  96420006  lhu $v0, 6($s2)  
+801DB05C  00000000  nop   
+801DB060  a6220006  sh $v0, 6($s1)  
+801DB064  9642000c  lhu $v0, 0xc($s2)  
+801DB068  00000000  nop   
+801DB06C  a622000c  sh $v0, 0xc($s1)  
+801DB070  96420004  lhu $v0, 4($s2)  
+801DB074  27b00020  addiu $s0, $sp, 0x20  
+801DB078  a6220004  sh $v0, 4($s1)  
+801DB07C  9642000a  lhu $v0, 0xa($s2)  
+801DB080  02002821  move $a1, $s0  
+801DB084  a622000a  sh $v0, 0xa($s1)  
+801DB088  96420010  lhu $v0, 0x10($s2)  
+801DB08C  02202021  move $a0, $s1  
+801DB090  0c012e87  jal 0x8004ba1c  ; EXE
+801DB094  a6220010  sh $v0, 0x10($s1)  
+801DB098  02002021  move $a0, $s0  
+801DB09C  0c076ab6  jal 0x801daad8  ; overlay
+801DB0A0  02002821  move $a1, $s0  
+801DB0A4  02002021  move $a0, $s0  
+801DB0A8  0c012e87  jal 0x8004ba1c  ; EXE
+801DB0AC  02202821  move $a1, $s1  
+801DB0B0  02202021  move $a0, $s1  
+801DB0B4  0c076b2f  jal 0x801dacbc  ; overlay
+801DB0B8  02602821  move $a1, $s3  
+801DB0BC  8fbf0060  lw $ra, 0x60($sp)  
+801DB0C0  8fb7005c  lw $s7, 0x5c($sp)  
+801DB0C4  8fb60058  lw $s6, 0x58($sp)  
+801DB0C8  8fb50054  lw $s5, 0x54($sp)  
+801DB0CC  8fb40050  lw $s4, 0x50($sp)  
+801DB0D0  8fb3004c  lw $s3, 0x4c($sp)  
+801DB0D4  8fb20048  lw $s2, 0x48($sp)  
+801DB0D8  8fb10044  lw $s1, 0x44($sp)  
+801DB0DC  8fb00040  lw $s0, 0x40($sp)  
+801DB0E0  03e00008  jr $ra  
+801DB0E4  27bd0068  addiu $sp, $sp, 0x68  
+
+801DB0E8 <fn>
+801DB0E8  27bdffa8  addiu $sp, $sp, -0x58  
+801DB0EC  afb10044  sw $s1, 0x44($sp)  
+801DB0F0  00808821  move $s1, $a0  
+801DB0F4  afb3004c  sw $s3, 0x4c($sp)  
+801DB0F8  00a09821  move $s3, $a1  
+801DB0FC  afb20048  sw $s2, 0x48($sp)  
+801DB100  00c09021  move $s2, $a2  
+801DB104  afbf0050  sw $ra, 0x50($sp)  
+801DB108  12200075  beqz $s1, 0x801db2e0  
+801DB10C  afb00040  sw $s0, 0x40($sp)  
+801DB110  8e430000  lw $v1, ($s2)  
+801DB114  8e220008  lw $v0, 8($s1)  
+801DB118  00000000  nop   
+801DB11C  00620018  mult $v1, $v0  
+801DB120  00003812  mflo $a3  
+801DB124  00071303  sra $v0, $a3, 0xc  
+801DB128  afa20010  sw $v0, 0x10($sp)  
+801DB12C  8e430004  lw $v1, 4($s2)  
+801DB130  8e22000c  lw $v0, 0xc($s1)  
+801DB134  00000000  nop   
+801DB138  00620018  mult $v1, $v0  
+801DB13C  00003812  mflo $a3  
+801DB140  00071303  sra $v0, $a3, 0xc  
+801DB144  afa20014  sw $v0, 0x14($sp)  
+801DB148  8e430008  lw $v1, 8($s2)  
+801DB14C  8e220010  lw $v0, 0x10($s1)  
+801DB150  00000000  nop   
+801DB154  00620018  mult $v1, $v0  
+801DB158  00003812  mflo $a3  
+801DB15C  00071303  sra $v0, $a3, 0xc  
+801DB160  afa20018  sw $v0, 0x18($sp)  
+801DB164  8e230018  lw $v1, 0x18($s1)  
+801DB168  8e420000  lw $v0, ($s2)  
+801DB16C  00000000  nop   
+801DB170  00620018  mult $v1, $v0  
+801DB174  8e230028  lw $v1, 0x28($s1)  
+801DB178  00003812  mflo $a3  
+801DB17C  00071303  sra $v0, $a3, 0xc  
+801DB180  ac620014  sw $v0, 0x14($v1)  ; -> 801E0014
+801DB184  8e23001c  lw $v1, 0x1c($s1)  
+801DB188  8e420004  lw $v0, 4($s2)  
+801DB18C  00000000  nop   
+801DB190  00620018  mult $v1, $v0  
+801DB194  8e230028  lw $v1, 0x28($s1)  
+801DB198  00003812  mflo $a3  
+801DB19C  00071303  sra $v0, $a3, 0xc  
+801DB1A0  ac620018  sw $v0, 0x18($v1)  ; -> 801E0018
+801DB1A4  8e230020  lw $v1, 0x20($s1)  
+801DB1A8  8e420008  lw $v0, 8($s2)  
+801DB1AC  00000000  nop   
+801DB1B0  00620018  mult $v1, $v0  
+801DB1B4  02602021  move $a0, $s3  
+801DB1B8  2626002c  addiu $a2, $s1, 0x2c  
+801DB1BC  3c10801e  lui $s0, 0x801e  
+801DB1C0  8e230028  lw $v1, 0x28($s1)  
+801DB1C4  00003812  mflo $a3  
+801DB1C8  00071303  sra $v0, $a3, 0xc  
+801DB1CC  ac62001c  sw $v0, 0x1c($v1)  ; -> 801E001C
+801DB1D0  9202c8e7  lbu $v0, -0x3719($s0)  ; -> 801DC8E7
+801DB1D4  8e250028  lw $a1, 0x28($s1)  
+801DB1D8  24420001  addiu $v0, $v0, 1  ; = 00010001
+801DB1DC  0c012adb  jal 0x8004ab6c  ; EXE
+801DB1E0  a202c8e7  sb $v0, -0x3719($s0)  ; -> 801DC8E7
+801DB1E4  9203c8e7  lbu $v1, -0x3719($s0)  ; -> 801DC8E7
+801DB1E8  24020005  addiu $v0, $zero, 5  
+801DB1EC  14620005  bne $v1, $v0, 0x801db204  
+801DB1F0  24020006  addiu $v0, $zero, 6  
+801DB1F4  3c028007  lui $v0, 0x8007  
+801DB1F8  8c449384  lw $a0, -0x6c7c($v0)  ; -> 80069384
+801DB1FC  08076c9e  j 0x801db278  ; overlay
+801DB200  00002821  move $a1, $zero  
+801DB204  14620005  bne $v1, $v0, 0x801db21c  
+801DB208  24020007  addiu $v0, $zero, 7  
+801DB20C  3c028007  lui $v0, 0x8007  
+801DB210  8c449384  lw $a0, -0x6c7c($v0)  ; -> 80069384
+801DB214  08076c9e  j 0x801db278  ; overlay
+801DB218  24050001  addiu $a1, $zero, 1  
+801DB21C  14620005  bne $v1, $v0, 0x801db234  
+801DB220  24020008  addiu $v0, $zero, 8  
+801DB224  3c028007  lui $v0, 0x8007  
+801DB228  8c449384  lw $a0, -0x6c7c($v0)  ; -> 80069384
+801DB22C  08076c9e  j 0x801db278  ; overlay
+801DB230  24050002  addiu $a1, $zero, 2  
+801DB234  14620005  bne $v1, $v0, 0x801db24c  
+801DB238  24020009  addiu $v0, $zero, 9  
+801DB23C  3c028007  lui $v0, 0x8007  
+801DB240  8c449384  lw $a0, -0x6c7c($v0)  ; -> 80069384
+801DB244  08076c9e  j 0x801db278  ; overlay
+801DB248  24050003  addiu $a1, $zero, 3  
+801DB24C  14620005  bne $v1, $v0, 0x801db264  
+801DB250  2402000a  addiu $v0, $zero, 0xa  
+801DB254  3c028007  lui $v0, 0x8007  
+801DB258  8c449384  lw $a0, -0x6c7c($v0)  ; -> 80069384
+801DB25C  08076c9e  j 0x801db278  ; overlay
+801DB260  24050004  addiu $a1, $zero, 4  
+801DB264  14620007  bne $v1, $v0, 0x801db284  
+801DB268  02602821  move $a1, $s3  
+801DB26C  3c028007  lui $v0, 0x8007  
+801DB270  8c449384  lw $a0, -0x6c7c($v0)  ; -> 80069384
+801DB274  24050005  addiu $a1, $zero, 5  
+801DB278  0c076b73  jal 0x801dadcc  ; overlay
+801DB27C  00000000  nop   
+801DB280  02602821  move $a1, $s3  
+801DB284  8e28002c  lw $t0, 0x2c($s1)  
+801DB288  8e290030  lw $t1, 0x30($s1)  
+801DB28C  8e2a0034  lw $t2, 0x34($s1)  
+801DB290  8e270038  lw $a3, 0x38($s1)  
+801DB294  afa80020  sw $t0, 0x20($sp)  
+801DB298  afa90024  sw $t1, 0x24($sp)  
+801DB29C  afaa0028  sw $t2, 0x28($sp)  
+801DB2A0  afa7002c  sw $a3, 0x2c($sp)  
+801DB2A4  8e28003c  lw $t0, 0x3c($s1)  
+801DB2A8  8e290040  lw $t1, 0x40($s1)  
+801DB2AC  8e2a0044  lw $t2, 0x44($s1)  
+801DB2B0  8e270048  lw $a3, 0x48($s1)  
+801DB2B4  afa80030  sw $t0, 0x30($sp)  
+801DB2B8  afa90034  sw $t1, 0x34($sp)  
+801DB2BC  afaa0038  sw $t2, 0x38($sp)  
+801DB2C0  afa7003c  sw $a3, 0x3c($sp)  
+801DB2C4  8e2400e4  lw $a0, 0xe4($s1)  
+801DB2C8  0c076c3a  jal 0x801db0e8  ; overlay
+801DB2CC  02403021  move $a2, $s2  
+801DB2D0  27a50020  addiu $a1, $sp, 0x20  
+801DB2D4  8e2400e8  lw $a0, 0xe8($s1)  
+801DB2D8  0c076c3a  jal 0x801db0e8  ; overlay
+801DB2DC  27a60010  addiu $a2, $sp, 0x10  
+801DB2E0  8fbf0050  lw $ra, 0x50($sp)  
+801DB2E4  8fb3004c  lw $s3, 0x4c($sp)  
+801DB2E8  8fb20048  lw $s2, 0x48($sp)  
+801DB2EC  8fb10044  lw $s1, 0x44($sp)  
+801DB2F0  8fb00040  lw $s0, 0x40($sp)  
+801DB2F4  03e00008  jr $ra  
+801DB2F8  27bd0058  addiu $sp, $sp, 0x58  
+801DB2FC  27bdff88  addiu $sp, $sp, -0x78  
+801DB300  afb1005c  sw $s1, 0x5c($sp)  
+801DB304  00808821  move $s1, $a0  
+801DB308  afb30064  sw $s3, 0x64($sp)  
+801DB30C  00c09821  move $s3, $a2  
+801DB310  afbf0070  sw $ra, 0x70($sp)  
+801DB314  afb5006c  sw $s5, 0x6c($sp)  
+801DB318  afb40068  sw $s4, 0x68($sp)  
+801DB31C  afb20060  sw $s2, 0x60($sp)  
+801DB320  afb00058  sw $s0, 0x58($sp)  
+801DB324  8e630000  lw $v1, ($s3)  
+801DB328  8e220008  lw $v0, 8($s1)  
+801DB32C  00000000  nop   
+801DB330  00620018  mult $v1, $v0  
+801DB334  00a09021  move $s2, $a1  
+801DB338  8fb40088  lw $s4, 0x88($sp)  
+801DB33C  8fa5008c  lw $a1, 0x8c($sp)  
+801DB340  00004012  mflo $t0  
+801DB344  00081303  sra $v0, $t0, 0xc  
+801DB348  afa20018  sw $v0, 0x18($sp)  
+801DB34C  8e630004  lw $v1, 4($s3)  
+801DB350  8e22000c  lw $v0, 0xc($s1)  
+801DB354  00000000  nop   
+801DB358  00620018  mult $v1, $v0  
+801DB35C  00004012  mflo $t0  
+801DB360  00081303  sra $v0, $t0, 0xc  
+801DB364  afa2001c  sw $v0, 0x1c($sp)  
+801DB368  8e630008  lw $v1, 8($s3)  
+801DB36C  8e220010  lw $v0, 0x10($s1)  
+801DB370  00000000  nop   
+801DB374  00620018  mult $v1, $v0  
+801DB378  00004012  mflo $t0  
+801DB37C  00081303  sra $v0, $t0, 0xc  
+801DB380  afa20020  sw $v0, 0x20($sp)  
+801DB384  8e240028  lw $a0, 0x28($s1)  
+801DB388  8e620000  lw $v0, ($s3)  
+801DB38C  8c830014  lw $v1, 0x14($a0)  
+801DB390  00000000  nop   
+801DB394  00620018  mult $v1, $v0  
+801DB398  00004012  mflo $t0  
+801DB39C  000811c3  sra $v0, $t0, 7  
+801DB3A0  ac820014  sw $v0, 0x14($a0)  
+801DB3A4  8e240028  lw $a0, 0x28($s1)  
+801DB3A8  8e620004  lw $v0, 4($s3)  
+801DB3AC  8c830018  lw $v1, 0x18($a0)  
+801DB3B0  00000000  nop   
+801DB3B4  00620018  mult $v1, $v0  
+801DB3B8  00004012  mflo $t0  
+801DB3BC  000811c3  sra $v0, $t0, 7  
+801DB3C0  ac820018  sw $v0, 0x18($a0)  
+801DB3C4  8e240028  lw $a0, 0x28($s1)  
+801DB3C8  8e620008  lw $v0, 8($s3)  
+801DB3CC  8c83001c  lw $v1, 0x1c($a0)  
+801DB3D0  00000000  nop   
+801DB3D4  00620018  mult $v1, $v0  
+801DB3D8  3c02801e  lui $v0, 0x801e  
+801DB3DC  a040c8e7  sb $zero, -0x3719($v0)  ; -> 801DC8E7
+801DB3E0  00004012  mflo $t0  
+801DB3E4  000811c3  sra $v0, $t0, 7  
+801DB3E8  ac82001c  sw $v0, 0x1c($a0)  
+801DB3EC  2a821000  slti $v0, $s4, 0x1000  
+801DB3F0  10400018  beqz $v0, 0x801db454  
+801DB3F4  00e0a821  move $s5, $a3  
+801DB3F8  27a40048  addiu $a0, $sp, 0x48  
+801DB3FC  8e230028  lw $v1, 0x28($s1)  
+801DB400  8e420014  lw $v0, 0x14($s2)  
+801DB404  8c630014  lw $v1, 0x14($v1)  ; -> 801E0014
+801DB408  02803021  move $a2, $s4  
+801DB40C  00431021  addu $v0, $v0, $v1  
+801DB410  afa20048  sw $v0, 0x48($sp)  
+801DB414  8e230028  lw $v1, 0x28($s1)  
+801DB418  8e420018  lw $v0, 0x18($s2)  
+801DB41C  8c630018  lw $v1, 0x18($v1)  ; -> 801E0018
+801DB420  24071000  addiu $a3, $zero, 0x1000  
+801DB424  00431021  addu $v0, $v0, $v1  
+801DB428  afa2004c  sw $v0, 0x4c($sp)  
+801DB42C  8e230028  lw $v1, 0x28($s1)  
+801DB430  8e42001c  lw $v0, 0x1c($s2)  
+801DB434  8c63001c  lw $v1, 0x1c($v1)  ; -> 801E001C
+801DB438  00f43823  subu $a3, $a3, $s4  
+801DB43C  00431021  addu $v0, $v0, $v1  
+801DB440  afa20050  sw $v0, 0x50($sp)  
+801DB444  0c0129f3  jal 0x8004a7cc  ; EXE
+801DB448  afa50010  sw $a1, 0x10($sp)  
+801DB44C  08076d28  j 0x801db4a0  ; overlay
+801DB450  02402021  move $a0, $s2  
+801DB454  8e230028  lw $v1, 0x28($s1)  
+801DB458  8e420014  lw $v0, 0x14($s2)  
+801DB45C  8c630014  lw $v1, 0x14($v1)  ; -> 801E0014
+801DB460  00000000  nop   
+801DB464  00431021  addu $v0, $v0, $v1  
+801DB468  aca20000  sw $v0, ($a1)  ; -> 801E0000
+801DB46C  8e230028  lw $v1, 0x28($s1)  
+801DB470  8e420018  lw $v0, 0x18($s2)  
+801DB474  8c630018  lw $v1, 0x18($v1)  ; -> 801E0018
+801DB478  00000000  nop   
+801DB47C  00431021  addu $v0, $v0, $v1  
+801DB480  aca20004  sw $v0, 4($a1)  ; -> 801E0004
+801DB484  8e230028  lw $v1, 0x28($s1)  
+801DB488  8e42001c  lw $v0, 0x1c($s2)  
+801DB48C  8c63001c  lw $v1, 0x1c($v1)  ; -> 801E001C
+801DB490  00000000  nop   
+801DB494  00431021  addu $v0, $v0, $v1  
+801DB498  aca20008  sw $v0, 8($a1)  ; -> 801E0008
+801DB49C  02402021  move $a0, $s2  
+801DB4A0  8e250028  lw $a1, 0x28($s1)  
+801DB4A4  27b00028  addiu $s0, $sp, 0x28  
+801DB4A8  0c012adb  jal 0x8004ab6c  ; EXE
+801DB4AC  02003021  move $a2, $s0  
+801DB4B0  2a821000  slti $v0, $s4, 0x1000  
+801DB4B4  10400010  beqz $v0, 0x801db4f8  
+801DB4B8  02002021  move $a0, $s0  
+801DB4BC  02a02821  move $a1, $s5  
+801DB4C0  02a03021  move $a2, $s5  
+801DB4C4  02803821  move $a3, $s4  
+801DB4C8  24020001  addiu $v0, $zero, 1  
+801DB4CC  0c0055c6  jal 0x80015718  ; EXE
+801DB4D0  afa20010  sw $v0, 0x10($sp)  
+801DB4D4  27a4003c  addiu $a0, $sp, 0x3c  
+801DB4D8  26a50014  addiu $a1, $s5, 0x14  
+801DB4DC  02803021  move $a2, $s4  
+801DB4E0  24071000  addiu $a3, $zero, 0x1000  
+801DB4E4  00e63823  subu $a3, $a3, $a2  
+801DB4E8  0c0129f3  jal 0x8004a7cc  ; EXE
+801DB4EC  afa50010  sw $a1, 0x10($sp)  
+801DB4F0  08076d42  j 0x801db508  ; overlay
+801DB4F4  2624002c  addiu $a0, $s1, 0x2c  
+801DB4F8  02a02021  move $a0, $s5  
+801DB4FC  0c00782a  jal 0x8001e0a8  ; EXE
+801DB500  02002821  move $a1, $s0  
+801DB504  2624002c  addiu $a0, $s1, 0x2c  
+801DB508  0c00782a  jal 0x8001e0a8  ; EXE
+801DB50C  02a02821  move $a1, $s5  
+801DB510  02402821  move $a1, $s2  
+801DB514  8e2400e4  lw $a0, 0xe4($s1)  
+801DB518  0c076c3a  jal 0x801db0e8  ; overlay
+801DB51C  02603021  move $a2, $s3  
+801DB520  02a02821  move $a1, $s5  
+801DB524  8e2400e8  lw $a0, 0xe8($s1)  
+801DB528  0c076c3a  jal 0x801db0e8  ; overlay
+801DB52C  27a60018  addiu $a2, $sp, 0x18  
+801DB530  8fbf0070  lw $ra, 0x70($sp)  
+801DB534  8fb5006c  lw $s5, 0x6c($sp)  
+801DB538  8fb40068  lw $s4, 0x68($sp)  
+801DB53C  8fb30064  lw $s3, 0x64($sp)  
+801DB540  8fb20060  lw $s2, 0x60($sp)  
+801DB544  8fb1005c  lw $s1, 0x5c($sp)  
+801DB548  8fb00058  lw $s0, 0x58($sp)  
+801DB54C  03e00008  jr $ra  
+801DB550  27bd0078  addiu $sp, $sp, 0x78  
+801DB554  248236b4  addiu $v0, $a0, 0x36b4  
+801DB558  240b0001  addiu $t3, $zero, 1  
+801DB55C  240a0002  addiu $t2, $zero, 2  
+801DB560  24090003  addiu $t1, $zero, 3  
+801DB564  24030004  addiu $v1, $zero, 4  
+801DB568  a08036b4  sb $zero, 0x36b4($a0)  
+801DB56C  a043000b  sb $v1, 0xb($v0)  ; -> 801E000B
+801DB570  24030005  addiu $v1, $zero, 5  
+801DB574  240e0006  addiu $t6, $zero, 6  
+801DB578  240d0007  addiu $t5, $zero, 7  
+801DB57C  a043000c  sb $v1, 0xc($v0)  ; -> 801E000C
+801DB580  24030008  addiu $v1, $zero, 8  
+801DB584  240c0009  addiu $t4, $zero, 9  
+801DB588  a043000f  sb $v1, 0xf($v0)  ; -> 801E000F
+801DB58C  2403000a  addiu $v1, $zero, 0xa  
+801DB590  2408000b  addiu $t0, $zero, 0xb  
+801DB594  a0430011  sb $v1, 0x11($v0)  ; -> 801E0011
+801DB598  2403000c  addiu $v1, $zero, 0xc  
+801DB59C  2407000d  addiu $a3, $zero, 0xd  
+801DB5A0  a0430013  sb $v1, 0x13($v0)  ; -> 801E0013
+801DB5A4  2403000e  addiu $v1, $zero, 0xe  
+801DB5A8  2405000f  addiu $a1, $zero, 0xf  
+801DB5AC  a0430015  sb $v1, 0x15($v0)  ; -> 801E0015
+801DB5B0  24030010  addiu $v1, $zero, 0x10  
+801DB5B4  a0430017  sb $v1, 0x17($v0)  ; -> 801E0017
+801DB5B8  24030011  addiu $v1, $zero, 0x11  
+801DB5BC  24060012  addiu $a2, $zero, 0x12  
+801DB5C0  a04b0001  sb $t3, 1($v0)  ; -> 801E0001
+801DB5C4  a04a0002  sb $t2, 2($v0)  ; -> 801E0002
+801DB5C8  a0490003  sb $t1, 3($v0)  ; -> 801E0003
+801DB5CC  a04e000d  sb $t6, 0xd($v0)  ; -> 801E000D
+801DB5D0  a04d000e  sb $t5, 0xe($v0)  ; -> 801E000E
+801DB5D4  a04c0010  sb $t4, 0x10($v0)  ; -> 801E0010
+801DB5D8  a0480012  sb $t0, 0x12($v0)  ; -> 801E0012
+801DB5DC  a0470014  sb $a3, 0x14($v0)  ; -> 801E0014
+801DB5E0  a0450016  sb $a1, 0x16($v0)  ; -> 801E0016
+801DB5E4  a0430018  sb $v1, 0x18($v0)  ; -> 801E0018
+801DB5E8  a0460019  sb $a2, 0x19($v0)  ; -> 801E0019
+801DB5EC  248236d2  addiu $v0, $a0, 0x36d2  
+801DB5F0  24030017  addiu $v1, $zero, 0x17  
+801DB5F4  a08036d2  sb $zero, 0x36d2($a0)  
+801DB5F8  a043000a  sb $v1, 0xa($v0)  ; -> 801E000A
+801DB5FC  24030014  addiu $v1, $zero, 0x14  
+801DB600  a043000b  sb $v1, 0xb($v0)  ; -> 801E000B
+801DB604  24030015  addiu $v1, $zero, 0x15  
+801DB608  a043000d  sb $v1, 0xd($v0)  ; -> 801E000D
+801DB60C  24030016  addiu $v1, $zero, 0x16  
+801DB610  a043000e  sb $v1, 0xe($v0)  ; -> 801E000E
+801DB614  24030018  addiu $v1, $zero, 0x18  
+801DB618  a043000f  sb $v1, 0xf($v0)  ; -> 801E000F
+801DB61C  24030019  addiu $v1, $zero, 0x19  
+801DB620  a04b0001  sb $t3, 1($v0)  ; -> 801E0001
+801DB624  a04a0002  sb $t2, 2($v0)  ; -> 801E0002
+801DB628  a0490003  sb $t1, 3($v0)  ; -> 801E0003
+801DB62C  a0480007  sb $t0, 7($v0)  ; -> 801E0007
+801DB630  a0470008  sb $a3, 8($v0)  ; -> 801E0008
+801DB634  a0450009  sb $a1, 9($v0)  ; -> 801E0009
+801DB638  a046000c  sb $a2, 0xc($v0)  ; -> 801E000C
+801DB63C  a0430010  sb $v1, 0x10($v0)  ; -> 801E0010
+801DB640  a04e0004  sb $t6, 4($v0)  ; -> 801E0004
+801DB644  a04d0005  sb $t5, 5($v0)  ; -> 801E0005
+801DB648  a04c0006  sb $t4, 6($v0)  ; -> 801E0006
+801DB64C  24020013  addiu $v0, $zero, 0x13  
+801DB650  a08236f2  sb $v0, 0x36f2($a0)  
+801DB654  03e00008  jr $ra  
+801DB658  a08536f3  sb $a1, 0x36f3($a0)  
+
+801DB65C <fn>
+801DB65C  27bdffd0  addiu $sp, $sp, -0x30  
+801DB660  afb30024  sw $s3, 0x24($sp)  
+801DB664  00809821  move $s3, $a0  
+801DB668  26640014  addiu $a0, $s3, 0x14  
+801DB66C  2ca2006b  sltiu $v0, $a1, 0x6b  
+801DB670  afbf0028  sw $ra, 0x28($sp)  
+801DB674  afb20020  sw $s2, 0x20($sp)  
+801DB678  afb1001c  sw $s1, 0x1c($sp)  
+801DB67C  104000fa  beqz $v0, 0x801dba68  
+801DB680  afb00018  sw $s0, 0x18($sp)  
+801DB684  3c02801e  lui $v0, 0x801e  
+801DB688  2442a8fc  addiu $v0, $v0, -0x5704  ; = 801DA8FC
+801DB68C  00051880  sll $v1, $a1, 2  
+801DB690  00621821  addu $v1, $v1, $v0  
+801DB694  8c620000  lw $v0, ($v1)  ; -> 801E0000
+801DB698  00000000  nop   
+801DB69C  00400008  jr $v0  
+801DB6A0  00000000  nop   
+
+801DB6A4 <fn>
+801DB6A4  24821600  addiu $v0, $a0, 0x1600  
+801DB6A8  ac8215e8  sw $v0, 0x15e8($a0)  
+801DB6AC  24020016  addiu $v0, $zero, 0x16  
+801DB6B0  08076e9a  j 0x801dba68  ; overlay
+801DB6B4  a26236e0  sb $v0, 0x36e0($s3)  
+
+801DB6B8 <fn>
+801DB6B8  24821a00  addiu $v0, $a0, 0x1a00  
+801DB6BC  ac8215e8  sw $v0, 0x15e8($a0)  
+801DB6C0  2402001a  addiu $v0, $zero, 0x1a  
+801DB6C4  08076e9a  j 0x801dba68  ; overlay
+801DB6C8  a26236e0  sb $v0, 0x36e0($s3)  
+
+801DB6CC <fn>
+801DB6CC  24821c00  addiu $v0, $a0, 0x1c00  
+801DB6D0  ac8215e8  sw $v0, 0x15e8($a0)  
+801DB6D4  2402001c  addiu $v0, $zero, 0x1c  
+801DB6D8  08076e9a  j 0x801dba68  ; overlay
+801DB6DC  a26236e0  sb $v0, 0x36e0($s3)  
+
+801DB6E0 <fn>
+801DB6E0  24821900  addiu $v0, $a0, 0x1900  
+801DB6E4  08076dc0  j 0x801db700  ; overlay
+801DB6E8  24030019  addiu $v1, $zero, 0x19  
+
+801DB6EC <fn>
+801DB6EC  24821b00  addiu $v0, $a0, 0x1b00  
+801DB6F0  08076dc0  j 0x801db700  ; overlay
+801DB6F4  2403001b  addiu $v1, $zero, 0x1b  
+
+801DB6F8 <fn>
+801DB6F8  24821d00  addiu $v0, $a0, 0x1d00  
+801DB6FC  2403001d  addiu $v1, $zero, 0x1d  
+801DB700  ac8218e8  sw $v0, 0x18e8($a0)  
+801DB704  3c02801e  lui $v0, 0x801e  
+801DB708  a26336e2  sb $v1, 0x36e2($s3)  
+801DB70C  08076e9a  j 0x801dba68  ; overlay
+801DB710  a043c8e8  sb $v1, -0x3718($v0)  ; -> 801DC8E8
+
+801DB714 <fn>
+801DB714  3c10801e  lui $s0, 0x801e  
+801DB718  9202c7d8  lbu $v0, -0x3828($s0)  ; -> 801DC7D8
+801DB71C  00000000  nop   
+801DB720  104000d1  beqz $v0, 0x801dba68  
+801DB724  3c038005  lui $v1, 0x8005  
+801DB728  92640003  lbu $a0, 3($s3)  
+801DB72C  24637e54  addiu $v1, $v1, 0x7e54  ; = 80057E54
+801DB730  000410c0  sll $v0, $a0, 3  
+801DB734  00441023  subu $v0, $v0, $a0  
+801DB738  000210c0  sll $v0, $v0, 3  
+801DB73C  00431021  addu $v0, $v0, $v1  
+801DB740  8c47001c  lw $a3, 0x1c($v0)  ; -> 801E001C
+801DB744  00000000  nop   
+801DB748  94e20058  lhu $v0, 0x58($a3)  
+801DB74C  00000000  nop   
+801DB750  a7a20010  sh $v0, 0x10($sp)  
+801DB754  94e3005a  lhu $v1, 0x5a($a3)  
+801DB758  24020018  addiu $v0, $zero, 0x18  
+801DB75C  a7a20014  sh $v0, 0x14($sp)  
+801DB760  24020058  addiu $v0, $zero, 0x58  
+801DB764  a7a20016  sh $v0, 0x16($sp)  
+801DB768  a7a30012  sh $v1, 0x12($sp)  
+801DB76C  84e50028  lh $a1, 0x28($a3)  
+801DB770  84e6002a  lh $a2, 0x2a($a3)  
+801DB774  0c013411  jal 0x8004d044  ; EXE
+801DB778  27a40010  addiu $a0, $sp, 0x10  
+801DB77C  08076e9a  j 0x801dba68  ; overlay
+801DB780  a200c7d8  sb $zero, -0x3828($s0)  ; -> 801DC7D8
+
+801DB784 <fn>
+801DB784  3c11801e  lui $s1, 0x801e  
+801DB788  9222c7d8  lbu $v0, -0x3828($s1)  ; -> 801DC7D8
+801DB78C  24100001  addiu $s0, $zero, 1  
+801DB790  105000b5  beq $v0, $s0, 0x801dba68  
+801DB794  3c038005  lui $v1, 0x8005  
+801DB798  92640003  lbu $a0, 3($s3)  
+801DB79C  24637e54  addiu $v1, $v1, 0x7e54  ; = 80057E54
+801DB7A0  000410c0  sll $v0, $a0, 3  
+801DB7A4  00441023  subu $v0, $v0, $a0  
+801DB7A8  000210c0  sll $v0, $v0, 3  
+801DB7AC  00431021  addu $v0, $v0, $v1  
+801DB7B0  8c47001c  lw $a3, 0x1c($v0)  ; -> 801E001C
+801DB7B4  00000000  nop   
+801DB7B8  94e20058  lhu $v0, 0x58($a3)  
+801DB7BC  00000000  nop   
+801DB7C0  24420018  addiu $v0, $v0, 0x18  ; = 801E0018
+801DB7C4  a7a20010  sh $v0, 0x10($sp)  
+801DB7C8  94e3005a  lhu $v1, 0x5a($a3)  
+801DB7CC  24020018  addiu $v0, $zero, 0x18  
+801DB7D0  a7a20014  sh $v0, 0x14($sp)  
+801DB7D4  24020058  addiu $v0, $zero, 0x58  
+801DB7D8  08076e0e  j 0x801db838  ; overlay
+801DB7DC  a7a20016  sh $v0, 0x16($sp)  
+
+801DB7E0 <fn>
+801DB7E0  3c11801e  lui $s1, 0x801e  
+801DB7E4  9222c7d8  lbu $v0, -0x3828($s1)  ; -> 801DC7D8
+801DB7E8  24100002  addiu $s0, $zero, 2  
+801DB7EC  1050009e  beq $v0, $s0, 0x801dba68  
+801DB7F0  3c038005  lui $v1, 0x8005  
+801DB7F4  92640003  lbu $a0, 3($s3)  
+801DB7F8  24637e54  addiu $v1, $v1, 0x7e54  ; = 80057E54
+801DB7FC  000410c0  sll $v0, $a0, 3  
+801DB800  00441023  subu $v0, $v0, $a0  
+801DB804  000210c0  sll $v0, $v0, 3  
+801DB808  00431021  addu $v0, $v0, $v1  
+801DB80C  8c47001c  lw $a3, 0x1c($v0)  ; -> 801E001C
+801DB810  00000000  nop   
+801DB814  94e20058  lhu $v0, 0x58($a3)  
+801DB818  00000000  nop   
+801DB81C  a7a20010  sh $v0, 0x10($sp)  
+801DB820  94e3005a  lhu $v1, 0x5a($a3)  
+801DB824  24020018  addiu $v0, $zero, 0x18  
+801DB828  a7a20014  sh $v0, 0x14($sp)  
+801DB82C  24020058  addiu $v0, $zero, 0x58  
+801DB830  a7a20016  sh $v0, 0x16($sp)  
+801DB834  24630058  addiu $v1, $v1, 0x58  ; = 80050058
+801DB838  a7a30012  sh $v1, 0x12($sp)  
+801DB83C  84e50028  lh $a1, 0x28($a3)  
+801DB840  84e6002a  lh $a2, 0x2a($a3)  
+801DB844  0c013411  jal 0x8004d044  ; EXE
+801DB848  27a40010  addiu $a0, $sp, 0x10  
+801DB84C  08076e9a  j 0x801dba68  ; overlay
+801DB850  a230c7d8  sb $s0, -0x3828($s1)  ; -> 801DC7D8
+
+801DB854 <fn>
+801DB854  3c10801e  lui $s0, 0x801e  
+801DB858  9202c7d9  lbu $v0, -0x3827($s0)  ; -> 801DC7D9
+801DB85C  00000000  nop   
+801DB860  10400081  beqz $v0, 0x801dba68  
+801DB864  3c038005  lui $v1, 0x8005  
+801DB868  92640003  lbu $a0, 3($s3)  
+801DB86C  24637e54  addiu $v1, $v1, 0x7e54  ; = 80057E54
+801DB870  000410c0  sll $v0, $a0, 3  
+801DB874  00441023  subu $v0, $v0, $a0  
+801DB878  000210c0  sll $v0, $v0, 3  
+801DB87C  00431021  addu $v0, $v0, $v1  
+801DB880  8c47001c  lw $a3, 0x1c($v0)  ; -> 801E001C
+801DB884  00000000  nop   
+801DB888  94e20058  lhu $v0, 0x58($a3)  
+801DB88C  27a40010  addiu $a0, $sp, 0x10  
+801DB890  a7a20010  sh $v0, 0x10($sp)  
+801DB894  94e3005a  lhu $v1, 0x5a($a3)  
+801DB898  24020018  addiu $v0, $zero, 0x18  
+801DB89C  a7a20014  sh $v0, 0x14($sp)  
+801DB8A0  24020058  addiu $v0, $zero, 0x58  
+801DB8A4  a7a20016  sh $v0, 0x16($sp)  
+801DB8A8  a7a30012  sh $v1, 0x12($sp)  
+801DB8AC  84e6002a  lh $a2, 0x2a($a3)  
+801DB8B0  84e50028  lh $a1, 0x28($a3)  
+801DB8B4  0c013411  jal 0x8004d044  ; EXE
+801DB8B8  24c60058  addiu $a2, $a2, 0x58  
+801DB8BC  08076e9a  j 0x801dba68  ; overlay
+801DB8C0  a200c7d9  sb $zero, -0x3827($s0)  ; -> 801DC7D9
+
+801DB8C4 <fn>
+801DB8C4  3c11801e  lui $s1, 0x801e  
+801DB8C8  9222c7d9  lbu $v0, -0x3827($s1)  ; -> 801DC7D9
+801DB8CC  24100001  addiu $s0, $zero, 1  
+801DB8D0  10500065  beq $v0, $s0, 0x801dba68  
+801DB8D4  3c038005  lui $v1, 0x8005  
+801DB8D8  92640003  lbu $a0, 3($s3)  
+801DB8DC  24637e54  addiu $v1, $v1, 0x7e54  ; = 80057E54
+801DB8E0  000410c0  sll $v0, $a0, 3  
+801DB8E4  00441023  subu $v0, $v0, $a0  
+801DB8E8  000210c0  sll $v0, $v0, 3  
+801DB8EC  00431021  addu $v0, $v0, $v1  
+801DB8F0  8c47001c  lw $a3, 0x1c($v0)  ; -> 801E001C
+801DB8F4  00000000  nop   
+801DB8F8  94e20058  lhu $v0, 0x58($a3)  
+801DB8FC  27a40010  addiu $a0, $sp, 0x10  
+801DB900  24420018  addiu $v0, $v0, 0x18  ; = 801E0018
+801DB904  a7a20010  sh $v0, 0x10($sp)  
+801DB908  94e3005a  lhu $v1, 0x5a($a3)  
+801DB90C  24020018  addiu $v0, $zero, 0x18  
+801DB910  a7a20014  sh $v0, 0x14($sp)  
+801DB914  24020058  addiu $v0, $zero, 0x58  
+801DB918  08076e5e  j 0x801db978  ; overlay
+801DB91C  a7a20016  sh $v0, 0x16($sp)  
+
+801DB920 <fn>
+801DB920  3c11801e  lui $s1, 0x801e  
+801DB924  9222c7d9  lbu $v0, -0x3827($s1)  ; -> 801DC7D9
+801DB928  24100002  addiu $s0, $zero, 2  
+801DB92C  1050004e  beq $v0, $s0, 0x801dba68  
+801DB930  3c038005  lui $v1, 0x8005  
+801DB934  92640003  lbu $a0, 3($s3)  
+801DB938  24637e54  addiu $v1, $v1, 0x7e54  ; = 80057E54
+801DB93C  000410c0  sll $v0, $a0, 3  
+801DB940  00441023  subu $v0, $v0, $a0  
+801DB944  000210c0  sll $v0, $v0, 3  
+801DB948  00431021  addu $v0, $v0, $v1  
+801DB94C  8c47001c  lw $a3, 0x1c($v0)  ; -> 801E001C
+801DB950  00000000  nop   
+801DB954  94e20058  lhu $v0, 0x58($a3)  
+801DB958  27a40010  addiu $a0, $sp, 0x10  
+801DB95C  a7a20010  sh $v0, 0x10($sp)  
+801DB960  94e3005a  lhu $v1, 0x5a($a3)  
+801DB964  24020018  addiu $v0, $zero, 0x18  
+801DB968  a7a20014  sh $v0, 0x14($sp)  
+801DB96C  24020058  addiu $v0, $zero, 0x58  
+801DB970  a7a20016  sh $v0, 0x16($sp)  
+801DB974  24630058  addiu $v1, $v1, 0x58  ; = 80050058
+801DB978  a7a30012  sh $v1, 0x12($sp)  
+801DB97C  84e6002a  lh $a2, 0x2a($a3)  
+801DB980  84e50028  lh $a1, 0x28($a3)  
+801DB984  0c013411  jal 0x8004d044  ; EXE
+801DB988  24c60058  addiu $a2, $a2, 0x58  
+801DB98C  08076e9a  j 0x801dba68  ; overlay
+801DB990  a230c7d9  sb $s0, -0x3827($s1)  ; -> 801DC7D9
+
+801DB994 <fn>
+801DB994  24821600  addiu $v0, $a0, 0x1600  
+801DB998  ac8215e8  sw $v0, 0x15e8($a0)  
+801DB99C  24020016  addiu $v0, $zero, 0x16  
+801DB9A0  a26236e0  sb $v0, 0x36e0($s3)  
+801DB9A4  24821900  addiu $v0, $a0, 0x1900  
+801DB9A8  ac8218e8  sw $v0, 0x18e8($a0)  
+801DB9AC  24020019  addiu $v0, $zero, 0x19  
+801DB9B0  3c108005  lui $s0, 0x8005  
+801DB9B4  92630003  lbu $v1, 3($s3)  
+801DB9B8  26107e54  addiu $s0, $s0, 0x7e54  ; = 80057E54
+801DB9BC  a26236e2  sb $v0, 0x36e2($s3)  
+801DB9C0  000310c0  sll $v0, $v1, 3  
+801DB9C4  00431023  subu $v0, $v0, $v1  
+801DB9C8  000210c0  sll $v0, $v0, 3  
+801DB9CC  00501021  addu $v0, $v0, $s0  
+801DB9D0  8c47001c  lw $a3, 0x1c($v0)  ; -> 801E001C
+801DB9D4  00000000  nop   
+801DB9D8  94e20058  lhu $v0, 0x58($a3)  
+801DB9DC  24120018  addiu $s2, $zero, 0x18  
+801DB9E0  a7a20010  sh $v0, 0x10($sp)  
+801DB9E4  94e2005a  lhu $v0, 0x5a($a3)  
+801DB9E8  24110058  addiu $s1, $zero, 0x58  
+801DB9EC  a7b20014  sh $s2, 0x14($sp)  
+801DB9F0  a7b10016  sh $s1, 0x16($sp)  
+801DB9F4  a7a20012  sh $v0, 0x12($sp)  
+801DB9F8  84e50028  lh $a1, 0x28($a3)  
+801DB9FC  84e6002a  lh $a2, 0x2a($a3)  
+801DBA00  0c013411  jal 0x8004d044  ; EXE
+801DBA04  27a40010  addiu $a0, $sp, 0x10  
+801DBA08  3c02801e  lui $v0, 0x801e  
+801DBA0C  a040c7d8  sb $zero, -0x3828($v0)  ; -> 801DC7D8
+801DBA10  92630003  lbu $v1, 3($s3)  
+801DBA14  00000000  nop   
+801DBA18  000310c0  sll $v0, $v1, 3  
+801DBA1C  00431023  subu $v0, $v0, $v1  
+801DBA20  000210c0  sll $v0, $v0, 3  
+801DBA24  00501021  addu $v0, $v0, $s0  
+801DBA28  8c47001c  lw $a3, 0x1c($v0)  ; -> 801E001C
+801DBA2C  00000000  nop   
+801DBA30  94e20058  lhu $v0, 0x58($a3)  
+801DBA34  00000000  nop   
+801DBA38  a7a20010  sh $v0, 0x10($sp)  
+801DBA3C  94e2005a  lhu $v0, 0x5a($a3)  
+801DBA40  27a40010  addiu $a0, $sp, 0x10  
+801DBA44  a7b20014  sh $s2, 0x14($sp)  
+801DBA48  a7b10016  sh $s1, 0x16($sp)  
+801DBA4C  a7a20012  sh $v0, 0x12($sp)  
+801DBA50  84e6002a  lh $a2, 0x2a($a3)  
+801DBA54  84e50028  lh $a1, 0x28($a3)  
+801DBA58  0c013411  jal 0x8004d044  ; EXE
+801DBA5C  24c60058  addiu $a2, $a2, 0x58  
+801DBA60  3c02801e  lui $v0, 0x801e  
+801DBA64  a040c7d9  sb $zero, -0x3827($v0)  ; -> 801DC7D9
+
+801DBA68 <fn>
+801DBA68  8fbf0028  lw $ra, 0x28($sp)  
+801DBA6C  8fb30024  lw $s3, 0x24($sp)  
+801DBA70  8fb20020  lw $s2, 0x20($sp)  
+801DBA74  8fb1001c  lw $s1, 0x1c($sp)  
+801DBA78  8fb00018  lw $s0, 0x18($sp)  
+801DBA7C  03e00008  jr $ra  
+801DBA80  27bd0030  addiu $sp, $sp, 0x30  
+801DBA84  27bdffd8  addiu $sp, $sp, -0x28  
+801DBA88  afb3001c  sw $s3, 0x1c($sp)  
+801DBA8C  00c09821  move $s3, $a2  
+801DBA90  3c02801e  lui $v0, 0x801e  
+801DBA94  afb20018  sw $s2, 0x18($sp)  
+801DBA98  3c12801e  lui $s2, 0x801e  
+801DBA9C  9042c8e8  lbu $v0, -0x3718($v0)  ; -> 801DC8E8
+801DBAA0  3c03801e  lui $v1, 0x801e  
+801DBAA4  afbf0020  sw $ra, 0x20($sp)  
+801DBAA8  afb10014  sw $s1, 0x14($sp)  
+801DBAAC  afb00010  sw $s0, 0x10($sp)  
+801DBAB0  00021200  sll $v0, $v0, 8  
+801DBAB4  24420014  addiu $v0, $v0, 0x14  ; = 801E0014
+801DBAB8  00821021  addu $v0, $a0, $v0  
+801DBABC  8c450040  lw $a1, 0x40($v0)  ; -> 801E0040
+801DBAC0  2651c934  addiu $s1, $s2, -0x36cc  ; = 801DC934
+801DBAC4  ae45c934  sw $a1, -0x36cc($s2)  ; -> 801DC934
+801DBAC8  ac65c8f4  sw $a1, -0x370c($v1)  ; -> 801DC8F4
+801DBACC  8c470044  lw $a3, 0x44($v0)  ; -> 801E0044
+801DBAD0  2470c8f4  addiu $s0, $v1, -0x370c  ; = 801DC8F4
+801DBAD4  ae270004  sw $a3, 4($s1)  ; -> 801E0004
+801DBAD8  ae070004  sw $a3, 4($s0)  ; -> 80050004
+801DBADC  8c480048  lw $t0, 0x48($v0)  ; -> 801E0048
+801DBAE0  3c038007  lui $v1, 0x8007  
+801DBAE4  ae280008  sw $t0, 8($s1)  ; -> 801E0008
+801DBAE8  ae080008  sw $t0, 8($s0)  ; -> 80050008
+801DBAEC  90820003  lbu $v0, 3($a0)  
+801DBAF0  24639390  addiu $v1, $v1, -0x6c70  ; = 80069390
+801DBAF4  38420001  xori $v0, $v0, 1  
+801DBAF8  000210c0  sll $v0, $v0, 3  
+801DBAFC  00431021  addu $v0, $v0, $v1  
+801DBB00  8c460000  lw $a2, ($v0)  ; -> 801E0000
+801DBB04  00000000  nop   
+801DBB08  90c236f3  lbu $v0, 0x36f3($a2)  
+801DBB0C  00000000  nop   
+801DBB10  00021200  sll $v0, $v0, 8  
+801DBB14  00c23021  addu $a2, $a2, $v0  
+801DBB18  8cc20054  lw $v0, 0x54($a2)  
+801DBB1C  00000000  nop   
+801DBB20  ae220010  sw $v0, 0x10($s1)  ; -> 801E0010
+801DBB24  00451023  subu $v0, $v0, $a1  
+801DBB28  000227c2  srl $a0, $v0, 0x1f  
+801DBB2C  00441021  addu $v0, $v0, $a0  
+801DBB30  00021043  sra $v0, $v0, 1  
+801DBB34  00a21021  addu $v0, $a1, $v0  
+801DBB38  8cc30058  lw $v1, 0x58($a2)  
+801DBB3C  00452823  subu $a1, $v0, $a1  
+801DBB40  ae230014  sw $v1, 0x14($s1)  ; -> 801E0014
+801DBB44  8cc6005c  lw $a2, 0x5c($a2)  
+801DBB48  00671823  subu $v1, $v1, $a3  
+801DBB4C  ae020010  sw $v0, 0x10($s0)  ; -> 80050010
+801DBB50  000317c2  srl $v0, $v1, 0x1f  
+801DBB54  00621821  addu $v1, $v1, $v0  
+801DBB58  00031843  sra $v1, $v1, 1  
+801DBB5C  00e33821  addu $a3, $a3, $v1  
+801DBB60  24020e80  addiu $v0, $zero, 0xe80  
+801DBB64  ae070014  sw $a3, 0x14($s0)  ; -> 80050014
+801DBB68  a6020020  sh $v0, 0x20($s0)  ; -> 80050020
+801DBB6C  00c81023  subu $v0, $a2, $t0  
+801DBB70  00021fc2  srl $v1, $v0, 0x1f  
+801DBB74  00431021  addu $v0, $v0, $v1  
+801DBB78  00021043  sra $v0, $v0, 1  
+801DBB7C  01021021  addu $v0, $t0, $v0  
+801DBB80  00482023  subu $a0, $v0, $t0  
+801DBB84  ae260018  sw $a2, 0x18($s1)  ; -> 801E0018
+801DBB88  0c013117  jal 0x8004c45c  ; EXE
+801DBB8C  ae020018  sw $v0, 0x18($s0)  ; -> 80050018
+801DBB90  24030400  addiu $v1, $zero, 0x400  
+801DBB94  00621823  subu $v1, $v1, $v0  
+801DBB98  a6030022  sh $v1, 0x22($s0)  ; -> 80050022
+801DBB9C  a6000024  sh $zero, 0x24($s0)  ; -> 80050024
+801DBBA0  8e230008  lw $v1, 8($s1)  ; -> 801E0008
+801DBBA4  8e040018  lw $a0, 0x18($s0)  ; -> 80050018
+801DBBA8  8e42c934  lw $v0, -0x36cc($s2)  ; -> 801DC934
+801DBBAC  8e050010  lw $a1, 0x10($s0)  ; -> 80050010
+801DBBB0  00642023  subu $a0, $v1, $a0  
+801DBBB4  0c013117  jal 0x8004c45c  ; EXE
+801DBBB8  00452823  subu $a1, $v0, $a1  
+801DBBBC  00021c00  sll $v1, $v0, 0x10  
+801DBBC0  00031c03  sra $v1, $v1, 0x10  
+801DBBC4  24641000  addiu $a0, $v1, 0x1000  ; = 80071000
+801DBBC8  00802821  move $a1, $a0  
+801DBBCC  04810002  bgez $a0, 0x801dbbd8  
+801DBBD0  a602002c  sh $v0, 0x2c($s0)  ; -> 8005002C
+801DBBD4  24651fff  addiu $a1, $v1, 0x1fff  ; = 80071FFF
+801DBBD8  8e42c934  lw $v0, -0x36cc($s2)  ; -> 801DC934
+801DBBDC  8e030010  lw $v1, 0x10($s0)  ; -> 80050010
+801DBBE0  00000000  nop   
+801DBBE4  00431023  subu $v0, $v0, $v1  
+801DBBE8  00420018  mult $v0, $v0  
+801DBBEC  8e220008  lw $v0, 8($s1)  ; -> 801E0008
+801DBBF0  8e030018  lw $v1, 0x18($s0)  ; -> 80050018
+801DBBF4  00003012  mflo $a2  
+801DBBF8  00431023  subu $v0, $v0, $v1  
+801DBBFC  00000000  nop   
+801DBC00  00420018  mult $v0, $v0  
+801DBC04  a600002a  sh $zero, 0x2a($s0)  ; -> 8005002A
+801DBC08  a600002e  sh $zero, 0x2e($s0)  ; -> 8005002E
+801DBC0C  a6000030  sh $zero, 0x30($s0)  ; -> 80050030
+801DBC10  00051303  sra $v0, $a1, 0xc  
+801DBC14  00021300  sll $v0, $v0, 0xc  
+801DBC18  00821023  subu $v0, $a0, $v0  
+801DBC1C  a602002c  sh $v0, 0x2c($s0)  ; -> 8005002C
+801DBC20  00001812  mflo $v1  
+801DBC24  0c012923  jal 0x8004a48c  ; EXE
+801DBC28  00c32021  addu $a0, $a2, $v1  
+801DBC2C  24060800  addiu $a2, $zero, 0x800  
+801DBC30  00d3001b  divu $zero, $a2, $s3  
+801DBC34  00003012  mflo $a2  
+801DBC38  3c03801e  lui $v1, 0x801e  
+801DBC3C  a6020032  sh $v0, 0x32($s0)  ; -> 80050032
+801DBC40  24027530  addiu $v0, $zero, 0x7530  
+801DBC44  ac62c958  sw $v0, -0x36a8($v1)  ; -> 801DC958
+801DBC48  3c02801e  lui $v0, 0x801e  
+801DBC4C  240300ff  addiu $v1, $zero, 0xff  
+801DBC50  a043c95c  sb $v1, -0x36a4($v0)  ; -> 801DC95C
+801DBC54  2442c95c  addiu $v0, $v0, -0x36a4  ; = 801DC95C
+801DBC58  240300a0  addiu $v1, $zero, 0xa0  
+801DBC5C  a0430001  sb $v1, 1($v0)  ; -> 801E0001
+801DBC60  a0430002  sb $v1, 2($v0)  ; -> 801E0002
+801DBC64  a6000028  sh $zero, 0x28($s0)  ; -> 80050028
+801DBC68  8e220004  lw $v0, 4($s1)  ; -> 801E0004
+801DBC6C  8e040014  lw $a0, 0x14($s0)  ; -> 80050014
+801DBC70  3c05801e  lui $a1, 0x801e  
+801DBC74  00441023  subu $v0, $v0, $a0  
+801DBC78  04410002  bgez $v0, 0x801dbc84  
+801DBC7C  00000000  nop   
+801DBC80  00021023  negu $v0, $v0  
+801DBC84  a6020034  sh $v0, 0x34($s0)  ; -> 80050034
+801DBC88  a6060036  sh $a2, 0x36($s0)  ; -> 80050036
+801DBC8C  8fbf0020  lw $ra, 0x20($sp)  
+801DBC90  8fb3001c  lw $s3, 0x1c($sp)  
+801DBC94  8fb20018  lw $s2, 0x18($sp)  
+801DBC98  8fb10014  lw $s1, 0x14($sp)  
+801DBC9C  8fb00010  lw $s0, 0x10($sp)  
+801DBCA0  24030001  addiu $v1, $zero, 1  
+801DBCA4  a0a3c954  sb $v1, -0x36ac($a1)  ; -> 801DC954
+801DBCA8  03e00008  jr $ra  
+801DBCAC  27bd0028  addiu $sp, $sp, 0x28  
+
+801DBCB0 <fn>
+801DBCB0  27bdffd8  addiu $sp, $sp, -0x28  
+801DBCB4  3c02801e  lui $v0, 0x801e  
+801DBCB8  afb00010  sw $s0, 0x10($sp)  
+801DBCBC  2450c8f4  addiu $s0, $v0, -0x370c  ; = 801DC8F4
+801DBCC0  3c028007  lui $v0, 0x8007  
+801DBCC4  afbf0020  sw $ra, 0x20($sp)  
+801DBCC8  afb3001c  sw $s3, 0x1c($sp)  
+801DBCCC  afb20018  sw $s2, 0x18($sp)  
+801DBCD0  afb10014  sw $s1, 0x14($sp)  
+801DBCD4  86030036  lh $v1, 0x36($s0)  ; -> 80050036
+801DBCD8  8c4274e8  lw $v0, 0x74e8($v0)  ; -> 800774E8
+801DBCDC  00000000  nop   
+801DBCE0  00620018  mult $v1, $v0  
+801DBCE4  00809821  move $s3, $a0  
+801DBCE8  8602002e  lh $v0, 0x2e($s0)  ; -> 8005002E
+801DBCEC  00001812  mflo $v1  
+801DBCF0  00432021  addu $a0, $v0, $v1  
+801DBCF4  9602002a  lhu $v0, 0x2a($s0)  ; -> 8005002A
+801DBCF8  00802821  move $a1, $a0  
+801DBCFC  00431821  addu $v1, $v0, $v1  
+801DBD00  04810002  bgez $a0, 0x801dbd0c  
+801DBD04  a603002a  sh $v1, 0x2a($s0)  ; -> 8005002A
+801DBD08  24850fff  addiu $a1, $a0, 0xfff  
+801DBD0C  00051303  sra $v0, $a1, 0xc  
+801DBD10  00021300  sll $v0, $v0, 0xc  
+801DBD14  00821023  subu $v0, $a0, $v0  
+801DBD18  a602002e  sh $v0, 0x2e($s0)  ; -> 8005002E
+801DBD1C  00031400  sll $v0, $v1, 0x10  
+801DBD20  00021403  sra $v0, $v0, 0x10  
+801DBD24  28420800  slti $v0, $v0, 0x800  
+801DBD28  14400033  bnez $v0, 0x801dbdf8  
+801DBD2C  3c12801e  lui $s2, 0x801e  
+801DBD30  3c02801e  lui $v0, 0x801e  
+801DBD34  9042c8e8  lbu $v0, -0x3718($v0)  ; -> 801DC8E8
+801DBD38  00000000  nop   
+801DBD3C  00021200  sll $v0, $v0, 8  
+801DBD40  24420014  addiu $v0, $v0, 0x14  ; = 801E0014
+801DBD44  02621021  addu $v0, $s3, $v0  
+801DBD48  8c480040  lw $t0, 0x40($v0)  ; -> 801E0040
+801DBD4C  3c06801e  lui $a2, 0x801e  
+801DBD50  acc8c934  sw $t0, -0x36cc($a2)  ; -> 801DC934
+801DBD54  24c6c934  addiu $a2, $a2, -0x36cc  ; = 801DC934
+801DBD58  8cc50010  lw $a1, 0x10($a2)  ; -> 801E0010
+801DBD5C  8c440044  lw $a0, 0x44($v0)  ; -> 801E0044
+801DBD60  00a82823  subu $a1, $a1, $t0  
+801DBD64  00051fc2  srl $v1, $a1, 0x1f  
+801DBD68  00a32821  addu $a1, $a1, $v1  
+801DBD6C  00052843  sra $a1, $a1, 1  
+801DBD70  acc40004  sw $a0, 4($a2)  ; -> 801E0004
+801DBD74  8c470048  lw $a3, 0x48($v0)  ; -> 801E0048
+801DBD78  8cc30014  lw $v1, 0x14($a2)  ; -> 801E0014
+801DBD7C  01052821  addu $a1, $t0, $a1  
+801DBD80  ae050010  sw $a1, 0x10($s0)  ; -> 80050010
+801DBD84  01052823  subu $a1, $t0, $a1  
+801DBD88  00641823  subu $v1, $v1, $a0  
+801DBD8C  000317c2  srl $v0, $v1, 0x1f  
+801DBD90  00621821  addu $v1, $v1, $v0  
+801DBD94  00031843  sra $v1, $v1, 1  
+801DBD98  8cc20018  lw $v0, 0x18($a2)  ; -> 801E0018
+801DBD9C  00832021  addu $a0, $a0, $v1  
+801DBDA0  ae040014  sw $a0, 0x14($s0)  ; -> 80050014
+801DBDA4  acc70008  sw $a3, 8($a2)  ; -> 801E0008
+801DBDA8  00471023  subu $v0, $v0, $a3  
+801DBDAC  00021fc2  srl $v1, $v0, 0x1f  
+801DBDB0  00431021  addu $v0, $v0, $v1  
+801DBDB4  00021043  sra $v0, $v0, 1  
+801DBDB8  00e21021  addu $v0, $a3, $v0  
+801DBDBC  00e22023  subu $a0, $a3, $v0  
+801DBDC0  0c013117  jal 0x8004c45c  ; EXE
+801DBDC4  ae020018  sw $v0, 0x18($s0)  ; -> 80050018
+801DBDC8  00021c00  sll $v1, $v0, 0x10  
+801DBDCC  00031c03  sra $v1, $v1, 0x10  
+801DBDD0  24641000  addiu $a0, $v1, 0x1000  ; = 801E1000
+801DBDD4  00802821  move $a1, $a0  
+801DBDD8  04810002  bgez $a0, 0x801dbde4  
+801DBDDC  a602002c  sh $v0, 0x2c($s0)  ; -> 8005002C
+801DBDE0  24651fff  addiu $a1, $v1, 0x1fff  ; = 801E1FFF
+801DBDE4  00051303  sra $v0, $a1, 0xc  
+801DBDE8  00021300  sll $v0, $v0, 0xc  
+801DBDEC  00821023  subu $v0, $a0, $v0  
+801DBDF0  a602002c  sh $v0, 0x2c($s0)  ; -> 8005002C
+801DBDF4  3c12801e  lui $s2, 0x801e  
+801DBDF8  2651c8f4  addiu $s1, $s2, -0x370c  ; = 801DC8F4
+801DBDFC  8622002a  lh $v0, 0x2a($s1)  ; -> 801E002A
+801DBE00  00000000  nop   
+801DBE04  28421000  slti $v0, $v0, 0x1000  
+801DBE08  14400006  bnez $v0, 0x801dbe24  
+801DBE0C  3c10801e  lui $s0, 0x801e  
+801DBE10  96230030  lhu $v1, 0x30($s1)  ; -> 801E0030
+801DBE14  3c02801e  lui $v0, 0x801e  
+801DBE18  a620002a  sh $zero, 0x2a($s1)  ; -> 801E002A
+801DBE1C  a040c954  sb $zero, -0x36ac($v0)  ; -> 801DC954
+801DBE20  a623002e  sh $v1, 0x2e($s1)  ; -> 801E002E
+801DBE24  8e02c934  lw $v0, -0x36cc($s0)  ; -> 801DC934
+801DBE28  8e230010  lw $v1, 0x10($s1)  ; -> 801E0010
+801DBE2C  00000000  nop   
+801DBE30  00431023  subu $v0, $v0, $v1  
+801DBE34  00420018  mult $v0, $v0  
+801DBE38  2610c934  addiu $s0, $s0, -0x36cc  ; = 801DC934
+801DBE3C  8e020008  lw $v0, 8($s0)  ; -> 801E0008
+801DBE40  8e230018  lw $v1, 0x18($s1)  ; -> 801E0018
+801DBE44  00002012  mflo $a0  
+801DBE48  00431023  subu $v0, $v0, $v1  
+801DBE4C  00000000  nop   
+801DBE50  00420018  mult $v0, $v0  
+801DBE54  00001812  mflo $v1  
+801DBE58  0c012923  jal 0x8004a48c  ; EXE
+801DBE5C  00832021  addu $a0, $a0, $v1  
+801DBE60  24080c00  addiu $t0, $zero, 0xc00  
+801DBE64  8e030004  lw $v1, 4($s0)  ; -> 801E0004
+801DBE68  8e290014  lw $t1, 0x14($s1)  ; -> 801E0014
+801DBE6C  00402821  move $a1, $v0  
+801DBE70  a6250032  sh $a1, 0x32($s1)  ; -> 801E0032
+801DBE74  8e040014  lw $a0, 0x14($s0)  ; -> 801E0014
+801DBE78  00691023  subu $v0, $v1, $t1  
+801DBE7C  04410002  bgez $v0, 0x801dbe88  
+801DBE80  00403821  move $a3, $v0  
+801DBE84  00073823  negu $a3, $a3  
+801DBE88  0064182a  slt $v1, $v1, $a0  
+801DBE8C  14600002  bnez $v1, 0x801dbe98  
+801DBE90  a6270034  sh $a3, 0x34($s1)  ; -> 801E0034
+801DBE94  24080400  addiu $t0, $zero, 0x400  
+801DBE98  3c068005  lui $a2, 0x8005  
+801DBE9C  24c61b74  addiu $a2, $a2, 0x1b74  ; = 80051B74
+801DBEA0  8624002a  lh $a0, 0x2a($s1)  ; -> 801E002A
+801DBEA4  8622002c  lh $v0, 0x2c($s1)  ; -> 801E002C
+801DBEA8  00052c00  sll $a1, $a1, 0x10  
+801DBEAC  00822021  addu $a0, $a0, $v0  
+801DBEB0  30840fff  andi $a0, $a0, 0xfff  
+801DBEB4  24820400  addiu $v0, $a0, 0x400  
+801DBEB8  00021040  sll $v0, $v0, 1  
+801DBEBC  00461021  addu $v0, $v0, $a2  
+801DBEC0  84420000  lh $v0, ($v0)  ; -> 801E0000
+801DBEC4  00052c03  sra $a1, $a1, 0x10  
+801DBEC8  00450018  mult $v0, $a1  
+801DBECC  8623002e  lh $v1, 0x2e($s1)  ; -> 801E002E
+801DBED0  00000000  nop   
+801DBED4  00681821  addu $v1, $v1, $t0  
+801DBED8  30630fff  andi $v1, $v1, 0xfff  
+801DBEDC  00031840  sll $v1, $v1, 1  
+801DBEE0  8e220010  lw $v0, 0x10($s1)  ; -> 801E0010
+801DBEE4  00661821  addu $v1, $v1, $a2  
+801DBEE8  00021300  sll $v0, $v0, 0xc  
+801DBEEC  00005012  mflo $t2  
+801DBEF0  004a1021  addu $v0, $v0, $t2  
+801DBEF4  00021303  sra $v0, $v0, 0xc  
+801DBEF8  ae42c8f4  sw $v0, -0x370c($s2)  ; -> 801DC8F4
+801DBEFC  00071400  sll $v0, $a3, 0x10  
+801DBF00  84630000  lh $v1, ($v1)  ; -> 801E0000
+801DBF04  00021403  sra $v0, $v0, 0x10  
+801DBF08  00620018  mult $v1, $v0  
+801DBF0C  00042040  sll $a0, $a0, 1  
+801DBF10  00862021  addu $a0, $a0, $a2  
+801DBF14  00091300  sll $v0, $t1, 0xc  
+801DBF18  00005012  mflo $t2  
+801DBF1C  004a1021  addu $v0, $v0, $t2  
+801DBF20  00021303  sra $v0, $v0, 0xc  
+801DBF24  ae220004  sw $v0, 4($s1)  ; -> 801E0004
+801DBF28  84820000  lh $v0, ($a0)  
+801DBF2C  00000000  nop   
+801DBF30  00450018  mult $v0, $a1  
+801DBF34  96230024  lhu $v1, 0x24($s1)  ; -> 801E0024
+801DBF38  02602021  move $a0, $s3  
+801DBF3C  3c028007  lui $v0, 0x8007  
+801DBF40  8c4574e8  lw $a1, 0x74e8($v0)  ; -> 800774E8
+801DBF44  8e220018  lw $v0, 0x18($s1)  ; -> 801E0018
+801DBF48  00052a00  sll $a1, $a1, 8  
+801DBF4C  00651823  subu $v1, $v1, $a1  
+801DBF50  00021300  sll $v0, $v0, 0xc  
+801DBF54  a6230024  sh $v1, 0x24($s1)  ; -> 801E0024
+801DBF58  00005012  mflo $t2  
+801DBF5C  004a1021  addu $v0, $v0, $t2  
+801DBF60  00021303  sra $v0, $v0, 0xc  
+801DBF64  0c076fe4  jal 0x801dbf90  ; overlay
+801DBF68  ae220008  sw $v0, 8($s1)  ; -> 801E0008
+801DBF6C  0c077026  jal 0x801dc098  ; overlay
+801DBF70  02602021  move $a0, $s3  
+801DBF74  8fbf0020  lw $ra, 0x20($sp)  
+801DBF78  8fb3001c  lw $s3, 0x1c($sp)  
+801DBF7C  8fb20018  lw $s2, 0x18($sp)  
+801DBF80  8fb10014  lw $s1, 0x14($sp)  
+801DBF84  8fb00010  lw $s0, 0x10($sp)  
+801DBF88  03e00008  jr $ra  
+801DBF8C  27bd0028  addiu $sp, $sp, 0x28  
+
+801DBF90 <fn>
+801DBF90  27bdffb0  addiu $sp, $sp, -0x50  
+801DBF94  3c02801e  lui $v0, 0x801e  
+801DBF98  3c03801e  lui $v1, 0x801e  
+801DBF9C  afb00040  sw $s0, 0x40($sp)  
+801DBFA0  2470c8f4  addiu $s0, $v1, -0x370c  ; = 801DC8F4
+801DBFA4  afbf0048  sw $ra, 0x48($sp)  
+801DBFA8  afb10044  sw $s1, 0x44($sp)  
+801DBFAC  244aaaa8  addiu $t2, $v0, -0x5558  ; = 801DAAA8
+801DBFB0  8d470000  lw $a3, ($t2)  
+801DBFB4  8d480004  lw $t0, 4($t2)  
+801DBFB8  8d490008  lw $t1, 8($t2)  
+801DBFBC  afa70010  sw $a3, 0x10($sp)  
+801DBFC0  afa80014  sw $t0, 0x14($sp)  
+801DBFC4  afa90018  sw $t1, 0x18($sp)  
+801DBFC8  8d47000c  lw $a3, 0xc($t2)  
+801DBFCC  00000000  nop   
+801DBFD0  afa7001c  sw $a3, 0x1c($sp)  
+801DBFD4  8e060008  lw $a2, 8($s0)  ; -> 801E0008
+801DBFD8  8e040018  lw $a0, 0x18($s0)  ; -> 801E0018
+801DBFDC  3c02801e  lui $v0, 0x801e  
+801DBFE0  244aaab8  addiu $t2, $v0, -0x5548  ; = 801DAAB8
+801DBFE4  8d470000  lw $a3, ($t2)  
+801DBFE8  8d480004  lw $t0, 4($t2)  
+801DBFEC  8d490008  lw $t1, 8($t2)  
+801DBFF0  afa70020  sw $a3, 0x20($sp)  
+801DBFF4  afa80024  sw $t0, 0x24($sp)  
+801DBFF8  afa90028  sw $t1, 0x28($sp)  
+801DBFFC  8d47000c  lw $a3, 0xc($t2)  
+801DC000  8d480010  lw $t0, 0x10($t2)  
+801DC004  8d490014  lw $t1, 0x14($t2)  
+801DC008  afa7002c  sw $a3, 0x2c($sp)  
+801DC00C  afa80030  sw $t0, 0x30($sp)  
+801DC010  afa90034  sw $t1, 0x34($sp)  
+801DC014  8d470018  lw $a3, 0x18($t2)  
+801DC018  8d48001c  lw $t0, 0x1c($t2)  
+801DC01C  afa70038  sw $a3, 0x38($sp)  
+801DC020  afa8003c  sw $t0, 0x3c($sp)  
+801DC024  8c62c8f4  lw $v0, -0x370c($v1)  ; -> 801DC8F4
+801DC028  8e050010  lw $a1, 0x10($s0)  ; -> 801E0010
+801DC02C  8e030004  lw $v1, 4($s0)  ; -> 801E0004
+801DC030  00862023  subu $a0, $a0, $a2  
+801DC034  00a22823  subu $a1, $a1, $v0  
+801DC038  afa20034  sw $v0, 0x34($sp)  
+801DC03C  afa30038  sw $v1, 0x38($sp)  
+801DC040  0c013117  jal 0x8004c45c  ; EXE
+801DC044  afa6003c  sw $a2, 0x3c($sp)  
+801DC048  26040020  addiu $a0, $s0, 0x20  ; = 801E0020
+801DC04C  27b10020  addiu $s1, $sp, 0x20  
+801DC050  02202821  move $a1, $s1  
+801DC054  24030400  addiu $v1, $zero, 0x400  
+801DC058  00621823  subu $v1, $v1, $v0  
+801DC05C  0c012f3b  jal 0x8004bcec  ; EXE
+801DC060  a6030022  sh $v1, 0x22($s0)  ; -> 801E0022
+801DC064  02202821  move $a1, $s1  
+801DC068  3c108007  lui $s0, 0x8007  
+801DC06C  8e049380  lw $a0, -0x6c80($s0)  ; -> 80069380
+801DC070  0c005a62  jal 0x80016988  ; EXE
+801DC074  27a60010  addiu $a2, $sp, 0x10  
+801DC078  8e049380  lw $a0, -0x6c80($s0)  ; -> 80069380
+801DC07C  0c00b706  jal 0x8002dc18  ; EXE
+801DC080  00000000  nop   
+801DC084  8fbf0048  lw $ra, 0x48($sp)  
+801DC088  8fb10044  lw $s1, 0x44($sp)  
+801DC08C  8fb00040  lw $s0, 0x40($sp)  
+801DC090  03e00008  jr $ra  
+801DC094  27bd0050  addiu $sp, $sp, 0x50  
+
+801DC098 <fn>
+801DC098  27bdffb0  addiu $sp, $sp, -0x50  
+801DC09C  3c05801e  lui $a1, 0x801e  
+801DC0A0  24a5c744  addiu $a1, $a1, -0x38bc  ; = 801DC744
+801DC0A4  3c02801e  lui $v0, 0x801e  
+801DC0A8  afb00028  sw $s0, 0x28($sp)  
+801DC0AC  27b00018  addiu $s0, $sp, 0x18  
+801DC0B0  9042c8e8  lbu $v0, -0x3718($v0)  ; -> 801DC8E8
+801DC0B4  02003021  move $a2, $s0  
+801DC0B8  afbf004c  sw $ra, 0x4c($sp)  
+801DC0BC  afbe0048  sw $fp, 0x48($sp)  
+801DC0C0  afb70044  sw $s7, 0x44($sp)  
+801DC0C4  afb60040  sw $s6, 0x40($sp)  
+801DC0C8  afb5003c  sw $s5, 0x3c($sp)  
+801DC0CC  afb40038  sw $s4, 0x38($sp)  
+801DC0D0  afb30034  sw $s3, 0x34($sp)  
+801DC0D4  afb20030  sw $s2, 0x30($sp)  
+801DC0D8  afb1002c  sw $s1, 0x2c($sp)  
+801DC0DC  00021200  sll $v0, $v0, 8  
+801DC0E0  24420014  addiu $v0, $v0, 0x14  ; = 801E0014
+801DC0E4  00822021  addu $a0, $a0, $v0  
+801DC0E8  0c012b8b  jal 0x8004ae2c  ; EXE
+801DC0EC  2484002c  addiu $a0, $a0, 0x2c  
+801DC0F0  02002021  move $a0, $s0  
+801DC0F4  27a50010  addiu $a1, $sp, 0x10  
+801DC0F8  27a60020  addiu $a2, $sp, 0x20  
+801DC0FC  3c08801e  lui $t0, 0x801e  
+801DC100  27a70024  addiu $a3, $sp, 0x24  
+801DC104  97a20018  lhu $v0, 0x18($sp)  
+801DC108  9503c8f4  lhu $v1, -0x370c($t0)  ; -> 801DC8F4
+801DC10C  2508c8f4  addiu $t0, $t0, -0x370c  ; = 801DC8F4
+801DC110  00431021  addu $v0, $v0, $v1  
+801DC114  a7a20018  sh $v0, 0x18($sp)  
+801DC118  97a2001a  lhu $v0, 0x1a($sp)  
+801DC11C  95090004  lhu $t1, 4($t0)  ; -> 801E0004
+801DC120  97a3001c  lhu $v1, 0x1c($sp)  
+801DC124  95080008  lhu $t0, 8($t0)  ; -> 801E0008
+801DC128  00491021  addu $v0, $v0, $t1  
+801DC12C  00681821  addu $v1, $v1, $t0  
+801DC130  a7a2001a  sh $v0, 0x1a($sp)  
+801DC134  0c012d1f  jal 0x8004b47c  ; EXE
+801DC138  a7a3001c  sh $v1, 0x1c($sp)  
+801DC13C  0040a821  move $s5, $v0  
+801DC140  26a2ffa0  addiu $v0, $s5, -0x60  
+801DC144  2c421000  sltiu $v0, $v0, 0x1000  
+801DC148  10400091  beqz $v0, 0x801dc390  
+801DC14C  00000000  nop   
+801DC150  8fa20024  lw $v0, 0x24($sp)  
+801DC154  00000000  nop   
+801DC158  0440008d  bltz $v0, 0x801dc390  
+801DC15C  00009021  move $s2, $zero  
+801DC160  3c02801e  lui $v0, 0x801e  
+801DC164  8c43c958  lw $v1, -0x36a8($v0)  ; -> 801DC958
+801DC168  3c02801e  lui $v0, 0x801e  
+801DC16C  2451c7e4  addiu $s1, $v0, -0x381c  ; = 801DC7E4
+801DC170  0075001a  div $zero, $v1, $s5  
+801DC174  00009812  mflo $s3  
+801DC178  00128200  sll $s0, $s2, 8  
+801DC17C  0c0127bb  jal 0x80049eec  ; EXE
+801DC180  02002021  move $a0, $s0  
+801DC184  00530018  mult $v0, $s3  
+801DC188  3c026666  lui $v0, 0x6666  
+801DC18C  34426667  ori $v0, $v0, 0x6667  ; = 66666667
+801DC190  00001812  mflo $v1  
+801DC194  00031b03  sra $v1, $v1, 0xc  
+801DC198  00031a40  sll $v1, $v1, 9  
+801DC19C  00620018  mult $v1, $v0  
+801DC1A0  02002021  move $a0, $s0  
+801DC1A4  87a50010  lh $a1, 0x10($sp)  
+801DC1A8  00031fc3  sra $v1, $v1, 0x1f  
+801DC1AC  00004010  mfhi $t0  
+801DC1B0  000811c3  sra $v0, $t0, 7  
+801DC1B4  00431023  subu $v0, $v0, $v1  
+801DC1B8  00451021  addu $v0, $v0, $a1  
+801DC1BC  0c012787  jal 0x80049e1c  ; EXE
+801DC1C0  ae220000  sw $v0, ($s1)  ; -> 801E0000
+801DC1C4  00530018  mult $v0, $s3  
+801DC1C8  26520001  addiu $s2, $s2, 1  ; = 801E0001
+801DC1CC  87a30012  lh $v1, 0x12($sp)  
+801DC1D0  00004012  mflo $t0  
+801DC1D4  00081303  sra $v0, $t0, 0xc  
+801DC1D8  00431021  addu $v0, $v0, $v1  
+801DC1DC  ae220004  sw $v0, 4($s1)  ; -> 801E0004
+801DC1E0  2a420010  slti $v0, $s2, 0x10  
+801DC1E4  1440ffe4  bnez $v0, 0x801dc178  
+801DC1E8  26310010  addiu $s1, $s1, 0x10  ; = 801E0010
+801DC1EC  00009021  move $s2, $zero  
+801DC1F0  3c02801e  lui $v0, 0x801e  
+801DC1F4  245ec95c  addiu $fp, $v0, -0x36a4  ; = 801DC95C
+801DC1F8  3c02801e  lui $v0, 0x801e  
+801DC1FC  2457c7e4  addiu $s7, $v0, -0x381c  ; = 801DC7E4
+801DC200  3c1300ff  lui $s3, 0xff  
+801DC204  3673ffff  ori $s3, $s3, 0xffff  ; = 00FFFFFF
+801DC208  3c16ff00  lui $s6, 0xff00  
+801DC20C  3c0a8005  lui $t2, 0x8005  
+801DC210  8d506d48  lw $s0, 0x6d48($t2)  ; -> 80056D48
+801DC214  00000000  nop   
+801DC218  02002021  move $a0, $s0  
+801DC21C  2602001c  addiu $v0, $s0, 0x1c  ; = 8007001C
+801DC220  0c013eab  jal 0x8004faac  ; EXE
+801DC224  ad426d48  sw $v0, 0x6d48($t2)  ; -> 80056D48
+801DC228  02002021  move $a0, $s0  
+801DC22C  0c013e83  jal 0x8004fa0c  ; EXE
+801DC230  24050001  addiu $a1, $zero, 1  
+801DC234  3c02801e  lui $v0, 0x801e  
+801DC238  9042c95c  lbu $v0, -0x36a4($v0)  ; -> 801DC95C
+801DC23C  00000000  nop   
+801DC240  a2020004  sb $v0, 4($s0)  ; -> 80070004
+801DC244  93c20001  lbu $v0, 1($fp)  
+801DC248  00000000  nop   
+801DC24C  a2020005  sb $v0, 5($s0)  ; -> 80070005
+801DC250  93c20002  lbu $v0, 2($fp)  
+801DC254  a200000c  sb $zero, 0xc($s0)  ; -> 8007000C
+801DC258  a200000d  sb $zero, 0xd($s0)  ; -> 8007000D
+801DC25C  a200000e  sb $zero, 0xe($s0)  ; -> 8007000E
+801DC260  a2000014  sb $zero, 0x14($s0)  ; -> 80070014
+801DC264  a2000015  sb $zero, 0x15($s0)  ; -> 80070015
+801DC268  a2000016  sb $zero, 0x16($s0)  ; -> 80070016
+801DC26C  a2020006  sb $v0, 6($s0)  ; -> 80070006
+801DC270  97a20010  lhu $v0, 0x10($sp)  
+801DC274  00121900  sll $v1, $s2, 4  
+801DC278  a6020008  sh $v0, 8($s0)  ; -> 80070008
+801DC27C  97a20012  lhu $v0, 0x12($sp)  
+801DC280  00771821  addu $v1, $v1, $s7  
+801DC284  a602000a  sh $v0, 0xa($s0)  ; -> 8007000A
+801DC288  94620000  lhu $v0, ($v1)  ; -> 801E0000
+801DC28C  26450001  addiu $a1, $s2, 1  ; = 801E0001
+801DC290  a6020010  sh $v0, 0x10($s0)  ; -> 80070010
+801DC294  94620004  lhu $v0, 4($v1)  ; -> 801E0004
+801DC298  00a01821  move $v1, $a1  
+801DC29C  04a10002  bgez $a1, 0x801dc2a8  
+801DC2A0  a6020012  sh $v0, 0x12($s0)  ; -> 80070012
+801DC2A4  26430010  addiu $v1, $s2, 0x10  ; = 801E0010
+801DC2A8  00031103  sra $v0, $v1, 4  
+801DC2AC  00021100  sll $v0, $v0, 4  
+801DC2B0  00a21023  subu $v0, $a1, $v0  
+801DC2B4  00021100  sll $v0, $v0, 4  
+801DC2B8  00571021  addu $v0, $v0, $s7  
+801DC2BC  3c148007  lui $s4, 0x8007  
+801DC2C0  00158880  sll $s1, $s5, 2  
+801DC2C4  94430000  lhu $v1, ($v0)  ; -> 801E0000
+801DC2C8  8e8474e4  lw $a0, 0x74e4($s4)  ; -> 800774E4
+801DC2CC  00a09021  move $s2, $a1  
+801DC2D0  a6030018  sh $v1, 0x18($s0)  ; -> 80070018
+801DC2D4  94420004  lhu $v0, 4($v0)  ; -> 801E0004
+801DC2D8  8e030000  lw $v1, ($s0)  ; -> 80070000
+801DC2DC  02242021  addu $a0, $s1, $a0  
+801DC2E0  a602001a  sh $v0, 0x1a($s0)  ; -> 8007001A
+801DC2E4  8c820010  lw $v0, 0x10($a0)  
+801DC2E8  00761824  and $v1, $v1, $s6  
+801DC2EC  00531024  and $v0, $v0, $s3  
+801DC2F0  00621825  or $v1, $v1, $v0  
+801DC2F4  ae030000  sw $v1, ($s0)  ; -> 80070000
+801DC2F8  8c830010  lw $v1, 0x10($a0)  
+801DC2FC  02131024  and $v0, $s0, $s3  
+801DC300  00761824  and $v1, $v1, $s6  
+801DC304  00621825  or $v1, $v1, $v0  
+801DC308  2a420010  slti $v0, $s2, 0x10  
+801DC30C  1440ffbf  bnez $v0, 0x801dc20c  
+801DC310  ac830010  sw $v1, 0x10($a0)  
+801DC314  00002021  move $a0, $zero  
+801DC318  24050001  addiu $a1, $zero, 1  
+801DC31C  00803021  move $a2, $a0  
+801DC320  3c038005  lui $v1, 0x8005  
+801DC324  8c626d48  lw $v0, 0x6d48($v1)  ; -> 80056D48
+801DC328  00803821  move $a3, $a0  
+801DC32C  00408021  move $s0, $v0  
+801DC330  24420008  addiu $v0, $v0, 8  ; = 801E0008
+801DC334  0c013e5b  jal 0x8004f96c  ; EXE
+801DC338  ac626d48  sw $v0, 0x6d48($v1)  ; -> 80056D48
+801DC33C  02002021  move $a0, $s0  
+801DC340  24050001  addiu $a1, $zero, 1  
+801DC344  00a03021  move $a2, $a1  
+801DC348  0c013efb  jal 0x8004fbec  ; EXE
+801DC34C  3047ffff  andi $a3, $v0, 0xffff  
+801DC350  3c0500ff  lui $a1, 0xff  
+801DC354  34a5ffff  ori $a1, $a1, 0xffff  ; = 00FFFFFF
+801DC358  3c06ff00  lui $a2, 0xff00  
+801DC35C  8e8474e4  lw $a0, 0x74e4($s4)  ; -> 800774E4
+801DC360  8e030000  lw $v1, ($s0)  ; -> 80070000
+801DC364  02242021  addu $a0, $s1, $a0  
+801DC368  8c820010  lw $v0, 0x10($a0)  
+801DC36C  00661824  and $v1, $v1, $a2  
+801DC370  00451024  and $v0, $v0, $a1  
+801DC374  00621825  or $v1, $v1, $v0  
+801DC378  ae030000  sw $v1, ($s0)  ; -> 80070000
+801DC37C  8c820010  lw $v0, 0x10($a0)  
+801DC380  02058024  and $s0, $s0, $a1  
+801DC384  00461024  and $v0, $v0, $a2  
+801DC388  00501025  or $v0, $v0, $s0  
+801DC38C  ac820010  sw $v0, 0x10($a0)  
+801DC390  8fbf004c  lw $ra, 0x4c($sp)  
+801DC394  8fbe0048  lw $fp, 0x48($sp)  
+801DC398  8fb70044  lw $s7, 0x44($sp)  
+801DC39C  8fb60040  lw $s6, 0x40($sp)  
+801DC3A0  8fb5003c  lw $s5, 0x3c($sp)  
+801DC3A4  8fb40038  lw $s4, 0x38($sp)  
+801DC3A8  8fb30034  lw $s3, 0x34($sp)  
+801DC3AC  8fb20030  lw $s2, 0x30($sp)  
+801DC3B0  8fb1002c  lw $s1, 0x2c($sp)  
+801DC3B4  8fb00028  lw $s0, 0x28($sp)  
+801DC3B8  03e00008  jr $ra  
+801DC3BC  27bd0050  addiu $sp, $sp, 0x50  
+
+801DC3C0 <fn>
+801DC3C0  27bdffe0  addiu $sp, $sp, -0x20  
+801DC3C4  afb10014  sw $s1, 0x14($sp)  
+801DC3C8  00808821  move $s1, $a0  
+801DC3CC  2402ffff  addiu $v0, $zero, -1  
+801DC3D0  afbf0018  sw $ra, 0x18($sp)  
+801DC3D4  10a20006  beq $a1, $v0, 0x801dc3f0  
+801DC3D8  afb00010  sw $s0, 0x10($sp)  
+801DC3DC  24020001  addiu $v0, $zero, 1  
+801DC3E0  10a2000a  beq $a1, $v0, 0x801dc40c  
+801DC3E4  3c02801e  lui $v0, 0x801e  
+801DC3E8  0807710c  j 0x801dc430  ; overlay
+801DC3EC  00000000  nop   
+801DC3F0  3c02801e  lui $v0, 0x801e  
+801DC3F4  a040c8e4  sb $zero, -0x371c($v0)  ; -> 801DC8E4
+801DC3F8  3c02801e  lui $v0, 0x801e  
+801DC3FC  a040c8e5  sb $zero, -0x371b($v0)  ; -> 801DC8E5
+801DC400  3c02801e  lui $v0, 0x801e  
+801DC404  0807710b  j 0x801dc42c  ; overlay
+801DC408  a040c8e6  sb $zero, -0x371a($v0)  ; -> 801DC8E6
+801DC40C  3c03801e  lui $v1, 0x801e  
+801DC410  9062c8e4  lbu $v0, -0x371c($v1)  ; -> 801DC8E4
+801DC414  00000000  nop   
+801DC418  14400005  bnez $v0, 0x801dc430  
+801DC41C  3c02801e  lui $v0, 0x801e  
+801DC420  3c02801e  lui $v0, 0x801e  
+801DC424  a065c8e4  sb $a1, -0x371c($v1)  ; -> 801DC8E4
+801DC428  a040c8e5  sb $zero, -0x371b($v0)  ; -> 801DC8E5
+801DC42C  3c02801e  lui $v0, 0x801e  
+801DC430  9044c8e4  lbu $a0, -0x371c($v0)  ; -> 801DC8E4
+801DC434  24020001  addiu $v0, $zero, 1  
+801DC438  14820025  bne $a0, $v0, 0x801dc4d0  
+801DC43C  3c02801e  lui $v0, 0x801e  
+801DC440  9043c8e5  lbu $v1, -0x371b($v0)  ; -> 801DC8E5
+801DC444  00000000  nop   
+801DC448  2c620006  sltiu $v0, $v1, 6  
+801DC44C  1440000a  bnez $v0, 0x801dc478  
+801DC450  3c02801e  lui $v0, 0x801e  
+801DC454  2c62000c  sltiu $v0, $v1, 0xc  
+801DC458  10400004  beqz $v0, 0x801dc46c  
+801DC45C  24020002  addiu $v0, $zero, 2  
+801DC460  3c03801e  lui $v1, 0x801e  
+801DC464  08077121  j 0x801dc484  ; overlay
+801DC468  a062c8e6  sb $v0, -0x371a($v1)  ; -> 801DC8E6
+801DC46C  2c620012  sltiu $v0, $v1, 0x12  
+801DC470  10400003  beqz $v0, 0x801dc480  
+801DC474  3c02801e  lui $v0, 0x801e  
+801DC478  08077121  j 0x801dc484  ; overlay
+801DC47C  a044c8e6  sb $a0, -0x371a($v0)  ; -> 801DC8E6
+801DC480  a040c8e6  sb $zero, -0x371a($v0)  ; -> 801DC8E6
+801DC484  3c10801e  lui $s0, 0x801e  
+801DC488  9205c8e6  lbu $a1, -0x371a($s0)  ; -> 801DC8E6
+801DC48C  02202021  move $a0, $s1  
+801DC490  0c076d97  jal 0x801db65c  ; overlay
+801DC494  24a50065  addiu $a1, $a1, 0x65  ; = 00FF0065
+801DC498  9205c8e6  lbu $a1, -0x371a($s0)  ; -> 801DC8E6
+801DC49C  02202021  move $a0, $s1  
+801DC4A0  0c076d97  jal 0x801db65c  ; overlay
+801DC4A4  24a50068  addiu $a1, $a1, 0x68  ; = 00FF0068
+801DC4A8  3c05801e  lui $a1, 0x801e  
+801DC4AC  3c038007  lui $v1, 0x8007  
+801DC4B0  90a2c8e5  lbu $v0, -0x371b($a1)  ; -> 801DC8E5
+801DC4B4  906374e8  lbu $v1, 0x74e8($v1)  ; -> 800774E8
+801DC4B8  9204c8e6  lbu $a0, -0x371a($s0)  ; -> 801DC8E6
+801DC4BC  00431021  addu $v0, $v0, $v1  
+801DC4C0  14800003  bnez $a0, 0x801dc4d0  
+801DC4C4  a0a2c8e5  sb $v0, -0x371b($a1)  ; -> 801DC8E5
+801DC4C8  3c02801e  lui $v0, 0x801e  
+801DC4CC  a040c8e4  sb $zero, -0x371c($v0)  ; -> 801DC8E4
+801DC4D0  8fbf0018  lw $ra, 0x18($sp)  
+801DC4D4  8fb10014  lw $s1, 0x14($sp)  
+801DC4D8  8fb00010  lw $s0, 0x10($sp)  
+801DC4DC  03e00008  jr $ra  
+801DC4E0  27bd0020  addiu $sp, $sp, 0x20  
+801DC4E4  3c038007  lui $v1, 0x8007  
+801DC4E8  8c6274e8  lw $v0, 0x74e8($v1)  ; -> 800774E8
+801DC4EC  27bdffd8  addiu $sp, $sp, -0x28  
+801DC4F0  afb10014  sw $s1, 0x14($sp)  
+801DC4F4  00808821  move $s1, $a0  
+801DC4F8  afb00010  sw $s0, 0x10($sp)  
+801DC4FC  00008021  move $s0, $zero  
+801DC500  afbf0020  sw $ra, 0x20($sp)  
+801DC504  afb3001c  sw $s3, 0x1c($sp)  
+801DC508  10400017  beqz $v0, 0x801dc568  
+801DC50C  afb20018  sw $s2, 0x18($sp)  
+801DC510  3c138006  lui $s3, 0x8006  
+801DC514  00609021  move $s2, $v1  
+801DC518  0c01403f  jal 0x800500fc  ; EXE
+801DC51C  00000000  nop   
+801DC520  304200ff  andi $v0, $v0, 0xff  
+801DC524  14400008  bnez $v0, 0x801dc548  
+801DC528  02202021  move $a0, $s1  
+801DC52C  926274a4  lbu $v0, 0x74a4($s3)  ; -> 800674A4
+801DC530  00000000  nop   
+801DC534  14400005  bnez $v0, 0x801dc54c  
+801DC538  00002821  move $a1, $zero  
+801DC53C  02202021  move $a0, $s1  
+801DC540  08077153  j 0x801dc54c  ; overlay
+801DC544  24050001  addiu $a1, $zero, 1  
+801DC548  00002821  move $a1, $zero  
+801DC54C  0c0770f0  jal 0x801dc3c0  ; overlay
+801DC550  26100001  addiu $s0, $s0, 1  ; = 801E0001
+801DC554  8e4274e8  lw $v0, 0x74e8($s2)  ; -> 801E74E8
+801DC558  00000000  nop   
+801DC55C  0202102b  sltu $v0, $s0, $v0  
+801DC560  1440ffed  bnez $v0, 0x801dc518  
+801DC564  00000000  nop   
+801DC568  3c02801e  lui $v0, 0x801e  
+801DC56C  9043c954  lbu $v1, -0x36ac($v0)  ; -> 801DC954
+801DC570  24020001  addiu $v0, $zero, 1  
+801DC574  1462000b  bne $v1, $v0, 0x801dc5a4  
+801DC578  00000000  nop   
+801DC57C  3c03801e  lui $v1, 0x801e  
+801DC580  3c028006  lui $v0, 0x8006  
+801DC584  904274a4  lbu $v0, 0x74a4($v0)  ; -> 800674A4
+801DC588  2463c74c  addiu $v1, $v1, -0x38b4  ; = 801DC74C
+801DC58C  00021080  sll $v0, $v0, 2  
+801DC590  00431021  addu $v0, $v0, $v1  
+801DC594  8c420000  lw $v0, ($v0)  ; -> 80060000
+801DC598  00000000  nop   
+801DC59C  0040f809  jalr $v0  
+801DC5A0  02202021  move $a0, $s1  
+801DC5A4  8fbf0020  lw $ra, 0x20($sp)  
+801DC5A8  8fb3001c  lw $s3, 0x1c($sp)  
+801DC5AC  8fb20018  lw $s2, 0x18($sp)  
+801DC5B0  8fb10014  lw $s1, 0x14($sp)  
+801DC5B4  8fb00010  lw $s0, 0x10($sp)  
+801DC5B8  03e00008  jr $ra  
+801DC5BC  27bd0028  addiu $sp, $sp, 0x28  
+801DC5C0  27bdffe8  addiu $sp, $sp, -0x18  
+801DC5C4  afb00010  sw $s0, 0x10($sp)  
+801DC5C8  00808021  move $s0, $a0  
+801DC5CC  26061a14  addiu $a2, $s0, 0x1a14  ; = 801E1A14
+801DC5D0  26041614  addiu $a0, $s0, 0x1614  ; = 801E1614
+801DC5D4  26030014  addiu $v1, $s0, 0x14  ; = 801E0014
+801DC5D8  afbf0014  sw $ra, 0x14($sp)  
+801DC5DC  8c621628  lw $v0, 0x1628($v1)  ; -> 801E1628
+801DC5E0  26051634  addiu $a1, $s0, 0x1634  ; = 801E1634
+801DC5E4  ac621a28  sw $v0, 0x1a28($v1)  ; -> 801E1A28
+801DC5E8  8c890000  lw $t1, ($a0)  
+801DC5EC  8c8a0004  lw $t2, 4($a0)  
+801DC5F0  8c8b0008  lw $t3, 8($a0)  
+801DC5F4  8c8c000c  lw $t4, 0xc($a0)  
+801DC5F8  acc90000  sw $t1, ($a2)  ; -> FF000000
+801DC5FC  acca0004  sw $t2, 4($a2)  ; -> FF000004
+801DC600  accb0008  sw $t3, 8($a2)  ; -> FF000008
+801DC604  accc000c  sw $t4, 0xc($a2)  ; -> FF00000C
+801DC608  24840010  addiu $a0, $a0, 0x10  
+801DC60C  1485fff6  bne $a0, $a1, 0x801dc5e8  
+801DC610  24c60010  addiu $a2, $a2, 0x10  ; = FF000010
+801DC614  24671b00  addiu $a3, $v1, 0x1b00  ; = 801E1B00
+801DC618  24651900  addiu $a1, $v1, 0x1900  ; = 801E1900
+801DC61C  8c890000  lw $t1, ($a0)  
+801DC620  8c8a0004  lw $t2, 4($a0)  
+801DC624  acc90000  sw $t1, ($a2)  ; -> FF000000
+801DC628  acca0004  sw $t2, 4($a2)  ; -> FF000004
+801DC62C  8c621928  lw $v0, 0x1928($v1)  ; -> 801E1928
+801DC630  24641920  addiu $a0, $v1, 0x1920  ; = 801E1920
+801DC634  ac621b28  sw $v0, 0x1b28($v1)  ; -> 801E1B28
+801DC638  8ca90000  lw $t1, ($a1)  ; -> 801E0000
+801DC63C  8caa0004  lw $t2, 4($a1)  ; -> 801E0004
+801DC640  8cab0008  lw $t3, 8($a1)  ; -> 801E0008
+801DC644  8cac000c  lw $t4, 0xc($a1)  ; -> 801E000C
+801DC648  ace90000  sw $t1, ($a3)  
+801DC64C  acea0004  sw $t2, 4($a3)  
+801DC650  aceb0008  sw $t3, 8($a3)  
+801DC654  acec000c  sw $t4, 0xc($a3)  
+801DC658  24a50010  addiu $a1, $a1, 0x10  ; = 801E0010
+801DC65C  14a4fff6  bne $a1, $a0, 0x801dc638  
+801DC660  24e70010  addiu $a3, $a3, 0x10  
+801DC664  24681c00  addiu $t0, $v1, 0x1c00  ; = 801E1C00
+801DC668  24641600  addiu $a0, $v1, 0x1600  ; = 801E1600
+801DC66C  8ca90000  lw $t1, ($a1)  ; -> 801E0000
+801DC670  8caa0004  lw $t2, 4($a1)  ; -> 801E0004
+801DC674  ace90000  sw $t1, ($a3)  
+801DC678  acea0004  sw $t2, 4($a3)  
+801DC67C  8c621628  lw $v0, 0x1628($v1)  ; -> 801E1628
+801DC680  24651620  addiu $a1, $v1, 0x1620  ; = 801E1620
+801DC684  ac621c28  sw $v0, 0x1c28($v1)  ; -> 801E1C28
+801DC688  8c890000  lw $t1, ($a0)  
+801DC68C  8c8a0004  lw $t2, 4($a0)  
+801DC690  8c8b0008  lw $t3, 8($a0)  
+801DC694  8c8c000c  lw $t4, 0xc($a0)  
+801DC698  ad090000  sw $t1, ($t0)  ; -> 801E0000
+801DC69C  ad0a0004  sw $t2, 4($t0)  ; -> 801E0004
+801DC6A0  ad0b0008  sw $t3, 8($t0)  ; -> 801E0008
+801DC6A4  ad0c000c  sw $t4, 0xc($t0)  ; -> 801E000C
+801DC6A8  24840010  addiu $a0, $a0, 0x10  
+801DC6AC  1485fff6  bne $a0, $a1, 0x801dc688  
+801DC6B0  25080010  addiu $t0, $t0, 0x10  ; = 801E0010
+801DC6B4  24671d00  addiu $a3, $v1, 0x1d00  ; = 801E1D00
+801DC6B8  24661900  addiu $a2, $v1, 0x1900  ; = 801E1900
+801DC6BC  8c890000  lw $t1, ($a0)  
+801DC6C0  8c8a0004  lw $t2, 4($a0)  
+801DC6C4  ad090000  sw $t1, ($t0)  ; -> 801E0000
+801DC6C8  ad0a0004  sw $t2, 4($t0)  ; -> 801E0004
+801DC6CC  8c621928  lw $v0, 0x1928($v1)  ; -> 801E1928
+801DC6D0  24641920  addiu $a0, $v1, 0x1920  ; = 801E1920
+801DC6D4  ac621d28  sw $v0, 0x1d28($v1)  ; -> 801E1D28
+801DC6D8  8cc90000  lw $t1, ($a2)  ; -> FF000000
+801DC6DC  8cca0004  lw $t2, 4($a2)  ; -> FF000004
+801DC6E0  8ccb0008  lw $t3, 8($a2)  ; -> FF000008
+801DC6E4  8ccc000c  lw $t4, 0xc($a2)  ; -> FF00000C
+801DC6E8  ace90000  sw $t1, ($a3)  
+801DC6EC  acea0004  sw $t2, 4($a3)  
+801DC6F0  aceb0008  sw $t3, 8($a3)  
+801DC6F4  acec000c  sw $t4, 0xc($a3)  
+801DC6F8  24c60010  addiu $a2, $a2, 0x10  ; = FF000010
+801DC6FC  14c4fff6  bne $a2, $a0, 0x801dc6d8  
+801DC700  24e70010  addiu $a3, $a3, 0x10  
+801DC704  02002021  move $a0, $s0  
+801DC708  00002821  move $a1, $zero  
+801DC70C  8cc90000  lw $t1, ($a2)  ; -> FF000000
+801DC710  8cca0004  lw $t2, 4($a2)  ; -> FF000004
+801DC714  ace90000  sw $t1, ($a3)  
+801DC718  0c076d97  jal 0x801db65c  ; overlay
+801DC71C  acea0004  sw $t2, 4($a3)  
+801DC720  02002021  move $a0, $s0  
+801DC724  0c0770f0  jal 0x801dc3c0  ; overlay
+801DC728  2405ffff  addiu $a1, $zero, -1  
+801DC72C  8fbf0014  lw $ra, 0x14($sp)  
+801DC730  8fb00010  lw $s0, 0x10($sp)  
+801DC734  3c02801e  lui $v0, 0x801e  
+801DC738  a040c954  sb $zero, -0x36ac($v0)  ; -> 801DC954
+801DC73C  03e00008  jr $ra  
+801DC740  27bd0018  addiu $sp, $sp, 0x18  
+801DC744  02000400  .word 02000400  
+801DC748  00000000  nop   
+801DC74C  801dbcb0  lb $sp, -0x4350($zero)  
+801DC750  801dbf90  lb $sp, -0x4070($zero)  

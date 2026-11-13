@@ -624,7 +624,7 @@ BAG1 songs (sourced by the user from the Bust A Groove fandom wiki, 2026-11-13):
 
 In the table already: tracks 24 2BAD, 29 SORA TO UMI TO NIJI NO YUME, 17 POWER, 27 I LUV
 HAMBURGERS, 200/203 SHORTY AND THE EZ MOUSE / WARATTE PON, 16/19 TRANSFORM, 25 CHEMICAL LOVE,
-26 I KNOW, 206 THE NATURAL PLAYBOY.
+26 I KNOW, 206 THE NATURAL PLAYBOY, 193/195 BUST A GROOVE / AOZORA NO KNIFE.
 
 ## 6. Stages
 
@@ -1223,6 +1223,29 @@ BAG1 Hiro (id 8, `P_HIRO*`, `ST_HIRO`) on BAG2 Hiro (template 8), Hiro's variant
   after it (80096FCC + rounded size = 800F8CF8); CE loads rows 40/43/212 into the dead compressed copy up to 800F8CF8
   (`select_variants.ROW_LIMIT`). Any change to row 13 (Hiro's JPN icon cell, `hiro_jp.select_sheet`) re-encodes so the
   row stays 400,683 bytes; a shorter row would move the decompressed package into CE's budget.
+
+### Two songs with two charts: Kitty-N (BAG1) ("Kitty-N (1G)", roster id 36, 2026-11-13)
+
+BAG1 Kitty-N (id 7, `P_KITY*`, `ST_KITY`, USA files) on BAG2 Kitty-N (template 7), Kitty-N's variants 03/04, stage 23 after
+BAG2 Kitty-N's stage 7 in the ring. Tools `kittyn1_assets.py`, `kittyn1_asset_export.py`, `kittyn1_overlay.py`,
+`kittyn1_stage.py`, `build_kittyn1.py`, `kittyn1_studio.py`; gate `test_kittyn1_port`, `test_kittyn1_overlay`,
+`test_kittyn1_stage`. Plan and evidence: `notes/kittyn1_port/PLAN.md`, `HANDOFF.md` (OVERLAY.md, STAGE.md).
+- **Regional charts can differ.** Her USA and JP songs share sections and beats but not the first beat (870 / 1065) or the
+  length. The stage package carries both charts and its init (called by the scene loader before Match_Prepare's
+  Chart_Load) stores the chosen chart into the chart slot 8004F280 by `g_AddedStageTrack`. Compare the two regions'
+  chart tables (USA 800513DC, JP 8004D980) before assuming one chart.
+- **roster.c has no free bytes.** Its freed-RAM region ends exactly at 80060360; a new record header field (32 bytes of
+  code) did not fit. Put per-port choices in the port's own stage or overlay code.
+- **Reading a byte in a moved table's old slot from port code (pitfall, runtime).** `g_AddedStageTrack` 80052684 is the
+  vacated BaseCharacter slot; the global relink redirected her stage's read to the table's new home and the JP song kept
+  the USA chart while every static test passed. Read it as `lui; lbu 0x2684(base)` (the native readers' form) and list
+  that lbu in `native_tables.EXCLUDE`; check the relinked row of the built disc, not only the generated package.
+- **A template whose P1 and P2 overlays differ.** BAG2 Kitty-N's P1 overlay is larger (every entry at P2 offset +
+  0x838); `kittyn1_overlay.py` places code per side, and `install()` must get each side's retail overlay.
+- **Songs in a second extended ending file.** BUST2E21 channels 1/3 (tracks 193/195), grown to 24,000 sectors; add the
+  file to `ce_build.py`'s `port_songs` replacements (only BUST2E22 was listed). SOUNDTRACK rows follow the registry; the
+  page tests list the port rows by name and need the new row.
+- The floating, flashing KITTY NAKAJIMA lettering in front of the dancers is BAG1's own (checked on the BAG1 disc).
 
 ## 7a. Adding a character (2026-11-02, read this first)
 
