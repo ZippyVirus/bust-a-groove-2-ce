@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "about": "Port/loader audit additions, analysis only. No source ownership transfer or runtime equivalence claim. Resident entries use externals; existing overlay fragments are comments only. Evidence notes/decomp_audit_20261113/ports_byte_audit.json.",
+  "externals": [
+    {
+      "address": "800313EC",
+      "component": "Main Executable",
+      "name": "Fever_LoadStep",
+      "confidence": "Likely",
+      "evidence": "2026-11-13 readable/fever_load.c: 800313EC..800316E8: complete 768-byte body reviewed. Busy/retry return1; done0 after append; exact -1 read error resets phase. CE only replaces read dispatch at3147C/31480 before final relink. Remaining helper and memory-layout contracts require runtime differential verification."
+    },
+    {
+      "address": "800123E8",
+      "component": "Main Executable",
+      "name": "ClipList_Append",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-13 readable/clip_camera_lists.c: 800123E8..80012414: iterates size-prefixed records, emits payload pointers, returns count. All48 bytes identical retail/prelink/linked."
+    },
+    {
+      "address": "80012418",
+      "component": "Main Executable",
+      "name": "ClipList_BuildLengths",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-13 readable/clip_camera_lists.c: 80012418..8001248C: actor count+820, clip pointers+824, unsigned lengths+828. Empty clip first word produces0; otherwise reads clip+4 u16. All120 bytes identical retail/prelink/linked."
+    },
+    {
+      "address": "80012490",
+      "component": "Main Executable",
+      "name": "ClipList_BuildEvents",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-13 readable/clip_camera_lists.c: 80012490..800124E0: pointer array and count; null header gives0, else clip+offset+word(clip+offset). All84 bytes identical retail/prelink/linked."
+    },
+    {
+      "address": "800140EC",
+      "component": "Main Executable",
+      "name": "CameraList_Append",
+      "confidence": "Likely",
+      "evidence": "2026-11-13 readable/clip_camera_lists.c: 800140EC..80014120: size-prefixed pointer-list append, rounds record size down to4-byte multiple. All56 bytes identical retail/prelink/linked. Camera role from shared index callers; data format semantic names Likely."
+    },
+    {
+      "address": "8002A6C0",
+      "component": "Main Executable",
+      "name": "ModeOverlay_Load",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-13 readable/mode_overlay_load.c: 8002A6C0..8002A794 all54 instructions: mode<5 reads DBI, others read BPE and decompress; DBI installed at word80010E50. Candidate prelink differs only frame low halves5068->9068 at8002A6C4/8002A778. Address table/scratch offsets preserved."
+    },
+    {
+      "address": "8001F7E0",
+      "component": "Main Executable",
+      "name": "Dbi_Install",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-13 readable/mode_overlay_load.c: 8001F7E0..8001F868 all35 instructions: copies header+4 bytes from+12, clears header+8 bytes immediately after; DrawSync(0), calls8004B6DC/8004B60C/8004B6EC in order. Final platform meanings unverified. All140 bytes identical retail/prelink/linked."
+    },
+    {
+      "address": "8001F884",
+      "component": "Main Executable",
+      "name": "IsDbiMagic",
+      "confidence": "Confirmed",
+      "evidence": "2026-11-13 readable/mode_overlay_load.c: 8001F884..8001F898 six instructions; returns first word==0x5F494244 (DBI_). All24 bytes identical retail/prelink/linked."
+    }
+  ],
+  "sections": []
+}
