@@ -1,0 +1,4836 @@
+{
+ "port": "Hiro (BAG1)",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\beautiful-nash-834f10\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2397/mcp",
+ "pair_address": "801CDD7E",
+ "matches": [
+  {
+   "log": [
+    {
+     "t": 0.37,
+     "beat": 0,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      71,
+      71
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 19.64,
+     "beat": 36,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      6
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 21.73,
+     "beat": 40,
+     "p1": {
+      "attack_state": 2,
+      "power": 2,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      77
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 24.07,
+     "beat": 44,
+     "p1": {
+      "attack_state": 2,
+      "power": 2,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      87,
+      11
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 24.64,
+     "beat": 45,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      87,
+      11
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 26.67,
+     "beat": 48,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 1,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      87,
+      20
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 30.88,
+     "beat": 56,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      35
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 32.97,
+     "beat": 60,
+     "p1": {
+      "attack_state": 2,
+      "power": 2,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      77
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 35.17,
+     "beat": 64,
+     "p1": {
+      "attack_state": 2,
+      "power": 2,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      68
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 1,
+      "dst": 0,
+      "seen": 1
+     }
+    },
+    {
+     "t": 35.74,
+     "beat": 65,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      68
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 54.58,
+     "beat": 100,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 1
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      5
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 56.71,
+     "beat": 104,
+     "p1": {
+      "attack_state": 2,
+      "power": 2,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      77
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 59.8,
+     "beat": 108,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      87,
+      79
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 62.32,
+     "beat": 113,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 1,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      87,
+      5
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 66.54,
+     "beat": 121,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      18
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 68.21,
+     "beat": 124,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 1
+     }
+    },
+    {
+     "t": 68.66,
+     "beat": 125,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 87.32,
+     "beat": 160,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      79,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 89.41,
+     "beat": 164,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 1,
+      "stock": 0
+     },
+     "clip": [
+      65,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 123.34,
+     "beat": 229,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      6
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 125.01,
+     "beat": 232,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 1
+     }
+    },
+    {
+     "t": 125.47,
+     "beat": 233,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 127.14,
+     "beat": 236,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 1
+     }
+    },
+    {
+     "t": 127.59,
+     "beat": 237,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 146.28,
+     "beat": 272,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      79,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 148.4,
+     "beat": 276,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 1,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 150.49,
+     "beat": 280,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "kind": "launch",
+     "prev": {
+      "t": 0.37,
+      "beat": 0,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       71,
+       71
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 19.64,
+      "beat": 36,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       6
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": []
+    },
+    {
+     "kind": "reflect",
+     "prev": {
+      "t": 19.64,
+      "beat": 36,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       6
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 21.73,
+      "beat": 40,
+      "p1": {
+       "attack_state": 2,
+       "power": 2,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 22.25,
+       "file": "hirobag1_m0_reflect1_0.png",
+       "sample": {
+        "t": 22.15,
+        "beat": 41,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 22.85,
+       "file": "hirobag1_m0_reflect1_1.png",
+       "sample": {
+        "t": 22.75,
+        "beat": 42,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 22.85,
+       "file": "hirobag1_m0_reflect1_2.png",
+       "sample": {
+        "t": 22.75,
+        "beat": 42,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 23.59,
+       "file": "hirobag1_m0_reflect1_3.png",
+       "sample": {
+        "t": 23.49,
+        "beat": 43,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 24.17,
+       "file": "hirobag1_m0_reflect1_4.png",
+       "sample": {
+        "t": 24.07,
+        "beat": 44,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         87,
+         11
+        ],
+        "pair": {
+         "armed": 0,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "resolved after reflect",
+     "prev": {
+      "t": 24.07,
+      "beat": 44,
+      "p1": {
+       "attack_state": 2,
+       "power": 2,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       87,
+       11
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 24.64,
+      "beat": 45,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 1,
+       "recover": 2,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       87,
+       11
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 25.16,
+       "file": "hirobag1_m0_resolved2_0.png",
+       "sample": {
+        "t": 25.06,
+        "beat": 46,
+        "p1": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 1,
+         "recover": 2,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         87,
+         11
+        ],
+        "pair": {
+         "armed": 0,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 25.76,
+       "file": "hirobag1_m0_resolved2_1.png",
+       "sample": {
+        "t": 25.66,
+        "beat": 46,
+        "p1": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 1,
+         "recover": 2,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         87,
+         11
+        ],
+        "pair": {
+         "armed": 0,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "launch",
+     "prev": {
+      "t": 26.67,
+      "beat": 48,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 1,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       87,
+       20
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 30.88,
+      "beat": 56,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       35
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": []
+    },
+    {
+     "kind": "reflect",
+     "prev": {
+      "t": 30.88,
+      "beat": 56,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       35
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 32.97,
+      "beat": 60,
+      "p1": {
+       "attack_state": 2,
+       "power": 2,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 33.49,
+       "file": "hirobag1_m0_reflect4_0.png",
+       "sample": {
+        "t": 33.39,
+        "beat": 61,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 34.05,
+       "file": "hirobag1_m0_reflect4_1.png",
+       "sample": {
+        "t": 33.95,
+        "beat": 62,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 34.61,
+       "file": "hirobag1_m0_reflect4_2.png",
+       "sample": {
+        "t": 34.51,
+        "beat": 63,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 34.61,
+       "file": "hirobag1_m0_reflect4_3.png",
+       "sample": {
+        "t": 34.51,
+        "beat": 63,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 35.27,
+       "file": "hirobag1_m0_reflect4_4.png",
+       "sample": {
+        "t": 35.17,
+        "beat": 64,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         68
+        ],
+        "pair": {
+         "armed": 0,
+         "src": 1,
+         "dst": 0,
+         "seen": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "resolved after reflect",
+     "prev": {
+      "t": 35.17,
+      "beat": 64,
+      "p1": {
+       "attack_state": 2,
+       "power": 2,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       68
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 1
+      }
+     },
+     "at": {
+      "t": 35.74,
+      "beat": 65,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       68
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 36.28,
+       "file": "hirobag1_m0_resolved5_0.png",
+       "sample": {
+        "t": 36.18,
+        "beat": 65,
+        "p1": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         68
+        ],
+        "pair": {
+         "armed": 0,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 36.9,
+       "file": "hirobag1_m0_resolved5_1.png",
+       "sample": {
+        "t": 36.8,
+        "beat": 66,
+        "p1": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         68
+        ],
+        "pair": {
+         "armed": 0,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "launch",
+     "prev": {
+      "t": 35.74,
+      "beat": 65,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       68
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 54.58,
+      "beat": 100,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 1
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       5
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": []
+    },
+    {
+     "kind": "reflect",
+     "prev": {
+      "t": 54.58,
+      "beat": 100,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 1
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       5
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 56.71,
+      "beat": 104,
+      "p1": {
+       "attack_state": 2,
+       "power": 2,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 57.22,
+       "file": "hirobag1_m0_reflect7_0.png",
+       "sample": {
+        "t": 57.12,
+        "beat": 105,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 57.86,
+       "file": "hirobag1_m0_reflect7_1.png",
+       "sample": {
+        "t": 57.76,
+        "beat": 106,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 57.86,
+       "file": "hirobag1_m0_reflect7_2.png",
+       "sample": {
+        "t": 57.76,
+        "beat": 106,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 58.68,
+       "file": "hirobag1_m0_reflect7_3.png",
+       "sample": {
+        "t": 58.58,
+        "beat": 107,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 58.68,
+       "file": "hirobag1_m0_reflect7_4.png",
+       "sample": {
+        "t": 58.58,
+        "beat": 107,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "resolved after reflect",
+     "prev": {
+      "t": 56.71,
+      "beat": 104,
+      "p1": {
+       "attack_state": 2,
+       "power": 2,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 59.8,
+      "beat": 108,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 1,
+       "recover": 2,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       87,
+       79
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 60.32,
+       "file": "hirobag1_m0_resolved8_0.png",
+       "sample": {
+        "t": 60.22,
+        "beat": 109,
+        "p1": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 1,
+         "recover": 2,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         87,
+         79
+        ],
+        "pair": {
+         "armed": 0,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 60.95,
+       "file": "hirobag1_m0_resolved8_1.png",
+       "sample": {
+        "t": 60.85,
+        "beat": 110,
+        "p1": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 1,
+         "recover": 2,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         87,
+         79
+        ],
+        "pair": {
+         "armed": 0,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "launch",
+     "prev": {
+      "t": 62.32,
+      "beat": 113,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 1,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       87,
+       5
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 66.54,
+      "beat": 121,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       18
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": []
+    },
+    {
+     "kind": "launch",
+     "prev": {
+      "t": 89.41,
+      "beat": 164,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 1,
+       "stock": 0
+      },
+      "clip": [
+       65,
+       87
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 123.34,
+      "beat": 229,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       6
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "shots": []
+    },
+    {
+     "kind": "launch",
+     "prev": {
+      "t": 146.28,
+      "beat": 272,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 1,
+       "recover": 2,
+       "stock": 0
+      },
+      "clip": [
+       79,
+       87
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 148.4,
+      "beat": 276,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 1,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       87
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "shots": []
+    }
+   ]
+  },
+  {
+   "log": [
+    {
+     "t": 0.37,
+     "beat": 0,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      71,
+      71
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 19.63,
+     "beat": 36,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      6
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 21.75,
+     "beat": 40,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 34.46,
+     "beat": 64,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 36.55,
+     "beat": 68,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 1,
+      "stock": 0
+     },
+     "clip": [
+      66,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 53.3,
+     "beat": 100,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      6
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 55.39,
+     "beat": 104,
+     "p1": {
+      "attack_state": 2,
+      "power": 2,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      79,
+      77
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 58.01,
+     "beat": 108,
+     "p1": {
+      "attack_state": 2,
+      "power": 3,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      77,
+      11
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 60.94,
+     "beat": 112,
+     "p1": {
+      "attack_state": 2,
+      "power": 4,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      77
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 63.23,
+     "beat": 116,
+     "p1": {
+      "attack_state": 2,
+      "power": 4,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      77,
+      21
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 63.84,
+     "beat": 117,
+     "p1": {
+      "attack_state": 2,
+      "power": 5,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      77,
+      21
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 66.2,
+     "beat": 120,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 68.07,
+     "beat": 124,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 68.53,
+     "beat": 125,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 70.2,
+     "beat": 128,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 1
+     }
+    },
+    {
+     "t": 70.65,
+     "beat": 129,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 87.2,
+     "beat": 160,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 89.29,
+     "beat": 164,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 1,
+      "stock": 0
+     },
+     "clip": [
+      66,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 123.19,
+     "beat": 228,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      6
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 124.88,
+     "beat": 232,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      77
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 125.3,
+     "beat": 232,
+     "p1": {
+      "attack_state": 2,
+      "power": 2,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      77
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 127.87,
+     "beat": 236,
+     "p1": {
+      "attack_state": 2,
+      "power": 3,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      77,
+      11
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 130.1,
+     "beat": 240,
+     "p1": {
+      "attack_state": 2,
+      "power": 3,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      77
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 1,
+      "dst": 0,
+      "seen": 1
+     }
+    },
+    {
+     "t": 130.7,
+     "beat": 241,
+     "p1": {
+      "attack_state": 2,
+      "power": 4,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      77
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    },
+    {
+     "t": 132.92,
+     "beat": 244,
+     "p1": {
+      "attack_state": 2,
+      "power": 5,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 0
+     },
+     "clip": [
+      77,
+      19
+     ],
+     "pair": {
+      "armed": 1,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 135.53,
+     "beat": 248,
+     "p1": {
+      "attack_state": 1,
+      "power": 1,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      74,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    },
+    {
+     "t": 152.48,
+     "beat": 280,
+     "p1": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 0,
+      "recover": 0,
+      "stock": 2
+     },
+     "p2": {
+      "attack_state": 0,
+      "power": 0,
+      "hit": 1,
+      "recover": 2,
+      "stock": 0
+     },
+     "clip": [
+      78,
+      87
+     ],
+     "pair": {
+      "armed": 0,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "kind": "launch",
+     "prev": {
+      "t": 0.37,
+      "beat": 0,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       71,
+       71
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 19.63,
+      "beat": 36,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       6
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": []
+    },
+    {
+     "kind": "launch",
+     "prev": {
+      "t": 36.55,
+      "beat": 68,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 1,
+       "stock": 0
+      },
+      "clip": [
+       66,
+       87
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 53.3,
+      "beat": 100,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       6
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "shots": []
+    },
+    {
+     "kind": "reflect",
+     "prev": {
+      "t": 53.3,
+      "beat": 100,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       6
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 55.39,
+      "beat": 104,
+      "p1": {
+       "attack_state": 2,
+       "power": 2,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       79,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 55.9,
+       "file": "hirobag1_m1_reflect2_0.png",
+       "sample": {
+        "t": 55.8,
+        "beat": 105,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         79,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 56.54,
+       "file": "hirobag1_m1_reflect2_1.png",
+       "sample": {
+        "t": 56.44,
+        "beat": 106,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         79,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 56.54,
+       "file": "hirobag1_m1_reflect2_2.png",
+       "sample": {
+        "t": 56.44,
+        "beat": 106,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         79,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 57.34,
+       "file": "hirobag1_m1_reflect2_3.png",
+       "sample": {
+        "t": 57.24,
+        "beat": 107,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         79,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 57.34,
+       "file": "hirobag1_m1_reflect2_4.png",
+       "sample": {
+        "t": 57.24,
+        "beat": 107,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         79,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "recounter",
+     "prev": {
+      "t": 55.39,
+      "beat": 104,
+      "p1": {
+       "attack_state": 2,
+       "power": 2,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       79,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 58.01,
+      "beat": 108,
+      "p1": {
+       "attack_state": 2,
+       "power": 3,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       77,
+       11
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 58.53,
+       "file": "hirobag1_m1_recounter3_0.png",
+       "sample": {
+        "t": 58.43,
+        "beat": 109,
+        "p1": {
+         "attack_state": 2,
+         "power": 3,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         11
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 59.13,
+       "file": "hirobag1_m1_recounter3_1.png",
+       "sample": {
+        "t": 59.03,
+        "beat": 110,
+        "p1": {
+         "attack_state": 2,
+         "power": 3,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         11
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 59.77,
+       "file": "hirobag1_m1_recounter3_2.png",
+       "sample": {
+        "t": 59.67,
+        "beat": 111,
+        "p1": {
+         "attack_state": 2,
+         "power": 3,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         11
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 60.4,
+       "file": "hirobag1_m1_recounter3_3.png",
+       "sample": {
+        "t": 60.3,
+        "beat": 111,
+        "p1": {
+         "attack_state": 2,
+         "power": 3,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         11
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "recounter",
+     "prev": {
+      "t": 58.01,
+      "beat": 108,
+      "p1": {
+       "attack_state": 2,
+       "power": 3,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       77,
+       11
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 60.94,
+      "beat": 112,
+      "p1": {
+       "attack_state": 2,
+       "power": 4,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 61.45,
+       "file": "hirobag1_m1_recounter4_0.png",
+       "sample": {
+        "t": 61.35,
+        "beat": 113,
+        "p1": {
+         "attack_state": 2,
+         "power": 4,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 62.09,
+       "file": "hirobag1_m1_recounter4_1.png",
+       "sample": {
+        "t": 61.99,
+        "beat": 114,
+        "p1": {
+         "attack_state": 2,
+         "power": 4,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 62.72,
+       "file": "hirobag1_m1_recounter4_2.png",
+       "sample": {
+        "t": 62.62,
+        "beat": 115,
+        "p1": {
+         "attack_state": 2,
+         "power": 4,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 63.33,
+       "file": "hirobag1_m1_recounter4_3.png",
+       "sample": {
+        "t": 63.23,
+        "beat": 116,
+        "p1": {
+         "attack_state": 2,
+         "power": 4,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         21
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "recounter",
+     "prev": {
+      "t": 63.23,
+      "beat": 116,
+      "p1": {
+       "attack_state": 2,
+       "power": 4,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       77,
+       21
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 63.84,
+      "beat": 117,
+      "p1": {
+       "attack_state": 2,
+       "power": 5,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       77,
+       21
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 64.36,
+       "file": "hirobag1_m1_recounter5_0.png",
+       "sample": {
+        "t": 64.26,
+        "beat": 118,
+        "p1": {
+         "attack_state": 2,
+         "power": 5,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         21
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 65.0,
+       "file": "hirobag1_m1_recounter5_1.png",
+       "sample": {
+        "t": 64.9,
+        "beat": 119,
+        "p1": {
+         "attack_state": 2,
+         "power": 5,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         21
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 65.63,
+       "file": "hirobag1_m1_recounter5_2.png",
+       "sample": {
+        "t": 65.53,
+        "beat": 119,
+        "p1": {
+         "attack_state": 2,
+         "power": 5,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         21
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 66.3,
+       "file": "hirobag1_m1_recounter5_3.png",
+       "sample": {
+        "t": 66.2,
+        "beat": 120,
+        "p1": {
+         "attack_state": 1,
+         "power": 1,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 1,
+         "recover": 2,
+         "stock": 0
+        },
+        "clip": [
+         74,
+         87
+        ],
+        "pair": {
+         "armed": 0,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "launch",
+     "prev": {
+      "t": 89.29,
+      "beat": 164,
+      "p1": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 1,
+       "stock": 0
+      },
+      "clip": [
+       66,
+       87
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 123.19,
+      "beat": 228,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       74,
+       6
+      ],
+      "pair": {
+       "armed": 0,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "shots": []
+    },
+    {
+     "kind": "reflect",
+     "prev": {
+      "t": 124.88,
+      "beat": 232,
+      "p1": {
+       "attack_state": 1,
+       "power": 1,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 125.3,
+      "beat": 232,
+      "p1": {
+       "attack_state": 2,
+       "power": 2,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 125.82,
+       "file": "hirobag1_m1_reflect7_0.png",
+       "sample": {
+        "t": 125.72,
+        "beat": 233,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 126.42,
+       "file": "hirobag1_m1_reflect7_1.png",
+       "sample": {
+        "t": 126.32,
+        "beat": 234,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 126.42,
+       "file": "hirobag1_m1_reflect7_2.png",
+       "sample": {
+        "t": 126.32,
+        "beat": 234,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 127.2,
+       "file": "hirobag1_m1_reflect7_3.png",
+       "sample": {
+        "t": 127.1,
+        "beat": 235,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 127.2,
+       "file": "hirobag1_m1_reflect7_4.png",
+       "sample": {
+        "t": 127.1,
+        "beat": 235,
+        "p1": {
+         "attack_state": 2,
+         "power": 2,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "recounter",
+     "prev": {
+      "t": 125.3,
+      "beat": 232,
+      "p1": {
+       "attack_state": 2,
+       "power": 2,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 127.87,
+      "beat": 236,
+      "p1": {
+       "attack_state": 2,
+       "power": 3,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       77,
+       11
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 128.39,
+       "file": "hirobag1_m1_recounter8_0.png",
+       "sample": {
+        "t": 128.29,
+        "beat": 237,
+        "p1": {
+         "attack_state": 2,
+         "power": 3,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         11
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 128.99,
+       "file": "hirobag1_m1_recounter8_1.png",
+       "sample": {
+        "t": 128.89,
+        "beat": 238,
+        "p1": {
+         "attack_state": 2,
+         "power": 3,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         11
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 129.59,
+       "file": "hirobag1_m1_recounter8_2.png",
+       "sample": {
+        "t": 129.49,
+        "beat": 239,
+        "p1": {
+         "attack_state": 2,
+         "power": 3,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         11
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 130.2,
+       "file": "hirobag1_m1_recounter8_3.png",
+       "sample": {
+        "t": 130.1,
+        "beat": 240,
+        "p1": {
+         "attack_state": 2,
+         "power": 3,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "recounter",
+     "prev": {
+      "t": 130.1,
+      "beat": 240,
+      "p1": {
+       "attack_state": 2,
+       "power": 3,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 1
+      }
+     },
+     "at": {
+      "t": 130.7,
+      "beat": 241,
+      "p1": {
+       "attack_state": 2,
+       "power": 4,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 131.22,
+       "file": "hirobag1_m1_recounter9_0.png",
+       "sample": {
+        "t": 131.12,
+        "beat": 241,
+        "p1": {
+         "attack_state": 2,
+         "power": 4,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 131.82,
+       "file": "hirobag1_m1_recounter9_1.png",
+       "sample": {
+        "t": 131.72,
+        "beat": 242,
+        "p1": {
+         "attack_state": 2,
+         "power": 4,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 132.42,
+       "file": "hirobag1_m1_recounter9_2.png",
+       "sample": {
+        "t": 132.32,
+        "beat": 243,
+        "p1": {
+         "attack_state": 2,
+         "power": 4,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         78,
+         77
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 1,
+         "dst": 0,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 133.02,
+       "file": "hirobag1_m1_recounter9_3.png",
+       "sample": {
+        "t": 132.92,
+        "beat": 244,
+        "p1": {
+         "attack_state": 2,
+         "power": 5,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         19
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    },
+    {
+     "kind": "recounter",
+     "prev": {
+      "t": 130.7,
+      "beat": 241,
+      "p1": {
+       "attack_state": 2,
+       "power": 4,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       78,
+       77
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 1,
+       "dst": 0,
+       "seen": 0
+      }
+     },
+     "at": {
+      "t": 132.92,
+      "beat": 244,
+      "p1": {
+       "attack_state": 2,
+       "power": 5,
+       "hit": 0,
+       "recover": 0,
+       "stock": 2
+      },
+      "p2": {
+       "attack_state": 0,
+       "power": 0,
+       "hit": 0,
+       "recover": 0,
+       "stock": 0
+      },
+      "clip": [
+       77,
+       19
+      ],
+      "pair": {
+       "armed": 1,
+       "src": 0,
+       "dst": 1,
+       "seen": 0
+      }
+     },
+     "shots": [
+      {
+       "t": 133.62,
+       "file": "hirobag1_m1_recounter10_0.png",
+       "sample": {
+        "t": 133.52,
+        "beat": 245,
+        "p1": {
+         "attack_state": 2,
+         "power": 5,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         19
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 134.23,
+       "file": "hirobag1_m1_recounter10_1.png",
+       "sample": {
+        "t": 134.13,
+        "beat": 246,
+        "p1": {
+         "attack_state": 2,
+         "power": 5,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         19
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 134.83,
+       "file": "hirobag1_m1_recounter10_2.png",
+       "sample": {
+        "t": 134.73,
+        "beat": 247,
+        "p1": {
+         "attack_state": 2,
+         "power": 5,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         19
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      },
+      {
+       "t": 134.83,
+       "file": "hirobag1_m1_recounter10_3.png",
+       "sample": {
+        "t": 134.73,
+        "beat": 247,
+        "p1": {
+         "attack_state": 2,
+         "power": 5,
+         "hit": 0,
+         "recover": 0,
+         "stock": 2
+        },
+        "p2": {
+         "attack_state": 0,
+         "power": 0,
+         "hit": 0,
+         "recover": 0,
+         "stock": 0
+        },
+        "clip": [
+         77,
+         19
+        ],
+        "pair": {
+         "armed": 1,
+         "src": 0,
+         "dst": 1,
+         "seen": 0
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "name": "select: P1 is Hiro (BAG1) (object 8, variant 2)",
+   "ok": true,
+   "state": {
+    "family": [
+     8,
+     2
+    ],
+    "variant": [
+     2,
+     0
+    ]
+   }
+  },
+  {
+   "name": "select: P1 is Hiro (BAG1) (object 8, variant 2)",
+   "ok": true,
+   "state": {
+    "family": [
+     8,
+     2
+    ],
+    "variant": [
+     2,
+     0
+    ]
+   }
+  },
+  {
+   "name": "a countered attack of the port was seen (side 0 attack_state 1 -> 2)",
+   "ok": true,
+   "count": 5
+  },
+  {
+   "name": "on the reflect the pair swapped: source = the parrier (1), target = the port (0)",
+   "ok": true,
+   "pairs": [
+    {
+     "armed": 1,
+     "src": 1,
+     "dst": 0,
+     "seen": 0
+    },
+    {
+     "armed": 1,
+     "src": 1,
+     "dst": 0,
+     "seen": 0
+    },
+    {
+     "armed": 1,
+     "src": 1,
+     "dst": 0,
+     "seen": 0
+    },
+    {
+     "armed": 1,
+     "src": 1,
+     "dst": 0,
+     "seen": 0
+    },
+    {
+     "armed": 1,
+     "src": 1,
+     "dst": 0,
+     "seen": 0
+    }
+   ]
+  },
+  {
+   "name": "the parrier played the counter (state 0xAC = clip slot 77)",
+   "ok": true
+  },
+  {
+   "name": "every re-counter swapped the pair to match the flight (odd power: port -> rival)",
+   "ok": true,
+   "pairs": [
+    [
+     3,
+     {
+      "armed": 1,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    ],
+    [
+     4,
+     {
+      "armed": 1,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    ],
+    [
+     5,
+     {
+      "armed": 1,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    ],
+    [
+     3,
+     {
+      "armed": 1,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    ],
+    [
+     4,
+     {
+      "armed": 1,
+      "src": 1,
+      "dst": 0,
+      "seen": 0
+     }
+    ],
+    [
+     5,
+     {
+      "armed": 1,
+      "src": 0,
+      "dst": 1,
+      "seen": 0
+     }
+    ]
+   ]
+  },
+  {
+   "name": "a reflected attack landed on the port (side 0 hit_flag_a after a reflect)",
+   "ok": true,
+   "count": 2
+  }
+ ],
+ "steering": [
+  {
+   "t": 0.17,
+   "patched": "8009B224"
+  },
+  {
+   "t": 0.17,
+   "patched": "8009B224"
+  }
+ ]
+}
