@@ -1,0 +1,144 @@
+{
+  "source_sha256": "e949ad017af5c16a7e7f24b59c9e86d9ee2bee6510fd99cb278ab36c41a956a4",
+  "retail_exe_sha256": "9b30dfd0b3a9c1caf30397d83ea718b2638931004dd12c1518aeaea68a5d22ab",
+  "candidate_prelink_exe_sha256": "6806260481b9055a4c5933f26b8517206fee171e1fb8337888fd46f0d1d00ce7",
+  "candidate_linked_exe_sha256": "5a736f7128a9ea00709ec46fe16f7cc6f62fce1e8a68719f17ef2e4495ff4091",
+  "tracks": [
+    {
+      "track": "retail",
+      "bss_shift": 0,
+      "file_positions_base": "8008A338",
+      "definitions": [
+        "-DXA_BSS_SHIFT=0",
+        "-DXA_FILE_POS_BASE=2148049720u"
+      ],
+      "compiled_elf_sha256": "89c64bf94fb0e2a6f7f1edfc707a54eab6437674da6929658d171eeb1436c426",
+      "cases": {
+        "StopNow": 512,
+        "SeekFile": 512,
+        "ApplyCdMixVolume": 512,
+        "QueryPackedReadPosition": 512,
+        "RequestFade": 512
+      }
+    },
+    {
+      "track": "ce_prelink",
+      "bss_shift": 0,
+      "file_positions_base": "80038988",
+      "definitions": [
+        "-DXA_BSS_SHIFT=0",
+        "-DXA_FILE_POS_BASE=2147715464u"
+      ],
+      "compiled_elf_sha256": "243bccafb944aac97664dd0078bad80a9ca33ad2ec885f49a7bd86a1e4ce129a",
+      "cases": {
+        "StopNow": 512,
+        "SeekFile": 512,
+        "ApplyCdMixVolume": 512,
+        "QueryPackedReadPosition": 512,
+        "RequestFade": 512
+      }
+    },
+    {
+      "track": "ce_linked",
+      "bss_shift": 5280,
+      "file_positions_base": "80038988",
+      "definitions": [
+        "-DXA_BSS_SHIFT=5280",
+        "-DXA_FILE_POS_BASE=2147715464u"
+      ],
+      "compiled_elf_sha256": "4833286fcfc4db9aa423924701edb82474698153979521314491e723d0b612c8",
+      "cases": {
+        "StopNow": 512,
+        "SeekFile": 512,
+        "ApplyCdMixVolume": 512,
+        "QueryPackedReadPosition": 512,
+        "RequestFade": 512
+      }
+    }
+  ],
+  "gcc_sha256": "6ccbdb837a0163a971faf38816717f050fd535d8553d87f570f23c6cfdd9f7ae",
+  "compiler_flags": [
+    "-march=r3000",
+    "-mtune=r3000",
+    "-mabi=32",
+    "-msoft-float",
+    "-mno-abicalls",
+    "-fno-pic",
+    "-G0",
+    "-Os",
+    "-std=c11",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-fno-common",
+    "-fno-stack-protector",
+    "-fno-unwind-tables",
+    "-fno-asynchronous-unwind-tables",
+    "-Wall",
+    "-Werror"
+  ],
+  "unicorn_version": "2.1.4",
+  "ranges": [
+    {
+      "name": "StopNow",
+      "start": "800358C8",
+      "end_exclusive": "80035930",
+      "bytes": 104,
+      "retail_sha256": "8b1e1bd65bd882543bc26a176f841a79b7ccc881d07d1f418686573309c82bc5",
+      "prelink_sha256": "8b1e1bd65bd882543bc26a176f841a79b7ccc881d07d1f418686573309c82bc5",
+      "linked_sha256": "7123e392008e5670c1b712b4ef0bc8fe3672b314027c032c37a77d1276aee20f",
+      "prelink_identical": true,
+      "linked_identical": false,
+      "differential_cases": 1536
+    },
+    {
+      "name": "SeekFile",
+      "start": "80035930",
+      "end_exclusive": "800359A0",
+      "bytes": 112,
+      "retail_sha256": "2fd25bbb3964c166f214a2b1259a4706da42b4bcf1bd63df9656efcff30d0e51",
+      "prelink_sha256": "41f114ac5d0ad7313c28c0cf5868f7126a5ca94dcbe5c3bc09b636d720f7c476",
+      "linked_sha256": "9e3f601ce391cd09464d933201e317501274638fbc9fb427cc21a25af216cded",
+      "prelink_identical": false,
+      "linked_identical": false,
+      "differential_cases": 1536
+    },
+    {
+      "name": "ApplyCdMixVolume",
+      "start": "800359A0",
+      "end_exclusive": "800359F8",
+      "bytes": 88,
+      "retail_sha256": "11fb20ab68b47d29bde510402e83a9b957a8e58e36d11094a3d3dbc8aa105ee7",
+      "prelink_sha256": "11fb20ab68b47d29bde510402e83a9b957a8e58e36d11094a3d3dbc8aa105ee7",
+      "linked_sha256": "8aeb25d0f58912b8e647d73a0d7a20fe91f9706a346e3879b9a8b420551b9e33",
+      "prelink_identical": true,
+      "linked_identical": false,
+      "differential_cases": 1536
+    },
+    {
+      "name": "QueryPackedReadPosition",
+      "start": "800359F8",
+      "end_exclusive": "80035A80",
+      "bytes": 136,
+      "retail_sha256": "b01a9819a2d5a9b98afe3a0c910b948a20492187eb031a664652d53a4155bcea",
+      "prelink_sha256": "b01a9819a2d5a9b98afe3a0c910b948a20492187eb031a664652d53a4155bcea",
+      "linked_sha256": "495cdfaabfd1d3b0614cd333bbace48eae105a399287690de85bc819cefa66d9",
+      "prelink_identical": true,
+      "linked_identical": false,
+      "differential_cases": 1536
+    },
+    {
+      "name": "RequestFade",
+      "start": "80035A80",
+      "end_exclusive": "80035AA8",
+      "bytes": 40,
+      "retail_sha256": "798d6cac8e041e087d6cda9c8c73022946fa6af2ccad6123b51253b984b35e3c",
+      "prelink_sha256": "798d6cac8e041e087d6cda9c8c73022946fa6af2ccad6123b51253b984b35e3c",
+      "linked_sha256": "22f6991076a840bb74a5e0f610cf3966497167e73136e4d238b433c858fe408b",
+      "prelink_identical": true,
+      "linked_identical": false,
+      "differential_cases": 1536
+    }
+  ],
+  "total_cases": 7680,
+  "limits": "SDK replies are stubbed; compares shared XA RAM, ordered CD calls, SP and saved registers. Return registers and stack scratch excluded. No physical CD, frame timing or native emulator test."
+}

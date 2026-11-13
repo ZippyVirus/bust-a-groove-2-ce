@@ -25,7 +25,8 @@ void Xa_StopNow(void);
 void Xa_Update(int arg)
 {
     if (arg == 1)
-        FUN_800359F8();                                  /* counter step, not read further */
+        FUN_800359F8();                                  /* raw packed CD read position query, NOT elapsed increment;
+                                                         * full USA reconstruction: feature_integration/retail_xa_helpers.c */
     if (g_XaTrack == -1)
         return;
     if (g_XaLength[g_XaTrack] <= g_XaElapsed / 60) {     /* a clip ends by its LENGTH entry */
