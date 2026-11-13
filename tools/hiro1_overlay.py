@@ -120,6 +120,8 @@ JP_FUNCTIONS = {
 GLOBALS = {
     **{name: P.GLOBALS[name] for name in ('g_frame_step', 'g_paused', 'g_screen_mat', 'g_ot', 'g_prim_next')},
     'g_sin': (0x8004F800, 5120 * 2, 0x80051B74),            # byte-identical, 5120 entries (cos at +0x400)
+    'g_actor': P.GLOBALS['g_actor'],                         # NEW CE parry reflect: the parrier's head node
+    **P.REFLECT_GLOBALS,
 }
 # BAG1 JP addresses of the same globals (read by the JP overlay)
 JP_GLOBALS = {'g_frame_step': 0x80075F00, 'g_paused': 0x80086121, 'g_screen_mat': 0x8006F650,

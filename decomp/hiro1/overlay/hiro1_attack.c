@@ -12,9 +12,13 @@
  *     then, with his sound 0x1703 (renumbered 0x2A03), it turns into a 2D picture at screen (384, 140): his
  *     portrait framed by red roses (second model TIM, u 0..0x70, v 0x80..0xFE, CLUT row 1), 224 x 128 pixels,
  *     which pops for 5 frames, holds until 40 frames have passed, then falls off the bottom of the screen,
- *     swaying. Three cards can exist at once. His effect never reads the attack's result: the victim's reaction
- *     (state 201, effect 2 = hearts, BAG1 table 80054E78[8]; BAG2 Hiro's own row is the same) is the
+ *     swaying. Three cards can exist at once. BAG1's effect never reads the attack's result: the victim's
+ *     reaction (state 201, effect 2 = hearts, BAG1 table 80054E78[8]; BAG2 Hiro's own row is the same) is the
  *     executable's.
+ *     Parry (NEW CE code, 2026-11-13, decomp/ports/port_reflect.h, after native Heat_CheckArrival 801CC860):
+ *     when the opponent counters, after the native wait a card leaves the parrier's head, flies at the camera
+ *     and his picture shows on the other half of the screen (x 0x200 - 0x180, the attacker's side); a
+ *     re-counter shows it back at 0x180. The forward card is BAG1's, unchanged.
  *   - Cigarette smoke (JP texture: a 10-frame rising wisp in his second model TIM, u (f-1)*24, 24 x 128):
  *     with chance 1/256 per frame a puff starts 4800 model units in front of his head node (his cigarette's
  *     tip), drawn additive and screen-facing, two cycles of 20 counts of 4 frames, growing upward for 10 counts
@@ -115,6 +119,7 @@ _Static_assert(sizeof(POLY_FT4) == 0x28, "POLY_FT4");
 _Static_assert(sizeof(POLY_GT4) == 0x34, "POLY_GT4");
 
 #include "hiro1_attack.h"
+#include "../../ports/port_reflect.h"
 
 /* ---- resident BAG2 executable (tools/hiro1_overlay.py FUNCTIONS / GLOBALS) ---- */
 extern MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);
@@ -142,6 +147,7 @@ extern u32 *g_ot;                        /* current ordering table */
 extern u8 *g_prim_next;                  /* next free packet */
 extern const s16 g_sin[];                /* 5120 entries: sin at [a], cos at [a + 0x400], a < 0x1000 */
 extern u8 *g_tex_slots[2][32];           /* [side][id] -> texture records (native table, capacity 32) */
+extern u8 *g_actor[2][2];                /* NEW CE (reflect): [side][object] */
 
 #define AT(p, off, type) (*(type *)((u8 *)(p) + (off)))
 #define NOINLINE __attribute__((noinline))
@@ -184,12 +190,14 @@ extern u8 *g_tex_slots[2][32];           /* [side][id] -> texture records (nativ
 /* One card, 0x90 bytes as in BAG1 (801D77B8 + card * 0x90). */
 typedef struct {
     s16 active;            /* +0x00 */
-    s16 state;             /* +0x02: 0 in his hand, 1 launch, 2 flight, 3 picture, 4 falling */
+    s16 state;             /* +0x02: 0 in his hand, 1 launch, 2 flight, 3 picture, 4 falling,
+                            * 5 NEW CE: reflected, waiting at the parrier (hidden) */
     s32 timer;             /* +0x04 */
     s32 cam[3];            /* +0x08: launch point in camera space, << 12 */
     s32 pad14;
     s32 pos[3];            /* +0x18: states 0..2 << 12 (drawing frame, then camera space); 3/4 screen x, y */
-    s32 pad24, pad28;
+    s32 screen_x;          /* +0x24 NEW CE (was padding): picture x, 0 = BAG1's CARD_SCREEN_X */
+    s32 pad28;
     s32 vel;               /* +0x2C: falling speed, << 8 */
     s32 pad30[6];
     MATRIX hand;           /* +0x48: the hand node's world matrix (quad orientation) */
@@ -217,6 +225,7 @@ static struct {
     u8 blink_f;            /* 801D7790 */
     u8 ember;              /* 801D7794: CLUT row state shown, 0xFF = none */
     u8 hand[2];            /* 801D77B0 / 801D77B4: right / left hand node */
+    PortPair R;            /* NEW CE: the attack's source/target (port_reflect.h) */
 } S = {{{0}}};
 
 /* BAG1 data 801D773C..801D777D (identical bytes in both regions). */
@@ -292,6 +301,7 @@ NOINLINE static void cards_reset(void)
     for (i = 0; i < CARDS; i++)
         S.card[i].active = 0;
     S.throw_req = 0;
+    S.R.armed = 0;
 }
 
 /* 801D58CC: value 0 takes the first free card into his hand; anything else asks every live card to fly. */
@@ -305,6 +315,7 @@ void hiro1_effect_attack(u8 *c, int value)
             if (!S.card[i].active) {
                 S.card[i].active = 1;
                 S.card[i].state = 0;
+                S.card[i].screen_x = 0;   /* NEW CE: BAG1's place */
                 return;
             }
         }
@@ -313,6 +324,45 @@ void hiro1_effect_attack(u8 *c, int value)
     for (i = 0; i < CARDS; i++)
         if (S.card[i].active)
             S.throw_req = 1;
+    port_pair_arm(&S.R, c);               /* NEW CE: the throw */
+}
+
+/* NEW CE (port_reflect.h, after native Heat_Relaunch 801CC7A4): a card that waits the native wait, hidden. */
+NOINLINE static void cards_reflect(u8 *c)
+{
+    int i;
+    Card *p = &S.card[0];
+
+    for (i = 0; i < CARDS; i++)
+        if (!S.card[i].active) {
+            p = &S.card[i];
+            break;
+        }
+    p->active = 1;
+    p->state = 5;
+    p->timer = port_reflect_wait(c);
+    p->screen_x = S.R.dst == c[CHAR_SIDE] ? 0x200 - CARD_SCREEN_X : CARD_SCREEN_X;
+}
+
+/* NEW CE (state 5): after the wait the card leaves the parrier's head node, as his own leaves his hand. */
+static void card_wait(u8 *c, Card *p)
+{
+    u8 *a = g_actor[S.R.src][0], *n;
+
+    if (g_paused || g_frame_step <= 0)
+        return;
+    p->timer -= g_frame_step;
+    if (p->timer > 0)
+        return;
+    if (!a)
+        a = c;
+    n = node(a, a[CHAR_HEAD_NODE]);
+    copy_matrix(&p->hand, (MATRIX *)(n + NODE_MAT));
+    view_matrix(c, &p->view);
+    p->pos[0] = AT(n, NODE_POS, s32) << 12;
+    p->pos[1] = AT(n, NODE_POS + 4, s32) << 12;
+    p->pos[2] = AT(n, NODE_POS + 8, s32) << 12;
+    p->state = 1;
 }
 
 /* 801D5A70 (state 0): in his left hand. */
@@ -383,7 +433,7 @@ static void card_fly(Card *p)
     if (p->timer > 0)
         return;
     Sfx_Play(SFX_CARD, -1, -1, -1);
-    p->pos[0] = CARD_SCREEN_X;
+    p->pos[0] = p->screen_x ? p->screen_x : CARD_SCREEN_X;
     p->pos[1] = CARD_SCREEN_Y;
     p->angle = CARD_ANGLE;
     p->timer = CARD_HOLD;
@@ -510,6 +560,9 @@ NOINLINE static void card(u8 *c, Card *p)
         if (!card_fall(p))
             p->active = 0;
         break;
+    case 5:                       /* NEW CE: reflected, hidden until it leaves the parrier */
+        card_wait(c, p);
+        return;
     default:
         p->active = 0;
         break;
@@ -699,6 +752,8 @@ void hiro1_effect_frame(u8 *c)
     } else {
         ember(c, 0);
     }
+    if (port_result(&S.R, c) == PORT_REFLECT)   /* NEW CE: BAG1 never read the result */
+        cards_reflect(c);
     cards_update(c);
 }
 

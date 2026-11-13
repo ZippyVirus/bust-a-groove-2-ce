@@ -36,6 +36,7 @@ ALLOWLIST = {
     'g_frame_step': (0x8006EE8C, 4), 'g_paused': (0x8005E7C4, 1), 'g_screen_mat': (0x8005E4D0, 0x20),
     'g_ot': (0x8006EE88, 4), 'g_prim_next': (0x80052E10, 4), 'g_sin': (0x8004F800, 0x2800),
     'g_tex_slots': (0x800548CC, 0x100),
+    'g_actor': (0x80060E30, 16), 'g_match_side': (0x8005FC18, 0x64), 'g_judge_tick': (0x8005FBC8, 1),  # NEW CE reflect
 }
 
 
