@@ -46,13 +46,15 @@ HEAT1_PREVIEW = 0x800CD000         # select_variants.h: Heat (BAG1) stage previe
 STRIKE1_PREVIEW = 0x800DA000       # Strike (BAG1) stage preview TIM after the Heat portrait (2026-11-02)
 KELLY1_PREVIEW = 0x800E7000        # Kelly (BAG1) stage preview TIM after the Gas-O portrait (ends 800E60A0; 2026-11-07)
 SHORTY1_PREVIEW = 0x800EA000       # Shorty (BAG1) stage preview TIM after Kelly's (ends 800E9DB8; 2026-11-09)
+HIRO1_PREVIEW = 0x800ED000         # Hiro (BAG1) stage preview TIM after Shorty's (ends 800ECDB8; 2026-11-13)
 GASO_PORTRAIT = 0x800DD000         # supplied Gas-O art, top-aligned in the fixed 152x240 TIM slot (2026-11-03)
 GASO_CROP_LEFT, GASO_CROP_BOTTOM = 66, 540   # source pixels: the portrait window ends at the upper leg
 # Named stage previews stored in this row: registry name -> (address, registered port, builder module)
 NAMED_PREVIEWS = {'HEAT1_PREVIEW': (HEAT1_PREVIEW, 'Heat (BAG1)', 'build_heat1'),
                   'STRIKE1_PREVIEW': (STRIKE1_PREVIEW, 'Strike (BAG1)', 'build_strike1'),
                   'KELLY1_PREVIEW': (KELLY1_PREVIEW, 'Kelly (BAG1)', 'build_kelly1'),
-                  'SHORTY1_PREVIEW': (SHORTY1_PREVIEW, 'Shorty (BAG1)', 'build_shorty1')}
+                  'SHORTY1_PREVIEW': (SHORTY1_PREVIEW, 'Shorty (BAG1)', 'build_shorty1'),
+                  'HIRO1_PREVIEW': (HIRO1_PREVIEW, 'Hiro (BAG1)', 'build_hiro1')}
 MAGIC = 0x53560000
 OBJECTS = 24
 STAGE_IDS = 32                     # select_variants.c STAGE_IDS (stage_flags entries)

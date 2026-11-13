@@ -1,0 +1,24 @@
+{
+ "mode": "native_hiro",
+ "image": "C:\\workspace\\hiro1-port-20261113\\BAG2_build\\tests\\hiro1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2381/mcp",
+ "checks": [
+  {
+   "name": "native Hiro on stage 8 reaches beat 6",
+   "ok": true,
+   "p": [
+    [
+     8,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "native_hiro_01_native_hiro_stage8.png"
+ ]
+}

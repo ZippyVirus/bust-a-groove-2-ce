@@ -1,0 +1,79 @@
+{
+ "mode": "roster1p",
+ "image": "C:\\workspace\\hiro1-port-20261113\\BAG2_build\\tests\\hiro1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2381/mcp",
+ "checks": [
+  {
+   "name": "campaign id 35 as P1: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    23
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     4,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "campaign: slot 25 bound to id 35",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "HIRO"
+   },
+   "window": {
+    "tex": [
+     40830,
+     12632
+    ],
+    "alt_tex": [
+     40929,
+     13438
+    ],
+    "model": [
+     34582,
+     20398
+    ],
+    "alt_model": [
+     34835,
+     20184
+    ],
+    "fever": [
+     34993,
+     5262
+    ]
+   },
+   "packed": "0x19",
+   "roster": "23002300"
+  },
+  {
+   "name": "campaign: P1 stored as slot 25",
+   "ok": true,
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     4,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "roster1p_01_1p_select.png",
+  "roster1p_02_1p_after_commit.png",
+  "roster1p_03_1p_map.png",
+  "roster1p_04_1p_match.png"
+ ]
+}

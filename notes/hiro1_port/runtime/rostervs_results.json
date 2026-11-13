@@ -1,0 +1,85 @@
+{
+ "mode": "rostervs",
+ "image": "C:\\workspace\\hiro1-port-20261113\\BAG2_build\\tests\\hiro1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2381/mcp",
+ "checks": [
+  {
+   "name": "vs: ring reaches his stage (Hamm 14)",
+   "ok": true,
+   "previewed": 22,
+   "slot": 11
+  },
+  {
+   "name": "vs id 35 as P2: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    24
+   ],
+   "p": [
+    [
+     8,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "vs: slot 26 bound to id 35",
+   "ok": true,
+   "got": {
+    "overlay": 562,
+    "model": 564,
+    "fever": 566,
+    "name": "HIRO"
+   },
+   "window": {
+    "tex": [
+     34495,
+     11076
+    ],
+    "alt_tex": [
+     34742,
+     11882
+    ],
+    "model": [
+     34582,
+     20398
+    ],
+    "alt_model": [
+     34835,
+     20184
+    ],
+    "fever": [
+     34993,
+     5262
+    ]
+   },
+   "packed": "0x1a",
+   "roster": "00230023"
+  },
+  {
+   "name": "vs: P2 stored as slot 26",
+   "ok": true,
+   "p": [
+    [
+     8,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "rostervs_01_vs_select.png",
+  "rostervs_02_vs_stage19.png",
+  "rostervs_03_vs_loading.png",
+  "rostervs_04_vs_match.png"
+ ]
+}

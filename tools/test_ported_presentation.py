@@ -140,6 +140,17 @@ class PortedPresentation(unittest.TestCase):
                 expected=japanese if x in hiro_x and y in hiro_y else native
                 self.assertEqual((actual[o]>>shift)&15,(expected[128+o]>>shift)&15)
 
+    def test_select_package_icon_sheet_has_hiros_japanese_icon(self):
+        # Character Select's own package (retail row 13) still uploads the retail 88x224 icon sheet; its Hiro cell
+        # is the JPN cigarette, every other byte of the package is USA (user request 2026-11-13, tools/hiro_jp.py).
+        import hiro_jp
+        from bpe import decompress
+        us=(Path(hiro_jp.ROOT)/'extracted/USA/BUST2.BIN').read_bytes();jp=(Path(hiro_jp.ROOT)/'extracted/JPN/BUST2.BIN').read_bytes()
+        _,expected=hiro_jp.select_sheet(us,jp)
+        self.assertEqual(self.game[hiro_jp.CSS_ROWS[0]],expected)
+        jp_sheet=children(decompress(hiro_jp.entry(jp,hiro_jp.table(jp),hiro_jp.CSS_ROWS[1])))[1]
+        self.assertEqual(children(decompress(self.game[hiro_jp.CSS_ROWS[0]]))[1],jp_sheet)
+
     def test_added_map_icons_take_the_native_frame_and_keep_glyph_interiors(self):
         import campaign_icons as C
         from c_assets import compile_source

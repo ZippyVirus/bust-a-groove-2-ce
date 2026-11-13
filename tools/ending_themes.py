@@ -632,8 +632,10 @@ def check_studio(plan):
                 data[ch['offset']:ch['offset'] + len(n)] = n
             images[name] = (int(ws[name]['base'], 16), data)
         base, data = images[name]
-        a, want = int(e['address'], 16) - base, bytes.fromhex(e['new'])
-        if bytes(data[a:a + len(want)]) != want:
+        a, want, old = int(e['address'], 16) - base, bytes.fromhex(e['new']), bytes.fromhex(e['old'])
+        # Only the bytes this plan changes: a merged entry spans neighbours it leaves alone (80048F3D..F3F covers
+        # track 206's level, which Hiro (BAG1)'s song sets, 2026-11-13).
+        if any(data[a + i] != want[i] for i in range(len(want)) if want[i] != old[i]):
             missing.append(f'{name} {e["address"]}')
     return missing
 

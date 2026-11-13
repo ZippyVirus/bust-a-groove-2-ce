@@ -35,7 +35,7 @@ EXPERIMENTS = {
                'tools/build_frida_stage.py', 'tools/build_frida_xa.py', 'tools/build_hamm.py',
                'tools/build_pinky.py', 'tools/build_gaso.py', 'tools/build_heat1.py',
                'tools/build_strike1.py', 'tools/build_bdog.py', 'tools/build_kelly1.py',
-               'tools/build_shorty1.py',
+               'tools/build_shorty1.py', 'tools/build_hiro1.py',
                # Last: English ending subtitles edit the regenerated archive in place (guarded, same-size).
                'tools/ending_subtitles.py',
                # Character themes under the ending backstories (BUST2E01..E23, 2026-11-06).
