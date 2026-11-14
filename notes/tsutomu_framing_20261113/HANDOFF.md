@@ -53,3 +53,14 @@ limit and `Roster_MapIcon` is pinned at 8005FE90).
 - Tsutomu as P1 against a port on P2 (slot 26, P1 layout) live; covered by the differential only.
 - Native ports 19..24 (Frida, Hamm, Pinky, Gas-O, Heat (1G), Strike (1G)) live; same code path.
 - `BAG2_build/candidate` not rebuilt; not merged, not pushed.
+
+## Merged into candidate-20261110 (2026-11-14)
+
+`candidate-20261110` fast-forwarded to 58250f3 (local, not pushed). Merged-image build
+`BAG2_build/tests/candidate-20261114` (BIN sha256 fab2edbf9486a5c9..., same bytes as the earlier test build): gate
+**646/646 OK** (`candidate/test_build.log`). For the build the other session's uncommitted Kitty-N claw edit (3 files)
+was set aside and afterwards restored byte for byte (sha256 checked); it does not change the image. Cold boots on that
+image: `tsutomu_rt.py` ALL PASS (5 attacks, h = 380; `candidate/runtime.log`), ONE PLAYER reaches character select.
+**`BAG2_build/candidate` was NOT rebuilt**: the user's emulator (MCP 2346) had it mounted and running. Rebuild it with
+`ce_build.py build --experiment community` (Python 3.14) once that game is closed, setting the claw files aside again
+if they are still uncommitted.
