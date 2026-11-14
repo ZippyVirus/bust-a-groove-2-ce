@@ -445,6 +445,25 @@ BAG1 `RotMatrix 8004BCEC` is BAG2 `800465CC` (both start like `8004633C`).
   3 green skulls (unused by natives), 10-0x13/0x15 others. A port inherits its template's value;
   set the BAG1-appropriate one in `native_tables.OVERRIDES['HitReactionClip']`.
 
+### Donor clips follow the donor's floor contact (all ports, 2026-11-14)
+
+- User report: Capoeira (1G) floated in his miss animation, "a consistent issue among these ports". Cause
+  (Confirmed offline with `tools/clip_ground.py`, which poses clips as the game does): donor clips (BAG2
+  animations in roles BAG1 has no clip for, `build_frida_model.DONOR_FILL`: the reactions after a miss
+  67/76/79/80, hit reactions 91-93, the clips around the win screen) only had their root scaled by the
+  standing hip ratio. On a BAG1 skeleton with other leg proportions their lowest vertex missed the floor:
+  Capoeira +3,600 model units in every donor clip (about 14 % of the hip height), Frida/Shorty/Strike/Heat
+  (BAG1) +400..+2,000 in some, Burger Dog/Hamm/Kitty-N/Kelly sinking by up to 7,000 in others.
+- Fix (NEW CE, asset side): `donor_clip(clip, scale, ground)` with `ground = f.ground_rigs(<BAG1 model>,
+  own[0], '<BAG1 code>', <donor row>)` corrects root Y per key so the port's lowest posed vertex stands as
+  far above its own floor (median lowest vertex of its basic step, clip 0) as the donor's does above the
+  donor's, scaled. Jumps, drop-ins and lying poses keep their height; contacts land. Only root 0's subtree
+  counts (a second root can hold a static mesh). Track maps: `bag1_maps.json` (port) and the donor's own
+  overlay (`bag2ovlmap`).
+- **Every new port's `clip_block` must pass `ground`**: `tools/test_port_floor_contact.py` (in the gate)
+  finds every `*_assets.py` that calls `donor_clip` and fails unless it calls `ground_rigs` and every key of
+  every donor slot is within 64 model units of the donor's contact.
+
 ### Floor offset at bind (Burger Dog, 2026-11-07)
 
 - BAG1's bind (SCUS_942.63 800309D0..80030A04) gives three characters a vertical bind offset in its

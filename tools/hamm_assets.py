@@ -90,6 +90,7 @@ def clip_block():
     assert len(own)==84 and len(donor)==101
     root=lambda c:np.array(f.anim.decode_clip(c)['tracks'][-1])[:,1].mean()
     scale=root(own[0])/root(donor[0])
+    ground=f.ground_rigs(source('PLAYER2/P_HAM_A2.DFS')[0],own[0],'HAM_',f.DONOR_MODEL)   # floor contact per key (2026-11-14)
     # Shared BAG1 result roles; neutral BAG2-only reactions use the same
     # root-normalized donor as Frida, never the Heat host's gestures.
     from bag1_animation_policy import own_result
@@ -99,7 +100,7 @@ def clip_block():
         if f.SLOT[f.ROLE[i]]!=i:c=bytes(4)
         elif own_result(i) is not None:c=events(own[own_result(i)])
         elif kind=='F':c=events(own[j])
-        else:c=f.donor_clip(donor[j],scale)
+        else:c=f.donor_clip(donor[j],scale,ground)
         out+=struct.pack('<I',len(c))+c
     return bytes(out)+bytes(4)
 

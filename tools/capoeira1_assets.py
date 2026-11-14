@@ -121,6 +121,7 @@ def clip_block():
             assert f.clip_beats(own[j]) == f.clip_beats(donor[i]), f'clip {i}: beat count differs'
     root = lambda c: np.array(f.anim.decode_clip(c)['tracks'][-1])[:, 1].mean()
     scale = root(own[0])/root(donor[0])
+    ground = f.ground_rigs(source('PLAYER2/P_KAPOA2.DFS')[0], own[0], 'KAPO', MODEL_ROW)   # floor contact per key (2026-11-14)
     from bag1_animation_policy import own_result
     out = bytearray()
     for i in range(101):
@@ -132,7 +133,7 @@ def clip_block():
         elif kind == 'F':
             c = events(own[j])
         else:
-            c = f.donor_clip(donor[i], scale)
+            c = f.donor_clip(donor[i], scale, ground)
         out += struct.pack('<I', len(c))+c
     # Exactly 101 slots, although BAG2 Capoeira's block has 118: 101..117 are his companion's clips, requested only by
     # the executable's raw-id-10 pair code (never for a roster slot), and Fever_LoadStep appends the Fever block
