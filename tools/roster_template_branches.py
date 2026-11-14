@@ -10,7 +10,8 @@ character on BAG2 Shorty's packages loses her pigtail posing and Columbo, her co
                branches; everything else the generic pose 80012F84 (8002C2C4).
   S2 80030EB8  companion selector in Actor_LoadModelPackage: id 6 -> companion id 6, id 5 -> companion id 12
                (Columbo, child 2 of the model package), 10 / 14 -> themselves; else no companion.
-  S3 80027E2C  Actor_RequestClip, the dance-start clips 0xA0..0xA4: id 5 places the companion at her offset.
+  S3 80027E2C  Actor_RequestClip, the dance-start clips 0xA0..0xA4: id 5 places the companion at her offset
+               (BRANCH in at; the 10/14 pair split that follows keeps testing the raw id).
   S4 800289D4  Actor_RequestClip, the end: id 5 (and id 6) request the same clip on an active companion.
 
 Each site now reads BRANCH[id] instead of id, a 32-byte table that maps every id to itself except the two slots: a
@@ -127,8 +128,12 @@ def site_words(exe):
     # recomputation's words carry the lookup; the four stores and the id-5 test (80027E30..) stay.
     a, n = SITES['S3']
     old = _words(exe, a, n)
-    w = [lbu(V1, 4, S1), lui(AT, _hi_lo(BRANCH)[0]), addu(AT, AT, V1), lbu(V1, _hi_lo(BRANCH)[1], AT),
-         *old[8:12], NOP, NOP, NOP, NOP, NOP, *old[13:16]]
+    # The branch value goes to at, not v1 (Capoeira (1G), 2026-11-13): the 5-test (bne) reads at, and v1 keeps the
+    # raw id for the retail 10/14 test at 80027EC0, so a slot on BRANCH 10 does not take BAG2's pair split (its
+    # overlay places the second alien as BAG1 does). Ids 0..24 (identity table) and BRANCH 5 behave as before.
+    assert old[14] == 0x14620022, hex(old[14])           # bne v1, v0, +0x22
+    w = [lbu(V1, 4, S1), lui(AT, _hi_lo(BRANCH)[0]), addu(AT, AT, V1), lbu(AT, _hi_lo(BRANCH)[1], AT),
+         *old[8:12], NOP, NOP, NOP, NOP, NOP, old[13], old[14] & ~(31 << 21) | AT << 21, old[15]]
     out['S3'] = (a, w)
     # S4 800289C0..80028B04: game type 4 -> 80028B08; id 6 or BRANCH[id] 5 -> the id-6 body (80028A88, exits to
     # 80028B08); else 80028B08 (which retests 10/14 exactly as the old fall-through to 80028B10 did).

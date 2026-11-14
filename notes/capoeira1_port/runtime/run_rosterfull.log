@@ -1,0 +1,11 @@
+state 33 0
+state 15 1
+state 33 103
+side 0 anchor offset x -612 336658945 z -707 1147552839 clips 33 ids [25]
+side 1 anchor offset x -636 1071 z -2415 465 clips 25 ids [2]
+PASS full match: reached the end of the match and left it {'states': [33, 15, 33], 'seconds': 103}
+PASS full match: P1 danced many clips {'clips': [0, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13, 18, 19, 20, 22, 25, 26, 28, 35, 38, 42, 51, 61, 64, 65, 66, 67, 71, 73, 74, 79, 96, 102]}
+PASS full match: P1 played the attack clip 74 {'seen': [74]}
+peak scores 27490 13940 tracks seen [0, 179]
+RANGE {0: {'x': (-612, 336658945), 'z': (-707, 1147552839)}, 1: {'x': (-636, 1071), 'z': (-2415, 465)}}
+ALL PASS []

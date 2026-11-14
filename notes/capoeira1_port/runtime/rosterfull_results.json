@@ -1,0 +1,67 @@
+{
+ "mode": "rosterfull",
+ "image": "C:\\workspace\\capoeira1-port-20261113\\BAG2_build\\tests\\capoeira1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2394/mcp",
+ "checks": [
+  {
+   "name": "full match: reached the end of the match and left it",
+   "ok": true,
+   "states": [
+    33,
+    15,
+    33
+   ],
+   "seconds": 103
+  },
+  {
+   "name": "full match: P1 danced many clips",
+   "ok": true,
+   "clips": [
+    0,
+    2,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12,
+    13,
+    18,
+    19,
+    20,
+    22,
+    25,
+    26,
+    28,
+    35,
+    38,
+    42,
+    51,
+    61,
+    64,
+    65,
+    66,
+    67,
+    71,
+    73,
+    74,
+    79,
+    96,
+    102
+   ]
+  },
+  {
+   "name": "full match: P1 played the attack clip 74",
+   "ok": true,
+   "seen": [
+    74
+   ]
+  }
+ ],
+ "shots": [
+  "rosterfull_clip74.png",
+  "rosterfull_01_full_end.png"
+ ]
+}

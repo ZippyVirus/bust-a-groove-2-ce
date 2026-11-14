@@ -1247,6 +1247,37 @@ BAG2 Kitty-N's stage 7 in the ring. Tools `kittyn1_assets.py`, `kittyn1_asset_ex
   page tests list the port rows by name and need the new row.
 - The floating, flashing KITTY NAKAJIMA lettering in front of the dancers is BAG1's own (checked on the BAG1 disc).
 
+### A pair character: Capoeira (BAG1) ("Capoeira (1G)", roster id 37, 2026-11-13)
+
+BAG1 Capoeira (id 10, `P_KAPO*`, `ST_KAPO`, USA files) on BAG2 Capoeira (template 10), Capoeira's variants 03/04, stage 24
+after BAG2 Capoeira's stage 10 in the ring. Tools `capoeira1_assets.py`, `capoeira1_asset_export.py`, `capoeira1_overlay.py`,
+`capoeira1_stage.py`, `build_capoeira1.py`, `capoeira1_studio.py`; gate `test_capoeira1_port`, `test_capoeira1_overlay`,
+`test_capoeira1_stage`. Plan and evidence: `notes/capoeira1_port/PLAN.md`, `HANDOFF.md` (OVERLAY.md, STAGE.md).
+- **The second alien is a companion actor that the executable drives only for raw id 10.** BAG1 and BAG2 both create it
+  from model child 2 and pose it from the main actor (BAG1 800305A4..80030770; BAG2 inside Actor_RequestClip, ~20 tests of
+  `lbu 4(s1) == 10`). A roster slot with `template_branches` (BRANCH 10) gets the companion (S2) but none of the driving, so
+  his overlay drives it as BAG1 does: HandlerA (8002C0A8, before the pose) and HandlerB (8002C768, after pose/draw/shadow)
+  copy the main's 23 node matrices with BAG1's sideways 0x200 (scaled by base/124), hands, position, scales and lights,
+  then draw it (`decomp/capoeira1/overlay/capoeira1_pair.c`). Both hooks are skipped while paused: the companion is not
+  drawn on paused frames (BAG1 drew it). The camera centres on the main (BAG1: the pair's midpoint, 80016B80; a BRANCH site
+  at 80013FC8 would add it).
+- **S3 now keeps the raw id in v1** (`roster_template_branches`): BRANCH goes to `at` for the id-5 test, so the retail
+  10/14 pair split at 80027EC0 never runs for a slot (it would move the main by half the pair offset at dance start).
+- **Clip block stays 101** although BAG2 Capoeira's has 118: 101..117 are the companion's clips for the raw-id-10 code,
+  and Fever_LoadStep appends the Fever block after the count, shifting Fever requests by 0x11 only for raw id 10/14. With
+  118 his Fever would play donor clips.
+- **`prop` 0** with a companion: the companion is child 2 and the prop loader would read a child 3 that is not there.
+- **BAG1 effect byte 0xFF means "no effect"** (BAG1 80022590 skips the call); BAG2 calls the effect for any nonzero byte, so
+  his HitReactionClip row is (200, 0). Declared in the gate as `bag1_victim` [200, 255], `victim` [200, 0].
+- **A two-bank name SEDT.** BAG2 Capoeira's P2 name bank holds two VAB banks (both only 0x30A1);
+  `capoeira1_assets.single_bank` keeps bank A in the single-bank format `name_bank` expects.
+- **BAG2 Capoeira's costume-2 rows 161/162 are already CE-modified** in the base candidate: build from retail frames, and
+  do not assert those rows equal retail.
+- Songs: one chart for both regions (first beat 650); USA "Capoeira" track 179, JP "Uwasa no Capoeira" track 182 in
+  BUST2E19 channels 3/6 (27,152 sectors). E21's free channel 6 holds 3000 rows, too few for a 173 s song.
+- Not ported (BAG2-only): the UFO abduction attack, the spaceship (model child 3) and its palette cycle. His attack is
+  BAG1's light column on the victim (`capoeira1_beam.c`).
+
 ## 7a. Adding a character (2026-11-02, read this first)
 
 Adding a character is a registry record plus assets. Design, measured limits and evidence:

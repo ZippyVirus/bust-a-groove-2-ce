@@ -231,6 +231,18 @@ class TemplateBranches(unittest.TestCase):
         old, new = self.pair({25: 5})
         self.assertEqual(self.place(new, 25), self.place(old, 5))
 
+    def test_placement_keeps_the_raw_id_for_the_pair_split(self):
+        """Capoeira (1G) (2026-11-13): BRANCH goes to at, so v1 still holds the raw id when the retail 10/14 test at
+        80027EC0 runs; a slot on BRANCH 10 leaves the dance-start placement as any other id (no pair split)."""
+        exe = image()
+        address, words = T.site_words(exe)['S3']
+        writes_v1 = [k for k, w in enumerate(words) if w >> 26 in (0x24, 0x09, 0x0F, 0x23) and (w >> 16) & 31 == V1
+                     or w >> 26 == 0 and (w >> 11) & 31 == V1 and w != 0]
+        self.assertEqual(writes_v1, [0], [hex(w) for w in words])
+        self.assertEqual(words[14], 0x14220022, 'bne at, v0 (the BRANCH 5 test)')
+        old, new = self.pair({25: 10})
+        self.assertEqual(self.place(new, 25), self.place(old, 25))
+
     # ---- S4 companion clip request -------------------------------------------------------------------------
     def mirror(self, runner, character, side, game_type=0):
         gt = hi_lo_address(runner.exe, 0x800289C0, 0x800289C4)

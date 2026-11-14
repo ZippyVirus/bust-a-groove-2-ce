@@ -1,0 +1,54 @@
+{
+ "mode": "jpsong",
+ "image": "C:\\workspace\\capoeira1-port-20261113\\BAG2_build\\tests\\capoeira1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2394/mcp",
+ "checks": [
+  {
+   "name": "soundtrack page open",
+   "ok": true,
+   "page": 2
+  },
+  {
+   "name": "JP set",
+   "ok": true,
+   "value": "0xa"
+  },
+  {
+   "name": "DEBUG page",
+   "ok": true,
+   "page": 3
+  },
+  {
+   "name": "JP song match: dances past beat 8",
+   "ok": true,
+   "beats": [
+    10,
+    24
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "JP: added-stage track 182",
+   "ok": true,
+   "track": 182
+  },
+  {
+   "name": "JP: the chart (first beat 650)",
+   "ok": true,
+   "chart": "0x801db1f8",
+   "start": 650
+  }
+ ],
+ "shots": [
+  "jpsong_01_jp_match.png"
+ ]
+}
