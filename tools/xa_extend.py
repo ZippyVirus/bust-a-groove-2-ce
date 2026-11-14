@@ -22,15 +22,11 @@ Layout rules (checked by tools/test_xa_extend.py):
   on the disc (BUST2E23 channel 0, Heat's ending clip, follows BUST2E22). So the file is at least
   ceil(duration entry * 18.75) + GUARD_ROWS rows long: the read stays in this file's silent slots.
 
-Channel policy (eligible()): since 2026-11-06 tools/ending_themes.py owns, in BUST2E01..E23, every track in
-its report (BAG2_build/generated/ending_themes/report.json), and the ending music list moves requests on
-channels 2/4/5/7 of an ending file by +4/+8 when a soundtrack bit is set (docs/PORTING_BAG1.md s7a). A port
-song therefore takes a silent channel that the report does not list and that is not 2, 4, 5 or 7: in practice
-0, 1, 3 or 6. Channel 6 is also the +4 target of channel 2 of the same file, so it is eligible only while
-channel 2 of that file is silent.
+Channel policy (eligible()): a port song takes any channel that is silent in the retail ending file. (Until
+2026-11-13 tools/ending_themes.py, removed, owned some channels and the ending music list moved requests on
+channels 2/4/5/7 by +4/+8; both rules went with it.)
 
-Build order: ending_themes.py rewrites BUST2E01..E23 from retail on every input change, so port songs are
-laid on top of its output (or on retail for a file it does not write, BUST2E24) by generate(), which writes
+Build order: port songs are laid on the retail ending file by generate(), which writes
 BAG2_build/generated/port_songs/<file> and report.json. Ports register their placements in PORT_SONGS
 (module names with a song_placements() function).
 
@@ -50,9 +46,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 SECTOR = 2336
 RETAIL = ROOT / 'extracted/USA/XA'
-THEMES = ROOT / 'BAG2_build/generated/ending_themes'
 OUT = ROOT / 'BAG2_build/generated/port_songs'
-MOVED_CHANNELS = (2, 4, 5, 7)              # ending music-list soundtrack moves (ending_themes.JP_OFFSET)
 PORT_SONGS = ('build_shorty1', 'build_hiro1', 'build_kittyn1')   # modules with song_placements(); later ports add theirs here
 GEN = 2                                    # bump to invalidate cached outputs
 ROWS_PER_SECOND = 18.75                    # one channel's sectors a second (150 sectors / 8 channels)
@@ -109,9 +103,25 @@ def audio_counts(data):
     return counts
 
 
+_EDC_TABLE = None
+
+
 def _edc(blocks):
-    import ending_themes
-    return ending_themes.edc_many(blocks)
+    """CD-ROM XA form-2 EDC of many equal-length byte strings at once (uint8[k, n] -> uint32[k]). Was
+    ending_themes.edc_many (that tool was removed 2026-11-13)."""
+    global _EDC_TABLE
+    if _EDC_TABLE is None:
+        table = []
+        for i in range(256):
+            e = i
+            for _ in range(8):
+                e = (e >> 1) ^ (0xD8018001 if e & 1 else 0)
+            table.append(e)
+        _EDC_TABLE = np.array(table, np.uint32)
+    e = np.zeros(len(blocks), np.uint32)
+    for i in range(blocks.shape[1]):
+        e = (e >> np.uint32(8)) ^ _EDC_TABLE[(e ^ blocks[:, i]) & 0xFF]
+    return e
 
 
 def relabel(sectors, file_number, channel):
@@ -197,35 +207,18 @@ def check_extended(original, extended, songs):
 
 
 # ------------------------------------------------------------------------------------------------
-# Policy: which channels a port song may take, and where the build's current copy of a file lives.
-def themes_report():
-    path = THEMES / 'report.json'
-    return json.loads(path.read_text()) if path.exists() else None
-
-
+# Policy: which channels a port song may take, and where the build's copy of a file lives.
 def base_path(name):
-    """The file as the build has it before port songs: ending_themes output if that tool writes it, else
-    retail."""
-    themed = THEMES / name
-    return themed if themed.exists() else RETAIL / name
+    """The file as the build has it before port songs: the retail ending file."""
+    return RETAIL / name
 
 
-def eligible(name, report=None):
-    """Channels of an ending file a port song may take: silent in the build's copy, not owned by the ending
-    themes report, not a soundtrack-moved channel (2/4/5/7), and 6 only while channel 2 is silent."""
+def eligible(name):
+    """Channels of an ending file a port song may take: silent in the retail file."""
     if not Path(name).stem.upper().startswith('BUST2E'):
         raise ValueError('only the BUST2Exx ending files have silent channels')
-    report = themes_report() if report is None else report
-    owned = {int(t) for t in report['tracks']} if report else set()
     counts = audio_counts(base_path(name).read_bytes())
-    out = []
-    for ch in range(8):
-        if counts[ch] or ch in MOVED_CHANNELS or track_of(name, ch) in owned:
-            continue
-        if ch == 6 and (counts[2] or track_of(name, 2) in owned):
-            continue
-        out.append(ch)
-    return out
+    return [ch for ch in range(8) if not counts[ch]]
 
 
 def placements():
@@ -244,9 +237,8 @@ def placements():
 def generate():
     """Write every file that carries a port song into OUT; returns the report (also OUT/report.json)."""
     report = dict(schema=1, gen=GEN, files={}, tracks={})
-    themes = themes_report()
     for name, chans in sorted(placements().items()):
-        allowed = eligible(name, themes)
+        allowed = eligible(name)
         for ch in chans:
             if ch not in allowed:
                 raise ValueError(f'{name} channel {ch} is not eligible (allowed {allowed})')
@@ -272,11 +264,10 @@ def generate():
 
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == 'channels':
-        report = themes_report()
         for n in range(1, 25):
             name = f'BUST2E{n:02d}.XA'
             print(name, len(base_path(name).read_bytes()) // SECTOR, 'sectors, eligible',
-                  [(ch, track_of(name, ch)) for ch in eligible(name, report)])
+                  [(ch, track_of(name, ch)) for ch in eligible(name)])
         return
     report = generate()
     grown = sum(f['grown'] for f in report['files'].values())

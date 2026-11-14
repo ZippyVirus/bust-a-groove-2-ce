@@ -35,16 +35,16 @@ uploads over its VRAM rectangle; `tools/ending_subtitles.py` checks this model a
   places slot-A loads at box boundaries that balance the text. No record is added or removed.
 Robo-Z (11) keeps the Japanese pages (no script yet); Pander (6) has no subtitles.
 
-## Music list and the CE backstory themes (2026-11-06)
+## Music list (2026-11-06; CE backstory themes removed 2026-11-13)
 
 Readable C: [readable/ending_music.c](readable/ending_music.c) (Confirmed from the USA bytes): the music-list
 step in the ending update (Stage Play 80092AAC..80092BA8), `Xa_Update` 80035AA8 (a clip ends when
 elapsed/60 reaches its length entry 80048CB0[track]), `Xa_StopNow` 800358C8 (renamed in Studio), `Xa_Play`'s
-refusal rules. One XA channel streams at a time, so `tools/ending_themes.py` mixes each character's theme
-(50% of its in-game level) into the backstory clips offline, extends each clip to its successor's request
-(length entries raised), and fades the theme out across the cut back to the studio (1 s before to 2 s
-into the E03/E04 request). NEW CE code `CE_EndingMusic_SoundtrackTrack` at 800926C8 (called from 80092B08)
-moves Comet/Kelly/Shorty/Kitty-N's tracks to their JP-theme copies when TWEAKS > SOUNDTRACK says JP.
+refusal rules. One XA channel streams at a time, and every scene change reads CG/text data from the same
+drive, so the stream stops for 1.6 to 2.7 s at each of them (measured 2026-11-12,
+`notes/ending_theme_preload_20261112/FINDINGS.md`). A character theme under the narration was therefore tried
+(mixed offline into the clips, 2026-11-06), switched off (2026-11-11) and removed with its generator, the
+soundtrack-swap code at 800926C8/80092B08 and the clip/table edits (2026-11-13): the ending files are retail again.
 The cut to the backstory happens during the black frames around the first backstory request (Heat: E01
 stopped by its length at timer 2274, request 2310, CG fades in by 2354); the cut back is at the E03/E04
 request (Heat 7146: black at 7138, studio by 7184).

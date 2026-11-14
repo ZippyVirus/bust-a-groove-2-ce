@@ -15,15 +15,13 @@ notes/character_capacity/DESIGN.md s6):
   USA -> XA track 200 = BUST2E22.XA channel 0 (default)
   JP  -> XA track 203 = BUST2E22.XA channel 3 (TWEAKS > SOUNDTRACK "SHORTY (1G)" JP; record alt_track)
 
-Why BUST2E22: of the ending files only channels 0/1/3/6 may take a port song (xa_extend.eligible), and two
+Why BUST2E22: of the ending files only silent channels may take a port song (xa_extend.eligible), and two
 songs in one file cost one extension (the file grows to 2907 rows x 8 sectors whatever its channels hold), so
 the larger of the files with two of channels 0/1/3 free is the cheapest: BUST2E22 (3008 sectors, channels 0, 3
 and 6 eligible; channel 6 stays free for a later song at no extra disc space). Its one clip, channel 1 (track
-201, Bi-O's backstory, ending_themes) and the JP theme copies on channels 5/7 keep their sectors. No ending
-music list requests track 200 or 203 (all 18 lists read), and no soundtrack move can land on channel 0 or 3.
+201, Bi-O's backstory) keeps its sectors. No ending music list requests track 200 or 203 (all 18 lists read).
 
-The song files are written by tools/xa_extend.py (generate(), after tools/ending_themes.py, on top of its
-output); this module only names the placements (song_placements()). Duration and level entries are Studio
+The song files are written by tools/xa_extend.py (generate(), on the retail ending file); this module only names the placements (song_placements()). Duration and level entries are Studio
 edits (tools/shorty1_studio.song_edits()).
 
     python tools/build_shorty1.py songs    # check the sources, chart and levels; print the song report

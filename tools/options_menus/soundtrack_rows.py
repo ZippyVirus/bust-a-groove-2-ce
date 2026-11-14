@@ -4,7 +4,7 @@ The paged SOUNDTRACK controller (tools/options_menus/soundtrack_ports.c) takes i
 so a port with a second song adds no menu C. Rows, in order:
 
   native   COMET, SHORTY, KITTY-N, KELLY: the retail-theme JP bits of save byte +0x37 (Studio 8004F687:
-           8 Comet, 4 Shorty, 1 Kitty-N, 2 Kelly; tools/ending_themes.py SOUNDTRACK_BIT, the XA-play swap);
+           8 Comet, 4 Shorty, 1 Kitty-N, 2 Kelly; the XA-play swap);
   ports    every `roster` entry of tools/bag1_ports.json whose `stage` has `alt_track`, in registry order:
            bit `stage.alt_bit` of save byte +0x3B (cleared[28], expanded layout; roster.c Roster_StageLoad
            plays the alternate track while it is set). Label `stage.soundtrack_label`, else the record's

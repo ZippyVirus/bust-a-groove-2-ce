@@ -1,7 +1,7 @@
 # ENDINGS.md: how the US build skips the character endings, and how to restore them
 
 English subtitles (2026-11-05): `notes/ending_english_20261105/HANDOFF.md`, `decomp/endings/`.
-Backstory themes (2026-11-06): `tools/ending_themes.py`, `decomp/endings/readable/ending_music.c`, `notes/ending_themes_20261106/HANDOFF.md`.
+Backstory themes (2026-11-06, removed 2026-11-13): why they cannot be continuous, `notes/ending_theme_preload_20261112/FINDINGS.md`; history `notes/ending_themes_20261106/HANDOFF.md`; music list `decomp/endings/readable/ending_music.c`.
 
 Current defect investigation (2026-10-15):
 `notes/ENDING_ISSUES_CLAUDE_HANDOFF.md` records a runtime-confirmed unprepared

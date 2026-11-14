@@ -1283,11 +1283,8 @@ Keep `PACKAGE_LIMIT`, and compare the stage with a real BAG1 run.
 
 **Song.** Tracks 16 and 19 are the last free filler channels. After them, extend a short `BUST2Exx` ending file: 89 of its channels are silent, and their track numbers,
 duration and level entries already exist. A channel plays as long as its file, and existing clips keep their sectors. Measure with `notes/character_capacity/research/xa_channels.py`.
-Since 2026-11-06 the ending backstory themes (`tools/ending_themes.py`) own, in BUST2E01..E23, channel 6 of every odd file
-and channels 4..7 of every even file that a JP copy or Capoeira duplicate lands in (the generator's report lists them,
-`BAG2_build/generated/ending_themes/report.json`), and the ending music list moves tracks >= 32 on channels 2/4/5/7 by
-+4/+8 when a soundtrack bit is set. A port song there must use a channel the report does not list, and must not sit on
-channel 2/4/5/7 of an ending file (its request would be moved). Rebuild the themes after changing any BUST2E file.
+Any channel that is silent in the retail ending file may take a port song (`xa_extend.eligible`). The ending backstory
+themes that once owned some channels and moved tracks on channels 2/4/5/7 were removed 2026-11-13.
 
 **Rival pool.** A character without its own select object needs a `pool_entries` entry (`[family object, route value]`, at most 8). Entries 2..7 are saved in `cleared[27]`
 bits 0..5, which old cards hold as zero, meaning not in the pool.
@@ -1301,7 +1298,7 @@ cases are in `notes/character_capacity/runtime/rt.py` (`rostervs`, `rosterdebug`
 - `test_port_registry` is in the mandatory gate: rows unique, roster rows above the RAM directory, window rows empty on disc, the data area and freed RAM fit, the freed-RAM addresses Studio C uses still match.
 - Freed RAM (`archive_dir.FREED_START`..`FREED_END`, 8005FC98..80060368) is loaded with the executable because the startup clear at 80038270 begins after it. New initialised data goes there
   through `native_tables` (`freed=True`, `FREED_RESERVED`). Studio C names these at their Studio address, final minus `relayout.SHIFT`.
-- Endings (2026-11-06): every id >= 18 (native-id ports, roster slots and roster ids) takes the secret character ending (id 12's credits-only scripts, host row 320) with its own match model; Frida and Hamm (id 0, costume >= 2) already did. A new port needs nothing for this; run its ending through DEBUG > ENDING VIEWER (which now commits like ONE PLAYER) and report it. Rules: `decomp/endings/readable/ending_identity.c`, gate `test_ending_themes.PortedEnding`.
+- Endings (2026-11-06): every id >= 18 (native-id ports, roster slots and roster ids) takes the secret character ending (id 12's credits-only scripts, host row 320) with its own match model; Frida and Hamm (id 0, costume >= 2) already did. A new port needs nothing for this; run its ending through DEBUG > ENDING VIEWER (which now commits like ONE PLAYER) and report it. Rules: `decomp/endings/readable/ending_identity.c`, gate `test_ported_ending`.
 - Select reopens its cursors from the stored characters. Ids >= 19 go back to the cell the commit picked (`Roster_SelectOpen`), so a port need not be its own cell's number.
 
 ## 8. Studio workflow for a new port
