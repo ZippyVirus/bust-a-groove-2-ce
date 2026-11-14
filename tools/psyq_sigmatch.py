@@ -32,6 +32,11 @@ from dataclasses import dataclass, field
 
 
 # ---------------------------------------------------------------- LNK reader
+# Record 0x3C carries one more byte in the SDK libraries than in objects from ASPSX 2.86
+# (tools/psyq_match.py clears this flag).
+OP_3C_HAS_BYTE = True
+
+
 class LnkError(Exception):
     pass
 
@@ -184,7 +189,9 @@ def parse_lnk(buf: bytes, pos: int, end: int, mod: ObjModule):
             size = r.u32()
             mod.xrefs[sym] = r.name()
         elif op == 0x3C:  # function/section info, ignored
-            r.u16(); r.u8()
+            r.u16()
+            if OP_3C_HAS_BYTE:
+                r.u8()
         elif op == 0x4A:  # function start (debug)
             r.u16(); r.u32(); r.u16(); r.u32(); r.u16(); r.u32(); r.u16(); r.u32(); r.u32(); r.name()
         elif op == 0x4C:  # function end

@@ -1,0 +1,26 @@
+{
+ "about": "Functions with test evidence, per program. The evidence string says which version was tested. Add an entry when a src C function passes a differential or runtime test.",
+ "select": {
+  "CharacterSelect_Init": "CE C: differential test, notes/select_1p_c_20261104",
+  "CharacterSelect_Update": "CE C: differential test, notes/select_1p_c_20261104",
+  "ScreenFade_UpdateExit": "CE C: differential test, notes/select_1p_c_20261104",
+  "SelectState_Setup": "CE C: differential test, notes/select_1p_c_20261104",
+  "SelectCursors_Setup": "CE C: differential test, notes/select_1p_c_20261104",
+  "SelectState_Choosing": "CE C: differential test, notes/select_1p_c_20261104",
+  "SelectState_BeginExit": "CE C: differential test, notes/select_1p_c_20261104",
+  "Challenger_Begin": "CE C: differential test, notes/select_1p_c_20261104",
+  "SelectState_Challenger": "CE C: differential test, notes/select_1p_c_20261104",
+  "CharacterCursor_Input": "CE C: differential test, notes/select_1p_c_20261104",
+  "CommandMode_Input": "CE C: differential test, notes/select_1p_c_20261104",
+  "CharacterSelect_TryCommit": "CE C: differential test, notes/select_1p_c_20261104",
+  "PlayerPanel_Draw": "CE C: differential test, notes/select_1p_c_20261104",
+  "PlayerPanel_DrawChoosing": "CE C: differential test, notes/select_1p_c_20261104",
+  "PlayerPanel_DrawCommandMode": "CE C: differential test, notes/select_1p_c_20261104",
+  "PlayerPanel_DrawDecided": "CE C: differential test, notes/select_1p_c_20261104",
+  "PlayerTag_Draw": "CE C: differential test, notes/select_1p_c_20261104",
+  "PanelBackground_Draw": "CE C: differential test, notes/select_1p_c_20261104",
+  "IconGrid_Draw": "CE C: differential test, notes/select_1p_c_20261104",
+  "Sprite_DrawWaveStrips": "CE C: differential test, notes/select_1p_c_20261104",
+  "SelectAssets_Load": "CE C: differential test, notes/select_1p_c_20261104"
+ }
+}

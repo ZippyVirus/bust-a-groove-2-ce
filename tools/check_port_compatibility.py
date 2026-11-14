@@ -22,6 +22,11 @@ def check_relink(candidate):
     names=('SLUS_011.59','BUST2.BIN')
     with tempfile.TemporaryDirectory() as tmp:
         relayout.apply({n:candidate/'prelink'/n for n in names},{n:Path(tmp)/n for n in names})
+        # A whole-program decomp install (tools/bag2_decomp.py) is repeated exactly from its receipt;
+        # every other byte must still be the relink of the checked prelink files.
+        if (candidate/'DECOMP_INSTALL.json').exists():
+            import bag2_decomp
+            bag2_decomp.replay({n:Path(tmp)/n for n in names},candidate/'DECOMP_INSTALL.json')
         for n in names:
             if (Path(tmp)/n).read_bytes()!=(candidate/'files'/n).read_bytes():
                 raise ValueError(n+' is not the relink of the checked prelink file')

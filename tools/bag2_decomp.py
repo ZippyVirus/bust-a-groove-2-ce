@@ -1,0 +1,1026 @@
+"""Whole-program decomp builds: C where converted, extracted assembly everywhere else.
+
+  python tools/bag2_decomp.py split select             extract the bytes, write symbols, run splat
+  python tools/bag2_decomp.py split select --rebase    accept a newer CE candidate snapshot
+  python tools/bag2_decomp.py build select             compile + link from source, audit, compare
+  python tools/bag2_decomp.py status [program]         per-function status table (docs/DECOMP_STATUS.md)
+
+A program is a link group: one or more archive entries that are in RAM together and call each other, split
+and linked in one step so every reference between them is a symbol. `select` = Character Select (entry 5),
+the Select Extension (entry 40) and the CE select hooks/assets (entry 43).
+
+Generated files (extracted bytes, assembly, objects) live under BAG2_build/decomp/<program>/ and are never
+committed. Committed inputs: decomp/splat/<program>.yaml, src/<program>/*.c, include/*.h.
+Splat runs from the .venv_decomp virtual environment in the project folder (see docs/DECOMP_PROJECT.md).
+"""
+import argparse
+import csv
+import hashlib
+import os
+from pathlib import Path
+import re
+import struct
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+
+def project_file(relative):
+    """Find a file that lives only in the primary project folder (worktrees sit inside it)."""
+    base = os.environ.get('BAG2_PROJECT')
+    for folder in ([Path(base)] if base else [ROOT, *ROOT.parents]):
+        if (folder / relative).exists():
+            return folder / relative
+    raise FileNotFoundError(f'{relative} not found; set BAG2_PROJECT to the main project folder')
+
+
+# The CE candidate (or the test build named by BAG2CE_CANDIDATE, as tools/ce_paths.py does).
+CE_ARCHIVE = str(Path(os.environ['BAG2CE_CANDIDATE']) / 'files/BUST2.BIN') if os.environ.get('BAG2CE_CANDIDATE')     else 'BAG2_build/candidate/files/BUST2.BIN'
+CE_C_ELF = 'BAG2_build/generated/c_source/functions/select_functions.elf'
+SELECT_SYMBOLS = ['decomp/character_select/symbols.csv']
+
+# entries: archive entry, bytes skipped (header), size, load address, symbols.csv components that name it,
+# code ranges (offsets in the entry). A program with sha1=None is split from the current CE candidate; the
+# split records the snapshot's SHA-1 in the yaml and refuses a different one unless --rebase is given.
+PROGRAMS = {
+    # CE source of truth (Dylan, 2026-11-07: split from the CE bytes; link group for free growth).
+    'select': dict(
+        archive=CE_ARCHIVE, sha1=None, symbols=SELECT_SYMBOLS, ce_c_elf=CE_C_ELF,
+        entries=[
+            dict(name='character_select', archive_entry=5, header=12, size=0x77B0, vram=0x8008F6C0,
+                 components=['Character Select'], text=[(0xAC, 0x69FC), (0x7714, 0x77B0)]),
+            dict(name='select_extension', archive_entry=40, header=0, size=0xF574, vram=0x80098000,
+                 components=['Select Extension'], text=[(0x9900, 0xA800)]),
+            dict(name='select_hooks', archive_entry=43, header=0, size=0x1C0A0, vram=0x800A8000,
+                 components=['CE Select Assets and Hooks', 'Stage Picker'], text=[(0x0, 0x800), (0xA00, 0x1000)]),
+        ],
+        # The CE tail code of entry 5 (80096DD4..) follows its data in the file; keep it there when relinking.
+        text_after_data=['character_select_tail'],
+        # Split from the final (relinked) files: main-exe global names are translated to their final
+        # addresses (tools/relayout.py linked()).
+        relinked_exe=True,
+        # Entries whose code may grow and move. The others are split into pinned regions for now.
+        movable=['character_select'],
+        # The C that tools/ce_c_functions.py compiles into these entries is compiled here too and placed
+        # where its assembly was (src/ lists it as a comment instead of INCLUDE_ASM).
+        ce_c_units=True),
+    # Retail reference (matching work, Milestone 2). Assembly only; no src tree.
+    'character_select_retail': dict(
+        archive='extracted/USA/BUST2.BIN', sha1='be2da351b8ec1098ff25f66da022da91063eb9a3', symbols=SELECT_SYMBOLS,
+        entries=[dict(name='character_select', archive_entry=5, header=12, size=0x75FC, vram=0x8008F6C0, bss=0x28,
+                      components=['Character Select'], text=[(0xAC, 0x69FC)])]),
+}
+
+GCC_FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
+             '-O2', '-std=gnu11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector',
+             '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-mno-shared', '-mno-gpopt',
+             '-fno-toplevel-reorder']
+
+
+def runtime_address(address):
+    """The final address of a main-exe global named at its Studio address. The CE build relinks the
+    executable's BSS after everything else (tools/relayout.py); the select group is split from, and
+    installed into, those final files, while the names (symbols.csv, ce_c's bindings) use Studio
+    addresses."""
+    import relayout
+    return relayout.linked(address)
+
+
+def entry_range(entry):
+    return entry['vram'], entry['vram'] + entry['size'] + entry.get('bss', 0)
+
+
+def ranges(program):
+    return [entry_range(e) for e in PROGRAMS[program]['entries']]
+
+
+def inside(program, address):
+    return any(lo <= address < hi for lo, hi in ranges(program))
+
+
+def owner(program, address):
+    for entry in PROGRAMS[program]['entries']:
+        lo, hi = entry_range(entry)
+        if lo <= address < hi:
+            return entry
+    return None
+
+
+def in_code(entry, address):
+    off = address - entry['vram']
+    return any(lo <= off < hi for lo, hi in entry['text'])
+
+
+def matches_component(entry, component):
+    return any(component.startswith(c) for c in entry['components'])
+
+
+def work(program):
+    return ROOT / 'BAG2_build/decomp' / program
+
+
+def venv_python():
+    return project_file('.venv_decomp/Scripts/python.exe')
+
+
+def toolchain():
+    folder = Path(os.environ['BAG2_MIPS_BIN']) if os.environ.get('BAG2_MIPS_BIN') else \
+        project_file('tools/toolchains/psn00bsdk-0.24/bin')
+    return {n: folder / f'mipsel-none-elf-{n}.exe' for n in ('gcc', 'as', 'ld', 'objcopy', 'objdump', 'nm')}
+
+
+def entry_bytes(program):
+    """[(entry, bytes)] in group order, read from the configured archive."""
+    from bust2inv import table
+    spec = PROGRAMS[program]
+    archive = project_file(spec['archive']).read_bytes()
+    result = []
+    for entry in spec['entries']:
+        offset, size = table(archive)[entry['archive_entry']]
+        data = archive[offset + entry['header']:offset + size]
+        assert len(data) == entry['size'], f'{entry["name"]}: entry is {len(data):#x} bytes, config says {entry["size"]:#x}'
+        assert len(data) % 4 == 0
+        result.append((entry, data))
+    return result
+
+
+C_NAME = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
+# Element sizes for the data types named in symbols.csv (from the readable headers' layout asserts).
+TYPE_SIZES = {'char': 1, 'uchar': 1, 'short': 2, 'ushort': 2, 'int': 4, 'uint': 4, 'pointer': 4,
+              'SelectColor': 4, 'SelectIconUV': 4, 'SelectNameLabel': 8, 'SelectProfile': 12, 'TimSprite': 48}
+DATA_KIND = re.compile(r'^data (\w+)(?:\[(\d+)\])?$')
+
+
+def data_size(kind):
+    match = DATA_KIND.match(kind.strip())
+    if not match or match.group(1) not in TYPE_SIZES:
+        return None
+    return TYPE_SIZES[match.group(1)] * int(match.group(2) or 1)
+
+
+def ce_c_symbols(program):
+    """address -> (name, kind) for code ce_c.py compiled into this group, read from its linked ELF.
+
+    The same RAM also holds other overlays' compiled C at other times (Options, Game Flow), so only sections
+    owned by this group's routines count: .fn.<Owner> for an owner named in this group, the select cave
+    (.text) and relocated bodies (.code.<Name>) that land in this group's code."""
+    spec = PROGRAMS[program]
+    if not spec.get('ce_c_elf'):
+        return {}
+    import ce_c_functions
+    owners = set()
+    for path in spec['symbols']:
+        for row in csv.DictReader(open(ROOT / path, encoding='utf-8')):
+            entry = owner(program, int(row['address'], 16)) if row['address'].strip() else None
+            if entry and matches_component(entry, row['component']):
+                owners.add(row['name'])
+    owners |= {n for n in ce_c_functions.IN_PLACE
+               if ce_c_functions.in_place_component(n) in ('Character Select', 'Select Extension',
+                                                             'CE Select Assets and Hooks')}
+    listing = subprocess.run([str(toolchain()['objdump']), '-t', str(project_file(spec['ce_c_elf']))],
+                             capture_output=True, text=True, check=True).stdout
+    result = {}
+    for line in listing.splitlines():
+        parts = line.split()
+        if len(parts) < 6:
+            continue
+        section = parts[-3]
+        ok = section == '.text' or section.startswith('.code.') or \
+            (section.startswith('.fn.') and section[4:] in owners)
+        if not ok:
+            continue
+        address, flags, name = int(parts[0], 16), parts[2:-3], parts[-1]
+        entry = owner(program, address)
+        if not entry or not C_NAME.match(name) or name.startswith('.'):
+            continue
+        if 'F' in flags and in_code(entry, address):
+            result[address] = (name, 'func')
+        elif 'O' in flags:
+            result.setdefault(address, (name, int(parts[-2], 16) or None))
+    return result
+
+
+def symbol_rows(program):
+    """name -> (address, kind, component): compiled CE C names first, then the decomp folders' symbols.csv.
+
+    A symbols.csv function whose name the compiled C now uses elsewhere (its body was moved and the old
+    entry became a jump) is kept as <name>_entry."""
+    spec = PROGRAMS[program]
+    seen = {}
+    for address, (name, kind) in ce_c_symbols(program).items():
+        seen[address] = (name, kind, owner(program, address)['components'][0])
+    if spec.get('ce_c_units'):
+        # ce_c's own bindings name more of the group (strings s_MALE.., CE_BurgerDog_SetupNativeLabel).
+        import ce_c_functions as F
+        for name, (component, address, size, kind) in F.BINDINGS.items():
+            entry = owner(program, address)
+            if entry and matches_component(entry, component) and address not in seen and C_NAME.match(name):
+                seen[address] = (name, 'func' if kind == 'function' else (size if size % 4 == 0 else None),
+                                 component)
+    elf_names = {name for name, _kind, _component in seen.values()}
+    for path in spec['symbols']:
+        for row in csv.DictReader(open(ROOT / path, encoding='utf-8')):
+            name, address = row['name'].strip(), int(row['address'], 16)
+            if not C_NAME.match(name) or address < 0x80000000 or 'fragment' in row['kind']:
+                continue                       # fragments: mid-function labels; splat finds branch targets itself
+            kind = 'func' if row['kind'].startswith('function') else data_size(row['kind'])
+            if address in seen and seen[address][0] == name:
+                continue
+            if name in elf_names:
+                name += '_entry'
+            seen.setdefault(address, (name, kind, row['component']))
+    names = {}
+    for address, (name, kind, component) in sorted(seen.items()):
+        if name not in names:                 # same name at two addresses (CE copies): keep the first
+            names[name] = (address, kind, component)
+    return names
+
+
+def data_pointer_targets(program, images, named):
+    """Words in data that point into this group but not at a named symbol (string tables etc.).
+
+    spimdisasm only symbolizes a data word when its target is a known symbol start, so every other pointer
+    would stay a raw number and break as soon as the program relinks. Each target gets a D_ label."""
+    targets = set()
+    for entry, data in images:
+        for off in range(0, len(data) - 3, 4):
+            if in_code(entry, entry['vram'] + off):
+                continue
+            word = int.from_bytes(data[off:off + 4], 'little')
+            if inside(program, word) and word not in named and not in_code(owner(program, word), word):
+                targets.add(word)
+    return sorted(targets)
+
+
+def function_starts(images):
+    """Unnamed function entries in code: a stack-frame `addiu $sp, $sp, -N` right after the end of the
+    previous routine (`jr $ra` or `j` plus its delay slot) or after zero padding. CE hand-written code
+    packs several routines together, and spimdisasm otherwise merges or drops them."""
+    starts = []
+    for entry, data in images:
+        for lo, hi in entry['text']:
+            for off in range(lo + 8, hi, 4):
+                word = int.from_bytes(data[off:off + 4], 'little')
+                if word >> 16 != 0x27BD or not (word & 0x8000):
+                    continue
+                before = int.from_bytes(data[off - 8:off - 4], 'little')
+                previous = int.from_bytes(data[off - 4:off], 'little')
+                if before == 0x03E00008 or before >> 26 == 2 or previous == 0:
+                    starts.append(entry['vram'] + off)
+    return starts
+
+
+def write_symbols(program, images):
+    lines = []
+    rows = symbol_rows(program)
+    for name, (address, kind, component) in sorted(rows.items(), key=lambda x: x[1][0]):
+        entry = owner(program, address)
+        if entry and not matches_component(entry, component):
+            continue                          # another program's name at an address this group also uses
+        if not entry and any(matches_component(e, component) for e in PROGRAMS[program]['entries']):
+            continue                          # stale name of ours outside the snapshot
+        if not entry and PROGRAMS[program].get('relinked_exe'):
+            address = runtime_address(address)
+        attrs = (' type:func' if kind == 'func' else f' size:0x{kind:X}' if kind else '') + \
+            ('' if entry else ' dont_allocate:True')
+        # Word-sized view of word-aligned data tables. Otherwise spimdisasm types a table by how the code
+        # reads it (halfword loads in compiled CE C) and emits pointers inside it as raw .short pairs.
+        if entry and isinstance(kind, int) and kind % 4 == 0 and address % 4 == 0 and not in_code(entry, address) \
+                and address - entry['vram'] >= entry['text'][0][0]:
+            attrs += ' type:u32'
+        lines.append(f'{name} = 0x{address:08X};' + (f' //{attrs}' if attrs else ''))
+    named = {address for address, _kind, _component in rows.values()}
+    for address in function_starts(images):
+        if address not in named:
+            lines.append(f'func_{address:08X} = 0x{address:08X}; // type:func')
+            named.add(address)
+    for address in data_pointer_targets(program, images, named):
+        lines.append(f'D_{address:08X} = 0x{address:08X};')  # pointed to by data
+    (work(program) / 'symbol_addrs.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    return len(lines)
+
+
+def split(program, rebase=False):
+    out = work(program)
+    out.mkdir(parents=True, exist_ok=True)
+    images = entry_bytes(program)
+    data = b''.join(d for _e, d in images)
+    config = ROOT / 'decomp/splat' / f'{program}.yaml'
+    text = config.read_text(encoding='utf-8')
+    recorded = re.search(r'^sha1: (\w+)', text, re.M).group(1)
+    current = hashlib.sha1(data).hexdigest()
+    if PROGRAMS[program]['sha1'] and current != PROGRAMS[program]['sha1']:
+        raise SystemExit(f'{program}: the bytes differ from the expected release')
+    if recorded != current:
+        if not (rebase or recorded == 'none'):
+            raise SystemExit(
+                f'{program}: the CE build now has different bytes ({current}) than the snapshot this source was '
+                f'split from ({recorded}).\nRe-split with --rebase: assembly is regenerated from the new bytes; '
+                'functions already converted to C in src/ stay as they are (check that the CE build did not '
+                'change them).')
+        config.write_text(re.sub(r'^sha1: \w+', f'sha1: {current}', text, count=1, flags=re.M), encoding='utf-8')
+        print(f'{program}: snapshot {recorded} -> {current}')
+    (out / 'baserom.bin').write_bytes(data)
+    count = write_symbols(program, images)
+    print(f'{count} named symbols')
+    run_splat(program, config)
+    write_external_addresses(program)
+
+
+def word_at(program, address):
+    """The split snapshot's word at a group address (None outside the group)."""
+    data, base = (work(program) / 'baserom.bin').read_bytes(), 0
+    for entry in PROGRAMS[program]['entries']:
+        if entry['vram'] <= address < entry['vram'] + entry['size']:
+            off = base + address - entry['vram']
+            return int.from_bytes(data[off:off + 4], 'little')
+        base += entry['size']
+    return None
+
+
+def run_splat(program, config, passes=4):
+    """Run splat, then fix what only shows up in its output, and run it again:
+    - a function that is also a branch target gets a local .L name, which C cannot include: name it func_;
+    - a mid-function address reached from another file (CE hooks returning into select code, `j 80092ED0`)
+      is a local .L label there, invisible to the other file: give it a global label L_<addr>;
+    - an address after a `jr`/`j` reached only from another file (a routine tail whose prologue is
+      elsewhere) is a routine of its own: func_<addr>.
+    splat writes its C listing into BAG2_build/decomp/<program>/generated_src, never into src/: it only
+    emits assembly for functions an existing C file lists, so it must always start from a fresh listing.
+    sync_sources() then creates missing src files and reports how existing ones differ."""
+    out = work(program)
+    generated = out / 'generated_src'
+    text = config.read_text(encoding='utf-8')
+    text = re.sub(r'^(\s*)base_path: .*$', r'\1base_path: ../../..', text, count=1, flags=re.M)
+    text = re.sub(r'^(\s*)src_path: .*$', rf'\1src_path: BAG2_build/decomp/{program}/generated_src', text, count=1,
+                  flags=re.M)
+    staged = out / 'splat.yaml'
+    staged.write_text(text, encoding='utf-8')
+    for _ in range(passes):
+        for path in list((out / 'asm').rglob('*.s')) + list(generated.glob('*.c')):
+            path.unlink()
+        subprocess.run([str(venv_python()), '-m', 'splat', 'split', str(staged)], cwd=ROOT, check=True)
+        files = list((out / 'asm').rglob('*.s'))
+        local_funcs = sorted(p.stem[2:] for p in files if p.name.startswith('.L'))
+        defined, referenced, present = {}, {}, set()
+        for path in files:
+            body = path.read_text(encoding='utf-8')
+            for name in re.findall(r'^\s*(\.?\w+):\s*$', body, re.M):
+                defined.setdefault(name, set()).add(path)
+            for name in re.findall(r'^(?:glabel|dlabel|alabel|jlabel) (\.?\w+)', body, re.M):
+                defined.setdefault(name, set()).add(path)
+            for name in re.findall(r'(?<![\w.])(\.L[0-9A-F]{8}|func_[0-9A-F]{8}|D_[0-9A-F]{8}|L_[0-9A-F]{8})\b', body):
+                referenced.setdefault(name, set()).add(path)
+            present |= {int(a, 16) for a in re.findall(r'/\* [0-9A-F]+ ([0-9A-F]{8}) ', body)}
+        labels, starts = set(), set()
+        for name, users in referenced.items():
+            address = int(name[-8:], 16)
+            if not inside(program, address) or name[2:] in local_funcs:
+                continue
+            homes = defined.get(name, set())
+            if not homes or (name.startswith('.L') and users - homes):
+                # Right after a `jr $ra` / `j` and its delay slot, this is the start of a block of its own
+                # (e.g. a routine tail whose prologue lives in another program): a routine, not a label.
+                before = word_at(program, address - 8)
+                headless = before == 0x03E00008 or (before is not None and before >> 26 == 2)
+                called = name.startswith('func_')       # spimdisasm names jal targets func_: a routine entry
+                (starts if headless or called or address not in present else labels).add(address)
+        if not local_funcs and not labels and not starts:
+            # spimdisasm writes the user labels as plain local labels; other files need them global.
+            for path in files:
+                body = path.read_text(encoding='utf-8')
+                fixed = re.sub(r'^(\s*)(L_[0-9A-F]{8}):\s*$', r'\1.global \2\n\1\2:', body, flags=re.M)
+                if fixed != body:
+                    path.write_text(fixed, encoding='utf-8')
+            sync_sources(program)
+            return
+        known = (out / 'symbol_addrs.txt').read_text(encoding='utf-8')
+        # an address first taken for a mid-routine label but then called (jal) is a routine entry
+        kept = [l for l in known.splitlines(True)
+                if not any(l.startswith(f'L_{a:08X} =') for a in starts)]
+        known = ''.join(kept)
+        (out / 'symbol_addrs.txt').write_text(known, encoding='utf-8')
+        with open(out / 'symbol_addrs.txt', 'a', encoding='utf-8') as f:
+            for line in ([f'func_{a} = 0x{a}; // type:func\n' for a in local_funcs] +
+                         [f'L_{a:08X} = 0x{a:08X}; // type:label\n' for a in sorted(labels)] +
+                         [f'func_{a:08X} = 0x{a:08X}; // type:func\n' for a in sorted(starts)]):
+                if f'= 0x{line.split("0x")[1].split(";")[0]};' not in known:
+                    f.write(line)
+    raise SystemExit(f'{program}: splat output still has unresolved labels after {passes} passes')
+
+
+def sync_sources(program):
+    """Copy splat's fresh C listing into src/<program> for files that do not exist yet. Existing files are
+    the source of truth and are never rewritten; check_sources() reports what they lack."""
+    target = ROOT / 'src' / program
+    target.mkdir(parents=True, exist_ok=True)
+    for path in sorted((work(program) / 'generated_src').glob('*.c')):
+        dest = target / path.name
+        if not dest.exists():
+            dest.write_text(path.read_text(encoding='utf-8'), encoding='utf-8')
+            print(f'created {dest.relative_to(ROOT)}')
+
+
+def write_external_addresses(program):
+    """splat's undefined_*_auto lists miss targets reached only by `j` (CE code jumps into other programs).
+    Define every auto-named address outside this group at its fixed address."""
+    out = work(program)
+    known = set()
+    for name in ('undefined_funcs_auto.txt', 'undefined_syms_auto.txt'):
+        known |= set(re.findall(r'^(\w+) =', (out / name).read_text(encoding='utf-8'), re.M))
+    found = set()
+    for path in (out / 'asm').rglob('*.s'):
+        found |= set(re.findall(r'\b((?:func|D|jtbl)_([0-9A-F]{8}))\b', path.read_text(encoding='utf-8')))
+    lines = [f'{name} = 0x{address};' for name, address in sorted(found)
+             if name not in known and not inside(program, int(address, 16))]
+    (out / 'undefined_extra.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+def check_sources(program, compiled_elsewhere=frozenset()):
+    """Each extracted block must be used exactly once: INCLUDE_ASM/INCLUDE_RODATA or a C definition."""
+    import ce_c_functions
+    blocks = {p.stem for p in (work(program) / 'asm/nonmatchings').glob('*/*.s')}
+    used, defined = [], set()
+    for path in sorted((ROOT / 'src' / program).glob('*.c')):
+        text = path.read_text(encoding='utf-8')
+        used += re.findall(r'^INCLUDE_(?:ASM|RODATA)\([^,]+,\s*"[^"]+",\s*(\w+)\)', text, re.M)
+        defined |= ce_c_functions.defined_functions(text)
+    defined |= set(compiled_elsewhere)
+    problems = [f'{n} is included twice' for n in sorted({n for n in used if used.count(n) > 1})]
+    problems += [f'{n} is both INCLUDE_ASM and C' for n in sorted(defined & set(used))]
+    problems += [f'{n}.s does not exist (re-run split?)' for n in sorted(set(used) - blocks)]
+    problems += [f'{n} is in the assembly but neither included nor defined in C'
+                 for n in sorted(blocks - set(used) - defined)]
+    if problems:
+        raise SystemExit(f'{program}: source does not cover the program exactly:\n  ' + '\n  '.join(problems))
+
+
+def build(program, require_match=False):
+    out = work(program)
+    tools = toolchain()
+    if not (out / 'asm').is_dir() or not (out / 'undefined_extra.txt').is_file():
+        split(program)                        # fresh checkout: the assembly is generated, never committed
+    replaced, swallowed = {}, {}
+    if PROGRAMS[program].get('ce_c_units'):
+        replaced, swallowed = ce_c_replacements(program, compile_ce_c_units(program))
+        localize_unused(program, replaced)
+        write_bindings(program, replaced)
+        write_inner_labels(program, replaced, swallowed)
+    check_sources(program, set(replaced) | set(swallowed))
+    ld = (out / f'{program}.ld').read_text(encoding='utf-8')
+    for obj in sorted(set(re.findall(r'(BAG2_build/decomp/[^\s()]+\.o)', ld))):
+        target = ROOT / obj
+        source = ROOT / obj[len(f'BAG2_build/decomp/{program}/build/'):-2]
+        if source.parent == out / 'generated_src':
+            source = ROOT / 'src' / program / source.name     # splat's listing names; the real source is src/
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if source.suffix == '.c':
+            command = [str(tools['gcc']), *GCC_FLAGS, '-I', str(ROOT / 'include'), '-I', str(out),
+                       '-c', str(source), '-o', str(target)]
+        elif source.suffix == '.s':
+            command = [str(tools['as']), '-march=r3000', '-mabi=32', '-msoft-float', '-EL', '-G0',
+                       '-no-pad-sections', '-I', str(ROOT / 'include'), '-I', str(out), str(source), '-o', str(target)]
+        else:
+            raise ValueError(f'no rule for {obj}')
+        subprocess.run(command, cwd=ROOT, check=True)
+    script = linker_script(program, ld, replaced, swallowed)
+    elf = out / f'{program}.elf'
+    subprocess.run([str(tools['ld']), '-EL', '-nostdlib', '--no-check-sections', '--emit-relocs', '-T', str(script),
+                    *[a for n in ('undefined_funcs_auto.txt', 'undefined_syms_auto.txt', 'undefined_extra.txt')
+                      + (('ce_c_bindings.ld', 'inner_labels.ld') if replaced else ())
+                      for a in ('-T', str(out / n))],
+                    '-Map', str(out / f'{program}.map'), '-o', str(elf)], cwd=ROOT, check=True)
+    sections = elf_sections(elf)
+    built = entry_images(program, elf, sections)
+    loose = relocation_audit(program, elf, sections)
+    for line in loose[:20]:
+        print('  not relocatable:', line)
+    if loose:
+        print(f'{program}: {len(loose)} address(es) are raw numbers, not symbols: moving code would break them')
+    reference = (out / 'baserom.bin').read_bytes()
+    failed = bool(loose)
+    offset = 0
+    for entry in PROGRAMS[program]['entries']:
+        expected = reference[offset:offset + entry['size']]
+        offset += entry['size']
+        image = built[entry['name']]
+        (out / f'{entry["name"]}.bin').write_bytes(image)
+        if image == expected:
+            print(f'{entry["name"]}: OK, byte-identical to the split bytes ({len(image):#x} bytes)')
+            continue
+        failed |= require_match
+        diffs = [i for i in range(min(len(image), len(expected))) if image[i] != expected[i]]
+        print(f'{entry["name"]}: built from source; differs from the split bytes ({len(image):#x} vs '
+              f'{len(expected):#x} bytes, {len(diffs)} differing in the common part). Expected once C replaces '
+              'assembly.')
+        for i in diffs[:4]:
+            print(f'  first differences: {entry["vram"] + i:08X}: built {image[i]:02X} split {expected[i]:02X}')
+    return 1 if failed else 0
+
+
+def elf_sections(elf):
+    """[(name, vma, size)] of the allocated output sections, in address order."""
+    listing = subprocess.run([str(toolchain()['objdump']), '-h', str(elf)], capture_output=True, text=True,
+                             check=True).stdout
+    result = []
+    lines = listing.splitlines()
+    for i, line in enumerate(lines):
+        parts = line.split()
+        if len(parts) >= 7 and parts[0].isdigit() and i + 1 < len(lines) and 'LOAD' in lines[i + 1]:
+            result.append((parts[1], int(parts[3], 16), int(parts[2], 16)))
+    return sorted(result, key=lambda s: s[1])
+
+
+def entry_images(program, elf, sections):
+    """name -> bytes of each entry: its output sections (splat segments) in address order, gaps zero-filled."""
+    out = work(program)
+    images = {}
+    for entry in PROGRAMS[program]['entries']:
+        mine = [s for s in sections if owner(program, s[1]) is entry or s[1] == entry['vram']]
+        image = bytearray()
+        for name, vma, size in mine:
+            blob = out / f'section{name}.bin'
+            subprocess.run([str(toolchain()['objcopy']), '-O', 'binary', '-j', name, str(elf), str(blob)], check=True)
+            gap = vma - entry['vram'] - len(image)
+            if gap < 0:
+                raise SystemExit(f'{entry["name"]}: section {name} at {vma:08X} overlaps the previous one by {-gap:#x} '
+                                 'bytes (this region is still pinned; see docs/DECOMP_PROJECT.md)')
+            image += bytes(gap) + blob.read_bytes()
+        images[entry['name']] = bytes(image)
+    return images
+
+
+CE_C_SOURCES_NOTE = 'C in decomp/character_select/readable (compiled as ce_c units)'
+
+
+def compile_ce_c_units(program):
+    """Compile the readable select units exactly as tools/ce_c_functions.py does (same compiler, flags,
+    prototypes and -D<Name>=Native_<Name> bindings), each function in its own .text.<name> section.
+
+    Returns {function name: object} for every compiled function. While ce_c.py still builds the disc
+    from these files, they stay where they are and both builds compile the same source; the decomp
+    build places each enabled function where its assembly was (see linker_script)."""
+    import ce_c_functions as F
+    out, tools = work(program), toolchain()
+    folder = out / 'build' / 'ce_c'
+    folder.mkdir(parents=True, exist_ok=True)
+    # Mirrors ce_c_functions.compile_functions (keep in step with it).
+    flags = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls',
+             '-fno-pic', '-G0', '-Os', '-std=c11', '-ffreestanding', '-fno-builtin',
+             '-fno-common', '-fno-stack-protector', '-fno-unwind-tables',
+             '-fno-asynchronous-unwind-tables', '-ffunction-sections', '-fdata-sections',
+             '-Werror=implicit-function-declaration', '-Werror=incompatible-pointer-types',
+             '-include', str(F.PROTOTYPES),
+             '-DBAG2_DECOMP_LINK']                    # new: in-group globals as symbols (bag2_select_externals.h)
+    sources = [p for p in F.readable_sources() if p.name != 'select_extension_tables.c']
+    defined_by_unit = {p.name: F.defined_functions(p.read_text(encoding='utf-8')) for p in sources}
+    import port_registry
+    owners = {}
+    for source in sources:
+        extra = ['-Dalloc_sprt=panels_alloc_sprt'] if source.name == 'select_panels.c' else []
+        extra += F.native_aliases(source, defined_by_unit)
+        extra += ['-fno-ipa-ra', f'-DSTAGE_RING_RANDOM_SLOT={len(port_registry.STAGE_RING) - 1}']
+        obj = folder / (source.stem + '.o')
+        subprocess.run([str(tools['gcc']), *flags, *extra, '-c', str(source), '-o', str(obj)], check=True)
+        listing = subprocess.run([str(tools['objdump']), '-h', str(obj)], capture_output=True, text=True,
+                                 check=True).stdout
+        for name in re.findall(r'^\s*\d+\s+\.text\.(\w+)\s', listing, re.M):
+            owners[name] = obj
+    return owners
+
+
+def ce_c_extents(program):
+    """name -> (address, size) of every routine ce_c.py placed in this group (its linked ELF)."""
+    spec = PROGRAMS[program]
+    placed = {name for name, kind in ce_c_symbols(program).values() if kind == 'func'}
+    listing = subprocess.run([str(toolchain()['objdump']), '-t', str(project_file(spec['ce_c_elf']))],
+                             capture_output=True, text=True, check=True).stdout
+    extents = {}
+    for line in listing.splitlines():
+        parts = line.split()
+        if len(parts) >= 6 and 'F' in parts[2:-3] and parts[-1] in placed and inside(program, int(parts[0], 16)):
+            extents[parts[-1]] = (int(parts[0], 16), int(parts[-2], 16))
+    return extents
+
+
+def ce_c_replacements(program, compiled):
+    """Which assembly blocks are code ce_c.py compiled.
+
+    replaced: name -> (object, folder) for a block named after a compiled function (from ce_c's linked
+    ELF) whose body was compiled now. swallowed: name -> (routine, offset) for a further block that lies
+    inside such a routine (the split cut it at a CE jump target); the C covers it, so it is dropped and
+    its name becomes an alias at the same offset."""
+    extents = ce_c_extents(program)
+    blocks = {}
+    for path in (work(program) / 'asm/nonmatchings').glob('*/*.s'):
+        first = re.search(r'/\* [0-9A-F]+ ([0-9A-F]{8}) ', path.read_text(encoding='utf-8'))
+        if first:
+            blocks[path.stem] = (int(first.group(1), 16), path.parent.name)
+    replaced = {n: (compiled[n], blocks[n][1]) for n in blocks if n in extents and n in compiled}
+    swallowed = {}
+    for name, (address, _folder) in blocks.items():
+        if name in replaced:
+            continue
+        for routine in replaced:
+            start, size = extents[routine]
+            if start < address < start + size:
+                swallowed[name] = (routine, address - start)
+    return replaced, swallowed
+
+
+def localize_unused(program, replaced):
+    """The readable units also define their diagnostic (not enabled) routines, whose assembly stays in
+    the build. Make those definitions local to their object, so the assembly's global symbol is the one
+    every other file reaches; their sections are then discarded with the rest of the unit."""
+    tools = toolchain()
+    keep = set(replaced)
+    for obj in sorted({o for o, _f in replaced.values()} |
+                      set((work(program) / 'build' / 'ce_c').glob('*.o'))):
+        listing = subprocess.run([str(tools['nm']), '-g', '--defined-only', str(obj)], capture_output=True,
+                                 text=True, check=True).stdout
+        names = [line.split()[-1] for line in listing.splitlines() if line.strip()]
+        local = [n for n in names if n not in keep]
+        # Static helpers that ce_c placed as routines of their own (rivals_refill, bit_count..) are blocks
+        # here and may be named from other files (labels, bindings): make them global.
+        listing = subprocess.run([str(tools['nm']), '--defined-only', str(obj)], capture_output=True,
+                                 text=True, check=True).stdout
+        statics = [p[-1] for p in (l.split() for l in listing.splitlines()) if len(p) == 3 and p[1] == 't'
+                   and p[-1] in keep]
+        flags = [f'--localize-symbol={n}' for n in local] + [f'--globalize-symbol={n}' for n in statics]
+        if flags:
+            subprocess.run([str(tools['objcopy']), *flags, str(obj)], check=True)
+
+
+def write_inner_labels(program, replaced, swallowed):
+    """Names that fell inside a routine now compiled from C (labels L_<addr>, and blocks the split cut
+    at a CE jump target) have no counterpart in the C. Keep them at their old offset from the routine's
+    start and report them: such a jump into the middle of a C function is only valid while that function
+    is byte-identical to the snapshot."""
+    out = work(program)
+    extents = {n: e for n, e in ce_c_extents(program).items() if n in replaced}
+    found = dict(swallowed)
+    for line in (out / 'symbol_addrs.txt').read_text(encoding='utf-8').splitlines():
+        m = re.match(r'(L_[0-9A-F]{8}) = 0x([0-9A-F]{8});', line)
+        if m:
+            address = int(m.group(2), 16)
+            for name, (start, size) in extents.items():
+                if start < address < start + size:
+                    found[m.group(1)] = (name, address - start)
+    lines = []
+    for label, (name, offset) in sorted(found.items()):
+        lines.append(f'{label} = {name} + 0x{offset:X};')
+        print(f'  warning: {label} is inside {name} (now C) at +0x{offset:X}; valid only while it is unchanged')
+    (out / 'inner_labels.ld').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+def write_bindings(program, replaced):
+    """ce_c's bindings for the compiled units, as linker definitions. Inside the group they become
+    aliases of this build's symbols (so they move with the code); outside they stay fixed addresses."""
+    import ce_c_functions as F
+    out = work(program)
+    by_address = {}
+    for line in (out / 'symbol_addrs.txt').read_text(encoding='utf-8').splitlines():
+        m = re.match(r'(\w+) = 0x([0-9A-F]{8});', line)
+        if m and 'dont_allocate' not in line:
+            by_address.setdefault(int(m.group(2), 16), m.group(1))
+    wanted = set()
+    for obj in {o for o, _folder in replaced.values()}:
+        listing = subprocess.run([str(toolchain()['nm']), '-u', str(obj)], capture_output=True, text=True,
+                                 check=True).stdout
+        wanted |= {line.split()[-1] for line in listing.splitlines() if line.strip()}
+    lines = []
+    for name, (_component, address, _size, _kind) in sorted(F.BINDINGS.items()):
+        if name not in wanted:
+            continue
+        if inside(program, address):
+            target = by_address.get(address)
+            if target is None:
+                raise SystemExit(f'{name}: ce_c binds it to {address:08X}, where this split has no symbol')
+            if target != name:
+                lines.append(f'{name} = {target};')
+        else:
+            lines.append(f'PROVIDE({name} = 0x{runtime_address(address):08X});')
+    (out / 'ce_c_bindings.ld').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+def linker_script(program, ld, replaced=None, swallowed=()):
+    """splat's script links only the sections each file had in the split. New C code may also add its own
+    .data/.bss (and GCC's .rodata.* / .text.* names): keep those, at the end of the file's output section.
+    Code that a file keeps after its data (text_after_data) moves to the end of its output section too.
+    Each INCLUDE_ASM block is its own .text.<name> section (include_asm.h), listed here in the split's
+    order; a block compiled from C elsewhere (replaced) takes the compiled section in the same place."""
+    out = work(program)
+    replaced = replaced or {}
+
+    def expand_text(match):
+        obj = match.group(1)
+        listing = out / 'generated_src' / Path(obj).name[:-2]
+        names = re.findall(r'^INCLUDE_ASM\([^,]+,\s*"[^"]+",\s*(\w+)\)', listing.read_text(encoding='utf-8'), re.M) \
+            if listing.exists() else []
+        lines = [f'{replaced[n][0].relative_to(ROOT).as_posix()}(.text.{n});' if n in replaced else f'{obj}(.text.{n});'
+                 for n in names if n not in swallowed]
+        return '\n        '.join(lines + [f'{obj}(.text .text.*);'])
+
+    ld = re.sub(r'(\S+?\.c\.o)\(\.text\);', expand_text, ld)
+    ld = re.sub(r'(\S+?\.c\.o)\(\.rodata\);', r'\1(.rodata .rodata.*);', ld)
+    late = PROGRAMS[program].get('text_after_data', [])
+
+    def fix_block(match):
+        body = match.group(2)
+        lines = body.split('\n')
+        moved = [l for l in lines if any(re.search(rf'/{n}\.c\.o\(\.text', l) for n in late)]
+        lines = [l for l in lines if l not in moved]
+        objects = sorted(set(re.findall(r'(BAG2_build/decomp/\S+?\.c\.o)\(', body)))
+        extra = [f'        {o}(.data .data.* .bss .bss.* COMMON);' for o in objects]
+        # insert before the block's closing bookkeeping (the last DATA_END/size lines are fine to precede)
+        anchor = max((i for i, l in enumerate(lines) if '.o(' in l), default=len(lines) - 1)
+        lines = lines[:anchor + 1] + moved + extra + lines[anchor + 1:]
+        return match.group(1) + '\n'.join(lines) + match.group(3)
+
+    ld = re.sub(r'(\n    \.\w+ 0x[0-9A-Fa-f]+ : AT\([^)]*\)[^\n]*\n    \{)(.*?)(\n    \})', fix_block, ld, flags=re.S)
+    path = out / f'{program}.build.ld'
+    path.write_text(ld, encoding='utf-8')
+    return path
+
+
+def relocation_audit(program, elf, sections):
+    """Check that every address inside this group is a linker relocation, not a baked-in number.
+
+    The link keeps its relocations (--emit-relocs). Words in data that point into the group need R_MIPS_32,
+    jal/j into the group need R_MIPS_26 and lui of a group address needs R_MIPS_HI16. Anything else would
+    keep pointing at the old address after a function grows and the linker moves everything after it.
+    Code is recognised by the built function symbols (glabel / compiled C), so it follows moved code."""
+    tools = toolchain()
+    listing = subprocess.run([str(tools['objdump']), '-r', str(elf)], capture_output=True, text=True,
+                             check=True).stdout
+    vma = {name: start for name, start, _size in sections}
+    relocs, current = {}, None
+    for line in listing.splitlines():
+        header = re.match(r'RELOCATION RECORDS FOR \[(.+)\]:', line)
+        if header:
+            current = vma.get(header.group(1))
+            continue
+        parts = line.split()
+        if current is not None and len(parts) >= 3 and parts[1].startswith('R_MIPS_'):
+            relocs[current + int(parts[0], 16)] = parts[1]
+    symbols = subprocess.run([str(tools['objdump']), '-t', str(elf)], capture_output=True, text=True,
+                             check=True).stdout
+    code = []
+    for line in symbols.splitlines():
+        parts = line.split()
+        if len(parts) >= 6 and 'F' in parts[2:-3]:
+            start, size = int(parts[0], 16), int(parts[-2], 16)
+            if size:
+                code.append((start, start + size))
+    # Only targets that can move need relocations: sections of the movable entries. Pinned regions
+    # (entries 40/43 for now) stay at their addresses, so raw references to them remain valid.
+    movable = PROGRAMS[program].get('movable')
+    built_ranges = [(start, start + size) for _n, start, size in sections
+                    if movable is None or owner(program, start)['name'] in movable]
+
+    def in_group(address):
+        return any(lo <= address < hi for lo, hi in built_ranges)
+
+    def is_code(address):
+        return any(lo <= address < hi for lo, hi in code)
+
+    out = work(program)
+    loose = []
+    for name, start, size in sections:
+        image = (out / f'section{name}.bin').read_bytes()
+        for off in range(0, len(image) - 3, 4):
+            address = start + off
+            word = int.from_bytes(image[off:off + 4], 'little')
+            kind = relocs.get(address)
+            if not is_code(address):
+                if in_group(word) and kind != 'R_MIPS_32':
+                    loose.append(f'{address:08X} data word {word:08X}')
+                continue
+            op = word >> 26
+            if op in (2, 3):
+                target = (address & 0xF0000000) | ((word & 0x3FFFFFF) << 2)
+                if in_group(target) and kind != 'R_MIPS_26':
+                    loose.append(f'{address:08X} {"jal" if op == 3 else "j"} {target:08X}')
+            elif op == 0x0F and kind != 'R_MIPS_HI16' and any(
+                    (lo >> 16) <= (word & 0xFFFF) <= ((hi + 0x8000) >> 16) for lo, hi in built_ranges):
+                targets, resolved = lui_targets(image, off, word)
+                hits = [t for t in targets if in_group(t)]
+                if hits or (not targets and not resolved):
+                    loose.append(f'{address:08X} lui {word & 0xFFFF:04X} -> '
+                                 + (', '.join(f'{t:08X}' for t in sorted(set(hits))) or 'unknown use')
+                                 + (' (shared base register: convert this function to C)' if len(targets) > 1 else ''))
+    return loose
+
+
+def lui_targets(image, off, word, depth=2):
+    """Addresses formed from a lui by the following instructions that use its register as a base, until
+    the register is overwritten (compiled CE C shares one lui across several globals). A lui in a branch
+    delay slot is also followed from the branch target. Returns (targets, resolved): resolved is False
+    when the scan ran out before the register was overwritten or the routine returned."""
+    reg, upper = (word >> 16) & 31, (word & 0xFFFF) << 16
+    found, resolved = [], False
+
+    def follow(start):
+        nonlocal resolved
+        for step in range(start, start + 4 * 64, 4):
+            if step < 0 or step + 4 > len(image):
+                return
+            nxt = int.from_bytes(image[step:step + 4], 'little')
+            op, rs, rt, imm = nxt >> 26, (nxt >> 21) & 31, (nxt >> 16) & 31, nxt & 0xFFFF
+            if rs == reg and op in (0x09, 0x0D, 0x20, 0x21, 0x23, 0x24, 0x25, 0x28, 0x29, 0x2B):
+                low = imm if op == 0x0D else (imm - 0x10000 if imm & 0x8000 else imm)
+                found.append((upper + low) & 0xFFFFFFFF)
+            writes = rt if op not in (0, 0x28, 0x29, 0x2B, 0x04, 0x05, 0x01) else (
+                (nxt >> 11) & 31 if op == 0 else None)
+            if writes == reg or nxt == 0x03E00008:
+                resolved = True
+                return
+
+    follow(off + 4)
+    if depth and off >= 4:
+        branch = int.from_bytes(image[off - 4:off], 'little')
+        bop = branch >> 26
+        if bop in (1, 4, 5, 6, 7):                    # lui in this branch's delay slot: follow the target too
+            imm = branch & 0xFFFF
+            follow(off + ((imm - 0x10000 if imm & 0x8000 else imm) << 2))
+    return found, resolved
+
+
+# ---------------------------------------------------------------------------------------------- disc install
+# Code outside the group that reaches into it at a fixed address (2026-11-07 scan of the candidate's main
+# exe and every archive row; other overlays that share 8008F6C0.. were excluded by the state they run in).
+# (file, address or None, kind, symbol[+offset])  file 'exe' = SLUS_011.59 (RAM address);
+# ('row', N) = archive row N: every `jal` there to the symbol's snapshot address (count checked).
+IMPORTS = {
+    'select': [
+        ('exe', 0x8002D8D0, 'j', 'CharacterSelect_Init'),          # CE state-12 stub (frida_runtime.s)
+        ('exe', 0x8002DAB0, 'j', 'SelectState_BeginExit'),         # CE select cave
+        ('exe', 0x8003FA5C, 'j', 'CE_Select_StoreFixup_Range+8'),  # commit identity chain (8003FA1C)
+        ('exe', 0x8004F7AC, 'word', 'CE_Pool_SelectUpdate'),       # state table: state 13 (1P select update)
+        ('exe', 0x8004F7B8, 'word', 'CharacterSelect_Init'),       # state 16 (VS select init)
+        ('exe', 0x8004F7BC, 'word', 'CharacterSelect_Update'),     # state 17 (VS select update)
+        ('exe', 0x8005FF00, 'j', 'CE_BurgerDog_SetupNativeLabel'), # select setup chain
+        (('row', 212), None, 'jal', 'PolyFT4_DrawRect', 3),        # select variants package (800C7800)
+    ],
+}
+# DBI overlay header: 'DBI_', size, and a word that is a per-overlay constant minus the size (entry 5:
+# size + word = 0x12C88C in retail and CE; Likely the length cleared after the overlay).
+
+
+def symbol_table(elf):
+    listing = subprocess.run([str(toolchain()['objdump']), '-t', str(elf)], capture_output=True, text=True,
+                             check=True).stdout
+    table = {}
+    for line in listing.splitlines():
+        parts = line.split()
+        if len(parts) >= 5 and len(parts[0]) == 8 and C_NAME.match(parts[-1]):
+            table.setdefault(parts[-1], int(parts[0], 16))
+    return table
+
+
+def resolve(table, ref):
+    name, _, offset = ref.partition('+')
+    if name not in table:
+        raise SystemExit(f'install: no symbol {name}')
+    return table[name] + (int(offset, 16) if offset else 0)
+
+
+def encode(kind, address):
+    return address if kind == 'word' else ((2 if kind == 'j' else 3) << 26) | ((address >> 2) & 0x3FFFFFF)
+
+
+def archive_rows(archive):
+    count = struct.unpack_from('<I', archive, 4)[0]
+    return [struct.unpack_from('<II', archive, 8 + 8 * i) for i in range(count)]
+
+
+def install_plan(program, exe, archive):
+    """What installing the built group into these (relinked, final) files writes: entry bodies and the
+    patched words. Refuses files whose group entries are not the snapshot the source was split from."""
+    import json
+    spec, out = PROGRAMS[program], work(program)
+    rows = archive_rows(archive)
+    current = b''
+    for entry in spec['entries']:
+        offset, size = rows[entry['archive_entry']]
+        current += archive[offset + entry['header']:offset + size]
+    recorded = re.search(r'^sha1: (\w+)', (ROOT / 'decomp/splat' / f'{program}.yaml').read_text(encoding='utf-8'),
+                         re.M).group(1)
+    if hashlib.sha1(current).hexdigest() != recorded:
+        raise SystemExit(f'{program}: this build\'s entries differ from the snapshot the source was split from '
+                         f'({recorded[:12]}). Run `tools/bag2_decomp.py split {program} --rebase` and rebuild.')
+    if build(program) != 0:
+        raise SystemExit(f'{program}: the source build failed its checks; not installing')
+    built = symbol_table(out / f'{program}.elf')
+    snapshot = {}
+    for line in (out / 'symbol_addrs.txt').read_text(encoding='utf-8').splitlines():
+        m = re.match(r'(\w+) = 0x([0-9A-F]{8});', line)
+        if m and 'dont_allocate' not in line:
+            snapshot.setdefault(m.group(1), int(m.group(2), 16))
+    entries = {}
+    for entry in spec['entries']:
+        image = (out / f'{entry["name"]}.bin').read_bytes()
+        if entry['header']:
+            offset, _size = rows[entry['archive_entry']]
+            magic, old_size, word = struct.unpack_from('<4sII', archive, offset)
+            if magic != b'DBI_' or entry['header'] != 12:
+                raise SystemExit(f'{entry["name"]}: unexpected overlay header')
+            image = struct.pack('<4sII', magic, len(image), old_size + word - len(image)) + image
+        entries[entry['archive_entry']] = image
+    words = []
+    for item in IMPORTS.get(program, []):
+        where, address, kind, ref = item[:4]
+        old, new = encode(kind, resolve(snapshot, ref)), encode(kind, resolve(built, ref))
+        if where == 'exe':
+            at = 0x800 + address - 0x80010000
+            if struct.unpack_from('<I', exe, at)[0] != old:
+                raise SystemExit(f'install: exe {address:08X} is not the snapshot reference to {ref}')
+            words.append(('exe', at, new))
+        else:
+            row = where[1]
+            offset, size = rows[row]
+            sites = [offset + i for i in range(0, size - 3, 4) if struct.unpack_from('<I', archive, offset + i)[0] == old]
+            if len(sites) != item[4]:
+                raise SystemExit(f'install: row {row} has {len(sites)} `{kind} {ref}`, expected {item[4]}')
+            words += [('archive', at, new) for at in sites]
+    return dict(entries=entries, words=words)
+
+
+def apply_plan(plan, exe, archive):
+    """Write a plan into bytearrays: entries in place when they fit their sectors, else at the end."""
+    rows = archive_rows(archive)
+    for kind, at, value in plan['words']:
+        struct.pack_into('<I', exe if kind == 'exe' else archive, at, value)
+    starts = sorted(o for o, s in rows if s)
+    for row, body in sorted(plan['entries'].items()):
+        offset, size = rows[row]
+        following = next((o for o in starts if o > offset), len(archive))
+        if len(body) <= following - offset:
+            archive[offset:offset + max(size, len(body))] = body + bytes(max(size, len(body)) - len(body))
+        else:
+            offset = (len(archive) + 2047) & ~2047
+            archive += bytes(offset - len(archive)) + body + bytes((-len(body)) % 2048)
+        struct.pack_into('<II', archive, 8 + 8 * row, offset, len(body))
+
+
+def install(files, program='select', receipt=None):
+    """Install the built group into final disc files ({name: path}, edited in place) and write a receipt
+    with everything written, so the port gate can repeat it exactly (replay)."""
+    import json
+    exe = bytearray(Path(files['SLUS_011.59']).read_bytes())
+    archive = bytearray(Path(files['BUST2.BIN']).read_bytes())
+    plan = install_plan(program, exe, archive)
+    apply_plan(plan, exe, archive)
+    Path(files['SLUS_011.59']).write_bytes(exe)
+    Path(files['BUST2.BIN']).write_bytes(archive)
+    if receipt:
+        store = Path(receipt).with_suffix('')
+        store.mkdir(parents=True, exist_ok=True)
+        for row, body in plan['entries'].items():
+            (store / f'row{row}.bin').write_bytes(body)
+        Path(receipt).write_text(json.dumps(dict(
+            program=program, snapshot=re.search(r'^sha1: (\w+)', (ROOT / 'decomp/splat' / f'{program}.yaml')
+                                                .read_text(encoding='utf-8'), re.M).group(1),
+            entries={str(r): dict(file=f'{store.name}/row{r}.bin', sha256=hashlib.sha256(b).hexdigest())
+                     for r, b in plan['entries'].items()},
+            words=[[k, a, v] for k, a, v in plan['words']]), indent=1), encoding='utf-8')
+    print(f'{program}: installed entries {sorted(plan["entries"])} and {len(plan["words"])} references')
+
+
+def replay(files, receipt):
+    """Repeat a recorded install exactly (tools/check_port_compatibility.py)."""
+    import json
+    data = json.loads(Path(receipt).read_text(encoding='utf-8'))
+    entries = {}
+    for row, info in data['entries'].items():
+        body = (Path(receipt).parent / info['file']).read_bytes()
+        if hashlib.sha256(body).hexdigest() != info['sha256']:
+            raise ValueError(f'decomp install receipt: row {row} body changed')
+        entries[int(row)] = body
+    exe = bytearray(Path(files['SLUS_011.59']).read_bytes())
+    archive = bytearray(Path(files['BUST2.BIN']).read_bytes())
+    apply_plan(dict(entries=entries, words=[tuple(w) for w in data['words']]), exe, archive)
+    Path(files['SLUS_011.59']).write_bytes(exe)
+    Path(files['BUST2.BIN']).write_bytes(archive)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('command', choices=['split', 'build', 'status'])
+    parser.add_argument('program', nargs='?', default='select', choices=sorted(PROGRAMS))
+    parser.add_argument('--match', action='store_true', help='build: fail unless byte-identical to the split bytes')
+    parser.add_argument('--rebase', action='store_true', help='split: accept a newer CE snapshot')
+    args = parser.parse_args()
+    if args.command == 'split':
+        split(args.program, args.rebase)
+    elif args.command == 'build':
+        sys.exit(build(args.program, args.match))
+    else:
+        import bag2_decomp_status
+        bag2_decomp_status.main([args.program])
+
+
+if __name__ == '__main__':
+    main()

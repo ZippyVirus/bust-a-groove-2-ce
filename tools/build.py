@@ -295,6 +295,12 @@ def main():
             shutil.copyfile(copies[name], os.path.join(prelink, name))
         relayout.apply(dict(copies), dict(copies))
         relinked = True
+        # Whole-program decomp (opt-in, docs/DECOMP_PROJECT.md): BAG2CE_DECOMP=select installs the select
+        # group built from src/ into the relinked files; the port gate replays the recorded install.
+        if os.environ.get('BAG2CE_DECOMP'):
+            import bag2_decomp
+            bag2_decomp.install(dict(copies), os.environ['BAG2CE_DECOMP'],
+                                receipt=os.path.join(a.out, 'DECOMP_INSTALL.json'))
     out_xml = os.path.join(a.out, f'BAG2CE_{region}.xml')
     write_xml(src_xml, region, src_dir, {**replace, **copies}, out_xml, slim=region == 'USA' and not a.no_patches)
     out_bin = os.path.join(a.out, f'BAG2CE_{region}.bin')
