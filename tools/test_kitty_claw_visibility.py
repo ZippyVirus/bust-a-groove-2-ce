@@ -42,14 +42,14 @@ class ClawVisibility(unittest.TestCase):
      with self.subTest(name=name,stage=stage,y=y):
       self.assertEqual(self.run_block(name,False,stage,K.NATIVE_CAMERA_CALL,y,speed),
                        self.run_block(name,True,stage,K.NATIVE_CAMERA_CALL,y,speed))
- def test_ported_ceiling_parks_at_native_stage11_height_without_extra_lift_time(self):
+ def test_ported_ceiling_parks_far_offscreen_without_extra_lift_time(self):
   for name in K.VARIANTS:
    for stage in (0,11,15):
     for y,speed in ((2800,46),(2999,46),(3000,46),(6900,46),(7000,46)):
      old=self.run_block(name,True,stage,0x0C077880,y,speed)
      new=self.run_block(name,False,stage,0x0C077880,y,speed)
      expected=bytearray(old[0]);next_y=y+speed*2
-     if next_y>(7000 if stage==11 else 3000):struct.pack_into('<h',expected,10,7000)
+     if next_y>(7000 if stage==11 else 3000):struct.pack_into('<h',expected,10,K.PORTED_PARK_Y)
      self.assertEqual(new,(bytes(expected),old[1]),(name,stage,y))
  def test_release_timer_path_is_byte_identical_for_native_and_ported_stages(self):
   for name in K.VARIANTS:
