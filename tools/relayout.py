@@ -684,6 +684,8 @@ def apply(src, dst):
     import stage_ring
     bases = {n: b for n, b, _ in modules}
     stage_ring.install(bodies, bases)
+    import victim_framing
+    victim_framing.patch_readers(bodies)    # Tsutomu's attack camera frames ports and roster slots
     for name, base, _, _ in native_tables.CODE_ROWS:
         if name in bodies:
             body = bytearray(bodies[name])
@@ -699,6 +701,7 @@ def apply(src, dst):
             continue
         off, size = g.span(orig[c['file']], loc)
         files[c['file']][off:off + size] = bodies[c['name']]
+    victim_framing.patch_headers(files['BUST2.BIN'], manifest['components'], orig['BUST2.BIN'])
     exe = files['SLUS_011.59']
     data_end = BSS_START - 0x80010000 + 0x800
     if any(exe[data_end:]):

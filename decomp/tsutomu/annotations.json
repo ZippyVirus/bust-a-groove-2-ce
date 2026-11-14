@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "about": "Original BAG2 Tsutomu (costume 1, P1 and P2; costume 2 is byte-identical) attack camera: how it frames the victim from an 18-row per-victim distance table. Readable C: readable/tsutomu_attack_camera.c. The CE change (link time, Studio keeps retail bytes) is tools/victim_framing.py: added ids are framed like their BaseCharacter template.",
+  "types_header": "../game_flow/readable/bag2_game_flow_types.h",
+  "types_category": "/BAG2CE_GameFlow",
+  "globals": [],
+  "externals": [],
+  "sections": [
+    {
+      "component": "Tsutomu - Costume 1 - P1",
+      "program": "/CE Workspace/Characters/Tsutomu/Tsutomu - Costume 1 - P1",
+      "functions": [
+        {
+          "entry": "801CC92C",
+          "name": "Tsutomu_GetActors",
+          "confidence": "Confirmed",
+          "evidence": "801CC92C..801CC9A7: stores g_Actor[chr+5][0/1] and g_Actor[(chr+5)^1][0/1] to a1+0/4/8/C (same shape as Heat_LoadPair); only caller Tsutomu_AttackCamera_Start (jal at 801CCA9C, a1 = 801D2284). CE: compacted at link time; its freed words store the victim's framing distance in g_FramingH (tools/victim_framing.py). Read 2026-11-13 from the candidate's row 109/1 listing; differential test tools/test_victim_framing.py."
+        },
+        {
+          "entry": "801CCA74",
+          "name": "Tsutomu_AttackCamera_Start",
+          "confidence": "Likely",
+          "evidence": "Only caller 801CF5AC in CharOverlay_HandlerC (801CF59C). Places the 801D2294/801D22C4 records at the victim's x (midpoint with an active companion) and z + h, with 3h/4h distances, h = Tsutomu_Framing[victim+4]; steps = a1/4. Camera role Likely (records not traced to the draw). Read 2026-11-13 from the candidate's row 109/1 listing; differential test tools/test_victim_framing.py."
+        },
+        {
+          "entry": "801CCF44",
+          "name": "Tsutomu_AttackCamera_Reframe",
+          "confidence": "Likely",
+          "evidence": "Leaf; only caller jal at 801CE308. Same records at z + 2h; game type 11 adds the 1/14 (0x92492493) and 801CD238 variants. Read 2026-11-13 from the candidate's row 109/1 listing; differential test tools/test_victim_framing.py."
+        }
+      ],
+      "flow_overrides": [],
+      "comments": [
+        {
+          "at": "801CCB20",
+          "text": "Retail: Tsutomu_Framing[victim id] with an 18-row table; ids 18..26 (ports, roster slots 25/26) read past it (-32768 / 0: the attack is off screen). CE: every such read loads g_FramingH (tools/victim_framing.py)."
+        }
+      ],
+      "labels": [
+        {
+          "at": "801D14BC",
+          "name": "Tsutomu_Framing",
+          "confidence": "Confirmed",
+          "comment": "s16[18] attack-camera distance per victim id (ids 0..17 only; CE frames added ids by their BaseCharacter template, tools/victim_framing.py)"
+        },
+        {
+          "at": "801D2284",
+          "name": "g_TsutomuActors",
+          "confidence": "Confirmed",
+          "comment": "{self, self2, victim, victim2} filled by Tsutomu_GetActors at the attack start"
+        },
+        {
+          "at": "801D2294",
+          "name": "g_TsutomuEye",
+          "confidence": "Likely",
+          "comment": "attack camera eye record (0x30): victim x, z + h, 3h / 4h distances, speed"
+        },
+        {
+          "at": "801D22C4",
+          "name": "g_TsutomuTarget",
+          "confidence": "Likely",
+          "comment": "attack camera target record (0x30): eye z + h/4"
+        }
+      ]
+    },
+    {
+      "component": "Tsutomu - Costume 1 - P2",
+      "program": "/CE Workspace/Characters/Tsutomu/Tsutomu - Costume 1 - P2",
+      "functions": [
+        {
+          "entry": "801D3B78",
+          "name": "Tsutomu_GetActors",
+          "confidence": "Confirmed",
+          "evidence": "801D3B78..801D3BF3: stores g_Actor[chr+5][0/1] and g_Actor[(chr+5)^1][0/1] to a1+0/4/8/C (same shape as Heat_LoadPair); only caller Tsutomu_AttackCamera_Start (jal at 801D3CE8, a1 = 801D2284). CE: compacted at link time; its freed words store the victim's framing distance in g_FramingH (tools/victim_framing.py). Read 2026-11-13 from the candidate's row 109/1 listing; differential test tools/test_victim_framing.py."
+        },
+        {
+          "entry": "801D3CC0",
+          "name": "Tsutomu_AttackCamera_Start",
+          "confidence": "Likely",
+          "evidence": "Only caller 801D67F8 in CharOverlay_HandlerC (801D67E8). Places the 801D2294/801D22C4 records at the victim's x (midpoint with an active companion) and z + h, with 3h/4h distances, h = Tsutomu_Framing[victim+4]; steps = a1/4. Camera role Likely (records not traced to the draw). Read 2026-11-13 from the candidate's row 109/1 listing; differential test tools/test_victim_framing.py."
+        },
+        {
+          "entry": "801D4190",
+          "name": "Tsutomu_AttackCamera_Reframe",
+          "confidence": "Likely",
+          "evidence": "Leaf; only caller jal at 801D5554. Same records at z + 2h; game type 11 adds the 1/14 (0x92492493) and 801CD238 variants. Read 2026-11-13 from the candidate's row 109/1 listing; differential test tools/test_victim_framing.py."
+        }
+      ],
+      "flow_overrides": [],
+      "comments": [
+        {
+          "at": "801D3D6C",
+          "text": "Retail: Tsutomu_Framing[victim id] with an 18-row table; ids 18..26 (ports, roster slots 25/26) read past it (-32768 / 0: the attack is off screen). CE: every such read loads g_FramingH (tools/victim_framing.py)."
+        }
+      ],
+      "labels": [
+        {
+          "at": "801D6E38",
+          "name": "Tsutomu_Framing",
+          "confidence": "Confirmed",
+          "comment": "s16[18] attack-camera distance per victim id (ids 0..17 only; CE frames added ids by their BaseCharacter template, tools/victim_framing.py)"
+        },
+        {
+          "at": "801D7C00",
+          "name": "g_TsutomuActors",
+          "confidence": "Confirmed",
+          "comment": "{self, self2, victim, victim2} filled by Tsutomu_GetActors at the attack start"
+        },
+        {
+          "at": "801D7C10",
+          "name": "g_TsutomuEye",
+          "confidence": "Likely",
+          "comment": "attack camera eye record (0x30): victim x, z + h, 3h / 4h distances, speed"
+        },
+        {
+          "at": "801D7C40",
+          "name": "g_TsutomuTarget",
+          "confidence": "Likely",
+          "comment": "attack camera target record (0x30): eye z + h/4"
+        }
+      ]
+    }
+  ]
+}

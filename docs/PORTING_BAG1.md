@@ -493,6 +493,15 @@ BAG1 `RotMatrix 8004BCEC` is BAG2 `800465CC` (both start like `8004633C`).
 - Runtime: land the attack on a native victim and log the victim's clip/frame/hips per frame
   (`notes/gaso_port/runtime/jar_check.py`), with screenshots next to BAG1's.
 
+### Native attacks that index tables by the victim's id (Tsutomu, 2026-11-13)
+
+- A native overlay may read per-victim data with `lbu x,4(victim)` into a table sized for ids 0..17. Ports (19..24)
+  and roster slots (25/26) then read past it. Tsutomu's attack camera did (`Tsutomu_Framing`, h = -32768 / 0 for
+  slots: his attack was off screen against every port). Fixed by `tools/victim_framing.py`: added ids use their
+  BaseCharacter template's row. A scan of all native character overlays found no other such table.
+- New native-side code that needs a port's "body" should use BaseCharacter[id] (template for ids >= 18; roster
+  records write the slots' rows). Test a native attacker against a port, not only a port's attack on a native.
+
 ### Parry reflect: a countered attack comes back (shared, 2026-11-12)
 
 - BAG2 can counter an attack; BAG1 could not. The executable scores it (Game Flow D6c: the
