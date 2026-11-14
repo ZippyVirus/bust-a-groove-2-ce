@@ -262,6 +262,28 @@
           "effect": "at the counter the boomerang turns from where it is and flies a half circle to her chest, arriving after the native wait + flight, where it vanishes; a re-counter sends it back (decomp/kittyn1/overlay/kittyn1_attack.c boomerang_reflect)"
         }
       }
+    },
+    {
+      "name": "Capoeira (BAG1)",
+      "char_id": 37,
+      "stage_row": 623,
+      "xa_track": 179,
+      "chart_offset": 64,
+      "bag1_id": 10,
+      "attack": {
+        "effect": "BAG1's light column on the victim: grey additive lines with a shimmer, sound 0x2C05; stays open on a hit, closes on a dodge (decomp/capoeira1/overlay/capoeira1_beam.c); BAG1's effect byte 0xFF means no effect (BAG1 80022590 skips the call), BAG2 calls the effect for any nonzero byte, so his row is (200, 0)",
+        "bag1_victim": [
+          200,
+          255
+        ],
+        "victim": [
+          200,
+          0
+        ],
+        "reflect": {
+          "effect": "at the counter the column moves onto the attacker and the next judgement decides it again (decomp/capoeira1/overlay/capoeira1_beam.c)"
+        }
+      }
     }
   ],
   "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports); bag1_victim_clip / victim_clip (optional): the clip BAG1's victim state plays (BAG1 state table 8005589C + state - 100) and the clip slot the BAG2 victim state plays (state table 80052BF8 + state - 100), both for states 100..199, checked in both executables; attack.reflect (NEW CE 2026-11-12): how the port's effect comes back when the opponent counters, read as native BAG2 effects read it (native Heat_CheckArrival 801CC860; decomp/ports/port_reflect.h): on the g_JudgeTick frame the target's hit_flag_a decides a hit, the launcher's attack_state == 2 a reflect (source and target swap, arrival after the native wait + flight, timer_0x24 / 5 * 3 + timer_0x24 / 5), anything else a dodge. check_attacks scans every built overlay of the port (rows: [row, DBI_ child] for costume ports; registry rows for id ports, plus registry characters outside this list such as Pinky) for an attack_state == 2 test and a g_JudgeTick read (tools/port_reflect_check.py)",
@@ -488,6 +510,7 @@
     1,
     18,
     10,
+    24,
     7,
     23,
     3,
@@ -529,6 +552,10 @@
     [
       7,
       36
+    ],
+    [
+      10,
+      37
     ]
   ],
   "roster": [
@@ -743,6 +770,51 @@
         "alt_bit": 4
       },
       "why": "BAG1 Kitty-N (BAG1 id 7, files P_KITY*, stage ST_KITY), user request 2026-11-13: \"Port Kitty-N from Bust a Groove 1 ... use the attached image for her stage select icon. Import both versions of her song.\" Kitty-N's variants 03/04 on BAG2 Kitty-N (template 7), USA character files (the regions differ only in 2D art, the overlay build and BAG1's own HUD strip), USA ST_KITY (only the overlay build differs). Her stage is stage 23 (roster stage of id 36), ring slot after BAG2 Kitty-N's stage 7. Songs: USA \"Bust A Groove\" BAG1 DANCEXA1 ch 7 as XA track 193 (default) and JP \"Aozora no Knife\" as track 195 (BUST2E21 ch 1/3, SOUNDTRACK bit 4 of save +0x3B); the regions' charts differ (first beat 870 / 1065), so her stage's init points the chart slot at the JP chart while track 195 plays. BAG1 winner voice 0x1905 -> 0x2B05 (bank renumbered 0x2Bxx past Hiro (BAG1)'s 0x2Axx). Victim reaction (201, 2) = BAG1 80054E78[7]. BAG1 sizes her 121 against Heat's 128: 85*121/128 = 80. Map icon: BAG2 Kitty-N's record 7. HUD/VS name: BAG2's own KITTY-N lettering. Prop: BAG1 P_KITYA2 child 2 (one object). notes/kittyn1_port/PLAN.md.",
+      "template_branches": true
+    },
+    {
+      "name": "Capoeira (BAG1)",
+      "id": 37,
+      "template": 10,
+      "overlay": "capoeira1_overlay",
+      "rows": {
+        "tex1": 616,
+        "tex2": 617,
+        "model": 618,
+        "alt_tex1": 619,
+        "alt_tex2": 620,
+        "alt_model": 621,
+        "fever": 622,
+        "stage": 623
+      },
+      "winner_voice": 11267,
+      "hit_reaction": {
+        "0": 200,
+        "1": 0
+      },
+      "vs_name": {
+        "text": "CAPOEIRA"
+      },
+      "name_label": [
+        0,
+        249,
+        114,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 82,
+      "map_icon": 10,
+      "prop": 0,
+      "stage": {
+        "id": 24,
+        "track": 179,
+        "module": "capoeira1_stage",
+        "name_from": 10,
+        "alt_track": 182,
+        "alt_bit": 8
+      },
+      "why": "BAG1 Capoeira (BAG1 id 10, files P_KAPO*, stage ST_KAPO), user request 2026-11-13: \"Port Capoeira from BAG1 to BAG2CE. Port both American and Japanese tracks. Use either models\" (stage picture attached). Capoeira's variants 03/04 on BAG2 Capoeira (template 10), USA character files (the regions differ only in 2D art, the overlay build and model TIM 2), USA ST_KAPO. His stage is stage 24 (roster stage of id 37), ring slot after BAG2 Capoeira's stage 10. Songs: USA \"Capoeira\" BAG1 DANCEXA2 ch 2 as XA track 179 (default) and JP \"Uwasa no Capoeira\" as track 182 (BUST2E19 ch 3/6, SOUNDTRACK mask 0x08 of save +0x3B); the regions' charts are identical (first beat 650). BAG1 winner voice 0x1A03 -> 0x2C03 (bank renumbered 0x2Cxx past Kitty-N (BAG1)'s 0x2Bxx). BAG1 sizes him 124 against Heat's 128: 85*124/128 = 82. Map icon: BAG2 Capoeira's record 10. HUD/VS name: BAG2's own CAPOEIRA lettering. Second alien: BAG1 P_KAPOA2 child 2 (a copy of child 0) is the companion actor (template_branches: BRANCH 10 creates it), driven by his overlay as BAG1's executable drives it; prop 0. Victim (200, 0): BAG1 80054E78[10] = (200, 0xFF), 0xFF = no effect in BAG1, BAG2 calls the effect for any nonzero byte. notes/capoeira1_port/PLAN.md.",
       "template_branches": true
     }
   ]

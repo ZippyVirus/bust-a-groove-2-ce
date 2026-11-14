@@ -1,0 +1,61 @@
+{
+ "mode": "rosterpractice",
+ "image": "C:\\workspace\\capoeira1-port-20261113\\BAG2_build\\tests\\capoeira1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2394/mcp",
+ "checks": [
+  {
+   "name": "Practice game type",
+   "ok": true,
+   "gametype": 3
+  },
+  {
+   "name": "practice: other side is 0xFF, this side is the slot",
+   "ok": true,
+   "packed": [
+    "0x19",
+    "0xff"
+   ],
+   "p": [
+    25,
+    0
+   ]
+  },
+  {
+   "name": "practice: slot 25 bound to id 37",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "CAPOEIRA"
+   },
+   "window": {
+    "tex": [
+     42673,
+     11427
+    ],
+    "alt_tex": [
+     42763,
+     11427
+    ],
+    "model": [
+     36023,
+     18454
+    ],
+    "alt_model": [
+     36247,
+     18463
+    ],
+    "fever": [
+     36392,
+     8657
+    ]
+   },
+   "packed": "0x19",
+   "roster": "25002500"
+  }
+ ],
+ "shots": [
+  "rosterpractice_01_practice.png"
+ ]
+}
