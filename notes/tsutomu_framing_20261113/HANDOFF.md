@@ -64,3 +64,11 @@ image: `tsutomu_rt.py` ALL PASS (5 attacks, h = 380; `candidate/runtime.log`), O
 **`BAG2_build/candidate` was NOT rebuilt**: the user's emulator (MCP 2346) had it mounted and running. Rebuild it with
 `ce_build.py build --experiment community` (Python 3.14) once that game is closed, setting the claw files aside again
 if they are still uncommitted.
+
+## BAG2_build/candidate rebuilt (2026-11-14)
+
+After the user closed their game (emulation on 2346 shut down without a resume state), `ce_build.py build
+--experiment community` from candidate-20261110 1223ab0 (claw files set aside and restored, hashes checked): gate
+646/646 OK, BIN sha256 fab2edbf9486a5c9... (identical to the merged test build), OneDrive copy verified
+(`candidate/candidate_build.log`). Cold boot on BAG2_build/candidate: `tsutomu_rt.py` ALL PASS
+(`candidate/candidate_runtime.log`). Not pushed, not published.
