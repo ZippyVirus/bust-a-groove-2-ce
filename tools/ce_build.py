@@ -36,6 +36,7 @@ EXPERIMENTS = {
                'tools/build_pinky.py', 'tools/build_gaso.py', 'tools/build_heat1.py',
                'tools/build_strike1.py', 'tools/build_bdog.py', 'tools/build_kelly1.py',
                'tools/build_shorty1.py', 'tools/build_hiro1.py', 'tools/build_kittyn1.py',
+               'tools/build_robo1.py',
                # Last: English ending subtitles edit the regenerated archive in place (guarded, same-size).
                'tools/ending_subtitles.py',
                # Character themes under the ending backstories (BUST2E01..E23, 2026-11-06).
@@ -49,7 +50,7 @@ EXPERIMENTS = {
                ('XA/BUST2_04.XA', 'BAG2_build/generated/frida_model/BUST2_04.XA')]
               + [(f'XA/BUST2E{n:02d}.XA', f'BAG2_build/generated/ending_themes/BUST2E{n:02d}.XA') for n in range(1, 24)]
               # the later entry wins: BUST2E22 carries Shorty (BAG1)'s two songs (tools/xa_extend.py)
-              + [('XA/BUST2E21.XA', 'BAG2_build/generated/port_songs/BUST2E21.XA'),   # Kitty-N (BAG1)'s two songs (2026-11-13)
+              + [('XA/BUST2E21.XA', 'BAG2_build/generated/port_songs/BUST2E21.XA'),   # Kitty-N (BAG1)'s two songs, Robo-Z (BAG1)'s (2026-11-13)
                  ('XA/BUST2E22.XA', 'BAG2_build/generated/port_songs/BUST2E22.XA')]),
 }
 

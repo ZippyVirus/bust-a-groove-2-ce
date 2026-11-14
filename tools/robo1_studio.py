@@ -1,0 +1,308 @@
+"""Guarded Studio edits for Robo-Z (BAG1) ("Robo-Z (1G)", roster id 38) and BAG2 Robo-Z Gold's stage.
+
+NEW CE port tool (2026-11-13), tools/kittyn1_studio.py's recipe: every change carries the current bytes as its guard,
+so a second run changes nothing (and stops at its first guard). Decisions: notes/robo1_port/PLAN.md.
+
+1. Debug Stage Select on BAG2 Robo-Z Gold's stage (stage11_edits(); user request 2026-11-13: "Ensure that Robo-Z's
+   2nd groove stage in stage select maintains its same behavior as in 2 player versus").
+   Studio component "Robo-Z Gold" (Stages, archive row 241, body at 801DB1B8). Its INIT 801DB290 (Confirmed:
+   notes/robo1_port/research/bag2_stage241.lst) sets g_Stage11Side 801EA08C, the side that stays full size while the
+   other side is drawn at 1/14 (Actor_BindData 80029088, Actor_RequestClip 80027B10, Exe_FrameUpdateA 8001361C,
+   MatchEnd_DecideWinner 800988CC all key on it):
+       side = 1
+       g_GameType 2 (VS):          side = 0 when P1's id is 11 and P2's is not (the giant is the Robo-Z Gold side)
+       g_GameType 1 (1P campaign): side = 0 when g_ActiveSide != 0 (the CPU, opposite the human, is the giant)
+       g_GameType 3, 4:            side = g_ActiveSide
+   A Debug Stage Select match runs as game type 1 with g_ActiveSide 0 (select_flow.c SelectState_ExitFade sets
+   g_CE_DebugRoute[0] = 3 for that one match), so the CPU P2 was always the giant, even when P1 picked Robo-Z Gold
+   against another dancer. The edit rewrites the dispatch 801DB2DC..801DB323 (18 words, in place) so that game type
+   1 with g_CE_DebugRoute[0] == 3 takes the VS branch (801DB324); every other case keeps its retail result
+   (tools/test_robo1_studio.py runs the original and the edited INIT for every game type and identity pair).
+   g_CE_DebugRoute (8002ED48) is in the executable's code area and is not moved by the relink.
+
+2. Clip_RootOffset (root_motion_edits()): tiny dancers' root motion /8 on his stage (section 2 below).
+
+3. Song entries (song_edits()): XA track 198 (BUST2E21.XA channel 6), BAG1 USA "FLY'N TO YOUR SOUL".
+
+    python tools/robo1_studio.py              # plan and print (writes BAG2_build/generated/robo1/studio/plan.json)
+    python tools/robo1_studio.py --offline    # write the plan into this checkout's patches/ghidra/edits.json
+    python tools/robo1_studio.py --apply      # canonical Studio (integration only, under the Studio lock)
+"""
+import argparse
+import json
+import math
+import struct
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+WORK = ROOT / 'BAG2_build/generated/robo1/studio'
+MAIN = 'Main Executable'
+STAGE11 = 'Robo-Z Gold'                 # Studio component of BAG2 Robo-Z Gold's stage (row 241)
+
+# ---------------------------------------------------------------------------------------------------------------
+# 1. BAG2 stage 11 in Debug Stage Select
+
+
+def _r(op, rs, rt, rd, sh, fn):
+    return op << 26 | rs << 21 | rt << 16 | rd << 11 | sh << 6 | fn
+
+
+def _i(op, rs, rt, imm):
+    return op << 26 | rs << 21 | rt << 16 | (imm & 0xFFFF)
+
+
+def _b(op, rs, rt, pc, target):
+    return _i(op, rs, rt, (target - pc - 4) >> 2)
+
+
+def _j(target):
+    return 2 << 26 | (target >> 2) & 0x3FFFFFF
+
+
+ZERO, V0, V1, A0, T0, T1, T2, S5 = 0, 2, 3, 4, 8, 9, 10, 21
+DISPATCH = 0x801DB2DC                   # first word replaced (after `beq a0, v0(2), VS` + `sw s0` delay at 2D4/2D8)
+VS_BRANCH = 0x801DB324                  # retail VS identity test (P1 id 11 and P2 id != 11 -> side 0)
+SIDE_34 = 0x801DB360                    # retail types 3/4: side = g_ActiveSide (reads it through v0 = 0x80060000)
+DONE = 0x801DB36C                       # retail continuation
+DEBUG_ROUTE = 0x8002ED48                # g_CE_DebugRoute[0]: 3 = an active Debug Stage Select match
+ACTIVE_SIDE_LO = -0x448                 # g_ActiveSide 8005FBB8 off v0 = 0x80060000 (retail operand; relinked as retail)
+SIDE_LO = -0x5F74                       # g_Stage11Side 801EA08C off s5 = 0x801F0000
+
+RETAIL = bytes.fromhex(
+    '030082280500401001000224080082100680023cdb6c070800000000050082281b0040100680023cd86c070800000000'
+    'b8fb4380000000001500601000000000db6c07088ca0a0a2')
+
+
+def dispatch_words():
+    """The new 18 words at 801DB2DC (NEW CE code, in place of the retail dispatch; same registers and exits)."""
+    pc = DISPATCH
+    hi = (DEBUG_ROUTE + 0x8000) >> 16
+    lo = DEBUG_ROUTE - (hi << 16)
+    w = [
+        _i(9, ZERO, V0, 1),                         # 2DC addiu v0, zero, 1
+        _b(5, A0, V0, pc + 4, pc + 0x2C),           # 2E0 bne   a0, v0, not_type_1
+        _i(15, ZERO, V0, 0x8006),                   # 2E4 lui   v0, 0x8006          (delay; 801DB360 needs it too)
+        _i(15, ZERO, T0, hi),                       # 2E8 lui   t0, %hi(g_CE_DebugRoute)
+        _i(36, T0, T0, lo),                         # 2EC lbu   t0, %lo(g_CE_DebugRoute)(t0)
+        _i(32, V0, V1, ACTIVE_SIDE_LO),             # 2F0 lb    v1, g_ActiveSide
+        _i(9, ZERO, T1, 3),                         # 2F4 addiu t1, zero, 3
+        _b(4, T0, T1, pc + 0x1C, VS_BRANCH),        # 2F8 beq   t0, t1, VS          debug match: VS rule
+        _i(11, V1, T2, 1),                          # 2FC sltiu t2, v1, 1           (delay) side = active side == 0
+        _j(DONE),                                   # 300 j     done
+        _i(40, S5, T2, SIDE_LO),                    # 304 sb    t2, g_Stage11Side   (delay)
+        _i(9, A0, T0, -3),                          # 308 not_type_1: addiu t0, a0, -3
+        _i(11, T0, T0, 2),                          # 30C sltiu t0, t0, 2
+        _b(5, T0, ZERO, pc + 0x34, SIDE_34),        # 310 bne   t0, zero, types_3_4
+        0,                                          # 314 nop
+        _j(DONE),                                   # 318 j     done
+        0,                                          # 31C nop
+        0,                                          # 320 nop
+    ]
+    assert len(w) == 18
+    return b''.join(struct.pack('<I', x) for x in w)
+
+
+def stage11_edits(p):
+    have = p.get(STAGE11, DISPATCH, len(RETAIL))
+    new = dispatch_words()
+    if have == new:
+        return
+    assert have == RETAIL, f'{STAGE11} {DISPATCH:08X}: not the retail stage-11 dispatch'
+    p.put(STAGE11, DISPATCH, new, 'Robo-Z Gold stage INIT: a Debug Stage Select match (g_CE_DebugRoute 3, game type '
+          '1) picks the giant side by the VS rule (NEW CE, robo1_studio.py)', True)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 2. Clip_RootOffset 800128CC: tiny dancers' root motion on Robo-Z (1G)'s stage
+#
+# BAG1 80015EC4 divides a human dancer's animated root offset by 8 on stage 11 (the tiny dancers on the rooftops).
+# BAG2's twin (Confirmed: Main Executable 800128CC..800129DB) does the same for its own stage 11 only:
+#     stage byte 0 == 11 and actor +7 == 0  ->  offset >> 3 (as (v << 16) >> 0x13)
+# Robo-Z (1G)'s stage runs on host stage 0 (byte 0 is 0), so the executable needs his rule: on his stage
+# (g_AddedStageTrack 80052684 == 198) the stage code keeps u8 flags indexed by actor +5 at ROBO_TINY
+# (robo1_stage.TINY, written every frame by Robo1Stage_Frame) and the offset is divided for a flagged actor.
+# The routine is rewritten in place (same entry, same end 800129DB): the frame clamp keeps its arithmetic and its
+# two-instruction mflo gap, its unreachable divide-by-zero trap (v1 >= 2 there) and the duplicated tail call are
+# dropped, and the three offset stores are computed with lh/sra (== the retail lhu/sll/sra pairs: the stored value
+# is the signed halfword >> 1, and (x << 16) >> 0x13 == x >> 3 for that 16-bit x). Retail results are unchanged on
+# every other stage and on stage 11 (tools/test_robo1_studio.py runs both versions).
+ROOT_FN, ROOT_END = 0x800128CC, 0x800129DC
+ROOT_EDIT = 0x800128F8                  # first changed word (the load-delay nop after lw a0, clip)
+ADDED_TRACK = 0x80052684                # g_AddedStageTrack (a vacated table slot: native_tables.EXCLUDE)
+STAGE_PTR = 0x8008A2C8                  # g_StageObject pointer (retail operand lui 0x8009 / -0x5D38)
+ROBO_TRACK = 198
+
+
+def root_retail():
+    """Retail 800128F8..800129DB (extracted/USA/SLUS_011.59), the guard of the rewrite."""
+    exe = (ROOT / 'extracted/USA/SLUS_011.59').read_bytes()
+    o = ROOT_EDIT - 0x80010000 + 0x800
+    return exe[o:o + ROOT_END - ROOT_EDIT]
+
+
+def root_words(tiny):
+    """The rewritten 800128F8..800129DB (57 words, nop-padded). tiny: the address of the stage's u8[4] flags."""
+    V0, V1, A0, A1, A2, A3, T0, T1, T2, T3, T4, S0, S1, SP, RA = 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 29, 31
+    code, labels, fix = [], {}, []
+    pc = lambda: ROOT_EDIT + 4 * len(code)
+
+    def emit(w):
+        code.append(w)
+
+    def br(op, rs, rt, label):
+        fix.append((len(code), op, rs, rt, label)); code.append(0)
+
+    def lo(a):
+        return a - (((a + 0x8000) >> 16) << 16)
+
+    def hi(a):
+        return (a + 0x8000) >> 16
+
+    emit(_i(35, SP, A3, 0x30))                  # 8F8 lw    a3, 0x30(sp)      (fills the load delay)
+    emit(_i(36, A0, V1, 6))                     # 8FC lbu   v1, 6(a0)         clip frame count
+    emit(_i(12, A1, A1, 0xFFFF))                # 900 andi  a1, a1, 0xffff
+    emit(_i(11, V1, V0, 2))                     # 904 sltiu v0, v1, 2
+    br(5, V0, 0, 'call')                        # 908 bnez  v0, call
+    emit(_i(9, S0, A0, 0x830))                  # 90C addiu a0, s0, 0x830     (delay; both paths)
+    emit(_r(0, A3, V1, A3, 0, 0x21))            # 910 addu  a3, a3, v1
+    emit(_i(9, A3, A3, -1))                     # 914 addiu a3, a3, -1
+    emit(_r(0, A3, V1, 0, 0, 0x1B))             # 918 divu  a3, v1
+    emit(_r(0, 0, 0, A3, 0, 0x12))              # 91C mflo  a3
+    emit(0); emit(0)                            # 920 two nops before mult (HI/LO hazard)
+    emit(_r(0, A3, V1, 0, 0, 0x18))             # 928 mult  a3, v1
+    emit(_r(0, 0, 0, A3, 0, 0x12))              # 92C mflo  a3
+    labels['call'] = pc()
+    emit(3 << 26 | (0x800126B8 >> 2) & 0x3FFFFFF)   # 930 jal 800126B8
+    emit(0)                                     # 934 nop
+    emit(_i(33, S0, V0, 0xC1C))                 # lh v0, 0xC1C(s0)
+    emit(_i(33, S0, A0, 0xC1E))                 # lh a0, 0xC1E(s0)
+    emit(_i(33, S0, V1, 0xC20))                 # lh v1, 0xC20(s0)
+    emit(_r(0, 0, V0, V0, 1, 3))                # sra v0, v0, 1
+    emit(_r(0, 0, A0, A0, 1, 3))                # sra a0, a0, 1
+    emit(_r(0, 0, V1, V1, 1, 3))                # sra v1, v1, 1
+    emit(_i(43, S1, V0, 0)); emit(_i(43, S1, A0, 4)); emit(_i(43, S1, V1, 8))
+    emit(_i(15, 0, T0, hi(STAGE_PTR)))          # lui t0, 0x8009
+    emit(_i(35, T0, T0, lo(STAGE_PTR)))         # lw  t0, -0x5D38(t0)    g_StageObject
+    emit(_i(9, 0, T2, 11))                      # addiu t2, zero, 11
+    emit(_i(36, T0, T0, 0))                     # lbu t0, 0(t0)          stage id
+    emit(_i(15, 0, T1, hi(ADDED_TRACK)))        # lui t1, %hi(g_AddedStageTrack)    (fills the load delay)
+    br(5, T0, T2, 'not11')                      # bne t0, t2, not11
+    emit(_i(36, T1, T1, lo(ADDED_TRACK)))       # lbu t1, %lo(g_AddedStageTrack)(t1)   (delay)
+    emit(_i(36, S0, T3, 7))                     # lbu t3, 7(s0)          stage 11: a human (+7 == 0) is tiny
+    br(4, 0, 0, 'test')                         # b test
+    emit(_i(11, T3, T3, 1))                     # sltiu t3, t3, 1        (delay)
+    labels['not11'] = pc()
+    emit(_i(9, 0, T2, ROBO_TRACK))              # addiu t2, zero, 198
+    br(5, T1, T2, 'exit')                       # bne t1, t2, exit       not his stage
+    emit(_i(36, S0, T3, 5))                     # lbu t3, 5(s0)          (delay) actor +5
+    emit(_i(15, 0, T4, hi(tiny)))               # lui  t4, %hi(ROBO_TINY)
+    emit(_r(0, T4, T3, T4, 0, 0x21))            # addu t4, t4, t3
+    emit(_i(36, T4, T3, lo(tiny)))              # lbu  t3, %lo(ROBO_TINY)(t4)
+    emit(0)                                     # nop (load delay)
+    labels['test'] = pc()
+    br(4, T3, 0, 'exit')                        # beqz t3, exit
+    emit(_r(0, 0, V0, V0, 3, 3))                # sra v0, v0, 3          (delay)
+    emit(_r(0, 0, A0, A0, 3, 3))                # sra a0, a0, 3
+    emit(_r(0, 0, V1, V1, 3, 3))                # sra v1, v1, 3
+    emit(_i(43, S1, V0, 0)); emit(_i(43, S1, A0, 4)); emit(_i(43, S1, V1, 8))
+    labels['exit'] = pc()
+    emit(_i(35, SP, RA, 0x18)); emit(_i(35, SP, S1, 0x14)); emit(_i(35, SP, S0, 0x10))
+    emit(_r(0, RA, 0, 0, 0, 8))                 # jr ra
+    emit(_i(9, SP, SP, 0x20))                   # addiu sp, sp, 0x20     (delay)
+    for k, op, rs, rt, label in fix:
+        code[k] = _b(op, rs, rt, ROOT_EDIT + 4 * k, labels[label])
+    n = (ROOT_END - ROOT_EDIT) // 4
+    assert len(code) <= n, len(code)
+    code += [0] * (n - len(code))
+    return b''.join(struct.pack('<I', w) for w in code)
+
+
+def root_motion_edits(p):
+    import robo1_stage
+    new = root_words(robo1_stage.TINY)
+    have = p.get(MAIN, ROOT_EDIT, len(new))
+    if have == new:
+        return
+    assert have == root_retail(), f'{MAIN} {ROOT_EDIT:08X}: not the retail Clip_RootOffset'
+    p.put(MAIN, ROOT_EDIT, new, 'Clip_RootOffset: on Robo-Z (1G)\'s stage (track 198) a tiny dancer\'s root offset '
+          'is divided by 8, as BAG2 does on its stage 11 (NEW CE, robo1_studio.py)', True)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 3. Song entries (XA track 198)
+# track: (version, sectors, old duration, new duration, old level, new level, chart end)
+SONG_TRACKS = {198: ('USA', 2479, 1, 133, 165, None, 818 + 6768)}
+DURATION = lambda t: 0x80048CB0 + 2 * t
+LEVEL = lambda t: 0x80048E70 + t
+
+
+def song_edits(p, level=None):
+    for track, (version, sectors, old_d, new_d, old_l, new_l, end) in SONG_TRACKS.items():
+        new_l = level if level is not None else new_l
+        assert new_d == math.ceil(sectors / 18.75) and new_d * 60 > end, 'XA must outlast his chart'
+        have = struct.unpack('<H', p.get(MAIN, DURATION(track), 2))[0]
+        if have != new_d:
+            assert have == old_d, f'track {track} duration is {have}, not {old_d}: in use'
+            p.put(MAIN, DURATION(track), struct.pack('<H', new_d),
+                  f'XA track {track} (Robo-Z (BAG1), {version}) lasts {new_d} s', False)
+        if new_l is None:
+            continue
+        have = p.get(MAIN, LEVEL(track), 1)[0]
+        if have != new_l:
+            assert have == old_l, f'track {track} level is {have}, not {old_l}'
+            p.put(MAIN, LEVEL(track), bytes([new_l]), f'XA track {track} (Robo-Z (BAG1), {version}) level {new_l}',
+                  False)
+
+
+def make(level=None):
+    import hamm_studio as hs
+    p = hs.Plan()
+    stage11_edits(p)
+    root_motion_edits(p)
+    song_edits(p, level)
+    return p
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--offline', action='store_true', help="write into this checkout's patches/ghidra/edits.json")
+    ap.add_argument('--apply', action='store_true', help='canonical Studio (integration, Studio lock)')
+    ap.add_argument('--level', type=int, help='XA level byte of track 198 (from build_robo1.song_report())')
+    a = ap.parse_args()
+    import hamm_studio as hs
+    p = make(a.level)
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / 'plan.json').write_text(json.dumps(p.changes, indent=2) + '\n')
+    print(json.dumps(p.changes, indent=1))
+    if a.offline:
+        import ce_ghidra as g
+        import widescreen
+        doc = json.loads(g.EDITS.read_text())
+        for name in p.changes:                  # a component without edits yet (Robo-Z Gold) gets its entry
+            if not any(x['name'] == name for x in doc['components']):
+                c = next(x for x in p.m['components'] if x['name'] == name)
+                doc['components'].append({k: c[k] for k in ('name', 'file', 'locator', 'size', 'baseline_sha256')}
+                                         | {'changes': []})
+        g.EDITS.write_text(json.dumps(doc, indent=2) + '\n', encoding='utf-8', newline='\n')
+        widescreen.write_offline(p)
+        print('wrote patches/ghidra/edits.json (offline)')
+    if a.apply:
+        import time
+        for name, changes in p.changes.items():
+            path = next(c['project_path'] for c in p.m['components'] if c['name'] == name)
+            print(name, hs.request('patch_bytes', project='BAG2CE_Studio', path=path,
+                                   changes=json.dumps([{k: v for k, v in c.items() if k != 'reason'} for c in changes])))
+            for attempt in range(40):
+                try:
+                    print(hs.request('save_program', project='BAG2CE_Studio', path=path))
+                    break
+                except RuntimeError as error:
+                    if 'PROGRAM_BUSY' not in str(error) or attempt == 39:
+                        raise
+                    time.sleep(0.5)
+
+
+if __name__ == '__main__':
+    main()

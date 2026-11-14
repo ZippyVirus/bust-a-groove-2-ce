@@ -1,0 +1,28 @@
+{
+ "mode": "charonly",
+ "image": "C:\\workspace\\robo1-port-20261113\\BAG2_build\\tests\\robo1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2386/mcp",
+ "checks": [
+  {
+   "name": "id 38 on stage 0: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    24
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "charonly_charonly_0.png"
+ ]
+}

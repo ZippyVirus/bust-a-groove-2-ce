@@ -48,6 +48,7 @@ KELLY1_PREVIEW = 0x800E7000        # Kelly (BAG1) stage preview TIM after the Ga
 SHORTY1_PREVIEW = 0x800EA000       # Shorty (BAG1) stage preview TIM after Kelly's (ends 800E9DB8; 2026-11-09)
 HIRO1_PREVIEW = 0x800ED000         # Hiro (BAG1) stage preview TIM after Shorty's (ends 800ECDB8; 2026-11-13)
 KITTYN1_PREVIEW = 0x800F0000       # Kitty-N (BAG1) stage preview TIM after Hiro's (ends 800EFDB8; 2026-11-13)
+ROBO1_PREVIEW = 0x800F5E00         # Robo-Z (BAG1) stage preview TIM after Capoeira (BAG1)'s 800F3000 (ends 800F5DB8); ends 800F8BB8 < ROW_LIMIT
 GASO_PORTRAIT = 0x800DD000         # supplied Gas-O art, top-aligned in the fixed 152x240 TIM slot (2026-11-03)
 GASO_CROP_LEFT, GASO_CROP_BOTTOM = 66, 540   # source pixels: the portrait window ends at the upper leg
 # Named stage previews stored in this row: registry name -> (address, registered port, builder module)
@@ -56,7 +57,8 @@ NAMED_PREVIEWS = {'HEAT1_PREVIEW': (HEAT1_PREVIEW, 'Heat (BAG1)', 'build_heat1')
                   'KELLY1_PREVIEW': (KELLY1_PREVIEW, 'Kelly (BAG1)', 'build_kelly1'),
                   'SHORTY1_PREVIEW': (SHORTY1_PREVIEW, 'Shorty (BAG1)', 'build_shorty1'),
                   'HIRO1_PREVIEW': (HIRO1_PREVIEW, 'Hiro (BAG1)', 'build_hiro1'),
-                  'KITTYN1_PREVIEW': (KITTYN1_PREVIEW, 'Kitty-N (BAG1)', 'build_kittyn1')}
+                  'KITTYN1_PREVIEW': (KITTYN1_PREVIEW, 'Kitty-N (BAG1)', 'build_kittyn1'),
+                  'ROBO1_PREVIEW': (ROBO1_PREVIEW, 'Robo-Z (BAG1)', 'build_robo1')}
 MAGIC = 0x53560000
 OBJECTS = 24
 STAGE_IDS = 32                     # select_variants.c STAGE_IDS (stage_flags entries)

@@ -262,6 +262,28 @@
           "effect": "at the counter the boomerang turns from where it is and flies a half circle to her chest, arriving after the native wait + flight, where it vanishes; a re-counter sends it back (decomp/kittyn1/overlay/kittyn1_attack.c boomerang_reflect)"
         }
       }
+    },
+    {
+      "name": "Robo-Z (BAG1)",
+      "char_id": 38,
+      "stage_row": 631,
+      "xa_track": 198,
+      "chart_offset": 64,
+      "bag1_id": 11,
+      "attack": {
+        "effect": "BAG1 Robo-Z's volley: eight additive rings from above his head (node 12) to the opponent, an eight-sided energy cylinder round the victim (both bodies of a pair) and lightning sparks round it with a cycling palette; a dodge ends it at once, a hit keeps it until the victim recovers (decomp/robo1/overlay/robo1_attack.c); BAG1's effect byte 0xFF means no effect, BAG2 calls the effect for any nonzero byte, so his row is (200, 0)",
+        "bag1_victim": [
+          200,
+          255
+        ],
+        "victim": [
+          200,
+          0
+        ],
+        "reflect": {
+          "effect": "at the counter the volley starts again from the parrier's chest node and flies at Robo-Z; the last ring lands at the native arrival time, then the cylinder and sparks hit him (decomp/robo1/overlay/robo1_attack.c)"
+        }
+      }
     }
   ],
   "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports); bag1_victim_clip / victim_clip (optional): the clip BAG1's victim state plays (BAG1 state table 8005589C + state - 100) and the clip slot the BAG2 victim state plays (state table 80052BF8 + state - 100), both for states 100..199, checked in both executables; attack.reflect (NEW CE 2026-11-12): how the port's effect comes back when the opponent counters, read as native BAG2 effects read it (native Heat_CheckArrival 801CC860; decomp/ports/port_reflect.h): on the g_JudgeTick frame the target's hit_flag_a decides a hit, the launcher's attack_state == 2 a reflect (source and target swap, arrival after the native wait + flight, timer_0x24 / 5 * 3 + timer_0x24 / 5), anything else a dodge. check_attacks scans every built overlay of the port (rows: [row, DBI_ child] for costume ports; registry rows for id ports, plus registry characters outside this list such as Pinky) for an attack_state == 2 test and a g_JudgeTick read (tools/port_reflect_check.py)",
@@ -497,6 +519,7 @@
     20,
     9,
     11,
+    25,
     6,
     13,
     14,
@@ -529,6 +552,10 @@
     [
       7,
       36
+    ],
+    [
+      11,
+      38
     ]
   ],
   "roster": [
@@ -744,6 +771,49 @@
       },
       "why": "BAG1 Kitty-N (BAG1 id 7, files P_KITY*, stage ST_KITY), user request 2026-11-13: \"Port Kitty-N from Bust a Groove 1 ... use the attached image for her stage select icon. Import both versions of her song.\" Kitty-N's variants 03/04 on BAG2 Kitty-N (template 7), USA character files (the regions differ only in 2D art, the overlay build and BAG1's own HUD strip), USA ST_KITY (only the overlay build differs). Her stage is stage 23 (roster stage of id 36), ring slot after BAG2 Kitty-N's stage 7. Songs: USA \"Bust A Groove\" BAG1 DANCEXA1 ch 7 as XA track 193 (default) and JP \"Aozora no Knife\" as track 195 (BUST2E21 ch 1/3, SOUNDTRACK bit 4 of save +0x3B); the regions' charts differ (first beat 870 / 1065), so her stage's init points the chart slot at the JP chart while track 195 plays. BAG1 winner voice 0x1905 -> 0x2B05 (bank renumbered 0x2Bxx past Hiro (BAG1)'s 0x2Axx). Victim reaction (201, 2) = BAG1 80054E78[7]. BAG1 sizes her 121 against Heat's 128: 85*121/128 = 80. Map icon: BAG2 Kitty-N's record 7. HUD/VS name: BAG2's own KITTY-N lettering. Prop: BAG1 P_KITYA2 child 2 (one object). notes/kittyn1_port/PLAN.md.",
       "template_branches": true
+    },
+    {
+      "name": "Robo-Z (BAG1)",
+      "id": 38,
+      "template": 11,
+      "overlay": "robo1_overlay",
+      "rows": {
+        "tex1": 624,
+        "tex2": 625,
+        "model": 626,
+        "alt_tex1": 627,
+        "alt_tex2": 628,
+        "alt_model": 629,
+        "fever": 630,
+        "stage": 631
+      },
+      "winner_voice": 11521,
+      "hit_reaction": {
+        "0": 200,
+        "1": 0
+      },
+      "vs_name": {
+        "text": "ROBO-Z"
+      },
+      "name_label": [
+        0,
+        249,
+        75,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 85,
+      "map_icon": 11,
+      "prop": 0,
+      "stage": {
+        "id": 25,
+        "track": 198,
+        "module": "robo1_stage",
+        "name_from": 11
+      },
+      "why": "BAG1 Robo-Z (BAG1 id 11, files P_ROBO*, stage ST_ROBO), user request 2026-11-13: \"Port Robo-z from BAG1 to BAG2CE along with his stage ... ensure that the stage replicates its behavior from single player and 2 player versus\" (stage picture attached); song: US only (user answer). Robo-Z Gold's variants 03/04 on BAG2 Robo-Z Gold (template 11), USA character files, USA ST_ROBO. His stage is stage 25 (roster stage of id 38), ring slot after BAG2 Robo-Z Gold's stage 11: a CPU Robo-Z (1G) in a 1P campaign match is the giant at the origin, every other dancer 1/8 on the rooftops (VS, Debug Stage Select: both tiny), BAG1's stage-11 camera, lights and crowd (decomp/robo1/stage/robo1_stage.c; tiny root motion via the Clip_RootOffset edit, tools/robo1_studio.py). Song: USA \"FLY'N TO YOUR SOUL\" BAG1 DANCEXA2 ch 3 as XA track 198 (BUST2E21 ch 6). BAG1 winner voice 0x1B01 -> 0x2D01 (bank renumbered 0x2Dxx past Capoeira (BAG1)'s 0x2Cxx). BAG1 sizes him 128 like Heat: 85. Map icon: BAG2 Robo-Z Gold's record 11. HUD/VS name: BAG2's own ROBO-Z lettering. No prop. Victim (200, 0): BAG1 80054E78[11] = (200, 0xFF). notes/robo1_port/PLAN.md.",
+      "template_branches": false
     }
   ]
 }

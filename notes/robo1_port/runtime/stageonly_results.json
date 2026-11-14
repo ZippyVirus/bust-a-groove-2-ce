@@ -1,0 +1,28 @@
+{
+ "mode": "stageonly",
+ "image": "C:\\workspace\\robo1-port-20261113\\BAG2_build\\tests\\robo1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2386/mcp",
+ "checks": [
+  {
+   "name": "Heat on stage 25: dances past beat 8",
+   "ok": false,
+   "beats": [
+    0,
+    0
+   ],
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "stageonly_stageonly.png"
+ ]
+}
