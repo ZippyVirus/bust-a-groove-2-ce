@@ -1,0 +1,31 @@
+#!/bin/sh
+# BAG2CE branch-name guard (installed with: git config core.hooksPath tools/git-hooks).
+# Refuses commits on auto-generated branch names so every branch says what it holds.
+# See "Branch and commit naming" in AGENTS.md.
+
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null) || exit 0
+
+reason=""
+case "$branch" in
+  claude/project-thread-*|project-thread-*) reason="desktop default 'project-thread-<id>'" ;;
+  worktree-agent-*) reason="subagent default 'worktree-agent-<id>'" ;;
+esac
+
+# Docker-style defaults such as claude/cranky-goldwasser-ad65ef or codex/epic-hopper-5838e9:
+# exactly two words followed by a 6-hex suffix and no date.
+if [ -z "$reason" ] && printf '%s\n' "$branch" | grep -Eq '^([a-z]+/)?[a-z]+-[a-z]+-[0-9a-f]{6}$'; then
+  reason="generated '<adjective>-<name>-<hex>' name"
+fi
+
+[ -z "$reason" ] && exit 0
+
+cat >&2 <<EOF
+Commit refused: branch '$branch' uses a $reason.
+Rename it to say what the work is, with the start date, then commit again:
+
+    git branch -m <client>/<topic>-<YYYYMMDD>
+    e.g. git branch -m claude/widescreen-edge-cull-20261114
+
+(<client> is claude or codex. The worktree folder may keep its name.)
+EOF
+exit 1

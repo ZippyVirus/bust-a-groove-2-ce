@@ -38,6 +38,14 @@ Vibration's frame, font, palettes, padding and opening animation. Boolean
 dropdowns show ON above OFF without changing saved bit semantics. Preserve
 the mandatory Options style and widescreen regression gates in `ce_build.py`.
 
+Branch and commit naming (user rule, 2026-11-14): never commit on a generated
+branch name (`claude/cranky-goldwasser-ad65ef`, `claude/project-thread-y54bvn`,
+`worktree-agent-<id>`). Before the first commit, rename it with
+`git branch -m <client>/<topic>-<YYYYMMDD>` (e.g.
+`claude/widescreen-edge-cull-20261114`). Commit subjects state the change, never
+"WIP", "update" or "changes". `tools/git-hooks/pre-commit` enforces the branch
+rule (`git config core.hooksPath tools/git-hooks`); do not bypass it.
+
 For simultaneous clients, read `docs/MULTI_LLM_WORKFLOW.md` first. Use separate
 worktrees, explicit emulator endpoints and serialized Studio transactions. The
 coordination registry is shared through Git's common directory. Never assume
