@@ -3,7 +3,7 @@
   "sources": [
     "tools/widescreen/resident.S"
   ],
-  "source_sha256": "25ab3e4100b21d04bd01a75a942aa61a911ef7afc6083156d6aa01fe5ddd71c9",
+  "source_sha256": "59e2aa3f93cfc945644d9b2608ccf55387b458af90c4d9666b308ef54c4555e1",
   "slots": {
     ".ws_data": {
       "address": "800527D0",
@@ -53,10 +53,18 @@
       "vacated": "LoadPortraits",
       "size": 64,
       "code": "401508004315020021084F00FF012128060020140100412804002010000000000400A8AC3DEE00082528C0012318490125187800080083AD3DEE00082528C001"
+    },
+    ".ws_cull": {
+      "address": "8004BD18",
+      "end": "8004BD90",
+      "vacated": "dead PsyQ routine FUN_8004BD18",
+      "size": 116,
+      "code": "0580043CD4278494004041300018842C1600801080230200120080048024020010008004009808480C00201000D0494800480A48005A080021587101C3670A0026504C0123504C0118004901125000002B504B0103004011000000000800E003251000000800E0030080023C0800E00300000000"
     }
   },
   "symbols": {
     "CE_WsCommand": "8003B8F4",
+    "CE_WsCullFlag": "8004BD18",
     "CE_WsNextPacket": "8003B9A8",
     "CE_WsPolyScan": "8004F4C8",
     "CE_WsPolySqueeze": "8003B93C",
@@ -65,6 +73,9 @@
     "CE_WsSqueezeHud": "8003B8BC",
     "CE_WsSx": "8005279C",
     "CE_WsTile": "80056990",
+    "cull_accept": "8004BD74",
+    "cull_off": "8004BD84",
+    "cull_reject": "8004BD7C",
     "g_BillboardMagic": "800527D0",
     "g_ViewAspectX": "800527D4",
     "not_polygon": "8003B970",
