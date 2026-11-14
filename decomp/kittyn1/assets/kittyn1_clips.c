@@ -4303,7 +4303,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[24]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[28]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[22]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[32]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[28]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[28]; } bone00_y;
@@ -4367,7 +4367,7 @@ typedef struct BAG2_PACKED {
     u16 beat_marks[4];
     Bag2ClipEvent events[2];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[6];  /* cleared event slots and padding */
+    u8 tail[8];  /* cleared event slots and padding */
 } Kittyn1Clip068;
 
 /* BAG2 clip 69: BAG1 Kitty-N clip 60 */
@@ -4600,7 +4600,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[23]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[45]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[39]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[59]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[35]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[29]; } bone00_y;
@@ -4664,7 +4664,7 @@ typedef struct BAG2_PACKED {
     u16 beat_marks[4];
     Bag2ClipEvent events[1];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[12];  /* cleared event slots and padding */
+    u8 tail[14];  /* cleared event slots and padding */
 } Kittyn1Clip075;
 
 /* BAG2 clip 76: BAG2 Kitty-N (archive row 135) clip 76, root height rescaled */
@@ -4675,7 +4675,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[18]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[26]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[24]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[20]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[18]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[18]; } bone00_y;
@@ -4739,7 +4739,7 @@ typedef struct BAG2_PACKED {
     u16 beat_marks[4];
     Bag2ClipEvent events[4];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[6];  /* cleared event slots and padding */
+    u8 tail[8];  /* cleared event slots and padding */
 } Kittyn1Clip076;
 
 /* BAG2 clip 77: BAG2 Kitty-N (archive row 135) clip 77, root height rescaled */
@@ -4750,7 +4750,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[23]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[37]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[27]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[27]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[23]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[23]; } bone00_y;
@@ -4814,7 +4814,7 @@ typedef struct BAG2_PACKED {
     u16 beat_marks[4];
     Bag2ClipEvent events[6];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[8];  /* cleared event slots and padding */
+    u8 tail[6];  /* cleared event slots and padding */
 } Kittyn1Clip077;
 
 /* BAG2 clip 78: BAG2 Kitty-N (archive row 135) clip 78, root height rescaled */
@@ -4899,7 +4899,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[28]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[26]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[24]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[24]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[22]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[26]; } bone00_y;
@@ -4962,7 +4962,7 @@ typedef struct BAG2_PACKED {
     Bag2EventBlockHeader event_head;
     u16 beat_marks[4];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[6];  /* cleared event slots and padding */
+    u8 tail[8];  /* cleared event slots and padding */
 } Kittyn1Clip079;
 
 /* BAG2 clip 80: BAG2 Kitty-N (archive row 135) clip 80, root height rescaled */
@@ -4973,7 +4973,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[35]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[19]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[17]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[19]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[17]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[17]; } bone00_y;
@@ -5036,7 +5036,7 @@ typedef struct BAG2_PACKED {
     Bag2EventBlockHeader event_head;
     u16 beat_marks[4];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[6];  /* cleared event slots and padding */
+    u8 tail[8];  /* cleared event slots and padding */
 } Kittyn1Clip080;
 
 /* BAG2 clip 81: BAG2 Kitty-N (archive row 135) clip 81, root height rescaled */
@@ -5047,7 +5047,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[35]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[31]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[29]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[41]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[25]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[24]; } bone00_y;
@@ -5110,7 +5110,7 @@ typedef struct BAG2_PACKED {
     Bag2EventBlockHeader event_head;
     u16 beat_marks[4];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[6];  /* cleared event slots and padding */
+    u8 tail[8];  /* cleared event slots and padding */
 } Kittyn1Clip081;
 
 /* BAG2 clip 82: BAG2 Kitty-N (archive row 135) clip 82, root height rescaled */
@@ -5121,7 +5121,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[39]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[25]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[27]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[41]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[35]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[25]; } bone00_y;
@@ -5184,7 +5184,7 @@ typedef struct BAG2_PACKED {
     Bag2EventBlockHeader event_head;
     u16 beat_marks[4];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[8];  /* cleared event slots and padding */
+    u8 tail[6];  /* cleared event slots and padding */
 } Kittyn1Clip082;
 
 /* BAG2 clip 83: BAG2 Kitty-N (archive row 135) clip 83, root height rescaled */
@@ -5195,7 +5195,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[39]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[49]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[39]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[39]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[34]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[37]; } bone00_y;
@@ -5258,7 +5258,6 @@ typedef struct BAG2_PACKED {
     u16 beat_marks[4];
     Bag2ClipEvent events[1];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[2];  /* cleared event slots and padding */
 } Kittyn1Clip083;
 
 /* BAG2 clip 84: BAG2 Kitty-N (archive row 135) clip 84, root height rescaled */
@@ -5269,7 +5268,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[47]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[55]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[51]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[57]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[63]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[62]; } bone00_y;
@@ -5789,7 +5788,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[9]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[11]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[9]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[9]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[9]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[11]; } bone00_y;
@@ -5852,7 +5851,7 @@ typedef struct BAG2_PACKED {
     Bag2EventBlockHeader event_head;
     u16 beat_marks[4];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[2];  /* cleared event slots and padding */
+    u8 tail[4];  /* cleared event slots and padding */
 } Kittyn1Clip091;
 
 /* BAG2 clip 92: BAG2 Kitty-N (archive row 135) clip 92, root height rescaled */
@@ -6555,7 +6554,7 @@ typedef struct BAG2_PACKED {
     Kittyn1Clip100 clip100;
     u32 end;  /* zero size word ends the list */
 } Kittyn1Clips;
-_Static_assert(sizeof(Kittyn1Clips) == 265316, "Kittyn1Clips: clip block size");
+_Static_assert(sizeof(Kittyn1Clips) == 265280, "Kittyn1Clips: clip block size");
 
 const Kittyn1Clips kittyn1_clips = {
     /* BAG2 clip 0: BAG1 Kitty-N clip 0 */
@@ -29228,10 +29227,10 @@ const Kittyn1Clips kittyn1_clips = {
             R8(-18), R8(8), R8(46), R8(7), R8(7), R8(14), R8(35), R8(30), R8(-15), R8(-75), R8(-94), R8(-65),
             R8(-31), R8(-3),
         } },
-        .root_y = { BAG2_STREAM(25, 1930), {
-            R8(0), R8(-4), R8(-7), R8(-6), R8(-10), R8(1), R8(6), R8(-9), R8(-35), R8(-4), R8(33), R8(57),
-            R8(70), R8(53), R8(2), R8(-23), R8(-43), R8(-57), R8(-66), R8(-66), R8(-62), R8(-65), R8(-60),
-            R8(-35), R8(-2),
+        .root_y = { BAG2_STREAM(25, 1918), {
+            R8(1), R8(-4), R8(-11), R8(-11), R8(-14), R8(20), R8(6), R8(-10), R8(-26), R8(-7), R8(30), R8(40),
+            R8(54), R8(35), R8(6), R8(-17), R8(-24), R8(-37), R8(-53), R8(-55), R8(-90), R8(-44), R8(56),
+            R8(24), R8(3),
         } },
         .root_z = { BAG2_STREAM(29, 56), {
             R8(1), R8(7), R8(8), R8(6), R8(-7), R8(-15), R8(-2), R8(45), R8(115), R8(89), R8(-50), R8(-14),
@@ -29524,18 +29523,18 @@ const Kittyn1Clips kittyn1_clips = {
     },
     /* BAG2 clip 68: BAG2 Kitty-N (archive row 135) clip 68, root height rescaled */
     .clip068 = {
-        .size = 1984,
+        .size = 1980,
         .head = { .stream_offset = 28, .frames = 65, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 1924,
+        .event_offset = 1918,
         .root_x = { BAG2_STREAM(24, 6), {
             R8(6), R8(41), R8(-8), R8(-103), R8(-58), R8(69), R8(67), R8(-24), R8(20), R8(58), R8(80), R8(34),
             R8(-34), R8(-101), R16(-154), R8(-109), R8(-46), R8(1), R8(13), R8(-2), R8(-17), R8(-9),
         } },
-        .root_y = { BAG2_STREAM(28, 1680), {
-            R8(-7), R8(-12), R16(131), R8(94), R8(10), R8(-13), R8(0), R8(-55), R16(-134), R8(-62), R8(67),
-            R8(-84), R8(-2), R16(148), R8(82), R8(31), R8(-5), R8(-30), R8(-44), R8(-46), R8(-41), R8(-22),
+        .root_y = { BAG2_STREAM(22, 1701), {
+            R8(-5), R8(-26), R8(123), R8(52), R8(7), R8(-6), R8(13), R8(-67), R8(-84), R8(-69), R8(60),
+            R8(-43), R8(101), R8(51), R8(11), R8(35), R8(2), R8(-29), R8(-45), R8(-23), R8(-26), R8(-25),
         } },
         .root_z = { BAG2_STREAM(32, 56), {
             R8(10), R8(75), R8(38), R8(51), R8(46), R8(11), R8(-45), R8(-52), R8(14), R16(152), R16(215),
@@ -29804,7 +29803,7 @@ const Kittyn1Clips kittyn1_clips = {
             { BAG2_EVENT_SOUND, 37, 0x0001 },
         },
         .events_end = 0,
-        .tail = {0, 0, 0, 0, 0, 0},
+        .tail = {0, 0, 0, 0, 0, 0, 0, 0},
     },
     /* BAG2 clip 69: BAG1 Kitty-N clip 60 */
     .clip069 = {
@@ -30921,19 +30920,19 @@ const Kittyn1Clips kittyn1_clips = {
     },
     /* BAG2 clip 75: BAG2 Kitty-N (archive row 135) clip 75, root height rescaled */
     .clip075 = {
-        .size = 2140,
+        .size = 2136,
         .head = { .stream_offset = 28, .frames = 66, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 2080,
+        .event_offset = 2074,
         .root_x = { BAG2_STREAM(23, -10), {
             R8(-1), R8(-12), R8(-29), R8(-49), R8(-66), R8(-89), R8(-93), R8(-48), R8(-33), R8(-30), R8(-27),
             R8(-21), R8(-19), R8(-11), R8(-7), R8(-4), R8(-4), R8(6), R8(3), R8(0), R8(1), R8(2), R8(0),
         } },
-        .root_y = { BAG2_STREAM(45, 1609), {
-            R8(-65), R16(-417), R16(328), R16(740), R8(127), R16(-280), R16(-615), R16(-146), R16(143),
-            R16(134), R8(-18), R8(-45), R8(28), R16(156), R16(186), R8(6), R16(-132), R8(-4), R8(26), R8(23),
-            R8(9), R8(-112), R8(-23),
+        .root_y = { BAG2_STREAM(39, 1734), {
+            R8(18), R16(-301), R8(77), R16(545), R16(385), R16(-302), R16(-641), R16(-128), R8(81), R8(22),
+            R8(30), R8(-23), R8(68), R16(133), R16(157), R8(16), R8(-107), R8(3), R8(17), R8(12), R8(5),
+            R8(5), R8(5),
         } },
         .root_z = { BAG2_STREAM(59, 58), {
             R8(-50), R16(-370), R8(22), R8(-67), R16(-444), R16(-514), R16(-305), R16(-273), R16(-271),
@@ -31220,7 +31219,7 @@ const Kittyn1Clips kittyn1_clips = {
             { BAG2_EVENT_SOUND, 11, 0x0010 },
         },
         .events_end = 0,
-        .tail = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        .tail = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
     },
     /* BAG2 clip 76: BAG2 Kitty-N (archive row 135) clip 76, root height rescaled */
     .clip076 = {
@@ -31228,14 +31227,14 @@ const Kittyn1Clips kittyn1_clips = {
         .head = { .stream_offset = 28, .frames = 53, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 1452,
+        .event_offset = 1450,
         .root_x = { BAG2_STREAM(18, 11), {
             R8(1), R8(1), R8(1), R8(-1), R8(0), R8(0), R8(-1), R8(0), R8(0), R8(-1), R8(-2), R8(-3), R8(-2),
             R8(5), R8(8), R8(12), R8(10), R8(4),
         } },
-        .root_y = { BAG2_STREAM(26, 1864), {
-            R8(-39), R16(-224), R16(-231), R8(-66), R8(-6), R8(-3), R8(-1), R8(1), R8(2), R8(3), R8(5), R8(5),
-            R8(4), R8(35), R8(122), R16(168), R16(190), R8(86),
+        .root_y = { BAG2_STREAM(24, 1871), {
+            R8(-30), R16(-188), R16(-211), R8(-61), R8(3), R8(24), R8(22), R8(29), R8(26), R8(24), R8(24),
+            R8(15), R8(6), R8(7), R8(7), R8(110), R16(164), R8(65),
         } },
         .root_z = { BAG2_STREAM(20, 55), {
             R8(-24), R16(-193), R8(-85), R8(-3), R8(-3), R8(-2), R8(-1), R8(-1), R8(1), R8(2), R8(5), R8(6),
@@ -31479,23 +31478,22 @@ const Kittyn1Clips kittyn1_clips = {
             { BAG2_EVENT_HAND, 45, 1 },
         },
         .events_end = 0,
-        .tail = {0, 0, 0, 0, 0, 0},
+        .tail = {0, 0, 0, 0, 0, 0, 0, 0},
     },
     /* BAG2 clip 77: BAG2 Kitty-N (archive row 135) clip 77, root height rescaled */
     .clip077 = {
-        .size = 1900,
+        .size = 1888,
         .head = { .stream_offset = 28, .frames = 66, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 1814,
+        .event_offset = 1804,
         .root_x = { BAG2_STREAM(23, 0), {
             R8(0), R8(3), R8(6), R8(5), R8(6), R8(6), R8(1), R8(0), R8(0), R8(-1), R8(-1), R8(-1), R8(0),
             R8(0), R8(0), R8(0), R8(0), R8(-1), R8(-2), R8(-3), R8(-18), R8(0), R8(0),
         } },
-        .root_y = { BAG2_STREAM(37, 1950), {
-            R8(1), R8(4), R8(6), R8(2), R8(-1), R8(-14), R8(-16), R8(-122), R16(-243), R16(-258), R16(-195),
-            R8(-88), R8(86), R16(135), R8(28), R16(-130), R8(-112), R8(-3), R8(58), R16(270), R16(782),
-            R8(10), R8(2),
+        .root_y = { BAG2_STREAM(27, 1941), {
+            R8(0), R8(3), R8(3), R8(-1), R8(0), R8(-8), R8(-7), R8(-114), R16(-228), R8(-68), R8(1), R8(-6),
+            R8(10), R8(11), R8(-8), R8(-1), R8(-4), R8(1), R8(-11), R8(18), R16(540), R8(3), R8(3),
         } },
         .root_z = { BAG2_STREAM(27, 54), {
             R8(0), R8(0), R8(0), R8(-5), R8(-10), R8(-22), R8(-78), R8(-103), R8(-103), R8(-76), R8(-45),
@@ -31762,7 +31760,7 @@ const Kittyn1Clips kittyn1_clips = {
             { BAG2_EVENT_HAND, 60, 1 },
         },
         .events_end = 0,
-        .tail = {0, 0, 0, 0, 0, 0, 0, 0},
+        .tail = {0, 0, 0, 0, 0, 0},
     },
     /* BAG2 clip 78: BAG2 Kitty-N (archive row 135) clip 78, root height rescaled */
     .clip078 = {
@@ -31775,9 +31773,9 @@ const Kittyn1Clips kittyn1_clips = {
             R8(0), R8(0), R8(0), R8(0), R8(0), R8(0), R8(0), R8(0), R8(0), R8(0), R8(0), R8(0), R8(0), R8(0),
             R8(0),
         } },
-        .root_y = { BAG2_STREAM(15, 1868), {
-            R8(0), R8(-2), R8(-5), R8(-5), R8(-4), R8(-4), R8(-2), R8(1), R8(4), R8(5), R8(6), R8(6), R8(2),
-            R8(0), R8(-1),
+        .root_y = { BAG2_STREAM(15, 1877), {
+            R8(1), R8(-2), R8(-3), R8(-8), R8(-5), R8(-2), R8(-3), R8(1), R8(4), R8(3), R8(6), R8(7), R8(3),
+            R8(1), R8(-1),
         } },
         .root_z = { BAG2_STREAM(15, 43), {
             R8(0), R8(3), R8(2), R8(0), R8(0), R8(-2), R8(0), R8(-1), R8(1), R8(1), R8(1), R8(0), R8(0),
@@ -32023,15 +32021,15 @@ const Kittyn1Clips kittyn1_clips = {
         .head = { .stream_offset = 28, .frames = 64, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 1756,
+        .event_offset = 1754,
         .root_x = { BAG2_STREAM(28, 14), {
             R8(-25), R8(-91), R8(-110), R8(-122), R8(-127), R8(-126), R16(-129), R16(-167), R16(-181),
             R8(-111), R8(-32), R8(2), R8(29), R8(44), R8(51), R8(56), R8(64), R8(52), R8(27), R8(21), R8(14),
             R8(4),
         } },
-        .root_y = { BAG2_STREAM(26, 1722), {
-            R8(15), R8(46), R8(46), R8(37), R8(20), R8(-4), R8(-54), R16(-136), R16(-148), R8(-76), R8(37),
-            R8(96), R8(84), R8(55), R8(53), R8(48), R8(39), R8(29), R8(11), R8(-37), R8(-98), R8(-58),
+        .root_y = { BAG2_STREAM(24, 1738), {
+            R8(14), R8(39), R8(41), R8(27), R8(10), R8(-14), R8(-58), R8(-70), R16(-133), R8(-34), R8(34),
+            R8(49), R8(80), R8(30), R8(43), R8(48), R8(35), R8(26), R8(11), R8(-21), R8(-91), R8(-57),
         } },
         .root_z = { BAG2_STREAM(24, 53), {
             R8(13), R8(30), R8(24), R8(23), R8(26), R8(34), R8(44), R8(89), R16(164), R8(72), R8(-37),
@@ -32287,7 +32285,7 @@ const Kittyn1Clips kittyn1_clips = {
         .event_head = { .unk0 = 0, .beats = 4 },
         .beat_marks = {0, 0, 0, 0},
         .events_end = 0,
-        .tail = {0, 0, 0, 0, 0, 0},
+        .tail = {0, 0, 0, 0, 0, 0, 0, 0},
     },
     /* BAG2 clip 80: BAG2 Kitty-N (archive row 135) clip 80, root height rescaled */
     .clip080 = {
@@ -32295,14 +32293,14 @@ const Kittyn1Clips kittyn1_clips = {
         .head = { .stream_offset = 28, .frames = 50, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 1476,
+        .event_offset = 1474,
         .root_x = { BAG2_STREAM(35, -25), {
             R8(42), R8(123), R8(120), R16(157), R16(147), R16(140), R16(147), R16(168), R16(177), R16(155),
             R16(205), R16(168), R8(45), R8(26), R8(51), R8(57), R8(23),
         } },
-        .root_y = { BAG2_STREAM(19, 1817), {
-            R8(31), R8(34), R8(-34), R8(22), R8(43), R8(-28), R8(-53), R8(-6), R8(20), R8(-35), R16(-128),
-            R8(-71), R8(60), R8(92), R8(33), R8(-39), R8(-50),
+        .root_y = { BAG2_STREAM(17, 1833), {
+            R8(13), R8(34), R8(-24), R8(11), R8(41), R8(-31), R8(-54), R8(-19), R8(51), R8(-24), R8(-114),
+            R8(-57), R8(34), R8(57), R8(24), R8(-8), R8(-79),
         } },
         .root_z = { BAG2_STREAM(19, 53), {
             R8(-14), R8(-44), R8(-40), R8(-75), R8(-63), R8(-58), R8(-76), R8(-56), R8(-68), R8(-87),
@@ -32540,7 +32538,7 @@ const Kittyn1Clips kittyn1_clips = {
         .event_head = { .unk0 = 0, .beats = 4 },
         .beat_marks = {0, 0, 0, 0},
         .events_end = 0,
-        .tail = {0, 0, 0, 0, 0, 0},
+        .tail = {0, 0, 0, 0, 0, 0, 0, 0},
     },
     /* BAG2 clip 81: BAG2 Kitty-N (archive row 135) clip 81, root height rescaled */
     .clip081 = {
@@ -32548,15 +32546,15 @@ const Kittyn1Clips kittyn1_clips = {
         .head = { .stream_offset = 28, .frames = 60, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 1932,
+        .event_offset = 1930,
         .root_x = { BAG2_STREAM(35, -9), {
             R8(-34), R8(-105), R8(-125), R8(-95), R8(-126), R16(-184), R16(-152), R16(-210), R16(-249),
             R16(-162), R8(-104), R16(-146), R16(-138), R8(-123), R8(-93), R8(-66), R8(-10), R8(55), R8(45),
             R8(-8), R8(9),
         } },
-        .root_y = { BAG2_STREAM(31, 1796), {
-            R8(27), R8(34), R8(-40), R8(29), R8(31), R16(-147), R8(-41), R16(212), R8(-71), R16(-248), R8(79),
-            R16(186), R8(21), R8(-127), R8(-34), R16(154), R8(46), R8(25), R8(26), R8(-50), R8(-22),
+        .root_y = { BAG2_STREAM(29, 1741), {
+            R8(37), R8(72), R8(-28), R8(13), R8(-26), R8(-54), R8(-46), R16(139), R8(-16), R16(-198), R8(73),
+            R16(154), R8(5), R8(-94), R8(-40), R16(132), R8(36), R8(14), R8(19), R8(-41), R8(-17),
         } },
         .root_z = { BAG2_STREAM(41, 46), {
             R8(29), R8(97), R8(103), R8(122), R16(159), R16(195), R16(186), R16(226), R16(245), R16(181),
@@ -32818,7 +32816,7 @@ const Kittyn1Clips kittyn1_clips = {
         .event_head = { .unk0 = 0, .beats = 4 },
         .beat_marks = {0, 0, 0, 0},
         .events_end = 0,
-        .tail = {0, 0, 0, 0, 0, 0},
+        .tail = {0, 0, 0, 0, 0, 0, 0, 0},
     },
     /* BAG2 clip 82: BAG2 Kitty-N (archive row 135) clip 82, root height rescaled */
     .clip082 = {
@@ -32826,14 +32824,14 @@ const Kittyn1Clips kittyn1_clips = {
         .head = { .stream_offset = 28, .frames = 62, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 1926,
+        .event_offset = 1928,
         .root_x = { BAG2_STREAM(39, -19), {
             R8(-29), R8(-48), R8(3), R8(30), R8(31), R8(23), R8(48), R8(75), R8(106), R8(117), R16(139),
             R16(158), R16(215), R16(287), R16(289), R16(213), R16(263), R16(232), R16(164), R8(120), R8(17),
         } },
-        .root_y = { BAG2_STREAM(25, 1902), {
-            R8(23), R8(12), R8(-40), R8(-49), R8(-17), R8(-43), R8(-77), R8(-74), R8(-44), R8(24), R8(95),
-            R8(112), R8(70), R8(-43), R16(-209), R8(51), R16(207), R8(76), R8(-114), R8(-44), R8(65),
+        .root_y = { BAG2_STREAM(27, 1893), {
+            R8(19), R8(17), R8(-29), R8(-38), R8(-12), R8(-36), R8(-69), R8(19), R8(-18), R8(44), R8(11),
+            R8(46), R8(-1), R8(16), R16(-143), R8(3), R16(188), R8(75), R16(-133), R8(-54), R8(61),
         } },
         .root_z = { BAG2_STREAM(41, -16), {
             R8(14), R8(46), R8(23), R8(-14), R8(-10), R8(-35), R8(-94), R16(-171), R16(-183), R16(-161),
@@ -33092,24 +33090,24 @@ const Kittyn1Clips kittyn1_clips = {
         .event_head = { .unk0 = 0, .beats = 4 },
         .beat_marks = {0, 0, 0, 0},
         .events_end = 0,
-        .tail = {0, 0, 0, 0, 0, 0, 0, 0},
+        .tail = {0, 0, 0, 0, 0, 0},
     },
     /* BAG2 clip 83: BAG2 Kitty-N (archive row 135) clip 83, root height rescaled */
     .clip083 = {
-        .size = 2228,
+        .size = 2216,
         .head = { .stream_offset = 28, .frames = 67, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 2178,
+        .event_offset = 2168,
         .root_x = { BAG2_STREAM(39, -57), {
             R8(-11), R8(-41), R8(-54), R8(-47), R8(-32), R8(-76), R8(-116), R16(-129), R16(-205), R16(-294),
             R16(-237), R16(-179), R16(-157), R16(-140), R8(-127), R8(-67), R8(0), R8(-63), R16(-145), R8(-33),
             R8(0), R8(-50), R8(-28),
         } },
-        .root_y = { BAG2_STREAM(49, 1875), {
-            R8(13), R16(134), R16(135), R16(-134), R16(-286), R8(-122), R8(82), R8(111), R8(-20), R16(-164),
-            R8(-83), R16(157), R16(247), R8(98), R8(-75), R8(-59), R16(-156), R16(-464), R16(-546), R16(-358),
-            R16(-175), R8(83), R16(153),
+        .root_y = { BAG2_STREAM(39, 1858), {
+            R8(7), R8(104), R8(113), R8(-77), R16(-248), R8(-103), R8(58), R8(85), R8(17), R16(-170), R8(-67),
+            R16(131), R16(208), R8(69), R8(-83), R8(-75), R16(-196), R16(-229), R16(-573), R16(-368), R8(-37),
+            R8(-10), R8(75),
         } },
         .root_z = { BAG2_STREAM(39, -5), {
             R8(-59), R16(-140), R8(-113), R8(-105), R8(-86), R8(-35), R8(26), R8(37), R8(-1), R8(-4), R8(47),
@@ -33394,27 +33392,26 @@ const Kittyn1Clips kittyn1_clips = {
             { BAG2_EVENT_SOUND, 58, 0x000A },
         },
         .events_end = 0,
-        .tail = {0, 0},
     },
     /* BAG2 clip 84: BAG2 Kitty-N (archive row 135) clip 84, root height rescaled */
     .clip084 = {
-        .size = 3804,
+        .size = 3800,
         .head = { .stream_offset = 28, .frames = 139, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 3734,
+        .event_offset = 3730,
         .root_x = { BAG2_STREAM(47, -26), {
             R8(-7), R8(-15), R8(-4), R8(9), R8(15), R8(13), R8(9), R8(-2), R8(-15), R8(-67), R8(-72), R8(-77),
             R8(-41), R8(46), R8(52), R8(56), R8(59), R8(44), R8(81), R8(63), R8(45), R8(33), R8(9), R8(-1),
             R8(1), R8(-1), R8(-2), R8(-1), R8(-3), R8(-20), R8(-45), R8(-40), R8(-34), R8(79), R8(91), R8(89),
             R8(112), R8(104), R8(86), R8(48), R8(3), R8(-36), R8(-59), R8(-66), R8(-82), R8(-71), R8(-23),
         } },
-        .root_y = { BAG2_STREAM(55, 365), {
-            R8(4), R8(3), R8(-2), R8(-2), R8(1), R8(11), R8(24), R8(25), R8(-25), R8(-91), R8(-28), R8(12),
-            R8(26), R8(51), R8(64), R8(60), R8(31), R8(-3), R8(-43), R8(-36), R8(-20), R8(-15), R8(-13),
-            R8(-10), R8(-6), R8(-6), R8(-4), R8(-4), R8(-6), R8(-3), R8(3), R8(15), R8(36), R8(71), R8(111),
-            R16(135), R16(130), R8(115), R8(101), R8(120), R16(131), R8(125), R16(130), R8(94), R8(74),
-            R8(41), R8(2),
+        .root_y = { BAG2_STREAM(51, 307), {
+            R8(-37), R8(-18), R8(89), R8(-40), R8(66), R8(18), R8(41), R8(39), R8(-25), R8(-96), R8(-39),
+            R8(126), R8(38), R8(58), R8(68), R8(62), R8(60), R8(38), R8(24), R8(56), R8(36), R8(-20), R8(-11),
+            R8(-10), R8(-10), R8(-13), R8(-12), R8(-11), R8(-13), R8(-21), R8(-26), R8(-25), R8(5), R8(75),
+            R8(-108), R16(169), R16(143), R8(-9), R8(109), R8(125), R8(124), R8(105), R8(114), R8(99), R8(89),
+            R8(39), R8(-1),
         } },
         .root_z = { BAG2_STREAM(57, 9), {
             R8(44), R8(76), R8(27), R8(28), R8(72), R16(129), R8(89), R8(9), R8(-4), R8(-7), R8(-16), R8(-26),
@@ -35527,12 +35524,12 @@ const Kittyn1Clips kittyn1_clips = {
         .head = { .stream_offset = 28, .frames = 26, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 908,
+        .event_offset = 906,
         .root_x = { BAG2_STREAM(9, 3), {
             R8(-4), R8(-11), R8(36), R8(-3), R8(-32), R8(-6), R8(-8), R8(-7), R8(0),
         } },
-        .root_y = { BAG2_STREAM(11, 1947), {
-            R8(-21), R16(-144), R8(16), R8(13), R8(-13), R8(-35), R8(125), R8(59), R8(0),
+        .root_y = { BAG2_STREAM(9, 1941), {
+            R8(-25), R8(-113), R8(3), R8(19), R8(-9), R8(-33), R8(106), R8(51), R8(0),
         } },
         .root_z = { BAG2_STREAM(9, 55), {
             R8(1), R8(3), R8(36), R8(-4), R8(-29), R8(-8), R8(2), R8(0), R8(0),
@@ -35712,7 +35709,7 @@ const Kittyn1Clips kittyn1_clips = {
         .event_head = { .unk0 = 0, .beats = 4 },
         .beat_marks = {0, 0, 0, 0},
         .events_end = 0,
-        .tail = {0, 0},
+        .tail = {0, 0, 0, 0},
     },
     /* BAG2 clip 92: BAG2 Kitty-N (archive row 135) clip 92, root height rescaled */
     .clip092 = {
@@ -35724,8 +35721,8 @@ const Kittyn1Clips kittyn1_clips = {
         .root_x = { BAG2_STREAM(6, 2), {
             R8(2), R8(15), R8(9), R8(-9), R8(-15), R8(-2),
         } },
-        .root_y = { BAG2_STREAM(6, -60), {
-            R8(-3), R8(-23), R8(-16), R8(16), R8(23), R8(3),
+        .root_y = { BAG2_STREAM(6, -257), {
+            R8(-1), R8(-12), R8(-21), R8(21), R8(12), R8(1),
         } },
         .root_z = { BAG2_STREAM(6, 12), {
             R8(4), R8(35), R8(21), R8(-21), R8(-35), R8(-4),
@@ -35919,10 +35916,10 @@ const Kittyn1Clips kittyn1_clips = {
             R8(7), R8(6), R8(7), R8(6), R8(9), R8(9), R8(8), R8(6), R8(-11), R8(-34), R8(-34), R8(-21),
             R8(10), R8(34), R8(27), R8(17), R8(15), R8(13), R8(3),
         } },
-        .root_y = { BAG2_STREAM(54, 8653), {
-            R16(-497), R16(-1998), R16(-1695), R16(-1948), R16(-1943), R16(-256), R8(-34), R8(-21), R8(-10),
-            R8(-1), R8(13), R8(-8), R8(2), R8(5), R8(5), R8(6), R8(10), R8(16), R8(26), R16(136), R16(206),
-            R16(193), R16(388), R16(312), R8(50), R8(73), R8(90), R8(40), R8(95), R8(68), R8(12), R8(1),
+        .root_y = { BAG2_STREAM(54, 8855), {
+            R16(-504), R16(-1992), R16(-1851), R16(-1975), R16(-1937), R16(-302), R8(-47), R8(28), R8(-10),
+            R8(1), R8(16), R8(-7), R8(1), R8(5), R8(3), R8(-20), R8(13), R8(13), R8(48), R16(174), R16(239),
+            R16(213), R16(240), R16(374), R8(72), R8(72), R8(80), R8(33), R8(75), R8(42), R8(13), R8(-2),
         } },
         .root_z = { BAG2_STREAM(34, 9), {
             R8(0), R8(0), R8(-75), R8(-49), R8(102), R8(-29), R8(-1), R8(13), R8(13), R8(13), R8(12), R8(11),

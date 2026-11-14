@@ -39,8 +39,9 @@ class Bag1AnimationPolicy(unittest.TestCase):
         import numpy as np
         root=lambda c:np.array(f.anim.decode_clip(c)['tracks'][-1])[:,1].mean()
         scale=root(own[0])/root(donor[0])
+        ground=f.ground_rigs(h.source('PLAYER2/P_HAM_A2.DFS')[0],own[0],'HAM_',f.DONOR_MODEL)
         for i in f.DONOR_FILL:
-            if i not in RESULT_CLIPS:self.assertEqual(actual[i],f.donor_clip(donor[i],scale),i)
+            if i not in RESULT_CLIPS:self.assertEqual(actual[i],f.donor_clip(donor[i],scale,ground),i)
 
     def test_all_four_hamm_overlays_have_reviewed_attack_code(self):
         import hamm_burger as b
