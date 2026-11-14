@@ -36,6 +36,7 @@ EXPERIMENTS = {
                'tools/build_pinky.py', 'tools/build_gaso.py', 'tools/build_heat1.py',
                'tools/build_strike1.py', 'tools/build_bdog.py', 'tools/build_kelly1.py',
                'tools/build_shorty1.py', 'tools/build_hiro1.py', 'tools/build_kittyn1.py',
+               'tools/build_capoeira1.py',
                # Last: English ending subtitles edit the regenerated archive in place (guarded, same-size).
                'tools/ending_subtitles.py',
                # Port songs in extended ending files, on the retail ending files (Shorty (BAG1), 2026-11-09).
@@ -46,7 +47,8 @@ EXPERIMENTS = {
                ('XA/BUST2_03.XA', 'BAG2_build/generated/frida_model/BUST2_03.XA'),
                ('XA/BUST2_04.XA', 'BAG2_build/generated/frida_model/BUST2_04.XA')]
               # the later entry wins: BUST2E22 carries Shorty (BAG1)'s two songs (tools/xa_extend.py)
-              + [('XA/BUST2E21.XA', 'BAG2_build/generated/port_songs/BUST2E21.XA'),   # Kitty-N (BAG1)'s two songs (2026-11-13)
+              + [('XA/BUST2E19.XA', 'BAG2_build/generated/port_songs/BUST2E19.XA'),   # Capoeira (BAG1)'s two songs (2026-11-13)
+                 ('XA/BUST2E21.XA', 'BAG2_build/generated/port_songs/BUST2E21.XA'),   # Kitty-N (BAG1)'s two songs (2026-11-13)
                  ('XA/BUST2E22.XA', 'BAG2_build/generated/port_songs/BUST2E22.XA')]),
 }
 

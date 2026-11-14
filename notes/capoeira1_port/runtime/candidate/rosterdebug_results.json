@@ -1,0 +1,80 @@
+{
+ "mode": "rosterdebug",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\candidate-capoeira-20261114\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2394/mcp",
+ "checks": [
+  {
+   "name": "debug id 37 as P1: dances past beat 8",
+   "ok": true,
+   "beats": [
+    10,
+    24
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "debug: slot 25 bound to id 37",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "CAPOEIRA"
+   },
+   "window": {
+    "tex": [
+     42673,
+     11427
+    ],
+    "alt_tex": [
+     42763,
+     11427
+    ],
+    "model": [
+     36023,
+     18454
+    ],
+    "alt_model": [
+     36247,
+     18463
+    ],
+    "fever": [
+     36392,
+     8657
+    ]
+   },
+   "packed": "0x19",
+   "roster": "25002500"
+  },
+  {
+   "name": "debug: marker chose his stage 24",
+   "ok": true,
+   "marker": "0x98"
+  },
+  {
+   "name": "debug: his US song (track 179)",
+   "ok": true,
+   "track": 179
+  },
+  {
+   "name": "debug: his chart (first beat 650)",
+   "ok": true,
+   "chart": "0x801db1f8",
+   "start": 650
+  }
+ ],
+ "shots": [
+  "rosterdebug_01_debug_p1.png",
+  "rosterdebug_02_debug_stage19.png",
+  "rosterdebug_03_debug_match.png"
+ ]
+}

@@ -1,0 +1,7 @@
+PASS soundtrack page open {'page': 2}
+PASS JP set {'value': '0xa'}
+PASS DEBUG page {'page': 3}
+PASS JP song match: dances past beat 8 {'beats': [10, 24], 'p': [(25, 0), (2, 0)]}
+PASS JP: added-stage track 182 {'track': 182}
+PASS JP: the chart (first beat 650) {'chart': '0x801db1f8', 'start': 650}
+ALL PASS []
