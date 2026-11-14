@@ -42,56 +42,56 @@
    "component": "Main Executable",
    "name": "LoadImage",
    "confidence": "Confirmed",
-   "evidence": "PsyQ libgpu debug string 'LoadImage' at 0x8001160C."
+   "evidence": "PsyQ libgpu debug string 'LoadImage' at 0x8001160C. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/SYS, module-level exact match with relocations masked."
   },
   {
    "address": "8004A6A4",
    "component": "Main Executable",
    "name": "LoadImage2",
    "confidence": "Confirmed",
-   "evidence": "libgpu debug string 'LoadImage2' at 0x800116F4; used for CLUT uploads."
+   "evidence": "libgpu debug string 'LoadImage2' at 0x800116F4; used for CLUT uploads. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/SYS, module-level exact match with relocations masked."
   },
   {
    "address": "8004AE6C",
    "component": "Main Executable",
    "name": "SetPolyFT4",
-   "confidence": "Likely",
-   "evidence": "docs/ANSWER_KEY_STAGES.md naming; sets code 0x2C."
+   "confidence": "Confirmed",
+   "evidence": "docs/ANSWER_KEY_STAGES.md naming; sets code 0x2C. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/P17, module-level exact match with relocations masked."
   },
   {
    "address": "8004AECC",
    "component": "Main Executable",
    "name": "SetSprt",
    "confidence": "Confirmed",
-   "evidence": "Writes len 4, code 0x64."
+   "evidence": "Writes len 4, code 0x64. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/P22, module-level exact match with relocations masked."
   },
   {
    "address": "8004AEEC",
    "component": "Main Executable",
    "name": "SetTile",
    "confidence": "Confirmed",
-   "evidence": "Writes len 3, code 0x60."
+   "evidence": "Writes len 3, code 0x60. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/P26, module-level exact match with relocations masked."
   },
   {
    "address": "8004AF2C",
    "component": "Main Executable",
    "name": "SetLineG2",
    "confidence": "Confirmed",
-   "evidence": "Writes len 4, code 0x50."
+   "evidence": "Writes len 4, code 0x50. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/P28, module-level exact match with relocations masked."
   },
   {
    "address": "8004AD9C",
    "component": "Main Executable",
    "name": "SetSemiTrans",
-   "confidence": "Likely",
-   "evidence": "Toggles code bit 1; docs/ANSWER_KEY_STAGES.md."
+   "confidence": "Confirmed",
+   "evidence": "Toggles code bit 1; docs/ANSWER_KEY_STAGES.md. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/P10, module-level exact match with relocations masked."
   },
   {
    "address": "8004AF6C",
    "component": "Main Executable",
    "name": "SetDrawTPage",
    "confidence": "Confirmed",
-   "evidence": "Writes packet length 1 and one GP0 0xE1 word (0xE1000200 | dtd<<9 | dfe<<10 | tpage & 0x9FF): PsyQ SetDrawTPage(DR_TPAGE*, dfe, dtd, tpage). Earlier named SetDrawMode.",
+   "evidence": "Writes packet length 1 and one GP0 0xE1 word (0xE1000200 | dtd<<9 | dfe<<10 | tpage & 0x9FF): PsyQ SetDrawTPage(DR_TPAGE*, dfe, dtd, tpage). Earlier named SetDrawMode. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/P33, module-level exact match with relocations masked.",
    "replaces": [
     "SetDrawMode"
    ]
@@ -101,28 +101,28 @@
    "component": "Main Executable",
    "name": "strncpy",
    "confidence": "Confirmed",
-   "evidence": "BIOS A(0x1A) stub."
+   "evidence": "BIOS A(0x1A) stub. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBC.LIB/C26, module-level exact match with relocations masked."
   },
   {
    "address": "8004B59C",
    "component": "Main Executable",
    "name": "strlen",
    "confidence": "Confirmed",
-   "evidence": "BIOS A(0x1B) stub."
+   "evidence": "BIOS A(0x1B) stub. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBC.LIB/C27, module-level exact match with relocations masked."
   },
   {
    "address": "8004B5CC",
    "component": "Main Executable",
    "name": "memset",
    "confidence": "Confirmed",
-   "evidence": "BIOS A(0x2B) stub."
+   "evidence": "BIOS A(0x2B) stub. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBC.LIB/C43, module-level exact match with relocations masked."
   },
   {
    "address": "8004B5DC",
    "component": "Main Executable",
    "name": "rand",
    "confidence": "Confirmed",
-   "evidence": "BIOS A(0x2F) stub; docs."
+   "evidence": "BIOS A(0x2F) stub; docs. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBC.LIB/C47, module-level exact match with relocations masked."
   },
   {
    "address": "8001F6C0",
@@ -339,49 +339,49 @@
    "component": "Main Executable",
    "name": "SetDispMask",
    "confidence": "Confirmed",
-   "evidence": "libgpu debug string \"SetDispMask(%d)\"."
+   "evidence": "libgpu debug string \"SetDispMask(%d)\". PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/SYS, module-level exact match with relocations masked."
   },
   {
    "address": "80048474",
    "component": "Main Executable",
    "name": "ClearOTagR",
    "confidence": "Confirmed",
-   "evidence": "libgpu debug string \"ClearOTagR(%08x,%d)\"."
+   "evidence": "libgpu debug string \"ClearOTagR(%08x,%d)\". PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/SYS, module-level exact match with relocations masked."
   },
   {
    "address": "8004ACFC",
    "component": "Main Executable",
    "name": "GetTPage",
-   "confidence": "Likely",
-   "evidence": "Packs (mode&3)<<7 etc.; used by TimTable_Resolve for tpage."
+   "confidence": "Confirmed",
+   "evidence": "Packs (mode&3)<<7 etc.; used by TimTable_Resolve for tpage. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/P00, module-level exact match with relocations masked."
   },
   {
    "address": "8004AD3C",
    "component": "Main Executable",
    "name": "GetClut",
-   "confidence": "Likely",
-   "evidence": "(y<<6)|((x>>4)&0x3F); used by TimTable_Resolve for clut."
+   "confidence": "Confirmed",
+   "evidence": "(y<<6)|((x>>4)&0x3F); used by TimTable_Resolve for clut. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/P01, module-level exact match with relocations masked."
   },
   {
    "address": "8004607C",
    "component": "Main Executable",
    "name": "SetGeomOffset",
-   "confidence": "Likely",
-   "evidence": "Writes GTE control registers 24/25 (OFX/OFY)."
+   "confidence": "Confirmed",
+   "evidence": "Writes GTE control registers 24/25 (OFX/OFY). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGTE.LIB/REG12, module-level exact match with relocations masked."
   },
   {
    "address": "8004609C",
    "component": "Main Executable",
    "name": "SetGeomScreen",
-   "confidence": "Likely",
-   "evidence": "Writes GTE control register 26 (H)."
+   "confidence": "Confirmed",
+   "evidence": "Writes GTE control register 26 (H). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGTE.LIB/REG13, module-level exact match with relocations masked."
   },
   {
    "address": "80038400",
    "component": "Main Executable",
    "name": "Spu_GetAllVoiceStatus",
-   "confidence": "Likely",
-   "evidence": "Fills 24 status bytes (0..3) from per-voice state; shape of SpuGetAllKeysStatus."
+   "confidence": "Confirmed",
+   "evidence": "Fills 24 status bytes (0..3) from per-voice state; shape of SpuGetAllKeysStatus. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBSPU.LIB/SR_GAKS, module-level exact match with relocations masked; SDK name is SpuGetAllKeysStatus."
   },
   {
    "address": "8002FF80",
@@ -395,7 +395,7 @@
    "component": "Main Executable",
    "name": "SetPolyGT4",
    "confidence": "Confirmed",
-   "evidence": "Writes length 0x0C and code 0x3C."
+   "evidence": "Writes length 0x0C and code 0x3C. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/P19, module-level exact match with relocations masked."
   },
   {
    "address": "8001FC48",
@@ -408,22 +408,22 @@
    "address": "8004633C",
    "component": "Main Executable",
    "name": "RotMatrix",
-   "confidence": "Likely",
-   "evidence": "Reads SVECTOR angles at +0/+2/+4 and writes a MATRIX through the sine table (PsyQ RotMatrix shape)."
+   "confidence": "Confirmed",
+   "evidence": "Reads SVECTOR angles at +0/+2/+4 and writes a MATRIX through the sine table (PsyQ RotMatrix shape). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGTE.LIB/FGO_01, module-level exact match with relocations masked."
   },
   {
    "address": "80045F4C",
    "component": "Main Executable",
    "name": "SetRotMatrix",
-   "confidence": "Likely",
-   "evidence": "ctc2 to GTE control registers 0-4."
+   "confidence": "Confirmed",
+   "evidence": "ctc2 to GTE control registers 0-4. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGTE.LIB/MTX_09, module-level exact match with relocations masked."
   },
   {
    "address": "80045C3C",
    "component": "Main Executable",
    "name": "ApplyRotMatrixLV",
-   "confidence": "Likely",
-   "evidence": "15-bit hi/lo split multiply through the GTE, as PsyQ ApplyRotMatrixLV."
+   "confidence": "Confirmed",
+   "evidence": "15-bit hi/lo split multiply through the GTE, as PsyQ ApplyRotMatrixLV. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGTE.LIB/MTX_01, module-level exact match with relocations masked."
   },
   {
    "address": "8002CF88",
@@ -613,91 +613,91 @@
    "component": "Main Executable",
    "name": "GetRCnt",
    "confidence": "Confirmed",
-   "evidence": "PsyQ libapi shape: spec&0xFFFF < 3 -> lhu counter value at *(0x80061E1C) + spec*16, else 0."
+   "evidence": "PsyQ libapi shape: spec&0xFFFF < 3 -> lhu counter value at *(0x80061E1C) + spec*16, else 0. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/COUNTER, module-level exact match with relocations masked."
   },
   {
    "address": "8004B8C4",
    "component": "Main Executable",
    "name": "ResetRCnt",
    "confidence": "Confirmed",
-   "evidence": "PsyQ libapi shape: spec < 3 -> sh 0 to counter value register, return 1."
+   "evidence": "PsyQ libapi shape: spec < 3 -> sh 0 to counter value register, return 1. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/COUNTER, module-level exact match with relocations masked."
   },
   {
    "address": "8004B78C",
    "component": "Main Executable",
    "name": "SetRCnt",
    "confidence": "Confirmed",
-   "evidence": "PsyQ libapi shape: builds counter mode word (0x48 base, 0x10 for RCntMdINTR 0x1000), writes target +8 and mode +4."
+   "evidence": "PsyQ libapi shape: builds counter mode word (0x48 base, 0x10 for RCntMdINTR 0x1000), writes target +8 and mode +4. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/COUNTER, module-level exact match with relocations masked."
   },
   {
    "address": "8004B860",
    "component": "Main Executable",
    "name": "StartRCnt",
    "confidence": "Confirmed",
-   "evidence": "PsyQ libapi shape: ORs the counter's IRQ bit (table 0x80061E18) into I_MASK (*(0x80061E20)+4)."
+   "evidence": "PsyQ libapi shape: ORs the counter's IRQ bit (table 0x80061E18) into I_MASK (*(0x80061E20)+4). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/COUNTER, module-level exact match with relocations masked."
   },
   {
    "address": "8004B66C",
    "component": "Main Executable",
    "name": "OpenEvent",
    "confidence": "Confirmed",
-   "evidence": "BIOS B(0x08) stub (li t2,0xB0; jr t2; li t1,0x08)."
+   "evidence": "BIOS B(0x08) stub (li t2,0xB0; jr t2; li t1,0x08). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/A08, module-level exact match with relocations masked."
   },
   {
    "address": "8004B67C",
    "component": "Main Executable",
    "name": "WaitEvent",
    "confidence": "Confirmed",
-   "evidence": "BIOS B(0x0A) stub (li t2,0xB0; jr t2; li t1,0x0A)."
+   "evidence": "BIOS B(0x0A) stub (li t2,0xB0; jr t2; li t1,0x0A). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/A10, module-level exact match with relocations masked."
   },
   {
    "address": "8004B68C",
    "component": "Main Executable",
    "name": "TestEvent",
    "confidence": "Confirmed",
-   "evidence": "BIOS B(0x0B) stub (li t2,0xB0; jr t2; li t1,0x0B)."
+   "evidence": "BIOS B(0x0B) stub (li t2,0xB0; jr t2; li t1,0x0B). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/A11, module-level exact match with relocations masked."
   },
   {
    "address": "8004B69C",
    "component": "Main Executable",
    "name": "EnableEvent",
    "confidence": "Confirmed",
-   "evidence": "BIOS B(0x0C) stub (li t2,0xB0; jr t2; li t1,0x0C)."
+   "evidence": "BIOS B(0x0C) stub (li t2,0xB0; jr t2; li t1,0x0C). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/A12, module-level exact match with relocations masked."
   },
   {
    "address": "8004B6AC",
    "component": "Main Executable",
    "name": "ReturnFromException",
    "confidence": "Confirmed",
-   "evidence": "BIOS B(0x17) stub (li t2,0xB0; jr t2; li t1,0x17)."
+   "evidence": "BIOS B(0x17) stub (li t2,0xB0; jr t2; li t1,0x17). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/A23, module-level exact match with relocations masked."
   },
   {
    "address": "8004B6BC",
    "component": "Main Executable",
    "name": "SetDefaultExitFromException",
    "confidence": "Confirmed",
-   "evidence": "BIOS B(0x18) stub (li t2,0xB0; jr t2; li t1,0x18)."
+   "evidence": "BIOS B(0x18) stub (li t2,0xB0; jr t2; li t1,0x18). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/A24, module-level exact match with relocations masked; SDK name is ResetEntryInt."
   },
   {
    "address": "8004B6CC",
    "component": "Main Executable",
    "name": "SetCustomExitFromException",
    "confidence": "Confirmed",
-   "evidence": "BIOS B(0x19) stub (li t2,0xB0; jr t2; li t1,0x19)."
+   "evidence": "BIOS B(0x19) stub (li t2,0xB0; jr t2; li t1,0x19). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/A25, module-level exact match with relocations masked; SDK name is HookEntryInt."
   },
   {
    "address": "8004B6DC",
    "component": "Main Executable",
    "name": "EnterCriticalSection",
    "confidence": "Confirmed",
-   "evidence": "syscall(1) stub."
+   "evidence": "syscall(1) stub. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/A36, module-level exact match with relocations masked."
   },
   {
    "address": "8004B6EC",
    "component": "Main Executable",
    "name": "ExitCriticalSection",
    "confidence": "Confirmed",
-   "evidence": "syscall(2) stub."
+   "evidence": "syscall(2) stub. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBAPI.LIB/A37, module-level exact match with relocations masked."
   },
   {
    "address": "80018068",
@@ -739,21 +739,21 @@
    "component": "Main Executable",
    "name": "_card_info",
    "confidence": "Confirmed",
-   "evidence": "BIOS A(0xAB) stub."
+   "evidence": "BIOS A(0xAB) stub. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBCARD.LIB/C171, module-level exact match with relocations masked."
   },
   {
    "address": "8004B0EC",
    "component": "Main Executable",
    "name": "_card_load",
    "confidence": "Confirmed",
-   "evidence": "BIOS A(0xAC) stub."
+   "evidence": "BIOS A(0xAC) stub. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBCARD.LIB/C172, module-level exact match with relocations masked."
   },
   {
    "address": "8004B5BC",
    "component": "Main Executable",
    "name": "memcpy",
    "confidence": "Confirmed",
-   "evidence": "BIOS A(0x2A) stub."
+   "evidence": "BIOS A(0x2A) stub. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBC.LIB/C42, module-level exact match with relocations masked."
   },
   {
    "address": "8001F038",
@@ -767,14 +767,14 @@
    "component": "Main Executable",
    "name": "Delay_Spin",
    "confidence": "Confirmed",
-   "evidence": "Busy-wait: a volatile stack word is multiplied by 13 sixty times; no side effects. 16 call sites in 8003848C-80038988."
+   "evidence": "Busy-wait: a volatile stack word is multiplied by 13 sixty times; no side effects. 16 call sites in 8003848C-80038988. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBSPU.LIB/SPU, module-level exact match with relocations masked; SDK name is _spu_Fw1ts."
   },
   {
    "address": "800460AC",
    "component": "Main Executable",
    "name": "RotTransPers",
    "confidence": "Confirmed",
-   "evidence": "PsyQ libgte shape: lwc2 VXY0/VZ0, RTPS, swc2 SXY2 -> *sxy, IR0 -> *p, cfc2 FLAG -> *flag, returns SZ3 >> 2."
+   "evidence": "PsyQ libgte shape: lwc2 VXY0/VZ0, RTPS, swc2 SXY2 -> *sxy, IR0 -> *p, cfc2 FLAG -> *flag, returns SZ3 >> 2. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGTE.LIB/SMP_02, module-level exact match with relocations masked."
   },
   {
    "address": "8002DDE4",
@@ -804,7 +804,7 @@
    "component": "Main Executable",
    "name": "VSync",
    "confidence": "Confirmed",
-   "evidence": "PsyQ libetc VSync body: -1 returns the vblank counter at 80058790, 1 returns hsyncs since the last call, otherwise waits (2026-11-01, decomp/main_executable/readable/archive_load.c). Called by CdRead with -1 as a timestamp."
+   "evidence": "PsyQ libetc VSync body: -1 returns the vblank counter at 80058790, 1 returns hsyncs since the last call, otherwise waits (2026-11-01, decomp/main_executable/readable/archive_load.c). Called by CdRead with -1 as a timestamp. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBETC.LIB/VSYNC, module-level exact match with relocations masked."
   },
   {
    "address": "8001F5E8",
@@ -824,36 +824,36 @@
    "address": "80040F4C",
    "component": "Main Executable",
    "name": "CdPosToInt",
-   "confidence": "Likely",
-   "evidence": "BCD minute/second/sector -> (m*60+s)*75+f-150: PsyQ libcd CdPosToInt (no debug string)."
+   "confidence": "Confirmed",
+   "evidence": "BCD minute/second/sector -> (m*60+s)*75+f-150: PsyQ libcd CdPosToInt (no debug string). PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBCD.LIB/SYS, module-level exact match with relocations masked."
   },
   {
    "address": "80043E0C",
    "component": "Main Executable",
    "name": "CdIntToPos",
-   "confidence": "Likely",
-   "evidence": "Called with a sector number and a CdlLOC buffer before CdControl(2, loc): PsyQ libcd CdIntToPos."
+   "confidence": "Confirmed",
+   "evidence": "Called with a sector number and a CdlLOC buffer before CdControl(2, loc): PsyQ libcd CdIntToPos. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBCD.LIB/S_002, module-level exact match with relocations masked."
   },
   {
    "address": "80043F5C",
    "component": "Main Executable",
    "name": "CdControl",
-   "confidence": "Likely",
-   "evidence": "Called as (2, loc, 0) to seek before CdRead: PsyQ libcd CdControl with CdlSetloc."
+   "confidence": "Confirmed",
+   "evidence": "Called as (2, loc, 0) to seek before CdRead: PsyQ libcd CdControl with CdlSetloc. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBCD.LIB/S_016, module-level exact match with relocations masked."
   },
   {
    "address": "80044A6C",
    "component": "Main Executable",
    "name": "CdRead",
-   "confidence": "Likely",
-   "evidence": "(sectors, buf, mode): mode & 0x30 selects 0x200/0x249/0x246-word sectors, VSync(-1) timestamp: PsyQ libcd CdRead."
+   "confidence": "Confirmed",
+   "evidence": "(sectors, buf, mode): mode & 0x30 selects 0x200/0x249/0x246-word sectors, VSync(-1) timestamp: PsyQ libcd CdRead. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBCD.LIB/CDR_1, module-level exact match with relocations masked."
   },
   {
    "address": "80044C08",
    "component": "Main Executable",
    "name": "CdReadSync",
-   "confidence": "Likely",
-   "evidence": "Polled with (1, result) until it returns <= 0: PsyQ libcd CdReadSync."
+   "confidence": "Confirmed",
+   "evidence": "Polled with (1, result) until it returns <= 0: PsyQ libcd CdReadSync. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBCD.LIB/CDR_1, module-level exact match with relocations masked."
   },
   {
    "address": "800240FC",
@@ -888,21 +888,21 @@
    "component": "Main Executable",
    "name": "PutDispEnv",
    "confidence": "Confirmed",
-   "evidence": "libgpu debug string \"PutDispEnv(%08x)...\"; disp.w selects 256/320/384/512/640 dots, screen.x adds dots x (10,8,7,5,4) cycles from the table at 8005E154, screen.w scales the 2560-cycle width by /256. SDK80048840 loads env+16 with lw (8E220010); the argument must be word-aligned despite its halfword rectangles. Native CONTINUE failed at that instruction with BadVAddr800527EA, old CE ws_pillar527DA. libgpu_display_excerpt.c reconciles this original condition; test_widescreen executes the actual SDK load and reproduces the retired misalignment exception."
+   "evidence": "libgpu debug string \"PutDispEnv(%08x)...\"; disp.w selects 256/320/384/512/640 dots, screen.x adds dots x (10,8,7,5,4) cycles from the table at 8005E154, screen.w scales the 2560-cycle width by /256. SDK80048840 loads env+16 with lw (8E220010); the argument must be word-aligned despite its halfword rectangles. Native CONTINUE failed at that instruction with BadVAddr800527EA, old CE ws_pillar527DA. libgpu_display_excerpt.c reconciles this original condition; test_widescreen executes the actual SDK load and reproduces the retired misalignment exception. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/SYS, module-level exact match with relocations masked."
   },
   {
    "address": "800486AC",
    "component": "Main Executable",
    "name": "DrawOTagEnv",
    "confidence": "Confirmed",
-   "evidence": "libgpu debug string \"DrawOTagEnv(%08x,&08x)...\"; Game_Main 8001EB0C."
+   "evidence": "libgpu debug string \"DrawOTagEnv(%08x,&08x)...\"; Game_Main 8001EB0C. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/SYS, module-level exact match with relocations masked."
   },
   {
    "address": "800485EC",
    "component": "Main Executable",
    "name": "PutDrawEnv",
    "confidence": "Confirmed",
-   "evidence": "libgpu debug string \"PutDrawEnv(%08x)...\"; Game_Main 8001EB34."
+   "evidence": "libgpu debug string \"PutDrawEnv(%08x)...\"; Game_Main 8001EB34. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGPU.LIB/SYS, module-level exact match with relocations masked."
   },
   {
    "address": "8002DB48",
@@ -967,7 +967,7 @@
    "component": "Main Executable",
    "name": "strcat",
    "confidence": "Confirmed",
-   "evidence": "BIOS A(0x15) stub (li t2,0xA0; jr t2; li t1,0x15); Archive_OpenToc appends the file name and \";1\"."
+   "evidence": "BIOS A(0x15) stub (li t2,0xA0; jr t2; li t1,0x15); Archive_OpenToc appends the file name and \";1\". PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBC.LIB/C21, module-level exact match with relocations masked."
   },
   {
    "address": "80021E24",

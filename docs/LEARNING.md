@@ -438,6 +438,9 @@ Example (models): from the bytes alone we mistook the 6 bounding-box points for 
 ### Skinning
 - **What it is:** each vertex follows one (or more) bones, so when a bone moves its part of the mesh moves with it. Vertices shared between two parts keep the seam closed.
 - **Where we saw it:** stretched triangles in the first animated export showed hands that didn't follow the forearms. The fix (attach hand nodes to the forearm they share seam vertices with) dropped stretching from ~1,000 triangles to near 0.
+### Relocations (link-time holes)
+- **What it is:** a compiler can't know where `VSync` or a global will end up, so the object file leaves a hole (the `jal` target, or the 16-bit halves of a `lui`/`addiu` pair) plus a note saying what goes there. The linker fills the holes.
+- **Where we saw it:** `tools/psyq_sigmatch.py` blanks the holes in each PsyQ `.LIB` module and finds the rest byte for byte in `SLUS_011.59` (VSync at `0x8004010C`, DrawOTagEnv at `0x800486AC`, ...). Reading what the linker wrote into a `jal` hole tells you where the called function lives. That caught one false match (SpuRead looked like SpuWrite). docs/PSYQ_SIGNATURES.md.
 
 ## Exercises
 Moved to **ASSIGNMENTS.md**, the single list of your assignments, with status, skill stages and a review log.

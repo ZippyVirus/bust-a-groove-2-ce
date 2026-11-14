@@ -70,7 +70,8 @@ extern u16 g_PadWords[8]; /* @0x8005FD60 */
 /* 0x28 tags/labels, 0x50 name labels, 0x78 cursor frame & profile frame,      */
 /* 0xA0 icons, 0xC8 centre emblem, 0xF0 stage preview, 0x140 panel background, */
 /* 0x190 portraits, 0x1B8 panel tint. Lower offset = drawn later (on top).     */
-/* The "on top" ordering is Likely (standard PsyQ reverse OT).                 */
+/* The "on top" ordering is Likely: the tables are cleared with ClearOTagR     */
+/* (80048474, signature-Confirmed), which links each entry to the one below. */
 
 /* AddPrim as the overlay inlines it: prim->tag = (prim->tag & 0xFF000000) |
  * (*slot & 0xFFFFFF); *slot = (*slot & 0xFF000000) | (prim & 0xFFFFFF). */
@@ -95,14 +96,16 @@ typedef struct {                                                                
 } POLY_FT4;
 
 /* ---- External routines ----------------------------------------------------- */
-/* Main executable, PsyQ / BIOS (Confirmed from stubs or debug strings): */
+/* Main executable, PsyQ / BIOS. All Confirmed: exact masked-byte matches against the
+ * PsyQ 4.6 libraries (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md). The packet
+ * structs above match LIBGPU.H field for field; prototypes here use project types. */
 int  LoadImage(const s16 *rect, const void *data);          /* 80048234 */
 int  LoadImage2(const s16 *rect, const void *data);         /* 8004A6A4, used for CLUTs */
-void SetPolyFT4(void *p);                                   /* 8004AE6C (Likely) */
+void SetPolyFT4(void *p);                                   /* 8004AE6C */
 void SetSprt(void *p);                                      /* 8004AECC */
 void SetTile(void *p);                                      /* 8004AEEC */
 void SetLineG2(void *p);                                    /* 8004AF2C */
-void SetSemiTrans(void *p, int on);                         /* 8004AD9C (Likely) */
+void SetSemiTrans(void *p, int on);                         /* 8004AD9C */
 void SetDrawTPage(void *p, int dfe, int dtd, int tpage);    /* 8004AF6C Confirmed: one GP0 0xE1 word */
 char *strncpy(char *d, const char *s, int n);               /* 8004B58C */
 int  strlen(const char *s);                                 /* 8004B59C */
