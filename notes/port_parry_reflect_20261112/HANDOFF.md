@@ -160,3 +160,7 @@ JAMMER, variant MIX) into this branch (2447371; one conflict, the gate's test li
 - Runtime on the merged image (own emulator 2397, cold boots): Hiro (1G) 5 reflects / 1 re-counter / 4 reflected
   hits, ALL PASS (`hirobag1_sheet.jpg`); Hamm, Frida, Gas-O ALL PASS (`runtime/merged/`); ONE PLAYER campaign with
   Hiro (1G) to the first match (v McLoad, state 15, beats 6 -> 20).
+
+## Shared candidate check (2026-11-13)
+
+BAG2_build/candidate was rebuilt by the Kitty-N (1G) session from 6795ecb (contains 28f13f4; BIN 83c21997..., gate 639 OK, 10 ports incl. Kitty-N's own reflect). No rebuild from this branch was needed. Cold boots on the task-owned emulator (2397), run_candidate.sh: Hiro (1G) ALL PASS (5 reflects, re-counters, 2 reflected hits), Hamm ALL PASS (5 reflects, 9 re-counters, 2 reflected hits). Logs/JSON: runtime/candidate/. Not pushed.
