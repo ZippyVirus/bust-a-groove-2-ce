@@ -259,7 +259,7 @@ class ReflectScans(unittest.TestCase):
         import hamm_burger as H, frida_fx
         for mod in ('gaso_overlay', 'heat1_overlay', 'strike1_overlay', 'bdog_overlay', 'kelly1_overlay',
                     'shorty1_overlay', 'pinky_overlay', 'hiro1_overlay', 'kittyn1_overlay',
-                    'capoeira1_overlay'):
+                    'capoeira1_overlay', 'robo1_overlay'):
             O = __import__(mod)
             for base in O.BASES:
                 body = bytearray(0x8000)

@@ -1,0 +1,262 @@
+/*
+ * robo1_stage.c -- NEW CE code (2026-11-14) for the stage of Robo-Z (1G) (roster id 38, roster stage 25): BAG1's
+ * stage-11 rules (Bust A Groove 1, USA, ST_ROBO, the night city) on BAG2, compiled into the private gap of the stage
+ * package by tools/robo1_stage.py together with the shared camera (decomp/frida_stage/readable/camera.c, built with
+ * -DBAG1_PRESENTATION_EXTERNAL). Evidence and the BAG1 sites: notes/robo1_port/research/STAGE11_BAG1.md,
+ * notes/robo1_port/STAGE.md.
+ *
+ * BAG1 (SCUS_942.63) decides everything on stage 11 by GIANT(actor) = "id 11 with the CPU flag", so a boss exists only
+ * in a 1-player match against Robo-Z; versus has none. CE reproduces that with ONE predicate, Robo1_BossSide():
+ *     a genuine 1P campaign match (g_GameType 1, not a Debug Stage Select match: g_CE_DebugRoute[0] != 3, user decision
+ *     2026-11-13) whose CPU side (g_ActiveSide ^ 1) holds Robo-Z (1G) (bound slot id SLOT_FIRST + side, g_Roster[side]
+ *     == ROBO_ROSTER) -> that side is the boss; anything else -> 2 (no boss: VS rules).
+ * Its result is cached once per frame (and at stage INIT) in ROBO_STATE; everything else reads the cache:
+ *   - placement and scale (Bag1Stage_ApplyFraming, which this file supplies in place of the shared one): BAG1 800307AC;
+ *   - the BAG1 director's GIANT/HUMAN tests (tools/robo1_stage.py replaces each by a call to a trampoline that compares
+ *     the actor with ROBO_GIANT) and its stage-11 tables (a fake stage object whose byte 0 is 11 and whose +0x68 is the
+ *     ST_ROBO path table ROBO_PATHS, filled here every frame);
+ *   - the mirrored intro (BAG1 800197B4) when the boss is side 0;
+ *   - ST_ROBO's INIT light preset and flash side (a trampoline returning "the boss is side 0");
+ *   - ST_ROBO's crowd (Robo1_GiantQuery replaces its giant search 801E3030..801E3137).
+ */
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef short s16;
+typedef int s32;
+typedef unsigned int u32;
+#define R(type,addr) (*(type volatile *)(addr))
+
+/* Private state (tools/robo1_stage.py passes the addresses; the package bytes give the static parts). */
+#ifndef ROBO_STATE
+#error "ROBO_STATE must come from tools/robo1_stage.py"
+#endif
+#define ROBO_BOSS    (ROBO_STATE + 0x0)     /* u8: boss side 0/1, 2 = none */
+#define ROBO_GIANT   (ROBO_STATE + 0x4)     /* u32: the boss actor, 0 = none (the director trampolines read it) */
+#define ROBO_GIANT_Y (ROBO_STATE + 0x8)     /* s32: BAG1 giant +0x43A0 as the crowd reads it */
+#define ROBO_PATH_TABLE ROBO_PATHS          /* 17 words: BAG1 stage+0x68 table (ST_ROBO paths 0..16) */
+/* u8[4] indexed by actor +5 (0/1 dancers, 2/3 companions): 1 = a tiny dancer. BAG1 80015EC4 divides a tiny dancer's root-motion offset
+ * by 8; BAG2's own twin (Clip_RootOffset 800128CC, 80012980..800129C4) does it only for stage byte 0 == 11 and a human
+ * (+7 == 0). The executable cannot see this stage's rule without a guarded edit there that also reads these flags
+ * (open item for the main session, notes/robo1_port/STAGE.md "Root motion"). */
+#ifndef ROBO_TINY
+#error "ROBO_TINY must come from tools/robo1_stage.py"
+#endif
+
+/* BAG2 globals at their Studio (pre-relink) addresses; the global relink retargets them (native_tables.CODE_ROWS). */
+#define GAME_TYPE      R(s16,0x8005E6A4)    /* g_GameType: 1 = 1P, 2 = VS, 3 Debug Practice, 4 Dance View */
+#define ACTIVE_SIDE    R(u8,0x8005FBB8)     /* g_ActiveSide: the human side in 1P */
+#define PLAYER_CHAR(s) R(s32,0x8005FB90u+(s)*4)   /* g_PlayerCharacter: the slot id after Roster_Bind */
+#define DEBUG_ROUTE    R(u8,0x8002ED48)     /* g_CE_DebugRoute[0]: 3 = Debug Stage Select match (code area, not moved) */
+#define ACTOR(i)       R(u32,0x80060E30u+(i)*4)   /* 0 side-0 dancer, 1 its companion, 2 side-1 dancer, 3 companion */
+#define STAGE_OBJECT   R(u8 *,0x8008A2C8)
+#define XA_CLOCK       R(s32,0x8008A354)
+#define BEAT_TIME(i)   R(s16,0x8005F7E0u+(i)*2)    /* BAG1 80068458 */
+#define SONG_START     R(s16,0x8005FB5A)
+
+/* Actor fields (BAG2): base scale, current scale, model offsets, permanent anchor, current, spawn. */
+#define A_BASE   0x1514
+#define A_SCALE  0x14E4
+#define A_MODEL  0x1534
+#define A_ANCHOR 0x1524
+#define A_CUR    0x14B8
+#define A_SPAWN  0x810
+#define A_LENGTH 0x38                       /* Actor_BindData param_1[0xe] = BAG1 +0x34 (divided by 8 too) */
+
+#define TINY 8                              /* BAG1 800307AC: divisor 8 for every non-giant dancer */
+#define HIDDEN_Y 0x1000                     /* BAG1 80030A6C: the giant's +0x43A0 until motion 0x69 */
+
+extern int Robo1_RosterOf(void);            /* asm (tools/robo1_stage.py): g_Roster[0] | g_Roster[1] << 8 */
+extern int Math_SquareRoot(int);            /* BAG1 8004A48C -> BAG2 800452DC */
+extern void FridaCamera_Update(void), FridaCamera_Angle(void), Camera_BuildMatrix(void);
+extern void Bag1Stage_ApplyActorScale(u32 actor);
+
+/* The single predicate (see the header). Only bound slots carry roster ids, so the slot id is checked first:
+ * g_Roster keeps the last character a slot held. */
+static __attribute__((noinline)) int Robo1_BossSide(void)
+{
+    int side;
+    if (GAME_TYPE != 1 || DEBUG_ROUTE == 3)
+        return 2;
+    side = ACTIVE_SIDE ^ 1;
+    if ((unsigned)side > 1 || PLAYER_CHAR(side) != SLOT_FIRST + side)
+        return 2;
+    if (((Robo1_RosterOf() >> (side * 8)) & 0xFF) != ROBO_ROSTER)
+        return 2;
+    return side;
+}
+
+/* BAG1 8002445C: every dancer's pre-song motion 0x69 is requested when the XA clock reaches 2*T0 - T1 - 0x1DB; for
+ * the giant 80030090 plays the rise clip 0x54 (4 beats) and zeroes +0x43A0. */
+static int Robo1_RiseTick(void)
+{
+    return 2 * BEAT_TIME(0) - BEAT_TIME(1) - 0x1DB;
+}
+
+/* Stage INIT (before BAG1's INIT): the cache for INIT's light preset. Actors may not exist yet. */
+void Robo1Stage_InitState(void)
+{
+    R(u8,ROBO_BOSS) = (u8)Robo1_BossSide();
+    R(u32,ROBO_GIANT) = 0;
+    R(s32,ROBO_GIANT_Y) = 0x7FFFFFFF;
+}
+
+/* Shift one axis of an actor's anchor, current and spawn position together (ApplyActorScale's rule for Y). */
+static void Robo1_Move(u32 actor, int axis, int to)
+{
+    int delta = to - R(s32,actor+A_ANCHOR+axis*4);
+    R(s32,actor+A_ANCHOR+axis*4) = to;
+    R(s32,actor+A_CUR+axis*4) += delta;
+    R(s32,actor+A_SPAWN+axis*4) += delta;
+}
+
+/* BAG1 800307AC..80030A4C, stage 11. Runs once per bind: the frame the shared framing scale (132/85) is applied. */
+static void Robo1_Place(u32 actor, int side, int giant, int rel_x, int rel_z)
+{
+    int axis, y, point[3];
+    if (giant) {                            /* the origin at his full (framed) scale */
+        Robo1_Move(actor, 0, rel_x);
+        Robo1_Move(actor, 2, rel_z);
+        return;
+    }
+    /* node-12 point [side] of the stage model, BAG1 `*3*512>>12` (stage scale 1536, rounding toward zero) */
+    {
+        const u8 *node = R(const u8 *,STAGE_OBJECT+0x20) + 12 * 0xB0;
+        const s16 *p = (const s16 *)(R(const u8 *,R(u32,node+0x8C)+4) + side * 8);
+        for (axis = 0; axis < 3; ++axis) {
+            int v = p[axis] * 1536;
+            point[axis] = (v < 0 ? v + 0xFFF : v) >> 12;
+        }
+    }
+    for (axis = 0; axis < 3; ++axis) {
+        R(s32,actor+A_BASE+axis*4) /= TINY;
+        R(s32,actor+A_SCALE+axis*4) /= TINY;
+        R(s32,actor+A_MODEL+axis*4) /= TINY;
+    }
+    R(s32,actor+A_LENGTH) /= TINY;
+    /* BAG1 drops its id-based Y offsets here; BAG2's compensate a model's origin, so they shrink with the model. */
+    y = R(s32,actor+A_ANCHOR+4) / TINY;
+    Robo1_Move(actor, 0, point[0] + rel_x);
+    Robo1_Move(actor, 1, point[1] + y);
+    Robo1_Move(actor, 2, point[2] + rel_z);
+}
+
+/* Replaces the shared Bag1Stage_ApplyFraming in this stage (camera.c calls it first every frame). The shared scale
+ * helper is the once-only guard: it changes the base scale only on the frame after a bind, and only then is the
+ * actor placed. Match_ReplayReset (Retry) does not rebind: it restores current values from the base and anchors
+ * set here. A companion keeps its offset from its dancer, BAG1-sized (784/520 framing, then /8 for tiny actors):
+ * BAG1's own companion and id-10 rules are that offset /8 (0x280 -> 0x50, 0x100 -> 0x20). */
+void Bag1Stage_ApplyFraming(void)
+{
+    int side, k, boss = R(u8,ROBO_BOSS);
+    for (side = 0; side < 2; ++side) {
+        u32 main = ACTOR(side * 2);
+        int giant = side == boss, mx = main ? R(s32,main+A_ANCHOR) : 0, mz = main ? R(s32,main+A_ANCHOR+8) : 0;
+        for (k = 1; k >= 0; --k) {          /* the companion first, while its dancer is still at the native anchor */
+            u32 actor = ACTOR(side * 2 + k);
+            int base, rel_x = 0, rel_z = 0;
+            if (!actor)
+                continue;
+            base = R(s32,actor+A_BASE);
+            Bag1Stage_ApplyActorScale(actor);
+            if (R(s32,actor+A_BASE) == base)
+                continue;                   /* not a fresh bind */
+            if (k) {
+                rel_x = (R(s32,actor+A_ANCHOR) - mx) * 784 / 520;
+                rel_z = (R(s32,actor+A_ANCHOR+8) - mz) * 784 / 520;
+                if (!giant) {
+                    rel_x /= TINY;
+                    rel_z /= TINY;
+                }
+            }
+            Robo1_Place(actor, side, giant, rel_x, rel_z);
+        }
+    }
+}
+
+/* The giant under the street until the rise, then up over the rise clip's 4 beats. BAG1 hides him at +0x1000 and
+ * the clip itself carries the rise (an approximation: the clip is not played here, see STAGE.md). Absolute writes,
+ * so the restarted clock of a Retry replays it. */
+static void Robo1_Rise(u32 giant)
+{
+    int t = XA_CLOCK - Robo1_RiseTick(), length = 4 * (BEAT_TIME(1) - BEAT_TIME(0)), off;
+    if (length <= 0)
+        length = 1;
+    if (t >= length + 2)
+        return;                             /* risen: the engine owns his Y again */
+    off = t < 0 ? HIDDEN_Y : t >= length ? 0 : HIDDEN_Y - HIDDEN_Y * t / length;
+    R(s32,giant+A_CUR+4) = R(s32,giant+A_ANCHOR+4) + off;
+}
+
+/* Per-frame entry (Main 80013E18 calls it in place of Camera_BuildMatrix on this stage). */
+void Robo1Stage_Frame(void)
+{
+    int boss = Robo1_BossSide(), i;
+    u32 giant = boss < 2 ? ACTOR(boss * 2) : 0;
+    const u32 *paths = R(const u32 *,STAGE_OBJECT+0xA4);
+    R(u8,ROBO_BOSS) = (u8)boss;
+    R(u32,ROBO_GIANT) = giant;
+    R(s32,ROBO_GIANT_Y) = giant ? (XA_CLOCK < Robo1_RiseTick() ? HIDDEN_Y : 0) : 0x7FFFFFFF;
+    /* Indexed by the actor's own +5 byte (0/1 dancers, 2/3 companions, side = bit 0), the index the executable's
+     * Clip_RootOffset edit reads (tools/robo1_studio.py root_motion_edits). */
+    for (i = 0; i < 4; ++i)
+        R(u8,ROBO_TINY+i) = 0;
+    for (i = 0; i < 4; ++i)
+        if (ACTOR(i))
+            R(u8,ROBO_TINY+(R(u8,ACTOR(i)+5) & 3)) = (i >> 1) != boss;
+    /* BAG1 stage+0x68: [0] intro, [1] boss spline, [2..6] boss solo shots, [7..11] dancer solo shots, [12..16]
+     * Fever-sequence shots. The package's path list holds ST_ROBO's paths 1..16 after the 28 ported ones. */
+    /* ST_ROBO's paths 1..ROBO_HEAP_PATHS follow the 28-entry list's terminator in the same child, in the same
+     * [size][data] encoding (the loader 800140EC builds pointers in place and stops at the terminator, so the 28-slot
+     * camera ABI with the native result paths at 22..27 is unchanged; check_port_compatibility.py). Path 11 is path 8
+     * (byte-identical); paths 12..16 are in the stage window (ROBO_DBI_PATHS: 5 pointers). tools/robo1_stage.py
+     * explains the memory budget. */
+    R(u32,ROBO_PATH_TABLE) = paths[0];
+    {
+        const u8 *q = (const u8 *)paths[ROBO_PATHS_AT-1];
+        q += (((const u32 *)q)[-1] & ~3u) + 4;          /* past path 27 and the list terminator */
+        for (i = 1; i <= ROBO_HEAP_PATHS; ++i) {
+            u32 n = *(const u32 *)q & ~3u;
+            if (!n) {                                   /* no (more) stage paths in the child: the intro path */
+                R(u32,ROBO_PATH_TABLE+4*i) = paths[0];
+                continue;
+            }
+            R(u32,ROBO_PATH_TABLE+4*i) = (u32)(q + 4);
+            q += 4 + n;
+        }
+    }
+    R(u32,ROBO_PATH_TABLE+4*11) = R(u32,ROBO_PATH_TABLE+4*8);
+    for (i = 12; i < 17; ++i)
+        R(u32,ROBO_PATH_TABLE+4*i) = R(u32,ROBO_DBI_PATHS+4*(i-12));
+    FridaCamera_Update();
+    if (giant)
+        Robo1_Rise(giant);
+    /* BAG1 800197B4: with the giant on side 0 the intro shot is mirrored (focus flag 4 negates eye and target X). */
+    if (boss == 0 && XA_CLOCK < SONG_START) {
+        R(s32,ROBO_EYE) = -R(s32,ROBO_EYE);
+        R(s32,ROBO_TARGET) = -R(s32,ROBO_TARGET);
+        FridaCamera_Angle();
+        Camera_BuildMatrix();
+    }
+}
+
+/* ST_ROBO 801E3030..801E3134 (crowd object updater 801E3000): s1 = XZ distance from the giant to the object
+ * (BAG1 +0x36F4 / +0x36FC = BAG2 spawn +0x810 / +0x818), s0 = his +0x43A0; both 0x7FFFFFFF with no giant. */
+int Robo1_GiantQuery(const u8 *object)
+{
+    u32 giant = R(u32,ROBO_GIANT);
+    int dx, dz;
+    if (!giant)
+        return 0x7FFFFFFF;
+    dx = R(s32,giant+A_SPAWN) - *(const s32 *)(object + 0x18);
+    dz = R(s32,giant+A_SPAWN+8) - *(const s32 *)(object + 0x20);
+    return Math_SquareRoot(dx * dx + dz * dz);
+}
+
+/* The shared presentation helpers this file links against (camera.c is built with BAG1_PRESENTATION_EXTERNAL):
+ * the one implementation in bag1_presentation.h, its framing renamed out of the way (unused here). */
+extern void Hud_DrawBanner_80092A10(void);
+extern void Hud_DrawBanner_80092B28(void);
+#define BAG1_PRESENTATION_LINKAGE
+#define Bag1Stage_ApplyFraming Bag1Stage_ApplyFraming_Shared
+#include "../../frida_stage/readable/bag1_presentation.h"
+#undef Bag1Stage_ApplyFraming

@@ -1305,6 +1305,33 @@ after BAG2 Capoeira's stage 10 in the ring. Tools `capoeira1_assets.py`, `capoei
   BUST2E19 channels 3/6 (27,152 sectors). E21's free channel 6 holds 3000 rows, too few for a 173 s song.
 - Not ported (BAG2-only): the UFO abduction attack, the spaceship (model child 3) and its palette cycle. His attack is
   BAG1's light column on the victim (`capoeira1_beam.c`).
+### Robo-Z (BAG1) ("Robo-Z (1G)", roster id 38, 2026-11-14): stage memory, load delays, stage 11
+
+Per-port records: `notes/robo1_port/` (PLAN, STAGE, OVERLAY, research/STAGE11_BAG1.md). Shared rules that came out of it:
+- **Stage memory budget (runtime).** The scene loader keeps a stage's model and camera child in a heap; later
+  allocations follow it directly and end at player 1's model buffer (800DDF98 at runtime). Native stages keep at most
+  102,932 B there; 40 KB more froze the game at the first frame (an interrupt storm, black screen). The stage row is
+  also read whole into the load buffer at 800DDF98 (natives at most 517,844 B). Keep a ported stage's model + camera
+  child and its file within those (robo1_stage KEPT_LIMIT / FILE_LIMIT, tested). Extra data goes in the stage window
+  after the body (below PACKAGE_LIMIT), not in the kept children.
+- **Camera child ABI stays 28 entries** (gate). Extra stage paths may follow the list's terminator in the same child
+  (the loader 800140EC builds pointers in place and stops there); a stage whose director takes the BAG1 stage-11
+  branches reads the common bank only at entries 0..5 and 10, so the other common entries may be 1-frame stubs.
+- **Load delays in hand-written stage asm.** Unicorn does not emulate them; DuckStation does. Robo-Z's roster reader
+  used a loaded byte in the next instruction and his boss never appeared. Every hand-written block needs a static
+  hazard check (test_robo1_stage.test_no_load_delay_hazards_in_the_stage_code).
+- **Final-address reads in a stage row.** A RESERVED block in the new data area (e.g. RosterState) has no Studio
+  address, so the global relink shifts a read of its final address by SHIFT. `native_tables.linked_ranges` now asks a
+  stage module for `linked_ranges(base)` (words kept as built); EXCLUDE only covers table readers.
+- **BAG2 stage 11 (Robo-Z Gold) in Debug Stage Select.** The first stage INIT of a debug match already applies the VS
+  rule (the Robo-Z Gold side is the giant), but Pause > RETRY re-runs INIT under game type 1 and the CPU became the
+  giant (runtime-confirmed on candidate 83c21997). `tools/robo1_studio.py` stage11_edits makes a debug match
+  (g_CE_DebugRoute[0] == 3) take the VS branch; test_robo1_studio runs retail and edited INIT for every case.
+- **Root motion on a stage-11-style ported stage:** BAG2's Clip_RootOffset divides root motion by 8 only on its own
+  stage 11; robo1_studio.root_motion_edits adds "track 198 and the stage's per-actor tiny flag" in place (retail
+  results unchanged elsewhere, tested side by side).
+- Table pitfalls: CharAnimBlock (80056704) is u16[18][2] (Robo-Z Gold's Fever row is 28, not 47); the retail id-11
+  HUD label reads ROBO-Z GOLD (the port crops ROBO-Z).
 
 ## 7a. Adding a character (2026-11-02, read this first)
 

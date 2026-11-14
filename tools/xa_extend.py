@@ -47,7 +47,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 SECTOR = 2336
 RETAIL = ROOT / 'extracted/USA/XA'
 OUT = ROOT / 'BAG2_build/generated/port_songs'
-PORT_SONGS = ('build_shorty1', 'build_hiro1', 'build_kittyn1', 'build_capoeira1')   # modules with song_placements(); later ports add theirs here
+PORT_SONGS = ('build_shorty1', 'build_hiro1', 'build_kittyn1', 'build_capoeira1', 'build_robo1')   # modules with song_placements(); later ports add theirs here
 GEN = 2                                    # bump to invalidate cached outputs
 ROWS_PER_SECOND = 18.75                    # one channel's sectors a second (150 sectors / 8 channels)
 GUARD_ROWS = 150                           # 8 s of silent rows after the duration entry's cutoff (the drive's

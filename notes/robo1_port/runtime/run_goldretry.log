@@ -1,0 +1,5 @@
+PASS gold retry: first match: dances past beat 8 {'beats': [10, 28], 'p': [(11, 0), (2, 0)]}
+PASS gold retry: before Retry P1 is the giant {'side': 0, 'game_type': 1, 'route': '038b'}
+PASS gold retry: after Retry: dances past beat 8 {'beats': [49, 68], 'p': [(11, 0), (2, 0)]}
+PASS gold retry: after Retry P1 is still the giant (VS rule) {'side': 0, 'game_type': 1, 'route': '038b'}
+ALL PASS []

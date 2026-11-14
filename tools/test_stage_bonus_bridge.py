@@ -20,7 +20,7 @@ spec.loader.exec_module(cpu)
 BASE = 0x801DB1B8
 STAGES = {'Frida': 41, 'Hamm': 49, 'Pinky': 150, 'Gas-O': 210, 'Heat (BAG1)': 230, 'Strike (BAG1)': 152, 'Kelly (BAG1)': 591,
           'Shorty (BAG1)': 599, 'Hiro (BAG1)': 607, 'Kitty-N (BAG1)': 615,
-          'Capoeira (BAG1)': 623}
+          'Capoeira (BAG1)': 623, 'Robo-Z (BAG1)': 631}
 FRIDA_VALUE, HAMM_VALUE = 0x800188B4, 0x800396E0
 
 
@@ -40,9 +40,9 @@ class StageBonusBridge(unittest.TestCase):
 
     def test_generated_stages_point_their_update_slot_at_the_callback(self):
         import capoeira1_stage, gaso_stage, heat1_stage, hiro1_stage, kelly1_stage, kittyn1_stage, pinky_stage
-        import shorty1_stage, strike1_stage
+        import robo1_stage, shorty1_stage, strike1_stage
         for module in (capoeira1_stage, gaso_stage, heat1_stage, hiro1_stage, kelly1_stage, kittyn1_stage, pinky_stage,
-                       shorty1_stage, strike1_stage):
+                       robo1_stage, shorty1_stage, strike1_stage):
             self.assertEqual(module.build()[1][bonus.UPDATE_SLOT], bonus.ADDRESS, module.__name__)
 
     def test_the_callback_requests_the_bonus_only_on_the_tick(self):
