@@ -226,4 +226,22 @@ def install(g):
         print('PTR', stage, RESULTS['before'], RESULTS['after'], flush=True)
         finish()
 
-    g.update(gptr=gptr, gvs=gvs, gdebug=gdebug, gcamp=gcamp, gattack=gattack, snapshot=snapshot, expect=expect, sample=sample)
+    def gcss():
+        """Select-screen names: P1 Robo-Z (1G) beside P2 Robo-Z Gold, then each side switches variant (L1/R1), then
+        ONE PLAYER as Robo-Z (1G). Screenshots and Select_NameLabels[11] after every step."""
+        def lab(name):
+            time.sleep(.6)
+            save(name)
+            RESULTS.setdefault('labels', {})[name] = rt(0x800A2F00 + 11 * 8, 8).hex()
+        g['boot'](speed=2); g['two_player'](); time.sleep(1)
+        pick(0, 'robo1'); pick(1, 'gold'); lab('p1_robo1_p2_gold')
+        tap('R1', .5, 1); tap('R1', .5, 1); lab('p1_robo1_p2_robo1')
+        tap('L1', .5, 0); tap('L1', .5, 0); lab('p1_gold_p2_robo1')
+        tap('R1', .5, 1); tap('R1', .5, 1); lab('p1_gold_p2_gold')
+        g['boot'](speed=2); g['one_player'](); time.sleep(1)
+        pick(0, 'robo1'); lab('1p_robo1')
+        tap('L1', .5, 0); tap('L1', .5, 0); lab('1p_gold')
+        check('css run', True)
+        finish()
+
+    g.update(gcss=gcss, gptr=gptr, gvs=gvs, gdebug=gdebug, gcamp=gcamp, gattack=gattack, snapshot=snapshot, expect=expect, sample=sample)

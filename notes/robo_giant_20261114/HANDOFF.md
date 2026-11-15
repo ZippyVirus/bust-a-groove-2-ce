@@ -105,13 +105,29 @@ ports' effects that land on a giant victim stay sized by the (small) attacker, a
 Integration: `python tools/robo1_studio.py --apply` now also applies the view sites (71 components), the stage-11
 INIT view, Hamm's burger and Frida's wolf.
 
+## Select screen: ROBO-Z, not ROBO-Z GOLD (2026-11-15, third commit)
+
+User: "For Robo-Z's first groove character on the css, ensure that 'Gold' is removed". BAG2's name art for object
+11 is one two-line rect (164x50, label sheet 2): ROBO-Z over GOLD, whose ascenders reach into the first line's
+bottom rows. The registry gives a variant `name_rows` / `name_width` (Robo-Z (1G)'s two variants: 25 rows, chosen on
+the live select screen: 26..30 leave GOLD's tops, 22..23 cut ROBO-Z's outline). The variant package (built per
+build, not Studio C) sets Select_NameLabels[object] for the side about to be drawn and restores it after: frame()
+prepares side 0, label() after side 0 prepares side 1, label() after side 1 restores. To make room (the package had
+0 bytes left, 7,800 > 7,680 with the crop), the 1st Groove texels (1,056 B) moved out of the package into the
+select extras row at 800D9100 (the gap after the Heat portrait); the package is now 7,020 bytes.
+Files: `decomp/character_select/readable/select_variants/select_variants.c`, `tools/select_variants.py`,
+`tools/select_variants.json`, `test_robo1_port.test_select_name_drops_gold`. Gate 825 OK (`build6.log`).
+Runtime (`gcss`, `shots/css_names_final.png`): P1 Robo-Z (1G) beside P2 Robo-Z Gold, both switched with L1/R1 in
+both directions, ONE PLAYER: ROBO-Z + 1st Groove for the 1G variants, ROBO-Z GOLD for Gold's. Pre-existing failures
+outside the gate (same in the base worktree): test_select_variants x3, test_select_stats_labels, test_gaso_port
+select_wiring.
+
 ## Open items (not done)
 
 1. Done 2026-11-15 (section above).
 2. **Two giants on BAG2's stage 11**: no native "both giant" state (STAGE11_SIDE.md "Both-giant design"); the rider
    view now gives it a cheap half (+3 = 0 makes every attack site treat both as giants), but Actor_BindData's shrink,
    the helicopter controller and placement (801DB7CC) still need edits.
-3. **CSS "Gold" for Robo-Z (1G)**: the select screen draws the family's name art (ROBO-Z GOLD) for every variant of
-   object 11; needs per-variant name art in the select C (Studio C import, lock).
+3. Done 2026-11-15 (section above).
 4. Robo-Z (1G)'s own volley on stage 25 against a giant/tiny victim (BAG1 ports' attacks) not runtime-checked here.
 5. Floor tiles under the hidden building are BAG1's dark asphalt cell (texture cell 2); left as is.

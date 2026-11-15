@@ -225,6 +225,17 @@ class RoboZBag1PortTests(unittest.TestCase):
         o = St.DISPATCH2 - 0x801DB1B8
         self.assertEqual(body[o:o + St.DONE - St.DISPATCH2], St.dispatch2_words() + St.TAIL_34)
 
+    def test_select_name_drops_gold(self):
+        """The select screen shows ROBO-Z, not ROBO-Z GOLD, for his variants: the registry crops object 11's name to
+        its first 25 rows (select_variants name_rows; user request 2026-11-15), and the package carries the crop."""
+        import select_variants as SV
+        _, doc = SV.load_registry()
+        families, variants, _ = SV.resolve(doc, SV.build_facts())
+        mine = [v for v in variants if v['identity'] == ID]
+        self.assertEqual([v['name_crop'] for v in mine], [(25, 0), (25, 0)])
+        self.assertTrue(all(v['name_crop'] == (0, 0) for v in variants if v['identity'] != ID))
+        self.assertIn('{ 25, 0 },', SV.registry_c(families, variants))
+
     def test_robo_slot_marks_its_template(self):
         """The record writes BRANCH[slot] = 11 for both slots, the stage-11 dispatch's Robo-Z test (template_branches)."""
         import roster as R
