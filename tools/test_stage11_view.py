@@ -83,6 +83,20 @@ class Selection(unittest.TestCase):
             self.assertEqual(new >> 26, 0x2B)                                    # sw
 
 
+class CapoeiraCostume2(unittest.TestCase):
+    def test_costume_2_loads_the_patched_costume_1_rows(self):
+        """The only dancer rows without a Studio component are BAG2 Capoeira's costume 2 (161/162). They hold Strike
+        (1G)'s packages since his port; every reader of 161/162 is redirected to 89/90 (the costume-1 overlays, whose
+        Studio components take the view words), so costume 2 runs the patched code (2026-11-15)."""
+        import hamm_studio as hs
+        import port_registry
+        import stage11_view as V
+        _, report = V.select(hs.Plan())
+        self.assertEqual(sorted(report.get('no_component', [])), [161, 162])
+        aliases = port_registry.row_table()
+        self.assertEqual((aliases.get(161), aliases.get(162)), (89, 90))
+
+
 class Stage11Init(unittest.TestCase):
     """BAG2 Robo-Z Gold's INIT sets the view (+3 = 11, +6 = +4) and keeps the retail clear (robo1_studio 1c)."""
     def test_init_view_words(self):

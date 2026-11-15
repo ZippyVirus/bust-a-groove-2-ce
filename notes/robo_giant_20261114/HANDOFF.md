@@ -125,9 +125,14 @@ select_wiring.
 ## Open items (not done)
 
 1. Done 2026-11-15 (section above).
-2. **Two giants on BAG2's stage 11**: no native "both giant" state (STAGE11_SIDE.md "Both-giant design"); the rider
-   view now gives it a cheap half (+3 = 0 makes every attack site treat both as giants), but Actor_BindData's shrink,
-   the helicopter controller and placement (801DB7CC) still need edits.
+2. **Two giants on BAG2's stage 11**: attempted 2026-11-15 and not shipped (STAGE11_BOTH.md, code in
+   `both_attempt/`). Switching the stage kind to 2 (Comet's, the one kind with no special code) for that match makes
+   every rider test full size, but the kind byte also indexes nine per-stage engine tables (callbacks, chart, clip
+   groups, timelines): the cold boot hung on Chart_Load, then in the first match frames. A working version needs those
+   nine entries rerouted in the INIT and Comet's restored in the shared stage-load path on every later load.
+   Two Robo-Zs there keep the committed rule: P2 is the giant, P1 rides the helicopter.
+6. BAG2 Capoeira's costume 2 (resolved 2026-11-15, no change): rows 161/162 hold Strike (1G)'s packages and every
+   reader goes to rows 89/90 (port_registry.row_table), which carry the view words; `test_stage11_view.CapoeiraCostume2`.
 3. Done 2026-11-15 (section above).
 4. Robo-Z (1G)'s own volley on stage 25 against a giant/tiny victim (BAG1 ports' attacks) not runtime-checked here.
 5. Floor tiles under the hidden building are BAG1's dark asphalt cell (texture cell 2); left as is.

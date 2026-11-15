@@ -192,7 +192,8 @@ def select(plan):
             targets = [(rows[row], 0)]
             if row + COSTUME2 in rows:
                 targets.append((rows[row + COSTUME2], 0))
-            else:                                                 # no Studio component (BAG2 Capoeira costume 2)
+            else:   # BAG2 Capoeira costume 2: rows 161/162 hold Strike (1G)'s packages, and the game loads
+                    # costume 2 from rows 89/90 (port_registry.row_table, ROW_ALIASES), patched here already
                 report.setdefault('no_component', []).append(row + COSTUME2)
         name0 = targets[0][0]
         base = int(next(c['base'] for c in plan.m['components'] if c['name'] == name0), 16)
