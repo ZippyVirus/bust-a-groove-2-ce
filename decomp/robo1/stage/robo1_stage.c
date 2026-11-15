@@ -6,10 +6,13 @@
  * notes/robo1_port/STAGE.md.
  *
  * BAG1 (SCUS_942.63) decides everything on stage 11 by GIANT(actor) = "id 11 with the CPU flag", so a boss exists only
- * in a 1-player match against Robo-Z; versus has none. CE reproduces that with ONE predicate, Robo1_BossSide():
- *     a genuine 1P campaign match (g_GameType 1, not a Debug Stage Select match: g_CE_DebugRoute[0] != 3, user decision
- *     2026-11-13) whose CPU side (g_ActiveSide ^ 1) holds Robo-Z (1G) (bound slot id SLOT_FIRST + side, g_Roster[side]
- *     == ROBO_ROSTER) -> that side is the boss; anything else -> 2 (no boss: VS rules).
+ * in a 1-player match against Robo-Z; versus has none. CE first reproduced that (2026-11-14 port); the user then asked
+ * (2026-11-14) for Robo-Z to be a giant whenever he dances on this stage, on either side, in 1P, VS and Debug Stage
+ * Select alike. ONE predicate, Robo1_GiantMask(): game type 1 or 2 -> every side holding a Robo-Z (BAG2 Robo-Z Gold,
+ * native id 11, or Robo-Z (1G), bound slot SLOT_FIRST + side with g_Roster[side] == ROBO_ROSTER) is a giant; Debug
+ * Practice, Dance View and the rest keep the VS layout. The camera's boss (BAG1's single GIANT) is side 1 whenever it
+ * is a giant, else side 0 (BAG1's own mirrored case); two giants keep BAG1's unmirrored boss camera, side 0's giant
+ * stands where the left building was (hidden for that match) and both get BAG1's boss solo shots.
  * Its result is cached once per frame (and at stage INIT) in ROBO_STATE; everything else reads the cache:
  *   - placement and scale (Bag1Stage_ApplyFraming, which this file supplies in place of the shared one): BAG1 800307AC;
  *   - the BAG1 director's GIANT/HUMAN tests (tools/robo1_stage.py replaces each by a call to a trampoline that compares
@@ -30,9 +33,35 @@ typedef unsigned int u32;
 #ifndef ROBO_STATE
 #error "ROBO_STATE must come from tools/robo1_stage.py"
 #endif
-#define ROBO_BOSS    (ROBO_STATE + 0x0)     /* u8: boss side 0/1, 2 = none */
+#define ROBO_BOSS    (ROBO_STATE + 0x0)     /* u8: the camera's boss side 0/1 (side 1 when both are giants), 2 = none */
+#define ROBO_GIANTS  (ROBO_STATE + 0x1)     /* u8: giant sides, bit 0 = side 0, bit 1 = side 1 (NEW CE 2026-11-14) */
+#define ROBO_DEPTHED (ROBO_STATE + 0x2)     /* u8: the stage's node depth biases were pushed back (once per load) */
+
+/* BAG1 800379D8 (stage 11, every match): the stage nodes are drawn with the OT base 800774E4 + 0x90, i.e. sorted 0x24
+ * OT entries deeper, so the 1/8-size dancers on the rooftops are not hidden behind the large roof polygons (whose OT
+ * slot is the average depth of two corners, often nearer the camera than the tiny dancer's feet). BAG2 gives every
+ * stage node its own s16 OT bias (g_StageObject+0x10, one per node in draw order; Stage_DrawNode 80029E7C..80029EB0
+ * adds bias*4 to the OT pointer 8006EE88 around Mesh_Draw), so the same rule is "every bias + 0x24", applied once
+ * per stage load (the flag is zero in the package; Retry re-runs INIT but keeps the package). */
+#define BAG1_STAGE_DEPTH 0x24
 #define ROBO_GIANT   (ROBO_STATE + 0x4)     /* u32: the boss actor, 0 = none (the director trampolines read it) */
 #define ROBO_GIANT_Y (ROBO_STATE + 0x8)     /* s32: BAG1 giant +0x43A0 as the crowd reads it */
+#ifndef ROBO_GIANT2
+#error "ROBO_GIANT2 must come from tools/robo1_stage.py"
+#endif
+/* ROBO_GIANT2 (u32): the other giant actor when both sides are giants, else 0 (the solo/attack trampolines read it). */
+
+/* Two giants (NEW CE 2026-11-14, user request "Robo-Z giant on either side"): side 1 keeps BAG1's spot at the origin,
+ * side 0 stands where the left building was (stage nodes LEFT_BUILDING.., hidden for that match). The building's
+ * world footprint is x -2949..-1090, z -2994..-1135 (node 37, model translation (-4063, 1784, -4423) * 1536 >> 12). */
+#define LEFT_BUILDING       37              /* node 37 and its children 38..40 (tools/robo1_stage.py LEFT_BUILDING) */
+#define LEFT_BUILDING_NODES 4
+#ifndef GIANT2_X
+#define GIANT2_X (-1462)                    /* under the left rooftop point (node 12 point 0) */
+#endif
+#ifndef GIANT2_Z
+#define GIANT2_Z (-1506)
+#endif
 #define ROBO_PATH_TABLE ROBO_PATHS          /* 17 words: BAG1 stage+0x68 table (ST_ROBO paths 0..16) */
 /* u8[4] indexed by actor +5 (0/1 dancers, 2/3 companions): 1 = a tiny dancer. BAG1 80015EC4 divides a tiny dancer's root-motion offset
  * by 8; BAG2's own twin (Clip_RootOffset 800128CC, 80012980..800129C4) does it only for stage byte 0 == 11 and a human
@@ -70,19 +99,37 @@ extern int Math_SquareRoot(int);            /* BAG1 8004A48C -> BAG2 800452DC */
 extern void FridaCamera_Update(void), FridaCamera_Angle(void), Camera_BuildMatrix(void);
 extern void Bag1Stage_ApplyActorScale(u32 actor);
 
-/* The single predicate (see the header). Only bound slots carry roster ids, so the slot id is checked first:
- * g_Roster keeps the last character a slot held. */
-static __attribute__((noinline)) int Robo1_BossSide(void)
+#define ROBO_GOLD 11                        /* BAG2 Robo-Z Gold's native character id */
+
+/* One side holds a Robo-Z: BAG2's Robo-Z Gold (native id) or Robo-Z (1G) (a bound roster slot). Only bound slots
+ * carry roster ids, so the slot id is checked first: g_Roster keeps the last character a slot held. */
+static int Robo1_IsRobo(int side)
 {
-    int side;
-    if (GAME_TYPE != 1 || DEBUG_ROUTE == 3)
-        return 2;
-    side = ACTIVE_SIDE ^ 1;
-    if ((unsigned)side > 1 || PLAYER_CHAR(side) != SLOT_FIRST + side)
-        return 2;
-    if (((Robo1_RosterOf() >> (side * 8)) & 0xFF) != ROBO_ROSTER)
-        return 2;
-    return side;
+    int slot = PLAYER_CHAR(side);
+    if (slot == ROBO_GOLD)
+        return 1;
+    return slot == SLOT_FIRST + side && ((Robo1_RosterOf() >> (side * 8)) & 0xFF) == ROBO_ROSTER;
+}
+
+/* The single predicate. NEW CE rule (user request 2026-11-14, replacing BAG1's "the CPU Robo-Z in a 1P match"):
+ * every side holding a Robo-Z is a giant, in 1P (campaign and Debug Stage Select) and VS alike; Debug Practice,
+ * Dance View and the other game types keep the VS layout. Returns the giant mask (bit = side). */
+static __attribute__((noinline)) int Robo1_GiantMask(void)
+{
+    int side, mask = 0;
+    if (GAME_TYPE != 1 && GAME_TYPE != 2)
+        return 0;
+    for (side = 0; side < 2; ++side)
+        if (Robo1_IsRobo(side))
+            mask |= 1 << side;
+    return mask;
+}
+
+/* The camera's boss (BAG1's single giant): side 1 whenever it is a giant, so two giants keep BAG1's unmirrored boss
+ * camera; side 0 alone is BAG1's own mirrored case (the CPU Robo-Z on side 0). */
+static int Robo1_BossOf(int mask)
+{
+    return mask & 2 ? 1 : mask & 1 ? 0 : 2;
 }
 
 /* BAG1 8002445C: every dancer's pre-song motion 0x69 is requested when the XA clock reaches 2*T0 - T1 - 0x1DB; for
@@ -95,8 +142,11 @@ static int Robo1_RiseTick(void)
 /* Stage INIT (before BAG1's INIT): the cache for INIT's light preset. Actors may not exist yet. */
 void Robo1Stage_InitState(void)
 {
-    R(u8,ROBO_BOSS) = (u8)Robo1_BossSide();
+    int mask = Robo1_GiantMask();
+    R(u8,ROBO_BOSS) = (u8)Robo1_BossOf(mask);
+    R(u8,ROBO_GIANTS) = (u8)mask;
     R(u32,ROBO_GIANT) = 0;
+    R(u32,ROBO_GIANT2) = 0;
     R(s32,ROBO_GIANT_Y) = 0x7FFFFFFF;
 }
 
@@ -113,9 +163,10 @@ static void Robo1_Move(u32 actor, int axis, int to)
 static void Robo1_Place(u32 actor, int side, int giant, int rel_x, int rel_z)
 {
     int axis, y, point[3];
-    if (giant) {                            /* the origin at his full (framed) scale */
-        Robo1_Move(actor, 0, rel_x);
-        Robo1_Move(actor, 2, rel_z);
+    if (giant) {                            /* the origin at his full (framed) scale; side 0 of two giants: GIANT2 */
+        int both = R(u8,ROBO_GIANTS) == 3 && side == 0;
+        Robo1_Move(actor, 0, (both ? GIANT2_X : 0) + rel_x);
+        Robo1_Move(actor, 2, (both ? GIANT2_Z : 0) + rel_z);
         return;
     }
     /* node-12 point [side] of the stage model, BAG1 `*3*512>>12` (stage scale 1536, rounding toward zero) */
@@ -147,10 +198,10 @@ static void Robo1_Place(u32 actor, int side, int giant, int rel_x, int rel_z)
  * BAG1's own companion and id-10 rules are that offset /8 (0x280 -> 0x50, 0x100 -> 0x20). */
 void Bag1Stage_ApplyFraming(void)
 {
-    int side, k, boss = R(u8,ROBO_BOSS);
+    int side, k, mask = R(u8,ROBO_GIANTS);
     for (side = 0; side < 2; ++side) {
         u32 main = ACTOR(side * 2);
-        int giant = side == boss, mx = main ? R(s32,main+A_ANCHOR) : 0, mz = main ? R(s32,main+A_ANCHOR+8) : 0;
+        int giant = mask >> side & 1, mx = main ? R(s32,main+A_ANCHOR) : 0, mz = main ? R(s32,main+A_ANCHOR+8) : 0;
         for (k = 1; k >= 0; --k) {          /* the companion first, while its dancer is still at the native anchor */
             u32 actor = ACTOR(side * 2 + k);
             int base, rel_x = 0, rel_z = 0;
@@ -190,11 +241,23 @@ static void Robo1_Rise(u32 giant)
 /* Per-frame entry (Main 80013E18 calls it in place of Camera_BuildMatrix on this stage). */
 void Robo1Stage_Frame(void)
 {
-    int boss = Robo1_BossSide(), i;
-    u32 giant = boss < 2 ? ACTOR(boss * 2) : 0;
+    int mask = Robo1_GiantMask(), boss = Robo1_BossOf(mask), i;
+    u32 giant = boss < 2 ? ACTOR(boss * 2) : 0, giant2 = mask == 3 ? ACTOR(0) : 0;
     const u32 *paths = R(const u32 *,STAGE_OBJECT+0xA4);
+    if (!R(u8,ROBO_DEPTHED)) {
+        int n = 0, objects = STAGE_OBJECT[1];
+        const u8 *counts = R(const u8 *,STAGE_OBJECT+0x08);
+        s16 *bias = R(s16 *,STAGE_OBJECT+0x10);
+        for (i = 0; i < objects; ++i)
+            n += counts[i];
+        for (i = 0; i < n; ++i)
+            bias[i] += BAG1_STAGE_DEPTH;
+        R(u8,ROBO_DEPTHED) = 1;
+    }
     R(u8,ROBO_BOSS) = (u8)boss;
+    R(u8,ROBO_GIANTS) = (u8)mask;
     R(u32,ROBO_GIANT) = giant;
+    R(u32,ROBO_GIANT2) = giant2;
     R(s32,ROBO_GIANT_Y) = giant ? (XA_CLOCK < Robo1_RiseTick() ? HIDDEN_Y : 0) : 0x7FFFFFFF;
     /* Indexed by the actor's own +5 byte (0/1 dancers, 2/3 companions, side = bit 0), the index the executable's
      * Clip_RootOffset edit reads (tools/robo1_studio.py root_motion_edits). */
@@ -202,7 +265,14 @@ void Robo1Stage_Frame(void)
         R(u8,ROBO_TINY+i) = 0;
     for (i = 0; i < 4; ++i)
         if (ACTOR(i))
-            R(u8,ROBO_TINY+(R(u8,ACTOR(i)+5) & 3)) = (i >> 1) != boss;
+            R(u8,ROBO_TINY+(R(u8,ACTOR(i)+5) & 3)) = !(mask >> (i >> 1) & 1);
+    /* Two giants: the left building (where side 0's tiny dancer would stand) is hidden so side 0's giant has room.
+     * Node +0xA0 is the draw type the stage's own hooks write (0 = hidden; BAG1 +0xF0). */
+    if (mask == 3) {
+        u8 *nodes = R(u8 *,STAGE_OBJECT+0x20);
+        for (i = 0; i < LEFT_BUILDING_NODES; ++i)
+            R(u32,nodes+(LEFT_BUILDING+i)*0xB0+0xA0) = 0;
+    }
     /* BAG1 stage+0x68: [0] intro, [1] boss spline, [2..6] boss solo shots, [7..11] dancer solo shots, [12..16]
      * Fever-sequence shots. The package's path list holds ST_ROBO's paths 1..16 after the 28 ported ones. */
     /* ST_ROBO's paths 1..ROBO_HEAP_PATHS follow the 28-entry list's terminator in the same child, in the same
@@ -230,6 +300,8 @@ void Robo1Stage_Frame(void)
     FridaCamera_Update();
     if (giant)
         Robo1_Rise(giant);
+    if (giant2)
+        Robo1_Rise(giant2);
     /* BAG1 800197B4: with the giant on side 0 the intro shot is mirrored (focus flag 4 negates eye and target X). */
     if (boss == 0 && XA_CLOCK < SONG_START) {
         R(s32,ROBO_EYE) = -R(s32,ROBO_EYE);
@@ -241,15 +313,24 @@ void Robo1Stage_Frame(void)
 
 /* ST_ROBO 801E3030..801E3134 (crowd object updater 801E3000): s1 = XZ distance from the giant to the object
  * (BAG1 +0x36F4 / +0x36FC = BAG2 spawn +0x810 / +0x818), s0 = his +0x43A0; both 0x7FFFFFFF with no giant. */
+static int Robo1_Distance(u32 giant, const u8 *object)
+{
+    int dx = R(s32,giant+A_SPAWN) - *(const s32 *)(object + 0x18);
+    int dz = R(s32,giant+A_SPAWN+8) - *(const s32 *)(object + 0x20);
+    return Math_SquareRoot(dx * dx + dz * dz);
+}
+
+/* With two giants (NEW CE) the crowd reacts to the nearer one. */
 int Robo1_GiantQuery(const u8 *object)
 {
-    u32 giant = R(u32,ROBO_GIANT);
-    int dx, dz;
+    u32 giant = R(u32,ROBO_GIANT), giant2 = R(u32,ROBO_GIANT2);
+    int d, d2;
     if (!giant)
         return 0x7FFFFFFF;
-    dx = R(s32,giant+A_SPAWN) - *(const s32 *)(object + 0x18);
-    dz = R(s32,giant+A_SPAWN+8) - *(const s32 *)(object + 0x20);
-    return Math_SquareRoot(dx * dx + dz * dz);
+    d = Robo1_Distance(giant, object);
+    if (giant2 && (d2 = Robo1_Distance(giant2, object)) < d)
+        d = d2;
+    return d;
 }
 
 /* The shared presentation helpers this file links against (camera.c is built with BAG1_PRESENTATION_EXTERNAL):

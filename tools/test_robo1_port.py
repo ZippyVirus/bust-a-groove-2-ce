@@ -217,12 +217,23 @@ class RoboZBag1PortTests(unittest.TestCase):
         self.assertEqual(row[off:off + len(tim)], tim)
         self.assertLessEqual(V.ROBO1_PREVIEW + len(tim), V.ROW_LIMIT)
 
-    def test_bag2_stage11_debug_edit_shipped(self):
-        """BAG2 Robo-Z Gold's stage (row 241) carries the Debug Stage Select dispatch (robo1_studio.stage11_edits)."""
+    def test_bag2_stage11_giant_dispatch_shipped(self):
+        """BAG2 Robo-Z Gold's stage (row 241) carries the giant-Robo-Z dispatch (robo1_studio.stage11_edits, 2026-11-14:
+        a Robo-Z side is the giant; supersedes the 2026-11-13 Debug Stage Select dispatch) and the retail 3/4 tail."""
         import robo1_studio as St
         body = f.kids(self.game[241])[0][12:]
-        o = St.DISPATCH - 0x801DB1B8
-        self.assertEqual(body[o:o + 72], St.dispatch_words())
+        o = St.DISPATCH2 - 0x801DB1B8
+        self.assertEqual(body[o:o + St.DONE - St.DISPATCH2], St.dispatch2_words() + St.TAIL_34)
+
+    def test_robo_slot_marks_its_template(self):
+        """The record writes BRANCH[slot] = 11 for both slots, the stage-11 dispatch's Robo-Z test (template_branches)."""
+        import roster as R
+        import roster_template_branches as TB
+        from port_registry import ROSTER
+        me = next(p for p in ROSTER if p['id'] == ID)
+        self.assertTrue(me.get('template_branches'))
+        for side in (0, 1):
+            self.assertEqual(TB.branch_value(me, R.SLOT_FIRST + side), 11)
 
 
 if __name__ == '__main__':

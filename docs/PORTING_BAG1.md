@@ -1333,6 +1333,31 @@ Per-port records: `notes/robo1_port/` (PLAN, STAGE, OVERLAY, research/STAGE11_BA
 - Table pitfalls: CharAnimBlock (80056704) is u16[18][2] (Robo-Z Gold's Fever row is 28, not 47); the retail id-11
   HUD label reads ROBO-Z GOLD (the port crops ROBO-Z).
 
+### Giant Robo-Z on either side (2026-11-14, both Robo stages): shared findings
+
+Record: `notes/robo_giant_20261114/HANDOFF.md` (BAG2 stage-11 map `STAGE11_SIDE.md`, kind-11 site scan
+`STAGE11_SITES.md`). User rule: a Robo-Z (BAG2 Robo-Z Gold or Robo-Z (1G)) is a giant on either side of either Robo
+stage, in 1P, VS and Debug Stage Select; supersedes the 2026-11-13/14 "CPU Robo-Z in 1P only" and "debug = VS" rules.
+- **"Is this dancer a Robo-Z" from Studio code: BRANCH[id] == 11.** `roster_template_branches.BRANCH` (80028A00, code
+  area, final exe only) is the identity for native ids and holds a bound slot's template when its record takes
+  `template_branches`; a template with no id-specific BRANCH code (11) can take it purely as an identity marker. No
+  resident code was needed (the roster code area has 0 bytes of slack: Roster_Bind cannot grow).
+- **BAG2's own stage 11 always has exactly one giant** (`g_Stage11Side`, the other side 1/14 in the helicopter);
+  a "both giant" value does not exist: every reader compares for equality, so 2/-1 makes both riders and the
+  helicopter controller dereferences `actor[side]` out of range. Two Robo-Zs there: P2 is the giant (open item).
+- **BAG1's stage-11 OT offset matters for tiny dancers.** BAG1 800379D8 sorts the stage 0x24 OT entries deeper on
+  stage 11 (every match), or the large roof quads (OT slot = average of two corner depths) hide the 1/8 dancers' feet.
+  BAG2's equivalent is the per-node s16 OT bias list at g_StageObject+0x10 (Stage_DrawNode adds bias*4 to the OT
+  pointer 8006EE88 around Mesh_Draw; no clamp anywhere, depth = (SZa + SZb) >> 3).
+- **Hiding a stage node** = its type word +0xA0 = 0 (Stage_DrawNode draws type 1 only). Faces the hidden node always
+  covered may be untextured (BAG1 left the walls behind ST_ROBO's left building as flat F3/F4 polygons):
+  `robo1_stage.texture_hidden_wall` copies the wall's own FT4 quads down, snapping to its vertex grid.
+- **Open: BAG2 characters' attacks on a BAG1 stage-11 stage.** Kind 0 hosts never take BAG2's 159 per-overlay
+  kind-11 "rider" branches (effect sizes /14 or /10, heights, ring particles, Tsutomu's attack camera), so a tiny
+  BAG2 dancer's attack effects are full size; Heat's partly appear at street height. `STAGE11_SITES.md` classifies
+  every site (one-word stage-pointer swap possible at 68 per overlay copy + 15 exe; 32 must keep the real stage:
+  calls into the stage-11 overlay at 801E3C1C/801E3C78, BindData/RequestClip/RootOffset, the camera).
+
 ## 7a. Adding a character (2026-11-02, read this first)
 
 Adding a character is a registry record plus assets. Design, measured limits and evidence:

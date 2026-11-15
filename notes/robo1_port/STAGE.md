@@ -151,3 +151,11 @@ every other stage, stage 11 included, keeps the retail result (test_robo1_studio
 | robovs: 2P VS, P1 Robo-Z Gold v P2 Robo-Z (1G), stage 25 | PASS: no giant, both tiny |
 | robocpu: ONE PLAYER, P1 Heat, first rival Robo-Z (1G) (route written at select) | PASS: boss side 1, giant at the origin scale 132, Heat 16 on the rooftop (`shots/robocpu_cpu_boss.png` matches BAG1 `runtime/bag1/shots/b2.png`) |
 | stageonly / charonly bisection | see section 7 |
+
+## 11. Superseded rule (2026-11-14, giant Robo-Z on either side)
+
+User request 2026-11-14: Robo-Z is a giant whenever he dances on this stage or on BAG2 Robo-Z Gold's, on either side,
+with BAG1's boss camera. `Robo1_GiantMask()` replaces `Robo1_BossSide()`: in 1P and VS (Debug Stage Select too) every
+side holding a Robo-Z (Gold or (1G)) is a giant; two giants stand at the origin (P2) and under the left rooftop (P1,
+node 37 hidden, walls behind it textured); the camera's boss is P2 when he is a giant. BAG1 800379D8's OT offset is now
+reproduced (section 8 listed it as left out). Record: `notes/robo_giant_20261114/HANDOFF.md`.

@@ -325,11 +325,13 @@ class Robo1StageTests(unittest.TestCase):
     def test_trampolines(self):
         tr = {k: int(v, 16) for k, v in self.report['trampolines'].items() if k.startswith('t_')}
         actor = ACTOR_AT[2]
+        self.assertEqual({k for k in (n.split('_')[1] for n in tr)} >= {'id', 'cpu', 'bid', 'bcpu', 'side0'}, True)
         for name, entry in tr.items():
             kind = name.split('_')[1]
-            for boss, giant in ((2, 0), (1, actor), (0, ACTOR_AT[0])):
+            # (boss side, boss actor, second giant): none, P2 alone, P1 alone (BAG1 mirror), both (boss = side 1)
+            for boss, giant, giant2 in ((2, 0, 0), (1, actor, 0), (0, ACTOR_AT[0], 0), (1, actor, ACTOR_AT[0])):
                 e = Emu(self.full)
-                e.put(S.STATE, boss, 1); e.put(S.STATE+4, giant)
+                e.put(S.STATE, boss, 1); e.put(S.STATE+4, giant); e.put(S.GIANT2, giant2)
                 if kind == 'side0':
                     d = name.split('_')[2]
                     e.call(entry)
@@ -339,8 +341,14 @@ class Robo1StageTests(unittest.TestCase):
                 for value in (actor, ACTOR_AT[0], 0):
                     e.reg(r, value)
                     e.call(entry, **{r: value})
-                    want = (11 if kind == 'id' else 1) if giant and value == giant else 0
+                    hit = giant and (value == giant or (not kind.startswith('b') and giant2 and value == giant2))
+                    want = (11 if kind in ('id', 'bid') else 1) if hit else 0
                     self.assertEqual(e.reg(d), want, (name, boss, hex(value)))
+
+    def test_mirror_sites_compare_with_the_boss_only(self):
+        got = {int(s, 16): v.split()[0] for s, v in self.report['director_sites'].items()}
+        for site, kind in got.items():
+            self.assertEqual(kind.startswith('b'), site in S.MIRROR_SITES, hex(site))
 
     def test_package_limit_and_slots(self):
         self.assertLessEqual(S.BASE+len(self.full), S.PACKAGE_LIMIT)
@@ -411,18 +419,29 @@ class Robo1StageTests(unittest.TestCase):
         e.call(self.sym['Robo1Stage_InitState'])
         return e.get(S.STATE, 1, False)
 
+    def giants(self, **kw):
+        e = self.match(**kw)
+        e.call(self.sym['Robo1Stage_InitState'])
+        return e.get(S.STATE, 1, False), e.get(S.GIANTS, 1, False)
+
     def test_predicate(self):
-        """One rule: a genuine 1P match whose CPU side holds Robo-Z (1G) -> that side; else 2 (VS rules)."""
-        self.assertEqual(self.boss(), 1)                                        # human P1, CPU Robo-Z P2
-        self.assertEqual(self.boss(active=1, roster=(38, 0)), 0)                # human P2, CPU Robo-Z P1
-        self.assertEqual(self.boss(active=1, roster=(0, 38)), 2)                # Robo-Z is the human
-        for game_type in (0, 2, 3, 4, 5):
-            self.assertEqual(self.boss(game_type=game_type), 2, game_type)      # VS, Debug Practice, Dance View...
-        self.assertEqual(self.boss(debug=3), 2)                                 # Debug Stage Select match
-        self.assertEqual(self.boss(debug=2), 1)                                 # only marker 3 is a debug match
-        self.assertEqual(self.boss(roster=(0, 37)), 2)                          # another roster character
-        self.assertEqual(self.boss(slots=(25, 11)), 2)                          # BAG2 Robo-Z Gold, stale g_Roster
-        self.assertEqual(self.boss(roster=(38, 38), active=0), 1)
+        """NEW CE rule (2026-11-14): every side holding a Robo-Z (Robo-Z (1G) in a bound slot, or BAG2's Robo-Z Gold,
+        native id 11) is a giant in 1P and VS (Debug Stage Select too); the camera's boss is side 1 when it is one."""
+        self.assertEqual(self.giants(), (1, 2))                                 # P2 Robo-Z (1G)
+        self.assertEqual(self.giants(active=1), (1, 2))                         # human or CPU: same
+        self.assertEqual(self.giants(roster=(38, 0)), (0, 1))                   # P1 Robo-Z (1G) alone: BAG1 mirror
+        self.assertEqual(self.giants(roster=(38, 38)), (1, 3))                  # both
+        self.assertEqual(self.giants(slots=(11, 26)), (1, 3))                   # P1 Robo-Z Gold, P2 Robo-Z (1G)
+        self.assertEqual(self.giants(slots=(25, 11), roster=(0, 0)), (1, 2))    # P2 Robo-Z Gold
+        self.assertEqual(self.giants(slots=(11, 3), roster=(0, 38)), (0, 1))    # stale g_Roster on a native slot
+        self.assertEqual(self.giants(roster=(0, 37)), (2, 0))                   # another roster character
+        self.assertEqual(self.giants(roster=(0, 0)), (2, 0))
+        for game_type in (2,):
+            self.assertEqual(self.giants(game_type=game_type), (1, 2))
+        for debug in (2, 3):
+            self.assertEqual(self.giants(debug=debug), (1, 2))                  # Debug Stage Select: same rule
+        for game_type in (0, 3, 4, 5):
+            self.assertEqual(self.giants(game_type=game_type, roster=(38, 38)), (2, 0), game_type)
 
     def frame(self, e):
         """Robo1Stage_Frame with FridaCamera_Update stubbed, so its first step (Bag1Stage_ApplyFraming, this stage's
@@ -445,7 +464,8 @@ class Robo1StageTests(unittest.TestCase):
 
     def test_versus_both_tiny_on_the_rooftops(self):
         """VS (BAG1 runtime proxy: both scale 16 at about (-1490, 1096, -1490) / (1450, 1096, -1460))."""
-        for kw in (dict(game_type=2), dict(debug=3), dict(roster=(0, 0))):
+        for kw in (dict(game_type=2, roster=(0, 0)), dict(debug=3, roster=(0, 37)), dict(roster=(0, 0)),
+                   dict(game_type=3)):
             e, (p1, p2) = self.place(**kw)
             self.assertEqual(e.get(S.STATE, 1, False), 2)
             for p, point in ((p1, [-1462, 1000, -1506]), (p2, [1462, 1000, -1506])):
@@ -468,6 +488,62 @@ class Robo1StageTests(unittest.TestCase):
         self.assertEqual(p2['cur'][1], p2['anchor'][1]+0x1000)
         self.assertEqual(e.get(S.STATE+8), 0x1000)
         self.assertEqual(e.read(S.TINY, 4), bytes((1, 0, 0, 0)))         # by actor +5: only the human (side 0) is tiny
+
+    def test_two_giants_and_the_hidden_left_building(self):
+        e = self.match(roster=(38, 38))
+        for n in range(S.LEFT_BUILDING - 1, S.LEFT_BUILDING + 5):
+            e.put(NODES+n*0xB0+0xA0, 1)
+        e.put(XA_CLOCK, 0)
+        self.frame(e)
+        p1, p2 = ACTOR_AT[0], ACTOR_AT[2]
+        self.assertEqual((e.get(S.STATE, 1, False), e.get(S.GIANTS, 1, False)), (1, 3))
+        self.assertEqual((e.get(S.STATE+4, signed=False), e.get(S.GIANT2, signed=False)), (p2, p1))
+        self.assertEqual([e.get(p1+0x1514), e.get(p2+0x1514)], [132, 132])
+        self.assertEqual([e.get(p1+0x1524), e.get(p1+0x152C)], [-1462, -1506])
+        self.assertEqual([e.get(p2+0x1524), e.get(p2+0x152C)], [0, 0])
+        self.assertEqual(e.read(S.TINY, 4), bytes(4))
+        # both hidden under the street before the rise
+        for a in (p1, p2):
+            self.assertEqual(e.get(a+0x14BC) - e.get(a+0x1528), 0x1000)
+        self.assertEqual([e.get(NODES+n*0xB0+0xA0) for n in range(S.LEFT_BUILDING - 1, S.LEFT_BUILDING + 5)],
+                         [1, 0, 0, 0, 0, 1])
+        # the crowd reacts to the nearer giant
+        obj = 0x80120000
+        e.put(obj+0x18, -1462+30); e.put(obj+0x20, -1506+40)
+        self.assertEqual(e.call(self.sym['Robo1_GiantQuery'], a0=obj), 50)
+
+    def test_stage_nodes_sorted_deeper_once(self):
+        """BAG1 800379D8: the stage draws 0x24 OT entries deeper on stage 11 (every match); BAG2's per-node s16 OT
+        biases (g_StageObject+0x10) get +0x24 once per stage load, Retry (flag kept) adds nothing."""
+        e = self.match(game_type=2, roster=(0, 0))
+        counts, biases = 0x80104000, 0x80104100
+        e.write(STAGE_OBJ+1, bytes([2])); e.put(STAGE_OBJ+0x08, counts); e.put(STAGE_OBJ+0x10, biases)
+        e.write(counts, bytes([2, 3]))
+        e.write(biases, struct.pack('<6h', 0, -4, 10, 0, 7, 99))
+        for _ in range(3):
+            e.call(self.sym['Robo1Stage_Frame'])
+        self.assertEqual(struct.unpack('<6h', e.read(biases, 12)), (0x24, 0x20, 0x2E, 0x24, 0x2B, 99))
+        self.assertEqual(e.get(S.STATE+2, 1, False), 1)
+        self.assertEqual(self.at(S.STATE+2, 1), b'\0')                 # zero in the package: once per load
+
+    def test_one_giant_keeps_the_left_building(self):
+        for kw in (dict(), dict(roster=(38, 0))):
+            e = self.match(**kw)
+            e.put(NODES+S.LEFT_BUILDING*0xB0+0xA0, 1)
+            self.frame(e)
+            self.assertEqual(e.get(NODES+S.LEFT_BUILDING*0xB0+0xA0), 1, kw)
+            self.assertEqual(e.get(S.GIANT2), 0, kw)
+
+    def test_left_building_is_under_the_left_rooftop(self):
+        """Node 37 (and children 38..40) is the building whose roof carries node 12's point 0 (the left rooftop)."""
+        model = S.stage_model(S.source())
+        nodes, _, _ = f.conv.M.parse_model(model)
+        n = nodes[S.LEFT_BUILDING]
+        tx, ty, tz = struct.unpack_from('<3i', n['xform'], 24)
+        v = n['mesh']['verts']
+        lo = [min(p[k] for p in v) for k in range(3)]; hi = [max(p[k] for p in v) for k in range(3)]
+        self.assertTrue(tx+lo[0] < -3899 < tx+hi[0] and tz+lo[2] < -4018 < tz+hi[2])
+        self.assertEqual([i for i, m in enumerate(nodes) if m['a'] == S.LEFT_BUILDING], [38, 39, 40])
 
     def test_boss_side_0_and_the_mirrored_intro(self):
         e = self.match(active=1, roster=(38, 0))

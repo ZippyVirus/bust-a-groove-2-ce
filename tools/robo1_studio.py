@@ -3,7 +3,10 @@
 NEW CE port tool (2026-11-13), tools/kittyn1_studio.py's recipe: every change carries the current bytes as its guard,
 so a second run changes nothing (and stops at its first guard). Decisions: notes/robo1_port/PLAN.md.
 
-1. Debug Stage Select on BAG2 Robo-Z Gold's stage (stage11_edits(); user request 2026-11-13: "Ensure that Robo-Z's
+1. BAG2 Robo-Z Gold's stage INIT (stage11_edits()). Since 2026-11-14 it applies dispatch2 (section 1b below: a Robo-Z
+   side is the giant, user request "Robo-Z giant ... either side"); the 2026-11-13 debug dispatch described here is
+   kept as the guard's accepted earlier state.
+   Debug Stage Select on BAG2 Robo-Z Gold's stage (user request 2026-11-13: "Ensure that Robo-Z's
    2nd groove stage in stage select maintains its same behavior as in 2 player versus").
    Studio component "Robo-Z Gold" (Stages, archive row 241, body at 801DB1B8). Its INIT 801DB290 (Confirmed:
    notes/robo1_port/research/bag2_stage241.lst) sets g_Stage11Side 801EA08C, the side that stays full size while the
@@ -104,14 +107,107 @@ def dispatch_words():
     return b''.join(struct.pack('<I', x) for x in w)
 
 
+# 1b. Giant Robo-Z on either side (NEW CE, 2026-11-14, user request: "Robo-Z giant ... either side"; supersedes 1).
+# A dancer is a Robo-Z when BRANCH[its id] == 11: BRANCH (80028A00, tools/roster_template_branches.py) is the identity
+# for native ids (BAG2 Robo-Z Gold is id 11) and holds a bound slot's template when its record takes
+# template_branches (Robo-Z (1G): template 11; no BRANCH site has id-11 code). BRANCH is code area at its final
+# address (not moved by the relink; Studio keeps retail words there, the table exists in the linked executable,
+# where this runs). The INIT dispatch 801DB2D4..801DB35F (35 words; retail or the 2026-11-13 edit above) is
+# rewritten in place and keeps the retail types-3/4 tail 801DB360..801DB36B:
+#     side = 1 (801DB2B0, retail)
+#     game type 1 or 2: P2 a Robo-Z -> side 1 (both Robo-Z: side 1, P1 rides the helicopter); P1 a Robo-Z -> side 0
+#     game type 2 otherwise: side 1 (retail: a P1 Robo-Z Gold is a Robo-Z here)
+#     game type 1 otherwise: Debug Stage Select (route 3) side 1, else g_ActiveSide == 0 (retail / the 2026-11-13 rule)
+#     game types 3, 4: g_ActiveSide (retail tail)
+DISPATCH2, DISPATCH2_END = 0x801DB2D4, 0x801DB360
+BRANCH = 0x80028A00
+ACTOR_LO = 0xE30                        # g_Actors 80060E30 off v0 = 0x80060000 (retail operand, as 801DB328)
+TAIL_34 = bytes.fromhex('b8fb4390000000008ca0a3a2')   # 360 lbu v1, g_ActiveSide(v0) / nop / sb v1, g_Stage11Side(s5)
+T3, A1 = 11, 5
+
+
+def retail_dispatch2():
+    """Retail 801DB2D4..801DB36B (the Robo-Z Gold stage body in extracted/USA/BUST2.BIN, archive row 241)."""
+    import bag2_model_edit as M
+    b = (ROOT / 'extracted/USA/BUST2.BIN').read_bytes()
+    dbi = M.kids(M.entry(b, 241))[0]
+    o = 12 + DISPATCH2 - 0x801DB1B8
+    return dbi[o:o + DONE - DISPATCH2]
+
+
+def dispatch2_words():
+    """The new 35 words at 801DB2D4 (NEW CE code; same registers in, exits DONE or the retail 3/4 tail)."""
+    hi = lambda a: (a + 0x8000) >> 16
+    lo = lambda a: a - (hi(a) << 16)
+    assert hi(BRANCH) == hi(DEBUG_ROUTE)
+    code, labels, fix = [], {}, []
+    pc = lambda: DISPATCH2 + 4 * len(code)
+
+    def br(op, rs, rt, label):
+        fix.append((len(code), op, rs, rt, label)); code.append(0)
+
+    def jd(label):
+        fix.append((len(code), 'j', 0, 0, label)); code.append(0)
+
+    code.append(_i(43, 29, 16, 0x58))                   # 2D4 sw    s0, 0x58(sp)        (retail word, was a delay slot)
+    code.append(_i(9, A0, T2, -1))                      # 2D8 addiu t2, a0, -1
+    code.append(_i(11, T2, T2, 2))                      # 2DC sltiu t2, t2, 2           1P or VS
+    br(4, T2, ZERO, 'types34')                          # 2E0 beqz  t2, types34
+    code.append(_i(9, A0, T2, -3))                      # 2E4 addiu t2, a0, -3          (delay)
+    code.append(_i(15, ZERO, V0, 0x8006))               # 2E8 lui   v0, 0x8006
+    code.append(_i(35, V0, V1, ACTOR_LO))               # 2EC lw    v1, actor[0]
+    code.append(_i(35, V0, A1, ACTOR_LO + 8))           # 2F0 lw    a1, actor[1]
+    code.append(_i(15, ZERO, T0, hi(BRANCH)))           # 2F4 lui   t0, 0x8003
+    code.append(_i(36, V1, T1, 4))                      # 2F8 lbu   t1, 4(v1)           P1's id
+    code.append(_i(36, A1, T3, 4))                      # 2FC lbu   t3, 4(a1)           P2's id
+    code.append(_r(0, T1, T0, T1, 0, 0x21))             # 300 addu  t1, t1, t0
+    code.append(_r(0, T3, T0, T3, 0, 0x21))             # 304 addu  t3, t3, t0
+    code.append(_i(36, T1, T1, lo(BRANCH)))             # 308 lbu   t1, BRANCH(t1)
+    code.append(_i(36, T3, T3, lo(BRANCH)))             # 30C lbu   t3, BRANCH(t3)
+    code.append(_i(14, T1, T1, 11))                     # 310 xori  t1, t1, 11          0: P1 is a Robo-Z
+    code.append(_i(14, T3, T3, 11))                     # 314 xori  t3, t3, 11          0: P2 is a Robo-Z
+    br(4, T3, ZERO, 'done')                             # 318 beqz  t3, done            P2 Robo-Z: side 1
+    code.append(_i(9, ZERO, V0, 1))                     # 31C addiu v0, zero, 1         (delay)
+    br(5, T1, ZERO, 'no_robo')                          # 320 bnez  t1, no_robo
+    code.append(_i(9, ZERO, T1, 3))                     # 324 addiu t1, zero, 3         (delay; no_robo's constant)
+    jd('done')                                          # 328 j     done
+    code.append(_i(40, S5, ZERO, SIDE_LO))              # 32C sb    zero, g_Stage11Side (delay) P1 Robo-Z: side 0
+    labels['no_robo'] = pc()
+    br(5, A0, V0, 'done')                               # 330 bne   a0, v0, done        VS: side 1
+    code.append(_i(36, T0, T0, lo(DEBUG_ROUTE)))        # 334 lbu   t0, g_CE_DebugRoute (delay)
+    code.append(_i(15, ZERO, V0, 0x8006))               # 338 lui   v0, 0x8006
+    code.append(_i(32, V0, V1, ACTIVE_SIDE_LO))         # 33C lb    v1, g_ActiveSide
+    code.append(0)                                      # 340 nop                       (load delay)
+    br(4, T0, T1, 'done')                               # 344 beq   t0, t1, done        Debug Stage Select: VS rule
+    code.append(_i(11, V1, T2, 1))                      # 348 sltiu t2, v1, 1           (delay) the CPU side (retail)
+    jd('done')                                          # 34C j     done
+    code.append(_i(40, S5, T2, SIDE_LO))                # 350 sb    t2, g_Stage11Side   (delay)
+    labels['types34'] = pc()
+    code.append(_i(11, T2, T2, 2))                      # 354 sltiu t2, t2, 2           types 3, 4
+    br(4, T2, ZERO, 'done')                             # 358 beqz  t2, done
+    code.append(_i(15, ZERO, V0, 0x8006))               # 35C lui   v0, 0x8006          (delay) -> retail tail 360
+    labels['done'] = DONE
+    for k, op, rs, rt, label in fix:
+        at = DISPATCH2 + 4 * k
+        code[k] = _j(labels[label]) if op == 'j' else _b(op, rs, rt, at, labels[label])
+    assert DISPATCH2 + 4 * len(code) == DISPATCH2_END, hex(DISPATCH2 + 4 * len(code))
+    return b''.join(struct.pack('<I', x) for x in code)
+
+
 def stage11_edits(p):
-    have = p.get(STAGE11, DISPATCH, len(RETAIL))
-    new = dispatch_words()
+    """The current dispatch at 801DB2D4: retail, or retail with the 2026-11-13 debug edit, becomes dispatch2."""
+    have = p.get(STAGE11, DISPATCH2, DONE - DISPATCH2)
+    retail = retail_dispatch2()
+    new = dispatch2_words() + TAIL_34
     if have == new:
         return
-    assert have == RETAIL, f'{STAGE11} {DISPATCH:08X}: not the retail stage-11 dispatch'
-    p.put(STAGE11, DISPATCH, new, 'Robo-Z Gold stage INIT: a Debug Stage Select match (g_CE_DebugRoute 3, game type '
-          '1) picks the giant side by the VS rule (NEW CE, robo1_studio.py)', True)
+    o = DISPATCH - DISPATCH2
+    debug = retail[:o] + dispatch_words() + retail[o + len(RETAIL):]
+    assert retail[o:o + len(RETAIL)] == RETAIL and retail[-12:] == TAIL_34
+    assert have in (retail, debug), f'{STAGE11} {DISPATCH2:08X}: not the retail or 2026-11-13 stage-11 dispatch'
+    p.put(STAGE11, DISPATCH2, dispatch2_words(), 'Robo-Z Gold stage INIT: a Robo-Z side (BRANCH[id] == 11: Robo-Z '
+          'Gold or a template-11 roster Robo-Z) is the giant in 1P and VS; otherwise retail, Debug Stage Select by the '
+          'VS rule (NEW CE, robo1_studio.py)', True)
 
 
 # ---------------------------------------------------------------------------------------------------------------

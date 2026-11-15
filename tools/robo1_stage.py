@@ -14,7 +14,7 @@ Layout (Kitty-N (1G)'s, the package lives in his roster stage row):
   BASE+0x000 timeline (28 B, Heat's)  BASE+0x040 chart
   BASE+0x100 stub / init wrapper / roster reader / fixed-slot SFX wrapper   BASE+0x500 draw wrapper
   BASE+0x700 hype, +0x701 previous hype, +0x704 BAG1 game-flow flags word (80068704), +0x708 last beat (Kitty's)
-  BASE+0x70C ROBO_STATE (boss side, giant actor, giant +0x43A0), BASE+0x718 emulated BAG1 bytes (80061560,
+  BASE+0x70C ROBO_STATE (boss side, giant mask, depth flag, giant actor, giant +0x43A0), BASE+0x728 second giant, BASE+0x718 emulated BAG1 bytes (80061560,
              80067498, 8006872A), BASE+0x720 the director's fake stage pointer, BASE+0x730 the fake stage object
              (byte 0 = 11, +0x68 = ROBO_PATHS), BASE+0x7A0 ROBO_PATHS (17 words, filled per frame)
   BASE+0x800 texture records (8 + terminator; BAG1 80058DE4 = per-stage table 80058F94[11])
@@ -40,11 +40,15 @@ What his stage needs (each asserted below):
   - BAG1 exe calls: the shared table plus Kelly's/Gas-O's 8004D044, Heat (BAG1)'s 8004B56C and 8004B53C (exact twin
     8004616C); 80035A30 is a private copy (Heat (BAG1)'s / Kitty-N's).
 
-Stage 11 (BAG1 USA, 1P vs VS; the one predicate is Robo1_BossSide in decomp/robo1/stage/robo1_stage.c):
-  - placement / scale / rise: robo1_stage.c (Bag1Stage_ApplyFraming replaced on this stage);
+Stage 11 (BAG1 USA; the one predicate is Robo1_GiantMask in decomp/robo1/stage/robo1_stage.c; since 2026-11-14 every
+side holding a Robo-Z is a giant in 1P and VS, user request, superseding BAG1's "CPU Robo-Z in 1P"):
+  - placement / scale / rise: robo1_stage.c (Bag1Stage_ApplyFraming replaced on this stage); two giants: side 0 at
+    GIANT2_X/Z with the left building (node 37 + 38..40) hidden, its two neighbours' hidden walls textured
+    (HIDDEN_WALLS, texture_hidden_wall);
   - camera: the shared BAG1 director (tools/frida_camera.py) built with 800979D4 -> a fake stage object (byte 0 = 11:
     BAG1's S11 branches always; +0x68 = ST_ROBO's 17 paths) and its GIANT/HUMAN actor tests -> trampolines
-    comparing the actor with the boss actor (DIRECTOR_SITES);
+    comparing the actor with the boss actor (MIRROR_SITES) or either giant (every other site, DIRECTOR_SITES);
+  - BAG1 800379D8's stage-11 OT offset: every stage node's OT bias + 0x24 once per load (robo1_stage.c);
   - Fever/win/lose shots: the shared camera.c (ported paths 22..27 kept; ST_ROBO's paths 1..16 follow at 28..43).
 """
 import json
@@ -88,6 +92,9 @@ STATE = BASE+0x70C                      # robo1_stage.c ROBO_STATE: +0 boss side
 MODE, SOUND_MODE, PRACTICE_SIDE = BASE+0x718, BASE+0x71C, BASE+0x71A   # emulated 80061560 / 80067498 / 8006872A
 FAKE_PTR, FAKE_STAGE, PATHS = BASE+0x720, BASE+0x730, BASE+0x7A0
 TINY = BASE+0x724                       # u8[4]: tiny dancer per actor slot (for a root-motion edit in the exe)
+GIANT2 = BASE+0x728                     # u32: side 0's giant actor when both sides are giants (NEW CE 2026-11-14)
+GIANTS = STATE+1                        # u8: giant sides mask (robo1_stage.c ROBO_GIANTS)
+LEFT_BUILDING = 37                      # stage model node 37 (+ children 38..40): the left building, hidden for two giants
 HYPE1, HYPE2 = 5000, 14999
 CHART_TABLE, CHART = 0x800513DC, 0x8005128C
 CHART_TIMING = (818, 6768, 264)
@@ -157,6 +164,10 @@ DIRECTOR_SITES = {
     0x80018B4C: 'cpu', 0x80018BEC: 'id', 0x80018BFC: 'cpu',                         # side-1 solo
     0x80018D64: 'cpu', 0x80018D84: 'cpu',                                           # attack: attacker CPU / victim
 }
+# MIRROR tests (BAG1 GIANT(side0): mirror the boss camera) compare with the camera's boss only ('bid'/'bcpu'); every
+# other test accepts either giant (NEW CE 2026-11-14: Robo-Z is a giant on either side, two giants possible; the
+# camera's boss is side 1 then, so two giants keep BAG1's unmirrored boss camera while both get boss solo shots).
+MIRROR_SITES = (0x80017B5C, 0x80017B6C, 0x80017C7C, 0x80017C8C, 0x80018750, 0x80018760)
 
 
 def source(path=SOURCE):
@@ -335,7 +346,7 @@ def compile_c(base, camera_base, creport, symbols):
     shadow = lambda old: state+old-0x800612B0
     defs = [f'-DBAG1_CAMERA_STATE={state:#x}u', f'-DBAG1_CAMERA_EXTRA={extras:#x}u',
             f'-DBAG1_SOLO_TICKS={creport["solo_ticks"]}', f'-DROBO_STATE={STATE:#x}u', f'-DROBO_PATHS={PATHS:#x}u',
-            f'-DROBO_PATHS_AT={ROBO_PATHS_AT}', f'-DROBO_HEAP_PATHS={HEAP_PATHS}', f'-DROBO_DBI_PATHS={DBI_PATHS:#x}u', f'-DROBO_TINY={TINY:#x}u', f'-DROBO_ROSTER={ROSTER_ID}', f'-DSLOT_FIRST={SLOT_FIRST}',
+            f'-DROBO_PATHS_AT={ROBO_PATHS_AT}', f'-DROBO_HEAP_PATHS={HEAP_PATHS}', f'-DROBO_DBI_PATHS={DBI_PATHS:#x}u', f'-DROBO_TINY={TINY:#x}u', f'-DROBO_GIANT2={GIANT2:#x}u', f'-DROBO_ROSTER={ROSTER_ID}', f'-DSLOT_FIRST={SLOT_FIRST}',
             f'-DROBO_EYE={shadow(0x80061418):#x}u', f'-DROBO_TARGET={shadow(0x80061398):#x}u']
     objs = []
     for src, extra in ((ROOT/'decomp/frida_stage/readable/camera.c', ['-DBAG1_PRESENTATION_EXTERNAL', '-DBAG1_SCALE_EXTERNAL']),
@@ -365,8 +376,9 @@ def compile_c(base, camera_base, creport, symbols):
 
 
 def tramp_source(kinds):
-    """Trampolines: id/cpu (R, D) compare R with the boss actor (ROBO_GIANT, 0 = none); side0 returns BOSS == 0."""
-    giant, boss = STATE+4, STATE
+    """Trampolines: bid/bcpu (R, D) compare R with the boss actor (ROBO_GIANT, 0 = none); id/cpu also accept the
+    second giant (GIANT2, 0 = none); side0 returns BOSS == 0."""
+    giant, boss, giant2 = STATE+4, STATE, GIANT2
     hi = lambda a: (a+0x8000) >> 16 & 0xFFFF
     lo = lambda a: a & 0xFFFF if a & 0xFFFF < 0x8000 else (a & 0xFFFF)-0x10000
     src = []
@@ -379,20 +391,29 @@ def tramp_source(kinds):
  jr ra
  sltiu {d}, at, 1''')
             continue
-        value = 11 if kind == 'id' else 1
+        value = 11 if kind in ('id', 'bid') else 1
+        second = '' if kind.startswith('b') else f'''
+ lui at, {hi(giant2)}
+ lw at, {lo(giant2)}(at)
+ nop
+ beq at, zero, n_{kind}_{r}_{d}
+ nop
+ beq at, {r}, y_{kind}_{r}_{d}
+ nop'''
         src.append(f'''t_{kind}_{r}_{d}:
  lui at, {hi(giant)}
  lw at, {lo(giant)}(at)
  nop
  beq at, zero, n_{kind}_{r}_{d}
  nop
- bne at, {r}, n_{kind}_{r}_{d}
- nop
- jr ra
- addiu {d}, zero, {value}
+ beq at, {r}, y_{kind}_{r}_{d}
+ nop{second}
 n_{kind}_{r}_{d}:
  jr ra
- addu {d}, zero, zero''')
+ addu {d}, zero, zero
+y_{kind}_{r}_{d}:
+ jr ra
+ addiu {d}, zero, {value}''')
     return '\n'.join(src)
 
 
@@ -409,7 +430,7 @@ def director_sites(camera, camera_base, exe):
         w = struct.unpack_from('<I', camera, site-START)[0]
         assert w == (orig & 0xFFFF0000) | (4 if kind == 'id' else 7), (hex(site), hex(w))
         r, d = REGNAMES[(w >> 21) & 31], REGNAMES[(w >> 16) & 31]
-        out.append((site, kind, r, d))
+        out.append((site, 'b'+kind if site in MIRROR_SITES else kind, r, d))
     return out
 
 
@@ -735,7 +756,77 @@ def kitty_draw_source(beats):
 def stage_model(fk):
     model = f.conv.expand_reused_meshes(f.conv.convert(fk[10]))
     assert f.conv.M.parse_model(model)[2] == len(model)
+    for wall in HIDDEN_WALLS:
+        model = texture_hidden_wall(model, **wall)
+    assert f.conv.M.parse_model(model)[2] == len(model)
     return model
+
+
+# NEW CE (2026-11-14, two giants): with the left building (node 37) hidden, two neighbouring walls that face its
+# footprint show their lowest two storeys, which BAG1 left as flat untextured polygons (F3/F4, drawn near black)
+# because node 37 always covered them: the front of the tall building behind it (node 28, plane z -8837, storeys of
+# 694) and the side of the building to its left (node 21, plane x -8678, storeys of about 1057). Each flat polygon is
+# replaced by window quads (FT4), one per column and storey, copied from the quad two storeys above in the same
+# column (same texture cell and palette) and moved down; corners snap to the wall's existing vertices (node 21's grid
+# is irregular by a unit or two), so no seam opens. Invisible in every other match (node 37 covers them).
+# axis: the wall's plane axis (0 = x, 2 = z) at `plane`; `along`: the other horizontal axis; `rows`: the source rows'
+# bottom y, lowest first (two storeys above the replaced ones); `drop`: their distance down; `flat` and `quads`: the
+# counts the assertions expect.
+HIDDEN_WALLS = (
+    dict(node=28, axis=2, plane=-8837, rows=(1387, 2081), drop=1387, span=(-7862, -3897), flat=5, quads=8),
+    dict(node=21, axis=0, plane=-8678, rows=(2112, 3169), drop=2114, span=(-7962, -4010), flat=6, quads=8),
+)
+
+
+def texture_hidden_wall(model, node, axis, plane, rows, drop, span, flat, quads):
+    import bag2_model_edit as E
+    M = f.conv.M
+    along = 2 - axis
+    nodes, _, _ = M.parse_model(model)
+    nd = nodes[node]
+    m = nd['mesh']
+    start, end = m['off'], M.parse_mesh1(model, m['off'])[1]
+    t = struct.unpack_from('<3i', nd['xform'], 24)
+    assert struct.unpack_from('<4h3i', nd['xform'], 0) == (0, 0, 0, 0, 4096, 4096, 4096)      # no rotation, unit scale
+    assert not m['copy_in'] and not m['copy_out']
+    verts = [tuple(v) for v in m['verts']]
+    world = lambda i: tuple(verts[i][k] + t[k] for k in range(3))
+    shifts = {11: (24, 0, 16, 8), 16: (8, 16, 24), 17: (24, 0, 16, 8)}
+    corners = lambda k, r: [(struct.unpack_from('<I', r, 0)[0] >> s) & 0xFF for s in shifts[k]]
+    on_wall = lambda p, lo=span[0] - 30, hi=span[1] + 30: abs(p[axis] - plane) <= 25 and lo <= p[along] <= hi
+    old = [(k, r) for k in (16, 17) for r in m['prims'].get(k, [])]
+    assert len(old) == flat and all(on_wall(world(i)) and world(i)[1] <= rows[0] + 3
+                                    for k, r in old for i in corners(k, r)), f'node {node}: flat wall polygons changed'
+    wall_quads = [r for r in m['prims'][11] if all(on_wall(world(i)) for i in corners(11, r))]
+    levels = sorted({world(i)[1] for r in wall_quads for i in corners(11, r)} |
+                    {world(i)[1] for k, r in old for i in corners(k, r)})
+
+    def snap(p):
+        y = min(levels, key=lambda v: abs(v - p[1]))
+        best = [i for i in range(len(verts)) if abs(world(i)[1] - y) <= 2 and abs(world(i)[along] - p[along]) <= 25
+                and abs(world(i)[axis] - p[axis]) <= 25]
+        if best:
+            return min(best, key=lambda i: sum(abs(world(i)[k] - p[k]) for k in range(3)))
+        verts.append(tuple(p[k] - t[k] if k != 1 else y - t[1] for k in range(3)))
+        return len(verts) - 1
+
+    new = []
+    for r in wall_quads:
+        ys = [world(i)[1] for i in corners(11, r)]
+        if min(abs(min(ys) - y) for y in rows) > 3 or not span[0] - 30 <= min(world(i)[along] for i in corners(11, r)) \
+                or max(world(i)[along] for i in corners(11, r)) > span[1] + 30:
+            continue
+        rec = bytearray(r)
+        w = struct.unpack_from('<I', rec, 0)[0]
+        for s in shifts[11]:
+            p = list(world((w >> s) & 0xFF)); p[1] -= drop
+            w = w & ~(0xFF << s) | snap(p) << s
+        struct.pack_into('<I', rec, 0, w)
+        new.append(bytes(rec))
+    assert len(new) == quads and len(verts) < 256, (node, len(new), len(verts))
+    m = dict(m, verts=verts, prims={k: v for k, v in m['prims'].items() if k not in (16, 17)})
+    m['prims'][11] = m['prims'][11] + new
+    return model[:start] + E.mesh_bytes(m) + model[end:]
 
 
 def node12_points(model):

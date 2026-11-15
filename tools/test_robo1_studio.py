@@ -30,7 +30,9 @@ def stage_body():
     return bytearray(dbi[12:])
 
 
-def run(body, game_type, active, route, p1_id, p2_id):
+def run(body, game_type, active, route, p1_id, p2_id, slots=(25, 26)):
+    """slots: BRANCH[25], BRANCH[26] (a bound slot's template when its record takes template_branches, else itself);
+    BRANCH is the identity for every other id (tools/roster_template_branches.py)."""
     from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
     from unicorn.mips_const import UC_MIPS_REG_SP, UC_MIPS_REG_A1
     mu = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 | UC_MODE_LITTLE_ENDIAN)
@@ -39,10 +41,11 @@ def run(body, game_type, active, route, p1_id, p2_id):
     mu.mem_write((GAME_TYPE) & 0x1FFFFFFF, struct.pack('<h', game_type))
     mu.mem_write((ACTIVE) & 0x1FFFFFFF, bytes([active]))
     mu.mem_write((ROUTE) & 0x1FFFFFFF, bytes([route]))
+    mu.mem_write(S.BRANCH & 0x1FFFFFFF, bytes(range(25)) + bytes(slots) + bytes(range(27, 32)))
     p1, p2 = 0x80100000, 0x80100100
     mu.mem_write((ACTORS) & 0x1FFFFFFF, struct.pack('<II', p1, 0) + struct.pack('<I', p2))
     mu.mem_write((p1 + 4) & 0x1FFFFFFF, bytes([p1_id])); mu.mem_write((p2 + 4) & 0x1FFFFFFF, bytes([p2_id]))
-    mu.mem_write((SIDE) & 0x1FFFFFFF, b'\x7f')
+    mu.mem_write((SIDE) & 0x1FFFFFFF, b'')
     mu.reg_write(UC_MIPS_REG_SP, 0x801FFF00); mu.reg_write(UC_MIPS_REG_A1, 0)
     from unicorn import UC_HOOK_CODE
     mu.hook_add(UC_HOOK_CODE, lambda uc, a, n, d: uc.emu_stop(), begin=STOP, end=STOP)
@@ -52,52 +55,73 @@ def run(body, game_type, active, route, p1_id, p2_id):
     return mu.mem_read(SIDE & 0x1FFFFFFF, 1)[0]
 
 
-class Stage11Debug(unittest.TestCase):
+IDS = ((11, 0), (0, 11), (11, 11), (4, 7), (25, 11), (11, 26), (25, 26), (25, 3), (3, 26))
+
+
+class Stage11Giants(unittest.TestCase):
+    """dispatch2 (2026-11-14): a Robo-Z side (BRANCH[id] == 11) is the giant in game types 1 and 2 (both: side 1); every
+    other case keeps the retail result, and a Debug Stage Select match without a Robo-Z keeps the VS rule (2026-11-13)."""
     @classmethod
     def setUpClass(cls):
         cls.retail = stage_body()
+        o = S.DISPATCH2 - BASE
         cls.edited = bytearray(cls.retail)
-        o = S.DISPATCH - BASE
-        assert bytes(cls.retail[o:o + len(S.RETAIL)]) == S.RETAIL
-        cls.edited[o:o + len(S.RETAIL)] = S.dispatch_words()
+        cls.edited[o:o + S.DISPATCH2_END - S.DISPATCH2] = S.dispatch2_words()
+        assert bytes(cls.edited[S.DISPATCH2_END - BASE:S.DONE - BASE]) == S.TAIL_34
+        cls.debug = bytearray(cls.retail)
+        d = S.DISPATCH - BASE
+        cls.debug[d:d + len(S.RETAIL)] = S.dispatch_words()
 
-    def test_words_disassemble_as_documented(self):
-        import capstone
-        md = capstone.Cs(capstone.CS_ARCH_MIPS, capstone.CS_MODE_MIPS32 | capstone.CS_MODE_LITTLE_ENDIAN)
-        text = [f'{i.mnemonic} {i.op_str}' for i in md.disasm(S.dispatch_words(), S.DISPATCH)]
-        self.assertEqual(len(text), 18)
-        self.assertIn('lbu $t0, -0x12b8($t0)', text)
-        self.assertIn('beq $t0, $t1, 0x801db324', text)
-        self.assertIn('sb $t2, -0x5f74($s5)', text)
-        self.assertIn('bnez $t0, 0x801db360', text)
+    def test_guard_accepts_retail_and_the_debug_edit(self):
+        self.assertEqual(bytes(self.retail[S.DISPATCH2 - BASE:S.DONE - BASE]), S.retail_dispatch2())
+        self.assertEqual(S.retail_dispatch2()[-12:], S.TAIL_34)
 
     def test_no_load_delay_hazard(self):
-        w = [struct.unpack_from('<I', S.dispatch_words(), 4 * k)[0] for k in range(18)]
-        for k in range(17):
+        b = S.dispatch2_words()
+        w = [struct.unpack_from('<I', b, 4 * k)[0] for k in range(len(b) // 4)]
+        for k in range(len(w) - 1):
             op, rt = w[k] >> 26, (w[k] >> 16) & 31
             if op in (32, 33, 35, 36, 37):
                 nxt = w[k + 1]
                 self.assertNotIn(rt, ((nxt >> 21) & 31, (nxt >> 16) & 31), f'load-use at word {k}')
 
-    def test_retail_behaviour_kept_outside_debug_matches(self):
+    def test_without_a_robo_z_the_result_is_retail_or_debug(self):
         for gt in range(-1, 7):
             for active in (0, 1):
                 for route in (0, 2, 3):
-                    if gt == 1 and route == 3:
-                        continue
-                    for ids in ((11, 0), (0, 11), (11, 11), (4, 7), (25, 11), (11, 26)):
+                    for ids in ((4, 7), (25, 26), (0, 3)):
                         with self.subTest(gt=gt, active=active, route=route, ids=ids):
                             self.assertEqual(run(self.edited, gt, active, route, *ids),
-                                             run(self.retail, gt, active, route, *ids))
+                                             run(self.debug, gt, active, route, *ids))
 
-    def test_debug_match_uses_the_vs_rule(self):
-        for ids in ((11, 0), (0, 11), (11, 11), (4, 7)):
-            vs = run(self.retail, 2, 0, 0, *ids)
-            with self.subTest(ids=ids):
-                self.assertEqual(run(self.edited, 1, 0, 3, *ids), vs)
-        # the reported case: P1 Robo-Z Gold against a CPU other dancer -> P1 is the giant, as in VS
-        self.assertEqual(run(self.retail, 1, 0, 3, 11, 0), 1)
-        self.assertEqual(run(self.edited, 1, 0, 3, 11, 0), 0)
+    def test_robo_z_is_the_giant_on_its_side(self):
+        for gt in (1, 2):
+            for active in (0, 1):
+                for route in (0, 3):
+                    for slots, side in (((11, 26), 0), ((25, 11), 1), ((11, 11), 1)):
+                        with self.subTest(gt=gt, active=active, route=route, slots=slots):
+                            self.assertEqual(run(self.edited, gt, active, route, 25, 26, slots=slots), side)
+                    for ids, side in (((11, 3), 0), ((3, 11), 1), ((11, 11), 1), ((11, 26), 0), ((25, 11), 1)):
+                        self.assertEqual(run(self.edited, gt, active, route, *ids), side, (gt, ids))
+
+    def test_vs_matches_retail_for_robo_z_gold(self):
+        for ids in IDS:
+            if 11 in ids and not ({25, 26} & set(ids)):
+                self.assertEqual(run(self.edited, 2, 0, 0, *ids), run(self.retail, 2, 0, 0, *ids), ids)
+
+    def test_practice_and_dance_view_unchanged(self):
+        for gt in (3, 4):
+            for active in (0, 1):
+                for ids in IDS:
+                    self.assertEqual(run(self.edited, gt, active, 0, *ids), run(self.retail, gt, active, 0, *ids))
+
+    def test_reported_cases(self):
+        self.assertEqual(run(self.edited, 1, 0, 0, 11, 0), 0)      # 1P as Robo-Z Gold: P1 is the giant (was the CPU)
+        self.assertEqual(run(self.edited, 1, 0, 3, 11, 0), 0)      # Debug Stage Select, P1 Robo-Z Gold
+        self.assertEqual(run(self.edited, 2, 0, 0, 0, 26, slots=(25, 11)), 1)   # P2 Robo-Z (1G) in VS
+        self.assertEqual(run(self.edited, 2, 0, 0, 25, 0, slots=(11, 26)), 0)   # P1 Robo-Z (1G) in VS (retail: P2)
+        self.assertEqual(run(self.retail, 2, 0, 0, 25, 0), 1)
+        self.assertEqual(run(self.edited, 1, 1, 0, 11, 0), 0)      # human P2 v a CPU Robo-Z Gold P1: retail too
 
 
 class RootMotion(unittest.TestCase):

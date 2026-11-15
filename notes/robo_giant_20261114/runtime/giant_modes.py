@@ -1,0 +1,209 @@
+"""NEW (2026-11-14) giant Robo-Z runtime modes, imported by robo_rt.py (copied from notes/robo1_port/runtime).
+
+Rule under test (user, 2026-11-14): on both Robo stages (BAG1's ported stage 25, BAG2's stage 11) every side holding
+a Robo-Z (BAG2 Robo-Z Gold or Robo-Z (1G)) is a giant; two Robo-Zs are two giants. Stage 25 adds BAG1's boss camera;
+stage 11 keeps BAG2's own giant presentation (the non-giant rides the helicopter).
+
+    python robo_rt.py gvs <stage> <p1> <p2>       2P VS (p = heat | gold | robo1)
+    python robo_rt.py gdebug <stage> <p1> <p2>    Debug Stage Select (P1 human, P2 CPU)
+    python robo_rt.py gcamp <rival> [p1]          ONE PLAYER, first rival written at select (rival = gold | robo1)
+
+Every mode samples both dancers (scale, current +14B8, permanent anchor +1524, world/spawn +810, clip) for 40 s.
+"""
+import struct
+import sys
+import time
+
+STATE25 = 0x801DB8C4            # tools/robo1_stage.py STATE: +0 camera boss, +1 giant mask, +4 boss actor, +8 Y
+GIANT2 = 0x801DB8E0
+TINY25 = 0x801DB8DC
+STAGE11_SIDE = 0x801EA08C       # g_Stage11Side (stage 11 overlay); 2 = both giants (NEW CE)
+PICK = {'heat': (0, 0), 'gold': (11, 0), 'robo1': (11, 2), 'comet': (2, 0)}
+ROBO = ('gold', 'robo1')
+
+
+def install(g):
+    read, rt, check, save, finish, tap = g['read'], g['rt'], g['check'], g['save'], g['finish'], g['tap']
+    RESULTS = g['RESULTS']
+
+    def actor(i):
+        p = read(0x80060E30 + 4 * i)
+        if not p:
+            return None
+        b = rt(p, 8)
+        v = lambda o: list(struct.unpack('<3i', rt(p + o, 12)))
+        return dict(id=b[4], side=b[5], cpu=b[7], scale=v(0x14E4), base=v(0x1514), cur=v(0x14B8), anchor=v(0x1524),
+                    world=v(0x810), clip=struct.unpack('<H', rt(p + 0x154C, 2))[0])
+
+    def snapshot():
+        stage = rt(read(0x8008A2C8, 4), 1)[0] if read(0x8008A2C8, 4) else None
+        st = dict(t=round(time.monotonic(), 2), stage_kind=stage, track=rt(0x80052684, 1)[0],
+                  game_type=read(0x8005E6A4, 2), route=rt(0x8002ED48, 2).hex(),
+                  players=[read(0x8005FB90 + 4 * s, 4) for s in (0, 1)], a=[actor(0), actor(2)],
+                  beat=read(0x8005F7C0, 2))
+        if st['track'] == 198:
+            b = rt(STATE25, 12)
+            st['s25'] = dict(boss=b[0], mask=b[1], giant=hex(struct.unpack_from('<I', b, 4)[0]),
+                             giant2=hex(read(GIANT2, 4)), tiny=list(rt(TINY25, 4)))
+        else:
+            st['side11'] = rt(STAGE11_SIDE, 1)[0]
+        return st
+
+    def expect(name, stage, giants):
+        """giants: set of giant sides. Stage 25: giant scale >= 100, tiny <= 20 (132/8); stage 11: rider <= 25 (272/14 = 19)."""
+        st = snapshot()
+        small = 20 if stage == 25 else 25          # stage 11 rider: 272 / 14 = 19
+        ok = all(x is not None for x in st['a'])
+        for side, x in enumerate(st['a']):
+            if x is None:
+                continue
+            y = x['scale'][1]
+            ok = ok and ((y >= 60) if side in giants else (y <= small))
+        if stage == 25:
+            mask = sum(1 << s for s in giants)
+            ok = ok and st.get('s25', {}).get('mask') == mask
+            ok = ok and st['s25']['boss'] == (1 if 1 in giants else 0 if giants else 2)
+        else:
+            ok = ok and len(giants) == 1 and st.get('side11') == min(giants)
+        check(name, ok, state=st)
+        RESULTS.setdefault('samples', []).append(st)
+        return st
+
+    def sample(seconds=40, every=1.0, shots=int(__import__('os').environ.get('GIANT_SHOTS', '4'))):
+        """Animation validation: both dancers' anchors across moves, transitions and attacks."""
+        t0 = time.monotonic(); n = 0; rows = []
+        while time.monotonic() - t0 < seconds:
+            st = snapshot()
+            rows.append(st)
+            if n % max(1, int(seconds / every / shots)) == 0:
+                save(f'sample{n:03d}')
+            n += 1
+            time.sleep(every)
+        RESULTS['anchors'] = rows
+        for side in (0, 1):
+            xs = [r['a'][side] for r in rows if r['a'][side]]
+            if not xs:
+                continue
+            off = [[x['cur'][k] - x['anchor'][k] for k in (0, 2)] for x in xs]
+            drift = [[x['anchor'][k] - xs[0]['anchor'][k] for k in (0, 1, 2)] for x in xs]
+            RESULTS.setdefault('ranges', {})[side] = dict(
+                cur_minus_anchor_x=(min(o[0] for o in off), max(o[0] for o in off)),
+                cur_minus_anchor_z=(min(o[1] for o in off), max(o[1] for o in off)),
+                anchor_drift=(min(min(d) for d in drift), max(max(d) for d in drift)),
+                clips=sorted({x['clip'] for x in xs}), scale=sorted({x['scale'][1] for x in xs}))
+        print('RANGES', RESULTS.get('ranges'), flush=True)
+        return rows
+
+    def giants_for(stage, p1, p2):
+        robo = {s for s, p in ((0, p1), (1, p2)) if p in ROBO}
+        if stage == 11:                     # BAG2's stage: exactly one giant; P1 only when P1 alone is a Robo-Z
+            return {0} if robo == {0} else {1}
+        return robo
+
+    def args(default):
+        a = sys.argv[2:] + default[len(sys.argv) - 2:]
+        return int(a[0]), a[1], a[2]
+
+    def pick(side, who):
+        obj, presses = PICK[who]
+        g['choose'](obj, side=side)
+        for _ in range(presses):
+            tap('R1', .5, side)
+
+    def to_stage(stage):
+        for _ in range(20):
+            if read(g['SELECT']) == 3:
+                break
+            time.sleep(.3)
+        for _ in range(30):
+            if read(0x80096F59, 1) == stage:
+                break
+            tap('Right', .35)
+        check(f'ring reaches stage {stage}', read(0x80096F59, 1) == stage, previewed=read(0x80096F59, 1))
+        save('stage'); tap('Cross', .3)
+        g['wait_state_not'](13)
+
+    def gvs():
+        stage, p1, p2 = args(['25', 'heat', 'robo1'])
+        g['boot'](speed=2); g['two_player'](); time.sleep(1)
+        pick(0, p1); pick(1, p2); save('select')
+        tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+        to_stage(stage)
+        g['roster_alive'](f'vs {p1} v {p2} on {stage}', beats=8)
+        expect(f'vs {p1} v {p2} on stage {stage}: giants {sorted(giants_for(stage, p1, p2))}', stage,
+               giants_for(stage, p1, p2))
+        save('match'); sample()
+        expect('still the same after 40 s', stage, giants_for(stage, p1, p2))
+        finish()
+
+    def gdebug():
+        """Debug Stage Select (robo_rt.start_debug_match: P1 picked, the CPU P2 is the flow's default, Comet)."""
+        stage, p1, p2 = args(['25', 'robo1', 'comet'])
+        obj, presses = PICK[p1]
+        g['start_debug_match'](cpu=80, presses=presses, stage=stage, obj=obj)
+        g['roster_alive'](f'debug {p1} v CPU on {stage}', beats=8)
+        st = snapshot()
+        check('debug: P2 is the default CPU Comet (id 2)', st['players'][1] == 2, players=st['players'])
+        expect(f'debug {p1} v {p2} on stage {stage}: giants {sorted(giants_for(stage, p1, p2))}', stage,
+               giants_for(stage, p1, p2))
+        save('match'); sample()
+        # Pause > RETRY re-runs the stage INIT: the same giants
+        tap('Start', 1.2); save('pause'); tap('Up', .4); tap('Cross', 2)
+        g['roster_alive']('after Retry', beats=8)
+        expect('after Retry: the same giants', stage, giants_for(stage, p1, p2))
+        save('retried')
+        finish()
+
+    def gcamp():
+        rival = sys.argv[2] if len(sys.argv) > 2 else 'robo1'
+        p1 = sys.argv[3] if len(sys.argv) > 3 else 'heat'
+        g['boot'](speed=2); g['one_player'](); time.sleep(1)
+        pick(0, p1); save('select')
+        node = read(0x8005FC7C, 1); route = read(0x8005FB50, 1, signed=True)
+        g['write'](0x800526AC + (route if route >= 0 else 0) * 17 + node, bytes([38 if rival == 'robo1' else 11]))
+        tap('Cross', .8); tap('Cross', 1.5)
+        time.sleep(2); g['wait_state_not'](13)
+        time.sleep(2); save('map')
+        g['roster_alive'](f'campaign {p1} v CPU {rival}', beats=8)
+        st = snapshot()
+        stage = 25 if st['track'] == 198 else 11
+        check('campaign: a Robo stage', st['stage_kind'] == 11 or st['track'] == 198, kind=st['stage_kind'],
+              track=st['track'])
+        expect(f'campaign {p1} v CPU {rival} on stage {stage}', stage, giants_for(stage, p1, rival))
+        save('match'); sample()
+        finish()
+
+    def gattack():
+        """2P VS, P1 taps R1 until its attack flag (side state 8005FC18 + 0x2C) is set, then 160 frames are stepped
+        with a screenshot every 8th frame and both dancers' anchors logged (attack animation validation)."""
+        stage, p1, p2 = args(['25', 'heat', 'robo1'])
+        call = g['call']
+        g['boot'](speed=2); g['two_player'](); time.sleep(1)
+        pick(0, p1); pick(1, p2)
+        tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+        to_stage(stage)
+        g['roster_alive'](f'attack {p1} v {p2} on {stage}', beats=8)
+        expect(f'attack match {p1} v {p2} on {stage}', stage, giants_for(stage, p1, p2))
+        end = time.monotonic() + 150
+        started = False
+        while time.monotonic() < end:
+            if g['raw'](0x8005FC18 + 0x2C, 1)[0]:
+                started = True
+                break
+            call('press_button', button='R1', slot=0, duration_frames=2)
+            time.sleep(.1)
+        check('attack: P1 attack started', started)
+        frames = []
+        if started:
+            call('pause')
+            for i in range(160):
+                call('frame_step'); call('wait_for_pause')
+                if i % 8 == 0:
+                    save(f'atk_{i:03d}')
+                if i % 4 == 0:
+                    frames.append(dict(f=i, **{k: v for k, v in snapshot().items() if k in ('a', 's25', 'side11')}))
+            call('continue')
+        RESULTS['attack_frames'] = frames
+        finish()
+
+    g.update(gvs=gvs, gdebug=gdebug, gcamp=gcamp, gattack=gattack, snapshot=snapshot, expect=expect, sample=sample)
