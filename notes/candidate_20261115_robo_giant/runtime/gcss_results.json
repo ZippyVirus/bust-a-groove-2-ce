@@ -1,0 +1,27 @@
+{
+ "mode": "gcss",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2412/mcp",
+ "checks": [
+  {
+   "name": "css run",
+   "ok": true
+  }
+ ],
+ "shots": [
+  "gcss_p1_robo1_p2_gold.png",
+  "gcss_p1_robo1_p2_robo1.png",
+  "gcss_p1_gold_p2_robo1.png",
+  "gcss_p1_gold_p2_gold.png",
+  "gcss_1p_robo1.png",
+  "gcss_1p_gold.png"
+ ],
+ "labels": {
+  "p1_robo1_p2_gold": "0070a41902000000",
+  "p1_robo1_p2_robo1": "0070a41902000000",
+  "p1_gold_p2_robo1": "0070a43202000000",
+  "p1_gold_p2_gold": "0070a43202000000",
+  "1p_robo1": "0070a41902000000",
+  "1p_gold": "0070a43202000000"
+ }
+}
