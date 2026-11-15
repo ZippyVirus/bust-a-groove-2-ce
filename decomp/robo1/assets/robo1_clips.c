@@ -4598,7 +4598,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[26]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[40]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[42]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[54]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[38]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[33]; } bone00_y;
@@ -4662,7 +4662,7 @@ typedef struct BAG2_PACKED {
     u16 beat_marks[4];
     Bag2ClipEvent events[1];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[14];  /* cleared event slots and padding */
+    u8 tail[12];  /* cleared event slots and padding */
 } Robo1Clip075;
 
 /* BAG2 clip 76: BAG2 Robo-Z Gold (archive row 139) clip 76, root height rescaled */
@@ -5192,7 +5192,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[35]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[37]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[39]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[33]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[34]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[37]; } bone00_y;
@@ -5254,7 +5254,7 @@ typedef struct BAG2_PACKED {
     Bag2EventBlockHeader event_head;
     u16 beat_marks[4];
     u16 events_end;  /* type 0 ends the list */
-    u8 tail[2];  /* cleared event slots and padding */
+    u8 tail[4];  /* cleared event slots and padding */
 } Robo1Clip083;
 
 /* BAG2 clip 84: BAG2 Robo-Z Gold (archive row 139) clip 84, root height rescaled */
@@ -5265,7 +5265,7 @@ typedef struct BAG2_PACKED {
     u8 pad[1];
     u32 event_offset;  /* event block = (u8 *)&event_offset + event_offset */
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[47]; } root_x;
-    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[47]; } root_y;
+    struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[59]; } root_y;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[47]; } root_z;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[63]; } bone00_x;
     struct BAG2_PACKED { Bag2StreamHeader head; u8 deltas[62]; } bone00_y;
@@ -6549,7 +6549,7 @@ typedef struct BAG2_PACKED {
     Robo1Clip100 clip100;
     u32 end;  /* zero size word ends the list */
 } Robo1Clips;
-_Static_assert(sizeof(Robo1Clips) == 240896, "Robo1Clips: clip block size");
+_Static_assert(sizeof(Robo1Clips) == 240912, "Robo1Clips: clip block size");
 
 const Robo1Clips robo1_clips = {
     /* BAG2 clip 0: BAG1 Robo-Z clip 0 */
@@ -27907,9 +27907,9 @@ const Robo1Clips robo1_clips = {
             R8(2), R8(4), R8(4), R8(3), R8(3), R8(3), R8(2), R8(3), R8(1), R8(1), R8(1), R8(1), R8(1), R8(1),
             R8(0), R8(0), R8(0), R8(0), R8(-1), R8(0), R8(0), R8(-1),
         } },
-        .root_y = { BAG2_STREAM(22, 1605), {
-            R8(-2), R8(-3), R8(-2), R8(0), R8(0), R8(2), R8(1), R8(3), R8(3), R8(2), R8(1), R8(1), R8(1),
-            R8(-1), R8(-2), R8(-4), R8(-6), R8(-8), R8(-9), R8(-7), R8(-6), R8(-3),
+        .root_y = { BAG2_STREAM(22, 1591), {
+            R8(-1), R8(-5), R8(-2), R8(0), R8(3), R8(4), R8(2), R8(1), R8(2), R8(3), R8(-2), R8(3), R8(0),
+            R8(0), R8(-3), R8(-4), R8(-6), R8(-9), R8(-9), R8(-6), R8(-5), R8(-3),
         } },
         .root_z = { BAG2_STREAM(22, 0), {
             R8(5), R8(15), R8(13), R8(8), R8(7), R8(3), R8(1), R8(-1), R8(-3), R8(-9), R8(-23), R8(-31),
@@ -28172,9 +28172,9 @@ const Robo1Clips robo1_clips = {
             R8(-17), R8(-65), R8(-95), R16(-139), R16(-152), R8(-90), R8(-6), R8(-3), R8(-1), R8(1), R8(3),
             R8(4), R8(4), R8(7), R8(6), R8(7), R8(7), R8(6), R8(7), R8(5), R8(6), R8(1),
         } },
-        .root_y = { BAG2_STREAM(24, 1601), {
-            R8(-1), R8(-17), R8(-33), R8(-42), R8(-28), R8(-12), R8(-3), R8(4), R8(6), R8(2), R8(0), R8(4),
-            R8(6), R8(4), R8(0), R8(-6), R8(-16), R8(-28), R8(-95), R16(-148), R8(-105), R8(-8),
+        .root_y = { BAG2_STREAM(24, 1587), {
+            R8(-1), R8(-17), R8(-25), R8(-46), R8(-33), R8(-9), R8(-1), R8(2), R8(4), R8(3), R8(0), R8(3),
+            R8(3), R8(8), R8(0), R8(-9), R8(-15), R8(-24), R8(-90), R16(-144), R8(-104), R8(-9),
         } },
         .root_z = { BAG2_STREAM(22, 0), {
             R8(-9), R8(-14), R8(11), R8(32), R8(13), R8(-11), R8(-23), R8(-22), R8(-10), R8(14), R8(16),
@@ -29544,16 +29544,16 @@ const Robo1Clips robo1_clips = {
         .head = { .stream_offset = 28, .frames = 76, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 2270,
+        .event_offset = 2272,
         .root_x = { BAG2_STREAM(26, 41), {
             R8(2), R8(5), R8(-43), R8(-59), R8(-35), R8(-31), R8(-40), R8(-63), R8(-89), R8(-60), R8(-35),
             R8(-16), R8(-1), R8(15), R8(8), R8(-6), R8(-5), R8(-6), R8(-6), R8(-4), R8(1), R8(-1), R8(-7),
             R8(-5), R8(-1), R8(1),
         } },
-        .root_y = { BAG2_STREAM(40, 1326), {
-            R8(8), R8(24), R16(-257), R16(-224), R16(349), R16(381), R8(37), R16(-190), R16(-222), R8(50),
-            R8(-34), R8(-40), R8(-9), R8(39), R8(75), R16(133), R8(103), R8(-45), R8(-93), R8(36), R8(-14),
-            R8(24), R8(-10), R8(-102), R8(-6), R8(6),
+        .root_y = { BAG2_STREAM(42, 1330), {
+            R8(7), R8(25), R16(-264), R16(-248), R16(362), R16(378), R16(130), R16(-164), R16(-189), R8(47),
+            R16(-163), R8(-33), R8(22), R8(17), R8(67), R8(122), R8(88), R8(-41), R8(-95), R8(46), R8(-12),
+            R8(22), R8(-9), R8(-107), R8(-7), R8(7),
         } },
         .root_z = { BAG2_STREAM(54, 1071), {
             R8(6), R8(17), R16(-178), R16(-198), R8(59), R16(-139), R16(-384), R16(-331), R16(-233),
@@ -29852,7 +29852,7 @@ const Robo1Clips robo1_clips = {
             { BAG2_EVENT_SOUND, 12, 0x0010 },
         },
         .events_end = 0,
-        .tail = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        .tail = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
     },
     /* BAG2 clip 76: BAG2 Robo-Z Gold (archive row 139) clip 76, root height rescaled */
     .clip076 = {
@@ -29865,9 +29865,9 @@ const Robo1Clips robo1_clips = {
             R8(0), R8(0), R8(-1), R8(0), R8(0), R8(0), R8(-1), R8(1), R8(0), R8(1), R8(1), R8(1), R8(2),
             R8(2), R8(3), R8(3), R8(5), R8(5),
         } },
-        .root_y = { BAG2_STREAM(28, 1510), {
-            R8(-34), R16(-226), R16(-244), R8(-70), R8(-5), R8(-3), R8(-2), R8(0), R8(1), R8(2), R8(2), R8(3),
-            R8(4), R8(54), R16(182), R16(160), R16(150), R8(68),
+        .root_y = { BAG2_STREAM(28, 1507), {
+            R8(-31), R16(-219), R16(-246), R8(-73), R8(-5), R8(-3), R8(-4), R8(0), R8(1), R8(2), R8(4), R8(1),
+            R8(6), R8(57), R16(185), R16(158), R16(145), R8(60),
         } },
         .root_z = { BAG2_STREAM(18, 0), {
             R8(-8), R8(-84), R8(-105), R8(-44), R8(-13), R8(-7), R8(-3), R8(2), R8(5), R8(7), R8(8), R8(8),
@@ -30124,10 +30124,10 @@ const Robo1Clips robo1_clips = {
             R8(0), R8(-1), R8(-1), R8(-2), R8(0), R8(-1), R8(1), R8(0), R8(0), R8(-1), R8(-1), R8(-1), R8(0),
             R8(0), R8(0), R8(0), R8(0), R8(-1), R8(-1), R8(-2), R8(-15), R8(0), R8(0),
         } },
-        .root_y = { BAG2_STREAM(33, 1595), {
-            R8(0), R8(5), R8(4), R8(1), R8(-5), R8(-5), R8(-38), R8(-118), R16(-217), R16(-224), R16(-134),
-            R8(-42), R8(51), R8(78), R8(13), R8(-82), R8(-69), R8(-2), R8(35), R16(152), R16(765), R8(0),
-            R8(-1),
+        .root_y = { BAG2_STREAM(33, 1586), {
+            R8(0), R8(-1), R8(4), R8(4), R8(-9), R8(4), R8(-33), R8(-102), R16(-216), R16(-231), R16(-135),
+            R8(-31), R8(48), R8(76), R8(5), R8(-84), R8(-64), R8(-3), R8(43), R16(152), R16(741), R8(0),
+            R8(-2),
         } },
         .root_z = { BAG2_STREAM(25, 0), {
             R8(0), R8(1), R8(0), R8(-4), R8(-8), R8(-17), R8(-63), R8(-82), R8(-81), R8(-60), R8(-36),
@@ -30404,9 +30404,9 @@ const Robo1Clips robo1_clips = {
             R8(0), R8(-1), R8(-9), R8(-13), R8(-11), R8(-12), R8(-9), R8(-2), R8(4), R8(10), R8(12), R8(13),
             R8(13), R8(5), R8(0),
         } },
-        .root_y = { BAG2_STREAM(15, 1316), {
-            R8(1), R8(-2), R8(-7), R8(-9), R8(1), R8(12), R8(9), R8(2), R8(-4), R8(-11), R8(-9), R8(1),
-            R8(12), R8(4), R8(0),
+        .root_y = { BAG2_STREAM(15, 1327), {
+            R8(3), R8(-2), R8(-8), R8(-9), R8(1), R8(11), R8(9), R8(1), R8(-3), R8(-10), R8(-9), R8(1),
+            R8(12), R8(3), R8(0),
         } },
         .root_z = { BAG2_STREAM(15, 0), {
             R8(0), R8(0), R8(-3), R8(-2), R8(20), R8(41), R8(36), R8(6), R8(-14), R8(-39), R8(-41), R8(-9),
@@ -30657,9 +30657,9 @@ const Robo1Clips robo1_clips = {
             R8(-18), R8(-65), R8(-79), R8(-91), R8(-96), R8(-99), R8(-99), R8(-124), R16(-138), R8(-87),
             R8(-26), R8(3), R8(23), R8(35), R8(40), R8(46), R8(52), R8(40), R8(15), R8(10), R8(7), R8(4),
         } },
-        .root_y = { BAG2_STREAM(26, 1381), {
-            R8(12), R8(39), R8(38), R8(32), R8(18), R8(-4), R8(-63), R16(-160), R16(-132), R8(-22), R8(6),
-            R8(77), R8(82), R8(69), R8(56), R8(43), R8(33), R8(22), R8(-7), R8(-44), R8(-59), R8(-39),
+        .root_y = { BAG2_STREAM(26, 1386), {
+            R8(11), R8(35), R8(35), R8(28), R8(14), R8(-3), R8(-52), R16(-137), R16(-143), R8(-23), R8(5),
+            R8(78), R8(73), R8(68), R8(55), R8(41), R8(32), R8(25), R8(-10), R8(-42), R8(-55), R8(-45),
         } },
         .root_z = { BAG2_STREAM(24, 0), {
             R8(10), R8(23), R8(20), R8(20), R8(23), R8(29), R8(38), R8(76), R16(136), R8(56), R8(-31),
@@ -30930,9 +30930,9 @@ const Robo1Clips robo1_clips = {
             R8(32), R8(96), R8(94), R8(124), R8(117), R8(108), R8(114), R16(136), R16(147), R8(117), R16(162),
             R16(135), R8(31), R8(21), R8(42), R8(40), R8(16),
         } },
-        .root_y = { BAG2_STREAM(17, 1461), {
-            R8(24), R8(27), R8(-25), R8(19), R8(34), R8(-23), R8(-45), R8(-18), R8(17), R8(-47), R8(-102),
-            R8(-22), R8(46), R8(77), R8(31), R8(-26), R8(-39),
+        .root_y = { BAG2_STREAM(17, 1458), {
+            R8(23), R8(25), R8(-20), R8(21), R8(29), R8(-16), R8(-47), R8(-20), R8(17), R8(-48), R8(-100),
+            R8(-33), R8(47), R8(78), R8(50), R8(-31), R8(-36),
         } },
         .root_z = { BAG2_STREAM(17, 0), {
             R8(-11), R8(-36), R8(-31), R8(-60), R8(-49), R8(-48), R8(-62), R8(-44), R8(-52), R8(-70),
@@ -31183,9 +31183,9 @@ const Robo1Clips robo1_clips = {
             R8(-26), R8(-83), R8(-101), R8(-71), R8(-97), R16(-145), R8(-123), R16(-174), R16(-182), R8(-124),
             R8(-78), R8(-123), R8(-115), R8(-93), R8(-74), R8(-56), R8(-7), R8(47), R8(36), R8(-11), R8(6),
         } },
-        .root_y = { BAG2_STREAM(27, 1428), {
-            R8(22), R8(30), R8(-27), R8(25), R8(25), R8(-119), R8(-33), R16(167), R8(-59), R16(-198), R8(63),
-            R16(149), R8(19), R8(-97), R8(-26), R8(125), R8(34), R8(17), R8(20), R8(-37), R8(-16),
+        .root_y = { BAG2_STREAM(27, 1434), {
+            R8(18), R8(23), R8(-14), R8(16), R8(26), R8(-103), R8(-36), R16(164), R8(-58), R16(-194), R8(62),
+            R16(144), R8(15), R8(-94), R8(-14), R8(120), R8(33), R8(13), R8(17), R8(-35), R8(-14),
         } },
         .root_z = { BAG2_STREAM(39, 0), {
             R8(24), R8(80), R8(86), R8(101), R16(129), R16(152), R16(144), R16(177), R16(197), R16(146),
@@ -31459,9 +31459,9 @@ const Robo1Clips robo1_clips = {
             R8(-23), R8(-35), R8(3), R8(22), R8(28), R8(23), R8(45), R8(66), R8(82), R8(101), R8(113),
             R8(126), R16(169), R16(222), R16(231), R16(171), R16(211), R16(183), R16(129), R8(95), R8(15),
         } },
-        .root_y = { BAG2_STREAM(25, 1490), {
-            R8(18), R8(9), R8(-32), R8(-40), R8(-20), R8(-38), R8(-63), R8(-63), R8(-41), R8(22), R8(108),
-            R8(109), R8(52), R8(-35), R16(-153), R8(36), R16(169), R8(71), R8(-90), R8(-36), R8(53),
+        .root_y = { BAG2_STREAM(25, 1504), {
+            R8(17), R8(11), R8(-29), R8(-41), R8(-23), R8(-43), R8(-64), R8(-73), R8(-44), R8(21), R8(111),
+            R8(96), R8(62), R8(-28), R16(-158), R8(40), R16(166), R8(84), R8(-95), R8(-40), R8(51),
         } },
         .root_z = { BAG2_STREAM(33, -1), {
             R8(10), R8(30), R8(9), R8(-22), R8(-17), R8(-34), R8(-74), R16(-133), R16(-147), R8(-116),
@@ -31727,20 +31727,20 @@ const Robo1Clips robo1_clips = {
     },
     /* BAG2 clip 83: BAG2 Robo-Z Gold (archive row 139) clip 83, root height rescaled */
     .clip083 = {
-        .size = 2240,
+        .size = 2244,
         .head = { .stream_offset = 28, .frames = 67, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 2196,
+        .event_offset = 2198,
         .root_x = { BAG2_STREAM(35, 0), {
             R8(-10), R8(-35), R8(-48), R8(-48), R8(-32), R8(-65), R8(-92), R8(-98), R16(-153), R16(-222),
             R16(-183), R16(-144), R16(-128), R8(-115), R8(-103), R8(-51), R8(-4), R8(-60), R16(-128), R8(-25),
             R8(7), R8(-34), R8(-20),
         } },
-        .root_y = { BAG2_STREAM(37, 1520), {
-            R8(10), R8(111), R8(111), R8(-113), R16(-260), R8(-108), R8(70), R8(92), R8(-25), R16(-170),
-            R8(-87), R16(136), R16(218), R8(88), R8(-44), R8(-43), R8(-114), R16(-357), R16(-339), R16(-212),
-            R8(-64), R8(7), R8(-103),
+        .root_y = { BAG2_STREAM(39, 1518), {
+            R8(10), R8(103), R8(127), R8(-105), R16(-260), R8(-105), R8(66), R8(87), R8(-33), R16(-167),
+            R8(-85), R16(142), R16(218), R8(82), R8(-48), R8(-46), R8(-121), R16(-265), R16(-400), R16(-267),
+            R8(-113), R8(-110), R16(-330),
         } },
         .root_z = { BAG2_STREAM(33, 1), {
             R8(-44), R8(-107), R8(-84), R8(-74), R8(-66), R8(-26), R8(22), R8(29), R8(-1), R8(-13), R8(21),
@@ -32030,26 +32030,27 @@ const Robo1Clips robo1_clips = {
         .event_head = { .unk0 = 0, .beats = 4 },
         .beat_marks = {0, 0, 0, 0},
         .events_end = 0,
-        .tail = {0, 0},
+        .tail = {0, 0, 0, 0},
     },
     /* BAG2 clip 84: BAG2 Robo-Z Gold (archive row 139) clip 84, root height rescaled */
     .clip084 = {
-        .size = 3808,
+        .size = 3820,
         .head = { .stream_offset = 28, .frames = 139, .step = 3, .track_count = 19 },
         .tracks = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18},
         .pad = {0},
-        .event_offset = 3726,
+        .event_offset = 3738,
         .root_x = { BAG2_STREAM(47, 0), {
             R8(-9), R8(-17), R8(-4), R8(4), R8(11), R8(11), R8(8), R8(2), R8(-11), R8(-56), R8(-53), R8(-50),
             R8(-25), R8(43), R8(41), R8(42), R8(45), R8(25), R8(32), R8(36), R8(32), R8(23), R8(8), R8(-2),
             R8(1), R8(-1), R8(0), R8(-1), R8(-2), R8(-17), R8(-33), R8(-35), R8(-30), R8(57), R8(69), R8(73),
             R8(96), R8(100), R8(82), R8(42), R8(4), R8(-28), R8(-45), R8(-50), R8(-63), R8(-57), R8(-18),
         } },
-        .root_y = { BAG2_STREAM(47, 270), {
-            R8(5), R8(19), R8(26), R8(34), R8(37), R8(40), R8(40), R8(28), R8(-13), R8(-65), R8(-50), R8(-34),
-            R8(-22), R8(-11), R8(-2), R8(8), R8(17), R8(25), R8(32), R8(39), R8(5), R8(4), R8(-7), R8(-7),
-            R8(-6), R8(-5), R8(-6), R8(-3), R8(-3), R8(-6), R8(-6), R8(2), R8(19), R8(41), R8(73), R8(107),
-            R8(115), R8(103), R8(85), R8(92), R8(99), R8(98), R8(88), R8(74), R8(52), R8(23), R8(-1),
+        .root_y = { BAG2_STREAM(59, -81), {
+            R8(89), R16(-211), R8(-71), R8(8), R8(17), R8(121), R16(234), R16(209), R16(151), R8(-87),
+            R8(-63), R8(-53), R8(-10), R8(4), R8(-41), R8(-4), R8(0), R8(48), R8(78), R8(33), R8(27), R8(11),
+            R8(-24), R8(-28), R8(-8), R8(1), R8(9), R8(-5), R8(-27), R8(-30), R8(5), R8(14), R8(36), R8(50),
+            R8(93), R16(138), R16(143), R8(126), R8(39), R8(93), R8(100), R8(108), R8(79), R8(74), R8(45),
+            R8(17), R8(-2),
         } },
         .root_z = { BAG2_STREAM(47, 1), {
             R8(28), R8(47), R8(15), R8(16), R8(52), R8(101), R8(69), R8(8), R8(-1), R8(-6), R8(-13), R8(-17),
@@ -34174,8 +34175,8 @@ const Robo1Clips robo1_clips = {
         .root_x = { BAG2_STREAM(9, -1), {
             R8(-1), R8(-2), R8(28), R8(-14), R8(-36), R8(-3), R8(0), R8(0), R8(0),
         } },
-        .root_y = { BAG2_STREAM(9, 1588), {
-            R8(-14), R8(-118), R8(-28), R8(27), R8(9), R8(-56), R8(114), R8(65), R8(0),
+        .root_y = { BAG2_STREAM(9, 1581), {
+            R8(-7), R8(-114), R8(-25), R8(23), R8(6), R8(-53), R8(108), R8(60), R8(0),
         } },
         .root_z = { BAG2_STREAM(9, 0), {
             R8(0), R8(4), R8(27), R8(-3), R8(-19), R8(-8), R8(0), R8(-1), R8(0),
@@ -34367,8 +34368,8 @@ const Robo1Clips robo1_clips = {
         .root_x = { BAG2_STREAM(6, -1), {
             R8(0), R8(0), R8(0), R8(0), R8(0), R8(0),
         } },
-        .root_y = { BAG2_STREAM(6, 1), {
-            R8(-2), R8(-21), R8(-16), R8(16), R8(21), R8(2),
+        .root_y = { BAG2_STREAM(6, 52), {
+            R8(-2), R8(-35), R8(-5), R8(5), R8(35), R8(2),
         } },
         .root_z = { BAG2_STREAM(6, -1), {
             R8(3), R8(27), R8(19), R8(-19), R8(-27), R8(-3),
@@ -34562,10 +34563,10 @@ const Robo1Clips robo1_clips = {
             R8(3), R8(5), R8(5), R8(6), R8(8), R8(9), R8(10), R8(11), R8(-3), R8(-25), R8(-32), R8(-20),
             R8(5), R8(23), R8(23), R8(19), R8(15), R8(10), R8(4),
         } },
-        .root_y = { BAG2_STREAM(50, 6912), {
-            R16(-394), R16(-1587), R16(-1459), R16(-1610), R16(-1544), R8(42), R8(-22), R8(-93), R8(-3),
-            R8(12), R8(-17), R8(-3), R8(-1), R8(2), R8(13), R8(29), R8(37), R8(38), R8(32), R8(98), R16(184),
-            R16(186), R16(170), R16(131), R8(46), R8(70), R8(67), R8(76), R8(118), R8(62), R8(9), R8(2),
+        .root_y = { BAG2_STREAM(50, 6889), {
+            R16(-394), R16(-1586), R16(-1458), R16(-1652), R16(-1516), R8(50), R8(-5), R8(-112), R8(11),
+            R8(13), R8(-6), R8(1), R8(0), R8(-1), R8(7), R8(32), R8(30), R8(47), R8(5), R8(96), R16(226),
+            R16(224), R16(149), R16(134), R8(48), R8(56), R8(64), R8(70), R8(107), R8(51), R8(11), R8(1),
         } },
         .root_z = { BAG2_STREAM(34, -4), {
             R8(0), R8(0), R8(-49), R8(-27), R8(83), R8(-30), R8(0), R8(9), R8(13), R8(13), R8(11), R8(8),

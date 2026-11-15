@@ -130,6 +130,7 @@ def clip_block():
             assert f.clip_beats(own[j]) == f.clip_beats(donor[i]), f'clip {i}: beat count differs'
     root = lambda c: np.array(f.anim.decode_clip(c)['tracks'][-1])[:, 1].mean()
     scale = root(own[0])/root(donor[0])
+    ground = f.ground_rigs(source('PLAYER2/P_ROBOA2.DFS')[0], own[0], 'ROBO', MODEL_ROW)   # floor contact per key (2026-11-14)
     from bag1_animation_policy import own_result
     out = bytearray()
     for i in range(101):
@@ -141,7 +142,7 @@ def clip_block():
         elif kind == 'F':
             c = events(own[j])
         else:
-            c = f.donor_clip(donor[i], scale)
+            c = f.donor_clip(donor[i], scale, ground)
         out += struct.pack('<I', len(c))+c
     return bytes(out)+bytes(4)
 
