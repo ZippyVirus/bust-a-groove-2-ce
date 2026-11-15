@@ -18,7 +18,12 @@ STATE25 = 0x801DB8C4            # tools/robo1_stage.py STATE: +0 camera boss, +1
 GIANT2 = 0x801DB8E0
 TINY25 = 0x801DB8DC
 STAGE11_SIDE = 0x801EA08C       # g_Stage11Side (stage 11 overlay); 2 = both giants (NEW CE)
-PICK = {'heat': (0, 0), 'gold': (11, 0), 'robo1': (11, 2), 'comet': (2, 0)}
+PICK = {n: (i, 0) for i, n in enumerate(('heat', 'strike', 'comet', 'tsutomu', 'kelly', 'shorty', 'pander', 'kitty',
+                                         'hiro', 'bio', 'capoeira', 'gold', 'columbo', 'sushi', 'chichi', 'michael',
+                                         'mcload', 'kong'))}
+PICK['robo1'] = (11, 2)
+PICK.update(heat1=(0, 2), strike1=(1, 2), kelly1=(4, 2), shorty1=(5, 2), kitty1=(7, 2), hiro1=(8, 2), capoeira1=(10, 2),
+            columbo1=(12, 2), frida=(18, 0), hamm=(19, 0), pinky=(20, 0), gaso=(21, 0), bdog=(22, 0))
 ROBO = ('gold', 'robo1')
 
 
@@ -206,4 +211,19 @@ def install(g):
         RESULTS['attack_frames'] = frames
         finish()
 
-    g.update(gvs=gvs, gdebug=gdebug, gcamp=gcamp, gattack=gattack, snapshot=snapshot, expect=expect, sample=sample)
+    def gptr():
+        """Debug Stage Select on stage argv[2] (P1 Heat): g_StageObject's value and its first 16 bytes, before and
+        after Pause > RETRY."""
+        stage = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+        g['start_debug_match'](cpu=80, presses=0, stage=stage, obj=0)
+        g['roster_alive'](f'ptr probe on {stage}', beats=4)
+        p = read(0x8008A2C8, 4)
+        RESULTS['before'] = dict(ptr=hex(p), head=rt(p, 16).hex())
+        tap('Start', 1.2); tap('Up', .4); tap('Cross', 2)
+        g['roster_alive']('after Retry', beats=4)
+        p2 = read(0x8008A2C8, 4)
+        RESULTS['after'] = dict(ptr=hex(p2), head=rt(p2, 16).hex())
+        print('PTR', stage, RESULTS['before'], RESULTS['after'], flush=True)
+        finish()
+
+    g.update(gptr=gptr, gvs=gvs, gdebug=gdebug, gcamp=gcamp, gattack=gattack, snapshot=snapshot, expect=expect, sample=sample)

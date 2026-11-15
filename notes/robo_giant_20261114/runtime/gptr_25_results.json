@@ -1,0 +1,51 @@
+{
+ "mode": "gptr",
+ "image": "C:\\workspace\\robo-giant-20261114\\BAG2_build\\tests\\robo_giant\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2412/mcp",
+ "checks": [
+  {
+   "name": "ptr probe on 25: dances past beat 4",
+   "ok": true,
+   "beats": [
+    6,
+    25
+   ],
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "after Retry: dances past beat 4",
+   "ok": true,
+   "beats": [
+    5,
+    24
+   ],
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     7,
+     0
+    ]
+   ]
+  }
+ ],
+ "before": {
+  "ptr": "0x800b7688",
+  "head": "001929000001000010990b802c990b80"
+ },
+ "after": {
+  "ptr": "0x800b7688",
+  "head": "001929000001000010990b802c990b80"
+ }
+}

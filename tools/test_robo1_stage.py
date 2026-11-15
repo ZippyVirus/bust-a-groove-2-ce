@@ -512,6 +512,19 @@ class Robo1StageTests(unittest.TestCase):
         e.put(obj+0x18, -1462+30); e.put(obj+0x20, -1506+40)
         self.assertEqual(e.call(self.sym['Robo1_GiantQuery'], a0=obj), 50)
 
+    def test_rider_view(self):
+        """stage11_view.py: +3 = 11 while a tiny dancer exists, +6 = 690, g_Stage11Side = the giant side, 2 for both
+        tiny; two giants: +3 = 0."""
+        for kw, kind, side in ((dict(), 11, 1), (dict(roster=(38, 0)), 11, 0), (dict(roster=(0, 0)), 11, 2),
+                               (dict(roster=(38, 38)), 0, None)):
+            e = self.match(**kw)
+            e.put(0x801EA08C, 0x7F, 1)
+            e.call(self.sym['Robo1Stage_Frame'])
+            self.assertEqual(e.get(STAGE_OBJ+3, 1, False), kind, kw)
+            self.assertEqual(e.get(STAGE_OBJ+6, 2), 690, kw)
+            if side is not None:
+                self.assertEqual(e.get(0x801EA08C, 1, False), side, kw)
+
     def test_stage_nodes_sorted_deeper_once(self):
         """BAG1 800379D8: the stage draws 0x24 OT entries deeper on stage 11 (every match); BAG2's per-node s16 OT
         biases (g_StageObject+0x10) get +0x24 once per stage load, Retry (flag kept) adds nothing."""

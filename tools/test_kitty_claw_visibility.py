@@ -75,6 +75,7 @@ class ClawVisibility(unittest.TestCase):
    for e in plan:
     if e['component']==name:
      at=int(e['address'],16)-load;new=bytes.fromhex(e['new']);expected[at:at+len(new)]=new
-   self.assertEqual(archive[offset:offset+size],expected,name)
+   import stage11_view as V  # the rider-view offset patches (stage11_view.py) are reviewed separately
+   self.assertEqual(V.unview(archive[offset:offset+size],bytes(expected)),bytes(expected),name)
 
 if __name__=='__main__':unittest.main()

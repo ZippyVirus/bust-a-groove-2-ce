@@ -1352,11 +1352,25 @@ stage, in 1P, VS and Debug Stage Select; supersedes the 2026-11-13/14 "CPU Robo-
 - **Hiding a stage node** = its type word +0xA0 = 0 (Stage_DrawNode draws type 1 only). Faces the hidden node always
   covered may be untextured (BAG1 left the walls behind ST_ROBO's left building as flat F3/F4 polygons):
   `robo1_stage.texture_hidden_wall` copies the wall's own FT4 quads down, snapping to its vertex grid.
-- **Open: BAG2 characters' attacks on a BAG1 stage-11 stage.** Kind 0 hosts never take BAG2's 159 per-overlay
-  kind-11 "rider" branches (effect sizes /14 or /10, heights, ring particles, Tsutomu's attack camera), so a tiny
-  BAG2 dancer's attack effects are full size; Heat's partly appear at street height. `STAGE11_SITES.md` classifies
-  every site (one-word stage-pointer swap possible at 68 per overlay copy + 15 exe; 32 must keep the real stage:
-  calls into the stage-11 overlay at 801E3C1C/801E3C78, BindData/RequestClip/RootOffset, the camera).
+- **BAG2 characters' attacks on a BAG1 stage-11 stage: the rider view** (2026-11-15, `tools/stage11_view.py`). Kind 0
+  hosts never took BAG2's per-overlay kind-11 "rider" branches (effect sizes /14 or /10, radii, ring particles), so a
+  tiny BAG2 dancer's attack effects were full size and partly at street height. The real kind cannot become 11 (92
+  other kind-11 tests: camera, Actor_BindData/RequestClip scaling, Clip_RootOffset, and calls into BAG2's stage-11
+  overlay at 801E3C1C/801E3C78). Instead the stage object loader's `sb`/`sh` of byte 0 / +4 widen to `sw` (bytes 1..3,
+  6..7 were heap leftovers), and every attack/effect kind-11 test reads the kind from **+3** and its rider scale from
+  **+6** (one-word offset changes: 15 in the executable, 1..21 per dancer overlay, 456 in 70 overlays). BAG2's stage 11 INIT
+  sets +3 = 11, +6 = +4 (retail results unchanged there); a BAG1 stage-11 stage sets +3 = 11, +6 = 690 and
+  g_Stage11Side (its giant side, 2 = both tiny) every frame. Every other stage keeps +3 = 0: nothing to reset.
+  Pitfalls: a build step that rebuilds an overlay from retail by checksum (Hiro's JP smoke, `hiro_jp.view_patched`)
+  must accept the view patches; "BAG2 X is untouched" guards compare `stage11_view.unview(built, retail)`; BAG2
+  Capoeira's costume-2 rows 161/162 have no Studio component (not patched); Comet's and Sushi Boy's tests that index
+  actor[g_Stage11Side] keep the real kind (side 2 would read past the actor table).
+- **BAG1 ports' attacks on both Robo stages** (2026-11-15). Most ports already size their effects by the dancer's
+  base scale (`len()` / `bag1_len` / `own_len`), so a tiny or rider port's effects shrink with it. Fixed-size BAG1
+  effects use `decomp/ports/port_rider.h` `port_rider(actor, v)`: v / 14 for BAG2's helicopter rider, v / 8 on a BAG1
+  stage-11 stage (BAG1's own tiny-dancer rule), unchanged elsewhere. Users: Hamm's and Burger Dog's burger (draw
+  size; Hamm's rise), Frida's wolf (frida_fx.py reflect build, asm). A new port with a constant-size effect must
+  take port_rider() too.
 
 ## 7a. Adding a character (2026-11-02, read this first)
 

@@ -352,10 +352,84 @@ def song_edits(p, level=None):
                   False)
 
 
+# 1c. The rider view on BAG2's own stage (NEW CE, 2026-11-15; tools/stage11_view.py). Every attack/effect kind-11 test
+# now reads the kind from stage object +3 and its stage scale from +6, which the loader leaves 0; this stage's INIT sets
+# +3 = 11 and +6 = +4 so every retail result here is unchanged. Room: the INIT's 15-byte clear 801DB3FC..801DB47B
+# (a fresh `lui` before each `sb`, 32 words) needs one `lui` (16 words); the 5 new words and 10 nops follow. v1 keeps
+# 0x801F0000 for the retail `sw zero, 0x801EA088` in the delay slot at 801DB488; s2 = 0x80090000 since 801DB370
+# (the retail g_StageObject read at 801DB48C uses it too, so the relink treats the new read alike).
+CLEAR, CLEAR_END = 0x801DB3FC, 0x801DB47C
+CLEAR_RETAIL = bytes.fromhex(
+    '1f80023ca4e6c4961f80033c50a040a01f80023c51a060a01f80033c52a040a01f80023c53a060a01f80033c55a040a0'
+    '1f80023c56a060a01f80033c57a040a01f80023c58a060a01f80033c54a040a01f80023c5ba060a01f80033c5ca040a0'
+    '1f80023c5da060a01f80033c59a040a01f80023c5aa060a01f80033c60a040a0')
+CLEAR_OFFSETS = (0xA050, 0xA051, 0xA052, 0xA053, 0xA055, 0xA056, 0xA057, 0xA058, 0xA054, 0xA05B, 0xA05C, 0xA05D,
+                 0xA059, 0xA05A, 0xA060)
+
+
+def view_words():
+    import stage11_view as V
+    T4, T5, T6, S2 = 12, 13, 14, 18
+    w = [_i(15, ZERO, V1, 0x801F), struct.unpack('<I', CLEAR_RETAIL[4:8])[0]]   # lui v1 / retail lhu a0, g_GameType
+    w += [_i(40, V1, ZERO, off - 0x10000) for off in CLEAR_OFFSETS]             # sb zero, 0x801Exxxx(v1)
+    w += [_i(35, S2, T4, -0x5D38),                      # lw    t4, g_StageObject
+          _i(9, ZERO, T5, 11),                          # addiu t5, zero, 11
+          _i(33, T4, T6, 4),                            # lh    t6, 4(t4)   stage scale
+          _i(40, T4, T5, V.KIND_VIEW),                  # sb    t5, 3(t4)   rider view: kind 11
+          _i(41, T4, T6, V.SCALE_VIEW)]                 # sh    t6, 6(t4)   rider view: the stage's own scale
+    n = (CLEAR_END - CLEAR) // 4
+    assert len(w) <= n
+    return b''.join(struct.pack('<I', x) for x in w + [0] * (n - len(w)))
+
+
+def stage11_view_edits(p):
+    have = p.get(STAGE11, CLEAR, CLEAR_END - CLEAR)
+    new = view_words()
+    if have == new:
+        return
+    assert have == CLEAR_RETAIL, f'{STAGE11} {CLEAR:08X}: not the retail INIT clear'
+    p.put(STAGE11, CLEAR, new, 'Robo-Z Gold stage INIT: the 15-byte clear with one lui, then the stage object rider '
+          'view +3 = 11, +6 = +4 (NEW CE, robo1_studio.py / stage11_view.py)', True)
+
+
+def hamm_burger_edits(p):
+    """Hamm's burger (decomp/hamm/hamm_burger.c) recompiled with decomp/ports/port_rider.h (NEW CE 2026-11-15: a rider /
+    tiny Hamm's burger at BAG1 stage 11's size): tools/hamm_burger.py's code and hooks, through this plan so --offline
+    stages them like every edit here (hamm_burger.py --apply remains the canonical installer)."""
+    import hamm_burger as hb
+    for name, base in hb.PROGRAMS.items():
+        comp = next((c for c in p.m['components'] if c['name'] == name), None)
+        if comp is None:
+            continue
+        original_init = Path(comp['baseline']).read_bytes()[hb.INIT:hb.INIT + 8]
+        writes, _ = hb.build(base, original_init)
+        for address, new in writes.items():
+            p.put(name, address, new, "Hamm's burger with the BAG1 stage-11 rider size (port_rider.h, "
+                  'NEW CE 2026-11-15; hamm_burger.py)', True)
+
+
+def frida_fx_edits(p):
+    """Frida's installed wolf (tools/frida_fx.py reflect=True, as tools/frida_reflect.py installs it) with the rider
+    size (NEW CE 2026-11-15, port_rider.h in asm), through this plan."""
+    import frida_reflect as fr
+    for name, base in fr.PROGRAMS.items():
+        if not any(c['name'] == name for c in p.m['components']):
+            continue
+        patch, _ = fr.writes(base)
+        for off, new in sorted(patch.items()):
+            p.put(name, base + off, new, "Frida's wolf with the stage-11 rider size (port_rider.h; frida_fx.py "
+                  'reflect build, NEW CE 2026-11-15)', True)
+
+
 def make(level=None):
     import hamm_studio as hs
+    import stage11_view
     p = hs.Plan()
     stage11_edits(p)
+    stage11_view_edits(p)
+    stage11_view.edits(p)
+    hamm_burger_edits(p)
+    frida_fx_edits(p)
     root_motion_edits(p)
     song_edits(p, level)
     return p

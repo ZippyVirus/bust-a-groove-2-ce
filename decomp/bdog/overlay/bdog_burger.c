@@ -35,6 +35,7 @@ typedef unsigned int u32;
 typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } MATRIX;
 
 #include "../../ports/port_reflect.h"   /* NEW CE: native result check and reflect (2026-11-12) */
+#include "../../ports/port_rider.h"     /* NEW CE: BAG1 stage-11 size for a rider / tiny dancer (2026-11-15) */
 
 typedef struct { s16 x, y, z, pad; } SVECTOR;
 typedef struct { s16 x, y, w, h; } RECT;
@@ -332,7 +333,9 @@ NOINLINE static void burger_draw(u8 *c)
     if (!prop) return;
     Copy32Bytes(&m, &g_identity);
     m.t[0] = B.pos[0]; m.t[1] = B.pos[1]; m.t[2] = B.pos[2];
-    scale[0] = B.scale[0] << 2; scale[1] = B.scale[1] << 2; scale[2] = B.scale[2] << 2;
+    scale[0] = port_rider(c, B.scale[0] << 2);       /* NEW CE: a rider's burger (BAG1 stage 11's / 8) */
+    scale[1] = port_rider(c, B.scale[1] << 2);
+    scale[2] = port_rider(c, B.scale[2] << 2);
     if (B.motion == 1 || B.motion == 2) {
         r.x = 0x100; r.y = B.spin; r.z = 0;
         RotMatrix(&r, &m);

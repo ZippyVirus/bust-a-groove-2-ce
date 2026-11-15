@@ -39,6 +39,7 @@ SIN = 0x8004F800                                                # BAG1 0x80051B7
 CHARS = 0x80060E30                                              # BAG1 0x80069390 ([side] stride 8, +0 char)
 TEXREC = 0x800548CC                                             # BAG1 0x80057E54 ([side][id], stride 0x4C/0x38)
 STAGE_PTR, STAGE11_HOOK = 0x8008A2C8, 0x801E3C1C                # Heat's attack: if *(*STAGE_PTR)==11 call(4)
+STAGE11_SIDE = 0x801EA08C                                       # g_Stage11Side (BAG2 stage-11 overlay byte; port_rider.h)
 # char struct: BAG1 +2 id, +3 side, +0x36F4/F8/FC position  ->  BAG2 +4 id, +5 side, +0x810/814/818
 
 AUTO_FRAMES = 50     # BAG1 events at frames 45 (value 1) and 95 (value 3); BAG2 build keeps only frame 45 (value 0)
@@ -53,6 +54,36 @@ MATCH_SIDE = 0x8005FC18                                         # MatchSide[2], 
 
 def source(stage_hook=False, sfx=SFX, reflect=False):
     s = []
+    # NEW CE (2026-11-15, decomp/ports/port_rider.h in asm; with the installed reflect build only, so the generated
+    # baselines keep their bytes): a rider's wolf (stage object rider view +3 == 11 and Frida's side != g_Stage11Side)
+    # is drawn at BAG2's 1/14 on its own stage 11 (real kind 11) and BAG1's 1/8 on Robo-Z (1G)'s stage. s5 = Frida.
+    RIDER = '' if not reflect else f'''
+    la t8, {STAGE_PTR}
+    lw t8, 0(t8)
+    nop
+    beq t8, zero, rider_done
+    nop
+    lbu t7, 3(t8)
+    li t6, 11
+    bne t7, t6, rider_done
+    lbu t7, 5(s5)
+    la t6, {STAGE11_SIDE}
+    lb t6, 0(t6)
+    andi t7, t7, 1
+    beq t7, t6, rider_done
+    lbu t7, 0(t8)
+    li t6, 11
+    beq t7, t6, rider_14
+    nop
+    b rider_done
+    sra t0, t0, 3
+rider_14:
+    li t6, 14
+    div t0, t6
+    mflo t0
+    nop
+    nop
+rider_done:'''
     s.append(f'''
 fx_attack:                      # a0 char, a1 event value, a2 frames left in the request (exe [s3+0x20])
     addiu sp, sp, -32
@@ -533,7 +564,7 @@ draw:                           # BAG1 0x801DC464 ; a0 char, a1 blend (0 none, 2
     nop
     la t9, st
     lw t0, 0x34(t9)             # size
-    lw t1, 0x48(t9)             # height counter
+    lw t1, 0x48(t9)             # height counter{RIDER}
     sll t2, t0, 11
     li t3, 0x66666667
     mult t2, t3

@@ -79,18 +79,38 @@ Test-harness notes: the shared `BAG2_build/memorycards/BAG2CE.mcd` must be the i
 save and Robo-Z Gold was locked. After Retry on stage 25 the default CPU P2 changed from Comet to id 8 (the giant rule
 held); not investigated.
 
+## Attacks on both Robo stages (2026-11-15, second commit)
+
+User: "Ensure that the same rendering rules for attacks that appears in Robo Z's 2nd groove stage apply for 2nd groove
+characters. Ensure that all attacks render properly in the stage"; then "ensure 1st groove characters attacks work
+properly on robo z gold's second groove stage".
+
+| What | Where |
+|---|---|
+| Rider view: the stage object loader widens two stores (80031844 `sb`->`sw` kind, 80031C08 `sh`->`sw` scale) so header bytes +3 and +6 start at 0; every attack/effect kind-11 test reads its kind from +3 and its rider scale from +6 (one-word offset changes: 15 executable, 456 in 70 dancer overlays, selected per compare: the exact `lbu`, `+4` reads reachable only under a kind-11 decision; group-c, Game Flow, Comet/Sushi Boy side-index tests and Kitty's claw hand-off untouched) | `tools/stage11_view.py`, `test_stage11_view` (in the gate) |
+| BAG2 stage 11 INIT sets +3 = 11, +6 = +4 (its 15-byte clear compacted) | `robo1_studio.stage11_view_edits` |
+| Stage 25 sets +3 = 11 (0 for two giants), +6 = 690, g_Stage11Side = giant side / 2 | `robo1_stage.c` |
+| BAG1 ports: `decomp/ports/port_rider.h`; Hamm's burger (Studio edits through the plan), Burger Dog's burger, Frida's wolf (reflect build) | `hamm_burger.c`, `bdog_burger.c`, `frida_fx.py`, `robo1_studio.hamm_burger_edits/frida_fx_edits` |
+| Build steps / guards made aware of the patches | `hiro_jp.view_patched` (JP smoke rebuilt on the current overlay), `stage11_view.unview` in 6 "BAG2 X is untouched" tests and the Kitty claw test |
+
+Build: gate **825 tests OK** (`build5.log`). Runtime (`gattack`, 160 frames, screenshots every 8, both dancers'
+anchors every 4: `runtime/gattack_*_results.json`, sheets `shots/attacks_*.png`, `ports*.png`, `ports_fixed.png`):
+- all 18 BAG2 characters attacking a giant on stage 25: effects start rider-sized at the rooftop and land on the
+  giant at its size (before: full size, Heat's partly at street height); Robo-Z Gold (giant) on a tiny Heat; two
+  tiny dancers; Heat on stage 0 unchanged; Heat as the helicopter rider on stage 11 (retail behaviour kept);
+- 13 BAG1 ports on stage 25 and as the stage-11 rider, plus Robo-Z (1G) as rider: attacker-side effects at the
+  rider's size, the hit lands; Frida / Hamm / Burger Dog rerun after the fix; Frida and Hamm on stage 0 unchanged.
+Not covered: BAG2 Capoeira's costume-2 overlays (rows 161/162, no Studio component) keep full-size rider effects;
+ports' effects that land on a giant victim stay sized by the (small) attacker, as BAG1's own stage 11 did.
+Integration: `python tools/robo1_studio.py --apply` now also applies the view sites (71 components), the stage-11
+INIT view, Hamm's burger and Frida's wolf.
+
 ## Open items (not done)
 
-1. **BAG2 characters' attacks on stage 25** (user: "Ensure that all attacks render properly in the stage"). Kind 0
-   hosts never take BAG2's kind-11 rider branches, so a tiny BAG2 dancer's attack effects are full size. Design in
-   `STAGE11_SITES.md`: a stage-object "view" pointer (an 8-byte copy of the stage header with byte 0 = 11) swapped in
-   at 68 sites per overlay copy (rows 87..121 / 159..194, 18 characters, x2 sides) + 15 executable sites, kept equal
-   to g_StageObject on every other stage by the stage loader, g_Stage11Side owned by stage 25 (0/1, never -1: Comet
-   801CF4F0 / Sushi Boy 801CF948 dereference actor[side]); 32 sites per overlay must keep the real stage (calls into
-   the stage-11 overlay 801E3C1C/801E3C78). The BAG1 ports' own overlays (C) need their BAG1 stage-11 branches keyed
-   to stage 25 too. Every character's attack then needs a runtime check. Not started.
-2. **Two giants on BAG2's stage 11**: no native "both giant" state (STAGE11_SIDE.md "Both-giant design"); the same view
-   pointer would serve it (kind 0 view for both giants) plus the helicopter skip/placement edit at 801DB7CC.
+1. Done 2026-11-15 (section above).
+2. **Two giants on BAG2's stage 11**: no native "both giant" state (STAGE11_SIDE.md "Both-giant design"); the rider
+   view now gives it a cheap half (+3 = 0 makes every attack site treat both as giants), but Actor_BindData's shrink,
+   the helicopter controller and placement (801DB7CC) still need edits.
 3. **CSS "Gold" for Robo-Z (1G)**: the select screen draws the family's name art (ROBO-Z GOLD) for every variant of
    object 11; needs per-variant name art in the select C (Studio C import, lock).
 4. Robo-Z (1G)'s own volley on stage 25 against a giant/tiny victim (BAG1 ports' attacks) not runtime-checked here.

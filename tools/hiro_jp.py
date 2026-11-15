@@ -147,6 +147,21 @@ def smoke_overlay(dbi, base):
     return b'DBI_' + struct.pack('<II', len(body), 0) + bytes(body)
 
 
+def view_patched(kid, retail):
+    """kid is retail apart from stage11_view.py's one-word offset patches (lbu x, 0(r) -> 3; lh x, 4(r) -> 6)."""
+    if len(kid) != len(retail) or kid[:12] != retail[:12]:
+        return False
+    changed = 0
+    for o in range(12, len(kid) - 3, 4):
+        a, b = struct.unpack_from('<I', kid, o)[0], struct.unpack_from('<I', retail, o)[0]
+        if a == b:
+            continue
+        if a & ~0xFFFF != b & ~0xFFFF or (b >> 26, b & 0xFFFF, a & 0xFFFF) not in ((0x24, 0, 3), (0x21, 4, 6)):
+            return False
+        changed += 1
+    return changed > 0
+
+
 def with_child(blob, index, child):
     """A DFS_ blob with one child replaced; later children move by a whole multiple of their alignment."""
     items = table(blob)
@@ -422,18 +437,30 @@ def restore(data, us, jp, log=print):
 
     # Smoke: the four overlays grow, so their entries are rewritten like the models.
     overlays = {}
+    retails = []
     for row, child, base in OVERLAYS:
         retail = children(entry(us, us_toc, row))[child]
         overlays[md5(retail)] = smoke_overlay(retail, base)
+        retails.append((retail, base))
+
+    def rebuilt(kid):
+        """The smoke overlay for a current Hiro overlay: retail, or retail with the stage-11 rider-view offset patches
+        (tools/stage11_view.py, kept: smoke is built on the current bytes)."""
+        if md5(kid) in overlays:
+            return overlays[md5(kid)]
+        for retail, base in retails:
+            if view_patched(kid, retail):
+                return smoke_overlay(kid, base)
+        return None
     current = table(bytes(out))
     smoked = 0
     for i in range(len(current)):
         blob = bytes(entry(out, current, i))
         kids = children(blob)
-        hits = [k for k, kid in enumerate(kids or []) if md5(kid) in overlays]
+        hits = [(k, r) for k, r in ((k, rebuilt(kid)) for k, kid in enumerate(kids or [])) if r]
         if not hits:
             continue
-        new = with_child(blob, hits[0], overlays[md5(kids[hits[0]])])
+        new = with_child(blob, hits[0][0], hits[0][1])
         space = room(current, i, len(out))
         if len(new) <= space:
             where = current[i][0]

@@ -44,6 +44,19 @@ typedef unsigned int u32;
  * adds bias*4 to the OT pointer 8006EE88 around Mesh_Draw), so the same rule is "every bias + 0x24", applied once
  * per stage load (the flag is zero in the package; Retry re-runs INIT but keeps the package). */
 #define BAG1_STAGE_DEPTH 0x24
+
+/* BAG2's stage-11 rider rules for tiny dancers' attacks (NEW CE 2026-11-15, tools/stage11_view.py): every BAG2
+ * attack/effect kind-11 test reads the kind from stage object +3 and its stage scale from +6 (the loader leaves both
+ * 0), and compares a dancer's side (+5 & 1) with g_Stage11Side, the giant side (a dancer on the other side is the
+ * 1/14 "rider"). Here: +3 = 11 whenever a tiny dancer exists, +6 = the scale that keeps BAG2's rider proportions
+ * (stage 11: stage scale 820, rider 19; here tiny 16: 820 * 16 / 19 = 690), and g_Stage11Side = the giant side, or
+ * 2 for "both tiny" (no side equals it; the two tests that index actor[g_Stage11Side], Comet's and Sushi Boy's, keep
+ * the real kind and are never reached). g_Stage11Side is BAG2's stage-11 overlay byte 801EA08C; this package ends at
+ * 801E8C68, so the byte is free here (BAG2's own stage 11 owns it in every mode). */
+#define VIEW_KIND  3
+#define VIEW_SCALE 6
+#define RIDER_SCALE 690
+#define STAGE11_SIDE 0x801EA08Cu
 #define ROBO_GIANT   (ROBO_STATE + 0x4)     /* u32: the boss actor, 0 = none (the director trampolines read it) */
 #define ROBO_GIANT_Y (ROBO_STATE + 0x8)     /* s32: BAG1 giant +0x43A0 as the crowd reads it */
 #ifndef ROBO_GIANT2
@@ -254,6 +267,9 @@ void Robo1Stage_Frame(void)
             bias[i] += BAG1_STAGE_DEPTH;
         R(u8,ROBO_DEPTHED) = 1;
     }
+    STAGE_OBJECT[VIEW_KIND] = mask == 3 ? 0 : 11;           /* two giants: no rider */
+    R(s16,STAGE_OBJECT+VIEW_SCALE) = RIDER_SCALE;
+    R(u8,STAGE11_SIDE) = mask == 1 ? 0 : mask == 2 ? 1 : 2;
     R(u8,ROBO_BOSS) = (u8)boss;
     R(u8,ROBO_GIANTS) = (u8)mask;
     R(u32,ROBO_GIANT) = giant;
