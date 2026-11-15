@@ -1,0 +1,54 @@
+Timing code/data plus entry veneers: 16016 bytes, capacity 16164
+{'success': True, 'data': {'saved': False, 'changes': 16, 'path': '/CE Workspace/Game Flow'}}
+{'success': True, 'data': {'saved_programs': 1}}
+{
+ "Robo-Z Gold": [
+  {
+   "address": "801DB2DC",
+   "old": "030082280500401001000224080082100680023cdb6c070800000000050082281b0040100680023cd86c070800000000b8fb4380000000001500601000000000db6c07088ca0a0a2",
+   "new": "01000224090082140680023c0380083c48ed0891b8fb4380030009240a00091101006a2cdb6c07088ca0aaa2fdff88240200082d1300001500000000db6c07080000000000000000",
+   "disassemble": true,
+   "reason": "Robo-Z Gold stage INIT: a Debug Stage Select match (g_CE_DebugRoute 3, game type 1) picks the giant side by the VS rule (NEW CE, robo1_studio.py)"
+  }
+ ],
+ "Main Executable": [
+  {
+   "address": "800128F8",
+   "old": "00000000060083903000a78f0200622c0e004014ffffa5302138e300ffffe7241b00e300123800000200601400000000cd0100001800e30012380000ae49000c30080426534a000800000000ae49000c300804261c0c029600000000001402004314020000340200000022ae1e0c04960980023c002404004324040000440400040024ae200c0396c8a2448c0b000224001c0300431c0300080023ae00008590000000000a00a214003c0300070002920000000006004014c3140600c31c0800000022aec3140700040023ae080022ae1800bf8f1400b18f1000b08f0800e0032000bd27",
+   "new": "3000a78f06008390ffffa5300200622c09004014300804262138e300ffffe7241b00e3001238000000000000000000001800e30012380000ae49000c000000001c0c02861e0c0486200c0386431002004320040043180300000022ae040024ae080023ae0980083cc8a2088d0b000a24000008910580093c04000a158426299107000b920800001001006b2dc6000a240c002a1505000b921e800c3c21608b01dcb88b910000000006006011c3100200c3200400c3180300000022ae040024ae080023ae1800bf8f1400b18f1000b08f0800e0032000bd27000000000000000000000000",
+   "disassemble": true,
+   "reason": "Clip_RootOffset: on Robo-Z (1G)'s stage (track 198) a tiny dancer's root offset is divided by 8, as BAG2 does on its stage 11 (NEW CE, robo1_studio.py)"
+  },
+  {
+   "address": "80048E3C",
+   "old": "0100",
+   "new": "8500",
+   "disassemble": false,
+   "reason": "XA track 198 (Robo-Z (BAG1), USA) lasts 133 s"
+  }
+ ]
+}
+Robo-Z Gold {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Stages/Robo-Z Gold'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Main Executable {'success': True, 'data': {'saved': False, 'changes': 2, 'path': '/CE Workspace/Main Executable'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Kitty-N - Costume 1 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Kitty-N - Costume 2 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Kitty-N - Costume 1 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 1 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Kitty-N - Costume 2 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Kitty-N/Kitty-N - Costume 2 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Exported changes in 30 components to patches/ghidra/edits.json.
+
+None
+restored []
+after v HEAD differs: ('Game Flow', 963, '0x24bc', '0xd6b9')
+after v HEAD differs: ('Kitty-N - Costume 1 - P1', 2, '0x2200', '0x2201')
+after v HEAD differs: ('Kitty-N - Costume 1 - P2', 2, '0x19c8', '0x19c9')
+after v HEAD differs: ('Kitty-N - Costume 2 - P1', 2, '0x2200', '0x2201')
+after v HEAD differs: ('Kitty-N - Costume 2 - P2', 2, '0x19c8', '0x19c9')
+after v HEAD differs: ('Main Executable', 174, '0x28f8', '0x38e3c')
+after v HEAD differs: ('Robo-Z Gold', 63, '0x124', '0x16b')
+verify_import {'inputs': {'decomp/timing_display/timing_display.c': 'c1eebc8c6f5267de8fae6e94df6a054b45e13da5fb42288a933a3073262c94e6', 'decomp/timing_display/song_title_data.h': 'd7deb91b69a3c9df64e030c94aa8e2d7792856beb825cc5fbd36834b763b4adc', 'tools/timing_display.py': '9bf6d8396d6db6f60379b7294733249812e4a38884fd6de071e6ef397897fd37', 'tools/options_menus/remap_policy.h': 'f2cae19d6fcd5a6d5f88e57ae8de20097cec9074e00ed9240d75628476050790', 'decomp/game_flow/readable/bag2_game_flow_types.h': 'fc401e54c335d5384a9a65f4fcef7620b35b30be839e1dd189dadf61f9ae5612', 'decomp/game_flow/readable/game_flow_globals.h': 'f492d16119688a097d11a3d15176ca807975cb07641620d4de12a591632e6ef4', 'decomp/game_flow/readable/bag2_game_flow_externals.h': '3f8d315c5d5243f8ccb21a4d97af12109590235ff08656b13ec62a4c5bf4d310'}, 'elf_sha256': 'a805ad027be7cd6ec42a3ae95ae92099cd318b2c7d340a67811779bffa5b09ea'}

@@ -1,0 +1,388 @@
+{
+ "mode": "robocpu",
+ "image": "C:\\workspace\\candidate-build-20261112\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2386/mcp",
+ "checks": [
+  {
+   "name": "campaign: id 38 as the CPU rival: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    28
+   ],
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "campaign cpu: slot 26 bound to id 38",
+   "ok": true,
+   "got": {
+    "overlay": 562,
+    "model": 564,
+    "fever": 566,
+    "name": "ROBO-Z"
+   },
+   "window": {
+    "tex": [
+     36686,
+     12318
+    ],
+    "alt_tex": [
+     36924,
+     12318
+    ],
+    "model": [
+     36783,
+     17984
+    ],
+    "alt_model": [
+     37021,
+     17996
+    ],
+    "fever": [
+     37162,
+     5370
+    ]
+   },
+   "packed": "0x1a",
+   "roster": "00260026"
+  },
+  {
+   "name": "campaign: his stage track 198",
+   "ok": true,
+   "track": 198
+  },
+  {
+   "name": "1P boss: CPU Robo-Z (1G) giant, the human tiny",
+   "ok": true,
+   "state": {
+    "boss": 1,
+    "giant": "0x8019b634",
+    "giant_y": 0,
+    "tiny": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "actors": [
+     {
+      "ptr": "0x801312e8",
+      "id": 0,
+      "side": 0,
+      "cpu": 0,
+      "scale": [
+       16,
+       16,
+       16
+      ],
+      "base": [
+       16,
+       16,
+       16
+      ],
+      "anchor": [
+       -1482,
+       1000,
+       -1481
+      ],
+      "spawn": [
+       -1462,
+       1000,
+       -1506
+      ],
+      "clip": 0
+     },
+     null,
+     {
+      "ptr": "0x8019b634",
+      "id": 26,
+      "side": 1,
+      "cpu": 1,
+      "scale": [
+       132,
+       132,
+       132
+      ],
+      "base": [
+       132,
+       132,
+       132
+      ],
+      "anchor": [
+       -177,
+       0,
+       96
+      ],
+      "spawn": [
+       0,
+       0,
+       0
+      ],
+      "clip": 6
+     },
+     null
+    ],
+    "game_type": 1,
+    "active": 0,
+    "route": "0000",
+    "players": [
+     0,
+     26
+    ],
+    "roster": "00260026"
+   }
+  },
+  {
+   "name": "1P boss (later)",
+   "ok": true,
+   "state": {
+    "boss": 1,
+    "giant": "0x8019b634",
+    "giant_y": 0,
+    "tiny": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "actors": [
+     {
+      "ptr": "0x801312e8",
+      "id": 0,
+      "side": 0,
+      "cpu": 0,
+      "scale": [
+       16,
+       16,
+       16
+      ],
+      "base": [
+       16,
+       16,
+       16
+      ],
+      "anchor": [
+       -1481,
+       1000,
+       -1473
+      ],
+      "spawn": [
+       -1462,
+       1000,
+       -1506
+      ],
+      "clip": 0
+     },
+     null,
+     {
+      "ptr": "0x8019b634",
+      "id": 26,
+      "side": 1,
+      "cpu": 1,
+      "scale": [
+       132,
+       132,
+       132
+      ],
+      "base": [
+       132,
+       132,
+       132
+      ],
+      "anchor": [
+       -329,
+       0,
+       -39
+      ],
+      "spawn": [
+       0,
+       0,
+       0
+      ],
+      "clip": 66
+     },
+     null
+    ],
+    "game_type": 1,
+    "active": 0,
+    "route": "0000",
+    "players": [
+     0,
+     26
+    ],
+    "roster": "00260026"
+   }
+  }
+ ],
+ "shots": [
+  "robocpu_cpu_select.png",
+  "robocpu_cpu_map.png",
+  "robocpu_cpu_boss.png",
+  "robocpu_cpu_boss2.png"
+ ],
+ "samples": [
+  {
+   "boss": 1,
+   "giant": "0x8019b634",
+   "giant_y": 0,
+   "tiny": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "actors": [
+    {
+     "ptr": "0x801312e8",
+     "id": 0,
+     "side": 0,
+     "cpu": 0,
+     "scale": [
+      16,
+      16,
+      16
+     ],
+     "base": [
+      16,
+      16,
+      16
+     ],
+     "anchor": [
+      -1482,
+      1000,
+      -1481
+     ],
+     "spawn": [
+      -1462,
+      1000,
+      -1506
+     ],
+     "clip": 0
+    },
+    null,
+    {
+     "ptr": "0x8019b634",
+     "id": 26,
+     "side": 1,
+     "cpu": 1,
+     "scale": [
+      132,
+      132,
+      132
+     ],
+     "base": [
+      132,
+      132,
+      132
+     ],
+     "anchor": [
+      -177,
+      0,
+      96
+     ],
+     "spawn": [
+      0,
+      0,
+      0
+     ],
+     "clip": 6
+    },
+    null
+   ],
+   "game_type": 1,
+   "active": 0,
+   "route": "0000",
+   "players": [
+    0,
+    26
+   ],
+   "roster": "00260026"
+  },
+  {
+   "boss": 1,
+   "giant": "0x8019b634",
+   "giant_y": 0,
+   "tiny": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "actors": [
+    {
+     "ptr": "0x801312e8",
+     "id": 0,
+     "side": 0,
+     "cpu": 0,
+     "scale": [
+      16,
+      16,
+      16
+     ],
+     "base": [
+      16,
+      16,
+      16
+     ],
+     "anchor": [
+      -1481,
+      1000,
+      -1473
+     ],
+     "spawn": [
+      -1462,
+      1000,
+      -1506
+     ],
+     "clip": 0
+    },
+    null,
+    {
+     "ptr": "0x8019b634",
+     "id": 26,
+     "side": 1,
+     "cpu": 1,
+     "scale": [
+      132,
+      132,
+      132
+     ],
+     "base": [
+      132,
+      132,
+      132
+     ],
+     "anchor": [
+      -329,
+      0,
+      -39
+     ],
+     "spawn": [
+      0,
+      0,
+      0
+     ],
+     "clip": 66
+    },
+    null
+   ],
+   "game_type": 1,
+   "active": 0,
+   "route": "0000",
+   "players": [
+    0,
+    26
+   ],
+   "roster": "00260026"
+  }
+ ]
+}
