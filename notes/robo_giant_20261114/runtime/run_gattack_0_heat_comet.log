@@ -1,5 +1,5 @@
 ﻿PASS ring reaches stage 0 {'previewed': 0}
 PASS attack heat v comet on 0: dances past beat 8 {'beats': [10, 25], 'p': [(0, 0), (2, 0)]}
-FAIL attack match heat v comet on 0 {'state': {'t': 384897.64, 'stage_kind': 0, 'track': 0, 'game_type': 2, 'route': '0080', 'players': [0, 2], 'a': [{'id': 0, 'side': 0, 'cpu': 0, 'scale': [85, 85, 85], 'base': [85, 85, 85], 'cur': [-508, 0, -167], 'anchor': [-520, 0, 0], 'world': [-512, 547, 411], 'clip': 72}, {'id': 2, 'side': 1, 'cpu': 0, 'scale': [85, 85, 85], 'base': [85, 85, 85], 'cur': [407, 0, 1434], 'anchor': [520, 0, 0], 'world': [341, 580, 407], 'clip': 73}], 'beat': 27, 'side11': 0}}
+PASS attack match heat v comet on 0 {'state': {'t': 424459.83, 'stage_kind': 0, 'track': 0, 'game_type': 2, 'route': '0080', 'players': [0, 2], 'a': [{'id': 0, 'side': 0, 'cpu': 0, 'scale': [85, 85, 85], 'base': [85, 85, 85], 'cur': [-508, 0, -167], 'anchor': [-520, 0, 0], 'world': [-520, 547, 415], 'clip': 72}, {'id': 2, 'side': 1, 'cpu': 0, 'scale': [85, 85, 85], 'base': [85, 85, 85], 'cur': [589, 0, -19], 'anchor': [520, 0, 0], 'world': [559, 572, -19], 'clip': 72}], 'beat': 27, 'eye': [-2, 841, 3432], 'cam': [-2, 841, 3432, 0, -1, 482, 0, 0], 'side11': 0}}
 PASS attack: P1 attack started 
-FAILED: ['attack match heat v comet on 0']
+ALL PASS []
