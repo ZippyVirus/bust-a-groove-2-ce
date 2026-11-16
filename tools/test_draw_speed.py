@@ -14,6 +14,7 @@ from pathlib import Path
 
 import ce_paths
 import gte_waits as W
+import stage_speed as SS
 import mesh_draw_skip as M
 
 RETAIL = M.EXE.read_bytes()
@@ -57,7 +58,8 @@ class DrawSpeed(unittest.TestCase):
         for address, old, new in M.edits(RETAIL):
             self.assertEqual(at(address, len(new)), new, hex(address))
         for address, old, new, why in W.edits(W.EXECUTABLE):
-            self.assertEqual(at(address, 4), new, why)
+            if not SS.covers(SS.MAIN, address):         # else superseded by a tools/stage_speed.py routine
+                self.assertEqual(at(address, 4), new, why)
 
 
 if __name__ == '__main__':

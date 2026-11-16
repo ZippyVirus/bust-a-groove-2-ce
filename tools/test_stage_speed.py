@@ -6,6 +6,7 @@ each run every byte of RAM and of the scratchpad, the call sequence and the call
 The new code is also checked for R3000 load-delay hazards (unicorn does not model the load delay; the retail code
 never relies on it). Needs unicorn; the receipt is checked against the assembler sources.
 """
+import math
 import random
 import struct
 import sys
@@ -882,6 +883,124 @@ class ShortyBackdropOnce(unittest.TestCase):
                 self.assertTrue(not (lo < t < hi) or lo <= a < hi, f'{a:08X} -> {t:08X}')
 
 
+# ---- The dancers' joint blend (main executable 80012140) ---------------------------------------------------------
+BLEND_ENTRY = 0x80012140
+JA, JB, JOUT = 0x80100000, 0x80101000, 0x80102000
+
+
+def blend_case(rng):
+    def row():
+        k = rng.random()
+        if k < .75:                      # a unit row in 4.12, as the animation data holds
+            a, b = rng.random() * 6.283, rng.random() * 1.6 - .8
+            return [int(4096 * math.cos(a) * math.cos(b)), int(4096 * math.sin(a) * math.cos(b)),
+                    int(4096 * math.sin(b))]
+        if k < .85:
+            return [0, 0, 0]
+        if k < .95:
+            return [rng.randrange(-0x8000, 0x8000) for _ in range(3)]
+        return [rng.choice((-0x8000, 0x7FFF, 1, -1, 0)) for _ in range(3)]
+    n = rng.choice((0, 1, 2, 3, 5, 8, -1)) if rng.random() < .3 else rng.randrange(1, 8)
+    joints = []
+    for _ in range(max(n, 0) + 1):
+        pair = []
+        for _ in range(2):
+            flag = 0x80000000 if rng.random() < .12 else rng.randrange(1 << 32)
+            pair.append(struct.pack('<9hH', *(row() + row() + row()), rng.randrange(0x10000)) +   # rows, pad
+                        struct.pack('<I', flag) + bytes(rng.randrange(256) for _ in range(8)))      # +0x14 marker
+        joints.append(pair)
+    t = rng.choice((0, 0x1000, 0x800, 1, 0xFFF)) if rng.random() < .25 else rng.randrange(0, 0x1001)
+    gte = {r: rng.randrange(1 << 32) for r in (0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 24, 25, 26, 27, 30)}
+    ctrl = {r: rng.randrange(1 << 32) for r in range(8)}
+    return n, joints, t, gte, ctrl
+
+
+def run_blend(code, case):
+    from gte_model import GTE
+    n, joints, t, gte, ctrl = case
+    m = Machine(0x800120CC, code, 233)
+    g = GTE(gte)
+    for r, w in ctrl.items():
+        g.ctc2(r, w)
+    g.attach(m, 0x800120CC, 0x800123E8)
+    for k, (a, b) in enumerate(joints):
+        m.w(JA + 0x20 * k, a)
+        m.w(JB + 0x20 * k, b)
+    m.w(JOUT, bytes(range(256)) * 2)
+    m.w(PAD, bytes((0x5A,)) * 0x40)
+    m.w(0x801FF000 - 0x100, bytes(range(0x100)))
+    for r in ('S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'FP'):
+        m.reg(r, 0x5A5A0000 + len(r) * 77 + ord(r[-1]))
+    m.reg('SP', 0x801FF000)
+    m.w(0x801FF010, struct.pack('<i', n))
+    for r, v in (('A0', JA), ('A1', JB), ('A2', JOUT), ('A3', t)):
+        m.reg(r, v)
+    m.stub(0x80000004, lambda m: None)          # (run() hooks its stubs' range; this routine calls nothing outside)
+    m.run(BLEND_ENTRY)
+    return m.snapshot(0x800120CC, 0x800123E8, frame=0x40) + (g.state(), tuple(g.ops))
+
+
+@unittest.skipIf(Uc is None, 'unicorn missing')
+class JointBlend(unittest.TestCase):
+    """Shelved (S.SHELVED: exact, but not built in); assembled here when the toolchain is present."""
+    name = 'joint_blend'
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            cls.code = S.assemble(cls.name, S.SHELVED[cls.name])
+        except (OSError, KeyError, ImportError) as e:      # no assembler in this checkout
+            raise unittest.SkipTest(f'cannot assemble the shelved routine: {e}')
+        lo, hi = S.SHELVED[cls.name][4:6]
+        cls.new = cls.code + bytes(hi - lo - len(cls.code))
+
+    def test_receipt_fits_enters_at_80012140_and_has_no_load_delay_hazard(self):
+        lo, hi = S.SHELVED[self.name][4:6]
+        self.assertLessEqual(len(self.code), hi - lo)
+        self.assertEqual(S.load_delay_hazards(self.code, lo), [])
+        self.assertEqual(struct.unpack_from('<I', self.code, BLEND_ENTRY - lo)[0], 0x27BDFFD0)   # addiu sp, sp, -0x30
+
+    def test_nothing_else_enters_the_range_but_80012140(self):
+        exe = overlay(None)
+        lo, hi = S.SHELVED[self.name][4:6]
+        for a in range(0x80010000, 0x80010000 + len(exe) - 4, 4):
+            w = struct.unpack_from('<I', exe, a - 0x80010000)[0]
+            if w >> 26 in (2, 3) and not lo <= a < hi:
+                t = (a & 0xF0000000) | (w & 0x3FFFFFF) << 2
+                self.assertFalse(lo <= t < hi and t != BLEND_ENTRY, f'{a:08X} -> {t:08X}')
+
+    def test_same_memory_registers_gte_state_and_commands_as_retail(self):
+        rng = random.Random('blend')
+        joints = skipped = 0
+        for i in range(300):
+            case = blend_case(rng)
+            old, new = run_blend(None, case), run_blend(self.new, case)
+            self.assertEqual(old[5], new[5], f'case {i}: GTE commands differ')
+            self.assertEqual(old[4], new[4], f'case {i}: GTE state differs')
+            self.assertEqual(old[3], new[3], f'case {i}: saved registers differ')
+            self.assertTrue(old[1] == new[1], f'case {i}: scratchpad differs')
+            if old[0] != new[0]:
+                k = next(k for k in range(RAM) if old[0][k] != new[0][k])
+                self.fail(f'case {i}: RAM differs first at {0x80000000 + k:08X}')
+            n = max(case[0], 0)
+            done = sum(1 for a, b in case[1][:n] if struct.unpack_from('<I', a, 0x14)[0] != 0x80000000)
+            joints += done
+            skipped += n - done
+            self.assertEqual(len(old[5]), 12 * done)
+        self.assertGreater(joints, 800)
+        self.assertGreater(skipped, 60)
+
+    def test_detects_a_wrong_operand(self):
+        words = list(struct.unpack(f'<{len(self.new) // 4}I', self.new))
+        at = next(i for i, w in enumerate(words) if w == 0x48888000 | (9 << 11) or w == 0x48884800)   # mtc2 t0, $9
+        words[at] = 0x48894800                                                 # mtc2 t1, $9
+        bad = struct.pack(f'<{len(words)}I', *words)
+        case = blend_case(random.Random(3))
+        while case[0] < 1:
+            case = blend_case(random.Random(case[2] + 7))
+        self.assertNotEqual(run_blend(None, case)[0], run_blend(bad, case)[0])
+
+
 class Receipt(unittest.TestCase):
     def test_receipt_matches_the_sources(self):
         S.receipt()
@@ -892,11 +1011,11 @@ class Receipt(unittest.TestCase):
             if name in S.PARTIAL:
                 continue
             code = overlay(entry)
-            words = struct.unpack_from(f'<{(hi - lo) // 4}I', code, lo - S.BASE)
+            words = struct.unpack_from(f'<{(hi - lo) // 4}I', code, lo - S.base(entry))
             self.assertEqual(words[-2], 0x03E00008, name)                    # jr ra
             if name not in S.LEAF:
                 self.assertEqual(words[-1] & 0xFFFF0000, 0x27BD0000, name)   # addiu sp, sp, N (delay slot)
-            nxt = struct.unpack_from('<I', code, hi - S.BASE)[0]
+            nxt = struct.unpack_from('<I', code, hi - S.base(entry))[0]
             called = 0x0C000000 | (hi & 0x3FFFFFF) >> 2                       # jal to the next word
             self.assertTrue(nxt & 0xFFFF8000 == 0x27BD8000 or                 # the next function's addiu sp, sp, -N
                             called in struct.unpack(f'<{len(code) // 4}I', code[:len(code) // 4 * 4]), name)

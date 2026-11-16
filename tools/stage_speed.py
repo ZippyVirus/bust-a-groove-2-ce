@@ -23,8 +23,11 @@ SRC = ROOT / 'tools/stage_speed'
 WORK = ROOT / 'BAG2_build/generated/stage_speed'
 RECEIPT = ROOT / 'decomp/stage_overlays/stage_speed.json'
 BASE = 0x801DB1B8           # every stage overlay's load address (after the 12-byte DBI_ header)
+EXE_BASE = 0x80010000       # the main executable's load address (archive entry None in ROUTINES)
+MAIN = 'Main Executable'
 
-# name: (component, archive entry, source, symbol, retail start, retail end (exclusive), what it is)
+# name: (component, archive entry (None: the main executable), source, symbol, retail start, retail end (exclusive),
+#        what it is)
 ROUTINES = {
     'comet_floor_grid': ('Comet', 233, 'comet_floor_grid.S', 'CE_FloorGrid_Draw', 0x801E3508, 0x801E3834,
                          "Comet's floor grid: 21 x 21 points, 400 textured quads (FloorGrid_Draw)"),
@@ -44,6 +47,14 @@ ROUTINES = {
                              0x801E1788, "Shorty's sky: the backdrop TILE once a frame instead of twice (ShortySky_Draw "
                              "801E1394; the second copy was always covered by the first, same picture)"),
 }
+# Written, tested exact and measured, but not built in: the gain did not pay for replacing shared code
+# (notes/widescreen_perf_20261115/HANDOFF.md, "joint blend"). `python tools/stage_speed.py compile` leaves them out;
+# tools/test_stage_speed.py still assembles and checks them when the assembler is present.
+SHELVED = {
+    'joint_blend': ('Main Executable', None, 'joint_blend.S', 'CE_JointBlend_Lerp', 0x800120CC, 0x800123E8,
+                    "the dancers' joint rotation blend 80012140 with its lerp and normalise helpers, in line "
+                    "(-~100 ticks a frame measured: the removed waits only overlapped GTE latency)"),
+}
 # Routines that replace part of a function (no prologue/return of their own; they end by jumping to `end` or by
 # running into it)
 PARTIAL = {'comet_sky_items', 'shorty_backdrop_once'}
@@ -61,9 +72,21 @@ def source_digest():
     return h.hexdigest()
 
 
+def base(entry):
+    return EXE_BASE if entry is None else BASE
+
+
+def covers(component, address):
+    """True when a routine here replaces the byte at `address` (other generators' edits there are superseded)."""
+    return any(r[0] == component and r[4] <= address < r[5] for r in ROUTINES.values())
+
+
 def overlay(entry):
-    """Retail overlay code of a BUST2.BIN entry's item 0 (the DBI_ block), as loaded at BASE."""
+    """Retail code of a BUST2.BIN entry's item 0 (the DBI_ block) as loaded at BASE, or of the main executable
+    (entry None) as loaded at EXE_BASE."""
     from gte_waits import EXTRACTED
+    if entry is None:
+        return (EXTRACTED / 'SLUS_011.59').read_bytes()[0x800:]
     import importlib.util
     spec = importlib.util.spec_from_file_location('bag2gltf', ROOT / 'tools/bag2gltf.py')
     G = importlib.util.module_from_spec(spec)
@@ -73,28 +96,32 @@ def overlay(entry):
     return next(b for p, k, s, b in rows if p == f'/{entry}/0')[12:]
 
 
-def compile_all():
+def assemble(name, spec):
+    """Assemble one routine (ROUTINES or SHELVED entry) at its retail address; checks size and load delay."""
     from ce_c_functions import toolchain
     gcc = toolchain()['gcc']
     tc = {n: gcc.with_name(f'mipsel-none-elf-{n}.exe') for n in ('as', 'ld', 'objcopy', 'objdump')}
+    comp, entry, src, sym, lo, hi, why = spec
     WORK.mkdir(parents=True, exist_ok=True)
-    out = {}
-    for name, (comp, entry, src, sym, lo, hi, why) in ROUTINES.items():
-        obj, elf, bin_ = WORK / f'{name}.o', WORK / f'{name}.elf', WORK / f'{name}.bin'
-        defs = [a for d in DEFSYM.get(name, ()) for a in ('--defsym', d)]
-        subprocess.run([str(tc['as']), '-march=r3000', '-EL', '-no-pad-sections', *defs, '-o', str(obj),
-                        str(SRC / src)], check=True)
-        subprocess.run([str(tc['ld']), '-Ttext', f'0x{lo:X}', '-e', sym, '-o', str(elf), str(obj)], check=True)
-        subprocess.run([str(tc['objcopy']), '-O', 'binary', '-j', '.text', str(elf), str(bin_)], check=True)
-        code = bin_.read_bytes()
-        if len(code) > hi - lo:
-            raise ValueError(f'{name}: {len(code)} bytes, the retail routine has {hi - lo}')
-        (WORK / f'{name}.dis.txt').write_text(subprocess.check_output([str(tc['objdump']), '-d', str(elf)], text=True))
-        hazards = load_delay_hazards(code, lo)
-        if hazards:
-            raise ValueError(f'{name}: a register is read right after the load that writes it at ' +
-                             ', '.join(f'{a:08X}' for a in hazards))
-        out[name] = code
+    obj, elf, bin_ = WORK / f'{name}.o', WORK / f'{name}.elf', WORK / f'{name}.bin'
+    defs = [a for d in DEFSYM.get(name, ()) for a in ('--defsym', d)]
+    subprocess.run([str(tc['as']), '-march=r3000', '-EL', '-no-pad-sections', *defs, '-o', str(obj),
+                    str(SRC / src)], check=True)
+    subprocess.run([str(tc['ld']), '-Ttext', f'0x{lo:X}', '-e', sym, '-o', str(elf), str(obj)], check=True)
+    subprocess.run([str(tc['objcopy']), '-O', 'binary', '-j', '.text', str(elf), str(bin_)], check=True)
+    code = bin_.read_bytes()
+    if len(code) > hi - lo:
+        raise ValueError(f'{name}: {len(code)} bytes, the retail routine has {hi - lo}')
+    (WORK / f'{name}.dis.txt').write_text(subprocess.check_output([str(tc['objdump']), '-d', str(elf)], text=True))
+    hazards = load_delay_hazards(code, lo)
+    if hazards:
+        raise ValueError(f'{name}: a register is read right after the load that writes it at ' +
+                         ', '.join(f'{a:08X}' for a in hazards))
+    return code
+
+
+def compile_all():
+    out = {name: assemble(name, spec) for name, spec in ROUTINES.items()}
     RECEIPT.parent.mkdir(parents=True, exist_ok=True)
     RECEIPT.write_text(json.dumps(dict(
         schema=1, source_sha256=source_digest(),
@@ -173,7 +200,7 @@ def edits_checked():
         entry = next(r[1] for r in ROUTINES.values() if r[0] == comp and r[4] == lo)
         if entry not in cache:
             cache[entry] = overlay(entry)
-        out.append((comp, lo, cache[entry][lo - BASE:lo - BASE + len(new)], new, why))
+        out.append((comp, lo, cache[entry][lo - base(entry):lo - base(entry) + len(new)], new, why))
     return out
 
 

@@ -51,6 +51,8 @@ def plan():
             raise ValueError(f'{MAIN} {address:08X}: neither the retail code nor this edit; reconcile it first')
         p.put(MAIN, address, new, 'stage mesh bounding-box cull (mesh_draw_skip.edits)', True)
     for address, old, new, why in W.edits(W.EXECUTABLE):
+        if SS.covers(MAIN, address):        # inside a routine tools/stage_speed.py replaces (its code has no such loop)
+            continue
         if p.get(MAIN, address, 4) not in (old, new):
             raise ValueError(f'{MAIN} {address:08X}: not the retail wait loop; reconcile it first')
         p.put(MAIN, address, new, 'GTE busy-wait falls through: ' + why, True)
@@ -60,9 +62,14 @@ def plan():
                 raise ValueError(f'{name} {address:08X}: not the retail wait loop; reconcile it first')
             p.put(name, address, new, 'GTE busy-wait falls through: ' + why, True)
     for name, address, old, new, why in SS.edits_checked():
-        if p.get(name, address, len(old)) not in (old, new):
+        live = p.get(name, address, len(old))
+        if name == MAIN:                    # a superseded GTE wait edit may already sit inside the retail range
+            for a, o, n, why_w in W.edits(W.EXECUTABLE):
+                if address <= a < address + len(old) and live[a - address:a - address + 4] == n:
+                    live = live[:a - address] + o + live[a - address + 4:]
+        if live not in (old, new):
             raise ValueError(f'{name} {address:08X}: neither the retail routine nor its replacement; reconcile it first')
-        p.put(name, address, new, 'stage overlay routine, hand-scheduled (tools/stage_speed.py): ' + why, True)
+        p.put(name, address, new, 'hand-scheduled routine (tools/stage_speed.py): ' + why, True)
     return p
 
 

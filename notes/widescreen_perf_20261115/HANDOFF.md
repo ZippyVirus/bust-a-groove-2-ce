@@ -289,3 +289,33 @@ culling them would add CPU work in the retail mesh loops), and Comet (its slow f
   byte-by-byte UVs: ~2.5k attainable), overlay leftovers 801E0BDC/801E0FC4/801E2D68/801E1394 (~1-2k each).
   WIDESCREEN adds ~3.2k ticks a frame on Comet; the HUD squeeze (8003B8BC, 12.8k instructions in the traced frame) is
   already ~60-70 instructions per HUD command (0.5-0.7 % attainable). 80040284 (5.5 % of a trace) is VSync's wait.
+
+## Comet batch (2026-11-16, same session): the joint blend, written and shelved
+
+The user approved "the blend rewrite plus the two smaller fixes". Outcome, measured:
+
+- **Joint blend** (Pose_BlendMatrix 80012140 with Pose_LerpRow 800120CC and Pose_NormalizeRow 800122E0; readable
+  `decomp/main_executable/readable/pose_blend.c`, annotations Confirmed). `tools/stage_speed/joint_blend.S` replaces
+  800120CC-800123E7 (170 of 199 words, entry kept at 80012140 by `.org`) with every GTE command, operand and register
+  write of retail in the same order, without the five calls per joint, argument moves and wait padding. New
+  `tools/gte_model.py` (GTE registers, GPF/GPL/OP/SQR, LZCS/LZCR) lets unicorn run GTE code; test `JointBlend`: 300
+  cases (about 1,000 joints, skipped joints, zero and full-range rows, any weight) give the same RAM, scratchpad, saved
+  registers, GTE register state and GTE command list. Live audit (`audit_r5_*.log`): 48/48 samples 0 differing
+  pixels, both stages, WS on and off. **But the paired CPU saving is only 82-117 ticks a frame (median)**: the removed
+  waits and calls overlapped GTE latency the CPU stalls on anyway. Not worth replacing shared executable code that
+  every stage runs, so it is **shelved** (`stage_speed.SHELVED`; not in the receipt or the Studio edits; its test
+  assembles it when the toolchain is there). `stage_speed` can now hold executable routines (`entry None`), and
+  `draw_speed_studio` / `test_draw_speed` skip a GTE-wait edit that such a routine supersedes (`stage_speed.covers`).
+- **Sprite3D_DrawFT4 8002DDE4 (and Comet's copy 801E2D68)**: not changed. Its time is three divides, two multiplies
+  and RotTransPers; the instruction-level saving is ~30 per call (~1k a frame), and it holds the billboard-width
+  constant that the WIDESCREEN code already patches.
+- **Comet overlay leftovers** (801E0BDC, 801E0FC4, 801DFBC8, 801DCC9C, Comet 801E1394): compiled C with multiplies,
+  1-2k instructions each; all together ~2-3k instructions (~0.5 %) attainable. Not changed.
+- **CompMatrix 8004572C** (~200 calls, 3.9 % of instructions): looked at again; four MVMVA with loads and stores
+  already scheduled around them, nothing to remove.
+
+Conclusion: Comet's remaining CPU-bound frames (1-3.5 % with WIDESCREEN on) come from clip-change frames where both
+dancers crossfade (`blend_s2_ws1.json`), and the work in them is GTE-latency- and memory-bound retail code. No exact
+change found this session moves them by more than ~0.1-0.5 %. Options left change behaviour or the picture and need
+the user's decision first (for example skipping the crossfade's second interpolation, fewer shadow joints); or
+accept the remainder as an emulator-accuracy margin until a real-hardware test shows whether it exists there.

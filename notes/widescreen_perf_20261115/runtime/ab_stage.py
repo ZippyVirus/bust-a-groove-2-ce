@@ -20,8 +20,14 @@ def edits():
     global EDITS
     if EDITS is None:
         link = lambda a: R.linked(a, drv.EXE)
-        EDITS = [(comp, lo, SS.relocate(old, lo, link), SS.relocate(new, lo, link))
-                 for comp, lo, old, new, why in SS.edits_checked()]
+        import gte_waits as W
+        EDITS = []
+        for comp, lo, old, new, why in SS.edits_checked():
+            if comp == SS.MAIN:                 # the built image already holds the GTE wait edits inside the range
+                for a, o, n, why_w in W.edits(W.EXECUTABLE):
+                    if lo <= a < lo + len(old):
+                        old = old[:a - lo] + n + old[a - lo + 4:]
+            EDITS.append((comp, lo, SS.relocate(old, lo, link), SS.relocate(new, lo, link)))
     return EDITS
 
 
@@ -38,7 +44,9 @@ def same_code(live, old):
 def patch(mode='cull'):
     """mode 'hide' is the control arm: each replaced routine returns at once (its effect vanishes from the picture)."""
     for comp, lo, old, new in edits():
-        if comp != COMP.get(ab.STAGE):
+        if comp != COMP.get(ab.STAGE) and comp != SS.MAIN:    # executable routines are live on every stage
+            continue
+        if mode == 'hide' and comp == SS.MAIN:  # the control arm hides stage effects only (no pose without blending)
             continue
         live = rt(lo, len(old))
         if mode == 'hide' and not same_code(live, old):

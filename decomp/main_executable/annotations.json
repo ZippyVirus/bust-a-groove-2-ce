@@ -1245,8 +1245,8 @@
    "address": "80012140",
    "component": "Main Executable",
    "name": "Pose_BlendMatrix",
-   "confidence": "Likely",
-   "evidence": "2026-11-10 call sites only (not read in full): Pose_RootTree 80012CA8 calls it as (new MATRIX, last frame's world, out = world, blend, 1) while blend < 0x1000, before averaging the translations with LoadAverage12; BAG1 8001602C calls its twin 80015718 at the same place with the same arguments. docs/MODEL_FORMAT.md: blend between clips."
+   "confidence": "Confirmed",
+   "evidence": "2026-11-16 read in full (readable/pose_blend.c): for count 0x20-byte MATRIX pairs (skipped when a->t[0] == 0x80000000) rows 1 and 2 are lerped (Pose_LerpRow, also copied to the scratchpad 1F800006/1F80000C), row0 = r1 x r2 and row2 = row0 x r1 (GTE OP with the diagonal), each row normalised (Pose_NormalizeRow). Earlier evidence: Pose_RootTree 80012CA8 calls it while blend < 0x1000; BAG1 twin 80015718. Replaced in CE by tools/stage_speed/joint_blend.S (same GTE sequence)."
   },
   {
    "address": "80029588",
@@ -1289,6 +1289,20 @@
    "name": "PointList_Project",
    "confidence": "Likely",
    "evidence": "RTPT/RTPS over a point list with stores of SXY and SZ (8001F370..8001F430 read 2026-11-15); used by stage overlays before SetPolyFT4 quads (notes/widescreen_edges_20261113/static/ovl_funcs.py). Its two GTE busy waits fall through (tools/gte_waits.py)."
+  },
+  {
+   "address": "800120CC",
+   "component": "Main Executable",
+   "name": "Pose_LerpRow",
+   "confidence": "Confirmed",
+   "evidence": "readable/pose_blend.c: (a, b, t, 0x1000 - t, out at 0x10(sp)): GPF sf=1 with IR0 = t, GPL sf=1 with IR0 = 0x1000 - t, MAC1-3 stored as halfwords. Only called by 80012140."
+  },
+  {
+   "address": "800122E0",
+   "component": "Main Executable",
+   "name": "Pose_NormalizeRow",
+   "confidence": "Confirmed",
+   "evidence": "readable/pose_blend.c: (t0, t1, t2) in registers: SQR sf=0 lm=1, LZCS/LZCR, rsqrt table 80010000, GPF sf=0, >> (31 - lz) / 2. Only called by 80012140."
   }
  ],
  "globals": [
