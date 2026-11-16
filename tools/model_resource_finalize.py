@@ -26,12 +26,17 @@ for r in manifest['models']:
     if r['region']=='JPN':r['regional_identity_note']='Retail regional binding tables supply actor identity; natural Japanese-exclusive appearance comparison remains open'
     if '/stages/' in r['folder']:
         e=int(r['folder'].rsplit('_',1)[-1]);r['title']=stage_names[e]+' Stage'
+    if r['texture_binding']['role']=='host':r['title']=NAMES[r['texture_binding']['winner']]+' Ending Host'
+    if r['texture_binding']['role']=='ending_actor':r['title']=NAMES[r['texture_binding']['character']]+f" (Ending Costume {r['texture_binding']['costume']+1})"
     (folder/'README.txt').write_text('REVIEW EXPORT. Not certified perfect or complete.\n'
         'DAE: skinned rest pose, original vertex colours, real-size palette textures.\n'
         'GLTF/BIN: decoded character clips, STEP keys, assumed 30 fps; timing and clip blending not verified.\n'
         'Secondary DAE: type-4 geometry. Secondary JSON: raw type-3 vertex sets and type-4 records.\n'
         'Preview GLB is a conventional shader approximation. See top-level HANDOFF.md for limits.\n'
-        'Missing texture warnings and heuristic scene bindings require review before submission.\n')
+        'Texture bindings come from retail tables. Untextured secondary-mesh warnings are expected.\n'
+        'Captured VRAM alternatives and raw source records are review evidence outside this submission ZIP.\n')
+    for records in folder.glob(r['file']+'_secondary_records.json'):
+        dst=evidence/'source_export_records'/r['folder'];dst.mkdir(parents=True,exist_ok=True);shutil.copy(records,dst/records.name)
 (out/'export_manifest.json').write_text(json.dumps(manifest,indent=2))
 grouped=collections.defaultdict(list)
 for r in manifest['models']:grouped[r['folder']].append(r)
@@ -47,7 +52,7 @@ for folder,recs in grouped.items():
     (dst/'submission.json').write_text(json.dumps(meta,indent=2))
     with zipfile.ZipFile(dst/'asset.zip','w',zipfile.ZIP_DEFLATED) as z:
         for f in sorted((out/'models'/folder).rglob('*')):
-            if f.is_file():z.write(f,f.relative_to(out/'models'/folder))
+            if f.is_file()and not f.name.endswith('_secondary_records.json')and '_runtime'not in f.name and f.name!='RUNTIME_TEXTURE_NOTE.json':z.write(f,f.relative_to(out/'models'/folder))
     index.append({'name':meta['name'],'section':meta['section'],'path':str(dst),'asset':str(dst/'asset.zip'),'icon':str(dst/'icon.png'),'preview_icon':str(dst/'preview.png'),'preview_model':str(dst/'preview.glb'),'status':meta['status'],'blockers':meta['review_blockers']})
 (out/'SUBMISSION_INDEX.json').write_text(json.dumps(index,indent=2))
 repro=out/'reproduction_tools';repro.mkdir(exist_ok=True)

@@ -3,7 +3,8 @@ const validator=require('C:/workspace/bag2-model-validator/node_modules/gltf-val
 const root=path.resolve(process.argv[2]);
 function walk(d){return fs.readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(d,x.name)):[path.join(d,x.name)]);}
 (async()=>{
- const files=[...walk(path.join(root,'models')).filter(x=>x.endsWith('.gltf')),...walk(path.join(root,'submissions')).filter(x=>x.endsWith('.glb'))];const results=[];
+ const review=path.join(root,'evidence/ending_runtime/render_alternative');
+ const files=[...walk(path.join(root,'models')).filter(x=>x.endsWith('.gltf')),...walk(path.join(root,'submissions')).filter(x=>x.endsWith('.glb')),...(fs.existsSync(review)?walk(review).filter(x=>x.endsWith('.gltf')):[])];const results=[];
  for(const f of files){
   const report=await validator.validateBytes(new Uint8Array(fs.readFileSync(f)),{uri:path.basename(f),maxIssues:1000,externalResourceFunction:async uri=>new Uint8Array(fs.readFileSync(path.resolve(path.dirname(f),decodeURIComponent(uri))))});
   const codes={};for(const m of report.issues.messages)codes[m.code]=(codes[m.code]||0)+1;

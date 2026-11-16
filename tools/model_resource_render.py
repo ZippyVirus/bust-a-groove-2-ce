@@ -4,9 +4,12 @@ import numpy as np
 from pathlib import Path
 from mathutils import Vector
 root=Path(sys.argv[sys.argv.index('--')+1]);limit=int(sys.argv[-1]) if sys.argv[-1].isdigit() else 9999
-results=[]
+selected=set(json.loads(Path(sys.argv[sys.argv.index('--folders')+1]).read_text()))if '--folders'in sys.argv else None
+results=json.loads((root/'evidence/blender_render_checks.json').read_text())if selected is not None else[]
 for meta in sorted((root/'submissions').rglob('submission.json'))[:limit]:
     dst=meta.parent
+    if selected is not None and dst.relative_to(root/'submissions').as_posix()not in selected:continue
+    results=[r for r in results if r['package']!=str(meta.relative_to(root))]
     try:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=str(dst/'preview.glb'))

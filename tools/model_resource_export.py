@@ -6,6 +6,10 @@ import bag2archive as A
 from model_resource_audit import inventory, sha
 from model_resource_bindings import resolve as resolve_bindings, textures as bound_textures
 G=A.G
+from model_resource_pose import hand_place
+G.hand_place=hand_place
+HOST_TABLE_PATH=Path(__file__).parent/'bag2_host_handtable.json'
+HOST_TABLE=json.loads(HOST_TABLE_PATH.read_text())if HOST_TABLE_PATH.exists()else{}
 ORIGINAL_BUILD=G.build
 ORIGINAL_BUILD_ANIMS=G.build_anims
 ORIGINAL_FIND_MAPS=G.OV.find_maps
@@ -44,10 +48,15 @@ def step_anims(*args,**kw):
         if more:correct_key_times(more,block,args[5])
         for an in more:an['name']=prefix+an['name']
         anims.extend(more)
+    hands=args[8]if len(args)>8 else kw.get('hands')
+    if hands:
+        from model_resource_shared_matrices import channels
+        channels(anims,hands)
     return anims,note
 G.build_anims=step_anims
 
 def ccw_build(*a,**kw):
+    kw['mesh_scale']=True
     result=list(ORIGINAL_BUILD(*a,**kw))
     result[3]=[(key,[cs[0],cs[2],cs[1]]) for key,cs in result[3]]
     return tuple(result)
@@ -67,7 +76,7 @@ def scene_textures(R,p,b):
         if cand and G.fits(cand,use):return [G.tim_parse(tb) for _,tb in cand],f'entry {top+d} (scene fit heuristic; runtime confirmation required)'
     return [],'no complete fitting scene texture set'
 
-def small_meshes(b,nodes,world,parent,out,name):
+def small_meshes(b,nodes,world,parent,out,name,local=None):
     tris=[]; owners=[]; raw=[]
     for i,nd in enumerate(nodes):
         if nd['type'] not in (3,4): continue
@@ -75,6 +84,7 @@ def small_meshes(b,nodes,world,parent,out,name):
         nv=struct.unpack_from('<i',b,o+(8 if t==3 else 16))[0]
         start=o+(12 if t==3 else 76)
         verts=np.array([struct.unpack_from('<3h',b,start+8*j) for j in range(nv)],float)/25000
+        if local is not None:verts*=local[i][4]
         wv=(world[i]@np.c_[verts,np.ones(nv)].T).T[:,:3]
         rec={'node':i,'type':t,'vertices_game_units':[list(struct.unpack_from('<4h',b,start+8*j)) for j in range(nv)]}
         if t==4:
@@ -134,7 +144,8 @@ def main():
             canonical=usa_models[binding['costume']*36+binding['character']]if actor else 129
             feverpath=f"/{fever_tables[reg][binding['character']*2]}/0"if actor else None
             extras=[('fever_',R[feverpath][1])]if feverpath and feverpath in R and sub=='0'else []
-            clip=R.get(f'/{top}/1',('',b''))[1]if sub=='0' and actor else b''
+            host=binding['role']=='host'and sub=='0'
+            clip=R.get(f'/{top}/1',('',b''))[1]if sub=='0' and(actor or host)else b''
             sig=sha(bytes.fromhex(fingerprint(b,tex))+clip+b''.join(x[1]for x in extras))
             if sig in seen:
                 aliases.append({'region':reg,'model':p,'matches':seen[sig],'fingerprint':sig});continue
@@ -144,22 +155,29 @@ def main():
             out=args.out/'models'/folder;out.mkdir(parents=True,exist_ok=True)
             # Virtual USA identity supplies existing hand and animation maps for Japanese dancer packages.
             virtual=R;vp=p
-            if actor:
+            if actor or host:
+                if host:canonical=129
                 vp=f'/{canonical}/{sub}'
                 virtual={rp:value for rp,value in R.items() if not rp.startswith(f'/{canonical}/')and not rp.startswith(f'/{canonical-36}/')}
                 for rp,(k,rb) in R.items():
                     if rp.startswith(f'/{top}/'): virtual[f'/{canonical}/'+rp.split('/',2)[2]]=(k,rb)
                     if rp.startswith(f"/{binding['texture_entry']}/"): virtual[f'/{canonical-36}/'+rp.split('/',2)[2]]=(k,rb)
-            CURRENT_ANIMATION.clear();CURRENT_ANIMATION.update({'extra_clips':extras,'overlay_base':0x801CC510 if reg=='USA'else 0x801CC090})
+            saved_heat=G.HT['129']
+            if host:
+                ht=HOST_TABLE[str(binding['winner'])]
+                assert sha(b)==ht['model_sha256'],'Host setup table needs regional runtime verification'
+                G.HT['129']=ht
+            overlay_base=(0x801D3B64 if reg=='USA'else 0x801D37D0)if host else(0x801CC510 if reg=='USA'else 0x801CC090)
+            CURRENT_ANIMATION.clear();CURRENT_ANIMATION.update({'extra_clips':extras,'overlay_base':overlay_base})
             try:
-                log=[];output_name='bag2_'+vp.strip('/').replace('/','_')
+                log=[];output_name='bag2_'+(p if host else vp).strip('/').replace('/','_')
                 if(folder,output_name)in used_names:output_name='bag2_'+p.strip('/').replace('/','_')
                 used_names.add((folder,output_name))
                 rec=A.export_model(virtual,vp,b,tex,str(out),25000,30,log,output_name=output_name)
                 if rec is None: raise ValueError('no type-1 geometry')
-                name=rec['file']; hands=G.HT.get(str(canonical)) if actor and sub=='0' else None
+                name=rec['file']; hands=G.HT.get(str(canonical)) if(actor or host)and sub=='0'else None
                 nodes,world,local,tris,missing,parent=G.build(b,25000,hands,decal=0)
-                rec.update(small_meshes(b,nodes,world,parent,out,name))
+                rec.update(small_meshes(b,nodes,world,parent,out,name,local))
                 rec.update({'region':reg,'source_model':p,'source_sha256':sha(b),'texture_source':why,'texture_binding':binding,'folder':folder,'title':title,'fingerprint':sig,'submission_status':'HOLD_FOR_RUNTIME_AND_VISUAL_REVIEW'})
                 if reg=='JPN': rec['regional_identity_note']='Retail regional binding tables supply actor identity; natural Japanese-exclusive appearance comparison remains open'
                 if folder not in preview_written or sub=='0' and not (args.out/'submissions'/folder/'preview.glb').exists():
@@ -173,6 +191,7 @@ def main():
                 print(reg,p,'->',folder,'secondary',rec['type4_triangles'],flush=True)
             except Exception as ex:
                 errors.append({'region':reg,'model':p,'error':repr(ex)});print('ERROR',reg,p,repr(ex),flush=True)
+            finally:G.HT['129']=saved_heat
     (args.out/'export_manifest.json').write_text(json.dumps({'models':records,'aliases':aliases,'errors':errors},indent=2))
     grouped=collections.defaultdict(list)
     for r in records: grouped[r['folder']].append(r)

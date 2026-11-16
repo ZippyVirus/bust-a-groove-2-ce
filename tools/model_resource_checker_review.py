@@ -10,6 +10,9 @@ for region in ['USA','JPN']:
     archives[region]={p:b for p,k,s,b in rows}
 ns={'c':'http://www.collada.org/2005/11/COLLADASchema'};review=[];by_package=collections.defaultdict(list)
 for result in report['files']:
+    if result.get('review_only'):
+        assert not result['errors']and not result['warnings']
+        review.append({'file':str(Path(result['file']).relative_to(root)),'errors':0,'warnings':0,'classification':'clean_review_only','basis':'Captured VRAM alternative excluded from submission ZIP; texture dimensions/UV normalization differ from source TIM.'});continue
     file=Path(result['file']);folder=file.parent.relative_to(root/'models').as_posix();stem=file.stem
     entry={'file':str(file.relative_to(root)),'errors':result['errors'],'warnings':result['warnings'],'classification':'clean' if not result['errors']and not result['warnings']else'unresolved'}
     if result['warnings']:
@@ -29,7 +32,7 @@ for result in report['files']:
 assert not any(x['errors']or x['classification']=='unresolved'for x in review)
 for folder,items in by_package.items():
     dst=root/'submissions'/folder;meta=json.loads((dst/'submission.json').read_text())
-    summary={'checker_version':'2026.01.27','files_checked':len(items),'errors':sum(x['errors']for x in items),'warnings':sum(x['warnings']for x in items),'warnings_reviewed_as_expected':sum(x['classification']=='expected_untextured_geometry'for x in items),'report':'evidence/models_resource_checker/results.json','method':'Supplied unmodified checker executed locally in a DOM runtime'}
+    summary={'checker_version':report['checker_version'],'files_checked':len(items),'errors':sum(x['errors']for x in items),'warnings':sum(x['warnings']for x in items),'warnings_reviewed_as_expected':sum(x['classification']=='expected_untextured_geometry'for x in items),'report':'evidence/models_resource_checker/results.json','method':'Supplied unmodified checker executed locally in a DOM runtime'}
     meta['model_checker']=summary
     meta['review_blockers']=[b for b in meta.get('review_blockers',[])if b!='Online Model Checker and Preview Model Tester not run']
     if 'Preview Model Tester not run'not in meta['review_blockers']:meta['review_blockers'].append('Preview Model Tester not run')
@@ -38,5 +41,5 @@ for folder,items in by_package.items():
         if note not in meta['notes']:meta['notes']+=note
     (dst/'submission.json').write_text(json.dumps(meta,indent=2));(dst/'model_checker_results.json').write_text(json.dumps({'summary':summary,'files':items},indent=2))
 (evidence/'warning_review.json').write_text(json.dumps({'files':review,'unresolved_errors':0,'unresolved_warnings':0,'expected_warning_files':sum(x['classification']=='expected_untextured_geometry'for x in review)},indent=2))
-(evidence/'source_verification.json').write_text(json.dumps({'supplied_file':'E:/Users/NinSe/Downloads/checker.html','published_download':'https://models.spriters-resource.com/downloads/checker.html','published_version':'2026.01.27','supplied_version':'2026.01.27','byte_comparison_with_live_download':'Not established: direct download returned HTTP 403. The supplied file itself is archived and SHA256-pinned in results.json.'},indent=2))
+(evidence/'source_verification.json').write_text(json.dumps({'supplied_file':'E:/Users/NinSe/Downloads/checker.html','published_download':'https://models.spriters-resource.com/downloads/checker.html','published_version':'2026.11.07','supplied_version':report['checker_version'],'version_label_correction':'Previous handoff/metadata incorrectly said 2026.01.27. The archived checker bytes have always been SHA256 c5b3ee2757919feb267d4321b073e8abecd2fcb6ed44251986106f3e8caa45a5 and identify themselves as 2026.11.07. The checking code/input results were unaffected.','byte_comparison_with_live_download':'Not established: direct download returned HTTP 403 during initial run. Current official page and downloaded-page web reading both identify version 2026.11.07. Supplied bytes are archived and SHA256-pinned.'},indent=2))
 print(json.dumps(report['summary']));print('All warnings verified as expected untextured source geometry; no findings hidden or checker rules changed.')
