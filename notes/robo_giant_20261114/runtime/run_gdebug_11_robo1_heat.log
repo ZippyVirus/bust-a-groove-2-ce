@@ -1,19 +1,7 @@
-﻿python.exe : Traceback (most recent call last):
-At C:\workspace\robo-giant-20261114\notes\robo_giant_20261114\runtime\run_matrix.ps1:12 char:5
-+     & $py robo_rt.py @parts *> "run_$name.log"
-+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-  File "C:\workspace\robo-giant-20261114\notes\robo_giant_20261114\runtime\robo_rt.py", line 1186, in <module>
-    globals()[MODE]()
-    ~~~~~~~~~~~~~~~^^
-  File "C:\workspace\robo-giant-20261114\notes\robo_giant_20261114\runtime\giant_modes.py", line 150, in gdebug
-    pick(0, p2); save('debug_p2')          # Debug Stage Select: P1's pad picks the CPU opponent too
-    ~~~~^^^^^^^
-  File "C:\workspace\robo-giant-20261114\notes\robo_giant_20261114\runtime\giant_modes.py", line 109, in pick
-    g['choose'](obj, side=side)
-    ~~~~~~~~~~~^^^^^^^^^^^^^^^^
-  File "C:\workspace\robo-giant-20261114\notes\gaso_port\runtime\drv.py", line 167, in choose
-    raise RuntimeError(('cursor failed', cursor(side), index))
-RuntimeError: ('cursor failed', 11, 0)
+﻿PASS debug robo1 v CPU on 11: dances past beat 8 {'beats': [9, 28], 'p': [(25, 0), (2, 0)]}
+PASS debug: P2 is the default CPU Comet (id 2) {'players': [25, 2]}
+PASS debug robo1 v heat on stage 11: giants [0] {'state': {'t': 423729.77, 'stage_kind': 11, 'track': 0, 'game_type': 1, 'route': '038b', 'players': [25, 2], 'a': [{'id': 25, 'side': 0, 'cpu': 0, 'scale': [272, 272, 272], 'base': [272, 272, 272], 'cur': [-794, 0, 53], 'anchor': [0, 0, 0], 'world': [-789, 756, -38], 'clip': 53}, {'id': 2, 'side': 1, 'cpu': 0, 'scale': [19, 19, 19], 'base': [19, 19, 19], 'cur': [5, 0, -5], 'anchor': [0, 0, 0], 'world': [25, 122, -16], 'clip': 6}], 'beat': 33, 'eye': [-495, 1349, 5853], 'cam': [-495, 1349, 5853, 0, 287, 1167, -6, 0], 'side11': 0}}
+RANGES {0: {'cur_minus_anchor_x': (-874, 596), 'cur_minus_anchor_z': (-35, 799), 'anchor_drift': (0, 0), 'clips': [0, 4, 5, 6, 8, 16, 19, 21, 23, 26, 32, 35, 39, 50, 51, 53, 55, 65, 66], 'scale': [272]}, 1: {'cur_minus_anchor_x': (-111, 134), 'cur_minus_anchor_z': (-245, 81), 'anchor_drift': (0, 0), 'clips': [0, 5, 6, 9, 11, 18, 19, 21, 53, 56, 62, 66, 79, 80], 'scale': [19]}}
+PASS after Retry: dances past beat 8 {'beats': [9, 27], 'p': [(25, 0), (8, 0)]}
+PASS after Retry: the same giants {'state': {'t': 423788.31, 'stage_kind': 11, 'track': 0, 'game_type': 1, 'route': '038b', 'players': [25, 8], 'a': [{'id': 25, 'side': 0, 'cpu': 0, 'scale': [272, 272, 272], 'base': [272, 272, 272], 'cur': [-488, 0, 199], 'anchor': [0, 0, 0], 'world': [-495, 1351, -396], 'clip': 74}, {'id': 2, 'side': 1, 'cpu': 0, 'scale': [19, 19, 19], 'base': [19, 19, 19], 'cur': [72, 0, 14], 'anchor': [0, 0, 0], 'world': [-28, 115, -13], 'clip': 20}], 'beat': 30, 'eye': [-328, 1708, 4392], 'cam': [-11, 2871, 6014, 0, 307, 1060, -28, 0], 'side11': 0}}
+ALL PASS []

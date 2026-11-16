@@ -39,6 +39,10 @@ NOT_POINTERS = {('Title and Options', 0x8009D8BC), ('Title and Options', 0x8009D
 # whose Select Extension continuation returns to Main 8003FA64. Options
 # occupies that address in another lifetime and must not inherit t0=80060000.
 MAIN_OVERLAY_ENTRIES = {0x800A2124: 'Select Extension'}
+# Two giants on BAG2 Robo-Z Gold's stage (tools/robo1_studio.py 1d, NEW CE 2026-11-15): six executable kind-11 sites jump
+# to thunks in that stage's overlay (loaded whenever those sites run); every stage overlay shares 801DB1B8.
+import robo1_studio as _robo1_studio                       # noqa: E402
+MAIN_OVERLAY_ENTRIES.update({_robo1_studio.thunk_address(s): 'Robo-Z Gold' for s in _robo1_studio.EXE_SITES})
 HI_RANGE = range(SHIFT_LO >> 16,                          # ori form uses the plain upper half
                   ((DIRCACHE_END + 0x8000) >> 16) + 1)
 # Upper halves of character tables outside the BSS range that tools/native_tables.py moves

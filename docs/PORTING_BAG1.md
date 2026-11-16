@@ -1342,9 +1342,14 @@ stage, in 1P, VS and Debug Stage Select; supersedes the 2026-11-13/14 "CPU Robo-
   area, final exe only) is the identity for native ids and holds a bound slot's template when its record takes
   `template_branches`; a template with no id-specific BRANCH code (11) can take it purely as an identity marker. No
   resident code was needed (the roster code area has 0 bytes of slack: Roster_Bind cannot grow).
-- **BAG2's own stage 11 always has exactly one giant** (`g_Stage11Side`, the other side 1/14 in the helicopter);
-  a "both giant" value does not exist: every reader compares for equality, so 2/-1 makes both riders and the
-  helicopter controller dereferences `actor[side]` out of range. Two Robo-Zs there: P2 is the giant (open item).
+- **BAG2's own stage 11 had exactly one giant** (`g_Stage11Side`, the other side 1/14 in the helicopter); retail
+  has no "both giant" value. Two Robo-Zs there (2026-11-15) store -1: rider tests then never match, six executable
+  "this dancer is the giant" tests jump to thunks in the stage overlay that substitute the dancer's side, the INIT
+  hides the helicopter and the placement puts both on the giant matrix (`robo1_studio.py` 1d,
+  `notes/robo_giant_20261114/STAGE11_BOTH.md`). Do not change the stage kind byte for such a mode: it also indexes
+  nine per-stage engine tables (callbacks, chart, clip groups, timelines) and kind-specific camera/shadow constants.
+  A CE `j` from the executable into a stage overlay must be named in `relayout.MAIN_OVERLAY_ENTRIES`, or the relink's
+  dataflow follows it into every overlay sharing 801DB1B8 and refuses the build.
 - **BAG1's stage-11 OT offset matters for tiny dancers.** BAG1 800379D8 sorts the stage 0x24 OT entries deeper on
   stage 11 (every match), or the large roof quads (OT slot = average of two corner depths) hide the 1/8 dancers' feet.
   BAG2's equivalent is the per-node s16 OT bias list at g_StageObject+0x10 (Stage_DrawNode adds bias*4 to the OT

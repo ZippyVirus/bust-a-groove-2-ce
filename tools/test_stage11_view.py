@@ -103,10 +103,8 @@ class Stage11Init(unittest.TestCase):
         import robo1_studio as S
         import capstone
         md = capstone.Cs(capstone.CS_ARCH_MIPS, capstone.CS_MODE_MIPS32 | capstone.CS_MODE_LITTLE_ENDIAN)
-        text = [f'{i.mnemonic} {i.op_str}' for i in md.disasm(S.view_words(), S.CLEAR)]
-        self.assertEqual(len(text), (S.CLEAR_END - S.CLEAR) // 4)
-        for off in S.CLEAR_OFFSETS:
-            self.assertIn(f'sb $zero, {off - 0x10000:#x}($v1)'.replace('0x-', '-0x'), text)
+        text = [f'{i.mnemonic} {i.op_str}' for i in md.disasm(S.view_words(), S.INIT_BLOCK)]
+        self.assertEqual(len(text), (S.INIT_BLOCK_END - S.INIT_BLOCK) // 4)
         self.assertEqual(text[0], 'lui $v1, 0x801f')                          # v1 kept for the retail delay slot 801DB488
         self.assertIn('sb $t5, 3($t4)', text)
         self.assertIn('sh $t6, 6($t4)', text)
@@ -122,16 +120,17 @@ class Stage11Init(unittest.TestCase):
         def run(words):
             mu = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 | UC_MODE_LITTLE_ENDIAN)
             mu.mem_map(0, 0x200000)
-            mu.mem_write(P(S.CLEAR), words)
+            mu.mem_write(P(S.INIT_BLOCK), words)
             mu.mem_write(P(0x801EA050), b'\xAA' * 0x20)
             mu.mem_write(P(0x8005E6A4), struct.pack('<H', 2))
             mu.mem_write(P(0x8008A2C8), struct.pack('<I', stage))
             mu.mem_write(P(stage), bytes([11, 1, 2, 0x55]) + struct.pack('<hh', 820, 0x1234))
             mu.reg_write(UC_MIPS_REG_S2, 0x80090000); mu.reg_write(UC_MIPS_REG_S6, 0x80060000)
-            mu.emu_start(S.CLEAR, S.CLEAR_END)
+            mu.emu_start(S.INIT_BLOCK, S.INIT_BLOCK_END)
             return (mu.mem_read(P(0x801EA050), 0x20), mu.reg_read(UC_MIPS_REG_A0), mu.reg_read(UC_MIPS_REG_V1),
                     bytes(mu.mem_read(P(stage), 8)))
-        retail, edited = run(S.CLEAR_RETAIL), run(S.view_words())
+        tail = S.stage11_body()[S.INIT_TAIL - 0x801DB1B8:S.INIT_BLOCK_END - 0x801DB1B8]
+        retail, edited = run(S.CLEAR_RETAIL + tail), run(S.view_words())
         self.assertEqual(retail[:3], edited[:3])
         self.assertEqual(retail[3], bytes([11, 1, 2, 0x55]) + struct.pack('<hh', 820, 0x1234))
         self.assertEqual(edited[3], bytes([11, 1, 2, 11]) + struct.pack('<hh', 820, 820))

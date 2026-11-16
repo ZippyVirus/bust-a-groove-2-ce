@@ -125,14 +125,34 @@ select_wiring.
 ## Open items (not done)
 
 1. Done 2026-11-15 (section above).
-2. **Two giants on BAG2's stage 11**: attempted 2026-11-15 and not shipped (STAGE11_BOTH.md, code in
-   `both_attempt/`). Switching the stage kind to 2 (Comet's, the one kind with no special code) for that match makes
-   every rider test full size, but the kind byte also indexes nine per-stage engine tables (callbacks, chart, clip
-   groups, timelines): the cold boot hung on Chart_Load, then in the first match frames. A working version needs those
-   nine entries rerouted in the INIT and Comet's restored in the shared stage-load path on every later load.
-   Two Robo-Zs there keep the committed rule: P2 is the giant, P1 rides the helicopter.
+2. Done 2026-11-15 (section "Two giants on BAG2's stage" below).
 6. BAG2 Capoeira's costume 2 (resolved 2026-11-15, no change): rows 161/162 hold Strike (1G)'s packages and every
    reader goes to rows 89/90 (port_registry.row_table), which carry the view words; `test_stage11_view.CapoeiraCostume2`.
 3. Done 2026-11-15 (section above).
 4. Robo-Z (1G)'s own volley on stage 25 against a giant/tiny victim (BAG1 ports' attacks) not runtime-checked here.
 5. Floor tiles under the hidden building are BAG1's dark asphalt cell (texture cell 2); left as is.
+
+## Two giants on BAG2's stage (2026-11-15, fourth commit)
+
+User: "why was the giant attempts backed out? they should be pushed to candidate". Two Robo-Zs (Gold, 1G or both) on
+Robo-Z Gold's stage are both giants in 1P, VS and Debug Stage Select; no helicopter. Design and evidence:
+`STAGE11_BOTH.md`. g_Stage11Side = -1, the stage stays kind 11; six executable "is this dancer the giant" tests jump to
+thunks in the stage overlay (room from rewriting the INIT's light mirror as a swap loop) that substitute the dancer's
+own side; the INIT sets rider view 0 and hides the helicopter; Stage11_Place puts both on the giant matrix at x -/+1100;
+`relayout.MAIN_OVERLAY_ENTRIES` tells the relink the thunks belong to Robo-Z Gold. Tests: test_robo1_studio
+(Stage11Giants, Stage11Both: dispatch, view block v retail, mirror swap v retail, every thunk, placement v retail),
+test_stage11_view. Gate 833 OK (`build12.log`).
+
+Runtime (task DuckStation, cold boots, `runtime/run_*.log`, `shots/two_giants_sheet.png`, `shots/gnext_sheet.png`):
+
+| Check | Result |
+|---|---|
+| VS Robo-Z Gold v Robo-Z (1G) on stage 11: both scale 272, kind 11, side -1, still so after 40 s; BAG2's giant camera frames both, no helicopter | PASS |
+| The same, Pause > RETRY, the match to its end, back to select, then Heat v Comet on Comet's stage: dances, stage tables retail | PASS |
+| ONE PLAYER as Robo-Z (1G) against rival Robo-Z Gold (two giants in the campaign) | PASS |
+| One giant (Heat v Robo-Z (1G) both ways on stage 11; Debug Stage Select Robo-Z (1G) v CPU with RETRY) | PASS |
+| Stage 25 two giants (Gold v Robo-Z (1G)) | PASS |
+| Attacks on stage 11 (Frida, Hamm v Gold); Heat v Comet on stage 0 control | PASS |
+
+Seen, not changed: a white smoke puff above P1 and footstep dust under the giants (the retail giant effects, both keyed
+to side 0's actor for -1); P2's footsteps make no dust.

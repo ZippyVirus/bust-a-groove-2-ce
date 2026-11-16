@@ -136,7 +136,71 @@ def retail_dispatch2():
 
 
 def dispatch2_words():
-    """The new 35 words at 801DB2D4 (NEW CE code; same registers in, exits DONE or the retail 3/4 tail)."""
+    """The current 35 words at 801DB2D4 (NEW CE code, 2026-11-15, section 1d): as dispatch2_v1_words, except that two
+    Robo-Zs store -1 (both giants) instead of 1. Same registers in, exits DONE or the retail 3/4 tail 801DB360.
+        types 3, 4 -> retail tail (g_ActiveSide); types other than 1..4 -> side 1 (retail)
+        P1 a Robo-Z: side = P2 a Robo-Z ? -1 : 0
+        P2 alone a Robo-Z: side 1;  VS otherwise: 1;  1P: Debug Stage Select 1, else g_ActiveSide == 0
+    t2 == 1 after the type test (a0 is 1 or 2 there), so `bne a0, t2` is the VS test without a constant."""
+    hi = lambda a: (a + 0x8000) >> 16
+    lo = lambda a: a - (hi(a) << 16)
+    assert hi(BRANCH) == hi(DEBUG_ROUTE)
+    T4 = 12
+    code, labels, fix = [], {}, []
+    pc = lambda: DISPATCH2 + 4 * len(code)
+
+    def br(op, rs, rt, label):
+        fix.append((len(code), op, rs, rt, label)); code.append(0)
+
+    def jd(label):
+        fix.append((len(code), 'j', 0, 0, label)); code.append(0)
+
+    code.append(_i(43, 29, 16, 0x58))                   # 2D4 sw    s0, 0x58(sp)        (retail word)
+    code.append(_i(9, A0, T2, -1))                      # 2D8 addiu t2, a0, -1
+    code.append(_i(11, T2, T2, 2))                      # 2DC sltiu t2, t2, 2           1P or VS
+    code.append(_i(9, A0, T4, -3))                      # 2E0 addiu t4, a0, -3
+    code.append(_i(11, T4, T4, 2))                      # 2E4 sltiu t4, t4, 2           practice / dance view
+    br(5, T4, ZERO, 'tail34')                           # 2E8 bnez  t4, 801DB360        retail tail
+    code.append(_i(15, ZERO, V0, 0x8006))               # 2EC lui   v0, 0x8006          (delay; the tail needs it)
+    br(4, T2, ZERO, 'done')                             # 2F0 beqz  t2, done            other types: side 1
+    code.append(_i(35, V0, V1, ACTOR_LO))               # 2F4 lw    v1, actor[0]        (delay)
+    code.append(_i(35, V0, A1, ACTOR_LO + 8))           # 2F8 lw    a1, actor[1]
+    code.append(_i(15, ZERO, T0, hi(BRANCH)))           # 2FC lui   t0, 0x8003
+    code.append(_i(36, V1, T1, 4))                      # 300 lbu   t1, 4(v1)           P1's id
+    code.append(_i(36, A1, T3, 4))                      # 304 lbu   t3, 4(a1)           P2's id
+    code.append(_r(0, T1, T0, T1, 0, 0x21))             # 308 addu  t1, t1, t0
+    code.append(_r(0, T3, T0, T3, 0, 0x21))             # 30C addu  t3, t3, t0
+    code.append(_i(36, T1, T1, lo(BRANCH)))             # 310 lbu   t1, BRANCH(t1)
+    code.append(_i(36, T3, T3, lo(BRANCH)))             # 314 lbu   t3, BRANCH(t3)
+    code.append(_i(14, T1, T1, 11))                     # 318 xori  t1, t1, 11          0: P1 is a Robo-Z
+    code.append(_i(14, T3, T3, 11))                     # 31C xori  t3, t3, 11          0: P2 is a Robo-Z
+    br(5, T1, ZERO, 'p1_not')                           # 320 bnez  t1, p1_not
+    code.append(_i(32, V0, V1, ACTIVE_SIDE_LO))         # 324 lb    v1, g_ActiveSide    (delay)
+    code.append(_i(11, T3, T4, 1))                      # 328 sltiu t4, t3, 1           P2 a Robo-Z too
+    code.append(_r(0, ZERO, T4, T4, 0, 0x23))           # 32C subu  t4, zero, t4        -1 both, 0 P1 alone
+    jd('done')                                          # 330 j     done
+    code.append(_i(40, S5, T4, SIDE_LO))                # 334 sb    t4, g_Stage11Side   (delay)
+    labels['p1_not'] = pc()
+    br(4, T3, ZERO, 'done')                             # 338 beqz  t3, done            P2 alone: side 1
+    code.append(_i(36, T0, T0, lo(DEBUG_ROUTE)))        # 33C lbu   t0, g_CE_DebugRoute (delay)
+    br(5, A0, T2, 'done')                               # 340 bne   a0, t2, done        VS: side 1
+    code.append(_i(11, V1, T4, 1))                      # 344 sltiu t4, v1, 1           (delay) the CPU side (retail)
+    code.append(_i(9, T0, T1, -3))                      # 348 addiu t1, t0, -3
+    br(4, T1, ZERO, 'done')                             # 34C beqz  t1, done            Debug Stage Select: VS rule
+    code.append(0)                                      # 350 nop
+    jd('done')                                          # 354 j     done
+    code.append(_i(40, S5, T4, SIDE_LO))                # 358 sb    t4, g_Stage11Side   (delay)
+    code.append(0)                                      # 35C nop
+    labels['done'], labels['tail34'] = DONE, DISPATCH2_END
+    for k, op, rs, rt, label in fix:
+        at = DISPATCH2 + 4 * k
+        code[k] = _j(labels[label]) if op == 'j' else _b(op, rs, rt, at, labels[label])
+    assert DISPATCH2 + 4 * len(code) == DISPATCH2_END, hex(DISPATCH2 + 4 * len(code))
+    return b''.join(struct.pack('<I', x) for x in code)
+
+
+def dispatch2_v1_words():
+    """The 2026-11-14 35 words at 801DB2D4 (both Robo-Z: side 1); the guard's accepted earlier state."""
     hi = lambda a: (a + 0x8000) >> 16
     lo = lambda a: a - (hi(a) << 16)
     assert hi(BRANCH) == hi(DEBUG_ROUTE)
@@ -204,10 +268,11 @@ def stage11_edits(p):
     o = DISPATCH - DISPATCH2
     debug = retail[:o] + dispatch_words() + retail[o + len(RETAIL):]
     assert retail[o:o + len(RETAIL)] == RETAIL and retail[-12:] == TAIL_34
-    assert have in (retail, debug), f'{STAGE11} {DISPATCH2:08X}: not the retail or 2026-11-13 stage-11 dispatch'
+    assert have in (retail, debug, dispatch2_v1_words() + TAIL_34), \
+        f'{STAGE11} {DISPATCH2:08X}: not the retail, 2026-11-13 or 2026-11-14 stage-11 dispatch'
     p.put(STAGE11, DISPATCH2, dispatch2_words(), 'Robo-Z Gold stage INIT: a Robo-Z side (BRANCH[id] == 11: Robo-Z '
-          'Gold or a template-11 roster Robo-Z) is the giant in 1P and VS; otherwise retail, Debug Stage Select by the '
-          'VS rule (NEW CE, robo1_studio.py)', True)
+          'Gold or a template-11 roster Robo-Z) is the giant in 1P and VS, two Robo-Zs side -1 (both giants); '
+          'otherwise retail, Debug Stage Select by the VS rule (NEW CE, robo1_studio.py)', True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -367,7 +432,8 @@ CLEAR_OFFSETS = (0xA050, 0xA051, 0xA052, 0xA053, 0xA055, 0xA056, 0xA057, 0xA058,
                  0xA059, 0xA05A, 0xA060)
 
 
-def view_words():
+def view_v1_words():
+    """The 2026-11-15 (first) block: rider view only; the guard's accepted earlier state."""
     import stage11_view as V
     T4, T5, T6, S2 = 12, 13, 14, 18
     w = [_i(15, ZERO, V1, 0x801F), struct.unpack('<I', CLEAR_RETAIL[4:8])[0]]   # lui v1 / retail lhu a0, g_GameType
@@ -382,14 +448,258 @@ def view_words():
     return b''.join(struct.pack('<I', x) for x in w + [0] * (n - len(w)))
 
 
+# 1d. Two giants on BAG2's stage (NEW CE, 2026-11-15; user: "Perhaps in 2nd groove stage, both can be giant", then "why
+# was the giant attempts backed out? they should be pushed to candidate"). Two Robo-Zs store g_Stage11Side = -1
+# (dispatch2_words). The stage keeps kind 11 (an attempt with Comet's kind 2 ran into nine kind-indexed engine tables, a
+# camera tuned for normal-size dancers and kind-2 shadow / ground constants: notes/robo_giant_20261114/STAGE11_BOTH.md).
+# With -1 every "rider" test is false or never matches (rider = side ^ 1 = -2; STAGE11_SIDE.md, per site), the attack
+# and effect sites see rider view +3 = 0 (normal sizes), and the stage overlay is handled here:
+#   - INIT (view_words): side -1 -> view 0, then the retail types-3/4 helicopter hide (nodes 0, 5, 1);
+#   - placement (place_words): no helicopter controller (801DC22C would index actor[-1]), both dancers on the giant
+#     matrix (identity, y -0x1B8) at x -BOTH_X (P1) / +BOTH_X (P2);
+#   - light presets, the giant effect 801DBB2C and the footsteps pick side 0's actor for -1 (STAGE11_SIDE.md: safe).
+# Six executable tests compare a dancer's side with g_Stage11Side to choose the GIANT arm: Actor_BindData's stage-scale
+# shrink 800290F8 and height 80029448, the attack camera target 800165C0, the solo shots 800174A4, the result framing
+# 80015640 and the Fever shots 80015890. Each `lb rS, g_Stage11Side` becomes `j` to a thunk that loads it and, for -1,
+# substitutes the compared side, so both dancers take the giant arm (EXE_SITES; the word after the site, which runs in
+# the jump's delay slot, never reads rS). All six sit inside kind-11 branches, where this overlay is loaded, so the
+# thunks live here: in the INIT's light-table mirror (801DB58C..801DB79F, side 0 only), rewritten as a three-call swap
+# loop (mirror_words), which frees the room.
+BOTH_X = 1100
+# site: (rS, rB, the register holding the compared side when the thunk runs)
+EXE_SITES = {0x800290F8: ('a0', 'v0', 'v1'), 0x80029448: ('a0', 'v0', 'v1'), 0x800165C0: ('v1', 'v0', 'a0'),
+             0x800174A4: ('v1', 'v0', 's3'), 0x80015640: ('v1', 'v0', 'a0'), 0x80015890: ('a1', 'a0', 'v0')}
+REG = {'zero': 0, 'v0': 2, 'v1': 3, 'a0': 4, 'a1': 5, 'a2': 6, 'a3': 7, 't0': 8, 't1': 9, 's3': 19}
+MIRROR, MIRROR_END = 0x801DB58C, 0x801DB7A0   # INIT, side 0 only: swap the light blocks
+INIT_EPILOGUE = 0x801DB7A0                    # retail continuation: move v0, s3 / epilogue
+MIRROR_SWAPS = ((0x801E6340, 0x801E6344, 1), (0x801E6368, 0x801E6388, 8), (0x801E63C0, 0x801E63D8, 6))
+THUNK_WORDS = 8
+
+
+def mirror_core():
+    """The swap (NEW CE): swap(a, b, n words) three times through a local loop (jal; the INIT saved ra at entry)."""
+    T9, A0, A1, A2, T0, T1, RA = 25, 4, 5, 6, 8, 9, 31
+    sub = MIRROR + 4 * (1 + 4 * len(MIRROR_SWAPS) + 2)
+    code = [_i(15, ZERO, T9, 0x801E)]
+    for a, b, n in MIRROR_SWAPS:
+        code += [_i(9, T9, A0, a & 0xFFFF), _i(9, T9, A1, b & 0xFFFF), 3 << 26 | (sub >> 2) & 0x3FFFFFF,
+                 _i(9, ZERO, A2, n)]                    # (delay) a2 = n
+    code += [_j(INIT_EPILOGUE), 0]
+    assert MIRROR + 4 * len(code) == sub
+    code += [_i(35, A0, T0, 0), _i(35, A1, T1, 0), _i(9, A2, A2, -1), _i(43, A0, T1, 0), _i(43, A1, T0, 0),
+             _i(9, A0, A0, 4), _b(5, A2, ZERO, sub + 24, sub), _i(9, A1, A1, 4),
+             _r(0, RA, 0, 0, 0, 8), 0]                  # jr ra / nop
+    return code
+
+
+def thunk_address(site):
+    return MIRROR + 4 * (len(mirror_core()) + THUNK_WORDS * sorted(EXE_SITES).index(site))
+
+
+def thunk_words(site):
+    rs, rb, slot = (REG[x] for x in EXE_SITES[site])
+    back = site + 8
+    return [_i(32, rb, rs, SIDE_LO), 0,                 # lb   rS, g_Stage11Side(rB) / load delay
+            _i(1, rs, 0, 3), 0,                         # bltz rS, +3 (two giants) / nop
+            _j(back), 0,                                # j    back   (retail value)
+            _j(back), _r(0, slot, ZERO, rs, 0, 0x25)]   # j back / (delay) or rS, slot, zero
+
+
+def mirror_words():
+    code = list(mirror_core())
+    for site in sorted(EXE_SITES):
+        assert MIRROR + 4 * len(code) == thunk_address(site)
+        code += thunk_words(site)
+    n = (MIRROR_END - MIRROR) // 4
+    assert len(code) <= n, len(code)
+    return b''.join(struct.pack('<I', x) for x in code + [0] * (n - len(code)))
+
+
+def view_words():
+    """801DB3FC..801DB4C7 rewritten as one block (NEW CE): the clear as word stores, the rider view (as view_v1_words),
+    for two giants (side -1) rider view 0, then the retail types-3/4 test and helicopter hide (two giants take the
+    hide). v1 stays 0x801F0000 up to the retail delay-slot store of 801EA088."""
+    import stage11_view as V
+    T4, T5, T6, T7, S2 = 12, 13, 14, 15, 18
+    code, labels, fix = [], {}, []
+    pc = lambda: INIT_BLOCK + 4 * len(code)
+
+    def br(op, rs, rt, label):
+        fix.append((len(code), op, rs, rt, label)); code.append(0)
+
+    code += [_i(15, ZERO, V1, 0x801F), struct.unpack('<I', CLEAR_RETAIL[4:8])[0],   # lui v1 / retail lhu a0, GameType
+             _i(43, V1, ZERO, -0x5FB0), _i(43, V1, ZERO, -0x5FAC), _i(43, V1, ZERO, -0x5FA8),   # 801EA050..5B = 0
+             _i(41, V1, ZERO, -0x5FA4), _i(40, V1, ZERO, -0x5FA0)]                              # 5C..5D, 60 = 0
+    code += [_i(35, S2, T4, -0x5D38),                   # lw    t4, g_StageObject
+             _i(32, V1, T7, SIDE_LO),                   # lb    t7, g_Stage11Side(v1)
+             _i(33, T4, T6, 4),                         # lh    t6, 4(t4)   stage scale
+             _i(9, ZERO, T5, 11),                       # addiu t5, zero, 11
+             _i(41, T4, T6, V.SCALE_VIEW)]              # sh    t6, 6(t4)   rider view: the stage's own scale
+    fix.append((len(code), 'bgez', T7, 0, 'single')); code.append(0)
+    code.append(_i(40, T4, T5, V.KIND_VIEW))            # sb    t5, 3(t4)   (delay) rider view: kind 11
+    code.append(_i(40, T4, ZERO, V.KIND_VIEW))          # two giants: sb zero, 3(t4)   no rider
+    br(4, ZERO, ZERO, 'hide')                           # b     hide
+    code.append(_i(43, V1, ZERO, -0x5F78))              # (delay) sw zero, 801EA088 (retail)
+    labels['single'] = pc()
+    code += [_i(9, A0, A0, -3), _i(11, A0, A0, 2)]      # retail types-3/4 test
+    br(4, A0, ZERO, 'after')
+    code.append(_i(43, V1, ZERO, -0x5F78))              # (delay) sw zero, 801EA088 (retail)
+    labels['hide'] = pc()
+    code += [_i(35, S2, V0, -0x5D38), 0, _i(35, V0, V1, 0x14), 0,      # the retail hide, one stage-object read
+             _i(40, V1, ZERO, 0), _i(40, V1, ZERO, 5), _i(40, V1, ZERO, 1)]
+    labels['after'] = INIT_BLOCK_END
+    for k, op, rs, rt, label in fix:
+        at = INIT_BLOCK + 4 * k
+        if op == 'bgez':
+            code[k] = _i(1, rs, 1, (labels[label] - at - 4) >> 2)
+        else:
+            code[k] = _b(op, rs, rt, at, labels[label])
+    n = (INIT_BLOCK_END - INIT_BLOCK) // 4
+    assert len(code) <= n, len(code)
+    return b''.join(struct.pack('<I', x) for x in code + [0] * (n - len(code)))
+
+
+INIT_BLOCK, INIT_BLOCK_END = CLEAR, 0x801DB4C8   # the clear, the types-3/4 test and the helicopter hide
+INIT_TAIL = 0x801DB47C                          # retail types-3/4 test + helicopter hide, 801DB47C..801DB4C7
+
+
 def stage11_view_edits(p):
-    have = p.get(STAGE11, CLEAR, CLEAR_END - CLEAR)
+    have = p.get(STAGE11, INIT_BLOCK, INIT_BLOCK_END - INIT_BLOCK)
     new = view_words()
     if have == new:
         return
-    assert have == CLEAR_RETAIL, f'{STAGE11} {CLEAR:08X}: not the retail INIT clear'
-    p.put(STAGE11, CLEAR, new, 'Robo-Z Gold stage INIT: the 15-byte clear with one lui, then the stage object rider '
-          'view +3 = 11, +6 = +4 (NEW CE, robo1_studio.py / stage11_view.py)', True)
+    tail = stage11_body()[INIT_TAIL - 0x801DB1B8:INIT_BLOCK_END - 0x801DB1B8]
+    assert have in (CLEAR_RETAIL + tail, view_v1_words() + tail), \
+        f'{STAGE11} {INIT_BLOCK:08X}: not the retail INIT clear / hide or the 2026-11-15 view'
+    p.put(STAGE11, INIT_BLOCK, new, 'Robo-Z Gold stage INIT: the clear, the stage object rider view +3 = 11, +6 = +4; '
+          'two giants: view 0, helicopter hidden (NEW CE, robo1_studio.py 1c/1d)', True)
+
+
+def both_giant_edits(p):
+    """The light mirror with the thunks (Robo-Z Gold) and the six executable jumps (Main Executable)."""
+    have = p.get(STAGE11, MIRROR, MIRROR_END - MIRROR)
+    new = mirror_words()
+    if have != new:
+        o = MIRROR - 0x801DB1B8
+        assert have == stage11_body()[o:o + MIRROR_END - MIRROR], f'{STAGE11} {MIRROR:08X}: not the retail mirror'
+        p.put(STAGE11, MIRROR, new, 'Robo-Z Gold stage INIT: the light mirror as a swap loop; thunks for two giants '
+              '(NEW CE, robo1_studio.py 1d)', True)
+    exe = (ROOT / 'extracted/USA/SLUS_011.59').read_bytes()
+    for site, (rs, rb, _) in EXE_SITES.items():
+        retail = struct.unpack_from('<I', exe, site - 0x8000F800)[0]
+        assert retail == _i(32, REG[rb], REG[rs], SIDE_LO), hex(site)
+        jump = _j(thunk_address(site))
+        have = struct.unpack('<I', p.get(MAIN, site, 4))[0]
+        if have == jump:
+            continue
+        assert have == retail, f'{MAIN} {site:08X}: not the retail g_Stage11Side read'
+        p.put(MAIN, site, struct.pack('<I', jump), 'stage 11, two giants: g_Stage11Side -1 takes the giant arm '
+              '(thunk in the Robo-Z Gold stage overlay, NEW CE robo1_studio.py 1d)', True)
+
+
+PLACE, PLACE_END = 0x801DB7CC, 0x801DB990
+HELI_UPDATE, SET_BASE = 0x801DC22C, 0x8002B63C
+
+
+def stage11_body():
+    import bag2_model_edit as M
+    b = (ROOT / 'extracted/USA/BUST2.BIN').read_bytes()
+    return M.kids(M.entry(b, 241))[0][12:]
+
+
+def place_retail():
+    o = PLACE - 0x801DB1B8
+    return stage11_body()[o:o + PLACE_END - PLACE]
+
+
+def place_words():
+    """Stage11_Place 801DB7CC rewritten in place (NEW CE; retail in STAGE11_SIDE.md). Retail behaviour for side 0 / 1;
+    side -1: no helicopter controller and both dancers on the giant matrix, at x -BOTH_X (P1) and +BOTH_X (P2).
+    Room: the identity copies are written as constants (80052000 is identity) and the types-3/4 tail is shortened."""
+    S0, S1, A2, T9, SP, RA = 16, 17, 6, 25, 29, 31
+    retail = place_retail()
+    rw = lambda a: struct.unpack_from('<I', retail, a - PLACE)[0]
+    code, labels, fix = [], {}, []
+    pc = lambda: PLACE + 4 * len(code)
+
+    def br(op, rs, rt, label):
+        fix.append((len(code), op, rs, rt, label)); code.append(0)
+
+    def jl(label):
+        fix.append((len(code), 'j', 0, 0, label)); code.append(0)
+
+    jal = lambda a: 3 << 26 | (a >> 2) & 0x3FFFFFF
+    code += [_i(9, SP, SP, -0x60), _i(43, SP, S0, 0x50), _i(15, ZERO, S0, 0x8006),
+             _i(37, S0, V0, -0x195C),                   # lhu   v0, g_GameType(s0)
+             _i(43, SP, S1, 0x54), _r(0, A0, ZERO, S1, 0, 0x21),
+             _i(15, ZERO, T9, 0x801F), _i(32, T9, T9, SIDE_LO),   # t9 = g_Stage11Side
+             _i(9, V0, V0, -3), _i(11, V0, V0, 2)]
+    br(5, V0, ZERO, 'noheli')                           # practice / dance view: no helicopter (retail)
+    code.append(_i(43, SP, RA, 0x58))
+    fix.append((len(code), 'bltz', T9, 0, 'noheli')); code.append(0)   # two giants: no helicopter (NEW)
+    code += [0, jal(HELI_UPDATE), 0]
+    labels['noheli'] = pc()
+    code.append(_i(9, ZERO, T0, 0x1000))                # the identity matrix at sp+0x30 (the helicopter arm fills all
+    for off, reg in ((0, T0), (4, ZERO), (8, T0), (0xC, ZERO), (0x10, T0), (0x14, ZERO), (0x1C, ZERO)):  # of sp+0x10)
+        code.append(_i(43, SP, reg, 0x30 + off))        # (+0x18, ty, is written by every path that uses it)
+    code += [_i(37, S0, V1, -0x195C), _i(15, ZERO, A2, 0x801F), _i(9, V1, V1, -1), _i(11, V1, V1, 2)]
+    br(4, V1, ZERO, 'types34')
+    code.append(_i(32, A2, A2, SIDE_LO))                # (delay) a2 = g_Stage11Side
+    code.append(_i(9, ZERO, V0, -0x1B8))
+    fix.append((len(code), 'bltz', A2, 0, 'both')); code.append(0)
+    code.append(_i(43, SP, V0, 0x48))                   # (delay) the giant matrix y (retail 801DB8D4)
+    remap = {}
+    for a in list(range(0x801DB874, 0x801DB8D0, 4)) + list(range(0x801DB8D8, 0x801DB948, 4)):
+        remap[a] = pc()
+        code.append(rw(a))
+    labels['both'] = pc()
+    code += [_i(9, ZERO, V0, -BOTH_X), _i(43, SP, V0, 0x44), _r(0, ZERO, ZERO, A0, 0, 0x21), jal(SET_BASE),
+             _i(9, SP, A1, 0x30),
+             _i(9, ZERO, V0, BOTH_X), _i(43, SP, V0, 0x44), _i(9, ZERO, A0, 1), jal(SET_BASE), _i(9, SP, A1, 0x30)]
+    jl('epi')
+    code.append(0)
+    labels['types34'] = pc()
+    code += [_i(9, ZERO, V1, -0x1B8), _i(43, SP, V1, 0x48),   # retail: the same identity at sp+0x10
+             _r(0, ZERO, A2, A0, 0, 0x2B),               # sltu  a0, zero, a2   (side != 0)
+             jal(SET_BASE), _i(9, SP, A1, 0x30)]
+    labels['epi'] = pc()
+    remap[0x801DB97C] = pc()
+    for a in range(0x801DB97C, PLACE_END, 4):
+        code.append(rw(a))
+    for k, op, rs, rt, label in fix:
+        at = PLACE + 4 * k
+        if op == 'j':
+            code[k] = _j(labels[label])
+        elif op == 'bltz':
+            code[k] = _i(1, rs, 0, (labels[label] - at - 4) >> 2)
+        else:
+            code[k] = _b(op, rs, rt, at, labels[label])
+    for a, new in list(remap.items()):                  # relocate the moved helicopter arm's internal branches / jumps
+        k = (new - PLACE) // 4
+        w = code[k]
+        op = w >> 26
+        if op == 2:
+            t = (w & 0x3FFFFFF) << 2 | 0x80000000
+            if PLACE <= t < PLACE_END:
+                code[k] = _j(remap[t])
+        elif op in (4, 5):
+            off = w & 0xFFFF
+            t = a + 4 + 4 * (off - 0x10000 if off & 0x8000 else off)
+            if PLACE <= t < PLACE_END:
+                code[k] = _b(op, (w >> 21) & 31, (w >> 16) & 31, new, remap[t])
+    assert len(code) * 4 <= PLACE_END - PLACE, len(code)
+    code += [0] * ((PLACE_END - PLACE) // 4 - len(code))
+    return b''.join(struct.pack('<I', x) for x in code)
+
+
+def place_edits(p):
+    have = p.get(STAGE11, PLACE, PLACE_END - PLACE)
+    new = place_words()
+    if have == new:
+        return
+    assert have == place_retail(), f'{STAGE11} {PLACE:08X}: not the retail Stage11_Place'
+    p.put(STAGE11, PLACE, new, 'Robo-Z Gold stage placement: two giants (side -1) stand side by side, no helicopter '
+          '(NEW CE, robo1_studio.py 1d)', True)
 
 
 def hamm_burger_edits(p):
@@ -427,6 +737,8 @@ def make(level=None):
     p = hs.Plan()
     stage11_edits(p)
     stage11_view_edits(p)
+    place_edits(p)
+    both_giant_edits(p)
     stage11_view.edits(p)
     hamm_burger_edits(p)
     frida_fx_edits(p)

@@ -98,14 +98,28 @@ class Stage11Giants(unittest.TestCase):
         for gt in (1, 2):
             for active in (0, 1):
                 for route in (0, 3):
-                    for slots, side in (((11, 26), 0), ((25, 11), 1), ((11, 11), 1)):
+                    for slots, side in (((11, 26), 0), ((25, 11), 1), ((11, 11), 0xFF)):
                         with self.subTest(gt=gt, active=active, route=route, slots=slots):
                             self.assertEqual(run(self.edited, gt, active, route, 25, 26, slots=slots), side)
-                    for ids, side in (((11, 3), 0), ((3, 11), 1), ((11, 11), 1), ((11, 26), 0), ((25, 11), 1)):
+                    for ids, side in (((11, 3), 0), ((3, 11), 1), ((11, 11), 0xFF), ((11, 26), 0), ((25, 11), 1)):
                         self.assertEqual(run(self.edited, gt, active, route, *ids), side, (gt, ids))
+
+    def test_two_robo_zs_are_two_giants(self):
+        """2026-11-15 (section 1d): two Robo-Zs store -1; the earlier dispatch stored 1 (P1 in the helicopter)."""
+        v1 = bytearray(self.retail)
+        o = S.DISPATCH2 - BASE
+        v1[o:o + S.DISPATCH2_END - S.DISPATCH2] = S.dispatch2_v1_words()
+        for gt in (1, 2):
+            self.assertEqual(run(v1, gt, 0, 0, 11, 11), 1)
+            self.assertEqual(run(self.edited, gt, 0, 0, 11, 11), 0xFF)
+            self.assertEqual(run(self.edited, gt, 0, 0, 25, 26, slots=(11, 11)), 0xFF)
+        for gt in (3, 4):
+            self.assertEqual(run(self.edited, gt, 1, 0, 11, 11), 1)       # practice keeps g_ActiveSide
 
     def test_vs_matches_retail_for_robo_z_gold(self):
         for ids in IDS:
+            if 11 in ids and 11 in ids[1:] and ids[0] == 11:
+                continue                                                   # both Robo-Z Gold: two giants (1d)
             if 11 in ids and not ({25, 26} & set(ids)):
                 self.assertEqual(run(self.edited, 2, 0, 0, *ids), run(self.retail, 2, 0, 0, *ids), ids)
 
@@ -122,6 +136,163 @@ class Stage11Giants(unittest.TestCase):
         self.assertEqual(run(self.edited, 2, 0, 0, 25, 0, slots=(11, 26)), 0)   # P1 Robo-Z (1G) in VS (retail: P2)
         self.assertEqual(run(self.retail, 2, 0, 0, 25, 0), 1)
         self.assertEqual(run(self.edited, 1, 1, 0, 11, 0), 0)      # human P2 v a CPU Robo-Z Gold P1: retail too
+
+
+def emu():
+    from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
+    mu = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 | UC_MODE_LITTLE_ENDIAN)
+    mu.mem_map(0, 0x200000)
+    return mu
+
+
+class Stage11Both(unittest.TestCase):
+    """Section 1d: the INIT view block and Stage11_Place, retail v edited, in unicorn."""
+    STAGE_OBJ = 0x80150000
+
+    VIS = 0x80150100
+
+    def view(self, body, side, game_type=2):
+        """801DB3FC..801DB4C7 in unicorn: (stage object 8 bytes, visibility bytes 0..7, 801EA050..801EA08B)."""
+        from unicorn.mips_const import UC_MIPS_REG_S2, UC_MIPS_REG_S6
+        mu = emu()
+        mu.mem_write(BASE & 0x1FFFFFFF, bytes(body))
+        mu.mem_write(GAME_TYPE & 0x1FFFFFFF, struct.pack('<h', game_type))
+        mu.mem_write(0x801EA050 & 0x1FFFFFFF, b'\xAA' * 0x3C)
+        mu.mem_write(SIDE & 0x1FFFFFFF, bytes([side & 0xFF]))
+        mu.mem_write(0x8008A2C8 & 0x1FFFFFFF, struct.pack('<I', self.STAGE_OBJ))
+        mu.mem_write(self.STAGE_OBJ & 0x1FFFFFFF, bytes([11, 0x55, 0x66, 0x77]) + struct.pack('<hh', 272, 0x1234)
+                     + b'\0' * 12 + struct.pack('<I', self.VIS))
+        mu.mem_write(self.VIS & 0x1FFFFFFF, bytes(range(1, 9)))
+        mu.reg_write(UC_MIPS_REG_S2, 0x80090000); mu.reg_write(UC_MIPS_REG_S6, 0x80060000)
+        mu.emu_start(S.INIT_BLOCK, S.INIT_BLOCK_END)
+        return (bytes(mu.mem_read(self.STAGE_OBJ & 0x1FFFFFFF, 8)), bytes(mu.mem_read(self.VIS & 0x1FFFFFFF, 8)),
+                bytes(mu.mem_read(0x801EA050 & 0x1FFFFFFF, 0x3C)))
+
+    def test_view_block(self):
+        retail = bytearray(stage_body())
+        body = bytearray(retail)
+        o = S.INIT_BLOCK - BASE
+        body[o:o + S.INIT_BLOCK_END - S.INIT_BLOCK] = S.view_words()
+        view11 = bytes([11, 0x55, 0x66, 11]) + struct.pack('<hh', 272, 272)
+        for side in (0, 1):
+            for gt in (1, 2, 3, 4):
+                obj, vis, glob = self.view(body, side, gt)
+                r_obj, r_vis, r_glob = self.view(retail, side, gt)
+                self.assertEqual((vis, glob), (r_vis, r_glob), (side, gt))                  # retail results
+                self.assertEqual(obj, view11)
+        for gt in (1, 2):
+            obj, vis, glob = self.view(body, -1, gt)
+            self.assertEqual(obj, bytes([11, 0x55, 0x66, 0]) + struct.pack('<hh', 272, 272))   # kind 11, no rider
+            self.assertEqual(vis, bytes([0, 0, 3, 4, 5, 0, 7, 8]))                        # helicopter nodes 0, 1, 5
+            self.assertEqual(glob, self.view(retail, 1, 3)[2])                             # the same clear
+
+    def test_mirror_swap_is_retail(self):
+        """801DB58C..801DB7A3 (side 0 only): the swap loop leaves the light tables as the retail copies do."""
+        from unicorn.mips_const import UC_MIPS_REG_SP, UC_MIPS_REG_S3, UC_MIPS_REG_V0, UC_MIPS_REG_RA
+        import random
+        retail = bytearray(stage_body())
+        edited = bytearray(retail)
+        o = S.MIRROR - BASE
+        edited[o:o + S.MIRROR_END - S.MIRROR] = S.mirror_words()
+        rnd = random.Random(7)
+        lights = bytes(rnd.randrange(256) for _ in range(0x100))
+
+        def run(body):
+            mu = emu()
+            mu.mem_write(BASE & 0x1FFFFFFF, bytes(body))
+            mu.mem_write(0x801E6330 & 0x1FFFFFFF, lights)
+            mu.reg_write(UC_MIPS_REG_SP, 0x801FFE00); mu.reg_write(UC_MIPS_REG_S3, 0x1234)
+            mu.reg_write(UC_MIPS_REG_RA, 0x80001000)
+            mu.emu_start(S.MIRROR, S.INIT_EPILOGUE + 4, count=5000)
+            return bytes(mu.mem_read(0x801E6330 & 0x1FFFFFFF, 0x100)), mu.reg_read(UC_MIPS_REG_V0)
+        self.assertEqual(run(edited), run(retail))
+        self.assertNotEqual(run(retail)[0], lights)
+
+    def test_thunks(self):
+        """Each executable site: the thunk returns to site + 8 with rS = g_Stage11Side, or the compared side for -1."""
+        from unicorn import UC_HOOK_CODE
+        import unicorn.mips_const as U
+        body = bytearray(stage_body())
+        o = S.MIRROR - BASE
+        body[o:o + S.MIRROR_END - S.MIRROR] = S.mirror_words()
+        reg = lambda n: getattr(U, f'UC_MIPS_REG_{n.upper()}')
+        for site, (rs, rb, slot) in S.EXE_SITES.items():
+            for side, cmp in ((0, 1), (1, 1), (1, 0), (-1, 0), (-1, 1)):
+                mu = emu()
+                mu.mem_write(BASE & 0x1FFFFFFF, bytes(body))
+                mu.mem_write(SIDE & 0x1FFFFFFF, bytes([side & 0xFF]))
+                mu.mem_write(site & 0x1FFFFFFF, struct.pack('<II', S._j(S.thunk_address(site)), 0))
+                mu.reg_write(reg(rb), 0x801F0000); mu.reg_write(reg(slot), cmp)
+                mu.emu_start(site, site + 8, count=40)
+                got = mu.reg_read(reg(rs))
+                want = cmp if side < 0 else side & 0xFFFFFFFF
+                self.assertEqual(got, want, (hex(site), side, cmp))
+
+    def test_exe_sites(self):
+        """The six sites are retail `lb rS, g_Stage11Side(rB)` reads inside kind-11 branches (STAGE11_SIDE.md); the
+        plan jumps to the thunks, and the word after each never reads rS."""
+        exe = (ROOT / 'extracted/USA/SLUS_011.59').read_bytes()
+        for site, (rs, rb, _) in S.EXE_SITES.items():
+            w = struct.unpack_from('<I', exe, site - 0x8000F800)[0]
+            self.assertEqual(w, S._i(32, S.REG[rb], S.REG[rs], S.SIDE_LO), hex(site))
+            nxt = struct.unpack_from('<I', exe, site + 4 - 0x8000F800)[0]
+            self.assertNotIn(S.REG[rs], ((nxt >> 21) & 31, (nxt >> 16) & 31) if nxt >> 26 else
+                             ((nxt >> 21) & 31, (nxt >> 16) & 31), hex(site))
+        import hamm_studio as hs
+        p = hs.Plan()
+        S.both_giant_edits(p)
+        for site in S.EXE_SITES:
+            self.assertEqual(struct.unpack('<I', p.get('Main Executable', site, 4))[0], S._j(S.thunk_address(site)))
+
+    def place(self, body, game_type, side):
+        """Stage11_Place with stubs: returns (helicopter calls, [(slot, matrix words)] in call order)."""
+        from unicorn import UC_HOOK_CODE
+        from unicorn.mips_const import UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_SP, UC_MIPS_REG_RA
+        mu = emu()
+        mu.mem_write(BASE & 0x1FFFFFFF, bytes(body))
+        exe = (ROOT / 'extracted/USA/SLUS_011.59').read_bytes()
+        mu.mem_write(0x80052000 & 0x1FFFFFFF, exe[0x80052000 - 0x8000F800:0x80052020 - 0x8000F800])
+        mu.mem_write(GAME_TYPE & 0x1FFFFFFF, struct.pack('<h', game_type))
+        mu.mem_write(SIDE & 0x1FFFFFFF, bytes([side & 0xFF]))
+        mu.mem_write(0x801EA088 & 0x1FFFFFFF, struct.pack('<i', 0x123))
+        st, nodes, rot, node0 = 0x80160000, 0x80160100, 0x80160200, 0x80160300
+        mu.mem_write(st & 0x1FFFFFFF, b'\0' * 0x20 + struct.pack('<I', nodes) + b'\0' * 4 + struct.pack('<I', node0))
+        mu.mem_write(nodes & 0x1FFFFFFF, b'\0' * 0x28 + struct.pack('<I', rot))
+        mu.mem_write(rot & 0x1FFFFFFF, bytes(range(1, 0x15)))
+        mu.mem_write(node0 & 0x1FFFFFFF, b'\0' * 0x14 + struct.pack('<iii', 777, 888, 999))
+        stubs = {S.HELI_UPDATE: 'heli', S.SET_BASE: 'set', 0x80046C8C: 'rot'}
+        for a in stubs:
+            mu.mem_write(a & 0x1FFFFFFF, struct.pack('<II', 0x03E00008, 0))
+        calls = []
+
+        def hook(uc, a, n, d):
+            if stubs.get(a) == 'set':
+                m = uc.mem_read(uc.reg_read(UC_MIPS_REG_A1) & 0x1FFFFFFF, 0x20)
+                calls.append((uc.reg_read(UC_MIPS_REG_A0), struct.unpack('<8i', bytes(m))))
+            elif stubs.get(a) == 'heli':
+                calls.append('heli')
+        for a in stubs:
+            mu.hook_add(UC_HOOK_CODE, hook, begin=a, end=a)
+        mu.reg_write(UC_MIPS_REG_SP, 0x801FFF00); mu.reg_write(UC_MIPS_REG_RA, 0x80001000)
+        mu.reg_write(UC_MIPS_REG_A0, st)
+        mu.emu_start(S.PLACE, 0x80001000, count=2000)
+        return calls
+
+    def test_placement(self):
+        retail = bytearray(stage_body())
+        edited = bytearray(retail)
+        o = S.PLACE - BASE
+        edited[o:o + S.PLACE_END - S.PLACE] = S.place_words()
+        for gt in range(0, 6):
+            for side in (0, 1):
+                with self.subTest(gt=gt, side=side):
+                    self.assertEqual(self.place(edited, gt, side), self.place(retail, gt, side))
+        for gt in (1, 2):
+            calls = self.place(edited, gt, -1)
+            self.assertNotIn('heli', calls)
+            ident = (0x1000, 0, 0x1000, 0, 0x1000)
+            self.assertEqual(calls, [(0, ident + (-S.BOTH_X, -0x1B8, 0)), (1, ident + (S.BOTH_X, -0x1B8, 0))])
+        self.assertEqual(len(S.place_words()), S.PLACE_END - S.PLACE)
 
 
 class RootMotion(unittest.TestCase):

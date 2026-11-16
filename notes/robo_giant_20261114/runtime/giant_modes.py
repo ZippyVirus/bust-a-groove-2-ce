@@ -46,6 +46,9 @@ def install(g):
                   game_type=read(0x8005E6A4, 2), route=rt(0x8002ED48, 2).hex(),
                   players=[read(0x8005FB90 + 4 * s, 4) for s in (0, 1)], a=[actor(0), actor(2)],
                   beat=read(0x8005F7C0, 2))
+        sg = lambda v: v - (1 << 32) if v >= 1 << 31 else v
+        st['eye'] = [sg(read(0x8005E538 + 4 * k, 4)) for k in range(3)]       # camera eye; 8005E3C8: eye, target
+        st['cam'] = [sg(read(0x8005E3C8 + 4 * k, 4)) for k in range(8)]
         if st['track'] == 198:
             b = rt(STATE25, 12)
             st['s25'] = dict(boss=b[0], mask=b[1], giant=hex(struct.unpack_from('<I', b, 4)[0]),
@@ -63,13 +66,18 @@ def install(g):
             if x is None:
                 continue
             y = x['scale'][1]
+            if stage not in (11, 25):           # a normal stage: everyone at normal size
+                ok = ok and y >= 60
+                continue
             ok = ok and ((y >= 60) if side in giants else (y <= small))
         if stage == 25:
             mask = sum(1 << s for s in giants)
             ok = ok and st.get('s25', {}).get('mask') == mask
             ok = ok and st['s25']['boss'] == (1 if 1 in giants else 0 if giants else 2)
-        else:
-            ok = ok and len(giants) == 1 and st.get('side11') == min(giants)
+        elif len(giants) == 2:              # two Robo-Zs on BAG2's stage (2026-11-15): side -1, kind stays 11
+            ok = ok and st.get('side11') == 0xFF and st['stage_kind'] == 11
+        elif stage == 11:
+            ok = ok and len(giants) == 1 and st.get('side11') == min(giants) and st['stage_kind'] == 11
         check(name, ok, state=st)
         RESULTS.setdefault('samples', []).append(st)
         return st
@@ -101,8 +109,8 @@ def install(g):
 
     def giants_for(stage, p1, p2):
         robo = {s for s, p in ((0, p1), (1, p2)) if p in ROBO}
-        if stage == 11:                     # BAG2's stage: exactly one giant; P1 only when P1 alone is a Robo-Z
-            return {0} if robo == {0} else {1}
+        if stage == 11:                     # BAG2's stage: P1 when P1 alone is a Robo-Z, both for two (2026-11-15)
+            return robo if robo else {1}
         return robo
 
     def args(default):
@@ -139,6 +147,56 @@ def install(g):
                giants_for(stage, p1, p2))
         save('match'); sample()
         expect('still the same after 40 s', stage, giants_for(stage, p1, p2))
+        finish()
+
+    def gnext():
+        """NEW 2026-11-15: two giants on stage 11 (Robo-Z Gold v Robo-Z (1G)), Pause > RETRY, the match to its end, back
+        to select, then Heat v Comet on Comet's stage (2) in the same power-on: the two-giant INIT points stage-table
+        entries [2] at stage 11 and Comet's INIT must put them back."""
+        g['boot'](speed=2); g['two_player'](); time.sleep(1)
+        pick(0, 'gold'); pick(1, 'robo1'); save('select')
+        tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+        to_stage(11)
+        g['roster_alive']('two giants on 11', beats=8)
+        expect('two giants on stage 11', 11, {0, 1})
+        save('match'); sample(seconds=20)
+        tap('Start', 1.2); save('pause'); tap('Up', .4); tap('Cross', 2)
+        g['roster_alive']('two giants after Retry', beats=8)
+        expect('two giants after Retry', 11, {0, 1})
+        save('retried')
+        states, t0 = [], time.time()
+        while time.time() - t0 < 260:                   # the song, the result, then VS returns to select
+            st = read(g['STATE'])
+            if not states or states[-1] != st:
+                states.append(st); print('state', st, round(time.time() - t0), flush=True)
+            if st == 13:
+                break
+            if st != 15:
+                tap('Cross', .2)
+            time.sleep(1)
+        time.sleep(1.5); save('back_to_select')
+        check('VS returns to select after the two-giant match', read(g['STATE']) == 13, states=states)
+        tables = {n: hex(read(a + 8, 4)) for n, a in (('update', 0x80052F10), ('predraw', 0x80052F44),
+                  ('postdraw', 0x80052F78), ('chart', 0x8004F280), ('clip_groups', 0x80052E50))}
+        RESULTS['tables_after_match'] = tables
+        print('tables [2] after the match', tables, flush=True)
+        pick(0, 'heat'); pick(1, 'comet')
+        tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+        to_stage(2)
+        t0 = time.time()                                # the beat counter keeps the last match's value until the song
+        while time.time() - t0 < 60 and not (read(0x8005F7C0, 2) < 8 or read(0x8005F7C0, 2) >= 0x8000):
+            time.sleep(.3)                              # restarts; wait for that before the movement test
+        g['roster_alive']("heat v comet on Comet's stage after the two-giant match", beats=8)
+        st = snapshot()
+        tables = {n: hex(read(a + 8, 4)) for n, a in (('update', 0x80052F10), ('predraw', 0x80052F44),
+                  ('postdraw', 0x80052F78), ('chart', 0x8004F280), ('clip_groups', 0x80052E50),
+                  ('timeline1', 0x80052E80), ('timeline2', 0x80052EB0), ('timeline3', 0x80052EE0))}
+        want = {'update': '0x801e3c5c', 'predraw': '0x801e3c64', 'postdraw': '0x801e3c98', 'chart': '0x801e4348',
+                'clip_groups': '0x801e441c', 'timeline1': '0x801e4420', 'timeline2': '0x801e4428',
+                'timeline3': '0x801e4430'}
+        check("Comet's stage: kind 2, its retail stage-table entries", st['stage_kind'] == 2 and tables == want,
+              tables=tables, state=st)
+        save('comet'); sample(seconds=20)
         finish()
 
     def gdebug():
@@ -244,4 +302,4 @@ def install(g):
         check('css run', True)
         finish()
 
-    g.update(gcss=gcss, gptr=gptr, gvs=gvs, gdebug=gdebug, gcamp=gcamp, gattack=gattack, snapshot=snapshot, expect=expect, sample=sample)
+    g.update(gnext=gnext, gcss=gcss, gptr=gptr, gvs=gvs, gdebug=gdebug, gcamp=gcamp, gattack=gattack, snapshot=snapshot, expect=expect, sample=sample)

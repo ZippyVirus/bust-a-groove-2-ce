@@ -1,0 +1,59 @@
+﻿== gnext
+PASS ring reaches stage 11 {'previewed': 11}
+PASS two giants on 11: dances past beat 8 {'beats': [9, 27], 'p': [(11, 0), (26, 0)]}
+PASS two giants on stage 11 {'state': {'t': 423221.93, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [11, 26], 'a': [{'id': 11, 'sid
+PASS two giants after Retry: dances past beat 8 {'beats': [9, 27], 'p': [(11, 0), (26, 0)]}
+PASS two giants after Retry {'state': {'t': 423259.77, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [11, 26], 'a': [{'id': 11, 'sid
+PASS VS returns to select after the two-giant match {'states': [19, 16, 13]}
+PASS ring reaches stage 2 {'previewed': 2}
+FAIL heat v comet on Comet's stage after the two-giant match: dances past beat 8 {'beats': [309, 309], 'p': [(0, 0), (2, 0)]}
+PASS Comet's stage: kind 2, its retail stage-table entries {'tables': {'update': '0x801e3c5c', 'predraw': '0x801e3c64', 'postdraw': '0x801e3c98', 'chart': '0x80
+FAILED: ["heat v comet on Comet's stage after the two-giant match: dances past beat 8"]
+== gcamp_gold_robo1
+PASS campaign robo1 v CPU gold: dances past beat 8 {'beats': [10, 29], 'p': [(25, 0), (11, 0)]}
+PASS campaign: a Robo stage {'kind': 11, 'track': 0}
+PASS campaign robo1 v CPU gold on stage 11 {'state': {'t': 423414.14, 'stage_kind': 11, 'track': 0, 'game_type': 1, 'route': '0000', 'players': [25, 11], 'a': [
+ALL PASS []
+== gvs_11_heat_robo1
+PASS ring reaches stage 11 {'previewed': 11}
+PASS vs heat v robo1 on 11: dances past beat 8 {'beats': [9, 28], 'p': [(0, 0), (26, 0)]}
+PASS vs heat v robo1 on stage 11: giants [1] {'state': {'t': 423514.98, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 26], 'a': 
+PASS still the same after 40 s {'state': {'t': 423556.89, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 26], 'a': [{'id': 0, 'si
+ALL PASS []
+== gvs_11_robo1_heat
+PASS ring reaches stage 11 {'previewed': 11}
+PASS vs robo1 v heat on 11: dances past beat 8 {'beats': [10, 28], 'p': [(25, 0), (0, 0)]}
+PASS vs robo1 v heat on stage 11: giants [0] {'state': {'t': 423617.69, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [25, 0], 'a': 
+PASS still the same after 40 s {'state': {'t': 423659.72, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [25, 0], 'a': [{'id': 25, 's
+ALL PASS []
+== gdebug_11_robo1_heat
+PASS debug robo1 v CPU on 11: dances past beat 8 {'beats': [9, 28], 'p': [(25, 0), (2, 0)]}
+PASS debug: P2 is the default CPU Comet (id 2) {'players': [25, 2]}
+PASS debug robo1 v heat on stage 11: giants [0] {'state': {'t': 423729.77, 'stage_kind': 11, 'track': 0, 'game_type': 1, 'route': '038b', 'players': [25, 2], 'a
+PASS after Retry: dances past beat 8 {'beats': [9, 27], 'p': [(25, 0), (8, 0)]}
+PASS after Retry: the same giants {'state': {'t': 423788.31, 'stage_kind': 11, 'track': 0, 'game_type': 1, 'route': '038b', 'players': [25, 8], 'a': [{'id': 25,
+ALL PASS []
+== gvs_25_gold_robo1
+PASS ring reaches stage 25 {'previewed': 25}
+PASS vs gold v robo1 on 25: dances past beat 8 {'beats': [9, 28], 'p': [(11, 0), (26, 0)]}
+PASS vs gold v robo1 on stage 25: giants [0, 1] {'state': {'t': 423849.35, 'stage_kind': 0, 'track': 198, 'game_type': 2, 'route': '0099', 'players': [11, 26], 
+PASS still the same after 40 s {'state': {'t': 423890.41, 'stage_kind': 0, 'track': 198, 'game_type': 2, 'route': '0099', 'players': [11, 26], 'a': [{'id': 11, 
+ALL PASS []
+== gattack_11_frida_gold
+PASS ring reaches stage 11 {'previewed': 11}
+PASS attack frida v gold on 11: dances past beat 8 {'beats': [9, 28], 'p': [(0, 2), (11, 0)]}
+PASS attack match frida v gold on 11 {'state': {'t': 423951.53, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 11], 'a': [{'id': 
+PASS attack: P1 attack started 
+ALL PASS []
+== gattack_11_hamm_gold
+PASS ring reaches stage 11 {'previewed': 11}
+PASS attack hamm v gold on 11: dances past beat 8 {'beats': [10, 29], 'p': [(0, 4), (11, 0)]}
+PASS attack match hamm v gold on 11 {'state': {'t': 424022.48, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 11], 'a': [{'id': 0
+PASS attack: P1 attack started 
+ALL PASS []
+== gattack_0_heat_comet
+PASS ring reaches stage 0 {'previewed': 0}
+PASS attack heat v comet on 0: dances past beat 8 {'beats': [10, 25], 'p': [(0, 0), (2, 0)]}
+FAIL attack match heat v comet on 0 {'state': {'t': 424072.51, 'stage_kind': 0, 'track': 0, 'game_type': 2, 'route': '0080', 'players': [0, 2], 'a': [{'id': 0, 
+PASS attack: P1 attack started 
+FAILED: ['attack match heat v comet on 0']
