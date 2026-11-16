@@ -83,6 +83,7 @@ def clip_block():
             assert f.clip_beats(own[j])==f.clip_beats(donor[i]),f'clip {i}: beat count differs'
     root=lambda c:np.array(f.anim.decode_clip(c)['tracks'][-1])[:,1].mean()
     scale=root(own[0])/root(donor[0])
+    ground=f.ground_rigs(source('PLAYER2/P_PINKA2.DFS')[0],own[0],'PINK',MODEL_ROW)   # floor contact per key (2026-11-14)
     from bag1_animation_policy import own_result
     out=bytearray()
     for i in range(101):
@@ -90,7 +91,7 @@ def clip_block():
         if f.SLOT[f.ROLE[i]]!=i:c=bytes(4)
         elif own_result(i) is not None:c=events(own[own_result(i)])
         elif kind=='F':c=events(own[j])
-        else:c=f.donor_clip(donor[i],scale)     # Kelly's clip for this role
+        else:c=f.donor_clip(donor[i],scale,ground)     # Kelly's clip for this role
         out+=struct.pack('<I',len(c))+c
     return bytes(out)+bytes(4)
 

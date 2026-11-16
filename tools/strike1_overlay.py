@@ -137,8 +137,9 @@ JP_FUNCTIONS = {
     'MoveImage': 0x80049ADC, 'Rand': 0x8004C758,
 }
 # Resident globals at their Studio (pre-relink) address: name -> (address, bytes, BAG1 USA twin).
-GLOBALS = {name: pinky_overlay.GLOBALS[name] for name in
-           ('g_frame_step', 'g_paused', 'g_actor', 'g_screen_mat', 'g_ot', 'g_prim_next')}
+GLOBALS = {**{name: pinky_overlay.GLOBALS[name] for name in
+             ('g_frame_step', 'g_paused', 'g_actor', 'g_screen_mat', 'g_ot', 'g_prim_next')},
+           **pinky_overlay.REFLECT_GLOBALS}
 # BAG1 JP addresses of the same globals (read by the JP overlay; the test checks both overlays)
 JP_GLOBALS = {'g_frame_step': 0x80075F00, 'g_paused': 0x80086121, 'g_actor': 0x8006F6C8,
               'g_screen_mat': 0x8006F650, 'g_ot': 0x80075EFC, 'g_prim_next': 0x80052A74,

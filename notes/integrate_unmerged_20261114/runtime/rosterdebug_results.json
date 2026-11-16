@@ -1,0 +1,74 @@
+{
+ "mode": "rosterdebug",
+ "image": "C:\\workspace\\integrate-unmerged-20261114\\BAG2_build\\tests\\integrate-unmerged-20261114\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2401/mcp",
+ "checks": [
+  {
+   "name": "debug id 35 as P1: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    25
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "debug: slot 25 bound to id 35",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "HIRO"
+   },
+   "window": {
+    "tex": [
+     42279,
+     12632
+    ],
+    "alt_tex": [
+     42378,
+     13438
+    ],
+    "model": [
+     34554,
+     20398
+    ],
+    "alt_model": [
+     34807,
+     20184
+    ],
+    "fever": [
+     34965,
+     5262
+    ]
+   },
+   "packed": "0x19",
+   "roster": "23002300"
+  },
+  {
+   "name": "debug: marker chose his stage 22",
+   "ok": true,
+   "marker": "0x96"
+  },
+  {
+   "name": "debug: his song (track 206)",
+   "ok": true,
+   "track": 206
+  }
+ ],
+ "shots": [
+  "rosterdebug_01_debug_p1.png",
+  "rosterdebug_02_debug_stage19.png",
+  "rosterdebug_03_debug_match.png"
+ ]
+}

@@ -1,0 +1,11 @@
+PASS select: P1 is Shorty (1G) {'state': {'family': [5, 2], 'variant': [2, 0]}}
+PASS P2 is Tsutomu (packed id 3) {'packed': 3}
+launch {'eye_z': 0, 'eye_3h': 0, 'eye_4h': 0, 'eye_swing': 0, 'target_z': 0, 'flags': [21, 0, 0, 0, 0, 0], 'framing_h': 0, 'ids': [25, 3], 'victim_z': 169}
+launch {'eye_z': 662, 'eye_3h': 1140, 'eye_4h': 1520, 'eye_swing': 1140, 'target_z': 757, 'flags': [21, 0, 0, 1, 100, 0], 'framing_h': 380, 'ids': [25, 3], 'victim_z': 189}
+launch {'eye_z': 595, 'eye_3h': 1140, 'eye_4h': 1520, 'eye_swing': 1140, 'target_z': 690, 'flags': [21, 0, 1, 1, 100, 0], 'framing_h': 380, 'ids': [25, 3], 'victim_z': 278}
+launch {'eye_z': 660, 'eye_3h': 1140, 'eye_4h': 1520, 'eye_swing': 1140, 'target_z': 755, 'flags': [21, 0, 0, 1, 100, 0], 'framing_h': 380, 'ids': [25, 3], 'victim_z': -35}
+launch {'eye_z': 773, 'eye_3h': 1140, 'eye_4h': 1520, 'eye_swing': 1140, 'target_z': 868, 'flags': [21, 0, 0, 1, 100, 0], 'framing_h': 380, 'ids': [25, 3], 'victim_z': -106}
+PASS Tsutomu launched an attack on Shorty (1G) {'count': 5}
+PASS the victim is the roster slot (P1 actor id 25) {'ids': [[25, 3], [25, 3], [25, 3], [25, 3], [25, 3]]}
+PASS every framing seen is h = 380 (3h 1140, 4h 1520) on Shorty (1G) or h = 300 on Tsutomu {'seen': [(0, 0), (1140, 1520)]}
+ALL PASS []

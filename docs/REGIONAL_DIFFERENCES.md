@@ -10,6 +10,7 @@ Per-channel audio details: **XA_AUDIO_MAP.md**. Function address map: **notes/fu
 | Build dates (ISO timestamps) | exe 2000-06-23 | exe 1999-03-07 | Confirmed |
 | Functions found / matched | 721 / 640 matched | 683 | Likely (funcmatch) |
 | Function layout | different link order from JPN | | Confirmed (e.g. USA 80035C48 = JPN 80018CD0) |
+| PsyQ libraries | Library 4.7 (2000-02): every module matches 4.7, five match only 4.7 | Library 4.4 (1998-09): eight modules match 4.4 and not 4.5 | USA Confirmed, JPN Likely (docs/PSYQ_SIGNATURES.md) |
 | BSS end / main overlay address | 0x8008F6C0 / 0x8008F6C0 | 0x8008E780 / 0x8008F890 | Confirmed (startup code, exe table 0x80010E50 / 0x80010CDC) |
 | Resident overlay | none (that code is in the exe) | entry #3 (4.3 KB) at 0x8008E780 | Likely |
 | Overlay mode table | 0x80052CBC: modes 0-4 → #4,6,5,3,2; mode 5 → #0 (not code) | 0x80051934: → #5,8,7,4,2; mode 5 → #6 (BPE, disc-lid error screen) | Confirmed (static) |
@@ -44,3 +45,6 @@ Entry number mapping (from content hashes): USA 15-32 = JPN +2; USA 123-230 ≈ 
 - What is in the rest of the USA-only entries 51-86?
 - What are the 38 TIMs that failed to convert?
 - What do the 429 "other" blocks and 190 SEDT blocks hold?
+
+## Hiro (cigarette)
+JPN Hiro has a cigarette; USA removed it from both meshes and texture pages, replaced the attack icon and the character-select icon with "I ♥ ME", and removed the calls to the smoke routines (the routines remain in the USA overlays). **Confirmed** (bytes; icons seen). Details and restore tool: notes/hiro_jp_restore/FINDINGS.md.

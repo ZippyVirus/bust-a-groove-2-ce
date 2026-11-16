@@ -464,7 +464,8 @@ class Heat1OverlayTests(unittest.TestCase):
         BAG2 attack result (MatchSide 8005FC18 hit_flag +0x2D, attack_state +0x2C) and plays 0x1009,
         his fire slots are 0x14 bytes in threes with 32 trail records; BAG1's is timed only by the
         request (no BAG1 result record 80068704 / 80068758 read), one 0x44-byte column per slot,
-        sound 0x1005."""
+        sound 0x1005. (The port's own blocks read MatchSide only for the NEW CE parry reflect,
+        decomp/ports/port_reflect.h, linked at the relinked address.)"""
         heat2 = self.body(ho.P1)
         lui = lambda code, base: {t for a, t in tp.lui_addresses(code, base)}
         self.assertIn(0x8005FC18, lui(heat2[:ho.CODE[1]], ho.P1))
@@ -472,7 +473,9 @@ class Heat1OverlayTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<I', heat2, 0x3C4)[0], 0x9043002D)    # lbu v1, 0x2D(v0)
         bag1 = lui(self.bag1_ovl, BAG1_BASE)
         self.assertFalse({t for t in bag1 if 0x80068700 <= t < 0x80068800})
+        import port_reflect_check
         self.assertNotIn(0x8005FC18, lui(b''.join(c for o, r, c, t in self.blocks(ho.P1).values()), ho.P1))
+        self.assertTrue(port_reflect_check.reflects(self.blocks(ho.P1)['effect'][2]))
 
 
 if __name__ == '__main__':

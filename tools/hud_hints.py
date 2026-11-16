@@ -8,8 +8,8 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 # Fixed placements, shared with the compiled packet writer; no resident font changes.
 RECTS=((0,224,21),(28,224,27),(60,224,24),(90,224,30),
-       (0,232,78),(84,232,71),(124,224,89),(156,232,75),(0,240,76))
-LABELS=('L1','L2','R1','R2','CIRCLE','CROSS','ATTACK','DODGE','PARRY')
+       (0,232,78),(84,232,71),(124,224,99),(156,232,75),(0,240,76))
+LABELS=('L1','L2','R1','R2','CIRCLE','CROSS','JAMMER','DODGE','PARRY')
 
 @lru_cache(maxsize=1)
 def ingredients():
@@ -23,7 +23,12 @@ def ingredients():
   row=struct.unpack_from('<H',exe,0x800+0x80056778-0x80010000+i*2)[0]
   tims=[t for t in kids(archive[row]) if t[:4]==b'\x10\0\0\0' and struct.unpack_from('<2H',t,8+struct.unpack_from('<I',t,8)[0]+4)!=(960,200)]
   a=read_tim(tims[slot])[0];return a[v:v+h,u:u+w].copy()
- heat,strike,comet,kelly,kitty,pander=(name(i) for i in (0,1,2,4,7,6))
+ heat,strike,comet,tsutomu,kelly,kitty,pander=(name(i) for i in (0,1,2,3,4,7,6))
+ def j_glyph(u):
+  # New CE letter (2026-11-12, JAMMER): no retail name has a J. TSUTOMU's
+  # standalone U keeps its right stem and bottom bowl; the left stem is cut
+  # to a two-row hook capped by the U's own outline index.
+  u=u.copy();u[:3,:6]=0;u[3,:6]=9;return u
  def trim(a):
   # A cut overlaps its neighbouring letter by one column. Outline texels in an
   # edge column with nothing beside them inside the cut belong to that neighbour
@@ -36,7 +41,7 @@ def ingredients():
  g={k:trim(a) for k,a in dict(A=heat[:,31:47],T=heat[:,46:62],E=heat[:,16:32],
   R=pander[:,76:92],I=kitty[:,14:22],K=kitty[:,:15],C=comet[:,:15],
   O=comet[:,14:30],D=pander[:,46:62],L=kelly[:,30:43],S=strike[:,:14],
-  P=pander[:,:16],Y=kitty[:,51:67]).items()}
+  P=pander[:,:16],Y=kitty[:,51:67],M=comet[:,30:50],J=j_glyph(tsutomu[:,94:110])).items()}
  from gaso_assets import G_GLYPH
  g['G']=G_GLYPH
  # Native HUD score digits have five rows. Preserve their fill and add the

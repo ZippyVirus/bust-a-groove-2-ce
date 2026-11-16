@@ -4,6 +4,12 @@
  * Visual and sound only: in BAG2 the hit, knock-down and score are resolved by the
  * executable (Game Flow MatchSide), as for Frida's wolf and Hamm's burger.
  *
+ * Parry (NEW CE code, 2026-11-12, decomp/ports/port_reflect.h): BAG2 attacks can be countered and
+ * native effects then fly back (native Heat_CheckArrival 801CC860 / Heat_Relaunch 801CC7A4). On the
+ * judgement frame after a counter a card is dealt at the parrier's head and thrown back: it rises,
+ * aims at Pinky and comes down as three cards, the first landing at the native arrival time; a
+ * re-counter throws it back again. Each set keeps the side it falls on.
+ *
  * Source: BAG1 USA PLAYER1E/P_PINKA1.DFS, DBI_ child, body loaded at 801DA778
  * (read from the disassembly; notes/pinky_port/PINKY_PORT_TECHNICAL_ANALYSIS.md 3b).
  *   tarot_attack  <- 801DAEA0  attack events (BAG1 exe table 80059424[side][6])
@@ -76,6 +82,7 @@ typedef struct {                  /* libgpu POLY_FT4, 0x28 bytes */
 } POLY_FT4;
 
 #include "pinky_tarot.h"
+#include "../../ports/port_reflect.h"
 
 /* ---- resident BAG2 executable (tools/pinky_overlay.py FUNCTIONS / GLOBALS) ---- */
 extern VECTOR *ApplyMatrixLV(MATRIX *m, VECTOR *v, VECTOR *out);     /* 8004588C = BAG1 8004ACCC */
@@ -169,6 +176,8 @@ static struct {
     u8 looping[2];     /* 801DC7A2: landing sound started */
     u8 deck[2][4];     /* 801DC7A4: faces not dealt yet */
     s32 frames[2];     /* 801DC7AC: frames left until the cards must land */
+    u8 side[2];        /* NEW CE: the side each set falls on (BAG1: always the opponent) */
+    PortPair R;        /* NEW CE: the attack's source/target (port_reflect.h) */
 } T = {0};
 
 static const VECTOR hand_offset = {0, -0x1000, -0x1000, 0};    /* 801DC564 = 801DC588 */
@@ -331,7 +340,7 @@ NOINLINE static void card_rise(int set, int i, u8 *c)
     off = bag1_len(c, 0x200);
     tx = k->pos.vx;
     tz = k->pos.vz - off;
-    opp = g_actor[c[CHAR_SIDE] ^ 1][0];
+    opp = g_actor[T.side[set]][0];                /* NEW CE (BAG1: c[CHAR_SIDE] ^ 1) */
     if (opp) {
         node = AT(opp, CHAR_NODES, u8 *) + opp[CHAR_TARGET_NODE] * NODE_SIZE;
         tx = AT(node, NODE_POS + 0, s32);
@@ -520,6 +529,7 @@ NOINLINE static void throw_card(u8 *c, int frames)
     T.voice[set] = 0;
     Sfx_Play(SFX_THROW, -1, -1, -1);
     T.frames[set] = frames;
+    T.side[set] = T.R.dst;                        /* NEW CE */
     k->vel.vx = 0;                                /* 801DB340 */
     k->vel.vy = bag1_len(c, 0x80);
     k->vel.vz = 0;
@@ -527,17 +537,40 @@ NOINLINE static void throw_card(u8 *c, int frames)
     k->rot.vz = random_tilt();
 }
 
+/* NEW CE (port_reflect.h, after native Heat_Relaunch 801CC7A4): a card dealt at the parrier's head
+ * (the node the cards aim at) is thrown at the new target, landing at the native arrival time. */
+NOINLINE static void cards_reflect(u8 *c)
+{
+    u8 *a = g_actor[T.R.src][0], *node;
+    Card *k;
+
+    deal(c);
+    k = &T.card[T.set][0];
+    if (a) {
+        node = AT(a, CHAR_NODES, u8 *) + a[CHAR_TARGET_NODE] * NODE_SIZE;
+        k->pos.vx = AT(node, NODE_POS + 0, s32);
+        k->pos.vy = AT(node, NODE_POS + 4, s32);
+        k->pos.vz = AT(node, NODE_POS + 8, s32);
+    }
+    throw_card(c, port_reflect_arrive(c));
+    T.running = 1;
+}
+
 void tarot_attack(u8 *c, int value, int frames)
 {
     if (value == 0)
         deal(c);
-    else if (value == 2)
+    else if (value == 2) {
+        port_pair_arm(&T.R, c);                   /* NEW CE */
         throw_card(c, frames);
+    }
     T.running = 1;                                /* BAG1 sets it for every value */
 }
 
 void tarot_frame(u8 *c)
 {
+    if (port_result(&T.R, c) == PORT_REFLECT)     /* NEW CE: BAG1 never read the result */
+        cards_reflect(c);
     if (T.running != 1)
         return;
     if (!g_paused)
@@ -555,4 +588,5 @@ void tarot_reset(void)
     for (set = 0; set < 2; set++)
         for (i = 0; i < 3; i++)
             T.card[set][i].active = 0;
+    T.R.armed = 0;
 }

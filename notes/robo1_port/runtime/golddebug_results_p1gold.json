@@ -1,0 +1,50 @@
+{
+ "mode": "golddebug",
+ "image": "C:\\workspace\\robo1-port-20261113\\BAG2_build\\tests\\robo1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2386/mcp",
+ "checks": [
+  {
+   "name": "gold debug: P1 Robo-Z Gold is the giant (side 0), as in VS",
+   "ok": true,
+   "side": 0,
+   "p": [
+    [
+     11,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "gold debug match: dances past beat 8",
+   "ok": true,
+   "beats": [
+    10,
+    29
+   ],
+   "p": [
+    [
+     11,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "actors": [
+  null,
+  null,
+  null,
+  null
+ ],
+ "shots": [
+  "golddebug_gold_debug.png",
+  "golddebug_gold_debug2.png"
+ ]
+}

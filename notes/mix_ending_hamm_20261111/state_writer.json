@@ -1,0 +1,60 @@
+[
+ {
+  "pc": "0x801DC710",
+  "ra": "0x801DD848",
+  "beat": 128,
+  "turn": 3,
+  "value": 2,
+  "raw": {
+   "pc": "0x801DC710",
+   "npc": "0x801DC714",
+   "current_instruction_pc": "0x801DC70C",
+   "current_instruction": "0xAC62EBDC",
+   "in_branch_delay_slot": false,
+   "branch_was_taken": false,
+   "next_is_branch_delay_slot": false,
+   "exception_raised": true,
+   "bus_error": false,
+   "pending_ticks": 469,
+   "downcount": 15611,
+   "load_delay_reg": 34,
+   "load_delay_value": "0x00000000",
+   "next_load_delay_reg": 34,
+   "next_load_delay_value": "0x00000000",
+   "gte_completion_tick": 0,
+   "muldiv_completion_tick": 0,
+   "using_interpreter": true,
+   "using_debug_dispatcher": true,
+   "cache_control": "0x0001E988"
+  }
+ },
+ {
+  "pc": "0x801DD778",
+  "ra": "0x801E8F84",
+  "beat": 128,
+  "turn": 3,
+  "value": 0,
+  "raw": {
+   "pc": "0x801DD778",
+   "npc": "0x801DD77C",
+   "current_instruction_pc": "0x801DD774",
+   "current_instruction": "0xAC40EBDC",
+   "in_branch_delay_slot": false,
+   "branch_was_taken": false,
+   "next_is_branch_delay_slot": false,
+   "exception_raised": true,
+   "bus_error": false,
+   "pending_ticks": 769,
+   "downcount": 15611,
+   "load_delay_reg": 34,
+   "load_delay_value": "0xFFFFFFFF",
+   "next_load_delay_reg": 34,
+   "next_load_delay_value": "0xFFFFFFFF",
+   "gte_completion_tick": 0,
+   "muldiv_completion_tick": 0,
+   "using_interpreter": true,
+   "using_debug_dispatcher": true,
+   "cache_control": "0x0001E988"
+  }
+ }
+]

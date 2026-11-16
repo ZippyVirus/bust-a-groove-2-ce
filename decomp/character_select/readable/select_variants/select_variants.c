@@ -107,7 +107,9 @@ int  PolyFT4_DrawRect(u8 r, u8 g, u8 b, s16 x0, s16 y0, s16 x1, s16 y1, u8 u, u8
 
 extern const SelectFamily variant_families[24];      /* registry.c (generated) */
 extern const SelectVariant variant_table[];
-extern const u8 first_groove_pixels[LABEL_W / 2 * LABEL_H];
+/* The 1st Groove texels (LABEL_W / 2 * LABEL_H bytes) sit in the select extras row at FIRST_GROOVE_PIXELS_ADDR
+ * (tools/select_variants.py attach; moved out of the package 2026-11-15 to make room for the name crops). */
+#define first_groove_pixels ((const u8 *)FIRST_GROOVE_PIXELS_ADDR)
 extern const u8 stage_flags[STAGE_IDS];              /* registry.c: VARIANT_FIRST_GROOVE per stage id */
 extern const unsigned int stage_previews[STAGE_IDS]; /* registry.c: added stages' preview TIM addresses */
 
@@ -133,6 +135,41 @@ static const SelectVariant *current(int side, int object)
     const SelectFamily *f = &variant_families[object];
     int v = st.family[side] == object ? st.variant[side] : 0;
     return f->count ? &variant_table[f->first + v] : 0;
+}
+
+/* Name crops (NEW CE, 2026-11-15, user request "For Robo-Z's first groove character on the css, ensure that 'Gold'
+ * is removed"): a variant may show only the top rows / left columns of its family's name rectangle (registry
+ * "name_rows" / "name_width": Robo-Z (1G) keeps the ROBO-Z line of BAG2's two-line ROBO-Z GOLD art). NameLabel_Draw
+ * (Studio C) reads the family's rectangle from Select_NameLabels; the package sets the rectangle for the side about to
+ * be drawn and puts the retail one back afterwards: frame() (after the native draws) prepares side 0 for the next
+ * frame, label() after side 0's name prepares side 1, label() after side 1's restores. The table is reloaded with the
+ * select extension at every CharacterSelect_Init, as this package is. */
+extern const unsigned char variant_name_crop[][2];    /* registry.c: {rows, width}, 0 = the family's own */
+static SelectNameLabel crop_saved;
+static u8 crop_object = 0xFF;
+
+static void name_crop(int side)
+{
+    SelectNameLabel *labels = (SelectNameLabel *)NAME_LABELS;
+    const SelectVariant *v;
+    int object, k;
+    if (crop_object != 0xFF) {
+        labels[crop_object] = crop_saved;
+        crop_object = 0xFF;
+    }
+    if ((unsigned)side > 1)
+        return;
+    object = st.family[side];
+    if ((unsigned)object >= 24 || !(v = current(side, object)))
+        return;
+    k = v - variant_table;
+    if (!variant_name_crop[k][0])
+        return;
+    crop_saved = labels[object];
+    crop_object = (u8)object;
+    labels[object].h = variant_name_crop[k][0];
+    if (variant_name_crop[k][1])
+        labels[object].w = variant_name_crop[k][1];
 }
 
 /* NEW CE: Gas-O's supplied portrait TIM (152x240 8bpp) in row 212 (tools/select_variants.py GASO_PORTRAIT). 2026-11-03. */
@@ -411,7 +448,7 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
     s->selectable_mask = bit ? lit | 1u << object : lit & ~(1u << object);
 }
 
-static void frame(void)
+static void frame_body(void)
 {
     SelectScreenState *s = &SCREEN;
     int side, debug, in_pool, screen_changed = st.screen_state != (u8)s->state;
@@ -519,7 +556,7 @@ static u16 name_clut(int side, int object, const SelectNameLabel *lab)
  * scale = NameLabel_Draw's final scale. Drawn with the name's own CLUT (command-mode row
  * included) and PlayerPanel_Draw's shade rule (0x20 when the object cannot be chosen), so it
  * takes the name's colours and dimming. */
-static void label(int side, int object, int x, int y, int scale)
+static void label_draw(int side, int object, int x, int y, int scale)
 {
     const SelectNameLabel *lab;
     const SelectVariant *v;
@@ -558,6 +595,21 @@ static void label(int side, int object, int x, int y, int scale)
                      cx - (lw >> 1) + lw, bottom + lh, LABEL_U, LABEL_V, clut,
                      LABEL_W, LABEL_H, LABEL_TPAGE, scale == 0x1000 ? 0 : 1,
                      (u32 *)((u8 *)ORDERING_TABLE + 0x50));
+}
+
+static void frame(void)
+{
+    frame_body();
+    name_crop(0);                                    /* side 0's name in the next frame (name crops) */
+}
+
+static void label(int side, int object, int x, int y, int scale)
+{
+    label_draw(side, object, x, y, scale);           /* with this side's (possibly cropped) rectangle */
+    if (side == 0)
+        name_crop(1);                                /* side 1's name comes next */
+    else
+        name_crop(2);                                /* restore the retail rectangle */
 }
 
 __attribute__((section(".header"), used))

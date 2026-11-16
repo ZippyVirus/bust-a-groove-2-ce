@@ -1,5 +1,57 @@
 # Porting BAG1 characters, stages and songs into BAG2 CE
 
+## Current port recipe (read this first; distilled from Kelly (1G) and Shorty (1G), 2026-11-09)
+
+The sections below are history; this is the order that actually ran for a roster port with its own stage and two songs.
+
+1. **Worktree**: own branch and worktree (`MULTI_LLM_WORKFLOW.md`); junction `BAG2_build` and `extracted` to the primary
+   checkout; copy the git-ignored inputs (`tools/assets`, `tools/font_assets`, `dumpsxiso.exe`, `mkpsxiso.exe`).
+   `tools/font_assets/ending_msgothic/atlas.png` is git-ignored: regenerate it with `python tools/ending_subtitles.py font`
+   (deterministic). Convert `tools/options_menus/remap_policy.h` to LF and mark it assume-unchanged (timing receipt).
+2. **Facts**: BAG1 id from the name table (USA 800594B8), template rows from the retail row tables 80056778 (overlay)
+   / 80056850 (model) and CharAnimBlock (Fever), BAG1 per-id tables (actor scale 800558FC, winner voice 80054E3C, victim
+   80054E78, name calls 80059B78). `tools/bag1_stage_research.py <STAGE>` for the stage inventory, field flow (it follows
+   argument-borne stage objects now) and exe-call map.
+3. **Assets**: `<port>_assets.py` + one-time `<port>_asset_export.py` (C under `decomp/<port>/assets`, round trip).
+   The model-package limit is Heat's model row (340,816 B), not the template's row.
+4. **Overlay**: decompile the whole BAG1 overlay, **including routines the executable calls directly by id** (Shorty's
+   pigtail spring 801DC6F4 from 80031194, Kelly's 801DB5A0 from 80031100) and the targets of static `jalr` tables.
+   For a template not used before, write a DEAD-range placement like `strike1_overlay.py` / `shorty1_overlay.py`.
+   Three mistakes of 2026-11-09 that only the picture showed (2026-11-10): (a) **GTE command words**: read the `sf`
+   bit (bit 19) of every COP2 command. SQR(0) 0x4AA00428 and GPF0 0x4B90003D do not shift by 12; treating them as the
+   shifted forms made both hair springs' axes 64 times too short (pigtails and Kelly's hair collapsed to nothing).
+   (b) **The actor frame a second actor is placed by** is the one the pose branch passes to the pose: BAG1 `+0x4388`
+   (translation `+0x439C`) = BAG2 `+0x14A4` (`+0x14B8`), not `+0x14C4`. (c) **A companion has its own clip tables**
+   (Actor_LoadCompanion 80030704), built by the same routines as the main actor's, so its node map must apply the BAG1
+   clip aliases too: an aliased slot left empty divides by a 0 frame count in 8002AA5C once the executable repeats the
+   dancer's clip requests on it (`break` 8002AB14, the game stops). Check a new overlay routine by looking at it move
+   in both games, not by counting entries.
+5. **Stage**: `<port>_stage.py` (Kelly's or Shorty's); assert every rewrite's old value. Install the lamp/lottery
+   bonus callback (`stage_bonus_bridge.install(prefix, BASE)` as the update slot 80052F10) and add the stage's row to
+   `test_stage_bonus_bridge.STAGES`.
+6. **Songs**: `tools/xa_extend.py` puts both regions' songs into silent channels of one ending file; duration/level
+   entries are Studio edits in `<port>_studio.song_edits()`. The file grows to 8 x (longest song's cutoff + 150 silent
+   rows): a song must never end at the end of its file, because the track is only stopped at the duration entry (up
+   to a second later) and the XA filter also passes the next file on the disc (`notes/shorty1_port/SONGS.md`).
+7. **Registry**: `tools/bag1_ports.json` `ports` + `roster` (`stage.alt_track` / `alt_bit` = next free bit of save
+   +0x3B), `stage_ring`, `pool_entries`; select stage entry with `counterpart`; named preview in row 212
+   (`select_variants.NAMED_PREVIEWS`). SOUNDTRACK rows follow the registry (`tools/options_menus/soundtrack_rows.py`).
+8. **Gate**: `test_<port>_port`, `_overlay`, `_stage` in `check_port_compatibility.py`, entries in `test_port_identity`
+   (template rows; twins such as 142/214 are reused by native ports, so exclude them from "untouched" checks) and
+   `test_ported_end_shots`.
+9. **Test build**: `<port>_studio.py --offline`, `ce_build.py build --experiment community --out BAG2_build/tests/<port>`.
+   At integration the offline edits must come out of `edits.json` again before `--apply` (export canonical Studio
+   first: the plan's old bytes are Studio's), and an import receipt the offline run rewrote (SOUNDTRACK:
+   `decomp/options/soundtrack_ports_import.json`) must be the base's version, or its guard stops the apply
+   (`notes/shorty1_port/integrate.py`). Data edits over words Studio lists as instructions go in as code.
+   A new stage grows the ring, so `SelectCursors_Setup`'s RANDOM-slot `li` needs `ce_c.py build` with Studio open
+   (integration): until then only `test_stage_ring_places_ports_before_random` fails. Any edit to a C receipt input
+   (`decomp/options/readable/*.c`, comments included) also needs that re-import.
+10. **Runtime**: own DuckStation copy and port; `notes/<port>/runtime/<port>_rt.py` (copied from `shorty_rt.py`).
+    Play at least one whole CPU 100 match through Fever to the result with the frame counter watched
+    (`notes/shorty1_port/runtime/feverend.py`): a forced-clip check of a rarely chosen move does not show what the
+    game does afterwards.
+
 Shared widescreen HUD rule (2026-11-02): retain the corrected sprite-to-quad
 sampling in `tools/widescreen/resident.S` and the mandatory widescreen/Options
 style tests in `ce_build.py`. Polygon UV edges are exclusive; v+h-1 loses the
@@ -393,6 +445,41 @@ BAG1 `RotMatrix 8004BCEC` is BAG2 `800465CC` (both start like `8004633C`).
   3 green skulls (unused by natives), 10-0x13/0x15 others. A port inherits its template's value;
   set the BAG1-appropriate one in `native_tables.OVERRIDES['HitReactionClip']`.
 
+### Donor clips follow the donor's floor contact (all ports, 2026-11-14)
+
+- User report: Capoeira (1G) floated in his miss animation, "a consistent issue among these ports". Cause
+  (Confirmed offline with `tools/clip_ground.py`, which poses clips as the game does): donor clips (BAG2
+  animations in roles BAG1 has no clip for, `build_frida_model.DONOR_FILL`: the reactions after a miss
+  67/76/79/80, hit reactions 91-93, the clips around the win screen) only had their root scaled by the
+  standing hip ratio. On a BAG1 skeleton with other leg proportions their lowest vertex missed the floor:
+  Capoeira +3,600 model units in every donor clip (about 14 % of the hip height), Frida/Shorty/Strike/Heat
+  (BAG1) +400..+2,000 in some, Burger Dog/Hamm/Kitty-N/Kelly sinking by up to 7,000 in others.
+- Fix (NEW CE, asset side): `donor_clip(clip, scale, ground)` with `ground = f.ground_rigs(<BAG1 model>,
+  own[0], '<BAG1 code>', <donor row>)` corrects root Y per key so the port's lowest posed vertex stands as
+  far above its own floor (median lowest vertex of its basic step, clip 0) as the donor's does above the
+  donor's, scaled. Jumps, drop-ins and lying poses keep their height; contacts land. Only root 0's subtree
+  counts (a second root can hold a static mesh). Track maps: `bag1_maps.json` (port) and the donor's own
+  overlay (`bag2ovlmap`).
+- **Every new port's `clip_block` must pass `ground`**: `tools/test_port_floor_contact.py` (in the gate)
+  finds every `*_assets.py` that calls `donor_clip` and fails unless it calls `ground_rigs` and every key of
+  every donor slot is within 64 model units of the donor's contact.
+
+### Floor offset at bind (Burger Dog, 2026-11-07)
+
+- BAG1's bind (SCUS_942.63 800309D0..80030A04) gives three characters a vertical bind offset in its
+  {x, y, z} bind position: BAG1 id 12 (Columbo) -64, id 13 (Burger Dog) -80, id 5 +56; every other
+  id 0. BAG2's Actor_BindData does the same for its secrets from `80052C9C[id - 12]` (negative lowers
+  the dancer). A port that drops it floats or sinks by that much: Burger Dog stood about 80 units
+  above Hamm's floor until 2026-11-07. Check this table for every new BAG1 port.
+- Roster characters: set `bag1_draw_offset` (BAG1 units) in the record; `tools/roster.py
+  draw_offset_hook` widens Actor_BindData's lookup to ids 12..26 (signed bytes x 4 in the vacated
+  CharDrawParam slot 80052C7C) and every record writes its slot's byte (value x 85/128). On a
+  BAG1-framed stage the shared actor-scale helper scales it by 132/85 like any spawn Y. Native ids
+  19..24 have no BAG1 offset and read 0. Evidence: `notes/bdog_port/FLOAT_FIX.md`,
+  `decomp/main_executable/readable/actor_floor_offset.c`.
+- Diagnose a float with `notes/bdog_port/runtime/float/` (pose math: root height plus lowest posed
+  vertex per clip; runtime: write the actor's +0x14BC Y and compare feet to the shadow).
+
 ### Attack effects are always implemented and gated (Gas-O, 2026-10-29)
 
 - Every port implements its BAG1 attack effect (overlay side) **and** its BAG1 victim reaction
@@ -425,6 +512,60 @@ BAG1 `RotMatrix 8004BCEC` is BAG2 `800465CC` (both start like `8004633C`).
 - Runtime: land the attack on a native victim and log the victim's clip/frame/hips per frame
   (`notes/gaso_port/runtime/jar_check.py`), with screenshots next to BAG1's.
 
+### Native attacks that index tables by the victim's id (Tsutomu, 2026-11-13)
+
+- A native overlay may read per-victim data with `lbu x,4(victim)` into a table sized for ids 0..17. Ports (19..24)
+  and roster slots (25/26) then read past it. Tsutomu's attack camera did (`Tsutomu_Framing`, h = -32768 / 0 for
+  slots: his attack was off screen against every port). Fixed by `tools/victim_framing.py`: added ids use their
+  BaseCharacter template's row. A scan of all native character overlays found no other such table.
+- New native-side code that needs a port's "body" should use BaseCharacter[id] (template for ids >= 18; roster
+  records write the slots' rows). Test a native attacker against a port, not only a port's attack on a native.
+
+### Parry reflect: a countered attack comes back (shared, 2026-11-12)
+
+- BAG2 can counter an attack; BAG1 could not. The executable scores it (Game Flow D6c: the
+  launcher's `attack_state` +0x2C becomes 2, `attack_power` +0x26 grows, the parrier plays clip
+  0xAC and effect 0x15), but the reflected projectile is drawn by the **attacker's own overlay**.
+  Native BAG2 effects (Heat P1 `Heat_CheckArrival` 801CC860, decompiled in
+  `decomp/heat/readable/heat_attack_result.c`) read the result on the `g_JudgeTick` (8005FBC8)
+  frame: target's `hit_flag_a` +0x2D == 1 -> hit; else own `attack_state` == 2 -> swap source and
+  target (`Heat_SwapPair` 801CC590) and relaunch (`Heat_Relaunch` 801CC7A4: hidden for
+  `timer_0x24 / 5 * 3`, then flies `timer_0x24 / 5`, arriving just before the next judgement);
+  else dodged. Every native character overlay has exactly one such test. BAG1 effect code has
+  none, so until 2026-11-12 a parried ported attack simply vanished (or, for Hamm / Burger Dog /
+  Gas-O, which read `attack_state != 1`, played as a dodge).
+- Every port uses `decomp/ports/port_reflect.h` (NEW CE): `port_pair_arm` at the attack event,
+  `port_result` exactly once per frame from the per-frame hook (an edge latch on `g_JudgeTick`),
+  every travelling/impact stage aimed at the pair's target side (never `c[CHAR_SIDE] ^ 1`), and on
+  `PORT_REFLECT` a replay from the new source arriving `port_reflect_arrive()` frames later. Link
+  `g_match_side` and `g_judge_tick` as resident symbols (`pinky_overlay.REFLECT_GLOBALS`) so the
+  relink moves them. A re-counter swaps again; the reflect replays each time.
+- How each port comes back (pick what fits the effect's shape; arrive at the native time):
+  Hamm / Burger Dog: the parrier knocks the burger up and it drops onto the attacker, who is
+  squashed on a reflected hit (`squash`/`thin_depth`/`inflate` follow the target). Gas-O: the jar
+  drops onto Gas-O and `pose_lend` lends the BAG1 choke pose to **him** (a reflected hit plays
+  `HitReactionClip[22][0]` = 0x6C on the original attacker). Heat (1G): the column burns at the
+  parrier's feet and comes down on Heat. Strike (1G): a return tracer from the parrier's chest
+  with impact sparks on Strike. Kelly (1G) and Frida: hidden for the native wait, then the
+  sparkles / the wolf fly back in the native flight time. Pinky: a card dealt at the parrier's
+  head is thrown back. Shorty (1G): a candy wave rains on Shorty.
+- Space: Gas-O's effect block was full; `gaso_overlay.EXTRA_TEXT` links `pose_watch` and
+  `gas_reflect` into the spare room after `gaso_init` / `gaso_hand`, and his `G` may not grow
+  (narrowed `pair` / `hit` to s8 for the pair). Frida's effect is generated into the Studio
+  baseline, so the reflect variant (`frida_fx.build(reflect=True)`) is installed as Studio edits
+  by `tools/frida_reflect.py` (as `tools/hamm_burger.py` installs Hamm's); it moves her draw routine
+  by 0xFC, so `native_tables.MANUAL` carries her texture-table stride sites at both layouts
+  (`FRIDA_REFLECT_SHIFT`, guarded by `test_port_reflect`).
+- Gate: `bag1_ports.json` `attack.reflect` (how it comes back; costume ports list their overlay
+  rows) and `check_port_compatibility.check_reflect`, which scans every built overlay of each port
+  (and registry characters outside the port list, e.g. Pinky) with
+  `tools/port_reflect_check.py` for an `attack_state == 2` test and a `g_JudgeTick` read. A new
+  port without the reflect fails the build. Tests: `tools/test_port_reflect.py` (native
+  `Heat_CheckArrival` against `port_result` and Frida's assembly in unicorn, case by case).
+- Runtime: both sides CPU 100 (Options > DEBUG), port on P1, keep `attack_stock` +0x1B topped up,
+  log MatchSide and the port's pair on every change and shoot the bar after a counter:
+  `notes/port_parry_reflect_20261112/reflect_rt.py`.
+
 ### Anti-clone gate (2026-10-28)
 
 `tools/test_port_identity.py` runs in the mandatory gate. It fails when a port's NORMAL commands are
@@ -434,6 +575,20 @@ table row equals the template's without a reviewed reason in its INHERITED list.
 Hamm kept all of Heat's command lists, Pinky all of Kelly's plus Kelly's fourth Fever routine (fixed).
 Add every new port to its PORTS table. Template data the port does not replace is the usual leak:
 check every row of the template package (Kelly's Fever row has four routines, Heat's three).
+
+### MIX of a 1st Groove variant is its BAG2 counterpart's (shared, 2026-11-11)
+
+A BAG1 version of a BAG2 character (`bag1_commands.counterpart_ports()`: a select family with a bag2
+variant and a bag1 `identity: port` variant; today Heat, Strike, Kelly and Shorty (BAG1)) keeps its
+BAG1 NORMAL lists and its directions-based EASY, but **MIX is the BAG2 character's own lists, unchanged**
+(user request). Command mode changes only the inputs per id, never the clip, so the dancer still
+performs their BAG1 moves. Mechanism: `bag1_commands.modes(..., counterpart=True)` leaves MIX empty, the
+`<port>_commands.c` MIX block stays empty, and `repack()` keeps every list it is not given, so each side's
+overlay keeps the template's retail MIX lists (P1 and P2 lists are identical for all four templates).
+BAG1-only characters (Frida, Hamm, Pinky, Gas-O, Burger Dog) keep the earlier rule: their directions plus
+the template's MIX final button. Gate: `test_port_identity.test_variant_mix_is_counterparts` compares
+each variant's built P1/P2 overlays with the retail template overlays (add the template's rows to
+TEMPLATE_TEX_ROWS for a new counterpart). A new variant port passes `counterpart=True` in its export.
 
 ## 5. Songs
 
@@ -468,6 +623,37 @@ check every row of the template package (Kelly's Fever row has four routines, He
   asset provenance: notes/gameplay_fixes_20261103/PROGRESS.md and
   tools/audio_assets/hamm_level.json.
 
+### Song titles in the match intro (shared, 2026-11-13)
+
+Every ported song's XA track needs an entry in `NAMES` in `tools/song_title.py` (arcade
+capitals, lettered from the arcade glyphs when the arcade has no strip), then
+`python tools/song_title.py`, `timing_display.py --apply` under the Studio lock and an export.
+A JP alternate track gets its own entry (`ALT_TRACK` maps US -> JP for SOUNDTRACK). Use the
+**simplified** titles (user rule): the US title for US recordings, the romanized JP title for
+JP recordings, no subtitles.
+
+BAG1 songs (sourced by the user from the Bust A Groove fandom wiki, 2026-11-13):
+
+| Character | Title (US / JP) | Vocals | Composer |
+|---|---|---|---|
+| Heat | 2Bad | Sweet Jodi | Sweet Jodi |
+| Frida | Sora to Umi to Niji no Yume (空と海と虹の夢) | Akiko Sugawara feat. DJ IKE | Devi Kobayashi |
+| Strike | Power | Terry T & Sweet Jodi | Sweet Jodi |
+| Hamm | i luv hamburgers | RAVEMAN feat. Terry T & Sweet Jodi | t-kimura |
+| Shorty | SHORTY and the EZ MOUSE / Waratte Pon (笑ってぽん) | Crystal Kay / Rina Genga | Tomoki Ishizuka |
+| Kelly | Transform (both; US has English vocals) | Robbie Danzie / Atsuko Yamaoka, feat. Kaleb James | Tomoki Ishizuka |
+| Gas-O | CHEMICAL LOVE | Devi Kobayashi feat. Kaleb James & Chey | Devi Kobayashi |
+| Pinky | I Know | Donyale Fredericks feat. Kaleb James | Tomoo Ishizuka |
+| Hiro | The Natural Playboy | Kaleb James | Tomoo Ishizuka |
+| Kitty-N | Bust A Groove / Aozora no Knife (青空のknife; new US arrangement) | Sharon Woolf / Hatsumi Morinaga | David Ford |
+| Robo-Z | FLY'N TO YOUR SOUL | US-TOM feat. Donna | MOTSU |
+| Capoeira | CAPOEIRA / Uwasa no Capoeira (噂のカポエラ) | Dawn Moore / Rui Tsurumizu | Devi Kobayashi |
+| Ending theme | Blue Knife Dream (Orchestra Stall Mix) | David Ford | David Ford |
+
+In the table already: tracks 24 2BAD, 29 SORA TO UMI TO NIJI NO YUME, 17 POWER, 27 I LUV
+HAMBURGERS, 200/203 SHORTY AND THE EZ MOUSE / WARATTE PON, 16/19 TRANSFORM, 25 CHEMICAL LOVE,
+26 I KNOW, 206 THE NATURAL PLAYBOY, 193/195 BUST A GROOVE / AOZORA NO KNIFE.
+
 ## 6. Stages
 
 - The stage overlay is BAG1 code relocated by `frida_stage_ovl`/`hamm_stage`.
@@ -488,6 +674,11 @@ check every row of the template package (Kelly's Fever row has four routines, He
   function start as an entry and diff (`notes/hamm_port/stage_hype_reloc_fix.py`).
   Test every hype level: force a score in RAM if the input harness cannot
   reach it, and say so in the evidence.
+- **Lamp bonus on every added stage (2026-11-09):** a stage's update callback (slot 80052F10) must
+  turn `g_HypeVoiceTick` into `g_BonusStageRequest`, as native stages do. BAG1 has no such callback,
+  and an empty one shows the lamp match but pays nothing and never sets the campaign route override.
+  New stages: `stage_bonus_bridge.install(prefix, BASE)` and use its address as the slot value
+  (`tools/test_stage_bonus_bridge.py` checks it; add the stage there). Stage transformations (FC93) stay out.
 - **Added-stage loader (2026-10-28, C):** `decomp/pinky/stage/added_stages.c` /
   `tools/added_stages.py` replaced Hamm_Stage_Load with one data-driven loader for every
   stage on host stage 0 (list entries: Debug marker, CPU identity, archive row, XA track,
@@ -537,6 +728,11 @@ check every row of the template package (Kelly's Fever row has four routines, He
   framing (132, anchors -784/+784) and native Ready/Go banners for zero-intro
   charts. Frida compiles it through the C importer; Hamm's guarded pre-camera
   hook compiles the same header via `tools/bag1_stage_presentation.py`.
+- **Back-to-back solos of one side (2026-11-11).** BAG1's director (80018978) starts a path only when the
+  requested mode differs from the playing one (state 80061350 bits 2..3); BAG1 charts alternate solos, BAG2
+  can give one side two solo sections in a row (Hamm's last two, runtime). The second kept extrapolating the
+  first path (eye y ~6000, "camera hangs above both dancers"). `camera.c` clears the playing mode when a solo
+  section starts (countdown 8005FB48 rises; last value in EXTRA+0xFC). Every stage built from camera.c has it.
 - **Attacks use BAG1's camera (user request 2026-10-29; supersedes the 2026-10-26 rule that
   yielded to BAG2's attacker close-up).** BAG1's mode-2 director (BAG1 800179E4..80017A3C)
   eases 1/8 per frame to its home two-shot, eye (0,752,4000) -> target (0,752,0), while either
@@ -835,13 +1031,16 @@ For a new port:
 
 ### Fever, win and lose on ported stages (shared, 2026-11-02)
 
-Single-player loading-map icons (2026-11-03): keep the native35x21 records and
-the full connector table. `campaign_icons.py` clips only the supplied port
-buttons' outer shadow to their32x18 rounded front face, in build copies of the
-map TIMs. Hamm/Pinky/Gas-O occupy the added prefix; Frida occupies its existing
-cell. CLUT copies, UV origin200, other native pixels and source PNGs stay exact.
-This removes the reported dark bottom-right corner and aligns the visible face
-with the map nodes. Never alter the VS logo or Stage Select photo for this fix.
+Single-player loading-map icons (2026-11-03, frame 2026-11-11): keep the native 35x21 records and
+the full connector table. A port's map icon is its CSS cell's face only (the cell's last 4 columns and
+rows are the drop shadow; `pinky_campaign_icon.py`, `... hamm`) resized to 35x21, and
+`campaign_icons.py native_frame()` gives it the native button frame in build copies of the map TIMs:
+the retail blank cell (216,21) supplies the transparent corners and grey rim, and rim-joined face pixels
+take the native face index 0xD. (The 2026-11-03 hard radius-3 clip of a 32x18 face left port icons
+smaller, whiter and square-cornered: user report 2026-11-10.) Hamm/Pinky/Gas-O occupy the added prefix;
+Frida occupies its existing cell. CLUT copies, UV origin 200, other native pixels and source PNGs stay
+exact. A new port with its own map art: generate it the same way and frame it in `install_assets`.
+Never alter the VS logo or Stage Select photo for this fix.
 
 Every ported stage uses BAG1's Fever Time theme and timing and BAG1's Fever, win and lose cameras (user
 request; BAG2's native shots are framed for BAG2's stages and cut in too close here). Details and evidence:
@@ -997,6 +1196,182 @@ gate `test_kelly1_port`, `test_kelly1_overlay`. Handoff: `notes/kelly1_port/HAND
   headers, 2026-11-06) blocks every build until `ce_c.py build` re-imports with Studio open (done at this port's
   integration); the timing receipt expects `tools/options_menus/remap_policy.h` with LF endings.
 
+### Roster port on a new template with a companion: Shorty (BAG1) ("Shorty (1G)", roster id 34, 2026-11-09)
+
+BAG1 Shorty (id 5, `P_SYOW*`, `ST_SYOW`) on BAG2 Shorty (template 5), Shorty's variants 03/04, stage 21 after BAG2
+Shorty's stage in the ring. Tools `shorty1_assets.py`, `shorty1_overlay.py`, `shorty1_stage.py`, `build_shorty1.py`,
+`shorty1_studio.py`, `xa_extend.py`; gate `test_shorty1_port`, `test_shorty1_overlay`, `test_shorty1_stage`,
+`test_soundtrack_pages`, `test_xa_extend`. Handoff: `notes/shorty1_port/HANDOFF.md` (OVERLAY.md, STAGE.md, SONGS.md,
+SOUNDTRACK.md, TEMPLATE_BRANCHES.md).
+- **Executable calls into the overlay by id.** BAG1 80031194 calls 801DC6F4 (her pigtail spring) for id 5 and 800392B8
+  calls 801DA9F0 (Columbo's node map, stored in her file) for id 12; Kelly's file has the same pattern (80031100 ->
+  801DB5A0). BAG2 has the same shape: the pose branch 8002C0F4 has id-4/5/7 cases that call overlay code. A roster slot
+  is id 25/26 and takes the generic branch, so template-specific executable paths need roster support
+  (TEMPLATE_BRANCHES.md).
+- **Companions.** Her model package's child 2 is Columbo (BAG1 `P_PET_A2` child 0), a second actor the executable creates
+  for id 5 only; it is not a prop (the registry has no `prop` for her).
+- **Model package limit** is Heat's row (340,816 B): her BAG1 clips and Columbo make 314,092 B, more than BAG2 Shorty's row.
+- **Songs in extended ending files** (`xa_extend.py`, first use): USA track 200 and JP track 203 in BUST2E22 channels 0/3;
+  the file grows from 3,008 to 24,600 sectors (+21,592, two songs for one extension, with the silent rows after the
+  cutoff). Ending files are found by name, so the later LBAs simply move.
+- **Kelly (1G) follow-up (2026-11-10)**: her pose with the hair spring (BAG1 801DB5A0, called by the executable for id 4)
+  stands at BAG2 Kelly's id-4 pose entry +0x3AEC and her record takes `template_branches`
+  (`notes/kelly1_port/OVERLAY.md` s9).
+- **Columbo's jump-off** is on (`notes/shorty1_port/TEMPLATE_BRANCHES.md` s6).
+- **SOUNDTRACK pages** replaced Kelly's single row 5: a PAGE row with the Controller Remap arrows, four songs a page, rows
+  from the registry (`soundtrack_rows.py`); `kelly1_studio.py` no longer compiles the row.
+
+### JPN character, USA stage, one song: Hiro (BAG1) ("Hiro (1G)", roster id 35, 2026-11-13)
+
+BAG1 Hiro (id 8, `P_HIRO*`, `ST_HIRO`) on BAG2 Hiro (template 8), Hiro's variants 03/04, stage 22 after BAG2 Hiro's stage
+8 in the ring. Tools `hiro1_assets.py`, `hiro1_asset_export.py`, `hiro1_overlay.py`, `hiro1_stage.py`, `build_hiro1.py`,
+`hiro1_studio.py`; gate `test_hiro1_port`, `test_hiro1_overlay`, `test_hiro1_stage`. Plan and evidence:
+`notes/hiro1_port/PLAN.md`, `HANDOFF.md` (OVERLAY.md, STAGE.md).
+- **Mixed regions are allowed when each piece is self-consistent.** Character from JPN (user rule: the cigarette), stage
+  from USA: the regions' ST_HIRO differ only in the floor logo (BUST A MOVE / BUST A GROOVE) and in the overlay being
+  compiled against its own executable; the stage tools are built on SCUS_942.63. Compare every child of both regions
+  before choosing (`notes/hiro1_port/PLAN.md` "Region choices"), and take a region's model, TIMs, overlay, SFX and name
+  calls together.
+- **A template may already have BAG1's texture layout.** BAG2 Hiro descends from BAG1 Hiro: three model TIMs in both, and
+  BAG2's costume-2 third TIM is 64x128 like BAG1's costume-2 one (costume 1: 32x96 against BAG1's 18x96). Place costume-2
+  TIMs at the template's **costume-2** package positions (rows 167/168), not costume 1's.
+- **One song in a channel an earlier extension already paid for.** BUST2E22 was grown to 24,600 sectors for Shorty (1G)'s
+  2907-row songs; his 2906-row USA song takes its eligible channel 6 (track 206) with no disc growth. When one regional
+  song is chosen, a single `xa_track` with no `alt_track` needs no SOUNDTRACK row (`soundtrack_rows.py` lists only records
+  with `alt_track`). Check `xa_extend.py channels` before choosing a file: a song longer than the file's rows grows it by
+  8 sectors a row.
+- **Relocation misses a base register spilled to the stack (pitfall, stage freeze).** BAG1 Hiro's floor-letter routine
+  801E23EC loads `lui t8, 0x8005` once, saves t8 at 0x60(sp) and later builds BAG1's packet pointer 80056D48 as
+  `0x6D48(t8)` at six sites; `reloc.analyse` does not follow a register through a stack slot, so those low halves kept
+  BAG1's address and the first frame took a bus error (native Hiro froze on the stage too). `hiro1_stage.SPILLED_LO`
+  rewrites them; `test_hiro1_stage.test_no_unrelocated_lo_half` scans the relocated body for any memory/addiu
+  immediate equal to the low half of a mapped BAG1 address. Run that scan on every new stage.
+- **Fever row with four slots** (BAG2 Hiro's row 21, like Kelly's): two BAG1 routines fill it a, b, a, b.
+- **Retail row 13 must keep its size.** Character Select reads its compressed package at 80096FCC and decompresses to just
+  after it (80096FCC + rounded size = 800F8CF8); CE loads rows 40/43/212 into the dead compressed copy up to 800F8CF8
+  (`select_variants.ROW_LIMIT`). Any change to row 13 (Hiro's JPN icon cell, `hiro_jp.select_sheet`) re-encodes so the
+  row stays 400,683 bytes; a shorter row would move the decompressed package into CE's budget.
+
+### Two songs with two charts: Kitty-N (BAG1) ("Kitty-N (1G)", roster id 36, 2026-11-13)
+
+BAG1 Kitty-N (id 7, `P_KITY*`, `ST_KITY`, USA files) on BAG2 Kitty-N (template 7), Kitty-N's variants 03/04, stage 23 after
+BAG2 Kitty-N's stage 7 in the ring. Tools `kittyn1_assets.py`, `kittyn1_asset_export.py`, `kittyn1_overlay.py`,
+`kittyn1_stage.py`, `build_kittyn1.py`, `kittyn1_studio.py`; gate `test_kittyn1_port`, `test_kittyn1_overlay`,
+`test_kittyn1_stage`. Plan and evidence: `notes/kittyn1_port/PLAN.md`, `HANDOFF.md` (OVERLAY.md, STAGE.md).
+- **Regional charts can differ.** Her USA and JP songs share sections and beats but not the first beat (870 / 1065) or the
+  length. The stage package carries both charts and its init (called by the scene loader before Match_Prepare's
+  Chart_Load) stores the chosen chart into the chart slot 8004F280 by `g_AddedStageTrack`. Compare the two regions'
+  chart tables (USA 800513DC, JP 8004D980) before assuming one chart.
+- **roster.c has no free bytes.** Its freed-RAM region ends exactly at 80060360; a new record header field (32 bytes of
+  code) did not fit. Put per-port choices in the port's own stage or overlay code.
+- **Reading a byte in a moved table's old slot from port code (pitfall, runtime).** `g_AddedStageTrack` 80052684 is the
+  vacated BaseCharacter slot; the global relink redirected her stage's read to the table's new home and the JP song kept
+  the USA chart while every static test passed. Read it as `lui; lbu 0x2684(base)` (the native readers' form) and list
+  that lbu in `native_tables.EXCLUDE`; check the relinked row of the built disc, not only the generated package.
+- **A template whose P1 and P2 overlays differ.** BAG2 Kitty-N's P1 overlay is larger (every entry at P2 offset +
+  0x838); `kittyn1_overlay.py` places code per side, and `install()` must get each side's retail overlay.
+- **Songs in a second extended ending file.** BUST2E21 channels 1/3 (tracks 193/195), grown to 24,000 sectors; add the
+  file to `ce_build.py`'s `port_songs` replacements (only BUST2E22 was listed). SOUNDTRACK rows follow the registry; the
+  page tests list the port rows by name and need the new row.
+- The floating, flashing KITTY NAKAJIMA lettering in front of the dancers is BAG1's own (checked on the BAG1 disc).
+
+### A pair character: Capoeira (BAG1) ("Capoeira (1G)", roster id 37, 2026-11-13)
+
+BAG1 Capoeira (id 10, `P_KAPO*`, `ST_KAPO`, USA files) on BAG2 Capoeira (template 10), Capoeira's variants 03/04, stage 24
+after BAG2 Capoeira's stage 10 in the ring. Tools `capoeira1_assets.py`, `capoeira1_asset_export.py`, `capoeira1_overlay.py`,
+`capoeira1_stage.py`, `build_capoeira1.py`, `capoeira1_studio.py`; gate `test_capoeira1_port`, `test_capoeira1_overlay`,
+`test_capoeira1_stage`. Plan and evidence: `notes/capoeira1_port/PLAN.md`, `HANDOFF.md` (OVERLAY.md, STAGE.md).
+- **The second alien is a companion actor that the executable drives only for raw id 10.** BAG1 and BAG2 both create it
+  from model child 2 and pose it from the main actor (BAG1 800305A4..80030770; BAG2 inside Actor_RequestClip, ~20 tests of
+  `lbu 4(s1) == 10`). A roster slot with `template_branches` (BRANCH 10) gets the companion (S2) but none of the driving, so
+  his overlay drives it as BAG1 does: HandlerA (8002C0A8, before the pose) and HandlerB (8002C768, after pose/draw/shadow)
+  copy the main's 23 node matrices with BAG1's sideways 0x200 (scaled by base/124), hands, position, scales and lights,
+  then draw it (`decomp/capoeira1/overlay/capoeira1_pair.c`). Both hooks are skipped while paused: the companion is not
+  drawn on paused frames (BAG1 drew it). The camera centres on the main (BAG1: the pair's midpoint, 80016B80; a BRANCH site
+  at 80013FC8 would add it).
+- **S3 now keeps the raw id in v1** (`roster_template_branches`): BRANCH goes to `at` for the id-5 test, so the retail
+  10/14 pair split at 80027EC0 never runs for a slot (it would move the main by half the pair offset at dance start).
+- **Clip block stays 101** although BAG2 Capoeira's has 118: 101..117 are the companion's clips for the raw-id-10 code,
+  and Fever_LoadStep appends the Fever block after the count, shifting Fever requests by 0x11 only for raw id 10/14. With
+  118 his Fever would play donor clips.
+- **`prop` 0** with a companion: the companion is child 2 and the prop loader would read a child 3 that is not there.
+- **BAG1 effect byte 0xFF means "no effect"** (BAG1 80022590 skips the call); BAG2 calls the effect for any nonzero byte, so
+  his HitReactionClip row is (200, 0). Declared in the gate as `bag1_victim` [200, 255], `victim` [200, 0].
+- **A two-bank name SEDT.** BAG2 Capoeira's P2 name bank holds two VAB banks (both only 0x30A1);
+  `capoeira1_assets.single_bank` keeps bank A in the single-bank format `name_bank` expects.
+- **BAG2 Capoeira's costume-2 rows 161/162 are already CE-modified** in the base candidate: build from retail frames, and
+  do not assert those rows equal retail.
+- Songs: one chart for both regions (first beat 650); USA "Capoeira" track 179, JP "Uwasa no Capoeira" track 182 in
+  BUST2E19 channels 3/6 (27,152 sectors). E21's free channel 6 holds 3000 rows, too few for a 173 s song.
+- Not ported (BAG2-only): the UFO abduction attack, the spaceship (model child 3) and its palette cycle. His attack is
+  BAG1's light column on the victim (`capoeira1_beam.c`).
+### Robo-Z (BAG1) ("Robo-Z (1G)", roster id 38, 2026-11-14): stage memory, load delays, stage 11
+
+Per-port records: `notes/robo1_port/` (PLAN, STAGE, OVERLAY, research/STAGE11_BAG1.md). Shared rules that came out of it:
+- **Stage memory budget (runtime).** The scene loader keeps a stage's model and camera child in a heap; later
+  allocations follow it directly and end at player 1's model buffer (800DDF98 at runtime). Native stages keep at most
+  102,932 B there; 40 KB more froze the game at the first frame (an interrupt storm, black screen). The stage row is
+  also read whole into the load buffer at 800DDF98 (natives at most 517,844 B). Keep a ported stage's model + camera
+  child and its file within those (robo1_stage KEPT_LIMIT / FILE_LIMIT, tested). Extra data goes in the stage window
+  after the body (below PACKAGE_LIMIT), not in the kept children.
+- **Camera child ABI stays 28 entries** (gate). Extra stage paths may follow the list's terminator in the same child
+  (the loader 800140EC builds pointers in place and stops there); a stage whose director takes the BAG1 stage-11
+  branches reads the common bank only at entries 0..5 and 10, so the other common entries may be 1-frame stubs.
+- **Load delays in hand-written stage asm.** Unicorn does not emulate them; DuckStation does. Robo-Z's roster reader
+  used a loaded byte in the next instruction and his boss never appeared. Every hand-written block needs a static
+  hazard check (test_robo1_stage.test_no_load_delay_hazards_in_the_stage_code).
+- **Final-address reads in a stage row.** A RESERVED block in the new data area (e.g. RosterState) has no Studio
+  address, so the global relink shifts a read of its final address by SHIFT. `native_tables.linked_ranges` now asks a
+  stage module for `linked_ranges(base)` (words kept as built); EXCLUDE only covers table readers.
+- **BAG2 stage 11 (Robo-Z Gold) in Debug Stage Select.** The first stage INIT of a debug match already applies the VS
+  rule (the Robo-Z Gold side is the giant), but Pause > RETRY re-runs INIT under game type 1 and the CPU became the
+  giant (runtime-confirmed on candidate 83c21997). `tools/robo1_studio.py` stage11_edits makes a debug match
+  (g_CE_DebugRoute[0] == 3) take the VS branch; test_robo1_studio runs retail and edited INIT for every case.
+- **Root motion on a stage-11-style ported stage:** BAG2's Clip_RootOffset divides root motion by 8 only on its own
+  stage 11; robo1_studio.root_motion_edits adds "track 198 and the stage's per-actor tiny flag" in place (retail
+  results unchanged elsewhere, tested side by side).
+- Table pitfalls: CharAnimBlock (80056704) is u16[18][2] (Robo-Z Gold's Fever row is 28, not 47); the retail id-11
+  HUD label reads ROBO-Z GOLD (the port crops ROBO-Z).
+
+### Giant Robo-Z on either side (2026-11-14, both Robo stages): shared findings
+
+Record: `notes/robo_giant_20261114/HANDOFF.md` (BAG2 stage-11 map `STAGE11_SIDE.md`, kind-11 site scan
+`STAGE11_SITES.md`). User rule: a Robo-Z (BAG2 Robo-Z Gold or Robo-Z (1G)) is a giant on either side of either Robo
+stage, in 1P, VS and Debug Stage Select; supersedes the 2026-11-13/14 "CPU Robo-Z in 1P only" and "debug = VS" rules.
+- **"Is this dancer a Robo-Z" from Studio code: BRANCH[id] == 11.** `roster_template_branches.BRANCH` (80028A00, code
+  area, final exe only) is the identity for native ids and holds a bound slot's template when its record takes
+  `template_branches`; a template with no id-specific BRANCH code (11) can take it purely as an identity marker. No
+  resident code was needed (the roster code area has 0 bytes of slack: Roster_Bind cannot grow).
+- **BAG2's own stage 11 always has exactly one giant** (`g_Stage11Side`, the other side 1/14 in the helicopter);
+  a "both giant" value does not exist: every reader compares for equality, so 2/-1 makes both riders and the
+  helicopter controller dereferences `actor[side]` out of range. Two Robo-Zs there: P2 is the giant (open item).
+- **BAG1's stage-11 OT offset matters for tiny dancers.** BAG1 800379D8 sorts the stage 0x24 OT entries deeper on
+  stage 11 (every match), or the large roof quads (OT slot = average of two corner depths) hide the 1/8 dancers' feet.
+  BAG2's equivalent is the per-node s16 OT bias list at g_StageObject+0x10 (Stage_DrawNode adds bias*4 to the OT
+  pointer 8006EE88 around Mesh_Draw; no clamp anywhere, depth = (SZa + SZb) >> 3).
+- **Hiding a stage node** = its type word +0xA0 = 0 (Stage_DrawNode draws type 1 only). Faces the hidden node always
+  covered may be untextured (BAG1 left the walls behind ST_ROBO's left building as flat F3/F4 polygons):
+  `robo1_stage.texture_hidden_wall` copies the wall's own FT4 quads down, snapping to its vertex grid.
+- **BAG2 characters' attacks on a BAG1 stage-11 stage: the rider view** (2026-11-15, `tools/stage11_view.py`). Kind 0
+  hosts never took BAG2's per-overlay kind-11 "rider" branches (effect sizes /14 or /10, radii, ring particles), so a
+  tiny BAG2 dancer's attack effects were full size and partly at street height. The real kind cannot become 11 (92
+  other kind-11 tests: camera, Actor_BindData/RequestClip scaling, Clip_RootOffset, and calls into BAG2's stage-11
+  overlay at 801E3C1C/801E3C78). Instead the stage object loader's `sb`/`sh` of byte 0 / +4 widen to `sw` (bytes 1..3,
+  6..7 were heap leftovers), and every attack/effect kind-11 test reads the kind from **+3** and its rider scale from
+  **+6** (one-word offset changes: 15 in the executable, 1..21 per dancer overlay, 456 in 70 overlays). BAG2's stage 11 INIT
+  sets +3 = 11, +6 = +4 (retail results unchanged there); a BAG1 stage-11 stage sets +3 = 11, +6 = 690 and
+  g_Stage11Side (its giant side, 2 = both tiny) every frame. Every other stage keeps +3 = 0: nothing to reset.
+  Pitfalls: a build step that rebuilds an overlay from retail by checksum (Hiro's JP smoke, `hiro_jp.view_patched`)
+  must accept the view patches; "BAG2 X is untouched" guards compare `stage11_view.unview(built, retail)`; BAG2
+  Capoeira's costume-2 rows 161/162 have no Studio component (not patched); Comet's and Sushi Boy's tests that index
+  actor[g_Stage11Side] keep the real kind (side 2 would read past the actor table).
+- **BAG1 ports' attacks on both Robo stages** (2026-11-15). Most ports already size their effects by the dancer's
+  base scale (`len()` / `bag1_len` / `own_len`), so a tiny or rider port's effects shrink with it. Fixed-size BAG1
+  effects use `decomp/ports/port_rider.h` `port_rider(actor, v)`: v / 14 for BAG2's helicopter rider, v / 8 on a BAG1
+  stage-11 stage (BAG1's own tiny-dancer rule), unchanged elsewhere. Users: Hamm's and Burger Dog's burger (draw
+  size; Hamm's rise), Frida's wolf (frida_fx.py reflect build, asm). A new port with a constant-size effect must
+  take port_rider() too.
+
 ## 7a. Adding a character (2026-11-02, read this first)
 
 Adding a character is a registry record plus assets. Design, measured limits and evidence:
@@ -1024,11 +1399,8 @@ Keep `PACKAGE_LIMIT`, and compare the stage with a real BAG1 run.
 
 **Song.** Tracks 16 and 19 are the last free filler channels. After them, extend a short `BUST2Exx` ending file: 89 of its channels are silent, and their track numbers,
 duration and level entries already exist. A channel plays as long as its file, and existing clips keep their sectors. Measure with `notes/character_capacity/research/xa_channels.py`.
-Since 2026-11-06 the ending backstory themes (`tools/ending_themes.py`) own, in BUST2E01..E23, channel 6 of every odd file
-and channels 4..7 of every even file that a JP copy or Capoeira duplicate lands in (the generator's report lists them,
-`BAG2_build/generated/ending_themes/report.json`), and the ending music list moves tracks >= 32 on channels 2/4/5/7 by
-+4/+8 when a soundtrack bit is set. A port song there must use a channel the report does not list, and must not sit on
-channel 2/4/5/7 of an ending file (its request would be moved). Rebuild the themes after changing any BUST2E file.
+Any channel that is silent in the retail ending file may take a port song (`xa_extend.eligible`). The ending backstory
+themes that once owned some channels and moved tracks on channels 2/4/5/7 were removed 2026-11-13.
 
 **Rival pool.** A character without its own select object needs a `pool_entries` entry (`[family object, route value]`, at most 8). Entries 2..7 are saved in `cleared[27]`
 bits 0..5, which old cards hold as zero, meaning not in the pool.
@@ -1042,7 +1414,7 @@ cases are in `notes/character_capacity/runtime/rt.py` (`rostervs`, `rosterdebug`
 - `test_port_registry` is in the mandatory gate: rows unique, roster rows above the RAM directory, window rows empty on disc, the data area and freed RAM fit, the freed-RAM addresses Studio C uses still match.
 - Freed RAM (`archive_dir.FREED_START`..`FREED_END`, 8005FC98..80060368) is loaded with the executable because the startup clear at 80038270 begins after it. New initialised data goes there
   through `native_tables` (`freed=True`, `FREED_RESERVED`). Studio C names these at their Studio address, final minus `relayout.SHIFT`.
-- Endings (2026-11-06): every id >= 18 (native-id ports, roster slots and roster ids) takes the secret character ending (id 12's credits-only scripts, host row 320) with its own match model; Frida and Hamm (id 0, costume >= 2) already did. A new port needs nothing for this; run its ending through DEBUG > ENDING VIEWER (which now commits like ONE PLAYER) and report it. Rules: `decomp/endings/readable/ending_identity.c`, gate `test_ending_themes.PortedEnding`.
+- Endings (2026-11-06): every id >= 18 (native-id ports, roster slots and roster ids) takes the secret character ending (id 12's credits-only scripts, host row 320) with its own match model; Frida and Hamm (id 0, costume >= 2) already did. A new port needs nothing for this; run its ending through DEBUG > ENDING VIEWER (which now commits like ONE PLAYER) and report it. Rules: `decomp/endings/readable/ending_identity.c`, gate `test_ported_ending`.
 - Select reopens its cursors from the stored characters. Ids >= 19 go back to the cell the commit picked (`Roster_SelectOpen`), so a port need not be its own cell's number.
 
 ## 8. Studio workflow for a new port
@@ -1139,6 +1511,11 @@ L1/R2 effective defaults and explicit saves. Fade unavailable Attack/Parry over
 (8fade+4buffered-display lead), so no final dark glyph remains at that boundary.
 Native beat counters count crossed timestamps: after launch index4, response
 beats3/4 and4/4 are indices7/8, not6/7. The counter test fails the earlier window.
+
+Hint follow-up (2026-11-12): the Attack word now reads JAMMER (new CE J from TSUTOMU's U,
+M from COMET; sheet rect 124,224,99). Its solo cutoff moved from BeatTimes[end-3] (two beats) to
+BeatTimes[end-5], four beats: native D6d launches only with g_SectionBeatsLeft > 3 at the bar judge,
+so the whole last bar before a solo is dead. See notes/jammer_hint_20261112/HANDOFF.md.
 
 The shared widescreen pillarbox DISPENV must be word-aligned. Original libgpu
 80048840 reads its final flags/pad with lw at env+16. The old CE record527DA caused

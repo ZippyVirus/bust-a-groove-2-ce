@@ -1,0 +1,61 @@
+{
+ "mode": "rosterpractice",
+ "image": "C:\\workspace\\kittyn1-port-20261113\\BAG2_build\\tests\\kittyn1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2382/mcp",
+ "checks": [
+  {
+   "name": "Practice game type",
+   "ok": true,
+   "gametype": 3
+  },
+  {
+   "name": "practice: other side is 0xFF, this side is the slot",
+   "ok": true,
+   "packed": [
+    "0x19",
+    "0xff"
+   ],
+   "p": [
+    25,
+    0
+   ]
+  },
+  {
+   "name": "practice: slot 25 bound to id 36",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "KITTY-N"
+   },
+   "window": {
+    "tex": [
+     41742,
+     12085
+    ],
+    "alt_tex": [
+     41837,
+     12085
+    ],
+    "model": [
+     35275,
+     20137
+    ],
+    "alt_model": [
+     35512,
+     20057
+    ],
+    "fever": [
+     35669,
+     6797
+    ]
+   },
+   "packed": "0x19",
+   "roster": "24002400"
+  }
+ ],
+ "shots": [
+  "rosterpractice_01_practice.png"
+ ]
+}

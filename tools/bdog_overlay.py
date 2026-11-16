@@ -70,7 +70,10 @@ GLOBALS = {
     'g_sin': (0x8004F800, 0x2000, 0x80051B74),
     'g_prop': (0x80060E20, 16, 0x80069380),
     'g_match_side': (0x8005FC18, 0x64, 0x80068758),
+    'g_judge_tick': (0x8005FBC8, 1, None),      # g_JudgeTick: the reflect check (decomp/ports/port_reflect.h)
     'g_light': (0x80060CB8, 4, None),
+    'g_stage': (0x8008A2C8, 4, None),           # decomp/ports/port_rider.h: the stage object (rider view +3)
+    'g_stage11_side': (0x801EA08C, 1, None),    # port_rider.h: g_Stage11Side (stage-overlay byte, not relinked)
     'g_sfx_side': (0x80080676, 2, None),
     'g_identity': (0x80052000, 32, None),     # identity MATRIX native prop draws copy (hamm_burger.c)
 }

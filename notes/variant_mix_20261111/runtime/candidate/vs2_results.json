@@ -1,0 +1,109 @@
+{
+ "mode": "vs2",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2391/mcp",
+ "checks": [
+  {
+   "name": "Kelly (BAG1) side 1: MIX selected",
+   "ok": true,
+   "mode": 1,
+   "slot": 25
+  },
+  {
+   "name": "Kelly (BAG1) side 1: live MIX lists = BAG2 counterpart",
+   "ok": true,
+   "slot": 25,
+   "differing": [],
+   "ids": 74,
+   "sample": {
+    "1": [
+     32
+    ],
+    "9": [
+     8192,
+     8192,
+     8192,
+     16
+    ],
+    "39": [
+     8192,
+     32768,
+     32768,
+     8192,
+     8192,
+     64
+    ],
+    "54": [
+     8192,
+     16384,
+     32768,
+     64,
+     32768,
+     64
+    ],
+    "80": [
+     32768,
+     32768,
+     4096,
+     128
+    ]
+   }
+  },
+  {
+   "name": "Kelly (BAG1) side 1: live NORMAL lists still BAG1",
+   "ok": true,
+   "differing": []
+  },
+  {
+   "name": "Shorty (BAG1) side 2: MIX selected",
+   "ok": true,
+   "mode": 1,
+   "slot": 26
+  },
+  {
+   "name": "Shorty (BAG1) side 2: live MIX lists = BAG2 counterpart",
+   "ok": true,
+   "slot": 26,
+   "differing": [],
+   "ids": 74,
+   "sample": {
+    "1": [
+     32
+    ],
+    "9": [
+     32,
+     32,
+     8192,
+     32
+    ],
+    "39": [
+     128,
+     16,
+     8192,
+     4096,
+     64
+    ],
+    "54": [
+     128,
+     128,
+     32768,
+     16384,
+     8192,
+     4096,
+     128
+    ],
+    "80": [
+     64,
+     64,
+     4096,
+     16
+    ]
+   }
+  },
+  {
+   "name": "Shorty (BAG1) side 2: live NORMAL lists still BAG1",
+   "ok": true,
+   "differing": []
+  }
+ ]
+}

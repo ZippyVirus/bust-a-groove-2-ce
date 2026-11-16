@@ -29,7 +29,10 @@ BAG1_TABLES = {
     'map': (0x80057EC4, 0x801DB7F8), 'hand': (0x800593B4, 0x801DB8EC), 'attack': (0x80059424, 0x801DBD28),
     'frame': (0x80055924, 0x801DCDEC), 'init': (0x80057F34, 0x801DCEC8),
 }
-BAG1_DEAD = (0x801DAAA8, 0x801DB7F8)    # six routines nothing reaches (OVERLAY.md s2)
+# Six routines reached only through her pose 801DB5A0, which BAG1's executable calls directly for id 4 (80031100,
+# P2 801DEDBC at 80031128) instead of the generic pose: ported as kelly1_pose (kelly1_hair.c, OVERLAY.md s9; an
+# earlier reading, 2026-11-07, missed that call and judged the window unreached).
+BAG1_POSE_WINDOW = (0x801DAAA8, 0x801DB7F8)
 ALLOWLIST = {
     'CompMatrix': (0x8004572C, None), 'SetRotMatrix': (0x80045F4C, None), 'SetTransMatrix': (0x80045FDC, None),
     'SetPolyFT4': (0x8004AE6C, None), 'SetSemiTrans': (0x8004AD9C, None), 'Rand': (0x8004B5DC, None),
@@ -38,6 +41,10 @@ ALLOWLIST = {
     'g_screen_mat': (0x8005E4D0, 0x20), 'g_ot': (0x8006EE88, 4), 'g_prim_next': (0x80052E10, 4),
     'g_sin': (0x8004F800, 0x2800), 'g_common_sprites': (0x80055FCC, 0x120),
     'g_tex_slots': (0x800548CC, 0x100),
+    'Pose_BlendMatrix': (0x80012140, None), 'LoadAverage12': (0x800479DC, None), 'VectorNormal': (0x8004540C, None),
+    'Dot3': (0x80035C48, None), 'TransposeMatrix': (0x800462FC, None), 'OuterProduct0': (0x80047B4C, None),
+    'g_pose_actor': (0x80060E1C, 4),
+    'g_match_side': (0x8005FC18, 0x64), 'g_judge_tick': (0x8005FBC8, 1),     # NEW CE parry reflect
 }
 
 
@@ -220,9 +227,15 @@ class Kelly1OverlayTests(unittest.TestCase):
             self.assertEqual(bag1_word(self.bag1, table + 4 * BAG1_KELLY), entry, name)
             self.assertEqual(bag1_word(self.bag1, table + 4 * (14 + BAG1_KELLY)) - 0x801DDF94, entry - BAG1_BASE, name)
 
-    def test_unreached_bag1_routines(self):
-        """BAG1 801DAAA8..801DB7F4 is entered by nothing outside itself: no exe word, no body pointer, no jal."""
-        lo, hi = BAG1_DEAD
+    def test_bag1_pose_window_is_entered_by_the_pose_branch_only(self):
+        """BAG1 801DAAA8..801DB7F4 is entered only through 801DB5A0, which the executable's id-4 pose branch calls
+        directly (80031100 P1 / 80031128 P2 801DEDBC) with the generic pose's arguments; no overlay word outside
+        the window and none of Kelly's five table rows reaches it."""
+        lo, hi = BAG1_POSE_WINDOW
+        self.assertEqual(bag1_word(self.bag1, 0x80031100), 0x0C000000 | (0x801DB5A0 >> 2) & 0x3FFFFFF)
+        self.assertEqual(bag1_word(self.bag1, 0x80031128), 0x0C000000 | (0x801DEDBC >> 2) & 0x3FFFFFF)
+        self.assertEqual(0x801DEDBC - 0x801DDF94, 0x801DB5A0 - BAG1_BASE)
+        self.assertEqual(bag1_word(self.bag1, 0x80031090), 0x24020004, 'the branch is taken for id 4')
         body = self.body1
         words = struct.unpack('<%dI' % (len(body) // 4), body[:len(body) // 4 * 4])
         for i, w in enumerate(words):
@@ -231,12 +244,52 @@ class Kelly1OverlayTests(unittest.TestCase):
                 continue
             target = 0x80000000 | (w & 0x3FFFFFF) << 2 if w >> 26 in (2, 3) else w
             self.assertFalse(lo <= target < hi, f'{at:08X} reaches {target:08X}')
-        # exe words in that window are other characters' rows (their overlays load at the same address);
-        # none of Kelly's own five table rows (either side) lands there
         for table, _ in BAG1_TABLES.values():
             for side, base in enumerate((BAG1_BASE, 0x801DDF94)):
                 entry = bag1_word(self.bag1, table + 4 * (side * 14 + BAG1_KELLY)) - base + BAG1_BASE
                 self.assertFalse(lo <= entry < hi, f'{table:08X}[{side}]')
+
+    def test_pose_stands_at_bag2_kellys_id4_entry(self):
+        """BAG2's pose selector calls +0x3AEC for id 4 (8002C128..8002C1A4: 801CFFFC P1 / 801D7650 P2)."""
+        for side, (site, base) in enumerate(((0x8002C164, ko.P1), (0x8002C19C, ko.P2))):
+            target = 0x80000000 | (tp.word(self.exe, site) & 0x3FFFFFF) << 2
+            self.assertEqual(target - base, ko.POSE_ENTRY, side)
+            self.assertEqual(self.links[base][1]['kelly1_pose'], base + ko.POSE_ENTRY)
+        self.assertEqual(ko.DIRECT_ENTRIES, {'pose (id 4, 8002C128)': ko.POSE_ENTRY})
+        self.assertEqual(ko.EFFECT[1], ko.POSE_ENTRY)
+        self.assertEqual(ko.ROUTINES['kelly1_pose'][0] + ko.ROUTINES['kelly1_pose'][1], ko.ROUTINES['kelly1_node_map'][0])
+
+    def test_hair_visits_are_her_hair_nodes(self):
+        """In her converted BAG1 models (both costumes) the pose's visit n is node n, and 12 -> 13 -> 14..17 is a chain:
+        BAG1's visits 14..17 (801DB4BC..) name hair segments 14 + k under 13 + k."""
+        import kelly1_assets as ka
+        import bag2model
+        a = ka.build_assets()
+        for key in ('model', 'alt_model'):
+            nodes, _, _ = bag2model.parse_model(a[key])
+            order = []
+
+            def pose(i):
+                if i == -1:
+                    return
+                order.append(i)
+                pose(nodes[i]['b'])
+                pose(nodes[i]['c'])
+            pose(nodes[0]['b'])
+            pose(nodes[0]['c'])
+            self.assertEqual([order[v - 1] for v in range(14, 18)], [14, 15, 16, 17], key)
+            self.assertEqual([nodes[i]['a'] for i in range(14, 18)], [13, 14, 15, 16], key)
+            self.assertEqual(nodes[13]['a'], 12, key)
+
+    def test_normalize_uses_unshifted_gte_commands(self):
+        """BAG1 801DABB8 squares with SQR(0) and scales with GPF0 (sf = 0): no >> 12 on either product (the first C
+        shifted both: hair axes 64 times too short, seen at runtime 2026-11-10)."""
+        at = lambda a: struct.unpack_from('<I', self.body1, a - BAG1_BASE)[0]
+        self.assertEqual(at(0x801DABB8 + 0xC), 0x4AA00428)
+        self.assertEqual(at(0x801DAC4C), 0x4B90003D)
+        src = (ko.SOURCE_DIR / 'kelly1_hair.c').read_text(encoding='utf-8')
+        self.assertIn('sum = x * x + y * y + z * z;', src)
+        self.assertIn('v[0] = (x * f) >> shift;', src)
 
     def test_node_map_data_is_bag1(self):
         maps = json.loads((ROOT / 'notes/frida_port_research/overlays/bag1_maps.json').read_text())['KERY']

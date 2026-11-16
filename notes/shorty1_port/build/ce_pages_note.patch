@@ -1,0 +1,17 @@
+diff --git a/decomp/options/readable/ce_pages.c b/decomp/options/readable/ce_pages.c
+index ffec357..822001c 100644
+--- a/decomp/options/readable/ce_pages.c
++++ b/decomp/options/readable/ce_pages.c
+@@ -16,6 +16,12 @@ static const u8 last_row[6] = {4,1,4,1,1,2};
+ static const u8 parent[6] = {0,0,1,0,3,1};
+ static const u8 parent_row[6] = {0,0,0,0,0,1};
+ static const u8 row_y[5] = {62,90,118,146,174};
++/* Generator values. Studio data edits since 2026-11-09 (tools/options_menus/soundtrack_pages.py):
++ * the SOUNDTRACK bits (8009E642..45) are {0,0,0,0} and CEOptionsPages[2][1..4] (8009E5D8..E7) point at
++ * the empty string 8009E6BE, so this controller draws no SOUNDTRACK row (the value loop below skips a zero
++ * bit) and its popup open/store is a no-op there. CE_SoundtrackPortsUpdate/Dispatch (soundtrack_ports.c,
++ * NEW CE code) own the paged rows; this controller still runs the open box's Up/Down choice and Triangle
++ * cancel, and draws its choices from the six-entry row-y copy 8009E6E5 (popup choice draw 8009E3B4). */
+ static const u8 soundtrack_bits[5] = {0,8,4,1,2};
+ static const u8 rivals_bits[5] = {0,16,32,0,0};
+ static const char * const values[6][2] = {

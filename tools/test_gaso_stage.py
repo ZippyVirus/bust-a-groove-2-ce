@@ -7,6 +7,7 @@ byte evidence for every exe call (Pinky P1), shared camera.c with the score cap 
 intro hold from the path header, the two camera ABIs (28 paths), Hamm's 14 host-table slots,
 the stage window limit, and nop delay slots after the director's exits.
 """
+import stage_bonus_bridge
 import importlib.util
 import re
 import struct
@@ -276,8 +277,9 @@ class GasoStageTests(unittest.TestCase):
         self.assertEqual(s[0x8004F280], G.BASE+0x40)
         self.assertEqual([s[k] for k in (0x80052E50, 0x80052E80, 0x80052EB0, 0x80052EE0)],
                          [G.BASE, G.BASE+4, G.BASE+0xC, G.BASE+0x14])
-        self.assertEqual(s[0x80052F10], s[0x80052F78])
-        self.assertEqual(self.at(s[0x80052F10], 8), struct.pack('<II', 0x03E00008, 0))
+        self.assertEqual(s[0x80052F10], stage_bonus_bridge.ADDRESS)     # lamp bonus request, as native stages
+        self.assertEqual(self.at(s[0x80052F10], len(stage_bonus_bridge.CODE)), stage_bonus_bridge.CODE)
+        self.assertEqual(self.at(s[0x80052F78], 8), struct.pack('<II', 0x03E00008, 0))
 
     def test_package_fits_the_stage_window(self):
         end = G.BASE+len(self.full)

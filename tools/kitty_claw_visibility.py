@@ -3,7 +3,7 @@
 The original hold writes both victim anchors before raising the claw, and its
 release waits on the native control timer. Keep those operations and timers.
 On a ported stage, crossing the native 3000 ceiling instead parks the claw at
-the existing stage11 offscreen height7000. A larger gradual ceiling alone can
+a far offscreen height (PORTED_PARK_Y=20000; native stage 11 uses 7000). A larger gradual ceiling alone can
 outlast a short attack and leave the victim visible. Native stages retain
 their3000/7000 ceilings. See decomp/kitty/readable/claw_hold_excerpt.c.
 """
@@ -11,6 +11,9 @@ import struct
 from frida_extasm import ExtAssembler
 
 NATIVE_CAMERA_CALL=0x0C005E94
+# Ported (BAG1-camera) stages: the claw parks here instead of 7000. BAG1 cameras frame more of the sky, so the
+# native stage-11 height (7000) left the victim visible along the top edge (2026-11-13, Kitty-N on a 1G stage).
+PORTED_PARK_Y=20000
 VARIANTS={
  'Kitty-N - Costume 1 - P1':(0x801CE6AC,0x801CE618,0x2CA6,0x2CA7),
  'Kitty-N - Costume 2 - P1':(0x801CE6AC,0x801CE618,0x2CA6,0x2CA7),
@@ -49,7 +52,7 @@ clamp:
     ori v1, v1, 0x5e94
     beq a0, v1, store
     nop
-    li v0, 7000
+    li v0, {PORTED_PARK_Y}
 store:
     j cleanup
     sh v0, 0x0a(a2)

@@ -1,0 +1,70 @@
+{
+ "mode": "noop",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "Kelly (1G): slot 25 dances",
+   "ok": true,
+   "p": [
+    25,
+    0
+   ],
+   "actor_id": 25
+  },
+  {
+   "name": "hair: kelly1_pose entered every frame",
+   "ok": true,
+   "hits": 30,
+   "frames": 30,
+   "args": [
+    "0x80128DB0",
+    "0x80128B2C",
+    "0x80127E34"
+   ],
+   "want": [
+    "0x80128db0",
+    "0x80128b2c",
+    "0x80127e34"
+   ]
+  },
+  {
+   "name": "hair: segments 14..17 swing (their y axes move by more than 15% of their length over 3 s)",
+   "ok": true,
+   "spread": [
+    115,
+    198,
+    187,
+    54,
+    215,
+    136,
+    53,
+    196,
+    130,
+    131,
+    175,
+    106,
+    129,
+    146,
+    101
+   ],
+   "base": 134.3
+  },
+  {
+   "name": "hair: segment axes keep the length of the other nodes (+- 3%)",
+   "ok": true,
+   "lo": 0.99,
+   "hi": 1.002
+  }
+ ],
+ "shots": [
+  "noop_kelly_hair_00.png",
+  "noop_kelly_hair_01.png",
+  "noop_kelly_hair_02.png",
+  "noop_kelly_hair_03.png",
+  "noop_kelly_hair_04.png",
+  "noop_kelly_hair_05.png",
+  "noop_kelly_hair_06.png",
+  "noop_kelly_hair_07.png"
+ ]
+}

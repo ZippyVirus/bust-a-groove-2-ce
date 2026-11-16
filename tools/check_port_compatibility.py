@@ -22,6 +22,11 @@ def check_relink(candidate):
     names=('SLUS_011.59','BUST2.BIN')
     with tempfile.TemporaryDirectory() as tmp:
         relayout.apply({n:candidate/'prelink'/n for n in names},{n:Path(tmp)/n for n in names})
+        # A whole-program decomp install (tools/bag2_decomp.py) is repeated exactly from its receipt;
+        # every other byte must still be the relink of the checked prelink files.
+        if (candidate/'DECOMP_INSTALL.json').exists():
+            import bag2_decomp
+            bag2_decomp.replay({n:Path(tmp)/n for n in names},candidate/'DECOMP_INSTALL.json')
         for n in names:
             if (Path(tmp)/n).read_bytes()!=(candidate/'files'/n).read_bytes():
                 raise ValueError(n+' is not the relink of the checked prelink file')
@@ -48,6 +53,38 @@ def state_clip(state,bag1,exe=None):
         from frida_stage_ovl import bag1_exe
         return bag1_exe()[0x8005589C-0x80010000+state-100]
     return exe[0x800+0x80052BF8-0x80010000+state-100]
+
+def check_reflect(registered,archive):
+    """NEW CE parry reflect (2026-11-12): every port's built overlays read the parry result as native
+    BAG2 effects do (native Heat_CheckArrival 801CC860: g_JudgeTick, then attack_state == 2 -> fly back),
+    decomp/ports/port_reflect.h; BAG1 effect code never had it. attack.reflect says how the port's effect
+    comes back; costume ports list their overlay rows (attack.reflect.rows), id ports' rows come from the
+    registry (also checked: registry characters with an overlay that are not gated ports, e.g. Pinky)."""
+    import port_registry,port_reflect_check as P
+    rows=children(archive)
+    def scan(name,places):
+        if not places:
+            raise ValueError(name+': no overlay rows to check for the parry reflect')
+        for row,child in places:
+            if not P.reflects(P.dbi_body(rows,row,child)):
+                raise ValueError(name+f': overlay row {row} has no parry reflect (attack_state == 2 on '
+                                 'g_JudgeTick, decomp/ports/port_reflect.h)')
+    ids=set()
+    for port in registered:
+        r=port['attack'].get('reflect')
+        if not r or not r.get('effect'):
+            raise ValueError(port['name']+': parry reflect not declared (bag1_ports.json attack.reflect)')
+        if port.get('char_id') is None:
+            scan(port['name'],[tuple(x) for x in r.get('rows',[])])
+        else:
+            ids.add(port['char_id'])
+    for c in port_registry.characters():
+        if c.get('overlay'):
+            scan(c['name'],[(row,child) for name,base,row,child in port_registry.code_rows()
+                            if name.startswith(c['name']+' - ') and not name.endswith(' - Stage')])
+            ids.discard(c['id'])
+    if ids:
+        raise ValueError(f'ports {sorted(ids)} have no registry overlay rows to check for the parry reflect')
 
 def check_attacks(registered,linked,archive=None):
     """Every port's attack effect is implemented and its victim reaction is the declared one:
@@ -84,6 +121,8 @@ def check_attacks(registered,linked,archive=None):
                 raise ValueError(port['name']+': BAG1 victim clip differs from bag1_ports.json')
             if state_clip(a['victim'][0],False,linked)!=a['victim_clip']:
                 raise ValueError(port['name']+f': built victim state does not play clip slot {a["victim_clip"]}')
+    if archive is not None:
+        check_reflect(registered,archive)
 
 def validate(candidate):
     check_relink(candidate)
@@ -110,7 +149,7 @@ def validate(candidate):
     # These integration checks cover shared framing/Ready-Go, native announcers,
     # result cameras, matrix/hype relocation, supplied art and campaign map ABI.
     os.environ['BAG2CE_PORT_GATE']='1'
-    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_xa_volume','test_song_loudness','test_hud_hints','test_select_portraits','test_kitty_claw_visibility','test_movement_stage_guard','test_ported_end_shots','test_rival_pool','test_hamm_port','test_ported_presentation','test_stage_actor_scale','test_stage_camera_policy','test_burger_select','test_visual_identity','test_bag1_animation_policy','test_port_identity','test_pinky_stage','test_ported_stage_guards','test_gaso_port','test_gaso_stage','test_heat1_port','test_heat1_stage','test_heat1_overlay','test_strike1_port','test_strike1_stage','test_strike1_overlay','test_bdog_port','test_kelly1_port','test_kelly1_overlay','test_port_registry','test_ending_subtitles','test_ending_themes'])
+    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_xa_volume','test_song_loudness','test_hud_hints','test_select_portraits','test_kitty_claw_visibility','test_movement_stage_guard','test_ported_end_shots','test_rival_pool','test_hamm_port','test_ported_presentation','test_stage_actor_scale','test_stage_camera_policy','test_burger_select','test_visual_identity','test_bag1_animation_policy','test_port_identity','test_pinky_stage','test_ported_stage_guards','test_stage_bonus_bridge','test_gaso_port','test_gaso_stage','test_heat1_port','test_heat1_stage','test_heat1_overlay','test_strike1_port','test_strike1_stage','test_strike1_overlay','test_bdog_port','test_kelly1_port','test_kelly1_overlay','test_shorty1_port','test_shorty1_overlay','test_shorty1_stage','test_hiro1_port','test_hiro1_overlay','test_hiro1_stage','test_kittyn1_port','test_kittyn1_overlay','test_kittyn1_stage','test_robo1_port','test_robo1_overlay','test_robo1_stage','test_robo1_studio','test_stage11_view','test_capoeira1_port','test_capoeira1_overlay','test_capoeira1_stage','test_soundtrack_pages','test_xa_extend','test_roster_template_branches','test_victim_framing','test_port_registry','test_ending_subtitles','test_ported_ending','test_port_floor_contact','test_port_reflect'])
     result=unittest.TextTestRunner(verbosity=1).run(suite)
     if not result.wasSuccessful():raise ValueError('BAG1 candidate compatibility tests failed')
     return {'ports':[p['name'] for p in registered],'tests':result.testsRun,

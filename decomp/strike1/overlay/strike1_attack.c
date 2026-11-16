@@ -16,6 +16,12 @@
  * victim's reaction (state 202, effect 1 = BAG1 table 800512EC[1] JP / 80054E78[1] USA) is the
  * executable's in both games.
  *
+ * Parry (NEW CE code, 2026-11-12, decomp/ports/port_reflect.h): BAG2 attacks can be countered and
+ * native effects then fly back (native Heat_CheckArrival 801CC860). On the judgement frame after a
+ * counter a return shot is fired from the parrier at Strike: the same tracer, drawn from the
+ * parrier's chest to Strike's, with the impact sparks on Strike at the native arrival time; a
+ * re-counter fires it back again. BAG1's shots only ever hit side ^ 1.
+ *
  * Source: BAG1 **JP** (SLPS_012.32) PLAYER1/P_STRIA1.DFS child 3, DBI_ body 0x1532 bytes loaded at
  * 801D5888 (P1; P_STRIB1 = the same code relinked at 801D9340), bss 0x752 from 801D6DBC. The USA
  * overlay (PLAYER1E/P_STRIA1.DFS, body 0x1522 at 801DA778) is another compile of the same source:
@@ -113,6 +119,7 @@ typedef struct {                  /* libgpu POLY_FT4, 0x28 bytes */
 } POLY_FT4;
 
 #include "strike1_attack.h"
+#include "../../ports/port_reflect.h"
 
 /* ---- resident BAG2 executable (tools/strike1_overlay.py FUNCTIONS / GLOBALS) ---- */
 extern MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);       /* 8004572C = BAG1 8004AB6C */
@@ -173,8 +180,9 @@ extern u8 *g_tex_slots[2][32];           /* [side][id] -> texture records (nativ
 /* Shot (JP 801D6DDC + i*0x1C: +0 state, +1 0, +2 tracer frame, +4 timer, +8 impact, +0xA..+0xE
  * muzzle, +0x10..+0x14 far end, +0x16..+0x1A target x / impact height / z). `floor` is BAG2-only. */
 typedef struct {
-    s8 state;            /* 0 free, 1 tracer shown, 2 waiting for the impact */
-    s8 pad;
+    s8 state;            /* 0 free, 1 tracer shown, 2 waiting for the impact, 3 NEW CE: return shot
+                          * waiting to be fired */
+    s8 side;             /* NEW CE (was padding): the side it hits */
     s16 age;             /* tracer frame 0..2 = CLUT row */
     s32 timer;
     s16 impact;          /* 1: sparks at the target when the timer runs out */
@@ -204,6 +212,8 @@ static struct {
     u8 shown[2];         /* 801D6DBC / 801D6DC0: palette row shown on CLUT rows 8 / 9 */
     u8 shot_next;        /* 801D6DD4 */
     u8 spark_next;       /* 801D6DD8 */
+    u8 impact;           /* NEW CE: side the last impact was at (sparks are drawn there) */
+    PortPair R;          /* NEW CE: the attack's source/target (port_reflect.h) */
 } G __attribute__((section(".bss.strike1")));
 
 /* JP 801D6DA0..801D6DBA (the last bytes of the overlay body; the USA body ends with the same 26
@@ -229,9 +239,10 @@ NOINLINE static s32 len(s32 v)
     return v * G.base / BAG1_STRIKE_SCALE;
 }
 
-NOINLINE static u8 *victim(u8 *c)
+/* NEW CE: the dancer on a side (BAG1 victim(): always side ^ 1). */
+NOINLINE static u8 *dancer(u8 *c, int side)
 {
-    u8 *o = g_actor[c[CHAR_SIDE] ^ 1][0];
+    u8 *o = g_actor[side][0];
     return o ? o : c;
 }
 
@@ -297,6 +308,7 @@ void shot_reset(void)
         G.shot[i].state = 0;
     for (i = 0; i < SPARKS; i++)
         G.spark[i].active = 0;
+    G.R.armed = 0;
 }
 
 /* JP 801D588C: the next spark slot (round robin, live ones are reused). */
@@ -323,7 +335,7 @@ NOINLINE static void shot_spawn(u8 *c, int gun, int impact)
 {
     u8 *node = AT(c, CHAR_NODES, u8 *) + (GUN_RIGHT - gun) * NODE_SIZE;
     MATRIX *m = (MATRIX *)(node + NODE_WORLD);
-    u8 *o = victim(c);
+    u8 *o = dancer(c, c[CHAR_SIDE] ^ 1);
     Shot *s = &G.shot[G.shot_next];
     SVECTOR v;
 
@@ -333,7 +345,7 @@ NOINLINE static void shot_spawn(u8 *c, int gun, int impact)
     s->timer = SHOT_FRAMES;
     s->impact = (s16)impact;
     s->state = 1;
-    s->pad = 0;
+    s->side = (s8)(c[CHAR_SIDE] ^ 1);
     ApplyMatrixSV(m, (SVECTOR *)&D.barrel[0], &v);
     s->from[0] = v.vx + (s16)m->t[0];
     s->from[1] = v.vy + (s16)m->t[1];
@@ -353,8 +365,35 @@ void shots_both(u8 *c)
 {
     int gun;
 
+    port_pair_arm(&G.R, c);             /* NEW CE */
     for (gun = 0; gun < 2; gun++)
         shot_spawn(c, gun, 1);
+}
+
+/* NEW CE (port_reflect.h, after native Heat_Relaunch 801CC7A4): a return shot from the parrier at the
+ * new target, BAG1 impact height 1000 at both ends; fired so that its impact (SHOT_FRAMES after the
+ * tracer, as every shot) falls at the native arrival time. */
+NOINLINE static void shot_return(u8 *c)
+{
+    u8 *a = dancer(c, G.R.src), *b = dancer(c, G.R.dst);
+    Shot *s = &G.shot[G.shot_next];
+    s32 wait = port_reflect_arrive(c) - SHOT_FRAMES;
+
+    G.shot_next = (u8)((G.shot_next + 1) % SHOTS);
+    G.base = AT(c, CHAR_BASE_Y, s32);
+    s->age = 0;
+    s->timer = wait > 0 ? wait : 0;
+    s->impact = 1;
+    s->state = 3;
+    s->side = (s8)G.R.dst;
+    s->from[0] = (s16)AT(a, CHAR_POS_X, s32);
+    s->from[1] = (s16)(AT(a, CHAR_SPAWN_Y, s32) + len(1000));
+    s->from[2] = (s16)AT(a, CHAR_POS_Z, s32);
+    s->to[0] = s->target[0] = (s16)AT(b, CHAR_POS_X, s32);
+    s->to[1] = (s16)(AT(b, CHAR_SPAWN_Y, s32) + len(1000));
+    s->target[1] = (s16)len(1000);
+    s->to[2] = s->target[2] = (s16)AT(b, CHAR_POS_Z, s32);
+    s->floor = (s16)AT(b, CHAR_SPAWN_Y, s32);
 }
 
 /* JP 801D5C10: hand codes 1120 (gun 1) / 1121 (gun 0): a shot without impact. */
@@ -371,6 +410,7 @@ NOINLINE static void shot_impact(Shot *s)
     int k;
 
     Sfx_Play(SFX_IMPACT, -1, -1, -1);
+    G.impact = (u8)s->side;                 /* NEW CE */
     for (k = 0; k < 3; k++) {
         if (k < 2) {
             pos[0] = (s->target[0] + len(rnd(0x200))) << 12;
@@ -462,6 +502,14 @@ NOINLINE static void shot_update(u8 *c, Shot *s)
     dt = g_frame_step;
     if (g_paused || dt <= 0)
         return;
+    if (s->state == 3) {                    /* NEW CE: a return shot waits, then fires */
+        s->timer -= dt;
+        if (s->timer <= 0) {
+            s->state = 1;
+            s->timer = SHOT_FRAMES;
+        }
+        return;
+    }
     if (s->state == 1 && ++s->age >= 3)
         s->state = 2;
     s->timer -= dt;
@@ -484,7 +532,7 @@ NOINLINE static void spark_update(u8 *c, Spark *p)
     sv.vy = (s16)(p->pos[1] / 4096) + p->floor;
     sv.vz = (s16)(p->pos[2] / 4096);
     sv.pad = 0;
-    gte_frame(victim(c));                   /* Sprite_Billboard only projects (RotTransPers) */
+    gte_frame(dancer(c, G.impact));         /* Sprite_Billboard only projects (RotTransPers) */
     Sprite_Billboard(0x80, 0x80, 0x80, &sv, (tex[TEX_U] + (p->age << 4) + 0x40) & 0xFF, tex[TEX_V],
                      (AT(tex, TEX_CLUT, u16) + (D.spark_clut[p->age & 3] << 6)) & 0xFFFF, 0x10, 0x10,
                      AT(tex, TEX_TPAGE, u16), p->size, 2, g_ot);
@@ -555,6 +603,8 @@ void strike1_tick(u8 *c)
         spin_apply(c, which, G.angle[which]);
         G.angle[which] += (u16)(g_frame_step * 196);
     }
+    if (port_result(&G.R, c) == PORT_REFLECT)  /* NEW CE: BAG1 never read the result */
+        shot_return(c);
     effect_frame(c);
 }
 

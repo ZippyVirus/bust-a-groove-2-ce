@@ -1,0 +1,43 @@
+=== Hiro (BAG1)
+EXIT 0 Hiro (BAG1)
+PASS select: P1 is Hiro (BAG1) (object 8, variant 2) {'state': {'family': [8, 2], 'variant': [2, 0]}}
+PASS select: P1 is Hiro (BAG1) (object 8, variant 2) {'state': {'family': [8, 2], 'variant': [2, 0]}}
+PASS select: P1 is Hiro (BAG1) (object 8, variant 2) {'state': {'family': [8, 2], 'variant': [2, 0]}}
+PASS a countered attack of the port was seen (side 0 attack_state 1 -> 2) {'count': 5}
+PASS on the reflect the pair swapped: source = the parrier (1), target = the port (0) {'pairs': [{'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}]}
+PASS the parrier played the counter (state 0xAC = clip slot 77) 
+PASS every re-counter swapped the pair to match the flight (odd power: port -> rival) {'pairs': [(3, {'armed': 1, 'src': 0, 'dst': 1, 'seen': 0})]}
+PASS a reflected attack landed on the port (side 0 hit_flag_a after a reflect) {'count': 4}
+ALL PASS []
+=== Hamm
+EXIT 0 Hamm
+PASS select: P1 is Hamm (object 19, variant 0) {'state': {'family': [19, 2], 'variant': [0, 0]}}
+PASS select: P1 is Hamm (object 19, variant 0) {'state': {'family': [19, 2], 'variant': [0, 0]}}
+PASS a countered attack of the port was seen (side 0 attack_state 1 -> 2) {'count': 2}
+PASS on the reflect the pair swapped: source = the parrier (1), target = the port (0) {'pairs': [{'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}]}
+PASS the parrier played the counter (state 0xAC = clip slot 77) 
+PASS every re-counter swapped the pair to match the flight (odd power: port -> rival) {'pairs': [(3, {'armed': 1, 'src': 0, 'dst': 1, 'seen': 0}), (4, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}), (5, {'armed': 1, 'src': 0, 'dst': 1, 'seen': 0})]}
+PASS a reflected attack landed on the port (side 0 hit_flag_a after a reflect) {'count': 1}
+ALL PASS []
+=== Frida
+EXIT 0 Frida
+PASS select: P1 is Frida (object 18, variant 0) {'state': {'family': [18, 2], 'variant': [0, 0]}}
+PASS a countered attack of the port was seen (side 0 attack_state 1 -> 2) {'count': 5}
+PASS on the reflect the pair swapped: source = the parrier (1), target = the port (0) {'pairs': [{'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}]}
+PASS the parrier played the counter (state 0xAC = clip slot 77) 
+PASS every re-counter swapped the pair to match the flight (odd power: port -> rival) {'pairs': [(3, {'armed': 1, 'src': 0, 'dst': 1, 'seen': 0}), (3, {'armed': 1, 'src': 0, 'dst': 1, 'seen': 0}), (4, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}), (3, {'armed': 1, 'src': 0, 'dst': 1, 'seen': 0}), (4, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}), (5, {'armed': 1, 'src': 0, 'dst': 1, 'seen': 0}), (3, {'armed': 1, 'src': 0, 'dst': 1, 'seen': 0}), (4, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}), (3, {'armed': 1, 'src': 0, 'dst': 1, 'seen': 0})]}
+PASS a reflected attack landed on the port (side 0 hit_flag_a after a reflect) {'count': 2}
+ALL PASS []
+=== Gas-O
+EXIT 0 Gas-O
+PASS select: P1 is Gas-O (object 21, variant 0) {'state': {'family': [21, 2], 'variant': [0, 0]}}
+PASS select: P1 is Gas-O (object 21, variant 0) {'state': {'family': [21, 2], 'variant': [0, 0]}}
+PASS a countered attack of the port was seen (side 0 attack_state 1 -> 2) {'count': 3}
+PASS on the reflect the pair swapped: source = the parrier (1), target = the port (0) {'pairs': [{'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}]}
+PASS the parrier played the counter (state 0xAC = clip slot 77) 
+PASS every re-counter swapped the pair to match the flight (odd power: port -> rival) {'pairs': [(3, {'armed': 1, 'src': 0, 'dst': 1, 'seen': 0}), (4, {'armed': 1, 'src': 1, 'dst': 0, 'seen': 0}), (3, {'armed': 1, 'src': 0, 'dst': 1, 'seen': 0})]}
+PASS a reflected attack landed on the port (side 0 hit_flag_a after a reflect) {'count': 2}
+ALL PASS []
+EXIT 0 campaign
+{'image': 'C:\\Bust a Groove 2 CE\\.claude\\worktrees\\beautiful-nash-834f10\\BAG2_build\\tests\\candidate-reflect-20261113\\BAG2CE_USA.cue', 'endpoint': 'http://127.0.0.1:2397/mcp', 'object': 8, 'presses': 2, 'packed_at_select': '0000', 'states': [15], 'state': 15, 'beats': [6, 20], 'shot': 'campaign_obj8.png', 'ok': True}
+ALL DONE

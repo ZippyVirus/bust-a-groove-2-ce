@@ -1,0 +1,25 @@
+{
+ "mode": "bisect_char",
+ "image": "C:\\workspace\\hiro1-port-20261113\\BAG2_build\\tests\\hiro1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2381/mcp",
+ "checks": [
+  {
+   "name": "Shorty (BAG1) on stage 0 reaches beat 6",
+   "ok": true,
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "frame": 3768
+  }
+ ],
+ "shots": [
+  "bisect_char_01_kelly1_on_stage0.png"
+ ]
+}

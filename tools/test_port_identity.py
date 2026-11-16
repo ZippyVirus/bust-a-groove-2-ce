@@ -6,6 +6,8 @@ which is how Hamm ended up dancing Heat's command lists and Pinky Kelly's lists 
 routine (found 2026-10-28). This test reads the built candidate and fails when:
 
 1. a port's NORMAL command lists are not its BAG1 commands (tools/bag1_commands.normal);
+1b. a 1st Groove variant (bag1_commands.counterpart_ports) does not keep its BAG2 counterpart's
+   MIX lists exactly, on both sides (user request 2026-11-11);
 2. any clip of a port's model/alt/Fever packages is byte-identical to a clip of its template;
 3. a port's Fever load does not resolve to its own Fever row;
 4. (native-id ports) a per-character table row equals the template's without a reviewed reason
@@ -32,6 +34,11 @@ HEAT_ROWS = dict(models=(129, 130), fever=20)
 KELLY_ROWS = dict(models=(133,), fever=22)
 BIO_ROWS = dict(models=(123,), fever=15)
 STRIKE_ROWS = dict(models=(143, 144), fever=30)
+SHORTY_ROWS = dict(models=(141, 142), fever=29)
+HIRO_ROWS = dict(models=(131, 132), fever=21)
+KITTY_ROWS = dict(models=(135, 136), fever=23)
+CAPO_ROWS = dict(models=(125, 126), fever=16)
+ROBO_ROWS = dict(models=(139, 211), fever=28)
 PORTS = {
     'Frida': dict(bag1_id=2, template=HEAT_ROWS, models=(37,), fever=42, char_id=0,
                   programs=('Frida - Green - P1', 'Frida - Green - P2', 'Frida - Blue - P1', 'Frida - Blue - P2')),
@@ -60,6 +67,20 @@ PORTS = {
     # Kelly (BAG1) (2026-11-07): roster id 33 on BAG2 Kelly's packages, rows from the registry's roster record
     'Kelly (BAG1)': dict(bag1_id=4, template=KELLY_ROWS, models=(586, 589), fever=590, char_id=33, template_id=4,
                          overlay_rows=((584, True), (585, False), (587, True), (588, False))),
+    # Shorty (BAG1) (2026-11-09): roster id 34 on BAG2 Shorty's packages, rows from the registry's roster record
+    'Shorty (BAG1)': dict(bag1_id=5, template=SHORTY_ROWS, models=(594, 597), fever=598, char_id=34, template_id=5,
+                          overlay_rows=((592, True), (593, False), (595, True), (596, False))),
+    # Hiro (BAG1) (2026-11-13): roster id 35 on BAG2 Hiro's packages, rows from the registry's roster record
+    'Hiro (BAG1)': dict(bag1_id=8, template=HIRO_ROWS, models=(602, 605), fever=606, char_id=35, template_id=8,
+                        overlay_rows=((600, True), (601, False), (603, True), (604, False))),
+    # Kitty-N (BAG1) (2026-11-13): roster id 36 on BAG2 Kitty-N's packages, rows from the registry's roster record
+    'Kitty-N (BAG1)': dict(bag1_id=7, template=KITTY_ROWS, models=(610, 613), fever=614, char_id=36, template_id=7,
+                           overlay_rows=((608, True), (609, False), (611, True), (612, False))),
+    # Capoeira (BAG1) (2026-11-13): roster id 37 on BAG2 Capoeira's packages, rows from the registry's roster record
+    'Capoeira (BAG1)': dict(bag1_id=10, template=CAPO_ROWS, models=(618, 621), fever=622, char_id=37, template_id=10,
+                            overlay_rows=((616, True), (617, False), (619, True), (620, False))),
+    'Robo-Z (BAG1)': dict(bag1_id=11, template=ROBO_ROWS, models=(626, 629), fever=630, char_id=38, template_id=11,
+                          overlay_rows=((624, True), (625, False), (627, True), (628, False))),
 }
 # Native-id ports: per-character table rows still equal to the template's, with the reason.
 INHERITED = {
@@ -185,6 +206,105 @@ INHERITED = {
         'FeverClipCount': 'count matches her Fever package: four routines (BAG1 82, 83, 82, 83) like BAG2 Kelly',
         'WinPoseCount': 'win poses: her own BAG1 result clips fill 94..96 (bag1_animation_policy)',
     },
+    'Robo-Z (BAG1)': {
+        'CharOverlay_HandlerA': 'entry addresses: his overlay keeps the layout of BAG2 Robo-Z Gold, the code there is his',
+        'CharOverlay_HandlerB': 'entry addresses (his per-frame hook / volley)',
+        'CharOverlay_Init': 'entry addresses (his node map)',
+        'CharOverlay_Setup': 'entry addresses (his init)',
+        'CharOverlay_Event': 'entry addresses (his hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (his attack wrapper)',
+        'CharTexSlots': 'texture record addresses of his own overlay copy',
+        'CommandTableShort': 'table addresses in his overlay; the lists are his (check 1)',
+        'CommandTableLong': 'table addresses in his overlay; the lists are his (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x30B0/0x30B1), his own BAG1 name calls are in his bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': 'pending: base-character byte (11), meaning for added ids not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'LoadPortraits': 'the portrait of BAG2 Robo-Z Gold (his select family); the name-only VS screen does not draw it',
+        'FeverClipCount': 'count matches his Fever package: five routines (BAG1 82, 83, 82, 83, 82) like BAG2 Robo-Z Gold',
+        'CharDrawParam': 'BAG1 sizes him 128 like Heat: 85 * 128 // 128 = 85, the value BAG2 Robo-Z Gold has too',
+        'WinPoseCount': 'win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+    },
+    'Shorty (BAG1)': {
+        'CharOverlay_HandlerA': 'entry addresses: her overlay keeps the layout of BAG2 Shorty, the code there is hers',
+        'CharOverlay_HandlerB': 'entry addresses (her per-frame hook)',
+        'CharOverlay_Init': 'entry addresses (her node map)',
+        'CharOverlay_Setup': 'entry addresses (her init)',
+        'CharOverlay_Event': 'entry addresses (her hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (her attack wrapper)',
+        'CharTexSlots': 'texture record addresses of her own overlay copy',
+        'CommandTableShort': 'table addresses in her overlay; the lists are hers (check 1)',
+        'CommandTableLong': 'table addresses in her overlay; the lists are hers (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x3050/0x3051), her own BAG1 name calls are in her bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'HitReactionClip': 'BAG1 gives attacker 5 the same reaction as BAG2 Shorty (202, effect 1; table 80054E78[5])',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': 'pending: base-character byte (5), meaning for added ids not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'LoadPortraits': 'the portrait of BAG2 Shorty (her select family); the name-only VS screen does not draw it',
+        'FeverClipCount': 'count matches her Fever package: three routines (BAG1 82, 83, 82) like BAG2 Shorty',
+        'WinPoseCount': 'win poses: her own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+    },
+    'Hiro (BAG1)': {
+        'CharOverlay_HandlerA': 'entry addresses: his overlay keeps the layout of BAG2 Hiro, the code there is his',
+        'CharOverlay_HandlerB': 'entry addresses (his per-frame hook)',
+        'CharOverlay_Init': 'entry addresses (his node map)',
+        'CharOverlay_Setup': 'entry addresses (his init)',
+        'CharOverlay_Event': 'entry addresses (his hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (his attack wrapper)',
+        'CharTexSlots': 'texture record addresses of his own overlay copy',
+        'CommandTableShort': 'table addresses in his overlay; the lists are his (check 1)',
+        'CommandTableLong': 'table addresses in his overlay; the lists are his (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x3080/0x3081), his own BAG1 name calls are in his bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'HitReactionClip': 'BAG1 gives attacker 8 the same reaction as BAG2 Hiro (201, effect 2; table 80054E78[8])',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': 'pending: base-character byte (8), meaning for added ids not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'LoadPortraits': 'the portrait of BAG2 Hiro (his select family); the name-only VS screen does not draw it',
+        'FeverClipCount': 'count matches his Fever package: four routines (BAG1 82, 83, 82, 83) like BAG2 Hiro',
+        'WinPoseCount': 'win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+    },
+    'Kitty-N (BAG1)': {
+        'CharOverlay_HandlerA': 'entry addresses: her overlay keeps the layout of BAG2 Kitty-N, the code there is hers',
+        'CharOverlay_HandlerB': 'entry addresses (her per-frame hook)',
+        'CharOverlay_Init': 'entry addresses (her node map)',
+        'CharOverlay_Setup': 'entry addresses (her init)',
+        'CharOverlay_Event': 'entry addresses (her hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (her attack wrapper)',
+        'CharTexSlots': 'texture record addresses of her own overlay copy',
+        'CommandTableShort': 'table addresses in her overlay; the lists are hers (check 1)',
+        'CommandTableLong': 'table addresses in her overlay; the lists are hers (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x3070/0x3071), her own BAG1 name calls are in her bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': 'pending: base-character byte (7), meaning for added ids not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'LoadPortraits': 'the portrait of BAG2 Kitty-N (her select family); the name-only VS screen does not draw it',
+        'FeverClipCount': 'count matches her Fever package: five routines (BAG1 82, 83, 82, 83, 82) like BAG2 Kitty-N',
+        'WinPoseCount': 'win poses: her own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+    },
+    'Capoeira (BAG1)': {
+        'CharOverlay_HandlerA': 'entry addresses: his overlay keeps the layout of BAG2 Capoeira, the code there is his',
+        'CharOverlay_HandlerB': 'entry addresses (his per-frame hook)',
+        'CharOverlay_Init': 'entry addresses (his node map)',
+        'CharOverlay_Setup': 'entry addresses (his init)',
+        'CharOverlay_Event': 'entry addresses (his hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (his attack wrapper)',
+        'CharTexSlots': 'texture record addresses of his own overlay copy',
+        'CommandTableShort': 'table addresses in his overlay; the lists are his (check 1)',
+        'CommandTableLong': 'table addresses in his overlay; the lists are his (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x30A0/0x30A1), his own BAG1 name calls are in his bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'HitReactionClip': 'BAG1 gives attacker 10 (200, 0xFF = no effect); BAG2 needs 0 for no effect: the row of BAG2 Capoeira (200, 0)',
+        'BaseCharacter': 'pending: base-character byte (10), meaning for added ids not decoded yet',
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'LoadPortraits': 'the portrait of BAG2 Capoeira (his select family); the name-only VS screen does not draw it',
+        'FeverClipCount': 'count matches his Fever package: eight routines (BAG1 82, 83 alternating) like BAG2 Capoeira',
+        'WinPoseCount': 'win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+    },
 }
 NOT_CHARACTER_TABLES = {'CampaignRoutePristine'}     # indexed by route, not character
 
@@ -199,6 +319,10 @@ def _clips(rows, row, child):
 
 def _row(spec_value):
     return nt.row_of(spec_value)
+
+
+# Retail TOC rows of the BAG2 characters' P1/P2 overlay packages, by template id (the *_assets TEX_ROWS).
+TEMPLATE_TEX_ROWS = {0: (93, 94), 1: (107, 108), 4: (97, 98), 5: (105, 106), 7: (99, 100), 8: (95, 96), 10: (89, 90), 11: (103, 104)}
 
 
 class PortIdentity(unittest.TestCase):
@@ -228,6 +352,26 @@ class PortIdentity(unittest.TestCase):
                 got = b.read_lists(body, base, spec['char_id'] if spec['char_id'] < 18 else spec['template_id'], side)[0]
                 bad = [cid for cid in want if got.get(cid) != want[cid]]
                 self.assertEqual(bad, [], f'{name} {label}: NORMAL ids not from BAG1')
+
+    def test_variant_mix_is_counterparts(self):
+        """1st Groove variants dance their BAG1 NORMAL lists but take BAG2's MIX lists unchanged."""
+        variants = [n for n in b.counterpart_ports() if n in PORTS]
+        self.assertTrue(variants)
+        rows, retail = f.kids((ce_paths.CANDIDATE/'prelink/BUST2.BIN').read_bytes()), f.kids(f.BAG2_BIN.read_bytes())
+        for name in variants:
+            spec = PORTS[name]
+            tpl = spec['template_id']
+            self.assertIn(tpl, TEMPLATE_TEX_ROWS, f'{name}: add its template rows')
+            want = {}
+            for side, row in enumerate(TEMPLATE_TEX_ROWS[tpl]):
+                dbi = next(k for k in f.kids(retail[row]) if k[:4] == b'DBI_')
+                want[side] = b.read_lists(dbi[12:], (0x801CC510, 0x801D3B64)[side], tpl, side)[1]
+            for row, p1 in spec['overlay_rows']:
+                side = 0 if p1 else 1
+                dbi = next(k for k in f.kids(rows[row]) if k[:4] == b'DBI_')
+                got = b.read_lists(dbi[12:], (0x801CC510, 0x801D3B64)[side], tpl, side)[1]
+                bad = sorted(cid for cid in set(got) | set(want[side]) if got.get(cid) != want[side].get(cid))
+                self.assertEqual(bad, [], f'{name} row {row}: MIX ids differ from the BAG2 counterpart')
 
     def test_no_template_clips(self):
         game, retail = _prelink(), f.kids(f.BAG2_BIN.read_bytes())

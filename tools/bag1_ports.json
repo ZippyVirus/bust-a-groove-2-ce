@@ -20,7 +20,28 @@
         "victim": [
           202,
           1
-        ]
+        ],
+        "reflect": {
+          "effect": "the wolf leaps back from the parrier to Frida after the native wait (tools/frida_fx.py reflect=True, Studio edits by tools/frida_reflect.py)",
+          "rows": [
+            [
+              44,
+              1
+            ],
+            [
+              45,
+              0
+            ],
+            [
+              34,
+              1
+            ],
+            [
+              36,
+              0
+            ]
+          ]
+        }
       }
     },
     {
@@ -41,7 +62,28 @@
         "victim": [
           202,
           1
-        ]
+        ],
+        "reflect": {
+          "effect": "the parrier knocks the burger back up and it drops onto Hamm (decomp/hamm/hamm_burger.c burger_reflect)",
+          "rows": [
+            [
+              46,
+              1
+            ],
+            [
+              47,
+              0
+            ],
+            [
+              134,
+              1
+            ],
+            [
+              136,
+              0
+            ]
+          ]
+        }
       }
     },
     {
@@ -62,7 +104,10 @@
           108,
           0
         ],
-        "victim_clip": 70
+        "victim_clip": 70,
+        "reflect": {
+          "effect": "the jar drops onto Gas-O and the pose is lent to him (decomp/gaso/overlay/gaso_attack.c gas_reflect)"
+        }
       }
     },
     {
@@ -81,7 +126,10 @@
         "victim": [
           202,
           1
-        ]
+        ],
+        "reflect": {
+          "effect": "the fire column starts at the parrier's feet and comes down on Heat (decomp/heat1/overlay/heat1_attack.c fire_reflect)"
+        }
       }
     },
     {
@@ -100,7 +148,10 @@
         "victim": [
           202,
           1
-        ]
+        ],
+        "reflect": {
+          "effect": "a return shot from the parrier's chest to Strike's, impact sparks on Strike (decomp/strike1/overlay/strike1_attack.c shot_return)"
+        }
       }
     },
     {
@@ -118,7 +169,10 @@
         "victim": [
           202,
           1
-        ]
+        ],
+        "reflect": {
+          "effect": "the parrier knocks the burger back up and it drops onto Burger Dog (decomp/bdog/overlay/bdog_burger.c burger_reflect)"
+        }
       }
     },
     {
@@ -137,11 +191,124 @@
         "victim": [
           201,
           2
-        ]
+        ],
+        "reflect": {
+          "effect": "after the native wait six sparkles leave the parrier and fly to Kelly (decomp/kelly1/overlay/kelly1_attack.c sparkles_reflect)"
+        }
+      }
+    },
+    {
+      "name": "Shorty (BAG1)",
+      "char_id": 34,
+      "stage_row": 599,
+      "xa_track": 200,
+      "chart_offset": 64,
+      "bag1_id": 5,
+      "attack": {
+        "effect": "BAG1 Shorty's attack effect (decomp/shorty1/overlay/shorty1_attack.c)",
+        "bag1_victim": [
+          202,
+          1
+        ],
+        "victim": [
+          202,
+          1
+        ],
+        "reflect": {
+          "effect": "a wave of candies rains on Shorty (decomp/shorty1/overlay/shorty1_attack.c wave_start)"
+        }
+      }
+    },
+    {
+      "name": "Hiro (BAG1)",
+      "char_id": 35,
+      "stage_row": 607,
+      "xa_track": 206,
+      "chart_offset": 64,
+      "bag1_id": 8,
+      "attack": {
+        "effect": "BAG1 Hiro's attack effect (decomp/hiro1/overlay/hiro1_attack.c)",
+        "bag1_victim": [
+          201,
+          2
+        ],
+        "victim": [
+          201,
+          2
+        ],
+        "reflect": {
+          "effect": "after the native wait a card leaves the parrier's head and his picture shows on the attacker's half of the screen (decomp/hiro1/overlay/hiro1_attack.c cards_reflect)"
+        }
+      }
+    },
+    {
+      "name": "Kitty-N (BAG1)",
+      "char_id": 36,
+      "stage_row": 615,
+      "xa_track": 193,
+      "chart_offset": 64,
+      "bag1_id": 7,
+      "attack": {
+        "effect": "her prop as a boomerang: a half circle from her hand node to the opponent's chest node and a homing return to her hand, with a pink additive glow (decomp/kittyn1/overlay/kittyn1_attack.c)",
+        "bag1_victim": [
+          201,
+          2
+        ],
+        "victim": [
+          201,
+          2
+        ],
+        "reflect": {
+          "effect": "at the counter the boomerang turns from where it is and flies a half circle to her chest, arriving after the native wait + flight, where it vanishes; a re-counter sends it back (decomp/kittyn1/overlay/kittyn1_attack.c boomerang_reflect)"
+        }
+      }
+    },
+    {
+      "name": "Capoeira (BAG1)",
+      "char_id": 37,
+      "stage_row": 623,
+      "xa_track": 179,
+      "chart_offset": 64,
+      "bag1_id": 10,
+      "attack": {
+        "effect": "BAG1's light column on the victim: grey additive lines with a shimmer, sound 0x2C05; stays open on a hit, closes on a dodge (decomp/capoeira1/overlay/capoeira1_beam.c); BAG1's effect byte 0xFF means no effect (BAG1 80022590 skips the call), BAG2 calls the effect for any nonzero byte, so his row is (200, 0)",
+        "bag1_victim": [
+          200,
+          255
+        ],
+        "victim": [
+          200,
+          0
+        ],
+        "reflect": {
+          "effect": "at the counter the column moves onto the attacker and the next judgement decides it again (decomp/capoeira1/overlay/capoeira1_beam.c)"
+        }
+      }
+    },
+    {
+      "name": "Robo-Z (BAG1)",
+      "char_id": 38,
+      "stage_row": 631,
+      "xa_track": 198,
+      "chart_offset": 64,
+      "bag1_id": 11,
+      "attack": {
+        "effect": "BAG1 Robo-Z's volley: eight additive rings from above his head (node 12) to the opponent, an eight-sided energy cylinder round the victim (both bodies of a pair) and lightning sparks round it with a cycling palette; a dodge ends it at once, a hit keeps it until the victim recovers (decomp/robo1/overlay/robo1_attack.c); BAG1's effect byte 0xFF means no effect, BAG2 calls the effect for any nonzero byte, so his row is (200, 0)",
+        "bag1_victim": [
+          200,
+          255
+        ],
+        "victim": [
+          200,
+          0
+        ],
+        "reflect": {
+          "effect": "at the counter the volley starts again from the parrier's chest node and flies at Robo-Z; the last ring lands at the native arrival time, then the cylinder and sparks hit him (decomp/robo1/overlay/robo1_attack.c)"
+        }
       }
     }
   ],
-  "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports); bag1_victim_clip / victim_clip (optional): the clip BAG1's victim state plays (BAG1 state table 8005589C + state - 100) and the clip slot the BAG2 victim state plays (state table 80052BF8 + state - 100), both for states 100..199, checked in both executables",
+  "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports); bag1_victim_clip / victim_clip (optional): the clip BAG1's victim state plays (BAG1 state table 8005589C + state - 100) and the clip slot the BAG2 victim state plays (state table 80052BF8 + state - 100), both for states 100..199, checked in both executables; attack.reflect (NEW CE 2026-11-12): how the port's effect comes back when the opponent counters, read as native BAG2 effects read it (native Heat_CheckArrival 801CC860; decomp/ports/port_reflect.h): on the g_JudgeTick frame the target's hit_flag_a decides a hit, the launcher's attack_state == 2 a reflect (source and target swap, arrival after the native wait + flight, timer_0x24 / 5 * 3 + timer_0x24 / 5), anything else a dodge. check_attacks scans every built overlay of the port (rows: [row, DBI_ child] for costume ports; registry rows for id ports, plus registry characters outside this list such as Pinky) for an attack_state == 2 test and a g_JudgeTick read (tools/port_reflect_check.py)",
   "native_ids_policy": "Character ids with their own table rows. One record per character: tools/port_registry.py reads this and native_tables, added_stages, the relink and the tests derive their constants from it. rows: archive rows by role. twins: reused row -> the row with the same retail bytes, whose readers now use the twin (ROW_ALIASES). template: the id whose rows the character inherits. overlay: module whose compile_side() lists the C ranges the relink must leave as built. Pinky predates the gate's ports list and stays out of it; this section is what she shares with the others.",
   "native_ids": [
     {
@@ -361,16 +528,21 @@
     17,
     2,
     5,
+    21,
     1,
     18,
     10,
+    24,
     7,
+    23,
     3,
     8,
+    22,
     4,
     20,
     9,
     11,
+    25,
     6,
     13,
     14,
@@ -391,6 +563,26 @@
     [
       4,
       33
+    ],
+    [
+      5,
+      34
+    ],
+    [
+      8,
+      35
+    ],
+    [
+      7,
+      36
+    ],
+    [
+      10,
+      37
+    ],
+    [
+      11,
+      38
     ]
   ],
   "roster": [
@@ -425,12 +617,13 @@
         0
       ],
       "draw_param": 58,
+      "bag1_draw_offset": -80,
       "map_icon": 19,
       "prop": 1,
       "stage": {
         "shared": "Hamm"
       },
-      "why": "BAG1 Burger Dog (BAG1 id 13, files P_SHOP*), user request 2026-11-05: the first roster character, on BAG2 Heat (template 0) as Heat (BAG1), with his BAG1 overlay routines in C (tools/bdog_overlay.py). BAG1 sends him to Hamm's stage and song (80032264: stage 13 -> 3), so his record names Hamm's added stage. HUD/VS name B-DOG, BAG1's own in-game string (user choice). BAG1 winner voice 0x1D05 -> 0x2705 (his bank renumbered past Hamm's 0x1Dxx). Victim reaction (202, 1) = BAG1 80054E78[13], as Hamm's. BAG1 sizes him 88 against Heat's 128: 85*88/128 = 58. One prop (the burger, child 2 of his model package). Map icon: Hamm's hamburger record 19."
+      "why": "BAG1 Burger Dog (BAG1 id 13, files P_SHOP*), user request 2026-11-05: the first roster character, on BAG2 Heat (template 0) as Heat (BAG1), with his BAG1 overlay routines in C (tools/bdog_overlay.py). BAG1 sends him to Hamm's stage and song (80032264: stage 13 -> 3), so his record names Hamm's added stage. HUD/VS name B-DOG, BAG1's own in-game string (user choice). BAG1 winner voice 0x1D05 -> 0x2705 (his bank renumbered past Hamm's 0x1Dxx). Victim reaction (202, 1) = BAG1 80054E78[13], as Hamm's. BAG1 sizes him 88 against Heat's 128: 85*88/128 = 58. One prop (the burger, child 2 of his model package). Floor offset: BAG1 bind 800309D0..80030A04 gives BAG1 id 13 a spawn Y of -80 (BAG2 -52 in the slot's floor-offset byte, tools/roster.py draw_offset_hook); without it he floated about 80 units above the floor (2026-11-07, notes/bdog_port/FLOAT_FIX.md). Map icon: Hamm's hamburger record 19."
     },
     {
       "name": "Kelly (BAG1)",
@@ -473,7 +666,226 @@
         "alt_track": 19,
         "alt_bit": 1
       },
-      "why": "BAG1 Kelly (BAG1 id 4, files P_KERY*, stage ST_KERY), user request 2026-11-07: \"Kelly (1G)\", Kelly's variants 03/04, on BAG2 Kelly (template 4), USA model/textures/overlay. Her stage is stage 20 (roster stage of id 33), ring slot after BAG2 Kelly's stage 4, shown with Kelly's stage name and the 1st Groove label. Songs: USA (BAG1 USA DANCEXA1 ch 4) as XA track 16, the default; JP (BAG1 JP DANCEXA1 ch 4) as track 19, chosen by TWEAKS > SOUNDTRACK \"Kelly (1G)\" (save +0x3B bit 0; alt_track/alt_bit). BAG1 winner voice 0x1403 -> 0x2803 (bank renumbered 0x28xx past Burger Dog's 0x27xx). Victim reaction (201, 2) = BAG1 80054E78[4], pink hearts. BAG1 sizes her 131 against Heat's 128: 85*131/128 = 86. Map icon: BAG2 Kelly's record 4. HUD/VS name: BAG2's own KELLY lettering. No prop."
+      "why": "BAG1 Kelly (BAG1 id 4, files P_KERY*, stage ST_KERY), user request 2026-11-07: \"Kelly (1G)\", Kelly's variants 03/04, on BAG2 Kelly (template 4), USA model/textures/overlay. Her stage is stage 20 (roster stage of id 33), ring slot after BAG2 Kelly's stage 4, shown with Kelly's stage name and the 1st Groove label. Songs: USA (BAG1 USA DANCEXA1 ch 4) as XA track 16, the default; JP (BAG1 JP DANCEXA1 ch 4) as track 19, chosen by TWEAKS > SOUNDTRACK \"Kelly (1G)\" (save +0x3B bit 0; alt_track/alt_bit). BAG1 winner voice 0x1403 -> 0x2803 (bank renumbered 0x28xx past Burger Dog's 0x27xx). Victim reaction (201, 2) = BAG1 80054E78[4], pink hearts. BAG1 sizes her 131 against Heat's 128: 85*131/128 = 86. Map icon: BAG2 Kelly's record 4. HUD/VS name: BAG2's own KELLY lettering. No prop. template_branches (2026-11-10): her slot takes BAG2 Kelly's id-4 pose branch (exe 8002C128 -> overlay +0x3AEC), where kelly1_pose (decomp/kelly1/overlay/kelly1_hair.c, BAG1 801DB5A0: the pose with her hair spring) now stands; tools/roster_template_branches.py.",
+      "template_branches": true
+    },
+    {
+      "name": "Shorty (BAG1)",
+      "id": 34,
+      "template": 5,
+      "overlay": "shorty1_overlay",
+      "rows": {
+        "tex1": 592,
+        "tex2": 593,
+        "model": 594,
+        "alt_tex1": 595,
+        "alt_tex2": 596,
+        "alt_model": 597,
+        "fever": 598,
+        "stage": 599
+      },
+      "winner_voice": 10502,
+      "hit_reaction": {
+        "0": 202,
+        "1": 1
+      },
+      "vs_name": {
+        "text": "SHORTY"
+      },
+      "name_label": [
+        0,
+        249,
+        91,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 81,
+      "map_icon": 5,
+      "stage": {
+        "id": 21,
+        "track": 200,
+        "module": "shorty1_stage",
+        "name_from": 5,
+        "alt_track": 203,
+        "alt_bit": 2
+      },
+      "why": "BAG1 Shorty (BAG1 id 5, files P_SYOW*, stage ST_SYOW), user request 2026-11-08: \"Shorty (1G)\", Shorty's variants 03/04, on BAG2 Shorty (template 5, user: use BAG2 Shorty as a base), USA model/textures/overlay. Her stage is stage 21 (roster stage of id 34), ring slot after BAG2 Shorty's stage 5, shown with Shorty's stage name and the 1st Groove label. Songs: USA (BAG1 USA DANCEXA1 ch 5) as XA track 200 (BUST2E22 ch 0, extended ending file), the default; JP (BAG1 JP DANCEXA1 ch 5) as track 203 (BUST2E22 ch 3), chosen by TWEAKS > SOUNDTRACK \"SHORTY (1G)\" (save +0x3B bit 1; alt_track/alt_bit). BAG1 winner voice 0x1506 -> 0x2906 (bank renumbered 0x29xx past Kelly (BAG1)'s 0x28xx). Victim reaction (202, 1) = BAG1 80054E78[5], as BAG2 Shorty's. BAG1 sizes her 122 against Heat's 128: 85*122/128 = 81. Map icon: BAG2 Shorty's record 5. HUD/VS name: BAG2's own SHORTY lettering. No prop: her model package's child 2 is Columbo, BAG1's second actor, which her overlay never draws (prop 0 until second-actor support exists, notes/shorty1_port/OVERLAY.md s6). template_branches: her slot takes BAG2 Shorty's id-5 executable branches (pigtail spring, Columbo companion; tools/roster_template_branches.py).",
+      "template_branches": true
+    },
+    {
+      "name": "Hiro (BAG1)",
+      "id": 35,
+      "template": 8,
+      "overlay": "hiro1_overlay",
+      "rows": {
+        "tex1": 600,
+        "tex2": 601,
+        "model": 602,
+        "alt_tex1": 603,
+        "alt_tex2": 604,
+        "alt_model": 605,
+        "fever": 606,
+        "stage": 607
+      },
+      "winner_voice": 10757,
+      "hit_reaction": {
+        "0": 201,
+        "1": 2
+      },
+      "vs_name": {
+        "text": "HIRO"
+      },
+      "name_label": [
+        112,
+        249,
+        53,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 95,
+      "map_icon": 8,
+      "stage": {
+        "id": 22,
+        "track": 206,
+        "module": "hiro1_stage",
+        "name_from": 8
+      },
+      "why": "BAG1 Hiro (BAG1 id 8, files P_HIRO*, stage ST_HIRO), user request 2026-11-13: \"Hiro (1G)\", Hiro's variants 03/04, on BAG2 Hiro (template 8), character from the JAPANESE disc (model with the cigarette, textures, overlay, sounds, name calls). His stage is stage 22 (roster stage of id 35), ring slot after BAG2 Hiro's stage 8, USA ST_HIRO (the only asset difference to JP is the floor logo: BUST A GROOVE against BUST A MOVE), shown with Hiro's stage name and the 1st Groove label. Song: USA BAG1 DANCEXA2 ch 0 as XA track 206 (BUST2E22 ch 6, no disc growth); one chart for both regions; no SOUNDTRACK row (one song). BAG1 winner voice 0x1705 -> 0x2A05 (bank renumbered 0x2Axx past Shorty (BAG1)'s 0x29xx). Victim reaction (201, 2) = BAG1 80054E78[8]. BAG1 sizes him 144 against Heat's 128: 85*144/128 = 95. Map icon: BAG2 Hiro's record 8. HUD/VS name: BAG2's own HIRO lettering. No prop: BAG1 Hiro's model package has no child 2. notes/hiro1_port/PLAN.md."
+    },
+    {
+      "name": "Kitty-N (BAG1)",
+      "id": 36,
+      "template": 7,
+      "overlay": "kittyn1_overlay",
+      "rows": {
+        "tex1": 608,
+        "tex2": 609,
+        "model": 610,
+        "alt_tex1": 611,
+        "alt_tex2": 612,
+        "alt_model": 613,
+        "fever": 614,
+        "stage": 615
+      },
+      "winner_voice": 11013,
+      "hit_reaction": {
+        "0": 201,
+        "1": 2
+      },
+      "vs_name": {
+        "text": "KITTY-N"
+      },
+      "name_label": [
+        120,
+        249,
+        89,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 80,
+      "map_icon": 7,
+      "prop": 1,
+      "stage": {
+        "id": 23,
+        "track": 193,
+        "module": "kittyn1_stage",
+        "name_from": 7,
+        "alt_track": 195,
+        "alt_bit": 4
+      },
+      "why": "BAG1 Kitty-N (BAG1 id 7, files P_KITY*, stage ST_KITY), user request 2026-11-13: \"Port Kitty-N from Bust a Groove 1 ... use the attached image for her stage select icon. Import both versions of her song.\" Kitty-N's variants 03/04 on BAG2 Kitty-N (template 7), USA character files (the regions differ only in 2D art, the overlay build and BAG1's own HUD strip), USA ST_KITY (only the overlay build differs). Her stage is stage 23 (roster stage of id 36), ring slot after BAG2 Kitty-N's stage 7. Songs: USA \"Bust A Groove\" BAG1 DANCEXA1 ch 7 as XA track 193 (default) and JP \"Aozora no Knife\" as track 195 (BUST2E21 ch 1/3, SOUNDTRACK bit 4 of save +0x3B); the regions' charts differ (first beat 870 / 1065), so her stage's init points the chart slot at the JP chart while track 195 plays. BAG1 winner voice 0x1905 -> 0x2B05 (bank renumbered 0x2Bxx past Hiro (BAG1)'s 0x2Axx). Victim reaction (201, 2) = BAG1 80054E78[7]. BAG1 sizes her 121 against Heat's 128: 85*121/128 = 80. Map icon: BAG2 Kitty-N's record 7. HUD/VS name: BAG2's own KITTY-N lettering. Prop: BAG1 P_KITYA2 child 2 (one object). notes/kittyn1_port/PLAN.md.",
+      "template_branches": true
+    },
+    {
+      "name": "Capoeira (BAG1)",
+      "id": 37,
+      "template": 10,
+      "overlay": "capoeira1_overlay",
+      "rows": {
+        "tex1": 616,
+        "tex2": 617,
+        "model": 618,
+        "alt_tex1": 619,
+        "alt_tex2": 620,
+        "alt_model": 621,
+        "fever": 622,
+        "stage": 623
+      },
+      "winner_voice": 11267,
+      "hit_reaction": {
+        "0": 200,
+        "1": 0
+      },
+      "vs_name": {
+        "text": "CAPOEIRA"
+      },
+      "name_label": [
+        0,
+        249,
+        114,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 82,
+      "map_icon": 10,
+      "prop": 0,
+      "stage": {
+        "id": 24,
+        "track": 179,
+        "module": "capoeira1_stage",
+        "name_from": 10,
+        "alt_track": 182,
+        "alt_bit": 8
+      },
+      "why": "BAG1 Capoeira (BAG1 id 10, files P_KAPO*, stage ST_KAPO), user request 2026-11-13: \"Port Capoeira from BAG1 to BAG2CE. Port both American and Japanese tracks. Use either models\" (stage picture attached). Capoeira's variants 03/04 on BAG2 Capoeira (template 10), USA character files (the regions differ only in 2D art, the overlay build and model TIM 2), USA ST_KAPO. His stage is stage 24 (roster stage of id 37), ring slot after BAG2 Capoeira's stage 10. Songs: USA \"Capoeira\" BAG1 DANCEXA2 ch 2 as XA track 179 (default) and JP \"Uwasa no Capoeira\" as track 182 (BUST2E19 ch 3/6, SOUNDTRACK mask 0x08 of save +0x3B); the regions' charts are identical (first beat 650). BAG1 winner voice 0x1A03 -> 0x2C03 (bank renumbered 0x2Cxx past Kitty-N (BAG1)'s 0x2Bxx). BAG1 sizes him 124 against Heat's 128: 85*124/128 = 82. Map icon: BAG2 Capoeira's record 10. HUD/VS name: BAG2's own CAPOEIRA lettering. Second alien: BAG1 P_KAPOA2 child 2 (a copy of child 0) is the companion actor (template_branches: BRANCH 10 creates it), driven by his overlay as BAG1's executable drives it; prop 0. Victim (200, 0): BAG1 80054E78[10] = (200, 0xFF), 0xFF = no effect in BAG1, BAG2 calls the effect for any nonzero byte. notes/capoeira1_port/PLAN.md.",
+      "template_branches": true
+    },
+    {
+      "name": "Robo-Z (BAG1)",
+      "id": 38,
+      "template": 11,
+      "overlay": "robo1_overlay",
+      "rows": {
+        "tex1": 624,
+        "tex2": 625,
+        "model": 626,
+        "alt_tex1": 627,
+        "alt_tex2": 628,
+        "alt_model": 629,
+        "fever": 630,
+        "stage": 631
+      },
+      "winner_voice": 11521,
+      "hit_reaction": {
+        "0": 200,
+        "1": 0
+      },
+      "vs_name": {
+        "text": "ROBO-Z"
+      },
+      "name_label": [
+        0,
+        249,
+        75,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 85,
+      "map_icon": 11,
+      "prop": 0,
+      "stage": {
+        "id": 25,
+        "track": 198,
+        "module": "robo1_stage",
+        "name_from": 11
+      },
+      "why": "BAG1 Robo-Z (BAG1 id 11, files P_ROBO*, stage ST_ROBO), user request 2026-11-13: \"Port Robo-z from BAG1 to BAG2CE along with his stage ... ensure that the stage replicates its behavior from single player and 2 player versus\" (stage picture attached); song: US only (user answer). Robo-Z Gold's variants 03/04 on BAG2 Robo-Z Gold (template 11), USA character files, USA ST_ROBO. His stage is stage 25 (roster stage of id 38), ring slot after BAG2 Robo-Z Gold's stage 11: a CPU Robo-Z (1G) in a 1P campaign match is the giant at the origin, every other dancer 1/8 on the rooftops (VS, Debug Stage Select: both tiny), BAG1's stage-11 camera, lights and crowd (decomp/robo1/stage/robo1_stage.c; tiny root motion via the Clip_RootOffset edit, tools/robo1_studio.py). Song: USA \"FLY'N TO YOUR SOUL\" BAG1 DANCEXA2 ch 3 as XA track 198 (BUST2E21 ch 6). BAG1 winner voice 0x1B01 -> 0x2D01 (bank renumbered 0x2Dxx past Capoeira (BAG1)'s 0x2Cxx). BAG1 sizes him 128 like Heat: 85. Map icon: BAG2 Robo-Z Gold's record 11. HUD/VS name: BAG2's own ROBO-Z lettering. No prop. Victim (200, 0): BAG1 80054E78[11] = (200, 0xFF). notes/robo1_port/PLAN.md. 2026-11-14 (user): Robo-Z is a giant on either side of both Robo stages; template_branches marks his slot BRANCH = 11, the Robo-Z test of BAG2 Robo-Z Gold's stage INIT (robo1_studio dispatch2, notes/robo_giant_20261114/HANDOFF.md).",
+      "template_branches": true
     }
   ]
 }

@@ -1,0 +1,59 @@
+﻿python.exe : ...
+At line:1 char:928
++ ... -0.24\bin"; & C:/Users/NinSe/AppData/Local/Python/pythoncore-3.14-64/ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+----------------------------------------------------------------------
+Ran 3 tests in 0.234s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.086s
+
+OK
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+WARNING: System duration > 71 minutes
+
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\workspace\robo-giant-20261114\BAG2_build\tests\robo_giant\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+  added action hints in native HUD name lettering
+  added song title lettering and the arcade music note to the HUD pack
+  added matching CSS colon and slash in blank resident font texels
+  added Options-font parentheses in blank resident font texels
+  hiro_jp: entry 131: 305376 -> 305916 bytes, in place
+  hiro_jp: entry 203: 315164 -> 317332 bytes, in place
+  hiro_jp: entry 360: 184336 -> 184876 bytes, in place
+  hiro_jp: entry 361: 191016 -> 193184 bytes, appended
+  hiro_jp: 8 texture pages, 61 icon sheets, 4 model entries, 4 overlays with smoke, select icon art offset (-1, 0), 1 select package icon sheet
+  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke
+archive compacted: 14013 unreferenced sectors removed, 44213 left
+relinked: 20319 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+built C:\workspace\robo-giant-20261114\BAG2_build\tests\robo_giant\BAG2CE_USA.bin
+manifest: C:\workspace\robo-giant-20261114\BAG2_build\tests\robo_giant\MANIFEST.txt
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+...............................................................................................................
+----------------------------------------------------------------------
+Ran 825 tests in 224.933s
+
+OK
+archive compacted: 14013 unreferenced sectors removed, 44213 left
+relinked: 20319 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+BAG1 compatibility checks passed: Frida, Hamm, Gas-O, Heat (BAG1), Strike (BAG1), Burger Dog, Kelly (BAG1), Shorty (BAG1), Hiro (BAG1), Kitty-N (BAG1), Capoeira (BAG1), Robo-Z (BAG1)
+Test build: OneDrive ROM copy skipped. Output: C:\workspace\robo-giant-20261114\BAG2_build\tests\robo_giant

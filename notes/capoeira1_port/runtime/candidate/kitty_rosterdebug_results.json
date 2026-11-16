@@ -1,0 +1,80 @@
+{
+ "mode": "rosterdebug",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\candidate-capoeira-20261114\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2394/mcp",
+ "checks": [
+  {
+   "name": "debug id 36 as P1: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    26
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "debug: slot 25 bound to id 36",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "KITTY-N"
+   },
+   "window": {
+    "tex": [
+     42483,
+     12085
+    ],
+    "alt_tex": [
+     42578,
+     12085
+    ],
+    "model": [
+     35281,
+     20137
+    ],
+    "alt_model": [
+     35518,
+     20057
+    ],
+    "fever": [
+     35675,
+     6797
+    ]
+   },
+   "packed": "0x19",
+   "roster": "24002400"
+  },
+  {
+   "name": "debug: marker chose her stage 23",
+   "ok": true,
+   "marker": "0x97"
+  },
+  {
+   "name": "debug: her US song (track 193)",
+   "ok": true,
+   "track": 193
+  },
+  {
+   "name": "debug: US chart (first beat 870)",
+   "ok": true,
+   "chart": "0x801db1f8",
+   "start": 870
+  }
+ ],
+ "shots": [
+  "rosterdebug_01_debug_p1.png",
+  "rosterdebug_02_debug_stage19.png",
+  "rosterdebug_03_debug_match.png"
+ ]
+}

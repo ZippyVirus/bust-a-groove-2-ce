@@ -1,0 +1,57 @@
+{
+ "mode": "one_player",
+ "checks": [
+  {
+   "name": "left character select",
+   "ok": true,
+   "state": 15
+  },
+  {
+   "name": "Hiro committed",
+   "ok": true,
+   "player": 8
+  },
+  {
+   "name": "campaign gameplay reached beat 20",
+   "ok": true
+  },
+  {
+   "name": "1P Hiro: JPN mesh data in RAM",
+   "ok": true,
+   "jp_only_found": 32,
+   "jp_only_windows": 33
+  },
+  {
+   "name": "1P Hiro: no USA-only mesh data in RAM",
+   "ok": true,
+   "us_only_found": 0,
+   "us_only_windows": 34
+  },
+  {
+   "name": "1P Hiro: VRAM icon cell equals retail JPN",
+   "ok": true
+  },
+  {
+   "name": "1P Hiro: VRAM icon cell differs from retail USA",
+   "ok": true
+  },
+  {
+   "name": "P2 slot header intact",
+   "ok": true
+  },
+  {
+   "name": "match still running",
+   "ok": true,
+   "beats": [
+    92,
+    113
+   ]
+  }
+ ],
+ "states": [
+  [
+   919491,
+   15
+  ]
+ ]
+}

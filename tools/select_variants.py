@@ -45,12 +45,24 @@ HEAT_PORTRAIT = 0x800D0000        # supplied 152x227 art in the fixed 152x240 TI
 HEAT1_PREVIEW = 0x800CD000         # select_variants.h: Heat (BAG1) stage preview TIM after the package
 STRIKE1_PREVIEW = 0x800DA000       # Strike (BAG1) stage preview TIM after the Heat portrait (2026-11-02)
 KELLY1_PREVIEW = 0x800E7000        # Kelly (BAG1) stage preview TIM after the Gas-O portrait (ends 800E60A0; 2026-11-07)
+SHORTY1_PREVIEW = 0x800EA000       # Shorty (BAG1) stage preview TIM after Kelly's (ends 800E9DB8; 2026-11-09)
+HIRO1_PREVIEW = 0x800ED000         # Hiro (BAG1) stage preview TIM after Shorty's (ends 800ECDB8; 2026-11-13)
+KITTYN1_PREVIEW = 0x800F0000       # Kitty-N (BAG1) stage preview TIM after Hiro's (ends 800EFDB8; 2026-11-13)
+CAPOEIRA1_PREVIEW = 0x800F3000     # Capoeira (BAG1) stage preview TIM after Kitty-N's (ends 800F2DB8; 2026-11-13)
+ROBO1_PREVIEW = 0x800F5E00         # Robo-Z (BAG1) stage preview TIM after Capoeira (BAG1)'s 800F3000 (ends 800F5DB8); ends 800F8BB8 < ROW_LIMIT
+FIRST_GROOVE_PIXELS = 0x800D9100   # 1st Groove texels (1056 B) in the gap after the Heat portrait (ends 800D90A0)
+                                   # (moved out of the package 2026-11-15: the package had no room for name crops)
 GASO_PORTRAIT = 0x800DD000         # supplied Gas-O art, top-aligned in the fixed 152x240 TIM slot (2026-11-03)
 GASO_CROP_LEFT, GASO_CROP_BOTTOM = 66, 540   # source pixels: the portrait window ends at the upper leg
 # Named stage previews stored in this row: registry name -> (address, registered port, builder module)
 NAMED_PREVIEWS = {'HEAT1_PREVIEW': (HEAT1_PREVIEW, 'Heat (BAG1)', 'build_heat1'),
                   'STRIKE1_PREVIEW': (STRIKE1_PREVIEW, 'Strike (BAG1)', 'build_strike1'),
-                  'KELLY1_PREVIEW': (KELLY1_PREVIEW, 'Kelly (BAG1)', 'build_kelly1')}
+                  'KELLY1_PREVIEW': (KELLY1_PREVIEW, 'Kelly (BAG1)', 'build_kelly1'),
+                  'SHORTY1_PREVIEW': (SHORTY1_PREVIEW, 'Shorty (BAG1)', 'build_shorty1'),
+                  'HIRO1_PREVIEW': (HIRO1_PREVIEW, 'Hiro (BAG1)', 'build_hiro1'),
+                  'KITTYN1_PREVIEW': (KITTYN1_PREVIEW, 'Kitty-N (BAG1)', 'build_kittyn1'),
+                  'CAPOEIRA1_PREVIEW': (CAPOEIRA1_PREVIEW, 'Capoeira (BAG1)', 'build_capoeira1'),
+                  'ROBO1_PREVIEW': (ROBO1_PREVIEW, 'Robo-Z (BAG1)', 'build_robo1')}
 MAGIC = 0x53560000
 OBJECTS = 24
 STAGE_IDS = 32                     # select_variants.c STAGE_IDS (stage_flags entries)
@@ -154,8 +166,11 @@ def resolve(doc, facts):
                 if not doc.get('fixture'):
                     raise ValueError('temporary portraits are allowed in test fixtures only')
                 flags |= FLAG_TEMP | (FLAG_SWAP_RB if v['temp_portrait'] == 'swap_rb' else 0)
+            crop = (v.get('name_rows', 0), v.get('name_width', 0))       # NEW CE 2026-11-15: name crops
+            if not (0 <= crop[0] < 256 and 0 <= crop[1] < 256):
+                raise ValueError(f"{fam['name']} variant {n}: name_rows / name_width are bytes")
             variants.append(dict(costume=v['costume'], identity=identity, portrait=v.get('portrait', obj),
-                                 flags=flags, family=fam['name'], game=v.get('game')))
+                                 flags=flags, family=fam['name'], game=v.get('game'), name_crop=crop))
         # 1st Groove label (user rule 2026-11-02): only a BAG1 version of a character BAG2 also has, i.e. a
         # bag1 variant in a family that offers a bag2 variant in this build (Heat 03/04). BAG1-only
         # characters (Frida, Hamm, Pinky, Gas-O, Burger Dog) show their name alone.
@@ -233,16 +248,17 @@ def registry_c(families, variants, stage_flags=None):
     out += [f'    {{ {v["costume"]}, {v["identity"]}, {v["portrait"]}, 0x{v["flags"]:02X} }},   /* {v["family"]} ({v["game"]}) */'
             for v in variants] or ['    { 0, -1, 0, 0 },']
     out.append('};')
+    out.append('/* Name crops (registry "name_rows" / "name_width"; 0 = the family rectangle), by variant. */')
+    out.append(f'const unsigned char variant_name_crop[{max(len(variants), 1)}][2] = {{')
+    out += [f'    {{ {v.get("name_crop", (0, 0))[0]}, {v.get("name_crop", (0, 0))[1]} }},   /* {v["family"]} ({v["game"]}) */'
+            for v in variants] or ['    { 0, 0 },']
+    out.append('};')
     stage_flags, previews = stage_flags or ([0] * STAGE_IDS, [0] * STAGE_IDS)
     out.append('/* Stage origins (registry "stages"): VARIANT_FIRST_GROOVE = a BAG1 stage. */')
     out.append(f'const unsigned char stage_flags[{STAGE_IDS}] = {{ ' + ', '.join(str(f) for f in stage_flags) + ' };')
     out.append('/* Added stages: preview TIM address (registry "preview"), 0 = native stage table. */')
     out.append(f'const unsigned int stage_previews[{STAGE_IDS}] = {{ ' + ', '.join(f'0x{a:08X}' for a in previews) + ' };')
-    pix = label_texture()
-    out.append('/* tools/assets/select/first_groove.tim pixels (Lettering Studio First Groove preset). */')
-    out.append(f'const unsigned char first_groove_pixels[{len(pix)}] = {{')
-    out += ['    ' + ', '.join(f'0x{b:02X}' for b in pix[i:i + 16]) + ',' for i in range(0, len(pix), 16)]
-    out.append('};')
+    # the 1st Groove texels live in the row at FIRST_GROOVE_PIXELS (attach), not in the package
     row = font_palette_row(NUMBER_SOURCE)
     out.append(f'/* Font CLUT row {NUMBER_SOURCE} (BUST2.BIN entry 0 child 0): the number palette before STP. */')
     out.append('const unsigned short number_source_row[16] = { ' + ', '.join(f'0x{c:04X}' for c in row) + ' };')
@@ -257,6 +273,7 @@ def compile_package(families, variants, stage_flags=None):
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK / 'registry.c').write_text(registry_c(families, variants, stage_flags), encoding='utf-8')
     defines = [f'-D{k}=0x{relayout.linked(v):08X}u' for k, v in GLOBALS.items()]
+    defines.append(f'-DFIRST_GROOVE_PIXELS_ADDR=0x{FIRST_GROOVE_PIXELS:08X}u')
     objects = []
     for src in (SOURCE_DIR / 'select_variants.c', WORK / 'registry.c'):
         obj = WORK / (src.stem + '.o')
@@ -322,6 +339,7 @@ def attach(row):
     parts = [(address, named_preview(name)) for name, (address, _, _) in NAMED_PREVIEWS.items()]
     parts.append((HEAT_PORTRAIT, heat_portrait()))
     parts.append((GASO_PORTRAIT, gaso_portrait()))
+    parts.append((FIRST_GROOVE_PIXELS, label_texture()))
     for address, data in sorted(parts):
         if not data:
             continue

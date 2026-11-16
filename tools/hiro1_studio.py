@@ -1,0 +1,91 @@
+"""Guarded Studio edits for Hiro (BAG1) ("Hiro (1G)", roster id 35).
+
+NEW CE port tool (2026-11-13), tools/shorty1_studio.py's recipe: every change carries the current bytes as its
+guard, so a second run changes nothing (and stops at its first guard). A roster character needs no ring, remap
+or row edits (tools/stage_ring.py and tools/roster.py derive those at link), and a single song needs no
+SOUNDTRACK row, so only the song's table entries are here.
+
+Song (song_edits(); measured by tools/build_hiro1.song_report()):
+Main Executable, CE 224-entry XA tables (duration u16 at 80048CB0 + 2 * track, level u8 at 80048E70 + track):
+  80048E4C duration of track 206 (BUST2E22.XA channel 6, BAG1 USA DANCEXA2.XA channel 0, 2906 sectors =
+           154.99 s): 1 -> 155 (chart: first beat 750 + 7628 frames = 8378 < 155 * 60 = 9300).
+  80048F3E level of track 206: 165 -> 187. The song measures -12.96 dBFS RMS over 10..70 s against the native
+           median -11.85 (notes/song_volume_20261026/levels.json): 165 * 10^(1.11/20) = 187; peak -0.18 dBFS.
+           Not checked by ear.
+These entries exist already (duration 1, level 165: the silent channel's defaults); nothing else reads them.
+
+    python tools/hiro1_studio.py              # plan and print (writes BAG2_build/generated/hiro1/studio/plan.json)
+    python tools/hiro1_studio.py --offline    # write the plan into this checkout's patches/ghidra/edits.json
+    python tools/hiro1_studio.py --apply      # canonical Studio (integration only, under the Studio lock)
+"""
+import argparse
+import json
+import math
+import struct
+from pathlib import Path
+
+import hamm_studio as hs
+
+ROOT = Path(__file__).resolve().parents[1]
+WORK = ROOT / 'BAG2_build/generated/hiro1/studio'
+MAIN = 'Main Executable'
+
+# track: (version, sectors, old duration, new duration, old level, new level)
+SONG_TRACKS = {206: ('USA', 2906, 1, 155, 165, 187)}
+CHART_END = 750 + 7628
+DURATION = lambda t: 0x80048CB0 + 2 * t
+LEVEL = lambda t: 0x80048E70 + t
+
+
+def song_edits(p):
+    """Guarded duration and level entries of his track (hamm_studio.Plan p)."""
+    for track, (version, sectors, old_d, new_d, old_l, new_l) in SONG_TRACKS.items():
+        assert new_d == math.ceil(sectors / 18.75) and new_d * 60 > CHART_END, 'XA must outlast his chart'
+        have = struct.unpack('<H', p.get(MAIN, DURATION(track), 2))[0]
+        if have != new_d:
+            assert have == old_d, f'track {track} duration is {have}, not {old_d}: in use'
+            p.put(MAIN, DURATION(track), struct.pack('<H', new_d),
+                  f'XA track {track} (Hiro (BAG1), {version}) lasts {new_d} s', False)
+        have = p.get(MAIN, LEVEL(track), 1)[0]
+        if have != new_l:
+            assert have == old_l, f'track {track} level is {have}, not {old_l}'
+            p.put(MAIN, LEVEL(track), bytes([new_l]), f'XA track {track} (Hiro (BAG1), {version}) level {new_l}', False)
+
+
+def make():
+    p = hs.Plan()
+    song_edits(p)
+    return p
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--offline', action='store_true', help="write into this checkout's patches/ghidra/edits.json")
+    ap.add_argument('--apply', action='store_true', help='canonical Studio (integration, Studio lock)')
+    a = ap.parse_args()
+    p = make()
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / 'plan.json').write_text(json.dumps(p.changes, indent=2) + '\n')
+    print(json.dumps(p.changes, indent=1))
+    if a.offline:
+        import widescreen
+        widescreen.write_offline(p)
+        print('wrote patches/ghidra/edits.json (offline)')
+    if a.apply:
+        import time
+        for name, changes in p.changes.items():
+            path = next(c['project_path'] for c in p.m['components'] if c['name'] == name)
+            print(name, hs.request('patch_bytes', project='BAG2CE_Studio', path=path,
+                                   changes=json.dumps([{k: v for k, v in c.items() if k != 'reason'} for c in changes])))
+            for attempt in range(40):
+                try:
+                    print(hs.request('save_program', project='BAG2CE_Studio', path=path))
+                    break
+                except RuntimeError as error:
+                    if 'PROGRAM_BUSY' not in str(error) or attempt == 39:
+                        raise
+                    time.sleep(0.5)
+
+
+if __name__ == '__main__':
+    main()

@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / 'tools/assets/ending_subtitles/studio_edits.json'
-if '--plan' in sys.argv:          # another plan in the same format (tools/assets/ending_themes/studio_edits.json)
+if '--plan' in sys.argv:          # another plan in the same format (the removed ending-theme plan was one)
     PLAN = Path(sys.argv[sys.argv.index('--plan') + 1]).resolve()
 EDITS = ROOT / 'patches/ghidra/edits.json'
 PROJECT = 'BAG2CE_Studio'
@@ -115,8 +115,7 @@ async def main():
                     print(await call('patch_program_bytes', project=PROJECT, path=path, changes=changes[i:i + 200]))
                 for attempt in range(40):         # code edits re-disassemble: saving can be PROGRAM_BUSY for a while
                     result = await session.call_tool('save_project_program', dict(project=PROJECT, path=path))
-                    text = '
-'.join(i.text for i in result.content if i.type == 'text')
+                    text = '\n'.join(i.text for i in result.content if i.type == 'text')
                     if not result.isError:
                         print(text)
                         break

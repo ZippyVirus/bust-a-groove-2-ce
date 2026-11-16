@@ -35,6 +35,11 @@ recompile. Decompile the original BAG2 logic a feature touches (readable C check
 against current bytes, annotations with evidence, Ghidra renames) in the same task;
 mark new CE code as new. Details in AGENTS.md.
 
+Branch naming (user rule, 2026-11-14): desktop worktrees start on generated
+names such as `claude/cranky-goldwasser-ad65ef` or `claude/project-thread-y54bvn`.
+Rename before the first commit: `git branch -m claude/<topic>-<YYYYMMDD>`.
+The pre-commit hook in `tools/git-hooks` refuses commits on generated names; see AGENTS.md.
+
 # Primary CE editing and release workflow
 
 Use `BAG2_ghidra/BAG2CE_Studio.gpr`, opened with `Open BAG2 CE.cmd`.

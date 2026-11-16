@@ -177,6 +177,12 @@ def linked_ranges(name, base):
     """Byte ranges of a code row already linked at runtime addresses, which keep their built bytes:
     the overlay C of tools/pinky_overlay.py links against relayout.linked() and the moved tables."""
     if name.endswith('Stage'):
+        # A stage tool may name words it already linked at final addresses (a read of a RESERVED block, which has no
+        # Studio address the relink could move): robo1_stage.linked_ranges (2026-11-14). Other stages keep none.
+        for p in port_registry.characters():
+            if name == f"{p['name']} - Stage" and p.get('stage', {}).get('module'):
+                module = importlib.import_module(p['stage']['module'])
+                return list(getattr(module, 'linked_ranges', lambda b: [])(base))
         return []
     overlay = importlib.import_module(port_registry.overlay_module(name))
     return [(o, o + len(c)) for o, c in overlay.compile_side(base).items()]
@@ -282,6 +288,8 @@ EXCLUDE = {
     ('Main Executable', 0x8002EF48): 'secret->stage table 80052E14 indexed by id 12..17 (base - 12)',
     ('Main Executable', 0x80038EB0): 'song route reads g_AddedStageTrack 80052684 (tools/added_stages.py)',
     ('Main Executable', 0x80035BF0): 'Bounded Xa_ApplyTrackVolume lbu t0,2684(v0) reads g_AddedStageTrack 80052684 (game_flow/c_build/xa_volume.c)',
+    ('Kitty-N (BAG1) - Stage', 0x801DB2D8): 'her stage init lbu t2,2684(t1) reads g_AddedStageTrack 80052684 to pick the JP chart (tools/kittyn1_stage.py TRACK_READ)',
+    ('Main Executable', 0x80012974): 'Clip_RootOffset lbu t1,2684(t1) reads g_AddedStageTrack 80052684 (Robo-Z (1G) tiny root motion, tools/robo1_studio.py)',
 }
 
 def _sll(rd, rt, sa):
@@ -324,9 +332,15 @@ MANUAL = {
                                       (0x80041B04, 0x00021080, 0)],
     ('Main Executable', 0x8004AA24): [],
 }
+# Frida's parry reflect (NEW CE, 2026-11-12, tools/frida_fx.py reflect=True, Studio edits by
+# tools/frida_reflect.py) moves her draw routine by the reflect code's length: the same two sites,
+# shifted. Each entry applies only where its reference is found, so the generated default and the
+# Studio build are both covered.
+FRIDA_REFLECT_SHIFT = 0xFC              # frida_fx draw label, reflect=True minus default
 for _side, _ref, _k in (('P1', 0x801CCBAC, 0x801CCB98), ('P2', 0x801D4200, 0x801D41EC)):
     for _c in ('Green', 'Blue'):        # Frida's camera code multiplies side by the row size
-        MANUAL[(f'Frida - {_c} - {_side}', _ref)] = [(_k, FRIDA_STRIDE, 0x240B0080)]
+        for _d in (0, FRIDA_REFLECT_SHIFT):
+            MANUAL[(f'Frida - {_c} - {_side}', _ref + _d)] = [(_k + _d, FRIDA_STRIDE, 0x240B0080)]
 
 
 def _i(op, rs, rt, imm):

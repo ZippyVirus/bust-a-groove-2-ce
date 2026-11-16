@@ -1,0 +1,78 @@
+{
+ "mode": "rostercpu",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\tests\\candidate-capoeira-20261114\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2394/mcp",
+ "checks": [
+  {
+   "name": "campaign id 37 as the CPU: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    24
+   ],
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "campaign cpu: slot 26 bound to id 37",
+   "ok": true,
+   "got": {
+    "overlay": 562,
+    "model": 564,
+    "fever": 566,
+    "name": "CAPOEIRA"
+   },
+   "window": {
+    "tex": [
+     35944,
+     9999
+    ],
+    "alt_tex": [
+     36168,
+     9999
+    ],
+    "model": [
+     36023,
+     18454
+    ],
+    "alt_model": [
+     36247,
+     18463
+    ],
+    "fever": [
+     36392,
+     8657
+    ]
+   },
+   "packed": "0x1a",
+   "roster": "00250025"
+  },
+  {
+   "name": "campaign cpu: route value became slot 26, stage 0 host",
+   "ok": true,
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "rostercpu_01_cpu_select.png",
+  "rostercpu_02_cpu_map.png",
+  "rostercpu_03_cpu_match.png"
+ ]
+}

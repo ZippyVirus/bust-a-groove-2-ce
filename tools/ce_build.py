@@ -35,16 +35,21 @@ EXPERIMENTS = {
                'tools/build_frida_stage.py', 'tools/build_frida_xa.py', 'tools/build_hamm.py',
                'tools/build_pinky.py', 'tools/build_gaso.py', 'tools/build_heat1.py',
                'tools/build_strike1.py', 'tools/build_bdog.py', 'tools/build_kelly1.py',
+               'tools/build_shorty1.py', 'tools/build_hiro1.py', 'tools/build_kittyn1.py',
+               'tools/build_capoeira1.py', 'tools/build_robo1.py',
                # Last: English ending subtitles edit the regenerated archive in place (guarded, same-size).
                'tools/ending_subtitles.py',
-               # Character themes under the ending backstories (BUST2E01..E23, 2026-11-06).
-               'tools/ending_themes.py'],
+               # Port songs in extended ending files, on the retail ending files (Shorty (BAG1), 2026-11-09).
+               'tools/xa_extend.py'],
               ['patches/experimental/frida', 'patches/experimental/frida_select', 'patches/experimental/frida_cpu',
                'patches/experimental/frida_stage'],
               [('BUST2.BIN', 'BAG2_build/generated/frida_model/BUST2.BIN'),
                ('XA/BUST2_03.XA', 'BAG2_build/generated/frida_model/BUST2_03.XA'),
                ('XA/BUST2_04.XA', 'BAG2_build/generated/frida_model/BUST2_04.XA')]
-              + [(f'XA/BUST2E{n:02d}.XA', f'BAG2_build/generated/ending_themes/BUST2E{n:02d}.XA') for n in range(1, 24)]),
+              # the later entry wins: BUST2E22 carries Shorty (BAG1)'s two songs (tools/xa_extend.py)
+              + [('XA/BUST2E19.XA', 'BAG2_build/generated/port_songs/BUST2E19.XA'),   # Capoeira (BAG1)'s two songs (2026-11-13)
+                 ('XA/BUST2E21.XA', 'BAG2_build/generated/port_songs/BUST2E21.XA'),   # Kitty-N (BAG1)'s two songs, Robo-Z (BAG1)'s (2026-11-13)
+                 ('XA/BUST2E22.XA', 'BAG2_build/generated/port_songs/BUST2E22.XA')]),
 }
 
 
@@ -176,12 +181,10 @@ def main():
             from song_loudness import ASSET as level_asset, RECIPE as level_recipe, verify as verify_song_level
             verify_song_level()
             receipt['song_loudness'] = {'asset_sha256': digest(level_asset), 'recipe_sha256': digest(level_recipe)}
-        if 'community' in args.experiment:
-            themes = PROJECT / 'BAG2_build/generated/ending_themes/report.json'
-            receipt['ending_themes'] = {'report_sha256': digest(themes),
-                                        'plan_sha256': digest(PROJECT / 'tools/assets/ending_themes/studio_edits.json')}
         if (out_dir / 'HUD_HINTS.json').exists():
             receipt['hud_hints'] = digest(out_dir / 'HUD_HINTS.json')
+        if (out_dir / 'SONG_TITLE.json').exists():
+            receipt['song_title'] = digest(out_dir / 'SONG_TITLE.json')
         if (out_dir / 'CAMPAIGN_ICONS.json').exists():
             receipt['campaign_icons'] = digest(out_dir / 'CAMPAIGN_ICONS.json')
         if c_source and 'community' in args.experiment:

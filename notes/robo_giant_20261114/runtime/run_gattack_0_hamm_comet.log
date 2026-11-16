@@ -1,0 +1,5 @@
+﻿PASS ring reaches stage 0 {'previewed': 0}
+PASS attack hamm v comet on 0: dances past beat 8 {'beats': [9, 24], 'p': [(0, 4), (2, 0)]}
+FAIL attack match hamm v comet on 0 {'state': {'t': 388133.82, 'stage_kind': 0, 'track': 0, 'game_type': 2, 'route': '0080', 'players': [0, 2], 'a': [{'id': 0, 'side': 0, 'cpu': 0, 'scale': [85, 85, 85], 'base': [85, 85, 85], 'cur': [-643, 0, -50], 'anchor': [-520, 0, 0], 'world': [-648, 391, -6], 'clip': 71}, {'id': 2, 'side': 1, 'cpu': 0, 'scale': [85, 85, 85], 'base': [85, 85, 85], 'cur': [589, 0, -19], 'anchor': [520, 0, 0], 'world': [592, 590, -23], 'clip': 72}], 'beat': 26, 'side11': 0}}
+PASS attack: P1 attack started 
+FAILED: ['attack match hamm v comet on 0']

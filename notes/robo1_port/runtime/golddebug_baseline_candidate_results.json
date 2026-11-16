@@ -1,0 +1,102 @@
+{
+ "mode": "golddebug",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2386/mcp",
+ "checks": [
+  {
+   "name": "gold debug match: dances past beat 8",
+   "ok": true,
+   "beats": [
+    10,
+    28
+   ],
+   "p": [
+    [
+     11,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "gold debug: P1 Robo-Z Gold is the giant (side 0), as in VS",
+   "ok": true,
+   "side": 0,
+   "p": [
+    [
+     11,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "ptr": "0x801272e8",
+   "id": 11,
+   "side": 0,
+   "cpu": 0,
+   "scale": [
+    272,
+    272,
+    272
+   ],
+   "base": [
+    272,
+    272,
+    272
+   ],
+   "anchor": [
+    554,
+    0,
+    -192
+   ],
+   "spawn": [
+    0,
+    0,
+    0
+   ],
+   "clip": 79
+  },
+  null,
+  {
+   "ptr": "0x801a3934",
+   "id": 2,
+   "side": 1,
+   "cpu": 0,
+   "scale": [
+    19,
+    19,
+    19
+   ],
+   "base": [
+    19,
+    19,
+    19
+   ],
+   "anchor": [
+    -34,
+    0,
+    31
+   ],
+   "spawn": [
+    0,
+    0,
+    0
+   ],
+   "clip": 6
+  },
+  null
+ ],
+ "shots": [
+  "golddebug_gold_debug.png",
+  "golddebug_gold_debug2.png"
+ ]
+}

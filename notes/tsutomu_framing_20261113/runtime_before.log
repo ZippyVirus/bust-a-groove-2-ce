@@ -1,0 +1,9 @@
+PASS select: P1 is Shorty (1G) {'state': {'family': [5, 2], 'variant': [2, 0]}}
+PASS P2 is Tsutomu (packed id 3) {'packed': 3}
+launch {'eye_z': 0, 'eye_3h': 0, 'eye_4h': 0, 'eye_swing': 0, 'target_z': 0, 'flags': [21, 0, 0, 0, 0, 0], 'framing_h': 0, 'ids': [25, 3], 'victim_z': 169}
+launch {'eye_z': -32486, 'eye_3h': -98304, 'eye_4h': -131072, 'eye_swing': -32768, 'target_z': -40678, 'flags': [21, 0, 0, 1, 100, 0], 'framing_h': 0, 'ids': [25, 3], 'victim_z': 189}
+launch {'eye_z': 650, 'eye_3h': 900, 'eye_4h': 1200, 'eye_swing': 900, 'target_z': 725, 'flags': [21, 0, 0, 1, 100, 0], 'framing_h': 0, 'ids': [25, 3], 'victim_z': -87}
+PASS Tsutomu launched an attack on Shorty (1G) {'count': 3}
+PASS the victim is the roster slot (P1 actor id 25) {'ids': [[25, 3], [25, 3], [25, 3]]}
+FAIL framing distance h = 380 (eye 3h = 1140, 4h = 1520) {'got': [(0, 0), (-98304, -131072), (900, 1200)]}
+FAILED: ['framing distance h = 380 (eye 3h = 1140, 4h = 1520)']

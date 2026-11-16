@@ -1,0 +1,5 @@
+﻿PASS campaign heat v CPU robo1: dances past beat 8 {'beats': [9, 28], 'p': [(0, 0), (26, 0)]}
+PASS campaign: a Robo stage {'kind': 0, 'track': 198}
+PASS campaign heat v CPU robo1 on stage 25 {'state': {'t': 331535.33, 'stage_kind': 0, 'track': 198, 'game_type': 1, 'route': '0000', 'players': [0, 26], 'a': [{'id': 0, 'side': 0, 'cpu': 0, 'scale': [16, 16, 16], 'base': [16, 16, 16], 'cur': [-1468, 1000, -1468], 'anchor': [-1462, 1000, -1506], 'world': [-1476, 1102, -1471], 'clip': 0}, {'id': 26, 'side': 1, 'cpu': 1, 'scale': [132, 132, 132], 'base': [132, 132, 132], 'cur': [-585, 0, 19], 'anchor': [0, 0, 0], 'world': [-571, 675, 18], 'clip': 78}], 'beat': 32, 's25': {'boss': 1, 'mask': 2, 'giant': '0x8019b634', 'giant2': '0x0', 'tiny': [1, 0, 0, 0]}}}
+RANGES {0: {'cur_minus_anchor_x': (-9, 5), 'cur_minus_anchor_z': (39, 60), 'anchor_drift': (0, 0), 'clips': [0], 'scale': [16]}, 1: {'cur_minus_anchor_x': (-451, 444), 'cur_minus_anchor_z': (-201, 455), 'anchor_drift': (0, 0), 'clips': [0, 3, 4, 5, 15, 17, 19, 32, 34, 35, 51, 56, 60, 62, 66, 78, 79, 80], 'scale': [132]}}
+ALL PASS []

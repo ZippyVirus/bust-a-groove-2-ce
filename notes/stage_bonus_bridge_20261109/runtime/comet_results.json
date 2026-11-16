@@ -1,0 +1,113 @@
+{
+ "case": "comet",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate",
+ "checks": [
+  {
+   "name": "select atlas in VRAM equals the built atlas (Hiro rows)",
+   "ok": true
+  },
+  {
+   "name": "stage ring slot 2",
+   "ok": true
+  },
+  {
+   "name": "dance section reached",
+   "ok": true
+  },
+  {
+   "name": "no bonus before the finale",
+   "ok": true,
+   "sentinel": 0,
+   "latch": 0,
+   "scores": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "native HUD published the match",
+   "ok": true,
+   "owners": 1
+  },
+  {
+   "name": "sentinel went negative",
+   "ok": true,
+   "beat": 33
+  },
+  {
+   "name": "bonus latched",
+   "ok": true,
+   "beat": 33
+  },
+  {
+   "name": "both sides got eight measures",
+   "ok": true,
+   "peak": [
+    8,
+    0
+   ]
+  },
+  {
+   "name": "counters ran down",
+   "ok": true,
+   "distinct": 9
+  },
+  {
+   "name": "smoke state machine runs",
+   "ok": true,
+   "states": {
+    "1": 110,
+    "0": 337
+   },
+   "changes": 11
+  },
+  {
+   "name": "match running, or its song finished",
+   "ok": true,
+   "beats": [
+    240,
+    253
+   ],
+   "total": 320
+  }
+ ],
+ "timeline": [
+  {
+   "event": "owners",
+   "owners": 1,
+   "beat": 32
+  },
+  {
+   "event": "sentinel negative",
+   "beat": 33
+  },
+  {
+   "event": "latch",
+   "beat": 33,
+   "counters": [
+    8,
+    0
+   ]
+  }
+ ],
+ "stage_id": 2,
+ "before": {
+  "sentinel": 0,
+  "latch": 0,
+  "scores": [
+   0,
+   0
+  ]
+ },
+ "smoke_states": {
+  "1": 110,
+  "0": 337
+ },
+ "after": {
+  "sentinel": -1,
+  "scores": [
+   0,
+   0
+  ]
+ }
+}

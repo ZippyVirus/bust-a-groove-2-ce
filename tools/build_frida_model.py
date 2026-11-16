@@ -204,13 +204,59 @@ def _enc_root(deltas):
     return bytes(out)
 
 
-def donor_clip(clip, scale):
+def ground_rigs(bag1_model, bag1_step, code, donor_row, variant=0):
+    """(target, donor) clip_ground.Rig pair for donor_clip(ground=...) (NEW CE, 2026-11-14).
+    bag1_model: the port's BAG1 model block (child 0 of its PLAYER2 DFS), converted here with bag1conv; bag1_step:
+    its own basic step (BAG1 clip 0), whose median lowest vertex is the port's floor level in model units (BAG1's
+    dancers do not all stand at 0: Strike -1,928, Burger Dog +3,724 with his -80 bind offset); code: its BAG1 file
+    code (P_KAPOA2 -> 'KAPO'), whose slot -> track map BAG1's overlay writes (bag1_maps.json, the same bytes each
+    port's overlay copies to char+0x7CC); donor_row: the retail BAG2 model row the donor clips come from, mapped by
+    its own overlay (row - 36, tools/bag2ovlmap.py, as bag2gltf.build_anims), floor level from its clip 0."""
+    import clip_ground
+    import bag2gltf
+    target_map = json.loads(MAPS.read_text())[code][str(variant)]['roots12']
+    retail = kids(BAG2_BIN.read_bytes())
+    dbi = next(c for c in kids(retail[donor_row - 36]) if c[:4] == b'DBI_')
+    donor_map = bag2gltf.OV.find_maps(dbi[12:], 0x801CC510)[variant]
+    target = clip_ground.Rig(conv.convert(bag1_model), target_map)
+    donor = clip_ground.Rig(kids(retail[donor_row])[0], donor_map)
+    target.floor = clip_ground.floor_level(target, bag1_step)
+    donor.floor = clip_ground.floor_level(donor, anim.clip_list(kids(retail[donor_row])[1])[0][0])
+    return target, donor
+
+
+def _ground_offsets(clip, root_vals, scale, ground):
+    """Per-key root Y corrections (root value units) that put the port's lowest posed vertex as far above its own
+    floor level as the donor's lowest vertex is above the donor's, scaled to the port (NEW CE, 2026-11-14, user
+    report: Capoeira (1G) floated in his miss reactions). Scaling the root by the standing hip ratio alone grounds
+    only poses whose legs keep the donor's proportions: in the reaction clips (crouches, stumbles, falls) the BAG1
+    legs reach a different height; Capoeira floated by about 3,600 model units (some 14 % of the hip height), others
+    floated or sank by hundreds to thousands. Following the donor's lowest vertex keeps jumps and lying poses at the
+    donor's height above the floor and lands contacts on it."""
+    import clip_ground
+    target, donor = ground
+    d = anim.decode_clip(clip)
+    tracks = d['tracks']
+    keys = len(root_vals[1])
+    scaled = dict(tracks)
+    scaled[-1] = [[root_vals[c][min(k, keys - 1)] for c in range(3)] for k in range(keys)]
+    out = []
+    for k in range(keys):
+        want = target.floor + scale * (donor.pose_min_y(tracks, k) - donor.floor)
+        have = target.pose_min_y(scaled, k)
+        out.append(round((want - have) / (clip_ground.ROOT_UNIT / 2)))   # translation = (v >> 1) x ROOT_UNIT
+    return out
+
+
+def donor_clip(clip, scale, ground=None):
     """Kitty-N clip -> Frida: root x/y/z (the first three streams) scaled to her hip height and re-encoded
     (s8 deltas, or 0x80 + big-endian s16); the event-list offset word at clip+off moves with them. Events are
-    filtered as for her own clips (fix_events) and only hand codes 1-6 are kept."""
+    filtered as for her own clips (fix_events) and only hand codes 1-6 are kept.
+    ground: (target, donor) rigs from ground_rigs(): root Y also follows the donor's floor contact per key
+    (_ground_offsets). Without it the clip is the 2026-10 hip-ratio version."""
     off = struct.unpack_from('<I', clip, 0)[0]
     p = off + 4
-    streams = bytearray()
+    chans = []
     for c in range(3):
         size, start = struct.unpack_from('<Hh', clip, p)
         deltas, end = anim.decode_stream(clip, p + 4, p + size, True)
@@ -218,10 +264,15 @@ def donor_clip(clip, scale):
         vals = [start]
         for d in deltas:
             vals.append(vals[-1] + d)
-        vals = [round(v * scale) for v in vals]
+        chans.append([round(v * scale) for v in vals])
+        p += size
+    if ground is not None:
+        fix = _ground_offsets(clip, chans, scale, ground)
+        chans[1] = [v + fix[min(k, len(fix) - 1)] for k, v in enumerate(chans[1])]
+    streams = bytearray()
+    for vals in chans:
         body = _enc_root([b - a for a, b in zip(vals, vals[1:])])
         streams += struct.pack('<Hh', 4 + len(body), vals[0]) + body
-        p += size
     grow = len(streams) - (p - (off + 4))
     out = bytearray(clip[:off + 4]) + streams + clip[p:]
     ev = struct.unpack_from('<I', out, off)[0]
@@ -269,6 +320,7 @@ def clip_block():
             assert clip_beats((own if src == 'F' else donor)[n]) == clip_beats(heat[i]), f'clip {i}: beat count differs'
     ry = lambda c: [k[1] for k in anim.decode_clip(c)['tracks'][-1]]
     scale = (sum(ry(own[0])) / len(ry(own[0]))) / (sum(ry(donor[0])) / len(ry(donor[0])))   # basic step hips
+    ground = ground_rigs(kids((BAG1 / 'PLAYER2/P_FRIEA2.DFS').read_bytes())[0], own[0], 'FRIE', DONOR_MODEL)
     out = bytearray()
     for i in range(HEAT_CLIPS):
         src, n = ROLE[i]
@@ -282,7 +334,7 @@ def clip_block():
             c = fix_events(own[n])
         else:
             assert len(donor[n]) > 8, f'Kitty-N clip {n} is empty'
-            c = donor_clip(donor[n], scale)
+            c = donor_clip(donor[n], scale, ground)
         out += struct.pack('<I', len(c)) + c
     return bytes(out + struct.pack('<I', 0))
 

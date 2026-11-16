@@ -1,0 +1,58 @@
+﻿== gvs_25_gold_robo1
+PASS ring reaches stage 25 {'previewed': 25}
+PASS vs gold v robo1 on 25: dances past beat 8 {'beats': [9, 28], 'p': [(11, 0), (26, 0)]}
+PASS vs gold v robo1 on stage 25: giants [0, 1] {'state': {'t': 395568.11, 'stage_kind': 0, 'track': 198, 'game_type': 2, 'route': '0099', 'players': [11, 26], 
+PASS still the same after 40 s {'state': {'t': 395609.22, 'stage_kind': 0, 'track': 198, 'game_type': 2, 'route': '0099', 'players': [11, 26], 'a': [{'id': 11, 
+ALL PASS []
+== gvs_11_robo1_heat
+PASS ring reaches stage 11 {'previewed': 11}
+PASS vs robo1 v heat on 11: dances past beat 8 {'beats': [9, 28], 'p': [(25, 0), (0, 0)]}
+PASS vs robo1 v heat on stage 11: giants [0] {'state': {'t': 395670.58, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [25, 0], 'a': 
+PASS still the same after 40 s {'state': {'t': 395712.19, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [25, 0], 'a': [{'id': 25, 's
+ALL PASS []
+== gvs_11_heat_robo1
+PASS ring reaches stage 11 {'previewed': 11}
+PASS vs heat v robo1 on 11: dances past beat 8 {'beats': [9, 28], 'p': [(0, 0), (26, 0)]}
+PASS vs heat v robo1 on stage 11: giants [1] {'state': {'t': 395771.48, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 26], 'a': 
+PASS still the same after 40 s {'state': {'t': 395813.08, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 26], 'a': [{'id': 0, 'si
+ALL PASS []
+== gdebug_25_robo1_comet
+PASS debug robo1 v CPU on 25: dances past beat 8 {'beats': [9, 28], 'p': [(25, 0), (2, 0)]}
+PASS debug: P2 is the default CPU Comet (id 2) {'players': [25, 2]}
+PASS debug robo1 v comet on stage 25: giants [0] {'state': {'t': 395882.22, 'stage_kind': 0, 'track': 198, 'game_type': 1, 'route': '0399', 'players': [25, 2], 
+PASS after Retry: dances past beat 8 {'beats': [9, 28], 'p': [(25, 0), (7, 0)]}
+PASS after Retry: the same giants {'state': {'t': 395938.23, 'stage_kind': 0, 'track': 198, 'game_type': 1, 'route': '0399', 'players': [25, 7], 'a': [{'id': 25
+ALL PASS []
+== gdebug_11_robo1_heat
+PASS debug robo1 v CPU on 11: dances past beat 8 {'beats': [9, 28], 'p': [(25, 0), (2, 0)]}
+PASS debug: P2 is the default CPU Comet (id 2) {'players': [25, 2]}
+PASS debug robo1 v heat on stage 11: giants [0] {'state': {'t': 396008.32, 'stage_kind': 11, 'track': 0, 'game_type': 1, 'route': '038b', 'players': [25, 2], 'a
+PASS after Retry: dances past beat 8 {'beats': [9, 27], 'p': [(25, 0), (2, 0)]}
+PASS after Retry: the same giants {'state': {'t': 396066.75, 'stage_kind': 11, 'track': 0, 'game_type': 1, 'route': '038b', 'players': [25, 2], 'a': [{'id': 25,
+ALL PASS []
+== gcamp_robo1
+PASS campaign heat v CPU robo1: dances past beat 8 {'beats': [9, 28], 'p': [(0, 0), (26, 0)]}
+PASS campaign: a Robo stage {'kind': 0, 'track': 198}
+PASS campaign heat v CPU robo1 on stage 25 {'state': {'t': 396109.68, 'stage_kind': 0, 'track': 198, 'game_type': 1, 'route': '0000', 'players': [0, 26], 'a': [
+ALL PASS []
+== gattack_25_heat_robo1
+PASS ring reaches stage 25 {'previewed': 25}
+PASS attack heat v robo1 on 25: dances past beat 8 {'beats': [10, 29], 'p': [(0, 0), (26, 0)]}
+PASS attack match heat v robo1 on 25 {'state': {'t': 396208.88, 'stage_kind': 0, 'track': 198, 'game_type': 2, 'route': '0099', 'players': [0, 26], 'a': [{'id':
+PASS attack: P1 attack started 
+ALL PASS []
+== gattack_11_frida_gold
+PASS ring reaches stage 11 {'previewed': 11}
+PASS attack frida v gold on 11: dances past beat 8 {'beats': [10, 29], 'p': [(0, 2), (11, 0)]}
+PASS attack match frida v gold on 11 {'state': {'t': 396294.76, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 11], 'a': [{'id': 
+PASS attack: P1 attack started 
+ALL PASS []
+== gattack_11_hamm_gold
+PASS ring reaches stage 11 {'previewed': 11}
+PASS attack hamm v gold on 11: dances past beat 8 {'beats': [10, 29], 'p': [(0, 4), (11, 0)]}
+PASS attack match hamm v gold on 11 {'state': {'t': 396365.62, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 11], 'a': [{'id': 0
+PASS attack: P1 attack started 
+ALL PASS []
+== gcss
+PASS css run 
+ALL PASS []

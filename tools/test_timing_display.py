@@ -55,29 +55,52 @@ class Machine:
 
 
 class TimingTests(unittest.TestCase):
-    def test_mix_face_feedback_waits_for_entry_completion(self):
+    def test_mix_face_feedback_waits_for_face_entry_steps(self):
+        # Sequences are stored final-first. Heat's Mix 39 is entered Left Right
+        # Up Triangle Up, then Triangle; Mix 54 Up Circle Down Circle Up, Circle.
+        T_,O,S,U,D,R,L=0x10,0x20,0x80,0x1000,0x4000,0x2000,0x8000
+        commands={39:(T_,U,T_,U,R,L),2:(S,R,R),54:(O,U,O,D,O,U)}
+        cases=( # mode, command, steps before, steps after, pressed, marker
+            (1,39,3,4,T_,False),  # the Triangle entry step itself
+            (1,39,2,2,T_,False),  # Triangle too early: its entry step is unentered
+            (1,39,0,0,O,False),   # wrong face button before the face entry
+            (1,39,4,4,T_,True),   # face entry cleared: an early final shows
+            (1,39,5,6,T_,True),   # the final
+            (1,39,3,6,T_,True),   # face entry and final inside one batch
+            (1,39,4,5,U,False),   # arrows never raise a marker
+            (1,39,-1,-1,T_,False),# failed command with a face entry
+            (1,39,0,0,0x8,True),  # shoulder buttons are independent
+            (1,2,0,0,S,True),(1,2,-1,-1,S,True), # arrow-only entries: as Normal
+            (1,54,0,0,O,False),(1,54,3,3,O,False),(1,54,3,4,O,False),
+            (1,54,4,4,O,True),(1,54,5,6,O,True),
+            (1,0,0,0,O,True),     # no command offered: ungated, as before
+            (0,39,0,0,O,True),(2,39,0,0,O,True),(2,39,-1,-1,0x40,True), # Normal, Easy
+        )
         for side in (0,1):
-            for before,after,mask,visible in (
-                (0,1,0x20,False),(1,2,0x40,False), # includes the last entry
-                (2,2,0x20,True),(2,3,0x40,True),   # early/final after entry
-                (0,3,0x40,True),                  # batched entry and final
-                (-1,-1,0x20,False),(0,0,0x8,True) # failed entry; independent R1
-            ):
-                m=Machine(True);s=self.symbols['CE_TimingState']+side*20
-                m.put(0x8005FBBC+side,2,'B');m.put(0x8005FC20+side*50,3,'B')
-                m.put(0x8004EDAC+4,0xFA,'H') # effective remap includes R1/L2
-                m.put(0x8005E2F8+side*36,before,'b')
-                # Native ReadBar remains authoritative; isolate the display's
-                # before/after progress contract without changing its judgment.
-                stub=(0x24020000|(after&0xffff),0x3c088006,
-                      0xa1020000|((0xe2f8+side*36)&0xffff),0x03e00008,0)
-                m.write(T.BINDINGS['PadJudge_ReadBar'],struct.pack('<5I',*stub))
-                m.put(0x8008A354,100);m.put(0x8005FC0E,40,'h');m.put(0x8006EE8C,3)
-                m.put(0x800606F8,0);m.put(0x8005FDBA+side*0x4A0,mask,'H')
-                m.put(s+8,100)
-                m.call(self.symbols['CE_TimingRead'],side,1,95)
-                self.assertEqual(m.get(s+3,'B'),int(visible),(side,before,after,mask))
-                self.assertEqual(m.get(0x8005E2F8+side*36,'b'),after)
+            for actor_side in (0,1):
+                for mode,command,before,after,mask,visible in cases:
+                    m=Machine(True);s=self.symbols['CE_TimingState']+side*20
+                    m.put(0x8005FBBC+side,mode,'B')
+                    m.put(0x80060E30+side*8,0x801C0000);m.write(0x801C0004,bytes((3,actor_side)))
+                    at=(3*8+mode*2+actor_side)*4
+                    m.put(0x8004EDCC+at,0x801C1000);m.put(0x8004F00C+at,0x801C2000)
+                    for cid,seq in commands.items():
+                        a=0x801C3000+cid*32
+                        m.write(a,struct.pack('<%dH'%(len(seq)+1),*seq,0))
+                        m.put(0x801C1000+cid*4 if cid<50 else 0x801C2000+(cid-50)*4,a)
+                    m.put(0x8005FC20+side*50,len(commands.get(command,())),'B')
+                    m.put(0x8005E2F8+side*36,before,'b')
+                    # Native ReadBar remains authoritative; isolate the display's
+                    # before/after progress contract without changing its judgment.
+                    stub=(0x24020000|(after&0xffff),0x3c088006,
+                          0xa1020000|((0xe2f8+side*36)&0xffff),0x03e00008,0)
+                    m.write(T.BINDINGS['PadJudge_ReadBar'],struct.pack('<5I',*stub))
+                    m.put(0x8008A354,100);m.put(0x8005FC0E,40,'h');m.put(0x8006EE8C,3)
+                    m.put(0x800606F8,0);m.put(0x8005FDBA+side*0x4A0,mask,'H')
+                    m.put(s+8,100)
+                    m.call(self.symbols['CE_TimingRead'],side,command,95)
+                    self.assertEqual(m.get(s+3,'B'),int(visible),(side,actor_side,mode,command,before,after,mask))
+                    self.assertEqual(m.get(0x8005E2F8+side*36,'b'),after)
 
     def test_battle_names_use_yellow_in_all_command_modes(self):
         for side in (0,1):
@@ -166,7 +189,7 @@ class TimingTests(unittest.TestCase):
     def test_action_hints_use_word_then_one_r1_attack_and_one_l1_dodge(self):
         for side in (0,1):
             m,calls=self.hint_machine(side)
-            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
             other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
             self.assertEqual(self.hints(m,side,calls),['Parry R1'])
             m.put(0x8005F7C0,13,'h');self.assertEqual(self.hints(m,side,calls),['Parry R1'])
@@ -187,16 +210,16 @@ class TimingTests(unittest.TestCase):
             m.put(0x8005F7C0,16,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
             m.put(0x8005FC44+other*50,0,'B')
             # Dodge now fades out (frame step 2: 128 -> 96) instead of vanishing.
-            m.put(0x8005F7C0,17,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Attack R1'])
+            m.put(0x8005F7C0,17,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Jammer R1'])
             self.assertEqual(calls[0]['rgb'],[173*96>>7,56*96>>7,34*96>>7])
             for _ in range(3):self.hints(m,side,calls)
-            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
 
     def test_action_hints_follow_explicit_independent_profiles(self):
         for side in (0,1):
             profile=0x1120 # R1/R2 unused, L2 Attack, default L1 Dodge.
             m,calls=self.hint_machine(side,profile if not side else 0,profile if side else 0)
-            self.assertEqual(self.hints(m,side,calls),['Attack L2'])
+            self.assertEqual(self.hints(m,side,calls),['Jammer L2'])
             other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
             self.hints(m,side,calls);m.put(0x8005F7C0,15,'h')
             self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry L2'])
@@ -222,7 +245,7 @@ class TimingTests(unittest.TestCase):
                     m.put(0x8005FC0D,1,'B')                       # a solo follows
                     m.put(0x8005FB74,bar,'h');m.put(0x8005FC01,judged,'B')
                     m.put(0x8005FBDA,12,'h');m.put(0x8005FB48,left,'h')
-                    m.put(0x8005F7E0+(12+left-3)*2,30000,'h')      # far-off ATTACK cutoff
+                    m.put(0x8005F7E0+(12+left-5)*2,30000,'h')      # far-off JAMMER cutoff
                     other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
                     self.assertEqual(self.hints(m,side,calls),['Parry R1'] if parry else [],(side,judged,left))
                     m.put(0x8005F7C0,15,'h')
@@ -246,9 +269,9 @@ class TimingTests(unittest.TestCase):
                 self.assertEqual(self.hints(m,side,calls),[])
             m,calls=self.hint_machine(side)
             m.put(0x8005FC0D,1,'B');m.put(0x8005FBDA,10,'h');m.put(0x8005FB48,4,'h')
-            m.put(0x8005F7E0+11*2,200,'h');m.put(0x8008A354,187)
-            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
-            m.put(0x8008A354,188);self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            m.put(0x8005F7E0+9*2,200,'h');m.put(0x8008A354,187) # end=14: four beats before the solo
+            self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
+            m.put(0x8008A354,188);self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
             self.assertEqual(calls[0]['rgb'],[96]*3)
             for clock in (190,192,194):
                 m.put(0x8008A354,clock);self.hints(m,side,calls)
@@ -269,7 +292,7 @@ class TimingTests(unittest.TestCase):
                     peak=max(peak,scale)
                     m.put(0x8008A354,clock);self.hints(m,side,calls)
                     self.assertEqual([c['text'] for c in calls],
-                                     ['Dodge L1','Parry R1'] if incoming else ['Attack R1'])
+                                     ['Dodge L1','Parry R1'] if incoming else ['Jammer R1'])
                     for c in calls:
                         base=102 if c['text'].startswith('Dodge') else 139
                         self.assertEqual(c['y'],base,'the word remains stationary')
@@ -294,7 +317,7 @@ class TimingTests(unittest.TestCase):
         for side in (0,1):
             m,calls=self.hint_machine(side);self.hints(m,side,calls)
             m.put(0x8008A354,161);m.put(0x8005FC33+side*50,0,'B')
-            self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+            self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
             x0,y0,x1,y1=calls[0]['button_bounds']
             self.assertEqual((x1-x0,y1-y0),(calls[0]['button_width']*3//4,5))
             self.assertLess(calls[0]['rgb'][0],128)
@@ -308,10 +331,10 @@ class TimingTests(unittest.TestCase):
                 m.put(field,value,fmt)
                 for alpha in range(112,-1,-16):
                     result=self.hints(m,side,calls)
-                    self.assertEqual(result,['Attack R1'] if alpha else [])
+                    self.assertEqual(result,['Jammer R1'] if alpha else [])
                     if alpha:self.assertEqual(calls[0]['rgb'],[alpha]*3)
                 m.put(field,3 if field==0x8005FB4A else 1 if field in (0x8005FC33+side*50,0x8005FC1A+side*50) else 0,fmt)
-                self.assertEqual(self.hints(m,side,calls),['Attack R1'])
+                self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
                 self.assertEqual(calls[0]['rgb'],[128]*3)
             m,calls=self.hint_machine(side);m.put(0x8006EE8C,1)
             m.put(0x8005FC44+(side^1)*50,1,'B');m.put(0x8005FC3E+(side^1)*50,1,'h')

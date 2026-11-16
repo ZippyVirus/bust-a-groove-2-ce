@@ -225,9 +225,11 @@ class EndCameras(unittest.TestCase):
             with self.subTest(name):
                 body = stage_body(row, prelink=True)
                 blob, _, report = fc.build(base, timing, events_at=moved)
-                # The director's solo exit reaches them.
+                # The director's solo exit reaches them, with its delay slot: that `lui v0` is the high
+                # half of the flags word the handlers read first (2026-11-11: a frozen baseline's BAG1
+                # 0x8007 there stopped Hamm's director on every return to the duo shot).
                 site = base + 0x800189C4 - fc.START
-                self.assertEqual(body[site - BASE:site - BASE + 4], blob[0x800189C4 - fc.START:0x800189C4 - fc.START + 4])
+                self.assertEqual(body[site - BASE:site - BASE + 8], blob[0x800189C4 - fc.START:0x800189C4 - fc.START + 8])
                 if moved:
                     code = bytes.fromhex(report['events_code'])
                     self.assertEqual(body[moved - BASE:moved - BASE + len(code)], code)
@@ -360,7 +362,11 @@ class Pool(unittest.TestCase):
             return sum(i == 0 or v.get('identity') != variants[i - 1].get('identity') for i, v in enumerate(variants))
         self.assertEqual(entries(families['Heat']), 2)
         self.assertEqual(entries(families['Kelly']), 2)     # BAG2 Kelly and Kelly (BAG1), 2026-11-07
-        for name in ('Frida', 'Hamm', 'Pinky', 'Gas-O', 'Burger Dog', 'Hiro'):
+        self.assertEqual(entries(families['Shorty']), 2)    # BAG2 Shorty and Shorty (BAG1), 2026-11-09
+        self.assertEqual(entries(families['Hiro']), 2)      # BAG2 Hiro and Hiro (BAG1), 2026-11-13
+        self.assertEqual(entries(families['Kitty-N']), 2)   # BAG2 Kitty-N and Kitty-N (BAG1), 2026-11-13
+        self.assertEqual(entries(families['Capoeira']), 2)  # BAG2 Capoeira and Capoeira (BAG1), 2026-11-13
+        for name in ('Frida', 'Hamm', 'Pinky', 'Gas-O', 'Burger Dog'):
             self.assertEqual(entries(families[name]), 1, name)
 
 

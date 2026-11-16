@@ -85,8 +85,8 @@ All of these are from static analysis unless marked otherwise. Check the cited n
 | Address | What | Status | Source |
 |---|---|---|---|
 | `0x80035760` | XA music play: `play(track, flag)`. Track < 32; file = track >> 3, channel = track & 7. Commands Mute, Setfilter, Setmode `0xC8`, ReadS (retried), Demute. Returns 0, or -1 if refused. | Likely (call hits Confirmed at runtime) | `docs/ANSWER_KEY_SESSION_2.md`, `docs/ENDINGS.md`, `notes/FRIDA_PORT_RESEARCH.md` |
-| `0x80043F5C`, `0x800441CC` | SDK CD control calls used by the play function (`0x800441CC` has its return value retried, like `CdControl`). Which PsyQ name is which: **Unknown** | Likely CD calls | `docs/ANSWER_KEY_SESSION_2.md` |
-| `0x8003564C` | Startup: finds the 4 XA files and fills `0x8008A338` (calls `0x80040FCC`, likely `CdSearchFile`) | Likely | `docs/RESEARCH.md` |
+| `0x80043F5C`, `0x800441CC` | SDK CD control calls used by the play function: `0x80043F5C` = `CdControl`, `0x800441CC` = `CdControlB` (its return value is retried) | Confirmed (PsyQ signature match) | `docs/PSYQ_SIGNATURES.md` |
+| `0x8003564C` | Startup: finds the 4 XA files and fills `0x8008A338` (calls `0x80040FCC` = `CdSearchFile`, Confirmed by signature match) | Likely | `docs/RESEARCH.md` |
 | `0x8008A338` | XA file positions: 4 × `CdlLOC` | Likely | `docs/ANSWER_KEY_SESSION_2.md` |
 | `0x8008A348` | Halfword: bit 0 of the play function's second argument | Purpose Unknown | read from code |
 | `0x8008A34C`, `0x8008A358` | Start position packed as `minute<<16 | second<<8 | sector` | Likely | read from code |

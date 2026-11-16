@@ -1,0 +1,75 @@
+{
+ "image": "C:\\workspace\\integrate-unmerged-20261114\\BAG2_build\\tests\\integrate-unmerged-20261114\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2401/mcp",
+ "checks": [
+  {
+   "name": "no old PAD entry ran during boot and card load",
+   "ok": true,
+   "pc": "0x800402FC"
+  },
+  {
+   "name": "WIDESCREEN bit set",
+   "ok": true,
+   "flag": "0x81"
+  },
+  {
+   "name": "cull routine 8004BD18 runs in the stage 5 match",
+   "ok": true
+  },
+  {
+   "name": "no old PAD entry ran during the match",
+   "ok": true,
+   "pc": "0x800402F4"
+  },
+  {
+   "name": "match keeps running after the checks",
+   "ok": false,
+   "state": 15,
+   "counter": [
+    0,
+    0
+   ],
+   "stage": 5
+  }
+ ],
+ "breakpoints_after_boot": [
+  {
+   "address": "0x8004BBC8",
+   "type": "execute",
+   "enabled": true,
+   "hit_count": 0
+  },
+  {
+   "address": "0x8004BC58",
+   "type": "execute",
+   "enabled": true,
+   "hit_count": 0
+  },
+  {
+   "address": "0x8004BCE8",
+   "type": "execute",
+   "enabled": true,
+   "hit_count": 0
+  }
+ ],
+ "breakpoints_end": [
+  {
+   "address": "0x8004BBC8",
+   "type": "execute",
+   "enabled": true,
+   "hit_count": 0
+  },
+  {
+   "address": "0x8004BC58",
+   "type": "execute",
+   "enabled": true,
+   "hit_count": 0
+  },
+  {
+   "address": "0x8004BCE8",
+   "type": "execute",
+   "enabled": true,
+   "hit_count": 0
+  }
+ ]
+}

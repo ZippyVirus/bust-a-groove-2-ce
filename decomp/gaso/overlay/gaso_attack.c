@@ -15,6 +15,12 @@
  * Frida's wolf, Hamm's burger and Pinky's cards; the effect is visual and sound, plus the
  * victim pose clip it lends.
  *
+ * Parry (NEW CE code, 2026-11-12, decomp/ports/port_reflect.h): the result is read as native BAG2
+ * effects read it (Heat_CheckArrival 801CC860). When the opponent counters, the jar leaves the
+ * parrier and drops onto Gas-O himself at the native arrival time, the pose is lent to him (the
+ * exe plays HitReactionClip[Gas-O][0] = 0x6C on the original attacker when a reflected attack
+ * lands) and a re-counter sends it back again. BAG1 only ever dropped the jar on side ^ 1.
+ *
  * Source: BAG1 USA PLAYER1E/P_GAS_A1.DFS, DBI_ child, body loaded at 801DA778 (P2 copy
  * P_GAS_B1 at 801DDF94 is the same code apart from the prop pointer 80069388); full listing
  * notes/gaso_port/research/gas_overlay.asm.
@@ -115,6 +121,7 @@ typedef struct {                  /* libgpu POLY_FT4, 0x28 bytes */
 } POLY_FT4;
 
 #include "gaso_attack.h"
+#include "../../ports/port_reflect.h"
 
 /* ---- resident BAG2 executable (tools/gaso_overlay.py FUNCTIONS / GLOBALS) ---- */
 extern VECTOR *ApplyMatrixLV(MATRIX *m, VECTOR *v, VECTOR *out);     /* 8004588C = BAG1 8004ACCC */
@@ -236,8 +243,10 @@ static struct {
     s32 ring2[2];        /* 801DDF6C: top ring radius */
     s32 gas_v[2];        /* 801DDF74: texture rows of the gas (0x1F..0x3F) */
     s32 elapsed;         /* 801DDF7C */
-    s32 pair;            /* 801DDF84: last target index (0, or 1 for a pair) */
-    s32 hit;             /* 801DDF88: result state, -1 = attack not resolved yet */
+    s8 pair;             /* 801DDF84: last target index (0, or 1 for a pair) */
+    s8 hit;              /* 801DDF88: result state, -1 = attack not resolved yet */
+    PortPair R;          /* NEW CE: who drops the jar on whom (BAG1 s32 pair/hit narrowed to make room:
+                          * G may not grow, test_gaso_overlay's +0x3EA7 limit) */
     s32 cough_timer;     /* 801DDF90 */
     s16 start_at;        /* 801DDF80: frames left - 16 */
     s8 active;           /* 801DDF24 */
@@ -329,9 +338,11 @@ NOINLINE static s32 own_len(u8 *c, s32 v)
     return v * base / BAG1_GASO_SCALE;
 }
 
+/* NEW CE: the jar's current target side (BAG1: always c[CHAR_SIDE] ^ 1). */
 NOINLINE static u8 *target(u8 *c, int i)
 {
-    return g_actor[c[CHAR_SIDE] ^ 1][i];
+    (void)c;
+    return g_actor[G.R.dst][i];
 }
 
 NOINLINE static u8 *own_tex(u8 *c)
@@ -736,7 +747,7 @@ NOINLINE static void pose_watch(void)
  * while recover_bars is above 0. */
 NOINLINE static void hit_update(u8 *c)
 {
-    u8 *opp = g_match_side[c[CHAR_SIDE] ^ 1];
+    u8 *opp = g_match_side[G.R.dst];          /* NEW CE: the target, Gas-O after a reflect */
 
     switch (G.hit) {
     case 0:
@@ -875,19 +886,16 @@ NOINLINE static int has_pair(u8 *c)
     return o1 && o1[0] == 1;
 }
 
-/* 801DAAA4: every attack event resets the effect; value 1 starts it. The jar starts falling
- * 16 frames before the request ends. The victim pose is lent from here, a bar or more before
- * the exe requests the hit reaction (BAG2 only). */
-void gas_attack(u8 *c, int value, int frames)
+/* 801DAAA4 (the reset part, shared by the attack event and the NEW CE reflect): the jar over
+ * the current target, starting to fall start_at frames from now. */
+NOINLINE static void gas_aim(u8 *c, int start_at)
 {
     int i;
 
     pose_return_all();                   /* a new attack ends the last one's loan */
     G.lent[0].seen = 0;
     G.lent[1].seen = 0;
-    G.start_at = (s16)(frames - 0x10);
-    if (value == 1)
-        G.active = 1;
+    G.start_at = (s16)start_at;
     G.pair = target(c, 0) ? has_pair(c) : -1;
     for (i = 0; i <= G.pair; i++) {
         u8 *o = target(c, i);
@@ -908,8 +916,29 @@ void gas_attack(u8 *c, int value, int frames)
     G.hit = -1;
     G.cough_on = 0;
     G.cough_timer = 0;
-    if (value == 1)
+}
+
+/* 801DAAA4: every attack event resets the effect; value 1 starts it. The jar starts falling
+ * 16 frames before the request ends. The victim pose is lent from here, a bar or more before
+ * the exe requests the hit reaction (BAG2 only). */
+void gas_attack(u8 *c, int value, int frames)
+{
+    port_pair_arm(&G.R, c);              /* NEW CE: aimed at the opponent */
+    gas_aim(c, frames - 0x10);
+    if (value == 1) {
+        G.active = 1;
         pose_lend(c);
+    }
+}
+
+/* NEW CE (port_reflect.h, after native Heat_Relaunch 801CC7A4): the parrier sends the jar back.
+ * It vanishes from the parrier (the loan goes back) and drops onto the new target so that it
+ * lands at the native arrival time (the fall takes 16 frames, as at his own attack); the pose
+ * is lent to the new target before the next judgement can request it. */
+NOINLINE static void gas_reflect(u8 *c)
+{
+    gas_aim(c, port_reflect_arrive(c) - 0x10);
+    pose_lend(c);
 }
 
 /* 801DAF54 (+ BAG2's pose_watch) */
@@ -919,11 +948,13 @@ void gas_frame(u8 *c)
 
     pose_watch();
     if (G.active == 1) {
+        switch (port_result(&G.R, c)) {  /* NEW CE: BAG1 had no reflect; read on the judgement */
+        case PORT_HIT: case PORT_DODGED: G.hit = 0; break;
+        case PORT_REFLECT: gas_reflect(c); break;
+        }
         G.elapsed += g_frame_step;
         if (G.start_at < G.elapsed) {
             jar_update(c);
-            if (G.hit == -1 && g_match_side[c[CHAR_SIDE]][SIDE_ATTACK] != 1)
-                G.hit = 0;
             hit_update(c);
         }
     }
@@ -942,4 +973,5 @@ void gas_reset(void)
      * back into tables that may no longer exist */
     G.lent[0].actor = 0;
     G.lent[1].actor = 0;
+    G.R.armed = 0;
 }

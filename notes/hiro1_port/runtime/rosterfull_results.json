@@ -1,0 +1,73 @@
+{
+ "mode": "rosterfull",
+ "image": "C:\\workspace\\candidate-build-20261112\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2381/mcp",
+ "checks": [
+  {
+   "name": "full match: reached the end of the match and left it",
+   "ok": true,
+   "states": [
+    33,
+    15,
+    20
+   ],
+   "seconds": 94
+  },
+  {
+   "name": "full match: P1 danced many clips",
+   "ok": true,
+   "clips": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    15,
+    17,
+    20,
+    22,
+    24,
+    25,
+    26,
+    27,
+    32,
+    33,
+    35,
+    36,
+    37,
+    50,
+    51,
+    52,
+    54,
+    57,
+    66,
+    71,
+    73,
+    74,
+    79,
+    94,
+    103,
+    58916
+   ]
+  },
+  {
+   "name": "full match: P1 played the attack clip 74",
+   "ok": true,
+   "seen": [
+    74
+   ]
+  }
+ ],
+ "shots": [
+  "rosterfull_clip74.png",
+  "rosterfull_01_full_end.png"
+ ]
+}

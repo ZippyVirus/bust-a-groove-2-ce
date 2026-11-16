@@ -1,0 +1,41 @@
+﻿== gvs_11_heat_robo1
+PASS ring reaches stage 11 {'previewed': 11}
+PASS vs heat v robo1 on 11: dances past beat 8 {'beats': [9, 28], 'p': [(0, 0), (26, 0)]}
+PASS vs heat v robo1 on stage 11: giants [1] {'state': {'t': 331252.2, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 26], 'a': [
+PASS still the same after 40 s {'state': {'t': 331293.63, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 26], 'a': [{'id': 0, 'si
+ALL PASS []
+== gvs_11_robo1_heat
+PASS ring reaches stage 11 {'previewed': 11}
+PASS vs robo1 v heat on 11: dances past beat 8 {'beats': [10, 28], 'p': [(25, 0), (0, 0)]}
+PASS vs robo1 v heat on stage 11: giants [0] {'state': {'t': 331352.78, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [25, 0], 'a': 
+PASS still the same after 40 s {'state': {'t': 331394.37, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [25, 0], 'a': [{'id': 25, 's
+ALL PASS []
+== gvs_11_gold_heat
+PASS ring reaches stage 11 {'previewed': 11}
+PASS vs gold v heat on 11: dances past beat 8 {'beats': [9, 28], 'p': [(11, 0), (0, 0)]}
+PASS vs gold v heat on stage 11: giants [0] {'state': {'t': 331452.97, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [11, 0], 'a': [
+PASS still the same after 40 s {'state': {'t': 331494.54, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [11, 0], 'a': [{'id': 11, 's
+ALL PASS []
+== gcamp_robo1
+PASS campaign heat v CPU robo1: dances past beat 8 {'beats': [9, 28], 'p': [(0, 0), (26, 0)]}
+PASS campaign: a Robo stage {'kind': 0, 'track': 198}
+PASS campaign heat v CPU robo1 on stage 25 {'state': {'t': 331535.33, 'stage_kind': 0, 'track': 198, 'game_type': 1, 'route': '0000', 'players': [0, 26], 'a': [
+ALL PASS []
+== gcamp_gold
+PASS campaign heat v CPU gold: dances past beat 8 {'beats': [9, 28], 'p': [(0, 0), (11, 0)]}
+PASS campaign: a Robo stage {'kind': 11, 'track': 0}
+PASS campaign heat v CPU gold on stage 11 {'state': {'t': 331618.1, 'stage_kind': 11, 'track': 0, 'game_type': 1, 'route': '0000', 'players': [0, 11], 'a': [{'i
+ALL PASS []
+== gcamp_gold_robo1
+PASS campaign robo1 v CPU gold: dances past beat 8 {'beats': [10, 29], 'p': [(25, 0), (11, 0)]}
+PASS campaign: a Robo stage {'kind': 11, 'track': 0}
+PASS campaign robo1 v CPU gold on stage 11 {'state': {'t': 331704.76, 'stage_kind': 11, 'track': 0, 'game_type': 1, 'route': '0000', 'players': [25, 11], 'a': [
+ALL PASS []
+== gdebug_25_heat_robo1
+    + FullyQualifiedErrorId : NativeCommandError
+    raise RuntimeError(('cursor failed', cursor(side), index))
+RuntimeError: ('cursor failed', 0, 11)
+== gdebug_11_robo1_heat
+    + FullyQualifiedErrorId : NativeCommandError
+    raise RuntimeError(('cursor failed', cursor(side), index))
+RuntimeError: ('cursor failed', 11, 0)

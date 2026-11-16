@@ -1,0 +1,72 @@
+{
+ "mode": "rosterfull",
+ "image": "C:\\workspace\\kittyn1-port-20261113\\BAG2_build\\tests\\kittyn1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2382/mcp",
+ "checks": [
+  {
+   "name": "full match: reached the end of the match and left it",
+   "ok": true,
+   "states": [
+    33,
+    15,
+    20
+   ],
+   "seconds": 92
+  },
+  {
+   "name": "full match: P1 danced many clips",
+   "ok": true,
+   "clips": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    14,
+    17,
+    19,
+    20,
+    21,
+    23,
+    25,
+    26,
+    33,
+    36,
+    50,
+    52,
+    53,
+    58,
+    63,
+    64,
+    66,
+    71,
+    72,
+    74,
+    76,
+    79,
+    96,
+    105,
+    65535
+   ]
+  },
+  {
+   "name": "full match: P1 played the attack clip 74",
+   "ok": true,
+   "seen": [
+    72,
+    74
+   ]
+  }
+ ],
+ "shots": [
+  "rosterfull_clip72.png",
+  "rosterfull_clip74.png",
+  "rosterfull_01_full_end.png"
+ ]
+}

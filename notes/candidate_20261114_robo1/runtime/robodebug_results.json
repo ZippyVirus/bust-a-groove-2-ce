@@ -1,0 +1,392 @@
+{
+ "mode": "robodebug",
+ "image": "C:\\workspace\\candidate-build-20261112\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2386/mcp",
+ "checks": [
+  {
+   "name": "debug id 38 as P1: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    28
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "debug: slot 25 bound to id 38",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "ROBO-Z"
+   },
+   "window": {
+    "tex": [
+     43594,
+     14041
+    ],
+    "alt_tex": [
+     43704,
+     14041
+    ],
+    "model": [
+     36783,
+     17984
+    ],
+    "alt_model": [
+     37021,
+     17996
+    ],
+    "fever": [
+     37162,
+     5370
+    ]
+   },
+   "packed": "0x19",
+   "roster": "26002600"
+  },
+  {
+   "name": "debug: his track 198",
+   "ok": true,
+   "track": 198
+  },
+  {
+   "name": "debug: his chart (first beat 818)",
+   "ok": true,
+   "chart": "0x801db1f8",
+   "start": 818
+  },
+  {
+   "name": "debug on his stage: VS rule, both tiny, no giant",
+   "ok": true,
+   "state": {
+    "boss": 2,
+    "giant": "0x0",
+    "giant_y": 2147483647,
+    "tiny": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "actors": [
+     {
+      "ptr": "0x80124398",
+      "id": 25,
+      "side": 0,
+      "cpu": 0,
+      "scale": [
+       16,
+       16,
+       16
+      ],
+      "base": [
+       16,
+       16,
+       16
+      ],
+      "anchor": [
+       -1477,
+       1000,
+       -1477
+      ],
+      "spawn": [
+       -1462,
+       1000,
+       -1506
+      ],
+      "clip": 11
+     },
+     null,
+     {
+      "ptr": "0x801a3934",
+      "id": 2,
+      "side": 1,
+      "cpu": 0,
+      "scale": [
+       16,
+       16,
+       16
+      ],
+      "base": [
+       16,
+       16,
+       16
+      ],
+      "anchor": [
+       1469,
+       1000,
+       -1485
+      ],
+      "spawn": [
+       1462,
+       1000,
+       -1506
+      ],
+      "clip": 6
+     },
+     null
+    ],
+    "game_type": 1,
+    "active": 0,
+    "route": "0399",
+    "players": [
+     25,
+     2
+    ],
+    "roster": "26002600"
+   }
+  },
+  {
+   "name": "debug (later): still both tiny",
+   "ok": true,
+   "state": {
+    "boss": 2,
+    "giant": "0x0",
+    "giant_y": 2147483647,
+    "tiny": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "actors": [
+     {
+      "ptr": "0x80124398",
+      "id": 25,
+      "side": 0,
+      "cpu": 0,
+      "scale": [
+       16,
+       16,
+       16
+      ],
+      "base": [
+       16,
+       16,
+       16
+      ],
+      "anchor": [
+       -1479,
+       1000,
+       -1473
+      ],
+      "spawn": [
+       -1462,
+       1000,
+       -1506
+      ],
+      "clip": 0
+     },
+     null,
+     {
+      "ptr": "0x801a3934",
+      "id": 2,
+      "side": 1,
+      "cpu": 0,
+      "scale": [
+       16,
+       16,
+       16
+      ],
+      "base": [
+       16,
+       16,
+       16
+      ],
+      "anchor": [
+       1461,
+       1000,
+       -1489
+      ],
+      "spawn": [
+       1462,
+       1000,
+       -1506
+      ],
+      "clip": 62
+     },
+     null
+    ],
+    "game_type": 1,
+    "active": 0,
+    "route": "0399",
+    "players": [
+     25,
+     2
+    ],
+    "roster": "26002600"
+   }
+  }
+ ],
+ "samples": [
+  {
+   "boss": 2,
+   "giant": "0x0",
+   "giant_y": 2147483647,
+   "tiny": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "actors": [
+    {
+     "ptr": "0x80124398",
+     "id": 25,
+     "side": 0,
+     "cpu": 0,
+     "scale": [
+      16,
+      16,
+      16
+     ],
+     "base": [
+      16,
+      16,
+      16
+     ],
+     "anchor": [
+      -1477,
+      1000,
+      -1477
+     ],
+     "spawn": [
+      -1462,
+      1000,
+      -1506
+     ],
+     "clip": 11
+    },
+    null,
+    {
+     "ptr": "0x801a3934",
+     "id": 2,
+     "side": 1,
+     "cpu": 0,
+     "scale": [
+      16,
+      16,
+      16
+     ],
+     "base": [
+      16,
+      16,
+      16
+     ],
+     "anchor": [
+      1469,
+      1000,
+      -1485
+     ],
+     "spawn": [
+      1462,
+      1000,
+      -1506
+     ],
+     "clip": 6
+    },
+    null
+   ],
+   "game_type": 1,
+   "active": 0,
+   "route": "0399",
+   "players": [
+    25,
+    2
+   ],
+   "roster": "26002600"
+  },
+  {
+   "boss": 2,
+   "giant": "0x0",
+   "giant_y": 2147483647,
+   "tiny": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "actors": [
+    {
+     "ptr": "0x80124398",
+     "id": 25,
+     "side": 0,
+     "cpu": 0,
+     "scale": [
+      16,
+      16,
+      16
+     ],
+     "base": [
+      16,
+      16,
+      16
+     ],
+     "anchor": [
+      -1479,
+      1000,
+      -1473
+     ],
+     "spawn": [
+      -1462,
+      1000,
+      -1506
+     ],
+     "clip": 0
+    },
+    null,
+    {
+     "ptr": "0x801a3934",
+     "id": 2,
+     "side": 1,
+     "cpu": 0,
+     "scale": [
+      16,
+      16,
+      16
+     ],
+     "base": [
+      16,
+      16,
+      16
+     ],
+     "anchor": [
+      1461,
+      1000,
+      -1489
+     ],
+     "spawn": [
+      1462,
+      1000,
+      -1506
+     ],
+     "clip": 62
+    },
+    null
+   ],
+   "game_type": 1,
+   "active": 0,
+   "route": "0399",
+   "players": [
+    25,
+    2
+   ],
+   "roster": "26002600"
+  }
+ ],
+ "shots": [
+  "robodebug_debug_match.png",
+  "robodebug_debug_match2.png"
+ ]
+}

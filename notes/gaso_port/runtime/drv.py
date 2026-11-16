@@ -227,7 +227,7 @@ def debug_stage(slot, obj=None, p1_cpu=None, p2_cpu=None):
         tap('Cross', .8)
     else:
         raise RuntimeError('debug picker did not reach the stage choice')
-    for _ in range(18):
+    for _ in range(24):                     # the ring has 20+ slots since the ports (was 18)
         if read(0x80096F56, 1) == slot:
             break
         tap('Right', .35)

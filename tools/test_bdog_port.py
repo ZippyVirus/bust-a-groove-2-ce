@@ -81,6 +81,8 @@ class BurgerDogPortTests(unittest.TestCase):
             struct.unpack_from('<4H', c, 12 + struct.unpack_from('<I', c, 8)[0])[0] == 960
         for row in (93, 94, 165, 166):
             mine, retail = f.kids(self.game[row]), f.kids(self.retail[row])
+            import stage11_view as V                  # the rider-view offset patches are the only change
+            mine = [V.unview(m, r) for m, r in zip(mine, retail)] if len(mine) == len(retail) else mine
             self.assertEqual([c for c in mine if not sheet(c)], [c for c in retail if not sheet(c)], row)
         self.assertEqual(struct.unpack('<H', exe_row(self.exe, 'WinnerVoiceId', 0))[0], 0x1007)
         self.assertEqual(struct.unpack('<H', exe_row(self.exe, 'CharAnimBlock', 0, 0))[0], 20)
@@ -133,6 +135,22 @@ class BurgerDogPortTests(unittest.TestCase):
                 self.assertEqual(row(t, side), exe_row(self.exe, t, side, 0), (t, side))
             self.assertEqual(roster.bound_bytes(self.archive, ID, side, N.reserved('PropClass') + roster.SLOT_FIRST
                                                 + side - roster.PROP_FIRST, 1), bytes([4 ^ (roster.SLOT_FIRST + side)]))
+
+    def test_floor_offset(self):
+        """BAG1 lowers him 80 (BAG1 bind 800309D0..80030A04, id 13): his record writes -52 (byte -13 x 4) into the
+        slot's floor-offset byte, and Actor_BindData reads ids 12..26 from that table (tools/roster.py)."""
+        self.assertEqual(ME['bag1_draw_offset'], -80)
+        for side in range(2):
+            got = roster.bound_bytes(self.archive, ID, side, roster.DRAW_OFFSET_TABLE + roster.SLOT_FIRST + side
+                                     - roster.DRAW_OFFSET_FIRST, 1)
+            self.assertEqual(struct.unpack('b', got)[0] * 4, -52, side)
+        t = roster.DRAW_OFFSET_TABLE
+        self.assertEqual(struct.unpack_from('<15I', self.exe, at(roster.DRAW_OFFSET_HOOK)),
+                         (0x92220004, 0, 0x2442FFF4, 0x2C41000F, 0x1020000A, 0x3C038005,
+                          0x3C010000 | (t + 0x8000) >> 16, 0x24210000 | t & 0xFFFF, 0x00220821, 0x80240000, 0,
+                          0x00042080, 0xAFA40014, 0, 0x3C038005))
+        table = struct.unpack_from('15b', self.exe, at(t))
+        self.assertEqual([v * 4 for v in table], [-88, -80, -88, -40, -236, -144] + [0] * 9)
 
     def test_record_window_rows_are_his_rows(self):
         _, rows = D.read_header(self.archive)

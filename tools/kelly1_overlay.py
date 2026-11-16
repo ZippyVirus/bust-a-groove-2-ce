@@ -31,13 +31,18 @@ import pinky_overlay as P
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT/'decomp/kelly1/overlay'
-SOURCES = ('kelly1_overlay', 'kelly1_attack')
+SOURCES = ('kelly1_overlay', 'kelly1_attack', 'kelly1_hair')
 EFFECT_OBJECT = 'kelly1_attack'
+EFFECT_OBJECTS = ('kelly1_attack', 'kelly1_hair')   # both share the effect room
 WORK = ROOT/'BAG2_build/generated/kelly1/overlay'
 P1, P2 = BASES = P.BASES                   # overlay body, P1 / P2
 TEX_ROWS = (97, 98)                       # BAG2 Kelly costume 1 (pinky_assets.TEX_ROWS)
 BODY_SIZE = P.BODY_SIZE                   # 25068, both sides
-EFFECT = P.TAROT                          # (0x1E4, 0x3DBC)
+# BAG2 Kelly's id-4 pose entry (exe 8002C128 calls +0x3AEC, 801CFFFC / 801D7650) is inside the tarot range: since
+# 2026-11-10 (template_branches) her slot takes that branch, so kelly1_pose stands there and the effect room ends
+# at it. Both are inside P.TAROT, which audit_dead_range still proves dead as a whole.
+POSE_ENTRY = 0x3AEC
+EFFECT = (P.TAROT[0], POSE_ENTRY)          # (0x1E4, 0x3AEC)
 # routine -> (offset in BAG2 Kelly's overlay body, room, data sections linked after it): Pinky's placement
 ROUTINES = {
     'kelly1_node_map': (0x3DBC, 0x228, ('map',)),
@@ -45,7 +50,11 @@ ROUTINES = {
     'kelly1_frame': (0x4D24, 0xF4, ()),
     'kelly1_init': (0x4E1C, 0xF0, ('init',)),
     'kelly1_attack': (0x4A70, 8, ()),
+    'kelly1_pose': (POSE_ENTRY, P.TAROT[1] - POSE_ENTRY, ()),   # 0x2D0 up to the node map
 }
+# Entries the executable calls directly (not through a table): the id-4 pose branch 8002C128.
+DIRECT_ENTRIES = {'pose (id 4, 8002C128)': POSE_ENTRY}
+DIRECT_ROLES = {'pose (id 4, 8002C128)': 'kelly1_pose'}
 LIVE_ENTRIES = P.LIVE_ENTRIES              # HandlerA + the five routines (exe tables at id 4)
 ROLES = {'Init': 'kelly1_node_map', 'Event': 'kelly1_hand', 'HandlerB': 'kelly1_frame',
          'Setup': 'kelly1_init', 'HandlerC': 'kelly1_attack'}
@@ -58,6 +67,14 @@ FUNCTIONS = {
     'MoveImage': (0x800482F4, 0x8004D044, 'identical apart from its internal call and string address '
                   '(heat1_overlay, checked)'),
     'SquareRoot0': (0x800452DC, 0x8004A48C, 'identical apart from its table address (8005C580 -> 80059500)'),
+    # kelly1_hair.c (2026-11-10): BAG2's posing helpers and the hair spring's maths
+    'Pose_BlendMatrix': (0x80012140, 0x80015718, 'the blend 80012AE0 and BAG1 8001602C / 801DB5A0 call at the same '
+                         'place with the same arguments (diff, notes/kelly1_port/OVERLAY.md s9)'),
+    'LoadAverage12': (0x800479DC, 0x8004A7CC, 'the same calls in 80012AE0 and BAG1 8001602C (diff)'),
+    'VectorNormal': (0x8004540C, 0x8004A5BC, 'masked-identical, 12/12 words (strike1_overlay)'),
+    'Dot3': (0x80035C48, 0x80019D0C, 'byte-identical (shorty1_overlay)'),
+    'TransposeMatrix': (0x800462FC, 0x8004BA1C, 'byte-identical (shorty1_overlay)'),
+    'OuterProduct0': (0x80047B4C, 0x8004B408, 'byte-identical, 22 words'),
 }
 # Resident globals at their Studio (pre-relink) address: name -> (address, bytes, BAG1 twin).
 GLOBALS = {
@@ -65,6 +82,8 @@ GLOBALS = {
                                          'g_prim_next')},
     'g_sin': (0x8004F800, 5120 * 2, 0x80051B74),            # byte-identical, 5120 entries (cos at +0x400)
     'g_common_sprites': (0x80055FCC, 6 * 0x30, 0x80058FF4),  # kyotu00.. records (gaso_port/STAGE.md s3)
+    'g_pose_actor': (0x80060E1C, 4, 0x8006937C),             # the id-4 pose branch stores the dancer here
+    **P.REFLECT_GLOBALS,
 }
 TABLES = dict(P.TABLES)                    # g_tex_slots -> CharTexSlots[2][32]
 FLAGS = P.FLAGS
@@ -133,9 +152,10 @@ def link_side(base):
         f'*(.rodata.{name}) ' + ''.join(f'*(.rodata.{d}) ' for d in data) + '}\n'
         for name, (off, room, data) in ROUTINES.items())
     lo, hi = EFFECT
-    e = EFFECT_OBJECT
-    sections += (f' .effect 0x{base + lo:08X} : {{ *{e}.o(.text*) __effect_text_end = .; '
-                 f'*{e}.o(.rodata*) *{e}.o(.data*) *kelly1_overlay.o(.rodata*) }}\n')
+    text = ''.join(f'*{e}.o(.text*) ' for e in EFFECT_OBJECTS)
+    data = ''.join(f'*{e}.o(.rodata*) *{e}.o(.data*) ' for e in EFFECT_OBJECTS)
+    sections += (f' .effect 0x{base + lo:08X} : {{ {text}__effect_text_end = .; '
+                 f'{data}*kelly1_overlay.o(.rodata*) }}\n')
     script = WORK/'kelly1_overlay.ld'
     script.write_text(symbols + 'SECTIONS {\n' + sections +
                       ' /DISCARD/ : { *(.comment) *(.MIPS.*) *(.reginfo) *(.pdr) *(.gnu.*) *(.note*) }\n}\n')

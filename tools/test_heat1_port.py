@@ -66,6 +66,8 @@ class Heat1PortTests(unittest.TestCase):
             struct.unpack_from('<4H', c, 12 + struct.unpack_from('<I', c, 8)[0])[0] == 960
         for row in (93, 94, 165, 166):
             mine, retail = f.kids(self.game[row]), f.kids(self.retail[row])
+            import stage11_view as V                  # the rider-view offset patches are the only change
+            mine = [V.unview(m, r) for m, r in zip(mine, retail)] if len(mine) == len(retail) else mine
             self.assertEqual([c for c in mine if not sheet(c)], [c for c in retail if not sheet(c)], row)
         for c in range(2):
             for s in range(2):

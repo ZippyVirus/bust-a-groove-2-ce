@@ -1,0 +1,94 @@
+{
+ "mode": "natives",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "native Shorty: dances past beat 8",
+   "ok": true,
+   "p": [
+    [
+     5,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "id": 5,
+   "companion": "0x20c"
+  },
+  {
+   "name": "native Pander: dances past beat 8",
+   "ok": true,
+   "p": [
+    [
+     6,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "id": 6,
+   "companion": "0x206"
+  },
+  {
+   "name": "native Kitty-N: dances past beat 8",
+   "ok": true,
+   "p": [
+    [
+     7,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "id": 7,
+   "companion": null
+  },
+  {
+   "name": "native Capoeira: dances past beat 8",
+   "ok": true,
+   "p": [
+    [
+     10,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "id": 10,
+   "companion": "0x20a"
+  },
+  {
+   "name": "native Chichi: dances past beat 8",
+   "ok": true,
+   "p": [
+    [
+     14,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "id": 14,
+   "companion": "0x20e"
+  }
+ ],
+ "shots": [
+  "natives_native_Shorty.png",
+  "natives_native_Pander.png",
+  "natives_native_Kitty-N.png",
+  "natives_native_Capoeira.png",
+  "natives_native_Chichi.png"
+ ]
+}

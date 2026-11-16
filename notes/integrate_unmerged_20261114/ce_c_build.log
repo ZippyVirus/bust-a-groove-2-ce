@@ -1,0 +1,19 @@
+Timing code/data plus entry veneers: 16008 bytes, capacity 16164
+Traceback (most recent call last):
+  File "C:\workspace\integrate-unmerged-20261114\tools\ce_build.py", line 266, in <module>
+    main()
+    ~~~~^^
+  File "C:\workspace\integrate-unmerged-20261114\tools\ce_build.py", line 137, in main
+    validate_profile(args.experiment, args.costume)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\workspace\integrate-unmerged-20261114\tools\ce_ghidra.py", line 408, in validate_profile
+    raise ValueError('Exported Ghidra edits belong to a different build profile. '
+                     'Use Build Candidate in Ghidra, or export the intended workspace first.')
+ValueError: Exported Ghidra edits belong to a different build profile. Use Build Candidate in Ghidra, or export the intended workspace first.
+MIPS integration allowlist: IconGroup_SetPosition, IconGrid_ClearCursorBits, Cursor_MarkIcon, Motion_AccelToward, Motion_EaseToward, Motion_DecayVelocity, CE_DebugSelect_Update, CE_DebugGameFlowInit, CE_EndingViewerDispatch, GameFlow_FinishMatch, CE_DebugScene_LoadStep, Xa_ApplyTrackVolume, Portrait_Upload, CharacterCursor_Init, IconGrid_Initialize, CharacterSelect_LoadUnlocks, SelectMusic_Start, Profile_FormatText, FormatDecimal, IconGrid_DrawCursor, NameLabel_Draw, Profile_Draw, Heading_Draw, CommandModeLabel_Draw, PolyFT4_DrawRect, Tile_Draw, LineG2_Draw, CharacterSelect_Update, ScreenFade_UpdateExit, SelectState_Setup, SelectState_Choosing, SelectState_BeginExit, CharacterSelect_TryCommit, CommandMode_Input, CharacterCursor_Input, SelectCursors_Setup, Challenger_Begin, SelectState_Challenger, IconGrid_Draw, PlayerPanel_Draw, PlayerTag_Draw, PanelBackground_Draw, PlayerPanel_DrawChoosing, PlayerPanel_DrawCommandMode, PlayerPanel_DrawDecided, Sprite_DrawWaveStrips, CharacterSelect_Init, SelectAssets_Load, CE_Select_LoadIconsAndDescriptors, CE_IconGrid_InitWrapper, Options_PopupAnimateOpen, Options_TransitionUpdate, Options_TransitionStart, Options_TransitionAtPeak, Selection_ApplyMirrorCostume, SelectState_ExitFade, StagePreview_Upload, FridaCamera_Update, FridaCamera_Angle. Other function bodies are compiled for diagnostics only, not linked into the disc.
+Compiled 10 C tables and 59 MIPS functions; 0 guarded regions. Plan: C:\workspace\integrate-unmerged-20261114\BAG2_build\generated\c_source\plan.json
+C tables and MIPS functions synced and exported. Existing Ghidra edits and analysis preserved.
+
+Exported changes in 29 components to patches/ghidra/edits.json.
+
+Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 'C:\\workspace\\integrate-unmerged-20261114\\tools\\ce_build.py', 'build']' returned non-zero exit status 1.

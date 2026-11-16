@@ -1,0 +1,6 @@
+PASS no old PAD entry ran during boot and card load {'pc': '0x800402FC'}
+PASS WIDESCREEN bit set {'flag': '0x81'}
+PASS cull routine 8004BD18 runs in the stage 5 match {}
+PASS no old PAD entry ran during the match {'pc': '0x800402F4'}
+FAIL match keeps running after the checks {'state': 15, 'counter': (0, 0), 'stage': 5}
+FAILED: ['match keeps running after the checks']

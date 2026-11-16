@@ -1,0 +1,75 @@
+{
+ "mode": "camp",
+ "image": "C:\\workspace\\disc-compact-20261112\\BAG2_build\\tests\\disc-compact-20261112\\BAG2CE_USA.cue",
+ "bin_sha256": "17bbea9889e84d9c7731bc50f6d0f66b4584203328915322dd119052a8915ee6",
+ "endpoint": "http://127.0.0.1:2392/mcp",
+ "checks": [
+  {
+   "name": "camp: match state 15 reached and frames advance",
+   "ok": true,
+   "state": 15,
+   "frames": [
+    4297,
+    4898,
+    5499,
+    6100
+   ]
+  },
+  {
+   "name": "Burger Dog side 1: bound to slot 25, window rows point at its compacted rows",
+   "ok": true,
+   "slot": 25,
+   "got": {
+    "tex": [
+     39525,
+     12001
+    ],
+    "alt_tex": [
+     39619,
+     12001
+    ],
+    "model": [
+     32700,
+     17780
+    ],
+    "alt_model": [
+     32924,
+     17780
+    ],
+    "fever": [
+     33063,
+     4334
+    ]
+   },
+   "want": {
+    "tex": [
+     39525,
+     12001
+    ],
+    "alt_tex": [
+     39619,
+     12001
+    ],
+    "model": [
+     32700,
+     17780
+    ],
+    "alt_model": [
+     32924,
+     17780
+    ],
+    "fever": [
+     33063,
+     4334
+    ]
+   }
+  },
+  {
+   "name": "ONE PLAYER campaign",
+   "ok": true,
+   "gametype": 1,
+   "p2": 3
+  }
+ ],
+ "cdrom": "{\"has_media\": true, \"disc_region\": \"NTSC-U\", \"is_ps1_disc\": true, \"is_audio_cd\": false, \"current_sub_image\": 0, \"status_register\": \"0x00000018\", \"current_lba\": 45830, \"current_track\": 1, \"track_count\": 1, \"media_path\": \"C:\\\\Bust a Groove 2 CE\\\\BAG2_build\\\\tests\\\\disc-compact-20261112\\\\BAG2CE_USA.cue\"}"
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "about": "Proposed analysis-only Main Executable annotations. Preserve existing non-default names. Not applied to canonical Studio in this worker; integration owner must serialize application and refresh context packs. Readable reconstruction/differential coverage, not source ownership or exact compiled-byte matching.",
+  "externals": [
+    {
+      "address": "800358C8",
+      "component": "Main Executable",
+      "name": "Xa_StopNow",
+      "confidence": "Confirmed",
+      "evidence": "Untouched USA 800358C8..8003592F: mute once, retry pause until accepted, clear track/elapsed/flags, reapply gain. retail_xa_helpers.c; 512 differential cases per retail/CE-prelink/CE-linked track, SDK calls stubbed; gameplay_xa_verification.json."
+    },
+    {
+      "address": "80035930",
+      "component": "Main Executable",
+      "name": "Xa_SeekFile",
+      "confidence": "Confirmed",
+      "evidence": "Untouched USA 80035930..8003599F: only idle track, signed track/8 truncating toward zero, retry command 0x15 with four-byte file position. CE table base 80038988 replaces retail 8008A338. Shared C and differential cases in feature_integration."
+    },
+    {
+      "address": "800359A0",
+      "component": "Main Executable",
+      "name": "Xa_ApplyCdMixVolume",
+      "confidence": "Confirmed",
+      "evidence": "Untouched USA 800359A0..800359F7: narrow gain to byte; config 8005E6B8 zero yields {gain,0,gain,0}; nonzero yields four copies of gain>>1; CdMix at 8004431C. retail_xa_helpers.c; tested retail and candidate prelink/linked branches."
+    },
+    {
+      "address": "800359F8",
+      "component": "Main Executable",
+      "name": "Xa_QueryPackedReadPosition",
+      "confidence": "Confirmed",
+      "evidence": "Untouched USA 800359F8..80035A7F: idle writes FFFFFFFF to 8008A34C; active calls 800441CC command 0x10 into 8008A328, ignores return, writes reply[0]<<16|reply[1]<<8|reply[2] if signed reply[1]>=0. No elapsed-counter increment. Shared C and 1536 differential cases across retail/CE-prelink/CE-linked."
+    },
+    {
+      "address": "80035A80",
+      "component": "Main Executable",
+      "name": "Xa_RequestFade",
+      "confidence": "Confirmed",
+      "evidence": "Untouched USA 80035A80..80035AA7: narrow duration to byte in 8008A330/31, OR bit 1 into u16 8008A348. Shared C and differential cases include zero, byte wrap, all other flag bits preserved. Zero-duration caller safety unproved."
+    }
+  ],
+  "globals": [
+    {
+      "address": "8008A34C",
+      "component": "Main Executable",
+      "name": "g_XaPackedReadPosition",
+      "confidence": "Confirmed",
+      "evidence": "800359F8 writes three raw result bytes or idle FFFFFFFF. 8008A354 is a distinct elapsed counter. CE linked address 8008B7EC. Name denotes representation; no claim of decoded sector/LBA units."
+    }
+  ]
+}

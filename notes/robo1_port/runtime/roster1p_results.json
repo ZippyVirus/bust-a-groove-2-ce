@@ -1,0 +1,79 @@
+{
+ "mode": "roster1p",
+ "image": "C:\\workspace\\robo1-port-20261113\\BAG2_build\\tests\\robo1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2386/mcp",
+ "checks": [
+  {
+   "name": "campaign id 36 as P1: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    25
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     12,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "campaign: slot 25 bound to id 38",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "ROBO-Z"
+   },
+   "window": {
+    "tex": [
+     42678,
+     14041
+    ],
+    "alt_tex": [
+     42788,
+     14041
+    ],
+    "model": [
+     36047,
+     17983
+    ],
+    "alt_model": [
+     36285,
+     17995
+    ],
+    "fever": [
+     36426,
+     5370
+    ]
+   },
+   "packed": "0x19",
+   "roster": "26002600"
+  },
+  {
+   "name": "campaign: P1 stored as slot 25",
+   "ok": true,
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     12,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "roster1p_01_1p_select.png",
+  "roster1p_02_1p_after_commit.png",
+  "roster1p_03_1p_map.png",
+  "roster1p_04_1p_match.png"
+ ]
+}

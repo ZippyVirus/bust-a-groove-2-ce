@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "about": "Manually reviewed analysis-only legacy reconstruction. Confirmed refers to a role established by untouched USA or named candidate/patch bytes, not compiled equivalence. Historical CE producers and bounded fragments are separately recorded and MUST NOT rename active replacement functions. No byte authority transferred.",
+  "externals": [
+    {
+      "address": "8001FE24",
+      "component": "Main Executable",
+      "name": "Campaign_InitNewRun",
+      "confidence": "Confirmed",
+      "evidence": "Untouched USA 8001FE24..8001FEF3 (208 bytes), readable/boot_campaign.c and notes/decomp_audit_20261113/legacy_byte_listings.txt. Clears word FBA4 and byte FB61 before rand; signed remainder 4 stored to FB50; FB51/FB71 clear; seventeen route-node states initialized; remaining player/progression stores retain widths. CE return is redirected to restore stub. Static reconciliation only. Existing canonical name preserved."
+    },
+    {
+      "address": "8002ED98",
+      "component": "Main Executable",
+      "name": "CE_UpdateLogos",
+      "confidence": "Confirmed",
+      "evidence": "NEW CE 80-byte wrapper from skip_startup_logos.patch, byte-identical in pinned candidate prelink. ORs pad edges; Start sets logo=4, else Cross sets phase=3/frame=59; tails into Title_UpdateLogos. Analysis-only C, no installed replacement or new runtime claim."
+    }
+  ],
+  "sections": [
+    {
+      "component": "Title and Options",
+      "program": "/CE Workspace/Title and Options",
+      "functions": [
+        {
+          "entry": "8008F92C",
+          "name": "Title_UpdateLogos",
+          "confidence": "Confirmed",
+          "evidence": "Whole 132-byte untouched USA function reconciled in readable/boot_campaign.c. Calls XA update(0), resident 8002CFCC and 8002C7F0; draws only indices 0..3, otherwise finishes logos. Candidate prelink matches retail body. Drawing helper and resident callees remain binary.",
+          "comment": "Analysis-only retail reconstruction. Legacy CE skip wrapper calls this original body. No compile or runtime equivalence claim."
+        },
+        {
+          "entry": "8008FEF8",
+          "name": "Title_FinishLogos",
+          "confidence": "Confirmed",
+          "evidence": "Whole 64-byte untouched USA function: resident 8002C9CC, clears logo/phase/frame words, writes main state 4. Candidate prelink matches retail body. readable/boot_campaign.c.",
+          "comment": "Analysis-only retail reconstruction; purpose of resident cleanup dependency remains unresolved."
+        },
+        {
+          "entry": "800924F0",
+          "name": "Title_UpdateIntroMovie",
+          "confidence": "Confirmed",
+          "evidence": "Whole 116-byte untouched USA function reconciled in readable/boot_campaign.c. Calls decoder update; Start on either pad calls stop; decoder-inactive sets state 8, overridden to 6 after input stop. Legacy CE changes only immediate 0800 to 0840 at 80092518; other 112 bytes match USA and candidate prelink. Raw Studio C already contains CE mask and therefore was not used as retail proof.",
+          "comment": "Shared readable implementation with separate retail/CE entry wrappers. Decoder bindings 800981B8/800982EC remain binary."
+        }
+      ]
+    },
+    {
+      "component": "Stage Play",
+      "program": "/CE Workspace/Stage Play",
+      "functions": [
+        {
+          "entry": "800925F0",
+          "name": "CE_EndingHostEvents_Legacy",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE 180-byte helper in ending_host_events.patch equals candidate prelink. readable/ending_legacy_fragments.c reconstructs all three cursors, signed negative sentinel/time<=timer checks, callbacks and cursor reloads. Returns 801C9D8C in v1, so C model returning a value in o32 v0 needs an ABI veneer before installation. No full retail Ending_Update claim.",
+          "comment": "Analysis-only legacy CE helper, not a retail decompilation. Calls 80030600 and 8002D230 remain binary."
+        }
+      ]
+    }
+  ],
+  "historical_producer_models": [
+    {"component":"Main Executable","range":"8002ECF0..8002ED47","source":"readable/legacy_ce_dispatch.c:CE_SoundtrackTrack_Legacy","confidence":"Confirmed","evidence":"88-byte soundtrack_select.patch helper equals pinned prelink. Hook site differs due later source compilation; conceptual return models s1 and continuation 80035770, not the physical ABI."},
+    {"component":"Main Executable","range":"8002ED4C..8002ED8B","source":"readable/legacy_ce_dispatch.c:CE_ViewerDispatch_Legacy","confidence":"Confirmed","evidence":"Patch producer reconstructed. Current candidate replaces it with compiled CE_EndingViewerDispatch from decomp/game_flow/c_build/debug_match.c. Current flag test is ==1 and nonviewer tail target 8002DAD0, while historical producer accepts any nonzero flag and tails to 800972BC. Do not rename current function from this model."},
+    {"component":"Main Executable","range":"8002ED8C..8002ED97","source":"readable/legacy_ce_dispatch.c:CE_TitleCancelViewer_Legacy","confidence":"Confirmed","evidence":"Patch clears one flag byte; pinned candidate clears a halfword instead. Historical model only."},
+    {"component":"Main Executable","range":"80018920..8001898B","source":"readable/legacy_ce_dispatch.c:CE_DebugFightDispatch_Legacy","confidence":"Confirmed","evidence":"Full 108-byte patch-defined dispatcher equals pinned candidate prelink; route/current C initialization dependencies are separate. Historical Frida marker rule is costume==2 without character test."},
+    {"component":"Main Executable","range":"8002EDE8..8002EF1B","source":"readable/rivals_fragments.c:CE_RestoreAndRandomizeRoute_Legacy","confidence":"Confirmed","evidence":"Patch-defined restore/fill helper reconstructed. Candidate 8002EE50 jumps directly to 8002EF00; legacy fill is not active. Bytes in that bypassed area now also contain other helpers, so do not infer unused capacity or whole-range ownership."}
+  ],
+  "bounded_fragments": [
+    {"component":"Game Flow","range":"800963BC..800963D3","confidence":"Confirmed","source":"readable/rivals_fragments.c","evidence":"Untouched USA secret_of[opponent] signed-byte lookup vs CE route_secret[route]. Equivalent at retail node9 values only. This is an interior fragment, not a newly recovered function."},
+    {"component":"Main Executable","range":"80034764..8003476F","confidence":"Confirmed","source":"readable/rivals_fragments.c","evidence":"Retail branch gives icon12 when v1 is zero; CE also bounds unsigned id>=12. Interior fragment only."},
+    {"component":"Main Executable","range":"8002EF1C..8002EF6F","confidence":"Confirmed","source":"readable/rivals_fragments.c","evidence":"Legacy remap_v1/remap_a0/map_icon helpers use custom register ABI; current Frida/roster producer changes these locations. Historical models only, no current rename."},
+    {"component":"Stage Play","range":"800926A4..800926C3","confidence":"Confirmed","source":"readable/ending_legacy_fragments.c:CE_EndingInitialBank_LegacyFragment","evidence":"Legacy mid-function bank0 call/state2 store. Current candidate expands the stub through 800926C7 and calls CE_EndingActorIndex at 800240D4. Not a whole function or current implementation."}
+  ]
+}

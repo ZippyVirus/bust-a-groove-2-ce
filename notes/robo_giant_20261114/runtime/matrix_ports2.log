@@ -1,0 +1,48 @@
+﻿== gattack_25_frida_robo1
+PASS ring reaches stage 25 {'previewed': 25}
+PASS attack frida v robo1 on 25: dances past beat 8 {'beats': [9, 28], 'p': [(0, 2), (26, 0)]}
+PASS attack match frida v robo1 on 25 {'state': {'t': 387652.79, 'stage_kind': 0, 'track': 198, 'game_type': 2, 'route': '0099', 'players': [0, 26], 'a': [{'id'
+PASS attack: P1 attack started 
+ALL PASS []
+== gattack_11_frida_gold
+PASS ring reaches stage 11 {'previewed': 11}
+PASS attack frida v gold on 11: dances past beat 8 {'beats': [9, 28], 'p': [(0, 2), (11, 0)]}
+PASS attack match frida v gold on 11 {'state': {'t': 387735.08, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 11], 'a': [{'id': 
+PASS attack: P1 attack started 
+ALL PASS []
+== gattack_25_hamm_robo1
+PASS ring reaches stage 25 {'previewed': 25}
+PASS attack hamm v robo1 on 25: dances past beat 8 {'beats': [9, 28], 'p': [(0, 4), (26, 0)]}
+PASS attack match hamm v robo1 on 25 {'state': {'t': 387802.46, 'stage_kind': 0, 'track': 198, 'game_type': 2, 'route': '0099', 'players': [0, 26], 'a': [{'id':
+PASS attack: P1 attack started 
+ALL PASS []
+== gattack_11_hamm_gold
+PASS ring reaches stage 11 {'previewed': 11}
+PASS attack hamm v gold on 11: dances past beat 8 {'beats': [10, 29], 'p': [(0, 4), (11, 0)]}
+PASS attack match hamm v gold on 11 {'state': {'t': 387885.14, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [0, 11], 'a': [{'id': 0
+PASS attack: P1 attack started 
+ALL PASS []
+== gattack_25_bdog_robo1
+PASS ring reaches stage 25 {'previewed': 25}
+PASS attack bdog v robo1 on 25: dances past beat 8 {'beats': [10, 29], 'p': [(25, 0), (26, 0)]}
+PASS attack match bdog v robo1 on 25 {'state': {'t': 387952.85, 'stage_kind': 0, 'track': 198, 'game_type': 2, 'route': '0099', 'players': [25, 26], 'a': [{'id'
+PASS attack: P1 attack started 
+ALL PASS []
+== gattack_11_bdog_gold
+PASS ring reaches stage 11 {'previewed': 11}
+PASS attack bdog v gold on 11: dances past beat 8 {'beats': [9, 28], 'p': [(25, 0), (11, 0)]}
+PASS attack match bdog v gold on 11 {'state': {'t': 388035.16, 'stage_kind': 11, 'track': 0, 'game_type': 2, 'route': '008b', 'players': [25, 11], 'a': [{'id': 
+PASS attack: P1 attack started 
+ALL PASS []
+== gattack_0_frida_comet
+PASS ring reaches stage 0 {'previewed': 0}
+PASS attack frida v comet on 0: dances past beat 8 {'beats': [9, 24], 'p': [(0, 2), (2, 0)]}
+FAIL attack match frida v comet on 0 {'state': {'t': 388082.96, 'stage_kind': 0, 'track': 0, 'game_type': 2, 'route': '0080', 'players': [0, 2], 'a': [{'id': 0,
+PASS attack: P1 attack started 
+FAILED: ['attack match frida v comet on 0']
+== gattack_0_hamm_comet
+PASS ring reaches stage 0 {'previewed': 0}
+PASS attack hamm v comet on 0: dances past beat 8 {'beats': [9, 24], 'p': [(0, 4), (2, 0)]}
+FAIL attack match hamm v comet on 0 {'state': {'t': 388133.82, 'stage_kind': 0, 'track': 0, 'game_type': 2, 'route': '0080', 'players': [0, 2], 'a': [{'id': 0, 
+PASS attack: P1 attack started 
+FAILED: ['attack match hamm v comet on 0']

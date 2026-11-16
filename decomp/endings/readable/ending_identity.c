@@ -1,6 +1,6 @@
 /* MANUALLY MAINTAINED readable C. Which character's ending the winner gets (2026-11-06).
  * Retail parts decompiled from the USA bytes (Studio Main Executable / Stage Play); CE parts marked NEW CE.
- * Plan and assembly: notes/ending_themes_20261106/ported_secret_ending.py. Gate: tools/test_ending_themes.py
+ * Plan and assembly: notes/ending_themes_20261106/ported_secret_ending.py. Gate: tools/test_ported_ending.py
  * PortedEnding (runs the built helpers in unicorn).
  */
 #include "../../game_flow/readable/bag2_game_flow_types.h"

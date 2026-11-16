@@ -23,7 +23,7 @@ import frida_camera as fc
 
 FRIDA, FRIDA_BASE = 'Frida - Stage', 0x801DB6D8
 HAMM, HAMM_BASE, HAMM_EVENTS = 'Hamm - Stage', 0x801DC1B8, 0x801E8B58
-JUMP_SITE = 0x800189C4         # the director's `j 80018CB8`
+JUMP_SITE = 0x800189C4         # the director's `j 80018CB8` (and its delay slot `lui v0`)
 LIMIT = 0x801E9DA4             # nothing above Gas-O's end is proven safe in VS (docs/PORTING_BAG1.md)
 
 
@@ -48,7 +48,12 @@ def changes(p):
     for name, base, code in ((FRIDA, FRIDA_BASE, fcode), (HAMM, HAMM_BASE, hcode)):
         at = lambda old: base + old - fc.START
         site, n = fc.EVENTS_START - fc.START, fc.EVENTS_END - fc.EVENTS_START
-        out.append((name, at(JUMP_SITE), code[JUMP_SITE - fc.START:JUMP_SITE - fc.START + 4]))
+        # The jump AND its delay slot (2026-11-11): the slot's `lui v0` is the high half of the flags
+        # word the handlers read first (80068704 -> extras). The frozen baselines had no handlers, so
+        # the slot kept BAG1's 0x8007 and the handlers read 8006xxxx instead: Hamm's word there is
+        # 0xFFFFFFFF, so every return to the duo shot ran the win/lose handler and stopped the
+        # director (camera frozen after each solo, user report 2026-11-10); Frida's is 0 (harmless).
+        out.append((name, at(JUMP_SITE), code[JUMP_SITE - fc.START:JUMP_SITE - fc.START + 8]))
         if name == FRIDA:
             out.append((name, at(fc.EVENTS_START), code[site:site + n]))
         else:

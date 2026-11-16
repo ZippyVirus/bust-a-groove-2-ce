@@ -1,0 +1,330 @@
+=== shorty_rt.py soundtrack
+PASS soundtrack page open {'page': 2}
+PASS opens on page 1, PAGE row, not armed {'page': 0, 'row': 1, 'armed': 0}
+PASS page 1: Down x4 reaches KELLY (row 5) {'row': 5}
+PASS page 1: Down wraps to the PAGE row {'row': 1}
+PASS page 1: Up wraps to row 5 {'row': 5}
+PASS Cross arms the PAGE row {'armed': 1}
+PASS Right: page 2 {'page': 1}
+PASS Right wraps to page 1 {'page': 0}
+PASS Left wraps to page 2 {'page': 1}
+PASS Cross disarms on page 2 {'armed': 0}
+PASS page 2: Down reaches KELLY (1G) (row 2) {'row': 2}
+PASS page 2: Down reaches SHORTY (1G) (row 3) {'row': 3}
+PASS page 2: Down wraps to the PAGE row {'row': 1}
+PASS page 2: Up wraps to SHORTY (1G) {'row': 3}
+PASS popup opens on US {'popup': 1, 'choice': 0}
+PASS JP stored: g_Save+0x3B bit 1 set, other bits kept {'before': '0x0', 'after': '0x2'}
+PASS US stored again {'value': '0x0'}
+PASS Triangle leaves SOUNDTRACK {'options_page': 1}
+PASS reopened on page 1 {'options_page': 2, 'page': 0, 'row': 1}
+ALL PASS []
+=== shorty_rt.py rosterdebug
+PASS debug id 34 as P1: dances past beat 8 {'beats': [10, 28], 'p': [(25, 0), (2, 0)]}
+PASS debug: slot 25 bound to id 34 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'SHORTY'}, 'window': {'tex': (53096, 11720), 'alt_tex': (53188, 11716), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed': '0x19', 'roster': '22002200'}
+PASS debug: marker chose her stage 21 {'marker': '0x95'}
+PASS debug: US song (track 200) by default {'track': 200}
+ALL PASS []
+=== shorty_rt.py jpsong
+PASS soundtrack page open {'page': 2}
+PASS JP set {'value': '0x2'}
+PASS DEBUG page {'page': 3}
+PASS JP song match: dances past beat 8 {'beats': [10, 27], 'p': [(25, 0), (2, 0)]}
+PASS JP: added-stage track 203 {'track': 203}
+ALL PASS []
+=== shorty_rt.py rostervs
+PASS vs: ring reaches his stage (Hamm 14) {'previewed': 21, 'slot': 4}
+PASS vs id 34 as P2: dances past beat 8 {'beats': [9, 26], 'p': [(5, 0), (26, 0)]}
+PASS vs: slot 26 bound to id 34 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'SHORTY'}, 'window': {'tex': (46658, 10244), 'alt_tex': (46984, 10240), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed': '0x1a', 'roster': '00220022'}
+PASS vs: P2 stored as slot 26 {'p': [(5, 0), (26, 0)]}
+ALL PASS []
+=== shorty_rt.py roster1p
+PASS campaign id 34 as P1: dances past beat 8 {'beats': [9, 23], 'p': [(25, 0), (16, 0)]}
+PASS campaign: slot 25 bound to id 34 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'SHORTY'}, 'window': {'tex': (53096, 11720), 'alt_tex': (53188, 11716), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed': '0x19', 'roster': '22002200'}
+PASS campaign: P1 stored as slot 25 {'p': [(25, 0), (16, 0)]}
+ALL PASS []
+=== shorty_rt.py rostercpu
+PASS campaign id 34 as the CPU: dances past beat 8 {'beats': [9, 27], 'p': [(0, 0), (26, 0)]}
+PASS campaign cpu: slot 26 bound to id 34 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'SHORTY'}, 'window': {'tex': (46658, 10244), 'alt_tex': (46984, 10240), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed': '0x1a', 'roster': '00220022'}
+PASS campaign cpu: route value became slot 26, stage 0 host {'p': [(0, 0), (26, 0)]}
+ALL PASS []
+=== shorty_rt.py rostermirror
+PASS mirror id 32 v id 32: dances past beat 8 {'beats': [9, 24], 'p': [(25, 0), (26, 1)]}
+PASS mirror: both slots, costumes differ {'p': [(25, 0), (26, 1)]}
+PASS mirror P1: slot 25 bound to id 34 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'SHORTY'}, 'window': {'tex': (53096, 11720), 'alt_tex': (53188, 11716), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed': '0x19', 'roster': '22222222'}
+PASS mirror P2: slot 26 bound to id 34 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'SHORTY'}, 'window': {'tex': (46658, 10244), 'alt_tex': (46984, 10240), 'model': (46739, 19631), 'alt_model': (47064, 19631), 'fever': (47218, 4104)}, 'packed': '0x3a', 'roster': '22222222'}
+ALL PASS []
+=== shorty_rt.py natives
+PASS native Shorty: dances past beat 8 {'p': [(5, 0), (2, 0)], 'id': 5, 'companion': '0x20c'}
+PASS native Pander: dances past beat 8 {'p': [(6, 0), (2, 0)], 'id': 6, 'companion': '0x206'}
+PASS native Kitty-N: dances past beat 8 {'p': [(7, 0), (2, 0)], 'id': 7, 'companion': None}
+PASS native Capoeira: dances past beat 8 {'p': [(10, 0), (2, 0)], 'id': 10, 'companion': '0x20a'}
+PASS native Chichi: dances past beat 8 {'p': [(14, 0), (2, 0)], 'id': 14, 'companion': '0x20e'}
+ALL PASS []
+=== feverend.py
+files [(120494, 147654, '//XA/BUST2_03.XA'), (246326, 270926, '//XA/BUST2E22.XA'), (270926, 273030, '//XA/BUST2E23.XA')]
+track at beat 16: 200
+{'t': 0.08, 'state': 15, 'track': 200, 'elapsed': 6533, 'flags': 0, 'lba': 262882, 'file': '//XA/BUST2E22.XA', 'off': 16556, 'beat': 209, 'fever': 0, 'fstart': 0, 'columbo': 1}
+{'t': 20.06, 'state': 15, 'track': 200, 'elapsed': 8911, 'flags': 0, 'lba': 268845, 'file': '//XA/BUST2E22.XA', 'off': 22519, 'beat': 293, 'fever': 1, 'fstart': 0, 'columbo': 1}
+{'t': 24.23, 'state': 15, 'track': 65535, 'elapsed': 29, 'flags': 0, 'lba': 47562, 'file': '/BUST2.BIN', 'off': 47376, 'beat': 293, 'fever': 1, 'fstart': 0, 'columbo': 1}
+{'t': 24.67, 'state': 15, 'track': 65535, 'elapsed': 62, 'flags': 0, 'lba': 120652, 'file': '//XA/BUST2_03.XA', 'off': 158, 'beat': 293, 'fever': 1, 'fstart': 0, 'columbo': 1}
+{'t': 25.12, 'state': 15, 'track': 22, 'elapsed': 1, 'flags': 0, 'lba': 120668, 'file': '//XA/BUST2_03.XA', 'off': 174, 'beat': 0, 'fever': 1, 'fstart': 1, 'columbo': 1}
+{'t': 35.35, 'state': 33, 'track': 65535, 'elapsed': 20, 'flags': 0, 'lba': 47826, 'file': '/BUST2.BIN', 'off': 47640, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 1}
+{'t': 35.65, 'state': 33, 'track': 65535, 'elapsed': 54, 'flags': 0, 'lba': 47876, 'file': '/BUST2.BIN', 'off': 47690, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+{'t': 35.94, 'state': 20, 'track': 65535, 'elapsed': 87, 'flags': 0, 'lba': 743, 'file': '/BUST2.BIN', 'off': 557, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+{'t': 36.24, 'state': 20, 'track': 65535, 'elapsed': 15, 'flags': 0, 'lba': 80972, 'file': '//XA/BUST2_02.XA', 'off': 158, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+{'t': 36.54, 'state': 21, 'track': 15, 'elapsed': 20, 'flags': 0, 'lba': 81031, 'file': '//XA/BUST2_02.XA', 'off': 217, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+PASS fever end: tracks played {'tracks': [15, 22, 200, 65535], 'max_elapsed_frames': {15: 775, 22: 1174, 200: 9365, 65535: 87}}
+PASS fever end: Columbo was released during the match and the match went on {'released_rows': 138}
+PASS fever end: Fever ran 
+PASS fever end: the CD never plays outside the playing track's file {'spill': [], 'count': 0}
+PASS fever end: Bi-O's backstory (track 201) is never requested {'tracks': [15, 22, 200, 65535]}
+ALL PASS []
+=== feverend.py jp
+files [(120494, 147654, '//XA/BUST2_03.XA'), (246326, 270926, '//XA/BUST2E22.XA'), (270926, 273030, '//XA/BUST2E23.XA')]
+track at beat 16: 203
+{'t': 0.08, 'state': 15, 'track': 203, 'elapsed': 6518, 'flags': 0, 'lba': 262844, 'file': '//XA/BUST2E22.XA', 'off': 16518, 'beat': 208, 'fever': 0, 'fstart': 0, 'columbo': 0}
+{'t': 20.32, 'state': 15, 'track': 203, 'elapsed': 8924, 'flags': 0, 'lba': 268878, 'file': '//XA/BUST2E22.XA', 'off': 22552, 'beat': 293, 'fever': 1, 'fstart': 0, 'columbo': 0}
+{'t': 22.23, 'state': 15, 'track': 65535, 'elapsed': 12, 'flags': 0, 'lba': 269357, 'file': '//XA/BUST2E22.XA', 'off': 23031, 'beat': 293, 'fever': 1, 'fstart': 0, 'columbo': 0}
+{'t': 23.64, 'state': 15, 'track': 65535, 'elapsed': 165, 'flags': 0, 'lba': 47562, 'file': '/BUST2.BIN', 'off': 47376, 'beat': 293, 'fever': 1, 'fstart': 0, 'columbo': 0}
+{'t': 24.32, 'state': 15, 'track': 22, 'elapsed': 0, 'flags': 0, 'lba': 120652, 'file': '//XA/BUST2_03.XA', 'off': 158, 'beat': 293, 'fever': 1, 'fstart': 0, 'columbo': 0}
+{'t': 34.57, 'state': 33, 'track': 65535, 'elapsed': 11, 'flags': 0, 'lba': 47826, 'file': '/BUST2.BIN', 'off': 47640, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+{'t': 35.12, 'state': 20, 'track': 65535, 'elapsed': 75, 'flags': 0, 'lba': 731, 'file': '/BUST2.BIN', 'off': 545, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+{'t': 35.42, 'state': 20, 'track': 65535, 'elapsed': 3, 'flags': 0, 'lba': 80972, 'file': '//XA/BUST2_02.XA', 'off': 158, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+{'t': 35.73, 'state': 21, 'track': 15, 'elapsed': 8, 'flags': 0, 'lba': 81001, 'file': '//XA/BUST2_02.XA', 'off': 187, 'beat': 33, 'fever': 1, 'fstart': 1, 'columbo': 0}
+PASS fever end: tracks played {'tracks': [15, 22, 203, 65535], 'max_elapsed_frames': {15: 763, 22: 1165, 203: 9107, 65535: 199}}
+FAIL fever end: Columbo was released during the match and the match went on {'released_rows': 0}
+PASS fever end: Fever ran 
+PASS fever end: the CD never plays outside the playing track's file {'spill': [], 'count': 0}
+PASS fever end: Bi-O's backstory (track 201) is never requested {'tracks': [15, 22, 203, 65535]}
+FAILED: ['fever end: Columbo was released during the match and the match went on']
+=== columbo_full.py
+PASS release forced (clip 46 requested) 
+(0.1, 15, 46, 0, 1, 20, 0)
+(19.5, 15, 54, 54, 1, 105, 0)
+(38.9, 15, 23, 23, 1, 190, 0)
+(58.3, 15, 23, 23, 1, 274, 0)
+(77.7, 15, 101, 101, 1, 33, 1)
+PASS Columbo was active during the match {'rows': 403}
+PASS the game never stopped making frames {'epc': None, 'cause': None}
+PASS he was given aliased clips (the slots that used to be empty in his table) {'his_aliased': [12, 71], 'her_aliased': [12, 71], 'his_clips': 26}
+PASS the match ended and Fever ran with him active {'last': (78.6, 20, 0, 0, 0, 33, 1), 'fever_rows': 77}
+ALL PASS []
+=== kelly_hair.py
+PASS Kelly (1G): slot 25 dances {'p': (25, 0), 'actor_id': 25}
+PASS hair: kelly1_pose entered every frame {'hits': 30, 'frames': 30, 'args': ('0x80128DB0', '0x80128B2C', '0x80127E34'), 'want': ('0x80128db0', '0x80128b2c', '0x80127e34')}
+axis length of node 13 134.2 y-axis spread per node (13..17) x/y/z [112, 52, 113, 109, 52, 71, 132, 37, 75, 120, 32, 48, 128, 29, 78]
+PASS hair: segments 14..17 swing (their y axes move by more than 15% of their length over 3 s) {'spread': [112, 52, 113, 109, 52, 71, 132, 37, 75, 120, 32, 48, 128, 29, 78], 'base': 134.2}
+PASS hair: segment axes keep the length of the other nodes (+- 3%) {'lo': 0.991, 'hi': 1.004}
+ALL PASS []
+=== shorty_rt.py endingxa
+{'t': 0, 'state': 27, 'track': 65535, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000058', 'current_lba': 178, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 5, 'state': 27, 'track': 65535, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000058', 'current_lba': 28114, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 10, 'state': 27, 'track': 41, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 183750, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 15, 'state': 27, 'track': 41, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 184515, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 21, 'state': 27, 'track': 41, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 185290, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 26, 'state': 27, 'track': 41, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 186054, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 31, 'state': 27, 'track': 41, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 186819, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 36, 'state': 27, 'track': 41, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 187592, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 41, 'state': 27, 'track': 41, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 188356, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 46, 'state': 27, 'track': 41, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 189121, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 52, 'state': 27, 'track': 41, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 189894, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 57, 'state': 27, 'track': 89, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 209445, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 62, 'state': 27, 'track': 89, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 210210, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 67, 'state': 27, 'track': 105, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 215851, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 72, 'state': 27, 'track': 105, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 216616, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 77, 'state': 27, 'track': 105, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000058', 'current_lba': 28623, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 82, 'state': 27, 'track': 121, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 221356, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 87, 'state': 27, 'track': 121, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 222121, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 93, 'state': 27, 'track': 137, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 226584, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 98, 'state': 27, 'track': 153, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 231769, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 103, 'state': 27, 'track': 153, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000058', 'current_lba': 28781, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 108, 'state': 27, 'track': 169, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 236882, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 113, 'state': 27, 'track': 185, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 241900, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 118, 'state': 27, 'track': 185, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 242653, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 123, 'state': 27, 'track': 201, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 246484, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 129, 'state': 27, 'track': 201, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 247196, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 134, 'state': 27, 'track': 201, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 247960, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 139, 'state': 27, 'track': 201, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 248725, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 144, 'state': 27, 'track': 57, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 196464, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 149, 'state': 27, 'track': 57, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 197229, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 154, 'state': 27, 'track': 57, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 197994, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 160, 'state': 27, 'track': 57, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x0000001B', 'current_lba': 198769, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 165, 'state': 27, 'track': 31, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 148421, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 170, 'state': 27, 'track': 31, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 149186, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 175, 'state': 27, 'track': 31, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 149959, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 180, 'state': 27, 'track': 31, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 150723, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 185, 'state': 27, 'track': 31, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 151488, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 190, 'state': 27, 'track': 31, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 152261, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+{'t': 195, 'state': 27, 'track': 31, 'cd': {'has_media': True, 'disc_region': 'NTSC-U', 'is_ps1_disc': True, 'is_audio_cd': False, 'current_sub_image': 0, 'status_register': '0x00000018', 'current_lba': 153025, 'current_track': 1, 'track_count': 1, 'media_path': 'C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue'}}
+PASS Bi-O ending: track 201 played {'tracks': [31, 41, 57, 89, 105, 121, 137, 153, 169, 185, 201, 65535]}
+ALL PASS []
+=== shorty_rt.py ports
+PASS Frida: loads and dances as id 0 {'p': [(0, 2), (0, 0)], 'packed': ['0x40', '0x0'], 'beats': [7, 22]}
+PASS Hamm: loads and dances as id 0 {'p': [(0, 4), (0, 0)], 'packed': ['0x80', '0x0'], 'beats': [8, 23]}
+PASS Pinky: loads and dances as id 21 {'p': [(21, 0), (0, 0)], 'packed': ['0x15', '0x0'], 'beats': [7, 23]}
+PASS Gas-O: loads and dances as id 22 {'p': [(22, 0), (0, 0)], 'packed': ['0x16', '0x0'], 'beats': [7, 22]}
+PASS Heat (BAG1): loads and dances as id 23 {'p': [(23, 0), (0, 0)], 'packed': ['0x17', '0x0'], 'beats': [7, 22]}
+PASS Strike (BAG1): loads and dances as id 24 {'p': [(24, 0), (0, 0)], 'packed': ['0x18', '0x0'], 'beats': [8, 23]}
+FAIL Burger Dog: loads and dances as id 0 {'p': [(25, 0), (0, 0)], 'packed': ['0x19', '0x0'], 'beats': [7, 22]}
+FAILED: ['Burger Dog: loads and dances as id 0']
+=== bonus_combined.py shorty1 comet heat1 strike1 kelly1 frida hamm pinky gaso hiro_p2
+{'comet': 2, 'heat1': 1, 'strike1': 6, 'kelly1': 12, 'frida': 16, 'hamm': 17, 'pinky': 18, 'gaso': 19, 'hiro_p2': 2, 'hiro_c2': 2, 'hiro_c2_p2': 2, 'shorty1': 4}
+===  shorty1
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 4 
+PASS dance section reached 
+PASS this stage is the one loaded (BAG1 body equals its row) 
+PASS bonus callback in RAM equals the disc 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 13}
+PASS bonus latched {'beat': 13}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'0': 368, '1': 79}, 'changes': 8}
+PASS match running, or its song finished {'beats': [229, 243], 'total': 292}
+===  comet
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 2 
+PASS dance section reached 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 33}
+PASS bonus latched {'beat': 33}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'1': 110, '0': 337}, 'changes': 11}
+PASS match running, or its song finished {'beats': [240, 253], 'total': 320}
+===  heat1
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 1 
+PASS dance section reached 
+PASS this stage is the one loaded (BAG1 body equals its row) 
+PASS bonus callback in RAM equals the disc 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 13}
+PASS bonus latched {'beat': 13}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'0': 287, '1': 160}, 'changes': 16}
+PASS match running, or its song finished {'beats': [243, 257], 'total': 256}
+===  strike1
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 6 
+PASS dance section reached 
+PASS this stage is the one loaded (BAG1 body equals its row) 
+PASS bonus callback in RAM equals the disc 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 13}
+PASS bonus latched {'beat': 13}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'0': 348, '1': 100}, 'changes': 8}
+PASS match running, or its song finished {'beats': [193, 193], 'total': 192}
+===  kelly1
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 12 
+PASS dance section reached 
+PASS this stage is the one loaded (BAG1 body equals its row) 
+PASS bonus callback in RAM equals the disc 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 13}
+PASS bonus latched {'beat': 13}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'0': 328, '1': 120}, 'changes': 12}
+PASS match running, or its song finished {'beats': [182, 193], 'total': 192}
+===  frida
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 16 
+PASS dance section reached 
+PASS this stage is the one loaded (BAG1 body equals its row) 
+PASS bonus callback in RAM equals the disc 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 13}
+PASS bonus latched {'beat': 13}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'1': 168, '0': 279}, 'changes': 17}
+PASS match running, or its song finished {'beats': [209, 222], 'total': 264}
+===  hamm
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 17 
+PASS dance section reached 
+PASS this stage is the one loaded (BAG1 body equals its row) 
+PASS bonus callback in RAM equals the disc 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 13}
+PASS bonus latched {'beat': 13}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'1': 114, '0': 333}, 'changes': 11}
+PASS match running, or its song finished {'beats': [193, 193], 'total': 192}
+===  pinky
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 18 
+PASS dance section reached 
+PASS this stage is the one loaded (BAG1 body equals its row) 
+PASS bonus callback in RAM equals the disc 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 13}
+PASS bonus latched {'beat': 13}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'0': 276, '1': 171}, 'changes': 17}
+PASS match running, or its song finished {'beats': [209, 221], 'total': 256}
+===  gaso
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 19 
+PASS dance section reached 
+PASS this stage is the one loaded (BAG1 body equals its row) 
+PASS bonus callback in RAM equals the disc 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 13}
+PASS bonus latched {'beat': 13}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'0': 306, '1': 140}, 'changes': 14}
+PASS match running, or its song finished {'beats': [243, 257], 'total': 320}
+===  hiro_p2
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 2 
+PASS dance section reached 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 33}
+PASS bonus latched {'beat': 33}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'0': 367, '1': 80}, 'changes': 8}
+PASS match running, or its song finished {'beats': [240, 253], 'total': 320}
+ALL PASS {'shorty1': [], 'comet': [], 'heat1': [], 'strike1': [], 'kelly1': [], 'frida': [], 'hamm': [], 'pinky': [], 'gaso': [], 'hiro_p2': []}
+=== kelly_tracks.py
+PASS Kelly (1G) US: dances on stage 20 with track 16 {'track': 16, 'playing': 16, 'p': (25, 0), 'bits': '0x0'}
+PASS Kelly (1G) JP: dances on stage 20 with track 19 {'track': 19, 'playing': 19, 'p': (25, 0), 'bits': '0x1'}
+ALL PASS []
+=== kelly_rt.py rosterdebug
+PASS debug id 33 as P1: dances past beat 8 {'beats': [9, 23], 'p': [(25, 0), (2, 0)]}
+PASS debug: slot 25 bound to id 33 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'KELLY'}, 'window': {'tex': (52904, 12178), 'alt_tex': (53000, 12178), 'model': (45857, 18799), 'alt_model': (46182, 18838), 'fever': (46330, 5321)}, 'packed': '0x19', 'roster': '21002100'}
+PASS debug: marker chose her stage 20 {'marker': '0x94'}
+PASS debug: US song (track 16) by default {'track': 16}
+ALL PASS []
+=== kelly_rt.py roster1p
+PASS campaign id 33 as P1: dances past beat 8 {'beats': [9, 26], 'p': [(25, 0), (13, 0)]}
+PASS campaign: slot 25 bound to id 33 {'got': {'overlay': 557, 'model': 559, 'fever': 561, 'name': 'KELLY'}, 'window': {'tex': (52904, 12178), 'alt_tex': (53000, 12178), 'model': (45857, 18799), 'alt_model': (46182, 18838), 'fever': (46330, 5321)}, 'packed': '0x19', 'roster': '21002100'}
+PASS campaign: P1 stored as slot 25 {'p': [(25, 0), (13, 0)]}
+ALL PASS []
+=== kelly_rt.py rostervs
+PASS vs: ring reaches his stage (Hamm 14) {'previewed': 20, 'slot': 12}
+PASS vs id 33 as P2: dances past beat 8 {'beats': [9, 23], 'p': [(4, 0), (26, 0)]}
+PASS vs: slot 26 bound to id 33 {'got': {'overlay': 562, 'model': 564, 'fever': 566, 'name': 'KELLY'}, 'window': {'tex': (45773, 10750), 'alt_tex': (46098, 10750), 'model': (45857, 18799), 'alt_model': (46182, 18838), 'fever': (46330, 5321)}, 'packed': '0x1a', 'roster': '00210021'}
+PASS vs: P2 stored as slot 26 {'p': [(4, 0), (26, 0)]}
+ALL PASS []

@@ -14,6 +14,12 @@
  * and never reads the attack's result: the victim's reaction (state 201, effect 2 = pink hearts,
  * BAG1 table 80054E78[4]) is the executable's, in both games.
  *
+ * Parry (NEW CE code, 2026-11-12, decomp/ports/port_reflect.h): BAG2 attacks can be countered and
+ * native effects then fly back (native Heat_CheckArrival 801CC860 / Heat_Relaunch 801CC7A4). On the
+ * judgement frame after a counter the sparkles go out; after the native wait (three fifths of a
+ * bar) six sparkles appear around the parrier and fly to Kelly within the native flight time (a
+ * fifth of a bar), the same homing as her own throw; a re-counter sends them back again.
+ *
  * Source: BAG1 USA PLAYER1E/P_KERYA1.DFS, DBI_ child, body loaded at 801DA778 (10472 bytes, bss 412
  * from 801DD0A0; P2 copy P_KERYB1 at 801DDF94). Function map (Confirmed, disassembly
  * notes/kelly1_port/overlay/usa_kery_p1.lst):
@@ -96,6 +102,7 @@ typedef struct {                  /* libgpu POLY_FT4, 0x28 bytes */
 } POLY_FT4;
 
 #include "kelly1_attack.h"
+#include "../../ports/port_reflect.h"
 
 /* ---- resident BAG2 executable (tools/kelly1_overlay.py FUNCTIONS / GLOBALS) ---- */
 extern MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);       /* 8004572C = BAG1 8004AB6C */
@@ -190,11 +197,13 @@ static struct {
     s16 clock;             /* 801DD1EE */
     s16 accel;             /* 801DD1F0: flight acceleration (the last sparkle's) */
     s16 arrived;           /* 801DD1F2 */
-    s8 state;              /* 801DD1F5: 0 orbit, 1 fly */
+    s8 state;              /* 801DD1F5: 0 orbit, 1 fly, 2 NEW CE: reflected, waiting at the parrier */
     u8 running;            /* 801DD1F7 */
     s32 frames;            /* 801DD1F8: the flight's length */
     s16 floor;             /* BAG2 only: her spawn height */
     s32 base;              /* BAG2 only: her base scale, for len() */
+    s32 wait;              /* NEW CE: frames until a reflected attack leaves the parrier */
+    PortPair R;            /* NEW CE: the attack's source/target (port_reflect.h) */
 } K = {0};
 
 /* A BAG1 world length at her current BAG2 size. */
@@ -320,6 +329,8 @@ NOINLINE static void sparkle_aim(int i)
         s->active = 0;
 }
 
+static void sparkles_send(u8 *c, int dst, int frames);
+
 /* 801DBD28: attack event 0 spawns the six sparkles, event 2 sends them to the opponent within `frames`. */
 void kelly1_effect_attack(u8 *c, int value, int frames)
 {
@@ -339,9 +350,21 @@ void kelly1_effect_attack(u8 *c, int value, int frames)
         K.frames = 0;
         K.running = 1;
     } else if (value == 2) {
-        u8 *o = g_actor[c[CHAR_SIDE] ^ 1][0];
-        if (!o)
-            o = c;
+        port_pair_arm(&K.R, c);              /* NEW CE */
+        sparkles_send(c, K.R.dst, frames);
+    }
+}
+
+/* 801DBD28, event 2: every sparkle from where it is to side dst's dancer within `frames`
+ * (NEW CE: the side was always c[CHAR_SIDE] ^ 1). */
+NOINLINE static void sparkles_send(u8 *c, int dst, int frames)
+{
+    int i;
+    u8 *o = g_actor[dst][0];
+
+    if (!o)
+        o = c;
+    {
         K.frames = frames;
         for (i = 0; i < SPARKLES; i++) {
             Sparkle *s = &K.s[i];
@@ -358,6 +381,29 @@ void kelly1_effect_attack(u8 *c, int value, int frames)
         }
         K.state = 1;
     }
+}
+
+/* NEW CE (port_reflect.h, after native Heat_Relaunch 801CC7A4): after the wait the six sparkles
+ * appear around the parrier (x/z 256..767 to either side, height 0..511 above its root, as her own
+ * spawn spreads them around her hand) and fly to the new target within the native flight time. */
+NOINLINE static void sparkles_reflect(u8 *c)
+{
+    u8 *a = g_actor[K.R.src][0];
+    int i;
+
+    if (!a)
+        a = c;
+    for (i = 0; i < SPARKLES; i++) {
+        Sparkle *s = &K.s[i];
+        s->pos[0] = (s16)(AT(a, CHAR_POS_X, s32) + len(Rand() % 512 + 0x100) * random_sign());
+        s->pos[1] = (s16)(AT(a, CHAR_POS_Y, s32) + len(Rand() % 512));
+        s->pos[2] = (s16)(AT(a, CHAR_POS_Z, s32) + len(Rand() % 512 + 0x100) * random_sign());
+        s->vel[0] = s->vel[1] = s->vel[2] = 0;
+        s->active = 1;
+    }
+    K.shown = SPARKLES;
+    K.running = 1;
+    sparkles_send(c, K.R.dst, port_reflect_flight(c));
 }
 
 /* 801DC64C: velocity towards a point on the orbit around her left hand (radius 4096 / shrink, which
@@ -531,6 +577,20 @@ void kelly1_effect_frame(u8 *c)
 
     for (k = 0; k < (u32)g_frame_step; k++)
         kelly1_blink(c, !(Rand() & 0xFF) && !g_paused);
+    if (port_result(&K.R, c) == PORT_REFLECT) {     /* NEW CE: BAG1 never read the result */
+        for (k = 0; k < SPARKLES; k++)
+            K.s[k].active = 0;
+        K.wait = port_reflect_wait(c);
+        K.state = 2;
+    }
+    if (K.state == 2) {                             /* NEW CE: reflected, not out yet */
+        if (!g_paused) {
+            K.wait -= g_frame_step;
+            if (K.wait <= 0)
+                sparkles_reflect(c);
+        }
+        return;
+    }
     if (K.running != 1)
         return;
     K.base = AT(c, CHAR_BASE_SCALE, s32);
@@ -547,4 +607,6 @@ void kelly1_effect_reset(u8 *c)
     K.base = AT(c, CHAR_BASE_SCALE, s32);
     K.floor = (s16)AT(c, CHAR_SPAWN_Y, s32);
     K.running = 1;
+    K.state = 0;
+    K.R.armed = 0;
 }

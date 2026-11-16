@@ -14,6 +14,12 @@
  * length passed with the attack event: it never reads the attack's result, and the victim's
  * reaction (state 202, effect 1 = BAG1 table 80054E78[0]) is the executable's, in both games.
  *
+ * Parry (NEW CE code, 2026-11-12, decomp/ports/port_reflect.h): BAG2 attacks can be countered,
+ * and native effects then fly back (native Heat_CheckArrival 801CC860). On the judgement frame
+ * after a counter the column now starts again at the parrier's feet and comes down on Heat, so
+ * that it lands at the native arrival time; a re-counter sends it back again. Each fire keeps its
+ * own source and target side; rings and sparks are drawn at the side the last fire landed on.
+ *
  * Source: BAG1 USA PLAYER1E/P_HEATA1.DFS, DBI_ child, body loaded at 801DA778 (8896 bytes,
  * bss 3576 from 801DCA38; P2 copy P_HEATB1 at 801DDF94). Function map (Confirmed, disassembly):
  *   fire_reset    <- 801DA940  clears the 3 fires, 72 sparks, 3 rings (called by init)
@@ -102,6 +108,7 @@ typedef struct {                  /* libgpu POLY_FT4, 0x28 bytes */
 } POLY_FT4;
 
 #include "heat1_attack.h"
+#include "../../ports/port_reflect.h"
 
 /* ---- resident BAG2 executable (tools/heat1_overlay.py FUNCTIONS / GLOBALS) ---- */
 extern MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);       /* 8004572C = BAG1 8004AB6C */
@@ -163,6 +170,7 @@ typedef struct {
     s32 frames, timer;
     s16 frame, short_rows, hang;
     s16 from[3], to[3];
+    u8 src, dst;         /* NEW CE (was padding): the sides it burns at / lands on */
     s32 bright, w, h, w_to, h_to, steps;
     SVECTOR pos;
     s32 victim_scale;
@@ -196,6 +204,8 @@ static struct {
     u8 blink_on;         /* 801DCA3A */
     u8 blink_t;          /* 801DCA3B */
     u8 blink_phase;      /* 801DCA3C */
+    u8 impact;           /* NEW CE: side the last fire landed on (rings and sparks are drawn there) */
+    PortPair R;          /* NEW CE: the attack's source/target (port_reflect.h) */
 } G __attribute__((section(".bss.heat1")));
 
 /* 801DCA18: the 14 frames of the fire animation, {u, v} on his second model TIM, 32 wide. */
@@ -222,9 +232,10 @@ NOINLINE static s32 part(s32 frames, s32 n)
     return q ? q : 1;
 }
 
-NOINLINE static u8 *victim(u8 *c)
+/* NEW CE: the dancer on a side (BAG1 victim(): always side ^ 1). */
+NOINLINE static u8 *dancer(u8 *c, int side)
 {
-    u8 *o = g_actor[c[CHAR_SIDE] ^ 1][0];
+    u8 *o = g_actor[side][0];
     return o ? o : c;
 }
 
@@ -307,17 +318,16 @@ void fire_reset(void)
         G.spark[i].active = 0;
     for (i = 0; i < RINGS; i++)
         G.ring[i].active = 0;
+    G.R.armed = 0;
 }
 
-/* 801DAA10: the first free fire starts at his feet aimed at the opponent's; sound 0x1005. */
-void fire_launch(u8 *c, int frames)
+/* 801DAA10: the first free fire starts at his feet aimed at the opponent's; sound 0x1005.
+ * NEW CE: from side src to side dst (BAG1: from his side to side ^ 1). */
+NOINLINE static void fire_start(u8 *c, int src, int dst, int frames)
 {
-    u8 *own = g_actor[c[CHAR_SIDE]][0], *opp;
+    u8 *own = dancer(c, src), *opp = dancer(c, dst);
     int i;
 
-    if (!own)
-        own = c;
-    opp = victim(c);
     G.base = AT(c, CHAR_BASE_Y, s32);
     for (i = 0; i < FIRES; i++) {
         Fire *p = &G.fire[i];
@@ -343,9 +353,30 @@ void fire_launch(u8 *c, int frames)
         p->to[1] = (s16)AT(opp, CHAR_SPAWN_Y, s32);
         p->to[2] = (s16)AT(opp, CHAR_POS_Z, s32);
         p->victim_scale = AT(opp, CHAR_BASE_Y, s32);
+        p->src = (u8)src;
+        p->dst = (u8)dst;
         Sfx_Play(SFX_FIRE, -1, -1, -1);
         return;
     }
+}
+
+/* 801DAA10 (attack event) */
+void fire_launch(u8 *c, int frames)
+{
+    port_pair_arm(&G.R, c);              /* NEW CE */
+    fire_start(c, G.R.src, G.R.dst, frames);
+}
+
+/* NEW CE (port_reflect.h, after native Heat_Relaunch 801CC7A4): the attack's columns go out and
+ * one starts at the parrier's feet; BAG1's column lands frames * 17 / 16 after it starts, so it
+ * is sized to land at the native arrival time. */
+NOINLINE static void fire_reflect(u8 *c)
+{
+    int i;
+
+    for (i = 0; i < FIRES; i++)
+        G.fire[i].active = 0;
+    fire_start(c, G.R.src, G.R.dst, port_reflect_arrive(c) * 16 / 17);
 }
 
 /* 801DB64C */
@@ -396,6 +427,7 @@ NOINLINE static void fire_lands(Fire *p)
     s32 pos[3], vel[3];
     int i, n;
 
+    G.impact = p->dst;                     /* NEW CE */
     for (i = 0; i < RINGS; i++)
         if (!G.ring[i].active) {
             ring_start(p, &G.ring[i]);
@@ -426,7 +458,7 @@ NOINLINE static void fire_draw(u8 *c, Fire *p)
     s16 sx, sy;
     POLY_FT4 *pk;
 
-    gte_frame(p->state < 4 ? c : victim(c));
+    gte_frame(dancer(c, p->state < 4 ? p->src : p->dst));
     otz = RotTransPers(&p->pos, &sxy, &z, &flag);
     if ((u32)(otz - 0x60) >= 0x1000 || flag < 0)
         return;
@@ -575,7 +607,7 @@ NOINLINE static void ring_draw(u8 *c, Ring *r)
         q[k][2].vx = ring[d][0]; q[k][2].vy = r->floor; q[k][2].vz = ring[d][1];
         q[k][3].vx = ring[e][0]; q[k][3].vy = r->floor; q[k][3].vz = ring[e][1];
     }
-    gte_frame(victim(c));
+    gte_frame(dancer(c, G.impact));
     for (k = 0; k < 8; k++) {
         POLY_FT4 *pk;
         u8 u, v;
@@ -687,7 +719,7 @@ NOINLINE static void spark_update(u8 *c, Spark *s)
     sv.vy = (s16)(s->pos[1] / 4096) + s->floor;
     sv.vz = (s16)(s->pos[2] / 4096);
     sv.pad = 0;
-    gte_frame(victim(c));
+    gte_frame(dancer(c, G.impact));
     otz = RotTransPers(&sv, &sxy, &z, &flag);
     if ((u32)(otz - 0x60) >= 0x1000 || flag < 0)
         return;
@@ -774,5 +806,7 @@ void fire_frame(u8 *c)
 
     for (k = 0; k < (u32)g_frame_step; k++)
         heat1_blink(c, !(Rand() & 0xFF) && !g_paused);
+    if (port_result(&G.R, c) == PORT_REFLECT)   /* NEW CE: BAG1 never read the result */
+        fire_reflect(c);
     effect_frame(c);
 }

@@ -120,6 +120,7 @@ def clip_block():
     assert len(own) == 84 and len(donor) == 101
     root = lambda c: np.array(f.anim.decode_clip(c)['tracks'][-1])[:, 1].mean()
     scale = root(own[0])/root(donor[0])
+    ground = f.ground_rigs(source('PLAYER2/P_SHOPA2.DFS')[0], own[0], 'SHOP', f.DONOR_MODEL)   # floor contact per key (2026-11-14)
     from bag1_animation_policy import own_result
     out = bytearray()
     for i in range(101):
@@ -131,7 +132,7 @@ def clip_block():
         elif kind == 'F':
             c = events(own[j])
         else:
-            c = f.donor_clip(donor[j], scale)
+            c = f.donor_clip(donor[j], scale, ground)
         out += struct.pack('<I', len(c))+c
     return bytes(out)+bytes(4)
 

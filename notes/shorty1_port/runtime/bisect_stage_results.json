@@ -1,0 +1,25 @@
+{
+ "mode": "bisect_stage",
+ "image": "C:\\workspace\\shorty1-port-20261109\\BAG2_build\\tests\\shorty1\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "native Shorty on stage 21 reaches beat 6",
+   "ok": true,
+   "p": [
+    [
+     5,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "frame": 4008
+  }
+ ],
+ "shots": [
+  "bisect_stage_01_native_on_stage20.png"
+ ]
+}

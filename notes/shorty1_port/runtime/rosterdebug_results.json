@@ -1,0 +1,74 @@
+{
+ "mode": "rosterdebug",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2373/mcp",
+ "checks": [
+  {
+   "name": "debug id 34 as P1: dances past beat 8",
+   "ok": true,
+   "beats": [
+    10,
+    27
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "debug: slot 25 bound to id 34",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "SHORTY"
+   },
+   "window": {
+    "tex": [
+     53096,
+     11720
+    ],
+    "alt_tex": [
+     53188,
+     11716
+    ],
+    "model": [
+     46739,
+     19631
+    ],
+    "alt_model": [
+     47064,
+     19631
+    ],
+    "fever": [
+     47218,
+     4104
+    ]
+   },
+   "packed": "0x19",
+   "roster": "22002200"
+  },
+  {
+   "name": "debug: marker chose her stage 21",
+   "ok": true,
+   "marker": "0x95"
+  },
+  {
+   "name": "debug: US song (track 200) by default",
+   "ok": true,
+   "track": 200
+  }
+ ],
+ "shots": [
+  "rosterdebug_01_debug_p1.png",
+  "rosterdebug_02_debug_stage19.png",
+  "rosterdebug_03_debug_match.png"
+ ]
+}
