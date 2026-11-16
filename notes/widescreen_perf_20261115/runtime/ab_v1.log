@@ -1,0 +1,4 @@
+{'tag': 's5_ws1_v1_original', 'frames': 2347, 'cpu_mean': 121012, 'cpu_p95': 134966, 'cpu_max': 148349, 'state_mean': 115681, 'gpu_mean': 109219, 'gpu_p95': 127101, 'slow': 91, 'slow_pct': 3.9, 'cpu_over_137k_pct': 2.7}
+{'tag': 's5_ws1_v1_patched', 'frames': 2371, 'cpu_mean': 117054, 'cpu_p95': 132387, 'cpu_max': 143949, 'state_mean': 111818, 'gpu_mean': 104661, 'gpu_p95': 124015, 'slow': 42, 'slow_pct': 1.8, 'cpu_over_137k_pct': 1.2}
+{'tag': 's2_ws1_v1_original', 'frames': 2273, 'cpu_mean': 124194, 'cpu_p95': 142928, 'cpu_max': 148512, 'state_mean': 118848, 'gpu_mean': 83418, 'gpu_p95': 100698, 'slow': 239, 'slow_pct': 10.5, 'cpu_over_137k_pct': 8.2}
+{'tag': 's2_ws1_v1_patched', 'frames': 2333, 'cpu_mean': 121253, 'cpu_p95': 135257, 'cpu_max': 147017, 'state_mean': 115934, 'gpu_mean': 83474, 'gpu_p95': 102294, 'slow': 118, 'slow_pct': 5.1, 'cpu_over_137k_pct': 4.1}

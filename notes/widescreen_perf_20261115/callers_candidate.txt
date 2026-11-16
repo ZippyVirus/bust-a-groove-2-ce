@@ -1,0 +1,27 @@
+EXE            80029D08 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+EXE            80029EB8 jal Mesh_Draw   a2: addiu $a2, $s3, 0x2c
+EXE            80029ED0 jal Stage_DrawNode
+EXE            80029EDC jal Stage_DrawNode
+EXE            80029F5C jal Stage_DrawNode
+EXE            8002A248 jal Mesh_Draw   a2: move $a2, $s2
+EXE            8002F4A0 jal Stage_DrawNodeList
+/91/1          +03B10 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/91/1          +03CBC jal Mesh_Draw   a2: addiu $a2, $s3, 0x2c
+/92/0          +03B10 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/92/0          +03CBC jal Mesh_Draw   a2: addiu $a2, $s3, 0x2c
+/109/1         +03608 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/110/0         +03200 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/111/1         +03358 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/111/1         +034C4 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/112/0         +03358 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/112/0         +034C4 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/163/1         +03B10 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/163/1         +03CBC jal Mesh_Draw   a2: addiu $a2, $s3, 0x2c
+/164/0         +03B10 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/164/0         +03CBC jal Mesh_Draw   a2: addiu $a2, $s3, 0x2c
+/181/1         +03608 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/182/0         +03200 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/183/1         +03358 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/183/1         +034C4 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/184/0         +03358 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c
+/184/0         +034C4 jal Mesh_Draw   a2: addiu $a2, $s2, 0x2c

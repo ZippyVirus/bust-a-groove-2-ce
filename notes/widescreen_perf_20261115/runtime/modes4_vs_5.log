@@ -1,0 +1,5 @@
+PASS stage picker previews the stage {'shown': 5}
+PASS match running, beat counter advances {'state': 19, 'stage': 5, 'beats': [29, 49, 69, 89, 110]}
+PASS emulator still running {}
+PASS VS match is on the chosen stage {'stage': 5}
+ALL PASS

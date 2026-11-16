@@ -140,6 +140,11 @@ def main():
             # Vibration is the permanent style reference, including ON/OFF order.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_options_style.py')], check=True)
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_widescreen.py')], check=True)
+            # The mesh draw tail, CE_MeshBoxCull and their hooks are generated code held as Studio edits:
+            # execute the generator's output against the retail routine and a GTE model.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_mesh_draw_skip.py')], check=True)
+            # The stage overlay routines of tools/stage_speed.py against the retail routines they replace.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_stage_speed.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_menu.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_random_rivals.py')], check=True)
         extra = []
@@ -174,6 +179,8 @@ def main():
         # gate is shared by Codex, Claude and the Ghidra Build Candidate action.
         if c_source and 'community' in args.experiment:
             subprocess.run([sys.executable, str(PROJECT / 'tools/check_port_compatibility.py')], check=True)
+            # ... and Studio and the built executable hold exactly that output (and the GTE wait edits).
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_draw_speed.py')], check=True)
         receipt = {name: digest(out_dir / name) for name in FILES}
         if timing_source:
             receipt['timing_display'] = timing_source

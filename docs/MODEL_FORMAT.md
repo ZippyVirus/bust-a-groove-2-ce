@@ -58,6 +58,16 @@ counts, data `+0x4C`). Types 3/4 are drawn by `0x8002A2E4` (simple flat lists). 
    primitive lists k = 0..31, record sizes:
      8 8 16 16 20 24 12 12 24 32 16 20 20 24 16 20 8 8 8 8 12 16 8 8 16 20 24 32 24 32 16 20
 ```
+
+**The bounding box is read by the stage draw since 2026-11-15 (CE).** `+0xF0` = minimum, `+0xF8` = maximum of the
+mesh's vertices (retail files: the box is at most 1 unit smaller than the vertices on any axis, a truncation; checked for
+all 205 model blocks of the candidate with `notes/widescreen_perf_20261115/scan_bounds.py`), `+0x100..+0x11F` = one
+corner of an oriented box and its three neighbours. Retail never reads any of it. `CE_MeshBoxCull`
+(`decomp/main_executable/readable/mesh_draw.c`) projects the eight min/max corners for every stage mesh and skips the
+mesh's primitive renderers when the box is off the picture by more than 16 pixels. **A tool that writes or edits a
+stage model must keep `+0xF0/+0xF8` enclosing every vertex** (within those 16 pixels); a box that is too small makes
+scenery vanish near the screen edge. Dancers and anything drawn through `Model_DrawTree`/`Model_DrawTreeTyped` do not
+use it.
 Primitive record (`bag2_primtable.json` has every type):
 - word 0 = four 8-bit local vertex indices (bits 0, 8, 16, 24); triangles use bits 8/16/24.
 - lit types: 16-bit normal indices into the model-wide table (lit colour per normal); pre-lit types: RGB words.

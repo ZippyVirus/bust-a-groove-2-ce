@@ -1,0 +1,2 @@
+{'tag': 'floor_s2_ws1_original', 'frames': 2348, 'cpu_mean': 120475, 'cpu_p95': 134814, 'cpu_max': 146854, 'state_mean': 115175, 'gpu_mean': 82811, 'gpu_p95': 100099, 'slow': 88, 'slow_pct': 3.7, 'cpu_over_137k_pct': 2.9}
+{'tag': 'floor_s2_ws1_patched', 'frames': 2375, 'cpu_mean': 120803, 'cpu_p95': 133548, 'cpu_max': 196595, 'state_mean': 115450, 'gpu_mean': 82487, 'gpu_p95': 101246, 'slow': 35, 'slow_pct': 1.5, 'cpu_over_137k_pct': 1.0}

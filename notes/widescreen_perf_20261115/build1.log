@@ -1,0 +1,57 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.945s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.126s
+
+OK
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\workspace\ws-perf-20261115\BAG2_build\tests\ws-perf\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+  added action hints in native HUD name lettering
+  added song title lettering and the arcade music note to the HUD pack
+  added matching CSS colon and slash in blank resident font texels
+  added Options-font parentheses in blank resident font texels
+  hiro_jp: entry 131: 305376 -> 305916 bytes, in place
+  hiro_jp: entry 203: 315164 -> 317332 bytes, in place
+  hiro_jp: entry 360: 184336 -> 184876 bytes, in place
+  hiro_jp: entry 361: 191016 -> 193184 bytes, appended
+  hiro_jp: 8 texture pages, 61 icon sheets, 4 model entries, 4 overlays with smoke, select icon art offset (-1, 0), 1 select package icon sheet
+  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke
+Traceback (most recent call last):
+  File "C:\workspace\ws-perf-20261115\tools\build.py", line 340, in <module>
+    main()
+    ~~~~^^
+  File "C:\workspace\ws-perf-20261115\tools\build.py", line 296, in main
+    relayout.apply(dict(copies), dict(copies))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\workspace\ws-perf-20261115\tools\relayout.py", line 727, in apply
+    added_stages.install(exe)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\workspace\ws-perf-20261115\tools\added_stages.py", line 227, in install
+    raise ValueError('dead padding 800296E0..80029740 is not zero')
+ValueError: dead padding 800296E0..80029740 is not zero
+Traceback (most recent call last):
+  File "C:\workspace\ws-perf-20261115\tools\ce_build.py", line 266, in <module>
+    main()
+    ~~~~^^
+  File "C:\workspace\ws-perf-20261115\tools\ce_build.py", line 172, in main
+    subprocess.run([sys.executable, str(PROJECT / 'tools/build.py'), '--out', str(out_dir), *extra], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 'C:\\workspace\\ws-perf-20261115\\tools\\build.py', '--out', 'C:\\workspace\\ws-perf-20261115\\BAG2_build\\tests\\ws-perf', '--extra-patches', 'C:\\workspace\\ws-perf-20261115\\patches\\experimental\\frida', '--extra-patches', 'C:\\workspace\\ws-perf-20261115\\patches\\experimental\\frida_select', '--extra-patches', 'C:\\workspace\\ws-perf-20261115\\patches\\experimental\\frida_cpu', '--extra-patches', 'C:\\workspace\\ws-perf-20261115\\patches\\experimental\\frida_stage', '--replace', 'BUST2.BIN=C:\\workspace\\ws-perf-20261115\\BAG2_build\\generated\\frida_model\\BUST2.BIN', '--replace', 'XA/BUST2_03.XA=C:\\workspace\\ws-perf-20261115\\BAG2_build\\generated\\frida_model\\BUST2_03.XA', '--replace', 'XA/BUST2_04.XA=C:\\workspace\\ws-perf-20261115\\BAG2_build\\generated\\frida_model\\BUST2_04.XA', '--replace', 'XA/BUST2E19.XA=C:\\workspace\\ws-perf-20261115\\BAG2_build\\generated\\port_songs\\BUST2E19.XA', '--replace', 'XA/BUST2E21.XA=C:\\workspace\\ws-perf-20261115\\BAG2_build\\generated\\port_songs\\BUST2E21.XA', '--replace', 'XA/BUST2E22.XA=C:\\workspace\\ws-perf-20261115\\BAG2_build\\generated\\port_songs\\BUST2E22.XA', '--extra-patches', 'C:\\workspace\\ws-perf-20261115\\patches\\debug_stage_select']' returned non-zero exit status 1.
+exit 1

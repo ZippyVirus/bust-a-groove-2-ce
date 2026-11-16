@@ -1,0 +1,34 @@
+{
+ "mode": "vs",
+ "arg": 5,
+ "image": "C:\\workspace\\ws-perf-20261115\\BAG2_build\\tests\\ws-perf\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "stage picker previews the stage",
+   "ok": true,
+   "shown": 5
+  },
+  {
+   "name": "match running, beat counter advances",
+   "ok": true,
+   "state": 19,
+   "stage": 5,
+   "beats": [
+    29,
+    49,
+    69,
+    89,
+    109
+   ]
+  },
+  {
+   "name": "emulator still running",
+   "ok": true
+  },
+  {
+   "name": "VS match is on the chosen stage",
+   "ok": true,
+   "stage": 5
+  }
+ ]
+}
