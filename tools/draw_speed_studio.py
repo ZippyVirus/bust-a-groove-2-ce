@@ -44,7 +44,10 @@ def plan():
     cut = lambda lo, hi: tail[lo - M.COPY_START:hi - M.COPY_START]
     p.put(MAIN, M.COPY_START, cut(M.COPY_START, M.RARE_TABLE),
           'mesh draw: seam loops, no-renderer exit, renderer calls, loop over types 10-31', True)
-    p.put(MAIN, M.RARE_TABLE, cut(M.RARE_TABLE, M.BOX_CULL), 'mesh draw: renderers of types 10-31 (22 addresses)', False)
+    # A data table, but Studio still lists the old call chain's instructions there: patch_bytes only clears the
+    # listing for code edits, and refuses to write bytes over instructions (2026-11-16 integration). The bytes are
+    # what matters (exported, built); Ghidra shows the 22 addresses as lb instructions until they are retyped.
+    p.put(MAIN, M.RARE_TABLE, cut(M.RARE_TABLE, M.BOX_CULL), 'mesh draw: renderers of types 10-31 (22 addresses)', True)
     p.put(MAIN, M.BOX_CULL, cut(M.BOX_CULL, M.END), 'CE_MeshBoxCull and the cleared rest of the old call chain', True)
     for address, old, new in M.edits(retail):
         if p.get(MAIN, address, len(old)) not in (old, new):
