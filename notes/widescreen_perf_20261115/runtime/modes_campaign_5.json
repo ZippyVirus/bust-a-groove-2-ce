@@ -1,0 +1,29 @@
+{
+ "mode": "campaign",
+ "arg": 5,
+ "image": "C:\\workspace\\ws-perf-20261115\\BAG2_build\\tests\\ws-perf\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "match running, beat counter advances",
+   "ok": true,
+   "state": 15,
+   "stage": 2,
+   "beats": [
+    46,
+    67,
+    88,
+    108,
+    129
+   ]
+  },
+  {
+   "name": "emulator still running",
+   "ok": true
+  },
+  {
+   "name": "campaign match loaded a stage",
+   "ok": true,
+   "stage": 2
+  }
+ ]
+}

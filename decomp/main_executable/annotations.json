@@ -1002,14 +1002,14 @@
    "component": "Main Executable",
    "name": "Stage_DrawNode",
    "confidence": "Confirmed",
-   "evidence": "Recursive walk with a per-node visibility byte; draws type 1 only (80029E34..80029E3C), so a type-2 node draws nothing. readable/model_nodes.c."
+   "evidence": "Recursive walk with a per-node visibility byte; draws type 1 only (80029E34..80029E3C), so a type-2 node draws nothing. readable/model_nodes.c. 2026-11-15 full reconstruction in readable/mesh_draw.c; CE: 80029E5C calls CE_MeshBoxCull in place of SetTransMatrix, 80029EBC passes its answer (frame word 0x1C, unused in retail) as the third Mesh_Draw argument."
   },
   {
    "address": "80029F04",
    "component": "Main Executable",
    "name": "Stage_DrawNodeList",
    "confidence": "Confirmed",
-   "evidence": "Called by Exe_FrameUpdateB 8002F4A0; a0 = stage nodes at runtime (draw_path.py). Enters Stage_DrawNode."
+   "evidence": "Called by Exe_FrameUpdateB 8002F4A0; a0 = stage nodes at runtime (draw_path.py). Enters Stage_DrawNode. 2026-11-15 readable/mesh_draw.c: frame 0x15068 = the per-object work area; the list is the caller argument home area (+4 counts, +8 visible). CE rewrote it compactly (same stores and result, tools/test_mesh_draw_skip.py) and starts home +0 at 15, the seam sides of CE_MeshBoxCull."
   },
   {
    "address": "8002A00C",
@@ -1247,6 +1247,48 @@
    "name": "Pose_BlendMatrix",
    "confidence": "Likely",
    "evidence": "2026-11-10 call sites only (not read in full): Pose_RootTree 80012CA8 calls it as (new MATRIX, last frame's world, out = world, blend, 1) while blend < 0x1000, before averaging the translations with LoadAverage12; BAG1 8001602C calls its twin 80015718 at the same place with the same arguments. docs/MODEL_FORMAT.md: blend between clips."
+  },
+  {
+   "address": "80029588",
+   "component": "Main Executable",
+   "name": "Mesh_Draw",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-15 readable/mesh_draw.c: one type-1 mesh: Mesh_TransformVertices, Mesh_LightNormals, seam copy-out then copy-in, then one renderer call per primitive type; returns the packet cursor. Third argument never read in retail (23 callers pass a matrix pointer, notes/widescreen_perf_20261115/callers_candidate.txt); CE keeps it at frame word 0x844, -1 = no renderers. Trace of a Comet stage frame: 236,452 of 454,305 instructions inside it (77 calls)."
+  },
+  {
+   "address": "80035F60",
+   "component": "Main Executable",
+   "name": "Mesh_TransformVertices",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-15 readable/mesh_draw.c: RTPT per three vertices, RTPS for a last one; stores SXY and SZ, never reads FLAG. Listing read in full."
+  },
+  {
+   "address": "8003602C",
+   "component": "Main Executable",
+   "name": "Mesh_LightNormals",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-15 readable/mesh_draw.c: per normal group NCDT/NCDS (depth-cue forms: blend by IR0 left by the last transformed vertex) into the object lit-colour table; second group kind MVMVA + repeated SQR + CDP. Listing read in full."
+  },
+  {
+   "address": "80029A0C",
+   "component": "Main Executable",
+   "name": "CE_MeshBoxCull",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE CODE 2026-11-15 (tools/mesh_draw_skip.py build_box_cull; readable/mesh_draw.c): projects the eight corners of the mesh bounding box (+0xF0/+0xF8) with the node screen matrix; all beyond one side of the picture -> Stage_DrawNode passes -1 to Mesh_Draw. Executed against a GTE model in tools/test_mesh_draw_skip.py; live A/B and VRAM identity in notes/widescreen_perf_20261115."
+  },
+  {
+   "address": "800299B4",
+   "component": "Main Executable",
+   "name": "g_MeshRareRenderers",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE DATA 2026-11-15: the renderers of primitive types 10-31 in call order (22 addresses), read by the loop at 80029914 that replaced 22 unrolled call blocks of Mesh_Draw. tools/mesh_draw_skip.py asserts the order against the retail chain."
+  },
+  {
+   "address": "8001F278",
+   "component": "Main Executable",
+   "name": "PointList_Project",
+   "confidence": "Likely",
+   "evidence": "RTPT/RTPS over a point list with stores of SXY and SZ (8001F370..8001F430 read 2026-11-15); used by stage overlays before SetPolyFT4 quads (notes/widescreen_edges_20261113/static/ovl_funcs.py). Its two GTE busy waits fall through (tools/gte_waits.py)."
   }
  ],
  "globals": [
