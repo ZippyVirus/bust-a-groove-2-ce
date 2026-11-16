@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "about": "Retail stage-overlay routines decompiled 2026-11-15 while making Comet's (stage 2) and Shorty's (stage 5) stages hold 30 fps with WIDESCREEN on (notes/widescreen_perf_20261115). Readable C: readable/comet_floor_grid.c, readable/shorty_strip.c. FloorGrid_Draw and ShortyStrip_Draw are replaced in CE by hand-scheduled NEW CE CODE with the same memory effects (tools/stage_speed.py, tools/test_stage_speed.py); the retail names below describe the retail routines. Names already in decomp/main_executable/annotations.json are used as they are: PointList_Project 8001F278, SetPolyGT4 8004AEAC, SetPolyFT4 8004AE6C, g_PrimNext 80052E10.",
+  "globals": [
+    {
+      "address": "8005E53C",
+      "name": "g_floor_hidden",
+      "confidence": "Likely",
+      "evidence": "FloorGrid_Draw 801E3508 returns at once when it is negative (bltz at 801E3538); relinked to 8005F9DC in CE (+0x14A0 BSS shift)."
+    },
+    {
+      "address": "8005E532",
+      "name": "g_camera_yaw",
+      "confidence": "Likely",
+      "evidence": "ShortyStrip_Draw picks the lower quads' depth columns by ((v - 0x800) & 0xFFF) - 0x401 < 0x7FF; Comet 801E2360 negates and masks it by 0x3FF for a facing window. Relinked to 8005F9D2."
+    }
+  ],
+  "externals": [
+    {
+      "address": "8004572C",
+      "component": "Main Executable",
+      "name": "CompMatrix",
+      "confidence": "Likely",
+      "evidence": "PsyQ shape: three MVMVA column products of m0 * m1 plus m0's translation added in software; 88 instructions, GTE based (not a software multiply)."
+    }
+  ],
+  "sections": [
+    {
+      "component": "Comet",
+      "program": "/CE Workspace/Stages/Comet",
+      "functions": [
+        {
+          "entry": "801E3508",
+          "name": "FloorGrid_Draw",
+          "confidence": "Confirmed",
+          "evidence": "readable/comet_floor_grid.c reconciled instruction by instruction with the retail bytes; the CE replacement matches it in 80 randomized unicorn runs byte for byte (tools/test_stage_speed.py) and live in 16 of 16 whole-VRAM samples (runtime/audit_floor_s2_ws1.log)."
+        },
+        {
+          "entry": "801E3410",
+          "name": "FloorGrid_ProjectRow",
+          "confidence": "Confirmed",
+          "evidence": "Hand-written RTPT loop over 21 points (x from the table, y 0, z in a0); stores SXY, SZ and IR0 to a2, a3 and 0x10(sp)."
+        },
+        {
+          "entry": "801E33A8",
+          "name": "FloorGrid_LightRow",
+          "confidence": "Confirmed",
+          "evidence": "Seven NCDS with normal 801E4438 and colour 801E4440; IR0 from depthq[n] (not 3n), RGB2 stored for three points each."
+        },
+        {
+          "entry": "801E3834",
+          "name": "FloorGrid_Init",
+          "confidence": "Likely",
+          "evidence": "Stores the quad block pointer at 801E7120, SetPolyFT4 for 2 x 400 quads, UVs by edge/corner case (jump table at 801DB2DC), the ordering-table depth in +0x1E."
+        },
+        {
+          "entry": "801E3C64",
+          "name": "CometStage_DrawEffects",
+          "confidence": "Likely",
+          "evidence": "Calls FloorGrid_Draw, 801DB5D0 and 80022D48 in that order."
+        }
+      ]
+    },
+    {
+      "component": "Shorty",
+      "program": "/CE Workspace/Stages/Shorty",
+      "functions": [
+        {
+          "entry": "801E33F8",
+          "name": "ShortyStrip_Draw",
+          "confidence": "Confirmed",
+          "evidence": "readable/shorty_strip.c reconciled with the retail bytes; the CE replacement matches it in 60 randomized unicorn runs byte for byte outside its own dead stack frame (tools/test_stage_speed.py). Called from 801DFF4C (801E007C)."
+        },
+        {
+          "entry": "801E2E64",
+          "name": "ShortyStage_DrawSprite",
+          "confidence": "Unknown",
+          "evidence": "Not decompiled. Called 32 times per frame from 801DC90C: one POLY_FT4 per call with RotMatrix/CompMatrix/RotTransPers4 (80046E2C, 8004572C, 8004627C); 8.1k self instructions per heavy frame. Next candidate."
+        }
+      ]
+    }
+  ]
+}

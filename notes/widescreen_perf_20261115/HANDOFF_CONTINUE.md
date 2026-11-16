@@ -15,6 +15,12 @@ first session got part of the way. Your job is the rest.
 
 ## 2. Where it stands
 
+**Update, second session (same day):** Comet's floor grid and background-sprite loop and Shorty's 62-quad strip are
+replaced by exact hand-scheduled code (`tools/stage_speed.py`; HANDOFF.md "Second session"). Built image, two runs
+each, WIDESCREEN on: Comet 1.9 % / 2.7 % slow frames, Shorty 0.7 % / 0.9 %. Comet is the remaining gap. Section 5
+items 1-2 are partly done: see HANDOFF.md "Looked at and not changed" and "Next for Comet". The table below is the
+first session's state.
+
 Branch `claude/widescreen-perf-20261115`, worktree `C:/workspace/ws-perf-20261115`, commit f8dcd48 (+ this file),
 base `candidate-20261110` ae10a1b. **Not in canonical Studio, not in `BAG2_build/candidate`, not pushed.**
 

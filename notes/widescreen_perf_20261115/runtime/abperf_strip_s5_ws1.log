@@ -1,0 +1,2 @@
+{'tag': 'strip_s5_ws1_original', 'frames': 2367, 'cpu_mean': 117541, 'cpu_p95': 132165, 'cpu_max': 145456, 'state_mean': 112258, 'gpu_mean': 104941, 'gpu_p95': 128007, 'slow': 50, 'slow_pct': 2.1, 'cpu_over_137k_pct': 1.7}
+{'tag': 'strip_s5_ws1_patched', 'frames': 2390, 'cpu_mean': 112375, 'cpu_p95': 128737, 'cpu_max': 134859, 'state_mean': 107102, 'gpu_mean': 102618, 'gpu_p95': 128345, 'slow': 5, 'slow_pct': 0.2, 'cpu_over_137k_pct': 0.0}

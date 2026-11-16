@@ -14,6 +14,8 @@ What it installs (all Studio-owned ranges; sources of the bytes in parentheses):
     eight words        GTE busy-wait loops fall through                                  (tools/gte_waits.py)
   Stages/Comet, Stages/Shorty
     three words each   the floor grid's GTE busy-wait loops                              (tools/gte_waits.py)
+    801E3508-801E3833  Comet: the floor grid, hand-scheduled, same effects   (tools/stage_speed.py, second session)
+    801E33F8-801E3AFB  Shorty: the 62-quad strip, hand-scheduled, same effects                  (tools/stage_speed.py)
 
 Evidence, measurements and limits: notes/widescreen_perf_20261115/HANDOFF.md.
 """
@@ -26,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ce_ghidra as g
 import gte_waits as W
 import mesh_draw_skip as M
+import stage_speed as SS
 from hamm_studio import Plan, request
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,6 +59,10 @@ def plan():
             if p.get(name, address, 4) not in (old, new):
                 raise ValueError(f'{name} {address:08X}: not the retail wait loop; reconcile it first')
             p.put(name, address, new, 'GTE busy-wait falls through: ' + why, True)
+    for name, address, old, new, why in SS.edits_checked():
+        if p.get(name, address, len(old)) not in (old, new):
+            raise ValueError(f'{name} {address:08X}: neither the retail routine nor its replacement; reconcile it first')
+        p.put(name, address, new, 'stage overlay routine, hand-scheduled (tools/stage_speed.py): ' + why, True)
     return p
 
 

@@ -84,3 +84,85 @@ Mesh_LightNormals, Stage_DrawNode, Stage_DrawNodeList, the work area), annotatio
 `ce_build.py build --experiment community --out BAG2_build/tests/ws-perf` (BAG2CE_MAIN = this worktree): gate 827 OK.
 BIN sha256 `5ac1e5ffb4b6572332ef6b58383ebbc8193b48e477a581d8e8d5f3bb45ca39ec`, 751,692,144 bytes. `build1.log`/`build2.log`:
 the first build stopped on the added-stages padding guard (800296E0), the second on missing gate reference files.
+
+## Second session (2026-11-15, Opus 5.5): stage overlay routines
+
+Three retail stage-overlay routines decompiled and replaced in place by hand-scheduled code with the **same memory
+effects** (every primitive byte, the packet pointer, the ordering-table links, the calls and their arguments). NEW CE
+CODE, source-owned by `tools/stage_speed.py` (sources `tools/stage_speed/*.S`, assembled bytes in the receipt
+`decomp/stage_overlays/stage_speed.json`, installed as Studio edits by `tools/draw_speed_studio.py`, relocated by the
+relinker like any overlay code). Retail reconstructions: `decomp/stage_overlays/readable/` (comet_floor_grid.c,
+comet_sky.c, shorty_strip.c) and `decomp/stage_overlays/annotations.json`.
+
+| Routine | Range replaced | Retail words | New words | What makes it faster |
+|---|---|---|---|---|
+| Comet FloorGrid_Draw | 801E3508-801E3833 | 203 | 202 | one scratchpad pointer per cell, draw at once when x0 is in 0..511, sign-trick side tests, exact 2-instruction depth test, OT/quad base once per row |
+| Comet CometSky_Draw item loop | 801E246C-801E2827 (setup and tail stay retail) | 239 | 116 | table entry addressed once, UVs as 2 words + 2 halfwords, SetPolyFT4 + grey as one word |
+| Shorty ShortyStrip_Draw | 801E33F8-801E3AFB | 449 | 249 | texture fields packed once per frame (were 8 byte loads per quad), SetPolyGT4 in line, midpoints and mixed shades once per column, yaw/OT/packet pointer in registers |
+
+Floor-grid survey before choosing the change (`runtime/grid_survey.py`, 10 live frames, WIDESCREEN on): per frame 140
+cells drawn, 112 depth-rejected, 149 left/right-rejected; only 18 drawn cells lie wholly above or below the picture,
+so a vertical test would barely pay for itself and was not added (the retail grid has none; adding one would also be
+the first non-identical OT content). The win is the cell loop itself.
+
+### Evidence
+
+- `tools/test_stage_speed.py` (14 tests, run by `ce_build.py`): retail and new code in unicorn from the same random
+  memory, stubs for the GTE helpers that fill buffers from the same random stream; **all RAM, scratchpad, call
+  sequence (arguments the callee reads) and callee-saved registers equal** - floor 80 runs (every cell outcome > 100
+  times, hidden floor), strip 60 runs (> 1,000 drawn and > 300 depth-rejected quads, both yaw cases), sky 80 runs
+  (> 300 sprites). Only the strip's dead stack scratch (retail spills at 0x210..0x24C of its own frame) is excluded.
+  One-instruction mutations of each routine are detected. A load-delay checker (`stage_speed.load_delay_hazards`, also
+  run at `compile`) rejects code that reads a register right after loading it (unicorn would not notice); it caught
+  one real bug (`lw ra` before `jr ra`) during development.
+- Live picture identity (`runtime/ab_stage.py audit`, built branch image + RAM patch, whole VRAM per sample,
+  relocated with `stage_speed.relocate` and checked against the live retail routine first):
+  floor alone 16/16 (Comet WS on); strip alone 16/16 (Shorty WS on); all three, accurate CPU: Comet WS on 11/11,
+  Shorty WS on 11/11, Comet WS off 10/10, Shorty WS off 10/10 **valid samples with 0 differing pixels**. One sample per
+  WS-on stage was void (different frame timing): the original arm dropped that frame (142.0k / 144.6k ticks) and the
+  patched arm did not (131.9k / 132.1k). Control arm (floor routine returns at once): 145,000-148,000 px differ.
+- Paired cost, the same frame in both arms (new in `ab.py audit`: `cpu` per sample, accurate CPU mode by default):
+  Comet WS on **-2,003 ticks per frame** (min 1,816, max 2,186; of 131.1k), Comet WS off -1,820, Shorty WS on
+  **-3,708** (2,731-4,503; of 119.1k), Shorty WS off -3,774 (that run in the default CPU mode, `AB_ACCURATE=0`).
+- Built image `BAG2_build/tests/ws-perf` (build4.log): gate 827 tests OK, test_stage_speed 14 OK, test_draw_speed OK.
+  BIN sha256 `ba1ef7b8e8edeef4b799f91641f258c3ec822969e55c4850cc0999546af57b0c`, 751,692,144 bytes. Its overlays hold
+  exactly `relocate(receipt)` for all three routines (BSS globals moved by +0x14A0). Campaign as Comet and as Shorty
+  and VS on stages 2 and 5 load and run (`runtime/modes2_*.log`, ALL PASS).
+
+### Result (perf.py, 100 s Debug Stage Select matches, accurate CPU, cold boots, P1 CPU 80; two runs each)
+
+| Stage | WS | reference candidate: CPU mean / p95 / slow % | first session (one run) | this branch now |
+|---|---|---|---|---|
+| Comet (2) | on | 125.9k / 143.9k / 12.5 ; 126.8k / 144.9k / 19.7 | 123.6k / 142.9k / 7.0 | 122.1k / 133.4k / **1.9** ; 122.5k / 133.7k / **2.7** |
+| Comet (2) | off | 121.1k / 133.8k / 2.3 ; 119.0k / 132.2k / 1.3 | 119.5k / 132.3k / 1.0 | 118.1k / 129.2k / 0.1 ; 118.1k / 130.8k / 0.7 |
+| Shorty (5) | on | 120.2k / 134.7k / 3.8 ; 120.9k / 142.2k / 7.2 | 118.4k / 134.3k / 3.5 | 113.4k / 129.5k / **0.7** ; 113.0k / 131.4k / **0.9** |
+| Shorty (5) | off | 117.8k / 131.9k / 1.3 ; 116.5k / 131.5k / 0.1 | 114.0k / 129.1k / 1.1 | 109.3k / 126.9k / 0.4 ; 110.0k / 125.8k / 0.0 |
+
+`runtime/perf_ref2_*.json`, `perf_new2_*.json`, `summarize.py`. Slow frames that are CPU-bound (CPU done past
+137,000 ticks): Comet WS on 1.7 % / 2.5 %, Shorty WS on 0.3 % / 0.6 %; the rest of Shorty's are GPU-bound (0.3-0.4 %).
+**Not yet fixed: Comet with WIDESCREEN on still drops about 2-3 % of frames, Shorty under 1 %.** Same-moment A/B of
+single routines (80 s per arm, arms drift apart): floor slow 3.7 % -> 1.5 % (mean unchanged within noise), strip
+117.5k -> 112.4k mean, slow 2.1 % -> 0.2 %.
+
+### Looked at and not changed
+
+- `8004572C` (3.9 % of a Comet frame, 202 calls) is PsyQ CompMatrix on the GTE, not a software multiply: nothing to gain.
+- Comet `801DFD2C` (x21): already tight; its cost is two divides per call.
+- Bresenham steppers Comet `801E220C` (x10, 2.5k instructions) / Shorty `801DEB10` (x4, 3.7k): a closed form is
+  possible but its 16-bit wrap and dx = 0 cases need care; a tighter loop would save about half.
+- Shorty `801E2E64` (x32, 8.1k self instructions): same byte-by-byte style as the strip, with index 0/1/31 special
+  cases; the next best Shorty target (but Shorty is already near the goal).
+
+### Next for Comet (the remaining 2-3 %)
+
+Comet's remaining overlay self cost per heavy frame (first-session profile): 801E0BDC 1.9k, 801E2D68 1.5k (x10),
+801E1394 1.35k (x40), 801DFBC8 1.2k, 801E0FC4 1.2k, 801DCC9C 1.0k, Bresenham 801E220C 2.5k; the floor's two GTE helpers
+5k + 3.7k (already hand-written). Larger levers from HANDOFF_CONTINUE section 5: whole-mesh skip for single-node
+objects (Pander exception), stage node matrices `FUN_80013430`, HUD squeeze. A fresh `profile.py` trace of a heavy
+Comet frame on this image should be the first step; it was not taken this session.
+
+### Integration (unchanged rule)
+
+Still only staged offline in this worktree (`patches/ghidra/edits.json`, uncommitted; Comet and Shorty components now
+hold the three routines too). Under the Studio lock: `python tools/draw_speed_studio.py --apply`, export, candidate
+build. `tools/test_stage_speed.py` needs unicorn and the receipt only (no assembler at build time).

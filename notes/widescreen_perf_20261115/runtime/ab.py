@@ -21,6 +21,7 @@ import gte_waits as W
 EDITS = M.edits(EXE_RETAIL)
 WAITS = {None: W.edits(W.EXECUTABLE), 2: W.edits(W.COMET_STAGE), 5: W.edits(W.SHORTY_STAGE)}
 STAGE = None        # set by perf()/audit(): the stage whose overlay is loaded
+ACCURATE = bool(int(os.environ.get('AB_ACCURATE', '1')))     # audit frames in the accurate CPU mode (paired cost)
 TMP = MY / 'vram_tmp.bin'
 
 
@@ -114,11 +115,16 @@ def audit(stage, tag, ws, samples, gap):
             assert rt(0x8001EBC0, 4) == bytes.fromhex('772d010c'), rt(0x8001EBC0, 4).hex()
             call('write_memory', address=hex(0x8001EBC0), data='00000000')
             if arm != 'original': patch(arm)
+            if ACCURATE:        # a never-hit breakpoint keeps DuckStation in its I-cache-charging interpreter
+                call('breakpoint', action='add', type='execute', address='0x80010000')
             steps(6)
+            if ACCURATE:
+                call('breakpoint', action='remove', type='execute', address='0x80010000')
             shots[arm] = (vram(), timers())
         a, b = shots['original'], shots['cull']
         px = lambda x, y: sum(1 for i in range(0, len(x[0]), 2) if x[0][i:i + 2] != y[0][i:i + 2])
-        r = dict(sample=s, frame=a[1][0], same_timing=a[1][0] == b[1][0] and a[1][4] == b[1][4], differing_pixels=px(a, b))
+        r = dict(sample=s, frame=a[1][0], same_timing=a[1][0] == b[1][0] and a[1][4] == b[1][4], differing_pixels=px(a, b),
+                 cpu=(a[1][1], b[1][1]))     # the same frame's CPU-done ticks in both arms: a paired cost comparison
         if 'hide' in shots: r['control_hide_all_pixels'] = px(a, shots['hide'])
         res.append(r); print(r, flush=True)
         if r['differing_pixels']:
@@ -127,6 +133,11 @@ def audit(stage, tag, ws, samples, gap):
         if state() not in (15, 33): break
     bad = [r for r in res if r['differing_pixels']]
     print('SAMPLES', len(res), 'DIFFERING', len(bad))
+    same = [r['cpu'] for r in res if r['same_timing']]
+    if same:
+        d = sorted(x - y for x, y in same)
+        print('PAIRED CPU ticks original-patched: mean', round(statistics.mean(d)), 'median', d[len(d) // 2],
+              'min', d[0], 'max', d[-1], 'of', len(d), 'frames; original mean', round(statistics.mean(x for x, y in same)))
     json.dump(res, open(MY / f'ab_audit_{tag}.json', 'w'), indent=1)
 
 
