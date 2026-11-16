@@ -230,3 +230,43 @@ drawing fewer pixels, which changes the picture: not done, ask first.
 
 Staged offline only (`draw_speed_studio.py --offline`: 4 new guarded edits, `patches/ghidra/edits.json` uncommitted).
 Nothing in canonical Studio or candidate; nothing pushed.
+
+## Shorty's GPU-late frames (2026-11-16, same session)
+
+Survey (`runtime/gpu_survey.py`, read-only): at each frame's DrawOTagEnv call (8001EB0C; the DRAWENV is a1 + s0 - 0x18
+because the call's delay slot has not run) it dumps RAM, walks the submitted list (every GP0 command, clipped to the
+draw area) and pairs it with the frame's GPU-done time. 600 frames WS on, 300 WS off (`gpu_s5_ws1.json`,
+`gpu_s5_ws0.json`): ~2,250 primitives and 650-730k pixels per frame (4.7-5.9x the 512x240 screen); GPU time follows
+the primitive count (correlation 0.99 WS off, 0.79 WS on) more than the pixels (0.22 / 0.63). No frame passed the
+limit during the survey (max 130.6k), so the rare late frames were studied through what every frame draws.
+
+Finding: **ShortySky_Draw 801E1394 adds its backdrop TILE twice a frame** (the Tile_AddRect call 801E1780 sits inside
+its two-pass sprite loop; Comet's version calls it once after the loop). Same rectangle (801E4384), same opaque colour
+(801E4350 = 72 95 2A, mode FF), same slot ot[0xFFF] (the sprites go to ot[0xFFB + pass]); the two copies are adjacent in
+the list and the lists carry no draw-area, offset or mask command, so the first pass's copy always repaints every pixel
+of the second. Full width, 221 lines in a sampled WS-on frame: 113k pixels drawn for nothing.
+
+Change: `tools/stage_speed/shorty_backdrop_once.S` replaces 801E1760-801E1787 (10 words) and adds the TILE in the first
+pass only. NEW CE CODE; readable retail in `decomp/stage_overlays/readable/shorty_sky.c`. This is the first change of
+the work that is not memory-identical: the packet buffer holds one 16-byte TILE less (the picture is identical).
+
+- Test `ShortyBackdropOnce` (80 randomized runs of the whole 801E1394 with its sprite routine running for real):
+  retail makes exactly two Tile_AddRect calls with identical rectangle, colour and ot[0xFFF]; the new code makes
+  retail's calls minus the second; RAM, scratchpad and saved registers equal. Suite 31 OK.
+- Audit (`audit_r4_*.log`, accurate CPU): Shorty WS on 12/12, WS off 12/12 samples **0 differing pixels**, equal
+  timing. Paired GPU-done time of the same frame: median **-5,211 ticks** WS on (max -8,037), -7,399 WS off; CPU
+  unchanged.
+- Built image (`build6.log`): gate 827 OK, BAG1 compatibility checks passed, stage_speed 31 OK. BIN sha256
+  `eddfa5dd615bccd90fa9a6bb9a1aa5507bbf26a5f329c3ce963a14f4633721ce`. Smoke `modes4_*.log`: Shorty campaign, VS on
+  stage 5: ALL PASS.
+
+| perf.py (100 s, accurate, two runs) | slow % | gpu > limit % | GPU mean / p95 |
+|---|---|---|---|
+| Shorty WS on, before (new3) | 0.9 ; 0.3 | 0.9 ; 0.2 | 103.7k / 127.4k ; 104.8k / 126.4k |
+| Shorty WS on, now (new4) | **0.1 ; 0.0** | 0.1 ; 0.0 | 101.6k / 123.4k ; 99.5k / 124.2k |
+| Shorty WS off, now | 0.0 ; 0.0 | 0.0 ; 0.0 | 96.1k ; 97.2k |
+| Comet WS on, now (unchanged code) | 3.5 ; 1.1 | 0.0 ; 0.0 | 84.2k ; 88.1k |
+
+Left as found: the environment clear (123k pixels a frame; the backdrop does not cover the rows above the anchor, so
+it is needed), ~180 primitives a frame that land wholly off the draw area (mostly Gouraud-textured mesh polygons;
+culling them would add CPU work in the retail mesh loops), and Comet (its slow frames are CPU-bound).

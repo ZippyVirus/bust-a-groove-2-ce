@@ -124,7 +124,8 @@ def audit(stage, tag, ws, samples, gap):
         a, b = shots['original'], shots['cull']
         px = lambda x, y: sum(1 for i in range(0, len(x[0]), 2) if x[0][i:i + 2] != y[0][i:i + 2])
         r = dict(sample=s, frame=a[1][0], same_timing=a[1][0] == b[1][0] and a[1][4] == b[1][4], differing_pixels=px(a, b),
-                 cpu=(a[1][1], b[1][1]))     # the same frame's CPU-done ticks in both arms: a paired cost comparison
+                 cpu=(a[1][1], b[1][1]),     # the same frame's CPU-done ticks in both arms: a paired cost comparison
+                 gpu=(a[1][2], b[1][2]))     # and its GPU-done ticks (2026-11-16)
         if 'hide' in shots: r['control_hide_all_pixels'] = px(a, shots['hide'])
         res.append(r); print(r, flush=True)
         if r['differing_pixels']:
@@ -138,6 +139,10 @@ def audit(stage, tag, ws, samples, gap):
         d = sorted(x - y for x, y in same)
         print('PAIRED CPU ticks original-patched: mean', round(statistics.mean(d)), 'median', d[len(d) // 2],
               'min', d[0], 'max', d[-1], 'of', len(d), 'frames; original mean', round(statistics.mean(x for x, y in same)))
+    dg = sorted(r['gpu'][0] - r['gpu'][1] for r in res if r['same_timing'])
+    if dg:
+        print('PAIRED GPU ticks original-patched: mean', round(statistics.mean(dg)), 'median', dg[len(dg) // 2],
+              'min', dg[0], 'max', dg[-1], 'of', len(dg), 'frames', flush=True)
     json.dump(res, open(MY / f'ab_audit_{tag}.json', 'w'), indent=1)
 
 

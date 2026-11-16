@@ -767,6 +767,121 @@ class ShortyPanel(unittest.TestCase):
         self.assertTrue(any(run_panel(None, s)[0] != run_panel(bad, s)[0] for s in range(6)))
 
 
+# ---- Shorty's sky: the backdrop once (inside 801E1394) -----------------------------------------------------------
+SHORTY_SKY = 0x801E1394
+TILE_ADD = 0x8002E96C
+
+
+def shorty_sky_world(m, rng):
+    w32 = lambda a, v: m.w(a, struct.pack('<I', v & 0xFFFFFFFF))
+    rnd = lambda n: bytes(rng.randrange(256) for _ in range(n))
+    w32(0x8006EE88, OT)
+    w32(0x80052E10, PACKETS)
+    m.w(OT, rnd(0x4000))
+    m.w(PACKETS, rnd(80 * 0x28))
+    m.w(0x8005E4CC, struct.pack('<I', rng.choice((0, 0, 1))))
+    m.w(0x8005E532, struct.pack('<H', rng.randrange(0x10000)))
+    m.w(0x801E4A9E, struct.pack('<H', rng.randrange(0x10000)))
+    m.w(0x8005E500, rnd(0x20))
+    m.w(0x80055244, rnd(0x48))
+    m.w(0x801E4384, rnd(8))
+    nsprites = 12
+    table = bytearray(rnd(20 * nsprites + 0x20))
+    for i in range(nsprites):
+        struct.pack_into('<i', table, 8 + 20 * i, rng.choice((rng.randrange(0, 0x180), rng.randrange(-0x100, 0x400))))
+    m.w(0x801E429C, bytes(table))
+    lists, at = [], ITEMS
+    for k in range(2):
+        lists.append(at)
+        for _ in range(rng.randrange(0, 12)):
+            x = rng.choice((rng.randrange(-0x900, 0x900), rng.randrange(-(1 << 31), 1 << 31)))
+            m.w(at, struct.pack('<iiiihh', x, rng.randrange(-0x400, 0x400), rng.randrange(0x100), rng.randrange(0x100),
+                                rng.randrange(nsprites), rng.randrange(0x10000) - 0x8000))
+            at += 20
+        m.w(at, struct.pack('<iiiihh', 0, 0, 0, 0, 999, 0))
+        at += 20
+    w32(0x801DB22C, lists[0])
+    w32(0x801DB230, lists[1])
+    m.w(0x801FF000 - 0x200, rnd(0x200))
+    for a in (0x80045F4C, 0x80045FDC):
+        m.stub(a, lambda m: None, 1)
+
+    def apply(m):
+        m.w(m.reg('A1'), rnd(12))
+
+    def rtp(m):
+        m.w(m.reg('A1'), struct.pack('<hh', rng.randrange(-300, 600), rng.randrange(-300, 600)))
+        m.w(m.reg('A2'), rnd(4))
+        m.w(m.reg('A3'), rnd(4))
+        m.reg('V0', rng.randrange(1 << 32))
+
+    def tile(m):
+        a2 = m.reg('A2')
+        m.calls.append((m.r(m.reg('A0'), 8), m.r(m.reg('A1'), 4), m.r(a2, 4)))      # rect, colour, the slot's word
+    m.stub(0x8004540C, apply, 2)
+    m.stub(0x800460AC, rtp, 4)
+    m.stub(TILE_ADD, tile, 3)
+
+
+def run_shorty_sky(code, seed):
+    comp, entry, src, sym, lo, hi, why = S.ROUTINES['shorty_backdrop_once']
+    m = Machine(lo, code, entry)
+    shorty_sky_world(m, random.Random(seed))
+    for n in ('S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'FP'):
+        m.reg(n, 0x5A5A0000 + len(n) * 77 + ord(n[-1]))
+    m.reg('SP', 0x801FF000)
+    m.run(SHORTY_SKY)
+    return m.snapshot(lo, hi)
+
+
+@unittest.skipIf(Uc is None, 'unicorn missing')
+class ShortyBackdropOnce(unittest.TestCase):
+    name = 'shorty_backdrop_once'
+
+    @classmethod
+    def setUpClass(cls):
+        data = S.receipt()['routines'][cls.name]
+        cls.code = bytes.fromhex(data['code'])
+        lo, hi = S.ROUTINES[cls.name][4:6]
+        cls.new = cls.code + bytes(hi - lo - len(cls.code))
+
+    def test_receipt_fits_and_has_no_load_delay_hazard(self):
+        lo, hi = S.ROUTINES[self.name][4:6]
+        self.assertEqual(len(self.code), hi - lo)
+        self.assertEqual(S.load_delay_hazards(self.code, lo), [])
+
+    def test_retail_adds_the_same_tile_twice_and_the_new_code_once(self):
+        drawn = 0
+        for seed in range(80):
+            old = run_shorty_sky(None, seed)
+            new = run_shorty_sky(self.new, seed)
+            tiles = [i for i, c in enumerate(old[2]) if c[0] == TILE_ADD]
+            self.assertEqual(len(tiles), 2, f'seed {seed}')
+            a, b = tiles
+            self.assertEqual(old[2][a], old[2][b], f'seed {seed}: the two retail calls differ in their arguments')
+            self.assertEqual(old[2][a + 1][:2], old[2][b + 1][:2], f'seed {seed}: rectangle or colour differ')
+            self.assertEqual(old[2][a][3], OT + 0x3FFC, f'seed {seed}: not ot[0xFFF]')
+            expect = old[2][:b] + old[2][b + 2:]                     # without the second call and its data
+            self.assertEqual(new[2], expect, f'seed {seed}: calls differ')
+            self.assertEqual(old[3], new[3], f'seed {seed}: saved registers differ')
+            self.assertTrue(old[1] == new[1], f'seed {seed}: scratchpad differs')
+            if old[0] != new[0]:
+                i = next(i for i in range(RAM) if old[0][i] != new[0][i])
+                self.fail(f'seed {seed}: RAM differs first at {0x80000000 + i:08X}')
+            drawn += (struct.unpack_from('<I', old[0], 0x52E10)[0] - PACKETS) // 0x28
+        self.assertGreater(drawn, 100)        # sprites were drawn between and around the two calls
+
+    def test_no_branch_of_the_function_lands_inside_the_replaced_range(self):
+        lo, hi = S.ROUTINES[self.name][4:6]
+        code = overlay(242)
+        for a in range(SHORTY_SKY, 0x801E17D8, 4):
+            w = struct.unpack_from('<I', code, a - S.BASE)[0]
+            if w >> 26 in (1, 4, 5, 6, 7):
+                off = w & 0xFFFF
+                t = a + 4 + 4 * (off - 0x10000 if off & 0x8000 else off)
+                self.assertTrue(not (lo < t < hi) or lo <= a < hi, f'{a:08X} -> {t:08X}')
+
+
 class Receipt(unittest.TestCase):
     def test_receipt_matches_the_sources(self):
         S.receipt()

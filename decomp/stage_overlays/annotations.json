@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "about": "Retail stage-overlay routines decompiled 2026-11-15 while making Comet's (stage 2) and Shorty's (stage 5) stages hold 30 fps with WIDESCREEN on (notes/widescreen_perf_20261115). Readable C: readable/comet_floor_grid.c, comet_sky.c, shorty_strip.c, shorty_sprite.c, shorty_panel.c, stepper.c. FloorGrid_Draw, ShortyStrip_Draw, ShortySprite_Draw, ShortyPanel_Draw, both Stepper copies and the item loop of CometSky_Draw are replaced in CE by hand-scheduled NEW CE CODE with the same memory effects (tools/stage_speed.py, tools/test_stage_speed.py); the retail names below describe the retail routines. Names already in decomp/main_executable/annotations.json are used as they are: PointList_Project 8001F278, SetPolyGT4 8004AEAC, SetPolyFT4 8004AE6C, g_PrimNext 80052E10.",
+  "about": "Retail stage-overlay routines decompiled 2026-11-15 while making Comet's (stage 2) and Shorty's (stage 5) stages hold 30 fps with WIDESCREEN on (notes/widescreen_perf_20261115). Readable C: readable/comet_floor_grid.c, comet_sky.c, shorty_strip.c, shorty_sprite.c, shorty_panel.c, shorty_sky.c, stepper.c. FloorGrid_Draw, ShortyStrip_Draw, ShortySprite_Draw, ShortyPanel_Draw, both Stepper copies and the item loop of CometSky_Draw are replaced in CE by hand-scheduled NEW CE CODE with the same memory effects (tools/stage_speed.py, tools/test_stage_speed.py); the retail names below describe the retail routines. Names already in decomp/main_executable/annotations.json are used as they are: PointList_Project 8001F278, SetPolyGT4 8004AEAC, SetPolyFT4 8004AE6C, g_PrimNext 80052E10.",
   "globals": [
     {
       "address": "8005E53C",
@@ -100,6 +100,12 @@
           "name": "ShortyPanel_Draw",
           "confidence": "Confirmed",
           "evidence": "readable/shorty_panel.c reconciled with the retail bytes: six points through two matrix chains (RotMatrix 8001EEF8, the second hinged at the record's +0x1A), two POLY_FT4 linked at depth (sz[2q] + sz[2q+3]) / 8 - 0x60. Called by 801DF464. Replaced by tools/stage_speed/shorty_panel.S, equal to retail in 150 randomized unicorn runs including the data behind every call pointer."
+        },
+        {
+          "entry": "801E1394",
+          "name": "ShortySky_Draw",
+          "confidence": "Likely",
+          "evidence": "readable/shorty_sky.c: two passes over the sky lists (801DB22C) with CometSky_Draw's window tests, sprites via 801E17D8 into ot[0xFFB + pass]; the backdrop Tile_AddRect(801E4384, 801E4350, &ot[0xFFF]) is inside the pass loop, so retail adds the same opaque TILE twice, adjacent in ot[0xFFF] (dump: runtime/gpu_survey.py). CE adds it once (tools/stage_speed/shorty_backdrop_once.S). Item loop in outline only."
         }
       ]
     }

@@ -40,9 +40,13 @@ ROUTINES = {
                       "Shorty's stage: one of 32 linked semi-transparent sprites (ShortySprite_Draw)"),
     'shorty_panel': ('Shorty', 242, 'shorty_panel.S', 'CE_ShortyPanel_Draw', 0x801DF8D4, 0x801DFC7C,
                      "Shorty's stage: a panel of two textured quads, 14 a frame (ShortyPanel_Draw)"),
+    'shorty_backdrop_once': ('Shorty', 242, 'shorty_backdrop_once.S', 'CE_ShortySky_BackdropOnce', 0x801E1760,
+                             0x801E1788, "Shorty's sky: the backdrop TILE once a frame instead of twice (ShortySky_Draw "
+                             "801E1394; the second copy was always covered by the first, same picture)"),
 }
-# Routines that replace part of a function (no prologue/return of their own; they end by jumping to `end`)
-PARTIAL = {'comet_sky_items'}
+# Routines that replace part of a function (no prologue/return of their own; they end by jumping to `end` or by
+# running into it)
+PARTIAL = {'comet_sky_items', 'shorty_backdrop_once'}
 # Leaf routines (no stack frame; the retail range ends with jr ra and any delay slot)
 LEAF = {'shorty_stepper', 'comet_stepper'}
 # Assembler symbols per routine (one source, two overlays)
