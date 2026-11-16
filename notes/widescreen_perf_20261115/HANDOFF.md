@@ -270,3 +270,22 @@ the work that is not memory-identical: the packet buffer holds one 16-byte TILE 
 Left as found: the environment clear (123k pixels a frame; the backdrop does not cover the rows above the anchor, so
 it is needed), ~180 primitives a frame that land wholly off the draw area (mostly Gouraud-textured mesh polygons;
 culling them would add CPU work in the retail mesh loops), and Comet (its slow frames are CPU-bound).
+
+## Comet's remaining CPU drops: where they come from (2026-11-16, same session, measurement only)
+
+- Per-frame joint blending vs CPU time (`runtime/blend_survey.py`, 698 frames, Comet WS on, accurate; breakpoints on
+  80012140 and the frame start; `blend_s2_ws1.json`): every frame blends 60 joints (keyframe interpolation of both
+  dancers), clip changes add a crossfade (91 or 122 joints). Frames with 60 joints: CPU mean 129.0k, max 133.4k, none
+  over 134k; with 122: mean 133.3k, max 145.2k, 28 of 107 over 134k (all 11 frames over 137k had 62 or 122). Cost
+  about 70 ticks (~560 CPU cycles) per joint. **The spikes are clip-change frames.** (Absolute CPU is ~8k higher than
+  perf.py's because the breakpoint stops disturb the cache-accurate run; compare within the file.)
+- 80012140 (with 800120CC lerp, 800122E0 normalise; retail hand-written GTE code): ~280 instructions per joint around
+  ~52 cycles of GTE work (GPF/GPL x2, OP x2, SQR/GPF x3). An exact rewrite must keep every GTE command, operand and
+  spacing; it can drop the 5 calls, argument moves, the table-address and shift arithmetic and wait nops (mfc2
+  interlocks): ~230 instructions per joint, roughly -0.5k ticks a normal frame and -1k to -2k on spike frames, every
+  stage. Needs a GTE model in the unicorn test (none exists) and moving the gte_waits site 80012228 into the new code.
+- Other Comet-specific CPU (trace diff against Shorty): dancer shadows 8002A46C (23k instructions; leaf renderers
+  8003811C/800381BC are tight NCLIP loops, their nops only shift a GTE stall), Sprite3D_DrawFT4 8002DDE4 (x32, 5k,
+  byte-by-byte UVs: ~2.5k attainable), overlay leftovers 801E0BDC/801E0FC4/801E2D68/801E1394 (~1-2k each).
+  WIDESCREEN adds ~3.2k ticks a frame on Comet; the HUD squeeze (8003B8BC, 12.8k instructions in the traced frame) is
+  already ~60-70 instructions per HUD command (0.5-0.7 % attainable). 80040284 (5.5 % of a trace) is VSync's wait.
