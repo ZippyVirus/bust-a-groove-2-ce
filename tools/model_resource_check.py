@@ -56,7 +56,7 @@ for r in manifest['models']:
         assert secondary_actual==secondary_expected,(secondary_actual,secondary_expected)
         if r['textures']:
             entry=int(re.search(r'entry (\d+)',r['texture_source']).group(1))
-            tex=G.char_textures(R[r['region']],entry) if 'character' in r['texture_source'] else [G.tim_parse(tb) for _,tb in G.tex_sets(R[r['region']],entry)]
+            tex=[G.tim_parse(R[r['region']][p][1])for p in r['texture_binding']['slot_paths']] if 'texture_binding'in r else G.char_textures(R[r['region']],entry) if 'character' in r['texture_source'] else [G.tim_parse(tb) for _,tb in G.tex_sets(R[r['region']],entry)]
             for png in (folder/'textures').glob(name+'_s*.png'):
                 mt=re.search(r'_s(\d+)_p(\d+)(_semi)?\.png$',png.name);slot,row=int(mt[1]),int(mt[2]);tim=tex[slot]
                 if tim['clut'] is not None:

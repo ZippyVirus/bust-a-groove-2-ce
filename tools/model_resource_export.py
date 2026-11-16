@@ -4,15 +4,47 @@ from pathlib import Path
 import numpy as np
 import bag2archive as A
 from model_resource_audit import inventory, sha
+from model_resource_bindings import resolve as resolve_bindings, textures as bound_textures
 G=A.G
 ORIGINAL_BUILD=G.build
 ORIGINAL_BUILD_ANIMS=G.build_anims
+ORIGINAL_FIND_MAPS=G.OV.find_maps
+CURRENT_ANIMATION={}
+
+def mapped_tracks(body,base):
+    return ORIGINAL_FIND_MAPS(body,CURRENT_ANIMATION.get('overlay_base',base))
+G.OV.find_maps=mapped_tracks
+
+def correct_key_times(anims,block,fps):
+    clips,_=G.AN.clip_list(block)
+    for an in anims:
+        ci=int(an['name'][4:]);d=G.AN.decode_clip(clips[ci]);keys=[];times=[]
+        for frame in range(d['frames']):
+            key=(d['frames']-2)//d['step']+1 if frame==d['frames']-1 and d['step']>1 else frame//d['step']
+            if not keys or key!=keys[-1]:keys.append(key);times.append(frame/fps)
+        assert max(keys)<d['keys']
+        an['times']=times
+        channels=[]
+        for ch in an['channels']:
+            if len(ch)==3:channels.append((ch[0],ch[1],[ch[2][k]for k in keys]))
+            else:channels.append(ch)
+        an['channels']=channels
+    return anims
 
 def step_anims(*args,**kw):
     args=list(args)
     if len(args)>7:args[7]='STEP'
     else:kw['interp']='STEP'
-    return ORIGINAL_BUILD_ANIMS(*args,**kw)
+    anims,note=ORIGINAL_BUILD_ANIMS(*args,**kw)
+    R,p=args[0],args[1];blockpath='/'+p.split('/')[1]+'/1'
+    if anims:correct_key_times(anims,R[blockpath][1],args[5])
+    for prefix,block in CURRENT_ANIMATION.get('extra_clips',[]):
+        other=dict(R);other[blockpath]=('raw:animation',block)
+        more,why=ORIGINAL_BUILD_ANIMS(other,*args[1:],**kw)
+        if more:correct_key_times(more,block,args[5])
+        for an in more:an['name']=prefix+an['name']
+        anims.extend(more)
+    return anims,note
 G.build_anims=step_anims
 
 def ccw_build(*a,**kw):
@@ -66,7 +98,7 @@ def small_meshes(b,nodes,world,parent,out,name):
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--root',type=Path,required=True);ap.add_argument('--out',type=Path,required=True)
-    args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
+    args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True);(args.out/'evidence').mkdir(exist_ok=True)
     exe=(args.root/'extracted/USA/SLUS_011.59').read_bytes()
     overlays=struct.unpack_from('<36H',exe,0x800+0x80056778-0x80010000)
     names={overlays[i]+36:NAMES[i%18] for i in range(36)}
@@ -75,23 +107,35 @@ def main():
     for reg in ['USA','JPN']:
         report,rows=inventory(args.root/'extracted'/reg/'BUST2.BIN');reports[reg]=report
         tables[reg]={p:(k,b) for p,k,s,b in rows}
+    bindings={reg:resolve_bindings(args.root,reg,tables[reg])for reg in tables}
+    usa_models=struct.unpack_from('<72H',exe,0x800+0x80056850-0x80010000)
+    fever_tables={}
+    for reg,addr in [('USA',0x80056704),('JPN',0x8005510c)]:
+        binary=(args.root/'extracted'/reg/('SLUS_011.59'if reg=='USA'else'SLPM_862.19')).read_bytes()
+        fever_tables[reg]=struct.unpack_from('<36H',binary,0x800+addr-0x80010000)
+    for reg,bs in bindings.items():
+        (args.out/'evidence'/f'bindings_{reg}.json').write_text(json.dumps(bs,indent=2))
     # Pair archive model occurrences in disc order. Verify node counts and types before using USA identities.
     assert len(reports['USA']['models'])==len(reports['JPN']['models'])
     correspondence={}
     for u,j in zip(reports['USA']['models'],reports['JPN']['models']):
         correspondence[j['path']]=u['path']
-    seen={};records=[];aliases=[];errors=[];preview_written=set()
+    seen={};records=[];aliases=[];errors=[];preview_written=set();used_names=set()
     for reg in ['USA','JPN']:
         R=tables[reg]
         for item in reports[reg]['models']:
             p=item['path']; b=R[p][1];top=int(p.split('/')[1]);sub=p.split('/')[2]
             logical=p if reg=='USA' else correspondence[p]
             e=int(logical.split('/')[1]); dancer=123<=e<=230
-            if dancer:
-                tex=G.char_textures(R,top-36);why=f'entry {top-36} (character texture rule)'
-            else: tex,why=scene_textures(R,p,b)
+            binding=bindings[reg][top]
+            tex=bound_textures(R,binding);why=f"entry {binding['texture_entry']} (retail loader binding; explicit slot paths)"
             tex=tex or []
-            sig=fingerprint(b,tex)
+            actor=binding['role']in('character','ending_actor')
+            canonical=usa_models[binding['costume']*36+binding['character']]if actor else 129
+            feverpath=f"/{fever_tables[reg][binding['character']*2]}/0"if actor else None
+            extras=[('fever_',R[feverpath][1])]if feverpath and feverpath in R and sub=='0'else []
+            clip=R.get(f'/{top}/1',('',b''))[1]if sub=='0' and actor else b''
+            sig=sha(bytes.fromhex(fingerprint(b,tex))+clip+b''.join(x[1]for x in extras))
             if sig in seen:
                 aliases.append({'region':reg,'model':p,'matches':seen[sig],'fingerprint':sig});continue
             category='characters' if dancer else ('stages' if 231<=e<=245 else 'endings')
@@ -100,19 +144,24 @@ def main():
             out=args.out/'models'/folder;out.mkdir(parents=True,exist_ok=True)
             # Virtual USA identity supplies existing hand and animation maps for Japanese dancer packages.
             virtual=R;vp=p
-            if reg=='JPN' and dancer:
-                virtual=dict(R);vp=logical
+            if actor:
+                vp=f'/{canonical}/{sub}'
+                virtual={rp:value for rp,value in R.items() if not rp.startswith(f'/{canonical}/')and not rp.startswith(f'/{canonical-36}/')}
                 for rp,(k,rb) in R.items():
-                    if rp.startswith(f'/{top}/'): virtual[f'/{e}/'+rp.split('/',2)[2]]=(k,rb)
-                    if rp.startswith(f'/{top-36}/'): virtual[f'/{e-36}/'+rp.split('/',2)[2]]=(k,rb)
+                    if rp.startswith(f'/{top}/'): virtual[f'/{canonical}/'+rp.split('/',2)[2]]=(k,rb)
+                    if rp.startswith(f"/{binding['texture_entry']}/"): virtual[f'/{canonical-36}/'+rp.split('/',2)[2]]=(k,rb)
+            CURRENT_ANIMATION.clear();CURRENT_ANIMATION.update({'extra_clips':extras,'overlay_base':0x801CC510 if reg=='USA'else 0x801CC090})
             try:
-                log=[];rec=A.export_model(virtual,vp,b,tex,str(out),25000,30,log)
+                log=[];output_name='bag2_'+vp.strip('/').replace('/','_')
+                if(folder,output_name)in used_names:output_name='bag2_'+p.strip('/').replace('/','_')
+                used_names.add((folder,output_name))
+                rec=A.export_model(virtual,vp,b,tex,str(out),25000,30,log,output_name=output_name)
                 if rec is None: raise ValueError('no type-1 geometry')
-                name=rec['file']; hands=G.HT.get(str(e)) if dancer and sub=='0' else None
+                name=rec['file']; hands=G.HT.get(str(canonical)) if actor and sub=='0' else None
                 nodes,world,local,tris,missing,parent=G.build(b,25000,hands,decal=0)
                 rec.update(small_meshes(b,nodes,world,parent,out,name))
-                rec.update({'region':reg,'source_model':p,'source_sha256':sha(b),'texture_source':why,'folder':folder,'title':title,'fingerprint':sig,'submission_status':'HOLD_FOR_RUNTIME_AND_VISUAL_REVIEW'})
-                if reg=='JPN': rec['regional_identity_note']='USA identity paired by model occurrence order; Japanese runtime not yet checked'
+                rec.update({'region':reg,'source_model':p,'source_sha256':sha(b),'texture_source':why,'texture_binding':binding,'folder':folder,'title':title,'fingerprint':sig,'submission_status':'HOLD_FOR_RUNTIME_AND_VISUAL_REVIEW'})
+                if reg=='JPN': rec['regional_identity_note']='Retail regional binding tables supply actor identity; natural Japanese-exclusive appearance comparison remains open'
                 if folder not in preview_written or sub=='0' and not (args.out/'submissions'/folder/'preview.glb').exists():
                     dst=args.out/'submissions'/folder;dst.mkdir(parents=True,exist_ok=True)
                     hidden=set(G.hand_tracks(nodes,hands,[],30)[0]) if hands else set()

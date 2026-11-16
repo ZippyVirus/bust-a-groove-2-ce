@@ -23,6 +23,7 @@ for r in manifest['models']:
         for s in an['samplers']:s['interpolation']='STEP'
     gpath.write_text(json.dumps(g,separators=(',',':')))
     r['animation_interpolation']='STEP';r['animation_fps']='30 assumed, not runtime verified'
+    if r['region']=='JPN':r['regional_identity_note']='Retail regional binding tables supply actor identity; natural Japanese-exclusive appearance comparison remains open'
     if '/stages/' in r['folder']:
         e=int(r['folder'].rsplit('_',1)[-1]);r['title']=stage_names[e]+' Stage'
     (folder/'README.txt').write_text('REVIEW EXPORT. Not certified perfect or complete.\n'
@@ -38,10 +39,10 @@ index=[]
 for folder,recs in grouped.items():
     dst=out/'submissions'/folder;meta=json.loads((dst/'submission.json').read_text());meta['models']=recs
     meta['name']=recs[0]['title']+(' (Japanese Differences)' if folder.startswith('JPN') else '')
-    meta['review_blockers']=['No exhaustive per-model emulator comparison','Online Model Checker and Preview Model Tester not run','PS1 lighting/decal/semitransparency differs from conventional interchange shaders','Animation timing and character/ending event effects not fully verified']
+    meta['review_blockers']=['Natural per-scene visual comparison remains incomplete; native loader/decoder tests are recorded separately','Online Model Checker and Preview Model Tester not run','PS1 lighting/decal/semitransparency differs from conventional interchange shaders','Tempo-dependent playback and stage/ending event effects not fully verified']
     if any(r['warnings'] for r in recs):meta['review_blockers'].append('Missing texture bindings: inspect per-model warnings')
-    if '/stages/' in folder or '/endings/' in folder:meta['review_blockers'].append('Texture sources selected by fit heuristic, not traced scene loader')
-    if folder.startswith('JPN'):meta['review_blockers'].append('Regional identity matched by model order and structural layout; exclusive models not individually traced at runtime')
+    if any(r.get('uv_outside_texture',0)for r in recs):meta['review_blockers'].append('Original UV extends beyond a TIM image: runtime VRAM sampling must be compared without clamping source coordinates')
+    if folder.startswith('JPN'):meta['review_blockers'].append('Japanese-exclusive appearances not yet individually compared in natural scenes')
     meta['tags']=[];meta['contributors']=[];meta['notes']='Direct retail extraction. Draft pending visual/runtime review. See per-model warnings. Do not claim a perfect rip. Select Bust A Groove 2.'
     (dst/'submission.json').write_text(json.dumps(meta,indent=2))
     with zipfile.ZipFile(dst/'asset.zip','w',zipfile.ZIP_DEFLATED) as z:
