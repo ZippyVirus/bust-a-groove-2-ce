@@ -1,0 +1,9 @@
+# Models Resource checker run
+
+2026-11-15. User supplied `E:/Users/NinSe/Downloads/checker.html`, labelled version 2026.01.27, the same version currently listed on the official page. Its checking code and bundled jQuery were executed unchanged in a local JSDOM runtime. File-selection UI and the external tracking beacon were not run; no model data was uploaded. This is execution of the supplied checker, not a custom reimplementation of its checks. Direct download for byte comparison returned HTTP 403; do not claim byte identity with the live download.
+
+All **243 DAE files from all 90 actual submission ZIPs** were checked. Before checking, every input's bytes were compared with its ZIP member and SHA256-pinned. Initial result: 152 clean, 90 warnings, one error. The optional runtime DAE used an XML namespace prefix the checker rejected. Serializing the same XML data with the default COLLADA namespace fixed it. Geometry, weights, UVs, materials, image paths and values did not change.
+
+Final result: **153 clean, 90 warnings, zero errors**. All warnings are the checker's "No textures found" advisory. They apply to 86 secondary geometry files and four original untextured props. Original source primitive types, plus empty image libraries and absence of material texture nodes, independently confirm these are intended untextured meshes. No checks were modified or warnings hidden.
+
+Evidence: corrected output `evidence/models_resource_checker/results.json`, `report.html`, `warning_review.json`, `namespace_repair.json`, `initial_results.json`, `checker_used.html` and `source_verification.json`. Each package's metadata and `model_checker_results.json` state its findings. Bundle and checksum are refreshed after this run. The separate Preview Model Tester is not part of this check and remains unrun. Checker success does not certify the remaining game-fidelity questions or acceptance by site staff.

@@ -22,6 +22,7 @@ for im in g['images']:im['uri']=png
 g['asset']['extras']={'provenance':'Additional VRAM pixels captured after retail USA Capoeira ending loader. Source TIM remains separate and unchanged. Content outside TIM depends on runtime VRAM history.'}
 (folder/(name+'_runtime.gltf')).write_text(json.dumps(g,separators=(',',':')))
 ns={'c':'http://www.collada.org/2005/11/COLLADASchema'};tree=ET.parse(folder/(name+'.dae'))
+ET.register_namespace('',ns['c'])
 for source in tree.findall('.//c:source',ns):
     if source.attrib.get('id','').endswith('_uv'):
         fa=source.find('c:float_array',ns);uv=np.fromstring(fa.text,sep=' ').reshape(-1,2)
