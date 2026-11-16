@@ -431,6 +431,342 @@ class CometSky(unittest.TestCase):
         self.assertTrue(any(run_sky(None, s)[0] != run_sky(bad, s)[0] for s in range(10)))
 
 
+# ---- The line stepper (Shorty 801DEB10, Comet 801E220C) ---------------------------------------------------------
+OUT = 0x80180000
+
+
+def stepper_case(rng):
+    """(x, y, tx, ty, n): mostly the closed form's range, plus large and wrapping distances and odd counts."""
+    def coord():
+        k = rng.random()
+        return (rng.randrange(-0x800, 0x800) if k < .55 else rng.randrange(-0x2000, 0x2000) if k < .75 else
+                rng.randrange(-0x8000, 0x8000) if k < .95 else rng.choice((-0x8000, 0x7FFF, 0, 0x4000, -0x4000)))
+    x, y = coord(), coord()
+    k = rng.random()
+    if k < .15:
+        tx, ty = (x, y) if rng.random() < .3 else (x + rng.randrange(-3, 4), y + rng.randrange(-3, 4))   # zero, tiny
+    elif k < .25:
+        d = rng.randrange(0, 0x4100)
+        tx, ty = x + rng.choice((d, -d)), y + rng.choice((d, -d, d - 1, 1 - d))   # diagonals, near the 0x4000 edge
+    else:
+        tx, ty = coord(), coord()
+    k = rng.random()
+    n = (rng.randrange(1, 80) if k < .6 else rng.randrange(-5, 1) if k < .7 else rng.randrange(80, 0x900) if k < .97
+         else rng.choice((0x7FFF, 0x3FFF, 0x4001)))
+    return x, y, tx, ty, n
+
+
+class Stepper:
+    """One machine per code version; each case resets the registers, the arguments and the output words."""
+    def __init__(self, name, code):
+        comp, entry, src, sym, self.lo, self.hi, why = S.ROUTINES[name]
+        self.m = Machine(self.lo, code, entry)
+        self.m.w(0x801FF000 - 0x40, bytes(range(0x40)))
+
+    def __call__(self, case, junk=None):
+        """junk: high halves for the four coordinate arguments and n's halfword neighbour (retail reads 16 bits)."""
+        m = self.m
+        x, y, tx, ty, n = case
+        m.w(OUT - 8, bytes((0xA5,)) * 24)
+        for k, v in zip(('A0', 'A1', 'A2', 'A3'), (x, y, tx, ty)):
+            m.reg(k, v if junk is None else (v & 0xFFFF) | (junk << 16))
+        for r in ('S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'FP'):
+            m.reg(r, 0x5A5A0000 + len(r) * 77 + ord(r[-1]))
+        m.reg('SP', 0x801FF000 - 0x30)
+        m.w(0x801FF000 - 0x20, struct.pack('<IHH', OUT, n & 0xFFFF, 0x1234 if junk is None else junk))
+        m.reg('RA', RET)
+        m.u.emu_start(self.lo, RET, count=20_000_000)
+        assert m.reg('PC') == RET
+        return m.r(OUT - 8, 24), m.reg('V0'), tuple(m.reg(r) for r in SAVED)
+
+
+def stepper_path(case):
+    """Which path the new code takes: 'slow', 'none' (n <= 0), 'zero' (no distance) or 'x'/'y' (major axis)."""
+    x, y, tx, ty, n = case
+    s16 = lambda v: ((v + 0x8000) & 0xFFFF) - 0x8000
+    dx, dy = s16(tx - x), s16(ty - y)
+    if n <= 0:
+        return 'none'
+    if not (abs(dx) < 0x4000 and abs(dy) < 0x4000):
+        return 'slow'
+    if dx == dy == 0:
+        return 'zero'
+    return 'y' if abs(dx) < abs(dy) else 'x'
+
+
+@unittest.skipIf(Uc is None, 'unicorn missing')
+class ShortyStepper(unittest.TestCase):
+    name, other = 'shorty_stepper', 'comet_stepper'
+
+    @classmethod
+    def setUpClass(cls):
+        data = S.receipt()['routines']
+        lo, hi = S.ROUTINES[cls.name][4:6]
+        cls.code = bytes.fromhex(data[cls.name]['code'])
+        cls.new = cls.code + bytes(hi - lo - len(cls.code))
+        cls.wrong = bytes.fromhex(data[cls.other]['code'])          # the other overlay's return test
+        cls.wrong = (cls.wrong + bytes(hi - lo))[:hi - lo]
+
+    def test_receipt_fits_and_has_no_load_delay_hazard(self):
+        lo, hi = S.ROUTINES[self.name][4:6]
+        self.assertLessEqual(len(self.code), hi - lo)
+        self.assertEqual(S.load_delay_hazards(self.code, lo), [])
+
+    def test_same_output_return_and_registers_as_retail(self):
+        old, new = Stepper(self.name, None), Stepper(self.name, self.new)
+        rng = random.Random(self.name)
+        paths = {}
+        for i in range(4000):
+            case = stepper_case(rng)
+            junk = None if i % 2 else rng.randrange(0x10000)
+            self.assertEqual(old(case, junk), new(case, junk), f'case {i} {case} junk {junk}')
+            p = stepper_path(case)
+            paths[p] = paths.get(p, 0) + 1
+        for p, at_least in (('x', 800), ('y', 800), ('slow', 150), ('none', 100), ('zero', 50)):
+            self.assertGreaterEqual(paths.get(p, 0), at_least, paths)
+
+    def test_whole_memory_is_the_same(self):
+        old, new = Stepper(self.name, None), Stepper(self.name, self.new)
+        rng = random.Random(1)
+        for i in range(40):
+            case = stepper_case(rng)
+            old(case), new(case)
+            self.assertTrue(old.m.snapshot(old.lo, old.hi)[:2] == new.m.snapshot(old.lo, old.hi)[:2], case)
+
+    def test_detects_the_other_overlays_return_test(self):
+        old, bad = Stepper(self.name, None), Stepper(self.name, self.wrong)
+        rng = random.Random(2)
+        self.assertTrue(any(old(c)[1] != bad(c)[1] for c in (stepper_case(rng) for _ in range(300))))
+
+
+class CometStepper(ShortyStepper):
+    name, other = 'comet_stepper', 'shorty_stepper'
+
+
+# ---- Shorty's linked sprites (801E2E64) --------------------------------------------------------------------------
+SPRITES = 0x801E4394
+
+
+def sprite_world(m, rng):
+    w32 = lambda a, v: m.w(a, struct.pack('<I', v & 0xFFFFFFFF))
+    rnd = lambda n: bytes(rng.randrange(256) for _ in range(n))
+    w32(0x8006EE88, OT)
+    w32(0x80052E10, PACKETS + 0x28 * rng.randrange(4))
+    m.w(OT, rnd(0x4000))
+    m.w(PACKETS, rnd(0x200))
+    m.w(0x80055244, rnd(0x48))
+    m.w(0x801E4084 + 0x50, rnd(0x10))
+    m.w(0x801DB208, rnd(0x20))
+    m.w(0x8005E4D0, rnd(0x20))
+    m.w(SPRITES, rnd(32 * 0x38))
+    for i in range(32):                         # hidden flag mostly clear; each record's packet is real memory
+        if rng.random() < .8:
+            m.w(SPRITES + 0x38 * i + 0x32, bytes(2))
+        w32(SPRITES + 0x38 * i, PACKETS + 0x100 + 0x28 * (i % 4))
+    m.w(0x801FF000 - 0x200, rnd(0x200))
+
+    def record(m, *blocks):
+        m.calls.append(tuple(m.r(a, n) for a, n in blocks))
+
+    def rot_y(m):
+        record(m, (m.reg('A1'), 0x20))
+        m.w(m.reg('A1'), rnd(18))
+
+    def scale(m):
+        record(m, (m.reg('A0'), 0x20), (m.reg('A1'), 12))
+        m.w(m.reg('A0'), rnd(18))
+
+    def comp(m):
+        record(m, (m.reg('A0'), 0x20), (m.reg('A1'), 0x20))
+        m.w(m.reg('A2'), rnd(0x20))
+
+    def set_matrix(m):
+        record(m, (m.reg('A0'), 0x20))
+
+    def rtp4(m):
+        sp = m.reg('SP')
+        args = struct.unpack('<6I', m.r(sp + 0x10, 24))
+        record(m, *((m.reg(r), 6) for r in ('A0', 'A1', 'A2', 'A3')))
+        m.calls.append(args)
+        for a in args[:4]:
+            m.w(a, struct.pack('<hh', rng.randrange(-600, 600), rng.randrange(-600, 600)))
+        m.w(args[4], rnd(4))
+        m.w(args[5], rnd(4))
+        k = rng.random()
+        m.reg('V0', rng.randrange(0x60, 0x1060) if k < .7 else rng.choice((0x5F, 0x1060, 0x105F, 0, -1, 0x7FFFFFFF)))
+    m.stub(0x80046E2C, rot_y, 2)
+    m.stub(0x80045E0C, scale, 2)
+    m.stub(0x8004572C, comp, 3)
+    m.stub(0x80045F4C, set_matrix, 1)
+    m.stub(0x80045FDC, set_matrix, 1)
+    m.stub(0x8004627C, rtp4, 4)
+
+
+def sprite_machine(code, seed):
+    comp, entry, src, sym, lo, hi, why = S.ROUTINES['shorty_sprite']
+    rng = random.Random(seed)
+    index = rng.choice((0, 1, 31, 30, 2)) if seed % 3 == 0 else rng.randrange(32)
+    m = Machine(lo, code, entry)
+    sprite_world(m, rng)
+    for n in ('S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'FP'):
+        m.reg(n, 0x5A5A0000 + len(n) * 77 + ord(n[-1]))
+    m.reg('A0', index)
+    m.reg('SP', 0x801FF000)
+    return m, index
+
+
+def run_sprite(code, seed):
+    lo, hi = S.ROUTINES['shorty_sprite'][4:6]
+    m, index = sprite_machine(code, seed)
+    before = m.r(OT, 0x4000)
+    m.run(lo)
+    return m.snapshot(lo, hi, frame=0xB0) + (index, m.r(OT, 0x4000) != before)
+
+
+@unittest.skipIf(Uc is None, 'unicorn missing')
+class ShortySprite(unittest.TestCase):
+    name = 'shorty_sprite'
+
+    @classmethod
+    def setUpClass(cls):
+        data = S.receipt()['routines'][cls.name]
+        cls.code = bytes.fromhex(data['code'])
+        lo, hi = S.ROUTINES[cls.name][4:6]
+        cls.new = cls.code + bytes(hi - lo - len(cls.code))
+
+    def test_receipt_fits_and_has_no_load_delay_hazard(self):
+        lo, hi = S.ROUTINES[self.name][4:6]
+        self.assertLessEqual(len(self.code), hi - lo)
+        self.assertEqual(S.load_delay_hazards(self.code, lo), [])
+
+    def test_same_memory_calls_and_registers_as_retail(self):
+        seen, linked = set(), 0
+        for seed in range(150):
+            old = run_sprite(None, seed)
+            new = run_sprite(self.new, seed)
+            self.assertEqual(old[2], new[2], f'seed {seed}: calls (or the data behind their pointers) differ')
+            self.assertEqual(old[3], new[3], f'seed {seed}: saved registers differ')
+            self.assertTrue(old[1] == new[1], f'seed {seed}: scratchpad differs')
+            if old[0] != new[0]:
+                i = next(i for i in range(RAM) if old[0][i] != new[0][i])
+                self.fail(f'seed {seed}: RAM differs first at {0x80000000 + i:08X}')
+            seen.add(old[4])
+            linked += old[5]
+        self.assertTrue({0, 1, 31} <= seen and len(seen) > 20, seen)
+        self.assertGreater(linked, 50)
+        self.assertLess(linked, 140)
+
+    def test_detects_a_wrong_colour(self):
+        words = list(struct.unpack(f'<{len(self.new) // 4}I', self.new))
+        at = next(i for i, w in enumerate(words) if w == 0x34426464)        # ori v0, v0, 0x6464
+        words[at] += 1
+        bad = struct.pack(f'<{len(words)}I', *words)
+        self.assertNotEqual(run_sprite(None, 4)[0], run_sprite(bad, 4)[0])
+
+
+# ---- Shorty's panels (801DF8D4) ----------------------------------------------------------------------------------
+PANELS = 0x801E4F34
+
+
+def panel_world(m, rng):
+    w32 = lambda a, v: m.w(a, struct.pack('<I', v & 0xFFFFFFFF))
+    rnd = lambda n: bytes(rng.randrange(256) for _ in range(n))
+    w32(0x8006EE88, OT)
+    w32(0x80052E10, PACKETS + 0x28 * rng.randrange(4))
+    m.w(OT, rnd(0x4000))
+    m.w(PACKETS, rnd(0x200))
+    m.w(0x80055244, rnd(0x48))
+    m.w(0x801E4084 + 0x60, rnd(0x10))
+    m.w(0x80052000, rnd(0x20))
+    m.w(0x8005E4D0, rnd(0x20))
+    m.w(PANELS, rnd(16 * 0x60))
+    m.w(0x801FF000 - 0x200, rnd(0x200))
+
+    def record(m, *blocks):
+        m.calls.append(tuple(m.r(a, n) for a, n in blocks))
+
+    def rot(m):
+        record(m, (m.reg('A0'), 6), (m.reg('A1'), 0x20))
+        m.w(m.reg('A1'), rnd(18))
+
+    def comp(m):
+        record(m, (m.reg('A0'), 0x20), (m.reg('A1'), 0x20))
+        m.w(m.reg('A2'), rnd(0x20))
+
+    def set_matrix(m):
+        record(m, (m.reg('A0'), 0x20))
+
+    def project(m):
+        n = m.reg('A3')
+        record(m, (m.reg('A0'), 8 * n))
+        for i in range(n):
+            k = rng.random()
+            z = (rng.randrange(0x180, 0x4180) if k < .6 else rng.randrange(0x4180, 0x10000) if k < .8 else
+                 rng.choice((0, 0x17F, 0x180, 0x417F, 0x4180, -4, 0x7FFFFFFF, -0x80000000)))
+            m.w(m.reg('A1') + 4 * i, struct.pack('<hh', rng.randrange(-700, 700), rng.randrange(-700, 700)))
+            m.w(m.reg('A2') + 4 * i, struct.pack('<i', z))
+    m.stub(0x8001EEF8, rot, 2)
+    m.stub(0x8004572C, comp, 3)
+    m.stub(0x80045F4C, set_matrix, 1)
+    m.stub(0x80045FDC, set_matrix, 1)
+    m.stub(0x8001F278, project, 4)
+
+
+def run_panel(code, seed):
+    comp, entry, src, sym, lo, hi, why = S.ROUTINES['shorty_panel']
+    rng = random.Random(seed)
+    m = Machine(lo, code, entry)
+    panel_world(m, rng)
+    for n in ('S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'FP'):
+        m.reg(n, 0x5A5A0000 + len(n) * 77 + ord(n[-1]))
+    index = rng.randrange(14)
+    m.reg('A0', index | (rng.randrange(0x10000) << 16))       # a halfword argument: the high half is ignored
+    m.reg('SP', 0x801FF000)
+    before = m.r(OT, 0x4000)
+    m.run(lo)
+    after = m.r(OT, 0x4000)
+    links = sum(before[i:i + 4] != after[i:i + 4] for i in range(0, 0x4000, 4))
+    return m.snapshot(lo, hi, frame=0xD8) + (links,)
+
+
+@unittest.skipIf(Uc is None, 'unicorn missing')
+class ShortyPanel(unittest.TestCase):
+    name = 'shorty_panel'
+
+    @classmethod
+    def setUpClass(cls):
+        data = S.receipt()['routines'][cls.name]
+        cls.code = bytes.fromhex(data['code'])
+        lo, hi = S.ROUTINES[cls.name][4:6]
+        cls.new = cls.code + bytes(hi - lo - len(cls.code))
+
+    def test_receipt_fits_and_has_no_load_delay_hazard(self):
+        lo, hi = S.ROUTINES[self.name][4:6]
+        self.assertLessEqual(len(self.code), hi - lo)
+        self.assertEqual(S.load_delay_hazards(self.code, lo), [])
+
+    def test_same_memory_calls_and_registers_as_retail(self):
+        links = {0: 0, 1: 0, 2: 0}
+        for seed in range(150):
+            old = run_panel(None, seed)
+            new = run_panel(self.new, seed)
+            self.assertEqual(old[2], new[2], f'seed {seed}: calls (or the data behind their pointers) differ')
+            self.assertEqual(old[3], new[3], f'seed {seed}: saved registers differ')
+            self.assertTrue(old[1] == new[1], f'seed {seed}: scratchpad differs')
+            if old[0] != new[0]:
+                i = next(i for i in range(RAM) if old[0][i] != new[0][i])
+                self.fail(f'seed {seed}: RAM differs first at {0x80000000 + i:08X}')
+            links[min(old[4], 2)] += 1
+        self.assertTrue(all(v > 15 for v in links.values()), links)     # neither, one and both quads linked
+
+    def test_detects_a_wrong_texture_rectangle(self):
+        words = list(struct.unpack(f'<{len(self.new) // 4}I', self.new))
+        at = next(i for i, w in enumerate(words) if w == 0x91A90062)        # lbu t1, 0x62(t5)  (v)
+        words[at] += 2                                                       # 0x62 -> 0x64
+        bad = struct.pack(f'<{len(words)}I', *words)
+        self.assertTrue(any(run_panel(None, s)[0] != run_panel(bad, s)[0] for s in range(6)))
+
+
 class Receipt(unittest.TestCase):
     def test_receipt_matches_the_sources(self):
         S.receipt()
@@ -443,9 +779,12 @@ class Receipt(unittest.TestCase):
             code = overlay(entry)
             words = struct.unpack_from(f'<{(hi - lo) // 4}I', code, lo - S.BASE)
             self.assertEqual(words[-2], 0x03E00008, name)                    # jr ra
-            self.assertEqual(words[-1] & 0xFFFF0000, 0x27BD0000, name)       # addiu sp, sp, N (delay slot)
+            if name not in S.LEAF:
+                self.assertEqual(words[-1] & 0xFFFF0000, 0x27BD0000, name)   # addiu sp, sp, N (delay slot)
             nxt = struct.unpack_from('<I', code, hi - S.BASE)[0]
-            self.assertEqual(nxt & 0xFFFF8000, 0x27BD8000, name)              # the next function's addiu sp, sp, -N
+            called = 0x0C000000 | (hi & 0x3FFFFFF) >> 2                       # jal to the next word
+            self.assertTrue(nxt & 0xFFFF8000 == 0x27BD8000 or                 # the next function's addiu sp, sp, -N
+                            called in struct.unpack(f'<{len(code) // 4}I', code[:len(code) // 4 * 4]), name)
 
 
 if __name__ == '__main__':

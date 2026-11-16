@@ -39,7 +39,7 @@ extern s16 g_stage_anchor[];        /* 8005E500: +0x0C x, +0x10 z of the stage a
 extern u16 g_camera_yaw;            /* 8005E532 */
 extern u8 *g_PrimNext;                /* 80052E10 */
 extern u32 *g_ot;                   /* 8006EE88 */
-extern u8 g_stage_view[];           /* 8005E4D0 */
+extern u8 g_CameraView[];           /* 8005E4D0 */
 
 /* 801E2360 */
 void CometSky_Draw(void)
@@ -56,8 +56,8 @@ void CometSky_Draw(void)
     v[0] = g_stage_anchor[6]; v[1] = 0; v[2] = g_stage_anchor[8];
     ApplyMatrixLV(v, v);                                /* 8004540C */
     p.vx = (s16)(v[0] * 7); p.vy = 0; p.vz = (s16)(v[2] * 7);
-    SetRotMatrix(g_stage_view);
-    SetTransMatrix(g_stage_view);
+    SetRotMatrix(g_CameraView);
+    SetTransMatrix(g_CameraView);
     RotTransPers(&p, (s32 *)sxy, &depth_q /* sp+0x40 */, &flag /* sp+0x44 */);   /* 800460AC */
     screen_y = sxy[1];
     window = (s16)(((-g_camera_yaw) & 0x3FF) - 0x100);

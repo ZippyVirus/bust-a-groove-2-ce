@@ -13,7 +13,7 @@ from ab import *
 stage, tag, ws = int(sys.argv[1]), sys.argv[2], int(sys.argv[3])
 patched = len(sys.argv) > 4 and sys.argv[4] == '1'
 threshold = int(sys.argv[5]) if len(sys.argv) > 5 else 136000
-LOG = Path('C:/workspace/ds_ws_perf_20261115/cpu_log.txt')
+LOG = Path(DS) / 'cpu_log.txt'      # the task emulator's own log (A or B)
 
 start(stage, ws=bool(ws)); call('set_speed', speed=1)
 call('breakpoint', action='add', type='execute', address='0x80010000')      # accurate timing while searching

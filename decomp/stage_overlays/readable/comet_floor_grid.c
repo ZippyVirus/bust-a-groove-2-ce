@@ -34,7 +34,7 @@ typedef struct {                /* PsyQ POLY_FT4 */
 
 /* Executable globals (retail addresses; the CE relinker moves BSS by +0x14A0 at the final link) */
 extern s32 g_floor_hidden;      /* 8005E53C: < 0 hides the floor (stage camera code sets it) */
-extern u8 g_stage_view[];       /* 8005E4D0: the stage camera's view MATRIX */
+extern u8 g_CameraView[];       /* 8005E4D0: the stage camera's view MATRIX */
 extern u8 *g_stage_light;       /* 8008A2C8: +0x5C is a colour MATRIX */
 extern s32 g_frame_buffer;      /* 8006EE90: 0 or 1, the buffer being built */
 extern u32 *g_ot;               /* 8006EE88: ordering table base, 0x1000 entries, drawn from the high end */
@@ -67,8 +67,8 @@ void FloorGrid_Draw(void)
 
     if (g_floor_hidden < 0)
         return;
-    SetRotMatrix(g_stage_view);                     /* 80045F4C */
-    SetTransMatrix(g_stage_view);                   /* 80045FDC */
+    SetRotMatrix(g_CameraView);                     /* 80045F4C */
+    SetTransMatrix(g_CameraView);                   /* 80045FDC */
     SetColorMatrix(g_stage_light + 0x5C);           /* 80045F7C */
     for (i = 0, z = -6400; i <= 20; i++, z += 640)
         XS[i] = z;

@@ -41,6 +41,15 @@ def patch(mode='cull'):
         if comp != COMP.get(ab.STAGE):
             continue
         live = rt(lo, len(old))
+        if mode == 'hide' and not same_code(live, old):
+            continue                    # control arm: a routine already built in stays as built
+        if mode != 'hide' and not same_code(live, old):
+            diff = [(lo + i, live[i:i + 4].hex(), new[i:i + 4].hex()) for i in range(0, len(new), 4)
+                    if live[i:i + 4] != new[i:i + 4]]
+            # already built into this image (an earlier round): both arms have it
+            assert same_code(live, new), f'{comp} {lo:08X}: live code is neither retail nor the new routine: {diff[:6]}'
+            print(f'{comp} {lo:08X}: already built in ({len(diff)} relinked words differ from relocate())', flush=True)
+            continue
         assert same_code(live, old), f'{comp} {lo:08X}: live code is not the relocated retail routine'
         if mode == 'hide':
             if lo in PARTIAL_AT:        # a loop inside a function: leave it as built (only whole routines vanish)

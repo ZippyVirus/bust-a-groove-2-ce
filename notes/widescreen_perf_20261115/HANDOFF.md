@@ -166,3 +166,67 @@ Comet frame on this image should be the first step; it was not taken this sessio
 Still only staged offline in this worktree (`patches/ghidra/edits.json`, uncommitted; Comet and Shorty components now
 hold the three routines too). Under the Studio lock: `python tools/draw_speed_studio.py --apply`, export, candidate
 build. `tools/test_stage_speed.py` needs unicorn and the receipt only (no assembler at build time).
+
+## Third session (2026-11-16, Opus 5.5): Shorty first, then the shared line stepper
+
+The user asked to put Shorty's stage first. Fresh one-frame traces of the second-session image
+(`runtime/trace_s5_ws1_new.txt`, `trace_s2_ws1_new.txt`; `analyze.py <trace> 5 801DB430`): Shorty's overlay pass
+801DB430 was still 60.8k of 442k instructions; inside it 801E2E64 8.1k, the line stepper 801DEB10 6.7k, 801DF8D4 4.3k.
+The CE mesh tail 80029624-80029C3F (36k, mostly the seam-copy loops) was looked at and left: it is already the
+first session's 16-instruction loop.
+
+| Routine | Range replaced | Retail words | New words | What makes it faster |
+|---|---|---|---|---|
+| Shorty Stepper | 801DEB10-801DEC67 | 86 | 85 | closed form `m = min(n, D + 1)` major steps, `m * d / D` minor (one divide) while both distances are below 0x4000; the retail loop otherwise (axes swapped so one loop serves both) |
+| Comet Stepper | 801E220C-801E235F | 85 | 85 | the same source (`--defsym COMET=1`): Comet's copy differs only in its return test (both distances covered, vs either for Shorty) |
+| Shorty ShortySprite_Draw (x32) | 801E2E64-801E33F7 | 357 | 188 | UVs as 2 words + 2 halfwords, SetPolyFT4 + SetSemiTrans + colour as one word, translation written once |
+| Shorty ShortyPanel_Draw (x14) | 801DF8D4-801DFC7B | 234 | 185 | the same for its two quads; constants in saved registers after the last call |
+
+Retail reconstructions: `decomp/stage_overlays/readable/stepper.c`, `shorty_sprite.c`, `shorty_panel.c`; names in
+`decomp/stage_overlays/annotations.json` (the camera matrix is the executable's `g_CameraView`, renamed in all
+readable files). The sprite and panel keep the retail calls, arguments and stack frame.
+
+### Evidence
+
+- `tools/test_stage_speed.py` (28 tests, in `ce_build.py`): steppers 4,000 random cases each (closed form x/y, zero
+  distance, n <= 0, ~1,050 slow-path cases with distances >= 0x4000 and -32768; random high halves) for output,
+  return value and saved registers, plus whole-RAM runs; each overlay's code run against the other's retail return
+  test must fail. Sprite 150 and panel 150 randomized runs: RAM, scratchpad, saved registers and the calls **with
+  the bytes behind every pointer argument** (the matrices and vectors live in the ignored stack frame); sprites 0, 1
+  and 31 (special rectangles) and linked/unlinked cases covered; one-instruction mutations caught. Receipt shape test
+  now allows leaf routines and a next function reached by jal.
+- Picture audit, all four live together (`runtime/ab_stage.py`, accurate CPU; built routines are left as built):
+  Shorty WS on 12/12, WS off 12/12, Comet WS on 12/12, WS off 12/12 samples **0 differing pixels**, all with equal
+  frame timing. Paired cost of the same frame: Shorty median -697 ticks (WS on; -41 to -6,045, the largest when a
+  stepper runs long), -679 (WS off); Comet -192 / -200.
+- Built image `BAG2_build/tests/ws-perf` (`build5.log`): gate 827 OK, BAG1 compatibility checks passed (12 ports),
+  stage_speed 28 OK. BIN sha256 `b10d7f26420c1cec40e9cb7639dc03a7b36e71c394707ac05ac03b4280d11d3d`, 751,692,144 bytes.
+  Pitfalls: the build waits on the shared Ghidra lock (another session held it; retried, not removed), and mkpsxiso
+  cannot overwrite the BIN while a task emulator still has it open (shut both down first).
+- Smoke on the built image (`runtime/modes3_*.log`): campaign as Comet and as Shorty, VS on stages 2 and 5: ALL PASS.
+
+### Result (perf.py, 100 s, accurate CPU, cold boots, two runs; slow % / of which CPU-bound %)
+
+| Stage | WS | second-session image | this image |
+|---|---|---|---|
+| Shorty (5) | on | 0.7 / 0.3 ; 0.9 / 0.6 | **0.9 / 0.0 ; 0.3 / 0.1** (CPU mean 112.6k, p95 127.7k / 126.5k, was 129.5k / 131.4k) |
+| Shorty (5) | off | 0.4 ; 0.0 | 0.0 ; 0.0 |
+| Comet (2) | on | 1.9 / 1.7 ; 2.7 / 2.5 | 2.7 / 2.7 ; 3.0 / 2.3 (no change beyond run noise: Comet only got the stepper, -0.2k) |
+| Comet (2) | off | 0.1 ; 0.7 | 0.0 ; 0.1 |
+
+Shorty's CPU-bound drops are essentially gone; its remaining 0.3-0.9 % are frames where the GPU's drawing ran past
+the frame (gpu > limit), which these routines do not change (same primitives, same pixels). Reducing that would mean
+drawing fewer pixels, which changes the picture: not done, ask first.
+
+### Next
+
+- Comet WS on, still 2-3 % CPU-bound: its overlay leftovers are small (801E0BDC 1.9k, 801E2D68 1.5k, 801E1394 1.35k,
+  801DFBC8 1.2k, 801E0FC4 1.2k). The larger shared levers are executable-wide: the dancer vertex/polygon loops
+  80036310 / 8003602C / 80036618 / 80035F60 (~110k of a 453k Comet frame; retail hand-written GTE code, so gains
+  need a careful look), the 0xE10 interrupt path (8-12 %), and the HUD squeeze.
+- Shorty GPU-bound frames: measure which primitives dominate GPU time in those frames before proposing anything.
+
+### Integration (unchanged)
+
+Staged offline only (`draw_speed_studio.py --offline`: 4 new guarded edits, `patches/ghidra/edits.json` uncommitted).
+Nothing in canonical Studio or candidate; nothing pushed.

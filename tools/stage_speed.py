@@ -32,15 +32,28 @@ ROUTINES = {
                      "Shorty's stage: strip of 31 x 2 Gouraud-textured quads (ShortyStrip_Draw)"),
     'comet_sky_items': ('Comet', 233, 'comet_sky_items.S', 'CE_CometSky_Items', 0x801E246C, 0x801E2828,
                         "Comet's background sprites: the item loop of CometSky_Draw 801E2360 (jumps to its tail)"),
+    'shorty_stepper': ('Shorty', 242, 'stepper.S', 'CE_Stepper', 0x801DEB10, 0x801DEC68,
+                       "Shorty's stage: the integer line stepper (Stepper), closed form for distances below 0x4000"),
+    'comet_stepper': ('Comet', 233, 'stepper.S', 'CE_Stepper', 0x801E220C, 0x801E2360,
+                      "Comet's stage: the same line stepper with Comet's return test (Stepper)"),
+    'shorty_sprite': ('Shorty', 242, 'shorty_sprite.S', 'CE_ShortySprite_Draw', 0x801E2E64, 0x801E33F8,
+                      "Shorty's stage: one of 32 linked semi-transparent sprites (ShortySprite_Draw)"),
+    'shorty_panel': ('Shorty', 242, 'shorty_panel.S', 'CE_ShortyPanel_Draw', 0x801DF8D4, 0x801DFC7C,
+                     "Shorty's stage: a panel of two textured quads, 14 a frame (ShortyPanel_Draw)"),
 }
 # Routines that replace part of a function (no prologue/return of their own; they end by jumping to `end`)
 PARTIAL = {'comet_sky_items'}
+# Leaf routines (no stack frame; the retail range ends with jr ra and any delay slot)
+LEAF = {'shorty_stepper', 'comet_stepper'}
+# Assembler symbols per routine (one source, two overlays)
+DEFSYM = {'comet_stepper': ('COMET=1',)}
 
 
 def source_digest():
     h = hashlib.sha256()
     for name in sorted(ROUTINES):
         h.update((SRC / ROUTINES[name][2]).read_bytes().replace(bytes((13, 10)), bytes((10,))))
+        h.update(repr(DEFSYM.get(name, ())).encode())
     return h.hexdigest()
 
 
@@ -64,8 +77,9 @@ def compile_all():
     out = {}
     for name, (comp, entry, src, sym, lo, hi, why) in ROUTINES.items():
         obj, elf, bin_ = WORK / f'{name}.o', WORK / f'{name}.elf', WORK / f'{name}.bin'
-        subprocess.run([str(tc['as']), '-march=r3000', '-EL', '-no-pad-sections', '-o', str(obj), str(SRC / src)],
-                       check=True)
+        defs = [a for d in DEFSYM.get(name, ()) for a in ('--defsym', d)]
+        subprocess.run([str(tc['as']), '-march=r3000', '-EL', '-no-pad-sections', *defs, '-o', str(obj),
+                        str(SRC / src)], check=True)
         subprocess.run([str(tc['ld']), '-Ttext', f'0x{lo:X}', '-e', sym, '-o', str(elf), str(obj)], check=True)
         subprocess.run([str(tc['objcopy']), '-O', 'binary', '-j', '.text', str(elf), str(bin_)], check=True)
         code = bin_.read_bytes()

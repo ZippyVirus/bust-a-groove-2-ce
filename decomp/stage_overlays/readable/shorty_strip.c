@@ -41,7 +41,7 @@ typedef struct { s16 x, y; } SXY;
 extern u8 *g_PrimNext;            /* 80052E10: primitive bump allocator */
 extern u8 g_strip_tex[];        /* 80055244: +0x3E u, +0x3F v, +0x44 clut, +0x46 tpage of the stage texture */
 extern s16 g_camera_yaw;        /* 8005E532 (BSS) */
-extern u8 g_stage_view[];       /* 8005E4D0 */
+extern u8 g_CameraView[];       /* 8005E4D0 */
 extern u32 *g_ot;               /* 8006EE88 (BSS) */
 /* Overlay data */
 extern s16 g_strip_shade[64];   /* 801E4CD4: row 0 then row 1 */
@@ -61,8 +61,8 @@ void ShortyStrip_Draw(void)
     s32 sz[64];                 /* sp+0x110 */
     s16 col, half;
 
-    SetRotMatrix(g_stage_view);
-    SetTransMatrix(g_stage_view);
+    SetRotMatrix(g_CameraView);
+    SetTransMatrix(g_CameraView);
     PointList_Project(g_strip_points, sxy, sz, 64);
 
     for (col = 0; col < 31; col++) {
