@@ -95,6 +95,32 @@ ground showing where tunnel wall should be).
   (`crlf_mirrored.txt`, `git update-index --assume-unchanged`); undo with `--no-assume-unchanged` before reusing.
 - Not run: Strike (1G) prison culling audit, campaign load, Fever/win/lose shots, Dance View, real hardware.
 
+## Polygon split: measured before building, stopped (2026-11-17)
+
+The user said yes to "build polygon splitting for the tunnel gaps". Measuring before writing the final code showed a
+screen-space split cannot remove the wedges, so nothing was built or installed.
+- `runtime/ot_depth.py` (70 frames, whole match, `shots/ot5.json`): 1,500-2,400 polygons a frame, 2-24 dropped
+  (per GPU triangle, DuckStation's rule dx >= 1024 / dy >= 512), in every phase, not only the tunnel; OT index 400-1100.
+  Packet buffer headroom ~10 KB a frame (g_PrimNext at DrawOTagEnv: ~8.4 KB of 0x4B80 used). The OT built when the
+  post-draw hook runs is drawn with g_DrawEnv[parity ^ 1] (`runtime/probe_env.py`).
+- Some dropped polygons outside the tunnel cover nearly the whole picture (e.g. a sprite FT4 from the packet buffer,
+  91,537 px of the 4:3 area): retail drops them in the 4:3 view as well. Drawing them would change the 4:3 picture, and
+  drawing only their band parts would leave a seam at x 64 / 448. So any split must be restricted to the tunnel.
+- **`runtime/obj_map.py` (24 tunnel frames, steps 11-14, `shots/om5.json`): of the band pixels lost to dropped
+  polygons, ~94,000 come from polygons with a vertex at the GTE's +-1024 clamp (stage objects 4 and 5, the nearest tunnel
+  walls; every full-band wedge, 15,057 px, is one of these), only ~10,700 from unclamped ones (objects 4-7, the packet
+  buffer).** A clamped vertex's true screen position is lost at projection, so splitting the projected polygon would draw
+  a wrongly shaped wall. (tunnel_prims.py's "no clamped vertex" for 11 of 15 was wrong: it subtracted the draw offset,
+  which is not in the packet.)
+- Cost: any pass over the whole list to find dropped polygons costs ~45-65 instructions per polygon, about 10-14k
+  timer ticks a frame (~10 %), more than Shorty's p95 headroom (~11k).
+- Draft (not built, not registered in tools/stage_speed.py): `poly_split_draft.c`, band-clipped split of unclamped
+  dropped triangles. -Os 2.5 KB; Shorty's overlay has 800 + 676 + 196 bytes free.
+
+What would fix the wedges: clip the tunnel walls in 3D against the near plane before projection, i.e. in the mesh
+renderers (GT4/GT3, types 5/4, 80036230..) for stage objects 4 and 5 only, on Shorty's stage with WIDESCREEN on. That is
+a main-executable change in shared code. Needs the user's decision.
+
 ## Next
 
 - Tunnel wedges (user decision): split polygons that exceed the GPU limits on Shorty's stage (and the prison, if
