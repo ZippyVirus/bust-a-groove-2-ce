@@ -1,0 +1,31 @@
+    def gprobe():
+        """NEW 2026-11-16: gattack, then RAM dumps (Gold overlay + bss, actors) at chosen frames for the reticle."""
+        stage, p1, p2 = args(['11', 'gold', 'robo1'])
+        call = g['call']
+        g['boot'](speed=2); g['two_player'](); time.sleep(1)
+        pick(0, p1); pick(1, p2)
+        tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+        to_stage(stage)
+        g['roster_alive'](f'probe {p1} v {p2} on {stage}', beats=8)
+        end = time.monotonic() + 150
+        started = False
+        while time.monotonic() < end:
+            if g['raw'](0x8005FC18 + 0x2C, 1)[0]:
+                started = True
+                break
+            call('press_button', button='R1', slot=0, duration_frames=2)
+            time.sleep(.1)
+        check('probe: P1 attack started', started)
+        import os as _os
+        out = HERE_P / 'dumps'; out.mkdir(exist_ok=True)
+        if started:
+            call('pause')
+            for i in range(100):
+                call('frame_step'); call('wait_for_pause')
+                if i in (24, 40, 56, 72, 88):
+                    save(f'probe_{i:03d}')
+                    (out / f'ovl_{i:03d}.bin').write_bytes(rt(0x801CC510, 0x801E0000 - 0x801CC510))
+                    (out / f'act_{i:03d}.bin').write_bytes(rt(read(0x80060E30, 4), 0x1600) + rt(read(0x80060E38, 4), 0x1600))
+                    (out / f'cam_{i:03d}.bin').write_bytes(rt(0x8005E3C8, 0x200))
+            call('continue')
+        finish()

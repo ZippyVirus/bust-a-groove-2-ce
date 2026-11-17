@@ -26,6 +26,9 @@ int CE_FeverStartRead(unsigned costume,const u16 *native_row,void *destination)
  * stage-event consumer, or prove naturally reachable activation. */
 void CE_PortedStageBonusUpdate(void)
 {
+    /* NEW CE 2026-11-16 (word 2, the load-delay slot): g_StageEventCueChanged = 0, so Exe_FrameUpdateA (80013BE4)
+     * never starts a stage-event camera shot (800180E4) from mode/slot bytes no ported stage fills. */
+    *(u8 *)0x8005FB64=0;
     if(*(u8 *)0x8005FC91) {
         *(u8 *)0x8005FBC4=1;
         *(u8 *)0x8005FCA0=1;

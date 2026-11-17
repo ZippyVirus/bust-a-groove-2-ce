@@ -910,6 +910,55 @@ class Robo1OverlayTests(unittest.TestCase):
         m2.call(n['robo1_frame'], self.C)
         self.assertEqual(m2.read(s + 0x660, 1)[0], 0, 'over when his side recovers')
 
+    def test_dodged_reflection_stops_the_looping_sounds(self):
+        """2026-11-16 (user: after a parry Robo-Z's attack sound repeats forever): the cylinder hum and the sparks
+        crackle loop until stopped. A reflected volley is judged a bar after the parry, in phase 2 or 3; when he
+        dodges it there, the effect ends and every one of its sounds stops (BAG1's dodge stopped only the rings)."""
+        try:
+            m1, m2 = self.machines()
+        except ImportError:
+            self.skipTest('unicorn not installed')
+        r, n = m2.r, m2.names
+        ids = {0x2D02, 0x2D03, 0x2D0A}
+        for phase in (2, 3):
+            with self.subTest(phase=phase):
+                self.setup(m1, m2, (700, 0, 0), spawn_y=0)          # sound slots: Sound on g_voices
+                m2.write(self.C + 0x810, struct.pack('<3i', -600, 0, 20))
+                m2.w32(self.C + 0x1528, 5)
+                m2.w32(self.C + 0x1518, 120)
+                m2.write(self.OPP + 0x80B, b'\x08')
+                m2.write(self.OPP_NODES + 8 * 0xB0 + 0x40, struct.pack('<3i', 690, 900, 10))
+                m2.call(n['robo1_init'], self.C)
+                m2.call(n['robo1_attack'], self.C, 0, 30)
+                s = n['S']
+                for _ in range(20):
+                    m2.call(n['robo1_frame'], self.C)
+                m2.write(r['g_match_side'] + 0x24, struct.pack('<h', 100))
+                m2.write(r['g_match_side'] + 0x2C, b'\x02')                    # countered: the volley comes back
+                m2.write(r['g_judge_tick'], b'\x01')
+                m2.call(n['robo1_frame'], self.C)
+                m2.write(r['g_judge_tick'], b'\0')
+                frames = 0
+                while m2.read(s + 0x667, 1)[0] < phase and frames < 400:
+                    m2.call(n['robo1_frame'], self.C)
+                    frames += 1
+                self.assertEqual(m2.read(s + 0x667, 1)[0], phase)
+                for _ in range(3):
+                    m2.call(n['robo1_frame'], self.C)
+                held = lambda: {struct.unpack_from('<H', m2.read(r['g_voices'] + 8 * k + 6, 2))[0]
+                                for k in range(14)
+                                if struct.unpack_from('<H', m2.read(r['g_voices'] + 8 * k, 2))[0] != 0xFFFF} & ids
+                self.assertTrue(held(), 'a looping attack sound plays before the judgement')
+                m2.write(r['g_match_side'] + 0x2C, b'\x00')                    # he dodges his own volley
+                m2.write(r['g_match_side'] + 0x2D, b'\x00')
+                m2.write(r['g_judge_tick'], b'\x01')
+                m2.call(n['robo1_frame'], self.C)
+                m2.write(r['g_judge_tick'], b'\0')
+                for _ in range(3):
+                    m2.call(n['robo1_frame'], self.C)
+                self.assertEqual(m2.read(s + 0x660, 1)[0], 0, 'the effect ended')
+                self.assertEqual(held(), set(), 'no attack sound left playing')
+
     def rsin(self, a):
         return struct.unpack_from('<h', self.exe, 0x8004F800 - 0x80010000 + 0x800 + 2 * (a & 0xFFF))[0]
 
