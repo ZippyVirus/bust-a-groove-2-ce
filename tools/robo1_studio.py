@@ -781,6 +781,24 @@ def make(level=None):
     return p
 
 
+def merged(changes):
+    """Non-overlapping runs of a component's planned changes: each byte's first old and last new value (2026-11-17)."""
+    old, new = {}, {}
+    for c in changes:
+        a = int(c['address'], 16)
+        for i, (o, n) in enumerate(zip(bytes.fromhex(c['old']), bytes.fromhex(c['new']))):
+            old.setdefault(a + i, o)
+            new[a + i] = n
+    runs, keys = [], sorted(new)
+    for a in keys:
+        if runs and runs[-1][0] + len(runs[-1][1]) == a:
+            runs[-1][1].append(new[a]); runs[-1][2].append(old[a])
+        else:
+            runs.append((a, bytearray([new[a]]), bytearray([old[a]])))
+    return [dict(address=f'{a:08X}', old=bytes(o).hex(), new=bytes(n).hex(), disassemble=True)
+            for a, n, o in runs if bytes(n) != bytes(o)]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--offline', action='store_true', help="write into this checkout's patches/ghidra/edits.json")
@@ -809,7 +827,7 @@ def main():
         for name, changes in p.changes.items():
             path = next(c['project_path'] for c in p.m['components'] if c['name'] == name)
             print(name, hs.request('patch_bytes', project='BAG2CE_Studio', path=path,
-                                   changes=json.dumps([{k: v for k, v in c.items() if k != 'reason'} for c in changes])))
+                                   changes=json.dumps(merged(changes))))
             for attempt in range(40):
                 try:
                     print(hs.request('save_program', project='BAG2CE_Studio', path=path))
