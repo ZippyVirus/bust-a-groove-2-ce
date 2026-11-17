@@ -1,0 +1,29 @@
+{
+ "mode": "campaign",
+ "arg": 5,
+ "image": "C:\\workspace\\ws-shorty-20261116\\BAG2_build\\tests\\ws-shorty\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "match running, beat counter advances",
+   "ok": true,
+   "state": 15,
+   "stage": 0,
+   "beats": [
+    13,
+    33,
+    53,
+    73,
+    93
+   ]
+  },
+  {
+   "name": "emulator still running",
+   "ok": true
+  },
+  {
+   "name": "campaign match loaded a stage",
+   "ok": true,
+   "stage": 0
+  }
+ ]
+}

@@ -81,11 +81,18 @@ void Exe_FrameUpdateB(void)
  * Stage 5 tunnel, measured 2026-11-13 (WIDESCREEN on): object 14 had otz 234, sx = -1024 (FLAG 0x80005000), was
  * dropped by this test, and its mesh fills the left edge band (buffer x 0..63) of that shot (8,643 px).
  *
- * CE change, with WIDESCREEN on only (CE_WsCullFlag, resident at 8004BD18, called at 8002F314; the bltz moved to
- * 8002F31C with the divu as its delay slot):
+ * CE change, with WIDESCREEN on, on BAG2 Shorty's stage (kind 5) and Strike (1G)'s prison only (CE_WsCullFlag,
+ * resident at 8004BD18 with its tail CE_WsCullSaturated at 8004F518, called at 8002F314; the bltz moved to 8002F31C
+ * with the divu as its delay slot):
+ *   if (!(flag < 0)) accept;                                                       // as retail
+ *   if (!WIDESCREEN || !(kind == 5 || (kind == 0 && g_AddedStageTrack == 17))) reject;   // as retail
  *   if (flag & DIVIDE_OVERFLOW(1<<17) || flag & SY2_SAT(1<<13)) reject;          // as retail
  *   else if (!(flag & SX2_SAT(1<<14))) accept;                                  // caller's range tests decide
- *   else accept iff |IR1| * H < (SZ3 << 8) + K;                                  // true |sx - 256| < 256 + K/SZ3
+ *   else accept iff -X <= IR1 * H <= X, X = (SZ3 << 8) + K;                      // true |sx - 256| <= 256 + K/SZ3
+ * Strike (1G)'s prison (stage id 18) is an added BAG1 stage on host kind 0; the added-stage loader leaves its song,
+ * 17, in g_AddedStageTrack (80052684; the other added stages 24..27, every other stage 0).
+ * Until 2026-11-16 it applied on every stage; the user found it visible only on these two, while on Comet's stage
+ * (kind 2) the extra objects only cost frame time, so every other stage is retail again.
  * SZ3 = 4 * otz, so K/SZ3 = K/(4 otz) = a quarter of the caller's allowance r. IR1, SZ3, H are read from the GTE
- * (still holding the object's projection). With it off the value is returned unchanged (retail). Measured on stage 5:
+ * (still holding the object's projection). Elsewhere the returned value has retail's sign. Measured on stage 5:
  * 2 of 104 admitted saturated objects changed the picture, both inside this bound with 1.8x / 2.5x margin. */

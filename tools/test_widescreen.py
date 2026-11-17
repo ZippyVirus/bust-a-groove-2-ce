@@ -238,13 +238,15 @@ class DisplayStep(unittest.TestCase):
 
 
 class StageCullFlag(unittest.TestCase):
-    """Exe_FrameUpdateB 8002F314: CE_WsCullFlag turns the GTE FLAG into the value the retail bltz tests.
-    Inputs are FLAG values read on Shorty's stage 5 (2026-11-13): object 14 (sx saturated), objects 1/3
-    (sy saturated) and objects 2/4/5/11/13 (divide overflow, otz 0)."""
+    """Exe_FrameUpdateB 8002F314: CE_WsCullFlag turns the GTE FLAG into the value the retail bltz tests
+    (the caller reads only its sign). Inputs are FLAG values read on Shorty's stage 5 (2026-11-13):
+    object 14 (sx saturated), objects 1/3 (sy saturated) and objects 2/4/5/11/13 (divide overflow,
+    otz 0). The change applies on BAG2 Shorty's stage (kind 5) and Strike (1G)'s prison (host kind 0 with
+    g_AddedStageTrack 17) only (2026-11-16)."""
 
-    def run_flag(self, flag, aspect):
+    def run_flag(self, flag, aspect, kind=5, track=0):
         from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
-        from unicorn.mips_const import UC_MIPS_REG_V0, UC_MIPS_REG_RA
+        from unicorn.mips_const import UC_MIPS_REG_V0, UC_MIPS_REG_RA, UC_MIPS_REG_S3
         data = W.receipt()
         sym = {k: int(v, 16) for k, v in data['symbols'].items()}
         u = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 + UC_MODE_LITTLE_ENDIAN)
@@ -258,25 +260,43 @@ class StageCullFlag(unittest.TestCase):
             u.mem_write(int(slot['address'], 16) & 0x1fffff, code)
         u.mem_write(sym['g_ViewAspectX'] & 0x1fffff, struct.pack('<H', aspect))
         u.mem_write(0x1000, bytes(4))
+        # g_StageObject (8008A2C8 + 14A0 = 8008B768 = s3 - 0x4898) -> a stage record whose byte 0 is the kind
+        u.mem_write(0x8B768, struct.pack('<I', 0x80180000))
+        u.mem_write(0x180000, bytes((kind, 33)))
+        u.mem_write(0x52684, bytes((track,)))                   # g_AddedStageTrack
+        u.reg_write(UC_MIPS_REG_S3, 0x80090000)
         u.reg_write(UC_MIPS_REG_V0, flag)
         u.reg_write(UC_MIPS_REG_RA, 0x80001000)
         u.emu_start(sym['CE_WsCullFlag'], 0x80001000)
         return u.reg_read(UC_MIPS_REG_V0)
 
-    def rejects(self, flag, aspect):
-        return bool(self.run_flag(flag, aspect) & 0x80000000)
+    def rejects(self, flag, aspect, kind=5, track=0):
+        return bool(self.run_flag(flag, aspect, kind, track) & 0x80000000)
+
+    FLAGS = (0, 0x1000, 0x80005000, 0x80003000, 0x8006F000, 0x8006B000, 0x80001000, 0x80004000)
+
+    STAGES_ON = ((5, 0), (0, 17))                                # (kind, g_AddedStageTrack)
+    STAGES_OFF = ((0, 0), (0, 24), (0, 25), (0, 26), (0, 27), (1, 0), (2, 0), (3, 0), (4, 0), (6, 0), (7, 0),
+                  (12, 0), (13, 0), (16, 0), (18, 0), (21, 0), (25, 0), (37, 0), (2, 17), (5 | 32, 0), (255, 17))
 
     def test_off_is_retail(self):
-        for flag in (0, 0x1000, 0x80005000, 0x80003000, 0x8006F000, 0x8006B000):
-            self.assertEqual(self.run_flag(flag, 0x199A), flag)
-            self.assertEqual(self.rejects(flag, 0x199A), bool(flag & 0x80000000))
+        for kind, track in self.STAGES_ON + self.STAGES_OFF:
+            for flag in self.FLAGS:
+                self.assertEqual(self.rejects(flag, 0x199A, kind, track), bool(flag & 0x80000000))
+
+    def test_other_stages_are_retail_with_widescreen_on(self):
+        for kind, track in self.STAGES_OFF:                       # Comet's stage is kind 2
+            for flag in self.FLAGS:
+                self.assertEqual(self.rejects(flag, 0x1334, kind, track), bool(flag & 0x80000000),
+                                 (kind, track, hex(flag)))
 
     def test_on_without_saturation_follows_the_flag(self):
         # No x/y saturation: accepted unless divide overflow (bit 17), exactly as retail's sign test.
-        for flag in (0, 0x1000):
-            self.assertEqual(self.run_flag(flag, 0x1334), 0)
-        for flag in (0x8006F000, 0x8006B000, 0x80003000):   # divide overflow; y saturated (object 1)
-            self.assertTrue(self.rejects(flag, 0x1334))
+        for kind, track in self.STAGES_ON:
+            for flag in (0, 0x1000, 0x80001000):
+                self.assertFalse(self.rejects(flag, 0x1334, kind, track))
+            for flag in (0x8006F000, 0x8006B000, 0x80003000):   # divide overflow; y saturated (object 1)
+                self.assertTrue(self.rejects(flag, 0x1334, kind, track))
 
     # Saturated x/y (FLAG 0x80005000 / 0x80003000) reads the GTE (mfc2/cfc2), which the unicorn model lacks; that
     # path was measured at runtime: notes/widescreen_edges_20261113/HANDOFF.md section 12.
