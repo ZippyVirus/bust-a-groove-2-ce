@@ -1,0 +1,32 @@
+﻿{'comet': 2, 'heat1': 1, 'strike1': 5, 'kelly1': 11, 'frida': 15, 'hamm': 16, 'pinky': 17, 'gaso': 18, 'hiro_p2': 2, 'hiro_c2': 2, 'hiro_c2_p2': 2, 'robo1': 18, 'shorty1': 4}
+===  heat1
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 1 
+PASS dance section reached 
+PASS this stage is the one loaded (BAG1 body equals its row) 
+PASS bonus callback in RAM equals the disc 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS no stage-event camera shot (8005E3E8 stays 0) {'seen': [0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 13}
+PASS bonus latched {'beat': 13}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'0': 420, '1': 27}, 'changes': 3}
+PASS match running, or its song finished {'beats': [236, 250], 'total': 256}
+===  robo1
+PASS select atlas in VRAM equals the built atlas (Hiro rows) 
+PASS stage ring slot 18 
+PASS dance section reached 
+PASS this stage is the one loaded (BAG1 body equals its row) 
+PASS bonus callback in RAM equals the disc 
+PASS no bonus before the finale {'sentinel': 0, 'latch': 0, 'scores': [0, 0]}
+PASS no stage-event camera shot (8005E3E8 stays 0) {'seen': [0]}
+PASS native HUD published the match {'owners': 1}
+PASS sentinel went negative {'beat': 13}
+PASS bonus latched {'beat': 13}
+PASS both sides got eight measures {'peak': [8, 0]}
+PASS counters ran down {'distinct': 9}
+PASS smoke state machine runs {'states': {'0': 387, '1': 59}, 'changes': 6}
+PASS match running, or its song finished {'beats': [237, 252], 'total': 264}
+ALL PASS {'heat1': [], 'robo1': []}

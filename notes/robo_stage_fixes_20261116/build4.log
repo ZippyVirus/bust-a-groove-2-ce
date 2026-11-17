@@ -1,0 +1,98 @@
+﻿python.exe : ...
+At line:1 char:503
++ ... NG='utf-8'; & 'C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+----------------------------------------------------------------------
+Ran 3 tests in 1.759s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.086s
+
+OK
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 6.286s
+
+OK
+C:\workspace\robo-giant-20261114\tools\bag2gltf.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper 
+name='C:\\workspace\\robo-giant-20261114\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\workspace\robo-giant-20261114\tools\bag2gltf.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper 
+name='C:\\workspace\\robo-giant-20261114\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................C:\workspace\robo-giant-20261114\tools\bag2gltf.py:45: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\workspace\\robo-giant-20261114\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\workspace\robo-giant-20261114\tools\bag2gltf.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper 
+name='C:\\workspace\\robo-giant-20261114\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.................
+----------------------------------------------------------------------
+Ran 35 tests in 21.588s
+
+OK
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+In file included from <command-line>:
+C:\workspace\robo-giant-20261114\decomp\ports\bag1_fever_centre.h: In function 'Bag1Camera_DirectCE':
+C:\workspace\robo-giant-20261114\decomp\ports\bag1_fever_centre.h:52:38: error: suggest parentheses around '&&' within 
+'||' [-Werror=parentheses]
+   52 |     if (closeup || !FEVER_WORD(0xE8) && !FEVER_WORD(0xEC))
+      |                                      ^
+cc1.exe: all warnings being treated as errors
+Traceback (most recent call last):
+  File "C:\workspace\robo-giant-20261114\tools\build_pinky.py", line 64, in <module>
+    main()
+    ~~~~^^
+  File "C:\workspace\robo-giant-20261114\tools\build_pinky.py", line 24, in main
+    new['stage'] = pinky_stage.build()[0]
+                   ~~~~~~~~~~~~~~~~~^^
+  File "C:\workspace\robo-giant-20261114\tools\pinky_stage.py", line 158, in build
+    ccode,csym=camera_c(c_base,camera_base,creport)
+               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\workspace\robo-giant-20261114\tools\pinky_stage.py", line 75, in camera_c
+    return bag1_stage_presentation.compile_camera(base,camera_base,creport,OUT/'camera')
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\workspace\robo-giant-20261114\tools\bag1_stage_presentation.py", line 97, in compile_camera
+    subprocess.run([str(tc['gcc']),'-march=r3000','-mtune=r3000','-mabi=32','-msoft-float','-mno-abicalls',
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        '-fno-pic','-G0','-Os','-ffreestanding','-fno-builtin','-ffunction-sections','-fno-unwind-tables',
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+        f'-DBAG1_CAMERA_EXTRA={extras:#x}u',f'-DBAG1_SOLO_TICKS={creport["solo_ticks"]}',
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        '-c',str(source),'-o',str(obj)],check=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Bust a Groove 2 
+CE\\tools\\toolchains\\psn00bsdk-0.24\\bin\\mipsel-none-elf-gcc.exe', '-march=r3000', '-mtune=r3000', '-mabi=32', 
+'-msoft-float', '-mno-abicalls', '-fno-pic', '-G0', '-Os', '-ffreestanding', '-fno-builtin', '-ffunction-sections', 
+'-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-Wall', '-Werror', '-include', 
+'C:\\workspace\\robo-giant-20261114\\decomp\\ports\\bag1_fever_centre.h', '-DBAG1_CAMERA_STATE=0x801e68fcu', 
+'-DBAG1_CAMERA_EXTRA=0x801e7234u', '-DBAG1_SOLO_TICKS=479', '-c', 
+'C:\\workspace\\robo-giant-20261114\\decomp\\frida_stage\\readable\\camera.c', '-o', 
+'C:\\workspace\\robo-giant-20261114\\BAG2_build\\generated\\pinky\\stage\\camera\\camera.o']' returned non-zero exit 
+status 1.
+Traceback (most recent call last):
+  File "C:\workspace\robo-giant-20261114\tools\ce_build.py", line 273, in <module>
+    main()
+    ~~~~^^
+  File "C:\workspace\robo-giant-20261114\tools\ce_build.py", line 154, in main
+    subprocess.run([sys.executable, str(PROJECT / generator)], check=True, stdout=subprocess.DEVNULL)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 
+'C:\\workspace\\robo-giant-20261114\\tools\\build_pinky.py']' returned non-zero exit status 1.

@@ -1,0 +1,44 @@
+    def gseat():
+        """NEW 2026-11-16 experiment: two giants on 11; at beat >= 8 move the separation from the base matrix (+0x14D8)
+        into ctrl+0x28 / anchor +0x14B8 / spawn +0x1524 (local units, argv[5]), then attack with screenshots."""
+        stage, p1, p2 = args(['11', 'gold', 'robo1'])
+        X = int(sys.argv[5]) if len(sys.argv) > 5 else 1100
+        call = g['call']
+        g['boot'](speed=2); g['two_player'](); time.sleep(1)
+        pick(0, p1); pick(1, p2)
+        tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+        to_stage(stage)
+        g['roster_alive'](f'seat {p1} v {p2} on {stage}', beats=8)
+        if X:
+            call('pause')
+            for side in (0, 1):
+                a = read(0x80060E30 + 8 * side, 4)
+                ctrl = 0x80060CC8 + 0x98 * side
+                x = -X if side == 0 else X
+                pk = lambda addr, v: g['write'](addr, struct.pack('<i', v))
+                pk(a + 0x14D8, 0)
+                pk(ctrl + 0x28, x)
+                pk(a + 0x14B8, x)
+                pk(a + 0x1524, x)
+            call('continue')
+        time.sleep(3); save('seated'); time.sleep(3); save('seated2')
+        end = time.monotonic() + 150
+        started = False
+        while time.monotonic() < end:
+            if g['raw'](0x8005FC18 + 0x2C, 1)[0]:
+                started = True
+                break
+            call('press_button', button='R1', slot=0, duration_frames=2)
+            time.sleep(.1)
+        check('seat: P1 attack started', started)
+        if started:
+            call('pause')
+            for i in range(100):
+                call('frame_step'); call('wait_for_pause')
+                if i % 12 == 0:
+                    save(f'seat_{i:03d}')
+            call('continue')
+        st = snapshot(); RESULTS['after'] = st
+        print('AFTER', st['a'], flush=True)
+        time.sleep(8); save('later'); print('LATER', snapshot()['a'], flush=True)
+        finish()

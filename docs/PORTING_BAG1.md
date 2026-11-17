@@ -679,6 +679,12 @@ HAMBURGERS, 200/203 SHORTY AND THE EZ MOUSE / WARATTE PON, 16/19 TRANSFORM, 25 C
   and an empty one shows the lamp match but pays nothing and never sets the campaign route override.
   New stages: `stage_bonus_bridge.install(prefix, BASE)` and use its address as the slot value
   (`tools/test_stage_bonus_bridge.py` checks it; add the stage there). Stage transformations (FC93) stay out.
+  **No stage-event camera (2026-11-16):** the same callback clears `g_StageEventCueChanged` (8005FB64). The bonus
+  starts the group-2 event timeline; every cue change raises that flag in StageEvent_Update (8002FC80), and on the
+  next frame Exe_FrameUpdateA (80013BE4) plays Camera_StartStageEventShot (800180E4) from mode/slot/length bytes
+  (8005FBA8/A1/AA) that only native stage callbacks fill. On a ported stage that played a stale shot from an earlier
+  native stage ("the camera completely breaks when the Groove bars activate"). Any new stage that writes its own
+  callback must clear the flag too, unless it fills those three bytes with its own valid shot.
 - **Added-stage loader (2026-10-28, C):** `decomp/pinky/stage/added_stages.c` /
   `tools/added_stages.py` replaced Hamm_Stage_Load with one data-driven loader for every
   stage on host stage 0 (list entries: Debug marker, CPU identity, archive row, XA track,

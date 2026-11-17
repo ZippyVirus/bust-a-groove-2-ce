@@ -1,0 +1,42 @@
+{
+ "mode": "gprobe",
+ "image": "C:\\workspace\\robo-giant-20261114\\BAG2_build\\tests\\base-20261116\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2412/mcp",
+ "checks": [
+  {
+   "name": "ring reaches stage 11",
+   "ok": true,
+   "previewed": 11
+  },
+  {
+   "name": "probe gold v robo1 on 11: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    27
+   ],
+   "p": [
+    [
+     11,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "probe: P1 attack started",
+   "ok": true
+  }
+ ],
+ "shots": [
+  "gprobe_stage.png",
+  "gprobe_probe_024.png",
+  "gprobe_probe_040.png",
+  "gprobe_probe_056.png",
+  "gprobe_probe_072.png",
+  "gprobe_probe_088.png"
+ ]
+}

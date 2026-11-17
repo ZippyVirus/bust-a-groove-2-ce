@@ -1,0 +1,141 @@
+{
+ "mode": "gseat",
+ "image": "C:\\workspace\\robo-giant-20261114\\BAG2_build\\tests\\base-20261116\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2412/mcp",
+ "checks": [
+  {
+   "name": "ring reaches stage 11",
+   "ok": true,
+   "previewed": 11
+  },
+  {
+   "name": "seat gold v robo1 on 11: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    28
+   ],
+   "p": [
+    [
+     11,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "seat: P1 attack started",
+   "ok": true
+  }
+ ],
+ "shots": [
+  "gseat_stage.png",
+  "gseat_seated.png",
+  "gseat_seated2.png",
+  "gseat_seat_000.png",
+  "gseat_seat_012.png",
+  "gseat_seat_024.png",
+  "gseat_seat_036.png",
+  "gseat_seat_048.png",
+  "gseat_seat_060.png",
+  "gseat_seat_072.png",
+  "gseat_seat_084.png",
+  "gseat_seat_096.png",
+  "gseat_later.png"
+ ],
+ "after": {
+  "t": 500541.9,
+  "stage_kind": 11,
+  "track": 0,
+  "game_type": 2,
+  "route": "008b",
+  "players": [
+   11,
+   26
+  ],
+  "a": [
+   {
+    "id": 11,
+    "side": 0,
+    "cpu": 0,
+    "scale": [
+     272,
+     272,
+     272
+    ],
+    "base": [
+     272,
+     272,
+     272
+    ],
+    "cur": [
+     -621,
+     0,
+     96
+    ],
+    "anchor": [
+     -650,
+     0,
+     0
+    ],
+    "world": [
+     -613,
+     1914,
+     77
+    ],
+    "clip": 0
+   },
+   {
+    "id": 26,
+    "side": 1,
+    "cpu": 0,
+    "scale": [
+     272,
+     272,
+     272
+    ],
+    "base": [
+     272,
+     272,
+     272
+    ],
+    "cur": [
+     510,
+     0,
+     794
+    ],
+    "anchor": [
+     650,
+     0,
+     0
+    ],
+    "world": [
+     567,
+     395,
+     934
+    ],
+    "clip": 89
+   }
+  ],
+  "beat": 94,
+  "eye": [
+   6,
+   985,
+   6359
+  ],
+  "cam": [
+   13,
+   985,
+   6366,
+   0,
+   -464,
+   1060,
+   -16,
+   0
+  ],
+  "side11": 255
+ }
+}

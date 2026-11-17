@@ -53,8 +53,10 @@ class StageBonusBridge(unittest.TestCase):
                 c = cpu.CPU()
                 c.blob(BASE, body)
                 c.put(bonus.HYPE_VOICE_TICK, tick, 1)
+                c.put(bonus.CUE_CHANGED, 1, 1)
                 c.run(bonus.ADDRESS)
                 self.assertEqual((c.get(bonus.BONUS_REQUEST, 1), c.get(bonus.BONUS_FLAG, 1)), (want, want), f'{name}, tick {tick}')
+                self.assertEqual(c.get(bonus.CUE_CHANGED, 1), 0, f'{name}: no stage-event camera (2026-11-16)')
 
     def test_the_relink_moved_the_callback_with_the_globals(self):
         def address(words, hi, lo):
@@ -62,6 +64,7 @@ class StageBonusBridge(unittest.TestCase):
         for name, row in STAGES.items():
             words = struct.unpack_from('<11I', self.body(self.final, row), bonus.ADDRESS-BASE)
             self.assertEqual(address(words, 0, 1), R.linked(bonus.HYPE_VOICE_TICK), name)
+            self.assertEqual(address(words, 0, 2), R.linked(bonus.CUE_CHANGED), name)
             self.assertEqual(address(words, 4, 7), R.linked(bonus.BONUS_FLAG), name)
             self.assertEqual(address(words, 6, 8), R.linked(bonus.BONUS_REQUEST), name)
 

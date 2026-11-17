@@ -226,15 +226,37 @@ class RoboZBag1PortTests(unittest.TestCase):
         self.assertEqual(body[o:o + St.DONE - St.DISPATCH2], St.dispatch2_words() + St.TAIL_34)
 
     def test_select_name_drops_gold(self):
-        """The select screen shows ROBO-Z, not ROBO-Z GOLD, for his variants: the registry crops object 11's name to
-        its first 25 rows (select_variants name_rows; user request 2026-11-15), and the package carries the crop."""
+        """The select screen shows ROBO-Z, not ROBO-Z GOLD, for his variants (user request 2026-11-15): his variants
+        draw the generated name image (select_variants name_image 'robo_z', 2026-11-16: the earlier 25-row crop cut
+        ROBO-Z's bottom outline), placed as a 28-row name; nobody else has a crop or the image."""
         import select_variants as SV
         _, doc = SV.load_registry()
         families, variants, _ = SV.resolve(doc, SV.build_facts())
         mine = [v for v in variants if v['identity'] == ID]
-        self.assertEqual([v['name_crop'] for v in mine], [(25, 0), (25, 0)])
-        self.assertTrue(all(v['name_crop'] == (0, 0) for v in variants if v['identity'] != ID))
-        self.assertIn('{ 25, 0 },', SV.registry_c(families, variants))
+        self.assertEqual([v['name_crop'] for v in mine], [(28, 0), (28, 0)])
+        self.assertTrue(all(v['flags'] & SV.FLAG_NAME_IMAGE for v in mine))
+        others = [v for v in variants if v['identity'] != ID]
+        self.assertTrue(all(v['name_crop'] == (0, 0) and not v['flags'] & SV.FLAG_NAME_IMAGE for v in others))
+        self.assertIn('{ 28, 0 },', SV.registry_c(families, variants))
+
+    def test_select_name_image_is_robo_z_alone(self):
+        """The name image keeps every ROBO-Z texel of the retail art (fill and outline away from GOLD), has no GOLD
+        fill, and has ink on its last rows only where ROBO-Z's own outline is (no flat cut)."""
+        import select_variants as SV
+        img = SV.name_image_robo_z()
+        self.assertEqual(len(img), 82 * 28)
+        data = (ROOT / 'extracted/USA/BUST2.BIN').read_bytes()
+        off = struct.unpack_from('<I', data, 8 + 8 * SV.ROBO_NAME_ENTRY)[0] + SV.ROBO_NAME_OFFSET
+        src = data[off:off + 82 * 50]
+        at = lambda b, x, y: b[y * 82 + x // 2] >> 4 if x & 1 else b[y * 82 + x // 2] & 15
+        for y in range(18):                                   # above any GOLD texel: identical
+            self.assertEqual([at(img, x, y) for x in range(164)], [at(src, x, y) for x in range(164)], y)
+        for y in range(18, 28):
+            for x in range(164):
+                if at(img, x, y) >= 6:
+                    self.assertEqual(at(img, x, y), at(src, x, y))
+        self.assertTrue(all(at(img, x, 27) <= 5 for x in range(164)))   # bottom row: outline only
+        self.assertTrue(any(at(img, x, y) for y in range(24, 28) for x in range(164)))
 
     def test_robo_slot_marks_its_template(self):
         """The record writes BRANCH[slot] = 11 for both slots, the stage-11 dispatch's Robo-Z test (template_branches)."""

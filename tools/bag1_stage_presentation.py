@@ -97,7 +97,12 @@ def compile_camera(base,camera_base,creport,work):
     subprocess.run([str(tc['gcc']),'-march=r3000','-mtune=r3000','-mabi=32','-msoft-float','-mno-abicalls',
         '-fno-pic','-G0','-Os','-ffreestanding','-fno-builtin','-ffunction-sections','-fno-unwind-tables',
         '-fno-asynchronous-unwind-tables','-Wall','-Werror',
-        *(['-DBAG1_SCALE_EXTERNAL','-DBAG1_PRESENTATION_EXTERNAL'] if base==HAMM_CAMERA_C else []),f'-DBAG1_CAMERA_STATE={state:#x}u',
+        *(['-DBAG1_SCALE_EXTERNAL','-DBAG1_PRESENTATION_EXTERNAL'] if base==HAMM_CAMERA_C else []),
+        # NEW CE 2026-11-16: Fever paths centred on the stage (decomp/ports/bag1_fever_centre.h, force-included so
+        # camera.c, whose hash belongs to the Studio C import, stays as it is). Generated stages only: Hamm's copy is
+        # a Studio edit (tools/hamm_camera_import.py) and Frida's is ce_c's; both need the Studio lock to follow.
+        *([] if base==HAMM_CAMERA_C else ['-include',str(ROOT/'decomp/ports/bag1_fever_centre.h')]),
+        f'-DBAG1_CAMERA_STATE={state:#x}u',
         f'-DBAG1_CAMERA_EXTRA={extras:#x}u',f'-DBAG1_SOLO_TICKS={creport["solo_ticks"]}',
         '-c',str(source),'-o',str(obj)],check=True)
     script=work/'camera.ld'

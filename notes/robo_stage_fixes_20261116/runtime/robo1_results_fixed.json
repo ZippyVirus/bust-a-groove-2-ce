@@ -1,0 +1,1026 @@
+{
+ "case": "robo1",
+ "image": "C:\\workspace\\robo-giant-20261114\\BAG2_build\\tests\\robo-stage-fixes",
+ "checks": [
+  {
+   "name": "select atlas in VRAM equals the built atlas (Hiro rows)",
+   "ok": true
+  },
+  {
+   "name": "stage ring slot 18",
+   "ok": true
+  },
+  {
+   "name": "dance section reached",
+   "ok": true
+  },
+  {
+   "name": "this stage is the one loaded (BAG1 body equals its row)",
+   "ok": true
+  },
+  {
+   "name": "bonus callback in RAM equals the disc",
+   "ok": true
+  },
+  {
+   "name": "no bonus before the finale",
+   "ok": true,
+   "sentinel": 0,
+   "latch": 0,
+   "scores": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "no stage-event camera shot (8005E3E8 stays 0)",
+   "ok": true,
+   "seen": [
+    0
+   ]
+  },
+  {
+   "name": "native HUD published the match",
+   "ok": true,
+   "owners": 1
+  },
+  {
+   "name": "sentinel went negative",
+   "ok": true,
+   "beat": 13
+  },
+  {
+   "name": "bonus latched",
+   "ok": true,
+   "beat": 13
+  },
+  {
+   "name": "both sides got eight measures",
+   "ok": true,
+   "peak": [
+    8,
+    0
+   ]
+  },
+  {
+   "name": "counters ran down",
+   "ok": true,
+   "distinct": 9
+  },
+  {
+   "name": "smoke state machine runs",
+   "ok": true,
+   "states": {
+    "0": 387,
+    "1": 59
+   },
+   "changes": 6
+  },
+  {
+   "name": "match running, or its song finished",
+   "ok": true,
+   "beats": [
+    237,
+    252
+   ],
+   "total": 264
+  }
+ ],
+ "timeline": [
+  {
+   "event": "owners",
+   "owners": 1,
+   "beat": 10
+  },
+  {
+   "event": "sentinel negative",
+   "beat": 13
+  },
+  {
+   "event": "latch",
+   "beat": 13,
+   "counters": [
+    8,
+    0
+   ]
+  }
+ ],
+ "stage_id": 0,
+ "before": {
+  "sentinel": 0,
+  "latch": 0,
+  "scores": [
+   0,
+   0
+  ]
+ },
+ "camera": [
+  {
+   "beat": 10,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": 1
+  },
+  {
+   "beat": 12,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": 1
+  },
+  {
+   "beat": 13,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 15,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 16,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 18,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 20,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 21,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 23,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 24,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 26,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 27,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 29,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 31,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 32,
+   "eye": [
+    -2627,
+    685,
+    637
+   ],
+   "target": [
+    -1463,
+    1202,
+    -1509
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 34,
+   "eye": [
+    -2593,
+    696,
+    508
+   ],
+   "target": [
+    -1463,
+    1202,
+    -1509
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 35,
+   "eye": [
+    -2508,
+    735,
+    211
+   ],
+   "target": [
+    -1463,
+    1202,
+    -1509
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 37,
+   "eye": [
+    -2399,
+    838,
+    -203
+   ],
+   "target": [
+    -1463,
+    1202,
+    -1509
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 39,
+   "eye": [
+    -2291,
+    1077,
+    -707
+   ],
+   "target": [
+    -1463,
+    1202,
+    -1509
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 40,
+   "eye": [
+    -2218,
+    1388,
+    -1153
+   ],
+   "target": [
+    -1465,
+    1200,
+    -1509
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 42,
+   "eye": [
+    -2055,
+    1614,
+    -1612
+   ],
+   "target": [
+    -1470,
+    1189,
+    -1509
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 43,
+   "eye": [
+    -1653,
+    1603,
+    -1886
+   ],
+   "target": [
+    -1474,
+    1172,
+    -1509
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 45,
+   "eye": [
+    -1267,
+    1520,
+    -2012
+   ],
+   "target": [
+    -1470,
+    1148,
+    -1509
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 46,
+   "eye": [
+    -998,
+    1450,
+    -2071
+   ],
+   "target": [
+    -1449,
+    1110,
+    -1509
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 48,
+   "eye": [
+    -889,
+    1994,
+    -87
+   ],
+   "target": [
+    1444,
+    1215,
+    -1522
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 50,
+   "eye": [
+    3021,
+    1971,
+    -216
+   ],
+   "target": [
+    1444,
+    1189,
+    -1516
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 51,
+   "eye": [
+    2948,
+    1911,
+    -542
+   ],
+   "target": [
+    1444,
+    1141,
+    -1505
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 53,
+   "eye": [
+    2813,
+    1825,
+    -1011
+   ],
+   "target": [
+    1444,
+    1095,
+    -1494
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 54,
+   "eye": [
+    2584,
+    1728,
+    -1547
+   ],
+   "target": [
+    1444,
+    1076,
+    -1488
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 56,
+   "eye": [
+    2198,
+    1638,
+    -2031
+   ],
+   "target": [
+    1444,
+    1104,
+    -1491
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 58,
+   "eye": [
+    1557,
+    1563,
+    -2237
+   ],
+   "target": [
+    1444,
+    1154,
+    -1496
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 59,
+   "eye": [
+    993,
+    1480,
+    -2064
+   ],
+   "target": [
+    1444,
+    1175,
+    -1493
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 61,
+   "eye": [
+    696,
+    1411,
+    -1644
+   ],
+   "target": [
+    1444,
+    1163,
+    -1483
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 62,
+   "eye": [
+    576,
+    1372,
+    -1313
+   ],
+   "target": [
+    1444,
+    1148,
+    -1504
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 64,
+   "eye": [
+    537,
+    1357,
+    -1178
+   ],
+   "target": [
+    1444,
+    1207,
+    -1507
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 66,
+   "eye": [
+    -3053,
+    1967,
+    -168
+   ],
+   "target": [
+    -1469,
+    1185,
+    -1502
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 67,
+   "eye": [
+    -2983,
+    1908,
+    -488
+   ],
+   "target": [
+    -1469,
+    1136,
+    -1491
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 69,
+   "eye": [
+    -2855,
+    1824,
+    -944
+   ],
+   "target": [
+    -1469,
+    1089,
+    -1480
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 70,
+   "eye": [
+    -2638,
+    1728,
+    -1478
+   ],
+   "target": [
+    -1469,
+    1065,
+    -1473
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 72,
+   "eye": [
+    -2270,
+    1636,
+    -1977
+   ],
+   "target": [
+    -1469,
+    1089,
+    -1503
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 73,
+   "eye": [
+    -975,
+    1735,
+    -718
+   ],
+   "target": [
+    1433,
+    1136,
+    -1504
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 75,
+   "eye": [
+    -776,
+    1710,
+    -921
+   ],
+   "target": [
+    1433,
+    1130,
+    -1507
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 77,
+   "eye": [
+    -408,
+    1665,
+    -1260
+   ],
+   "target": [
+    1433,
+    1119,
+    -1510
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 78,
+   "eye": [
+    35,
+    1617,
+    -1616
+   ],
+   "target": [
+    1433,
+    1108,
+    -1514
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 80,
+   "eye": [
+    577,
+    1572,
+    -1929
+   ],
+   "target": [
+    1433,
+    1097,
+    -1519
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 81,
+   "eye": [
+    -3056,
+    1970,
+    -148
+   ],
+   "target": [
+    -1469,
+    1188,
+    -1503
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 83,
+   "eye": [
+    -2997,
+    1920,
+    -430
+   ],
+   "target": [
+    -1469,
+    1143,
+    -1493
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 84,
+   "eye": [
+    -2878,
+    1838,
+    -869
+   ],
+   "target": [
+    -1469,
+    1094,
+    -1481
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 86,
+   "eye": [
+    -2652,
+    1732,
+    -1452
+   ],
+   "target": [
+    -1469,
+    1066,
+    -1474
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 88,
+   "eye": [
+    -2294,
+    1640,
+    -1956
+   ],
+   "target": [
+    -1469,
+    1087,
+    -1475
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 89,
+   "eye": [
+    2587,
+    701,
+    564
+   ],
+   "target": [
+    1438,
+    1213,
+    -1519
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 91,
+   "eye": [
+    2512,
+    730,
+    304
+   ],
+   "target": [
+    1438,
+    1213,
+    -1519
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 92,
+   "eye": [
+    2407,
+    809,
+    -81
+   ],
+   "target": [
+    1438,
+    1213,
+    -1519
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 94,
+   "eye": [
+    2302,
+    983,
+    -535
+   ],
+   "target": [
+    1438,
+    1213,
+    -1519
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 96,
+   "eye": [
+    2219,
+    1288,
+    -1007
+   ],
+   "target": [
+    1438,
+    1213,
+    -1519
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  },
+  {
+   "beat": 97,
+   "eye": [
+    0,
+    752,
+    4000
+   ],
+   "target": [
+    0,
+    752,
+    0
+   ],
+   "event_shot": 0,
+   "cue_changed": 0,
+   "sentinel": -1
+  }
+ ],
+ "smoke_states": {
+  "0": 387,
+  "1": 59
+ },
+ "after": {
+  "sentinel": -1,
+  "scores": [
+   0,
+   0
+  ]
+ }
+}
