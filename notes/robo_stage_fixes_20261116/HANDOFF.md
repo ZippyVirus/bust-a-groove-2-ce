@@ -34,23 +34,41 @@ camera.c and select_variants.h are not edited: their hashes belong to the Studio
 (`ce_c.require_synced`). Frida's and Hamm's Fever cameras keep the old framing until camera.c's wrapper is
 re-imported into Studio (ce_c.py build / hamm_camera_import.py) under the Studio lock.
 
-## Two giants on stage 11 (item 1): diagnosis, not fixed yet
+## Two giants on stage 11 (item 1): fixed 2026-11-17
 
-Runtime (`runtime/gprobe`, `gseat` modes in `giant_modes.py`, dumps in `runtime/dumps/`):
-- Effects and Robo-Z Gold's reticle position themselves from actor model positions (+0x810 node 0, nodes +0x40),
-  which include the dancer's root translation unscaled and node offsets already scaled. A giant is drawn at
-  T + s*root + offsets (T = base matrix translation +0x14D8, s = 272/85 = 3.2). So an effect lands off by
-  T + (s-1)*root. Retail never shows it: its one giant stands at the origin with T x = 0.
-- Gold's reticle (overlay 801CCFB4: target = victim +0x810/814/818, stepped 37 a frame by 801CE528) never calls
-  8002EFFC (the executable's stage-11 local-to-world helper that adds T); its sibling 801CD110 does.
-- The giants "too close": BOTH_X 1100 is world, but each giant's own dance travel is magnified 3.2x (P2 cur -550
-  -> -1760 world), so they cross. Moving the separation into anchors (gseat: ctrl+0x28, +0x14B8, +0x1524 at
-  +-650 local, T = 0) keeps them apart and puts the reticle on the near side of the victim, but effects still land
-  at 1/3.2 of the distance.
-- Footstep splash and the giant effect run for side 0's actor only (801E5570 / 801E57F0 / 801DBB2C); 801DBB2C
-  passes (x, x, x) as its position (retail bug, harmless at x 0) which puts a smoke puff above P1's head.
-Design options and costs: see the session summary; needs the user's choice before the overlay work.
+User direction (2026-11-17): "Keep giant steps, but ensure they are spaced far enough (inside the pill box)", then
+"The giants probably need to be closer together, but while taking normal steps to ensure they stay within the pill
+box", then "The 2 giants appear way too close to each other in your preview images" (at seat 450).
 
+Runtime findings (`runtime/gprobe`, `gseat`, `gsplash`, `gmark`, `shots/sheet_k.png`):
+- Effects, splashes and Gold's reticle use each actor's stored positions (+0x810 node 0, +0x14B8 anchor). The
+  2026-11-15 layout put the separation in the base matrix (+0x14D8, -/+1100 world) with both roots near 0, so those
+  consumers aimed near the centre (Gold's blast landed beside Gold), and each giant's own wandering (anchor drift up to
+  the clamp radius, BAG1 soft clamp 989 at giant scale) was drawn magnified, so the giants crossed.
+- With the separation in the dancers' own positions (ctrl+0x28 [80060CC8 + 0x98 * side], anchor +0x14B8, spawn
+  +0x1524) and the base matrix at x 0, the executable's effects and Gold's reticle and hit land on the other giant.
+- Splash particles are drawn in world space at the foot node's value; under the drawn foot needs + 0.5 x node-0 x
+  (calibrated live: 0, 0.5, 1.0, 1.5, 2.2; `shots/sheet_k.png`).
+
+`tools/stage11_two_giants.py` (NEW CE, Studio component Robo-Z Gold; nothing runs unless g_Stage11Side is -1):
+- Stage11_Place 'both' arm: base matrix x 0 for both, P1 seated at -600, P2 at +600 (SEAT_X).
+- frame() wraps the per-frame update (801E6078): one giant per frame, alternately, as side 0 / 1, so footsteps and
+  the giant puff run for both; swap() keeps the footstep counters 801E6812/14/16 and puff counter 801E65CC per giant;
+  clamp() keeps both anchors within +-150 of their seat in x and of 0 in z (normal-size steps, in frame); this frame's
+  new splashes move + 0.5 x node-0 x. The puff reads (1.5 x anchor x, 0, anchor z) instead of retail (x, x, x).
+- Room: the six stage-11 thunks shortened from 8 to 7 words (robo1_studio.thunk_words; guards accept the 2026-11-15
+  version); code in the zero tails of the INIT view block (behind `j 801DB4C8`: execution falls through that tail; a
+  first build hung at stage load) and of the light mirror, and Stage11_Place (113/113 words).
+- Tests: `test_stage11_two_giants` (7, unicorn: wrapper call, one giant untouched, alternation + side restored + box,
+  per-giant counters, splash offset, skip jump, puff) in the port gate; `test_robo1_studio` placement asserts the seats.
+
+Runtime (image `F46DFB83...`, gate 835 OK): VS Robo-Z Gold v Robo-Z (1G) on stage 11: match runs, both scale 272,
+side -1, positions at +-600 held in the box for 40 s; attack capture (`shots/sheet_two_giants_600.png`,
+`gattack_atk_096.png`): giants apart and in frame, splashes at both giants' feet, Gold's reticle on Robo-Z's chest,
+the hit lands on him. The white cloud over Gold's head is Gold's own effect (not the stage puff; unchanged).
+Not run: 1P campaign two-giant match, Debug Stage Select + RETRY with two giants, Robo-Z (1G) attacking Gold,
+Gold v Gold, Fever with two giants, widescreen.
+Integration: `python tools/robo1_studio.py --apply` (now also the two-giant edits) with `stage_bonus_bridge.py --apply`.
 ## Build / tests
 
 `ce_build.py build --experiment community --out BAG2_build/tests/robo-stage-fixes` (BAG2CE_MAIN = this worktree):

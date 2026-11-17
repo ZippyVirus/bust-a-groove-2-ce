@@ -1,0 +1,51 @@
+{
+ "mode": "gmark",
+ "image": "C:\\workspace\\robo-giant-20261114\\BAG2_build\\tests\\robo-stage-fixes\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2412/mcp",
+ "checks": [
+  {
+   "name": "ring reaches stage 11",
+   "ok": true,
+   "previewed": 11
+  },
+  {
+   "name": "mark: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    27
+   ],
+   "p": [
+    [
+     11,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "a splash to copy",
+   "ok": true
+  }
+ ],
+ "shots": [
+  "gmark_stage.png",
+  "gmark_mark_02.png",
+  "gmark_mark_08.png"
+ ],
+ "actors": [
+  [
+   -440,
+   1895,
+   -30
+  ],
+  [
+   450,
+   1659,
+   116
+  ]
+ ]
+}

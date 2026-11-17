@@ -473,7 +473,7 @@ REG = {'zero': 0, 'v0': 2, 'v1': 3, 'a0': 4, 'a1': 5, 'a2': 6, 'a3': 7, 't0': 8,
 MIRROR, MIRROR_END = 0x801DB58C, 0x801DB7A0   # INIT, side 0 only: swap the light blocks
 INIT_EPILOGUE = 0x801DB7A0                    # retail continuation: move v0, s3 / epilogue
 MIRROR_SWAPS = ((0x801E6340, 0x801E6344, 1), (0x801E6368, 0x801E6388, 8), (0x801E63C0, 0x801E63D8, 6))
-THUNK_WORDS = 8
+THUNK_WORDS = 7                               # 2026-11-17 (8 before: thunk_words_v1)
 
 
 def mirror_core():
@@ -492,17 +492,39 @@ def mirror_core():
     return code
 
 
-def thunk_address(site):
-    return MIRROR + 4 * (len(mirror_core()) + THUNK_WORDS * sorted(EXE_SITES).index(site))
+def thunk_address(site, words=None):
+    return MIRROR + 4 * (len(mirror_core()) + (words or THUNK_WORDS) * sorted(EXE_SITES).index(site))
+
+
+def mirror_end():
+    """First free word after the thunks (stage11_two_giants.REGION_B starts here)."""
+    return MIRROR + 4 * (len(mirror_core()) + THUNK_WORDS * len(EXE_SITES))
+
+
+def mirror_words_v1():
+    """The 2026-11-15 light mirror + 8-word thunks (canonical Studio before this plan)."""
+    code = list(mirror_core())
+    for site in sorted(EXE_SITES):
+        code += thunk_words_v1(site)
+    n = (MIRROR_END - MIRROR) // 4
+    return b''.join(struct.pack('<I', x) for x in code + [0] * (n - len(code)))
 
 
 def thunk_words(site):
+    """7 words (2026-11-17, was 8 with two jumps back; the words freed go to stage11_two_giants)."""
     rs, rb, slot = (REG[x] for x in EXE_SITES[site])
     back = site + 8
     return [_i(32, rb, rs, SIDE_LO), 0,                 # lb   rS, g_Stage11Side(rB) / load delay
-            _i(1, rs, 0, 3), 0,                         # bltz rS, +3 (two giants) / nop
-            _j(back), 0,                                # j    back   (retail value)
-            _j(back), _r(0, slot, ZERO, rs, 0, 0x25)]   # j back / (delay) or rS, slot, zero
+            _i(1, rs, 1, 2), 0,                         # bgez rS, +2 (one giant: keep it) / nop
+            _r(0, slot, ZERO, rs, 0, 0x25),             # or   rS, slot, zero   (two giants: this dancer's side)
+            _j(back), 0]                                # j    back / nop
+
+
+def thunk_words_v1(site):
+    """The 2026-11-15 8-word thunk (in canonical Studio until this plan is applied)."""
+    rs, rb, slot = (REG[x] for x in EXE_SITES[site])
+    back = site + 8
+    return [_i(32, rb, rs, SIDE_LO), 0, _i(1, rs, 0, 3), 0, _j(back), 0, _j(back), _r(0, slot, ZERO, rs, 0, 0x25)]
 
 
 def mirror_words():
@@ -564,9 +586,11 @@ INIT_TAIL = 0x801DB47C                          # retail types-3/4 test + helico
 
 
 def stage11_view_edits(p):
+    import stage11_two_giants as two
     have = p.get(STAGE11, INIT_BLOCK, INIT_BLOCK_END - INIT_BLOCK)
     new = view_words()
-    if have == new:
+    used = two.VIEW_TAIL - INIT_BLOCK                 # 2026-11-17: the zero tail belongs to stage11_two_giants
+    if have[:used] == new[:used] and not any(new[used:]):
         return
     tail = stage11_body()[INIT_TAIL - 0x801DB1B8:INIT_BLOCK_END - 0x801DB1B8]
     assert have in (CLEAR_RETAIL + tail, view_v1_words() + tail), \
@@ -579,9 +603,11 @@ def both_giant_edits(p):
     """The light mirror with the thunks (Robo-Z Gold) and the six executable jumps (Main Executable)."""
     have = p.get(STAGE11, MIRROR, MIRROR_END - MIRROR)
     new = mirror_words()
-    if have != new:
+    used = mirror_end() - MIRROR                      # 2026-11-17: the zero tail belongs to stage11_two_giants
+    if have[:used] != new[:used]:
         o = MIRROR - 0x801DB1B8
-        assert have == stage11_body()[o:o + MIRROR_END - MIRROR], f'{STAGE11} {MIRROR:08X}: not the retail mirror'
+        assert have in (stage11_body()[o:o + MIRROR_END - MIRROR], mirror_words_v1()), \
+            f'{STAGE11} {MIRROR:08X}: not the retail mirror or the 2026-11-15 thunks'
         p.put(STAGE11, MIRROR, new, 'Robo-Z Gold stage INIT: the light mirror as a swap loop; thunks for two giants '
               '(NEW CE, robo1_studio.py 1d)', True)
     exe = (ROOT / 'extracted/USA/SLUS_011.59').read_bytes()
@@ -592,7 +618,7 @@ def both_giant_edits(p):
         have = struct.unpack('<I', p.get(MAIN, site, 4))[0]
         if have == jump:
             continue
-        assert have == retail, f'{MAIN} {site:08X}: not the retail g_Stage11Side read'
+        assert have in (retail, _j(thunk_address(site, 8))), f'{MAIN} {site:08X}: not the retail g_Stage11Side read'
         p.put(MAIN, site, struct.pack('<I', jump), 'stage 11, two giants: g_Stage11Side -1 takes the giant arm '
               '(thunk in the Robo-Z Gold stage overlay, NEW CE robo1_studio.py 1d)', True)
 
@@ -653,11 +679,12 @@ def place_words():
         remap[a] = pc()
         code.append(rw(a))
     labels['both'] = pc()
-    code += [_i(9, ZERO, V0, -BOTH_X), _i(43, SP, V0, 0x44), _r(0, ZERO, ZERO, A0, 0, 0x21), jal(SET_BASE),
-             _i(9, SP, A1, 0x30),
-             _i(9, ZERO, V0, BOTH_X), _i(43, SP, V0, 0x44), _i(9, ZERO, A0, 1), jal(SET_BASE), _i(9, SP, A1, 0x30)]
-    jl('epi')
-    code.append(0)
+    # 2026-11-17 (stage11_two_giants): base matrix x 0 for both giants, each seated in its own position fields
+    # (was: base matrix x -/+BOTH_X). The arm ends with `j epi`, fixed below like the other jumps.
+    import stage11_two_giants as two
+    seat = two.seat_words(pc(), SET_BASE, PLACE)
+    code += list(struct.unpack(f'<{len(seat) // 4}I', seat))
+    fix.append((len(code) - 2, 'j', 0, 0, 'epi'))
     labels['types34'] = pc()
     code += [_i(9, ZERO, V1, -0x1B8), _i(43, SP, V1, 0x48),   # retail: the same identity at sp+0x10
              _r(0, ZERO, A2, A0, 0, 0x2B),               # sltu  a0, zero, a2   (side != 0)
@@ -692,12 +719,17 @@ def place_words():
     return b''.join(struct.pack('<I', x) for x in code)
 
 
+PLACE_V1_SHA256 = '54173bb3853c772a77bc0b974047343b0675a1755c97078d11683f3722eae22f'   # 2026-11-15 (x -/+1100)
+
+
 def place_edits(p):
     have = p.get(STAGE11, PLACE, PLACE_END - PLACE)
     new = place_words()
     if have == new:
         return
-    assert have == place_retail(), f'{STAGE11} {PLACE:08X}: not the retail Stage11_Place'
+    import hashlib
+    assert have == place_retail() or hashlib.sha256(have).hexdigest() == PLACE_V1_SHA256, \
+        f'{STAGE11} {PLACE:08X}: not the retail Stage11_Place or its 2026-11-15 rewrite'
     p.put(STAGE11, PLACE, new, 'Robo-Z Gold stage placement: two giants (side -1) stand side by side, no helicopter '
           '(NEW CE, robo1_studio.py 1d)', True)
 
@@ -739,6 +771,8 @@ def make(level=None):
     stage11_view_edits(p)
     place_edits(p)
     both_giant_edits(p)
+    import stage11_two_giants
+    stage11_two_giants.edits(p)            # 2026-11-17: seats, travel box, footsteps and puff for both giants
     stage11_view.edits(p)
     hamm_burger_edits(p)
     frida_fx_edits(p)
