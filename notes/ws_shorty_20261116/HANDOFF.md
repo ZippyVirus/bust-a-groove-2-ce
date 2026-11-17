@@ -65,6 +65,8 @@ candidate, `BAG2_build/tests/ws-shorty-ref`. Not in candidate or canonical Studi
   0.04 %), frames over 137k ticks 0/20/23 vs 0/21/23. **The edge cull was not what slows Comet's stage**: its
   remaining slow frames are the dancers' clip-change frames (`notes/widescreen_perf_20261115/HANDOFF.md`, joint
   blend) and the WIDESCREEN HUD squeeze (~3.2k ticks a frame); neither is touched here.
+- Paired, Shorty's stage (`paired_cull.py 5`, `shots/paired_s5.json`, 3 x 240 frames): identical in both arms
+  (same objects drawn, same CPU ticks to the tick, 0 frames over 137k): Shorty keeps the edge cull unchanged.
 - Free-running, 100 s x 2 (`runtime/perf_all.log`; before = ws-shorty-ref, after = ws-shorty): Shorty slow frames
   0.0 % in all four runs (CPU mean 112.7k/113.6k before, 113.0k/113.0k after); Comet 0.5 / 0.0 % before,
   2.0 / 0.7 % after: match-to-match noise (different moments; the paired test above shows no difference).
