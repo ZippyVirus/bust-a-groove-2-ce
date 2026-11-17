@@ -1,0 +1,91 @@
+{
+ "mode": "gsplash",
+ "image": "C:\\workspace\\robo-giant-20261114\\BAG2_build\\tests\\robo-stage-fixes\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2412/mcp",
+ "checks": [
+  {
+   "name": "ring reaches stage 11",
+   "ok": true,
+   "previewed": 11
+  },
+  {
+   "name": "splash gold v robo1 on 11: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    27
+   ],
+   "p": [
+    [
+     11,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "a splash particle exists to copy",
+   "ok": true
+  }
+ ],
+ "shots": [
+  "gsplash_stage.png",
+  "gsplash_splash_00.png",
+  "gsplash_splash_06.png",
+  "gsplash_splash_12.png",
+  "gsplash_splash_18.png"
+ ],
+ "marks": [
+  [
+   0,
+   [
+    -931,
+    0,
+    78
+   ]
+  ],
+  [
+   0,
+   [
+    -845,
+    344,
+    437
+   ]
+  ],
+  [
+   0,
+   [
+    -950,
+    319,
+    -166
+   ]
+  ],
+  [
+   1,
+   [
+    642,
+    0,
+    781
+   ]
+  ],
+  [
+   1,
+   [
+    698,
+    247,
+    1133
+   ]
+  ],
+  [
+   1,
+   [
+    618,
+    228,
+    585
+   ]
+  ]
+ ]
+}

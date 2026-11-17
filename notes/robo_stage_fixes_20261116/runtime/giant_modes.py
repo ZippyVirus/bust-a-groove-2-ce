@@ -369,15 +369,107 @@ def install(g):
         check('seat: P1 attack started', started)
         if started:
             call('pause')
-            for i in range(100):
+            for i in range(200):
                 call('frame_step'); call('wait_for_pause')
-                if i % 12 == 0:
+                if i % 12 == 0 or (i > 96 and i % 4 == 0):
                     save(f'seat_{i:03d}')
-                    call('read_memory', address=hex(0x80000000), size=0x200000, path=str(__import__('pathlib').Path(r'C:\workspace\robo-giant-20261114\notes\robo_stage_fixes_20261116\runtime\dumps') / f'seat_{i:03d}.bin'))
+                    RESULTS.setdefault('reticle', []).append(dict(f=i, ret=list(struct.unpack('<3h', rt(0x801D2060, 6))), tgt=list(struct.unpack('<3h', rt(0x801D2070, 6)))))
             call('continue')
         st = snapshot(); RESULTS['after'] = st
         print('AFTER', st['a'], flush=True)
         time.sleep(8); save('later'); print('LATER', snapshot()['a'], flush=True)
         finish()
 
-    g.update(gseat=gseat, gprobe=gprobe, gnext=gnext, gcss=gcss, gptr=gptr, gvs=gvs, gdebug=gdebug, gcamp=gcamp, gattack=gattack, snapshot=snapshot, expect=expect, sample=sample)
+    def gsplash():
+        """NEW 2026-11-17 experiment: seated two giants (argv[5] local x); at beat >= 16 copy an active splash particle
+        to each giant's root (cur x/z) and its two foot nodes, then step frames with screenshots."""
+        stage, p1, p2 = args(['11', 'gold', 'robo1'])
+        X = int(sys.argv[5]) if len(sys.argv) > 5 else 650
+        call = g['call']
+        g['boot'](speed=2); g['two_player'](); time.sleep(1)
+        pick(0, p1); pick(1, p2)
+        tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+        to_stage(stage)
+        g['roster_alive'](f'splash {p1} v {p2} on {stage}', beats=8)
+        actors = [read(0x80060E30 + 8 * s, 4) for s in (0, 1)]
+        if X:
+            call('pause')
+            for side in (0, 1):
+                a = actors[side]; x = -X if side == 0 else X
+                pk = lambda addr, v: g['write'](addr, struct.pack('<i', v))
+                pk(a + 0x14D8, 0); pk(0x80060CC8 + 0x98 * side + 0x28, x); pk(a + 0x14B8, x); pk(a + 0x1524, x)
+            call('continue')
+        time.sleep(4)
+        POOL = 0x801E972C
+        src = None
+        for _ in range(60):
+            pool = rt(POOL, 156 * 15)
+            act = [i for i in range(15) if pool[i * 156 + 151]]
+            if act:
+                src = bytearray(pool[act[0] * 156:act[0] * 156 + 156])
+                break
+            time.sleep(.1)
+        check('a splash particle exists to copy', src is not None)
+        call('pause')
+        marks = []
+        for side in (0, 1):
+            a = actors[side]
+            cur = struct.unpack('<3i', rt(a + 0x14B8, 12))
+            nodes = struct.unpack('<I', rt(a + 0x28, 4))[0]
+            f0, f1 = rt(a + 0x80C, 2)
+            feet = [struct.unpack('<3i', rt(nodes + f * 0xB0 + 0x40, 12)) for f in (f0, f1)]
+            for pos in [cur] + feet:
+                marks.append((side, pos))
+        RESULTS['marks'] = [(s, list(p)) for s, p in marks]
+        for k, (side, pos) in enumerate(marks):
+            e = bytearray(src)
+            struct.pack_into('<3h', e, 0, pos[0], 0, pos[2])
+            struct.pack_into('<h', e, 138, 0)
+            e[151] = 1
+            g['write'](POOL + 156 * k, bytes(e)) if False else call('write_memory', address=hex(POOL + 156 * k), data=bytes(e).hex())
+        for i in range(24):
+            call('frame_step'); call('wait_for_pause')
+            if i % 6 == 0:
+                save(f'splash_{i:02d}')
+        call('continue')
+        print('MARKS', RESULTS['marks'], flush=True)
+        finish()
+
+    def gmark():
+        """NEW 2026-11-17 calibration: two giants (seated by the build); splash markers at x = argv[5..] (z 0), paused."""
+        stage, p1, p2 = 11, 'gold', 'robo1'
+        xs = [int(v) for v in sys.argv[5:]] or [-1440, -990, -450, 0]
+        call = g['call']
+        g['boot'](speed=2); g['two_player'](); time.sleep(1)
+        pick(0, p1); pick(1, p2)
+        tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+        to_stage(stage)
+        g['roster_alive']('mark', beats=8)
+        time.sleep(3)
+        POOL = 0x801E972C
+        src = None
+        for _ in range(80):
+            pool = rt(POOL, 156 * 15)
+            act = [i for i in range(15) if pool[i * 156 + 151]]
+            if act:
+                src = bytearray(pool[act[0] * 156:act[0] * 156 + 156]); break
+            time.sleep(.1)
+        check('a splash to copy', src is not None)
+        call('pause')
+        for k in range(15):
+            e = bytearray(src)
+            if k < len(xs):
+                struct.pack_into('<3h', e, 0, xs[k], 0, 0); struct.pack_into('<h', e, 138, 0); e[151] = 1
+            else:
+                e[151] = 0
+            call('write_memory', address=hex(POOL + 156 * k), data=bytes(e).hex())
+        RESULTS['actors'] = [list(struct.unpack('<3i', rt(read(0x80060E30 + 8 * s, 4) + 0x810, 12))) for s in (0, 1)]
+        for i in range(12):
+            call('frame_step'); call('wait_for_pause')
+            if i in (2, 8):
+                save(f'mark_{i:02d}')
+        call('continue')
+        print('ACTORS', RESULTS['actors'], 'XS', xs, flush=True)
+        finish()
+
+    g.update(gmark=gmark, gsplash=gsplash, gseat=gseat, gprobe=gprobe, gnext=gnext, gcss=gcss, gptr=gptr, gvs=gvs, gdebug=gdebug, gcamp=gcamp, gattack=gattack, snapshot=snapshot, expect=expect, sample=sample)

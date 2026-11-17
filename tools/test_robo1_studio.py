@@ -275,7 +275,12 @@ class Stage11Both(unittest.TestCase):
             mu.hook_add(UC_HOOK_CODE, hook, begin=a, end=a)
         mu.reg_write(UC_MIPS_REG_SP, 0x801FFF00); mu.reg_write(UC_MIPS_REG_RA, 0x80001000)
         mu.reg_write(UC_MIPS_REG_A0, st)
+        actors = (0x80170000, 0x80178000)                 # 2026-11-17: the seats are written to the actors
+        mu.mem_write(0x80060E30 & 0x1FFFFFFF, struct.pack('<IIII', actors[0], 0, actors[1], 0))
         mu.emu_start(S.PLACE, 0x80001000, count=2000)
+        self.seats = [(struct.unpack('<i', mu.mem_read((0x80060CC8 + 0x98 * k + 0x28) & 0x1FFFFFFF, 4))[0],
+                       struct.unpack('<i', mu.mem_read((a + 0x14B8) & 0x1FFFFFFF, 4))[0],
+                       struct.unpack('<i', mu.mem_read((a + 0x1524) & 0x1FFFFFFF, 4))[0]) for k, a in enumerate(actors)]
         return calls
 
     def test_placement(self):
@@ -291,7 +296,10 @@ class Stage11Both(unittest.TestCase):
             calls = self.place(edited, gt, -1)
             self.assertNotIn('heli', calls)
             ident = (0x1000, 0, 0x1000, 0, 0x1000)
-            self.assertEqual(calls, [(0, ident + (-S.BOTH_X, -0x1B8, 0)), (1, ident + (S.BOTH_X, -0x1B8, 0))])
+            # 2026-11-17 (stage11_two_giants): base matrix x 0; each giant seated in ctrl+0x28, anchor and spawn
+            self.assertEqual(calls, [(0, ident + (0, -0x1B8, 0)), (1, ident + (0, -0x1B8, 0))])
+            import stage11_two_giants as T
+            self.assertEqual(self.seats, [(-T.SEAT_X,) * 3, (T.SEAT_X,) * 3])
         self.assertEqual(len(S.place_words()), S.PLACE_END - S.PLACE)
 
 
