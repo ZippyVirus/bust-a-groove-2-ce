@@ -8,7 +8,7 @@
 | Written | 2026-11-17, planning phase. No gameplay code, game data, Studio bytes or disc image was changed. |
 | Executor | Claude Opus 5.5, following section 17 |
 | Design decisions | All ten answered by the user on 2026-11-17; see section 16.2. |
-| Execution status | 2026-11-18: Phase 0 steps 1 to 6, 8, 9 done on `claude/combat-rebalance-20261117` (D6 is compiled C, differential-tested, built, cold-booted). Step 7 not met: D6 in C frees 336 bytes, pool free 484 of the 5,000 needed. Source moved to `decomp/game_flow/match_judge/` (not `c_build/`). See `notes/combat_rebalance_20261117/HANDOFF.md`. |
+| Execution status | 2026-11-18: Phase 0 done (D6 and further Game Flow routines are compiled C, differential-tested; sources in `decomp/game_flow/match_judge/`, not `c_build/`). Phase 1 implemented: meter rules (`combat.c`, `tools/combat/combat_tuning.json`), the meter display of 5.7 (`meter_hud.c`), DEBUG COMBAT RULES, `tools/combat_sim.py`, `tools/test_combat_rules.py`; Phase 1 measured about 4,800 bytes (estimate 700 to 900 plus 5.7), paid for by rebuilding more native code; pool free 2,660 bytes for Phase 2 (estimate about 2,900 to 3,900: more space is needed). Branch `experiment/combat-rebalance-phase1-20261118`. See `notes/combat_rebalance_20261117/HANDOFF.md`. |
 
 **Evidence labels used throughout**
 

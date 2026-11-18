@@ -29,13 +29,16 @@ HUD_POPUP = ROOT / 'decomp/game_flow/match_judge/hud_popup.c'
 HUD_POPUPS = ROOT / 'decomp/game_flow/match_judge/hud_popups.c'
 MATCH_FLOW = ROOT / 'decomp/game_flow/match_judge/match_flow.c'
 RETRY_MENU = ROOT / 'decomp/game_flow/match_judge/retry_menu.c'
+# NEW CE combat rebalance (Phase 1): the attack meter (plan 5). Values from tools/combat/combat_tuning.json.
+COMBAT = ROOT / 'decomp/game_flow/match_judge/combat.c'
+METER_HUD = ROOT / 'decomp/game_flow/match_judge/meter_hud.c'
 MATCH_BSS = ROOT / 'decomp/game_flow/match_judge/match_bss.h'
 # Rebuilt native routines (2026-11-18): -fschedule-insns fills more load/branch delay slots (smaller).
 # -fno-aggressive-loop-optimizations / -fno-strict-aliasing: retail indexes run past small arrays
 # (LampMeter's relight writes lit[3]); GCC must not assume they stay in bounds.
 REBUILT = ['-fno-ipa-ra', '-fschedule-insns', '-fno-aggressive-loop-optimizations', '-fno-strict-aliasing',
            '-fno-jump-tables']  # the relink cannot follow a value into an indirect jump
-SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT, MATCH_FLOW: REBUILT, RETRY_MENU: REBUILT}
+SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT, MATCH_FLOW: REBUILT, RETRY_MENU: REBUILT, COMBAT: REBUILT, METER_HUD: REBUILT}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [
@@ -50,12 +53,14 @@ SLOTS = [
     ('Hud_AddResetDrawMode', 0x80098610, 0x98),
     ('PolyGT4_DrawGradientRect', 0x80095520, 0x1E4),
     ('PolyGT4_DrawGradientRectMirrored', 0x80095704, 0x1F0),
-    ('Hud_DrawAttackStockP1', 0x80095004, 0x1EC),
-    ('Hud_DrawAttackStockP2', 0x800951F0, 0x1E4),
+    # 2026-11-18: the stock draws moved to meter_hud.c (bodies Meter_StockP1/P2); callers use the native
+    # entries (BINDINGS Hud_DrawAttackStockP1/P2), so the HUD unit never calls into a later unit.
+    ('Meter_StockP1', 0x80095004, 0x1EC),
+    ('Meter_StockP2', 0x800951F0, 0x1E4),
     ('Hud_DrawScorePanelP1', 0x80093FA4, 0x158),
     ('Hud_DrawScorePanelP2', 0x800940FC, 0x150),
     ('Hud_UpdateScorePanelColors', 0x8009424C, 0x48C),
-    ('Hud_AnimateAttackStock', 0x800953D4, 0x14C),
+    (None, 0x800953D4, 0x14C),                    # Hud_AnimateAttackStock: static in meter_hud.c now
     # 2026-11-05: the five result-banner constructors (only jal callers in
     # Hud_DrawMatchOverlay) are one table plus 8-byte native entries, packet-
     # identical to retail (test_timing_display.py). Exact instruction ranges.
@@ -126,6 +131,27 @@ SLOTS = [
     ('Practice_Update', 0x8009E5D0, 0x2DC),
     (None, 0x8009E2F0, 0x278),                    # PracticeResult_Update
     ('LoopSfx_UpdateFade', 0x80097834, 0x278),
+    # Second batch (match_flow.c), 2026-11-18. Entries the natives, the exe or the state tables call:
+    ('Match_StopAudio', 0x80096A58, 0x3C),
+    ('LoopSfx_StartPair', 0x800976E4, 0x94),
+    ('LoopSfx_FadeSwell', 0x80097778, 0x3C),
+    ('LoopSfx_FadeUp', 0x800977B4, 0x40),
+    ('LoopSfx_FadeDown', 0x800977F4, 0x40),
+    ('Sfx_PlayQueuedOnBeat', 0x80097AAC, 0x68),
+    ('Hiro_PlayVoice', 0x80097B14, 0x12C),
+    ('Tier_Update', 0x800986A8, 0x98),            # Score_UpdateTier: D6 calls the native entry (BINDINGS)
+    ('Match_StartMusic', 0x80098740, 0xF4),
+    ('Match_WaitIntroTime', 0x80098834, 0x30),
+    ('Match_WaitBeatIndex', 0x80098864, 0x30),
+    ('Match_WaitBeatPassed', 0x80098894, 0x38),
+    ('VsMatch_Update', 0x8009D65C, 0x15C),
+    ('VsMatch_Init', 0x8009D7B8, 0x6C),
+    # ... and rooms: called only from compiled C now.
+    (None, 0x80092D88, 0xF0),                     # Continue_DrawCountdown
+    (None, 0x8009D594, 0xC8),                     # VsMatch_Exit
+    (None, 0x8009DD08, 0xD8),                     # PracticeResult_StartReplayMusic .. _ResetChoice
+    (None, 0x8009E568, 0x68),                     # Practice_ExitToMenu
+    (None, 0x80090EA8, 0x280),                    # PolyFT4_DrawRotScaledCentered (folded into lamp_meter.c)
     # MatchEnd_DecideWinner's switch table 8008F7A4..8008F7BB (read only from 80098910).
     (None, 0x8008F7A4, 0x18),
     # The pause menu (retry_menu.c). Pad_ReadPressedCheckConnected keeps its entry: the HUD unit binds the
@@ -138,6 +164,9 @@ SLOTS = [
 LATE_SLOTS = {0x8009AD44, 0x80099280, 0x8008FA3C, 0x800905B8, 0x8008F6C4, 0x8009DB04, 0x8009DDE0, 0x80091C00, 0x8008F744, 0x8008F864,
               0x80091128, 0x80091F40, 0x80093954, 0x80093AD4, 0x80093CA0, 0x8008F72C,
               0x80096E04, 0x800966A4, 0x800988CC, 0x80098F04, 0x80099190, 0x8009E5D0, 0x8009E2F0, 0x80097834, 0x8008F7A4,
+              0x80096A58, 0x800976E4, 0x80097778, 0x800977B4, 0x800977F4, 0x80097AAC, 0x80097B14, 0x800986A8,
+              0x80098740, 0x80098834, 0x80098864, 0x80098894, 0x8009D65C, 0x8009D7B8, 0x80092D88, 0x8009D594,
+              0x8009DD08, 0x8009E568, 0x80090EA8,
               0x80097384, 0x8009747C, 0x8009752C}
 BINDINGS = dict(TimingGauge_TimeToX=0x80097D08,
     TimingGauge_ScaleToPixels=0x80097C98, Tile_AddRect=0x8002E96C,
@@ -159,20 +188,23 @@ BINDINGS.update(memset=0x8004B5CC, Font_DrawNumber=0x8001FC48, Sfx_StopAll=0x800
     Sound_SetMixLevel=0x8002D574, Frame_EndCleanup=0x8002C9CC, Match_ReplayReset=0x80031E70,
     PolyFT4_DrawRotScaledCentered=0x80090EA8, PadJudge_OpenWindow=0x80011700, PadJudge_FinishBar=0x80011F00, Actor_SendEvent=0x80030600, Actor_StartEffect=0x80019AE0,
     Sfx_Play=0x8002D230, Score_UpdateTier=0x800986A8, Dancer_StartVibration=0x800976AC,
-    Hud_DrawNameLabel=0x80093D88, SetDrawTPage=0x8004AF6C, SetTile=0x8004AEEC, Xa_Update=0x80035AA8,
+    Hud_DrawNameLabel=0x80093D88, Hud_DrawAttackStockP1=0x80095004, Hud_DrawAttackStockP2=0x800951F0, CompMatrix=0x8004572C, SetTransMatrix=0x80045FDC, RotTransPers=0x800460AC, SetDrawTPage=0x8004AF6C, SetTile=0x8004AEEC, Xa_Update=0x80035AA8,
     Xa_RequestFade=0x80035A80, Xa_ApplyTrackVolume=0x80035BE0, Xa_Play=0x80035760, Sound_UpdateVoiceSlots=0x8002CFCC,
     Frame_Begin=0x8002C7F0, Sfx_PlayInSlot=0x8002D050, Sfx_SetSlotVolume=0x8002D3C0, Actor_GetAnimStatus=0x80027A80,
     Actor_RequestClip=0x80027B10, Fever_LoadStep=0x800313EC, Exe_FrameUpdateA=0x8001361C, Exe_FrameUpdateB=0x8002F1EC,
     Match_Prepare=0x800962F4, GameFlow_FinishMatch=0x80096A94, Match_UpdateFrame=0x8009A058, Pause_CheckOpen=0x8009747C,
-    Continue_DrawCountdown=0x80092D88, Hiro_PlayVoice=0x80097B14, LoopSfx_FadeSwell=0x80097778, LoopSfx_FadeDown=0x800977F4,
-    Chart_Load=0x8009999C, Practice_LoadScene=0x8009D824, Practice_ExitToMenu=0x8009E568,
-    PracticeResult_StartReplayMusic=0x8009DD08, PracticeResult_WaitReplayEnd=0x8009DDA8, PracticeResult_ResetChoice=0x8009DDD4, RotMatrix=0x8004633C, SetRotMatrix=0x80045F4C, ApplyRotMatrixLV=0x80045C3C)
+    Chart_Load=0x8009999C, Practice_LoadScene=0x8009D824,
+    VsMatch_LoadScene=0x80099B5C, Sound_SetReverb=0x8002D494, RotMatrix=0x8004633C, SetRotMatrix=0x80045F4C, ApplyRotMatrixLV=0x80045C3C)
 CALLS = {0x8009AC6C: ('PadJudge_ReadBar', 'CE_TimingRead'),
          0x8009ACA4: ('PadJudge_ReadBar', 'CE_TimingRead'),
          0x8009AC88: ('Cpu_AdvanceCommandInput', 'CE_TimingCpu'),
          0x8009ACC0: ('Cpu_AdvanceCommandInput', 'CE_TimingCpu'),
          # 8009C5EC (Command_SelectNext -> CE_TimingNext) is inside D6: match_judge.c calls it.
          0x80099B20: ('TimingGauge_ScaleToPixels', 'CE_TimingScale'),
+         # Combat rebalance (Phase 1): Match_ResetState's own call after its per-side loop (which sets
+         # attack_stock = 2) becomes reset-the-meter-then-select. Not the three nops inside the loop:
+         # $at/$a1/$a3 are live there (tools/options_menus/cpu_level.py).
+         0x80099958: ('Command_SelectNext', 'Combat_ResetThenSelect'),
          # Song title: the match setups load the HUD pack themselves (runtime 2026-11-12:
          # breakpoint on SharedArchive_LoadEntry8 returned to 800964F4 in a 1P match;
          # FUN_8001DFE8 below never ran). 1P, VS and Practice setup, case 1.
@@ -206,7 +238,8 @@ def digest(data):
 
 
 def inputs():
-    paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, LAMP_METER, PRACTICE_SCREENS, HUD_POPUP, HUD_POPUPS, MATCH_FLOW, RETRY_MENU, RETRY_MENU.with_suffix('.h'), MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
+    paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, LAMP_METER, PRACTICE_SCREENS, HUD_POPUP, HUD_POPUPS, MATCH_FLOW, RETRY_MENU, RETRY_MENU.with_suffix('.h'), COMBAT, COMBAT.with_suffix('.h'), METER_HUD,
+        COMBAT.with_name('combat_tuning.h'), ROOT/'tools/combat/combat_tuning.json', MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
     return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
 

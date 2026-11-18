@@ -1,0 +1,8 @@
+﻿PASS match starts dancing {'flow': 3}
+PASS start: meter and stock {'meter': [25600, 25600], 'stock': [1, 1]}
+PASS meter never above two circles {'max': 51200}
+FAIL stock always equals meter / circle 
+PASS Rebalance: meter gains 
+PASS Rebalance: reaches two circles 
+PASS launches spend meter {'spends': 2}
+FAILED: ['stock always equals meter / circle']

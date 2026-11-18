@@ -1,0 +1,63 @@
+{
+  "_doc": "Combat rebalance tuning (NEW CE, 2026-11-18). The only place values are typed: tools/combat/gen_tuning.py emits decomp/game_flow/match_judge/combat_tuning.h; the simulator and the harness read this file. Defaults from docs/BAG2CE_COMBAT_REBALANCE_IMPLEMENTATION_PLAN.md sections 5 to 10. Meter points are whole points; the game keeps them in Q8 (x256).",
+  "meter": {
+    "circle": 100,
+    "capacity": 200,
+    "start": 100,
+    "classic_start": 200,
+    "light_cost": 100,
+    "heavy_cost": 200
+  },
+  "gain": {
+    "good": 12,
+    "just": 18,
+    "two_bar_factor": 2,
+    "two_bar_ids": [4, 10, 16, 22, 30, 36, 40, 42],
+    "streak_bonus": {"6": 4, "7": 6, "8": 8},
+    "solo_q8": 128
+  },
+  "comeback": {
+    "deficit": 10000,
+    "slope_q8": 102
+  },
+  "launch": {
+    "just_refund": 15
+  },
+  "defence": {
+    "block_refund": 25,
+    "block_heavy_transfer": 200,
+    "dodge_reward": 10,
+    "counter_defender_loss": 250,
+    "counter_attacker_loss": 150,
+    "counter_reward": 20,
+    "reflect_transfer_step": 100,
+    "leader_bonus_q8": 128
+  },
+  "pose_guard_heavy": 1,
+  "cpu": {
+    "launch_base_in_32": 1,
+    "launch_double_when_trailing": 1,
+    "heavy_level_div": 128,
+    "defence_switch_level_div": 128,
+    "gravity_slip_pct": [35, 60]
+  },
+  "progress": {
+    "good": 2,
+    "just": 3,
+    "finisher_bonus": 4,
+    "miss": -1,
+    "thresholds": [19, 38, 57, 76]
+  },
+  "status": {
+    "siphon": {"share_pct": [0, 25], "awards": 6, "cap": 1200},
+    "curse": {"share_pct": [10, 25], "purify": [2, 4], "cap": [600, 1500], "bars": [8, 16]},
+    "gravity": {"commands": [2, 3]}
+  },
+  "profiles": [
+    {"name": "generic", "ids": [], "rate": 1.00, "kd": [0, 1], "transfer": [250, 700], "effect": "none", "steal": [0, 1], "category": ["balanced", "balanced"]},
+    {"name": "hiro", "ids": [8], "rate": 1.10, "kd": [0, 1], "transfer": [450, 500], "effect": "siphon", "steal": [0, 1], "category": ["trickster", "rushdown"]},
+    {"name": "hamm", "ids": ["heat costume 4", "heat costume 5"], "rate": 0.85, "kd": [1, 2], "transfer": [200, 600], "effect": "none", "steal": [0, 1], "category": ["power", "balanced"]},
+    {"name": "pinky", "ids": [21], "rate": 0.95, "kd": [0, 1], "transfer": [150, 400], "effect": "curse", "steal": [0, 1], "category": ["disruptor", "trickster"]},
+    {"name": "pander", "ids": [6], "rate": 0.90, "kd": [1, 2], "transfer": [200, 500], "effect": "gravity", "steal": [0, 1], "category": ["control", "power"]}
+  ]
+}

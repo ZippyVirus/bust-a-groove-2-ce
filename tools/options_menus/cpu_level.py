@@ -7,7 +7,8 @@ unless --apply is given; the live Studio guard rejects any plan whose old bytes 
 Components and edits:
   CE Options Menus  800A7800..800A7ABF  cpu_level.c (wraps the update/dispatch chain)
                     800A0000 / 800A0010 entry jumps -> CE_CpuLevelUpdate / Dispatch
-  CE Options Pages  8009E5F0 / 8009E5F4 DEBUG rows 2/3 labels; 8009E62B DEBUG last row 1 -> 3
+  CE Options Pages  8009E5F0 / 8009E5F4 DEBUG rows 2/3 labels; 8009E62B DEBUG last row 1 -> 4;
+                    8009E5F8 row 4 label COMBAT RULES (2026-11-18, combat rebalance; byte 800527FE)
   Game Flow         Match_ResetState per-side cpu_level, Match_UpdateFrame D5 human
                     flags (mapped instruction edits). D6 (flag save, CPU-judgement test,
                     cpu_level reads) is match_judge.c since 2026-11-17 (tools/timing_display.py)
@@ -25,11 +26,16 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / 'BAG2_build/generated/cpu_level'
 MENUS, PAGES, FLOW = 'CE Options Menus', 'CE Options Pages', 'Game Flow'
 BASE, LIMIT = 0x800A7800, 0x800A7AC0          # 800A7AC0.. is the remapping icon TIM
+# 2026-11-18: the strings live in 800A7410..800A74FF, free between the last heading TIM (ends 800A7410) and
+# the widescreen menu code (tools/widescreen.py MENU_BASE 800A7500).
+LOW, LOW_LIMIT = 0x800A7410, 0x800A7500
+# Fixed entries: the widescreen menu wrapper (tools/widescreen.py, 800A7500..) chains to them by address.
+DISPATCH = 0x800A7970
 SLOT, SLOT_END = 0x800527FC, 0x80052840          # override bytes, addressing base
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls',
-         '-fno-pic', '-G0', '-Os', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common',
+         '-fno-pic', '-G0', '-Oz', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common',
          '-fno-stack-protector', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables',
-         '-Wall', '-Werror']
+         '-ffunction-sections', '-fdata-sections', '-Wall', '-Werror']
 
 # Game Flow mapped instruction edits. Each block replaces exactly the listed range;
 # the readable C equivalent is documented in decomp/game_flow/readable/game_flow/.
@@ -131,16 +137,23 @@ def compile_menu(tc, bindings):
     obj, elf, out = WORK / 'cpu_level.o', WORK / 'cpu_level.linked', WORK / 'cpu_level.bin'
     ld = WORK / 'cpu_level.ld'
     ld.write_text('OUTPUT_ARCH(mips)\n' + ''.join(f'PROVIDE({k} = 0x{v:X});\n' for k, v in bindings.items()) +
-                  f'SECTIONS {{ .code 0x{BASE:X} : {{ *(.text*) *(.rodata*) *(.data*) *(.bss*) }} '
+                  f'SECTIONS {{ .low 0x{LOW:X} : {{ *(.rodata*) }} .code 0x{BASE:X} : {{ *(.text.CE_CpuLevelUpdate) '
+                  f'. = 0x{DISPATCH - BASE:X}; *(.text.CE_CpuLevelDispatch) *(.text*) *(.data*) *(.bss*) }} '
                   '/DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .comment .note* .gnu.attributes) } }')
     run(tc['gcc'], *FLAGS, '-c', ROOT / 'tools/options_menus/cpu_level.c', '-o', obj)
     run(tc['ld'], '--no-undefined', '-T', ld, '-o', elf, obj)
     run(tc['gcc'].with_name('mipsel-none-elf-objcopy.exe'), '-O', 'binary', '-j', '.code', elf, out)
+    low = WORK / 'cpu_level_low.bin'
+    run(tc['gcc'].with_name('mipsel-none-elf-objcopy.exe'), '-O', 'binary', '-j', '.low', elf, low)
+    if LOW + len(low.read_bytes()) > LOW_LIMIT:
+        raise ValueError(f'cpu_level.c strings need {len(low.read_bytes())} bytes; 800A7410 area is {LOW_LIMIT - LOW}')
     listing = subprocess.check_output([str(tc['objdump']), '-t', str(elf)], text=True)
     symbols = {f[-1]: int(f[0], 16) for line in listing.splitlines()
                if len(f := line.split()) >= 6 and len(f[0]) == 8}
     (WORK / 'cpu_level.dis.txt').write_text(subprocess.check_output([str(tc['objdump']), '-dr', str(elf)], text=True))
     code = out.read_bytes()
+    if symbols.get('CE_CpuLevelUpdate') != BASE or symbols.get('CE_CpuLevelDispatch') != DISPATCH:
+        raise ValueError('CE_CpuLevelUpdate/Dispatch must stay at 800A7800/800A7970 (widescreen chains to them)')
     if BASE + len(code) > LIMIT:
         raise ValueError(f'cpu_level.c needs {len(code)} bytes; reservation is {LIMIT - BASE}')
     return code, symbols
@@ -148,6 +161,8 @@ def compile_menu(tc, bindings):
 
 def check_storage():
     import native_tables as N
+    if N.STRINGS.get(SLOT + 2) != bytes(1):
+        raise ValueError('native_tables.STRINGS must install 0 (REBALANCE) at 800527FE (COMBAT RULES)')
     if N.STRINGS.get(SLOT) != b'\xff\xff':
         raise ValueError('native_tables.STRINGS must install 0xFF 0xFF (OFF) at 800527FC')
     vs = N.table_at(SLOT)
@@ -165,26 +180,56 @@ def make():
         return (w & 0x3FFFFFF) * 4 | 0x80000000
     previous = dict(PreviousUpdate=target(0x800A0000), PreviousDispatch=target(0x800A0010))
     receipt = WORK / 'symbols.json'
-    if BASE <= previous['PreviousUpdate'] < LIMIT:          # repeat import: keep the chain
+    keep_head = not BASE <= previous['PreviousUpdate'] < LIMIT and any(
+        (w := struct.unpack('<I', p.get(MENUS, a, 4))[0]) >> 26 in (2, 3) for a in range(BASE, LIMIT, 4))
+    if keep_head:
+        # 2026-11-18: later wrappers (soundtrack pages -> widescreen -> this page) own the chain head; keep
+        # it and take the chain below from this code's own j/jal that leave the reservation.
+        previous = {}
+        for a in range(BASE, LIMIT, 4):
+            w = struct.unpack('<I', p.get(MENUS, a, 4))[0]
+            t = (w & 0x3FFFFFF) * 4 | 0x80000000
+            if w >> 26 in (2, 3) and not BASE <= t < LIMIT and t not in (0x8001F970, 0x8002D230):
+                previous['PreviousUpdate' if a < DISPATCH else 'PreviousDispatch'] = t
+        if sorted(previous) != ['PreviousDispatch', 'PreviousUpdate']:
+            raise ValueError(f'cannot read the chain below CPU LEVEL from its code: {previous}')
+    elif BASE <= previous['PreviousUpdate'] < LIMIT:        # repeat import: keep the chain
         previous = json.loads(receipt.read_text())['bindings_previous']
     bindings = dict(previous, Text=0x8001F970, Effect=0x8002D230)
     code, symbols = compile_menu(tc, bindings)
     region = p.get(MENUS, BASE, LIMIT - BASE)
     old = Path(WORK / 'allocation.bin').read_bytes() if (WORK / 'allocation.bin').exists() else bytes(LIMIT - BASE)
-    if region != old:
+    def unchained(b):          # the chain words (j/jal leaving the reservation) masked
+        out = bytearray(b)
+        for i in range(0, len(b), 4):
+            w = struct.unpack_from('<I', b, i)[0]; t = (w & 0x3FFFFFF) * 4 | 0x80000000
+            if w >> 26 in (2, 3) and not BASE <= t < LIMIT and t not in (0x8001F970, 0x8002D230):
+                out[i:i + 4] = bytes(4)
+        return bytes(out)
+    if unchained(region) != unchained(old):
         raise ValueError(f'CE Options Menus {BASE:08X}..{LIMIT-1:08X} has an independent edit; reconcile it')
     desired = code + bytes(LIMIT - BASE - len(code))
+    low = (WORK / 'cpu_level_low.bin').read_bytes()
+    low_old = p.get(MENUS, LOW, LOW_LIMIT - LOW)
+    low_desired = low + bytes(LOW_LIMIT - LOW - len(low))
+    import hashlib
+    record = json.loads((ROOT / 'decomp/options/cpu_level_import.json').read_text()).get('strings', {})
+    if low_old not in (bytes(LOW_LIMIT - LOW), low_desired) and hashlib.sha256(low_old).hexdigest() != record.get('sha256'):
+        raise ValueError('CE Options Menus 800A7410..800A74FF is not free; reconcile it')
+    p.put(MENUS, LOW, low_desired, 'DEBUG CPU LEVEL / COMBAT RULES strings (cpu_level.c)', False)
     p.put(MENUS, BASE, desired, 'DEBUG CPU LEVEL C (cpu_level.c)', True)
-    p.jump(MENUS, 0x800A0000, symbols['CE_CpuLevelUpdate'], why='CPU LEVEL update wrapper')
-    p.jump(MENUS, 0x800A0010, symbols['CE_CpuLevelDispatch'], why='CPU LEVEL drawing wrapper')
+    if not keep_head:
+        p.jump(MENUS, 0x800A0000, symbols['CE_CpuLevelUpdate'], why='CPU LEVEL update wrapper')
+        p.jump(MENUS, 0x800A0010, symbols['CE_CpuLevelDispatch'], why='CPU LEVEL drawing wrapper')
     p.word(PAGES, 0x8009E5AC + 3 * 20 + 8, symbols['CE_CpuLevelLabelP1'], 'DEBUG row 2 label')
     p.word(PAGES, 0x8009E5AC + 3 * 20 + 12, symbols['CE_CpuLevelLabelP2'], 'DEBUG row 3 label')
-    p.put(PAGES, 0x8009E62B, b'\x03', 'DEBUG navigation last row 1 -> 3', False)
+    p.word(PAGES, 0x8009E5AC + 3 * 20 + 16, symbols['CE_CombatRulesLabel'], 'DEBUG row 4 label (combat rebalance)')
+    p.put(PAGES, 0x8009E62B, b'\x04', 'DEBUG navigation last row 1 -> 4 (row 4: COMBAT RULES)', False)
     for start, data in assemble_game_flow(tc).items():
         p.put(FLOW, start, data, 'CPU LEVEL override (see match_update_frame.c)', True)
     (WORK / 'allocation.next.bin').write_bytes(desired)
     (WORK / 'import_plan.json').write_text(json.dumps(p.changes, indent=2) + '\n')
-    receipt.write_text(json.dumps(dict(menu=symbols, bindings_previous=previous), indent=2) + '\n')
+    receipt.write_text(json.dumps(dict(menu=symbols, bindings_previous=previous, chain_head_kept=keep_head), indent=2) + '\n')
     return p
 
 

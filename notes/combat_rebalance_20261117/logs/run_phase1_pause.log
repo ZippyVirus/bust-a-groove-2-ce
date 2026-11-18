@@ -1,0 +1,8 @@
+﻿PASS 1P match starts dancing {'flow': 3, 'state': 15}
+PASS Start opens the pause menu {'paused': 1}
+PASS Down selects QUIT {'choice': 1}
+PASS Up selects RETRY {'choice': 0}
+PASS RETRY restarts the match {'flow': 3, 'retry': 0}
+PASS Start on pad 2 starts the challenger banner {'flag': 61}
+PASS the challenger leaves the 1P match for VS {'state': 13}
+ALL PASS []

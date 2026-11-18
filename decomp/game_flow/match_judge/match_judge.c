@@ -26,6 +26,7 @@
 #include "../readable/bag2_game_flow_types.h"
 
 #include "match_bss.h"
+#include "combat.h"     /* NEW CE: combat rebalance meter (Phase 1) */
 /* Outside that span: their own address-marked externs. */
 extern s32 g_XaClock;             /* @0x8008A354 */
 extern s16 g_SfxSide;             /* @0x80080676 */
@@ -310,7 +311,7 @@ void Match_JudgeBar(int human0, int human1)
             if (launch[s] == 0) continue;
             if (long_section && S->attack_stock != 0 && idle[s]) {
                 if (g_GameType != 3) {            /* Practice never spends stock */
-                    S->attack_stock--;
+                    Combat_Spend(s);              /* NEW CE: was attack_stock--; the meter pays a circle */
                     S->attack_state = 1;
                     S->attack_power = 1;
                     S->attack_timer = b11 - b3;
@@ -417,6 +418,7 @@ void Match_JudgeBar(int human0, int human1)
         if (g_BonusBars[s] != 0) points <<= 1;
         g_Score[s] += points;
         Score_UpdateTier(s);
+        Combat_OnAward(s, cmd);                   /* NEW CE: meter for a completed command (plan 5.2) */
 
         if (cmd < 0x2B || (u32)(cmd - 0x32) < 0x1F || (u32)(cmd - 0x7C) < 6) {
             S->last_result = cmd;

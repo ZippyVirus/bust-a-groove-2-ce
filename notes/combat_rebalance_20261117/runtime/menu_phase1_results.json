@@ -1,0 +1,37 @@
+{
+ "mode": "menu",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2433/mcp",
+ "checks": [
+  {
+   "name": "DEBUG page open",
+   "ok": true,
+   "page": 3
+  },
+  {
+   "name": "default REBALANCE",
+   "ok": true,
+   "byte": 0
+  },
+  {
+   "name": "Right: CLASSIC",
+   "ok": true,
+   "byte": 1
+  },
+  {
+   "name": "Left again: REBALANCE",
+   "ok": true,
+   "byte": 0
+  },
+  {
+   "name": "P1 CPU LEVEL still steps",
+   "ok": true,
+   "level": 0
+  }
+ ],
+ "bars": [],
+ "shots": [
+  "phase1_menu_debug_rules_rebalance.png",
+  "phase1_menu_debug_rules_classic.png"
+ ]
+}

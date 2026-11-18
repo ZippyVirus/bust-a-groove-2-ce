@@ -233,7 +233,8 @@ OVERRIDES = _overrides()
 STRINGS = {**{p['vs_name']['address']: p['vs_name']['text'].encode().ljust(8, b'\0')
               for p in port_registry.NATIVE if 'vs_name' in p},
            0x80052684: bytes(1),   # g_AddedStageTrack (tools/added_stages.py)
-           0x800527FC: b'\xff\xff'}   # Options DEBUG P1/P2 CPU LEVEL, 0xFF = OFF (tools/options_menus/cpu_level.c)
+           0x800527FC: b'\xff\xff',   # Options DEBUG P1/P2 CPU LEVEL, 0xFF = OFF (tools/options_menus/cpu_level.c)
+           0x800527FE: bytes(1)}       # DEBUG COMBAT RULES, 1 = CLASSIC (decomp/game_flow/match_judge/combat.c)
 
 
 def install_strings(exe):

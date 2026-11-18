@@ -54,6 +54,36 @@ def exclusive(root, name):
                 fcntl.flock(f, fcntl.LOCK_UN)
 
 
+def isolated_build_scope(project, argv):
+    """'-<worktree>' when a ce_build.py run cannot touch shared state, else '' (the shared locks).
+
+    2026-11-18: an isolated worktree build used to wait on the shared 'ghidra' and 'build' locks although it
+    reads only its own checkout's export and writes only its own folders. It is isolated when all hold:
+    the command is 'build' with --out outside the shared candidate; the checkout is a linked worktree, not
+    the primary checkout; its BAG2_build/generated is a real folder (not a link into another checkout); and
+    BAG2CE_MAIN names this checkout (so helpers such as tools/pinky_env.py write here). Anything else,
+    including every publish, keeps the shared locks. Studio transactions are unaffected: they still take
+    'ghidra' through `multi_llm.py run --resource ghidra`."""
+    project = Path(project).resolve()
+    args = list(argv)
+    if not args or args[0] != 'build' or '--out' not in args:
+        return ''
+    try:
+        out = Path(args[args.index('--out') + 1])
+    except IndexError:
+        return ''
+    out = (out if out.is_absolute() else project / out).resolve()
+    shared = (project / 'BAG2_build' / 'candidate').resolve()
+    primary = common_dir(project).parent.resolve()
+    generated = project / 'BAG2_build' / 'generated'
+    main = os.environ.get('BAG2CE_MAIN')
+    if (out == shared or shared in out.parents or project == primary or not generated.is_dir()
+            or generated.is_symlink() or generated.resolve() != generated.absolute()
+            or not main or Path(main).resolve() != project):
+        return ''
+    return '-' + re.sub(r'[^a-z0-9_-]', '-', project.name.lower())[:48]
+
+
 def save(path, data):
     tmp = path.with_suffix('.tmp')
     tmp.write_text(json.dumps(data, indent=2)+'\n', encoding='utf-8')

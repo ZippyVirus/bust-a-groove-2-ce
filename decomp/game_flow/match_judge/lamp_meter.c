@@ -16,18 +16,39 @@ extern s32 g_FrameStep;                      /* @0x8006EE8C */
 extern u32 *g_OrderingTableTop;              /* @0x8006EE74 */
 extern const u8 LampFlyoffDir[8];            /* @0x8009E920 */
 extern const u8 LampFinaleDelay[2][3][3];    /* @0x8009E928 */
-extern void PolyFT4_DrawRotScaledCentered(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut,
-    int w, int h, u16 tpage, int scale, s16 angle, u32 *ot);   /* Game Flow 80090EA8 */
+extern u32 *g_PrimNextPtr;                   /* @0x80052E10 */
+extern void SetPolyFT4(void *p);
 extern int rand(void);
 
 #define LAMP_X(c) ((s16)((c) * 16 + 0xEF))
 #define LAMP_Y(r) ((s16)(0xDB - (r) * 7))
 
-/* The 15x6 lamp sprite: UV from HUD sheet 0 (u-16, v-8), CLUT row column+1 of sheet 1. */
+/* The 15x6 lamp sprite: UV from HUD sheet 0 (u-16, v-8), CLUT row column+1 of sheet 1, rotated by angle
+ * and scaled about (x, y). ORIGINAL LOGIC, RECONSTRUCTED (2026-11-18): PolyFT4_DrawRotScaledCentered
+ * (Game Flow 80090EA8..80091127), whose only caller this is, folded in with the lamp's constant
+ * arguments (white, w 15, h 6, the top ordering-table slot 0). Corner offsets are the top byte of a
+ * 32-bit product, read as a signed char, as in the original. */
 static void lamp(int x, int y, int c, int scale, int angle)
 {
-    PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, g_HudSprites[0].u - 16, g_HudSprites[0].v - 8,
-        g_HudSprites[1].clut + (c + 1) * 0x40, 15, 6, g_HudSprites[0].tpage, scale, angle, g_OrderingTableTop);
+    u32 *p = g_PrimNextPtr, *ot = g_OrderingTableTop;
+    u8 *b = (u8 *)p;
+    int cs = g_SinTable[(angle & 0xFFF) + 0x400], sn = g_SinTable[angle & 0xFFF];
+    int u = g_HudSprites[0].u - 16, v = g_HudSprites[0].v - 8;
+    s8 ya = (u32)((sn * 7 + cs * 3) * scale) >> 24, yb = (u32)((sn * -7 + cs * 3) * scale) >> 24;
+    s8 xa = (u32)((cs * 7 - sn * 3) * scale) >> 24, xb = (u32)((cs * -7 - sn * 3) * scale) >> 24;
+    g_PrimNextPtr = p + 10;
+    SetPolyFT4(p);
+    b[4] = b[5] = b[6] = 0x80;
+    b[12] = b[28] = u;  b[20] = b[36] = u + 15;
+    b[13] = b[21] = v;  b[29] = b[37] = v + 6;
+    ((u16 *)p)[7] = g_HudSprites[1].clut + (c + 1) * 0x40;
+    ((u16 *)p)[11] = g_HudSprites[0].tpage;
+    ((s16 *)p)[4] = x - xa;  ((s16 *)p)[5] = y - ya;
+    ((s16 *)p)[8] = x - xb;  ((s16 *)p)[9] = y - yb;
+    ((s16 *)p)[12] = x + xb; ((s16 *)p)[13] = y + yb;
+    ((s16 *)p)[16] = x + xa; ((s16 *)p)[17] = y + ya;
+    *p = (*p & 0xFF000000) | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
 }
 
 /* A new lamp for column ev-6; P2's event does not restart a fly-off P1 started on the same column

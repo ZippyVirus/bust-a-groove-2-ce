@@ -11,6 +11,7 @@
  * the port gate checks its call sites (test_ported_end_shots.FeverTheme.test_feverbegin_stays_retail).
  *   8009E5D0 Practice_Update (state 23)   8009E2F0 PracticeResult_Update (its only caller)
  *   80097834 LoopSfx_UpdateFade (also called by the main executable, 8001E734)
+ * and, below, a second batch of small flow routines.
  * Every entry except Match_Update and PracticeResult_Update keeps a j-veneer; DecideWinner's switch
  * table 8008F7A4 is no longer read. Checked by tools/test_match_judge_decomp.py (MatchFlowDifferential).
  * Rebuilt for space.
@@ -38,9 +39,17 @@
 #define g_LoopSfxVolume     AT(u8, 0x8005FC10u)
 #define g_LoopSfxFadeEnd    AT(u8, 0x8005FC83u)
 #define g_SideAnimCtrl      ARR(u8, 0x80060CC8u)    /* 0x98 per side */
+#define g_UnknownE6CC       AT(s32, 0x8005E6CCu)
+#define g_XaStartSnapshot   AT(u32, 0x8005F7D4u)
+#define g_BeatIndex         AT(s16, 0x8005F7C0u)
+#define g_HypeVoiceDone     AT(s8, 0x8005FB72u)
+#define g_TotalScore        AT(u32, 0x8005FBA4u)
+#define g_ChartIntroBeats   AT(s16, 0x8005FBCCu)
 
 extern u8 *g_StageObject;                    /* @0x8008A2C8 byte 0 = stage number */
+extern s32 g_XaCurPos;                       /* @0x8008A34C */
 extern s16 g_XaTrackPlaying;                 /* @0x8008A350 -1 none */
+extern s32 g_XaStartPos;                     /* @0x8008A358 */
 extern s32 g_XaClock;                        /* @0x8008A354 */
 extern s32 g_ContinueTimer;                  /* @0x801CC4D0 */
 extern s8 g_StageSkipEnabled;                /* @0x801CC4D4 */
@@ -59,6 +68,10 @@ extern s32 g_FrameStep;                      /* @0x8006EE8C */
 extern u32 *g_OrderingTableTop;              /* @0x8006EE74 */
 extern u32 *g_PrimNextPtr;                   /* @0x80052E10 */
 extern const u8 MatchEnd_WinnerPoseFlags[3][2]; /* @0x8009ED24 */
+extern u8 g_SceneStage;                      /* @0x8008A308 stage number of the loaded scene = its XA track */
+extern s8 g_Stage6Voice;                     /* @0x801E53C7 (stage 6 overlay byte) */
+extern const s16 g_ScoreTierThresholds[4];   /* @0x80052794 */
+extern const char Str_CONTINUE[];            /* @0x8008F768 */
 
 extern int  rand(void);
 extern int  Font_DrawText(int r, int g, int b, int x, int y, int palette, int semi, int font, const char *text);
@@ -70,6 +83,8 @@ extern void SetTile(void *p);                                     /* exe 8004AEE
 extern void Xa_Update(int wait);                                  /* exe 80035AA8 */
 extern void Xa_RequestFade(int v);                                /* exe 80035A80 */
 extern void Sound_UpdateVoiceSlots(void);                         /* exe 8002CFCC */
+extern void Xa_ApplyTrackVolume(int track);                       /* exe 80035BE0 */
+extern int  Xa_Play(int track, int flag);                         /* exe 80035760 */
 extern void Frame_Begin(void);                                    /* exe 8002C7F0 */
 extern void Sfx_PlayInSlot(int slot, int id, int a, int b, int c); /* exe 8002D050 */
 extern void Sfx_SetSlotVolume(int slot, int l, int r);            /* exe 8002D3C0 */
@@ -81,18 +96,25 @@ extern void Match_Prepare(void);                                  /* Game Flow n
 extern void GameFlow_FinishMatch(void);
 extern void Match_UpdateFrame(void);
 extern void Pause_CheckOpen(void);
-extern void Continue_DrawCountdown(u8 count);              /* the native passes the digit with lbu */
+static void Continue_DrawCountdown(u8 count);              /* the native passed the digit with lbu */
+extern int  Font_DrawNumber(int r, int g, int b, int x, int y, int palette, int semi, int font, int value);
+extern void Sfx_StopAll(void);
+extern void Sound_CloseBanksFrom(int handle);
+extern void Sound_SetMixLevel(int l, int r);
+extern int  Sound_SetReverb(int type, int l, int r);              /* exe 8002D494 */
+extern void Frame_EndCleanup(void);
+extern void VsMatch_LoadScene(void);                              /* Game Flow 80099B5C, native */
 extern void Continue_DrawGameOver(void);
 extern void Hiro_PlayVoice(int side);
 extern void LoopSfx_FadeSwell(s16 duration, u8 peak, u8 end);
 extern void LoopSfx_FadeDown(s16 duration, u8 target);
 extern void Hud_DrawJitterWord(void);
 extern void Practice_LoadScene(void);
-extern void Practice_ExitToMenu(void);
+static void Practice_ExitToMenu(void);
 extern void Practice_DrawHud(void);
-extern void PracticeResult_StartReplayMusic(void);
-extern void PracticeResult_WaitReplayEnd(void);
-extern void PracticeResult_ResetChoice(void);
+static void PracticeResult_StartReplayMusic(void);
+static void PracticeResult_WaitReplayEnd(void);
+static void PracticeResult_ResetChoice(void);
 extern void PracticeResult_DrawAndInput(void);
 
 void LoopSfx_UpdateFade(void)
@@ -449,4 +471,198 @@ void Practice_Update(void)
         PracticeResult_Update();
     else if (g_FlowPhase == 3)
         Practice_ExitToMenu();
+}
+
+/* ---- Second batch (2026-11-18): small flow routines, ORIGINAL LOGIC, RECONSTRUCTED, checked against the
+ * current Studio bytes (retail; no CE edits): Match_StopAudio 80096A58, LoopSfx_StartPair 800976E4,
+ * LoopSfx_FadeSwell/FadeUp/FadeDown 80097778/800977B4/800977F4 (one shared setter), Sfx_PlayQueuedOnBeat
+ * 80097AAC, Hiro_PlayVoice 80097B14, Score_UpdateTier 800986A8 (body Tier_Update), Match_StartMusic 80098740,
+ * Match_WaitIntroTime/WaitBeatIndex/WaitBeatPassed 80098834/80098864/80098894, VsMatch_Exit 8009D594,
+ * VsMatch_Update 8009D65C, VsMatch_Init 8009D7B8, PracticeResult_StartReplayMusic/WaitReplayEnd/ResetChoice
+ * 8009DD08/8009DDA8/8009DDD4, Practice_ExitToMenu 8009E568, Continue_DrawCountdown 80092D88. ---- */
+
+/* The three sound calls and the flag every exit to another overlay makes. */
+static void stop_sounds(void)
+{
+    MATCH_BSS;
+    Sfx_StopAll();
+    Sound_SetMixLevel(0, 0);
+    Sound_CloseBanksFrom(2);
+    g_UnknownE6B4 = 1;
+}
+
+void Match_StopAudio(void) { stop_sounds(); }
+
+/* The looping crowd pair's envelope: mode 0 swell, 1 up, 2 down, -1 idle. */
+static void fade(int mode, int duration, int target, int end)
+{
+    MATCH_BSS;
+    g_LoopSfxFadeMode = mode;
+    g_LoopSfxFadeTarget = target;
+    g_LoopSfxFadeEnd = end;
+    g_LoopSfxFadeElapsed = 0;
+    g_LoopSfxFadeDuration = duration;
+    g_LoopSfxFadeStart = g_LoopSfxVolume;
+}
+
+void LoopSfx_FadeSwell(s16 duration, u8 peak, u8 end) { fade(0, duration, peak, end); }
+void LoopSfx_FadeUp(s16 duration, u8 target) { fade(1, duration, target, 0); }
+void LoopSfx_FadeDown(s16 duration, u8 target) { fade(2, duration, target, 0); }
+
+void LoopSfx_StartPair(void)
+{
+    MATCH_BSS;
+    g_LoopSfxVolume = 0;
+    fade(-1, 0, 0, 0);
+    Sfx_PlayInSlot(0x0F, 0x0C, 0, 0, -1);
+    Sfx_PlayInSlot(0x10, 0x0D, 0, g_LoopSfxVolume, -1);
+}
+
+void Sfx_PlayQueuedOnBeat(void)
+{
+    MATCH_BSS;
+    if (g_QueuedBeatSound != -1 && (g_BeatIndex & 3) == 2) {
+        Sfx_PlayInSlot(0x0E, g_QueuedBeatSound, -1, -1, -1);
+        g_QueuedBeatSound = -1;
+    }
+}
+
+/* Hiro's voice lines (his dancer only): on his own stage until its hype voice, the stage pair; when the
+ * other side holds the turn, the pair 0x180C; otherwise one of six. */
+void Hiro_PlayVoice(int side)
+{
+    MATCH_BSS;
+    int id;
+    if (g_Actors[side].actor[4] != 8) return;
+    if (g_StageObject[0] == 6 && (g_Stage6Voice == 0 || g_HypeVoiceDone != 0)) id = rand() % 2 + 0x180E;
+    else if (g_TurnOwner == (side ^ 1) + 1) id = rand() % 2 + 0x180C;
+    else id = rand() % 6 + 0x1806;
+    Sfx_Play(id & 0xFFFF, -1, -1, -1);
+}
+
+/* The command level from the score: thresholds {4500, 9300, 14100, 18900} x N / 256 (unsigned compare). */
+void Tier_Update(int side)
+{
+    MATCH_BSS;
+    int i;
+    for (i = 0; i < 4; i++)
+        if ((u32)g_Score[side] < (u32)(g_ScoreTierThresholds[i] * g_ChartScoringBeats / 256)) break;
+    g_MatchSide[side].level = i;
+}
+
+/* Start the stage's XA song (track = the scene's stage) once nothing plays; 1 when the stream has moved. */
+static int xa_start(int wait)
+{
+    MATCH_BSS;
+    u8 track = g_SceneStage;
+    g_XaClock = 0;
+    if (g_XaTrackPlaying == -1) {
+        if (wait) g_XaWaitStart = 1;
+        Xa_ApplyTrackVolume(track);
+        Xa_Play(track, 0);
+        g_XaStartSnapshot = g_XaStartPos;
+        return 0;
+    }
+    return g_XaStartSnapshot < (u32)g_XaCurPos;
+}
+
+void Match_StartMusic(void)
+{
+    MATCH_BSS;
+    g_FlowSubStep += g_FrameStep;
+    if (g_FlowSubStep > 0x77 && !g_MatchMusicStarted) {   /* two seconds: the match runs regardless */
+        g_MatchMusicStarted = 1;
+        g_UnknownE6CC = 2;
+    }
+    if (xa_start(0)) {
+        g_XaWaitStart = 0;
+        g_MatchMusicStarted = 1;
+        g_FlowStep = 1;
+        g_UnknownE6CC = 2;
+    }
+}
+
+void Match_WaitIntroTime(void) { MATCH_BSS; if (g_ChartFirstBeatFrame <= g_XaClock) g_FlowStep = 2; }
+void Match_WaitBeatIndex(void) { MATCH_BSS; if (g_ChartIntroBeats <= g_BeatAheadIndex) g_FlowStep = 3; }
+void Match_WaitBeatPassed(void)
+{
+    MATCH_BSS;
+    if (g_ChartTotalBeats < g_BeatIndex) { g_FlowSubStep = 0; g_FlowStep = 4; }
+}
+
+static void PracticeResult_StartReplayMusic(void) { MATCH_BSS; if (xa_start(1)) { g_XaWaitStart = 0; g_FlowStep = 1; } }
+static void PracticeResult_WaitReplayEnd(void)
+{
+    MATCH_BSS;
+    if (g_XaTrackPlaying == -1) { *(s32 *)(g_PracticeRecord + 0x804) = 0; g_FlowStep = 0; }
+}
+static void PracticeResult_ResetChoice(void) { MATCH_BSS; g_PauseChoice = 0; }
+
+static void leave(int mode, int state)
+{
+    MATCH_BSS;
+    g_GlobalState = 33;
+    g_NextOverlayMode = mode;
+    g_NextState = state;
+}
+
+static void Practice_ExitToMenu(void) { Frame_EndCleanup(); stop_sounds(); leave(4, 6); }
+
+/* After a VS match: back to VS select, or, after a challenger's match in a 1P game, back to the campaign
+ * (the challenger's side takes over if it won). */
+static void VsMatch_Exit(void)
+{
+    MATCH_BSS;
+    Frame_EndCleanup();
+    stop_sounds();
+    if (!g_ChallengerFlag || !g_MatchWinner) { leave(2, 0x10); return; }
+    if ((s8)(g_ActiveSide ^ 1) + 1 == g_MatchWinner) {
+        g_TotalScore = 0;
+        g_ActiveSide ^= 1;
+    }
+    g_GlobalState = 0x0E;
+}
+
+void VsMatch_Update(void)
+{
+    MATCH_BSS;
+    frame_head();
+    if (g_FlowPhase == 1) {
+        Match_UpdateFrame();
+        if (!g_MatchMusicStarted) return;
+        if (g_FlowStep < 4) Pause_CheckOpen();
+        if ((g_FlowStep == 6 && g_FlowSubStep > 1) || g_FlowStep == 7) {   /* a winner's Start skips */
+            u16 pr = 0;
+            if (g_MatchWinner & 1) pr = g_Pad[1];
+            if (g_MatchWinner & 2) pr |= g_Pad[5];
+            if (pr & 0x800) g_FlowPhase = 2;
+        }
+    } else if (g_FlowPhase == 0)
+        VsMatch_LoadScene();
+    else if (g_FlowPhase == 2)
+        VsMatch_Exit();
+}
+
+void VsMatch_Init(void)
+{
+    MATCH_BSS;
+    g_GameType = 2;
+    g_UnknownE6CC = 0;
+    Sound_SetReverb(3, 0x7F, 0x7F);
+    g_XaWaitStart = 0;
+    g_MatchMusicStarted = 0;
+    g_RetryRequested = 0;
+    g_FlowPhase = 0;
+    g_FlowStep = 0;
+    g_GlobalState = 0x13;
+}
+
+/* "CONTINUE?" and the digit, centred. */
+static void Continue_DrawCountdown(u8 count)
+{
+    char digit[2];
+    Font_DrawText(0x80, 0x80, 0x80, (s16)((0x200 - Font_TextWidth(Str_CONTINUE, 1)) / 2), 0x6C, 9, 0, 1, Str_CONTINUE);
+    digit[0] = count + '0';
+    digit[1] = 0;
+    Font_DrawNumber(0x80, 0x80, 0x80, (s16)((0x200 - Font_TextWidth(digit, 1)) / 2), 0x7A, 9, 0, 1, count);
 }

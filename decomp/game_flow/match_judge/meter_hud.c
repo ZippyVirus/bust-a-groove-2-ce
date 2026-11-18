@@ -1,0 +1,322 @@
+/* meter_hud.c -- NEW CE (combat rebalance Phase 1, plan 5.7, user decisions 11, 12, 14, 15): the attack
+ * meter's display around the native stock circles.
+ *
+ * - The circles show a DISPLAYED level that follows the real meter (combat.c) with delay: gains arrive
+ *   as orbs, spends drop at once. The native stock sprite and its animation are fed the displayed
+ *   number of full circles, so a circle glows (native idle cycle) only once it is full.
+ * - The circle being filled is a liquid: the current frame again, in 2-texel columns clipped to the
+ *   empty oval below a wavy surface, with a fixed palette row and a darker modulation (no glow).
+ * - Orbs: one per 6 points of a gain (1..4) pop out of the dancer's projected chest, drift away for six
+ *   frames, then home on the circles (motion taken from the user's reference clip). Each is the stock
+ *   sheet's small oval with the stock's own glowing palette rows, skipped every third frame (flicker).
+ *   An arrival shakes the circles by 1 px for 6 frames; reaching two full circles plays the combo
+ *   finisher's flash sound (Sfx 0x0F).
+ * - Aura: while a side's orbs fly in, its dancer is wrapped in an additive blue glow with flame wisps
+ *   (Rebel's Guard as inspiration only; polygons, no texture), fitted to the projected head and feet,
+ *   fading out over 8 frames after the last orb.
+ * Classic rules and Practice: nothing here runs and the native stock count passes through unchanged.
+ */
+#include "match_bss.h"
+#include "combat.h"
+
+#define g_ScreenMat    ARR(u8, 0x8005E4D0u)          /* world -> screen matrix (tools/hamm_burger.py) */
+
+typedef struct { s16 m[3][3]; s32 t[3]; } MATRIX;
+typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
+
+extern const HudSprite g_HudSprites[7];      /* @0x80055FCC */
+extern const s16 g_SinTable[];               /* @0x8004F800 */
+extern s32 g_FrameStep;                      /* @0x8006EE8C */
+extern s16 g_SfxSide;                        /* @0x80080676 side Sfx_Play pans to (match_judge.c) */
+extern void *g_OrderingTableTop;             /* @0x8006EE74 */
+extern u32 *g_PrimNextPtr;                   /* @0x80052E10 */
+extern void Sfx_Play(int id, int a, int b, int c);
+extern MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *out);         /* exe 8004572C */
+extern void SetRotMatrix(void *m);                                    /* exe 80045F4C */
+extern void SetTransMatrix(void *m);                                  /* exe 80045FDC */
+extern s32 RotTransPers(SVECTOR *v, s32 *sxy, s32 *p, s32 *flag);     /* exe 800460AC */
+
+#define CHAR_NODES     0x28
+#define CHAR_HEAD      0x80A
+#define CHAR_CHEST     0x80B
+#define CHAR_FOOT      0x80C
+#define CHAR_STAGE_MAT 0x14C4
+#define NODE_SIZE      0xB0
+#define NODE_POS       0x40
+
+/* An orb flies a quadratic curve from the dancer (s) through a control point away from the circles and
+ * above (c) to the circles; its time is eased in (t*t), so it drifts out slowly, then accelerates in. */
+typedef struct Orb { s16 sx, sy; s8 fan; u8 side, pts; s8 phase; } Orb;   /* side = 1 + side, 0 free */
+typedef struct MeterView {
+    u16 shown;            /* Q8 level that has arrived; <= the real meter */
+    u16 disp;             /* Q8 level drawn, easing toward shown */
+    u16 seen;             /* real meter last frame */
+    u8  shake, wave, slosh, aura, flashed, pad;
+} MeterView;
+#define ORBS 8
+#define FLIGHT 32                 /* frames from the dancer to the circles (a power of two: shifts) */
+static Orb Orbs[ORBS];
+static MeterView View[2];
+/* 12 points on the unit circle (x, y) x 127, for the aura. */
+static const s8 Ring[12][2] = {{0,-127},{64,-110},{110,-64},{127,0},{110,64},{64,110},{0,127},{-64,110},
+                               {-110,64},{-127,0},{-110,-64},{-64,-110}};
+
+static int active(void) { MATCH_BSS; return g_GameType != 3 && !Combat_Classic(); }
+
+/* Screen position of one of the dancer's nodes (chest, head, feet): the dancer's stage matrix composed
+ * with the world -> screen matrix, as the port overlays do (decomp/gaso/overlay/gaso_attack.c). */
+static void project(int side, int which, s16 *sxy)
+{
+    MATCH_BSS;
+    u8 *chr = g_Actors[side].actor, *nodes;
+    MATRIX w;
+    SVECTOR v;
+    s32 xy, p, flag;
+    s32 *pos;
+    sxy[0] = side ? 352 : 160;                    /* fallback: where the dancers usually stand */
+    sxy[1] = 120;
+    if (!chr || !(nodes = *(u8 **)(chr + CHAR_NODES))) return;
+    pos = (s32 *)(nodes + chr[which] * NODE_SIZE + NODE_POS);
+    CompMatrix((MATRIX *)g_ScreenMat, (MATRIX *)(chr + CHAR_STAGE_MAT), &w);
+    SetRotMatrix(&w);
+    SetTransMatrix(&w);
+    v.vx = pos[0]; v.vy = pos[1]; v.vz = pos[2];
+    RotTransPers(&v, &xy, &p, &flag);
+    sxy[0] = xy; sxy[1] = xy >> 16;
+}
+
+/* Link a packet of n words (tag included) at the head of top ordering-table slot `slot`. */
+static u32 *packet(int n, int slot)
+{
+    u32 *p = g_PrimNextPtr, *ot = (u32 *)g_OrderingTableTop + slot;
+    g_PrimNextPtr = p + n;
+    p[0] = (n - 1) << 24 | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    return p;
+}
+
+/* A textured quad (POLY_FT4) on slot 0; u0 > u1 mirrors. */
+static void ft4(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1, int clut, int rgb)
+{
+    u32 *p = packet(10, 0);
+    p[1] = 0x2C000000 | rgb;
+    p[2] = (u16)x0 | y0 << 16;  p[3] = (u8)u0 | (u8)v0 << 8 | clut << 16;
+    p[4] = (u16)x1 | y0 << 16;  p[5] = (u8)u1 | (u8)v0 << 8 | g_HudSprites[0].tpage << 16;
+    p[6] = (u16)x0 | y1 << 16;  p[7] = (u8)u0 | (u8)v1 << 8;
+    p[8] = (u16)x1 | y1 << 16;  p[9] = (u8)u1 | (u8)v1 << 8;
+}
+
+/* A semi-transparent gouraud triangle (POLY_G3) on slot 1: v = {x0, y0, x1, y1, x2, y2}; colour c0 at the
+ * first vertex, c1 at the other two. The blend mode comes from the DR_TPAGE linked after it. */
+static void tri(const int *v, u32 c0, u32 c1)
+{
+    u32 *p = packet(7, 1);
+    p[1] = 0x32000000 | c0; p[2] = (u16)v[0] | v[1] << 16;
+    p[3] = c1;              p[4] = (u16)v[2] | v[3] << 16;
+    p[5] = c1;              p[6] = (u16)v[4] | v[5] << 16;
+}
+
+static int sn(int a) { return g_SinTable[a & 0xFFF]; }
+
+void Meter_Reset(void)
+{
+    int s, start = Combat_Classic() ? CB_CLASSIC_START_Q8 : CB_START_Q8;
+    u8 *p = (u8 *)Orbs;
+    for (s = 0; s < (int)sizeof(Orbs); s++) p[s] = 0;
+    for (s = 0; s < 2; s++) {
+        MeterView *V = &View[s];
+        V->shown = V->disp = V->seen = start;
+        V->shake = V->slosh = V->aura = V->flashed = 0;
+    }
+}
+
+/* A gain: one orb per 6 points (1..4), each carrying whole points; what no orb carries (the rounding
+ * remainder, or a full pool) shows at once. */
+static void spawn(int side, int gain)
+{
+    s16 xy[2];
+    Orb *o = Orbs;
+    int n = (gain >> 8) / 6, k, pts;
+    if (n < 1) n = 1;
+    if (n > 4) n = 4;
+    pts = gain / n >> 8;
+    View[side].shown += gain;
+    project(side, CHAR_CHEST, xy);
+    for (k = 0; k < n && pts; k++) {
+        while (o < Orbs + ORBS && o->side) o++;
+        if (o == Orbs + ORBS) break;
+        o->sx = xy[0]; o->sy = xy[1];
+        o->fan = k & 1 ? 40 : -40;               /* the pop fans out to both sides */
+        o->side = side + 1; o->pts = pts; o->phase = -3 * k;   /* staggered */
+        View[side].shown -= pts << 8;
+    }
+}
+
+/* Point of an orb's curve at eased time t (0..FLIGHT) along one axis. */
+static __attribute__((noinline)) int curve(int s0, int c, int e, int t)
+{
+    int a = t * t >> 5, b = FLIGHT - a;          /* eased: a = 0..FLIGHT */
+    return (s0 * b * b + 2 * c * a * b + e * a * a) >> 10;
+}
+
+/* Per frame and side: follow the meter, age this side's orbs, and return the number of full circles to
+ * show. *dx gets the arrival shake. */
+int Meter_Frame(int side, s16 *dx)
+{
+    MATCH_BSS;
+    MeterView *V = &View[side];
+    Orb *o;
+    int m = CE_Combat[side].meter, full;
+    if (!active()) return g_MatchSide[side].attack_stock;
+    if (m > V->seen) spawn(side, m - V->seen);
+    V->seen = m;
+    for (o = Orbs; o < Orbs + ORBS; o++) {
+        if (o->side != side + 1) continue;
+        V->aura = 8;
+        if (++o->phase < FLIGHT) continue;
+        V->shown += o->pts << 8;                  /* arrival */
+        V->shake = 6; V->slosh = 12;
+        o->side = 0;
+    }
+    if (V->shown > m) V->shown = m;               /* a spend: no orbs, drop at once */
+    V->disp += (int)(V->shown - V->disp + 3) >> 2;
+    if (V->disp > V->shown) V->disp = V->shown;
+    full = V->disp >= 2 * CB_CIRCLE_Q8 ? 2 : V->disp >= CB_CIRCLE_Q8;
+    if (full == 2 && !V->flashed) {               /* two full circles: the finisher's flash sound */
+        g_SfxSide = side;
+        Sfx_Play(0x0F, -1, -1, -1);
+    }
+    V->flashed = full == 2;
+    V->wave += 9;
+    if (V->slosh) V->slosh--;
+    if (V->shake) *dx += (--V->shake & 1) * 2 - 1;
+    return full;
+}
+
+/* The liquid in the circle being filled, linked before the stock sprite so it draws over it. u, v: the
+ * frame's texel origin (P1 draws from u + 2); shown: full circles drawn. */
+static void liquid(int side, int u, int v, int dx, int dy, int shown)
+{
+    MeterView *V = &View[side];
+    int part = V->disp - shown * CB_CIRCLE_Q8, c, x0, top, bot, level;
+    if (shown >= 2 || part <= 0) return;
+    if (shown == 0) { x0 = 9; top = 8; bot = 13; }       /* the first circle: the lower oval */
+    else            { x0 = 0; top = 1; bot = 7; }        /* the second: the upper oval */
+    level = (bot - top) * part / (CB_CIRCLE_Q8 >> 4);    /* liquid height in 1/16 rows */
+    if (side) dy = -dy; else dx = -dx;
+    for (c = x0; c < x0 + 12; c += 2) {
+        int y = (bot * 16 - level - ((16 + V->slosh * 2) * sn((V->wave << 4) + c * 0x2C0) >> 12)) >> 4;
+        int sx = side ? 486 - c : 24 + c;
+        if (y < top) y = top;
+        if (y >= bot) continue;
+        ft4(sx + dx, 205 - dy + y, sx + dx + 2, 205 - dy + bot, u + 2 + c + side * 2, v + y,
+            u + 2 + c + (side ? 0 : 2), v + bot, g_HudSprites[6].clut, 0x606060);
+    }
+}
+
+/* Orbs of both sides and the auras, once per frame (after P2's circles). */
+void Meter_DrawEffects(void)
+{
+    Orb *o;
+    int s, u = g_HudSprites[0].u + 13, v = (g_HudSprites[0].v - 77) & 0xFF;
+    if (!active()) return;
+    for (o = Orbs; o < Orbs + ORBS; o++) {
+        int x, y, t = o->phase;
+        if (!o->side || t < 0 || t % 3 == 2) continue;   /* the clip's flicker: every third frame skipped */
+        x = curve(o->sx, o->sx + o->fan, o->side == 2 ? 477 : 36, t);
+        y = curve(o->sy, o->sy - 60, 211, t);
+        ft4(x - 4, y - 3, x + 4, y + 3, u, v, u + 12, v + 7, g_HudSprites[6].clut + ((t >> 1) & 3) * 0x40,
+            0x808080);                            /* the stock's own glowing rows 0..3 */
+    }
+    for (s = 0; s < 2; s++) {
+        MeterView *V = &View[s];
+        s16 h[2], f[2];
+        int cx, cy, rx, ry, i, b, glow, rim;
+        u32 *mode;
+        if (!V->aura) continue;
+        mode = packet(2, 1);                      /* linked first, runs last: the HUD's own mode again */
+        mode[1] = 0xE1000200 | (g_HudSprites[0].tpage & 0x1FF);
+        project(s, CHAR_HEAD, h);
+        project(s, CHAR_FOOT, f);
+        cx = (h[0] + f[0]) >> 1; cy = (h[1] + f[1]) >> 1;
+        ry = ((f[1] - h[1]) >> 1) + 14;
+        if (ry < 20) ry = 20;
+        rx = (ry * 5 >> 3) + 6;                   /* a wider oval (tuned on screen 2026-11-18) */
+        b = V->aura * 20;                         /* fades over the last 8 frames */
+        if (b > 0xA0) b = 0xA0;                   /* first capture at 0x60 read too faint */
+        glow = b << 16 | (b / 3) << 8 | b >> 3;   /* blue, a little green */
+        rim = (b + 0x50 > 0xFF ? 0xFF : b + 0x50) << 16 | (b * 3 >> 2) << 8 | b >> 1;   /* wisps: blue-white */
+        for (i = 0; i < 12; i++) {
+            const s8 *p = Ring[i], *q = Ring[(i + 1) % 12];
+            int sway = sn(V->wave * 24 + i * 0x370) >> 10, t[6];
+            t[0] = cx; t[1] = cy;
+            t[2] = cx + (rx * p[0] >> 7); t[3] = cy + (ry * p[1] >> 7);
+            t[4] = cx + (rx * q[0] >> 7); t[5] = cy + (ry * q[1] >> 7);
+            tri(t, glow, 0);                      /* soft glow: a fan, bright at the middle */
+            if (i & 1) {                          /* a flame wisp: sways, flickers, licks upward */
+                t[0] = t[2] + (p[0] * (12 + sway) >> 7) + sway;
+                t[1] = t[3] + (p[1] * 10 >> 7) - 12 - 2 * sway;
+                t[4] = t[2] + 3; t[2] -= 3; t[5] = t[3];
+                tri(t, 0, rim);
+            }
+        }
+        mode = packet(2, 1);                      /* linked last, runs first: additive (abr 1), dithered */
+        mode[1] = 0xE1000220;
+        V->aura--;                                /* Meter_Frame sets 8 while this side's orbs fly */
+    }
+}
+
+/* ---- The native stock circles (moved from decomp/timing_display/timing_display.c, 2026-11-18) ----
+ * Hud_DrawAttackStockP1/P2 (entries 80095004 / 800951F0, j-veneers to Meter_StockP1/P2) and
+ * Hud_AnimateAttackStock: packet-identical to retail under Classic rules (test_timing_display.py).
+ * NEW CE: the animation is fed the displayed number of full circles and has a gain branch. */
+extern u8 CE_StockTables[28];               /* @0x8009EC28 */
+extern AttackStockAnim g_AttackStockAnim[2]; /* @0x8009EE40 */
+extern void hud_shake(int side, s16 *dx, s16 *dy);           /* HUD unit */
+extern void hud_sprite(u32 xy, u32 uvclut, u32 wh, u32 rgb, int slot);   /* HUD unit */
+#define XY(x,y) ((u16)(x)|((u32)(u16)(y)<<16))
+#define UVC(u,v,c) ((u8)(u)|((u32)(u8)(v)<<8)|((u32)(u16)(c)<<16))
+#define OT_LINK(ot,p) (*(u32*)(p)=(*(u32*)(p)&0xff000000u)|(*(u32*)(ot)&0xffffff),*(u32*)(ot)=(*(u32*)(ot)&0xff000000u)|((u32)(p)&0xffffff))
+static void anim(u8 stock,AttackStockAnim *a)
+{
+    int shown=a->shown;
+    if(stock>shown) {a->shown=shown=stock;a->frame=a->idle_timer=a->lose_step=0;}  /* NEW CE: a gain (rebalance) */
+    if(shown==stock) {
+        a->u=CE_StockTables[16+shown];a->palette=CE_StockTables[shown]+CE_StockTables[4+a->frame];
+        a->idle_timer+=(u8)g_FrameStep;
+        if(a->idle_timer>11) {a->frame=(a->frame+1)%CE_StockTables[12+shown];a->idle_timer=0;}
+    } else {
+        a->u=CE_StockTables[17];a->palette=CE_StockTables[19+shown]+a->lose_step;
+        a->lose_timer+=(u8)g_FrameStep;
+        if(a->lose_timer>11) {
+            a->lose_step++;
+            if(a->lose_step>=CE_StockTables[23+shown]) {
+                a->lose_step=a->frame=a->idle_timer=0;a->shown=shown-1;
+            }
+            a->lose_timer=0;
+        }
+    }
+}
+
+static void attack_stock(int side)
+{
+    s16 dx,dy;AttackStockAnim *a=&g_AttackStockAnim[side];u32 *p;int u,v;
+    hud_shake(side,&dx,&dy);anim(Meter_Frame(side,&dx),a);
+    u=g_HudSprites[0].u+a->u;v=g_HudSprites[0].v-84;
+    if(active()) liquid(side,u,v,dx,dy,a->shown);   /* linked first: drawn over the circles */
+    if(!side) {
+        hud_sprite(XY(24-dx,205-dy),UVC(u+2,v,g_HudSprites[6].clut+a->palette*0x40),XY(23,14),0x808080,0);
+        return;
+    }
+    p=g_PrimNextPtr;g_PrimNextPtr=p+10;
+    p[0]=0x09000000;p[1]=0x2C808080;
+    p[2]=XY(465+dx,205+dy);p[4]=XY(489+dx,205+dy);
+    p[6]=p[2]+(14u<<16);p[8]=p[4]+(14u<<16);
+    p[3]=UVC(u+25,v,g_HudSprites[6].clut+a->palette*0x40);
+    p[5]=UVC(u+1,v,g_HudSprites[0].tpage);
+    *(u16*)(p+7)=(u8)(u+25)|((u8)(v+14)<<8);
+    *(u16*)(p+9)=(u8)(u+1)|((u8)(v+14)<<8);
+    OT_LINK((u32*)g_OrderingTableTop,p);
+}
+void Meter_StockP1(void){attack_stock(0);}
+void Meter_StockP2(void){attack_stock(1);Meter_DrawEffects();}

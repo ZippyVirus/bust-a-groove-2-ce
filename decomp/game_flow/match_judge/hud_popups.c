@@ -16,6 +16,7 @@
  * Checked by tools/test_match_judge_decomp.py (HudPopupsDifferential). Rebuilt for space.
  */
 #include "match_bss.h"
+#include "combat.h"
 
 extern const HudSprite g_HudSprites[3];      /* @0x80055FCC */
 extern const s16 g_SinTable[];               /* @0x8004F800 */
@@ -50,6 +51,7 @@ extern void RotMatrix(void *angles, void *m);           /* exe 8004633C */
 extern void SetRotMatrix(void *m);                      /* exe 80045F4C */
 extern void ApplyRotMatrixLV(void *in, void *out);      /* exe 80045C3C */
 extern void LampMeter_Init(void);
+extern void Meter_Reset(void);
 extern void PolyFT4_DrawScaledCenteredY85(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut,
     s16 w, s16 h, u16 tpage, int scale, int semi, u32 *ot);
 extern void Hud_DrawNameLabel(u8 side);                 /* Game Flow 80093D88, native (Frida label hook) */
@@ -94,7 +96,8 @@ void Hud_ResetMatchState(void)
         fx->cur_right.r = fx->cur_right.g = 0; fx->cur_right.b = 0x7F;
         fx->cur_left.r = fx->cur_left.g = 0; fx->cur_left.b = 0x7F;
         fx->effect = 0; fx->timer = 0;
-        sa->shown = 2; sa->frame = 0; sa->lose_step = 0;
+        sa->shown = Combat_Classic() ? 2 : CB_START_Q8 / CB_CIRCLE_Q8;   /* NEW CE: the meter's start */
+        sa->frame = 0; sa->lose_step = 0;
         sa->u = 0; sa->palette = 0; sa->idle_timer = 0; sa->lose_timer = 0;
         sc->shown = 0; sc->last_target = 0; sc->step = 0;
         *(s16 *)&sc->unk_0C = 0;                   /* halfword store */
@@ -102,6 +105,7 @@ void Hud_ResetMatchState(void)
         g_ButtonPopup[side].active = 0;
     }
     LampMeter_Init();
+    Meter_Reset();                                /* NEW CE: the meter display */
 }
 
 static void DrawGlyph(PopupGlyphDef *def, u8 type, PopupGlyph *g, u8 miss, s16 jitter, u8 index)

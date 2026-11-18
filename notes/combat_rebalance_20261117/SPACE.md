@@ -17,6 +17,8 @@ unchanged; rebuilt units add `-fno-ipa-ra -fschedule-insns -fno-aggressive-loop-
 | + judgement-word pop-ups and match HUD dispatcher (hud_popups.c) | 37,800 | 32,200 | 5,600 |
 | + match flow, match end, Fever Time update, Practice update, loop-sound envelope (match_flow.c) | 43,676 | 36,856 | 6,820 |
 | + pause menu, RETRY/QUIT shared with Practice's result screen (retry_menu.c) | **44,484** | **37,484** | **7,000** |
+| Phase 1 rules (combat.c) + meter display (meter_hud.c; the stock circles moved there from the HUD unit) | | | |
+| + second flow batch (match_flow.c) and the lamp's rotated quad folded in (Phase 1 commit) | **47,688** | **45,028** | **2,660** |
 | Plan: Phases 1 to 3 need (before 2026-11-18) | | | 3,700 to 4,900 |
 | Plan: Phases 1 to 3 with the liquid fill, orbs, shake, aura and blue Block (plan 4.6, 2026-11-18) | | | 5,150 to 7,050 (with a procedural aura on the collecting dancer) |
 | Plan: Phase 0 target | | | 5,000 |

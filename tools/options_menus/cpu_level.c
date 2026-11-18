@@ -12,7 +12,11 @@
  * Linked into CE Options Menus 800A7800..800A7ABF, after the last supplied
  * heading TIM (ends 800A7410); 800A7AC0.. holds the remapping icon TIM.
  * Wraps the existing update/dispatch entries; the previous wrappers
- * (Controller Remapping, CE submenus) run unchanged. */
+ * (Controller Remapping, CE submenus) run unchanged.
+ *
+ * NEW CE 2026-11-18 (combat rebalance, plan decision 7): DEBUG row 4 COMBAT RULES, Left/Right toggles
+ * REVISED (= rebalance) / CLASSIC. One RAM-only byte at 800527FE (STRINGS installs 0 = REBALANCE; not saved),
+ * read by Game Flow's decomp/game_flow/match_judge/combat.c (Combat_Classic). */
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
@@ -24,7 +28,7 @@ typedef unsigned int u32;
 #define TRANSITION W(0x80191BE4)  /* native panel flash active */
 #define PAD1_NEW H(0x8005FD62)
 #define PAD2_NEW H(0x8005FD6A)
-enum { DEBUG_PAGE = 3, FIRST_ROW = 2, OFF = 0xFF, MAX_LEVEL = 100, STEP = 10 };
+enum { DEBUG_PAGE = 3, FIRST_ROW = 2, RULES_ROW = 4, OFF = 0xFF, MAX_LEVEL = 100, STEP = 10 };
 enum { PAD_RIGHT = 0x2000, PAD_LEFT = 0x8000, PAD_OK = 0x0840 /* Cross | Start */ };
 
 extern void PreviousUpdate(void), PreviousDispatch(void (*)(void));
@@ -33,6 +37,7 @@ extern void Effect(int,int,int,int);
 
 const char CE_CpuLevelLabelP1[] = "P1 CPU LEVEL";
 const char CE_CpuLevelLabelP2[] = "P2 CPU LEVEL";
+const char CE_CombatRulesLabel[] = "COMBAT RULES";
 
 /* The bytes are addressed from 0x80052840, the first byte after the old VsNames
  * slot. tools/native_tables.py treats any lui/lo reference whose target lies in
@@ -57,13 +62,14 @@ static int step(int level, int dir)
 
 void CE_CpuLevelUpdate(void)
 {
-    int side = ROW - FIRST_ROW;
-    if (PAGE == DEBUG_PAGE && (side == 0 || side == 1) && !TRANSITION) {
+    unsigned side = ROW - FIRST_ROW;
+    if (PAGE == DEBUG_PAGE && side <= 2 && !TRANSITION) {
         u16 keys = PAD1_NEW | PAD2_NEW;
-        int dir = (keys & PAD_LEFT) ? -1 : (keys & PAD_RIGHT) ? 1 : 0;
-        if (dir) {
-            volatile u8 *level = overrides();
-            level[side] = step(level[side], dir);
+        if (keys & (PAD_LEFT | PAD_RIGHT)) {
+            volatile u8 *v = overrides() + side;
+            /* rows 2, 3: a CPU level step; row 4: COMBAT RULES REBALANCE <-> CLASSIC */
+            if (side == 2) *v ^= 1;               /* the byte only ever holds 0 or 1 */
+            else *v = step(*v, (keys & PAD_LEFT) ? -1 : 1);
             Effect(0x200,-1,-1,-1);
         }
         /* The packed controller launches ENDING VIEWER for any DEBUG row
@@ -79,11 +85,12 @@ void CE_CpuLevelDispatch(void (*native)(void))
     int side;
     PreviousDispatch(native);
     if (PAGE != DEBUG_PAGE) return;
-    for (side = 0; side < 2; side++) {
+    for (side = 0; side < 3; side++) {           /* rows 2, 3: CPU levels; row 4: COMBAT RULES */
         int level = overrides()[side], row = FIRST_ROW + side;
         char digits[4], *p = digits + 3;
         const char *s = "OFF";
-        if (level != OFF) {
+        if (side == 2) s = level == 1 ? "CLASSIC" : "REVISED";   /* "REBALANCE" ran past the panel edge */
+        else if (level != OFF) {
             *p = 0;
             do { *--p = '0' + level % 10; level /= 10; } while (level);
             s = p;

@@ -34,6 +34,7 @@ class Machine:
         self.put(0x8006EE88,0x801EE000)
         self.put(0x8006EE8C,2)
         self.put(0x801EF010,0xC0DEF00D) # native top OT has exactly four entries
+        self.write(0x800527FE,b'\x01')   # COMBAT RULES = CLASSIC (combat.c): the stock circles as retail
         for i in range(10):
             a=0x80055FCC+i*48
             self.write(a+14,bytes((16,96)))
@@ -647,7 +648,7 @@ class TimingTests(unittest.TestCase):
         m=Machine(True);s=self.symbols['CE_TimingState']
         self.assertEqual(m.get(self.symbols['CE_TimingMode'],'B'),1)
         self.assertEqual(m.get(self.symbols['CE_PracticeTimingMode'],'B'),2)
-        m.write(T.BINDINGS['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
+        m.write(self.symbols['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
         m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
         m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
         m.put(s+15,1,'B') # Feedback.human
@@ -796,7 +797,7 @@ class TimingTests(unittest.TestCase):
         for side in (0,1):
             m=Machine(True);s=self.symbols['CE_TimingState']+side*20
             j=0x8005E2E8+side*36;c=0x8005FC18+side*50
-            m.write(T.BINDINGS['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
+            m.write(self.symbols['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
             m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
             m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
             m.put(0x8005FC06,1,'B');m.put(0x8008A354,100)
@@ -961,7 +962,7 @@ class TimingTests(unittest.TestCase):
                 for perfect in (0,1):
                     m=Machine(True);s=self.symbols['CE_TimingState']+side*20
                     j=0x8005E2E8+side*36;c=0x8005FC18+side*50
-                    m.write(T.BINDINGS['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
+                    m.write(self.symbols['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
                     m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
                     m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
                     m.put(j+8,0,'h');m.put(j+12,error,'h')
@@ -999,7 +1000,7 @@ class TimingTests(unittest.TestCase):
             m.put(0x8005FC06,1,'B');m.put(0x8008A354,100)
             m.put(0x8005F7C0,8,'h');m.put(0x8005FB4A,3,'b')
             m.put(0x8005FB54,30,'h')
-            m.write(T.BINDINGS['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
+            m.write(self.symbols['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
             m.write(0x801CC4E8,bytes((0,166,179,182,185,197,242)))
             m.write(0x801CC4F0,bytes((0,55,59,60,61,65,80)))
             for side,error,perfect in ((0,1,1),(1,5,0)):
@@ -1041,7 +1042,7 @@ class TimingTests(unittest.TestCase):
     def test_off_does_not_queue_awards(self):
         for mode,game_type,practice in [(0,1,2),(1,3,0)]:
             m=Machine(True);s=self.symbols['CE_TimingState']
-            m.write(T.BINDINGS['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
+            m.write(self.symbols['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
             m.put(self.symbols['CE_TimingMode'],mode,'B')
             m.put(self.symbols['CE_PracticeTimingMode'],practice,'B')
             m.put(0x8005E6A4,game_type,'h');m.put(s+15,1,'B')
@@ -1054,7 +1055,7 @@ class TimingTests(unittest.TestCase):
         outputs=[]
         for game_type in (1,3):
             m=Machine(True);s=self.symbols['CE_TimingState']
-            m.write(T.BINDINGS['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
+            m.write(self.symbols['Command_SelectNext'],bytes.fromhex('0800e00300000000'))
             m.put(0x8005E6A4,game_type,'h');m.put(s+15,1,'B')
             m.put(0x8005E2F0,59,'h');m.put(0x8005FC42,1,'B');m.put(0x8005FC43,1,'B')
             m.put(0x8005FC06,1,'B');m.put(0x8008A354,100)

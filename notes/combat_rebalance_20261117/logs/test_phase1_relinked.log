@@ -1,0 +1,18 @@
+﻿
+.s.sF
+======================================================================
+FAIL: test_routines (tools.test_match_judge_decomp.RelinkedRoutines.test_routines) [0x80093954]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\tools\test_match_judge_decomp.py", line 1057, 
+in test_routines
+    self.assertIsNone(problem, problem)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 'state 0: 6 bytes differ, first at 8008F745 (1C/C8), 8008F747 (80/C8), 8008F749 (1C/C8), 8008F751 
+(1D/C8), 8008F753 (80/C8), 8008F755 (1D/C8)' is not None : state 0: 6 bytes differ, first at 8008F745 (1C/C8), 
+8008F747 (80/C8), 8008F749 (1C/C8), 8008F751 (1D/C8), 8008F753 (80/C8), 8008F755 (1D/C8)
+----------------------------------------------------------------------
+Ran 5 tests in 1699.452s
+FAILED (failures=1, skipped=2)
+
+

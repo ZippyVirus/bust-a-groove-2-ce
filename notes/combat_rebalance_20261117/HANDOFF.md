@@ -157,6 +157,66 @@ orbs with the motion of the user's Meta Knightmare Ultra clip in the stock circl
 circles on arrival (5.7); Block tinted blue like Rebel's Guard through the dancer's colour matrix and back
 colour at `char + 0x157C / 0x159C` (5.8); decisions 11 to 13 in 16.2.
 
+## Phase 1 (2026-11-18): shared meter, display, Classic switch
+
+Branch `experiment/combat-rebalance-phase1-20261118` (from `claude/combat-rebalance-20261117` 504c6bf; the user
+asked for a new experimental branch). Plan section 17 steps 10 to 16.
+
+| Step | Done | Where |
+| --- | --- | --- |
+| 10 tuning data | every default of sections 5 to 10; generator range-checks, `--check` in the tests | `tools/combat/combat_tuning.json`, `gen_tuning.py`, `match_judge/combat_tuning.h` |
+| 11 combat state | `CE_Combat[2]` (16 bytes per side), reset, spend, award (Good 12 / Just 18, two-bar x2, streak 6..8 +4/+6/+8, comeback to 1.40x at 10,000 x N/256, solo half), profile row 0 for every identity | `match_judge/combat.c`, `combat.h` |
+| 12 hooks | D6d launch pays through `Combat_Spend`; D6e `Combat_OnAward`; `Match_ResetState`'s call 80099958 -> `Combat_ResetThenSelect` | `match_judge.c`, `timing_display.py` CALLS |
+| 13 HUD | gain branch in the stock animation; the user's 5.7 display: displayed level, liquid in the filling circle (darker, no glow), orbs on a curve from the projected chest, 1 px shake per arrival, Sfx 0x0F at two full circles, procedural blue flame aura on the collecting dancer | `match_judge/meter_hud.c` (the stock circles moved there from the HUD unit, entries kept at 80095004/800951F0) |
+| 14 Classic switch | DEBUG row 4 COMBAT RULES (shown REVISED / CLASSIC), RAM-only byte 800527FE (`native_tables.STRINGS` installs 0) | `tools/options_menus/cpu_level.c`, `.py` |
+| 15 tests, simulator | `test_combat_rules.py` (7: start, gain model, 8.1 comeback table, award matrix, spend, header current, simulator reproduces 8.2 within 1); `combat_sim.py` | `tools/` |
+
+Classic equals retail: the D6 differential runs with COMBAT RULES = CLASSIC and stays equal to the native D6;
+`test_timing_display.py` (53) compares the moved stock circles' packets with retail under Classic.
+
+**Space.** Phase 1 cost about 4,800 bytes (rules about 1,100, display about 3,700) against the plan's 700 to 900
+plus the 5.7 additions; paid for by rebuilding a second batch of flow routines (`match_flow.c`, 2,564 native
+bytes) and folding PolyFT4_DrawRotScaledCentered into the lamp code. **Free: 2,660 bytes.** Phase 2 is estimated
+at about 2,900 to 3,900 bytes, so more space is needed first (candidates: the rest of Match_UpdateFrame,
+Match_ResetState / Chart_Load / setup routines with their CE words, TimingGauge_*; or the lighter aura, the
+user's option 2). Decision recorded with the user: keep the chosen display, free more space, revisit the aura
+only if Phase 2 runs short.
+
+**Options chain finding.** `cpu_level.py`'s repeat-import path would have re-pointed the Options chain head
+(800A0000/10) to itself, cutting out the later wrappers (soundtrack pages -> widescreen -> CPU LEVEL -> remapping).
+It now keeps the head when a later wrapper owns it, reads its own chain targets from its code (800A2360 /
+800A2C70), keeps `CE_CpuLevelUpdate`/`Dispatch` at 800A7800/800A7970 (widescreen chains to them by address), and
+puts its strings in the free 800A7410..800A74FF. Options tests (widescreen, options style, ported-stage guards,
+soundtrack pages): 46 OK.
+
+**Test-harness changes.** New CE state (`CE_Combat`, `Orbs`, `View`) is masked from the RAM comparison;
+routines rebuilt into C are no longer stubbed (both images run their own version); `CE_TimingNext` is stubbed at
+its current address (the HUD unit's packing moved it); the stock draws are stubbed for the pop-up test (they are
+tested by `test_timing_display.py`); `test_timing_display.py` sets COMBAT RULES = CLASSIC and stubs
+`Command_SelectNext` at its compiled address (six of its tests had failed since commit 4298a14 because it still
+looked the native binding up; fixed).
+
+**Evidence (image `81a5dc414551ef9a...`, `BAG2_build/tests/combat-rebalance`, port gate 842 OK, `logs/build_phase1.log`):**
+
+| Check | Result |
+| --- | --- |
+| DEBUG page | COMBAT RULES row shows REVISED / CLASSIC, Right/Left toggle byte 800527FE, P1 CPU LEVEL still steps (`logs/run_phase1_menu.log`, `runtime/shots/phase1b_menu_*`); "REBALANCE" ran past the panel edge in the first build and became "REVISED" |
+| Rebalance match (Debug Stage Select, P1 CPU 80 vs CPU, normal speed, 548 samples) | start meter 25,600 and stock 1 on both sides; gains; never above 51,200; reaches two circles; 2 launches spend one circle each; stock = meter / circle (one sample read across an award, allowed) (`logs/run_phase1_meter.log`) |
+| Display on screen (`runtime/shots/phase1b_meter_gain*`, crops `phase1_circles_zoom.png`, `phase1b_aura_zoom.png`) | orbs pop off the dancer and fly to the circles; the second circle fills from the bottom as a darker blue liquid with a wavy surface on both sides (P2 mirrored); full circles glow; aura visible around the collecting dancer after raising its peak from 0x60 (too faint in the first build) to 0xA0 and widening the oval |
+| Classic match | start meter 51,200, stock 2; no gain; stock follows (the CPU sides did not attack in that match) (`logs/run_phase1_classic.log`) |
+| VS, both humans pressing R1 | a launch takes P1 from one circle to none; a hit lands (`logs/run_phase1_vs.log`) |
+| Regression boots | 1P loss -> CONTINUE -> replay; pause menu and RETRY; SECOND SHAKER banner; Practice to the result screen and QUIT: all pass |
+
+**Lock scope (user request).** The first Phase 1 build sat on another session's shared `ghidra` lock although it
+never opens canonical Studio. `ce_build.py` now takes checkout-scoped locks for an isolated worktree build
+(`tools/multi_llm.py isolated_build_scope`, documented in `docs/MULTI_LLM_WORKFLOW.md`); candidate builds, publish
+and Studio transactions keep the shared locks.
+
+**Not done in Phase 1:** CPU launch chance by circles (7.3 lists it with the Phase 2 CPU policy); T22 ten demo
+boots; T26 interpreter/30 fps comparison; T27 hardware; the meter display has no unicorn test of its own under
+Rebalance (its arithmetic is small; it is checked on screen).
+
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

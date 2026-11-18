@@ -141,7 +141,7 @@ static __attribute__((noinline)) u8 *hint_save(void)
  * texture page and OT semantics are identical to the original score/stock.
  * slot = top-OT entry | g_HudSprites index << 4 for the texture page (score,
  * stock and command icons use sheet 0; the result banners sheets 2 and 8). */
-static __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rgb,int slot)
+__attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rgb,int slot)
 {
     u32 *p=g_PrimNext,*ot=(u32*)g_OrderingTableTop+(slot&15);g_PrimNext=p+7;
     p[0]=0x01000000|((u32)(p+2)&0xffffff);p[1]=0xE1000600|g_HudSprites[slot>>4].tpage;
@@ -657,7 +657,7 @@ __attribute__((optimize("no-tree-dominator-opts"))) void Hud_ScoreColorForScore(
     }
 }
 
-static __attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy);
+__attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy);
 __attribute__((optimize("no-tree-fre"))) void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
 {
     s16 dx,dy; int v,digit;
@@ -712,9 +712,8 @@ void PolyGT4_DrawGradientRectMirrored(PANEL_ARGS)
 /* Compact equivalents of the native stock/panel constructors, reconciled with
  * hud_score_and_match_setup.c and hud_words_banners_panels.c. Their shared
  * arithmetic frees the bounded space used by the new hints above. */
-extern void Hud_AnimateAttackStock(u8 stock,AttackStockAnim *a);
 extern void Hud_UpdateScorePanelColors(int side,Rgb4 *left,Rgb4 *right);
-static __attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy)
+__attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy)
 {
     ScorePanelFx *fx=&g_ScorePanelFx[side];int a,left;
     *dx=*dy=0;
@@ -723,27 +722,9 @@ static __attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy)
     *dx=((left>>3)*g_SinTable[a])>>12;
     *dy=((left>>4)*g_SinTable[a+0x400])>>12;
 }
-static __attribute__((noinline)) void attack_stock(int side)
-{
-    s16 dx,dy;AttackStockAnim *a=&g_AttackStockAnim[side];u32 *p;int u,v;
-    hud_shake(side,&dx,&dy);Hud_AnimateAttackStock(g_MatchSide[side].attack_stock,a);
-    u=g_HudSprites[0].u+a->u;v=g_HudSprites[0].v-84;
-    if(!side) {
-        hud_sprite(XY(24-dx,205-dy),UVC(u+2,v,g_HudSprites[6].clut+a->palette*0x40),XY(23,14),0x808080,0);
-        return;
-    }
-    p=g_PrimNext;g_PrimNext=p+10;
-    p[0]=0x09000000;p[1]=0x2C808080;
-    p[2]=XY(465+dx,205+dy);p[4]=XY(489+dx,205+dy);
-    p[6]=p[2]+(14u<<16);p[8]=p[4]+(14u<<16);
-    p[3]=UVC(u+25,v,g_HudSprites[6].clut+a->palette*0x40);
-    p[5]=UVC(u+1,v,g_HudSprites[0].tpage);
-    *(u16*)(p+7)=(u8)(u+25)|((u8)(v+14)<<8);
-    *(u16*)(p+9)=(u8)(u+1)|((u8)(v+14)<<8);
-    OT_LINK((u32*)g_OrderingTableTop,p);
-}
-void Hud_DrawAttackStockP1(void){attack_stock(0);}
-void Hud_DrawAttackStockP2(void){attack_stock(1);}
+/* attack_stock(), Hud_DrawAttackStockP1/P2 and Hud_AnimateAttackStock moved 2026-11-18 to
+ * decomp/game_flow/match_judge/meter_hud.c with the combat meter display (packet-identical under
+ * Classic rules: tools/test_timing_display.py). */
 static __attribute__((noinline)) __attribute__((optimize("O2"))) void hud_panel(int side)
 {
     s16 dx,dy;ScorePanelFx *fx=&g_ScorePanelFx[side];u32 left,right;
@@ -781,25 +762,6 @@ void Hud_UpdateScorePanelColors(int side,Rgb4 *left,Rgb4 *right)
         right->r=128-(u8)((s*127)>>12);right->g=128-(u8)((t*-127)>>12);
         right->b=128-(u8)((s*-127)>>12);left->r=right->g;left->g=right->b;
         left->b=128-(u8)((t*127)>>12);
-    }
-}
-void __attribute__((optimize("O2"))) Hud_AnimateAttackStock(u8 stock,AttackStockAnim *a)
-{
-    int shown=a->shown;
-    if(shown==stock) {
-        a->u=CE_StockTables[16+shown];a->palette=CE_StockTables[shown]+CE_StockTables[4+a->frame];
-        a->idle_timer+=(u8)g_FrameStep;
-        if(a->idle_timer>11) {a->frame=(a->frame+1)%CE_StockTables[12+shown];a->idle_timer=0;}
-    } else {
-        a->u=CE_StockTables[17];a->palette=CE_StockTables[19+shown]+a->lose_step;
-        a->lose_timer+=(u8)g_FrameStep;
-        if(a->lose_timer>11) {
-            a->lose_step++;
-            if(a->lose_step>=CE_StockTables[23+shown]) {
-                a->lose_step=a->frame=a->idle_timer=0;a->shown=shown-1;
-            }
-            a->lose_timer=0;
-        }
     }
 }
 

@@ -240,6 +240,79 @@ def fever():
     finish()
 
 
+COMBAT = json.loads((ROOT / 'decomp/timing_display/imported.json').read_text())['symbols']['CE_Combat']
+RULES = 0x800527FE            # literal address (not relinked): DEBUG COMBAT RULES, 1 = CLASSIC
+
+
+def meters():
+    b = drv.rt(COMBAT, 32)
+    return [struct.unpack_from('<H', b, 16 * s)[0] for s in (0, 1)]
+
+
+def meter_run(classic):
+    """Phase 1: Debug Stage Select, P1 CPU 80 vs CPU, at normal speed. Logs both meters every 0.1 s, takes
+    burst screenshots at the first gains (orbs, liquid, aura), checks the start, the cap and the stock."""
+    boot(speed=1)
+    drv.call('write_memory', address=hex(RULES), data='01' if classic else '00')
+    drv.debug_stage(0, obj=None, p1_cpu=80)
+    snap, ok = watch(90, until=lambda s: s['flow'] == 3)
+    check('match starts dancing', ok, flow=snap['flow'])
+    m0, st0 = meters(), [snap['s'][0]['stock'], snap['s'][1]['stock']]
+    want = (51200, 2) if classic else (25600, 1)
+    check('start: meter and stock', all(m == want[0] for m in m0) and st0 == [want[1]] * 2, meter=m0, stock=st0)
+    log, bursts, t0 = [], 0, time.monotonic()
+    last = m0
+    while time.monotonic() - t0 < 200 and read(FLOW, 4, True) == 3:
+        m = meters()
+        st = [side(0)['stock'], side(1)['stock']]
+        log.append(dict(t=round(time.monotonic() - t0, 2), meter=m, stock=st))
+        if m != last and any(a > b for a, b in zip(m, last)) and bursts < 4 and not classic:
+            for k in range(4):                    # the orbs fly for about half a second
+                save(f'gain{bursts}_{k}')
+                time.sleep(.12)
+            bursts += 1
+        last = m
+        time.sleep(.1)
+    RESULTS['meter_log'] = log
+    allm = [v for e in log for v in e['meter']]
+    check('meter never above two circles', max(allm) <= 51200, max=max(allm))
+    # meter and stock come from two reads: an award between them shows the next sample's value (allowed)
+    ok = lambda i, s: log[i]['stock'][s] in [min(2, log[j]['meter'][s] // 25600) for j in (i, i + 1) if j < len(log)]
+    check('stock always equals meter / circle', all(ok(i, s) for i in range(len(log)) for s in (0, 1)))
+    if classic:
+        check('Classic: no meter gain', all(e['meter'][s] in (0, 25600, 51200) and e['meter'][s] <= m0[s]
+                                            for e in log for s in (0, 1)))
+    else:
+        check('Rebalance: meter gains', any(e['meter'][s] not in (0, 25600, 51200) for e in log for s in (0, 1)))
+        check('Rebalance: reaches two circles', any(51200 in e['meter'] for e in log))
+    spends = sum(1 for a, b in zip(log, log[1:]) for s in (0, 1) if b['meter'][s] < a['meter'][s])
+    check('launches spend meter', spends >= 1, spends=spends)
+    save('end')
+    finish()
+
+
+def menu():
+    """Options > DEBUG: the COMBAT RULES row, toggled to CLASSIC and back."""
+    boot(speed=2)
+    drv.options()
+    for _ in range(4):
+        tap('Down', .15)
+    tap('Cross', .8)
+    check('DEBUG page open', read(0x8009E58C, 1) == 3, page=read(0x8009E58C, 1))
+    drv.options_row(4)
+    save('debug_rules_rebalance')
+    check('default REBALANCE', drv.rt(RULES, 1)[0] == 0, byte=drv.rt(RULES, 1)[0])
+    tap('Right', .5)
+    save('debug_rules_classic')
+    check('Right: CLASSIC', drv.rt(RULES, 1)[0] == 1, byte=drv.rt(RULES, 1)[0])
+    tap('Left', .5)
+    check('Left again: REBALANCE', drv.rt(RULES, 1)[0] == 0, byte=drv.rt(RULES, 1)[0])
+    drv.options_row(2)
+    tap('Right', .5)
+    check('P1 CPU LEVEL still steps', drv.rt(0x800527FC, 1)[0] == 0, level=drv.rt(0x800527FC, 1)[0])
+    finish()
+
+
 def pause():
     """1P match: Start opens the pause menu (Pause_CheckOpen), Down/Up move the cursor, X on RETRY restarts the
     match (Pause_UpdateMenu, Menu_Confirm); then Start on pad 2 shows the challenger banner (GameFlow_Update)."""
@@ -299,4 +372,5 @@ def practice_full():
 
 
 {'demo': demo, 'debug': debug, 'vs': vs, 'practice': practice, 'onep': onep, 'practice_full': practice_full,
- 'pause': pause, 'fever': fever}[MODE]()
+ 'pause': pause, 'fever': fever, 'meter': lambda: meter_run(False), 'classic': lambda: meter_run(True),
+ 'menu': menu}[MODE]()

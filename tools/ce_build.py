@@ -268,6 +268,9 @@ def main():
 
 
 if __name__ == '__main__':
-    from multi_llm import exclusive
-    with exclusive(PROJECT, 'ghidra'), exclusive(PROJECT, 'build'):
+    from multi_llm import exclusive, isolated_build_scope
+    # An isolated worktree build (multi_llm.isolated_build_scope) locks only its own checkout; everything
+    # else, publish included, takes the shared Studio and build locks as before.
+    scope = isolated_build_scope(PROJECT, sys.argv[1:])
+    with exclusive(PROJECT, 'ghidra' + scope), exclusive(PROJECT, 'build' + scope):
         main()

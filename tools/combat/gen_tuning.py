@@ -1,0 +1,134 @@
+"""Emit decomp/game_flow/match_judge/combat_tuning.h from tools/combat/combat_tuning.json (NEW CE, 2026-11-18).
+
+combat_tuning.json is the only place combat values are typed (plan 4.3). The header holds them as
+compile-time constants (no RAM unless a rule reads a table) plus the profile rows. Every value is
+range-checked; an out-of-range value stops the generator.
+
+    python tools/combat/gen_tuning.py          # write the header
+    python tools/combat/gen_tuning.py --check  # fail if the header is out of date
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = Path(__file__).with_name('combat_tuning.json')
+HEADER = ROOT / 'decomp/game_flow/match_judge/combat_tuning.h'
+EFFECTS = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3}
+CATEGORIES = {'power': 1, 'trickster': 2, 'disruptor': 3, 'control': 4, 'rushdown': 5, 'balanced': 6}
+
+
+def need(cond, what):
+    if not cond:
+        raise ValueError('combat_tuning.json: ' + what)
+
+
+def rng(v, lo, hi, what):
+    need(isinstance(v, int) and lo <= v <= hi, f'{what} = {v!r} outside {lo}..{hi}')
+    return v
+
+
+def build(t):
+    m, g, c, d = t['meter'], t['gain'], t['comeback'], t['defence']
+    cap = rng(m['capacity'], 100, 255, 'meter.capacity')
+    circle = rng(m['circle'], 1, cap, 'meter.circle')
+    need(cap % circle == 0 and cap // circle == 2, 'meter.capacity must be two circles (the HUD draws two)')
+    out = {
+        'CB_CIRCLE_Q8': circle * 256,
+        'CB_CAPACITY_Q8': cap * 256,
+        'CB_START_Q8': rng(m['start'], 0, cap, 'meter.start') * 256,
+        'CB_CLASSIC_START_Q8': rng(m['classic_start'], 0, cap, 'meter.classic_start') * 256,
+        'CB_LIGHT_COST_Q8': rng(m['light_cost'], 1, cap, 'meter.light_cost') * 256,
+        'CB_HEAVY_COST_Q8': rng(m['heavy_cost'], 1, cap, 'meter.heavy_cost') * 256,
+        'CB_GAIN_GOOD': rng(g['good'], 0, 100, 'gain.good'),
+        'CB_GAIN_JUST': rng(g['just'], 0, 100, 'gain.just'),
+        'CB_TWO_BAR_FACTOR': rng(g['two_bar_factor'], 1, 4, 'gain.two_bar_factor'),
+        'CB_SOLO_Q8': rng(g['solo_q8'], 0, 256, 'gain.solo_q8'),
+        'CB_COMEBACK_DEFICIT': rng(c['deficit'], 1, 60000, 'comeback.deficit'),
+        'CB_COMEBACK_SLOPE_Q8': rng(c['slope_q8'], 0, 256, 'comeback.slope_q8'),
+        'CB_JUST_LAUNCH_REFUND': rng(t['launch']['just_refund'], 0, cap, 'launch.just_refund'),
+        'CB_BLOCK_REFUND': rng(d['block_refund'], 0, cap, 'defence.block_refund'),
+        'CB_BLOCK_HEAVY_TRANSFER': rng(d['block_heavy_transfer'], 0, 5000, 'defence.block_heavy_transfer'),
+        'CB_DODGE_REWARD': rng(d['dodge_reward'], 0, cap, 'defence.dodge_reward'),
+        'CB_COUNTER_DEFENDER_LOSS': rng(d['counter_defender_loss'], 0, 5000, 'defence.counter_defender_loss'),
+        'CB_COUNTER_ATTACKER_LOSS': rng(d['counter_attacker_loss'], 0, 5000, 'defence.counter_attacker_loss'),
+        'CB_COUNTER_REWARD': rng(d['counter_reward'], 0, cap, 'defence.counter_reward'),
+        'CB_REFLECT_TRANSFER_STEP': rng(d['reflect_transfer_step'], 0, 1000, 'defence.reflect_transfer_step'),
+        'CB_LEADER_BONUS_Q8': rng(d['leader_bonus_q8'], 0, 256, 'defence.leader_bonus_q8'),
+        'CB_POSE_GUARD_HEAVY': rng(t['pose_guard_heavy'], 0, 1, 'pose_guard_heavy'),
+    }
+    sb = g['streak_bonus']
+    need(sorted(sb) == ['6', '7', '8'], 'gain.streak_bonus must name streaks 6, 7 and 8 (the pop-up words)')
+    for k in '678':
+        out[f'CB_STREAK_BONUS_{k}'] = rng(sb[k], 0, 100, f'gain.streak_bonus.{k}')
+    need(g['two_bar_ids'] == [4, 10, 16, 22, 30, 36, 40, 42],
+         'gain.two_bar_ids must equal the game\'s two-bar moves (match_judge.c is_two_bar)')
+    cpu = t['cpu']
+    out.update(CB_CPU_LAUNCH_BASE=rng(cpu['launch_base_in_32'], 0, 32, 'cpu.launch_base_in_32'),
+               CB_CPU_LAUNCH_DOUBLE=rng(cpu['launch_double_when_trailing'], 0, 1, 'cpu.launch_double_when_trailing'),
+               CB_CPU_HEAVY_DIV=rng(cpu['heavy_level_div'], 1, 1024, 'cpu.heavy_level_div'),
+               CB_CPU_SWITCH_DIV=rng(cpu['defence_switch_level_div'], 1, 1024, 'cpu.defence_switch_level_div'))
+    for i, v in enumerate(cpu['gravity_slip_pct']):
+        out[f'CB_CPU_GRAVITY_SLIP_{i}'] = rng(v, 0, 100, 'cpu.gravity_slip_pct')
+    pr = t['progress']
+    out.update(CB_PROGRESS_GOOD=rng(pr['good'], 0, 20, 'progress.good'),
+               CB_PROGRESS_JUST=rng(pr['just'], 0, 20, 'progress.just'),
+               CB_PROGRESS_FINISHER=rng(pr['finisher_bonus'], 0, 20, 'progress.finisher_bonus'),
+               CB_PROGRESS_MISS=rng(pr['miss'], -20, 0, 'progress.miss'))
+    th = pr['thresholds']
+    need(len(th) == 4 and th == sorted(th), 'progress.thresholds: four rising values')
+    for i, v in enumerate(th):
+        out[f'CB_LEVEL_{i + 1}'] = rng(v, 1, 255, 'progress.thresholds')
+    st = t['status']
+    out.update(CB_SIPHON_AWARDS=rng(st['siphon']['awards'], 1, 50, 'status.siphon.awards'),
+               CB_SIPHON_CAP=rng(st['siphon']['cap'], 0, 30000, 'status.siphon.cap'))
+    for i in (0, 1):
+        out[f'CB_SIPHON_PCT_{i}'] = rng(st['siphon']['share_pct'][i], 0, 100, 'status.siphon.share_pct')
+        out[f'CB_CURSE_PCT_{i}'] = rng(st['curse']['share_pct'][i], 0, 100, 'status.curse.share_pct')
+        out[f'CB_CURSE_PURIFY_{i}'] = rng(st['curse']['purify'][i], 2, 20, 'status.curse.purify (one Just never cleanses)')
+        out[f'CB_CURSE_CAP_{i}'] = rng(st['curse']['cap'][i], 0, 30000, 'status.curse.cap')
+        out[f'CB_CURSE_BARS_{i}'] = rng(st['curse']['bars'][i], 1, 64, 'status.curse.bars')
+        out[f'CB_GRAVITY_COMMANDS_{i}'] = rng(st['gravity']['commands'][i], 0, 8, 'status.gravity.commands')
+    rows = []
+    for p in t['profiles']:
+        rate = p['rate']
+        need(isinstance(rate, (int, float)) and 0.5 <= rate <= 1.99, f'{p["name"]}: rate {rate} outside 0.5..1.99')
+        kd = [rng(v, 0, 2, f'{p["name"]}.kd') for v in p['kd']]
+        tr = [rng(v, 0, 5000, f'{p["name"]}.transfer') for v in p['transfer']]
+        need(p['effect'] in EFFECTS, f'{p["name"]}: unknown effect {p["effect"]}')
+        steal = [rng(v, 0, 1, f'{p["name"]}.steal') for v in p['steal']]
+        cat = [CATEGORIES[c] for c in p['category']]
+        rows.append((p['name'], round(rate * 128), cat[0] | cat[1] << 4, kd, tr, EFFECTS[p['effect']], steal[0] | steal[1] << 1))
+    need(rows and rows[0][0] == 'generic', 'profiles[0] must be the generic row')
+    return out, rows
+
+
+def render(t):
+    out, rows = build(t)
+    lines = ['/* combat_tuning.h -- GENERATED by tools/combat/gen_tuning.py from tools/combat/combat_tuning.json.',
+             ' * Do not edit; change the JSON and regenerate. NEW CE (combat rebalance). Q8 = meter points x 256. */',
+             '#ifndef COMBAT_TUNING_H', '#define COMBAT_TUNING_H']
+    lines += [f'#define {k:<28} {v}' for k, v in out.items()]
+    lines += ['', '/* Profile rows: {rate_q7, category, {kd light, kd heavy}, {transfer light, heavy}, effect, flags} */',
+              f'#define CB_PROFILE_COUNT {len(rows)}']
+    for i, r in enumerate(rows):
+        lines.append(f'#define CB_PROFILE_{r[0].upper()} {i}')
+    lines.append('#define CB_PROFILE_ROWS \\')
+    lines += [f'    {{{r[1]}, 0x{r[2]:02X}, {{{r[3][0]}, {r[3][1]}}}, {{{r[4][0]}, {r[4][1]}}}, {r[5]}, {{0, 0}}, {r[6]}}}, /* {r[0]} */ \\'
+              for r in rows]
+    lines += ['', '#endif', '']
+    return '\n'.join(lines)
+
+
+def main():
+    text = render(json.loads(SOURCE.read_text()))
+    if '--check' in sys.argv:
+        if not HEADER.exists() or HEADER.read_text() != text:
+            raise SystemExit('combat_tuning.h is out of date: run python tools/combat/gen_tuning.py')
+        return
+    HEADER.write_bytes(text.encode())
+    print('wrote', HEADER.relative_to(ROOT))
+
+
+if __name__ == '__main__':
+    main()
