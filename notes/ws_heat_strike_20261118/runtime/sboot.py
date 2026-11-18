@@ -45,7 +45,7 @@ def debug_stage_id(stage, obj=None, p1_cpu=80, p2_cpu=None):
     tap('Cross', .8); assert read(0x8009E58C, 1) == 3
     if p1_cpu is not None: cpu_level(0, p1_cpu)
     if p2_cpu is not None: cpu_level(1, p2_cpu)
-    options_row(0); tap('Cross', 1); wait(0x8005E7B4, 13); time.sleep(1)
+    options_row(1); tap("Cross", 1); wait(0x8005E7B4, 13); time.sleep(1)   # STAGE SELECT: row 1 since the 2026-11-18 PAGE row
     if obj is not None: choose(obj)
     for _ in range(10):
         if read(0x80096CBC) == 3: break

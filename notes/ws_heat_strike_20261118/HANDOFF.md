@@ -6,7 +6,7 @@ Strike's 1st groove stage = Strike (1G)'s prison, stage id 18, an added BAG1 sta
 (g_AddedStageTrack 17).
 
 Branch `claude/ws-heat-strike-20261118` (worktree `.claude/worktrees/heat-strike-groove-rendering-665efa`), base
-local `candidate-20261110` cf3d5c4 with `claude/ws-shorty-sky-20261116` (e332de1) merged in (2adcee3): that branch
+local `candidate-20261110` cf3d5c4 with `claude/ws-shorty-sky-20261116` (e332de1) merged in (c6ccbaa): that branch
 limits the edge cull to Shorty's stage and the prison and turns Shorty's panorama with the wide view; it is not in
 candidate yet. Not pushed, not in canonical Studio, not in candidate.
 
@@ -203,3 +203,32 @@ so each limit was tried by RAM patch on the build-9 image before rebuilding).
   Receipt-hashed sources were CRLF-mirrored for the builds (`crlf_mirror.py apply`, 37 files) and restored before
   commit; generator CRLF-only rewrites of tracked patches were checked out. `build_retry.ps1` retries while another
   session holds the shared Studio lock (build 3 waited 9 attempts).
+
+## Candidate integration (2026-11-18, user: "Integrate it into candidate and build")
+
+- Attribution (user rule of 2026-11-18, ZippyVirus only): the branch's own four commits were reworded without the
+  Co-Authored-By line before merging (messages only, trees identical): c6ccbaa, 49401e4, ad2e284, 5e7af1a. The
+  claude/ws-shorty-sky-20261116 commits are unchanged.
+- Merge b9d0317 into `candidate-20261110` (was 493682a; worktree C:/workspace/candidate-build-20261112): no conflict.
+- Live Studio (`studio_import_shorty_sky.py`, under the ghidra lock, BAG2CE_SCRIPT_ROOT = primary checkout): export
+  equal to 493682a in all 94 components; draw_speed_studio plan = exactly the two Shorty edits (panorama window and
+  sprite routine), applied and saved; re-export differs from 493682a only in Shorty, byte-equal to the offline-staged
+  image the branch's test builds used. patches/ghidra/edits.json committed with that Shorty component (CRLF kept).
+  The clipper (generator) and CE_WsCullFlag (final link) need no Studio edit.
+- Receipts in this checkout: the shared C receipt (BAG2_build/generated/c_source/applied.json, 2026-11-17) predated
+  the select-screen C of today's candidate; re-synced with `studio_c_sync.py` (C sync under the lock, Studio export
+  unchanged in every component). The timing receipt wants the committed LF game-flow headers; this checkout had CRLF
+  copies, rewritten to the committed bytes before the sync.
+- Build `ce_build.py build --experiment community --out BAG2_build/tests/candidate-20261118d` (`candidate-20261118d.log`,
+  `build_candidate.ps1`): pre-build tests incl. test_heat_near_clip 9 OK, gate 863 tests OK, BAG1 compatibility checks
+  passed for all 12 ports. BIN sha256 `832ABF669CDAAFE8434D8453A76CC963F0BA1ED543A8C948C4EF825AC4678C3F`. Resident
+  slots equal the receipt; Heat's overlay item 0xD9BC bytes, BSS 0, hook jal CE_HeatClip_Post, guard li a1,48001, the
+  appended code equal to the relinked receipt. Mirrored into C:/Bust a Groove 2 CE/BAG2_build/candidate (robocopy
+  /MIR; was A557C281) and copied to OneDrive by sync-rom.ps1 (SHA256 verified).
+- Cold boots of BAG2_build/candidate (own DuckStation, MCP 2445; this checkout's runtime copy, whose sboot.py now picks
+  STAGE SELECT on DEBUG row 1 after the PAGE row): Heat's stage clipper A/B (`shots/cand0.json`, 8 moments): moment 3
+  clipped (retail lost 309 + 245 band px), the opening moment 0 left to retail by the 48k guard, no other difference;
+  prison every object admitted = built at 8 of 8 moments; VS stage 0 ALL PASS (track 0), VS prison runs (track 17;
+  the stage-id check fails by design), VS Shorty's stage ALL PASS, ONE PLAYER first match ALL PASS.
+- Not pushed; primary checkout's main not changed. Not run on the candidate: Fever/win/lose shots, Dance View,
+  endings, hardware.
