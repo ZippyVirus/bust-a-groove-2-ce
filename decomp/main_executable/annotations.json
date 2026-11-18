@@ -542,7 +542,7 @@
    "component": "Main Executable",
    "name": "Exe_FrameUpdateB",
    "confidence": "Likely",
-   "evidence": "2026-11-06 Studio pseudocode: per-frame stage update and draw. Stage-kind callback 0x80052F44 before and 0x80052F78 after; RotTransPers on-screen test of each stage node; Stage_DrawNodeList for visible nodes (forced visible nodes for stage kinds 5, 6, 12). Runs while paused and in overlay 3. Name kept for continuity."
+   "evidence": "2026-11-06 Studio pseudocode: per-frame stage update and draw. Stage-kind callback 0x80052F44 before and 0x80052F78 after; RotTransPers on-screen test of each stage node; Stage_DrawNodeList for visible nodes (forced visible nodes for stage kinds 5, 6, 12). Runs while paused and in overlay 3. Name kept for continuity. 2026-11-18 (listing, built image): the per-object allowance K = g_StageCullScale[kind] (80052E1C) is loaded into s1 once before the object loop (8002F298), read only by the divu in the bltz delay slot (8002F320, r = K / otz) and reassigned at 8002F42C after the loop; CE_WsCullFlag (8004BD18, called at 8002F314) sets it to 0x240000 on Strike (1G)'s prison with WIDESCREEN on. Readable: readable/stage_visibility.c."
   },
   {
    "address": "800187B0",

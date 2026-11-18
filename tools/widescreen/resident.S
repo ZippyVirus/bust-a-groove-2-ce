@@ -342,7 +342,7 @@ CE_WsPolyScan:
     j     CE_WsCommand
     subu  $a1, $t0, $t5                 /* no colour word after the last vertex */
 
-/* CE_WsCullFlag, continued (x saturated, Shorty's stage or Strike (1G)'s prison, WIDESCREEN on):
+/* CE_WsCullFlag, continued (x saturated, Shorty's or Heat's stage, WIDESCREEN on; not the prison, 2026-11-18):
  * t0 = SZ3, t1 = H, t2 = IR1, s1 = K. Admit iff -X <= IR1*H <= X, X = 256*SZ3 + K. */
     .globl CE_WsCullSaturated
 CE_WsCullSaturated:
@@ -358,25 +358,36 @@ CE_WsCullSaturated:
 
 /* ---------------------------------------------------------------- 8004BD18, 120 of 120 bytes */
 /* Exe_FrameUpdateB 8002F314 (stage object visibility, 8002F1EC). On entry v0 = the GTE FLAG that
- * RotTransPers returned for the object's origin, v1 = its otz, s1 = the stage's cull scale K,
- * s3 = 80090000 (the caller reads g_StageObject at -0x4898(s3)), and the GTE still holds that
- * projection (IR1 = view x, SZ3 = 4 * otz, H). The caller rejects the object when v0 < 0 and does
- * not read v0 again (8002F33C overwrites it); the range tests that follow read the clamped sx/sy
- * at sp+0x70/0x72.
+ * RotTransPers returned for the object's origin, v1 = its otz, s1 = the stage's cull scale K (loaded
+ * from g_StageCullScale 80052E1C before the object loop, 8002F298; the loop only reads it, in the
+ * divu of the bltz delay slot, and s1 is reassigned at 8002F42C after the loop), s3 = 80090000 (the
+ * caller reads g_StageObject at -0x4898(s3)), and the GTE still holds that projection (IR1 = view x,
+ * SZ3 = 4 * otz, H). The caller rejects the object when v0 < 0 and does not read v0 again (8002F33C
+ * overwrites it); the range tests that follow read the clamped sx/sy at sp+0x70/0x72.
  *
  * Retail rejects on ANY error bit, including x saturation (|sx| clamped at 1024), which drops a large
  * object whose origin lies far outside the picture while its mesh reaches into it. The wide view
  * shows more of such objects (Shorty's tunnel, stage 5, object 14: sx -1251, otz 260).
  *
- * Only on the stages where that is visible (user, 2026-11-16): BAG2 Shorty's (stage kind 5) and
- * Strike (1G)'s prison (stage id 18, the BAG1 port: an added stage on host kind 0, recognised by
- * the song the added-stage loader leaves in g_AddedStageTrack, 17; the other added stages have
- * 24..27 and every other stage 0), WIDESCREEN on (g_ViewAspectX 0x1334). Everywhere else,
- * and with WIDESCREEN off, the result has retail's sign (on Comet's stage 2 the extra objects cost
+ * Only on the stages where that is visible (user, 2026-11-16 and 2026-11-18), WIDESCREEN on
+ * (g_ViewAspectX 0x1334): BAG2 Shorty's (stage kind 5), BAG2 Heat's (kind 0, g_AddedStageTrack 0) and
+ * Strike (1G)'s prison (stage id 18, the BAG1 port: an added stage on host kind 0, recognised by the song
+ * the added-stage loader leaves in g_AddedStageTrack, 17; the other added stages on host 0 have 24..27,
+ * which the loader writes on every host-0 load, after clearing it). Everywhere else, and with
+ * WIDESCREEN off, v0 keeps retail's sign and s1 is not touched (on Comet's stage 2 the extra objects cost
  * frame time and showed nothing new).
- *  - no error bit: accept (0, as retail's sign);
- *  - divide overflow (bit 17) or y saturation (bit 13): reject, as retail;
- *  - error bits without x saturation: accept (the caller's own range tests decide);
+ *  - The prison: s1 = K = 0x240000, three times host stage 0's 0xC0000 and the value retail itself gives
+ *    Shorty's stage, and only a divide overflow (bit 17: the origin at the camera) rejects; x/y-saturated
+ *    origins go to the caller's range test, which compares the clamped sx/sy (+-1024) with r = K/otz.
+ *    Measured (notes/ws_heat_strike_20261118): its cell-block objects reach far from their origins; with
+ *    0xC0000 the wide view lost up to 30,000 edge-band pixels, 2 x K still 1,500-3,500, 3 x K equalled
+ *    every object admitted at 14 of 14 moments; 3 x K with the saturated bound below missed one near
+ *    walkway wall in 60 moments, this rule none in 30. Frame cost +3k ticks a frame, no slow frame.
+ *    K is set for every object (the caller reads it after this returns);
+ *  - other stages, no error bit: accept (v0 >= 0 is returned shifted, still >= 0: bit 17 is clear).
+ *  Shorty's and Heat's stages (K unchanged; the prison's rule cost Heat's stage 1.3-1.9 % slow frames):
+ *  - divide overflow (bit 17) or y saturation (bit 13): reject, as retail (v0 < 0 as it is);
+ *  - error bits without x saturation: accept (v0 shifted: bit 17 is clear here; the caller's range tests decide);
  *  - x saturated: admit the object only if its TRUE projected x lies within R = K/(4 otz) = K/SZ3 of
  *    the 512-wide picture, a quarter of the allowance the caller grants an unsaturated object.
  *    sx = 256 + IR1*H/SZ3, so |sx - 256| < 256 + R  <=>  -X < IR1*H < X, X = 256*SZ3 + K
@@ -385,44 +396,48 @@ CE_WsCullSaturated:
  *    picture, at 1.8 and 2.5 times less than this distance (notes/widescreen_edges_20261113/HANDOFF.md
  *    section 12).
  * An admitted object has |sx| > 1024, hence R > 1024 and the caller's range test (r = 4R) passes.
- * The x-saturated tail continues in .ws_poly (CE_WsCullSaturated). Clobbers a0, t0..t3, at.
+ * track & 0xEE is 0 for tracks 0, 1, 16 and 17; host stage 0 only ever holds 0, 17 and 24..27. The caller
+ * reads only v0's sign. cull_shorty is also the delay slot of the "neither stage" branch (on that reject
+ * path it only writes t1). The x-saturated tail continues in .ws_poly (CE_WsCullSaturated).
+ * Clobbers a0, t0..t3, at; s1 as above.
  * Home: the unreferenced PsyQ routine FUN_8004BD18 (an event/handler setup
  * that nothing calls; never reached in cold-boot, menu and match runs, 2026-11-13). */
     .section .ws_cull, "ax"
     .globl CE_WsCullFlag
 CE_WsCullFlag:
-    bgez  $v0, cull_accept              /* no error bit */
-    lui   $a0, %hi(g_ViewAspectX)
-    lhu   $a0, %lo(g_ViewAspectX)($a0)
+    lui   $a0, %hi(g_ViewAspectX)       /* 0x8005: also the high half of g_AddedStageTrack */
     lw    $t0, -0x4898($s3)             /* g_StageObject */
-    lui   $t3, 0x8005
-    srl   $t1, $v0, 13
+    lbu   $t3, 0x2684($a0)              /* g_AddedStageTrack (80052684): 0 Heat's, 17 Strike (1G)'s prison */
+    lhu   $a0, %lo(g_ViewAspectX)($a0)
     lbu   $t0, 0($t0)                   /* stage kind */
-    lbu   $t3, 0x2684($t3)              /* g_AddedStageTrack (80052684): 17 = Strike (1G)'s prison */
-    andi  $t1, $t1, 0x11                /* divide overflow (bit 17), SY2 saturated (bit 13) */
+    andi  $t2, $t3, 0xEE                /* 0 = track 0 or 17 (host stage 0 has only 0, 17, 24..27) */
     addiu $a0, $a0, -0x1334             /* 0 = WIDESCREEN on */
-    or    $t1, $t1, $a0
-    xori  $t3, $t3, 17
-    or    $t3, $t3, $t0                 /* 0 = host stage 0 with Strike (1G)'s song: his prison */
-    xori  $t0, $t0, 5                   /* 0 = Shorty's stage */
-    sltu  $t3, $zero, $t3
-    sltu  $t0, $zero, $t0
-    and   $t0, $t0, $t3                 /* 1 = neither */
-    or    $t0, $t0, $t1
-    andi  $at, $v0, 0x4000              /* SX2 saturated */
-    bnez  $t0, cull_return              /* reject (v0 < 0 is kept by the shift below) */
-    ori   $t2, $zero, 1
-    beqz  $at, cull_accept              /* x not saturated: accept */
+    or    $t2, $t2, $t0
+    or    $t2, $t2, $a0                 /* 0 = Heat's stage or Strike (1G)'s prison, WIDESCREEN on */
+    bnez  $t2, 1f
+    xori  $t0, $t0, 5                   /* 0 = Shorty's stage (delay slot) */
+    beqz  $t3, cull_shorty              /* track 0: Heat's stage, Shorty's rules */
+    andi  $at, $v0, 0x4000              /* SX2 saturated (delay slot) */
+    lui   $s1, 0x0024                   /* the prison: K = 0x240000 */
+cull_sign17:
+    jr    $ra                           /* the prison; also any value whose bit 17 is known to be clear: */
+    sll   $v0, $v0, 14                  /* the sign becomes bit 17, divide overflow */
+1:  bgez  $v0, cull_sign17              /* no error bit (so bit 17 is clear): accept */
+    andi  $at, $v0, 0x4000              /* SX2 saturated (delay slot) */
+    bnez  $t0, cull_return              /* neither stage (or WIDESCREEN off, not Shorty's): reject, v0 < 0 */
+cull_shorty:                            /* (also the delay slot above: harmless on the reject path) */
+    srl   $t1, $v0, 13
+    andi  $t1, $t1, 0x11                /* divide overflow (bit 17), SY2 saturated (bit 13) */
+    or    $t1, $t1, $a0                 /* ... or WIDESCREEN off */
+    bnez  $t1, cull_return              /* reject: v0 < 0 as it is */
     mfc2  $t0, $19                      /* SZ3 (delay slot) */
-    cfc2  $t1, $26                      /* H */
+    beqz  $at, cull_sign17              /* x not saturated (and bit 17 clear): accept */
+    cfc2  $t1, $26                      /* H (delay slot) */
     j     CE_WsCullSaturated
     mfc2  $t2, $9                       /* IR1 (delay slot) */
 cull_return:
     jr    $ra
-    sll   $v0, $t2, 31
-cull_accept:
-    jr    $ra
-    move  $v0, $zero
+    nop
 
 /* ---------------------------------------------------------------- 80056990, 72 bytes */
 /* Variable-size tile (from CE_WsRect; t0 original xy, t1/t2 squeezed left/right, t7 width,

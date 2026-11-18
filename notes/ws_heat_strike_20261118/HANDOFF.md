@@ -1,0 +1,115 @@
+# WIDESCREEN beyond the 4:3 area: Strike (1G)'s prison and Heat's stage (2026-11-18)
+
+User request (2026-11-18): "With widescreen on, ensure that Heat's 2nd groove stage and Strike's 1st groove stage
+renders correctly beyond the intended pillbox." Heat's 2nd groove stage = BAG2 Heat's stage, stage id / kind 0.
+Strike's 1st groove stage = Strike (1G)'s prison, stage id 18, an added BAG1 stage on host kind 0
+(g_AddedStageTrack 17).
+
+Branch `claude/ws-heat-strike-20261118` (worktree `.claude/worktrees/heat-strike-groove-rendering-665efa`), base
+local `candidate-20261110` cf3d5c4 with `claude/ws-shorty-sky-20261116` (e332de1) merged in (2adcee3): that branch
+limits the edge cull to Shorty's stage and the prison and turns Shorty's panorama with the wide view; it is not in
+candidate yet. Not pushed, not in canonical Studio, not in candidate.
+
+## Baselines
+
+- Retail USA: Exe_FrameUpdateB (8002F1EC) admits a stage object when its ORIGIN projects within r = K / otz of the
+  512 x 240 picture, K = g_StageCullScale[kind] (80052E1C: 0xC0000 for kind 0, 0x240000 for Shorty's kind 5), and
+  rejects any origin whose projection sets a GTE error bit. Polygons are never clipped: one with a corner at the
+  GTE's +-1024 clamp, or more than 1023 x 511 px, is dropped by the GPU.
+- CE candidate cf3d5c4 (reference image for this task): the 2026-11-13 edge cull admits x-saturated objects within
+  K/SZ3 on EVERY stage with WIDESCREEN on.
+- ws-shorty-sky (e332de1, merged here): that admission only on Shorty's stage and the prison; Heat's stage retail.
+
+## Diagnosis
+
+Own emulator `C:/workspace/ds_ws_heat_strike_20261118` (MCP 2445, 16:9, private card); reference image = copy of the
+cf3d5c4 candidate at `C:/workspace/ws-heat-strike-20261118/ref`; Debug Stage Select, P1 CPU 80, Heat vs Comet.
+Scripts in `runtime/` (drivers `sboot.py` + `notes/gaso_port/runtime/drv.py`), shots/JSON in `runtime/shots/` (PNGs
+are git-ignored; JSON kept). Same-moment A/B throughout: a state is saved in Game_Main after VSync and 6 frames are
+drawn per arm from it. Bands = buffer x 0-63 | 64-447 | 448-511.
+
+| Test (reference image) | Heat's stage (0) | Prison (18) |
+|---|---|---|
+| `diag.py`: every object admitted / mesh box cull off / both, vs built | 0 px at 10 moments | up to 16,306 band px at 3 of 10 |
+| `ksweep.py`: K x 2/3/4/6 vs every object admitted | 0 px at 16 moments, every arm | x1 lost 1,500-30,000 px at 6 of 14; x2 left 1,513/3,489 at 2; x3, x4, x6: 0 at 14 |
+| `rflag.py`: CE routine vs retail FLAG test | 0 px at 16 moments | - |
+| `edge.py`: primitives ending exactly at x 64 / 448 | none from the stage | none |
+| `wide.py`: same moment at x scale 0.8 (g_ViewAspectX store 80056674 nopped) | matches the 16:9 picture | - |
+| `dropshots.py`: polygons the GPU drops covering >= 300 band px | 8 of 26 frames (2,016-22,554 px) | 0 band px at 10 (diag) |
+
+- **Prison: culling.** Its cell-block objects reach far from their origins; with host stage 0's K the wide view drops
+  walls, ceiling and lights in the bands (`shots/sheet_d18_forced.png`: left = built, right = every object).
+- **Heat's stage: almost no culling loss on the candidate** (which still admitted saturated objects there): 0 px at
+  42 moments. On the ws-shorty-sky rule (retail on Heat's stage) it lost a far right object once in 8 (559 px), so
+  Heat's stage needs the saturated admission back. Its visible band defects are the H4 class of
+  `notes/widescreen_edges_20261113/HANDOFF.md`: near floor/girder polygons with a corner at the GTE clamp that the GPU
+  drops (`shots/sheet_drop0.png`, green outlines; e.g. the bottom corners in drop0_00/01). Retail drops the same
+  polygons at 4:3, where they mostly lie outside the picture. The long full-width green lines in drop0_02..07 are
+  effect quads ~1,850 px wide (packet buffer) that retail drops at 4:3 as well. No culling change can fix those.
+
+## What changed
+
+**CE_WsCullFlag** (NEW CE CODE, `tools/widescreen/resident.S`, 120 of its 120 bytes at 8004BD18; receipt
+`decomp/widescreen/resident.json`; called at 8002F314, unchanged call site). With WIDESCREEN on:
+- **Strike (1G)'s prison** (kind 0, g_AddedStageTrack 17): sets the caller's s1 (K: loaded once per frame at 8002F298,
+  only read by the divu in the bltz delay slot, reassigned at 8002F42C) to 0x240000 for every object, three times
+  0xC0000 and retail's own value for Shorty's stage, and rejects only a divide overflow (FLAG bit 17, origin at the
+  camera); x/y-saturated origins go to the caller's range test with their clamped sx/sy and r = K/otz.
+- **Heat's stage** (kind 0, track 0): Shorty's rules, K unchanged (x-saturated admitted within K/SZ3, y-saturated and
+  divide overflow rejected), i.e. what the candidate already did there.
+- Shorty's stage: as e332de1. Every other stage, and WIDESCREEN off everywhere: retail's sign, s1 untouched.
+- Stage test: `track & 0xEE` is 0 for tracks 0 and 17 (host stage 0 only ever holds 0, 17, 24..27,
+  `test_host_stage_0_tracks`); one `lui` serves both globals; a `sll v0,v0,14` exit gives the sign of bit 17 for the
+  prison and for values whose bit 17 is known clear; `cull_shorty` doubles as a delay slot.
+- Iterations, all built and gated: build 2 = prison K x 3 with the saturated bound (59 of 60 moments matched every
+  object admitted; one near walkway wall, `shots/sheet_n18_5.png`, from a saturated origin); build 3 = prison rule
+  above (30 of 30); build 4 = the prison's rule on Heat's stage too (30 of 30, but 1.3-1.9 % slow frames, mean CPU
+  +6k: rejected); build 5 = final.
+
+Readable C: `decomp/main_executable/readable/stage_visibility.c`; annotation of Exe_FrameUpdateB (K in s1) in
+`decomp/main_executable/annotations.json`.
+
+## Evidence
+
+- `tools/test_widescreen.py`: 21 OK (5 new: s1 = 0x240000 only for the prison with WIDESCREEN on, 23 (kind, track)
+  pairs x 8 FLAG values x both aspects, v1 kept; the prison rejects only bit 17 (11 FLAG values incl. x+y saturated);
+  no-error values stay non-negative everywhere; the shared high half; the track mask admits only 0 and 17 of the
+  registered tracks). Heat's and Shorty's x-saturated (GTE) path is not runnable in unicorn.
+- Build 5 (`build5.log`): gate 842 OK, BAG1 compatibility passed (12 ports), test image
+  `BAG2_build/tests/ws-heat-strike`; every resident slot in the built SLUS equals the receipt, 8002F314 = jal
+  CE_WsCullFlag, nop, bltz.
+- Runtime, build 5 / 3 (same routine for the prison): prison `diag.py m18` every object admitted = built at 30 of 30
+  moments (0 px); Heat's stage `diag.py f0` 30 of 30 (0 px). `kcheck.py`: s1 after the call = 0xC0000 off /
+  0x240000 on (prison, track 17), 0xC0000 both (Heat's, track 0), 0x240000 both (Shorty's, retail value).
+- Smoke, cold boots, WIDESCREEN on (`modes.py`): VS on stage 0 ALL PASS (g_AddedStageTrack 0); VS on stage 18 runs in
+  the prison (`shots/vs_18.png`, track 17; the script's "stage == 18" check fails by design: the prison's stage
+  record kind is its host 0); ONE PLAYER campaign first match ALL PASS.
+- Frame cost (`perf.py`, accurate CPU, WIDESCREEN on, 100 s; ticks, budget 141,500):
+  | | CPU mean | p95 | slow frames |
+  |---|---|---|---|
+  | Prison, reference | 104,055 / 104,540 | 110,035 / 110,131 | 0 / 0 |
+  | Prison, build 3/4/5 | 107,445 / 107,077 / 106,935 / 105,972 | 112.4k-113.2k | 0 |
+  | Heat's, reference | 113,713 / 116,185 / 114,504 | 125.9k-127.7k | 0 / 0 / 0 |
+  | Heat's, build 4 (rejected) | 120,553 / 121,034 | 131.7k-132.5k | 19 / 28 |
+  | Heat's, build 5 | 116,325 / 113,593 / 115,710 | 125.5k-128.9k | 6 / 0 / 2 |
+  On Heat's stage build 5 applies the same rule as the reference image; free-running runs see different moments
+  (see notes/ws_shorty_20261116 "Measurements": a paired test there showed such differences are noise). Not paired here.
+
+## Not done / limits
+
+- **Heat's stage corner wedges** (GPU-dropped near polygons): needs 3D near-plane clipping of those polygons. Another
+  session left an uncommitted, working-but-unfinished version of exactly that for Shorty's tunnel in
+  `C:/workspace/ws-shorty-20261116` (`tools/stage_speed/tunnel_clip.c`, `tools/test_tunnel_clip.py`, builds 8-13,
+  ~19k CPU ticks a frame in the tunnel, `runtime/cab5.log`); not touched here. Heat's stage has ~13-16k ticks of p95
+  headroom, so a similar pass would likely cost slow frames: a user decision.
+- Not in canonical Studio: `patches/ghidra/edits.json` in this worktree holds the two Shorty sky edits staged offline
+  (`draw_speed_studio.py --offline`), uncommitted as on ws-shorty-sky. Integration: under the Studio lock
+  `python tools/draw_speed_studio.py --apply`, export, candidate build. The CE_WsCullFlag change needs no Studio
+  edit (installed at final link).
+- Not run: real hardware, Dance View, Fever/win/lose shots on these stages, a paired frame-cost test on Heat's stage.
+- Isolated build environment: `BAG2CE_MAIN` = this worktree; `BAG2_build/generated` copied from
+  `C:/workspace/robo-giant-20261114` (cf3d5c4); `candidate`, `ghidra`, `memorycards` junctions to the primary;
+  `extracted`, `roms` and `tools/toolchains` junctions; ignored `tools/assets` files copied; `BAG2_MIPS_BIN` set.
+  Receipt-hashed sources were CRLF-mirrored for the builds (`crlf_mirror.py apply`, 37 files) and restored before
+  commit; generator CRLF-only rewrites of tracked patches were checked out. `build_retry.ps1` retries while another
+  session holds the shared Studio lock (build 3 waited 9 attempts).
