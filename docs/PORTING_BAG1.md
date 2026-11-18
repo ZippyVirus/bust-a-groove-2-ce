@@ -124,6 +124,16 @@ well as regenerated ports. Evidence: notes/opening_neutral_20261105/HANDOFF.md.
   roster records write their slot's byte. Frida, Hamm, Pinky, Gas-O and Burger
   Dog stay name-only; when either side is name-only, the whole screen is.
   Test: `tools/test_vs_presentation.py`.
+  **"1st Groove" under the name on that US screen** (user request 2026-11-18,
+  "like it is on the CSS"): `decomp/main_executable/c_build/vs_first_groove.c`
+  (`tools/vs_first_groove.py`, final link) draws the select screen's 1st Groove
+  texture (still in VRAM at (960,376) from the select screen) under every side
+  with an id >= 19 in that name's palette and lifts the name to keep the label
+  inside line 231; the names' centre lines are halfwords in the TimTable
+  terminator records (800563C0 / 800564B0). A new 1st Groove port needs nothing
+  for it. Its code sits in the retired Frida/Hamm VS and loader hooks (the
+  helpers are compact native copies at 8003ACCC). Test:
+  `tools/test_vs_first_groove.py`.
 
 - **Code and assets are C (user rule, 2026-10-28).** Overlay routines are written in C
   and compiled per side at the base character's routine addresses

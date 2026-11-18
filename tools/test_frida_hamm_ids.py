@@ -74,12 +74,14 @@ class FridaHammIds(unittest.TestCase):
             self.assertEqual(self.value('WinnerVoiceId', i), self.value('WinnerVoiceId', 0))   # Heat's ids (remap)
 
     def test_frida_and_hamm_rows_are_the_old_heat_costume_rows(self):
-        """Frida's rows are what Heat's costume 2/3 rows held; Hamm's what the Studio hooks returned."""
+        """Frida's rows are what Heat's costume 2/3 rows held; Hamm's what the Studio hooks returned (80047DDC: alt
+        rows 134/136/138, rows 46/47/48; the hooks' room holds tools/vs_first_groove.py code since 2026-11-18, whose
+        guard checked these values in the pre-link words)."""
         self.assertEqual([self.value('CharOverlayRows', c, s, 0) for c in (2, 3) for s in range(2)], [34, 36, 44, 45])
         self.assertEqual([self.value('CharModelRows', c, s, 0) for c in (2, 3) for s in range(2)], [37] * 4)
-        hook = struct.unpack_from('<16I', self.exe, at(0x80047DDC))      # Hamm's loader hooks: alt, row
-        self.assertEqual([w & 0xFFFF for w in hook[0::4]], [134, 136, 138, 138])
-        self.assertEqual([w & 0xFFFF for w in hook[3::4]], [46, 47, 48, 48])
+        hamm = P.by_id(HAMM)['rows']
+        self.assertEqual([hamm[k] for k in ('alt_tex1', 'alt_tex2', 'alt_model')], [134, 136, 138])
+        self.assertEqual([hamm[k] for k in ('tex1', 'tex2', 'model')], [46, 47, 48])
 
     def test_prop_class(self):
         prop = N.reserved('PropClass')

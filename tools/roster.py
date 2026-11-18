@@ -403,6 +403,8 @@ def install(exe, files, old_tables):
     VS.install(exe, port_registry.NATIVE)   # VS screen route per id (2026-11-17); records write the slots' bytes
     import frida_hamm_ids
     frida_hamm_ids.install(exe)     # Frida id 19, Hamm id 20 instead of Heat costumes 2..5 (2026-11-18)
+    import vs_first_groove
+    vs_first_groove.install(exe)    # 1st Groove label on the US VS screen, in the retired Frida/Hamm hooks (2026-11-18)
     draw_offset_hook(exe)
     import native_tables as N
     entries_at = N.reserved('PoolEntries')
