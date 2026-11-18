@@ -47,7 +47,9 @@ if ICONS_SIZE != dict(__import__('native_tables').FREED_RESERVED)['RosterIcons']
 # Gas-O (22) -> 7. prop_hook() rewrites that hook so ids 22..26 read the class from PropClass instead: Gas-O 7,
 # Heat (BAG1) and Strike (BAG1) none, and the two slots whatever their bound roster character's record wrote. The
 # table holds class ^ id, so the hook's last instruction is one xor for both paths (NEW CE code).
-PROP_FIRST = 22
+PROP_FIRST = 19                          # 22 until 2026-11-18; 19 since Frida and Hamm have ids 19 and 20
+if SLOT_FIRST + 2 - PROP_FIRST != 8:
+    raise ValueError('PropClass (native_tables.RESERVED) holds 8 bytes, ids 19..26')
 PROP_CLASS = {0: 0, 1: 4, 2: 7}          # prop objects -> an id of that class in the retail chain
 PROP_HOOK = 0x800240AC
 PROP_HOOK_WORDS = (0x93C30004, 0x93C80006, 0x38690016, 0x31080004, 0x15200002, 0x00681825, 0x24030007, 0x0800C443,
@@ -117,9 +119,11 @@ def prop_value(character, slot):
 
 
 def prop_table():
-    """PropClass's initial bytes, ids PROP_FIRST..SLOT_FIRST + 1: Gas-O two objects, Heat (BAG1) and Strike
-    (BAG1) none (they never reach the hook's table path otherwise), unbound slots none."""
+    """PropClass's initial bytes, ids PROP_FIRST..SLOT_FIRST + 1: Gas-O two objects, Hamm (20, 2026-11-18) the
+    burger (class of id 4, as when he was Heat's costume 4), Frida, Pinky, Heat (BAG1) and Strike (BAG1) none,
+    unbound slots none. Other native ids take their registry `prop`."""
     classes = {22: 7}
+    classes.update({p['id']: PROP_CLASS[p['prop']] for p in port_registry.NATIVE if 'prop' in p})
     return bytes(classes.get(i, 0) ^ i for i in range(PROP_FIRST, SLOT_FIRST + 2))
 
 
@@ -397,6 +401,8 @@ def install(exe, files, old_tables):
     TB.install(exe)                 # id-specific sites read BRANCH[id]; records write the slots' bytes
     import vs_presentation as VS
     VS.install(exe, port_registry.NATIVE)   # VS screen route per id (2026-11-17); records write the slots' bytes
+    import frida_hamm_ids
+    frida_hamm_ids.install(exe)     # Frida id 19, Hamm id 20 instead of Heat costumes 2..5 (2026-11-18)
     draw_offset_hook(exe)
     import native_tables as N
     entries_at = N.reserved('PoolEntries')

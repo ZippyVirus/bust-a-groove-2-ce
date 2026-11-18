@@ -1,0 +1,17 @@
+﻿python : Traceback (most recent call last):
+At line:1 char:393
++ ... tion).Path; python tools/ce_build.py build --experiment community --o ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\ce_build.py", line 273, in <module>
+    main()
+    ~~~~^^
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\ce_build.py", line 135, in main
+    timing_source = verify_timing_import() if workspace_manifest.exists() else None
+                    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\timing_display.py", line 236, in 
+verify_import
+    raise ValueError('Timing HUD C changed since Studio import; run tools/timing_display.py --apply and export Studio')
+ValueError: Timing HUD C changed since Studio import; run tools/timing_display.py --apply and export Studio

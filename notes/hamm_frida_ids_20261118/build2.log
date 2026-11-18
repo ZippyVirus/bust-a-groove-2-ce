@@ -1,0 +1,145 @@
+﻿python : ...
+At line:1 char:393
++ ... tion).Path; python tools/ce_build.py build --experiment community --o ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+----------------------------------------------------------------------
+Ran 3 tests in 0.339s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.059s
+
+OK
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 7.174s
+
+OK
+C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\bag2gltf.py:45: ResourceWarning: unclosed 
+file <_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\gas-o-animation-timing-1f911d\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\bag2gltf.py:46: ResourceWarning: unclosed 
+file <_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\gas-o-animation-timing-1f911d\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\bag2gltf.py:45: 
+ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\gas-o-animation-timing-1f911d\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\bag2gltf.py:46: ResourceWarning: unclosed 
+file <_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\gas-o-animation-timing-1f911d\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.................
+----------------------------------------------------------------------
+Ran 35 tests in 26.123s
+
+OK
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+WARNING: System duration > 71 minutes
+
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\BAG2_build\tests\hamm-frida-ids-20261118\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+  added action hints in native HUD name lettering
+  added song title lettering and the arcade music note to the HUD pack
+  added matching CSS colon and slash in blank resident font texels
+  added Options-font parentheses in blank resident font texels
+  hiro_jp: entry 131: 305376 -> 305916 bytes, in place
+  hiro_jp: entry 203: 315164 -> 317332 bytes, in place
+  hiro_jp: entry 360: 184336 -> 184876 bytes, in place
+  hiro_jp: entry 361: 191016 -> 193184 bytes, appended
+  hiro_jp: 8 texture pages, 61 icon sheets, 4 model entries, 4 overlays with smoke, select icon art offset (-1, 0), 1 select package icon sheet
+  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke
+archive compacted: 14013 unreferenced sectors removed, 44213 left
+relinked: 20324 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+built C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\BAG2_build\tests\hamm-frida-ids-20261118\BAG2CE_USA.bin
+manifest: C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\BAG2_build\tests\hamm-frida-ids-20261118\MANIFEST.txt
+.......................................................................................................................
+.......................................................................................................................
+.............................................................................................F.........................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.................................................................................................................F.....
+.....E..........
+======================================================================
+ERROR: test_built_candidate_ships_the_grounded_clips 
+(test_port_floor_contact.PortFloorContact.test_built_candidate_ships_the_grounded_clips)
+The disc's clip blocks come from committed C (decomp/<port>/assets/<port>_clips.c, tools/c_assets.py),
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\test_port_floor_contact.py", line 
+79, in test_built_candidate_ships_the_grounded_clips
+    module = entry['overlay'].removesuffix('_overlay') + '_assets'
+             ~~~~~^^^^^^^^^^^
+KeyError: 'overlay'
+
+======================================================================
+FAIL: test_prop_class_hook (test_bdog_port.BurgerDogPortTests.test_prop_class_hook)
+Ids 22..26 take their prop class from PropClass (Gas-O 2 objects, 23/24 none, slots by record);
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\test_bdog_port.py", line 186, in 
+test_prop_class_hook
+    self.assertEqual(self.exe[at(prop):at(prop) + 5], roster.prop_table())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'\x13\x10\x15\x11\x17' != b'\x13\x10\x15\x11\x17\x18\x19\x1a'
+
+======================================================================
+FAIL: test_rows_are_unique_and_inside_the_directory 
+(test_port_registry.Limits.test_rows_are_unique_and_inside_the_directory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\test_port_registry.py", line 54, 
+in test_rows_are_unique_and_inside_the_directory
+    self.assertNotIn(row, seen, f"{p['name']} {key} reuses {seen.get(row)}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 37 unexpectedly found in {34: 'Frida', 36: 'Frida', 37: 'Frida', 44: 'Frida', 45: 'Frida'} : Frida 
+alt_model reuses Frida
+
+----------------------------------------------------------------------
+Ran 849 tests in 273.777s
+
+FAILED (failures=2, errors=1)
+archive compacted: 14013 unreferenced sectors removed, 44213 left
+relinked: 20324 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\check_port_compatibility.py", line 
+160, in <module>
+    report=validate(ce_paths.CANDIDATE)
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\check_port_compatibility.py", line 
+155, in validate
+    if not result.wasSuccessful():raise ValueError('BAG1 candidate compatibility tests failed')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: BAG1 candidate compatibility tests failed
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\ce_build.py", line 273, in <module>
+    main()
+    ~~~~^^
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\ce_build.py", line 181, in main
+    subprocess.run([sys.executable, str(PROJECT / 'tools/check_port_compatibility.py')], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 
+'C:\\Bust a Groove 2 CE\\.claude\\worktrees\\gas-o-animation-timing-1f911d\\tools\\check_port_compatibility.py']' 
+returned non-zero exit status 1.

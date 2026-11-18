@@ -572,7 +572,8 @@ void Match_Prepare(void)
         }
 
         /* Mirror rule: same character (12 counts as 5) -> opposite costume.
-         * In CE a Frida opponent is still id 19 here, so it never mirrors. */
+         * CE: route values 19 (Frida) and 20 (Hamm) are their ids since 2026-11-18, so
+         * Frida v Frida and Hamm v Hamm mirror here (before, as Heat costumes, they never did). */
         mine = g_PlayerCharacter[me];
         if (mine == 12)
             mine = 5;
@@ -580,6 +581,10 @@ void Match_Prepare(void)
             g_PlayerCostume[other] = (g_PlayerCostume[me] + 1) & 1;          /* 0x8005FB58 */
         } else {
             /* Retail (80096434..3C): g_PlayerCostume[other] = 0.
+             * Since 2026-11-18 (tools/frida_hamm_ids.py) CE_FridaCpuCostumeJump does just that
+             * (addu v0, a2, v0; jr ra; sb zero, 0(v0)): routes 19/20 are Frida's and Hamm's ids,
+             * and the mirror rule above covers them like every native character.
+             * Before (Heat costumes 2..5):
              * CE: jal CE_FridaCpuCostumeJump -> j 0x800449EC with a2 = other,
              * v0 = &g_PlayerCostume[0] (delay slot), t2 = &g_PlayerCharacter[0]:
              *   g_PlayerCostume[other] = 0;

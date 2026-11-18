@@ -1,0 +1,637 @@
+{
+ "vs_frida_hamm": {
+  "loading": {
+   "packed": [
+    "0x13",
+    "0x14"
+   ],
+   "actors": [
+    null,
+    null
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "match": {
+   "packed": [
+    "0x13",
+    "0x14"
+   ],
+   "actors": [
+    {
+     "id": 19,
+     "costume": 0
+    },
+    {
+     "id": 20,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x0",
+    "0x801bd338"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "shots": [
+   "vs_frida_hamm_vs_0.png",
+   "vs_frida_hamm_vs_1.png",
+   "vs_frida_hamm_vs_2.png",
+   "vs_frida_hamm_match_0.png",
+   "vs_frida_hamm_match_1.png"
+  ]
+ },
+ "vs_hamm_frida_alt": {
+  "loading": {
+   "packed": [
+    "0x34",
+    "0x33"
+   ],
+   "actors": [
+    null,
+    null
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "match": {
+   "packed": [
+    "0x34",
+    "0x33"
+   ],
+   "actors": [
+    {
+     "id": 20,
+     "costume": 1
+    },
+    {
+     "id": 19,
+     "costume": 1
+    }
+   ],
+   "prop": [
+    "0x801465ec",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "shots": [
+   "vs_hamm_frida_alt_vs_0.png",
+   "vs_hamm_frida_alt_vs_1.png",
+   "vs_hamm_frida_alt_vs_2.png",
+   "vs_hamm_frida_alt_match_0.png",
+   "vs_hamm_frida_alt_match_1.png"
+  ]
+ },
+ "vs_heat_frida": {
+  "loading": {
+   "packed": [
+    "0x0",
+    "0x13"
+   ],
+   "actors": [
+    null,
+    null
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "match": {
+   "packed": [
+    "0x0",
+    "0x13"
+   ],
+   "actors": [
+    {
+     "id": 0,
+     "costume": 0
+    },
+    {
+     "id": 19,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "shots": [
+   "vs_heat_frida_vs_0.png",
+   "vs_heat_frida_vs_1.png",
+   "vs_heat_frida_vs_2.png",
+   "vs_heat_frida_match_0.png",
+   "vs_heat_frida_match_1.png"
+  ]
+ },
+ "vs_heat_hamm": {
+  "loading": {
+   "packed": [
+    "0x0",
+    "0x14"
+   ],
+   "actors": [
+    null,
+    null
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "match": {
+   "packed": [
+    "0x0",
+    "0x14"
+   ],
+   "actors": [
+    {
+     "id": 0,
+     "costume": 0
+    },
+    {
+     "id": 20,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x0",
+    "0x801bd338"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "shots": [
+   "vs_heat_hamm_vs_0.png",
+   "vs_heat_hamm_vs_1.png",
+   "vs_heat_hamm_vs_2.png",
+   "vs_heat_hamm_match_0.png",
+   "vs_heat_hamm_match_1.png"
+  ]
+ },
+ "vs_frida_frida": {
+  "loading": {
+   "packed": [
+    "0x13",
+    "0x33"
+   ],
+   "actors": [
+    null,
+    null
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "match": {
+   "packed": [
+    "0x13",
+    "0x33"
+   ],
+   "actors": [
+    {
+     "id": 19,
+     "costume": 0
+    },
+    {
+     "id": 19,
+     "costume": 1
+    }
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "shots": [
+   "vs_frida_frida_vs_0.png",
+   "vs_frida_frida_vs_1.png",
+   "vs_frida_frida_vs_2.png",
+   "vs_frida_frida_match_0.png",
+   "vs_frida_frida_match_1.png"
+  ]
+ },
+ "vs_hamm_hamm": {
+  "loading": {
+   "packed": [
+    "0x14",
+    "0x34"
+   ],
+   "actors": [
+    null,
+    null
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "match": {
+   "packed": [
+    "0x14",
+    "0x34"
+   ],
+   "actors": [
+    {
+     "id": 20,
+     "costume": 0
+    },
+    {
+     "id": 20,
+     "costume": 1
+    }
+   ],
+   "prop": [
+    "0x8014609c",
+    "0x801bd888"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 19,
+   "game_type": 2
+  },
+  "shots": [
+   "vs_hamm_hamm_vs_0.png",
+   "vs_hamm_hamm_vs_1.png",
+   "vs_hamm_hamm_vs_2.png",
+   "vs_hamm_hamm_match_0.png",
+   "vs_hamm_hamm_match_1.png"
+  ]
+ },
+ "debug_frida_stage": {
+  "match": {
+   "packed": [
+    "0x0",
+    "0x2"
+   ],
+   "actors": [
+    {
+     "id": 0,
+     "costume": 0
+    },
+    {
+     "id": 2,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801db214",
+   "state": 15,
+   "game_type": 1
+  },
+  "shots": [
+   "debug_frida_stage_load_0.png",
+   "debug_frida_stage_load_1.png",
+   "debug_frida_stage_match_0.png",
+   "debug_frida_stage_match_1.png"
+  ]
+ },
+ "debug_hamm_stage": {
+  "match": {
+   "packed": [
+    "0x0",
+    "0x2"
+   ],
+   "actors": [
+    {
+     "id": 0,
+     "costume": 0
+    },
+    {
+     "id": 2,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801db6b8",
+   "state": 15,
+   "game_type": 1
+  },
+  "shots": [
+   "debug_hamm_stage_load_0.png",
+   "debug_hamm_stage_load_1.png",
+   "debug_hamm_stage_match_0.png",
+   "debug_hamm_stage_match_1.png"
+  ]
+ },
+ "debug_frida_p1_v_hamm": {
+  "match": {
+   "packed": [
+    "0x13",
+    "0x2"
+   ],
+   "actors": [
+    {
+     "id": 19,
+     "costume": 0
+    },
+    {
+     "id": 2,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801db6b8",
+   "state": 15,
+   "game_type": 1
+  },
+  "shots": [
+   "debug_frida_p1_v_hamm_load_0.png",
+   "debug_frida_p1_v_hamm_load_1.png",
+   "debug_frida_p1_v_hamm_match_0.png",
+   "debug_frida_p1_v_hamm_match_1.png"
+  ]
+ },
+ "one_player_frida": {
+  "match": {
+   "packed": [
+    "0x13",
+    "0x0"
+   ],
+   "actors": [
+    {
+     "id": 19,
+     "costume": 0
+    },
+    {
+     "id": 0,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 15,
+   "game_type": 1
+  },
+  "route_row": [
+   0,
+   20,
+   17,
+   12,
+   22,
+   7,
+   14,
+   11,
+   35,
+   22,
+   2,
+   7,
+   11,
+   2,
+   33,
+   11,
+   6
+  ],
+  "shots": [
+   "one_player_frida_match_0.png",
+   "one_player_frida_match_1.png"
+  ]
+ },
+ "one_player_hamm": {
+  "match": {
+   "packed": [
+    "0x14",
+    "0x0"
+   ],
+   "actors": [
+    {
+     "id": 20,
+     "costume": 0
+    },
+    {
+     "id": 0,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x8014609c",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 15,
+   "game_type": 1
+  },
+  "route_row": [
+   0,
+   20,
+   17,
+   12,
+   22,
+   7,
+   14,
+   11,
+   35,
+   22,
+   2,
+   7,
+   11,
+   2,
+   33,
+   11,
+   6
+  ],
+  "shots": [
+   "one_player_hamm_match_0.png",
+   "one_player_hamm_match_1.png"
+  ]
+ },
+ "cpu_frida": {
+  "match": {
+   "packed": [
+    "0x0",
+    "0x13"
+   ],
+   "actors": [
+    {
+     "id": 0,
+     "costume": 0
+    },
+    {
+     "id": 19,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801db214",
+   "state": 15,
+   "game_type": 1
+  },
+  "route0": [
+   2
+  ],
+  "shots": [
+   "cpu_frida_match_0.png",
+   "cpu_frida_match_1.png"
+  ]
+ },
+ "cpu_hamm": {
+  "match": {
+   "packed": [
+    "0x0",
+    "0x14"
+   ],
+   "actors": [
+    {
+     "id": 0,
+     "costume": 0
+    },
+    {
+     "id": 20,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x0",
+    "0x801bd338"
+   ],
+   "stage_call": "0x801db6b8",
+   "state": 15,
+   "game_type": 1
+  },
+  "route0": [
+   2
+  ],
+  "shots": [
+   "cpu_hamm_match_0.png",
+   "cpu_hamm_match_1.png"
+  ]
+ },
+ "cpu_hamm_v_hamm": {
+  "match": {
+   "packed": [
+    "0x14",
+    "0x34"
+   ],
+   "actors": [
+    {
+     "id": 20,
+     "costume": 0
+    },
+    {
+     "id": 20,
+     "costume": 1
+    }
+   ],
+   "prop": [
+    "0x8014609c",
+    "0x801bd888"
+   ],
+   "stage_call": "0x801db6b8",
+   "state": 15,
+   "game_type": 1
+  },
+  "route0": [
+   2
+  ],
+  "shots": [
+   "cpu_hamm_v_hamm_match_0.png",
+   "cpu_hamm_v_hamm_match_1.png"
+  ]
+ },
+ "dance_view_frida": {
+  "view": {
+   "packed": [
+    "0x13",
+    "0xff"
+   ],
+   "actors": [
+    null,
+    null
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 25,
+   "game_type": 4,
+   "xa_track_route": 0
+  },
+  "shots": [
+   "dance_view_frida_view_0.png",
+   "dance_view_frida_view_1.png",
+   "dance_view_frida_view_2.png"
+  ]
+ },
+ "dance_view_hamm": {
+  "view": {
+   "packed": [
+    "0x80",
+    "0xff"
+   ],
+   "actors": [
+    {
+     "id": 0,
+     "costume": 4
+    },
+    {
+     "id": 255,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x801394fc",
+    "0x0"
+   ],
+   "stage_call": "0x801db6b8",
+   "state": 25,
+   "game_type": 4,
+   "xa_track_route": 27
+  },
+  "shots": [
+   "dance_view_hamm_view_0.png",
+   "dance_view_hamm_view_1.png",
+   "dance_view_hamm_view_2.png"
+  ]
+ }
+}

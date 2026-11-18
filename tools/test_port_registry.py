@@ -51,6 +51,8 @@ class Limits(unittest.TestCase):
             for key, row in p['rows'].items():
                 if row == 212:            # the select variant package, shared by design
                     continue
+                if key == 'alt_model' and row == p['rows']['model']:   # Frida: one model for both costumes
+                    continue
                 self.assertNotIn(row, seen, f"{p['name']} {key} reuses {seen.get(row)}")
                 seen[row] = p['name']
                 self.assertLess(row, D.FILE_ROWS, f"{p['name']} {key}")

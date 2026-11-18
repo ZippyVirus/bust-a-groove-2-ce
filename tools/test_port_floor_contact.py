@@ -76,6 +76,8 @@ class PortFloorContact(unittest.TestCase):
         reg = json.loads((HERE / 'bag1_ports.json').read_text(encoding='utf-8'))
         rows = {}
         for entry in reg['roster'] + reg['native_ids']:
+            if entry.get('studio_rows'):          # Frida, Hamm: Studio rows, no generated clip C (2026-11-18)
+                continue
             module = entry['overlay'].removesuffix('_overlay') + '_assets'
             rows[module] = (entry['rows']['model'], entry['rows']['alt_model'])
         self.assertGreaterEqual(len(rows), 10)

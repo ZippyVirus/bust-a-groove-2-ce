@@ -181,15 +181,40 @@ well as regenerated ports. Evidence: notes/opening_neutral_20261105/HANDOFF.md.
 
 ## 1. Identity: how an added character exists
 
-BAG2's roster tables are full, so a BAG1 character is **Heat's id 0 with an
-unused costume number**. Every `[id]` table (commands, attack routine, node
+**Update 2026-11-18: no port uses Heat's costume index any more.** Frida is
+native id 19 and Hamm native id 20, costumes 0/1 (packed `13`/`33`, `14`/`34`),
+by user request ("ensure that Hamm, and any other ported characters are not
+using Heat's costume index"). Their rows come from their `native_ids` records
+(`tools/bag1_ports.json`, `studio_rows: true`: the code rows stay Studio
+components), and `tools/frida_hamm_ids.py` (final link, guarded) changes the
+code that made or recognised the costumes: VS select fragments `8003FA1C` and
+`8002DA6C` store id 20/19, the 1P commit (`select_commit_identity`,
+`select_cursor.c`) the same, the CPU costume helper `800187E8` does retail's
+`costume = 0` (route values 19/20 are the ids, the native mirror rule covers
+them), Frida's SFX remap `8002D894`, stage `8002D9A8`/`80018830` and ending
+model `80048538` test id 19, Hamm's added stage has identity 20, and the
+prop-class table starts at id 19 (Hamm's burger). Dance View's Mode 1 takes
+the stage from the id: its secret range fix (`native_tables.RANGE_FIXES`, Mode 1
+80091CF0) now covers ids 12..20, so Frida and Hamm get host stage 0 (zero bytes
+after 80052E14) and their stage hooks load their stage; without it id 20 loaded
+stage 20 and stopped in the sound-bank loader (SystemError 'V'). The costume hooks listed
+below (loader rows, Fever, VS portrait/name, HUD label, ending clamps, campaign
+mirror exception) are left in place but never match; their values are the
+registry rows. Heat v Frida/Hamm no longer flips Heat's costume, and Frida v
+Frida / Hamm v Hamm mirror as native characters do. Gate:
+`tools/test_frida_hamm_ids.py`. Record: `notes/hamm_frida_ids_20261118/HANDOFF.md`.
+A new port takes a native id (if one is left) or a roster id, never a costume.
+
+The rest of this section is the history (2026-10-24): BAG2's roster tables
+were full, so a BAG1 character was **Heat's id 0 with an unused costume
+number**. Every `[id]` table (commands, attack routine, node
 map, overlay handlers, endings) stays valid through a cloned Heat overlay; only
 `[costume][id]` tables and loader hooks need new rows.
 
-| Character | Costumes (packed byte `costume<<5 | id`) | Select object | Stage slot | CPU route value |
-|---|---|---|---|---|---|
-| Frida | 2 / 3 (`40` / `60`) | 18 | 13 | 19 |
-| Hamm  | 4 / 5 (`80` / `A0`) | 19 | 14 | 20 |
+| Character | Costumes (packed byte `costume<<5 | id`) until 2026-11-18 | Since 2026-11-18 | Select object | Stage slot | CPU route value |
+|---|---|---|---|---|---|---|
+| Frida | 2 / 3 (`40` / `60`) | id 19 (`13` / `33`) | 18 | 13 | 19 |
+| Hamm  | 4 / 5 (`80` / `A0`) | id 20 (`14` / `34`) | 19 | 14 | 20 |
 
 Every resident check must test the exact costume range. Pitfall found
 2026-10-24: the CPU-Frida mirror helper treated any human costume >= 2 as
