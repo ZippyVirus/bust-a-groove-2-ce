@@ -240,3 +240,17 @@ shows a better BAG1-like reaction.
 - Feet +0x80C/+0x80D = 7/5 (exe 80028370 compares their heights).
 - Movement/anchor log through the attack (AGENTS.md), and no Bi-O behaviour (head throw, head
   update, Bi-O sounds) anywhere.
+
+## 10. 2026-11-17 changes (NEW CE; record notes/gaso_jar_timing_20261117/HANDOFF.md)
+
+- **The jar waits until the attack is judged a hit** (`jar_fall`): BAG1 dropped it 16 frames before
+  the attack request ended, so it landed, blew its gas and started the cough before the target's
+  response bar was judged; a reflected jar (`gas_reflect`, native arrival time = 4/5 of a bar) did the
+  same over Gas-O. Now the jar falls from 0x1000 to `JAR_HOVER` = 0xA00 above the target's floor and
+  holds there (vy 0) while `G.hit != 2`; on a hit it falls the rest (~13 frames). A dodge ends the
+  effect before it lands (hit_update state 3), a re-counter re-aims it (`gas_reflect`). Same for his
+  own attack and for a reflect.
+- **Jar size for the BAG2 natives** (`jar_height`): sized from each native's retail model and
+  CharDrawParam (actor scale), relative to Heat's 0x19A, never below the BAG1 value; the top 4 bits
+  widen the jar by n/16 for wide models (`jar_draw`). Bi-O: 0x204, +5/16 (was 0x186, +0). Table and
+  script: `notes/gaso_jar_timing_20261117/jar_sizes.py` / `.txt`.
