@@ -62,6 +62,10 @@ def arm(name, k, word):
 
 start(0, ws=ws)
 call('set_speed', speed=1)
+GUARD_LIMIT = __import__('os').environ.get('GUARD_LIMIT')     # optional: the frame-time guard by RAM patch (801E7300)
+if GUARD_LIMIT:
+    assert int.from_bytes(rt(0x801E7300, 4), 'little') >> 16 == 0x3405
+    call('write_memory', address='0x801e7300', data=(0x34050000 | (int(GUARD_LIMIT) + 1)).to_bytes(4, 'little').hex())
 time.sleep(3)
 assert int.from_bytes(rt(HOOK, 4), 'little') == CLIP, hex(int.from_bytes(rt(HOOK, 4), 'little'))
 rows = []

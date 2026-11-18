@@ -58,10 +58,12 @@ typedef long long s64;
 #define SCRATCH     0x1F800000  /* two clip buffers of MAXV vertices */
 #define MAXVERTS    96          /* vertices cached per mesh (Heat's walked meshes have 16..62); larger: left alone */
 /* Frame-time guard. Game_Main stores the frame's start time (root counter 2, sysclk/8, Timer_Get32 800227EC) at
- * 8005E68C; 30 fps allows 141,500 ticks. Measured on Heat's stage (accurate CPU, 40 frames, frame_phases.py): this hook
- * runs 25-37k ticks into the frame and the rest of the frame takes up to 82,000 more. The clipper starts no further
- * object past FRAME_LIMIT, so a frame that is already heavy keeps its 30 fps and shows retail's picture instead. */
-#define FRAME_LIMIT 56000
+ * 8005E68C; 30 fps allows 141,500 ticks. Measured on Heat's stage (accurate CPU, frame_phases.py): this hook runs
+ * 25-37k ticks into the frame and the rest of the frame takes up to 82,000 more. The clipper starts no further object
+ * past FRAME_LIMIT, so a frame that is already heavy keeps its 30 fps and shows retail's picture for the objects left.
+ * 48,000 (user, 2026-11-18: "Tighten the guard"): on the same 1,000 frames replayed per setting (paired_guard.py),
+ * 56,000 added 5 slow frames over no clipper (7 vs 2), 48,000 none (2), at +2.3k ticks a frame on average. */
+#define FRAME_LIMIT 48000
 #define TIMER_GET32 0x800227EC
 
 typedef struct { s32 x, y, z, u, v, r, g, b; } Vert;    /* view space, texture coordinates, colour */

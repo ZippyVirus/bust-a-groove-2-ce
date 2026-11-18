@@ -157,12 +157,38 @@ GTE's +-1024 range (clamped) or a triangle over 1023 x 511 px (dropped by the GP
   Profile on 40 real frames (`runtime/clip_profile.py`, `clip_classes.py`): ~117 packets walked a frame, ~6 redraws,
   redraws spread over ~20 objects (no short object list would help); build 9 ~37k instructions a frame.
 
+## Part 3: tighter frame-time guard (user: "Tighten the guard", 2026-11-18)
+
+FRAME_LIMIT 56,000 -> **48,000** (`tools/stage_speed/near_clip.c`; the constant is the `li a1, limit + 1` at 801E7300,
+so each limit was tried by RAM patch on the build-9 image before rebuilding).
+
+- Free-running 100 s runs (`runtime/perf_guard.py`, accurate CPU) were dominated by run-to-run noise: with the clipper
+  off the same image had 13 and 2 slow frames; 56k 10 / 9, 48k 0 / 0, 40k 0 / 1.
+- Paired (`runtime/paired_guard.py`, `shots/paired_pg1.json`): 5 moments from the opening on, 200 frames each, the
+  same saved state replayed per setting with Game_Main's rand() removed, accurate CPU:
+  | guard | slow frames | CPU mean | CPU max |
+  |---|---|---|---|
+  | clipper off | 2 | 117,080 | 142,538 |
+  | 56,000 | 7 | 122,573 | 145,646 |
+  | **48,000** | **2** | **119,389** | 142,607 |
+  | 40,000 | 2 | 118,032 | 142,607 |
+  All slow frames are in the opening sample (beat 39); the 2 with the clipper off are the game's own.
+- What 48k gives up (`runtime/guard_trips.py`, 60 sampled frames each): the guard stops the walk before its last object
+  in 19 of 60 frames at 56k and 34 of 60 at 48k (objects later in the stage list stay retail in those frames). Same-
+  moment A/B at 48k (`shots/g48.json`, 20 moments): moment 2 and most of 18 still clipped; moment 0 (beat 44, the
+  opening, the heaviest stretch) no longer is (2,416 + 1,638 band px stay dropped, as in retail). So the corner wedges
+  can still appear during the opening shots, where frames are already near the budget.
+- Build 11 (`build11.log`): FRAME_LIMIT 48,000 in the source, test_heat_near_clip 9 OK, gate 842 OK, BAG1 compatibility
+  passed, BIN sha256 `01c6447a98bb9c3bb3085bbf1934456d6a12d8ed9ca80002c8ecaa225658bc1c`; installed guard word
+  `3405BB81` (li a1, 48001), relink fixups equal. Free-running on build 11 (`perf_guard.py`, 2,990 frames each):
+  clipper off 2 and 11 slow frames, 48k 0 and 0; one `perf.py` run (it samples every other frame) had 23 slow frames
+  (1.5 %), an outlier among the free-running runs, which differ in the CPU dancers' random moves. VS stage 0 ALL PASS.
+
 ## Not done / limits
 
-- Heat's stage still costs ~5k CPU ticks a frame on average with WIDESCREEN on and 0.4-0.5 % slow frames in accurate
-  mode (reference 0 %, this branch without the clipper 0-0.4 %). The guard limits only the clipper; the frames that
-  still overrun are ones whose remaining work exceeds the measured 82k. Lowering FRAME_LIMIT trades more unclipped
-  heavy frames for fewer slow ones. Not measured on real hardware.
+- With the 48k guard Heat's stage costs ~2.3k CPU ticks a frame on average and no slow frame beyond the game's own in
+  the paired test; in the heaviest stretch (the opening) the clipper often stops early, so wedges can show there. Not
+  measured on real hardware (the guard reads the real timer, so it adapts; the 82k "rest of frame" bound may not).
 - The full-width effect quads (~1,850 px) stay dropped, as at 4:3 in retail.
 - Shorty's tunnel and the prison are not clipped by this (the prison showed no dropped band polygons at 10 moments).
 - Not in canonical Studio: `patches/ghidra/edits.json` in this worktree holds the two Shorty sky edits staged offline
