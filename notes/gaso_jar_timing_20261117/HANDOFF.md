@@ -113,7 +113,7 @@ passed for all 12 ports (`build.log`). The image is in this worktree's own `BAG2
 Runtime: own DuckStation copy `C:/workspace/ds_gaso_jar_20261117` (MCP 2431, private card copy), cold boots,
 no save states; emulator shut down afterwards.
 
-- `jar_rt.py 3` (`runtime/jar_results.json`, `runtime/runtime_jar.log`): Debug Stage Select, P1 Gas-O, P2 Bi-O,
+- `jar_rt.py 3` (`runtime/jar_results_run1_p1.json`, `runtime/runtime_jar.log`): Debug Stage Select, P1 Gas-O, P2 Bi-O,
   steering as the 2026-11-12 reflect harness (RAM only; Bi-O CPU level 255 / 120 / 255). ALL PASS: Bi-O P2 in all
   three matches; 31 landings, every one with G.hit == 2 and the target's hit_flag_a set (2 of them on Gas-O after a
   reflected hit); 110 samples of an unjudged jar, held at vy 0; no sample of a landed jar before a hit result;
@@ -129,6 +129,29 @@ no save states; emulator shut down afterwards.
   next to the CPU rival's own MISS in the same yellow font (`miss_late_and_cpu_miss.jpg`); -2..+1 (wrong command
   inside the window) -> MISS; +12 (after the judge) -> offset -110 read by the next bar, natively not judged, no text.
   Bars in the rival's turn are not judged (no text), as natively.
+
+### Gas-O parry/reflect, visibly checked on both overlays (2026-11-18)
+
+Asked for after the user's "ensure that every ported character has proper parry effects, as it seems like Gas-O was
+skipped" (relayed by the Robo-Z pool session). `jar_rt.py 2 p1` and `jar_rt.py 2 p2` (Gas-O on the P1 / P2 overlay,
+Bi-O the other side; after each landing Gas-O's stock is held at 0 for 2.5 s so the jar can be photographed;
+`runtime/jar_results_p1.json` / `_p2.json`, `runtime/runtime_reflect_p1.log` / `_p2.log`): **ALL PASS on both.**
+
+| Overlay | Parries by Bi-O (jar retargets Gas-O) | Re-counters by Gas-O (power: target) | Landings (all after a hit judgement) | Reflected jar landed on Gas-O |
+|---|---|---|---|---|
+| P1 | 6 | 2 (3: Bi-O) | 20 | 3 |
+| P2 | 6 | 7 (3/5: Bi-O, 4: Gas-O) | 18 | 2 |
+
+What the frames show: `reflect_p1_jar_on_gaso.jpg`, `reflect_p2_jar_on_gaso.jpg`: after Bi-O's parry and a hit
+judgement the jar stands on Gas-O, who chokes inside it, gas on the floor. `reflect_p2_recounter_jar_on_bio.jpg`:
+after Gas-O's re-counter (P2 overlay) the jar stands on Bi-O, who chokes inside it. `reflect_p1_jar_on_bio.jpg`: Bi-O
+inside the jar on the P1 overlay. Before the judgement the waiting jar is above the frame in every case (it is not
+seen flying back; it appears when it drops).
+
+Seen, not changed: when Gas-O launches a new attack in the same bar his jar lands (allowed natively: D6c clears the
+old attack before D6d launches), the new attack's throw event re-aims the jar about 0.6 s later, taking it off the
+choking victim (BAG1's own rule, every attack event resets the effect). The harness forces an attack in every free
+bar, so it hit this often; in play it needs Gas-O to attack right after landing a hit.
 
 ## Worktree pitfalls met
 
@@ -153,8 +176,7 @@ no save states; emulator shut down afterwards.
 
 ## Not verified
 
-- A person pressing Dodge/Parry against the reflected jar (all counters/dodges were CPU); P2-overlay Gas-O at
-  runtime (same source, gate scan only); other big natives (McLoad, Columbo, ...) inside the jar; Capoeira/Chichi
+- A person pressing Dodge/Parry against the reflected jar (all counters/dodges were CPU); other big natives (McLoad, Columbo, ...) inside the jar; Capoeira/Chichi
   pairs with the new hover (both jars use the same rule).
 - The full-bar Dodge hint was checked in unicorn and seen in the reflect frames, not timed beat by beat on screen.
 - EARLY/LATE in Practice and VS, and widescreen.

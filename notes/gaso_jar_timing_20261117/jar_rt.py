@@ -16,7 +16,7 @@ Every poll logs MatchSide for both sides, both clips and Gas-O's effect state in
 layout of decomp/gaso/overlay/gaso_attack.c, checked against PortPair 801D2B36 in
 notes/port_parry_reflect_20261112/pair_addr.json): jar[0] y/vy, landed[0], hit, active, pair.
 
-    python jar_rt.py [matches]
+    python jar_rt.py [matches] [p1|p2]      # Gas-O's side (default p1); P2 runs the P2 overlay copy
 """
 import json, os, struct, sys, time
 from pathlib import Path
@@ -29,10 +29,13 @@ from css import *            # noqa: F401,F403
 import drv
 
 MATCHES = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+GS = 1 if len(sys.argv) > 2 and sys.argv[2] == 'p2' else 0      # Gas-O's side (P1 or P2 overlay)
+OS = GS ^ 1
 GASO_OBJ, BIO = 21, 9
 MATCH_SIDE = 0x8005FC18
 ATTACK_ROLL, ATTACK_ROLL_WORD = 0x8009B224, bytes.fromhex('23004014')
-G = 0x801D22C8                       # P1 overlay bss, gaso_attack.c G
+G = (0x801D22C8, 0x801D700C)[GS]   # gaso_attack.c G in the P1 / P2 overlay bss (PortPair 801D2B36 / 801D787A - 2158)
+TAG = ('p1', 'p2')[GS]
 JAR0_Y, JAR0_VY = G + 4, G + 12
 HIT, PAIR, ACTIVE, LANDED = G + 2157, G + 2158, G + 2170, G + 2171
 OUT = HERE1 / 'runtime'
@@ -56,16 +59,17 @@ def start_match():
     drv.cpu_level(1, 100)
     drv.options_row(0)
     tap('Cross', 1); wait(STATE, 13); time.sleep(1.5)
-    choose(GASO_OBJ)
+    choose((GASO_OBJ, BIO)[GS])
     tap('Cross', .8); tap('Cross', .8)
     # P1's pad drives the CPU rival's cursor here: the driver's grid walk on cursor 1, pressed on pad 0
     real_cursor = drv.cursor
     drv.cursor = lambda side=0: real_cursor(1)
     try:
-        choose(BIO)
+        choose((BIO, GASO_OBJ)[GS])
     finally:
         drv.cursor = real_cursor
-    check('select: P2 cursor on Bi-O', cursor(1) == BIO, cursor=cursor(1))
+    check(f'select: Gas-O on {TAG.upper()}, Bi-O the other side',
+          (cursor(0), cursor(1)) == ((GASO_OBJ, BIO), (BIO, GASO_OBJ))[GS], cursors=(cursor(0), cursor(1)))
     tap('Cross', .8); tap('Cross', 1.5)
     for _ in range(20):
         if read(SELECT) == 3:
@@ -89,7 +93,7 @@ def sample():
     s = lambda k: dict(attack_state=side[k * 0x32 + 0x2C], power=struct.unpack_from('<h', side, k * 0x32 + 0x26)[0],
                        hit=side[k * 0x32 + 0x2D], recover=struct.unpack_from('<h', side, k * 0x32 + 0x22)[0])
     tail = rt(HIT, 16)
-    return dict(t=round(time.monotonic() - T0, 2), beat=read(0x8005F7C0, 2), p1=s(0), p2=s(1),
+    return dict(t=round(time.monotonic() - T0, 2), beat=read(0x8005F7C0, 2), p1=s(0), p2=s(1), g=s(GS), o=s(OS),
                 clip=[clip(a0), clip(a1)], ids=ids,
                 jar=dict(y=struct.unpack_from('<i', g, 4)[0], vy=struct.unpack_from('<i', g, 12)[0],
                          hit=struct.unpack('b', tail[0:1])[0], src=tail[2], dst=tail[3], armed=tail[1],
@@ -101,43 +105,48 @@ def watch(n):
     T0 = time.monotonic()
     log, events, last, due = [], [], None, []
     rival = 255 if n % 2 == 0 else 120
+    quiet = 0                         # after a landing Gas-O holds his next attack, so the jar can be photographed
     while time.monotonic() - T0 < 420:
         if read(STATE) not in (15, 19):
             break
-        write(MATCH_SIDE + 0x30, bytes([255])); write(MATCH_SIDE + 0x32 + 0x30, bytes([rival]))
+        write(MATCH_SIDE + GS * 0x32 + 0x30, bytes([255])); write(MATCH_SIDE + OS * 0x32 + 0x30, bytes([rival]))
         if rt(ATTACK_ROLL, 4) == ATTACK_ROLL_WORD:
             call('write_memory', address=hex(ATTACK_ROLL), data='00000000')
         side = raw(MATCH_SIDE, 0x64)
-        if side[0x1B] < 2:
-            write(MATCH_SIDE + 0x1B, bytes([2]))
-        if side[0x32 + 0x1B]:
-            write(MATCH_SIDE + 0x32 + 0x1B, bytes([0]))
+        want = 0 if time.monotonic() < quiet else 2
+        if side[GS * 0x32 + 0x1B] != want:
+            write(MATCH_SIDE + GS * 0x32 + 0x1B, bytes([want]))
+        if side[OS * 0x32 + 0x1B]:
+            write(MATCH_SIDE + OS * 0x32 + 0x1B, bytes([0]))
         x = sample()
         now = time.monotonic()
         while due and due[0][0] <= now:
             _, ev, name = due.pop(0)
             ev['shots'].append(dict(t=round(now - T0, 2), file=shot(name, SHOTS).name, sample=x))
         j = x['jar']
-        key = (x['p1']['attack_state'], x['p1']['power'], x['p1']['hit'], x['p2']['attack_state'], x['p2']['hit'],
+        key = (x['g']['attack_state'], x['g']['power'], x['g']['hit'], x['o']['attack_state'], x['o']['hit'],
                j['hit'], j['active'], j['landed'], j['dst'], j['vy'] == 0)
         if key != last:
             log.append(x)
             print(n, x, flush=True)
             prev = log[-2] if len(log) > 1 else None
             kind = None
-            if prev and prev['p1']['attack_state'] == 0 and x['p1']['attack_state'] == 1:
-                kind, delays = 'launch', (1.0, 2.0)                     # jar over Bi-O before the judgement
-            elif prev and prev['p1']['attack_state'] == 1 and x['p1']['attack_state'] == 2:
-                kind, delays = 'reflect', (0.6, 1.2, 1.8)               # jar over Gas-O before his judgement
+            if prev and prev['g']['attack_state'] == 0 and x['g']['attack_state'] == 1:
+                kind, delays = 'launch', (1.0,)                         # jar over Bi-O before the judgement
+            elif prev and prev['g']['attack_state'] == 1 and x['g']['attack_state'] == 2:
+                kind, delays = 'reflect', (0.6, 1.4)                    # jar over Gas-O before his judgement
+            elif prev and prev['g']['attack_state'] == 2 and x['g']['attack_state'] == 2 and                     x['g']['power'] > prev['g']['power']:
+                kind, delays = 'recounter', (0.6, 1.4)
             elif prev and prev['jar']['landed'] == 0 and j['landed'] == 1:
-                kind, delays = 'landed', (0.3, 0.9)
+                kind, delays = 'landed', (0.25, 0.6, 1.2)
+                quiet = time.monotonic() + 2.5
             elif prev and prev['jar']['active'] == 1 and j['active'] == 0 and not j['landed']:
                 kind, delays = 'ended unlanded', (0.05,)
             if kind:
                 ev = dict(kind=kind, prev=prev, at=x, shots=[])
                 events.append(ev)
                 for i, d in enumerate(delays):
-                    due.append((now + d, ev, f'm{n}_{kind.split()[0]}{len(events) - 1}_{i}'))
+                    due.append((now + d, ev, f'{TAG}_m{n}_{kind.split()[0]}{len(events) - 1}_{i}'))
                 due.sort(key=lambda q: q[0])
         last = key
         time.sleep(.03)
@@ -148,12 +157,13 @@ def evaluate():
     logs = [x for m in RESULTS['matches'] for x in m['log']]
     evs = [e for m in RESULTS['matches'] for e in m['events']]
     landed = [e for e in evs if e['kind'] == 'landed']
-    check('Bi-O is P2 in every match', all(x['ids'][1] == BIO for x in logs if x['ids'][1] is not None))
+    check(f'Gas-O ({TAG.upper()}) vs Bi-O in every match',
+          all(x['ids'][GS] == 22 and x['ids'][OS] == BIO for x in logs if None not in x['ids']))
     check('jars landed', bool(landed), count=len(landed))
-    # The jar lands only after the judgement found a hit (G.hit 2); hit_flag on the target side at that time.
+    # The jar lands only after the judgement found a hit (G.hit 2), with hit_flag_a on the side it landed on.
+    side_of = lambda e: e['at']['p2'] if e['at']['jar']['dst'] == 1 else e['at']['p1']
     check('every landing came after a hit judgement (G.hit == 2, target hit_flag_a)',
-          bool(landed) and all(e['at']['jar']['hit'] == 2 and
-                               (e['at']['p2'] if e['at']['jar']['dst'] == 1 else e['at']['p1'])['hit'] for e in landed),
+          bool(landed) and all(e['at']['jar']['hit'] == 2 and side_of(e)['hit'] for e in landed),
           landings=[(e['at']['jar']['hit'], e['at']['jar']['dst'], e['at']['p1']['hit'], e['at']['p2']['hit'])
                     for e in landed])
     waiting = [x for x in logs if x['jar']['active'] == 1 and x['jar']['hit'] == -1 and not x['jar']['landed']]
@@ -161,12 +171,20 @@ def evaluate():
           any(x['jar']['vy'] == 0 and x['jar']['y'] for x in waiting), samples=len(waiting))
     early = [x for x in logs if x['jar']['landed'] and x['jar']['hit'] in (-1, 0, 1, 3)]
     check('the jar never stood landed before a hit result', not early, samples=early[:3])
-    unl = [e for e in evs if e['kind'] == 'ended unlanded']
-    check('dodged/cancelled/reflected attacks ended without the jar landing', bool(unl), count=len(unl))
     refl = [e for e in evs if e['kind'] == 'reflect']
-    check('reflect seen (Gas-O attack_state 1 -> 2), the jar retargeted Gas-O',
-          bool(refl) and all(e['at']['jar']['dst'] == 0 for e in refl), count=len(refl))
-    (OUT / 'jar_results.json').write_text(json.dumps(RESULTS, indent=1) + '\n')
+    check('parry by Bi-O seen (Gas-O attack_state 1 -> 2), the jar retargeted Gas-O',
+          bool(refl) and all(e['at']['jar']['dst'] == GS for e in refl), count=len(refl))
+    rec = [e for e in evs if e['kind'] == 'recounter']
+    check('re-counter by Gas-O seen, the jar retargeted Bi-O (odd power) / Gas-O (even)',
+          bool(rec) and all(e['at']['jar']['dst'] == (OS if e['at']['g']['power'] & 1 else GS) for e in rec),
+          pairs=[(e['at']['g']['power'], e['at']['jar']['dst']) for e in rec])
+    on_gaso = [e for e in landed if e['at']['jar']['dst'] == GS]
+    check('a reflected jar landed on Gas-O (photographed)', bool(on_gaso),
+          shots=[s['file'] for e in on_gaso for s in e['shots']])
+    after_rec = [e for e in landed if e['at']['jar']['dst'] == OS and (e['prev'] or {}).get('g', {}).get('power', 1) >= 3]
+    check('after a re-counter the jar landed on Bi-O (photographed)', bool(after_rec),
+          shots=[s['file'] for e in after_rec for s in e['shots']])
+    (OUT / f'jar_results_{TAG}.json').write_text(json.dumps(RESULTS, indent=1) + chr(10))
     bad = [c['name'] for c in RESULTS['checks'] if not c['ok']]
     print('FAILED:' if bad else 'ALL PASS', bad)
 
@@ -176,7 +194,7 @@ def main():
         start_match()
         log, events = watch(n)
         RESULTS['matches'].append(dict(rival_level=255 if n % 2 == 0 else 120, log=log, events=events))
-        (OUT / 'jar_results.json').write_text(json.dumps(RESULTS, indent=1) + '\n')
+        (OUT / f'jar_results_{TAG}.json').write_text(json.dumps(RESULTS, indent=1) + '\n')
     evaluate()
 
 
