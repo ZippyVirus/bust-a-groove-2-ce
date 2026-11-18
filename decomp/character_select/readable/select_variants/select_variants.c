@@ -414,10 +414,26 @@ static u32 pool_bit(int side, int object)
     return 1u << (k >= 0 ? POOL_PORT_BIT + k : object);
 }
 
+/* NEW CE 2026-11-17 (user request): Robo-Z's entries, Gold (object 11) and his 1st Groove self, are the
+ * final fight's candidates only (select_pool.c rivals_refill); the pool keeps at least one of them. */
+#define OBJ_ROBO_Z       11
+static u32 robo_bits(void)
+{
+    const SelectFamily *f = &variant_families[OBJ_ROBO_Z];
+    u32 m = 1u << OBJ_ROBO_Z;
+    int i, k;
+    for (i = 0; i < f->count; i++)
+        if (variant_table[f->first + i].identity >= 0
+                && (k = pool_entry_of(variant_table[f->first + i].identity)) >= 0)
+            m |= 1u << (POOL_PORT_BIT + k);
+    return m;
+}
+
 /* The pool editor, before the native update (moved here from select_pool.c, 2026-11-02, to share
  * the variant state). X or Circle adds or removes the entry under the cursor; Triangle leaves only
  * while the pool is not empty. Unfocused families show whether any entry is enabled;
- * the focused icon, portrait and name all follow the particular entry shown. */
+ * the focused icon, portrait and name all follow the particular entry shown. Robo-Z's entries do not count
+ * towards "not empty": they fill only the final fight (2026-11-17). */
 static void pool_frame(u32 (*load)(void), void (*store)(u32))
 {
     SelectScreenState *s = &SCREEN;
@@ -437,13 +453,15 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
     if (!s->exiting && c->state == CURSOR_CHOOSING) {
         pressed = PAD_PRESSED(side);
         bit = pool_bit(side, object);
-        if ((pressed & (0x0040 | 0x0020)) && (s->unlocked_mask >> object & 1)) {
+        /* NEW CE 2026-11-17: the last chosen Robo-Z (Gold or 1st Groove) cannot be removed */
+        if ((pressed & (0x0040 | 0x0020)) && (s->unlocked_mask >> object & 1)
+                && !((pool & bit & robo_bits()) && !(pool & robo_bits() & ~bit))) {
             pool ^= bit;
             store(pool);
             Sfx_Play(pool & bit ? SFX_POOL_ADD : SFX_POOL_REMOVE, -1, -1, -1);
         }
         pressed &= PAD_POOL_KEEP;
-        if (!(pool & allowed))
+        if (!(pool & allowed & ~robo_bits()))   /* Robo-Z fills only the final fight */
             pressed &= ~PAD_TRIANGLE_;
         PAD_PRESSED(side) = pressed;
     }
@@ -572,8 +590,9 @@ static u16 name_clut(int side, int object, const SelectNameLabel *lab)
 /* 1st Groove beneath the name: x, y = the name box's unscaled top left (after dx/dy);
  * scale = NameLabel_Draw's final scale. Drawn with the name's own CLUT (command-mode row
  * included) and PlayerPanel_Draw's shade rule (0x20 when the object cannot be chosen), so it
- * takes the name's colours and dimming. */
-static void label_draw(int side, int object, int x, int y, int scale)
+ * takes the name's colours and dimming. Returns the label's top line (LABEL_NONE without a label). */
+#define LABEL_NONE       0x7FFF
+static int label_draw(int side, int object, int x, int y, int scale)
 {
     const SelectNameLabel *lab;
     const SelectVariant *v;
@@ -582,10 +601,10 @@ static void label_draw(int side, int object, int x, int y, int scale)
     u16 clut;
 
     if ((unsigned)object >= 24)
-        return;
+        return LABEL_NONE;
     v = current(side, object);
     if (!v || !(v->flags & VARIANT_FIRST_GROOVE))
-        return;
+        return LABEL_NONE;
     lab = &NAME_LABELS[object];
     clut = name_clut(side, object, lab);
     w = lab->w;
@@ -612,12 +631,18 @@ static void label_draw(int side, int object, int x, int y, int scale)
                      cx - (lw >> 1) + lw, bottom + lh, LABEL_U, LABEL_V, clut,
                      LABEL_W, LABEL_H, LABEL_TPAGE, scale == 0x1000 ? 0 : 1,
                      (u32 *)((u8 *)ORDERING_TABLE + 0x50));
+    return bottom;
 }
 
 /* The name image in place of the family's rectangle, placed and scaled as NameLabel_Draw places a 164x28 name:
  * x = the centre (name_crop sets the width to 0), y = the top for an unscaled draw, its asymmetric centring when
- * scaled; the name's CLUT (command-mode row included) and shade rule, as label_draw. */
-static void name_image_draw(int side, int object, int x, int y, int scale)
+ * scaled; the name's CLUT (command-mode row included) and shade rule, as label_draw.
+ * label_top: the 1st Groove label's top line under it (LABEL_NONE for none). NEW CE 2026-11-17 (user report: ROBO-Z
+ * cut off above 1st Groove): LABEL_RAISE assumes the retail names' empty bottom rows, but the image's outline reaches
+ * row NAME_IMAGE_INK - 1, and the label sits at the overscan-safe floor (SAFE_BOTTOM), so it covered ROBO-Z's
+ * bottom outline. The image rises until its last ink row is LABEL_GAP above the label. */
+#define NAME_IMAGE_INK   28      /* rows 0..27 hold ink (tools/test_robo1_port checks the generated image) */
+static void name_image_draw(int side, int object, int x, int y, int scale, int label_top)
 {
     const SelectVariant *v;
     int sw, sh;
@@ -629,6 +654,8 @@ static void name_image_draw(int side, int object, int x, int y, int scale)
     sh = (NAME_IMAGE_H * scale) >> 12;
     if (scale != 0x1000)
         y -= (NAME_IMAGE_H - sh) >> 1;
+    if (y + ((NAME_IMAGE_INK * scale) >> 12) + LABEL_GAP > label_top)
+        y = label_top - LABEL_GAP - ((NAME_IMAGE_INK * scale) >> 12);
     x -= sw >> 1;
     PolyFT4_DrawRect(shade, shade, shade, x, y, x + sw, y + sh, 0, NAME_IMAGE_V,
                      name_clut(side, object, &NAME_LABELS[object]), NAME_IMAGE_W, NAME_IMAGE_H, LABEL_TPAGE,
@@ -643,8 +670,8 @@ static void frame(void)
 
 static void label(int side, int object, int x, int y, int scale)
 {
-    name_image_draw(side, object, x, y, scale);
-    label_draw(side, object, x, y, scale);           /* with this side's (possibly cropped) rectangle */
+    /* with this side's (possibly cropped) rectangle; the name image keeps clear of the label */
+    name_image_draw(side, object, x, y, scale, label_draw(side, object, x, y, scale));
     if (side == 0)
         name_crop(1);                                /* side 1's name comes next */
     else

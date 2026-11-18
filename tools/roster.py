@@ -274,6 +274,10 @@ def record_bytes(character, old_tables, file_rows):
         # template_branches, else the slot itself; every record writes it, so a slot keeps no stale branch
         import roster_template_branches as TB
         blocks[side].append([TB.BRANCH + slot, bytearray((TB.branch_value(character, slot),))])
+        # the slot's VS screen route (tools/vs_presentation.py, 2026-11-17): 0 = the US portrait screen for a 1st
+        # Groove character, 1 = the name-only screen; every record writes it, so a slot keeps no stale route
+        import vs_presentation as VS
+        blocks[side].append([VS.TABLE + slot - VS.FIRST, bytearray((VS.slot_value(character),))])
         # the slot's floor offset (draw_offset_hook): every record writes it, so a slot keeps no stale offset
         blocks[side].append([DRAW_OFFSET_TABLE + slot - DRAW_OFFSET_FIRST, bytearray((draw_offset_value(character),))])
     stage = character.get('stage')
@@ -391,6 +395,8 @@ def install(exe, files, old_tables):
     prop_hook(exe, prop)
     import roster_template_branches as TB
     TB.install(exe)                 # id-specific sites read BRANCH[id]; records write the slots' bytes
+    import vs_presentation as VS
+    VS.install(exe, port_registry.NATIVE)   # VS screen route per id (2026-11-17); records write the slots' bytes
     draw_offset_hook(exe)
     import native_tables as N
     entries_at = N.reserved('PoolEntries')

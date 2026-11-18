@@ -258,6 +258,19 @@ class RoboZBag1PortTests(unittest.TestCase):
         self.assertTrue(all(at(img, x, 27) <= 5 for x in range(164)))   # bottom row: outline only
         self.assertTrue(any(at(img, x, y) for y in range(24, 28) for x in range(164)))
 
+    def test_select_name_clears_the_first_groove_label(self):
+        """User report 2026-11-17 ("ROBO-Z cut off above 1st Groove"): the label sits at the overscan-safe floor and
+        covered the image's bottom outline. select_variants.c lifts the image until its last ink row
+        (NAME_IMAGE_INK - 1) is LABEL_GAP above the label; NAME_IMAGE_INK must match the generated image."""
+        import re
+        import select_variants as SV
+        img = SV.name_image_robo_z()
+        rows = [y for y in range(28) if any(img[y * 82:(y + 1) * 82])]
+        src = (ROOT / 'decomp/character_select/readable/select_variants/select_variants.c').read_text()
+        ink = int(re.search(r'#define NAME_IMAGE_INK\s+(\d+)', src).group(1))
+        self.assertEqual(rows[-1] + 1, ink)
+        self.assertIn('name_image_draw(side, object, x, y, scale, label_draw(side, object, x, y, scale));', src)
+
     def test_robo_slot_marks_its_template(self):
         """The record writes BRANCH[slot] = 11 for both slots, the stage-11 dispatch's Robo-Z test (template_branches)."""
         import roster as R

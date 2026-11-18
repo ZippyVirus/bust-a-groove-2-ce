@@ -111,12 +111,19 @@ well as regenerated ports. Evidence: notes/opening_neutral_20261105/HANDOFF.md.
   Studio; portraits and select art come from the user or are left as an
   explicit placeholder that is reported. BAG1 3D data (models, their model
   textures, clips, stages, sounds, songs) is still the port's source.
-- **VS screen: BAG1 characters use the Japanese-style name-only VS screen**
+- **VS screen: BAG1-only characters use the Japanese-style name-only VS screen**
   (user rule, 2026-10-28): names, VS and NOW LOADING, no side portraits. A
-  conditional Main Executable helper selects that route for Frida and Hamm
-  (`notes/port_regressions_20261024/HANDOFF.md`); every new port, including
-  native ids (Pinky 21), must satisfy its condition. Only the character's name
-  is needed, lettered from BAG2 glyphs; no VS portrait art.
+  conditional Main Executable helper selects that route (`CE_VsPresentationMode`
+  800483AC; `notes/port_regressions_20261024/HANDOFF.md`). Only the character's
+  name is needed, lettered from BAG2 glyphs; no VS portrait art.
+  **1st Groove versions of BAG2 characters keep the US VS screen** (user rule,
+  2026-11-17): they show their BAG2 counterpart's VS portrait (inherited
+  `LoadPortraits` rows). Mark such a port `"vs_screen": "portrait"` in its
+  `native_ids` / `roster` record; `tools/vs_presentation.py` (installed at final
+  link by `tools/roster.install`) reads ids 19..26 from a per-id byte table and
+  roster records write their slot's byte. Frida, Hamm, Pinky, Gas-O and Burger
+  Dog stay name-only; when either side is name-only, the whole screen is.
+  Test: `tools/test_vs_presentation.py`.
 
 - **Code and assets are C (user rule, 2026-10-28).** Overlay routines are written in C
   and compiled per side at the base character's routine addresses

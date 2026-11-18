@@ -107,6 +107,8 @@ LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCurso
                      # Equal-chance clone rule (2026-10-30), in the debug select's padding (resident at select).
                      'rivals_slots': 'CE_DebugSelect_Update',
                      'rand_below': 'LineG2_Draw', 'bit_count': 'LineG2_Draw',
+                     # Final-fight Robo-Z entries (2026-11-17): the select exit code's padding is full.
+                     'rivals_final': 'CE_DebugSelect_Update',
                      # CE select variant package hooks (select_variants.h, 2026-11-01).
                      'variants_frame': 'Profile_FormatText', 'variants_label': 'CommandModeLabel_Draw',
                   # 1P select path (2026-11-04): NEW CE C identity chain in the cursor input's spare bytes.

@@ -32,9 +32,19 @@
 #define RANDOM_SELECT    0x10
 #define OBJ_PANDER       6
 #define OBJ_ROBO_Z       11
-/* Bosses stay out of the pool (user request 2026-10-29): the editor hides their cells
- * (CharacterSelect_LoadUnlocks) and a pool saved with them never yields them as rivals. */
+/* Raw bits that never load as their object: Pander's (6) holds Frida, Robo-Z's (11) Heat's 1st Groove entry.
+ * Pander stays out of the pool (user request 2026-10-29; the editor hides his cell). */
 #define POOL_HIDDEN      (1u << OBJ_PANDER | 1u << OBJ_ROBO_Z)
+/* NEW CE 2026-11-17 (user request): Robo-Z Gold (object 11) and Robo-Z (1G) (his family's pool entry) are pool
+ * entries for the final fight only: the boss nodes that retail fills with Robo-Z take one of them at random, the
+ * other nodes never do, and the pool always keeps at least one of them (Gold when none is chosen). Gold is saved
+ * as "left out" in bit 6 of POOL_ENTRY_SAVE, so old cards and the default pool keep the retail final fight. */
+#define ROBO_GOLD_OUT    0x40
+/* Robo-Z (1G) is pool entry 7 (tools/bag1_ports.json pool_entries[7] = [11, 38]; test_rival_pool checks it, as a
+ * lookup over the entries does not fit the select code's free room). */
+#define ROBO_ENTRY       7
+#define ROBO_ROUTE       38     /* its route value (roster id), pool_entries[7][1] */
+#define ROBO_BITS        (1u << OBJ_ROBO_Z | POOL_PORT << ROBO_ENTRY)
 #define OBJ_FRIDA        18
 /* The 1st Groove variant of a family that also has its BAG2 self (Heat, user request 2026-11-02;
  * Strike, 2026-11-02) is a pool entry of its own: pool bit 24 + k for family object k, route value
@@ -51,7 +61,7 @@
 #define POOL_ENTRIES     ({ const u8 *p_; __asm__("lui %0, 0x8006; addiu %0, %0, -0x1658" : "=r"(p_)); p_; })
 #define POOL_ENTRY_MAX   8
 /* Entries 2..7 are saved in bits 0..5 of cleared[27], a byte of the save that ids never use and old cards hold
- * as zero, which means "not in the pool". */
+ * as zero, which means "not in the pool"; bit 6 is ROBO_GOLD_OUT (2026-11-17), bit 7 is preserved. */
 #define POOL_ENTRY_SAVE  0x3A
 #define ROUTE_FRIDA      19     /* route marker for Frida (experiment helpers resolve it) */
 /* Expanded-save layout byte +91: low bits 3 = independent remaps plus the
@@ -67,14 +77,18 @@ __attribute__((noinline)) static u8 *pool_block(void)
     return g_SaveUnlockFlags - 0x17;
 }
 /* Nodes on each of the four campaign paths, and the boss nodes (7, 12, 15
- * Robo-Z, 16 Pander) that stay as they are. notes/RANDOM_OPPONENTS_RESEARCH.md */
+ * Robo-Z, 16 Pander) that the pool draw leaves alone; the Robo-Z nodes take the final-fight pick
+ * (2026-11-17). notes/RANDOM_OPPONENTS_RESEARCH.md */
 #define PATH_A           0x000FFu
 #define PATH_B           0x01C1Fu
 #define PATH_C           0x01F07u
 #define PATH_D           0x1E307u
 #define BOSS_NODES       0x19080u
 /* Pristine route table kept by the CE new-campaign stub (random_rivals.patch). */
-#define ROUTE_PRISTINE   ((const u8 *)0x8002EF8A)
+/* An explicit lui/addiu pair (2026-11-17): the global-data relink moves this table (native_tables
+ * CampaignRoutePristine) and follows lui/addiu, but GCC chose lui/ori here once rivals_final was split off,
+ * which the relink left at the old address (the refill then saw every route as already filled). */
+#define ROUTE_PRISTINE   ({ const u8 *p_; __asm__("lui %0, 0x8003; addiu %0, %0, -0x1076" : "=r"(p_)); p_; })
 
 void CE_DebugSelect_Update(void);
 
@@ -117,7 +131,11 @@ __attribute__((noinline)) static u32 pool_load(void)
               | (u32)(save[POOL_ENTRY_SAVE] & 0x3F) << 26;
     else pool &= ~(1u << 11); /* Previously reserved; do not invent a legacy choice. */
     pool ^= POOL_DEFAULT;
-    return (pool & ~POOL_HIDDEN) | (pool >> 11 & 1) << 24;   /* POOL_PORT: legacy saves cleared bit 11 */
+    pool = (pool & ~POOL_HIDDEN) | (pool >> 11 & 1) << 24;   /* POOL_PORT: legacy saves cleared bit 11 */
+    /* Gold unless left out by a layout-3 save, and always when no other Robo-Z is chosen (2026-11-17) */
+    if ((version & 3) != 3 || !(save[POOL_ENTRY_SAVE] & ROBO_GOLD_OUT) || !(pool & ROBO_BITS))
+        pool |= 1u << OBJ_ROBO_Z;
+    return pool;
 }
 
 __attribute__((noinline)) static void pool_store(u32 pool)
@@ -132,7 +150,8 @@ __attribute__((noinline)) static void pool_store(u32 pool)
     if ((version & 3) < 2) { /* Preserve a legacy shared P2 mapping on migration. */
         save[0x92] = save[0x3F];save[0x93] = save[0x40];
     }
-    save[POOL_ENTRY_SAVE] = (u8)(pool >> 26) & 0x3F;
+    save[POOL_ENTRY_SAVE] = ((u8)(pool >> 26) & 0x3F) | (save[POOL_ENTRY_SAVE] & 0x80)
+                          | (pool >> OBJ_ROBO_Z & 1 ? 0 : ROBO_GOLD_OUT);
     save[0x91] = (version & 0x80) | 3 | (u8)((pool >> 17) & 12) | (u8)((pool >> 18) & 16)
               | (u8)((pool >> 20) & 0x20) | (u8)((pool >> 15) & 0x40);
 }
@@ -219,6 +238,20 @@ __attribute__((noinline)) static u32 rivals_slots(u32 pool, u32 *singles)
     return slots;
 }
 
+/* The final fight (NEW CE 2026-11-17): one of the chosen Robo-Zs (pool_load keeps at least one; the boss needs
+ * no unlock, as retail fights him locked), the same on every path's last node that retail gives Robo-Z. */
+__attribute__((noinline)) static void rivals_final(u8 *row, const u8 *pristine, u32 finals, int r)
+{
+    /* Gold (object 11 = route 11) and/or Robo-Z (1G) (entry ROBO_ENTRY, route ROBO_ROUTE); r: a rand() value */
+    int pick = (finals >> (24 + ROBO_ENTRY) & 1) && (!(finals >> OBJ_ROBO_Z & 1) || (r & 1))
+             ? ROBO_ROUTE : OBJ_ROBO_Z;
+
+    /* BOSS_NODES' Robo-Z nodes 7, 12, 15 (Pander's 16 stays) */
+    if (pristine[7] == OBJ_ROBO_Z) row[7] = (u8)pick;
+    if (pristine[12] == OBJ_ROBO_Z) row[12] = (u8)pick;
+    if (pristine[15] == OBJ_ROBO_Z) row[15] = (u8)pick;
+}
+
 /* New campaign: the stub restored the route row; fill its non-boss nodes from
  * the pool, avoiding a repeat on any path while the retry budget lasts.
  * Equal chances under the clone rule (user report 2026-10-30): excluding a
@@ -235,18 +268,21 @@ __attribute__((noinline)) static void rivals_refill(void)
 {
     u8 *row = &g_RouteTable[g_RouteIndex * 17];
     const u8 *pristine = ROUTE_PRISTINE + g_RouteIndex * 17;
-    u32 pool = pool_load() & (g_SelectScreen.unlocked_mask | POOL_PORTS), filled = 0, shared, eligible, singles, slots, bit;
+    u32 pool = pool_load(), filled = 0, shared, eligible, singles, slots, bit;
     int node, k, pick, tries, i;
     int burger = Variant_ObjectIdentity(22);        /* NEW CE 2026-11-05: his roster id, or -1 (Hamm alias) */
 
     for (node = 0; node < 17; node++)
         if (row[node] != pristine[node])
             return;                                  /* already filled */
+    /* Robo-Z's entries fill only the final fight; the boss needs no unlock (retail fights him locked) */
+    rivals_seed();
+    rivals_final(row, pristine, pool & ROBO_BITS, rand());
+    pool &= (g_SelectScreen.unlocked_mask | POOL_PORTS) & ~ROBO_BITS;
     if (pool == 0)
         pool = POOL_DEFAULT;
     if ((pool >> 19 & 1) && burger < 0)
         pool &= ~(1u << 22);                         /* the Hamm alias: one entry, one chance */
-    rivals_seed();
     slots = rivals_slots(pool, &singles);
     for (i = 0; i < 13; i++) {
         /* Fill order 0 1 2 10 11 3 4 8 9 5 6 13 14 (nibbles; a table would need .rodata). */
