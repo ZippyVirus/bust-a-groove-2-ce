@@ -4,8 +4,12 @@ User request: "Create a debug option to unlock everything in game, and a seperat
 code for arcade. enable paging within the debug menu if the options become too large".
 
 Branch `claude/debug-menu-unlock-skip-20261118` (worktree `.claude/worktrees/debug-menu-unlock-skip-f82d6f`), on
-58b40b9 (candidate-20261110). Not merged, not pushed, live Studio not changed (edits written into this branch's
-`patches/ghidra/edits.json` with `debug_page.py --offline`).
+58b40b9 (candidate-20261110). Not pushed.
+
+Integration (user: "Yes, integrate", 2026-11-18): `studio_import.py` here, one transaction under the shared ghidra
+lock (BAG2CE_SCRIPT_ROOT = primary checkout, the registered script folder): live Studio export equal to 58b40b9's
+edits in all 94 components, `debug_page.py` plan applied (CE Options Menus 2, CE Options Pages 1, Game Flow 1
+guarded changes), re-export equal to a820dd8 in every component. candidate-20261110 fast-forwarded to this branch.
 
 ## What the player sees
 
