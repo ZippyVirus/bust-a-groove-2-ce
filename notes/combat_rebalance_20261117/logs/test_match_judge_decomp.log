@@ -1,0 +1,17 @@
+test_equal_on_random_states (__main__.MatchJudgeDifferential.test_equal_on_random_states) ... ok
+test_mutations_are_detected (__main__.MatchJudgeDifferential.test_mutations_are_detected)
+Each deliberate error in a copy of match_judge.c must produce a difference. ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 103.558s
+
+OK
+Timing code/data plus entry veneers: 22008 bytes, capacity 22492
+Timing code/data plus entry veneers: 22008 bytes, capacity 22492
+Timing code/data plus entry veneers: 22008 bytes, capacity 22492
+Timing code/data plus entry veneers: 22008 bytes, capacity 22492
+Timing code/data plus entry veneers: 22008 bytes, capacity 22492
+Timing code/data plus entry veneers: 21988 bytes, capacity 22492
+Timing code/data plus entry veneers: 22008 bytes, capacity 22492
+Timing code/data plus entry veneers: 21992 bytes, capacity 22492
+exit 0

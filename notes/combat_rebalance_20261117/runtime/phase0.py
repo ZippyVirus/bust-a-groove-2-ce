@@ -1,0 +1,201 @@
+"""Combat rebalance Phase 0 runtime checks: Match_UpdateFrame D6 as compiled C (match_judge.c).
+
+Cold boots of the isolated test image on the task-owned DuckStation (COMBAT_MCP_URL, default port 2433),
+real pad input through native MCP, no save states, private memory card. Driver: notes/gaso_port/runtime/drv.py
+(Studio addresses are translated with relayout.linked() against the image's executable).
+
+    python phase0.py demo | debug [stage] | vs | practice | onep
+
+Each mode polls the battle state every 0.2 s and records, per judged bar, both sides' score, stock, attack
+state/power, hit flags, sit-out, streak and judged command. Pass criteria: the mode reaches its end
+(song end, Start, timeout), bars are judged on both sides, nothing crashes or hangs.
+Results: <mode>_<tag>_results.json beside this file, screenshots in ./shots.
+"""
+import json, os, struct, sys, time
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+os.environ['DUCKSTATION_MCP_URL'] = os.environ.get('COMBAT_MCP_URL', 'http://127.0.0.1:2433/mcp')
+os.environ.setdefault('BAG2CE_CANDIDATE', str(ROOT / 'BAG2_build/tests/combat-rebalance'))
+sys.path.insert(0, str(ROOT / 'notes/css_variants_20261101/runtime'))
+from css import *            # noqa: F401,F403  boot, tap, read, raw, rt, choose, shot, one_player, two_player ...
+import drv
+HERE = Path(__file__).resolve().parent      # css/drv export their own HERE through the star import
+
+MODE = sys.argv[1]
+TAG = os.environ.get('COMBAT_TAG', 'phase0')
+SHOTS = HERE / 'shots'; SHOTS.mkdir(exist_ok=True)
+RESULTS = {'mode': MODE, 'image': str(drv.CUE), 'endpoint': drv.URL, 'checks': [], 'bars': []}
+FLOW, STATE_A = 0x8005E7BC, 0x8005E7B4
+MS, SCORE, DANCE = 0x8005FC18, 0x8005FBE8, 0x8005FB98
+
+
+def check(name, ok, **info):
+    RESULTS['checks'].append(dict(name=name, ok=bool(ok), **info))
+    print(('PASS ' if ok else 'FAIL ') + name, info if info else '', flush=True)
+
+
+def save(name):
+    p = shot(f'{TAG}_{MODE}_{name}', SHOTS)
+    RESULTS.setdefault('shots', []).append(p.name)
+
+
+def finish():
+    (HERE / f'{MODE}_{TAG}_results.json').write_text(json.dumps(RESULTS, indent=1) + '\n')
+    bad = [c['name'] for c in RESULTS['checks'] if not c['ok']]
+    print('FAILED:' if bad else 'ALL PASS', bad, flush=True)
+
+
+def side(s):
+    b = raw(MS + s * 0x32, 0x32)
+    h = lambda o: struct.unpack_from('<h', b, o)[0]
+    return dict(cmd=h(2), streak=h(0x16), last=h(0x18), stock=b[0x1B], level=h(0x1C), sitout=h(0x20),
+                recover=h(0x22), power=h(0x26), big=b[0x28], miss=b[0x29], kind=b[0x2A], perfect=b[0x2B],
+                state=b[0x2C], hit_a=b[0x2D], hit_b=b[0x2E], attacker=b[0x2F], cpu=b[0x30])
+
+
+def snapshot():
+    sc = struct.unpack('<2i', raw(SCORE, 8))
+    dance = struct.unpack('<2i', raw(DANCE, 8))
+    return dict(t=round(time.monotonic(), 2), state=read(STATE_A), flow=read(FLOW, 4, True), beat=read(0x8005F7C0, 2),
+                score=list(sc), dance=list(dance), turn=read(0x8005FB4A, 1), left=read(0x8005FB48, 2, True),
+                s=[side(0), side(1)], game_type=read(0x8005E6A4, 2))
+
+
+def watch(seconds, until=None, press=None):
+    """Poll until `until(snap)` or timeout; one record per change of the judged-bar counters."""
+    t0 = time.monotonic(); last = None; snap = None; n = 0
+    while time.monotonic() - t0 < seconds:
+        snap = snapshot()
+        key = tuple(snap['dance'])
+        if key != last:
+            RESULTS['bars'].append(snap); last = key
+        if press:
+            press(snap, n)
+        if until and until(snap):
+            return snap, True
+        n += 1
+        time.sleep(.2)
+    return snap, False
+
+
+def summarise(label):
+    bars = RESULTS['bars']
+    judged = [b for b in bars if b['flow'] in (2, 3)]
+    stocks = {(b['s'][0]['stock'], b['s'][1]['stock']) for b in bars}
+    launches = sum(1 for a, b in zip(bars, bars[1:]) for k in (0, 1)
+                   if b['s'][k]['stock'] < a['s'][k]['stock'])
+    hits = sum(1 for b in bars for k in (0, 1) if b['s'][k]['hit_a'])
+    reflects = sum(1 for b in bars for k in (0, 1) if b['s'][k]['state'] == 2)
+    s = dict(records=len(bars), judged=len(judged), stocks=sorted(stocks), launches=launches, hit_bars=hits,
+             reflect_bars=reflects, final=bars[-1] if bars else None)
+    RESULTS[label] = s
+    print(label, {k: v for k, v in s.items() if k != 'final'}, flush=True)
+    return s
+
+
+def judged_both(a, b):
+    return all(b['dance'][k] > a['dance'][k] for k in (0, 1))
+
+
+def demo():
+    """Title idle -> attract demo (state 11, both sides CPU) -> Start -> title or opening movie."""
+    boot(speed=2)
+    snap, ok = watch(70, until=lambda s: s['state'] == 11)
+    check('attract demo starts from the title idle timer', ok, state=snap['state'])
+    first, ok = watch(40, until=lambda s: s['flow'] == 3 and sum(s['dance']) > 0)
+    check('demo reaches dancing', ok, flow=first['flow'], dance=first['dance'])
+    time.sleep(30)
+    later = snapshot(); save('dancing')
+    check('demo judges bars on both sides (both CPU)', judged_both(first, later) and later['game_type'] == 0,
+          before=first['dance'], after=later['dance'], game_type=later['game_type'])
+    check('scores advance in the demo', sum(later['score']) > sum(first['score']), score=later['score'])
+    tap('Start', 1.5)
+    snap, ok = watch(30, until=lambda s: s['state'] != 11)
+    check('Start leaves the demo', ok, state=snap['state'])
+    time.sleep(3); save('after_start')
+    summarise('summary')
+    finish()
+
+
+def debug():
+    """Options > DEBUG > STAGE SELECT, P1 CPU 80 (project test rule) and P2 CPU, ordinary stage; to song end."""
+    slot = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+    boot(speed=2)
+    drv.debug_stage(slot, obj=None, p1_cpu=80)
+    snap, ok = watch(60, until=lambda s: s['flow'] == 3)
+    check('debug match starts dancing', ok, flow=snap['flow'])
+    first = snapshot(); save('start')
+    snap, ok = watch(330, until=lambda s: s['flow'] >= 4)
+    save('end')
+    check('debug match reaches the song end (FlowStep >= 4)', ok, flow=snap['flow'], score=snap['score'])
+    check('both sides judged through the song', judged_both(first, snap), dance=snap['dance'])
+    s = summarise('summary')
+    check('both CPU sides spent attack stock', s['launches'] >= 1, launches=s['launches'], stocks=s['stocks'])
+    time.sleep(12); save('result')
+    # The Debug Stage Select route ends at the Options menu (state 21), its designed return.
+    check('debug route returns to Options after the song', read(STATE_A) == 21, state=read(STATE_A))
+    finish()
+
+
+def vs():
+    """2P VS, Heat vs Comet, ordinary stage; both sides press R1 (Jammer) at the end of some bars."""
+    boot(speed=2); two_player(); time.sleep(1)
+    choose(0, side=0); choose(2, side=1)
+    tap('Cross', .8, 0); tap('Cross', .6, 0); tap('Cross', .8, 1); tap('Cross', 1.5, 1)
+    for _ in range(20):
+        if read(SELECT) == 3:
+            break
+        time.sleep(.3)
+    time.sleep(1); tap('Cross', .3)
+    snap, ok = watch(70, until=lambda s: s['flow'] == 3)
+    check('VS match starts dancing', ok, flow=snap['flow'])
+    first = snapshot()
+
+    def press(s, n):
+        if n % 9 == 0:
+            drv.tap('R1', 0, n % 2)
+    snap, ok = watch(300, until=lambda s: s['flow'] >= 4, press=press)
+    save('end')
+    check('VS match reaches the song end', ok, flow=snap['flow'], score=snap['score'])
+    check('both human sides judged', judged_both(first, snap), dance=snap['dance'])
+    summarise('summary')
+    finish()
+
+
+def practice():
+    boot(speed=2)
+    drv.practice(0, 0)
+    snap, ok = watch(70, until=lambda s: s['flow'] == 3)
+    check('Practice starts dancing', ok, flow=snap['flow'])
+    first = snapshot()
+
+    def press(s, n):
+        if n % 7 == 0:
+            drv.tap('R1', 0, 0)
+    snap, _ = watch(45, press=press)
+    save('practice')
+    inm = [x for x in RESULTS['bars'] if x['flow'] in (2, 3)]          # after Match_ResetState
+    st = [x['s'][0]['stock'] for x in inm] + [x['s'][1]['stock'] for x in inm]
+    check('Practice judges the active side', snap['dance'][0] > first['dance'][0], dance=snap['dance'])
+    check('Practice never spends stock', len(set(st)) <= 1, stocks=sorted(set(st)))
+    summarise('summary')
+    finish()
+
+
+def onep():
+    """ONE PLAYER as Heat (no input from P1), first campaign match to its song end."""
+    boot(speed=2); one_player(); time.sleep(1)
+    choose(0); tap('Cross', 1.0); tap('Cross', 1.5)
+    snap, ok = watch(90, until=lambda s: s['flow'] == 3 and s['state'] != 13)
+    check('1P match starts dancing', ok, flow=snap['flow'], state=snap['state'])
+    first = snapshot()
+    snap, ok = watch(330, until=lambda s: s['flow'] >= 4)
+    save('end')
+    check('1P match reaches the song end', ok, flow=snap['flow'], score=snap['score'])
+    check('both sides judged (P1 human, P2 CPU)', judged_both(first, snap), dance=snap['dance'])
+    summarise('summary')
+    finish()
+
+
+{'demo': demo, 'debug': debug, 'vs': vs, 'practice': practice, 'onep': onep}[MODE]()

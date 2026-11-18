@@ -8,6 +8,7 @@
 | Written | 2026-11-17, planning phase. No gameplay code, game data, Studio bytes or disc image was changed. |
 | Executor | Claude Opus 5.5, following section 17 |
 | Design decisions | All ten answered by the user on 2026-11-17; see section 16.2. |
+| Execution status | 2026-11-18: Phase 0 steps 1 to 6, 8, 9 done on `claude/combat-rebalance-20261117` (D6 is compiled C, differential-tested, built, cold-booted). Step 7 not met: D6 in C frees 336 bytes, pool free 484 of the 5,000 needed. Source moved to `decomp/game_flow/match_judge/` (not `c_build/`). See `notes/combat_rebalance_20261117/HANDOFF.md`. |
 
 **Evidence labels used throughout**
 

@@ -9,7 +9,8 @@ Components and edits:
                     800A0000 / 800A0010 entry jumps -> CE_CpuLevelUpdate / Dispatch
   CE Options Pages  8009E5F0 / 8009E5F4 DEBUG rows 2/3 labels; 8009E62B DEBUG last row 1 -> 3
   Game Flow         Match_ResetState per-side cpu_level, Match_UpdateFrame D5 human
-                    flags, D6 flag save, D6b CPU-judgement test (mapped instruction edits)
+                    flags (mapped instruction edits). D6 (flag save, CPU-judgement test,
+                    cpu_level reads) is match_judge.c since 2026-11-17 (tools/timing_display.py)
   Main Executable   none; tools/native_tables.py STRINGS installs 0xFF 0xFF at 800527FC.
 
 The override bytes are addressed from 0x80052840 (see cpu_level.c for why).
@@ -93,39 +94,10 @@ GAME_FLOW = {
         and   $s3, $s3, $v1
     2:  move  $t0, $s3
     ''',
-    # D6 bar judgement: keep both human flags in the unused frame bytes sp+94/95
-    # for D6b (s2/s3 are reused afterwards); the two FinishBar calls are unchanged.
-    (0x8009AD94, 0x8009ADC4): '''
-        sb    $s2, 0x94($sp)
-        beqz  $s2, 1f
-        sb    $s3, 0x95($sp)
-        lui   $v1, 0x8006
-        lhu   $a1, -0x3E6($v1)
-        jal   0x80011F00
-        move  $a0, $zero
-    1:  beqz  $s3, 2f
-        lui   $a0, 0x8006
-        lhu   $a1, -0x3B4($a0)
-        jal   0x80011F00
-        li    $a0, 1
-    2:
-    ''',
-    # D6b: CPU judgement for side s5 when game type < 3 and that side is not
-    # human this frame. Retail-equivalent when both overrides are OFF. t0 keeps
-    # 0x80060000 on both paths as before.
-    (0x8009AFB4, 0x8009AFE0): '''
-        lui   $t0, 0x8006
-        lh    $v0, -0x195C($t0)
-        addu  $v1, $sp, $s5
-        lbu   $v1, 0x94($v1)
-        sltiu $v0, $v0, 3
-        beqz  $v0, d6b_not_cpu
-        nop
-        bnez  $v1, d6b_not_cpu
-        nop
-        nop
-        nop
-    ''',
+    # The two D6 blocks (8009AD94..8009ADC3 flag save, 8009AFB4..8009AFDF CPU-judgement test) and the
+    # cpu_level reads at 8009B0BC/B178/B1CC/B26C were retired on 2026-11-17: Match_UpdateFrame D6 is
+    # compiled C (decomp/game_flow/match_judge/match_judge.c, imported by tools/timing_display.py), which
+    # takes the human flags as arguments and reads MatchSide.cpu_level itself.
 }
 
 
@@ -143,8 +115,7 @@ def assemble_game_flow(tc):
         Path(f'{stem}.s').write_text('.set noreorder\n.set noat\n.text\n' + body + '\n')
         run(asm, '-march=r3000', '-mabi=32', '-mno-shared', '-call_nonpic', '-O0',
             f'{stem}.s', '-o', f'{stem}.o')
-        Path(f'{stem}.ld').write_text('PROVIDE(d6b_not_cpu = 0x8009B2B0);\n'
-                                      f'SECTIONS {{ .text 0x{start:X} : {{ *(.text) }} '
+        Path(f'{stem}.ld').write_text(f'SECTIONS {{ .text 0x{start:X} : {{ *(.text) }} '
                                       '/DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .gnu.attributes) } }')
         run(tc['ld'], '-T', f'{stem}.ld', '-o', f'{stem}.linked', f'{stem}.o')
         run(objcopy, '-O', 'binary', '-j', '.text', f'{stem}.linked', f'{stem}.bin')

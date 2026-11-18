@@ -18,6 +18,11 @@ from hamm_studio import Plan, request
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'decomp/timing_display/timing_display.c'
+# 2026-11-17 combat rebalance Phase 0: Match_UpdateFrame D6 (the bar judgement) as compiled C,
+# linked with the HUD unit. Extra per-file flags: relayout.py ends a value at a call (o32), so
+# interprocedural register allocation must not keep a lui value live across a same-unit call.
+MATCH_JUDGE = ROOT / 'decomp/game_flow/match_judge/match_judge.c'
+SOURCES = {SOURCE: [], MATCH_JUDGE: ['-fno-ipa-ra']}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [
@@ -62,6 +67,10 @@ SLOTS = [
     # The rest of Match_UpdateFrame's banner block after the four-instruction call
     # to CE_IntroHud (see INTRO_BLOCK): unreachable, so plain room with no entry.
     (None, 0x8009CCFC, 0x80),
+    # 2026-11-17: Match_UpdateFrame D6 (8009AD30..8009C5FB) is match_judge.c. Its first five
+    # instructions are D6_STUB; no branch, jump or data word in Game Flow points into the
+    # rest (checked against the 2026-11-17 Studio bytes), so it is plain room with no entry.
+    (None, 0x8009AD44, 0x8009C5FC - 0x8009AD44),
 ]
 BINDINGS = dict(TimingGauge_TimeToX=0x80097D08, Command_SelectNext=0x80099280,
     TimingGauge_ScaleToPixels=0x80097C98, Tile_AddRect=0x8002E96C,
@@ -73,13 +82,19 @@ BINDINGS = dict(TimingGauge_TimeToX=0x80097D08, Command_SelectNext=0x80099280,
     LoadImage=0x80048234, DrawSync=0x80047F88, rand=0x8004B5DC, SetPolyFT4=0x8004AE6C,
     SetSemiTrans=0x8004AD9C, Pad_ReadPressedCheckConnected=0x80097384)
 # Explicit runtime-global bindings, kept separate in compiler relocation pairs.
-BINDINGS.update({m[1]:int(m[2],16) for m in re.finditer(
-    r'extern [^;]*?\b(\w+)(?:\[[^\]]*\])*;\s*/\* @0x([0-9A-Fa-f]{8}) \*/', SOURCE.read_text())})
+for _source in SOURCES:
+    for _m in re.finditer(r'extern [^;]*?\b(\w+)(?:\[[^\]]*\])*;\s*/\* @0x([0-9A-Fa-f]{8})\b[^*]*\*/',
+                          _source.read_text()):
+        if BINDINGS.setdefault(_m[1], int(_m[2], 16)) != int(_m[2], 16):
+            raise ValueError('Conflicting address for ' + _m[1])
+# Callees of match_judge.c: native exe and Game Flow routines at their unchanged entries.
+BINDINGS.update(PadJudge_FinishBar=0x80011F00, Actor_SendEvent=0x80030600, Actor_StartEffect=0x80019AE0,
+    Sfx_Play=0x8002D230, Score_UpdateTier=0x800986A8, Dancer_StartVibration=0x800976AC)
 CALLS = {0x8009AC6C: ('PadJudge_ReadBar', 'CE_TimingRead'),
          0x8009ACA4: ('PadJudge_ReadBar', 'CE_TimingRead'),
          0x8009AC88: ('Cpu_AdvanceCommandInput', 'CE_TimingCpu'),
          0x8009ACC0: ('Cpu_AdvanceCommandInput', 'CE_TimingCpu'),
-         0x8009C5EC: ('Command_SelectNext', 'CE_TimingNext'),
+         # 8009C5EC (Command_SelectNext -> CE_TimingNext) is inside D6: match_judge.c calls it.
          0x80099B20: ('TimingGauge_ScaleToPixels', 'CE_TimingScale'),
          # Song title: the match setups load the HUD pack themselves (runtime 2026-11-12:
          # breakpoint on SharedArchive_LoadEntry8 returned to 800964F4 in a 1P match;
@@ -96,6 +111,17 @@ assert (None, INTRO_BLOCK[0] + 16, INTRO_BLOCK[1] - INTRO_BLOCK[0] - 16) in SLOT
 # FUN_8001DFE8's Match_LoadSharedArchive call (Main Executable; its only caller is
 # FUN_8001E70C, not the 1P/VS/Practice setups, which are hooked in CALLS above).
 MAIN_CALLS = {0x8001E244: ('Match_LoadSharedArchive', 'CE_SongTitle_Load')}
+# D6 entry stub: move a0,s2 / jal Match_JudgeBar / move a1,s3 / j 8009C69C / lui v1,0x8006.
+# s2/s3 hold the two human flags from D5. Section E at 8009C69C reads only v1 = 0x80060000 of
+# what D6 leaves (native exit: j 8009C69C / lui v1,0x8006); liveness in
+# notes/combat_rebalance_20261117/tools/liveness.py.
+D6_STUB, D6_END, D6_RESUME = 0x8009AD30, 0x8009C5FC, 0x8009C69C
+# SHA-256 of the Studio bytes 8009AD30..8009C5FB before the first D6 import: retail D6 plus the
+# 2026-10-28 CPU LEVEL edits (tools/options_menus/cpu_level.py) and the CE_TimingNext call, all
+# of which match_judge.c reproduces. Any other independent edit in D6 stops the import.
+# The 25 words that differ from retail there: 8009AD94..8009ADB8, 8009AFB4..8009AFDC (CPU LEVEL),
+# 8009B0BC, 8009B178, 8009B1CC, 8009B26C (cpu_level reads), 8009C5EC (CE_TimingNext).
+D6_ADOPTED_SHA256 = '47949faeefa2b4791080a32499d158b2639ae4237d0b63f1af324132a2fa7b7f'
 
 
 def digest(data):
@@ -103,7 +129,7 @@ def digest(data):
 
 
 def inputs():
-    paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
+    paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
     return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
 
@@ -133,35 +159,52 @@ def pack(items, capacities):
     return bins
 
 
-def compile_code():
+def compile_code(work=None, override=None):
+    """Compile and place all units. `work` and `override` ({source: replacement path}) are for
+    tests (tools/test_match_judge_decomp.py); the importer uses the defaults."""
+    WORK = work or globals()['WORK']; override = override or {}
     WORK.mkdir(parents=True, exist_ok=True); tc = toolchain()
     obj, elf, ld = WORK/'timing.o', WORK/'timing.linked', WORK/'timing.ld'
     flags = ['-march=r3000','-mtune=r3000','-mabi=32','-msoft-float','-mno-abicalls',
         '-fno-pic','-G0','-Oz','-std=c11','-ffreestanding','-fno-builtin','-fno-common',
         '-fno-stack-protector','-fno-unwind-tables','-fno-asynchronous-unwind-tables',
         '-ffunction-sections','-fdata-sections','-fno-ipa-sra','-Wall','-Werror']
-    subprocess.run([str(tc['gcc']), *flags, '-c', str(SOURCE), '-o', str(obj)], check=True)
-    listing = subprocess.check_output([str(tc['objdump']), '-h', str(obj)], text=True)
-    sections = [(m[1], (int(m[2],16)+3)&~3) for m in
-        re.finditer(r'\d+ (\.(?:text|rodata|data|bss)\.\S+)\s+([0-9a-f]+)', listing)]
+    objects, sections = [], []
+    for source, extra in SOURCES.items():
+        o = obj if source == SOURCE else WORK/(source.stem+'.o')
+        subprocess.run([str(tc['gcc']), *flags, *extra, '-c', str(override.get(source, source)), '-o', str(o)], check=True)
+        listing = subprocess.check_output([str(tc['objdump']), '-h', str(o)], text=True)
+        found = [(m[1], (int(m[2],16)+3)&~3) for m in
+            re.finditer(r'\d+ (\.(?:text|rodata|data|bss)\.\S+)\s+([0-9a-f]+)', listing)]
+        # Sections of further units are named per file so that equal names cannot merge;
+        # the HUD unit keeps its plain names (and its placement).
+        sections += found if source == SOURCE else [(f'{o.name}:{n}', z) for n, z in found]
+        objects.append(o)
     # Eight-byte public tail-call wrappers fit directly at their native entry,
     # without a second jump/nop veneer. All reviewed ranges remain unchanged.
     sizes = dict(sections)
     direct = {name for name,_,_ in SLOTS if name and sizes['.text.'+name] == 8}
     roots = {'.text.'+name for name in direct}
-    placements = pack([(n,z) for n,z in sections if n not in roots],
-        [size-8 if name else size for name,_,size in SLOTS])
+    # Two stages: the HUD unit is packed into the slots it had before D6 existed, exactly as
+    # before (its placement and bytes stay put); further units then fill what is left.
+    capacities = [size-8 if name else size for name,_,size in SLOTS]
+    d6 = next(i for i,(_,a,_) in enumerate(SLOTS) if a == 0x8009AD44)
+    room, capacities[d6] = capacities[d6], 0
+    placements = pack([(n,z) for n,z in sections if n not in roots and ':' not in n], capacities)
+    capacities[d6] = room
+    placements = [a+b for a,b in zip(placements, pack([(n,z) for n,z in sections if ':' in n], capacities))]
     placements = [(['.text.'+name] if name in direct else [])+items
                   for (name,_,_),items in zip(SLOTS,placements)]
     ld.write_text('OUTPUT_ARCH(mips)\n'+''.join(f'PROVIDE({n} = 0x{a:X});\n' for n,a in BINDINGS.items())+
         'SECTIONS {\n'+''.join(
         f'.slot{i} 0x{a:X} : {{ '+('' if n in direct or not n else f'LONG(0x08000000 | (({n} >> 2) & 0x03FFFFFF)); LONG(0); ')+
-        ' '.join(f'*({section}) . = ALIGN(4);' for section in placements[i])+ ' }\n'+
+        ' '.join((f'*{section.split(":")[0]}({section.split(":")[1]})' if ':' in section
+                  else f'*{obj.name}({section})')+' . = ALIGN(4);' for section in placements[i])+ ' }\n'+
         f'ASSERT(SIZEOF(.slot{i}) <= 0x{size:X}, "Timing slot overflow")\n'
         for i,(n,a,size) in enumerate(SLOTS))+
         '/DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .comment .note* .gnu.attributes .mdebug*) }\n}\n')
     subprocess.run([str(tc['ld']), '--no-undefined', '--fatal-warnings', '-T', str(ld),
-        '-Map', str(WORK/'timing.map'), '-o', str(elf), str(obj)], check=True)
+        '-Map', str(WORK/'timing.map'), '-o', str(elf), *map(str, objects)], check=True)
     symtext = subprocess.check_output([str(tc['objdump']), '-t', str(elf)], text=True)
     symbols = {f[-1]:int(f[0],16) for line in symtext.splitlines()
         if len(f:=line.split())>=6 and len(f[0])==8 and re.fullmatch('[0-9a-fA-F]{8}',f[0])}
@@ -191,7 +234,14 @@ def hooks(symbols):
     start,resume=INTRO_BLOCK
     out[start]=struct.pack('<4I',0x0C000000|((symbols['CE_IntroHud']>>2)&0x3FFFFFF),0x02402021,
         0x08000000|((resume>>2)&0x3FFFFFF),0)
+    out[D6_STUB]=struct.pack('<5I',0x02402021,0x0C000000|((symbols['Match_JudgeBar']>>2)&0x3FFFFFF),
+        0x02602821,0x08000000|((D6_RESUME>>2)&0x3FFFFFF),0x3C038006)
     return out
+
+
+def adopted_d6(p):
+    """True when Studio still holds the reviewed pre-import D6 bytes (D6_ADOPTED_SHA256)."""
+    return digest(p.get('Game Flow',D6_STUB,D6_END-D6_STUB))==D6_ADOPTED_SHA256
 
 
 def make():
@@ -200,12 +250,17 @@ def make():
     comp=next(c for c in p.m['components'] if c['name']==name)
     baseline=Path(comp['baseline']).read_bytes(); base=int(comp['base'],16)
     blobs.update(hooks(symbols))
+    first_d6=adopted_d6(p)
     def place(name,address,desired,previous,code):
         comp=next(c for c in p.m['components'] if c['name']==name)
         baseline=Path(comp['baseline']).read_bytes(); base=int(comp['base'],16)
         expected=bytes.fromhex(previous) if previous is not None else b''
         expected+=baseline[address-base+len(expected):address-base+len(desired)]
         current=p.get(name,address,len(desired))
+        if previous is None and first_d6 and D6_STUB<=address<D6_END:
+            expected=current       # first D6 import: the whole range matched the pinned digest
+        elif previous is None and D6_STUB<=address<D6_END and current!=desired:
+            raise ValueError('Match_UpdateFrame D6 differs from the reviewed bytes (D6_ADOPTED_SHA256); reconcile before import')
         if current not in (expected,desired):
             raise ValueError(f'Independent Studio edit at {address:08X}; reconcile before import')
         p.put(name,address,desired,'Timing HUD C and native result/input hooks',code)
@@ -282,3 +337,17 @@ if __name__=='__main__':
                     time.sleep(.5)
         RECEIPT.write_bytes((WORK/'imported.next.json').read_bytes())
         record_annotations(json.loads(RECEIPT.read_text()))
+    elif '--offline' in sys.argv:
+        # Branch-isolated work (docs/MULTI_LLM_WORKFLOW.md): the same guarded plan, written into
+        # this checkout's patches/ghidra/edits.json and receipt only. Canonical Studio is untouched
+        # and must receive these bytes through the integration owner's guarded reconciliation.
+        from widescreen import write_offline
+        import ce_ghidra
+        crlf=b'\r\n' in ce_ghidra.EDITS.read_bytes()[:200]
+        write_offline(plan)
+        if crlf:                      # keep the committed line endings of the export
+            data=ce_ghidra.EDITS.read_bytes().replace(b'\r\n',b'\n')
+            ce_ghidra.EDITS.write_bytes(data.replace(b'\n',b'\r\n'))
+        RECEIPT.write_bytes((WORK/'imported.next.json').read_bytes())
+        record_annotations(json.loads(RECEIPT.read_text()))
+        print('wrote patches/ghidra/edits.json and', RECEIPT.name, '(offline)')

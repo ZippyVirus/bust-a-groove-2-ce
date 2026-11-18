@@ -17,9 +17,15 @@ to the winner and Fever Time. The code lives in two places:
 - **Differential-tested.** The seven pad-judgement routines were compiled from the
   readable C and run against the retail MIPS. They matched on about 7,000
   randomized battle states (`tools/test_pad_judge_decomp.py`).
-- **Static only.** The overlay rules below were read from the decompiler output and
-  the instructions (FLOW.md, coverage.md). None of them has been runtime-tested in
-  an emulator yet.
+- **Differential-tested, D6 (2026-11-17).** The once-per-bar judgement (sections D6a to D6f
+  below: judging, CPU decisions, attack resolution, launches, streaks and score) is compiled C
+  on the combat-rebalance branch: [`match_judge/match_judge.c`](match_judge/match_judge.c),
+  entered from a five-instruction stub at `8009AD30`. It matched the native block (retail plus
+  the CE CPU LEVEL edits) on 20,000 randomized states in unicorn, all RAM and the ordered
+  callee list compared, with seven mutation checks (`tools/test_match_judge_decomp.py`).
+  1,579 of the block's 1,587 native instructions were executed by the random states.
+- **Static only.** The other overlay rules below were read from the decompiler output and
+  the instructions (FLOW.md, coverage.md).
 
 Addresses are prelink/retail. Character ids: 0 Heat, 1 Strike, 2 Comet, 3 Tsutomu, 4 Kelly,
 5 Shorty, 6 Pander, 7 Kitty-N, 8 Hiro, 9 Bi-O, 10 Capoeira, 11 Robo-Z Gold, 12 Columbo,
