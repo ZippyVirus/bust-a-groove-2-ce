@@ -40,7 +40,8 @@ MATCH_BSS = ROOT / 'decomp/game_flow/match_judge/match_bss.h'
 # -fno-aggressive-loop-optimizations / -fno-strict-aliasing: retail indexes run past small arrays
 # (LampMeter's relight writes lit[3]); GCC must not assume they stay in bounds.
 REBUILT = ['-fno-ipa-ra', '-fschedule-insns', '-fno-aggressive-loop-optimizations', '-fno-strict-aliasing',
-           '-fno-jump-tables']  # the relink cannot follow a value into an indirect jump
+           '-fno-jump-tables',  # the relink cannot follow a value into an indirect jump
+           '-fno-zero-initialized-in-bss']  # zero state as data: a NOBITS section cannot open a slot (ld)
 SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT, MATCH_FLOW: REBUILT, RETRY_MENU: REBUILT, COMBAT: REBUILT, METER_HUD: REBUILT, MATCH_FRAME: REBUILT, MATCH_SETUP: REBUILT}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'

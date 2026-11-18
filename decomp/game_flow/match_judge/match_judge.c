@@ -120,7 +120,7 @@ void Match_JudgeBar(int human0, int human1)
 {
     u8 human[2], idle[2], incoming[2], launch[2], counter[2], dodge[2], autohit[2];
     int result[2], bars[2];
-    int s, tgt, pts;
+    int s, tgt, pts, classic;
     MatchSide *S;
     SideAnim *J;
     u8 *actor;
@@ -131,6 +131,7 @@ void Match_JudgeBar(int human0, int human1)
         return;
 
     human[0] = human0; human[1] = human1;
+    classic = Combat_Classic();                   /* NEW CE: DEBUG COMBAT RULES; Classic = vanilla below */
     if (human0) PadJudge_FinishBar(0, g_MatchSide[0].command_id);
     if (human1) PadJudge_FinishBar(1, g_MatchSide[1].command_id);
 
@@ -217,8 +218,9 @@ void Match_JudgeBar(int human0, int human1)
         /* classify the response (not in the second bar of a two-bar move) */
         if (S->big_move == 0) {
             if (incoming[s] == 0) {
-                if (result[s] == CMD_JAMMER) launch[s] = 1;
-            } else {
+                if (result[s] == CMD_JAMMER)      /* NEW CE (Rebalance): light 1 or heavy 2 */
+                    launch[s] = classic ? 1 : Combat_Intent(s, human[s]);
+            } else if (classic) {                 /* Rebalance classifies in Combat_Resolve */
                 s8 c = (s8)S->last_attacker;
                 if (c == 7 || c == 0x0F || c == 6)            autohit[s] = 2;
                 else if (result[s] == CMD_JAMMER && S->perfect) counter[s] = 1;
@@ -234,6 +236,11 @@ void Match_JudgeBar(int human0, int human1)
         if (incoming[s] == 0) continue;
         tgt = (incoming[s] == 1) ? (s ^ 1) : s;   /* side that owns the attack */
         S = &g_MatchSide[s]; J = &g_SideAnim[s]; T = &g_MatchSide[tgt];
+        if (!classic) {                           /* NEW CE: the Phase 2 defence matrix (plan 7.2, 9) */
+            if (Combat_Resolve(s, tgt, result, bars))
+                continue;
+            counter[s] = 1;                       /* a Reflect: the vanilla code below sends it back */
+        }
         if (counter[s]) {
             if (g_SectionBeatsLeft < 4) {         /* too late in the section: cancel */
                 T->attack_state = 0;
@@ -309,9 +316,10 @@ void Match_JudgeBar(int human0, int human1)
             S = &g_MatchSide[s];
             idle[s] = S->attack_state == 0;
             if (launch[s] == 0) continue;
-            if (long_section && S->attack_stock != 0 && idle[s]) {
+            /* NEW CE: no launch while the opponent is knocked down (plan 9.1; never under Classic) */
+            if (long_section && S->attack_stock != 0 && idle[s] && !CE_Combat[s ^ 1].kd_bars) {
                 if (g_GameType != 3) {            /* Practice never spends stock */
-                    Combat_Spend(s);              /* NEW CE: was attack_stock--; the meter pays a circle */
+                    Combat_Spend(s, launch[s]);   /* NEW CE: was attack_stock--; the meter pays */
                     S->attack_state = 1;
                     S->attack_power = 1;
                     S->attack_timer = b11 - b3;
@@ -452,5 +460,6 @@ void Match_JudgeBar(int human0, int human1)
             g_MatchSide[s].timer_0x24 = (u16)g_BeatTimes[g_BarBeat + 7] - (u16)g_BeatTimes[g_BarBeat + 3];
     if (g_BonusBars[0] != 0) g_BonusBars[0]--;
     if (g_BonusBars[1] != 0) g_BonusBars[1]--;
+    Combat_EndBar();                              /* NEW CE: knockdown countdown (none under Classic) */
     CE_TimingNext();
 }

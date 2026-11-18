@@ -13,6 +13,7 @@
 #include "combat.h"
 
 #define g_ChartScoringBeats AT(s16, 0x8005F7D8u)
+extern s32 g_FrameStep;                                  /* @0x8006EE8C */
 
 typedef struct CombatProfile { u8 rate_q7; u8 category; u8 kd[2]; u16 transfer[2]; u8 effect; u8 effect_arg[2]; u8 flags; } CombatProfile;
 _Static_assert(sizeof(CombatProfile) == 12, "CombatProfile is 12 bytes");
@@ -21,6 +22,12 @@ static const CombatProfile Profiles[CB_PROFILE_COUNT] = { CB_PROFILE_ROWS };
 CombatSide CE_Combat[2] = {{0}};
 
 extern void Command_SelectNext(void);
+extern int  rand(void);                                  /* exe 8004B5DC */
+extern void Sfx_Play(int id, int a, int b, int c);       /* exe 8002D230 */
+extern void Actor_StartEffect(void *actor, int id);      /* exe 80019AE0 */
+extern void Dancer_StartVibration(void *actor);          /* Game Flow 800976AC */
+extern s16 g_SfxSide;                                    /* @0x80080676 */
+extern const u8 g_HitReactionClip[][2];                  /* @0x800527D0 {clip, effect} per attacker id */
 
 /* The rule byte sits in the vacated VsNames slot next to the CPU LEVEL bytes (800527FC/FD) and is
  * addressed from 0x80052840 for the same reason (tools/options_menus/cpu_level.c): a lui/lo pair aimed
@@ -56,18 +63,51 @@ void Combat_ResetThenSelect(void)
     Command_SelectNext();
 }
 
-void Combat_Spend(int side)
+/* meter change by q8 (either sign), clamped to 0..capacity; the stock follows */
+static void add_meter(int side, int q8)
+{
+    MATCH_BSS;
+    CombatSide *C = &CE_Combat[side];
+    int m = C->meter + q8;
+    C->meter = m < 0 ? 0 : m > CB_CAPACITY_Q8 ? CB_CAPACITY_Q8 : m;
+    sync(&g_MatchSide[side], C);
+}
+
+/* D6b: a Jammer asks for a heavy attack (plan 7.1 B) when the side holds two circles and entered every
+ * preliminary step of the offered command before R1 (commands of 3+ buttons). A CPU side chooses heavy
+ * with probability level / 128 (plan 7.3). */
+int Combat_Intent(int side, int human)
+{
+    MATCH_BSS;
+    MatchSide *S = &g_MatchSide[side];
+    if (CE_Combat[side].meter < CB_HEAVY_COST_Q8)
+        return 1;
+    if (human)
+        return S->command_len >= 3 && g_SideAnim[side].steps_entered >= S->command_len - 1 ? 2 : 1;
+    return (rand() & 127) < S->cpu_level ? 2 : 1;
+}
+
+/* D6d: pay for a launch. Classic: vanilla, the stock is the resource. Rebalance: a light costs one
+ * circle, a heavy two (telegraphed by the finisher flash, plan 7.1); a Just launch refunds 15. */
+void Combat_Spend(int side, int intent)
 {
     MATCH_BSS;
     MatchSide *S = &g_MatchSide[side];
     CombatSide *C = &CE_Combat[side];
-    if (Combat_Classic()) {                       /* vanilla: the stock is the resource */
+    int heavy;
+    if (Combat_Classic()) {
         S->attack_stock--;
         C->meter = S->attack_stock * CB_CIRCLE_Q8;
         return;
     }
-    C->meter = C->meter >= CB_LIGHT_COST_Q8 ? C->meter - CB_LIGHT_COST_Q8 : 0;
-    sync(S, C);
+    heavy = intent == 2 && C->meter >= CB_HEAVY_COST_Q8;
+    C->flight = 1 + heavy;
+    C->flight_just = S->perfect;
+    add_meter(side, -(heavy ? CB_HEAVY_COST_Q8 : CB_LIGHT_COST_Q8) + (S->perfect ? CB_JUST_LAUNCH_REFUND * 256 : 0));
+    if (heavy) {
+        g_SfxSide = side;
+        Sfx_Play(0x0F, -1, -1, -1);
+    }
 }
 
 /* gain = base * rate * comeback * section (plan 8.1). The deficit that gives the full comeback scales
@@ -88,6 +128,149 @@ int Combat_GainQ8(int side, int base)
     if (g_SectionTurn != 3)                       /* a solo bar */
         gain = gain * CB_SOLO_Q8 >> 8;
     return gain;
+}
+
+/* the side's lead as a Q8 fraction of the comeback deficit (0..256) */
+static int lead_q8(int side)
+{
+    MATCH_BSS;
+    int lead = g_Score[side] - g_Score[side ^ 1], full = CB_COMEBACK_DEFICIT * g_ChartScoringBeats / 256;
+    if (lead <= 0 || full <= 0) return 0;
+    lead = lead * 256 / full;
+    return lead > 256 ? 256 : lead;
+}
+
+/* Dodge and Counter meter rewards; the leader earns up to 1.5x (plan 7.2) */
+static void defence_reward(int side, int points)
+{
+    add_meter(side, points * (256 + (CB_LEADER_BONUS_Q8 * lead_q8(side) >> 8)));
+}
+
+static void lose(int side, int points)
+{
+    MATCH_BSS;
+    g_Score[side] = g_Score[side] > points ? g_Score[side] - points : 0;
+}
+
+/* D6c under Rebalance (plan 7.2, 9.1, 9.2, 9.5): resolve the attack owned by `owner` arriving at `side`.
+ * A reflected attack keeps its owner's strength and profile; any transfer goes to the side that sent it
+ * (side ^ 1). Native state patterns only: hit (hit_flag_a, state 0), not hit (state 0), reflect (state 2,
+ * power + 1), so every overlay keeps working. Returns 0 for a Reflect, which the caller performs with the
+ * vanilla code (it keeps the attack's strength and owner), 1 when resolved here. */
+int Combat_Resolve(int side, int owner, int *result, int *bars)
+{
+    MATCH_BSS;
+    MatchSide *S = &g_MatchSide[side], *T = &g_MatchSide[owner];
+    SideAnim *J = &g_SideAnim[side];
+    CombatSide *D = &CE_Combat[side], *A = &CE_Combat[owner];
+    const CombatProfile *P = &Profiles[A->profile];
+    u8 *victim = g_Actors[side].actor;
+    int heavy = A->flight == 2, res = result[side], out, x;
+
+    if (D->kd_bars)               out = CB_WHIFF;      /* wake-up: a downed side cannot be hit (9.1) */
+    else if (S->big_move)         out = heavy && CB_POSE_GUARD_HEAVY ? CB_GUARD_BREAK : CB_WHIFF;   /* 9.5 */
+    else if (res == 0xAA)         out = S->perfect ? CB_DODGE : CB_BLOCK;
+    else if (res == 0x6E)         out = S->perfect ? CB_REFLECT : heavy ? CB_HIT : CB_COUNTER;
+    else                          out = CB_HIT;
+
+    if (out == CB_REFLECT)                    /* Just Jammer: the caller sends it back (vanilla path) */
+        return 0;
+    x = P->transfer[heavy] + (T->attack_power - 1) * CB_REFLECT_TRANSFER_STEP;
+    T->attack_state = 0;
+    T->attack_power = 0;
+    A->flight = 0;
+    switch (out) {
+    case CB_BLOCK:                                /* safe: refund to the sender; a heavy still moves 200 */
+        J->next_clip = 0xAB;
+        D->tint = g_BarFrames > 255 ? 255 : g_BarFrames;   /* the blue guard lasts the block clip (5.8) */
+        add_meter(side ^ 1, CB_BLOCK_REFUND * 256);
+        x = heavy ? CB_BLOCK_HEAVY_TRANSFER : 0;
+        goto move;
+    case CB_DODGE:
+        defence_reward(side, CB_DODGE_REWARD);
+        return 1;
+    case CB_COUNTER:                              /* points removed from both, not moved; clash effect */
+        lose(side, CB_COUNTER_DEFENDER_LOSS);
+        lose(side ^ 1, CB_COUNTER_ATTACKER_LOSS);
+        defence_reward(side, CB_COUNTER_REWARD);
+        J->next_clip = 0xAC;
+        result[side] = 0;
+        Actor_StartEffect(victim, 0x15);
+        return 1;
+    case CB_GUARD_BREAK:                          /* no knockdown, no status, half the transfer */
+        x >>= 1;
+        goto shake;
+    case CB_HIT: {
+        int t = P->kd[heavy];
+        u8 ch = g_Actors[owner].actor[4];
+        S->hit_flag_a = 1;
+        if (P->flags >> heavy & 1)                /* only an armed hit hands over the next solo (9.4) */
+            S->hit_flag_b = 1;
+        result[side] = 0;
+        S->last_attacker = ch;
+        bars[side] = t + 1;
+        S->recover_bars = S->sitout_bars = D->kd_bars = t + 1;
+        if (t == 0) {
+            J->next_clip = CB_STAGGER_CLIP;       /* the miss chain does not advance: result stays 0 */
+            if (victim[7] == 0)
+                Dancer_StartVibration(victim);
+        } else {
+            J->next_clip = g_HitReactionClip[ch][0];
+            if (g_HitReactionClip[ch][1])
+                Actor_StartEffect(victim, g_HitReactionClip[ch][1]);
+        }
+        g_BonusBars[side] = 0;
+        g_QueuedBeatSound = (rand() & 1) ? 0x10A : 0x107;
+    }
+    shake:
+        g_ScoreFlashRequest[side ^ 1] = 1;
+        g_ScoreShakeRequest[side] = 1;
+    move:
+        g_Score[side] -= x;                       /* the floor after D6c settles a shortfall (vanilla) */
+        g_Score[side ^ 1] += x;
+    }
+    return 1;
+}
+
+/* NEW CE (plan 5.8): the Block guard, a blue tint on the blocking dancer for its block clip, after
+ * Rebel's Guard. The game rebuilds each dancer's colour matrix (char+0x157C, 3x3 s16 in 4.12, rows R, G, B)
+ * and back colour (+0x159C, 3 bytes) every frame in its light update (exe 80022D48, inside
+ * Exe_FrameUpdateB) and draws the dancers afterwards from the flush loop (Actor_RequestClip 80027B10,
+ * SetColorMatrix at 8002C454): runtime order logged 2026-11-18 (runtime/tint_order.py). So the tint is
+ * applied in between, every frame, and needs no restore. Red dims to 1/4, green to 1/2 (equal dimming read
+ * violet on screen, 2026-11-18), blue gains 1/4 and a shimmering ambient lift. */
+void Combat_Tint(void)
+{
+    MATCH_BSS;
+    int s, k;
+    for (s = 0; s < 2; s++) {
+        CombatSide *C = &CE_Combat[s];
+        s16 *m;
+        u8 *b;
+        int glow;
+        if (!C->tint) continue;
+        C->tint = C->tint > g_FrameStep ? C->tint - g_FrameStep : 0;
+        m = (s16 *)(g_Actors[s].actor + 0x157C);
+        b = g_Actors[s].actor + 0x159C;
+        for (k = 0; k < 3; k++) {
+            m[k] >>= 2;                           /* red row 1/4 */
+            m[k + 3] >>= 1;                       /* green row 1/2: blue, not violet */
+            m[k + 6] += m[k + 6] >> 2;            /* blue row 5/4 */
+        }
+        glow = b[2] + 0x20 + (C->tint & 0x0C) * 4;
+        b[0] >>= 2;
+        b[1] >>= 1;
+        b[2] = glow > 255 ? 255 : glow;
+    }
+}
+
+/* D6f: a knockdown runs down once per bar (plan 9.1) */
+void Combat_EndBar(void)
+{
+    int s;
+    for (s = 0; s < 2; s++)
+        if (CE_Combat[s].kd_bars)
+            CE_Combat[s].kd_bars--;
 }
 
 /* The eight two-bar moves 4, 10, 16, 22, 30, 36, 40, 42 (all even): bit cmd/2 of the mask. */

@@ -934,14 +934,16 @@ victim's recharge.
 | --- | --- | --- | --- |
 | 2 | attacker's reaction clip | 3 bars | native |
 | 1 | attacker's reaction clip | 2 bars (1.5x speed) | [I] validate visually |
-| 0 | the victim's own miss animation in which the dancer staggers on one foot (user decision), with the hit flash, shake, vibration and voice | 1 bar | which clip id this is must be identified, see below |
+| 0 | the victim's own miss animation in which the dancer staggers on one foot (user decision), with the hit flash, shake, vibration and voice | 1 bar | **clip `0x7C`** (user's pick from the captures, 2026-11-18) |
 
 - The attacker's Jammer clip, projectile and impact effect are unchanged at every strength; the
   overlays key off `hit_flag_a`, which is set for every hit.
 - For a 0-turn hit the reaction **effect** (`HitReaction[attacker]`, for example Hamm's flattening)
   is skipped unless the visual check shows it works on a standing dancer.
-- **The 0-turn stagger.** The miss animations are the chain of logical clips `0x7C..0x81`, one step
-  further per consecutive miss. This plan did not identify which of the six is the one-foot stagger;
+- **The 0-turn stagger is clip `0x7C`** (2026-11-18: the user picked it from captures of all six on Heat and
+  Shorty, `notes/combat_rebalance_20261117/miss_heat_7C.gif`). The miss animations are the chain of logical
+  clips `0x7C..0x81`, one step further per consecutive miss. Before the captures this plan had not identified
+  which of the six is the one-foot stagger;
   no project note describes them. Opus views all six on two characters and records the id (the
   first, `0x7C`, is the starting assumption). Requirements when using it for a hit:
   - set only `next_clip`; leave the bar's result at 0, so `last_result`, `streak` and the miss chain
@@ -1319,10 +1321,10 @@ The numbers are decision numbers only; they are unrelated to the code sections D
 | 12 | Feedback for meter changes (2026-11-18) | **Orbs fly from the source to the circles with the motion of the user's Meta Knightmare Ultra clip, in the same blue glow and colour as the attack stock circles; each arrival shakes the circles slightly** (5.7). | user |
 | 13 | Look of a Block (2026-11-18) | **The blocking animation, tinted blue like Rebel's Guard** (5.8); a Just Dodge is not tinted. | user |
 | 14 | Filling circle and full meter (2026-11-18) | **A filling circle is slightly darker and does not glow; only a full circle glows. Reaching two full circles plays the combo finisher's flash sound (Sfx 0x0F)** (5.7). | user |
+| 16 | Which miss clip is the one-foot stagger (2026-11-18) | **`0x7C`**, picked from captures of the six on Heat and Shorty (9.2). | user |
 | 15 | Aura (2026-11-18) | **A blue magical aura like Rebel's Guard on the dancer collecting the orbs, while they fly in; an original CE effect: blue flame wisps drawn from glowing polygons, chosen by the user** (5.7 item 4); not on the Block. | user |
 
-Still open, but technical rather than design: which miss clip is the one-foot stagger, and the items
-of section 3.11.
+Still open, but technical rather than design: the items of section 3.11.
 
 ### 16.3 Baselines and remaining binary dependencies
 

@@ -22,7 +22,7 @@ typedef struct CombatSide {     /* 16 bytes per side, in the compiled unit's dat
     u8  status_bars;
     u8  purify;
     u8  status_owner;
-    u8  hud;                    /* reserved for the meter HUD */
+    u8  tint;                   /* Phase 2 (plan 5.8): frames of blue Block guard left */
 } CombatSide;
 _Static_assert(sizeof(CombatSide) == 16, "CombatSide is 16 bytes");
 
@@ -31,7 +31,15 @@ extern CombatSide CE_Combat[2];
 int  Combat_Classic(void);           /* 1 when DEBUG COMBAT RULES is CLASSIC (exe byte 800527FE == 1) */
 void Combat_Reset(void);             /* after Match_ResetState's per-side loop */
 void Combat_ResetThenSelect(void);   /* Match_ResetState's call site 80099958: reset, then Command_SelectNext */
-void Combat_Spend(int side);         /* D6d: a light launch pays one circle */
+void Combat_Spend(int side, int intent);   /* D6d: pay a launch; intent 1 light, 2 heavy (Phase 2) */
+int  Combat_Intent(int side, int human);    /* D6b: strength a Jammer launch asks for (1 or 2) */
+int  Combat_Resolve(int side, int owner, int *result, int *bars);  /* D6c, Rebalance (7.2, 9); 0 = Reflect */
+void Combat_EndBar(void);                   /* D6f: knockdown countdown */
+void Combat_Tint(void);                     /* every frame, between the light update and the dancer draw */
+
+/* Phase 2 outcome of an incoming attack (plan 7.2, 9.1, 9.5) */
+enum { CB_HIT = 1, CB_BLOCK, CB_DODGE, CB_COUNTER, CB_REFLECT, CB_WHIFF, CB_GUARD_BREAK };
+#define CB_STAGGER_CLIP 0x7C                /* 0-turn hit: the victim's one-foot stagger (user pick 2026-11-18) */
 void Combat_OnAward(int side, int cmd);  /* D6e: meter for a completed command */
 int  Combat_GainQ8(int side, int base);  /* base meter points -> Q8 gain with rate, comeback, section */
 #endif

@@ -133,11 +133,11 @@ class CombatRules(unittest.TestCase):
     def test_spend(self):
         """A launch pays one circle under Rebalance; under Classic the stock itself drops by one."""
         for meter in (25600, 30000, 51200):
-            m = self.call('Combat_Spend', (1,), [(M.RULES, 0, 1), (self.combat + 16, meter, 2)])
+            m = self.call('Combat_Spend', (1, 1), [(M.RULES, 0, 1), (self.combat + 16, meter, 2)])
             self.assertEqual(self.meter(m, 1), meter - CIRCLE)
             self.assertEqual(self.stock(m, 1), (meter - CIRCLE) // CIRCLE)
         for stock in (2, 1):
-            m = self.call('Combat_Spend', (0,), [(M.RULES, 1, 1), (self.combat, 12345, 2), (MS + 0x1B, stock, 1)])
+            m = self.call('Combat_Spend', (0, 1), [(M.RULES, 1, 1), (self.combat, 12345, 2), (MS + 0x1B, stock, 1)])
             self.assertEqual((self.stock(m, 0), self.meter(m, 0)), (stock - 1, (stock - 1) * CIRCLE))
 
     def test_simulator_reproduces_plan_table_8_2(self):
@@ -159,6 +159,216 @@ class CombatRules(unittest.TestCase):
         r = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / 'combat/gen_tuning.py'), '--check'],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+# ---- Phase 2 (plan 7.1, 7.2, 9.1, 9.2, 9.5): strengths, the defence matrix, knockdown ----------------
+SA = 0x8005E2E8
+ACTORS = 0x80060E30
+FLASH, SHAKE, BONUS, SOUND, BEATS_LEFT = 0x8005FBC6, 0x8005FC12, 0x8005FBDC, 0x8005F7C2, 0x8005FB48
+ARGS = 0x80176000                       # result[2], bars[2] (ints) for Combat_Resolve
+BAR_FRAMES, FRAME_STEP = 0x8005FC04, 0x8006EE8C
+D = TUNING['defence']
+PROFILES = TUNING['profiles']
+
+
+def lead_q8(side, score, n):
+    lead, full = score[side] - score[side ^ 1], TUNING['comeback']['deficit'] * n // 256
+    if lead <= 0 or full <= 0:
+        return 0
+    return min(256, lead * 256 // full)
+
+
+def model_resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, reaction):
+    """Expected outcome of Combat_Resolve (plan 7.2 / 9.1 / 9.2 / 9.5) as a dict of changes."""
+    P = PROFILES[prof]
+    score, meter = list(score), list(meter)
+    clamp = lambda m: max(0, min(CAP, m))
+    if kd:
+        out = 'whiff'
+    elif big_move:
+        out = 'guard' if heavy and TUNING['pose_guard_heavy'] else 'whiff'
+    elif res == 0xAA:
+        out = 'dodge' if perfect else 'block'
+    elif res == 0x6E:
+        out = 'reflect' if perfect else ('hit' if heavy else 'counter')
+    else:
+        out = 'hit'
+    e = dict(out=out, ret=0 if out == 'reflect' else 1)
+    if out == 'reflect':
+        return e
+    x = P['transfer'][heavy] + (power - 1) * D['reflect_transfer_step']
+    reward = lambda pts: pts * (256 + (D['leader_bonus_q8'] * lead_q8(side, score, n) >> 8))
+    if out == 'block':
+        e['clip'] = 0xAB
+        meter[side ^ 1] = clamp(meter[side ^ 1] + D['block_refund'] * 256)
+        x = D['block_heavy_transfer'] if heavy else 0
+        score[side] -= x; score[side ^ 1] += x
+    elif out == 'dodge':
+        meter[side] = clamp(meter[side] + reward(D['dodge_reward']))
+    elif out == 'counter':
+        meter[side] = clamp(meter[side] + reward(D['counter_reward']))
+        score[side] = max(0, score[side] - D['counter_defender_loss'])
+        score[side ^ 1] = max(0, score[side ^ 1] - D['counter_attacker_loss'])
+        e['clip'], e['effect'] = 0xAC, 0x15
+    elif out == 'guard':
+        x >>= 1
+        score[side] -= x; score[side ^ 1] += x
+        e['flash'] = True
+    elif out == 'hit':
+        t = P['kd'][heavy]
+        e.update(flash=True, hit_a=1, hit_b=P['steal'][heavy], bars=t + 1, kd=t + 1)
+        if t == 0:
+            e['clip'] = 0x7C
+        else:
+            e['clip'], e['effect'] = reaction
+        score[side] -= x; score[side ^ 1] += x
+    e.update(score=score, meter=meter)
+    return e
+
+
+class Phase2Rules(CombatRules):
+    """Combat_Resolve, Combat_Spend (light/heavy), Combat_Intent and Combat_EndBar against the model.
+    Test cases T03, T07, T08, T16 (unit parts) and the knockdown rules of 9.1."""
+
+    def resolve(self, side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, owner_char):
+        owner = side ^ 1
+        mem = [(M.RULES, 0, 1), (GAME_TYPE, 1, 2), (BEATS_N, n, 2), (BEATS_LEFT, 8, 2), (BAR_FRAMES, 96, 2),
+               (self.combat + 16 * side + 15, 0, 1),
+               (SCORE, score[0], 4), (SCORE + 4, score[1], 4), (ARGS + 4 * side, res, 4), (ARGS + 8 + 4 * side, 1, 4),
+               (MS + side * 0x32 + 0x2B, perfect, 1), (MS + side * 0x32 + 0x28, big_move, 1),
+               (MS + owner * 0x32 + 0x26, power, 2), (MS + owner * 0x32 + 0x2C, 1, 1),
+               (MS + side * 0x32 + 0x2D, 0, 1), (MS + side * 0x32 + 0x2E, 0, 1),
+               (self.combat + 16 * side, meter[side], 2), (self.combat + 16 * owner, meter[owner], 2),
+               (self.combat + 16 * side + 9, kd, 1), (self.combat + 16 * owner + 6, prof, 1),
+               (self.combat + 16 * owner + 7, 2 if heavy else 1, 1),
+               (SA + 0x24 * side + 0x18, 0xFFFF, 2), (FLASH + owner, 0, 1), (SHAKE + side, 0, 1)]
+        for k, a in enumerate(M.ACTOR):
+            mem += [(ACTORS + 8 * k, a, 4), (a + 4, owner_char if k == owner else 3, 1), (a + 7, 0, 1)]
+        m = self.call('Combat_Resolve', (side, owner, ARGS), mem + [(0, 0, 0)][:0])
+        return m
+
+    def call(self, fn, args=(), mem=()):
+        if fn == 'Combat_Resolve':           # four arguments: result[] and bars[] pointers
+            m = M.Machine(self.gf, self.main, entry=self.sym[fn], stop=M.RET)
+            regs = {M.R.UC_MIPS_REG_A0: args[0], M.R.UC_MIPS_REG_A1: args[1],
+                    M.R.UC_MIPS_REG_A2: ARGS, M.R.UC_MIPS_REG_A3: ARGS + 8}
+            m.run(dict(mem=list(mem), regs=regs), [1, 0, 1, 0])
+            return m
+        return super().call(fn, args, mem)
+
+    def test_defence_matrix(self):
+        main_base, main = self.main
+        reaction = lambda ch: (main[0x800527D0 - main_base + 2 * ch], main[0x800527D1 - main_base + 2 * ch])
+        rng = random.Random(72)
+        seen = set()
+        for res in (0, 5, 0xAA, 0x6E):
+            for perfect in (0, 1):
+                for big_move, kd in ((0, 0), (0, 2), (1, 0)):
+                    for heavy in (0, 1):
+                        for prof in range(len(PROFILES)):
+                            side, power, ch = rng.randrange(2), rng.choice([1, 1, 2, 3]), rng.choice([0, 6, 8, 2, 12])
+                            n = rng.choice([200, 256, 300])
+                            score = [rng.choice([0, 100, 5000, 20000]) for _ in range(2)]
+                            meter = [rng.choice([0, 25600, 40000, 51200]) for _ in range(2)]
+                            e = model_resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, reaction(ch))
+                            seen.add(e['out'])
+                            m = self.resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, ch)
+                            case = (e['out'], res, perfect, big_move, kd, heavy, prof, side)
+                            self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), e['ret'], case)
+                            if e['ret'] == 0:
+                                continue
+                            owner = side ^ 1
+                            self.assertEqual(m.r(MS + owner * 0x32 + 0x2C, 1), 0, ('attack state cleared',) + case)
+                            self.assertEqual(m.r(MS + owner * 0x32 + 0x26, 2), 0, ('power cleared',) + case)
+                            self.assertEqual(m.r(self.combat + 16 * owner + 7, 1), 0, ('flight cleared',) + case)
+                            self.assertEqual([m.r(SCORE, 4, True), m.r(SCORE + 4, 4, True)], e['score'], ('score',) + case)
+                            self.assertEqual([self.meter(m, 0), self.meter(m, 1)], e['meter'], ('meter',) + case)
+                            clip = m.r(SA + 0x24 * side + 0x18, 2)
+                            self.assertEqual(clip, e.get('clip', 0xFFFF), ('clip',) + case)
+                            self.assertEqual(m.r(MS + side * 0x32 + 0x2D, 1), e.get('hit_a', 0), ('hit_flag_a',) + case)
+                            self.assertEqual(m.r(MS + side * 0x32 + 0x2E, 1), e.get('hit_b', 0), ('hit_flag_b (steal)',) + case)
+                            self.assertEqual(m.r(self.combat + 16 * side + 9, 1), e.get('kd', kd), ('kd_bars',) + case)
+                            self.assertEqual(m.r(self.combat + 16 * side + 15, 1), 96 if e['out'] == 'block' else 0,
+                                             ('blue guard only on a Block',) + case)
+                            if 'bars' in e:
+                                self.assertEqual(m.r(ARGS + 8 + 4 * side, 4), e['bars'], ('bars',) + case)
+                                for f in (0x20, 0x22):
+                                    self.assertEqual(m.r(MS + side * 0x32 + f, 2), e['bars'], ('sitout/recover',) + case)
+                            self.assertEqual(bool(m.r(FLASH + owner, 1)), e.get('flash', False), ('flash',) + case)
+                            effects = [c[2] for c in m.calls if c[0] == 'Actor_StartEffect']
+                            self.assertEqual(effects, [e['effect']] if e.get('effect') else [], ('effect',) + case)
+                            vib = [c for c in m.calls if c[0] == 'Dancer_StartVibration']
+                            self.assertEqual(bool(vib), e['out'] == 'hit' and e.get('clip') == 0x7C, ('vibration',) + case)
+        self.assertEqual(seen, {'hit', 'block', 'dodge', 'counter', 'reflect', 'whiff', 'guard'})
+
+    def test_launch_costs(self):
+        """T03: light pays one circle, heavy two; a heavy with one circle is a light; Just refunds 15;
+        a heavy plays the finisher flash."""
+        for meter in (25600, 30000, 51200):
+            for intent in (1, 2):
+                for perfect in (0, 1):
+                    m = self.call('Combat_Spend', (0, intent),
+                                  [(M.RULES, 0, 1), (self.combat, meter, 2), (MS + 0x2B, perfect, 1)])
+                    heavy = intent == 2 and meter >= 2 * CIRCLE
+                    want = max(0, min(CAP, meter - (2 if heavy else 1) * CIRCLE + (TUNING['launch']['just_refund'] * 256 if perfect else 0)))
+                    case = (meter, intent, perfect)
+                    self.assertEqual(self.meter(m, 0), want, case)
+                    self.assertEqual(self.stock(m, 0), want // CIRCLE, case)
+                    self.assertEqual(m.r(self.combat + 7, 1), 2 if heavy else 1, ('flight',) + case)
+                    self.assertEqual(m.r(self.combat + 8, 1), perfect, ('flight_just',) + case)
+                    self.assertEqual(any(c[0] == 'Sfx_Play' and c[1] == 0x0F for c in m.calls), heavy, ('flash',) + case)
+
+    def test_intent(self):
+        """Plan 7.1 B: heavy needs two circles and every preliminary step (commands of 3+ buttons);
+        CPU sides choose heavy with probability level / 128."""
+        for meter in (25600, 51200):
+            for length in (2, 3, 5, 7):
+                for steps in (0, length - 2, length - 1, length):
+                    m = self.call('Combat_Intent', (1, 1), [(self.combat + 16, meter, 2), (MS + 0x32 + 8, length, 1),
+                                                             (SA + 0x24 + 0x10, steps & 0xFF, 1)])
+                    want = 2 if meter >= 2 * CIRCLE and length >= 3 and steps >= length - 1 else 1
+                    self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), want, (meter, length, steps))
+        for level, roll in ((40, 39), (40, 40), (90, 89), (0, 0)):
+            mach = M.Machine(self.gf, self.main, entry=self.sym['Combat_Intent'], stop=M.RET)
+            mach.run(dict(mem=[(self.combat, 51200, 2), (MS + 0x30, level, 1)],
+                          regs={M.R.UC_MIPS_REG_A0: 0, M.R.UC_MIPS_REG_A1: 0}), [roll])
+            self.assertEqual(mach.uc.reg_read(M.R.UC_MIPS_REG_V0), 2 if roll < level else 1, (level, roll))
+
+    def test_block_tint(self):
+        """Plan 5.8: while the guard lasts, the blocking dancer's colour matrix row R drops to 1/4, G to 1/2, row B
+        gains 1/4, the back colour turns blue with a shimmer; the timer runs down by the frame step."""
+        rng = random.Random(58)
+        for _ in range(60):
+            side, tint, step = rng.randrange(2), rng.choice([0, 1, 2, 30, 96]), rng.choice([1, 2])
+            mat = [rng.randrange(-4096, 8192) for _ in range(9)]
+            back = [rng.randrange(256) for _ in range(3)]
+            mem = [(FRAME_STEP, step, 4), (self.combat + 16 * side + 15, tint, 1), (self.combat + 16 * (side ^ 1) + 15, 0, 1)]
+            for k, a in enumerate(M.ACTOR):
+                mem.append((ACTORS + 8 * k, a, 4))
+                mem += [(a + 0x157C + 2 * i, v & 0xFFFF, 2) for i, v in enumerate(mat)]
+                mem += [(a + 0x159C + i, v, 1) for i, v in enumerate(back)]
+            m = self.call('Combat_Tint', (), mem)
+            a = M.ACTOR[side]
+            got = [m.r(a + 0x157C + 2 * i, 2, True) for i in range(9)]
+            gotb = [m.r(a + 0x159C + i, 1) for i in range(3)]
+            left = max(0, tint - step)
+            self.assertEqual(m.r(self.combat + 16 * side + 15, 1), left)
+            if tint == 0:
+                self.assertEqual((got, gotb), (mat, back))
+                continue
+            s16 = lambda v: (v + 0x8000 & 0xFFFF) - 0x8000
+            want = [s16(v >> 2) for v in mat[:3]] + [s16(v >> 1) for v in mat[3:6]] + [s16(v + (v >> 2)) for v in mat[6:]]
+            self.assertEqual(got, want, (tint, mat))
+            self.assertEqual(gotb, [back[0] >> 2, back[1] >> 1, min(255, back[2] + 0x20 + (left & 0x0C) * 4)])
+            other = M.ACTOR[side ^ 1]
+            self.assertEqual([m.r(other + 0x157C + 2 * i, 2, True) for i in range(9)], mat, 'other dancer untouched')
+
+    def test_end_bar(self):
+        m = self.call('Combat_EndBar', (), [(self.combat + 9, 3, 1), (self.combat + 25, 0, 1)])
+        self.assertEqual((m.r(self.combat + 9, 1), m.r(self.combat + 25, 1)), (2, 0))
+
+    # the Phase 1 cases are inherited and need not run twice
+    test_reset_starts_with_one_circle = test_gain_matches_the_model = test_comeback_table = None
+    test_award = test_spend = test_simulator_reproduces_plan_table_8_2 = test_tuning_header_is_current = None
 
 
 if __name__ == '__main__':

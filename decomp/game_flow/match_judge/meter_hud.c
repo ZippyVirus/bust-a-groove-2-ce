@@ -55,8 +55,8 @@ typedef struct MeterView {
 } MeterView;
 #define ORBS 8
 #define FLIGHT 32                 /* frames from the dancer to the circles (a power of two: shifts) */
-static Orb Orbs[ORBS];
-static MeterView View[2];
+static Orb Orbs[ORBS] = {{0}};          /* initialised: zero data packs anywhere (no NOBITS) */
+static MeterView View[2] = {{0}};
 /* 12 points on the unit circle (x, y) x 127, for the aura. */
 static const s8 Ring[12][2] = {{0,-127},{64,-110},{110,-64},{127,0},{110,64},{64,110},{0,127},{-64,110},
                                {-110,64},{-127,0},{-110,-64},{-64,-110}};

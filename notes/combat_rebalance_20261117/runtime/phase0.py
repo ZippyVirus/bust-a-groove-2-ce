@@ -438,6 +438,92 @@ def misses():
     check('captured', True, character=RESULTS['character'])
     finish()
 
-{'misses': misses, 'stagger': stagger, 'demo': demo, 'debug': debug, 'vs': vs, 'practice': practice, 'onep': onep, 'practice_full': practice_full,
+def matrix():
+    """Phase 2 (T07, T08, T10 live): the defence matrix of plan 7.2 on a CPU-vs-CPU Debug match under
+    Rebalance. After each judged shared bar with nothing in flight, one side gets an attack in flight
+    (attack_state 1, power 1, CE flight light or heavy, alternating sides and strengths), so it resolves on
+    the other side at the next judgement; the CPU defender's own Dodge/Jammer choice and timing roll decide
+    the cell. Each resolution is classified from the state it leaves; Blocks and hits are photographed."""
+    boot(speed=1)
+    drv.call('write_memory', address=hex(RULES), data='00')
+    drv.debug_stage(0, obj=None, p1_cpu=80)
+    snap, ok = watch(90, until=lambda s: s['flow'] == 3)
+    check('match dancing', ok, flow=snap['flow'])
+    def cb(k, o, n=1):                      # CE_Combat[k] field (overlay data: no relink translation)
+        return struct.unpack_from('<H' if n == 2 else '<B', drv.rt(COMBAT + 16 * k + o, n))[0]
+
+    def judged():
+        for _ in range(800):
+            if read(0x8005FC01, 1) == 0:
+                break
+            time.sleep(.01)
+        for _ in range(800):
+            if read(0x8005FC01, 1) == 1:
+                return True
+            time.sleep(.005)
+        return False
+
+    seen, n = [], 0
+    while len(seen) < 24 and read(FLOW, 4, True) == 3:
+        if not judged():
+            break
+        turn, left = read(0x8005FB4A, 1), read(0x8005FB48, 2, True)
+        sd = [side(0), side(1)]
+        if turn != 3 or left < 8 or any(x['state'] for x in sd) or any(cb(k, 9) for k in (0, 1)):
+            continue
+        kd_pre = 0
+        a = n % 2; b = a ^ 1; heavy = (n // 2) % 2; n += 1
+        pre = dict(score=list(struct.unpack('<2i', raw(SCORE, 8))), meter=[cb(k, 0, 2) for k in (0, 1)])
+        bar = read(0x8005FC04, 2, True)
+        drv.write(MS + 0x32 * a + 0x1E, struct.pack('<h', 2 * bar))
+        drv.write(MS + 0x32 * a + 0x26, struct.pack('<h', 1))
+        drv.write(MS + 0x32 * a + 0x2C, bytes([1]))
+        drv.write(COMBAT + 16 * a + 7, bytes([2 if heavy else 1]))
+        if not judged():
+            break
+        post = [side(0), side(1)]
+        tint, kd = cb(b, 15), cb(b, 9)
+        cmd = read(0x8005E2E8 + 0x24 * b + 0x16, 2)
+        score = list(struct.unpack('<2i', raw(SCORE, 8)))
+        meter = [cb(k, 0, 2) for k in (0, 1)]
+        if post[a]['state'] == 2:
+            out = 'reflect'
+        elif post[b]['hit_a']:
+            out = 'hit'
+        elif tint:
+            out = 'block'
+        elif cmd == 0x6E and not post[b]['perfect'] and not heavy:
+            out = 'counter'                  # (points: the attacker's own award can hide its loss)
+        elif cmd == 0xAA and post[b]['perfect']:
+            out = 'dodge'                    # (meter: no visible gain when already full)
+        elif post[b]['big'] or kd_pre:
+            out = 'whiff'
+        else:
+            out = 'other'
+        rec = dict(attacker=a, heavy=heavy, out=out, defender_cmd=hex(read(0x8005E2E8 + 0x24 * b + 0x16, 2)),
+                   perfect=post[b]['perfect'], kd=kd, tint=tint, hit_b=post[b]['hit_b'], sitout=post[b]['sitout'],
+                   score=[pre['score'], score], meter=[pre['meter'], meter])
+        seen.append(rec)
+        print(rec, flush=True)
+        if out in ('block', 'hit') and sum(1 for r in seen if r['out'] == out and r['heavy'] == heavy) <= 2:
+            for f in range(5):
+                time.sleep(.15)
+                save(f'{out}_{"heavy" if heavy else "light"}_{len(seen):02d}_f{f}')
+    RESULTS['resolutions'] = seen
+    outs = {r['out'] for r in seen}
+    check('several cells reached', len(outs) >= 4, outcomes=sorted(outs), count=len(seen))
+    check('no unclassified resolution', 'other' not in outs)
+    check('Block tints the defender blue (guard timer set)', all(r['tint'] > 0 for r in seen if r['out'] == 'block'))
+    check('a light Jammer that is not Just is a Counter, a heavy one is a hit',
+          all((r['out'] == 'counter') == (not r['heavy']) for r in seen
+              if r['defender_cmd'] == '0x6e' and not r['perfect'] and r['out'] in ('counter', 'hit')))
+    check('only heavy hits arm the steal (generic row)', all(r['hit_b'] == r['heavy'] for r in seen if r['out'] == 'hit'))
+    # read after the same judgement's end-of-bar countdown: kd = turns (light 0, heavy 1 on the generic row)
+    check('knockdown: light 0 turns, heavy 1 turn (generic row)',
+          all(r['kd'] == r['heavy'] and r['sitout'] == r['heavy'] for r in seen if r['out'] == 'hit'))
+    finish()
+
+
+{'matrix': matrix, 'misses': misses, 'stagger': stagger, 'demo': demo, 'debug': debug, 'vs': vs, 'practice': practice, 'onep': onep, 'practice_full': practice_full,
  'pause': pause, 'fever': fever, 'meter': lambda: meter_run(False), 'classic': lambda: meter_run(True),
  'menu': menu}[MODE]()

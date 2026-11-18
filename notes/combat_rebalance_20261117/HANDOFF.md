@@ -245,7 +245,7 @@ Evidence (image CRC32 `96B864A4`, `BAG2_build/tests/combat-rebalance`, port gate
 | Relinked vs `base-robopool-20261117` | D6, Command_SelectNext, lamp/Practice/pop-up/pause/flow routines, the whole frame and the three setup routines: equal (6,000 states each) |
 | Cold boots (`runtime/*_space2_results.json`) | Rebalance meter (start 1 circle, gains, cap, stock = meter/circle; no CPU launch happened in that song, a 1-in-32 roll per shared bar), Classic (start 2, no gain, one launch), VS (a launch spends a circle, a hit lands), 1P loss -> CONTINUE -> replay, pause/RETRY/challenger, Practice to its result screen and QUIT, attract demo and Start, a full Debug song with 4 CPU launches through Fever Time back to Options: all pass |
 
-## Phase 2 step 17: which miss clip is the one-foot stagger (in progress)
+## Phase 2 step 17: which miss clip is the one-foot stagger (done: 0x7C)
 
 `runtime/phase0.py misses [slot] [object]`: P1 human and idle; right after each bar is judged P1 gets the next miss
 clip exactly as D6 plays one (`next_clip`, one-bar `clip_param`, mode 1). Sheets: `miss_chain_heat_pass1.png`,
@@ -255,7 +255,37 @@ while both sides were CPU (the live dancing and a finisher camera overlaid the c
 no judged bars on this route. Reading of the frames (0.18 s apart): 0x7C a wobble that ends off balance (Shorty
 balances on one foot mid-clip), 0x7D a short upright recovery, 0x7E a lean onto one leg with the other raised,
 0x7F hops, 0x80 a tumble or flip, 0x81 a fall flat to the floor (also a two-bar id in D6). Candidates for the
-one-foot stagger: 0x7C or 0x7E. **Waiting for the user's choice** (plan 17: show the capture before building on it).
+one-foot stagger were 0x7C or 0x7E. **The user picked 0x7C** (2026-11-18, frame 0 of `miss_heat_7C.gif`).
+
+## Phase 2 step 18 (2026-11-18): strengths, costs, defence matrix, knockdown, pose guard, blue Block
+
+`combat.c` (NEW CE, Rebalance only; Classic still runs the vanilla code in `match_judge.c` and stays equal to
+the native D6 in the differential tests):
+
+- `Combat_Intent` (D6b): a Jammer asks for a heavy when the side holds two circles and entered every arrow of
+  the offered command before R1 (commands of 3+ buttons; the pad judge already recognises R1 after arrows as
+  Jammer and keeps `steps_entered`, `pad_input.c` 80011A04); a CPU side picks heavy with probability level/128.
+- `Combat_Spend(side, intent)` (D6d): light one circle, heavy two (a heavy with one circle is a light), finisher
+  flash Sfx 0x0F as the heavy's telegraph, Just launch refunds 15. No launch while the opponent is down.
+- `Combat_Resolve` (D6c): plan 7.2 matrix. Block (R2 Good: clip 0xAB, blue guard, sender +25 meter, heavy moves
+  200), Dodge (R2 Just: +10 meter, up to 1.5x for the leader), Counter (R1 Good vs light: -250 / -150 removed,
+  +20 meter, clash effect 0x15, clip 0xAC; vs heavy it fails into a full hit), Reflect (R1 Just: returns 0 and
+  `match_judge.c` runs the vanilla send-back, strength and owner kept), whiff on a downed side or on a light
+  into a two-bar pose, guard break on a heavy into a pose (half transfer, no knockdown). A hit uses the
+  attacker's profile row: transfer (+100 per reflect), knockdown turns T (bars = recover = sit-out = kd = T+1),
+  T = 0 plays the victim's stagger clip 0x7C with vibration (miss chain untouched), T >= 1 the attacker's
+  reaction clip time-fitted to T+1 bars; `hit_flag_b` (solo steal) only when the row arms it (heavy, generic).
+  The vanilla autohit quirk (ids 6, 7, 15) is gone under Rebalance (decision 8).
+- `Combat_EndBar` (D6f): knockdown countdown. `Combat_Tint` (every frame, between the light update in
+  `Exe_FrameUpdateB` and the dancer draw in the flush loop; order logged with `runtime/tint_order.py`): the blue
+  guard, colour matrix red row 1/4, green 1/2, blue 5/4, blue back colour with a shimmer. The game rebuilds that
+  matrix every frame (light update 80022D48 copies it at 800233F0), so no restore is needed.
+
+Tests: `tools/test_combat_rules.py` `Phase2Rules` (every matrix cell against a model of the plan, costs, intent,
+tint, countdown; 12 tests OK); Classic differentials still equal. Live (`runtime/phase0.py matrix`, image built
+2026-11-18, gate 842 OK, `matrix_p2n_results.json`): forced attacks on a CPU-vs-CPU match reached hit (light and
+heavy), Block (light and heavy, blue), Dodge, Counter and whiff; all checks pass; captures in
+`phase2_matrix_sheet.png` (local, png ignored). Pool free about 2,400 bytes after this step.
 
 ## Studio reconciliation (integration owner)
 
