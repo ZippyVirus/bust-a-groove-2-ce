@@ -1,0 +1,38 @@
+[
+ {
+  "case": "robo1_v_kelly1",
+  "expect": "US screen, Robo-Z Gold portrait | Kelly portrait (both roster slots)",
+  "packed": [
+   "0x19",
+   "0x1a"
+  ],
+  "shots": [
+   "vs_robo1_v_kelly1_0.png",
+   "vs_robo1_v_kelly1_1.png",
+   "vs_robo1_v_kelly1_2.png",
+   "vs_robo1_v_kelly1_3.png",
+   "vs_robo1_v_kelly1_4.png",
+   "vs_robo1_v_kelly1_5.png",
+   "vs_robo1_v_kelly1_6.png",
+   "vs_robo1_v_kelly1_7.png"
+  ]
+ },
+ {
+  "case": "gaso_v_strike1",
+  "expect": "name-only (Gas-O)",
+  "packed": [
+   "0x16",
+   "0x18"
+  ],
+  "shots": [
+   "vs_gaso_v_strike1_0.png",
+   "vs_gaso_v_strike1_1.png",
+   "vs_gaso_v_strike1_2.png",
+   "vs_gaso_v_strike1_3.png",
+   "vs_gaso_v_strike1_4.png",
+   "vs_gaso_v_strike1_5.png",
+   "vs_gaso_v_strike1_6.png",
+   "vs_gaso_v_strike1_7.png"
+  ]
+ }
+]
