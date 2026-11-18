@@ -16,6 +16,11 @@ the existing candidate is that build:
 | Port gate | `PORT_COMPATIBILITY.json`: 12 ports, 842 tests OK |
 | Runtime | cold boots recorded in that handoff |
 
+**2026-11-18:** the shared `BAG2_build/candidate` was rebuilt by another session (10:48, SHA-256 `f905af14...`;
+its HUD unit placement differs from this branch's), so it is no longer this baseline. The relinked differentials
+use an unchanged copy of the baseline image instead: `C:\Bust a Groove 2 CE\BAG2_build\tests\base-robopool-20261117`
+(SHA-256 `f46dfb83...`, read only), through `BAG2_D6_NATIVE_BUILD`. Other copies: `C:\workspace\robo-giant-20261114\BAG2_build\tests\robo-stage-fixes`.
+
 ## Retail baseline
 
 USA `extracted/USA/SLUS_011.59` and `BUST2.BIN` (Game Flow entry 4). The D6 differential test

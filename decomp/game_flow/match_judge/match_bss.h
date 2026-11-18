@@ -59,4 +59,14 @@ static inline u8 *bss_base(void) { u8 *p = g_MatchBss; __asm__("" : "+r"(p)); re
 #define g_NextOverlayMode   AT(s8, 0x80060CC4u)
 typedef struct ActorSlot { u8 *actor; void *obj; } ActorSlot;
 #define g_Actors            ARR(ActorSlot, 0x80060E30u)
+#define g_TextSetIndex      AT(u8, 0x8005E6A6u)     /* read with lbu by its users */
+#define g_PauseFlag         AT(u8, 0x8005E7C4u)
+#define g_MatchWinner       AT(u8, 0x8005FB89u)
+#define g_BarFrames         AT(s16, 0x8005FC04u)
+
+typedef struct HudSprite {          /* TimSprite (bag2_game_flow_externals.h), 48 bytes per element */
+    char *name; s16 unk_04; s16 vram[4]; u8 u, v; s16 w, h; u16 clut, tpage;
+    void *clut_data, *pixel_data; s16 clut_rect[4], pixel_rect[4];
+} HudSprite;
+_Static_assert(sizeof(HudSprite) == 48, "TimSprite stride");
 #endif

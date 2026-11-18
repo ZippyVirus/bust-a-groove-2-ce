@@ -419,6 +419,9 @@ command row drawing. All three are already CE C or have a prepared hook.
 | Phase 3: progress and level | 250 to 400 |
 | Data: 5 profiles, globals, 2 state records | about 180 |
 | **Total through Phase 3** | **3,700 to 4,900** |
+| Added 2026-11-18 (5.7): liquid fill, orbs, shake, aura on the collecting dancer (Phase 1; procedural aura) | 1,250 to 1,900 |
+| Added 2026-11-18 (5.8): blue Block tint (Phase 2) | 150 to 250 |
+| **New total through Phase 3** | **5,150 to 7,050** |
 
 Available today: about 148 bytes. Phase 0 must produce the rest (section 14).
 
@@ -493,8 +496,99 @@ it is the right event: preliminary inputs earn nothing, so a 7-step Mix command 
   rounded down. The circle fills from the bottom. P1 uses a sprite, P2 the mirrored quad. Cost: 5 or
   10 packet words per side.
 - When the meter is full, nothing extra is drawn. No new permanent HUD element is added.
-- If the fill reads poorly at 14 pixels, the fallback is to speed the idle palette cycle with
-  progress. Choose after seeing both in the emulator.
+- ~~If the fill reads poorly at 14 pixels, the fallback is to speed the idle palette cycle with
+  progress.~~ Superseded by the user's decision of 2026-11-18 (5.7): the fill is a liquid.
+
+### 5.7 Meter feedback: liquid fill, orbs, shake (user decision, 2026-11-18)
+
+The user asked for three things on top of 5.3; they replace its plain bottom-up clip.
+
+1. **Start with one circle** (as 5.1) and **fill like a liquid.** The partial circle is drawn as a
+   liquid surface, not a straight edge: the top row of the clipped copy follows a small sine wave
+   (amplitude 1 px, two crests across the 10 px circle, phase advancing each frame), and the level
+   eases toward its target (`hud_fill` approaches the real fill by about a quarter of the gap per
+   frame) instead of jumping. A gain makes the surface slosh: the amplitude rises to 2 px and decays
+   over about 20 frames. Implementation: one clipped sprite per column pair (5 strips of 2 px) or
+   per column (10 strips) with a per-strip height; choose the cheaper that still reads as a wave in
+   the emulator. Same P1 sprite / P2 mirrored-quad split as 5.3.
+   **Look of a filling circle (user, 2026-11-18):** while a circle is filling it is drawn slightly
+   darker and does not glow; a circle glows only once it is completely full. Mechanism: the liquid
+   strips use a fixed idle palette row (no palette cycling) and a reduced texture modulation (about
+   0x60 instead of the neutral 0x80, tuned in the emulator); the full circles keep the native idle
+   glow cycle of 3.5.
+   **Second circle full (user, 2026-11-18):** when the meter reaches two full circles, play the flash
+   sound the combo finisher uses: `g_SfxSide = side; Sfx_Play(0x0F, -1, -1, -1)` (the call D6 makes
+   for a two-bar finisher, match_judge.c). Once per crossing of the 200 mark, not every frame at full;
+   played when the drawn level reaches full (after the orbs arrive), not when the rules add the meter.
+2. **Orbs from the source of every meter change.** Modelled on the blue power orbs of the user's
+   reference clip (a Kirby Super Star Ultra Meta Knightmare recording, measured frame by frame at
+   30 fps; no asset or code is taken from that game):
+   - spawn at the screen position of whatever caused the change (the dancer whose bar earned meter,
+     the attacker refunded by a Block, the defender rewarded for a Dodge or Counter); project the
+     actor's root to screen with the GTE, as the pop-up words do;
+   - **pop**: initial velocity away from the target with a little upward kick, decelerating over
+     about 6 frames, one orb per 6 meter points (1 to 4 orbs), staggered by 2 frames;
+   - **home**: then accelerate along a gentle curve to the side's stock circles, arriving in about
+     12 to 16 frames;
+   - **look (user, 2026-11-18): the same blue glow and colour as the attack stock circles.** Each orb
+     is one circle cut from the stock sprite (HUD sheet 0, the 23x14 frame of 3.5, one circle's
+     half), drawn with the stock's own palette rows so it glows and cycles like the circles; no new
+     art. From the clip only the motion and a flicker are kept: every third frame the orb is drawn
+     at a brighter idle palette row or skipped, which reads as the sparkle;
+   - the meter value changes at once (rules never wait for the animation); the drawn liquid level
+     only starts rising when the first orb of that gain arrives;
+   - spends, losses and Classic rules spawn no orbs. Practice does not draw the stock, so no orbs.
+3. **Shake on arrival.** Each arriving orb shakes that side's circles: offset 1 px, alternating
+   direction every frame, for 6 frames (restarted, not stacked, by later orbs).
+4. **Aura on the dancer collecting the orbs (user, 2026-11-18).** While a side gains meter, its dancer
+   is wrapped in a blue, magical aura in the style of Joker's Rebel's Guard in Smash Ultimate (look
+   reference only; nothing is taken from it): a shimmering blue glow hugging the body with a brighter
+   rim and a few rising sparks.
+   - on: when the first orb of a gain leaves its source; off: fades out over about 8 frames after the
+     last orb of that gain arrives (a new gain during the fade brings it back to full);
+   - drawn by the CE HUD code in screen space, centred on the dancer's projected root (GTE projection,
+     as the orb source) and sized from the dancer's on-screen height; additive blend (semi-transparency
+     mode 1) so it glows over the stage; a soft body glow plus a thinner rim, pulsing in size and
+     brightness;
+   - optionally a light blue tint of the dancer itself through the colour matrix and back colour
+     (the 5.8 mechanism), so body and aura read together; decide from the capture;
+   - art (user, 2026-11-18: new effects may be created, with Rebel's Guard's aura as inspiration):
+     an original CE effect is allowed and preferred over a poor reuse. **Chosen by the user: the
+     procedural aura** (needs no VRAM): additive gouraud polygons forming 8 to 12 pointed flame wisps
+     (thin triangles, like candle-flame tips) spaced around the dancer's outline, bright blue-white at the
+     body and fading to transparent at the tip; each wisp sways sideways on its own sine phase and its
+     tip flickers upward (grows and shrinks a little), so the outline looks like soft blue fire; plus a
+     soft oval glow behind the body;
+     sparks are small additive diamonds in the orb colour drifting up and fading. Second choice: a
+     small new CE glow texture (it needs a free VRAM/CLUT area, which must be found and recorded
+     first). Third: existing glow art (the stock circle's blue glow, scaled) or a native effect. Only
+     the impression of Rebel's Guard is borrowed (blue, shimmering, wrapping the body); no shape,
+     texture or animation is copied from it;
+   - must not cover the HUD, the pop-up words or the opponent's attack effects; draw it in the
+     ordering-table slot just behind the dancers if the HUD slot covers too much;
+   - same rules as the orbs: no aura for spends, losses, Classic rules or Practice.
+   Show the user a capture before building further on it.
+
+State: one small orb pool in the compiled unit (8 orbs x 8 bytes) plus a shake counter, the
+surface phase and an aura level per side.
+
+### 5.8 Block shows a blue guard (user decision, 2026-11-18)
+
+When a defence resolves as **Block** (R2 on a Good, not the Just **Dodge**), the defender plays its
+blocking animation (clip `0xAB`, 7.2) **and is tinted blue for the duration**, like Joker's Rebel's
+Guard in Smash Ultimate. Dodge, Counter and Reflect are not tinted.
+
+- Mechanism found for this: every dancer draw loads its own colour matrix and back colour from the
+  character record (`char + 0x157C` colour matrix, `+ 0x159C` back colour; `SetColorMatrix` then
+  `SetBackColor`, call site `8002C454`, see `notes/pinky_port/PINKY_PORT_TECHNICAL_ANALYSIS.md` and the
+  port overlays that reuse it). The tint saves those 0x23 bytes, writes a blue-weighted colour matrix
+  (red and green rows scaled down, blue row kept) and a blue back colour, and restores the saved
+  bytes when the block clip ends or the match resets. A slow pulse of the back colour (a few steps
+  per frame) gives the shimmer.
+- Pitfalls to check first: other code that rewrites those bytes during the clip (hype/Fever lighting
+  changes are suspected by the Pinky notes), the port overlays that copy them for props, and the
+  restore on retry/CONTINUE and on a match ending mid-clip.
+- Rebel's Guard is the look reference only; no asset is taken from it.
 
 ### 5.4 Strengths for the whole roster (generic profile)
 
@@ -1221,6 +1315,11 @@ The numbers are decision numbers only; they are unrelated to the code sections D
 | 8 | Remove the Pander / Kitty-N / Michael Doi `autohit` quirk under Rebalance? | **Yes.** Classic keeps it. | user, as recommended |
 | 9 | Meter in solos: half rate, full, or none? | **Half.** | user, as recommended |
 | 10 | Counter values (-250 / -150 / +20) and Block refund (25) | **Keep as starting values;** tune in Phase 5. | user, as recommended |
+| 11 | Partial circle display (2026-11-18) | **Start with one circle; the fill moves like a liquid** (5.7). | user |
+| 12 | Feedback for meter changes (2026-11-18) | **Orbs fly from the source to the circles with the motion of the user's Meta Knightmare Ultra clip, in the same blue glow and colour as the attack stock circles; each arrival shakes the circles slightly** (5.7). | user |
+| 13 | Look of a Block (2026-11-18) | **The blocking animation, tinted blue like Rebel's Guard** (5.8); a Just Dodge is not tinted. | user |
+| 14 | Filling circle and full meter (2026-11-18) | **A filling circle is slightly darker and does not glow; only a full circle glows. Reaching two full circles plays the combo finisher's flash sound (Sfx 0x0F)** (5.7). | user |
+| 15 | Aura (2026-11-18) | **A blue magical aura like Rebel's Guard on the dancer collecting the orbs, while they fly in; an original CE effect: blue flame wisps drawn from glowing polygons, chosen by the user** (5.7 item 4); not on the Block. | user |
 
 Still open, but technical rather than design: which miss clip is the one-foot stagger, and the items
 of section 3.11.

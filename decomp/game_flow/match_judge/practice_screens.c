@@ -5,18 +5,15 @@
  * decomp/game_flow/readable/game_flow/match_end_vs_practice.c and every instruction of the current
  * Studio bytes (no CE edits; each has one caller, 8009E694 and 8009E360). Checked by
  * tools/test_match_judge_decomp.py (PracticeScreensDifferential). Rebuilt for space: every text and
- * number goes through one helper instead of an inline nine-argument call.
+ * number goes through one helper instead of an inline nine-argument call, and the RETRY / QUIT
+ * input and branches are the NEW CE helpers in retry_menu.c, shared with the pause menu.
  */
 #include "match_bss.h"
+#include "retry_menu.h"
 
 extern int  Font_DrawText(int r, int g, int b, int x, int y, int palette, int semi, int font, const char *text); /* exe 8001F970 */
 extern int  Font_DrawNumber(int r, int g, int b, int x, int y, int palette, int semi, int font, int value);      /* exe 8001FC48 */
 extern void Sfx_Play(int id, int a, int b, int c);   /* exe 8002D230 */
-extern void Sfx_StopAll(void);                        /* exe 8002CF88 */
-extern void Sound_CloseBanksFrom(int handle);         /* exe 8002CE88 */
-extern void Sound_SetMixLevel(int l, int r);          /* exe 8002D574 */
-extern void Frame_EndCleanup(void);                   /* exe 8002C9CC */
-extern void Match_ReplayReset(void);                  /* exe 80031E70 */
 extern const s16 Practice_HudColumnX[2];              /* @0x8009EDF8 */
 extern const char Str_LEVEL[];                        /* @0x8008F7FC */
 extern const char Str_POINTS[];                       /* @0x8008F804 */
@@ -59,7 +56,7 @@ static void rate(int y, int num, int den)
 void PracticeResult_DrawAndInput(void)
 {
     MATCH_BSS;
-    int s = g_ActiveSide, old, shade;
+    int s = g_ActiveSide, shade;
     u16 pad;
 
     Font_DrawText(0x80, 0x80, 0x80, 200, 0x18, 0x13, 0, 1, Str_RESULT);
@@ -72,14 +69,8 @@ void PracticeResult_DrawAndInput(void)
     label(0x78, 0x9E, Str_POINTS);
     number(0x78, 0xAC, g_Score[s]);
 
-    old = g_PauseChoice;
     pad = g_Pad[s * 4 + 1];                                         /* newly pressed */
-    if ((pad & 0xA000) != 0xA000) {                                 /* not left and right together */
-        if (pad & 0x8000)      g_PauseChoice = 0;                   /* left: RETRY */
-        else if (pad & 0x2000) g_PauseChoice = 1;                   /* right: QUIT */
-    }
-    if (old != g_PauseChoice)
-        Sfx_Play(0x18, -1, -1, -1);
+    Menu_Choose(pad, 0x8000, 0x2000);                               /* left: RETRY, right: QUIT */
     shade = g_PauseChoice == 0 ? 0x80 : 0x40;
     Font_DrawText(shade, shade, shade, 0x78, 200, 0x14, 0, 1, Str_RETRY_P);
     shade = g_PauseChoice != 0 ? 0x80 : 0x40;
@@ -89,20 +80,6 @@ void PracticeResult_DrawAndInput(void)
         g_FlowPhase = 0;
         g_FlowStep = 0;
         g_FlowSubStep = 0;
-        Frame_EndCleanup();
-        if (g_PauseChoice == 0) {                                   /* RETRY: reload without the scene */
-            Sfx_StopAll();
-            Sfx_Play(0x17, -1, -1, -1);
-            g_RetryRequested = 1;
-            Match_ReplayReset();
-        } else {                                                    /* QUIT: title/options, state 6 */
-            Sound_CloseBanksFrom(2);
-            Sfx_Play(0x17, -1, -1, -1);
-            g_UnknownE6B4 = 1;
-            Sound_SetMixLevel(0, 0);
-            g_GlobalState = 33;
-            g_NextOverlayMode = 4;
-            g_NextState = 6;
-        }
+        Menu_Confirm();                                             /* RETRY or QUIT (retry_menu.c) */
     }
 }

@@ -26,13 +26,16 @@ COMMAND_SELECT = ROOT / 'decomp/game_flow/match_judge/command_select.c'
 LAMP_METER = ROOT / 'decomp/game_flow/match_judge/lamp_meter.c'
 PRACTICE_SCREENS = ROOT / 'decomp/game_flow/match_judge/practice_screens.c'
 HUD_POPUP = ROOT / 'decomp/game_flow/match_judge/hud_popup.c'
+HUD_POPUPS = ROOT / 'decomp/game_flow/match_judge/hud_popups.c'
+MATCH_FLOW = ROOT / 'decomp/game_flow/match_judge/match_flow.c'
+RETRY_MENU = ROOT / 'decomp/game_flow/match_judge/retry_menu.c'
 MATCH_BSS = ROOT / 'decomp/game_flow/match_judge/match_bss.h'
 # Rebuilt native routines (2026-11-18): -fschedule-insns fills more load/branch delay slots (smaller).
 # -fno-aggressive-loop-optimizations / -fno-strict-aliasing: retail indexes run past small arrays
 # (LampMeter's relight writes lit[3]); GCC must not assume they stay in bounds.
 REBUILT = ['-fno-ipa-ra', '-fschedule-insns', '-fno-aggressive-loop-optimizations', '-fno-strict-aliasing',
            '-fno-jump-tables']  # the relink cannot follow a value into an indirect jump
-SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT}
+SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT, MATCH_FLOW: REBUILT, RETRY_MENU: REBUILT}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [
@@ -99,9 +102,43 @@ SLOTS = [
     # from 80091C2C inside it) becomes room.
     ('HudPopup_JitterGlyph', 0x80091C00, 0x338),
     (None, 0x8008F744, 0x18),
+    # The judgement-word pop-ups (hud_popups.c). Only Hud_ResetMatchState (exe 8001E20C; Game Flow
+    # 80096494, 80099BC0, 8009D888) and Hud_DrawMatchOverlay (8009D55C) are called from outside; the
+    # other routines are called only from inside these ranges (jal scan of every component, 2026-11-18).
+    (None, 0x80091128, 0x800919F8 - 0x80091128),  # HudPopup_ResetSide .. HudPopup_DrawGlyph
+    (None, 0x80091F40, 0x80092818 - 0x80091F40),  # HudPopup_InitGlyphs, _UpdateGlyphs, _DrawSpinningGlyph
+    ('Hud_ResetMatchState', 0x80093954, 0x180),
+    ('Hud_DrawMatchOverlay', 0x80093AD4, 0x1CC),
+    (None, 0x80093CA0, 0xE8),                     # Hud_DrawBothSides
+    # HudPopup_UpdateSide's state table 8008F72C..8008F73F (read only from 80091338) and the zero word
+    # after it.
+    (None, 0x8008F72C, 0x18),
+    # The match flow (match_flow.c). Callers: GameFlow_Update and Practice_Update through the exe state
+    # table (8004F7B4, 8004F7D4); the match-end and Fever steps from Match_UpdateFrame's step calls
+    # (8009A138..8009A168); LoopSfx_UpdateFade also from the main executable (8001E734) and natives.
+    # Match_Update and PracticeResult_Update have one caller each, inside this unit. FeverTime_Begin
+    # (8009901C) stays native: the BAG1 Fever port keeps it retail and the port gate checks it.
+    ('GameFlow_Update', 0x80096E04, 0x4B8),
+    (None, 0x800966A4, 0x228),                    # Match_Update
+    ('MatchEnd_DecideWinner', 0x800988CC, 0x638),
+    ('MatchEnd_WaitIdleAndBranch', 0x80098F04, 0x118),
+    ('FeverTime_Update', 0x80099190, 0xE0),
+    ('Practice_Update', 0x8009E5D0, 0x2DC),
+    (None, 0x8009E2F0, 0x278),                    # PracticeResult_Update
+    ('LoopSfx_UpdateFade', 0x80097834, 0x278),
+    # MatchEnd_DecideWinner's switch table 8008F7A4..8008F7BB (read only from 80098910).
+    (None, 0x8008F7A4, 0x18),
+    # The pause menu (retry_menu.c). Pad_ReadPressedCheckConnected keeps its entry: the HUD unit binds the
+    # native address (BINDINGS), the pause routines call the body Pad_PressedConnected.
+    ('Pad_PressedConnected', 0x80097384, 0xF8),
+    ('Pause_CheckOpen', 0x8009747C, 0xB0),
+    ('Pause_UpdateMenu', 0x8009752C, 0x180),
 ]
 # Slots added after the HUD unit's placement was fixed: the HUD is packed without them first.
-LATE_SLOTS = {0x8009AD44, 0x80099280, 0x8008FA3C, 0x800905B8, 0x8008F6C4, 0x8009DB04, 0x8009DDE0, 0x80091C00, 0x8008F744, 0x8008F864}
+LATE_SLOTS = {0x8009AD44, 0x80099280, 0x8008FA3C, 0x800905B8, 0x8008F6C4, 0x8009DB04, 0x8009DDE0, 0x80091C00, 0x8008F744, 0x8008F864,
+              0x80091128, 0x80091F40, 0x80093954, 0x80093AD4, 0x80093CA0, 0x8008F72C,
+              0x80096E04, 0x800966A4, 0x800988CC, 0x80098F04, 0x80099190, 0x8009E5D0, 0x8009E2F0, 0x80097834, 0x8008F7A4,
+              0x80097384, 0x8009747C, 0x8009752C}
 BINDINGS = dict(TimingGauge_TimeToX=0x80097D08,
     TimingGauge_ScaleToPixels=0x80097C98, Tile_AddRect=0x8002E96C,
     PolyFT4_DrawScaledCentered_Exe=0x8002D68C, ButtonGlowColor=0x8009EC44,
@@ -121,7 +158,15 @@ for _source in [*SOURCES, MATCH_BSS]:
 BINDINGS.update(memset=0x8004B5CC, Font_DrawNumber=0x8001FC48, Sfx_StopAll=0x8002CF88, Sound_CloseBanksFrom=0x8002CE88,
     Sound_SetMixLevel=0x8002D574, Frame_EndCleanup=0x8002C9CC, Match_ReplayReset=0x80031E70,
     PolyFT4_DrawRotScaledCentered=0x80090EA8, PadJudge_OpenWindow=0x80011700, PadJudge_FinishBar=0x80011F00, Actor_SendEvent=0x80030600, Actor_StartEffect=0x80019AE0,
-    Sfx_Play=0x8002D230, Score_UpdateTier=0x800986A8, Dancer_StartVibration=0x800976AC)
+    Sfx_Play=0x8002D230, Score_UpdateTier=0x800986A8, Dancer_StartVibration=0x800976AC,
+    Hud_DrawNameLabel=0x80093D88, SetDrawTPage=0x8004AF6C, SetTile=0x8004AEEC, Xa_Update=0x80035AA8,
+    Xa_RequestFade=0x80035A80, Xa_ApplyTrackVolume=0x80035BE0, Xa_Play=0x80035760, Sound_UpdateVoiceSlots=0x8002CFCC,
+    Frame_Begin=0x8002C7F0, Sfx_PlayInSlot=0x8002D050, Sfx_SetSlotVolume=0x8002D3C0, Actor_GetAnimStatus=0x80027A80,
+    Actor_RequestClip=0x80027B10, Fever_LoadStep=0x800313EC, Exe_FrameUpdateA=0x8001361C, Exe_FrameUpdateB=0x8002F1EC,
+    Match_Prepare=0x800962F4, GameFlow_FinishMatch=0x80096A94, Match_UpdateFrame=0x8009A058, Pause_CheckOpen=0x8009747C,
+    Continue_DrawCountdown=0x80092D88, Hiro_PlayVoice=0x80097B14, LoopSfx_FadeSwell=0x80097778, LoopSfx_FadeDown=0x800977F4,
+    Chart_Load=0x8009999C, Practice_LoadScene=0x8009D824, Practice_ExitToMenu=0x8009E568,
+    PracticeResult_StartReplayMusic=0x8009DD08, PracticeResult_WaitReplayEnd=0x8009DDA8, PracticeResult_ResetChoice=0x8009DDD4, RotMatrix=0x8004633C, SetRotMatrix=0x80045F4C, ApplyRotMatrixLV=0x80045C3C)
 CALLS = {0x8009AC6C: ('PadJudge_ReadBar', 'CE_TimingRead'),
          0x8009ACA4: ('PadJudge_ReadBar', 'CE_TimingRead'),
          0x8009AC88: ('Cpu_AdvanceCommandInput', 'CE_TimingCpu'),
@@ -161,7 +206,7 @@ def digest(data):
 
 
 def inputs():
-    paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, LAMP_METER, PRACTICE_SCREENS, HUD_POPUP, MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
+    paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, LAMP_METER, PRACTICE_SCREENS, HUD_POPUP, HUD_POPUPS, MATCH_FLOW, RETRY_MENU, RETRY_MENU.with_suffix('.h'), MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
     return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
 

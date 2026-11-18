@@ -99,6 +99,64 @@ Pitfalls found: the relink cannot follow a register into an indirect jump, so re
 `-fno-jump-tables`; retail indexes run past small arrays (LampMeter's relight writes `lit[3]`), so they use
 `-fno-aggressive-loop-optimizations` and plain pointer arithmetic there.
 
+## Space, second round (2026-11-18, "continue shrinking")
+
+Three more units, each original logic reconstructed and differential-tested like the first round
+(`tools/test_match_judge_decomp.py`: HudPopupsDifferential, MatchFlowDifferential, RetryMenuDifferential):
+
+| Unit | Native routines | Native | Saved |
+| --- | --- | --- | --- |
+| `hud_popups.c` | the 11 judgement-word pop-up routines, Hud_ResetMatchState, Hud_DrawMatchOverlay, Hud_DrawBothSides, table 8008F72C | 5,620 | 1,440 |
+| `match_flow.c` | GameFlow_Update, Match_Update, MatchEnd_DecideWinner, MatchEnd_WaitIdleAndBranch, FeverTime_Update, Practice_Update, PracticeResult_Update, LoopSfx_UpdateFade, table 8008F7A4 | 5,816 | about 1,160 |
+| `retry_menu.c` (+ `practice_screens.c`) | Pad_ReadPressedCheckConnected, Pause_CheckOpen, Pause_UpdateMenu; NEW CE helpers Menu_Choose / Menu_Confirm now also serve PracticeResult_DrawAndInput | 808 | 180 |
+
+**Free now: 7,000 bytes** (pool 44,484, used 37,484). The plan's estimate through Phase 3, raised on 2026-11-18
+for the liquid fill, orbs, shake, aura and blue Block (plan 4.6, 5.7, 5.8), is 5,150 to 7,050 (with a procedural aura on the collecting dancer).
+
+Native coverage of the random states (unicorn code hook on the native image): pop-ups 1,397 of 1,399
+instructions (the 2 not run are an unreachable state test), flow 1,454 of 1,463 (not run: 7 divide-by-zero
+`break`s and a negative flow phase), pause 202 of 202.
+
+Test-harness changes: GTE calls (RotMatrix, SetRotMatrix, ApplyRotMatrixLV) are stubbed and record the data they
+read; stubs can return values from per-state lists (`RET_SLOTS`: Actor_GetAnimStatus, Fever_LoadStep,
+Font_TextWidth); Font_TextWidth records its string up to the terminator.
+
+Gate finding: the first build failed the port gate (842 tests, 1 failure: `test_ported_end_shots.FeverTheme.test_feverbegin_stays_retail`). The BAG1 Fever port (tools/bag1_fever.py) keeps FeverTime_Begin byte-for-byte retail and decides only in its Xa_Play stub; the C version made the same calls in the same order, but the invariant stands, so FeverTime_Begin stays native (logs/build_space4.log of the rebuild).
+
+The first full 20,000-state run found three more things the short runs missed, all fixed: the native passes
+the CONTINUE digit to Continue_DrawCountdown with `lbu` (the C passed it sign-extended; only a negative count
+differs, which play does not reach, but it now matches); the test's native image is the export's HUD plus
+retail late rooms, so once the HUD unit called the C body of Pad_ReadPressedCheckConnected directly the native
+image jumped into retail bytes of another routine. Pad_ReadPressedCheckConnected now keeps its native entry
+(a veneer, 8 bytes) and the HUD binds that entry, the pause routines call the body Pad_PressedConnected. The
+test images come from this checkout's export: re-import (`timing_display.py --offline`) before running the
+differentials after a source change. Five flow mutations sat on paths too rare for 3,000 uniform states; the
+flow generator now adds focused scenarios (CONTINUE reaching zero, a decided winner around the Fever lines,
+the Practice announcer thresholds, a due Practice replay entry), and the `dur >> 1` mutation, equivalent for
+the non-negative durations play uses, was replaced. Free space after these: 6,992 bytes.
+
+**Evidence for this round (image `e5cb5051888effde...`, `BAG2_build/tests/combat-rebalance`):**
+
+| Check | Result |
+| --- | --- |
+| Build + mandatory port gate | 842 tests OK (`logs/build_space4.log`; attempt 7, the shared Studio lock was held by another session) |
+| Prelink differentials, 20,000 states + mutation checks | HudPopups, MatchFlow (with focused scenarios), RetryMenu, PracticeScreens: OK (`logs/test_space4_prelink.log`); the other classes passed the same full run before these fixes |
+| Relinked differentials against the baseline image `f46dfb83...` | D6, Command_SelectNext, and every rebuilt routine (lamp meter, Practice screens, jitter, pop-ups/HUD dispatcher, pause, flow): OK (`logs/test_space4_relinked.log`). The shared candidate had been rebuilt by another session, so the baseline copy in `BAG2_build/tests/base-robopool-20261117` of the primary checkout was used (BASELINE.md) |
+| Cold boots, image `a866a4de...` (before the last fixes) | Debug Stage Select match to Options (pop-up words and letter fly-out on screen); 1P loss -> CONTINUE -> Start replays; pause menu cursor and RETRY; SECOND SHAKER banner -> VS; Practice to the result screen and QUIT; VS; attract demo; Fever Time forced by a RAM score write -> plays -> Options (`logs/run_space4_*.log`, `runtime/shots/space4_*`) |
+| Cold boots, image `e5cb5051...` | 1P loss -> CONTINUE -> replay; pause menu and RETRY; SECOND SHAKER banner (`logs/run_space5_*.log`) |
+
+Not run: WIDESCREEN, ported characters in a match, real hardware, interpreter vs recompiler.
+
+Pitfalls found: the native passes the pause choice to RetryMenu_Draw with `lbu` (a `s8` prototype draws a
+choice of 0xFF differently); the Practice replay falls back to the idle clip when a recorded clip id is negative
+even though it advances the replay index; a function stubbed by address in the test is bypassed when the
+compiled side calls the C symbol directly, so a routine that becomes C must leave the stub list.
+
+Design decisions recorded in the plan the same day (no code yet): start with one circle and a liquid fill;
+orbs with the motion of the user's Meta Knightmare Ultra clip in the stock circles' own blue glow, shaking the
+circles on arrival (5.7); Block tinted blue like Rebel's Guard through the dancer's colour matrix and back
+colour at `char + 0x157C / 0x159C` (5.8); decisions 11 to 13 in 16.2.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.
@@ -109,9 +167,11 @@ Studio lock (its guard accepts exactly the pinned pre-import D6 bytes), export, 
 
 ## Remaining binary dependencies
 
-The rest of `Match_UpdateFrame`, `Command_SelectNext`, `Cpu_AdvanceCommandInput`, `Score_UpdateTier`, the lamp meter,
-pop-ups, the pad judge (readable, differential-tested, not source-built), the animation system and every character
-overlay.
+The rest of `Match_UpdateFrame`, `Cpu_AdvanceCommandInput`, `Score_UpdateTier`, `Hud_DrawNameLabel`,
+`PolyFT4_DrawRotScaledCentered`, the match setup and finish (`Match_Prepare`, `GameFlow_FinishMatch`, `Match_ResetState`,
+`Chart_Load`), VS and Practice setup, the pad judge (readable, differential-tested, not source-built), the animation
+system and every character overlay. Since 2026-11-18 source-built: D6, Command_SelectNext, the lamp meter, the word
+pop-ups, the per-frame match flow, Fever steps, pause menu and Practice screens (decomp/game_flow/match_judge/).
 
 ## Environment notes for the next session
 
@@ -123,4 +183,8 @@ overlay.
   `cf3d5c4`); `candidate` and `memorycards` are junctions to the primary.
 - Receipt-hashed sources need the temporary CRLF mirror for a build
   (`python notes/combat_rebalance_20261117/tools/crlf_mirror.py apply`, then `restore` before committing).
-- Next verifiable step: the space decision, then Phase 1 step 10 (`combat_tuning.json`).
+- Relinked differentials need `BAG2_D6_NATIVE_BUILD` pointed at a copy of the baseline image (the shared
+  candidate moves under other sessions; BASELINE.md lists copies).
+- Next verifiable step: Phase 1 step 10 (`combat_tuning.json`), with the meter display decisions of plan 5.7
+  (liquid fill, darker non-glowing filling circle, orbs, shake, finisher flash at two circles, the procedural
+  blue-flame aura on the collecting dancer) and the Block tint of 5.8 in Phase 2.

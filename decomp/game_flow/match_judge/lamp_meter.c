@@ -9,12 +9,6 @@
  */
 #include "match_bss.h"
 
-typedef struct HudSprite {          /* TimSprite (bag2_game_flow_externals.h), 48 bytes per element */
-    char *name; s16 unk_04; s16 vram[4]; u8 u, v; s16 w, h; u16 clut, tpage;
-    void *clut_data, *pixel_data; s16 clut_rect[4], pixel_rect[4];
-} HudSprite;
-_Static_assert(sizeof(HudSprite) == 48, "TimSprite stride");
-
 extern LampMeter g_LampMeter;                /* @0x8009EE80 Game Flow BSS (not moved by the relink) */
 extern const HudSprite g_HudSprites[3];      /* @0x80055FCC */
 extern const s16 g_SinTable[];               /* @0x8004F800 */

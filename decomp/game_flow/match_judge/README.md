@@ -44,7 +44,12 @@ checks, and relinked against the candidate):
 | `lamp_meter.c` | LampMeter_Update 8008FA3C, LampMeter_UpdateMatchFinale 800905B8, LampMeter_Init 8008F864 |
 | `practice_screens.c` | Practice_DrawHud 8009DB04, PracticeResult_DrawAndInput 8009DDE0 |
 | `hud_popup.c` | HudPopup_JitterGlyph 80091C00 |
+| `hud_popups.c` | the judgement-word pop-ups and letter fly-out (HudPopup_ResetSide .. _DrawSpinningGlyph), Hud_ResetMatchState 80093954, Hud_DrawMatchOverlay 80093AD4, Hud_DrawBothSides |
+| `match_flow.c` | GameFlow_Update 80096E04, Match_Update, MatchEnd_DecideWinner 800988CC, MatchEnd_WaitIdleAndBranch 80098F04, FeverTime_Update 80099190 (FeverTime_Begin stays native for the BAG1 Fever port), Practice_Update 8009E5D0, PracticeResult_Update, LoopSfx_UpdateFade 80097834 |
+| `retry_menu.c`, `retry_menu.h` | Pad_ReadPressedCheckConnected, Pause_CheckOpen 8009747C, Pause_UpdateMenu 8009752C; NEW CE helpers Menu_Choose / Menu_Confirm shared with PracticeResult_DrawAndInput |
+
+Routines without a listed address in the table above have no outside caller and no veneer.
 
 ## Space
 
-Pool free space 148 -> 4,160 bytes. See `notes/combat_rebalance_20261117/SPACE.md`.
+Pool free space 148 -> 7,000 bytes. See `notes/combat_rebalance_20261117/SPACE.md`.

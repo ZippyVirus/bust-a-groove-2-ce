@@ -204,6 +204,71 @@ def onep():
     check('1P match reaches the song end', ok, flow=snap['flow'], score=snap['score'])
     check('both sides judged (P1 human, P2 CPU)', judged_both(first, snap), dance=snap['dance'])
     summarise('summary')
+    # 2026-11-18 (match_flow.c): with no P1 input the CPU wins; the match end, CONTINUE countdown and retry.
+    snap, ok = watch(90, until=lambda s: s['flow'] == 8)
+    time.sleep(3); save('continue')
+    check('1P loss reaches the CONTINUE countdown (match step 8)', ok, flow=snap['flow'],
+          winner=read(0x8005FB89, 1), count=read(0x8005FC0C, 1, True))
+    if ok:
+        tap('Start', 1.0)
+        snap, ok = watch(120, until=lambda s: s['flow'] == 3 and read(0x8005E7B8, 4) == 1)
+        check('Start on CONTINUE replays the match', ok, flow=snap['flow'], phase=read(0x8005E7B8, 4))
+    finish()
+
+
+def fever():
+    """Debug Stage Select as `debug`, but P1's score is raised in RAM 20 s before the song ends so the match
+    end takes the Fever Time path (MatchEnd_DecideWinner -> WaitIdleAndBranch -> native FeverTime_Begin ->
+    FeverTime_Update), then back to Options. A test lever only: the rules and the image are unchanged."""
+    boot(speed=2)
+    drv.debug_stage(0, obj=None, p1_cpu=80)
+    snap, ok = watch(60, until=lambda s: s['flow'] == 3)
+    check('debug match starts dancing', ok, flow=snap['flow'])
+    snap, ok = watch(330, until=lambda s: s['flow'] == 3 and s['beat'] > read(0x8005F7D8, 2) - 40)
+    drv.write(SCORE, struct.pack('<i', 90000))
+    snap, ok = watch(120, until=lambda s: s['flow'] >= 6)
+    check('the match end enters Fever Time (match step 6)', ok, flow=snap['flow'],
+          fever=read(0x8005FBB0, 1), winner=read(0x8005FB89, 1), score=snap['score'])
+    snap, ok = watch(90, until=lambda s: s['flow'] == 7)
+    time.sleep(4); save('fever')
+    check('Fever Time plays (match step 7)', ok, flow=snap['flow'])
+    end = time.monotonic() + 150
+    while time.monotonic() < end and read(STATE_A) != 21:
+        time.sleep(1)
+    save('after_fever')
+    check('Fever Time ends and the route returns to Options', read(STATE_A) == 21, state=read(STATE_A))
+    finish()
+
+
+def pause():
+    """1P match: Start opens the pause menu (Pause_CheckOpen), Down/Up move the cursor, X on RETRY restarts the
+    match (Pause_UpdateMenu, Menu_Confirm); then Start on pad 2 shows the challenger banner (GameFlow_Update)."""
+    boot(speed=2); one_player(); time.sleep(1)
+    choose(0); tap('Cross', 1.0); tap('Cross', 1.5)
+    snap, ok = watch(90, until=lambda s: s['flow'] == 3 and s['state'] != 13)
+    check('1P match starts dancing', ok, flow=snap['flow'], state=snap['state'])
+    time.sleep(8)
+    tap('Start', 1.0)
+    check('Start opens the pause menu', read(0x8005FC07, 1) == 1, paused=read(0x8005FC07, 1))
+    save('pause_menu')
+    tap('Down', .6)
+    check('Down selects QUIT', read(0x8005FC08, 1) == 1, choice=read(0x8005FC08, 1))
+    tap('Up', .6)
+    check('Up selects RETRY', read(0x8005FC08, 1) == 0, choice=read(0x8005FC08, 1))
+    save('pause_retry')
+    tap('Cross', 2.0)
+    snap, ok = watch(120, until=lambda s: s['flow'] == 3 and read(0x8005FC07, 1) == 0 and sum(s['dance']) > 0)
+    check('RETRY restarts the match', ok, flow=snap['flow'], retry=read(0x8005FC92, 1))
+    time.sleep(6)
+    state = read(STATE_A)
+    drv.tap('Start', 0, 1)
+    time.sleep(.3); save('challenger')                   # the banner lasts about 0.8 s at 2x speed
+    check('Start on pad 2 starts the challenger banner', read(0x8005FB71, 1) > 0, flag=read(0x8005FB71, 1))
+    end = time.monotonic() + 30
+    while time.monotonic() < end and read(STATE_A) == state:
+        time.sleep(.3)
+    time.sleep(3); save('after_challenger')
+    check('the challenger leaves the 1P match for VS', read(STATE_A) != state, state=read(STATE_A))
     finish()
 
 
@@ -233,4 +298,5 @@ def practice_full():
     finish()
 
 
-{'demo': demo, 'debug': debug, 'vs': vs, 'practice': practice, 'onep': onep, 'practice_full': practice_full}[MODE]()
+{'demo': demo, 'debug': debug, 'vs': vs, 'practice': practice, 'onep': onep, 'practice_full': practice_full,
+ 'pause': pause, 'fever': fever}[MODE]()

@@ -178,6 +178,9 @@ authoritative entry list.
 | 8009A058 | Match_UpdateFrame | 13628 | ok | ok | game_flow/match_update_frame.c | Likely |
 | 8009AD30 | (D6 of Match_UpdateFrame) | 6348 | ok | ok | match_judge/match_judge.c (compiled, differential-tested 2026-11-17) | Confirmed |
 | 8008F864, 8008FA3C, 800905B8, 80099280, 8009DB04, 8009DDE0, 80091C00 | LampMeter_Init, LampMeter_Update, LampMeter_UpdateMatchFinale, Command_SelectNext, Practice_DrawHud, PracticeResult_DrawAndInput, HudPopup_JitterGlyph | 11,520 | ok | ok | match_judge/*.c (compiled, differential-tested 2026-11-18) | Confirmed |
+| 80091128..800919F4, 80091F40..80092814, 80093954..80093D84 | HudPopup_ResetSide, _UpdateSide, _Spawn, _StartMissText, _LayoutGlyphs, _DrawMissText, _DrawGlyphs, _DrawGlyph, _InitGlyphs, _UpdateGlyphs, _DrawSpinningGlyph, Hud_ResetMatchState, Hud_DrawMatchOverlay, Hud_DrawBothSides | 5,596 | ok | ok | match_judge/hud_popups.c (compiled, differential-tested 2026-11-18) | Confirmed |
+| 80096E04, 800966A4, 800988CC, 80098F04, 80099190, 8009E5D0, 8009E2F0, 80097834 | GameFlow_Update, Match_Update, MatchEnd_DecideWinner, MatchEnd_WaitIdleAndBranch, FeverTime_Update, Practice_Update, PracticeResult_Update, LoopSfx_UpdateFade | 5,792 | ok | ok | match_judge/match_flow.c (compiled, differential-tested 2026-11-18) | Confirmed |
+| 80097384, 8009747C, 8009752C | Pad_ReadPressedCheckConnected, Pause_CheckOpen, Pause_UpdateMenu | 808 | ok | ok | match_judge/retry_menu.c (compiled, differential-tested 2026-11-18) | Confirmed |
 | 8009D594 | VsMatch_Exit | 200 | ok | ok | game_flow/match_end_vs_practice.c | Likely |
 | 8009D65C | VsMatch_Update | 348 | ok | ok | game_flow/match_end_vs_practice.c | Likely |
 | 8009D7B8 | VsMatch_Init | 108 | ok | ok | game_flow/match_end_vs_practice.c | Likely |

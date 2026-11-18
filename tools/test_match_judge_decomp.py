@@ -40,7 +40,21 @@ STUBS = {0x80011F00: 'PadJudge_FinishBar', 0x80030600: 'Actor_SendEvent', 0x8001
          0x800976AC: 'Dancer_StartVibration', 0x80094104: 'CE_TimingNext', 0x80011700: 'PadJudge_OpenWindow',
          0x80090EA8: 'PolyFT4_DrawRotScaledCentered', 0x8001F970: 'Font_DrawText', 0x8001FC48: 'Font_DrawNumber',
          0x8002CF88: 'Sfx_StopAll', 0x8002CE88: 'Sound_CloseBanksFrom', 0x8002D574: 'Sound_SetMixLevel',
-         0x8002C9CC: 'Frame_EndCleanup', 0x80031E70: 'Match_ReplayReset', 0x8004B5CC: 'memset'}
+         0x8002C9CC: 'Frame_EndCleanup', 0x80031E70: 'Match_ReplayReset', 0x8004B5CC: 'memset',
+         0x8004633C: 'RotMatrix', 0x80045F4C: 'SetRotMatrix', 0x80045C3C: 'ApplyRotMatrixLV',   # GTE: not emulated
+         0x80035AA8: 'Xa_Update', 0x8002CFCC: 'Sound_UpdateVoiceSlots', 0x8002C7F0: 'Frame_Begin',
+         0x80035A80: 'Xa_RequestFade', 0x80035BE0: 'Xa_ApplyTrackVolume', 0x80035760: 'Xa_Play',
+         0x8002D050: 'Sfx_PlayInSlot', 0x8002D3C0: 'Sfx_SetSlotVolume', 0x80027A80: 'Actor_GetAnimStatus',
+         0x80027B10: 'Actor_RequestClip', 0x800313EC: 'Fever_LoadStep', 0x8001361C: 'Exe_FrameUpdateA',
+         0x8002F1EC: 'Exe_FrameUpdateB', 0x8001FD40: 'Font_TextWidth',
+         # Game Flow natives outside the unit under test (same bytes in both images)
+         0x800962F4: 'Match_Prepare', 0x80096A94: 'GameFlow_FinishMatch', 0x8009A058: 'Match_UpdateFrame',
+         0x80092D88: 'Continue_DrawCountdown', 0x80097B14: 'Hiro_PlayVoice',
+         0x8009999C: 'Chart_Load', 0x8009D824: 'Practice_LoadScene', 0x8009E568: 'Practice_ExitToMenu',
+         0x8009DD08: 'PracticeResult_StartReplayMusic', 0x8009DDA8: 'PracticeResult_WaitReplayEnd',
+         0x8009DDD4: 'PracticeResult_ResetChoice'}
+# Stubs that return a value: lui v0,hi / jr ra / lw v0,lo(v0) from a slot their hook fills from the state.
+RET_SLOTS = {'Actor_GetAnimStatus': 0x80170020, 'Fever_LoadStep': 0x80170024, 'Font_TextWidth': 0x80170028}
 NUMW_SLOT = 0x80170010      # Font_DrawNumber's returned width (set per state)
 RET = 0x80000300            # return sentinel for whole-routine runs (never executed)
 MS, SA = 0x8005FC18, 0x8005E2E8          # g_MatchSide (0x32 per side), g_SideAnim (0x24)
@@ -121,6 +135,11 @@ class Machine:
                                                                 0x03E00008, 0x8C420000 | RAND_SLOT & 0xFFFF))
         self.uc.mem_write(0x8001FC48 & 0x1FFFFFFF, struct.pack('<III', 0x3C020000 | NUMW_SLOT >> 16,
                                                                 0x03E00008, 0x8C420000 | NUMW_SLOT & 0xFFFF))
+        for a, n in STUBS.items():
+            if n in RET_SLOTS:
+                slot = RET_SLOTS[n]
+                self.uc.mem_write(a & 0x1FFFFFFF, struct.pack('<III', 0x3C020000 | slot >> 16, 0x03E00008,
+                                                              0x8C420000 | slot & 0xFFFF))
         self.image = bytes(self.uc.mem_read(0, 0x200000))    # pristine RAM, restored before every run
         for a in STUBS:
             self.uc.hook_add(UC_HOOK_CODE, self.on_stub, begin=a, end=a)
@@ -145,7 +164,14 @@ class Machine:
         if name is None:
             return
         regs = [uc.reg_read(r) for r in (R.UC_MIPS_REG_A0, R.UC_MIPS_REG_A1, R.UC_MIPS_REG_A2, R.UC_MIPS_REG_A3)]
-        if name == 'rand':
+        if name in RET_SLOTS:
+            vals = self.rets.get(name, [])
+            v = vals[self.ret_i.get(name, 0) % len(vals)] if vals else 0
+            self.ret_i[name] = self.ret_i.get(name, 0) + 1
+            self.w(RET_SLOTS[name], v, 4)
+            arg = bytes(uc.mem_read(regs[0] & 0x1FFFFFFF, 32)).split(b'\0')[0] if name == 'Font_TextWidth' else regs[0]
+            self.calls.append((name, arg, regs[1] if name == 'Font_TextWidth' else None))
+        elif name == 'rand':
             v = self.rand[self.rand_i] if self.rand_i < len(self.rand) else 0
             self.rand_i += 1
             self.w(RAND_SLOT, v, 4)
@@ -167,6 +193,18 @@ class Machine:
             st = [self.r(sp + 16 + 4 * k, 4) for k in range(5)]
             masks = (0xFF, 0xFF, 0xFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFF, 0xFFFF, 0xFFFFFFFF)
             self.calls.append((name,) + tuple(v & m for v, m in zip(regs + st, masks)))
+        elif name == 'RotMatrix':        # the GTE calls are recorded with the data they read
+            self.calls.append((name, regs[0], bytes(uc.mem_read(regs[0] & 0x1FFFFFFF, 6))))
+        elif name == 'SetRotMatrix':
+            self.calls.append((name, bytes(uc.mem_read(regs[0] & 0x1FFFFFFF, 32))))
+        elif name == 'ApplyRotMatrixLV':
+            self.calls.append((name, bytes(uc.mem_read(regs[0] & 0x1FFFFFFF, 12))))
+        elif name in ('Sfx_PlayInSlot', 'Actor_RequestClip'):
+            sp = uc.reg_read(R.UC_MIPS_REG_SP)
+            self.calls.append((name, *regs, self.r(sp + 16, 4)))
+        elif name in ('Sfx_SetSlotVolume', 'Xa_Update', 'Xa_RequestFade', 'Xa_ApplyTrackVolume', 'Xa_Play',
+                      'Chart_Load', 'Hiro_PlayVoice', 'Continue_DrawCountdown'):
+            self.calls.append((name, *regs[:{'Sfx_SetSlotVolume': 3, 'Xa_Play': 2}.get(name, 1)]))
         elif name == 'memset':           # a BIOS call in PsyQ; the test records it instead
             self.calls.append((name, regs[0], regs[1] & 0xFF, regs[2]))
         elif name in ('Sound_CloseBanksFrom', 'Sound_SetMixLevel'):
@@ -184,6 +222,7 @@ class Machine:
         self.uc.mem_write(0, self.image)
         self.calls = []
         self.rand, self.rand_i = rand_values, 0
+        self.rets, self.ret_i = state.get('rets', {}), {}
         for a, v, n in state['mem']:
             self.w(self.L(a), self.L(v) if a in (0x80060E30, 0x80060E38) else v, n)
         for reg in (R.UC_MIPS_REG_V0, R.UC_MIPS_REG_V1, R.UC_MIPS_REG_A0, R.UC_MIPS_REG_A1, R.UC_MIPS_REG_A2,
@@ -564,6 +603,10 @@ def practice_state(rng):
         add(a, rng.randrange(1 << 32), 4)
     add(0x80060CC4, rng.randrange(256), 1)
     add(0x8005FC92, rng.randrange(256), 1)
+    for s in range(2):                                   # g_PadStatus: 4 standard, 7 analog, error byte
+        add(0x800606FC + 2 * s, rng.choice([0x4000, 0x4000, 0x7000, 0x7001, 0x5000, 0, 0x4012]), 2)
+    add(0x8005FC07, rng.choice([0, 0, 1]), 1)            # g_PauseActive
+    add(0x8005E6A4, rng.choice([1, 2, 3]), 2)
     return dict(mem=mem), []
 
 
@@ -575,7 +618,8 @@ class PracticeScreensDifferential(LampMeterDifferential):
     def test_mutations_are_detected(self):
         src = T.PRACTICE_SCREENS.read_text()
         for old, new in [('(rest + 2) >> 2', '(rest + 1) >> 2'), ('(s16)(w + 0x7A)', '(s16)(w + 0x7B)'),
-                         ('g_NextState = 6;', 'g_NextState = 5;'), ('if ((pad & 0xA000) != 0xA000)', 'if (1)')]:
+                         ('Menu_Choose(pad, 0x8000, 0x2000);', 'Menu_Choose(pad, 0x2000, 0x8000);'),
+                         ('        g_FlowSubStep = 0;\n        Menu_Confirm();', '        Menu_Confirm();')]:
             with self.subTest(old):
                 self.assertIn(old, src)
                 path = T.PRACTICE_SCREENS.with_name('practice_screens_mutant.c')
@@ -619,6 +663,275 @@ class HudPopupDifferential(LampMeterDifferential):
                     a = self.pairs[0][0]
                     self.assertIsNotNone(self.compare(a, Machine(compiled, self.main, entry=a.entry, stop=RET), 2000, 5),
                                          f'mutation not detected: {new}')
+                finally:
+                    path.unlink(missing_ok=True)
+
+
+POPUPS = 0x8009EF70
+
+
+def popups_state(rng):
+    """Random match-HUD state for Hud_DrawMatchOverlay / Hud_ResetMatchState: both pop-up sides,
+    letters in every state, the lamp meter (lamp_state), the result banner and the HUD it draws.
+    Word types stay as play makes them: 0..5, or < 0 only as a MISS text with no letters shown."""
+    lamp, rand_values = lamp_state(rng)
+    mem = list(lamp['mem'])
+    add = lambda a, v, n: mem.append((a, v, n))
+    add(0x8005E6A4, rng.choice([0, 1, 2, 3, 3]), 2)
+    add(0x8005E7BC, rng.choice([0, 1, 2, 3, 4, 4, 5, 5, 6, 7]), 4)
+    add(0x8005FBB8, rng.randrange(2), 1)
+    add(0x8005FB89, rng.choice([0, 1, 2, 3, 4]), 1)
+    add(0x8009EE00, rng.choice([0, 100, 0x8A, 0x8B, 0x8C, 200, rng.randrange(0x10000)]), 2)
+    add(0x80052E10, 0x80190000, 4)                                   # g_PrimNext
+    add(0x8005FBC8, rng.choice([0, 1, 1]), 1)
+    add(0x8005E7C4, rng.choice([0, 0, 1]), 1)
+    add(0x8005E6A6, rng.choice([0, 0, 1]), 1)
+    add(0x8005FC04, rng.choice([60, 80, 96, 120, rng.randrange(1, 200), -rng.randrange(1, 50)]) & 0xFFFF, 2)
+    for s in range(2):
+        m = MS + s * 0x32
+        add(m + 0x16, rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, rng.randrange(0, 9)]), 2)
+        add(m + 0x29, rng.choice([0, 0, 1]), 1)
+        add(m + 0x2E, rng.choice([0, 0, 1]), 1)
+        add(m + 0x1B, rng.randrange(3), 1)
+        add(0x8005FBE8 + 4 * s, rng.randrange(0, 100000), 4)
+        add(0x8005FBBC + s, rng.randrange(3), 1)
+        act = ACTOR[s]
+        add(0x80060E30 + 8 * s, act, 4)
+        add(act + 4, rng.randrange(18), 1)
+        add(act + 6, rng.randrange(2), 1)
+        side = POPUPS + s * 0x226
+        add(side + 0x224, rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8]), 1)
+        add(side + 0x225, rng.randrange(2), 1)
+        for k in range(2):
+            w = side + k * 0x114
+            state = rng.choice([0, 0, 1, 2, 2, 3, 4, 4, 5])
+            typ = rng.choice([0, 1, 2, 3, 4, 5, 3, 4, 5])
+            miss = rng.choice([0, 0, 1])
+            step = rng.choice([0, -3, 1, 16, 40, 96, rng.randrange(-5, 200)])
+            if state in (1, 2) and rng.random() < 0.2:                  # MISS text only
+                typ, miss = rng.choice([-1, -2, -3]), 1
+                step = 0 if state == 2 else step
+            for j in range(8):
+                g = w + 0x20 * j
+                add(g, rng.randrange(1 << 128), 16)                        # angles, spin
+                add(g + 0x10, rng.choice([0x1000, 0xE00, rng.randrange(0x10000)]), 2)
+                add(g + 0x12, rng.randrange(1 << 64), 8)                   # x, y, home
+                add(g + 0x1A, rng.choice([0, 1, 8, 15, 16, rng.randrange(-4, 40)]) & 0xFFFF, 2)
+                add(g + 0x1C, rng.choice([0, 1, 8, 16, 24, rng.randrange(-4, 40)]) & 0xFFFF, 2)
+                add(g + 0x1E, rng.choice([0, 1, 2, 3, 3, 4, 0xFF]), 1)
+            add(w + 0x100, rng.choice([0, 0, 5, 40, rng.randrange(-5, 200)]) & 0xFFFF, 2)
+            add(w + 0x102, step & 0xFFFF, 2)
+            add(w + 0x104, state, 1)
+            add(w + 0x105, typ & 0xFF, 1)
+            add(w + 0x106, miss, 1)
+            add(w + 0x108, rng.choice([0, 10, 60, rng.randrange(-5, 100)]) & 0xFFFF, 2)
+            add(w + 0x10A, rng.choice([0, 0, 45, 60, -1, rng.randrange(-5, 100)]) & 0xFFFF, 2)
+            add(w + 0x10C, rng.randrange(1 << 32), 4)
+            add(w + 0x110, rng.choice([0, 1, 2, 3, 4]), 2)
+    return dict(mem=mem), rand_values + [rng.randrange(0, 32768) for _ in range(120)]
+
+
+class HudPopupsDifferential(LampMeterDifferential):
+    """Hud_DrawMatchOverlay (80093AD4, which runs the whole pop-up system, the lamp meter and the
+    HUD) and Hud_ResetMatchState (80093954) against hud_popups.c."""
+    state = staticmethod(popups_state)
+    entries = (0x80093AD4, 0x80093954)
+
+    def test_mutations_are_detected(self):
+        src = T.HUD_POPUPS.read_text()
+        for old, new in [('p->text_y = 0xB4;', 'p->text_y = 0xB5;'),
+                         ('l->scale = (s16)((sn * 3) >> 1) + 0x1000;', 'l->scale = (s16)((sn * 3) >> 1) + 0x1001;'),
+                         ('* 7 + 3)) << 15) >> 16;', '* 7 + 4)) << 15) >> 16;'),
+                         ('if (g_ResultBannerTimer > 0x8B)', 'if (g_ResultBannerTimer > 0x8C)'),
+                         ('fx->cur_left.r = fx->cur_left.g = 0; fx->cur_left.b = 0x7F;', 'fx->cur_left.r = fx->cur_left.g = 0; fx->cur_left.b = 0x7E;'),
+                         ('c[k][1] = k & 2 ? hh : -hh;', 'c[k][1] = k & 1 ? hh : -hh;'),
+                         ('l->spin_z = rand() % 64 + 64;', 'l->spin_z = rand() % 63 + 64;')]:
+            with self.subTest(old[:30]):
+                self.assertIn(old, src)
+                path = T.HUD_POPUPS.with_name('hud_popups_mutant.c')
+                try:
+                    path.write_bytes(src.replace(old, new, 1).encode())
+                    _, compiled, _ = images(self.work / 'mutant', {T.HUD_POPUPS: path})
+                    found = None
+                    for e, (a, _) in zip(self.entries, self.pairs):
+                        found = found or self.compare(a, Machine(compiled, self.main, entry=e, stop=RET), 2000, 5)
+                    self.assertIsNotNone(found, f'mutation not detected: {new[:40]}')
+                finally:
+                    path.unlink(missing_ok=True)
+
+
+def flow_state(rng):
+    """Random state for the match flow (match_flow.c): flow phase/step/sub-step, scores, pads, the
+    challenger banner, CONTINUE, match end, Fever, Practice recording and replay, the loop-sound
+    envelope. Divisors stay as play makes them (envelope durations >= 2). Practice's HUD and result
+    screen run too, so the Practice state (practice_state) is laid down first."""
+    mem = list(practice_state(rng)[0]['mem'])
+    add = lambda a, v, n: mem.append((a, v, n))
+    add(0x8005E7B8, rng.choice([0, 1, 1, 1, 2, 3, 4]), 4)
+    add(0x8005E7BC, rng.choice(range(10)), 4)
+    add(0x8005E7C0, rng.choice([0, 1, 2, 3, 4, 5, 6, 7, -1 & 0xFFFFFFFF]), 4)
+    add(0x8005E6A4, rng.choice([0, 1, 1, 2, 2, 3]), 2)
+    add(0x8005FBB8, rng.randrange(2), 1)
+    add(0x8005FB89, rng.choice([0, 1, 2, 3]), 1)
+    s0 = rng.randrange(0, 60000)
+    s1 = rng.choice([s0, s0 + rng.randrange(-999, 1000), rng.randrange(0, 60000)])
+    add(0x8005FBE8, s0, 4)
+    add(0x8005FBEC, s1 & 0xFFFFFFFF, 4)
+    add(0x8005F7D8, rng.choice([rng.randrange(100, 400), 0, 300, -rng.randrange(1, 300) & 0xFFFF]), 2)
+    stage = 0x80173000
+    add(0x8008A2C8, stage, 4)
+    add(stage, rng.choice([0, 3, 11, 11, rng.randrange(256)]), 1)
+    add(0x801EA08C, rng.choice([0, 1, 2]), 1)
+    add(0x801CC4F8, rng.randrange(1 << 32), 4)
+    add(0x801CC4D8, rng.randrange(1 << 16) & 0x0101, 2)
+    for s in range(2):
+        act = ACTOR[s]
+        add(0x80060E30 + 8 * s, act, 4)
+        add(act + 4, rng.randrange(18), 1)
+        add(act + 0x824, 0x80174F00 + s * 0x40, 4)
+        add(0x80174F08 + s * 0x40, rng.randrange(1 << 32), 4)
+        add(0x8005FB90 + 4 * s, rng.choice([rng.randrange(18), 10, 14]), 4)
+        for k in range(2):
+            add(0x8005FD60 + s * 8 + 2 * k, rng.choice([0, 0, 1, 0x800, 0x801, 0x801, 0xF0, 0x40, rng.randrange(0x10000)]), 2)
+        add(0x8005E302 + s * 0x24, rng.choice([0xFFFF, rng.randrange(0x200)]), 2)
+        add(0x8005E304 + s * 0x24, rng.randrange(1 << 32), 4)
+    for slot in (0x0E, 0x11, 0x12):
+        add(0x8006EEE8 + slot * 8, rng.choice([0xFFFF, 0xFFFF, 0xFFFF, 0x101]), 2)
+    add(0x8008A350, rng.choice([0xFFFF, 0xFFFF, 5]), 2)
+    add(0x8005E520, rng.choice([0, 0, 0, 1]), 4)
+    add(0x8005FBB0, rng.choice([0, 0, 1, 2]), 1)
+    for a in (0x8005F7D4, 0x8008A358, 0x8008A34C):
+        add(a, rng.choice([0, 1000, rng.randrange(1 << 32)]), 4)
+    add(0x8008A354, rng.choice([0, 100, 0xB4, 200, rng.randrange(0, 20000)]), 4)
+    add(0x8005FB5A, rng.choice([100, 0xB4, 0xB5, 300, rng.randrange(0, 20000)]), 2)
+    add(0x801CC4D4, rng.randrange(2), 1)
+    add(0x8005FB71, rng.choice([0, 0, 0, 1, 40, 0x5D, 0x5E, 0x5F, 0x60]), 1)
+    add(0x8005FC07, rng.choice([0, 0, 1]), 1)
+    add(0x8005F7C8, rng.choice([0, 1, 1]), 1)
+    add(0x8005FC0C, rng.choice([0xFF, 0, 1, 2, 5, 9]), 1)
+    add(0x801CC4D0, rng.choice([1, 2, 60, 120, -3 & 0xFFFFFFFF]), 4)
+    add(0x8006EE8C, rng.choice([1, 1, 2, 3]), 4)
+    add(0x8005E6A6, 0, 1)
+    add(0x80052E10, 0x80190000, 4)
+    add(0x8006EE74, 0x80180000, 4)
+    add(0x8005F7C4, rng.choice([0, 0, 1]), 4)
+    rec = 0x80175000
+    add(0x801CC500, rec, 4)
+    count = rng.randrange(0, 12)
+    add(rec + 0x800, count, 4)
+    add(rec + 0x804, rng.choice([0, count, rng.randrange(0, 14)]), 4)
+    for i in range(14):
+        add(rec + 8 * i, rng.choice([0, 50, rng.randrange(0, 20000)]), 2)
+        add(rec + 8 * i + 2, rng.choice([0xFFFF, rng.randrange(0x200)]), 2)
+        add(rec + 8 * i + 4, rng.randrange(1 << 32), 4)
+    add(0x801CC504, rng.choice([0, 0x30, 0x40, rng.randrange(0, 0x60)]), 4)
+    add(0x801CC508, rng.choice([0, 1]), 1)
+    add(0x8005FC02, rng.choice([0, 1]), 1)
+    add(0x8005FB62, rng.choice([0xFFFF, 0, 0, 1, 1, 2, 2, 3, 0xFFFE]), 2)
+    dur = rng.choice([2, 3, 50, 0x50, 100, rng.randrange(2, 200)])
+    add(0x8005FBB2, dur, 2)
+    add(0x8005FBBA, rng.choice([0, 1, dur // 2 - 1, dur // 2, dur - 1, dur, rng.randrange(0, dur + 3)]), 2)
+    for a in (0x8005FBF0, 0x8005FC0B, 0x8005FC10, 0x8005FC83):
+        add(a, rng.choice([0, 7, 0x14, 0x55, 0x7F, rng.randrange(256)]), 1)
+    rets = {'Actor_GetAnimStatus': [rng.randrange(4) for _ in range(2)],
+            'Fever_LoadStep': [rng.choice([0, 0, 1])], 'Font_TextWidth': [rng.choice([0, 100, 200, 0x300])]}
+    # Focused scenarios for paths a uniform draw rarely reaches (later writes win).
+    k = rng.randrange(6)
+    side = rng.randrange(2)
+    beats = rng.randrange(100, 400)
+    if k == 0:                                         # CONTINUE about to reach 0 or game over
+        for a, v, n in ((0x8005E7B8, 1, 4), (0x8005E7BC, 8, 4), (0x8005F7C8, 1, 1),
+                        (0x8005E7C0, rng.choice([0, 0, 1]), 4), (0x8005FC0C, rng.choice([1, 1, 2]), 1),
+                        (0x801CC4D0, rng.choice([1, 2, 61, 121]), 4), (0x8005FBB8, side, 1)):
+            add(a, v, n)
+    elif k == 1:                                       # winner decided with both above the Fever line
+        s0 = beats * 24000 // 256 + rng.randrange(0, 20000)
+        s1 = s0 + rng.choice([-1000, -999, -998, 998, 999, 1000])
+        for a, v, n in ((0x8005E7C0, 1, 4), (0x8005E6A4, 2, 2), (0x8005FB89, 0, 1), (0x8005F7D8, beats, 2),
+                        (0x80173000, 0, 1), (0x8005FBE8, s0, 4), (0x8005FBEC, s1, 4)):
+            add(a, v, n)
+        rets['Actor_GetAnimStatus'] = [1, 1]
+    elif k == 2:                                       # Practice announcer at its thresholds
+        sc = beats * rng.choice([15000, 21000]) // 256 + rng.choice([-1, 0, 0, 1])
+        for a, v, n in ((0x8005E7B8, 1, 4), (0x8005E7BC, rng.choice([4, 5]), 4), (0x8005F7C8, 1, 1),
+                        (0x8005FC07, 0, 1), (0x801CC508, 0, 1), (0x8005E6A4, 3, 2), (0x8005FBB8, side, 1),
+                        (0x8005F7D8, beats, 2), (0x8005FBE8 + 4 * side, sc, 4)):
+            add(a, v, n)
+    elif k == 3:                                       # Practice replay with a due entry
+        i = rng.randrange(0, 10)
+        for a, v, n in ((0x8005E7B8, 2, 4), (0x8005E7BC, 1, 4), (rec + 0x800, i + rng.randrange(1, 3), 4),
+                        (rec + 0x804, i, 4), (rec + 8 * i, 50, 2), (0x8008A354, 1000, 4),
+                        (rec + 8 * i + 2, rng.choice([0xFFFF, 0x8000, 5, 0x120]), 2)):
+            add(a, v, n)
+    return dict(mem=mem, rets=rets), [rng.choice([0, 64, rng.randrange(0, 32768)]) for _ in range(8)]
+
+
+class MatchFlowDifferential(LampMeterDifferential):
+    """GameFlow_Update, the match-end and Fever steps, Practice_Update and LoopSfx_UpdateFade against
+    match_flow.c, each at its native entry."""
+    state = staticmethod(flow_state)
+    entries = (0x80096E04, 0x800988CC, 0x80098F04, 0x80099190, 0x8009E5D0, 0x80097834)
+
+    def test_mutations_are_detected(self):
+        src = T.MATCH_FLOW.read_text()
+        for old, new in [('g_ContinueTimer = 120;', 'g_ContinueTimer = 121;'),
+                         ('if (d < 1000) g_FeverMode = 2;', 'if (d < 999) g_FeverMode = 2;'),
+                         ('g_FlowStep = g_GameType == 1 && g_ActiveSide != g_MatchWinner - 1 ? 8 : 9;',
+                          'g_FlowStep = g_GameType == 1 ? 8 : 9;'),
+                         ('if (g_ChartFirstBeatFrame < 0xB5)', 'if (g_ChartFirstBeatFrame < 0xB4)'),
+                         ('threshold(g_ChartScoringBeats, 21000)', 'threshold(g_ChartScoringBeats, 21001)'),
+                         ('if (g_ChallengerFlag > 0x5F)', 'if (g_ChallengerFlag > 0x5E)'),
+                         ('        if (t >= half) {', '        if (t > half) {'),
+                         ('if ((s16)e[1] >= 0) {', 'if (1) {')]:
+            with self.subTest(old[:30]):
+                self.assertIn(old, src)
+                path = T.MATCH_FLOW.with_name('match_flow_mutant.c')
+                try:
+                    path.write_bytes(src.replace(old, new, 1).encode())
+                    _, compiled, _ = images(self.work / 'mutant', {T.MATCH_FLOW: path})
+                    found = None
+                    for e, (a, _) in zip(self.entries, self.pairs):
+                        found = found or self.compare(a, Machine(compiled, self.main, entry=e, stop=RET), 3000, 5)
+                    self.assertIsNotNone(found, f'mutation not detected: {new[:40]}')
+                finally:
+                    path.unlink(missing_ok=True)
+
+
+def pause_state(rng):
+    """Pause_CheckOpen / Pause_UpdateMenu: pads (incl. both up and down), pad status, pause flag, choice."""
+    st, _ = practice_state(rng)
+    mem = st['mem']
+    for s in range(2):
+        mem.append((0x8005FD60 + s * 8 + 2, rng.choice([0, 0x800, 0x40, 0x1000, 0x4000, 0x5000, 0x1840,
+                                                       rng.randrange(0x10000)]), 2))
+    mem.append((0x8006EE8C, rng.choice([1, 2]), 4))
+    mem.append((0x8005E7C0, rng.choice([0, 5, 100]), 4))
+    return dict(mem=mem), []
+
+
+class RetryMenuDifferential(LampMeterDifferential):
+    """Pause_CheckOpen (8009747C) and Pause_UpdateMenu (8009752C) against retry_menu.c (with
+    Pad_ReadPressedCheckConnected run inside them)."""
+    state = staticmethod(pause_state)
+    entries = (0x8009747C, 0x8009752C)
+
+    def test_mutations_are_detected(self):
+        src = T.RETRY_MENU.read_text()
+        for old, new in [('((st >> 12) == 4 || (st >> 12) == 7)', '((st >> 12) == 4)'),
+                         ('*pressed = g_Pad[1] | g_Pad[5];', '*pressed = g_Pad[1];'),
+                         ('g_FlowSubStep = 0;\n    RetryMenu_Draw', 'g_FlowSubStep = 1;\n    RetryMenu_Draw'),
+                         ('Sfx_Play(0x10B, -1, -1, -1);', 'Sfx_Play(0x10C, -1, -1, -1);'),
+                         ('if ((pressed & (first | second)) != (first | second))', 'if (1)')]:
+            with self.subTest(old[:30]):
+                self.assertIn(old, src)
+                path = T.RETRY_MENU.with_name('retry_menu_mutant.c')
+                try:
+                    path.write_bytes(src.replace(old, new, 1).encode())
+                    _, compiled, _ = images(self.work / 'mutant', {T.RETRY_MENU: path})
+                    found = None
+                    for e, (a, _) in zip(self.entries, self.pairs):
+                        found = found or self.compare(a, Machine(compiled, self.main, entry=e, stop=RET), 3000, 5)
+                    self.assertIsNotNone(found, f'mutation not detected: {new[:40]}')
                 finally:
                     path.unlink(missing_ok=True)
 
@@ -694,7 +1007,9 @@ class RelinkedRoutines(unittest.TestCase):
 
     def test_routines(self):
         for state, entries in ((lamp_state, (0x8008FA3C, 0x800905B8, 0x8008F864)), (practice_state, (0x8009DB04, 0x8009DDE0)),
-                               (popup_state, (0x80091C00,))):
+                               (popup_state, (0x80091C00,)), (popups_state, (0x80093AD4, 0x80093954)),
+                               (pause_state, (0x8009747C, 0x8009752C)),
+                               (flow_state, (0x80096E04, 0x800988CC, 0x80098F04, 0x80099190, 0x8009E5D0, 0x80097834))):
             for e in entries:
                 with self.subTest(hex(e)):
                     self.state = staticmethod(state)
