@@ -25,38 +25,10 @@
  */
 #include "../readable/bag2_game_flow_types.h"
 
-/* ---- globals (main executable BSS / data, Game Flow data) ---------------------------- */
-extern s32 g_FlowStep;            /* @0x8005E7BC */
-extern u8  g_BarJudged;           /* @0x8005FC01 */
-extern s16 g_BarBeat;             /* @0x8005FB74 */
-extern s16 g_BeatTimes[];         /* @0x8005F7E0 */
-extern s8  g_JudgeWindowGood;     /* @0x8005FBF1 */
-extern s8  g_JudgeWindowPerfect;  /* @0x8005FB4B */
+#include "match_bss.h"
+/* Outside that span: their own address-marked externs. */
 extern s32 g_XaClock;             /* @0x8008A354 */
-extern MatchSide g_MatchSide[2];  /* @0x8005FC18 */
-extern SideAnim  g_SideAnim[2];   /* @0x8005E2E8 */
-extern u8  g_JudgeTick;           /* @0x8005FBC8 */
-extern s16 g_GameType;            /* @0x8005E6A4 */
-extern s8  g_ActiveSide;          /* @0x8005FBB8 */
-typedef struct ActorSlot { u8 *actor; void *obj; } ActorSlot;
-extern ActorSlot g_Actors[2];     /* @0x80060E30 */
-extern s16 g_BeatAheadIndex;      /* @0x8005FBDA */
-extern u8  g_SectionTurn;         /* @0x8005FB4A */
-extern s32 g_DanceRateTotal[2];   /* @0x8005FB98 */
-extern s32 g_JustCommandTotal[2]; /* @0x8005FBF8 */
-extern s32 g_PerfectCount[2];     /* @0x8005FC88 */
-extern s32 g_GoodCount[2];        /* @0x8005FC98 */
-extern s16 g_QueuedBeatSound;     /* @0x8005F7C2 */
-extern u8  g_CommandsStarted;     /* @0x8005FC06 */
-extern s16 g_SectionBeatsLeft;    /* @0x8005FB48 */
-extern u8  g_TurnOwner;           /* @0x8005FBDE */
-extern s32 g_Score[2];            /* @0x8005FBE8 */
-extern u8  g_BonusBars[2];        /* @0x8005FBDC */
-extern u8  g_ScoreFlashRequest[2];/* @0x8005FBC6 */
-extern u8  g_ScoreShakeRequest[2];/* @0x8005FC12 */
-extern s32 g_BigMoveCount[2];     /* @0x8005FBD0 */
 extern s16 g_SfxSide;             /* @0x80080676 */
-extern u8  g_NextSectionType;     /* @0x8005FC0D */
 /* Character tables (main executable). The relink moves the first two (tools/native_tables.py
  * HitReactionClip, VoiceGroup) and remaps these references by data flow. */
 extern const u8  g_HitReactionClip[][2]; /* @0x800527D0 {clip, effect} per attacker id */
@@ -106,6 +78,7 @@ static int end_pose(const u8 *actor)
 /* D6b, the CPU part: decide what a CPU side entered this bar. */
 static void cpu_judge(int s, MatchSide *S, SideAnim *J, u8 *actor, int incoming)
 {
+    MATCH_BSS;
     int v;
     J->input_time = 0;
     if ((int)J->steps_entered < (int)S->command_len - 1 ||
@@ -150,6 +123,7 @@ void Match_JudgeBar(int human0, int human1)
     MatchSide *S;
     SideAnim *J;
     u8 *actor;
+    MATCH_BSS;
 
     if (g_FlowStep >= 4 || g_BarJudged != 0 ||
         g_XaClock < g_BeatTimes[g_BarBeat + 3] + g_JudgeWindowGood)

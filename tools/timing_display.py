@@ -22,7 +22,11 @@ SOURCE = ROOT / 'decomp/timing_display/timing_display.c'
 # linked with the HUD unit. Extra per-file flags: relayout.py ends a value at a call (o32), so
 # interprocedural register allocation must not keep a lui value live across a same-unit call.
 MATCH_JUDGE = ROOT / 'decomp/game_flow/match_judge/match_judge.c'
-SOURCES = {SOURCE: [], MATCH_JUDGE: ['-fno-ipa-ra']}
+COMMAND_SELECT = ROOT / 'decomp/game_flow/match_judge/command_select.c'
+MATCH_BSS = ROOT / 'decomp/game_flow/match_judge/match_bss.h'
+# Rebuilt native routines (2026-11-18): -fschedule-insns fills more load/branch delay slots (smaller).
+REBUILT = ['-fno-ipa-ra', '-fschedule-insns']
+SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [
@@ -71,8 +75,13 @@ SLOTS = [
     # instructions are D6_STUB; no branch, jump or data word in Game Flow points into the
     # rest (checked against the 2026-11-17 Studio bytes), so it is plain room with no entry.
     (None, 0x8009AD44, 0x8009C5FC - 0x8009AD44),
+    # 2026-11-18, for space: native routines rebuilt as compact C (decomp/game_flow/match_judge/),
+    # exact instruction ranges, entry kept as j body / nop. No CE edits and no references into them.
+    ('Command_SelectNext', 0x80099280, 0x4C8),
 ]
-BINDINGS = dict(TimingGauge_TimeToX=0x80097D08, Command_SelectNext=0x80099280,
+# Slots added after the HUD unit's placement was fixed: the HUD is packed without them first.
+LATE_SLOTS = {0x8009AD44, 0x80099280}
+BINDINGS = dict(TimingGauge_TimeToX=0x80097D08,
     TimingGauge_ScaleToPixels=0x80097C98, Tile_AddRect=0x8002E96C,
     PolyFT4_DrawScaledCentered_Exe=0x8002D68C, ButtonGlowColor=0x8009EC44,
     ButtonPopup_X=0x8009EC64, PadJudge_ReadBar=0x80011C3C, Cpu_AdvanceCommandInput=0x80099DC0,
@@ -82,13 +91,13 @@ BINDINGS = dict(TimingGauge_TimeToX=0x80097D08, Command_SelectNext=0x80099280,
     LoadImage=0x80048234, DrawSync=0x80047F88, rand=0x8004B5DC, SetPolyFT4=0x8004AE6C,
     SetSemiTrans=0x8004AD9C, Pad_ReadPressedCheckConnected=0x80097384)
 # Explicit runtime-global bindings, kept separate in compiler relocation pairs.
-for _source in SOURCES:
+for _source in [*SOURCES, MATCH_BSS]:
     for _m in re.finditer(r'extern [^;]*?\b(\w+)(?:\[[^\]]*\])*;\s*/\* @0x([0-9A-Fa-f]{8})\b[^*]*\*/',
                           _source.read_text()):
         if BINDINGS.setdefault(_m[1], int(_m[2], 16)) != int(_m[2], 16):
             raise ValueError('Conflicting address for ' + _m[1])
 # Callees of match_judge.c: native exe and Game Flow routines at their unchanged entries.
-BINDINGS.update(PadJudge_FinishBar=0x80011F00, Actor_SendEvent=0x80030600, Actor_StartEffect=0x80019AE0,
+BINDINGS.update(PadJudge_OpenWindow=0x80011700, PadJudge_FinishBar=0x80011F00, Actor_SendEvent=0x80030600, Actor_StartEffect=0x80019AE0,
     Sfx_Play=0x8002D230, Score_UpdateTier=0x800986A8, Dancer_StartVibration=0x800976AC)
 CALLS = {0x8009AC6C: ('PadJudge_ReadBar', 'CE_TimingRead'),
          0x8009ACA4: ('PadJudge_ReadBar', 'CE_TimingRead'),
@@ -129,7 +138,7 @@ def digest(data):
 
 
 def inputs():
-    paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
+    paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
     return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
 
@@ -183,15 +192,15 @@ def compile_code(work=None, override=None):
     # Eight-byte public tail-call wrappers fit directly at their native entry,
     # without a second jump/nop veneer. All reviewed ranges remain unchanged.
     sizes = dict(sections)
-    direct = {name for name,_,_ in SLOTS if name and sizes['.text.'+name] == 8}
+    direct = {name for name,_,_ in SLOTS if name and sizes.get('.text.'+name) == 8}
     roots = {'.text.'+name for name in direct}
     # Two stages: the HUD unit is packed into the slots it had before D6 existed, exactly as
     # before (its placement and bytes stay put); further units then fill what is left.
     capacities = [size-8 if name else size for name,_,size in SLOTS]
-    d6 = next(i for i,(_,a,_) in enumerate(SLOTS) if a == 0x8009AD44)
-    room, capacities[d6] = capacities[d6], 0
+    late = {i: capacities[i] for i,(_,a,_) in enumerate(SLOTS) if a in LATE_SLOTS}
+    for i in late: capacities[i] = 0
     placements = pack([(n,z) for n,z in sections if n not in roots and ':' not in n], capacities)
-    capacities[d6] = room
+    for i, room in late.items(): capacities[i] = room
     placements = [a+b for a,b in zip(placements, pack([(n,z) for n,z in sections if ':' in n], capacities))]
     placements = [(['.text.'+name] if name in direct else [])+items
                   for (name,_,_),items in zip(SLOTS,placements)]
