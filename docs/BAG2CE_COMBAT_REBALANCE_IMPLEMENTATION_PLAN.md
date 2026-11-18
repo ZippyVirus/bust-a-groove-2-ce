@@ -7,6 +7,7 @@
 | Base commit | `cf3d5c4` (tip of local `candidate-20261110`, the integrated candidate) |
 | Written | 2026-11-17, planning phase. No gameplay code, game data, Studio bytes or disc image was changed. |
 | Executor | Claude Opus 5.5, following section 17 |
+| Design decisions | All ten answered by the user on 2026-11-17; see section 16.2. |
 
 **Evidence labels used throughout**
 
@@ -41,10 +42,10 @@ address-marked externs, never literals.
    circles, so the HUD, the JAMMER hint, the CPU gate and every character overlay keep working. The
    circle animation only counts down today and reads out of bounds if the count rises; that must be
    fixed in Phase 1. Partial fill is one extra clipped sprite from the existing sheet.
-5. **Heavy attacks: recommend the command-completion input (Candidate B).** It needs no change to the
-   pad judge, works for the CPU and at 30 fps, and ties heavy attacks to rhythm skill. Hold-and-release
-   (Candidate A) is technically viable (release edges are recorded at 60 Hz) and is kept as a
-   switchable alternative. This is a user decision (D1).
+5. **Heavy attacks use the command-completion input (Candidate B), chosen by the user.** It needs no
+   change to the pad judge, works for the CPU and at 30 fps, and ties heavy attacks to rhythm skill.
+   Hold-and-release (Candidate A) was found technically viable (release edges are recorded at 60 Hz)
+   but is not built.
 6. **Knockdown length is configurable.** Clips are time-fitted to a duration in ticks, so 1, 2 or 3
    bar knockdowns are supported by the animation system [S]; the look at 1.5x and 3x speed needs an
    emulator check. No knockdown in the plan is longer than vanilla's.
@@ -384,7 +385,13 @@ int Combat_ProfileFor(int side);
 Order of tests: bound roster id (`g_RosterBound[side]`, `g_Roster[side]`) first; then `actor[4]`
 with `g_PlayerCostume[side]` for id 0 (costumes 4 and 5 are Hamm, 2 and 3 Frida); then the plain id.
 Phase 2 maps Hiro 8, Hamm, Pinky 21 and Pander 6 to their rows and everything else to row 0
-(generic). Whether Hiro (1G), roster id 35, uses Hiro's row is decision D4.
+(generic).
+
+**Alternate versions are separate identities (user decision).** Hiro (1G), roster id 35, does not
+use Hiro's row, and no 1st Groove variant inherits its counterpart's effects. In the prototype every
+alternate version uses the generic row; each gets its own row and effects in Phase 4. The lookup
+must therefore never fall back to `BaseCharacter[id]` for a profile. Costumes of one character
+(Hamm's 4 and 5, a native character's second costume) are the same identity.
 
 ### 4.5 Event flow inside `Match_JudgeBar`
 
@@ -498,10 +505,10 @@ it is the right event: preliminary inputs earn nothing, so a 7-step Mix command 
 | Arms a solo steal | no | yes |
 | Effect | none | none |
 | Attacker animation | the character's own Jammer clip and overlay effect, unchanged | same |
-| Victim animation | flinch (see 9.2) | the attacker's reaction clip, time-fitted to 2 bars |
+| Victim animation | the victim's own one-foot miss stagger (see 9.2) | the attacker's reaction clip, time-fitted to 2 bars |
 
-Generic recharge rate is 1.00x. Whether generic heavy should instead be vanilla's 2 turns is
-decision D2.
+Generic recharge rate is 1.00x. The 1-turn generic heavy is the user's choice over vanilla's 2 turns,
+so that only Power characters knock down for two.
 
 ### 5.5 Compatibility rules
 
@@ -614,7 +621,8 @@ All numbers are provisional defaults in `combat_tuning.json`.
   sprite); circle, cross and square are symmetric; triangle stays upright.
 - **CPU victims** cannot see the HUD. For them Gravity gives the affected commands an extra slip
   chance (`steps_entered = -1` with probability `gravity_cpu_slip`, default 35% and 60%).
-- Which transforms to use is decision D6.
+- These transforms (mirror for light, rotation with hidden guidance for heavy) are confirmed by the
+  user.
 
 ---
 
@@ -635,8 +643,8 @@ All numbers are provisional defaults in `combat_tuning.json`.
 | CPU | synthetic flag | synthetic flag |
 | Fit with the design goal | a pure execution test, independent of the dance | a heavy attack requires dancing the command: rhythm skill gates combat power |
 
-**Recommendation: build B as the default and keep A behind `heavy_input_mode`** (0 = B, 1 = A) so
-both can be played before the choice is fixed (decision D1). Reasons: B has no pad-judge risk, is
+**Decided by the user: Candidate B.** Candidate A is not built; the table above stays as the record
+of why, and of what A would need if it is ever wanted. Reasons for B: it has no pad-judge risk, is
 testable with the existing harness, and expresses the project's hybrid goal. Its known costs:
 
 - Heavy difficulty differs by character and level (Robo-Z's 7-step commands against Heat's 3-step
@@ -644,9 +652,8 @@ testable with the existing harness, and expresses the project's hybrid goal. Its
 - A bar whose offered command has fewer than 2 preliminary steps cannot produce a heavy. The hint
   shows only JAMMER on those bars. (Heat has one such Mix command, Hiro one.)
 
-**Rules common to both.** A heavy input with only one circle becomes a light. Any R1 input while an
-attack is incoming is a defence; strength does not apply, and under A a release is never a defence.
-Neither scheme adds a button.
+**Further rules.** A heavy input with only one circle becomes a light. Any R1 input while an attack
+is incoming is a defence; strength does not apply. No button is added.
 
 **Just launch.** If the launching R1 is Just, 15 meter points are refunded at once. A Good launch
 gets nothing extra and is otherwise identical, so normal timing stays fully usable.
@@ -731,7 +738,8 @@ All 32-bit; the largest intermediate is under 2^24. One division per side per ju
 
 **Scaling the deficit by N/256** is a change from the brief's flat 10,000, and is recommended: every
 native threshold scales this way, and final scores range from about 27,000 (Hamm's stage) to 52,000
-(Pander's). At N = 248 the full bonus arrives at 9,688; at N = 384 at 15,000 (decision D5).
+(Pander's). At N = 248 the full bonus arrives at 9,688; at N = 384 at 15,000. The user accepted
+the scaled form.
 
 | Deficit (N = 256) | Multiplier |
 | --- | --- |
@@ -821,7 +829,7 @@ victim's recharge.
 - **Result.** After a knockdown ends the victim always gets one judged bar that cannot be attacked,
   and can defend the earliest possible next attack. A knockdown can never be extended.
 - **`autohit` (ids 6, 7, 15).** Under Rebalance rules the special case is removed, since the two
-  rules above supersede it. Classic keeps it. Decision D8.
+  rules above supersede it. Classic keeps it. (Accepted by the user.)
 - **Cost of a refused or whiffed attack.** A refusal costs nothing but the bar. A whiff on a downed
   side has already been paid for at launch and is not refunded.
 
@@ -831,13 +839,22 @@ victim's recharge.
 | --- | --- | --- | --- |
 | 2 | attacker's reaction clip | 3 bars | native |
 | 1 | attacker's reaction clip | 2 bars (1.5x speed) | [I] validate visually |
-| 0 | flinch clip `0xAB` with the hit flash, shake, vibration and voice | 1 bar | [I] validate visually; alternative is the reaction clip at 1 bar (3x) |
+| 0 | the victim's own miss animation in which the dancer staggers on one foot (user decision), with the hit flash, shake, vibration and voice | 1 bar | which clip id this is must be identified, see below |
 
 - The attacker's Jammer clip, projectile and impact effect are unchanged at every strength; the
   overlays key off `hit_flag_a`, which is set for every hit.
 - For a 0-turn hit the reaction **effect** (`HitReaction[attacker]`, for example Hamm's flattening)
   is skipped unless the visual check shows it works on a standing dancer.
-- Which 0-turn animation to use is decision D3.
+- **The 0-turn stagger.** The miss animations are the chain of logical clips `0x7C..0x81`, one step
+  further per consecutive miss. This plan did not identify which of the six is the one-foot stagger;
+  no project note describes them. Opus views all six on two characters and records the id (the
+  first, `0x7C`, is the starting assumption). Requirements when using it for a hit:
+  - set only `next_clip`; leave the bar's result at 0, so `last_result`, `streak` and the miss chain
+    do not advance and the next real miss still starts at `0x7C`;
+  - leave `MatchSide.miss` at 0, so no MISS pop-up and no grey command row appear;
+  - it is the **victim's** clip, so it works for every attacker with no per-attacker table;
+  - check it on a port and on a paired character (Capoeira or Chichi & Sally), whose miss clips go
+    through the same logical ids but different physical clips.
 
 ### 9.3 Solos
 
@@ -970,6 +987,8 @@ ports and come after the combat prototype is stable.
 ## 11. Future roster effect architecture
 
 - **Profile row per identity.** Phase 2 has 5 rows; the full roster needs about 40 (480 bytes).
+  Alternate versions count as identities of their own (Hiro and Hiro (1G) get different rows and
+  different effects), so the row count follows the roster, not the number of character families.
 - **Categories** are two nibbles per row, for display and for CPU policy only: 1 Power, 2 Trickster,
   3 Disruptor, 4 Control, 5 Rushdown, 6 Balanced. No rule reads a category to scale an outcome; there
   are no hidden type multipliers.
@@ -1074,7 +1093,6 @@ and `0x80091F40..0x80092818`, about 5,000), then sections D2 and F to J of `Matc
 | `match_judge.c` | D6b: strength intent (B: `steps_entered >= command_len - 1 && command_len >= 3`), CPU strength and defence choice, Counter classification, knocked-down and pose rules. D6c: call `Combat_Resolve`; set `hit_flag_b` only when the steal is armed. D6d: knocked-down refusal, Just refund. |
 | `timing_display.c` | Hints, heavy cue, status marker, command row transforms, guidance hiding. |
 | `tools/hud_hints.py` | Any new lettering. |
-| `tools/options_menus/remap_input.c`, `pad_input.c` wrapper | Only if `heavy_input_mode` 1 (Candidate A) is built: `CE_FinishBarRelease` plus a test in `tools/test_pad_judge_decomp.py`. |
 | `decomp/game_flow/BATTLE.md` | A "Rebalance rules" section beside the vanilla rules. |
 | `tools/port_reflect_check.py`, `check_port_compatibility.py` | No weakening. Add a check that `hit_flag_a` is set on every hit strength. |
 | `notes/combat_rebalance_20261117/harness/` NEW | Fork of the balance harness: new disc hash, `CE_Combat` addresses from `symbols.json`, light/heavy tactics, the four defences, new CSV columns. |
@@ -1147,9 +1165,9 @@ inputs. `tools/combat_sim.py` produces the same columns offline so the two can b
 | T14 | Theft caps | Unit and emulator, including a victim near 0 points | transfer and siphon never exceed caps; score floor behaves as vanilla |
 | T15 | Command row transforms | Emulator screenshots per mode and side | inputs unchanged; transform starts at a command boundary; tint visible |
 | T16 | Finisher protection | Attack timed into each bar of a two-bar move | table of 9.5 |
-| T17 | High-tempo responsiveness | Pander's stage, scripted inputs at tick offsets -6..+6, both input modes if built | accepted window equals the Good window; Just equals 1 tick |
+| T17 | High-tempo responsiveness | Pander's stage, scripted light and heavy inputs at tick offsets -6..+6; heavy with 2 to 6 preliminary steps | accepted window equals the Good window; Just equals 1 tick; a heavy needs every preliminary step |
 | T18 | Non-prototype characters | Five generic identities attack and are attacked | generic row values; native reaction clips |
-| T19 | Alternate and imported characters | One match per port and per 1G variant, as attacker and as victim | attack, hit and reflect visuals as before; port gate passes |
+| T19 | Alternate and imported characters | One match per port and per 1G variant, as attacker and as victim | attack, hit and reflect visuals as before; port gate passes; every alternate version, Hiro (1G) included, shows the generic row's values and none of its counterpart's effects |
 | T20 | 1P CPU | Campaign stages 1, 4 and 8, DEBUG levels 0, 40, 90 | CPU launches both strengths, defends, never launches at a downed player; campaign completes |
 | T21 | 2P | Two scripted humans, all four command-mode pairs | independent meters; simultaneous launches resolve |
 | T22 | Attract mode | 10 cold boots idle to demo; Start interrupt; timeout path | starts, plays, ends, returns to title or movie; no invalid stock frame |
@@ -1175,7 +1193,7 @@ cell, never pooled with the 2026-11-08 baseline (different disc and rules).
 | D6 in C frees too little space | medium | Phase 2 cannot fit | Measured gate in Phase 0; ordered list of further routines |
 | The D6 reconstruction differs subtly from native | medium | silent rule drift | randomized differential with mutation checks before any rule edit; Classic mode kept forever |
 | Register or stack assumptions at the D6 boundary | medium | crashes | exact instruction boundaries read in Studio; the stub passes the two human flags explicitly; test the surrounding native code in the differential harness |
-| Short knockdown clips look wrong | medium | visual, not functional | emulator check early in Phase 2; decision D3; per-profile fallback to 2 turns |
+| Short knockdown clips look wrong | medium | visual, not functional | emulator check early in Phase 2; per-profile fallback to 2 turns. The 0-turn hit avoids the problem by using the miss stagger. |
 | An overlay effect misbehaves on a 0-turn hit | medium | visual glitch for some attackers | per-attacker visual pass; skip the reaction effect on 0-turn hits |
 | Shared Studio export pulls in other sessions' edits | high | wrong bytes in `edits.json` | own Studio project copy and own Ghidra window and port, per `docs/MULTI_LLM_WORKFLOW.md`; reconcile under the locking rules |
 | Receipt hashing and line endings | high | build refuses | keep the documented CRLF/LF state of each hashed file; verify with a byte count, not `grep` |
@@ -1185,20 +1203,26 @@ cell, never pooled with the 2026-11-08 baseline (different disc and rules).
 | Balance harness assumptions break | certain | no measurements | fork and re-baseline in Phase 0 |
 | Dead-bar and hint logic disagree with new refusals | low | misleading hints | hint reads the same predicates as `Combat_TryLaunch` |
 
-### 16.2 Decisions for the user (not resolved by this plan)
+### 16.2 Design decisions (answered by the user, 2026-11-17)
 
-| Id | Question | Recommendation |
-| --- | --- | --- |
-| D1 | Heavy input: command completion (B) or hold and release (A)? | B as default, A switchable for a play comparison |
-| D2 | Generic roster: heavy knockdown 1 turn, or vanilla's 2? | 1 turn, so Power characters keep a distinct identity |
-| D3 | 0-turn hit animation: flinch `0xAB`, or the reaction clip at 3x? | decide from an emulator capture of both |
-| D4 | Do Hiro (1G) and other variants use the prototype character's row? | yes for the same character (Hiro (1G)); Burger Dog stays generic |
-| D5 | Deficit threshold flat 10,000, or scaled by song length? | scaled by N/256 |
-| D6 | Pander: mirror for light and 180-degree rotation for heavy? | yes, presentation only; never change accepted inputs |
-| D7 | Rule switch: DEBUG RAM-only now, saved TWEAKS option later? | yes; no save change during the experiment |
-| D8 | Remove the Pander / Kitty-N / Michael Doi `autohit` quirk under Rebalance? | yes; keep in Classic |
-| D9 | Meter in solos: half rate, full, or none? | half |
-| D10 | Counter values (-250 / -150 / +20) and Block refund (25) | keep as starting values; tune in Phase 5 |
+The numbers are decision numbers only; they are unrelated to the code sections D1..D6 of
+`Match_UpdateFrame`.
+
+| No. | Question | Decision | Whose choice |
+| --- | --- | --- | --- |
+| 1 | Heavy input: command completion (B) or hold and release (A)? | **B.** A is not built. | user |
+| 2 | Generic roster: heavy knockdown 1 turn, or vanilla's 2? | **1 turn.** | user, as recommended |
+| 3 | Animation of a hit with no knockdown | **The victim's miss animation where the dancer staggers on one foot.** The clip id is still to be identified (9.2). | user's own choice, replacing both options the plan offered |
+| 4 | Do Hiro (1G) and other alternate versions use their counterpart's effects? | **No. Alternate versions get their own effects.** Generic row in the prototype, own rows in Phase 4. | user, against the plan's recommendation |
+| 5 | Deficit threshold flat 10,000, or scaled by song length? | **Scaled by N/256.** | user, as recommended |
+| 6 | Pander: mirror for light, 180-degree rotation with hidden guidance for heavy? | **Yes.** Display only; accepted inputs never change. | user, as recommended |
+| 7 | Rule switch: DEBUG RAM-only now, saved TWEAKS option later? | **Yes.** No save change during the experiment. | user, as recommended |
+| 8 | Remove the Pander / Kitty-N / Michael Doi `autohit` quirk under Rebalance? | **Yes.** Classic keeps it. | user, as recommended |
+| 9 | Meter in solos: half rate, full, or none? | **Half.** | user, as recommended |
+| 10 | Counter values (-250 / -150 / +20) and Block refund (25) | **Keep as starting values;** tune in Phase 5. | user, as recommended |
+
+Still open, but technical rather than design: which miss clip is the one-foot stagger, and the items
+of section 3.11.
 
 ### 16.3 Baselines and remaining binary dependencies
 
@@ -1221,7 +1245,8 @@ rebase onto, or push to any other branch. Read `AGENTS.md`, `docs/BUILD_WORKFLOW
 independent edits, your own DuckStation instance, cold boots only, and never reset the memory card.
 Stop and report if a guard, receipt or gate fails; do not weaken it.
 
-Before Phase 2 begins, the user must answer D1 to D4 and D6. Phases 0 and 1 do not depend on them.
+The design decisions are answered (section 16.2), so no phase waits on the user except the two
+approval stops named below (command lists in Phase 3, remaining roster rows in Phase 4).
 
 ### Phase 0: enable
 
@@ -1256,8 +1281,9 @@ Before Phase 2 begins, the user must answer D1 to D4 and D6. Phases 0 and 1 do n
 
 ### Phase 2: strengths, defence, safety, four characters
 
-17. Validate the two [I] items first: clip time-fitting at 1 and 2 bars, and the 0-turn candidates.
-    Capture both for decision D3.
+17. Validate first: clip time-fitting of hit reactions at 2 bars (and 3 for reference), and identify
+    which of the miss clips `0x7C..0x81` is the one-foot stagger. Record the id and a capture in the
+    handoff, and show the capture to the user before building on it.
 18. Implement strengths and costs, then the defence matrix, then knockdown and wake-up rules, then
     pose guard. Run T03, T07 to T11, T16 after each.
 19. Implement profile rows and identity for Hiro, Hamm, Pinky and Pander, then siphon, curse and
