@@ -219,10 +219,12 @@ static __attribute__((noinline)) __attribute__((optimize("no-thread-jumps"))) in
      * as the ahead index advances, so the sum is constant in a section). */
     end=g_BeatAheadIndex+g_SectionBeatsLeft;
     if(source) {
-        /* Parry spans all four response beats. Dodge appears only on3/4;
-         * launch is judged just after the previous fourth beat. Tracking
-         * power also starts a new response window for a reflected attack. */
-        dodge=((unsigned)(g_BeatIndex-h->beat-3)<2)<<4;
+        /* Parry and Dodge both span the whole response bar: the launch is
+         * judged just after the previous fourth beat (offset 0), the response
+         * beats are offsets 1..4. Dodge showed only on beats 3/4 until
+         * 2026-11-17 (user: "throughout the 4 beats"). Tracking power also
+         * starts a new response window for a reflected attack. */
+        dodge=((unsigned)(g_BeatIndex-h->beat)<5)<<4;
         /* D6c (match_update_frame.c): a counter judged with fewer than four
          * section beats left only cancels the attack, never reflects it. The
          * response bar is the next unjudged one, and its judge runs with the
@@ -294,6 +296,47 @@ void Result_DrawP2Wins(void){banner(0x26);}
 void Result_DrawDraw(void){banner(0x18);}
 void Hud_DrawReady(void){banner(0x19);}
 void Hud_DrawGo(void){banner(0x1A);}
+
+/* 800916F8 HudPopup_DrawMissText (hud_lamp_meter_and_popups.c), rebuilt here
+ * 2026-11-17. Retail: Font_DrawText(0x80,0x80,0x80, text_x, text_y, palette 13
+ * (the yellow), 0, font 2, first string of g_ChallengerTextSets[g_TextSetIndex]
+ * = "MISS"), then the 3/4-bar timer; a text-only pop-up frees its slot at the end.
+ * NEW CE (user, 2026-11-17): a miss whose final press fell outside the Good
+ * window says EARLY or LATE instead, in the same font, palette and place as MISS.
+ * The word comes from the side's timing_offset (press - 4th beat, written only
+ * by PadJudge_FinishBar at the bar judge, so it holds for the text's 3/4 bar;
+ * D6b's miss test is |offset| > Good), judged against the nearest 4th beat: the
+ * window opens 5 ticks after the previous judge, so a press more than half a bar
+ * (g_BarFrames / 2) before this bar's 4th beat came after the previous one: LATE. A wrong command inside the window, and
+ * every CPU miss (CPU offsets are only ever the Good or Just window), keeps MISS. */
+#undef g_HudPopups
+extern HudPopupSide g_HudPopups[2]; /* @0x8009EF70 */
+#undef g_ChallengerTextSets
+extern char **g_ChallengerTextSets[]; /* @0x80052B40 */
+#undef g_TextSetIndex
+extern u8 g_TextSetIndex; /* @0x8005E6A6 */
+#undef g_JudgeWindowGood
+extern s8 g_JudgeWindowGood; /* @0x8005FBF1 */
+/* Drawn from MISS's left edge (font 2 advances, retail glyph table 800524A0:
+ * MISS 38, EARLY 48, LATE 39 pixels). */
+static const char miss_words[2][8]={"EARLY","LATE"};
+void HudPopup_DrawMissText(HudPopup *p)
+{
+    const char *text=*g_ChallengerTextSets[g_TextSetIndex];
+    int good=g_JudgeWindowGood,w=0,
+        off=g_SideAnim[p>=g_HudPopups[1].popup].timing_offset;
+    /* A press after the judge (beat 4 + Good) belongs to the next bar's window and
+     * reads as more than half a bar early: it was late for the beat before. */
+    if(off+(g_BarFrames>>1)<0||off>good) w=2;
+    else if(off+good<0) w=1;
+    if(w) text=miss_words[w-1];
+    Font_DrawText(0x80,0x80,0x80,p->text_x,p->text_y,13,0,2,text);
+    /* int sum: the s16 timer never nears 32767 (duration 3/4 bar) */
+    if((p->text_timer=w=p->text_timer+g_FrameStep),w>=p->text_duration) {
+        p->text_timer=p->text_duration=0;
+        if(p->type<0) p->state=0;
+    }
+}
 
 /* Preserve the original 12-vblank sine-envelope button animation. */
 void Hud_DrawButtonPopup(u8 side)

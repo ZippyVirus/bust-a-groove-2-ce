@@ -1,0 +1,149 @@
+{
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\sleepy-cray-0b923c\\BAG2_build\\tests\\gaso-jar-timing\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2431/mcp",
+ "campaign": {
+  "states": [
+   15
+  ],
+  "state": 15,
+  "beats": [
+   6,
+   12
+  ],
+  "packed_at_select": "0000",
+  "shot": "campaign_gaso.png",
+  "ok": true
+ },
+ "bars": [
+  {
+   "n": 0,
+   "kind": "late",
+   "bar": 8,
+   "pressed_clock": 1123,
+   "target": 1014,
+   "offset": 0,
+   "good": 5,
+   "bar_frames": 125,
+   "miss": 0,
+   "expected_word": null,
+   "shot": "miss_00_late_MISS.png"
+  },
+  {
+   "n": 1,
+   "kind": "early",
+   "bar": 12,
+   "pressed_clock": 1197,
+   "target": 1194,
+   "offset": -23,
+   "good": 5,
+   "bar_frames": 125,
+   "miss": 1,
+   "expected_word": "EARLY",
+   "shot": "miss_01_early_EARLY.png"
+  },
+  {
+   "n": 2,
+   "kind": "after",
+   "bar": 16,
+   "pressed_clock": 1359,
+   "target": 1356,
+   "offset": -111,
+   "good": 5,
+   "bar_frames": 125,
+   "miss": 0,
+   "expected_word": null,
+   "shot": "miss_02_after_LATE.png"
+  },
+  {
+   "n": 3,
+   "kind": "late",
+   "bar": 24,
+   "pressed_clock": 1517,
+   "target": 1514,
+   "offset": -78,
+   "good": 5,
+   "bar_frames": 125,
+   "miss": 1,
+   "expected_word": "LATE",
+   "shot": "miss_03_late_LATE.png"
+  },
+  {
+   "n": 4,
+   "kind": "early",
+   "bar": 28,
+   "pressed_clock": 1697,
+   "target": 1694,
+   "offset": -23,
+   "good": 5,
+   "bar_frames": 125,
+   "miss": 1,
+   "expected_word": "EARLY",
+   "shot": "miss_04_early_EARLY.png"
+  },
+  {
+   "n": 5,
+   "kind": "after",
+   "bar": 32,
+   "pressed_clock": 1859,
+   "target": 1856,
+   "offset": -111,
+   "good": 5,
+   "bar_frames": 125,
+   "miss": 0,
+   "expected_word": null,
+   "shot": "miss_05_after_LATE.png"
+  },
+  {
+   "n": 6,
+   "kind": "late",
+   "bar": 40,
+   "pressed_clock": 2017,
+   "target": 2014,
+   "offset": -78,
+   "good": 5,
+   "bar_frames": 126,
+   "miss": 1,
+   "expected_word": "LATE",
+   "shot": "miss_06_late_LATE.png"
+  },
+  {
+   "n": 7,
+   "kind": "early",
+   "bar": 44,
+   "pressed_clock": 2198,
+   "target": 2194,
+   "offset": -22,
+   "good": 5,
+   "bar_frames": 125,
+   "miss": 1,
+   "expected_word": "EARLY",
+   "shot": "miss_07_early_EARLY.png"
+  },
+  {
+   "n": 8,
+   "kind": "after",
+   "bar": 48,
+   "pressed_clock": 2360,
+   "target": 2356,
+   "offset": -110,
+   "good": 5,
+   "bar_frames": 125,
+   "miss": 0,
+   "expected_word": null,
+   "shot": "miss_08_after_LATE.png"
+  },
+  {
+   "n": 9,
+   "kind": "late",
+   "bar": 56,
+   "pressed_clock": 2518,
+   "target": 2514,
+   "offset": -77,
+   "good": 5,
+   "bar_frames": 125,
+   "miss": 1,
+   "expected_word": "LATE",
+   "shot": "miss_09_late_LATE.png"
+  }
+ ]
+}

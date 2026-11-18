@@ -379,9 +379,20 @@ class GasoOverlayTests(unittest.TestCase):
         bag1_heights = [word(0x801DCECC + 4 * i) for i in range(14)]
         heights = struct.unpack('<32H', self.rodata(go.P2, 'jar_height', 64))
         twins = {0: 0, 1: 1, 4: 4, 5: 5, 7: 7, 8: 8, 10: 10, 11: 11, 12: 12, 19: 2, 20: 3, 21: 6, 22: 9}
+        # NEW CE 2026-11-17: the BAG2 natives (0..17) are sized from their own models, never
+        # below BAG1's value (low 12 bits), with a width boost in the top 4 bits; the ports
+        # (19..22) keep BAG1's exactly.
         for bag2, bag1 in twins.items():
-            self.assertEqual(heights[bag2], bag1_heights[bag1], f'BAG2 id {bag2}')
-        self.assertEqual(set(heights[i] for i in range(32) if i not in twins), {0x186})
+            if bag2 < 18:
+                self.assertGreaterEqual(heights[bag2] & 0xFFF, bag1_heights[bag1], f'BAG2 id {bag2}')
+            else:
+                self.assertEqual(heights[bag2], bag1_heights[bag1], f'BAG2 id {bag2}')
+        for i in range(32):
+            if i not in twins:
+                self.assertGreaterEqual(heights[i] & 0xFFF, 0x186, i)
+                if i >= 18:
+                    self.assertEqual(heights[i], 0x186, i)
+        self.assertEqual((heights[9] & 0xFFF, heights[9] >> 12), (0x204, 5))   # Bi-O
         frames = self.rodata(go.P2, 'smoke_frame', 16 * 6)
         for k in range(16):
             u, pad, v, pad2, w, h = struct.unpack_from('<4B2h', self.bag1_ovl, 0x801DCE4C - BAG1_BASE + 8 * k)

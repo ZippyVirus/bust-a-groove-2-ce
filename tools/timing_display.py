@@ -62,6 +62,10 @@ SLOTS = [
     # The rest of Match_UpdateFrame's banner block after the four-instruction call
     # to CE_IntroHud (see INTRO_BLOCK): unreachable, so plain room with no entry.
     (None, 0x8009CCFC, 0x80),
+    # 2026-11-17: the miss text (hud_lamp_meter_and_popups.c, one caller,
+    # HudPopup_UpdateSide) says EARLY/LATE for a timing miss. Exact range
+    # 800916F8..800917AC; entry kept.
+    ('HudPopup_DrawMissText', 0x800916F8, 0xB8),
 ]
 BINDINGS = dict(TimingGauge_TimeToX=0x80097D08, Command_SelectNext=0x80099280,
     TimingGauge_ScaleToPixels=0x80097C98, Tile_AddRect=0x8002E96C,
@@ -248,15 +252,15 @@ def verify_import():
 def record_annotations(receipt):
     symbols=receipt['symbols']; functions=[]; labels=[]
     for n,a in symbols.items():
-        if (n.startswith(('Hud_','PolyGT4_','Result_Draw')) or n.startswith('CE_Timing') and n not in ('CE_TimingState','CE_TimingMode')
+        if (n.startswith(('Hud_','PolyGT4_','Result_Draw','HudPopup_')) or n.startswith('CE_Timing') and n not in ('CE_TimingState','CE_TimingMode')
             or n in ('CE_SongTitle_Load','CE_IntroHud','fade_sprite','note_quad','texture_window','song_note','glyphs','stage_number','prim')
             or n in ('rect','gradient','marker','partial','tick','feedback_enabled','TimingGauge_Draw','command_frame','score_panel',
                      'hint_save','action_label','action_hints','hint_word','fade_step','banner','hud_shake','hud_panel','hud_sprite','attack_stock')):
-            name='CE_C_'+n if n.startswith(('Hud_','PolyGT4_','Result_Draw')) or n=='TimingGauge_Draw' else n if n.startswith('CE_') else 'CE_Timing_'+n.capitalize()
+            name='CE_C_'+n if n.startswith(('Hud_','PolyGT4_','Result_Draw','HudPopup_')) or n=='TimingGauge_Draw' else n if n.startswith('CE_') else 'CE_Timing_'+n.capitalize()
             functions.append(dict(entry=f'{a:08X}',name=name,confidence='Confirmed',
                 comment='Compiled implementation in timing_display.c; native clock and judgement are authoritative.',
                 evidence='Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests.'))
-    for n in ('CE_SongTitle','note_pieces','CE_TimingState','CE_ActionHints','CE_TimingMode','CE_PracticeTimingMode','flash_colors','rainbow_hues','button_masks','command_icons','hint_words','hint_rgb','banners','score_thresholds','guidance_scale'):
+    for n in ('CE_SongTitle','note_pieces','CE_TimingState','CE_ActionHints','CE_TimingMode','CE_PracticeTimingMode','flash_colors','rainbow_hues','button_masks','command_icons','hint_words','hint_rgb','banners','score_thresholds','guidance_scale','miss_words'):
         labels.append(dict(at=f'{symbols[n]:08X}',name=n,confidence='Confirmed',
             comment='Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL.'))
     annotation=dict(schema=1,about='Computed compiler symbols for the guarded timing HUD import.',

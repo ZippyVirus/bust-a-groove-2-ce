@@ -96,6 +96,10 @@
  *     wider jar for BAG1 stage 11 / BAG1 id 13 has no BAG2 counterpart;
  *   - the gas quads' OT index (BAG1 otz - 0x60 - 500) is clamped at 0;
  *   - smoke frame u/v add the HUD record's u/v, as the BAG2 native users of the sheet do;
+ *   - NEW CE 2026-11-17: the jar waits at JAR_HOVER over its target until the attack is
+ *     judged a hit, for the forward attack and for a reflect alike (jar_fall);
+ *   - NEW CE 2026-11-17: jar height and width for the BAG2 natives from their own models
+ *     (jar_height);
  *   - the victim pose: BAG1 dancers carry it as their own clip 70, BAG2 dancers have none, so
  *     the overlay lends BAG1's to the victim while the attack runs (pose_lend); its root x/z
  *     are the victim's stance's, its hip height the stance's lowered as BAG1 lowers it.
@@ -218,6 +222,12 @@ extern u8 g_hud_tex[];                   /* HUD/effect texture records, 0x30 byt
 #define SFX_COUGH        0x240A  /* BAG1 0x180A */
 #define BAG1_GASO_SCALE  116     /* BAG1 800558FC[9] */
 
+/* NEW CE: height above the target's floor (BAG1 units) where an unjudged jar waits. The drop
+ * starts at 0x1000 (BAG1, 16 frames to the floor at own_len(32) a frame squared): the jar
+ * falls about 10 frames to this height, waits, and after a hit falls the last 0xA00 in about
+ * 13 frames. */
+#define JAR_HOVER        0xA00
+
 /* Jar falling onto a target (BAG1 801DD144 + i*0x30: +0 x, +4 y, +8 z, +0x14 vy, +0x28 timer). */
 typedef struct { s32 x, y, z, vy, timer; } Jar;
 /* Head smoke (801DD1A4 + i*0xC0 + k*0x30: +0/4/8 pos, +0x10 vx, +0x14 vy, +0x24 size, +0x28 timer). */
@@ -265,11 +275,25 @@ static const MATRIX identity = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}
 /* Jar height per victim, BAG1 801DCECC[BAG1 id] (x4 = prop scale Y), here by BAG2 id:
  * Heat 0x19A, Strike 0x212, Kelly 0x1A4, Shorty 0x15E, Kitty-N 0x1B8, Hiro 0x1D6,
  * Capoeira/Robo-Z 0x186, Columbo 0x96, Frida/Hamm 0x186, Pinky 0x1CC, Gas-O 0x17C;
- * characters BAG1 does not have take 0x186, BAG1's common value. */
+ * characters BAG1 does not have take 0x186, BAG1's common value.
+ * NEW CE (2026-11-17, user: "too small for a character like Bi-O"): the BAG2 natives
+ * (ids 0..17) are sized from their own BAG2 models, relative to Heat's 0x19A. The jar's
+ * height does not follow the victim's actor scale (own_len is Gas-O's), so a native's
+ * height = 0x19A x (its basic-step height x CharDrawParam) / (Heat's 44760 x 85), never
+ * below the BAG1 value above. CharDrawParam (retail 80052C7C) is the actor scale (85 =
+ * BAG1 128): Bi-O 98, Strike 98, H-Kong 98, Pander 92, Hiro 92. Model heights and
+ * radii: lowest to highest vertex and largest horizontal distance of the retail model
+ * (BUST2.BIN rows from 80056850) in its basic step, key 0 (clip_ground.py's posing;
+ * notes/gaso_jar_timing_20261117/jar_sizes.txt). Bi-O: 48858 x 98, so 0x204 (was 0x186).
+ * The top four bits widen the jar by n/16: the width already follows the victim's
+ * actor scale (base x 12), but not the model's girth; n = ceil(16 x (radius / Heat's
+ * 17683 - 1)). Bi-O's radius is 23083 (+5/16). */
+#define JAR_WIDE(n)      ((n) << 12)
+#define JAR_HEIGHT_MASK  0x0FFF
 static const u16 jar_height[32] = {
-    0x19A, 0x212, 0x186, 0x186, 0x1A4, 0x15E, 0x186, 0x1B8,   /* Heat Strike Comet Tsutomu Kelly Shorty Pander Kitty-N */
-    0x1D6, 0x186, 0x186, 0x186, 0x096, 0x186, 0x186, 0x186,   /* Hiro Bi-O Capoeira Robo-Z Columbo SushiBoy Chichi Doi */
-    0x186, 0x186, 0x186, 0x186, 0x186, 0x1CC, 0x17C, 0x186,   /* McLoad H-Kong 18 Frida Hamm Pinky Gas-O */
+    0x19A, 0x212|JAR_WIDE(1), 0x188|JAR_WIDE(1), 0x186, 0x1A4, 0x184, 0x1C6, 0x1B8|JAR_WIDE(4),   /* Heat Strike Comet Tsutomu Kelly Shorty Pander Kitty-N */
+    0x1D6, 0x204|JAR_WIDE(5), 0x194, 0x1AD|JAR_WIDE(3), 0x096|JAR_WIDE(5), 0x186|JAR_WIDE(5), 0x186|JAR_WIDE(3), 0x1BF,   /* Hiro Bi-O Capoeira Robo-Z Columbo SushiBoy Chichi Doi */
+    0x1BC|JAR_WIDE(6), 0x1EF, 0x186, 0x186, 0x186, 0x1CC, 0x17C, 0x186,   /* McLoad H-Kong 18 Frida Hamm Pinky Gas-O */
     0x186, 0x186, 0x186, 0x186, 0x186, 0x186, 0x186, 0x186,
 };
 
@@ -410,6 +434,15 @@ NOINLINE static void jar_fall(u8 *c, int i)
     j->vy += a;
     j->y -= dt * (j->vy + (a >> 1));
     floor = AT(target(c, i), CHAR_SPAWN_Y, s32);
+    /* NEW CE (2026-11-17, user: the reflected jar "appears early whether or not the attack
+     * landed"): the jar waits over the target until the attack is judged a hit (hit_update
+     * state 2). BAG1 dropped it straight on, before the target's response was judged, so a
+     * dodge or a re-counter still showed the jar landing, the gas and the cough first. */
+    if (G.hit != 2 && j->y < floor + own_len(c, JAR_HOVER)) {
+        j->y = floor + own_len(c, JAR_HOVER);
+        j->vy = 0;
+        return;
+    }
     if (j->y >= floor)
         return;
     j->y = floor;
@@ -426,6 +459,7 @@ NOINLINE static void jar_draw(u8 *c, int i)
     Jar *j = &G.jar[i];
     MATRIX m, saved;
     s32 scale[4];
+    u32 h;
 
     if (!G.landed[i]) {
         j->x = AT(o, CHAR_POS_X, s32);
@@ -439,9 +473,12 @@ NOINLINE static void jar_draw(u8 *c, int i)
     m.t[0] = j->x;
     m.t[1] = j->y;
     m.t[2] = j->z;
+    h = jar_height[o[CHAR_ID] & 31];
     scale[0] = AT(o, CHAR_BASE_X, s32) * 12 + own_len(c, 230);
-    scale[1] = own_len(c, jar_height[o[CHAR_ID] & 31] << 2);
+    scale[0] += scale[0] * (h >> 12) >> 4;          /* NEW CE: the victim's girth */
+    scale[1] = own_len(c, (h & JAR_HEIGHT_MASK) << 2);
     scale[2] = AT(o, CHAR_BASE_Z, s32) * 12 + own_len(c, 230);
+    scale[2] += scale[2] * (h >> 12) >> 4;
     scale[3] = 0;
     /* BAG2 prop draw as Hamm's burger: the target's stage frame, the dancer's light */
     copy_matrix(&saved, &g_screen_mat);
