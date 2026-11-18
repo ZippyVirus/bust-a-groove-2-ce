@@ -49,7 +49,7 @@ The jar falls from 0x1000 to 0xA00 above the target's floor (about 10 frames) an
 and cough start. A dodge ends the effect while it waits (state 3); a re-counter re-aims it (`gas_reflect`). This
 covers his own attack and every reflect. No growth of `G` (state end still P2 +0x3EA4); effect block 8398 of 8428
 bytes. In the match camera the waiting jar is above the top of the frame (runtime), so it comes into view only when
-a hit is confirmed and it drops; a lower `JAR_HOVER` would show it waiting, as a warning (a one-constant change).
+a hit is confirmed and it drops. User decision 2026-11-18: keep it off-screen (`JAR_HOVER` stays 0xA00).
 
 **Can a player dodge or parry the reflected jar?** Yes; the rules are Game Flow D6b/D6c
 (`decomp/game_flow/readable/game_flow/match_update_frame.c`), unchanged and the same as for every native attack:
@@ -183,6 +183,5 @@ bar, so it hit this often; in play it needs Gas-O to attack right after landing 
 
 ## Follow-ups
 
-- Optional: lower `JAR_HOVER` so the waiting jar shows in frame as a warning (user's call).
 - Merge into `candidate-20261110`, rebuild the candidate (the Studio import is already in Studio) and push when
   the user asks.
