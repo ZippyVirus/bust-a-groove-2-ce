@@ -11,9 +11,11 @@
 
 ## How it is entered
 
-`8009AD30: move a0,s2 / jal Match_JudgeBar / move a1,s3 / j 8009C69C / lui v1,0x8006`
-
-`s2`/`s3` are D5's human flags. Liveness of the native function
+Since 2026-11-18 the whole of `Match_UpdateFrame` is compiled C (below): `match_frame.c` calls
+`Match_JudgeBar(human0, human1)` after D5. From 2026-11-17 to 2026-11-18 it was entered from the native routine
+through `8009AD30: move a0,s2 / jal Match_JudgeBar / move a1,s3 / j 8009C69C / lui v1,0x8006` (the
+differential test still enters it that way, from an off-image trampoline);
+`s2`/`s3` were D5's human flags. Liveness of the native function
 (`notes/combat_rebalance_20261117/tools/liveness.py`) shows that section E reads nothing the block wrote except
 `v1 = 0x80060000`, which the stub sets exactly as the native exit did. No branch, jump or data word in Game Flow
 points into `8009AD44..8009C5FB`, so that range is plain room in the compiled pool.
@@ -25,10 +27,33 @@ points into `8009AD44..8009C5FB`, so that range is plain room in the compiled po
   (formerly a `CALLS` hook in `timing_display.py`, now a direct call from the C).
 - `timing_display.D6_ADOPTED_SHA256` pins those pre-import bytes; any other edit inside D6 stops the import.
 
+## The rest of Match_UpdateFrame, and three setup routines (2026-11-18)
+
+| File | Routines |
+| --- | --- |
+| `match_frame.c` | Match_UpdateFrame 8009A058 (body `Match_Frame`): pause, phase steps (its switch table 8008F7D4 is room now), one-shot flags, beat engine D0..D5, command bars, Ready/GO, song end, Fever, animation flush |
+| `match_setup.c` | Match_ResetState 80099748 (`Match_Reset`), Chart_Load 8009999C (`Chart_Read`), Cpu_AdvanceCommandInput 80099DC0 (`Cpu_StepInput`; its switch table 8008F7BC is room now) |
+
+Both keep the CE edits that were in the native bytes: the DEBUG CPU LEVEL human flags (D5) and per-side
+level (match reset, CPU miss chance), the timing-feedback calls `CE_TimingRead` / `CE_TimingCpu` /
+`CE_TimingScale`, `CE_IntroHud` (song title) and `Combat_ResetThenSelect` (meter reset). They were hooks or
+mapped instruction blocks (`timing_display.CALLS`, `tools/options_menus/cpu_level.py GAME_FLOW`), now retired
+there; `timing_display.ABSORBED` records the bytes each range held, and the importer accepts the first
+import only over exactly those. Game Flow callees are called at their native entries (`_N` names in
+`timing_display.BINDINGS`). One documented difference: Cpu_AdvanceCommandInput compared, for a command
+longer than 7 buttons, with an uninitialised register; no command is that long, and the C does not advance
+there.
+
+Tests (`tools/test_match_judge_decomp.py`): `MatchFrameDifferential` runs the native routine (retail with the
+CE words it carried) and the C from 8009A058 to their return on randomized match state, with 11 mutation
+checks (plus focused scenarios for the READY threshold and a turn steal merging at 16 beats);
+`MatchSetupDifferential` and `ChartLoadDifferential` do the same for the setup routines (10 mutations).
+
 ## Still binary around it
 
-The rest of `Match_UpdateFrame` (D0 to D5, E to J), `Cpu_AdvanceCommandInput`, `Score_UpdateTier`,
-`Dancer_StartVibration`, the other pop-up routines, the main-executable pad judge
+`Dancer_StartVibration`, `TimingGauge_*`, `FeverTime_Begin` (BAG1 Fever port gate), `Match_Prepare`,
+`GameFlow_FinishMatch`, `VsMatch_LoadScene`, `Practice_LoadScene`, `Practice_Init`, `Hud_DrawNameLabel`,
+`Campaign_RecordClearUnlocks` and `GameFlow_Init` (save block), the main-executable pad judge
 (readable and differential-tested, not source-built) and every character overlay.
 
 ## Other routines rebuilt here for space (2026-11-18)
@@ -73,4 +98,5 @@ Rule switch: exe byte 800527FE (0 REBALANCE, 1 CLASSIC), RAM-only, set by Option
 
 ## Space
 
-Pool free space 148 -> 7,000 bytes before Phase 1; 2,660 after it. See `notes/combat_rebalance_20261117/SPACE.md`.
+Pool free space 148 -> 7,000 bytes before Phase 1; 2,660 after it; 4,628 after the rest of Match_UpdateFrame
+and the setup routines (2026-11-18). See `notes/combat_rebalance_20261117/SPACE.md`.

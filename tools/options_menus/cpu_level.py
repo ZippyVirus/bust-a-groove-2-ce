@@ -40,66 +40,14 @@ FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abica
 # Game Flow mapped instruction edits. Each block replaces exactly the listed range;
 # the readable C equivalent is documented in decomp/game_flow/readable/game_flow/.
 GAME_FLOW = {
-    # Match_ResetState per-side loop tail (a3 = side, a1 = &g_MatchSide[side],
-    # at = g_CpuLevel). The three byte-clear loops for +09..+15 are unrolled to make
-    # room; cpu_level (+30) = override[side] unless OFF.
-    (0x800998E0, 0x80099948): '''
-        sh    $zero, 0x26($a1)
-        sb    $zero, 0x31($a1)
-        sb    $zero, 0x09($a1)
-        sb    $zero, 0x0A($a1)
-        sb    $zero, 0x0B($a1)
-        sb    $zero, 0x0C($a1)
-        sb    $zero, 0x0D($a1)
-        sb    $zero, 0x0E($a1)
-        sb    $zero, 0x0F($a1)
-        sb    $zero, 0x10($a1)
-        sb    $zero, 0x11($a1)
-        sb    $zero, 0x12($a1)
-        sb    $zero, 0x13($a1)
-        sb    $zero, 0x14($a1)
-        sb    $zero, 0x15($a1)
-        lui   $v0, 0x8005
-        addiu $v0, $v0, 0x2840
-        addu  $v0, $v0, $a3
-        lbu   $v0, -0x44($v0)
-        li    $v1, 0xFF
-        bne   $v0, $v1, 1f
-        sb    $v0, 0x30($a1)
-        sb    $at, 0x30($a1)
-    1:  nop
-        nop
-        nop
-    ''',
-    # Match_UpdateFrame D5: s2/s3 = side 0/1 human, t0 = s3 (judge-latch side).
-    # Retail values, then for game types 0..2 a side with an override is not human.
-    (0x8009AB40, 0x8009ABA4): '''
-        lui   $a1, 0x8006
-        lh    $v1, -0x195C($a1)
-        lb    $a2, -0x448($a1)
-        addiu $v0, $v1, -2
-        sltiu $s2, $a2, 1
-        bnez  $v0, 1f
-        sltu  $s3, $zero, $a2
-        li    $s2, 1
-        li    $s3, 1
-    1:  sltu  $v0, $zero, $v1
-        and   $s2, $s2, $v0
-        and   $s3, $s3, $v0
-        sltiu $v0, $v1, 3
-        beqz  $v0, 2f
-        lui   $a0, 0x8005
-        addiu $a0, $a0, 0x2840
-        lbu   $v0, -0x44($a0)
-        lbu   $v1, -0x43($a0)
-        addiu $v0, $v0, 1
-        srl   $v0, $v0, 8
-        and   $s2, $s2, $v0
-        addiu $v1, $v1, 1
-        srl   $v1, $v1, 8
-        and   $s3, $s3, $v1
-    2:  move  $t0, $s3
-    ''',
+    # Match_ResetState's per-side loop tail (800998E0..80099947, cpu_level = override or g_CpuLevel, with
+    # the special_used clears unrolled for room) and its g_CpuLevel read into $at (80099804) were retired on
+    # 2026-11-18: Match_ResetState is compiled C (decomp/game_flow/match_judge/match_setup.c, Match_Reset,
+    # imported by tools/timing_display.py, which checks these bytes once, timing_display.ABSORBED).
+    # Match_UpdateFrame D5 (8009AB40..8009ABA3: the human flags, overridden sides are CPU sides) was
+    # retired on 2026-11-18: the whole of Match_UpdateFrame is compiled C
+    # (decomp/game_flow/match_judge/match_frame.c, imported by tools/timing_display.py, which checks the
+    # block's bytes once, timing_display.FRAME_D5, before replacing it).
     # The two D6 blocks (8009AD94..8009ADC3 flag save, 8009AFB4..8009AFDF CPU-judgement test) and the
     # cpu_level reads at 8009B0BC/B178/B1CC/B26C were retired on 2026-11-17: Match_UpdateFrame D6 is
     # compiled C (decomp/game_flow/match_judge/match_judge.c, imported by tools/timing_display.py), which

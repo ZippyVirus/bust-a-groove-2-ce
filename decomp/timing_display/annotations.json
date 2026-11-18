@@ -103,20 +103,27 @@
         },
         {
           "entry": "800931E8",
+          "name": "CE_TimingScale",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80093240",
           "name": "CE_C_PolyGT4_DrawGradientRect",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "8009322C",
+          "entry": "80093284",
           "name": "CE_Timing_Feedback_enabled",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "8009326C",
+          "entry": "800932C4",
           "name": "CE_Timing_Fade_step",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
@@ -181,13 +188,6 @@
         {
           "entry": "80093848",
           "name": "CE_Timing_Glyphs",
-          "confidence": "Confirmed",
-          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
-          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
-        },
-        {
-          "entry": "80093ADC",
-          "name": "CE_C_Hud_ResetMatchState",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
@@ -326,6 +326,13 @@
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
+          "entry": "8009783C",
+          "name": "CE_C_Hud_DrawMatchOverlay",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
           "entry": "80097DA0",
           "name": "CE_C_Hud_DrawCommandFrame",
           "confidence": "Confirmed",
@@ -361,15 +368,8 @@
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "8009CCFC",
-          "name": "CE_TimingScale",
-          "confidence": "Confirmed",
-          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
-          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
-        },
-        {
-          "entry": "8009E2F0",
-          "name": "CE_C_Hud_DrawMatchOverlay",
+          "entry": "800999A4",
+          "name": "CE_C_Hud_ResetMatchState",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
@@ -421,7 +421,7 @@
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
         },
         {
-          "at": "80093298",
+          "at": "80093310",
           "name": "rainbow_hues",
           "confidence": "Confirmed",
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
@@ -433,13 +433,13 @@
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
         },
         {
-          "at": "8009CD54",
+          "at": "800932F0",
           "name": "command_icons",
           "confidence": "Confirmed",
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."
         },
         {
-          "at": "800932B4",
+          "at": "8009332C",
           "name": "hint_words",
           "confidence": "Confirmed",
           "comment": "Timing feedback data: two 20-byte state records; global mode 0 OFF, 1 PARTIAL, 2 FULL; Practice override defaults to FULL."

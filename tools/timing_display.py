@@ -32,13 +32,16 @@ RETRY_MENU = ROOT / 'decomp/game_flow/match_judge/retry_menu.c'
 # NEW CE combat rebalance (Phase 1): the attack meter (plan 5). Values from tools/combat/combat_tuning.json.
 COMBAT = ROOT / 'decomp/game_flow/match_judge/combat.c'
 METER_HUD = ROOT / 'decomp/game_flow/match_judge/meter_hud.c'
+# 2026-11-18, for space: the rest of Match_UpdateFrame (everything but D6) as compiled C.
+MATCH_FRAME = ROOT / 'decomp/game_flow/match_judge/match_frame.c'
+MATCH_SETUP = ROOT / 'decomp/game_flow/match_judge/match_setup.c'
 MATCH_BSS = ROOT / 'decomp/game_flow/match_judge/match_bss.h'
 # Rebuilt native routines (2026-11-18): -fschedule-insns fills more load/branch delay slots (smaller).
 # -fno-aggressive-loop-optimizations / -fno-strict-aliasing: retail indexes run past small arrays
 # (LampMeter's relight writes lit[3]); GCC must not assume they stay in bounds.
 REBUILT = ['-fno-ipa-ra', '-fschedule-insns', '-fno-aggressive-loop-optimizations', '-fno-strict-aliasing',
            '-fno-jump-tables']  # the relink cannot follow a value into an indirect jump
-SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT, MATCH_FLOW: REBUILT, RETRY_MENU: REBUILT, COMBAT: REBUILT, METER_HUD: REBUILT}
+SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT, MATCH_FLOW: REBUILT, RETRY_MENU: REBUILT, COMBAT: REBUILT, METER_HUD: REBUILT, MATCH_FRAME: REBUILT, MATCH_SETUP: REBUILT}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [
@@ -82,13 +85,18 @@ SLOTS = [
     ('Hud_DrawJitterWord', 0x80092818, 0x1F8),
     ('PolyFT4_DrawScaledCenteredY85', 0x800919F8, 0x208),
     ('RetryMenu_Draw', 0x80095F90, 0x35C),
-    # The rest of Match_UpdateFrame's banner block after the four-instruction call
-    # to CE_IntroHud (see INTRO_BLOCK): unreachable, so plain room with no entry.
-    (None, 0x8009CCFC, 0x80),
-    # 2026-11-17: Match_UpdateFrame D6 (8009AD30..8009C5FB) is match_judge.c. Its first five
-    # instructions are D6_STUB; no branch, jump or data word in Game Flow points into the
-    # rest (checked against the 2026-11-17 Studio bytes), so it is plain room with no entry.
-    (None, 0x8009AD44, 0x8009C5FC - 0x8009AD44),
+    # 2026-11-18: all of Match_UpdateFrame (8009A058..8009D593) is compiled C: match_frame.c (body
+    # Match_Frame, entry kept for the main executable's caller 8001E498 and GameFlow_Update) with its
+    # bar judgement D6 in match_judge.c. It held, until then, the CE_IntroHud block (2026-11-12), the D6
+    # stub and room (2026-11-17), the CPU LEVEL flags (2026-10-28) and the timing hooks: match_frame.c
+    # makes those calls itself. No branch, jump or data word outside it points into it (scan of every
+    # Game Flow word, 2026-11-18), and its phase table 8008F7D4..8008F7FB is read only from 8009A0C4.
+    ('Match_Frame', 0x8009A058, 0x8009D594 - 0x8009A058),
+    # Match_ResetState, Chart_Load and Cpu_AdvanceCommandInput (match_setup.c), entries kept. Their CE edits
+    # (ABSORBED) are made by the C; Cpu_AdvanceCommandInput's switch table 8008F7BC is read only by it.
+    ('Match_Reset', 0x80099748, 0x8009999C - 0x80099748),
+    ('Chart_Read', 0x8009999C, 0x80099B5C - 0x8009999C),
+    ('Cpu_StepInput', 0x80099DC0, 0x8009A058 - 0x80099DC0),
     # 2026-11-18, for space: native routines rebuilt as compact C (decomp/game_flow/match_judge/),
     # exact instruction ranges, entry kept as j body / nop. No CE edits and no references into them.
     ('Command_SelectNext', 0x80099280, 0x4C8),
@@ -152,8 +160,10 @@ SLOTS = [
     (None, 0x8009DD08, 0xD8),                     # PracticeResult_StartReplayMusic .. _ResetChoice
     (None, 0x8009E568, 0x68),                     # Practice_ExitToMenu
     (None, 0x80090EA8, 0x280),                    # PolyFT4_DrawRotScaledCentered (folded into lamp_meter.c)
-    # MatchEnd_DecideWinner's switch table 8008F7A4..8008F7BB (read only from 80098910).
-    (None, 0x8008F7A4, 0x18),
+    # Three switch tables, now one room: MatchEnd_DecideWinner's 8008F7A4..8008F7BB (read only from 80098910),
+    # Cpu_AdvanceCommandInput's 8008F7BC..8008F7D3 (from 80099EFC) and Match_UpdateFrame's 8008F7D4..8008F7FB
+    # (from 8009A0C4); hi/lo scan of Game Flow, 2026-11-18.
+    (None, 0x8008F7A4, 0x58),
     # The pause menu (retry_menu.c). Pad_ReadPressedCheckConnected keeps its entry: the HUD unit binds the
     # native address (BINDINGS), the pause routines call the body Pad_PressedConnected.
     ('Pad_PressedConnected', 0x80097384, 0xF8),
@@ -161,7 +171,7 @@ SLOTS = [
     ('Pause_UpdateMenu', 0x8009752C, 0x180),
 ]
 # Slots added after the HUD unit's placement was fixed: the HUD is packed without them first.
-LATE_SLOTS = {0x8009AD44, 0x80099280, 0x8008FA3C, 0x800905B8, 0x8008F6C4, 0x8009DB04, 0x8009DDE0, 0x80091C00, 0x8008F744, 0x8008F864,
+LATE_SLOTS = {0x8009A058, 0x80099748, 0x8009999C, 0x80099DC0, 0x80099280, 0x8008FA3C, 0x800905B8, 0x8008F6C4, 0x8009DB04, 0x8009DDE0, 0x80091C00, 0x8008F744, 0x8008F864,
               0x80091128, 0x80091F40, 0x80093954, 0x80093AD4, 0x80093CA0, 0x8008F72C,
               0x80096E04, 0x800966A4, 0x800988CC, 0x80098F04, 0x80099190, 0x8009E5D0, 0x8009E2F0, 0x80097834, 0x8008F7A4,
               0x80096A58, 0x800976E4, 0x80097778, 0x800977B4, 0x800977F4, 0x80097AAC, 0x80097B14, 0x800986A8,
@@ -195,16 +205,20 @@ BINDINGS.update(memset=0x8004B5CC, Font_DrawNumber=0x8001FC48, Sfx_StopAll=0x800
     Match_Prepare=0x800962F4, GameFlow_FinishMatch=0x80096A94, Match_UpdateFrame=0x8009A058, Pause_CheckOpen=0x8009747C,
     Chart_Load=0x8009999C, Practice_LoadScene=0x8009D824,
     VsMatch_LoadScene=0x80099B5C, Sound_SetReverb=0x8002D494, RotMatrix=0x8004633C, SetRotMatrix=0x80045F4C, ApplyRotMatrixLV=0x80045C3C)
-CALLS = {0x8009AC6C: ('PadJudge_ReadBar', 'CE_TimingRead'),
-         0x8009ACA4: ('PadJudge_ReadBar', 'CE_TimingRead'),
-         0x8009AC88: ('Cpu_AdvanceCommandInput', 'CE_TimingCpu'),
-         0x8009ACC0: ('Cpu_AdvanceCommandInput', 'CE_TimingCpu'),
-         # 8009C5EC (Command_SelectNext -> CE_TimingNext) is inside D6: match_judge.c calls it.
-         0x80099B20: ('TimingGauge_ScaleToPixels', 'CE_TimingScale'),
-         # Combat rebalance (Phase 1): Match_ResetState's own call after its per-side loop (which sets
-         # attack_stock = 2) becomes reset-the-meter-then-select. Not the three nops inside the loop:
-         # $at/$a1/$a3 are live there (tools/options_menus/cpu_level.py).
-         0x80099958: ('Command_SelectNext', 'Combat_ResetThenSelect'),
+# match_frame.c calls Game Flow routines at their native entries (some are compiled C elsewhere): '_N' names.
+BINDINGS.update(Pause_UpdateMenu_N=0x8009752C, Match_StartMusic_N=0x80098740, Match_WaitIntroTime_N=0x80098834,
+    Match_WaitBeatIndex_N=0x80098864, Match_WaitBeatPassed_N=0x80098894, MatchEnd_DecideWinner_N=0x800988CC,
+    MatchEnd_WaitIdleAndBranch_N=0x80098F04, FeverTime_Begin=0x8009901C, FeverTime_Update_N=0x80099190,
+    Match_SetExitPhase=0x80099270, TimingGauge_BuildTimes=0x80097C40, Hiro_PlayVoice_N=0x80097B14,
+    Command_SelectNext_N=0x80099280, LoopSfx_FadeUp_N=0x800977B4, LoopSfx_FadeDown_N=0x800977F4,
+    Hud_DrawCommandRow_N=0x800981D4, Hud_AddResetDrawMode_N=0x80098610, Sfx_PlayQueuedOnBeat_N=0x80097AAC,
+    Hud_DrawMatchOverlay_N=0x80093AD4, PadJudge_ResetSides=0x80012084)
+# The four input hooks 8009AC6C/8009ACA4 (PadJudge_ReadBar -> CE_TimingRead) and 8009AC88/8009ACC0
+# (Cpu_AdvanceCommandInput -> CE_TimingCpu) and 8009C5EC (Command_SelectNext -> CE_TimingNext) were inside
+# Match_UpdateFrame: match_frame.c and match_judge.c make those calls.
+CALLS = {
+         # 80099958 (Match_ResetState: Command_SelectNext -> Combat_ResetThenSelect, combat rebalance Phase 1)
+         # and 80099B20 (Chart_Load: TimingGauge_ScaleToPixels -> CE_TimingScale) are made by match_setup.c.
          # Song title: the match setups load the HUD pack themselves (runtime 2026-11-12:
          # breakpoint on SharedArchive_LoadEntry8 returned to 800964F4 in a 1P match;
          # FUN_8001DFE8 below never ran). 1P, VS and Practice setup, case 1.
@@ -213,15 +227,15 @@ CALLS = {0x8009AC6C: ('PadJudge_ReadBar', 'CE_TimingRead'),
          0x8009D8D4: ('Match_LoadSharedArchive', 'CE_SongTitle_Load')}
 # Song title (2026-11-12). Match_UpdateFrame section F chose the intro banner in
 # 8009CCEC..8009CD78 (36 instructions, t in s2, continuing at 8009CD7C). CE_IntroHud
-# makes the same choice, so the block becomes: jal CE_IntroHud / move a0,s2 /
-# j 8009CD7C / nop, and the unreachable rest is cleared.
+# makes the same choice; until 2026-11-18 the block was: jal CE_IntroHud / move a0,s2 /
+# j 8009CD7C / nop. Retail addresses, kept for tools/test_song_title.py.
 INTRO_BLOCK = (0x8009CCEC, 0x8009CD7C)
-assert (None, INTRO_BLOCK[0] + 16, INTRO_BLOCK[1] - INTRO_BLOCK[0] - 16) in SLOTS
 # FUN_8001DFE8's Match_LoadSharedArchive call (Main Executable; its only caller is
 # FUN_8001E70C, not the 1P/VS/Practice setups, which are hooked in CALLS above).
 MAIN_CALLS = {0x8001E244: ('Match_LoadSharedArchive', 'CE_SongTitle_Load')}
-# D6 entry stub: move a0,s2 / jal Match_JudgeBar / move a1,s3 / j 8009C69C / lui v1,0x8006.
-# s2/s3 hold the two human flags from D5. Section E at 8009C69C reads only v1 = 0x80060000 of
+# D6 entry stub (2026-11-17 to 2026-11-18, now history: match_frame.c calls Match_JudgeBar):
+# move a0,s2 / jal Match_JudgeBar / move a1,s3 / j 8009C69C / lui v1,0x8006. The differential test still
+# enters the judgement this way. s2/s3 hold the two human flags from D5. Section E at 8009C69C reads only v1 = 0x80060000 of
 # what D6 leaves (native exit: j 8009C69C / lui v1,0x8006); liveness in
 # notes/combat_rebalance_20261117/tools/liveness.py.
 D6_STUB, D6_END, D6_RESUME = 0x8009AD30, 0x8009C5FC, 0x8009C69C
@@ -231,6 +245,26 @@ D6_STUB, D6_END, D6_RESUME = 0x8009AD30, 0x8009C5FC, 0x8009C69C
 # The 25 words that differ from retail there: 8009AD94..8009ADB8, 8009AFB4..8009AFDC (CPU LEVEL),
 # 8009B0BC, 8009B178, 8009B1CC, 8009B26C (cpu_level reads), 8009C5EC (CE_TimingNext).
 D6_ADOPTED_SHA256 = '47949faeefa2b4791080a32499d158b2639ae4237d0b63f1af324132a2fa7b7f'
+# The whole of Match_UpdateFrame before its first import as match_frame.c (2026-11-18): retail, plus the
+# CPU LEVEL D5 block below (tools/options_menus/cpu_level.py, 2026-10-28, retired from there) and this
+# importer's own earlier regions inside the range (receipt 'regions': the D6 stub and room, the intro
+# block and its room, the four input hooks). Anything else there stops the import.
+FRAME = (0x8009A058, 0x8009D594)
+FRAME_D5 = (0x8009AB40, bytes.fromhex(
+    '0680053ca4e6a384b8fba680feff62240100d22c030040142b98060001001224010013242b10030024904202249862020300622c'
+    '0a0040100580043c40288424bcff8290bdff839001004224021202002490420201006324021a03002498630225406002'))
+# Native ranges replaced by compiled C that carried CE edits the C now makes (2026-11-18):
+# start: (end, [(address, CE bytes)], {call site: CE callee}). The call sites were this importer's CALLS.
+ABSORBED = {
+    FRAME[0]: (FRAME[1], [FRAME_D5], {0x8009AC6C: 'CE_TimingRead', 0x8009ACA4: 'CE_TimingRead',
+                                      0x8009AC88: 'CE_TimingCpu', 0x8009ACC0: 'CE_TimingCpu'}),
+    0x80099748: (0x8009999C, [(0x80099804, bytes.fromhex('51fb6190')), (0x800998E0, bytes.fromhex(
+        '2600a0a43100a0a00900a0a00a00a0a00b00a0a00c00a0a00d00a0a00e00a0a00f00a0a01000a0a01100a0a01200a0a01300a0a0'
+        '1400a0a01500a0a00580023c4028422421104700bcff4290ff000324020043143000a2a03000a1a0000000000000000000000000'))],
+        {0x80099958: 'Combat_ResetThenSelect'}),
+    0x8009999C: (0x80099B5C, [], {0x80099B20: 'CE_TimingScale'}),
+    0x80099DC0: (0x8009A058, [(0x80099E70, bytes.fromhex('30002392'))], {}),
+}
 
 
 def digest(data):
@@ -239,6 +273,7 @@ def digest(data):
 
 def inputs():
     paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, LAMP_METER, PRACTICE_SCREENS, HUD_POPUP, HUD_POPUPS, MATCH_FLOW, RETRY_MENU, RETRY_MENU.with_suffix('.h'), COMBAT, COMBAT.with_suffix('.h'), METER_HUD,
+        MATCH_FRAME, MATCH_SETUP,
         COMBAT.with_name('combat_tuning.h'), ROOT/'tools/combat/combat_tuning.json', MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
     return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
@@ -341,17 +376,20 @@ def hooks(symbols):
     """Game Flow call sites that enter the compiled code."""
     out={address:struct.pack('<I',0x0C000000 | ((symbols[target]>>2)&0x3FFFFFF))
          for address,(native,target) in CALLS.items()}
-    start,resume=INTRO_BLOCK
-    out[start]=struct.pack('<4I',0x0C000000|((symbols['CE_IntroHud']>>2)&0x3FFFFFF),0x02402021,
-        0x08000000|((resume>>2)&0x3FFFFFF),0)
-    out[D6_STUB]=struct.pack('<5I',0x02402021,0x0C000000|((symbols['Match_JudgeBar']>>2)&0x3FFFFFF),
-        0x02602821,0x08000000|((D6_RESUME>>2)&0x3FFFFFF),0x3C038006)
     return out
 
 
-def adopted_d6(p):
-    """True when Studio still holds the reviewed pre-import D6 bytes (D6_ADOPTED_SHA256)."""
-    return digest(p.get('Game Flow',D6_STUB,D6_END-D6_STUB))==D6_ADOPTED_SHA256
+def adopted(start, baseline, base, regions):
+    """An ABSORBED range as Studio held it before its first import as C: retail, its recorded CE bytes and
+    this importer's earlier regions inside it (receipt `regions`, which include the CALLS hooks)."""
+    end, words, _ = ABSORBED[start]
+    out=bytearray(baseline[start-base:end-base])
+    for a,b in [*words,*((int(k,16),bytes.fromhex(v)) for k,v in regions.items())]:
+        if start<=a and a+len(b)<=end:
+            out[a-start:a-start+len(b)]=b
+        elif start<=a<end or start<a+len(b)<=end:
+            raise ValueError(f'receipt region {a:08X} straddles {start:08X}..{end:08X}')
+    return bytes(out)
 
 
 def make():
@@ -360,17 +398,17 @@ def make():
     comp=next(c for c in p.m['components'] if c['name']==name)
     baseline=Path(comp['baseline']).read_bytes(); base=int(comp['base'],16)
     blobs.update(hooks(symbols))
-    first_d6=adopted_d6(p)
     def place(name,address,desired,previous,code):
         comp=next(c for c in p.m['components'] if c['name']==name)
         baseline=Path(comp['baseline']).read_bytes(); base=int(comp['base'],16)
         expected=bytes.fromhex(previous) if previous is not None else b''
         expected+=baseline[address-base+len(expected):address-base+len(desired)]
         current=p.get(name,address,len(desired))
-        if previous is None and first_d6 and D6_STUB<=address<D6_END:
-            expected=current       # first D6 import: the whole range matched the pinned digest
-        elif previous is None and D6_STUB<=address<D6_END and current!=desired:
-            raise ValueError('Match_UpdateFrame D6 differs from the reviewed bytes (D6_ADOPTED_SHA256); reconcile before import')
+        if previous is None and address in ABSORBED and name=='Game Flow':
+            # first import of this range as C: it must hold exactly retail plus its recorded CE edits
+            expected=adopted(address,baseline,base,old.get('regions',{}))
+            if current not in (expected,desired):
+                raise ValueError(f'{address:08X} differs from retail + its recorded CE edits; reconcile before import')
         if current not in (expected,desired):
             raise ValueError(f'Independent Studio edit at {address:08X}; reconcile before import')
         p.put(name,address,desired,'Timing HUD C and native result/input hooks',code)

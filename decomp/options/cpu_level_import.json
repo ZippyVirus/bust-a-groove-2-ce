@@ -3,7 +3,7 @@
  "date": "2026-11-18",
  "sources": {
   "tools/options_menus/cpu_level.c": "b3f4e9dcb65fc5ff209d6010cb4cfb5b500ff1eb5587aebc4c9dd5c8c67c1a58",
-  "tools/options_menus/cpu_level.py": "2078c7ebaefe396e6d7b71d6eb242c400473f89ec39cb57d551e82060391616c"
+  "tools/options_menus/cpu_level.py": "5eeab3f84341898cf870b5132cf60582c95ad3d920969ec8466d614eac169c78"
  },
  "allocation": {
   "component": "CE Options Menus",
@@ -59,5 +59,6 @@
   "range": "800A7410..800A74FF",
   "sha256": "e057dd66f20186544d28b85fad1084f5e1c1ee8ab46c30a3e2a6c650eede0367"
  },
- "note_2026_11_18": "DEBUG row 4 COMBAT RULES (combat rebalance). Strings in 800A7410..800A74FF; entries kept at 800A7800/800A7970 (widescreen chains to them); chain head 800A0000/10 left to the later wrappers. Written offline into this checkout's patches/ghidra/edits.json, not canonical Studio."
+ "note_2026_11_18": "DEBUG row 4 COMBAT RULES (combat rebalance). Strings in 800A7410..800A74FF; entries kept at 800A7800/800A7970 (widescreen chains to them); chain head 800A0000/10 left to the later wrappers. Written offline into this checkout's patches/ghidra/edits.json, not canonical Studio.",
+ "note_2026_11_18_game_flow": "The Game Flow instruction blocks (Match_ResetState 80099804/800998E0..80099947, Match_UpdateFrame D5 8009AB40..8009ABA3) were retired from cpu_level.py GAME_FLOW: both routines are compiled C (decomp/game_flow/match_judge/match_setup.c, match_frame.c) that make the same CPU LEVEL choices."
 }

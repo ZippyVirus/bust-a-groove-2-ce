@@ -217,6 +217,46 @@ boots; T26 interpreter/30 fps comparison; T27 hardware; the meter display has no
 Rebalance (its arithmetic is small; it is checked on screen).
 
 
+## Space, third round (2026-11-18, "Free space, then Phase 2")
+
+All of `Match_UpdateFrame` is now compiled C (`decomp/game_flow/match_judge/match_frame.c`, body `Match_Frame` at
+the native entry 8009A058, D6 still `match_judge.c`), and so are `Match_ResetState`, `Chart_Load` and
+`Cpu_AdvanceCommandInput` (`match_setup.c`: `Match_Reset`, `Chart_Read`, `Cpu_StepInput`). Two switch tables became
+room (8008F7BC, 8008F7D4; merged with 8008F7A4 into one 88-byte room). The CE edits those ranges carried are made by
+the C and retired where they lived: the four input `CALLS` hooks, the `CE_IntroHud` block, the D6 stub, the
+80099958 and 80099B20 hooks, and both remaining `cpu_level.py GAME_FLOW` blocks (now empty). `timing_display.ABSORBED`
+records each range's pre-import CE bytes; the importer takes the first import only over exactly retail plus those.
+
+Pool: capacity 56,632, used 52,004, **free 4,628** (from 2,660); largest pieces 2,932 / 816 / 596 (`SPACE.md`).
+
+Tests (`tools/test_match_judge_decomp.py`): `MatchFrameDifferential` (whole routine, native with its CE words vs
+C; 11 mutations, focused READY-threshold and turn-steal-merge scenarios), `MatchSetupDifferential` and
+`ChartLoadDifferential` (10 mutations), `RelinkedFrameAndSetup` (built images, each image's own CE call targets
+stubbed). Harness changes: per-machine stub sets; the D6-only tests enter through an off-image trampoline that
+continues at an off-image address (0x8009C69C is compiled code now); late-packed CE callees are parked off-image in
+the native image (their fresh address can fall inside a restored native range). `test_song_title.py` runs the old
+four-word intro block from a trampoline. One documented difference: for a command longer than 7 buttons the native
+CPU input compared with an uninitialised register; no such command exists and the C does not advance there.
+
+Evidence (image CRC32 `96B864A4`, `BAG2_build/tests/combat-rebalance`, port gate 842 OK):
+
+| Check | Result |
+| --- | --- |
+| Relinked vs `base-robopool-20261117` | D6, Command_SelectNext, lamp/Practice/pop-up/pause/flow routines, the whole frame and the three setup routines: equal (6,000 states each) |
+| Cold boots (`runtime/*_space2_results.json`) | Rebalance meter (start 1 circle, gains, cap, stock = meter/circle; no CPU launch happened in that song, a 1-in-32 roll per shared bar), Classic (start 2, no gain, one launch), VS (a launch spends a circle, a hit lands), 1P loss -> CONTINUE -> replay, pause/RETRY/challenger, Practice to its result screen and QUIT, attract demo and Start, a full Debug song with 4 CPU launches through Fever Time back to Options: all pass |
+
+## Phase 2 step 17: which miss clip is the one-foot stagger (in progress)
+
+`runtime/phase0.py misses [slot] [object]`: P1 human and idle; right after each bar is judged P1 gets the next miss
+clip exactly as D6 plays one (`next_clip`, one-bar `clip_param`, mode 1). Sheets: `miss_chain_heat_pass1.png`,
+`miss_chain_heat_pass2.png` (Heat, id 0), `miss_chain_second_character.png` (Shorty, id 5); per-clip GIFs
+`miss_heat_7C.gif` .. `miss_second_81.gif`. Two earlier attempts are not usable: `force_clip` (mode 5) and forcing
+while both sides were CPU (the live dancing and a finisher camera overlaid the clips); pressing only Square as P1 gave
+no judged bars on this route. Reading of the frames (0.18 s apart): 0x7C a wobble that ends off balance (Shorty
+balances on one foot mid-clip), 0x7D a short upright recovery, 0x7E a lean onto one leg with the other raised,
+0x7F hops, 0x80 a tumble or flip, 0x81 a fall flat to the floor (also a two-bar id in D6). Candidates for the
+one-foot stagger: 0x7C or 0x7E. **Waiting for the user's choice** (plan 17: show the capture before building on it).
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.
@@ -227,11 +267,11 @@ Studio lock (its guard accepts exactly the pinned pre-import D6 bytes), export, 
 
 ## Remaining binary dependencies
 
-The rest of `Match_UpdateFrame`, `Cpu_AdvanceCommandInput`, `Score_UpdateTier`, `Hud_DrawNameLabel`,
-`PolyFT4_DrawRotScaledCentered`, the match setup and finish (`Match_Prepare`, `GameFlow_FinishMatch`, `Match_ResetState`,
-`Chart_Load`), VS and Practice setup, the pad judge (readable, differential-tested, not source-built), the animation
+`Hud_DrawNameLabel`, `Dancer_StartVibration`, `TimingGauge_*`, `FeverTime_Begin`, the match setup and finish
+(`Match_Prepare`, `GameFlow_FinishMatch`), VS and Practice setup, the pad judge (readable, differential-tested, not source-built), the animation
 system and every character overlay. Since 2026-11-18 source-built: D6, Command_SelectNext, the lamp meter, the word
-pop-ups, the per-frame match flow, Fever steps, pause menu and Practice screens (decomp/game_flow/match_judge/).
+pop-ups, the per-frame match flow, Fever steps, pause menu and Practice screens, and (third round) all of
+Match_UpdateFrame, Match_ResetState, Chart_Load and Cpu_AdvanceCommandInput (decomp/game_flow/match_judge/).
 
 ## Environment notes for the next session
 
@@ -245,6 +285,7 @@ pop-ups, the per-frame match flow, Fever steps, pause menu and Practice screens 
   (`python notes/combat_rebalance_20261117/tools/crlf_mirror.py apply`, then `restore` before committing).
 - Relinked differentials need `BAG2_D6_NATIVE_BUILD` pointed at a copy of the baseline image (the shared
   candidate moves under other sessions; BASELINE.md lists copies).
-- Next verifiable step: Phase 1 step 10 (`combat_tuning.json`), with the meter display decisions of plan 5.7
-  (liquid fill, darker non-glowing filling circle, orbs, shake, finisher flash at two circles, the procedural
-  blue-flame aura on the collecting dancer) and the Block tint of 5.8 in Phase 2.
+- Run `crlf_mirror.py apply` BEFORE `timing_display.py --offline`: the receipt must record the CRLF digests of
+  the readable headers, or `ce_c.require_synced` refuses the build.
+- Next verifiable step: Phase 2 step 18 (strengths and costs, then the defence matrix with the blue Block of 5.8),
+  after the user picks the stagger clip (step 17 above).

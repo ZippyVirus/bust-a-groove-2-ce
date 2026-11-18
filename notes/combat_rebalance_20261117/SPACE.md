@@ -19,6 +19,8 @@ unchanged; rebuilt units add `-fno-ipa-ra -fschedule-insns -fno-aggressive-loop-
 | + pause menu, RETRY/QUIT shared with Practice's result screen (retry_menu.c) | **44,484** | **37,484** | **7,000** |
 | Phase 1 rules (combat.c) + meter display (meter_hud.c; the stock circles moved there from the HUD unit) | | | |
 | + second flow batch (match_flow.c) and the lamp's rotated quad folded in (Phase 1 commit) | **47,688** | **45,028** | **2,660** |
+| + the rest of Match_UpdateFrame (match_frame.c) and its switch table | 54,900 | 51,216 | 3,684 |
+| + Match_ResetState, Chart_Load, Cpu_AdvanceCommandInput (match_setup.c) and its switch table | **56,632** | **52,004** | **4,628** |
 | Plan: Phases 1 to 3 need (before 2026-11-18) | | | 3,700 to 4,900 |
 | Plan: Phases 1 to 3 with the liquid fill, orbs, shake, aura and blue Block (plan 4.6, 2026-11-18) | | | 5,150 to 7,050 (with a procedural aura on the collecting dancer) |
 | Plan: Phase 0 target | | | 5,000 |
@@ -37,7 +39,9 @@ unchanged; rebuilt units add `-fno-ipa-ra -fschedule-insns -fno-aggressive-loop-
 | 14 pop-up / match-HUD routines + their state table `8008F72C` (hud_popups.c; 2 entries) | 5,620 | 4,164 + 16 | 1,440 |
 | 8 flow routines + DecideWinner's table `8008F7A4` (match_flow.c; 6 entries; FeverTime_Begin stays native, see HANDOFF) | 5,816 | about 4,600 + 48 | about 1,160 |
 | Pause routines (retry_menu.c; 2 entries) and the shared RETRY/QUIT in practice_screens.c | 808 + 1,220 | 788 + 16 + 1,044 | 180 |
-| **Total** | **29,872** | | **6,800** |
+| Match_UpdateFrame outside D6 (`8009A058`) + its switch table `8008F7D4` (match_frame.c; 1 entry) | 7,280 + 40 | 5,776 + 8 | about 1,540 |
+| Match_ResetState, Chart_Load, Cpu_AdvanceCommandInput (match_setup.c; 3 entries) + table `8008F7BC` | 1,708 + 24 | 1,166 + 24 | about 540 |
+| **Total** | **38,884** | | **8,880** |
 
 What worked: (1) one base pointer for the match globals, which the relink moves by one uniform
 shift (`decomp/game_flow/match_judge/match_bss.h`); (2) helpers for repeated many-argument calls
@@ -51,14 +55,18 @@ needs no veneer and calls between the routines stay inside the unit (14 pop-up r
 Shared code that the original duplicated inline (the RETRY / QUIT branches of the pause menu and the
 Practice result screen) is now one NEW CE helper (retry_menu.c).
 
+Free space after 2026-11-18 by slot: 2,932 bytes in the LampMeter_Update slot, 816 in HudPopup_JitterGlyph's,
+596 in the pop-up room at 80091F40, the rest in pieces under 60 bytes. New code is placed per compiled
+function, so a function larger than the largest free piece does not fit even when the total does.
+
 ## Remaining candidates (no CE edits, no references into the body)
 
-Campaign_RecordClearUnlocks 396, VsMatch_Update 348, Hiro_PlayVoice 300, Continue_DrawCountdown 240, VsMatch_Exit 200, LoopSfx_StartPair 148 and the three LoopSfx_Fade setters (188),
-PolyFT4_DrawRotScaledCentered 640 (callers all compiled now; measured earlier at under 100 bytes to gain).
-Not candidates without more work: Hud_DrawNameLabel (Frida label hook in its bytes), Match_Prepare and
-GameFlow_FinishMatch (CE edits), Practice_Init / Practice_LoadScene (one CE word each). The rest of
-Match_UpdateFrame (7,280 bytes outside D6; CE hooks at D5, four timing calls and the intro block) estimates
-at 0.3 to 1.1 KB.
+None left without CE edits: VsMatch_Update, Hiro_PlayVoice, Continue_DrawCountdown, VsMatch_Exit, the LoopSfx
+setters and PolyFT4_DrawRotScaledCentered were rebuilt in the second flow batch; Campaign_RecordClearUnlocks and
+GameFlow_Init stay native (save block). Not candidates without more work: Hud_DrawNameLabel (Frida label hook in its bytes), Match_Prepare and
+GameFlow_FinishMatch (CE edits; 944 and 880 bytes), Practice_Init / Practice_LoadScene (one CE word each),
+VsMatch_LoadScene (CE costume packing and the song-title hook). The TimingGauge_* trio (352 bytes) is already
+compact native code.
 
 There is no free RAM outside the overlay during a match (canary fill, notes/native_ids/RELAYOUT.md)
 and no executable cave left (hamm_studio.CAVES all used).

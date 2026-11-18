@@ -371,6 +371,73 @@ def practice_full():
     finish()
 
 
-{'demo': demo, 'debug': debug, 'vs': vs, 'practice': practice, 'onep': onep, 'practice_full': practice_full,
+def stagger():
+    """Phase 2 step 17 (plan 9.2): which miss clip, 0x7C..0x81, is the one-foot stagger. Debug Stage Select
+    at normal speed; right after a bar is judged (g_BarJudged 0 -> 1), both dancers get the clip as D6 plays
+    a miss (SideAnim.next_clip with a one-bar clip_param, mode 1) and eight frames are saved 0.18 s apart.
+    Twice per clip. (A first try through MatchSide.force_clip, mode 5, did not show the miss chain.)
+
+        python phase0.py stagger [ring slot] [P1 object]"""
+    slot = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+    obj = int(sys.argv[3]) if len(sys.argv) > 3 else None
+    boot(speed=1)
+    drv.debug_stage(slot, obj=obj, p1_cpu=80)
+    snap, ok = watch(90, until=lambda s: s['flow'] == 3 and min(s['dance']) >= 2)
+    check('match dancing', ok, flow=snap['flow'])
+    chars = [drv.read(drv.read(0x80060E30 + 8 * k) + 4, 1) for k in (0, 1)]
+    RESULTS['characters'] = chars
+    for rep in (0, 1):
+        for clip in range(0x7C, 0x82):
+            for _ in range(400):
+                if read(0x8005FC01, 1) == 0:
+                    break
+                time.sleep(.01)
+            for _ in range(400):
+                if read(0x8005FC01, 1) == 1:
+                    break
+                time.sleep(.005)
+            bar = read(0x8005FC04, 2, True)              # g_BarFrames: the game's own one-bar clip length
+            for k in (0, 1):                             # as D6 plays a miss: next_clip + clip_param (mode 1)
+                drv.write(0x8005E2E8 + 0x24 * k + 0x18, struct.pack('<hHI', clip, 0xFFFF, bar & 0xFFFFFFFF))
+            for f in range(8):
+                time.sleep(.18)
+                save(f'c{clip:02X}_r{rep}_f{f}')
+    check('captured', True, characters=chars)
+    finish()
+
+
+def misses():
+    """Phase 2 step 17, controlled capture: P1 is human and idle (no input, so no judged clip of its own);
+    right after each bar is judged, P1 gets the next miss clip of the chain 0x7C..0x81 exactly as D6 plays
+    one (SideAnim.next_clip, one-bar clip_param, mode 1), and eight frames of P1 are saved 0.18 s apart.
+    Two passes over the chain. (Pressing only Square produced no judged bars in this route.)
+
+        python phase0.py misses [ring slot] [P1 object]"""
+    slot = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+    obj = int(sys.argv[3]) if len(sys.argv) > 3 else None
+    boot(speed=1)
+    drv.debug_stage(slot, obj=obj)
+    snap, ok = watch(90, until=lambda s: s['flow'] == 3)
+    check('match dancing', ok, flow=snap['flow'])
+    RESULTS['character'] = drv.read(drv.read(0x80060E30) + 4, 1)
+    for n in range(12):
+        clip = 0x7C + n % 6
+        for _ in range(600):
+            if read(0x8005FC01, 1) == 0:
+                break
+            time.sleep(.01)
+        for _ in range(600):
+            if read(0x8005FC01, 1) == 1:
+                break
+            time.sleep(.005)
+        bar = read(0x8005FC04, 2, True)
+        drv.write(0x8005E2E8 + 0x18, struct.pack('<hHI', clip, 0xFFFF, bar & 0xFFFFFFFF))
+        for f in range(8):
+            time.sleep(.18)
+            save(f'n{n:02d}_c{clip:02X}_f{f}')
+    check('captured', True, character=RESULTS['character'])
+    finish()
+
+{'misses': misses, 'stagger': stagger, 'demo': demo, 'debug': debug, 'vs': vs, 'practice': practice, 'onep': onep, 'practice_full': practice_full,
  'pause': pause, 'fever': fever, 'meter': lambda: meter_run(False), 'classic': lambda: meter_run(True),
  'menu': menu}[MODE]()

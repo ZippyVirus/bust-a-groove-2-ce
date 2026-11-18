@@ -61,6 +61,15 @@ STUBS.setdefault(json.loads(T.RECEIPT.read_text())['symbols']['CE_TimingNext'], 
 RET_SLOTS = {'Actor_GetAnimStatus': 0x80170020, 'Fever_LoadStep': 0x80170024, 'Font_TextWidth': 0x80170028}
 NUMW_SLOT = 0x80170010      # Font_DrawNumber's returned width (set per state)
 RET = 0x80000300            # return sentinel for whole-routine runs (never executed)
+# D6 entry for the compiled image (2026-11-18: Match_UpdateFrame is compiled C, so its D6 stub is gone):
+# the old five-instruction stub, off the image: move a0,s2 / jal Match_JudgeBar / move a1,s3 / j RESUME /
+# lui v1,0x8006.
+TRAMPOLINE = 0x80170200
+TRAMPOLINE_END = 0x80170280   # where the trampoline continues (the compiled image has code at RESUME)
+RAW = {0x800527FE, 0x800527FC, 0x800527FD}   # exe bytes read through unmoved run-time addresses (CE)
+# Late-packed callees of absorbed CE call sites: the native image calls them at a parked address (their
+# fresh address may lie inside a native range restored in that image).
+PARKED = {'Combat_ResetThenSelect': 0x80170300}
 MS, SA = 0x8005FC18, 0x8005E2E8          # g_MatchSide (0x32 per side), g_SideAnim (0x24)
 G = dict(FlowStep=(0x8005E7BC, 4), BarJudged=(0x8005FC01, 1), BarBeat=(0x8005FB74, 2),
          Good=(0x8005FBF1, 1), Perfect=(0x8005FB4B, 1), XaClock=(0x8008A354, 4), JudgeTick=(0x8005FBC8, 1),
@@ -102,14 +111,29 @@ def images(work=None, override=None):
     native[lo:hi] = retail[lo:hi]
     for a, w in D6_CE_WORDS.items():
         native[a - GF_BASE:a - GF_BASE + 4] = bytes.fromhex(w)
-    # The other rebuilt routines and rooms carry no CE edits: retail is their native code.
+    # The other rebuilt routines and rooms carry no CE edits: retail is their native code. The ranges in
+    # T.ABSORBED are retail plus the CE words they carried (Match_UpdateFrame: D6 above, the CPU LEVEL D5
+    # block; Match_ResetState, Cpu_AdvanceCommandInput: the CPU LEVEL words) and, once the symbols are known
+    # (below), their CE call sites and the CE_IntroHud block.
     for name, a, size in T.SLOTS:
-        if a in T.LATE_SLOTS and a != 0x8009AD44:
+        if a in T.LATE_SLOTS and a not in T.ABSORBED:
             native[a - GF_BASE:a - GF_BASE + size] = retail[a - GF_BASE:a - GF_BASE + size]
+    for start, (end, words, _) in T.ABSORBED.items():
+        for a in range(start, end):
+            if not T.D6_STUB <= a < T.D6_END:
+                native[a - GF_BASE] = retail[a - GF_BASE]
+        for a, w in words:
+            native[a - GF_BASE:a - GF_BASE + len(w)] = w
     assert T.digest(bytes(native[lo:hi])) == T.D6_ADOPTED_SHA256, 'pre-import D6 not reproduced'
     blobs, symbols = T.compile_code(work=work, override=override)
     SYMBOLS.clear(); SYMBOLS.update(symbols)
     STUBS.setdefault(symbols['CE_TimingNext'], 'CE_TimingNext')
+    jal = lambda name: struct.pack('<I', 0x0C000000 | (PARKED.get(name, symbols[name]) >> 2) & 0x3FFFFFF)
+    for _, _, hooks in T.ABSORBED.values():
+        for a, name in hooks.items():
+            native[a - GF_BASE:a - GF_BASE + 4] = jal(name)
+    a = T.INTRO_BLOCK[0] - GF_BASE
+    native[a:a + 16] = jal('CE_IntroHud') + struct.pack('<3I', 0x02402021, 0x08000000 | (T.INTRO_BLOCK[1] >> 2) & 0x3FFFFFF, 0)
     blobs.update(T.hooks(symbols))
     compiled = bytearray(native)
     for a, b in blobs.items():
@@ -128,16 +152,25 @@ def built_images(native_dir, compiled_dir):
     return out
 
 
+def trampoline(judge_bar):
+    """{TRAMPOLINE: the old D6 stub calling Match_JudgeBar at `judge_bar`} for Machine(extra=...)."""
+    return {TRAMPOLINE: struct.pack('<5I', 0x02402021, 0x0C000000 | (judge_bar >> 2) & 0x3FFFFFF, 0x02602821,
+                                    0x08000000 | (TRAMPOLINE_END >> 2) & 0x3FFFFFF, 0x3C038006)}
+
+
 class Machine:
-    def __init__(self, gf, main, L=lambda a: a, s6=0x80090000, entry=ENTRY, stop=RESUME):
+    def __init__(self, gf, main, L=lambda a: a, s6=0x80090000, entry=ENTRY, stop=RESUME, extra=None, stubs=None):
         self.L, self.s6 = L, s6          # address translation for state and stub reads; native D6 base
         self.entry, self.stop = entry, stop   # stop=RET: a routine called with ra=RET
+        self.stubs = STUBS if stubs is None else stubs
         self.uc = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 | UC_MODE_LITTLE_ENDIAN)
         self.uc.mem_map(0, 0x200000)
         mbase, mbytes = main
         self.uc.mem_write(mbase & 0x1FFFFFFF, mbytes)
         self.uc.mem_write(GF_BASE & 0x1FFFFFFF, gf)
-        for a in STUBS:
+        for a, b in (extra or {}).items():
+            self.uc.mem_write(a & 0x1FFFFFFF, b)
+        for a in self.stubs:
             if a != entry:                # a stubbed routine can itself be the one under test
                 self.uc.mem_write(a & 0x1FFFFFFF, struct.pack('<II', 0x03E00008, 0))
         # rand() returns the word at RAND_SLOT, which its hook fills (writing v0 from a code hook
@@ -146,13 +179,13 @@ class Machine:
                                                                 0x03E00008, 0x8C420000 | RAND_SLOT & 0xFFFF))
         self.uc.mem_write(0x8001FC48 & 0x1FFFFFFF, struct.pack('<III', 0x3C020000 | NUMW_SLOT >> 16,
                                                                 0x03E00008, 0x8C420000 | NUMW_SLOT & 0xFFFF))
-        for a, n in STUBS.items():
+        for a, n in self.stubs.items():
             if n in RET_SLOTS:
                 slot = RET_SLOTS[n]
                 self.uc.mem_write(a & 0x1FFFFFFF, struct.pack('<III', 0x3C020000 | slot >> 16, 0x03E00008,
                                                               0x8C420000 | slot & 0xFFFF))
         self.image = bytes(self.uc.mem_read(0, 0x200000))    # pristine RAM, restored before every run
-        for a in STUBS:
+        for a in self.stubs:
             if a != entry:
                 self.uc.hook_add(UC_HOOK_CODE, self.on_stub, begin=a, end=a)
         # Section E is not run: arriving there moves the PC to a parked address and stops
@@ -172,7 +205,7 @@ class Machine:
 
     def on_stub(self, uc, a, size, _):
         a |= 0x80000000
-        name = STUBS.get(a)
+        name = self.stubs.get(a)
         if name is None:
             return
         regs = [uc.reg_read(r) for r in (R.UC_MIPS_REG_A0, R.UC_MIPS_REG_A1, R.UC_MIPS_REG_A2, R.UC_MIPS_REG_A3)]
@@ -215,8 +248,11 @@ class Machine:
             sp = uc.reg_read(R.UC_MIPS_REG_SP)
             self.calls.append((name, *regs, self.r(sp + 16, 4)))
         elif name in ('Sfx_SetSlotVolume', 'Xa_Update', 'Xa_RequestFade', 'Xa_ApplyTrackVolume', 'Xa_Play',
-                      'Chart_Load', 'Hiro_PlayVoice', 'Continue_DrawCountdown'):
-            self.calls.append((name, *regs[:{'Sfx_SetSlotVolume': 3, 'Xa_Play': 2}.get(name, 1)]))
+                      'Chart_Load', 'Hiro_PlayVoice', 'Continue_DrawCountdown', 'LoopSfx_FadeUp', 'LoopSfx_FadeDown',
+                      'Hud_DrawCommandRow', 'CE_TimingRead', 'CE_TimingCpu', 'CE_IntroHud', 'CE_TimingScale'):
+            self.calls.append((name, *regs[:{'Sfx_SetSlotVolume': 3, 'Xa_Play': 2, 'LoopSfx_FadeUp': 2,
+                                             'LoopSfx_FadeDown': 2, 'Hud_DrawCommandRow': 4, 'CE_TimingRead': 3,
+                                             'CE_TimingCpu': 2}.get(name, 1)]))
         elif name == 'memset':           # a BIOS call in PsyQ; the test records it instead
             self.calls.append((name, regs[0], regs[1] & 0xFF, regs[2]))
         elif name in ('Sound_CloseBanksFrom', 'Sound_SetMixLevel'):
@@ -237,7 +273,7 @@ class Machine:
         self.rets, self.ret_i = state.get('rets', {}), {}
         for a, v, n in state['mem']:
             # RULES is read through an unmoved address built at run time (combat.c), never relinked
-            self.w(a if a == RULES else self.L(a), self.L(v) if a in (0x80060E30, 0x80060E38) else v, n)
+            self.w(a if a in RAW else self.L(a), self.L(v) if a in (0x80060E30, 0x80060E38) else v, n)
         for reg in (R.UC_MIPS_REG_V0, R.UC_MIPS_REG_V1, R.UC_MIPS_REG_A0, R.UC_MIPS_REG_A1, R.UC_MIPS_REG_A2,
                     R.UC_MIPS_REG_A3, R.UC_MIPS_REG_T0, R.UC_MIPS_REG_T4, R.UC_MIPS_REG_S0, R.UC_MIPS_REG_S1,
                     R.UC_MIPS_REG_S4, R.UC_MIPS_REG_S5, R.UC_MIPS_REG_S7, R.UC_MIPS_REG_S8):
@@ -375,7 +411,7 @@ class MatchJudgeDifferential(unittest.TestCase):
         cls.work = Path(tempfile.mkdtemp(prefix='match_judge_'))
         native, compiled, cls.main = images(cls.work)
         cls.native = Machine(native, cls.main)
-        cls.compiled = Machine(compiled, cls.main)
+        cls.compiled = Machine(compiled, cls.main, stop=TRAMPOLINE_END, entry=TRAMPOLINE, extra=trampoline(SYMBOLS['Match_JudgeBar']))
 
     @classmethod
     def tearDownClass(cls):
@@ -433,7 +469,7 @@ class MatchJudgeDifferential(unittest.TestCase):
                     path.write_bytes(source.replace(old, new, 1).encode())
                     work = self.work / 'mutant'
                     _, compiled, _ = images(work, {T.MATCH_JUDGE: path})
-                    mutant = Machine(compiled, self.main)
+                    mutant = Machine(compiled, self.main, stop=TRAMPOLINE_END, entry=TRAMPOLINE, extra=trampoline(SYMBOLS['Match_JudgeBar']))
                     problem = self.compare(self.native, mutant, 3000, 99)
                     self.assertIsNotNone(problem, f'mutation not detected: {new}')
                 finally:
@@ -974,6 +1010,269 @@ class RetryMenuDifferential(LampMeterDifferential):
                     path.unlink(missing_ok=True)
 
 
+# Match_UpdateFrame's callees outside match_frame.c / match_judge.c, stubbed at their native entries.
+FRAME_CALLEES = {0x8009752C: 'Pause_UpdateMenu', 0x80098740: 'Match_StartMusic', 0x80098834: 'Match_WaitIntroTime',
+                 0x80098864: 'Match_WaitBeatIndex', 0x80098894: 'Match_WaitBeatPassed',
+                 0x800988CC: 'MatchEnd_DecideWinner', 0x80098F04: 'MatchEnd_WaitIdleAndBranch',
+                 0x8009901C: 'FeverTime_Begin', 0x80099190: 'FeverTime_Update', 0x80099270: 'Match_SetExitPhase',
+                 0x80097C40: 'TimingGauge_BuildTimes', 0x80097B14: 'Hiro_PlayVoice', 0x80099280: 'Command_SelectNext',
+                 0x800977B4: 'LoopSfx_FadeUp', 0x800977F4: 'LoopSfx_FadeDown', 0x800981D4: 'Hud_DrawCommandRow',
+                 0x80098610: 'Hud_AddResetDrawMode', 0x80097AAC: 'Sfx_PlayQueuedOnBeat',
+                 0x80093AD4: 'Hud_DrawMatchOverlay'}
+CHART = 0x80176000            # test chart: total beats, intro beats, then section words
+OTHER = 0x80176800            # second g_Actors words (shared Fever dance copies into them)
+
+
+def frame_stubs(symbols):
+    out = {**STUBS, **FRAME_CALLEES}
+    for n in ('CE_TimingRead', 'CE_TimingCpu', 'CE_IntroHud'):
+        out[symbols[n]] = n
+    return out
+
+
+def frame_state(rng):
+    """Random state for the whole of Match_UpdateFrame: the D6 state (random_state) with beat times made
+    strictly increasing (D4 divides by a beat's length; equal neighbours trap in both images), plus the
+    phase step, pause, beat and section counters, a chart, hype, the CPU LEVEL overrides, Ready/GO,
+    song end and Fever. Characters stay 0..17 (the command tables have 18 rows)."""
+    st, rv = random_state(rng)
+    mem = []
+    beats = {}
+    for a, v, n in st['mem']:
+        if BEATS <= a < BEATS + 160:
+            beats[(a - BEATS) // 2] = v
+        else:
+            mem.append((a, v, n))
+    add = lambda a, v, n: mem.append((a, v, n))
+    vals = [beats[i] for i in range(80)]
+    for i in range(1, 80):
+        if (vals[i] - vals[i - 1]) & 0xFFFF == 0:
+            vals[i] += 1
+    while len(vals) < 128:
+        vals.append(vals[-1] + rng.choice([20, 25, 30, 32, 40, 1, 7]))
+    add(BEATS - 2, (vals[0] - 7) & 0xFFFF, 2)
+    for i, v in enumerate(vals):
+        add(BEATS + 2 * i, v & 0xFFFF, 2)
+    bar = next(v for a, v, n in mem if a == G['BarBeat'][0])
+    bi = rng.choice([bar + 2, bar + 3, bar + 4, bar + 3, 0, 1, rng.randrange(0, 100)])
+    add(0x8005F7C0, bi, 2)                                            # g_BeatIndex
+    add(G['BeatAhead'][0], rng.choice([bi, bi + 1, bi + 2, 0, rng.randrange(0, 110)]), 2)
+    add(0x8005FCA2, rng.choice([bi + 10, bi, bi - 1, 300]) & 0xFFFF, 2)  # g_ChartTotalBeats
+    add(0x8005F7C4, rng.choice([0, 0, 0, 1]), 4)                      # g_XaWaitStart
+    add(G['FlowStep'][0], rng.choice([2, 3, 3, 3, 3, 7, 7, 0, 1, 4, 4, 5, 6, 8, 9, 10, 0xFFFFFFFF]), 4)
+    add(0x8005E7C0, rng.choice(range(8)), 4)                          # g_FlowSubStep
+    add(0x8005FC07, rng.choice([0] * 9 + [1]), 1)                     # g_PauseActive
+    add(0x8005F7C8, rng.choice([0, 1, 1, 1]), 1)                      # g_MatchMusicStarted
+    add(0x8005FB52, rng.randrange(2), 1)                              # g_BonusLatched
+    add(0x8005FBC5, rng.choice([0xFF, 0, 1, 2, 3, 0x80]), 1)          # g_LampMatchPlayers
+    add(0x8005FBF4, rng.randrange(4), 1)                              # g_LampMatchLatched
+    total, intro = rng.randrange(100, 400), rng.randrange(4, 17)
+    add(CHART, total, 2)
+    add(CHART + 2, intro, 2)
+    for k in range(10):
+        ty = rng.choice([0, 1, 2, 3, 3, 1, 2, 4])
+        add(CHART + 4 + 2 * k, rng.choice([0xFFFF] + [(ty << 8) | rng.choice([4, 8, 12, 16, 2, 0, 6])] * 6), 2)
+    add(0x8005FBC0, CHART + 4, 4)                                     # g_ChartSections
+    add(0x8005FBAC, CHART + 4 + 2 * rng.choice([0, 0, 1, 2, 3, 4]), 4)  # g_ChartCursor
+    add(0x8005FC0A, rng.choice([0, 4, 8, 12, 16, 2]), 1)              # g_NextSectionBeats
+    add(0x8005FC09, rng.randrange(4), 1)                              # g_SectionTypeRaw
+    add(0x8005FC15, rng.randrange(4), 1)                              # g_StealCount
+    add(0x801CC4DA, rng.choice([0, 0, 1, 2]), 1)                      # g_StolenTurn
+    add(0x8005FBA0, rng.randrange(256), 1)                            # g_SoloSectionCount
+    add(0x8005FC02, rng.choice([0, 0, 0, 1]), 1)                      # g_MatchFinished
+    add(0x8005FB72, rng.choice([0, 0, 1, 0xFF]), 1)                   # g_HypeVoiceDone
+    add(0x8005FB70, rng.choice([0, 1, 2, 0xFF]), 1)                   # g_HypeLevel
+    add(0x8005F7D8, rng.choice([rng.randrange(100, 400), 0, 300]), 2)  # g_ChartScoringBeats
+    add(0x8005FC0E, rng.randrange(0x10000), 2)                        # g_BarStartFrame
+    for a in (0x800527FC, 0x800527FD):                                # CE: DEBUG CPU LEVEL overrides
+        add(a, rng.choice([0xFF, 0xFF, 0xFF, 0, 40, 80]), 1)
+    for s in range(2):
+        add(0x8005FBBC + s, rng.randrange(3), 1)                      # g_PlayerCommandMode
+        add(ACTOR[s] + 4, rng.choice(list(range(18)) + [6, 7, 15, 11, 1, 2, 8, 0x0D, 0x11, 0x0A, 0x0E]), 1)
+        add(ACTOR[s] + 5, rng.randrange(2), 1)
+        add(ACTOR[s] + 3, rng.randrange(256), 1)
+        for k in range(4):
+            add(ACTOR[s] + 0x820 + 4 * k, rng.randrange(1 << 32), 4)
+        add(0x80060E34 + 8 * s, rng.choice([0, OTHER + 0x900 * s]), 4)
+        add(MS + s * 0x32 + 0x02, rng.choice(list(range(1, 43)) + list(range(50, 81))), 2)
+        add(0x801CC4F8 + 2 * s, rng.randrange(0x10000), 2)            # g_ResultClip
+        add(0x801CC4DC + s, rng.randrange(2), 1)                      # g_IntroPose
+    stage = 0x80173000
+    add(0x8008A2C8, stage, 4)
+    add(stage, rng.choice([0, 1, 3, 5, 9, 10, 11, 11, 6]), 1)
+    add(0x8005FC80, rng.choice([0xFF, 0xFF, 0, 1, 2, 3]), 1)          # g_ReadyGoStep
+    add(0x801CC4DE, rng.randrange(3), 1)                              # g_ReadyGoSfxIndex
+    add(0x801CC4E0, rng.choice([0, 100, 119, 120, 179, 180, 200]), 4)  # g_ReadyGoFrames
+    add(0x8005FB61, rng.randrange(8), 1)                              # g_StagesCleared
+    add(0x8005FBB0, rng.choice([0, 1, 2]), 1)                         # g_FeverMode
+    add(0x8005FB89, rng.choice([1, 2, 1, 2, 0, 3]), 1)                # g_MatchWinner
+    add(0x8008A31C, rng.choice(ACTOR), 4)                             # g_FeverDancer
+    add(0x801EA08C, rng.choice([0, 1, 2]), 1)                         # g_Stage11Side
+    add(0x801CC4E4, rng.choice([0, 30, 58, 59, 60, 100]), 4)          # g_FeverWaitFrames
+    add(0x8006EE8C, rng.choice([1, 1, 2, 3]), 4)                      # g_FrameStep
+    if rng.random() < .12:                  # a hit side hands over a solo turn; merge at its 16-beat limit
+        b0 = rng.choice([4, 8])
+        for a_, v, n in ((G['BeatsLeft'][0], 1, 2), (G['BeatAhead'][0], bar + 3, 2), (0x8005F7C0, bar + 3, 2),
+                         (0x8005FCA2, 300, 2), (G['FlowStep'][0], 3, 4), (G['GameType'][0], rng.choice([0, 1, 2]), 2),
+                         (G['SectionTurn'][0], rng.choice([0, 3]), 1), (0x8005FBAC, CHART + 4, 4),
+                         (CHART + 4, (rng.choice([1, 2]) << 8) | b0, 2),
+                         (CHART + 6, (rng.choice([1, 2, 3]) << 8) | (16 - b0 + rng.choice([-1, 0, 0, 1])), 2)):
+            add(a_, v, n)
+        h = rng.randrange(2)
+        add(MS + 0x2E, h, 1)
+        add(MS + 0x32 + 0x2E, h ^ 1, 1)
+    if rng.random() < .15:                                            # READY at its frame threshold
+        end = struct.unpack('<h', struct.pack('<H', vals[intro] & 0xFFFF))[0]
+        add(G['XaClock'][0], (end - rng.choice([0x1E2, 0x1E3, 0x1E4, 0x1E5])) & 0xFFFFFFFF, 4)
+        add(0x8005FC80, rng.choice([0, 1]), 1)
+    st['mem'] = mem
+    st['rets'] = {'Actor_GetAnimStatus': [rng.randrange(4) for _ in range(6)]}
+    return st, rv
+
+
+class MatchFrameDifferential(MatchJudgeDifferential):
+    """The whole of Match_UpdateFrame (8009A058): native (retail with the CE words it carried) against
+    match_frame.c with match_judge.c, both entered at 8009A058 and run to their return. Callees outside the
+    two units are stubs at their native entries; all RAM, callee-saved registers and the ordered calls."""
+    state = staticmethod(frame_state)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.work = Path(tempfile.mkdtemp(prefix='match_frame_'))
+        native, compiled, cls.main = images(cls.work)
+        cls.stubs = frame_stubs(SYMBOLS)
+        cls.native = Machine(native, cls.main, entry=T.FRAME[0], stop=RET, stubs=cls.stubs)
+        cls.compiled = Machine(compiled, cls.main, entry=T.FRAME[0], stop=RET, stubs=cls.stubs)
+
+    def test_mutations_are_detected(self):
+        src = T.MATCH_FRAME.read_text()
+        for old, new in [('g_SectionBeatsLeft + g_NextSectionBeats < 0x11', 'g_SectionBeatsLeft + g_NextSectionBeats < 0x10'),
+                         ('        tier = 2;', '        tier = 1;'),
+                         ('if (t < 0x1E4)', 'if (t < 0x1E3)'),
+                         ('jt -= g_JudgeWindowGood;', 'jt -= g_JudgeWindowPerfect;'),
+                         ('r % g_FeverClipCount[a[4]] + 0xA0;', 'r % g_FeverClipCount[a[4]] + 0xA1;'),
+                         ('(g_FeverWaitFrames += g_FrameStep) < 0x3C', '(g_FeverWaitFrames += g_FrameStep) < 0x3D'),
+                         ('g_ScorePanelPulse[1] = g_BonusBars[1] != 0;', ';'),
+                         ('h1 &= cpu_override(1) == 0xFF;', 'h1 &= cpu_override(0) == 0xFF;'),
+                         ('((st - 1) ^ ((n ^ 1) & 1)) + 1', '((st - 1) ^ (n & 1)) + 1'),
+                         ('if (st != 0 && st != 5 && st != 3 && st != 0x0B)', 'if (st != 0 && st != 5 && st != 3)'),
+                         ('g_FramesSinceAheadBeat = xa + 4;', 'g_FramesSinceAheadBeat = xa + 3;')]:
+            with self.subTest(old[:30]):
+                self.assertIn(old, src)
+                path = T.MATCH_FRAME.with_name('match_frame_mutant.c')
+                try:
+                    path.write_bytes(src.replace(old, new, 1).encode())
+                    _, compiled, _ = images(self.work / 'mutant', {T.MATCH_FRAME: path})
+                    mutant = Machine(compiled, self.main, entry=T.FRAME[0], stop=RET, stubs=frame_stubs(SYMBOLS))
+                    problem = self.compare(self.native, mutant, 3000, 99)
+                    self.assertIsNotNone(problem, f'mutation not detected: {new}')
+                finally:
+                    path.unlink(missing_ok=True)
+
+
+def setup_stubs(symbols, native=False):
+    """Callees of match_setup.c outside it: the CE meter reset (parked in the native image) and gauge
+    scaling, the exe pad reset."""
+    return {**STUBS, 0x80012084: 'PadJudge_ResetSides', symbols['CE_TimingScale']: 'CE_TimingScale',
+            (PARKED['Combat_ResetThenSelect'] if native else symbols['Combat_ResetThenSelect']): 'Combat_ResetThenSelect'}
+
+
+def setup_state(rng):
+    """Match_ResetState and Cpu_AdvanceCommandInput: the D6 state (random lengths 0..7, variants 0..4,
+    steps -1..7, levels), the CPU LEVEL overrides and g_CpuLevel, the beat position, the frame step and the
+    one-shot flags; a0/a1 = one side's MatchSide/SideAnim."""
+    st, rv = random_state(rng)
+    mem = st['mem']
+    add = lambda a, v, n: mem.append((a, v, n))
+    for a in (0x800527FC, 0x800527FD):
+        add(a, rng.choice([0xFF, 0xFF, 0, 40, 80]), 1)
+    add(0x8005FB51, rng.randrange(256), 1)                            # g_CpuLevel
+    add(0x8005FBB4, rng.randrange(1 << 32), 4)                        # g_BeatPosition
+    add(0x8006EE8C, rng.choice([0, 1, 1, 2, 3]), 4)                   # g_FrameStep
+    for a in (0x8005FC80, 0x8005FC81, 0x8005FBB0, 0x8005FC07, 0x8005FB53, 0x8005FBCA, 0x8005FC02, 0x8005FB52,
+              0x8005FB89, 0x8005FB42, 0x8005FB43):
+        add(a, rng.randrange(256), 1)
+    side = rng.randrange(2)
+    # variants as play makes them (0 = not chosen, then 1..count); a wild one indexes past the threshold
+    # tables into code, which differs between the two images by construction
+    add(MS + 0x32 * side + 0x31, rng.choice([0, 0, 1, 2, 3, 4]), 1)
+    st['regs'] = {R.UC_MIPS_REG_A0: MS + 0x32 * side, R.UC_MIPS_REG_A1: SA + 0x24 * side}
+    rv = [rng.choice([0, 1, 7, rng.randrange(0, 32768)]) for _ in range(8)]
+    return st, rv
+
+
+CHARTS = 0x80176000
+
+
+def chart_state(rng):
+    """Chart_Load: four test charts in g_ChartTable (header: first beat frame, duration, beats != 0, intro),
+    a0 = one of them; the judgement windows and counters it resets hold random values."""
+    st, rv = random_state(rng)
+    mem = st['mem']
+    add = lambda a, v, n: mem.append((a, v, n))
+    for k in range(4):
+        h = CHARTS + 0x40 * k
+        add(0x8004F280 + 4 * k, h, 4)
+        add(h, rng.choice([0, 100, 0xB4, rng.randrange(0x10000)]), 2)
+        add(h + 2, rng.choice([rng.randrange(0, 0x8000), 30, 0xFFFF, rng.randrange(0x10000)]), 2)
+        add(h + 4, rng.choice([rng.randrange(1, 400), 1, 0xFFFF, 0x8000, rng.randrange(1, 0x10000)]), 2)
+        add(h + 6, rng.randrange(0, 40), 2)
+    for a in (0x8005FB44, 0x8005FB54, 0x8005FB5A, 0x8005FBCC, 0x8005FC0E, 0x8005FBBC):
+        add(a, rng.randrange(0x10000), 2)
+    for a in (0x8005FBA0, 0x8005FC0A, 0x8005FB5C, 0x8005FBF5, 0x8005FBF6, 0x8005FB40, 0x8005FBC9):
+        add(a, rng.randrange(256), 1)
+    st['regs'] = {R.UC_MIPS_REG_A0: rng.randrange(4)}
+    return st, rv
+
+
+class MatchSetupDifferential(LampMeterDifferential):
+    """Match_ResetState (80099748) and Cpu_AdvanceCommandInput (80099DC0) against match_setup.c, each at its
+    native entry (the native with the CE words they carried). All RAM, callee-saved registers, calls."""
+    state = staticmethod(setup_state)
+    entries = (0x80099748, 0x80099DC0)
+    source = T.MATCH_SETUP if hasattr(T, 'MATCH_SETUP') else None
+    mutations = [('p->attack_stock = 2;', 'p->attack_stock = 3;'),
+                 ('p->cpu_level = o != 0xFF ? o : level;', 'p->cpu_level = level;'),
+                 ('for (o = 0; o < 13; o++)', 'for (o = 0; o < 12; o++)'),
+                 ('rand() % ((cmd->cpu_level + 50) * 8) <= 0', 'rand() % ((cmd->cpu_level + 51) * 8) <= 0'),
+                 ('static const u8 cpu_rows[6] = {0, 4, 12, 16, 28, 44};', 'static const u8 cpu_rows[6] = {0, 4, 12, 16, 28, 43};'),
+                 ('if (st < 0 || st >= len - 1 || len < 2)', 'if (st < 0 || st >= len || len < 2)')]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.work = Path(tempfile.mkdtemp(prefix='match_setup_'))
+        native, compiled, cls.main = images(cls.work)
+        cls.pairs = [(Machine(native, cls.main, entry=e, stop=RET, stubs=setup_stubs(SYMBOLS, True)),
+                      Machine(compiled, cls.main, entry=e, stop=RET, stubs=setup_stubs(SYMBOLS))) for e in cls.entries]
+
+    def test_mutations_are_detected(self):
+        src = self.source.read_text()
+        for old, new in self.mutations:
+            with self.subTest(old[:30]):
+                self.assertIn(old, src)
+                path = self.source.with_name(self.source.stem + '_mutant.c')
+                try:
+                    path.write_bytes(src.replace(old, new, 1).encode())
+                    _, compiled, _ = images(self.work / 'mutant', {self.source: path})
+                    found = None
+                    for e, (a, _) in zip(self.entries, self.pairs):
+                        found = found or self.compare(a, Machine(compiled, self.main, entry=e, stop=RET,
+                                                                 stubs=setup_stubs(SYMBOLS)), 3000, 5)
+                    self.assertIsNotNone(found, f'mutation not detected: {new[:40]}')
+                finally:
+                    path.unlink(missing_ok=True)
+
+
+class ChartLoadDifferential(MatchSetupDifferential):
+    """Chart_Load (8009999C) against match_setup.c's Chart_Read (TimingGauge_BuildTimes runs natively in both)."""
+    state = staticmethod(chart_state)
+    entries = (0x8009999C,)
+    mutations = [('int i, acc = beats / 2;', 'int i, acc = beats / 2 + 1;'),
+                 ('g_JudgeWindowGood = 5;', 'g_JudgeWindowGood = 6;'),
+                 ('g_ChartScoringBeats = beats - intro;', 'g_ChartScoringBeats = beats;'),
+                 ('g_BarJudgeOffset = g_BeatTimes[3] - g_BeatTimes[0];', 'g_BarJudgeOffset = g_BeatTimes[3];')]
+
+
 class RelinkedDifferential(MatchJudgeDifferential):
     """The same comparison on two BUILT images after the CE relink: the native D6 of a reference
     image (BAG2_D6_NATIVE_BUILD, default the candidate) against the compiled D6 of a test image
@@ -993,10 +1292,13 @@ class RelinkedDifferential(MatchJudgeDifferential):
         s6 = L(0x8008A354) - (((w & 0xFFFF) ^ 0x8000) - 0x8000)
         cls.work = Path(tempfile.mkdtemp(prefix='match_judge_built_'))
         cls.main = mb
-        cls.native = Machine(ga, ma, L, s6)
-        cls.compiled = Machine(gb, mb, L, s6)
-        cls.relinked = True
         cls.new_state = json.loads((T.RECEIPT).read_text())['symbols']
+        cls.native = Machine(ga, ma, L, s6)
+        # 2026-11-18 on: the compiled image has no D6 stub (match_frame.c calls Match_JudgeBar)
+        stub = struct.unpack_from('<I', gb, T.D6_STUB - GF_BASE)[0] == 0x02402021
+        cls.compiled = Machine(gb, mb, L, s6) if stub else Machine(
+            gb, mb, L, s6, stop=TRAMPOLINE_END, entry=TRAMPOLINE, extra=trampoline(cls.new_state['Match_JudgeBar']))
+        cls.relinked = True
 
     def test_mutations_are_detected(self):
         self.skipTest('mutations are checked on the prelink images')
@@ -1056,6 +1358,55 @@ class RelinkedRoutines(unittest.TestCase):
                     b = Machine(self.gb, self.mb, self.L, entry=e, stop=RET)
                     problem = self.compare(a, b, STATES, 31)
                     self.assertIsNone(problem, problem)
+
+
+class RelinkedFrameAndSetup(unittest.TestCase):
+    """Match_UpdateFrame and the three setup routines on two built, relinked images (native from
+    BAG2_D6_NATIVE_BUILD, default the candidate; compiled from BAG2_D6_BUILD). Each image's CE callees are
+    stubbed where that image calls them (the native image's jal words; the compiled image's receipt)."""
+    compare = MatchJudgeDifferential.compare
+
+    @classmethod
+    def setUpClass(cls):
+        import relayout
+        compiled_dir = os.environ.get('BAG2_D6_BUILD')
+        if not compiled_dir:
+            raise unittest.SkipTest('set BAG2_D6_BUILD to a built image with match_frame.c and match_setup.c')
+        native_dir = Path(os.environ.get('BAG2_D6_NATIVE_BUILD', T.ROOT / 'BAG2_build/candidate'))
+        (cls.ga, cls.ma), (cls.gb, cls.mb) = built_images(native_dir, Path(compiled_dir))
+        cls.L = staticmethod(lambda a: relayout.linked(a))
+        cls.new_state = json.loads(T.RECEIPT.read_text())['symbols']
+
+    def target(self, a):
+        w = struct.unpack_from('<I', self.ga, a - GF_BASE)[0]
+        assert w >> 26 == 3, f'{a:08X}: {w:08X} is not a jal'
+        return 0x80000000 | (w & 0x3FFFFFF) << 2
+
+    def run_pair(self, state, entry, native_stubs, compiled_stubs):
+        self.state = staticmethod(state)
+        a = Machine(self.ga, self.ma, self.L, entry=entry, stop=RET, stubs=native_stubs)
+        b = Machine(self.gb, self.mb, self.L, entry=entry, stop=RET, stubs=compiled_stubs)
+        return self.compare(a, b, STATES, 41)
+
+    def test_frame(self):
+        rs = self.new_state
+        native = {**STUBS, **FRAME_CALLEES, self.target(0x8009AC6C): 'CE_TimingRead', self.target(0x8009AC88): 'CE_TimingCpu',
+                  self.target(T.INTRO_BLOCK[0]): 'CE_IntroHud', self.target(0x8009C5EC): 'CE_TimingNext'}
+        compiled = {**STUBS, **FRAME_CALLEES, **{rs[n]: n for n in ('CE_TimingRead', 'CE_TimingCpu', 'CE_IntroHud', 'CE_TimingNext')}}
+        problem = self.run_pair(frame_state, T.FRAME[0], native, compiled)
+        self.assertIsNone(problem, problem)
+
+    def test_setup(self):
+        rs = self.new_state
+        # The reference image may predate the meter: its reset call site then calls Command_SelectNext.
+        native = {**STUBS, 0x80012084: 'PadJudge_ResetSides', self.target(0x80099958): 'Combat_ResetThenSelect',
+                  self.target(0x80099B20): 'CE_TimingScale'}
+        compiled = {**STUBS, 0x80012084: 'PadJudge_ResetSides', rs['Combat_ResetThenSelect']: 'Combat_ResetThenSelect',
+                    rs['CE_TimingScale']: 'CE_TimingScale'}
+        for state, entry in ((setup_state, 0x80099748), (setup_state, 0x80099DC0), (chart_state, 0x8009999C)):
+            with self.subTest(hex(entry)):
+                problem = self.run_pair(state, entry, native, compiled)
+                self.assertIsNone(problem, problem)
 
 
 if __name__ == '__main__':
