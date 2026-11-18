@@ -16,7 +16,10 @@
  * string and its SOUNDTRACK bit table is zero (tools/options_menus/soundtrack_pages.py), so its value loop
  * skips every row and its own open/store would be a no-op even if it saw a key.
  *
- * Songs: the native four (COMET, SHORTY, KITTY-N, KELLY, the JP-theme bits of save +0x37, Studio 8004F687),
+ * Songs: the native four (COMET, SHORTY, KITTY-N, KELLY, the JP-theme bits of save +0x47 in the expanded 0x94
+ * layout: Studio 8004F687 = old +0x37, which the save relink retargets to +0x47 for every absolute reader such as
+ * the XA swap at 8002ECF4; this file addresses the block through the relinked base pointer, so it must use the
+ * expanded offset. +0x37 here is cleared[24], Strike (1G); fixed 2026-11-18, notes/soundtrack_tweaks_offset_20261118/HANDOFF.md),
  * then the registry's port songs (generated soundtrack_rows.h, tools/options_menus/soundtrack_rows.py: bit
  * stage.alt_bit of save +0x3B, which roster.c Roster_StageLoad reads). The page is UI state only; entering
  * SOUNDTRACK shows page 1 with the cursor on the PAGE row (first_row of the page, unchanged).
@@ -48,7 +51,7 @@ enum { SOUNDTRACK_PAGE = 2, PAGE_ROW = 1, FIRST_SONG = 2, PER_PAGE = 4 };
 enum { LABEL_X = 94, VALUE_X = OPTIONS_VALUE_X, ARROW_LEFT_X = 288, ARROW_RIGHT_X = 350, ARROW = 12 };
 enum { PAD_UP = 0x1000, PAD_RIGHT = 0x2000, PAD_DOWN = 0x4000, PAD_LEFT = 0x8000,
        PAD_BACK = 0x0010, PAD_OK = 0x0840 /* Cross | Start */ };
-enum { SAVE_TWEAKS = 0x37, SAVE_PORTS = 0x3B };
+enum { SAVE_TWEAKS = 0x47, SAVE_PORTS = 0x3B };   /* expanded (0x94) layout offsets from the relinked base */
 
 typedef struct { const char *label; u8 offset, bit; } Song;
 

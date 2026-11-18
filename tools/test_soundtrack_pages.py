@@ -204,7 +204,14 @@ class Rows(unittest.TestCase):
         self.assertEqual([r[0] for r in rows], ['COMET', 'SHORTY', 'KITTY-N', 'KELLY', 'KELLY (1G)', 'SHORTY (1G)',
                                                 'KITTY-N (1G)', 'CAPOEIRA (1G)'])
         self.assertEqual([(r[2], r[3]) for r in rows[4:]], [(0x3B, 1), (0x3B, 2), (0x3B, 4), (0x3B, 8)])
-        self.assertEqual([(r[2], r[3]) for r in rows[:4]], [(0x37, 8), (0x37, 4), (0x37, 1), (0x37, 2)])
+        self.assertEqual([(r[2], r[3]) for r in rows[:4]], [(0x47, 8), (0x47, 4), (0x47, 1), (0x47, 2)])
+
+    def test_native_offset_matches_the_relinked_readers(self):
+        """The absolute readers (XA swap 8002ECF4, ce_pages.c, rivals) use Studio 8004F687, which the save relink
+        retargets with save_block.remap; the base-pointer writer must land on the same byte, not cleared[24]."""
+        import save_block
+        self.assertEqual(R.SAVE_TWEAKS, save_block.remap(0x8004F687 - 0x8004F650))
+        self.assertEqual(R.SAVE_TWEAKS, 0x47)
 
     def test_bad_registry_rows(self):
         doc = json.loads(R.REGISTRY.read_text())
@@ -332,7 +339,7 @@ class Pages(unittest.TestCase):
         m.put(STATE + 3, 1, 1)
         m.put(PADS[0], CROSS, 2)
         self.assertEqual(effects(f.update(m)), [0x201])
-        self.assertEqual((m.get(SAVE + 0x3B, 1), m.get(SAVE + 0x37, 1)), (0x03, 0x0F))
+        self.assertEqual((m.get(SAVE + 0x3B, 1), m.get(SAVE + 0x47, 1)), (0x03, 0x0F))
         self.assertEqual((m.get(STATE + 1, 1), m.get(PADS[0], 2)), (0, 0), 'closed here, Cross swallowed')
 
     def test_open_box_and_store_a_native_song(self):
@@ -343,13 +350,14 @@ class Pages(unittest.TestCase):
         m.put(STATE + 3, 0, 1)
         m.put(PADS[0], CROSS, 2)
         f.update(m)
-        self.assertEqual((m.get(SAVE + 0x37, 1), m.get(SAVE + 0x3B, 1)), (0x02, 0x03))
+        self.assertEqual((m.get(SAVE + 0x47, 1), m.get(SAVE + 0x3B, 1)), (0x02, 0x03))
+        self.assertEqual(m.get(SAVE + 0x37, 1), 0, 'cleared[24] (Strike (1G)) untouched')
 
     def test_box_not_grown_keeps_cross_and_triangle_for_the_controller(self):
         f = self.f
         m = f.settle(f.machine(row=4, keys=CROSS, popup=1, choice=1, ready=False))
         f.update(m)
-        self.assertEqual((m.get(SAVE + 0x37, 1), m.get(STATE + 1, 1), m.get(PADS[0], 2)), (0, 1, CROSS))
+        self.assertEqual((m.get(SAVE + 0x47, 1), m.get(STATE + 1, 1), m.get(PADS[0], 2)), (0, 1, CROSS))
         m = f.settle(f.machine(row=4, keys=BACK | UP, popup=1, choice=1))
         f.update(m)
         self.assertEqual((m.get(STATE + 1, 1), m.get(PADS[0], 2)), (1, BACK | UP), 'cancel / choose: packed')

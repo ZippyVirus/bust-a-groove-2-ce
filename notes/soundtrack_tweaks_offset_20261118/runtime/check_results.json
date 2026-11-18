@@ -1,0 +1,50 @@
+{
+ "mode": "check",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\nifty-moore-7a581b\\BAG2_build\\tests\\soundtrack-offset-20261118\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2474/mcp",
+ "checks": [
+  {
+   "name": "card load: COMET JP bit at +0x47",
+   "ok": true,
+   "value": 8
+  },
+  {
+   "name": "card load: cleared[24] still 0",
+   "ok": true,
+   "value": 0
+  },
+  {
+   "name": "DEBUG page",
+   "ok": true,
+   "page": 3
+  },
+  {
+   "name": "stage ring on Comet's stage",
+   "ok": true,
+   "stage": 2
+  },
+  {
+   "name": "Comet's stage plays XA track 18",
+   "ok": true,
+   "tracks": [
+    -1,
+    18
+   ]
+  }
+ ],
+ "loaded": {
+  "plus37": 0,
+  "plus47": 8,
+  "plus3b": 0,
+  "cleared": "0000000000000000000000000000000000000000000000000000000000000000",
+  "version": 1
+ },
+ "shots": [
+  "check_stage.png",
+  "check_match.png"
+ ],
+ "tracks": [
+  -1,
+  18
+ ]
+}
