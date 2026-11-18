@@ -1,0 +1,52 @@
+{
+ "mode": "us",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\nifty-moore-7a581b\\BAG2_build\\tests\\soundtrack-offset-20261118\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2474/mcp",
+ "checks": [
+  {
+   "name": "SOUNDTRACK page",
+   "ok": true,
+   "page": 2
+  },
+  {
+   "name": "COMET US clears +0x47 bit 3",
+   "ok": true,
+   "value": 0
+  },
+  {
+   "name": "DEBUG page",
+   "ok": true,
+   "page": 3
+  },
+  {
+   "name": "stage ring on Comet's stage",
+   "ok": true,
+   "stage": 2
+  },
+  {
+   "name": "Comet's stage plays XA track 2",
+   "ok": true,
+   "tracks": [
+    -1,
+    2
+   ]
+  }
+ ],
+ "loaded": {
+  "plus37": 0,
+  "plus47": 8,
+  "plus3b": 0,
+  "cleared": "0000000000000000000000000000000000000000000000000000000000000000",
+  "version": 1
+ },
+ "shots": [
+  "us_box_open.png",
+  "us_comet_us.png",
+  "us_stage.png",
+  "us_match.png"
+ ],
+ "tracks": [
+  -1,
+  2
+ ]
+}

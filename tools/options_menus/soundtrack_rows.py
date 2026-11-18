@@ -3,7 +3,8 @@
 The paged SOUNDTRACK controller (tools/options_menus/soundtrack_ports.c) takes its rows from a generated header,
 so a port with a second song adds no menu C. Rows, in order:
 
-  native   COMET, SHORTY, KITTY-N, KELLY: the retail-theme JP bits of save byte +0x37 (Studio 8004F687:
+  native   COMET, SHORTY, KITTY-N, KELLY: the retail-theme JP bits of save byte +0x47 (expanded layout; Studio 8004F687 =
+           old +0x37, retargeted to +0x47 by the save relink:
            8 Comet, 4 Shorty, 1 Kitty-N, 2 Kelly; the XA-play swap);
   ports    every `roster` entry of tools/bag1_ports.json whose `stage` has `alt_track`, in registry order:
            bit `stage.alt_bit` of save byte +0x3B (cleared[28], expanded layout; roster.c Roster_StageLoad
@@ -22,7 +23,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / 'tools/bag1_ports.json'
-SAVE_TWEAKS, SAVE_PORTS = 0x37, 0x3B          # g_Save offsets (Studio 8004F650 + 0x37 = 8004F687)
+# Offsets from the relinked g_Save base (expanded 0x94 layout, tools/save_block.py): the Tweaks byte is old +0x37
+# (Studio 8004F687), which the relink moves to +0x47; +0x37 is now cleared[24] (fixed 2026-11-18).
+SAVE_TWEAKS, SAVE_PORTS = 0x47, 0x3B
 # (label, CE Options Pages string address, save offset, bit): the strings the packed controller drew
 NATIVE = (('COMET', 0x8009E6BF, SAVE_TWEAKS, 0x08), ('SHORTY', 0x8009E6C5, SAVE_TWEAKS, 0x04),
           ('KITTY-N', 0x8009E6CC, SAVE_TWEAKS, 0x01), ('KELLY', 0x8009E6D4, SAVE_TWEAKS, 0x02))
