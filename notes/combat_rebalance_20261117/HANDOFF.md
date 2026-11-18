@@ -61,19 +61,32 @@ Not run: WIDESCREEN, retry/CONTINUE, a ported character in a match, interpreter 
 The runtime checks show the game plays normally; they cannot show bit-equality with the baseline because the
 CPU's `rand()` stream depends on timing. Bit-equality is what the two differential tests establish.
 
-## Space (step 7): the Phase 0 target is not met
+## Space (step 7), updated 2026-11-18
 
-D6 in C is 5,992 bytes against 6,348 native: the pool's free space goes from 148 to **484** bytes. The plan
-needs at least 5,000 before Phase 1 (estimated 3,700 to 4,900 bytes through Phase 3). Compiler options do not
-help (`-Oz` is the smallest). The listed further routines (lamp meter, pop-ups, rest of `Match_UpdateFrame`)
-are about 10 KB of native code; at the measured 5% to 10% saving they would free roughly 0.5 to 1 KB, not 4.5 KB.
-Details: [SPACE.md](SPACE.md). **This is a plan-level gap, reported rather than worked around.**
+Phase 0 alone left 484 bytes free. On the user's request ("do as much as you can to optimize space") further
+native Game Flow code was rebuilt as compact C, each routine differential-tested the same way as D6:
 
-## Stopped at
+| Routine | Native | Saved | File |
+| --- | --- | --- | --- |
+| D6 (base-pointer globals, -fschedule-insns) | 6,348 | 1,028 | match_judge.c |
+| Command_SelectNext | 1,224 | 464 | command_select.c |
+| LampMeter_Update + LampMeter_UpdateMatchFinale | 5,228 | 1,396 | lamp_meter.c |
+| Practice_DrawHud + PracticeResult_DrawAndInput | 1,812 | 576 | practice_screens.c |
+| HudPopup_JitterGlyph | 824 | 332 | hud_popup.c |
+| two dead switch tables | 128 | 128 | rooms in timing_display.SLOTS |
 
-Phase 0 steps 1 to 6, 8 and 9 are done; step 7 ("free at least 5,000 bytes") is not, and the plan's own remedy
-(rebuild more routines) cannot reach it on the measured yield. Phase 1 cannot be placed in 484 bytes. A decision on
-where the space comes from is needed before Phase 1 (options in the session report).
+**Free now: 4,072 bytes** (pool 31,708, used 27,636). Phases 1 to 3 are estimated at 3,700 to 4,900; the
+5,000 target is not yet met. Remaining candidates and estimates: [SPACE.md](SPACE.md).
+
+Evidence for this step: `logs/test_space2_all.log` (15 tests: every routine on 20,000 prelink states with
+mutation checks, and on the built image 6ce3f6ab after the relink against candidate F46DFB83, all equal);
+build `logs/build_space2.log` (port gate 842 OK); cold boots of image 6ce3f6ab: a full Debug Stage Select
+match through Fever Time back to Options (`logs/run_space2_debug.log`), the attract demo, and a full PRACTICE
+run to the rebuilt result screen and QUIT (`logs/run_space2_practice_full.log`, screenshots checked).
+
+Pitfalls found: the relink cannot follow a register into an indirect jump, so rebuilt units use
+`-fno-jump-tables`; retail indexes run past small arrays (LampMeter's relight writes `lit[3]`), so they use
+`-fno-aggressive-loop-optimizations` and plain pointer arithmetic there.
 
 ## Studio reconciliation (integration owner)
 

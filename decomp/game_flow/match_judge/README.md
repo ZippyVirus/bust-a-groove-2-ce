@@ -27,11 +27,24 @@ points into `8009AD44..8009C5FB`, so that range is plain room in the compiled po
 
 ## Still binary around it
 
-The rest of `Match_UpdateFrame` (D0 to D5, E to J), `Command_SelectNext`, `Cpu_AdvanceCommandInput`,
-`Score_UpdateTier`, `Dancer_StartVibration`, the lamp meter and pop-ups, the main-executable pad judge
+The rest of `Match_UpdateFrame` (D0 to D5, E to J), `Cpu_AdvanceCommandInput`, `Score_UpdateTier`,
+`Dancer_StartVibration`, LampMeter_Init and the other pop-up routines, the main-executable pad judge
 (readable and differential-tested, not source-built) and every character overlay.
+
+## Other routines rebuilt here for space (2026-11-18)
+
+All original logic, reconstructed, no CE edits in their ranges, each entered at its native entry through
+a `j body` veneer, and each differential-tested in `tools/test_match_judge_decomp.py` (prelink with mutation
+checks, and relinked against the candidate):
+
+| File | Routines |
+| --- | --- |
+| `match_bss.h` | NEW CE: one base pointer for the match globals (uniform relink shift) |
+| `command_select.c` | Command_SelectNext 80099280 |
+| `lamp_meter.c` | LampMeter_Update 8008FA3C, LampMeter_UpdateMatchFinale 800905B8 |
+| `practice_screens.c` | Practice_DrawHud 8009DB04, PracticeResult_DrawAndInput 8009DDE0 |
+| `hud_popup.c` | HudPopup_JitterGlyph 80091C00 |
 
 ## Space
 
-Compiled size 5,992 bytes against 6,328 bytes of room: D6 alone frees 336 bytes (pool free 148 -> 484).
-See `notes/combat_rebalance_20261117/SPACE.md`.
+Pool free space 148 -> 4,072 bytes. See `notes/combat_rebalance_20261117/SPACE.md`.

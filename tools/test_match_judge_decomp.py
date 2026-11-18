@@ -37,7 +37,11 @@ RAND_SLOT = 0x80170000
 ACTOR = (0x80150000, 0x80154000)
 STUBS = {0x80011F00: 'PadJudge_FinishBar', 0x80030600: 'Actor_SendEvent', 0x80019AE0: 'Actor_StartEffect',
          0x8004B5DC: 'rand', 0x8002D230: 'Sfx_Play', 0x800986A8: 'Score_UpdateTier',
-         0x800976AC: 'Dancer_StartVibration', 0x80094104: 'CE_TimingNext', 0x80011700: 'PadJudge_OpenWindow'}
+         0x800976AC: 'Dancer_StartVibration', 0x80094104: 'CE_TimingNext', 0x80011700: 'PadJudge_OpenWindow',
+         0x80090EA8: 'PolyFT4_DrawRotScaledCentered', 0x8001F970: 'Font_DrawText', 0x8001FC48: 'Font_DrawNumber',
+         0x8002CF88: 'Sfx_StopAll', 0x8002CE88: 'Sound_CloseBanksFrom', 0x8002D574: 'Sound_SetMixLevel',
+         0x8002C9CC: 'Frame_EndCleanup', 0x80031E70: 'Match_ReplayReset'}
+NUMW_SLOT = 0x80170010      # Font_DrawNumber's returned width (set per state)
 RET = 0x80000300            # return sentinel for whole-routine runs (never executed)
 MS, SA = 0x8005FC18, 0x8005E2E8          # g_MatchSide (0x32 per side), g_SideAnim (0x24)
 G = dict(FlowStep=(0x8005E7BC, 4), BarJudged=(0x8005FC01, 1), BarBeat=(0x8005FB74, 2),
@@ -76,6 +80,10 @@ def images(work=None, override=None):
     native[lo:hi] = retail[lo:hi]
     for a, w in D6_CE_WORDS.items():
         native[a - GF_BASE:a - GF_BASE + 4] = bytes.fromhex(w)
+    # The other rebuilt routines and rooms carry no CE edits: retail is their native code.
+    for name, a, size in T.SLOTS:
+        if a in T.LATE_SLOTS and a != 0x8009AD44:
+            native[a - GF_BASE:a - GF_BASE + size] = retail[a - GF_BASE:a - GF_BASE + size]
     assert T.digest(bytes(native[lo:hi])) == T.D6_ADOPTED_SHA256, 'pre-import D6 not reproduced'
     blobs, symbols = T.compile_code(work=work, override=override)
     blobs.update(T.hooks(symbols))
@@ -111,6 +119,8 @@ class Machine:
         # entered through a jal derails unicorn's PC): lui v0,hi / jr ra / lw v0,lo(v0)
         self.uc.mem_write(0x8004B5DC & 0x1FFFFFFF, struct.pack('<III', 0x3C020000 | RAND_SLOT >> 16,
                                                                 0x03E00008, 0x8C420000 | RAND_SLOT & 0xFFFF))
+        self.uc.mem_write(0x8001FC48 & 0x1FFFFFFF, struct.pack('<III', 0x3C020000 | NUMW_SLOT >> 16,
+                                                                0x03E00008, 0x8C420000 | NUMW_SLOT & 0xFFFF))
         self.image = bytes(self.uc.mem_read(0, 0x200000))    # pristine RAM, restored before every run
         for a in STUBS:
             self.uc.hook_add(UC_HOOK_CODE, self.on_stub, begin=a, end=a)
@@ -146,6 +156,19 @@ class Machine:
             self.calls.append((name, regs[0], regs[1] & 0xFFFF if name == 'Actor_StartEffect' else regs[1]))
         elif name == 'Sfx_Play':
             self.calls.append((name, regs[0], regs[1], regs[2], regs[3], self.r(self.L(0x80080676), 2)))
+        elif name == 'PolyFT4_DrawRotScaledCentered':
+            sp = uc.reg_read(R.UC_MIPS_REG_SP)
+            st = [self.r(sp + 16 + 4 * k, 4) for k in range(10)]
+            masks = (0xFF, 0xFF, 0xFF, 0xFFFF, 0xFFFF, 0xFF, 0xFF, 0xFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFF,
+                     0xFFFFFFFF, 0xFFFF, 0xFFFFFFFF)
+            self.calls.append((name,) + tuple(v & m for v, m in zip(regs + st, masks)))
+        elif name in ('Font_DrawText', 'Font_DrawNumber'):
+            sp = uc.reg_read(R.UC_MIPS_REG_SP)
+            st = [self.r(sp + 16 + 4 * k, 4) for k in range(5)]
+            masks = (0xFF, 0xFF, 0xFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFF, 0xFFFF, 0xFFFFFFFF)
+            self.calls.append((name,) + tuple(v & m for v, m in zip(regs + st, masks)))
+        elif name in ('Sound_CloseBanksFrom', 'Sound_SetMixLevel'):
+            self.calls.append((name, regs[0], regs[1]))
         elif name == 'PadJudge_OpenWindow':
             self.calls.append((name, regs[0]))
         elif name == 'Dancer_StartVibration':
@@ -434,6 +457,167 @@ class CommandSelectDifferential(MatchJudgeDifferential):
                     path.unlink(missing_ok=True)
 
 
+LAMP = 0x8009EE80
+
+
+def lamp_state(rng):
+    """Random LampMeter (8009EE80) state. Durations used as divisors stay nonzero; the finale's
+    shared row (count - 1) stays inside the table, as in play."""
+    mem = []
+    add = lambda a, v, n: mem.append((a, v, n))
+    finale_state = rng.choice([0, 1, 2, 2, 3, 4, 4])
+    for c in range(3):
+        col = LAMP + c * 0x4C
+        for i in range(6):
+            L = col + i * 12
+            add(L + 0, rng.randrange(0x10000), 2)
+            add(L + 2, rng.choice([0, 1, 5, 7, 8, 15, 23, 30, rng.randrange(0, 60)]), 2)
+            add(L + 4, rng.choice([1, 6, 8, 0x10, 0x18, 0x20, 0x24, rng.randrange(1, 50)]), 2)
+            add(L + 6, rng.randrange(0x10000), 2)
+            add(L + 8, rng.randrange(0x1000), 2)
+            add(L + 10, rng.choice(range(0, 8)), 1)
+            add(L + 11, rng.choice([1, 0xFF]), 1)
+        add(col + 0x48, rng.choice([1, 2, 3, 3] if finale_state else [0, 1, 2, 3]), 1)
+        add(col + 0x49, rng.choice([0, 1, 2, 3]), 1)
+        add(col + 0x4A, rng.choice([0, 0, 1, 2]), 1)
+        add(col + 0x4B, rng.choice([0, 0, 1]), 1)
+    add(LAMP + 0xE4, rng.choice([0, 0, 6, 7, 8]), 1)
+    add(LAMP + 0xE5, rng.choice([0, 0, 6, 7, 8]), 1)
+    add(LAMP + 0xE6, rng.randrange(2), 1)
+    add(LAMP + 0xE7, rng.randrange(2), 1)
+    add(LAMP + 0xE8, rng.choice([0, 1, 1, 2]), 1)
+    add(LAMP + 0xE9, rng.randrange(2), 1)
+    add(LAMP + 0xEA, finale_state, 1)
+    add(LAMP + 0xEB, rng.randrange(4), 1)
+    add(LAMP + 0xEC, rng.randrange(4), 1)
+    add(0x8006EE8C, rng.choice([1, 1, 2]), 4)
+    add(0x8006EE74, 0x80180000, 4)
+    add(0x8005FBC5, rng.choice([0, 1, 2, 3, 0xFF]), 1)
+    add(0x8005FBF4, rng.randrange(4), 1)
+    rand_values = [rng.randrange(0, 32768) for _ in range(40)]
+    return dict(mem=mem), rand_values
+
+
+class LampMeterDifferential(MatchJudgeDifferential):
+    """LampMeter_Update (8008FA3C) and LampMeter_UpdateMatchFinale (800905B8) against lamp_meter.c,
+    each called at its native entry. All RAM, callee-saved registers, every draw call's arguments."""
+    state = staticmethod(lamp_state)
+    entries = (0x8008FA3C, 0x800905B8)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.work = Path(tempfile.mkdtemp(prefix='routines_'))
+        native, compiled, cls.main = images(cls.work)
+        cls.pairs = [(Machine(native, cls.main, entry=e, stop=RET), Machine(compiled, cls.main, entry=e, stop=RET))
+                     for e in cls.entries]
+
+    def test_equal_on_random_states(self):
+        for e, (a, b) in zip(self.entries, self.pairs):
+            with self.subTest(hex(e)):
+                problem = self.compare(a, b, STATES, 20261118)
+                self.assertIsNone(problem, problem)
+
+    def test_mutations_are_detected(self):
+        src = T.LAMP_METER.read_text()
+        for old, new in [('col->count = col->count % 3 + 1;', 'col->count = col->count % 3 + 2;'),
+                         ('(L->timer * 0x53)', '(L->timer * 0x52)'),
+                         ('L->duration = *delay++;', 'L->duration = *delay++ + 1;'),
+                         ('g_LampMatchLatched = g_LampMatchPlayers;', ';')]:
+            with self.subTest(old[:30]):
+                self.assertIn(old, src)
+                path = T.LAMP_METER.with_name('lamp_meter_mutant.c')
+                try:
+                    path.write_bytes(src.replace(old, new, 1).encode())
+                    _, compiled, _ = images(self.work / 'mutant', {T.LAMP_METER: path})
+                    found = None
+                    for e, (a, _) in zip(self.entries, self.pairs):
+                        found = found or self.compare(a, Machine(compiled, self.main, entry=e, stop=RET), 2000, 5)
+                    self.assertIsNotNone(found, f'mutation not detected: {new[:40]}')
+                finally:
+                    path.unlink(missing_ok=True)
+
+
+def practice_state(rng):
+    """Random state for Practice_DrawHud / PracticeResult_DrawAndInput (rate divisors nonzero)."""
+    mem = []
+    add = lambda a, v, n: mem.append((a, v, n))
+    add(0x8005FBB8, rng.randrange(2), 1)
+    for s in range(2):
+        add(0x8005FC18 + s * 0x32 + 0x1C, rng.randrange(5), 2)
+        for a in (0x8005FBE8, 0x8005FBD0, 0x8005FC98, 0x8005FC88):
+            add(a + 4 * s, rng.choice([0, rng.randrange(0, 100), rng.randrange(0, 60000), -rng.randrange(1, 900) & 0xFFFFFFFF]), 4)
+        for a in (0x8005FB98, 0x8005FBF8):
+            add(a + 4 * s, rng.choice([1, 2, 7, rng.randrange(1, 100)]), 4)
+        add(0x8005FD60 + s * 8 + 2, rng.choice([0, 0x8000, 0x2000, 0xA000, 0x840, 0x40, 0x800, 0x8040, rng.randrange(0x10000)]), 2)
+    add(0x8005FC08, rng.choice([0, 1, 1, 0xFF]), 1)
+    add(0x8005FCA2, rng.randrange(100, 400), 2)
+    add(0x8005FBDA, rng.randrange(0, 420), 2)
+    add(0x80171000, rng.randrange(0x10000) | rng.randrange(0x10000) << 16, 4)      # chart header words
+    add(0x8005FBC0, 0x80171004, 4)
+    add(NUMW_SLOT, rng.choice([8, 16, 24, 40, 0xFFFF0, rng.randrange(0, 200)]), 4)
+    for a in (0x8005E7B4, 0x8005E7B8, 0x8005E7BC, 0x8005E7C0, 0x8005E6B4, 0x80060CC0):
+        add(a, rng.randrange(1 << 32), 4)
+    add(0x80060CC4, rng.randrange(256), 1)
+    add(0x8005FC92, rng.randrange(256), 1)
+    return dict(mem=mem), []
+
+
+class PracticeScreensDifferential(LampMeterDifferential):
+    """Practice_DrawHud (8009DB04) and PracticeResult_DrawAndInput (8009DDE0) against practice_screens.c."""
+    state = staticmethod(practice_state)
+    entries = (0x8009DB04, 0x8009DDE0)
+
+    def test_mutations_are_detected(self):
+        src = T.PRACTICE_SCREENS.read_text()
+        for old, new in [('(rest + 2) >> 2', '(rest + 1) >> 2'), ('(s16)(w + 0x7A)', '(s16)(w + 0x7B)'),
+                         ('g_NextState = 6;', 'g_NextState = 5;'), ('if ((pad & 0xA000) != 0xA000)', 'if (1)')]:
+            with self.subTest(old):
+                self.assertIn(old, src)
+                path = T.PRACTICE_SCREENS.with_name('practice_screens_mutant.c')
+                try:
+                    path.write_bytes(src.replace(old, new, 1).encode())
+                    _, compiled, _ = images(self.work / 'mutant', {T.PRACTICE_SCREENS: path})
+                    found = None
+                    for e, (a, _) in zip(self.entries, self.pairs):
+                        found = found or self.compare(a, Machine(compiled, self.main, entry=e, stop=RET), 2000, 5)
+                    self.assertIsNotNone(found, f'mutation not detected: {new}')
+                finally:
+                    path.unlink(missing_ok=True)
+
+
+GLYPH = 0x80172000
+
+
+def popup_state(rng):
+    """Random letter (PopupGlyph) and arguments for HudPopup_JitterGlyph(g, type, index)."""
+    mem = [(GLYPH, rng.randrange(1 << 256), 32)]
+    regs = {R.UC_MIPS_REG_A0: GLYPH, R.UC_MIPS_REG_A1: rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 255]),
+            R.UC_MIPS_REG_A2: rng.choice([0, 0, 1, 2, 7])}
+    return dict(mem=mem, regs=regs), [rng.randrange(0, 32768) for _ in range(8)]
+
+
+class HudPopupDifferential(LampMeterDifferential):
+    """HudPopup_JitterGlyph (80091C00) against hud_popup.c."""
+    state = staticmethod(popup_state)
+    entries = (0x80091C00,)
+
+    def test_mutations_are_detected(self):
+        src = T.HUD_POPUP.read_text()
+        for old, new in [('scale16(0x70, 0xE80)', 'scale16(0x70, 0xE81)'), ('* 0x73 / 100', '* 0x73 / 99'),
+                         ('if (type == 4 || index != 0)', 'if (index != 0)'), ('jitter(g->home_y, 2, 5)', 'jitter(g->home_y, 2, 4)')]:
+            with self.subTest(old):
+                self.assertIn(old, src)
+                path = T.HUD_POPUP.with_name('hud_popup_mutant.c')
+                try:
+                    path.write_bytes(src.replace(old, new, 1).encode())
+                    _, compiled, _ = images(self.work / 'mutant', {T.HUD_POPUP: path})
+                    a = self.pairs[0][0]
+                    self.assertIsNotNone(self.compare(a, Machine(compiled, self.main, entry=a.entry, stop=RET), 2000, 5),
+                                         f'mutation not detected: {new}')
+                finally:
+                    path.unlink(missing_ok=True)
+
+
 class RelinkedDifferential(MatchJudgeDifferential):
     """The same comparison on two BUILT images after the CE relink: the native D6 of a reference
     image (BAG2_D6_NATIVE_BUILD, default the candidate) against the compiled D6 of a test image
@@ -486,6 +670,33 @@ class RelinkedCommandSelect(CommandSelectDifferential):
 
     def test_mutations_are_detected(self):
         self.skipTest('mutations are checked on the prelink images')
+
+
+class RelinkedRoutines(unittest.TestCase):
+    """LampMeter, Practice screens and the letter jitter on two built, relinked images (native from
+    BAG2_D6_NATIVE_BUILD, default the candidate; compiled from BAG2_D6_BUILD)."""
+    compare = MatchJudgeDifferential.compare
+
+    @classmethod
+    def setUpClass(cls):
+        import relayout
+        compiled_dir = os.environ.get('BAG2_D6_BUILD')
+        if not compiled_dir:
+            raise unittest.SkipTest('set BAG2_D6_BUILD to a built image with the rebuilt routines')
+        native_dir = Path(os.environ.get('BAG2_D6_NATIVE_BUILD', T.ROOT / 'BAG2_build/candidate'))
+        (cls.ga, cls.ma), (cls.gb, cls.mb) = built_images(native_dir, Path(compiled_dir))
+        cls.L = staticmethod(lambda a: relayout.linked(a))
+
+    def test_routines(self):
+        for state, entries in ((lamp_state, (0x8008FA3C, 0x800905B8)), (practice_state, (0x8009DB04, 0x8009DDE0)),
+                               (popup_state, (0x80091C00,))):
+            for e in entries:
+                with self.subTest(hex(e)):
+                    self.state = staticmethod(state)
+                    a = Machine(self.ga, self.ma, self.L, entry=e, stop=RET)
+                    b = Machine(self.gb, self.mb, self.L, entry=e, stop=RET)
+                    problem = self.compare(a, b, STATES, 31)
+                    self.assertIsNone(problem, problem)
 
 
 if __name__ == '__main__':

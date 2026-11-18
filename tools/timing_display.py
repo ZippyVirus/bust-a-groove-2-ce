@@ -23,10 +23,16 @@ SOURCE = ROOT / 'decomp/timing_display/timing_display.c'
 # interprocedural register allocation must not keep a lui value live across a same-unit call.
 MATCH_JUDGE = ROOT / 'decomp/game_flow/match_judge/match_judge.c'
 COMMAND_SELECT = ROOT / 'decomp/game_flow/match_judge/command_select.c'
+LAMP_METER = ROOT / 'decomp/game_flow/match_judge/lamp_meter.c'
+PRACTICE_SCREENS = ROOT / 'decomp/game_flow/match_judge/practice_screens.c'
+HUD_POPUP = ROOT / 'decomp/game_flow/match_judge/hud_popup.c'
 MATCH_BSS = ROOT / 'decomp/game_flow/match_judge/match_bss.h'
 # Rebuilt native routines (2026-11-18): -fschedule-insns fills more load/branch delay slots (smaller).
-REBUILT = ['-fno-ipa-ra', '-fschedule-insns']
-SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT}
+# -fno-aggressive-loop-optimizations / -fno-strict-aliasing: retail indexes run past small arrays
+# (LampMeter's relight writes lit[3]); GCC must not assume they stay in bounds.
+REBUILT = ['-fno-ipa-ra', '-fschedule-insns', '-fno-aggressive-loop-optimizations', '-fno-strict-aliasing',
+           '-fno-jump-tables']  # the relink cannot follow a value into an indirect jump
+SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [
@@ -78,9 +84,23 @@ SLOTS = [
     # 2026-11-18, for space: native routines rebuilt as compact C (decomp/game_flow/match_judge/),
     # exact instruction ranges, entry kept as j body / nop. No CE edits and no references into them.
     ('Command_SelectNext', 0x80099280, 0x4C8),
+    # Reached only through LampMeter_Handlers (8009EB18); their switch tables 8008F6C4/8008F6FC go unread.
+    ('LampMeter_Update', 0x8008FA3C, 0xB7C),
+    ('LampMeter_UpdateMatchFinale', 0x800905B8, 0x8F0),
+    # Their two switch tables (8008F6C4..8008F6D7 and 8008F6DC..8008F6F7; 8008F6FC..8008F727) and the
+    # zero words between them: read only by the replaced native lamp code (hi/lo scan of Game Flow,
+    # 2026-11-18; the pop-up table at 8008F72C, read from 80091338, stays). Plain room.
+    (None, 0x8008F6C4, 0x68),
+    # Practice's HUD column and result screen (one caller each: 8009E694, 8009E360).
+    ('Practice_DrawHud', 0x8009DB04, 0x204),
+    ('PracticeResult_DrawAndInput', 0x8009DDE0, 0x510),
+    # Reached only through PopupJitterFns (8009EA9C); its switch table 8008F744..8008F75B (read only
+    # from 80091C2C inside it) becomes room.
+    ('HudPopup_JitterGlyph', 0x80091C00, 0x338),
+    (None, 0x8008F744, 0x18),
 ]
 # Slots added after the HUD unit's placement was fixed: the HUD is packed without them first.
-LATE_SLOTS = {0x8009AD44, 0x80099280}
+LATE_SLOTS = {0x8009AD44, 0x80099280, 0x8008FA3C, 0x800905B8, 0x8008F6C4, 0x8009DB04, 0x8009DDE0, 0x80091C00, 0x8008F744}
 BINDINGS = dict(TimingGauge_TimeToX=0x80097D08,
     TimingGauge_ScaleToPixels=0x80097C98, Tile_AddRect=0x8002E96C,
     PolyFT4_DrawScaledCentered_Exe=0x8002D68C, ButtonGlowColor=0x8009EC44,
@@ -97,7 +117,9 @@ for _source in [*SOURCES, MATCH_BSS]:
         if BINDINGS.setdefault(_m[1], int(_m[2], 16)) != int(_m[2], 16):
             raise ValueError('Conflicting address for ' + _m[1])
 # Callees of match_judge.c: native exe and Game Flow routines at their unchanged entries.
-BINDINGS.update(PadJudge_OpenWindow=0x80011700, PadJudge_FinishBar=0x80011F00, Actor_SendEvent=0x80030600, Actor_StartEffect=0x80019AE0,
+BINDINGS.update(Font_DrawNumber=0x8001FC48, Sfx_StopAll=0x8002CF88, Sound_CloseBanksFrom=0x8002CE88,
+    Sound_SetMixLevel=0x8002D574, Frame_EndCleanup=0x8002C9CC, Match_ReplayReset=0x80031E70,
+    PolyFT4_DrawRotScaledCentered=0x80090EA8, PadJudge_OpenWindow=0x80011700, PadJudge_FinishBar=0x80011F00, Actor_SendEvent=0x80030600, Actor_StartEffect=0x80019AE0,
     Sfx_Play=0x8002D230, Score_UpdateTier=0x800986A8, Dancer_StartVibration=0x800976AC)
 CALLS = {0x8009AC6C: ('PadJudge_ReadBar', 'CE_TimingRead'),
          0x8009ACA4: ('PadJudge_ReadBar', 'CE_TimingRead'),
@@ -138,7 +160,7 @@ def digest(data):
 
 
 def inputs():
-    paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
+    paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, LAMP_METER, PRACTICE_SCREENS, HUD_POPUP, MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
     return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
 

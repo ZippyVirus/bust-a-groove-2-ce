@@ -1,0 +1,7 @@
+PASS attract demo starts from the title idle timer {'state': 11}
+PASS demo reaches dancing {'flow': 3, 'dance': [1, 1]}
+PASS demo judges bars on both sides (both CPU) {'before': [1, 1], 'after': [22, 13], 'game_type': 0}
+PASS scores advance in the demo {'score': [11610, 2910]}
+PASS Start leaves the demo {'state': 5}
+summary {'records': 4, 'judged': 1, 'stocks': [(0, 0), (2, 1), (2, 2)], 'launches': 1, 'hit_bars': 0, 'reflect_bars': 0}
+ALL PASS []

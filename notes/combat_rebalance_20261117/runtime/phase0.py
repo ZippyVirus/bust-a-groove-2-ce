@@ -133,8 +133,17 @@ def debug():
     s = summarise('summary')
     check('both CPU sides spent attack stock', s['launches'] >= 1, launches=s['launches'], stocks=s['stocks'])
     time.sleep(12); save('result')
-    # The Debug Stage Select route ends at the Options menu (state 21), its designed return.
-    check('debug route returns to Options after the song', read(STATE_A) == 21, state=read(STATE_A))
+    # The Debug Stage Select route ends at the Options menu (state 21), its designed return, after the
+    # result poses and, with a high enough score, Fever Time (which can take over a minute).
+    seen = []
+    end = time.monotonic() + 150
+    while time.monotonic() < end and read(STATE_A) != 21:
+        k = (read(STATE_A), read(FLOW, 4, True))
+        if not seen or seen[-1] != k:
+            seen.append(k)
+        time.sleep(1)
+    save('after_exit')
+    check('debug route returns to Options after the song', read(STATE_A) == 21, state=read(STATE_A), path=seen)
     finish()
 
 
@@ -198,4 +207,30 @@ def onep():
     finish()
 
 
-{'demo': demo, 'debug': debug, 'vs': vs, 'practice': practice, 'onep': onep}[MODE]()
+def practice_full():
+    """PRACTICE to the song end: the result screen (PracticeResult_DrawAndInput), then QUIT."""
+    boot(speed=2)
+    drv.practice(0, 0)
+    snap, ok = watch(70, until=lambda s: s['flow'] == 3)
+    check('Practice starts dancing', ok, flow=snap['flow'])
+    save('practice_hud')
+
+    def press(s, n):
+        if n % 7 == 0:
+            drv.tap('R1', 0, 0)
+    snap, ok = watch(330, until=lambda s: read(0x8005E7B8) == 2, press=press)
+    check('Practice reaches the result screen (flow phase 2)', ok, phase=read(0x8005E7B8))
+    time.sleep(3); save('practice_result')
+    tap('Right', .6)
+    check('Right selects QUIT', read(0x8005FC08, 1) == 1, choice=read(0x8005FC08, 1))
+    tap('Cross', 2)
+    end = time.monotonic() + 30
+    while time.monotonic() < end and read(STATE_A) == snap['state']:
+        time.sleep(.3)
+    time.sleep(2); save('after_quit')
+    check('QUIT leaves Practice', read(STATE_A) != snap['state'], state=read(STATE_A))
+    summarise('summary')
+    finish()
+
+
+{'demo': demo, 'debug': debug, 'vs': vs, 'practice': practice, 'onep': onep, 'practice_full': practice_full}[MODE]()

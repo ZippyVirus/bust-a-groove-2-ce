@@ -1,0 +1,51 @@
+test_equal_on_random_states (__main__.CommandSelectDifferential.test_equal_on_random_states) ... ok
+test_mutations_are_detected (__main__.CommandSelectDifferential.test_mutations_are_detected)
+Deliberate errors in a copy of command_select.c must produce a difference. ... ok
+test_equal_on_random_states (__main__.HudPopupDifferential.test_equal_on_random_states) ... ok
+test_mutations_are_detected (__main__.HudPopupDifferential.test_mutations_are_detected) ... ok
+test_equal_on_random_states (__main__.LampMeterDifferential.test_equal_on_random_states) ... ok
+test_mutations_are_detected (__main__.LampMeterDifferential.test_mutations_are_detected) ... ok
+test_equal_on_random_states (__main__.MatchJudgeDifferential.test_equal_on_random_states) ... ok
+test_mutations_are_detected (__main__.MatchJudgeDifferential.test_mutations_are_detected)
+Each deliberate error in a copy of match_judge.c must produce a difference. ... ok
+test_equal_on_random_states (__main__.PracticeScreensDifferential.test_equal_on_random_states) ... ok
+test_mutations_are_detected (__main__.PracticeScreensDifferential.test_mutations_are_detected) ... ok
+test_equal_on_random_states (__main__.RelinkedCommandSelect.test_equal_on_random_states) ... ok
+test_mutations_are_detected (__main__.RelinkedCommandSelect.test_mutations_are_detected) ... skipped 'mutations are checked on the prelink images'
+test_equal_on_random_states (__main__.RelinkedDifferential.test_equal_on_random_states) ... ok
+test_mutations_are_detected (__main__.RelinkedDifferential.test_mutations_are_detected) ... skipped 'mutations are checked on the prelink images'
+test_routines (__main__.RelinkedRoutines.test_routines) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1305.030s
+
+OK (skipped=2)
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27640 bytes, capacity 31708
+Timing code/data plus entry veneers: 27632 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27624 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27640 bytes, capacity 31708
+Timing code/data plus entry veneers: 27628 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27624 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27608 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27636 bytes, capacity 31708
+Timing code/data plus entry veneers: 27628 bytes, capacity 31708
+exit 0
