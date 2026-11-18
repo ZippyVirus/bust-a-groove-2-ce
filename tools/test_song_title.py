@@ -359,10 +359,12 @@ class SongTitleTests(unittest.TestCase):
         registry = json.loads((S.ROOT / 'tools/bag1_ports.json').read_text())
         tracks = {p['xa_track'] for p in registry['ports'] if 'xa_track' in p}
         tracks |= {s['track'] for s in registry['added_stages']}
-        tracks |= {r['stage']['alt_track'] for r in registry['roster'] if r.get('stage', {}).get('alt_track')}
+        # every version of a song in the song registry (2026-11-18; was the roster records' alt_track and ALT_TRACK)
+        import soundtrack_songs
+        tracks |= set(soundtrack_songs.tracks())
         titled = {t for t, _, _ in S.titles()}
         self.assertEqual(tracks - titled, set())
-        self.assertEqual(set(S.ALT_TRACK.values()) - titled, set())
+        self.assertEqual(set(S.VARIANT_TRACKS) | set(S.VARIANT_TRACKS.values()), set(soundtrack_songs.tracks()))
 
 
     def test_lettering_matches_the_strips(self):

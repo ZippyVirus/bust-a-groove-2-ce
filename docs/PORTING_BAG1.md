@@ -33,16 +33,17 @@ The sections below are history; this is the order that actually ran for a roster
    entries are Studio edits in `<port>_studio.song_edits()`. The file grows to 8 x (longest song's cutoff + 150 silent
    rows): a song must never end at the end of its file, because the track is only stopped at the duration entry (up
    to a second later) and the XA filter also passes the next file on the disc (`notes/shorty1_port/SONGS.md`).
-7. **Registry**: `tools/bag1_ports.json` `ports` + `roster` (`stage.alt_track` / `alt_bit` = next free bit of save
-   +0x3B), `stage_ring`, `pool_entries`; select stage entry with `counterpart`; named preview in row 212
-   (`select_variants.NAMED_PREVIEWS`). SOUNDTRACK rows follow the registry (`tools/options_menus/soundtrack_rows.py`).
+7. **Registry**: `tools/bag1_ports.json` `ports` + `roster`, `stage_ring`, `pool_entries`; select stage entry with
+   `counterpart`; named preview in row 212 (`select_variants.NAMED_PREVIEWS`). A stage with two or more songs (regional
+   versions) gets a group in `tools/soundtrack_songs.json` (2026-11-18; replaces `stage.alt_track` / `alt_bit` and the
+   TWEAKS SOUNDTRACK rows): see "Soundtrack variants" below.
 8. **Gate**: `test_<port>_port`, `_overlay`, `_stage` in `check_port_compatibility.py`, entries in `test_port_identity`
    (template rows; twins such as 142/214 are reused by native ports, so exclude them from "untouched" checks) and
    `test_ported_end_shots`.
 9. **Test build**: `<port>_studio.py --offline`, `ce_build.py build --experiment community --out BAG2_build/tests/<port>`.
    At integration the offline edits must come out of `edits.json` again before `--apply` (export canonical Studio
-   first: the plan's old bytes are Studio's), and an import receipt the offline run rewrote (SOUNDTRACK:
-   `decomp/options/soundtrack_ports_import.json`) must be the base's version, or its guard stops the apply
+   first: the plan's old bytes are Studio's), and an import receipt the offline run rewrote (for example
+   `decomp/options/sound_soundtrack_import.json`) must be the base's version, or its guard stops the apply
    (`notes/shorty1_port/integrate.py`). Data edits over words Studio lists as instructions go in as code.
    A new stage grows the ring, so `SelectCursors_Setup`'s RANDOM-slot `li` needs `ce_c.py build` with Studio open
    (integration): until then only `test_stage_ring_places_ports_before_random` fails. Any edit to a C receipt input
@@ -665,12 +666,32 @@ TEMPLATE_TEX_ROWS for a new counterpart). A new variant port passes `counterpart
   asset provenance: notes/gameplay_fixes_20261103/PROGRESS.md and
   tools/audio_assets/hamm_level.json.
 
+### Soundtrack variants (shared, 2026-11-18)
+
+Options > SOUND OPTION > SOUNDTRACK (it replaced BGM TEST; TWEAKS > SOUNDTRACK US/JP is gone) lets the player weight the
+songs of every stage that has more than one. The data is `tools/soundtrack_songs.json` (schema 1): one group per stage
+song set, each with its owners (the select entries that open it: `object` and `variant`, `bag2` or a port name from
+`bag1_ports.json`) and its entries (`track`, save `slot` 0..50, `tag` US/JP/KR, `default` weight). Nothing assumes two
+entries. A port with regional songs adds:
+
+- its group (both tracks; owners = the select entry that plays that stage), slots from the next free ones (the tail has
+  51; `soundtrack_songs.validate` checks them), and each track in `song_title.py NAMES` (the list shows those titles);
+- nothing in the roster record: the stage's `xa_track` is the group's first track, and `Roster_StageLoad` asks
+  `Song_Pick(track)` (`tools/soundtrack_pick.py`), as `Xa_Play`'s route does for every other request;
+- for a song whose chart differs by region (Kitty-N (1G)), the overlay reads the chosen track (`Song_Ram[2]`, written by
+  the pick) as before it read the save bit.
+
+The choice is rolled once per scene load (`Song_SceneEntry` clears the key on `Scene_LoadStep(0)`), weight / sum of the
+group's weights; all-zero means uniform. Future arcade tracks may set `share` and `after_first_play` (25 % share
+only after their stage was played once, unless the player set a weight). Weights live in a 52-byte save tail after the
+save record (records +0x94, inside the checksum) and in `Song_Ram` (linked 80061DA0). Tests: `test_soundtrack_songs`,
+`test_sound_soundtrack` (gate). Implementation record: `notes/soundtrack_menu_20261118/HANDOFF.md`.
 ### Song titles in the match intro (shared, 2026-11-13)
 
 Every ported song's XA track needs an entry in `NAMES` in `tools/song_title.py` (arcade
 capitals, lettered from the arcade glyphs when the arcade has no strip), then
 `python tools/song_title.py`, `timing_display.py --apply` under the Studio lock and an export.
-A JP alternate track gets its own entry (`ALT_TRACK` maps US -> JP for SOUNDTRACK). Use the
+A JP alternate track gets its own entry (the variant groups of `tools/soundtrack_songs.json` list both). Use the
 **simplified** titles (user rule): the US title for US recordings, the romanized JP title for
 JP recordings, no subtitles.
 
@@ -1227,12 +1248,12 @@ gate `test_kelly1_port`, `test_kelly1_overlay`. Handoff: `notes/kelly1_port/HAND
 - **Zero-fill dead overlay ranges you do not fill.** A template's retired code left behind a smaller C block is still
   analysed by the global relink, which stopped on a retail lui pair (`unexplained use`). `kelly1_overlay.compile_side`
   returns every replaced extent padded with zeros, so `native_tables.linked_ranges` keeps all of it as built.
-- **Two songs for one stage:** the record header's last halfword is `alt_track` / `alt_bit` (`roster.py`, `roster.c`
+- **Two songs for one stage (history; superseded 2026-11-18 by the soundtrack variant groups):** the record header's last halfword was `alt_track` / `alt_bit` (`roster.py`, `roster.c`
   `Roster_StageLoad`): the alternate track plays while that bit of save byte +0x3B (cleared[28], expanded layout, which
   no id uses) is set. Kelly: USA track 16 (default), JP 19 (BUST2_03 channels 0/3, the last filler channels), one chart
   (the regions' charts are identical). Duration and level entries are Studio edits. The next port needs extended
   BUST2Exx channels (s7a Song).
-- **SOUNDTRACK rows for ports:** `tools/options_menus/soundtrack_ports.c` (CE Options Menus 800A6600..800A6DEF, the unused
+- **SOUNDTRACK rows for ports (history; removed 2026-11-18):** `tools/options_menus/soundtrack_ports.c` (CE Options Menus 800A6600..800A6DEF, the unused
   tail of the DEBUG heading slot) extends navigation past the packed controller's last row, opens and stores the popup
   itself and draws the row; CE Options Pages holds the label and a six-entry row-y table for the popup choices. Options
   font 1 has no lowercase and had no parentheses: `tools/font_parens.py` adds `(` `)` in blank resident font texels and
@@ -1266,7 +1287,7 @@ SOUNDTRACK.md, TEMPLATE_BRANCHES.md).
   stands at BAG2 Kelly's id-4 pose entry +0x3AEC and her record takes `template_branches`
   (`notes/kelly1_port/OVERLAY.md` s9).
 - **Columbo's jump-off** is on (`notes/shorty1_port/TEMPLATE_BRANCHES.md` s6).
-- **SOUNDTRACK pages** replaced Kelly's single row 5: a PAGE row with the Controller Remap arrows, four songs a page, rows
+- **SOUNDTRACK pages** (history; removed 2026-11-18) replaced Kelly's single row 5: a PAGE row with the Controller Remap arrows, four songs a page, rows
   from the registry (`soundtrack_rows.py`); `kelly1_studio.py` no longer compiles the row.
 
 ### JPN character, USA stage, one song: Hiro (BAG1) ("Hiro (1G)", roster id 35, 2026-11-13)

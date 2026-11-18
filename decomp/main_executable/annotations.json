@@ -254,8 +254,8 @@
    "address": "80035760",
    "component": "Main Executable",
    "name": "Xa_Play",
-   "confidence": "Likely",
-   "evidence": "docs/PS1_SDK_REFERENCE.md."
+   "confidence": "Confirmed",
+   "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/xa_play.c: refuses track >= 224 or while 8008A350 != -1; CdlSetfilter file 1 channel track%8, CdlSetmode 0xC8, CdlReadS at the XA file position 80038988[track/8]; sets 8008A350, 8008A348 = flag&1, 8008A354 = 0. CE: the word at 80035768 (retail move s1,a0) enters the route chain ending in Song_XaHook 8002ECF0 (NEW CE soundtrack pick, tools/soundtrack_pick.py). docs/PS1_SDK_REFERENCE.md."
   },
   {
    "address": "800358C8",
@@ -507,7 +507,7 @@
    "component": "Main Executable",
    "name": "Scene_LoadStep",
    "confidence": "Likely",
-   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md). CE 2026-11-02: its first two instructions moved to Roster_SceneEntry in the freed RAM (tools/roster.py), which runs Roster_Bind when a0 == 0. Map-node sprite fields around80034770..800348CC are reconciled in readable/campaign_map_sprite_excerpt.c: native shade128/96, node XY, descriptor+rect UV, CLUT and unsigned record width/height. Separate height-table pointer must follow the base. The port shadow correction edits only TIM pixels, not this renderer."
+   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md). CE 2026-11-02: its first two instructions moved to Roster_SceneEntry in the freed RAM (tools/roster.py), which runs Roster_Bind when a0 == 0. Map-node sprite fields around80034770..800348CC are reconciled in readable/campaign_map_sprite_excerpt.c: native shade128/96, node XY, descriptor+rect UV, CLUT and unsigned record width/height. Separate height-table pointer must follow the base. The port shadow correction edits only TIM pixels, not this renderer. CE 2026-11-18: the first word is j Song_SceneEntry (tools/soundtrack_pick.py), which clears the rolled soundtrack key when a0 == 0 (one variant roll per scene load) and continues at Roster_SceneEntry."
   },
   {
    "address": "800313EC",
@@ -1303,6 +1303,48 @@
    "name": "Pose_NormalizeRow",
    "confidence": "Confirmed",
    "evidence": "readable/pose_blend.c: (t0, t1, t2) in registers: SQR sf=0 lm=1, LZCS/LZCR, rsqrt table 80010000, GPF sf=0, >> (31 - lz) / 2. Only called by 80012140."
+  },
+  {
+   "address": "800239CC",
+   "component": "Main Executable",
+   "name": "MemCard_Save",
+   "confidence": "Confirmed",
+   "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/memcard_save.c: 1024-byte image (header 8005285C, records at +0x200/+0x300, XOR of 63 words at +0xFC), write then read-back compare. CE: 80023A64 jal Song_TailPack (tail at record +0x94), record copy 0x94 after the save relink."
+  },
+  {
+   "address": "80023C90",
+   "component": "Main Executable",
+   "name": "MemCard_Load",
+   "confidence": "Confirmed",
+   "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/memcard_save.c: reads 512 bytes at file offset 512, first record whose check passes is copied to g_Save. CE: the copy at 80023D34 becomes the save block load + Song_Ram tail unpack (tools/soundtrack_pick.py LOAD_COPY)."
+  },
+  {
+   "address": "80023E90",
+   "component": "Main Executable",
+   "name": "MemCard_LoadRetry",
+   "confidence": "Confirmed",
+   "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/memcard_save.c: MemCard_Load up to six times. Callers: merges 8002436C (AUTO SAVE ON) and 80025040 (state 32), whose jal CE redirects to Song_LoadMerge; plain loads 80024C40, 80025AD4."
+  },
+  {
+   "address": "800238C0",
+   "component": "Main Executable",
+   "name": "MemCard_Ready",
+   "confidence": "Likely",
+   "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/memcard_save.c: first call of MemCard_Save and MemCard_Load; non-zero aborts with -1."
+  },
+  {
+   "address": "80023978",
+   "component": "Main Executable",
+   "name": "MemCard_FileExists",
+   "confidence": "Likely",
+   "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/memcard_save.c: MemCard_Save creates the file (open mode blocks<<16|0x200) when it returns 0."
+  },
+  {
+   "address": "80023C48",
+   "component": "Main Executable",
+   "name": "SaveRecord_Bad",
+   "confidence": "Likely",
+   "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/memcard_save.c: MemCard_Load tries record A then B; 0 means usable (checksum)."
   }
  ],
  "globals": [

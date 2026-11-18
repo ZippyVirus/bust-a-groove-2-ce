@@ -339,10 +339,9 @@ def registry_c(families, variants, stage_flags=None):
     out.append(f'const unsigned char stage_flags[{STAGE_IDS}] = {{ ' + ', '.join(str(f) for f in stage_flags) + ' };')
     out.append('/* Added stages: preview TIM address (registry "preview"), 0 = native stage table. */')
     out.append(f'const unsigned int stage_previews[{STAGE_IDS}] = {{ ' + ', '.join(f'0x{a:08X}' for a in previews) + ' };')
-    # the 1st Groove texels live in the row at FIRST_GROOVE_PIXELS (attach), not in the package
-    row = font_palette_row(NUMBER_SOURCE)
-    out.append(f'/* Font CLUT row {NUMBER_SOURCE} (BUST2.BIN entry 0 child 0): the number palette before STP. */')
-    out.append('const unsigned short number_source_row[16] = { ' + ', '.join(f'0x{c:04X}' for c in row) + ' };')
+    # the 1st Groove texels live in the row at FIRST_GROOVE_PIXELS (attach), not in the package. The font CLUT row
+    # number_source_row (font_palette_row(NUMBER_SOURCE)) was dropped from the package on 2026-11-18: no code read it,
+    # and its 32 bytes went to the SOUNDTRACK screen's hooks.
     return '\n'.join(out) + '\n'
 
 
@@ -356,6 +355,8 @@ def compile_package(families, variants, stage_flags=None):
     defines = [f'-D{k}=0x{relayout.linked(v):08X}u' for k, v in GLOBALS.items()]
     defines.append(f'-DFIRST_GROOVE_PIXELS_ADDR=0x{FIRST_GROOVE_PIXELS:08X}u')
     defines.append(f'-DNAME_IMAGE_PIXELS_ADDR=0x{NAME_IMAGE_PIXELS:08X}u')
+    import select_soundtrack                              # NEW CE 2026-11-18: the fixture CLUT buffer moved out
+    defines.append(f'-DPORTRAIT_CLUT_ADDR=0x{select_soundtrack.PORTRAIT_CLUT:08X}u')
     objects = []
     for src in (SOURCE_DIR / 'select_variants.c', WORK / 'registry.c'):
         obj = WORK / (src.stem + '.o')
@@ -423,6 +424,8 @@ def attach(row):
     parts.append((GASO_PORTRAIT, gaso_portrait()))
     parts.append((FIRST_GROOVE_PIXELS, label_texture()))
     parts.append((NAME_IMAGE_PIXELS, name_image_robo_z()))
+    import select_soundtrack                              # the SOUNDTRACK screen (CE marker 5), NEW CE 2026-11-18
+    parts += select_soundtrack.attach_parts()
     for address, data in sorted(parts):
         if not data:
             continue

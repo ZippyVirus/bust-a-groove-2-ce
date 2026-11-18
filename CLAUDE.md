@@ -26,7 +26,7 @@ its invariants to force a build through. Animation validation must log both
 dancers' permanent/spawn anchors across ordinary moves, long finishers, clip
 transitions and attacks. The native distance clamp is separate from the
 clip-transition anchor routine and must also inherit the shared BAG1 policy.
-Current Options (TWEAKS/DEBUG/Soundtrack/ending viewer/boot skips) implementation:
+Current Options (TWEAKS/DEBUG/SOUND OPTION > SOUNDTRACK/ending viewer/boot skips) implementation:
 `notes/OPTIONS_TWEAKS_IMPLEMENTATION.md`. Older debug-menu history:
 `notes/DEBUG_MENU_IMPLEMENTATION.md` and `notes/DEBUG_MENU_CLAUDE_HANDOFF.md`.
 

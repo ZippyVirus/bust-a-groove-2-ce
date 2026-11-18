@@ -138,6 +138,17 @@ way of growing the block in place.
    After the fix: RANDOM SELECT ON sets g_Save+0x47 bit 0x10, saves to the card and survives a cold boot.
 3. Not yet: autosave on/off hooks, ranking/name entry, a campaign clear with a native id, relayout_diff.
 
+### SOUNDTRACK tail (2026-11-18, tools/soundtrack_pick.py)
+
+Each card record carries a 52-byte tail at record +0x94..+0xC7, after the 0x94-byte block and inside the 63
+checksummed words (+0x00..+0xFB), so the card format and checksum are unchanged and an old card reads as "no tail"
+(the bytes were always zero). Tail byte 0 is a marker (1 = written by a SOUNDTRACK save); bytes 1..51 are the weights of
+`tools/soundtrack_songs.json` slots 0..50: bit 7 set = the player's value 0..100 (bits 0..6), clear = use the registry
+default. RAM copy: `Song_Ram` +4 (linked 80061DA0, the old backup A slot; +0 merge flag, +1 rolled key + 1, +2 chosen
+track). Writes: MemCard_Save 80023A64 `jal Song_TailPack` copies it into both records. Reads: the card-load copy
+(SaveBlock_LoadRecord path, 80023D34) unpacks it into Song_Ram, except during the two merges (8002436C AUTO SAVE ON,
+80025040 state 32), whose `jal Song_LoadMerge` sets the merge flag so the RAM tail is kept. The first SOUNDTRACK save
+clears the retired TWEAKS bits (+0x47 & 0xF0 and +0x3B & 0xF0, old US/JP choices: reset to the 100/100 defaults).
 ### Still to test (in this order)
 
 2026-10-28 Controller Remap follow-up: +0x92/+0x93 are serialized tail bytes,

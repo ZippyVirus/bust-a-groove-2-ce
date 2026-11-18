@@ -340,10 +340,13 @@ class SelectScreen(unittest.TestCase):
 class Pool(unittest.TestCase):
     def test_editor_shares_the_variants(self):
         s = (ROOT/'decomp/character_select/readable/select_variants/select_variants.c').read_text(encoding='utf8')
-        self.assertIn('in_pool = CE_MARKER == 4', s)
+        # 2026-11-18: the SOUNDTRACK select (CE marker 5) shares the pool editor's entry walk (marker 4)
+        self.assertIn('in_pool = CE_MARKER >= 4', s)
         self.assertIn('static void pool_frame(', s)
-        self.assertIn('in_pool ? pool_entry(f, i)', s, 'L1/R1 step over the alternate costumes')
-        self.assertIn('in_pool ? pool_entries(f, st.variant[side])', s, 'the number counts entries, not costumes')
+        # entry_ok = pool_entry plus, on the SOUNDTRACK select, the two-or-more-songs filter (2026-11-18)
+        self.assertIn('in_pool ? entry_ok(f, object, i)', s, 'L1/R1 step over the alternate costumes')
+        self.assertIn('    if (!pool_entry(f, i))\n        return 0;', s)
+        self.assertIn('in_pool ? pool_entries(f, object, st.variant[side])', s, 'the number counts entries, not costumes')
         p = (ROOT/'decomp/character_select/readable/character_select/select_pool.c').read_text(encoding='utf8')
         self.assertIn('VARIANT_PACKAGE->pool_frame(pool_load, pool_store)', p)
         self.assertNotIn('static void pool_frame', p)

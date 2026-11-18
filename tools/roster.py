@@ -87,7 +87,7 @@ def symbols(exe=None):
     return dict(g_PlayerCharacter=R.linked(0x8005FB90), g_PlayerCostume=R.linked(0x8005FB58),
                 g_PackedPlayer=R.linked(0x8008A318), g_StageMarker=0x8002ED49, g_FridaHookPtr=0x80055F64,
                 g_AddedStageTrack=0x80052684, HammSlots=0x800396DC,
-                g_Save=R.linked(0x8004F650), g_ArchiveDir=D.DIR_START, Archive_LoadEntry=0x8001F6C0, Archive_StartRead=0x8001F5E8,
+                Song_Pick=__import__('soundtrack_pick').SONG_PICK, g_ArchiveDir=D.DIR_START, Archive_LoadEntry=0x8001F6C0, Archive_StartRead=0x8001F5E8,
                 Frida_StageLoad=0x80018818, Memcpy_Fast=0x8001F038, g_Roster=state, g_RosterBound=state + 2, g_SelectObjects=SELECT_OBJECTS, g_RosterIcons=icons_address())
 
 

@@ -142,6 +142,9 @@ def main():
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_widescreen.py')], check=True)
             # Options DEBUG page (paging, UNLOCK ALL, STAGE SKIP, CPU LEVEL) and its GameFlow_Init loop.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_debug_page.py')], check=True)
+            # SOUND OPTION > SOUNDTRACK row (Options chain head, launch into select marker 5) and its
+            # select package / preloader (tools/select_soundtrack.py), NEW CE 2026-11-18.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_sound_soundtrack.py')], check=True)
             # The mesh draw tail, CE_MeshBoxCull and their hooks are generated code held as Studio edits:
             # execute the generator's output against the retail routine and a GTE model.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_mesh_draw_skip.py')], check=True)
@@ -270,6 +273,9 @@ def main():
 
 
 if __name__ == '__main__':
-    from multi_llm import exclusive
-    with exclusive(PROJECT, 'ghidra'), exclusive(PROJECT, 'build'):
+    from multi_llm import exclusive, isolated_build_scope
+    # An isolated worktree build (multi_llm.isolated_build_scope) locks only its own checkout; everything
+    # else, publish included, takes the shared Studio and build locks as before.
+    scope = isolated_build_scope(PROJECT, sys.argv[1:])
+    with exclusive(PROJECT, 'ghidra' + scope), exclusive(PROJECT, 'build' + scope):
         main()

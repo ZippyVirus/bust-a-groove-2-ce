@@ -1,6 +1,6 @@
 """Options > DEBUG paged page (tools/options_menus/debug_page.c, debug_page.py). NEW CE test (2026-11-18).
 
-Runs the compiled MIPS (R3000 load and branch delays, test_soundtrack_pages.Machine) with the resident calls it
+Runs the compiled MIPS (R3000 load and branch delays, tools/r3000_machine.py) with the resident calls it
 makes spied on, and checks the Game Flow stage-skip loop against both values of the Options byte.
 """
 import struct
@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'options_menus'))
 import debug_page as D
-from test_soundtrack_pages import Machine
+from r3000_machine import Machine
 
 PREVIOUS = dict(PreviousUpdate=0x800A2360, PreviousDispatch=0x800A2C70)
 STATE, ROW, PADS, POPUP_WH = 0x8009E58C, 0x80191AD5, (0x8005FD62, 0x8005FD6A), (0x80191AC4, 0x80191AC8)

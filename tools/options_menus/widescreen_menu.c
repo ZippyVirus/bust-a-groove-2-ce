@@ -1,6 +1,6 @@
 /* Options > TWEAKS > WIDESCREEN OFF/ON (2026-11-01). New CE code.
  *
- * Row 3 of TWEAKS. Cross/Start opens the same OFF/ON popup as the Soundtrack rows: the
+ * Row 2 of TWEAKS (row 3 until 2026-11-18). Cross/Start opens the same OFF/ON popup as the Soundtrack rows: the
  * packed controller and CE_MenuPopupHook already run that popup for any page (frame growth,
  * Up/Down choice in CEOptions state byte 3, Triangle/Cross close it). Only the confirmed
  * choice is stored here, because the packed controller writes Tweaks bits through its
@@ -25,7 +25,8 @@ typedef unsigned int u32;
 #define TRANSITION W(0x80191BE4)            /* native panel flash active */
 #define PAD1_NEW H(0x8005FD62)
 #define PAD2_NEW H(0x8005FD6A)
-enum { TWEAKS_PAGE = 1, WIDESCREEN_ROW = 3, ROW_Y = 62 + WIDESCREEN_ROW * 28, VALUE_X = OPTIONS_VALUE_X };
+/* TWEAKS row 2 since 2026-11-18 (TWEAKS > SOUNDTRACK removed, rows below moved up; was 3). */
+enum { TWEAKS_PAGE = 1, WIDESCREEN_ROW = 2, ROW_Y = 62 + WIDESCREEN_ROW * 28, VALUE_X = OPTIONS_VALUE_X };
 enum { PAD_OK = 0x0840 /* Cross | Start */ };
 enum { SAVE_FLAGS = 0x91, WIDESCREEN_BIT = 0x80 };
 

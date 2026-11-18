@@ -161,3 +161,14 @@ from the PAGE row). Entering DEBUG puts the cursor on the PAGE row.
   `decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c` GameFlow_Init.
 - Tests: `tools/test_debug_page.py` (run by ce_build.py's Options gate) executes the compiled page and the Game
   Flow loop. Runtime record: `notes/debug_menu_unlock_skip_20261118/HANDOFF.md`.
+
+## SOUND OPTION > SOUNDTRACK replaces BGM TEST and TWEAKS > SOUNDTRACK (2026-11-18)
+
+The TWEAKS > SOUNDTRACK pages (US/JP per character) and SOUND OPTION's BGM TEST are retired. SOUND OPTION row 2 reads
+SOUNDTRACK and opens the character select in CE marker 5, where every stage with two or more songs gets a list of its
+song titles (match-intro lettering, US/JP tags), Square previews, and a weight bar 0..100 per song. One variant per
+group is rolled at each scene load (weight / sum). TWEAKS now lists RIVALS, CONTROLLER REMAP, WIDESCREEN (rows 0..2).
+The retail BGM TEST bytes remain (its input is swallowed on row 2, its song sprite is 0 x 0); readable C of the page:
+`decomp/options/readable/sound_options.c`. Sources: `tools/options_menus/sound_soundtrack.c/.py`,
+`tools/select_soundtrack.py` + `decomp/character_select/readable/select_soundtrack/`, `tools/soundtrack_pick.py`,
+registry `tools/soundtrack_songs.json`. Record and runtime: `notes/soundtrack_menu_20261118/HANDOFF.md`.

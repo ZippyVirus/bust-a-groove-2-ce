@@ -77,7 +77,10 @@ NAMES = {0: 'THE HEAT IS ON', 1: 'HERE COMES TROUBLE', 2: 'MAGIC TOWER', 3: 'GOT
          200: 'SHORTY AND THE EZ MOUSE', 203: 'WARATTE PON', 16: 'TRANSFORM', 19: 'TRANSFORM',
          25: 'CHEMICAL LOVE', 26: 'I KNOW', 206: 'THE NATURAL PLAYBOY', 193: 'BUST A GROOVE',
          195: 'AOZORA NO KNIFE', 179: 'CAPOEIRA', 182: 'UWASA NO CAPOEIRA', 198: "FLY'N TO YOUR SOUL"}
-ALT_TRACK = {2: 18, 4: 20, 5: 21, 7: 23, 16: 19, 200: 203, 193: 195, 179: 182}   # SOUNDTRACK JP / port alternates
+# Song versions (2026-11-18): {version track: its stage's default track}, from the song registry (tools/soundtrack_songs.json,
+# Options > SOUND OPTION > SOUNDTRACK); was the TWEAKS > SOUNDTRACK US/JP list ALT_TRACK.
+import soundtrack_songs
+VARIANT_TRACKS = soundtrack_songs.variant_tracks()
 # Texture-page bins for pieces: (x, y, words). A piece never crosses a page (64 words).
 BINS = [(x, 240, 64) for x in range(0, 384, 64)] + [(448, 240, 64), (32, 496, 32)] + \
        [(x, 496, 64) for x in range(64, 512, 64)]
@@ -403,7 +406,7 @@ def install(archive):
         out.extend(new)
         out.extend(b'\0' * (-len(out) & 0x7FF))
     struct.pack_into('<II', out, 8 + 8 * HUD_ENTRY, where, len(new))
-    receipt = dict(titles=table, alt_track=ALT_TRACK,
+    receipt = dict(titles=table, variant_tracks=VARIANT_TRACKS,
                    static_rect=[STATIC_X, Y, STATIC_W, H], bins=BINS,
                    hud_pack_bytes=len(new), moved=where != offset,
                    band_a_sha256=hashlib.sha256(kids(new)[STATIC_CHILD]).hexdigest(),

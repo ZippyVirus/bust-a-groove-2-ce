@@ -218,8 +218,11 @@ MENUS, PAGES = 'CE Options Menus', 'CE Options Pages'
 MENU_SOURCE = ROOT / 'tools/options_menus/widescreen_menu.c'
 MENU_BASE, MENU_LIMIT = 0x800A7500, 0x800A7800     # free after the last heading TIM (ends 800A7410)
 MENU_RECEIPT = ROOT / 'decomp/widescreen/menu_import.json'
-TWEAKS_LABEL_ROW3 = 0x8009E5AC + 1 * 20 + 3 * 4     # CEOptions_PageRows labels[page 1][row 3]
-TWEAKS_LAST_ROW = 0x8009E624 + 1 * 2 + 1            # {first, last} row per page; Tweaks last 2 -> 3
+# TWEAKS rows since 2026-11-18 (TWEAKS > SOUNDTRACK removed, rows below moved up; tools/options_menus/sound_soundtrack.py):
+# WIDESCREEN is row 2 (was 3) and TWEAKS' last row is 2 (was 3).
+TWEAKS_LABEL_ROW2 = 0x8009E5AC + 1 * 20 + 2 * 4     # CEOptions_PageRows labels[page 1][row 2]
+TWEAKS_LABEL_ROW3 = 0x8009E5AC + 1 * 20 + 3 * 4     # labels[page 1][row 3]: WIDESCREEN until 2026-11-18
+TWEAKS_LAST_ROW = 0x8009E624 + 1 * 2 + 1            # {first, last} row per page; Tweaks last row 2
 
 
 def compile_menu(bindings):
@@ -245,19 +248,23 @@ def compile_menu(bindings):
     return code, symbols
 
 
-def plan_menu():
+def plan_menu(p=None):
+    """Plan the WIDESCREEN row (into hamm_studio.Plan p, a new one by default); returns (plan, receipt).
+    A repeat import keeps its receipt's predecessors and leaves the chain heads 800A0000/10 alone (2026-11-18: the
+    SOUND OPTION > SOUNDTRACK row, tools/options_menus/sound_soundtrack.py, leads the chain now)."""
     from hamm_studio import Plan
-    p = Plan()
+    p = p or Plan()
 
     def target(a):
         w = struct.unpack('<I', p.get(MENUS, a, 4))[0]
         return (w & 0x3FFFFFF) * 4 | 0x80000000
     previous = dict(PreviousUpdate=target(0x800A0000), PreviousDispatch=target(0x800A0010))
-    if MENU_BASE <= previous['PreviousUpdate'] < MENU_LIMIT:        # repeat import: keep the chain
+    repeat = MENU_RECEIPT.exists()
+    if repeat:                                                      # repeat import: keep the chain
         previous = json.loads(MENU_RECEIPT.read_text())['previous']
     if previous != dict(PreviousUpdate=0x800A7800, PreviousDispatch=0x800A7970):
         print('note: the chain head is no longer DEBUG CPU LEVEL:', {k: hex(v) for k, v in previous.items()})
-    old_label = struct.unpack('<I', p.get(PAGES, TWEAKS_LABEL_ROW3, 4))[0]
+    old_label = struct.unpack('<I', p.get(PAGES, TWEAKS_LABEL_ROW2, 4))[0]
     if p.get(PAGES, TWEAKS_LAST_ROW, 1) not in (b'\x02', b'\x03'):
         raise ValueError('Tweaks last row is not 2 (Controller Remap) or 3; reconcile the Tweaks rows')
     bindings = dict(previous, Text=0x8001F970, Effect=0x8002D230, save=0x800A37E0)
@@ -268,10 +275,11 @@ def plan_menu():
         raise ValueError(f'{MENUS} {MENU_BASE:08X}..{MENU_LIMIT - 1:08X} has an independent edit; reconcile it')
     desired = code + bytes(MENU_LIMIT - MENU_BASE - len(code))
     p.put(MENUS, MENU_BASE, desired, 'TWEAKS > WIDESCREEN C (widescreen_menu.c)', True)
-    p.jump(MENUS, 0x800A0000, symbols['CE_WidescreenUpdate'], why='WIDESCREEN update wrapper')
-    p.jump(MENUS, 0x800A0010, symbols['CE_WidescreenDispatch'], why='WIDESCREEN drawing wrapper')
-    p.word(PAGES, TWEAKS_LABEL_ROW3, symbols['CE_WidescreenLabel'], 'TWEAKS row 3 label (was the empty string)')
-    p.put(PAGES, TWEAKS_LAST_ROW, b'\x03', 'TWEAKS navigation last row 2 -> 3', False)
+    if not repeat:
+        p.jump(MENUS, 0x800A0000, symbols['CE_WidescreenUpdate'], why='WIDESCREEN update wrapper')
+        p.jump(MENUS, 0x800A0010, symbols['CE_WidescreenDispatch'], why='WIDESCREEN drawing wrapper')
+    p.word(PAGES, TWEAKS_LABEL_ROW2, symbols['CE_WidescreenLabel'], 'TWEAKS row 2 label (row 3 until 2026-11-18)')
+    p.put(PAGES, TWEAKS_LAST_ROW, b'\x02', 'TWEAKS navigation last row 2 (WIDESCREEN)', False)
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK / 'menu_plan.json').write_text(json.dumps(p.changes, indent=2) + '\n')
     receipt = dict(schema=1, source='tools/options_menus/widescreen_menu.c',
