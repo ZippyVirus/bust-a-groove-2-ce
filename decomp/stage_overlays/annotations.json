@@ -104,8 +104,14 @@
         {
           "entry": "801E1394",
           "name": "ShortySky_Draw",
-          "confidence": "Likely",
-          "evidence": "readable/shorty_sky.c: two passes over the sky lists (801DB22C) with CometSky_Draw's window tests, sprites via 801E17D8 into ot[0xFFB + pass]; the backdrop Tile_AddRect(801E4384, 801E4350, &ot[0xFFF]) is inside the pass loop, so retail adds the same opaque TILE twice, adjacent in ot[0xFFF] (dump: runtime/gpu_survey.py). CE adds it once (tools/stage_speed/shorty_backdrop_once.S). Item loop in outline only."
+          "confidence": "Confirmed",
+          "evidence": "readable/shorty_sky.c: two passes over the sky lists (801DB22C) with CometSky_Draw's window tests, sprites via 801E17D8 into ot[0xFFB + pass]; the backdrop Tile_AddRect(801E4384, 801E4350, &ot[0xFFF]) is inside the pass loop, so retail adds the same opaque TILE twice, adjacent in ot[0xFFF] (dump: runtime/gpu_survey.py). CE adds it once (tools/stage_speed/shorty_backdrop_once.S). Item loop written out 2026-11-16 and checked: the retail code's sprite edges equal sky_model() in tools/test_stage_speed.py (ShortySkyWidescreen, 40 random worlds). CE WIDESCREEN widens the window to +-342 (tools/stage_speed/shorty_sky_window.S, 801E1494)."
+        },
+        {
+          "entry": "801E17D8",
+          "name": "ShortySky_AddSprite",
+          "confidence": "Confirmed",
+          "evidence": "readable/shorty_sky.c, from the retail bytes (801E17D8-801E1963, frame 0x48, only caller 801E1704): POLY_FT4 from g_PrimNext, SetPolyFT4, SetSemiTrans + tpage |= (semi - 1) << 5 when semi, colour, clut, tpage, UVs u/u+du by v/v+dv, corners x/x+w by y/y+h, addPrim(ot). Replaced 2026-11-16 by tools/stage_speed/shorty_sky_sprite.S (same memory with WIDESCREEN off, ShortySkyWidescreen 80 runs; with it on both x edges map to 256 + (x - 342) * 3 / 4), which also holds CE_ShortySky_Window at 801E192C."
         }
       ]
     }
