@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "about": "Retail stage-overlay routines decompiled 2026-11-15 while making Comet's (stage 2) and Shorty's (stage 5) stages hold 30 fps with WIDESCREEN on (notes/widescreen_perf_20261115). Readable C: readable/comet_floor_grid.c, comet_sky.c, shorty_strip.c, shorty_sprite.c, shorty_panel.c, shorty_sky.c, stepper.c. FloorGrid_Draw, ShortyStrip_Draw, ShortySprite_Draw, ShortyPanel_Draw, both Stepper copies and the item loop of CometSky_Draw are replaced in CE by hand-scheduled NEW CE CODE with the same memory effects (tools/stage_speed.py, tools/test_stage_speed.py); the retail names below describe the retail routines. Names already in decomp/main_executable/annotations.json are used as they are: PointList_Project 8001F278, SetPolyGT4 8004AEAC, SetPolyFT4 8004AE6C, g_PrimNext 80052E10.",
+  "about": "Retail stage-overlay routines decompiled 2026-11-15 while making Comet's (stage 2) and Shorty's (stage 5) stages hold 30 fps with WIDESCREEN on (notes/widescreen_perf_20261115). Readable C: readable/comet_floor_grid.c, comet_sky.c, shorty_strip.c, shorty_sprite.c, shorty_panel.c, shorty_sky.c, stepper.c. FloorGrid_Draw, ShortyStrip_Draw, ShortySprite_Draw, ShortyPanel_Draw, both Stepper copies and the item loop of CometSky_Draw are replaced in CE by hand-scheduled NEW CE CODE with the same memory effects (tools/stage_speed.py, tools/test_stage_speed.py); the retail names below describe the retail routines. Names already in decomp/main_executable/annotations.json are used as they are: PointList_Project 8001F278, SetPolyGT4 8004AEAC, SetPolyFT4 8004AE6C, g_PrimNext 80052E10. 2026-11-18: Heat's stage post-draw callback and effect pass (readable/heat_post_draw.c), touched by the WIDESCREEN near-plane clipper hook (notes/ws_heat_strike_20261118).",
   "globals": [
     {
       "address": "8005E53C",
@@ -104,8 +104,44 @@
         {
           "entry": "801E1394",
           "name": "ShortySky_Draw",
+          "confidence": "Confirmed",
+          "evidence": "readable/shorty_sky.c: two passes over the sky lists (801DB22C) with CometSky_Draw's window tests, sprites via 801E17D8 into ot[0xFFB + pass]; the backdrop Tile_AddRect(801E4384, 801E4350, &ot[0xFFF]) is inside the pass loop, so retail adds the same opaque TILE twice, adjacent in ot[0xFFF] (dump: runtime/gpu_survey.py). CE adds it once (tools/stage_speed/shorty_backdrop_once.S). Item loop written out 2026-11-16 and checked: the retail code's sprite edges equal sky_model() in tools/test_stage_speed.py (ShortySkyWidescreen, 40 random worlds). CE WIDESCREEN widens the window to +-342 (tools/stage_speed/shorty_sky_window.S, 801E1494)."
+        },
+        {
+          "entry": "801E17D8",
+          "name": "ShortySky_AddSprite",
+          "confidence": "Confirmed",
+          "evidence": "readable/shorty_sky.c, from the retail bytes (801E17D8-801E1963, frame 0x48, only caller 801E1704): POLY_FT4 from g_PrimNext, SetPolyFT4, SetSemiTrans + tpage |= (semi - 1) << 5 when semi, colour, clut, tpage, UVs u/u+du by v/v+dv, corners x/x+w by y/y+h, addPrim(ot). Replaced 2026-11-16 by tools/stage_speed/shorty_sky_sprite.S (same memory with WIDESCREEN off, ShortySkyWidescreen 80 runs; with it on both x edges map to 256 + (x - 342) * 3 / 4), which also holds CE_ShortySky_Window at 801E192C."
+        }
+      ]
+    },
+    {
+      "component": "Heat",
+      "program": "/CE Workspace/Stages/Heat",
+      "functions": [
+        {
+          "entry": "801E51EC",
+          "name": "HeatStage_PostDraw",
+          "confidence": "Confirmed",
+          "evidence": "g_StagePostDraw[0] (80052F78) holds it; calls 801DC2D4 then exe 80022D48 (readable/heat_post_draw.c). CE 2026-11-18: the first call (801E51F4) is jal CE_HeatClip_Post (tools/heat_near_clip.py)."
+        },
+        {
+          "entry": "801DC2D4",
+          "name": "HeatStage_EffectPass",
           "confidence": "Likely",
-          "evidence": "readable/shorty_sky.c: two passes over the sky lists (801DB22C) with CometSky_Draw's window tests, sprites via 801E17D8 into ot[0xFFB + pass]; the backdrop Tile_AddRect(801E4384, 801E4350, &ot[0xFFF]) is inside the pass loop, so retail adds the same opaque TILE twice, adjacent in ot[0xFFF] (dump: runtime/gpu_survey.py). CE adds it once (tools/stage_speed/shorty_backdrop_once.S). Item loop in outline only."
+          "evidence": "Listing: advances 801E7198 by g_FrameStep (8006EE8C); while half of it is below 0x101 and g_GameType (8005E6A4) != 4 calls 801DCFBC(0x100 - t); then 801DC33C; returns 1 (readable/heat_post_draw.c). Name from the calls."
+        },
+        {
+          "entry": "801DCFBC",
+          "name": "HeatStage_FadeQuad",
+          "confidence": "Likely",
+          "evidence": "Takes a 0x24-byte packet from g_PrimNext 80052E10, SetPolyG4 (8004AE8C) and SetSemiTrans(p, 1) (8004AD9C); colour from the argument (clamped below 0x100, a second range up to 0x200)."
+        },
+        {
+          "entry": "801DC33C",
+          "name": "HeatStage_Effects",
+          "confidence": "Likely",
+          "evidence": "1,444 bytes, called once a frame by HeatStage_EffectPass; not decompiled (2026-11-18)."
         }
       ]
     }

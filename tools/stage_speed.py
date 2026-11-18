@@ -46,6 +46,12 @@ ROUTINES = {
     'shorty_backdrop_once': ('Shorty', 242, 'shorty_backdrop_once.S', 'CE_ShortySky_BackdropOnce', 0x801E1760,
                              0x801E1788, "Shorty's sky: the backdrop TILE once a frame instead of twice (ShortySky_Draw "
                              "801E1394; the second copy was always covered by the first, same picture)"),
+    'shorty_sky_window': ('Shorty', 242, 'shorty_sky_window.S', 'CE_ShortySky_WindowCall', 0x801E1494, 0x801E14A8,
+                          "Shorty's sky: the panorama window from CE_ShortySky_Window, +-342 with WIDESCREEN on "
+                          "(ShortySky_Draw 801E1394; retail +-256 otherwise)"),
+    'shorty_sky_sprite': ('Shorty', 242, 'shorty_sky_sprite.S', 'CE_ShortySky_AddSprite', 0x801E17D8, 0x801E1964,
+                          "Shorty's sky: one panorama sprite, x squeezed 3/4 about the centre with WIDESCREEN on so "
+                          "the mountains and trees turn with the wide view (ShortySky_AddSprite; + CE_ShortySky_Window)"),
 }
 # Written, tested exact and measured, but not built in: the gain did not pay for replacing shared code
 # (notes/widescreen_perf_20261115/HANDOFF.md, "joint blend"). `python tools/stage_speed.py compile` leaves them out;
@@ -57,7 +63,7 @@ SHELVED = {
 }
 # Routines that replace part of a function (no prologue/return of their own; they end by jumping to `end` or by
 # running into it)
-PARTIAL = {'comet_sky_items', 'shorty_backdrop_once'}
+PARTIAL = {'comet_sky_items', 'shorty_backdrop_once', 'shorty_sky_window'}
 # Leaf routines (no stack frame; the retail range ends with jr ra and any delay slot)
 LEAF = {'shorty_stepper', 'comet_stepper'}
 # Assembler symbols per routine (one source, two overlays)

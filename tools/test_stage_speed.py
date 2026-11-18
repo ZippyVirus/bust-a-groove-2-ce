@@ -1021,5 +1021,131 @@ class Receipt(unittest.TestCase):
                             called in struct.unpack(f'<{len(code) // 4}I', code[:len(code) // 4 * 4]), name)
 
 
+# ---- Shorty's sky with WIDESCREEN: the panorama window and sprite (801E1494, 801E17D8; 2026-11-16) ----------------
+WS_SAVE = 0x8004F6E1            # g_Save + 0x91 (Studio address; relinked to 8005495D): bit 7 = WIDESCREEN
+
+
+def run_shorty_sky_ws(names, seed, ws):
+    """ShortySky_Draw on the retail overlay with the named routines installed (their receipt code)."""
+    data = S.receipt()['routines']
+    m = Machine(0, None, 242)
+    for n in names:
+        lo, hi = S.ROUTINES[n][4:6]
+        code = bytes.fromhex(data[n]['code'])
+        m.w(lo, code + bytes(hi - lo - len(code)))
+    rng = random.Random(seed)
+    shorty_sky_world(m, rng)
+    m.w(WS_SAVE, bytes((random.Random(seed + 1000).randrange(0x80) | (0x80 if ws else 0),)))
+    for n in ('S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'FP'):
+        m.reg(n, 0x5A5A0000 + len(n) * 77 + ord(n[-1]))
+    m.reg('SP', 0x801FF000)
+    world = m.r(0x80000000, RAM)
+    m.run(SHORTY_SKY)
+    snap = m.snapshot(0x801E1494, 0x801E14A8, 168 + 0x48)          # ShortySky_Draw's and AddSprite's frames
+    ram = bytearray(snap[0])
+    lo, hi = 0x801E17D8 & 0x1FFFFFFF, 0x801E1964 & 0x1FFFFFFF
+    ram[lo:hi] = bytes(hi - lo)
+    return (bytes(ram),) + snap[1:], world
+
+
+def sky_model(world, d):
+    """(left, right) of every sprite ShortySky_Draw draws with window half-width d, in drawing order, before any
+    WIDESCREEN mapping (retail: d = 256)."""
+    rd = lambda a, f, n: struct.unpack_from(f, world, (a & 0x1FFFFFFF))[0]
+    yaw = -rd(0x8005E532, '<H', 2)
+    if rd(0x8005E4CC, '<I', 4):
+        yaw -= rd(0x801E4A9E, '<H', 2)
+    a0 = yaw & 0x3FF
+    s1, s3 = a0 - d, a0 + d
+    out = []
+    for p in (0x801DB22C, 0x801DB230):
+        it = rd(p, '<I', 4)
+        while rd(it + 16, '<h', 2) != 999:
+            x, w = rd(it, '<i', 4), rd(it + 8, '<i', 4)
+            sw = rd(0x801E429C + 8 + 20 * rd(it + 16, '<h', 2), '<i', 4) * 2
+            s32 = lambda v: (v + (1 << 31)) % (1 << 32) - (1 << 31)
+            t = 9999
+            if s1 < s32(x + sw) and x < s3:
+                t = s1
+            if s1 < s32(x + sw + 1024) and s32(x + 1024) < s3:
+                t = s1 - 1024
+            if s1 < s32(x + sw - 1024) and s32(x - 1024) < s3:
+                t = s1 + 1024
+            if t != 9999:
+                out.append((s32(x - t), s32(x - t + w)))
+            it += 20
+    return out
+
+
+@unittest.skipIf(Uc is None, 'unicorn missing')
+class ShortySkyWidescreen(unittest.TestCase):
+    BEFORE = ('shorty_backdrop_once',)
+    AFTER = ('shorty_backdrop_once', 'shorty_sky_window', 'shorty_sky_sprite')
+
+    def test_receipt_fits_and_has_no_load_delay_hazard(self):
+        data = S.receipt()['routines']
+        for n in self.AFTER[1:]:
+            lo, hi = S.ROUTINES[n][4:6]
+            code = bytes.fromhex(data[n]['code'])
+            self.assertLessEqual(len(code), hi - lo)
+            self.assertEqual(S.load_delay_hazards(code, lo), [])
+        code = bytes.fromhex(data['shorty_sky_sprite']['code'])
+        self.assertEqual(0x801E17D8 + 0x154, 0x801E192C)            # CE_ShortySky_Window, called from 801E1494
+        self.assertEqual(struct.unpack_from('<I', code, 0x154)[0], 0x3C018005)    # its lui at, 0x8005
+        call = struct.unpack_from('<I', bytes.fromhex(data['shorty_sky_window']['code']))[0]
+        self.assertEqual(call, 0x0C000000 | (0x801E192C & 0x0FFFFFFF) >> 2)
+
+    def test_widescreen_off_is_the_same_memory_as_before(self):
+        drawn = 0
+        for seed in range(80):
+            old, _ = run_shorty_sky_ws(self.BEFORE, seed, False)
+            new, _ = run_shorty_sky_ws(self.AFTER, seed, False)
+            self.assertEqual(old[2], new[2], f'seed {seed}: calls differ')
+            self.assertEqual(old[3], new[3], f'seed {seed}: saved registers differ')
+            self.assertTrue(old[1] == new[1], f'seed {seed}: scratchpad differs')
+            if old[0] != new[0]:
+                i = next(i for i in range(RAM) if old[0][i] != new[0][i])
+                self.fail(f'seed {seed}: RAM differs first at {0x80000000 + i:08X}')
+            drawn += (struct.unpack_from('<I', old[0], 0x52E10)[0] - PACKETS) // 0x28
+        self.assertGreater(drawn, 100)
+
+    def test_retail_window_matches_the_model(self):
+        for seed in range(40):
+            old, world = run_shorty_sky_ws(self.BEFORE, seed, False)
+            got = [struct.unpack_from('<hh', old[0], (PACKETS & 0x1FFFFFFF) + 0x28 * k + o)[0] for k in range(
+                (struct.unpack_from('<I', old[0], 0x52E10)[0] - PACKETS) // 0x28) for o in (8, 0x10)]
+            want = [(v + 0x8000) % 0x10000 - 0x8000 for e in sky_model(world, 256) for v in e]
+            self.assertEqual(got, want, f'seed {seed}')
+
+    def test_widescreen_on_squeezes_the_panorama_about_the_centre(self):
+        drawn = 0
+        squeeze = lambda x: 256 + (((x - 342) * 3) >> 2)
+        for seed in range(80):
+            new, world = run_shorty_sky_ws(self.AFTER, seed, True)
+            base = PACKETS & 0x1FFFFFFF
+            n = (struct.unpack_from('<I', new[0], 0x52E10)[0] - PACKETS) // 0x28
+            model = sky_model(world, 342)
+            self.assertEqual(n, len(model), f'seed {seed}: sprite count')
+            for k, (l, r) in enumerate(model):
+                q = base + 0x28 * k
+                xs = [struct.unpack_from('<h', new[0], q + o)[0] for o in (8, 0x10, 0x18, 0x20)]
+                want = [(v + 0x8000) % 0x10000 - 0x8000 for v in (squeeze(l), squeeze(r), squeeze(l), squeeze(r))]
+                self.assertEqual(xs, want, f'seed {seed} sprite {k}')
+            drawn += n
+            old, _ = run_shorty_sky_ws(self.BEFORE, seed, True)   # the backdrop tile is unchanged
+            self.assertEqual([c for c in old[2] if len(c) == 3 and isinstance(c[0], bytes)],
+                             [c for c in new[2] if len(c) == 3 and isinstance(c[0], bytes)], f'seed {seed}')
+        self.assertGreater(drawn, 100)
+
+    def test_items_that_meet_still_meet(self):
+        squeeze = lambda x: 256 + (((x - 342) * 3) >> 2)
+        for x in range(-2000, 2000, 7):
+            for w in (1, 31, 64, 128, 255):
+                self.assertEqual(squeeze(x) + (squeeze(x + w) - squeeze(x)), squeeze(x + w))
+                self.assertLessEqual(squeeze(x + w) - squeeze(x), w)
+        self.assertLessEqual(squeeze(0), 0)                          # the window's ends reach the picture's
+        self.assertGreaterEqual(squeeze(684), 511)
+
+
 if __name__ == '__main__':
     unittest.main()

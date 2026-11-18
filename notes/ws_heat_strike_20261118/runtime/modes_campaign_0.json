@@ -1,0 +1,30 @@
+{
+ "mode": "campaign",
+ "arg": 0,
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\heat-strike-groove-rendering-665efa\\BAG2_build\\tests\\ws-heat-strike\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "match running, beat counter advances",
+   "ok": true,
+   "state": 15,
+   "stage": 9,
+   "beats": [
+    31,
+    53,
+    75,
+    96,
+    118
+   ]
+  },
+  {
+   "name": "emulator still running",
+   "ok": true
+  },
+  {
+   "name": "campaign match loaded a stage",
+   "ok": true,
+   "stage": 9
+  }
+ ],
+ "added_stage_track": 0
+}
