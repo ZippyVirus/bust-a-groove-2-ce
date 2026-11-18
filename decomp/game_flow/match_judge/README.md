@@ -28,7 +28,7 @@ points into `8009AD44..8009C5FB`, so that range is plain room in the compiled po
 ## Still binary around it
 
 The rest of `Match_UpdateFrame` (D0 to D5, E to J), `Cpu_AdvanceCommandInput`, `Score_UpdateTier`,
-`Dancer_StartVibration`, LampMeter_Init and the other pop-up routines, the main-executable pad judge
+`Dancer_StartVibration`, the other pop-up routines, the main-executable pad judge
 (readable and differential-tested, not source-built) and every character overlay.
 
 ## Other routines rebuilt here for space (2026-11-18)
@@ -41,10 +41,10 @@ checks, and relinked against the candidate):
 | --- | --- |
 | `match_bss.h` | NEW CE: one base pointer for the match globals (uniform relink shift) |
 | `command_select.c` | Command_SelectNext 80099280 |
-| `lamp_meter.c` | LampMeter_Update 8008FA3C, LampMeter_UpdateMatchFinale 800905B8 |
+| `lamp_meter.c` | LampMeter_Update 8008FA3C, LampMeter_UpdateMatchFinale 800905B8, LampMeter_Init 8008F864 |
 | `practice_screens.c` | Practice_DrawHud 8009DB04, PracticeResult_DrawAndInput 8009DDE0 |
 | `hud_popup.c` | HudPopup_JitterGlyph 80091C00 |
 
 ## Space
 
-Pool free space 148 -> 4,072 bytes. See `notes/combat_rebalance_20261117/SPACE.md`.
+Pool free space 148 -> 4,160 bytes. See `notes/combat_rebalance_20261117/SPACE.md`.

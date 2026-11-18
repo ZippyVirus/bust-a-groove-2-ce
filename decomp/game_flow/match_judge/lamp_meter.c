@@ -9,9 +9,11 @@
  */
 #include "match_bss.h"
 
-typedef struct HudSprite {          /* TimSprite (bag2_game_flow_externals.h), the fields used here */
+typedef struct HudSprite {          /* TimSprite (bag2_game_flow_externals.h), 48 bytes per element */
     char *name; s16 unk_04; s16 vram[4]; u8 u, v; s16 w, h; u16 clut, tpage;
+    void *clut_data, *pixel_data; s16 clut_rect[4], pixel_rect[4];
 } HudSprite;
+_Static_assert(sizeof(HudSprite) == 48, "TimSprite stride");
 
 extern LampMeter g_LampMeter;                /* @0x8009EE80 Game Flow BSS (not moved by the relink) */
 extern const HudSprite g_HudSprites[3];      /* @0x80055FCC */
@@ -266,5 +268,48 @@ void LampMeter_UpdateMatchFinale(void)
             !g_LampMeter.col[1].flyoff_active)
             g_LampMeter.finale_state = 0;
         break;
+    }
+}
+
+/* LampMeter_Init (Game Flow 0x8008F864..0x8008FA3B), ORIGINAL LOGIC, RECONSTRUCTED (2026-11-18); one
+ * caller, Hud_ResetMatchState (80093A9C). Random starting counts 1..3, never all three equal (only
+ * columns 1 and 2 are compared); Practice gets a meter that never runs. */
+extern void *memset(void *d, int c, int n);   /* exe 8004B5CC */
+
+void LampMeter_Init(void)
+{
+    MATCH_BSS;
+    int c, i;
+    MeterColumn *col;
+
+    memset(&g_LampMeter, 0, 0xEE);
+    g_LampMatchPlayers = 0;
+    g_LampMatchLatched = 0;
+    if (g_GameType == 3) {
+        g_LampMeter.matched = 1;
+        g_LampMeter.finale = 1;
+        g_LampMeter.finale_state = 0;
+        return;
+    }
+    for (c = 0; c < 3; c++)
+        g_LampMeter.col[c].shown = g_LampMeter.col[c].count = (u8)(rand() % 3 + 1);
+    g_LampMeter.finale_state = 1;
+    g_LampMeter.event[1] = 0; g_LampMeter.event[0] = 0;
+    g_LampMeter.match_by[1] = 0; g_LampMeter.match_by[0] = 0;
+    g_LampMeter.matched = 0;
+    g_LampMeter.finale = 0;
+    g_LampMeter.pulse_count = 0;
+    g_LampMeter.pulse_limit = 5;
+    if (g_LampMeter.col[1].count == g_LampMeter.col[2].count) {
+        col = &g_LampMeter.col[rand() % 2 + 1];
+        col->count = col->count % 3 + 1;
+        col->shown = col->count;
+    }
+    for (c = 0; c < 3; c++) {                    /* the starting lamps are already lit */
+        col = &g_LampMeter.col[c];
+        col->pending = 0;
+        col->flyoff_active = 0;
+        for (i = 0; i < col->shown; i++)
+            col->lit[i].state = 6;
     }
 }

@@ -73,9 +73,10 @@ native Game Flow code was rebuilt as compact C, each routine differential-tested
 | LampMeter_Update + LampMeter_UpdateMatchFinale | 5,228 | 1,396 | lamp_meter.c |
 | Practice_DrawHud + PracticeResult_DrawAndInput | 1,812 | 576 | practice_screens.c |
 | HudPopup_JitterGlyph | 824 | 332 | hud_popup.c |
+| LampMeter_Init | 472 | 88 | lamp_meter.c |
 | two dead switch tables | 128 | 128 | rooms in timing_display.SLOTS |
 
-**Free now: 4,072 bytes** (pool 31,708, used 27,636). Phases 1 to 3 are estimated at 3,700 to 4,900; the
+**Free now: 4,160 bytes** (pool 32,180, used 28,020). Phases 1 to 3 are estimated at 3,700 to 4,900; the
 5,000 target is not yet met. Remaining candidates and estimates: [SPACE.md](SPACE.md).
 
 Evidence for this step: `logs/test_space2_all.log` (15 tests: every routine on 20,000 prelink states with
@@ -83,6 +84,16 @@ mutation checks, and on the built image 6ce3f6ab after the relink against candid
 build `logs/build_space2.log` (port gate 842 OK); cold boots of image 6ce3f6ab: a full Debug Stage Select
 match through Fever Time back to Options (`logs/run_space2_debug.log`), the attract demo, and a full PRACTICE
 run to the rebuilt result screen and QUIT (`logs/run_space2_practice_full.log`, screenshots checked).
+
+**Latest image (2026-11-18): `40e5dc40...`** (`BAG2_build/tests/combat-rebalance`), port gate 842 OK
+(`logs/build_space3.log`); lamp-meter and relinked tests on it, 20,000 states each (`logs/test_space3.log`); a
+full Debug Stage Select match through Fever Time back to Options, lamps drawn in their colours
+(`logs/run_space3_debug.log`, screenshot `runtime/shots/space3_debug_end.png`).
+
+**Regression found and fixed:** commit 109954d drew the lamp meter's lamps dark. lamp_meter.c's local sprite
+record was 24 bytes but the real TimSprite element is 48, so `g_HudSprites[1].clut` read the wrong word. The
+differential test missed it because the sprite table was zero in both test images; the lamp state now
+randomizes `g_HudSprites`, and the old struct is detected by it. Found by comparing match screenshots.
 
 Pitfalls found: the relink cannot follow a register into an indirect jump, so rebuilt units use
 `-fno-jump-tables`; retail indexes run past small arrays (LampMeter's relight writes `lit[3]`), so they use

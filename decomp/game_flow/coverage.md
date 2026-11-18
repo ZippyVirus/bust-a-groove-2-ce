@@ -177,7 +177,7 @@ authoritative entry list.
 | 80099DC0 | Cpu_AdvanceCommandInput | 664 | ok | ok | game_flow/match_end_vs_practice.c | Likely |
 | 8009A058 | Match_UpdateFrame | 13628 | ok | ok | game_flow/match_update_frame.c | Likely |
 | 8009AD30 | (D6 of Match_UpdateFrame) | 6348 | ok | ok | match_judge/match_judge.c (compiled, differential-tested 2026-11-17) | Confirmed |
-| 8008FA3C, 800905B8, 80099280, 8009DB04, 8009DDE0, 80091C00 | LampMeter_Update, LampMeter_UpdateMatchFinale, Command_SelectNext, Practice_DrawHud, PracticeResult_DrawAndInput, HudPopup_JitterGlyph | 11,048 | ok | ok | match_judge/*.c (compiled, differential-tested 2026-11-18) | Confirmed |
+| 8008F864, 8008FA3C, 800905B8, 80099280, 8009DB04, 8009DDE0, 80091C00 | LampMeter_Init, LampMeter_Update, LampMeter_UpdateMatchFinale, Command_SelectNext, Practice_DrawHud, PracticeResult_DrawAndInput, HudPopup_JitterGlyph | 11,520 | ok | ok | match_judge/*.c (compiled, differential-tested 2026-11-18) | Confirmed |
 | 8009D594 | VsMatch_Exit | 200 | ok | ok | game_flow/match_end_vs_practice.c | Likely |
 | 8009D65C | VsMatch_Update | 348 | ok | ok | game_flow/match_end_vs_practice.c | Likely |
 | 8009D7B8 | VsMatch_Init | 108 | ok | ok | game_flow/match_end_vs_practice.c | Likely |

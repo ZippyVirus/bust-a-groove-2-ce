@@ -40,7 +40,7 @@ STUBS = {0x80011F00: 'PadJudge_FinishBar', 0x80030600: 'Actor_SendEvent', 0x8001
          0x800976AC: 'Dancer_StartVibration', 0x80094104: 'CE_TimingNext', 0x80011700: 'PadJudge_OpenWindow',
          0x80090EA8: 'PolyFT4_DrawRotScaledCentered', 0x8001F970: 'Font_DrawText', 0x8001FC48: 'Font_DrawNumber',
          0x8002CF88: 'Sfx_StopAll', 0x8002CE88: 'Sound_CloseBanksFrom', 0x8002D574: 'Sound_SetMixLevel',
-         0x8002C9CC: 'Frame_EndCleanup', 0x80031E70: 'Match_ReplayReset'}
+         0x8002C9CC: 'Frame_EndCleanup', 0x80031E70: 'Match_ReplayReset', 0x8004B5CC: 'memset'}
 NUMW_SLOT = 0x80170010      # Font_DrawNumber's returned width (set per state)
 RET = 0x80000300            # return sentinel for whole-routine runs (never executed)
 MS, SA = 0x8005FC18, 0x8005E2E8          # g_MatchSide (0x32 per side), g_SideAnim (0x24)
@@ -167,6 +167,8 @@ class Machine:
             st = [self.r(sp + 16 + 4 * k, 4) for k in range(5)]
             masks = (0xFF, 0xFF, 0xFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFF, 0xFFFF, 0xFFFFFFFF)
             self.calls.append((name,) + tuple(v & m for v, m in zip(regs + st, masks)))
+        elif name == 'memset':           # a BIOS call in PsyQ; the test records it instead
+            self.calls.append((name, regs[0], regs[1] & 0xFF, regs[2]))
         elif name in ('Sound_CloseBanksFrom', 'Sound_SetMixLevel'):
             self.calls.append((name, regs[0], regs[1]))
         elif name == 'PadJudge_OpenWindow':
@@ -494,6 +496,9 @@ def lamp_state(rng):
     add(0x8006EE74, 0x80180000, 4)
     add(0x8005FBC5, rng.choice([0, 1, 2, 3, 0xFF]), 1)
     add(0x8005FBF4, rng.randrange(4), 1)
+    add(0x8005E6A4, rng.choice([0, 1, 2, 3]), 2)
+    # g_HudSprites[0..2] (48-byte TimSprite records): u, v, clut and tpage are drawn with
+    add(0x80055FCC, rng.randrange(1 << (8 * 0x90)), 0x90)
     rand_values = [rng.randrange(0, 32768) for _ in range(40)]
     return dict(mem=mem), rand_values
 
@@ -502,7 +507,7 @@ class LampMeterDifferential(MatchJudgeDifferential):
     """LampMeter_Update (8008FA3C) and LampMeter_UpdateMatchFinale (800905B8) against lamp_meter.c,
     each called at its native entry. All RAM, callee-saved registers, every draw call's arguments."""
     state = staticmethod(lamp_state)
-    entries = (0x8008FA3C, 0x800905B8)
+    entries = (0x8008FA3C, 0x800905B8, 0x8008F864)
 
     @classmethod
     def setUpClass(cls):
@@ -688,7 +693,7 @@ class RelinkedRoutines(unittest.TestCase):
         cls.L = staticmethod(lambda a: relayout.linked(a))
 
     def test_routines(self):
-        for state, entries in ((lamp_state, (0x8008FA3C, 0x800905B8)), (practice_state, (0x8009DB04, 0x8009DDE0)),
+        for state, entries in ((lamp_state, (0x8008FA3C, 0x800905B8, 0x8008F864)), (practice_state, (0x8009DB04, 0x8009DDE0)),
                                (popup_state, (0x80091C00,))):
             for e in entries:
                 with self.subTest(hex(e)):
