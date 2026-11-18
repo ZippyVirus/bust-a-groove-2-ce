@@ -105,3 +105,12 @@ flag), while the game reads the Tweaks byte at +0x47 (relinked 8004F687). Runtim
   `tools/build_debug_menu.py` + Studio edits), reconstructed only as diagnostics in `decomp/options/readable/ce_pages.c`.
 - Integration: import into live Studio with `python tools/options_menus/debug_page.py --apply` under the ghidra
   lock (it accepts the current CPU LEVEL allocation or this receipt), then the combined candidate.
+
+## Candidate (2026-11-18, after integration)
+
+candidate-20261110 = this branch (d2b8f62, then this record). `ce_build.py build --experiment community --out
+BAG2_build/tests/candidate-20261118b` from that commit (waited for the shared ghidra lock; gate 862 tests OK, all 12 BAG1
+port checks passed): BIN sha256 91875596CC11291AD3DD971B5827303C36AC8A56D8F1C40914C707F47FD14656, byte-identical to the
+tested image above. Mirrored into C:/Bust a Groove 2 CE/BAG2_build/candidate (was A7322BEF) and copied to OneDrive by
+sync-rom.ps1 (SHA256 verified). Cold boot of BAG2_build/candidate (FIX_IMAGE=../candidate): paging and STAGE SKIP ON
+(enabled 1, skip -> node 0 -> 1, STAGE 2 loading) PASS. Not pushed; primary checkout's main not changed.
