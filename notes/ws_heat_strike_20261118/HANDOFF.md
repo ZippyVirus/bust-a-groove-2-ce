@@ -95,18 +95,82 @@ Readable C: `decomp/main_executable/readable/stage_visibility.c`; annotation of 
   On Heat's stage build 5 applies the same rule as the reference image; free-running runs see different moments
   (see notes/ws_shorty_20261116 "Measurements": a paired test there showed such differences are noise). Not paired here.
 
+## Part 2: near-plane clipping on Heat's stage (user: "Yes, try it", 2026-11-18)
+
+The corner wedges on Heat's stage are polygons near the camera that the PS1 cannot draw: a corner projected beyond the
+GTE's +-1024 range (clamped) or a triangle over 1023 x 511 px (dropped by the GPU). Retail never clips polygons.
+
+### What it is (NEW CE CODE)
+
+- `tools/stage_speed/near_clip.c`: CE_HeatClip_Post (hooked into Heat's post-draw callback; runs the stage's own effect
+  pass first) and CE_NearClip_Stage, generic over FT3/FT4/GT3/GT4 meshes (types 10/11/26/27, no seam vertices). With
+  WIDESCREEN on, per drawn root stage object: a bounding-box pre-test (8 RTPS; quiet when wholly in front and small
+  enough for the GPU, or off the picture), then every vertex once into a cache (view position + SXY), then per packet:
+  written this frame? (its corners equal the cached SXY, else not linked: skip), clamped corner or GPU-dropped
+  triangle? -> clip in view space against the near plane and a 992 x 480 guard band (Sutherland-Hodgman, UV and colour
+  interpolated), project by RTPS with an identity matrix (unclipped corners land on the renderer's exact pixels), cull
+  back faces, emit a fan of FT3/GT3 packets linked right after the original, neutralise the original (corners 1/2 2047
+  lines apart). Frame-time guard: no object is started once the frame is 56,000 ticks old (Game_Main's frame start
+  8005E68C, Timer_Get32 800227EC): measured, the hook runs 25-37k ticks in and the rest of the frame takes up to 82k
+  (`runtime/frame_phases.py`, `shots/ph8.json`), budget 141,500. Design follows the unfinished Shorty tunnel clipper
+  (uncommitted, `C:/workspace/ws-shorty-20261116/tools/stage_speed/tunnel_clip.c`); that one could move onto this
+  source with its own object list.
+- Where it lives: Heat's overlay has no unreachable code (`runtime/overlay_reach.py`: everything reached but a 1.8 KB
+  data tail) and RAM right after its BSS holds other data during a match. `tools/heat_near_clip.py` grows BUST2.BIN
+  entry 234's overlay item: retail 0xAC86 bytes, the 0x1364-byte BSS as zeros (header BSS 0, as the ports' packages),
+  then the code at 801E71A8..801E8B74 (6,604 bytes), below PACKAGE_LIMIT 801E9DA4 (Gas-O's package end, proven safe in
+  VS loading; docs/PORTING_BAG1.md). Hook (guarded, written by the generator like tools/hiro_jp.py's overlay calls):
+  801E51F4 `jal 801DC2D4` -> `jal CE_HeatClip_Post`. Runs in tools/build.py after the Ghidra edits, before the relink;
+  the relink retargets the clipper's six executable globals (checked: `runtime/live_clip.py check`, fixups equal the
+  build). Receipt: `decomp/stage_overlays/heat_near_clip.json`.
+- Decompiled (project rule): Heat's post-draw callback 801E51EC and effect pass 801DC2D4 (+ 801DCFBC fade quad),
+  `decomp/stage_overlays/readable/heat_post_draw.c`, annotations in `decomp/stage_overlays/annotations.json`.
+- `tools/gte_model.py` now models RTPS (UNR divide); cross-checked against `test_mesh_draw_skip.rtps` (2,000 cases).
+
+### Evidence
+
+- `tools/test_heat_near_clip.py` (9 tests, run by ce_build before every community build): the installed code in unicorn
+  with the retail exe and Heat's retail overlay, random scenes (near cameras, all four types, stale packets, garbage and
+  true boxes, wrong tags, meshes over 96 vertices, seams, other types), every changed byte equals a Python port of the
+  algorithm; pieces never dropped by the GPU (818 pieces, guard band overshoot <= 6 px of the 15 px margin); WIDESCREEN
+  off and far scenes change nothing; a short packet buffer keeps retail; a late frame stops the clipper; with true
+  boxes the box test only skips meshes with nothing to redraw or only off-picture pieces; the hook and grown overlay.
+- Build 9 (`build9.log`, gate 842 OK, BAG1 compatibility passed), BIN sha256
+  `a62321f5e95ec126680f96502767c1a56afe686e745ab75a7b73e22187aae56c`; build 10 (`build10.log`) = the same sources with ce_build running
+  test_heat_near_clip.py first: 9 tests OK, gate 842 OK, the same BIN sha256 (deterministic).
+- Same-moment A/B on build 9 (`runtime/clip_ab.py`, Game_Main's rand() nopped in both arms so they replay alike;
+  `shots/e9.json`): 20 moments, the clipped arm has **0 dropped stage polygons** in every band; retail lost 27-2,458
+  band px at 5 of them. Differences only where retail dropped polygons (`shots/sheet_e9_clip.png`,
+  `shots/zoom_e9_corners.png`: the near girder corner and floor plate now drawn). Still dropped in both arms, as in
+  retail at 4:3: full-width effect quads ~1,850 px wide (moments 11, 15, 18).
+- WIDESCREEN off (`shots/off9.json`): 0 px different at 10 moments, identical polygon counts.
+- Code intact in RAM after 60 s of a match. Smoke on build 9: VS stage 0 ALL PASS, VS prison runs (track 17), campaign
+  first match ALL PASS.
+- Frame cost, Heat's stage, accurate CPU, 100 s (ticks; budget 141,500):
+  | | CPU mean | p95 | max | slow frames |
+  |---|---|---|---|---|
+  | reference (no clipper) | 113.7k / 116.2k / 114.5k | 125.9k-127.7k | 134-135k | 0 / 0 / 0 |
+  | build 5 (no clipper, this branch) | 116.3k / 113.6k / 115.7k | 125.5k-128.9k | 131-149k | 6 / 0 / 2 |
+  | build 6 (first clipper) | 144.8k / 139.8k | 169-181k | | 864 / 717 (58 / 48 %) |
+  | build 8 (box test, inline scan) | 125.5k | 150.2k | 162.5k | 168 (11 %) |
+  | **build 9 (vertex cache, specialised walk, guard)** | **120.8k / 119.4k** | **130.8k / 130.7k** | 147.8k / 147.3k | **8 / 6 (0.5 / 0.4 %)** |
+  Profile on 40 real frames (`runtime/clip_profile.py`, `clip_classes.py`): ~117 packets walked a frame, ~6 redraws,
+  redraws spread over ~20 objects (no short object list would help); build 9 ~37k instructions a frame.
+
 ## Not done / limits
 
-- **Heat's stage corner wedges** (GPU-dropped near polygons): needs 3D near-plane clipping of those polygons. Another
-  session left an uncommitted, working-but-unfinished version of exactly that for Shorty's tunnel in
-  `C:/workspace/ws-shorty-20261116` (`tools/stage_speed/tunnel_clip.c`, `tools/test_tunnel_clip.py`, builds 8-13,
-  ~19k CPU ticks a frame in the tunnel, `runtime/cab5.log`); not touched here. Heat's stage has ~13-16k ticks of p95
-  headroom, so a similar pass would likely cost slow frames: a user decision.
+- Heat's stage still costs ~5k CPU ticks a frame on average with WIDESCREEN on and 0.4-0.5 % slow frames in accurate
+  mode (reference 0 %, this branch without the clipper 0-0.4 %). The guard limits only the clipper; the frames that
+  still overrun are ones whose remaining work exceeds the measured 82k. Lowering FRAME_LIMIT trades more unclipped
+  heavy frames for fewer slow ones. Not measured on real hardware.
+- The full-width effect quads (~1,850 px) stay dropped, as at 4:3 in retail.
+- Shorty's tunnel and the prison are not clipped by this (the prison showed no dropped band polygons at 10 moments).
 - Not in canonical Studio: `patches/ghidra/edits.json` in this worktree holds the two Shorty sky edits staged offline
   (`draw_speed_studio.py --offline`), uncommitted as on ws-shorty-sky. Integration: under the Studio lock
   `python tools/draw_speed_studio.py --apply`, export, candidate build. The CE_WsCullFlag change needs no Studio
   edit (installed at final link).
-- Not run: real hardware, Dance View, Fever/win/lose shots on these stages, a paired frame-cost test on Heat's stage.
+- Not run: real hardware, Dance View, Fever/win/lose shots on these stages, a campaign match on Heat's stage itself
+  (VS and Debug Stage Select only), a paired frame-cost test.
 - Isolated build environment: `BAG2CE_MAIN` = this worktree; `BAG2_build/generated` copied from
   `C:/workspace/robo-giant-20261114` (cf3d5c4); `candidate`, `ghidra`, `memorycards` junctions to the primary;
   `extracted`, `roms` and `tools/toolchains` junctions; ignored `tools/assets` files copied; `BAG2_MIPS_BIN` set.
