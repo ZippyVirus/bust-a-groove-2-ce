@@ -152,8 +152,9 @@ from the PAGE row). Entering DEBUG puts the cursor on the PAGE row.
   controller still performs the STAGE SELECT / ENDING VIEWER launches (the C presents its row 0 / 1 for that
   call) and still runs the STAGE SKIP box's choice/cancel/close; its DEBUG label pointers are now "".
 - UNLOCK ALL writes save +0x17..+0x30 (eight unlock flags, cleared[0..17]) and +0x41..+0x44 (route cleared) to 1:
-  what a fully completed retail card holds. Port ids' cleared bytes are not touched (cleared[24]/[27]/[28] hold
-  CE settings). RAM only until the next memory-card save.
+  what a fully completed retail card holds. Port ids' cleared bytes are not touched (cleared[27]/[28] hold CE
+  settings; cleared[24] only held the SOUNDTRACK +0x37 bug's stray bits, fixed f7aef02). RAM only until the next
+  memory-card save.
 - STAGE SKIP: RAM-only byte 800527FE (native_tables STRINGS installs 0 with CPU LEVEL's FF FF). ON makes
   GameFlow_Init (Game Flow 8009732C..8009735F, in place) leave g_StageSkipEnabled set without the retail
   "all 18 cleared flags" test, so the retail L2 + Start skip works in every 1P match (also Debug Stage Select).

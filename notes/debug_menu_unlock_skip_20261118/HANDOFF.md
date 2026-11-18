@@ -98,6 +98,10 @@ TWEAKS > SOUNDTRACK native rows store their JP bits at expanded save +0x37, whic
 flag), while the game reads the Tweaks byte at +0x47 (relinked 8004F687). Runtime on this image
 (`runtime/soundtrack_probe.py`): COMET -> JP left +0x37 = 0x08 and +0x47 = 0x00. `soundtrack_ports.c` /
 `soundtrack_rows.py` SAVE_TWEAKS = 0x37 is an old-layout offset used with the expanded-layout save pointer.
+Fixed in f7aef02 (claude/soundtrack-tweaks-offset-20261118, notes/soundtrack_tweaks_offset_20261118/HANDOFF.md).
+Correction from that work: cleared[24] is not a CE settings byte (the stray bits came from this bug); only
+cleared[27] and [28] are. The UNLOCK ALL behaviour is unaffected (it writes ids 0..17 only); the debug_page.c
+header comment still lists [24] and should be corrected at its next re-import.
 
 ## Remaining binary dependencies / next steps
 
@@ -114,3 +118,16 @@ port checks passed): BIN sha256 91875596CC11291AD3DD971B5827303C36AC8A56D8F1C409
 tested image above. Mirrored into C:/Bust a Groove 2 CE/BAG2_build/candidate (was A7322BEF) and copied to OneDrive by
 sync-rom.ps1 (SHA256 verified). Cold boot of BAG2_build/candidate (FIX_IMAGE=../candidate): paging and STAGE SKIP ON
 (enabled 1, skip -> node 0 -> 1, STAGE 2 loading) PASS. Not pushed; primary checkout's main not changed.
+
+## Combined candidate with the SOUNDTRACK Tweaks-offset fix (2026-11-18, user: "intigrate and merge to candidate")
+
+- Merge 6e7b460: claude/soundtrack-tweaks-offset-20261118 (f7aef02) into this branch, no conflict. patches/ghidra/edits.json:
+  only CE Options Menus changed on both sides, 0 overlapping bytes, merged image = DEBUG page + the 4 songs[] bytes.
+- Live Studio: `studio_import_soundtrack.py` under the ghidra lock: export equal to 8eeb041 in all 94 components; 4 guarded
+  data bytes 800A6C48/50/58/60 37 -> 47; re-export equal to the merge in every component.
+- Build `--out BAG2_build/tests/candidate-20261118c`: gate 863 tests OK, 12 BAG1 port checks passed. BIN sha256
+  A557C281FB4659B7A2BF8299CFF69A6B290BB66E14E65CF793D066A71180D807, mirrored into BAG2_build/candidate (was 91875596),
+  OneDrive copy verified.
+- Cold boots of BAG2_build/candidate (own DuckStation, empty card): DEBUG paging, UNLOCK ALL (same bytes as before),
+  STAGE SKIP ON (enabled 1, node 0 -> 1) PASS; SOUNDTRACK COMET -> JP: +0x47 = 0x08, +0x37 = 0 PASS.
+- candidate-20261110 fast-forwarded to this record. Not pushed; main not changed.
