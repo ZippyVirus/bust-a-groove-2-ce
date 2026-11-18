@@ -127,3 +127,37 @@ Soundtrack JP themes during an actual stage (same play function as BGM TEST); Da
   values are drawn (same RNG each cold boot). CPU-80 Pinky completed Fever Time as the dancer on
   another run (notes/options_cpu_level/bug_step7_3.png). Fix belongs in tools/native_tables.py
   (relocate both id-indexed byte tables to capacity 32, id 21 from Kelly); not applied here.
+
+## DEBUG page paging, UNLOCK ALL, STAGE SKIP (2026-11-18)
+
+User request: "Create a debug option to unlock everything in game, and a separate option for enabling the stage
+skip code for arcade. enable paging within the debug menu if the options become too large". Six items exceed the
+five rows the panel holds, so DEBUG now pages like TWEAKS > SOUNDTRACK (PAGE row on top, Cross arms it,
+Left/Right flip with the yellow arrows, Up/Down/Triangle disarm):
+
+| Row | Page 1 | Page 2 |
+|---|---|---|
+| 0 | PAGE 1 | PAGE 2 |
+| 1 | STAGE SELECT | UNLOCK ALL (value DONE once everything is set) |
+| 2 | ENDING VIEWER | STAGE SKIP OFF/ON (Vibration-style box, ON above OFF) |
+| 3 | P1 CPU LEVEL | |
+| 4 | P2 CPU LEVEL | |
+
+CPU LEVEL rows moved from 2/3 to 3/4 (drivers that pressed Down twice from STAGE SELECT now need three presses
+from the PAGE row). Entering DEBUG puts the cursor on the PAGE row.
+
+- Source: `tools/options_menus/debug_page.c` (NEW CE code, supersedes `cpu_level.c`, removed), imported by
+  `tools/options_menus/debug_page.py` (receipt `decomp/options/debug_page_import.json`). Entries stay at
+  800A7800 / 800A7970 where WIDESCREEN chains; body at CE Options Menus 800A5700..800A60BF. The packed
+  controller still performs the STAGE SELECT / ENDING VIEWER launches (the C presents its row 0 / 1 for that
+  call) and still runs the STAGE SKIP box's choice/cancel/close; its DEBUG label pointers are now "".
+- UNLOCK ALL writes save +0x17..+0x30 (eight unlock flags, cleared[0..17]) and +0x41..+0x44 (route cleared) to 1:
+  what a fully completed retail card holds. Port ids' cleared bytes are not touched (cleared[24]/[27]/[28] hold
+  CE settings). RAM only until the next memory-card save.
+- STAGE SKIP: RAM-only byte 800527FE (native_tables STRINGS installs 0 with CPU LEVEL's FF FF). ON makes
+  GameFlow_Init (Game Flow 8009732C..8009735F, in place) leave g_StageSkipEnabled set without the retail
+  "all 18 cleared flags" test, so the retail L2 + Start skip works in every 1P match (also Debug Stage Select).
+  OFF is retail behaviour (the skip still works on a completed card). Readable C:
+  `decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c` GameFlow_Init.
+- Tests: `tools/test_debug_page.py` (run by ce_build.py's Options gate) executes the compiled page and the Game
+  Flow loop. Runtime record: `notes/debug_menu_unlock_skip_20261118/HANDOFF.md`.

@@ -196,9 +196,9 @@ def practice(obj, slot):
 
 
 def cpu_level(side, level):
-    """On the DEBUG page: P1/P2 CPU LEVEL rows (2/3) stepped with Right to `level` (RAM-only bytes
-    800527FC/FD, OFF = 0xFF at boot)."""
-    options_row(2 + side)
+    """On the DEBUG page 1: P1/P2 CPU LEVEL rows (3/4 since the 2026-11-18 PAGE row; were 2/3) stepped with
+    Right to `level` (RAM-only bytes 800527FC/FD, OFF = 0xFF at boot)."""
+    options_row(3 + side)
     for _ in range(14):
         if read(0x800527FC + side, 1) == level:
             return
@@ -217,7 +217,7 @@ def debug_stage(slot, obj=None, p1_cpu=None, p2_cpu=None):
         cpu_level(0, p1_cpu)
     if p2_cpu is not None:
         cpu_level(1, p2_cpu)
-    options_row(0)
+    options_row(1)                          # STAGE SELECT (row 1 under the PAGE row since 2026-11-18)
     tap('Cross', 1); wait(0x8005E7B4, 13); time.sleep(1)
     if obj is not None:
         choose(obj)

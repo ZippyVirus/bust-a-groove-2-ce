@@ -1,5 +1,9 @@
 """DEBUG > P1/P2 CPU LEVEL: compile the Options C and prepare guarded Studio edits.
 
+RETIRED for the menu (2026-11-18): the DEBUG page, CPU LEVEL rows included, is tools/options_menus/debug_page.c
+imported by debug_page.py; cpu_level.c was removed. GAME_FLOW and check_storage() below remain the source of
+the CPU LEVEL Game Flow edits; make() now refuses to run.
+
 Reproduces the 2026-10-28 import. Writes BAG2_build/generated/cpu_level/import_plan.json
 (old/new bytes per program, from the last exported Studio edits). Nothing is changed
 unless --apply is given; the live Studio guard rejects any plan whose old bytes differ.
@@ -12,7 +16,7 @@ Components and edits:
                     flags, D6 flag save, D6b CPU-judgement test (mapped instruction edits)
   Main Executable   none; tools/native_tables.py STRINGS installs 0xFF 0xFF at 800527FC.
 
-The override bytes are addressed from 0x80052840 (see cpu_level.c for why).
+The override bytes are addressed from 0x80052840 (see debug_page.c overrides() for why; cpu_level.c, retired).
 """
 import json, struct, subprocess, sys
 from pathlib import Path
@@ -177,7 +181,7 @@ def compile_menu(tc, bindings):
 
 def check_storage():
     import native_tables as N
-    if N.STRINGS.get(SLOT) != b'\xff\xff':
+    if N.STRINGS.get(SLOT, b'')[:2] != b'\xff\xff':   # + STAGE SKIP's 00 since 2026-11-18 (debug_page.c)
         raise ValueError('native_tables.STRINGS must install 0xFF 0xFF (OFF) at 800527FC')
     vs = N.table_at(SLOT)
     if vs is None or vs.name != 'VsNames' or N.table_at(SLOT_END) is not None:
@@ -186,6 +190,10 @@ def check_storage():
 
 
 def make():
+    # 2026-11-18: the DEBUG page (menu half) is tools/options_menus/debug_page.py / debug_page.c, which keeps
+    # CPU LEVEL's entries at 800A7800 / 800A7970. This writer would put the retired cpu_level.c back over it.
+    raise SystemExit('DEBUG > CPU LEVEL menu moved to tools/options_menus/debug_page.py; the Game Flow edits '
+                     'above (GAME_FLOW) are unchanged and checked there.')
     check_storage()
     tc = toolchain(); p = Plan()
 

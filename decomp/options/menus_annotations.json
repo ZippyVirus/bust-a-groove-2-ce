@@ -85,6 +85,69 @@
           "evidence": "NEW CE code (2026-11-09): linked tools/options_menus/soundtrack_ports.c (tools/options_menus/soundtrack_pages.py, receipt decomp/options/soundtrack_ports_import.json); tools/test_soundtrack_pages.py runs it.",
           "comment": "TWEAKS > SOUNDTRACK pages, dispatch chain head (800A0010): selector arrows while the PAGE row is armed, the previous dispatch, then the PAGE row and the page's song labels and US/JP values.",
           "prototype": "void CE_SoundtrackPortsDispatch(void * native)"
+        },
+        {
+          "entry": "800A7800",
+          "name": "CE_DebugPageUpdate",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE code: linked tools/options_menus/debug_page.c (debug_page.py receipt decomp/options/debug_page_import.json); tools/test_debug_page.py.",
+          "comment": "DEBUG page update wrapper (was CE_CpuLevelUpdate; WIDESCREEN chains here). Navigation, paging, CPU LEVEL, UNLOCK ALL, STAGE SKIP; then Controller Remap."
+        },
+        {
+          "entry": "800A7970",
+          "name": "CE_DebugPageDispatch",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE code: linked tools/options_menus/debug_page.c (debug_page.py receipt decomp/options/debug_page_import.json); tools/test_debug_page.py.",
+          "comment": "DEBUG page drawing wrapper (was CE_CpuLevelDispatch): selector arrows before the panel, rows and values after."
+        },
+        {
+          "entry": "800A581C",
+          "name": "DebugPage_Navigate",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE code: linked tools/options_menus/debug_page.c (debug_page.py receipt decomp/options/debug_page_import.json); tools/test_debug_page.py.",
+          "comment": "DEBUG page input: Up/Down wrap, PAGE row arm/flip, CPU LEVEL Left/Right, launches via packed rows 0/1, UNLOCK ALL, STAGE SKIP box."
+        },
+        {
+          "entry": "800A5A48",
+          "name": "DebugPage_Update",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE code: linked tools/options_menus/debug_page.c (debug_page.py receipt decomp/options/debug_page_import.json); tools/test_debug_page.py.",
+          "comment": "DEBUG page per-frame state: arrow TIM upload, popup confirm store of STAGE SKIP."
+        },
+        {
+          "entry": "800A5798",
+          "name": "DebugPage_Unlocked",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE code: linked tools/options_menus/debug_page.c (debug_page.py receipt decomp/options/debug_page_import.json); tools/test_debug_page.py.",
+          "comment": "UNLOCK ALL: write (arg 1) or test (arg 0) save +0x17..+0x30 and +0x41..+0x44."
+        },
+        {
+          "entry": "800A5CEC",
+          "name": "DebugPage_Draw_value",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE code: linked tools/options_menus/debug_page.c (debug_page.py receipt decomp/options/debug_page_import.json); tools/test_debug_page.py.",
+          "comment": "DEBUG value column: CPU level, DONE, STAGE SKIP value or ON-above-OFF box choices."
+        },
+        {
+          "entry": "800A5E88",
+          "name": "DebugPage_After_panel",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE code: linked tools/options_menus/debug_page.c (debug_page.py receipt decomp/options/debug_page_import.json); tools/test_debug_page.py.",
+          "comment": "DEBUG labels: PAGE n and the page items."
+        },
+        {
+          "entry": "800A5C28",
+          "name": "DebugPage_Before_panel",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE code: linked tools/options_menus/debug_page.c (debug_page.py receipt decomp/options/debug_page_import.json); tools/test_debug_page.py.",
+          "comment": "DEBUG PAGE selector arrows (armed only)."
+        },
+        {
+          "entry": "800A5700",
+          "name": "DebugPage_Overrides",
+          "confidence": "Confirmed",
+          "evidence": "NEW CE code: linked tools/options_menus/debug_page.c (debug_page.py receipt decomp/options/debug_page_import.json); tools/test_debug_page.py.",
+          "comment": "RAM-only DEBUG bytes 800527FC.. addressed as 80052840 - 0x44 (relink-safe)."
         }
       ],
       "comments": [],

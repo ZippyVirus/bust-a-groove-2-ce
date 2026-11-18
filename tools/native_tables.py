@@ -236,7 +236,9 @@ OVERRIDES = _overrides()
 STRINGS = {**{p['vs_name']['address']: p['vs_name']['text'].encode().ljust(8, b'\0')
               for p in port_registry.NATIVE if 'vs_name' in p and not p['vs_name'].get('in_code')},
            0x80052684: bytes(1),   # g_AddedStageTrack (tools/added_stages.py)
-           0x800527FC: b'\xff\xff'}   # Options DEBUG P1/P2 CPU LEVEL, 0xFF = OFF (tools/options_menus/cpu_level.c)
+           # Options DEBUG P1/P2 CPU LEVEL (0xFF = OFF) and STAGE SKIP (0 = OFF), RAM-only
+           # (tools/options_menus/debug_page.c)
+           0x800527FC: b'\xff\xff\x00'}
 
 
 def install_strings(exe):

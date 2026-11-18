@@ -1,0 +1,245 @@
+{
+ "layout": {
+  "enter": {
+   "state": 21,
+   "page": 3,
+   "popup": 0,
+   "choice": 0,
+   "row": 0,
+   "body_page": 0,
+   "ram": "ffff00"
+  },
+  "shots": [
+   "p1_enter.png",
+   "p1_armed.png",
+   "p2_armed.png",
+   "p2_row1.png"
+  ],
+  "armed": {
+   "state": 21,
+   "page": 3,
+   "popup": 0,
+   "choice": 0,
+   "row": 0,
+   "body_page": 0,
+   "ram": "ffff00"
+  },
+  "page2": {
+   "state": 21,
+   "page": 3,
+   "popup": 0,
+   "choice": 0,
+   "row": 0,
+   "body_page": 1,
+   "ram": "ffff00"
+  },
+  "page2_row1": {
+   "state": 21,
+   "page": 3,
+   "popup": 0,
+   "choice": 0,
+   "row": 1,
+   "body_page": 1,
+   "ram": "ffff00"
+  },
+  "page2_wrap": {
+   "state": 21,
+   "page": 3,
+   "popup": 0,
+   "choice": 0,
+   "row": 2,
+   "body_page": 1,
+   "ram": "ffff00"
+  },
+  "back": {
+   "state": 21,
+   "page": 0,
+   "popup": 0,
+   "choice": 0,
+   "row": 4,
+   "body_page": 0,
+   "ram": "ffff00"
+  }
+ },
+ "unlock": {
+  "before": {
+   "ptr": "0x800548cc",
+   "unlocks": "0000000000000000",
+   "cleared": "0000000000000000000000000000000000000000000000000000000000000000",
+   "routes": "00000000",
+   "tweaks": "000000"
+  },
+  "shots": [
+   "unlock_before.png",
+   "unlock_done.png",
+   "unlock_title.png",
+   "unlock_select.png"
+  ],
+  "after": {
+   "ptr": "0x800548cc",
+   "unlocks": "0101010101010101",
+   "cleared": "0101010101010101010101010101010101010000000000000000000000000000",
+   "routes": "01010101",
+   "tweaks": "000000"
+  },
+  "page": {
+   "state": 21,
+   "page": 3,
+   "popup": 0,
+   "choice": 0,
+   "row": 1,
+   "body_page": 1,
+   "ram": "ffff00"
+  },
+  "title_state": 7
+ },
+ "page1": {
+  "cpu80_cross": {
+   "state": 21,
+   "page": 3,
+   "popup": 0,
+   "choice": 0,
+   "row": 3,
+   "body_page": 0,
+   "ram": "50ff00"
+  },
+  "cpu": {
+   "state": 21,
+   "page": 3,
+   "popup": 0,
+   "choice": 0,
+   "row": 4,
+   "body_page": 0,
+   "ram": "502800"
+  },
+  "shots": [
+   "p1_cpu.png",
+   "ending_viewer_select.png",
+   "stage_select.png"
+  ],
+  "ending_viewer": {
+   "state": 12,
+   "marker": 1
+  },
+  "stage_select": {
+   "state": 13,
+   "marker": 2
+  }
+ },
+ "mask": {
+  "unlock_0": {
+   "unlocked_mask": "0x7c07bf",
+   "save": {
+    "ptr": "0x800548cc",
+    "unlocks": "0000000000000000",
+    "cleared": "0000000000000000000000000000000000000000000000000000000000000000",
+    "routes": "00000000",
+    "tweaks": "000000"
+   },
+   "shot": "mask_0.png"
+  },
+  "unlock_1": {
+   "unlocked_mask": "0x7fffff",
+   "save": {
+    "ptr": "0x800548cc",
+    "unlocks": "0101010101010101",
+    "cleared": "0101010101010101010101010101010101010000000000000000000000000000",
+    "routes": "01010101",
+    "tweaks": "000000"
+   },
+   "shot": "mask_1.png"
+  }
+ },
+ "skip_off": {
+  "in_match": {
+   "enabled": 0,
+   "node": 0,
+   "count": 0,
+   "ram": "ffff00"
+  },
+  "after_skip": {
+   "state": 15,
+   "phase": 1,
+   "node": 0,
+   "count": 0,
+   "paused": 1
+  },
+  "shots": [
+   "skip_0_after.png",
+   "skip_0_later.png"
+  ],
+  "later": {
+   "state": 15,
+   "phase": 1,
+   "node": 0,
+   "count": 0
+  }
+ },
+ "skip_on": {
+  "box": {
+   "state": 21,
+   "page": 3,
+   "popup": 1,
+   "choice": 0,
+   "row": 2,
+   "body_page": 1,
+   "ram": "ffff00"
+  },
+  "shots": [
+   "skip_box.png",
+   "skip_box_on.png",
+   "skip_on.png",
+   "skip_1_after.png",
+   "skip_1_later.png"
+  ],
+  "box_on": {
+   "state": 21,
+   "page": 3,
+   "popup": 1,
+   "choice": 1,
+   "row": 2,
+   "body_page": 1,
+   "ram": "ffff00"
+  },
+  "stored": {
+   "state": 21,
+   "page": 3,
+   "popup": 0,
+   "choice": 1,
+   "row": 2,
+   "body_page": 1,
+   "ram": "ffff01"
+  },
+  "in_match": {
+   "enabled": 1,
+   "node": 0,
+   "count": 0,
+   "ram": "ffff01"
+  },
+  "after_skip": {
+   "state": 15,
+   "phase": 0,
+   "node": 1,
+   "count": 1,
+   "paused": 0
+  },
+  "later": {
+   "state": 15,
+   "phase": 0,
+   "node": 1,
+   "count": 1
+  }
+ },
+ "soundtrack_probe": {
+  "before": {
+   "ptr": "0x800548cc",
+   "unlocks": "0000000000000000",
+   "cleared": "0000000000000000000000000000000000000000000000000000000000000000",
+   "routes": "00000000",
+   "tweaks": "000000"
+  },
+  "plus37": "0x8",
+  "plus47": "0x0",
+  "shot": "soundtrack_comet_jp.png"
+ }
+}

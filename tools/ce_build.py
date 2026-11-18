@@ -140,6 +140,8 @@ def main():
             # Vibration is the permanent style reference, including ON/OFF order.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_options_style.py')], check=True)
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_widescreen.py')], check=True)
+            # Options DEBUG page (paging, UNLOCK ALL, STAGE SKIP, CPU LEVEL) and its GameFlow_Init loop.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_debug_page.py')], check=True)
             # The mesh draw tail, CE_MeshBoxCull and their hooks are generated code held as Studio edits:
             # execute the generator's output against the retail routine and a GTE model.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_mesh_draw_skip.py')], check=True)

@@ -182,7 +182,16 @@ class PortedStageGuards(unittest.TestCase):
                     'CE_WidescreenUpdate' if key == 'PreviousUpdate' else 'CE_WidescreenDispatch'], 16))
                 target = receipt['previous'][key]
             self.assertTrue(0x800A7800 <= target < 0x800A7AC0,
-                            f'{entry:08X} -> {target:08X}: rerun tools/options_menus/cpu_level.py after Options imports')
+                            f'{entry:08X} -> {target:08X}: rerun tools/options_menus/debug_page.py after Options imports')
+            # The DEBUG page (tools/options_menus/debug_page.py, 2026-11-18, supersedes cpu_level.c's menu) keeps
+            # its entries at those addresses; both pieces must be its receipt, chained to Controller Remap.
+            import options_menus.debug_page as D
+            receipt = json.loads(D.RECEIPT.read_text())
+            self.assertEqual(target, D.UPDATE if key == 'PreviousUpdate' else D.DISPATCH)
+            self.assertEqual(body[D.ENTRY - base:D.ENTRY_LIMIT - base].hex(), receipt['allocation']['entries'],
+                             'DEBUG page entries differ from decomp/options/debug_page_import.json')
+            self.assertEqual(body[D.BODY - base:D.BODY_LIMIT - base].hex(), receipt['allocation']['body'],
+                             'DEBUG page body differs from decomp/options/debug_page_import.json')
 
     def camera_run(self, row, entry, extras, setup):
         """One frame of a stage's compiled camera.c with the stage's real path 0."""

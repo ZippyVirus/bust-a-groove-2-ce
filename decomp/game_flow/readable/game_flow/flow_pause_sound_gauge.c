@@ -237,12 +237,18 @@ void GameFlow_Init(void)
     g_ChallengerFlag = 0;
     g_RetryRequested = 0;
 
-    /* Stage skip only when all 18 save flags at 0x8004F66F are set. */
+    /* Retail: stage skip (L2 held + Start during a 1P match, GameFlow_Update) only when all 18 save
+     * flags at 0x8004F66F (cleared[0..17]) are set.
+     * CE 2026-11-18 (NEW, in place at 8009732C..8009735F, tools/options_menus/debug_page.py): Options
+     * DEBUG > STAGE SKIP ON (RAM-only byte 800527FE, addressed as 0x80052840 - 0x42 so the relink leaves
+     * it alone) skips the test. The loop now stores each flag byte instead of 0 on the first zero, so
+     * g_StageSkipEnabled is the same truth value as retail (nonzero = enabled). */
     g_StageSkipEnabled = 1;
-    for (i = 0; i < 18; i++) {
-        if (g_SaveDanceViewFlags[i] == 0) {
-            g_StageSkipEnabled = 0;
-            break;
+    if (RAM(u8, 0x80052840 - 0x42) == 0) {
+        for (i = 18; i != 0; i--) {
+            g_StageSkipEnabled = g_SaveDanceViewFlags[18 - i];
+            if (g_StageSkipEnabled == 0)
+                break;
         }
     }
 
