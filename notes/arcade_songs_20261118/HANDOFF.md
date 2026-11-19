@@ -239,3 +239,24 @@ tests (song charts, XA map, soundtrack, titles) 77 OK against it. Runtime (cold 
 Square plays the Korean entry (218, 207, 217, 180) with the STOP hint, Square again returns to 13 with PLAY, Triangle
 closes the list; save tail untouched; Korean VRAM block intact after browsing every cell. `kr_roboz`: track 217, arcade
 chart (35, 300), slot title.
+
+### Follow-ups 2026-11-19 (user): intro title height, Pander in SOUNDTRACK, card colour
+
+- **Dragon Breaker sat too low in its intro box.** The box was already a fixed 23 rows (18..40); the arcade's
+  mixed-case strips letter their capitals on piece rows 4..14, one row below every resident title (3..13). Fix:
+  `song_title.intro_dy` adds -1 to the intro record's dy of a title lettered at the resident capital height but lower
+  (Dragon Breaker, BLADE, Debt Girl, Cookie Cookie, Over Shade, Unknown); texels unchanged. Only the intro reads dy, so
+  the SOUNDTRACK list is unchanged (user: the list must look as in earlier builds; a first attempt moved texels and
+  changed the list, reverted). Header: six records' dy; timing HUD re-imported offline. Test
+  `test_every_title_has_the_same_box_and_sits_inside_it`.
+- **Pander in SOUNDTRACK.** `select_grid.c` dropped Pander (bit 6) and hid his tile for every CE marker >= 4, so
+  SOUNDTRACK (marker 5) inherited the pool editor's boss rule. Now only the pool editor (4) drops him; SOUNDTRACK shows
+  exactly the main select's unlocks (runtime: main 1P mask 0x7FFFFF vs SOUNDTRACK 0x7FFFBF before, same card).
+  C re-imported offline (`notes/arcade_songs_20261118/c_import_offline.py`, the CompileC equivalent: guarded plan,
+  edits.json, applied.json; 18 regions because the helper placement re-packs), then `select_soundtrack.py --offline`.
+  `test_rival_pool.test_normal_and_pool_share_unlocked_roster` covers marker 5.
+- **Card colour** back to the deep violet (0x2C/0x15/0x38), user request.
+- Note for runtime screenshots: the shot shows 224 lines (NTSC overscan crop), lines 8..231.
+- Pre-existing, not from this branch: `test_ce_c_functions.test_real_mips_symbols_and_budget` expects 20 translation
+  units, finds 21 (same at e8dddcb/1b448ef sources); not in the gate.
+Build `BAG2_build/tests/arcade-6`: BIN sha256 40f4d129b9a1..., gate 931 OK; image tests 107 OK against it.

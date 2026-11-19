@@ -433,6 +433,37 @@ class SongTitleTests(unittest.TestCase):
         self.assertTrue(set(np.unique(idx)) <= set(range(16)) and (idx == 0).any() and (idx == 15).any())
 
 
+    def test_every_title_has_the_same_box_and_sits_inside_it(self):
+        """User 2026-11-19: Dragon Breaker sat too low and seemed to grow its box. The box's rows never depend on the
+        title (only its width does); every title's ink lies inside them; a title lettered at the resident capital height
+        is drawn on the resident rows through its record's dy (song_title.intro_dy), its texels untouched, so the
+        SOUNDTRACK list (which ignores dy) looks as before. Retail HIZASHINO's strip sits a row higher and is left alone."""
+        def box_rows(track):
+            m = Machine(True)
+            m.put(self.state, 200, 'h'); m.put(self.state + 2, 128, 'B'); m.put(0x8005FB5E, 40, 'h')
+            tiles = [p for p in prims(m.intro(300, beat_index=2, beats_left=8, game_type=2, track=track))
+                     if len(p) == 3 and p[0] >> 24 == 0x62]
+            return [(struct.unpack('<hh', struct.pack('<I', p[1]))[1], struct.unpack('<hh', struct.pack('<I', p[2]))[1])
+                    for p in tiles]
+        want = [(18, 1), (19, 1), (20, 19), (39, 1), (40, 1)]          # rows 18..40 whatever the title
+        for track in (0, 2, 21, 209, 214, 210, 219, 202, 205):          # resident and the six alternates
+            self.assertEqual(box_rows(track), want, track)
+        made, _, _, _ = S.layout()
+        for track, name, source, width, ps in made:
+            a, _, dy = ps[0]
+            dy += S.intro_dy(a)
+            if track in REC:
+                self.assertEqual(REC[track]['dy'], dy, track)          # the header carries it
+            rows = [r for r in range(a.shape[0]) if (a[r] > 0).any()]
+            self.assertGreaterEqual(21 + dy + rows[0], 18 + 4, track)     # at least 4 box rows above the ink
+            self.assertLessEqual(21 + dy + rows[-1], 40 - 4, track)       # and below it
+            b0, b1 = S.body_rows(a)
+            if b1 - b0 == S.BODY_ROWS[1] - S.BODY_ROWS[0] and track != 21:
+                self.assertEqual((b0 + dy, b1 + dy), S.BODY_ROWS, track)
+        alternates = {t: (ps[0][0], S.intro_dy(ps[0][0])) for t, _, _, _, ps in made if t in (209, 214, 210, 219, 202, 205)}
+        for track, (a, d) in alternates.items():
+            self.assertEqual((S.body_rows(a), d), ((4, 14), -1), track)  # texels on their own rows; the intro lifts them
+
 class KoreanTitles(unittest.TestCase):
     """The Korean arcade songs' titles (tools/song_title.py KOREAN_NAMES, not in NAMES until the per-stage title loader
     exists): ten are the arcade's own strips used whole, the two without a strip are lettered in Hangul. Each must draw as

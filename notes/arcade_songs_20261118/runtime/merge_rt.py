@@ -28,6 +28,41 @@ LISTS = ((0, 'heat', [(0, 100), (209, 25), (218, 25)]),
          (8, 'hiro', [(8, 100), (180, 25)]))
 
 
+def list_rows(path):
+    """Game-line centres of the list's title rows (cyan ink bands inside the card) and the card colour, from a screenshot
+    (2026-11-19: recorded to compare with earlier images; the card deep violet again)."""
+    import numpy as np
+    from PIL import Image
+    for _ in range(20):
+        if path.exists() and path.stat().st_size:
+            break
+        time.sleep(.2)
+    time.sleep(.2)
+    img = np.asarray(Image.open(path).convert('RGB')).astype(int)
+    lit_r = np.flatnonzero(img.sum(axis=(1, 2)) > 0); lit_c = np.flatnonzero(img.sum(axis=(0, 2)) > 0)
+    top, left = lit_r[0], lit_c[0]
+    sy, sx = (lit_r[-1] - top + 1) / 224, (lit_c[-1] - left + 1) / 512   # the shot shows 224 lines (NTSC overscan crop)
+    top -= int(8 * sy)                                                     # line 0 lies 8 lines above the first shown
+    x0, x1 = left + int(156 * sx), left + int(370 * sx)                 # the card's columns (screen x 156..370)
+    area = img[top:lit_r[-1], x0:x1]
+    cyan = (area[:, :, 1] > 90) & (area[:, :, 2] > 90) & (area[:, :, 0] < 70) & (area[:, :, 1] - area[:, :, 0] > 60)
+    count = cyan.sum(axis=1)
+    bands, cur = [], []
+    for y, c in enumerate(count):
+        if c >= 2:
+            cur.append((y, c))
+        elif cur:
+            bands.append(cur); cur = []
+    if cur:
+        bands.append(cur)
+    centres = [round((b[0][0] + b[-1][0]) / 2 / sy, 1) for b in bands if len(b) > 4 * sy]   # ink box centres
+    card = img[top + int(178 * sy), left + int(170 * sx)].tolist()       # a card pixel below the rows (card y 72..188)
+    return centres, card
+
+
+LISTS_BY = [(n, e) for _, n, e in LISTS]
+
+
 def bar_weight():
     tap('Cross', .9)                               # open the bar
     s = st.st_state()
@@ -53,7 +88,9 @@ def select_case():
                 tap('Down', .6)
             ui, w = bar_weight()
             r['weights'].append(dict(track=track, bar_ui=ui, weight=w, want=want))
-        shot(f'merge_{name}_list', ME / 'shots')
+        p = shot(f'merge_{name}_list', ME / 'shots')
+        r['row_centres'], r['card_rgb'] = list_rows(Path(p))
+        r['row_steps'] = [round(b - a, 1) for a, b in zip(r['row_centres'], r['row_centres'][1:])]
         tap('Square', 1.5)                         # play the focused (last) entry
         r['playing'] = read(A.XA_PLAYING, 2, signed=True)
         r['preview'] = st.st_state()['preview']

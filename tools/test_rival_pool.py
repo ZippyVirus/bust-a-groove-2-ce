@@ -113,11 +113,12 @@ class Pool(unittest.TestCase):
   for unlocked in (0,1):
    self.write(SAVE+0x17,bytes([unlocked])*8)
    masks=[]
-   for mode in (0,4):
+   for mode in (0,4,5):
     self.write(0x8002ed48,bytes([mode]));self.write(0x80096ccc,bytes(4))
     self.call('CharacterSelect_LoadUnlocks')
     masks.append(int.from_bytes(self.read(0x80096ccc,4),'little'))
    self.assertEqual(masks[1],masks[0]&~PANDER)   # the editor has no Pander cell (Robo-Z's since 2026-11-17)
+   self.assertEqual(masks[2],masks[0])           # SOUNDTRACK (marker 5): exactly the main select's unlocks, Pander too (user 2026-11-19)
    self.assertEqual(masks[0]&1<<23,0)
    self.assertEqual(masks[0]&(1<<19|1<<20|1<<21|1<<22),1<<19|1<<20|1<<21|1<<22)
    self.assertEqual(bool(masks[0]&1<<6),bool(unlocked))

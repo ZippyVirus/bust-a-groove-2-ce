@@ -312,6 +312,32 @@ def pieces(px):
     return width, out
 
 
+BODY_ROWS = (3, 13)                 # the resident titles' capitals fill piece rows 3..13 (11 rows)
+
+
+def body_rows(a):
+    """(first, last) piece rows of a title's letter body: its ink rows without the trailing sparse ones (descenders,
+    under a quarter of the fullest row's ink)."""
+    count = (a > 0).sum(axis=1)
+    rows = np.flatnonzero(count)
+    top, bottom = int(rows[0]), int(rows[-1])
+    while bottom > top and count[bottom] < 0.25 * count.max():
+        bottom -= 1
+    return top, bottom
+
+
+def intro_dy(a):
+    """The match intro's extra row offset for a title (its record's dy; NEW CE 2026-11-19, user: Dragon Breaker sat too
+    low in its box). The arcade's mixed-case strips letter capitals at the resident height (11 rows) but on rows 4..14,
+    one row lower than every resident title; the intro draws them one row up, so their capitals and baseline meet the
+    resident rows and every title sits alike in the fixed box. Only the intro reads dy: the SOUNDTRACK list and every
+    title's texels stay as they were."""
+    top, bottom = body_rows(a)
+    if bottom - top == BODY_ROWS[1] - BODY_ROWS[0] and top > BODY_ROWS[0]:
+        return BODY_ROWS[0] - top
+    return 0
+
+
 def titles():
     """[(track, name, source)] in table order: the arcade strip when it has the name."""
     return [(t, name, source_of(name)) for t, name in NAMES.items()]
@@ -462,7 +488,7 @@ def title_blocks(static=None):
         if len(ps) == 2:
             lines.append((u[1], tp[1], w[1], dx[1], dy[1])); line = len(lines)
         if not slot:                                 # a slot title's record travels in the slot child (slot_child)
-            recs.append(struct.pack('<BBBBBb', track, width, u[0], tp[0], w[0], dy[0]))
+            recs.append(struct.pack('<BBBBBb', track, width, u[0], tp[0], w[0], dy[0] + intro_dy(ps[0][0])))
         table.append(dict(track=track, width=width, pieces=len(ps), vram=[[(t & 15) * 64 + uu // 4, 496 if t & 16 else 240]
                           for uu, t in zip(u[:len(ps)], tp[:len(ps)])], name=name, slot=slot,
                           source='arcade strip' if source[0] in ('ARC', 'WHOLE') else 'lettered'))
@@ -501,7 +527,7 @@ def slot_child():
             if stage in by_stage:
                 raise ValueError(f'stage {stage} has two slot titles ({by_stage[stage][0]}, {track})')
             a, dx, dy = ps[0]
-            rec = struct.pack('<BBBBBb', track, width, sx % 64 * 4, sx // 64 | (16 if sy >= 256 else 0), a.shape[1], dy)
+            rec = struct.pack('<BBBBBb', track, width, sx % 64 * 4, sx // 64 | (16 if sy >= 256 else 0), a.shape[1], dy + intro_dy(a))
             by_stage[stage] = (track, a, rec)
     head = bytearray(SLOT_HEAD)
     for sid, stage in slot_stage_of().items():
