@@ -393,8 +393,14 @@ class SongTitleTests(unittest.TestCase):
         self.assertEqual(S.kids(pack)[:11], retail)
         band_a, band_b, table, recs = S.title_blocks(S.static_block(archive))
         # child 13 (2026-11-18): the SOUNDTRACK select's art, uploaded by its preloader; a match loads 11 and 12 only
+        # child 15 (2026-11-19): the package's resident functions, copied to gap r by the same preloader
         import select_soundtrack
-        self.assertEqual(S.kids(pack)[11:], [band_a, band_b, select_soundtrack.art_layout()[0], S.slot_child()])
+        self.assertEqual(select_soundtrack.CODE_CHILD, 15)
+        lo, hi = select_soundtrack.GAPS[select_soundtrack.RESIDENT_GAP]
+        resident = select_soundtrack.resident_code()
+        self.assertEqual(len(resident), hi - lo)
+        self.assertEqual(S.kids(pack)[11:], [band_a, band_b, select_soundtrack.art_layout()[0], S.slot_child(),
+                                             resident])
         a = np.frombuffer(band_a, '<u2').reshape(S.H, 512)
         self.assertEqual(a[:, S.STATIC_X:S.STATIC_X + S.STATIC_W].tobytes(), S.static_block(archive))
         self.assertEqual(S.HEADER.read_text(), S.header_text(receipt['titles'], recs))

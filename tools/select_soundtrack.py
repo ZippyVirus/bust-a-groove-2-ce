@@ -36,7 +36,14 @@ PACKAGE_ADDR, PACKAGE_LIMIT = 0x800E60C0, 0x800E7000     # select_soundtrack.h; 
 #   up to the 1st Groove texels (FIRST_GROOVE_PIXELS 800D9100); zero padding before (select_variants.attach checks overlap).
 GAPS = {'a': (0x800E9DC0, 0x800EA000), 'b': (0x800ECDC0, 0x800ED000), 'c': (0x800EFDC0, 0x800F0000),
         'd': (0x800F2DC0, 0x800F3000), 'e': (0x800DCDC0, 0x800DD000), 'f': (0x800D9E20, 0x800DA000),
-        'g': (0x800F8BB8, 0x800F8CF8), 'h': (0x800F5DC0, 0x800F5E00), 'i': (0x800D90A0, 0x800D9100)}   # g: after Robo-Z (1G)'s preview (ends 800F8BB8) to the row's load budget
+        'g': (0x800F8BB8, 0x800F8CF8), 'h': (0x800F5DC0, 0x800F5E00), 'i': (0x800D90A0, 0x800D9100),
+        'r': (0x800A7600, 0x800A7F00)}
+# r (2026-11-19): not in row 212 but the package's RESIDENT part: RAM after the Select Extension package (row 40 at
+#   80098000 + 0xF574 = 800A7574) and before CE Select Assets (800A8000), unused while the select runs (runtime canary,
+#   notes/arcade_songs_20261118/runtime/ram_canary.py: intact through the VERSUS select and the SOUNDTRACK screen,
+#   overwritten only by the match's overlay after the exit). Its bytes travel as HUD pack child CODE_CHILD, padded to
+#   the whole gap, and the preloader copies them there (soundtrack_preload.c) in the two selects that run the package.
+RESIDENT_GAP, CODE_CHILD = 'r', 15   # g: after Robo-Z (1G)'s preview (ends 800F8BB8) to the row's load budget
 PORTRAIT_CLUT = 0x800CFDC0          # 512 bytes after Heat (BAG1)'s preview: the variant package's fixture CLUT buffer
 MAGIC = 0x53540000
 ASSETS = 'CE Select Assets and Hooks'
@@ -51,7 +58,7 @@ ROUTINES = dict(Font_DrawText=0x8001F970, Sfx_Play=0x8002D230, PolyFT4_DrawRect=
                 SelectState_EnterStageSelect=0x80090670, Xa_RequestFade=0x80035A80)   # the stage select (2026-11-19)
 PRELOAD_BINDINGS = dict(Archive_LoadEntry=0x8001F6C0, Archive_Valid=0x8001F86C, Archive_GetChild=0x8001F8CC,
                         LoadImage=0x80048234, DrawSync=0x80047F88, Gaso_SelectSetup=GASO_SETUP,
-                        PolyFT4_DrawRect=0x80095830)
+                        PolyFT4_DrawRect=0x80095830, FlushCache=0x8004B60C)
 # Studio addresses of Main Executable globals; the package uses their relinked addresses (select_variants.GLOBALS).
 GLOBALS = dict(LINKED_PAD=0x8005FD60, LINKED_ORDERING_TABLE=0x8006EE88, LINKED_ACTIVE_SIDE=0x8005FBB8,
                LINKED_CE_MARKER=0x8002ED48, LINKED_XA_TRACK=0x8008A350, LINKED_XA_CLOCK=0x8008A354,
@@ -90,34 +97,47 @@ def title_records():
 # the controller hint, up to x 832 (free on this screen: runtime/vram_map.txt, rows 124..127 = y 496..511, x 512..831
 # empty after a list was opened and closed; checked again at runtime with every Korean list open). The preloader uploads
 # them as one block with the rest of the art.
-KOREAN_X_END = 832
+
+
+# The Korean songs' titles on the select screens (2026-11-19: moved from rows 496..511, x 544..752, whose row 511 holds the
+# stage preview's CLUT on the stage select: each preview upload overwrote the titles' bottom row; runtime VRAM dumps of
+# the VERSUS stage select and the SOUNDTRACK screen, notes/arcade_songs_20261118/runtime/vs_vram_check.py). Rows
+# 240..255 (the last rows of the upper texture pages, drawn through the same TWIN_ROWS window as title band A) are unused
+# on both screens in these word ranges; a title never crosses a texture page (u wraps).
+KOREAN_Y = 240
+KOREAN_SPANS = ((783, 896), (912, 946), (960, 1024))
 
 
 def korean_layout():
-    """({track: (width, u, tpage, w, 0)}, (rect, block bytes)): each Korean title inside one texture page."""
+    """({track: (width, u, tpage, w, 0)}, [(rect, block bytes)]): the Korean titles in KOREAN_SPANS, rows 240..255."""
     import numpy as np
     import song_title as S
-    import soundtrack_hint_art as Hh
-    art = Hh.art()
-    x0 = HINT_X + sum((art[name][0].shape[1] + 3) // 4 for name in HINT_ORDER)
-    made = S.layout()[0]
-    x, places, parts = x0, {}, []
-    for track, name, source, width, ps in made:
-        if track not in S.SLOT_TRACKS:
-            continue
-        a = ps[0][0]
+    made = [(track, ps[0][0]) for track, name, source, width, ps in S.layout()[0] if track in S.SLOT_TRACKS]
+    widths = {track: width for track, name, source, width, ps in S.layout()[0]}
+    spans = [[lo, lo, hi, []] for lo, hi in KOREAN_SPANS]      # start, next free word, end, [(x, piece)]
+    places = {}
+    for track, a in sorted(made, key=lambda m: -m[1].shape[1]):  # widest first
         words = (a.shape[1] + 3) // 4
-        if x // 64 != (x + words - 1) // 64:         # a title never crosses a texture page (u wraps)
-            x = (x // 64 + 1) * 64
-        places[track] = (width, x % 64 * 4, x // 64 | 16, a.shape[1], 0)
-        parts.append((x - x0, a))
-        x += words
-    if x > KOREAN_X_END:
-        raise ValueError(f'the Korean titles need x {x0}..{x}; the free VRAM ends at {KOREAN_X_END}')
-    block = np.zeros((16, (x - x0) * 4), np.uint8)
-    for at, a in parts:
-        block[:, at * 4:at * 4 + a.shape[1]] = a
-    return places, ((x0, 496, x - x0, 16), S.pack4(block).astype('<u2').tobytes())
+        for sp in spans:
+            x = sp[1]
+            if x // 64 != (x + words - 1) // 64:
+                x = (x // 64 + 1) * 64
+            if x + words <= sp[2]:
+                places[track] = (widths[track], x % 64 * 4, x // 64, a.shape[1], 0)
+                sp[3].append((x, a))
+                sp[1] = x + words
+                break
+        else:
+            raise ValueError(f'the Korean title of track {track} does not fit KOREAN_SPANS')
+    blocks = []
+    for lo, nxt, hi, parts in spans:
+        if not parts:
+            continue
+        block = np.zeros((16, (nxt - lo) * 4), np.uint8)
+        for x, a in parts:
+            block[:, (x - lo) * 4:(x - lo) * 4 + a.shape[1]] = a
+        blocks.append(((lo, KOREAN_Y, nxt - lo, 16), S.pack4(block).astype('<u2').tobytes()))
+    return places, blocks
 
 
 def identity(variant):
@@ -312,7 +332,7 @@ ART_CHILD, ART_SIZE = 13, 0x2800
 # The list's controller hint (soundtrack_hint_art.py): VRAM texels right of title band B, rows 496..509 (free on this screen,
 # runtime/vram_map.txt), CLUT rows 247..249 at x 432 (under the arrow's).
 HINT_X, HINT_Y, HINT_CLUT_Y = 512, 496, 247
-HINT_ORDER = ('sq', 'play', 'stop')          # Square alone plays and stops (user, 2026-11-18: no Triangle PLAY)
+HINT_ORDER = ('sq', 'play', 'stop', 'sel', 'songs')   # Square PLAY / STOP; Select SONGS on the VERSUS stage select (2026-11-19)
 
 
 # The screen's heading (user, 2026-11-19: "Soundtrack" in place of "Stage Select", in the Tengoku Mix lettering of the
@@ -365,38 +385,49 @@ def art_layout():
         block = np.zeros((idx.shape[0], words * 4), np.uint8)
         block[:, :idx.shape[1]] = idx
         add((x, HINT_Y, words, idx.shape[0]), S.pack4(block).astype('<u2').tobytes())
-        cy = HINT_CLUT_Y + {'sq': 0}.get(name, 1)
+        cy = HINT_CLUT_Y + {'sq': 0, 'sel': 0}.get(name, 1)   # the icons share the Square's CLUT, the words theirs
         hint[name] = ((x - 512) * 4, HINT_Y - 256, idx.shape[1], idx.shape[0], cy << 6 | 432 >> 4)
         x += words
     for cy, name in ((0, 'sq'), (1, 'play')):
         add((432, HINT_CLUT_Y + cy, 16, 1), b''.join(int(v).to_bytes(2, 'little') for v in art[name][1]))
     if S.SLOT_TRACKS:                                 # the Korean songs' titles (2026-11-19, korean_layout)
-        add(*korean_layout()[1])
-    add(HEADING_RECT, heading_texture())               # "Soundtrack" over "Stage Select" (2026-11-19)
+        for rect, data in korean_layout()[1]:
+            add(rect, data)
+    add(HEADING_RECT, heading_texture())               # LAST: "Soundtrack" over "Stage Select", skipped in VERSUS
+    # The upload table travels with the pieces (2026-11-19; it was preloader data): u32 count, then per upload
+    # s16 x, y, w, h and u32 offset from the child's start (soundtrack_preload.c).
+    head = len(uploads).to_bytes(4, 'little')
+    table = b''.join(struct.pack('<4hI', *rect, 4 + 12 * len(uploads) + off) for rect, off in uploads)
+    blob = bytearray(head + table + blob)
     if len(blob) > ART_SIZE:
         raise ValueError(f'the SOUNDTRACK art needs {len(blob)} bytes; keep it under {ART_SIZE}')
     return bytes(blob), uploads, hint
 
 
 def preload_header():
-    """soundtrack_preload_data.h: where the art block's pieces go in VRAM, and the hint's texture coordinates."""
+    """soundtrack_preload_data.h: the art child's number and the hint pieces' texture coordinates."""
     _, uploads, hint = art_layout()
+    if tuple(uploads[-1][0]) != HEADING_RECT:
+        raise ValueError('the heading must be the last upload (VERSUS skips it)')
     pieces = []                                              # the Options prompts' 3-texel gap between icon and word
-    sq_w = hint[HINT_ORDER[0]][2]
-    for name in HINT_ORDER:                                  # Square, then PLAY or STOP after it (one at a time)
+    for name in HINT_ORDER:                                  # an icon, then its word after it
         u, v, w, h, clut = hint[name]
-        pieces.append((u, v, w, h, clut, 0 if name == 'sq' else sq_w + 3, (14 - h) // 2))
-    hint_w = sq_w + 3 + max(hint[n][2] for n in HINT_ORDER[1:])
+        icon = name in ('sq', 'sel')
+        x = 0 if icon else hint['sel' if name == 'songs' else 'sq'][2] + 3
+        pieces.append((u, v, w, h, clut, x, (14 - h) // 2))
+    hint_w = max(hint['sq'][2] + 3 + hint[n][2] for n in ('play', 'stop'))
+    sel_w = hint['sel'][2] + 3 + hint['songs'][2]
+    lo, hi = GAPS[RESIDENT_GAP]
     out = ['/* GENERATED by tools/select_soundtrack.py (art_layout). */',
-           f'#define ART_CHILD {ART_CHILD}', f'#define ART_UPLOADS {len(uploads)}',
-           'static const short art_rect[ART_UPLOADS][4] = { ' + ', '.join('{ ' + ', '.join(map(str, r)) + ' }'
-                                                            for r, _ in uploads) + ' };',
-           'static const unsigned short art_offset[ART_UPLOADS] = { ' + ', '.join(str(o) for _, o in uploads) + ' };',
+           f'#define ART_CHILD {ART_CHILD}', f'#define CODE_CHILD {CODE_CHILD}', f'#define RESIDENT 0x{lo:08X}u',
+           f'#define CODE_WORDS {(hi - lo) // 4}',
            '#define HINT_TPAGE 24                                   /* x 512, y 256: 4-bit page 8 of the lower half */',
-           '/* Square, PLAY, STOP (one word drawn): u, v, w, h, clut, x from the hint start, y from its top */',
-           f'#define HINT_W {hint_w}',
-           'static const short hint_piece[3][7] = { ' + ', '.join('{ ' + ', '.join(map(str, p)) + ' }' for p in pieces) + ' };']
+           '/* Square, PLAY, STOP, Select, SONGS: u, v, w, h, clut, x from the hint start, y from its top */',
+           f'#define HINT_W {hint_w}', f'#define HINT_SEL_W {sel_w}',
+           f'static const short hint_piece[{len(pieces)}][7] = {{ ' + ', '.join('{ ' + ', '.join(map(str, p)) + ' }'
+                                                                         for p in pieces) + ' };']
     return '\n'.join(out) + '\n'
+
 
 def toolchain_tools():
     from ce_c_functions import toolchain
@@ -409,16 +440,15 @@ def compile_package(doc=None, work=WORK):
     tools, tool = toolchain_tools()
     work.mkdir(parents=True, exist_ok=True)
     (work / 'soundtrack_data.h').write_text(data_header(doc), encoding='utf-8', newline='\n')
+    (work / 'soundtrack_preload_data.h').write_text(preload_header(), encoding='utf-8', newline='\n')   # hint pieces
     defines = [f'-D{k}=0x{relayout.linked(v):08X}u' for k, v in GLOBALS.items()]
     obj, elf, code = work / 'select_soundtrack.o', work / 'select_soundtrack.elf', work / 'select_soundtrack.bin'
     subprocess.run([str(tools['gcc']), *FLAGS, *defines, '-I', str(work), '-I', str(SOURCE_DIR),
                     '-c', str(SOURCE_DIR / 'select_soundtrack.c'), '-o', str(obj)], check=True)
     script = work / 'select_soundtrack.ld'
-    gaps = ''.join(f' .gap_{n} 0x{lo:08X} : {{ *(.text.gap.{n}) }}\n' for n, (lo, _) in GAPS.items())
-    compile_preload(work)                                    # Soundtrack_SmallText lives in the preloader's region
-    routines = dict(ROUTINES, Soundtrack_SmallText=PRELOAD_SYMS['Soundtrack_SmallText'],
-                    Soundtrack_Hint=PRELOAD_SYMS['Soundtrack_Hint'])
-    script.write_text(''.join(f'{k} = 0x{v:08X};\n' for k, v in routines.items()) + 'SECTIONS {\n' + gaps +
+    gaps = ''.join(f' .gap_{n} 0x{lo:08X} : {{ *(.text.gap.{n}) *(.rodata.gap.{n}) }}\n' for n, (lo, _) in GAPS.items())
+    compile_preload(work)
+    script.write_text(''.join(f'{k} = 0x{v:08X};\n' for k, v in ROUTINES.items()) + 'SECTIONS {\n' + gaps +
                       f' .text 0x{PACKAGE_ADDR:08X} : {{ KEEP(*(.header)) *(.text*) *(.rodata*) *(.data*) }}\n'
                       ' .bss : { *(.bss*) *(.sbss*) *(COMMON) }\n'
                       ' /DISCARD/ : { *(.comment) *(.MIPS.*) *(.reginfo) *(.pdr) *(.gnu.*) *(.note*) }\n}\n',
@@ -442,12 +472,23 @@ def compile_package(doc=None, work=WORK):
         data = out.read_bytes() if out.exists() else b''
         if lo + len(data) > hi:
             raise ValueError(f'SOUNDTRACK gap {n} ({lo:08X}) needs {len(data)} bytes; room {hi - lo}')
-        if data:
+        if n == RESIDENT_GAP:                                # HUD pack child CODE_CHILD, not row 212
+            RESIDENT[:] = [data.ljust(hi - lo, b'\0')]
+        elif data:
             parts.append((lo, data))
     (work / 'select_soundtrack.dis.txt').write_text(subprocess.run([tool('objdump'), '-d', str(elf)], check=True,
                                                     capture_output=True, text=True).stdout, newline='\n')
     (work / 'package.bin').write_bytes(blob)
     return parts
+
+
+RESIDENT = []                                                # the last compile's resident part (gap r), whole
+
+
+def resident_code():
+    """HUD pack child CODE_CHILD: the package's resident functions, the whole gap r (tools/song_title.py install)."""
+    compile_package()
+    return RESIDENT[0]
 
 
 def attach_parts():

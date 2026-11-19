@@ -381,6 +381,25 @@ class Hooks(unittest.TestCase):
         m.run(m.syms['Song_SceneEntry'], dict(a0=0), stop=ROSTER_SCENE_ENTRY)
         self.assertEqual(m.read(m.ram + 1, 1), b'\0')
 
+    def test_a_versus_song_choice_becomes_the_next_scenes_roll(self):
+        """The VERSUS stage select's song list (select_soundtrack.c choose(), 2026-11-19) leaves [2] = the chosen
+        track and [3] = its stage's default track + 1. The match's scene load makes that the scene's roll, so the
+        match plays the chosen song without a draw; the scene after it rolls again."""
+        m = Machine(seed=3)
+        m.write(m.ram + 2, bytes((18, 2 + 1)))
+        m.run(m.syms['Song_SceneEntry'], dict(a0=5), stop=ROSTER_SCENE_ENTRY)   # not a new scene: kept for later
+        self.assertEqual(m.read(m.ram + 2, 2), bytes((18, 3)))
+        m.new_scene()
+        self.assertEqual(m.read(m.ram + 1, 3), bytes((3, 18, 0)))
+        calls = m.rand_calls
+        for _ in range(5):
+            self.assertEqual(m.pick(2), 18)
+        self.assertEqual(m.rand_calls, calls)
+        m.new_scene()
+        self.assertEqual(m.read(m.ram + 1, 1), b'\0')
+        m.pick(2)
+        self.assertGreater(m.rand_calls, calls)
+
     def test_tail_pack_writes_both_records_and_ends_a_merge(self):
         m = Machine()
         tail = bytes(range(1, T.TAIL_SIZE + 1))

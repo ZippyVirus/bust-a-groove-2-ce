@@ -1,0 +1,53 @@
+[
+ {
+  "case": "st_circle",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-10\\BAG2CE_USA.cue",
+  "entry": {
+   "state": 3,
+   "stage_mask": "0x1b00fff",
+   "unlocked": "0x7fffff",
+   "exiting": 0,
+   "ring": 0,
+   "stage": 0,
+   "cstate": 1
+  },
+  "korean_nonzero": 3479,
+  "heat_list": {
+   "ui": 2,
+   "t": 8,
+   "list": 0,
+   "inited": 1,
+   "saved": 0,
+   "bar_t": 0,
+   "start_t": 0,
+   "repeat": 0,
+   "hold": 0,
+   "focus": 2,
+   "preview": -1,
+   "pos": 0,
+   "marquee": 0,
+   "marquee_wait": 0,
+   "value": 0
+  },
+  "after_circle_list": {
+   "ui": 0,
+   "state": 3,
+   "stage_mask": "0x1b00fff",
+   "unlocked": "0x7fffff",
+   "exiting": 0,
+   "ring": 0,
+   "stage": 0,
+   "cstate": 1
+  },
+  "ring_slots_walked": 16,
+  "korean_after_ring": true,
+  "bar": 3,
+  "after_circle_bar": 2,
+  "after_circle_list2": 0,
+  "after_exit": {
+   "state": 21,
+   "marker": 0,
+   "submenu": 1
+  }
+ }
+]

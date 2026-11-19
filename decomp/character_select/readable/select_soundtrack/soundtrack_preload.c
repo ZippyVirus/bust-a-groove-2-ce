@@ -29,29 +29,23 @@ extern void Gaso_SelectSetup(void);                         /* 800A8260: loads r
 #include "soundtrack_preload_data.h"                         /* generated: US/JP/KR lettering, scroll arrow */
 
 #define CE_MARKER     (*(volatile u8 *)0x8002ED48)
+#define GAME_TYPE     (*(volatile short *)0x8005E6A4)          /* g_GameType: 2 = VERSUS (Studio address, relinked) */
 #define HUD_PACK_ROW  8
 #define BUFFER        ((void *)0x800C7800)
 #define STATIC_CHILD  11
 #define TITLE_CHILD   12
 
-/* Small text in the stats lettering at 3/4 size in the variant hint's palette (font 2, the narrower 10-row cut of the stats
- * font: font 1 at 3/4 needs 68 + 58 px for RARELY / OFTEN, the card is 109 wide; font 2 needs 44 + 37, runtime 2026-11-18), as the variant package draws CHANGE
- * VARIANT: L1/R1 (select_variants.c draw_small_text); right = 1 aligns its end at x. Capitals and spaces (font 1 has no
- * space glyph). Used by the SOUNDTRACK bar for RARELY / OFTEN (user, 2026-11-18); here because the select package in row
- * 212 had no room, and this region stays resident on the select screen. NEW CE. */
-extern int PolyFT4_DrawRect(u8 r, u8 g, u8 b, int x0, int y0, int x1, int y1, u8 u, u8 v, unsigned short clut, u8 tw,
-                            u8 th, unsigned short tpage, int semi, u32 *ot);           /* select 80095830 */
-typedef struct { char *name; s16 a, b, c, d, e; u8 u, v; s16 w, h; unsigned short clut, tpage; } FontSheet;   /* TimSprite */
-#define LABEL_PALETTE 5                                    /* select_variants.c HINT_PALETTE */
-#define LABEL_BRIGHT  0xB0                                 /* between the hint's 0x80 and the 0xE0 the user found too bright */
+extern void FlushCache(void);                               /* exe 8004B60C: the BIOS FlushCache wrapper */
 
 void Soundtrack_SelectPreload(void)
 {
     static const s16 band_a[4] = { 0, 240, 512, 16 }, band_b[4] = { 32, 496, 480, 16 };
     u32 *child;
-    int k;
+    int k, n;
 
-    if (CE_MARKER == 5) {
+    /* SOUNDTRACK (marker 5), and since 2026-11-19 the VERSUS select, whose stage select lists a stage's songs too
+     * (select_soundtrack.c); VERSUS leaves out the last upload, the SOUNDTRACK heading */
+    if (CE_MARKER == 5 || GAME_TYPE == 2) {
         do                          /* as the match's HUD pack loader (8003227C) */
             Archive_LoadEntry(HUD_PACK_ROW, BUFFER);
         while (!Archive_Valid(BUFFER));
@@ -67,51 +61,22 @@ void Soundtrack_SelectPreload(void)
              * under the title CLUT rows, all free on this screen (select_soundtrack.py art_layout) */
             if (((u32 *)BUFFER)[1] > ART_CHILD) {
                 Archive_GetChild(BUFFER, ART_CHILD, &child);
-                for (k = 0; k < ART_UPLOADS; k++)
-                    LoadImage(art_rect[k], (const u8 *)child + art_offset[k]);
+                /* the child starts with its upload table: count, then {x, y, w, h; offset} (2026-11-19) */
+                n = child[0] - (CE_MARKER != 5);
+                for (k = 0; k < n; k++)
+                    LoadImage((const s16 *)&child[1 + 3 * k], (const u8 *)child + child[3 + 3 * k]);
                 DrawSync(0);
+            }
+            /* the package's resident part (select_soundtrack.c GAP("r"): 800A7600.., after the Select Extension package,
+             * unused while the select runs; HUD pack child CODE_CHILD, 2026-11-19), copied word for word, then the
+             * instruction cache flushed as the ending viewer does before running its unpacked code */
+            if (((u32 *)BUFFER)[1] > CODE_CHILD) {
+                Archive_GetChild(BUFFER, CODE_CHILD, &child);
+                for (k = 0; k < CODE_WORDS; k++)
+                    ((u32 *)RESIDENT)[k] = child[k];
+                FlushCache();
             }
         }
     }
     Gaso_SelectSetup();
-}
-
-void Soundtrack_SmallText(const char *text, int x, int y, int right)
-{
-    const u8 *table = *(const u8 * volatile *)(LINKED_FONT_TABLES + 8), *g;   /* font 2: the stats lettering, narrower */
-    const FontSheet *sheet = (const FontSheet *)LINKED_FONT_SHEETS;
-    const char *p;
-    int w = 0, a = 0;
-    for (p = text; *p; p++)
-        w += *p == ' ' ? 9 : table[4 + 3 * (*p - 32) + 2];
-    if (right)                      /* the ink's end at x: each glyph's width ends with one spacing column */
-        x -= (w - 1) * 3 / 4;
-    for (p = text; *p; p++) {
-        if (*p == ' ') {
-            a += 9;
-            continue;
-        }
-        g = table + 4 + 3 * (*p - 32);
-        PolyFT4_DrawRect(LABEL_BRIGHT, LABEL_BRIGHT, LABEL_BRIGHT, x + a * 3 / 4, y, x + (a + g[2]) * 3 / 4, y + table[2] * 3 / 4, sheet->u + g[0],
-                         sheet->v + g[1], sheet->clut + LABEL_PALETTE * 0x40, g[2], table[2], sheet->tpage, 0,
-                         (u32 *)(*(u8 * volatile *)LINKED_ORDERING_TABLE + 0x6C));   /* the bar's slot: under the note (0x68), user */
-        a += g[2];
-    }
-}
-
-/* The SOUNDTRACK list's controller hint in the Options screen's own prompt art (tools/soundtrack_hint_art.py): "Square
- * PLAY", or "Square STOP" while the focused song plays (user, 2026-11-18: Square alone plays and stops; the Triangle PLAY
- * piece is gone). Texel for texel, the square 14 rows from y at a fixed place, the word centred on it; the longer word
- * ends at x, where the variant hint ends. NEW CE. */
-void Soundtrack_Hint(int x, int y, int stop)
-{
-    const short *p;
-    int k;
-    x -= HINT_W;
-    for (k = 0; k < 2; k++) {
-        p = hint_piece[k + (k & stop)];     /* Square, then PLAY (piece 1) or STOP (piece 2); stop is 0 or 1. 2026-11-19:
-                                             * two passes instead of three with a skip, 8 bytes for the arcade titles */
-        PolyFT4_DrawRect(0x80, 0x80, 0x80, x + p[5], y + p[6], x + p[5] + p[2], y + p[6] + p[3], p[0], p[1], p[4], p[2],
-                         p[3], HINT_TPAGE, 0, *(u32 * volatile *)LINKED_FONT_OT_TOP);
-    }
 }

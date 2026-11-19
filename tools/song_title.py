@@ -617,7 +617,8 @@ def install(archive):
     from build_frida_model import dfs
     import select_soundtrack                         # child 13: the SOUNDTRACK select's art (NEW CE 2026-11-18): the select
     art = select_soundtrack.art_layout()[0]           # preloader uploads it; a match loads only children 11 and 12
-    new = dfs(old + [band_a, titles, art, slot_child()])   # child 14: the stage slot's titles (2026-11-19)
+    code = select_soundtrack.resident_code()          # child 15: the SOUNDTRACK package's resident part (2026-11-19)
+    new = dfs(old + [band_a, titles, art, slot_child(), code])   # child 14: the stage slot's titles (2026-11-19)
     if len(new) > HUD_PACK_LIMIT:
         raise ValueError(f'the HUD pack is {len(new)} bytes; its select buffer holds {HUD_PACK_LIMIT}')
     if kids(new)[:STATIC_CHILD] != old:

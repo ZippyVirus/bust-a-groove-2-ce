@@ -343,9 +343,10 @@ class Pool(unittest.TestCase):
         # 2026-11-18: the SOUNDTRACK select (CE marker 5) shares the pool editor's entry walk (marker 4)
         self.assertIn('in_pool = CE_MARKER >= 4', s)
         self.assertIn('static void pool_frame(', s)
-        # entry_ok = pool_entry plus, on the SOUNDTRACK select, the two-or-more-songs filter (2026-11-18)
+        # entry_ok = pool_entry (2026-11-19: SOUNDTRACK left the character select for the stage select, so its
+        # two-or-more-songs filter went; 2026-11-18 to -19 entry_ok also applied it on marker 5)
         self.assertIn('in_pool ? entry_ok(f, object, i)', s, 'L1/R1 step over the alternate costumes')
-        self.assertIn('    if (!pool_entry(f, i))\n        return 0;', s)
+        self.assertIn('    return pool_entry(f, i);', s)
         self.assertIn('in_pool ? pool_entries(f, object, st.variant[side])', s, 'the number counts entries, not costumes')
         p = (ROOT/'decomp/character_select/readable/character_select/select_pool.c').read_text(encoding='utf8')
         self.assertIn('VARIANT_PACKAGE->pool_frame(pool_load, pool_store)', p)

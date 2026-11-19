@@ -35,9 +35,9 @@ WORK = ROOT / 'BAG2_build/generated/soundtrack_pick'
 RAND = 0x8004B5DC                         # BIOS rand stub: li t2, 0xA0; jr t2; li t1, 0x2F
 RAND_WORDS = (0x240A00A0, 0x01400008, 0x2409002F)
 # (name, start, end, sections); a section list's first entry starts the region
-REGIONS = (('stub', 0x8002ECF0, 0x8002ED44, ('.text.Song_XaHook', '.text.Song_SceneEntry', '.text.Song_LoadMerge')),
+REGIONS = (('stub', 0x8002ECF0, 0x8002ED44, ('.text.Song_XaHook', '.text.Song_SceneEntry')),
            ('api', 0x8002ED44, 0x8002ED48, ('.rodata.Song_Api',)),
-           ('route', 0x8002EF8C, 0x8002EFD0, ('.text.Song_TailPack',)),
+           ('route', 0x8002EF8C, 0x8002EFD0, ('.text.Song_TailPack', '.text.Song_LoadMerge')),   # LoadMerge since 2026-11-19
            ('old_save', 0x8004F650, 0x8004F6D4, ('.text.Song_Walk',)),
            ('libapi', 0x8004BEB4, 0x8004BF9C, ('.text.Song_Pick', '.text.Song_StageClear')),
            ('table', 0x8001F720, 0x8001F7E0, ('.rodata.Song_Table',)))   # XA name strings' freed block B (2026-11-18/19)

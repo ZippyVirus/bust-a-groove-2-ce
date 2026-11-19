@@ -76,6 +76,8 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define BAR_DELAY       4        /* frames the room takes to open before the bar draws in */
 #define BAR_GROW        10       /* frames the bar takes to draw in from left to right; then the note jumps onto it */
 #define HINT_ROW        214      /* the controller hint's top row (the variant hint's text sits at 219) */
+#define VS_HINT_ROW     163      /* VERSUS: the hints' top row, under the stage name, above the VS emblem (2026-11-19) */
+#define VS_HINT_END     (256 + 47)   /* VERSUS: the hints' right end, "Select SONGS" (94 wide) centred under the stage */
 #define LABEL_GAP       6        /* rows between the bar and its end labels (clear of the note riding on the bar) */
 #define LABEL_INSET     2        /* the labels' inset from the bar's two ends, the same at both */
 #define START_DELAY     12       /* frames from the confirm sound to the preview's start, so it is heard whole (user) */
@@ -278,28 +280,57 @@ static GAP("b") void enter(void)
     SelectState_EnterStageSelect();
 }
 
-/* The stage select: Left/Right are the native ring (StageCursor_Input); Cross/Circle open the stage's songs instead of
- * deciding it (the preview shakes as a decided stage does); Triangle leaves for Options as the select's own exit does
- * (CharacterSelect_Update: fade, exit state 6 and mode 4, which CE_Pool_SelectUpdate turns into Options). */
-static NOINLINE void stage(int side, int pressed)
+/* Open stage list k (or nothing, k < 0): the preview shakes as a decided stage does, the box opens. */
+static GAP("r") void open_list(int k)
+{
+    if (k < 0)
+        return;
+    st.list = k;
+    st.focus = st.pos = st.marquee = st.marquee_wait = 0;
+    CURSORS[2].anim_timer = 0;
+    set_ui(OPENING);
+}
+
+/* VERSUS: the list of the stage under the stage cursor, or -1. RANDOM (the ring's last slot) has none: the native stage
+ * select cycles the cursor's stage id there every frame (runtime 2026-11-19: 4, 2, 13, 17, 22, 7), which would offer a
+ * different stage's songs from frame to frame. */
+static GAP("r") int vs_list(void)
+{
+    SelectCursor *c = &CURSORS[2];
+    return c->index == ST_RING_SLOTS - 1 ? -1 : list_of(c->stage_id);
+}
+
+/* The stage select. SOUNDTRACK: Left/Right are the native ring (StageCursor_Input); Cross opens the stage's songs
+ * instead of deciding it; Triangle or Circle leaves for Options as the select's own exit does (CharacterSelect_Update:
+ * fade, exit state 6 and mode 4, which CE_Pool_SelectUpdate turns into Options). VERSUS (2026-11-19, user): the native
+ * stage select stays (Cross decides, the song then rolled by the SOUNDTRACK weights; RANDOM a random stage and song);
+ * Select on a stage with two or more songs opens them; Circle steps back to the dancers as Triangle does (user: Circle
+ * is back, not a second confirm, in these menus). */
+static GAP("r") void stage(int side, int pressed, int vs)
 {
     SelectCursor *c = &CURSORS[2];
     int k;
+    if (vs) {
+        if (c->state == CURSOR_CHOOSING) {
+            if (pressed & PAD_SELECT)
+                open_list(vs_list());
+            for (k = 0; k < 2; k++)
+                if (PAD_PRESSED(k) & PAD_CIRCLE)
+                    PAD_PRESSED(k) |= PAD_TRIANGLE;
+        }
+        strip(0, ~(PAD_CIRCLE | PAD_SELECT));
+        strip(1, ~(PAD_CIRCLE | PAD_SELECT));
+        return;
+    }
     if (!st.entered && SCREEN.state == SELECT_CHOOSING) {
         st.entered = 1;
         enter();
     }
     SCREEN.stage_mask = offered_stages();                  /* every frame: nothing else may add a stage */
     if (SCREEN.state == SELECT_STAGE && c->state == CURSOR_CHOOSING) {
-        if (pressed & (PAD_CROSS | PAD_CIRCLE)) {
-            k = list_of(c->stage_id);
-            if (k >= 0) {
-                st.list = k;
-                st.focus = st.pos = st.marquee = st.marquee_wait = 0;
-                c->anim_timer = 0;
-                set_ui(OPENING);
-            }
-        } else if ((pressed & PAD_TRIANGLE) && !SCREEN.exiting) {
+        if (pressed & PAD_CROSS) {
+            open_list(list_of(c->stage_id));
+        } else if ((pressed & (PAD_TRIANGLE | PAD_CIRCLE)) && !SCREEN.exiting) {
             Xa_RequestFade(15);
             SCREEN.exiting = 1;
             SCREEN.fade_timer = 0;
@@ -310,22 +341,49 @@ static NOINLINE void stage(int side, int pressed)
     strip(side, PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT);  /* the native decide, cancel, exit and variant keys */
 }
 
+/* VERSUS: the focused song is the match's (2026-11-19, user): Song_Ram[3] = its group's key + 1 and Song_Ram[2] = the
+ * track, which the match's scene start turns into that scene's roll (soundtrack_pick.c Song_SceneEntry), and the stage
+ * is decided as Cross decides it (StageCursor_Input: anim_timer 0, state DECIDED, the confirm sound). */
+static GAP("r") void choose(const StList *l)
+{
+    SelectCursor *c = &CURSORS[2];
+    ((u8 *)SONG_RAM)[2] = st_songs[l->first + st.focus].track;
+    ((u8 *)SONG_RAM)[3] = st_songs[l->first].track + 1;
+    c->anim_timer = 0;
+    c->state = CURSOR_DECIDED;
+    st.ui = STAGE;
+    sfx(SFX_OK);
+}
+
 static void update(void)
 {
     SelectScreenState *s = &SCREEN;
-    int side = ACTIVE_SIDE, k, pressed, held;
+    int vs = CE_MARKER != SOUNDTRACK_MARKER, side = ACTIVE_SIDE, k, pressed, held;
     const StList *l = &st_lists[st.list];
 
     if (!st.inited) {
         for (k = 0; k < SONG_TAIL_SIZE; k++)
             st.snapshot[k] = TAIL[k];
         st.preview = -1;
+        ((u8 *)SONG_RAM)[3] = 0;                /* no chosen song left from an earlier select */
         st.inited = 1;
     }
-    PAD_PRESSED(side ^ 1) = 0;
-    PAD_HELD(side ^ 1) = 0;
-    /* Any track that ends: the select music again, before CharacterSelect_Update reads -1 as "leave". */
-    if (XA_TRACK == -1 && !s->exiting) {
+    if (vs) {                                   /* VERSUS (pool_frame calls this package there): the stage select only */
+        if (s->state != SELECT_STAGE || s->exiting) {
+            st.ui = STAGE;
+            return;
+        }
+        pressed = PAD_PRESSED(0) | PAD_PRESSED(1);   /* either player steers, as the native stage select */
+        held = PAD_HELD(0) | PAD_HELD(1);
+    } else {
+        PAD_PRESSED(side ^ 1) = 0;
+        PAD_HELD(side ^ 1) = 0;
+        pressed = PAD_PRESSED(side);
+        held = PAD_HELD(side);
+    }
+    /* A preview that ends (or, on the SOUNDTRACK screen, the select music): the select music again, before
+     * CharacterSelect_Update reads -1 as "leave". */
+    if (XA_TRACK == -1 && !s->exiting && (!vs || st.preview >= 0)) {
         st.preview = -1;
         st.start_t = 0;
         play(13);
@@ -336,14 +394,14 @@ static void update(void)
         leaving();
         return;
     }
-    pressed = PAD_PRESSED(side);
-    held = PAD_HELD(side);
     if (st.ui == STAGE) {
-        stage(side, pressed);
+        stage(side, pressed, vs);
         SOUNDTRACK->open = 0;
         return;
     }
     strip(side, 0);                 /* the stage ring and the native exit do not react while the box is up */
+    if (vs)
+        strip(side ^ 1, 0);
     SOUNDTRACK->open = 1;
     if (st.ui == OPENING || st.ui == CLOSING) {
         k = ++st.t;
@@ -376,8 +434,12 @@ static void update(void)
                 st.start_t = START_DELAY;
             }
         } else if (pressed & PAD_CROSS) {
-            st.value = weight(&st_songs[l->first + st.focus]) << 8;
-            set_ui(BAR);
+            if (vs) {                                       /* VERSUS: this song for the match, no weights (user) */
+                choose(l);
+            } else {
+                st.value = weight(&st_songs[l->first + st.focus]) << 8;
+                set_ui(BAR);
+            }
         } else if (pressed & (PAD_TRIANGLE | PAD_CIRCLE)) { /* Triangle closes the list as before PLAY/STOP; Circle too */
             stop_preview();
             set_ui(CLOSING);
@@ -400,7 +462,7 @@ static void update(void)
     } else {
         st.hold = 0;
     }
-    if (pressed & (PAD_CROSS | PAD_TRIANGLE)) {
+    if (pressed & (PAD_CROSS | PAD_TRIANGLE | PAD_CIRCLE)) {   /* Circle too (user, 2026-11-19: Circle is back) */
         st.ui = LIST;
         sfx(SFX_OK);
     }
@@ -508,11 +570,54 @@ static GAP("e") void pill(int x0, int y0, int x1, int h, u32 bgr)
     flat_rect(x0, y0 + 2, x1, y0 + h - 2, bgr, OT(0x6C));
 }
 
-/* Small text in the stats font at 3/4 size, as CHANGE VARIANT: L1/R1 (soundtrack_preload.c: resident in CE Select
- * Assets and Hooks, linked by tools/select_soundtrack.py; the package had no room). */
-void Soundtrack_SmallText(const char *text, int x, int y, int right);
-void Soundtrack_Hint(int x, int y, int stop);            /* soundtrack_preload.c: Square PLAY, or Square STOP */
-#define small_text Soundtrack_SmallText
+/* Small text in the stats lettering at 3/4 size in the variant hint's palette (font 2, the narrower 10-row cut of the stats
+ * font: font 1 at 3/4 needs 68 + 58 px for RARELY / OFTEN, the card is 109 wide; font 2 needs 44 + 37, runtime
+ * 2026-11-18), as the variant package draws CHANGE VARIANT: L1/R1 (select_variants.c draw_small_text); right = 1 aligns
+ * its end at x. Capitals and spaces (font 1 has no space glyph). Used by the bar for RARELY / OFTEN (user, 2026-11-18).
+ * In the resident part since 2026-11-19 (it was in soundtrack_preload.c). */
+typedef struct { char *name; s16 a, b, c, d, e; u8 u, v; s16 w, h; unsigned short clut, tpage; } FontSheet;   /* TimSprite */
+#define LABEL_PALETTE 5                                    /* select_variants.c HINT_PALETTE */
+#define LABEL_BRIGHT  0xB0                                 /* between the hint's 0x80 and the 0xE0 the user found too bright */
+#include "soundtrack_preload_data.h"                       /* generated: the hint pieces (tools/select_soundtrack.py) */
+
+static GAP("r") void small_text(const char *text, int x, int y, int right)
+{
+    const u8 *table = *(const u8 * volatile *)(LINKED_FONT_TABLES + 8), *g;   /* font 2: the stats lettering, narrower */
+    const FontSheet *sheet = (const FontSheet *)LINKED_FONT_SHEETS;
+    const char *p;
+    int w = 0, a = 0;
+    for (p = text; *p; p++)
+        w += *p == ' ' ? 9 : table[4 + 3 * (*p - 32) + 2];
+    if (right)                      /* the ink's end at x: each glyph's width ends with one spacing column */
+        x -= (w - 1) * 3 / 4;
+    for (p = text; *p; p++) {
+        if (*p == ' ') {
+            a += 9;
+            continue;
+        }
+        g = table + 4 + 3 * (*p - 32);
+        PolyFT4_DrawRect(LABEL_BRIGHT, LABEL_BRIGHT, LABEL_BRIGHT, x + a * 3 / 4, y, x + (a + g[2]) * 3 / 4,
+                         y + table[2] * 3 / 4, sheet->u + g[0], sheet->v + g[1], sheet->clut + LABEL_PALETTE * 0x40, g[2],
+                         table[2], sheet->tpage, 0, OT(0x6C));   /* the bar's slot: under the note (0x68), user */
+        a += g[2];
+    }
+}
+
+/* The controller hint in the Options screen's own prompt art (tools/soundtrack_hint_art.py), texel for texel, the icon 14
+ * rows from y, its word centred on it 3 texels after; x is the hint's end. mode 0 "Square PLAY", 1 "Square STOP" (user,
+ * 2026-11-18: Square alone plays and stops), 2 "Select SONGS" (the VERSUS stage select, 2026-11-19, a Select button drawn
+ * for it). In the resident part since 2026-11-19 (it was in soundtrack_preload.c). */
+static GAP("r") void Soundtrack_Hint(int x, int y, int mode)
+{
+    const short *p;
+    int k, sel = mode >> 1;                                 /* pieces: 0 Square, 1 PLAY, 2 STOP, 3 Select, 4 SONGS */
+    x -= HINT_W + sel * (HINT_SEL_W - HINT_W);
+    for (k = 0; k < 2; k++) {
+        p = hint_piece[k ? mode + 1 + sel : 3 * sel];      /* the icon, then its word */
+        PolyFT4_DrawRect(0x80, 0x80, 0x80, x + p[5], y + p[6], x + p[5] + p[2], y + p[6] + p[3], p[0], p[1], p[4], p[2],
+                         p[3], HINT_TPAGE, 0, *(u32 * volatile *)LINKED_FONT_OT_TOP);
+    }
+}
 
 /* The bar under the focused title: a thin rounded bar, dark green surround, light green fill from the left to the 8.8
  * value (one unit per pixel), and the music note riding on it as its cursor at the fill's end (user, 2026-11-18: a bar
@@ -562,7 +667,7 @@ static GAP("f") void piece(int x, int y, int scale, int shade, int u, int tpage,
  * 2, 1, 0, 1, 2; the bands do not overlap, so nothing is subtracted twice). The E1 word linked after them runs first:
  * subtractive blending (abr 2) and dithering. Every select sprite links its own texture page first, and textured
  * polygons carry theirs, so the changed draw mode does not leak (character_select OT_LINK pairs). */
-static NOINLINE void shadow(int x1, int y, int h, int k, int left)
+static GAP("r") void shadow(int x1, int y, int h, int k, int left)
 {
     u32 *p, c = (u32)k * 0x010101u, ca = left ? c : 0, cb = left ? 0 : c;
     int i, in, rows, y0 = y - h, xa, xb;
@@ -626,8 +731,12 @@ static NOINLINE void draw(void)
     int vt = top + CAP, vh = f->h - 2 * CAP - ARROW_ROOM, target, scroll, grown, lit, a = 0x80;   /* from the top (user) */
     const StList *l = &st_lists[st.list];
 
-    if (st.ui == STAGE)
+    if (st.ui == STAGE) {                                    /* VERSUS: "Select SONGS" under a stage that has songs */
+        if (CE_MARKER != SOUNDTRACK_MARKER && SCREEN.state == SELECT_STAGE && CURSORS[2].state == CURSOR_CHOOSING
+                && vs_list() >= 0)
+            Soundtrack_Hint(VS_HINT_END, VS_HINT_ROW, 2);
         return;
+    }
     lit = st.ui == OPENING ? st.t : st.ui == CLOSING ? OPEN_FRAMES - st.t : OPEN_FRAMES;
     k = f->h * lit / (2 * OPEN_FRAMES);                      /* half the open height */
     card(x, top + f->h / 2 - k, top + f->h / 2 + k);
@@ -682,8 +791,11 @@ static NOINLINE void draw(void)
     window(OT(0x70), TWIN_ROWS);                             /* linked last: runs before the titles */
     if (!focus_y)
         return;
-    if (st.ui == LIST)                                       /* where the variant hint is (hidden while a list is open) */
-        Soundtrack_Hint(480, HINT_ROW, st.preview == st_songs[l->first + st.focus].track);   /* STOP on the song playing */
+    if (st.ui == LIST) {                                     /* SOUNDTRACK: where the variant hint is; VERSUS: under the stage */
+        k = CE_MARKER != SOUNDTRACK_MARKER;
+        Soundtrack_Hint(k ? 256 + 39 : 480, k ? VS_HINT_ROW : HINT_ROW,   /* PLAY / STOP (78 wide) centred */
+                        st.preview == st_songs[l->first + st.focus].track);   /* STOP on the song playing */
+    }
     if (!(st.ui == BAR && bar(x + (f->w - BAR_W) / 2, focus_y + ROW_STEP / 2 + (gap - BAR_H) / 2 - 5, grown)))
         note(x + INSET, focus_y);                            /* beside the title until it jumps onto the drawn bar */
 }

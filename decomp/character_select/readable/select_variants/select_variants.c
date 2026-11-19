@@ -392,20 +392,12 @@ static int pool_entry(const SelectFamily *f, int i)
     return i == 0 || variant_table[f->first + i].identity != variant_table[f->first + i - 1].identity;
 }
 
-/* The SOUNDTRACK panel is up (marker 5): no hint, counter or ALT. */
-static __attribute__((noinline)) int panel_open(void)
-{
-    return CE_MARKER == SOUNDTRACK_MARKER && SOUNDTRACK->open;
-}
-
-/* An L1/R1 entry of the pool editor and the SOUNDTRACK screen: a pool entry; on the SOUNDTRACK screen (marker 5) also
- * one with two or more songs (NEW CE 2026-11-18). */
+/* An L1/R1 entry of the pool editor: a pool entry. (2026-11-18 to 2026-11-19 also the SOUNDTRACK character screen's
+ * entries with songs, and panel_open() hid the hints under its song card; SOUNDTRACK is on the stage select since
+ * 2026-11-19, so both went, for the room the VERSUS song list needed.) */
 static __attribute__((noinline)) int entry_ok(const SelectFamily *f, int object, int i)
 {
-    if (!pool_entry(f, i))
-        return 0;
-    /* pool_frame checked the SOUNDTRACK package's magic before this mode's first frame */
-    return CE_MARKER != SOUNDTRACK_MARKER || SOUNDTRACK->offered(object, variant_table[f->first + i].identity);
+    return pool_entry(f, i);
 }
 
 static __attribute__((noinline)) int pool_entries(const SelectFamily *f, int object, int upto)
@@ -464,8 +456,11 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
     u32 lit;
     u16 pressed;
 
-    if (CE_MARKER == SOUNDTRACK_MARKER) {            /* the SOUNDTRACK screen owns its pad and lighting */
-        if (SOUNDTRACK->magic == SOUNDTRACK_MAGIC)
+    /* Called before CharacterSelect_Update on every select since 2026-11-19 (CE_Pool_SelectUpdate). The SOUNDTRACK screen
+     * (marker 5) owns its pad and lighting, and the VERSUS select (game type 2) hands its stage select's songs to the same
+     * package; only the pool editor (marker 4) goes on here; any other select returns at once. */
+    if (CE_MARKER != 4) {
+        if ((CE_MARKER == SOUNDTRACK_MARKER || GAME_TYPE == 2) && SOUNDTRACK->magic == SOUNDTRACK_MAGIC)
             SOUNDTRACK->frame();
         return;
     }
@@ -527,7 +522,7 @@ static void frame_body(void)
     if (CE_MARKER != 0 && CE_MARKER != 1 && !debug && !in_pool)
         return;
     stage_label();
-    if(s->state==SELECT_STATE_CHOOSING && !s->exiting && !panel_open())
+    if(s->state==SELECT_STATE_CHOOSING && !s->exiting)
         draw_small_text("CHANGE VARIANT: L1/R1",480,HINT_Y,HINT_PALETTE,3);
     for (side = 0; side < 2; side++) {
         SelectCursor *c = &CURSORS[side];
@@ -597,8 +592,7 @@ static void frame_body(void)
             upload_portrait(side, key);
         if (s->state == SELECT_STATE_CHOOSING && !s->exiting
                 && (in_pool ? pool_entries(f, object, f->count - 1) > 1 : f->count > 1)
-                && !(debug && side && CURSORS[0].state != CURSOR_DECIDED)
-                && !panel_open())
+                && !(debug && side && CURSORS[0].state != CURSOR_DECIDED))
             draw_stats_labels(side, v, in_pool ? pool_entries(f, object, st.variant[side]) : st.variant[side] + 1,
                          in_pool?pool_entries(f,object,f->count-1):f->count);
     }

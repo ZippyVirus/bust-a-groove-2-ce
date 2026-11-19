@@ -1,0 +1,490 @@
+[
+ {
+  "case": "list",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-9\\BAG2CE_USA.cue",
+  "entry": {
+   "state": 3,
+   "exiting": 0,
+   "ring": 0,
+   "stage": 0,
+   "cstate": 1,
+   "p1": 3,
+   "p2": 3
+  },
+  "entry_pkg": {
+   "ui": 0,
+   "focus": 0,
+   "preview": -1,
+   "open": 0,
+   "song_ram": "00000000"
+  },
+  "no_list_stage": 17,
+  "no_list_after_select": {
+   "ui": 0,
+   "focus": 0,
+   "preview": -1,
+   "open": 0,
+   "song_ram": "00000000"
+  },
+  "ring_walk": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    21
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    6,
+    18
+   ],
+   [
+    7,
+    10
+   ],
+   [
+    8,
+    24
+   ],
+   [
+    9,
+    7
+   ],
+   [
+    10,
+    23
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    12,
+    8
+   ],
+   [
+    13,
+    22
+   ],
+   [
+    14,
+    4
+   ],
+   [
+    15,
+    20
+   ],
+   [
+    16,
+    9
+   ],
+   [
+    18,
+    25
+   ],
+   [
+    19,
+    6
+   ],
+   [
+    20,
+    13
+   ],
+   [
+    21,
+    14
+   ],
+   [
+    22,
+    15
+   ],
+   [
+    23,
+    16
+   ],
+   [
+    24,
+    8
+   ]
+  ],
+  "comet_open": {
+   "ui": 2,
+   "focus": 0,
+   "preview": -1,
+   "open": 1,
+   "song_ram": "00000000",
+   "state": 3,
+   "exiting": 0,
+   "ring": 2,
+   "stage": 2,
+   "cstate": 1,
+   "p1": 3,
+   "p2": 3
+  },
+  "preview": {
+   "xa": 18,
+   "want": 18,
+   "ui": 2,
+   "focus": 1,
+   "preview": 18,
+   "open": 1,
+   "song_ram": "00000000"
+  },
+  "after_circle_in_list": {
+   "ui": 0,
+   "focus": 1,
+   "preview": -1,
+   "open": 0,
+   "song_ram": "00000000",
+   "state": 3,
+   "exiting": 0,
+   "ring": 2,
+   "stage": 2,
+   "cstate": 1,
+   "p1": 3,
+   "p2": 3,
+   "xa": 13
+  },
+  "after_circle_on_ring": {
+   "state": 1,
+   "exiting": 0,
+   "ring": 2,
+   "stage": 2,
+   "cstate": 1,
+   "p1": 1,
+   "p2": 3
+  },
+  "returned": {
+   "state": 3,
+   "exiting": 0,
+   "ring": 2,
+   "stage": 2,
+   "cstate": 1,
+   "p1": 3,
+   "p2": 3
+  },
+  "chosen": {
+   "ui": 419430,
+   "focus": 0,
+   "preview": -5107440,
+   "open": 0,
+   "song_ram": "00001203",
+   "state": 0,
+   "exiting": 0,
+   "ring": 0,
+   "stage": 0,
+   "cstate": 64,
+   "p1": 64,
+   "p2": 3
+  },
+  "match_song": {
+   "xa": 18,
+   "want": 18,
+   "song_ram": "00031200"
+  }
+ },
+ {
+  "case": "random",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-9\\BAG2CE_USA.cue",
+  "random_slot": {
+   "state": 3,
+   "exiting": 0,
+   "ring": 24,
+   "stage": 6,
+   "cstate": 1,
+   "p1": 3,
+   "p2": 3
+  },
+  "random_stage_ids": [
+   4,
+   2,
+   13,
+   17,
+   22,
+   7
+  ],
+  "random_after_select": {
+   "ui": 0,
+   "focus": 0,
+   "preview": -1,
+   "open": 0,
+   "song_ram": "00000000"
+  },
+  "decided": {
+   "state": 0,
+   "exiting": 0,
+   "ring": 0,
+   "stage": 0,
+   "cstate": 64,
+   "p1": 64,
+   "p2": 3
+  },
+  "match": {
+   "xa": 206,
+   "song_ram": "00000000",
+   "lists_with_track": []
+  }
+ },
+ {
+  "case": "random",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-10\\BAG2CE_USA.cue",
+  "random_slot": {
+   "state": 3,
+   "exiting": 0,
+   "ring": 24,
+   "stage": 3,
+   "cstate": 1,
+   "p1": 3,
+   "p2": 3
+  },
+  "random_stage_ids": [
+   7,
+   10,
+   24,
+   8,
+   25,
+   9
+  ],
+  "random_after_select": {
+   "ui": 0,
+   "focus": 0,
+   "preview": -1,
+   "open": 0,
+   "song_ram": "00000000"
+  },
+  "decided": {
+   "state": 0,
+   "exiting": 0,
+   "ring": 0,
+   "stage": 0,
+   "cstate": 64,
+   "p1": 64,
+   "p2": 3
+  },
+  "match": {
+   "xa": 4,
+   "song_ram": "00050400",
+   "lists_with_track": [
+    4
+   ]
+  }
+ },
+ {
+  "case": "list",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-10\\BAG2CE_USA.cue",
+  "entry": {
+   "state": 3,
+   "exiting": 0,
+   "ring": 0,
+   "stage": 0,
+   "cstate": 1,
+   "p1": 3,
+   "p2": 3
+  },
+  "entry_pkg": {
+   "ui": 0,
+   "focus": 0,
+   "preview": -1,
+   "open": 0,
+   "song_ram": "00000000"
+  },
+  "no_list_stage": 17,
+  "no_list_after_select": {
+   "ui": 0,
+   "focus": 0,
+   "preview": -1,
+   "open": 0,
+   "song_ram": "00000000"
+  },
+  "ring_walk": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    17
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    21
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    6,
+    18
+   ],
+   [
+    7,
+    10
+   ],
+   [
+    8,
+    24
+   ],
+   [
+    9,
+    7
+   ],
+   [
+    10,
+    23
+   ],
+   [
+    11,
+    3
+   ],
+   [
+    12,
+    8
+   ],
+   [
+    13,
+    22
+   ],
+   [
+    14,
+    4
+   ],
+   [
+    15,
+    20
+   ],
+   [
+    16,
+    9
+   ],
+   [
+    18,
+    25
+   ],
+   [
+    19,
+    6
+   ],
+   [
+    20,
+    13
+   ],
+   [
+    21,
+    14
+   ],
+   [
+    22,
+    15
+   ],
+   [
+    23,
+    16
+   ],
+   [
+    24,
+    13
+   ]
+  ],
+  "comet_open": {
+   "ui": 2,
+   "focus": 0,
+   "preview": -1,
+   "open": 1,
+   "song_ram": "00000000",
+   "state": 3,
+   "exiting": 0,
+   "ring": 2,
+   "stage": 2,
+   "cstate": 1,
+   "p1": 3,
+   "p2": 3
+  },
+  "preview": {
+   "xa": 18,
+   "want": 18,
+   "ui": 2,
+   "focus": 1,
+   "preview": 18,
+   "open": 1,
+   "song_ram": "00000000"
+  },
+  "after_circle_in_list": {
+   "ui": 0,
+   "focus": 1,
+   "preview": -1,
+   "open": 0,
+   "song_ram": "00000000",
+   "state": 3,
+   "exiting": 0,
+   "ring": 2,
+   "stage": 2,
+   "cstate": 1,
+   "p1": 3,
+   "p2": 3,
+   "xa": 13
+  },
+  "after_circle_on_ring": {
+   "state": 1,
+   "exiting": 0,
+   "ring": 2,
+   "stage": 2,
+   "cstate": 1,
+   "p1": 1,
+   "p2": 3
+  },
+  "returned": {
+   "state": 3,
+   "exiting": 0,
+   "ring": 2,
+   "stage": 2,
+   "cstate": 1,
+   "p1": 3,
+   "p2": 3
+  },
+  "chosen": {
+   "ui": 1776287743,
+   "focus": 0,
+   "preview": 0,
+   "open": 0,
+   "song_ram": "00001203",
+   "state": 0,
+   "exiting": 0,
+   "ring": 0,
+   "stage": 0,
+   "cstate": 64,
+   "p1": 64,
+   "p2": 3
+  },
+  "match_song": {
+   "xa": 18,
+   "want": 18,
+   "song_ram": "00031200"
+  }
+ }
+]

@@ -10,7 +10,7 @@ class PoolVariantShading(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.blob,cls.report=V.build(write=False)
 
-    def machine(self,side,object,variant,pool):
+    def machine(self,side,object,variant,pool,marker=4):
         u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32|UC_MODE_LITTLE_ENDIAN);u.mem_map(0,0x200000)
         def put(a,value,n=4):u.mem_write(a&0x1fffff,(value&((1<<(n*8))-1)).to_bytes(n,'little'))
         u.mem_write(V.PACKAGE_ADDR&0x1fffff,self.blob)
@@ -18,6 +18,7 @@ class PoolVariantShading(unittest.TestCase):
         put(state+2+side,object,1);put(state+4+side,variant,1)
         globals={k:int(v,16) for k,v in self.report['globals'].items()}
         put(globals['LINKED_ACTIVE_SIDE'],side,1)
+        put(globals['LINKED_CE_MARKER'],marker,1)   # pool_frame runs the editor only for marker 4 (2026-11-19)
         entries=bytes(x for row in P.POOL_ENTRIES for x in row)
         u.mem_write(globals['LINKED_POOL_ENTRIES']&0x1fffff,entries+bytes([255])*(16-len(entries)))
         put(0x80096CBC,1);put(0x80096CCC,(1<<24)-1)
@@ -60,5 +61,13 @@ class PoolVariantShading(unittest.TestCase):
                 run(0x20)
                 self.assertEqual(get(0x801C0100),(1<<object)|port)
                 self.assertEqual(get(0x80097000+12+object*28+24,1),128)
+
+    def test_other_selects_leave_the_pool_alone(self):
+        # 0 = the ordinary select (1P and VERSUS without the SOUNDTRACK package): Circle/Cross change nothing
+        for object in (0,1):
+            run,get=self.machine(0,object,0,1<<object,marker=0)
+            run(0x40);run(0x20)
+            self.assertEqual(get(0x801C0100),1<<object)
+            self.assertEqual(get(0x80097000+12+object*28+24,1),0)
 
 if __name__=='__main__':unittest.main()

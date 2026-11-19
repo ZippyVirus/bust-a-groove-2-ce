@@ -254,5 +254,122 @@ class Package(unittest.TestCase):
         self.assertEqual(json.loads(self.SS.RECEIPT.read_text()), receipt)
 
 
+class Versus(unittest.TestCase):
+    """The VERSUS stage select runs the same package (pool_frame calls it in game type 2; 2026-11-19, user): Select opens
+    the stage's songs, Cross in the list makes the focused song the match's, Circle backs out (the native Triangle) and
+    is never a second confirm."""
+
+    SCREEN, STAGE_CURSOR = 0x80096CBC, 0x80096F3C
+    SELECT, TRIANGLE, CIRCLE, CROSS, SQUARE, DOWN = 0x100, 0x10, 0x20, 0x40, 0x80, 0x4000
+
+    @classmethod
+    def setUpClass(cls):
+        import relayout
+        import select_soundtrack as SS
+        import soundtrack_pick
+        cls.SS = SS
+        cls.parts = SS.compile_package(work=S.ROOT / 'BAG2_build/generated/select_soundtrack/test')
+        cls.resident = SS.RESIDENT[0]
+        cls.g = {k: relayout.linked(v) for k, v in SS.GLOBALS.items()}
+        cls.song_ram = soundtrack_pick.song_ram()
+        cls.lists = SS.stage_lists()
+
+    def machine(self, stage):
+        m = Machine()
+        for a, data in self.parts:
+            m.blob(a, data)
+        m.blob(self.SS.GAPS[self.SS.RESIDENT_GAP][0], self.resident)
+        m.hooks = {v: k for k, v in self.SS.ROUTINES.items()}
+        m.put(0x80052E10, 0x80180000)                       # g_PrimNext
+        m.put(self.g['LINKED_ORDERING_TABLE'], 0x80170000)
+        m.put(self.g['LINKED_XA_TRACK'], 13, 2)             # the select music plays
+        m.put(self.g['LINKED_CE_MARKER'], 0, 1)
+        m.put(self.SCREEN, 3)                               # SelectState_StageSelect
+        m.put(self.SCREEN + 0x10, 0xFFFFFF)
+        m.put(self.STAGE_CURSOR + 0x18, 99, 1)
+        m.put(self.STAGE_CURSOR + 0x1D, stage, 1)
+        m.put(self.STAGE_CURSOR + 0x1E, 1, 1)               # CURSOR_CHOOSING
+        return m
+
+    def frame(self, m, p1=0, p2=0):
+        pad = self.g['LINKED_PAD']
+        m.put(pad + 2, p1, 2); m.put(pad + 10, p2, 2); m.put(pad, 0, 2); m.put(pad + 8, 0, 2)
+        m.calls.clear()
+        m.run(struct.unpack_from('<I', self.parts[0][1], 4)[0])
+        return m.calls
+
+    def is_open(self, m):
+        return m.get(self.SS.PACKAGE_ADDR + 13, 1)
+
+    def test_select_opens_the_songs_and_cross_picks_one_for_the_match(self):
+        stage, g = self.lists[2]
+        tracks = [e['track'] for e in g['entries']]
+        m = self.machine(stage)
+        self.frame(m, p2=self.SELECT)                       # either player steers, as the native stage select
+        self.assertEqual(m.get(self.STAGE_CURSOR + 0x18, 1), 0, 'the preview shakes as a decided stage does')
+        for _ in range(8):                                  # the box opens; the ring and native keys are stripped
+            self.frame(m, p1=self.CROSS)
+            self.assertEqual(m.get(self.g['LINKED_PAD'] + 2, 2), 0)
+            self.assertEqual(self.is_open(m), 1)            # (the flag follows the box from the next frame)
+        self.assertEqual(m.get(self.STAGE_CURSOR + 0x1E, 1), 1)
+        self.frame(m, p1=self.DOWN)
+        self.frame(m, p1=self.CROSS)
+        self.assertEqual(m.get(self.song_ram + 2, 2), tracks[1] | (tracks[0] + 1) << 8)
+        self.assertEqual(m.get(self.STAGE_CURSOR + 0x1E, 1), 3, 'the stage is decided as Cross decides it')
+        self.frame(m)
+        self.assertEqual(self.is_open(m), 0)
+
+    def test_circle_closes_the_list_without_a_choice(self):
+        stage, _ = self.lists[0]
+        m = self.machine(stage)
+        self.frame(m, p1=self.SELECT)
+        for _ in range(8):
+            self.frame(m)
+        self.assertEqual(self.is_open(m), 1)
+        self.frame(m, p1=self.CIRCLE)
+        for _ in range(9):                                  # the box closes, then the ring is back
+            self.frame(m)
+        self.assertEqual(self.is_open(m), 0)
+        self.assertEqual(m.get(self.song_ram + 2, 2), 0)
+        self.assertEqual(m.get(self.STAGE_CURSOR + 0x1E, 1), 1)
+
+    def test_circle_is_back_on_the_stage_ring(self):
+        stage, _ = self.lists[0]
+        for p1, p2 in ((self.CIRCLE, 0), (0, self.CIRCLE), (self.CIRCLE | self.CROSS, 0)):
+            m = self.machine(stage)
+            self.frame(m, p1=p1, p2=p2)
+            pad = self.g['LINKED_PAD']
+            for side, p in ((0, p1), (1, p2)):
+                got = m.get(pad + 2 + 8 * side, 2)
+                self.assertEqual(got, (p & ~self.CIRCLE) | (self.TRIANGLE if p & self.CIRCLE else 0), (p1, p2))
+            self.assertEqual(self.is_open(m), 0)
+
+    def test_random_offers_no_list_whatever_stage_it_shows(self):
+        """RANDOM (the ring's last slot): the native select cycles the cursor's stage id there every frame; Select must
+        not open the songs of whichever stage it shows (runtime 2026-11-19)."""
+        last = len(self.SS.port_registry_ring()) - 1
+        for stage, _ in self.lists[:3]:
+            m = self.machine(stage)
+            m.put(self.STAGE_CURSOR + 0x1A, last, 1)
+            self.frame(m, p1=self.SELECT)
+            self.frame(m)
+            self.assertEqual(self.is_open(m), 0, stage)
+            m.put(self.STAGE_CURSOR + 0x1A, last - 1, 1)  # the slot before it, same stage id: the list opens
+            self.frame(m, p1=self.SELECT)
+            self.frame(m)
+            self.assertEqual(self.is_open(m), 1, stage)
+
+    def test_a_stage_without_songs_and_a_new_select_offer_nothing(self):
+        stages = {s for s, _ in self.lists}
+        lone = next(s for s in range(31) if s not in stages)
+        m = self.machine(lone)
+        self.frame(m, p1=self.SELECT)
+        self.assertEqual(self.is_open(m), 0)
+        m = self.machine(self.lists[0][0])
+        m.put(self.song_ram + 2, 0x0312, 2)                # an earlier select's choice
+        self.frame(m)
+        self.assertEqual(m.get(self.song_ram + 3, 1), 0, 'a new select clears the forced song')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -49,6 +49,19 @@ The cut to the backstory happens during the black frames around the first backst
 stopped by its length at timer 2274, request 2310, CG fades in by 2354); the cut back is at the E03/E04
 request (Heat 7146: black at 7138, studio by 7184).
 
+## Full-screen pictures and WIDESCREEN (2026-11-19)
+
+Readable C: [readable/ending_pictures.c](readable/ending_pictures.c) (Confirmed from the USA bytes): the display pass
+`0x80093428..0x80093924` (16 slots; type 4 = image list, 0..7 through the jump table `0x8008F7C4`, whose entry 4 is
+unreachable; the CG slideshow is types 2 and 3, one SPRT each into the HUD table), then the frame's camera director
+call at `0x80093AE8`. The stage keeps rendering in 3D under the pictures, so with WIDESCREEN on each picture was
+squeezed to the 4:3 centre with the stage showing at the sides.
+
+NEW CE (`tools/ending_ws_bars.py`, Stage Play edits, test `tools/test_ending_ws_bars.py`): types 2/3 set a flag in the
+unreachable type-4 slot; `CE_EndingPictureFrame` (`0x800926C8`, in the space `ending_pointers.patch` skips) runs the
+camera director and then, on a picture frame, clears the camera's 3D mark, so WIDESCREEN shows the frame pillarboxed
+(black sides) and unsqueezed. Types 0/1 (no script uses them for a full-screen picture) and 5..7 are unchanged.
+
 ## Open
 
 - `0x80092000..` post-processing in `EndingBank_Load` not read in detail.

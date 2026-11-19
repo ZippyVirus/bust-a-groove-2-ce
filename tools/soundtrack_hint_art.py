@@ -7,6 +7,11 @@ plays and stops; the Triangle icon is still built here but no longer uploaded). 
 they exist (L, A from CANCEL; T from EXIT; O from OK) and P, Y, S drawn in the same strokes and shade ramp; the Square
 icon is the Cross icon's disc with a square drawn in the Cross glyph's shades.
 
+2026-11-19 (user: the VERSUS stage select opens a stage's songs with Select; the game has no Select button graphic, so
+one is made): 'sel', the Select button as a slim capsule (the DualShock's) in the icon sheet's disc grey with its rim
+shade, on the Square icon's palette; 'songs', SONGS in the Options letters (S drawn, O from OK, N from CANCEL) and a G
+drawn from their C with a bar at mid height.
+
     python tools/soundtrack_hint_art.py      writes a 4x preview PNG to BAG2_build/generated/select_soundtrack/
 """
 from pathlib import Path
@@ -90,8 +95,18 @@ def art():
             if yy in (3, 10) or xx in (3, 4, 15, 16):
                 sq[yy, xx] = bright if yy in (3, 10) or xx in (3, 16) else mid
     rows = [iclut[r * 16:(r + 1) * 16] for r in range(3)]
+    sel = np.zeros_like(sq)                                  # the Select button: a capsule 16 x 6 in the 20 x 14 cell
+    rim, fill = int(cross[4, 0]), int(sq[2, 10])             # the disc's rim shade (its left edge) and its grey
+    for yy in range(4, 10):
+        for xx in range(2, 18):
+            end = yy in (4, 9)
+            if end and xx in (2, 17):
+                continue                                     # rounded ends
+            sel[yy, xx] = rim if end or xx in (2, 17) else fill
+    g = c.copy()                                             # G: the C with a bar into its mouth at mid height
+    g[4, 8:14] = [8, 12, 12, 15, 12, 11]
     return dict(tri=(tri, rows[2]), sq=(sq, rows[1]), play=(word([P, l, a, Y]), wclut[:16]),
-                stop=(word([S, t, o, P]), wclut[:16]))
+                stop=(word([S, t, o, P]), wclut[:16]), sel=(sel, rows[1]), songs=(word([S, o, n, g, S]), wclut[:16]))
 
 
 if __name__ == '__main__':
@@ -99,14 +114,14 @@ if __name__ == '__main__':
     import tim2png
     a = art()
     pieces = []
-    for key in ('tri', 'play', 'sq', 'stop'):
+    for key in ('tri', 'play', 'sq', 'stop', 'sel', 'songs'):
         idx, clut = a[key]
         rgba = np.zeros(idx.shape + (4,), np.uint8)
         for v in range(16):
             r, g, b, al = tim2png.c16(int(clut[v]))
             rgba[idx == v] = (r, g, b, 255 if v else 0)
         pieces.append(Image.fromarray(rgba, 'RGBA'))
-    W = sum(p.width for p in pieces) + 6 * 3; H = 14
+    W = sum(p.width for p in pieces) + 6 * (len(pieces) - 1); H = 14
     sheet = Image.new('RGBA', (W, H), (60, 35, 102, 255)); xx = 0
     for p in pieces:
         sheet.alpha_composite(p, (xx, (H - p.height) // 2)); xx += p.width + 6

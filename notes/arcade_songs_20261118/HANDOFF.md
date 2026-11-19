@@ -292,3 +292,76 @@ Build `BAG2_build/tests/arcade-8` (BIN d9e0862251c4...), gate 933 OK. Runtime `r
 `stage_soundtrack_rt.json`: state 3 at entry, heading in VRAM = the export, the ring offers exactly 0..11, 20, 21, 23,
 24 (no RANDOM, Pander included), Comet's box: bars 100/100/0/0 (arcade songs 0: stage not cleared on this card),
 Square 207 then 13, Triangle closes, Pander's list opens, Triangle on the stage select returns to SOUND OPTION.
+
+### Follow-ups 2026-11-19 (user), round 4: VERSUS song list, Circle is back, WIDESCREEN ending bars
+
+- **VERSUS stage select inherits the SOUNDTRACK menu** (user). `pool_frame` (select_variants.c) now runs the SOUNDTRACK
+  package in game type 2 as well as on marker 5; `CE_Pool_SelectUpdate` (select_pool.c) always calls `pool_frame`,
+  which decides (pool editor 4, SOUNDTRACK 5, VERSUS, else nothing; GCC's tail duplication had pushed the old shape to
+  0x744 of 0x700 B). Cross on a stage decides it as before: the match's song is rolled by the SOUNDTRACK weights; RANDOM
+  is a random stage with a song rolled from its pool. **Select** on a stage with two or more songs (user: not
+  Triangle, which is the native back) opens its list with the difficulty-box animation; new hint "Select SONGS" under
+  the stage name (capsule glyph built from the BAG2 hint pieces, `soundtrack_hint_art.py` 'sel'/'songs'); Square
+  previews; Cross makes the focused song the match's: `choose()` writes Song_Ram[2] = track, [3] = the group key + 1,
+  and `Song_SceneEntry` (soundtrack_pick.c, 7 instructions) turns [3] into the new scene's roll ([1]) so `Song_Pick`
+  returns it without a draw; no weight editing in VERSUS. Select init clears [3].
+- **RANDOM has no list.** Runtime (arcade-9) showed the native stage select cycling the stage cursor's stage id every
+  frame on RANDOM (4, 2, 13, 17, 22, 7), so Select there opened (and the hint showed) whichever stage was under it.
+  `vs_list()` (gap r) returns -1 on the ring's last slot; Select and the VERSUS hint use it. Test
+  `test_random_offers_no_list_whatever_stage_it_shows`.
+- **Circle is back, never a confirm** (user): on the VERSUS ring Circle becomes the native Triangle (back to the
+  dancers) and is stripped; in the list Circle closes it (as Triangle); on the SOUNDTRACK bar Circle closes the bar.
+- **Space.** The package's functions that only the two selects run (open_list, stage, choose, small_text,
+  Soundtrack_Hint, shadow) moved to a resident gap **r** 800A7600..800A7EFF (after the Select Extension package, before
+  CE Select Assets; `runtime/ram_canary.py`: untouched through the VERSUS select and the SOUNDTRACK screen, overwritten
+  only by the match overlay after the exit). Its bytes travel as HUD pack child 15 (`select_soundtrack.resident_code()`)
+  and the preloader copies them, then FlushCache (8004B60C). The preloader runs for marker 5 or game type 2; the art
+  child begins with its own upload table (u32 count, then {RECT, offset}); the heading upload is last and skipped in
+  VERSUS. Korean titles moved to VRAM rows 240..255 ((783..896), (912..946), (960..1024)): row 511 x 512..747 is the
+  VERSUS stage preview's CLUT (`runtime/vs_row511_test.py`). Variant package: panel_open() and the marker-5 entry filter
+  removed (SOUNDTRACK no longer shows characters), 7,416 / 7,680 B.
+- **WIDESCREEN ending pictures** (user: the slideshow showed the show stage beyond the pillarbox). Decompiled the
+  ending display pass (Ending_Update 800927F8: 80093428..80093924, jump table 8008F7C4; the CG slideshow is display types
+  2 and 3, one SPRT each into the HUD table; entry 4 of the table is unreachable) and the camera director call 80093AE8:
+  `decomp/endings/readable/ending_pictures.c`, `decomp/endings/annotations.json`. NEW `tools/ending_ws_bars.py`:
+  types 2/3 jump to the old type-4 slot, which sets a flag byte (80092704); 80093AE8 calls `CE_EndingPictureFrame`
+  (800926C8, the dead tail of the no-ending set-up code that ending_pointers.patch skips), which runs Exe_FrameUpdateA
+  and on a picture frame clears the flag and the camera's 3D mark (8005E4E2, relinked to 8005F982): CE_WsPutDispEnv then
+  shows the frame through the pillarbox DISPENV (black sides) and the HUD squeeze skips it. Every real ending script
+  uses only types 2..7 for full-screen content. Guarded offline edits (5 sites, each retail or already applied),
+  receipt `decomp/widescreen/ending_bars.json`, `tools/test_ending_ws_bars.py` in the build gate (references into the
+  cave over every Studio component; unicorn: picture frames drop the mark, other frames keep it).
+- Tests changed because the behaviour changed: test_pool_variant_shading (marker 4 set; new: other selects leave the
+  pool alone), test_song_title (HUD child 15), test_ported_end_shots (entry_ok text), test_port_registry (Song_SceneEntry
+  window 28 B). New: test_sound_soundtrack `Versus` (4: Select opens, Cross picks for the match, Circle closes, Circle is
+  back on the ring, no list = no box, new select clears the choice), test_soundtrack_songs
+  `test_a_versus_song_choice_becomes_the_next_scenes_roll`, test_ending_ws_bars (5).
+- Pre-existing failures, not from this branch (same at 3c7aa22): test_select_variants registry counts (4, stale after
+  the 1G ports), test_ce_c_functions translation units 21 vs 20. Neither is in the gate.
+
+Build `BAG2_build/tests/arcade-10`: BIN sha256 `f3e095b1f37dc21bd3144b6205fcc0b2895d616e94bda80f5813ec41615a3ccc`,
+319,625 sectors, gate 939 OK (`build10.log`; arcade-9 before the RANDOM fix: 938 OK after two pinned tests were updated,
+`build9.log`). The relink retargets the stub's mark store to 8005F982 (`lui 0x8006 / sh -0x67E`, checked in the image).
+Runtime (own DuckStation 2491, private card, cold boots, real pads on both controllers):
+- `runtime/vs_songs_rt.py list` -> `vs_songs_rt.json`: Title > VS, both dancers, stage select; a one-song stage (17):
+  no hint, Select opens nothing; Comet's stage: "Select SONGS" hint, Select opens the list (ui LIST, open 1), Down +
+  Square previews 18 with the STOP hint, Circle closes the list (no choice, preview stopped, XA back to 13), Circle on
+  the ring returns P1 to the dancers (select state 1); back on the stage select, Select, Down, Cross: Song_Ram 2..3 =
+  12 03, the match plays track 18 and Song_Ram 1..2 = 03 12 (the forced roll). The 8-frame opening is faster than an
+  MCP screenshot (only the open box captured; the unit test covers the frames).
+- `vs_songs_rt.py random` (arcade-10): on RANDOM the cursor's stage id cycles (7, 10, 24, 8, 25, 9), Select opens
+  nothing; Cross: a random stage (4) and the song rolled from its list (track 4, Song_Ram 1..2 = 05 04).
+- `runtime/st_circle_rt.py` -> `st_circle_rt.json`: SOUNDTRACK screen: the Korean block (rows 240..255) unchanged after
+  walking all 16 offered stages (every preview uploaded), Heat's Korean title draws; Cross opens the bar, Circle closes
+  it (LIST), Circle closes the list, Circle on the stage select leaves for SOUND OPTION (state 21, submenu 1).
+- `runtime/ending_ws_rt.py 0` -> `ending_ws_rt.json` (Heat's ending, WIDESCREEN bit set in RAM only): every sampled CG
+  frame reads ws_drawn3d = ws_shown3d = 0 (pillarbox) and its screenshot has black sides; the studio scenes stay 3D.
+  The unfixed candidate (d9e08622) shows the stage's wall and floor beside the same picture
+  (`shots/ending_ws_before_0_picture_t2999.png` vs `shots/ending_ws_arcade9_0_picture_t2963.png`). Dense run (speed 1,
+  timer 2200..7300, 154 picture samples): the only 3D samples are the CG-bank load stalls (timer 3277, 3906, 6126,
+  7153), where 801C9E94 = 0xFF000 (fully faded; the display pass draws nothing) and the screen is black
+  (`runtime/ending_stall_probe.py`, `shots/stall_a9_*`).
+- Live Studio still lacks this round (offline edits.json only): `tools/ending_ws_bars.py --apply`, the C import
+  (BAG2CE_CompileC sync; offline equivalent `c_import_offline.py`), `tools/select_soundtrack.py --apply`, and the
+  renames in `decomp/endings/annotations.json` (Ending_Update, EndingBank_Load, EndingStage_Command,
+  CE_EndingPictureFrame).

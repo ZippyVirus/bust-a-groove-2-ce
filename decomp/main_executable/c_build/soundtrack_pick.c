@@ -213,14 +213,19 @@ __asm__(".section .text.Song_XaHook,\"ax\",@progbits\n"
         ".set reorder\n"
         ".previous\n");
 
-/* Scene_LoadStep 80033324's first word jumps here (it jumped to Roster_SceneEntry): a0 == 0 starts a scene. */
+/* Scene_LoadStep 80033324's first word jumps here (it jumped to Roster_SceneEntry): a0 == 0 starts a scene. The new
+ * scene's roll is cleared, unless the VERSUS stage select chose a song (2026-11-19, select_soundtrack.c choose()):
+ * Song_Ram[3] = its group's key + 1 and Song_Ram[2] = the track; the scene then starts as if that track was rolled,
+ * so Song_Pick returns it for that key. Song_Ram[3] is consumed here (once). */
 __asm__(".section .text.Song_SceneEntry,\"ax\",@progbits\n"
         ".globl Song_SceneEntry\n"
         ".set noreorder\n"
         "Song_SceneEntry:\n"
         "    bnez  $a0, 1f\n"
         "    lui   $t0, %hi(Song_Ram)\n"
-        "    sb    $zero, %lo(Song_Ram + 1)($t0)\n"
+        "    lbu   $t1, %lo(Song_Ram + 3)($t0)\n"   /* a chosen song's key + 1, or 0 */
+        "    sb    $zero, %lo(Song_Ram + 3)($t0)\n"
+        "    sb    $t1, %lo(Song_Ram + 1)($t0)\n"   /* rolled: the chosen key, or none */
         "1:  j     Roster_SceneEntry\n"
         "    nop\n"
         ".set reorder\n"

@@ -124,7 +124,8 @@ class Built(unittest.TestCase):
         self.assertEqual(word, 0x08000000 | (syms['Song_SceneEntry'] >> 2) & 0x3FFFFFF)
         jump = struct.pack('<I', 0x08000000 | (entries['Roster_SceneEntry'] >> 2) & 0x3FFFFFF)
         entry = at(syms['Song_SceneEntry'])
-        self.assertIn(jump, self.exe[entry:entry + 16])
+        # 2026-11-19: 7 instructions (it also hands a VERSUS song choice, Song_Ram[3], to the new scene's roll)
+        self.assertIn(jump, self.exe[entry:entry + 28])
         code, _ = roster.compile_code()
         self.assertEqual(self.exe[at(roster.code_start()):at(roster.code_start()) + len(code)], code)
 
