@@ -213,3 +213,29 @@ Studio lock, export, candidate rebuild, cold boot. Allocations taken: the XA nam
 `tools/xa_track_map.py`; B now 8001F720..8001F7DF), Song_Ram + 56..119 (ChartBuf), row-212 gaps b/c/e/f and the new gap h
 800F5DC0..800F5DFF (five select functions), title band B x 192..217 (the stage slot), select-screen VRAM x 549..752 rows
 496..511 (Korean titles, SOUNDTRACK screen only), HUD pack child 14, one BUST2.BIN file-directory row (the chart row).
+
+### Merge with candidate-20261110 1b448ef (2026-11-19)
+
+User request 2026-11-19: arcade songs default to weight 25, the original US/JP songs 100 (commit 16fe774), then merge
+and build the candidate. Merged the SOUNDTRACK follow-ups (Square plays and stops, confirm-sound start delay, no bar
+shake, new card tint, measured tempos). Resolution:
+- `select_soundtrack.c`: the follow-ups kept; gap placement re-balanced (package 3,880 / 3,904 B): `weight`, `set_ui` in
+  gap e, `strip_w` in h, `offered` in d, `sfx` in b, `list_of` in the new gap **i** 800D90A0..800D90FF (the padding
+  between the Heat portrait TIM, 0x90A0 bytes from 800D0000, and the 1st Groove texels at 800D9100; select_variants
+  attach() refuses overlaps).
+- `select_soundtrack.data_header`: a group's other owners share its song rows (identical bytes; 19 rows, 114 B).
+- `soundtrack_preload.c` `Soundtrack_Hint`: two passes (Square, then PLAY or STOP) instead of three with a skip, the
+  same pieces drawn; 8 B for the Korean block upload.
+- `soundtrack_songs.json`: the candidate's 16 runtime tempos kept; the other 26 entries' tempos READ statically from the
+  same Chart_Load headers (the stage overlay chart g_ChartTable points into; Pander from its stage rows 238..240; the
+  arcade charts via ChartFor). The static read reproduces all 16 runtime values exactly, and the arcade first
+  beats / beat counts equal kr_rt.json's runtime reads. `test_sound_soundtrack` tempo bound 160 -> 170 BPM (Pander's
+  chart 160.5, its Korean song 164.2).
+- `edits.json`: every candidate change was inside CE Select Assets and Hooks; reset to this branch's side and
+  re-imported offline from the merged sources (`select_soundtrack.py --offline`).
+Build `BAG2_build/tests/arcade-4`: BIN sha256 f710b3e2d7af..., 319,622 sectors (unchanged), gate 930 OK; the image
+tests (song charts, XA map, soundtrack, titles) 77 OK against it. Runtime (cold boot, private card) `runtime/merge_rt.py`
+-> `merge_rt.json`: SOUNDTRACK bars of Heat, Comet, Robo-Z, Hiro read 100 for originals and 25 for every arcade entry;
+Square plays the Korean entry (218, 207, 217, 180) with the STOP hint, Square again returns to 13 with PLAY, Triangle
+closes the list; save tail untouched; Korean VRAM block intact after browsing every cell. `kr_roboz`: track 217, arcade
+chart (35, 300), slot title.

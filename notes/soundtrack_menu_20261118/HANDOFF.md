@@ -168,3 +168,49 @@ Live Studio NOT updated: the Studio import (sound_soundtrack --apply, select_sou
 widescreen / debug_page) under the ghidra lock is still to do; candidate builds read the merged offline edits.json.
 Remaining binary dependencies: Song_Table has room for about three more entries (arcade tracks need a bigger home);
 the BGM TEST heading/page-2 assets stay in the generator baseline unused.
+
+## Follow-up 2026-11-18 (late): six user changes and the card colour
+
+From the user via the planning session (local_ff1c08c1), plus the card colour asked here directly. Committed 3b8c6ba
+on the feature branch; then (user: "Merge and push", 2026-11-19) cherry-picked onto the rewritten candidate line as
+a117b03 (edits.json auto-merged; a repeat select_soundtrack --offline plan was empty), candidate rebuilt: gates OK,
+886 port tests OK, BAG1 checks passed for all 12 ports, BIN SHA256
+`1252a61767a64b909ad47f3448674911ce60dd7c80dfea36a881f16f036a026d`, mirrored into BAG2_build/candidate, synced to
+OneDrive; cold boot rt_followup.py on it (Square PLAY/STOP, 0 frames without a track, Triangle closes, card #6475BE,
+both memory cards byte-identical). Pushed origin/candidate-20261110 e8dddcb..a117b03, then this record. Not published;
+the live Ghidra Studio still lacks the SOUNDTRACK edits.
+
+1. **Song tempos (BPMs) in the menu's data.** `tools/soundtrack_songs.json` entries carry `tempo` [first beat, beat
+   length] in XA clock ticks, and `select_music` (track 13). All 16 stage songs are MEASURED from the chart the game
+   loads for them (`runtime/rt_tempo.py`, 16 cold-boot Debug Stage Select matches, the entry forced by its weight;
+   `runtime/rt_tempo.json`): Comet 125.41 BPM, Kelly 100.30, Shorty 120.36, Kitty-N 132.36, Kelly (1G) 104.21,
+   Shorty (1G) 132.18, Kitty-N (1G) 132.38 US / 132.45 JP (its own JP chart, first beat 1065), Capoeira (1G) 110.31.
+   Every other JP song plays its stage's chart. The select music has no chart: its tempo is MEASURED from the XA
+   audio (`tools/xa_tempo.py`, 147.29 BPM; the stronger 73.6 BPM pulse falls on every other beat), scaled by the
+   chart/audio ratio of the four BAG2 stage songs (audio 100.00/120.01/131.99/125.04 vs charts 100.30/120.36/132.36/
+   125.41: the clock counts at the ~59.83 Hz frame rate) to 24.371 ticks; its first beat (15.5) is an ESTIMATE
+   (audio phases disagree with the charts by up to half a beat on the other songs). The generator keeps the first
+   beat modulo the beat length (the package's u16 8.8). Not checked by eye against the music.
+2. **RARELY / OFTEN** at 0xB0 (between the hint's 0x80 and the 0xE0 the user found too bright).
+3. **Square alone** plays the focused song and, on that song again, stops it; the hint is "Square PLAY", or "Square
+   STOP" while the focused song plays (Triangle icon no longer uploaded; HUD pack child 13 smaller). Triangle closes
+   the list as before the PLAY/STOP change (my choice, the user did not say), Circle also closes it.
+4. **No bar shake** (st.shake removed).
+5. **The panel vanishing on a preview start.** Frame by frame (`runtime/rt_vanish2.py`, the earlier image) a start
+   held the game for 22 frames: `play()` called Xa_SeekFile, whose CdlSeekL waits for the seek (CdControlB), then
+   Xa_Play. The emulator showed a frozen, complete screen, not missing elements; I could not reproduce elements
+   disappearing. Fix: no Xa_SeekFile (Xa_Play's CdlReadS seeks by itself): 1 frame without a track now
+   (`runtime/rt_followup.py`). Whether the user's setup still shows a vanish is unverified.
+6. **Confirm sound first.** Square plays the confirm sound at once and starts the track START_DELAY = 12 frames later
+   (the select music keeps playing meanwhile; measured: track switch at frame 15 after the press). Before, the sound
+   was keyed after the 22-frame hold. Not checked by ear (the MCP SPU state has no voice list).
+7. **Card colour** = the portrait backdrop behind Comet (#6477C0 measured): modulation 0x4A/0x46/0x6A, card measured
+   #6475BE on the emulator output.
+
+Space: main 3840/3904 (strip/set_ui/weight moved to gaps b/f/e), preloader 1228/1232.
+Build: feature worktree test image `BAG2_build/tests/soundtrack-3`, ce_build gates OK, 885 port tests OK, BAG1 checks
+passed for all 12 ports, BIN SHA256 `bdef83df0419b8b126200b68ec9067a98062d7e3c34c6c664263cf75ca79d593`.
+Cold boot (own DuckStation, MCP 2471, real pad input): rt_followup.py shots fu_* (list with PLAY, STOP while playing,
+PLAY after Square again, bar moving, Triangle closes); persistent memory card byte-identical before and after.
+Not tested this round: the other menu paths (Options launch/return, save on exit, matches with saved weights) were
+not rerun; their code is unchanged except `play()` (also used for the select music after a song ends).

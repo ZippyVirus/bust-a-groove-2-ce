@@ -43,7 +43,7 @@ extern int PolyFT4_DrawRect(u8 r, u8 g, u8 b, int x0, int y0, int x1, int y1, u8
                             u8 th, unsigned short tpage, int semi, u32 *ot);           /* select 80095830 */
 typedef struct { char *name; s16 a, b, c, d, e; u8 u, v; s16 w, h; unsigned short clut, tpage; } FontSheet;   /* TimSprite */
 #define LABEL_PALETTE 5                                    /* select_variants.c HINT_PALETTE */
-#define LABEL_BRIGHT  0xE0                                 /* brighter than the hint (0x80) on the deep blue card (user) */
+#define LABEL_BRIGHT  0xB0                                 /* between the hint's 0x80 and the 0xE0 the user found too bright */
 
 void Soundtrack_SelectPreload(void)
 {
@@ -99,16 +99,18 @@ void Soundtrack_SmallText(const char *text, int x, int y, int right)
     }
 }
 
-/* The SOUNDTRACK list's controller hint, "Triangle PLAY  Square STOP" in the Options screen's own prompt art (tools/
- * soundtrack_hint_art.py), drawn texel for texel with its end at x where the variant hint ends (user, 2026-11-18), icons
- * 14 rows from y, words centred on them. NEW CE. */
-void Soundtrack_Hint(int x, int y)
+/* The SOUNDTRACK list's controller hint in the Options screen's own prompt art (tools/soundtrack_hint_art.py): "Square
+ * PLAY", or "Square STOP" while the focused song plays (user, 2026-11-18: Square alone plays and stops; the Triangle PLAY
+ * piece is gone). Texel for texel, the square 14 rows from y at a fixed place, the word centred on it; the longer word
+ * ends at x, where the variant hint ends. NEW CE. */
+void Soundtrack_Hint(int x, int y, int stop)
 {
     const short *p;
     int k;
     x -= HINT_W;
-    for (k = 0; k < 4; k++) {
-        p = hint_piece[k];
+    for (k = 0; k < 2; k++) {
+        p = hint_piece[k + (k & stop)];     /* Square, then PLAY (piece 1) or STOP (piece 2); stop is 0 or 1. 2026-11-19:
+                                             * two passes instead of three with a skip, 8 bytes for the arcade titles */
         PolyFT4_DrawRect(0x80, 0x80, 0x80, x + p[5], y + p[6], x + p[5] + p[2], y + p[6] + p[3], p[0], p[1], p[4], p[2],
                          p[3], HINT_TPAGE, 0, *(u32 * volatile *)LINKED_FONT_OT_TOP);
     }

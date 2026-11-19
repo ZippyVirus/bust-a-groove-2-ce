@@ -34,7 +34,7 @@ def package_symbols():
 
 SYM = package_symbols()
 ST = SYM.get('st')
-FIELDS = ['ui', 't', 'list', 'inited', 'saved', 'bar_t', 'shake', 'repeat', 'hold', 'focus', 'preview', 'pos',
+FIELDS = ['ui', 't', 'list', 'inited', 'saved', 'bar_t', 'start_t', 'repeat', 'hold', 'focus', 'preview', 'pos',
           'marquee', 'marquee_wait', 'value']
 
 

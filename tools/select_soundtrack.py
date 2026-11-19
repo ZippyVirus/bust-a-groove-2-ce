@@ -32,9 +32,11 @@ PACKAGE_ADDR, PACKAGE_LIMIT = 0x800E60C0, 0x800E7000     # select_soundtrack.h; 
 # Smaller row-212 gaps for single functions (section .text.gap.<name>): the unused tails of the 0x3000 slots of the
 # 11704-byte (0x2DB8) stage-preview TIMs and the gap after the ROBO-Z name image. Each part is checked against its gap.
 # h (2026-11-19): the tail of Capoeira (1G)'s preview slot (the TIM ends 800F5DB8; Robo-Z (1G)'s starts 800F5E00).
+# i (2026-11-19): after the Heat portrait TIM (select_variants.heat_portrait, 0x90A0 bytes from 800D0000: ends 800D90A0)
+#   up to the 1st Groove texels (FIRST_GROOVE_PIXELS 800D9100); zero padding before (select_variants.attach checks overlap).
 GAPS = {'a': (0x800E9DC0, 0x800EA000), 'b': (0x800ECDC0, 0x800ED000), 'c': (0x800EFDC0, 0x800F0000),
         'd': (0x800F2DC0, 0x800F3000), 'e': (0x800DCDC0, 0x800DD000), 'f': (0x800D9E20, 0x800DA000),
-        'g': (0x800F8BB8, 0x800F8CF8), 'h': (0x800F5DC0, 0x800F5E00)}   # g: after Robo-Z (1G)'s preview (ends 800F8BB8) to the row's load budget
+        'g': (0x800F8BB8, 0x800F8CF8), 'h': (0x800F5DC0, 0x800F5E00), 'i': (0x800D90A0, 0x800D9100)}   # g: after Robo-Z (1G)'s preview (ends 800F8BB8) to the row's load budget
 PORTRAIT_CLUT = 0x800CFDC0          # 512 bytes after Heat (BAG1)'s preview: the variant package's fixture CLUT buffer
 MAGIC = 0x53540000
 ASSETS = 'CE Select Assets and Hooks'
@@ -144,9 +146,11 @@ def lists(doc=None):
 
 
 def beat(entry, default=DEFAULT_BEAT):
-    """(first beat, beat length) in XA ticks, 8.8: the registry entry's measured `tempo` [first, length]."""
+    """(first beat, beat length) in XA ticks, 8.8: the registry entry's measured `tempo` [first, length] (XA clock ticks,
+    60 a second, since Xa_Play; tempo_source says where each came from). The first beat is kept modulo the beat length:
+    the package holds it in a u16 8.8 (under 256 ticks), and the note pulses on the same grid through the intro."""
     first, length = entry.get('tempo', (0, default))
-    return int(round(first * 256)), int(round(length * 256))
+    return int(round((first % length) * 256)), int(round(length * 256))
 
 
 # The US / JP / KR tags in the titles' own arcade lettering (song_title.py strip/pieces, title palette indices), placed
@@ -226,9 +230,12 @@ def data_header(doc=None):
     doc = doc or T.load()
     recs, defines = title_records()
     tags = T.shown_tags(doc, song_title.NAMES)
-    titles, songs, rows, beats = [], [], [], []
+    titles, songs, rows, beats, firsts = [], [], [], [], {}
     for obj, ident, g in lists(doc):
-        first = len(songs)
+        if g['name'] in firsts:                         # a group's other owners share its rows (identical bytes: same
+            rows.append(f"    {{ {obj}, {ident}, {firsts[g['name']]}, {len(g['entries'])} }},   /* {g['name']} */")
+            continue                                    # slots, weights, titles; 2026-11-19, 114 bytes of the package)
+        first = firsts[g['name']] = len(songs)
         weights = T.default_weights(g)
         for e, w in zip(g['entries'], weights):
             if e['track'] not in recs:
@@ -274,7 +281,7 @@ ART_CHILD, ART_SIZE = 13, 0x2000
 # The list's controller hint (soundtrack_hint_art.py): VRAM texels right of title band B, rows 496..509 (free on this screen,
 # runtime/vram_map.txt), CLUT rows 247..249 at x 432 (under the arrow's).
 HINT_X, HINT_Y, HINT_CLUT_Y = 512, 496, 247
-HINT_ORDER = ('tri', 'sq', 'play', 'stop')
+HINT_ORDER = ('sq', 'play', 'stop')          # Square alone plays and stops (user, 2026-11-18: no Triangle PLAY)
 
 
 def art_layout():
@@ -301,10 +308,10 @@ def art_layout():
         block = np.zeros((idx.shape[0], words * 4), np.uint8)
         block[:, :idx.shape[1]] = idx
         add((x, HINT_Y, words, idx.shape[0]), S.pack4(block).astype('<u2').tobytes())
-        cy = HINT_CLUT_Y + {'tri': 0, 'sq': 1}.get(name, 2)
+        cy = HINT_CLUT_Y + {'sq': 0}.get(name, 1)
         hint[name] = ((x - 512) * 4, HINT_Y - 256, idx.shape[1], idx.shape[0], cy << 6 | 432 >> 4)
         x += words
-    for cy, name in ((0, 'tri'), (1, 'sq'), (2, 'play')):
+    for cy, name in ((0, 'sq'), (1, 'play')):
         add((432, HINT_CLUT_Y + cy, 16, 1), b''.join(int(v).to_bytes(2, 'little') for v in art[name][1]))
     if S.SLOT_TRACKS:                                 # the Korean songs' titles (2026-11-19, korean_layout)
         add(*korean_layout()[1])
@@ -316,21 +323,21 @@ def art_layout():
 def preload_header():
     """soundtrack_preload_data.h: where the art block's pieces go in VRAM, and the hint's texture coordinates."""
     _, uploads, hint = art_layout()
-    pieces, x = [], 0                                        # gaps as the Options prompts space icon and word
-    for name, gap in (('tri', 3), ('play', 10), ('sq', 3), ('stop', 0)):
+    pieces = []                                              # the Options prompts' 3-texel gap between icon and word
+    sq_w = hint[HINT_ORDER[0]][2]
+    for name in HINT_ORDER:                                  # Square, then PLAY or STOP after it (one at a time)
         u, v, w, h, clut = hint[name]
-        pieces.append((u, v, w, h, clut, x, (14 - h) // 2))
-        x += w + gap
-    hint_w = x
+        pieces.append((u, v, w, h, clut, 0 if name == 'sq' else sq_w + 3, (14 - h) // 2))
+    hint_w = sq_w + 3 + max(hint[n][2] for n in HINT_ORDER[1:])
     out = ['/* GENERATED by tools/select_soundtrack.py (art_layout). */',
            f'#define ART_CHILD {ART_CHILD}', f'#define ART_UPLOADS {len(uploads)}',
            'static const short art_rect[ART_UPLOADS][4] = { ' + ', '.join('{ ' + ', '.join(map(str, r)) + ' }'
                                                             for r, _ in uploads) + ' };',
            'static const unsigned short art_offset[ART_UPLOADS] = { ' + ', '.join(str(o) for _, o in uploads) + ' };',
            '#define HINT_TPAGE 24                                   /* x 512, y 256: 4-bit page 8 of the lower half */',
-           '/* in drawing order (Triangle, PLAY, Square, STOP): u, v, w, h, clut, x from the hint start, y from its top */',
+           '/* Square, PLAY, STOP (one word drawn): u, v, w, h, clut, x from the hint start, y from its top */',
            f'#define HINT_W {hint_w}',
-           'static const short hint_piece[4][7] = { ' + ', '.join('{ ' + ', '.join(map(str, p)) + ' }' for p in pieces) + ' };']
+           'static const short hint_piece[3][7] = { ' + ', '.join('{ ' + ', '.join(map(str, p)) + ' }' for p in pieces) + ' };']
     return '\n'.join(out) + '\n'
 
 def toolchain_tools():

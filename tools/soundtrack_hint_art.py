@@ -2,7 +2,8 @@
 
 Options draws its prompts from BUST2.BIN entry 11: child 2 (20x42 icon sheet: Cross, Circle, Triangle, 14 rows each, one
 CLUT row per icon), child 3 (OK), child 4 (CANCEL), child 11 (EXIT), 8-row words on one CLUT. The SOUNDTRACK list shows
-"Triangle PLAY  Square STOP" at the variant hint's place (user, 2026-11-18). PLAY and STOP use the Options letters where
+"Square PLAY", or "Square STOP" while the focused song plays, at the variant hint's place (user, 2026-11-18: Square alone
+plays and stops; the Triangle icon is still built here but no longer uploaded). PLAY and STOP use the Options letters where
 they exist (L, A from CANCEL; T from EXIT; O from OK) and P, Y, S drawn in the same strokes and shade ramp; the Square
 icon is the Cross icon's disc with a square drawn in the Cross glyph's shades.
 

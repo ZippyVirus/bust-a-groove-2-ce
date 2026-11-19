@@ -210,6 +210,19 @@ class Package(unittest.TestCase):
         self.assertIn('#define ST_LEFT_LABEL "RARELY"', header)
         self.assertIn('#define ST_RIGHT_LABEL "OFTEN"', header)
 
+    def test_every_song_and_the_select_music_have_a_tempo(self):
+        """The note pulses on each song's measured beat (rt_tempo.json, xa_tempo.py; 2026-11-18): 90..170 BPM (170 since
+        2026-11-19: Pander's chart is 160.5 BPM, its Korean arcade song's 164.2), and the first beat fits the package's
+        u16 8.8 after the modulo."""
+        doc = json.loads((S.ROOT / 'tools/soundtrack_songs.json').read_text(encoding='utf-8'))
+        entries = [e for g in doc['groups'] for e in g['entries']] + [doc['select_music']]
+        for e in entries:
+            first, length = e['tempo']
+            self.assertTrue(3600 / 170 <= length <= 3600 / 90, e)
+            f, n = self.SS.beat(e)
+            self.assertTrue(0 <= f < n < 0x10000, e)
+        self.assertEqual(doc['select_music']['track'], self.SS.SELECT_MUSIC)
+
     def test_no_load_delay_hazards(self):
         """A loaded register must not be read by the next instruction (the R3000 load delay)."""
         prev = None
