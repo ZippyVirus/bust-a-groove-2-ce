@@ -145,9 +145,21 @@ the full runtime matrix above ran on the earlier images of the same branch (save
 
 ## Integration
 
-Not done yet: merge into local `candidate-20261110`, live Studio import (sound_soundtrack --apply, select_soundtrack
---apply, ce_c sync for select_panels/select_variants/select_pool/select_grid/roster, remap/widescreen/debug_page via
-sound_soundtrack's make) under the ghidra lock and export, candidate rebuild + cold boot. The offline edits in this
-branch's patches/ghidra/edits.json must come out again before --apply (the plans' old bytes are Studio's).
-Remaining binary dependencies: Song_Table has room for about three more entries (arcade tracks need a bigger home);
+Done 2026-11-18 (user: "merge and build"). Integration branch `claude/integrate-soundtrack-20261118` from
+candidate-20261110 209fa90 (WIDESCREEN prison K + Heat near-plane clipper on the DEBUG paging work): f3cf30e merges
+this branch at 46d2a60, 7cfe6f8 brings in 8a9f621 (stats card tint deep violet -> lavender ~#B8A2E8, modulation
+0x89/0x60/0x80; the user asked for the box, not the bar, which keeps the command-bar greens). Conflicts:
+`patches/ghidra/edits.json` merged byte by byte (one side's bytes taken where only it changed; no byte changed
+differently by both sides; CE Options Menus 0x6600..0x6DF0 takes the new SOUNDTRACK row, replacing the retired TWEAKS
+SOUNDTRACK code); `soundtrack_ports.c`, `soundtrack_rows.py`, `test_soundtrack_pages.py` deleted (modify/delete).
+Local `candidate-20261110` fast-forwarded to 7cfe6f8 (C:/workspace/candidate-build-20261112), then this record.
+Build (integration worktree, BAG2CE_MAIN = it, own BAG2_build, CRLF mirror applied and restored, generator CRLF-only
+rewrites checked out): `ce_build.py build --experiment community` -> gates OK, 885 port-compatibility tests OK, BAG1
+checks passed for all 12 ports; BIN SHA256 `71e0fcdf0f723428e3a477d10e230dd2e25e0ab8e624027ae0653d84034f5971`,
+mirrored into `BAG2_build/candidate` and synced by sync-rom.ps1 (OneDrive copy SHA verified).
+Cold boot (own DuckStation, MCP 2471, real pad input, no save states): ui_shots.py cand_* — SOUND OPTION > SOUNDTRACK
+opens the select, grid preview dim, list, bar draw-in/note/labels, Triangle preview track 18, Square stop -> 13,
+lavender card; persistent memory card byte-identical before and after. Not pushed, not published.
+Live Studio NOT updated: the Studio import (sound_soundtrack --apply, select_soundtrack --apply, ce_c sync, remap /
+widescreen / debug_page) under the ghidra lock is still to do; candidate builds read the merged offline edits.json.Remaining binary dependencies: Song_Table has room for about three more entries (arcade tracks need a bigger home);
 the BGM TEST heading/page-2 assets stay in the generator baseline unused.
