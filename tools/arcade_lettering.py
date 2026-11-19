@@ -256,6 +256,76 @@ class MixedLettering(Lettering):
         self.synthetic = set()
 
 
+HANGUL_FONT = 'C:/Windows/Fonts/malgunbd.ttf'
+HANGUL = (0x754D04, 0x754EE8, 0x7552CC, 0x755530, 0x7557C4, 0x755EDC)   # the all-Hangul strips (metrics sources)
+
+
+class HangulLettering:
+    """Hangul titles the arcade has no strip for (2026-11-19: Pander's and Robo-Z's Korean songs, titles from the user and
+    the wiki). The arcade's Hangul is a bitmap font with nothing to cut a new syllable from, so each syllable is drawn from
+    Malgun Gothic Bold, fitted to the Hangul strips: the same ink rows (syllable box height and top), the same stem weight,
+    the same syllable pitch and word space (measured from HANGUL), coverage in sixteenths like every strip."""
+    SS = 8
+
+    def __init__(self):
+        data = rom()
+        tops, bottoms, pitches, spaces, stems = [], [], [], [], []
+        for off in HANGUL:
+            px = whole(off, data) / 15
+            ys = np.flatnonzero((px > .5).any(axis=1))
+            tops.append(ys[0]); bottoms.append(ys[-1])
+            text = WHOLE[off].replace(' ', '')
+            words = WHOLE[off].split(' ')
+            ink = np.flatnonzero((px > .02).any(axis=0))
+            gaps = [ink[i + 1] - ink[i] for i in range(len(ink) - 1) if ink[i + 1] - ink[i] > 1]
+            space = max(gaps) - 1 if len(words) > 1 else None
+            if space is not None:
+                spaces.append(space)
+            width = px.shape[1] - (space or 0)
+            pitches.append(width / len(text))
+            rows = (px > .5).sum(axis=1)
+            stems.append(float(np.median(rows[rows > 0])))
+        self.top, self.bottom = int(np.median(tops)), int(np.median(bottoms))
+        self.pitch = float(np.median(pitches))
+        self.space = int(round(np.median(spaces))) if spaces else 5
+        self.m = dict(top=self.top, bottom=self.bottom, pitch=round(self.pitch, 2), space=self.space)
+
+    def syllable(self, ch):
+        from PIL import Image, ImageDraw, ImageFont
+        SS = self.SS
+        h = self.bottom - self.top + 1
+        f = ImageFont.truetype(HANGUL_FONT, 100)
+        bb = f.getbbox('한')                                 # a full-height syllable sets the scale
+        size = int(round(100 * h / (bb[3] - bb[1]) * SS))
+        f = ImageFont.truetype(HANGUL_FONT, size)
+        bb = f.getbbox(ch); ref = f.getbbox('한')
+        w = bb[2] - bb[0] + 2 * SS
+        img = Image.new('L', (w, ROWS * SS), 0)
+        # A 1/8 px stroke and a contrast curve give the strips' bold 2-px strokes while dense syllables (름 발 명 택)
+        # keep their gaps; a 2/8 px stroke matched the total ink better but clogged them (previews compared 2026-11-19).
+        ImageDraw.Draw(img).text((SS - bb[0], self.top * SS - ref[1]), ch, font=f, fill=255, stroke_width=1, stroke_fill=255)
+        a = np.asarray(img.resize((max(1, w // SS), ROWS), Image.BOX), float) / 255
+        a = np.clip((a - .2) / .45, 0, 1)
+        xs = np.flatnonzero((a > .02).any(axis=0))
+        return a[:, xs[0]:xs[-1] + 1]
+
+    def render(self, text):
+        cols, x = [], 0.0
+        for ch in text:
+            if ch == ' ':
+                x += self.space
+                continue
+            g = self.syllable(ch)
+            cols.append((int(round(x + (self.pitch - g.shape[1]) / 2)), g))
+            x += self.pitch
+        width = max(c[0] + c[1].shape[1] for c in cols)
+        out = np.zeros((ROWS, width))
+        for x0, g in cols:
+            out[:, x0:x0 + g.shape[1]] = np.maximum(out[:, x0:x0 + g.shape[1]], g)
+        xs = np.flatnonzero((out > .02).any(axis=0))
+        return out[:, xs[0]:xs[-1] + 1]
+
+
 def indices(cov):
     """Coverage -> arcade indices 0..15."""
     return np.clip(np.round(cov * 15), 0, 15).astype(np.uint8)

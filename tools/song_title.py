@@ -87,7 +87,10 @@ NAMES = {0: 'THE HEAT IS ON', 1: 'HERE COMES TROUBLE', 2: 'MAGIC TOWER', 3: 'GOT
 # longer fits the two resident VRAM bands (1,025 of 928 words after sharing; measured 2026-11-18), so they wait for a
 # loader that uploads only the current stage's arcade titles.
 KOREAN_NAMES = {218: '많이많이', 178: '우리는', 207: 'DOC와 춤을', 215: '여름 이야기', 196: '그래', 213: '3!4!',
-                194: '이브의 경고', 180: 'LOVE IS', 204: 'We Are The Future', 212: '행복', 211: 'Unknown', 217: 'Unknown'}
+                194: '이브의 경고', 180: 'LOVE IS', 204: 'We Are The Future', 212: '행복',
+                # no strip in the arcade (Pander and Robo-Z are not on its stage select): Pander's from the user
+                # (2026-11-19), Robo-Z's the wiki's other Korean title by elimination; lettered (HangulLettering)
+                211: '맨발의 청춘', 217: '현명한 선택'}
 # Song versions (2026-11-18): {version track: its stage's default track}, from the song registry (tools/soundtrack_songs.json,
 # Options > SOUND OPTION > SOUNDTRACK); was the TWEAKS > SOUNDTRACK US/JP list ALT_TRACK.
 import soundtrack_songs
@@ -206,6 +209,8 @@ def strip(source, options=None):
         idx = A.whole(value)
     elif kind == 'mixed':                          # the alternates' mixed-case lettering
         idx = A.indices(mixed_lettering().render(value))
+    elif kind == 'hangul':                         # Hangul without an arcade strip (2026-11-19)
+        idx = A.indices(hangul_lettering().render(value))
     else:
         idx = A.indices(lettering().render(value))
     out = np.full((20, idx.shape[1]), 15, np.uint8)
@@ -216,7 +221,14 @@ def strip(source, options=None):
 _lettering = []
 
 
-_mixed = []
+_mixed, _hangul = [], []
+
+
+def hangul_lettering():
+    if not _hangul:
+        import arcade_lettering
+        _hangul.append(arcade_lettering.HangulLettering())
+    return _hangul[0]
 
 
 def mixed_lettering():
@@ -236,6 +248,8 @@ def source_of(name):
         return ('WHOLE', whole[name])
     if name in own:
         return ('ARC', own[name])
+    if any('\uac00' <= ch <= '\ud7a3' for ch in name):
+        return ('hangul', name)
     return ('mixed', name) if name != name.upper() else ('text', name)
 
 

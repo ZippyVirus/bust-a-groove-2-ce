@@ -64,8 +64,11 @@ What changed, in one line each (details in the files' headers):
 1. **Two arcade songs on one stage:** each gets 25 % (`share: 0.25`); only matters for the Korean step.
 2. **Unknown:** lettered in the alternates' mixed case ("Unknown"); U and w come from the fallback font (no strip has
    them). Preview: `notes/arcade_songs_20261118/runtime/shots/` intro screenshots.
-3. **Pander's and Robo-Z's Korean songs** (no strip, no ROM name): "Unknown" placeholder in `KOREAN_NAMES`; Korean titles
-   stay in Hangul (the arcade's own strips). The wiki's 현명한 선택 / 맨발의 청춘 are not assigned: which is which is unknown.
+3. **Pander's and Robo-Z's Korean songs** (no strip, no ROM name): the user named Pander's **맨발의 청춘** (2026-11-19);
+   Robo-Z's is the wiki's other Korean title, **현명한 선택**, by elimination (not confirmed by the user or the ROM). Both are
+   lettered in Hangul (`arcade_lettering.HangulLettering`: Malgun Gothic Bold fitted to the Hangul strips' syllable box,
+   pitch, word space and stroke weight; compared against the lettering of two existing strips). Preview of all twelve
+   Korean titles: `runtime/shots/korean_titles_preview.png`. Korean titles stay in Hangul.
 4. Tags: the alternates carry tag JP (shown only where two titles of a list are equal: Robo-Z's two "Unknown" later).
 
 ## Evidence

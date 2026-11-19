@@ -234,6 +234,8 @@ cfg, nvram and the CHD diff and the service DIP switch off: coin, start, then th
 Pander's and Robo-Z's stages are not on the arcade's Stage Select, so their songs never get a strip: the sixth alternate,
 NEO ROBOZ (023), is the wiki's unnamed song ("Unknown"), and Pander's and Robo-Z's Korean songs (033, 034) have no title
 in the ROM. The Korean strip archive is in stage order (Pander and Robo-Z skipped); the Japan/English one is not.
+Titles used for those two (2026-11-19): Pander's **맨발의 청춘** (user), Robo-Z's **현명한 선택** (the wiki's remaining Korean
+title, by elimination), lettered in Hangul by `tools/arcade_lettering.py` HangulLettering.
 
 **D3, text (Fact).** A Shift-JIS and EUC-KR sweep of the cold-boot RAM, `u19` and `u20`
 (`research/text_sweep.py`, output `text_sweep.txt`) finds no song, artist or composer text: every hit is a mirror-symmetric

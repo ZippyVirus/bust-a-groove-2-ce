@@ -374,6 +374,24 @@ class SongTitleTests(unittest.TestCase):
         self.assertTrue(set(np.unique(idx)) <= set(range(16)) and (idx == 0).any() and (idx == 15).any())
 
 
+class KoreanTitles(unittest.TestCase):
+    """The Korean arcade songs' titles (tools/song_title.py KOREAN_NAMES, not in NAMES until the per-stage title loader
+    exists): ten are the arcade's own strips used whole, the two without a strip are lettered in Hangul. Each must draw as
+    one 16-row piece no wider than a title record allows."""
+
+    def test_every_korean_title_draws(self):
+        import arcade_lettering as A
+        whole = set(A.WHOLE.values()) | set(A.STRIPS.values())
+        for track, name in S.KOREAN_NAMES.items():
+            kind, value = S.source_of(name)
+            self.assertEqual(kind == 'hangul', name not in whole and name != 'LOVE IS', name)
+            width, pieces = S.pieces(S.strip((kind, value)))
+            self.assertEqual(len(pieces), 1, name)
+            self.assertLessEqual(width, 255, name)
+        self.assertEqual(S.source_of(S.KOREAN_NAMES[211])[0], 'hangul')
+        self.assertEqual(S.source_of(S.KOREAN_NAMES[217])[0], 'hangul')
+
+
 class RewriteTests(unittest.TestCase):
     """The four native HUD routines rebuilt as compact C (2026-11-13) build the retail
     packets exactly. Each native entry is called on retail Game Flow and on the rebuilt
