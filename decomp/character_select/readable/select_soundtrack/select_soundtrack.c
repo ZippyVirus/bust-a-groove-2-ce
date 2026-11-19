@@ -34,6 +34,11 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 
 /* ===== Editable controls =============================================== */
 #define CARD_Y          0x4B     /* Profile_Draw's card; the list stays inside it (user, 2026-11-18: no vertical growth) */
+/* The card's tint, modulating the retail light-blue card (~#ACD8E8) to a deep blue (~#203974) that sits with the sky-blue
+ * select and lets the cyan titles read (user, 2026-11-18). */
+#define CARD_R          0x18
+#define CARD_G          0x22
+#define CARD_B          0x40
 #define OPEN_FRAMES     8        /* the native panel animation length */
 #define CAP             10       /* card frame rows kept unscaled at top and bottom */
 #define INSET           6        /* card border to content */
@@ -45,7 +50,7 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
                                     emulator output, a select dot is ~5 % wider than a match dot (1.96 vs 1.87 px), and any
                                     fractional scale blurs the arcade lettering (1.25 / 1.5 / 0.84 all did) */
 #define ROW_DIM         0x68     /* 8.8 of the focus's brightness for the other rows (darker, not smaller) */
-#define DIM             0x40     /* the list's brightness while browsing the grid (user: darkened unless selecting) */
+#define DIM             0x60     /* the list's brightness while browsing the grid (user: darkened unless selecting) */
 #define ARROW_ROOM      8        /* rows kept at the top and bottom of the card for the scroll arrows */
 #define SHADOW          0x50     /* right-edge shadow of a cut-off title: subtractive strength at the edge (of 0xFF) */
 #define SHADOW_W        14       /* its width; it weakens as the text end nears the edge, gone once it is inside */
@@ -378,7 +383,7 @@ static GAP("c") void card(int x, int top, int bottom)
         y1 = part == 0 ? top + CAP : part == 1 ? bottom - CAP : bottom;
         v = part == 0 ? 0 : part == 1 ? CAP : f->h - CAP;
         h = part == 1 ? f->h - 2 * CAP : CAP;
-        PolyFT4_DrawRect(0x80, 0x80, 0x80, x, y0, x + f->w, y1, f->u, f->v + v, f->clut, f->w, h, f->tpage, 0, OT(0x78));
+        PolyFT4_DrawRect(CARD_R, CARD_G, CARD_B, x, y0, x + f->w, y1, f->u, f->v + v, f->clut, f->w, h, f->tpage, 0, OT(0x78));
     }
 }
 
