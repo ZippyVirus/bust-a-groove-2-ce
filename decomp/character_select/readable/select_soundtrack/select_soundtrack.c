@@ -34,11 +34,12 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 
 /* ===== Editable controls =============================================== */
 #define CARD_Y          0x4B     /* Profile_Draw's card; the list stays inside it (user, 2026-11-18: no vertical growth) */
-/* The card's tint, modulating the retail light-blue card (~#ACD8E8) to lavender (~#B8A2E8): of a family with the select's
- * purple/indigo portrait backdrops against its sky blue (user, 2026-11-18: lavender; deep blue, then deep violet before). */
-#define CARD_R          0x89
-#define CARD_G          0x60
-#define CARD_B          0x80
+/* The card's tint, modulating the retail light-blue card (~#ACD8E8) to a deep violet (~#3C2366): opposite the yellow note,
+ * clear under the cyan titles and both bar greens, and of a family with the select's purple/indigo portrait backdrops
+ * against its sky blue (user, 2026-11-18; a deep blue before). */
+#define CARD_R          0x2C
+#define CARD_G          0x15
+#define CARD_B          0x38
 #define OPEN_FRAMES     8        /* the native panel animation length */
 #define CAP             10       /* card frame rows kept unscaled at top and bottom */
 #define INSET           6        /* card border to content */
