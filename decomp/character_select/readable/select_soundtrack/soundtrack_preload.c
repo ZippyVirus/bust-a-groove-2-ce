@@ -90,7 +90,7 @@ void Soundtrack_SmallText(const char *text, int x, int y, int right)
         g = table + 4 + 3 * (*p - 32);
         PolyFT4_DrawRect(0x80, 0x80, 0x80, x + a * 3 / 4, y, x + (a + g[2]) * 3 / 4, y + table[2] * 3 / 4, sheet->u + g[0],
                          sheet->v + g[1], sheet->clut + LABEL_PALETTE * 0x40, g[2], table[2], sheet->tpage, 0,
-                         *(u32 * volatile *)LINKED_FONT_OT_TOP);
+                         (u32 *)(*(u8 * volatile *)LINKED_ORDERING_TABLE + 0x6C));   /* the bar's slot: under the note (0x68), user */
         a += g[2];
     }
 }

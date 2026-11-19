@@ -124,10 +124,15 @@ def tag_strips():
             raise ValueError(f'track {track}: two-line titles are not checked by tag_strips() (band B page {TAG_PAGE})')
         if tpage == TAG_PAGE and u + w > TAG_U0:
             raise ValueError(f'track {track} title uses band B page {TAG_PAGE} texels {u}..{u + w}: the tags need {TAG_U0}+')
+    import soundtrack_songs as T
+    used = set(T.shown_tags(T.load(), S.NAMES).values())   # only the tags in use: (US) + (JP) fill the free texels
     block = np.zeros((16, TAG_WORDS * 4), np.uint8)
     out, u = [], TAG_U0
     for t in TAGS:
-        _, ps = S.pieces(S.strip(('text', t)))
+        if t not in used:
+            out.append((0, 0))
+            continue
+        _, ps = S.pieces(S.strip(('text', f'({t})')))     # in parentheses (user, 2026-11-18)
         a = ps[0][0]
         if len(ps) != 1 or u + a.shape[1] > 255:
             raise ValueError(f'tag {t}: does not fit band B page {TAG_PAGE} after u {u}')
@@ -298,7 +303,7 @@ def compile_preload(work=WORK):
     # Studio-resident code: the final link (tools/relayout.py) retargets its references into moved data itself, so it is
     # compiled against the Studio addresses (row-212 package code is not relinked and gets linked ones; runtime 2026-11-18:
     # linked addresses here were shifted twice)
-    defines = [f'-D{k}=0x{v:08X}u' for k, v in GLOBALS.items() if k.startswith('LINKED_FONT')]
+    defines = [f'-D{k}=0x{v:08X}u' for k, v in GLOBALS.items() if k.startswith('LINKED_FONT') or k == 'LINKED_ORDERING_TABLE']
     subprocess.run([str(tools['gcc']), *FLAGS, *defines, '-I', str(work), '-c', str(SOURCE_DIR / 'soundtrack_preload.c'),
                     '-o', str(obj)], check=True)
     script = work / 'soundtrack_preload.ld'

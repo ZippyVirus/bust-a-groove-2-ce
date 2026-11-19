@@ -48,9 +48,13 @@ time.sleep(.5); s('bar_note_labels')
 hold('Left', 1.0); s('bar_moved')
 tap('Triangle', .6); s('back_to_list')
 tap('Triangle', 1.0); s('closed_grid')
+choose(5); tap('Cross', 1.0); time.sleep(3.0); s('shorty_marquee_left_shadow')
+time.sleep(1.0); s('shorty_marquee_later')
+tap('Triangle', 1.0)
 crops = [Image.open(n).crop((420, 420, 760, 990)) for n in names]
 w, h = crops[0].size
-sheet = Image.new('RGB', (w * 6 + 50, h * 2 + 10), (40, 40, 40))
+rows = (len(crops) + 5) // 6
+sheet = Image.new('RGB', (w * 6 + 50, h * rows + 10 * (rows - 1)), (40, 40, 40))
 for i, c in enumerate(crops):
     sheet.paste(c, ((i % 6) * (w + 10), (i // 6) * (h + 10)))
 sheet.save(st.SHOTS / f'{P}_sheet.png')

@@ -54,7 +54,7 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define ARROW_ROOM      8        /* rows kept at the top and bottom of the card for the scroll arrows */
 #define SHADOW          0x50     /* right-edge shadow of a cut-off title: subtractive strength at the edge (of 0xFF) */
 #define SHADOW_W        14       /* its width; it weakens as the text end nears the edge, gone once it is inside */
-#define TAG_GAP         5        /* texels between a title and its US / JP / KR tag in the scrolling strip */
+#define TAG_GAP         3        /* texels between a title and its US / JP / KR tag in the scrolling strip */
 #define NOTE_SCALE      0x100    /* 8.8: the music note cursor's size: native 26 x 16, as in the match */
 #define NOTE_W          (SONG_NOTE_W * NOTE_SCALE >> 8)
 #define NOTE_H          (SONG_NOTE_H * NOTE_SCALE >> 8)
@@ -173,7 +173,7 @@ static GAP("b") void play(int track)
     Xa_Play(track, 0);              /* 0x100: an exact track, past the per-scene song choice (Song_XaHook) */
 }
 
-static GAP("a") void save(void)
+static GAP("f") void save(void)
 {
     if (MemCard_ProbeRetry(0) != 0)
         return;                     /* no card or an unusable one: the weights stay in RAM */
@@ -201,7 +201,7 @@ static NOINLINE void set_ui(int ui)
     sfx(SFX_OK);
 }
 
-static NOINLINE void stop_preview(void)
+static GAP("c") void stop_preview(void)
 {
     if (st.preview >= 0)
         play(13);
@@ -484,7 +484,7 @@ static GAP("e") int bar(int x0, int y0, int grown)
 
 /* One piece of a row's strip: texels off..off+w of the strip (at u in tpage), seen through the window skip..skip+avail
  * that starts at screen x; scale 8.8, centre y. */
-static GAP("a") void piece(int x, int y, int scale, int shade, int u, int tpage, int off, int w, int skip, int avail)
+static GAP("f") void piece(int x, int y, int scale, int shade, int u, int tpage, int off, int w, int skip, int avail)
 {
     int a = off > skip ? off : skip, b = off + w < skip + avail ? off + w : skip + avail, x0;
     if (b <= a)
@@ -497,27 +497,29 @@ static GAP("a") void piece(int x, int y, int scale, int shade, int u, int tpage,
            SONG_CLUT_TITLE, tpage, shade, OT(0x70));
 }
 
-/* The shadow at a cut-off title's right edge x1 (user, 2026-11-18), rows y - h..y + h: semi-transparent POLY_G4 bands,
- * clear at x1 - SHADOW_W and subtracting k at the edge, with the right corners rounded like the bar's ends (rows inset
+/* The shadow at a cut-off title's edge x1 (user, 2026-11-18): the right edge, or with left the left edge of a scrolled title;
+ * rows y - h..y + h: semi-transparent POLY_G4 bands, clear SHADOW_W inside and subtracting k at the edge, with the right corners rounded like the bar's ends (rows inset
  * 2, 1, 0, 1, 2; the bands do not overlap, so nothing is subtracted twice). The E1 word linked after them runs first:
  * subtractive blending (abr 2) and dithering. Every select sprite links its own texture page first, and textured
  * polygons carry theirs, so the changed draw mode does not leak (character_select OT_LINK pairs). */
-static NOINLINE void shadow(int x1, int y, int h, int k)
+static NOINLINE void shadow(int x1, int y, int h, int k, int left)
 {
-    u32 *p, c = (u32)k * 0x010101u;
-    int i, in, rows, y0 = y - h;
+    u32 *p, c = (u32)k * 0x010101u, ca = left ? c : 0, cb = left ? 0 : c;
+    int i, in, rows, y0 = y - h, xa, xb;
     for (i = 0; i < 5; i++, y0 += rows) {
         in = i < 3 ? 2 - i : i - 2;
         rows = i == 2 ? 2 * h - 4 : 1;
+        xa = left ? x1 + in : x1 - SHADOW_W;             /* left: the edge at x1, clear at x1 + SHADOW_W */
+        xb = left ? x1 + SHADOW_W : x1 - in;
         p = prim(8, OT(0x6C));
-        p[1] = 0x3A000000u;
-        p[2] = (u32)(u16)(x1 - SHADOW_W) | (u32)y0 << 16;
-        p[3] = c;
-        p[4] = (u32)(u16)(x1 - in) | (u32)y0 << 16;
-        p[5] = 0;
-        p[6] = (u32)(u16)(x1 - SHADOW_W) | (u32)(y0 + rows) << 16;
-        p[7] = c;
-        p[8] = (u32)(u16)(x1 - in) | (u32)(y0 + rows) << 16;
+        p[1] = 0x3A000000u | ca;
+        p[2] = (u32)(u16)xa | (u32)y0 << 16;
+        p[3] = cb;
+        p[4] = (u32)(u16)xb | (u32)y0 << 16;
+        p[5] = ca;
+        p[6] = (u32)(u16)xa | (u32)(y0 + rows) << 16;
+        p[7] = cb;
+        p[8] = (u32)(u16)xb | (u32)(y0 + rows) << 16;
     }
     window(OT(0x6C), 0xE1000240u);
 }
@@ -532,7 +534,7 @@ static GAP("d") int strip_w(const StSong *s)
  * scrolling with it; user, 2026-11-18) at x (left), centre y, scale 8.8, brightness, `skip` texels scrolled away (the
  * marquee), clipped at clip1. skip < 0: a row away from the focus (shown from its start). A title cut off at clip1 gets
  * a right-edge shadow that weakens as its end nears the edge. */
-static GAP("f") void row(const StSong *s, int x, int y, int scale, int shade, int skip, int clip1)
+static GAP("a") void row(const StSong *s, int x, int y, int scale, int shade, int skip, int clip1)
 {
     const StTitle *t = &st_titles[s->title];
     int avail, over;
@@ -544,7 +546,10 @@ static GAP("f") void row(const StSong *s, int x, int y, int scale, int shade, in
         piece(x, y, scale, shade, st_tag_u[s->tag], ST_TAG_TPAGE, t->w + TAG_GAP, st_tag_w[s->tag], skip, avail);
     over = ((strip_w(s) - skip) * scale * X_STRETCH >> 16) - (clip1 - x);     /* pixels of text past the edge */
     if (over > 0)
-        shadow(clip1, y, SONG_H * scale >> 9, (over < SHADOW_W ? over : SHADOW_W) * SHADOW / SHADOW_W * shade >> 7);
+        shadow(clip1, y, SONG_H * scale >> 9, (over < SHADOW_W ? over : SHADOW_W) * SHADOW / SHADOW_W * shade >> 7, 0);
+    over = skip * scale * X_STRETCH >> 16;                  /* scrolled: text cut at the left edge (user) */
+    if (over > 0)
+        shadow(x, y, SONG_H * scale >> 9, (over < SHADOW_W ? over : SHADOW_W) * SHADOW / SHADOW_W * shade >> 7, 1);
 }
 
 /* The card on this screen always holds the hovered entry's song list instead of the stats (user, 2026-11-18): dark
@@ -557,7 +562,7 @@ static NOINLINE void draw(void)
 {
     const TimSprite *f = CARD_SPRITE;
     int x = ACTIVE_SIDE * (0xBC - f->w) + 0xA3, top = CARD_Y, bottom = CARD_Y + f->h, k, lx, rx, gap, focus_y = 0;
-    int vt = top + CAP + ARROW_ROOM, vh = f->h - 2 * (CAP + ARROW_ROOM), target, scroll, grown, lit, a;
+    int vt = top + CAP, vh = f->h - 2 * CAP - ARROW_ROOM, target, scroll, grown, lit, a;   /* from the very top (user) */
     const StList *l = &st_lists[st.list];
 
     if (st.ui == GRID && st.shown < 0)
@@ -608,13 +613,13 @@ static NOINLINE void draw(void)
     k = (XA_CLOCK >> 3) & 3;                                 /* the arrows bob 0 1 2 1 px */
     k = k == 3 ? 1 : k;
     if (scroll > 0)
-        arrow(x + f->w / 2 - 6, top + CAP - k, 0);
+        arrow(x + f->w / 2 - 6, top + 1 - k, 0);
     if (l->count * ROW_STEP + gap - scroll > vh)
         arrow(x + f->w / 2 - 6, bottom - CAP - 12 + k, 1);
     window(OT(0x70), TWIN_ROWS);                             /* linked last: runs before the titles */
     if (lit < OPEN_FRAMES || !focus_y)
         return;                                              /* no cursor while browsing */
-    if (!(st.ui == BAR && bar(x + (f->w - BAR_W) / 2, focus_y + ROW_STEP / 2 + (gap - BAR_H) / 2 - 2, grown)))
+    if (!(st.ui == BAR && bar(x + (f->w - BAR_W) / 2, focus_y + ROW_STEP / 2 + (gap - BAR_H) / 2 - 5, grown)))
         note(x + INSET, focus_y);                            /* beside the title until it jumps onto the drawn bar */
 }
 
