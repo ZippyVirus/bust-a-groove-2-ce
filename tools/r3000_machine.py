@@ -44,9 +44,12 @@ class Machine:
                 return
             if pc in self.hooks:
                 stack = [self.get(r[29] + 16 + 4 * i) for i in range(12)]
-                self.calls.append((self.hooks[pc], r[4:8] + stack))
+                h = self.hooks[pc]
+                self.calls.append((getattr(h, '__name__', h), r[4:8] + stack))
                 if load:
                     r[load[0]] = load[1]
+                if callable(h):                # 2026-11-18: a hook may act (set r[2], write memory) before returning
+                    h(self, r)
                 load = branch = None
                 pc = r[31]
                 continue

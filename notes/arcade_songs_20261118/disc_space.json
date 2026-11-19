@@ -1,0 +1,1690 @@
+{
+ "image": "BAG2_build\\candidate\\BAG2CE_USA.bin",
+ "sectors": 319602,
+ "files": [
+  {
+   "name": "SYSTEM.CNF",
+   "lba": 23,
+   "sectors": 1
+  },
+  {
+   "name": "SLUS_011.59",
+   "lba": 24,
+   "sectors": 162
+  },
+  {
+   "name": "BUST2.BIN",
+   "lba": 186,
+   "sectors": 44218
+  },
+  {
+   "name": "XA/BUST2_01.XA",
+   "lba": 44405,
+   "sectors": 27008
+  },
+  {
+   "name": "XA/BUST2_02.XA",
+   "lba": 71413,
+   "sectors": 39680
+  },
+  {
+   "name": "XA/BUST2_03.XA",
+   "lba": 111093,
+   "sectors": 27160
+  },
+  {
+   "name": "XA/BUST2_04.XA",
+   "lba": 138253,
+   "sectors": 26552
+  },
+  {
+   "name": "XA/BUST2E01.XA",
+   "lba": 164805,
+   "sectors": 8776
+  },
+  {
+   "name": "XA/BUST2E02.XA",
+   "lba": 173581,
+   "sectors": 7808
+  },
+  {
+   "name": "XA/BUST2E03.XA",
+   "lba": 181389,
+   "sectors": 4208
+  },
+  {
+   "name": "XA/BUST2E04.XA",
+   "lba": 185597,
+   "sectors": 3752
+  },
+  {
+   "name": "XA/BUST2E05.XA",
+   "lba": 189349,
+   "sectors": 3752
+  },
+  {
+   "name": "XA/BUST2E06.XA",
+   "lba": 193101,
+   "sectors": 3072
+  },
+  {
+   "name": "XA/BUST2E07.XA",
+   "lba": 196173,
+   "sectors": 2480
+  },
+  {
+   "name": "XA/BUST2E08.XA",
+   "lba": 198653,
+   "sectors": 2928
+  },
+  {
+   "name": "XA/BUST2E09.XA",
+   "lba": 201581,
+   "sectors": 3608
+  },
+  {
+   "name": "XA/BUST2E10.XA",
+   "lba": 205189,
+   "sectors": 2104
+  },
+  {
+   "name": "XA/BUST2E11.XA",
+   "lba": 207293,
+   "sectors": 2632
+  },
+  {
+   "name": "XA/BUST2E12.XA",
+   "lba": 209925,
+   "sectors": 2328
+  },
+  {
+   "name": "XA/BUST2E13.XA",
+   "lba": 212253,
+   "sectors": 2704
+  },
+  {
+   "name": "XA/BUST2E14.XA",
+   "lba": 214957,
+   "sectors": 3080
+  },
+  {
+   "name": "XA/BUST2E15.XA",
+   "lba": 218037,
+   "sectors": 2552
+  },
+  {
+   "name": "XA/BUST2E16.XA",
+   "lba": 220589,
+   "sectors": 1952
+  },
+  {
+   "name": "XA/BUST2E17.XA",
+   "lba": 222541,
+   "sectors": 2408
+  },
+  {
+   "name": "XA/BUST2E18.XA",
+   "lba": 224949,
+   "sectors": 2480
+  },
+  {
+   "name": "XA/BUST2E19.XA",
+   "lba": 227429,
+   "sectors": 27152
+  },
+  {
+   "name": "XA/BUST2E20.XA",
+   "lba": 254581,
+   "sectors": 1952
+  },
+  {
+   "name": "XA/BUST2E21.XA",
+   "lba": 256533,
+   "sectors": 24000
+  },
+  {
+   "name": "XA/BUST2E22.XA",
+   "lba": 280533,
+   "sectors": 24600
+  },
+  {
+   "name": "XA/BUST2E23.XA",
+   "lba": 305133,
+   "sectors": 2104
+  },
+  {
+   "name": "XA/BUST2E24.XA",
+   "lba": 307237,
+   "sectors": 2104
+  },
+  {
+   "name": "STR/BUST2_OP.STR",
+   "lba": 309342,
+   "sectors": 9360
+  }
+ ],
+ "xa": [
+  {
+   "name": "XA/BUST2_01.XA",
+   "sectors": 27008,
+   "rows": 3376,
+   "sounding": 24300,
+   "channels": {
+    "0": {
+     "sounding": 2941,
+     "end_row": 2941
+    },
+    "1": {
+     "sounding": 2652,
+     "end_row": 2652
+    },
+    "2": {
+     "sounding": 3152,
+     "end_row": 3152
+    },
+    "3": {
+     "sounding": 2935,
+     "end_row": 2935
+    },
+    "4": {
+     "sounding": 2869,
+     "end_row": 2869
+    },
+    "5": {
+     "sounding": 3300,
+     "end_row": 3300
+    },
+    "6": {
+     "sounding": 3075,
+     "end_row": 3075
+    },
+    "7": {
+     "sounding": 3376,
+     "end_row": 3376
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2_02.XA",
+   "sectors": 39680,
+   "rows": 4960,
+   "sounding": 31373,
+   "channels": {
+    "0": {
+     "sounding": 2828,
+     "end_row": 2828
+    },
+    "1": {
+     "sounding": 2807,
+     "end_row": 2807
+    },
+    "2": {
+     "sounding": 2738,
+     "end_row": 2738
+    },
+    "3": {
+     "sounding": 3160,
+     "end_row": 3160
+    },
+    "4": {
+     "sounding": 4960,
+     "end_row": 4960
+    },
+    "5": {
+     "sounding": 4960,
+     "end_row": 4960
+    },
+    "6": {
+     "sounding": 4960,
+     "end_row": 4960
+    },
+    "7": {
+     "sounding": 4960,
+     "end_row": 4960
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2_03.XA",
+   "sectors": 27160,
+   "rows": 3395,
+   "sounding": 20717,
+   "channels": {
+    "0": {
+     "sounding": 2349,
+     "end_row": 2349
+    },
+    "1": {
+     "sounding": 2476,
+     "end_row": 2476
+    },
+    "2": {
+     "sounding": 3171,
+     "end_row": 3171
+    },
+    "3": {
+     "sounding": 2349,
+     "end_row": 2349
+    },
+    "4": {
+     "sounding": 2987,
+     "end_row": 2987
+    },
+    "5": {
+     "sounding": 3314,
+     "end_row": 3314
+    },
+    "6": {
+     "sounding": 676,
+     "end_row": 676
+    },
+    "7": {
+     "sounding": 3395,
+     "end_row": 3395
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2_04.XA",
+   "sectors": 26552,
+   "rows": 3319,
+   "sounding": 17443,
+   "channels": {
+    "0": {
+     "sounding": 2588,
+     "end_row": 2588
+    },
+    "1": {
+     "sounding": 2867,
+     "end_row": 2867
+    },
+    "2": {
+     "sounding": 2718,
+     "end_row": 2718
+    },
+    "3": {
+     "sounding": 2185,
+     "end_row": 2185
+    },
+    "4": {
+     "sounding": 833,
+     "end_row": 833
+    },
+    "5": {
+     "sounding": 2790,
+     "end_row": 2790
+    },
+    "6": {
+     "sounding": 143,
+     "end_row": 143
+    },
+    "7": {
+     "sounding": 3319,
+     "end_row": 3319
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E01.XA",
+   "sectors": 8776,
+   "rows": 1097,
+   "sounding": 6384,
+   "channels": {
+    "0": {
+     "sounding": 807,
+     "end_row": 807
+    },
+    "1": {
+     "sounding": 872,
+     "end_row": 872
+    },
+    "2": {
+     "sounding": 879,
+     "end_row": 879
+    },
+    "3": {
+     "sounding": 919,
+     "end_row": 919
+    },
+    "4": {
+     "sounding": 966,
+     "end_row": 966
+    },
+    "5": {
+     "sounding": 1097,
+     "end_row": 1097
+    },
+    "7": {
+     "sounding": 844,
+     "end_row": 844
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E02.XA",
+   "sectors": 7808,
+   "rows": 976,
+   "sounding": 3555,
+   "channels": {
+    "0": {
+     "sounding": 872,
+     "end_row": 872
+    },
+    "1": {
+     "sounding": 976,
+     "end_row": 976
+    },
+    "2": {
+     "sounding": 900,
+     "end_row": 900
+    },
+    "3": {
+     "sounding": 807,
+     "end_row": 807
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E03.XA",
+   "sectors": 4208,
+   "rows": 526,
+   "sounding": 3095,
+   "channels": {
+    "0": {
+     "sounding": 325,
+     "end_row": 325
+    },
+    "1": {
+     "sounding": 526,
+     "end_row": 526
+    },
+    "2": {
+     "sounding": 460,
+     "end_row": 460
+    },
+    "3": {
+     "sounding": 507,
+     "end_row": 507
+    },
+    "4": {
+     "sounding": 479,
+     "end_row": 479
+    },
+    "5": {
+     "sounding": 413,
+     "end_row": 413
+    },
+    "7": {
+     "sounding": 385,
+     "end_row": 385
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E04.XA",
+   "sectors": 3752,
+   "rows": 469,
+   "sounding": 1793,
+   "channels": {
+    "0": {
+     "sounding": 432,
+     "end_row": 432
+    },
+    "1": {
+     "sounding": 432,
+     "end_row": 432
+    },
+    "2": {
+     "sounding": 460,
+     "end_row": 460
+    },
+    "3": {
+     "sounding": 469,
+     "end_row": 469
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E05.XA",
+   "sectors": 3752,
+   "rows": 469,
+   "sounding": 2897,
+   "channels": {
+    "0": {
+     "sounding": 432,
+     "end_row": 432
+    },
+    "1": {
+     "sounding": 469,
+     "end_row": 469
+    },
+    "2": {
+     "sounding": 375,
+     "end_row": 375
+    },
+    "3": {
+     "sounding": 469,
+     "end_row": 469
+    },
+    "4": {
+     "sounding": 384,
+     "end_row": 384
+    },
+    "5": {
+     "sounding": 384,
+     "end_row": 384
+    },
+    "7": {
+     "sounding": 384,
+     "end_row": 384
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E06.XA",
+   "sectors": 3072,
+   "rows": 384,
+   "sounding": 1152,
+   "channels": {
+    "0": {
+     "sounding": 384,
+     "end_row": 384
+    },
+    "1": {
+     "sounding": 384,
+     "end_row": 384
+    },
+    "2": {
+     "sounding": 384,
+     "end_row": 384
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E07.XA",
+   "sectors": 2480,
+   "rows": 310,
+   "sounding": 1700,
+   "channels": {
+    "0": {
+     "sounding": 207,
+     "end_row": 207
+    },
+    "1": {
+     "sounding": 300,
+     "end_row": 300
+    },
+    "2": {
+     "sounding": 179,
+     "end_row": 179
+    },
+    "3": {
+     "sounding": 291,
+     "end_row": 291
+    },
+    "4": {
+     "sounding": 197,
+     "end_row": 197
+    },
+    "5": {
+     "sounding": 310,
+     "end_row": 310
+    },
+    "7": {
+     "sounding": 216,
+     "end_row": 216
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E08.XA",
+   "sectors": 2928,
+   "rows": 366,
+   "sounding": 801,
+   "channels": {
+    "0": {
+     "sounding": 366,
+     "end_row": 366
+    },
+    "1": {
+     "sounding": 256,
+     "end_row": 256
+    },
+    "2": {
+     "sounding": 179,
+     "end_row": 179
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E09.XA",
+   "sectors": 3608,
+   "rows": 451,
+   "sounding": 2011,
+   "channels": {
+    "0": {
+     "sounding": 301,
+     "end_row": 301
+    },
+    "1": {
+     "sounding": 451,
+     "end_row": 451
+    },
+    "2": {
+     "sounding": 216,
+     "end_row": 216
+    },
+    "3": {
+     "sounding": 216,
+     "end_row": 216
+    },
+    "4": {
+     "sounding": 291,
+     "end_row": 291
+    },
+    "5": {
+     "sounding": 254,
+     "end_row": 254
+    },
+    "7": {
+     "sounding": 282,
+     "end_row": 282
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E10.XA",
+   "sectors": 2104,
+   "rows": 263,
+   "sounding": 658,
+   "channels": {
+    "0": {
+     "sounding": 179,
+     "end_row": 179
+    },
+    "1": {
+     "sounding": 263,
+     "end_row": 263
+    },
+    "2": {
+     "sounding": 216,
+     "end_row": 216
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E11.XA",
+   "sectors": 2632,
+   "rows": 329,
+   "sounding": 1785,
+   "channels": {
+    "0": {
+     "sounding": 207,
+     "end_row": 207
+    },
+    "1": {
+     "sounding": 329,
+     "end_row": 329
+    },
+    "2": {
+     "sounding": 319,
+     "end_row": 319
+    },
+    "3": {
+     "sounding": 179,
+     "end_row": 179
+    },
+    "4": {
+     "sounding": 319,
+     "end_row": 319
+    },
+    "5": {
+     "sounding": 169,
+     "end_row": 169
+    },
+    "7": {
+     "sounding": 263,
+     "end_row": 263
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E12.XA",
+   "sectors": 2328,
+   "rows": 291,
+   "sounding": 630,
+   "channels": {
+    "0": {
+     "sounding": 151,
+     "end_row": 151
+    },
+    "1": {
+     "sounding": 291,
+     "end_row": 291
+    },
+    "2": {
+     "sounding": 188,
+     "end_row": 188
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E13.XA",
+   "sectors": 2704,
+   "rows": 338,
+   "sounding": 1532,
+   "channels": {
+    "0": {
+     "sounding": 179,
+     "end_row": 179
+    },
+    "1": {
+     "sounding": 225,
+     "end_row": 225
+    },
+    "2": {
+     "sounding": 179,
+     "end_row": 179
+    },
+    "3": {
+     "sounding": 338,
+     "end_row": 338
+    },
+    "4": {
+     "sounding": 254,
+     "end_row": 254
+    },
+    "5": {
+     "sounding": 160,
+     "end_row": 160
+    },
+    "7": {
+     "sounding": 197,
+     "end_row": 197
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E14.XA",
+   "sectors": 3080,
+   "rows": 385,
+   "sounding": 883,
+   "channels": {
+    "0": {
+     "sounding": 385,
+     "end_row": 385
+    },
+    "1": {
+     "sounding": 207,
+     "end_row": 207
+    },
+    "2": {
+     "sounding": 291,
+     "end_row": 291
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E15.XA",
+   "sectors": 2552,
+   "rows": 319,
+   "sounding": 1691,
+   "channels": {
+    "0": {
+     "sounding": 282,
+     "end_row": 282
+    },
+    "1": {
+     "sounding": 319,
+     "end_row": 319
+    },
+    "2": {
+     "sounding": 216,
+     "end_row": 216
+    },
+    "3": {
+     "sounding": 235,
+     "end_row": 235
+    },
+    "4": {
+     "sounding": 235,
+     "end_row": 235
+    },
+    "5": {
+     "sounding": 132,
+     "end_row": 132
+    },
+    "7": {
+     "sounding": 272,
+     "end_row": 272
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E16.XA",
+   "sectors": 1952,
+   "rows": 244,
+   "sounding": 555,
+   "channels": {
+    "0": {
+     "sounding": 132,
+     "end_row": 132
+    },
+    "1": {
+     "sounding": 179,
+     "end_row": 179
+    },
+    "2": {
+     "sounding": 244,
+     "end_row": 244
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E17.XA",
+   "sectors": 2408,
+   "rows": 301,
+   "sounding": 1486,
+   "channels": {
+    "0": {
+     "sounding": 301,
+     "end_row": 301
+    },
+    "1": {
+     "sounding": 150,
+     "end_row": 150
+    },
+    "2": {
+     "sounding": 179,
+     "end_row": 179
+    },
+    "3": {
+     "sounding": 207,
+     "end_row": 207
+    },
+    "4": {
+     "sounding": 282,
+     "end_row": 282
+    },
+    "5": {
+     "sounding": 179,
+     "end_row": 179
+    },
+    "7": {
+     "sounding": 188,
+     "end_row": 188
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E18.XA",
+   "sectors": 2480,
+   "rows": 310,
+   "sounding": 827,
+   "channels": {
+    "0": {
+     "sounding": 310,
+     "end_row": 310
+    },
+    "1": {
+     "sounding": 235,
+     "end_row": 235
+    },
+    "2": {
+     "sounding": 282,
+     "end_row": 282
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E19.XA",
+   "sectors": 27152,
+   "rows": 3394,
+   "sounding": 7497,
+   "channels": {
+    "0": {
+     "sounding": 394,
+     "end_row": 394
+    },
+    "1": {
+     "sounding": 254,
+     "end_row": 254
+    },
+    "3": {
+     "sounding": 3231,
+     "end_row": 3231
+    },
+    "5": {
+     "sounding": 244,
+     "end_row": 244
+    },
+    "6": {
+     "sounding": 3139,
+     "end_row": 3139
+    },
+    "7": {
+     "sounding": 235,
+     "end_row": 235
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E20.XA",
+   "sectors": 1952,
+   "rows": 244,
+   "sounding": 244,
+   "channels": {
+    "0": {
+     "sounding": 0,
+     "end_row": 0
+    },
+    "1": {
+     "sounding": 244,
+     "end_row": 244
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E21.XA",
+   "sectors": 24000,
+   "rows": 3000,
+   "sounding": 8977,
+   "channels": {
+    "0": {
+     "sounding": 244,
+     "end_row": 244
+    },
+    "1": {
+     "sounding": 2822,
+     "end_row": 2822
+    },
+    "3": {
+     "sounding": 2840,
+     "end_row": 2840
+    },
+    "5": {
+     "sounding": 329,
+     "end_row": 329
+    },
+    "6": {
+     "sounding": 2479,
+     "end_row": 2479
+    },
+    "7": {
+     "sounding": 263,
+     "end_row": 263
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E22.XA",
+   "sectors": 24600,
+   "rows": 3075,
+   "sounding": 9023,
+   "channels": {
+    "0": {
+     "sounding": 2907,
+     "end_row": 2907
+    },
+    "1": {
+     "sounding": 376,
+     "end_row": 376
+    },
+    "3": {
+     "sounding": 2834,
+     "end_row": 2834
+    },
+    "6": {
+     "sounding": 2906,
+     "end_row": 2906
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E23.XA",
+   "sectors": 2104,
+   "rows": 263,
+   "sounding": 263,
+   "channels": {
+    "0": {
+     "sounding": 263,
+     "end_row": 263
+    }
+   }
+  },
+  {
+   "name": "XA/BUST2E24.XA",
+   "sectors": 2104,
+   "rows": 263,
+   "sounding": 263,
+   "channels": {
+    "0": {
+     "sounding": 263,
+     "end_row": 263
+    }
+   }
+  }
+ ],
+ "xa_sectors": 264936,
+ "xa_sounding": 153535,
+ "recordings": 143,
+ "regroup_sectors": 170976,
+ "packed_sectors_guard30": 157825,
+ "track_rows": [
+  [
+   "XA/BUST2_02.XA",
+   4,
+   4960
+  ],
+  [
+   "XA/BUST2_02.XA",
+   5,
+   4960
+  ],
+  [
+   "XA/BUST2_02.XA",
+   6,
+   4960
+  ],
+  [
+   "XA/BUST2_02.XA",
+   7,
+   4960
+  ],
+  [
+   "XA/BUST2_03.XA",
+   7,
+   3395
+  ],
+  [
+   "XA/BUST2_01.XA",
+   7,
+   3376
+  ],
+  [
+   "XA/BUST2_04.XA",
+   7,
+   3319
+  ],
+  [
+   "XA/BUST2_03.XA",
+   5,
+   3314
+  ],
+  [
+   "XA/BUST2_01.XA",
+   5,
+   3300
+  ],
+  [
+   "XA/BUST2E19.XA",
+   3,
+   3231
+  ],
+  [
+   "XA/BUST2_03.XA",
+   2,
+   3171
+  ],
+  [
+   "XA/BUST2_02.XA",
+   3,
+   3160
+  ],
+  [
+   "XA/BUST2_01.XA",
+   2,
+   3152
+  ],
+  [
+   "XA/BUST2E19.XA",
+   6,
+   3139
+  ],
+  [
+   "XA/BUST2_01.XA",
+   6,
+   3075
+  ],
+  [
+   "XA/BUST2_03.XA",
+   4,
+   2987
+  ],
+  [
+   "XA/BUST2_01.XA",
+   0,
+   2941
+  ],
+  [
+   "XA/BUST2_01.XA",
+   3,
+   2935
+  ],
+  [
+   "XA/BUST2E22.XA",
+   0,
+   2907
+  ],
+  [
+   "XA/BUST2E22.XA",
+   6,
+   2906
+  ],
+  [
+   "XA/BUST2_01.XA",
+   4,
+   2869
+  ],
+  [
+   "XA/BUST2_04.XA",
+   1,
+   2867
+  ],
+  [
+   "XA/BUST2E21.XA",
+   3,
+   2840
+  ],
+  [
+   "XA/BUST2E22.XA",
+   3,
+   2834
+  ],
+  [
+   "XA/BUST2_02.XA",
+   0,
+   2828
+  ],
+  [
+   "XA/BUST2E21.XA",
+   1,
+   2822
+  ],
+  [
+   "XA/BUST2_02.XA",
+   1,
+   2807
+  ],
+  [
+   "XA/BUST2_04.XA",
+   5,
+   2790
+  ],
+  [
+   "XA/BUST2_02.XA",
+   2,
+   2738
+  ],
+  [
+   "XA/BUST2_04.XA",
+   2,
+   2718
+  ],
+  [
+   "XA/BUST2_01.XA",
+   1,
+   2652
+  ],
+  [
+   "XA/BUST2_04.XA",
+   0,
+   2588
+  ],
+  [
+   "XA/BUST2E21.XA",
+   6,
+   2479
+  ],
+  [
+   "XA/BUST2_03.XA",
+   1,
+   2476
+  ],
+  [
+   "XA/BUST2_03.XA",
+   0,
+   2349
+  ],
+  [
+   "XA/BUST2_03.XA",
+   3,
+   2349
+  ],
+  [
+   "XA/BUST2_04.XA",
+   3,
+   2185
+  ],
+  [
+   "XA/BUST2E01.XA",
+   5,
+   1097
+  ],
+  [
+   "XA/BUST2E02.XA",
+   1,
+   976
+  ],
+  [
+   "XA/BUST2E01.XA",
+   4,
+   966
+  ],
+  [
+   "XA/BUST2E01.XA",
+   3,
+   919
+  ],
+  [
+   "XA/BUST2E02.XA",
+   2,
+   900
+  ],
+  [
+   "XA/BUST2E01.XA",
+   2,
+   879
+  ],
+  [
+   "XA/BUST2E01.XA",
+   1,
+   872
+  ],
+  [
+   "XA/BUST2E02.XA",
+   0,
+   872
+  ],
+  [
+   "XA/BUST2E01.XA",
+   7,
+   844
+  ],
+  [
+   "XA/BUST2_04.XA",
+   4,
+   833
+  ],
+  [
+   "XA/BUST2E01.XA",
+   0,
+   807
+  ],
+  [
+   "XA/BUST2E02.XA",
+   3,
+   807
+  ],
+  [
+   "XA/BUST2_03.XA",
+   6,
+   676
+  ],
+  [
+   "XA/BUST2E03.XA",
+   1,
+   526
+  ],
+  [
+   "XA/BUST2E03.XA",
+   3,
+   507
+  ],
+  [
+   "XA/BUST2E03.XA",
+   4,
+   479
+  ],
+  [
+   "XA/BUST2E04.XA",
+   3,
+   469
+  ],
+  [
+   "XA/BUST2E05.XA",
+   1,
+   469
+  ],
+  [
+   "XA/BUST2E05.XA",
+   3,
+   469
+  ],
+  [
+   "XA/BUST2E03.XA",
+   2,
+   460
+  ],
+  [
+   "XA/BUST2E04.XA",
+   2,
+   460
+  ],
+  [
+   "XA/BUST2E09.XA",
+   1,
+   451
+  ],
+  [
+   "XA/BUST2E04.XA",
+   0,
+   432
+  ],
+  [
+   "XA/BUST2E04.XA",
+   1,
+   432
+  ],
+  [
+   "XA/BUST2E05.XA",
+   0,
+   432
+  ],
+  [
+   "XA/BUST2E03.XA",
+   5,
+   413
+  ],
+  [
+   "XA/BUST2E19.XA",
+   0,
+   394
+  ],
+  [
+   "XA/BUST2E03.XA",
+   7,
+   385
+  ],
+  [
+   "XA/BUST2E14.XA",
+   0,
+   385
+  ],
+  [
+   "XA/BUST2E05.XA",
+   4,
+   384
+  ],
+  [
+   "XA/BUST2E05.XA",
+   5,
+   384
+  ],
+  [
+   "XA/BUST2E05.XA",
+   7,
+   384
+  ],
+  [
+   "XA/BUST2E06.XA",
+   0,
+   384
+  ],
+  [
+   "XA/BUST2E06.XA",
+   1,
+   384
+  ],
+  [
+   "XA/BUST2E06.XA",
+   2,
+   384
+  ],
+  [
+   "XA/BUST2E22.XA",
+   1,
+   376
+  ],
+  [
+   "XA/BUST2E05.XA",
+   2,
+   375
+  ],
+  [
+   "XA/BUST2E08.XA",
+   0,
+   366
+  ],
+  [
+   "XA/BUST2E13.XA",
+   3,
+   338
+  ],
+  [
+   "XA/BUST2E11.XA",
+   1,
+   329
+  ],
+  [
+   "XA/BUST2E21.XA",
+   5,
+   329
+  ],
+  [
+   "XA/BUST2E03.XA",
+   0,
+   325
+  ],
+  [
+   "XA/BUST2E11.XA",
+   2,
+   319
+  ],
+  [
+   "XA/BUST2E11.XA",
+   4,
+   319
+  ],
+  [
+   "XA/BUST2E15.XA",
+   1,
+   319
+  ],
+  [
+   "XA/BUST2E07.XA",
+   5,
+   310
+  ],
+  [
+   "XA/BUST2E18.XA",
+   0,
+   310
+  ],
+  [
+   "XA/BUST2E09.XA",
+   0,
+   301
+  ],
+  [
+   "XA/BUST2E17.XA",
+   0,
+   301
+  ],
+  [
+   "XA/BUST2E07.XA",
+   1,
+   300
+  ],
+  [
+   "XA/BUST2E07.XA",
+   3,
+   291
+  ],
+  [
+   "XA/BUST2E09.XA",
+   4,
+   291
+  ],
+  [
+   "XA/BUST2E12.XA",
+   1,
+   291
+  ],
+  [
+   "XA/BUST2E14.XA",
+   2,
+   291
+  ],
+  [
+   "XA/BUST2E09.XA",
+   7,
+   282
+  ],
+  [
+   "XA/BUST2E15.XA",
+   0,
+   282
+  ],
+  [
+   "XA/BUST2E17.XA",
+   4,
+   282
+  ],
+  [
+   "XA/BUST2E18.XA",
+   2,
+   282
+  ],
+  [
+   "XA/BUST2E15.XA",
+   7,
+   272
+  ],
+  [
+   "XA/BUST2E10.XA",
+   1,
+   263
+  ],
+  [
+   "XA/BUST2E11.XA",
+   7,
+   263
+  ],
+  [
+   "XA/BUST2E21.XA",
+   7,
+   263
+  ],
+  [
+   "XA/BUST2E23.XA",
+   0,
+   263
+  ],
+  [
+   "XA/BUST2E24.XA",
+   0,
+   263
+  ],
+  [
+   "XA/BUST2E08.XA",
+   1,
+   256
+  ],
+  [
+   "XA/BUST2E09.XA",
+   5,
+   254
+  ],
+  [
+   "XA/BUST2E13.XA",
+   4,
+   254
+  ],
+  [
+   "XA/BUST2E19.XA",
+   1,
+   254
+  ],
+  [
+   "XA/BUST2E16.XA",
+   2,
+   244
+  ],
+  [
+   "XA/BUST2E19.XA",
+   5,
+   244
+  ],
+  [
+   "XA/BUST2E20.XA",
+   1,
+   244
+  ],
+  [
+   "XA/BUST2E21.XA",
+   0,
+   244
+  ],
+  [
+   "XA/BUST2E15.XA",
+   3,
+   235
+  ],
+  [
+   "XA/BUST2E15.XA",
+   4,
+   235
+  ],
+  [
+   "XA/BUST2E18.XA",
+   1,
+   235
+  ],
+  [
+   "XA/BUST2E19.XA",
+   7,
+   235
+  ],
+  [
+   "XA/BUST2E13.XA",
+   1,
+   225
+  ],
+  [
+   "XA/BUST2E07.XA",
+   7,
+   216
+  ],
+  [
+   "XA/BUST2E09.XA",
+   2,
+   216
+  ],
+  [
+   "XA/BUST2E09.XA",
+   3,
+   216
+  ],
+  [
+   "XA/BUST2E10.XA",
+   2,
+   216
+  ],
+  [
+   "XA/BUST2E15.XA",
+   2,
+   216
+  ],
+  [
+   "XA/BUST2E07.XA",
+   0,
+   207
+  ],
+  [
+   "XA/BUST2E11.XA",
+   0,
+   207
+  ],
+  [
+   "XA/BUST2E14.XA",
+   1,
+   207
+  ],
+  [
+   "XA/BUST2E17.XA",
+   3,
+   207
+  ],
+  [
+   "XA/BUST2E07.XA",
+   4,
+   197
+  ],
+  [
+   "XA/BUST2E13.XA",
+   7,
+   197
+  ],
+  [
+   "XA/BUST2E12.XA",
+   2,
+   188
+  ],
+  [
+   "XA/BUST2E17.XA",
+   7,
+   188
+  ],
+  [
+   "XA/BUST2E07.XA",
+   2,
+   179
+  ],
+  [
+   "XA/BUST2E08.XA",
+   2,
+   179
+  ],
+  [
+   "XA/BUST2E10.XA",
+   0,
+   179
+  ],
+  [
+   "XA/BUST2E11.XA",
+   3,
+   179
+  ],
+  [
+   "XA/BUST2E13.XA",
+   0,
+   179
+  ],
+  [
+   "XA/BUST2E13.XA",
+   2,
+   179
+  ],
+  [
+   "XA/BUST2E16.XA",
+   1,
+   179
+  ],
+  [
+   "XA/BUST2E17.XA",
+   2,
+   179
+  ],
+  [
+   "XA/BUST2E17.XA",
+   5,
+   179
+  ],
+  [
+   "XA/BUST2E11.XA",
+   5,
+   169
+  ],
+  [
+   "XA/BUST2E13.XA",
+   5,
+   160
+  ],
+  [
+   "XA/BUST2E12.XA",
+   0,
+   151
+  ],
+  [
+   "XA/BUST2E17.XA",
+   1,
+   150
+  ],
+  [
+   "XA/BUST2_04.XA",
+   6,
+   143
+  ],
+  [
+   "XA/BUST2E15.XA",
+   5,
+   132
+  ],
+  [
+   "XA/BUST2E16.XA",
+   0,
+   132
+  ]
+ ]
+}

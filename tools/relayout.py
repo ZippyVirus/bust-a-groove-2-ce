@@ -688,6 +688,8 @@ def apply(src, dst):
     import stage_ring
     bases = {n: b for n, b, _ in modules}
     stage_ring.install(bodies, bases)
+    import song_charts
+    song_charts.patch_chart_load(bodies, bases)   # Chart_Load asks ChartFor (a song's own chart, 2026-11-18)
     import victim_framing
     victim_framing.patch_readers(bodies)    # Tsutomu's attack camera frames ports and roster slots
     for name, base, _, _ in native_tables.CODE_ROWS:
@@ -731,6 +733,9 @@ def apply(src, dst):
     added_stages.install(exe)
     import bag1_fever
     bag1_fever.install(exe)
+    import xa_track_map
+    xa_track_map.install(exe)               # XA track map, its three hooks and Xa_Init's name builder (2026-11-18);
+                                            # before soundtrack_pick / song_charts, which take its freed blocks B, C
     import bag1_soft_clamp
     bag1_soft_clamp.install(exe)            # after added_stages retargets the old loader's caller
     import widescreen
@@ -744,6 +749,7 @@ def apply(src, dst):
     entries = roster.install(exe, files, old_tables)  # slot binding code, Scene_LoadStep's hook, roster records, pool entries
     import soundtrack_pick
     soundtrack_pick.install(exe, entries)   # per-scene song choice and the save tail (2026-11-18), after Scene_LoadStep's hook
+    song_charts.install(exe, files)         # the chart row (after compact and the roster rows) and ChartFor/ChartRead
     archive_dir.check_limits(files['BUST2.BIN'])
     for n, d in files.items():
         if isinstance(dst, dict):

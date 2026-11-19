@@ -9,7 +9,10 @@ Every word it replaces is guarded by its expected bytes:
                       and the word Song_Api at 8002ED44 (the address of Song_Ram, for overlays)
   8002EF8C..8002EFCF  the old CampaignRoutePristine bytes (moved to 8004F41C) -> Song_TailPack
   8004BEB4..8004BF2B  dead PsyQ LIBAPI _patch_pad -> Song_Pick
-  8004BF2C..8004BF9B  dead PsyQ LIBAPI _remove_ChgclrPAD -> Song_Table (tools/soundtrack_songs.py)
+  8004BF2C..8004BF9B  dead PsyQ LIBAPI _remove_ChgclrPAD -> the rest of Song_Pick (Song_Table held 16 entries here
+                      until 2026-11-18)
+  8001F720..8001F78B  the XA name strings BUST2E19..E24, freed by tools/xa_track_map.py (block B) -> Song_Table
+                      (34 entries for the arcade songs: 3 bytes each and the end key)
   80023A64            MemCard_Save: move v0, a1 -> jal Song_TailPack
   80023D44..80023D74  the card load's copy loop (bypassed since the save relink) -> the tail unpack
   8002436C, 80025040  the merge autosaves' jal 80023E90 -> jal Song_LoadMerge
@@ -35,7 +38,8 @@ REGIONS = (('stub', 0x8002ECF0, 0x8002ED44, ('.text.Song_XaHook', '.text.Song_Sc
            ('api', 0x8002ED44, 0x8002ED48, ('.rodata.Song_Api',)),
            ('route', 0x8002EF8C, 0x8002EFD0, ('.text.Song_TailPack',)),
            ('old_save', 0x8004F650, 0x8004F6D4, ('.text.Song_Walk',)),
-           ('libapi', 0x8004BEB4, 0x8004BF9C, ('.text.Song_Pick', '.rodata.Song_Table')))
+           ('libapi', 0x8004BEB4, 0x8004BF9C, ('.text.Song_Pick',)),
+           ('table', 0x8001F720, 0x8001F78C, ('.rodata.Song_Table',)))   # 2026-11-18: XA name strings' freed block B
 SONG_PICK = 0x8004BEB4                    # roster.c calls it from Roster_StageLoad (tools/roster.py symbols)
 SONG_API = 0x8002ED44
 SITES = {   # address: (expected word, description)
@@ -136,6 +140,7 @@ REGION_SHA = {
     'route': '6f776bb01e849d9561fa0fcfb85598249274e26a8031e5824ca2092fd05c0841',     # old CampaignRoutePristine
     'old_save': 'b02fa903fc6021734d51d03336894190dff557c82c5fbe002d2d943047f69b99',  # old g_Save default image
     'libapi': '66c4a74028b8da10546d2b5e2270f7237761ea0e9baa33fbecc4313b04937f53',    # _patch_pad + _remove_ChgclrPAD
+    'table': __import__('hashlib').sha256(bytes(0x6C)).hexdigest(),                    # cleared by xa_track_map.install
 }
 
 

@@ -32,10 +32,18 @@ BAG2_build/generated/port_songs/<file> and report.json. Ports register their pla
 
     python tools/xa_extend.py                 # generate every registered port song file
     python tools/xa_extend.py channels        # list eligible channels per ending file
+    python tools/xa_extend.py logical         # logical track numbers a new port song may take
+    python tools/xa_extend.py slots [SECTORS] # free song-length slots and the cost of each extension (track map)
+
+Track map (tools/xa_track_map.py, 2026-11-12, rebased 2026-11-14): a placement may carry a logical `track` that differs
+from its slot (file * 8 + channel); Xa_Play then finds it through the map. Such a slot must also satisfy
+eligible_physical(): its own track number is never requested by an ending music list.
 """
 import hashlib
 import json
 import math
+import os
+import struct
 import sys
 from pathlib import Path
 
@@ -46,8 +54,11 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 SECTOR = 2336
 RETAIL = ROOT / 'extracted/USA/XA'
-OUT = ROOT / 'BAG2_build/generated/port_songs'
-PORT_SONGS = ('build_shorty1', 'build_hiro1', 'build_kittyn1', 'build_capoeira1', 'build_robo1')   # modules with song_placements(); later ports add theirs here
+GENERATED = Path(os.environ.get('BAG2_XA_GENERATED') or ROOT / 'BAG2_build/generated')   # a test build isolates its own
+OUT = GENERATED / 'port_songs'
+PORT_SONGS = ('build_shorty1', 'build_hiro1', 'build_kittyn1', 'build_capoeira1', 'build_robo1',
+              'xa_track_map', 'arcade_songs')   # modules with song_placements(); later ports add theirs here
+                                # (xa_track_map: clips moved out of song channels; arcade_songs: the arcade's 18 songs)
 GEN = 2                                    # bump to invalidate cached outputs
 ROWS_PER_SECOND = 18.75                    # one channel's sectors a second (150 sectors / 8 channels)
 GUARD_ROWS = 150                           # 8 s of silent rows after the duration entry's cutoff (the drive's
@@ -151,7 +162,9 @@ def extend(data, songs):
     channels. Returns the extended file (bytes)."""
     old = sectors_of(data)
     eof = old[-1]
-    if not eof[2] & 0x80 or is_audio(eof):
+    in_place = all(rows_for(len(s)) <= len(old) // 8 and (ch != 7 or len(s) < len(old) // 8) for ch, s in songs.items())
+    if not eof[2] & 0x80 or (is_audio(eof) and not (in_place and 7 not in songs)):
+        # BUST2_01..04 end with channel 7's last audio sector (EOF flag set): fine while nothing grows or touches ch 7
         raise ValueError('the last sector is not the file EOF sector')
     counts = audio_counts(data)
     for ch, secs in songs.items():
@@ -209,16 +222,57 @@ def check_extended(original, extended, songs):
 # ------------------------------------------------------------------------------------------------
 # Policy: which channels a port song may take, and where the build's copy of a file lives.
 def base_path(name):
-    """The file as the build has it before port songs: the retail ending file."""
+    """The file as the build has it before port songs: the retail ending file, or, for a file that a moved clip left
+    (tools/xa_track_map.py SOURCES: BUST2_03/04 from frida_model, BUST2E19/E21/E22 from retail), its cleared copy."""
+    import xa_track_map
+    if name in xa_track_map.SOURCES:
+        path = xa_track_map.CLEARED / name
+        if not path.exists():
+            xa_track_map.write_cleared()
+        return path
     return RETAIL / name
 
 
 def eligible(name):
-    """Channels of an ending file a port song may take: silent in the retail file."""
-    if not Path(name).stem.upper().startswith('BUST2E'):
-        raise ValueError('only the BUST2Exx ending files have silent channels')
+    """Channels of a file a port song may take: silent in its base file (retail ending files; BUST2_03/04 only once a
+    clip has left a channel)."""
+    stem = Path(name).stem.upper()
+    if not stem.startswith('BUST2E') and name not in __import__('xa_track_map').SOURCES:
+        raise ValueError('only the BUST2Exx ending files and the files the moved clips left have silent channels')
     counts = audio_counts(base_path(name).read_bytes())
     return [ch for ch in range(8) if not counts[ch]]
+
+
+_REQUESTED = None
+
+
+def requested_tracks():
+    """Every logical track an ending music list requests (all 18 endings' lists, read from the disc archive)."""
+    global _REQUESTED
+    if _REQUESTED is None:
+        import bag2endings
+        read, table, _ = bag2endings.load('USA', str(ROOT / 'extracted/USA'))
+        out = set()
+        for c in range(18):
+            d, _ = read(c, table(0, c), 8 * 32)
+            for i in range(0, len(d) - 7, 8):
+                t, tr = struct.unpack_from('<ii', d, i)
+                if t < 0:
+                    break
+                out.add(tr)
+        _REQUESTED = out
+    return _REQUESTED
+
+
+def eligible_physical(name):
+    """Channels of an ending file a track may be *mapped onto* (tools/xa_track_map.py): silent in the retail file and
+    whose own track number (file * 8 + channel) no ending music list requests, so no request that used to play
+    silence now plays the moved audio."""
+    reserved = requested_tracks() - __import__('xa_track_map').moved_away()   # a moved clip's number follows the clip
+    return [ch for ch in eligible(name) if track_of(name, ch) not in reserved]
+
+
+_LOGICAL = {}
 
 
 def placements():
@@ -231,21 +285,85 @@ def placements():
             if p['channel'] in chans:
                 raise ValueError(f"{p['file']} channel {p['channel']} is placed twice ({module})")
             chans[p['channel']] = (module, p['label'], p['sectors'])
+            _LOGICAL[(p['file'], p['channel'])] = p.get('track')
     return out
+
+
+def current_file(n):
+    """The build's copy of XA file n (BUST2_01..04 = 0..3, BUST2E01..E24 = 4..27) with every port song and moved
+    clip laid in: the port_songs output if it exists, else the cleared BUST2_03/04, frida_model's copy, retail."""
+    name = file_name(n)
+    from xa_track_map import CLEARED, GENERATED as FRIDA
+    for path in (OUT / name, CLEARED / name, FRIDA / name, RETAIL / name):
+        if path.exists():
+            return path.read_bytes()
+    raise FileNotFoundError(name)
+
+
+def slots(sectors=2907):
+    """Where a song of this many audio sectors can go (tools/xa_track_map.py lets any eligible silent channel carry
+    any logical track): free song-length channels (no disc growth), then each ending file's cost to be extended to
+    song length, per song it could then hold. Returns (zero_growth, extensions); extensions sorted by cost per song."""
+    need = rows_for(sectors)
+    zero, ext = [], []
+    for n in range(28):
+        name = file_name(n)
+        data = current_file(n)
+        rows = len(data) // SECTOR // 8
+        counts = audio_counts(data)
+        if n < 4:
+            free = [c for c in range(8) if not counts[c]]
+        else:
+            free = [c for c in eligible_physical(name) if not counts[c]]
+        if not free:
+            continue
+        if rows >= need:
+            zero += [(name, c) for c in free]
+        else:
+            cost = (need - rows) * 8
+            ext.append(dict(file=name, rows=rows, channels=free, sectors=cost, per_song=round(cost / len(free))))
+    return zero, sorted(ext, key=lambda e: e['per_song'])
+
+
+def free_logical(count=None):
+    """Logical track numbers a new port song may take (>= 32): no ending requests it, its own natural slot is silent in
+    the build, and no placement already uses it (as logical track or as slot). The song's physical slot is any entry
+    of slots(); xa_track_map.pairs() records the pair."""
+    import importlib
+    reserved = requested_tracks()
+    used = set()
+    for module in PORT_SONGS:
+        for p in importlib.import_module(module).song_placements():
+            used |= {p.get('track'), track_of(p['file'], p['channel'])}
+    out = []
+    for t in range(32, 224):
+        if t in reserved or t in used:
+            continue
+        if audio_counts(current_file(t >> 3))[t & 7] == 0:
+            out.append(t)
+    return out if count is None else out[:count]
 
 
 def generate():
     """Write every file that carries a port song into OUT; returns the report (also OUT/report.json)."""
+    import xa_track_map
     report = dict(schema=1, gen=GEN, files={}, tracks={})
-    for name, chans in sorted(placements().items()):
-        allowed = eligible(name)
+    report['cleared'] = xa_track_map.write_cleared()     # the files the moved clips left: the bases of their songs
+    report['moves'] = {str(t): dict(file=f, channel=c) for t, _, _, f, c, _ in xa_track_map.MOVES}
+    chosen = placements()
+    for name in xa_track_map.SOURCES:                     # a file a clip left that takes no song is still written
+        chosen.setdefault(name, {})
+    for name, chans in sorted(chosen.items()):
+        allowed, allowed_mapped = eligible(name), eligible_physical(name)
         for ch in chans:
-            if ch not in allowed:
-                raise ValueError(f'{name} channel {ch} is not eligible (allowed {allowed})')
+            mapped = _LOGICAL.get((name, ch)) not in (None, track_of(name, ch))
+            ok = allowed_mapped if mapped else allowed
+            if ch not in ok:
+                raise ValueError(f'{name} channel {ch} is not eligible (allowed {ok})')
         src = base_path(name)
         data = src.read_bytes()
         songs = {ch: secs for ch, (_, _, secs) in chans.items()}
-        ext = extend(data, songs)
+        ext = extend(data, songs) if songs else data
         check_extended(data, ext, songs)
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / name).write_bytes(ext)
@@ -254,15 +372,30 @@ def generate():
                                      sectors=len(ext) // SECTOR, grown=(len(ext) - len(data)) // SECTOR,
                                      sha256=hashlib.sha256(ext).hexdigest())
         for ch, (module, label, secs) in sorted(chans.items()):
-            report['tracks'][str(track_of(name, ch))] = dict(file=name, channel=ch, module=module, label=label,
-                                                             sectors=len(secs),
-                                                             duration_entry=duration_entry(len(secs)),
-                                                             silent_rows_after=len(ext) // SECTOR // 8 - len(secs))
+            logical = _LOGICAL.get((name, ch))
+            report['tracks'][str(track_of(name, ch) if logical is None else logical)] = dict(
+                file=name, channel=ch, module=module, label=label, physical_track=track_of(name, ch),
+                sectors=len(secs), duration_entry=duration_entry(len(secs)),
+                silent_rows_after=len(ext) // SECTOR // 8 - len(secs))
+    OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'report.json').write_text(json.dumps(report, indent=1) + '\n')
     return report
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == 'logical':
+        free = free_logical()
+        print(len(free), 'free logical tracks:', free)
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == 'slots':
+        count = int(sys.argv[2]) if len(sys.argv) > 2 else 2907
+        zero, ext = slots(count)
+        print(f'a song of {count} audio sectors needs {rows_for(count)} rows (duration entry {duration_entry(count)})')
+        print(f'{len(zero)} slots with no disc growth:', zero)
+        for e in ext:
+            print(f"extend {e['file']} ({e['rows']} rows): +{e['sectors']} sectors for up to {len(e['channels'])} songs "
+                  f"on channels {e['channels']} ({e['per_song']} sectors per song)")
+        return
     if len(sys.argv) > 1 and sys.argv[1] == 'channels':
         for n in range(1, 25):
             name = f'BUST2E{n:02d}.XA'

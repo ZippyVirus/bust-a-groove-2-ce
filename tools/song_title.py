@@ -76,7 +76,18 @@ NAMES = {0: 'THE HEAT IS ON', 1: 'HERE COMES TROUBLE', 2: 'MAGIC TOWER', 3: 'GOT
          24: '2BAD', 29: 'SORA TO UMI TO NIJI NO YUME', 17: 'POWER', 27: 'I LUV HAMBURGERS',
          200: 'SHORTY AND THE EZ MOUSE', 203: 'WARATTE PON', 16: 'TRANSFORM', 19: 'TRANSFORM',
          25: 'CHEMICAL LOVE', 26: 'I KNOW', 206: 'THE NATURAL PLAYBOY', 193: 'BUST A GROOVE',
-         195: 'AOZORA NO KNIFE', 179: 'CAPOEIRA', 182: 'UWASA NO CAPOEIRA', 198: "FLY'N TO YOUR SOUL"}
+         195: 'AOZORA NO KNIFE', 179: 'CAPOEIRA', 182: 'UWASA NO CAPOEIRA', 198: "FLY'N TO YOUR SOUL",
+         # The arcade songs (tools/arcade_songs.py, 2026-11-18), by logical track. The five alternates and ten Korean
+         # songs use the arcade's own strips (arcade_lettering.WHOLE; stage of each read off the arcade's stage select);
+         # the sixth alternate (NEO ROBOZ) has no name anywhere in the arcade: "Unknown" (user's spelling), lettered in
+         # the alternates' mixed case. Pander's and Robo-Z's Korean songs have no strip either: "Unknown" until the
+         # user picks their titles (notes/arcade_songs_20261118/HANDOFF.md).
+         209: 'Dragon Breaker', 214: 'BLADE', 210: 'Debt Girl', 219: 'Cookie Cookie', 202: 'Over Shade', 205: 'Unknown'}
+# The Korean songs' titles (step 8 of notes/arcade_songs_20261118/PLAN.md). Not in NAMES yet: with them every title no
+# longer fits the two resident VRAM bands (1,025 of 928 words after sharing; measured 2026-11-18), so they wait for a
+# loader that uploads only the current stage's arcade titles.
+KOREAN_NAMES = {218: '많이많이', 178: '우리는', 207: 'DOC와 춤을', 215: '여름 이야기', 196: '그래', 213: '3!4!',
+                194: '이브의 경고', 180: 'LOVE IS', 204: 'We Are The Future', 212: '행복', 211: 'Unknown', 217: 'Unknown'}
 # Song versions (2026-11-18): {version track: its stage's default track}, from the song registry (tools/soundtrack_songs.json,
 # Options > SOUND OPTION > SOUNDTRACK); was the TWEAKS > SOUNDTRACK US/JP list ALT_TRACK.
 import soundtrack_songs
@@ -185,13 +196,43 @@ def strip(source, options=None):
     arcade's own strip ('ARC', banked offset) or arcade-style lettering ('text', name)."""
     import arcade_lettering as A
     kind, value = source
-    idx = A.strip(value) if kind == 'ARC' else A.indices(lettering().render(value))
+    if kind == 'ARC':
+        idx = A.strip(value)
+    elif kind == 'WHOLE':                          # an arcade strip used whole, at its own rows (2026-11-18)
+        idx = A.whole(value)
+    elif kind == 'mixed':                          # the alternates' mixed-case lettering
+        idx = A.indices(mixed_lettering().render(value))
+    else:
+        idx = A.indices(lettering().render(value))
     out = np.full((20, idx.shape[1]), 15, np.uint8)
     out[ARC_TOP:ARC_TOP + A.ROWS] = 15 - idx
     return out
 
 
 _lettering = []
+
+
+_mixed = []
+
+
+def mixed_lettering():
+    if not _mixed:
+        import arcade_lettering
+        _mixed.append(arcade_lettering.MixedLettering())
+    return _mixed[0]
+
+
+def source_of(name):
+    """How a title is drawn: the arcade's strip ('ARC' learned set, 'WHOLE' alternates and Hangul), else lettering in
+    capitals ('text') or, for a mixed-case name, in the alternates' mixed case ('mixed')."""
+    import arcade_lettering as A
+    own = {text: off for off, text in A.STRIPS.items() if off not in A.CROP}
+    whole = {text: off for off, text in A.WHOLE.items()}
+    if name in whole:
+        return ('WHOLE', whole[name])
+    if name in own:
+        return ('ARC', own[name])
+    return ('mixed', name) if name != name.upper() else ('text', name)
 
 
 def lettering():
@@ -242,9 +283,7 @@ def pieces(px):
 
 def titles():
     """[(track, name, source)] in table order: the arcade strip when it has the name."""
-    import arcade_lettering as A
-    own = {text: off for off, text in A.STRIPS.items() if off not in A.CROP}
-    return [(t, name, ('ARC', own[name]) if name in own else ('text', name)) for t, name in NAMES.items()]
+    return [(t, name, source_of(name)) for t, name in NAMES.items()]
 
 
 def font_palette(archive):
@@ -301,24 +340,31 @@ def place(widths):
 def title_blocks(static=None):
     """(band A bytes, child 12 bytes = table + band B, table rows). Band A carries the
     static block when it is given (install); without it that area stays zero."""
-    made = []
+    made, drawn = [], {}
     for track, name, source in titles():
-        width, ps = pieces(strip(source))
+        if source not in drawn:
+            drawn[source] = pieces(strip(source))
+        width, ps = drawn[source]
         if len(ps) > 2 or width > 255:
             raise ValueError(f'title for track {track} has {len(ps)} pieces, width {width}')
         made.append((track, name, source, width, ps))
-    flat = [a for *_, ps in made for a, _, _ in ps]
-    at = place([a.shape[1] for a in flat])
+    # 2026-11-18: tracks with the same title (US/JP pairs, "Unknown") share one copy of its pieces in VRAM
+    order = list(drawn)
+    flat = [a for s in order for a, _, _ in drawn[s][1]]
+    placed = place([a.shape[1] for a in flat])
+    first, k = {}, 0
+    for s in order:
+        first[s] = k; k += len(drawn[s][1])
     bands = {240: np.zeros((H, BAND_A[2]), np.uint16), 496: np.zeros((H, BAND_B[2]), np.uint16)}
     origin = {240: BAND_A[0], 496: BAND_B[0]}
     if static is not None:
         bands[240][:, STATIC_X:STATIC_X + STATIC_W] = np.frombuffer(static, '<u2').reshape(H, STATIC_W)
-    recs, lines, table, k = [], [], [], 0
+    recs, lines, table = [], [], []
     for track, name, source, width, ps in made:
         u, tp, w, dx, dy = [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]
         ink = []
         for i, (a, x, y) in enumerate(ps):
-            vx, vy = at[k]; k += 1
+            vx, vy = placed[first[source] + i]
             u[i], tp[i] = vx % 64 * 4, vx // 64 | (16 if vy >= 256 else 0)
             w[i], dx[i], dy[i] = a.shape[1], x, y
             words = (a.shape[1] + 3) // 4
@@ -336,7 +382,7 @@ def title_blocks(static=None):
         recs.append(struct.pack('<hBBBBbbBB', track, width, u[0], tp[0], w[0], dy[0], top, bottom - top, line))
         table.append(dict(track=track, width=width, pieces=len(ps), vram=[[(t & 15) * 64 + uu // 4, 496 if t & 16 else 240]
                           for uu, t in zip(u[:len(ps)], tp[:len(ps)])], name=name,
-                          source='arcade strip' if source[0] == 'ARC' else 'lettered'))
+                          source='arcade strip' if source[0] in ('ARC', 'WHOLE') else 'lettered'))
     return bands[240].astype('<u2').tobytes(), bands[496].astype('<u2').tobytes(), table, (recs, lines)
 
 

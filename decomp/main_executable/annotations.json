@@ -255,7 +255,7 @@
    "component": "Main Executable",
    "name": "Xa_Play",
    "confidence": "Confirmed",
-   "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/xa_play.c: refuses track >= 224 or while 8008A350 != -1; CdlSetfilter file 1 channel track%8, CdlSetmode 0xC8, CdlReadS at the XA file position 80038988[track/8]; sets 8008A350, 8008A348 = flag&1, 8008A354 = 0. CE: the word at 80035768 (retail move s1,a0) enters the route chain ending in Song_XaHook 8002ECF0 (NEW CE soundtrack pick, tools/soundtrack_pick.py). docs/PS1_SDK_REFERENCE.md."
+   "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/xa_play.c: refuses track >= 224 or while 8008A350 != -1; CdlSetfilter file 1 channel track%8, CdlSetmode 0xC8, CdlReadS at the XA file position 80038988[track/8]; sets 8008A350, 8008A348 = flag&1, 8008A354 = 0. CE: the word at 80035768 (retail move s1,a0) enters the route chain ending in Song_XaHook 8002ECF0 (NEW CE soundtrack pick, tools/soundtrack_pick.py). docs/PS1_SDK_REFERENCE.md. 2026-11-12 (decomp/main_executable/readable/xa_track_map.c): every instruction 80035770..800358C4 read against the candidate bytes; CdControl(0x0B mute); CdControlB(0x0D setfilter, {1, track & 7}); CdControlB(0x0E setmode, 0xC8); retries CdControlB(0x1B ReadS, 80038988[track >> 3]); CdControl(0x0C demute); stores the LOGICAL track in 8008B7F0. NEW CE: the channel byte (800357D0) and file index (80035810) go through the XA track map (tools/xa_track_map.py)."
   },
   {
    "address": "800358C8",
@@ -1803,6 +1803,48 @@
    "confidence": "Confirmed",
    "evidence": "2026-11-10 bytes: Actor_PoseSelect's id-4 branch 8002C128 stores the dancer here before calling BAG2 Kelly's overlay pose +0x3AEC (801CFFFC / 801D7650), whose node recursion reads it for the hair spring. BAG1 twin 8006937C (80031040 id-4 branch). Kelly (1G)'s kelly1_pose reads it as g_pose_actor (tools/kelly1_overlay.py GLOBALS). The id-7 branch 8002C20C stores its dancer in 80060E24.",
    "comment": "Relinked by the global-data relink like other BSS."
+  },
+  {
+   "address": "80038988",
+   "component": "Main Executable",
+   "name": "g_XaFilePos",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-12: 28 x 4-byte CdlLOC entries (112 bytes, zero in the executable, runtime-written), index = XA file = track >> 3. Filled at boot by 80035640's loop (CdSearchFile of the 28 names at 8004F950: BUST2_01..04, BUST2E01..E24, copying each 4-byte position); read by Xa_Play (ReadS) and Xa_SeekFile (SeekL). Not a free slot (an earlier hook placed here was destroyed at boot)."
+  },
+  {
+   "address": "800441CC",
+   "component": "Main Executable",
+   "name": "CdControlB",
+   "confidence": "Likely",
+   "evidence": "2026-11-12: called as (cmd, param, 0) by Xa_Play (0x0D, 0x0E, 0x1B) and Xa_SeekFile (0x15) in `do { } while (result == 0)` retry loops; returns 0 until the drive accepts the command. PsyQ libcd CdControlB by signature; not read in full."
+  },
+  {
+   "address": "80056B88",
+   "component": "Main Executable",
+   "name": "XaMap_Lookup",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE 2026-11-12 (tools/xa_track_map.py, hand-assembled, 11 words, installed by the final link into the retail XA length/level table slot 80056B88..80056BE8 that nothing reads since ending_xa_tables.patch): t0 = logical track -> t0 = physical track (file * 8 + channel) by scanning the byte pairs at 8004F518 (logical 0 ends the list). Executed in Unicorn for all 224 tracks (tools/test_xa_track_map.py)."
+  },
+  {
+   "address": "80056BB4",
+   "component": "Main Executable",
+   "name": "XaMap_StubChannel",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE 2026-11-12: entered by `j` from Xa_Play 800357D0 (replaces andi v1, s1, 7); v1 = XaMap_Lookup(s1) & 7; back to 800357D8."
+  },
+  {
+   "address": "80056BC8",
+   "component": "Main Executable",
+   "name": "XaMap_StubFile",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE 2026-11-12: entered by `j` from Xa_Play 80035810 (replaces bgez s1, 8003581C); v0 = XaMap_Lookup(s1); back to 8003581C, whose sra v0, v0, 3 yields the physical file index."
+  },
+  {
+   "address": "8004F518",
+   "component": "Main Executable",
+   "name": "g_XaMapPairs",
+   "confidence": "Confirmed",
+   "evidence": "NEW CE 2026-11-12: up to 17 {logical, physical} byte pairs and a 0 terminator, written by the final link (tools/xa_track_map.py) into the unused tail of widescreen's .ws_poly slot (vacated CharDanceBytes). Clips of tracks 22/28/30 are the first three pairs."
   }
  ]
 }

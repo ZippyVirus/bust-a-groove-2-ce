@@ -43,13 +43,14 @@ EXPERIMENTS = {
                'tools/xa_extend.py'],
               ['patches/experimental/frida', 'patches/experimental/frida_select', 'patches/experimental/frida_cpu',
                'patches/experimental/frida_stage'],
-              [('BUST2.BIN', 'BAG2_build/generated/frida_model/BUST2.BIN'),
-               ('XA/BUST2_03.XA', 'BAG2_build/generated/frida_model/BUST2_03.XA'),
-               ('XA/BUST2_04.XA', 'BAG2_build/generated/frida_model/BUST2_04.XA')]
-              # the later entry wins: BUST2E22 carries Shorty (BAG1)'s two songs (tools/xa_extend.py)
-              + [('XA/BUST2E19.XA', 'BAG2_build/generated/port_songs/BUST2E19.XA'),   # Capoeira (BAG1)'s two songs (2026-11-13)
-                 ('XA/BUST2E21.XA', 'BAG2_build/generated/port_songs/BUST2E21.XA'),   # Kitty-N (BAG1)'s two songs, Robo-Z (BAG1)'s (2026-11-13)
-                 ('XA/BUST2E22.XA', 'BAG2_build/generated/port_songs/BUST2E22.XA')]),
+              [('BUST2.BIN', 'BAG2_build/generated/frida_model/BUST2.BIN')]
+              # tools/xa_extend.py output (port_songs, after build_frida_model/build_frida_xa): BUST2_03/04 are
+              # frida_model's with the moved clips 22/28/30 out and arcade songs in (tools/xa_track_map.py MOVES,
+              # tools/arcade_songs.py); E01/E02/E04/E05/E06 take the moved clips; E19/E21/E22 carry the port songs
+              # (Capoeira, Kitty-N, Robo-Z, Shorty, Hiro (BAG1)) and the arcade songs in the clips' old channels.
+              + [(f'XA/{name}', f'BAG2_build/generated/port_songs/{name}')
+                 for name in ('BUST2_03.XA', 'BUST2_04.XA', 'BUST2E01.XA', 'BUST2E02.XA', 'BUST2E04.XA', 'BUST2E05.XA',
+                              'BUST2E06.XA', 'BUST2E19.XA', 'BUST2E21.XA', 'BUST2E22.XA')]),
 }
 
 

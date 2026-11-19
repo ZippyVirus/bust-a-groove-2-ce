@@ -37,6 +37,15 @@ STRIPS = {0x751EE0: 'HERE COMES TROUBLE', 0x7522F4: 'MAGIC TOWER', 0x75259C: 'GO
           0x753EA8: 'THE HEAT IS ON', 0x754318: 'MOON LIGHT PARTY', 0x754980: 'ZOMBIE HOPPER',
           0x755A34: 'LOVE IS', 0x75505C: 'DOC'}
 CROP = {0x75505C: 27}
+# Strips used whole and never as glyph sources (2026-11-18, arcade songs): the five alternate titles of the
+# Japan/English set (mixed case at VRAM 704,399, their own CLUT) and the Korean set's Hangul titles. Which stage each
+# belongs to was read off the arcade's own stage select (notes/arcade_songs_20261118/runtime/d1_*): NEO HEAT Dragon
+# Breaker, NEO COMET BLADE, NEO KELLY Debt Girl, NEO SHORTY Cookie Cookie, NEO BIO Over Shade.
+WHOLE = {0x751BC8: 'Dragon Breaker', 0x754188: 'BLADE', 0x7528EC: 'Debt Girl', 0x7546A0: 'Cookie Cookie',
+         0x7538B0: 'Over Shade',
+         0x754D04: '많이많이', 0x754EE8: '우리는', 0x75505C: 'DOC와 춤을', 0x7552CC: '여름 이야기', 0x755530: '그래',
+         0x755650: '3!4!', 0x7557C4: '이브의 경고', 0x755BC4: 'We Are The Future', 0x755EDC: '행복'}
+MIXED = (0x751BC8, 0x7528EC, 0x7546A0, 0x7538B0)   # glyph sources for mixed-case lettering (MixedLettering)
 ROWS = 14
 BASE = 10                            # baseline row (last solid row of capitals) in every strip
 FALLBACK_FONT = 'C:/Windows/Fonts/arialbd.ttf'
@@ -79,6 +88,25 @@ def strip(offset, data=None):
     return np.roll(px, BASE - solid[-1], axis=0)
 
 
+def whole(offset, data=None):
+    """A WHOLE strip as shared-palette indices (ROWS x w), at its own rows (no baseline roll: the Hangul fills all 14
+    rows and the mixed-case titles have descenders), cropped to its ink columns. A strip with its own CLUT (the
+    mixed-case set) is mapped index by index to the shared ramp entry of the nearest colour, so it looks as the
+    arcade draws it."""
+    data = data or rom()
+    px, clut = tim(data, offset - BANK)
+    shared = palette()
+    if clut != shared:
+        g = lambda c: (c >> 5 & 31) + (c >> 10 & 31)
+        lut = np.array([0] + [min(range(1, 16), key=lambda k: abs(g(shared[k]) - g(c))) for c in clut[1:]], np.uint8)
+        px = lut[px]
+    if px.shape[0] < ROWS:
+        px = np.pad(px, ((0, ROWS - px.shape[0]), (0, 0)))
+    px = px[:ROWS]
+    xs = np.flatnonzero(px.any(axis=0))
+    return px[:, xs[0]:xs[-1] + 1]
+
+
 def palette():
     """The strips' shared CLUT row (checked equal for every strip)."""
     data = rom()
@@ -105,8 +133,8 @@ def modal_glyph(arrs):
     return np.median(np.stack([a for a in arrs if a.shape[1] == w]), axis=0)
 
 
-def metrics(glyphs):
-    h = B.median_glyph(glyphs['H'])
+def metrics(glyphs, capital='H'):
+    h = B.median_glyph(glyphs[capital])
     ys = np.flatnonzero((h > .5).any(axis=1))
     return dict(base=int(ys[-1]), cap=int(ys[-1] - ys[0] + 1),
                 stem=float(h[ys[0] + 2:ys[-1] - 1, :].sum(axis=1).mean() / 2))
@@ -133,14 +161,21 @@ def synth(ch, m):
 
 
 class Lettering:
+    SOURCES = None                      # {offset: text}; None = STRIPS
+    REFERENCE = 0x753EA8                # a strip whose ink height is the cap height (THE HEAT IS ON)
+    CAPITAL = 'H'                       # the glyph metrics() measures
+
+    def cut(self, offset, data):
+        return strip(offset, data)
+
     def __init__(self):
         data = rom()
         clean, split, gaps, spaces = defaultdict(list), defaultdict(list), [], []
-        first = strip(0x753EA8, data) / 15
+        first = self.cut(self.REFERENCE, data) / 15
         ys = np.flatnonzero((first > .5).any(axis=1))
         width = _widths(ys[-1] - ys[0] + 1)
-        for off, text in STRIPS.items():
-            cov = strip(off, data) / 15
+        for off, text in (self.SOURCES or STRIPS).items():
+            cov = self.cut(off, data) / 15
             B._cov_now[0] = cov
             a = B.align(text, B.runs(cov), width)
             if a is None:                            # tight word gaps: other strips have its letters
@@ -158,7 +193,7 @@ class Lettering:
         # is outvoted by the per-pixel median of the commonest width.
         self.samples = {ch: clean[ch] + split[ch] for ch in set(clean) | set(split)}
         self.glyph = {ch: modal_glyph(v) for ch, v in self.samples.items()}
-        self.m = metrics(self.samples)
+        self.m = metrics(self.samples, self.CAPITAL)
         self.gap = int(np.median(gaps)); self.space = int(np.median(spaces))
         self.synthetic = set()
 
@@ -187,6 +222,38 @@ class Lettering:
         for x0, g in cols:
             out[:, x0 + shift:x0 + shift + g.shape[1]] = np.maximum(out[:, x0 + shift:x0 + shift + g.shape[1]], g)
         return out
+
+
+class MixedLettering(Lettering):
+    """Mixed-case lettering in the alternate titles' style (2026-11-18: "Unknown", the arcade's sixth alternate, which
+    has no strip). The mixed-case font's glow joins most letters, so the run alignment Lettering uses mislabels them;
+    the glyphs are cut by hand from clean column runs at the strips' own rows (CUTS: strip, x0, x1; checked against
+    the strip images in notes/arcade_songs_20261118). Letters none of them has (U, w) fall back to synth() at the
+    strips' cap height and stem weight."""
+    CUTS = {'D': (0x751BC8, 0, 8), 'B': (0x751BC8, 48, 57), 'a': (0x751BC8, 70, 76), 'k': (0x7546A0, 25, 31),
+            'e': (0x751BC8, 85, 91), 'r': (0x751BC8, 92, 97), 'o': (0x7546A0, 17, 24), 'C': (0x7546A0, 47, 56),
+            'i': (0x7546A0, 32, 34), 'O': (0x7538B0, 0, 9), 'S': (0x7538B0, 35, 43), 'h': (0x7538B0, 44, 50),
+            'd': (0x7538B0, 58, 65), 'g': (0x751BC8, 21, 28), 'n': (0x751BC8, 36, 43)}   # n: the second half of "on"
+    SPLIT = {}                          # {letter: the letter before it in the same cut}: keep what follows the faintest column
+
+    def __init__(self):
+        data = rom()
+        self.glyph, self.samples = {}, {}
+        for ch, (off, x0, x1) in self.CUTS.items():
+            cov = whole(off, data)[:, x0:x1] / 15
+            if ch in self.SPLIT:
+                w = self.CUTS[self.SPLIT[ch]][2] - self.CUTS[self.SPLIT[ch]][1]
+                col = cov.sum(axis=0)
+                cut = w - 2 + int(np.argmin(col[w - 2:w + 3]))
+                cov = cov[:, cut + 1:]
+            self.glyph[ch] = cov
+            self.samples[ch] = [cov]
+        self.m = metrics(self.samples, 'D')
+        cookie = whole(0x7546A0, data) / 15
+        self.gap = int(round(B.optical(cookie[:, 17:24], cookie[:, 25:31], 25 - 24)))
+        over = whole(0x7538B0, data) / 15
+        self.space = 35 - 30                # "Over Shade": r ends at 30, S starts at 35
+        self.synthetic = set()
 
 
 def indices(cov):

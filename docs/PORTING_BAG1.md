@@ -1253,6 +1253,13 @@ gate `test_kelly1_port`, `test_kelly1_overlay`. Handoff: `notes/kelly1_port/HAND
   no id uses) is set. Kelly: USA track 16 (default), JP 19 (BUST2_03 channels 0/3, the last filler channels), one chart
   (the regions' charts are identical). Duration and level entries are Studio edits. The next port needs extended
   BUST2Exx channels (s7a Song).
+- **XA track map (2026-11-12; full map 2026-11-18, `tools/xa_track_map.py`, `notes/arcade_songs_20261118/`):** a song's *logical*
+  track (length/level tables, route, chart, registry) no longer has to equal its disc slot. A song placement from
+  `song_placements()` may carry `track` (a number from `python tools/xa_extend.py logical`) with `file`/`channel` any slot
+  from `python tools/xa_extend.py slots N`; a mapped slot's own number must not be requested by an ending list
+  (`eligible_physical`). The final link installs one map byte per logical track (file 5 bits, channel 3 bits);
+  `xa_track` in `bag1_ports.json` stays the logical track. Test: `test_xa_track_map` (in the gate). Build worktree tests
+  with `BAG2CE_MAIN` set (Pinky pitfall).
 - **SOUNDTRACK rows for ports (history; removed 2026-11-18):** `tools/options_menus/soundtrack_ports.c` (CE Options Menus 800A6600..800A6DEF, the unused
   tail of the DEBUG heading slot) extends navigation past the packed controller's last row, opens and stores the popup
   itself and draws the row; CE Options Pages holds the label and a six-entry row-y table for the popup choices. Options
