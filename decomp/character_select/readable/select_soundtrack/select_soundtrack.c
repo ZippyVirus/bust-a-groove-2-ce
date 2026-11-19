@@ -12,9 +12,9 @@
  *     uploaded by Soundtrack_SelectPreload before row 212 loads, tools/select_soundtrack.py), focus centred, the others
  *     smaller and darker, Up/Down scroll smoothly; a title wider than the card scrolls sideways after a rest;
  *   - the arcade music note is the cursor and bounces on the beat of the music playing (the select music, or the song
- *     Square previews; Square again stops it);
- *   - Cross opens the bar under the focused title: a wedge whose fill (0..100) is the version's weight, moved freely
- *     with Left/Right (no snapping); Cross or Triangle closes it; Triangle closes the list;
+ *     Square previews; Square again on that song stops it; the confirm sound first, the track a few frames later);
+ *   - Cross opens the bar under the focused title: a bar whose fill (0..100) is the version's weight, moved freely
+ *     with Left/Right (no snapping); Cross or Triangle closes it; Triangle (or Circle) closes the list;
  *   - leaving the screen (Triangle on the grid) saves to the memory card at the dark frame of the exit fade when a
  *     weight changed (MemCard_ProbeRetry / MemCard_SaveRetry, as Controller Remap's commit).
  * Weights live in the save tail (Song_Ram + 4, decomp/main_executable/c_build/soundtrack_pick.c): byte [1 + slot],
@@ -34,12 +34,12 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 
 /* ===== Editable controls =============================================== */
 #define CARD_Y          0x4B     /* Profile_Draw's card; the list stays inside it (user, 2026-11-18: no vertical growth) */
-/* The card's tint, modulating the retail light-blue card (~#ACD8E8) to a deep violet (~#3C2366): opposite the yellow note,
- * clear under the cyan titles and both bar greens, and of a family with the select's purple/indigo portrait backdrops
- * against its sky blue (user, 2026-11-18; a deep blue before). */
-#define CARD_R          0x2C
-#define CARD_G          0x15
-#define CARD_B          0x38
+/* The card's tint, modulating the retail light-blue card (~#ACD8E8) to the blue violet of the portrait backdrop behind
+ * the character (#6477C0, measured on the emulator output; user, 2026-11-18: "the same color as the background behind
+ * Comet"; deep blue, deep violet and lavender before). */
+#define CARD_R          0x4A
+#define CARD_G          0x46
+#define CARD_B          0x6A
 #define OPEN_FRAMES     8        /* the native panel animation length */
 #define CAP             10       /* card frame rows kept unscaled at top and bottom */
 #define INSET           6        /* card border to content */
@@ -70,6 +70,7 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define HINT_ROW        214      /* the controller hint's top row (the variant hint's text sits at 219) */
 #define LABEL_GAP       6        /* rows between the bar and its end labels (clear of the note riding on the bar) */
 #define LABEL_INSET     2        /* the labels' inset from the bar's two ends, the same at both */
+#define START_DELAY     12       /* frames from the confirm sound to the preview's start, so it is heard whole (user) */
 #define POOL_DIM        0x30     /* icon brightness of a dark entry (the pool editor's) */
 #define SFX_MOVE        0x200
 #define SFX_OK          0x201
@@ -122,7 +123,7 @@ enum { GRID, OPENING, LIST, BAR, CLOSING };
 #define GAP(name) __attribute__((noinline, section(".text.gap." name)))   /* placed in a small row-212 gap */
 
 static struct {
-    int ui, t, list, inited, saved, bar_t, shake, repeat, hold;
+    int ui, t, list, inited, saved, bar_t, start_t, repeat, hold;   /* start_t: frames until `preview` starts, 0 none */
     int focus, preview;            /* preview: the track Square plays, -1 none */
     int pos;                       /* list position, 8.8 rows, eases toward focus */
     int marquee, marquee_wait;
@@ -162,16 +163,17 @@ static NOINLINE void sfx(int id)
 }
 
 /* A song's weight as the picker reads it (soundtrack_pick.c): bit 7 = explicit, else the registry default. */
-static NOINLINE int weight(const StSong *s)
+static GAP("e") int weight(const StSong *s)
 {
     int b = TAIL[1 + s->slot];
     return b & 0x80 ? b & 0x7F : s->deflt;
 }
 
+/* No Xa_SeekFile before the start (2026-11-18): its CdlSeekL waits for the seek to finish (CdControlB, ~20 frames
+ * measured frame by frame), and the whole select froze meanwhile; Xa_Play's CdlReadS seeks to the file by itself. */
 static GAP("b") void play(int track)
 {
     Xa_StopNow();
-    Xa_SeekFile(track & 0xFF);
     Xa_ApplyTrackVolume(track & 0xFF);
     Xa_Play(track, 0);              /* 0x100: an exact track, past the per-scene song choice (Song_XaHook) */
 }
@@ -191,13 +193,13 @@ static GAP("f") void save(void)
     MemCard_SaveRetry(0);
 }
 
-static NOINLINE void strip(int side, int keep)
+static GAP("b") void strip(int side, int keep)
 {
     PAD_PRESSED(side) &= keep;
     PAD_HELD(side) &= keep;
 }
 
-static NOINLINE void set_ui(int ui)
+static GAP("f") void set_ui(int ui)
 {
     st.ui = ui;
     st.t = st.bar_t = st.hold = 0;
@@ -206,9 +208,10 @@ static NOINLINE void set_ui(int ui)
 
 static GAP("c") void stop_preview(void)
 {
-    if (st.preview >= 0)
+    if (st.preview >= 0 && (!st.start_t || XA_TRACK != 13))   /* a pending start from the select music: nothing to stop */
         play(13);
     st.preview = -1;
+    st.start_t = 0;
 }
 
 /* Exit: save at the fully dark frame of the fade when a weight changed. */
@@ -268,8 +271,11 @@ static void update(void)
     /* Any track that ends: the select music again, before CharacterSelect_Update reads -1 as "leave". */
     if (XA_TRACK == -1 && !s->exiting) {
         st.preview = -1;
+        st.start_t = 0;
         play(13);
     }
+    if (st.start_t && !--st.start_t)            /* the confirm sound has played: now the preview */
+        play(0x100 | st.preview);
     if (s->exiting) {
         leaving();
         return;
@@ -306,17 +312,18 @@ static void update(void)
             sfx(SFX_MOVE);
         }
         k = st_songs[l->first + st.focus].track;
-        if (pressed & PAD_TRIANGLE) {                       /* Triangle PLAY, Square STOP (the hint; user, 2026-11-18) */
-            st.preview = k;
-            play(0x100 | k);
-            sfx(SFX_OK);
-        } else if (pressed & PAD_SQUARE) {
-            stop_preview();
-            sfx(SFX_OK);
+        if (pressed & PAD_SQUARE) {                         /* Square alone: play, again on that song stop (user) */
+            sfx(SFX_OK);                                    /* first; the track follows START_DELAY frames later */
+            if (st.preview == k) {
+                stop_preview();
+            } else {
+                st.preview = k;
+                st.start_t = START_DELAY;
+            }
         } else if (pressed & PAD_CROSS) {
             st.value = weight(&st_songs[l->first + st.focus]) << 8;
             set_ui(BAR);
-        } else if (pressed & PAD_CIRCLE) {                  /* Circle closes the list (Triangle now plays) */
+        } else if (pressed & (PAD_TRIANGLE | PAD_CIRCLE)) { /* Triangle closes the list as before PLAY/STOP; Circle too */
             stop_preview();
             set_ui(CLOSING);
         }
@@ -334,8 +341,7 @@ static void update(void)
             st.value = 0;
         if (st.value > 100 << 8)
             st.value = 100 << 8;
-        TAIL[1 + st_songs[l->first + st.focus].slot] = 0x80 | ((st.value + 0x80) >> 8);
-        st.shake = 8;
+        TAIL[1 + st_songs[l->first + st.focus].slot] = 0x80 | ((st.value + 0x80) >> 8);   /* no shake (user) */
     } else {
         st.hold = 0;
     }
@@ -447,30 +453,23 @@ static GAP("e") void pill(int x0, int y0, int x1, int h, u32 bgr)
 /* Small text in the stats font at 3/4 size, as CHANGE VARIANT: L1/R1 (soundtrack_preload.c: resident in CE Select
  * Assets and Hooks, linked by tools/select_soundtrack.py; the package had no room). */
 void Soundtrack_SmallText(const char *text, int x, int y, int right);
-void Soundtrack_Hint(int x, int y);                      /* soundtrack_preload.c: Triangle PLAY  Square STOP */
+void Soundtrack_Hint(int x, int y, int stop);            /* soundtrack_preload.c: Square PLAY, or Square STOP */
 #define small_text Soundtrack_SmallText
 
 /* The bar under the focused title: a thin rounded bar, dark green surround, light green fill from the left to the 8.8
  * value (one unit per pixel), and the music note riding on it as its cursor at the fill's end (user, 2026-11-18: a bar
  * instead of the planned wedge, so the note can be the indicator, with rounded ends). `grown` frames after it opened it
  * draws in from left to right over BAR_GROW frames (after BAR_DELAY), and only then the note jumps onto it (user). It
- * shakes a little while the value moves, more for a bigger bar. Returns 1 once the note is on the bar. */
+ * holds still while the value moves (user, 2026-11-18: the shake is gone). Returns 1 once the note is on the bar. */
 static GAP("e") int bar(int x0, int y0, int grown)
 {
-    int v = st.value >> 8, sx = 0, sy = 0, a, w;
+    int v = st.value >> 8, w;
     grown -= BAR_DELAY;
     w = grown <= 0 ? 0 : grown >= BAR_GROW ? BAR_W : BAR_W * grown / BAR_GROW;
     if (w < 4)
         return 0;
     if (v > w)
         v = w;
-    if (st.shake) {
-        a = 1 + v / 50;
-        sx = (st.shake & 1 ? a : -a) * st.shake >> 3;
-        sy = (st.shake & 2 ? a : -a) * st.shake >> 4;
-        st.shake--;
-    }
-    x0 += sx; y0 += sy;
     if (v >= 4)
         pill(x0, y0, x0 + v, BAR_H, LIGHT_GREEN);
     /* the surround under the fill, in the same slot: a slot's last-linked packet is drawn first. (It was slot byte
@@ -623,7 +622,7 @@ static NOINLINE void draw(void)
     if (lit < OPEN_FRAMES || !focus_y)
         return;                                              /* no cursor while browsing */
     if (st.ui == LIST)                                       /* where the variant hint is (hidden while a list is open) */
-        Soundtrack_Hint(480, HINT_ROW);
+        Soundtrack_Hint(480, HINT_ROW, st.preview == st_songs[l->first + st.focus].track);   /* STOP on the song playing */
     if (!(st.ui == BAR && bar(x + (f->w - BAR_W) / 2, focus_y + ROW_STEP / 2 + (gap - BAR_H) / 2 - 5, grown)))
         note(x + INSET, focus_y);                            /* beside the title until it jumps onto the drawn bar */
 }
