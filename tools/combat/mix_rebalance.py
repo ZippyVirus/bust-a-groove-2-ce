@@ -71,9 +71,12 @@ REGION = {'Heat': 2508, 'Strike': 2462, 'Comet': 2404, 'Tsutomu': 2370, 'Kelly':
 def packed(lists):
     """Bytes of the distinct lists, 2-byte aligned (each list: its inputs and a 0 terminator)."""
     return sum(2 * len(s) + 2 for s in {tuple(x) for x in lists})
-INHERIT = {'Burger Dog': 'Hamm', 'Heat (BAG1)': 'Heat', 'Strike (BAG1)': 'Strike', 'Kelly (BAG1)': 'Kelly',
-           'Shorty (BAG1)': 'Shorty', 'Hiro (BAG1)': 'Hiro', 'Kitty-N (BAG1)': 'Kitty-N',
-           'Capoeira (BAG1)': 'Capoeira', 'Robo-Z (BAG1)': 'Robo-Z Gold'}
+INHERIT = {'Burger Dog': 'Hamm'}       # dances Hamm's moves in every mode
+# 1st Groove versions (user, 2026-11-19): inherit their BAG2 counterpart's rebalanced Mix lists, varied slightly.
+VARIANT = {'Heat (BAG1)': 'Heat', 'Strike (BAG1)': 'Strike', 'Kelly (BAG1)': 'Kelly', 'Shorty (BAG1)': 'Shorty',
+           'Hiro (BAG1)': 'Hiro', 'Kitty-N (BAG1)': 'Kitty-N', 'Capoeira (BAG1)': 'Capoeira',
+           'Robo-Z (BAG1)': 'Robo-Z Gold'}
+VARY_SHARE = 0.2                     # of the 73 commands, each changed in one preliminary step
 
 
 def group(r):
@@ -213,6 +216,50 @@ def grow(name, mid, steps, target_len, target_faces, h, style, normal, cap, avoi
     return list(steps)
 
 
+def vary(name, parent, lists, c, used):
+    """A 1st Groove version's Mix lists: its counterpart's rebalanced lists with VARY_SHARE of the commands changed
+    in one preliminary step, the length and final button kept (pace and tempo unchanged). The change prefers an arrow
+    of the character's own BAG1 move for that id (its Normal list, BAG1's move tree); else one of the counterpart's
+    face buttons is swapped for another it uses; else two neighbouring steps trade places. No list may equal another
+    character's for the same id."""
+    out = {m: s.split() for m, s in lists.items()}
+    faces = sorted({x for s in out.values() for x in s[:-1] if x in FACE}) or list('OXTS')
+    order = sorted(out, key=lambda m: seed(name, 'vary', m))
+    want, varied = round(VARY_SHARE * len(out)), []
+    for m in order:
+        if len(varied) == want:
+            break
+        steps = out[m]
+        pre, final = steps[:-1], steps[-1]
+        if not pre:
+            continue
+        rng = random.Random(seed(name, m))
+        own = [x for x in c['normal'][int(m)] if x in DIRS]
+        options = []
+        for i, x in enumerate(pre):
+            if x in DIRS:
+                options += [(i, d) for d in own if d != x]
+        if not options:
+            options = [(i, f) for i, x in enumerate(pre) if x in FACE for f in faces if f != x]
+        if not options:
+            options = [(i, None) for i in range(len(pre) - 1) if pre[i] != pre[i + 1]]
+        rng.shuffle(options)
+        for i, d in options:
+            new = list(pre)
+            if d is None:
+                new[i], new[i + 1] = new[i + 1], new[i]
+            else:
+                new[i] = d
+            cand = ' '.join(new + [final])
+            if cand not in used[int(m)] and cand != ' '.join(steps):
+                out[m] = new + [final]
+                used[int(m)].add(cand)
+                varied.append(int(m))
+                break
+    return dict(source=f'varies {parent}', parent=parent, bpm=round(c['bpm'], 2), varied=sorted(varied),
+                lists={m: ' '.join(s) for m, s in out.items()})
+
+
 def rebalance():
     chars = load()
     ref = defaultdict(list)
@@ -229,7 +276,7 @@ def rebalance():
     order = [n for n in chars if n in REFERENCE] + [n for n in chars if n not in REFERENCE]
     for name in order:
         c = chars[name]
-        if name in INHERIT:
+        if name in INHERIT or name in VARIANT:
             continue
         if name in REFERENCE:
             out[name] = dict(source='reference, unchanged', bpm=round(c['bpm'], 2), lists={m: ' '.join(s) for m, s in sorted(c['mix'].items())})
@@ -293,6 +340,8 @@ def rebalance():
                          old={m: ' '.join(c['mix'][m]) for m in sorted(c['mix'])})
     for name, parent in INHERIT.items():
         out[name] = dict(source=f'inherits {parent}', bpm=round(chars[name]['bpm'], 2), lists=out[parent]['lists'])
+    for name, parent in VARIANT.items():
+        out[name] = vary(name, parent, out[parent]['lists'], chars[name], used)
     checks(chars, out)
     doc = dict(schema='bag2ce-mix-lists/v1', generator='tools/combat/mix_rebalance.py', reference=list(REFERENCE),
                pace=pace, target_share=TARGET_SHARE, face_band=FACE_BAND, characters=out)
@@ -324,7 +373,8 @@ def checks(chars, out):
             continue
         for m, s in d['lists'].items():
             seen[(m, s)].append(name)
-    clashes = {k: v for k, v in seen.items() if len(v) > 1}
+    family = lambda names: len(names) == 2 and any(out[n].get('parent') in names for n in names)   # a 1G version and its counterpart
+    clashes = {k: v for k, v in seen.items() if len(v) > 1 and not family(v)}
     for (m, s), names in sorted(clashes.items())[:20]:
         print(f'equal lists for id {m}: {names}: {s}')
 

@@ -82,8 +82,28 @@ class MixData(unittest.TestCase):
         for name, d in DOC['characters'].items():
             if d['source'].startswith('inherits'):
                 self.assertEqual(d['lists'], DOC['characters'][d['source'].split(' ', 1)[1]]['lists'], name)
-        for parent, child in (('Heat', 'Heat (BAG1)'), ('Hamm', 'Burger Dog'), ('Robo-Z Gold', 'Robo-Z (BAG1)')):
-            self.assertEqual(DOC['characters'][child]['source'], f'inherits {parent}')
+        self.assertEqual(DOC['characters']['Burger Dog']['source'], 'inherits Hamm')
+
+    def test_first_groove_versions_vary_slightly(self):
+        """User, 2026-11-19: a 1st Groove version's Mix lists come from its BAG2 counterpart's rebalanced ones and may
+        vary slightly: per id the same length and final button, at most one preliminary step different, and
+        about a fifth of the commands varied."""
+        pairs = {'Heat (BAG1)': 'Heat', 'Strike (BAG1)': 'Strike', 'Kelly (BAG1)': 'Kelly', 'Shorty (BAG1)': 'Shorty',
+                 'Hiro (BAG1)': 'Hiro', 'Kitty-N (BAG1)': 'Kitty-N', 'Capoeira (BAG1)': 'Capoeira',
+                 'Robo-Z (BAG1)': 'Robo-Z Gold'}
+        for child, parent in pairs.items():
+            d, p = DOC['characters'][child], DOC['characters'][parent]
+            self.assertEqual((d['source'], d['parent']), (f'varies {parent}', parent))
+            differ = []
+            for cid in IDS:
+                a, b = d['lists'][cid].split(), p['lists'][cid].split()
+                self.assertEqual((len(a), a[-1]), (len(b), b[-1]), (child, cid))
+                n = sum(x != y for x, y in zip(a, b))
+                self.assertLessEqual(n, 2, (child, cid))          # one changed step, or two traded places
+                if n:
+                    differ.append(int(cid))
+            self.assertEqual(differ, d['varied'], child)
+            self.assertTrue(10 <= len(differ) <= 20, (child, len(differ)))
 
     def test_no_two_characters_share_a_list(self):
         seen = defaultdict(list)
@@ -91,7 +111,8 @@ class MixData(unittest.TestCase):
             if not d['source'].startswith('inherits'):
                 for cid, s in d['lists'].items():
                     seen[(cid, s)].append(name)
-        self.assertEqual({k: v for k, v in seen.items() if len(v) > 1}, {})
+        family = lambda v: len(v) == 2 and any(DOC['characters'][n].get('parent') in v for n in v)
+        self.assertEqual({k: v for k, v in seen.items() if len(v) > 1 and not family(v)}, {})
 
     def test_harder_and_fits(self):
         import mix_rebalance as G

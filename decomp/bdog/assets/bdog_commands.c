@@ -101,7 +101,7 @@ const Bag2Command bdog_commands[3][81] = {
         [80] = {{ RIGHT, RIGHT, RIGHT, CIRCLE }},
     },
     [1] = {   /* MIX */
-        /* rebalanced Mix (tools/combat/mix_lists.json, 2026-11-19): inherits Hamm (BAG2 counterpart, user request) */
+        /* rebalanced Mix (tools/combat/mix_lists.json, 2026-11-19): inherits Hamm (user request) */
         [1] = {{ LEFT, DOWN, CIRCLE, SQUARE }},
         [2] = {{ LEFT, CIRCLE, SQUARE }},
         [3] = {{ RIGHT, RIGHT, UP, TRIANGLE }},

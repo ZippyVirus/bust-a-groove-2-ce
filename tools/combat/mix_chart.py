@@ -63,7 +63,9 @@ def main():
             before.setdefault(r['character'], {}).setdefault(r['id'], r['inputs'])
     chars = []
     for name, d in doc['characters'].items():
-        chars.append(dict(name=name, source=d['source'], bpm=d['bpm'], lists=d['lists'], old=before[name],
+        parent = d.get('parent')                  # a 1st Groove version is compared with its counterpart's lists
+        chars.append(dict(name=name, source=d['source'], bpm=d['bpm'], lists=d['lists'],
+                          old=doc['characters'][parent]['lists'] if parent else before[name], cmp=parent,
                           report=d.get('report'), style=d.get('style'), share=d.get('pace_share'),
                           packed=d.get('packed_bytes'), region=d.get('region_bytes')))
     rows, col, branches = flow()
@@ -226,7 +228,7 @@ function node(c, id) {
   if (D.finishers.includes(+id)) { const f = document.createElement('span'); f.className = 'fl'; f.textContent = 'FINISH'; n.appendChild(f); }
   n.appendChild(cmd(c.lists[id]));
   if (c.old[id] && c.old[id] !== c.lists[id]) n.appendChild(cmd(c.old[id], true));
-  else { const s = document.createElement('div'); s.className = 'same'; s.textContent = 'unchanged'; n.appendChild(s); }
+  else { const s = document.createElement('div'); s.className = 'same'; s.textContent = c.cmp ? 'as ' + c.cmp : 'unchanged'; n.appendChild(s); }
   return n;
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -313,8 +315,11 @@ function strip(c) {
 function styleText(c) {
   const p = el('p', 'style');
   const st = c.style || {};
-  if (c.source.startsWith('inherits')) {
-    p.textContent = `A 1st Groove version: dances its BAG1 Normal commands and inherits ${c.source.slice(9)}'s rebalanced Mix lists unchanged.`;
+  if (c.source.startsWith('varies')) {
+    p.textContent = `A 1st Groove version: dances its BAG1 Normal commands, and ${c.cmp}'s rebalanced Mix lists with a few commands changed by one step, `
+      + `taking an arrow from its own BAG1 move where it can. Struck through under a changed command: ${c.cmp}'s version.`;
+  } else if (c.source.startsWith('inherits')) {
+    p.textContent = `Dances ${c.source.slice(9)}'s rebalanced Mix lists unchanged, as he does ${c.source.slice(9)}'s moves in every mode.`;
   } else if (c.source.startsWith('reference')) {
     p.textContent = 'Reference character: the rebalance measures every other character against its Mix pace. Unchanged.';
   } else if (st.pair) {
@@ -336,12 +341,13 @@ function charView(c) {
   const head = el('div', 'head'); s.appendChild(head);
   const left = el('div'); head.appendChild(left);
   const kind = c.source.split(' ')[0].replace('new', 'new');
-  const tag = el('span', 'tag ' + (c.source.startsWith('new') ? 'new' : c.source.startsWith('inherits') ? 'inherits' : c.source.startsWith('reference') ? 'reference' : 'rebalanced'),
-    c.source.startsWith('new') ? 'New Mix lists' : c.source.startsWith('inherits') ? c.source.replace('inherits', 'Inherits') : c.source.startsWith('reference') ? 'Reference' : 'Rebalanced');
+  const fam = c.source.startsWith('inherits') || c.source.startsWith('varies');
+  const tag = el('span', 'tag ' + (c.source.startsWith('new') ? 'new' : fam ? 'inherits' : c.source.startsWith('reference') ? 'reference' : 'rebalanced'),
+    c.source.startsWith('new') ? 'New Mix lists' : c.source.startsWith('varies') ? 'Varies ' + c.cmp : c.source.startsWith('inherits') ? c.source.replace('inherits', 'Inherits') : c.source.startsWith('reference') ? 'Reference' : 'Rebalanced');
   left.appendChild(tag); left.appendChild(el('h2', null, c.name));
   const facts = el('div', 'facts'); head.appendChild(facts);
   const changed = Object.keys(c.lists).filter(k => c.old[k] !== c.lists[k]).length;
-  [['BPM', Math.round(c.bpm)], ['changed', changed + ' / 73'], ['pace share', c.share != null ? Math.round(c.share * 100) + '%' : '—']].forEach(([k, v]) => {
+  [['BPM', Math.round(c.bpm)], [c.cmp ? 'varied from ' + c.cmp : 'changed', changed + ' / 73'], ['pace share', c.share != null ? Math.round(c.share * 100) + '%' : '—']].forEach(([k, v]) => {
     const f = el('div'); const b = el('b', null, String(v)); f.appendChild(b); f.appendChild(document.createTextNode(k)); facts.appendChild(f);
   });
   s.appendChild(styleText(c));
@@ -363,7 +369,8 @@ function overview() {
     'Reference pace: Robo-Z and Pander, measured in inputs per second at their own song tempo, per level and solo group. Everyone else moves to ' + Math.round(D.target * 100) + '% of it, capped at 7 steps up to 140 BPM and 6 up to 165.',
     'Commands only grow, by at most 2 steps (3 for the four characters given new lists); the shortest commands of a level grow first. Every original command stays inside its new version and keeps its final button.',
     'Button share: each level\'s share of face buttons among the steps before the final moves into ' + Math.round(D.band[0] * 100) + '–' + Math.round(D.band[1] * 100) + '%, only as far as the edge. Arrows-only lists gain a few buttons; all-button lists gain a few arrows, taken from that move\'s own Normal command.',
-    'Frida, Hamm, Pinky and Gas-O had no Mix lists of their own: theirs start from their BAG1 moves. Burger Dog dances Hamm\'s lists. The 1st Groove versions inherit their BAG2 counterpart\'s rebalanced lists.',
+    'Frida, Hamm, Pinky and Gas-O had no Mix lists of their own: theirs start from their BAG1 moves. Burger Dog dances Hamm\'s lists. The 1st Groove versions take their BAG2 counterpart\'s rebalanced lists and vary about a fifth of the commands by one step, using an arrow from their own BAG1 move where they can.',
+    'These lists replace the original Mix lists completely; the originals are not kept anywhere (Robo-Z and Pander, the reference, keep theirs, and commands the rebalance left alone are part of the new set).',
     'Capoeira\'s lists had to fit the space his program reserves for commands, so he moves to 77% of the reference pace instead of 85%.',
   ].forEach(t => ul.appendChild(el('li', null, t)));
   s.appendChild(ul);
@@ -399,11 +406,11 @@ function render() {
 const pick = document.getElementById('pick');
 const ov = el('a', 'ref', 'Overview'); ov.href = '#overview'; pick.appendChild(ov);
 D.chars.forEach(c => {
-  const a = el('a', c.source.startsWith('new') ? 'new' : c.source.startsWith('inherits') ? 'inh' : c.source.startsWith('reference') ? 'ref' : null, c.name);
+  const a = el('a', c.source.startsWith('new') ? 'new' : (c.source.startsWith('inherits') || c.source.startsWith('varies')) ? 'inh' : c.source.startsWith('reference') ? 'ref' : null, c.name);
   a.href = '#' + slug(c.name); pick.appendChild(a);
 });
 const key = document.getElementById('key');
-[['var(--sun)', 'Rebalanced'], ['var(--hot)', 'New Mix lists'], ['var(--cyan)', 'Inherits a counterpart'], ['var(--muted)', 'Reference, unchanged']].forEach(([col, t]) => {
+[['var(--sun)', 'Rebalanced'], ['var(--hot)', 'New Mix lists'], ['var(--cyan)', 'From a counterpart'], ['var(--muted)', 'Reference, unchanged']].forEach(([col, t]) => {
   const s = el('span'); const i = el('i'); i.style.background = col; s.appendChild(i); s.appendChild(document.createTextNode(t)); key.appendChild(s);
 });
 const leg = el('span'); leg.appendChild(document.createTextNode('Grey arrow: next command. Pink dashed arrow: after a Just. Struck-through row: the previous command.')); key.appendChild(leg);

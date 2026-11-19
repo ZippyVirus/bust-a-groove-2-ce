@@ -4890,10 +4890,10 @@ Heat (BAG1),23,23,normal,77,chain,,c0s1 c0s2 c1s1 c1s2,1,3,U R X,2,1,0.333,0,3,0
 Heat (BAG1),23,23,normal,78,chain,,c0s1 c0s2 c1s1 c1s2,1,4,U D U X,3,1,0.25,0,3,0,1,140.38,own stage row 230 chart at 64,2.34,20.6,7,0
 Heat (BAG1),23,23,normal,79,chain,,c0s1 c0s2 c1s1 c1s2,1,4,L R L O,3,1,0.25,0,3,0,1,140.38,own stage row 230 chart at 64,2.34,20.6,7,0
 Heat (BAG1),23,23,normal,80,chain,,c0s1 c0s2 c1s1 c1s2,1,4,R R R O,3,1,0.25,0,2,2,3,140.38,own stage row 230 chart at 64,2.34,20.6,7,0
-Heat (BAG1),23,23,mix,1,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,U L S,2,1,0.333,0,3,0,1,140.38,own stage row 230 chart at 64,1.75,31.0,7,0
+Heat (BAG1),23,23,mix,1,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,L U S,2,1,0.333,0,3,0,1,140.38,own stage row 230 chart at 64,1.75,31.0,7,0
 Heat (BAG1),23,23,mix,2,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,R T S,2,2,0.667,1,3,0,1,140.38,own stage row 230 chart at 64,1.75,31.0,7,0
 Heat (BAG1),23,23,mix,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,R D T,2,1,0.333,0,3,0,1,140.38,own stage row 230 chart at 64,1.75,31.0,7,0
-Heat (BAG1),23,23,mix,4,turn,0,c0s1 c0s2 c1s1 c1s2,1,4,R R T O,3,2,0.5,1,3,1,2,140.38,own stage row 230 chart at 64,2.34,20.6,7,0
+Heat (BAG1),23,23,mix,4,turn,0,c0s1 c0s2 c1s1 c1s2,1,4,R D T O,3,2,0.5,1,4,0,1,140.38,own stage row 230 chart at 64,2.34,20.6,7,0
 Heat (BAG1),23,23,mix,5,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,R U T O,3,2,0.5,1,4,0,1,140.38,own stage row 230 chart at 64,2.34,20.6,7,0
 Heat (BAG1),23,23,mix,6,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,D D L O T,4,2,0.4,1,4,1,2,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
 Heat (BAG1),23,23,mix,7,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,D R L T X,4,2,0.4,1,5,0,1,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
@@ -4902,7 +4902,7 @@ Heat (BAG1),23,23,mix,9,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,L D D O,3,1,0.25,0,3,1,2,
 Heat (BAG1),23,23,mix,10,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,U U L T X,4,2,0.4,1,4,1,2,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
 Heat (BAG1),23,23,mix,11,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,R D R O T,4,2,0.4,1,4,0,1,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
 Heat (BAG1),23,23,mix,12,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,D L L T O,4,2,0.4,1,4,1,2,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
-Heat (BAG1),23,23,mix,13,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,U D U O T,4,2,0.4,1,4,0,1,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
+Heat (BAG1),23,23,mix,13,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,U U U O T,4,2,0.4,1,3,2,3,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
 Heat (BAG1),23,23,mix,14,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,U L R T S,4,2,0.4,1,5,0,1,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
 Heat (BAG1),23,23,mix,15,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,L U R T X,4,2,0.4,1,5,0,1,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
 Heat (BAG1),23,23,mix,16,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,L D U T S,4,2,0.4,1,5,0,1,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
@@ -4913,18 +4913,18 @@ Heat (BAG1),23,23,mix,20,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,U L D T T O,5,3,0.5,2,5,
 Heat (BAG1),23,23,mix,21,turn,3,c0s1 c0s2 c1s1 c1s2,1,7,U L D R T O X,6,3,0.429,2,7,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,22,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,U D L L O T,5,2,0.333,1,5,1,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,23,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L U L L O O T,6,3,0.429,2,4,2,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
-Heat (BAG1),23,23,mix,24,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D U L R L T X,6,2,0.286,1,6,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
+Heat (BAG1),23,23,mix,24,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,R U L R L T X,6,2,0.286,1,5,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,25,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L D R U T O S,6,3,0.429,2,7,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,26,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U L R U O D T,6,2,0.286,1,6,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,27,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D L R U T O X,6,3,0.429,2,7,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,28,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L U D U D O T,6,2,0.286,1,5,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
-Heat (BAG1),23,23,mix,29,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U D L R T T O,6,3,0.429,2,6,1,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
+Heat (BAG1),23,23,mix,29,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U D U R T T O,6,3,0.429,2,5,1,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,30,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L R L R L T S,6,2,0.286,1,4,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
-Heat (BAG1),23,23,mix,31,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,R U L R T O S,6,3,0.429,2,6,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
+Heat (BAG1),23,23,mix,31,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,R U U R T O S,6,3,0.429,2,5,1,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,32,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U U D D U O T,6,2,0.286,1,4,2,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,33,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L D R U O T S,6,3,0.429,2,7,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U L D L D T X,6,2,0.286,1,5,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
-Heat (BAG1),23,23,mix,35,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L R D U O O T,6,3,0.429,2,6,1,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
+Heat (BAG1),23,23,mix,35,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U R D U O O T,6,3,0.429,2,5,1,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,36,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D L R U D T O,6,2,0.286,1,6,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,37,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D L U L O T S,6,3,0.429,2,6,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,38,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,R L L R U O T,6,2,0.286,1,5,1,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
@@ -4933,9 +4933,9 @@ Heat (BAG1),23,23,mix,40,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D U L D T D O,6,2,0.286,
 Heat (BAG1),23,23,mix,41,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L U R D T T O,6,3,0.429,2,6,1,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,42,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U R D L U T O,6,2,0.286,1,6,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,50,single,,c0s1 c0s2 c1s1 c1s2,1,5,D U L T X,4,2,0.4,1,5,0,1,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
-Heat (BAG1),23,23,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,5,L R L O T,4,2,0.4,1,4,0,1,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
+Heat (BAG1),23,23,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,5,L U L O T,4,2,0.4,1,4,0,1,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
 Heat (BAG1),23,23,mix,52,single,,c0s1 c0s2 c1s1 c1s2,1,4,L U T O,3,2,0.5,1,4,0,1,140.38,own stage row 230 chart at 64,2.34,20.6,7,0
-Heat (BAG1),23,23,mix,53,pair,,c0s1 c0s2 c1s1 c1s2,1,6,L R D D T S,5,2,0.333,1,5,1,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
+Heat (BAG1),23,23,mix,53,pair,,c0s1 c0s2 c1s1 c1s2,1,6,L R D R T S,5,2,0.333,1,5,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,6,U O D O U O,5,3,0.5,2,3,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,55,pair,,c0s1 c0s2 c1s1 c1s2,1,6,L R L R T S,5,2,0.333,1,4,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,56,pair,,c0s1 c0s2 c1s1 c1s2,1,6,U U D U T O,5,2,0.333,1,4,1,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
@@ -4944,15 +4944,15 @@ Heat (BAG1),23,23,mix,58,pair,,c0s1 c0s2 c1s1 c1s2,1,6,L R D O O T,5,3,0.5,2,5,1
 Heat (BAG1),23,23,mix,59,pair,,c0s1 c0s2 c1s1 c1s2,1,6,R D L T L O,5,2,0.333,1,5,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,60,pair,,c0s1 c0s2 c1s1 c1s2,1,6,D L D R T S,5,2,0.333,1,5,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,61,pair,,c0s1 c0s2 c1s1 c1s2,1,6,R R L U O T,5,2,0.333,1,5,1,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
-Heat (BAG1),23,23,mix,62,pair,,c0s1 c0s2 c1s1 c1s2,1,6,L L U T O X,5,3,0.5,2,5,1,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
+Heat (BAG1),23,23,mix,62,pair,,c0s1 c0s2 c1s1 c1s2,1,6,R L U T O X,5,3,0.5,2,6,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,63,pair,,c0s1 c0s2 c1s1 c1s2,1,6,L U D U T O,5,2,0.333,1,5,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
-Heat (BAG1),23,23,mix,64,pair,,c0s1 c0s2 c1s1 c1s2,1,6,D D L R T S,5,2,0.333,1,5,1,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
+Heat (BAG1),23,23,mix,64,pair,,c0s1 c0s2 c1s1 c1s2,1,6,D D L U T S,5,2,0.333,1,5,1,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,65,chain,,c0s1 c0s2 c1s1 c1s2,1,6,U D U D T O,5,2,0.333,1,4,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,66,chain,,c0s1 c0s2 c1s1 c1s2,1,6,D L R U T X,5,2,0.333,1,6,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,67,chain,,c0s1 c0s2 c1s1 c1s2,1,7,U D L D O O T,6,3,0.429,2,5,1,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,68,chain,,c0s1 c0s2 c1s1 c1s2,1,7,L R L U D T O,6,2,0.286,1,6,0,1,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
-Heat (BAG1),23,23,mix,69,chain,,c0s1 c0s2 c1s1 c1s2,1,6,U U R D T X,5,2,0.333,1,5,1,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
-Heat (BAG1),23,23,mix,70,chain,,c0s1 c0s2 c1s1 c1s2,1,6,L D R O O T,5,3,0.5,2,5,1,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
+Heat (BAG1),23,23,mix,69,chain,,c0s1 c0s2 c1s1 c1s2,1,6,U U U D T X,5,2,0.333,1,4,2,3,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
+Heat (BAG1),23,23,mix,70,chain,,c0s1 c0s2 c1s1 c1s2,1,6,D D R O O T,5,3,0.5,2,4,2,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,71,chain,,c0s1 c0s2 c1s1 c1s2,1,6,L D U D T S,5,2,0.333,1,5,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,mix,72,chain,,c0s1 c0s2 c1s1 c1s2,1,7,L U R D T T O,6,3,0.429,2,6,1,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,73,chain,,c0s1 c0s2 c1s1 c1s2,1,6,D R L U T O,5,2,0.333,1,6,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
@@ -4961,8 +4961,8 @@ Heat (BAG1),23,23,mix,75,chain,,c0s1 c0s2 c1s1 c1s2,1,7,D D U D T U O,6,2,0.286,
 Heat (BAG1),23,23,mix,76,chain,,c0s1 c0s2 c1s1 c1s2,1,7,L R U R O O T,6,3,0.429,2,5,1,2,140.38,own stage row 230 chart at 64,4.09,10.3,7,0
 Heat (BAG1),23,23,mix,77,chain,,c0s1 c0s2 c1s1 c1s2,1,5,L R T L S,4,2,0.4,1,4,0,1,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
 Heat (BAG1),23,23,mix,78,chain,,c0s1 c0s2 c1s1 c1s2,1,5,L U T D X,4,2,0.4,1,5,0,1,140.38,own stage row 230 chart at 64,2.92,15.5,7,0
-Heat (BAG1),23,23,mix,79,chain,,c0s1 c0s2 c1s1 c1s2,1,6,D L U T T O,5,3,0.5,2,5,1,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
-Heat (BAG1),23,23,mix,80,chain,,c0s1 c0s2 c1s1 c1s2,1,6,U U D R O T,5,2,0.333,1,5,1,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
+Heat (BAG1),23,23,mix,79,chain,,c0s1 c0s2 c1s1 c1s2,1,6,D L L T T O,5,3,0.5,2,4,2,2,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
+Heat (BAG1),23,23,mix,80,chain,,c0s1 c0s2 c1s1 c1s2,1,6,R U D R O T,5,2,0.333,1,5,0,1,140.38,own stage row 230 chart at 64,3.51,12.4,7,0
 Heat (BAG1),23,23,easy,1,turn,0,c0s1 c0s2 c1s1 c1s2,1,1,U,0,0,0.0,0,1,0,1,140.38,own stage row 230 chart at 64,0.58,,7,0
 Heat (BAG1),23,23,easy,2,turn,0,c0s1 c0s2 c1s1 c1s2,1,2,D U,1,0,0.0,0,2,0,1,140.38,own stage row 230 chart at 64,1.17,61.9,7,0
 Heat (BAG1),23,23,easy,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,1,R,0,0,0.0,0,1,0,1,140.38,own stage row 230 chart at 64,0.58,,7,0
@@ -5111,12 +5111,12 @@ Strike (BAG1),24,24,normal,79,chain,,c0s1 c0s2 c1s1 c1s2,1,4,L R L O,3,1,0.25,0,
 Strike (BAG1),24,24,normal,80,chain,,c0s1 c0s2 c1s1 c1s2,1,4,R R R O,3,1,0.25,0,2,2,3,110.34,own stage row 152 chart at 64,1.84,27.6,7,0
 Strike (BAG1),24,24,mix,1,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,D D O,2,1,0.333,0,2,1,2,110.34,own stage row 152 chart at 64,1.38,41.4,7,0
 Strike (BAG1),24,24,mix,2,turn,0,c0s1 c0s2 c1s1 c1s2,1,4,X U R X,3,2,0.5,1,3,0,1,110.34,own stage row 152 chart at 64,1.84,27.6,7,0
-Strike (BAG1),24,24,mix,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,O L O,2,2,0.667,1,2,0,1,110.34,own stage row 152 chart at 64,1.38,41.4,7,0
-Strike (BAG1),24,24,mix,4,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,U R S,2,1,0.333,0,3,0,1,110.34,own stage row 152 chart at 64,1.38,41.4,7,0
+Strike (BAG1),24,24,mix,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,O R O,2,2,0.667,1,2,0,1,110.34,own stage row 152 chart at 64,1.38,41.4,7,0
+Strike (BAG1),24,24,mix,4,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,D R S,2,1,0.333,0,3,0,1,110.34,own stage row 152 chart at 64,1.38,41.4,7,0
 Strike (BAG1),24,24,mix,5,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,L L U S,3,1,0.25,0,3,1,2,110.34,own stage row 152 chart at 64,1.84,27.6,7,0
-Strike (BAG1),24,24,mix,6,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,S R R T,3,2,0.5,1,3,1,2,110.34,own stage row 152 chart at 64,1.84,27.6,7,0
+Strike (BAG1),24,24,mix,6,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,O R R T,3,2,0.5,1,3,1,2,110.34,own stage row 152 chart at 64,1.84,27.6,7,0
 Strike (BAG1),24,24,mix,7,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,U O R U O,4,2,0.4,1,3,0,1,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
-Strike (BAG1),24,24,mix,8,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,L X L D X,4,2,0.4,1,3,0,1,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
+Strike (BAG1),24,24,mix,8,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,D X L D X,4,2,0.4,1,3,0,1,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
 Strike (BAG1),24,24,mix,9,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,D R O D O,4,2,0.4,1,3,0,1,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
 Strike (BAG1),24,24,mix,10,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,R X T R T,4,3,0.6,2,3,0,1,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
 Strike (BAG1),24,24,mix,11,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,U T L U T,4,2,0.4,1,3,0,1,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
@@ -5125,24 +5125,24 @@ Strike (BAG1),24,24,mix,13,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,L T D L T,4,2,0.4,1,3,
 Strike (BAG1),24,24,mix,14,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,L L O R O,4,2,0.4,1,3,1,2,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
 Strike (BAG1),24,24,mix,15,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,U X O D O,4,3,0.6,2,4,0,1,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
 Strike (BAG1),24,24,mix,16,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,D D X U X,4,2,0.4,1,3,1,2,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
-Strike (BAG1),24,24,mix,17,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,L D X T U S,5,3,0.5,2,6,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
-Strike (BAG1),24,24,mix,18,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,L L O L D X,5,2,0.333,1,4,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
+Strike (BAG1),24,24,mix,17,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,L D X X U S,5,3,0.5,2,5,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
+Strike (BAG1),24,24,mix,18,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,L L O L R X,5,2,0.333,1,4,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,19,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,L S S R U S,5,3,0.5,2,4,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,20,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,L U S O U O,5,3,0.5,2,4,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,21,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,R X U R L X,5,2,0.333,1,4,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,22,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,R S O D L O,5,3,0.5,2,5,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,23,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,D O X L U S,5,3,0.5,2,6,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
-Strike (BAG1),24,24,mix,24,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,L O T R U X,5,3,0.5,2,6,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
+Strike (BAG1),24,24,mix,24,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,L O T R R X,5,3,0.5,2,5,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,25,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D L X D X D X,6,3,0.429,2,3,0,1,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
 Strike (BAG1),24,24,mix,26,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D O T D O D X,6,4,0.571,3,4,0,1,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
 Strike (BAG1),24,24,mix,27,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,U T X R R O,5,3,0.5,2,5,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
-Strike (BAG1),24,24,mix,28,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,L T S U R O,5,3,0.5,2,6,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
+Strike (BAG1),24,24,mix,28,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,L T S U L O,5,3,0.5,2,5,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,29,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,D T S L D O,5,3,0.5,2,5,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
-Strike (BAG1),24,24,mix,30,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,D D R T R S,5,2,0.333,1,4,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
+Strike (BAG1),24,24,mix,30,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,D D U T R S,5,2,0.333,1,5,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,31,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L X R D X L X,6,3,0.429,2,4,0,1,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
 Strike (BAG1),24,24,mix,32,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U O R R O D O,6,3,0.429,2,4,1,2,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
 Strike (BAG1),24,24,mix,33,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U O X D O U O,6,4,0.571,3,4,0,1,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
-Strike (BAG1),24,24,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D D X D X U X,6,3,0.429,2,3,1,2,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
+Strike (BAG1),24,24,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D D X D X D X,6,3,0.429,2,2,1,2,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
 Strike (BAG1),24,24,mix,35,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,L U O T D X,5,3,0.5,2,6,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,36,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U O U L O U O,6,3,0.429,2,3,0,1,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
 Strike (BAG1),24,24,mix,37,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L O D X L U X,6,3,0.429,2,5,0,1,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
@@ -5151,11 +5151,11 @@ Strike (BAG1),24,24,mix,39,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L T L S L U X,6,3,0.42
 Strike (BAG1),24,24,mix,40,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U T R D S L X,6,3,0.429,2,7,0,1,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
 Strike (BAG1),24,24,mix,41,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,R O S L T D O,6,4,0.571,3,6,0,1,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
 Strike (BAG1),24,24,mix,42,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,R R T U S R O,6,3,0.429,2,5,1,2,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
-Strike (BAG1),24,24,mix,50,single,,c0s1 c0s2 c1s1 c1s2,1,5,L S R D X,4,2,0.4,1,5,0,1,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
+Strike (BAG1),24,24,mix,50,single,,c0s1 c0s2 c1s1 c1s2,1,5,L S U D X,4,2,0.4,1,5,0,1,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
 Strike (BAG1),24,24,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,5,D X L U O,4,2,0.4,1,5,0,1,110.34,own stage row 152 chart at 64,2.3,20.7,7,0
 Strike (BAG1),24,24,mix,52,single,,c0s1 c0s2 c1s1 c1s2,1,4,X U U O,3,2,0.5,1,3,1,2,110.34,own stage row 152 chart at 64,1.84,27.6,7,0
 Strike (BAG1),24,24,mix,53,pair,,c0s1 c0s2 c1s1 c1s2,1,6,R S O U D S,5,3,0.5,2,5,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
-Strike (BAG1),24,24,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,7,L U X R X U X,6,3,0.429,2,4,0,1,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
+Strike (BAG1),24,24,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,7,U U X R X U X,6,3,0.429,2,3,1,2,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
 Strike (BAG1),24,24,mix,55,pair,,c0s1 c0s2 c1s1 c1s2,1,6,L X U X U T,5,3,0.5,2,4,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,56,pair,,c0s1 c0s2 c1s1 c1s2,1,7,D S D S D L S,6,3,0.429,2,3,0,1,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
 Strike (BAG1),24,24,mix,57,pair,,c0s1 c0s2 c1s1 c1s2,1,6,D R O R U O,5,2,0.333,1,4,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
@@ -5163,7 +5163,7 @@ Strike (BAG1),24,24,mix,58,pair,,c0s1 c0s2 c1s1 c1s2,1,6,R R O X L T,5,3,0.5,2,5
 Strike (BAG1),24,24,mix,59,pair,,c0s1 c0s2 c1s1 c1s2,1,6,D D T O R O,5,3,0.5,2,4,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,60,pair,,c0s1 c0s2 c1s1 c1s2,1,6,U L U S R X,5,2,0.333,1,5,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,61,pair,,c0s1 c0s2 c1s1 c1s2,1,6,R O U X R X,5,3,0.5,2,4,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
-Strike (BAG1),24,24,mix,62,pair,,c0s1 c0s2 c1s1 c1s2,1,6,U U X O U X,5,3,0.5,2,3,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
+Strike (BAG1),24,24,mix,62,pair,,c0s1 c0s2 c1s1 c1s2,1,6,D U X O U X,5,3,0.5,2,4,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,63,pair,,c0s1 c0s2 c1s1 c1s2,1,4,D X D X,3,2,0.5,1,2,0,1,110.34,own stage row 152 chart at 64,1.84,27.6,7,0
 Strike (BAG1),24,24,mix,64,pair,,c0s1 c0s2 c1s1 c1s2,1,6,L D X O R O,5,3,0.5,2,5,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,65,chain,,c0s1 c0s2 c1s1 c1s2,1,6,R O X R U T,5,3,0.5,2,5,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
@@ -5173,13 +5173,13 @@ Strike (BAG1),24,24,mix,68,chain,,c0s1 c0s2 c1s1 c1s2,1,7,L O R O L D O,6,3,0.42
 Strike (BAG1),24,24,mix,69,chain,,c0s1 c0s2 c1s1 c1s2,1,6,L X U S L S,5,3,0.5,2,4,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,70,chain,,c0s1 c0s2 c1s1 c1s2,1,6,L U S R U O,5,2,0.333,1,5,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,71,chain,,c0s1 c0s2 c1s1 c1s2,1,6,L S X U R S,5,3,0.5,2,5,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
-Strike (BAG1),24,24,mix,72,chain,,c0s1 c0s2 c1s1 c1s2,1,7,D D X U X D X,6,3,0.429,2,3,1,2,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
+Strike (BAG1),24,24,mix,72,chain,,c0s1 c0s2 c1s1 c1s2,1,7,U D X U X D X,6,3,0.429,2,3,0,1,110.34,own stage row 152 chart at 64,3.22,13.8,7,0
 Strike (BAG1),24,24,mix,73,chain,,c0s1 c0s2 c1s1 c1s2,1,4,T R R S,3,2,0.5,1,3,1,2,110.34,own stage row 152 chart at 64,1.84,27.6,7,0
 Strike (BAG1),24,24,mix,74,chain,,c0s1 c0s2 c1s1 c1s2,1,6,U X O L U X,5,3,0.5,2,4,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,75,chain,,c0s1 c0s2 c1s1 c1s2,1,6,L X U U R O,5,2,0.333,1,5,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,76,chain,,c0s1 c0s2 c1s1 c1s2,1,6,R R X S D T,5,3,0.5,2,5,1,2,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,77,chain,,c0s1 c0s2 c1s1 c1s2,1,4,X O D O,3,3,0.75,2,3,0,1,110.34,own stage row 152 chart at 64,1.84,27.6,7,0
-Strike (BAG1),24,24,mix,78,chain,,c0s1 c0s2 c1s1 c1s2,1,4,X D D T,3,2,0.5,1,3,1,2,110.34,own stage row 152 chart at 64,1.84,27.6,7,0
+Strike (BAG1),24,24,mix,78,chain,,c0s1 c0s2 c1s1 c1s2,1,4,X D U T,3,2,0.5,1,4,0,1,110.34,own stage row 152 chart at 64,1.84,27.6,7,0
 Strike (BAG1),24,24,mix,79,chain,,c0s1 c0s2 c1s1 c1s2,1,6,U L X O U O,5,3,0.5,2,4,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,mix,80,chain,,c0s1 c0s2 c1s1 c1s2,1,6,D X L U D X,5,2,0.333,1,4,0,1,110.34,own stage row 152 chart at 64,2.76,16.6,7,0
 Strike (BAG1),24,24,easy,1,turn,0,c0s1 c0s2 c1s1 c1s2,1,1,L,0,0,0.0,0,1,0,1,110.34,own stage row 152 chart at 64,0.46,,7,0
@@ -5551,16 +5551,16 @@ Kelly (BAG1),33,4,mix,1,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,R S O,2,2,0.667,1,3,0,1,1
 Kelly (BAG1),33,4,mix,2,turn,0,c0s1 c0s2 c1s1 c1s2,1,4,L T D O,3,2,0.5,1,4,0,1,104.21,own stage row 591 chart at 64,1.74,29.5,7,0
 Kelly (BAG1),33,4,mix,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,4,R R U X,3,1,0.25,0,3,1,2,104.21,own stage row 591 chart at 64,1.74,29.5,7,0
 Kelly (BAG1),33,4,mix,4,turn,0,c0s1 c0s2 c1s1 c1s2,1,4,D D S X,3,2,0.5,1,3,1,2,104.21,own stage row 591 chart at 64,1.74,29.5,7,0
-Kelly (BAG1),33,4,mix,5,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,R L R R X,4,1,0.2,0,3,1,2,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
+Kelly (BAG1),33,4,mix,5,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,R R L R X,4,1,0.2,0,3,1,2,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
 Kelly (BAG1),33,4,mix,6,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,R S S R X,4,3,0.6,2,3,1,2,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
 Kelly (BAG1),33,4,mix,7,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,U U R L S,4,1,0.2,0,4,1,2,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
-Kelly (BAG1),33,4,mix,8,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,S D X R S,4,3,0.6,2,4,0,1,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
+Kelly (BAG1),33,4,mix,8,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,S D X D S,4,3,0.6,2,3,0,1,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
 Kelly (BAG1),33,4,mix,9,turn,1,c0s1 c0s2 c1s1 c1s2,1,6,R X R D R T,5,2,0.333,1,4,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,10,turn,1,c0s1 c0s2 c1s1 c1s2,1,6,T L L L O T,5,3,0.5,2,3,2,3,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,11,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,D D D O O,4,2,0.4,1,2,3,3,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
 Kelly (BAG1),33,4,mix,12,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,U S U L O,4,2,0.4,1,4,0,1,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
 Kelly (BAG1),33,4,mix,13,turn,2,c0s1 c0s2 c1s1 c1s2,1,6,D D S R D S,5,2,0.333,1,3,1,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
-Kelly (BAG1),33,4,mix,14,turn,2,c0s1 c0s2 c1s1 c1s2,1,6,R U S U S S,5,3,0.5,2,3,1,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
+Kelly (BAG1),33,4,mix,14,turn,2,c0s1 c0s2 c1s1 c1s2,1,6,U U S U S S,5,3,0.5,2,2,2,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,15,turn,2,c0s1 c0s2 c1s1 c1s2,1,6,D D D O D O,5,2,0.333,1,2,2,3,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,16,turn,2,c0s1 c0s2 c1s1 c1s2,1,6,D U O D R O,5,2,0.333,1,4,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,17,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,L X L R U X,5,2,0.333,1,4,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
@@ -5569,18 +5569,18 @@ Kelly (BAG1),33,4,mix,19,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,U D U O U T,5,2,0.333,1,
 Kelly (BAG1),33,4,mix,20,turn,3,c0s1 c0s2 c1s1 c1s2,1,7,D D D T D T T,6,3,0.429,2,2,3,3,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,21,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,D O D X D X,5,3,0.5,2,3,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,22,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,X U U D U X,5,2,0.333,1,3,1,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
-Kelly (BAG1),33,4,mix,23,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,U L X U L O,5,2,0.333,1,4,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
+Kelly (BAG1),33,4,mix,23,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,U L S U L O,5,2,0.333,1,4,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,24,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,R S R L T O,5,3,0.5,2,5,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,25,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,U X U L D T,5,2,0.333,1,5,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
-Kelly (BAG1),33,4,mix,26,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,T U U U R T,5,2,0.333,1,3,2,3,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
+Kelly (BAG1),33,4,mix,26,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,T R U U R T,5,2,0.333,1,3,1,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,27,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,R R T L R O,5,2,0.333,1,4,1,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
-Kelly (BAG1),33,4,mix,28,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L L T O R D O,6,3,0.429,2,5,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
+Kelly (BAG1),33,4,mix,28,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L L T O L D O,6,3,0.429,2,4,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,29,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U U R U T L T,6,2,0.286,1,4,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,30,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L U T S D D T,6,3,0.429,2,5,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,31,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,X R L D O T,5,3,0.5,2,6,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,32,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U D D U U O T,6,2,0.286,1,4,2,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,33,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S O L R D D S,6,3,0.429,2,5,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
-Kelly (BAG1),33,4,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U U D U S D S,6,2,0.286,1,3,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
+Kelly (BAG1),33,4,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U L D U S D S,6,2,0.286,1,4,0,1,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,35,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D O X D U U O,6,3,0.429,2,4,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,36,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U O R R D U O,6,2,0.286,1,4,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,37,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D D D L O O O,6,3,0.429,2,3,4,3,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
@@ -5591,12 +5591,12 @@ Kelly (BAG1),33,4,mix,41,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L T O R D D S,6,3,0.429,
 Kelly (BAG1),33,4,mix,42,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L R T U D D S,6,2,0.286,1,6,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,50,single,,c0s1 c0s2 c1s1 c1s2,1,5,L R R O O,4,2,0.4,1,3,2,2,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
 Kelly (BAG1),33,4,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,6,D R D R O S,5,2,0.333,1,4,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
-Kelly (BAG1),33,4,mix,52,single,,c0s1 c0s2 c1s1 c1s2,1,5,D D T D T,4,2,0.4,1,2,1,2,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
-Kelly (BAG1),33,4,mix,53,pair,,c0s1 c0s2 c1s1 c1s2,1,7,D O U S D U O,6,3,0.429,2,4,0,1,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
+Kelly (BAG1),33,4,mix,52,single,,c0s1 c0s2 c1s1 c1s2,1,5,L D T D T,4,2,0.4,1,3,0,1,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
+Kelly (BAG1),33,4,mix,53,pair,,c0s1 c0s2 c1s1 c1s2,1,7,D O U S D L O,6,3,0.429,2,5,0,1,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,7,R R D L X L X,6,2,0.286,1,4,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,55,pair,,c0s1 c0s2 c1s1 c1s2,1,7,U U L L S S X,6,3,0.429,2,4,3,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,56,pair,,c0s1 c0s2 c1s1 c1s2,1,7,U U U R D S S,6,2,0.286,1,4,3,3,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
-Kelly (BAG1),33,4,mix,57,pair,,c0s1 c0s2 c1s1 c1s2,1,6,L T D D U T,5,2,0.333,1,4,1,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
+Kelly (BAG1),33,4,mix,57,pair,,c0s1 c0s2 c1s1 c1s2,1,6,L T D U U T,5,2,0.333,1,4,1,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,58,pair,,c0s1 c0s2 c1s1 c1s2,1,7,S U U T D D T,6,3,0.429,2,4,2,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,59,pair,,c0s1 c0s2 c1s1 c1s2,1,5,D T U D X,4,2,0.4,1,4,0,1,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
 Kelly (BAG1),33,4,mix,60,pair,,c0s1 c0s2 c1s1 c1s2,1,6,U X U U L O,5,2,0.333,1,4,1,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
@@ -5604,21 +5604,21 @@ Kelly (BAG1),33,4,mix,61,pair,,c0s1 c0s2 c1s1 c1s2,1,5,U U O R O,4,2,0.4,1,3,1,2
 Kelly (BAG1),33,4,mix,62,pair,,c0s1 c0s2 c1s1 c1s2,1,5,R S D D T,4,2,0.4,1,4,1,2,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
 Kelly (BAG1),33,4,mix,63,pair,,c0s1 c0s2 c1s1 c1s2,1,5,U U O D X,4,2,0.4,1,4,1,2,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
 Kelly (BAG1),33,4,mix,64,pair,,c0s1 c0s2 c1s1 c1s2,1,5,L L O R S,4,2,0.4,1,4,1,2,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
-Kelly (BAG1),33,4,mix,65,chain,,c0s1 c0s2 c1s1 c1s2,1,7,D O D S R L O,6,3,0.429,2,5,0,1,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
+Kelly (BAG1),33,4,mix,65,chain,,c0s1 c0s2 c1s1 c1s2,1,7,L O D S R L O,6,3,0.429,2,5,0,1,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,66,chain,,c0s1 c0s2 c1s1 c1s2,1,7,X L R D R R X,6,2,0.286,1,4,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,67,chain,,c0s1 c0s2 c1s1 c1s2,1,7,S L R D D S S,6,3,0.429,2,4,2,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,68,chain,,c0s1 c0s2 c1s1 c1s2,1,7,L T D D L U T,6,2,0.286,1,4,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,69,chain,,c0s1 c0s2 c1s1 c1s2,1,7,D U S S U U O,6,3,0.429,2,4,2,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,70,chain,,c0s1 c0s2 c1s1 c1s2,1,7,T D D L D L X,6,2,0.286,1,4,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,71,chain,,c0s1 c0s2 c1s1 c1s2,1,7,O L R L R S S,6,3,0.429,2,4,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
-Kelly (BAG1),33,4,mix,72,chain,,c0s1 c0s2 c1s1 c1s2,1,7,U D U U D T T,6,2,0.286,1,3,2,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
+Kelly (BAG1),33,4,mix,72,chain,,c0s1 c0s2 c1s1 c1s2,1,7,D D U U D T T,6,2,0.286,1,3,3,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,73,chain,,c0s1 c0s2 c1s1 c1s2,1,6,D D U L O O,5,2,0.333,1,4,2,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
-Kelly (BAG1),33,4,mix,74,chain,,c0s1 c0s2 c1s1 c1s2,1,6,T L S R L X,5,3,0.5,2,5,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
-Kelly (BAG1),33,4,mix,75,chain,,c0s1 c0s2 c1s1 c1s2,1,7,D D O D D T T,6,3,0.429,2,3,3,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
+Kelly (BAG1),33,4,mix,74,chain,,c0s1 c0s2 c1s1 c1s2,1,6,T L S L L X,5,3,0.5,2,4,1,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
+Kelly (BAG1),33,4,mix,75,chain,,c0s1 c0s2 c1s1 c1s2,1,7,D D O R D T T,6,3,0.429,2,4,2,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,76,chain,,c0s1 c0s2 c1s1 c1s2,1,7,D S D D U L S,6,2,0.286,1,4,1,2,104.21,own stage row 591 chart at 64,3.04,14.8,7,0
 Kelly (BAG1),33,4,mix,77,chain,,c0s1 c0s2 c1s1 c1s2,1,5,R R T L O,4,2,0.4,1,4,1,2,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
 Kelly (BAG1),33,4,mix,78,chain,,c0s1 c0s2 c1s1 c1s2,1,5,R R S R X,4,2,0.4,1,3,1,2,104.21,own stage row 591 chart at 64,2.17,22.2,7,0
-Kelly (BAG1),33,4,mix,79,chain,,c0s1 c0s2 c1s1 c1s2,1,6,O R L R L T,5,2,0.333,1,4,0,1,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
+Kelly (BAG1),33,4,mix,79,chain,,c0s1 c0s2 c1s1 c1s2,1,6,O R L R R T,5,2,0.333,1,4,1,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,mix,80,chain,,c0s1 c0s2 c1s1 c1s2,1,6,L S L L U S,5,2,0.333,1,3,1,2,104.21,own stage row 591 chart at 64,2.61,17.7,7,0
 Kelly (BAG1),33,4,easy,1,turn,0,c0s1 c0s2 c1s1 c1s2,1,1,R,0,0,0.0,0,1,0,1,104.21,own stage row 591 chart at 64,0.43,,7,0
 Kelly (BAG1),33,4,easy,2,turn,0,c0s1 c0s2 c1s1 c1s2,1,2,D D,1,0,0.0,0,1,1,2,104.21,own stage row 591 chart at 64,0.87,88.6,7,0
@@ -5771,38 +5771,38 @@ Shorty (BAG1),34,5,mix,2,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,O O S,2,3,1.0,2,2,1,2,13
 Shorty (BAG1),34,5,mix,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,4,X T U T,3,3,0.75,2,3,0,1,132.18,own stage row 599 chart at 64,2.2,22.2,7,0
 Shorty (BAG1),34,5,mix,4,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,O D T,2,2,0.667,1,3,0,1,132.18,own stage row 599 chart at 64,1.65,33.4,7,0
 Shorty (BAG1),34,5,mix,5,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,R T X X,3,3,0.75,2,3,1,2,132.18,own stage row 599 chart at 64,2.2,22.2,7,0
-Shorty (BAG1),34,5,mix,6,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,S L O S,3,3,0.75,2,3,0,1,132.18,own stage row 599 chart at 64,2.2,22.2,7,0
+Shorty (BAG1),34,5,mix,6,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,S R O S,3,3,0.75,2,3,0,1,132.18,own stage row 599 chart at 64,2.2,22.2,7,0
 Shorty (BAG1),34,5,mix,7,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,S S U S O,4,4,0.8,3,3,1,2,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
 Shorty (BAG1),34,5,mix,8,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,T O T O,3,4,1.0,3,2,0,1,132.18,own stage row 599 chart at 64,2.2,22.2,7,0
 Shorty (BAG1),34,5,mix,9,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,O O R T O,4,4,0.8,3,3,1,2,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
 Shorty (BAG1),34,5,mix,10,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,X S X S X,4,5,1.0,4,2,0,1,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
 Shorty (BAG1),34,5,mix,11,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,X O R X,3,3,0.75,2,3,0,1,132.18,own stage row 599 chart at 64,2.2,22.2,7,0
-Shorty (BAG1),34,5,mix,12,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,T O S L O,4,4,0.8,3,4,0,1,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
+Shorty (BAG1),34,5,mix,12,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,T O S R O,4,4,0.8,3,4,0,1,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
 Shorty (BAG1),34,5,mix,13,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,X X U D S,4,3,0.6,2,4,1,2,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
-Shorty (BAG1),34,5,mix,14,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,T T D X,3,3,0.75,2,3,1,2,132.18,own stage row 599 chart at 64,2.2,22.2,7,0
+Shorty (BAG1),34,5,mix,14,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,T T U X,3,3,0.75,2,3,1,2,132.18,own stage row 599 chart at 64,2.2,22.2,7,0
 Shorty (BAG1),34,5,mix,15,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,X S O D O,4,4,0.8,3,4,0,1,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
 Shorty (BAG1),34,5,mix,16,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,O O R R X,4,3,0.6,2,3,2,2,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
 Shorty (BAG1),34,5,mix,17,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,R O R O X,4,3,0.6,2,3,0,1,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
-Shorty (BAG1),34,5,mix,18,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,T U S S L S,5,4,0.667,3,4,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
+Shorty (BAG1),34,5,mix,18,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,T R S S L S,5,4,0.667,3,4,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,19,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,S S O X D O,5,5,0.833,4,4,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
-Shorty (BAG1),34,5,mix,20,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,U O T T U O,5,4,0.667,3,3,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
+Shorty (BAG1),34,5,mix,20,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,R O T T U O,5,4,0.667,3,4,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,21,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,R O S S L O,5,4,0.667,3,4,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,22,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,S O O S L S,5,5,0.833,4,3,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,23,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,U T U T U T,5,3,0.5,2,2,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
-Shorty (BAG1),34,5,mix,24,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,U X X U R T,5,3,0.5,2,4,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
+Shorty (BAG1),34,5,mix,24,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,R X X U R T,5,3,0.5,2,4,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,25,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O O O U R R O,6,4,0.571,3,3,3,3,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,26,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S S L X L L S,6,4,0.571,3,3,2,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
-Shorty (BAG1),34,5,mix,27,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,L O T S L T,5,4,0.667,3,4,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
+Shorty (BAG1),34,5,mix,27,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,U O T S L T,5,4,0.667,3,5,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,28,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,R T D O R T,5,3,0.5,2,4,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
-Shorty (BAG1),34,5,mix,29,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O D O S L R O,6,4,0.571,3,5,0,1,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
+Shorty (BAG1),34,5,mix,29,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O D O S R R O,6,4,0.571,3,4,1,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,30,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,T U X U U D X,6,3,0.429,2,4,1,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,31,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S S S L L L X,6,4,0.571,3,3,4,3,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,32,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,T O O R R R O,6,4,0.571,3,3,3,3,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,33,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D S T S D D X,6,4,0.571,3,4,1,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
-Shorty (BAG1),34,5,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S T T U U L X,6,4,0.571,3,5,2,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
+Shorty (BAG1),34,5,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S T T U U R X,6,4,0.571,3,5,2,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,35,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U O X S U U S,6,4,0.571,3,4,1,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,36,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,X L T S R R O,6,4,0.571,3,6,1,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
-Shorty (BAG1),34,5,mix,37,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S X D D D R O,6,3,0.429,2,5,2,3,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
+Shorty (BAG1),34,5,mix,37,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S X D D U R O,6,3,0.429,2,6,1,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,38,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,T O S R D L S,6,4,0.571,3,6,0,1,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,39,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L S S T R U X,6,4,0.571,3,6,1,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,40,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S T X D U D X,6,4,0.571,3,5,0,1,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
@@ -5812,23 +5812,23 @@ Shorty (BAG1),34,5,mix,50,single,,c0s1 c0s2 c1s1 c1s2,1,5,O O D T X,4,4,0.8,3,4,
 Shorty (BAG1),34,5,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,4,T T U T,3,3,0.75,2,2,1,2,132.18,own stage row 599 chart at 64,2.2,22.2,7,0
 Shorty (BAG1),34,5,mix,52,single,,c0s1 c0s2 c1s1 c1s2,1,4,S D O O,3,3,0.75,2,3,1,2,132.18,own stage row 599 chart at 64,2.2,22.2,7,0
 Shorty (BAG1),34,5,mix,53,pair,,c0s1 c0s2 c1s1 c1s2,1,7,O O T S L U O,6,5,0.714,4,5,1,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
-Shorty (BAG1),34,5,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,7,S S T D R U S,6,4,0.571,3,5,1,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
+Shorty (BAG1),34,5,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,7,S S T D U U S,6,4,0.571,3,4,2,2,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,55,pair,,c0s1 c0s2 c1s1 c1s2,1,6,O S T R L O,5,4,0.667,3,5,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,56,pair,,c0s1 c0s2 c1s1 c1s2,1,5,T X X D T,4,4,0.8,3,3,1,2,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
-Shorty (BAG1),34,5,mix,57,pair,,c0s1 c0s2 c1s1 c1s2,1,6,O L X T U X,5,4,0.667,3,5,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
-Shorty (BAG1),34,5,mix,58,pair,,c0s1 c0s2 c1s1 c1s2,1,6,X O L O U X,5,4,0.667,3,4,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
+Shorty (BAG1),34,5,mix,57,pair,,c0s1 c0s2 c1s1 c1s2,1,6,O L X T D X,5,4,0.667,3,5,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
+Shorty (BAG1),34,5,mix,58,pair,,c0s1 c0s2 c1s1 c1s2,1,6,X O D O U X,5,4,0.667,3,4,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,59,pair,,c0s1 c0s2 c1s1 c1s2,1,5,S R S R O,4,3,0.6,2,3,0,1,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
 Shorty (BAG1),34,5,mix,60,pair,,c0s1 c0s2 c1s1 c1s2,1,6,O U O O L S,5,4,0.667,3,4,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,61,pair,,c0s1 c0s2 c1s1 c1s2,1,5,D D T O X,4,3,0.6,2,4,1,2,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
 Shorty (BAG1),34,5,mix,62,pair,,c0s1 c0s2 c1s1 c1s2,1,5,L O O T S,4,4,0.8,3,4,1,2,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
 Shorty (BAG1),34,5,mix,63,pair,,c0s1 c0s2 c1s1 c1s2,1,5,S D U S O,4,3,0.6,2,4,0,1,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
 Shorty (BAG1),34,5,mix,64,pair,,c0s1 c0s2 c1s1 c1s2,1,5,S T U T X,4,4,0.8,3,4,0,1,132.18,own stage row 599 chart at 64,2.75,16.7,7,0
-Shorty (BAG1),34,5,mix,65,chain,,c0s1 c0s2 c1s1 c1s2,1,6,T O O R D X,5,4,0.667,3,5,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
+Shorty (BAG1),34,5,mix,65,chain,,c0s1 c0s2 c1s1 c1s2,1,6,T O O D D X,5,4,0.667,3,4,2,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,66,chain,,c0s1 c0s2 c1s1 c1s2,1,6,S X S L U T,5,4,0.667,3,5,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,67,chain,,c0s1 c0s2 c1s1 c1s2,1,6,T O R D L S,5,3,0.5,2,6,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,68,chain,,c0s1 c0s2 c1s1 c1s2,1,7,S T U R D O S,6,4,0.571,3,6,0,1,132.18,own stage row 599 chart at 64,3.86,11.1,7,0
 Shorty (BAG1),34,5,mix,69,chain,,c0s1 c0s2 c1s1 c1s2,1,6,O D S O D T,5,4,0.667,3,4,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
-Shorty (BAG1),34,5,mix,70,chain,,c0s1 c0s2 c1s1 c1s2,1,6,O X X D L S,5,4,0.667,3,5,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
+Shorty (BAG1),34,5,mix,70,chain,,c0s1 c0s2 c1s1 c1s2,1,6,O X X R L S,5,4,0.667,3,5,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,71,chain,,c0s1 c0s2 c1s1 c1s2,1,6,S S X L U T,5,4,0.667,3,5,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,72,chain,,c0s1 c0s2 c1s1 c1s2,1,6,T T U R D X,5,3,0.5,2,5,1,2,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
 Shorty (BAG1),34,5,mix,73,chain,,c0s1 c0s2 c1s1 c1s2,1,6,U T O S L S,5,4,0.667,3,5,0,1,132.18,own stage row 599 chart at 64,3.3,13.3,7,0
@@ -5987,14 +5987,14 @@ Hiro (BAG1),35,8,normal,79,chain,,c0s1 c0s2 c1s1 c1s2,1,4,L R L O,3,1,0.25,0,3,0
 Hiro (BAG1),35,8,normal,80,chain,,c0s1 c0s2 c1s1 c1s2,1,4,R R R O,3,1,0.25,0,2,2,3,115.15,own stage row 607 chart at 64,1.92,26.3,7,0
 Hiro (BAG1),35,8,mix,1,turn,0,c0s1 c0s2 c1s1 c1s2,1,2,U X,1,1,0.5,0,2,0,1,115.15,own stage row 607 chart at 64,0.96,78.8,7,0
 Hiro (BAG1),35,8,mix,2,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,R R S,2,1,0.333,0,2,1,2,115.15,own stage row 607 chart at 64,1.44,39.4,7,0
-Hiro (BAG1),35,8,mix,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,O U T,2,2,0.667,1,3,0,1,115.15,own stage row 607 chart at 64,1.44,39.4,7,0
-Hiro (BAG1),35,8,mix,4,turn,0,c0s1 c0s2 c1s1 c1s2,1,4,S L R O,3,2,0.5,1,4,0,1,115.15,own stage row 607 chart at 64,1.92,26.3,7,0
+Hiro (BAG1),35,8,mix,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,O R T,2,2,0.667,1,3,0,1,115.15,own stage row 607 chart at 64,1.44,39.4,7,0
+Hiro (BAG1),35,8,mix,4,turn,0,c0s1 c0s2 c1s1 c1s2,1,4,S L D O,3,2,0.5,1,4,0,1,115.15,own stage row 607 chart at 64,1.92,26.3,7,0
 Hiro (BAG1),35,8,mix,5,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,R O R L T,4,2,0.4,1,4,0,1,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
 Hiro (BAG1),35,8,mix,6,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,O L D X,3,2,0.5,1,4,0,1,115.15,own stage row 607 chart at 64,1.92,26.3,7,0
 Hiro (BAG1),35,8,mix,7,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,D R L X,3,1,0.25,0,4,0,1,115.15,own stage row 607 chart at 64,1.92,26.3,7,0
-Hiro (BAG1),35,8,mix,8,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,S U D O,3,2,0.5,1,4,0,1,115.15,own stage row 607 chart at 64,1.92,26.3,7,0
-Hiro (BAG1),35,8,mix,9,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,O D R S,3,2,0.5,1,4,0,1,115.15,own stage row 607 chart at 64,1.92,26.3,7,0
-Hiro (BAG1),35,8,mix,10,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,O D D D X,4,2,0.4,1,3,2,3,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
+Hiro (BAG1),35,8,mix,8,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,S D D O,3,2,0.5,1,3,1,2,115.15,own stage row 607 chart at 64,1.92,26.3,7,0
+Hiro (BAG1),35,8,mix,9,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,O D D S,3,2,0.5,1,3,1,2,115.15,own stage row 607 chart at 64,1.92,26.3,7,0
+Hiro (BAG1),35,8,mix,10,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,O D D R X,4,2,0.4,1,4,1,2,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
 Hiro (BAG1),35,8,mix,11,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,O L L S,3,2,0.5,1,3,1,2,115.15,own stage row 607 chart at 64,1.92,26.3,7,0
 Hiro (BAG1),35,8,mix,12,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,D U L O,3,1,0.25,0,4,0,1,115.15,own stage row 607 chart at 64,1.92,26.3,7,0
 Hiro (BAG1),35,8,mix,13,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,S U R D O,4,2,0.4,1,5,0,1,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
@@ -6009,13 +6009,13 @@ Hiro (BAG1),35,8,mix,21,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,O L D R X,4,2,0.4,1,5,0,1
 Hiro (BAG1),35,8,mix,22,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,O U R U L S,5,2,0.333,1,5,0,1,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
 Hiro (BAG1),35,8,mix,23,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,O U U D D T,5,2,0.333,1,4,2,2,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
 Hiro (BAG1),35,8,mix,24,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S O R L U D X,6,3,0.429,2,7,0,1,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
-Hiro (BAG1),35,8,mix,25,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O U U D D L X,6,2,0.286,1,5,2,2,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
+Hiro (BAG1),35,8,mix,25,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O U U U D L X,6,2,0.286,1,5,2,3,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
 Hiro (BAG1),35,8,mix,26,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O O L U L U S,6,3,0.429,2,4,1,2,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
 Hiro (BAG1),35,8,mix,27,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O D L R L L X,6,2,0.286,1,5,1,2,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
 Hiro (BAG1),35,8,mix,28,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,O R R R U T,5,2,0.333,1,4,2,3,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
 Hiro (BAG1),35,8,mix,29,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,S L D L D O,5,2,0.333,1,4,0,1,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
 Hiro (BAG1),35,8,mix,30,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,O O L L U S,5,3,0.5,2,4,2,2,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
-Hiro (BAG1),35,8,mix,31,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O O D L R R S,6,3,0.429,2,5,2,2,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
+Hiro (BAG1),35,8,mix,31,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O O D L R U S,6,3,0.429,2,6,1,2,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
 Hiro (BAG1),35,8,mix,32,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,O D L U L S,5,2,0.333,1,5,0,1,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
 Hiro (BAG1),35,8,mix,33,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S D D U U L O,6,2,0.286,1,5,2,2,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
 Hiro (BAG1),35,8,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O S R L R U T,6,3,0.429,2,6,0,1,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
@@ -6023,23 +6023,23 @@ Hiro (BAG1),35,8,mix,35,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O D L D L U T,6,2,0.286,1
 Hiro (BAG1),35,8,mix,36,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S S R L R R O,6,3,0.429,2,4,2,2,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
 Hiro (BAG1),35,8,mix,37,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O U U R U D T,6,2,0.286,1,5,1,2,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
 Hiro (BAG1),35,8,mix,38,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S S D L D R O,6,3,0.429,2,5,1,2,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
-Hiro (BAG1),35,8,mix,39,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U R U R S U S,6,2,0.286,1,3,0,1,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
+Hiro (BAG1),35,8,mix,39,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U R U D S U S,6,2,0.286,1,4,0,1,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
 Hiro (BAG1),35,8,mix,40,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D O U D O D O,6,3,0.429,2,3,0,1,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
-Hiro (BAG1),35,8,mix,41,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O D U L R U T,6,2,0.286,1,6,0,1,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
-Hiro (BAG1),35,8,mix,42,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O S U R L R T,6,3,0.429,2,6,0,1,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
+Hiro (BAG1),35,8,mix,41,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O D U L R D T,6,2,0.286,1,6,0,1,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
+Hiro (BAG1),35,8,mix,42,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O S L R L R T,6,3,0.429,2,5,0,1,115.15,own stage row 607 chart at 64,3.36,13.1,7,0
 Hiro (BAG1),35,8,mix,50,single,,c0s1 c0s2 c1s1 c1s2,1,5,O L R U X,4,2,0.4,1,5,0,1,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
-Hiro (BAG1),35,8,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,5,O L U L T,4,2,0.4,1,4,0,1,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
+Hiro (BAG1),35,8,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,5,O U U L T,4,2,0.4,1,4,1,2,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
 Hiro (BAG1),35,8,mix,52,single,,c0s1 c0s2 c1s1 c1s2,1,5,S U R R O,4,2,0.4,1,4,1,2,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
 Hiro (BAG1),35,8,mix,53,pair,,c0s1 c0s2 c1s1 c1s2,1,6,O R R U D T,5,2,0.333,1,5,1,2,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
-Hiro (BAG1),35,8,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,6,O S U R U X,5,3,0.5,2,5,0,1,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
+Hiro (BAG1),35,8,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,6,O S U U U X,5,3,0.5,2,4,2,3,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
 Hiro (BAG1),35,8,mix,55,pair,,c0s1 c0s2 c1s1 c1s2,1,5,R R L L X,4,1,0.2,0,3,2,2,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
-Hiro (BAG1),35,8,mix,56,pair,,c0s1 c0s2 c1s1 c1s2,1,6,O D R U D S,5,2,0.333,1,5,0,1,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
+Hiro (BAG1),35,8,mix,56,pair,,c0s1 c0s2 c1s1 c1s2,1,6,O D R R D S,5,2,0.333,1,4,1,2,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
 Hiro (BAG1),35,8,mix,57,pair,,c0s1 c0s2 c1s1 c1s2,1,6,S D D R R O,5,2,0.333,1,4,2,2,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
 Hiro (BAG1),35,8,mix,58,pair,,c0s1 c0s2 c1s1 c1s2,1,6,S U L L R O,5,2,0.333,1,5,1,2,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
 Hiro (BAG1),35,8,mix,59,pair,,c0s1 c0s2 c1s1 c1s2,1,6,S O D D U X,5,3,0.5,2,5,1,2,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
-Hiro (BAG1),35,8,mix,60,pair,,c0s1 c0s2 c1s1 c1s2,1,5,O O L U S,4,3,0.6,2,4,1,2,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
+Hiro (BAG1),35,8,mix,60,pair,,c0s1 c0s2 c1s1 c1s2,1,5,O O D U S,4,3,0.6,2,4,1,2,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
 Hiro (BAG1),35,8,mix,61,pair,,c0s1 c0s2 c1s1 c1s2,1,5,U U U R O,4,1,0.2,0,3,2,3,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
-Hiro (BAG1),35,8,mix,62,pair,,c0s1 c0s2 c1s1 c1s2,1,5,O S L L T,4,3,0.6,2,4,1,2,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
+Hiro (BAG1),35,8,mix,62,pair,,c0s1 c0s2 c1s1 c1s2,1,5,O S R L T,4,3,0.6,2,5,0,1,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
 Hiro (BAG1),35,8,mix,63,pair,,c0s1 c0s2 c1s1 c1s2,1,5,L L R U T,4,1,0.2,0,4,1,2,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
 Hiro (BAG1),35,8,mix,64,pair,,c0s1 c0s2 c1s1 c1s2,1,5,S S D D O,4,3,0.6,2,3,2,2,115.15,own stage row 607 chart at 64,2.4,19.7,7,0
 Hiro (BAG1),35,8,mix,65,chain,,c0s1 c0s2 c1s1 c1s2,1,6,S D U R U O,5,2,0.333,1,5,0,1,115.15,own stage row 607 chart at 64,2.88,15.8,7,0
@@ -6206,9 +6206,9 @@ Kitty-N (BAG1),36,7,normal,79,chain,,c0s1 c0s2 c1s1 c1s2,1,4,L R L O,3,1,0.25,0,
 Kitty-N (BAG1),36,7,normal,80,chain,,c0s1 c0s2 c1s1 c1s2,1,4,R R R O,3,1,0.25,0,2,2,3,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
 Kitty-N (BAG1),36,7,mix,1,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,U D T,2,1,0.333,0,3,0,1,132.38,own stage row 615 chart at 64,1.65,33.3,7,0
 Kitty-N (BAG1),36,7,mix,2,turn,0,c0s1 c0s2 c1s1 c1s2,1,2,R T,1,1,0.5,0,2,0,1,132.38,own stage row 615 chart at 64,1.1,66.6,7,0
-Kitty-N (BAG1),36,7,mix,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,S O S,2,3,1.0,2,2,0,1,132.38,own stage row 615 chart at 64,1.65,33.3,7,0
+Kitty-N (BAG1),36,7,mix,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,X O S,2,3,1.0,2,3,0,1,132.38,own stage row 615 chart at 64,1.65,33.3,7,0
 Kitty-N (BAG1),36,7,mix,4,turn,0,c0s1 c0s2 c1s1 c1s2,1,4,T O U T,3,3,0.75,2,3,0,1,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
-Kitty-N (BAG1),36,7,mix,5,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,S L L O,3,2,0.5,1,3,1,2,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
+Kitty-N (BAG1),36,7,mix,5,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,O L L O,3,2,0.5,1,2,1,2,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
 Kitty-N (BAG1),36,7,mix,6,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,T O U S,3,3,0.75,2,4,0,1,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
 Kitty-N (BAG1),36,7,mix,7,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,T R R T,3,2,0.5,1,2,1,2,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
 Kitty-N (BAG1),36,7,mix,8,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,S U U S,3,2,0.5,1,2,1,2,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
@@ -6217,18 +6217,18 @@ Kitty-N (BAG1),36,7,mix,10,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,S T R S,3,3,0.75,2,3,0
 Kitty-N (BAG1),36,7,mix,11,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,D T O D T,4,3,0.6,2,3,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
 Kitty-N (BAG1),36,7,mix,12,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,T L L O,3,2,0.5,1,3,1,2,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
 Kitty-N (BAG1),36,7,mix,13,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,S D L D O,4,2,0.4,1,4,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
-Kitty-N (BAG1),36,7,mix,14,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,O R R S,3,2,0.5,1,3,1,2,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
+Kitty-N (BAG1),36,7,mix,14,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,O U R S,3,2,0.5,1,4,0,1,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
 Kitty-N (BAG1),36,7,mix,15,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,T D U S,3,2,0.5,1,4,0,1,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
 Kitty-N (BAG1),36,7,mix,16,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,S O L T,3,3,0.75,2,4,0,1,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
-Kitty-N (BAG1),36,7,mix,17,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,T R X R S,4,3,0.6,2,4,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
+Kitty-N (BAG1),36,7,mix,17,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,S R X R S,4,3,0.6,2,3,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
 Kitty-N (BAG1),36,7,mix,18,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,T U U D X,4,2,0.4,1,4,1,2,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
-Kitty-N (BAG1),36,7,mix,19,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,L O O L R T,5,3,0.5,2,4,1,2,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
+Kitty-N (BAG1),36,7,mix,19,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,L O O L U T,5,3,0.5,2,4,1,2,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,20,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,T U D U O,4,2,0.4,1,4,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
 Kitty-N (BAG1),36,7,mix,21,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,S T L R S,4,3,0.6,2,4,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
-Kitty-N (BAG1),36,7,mix,22,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,U O U D D O,5,2,0.333,1,3,1,2,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
-Kitty-N (BAG1),36,7,mix,23,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,D R O D U X,5,2,0.333,1,5,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
+Kitty-N (BAG1),36,7,mix,22,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,U O D D D O,5,2,0.333,1,3,2,3,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
+Kitty-N (BAG1),36,7,mix,23,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,D R X D U X,5,2,0.333,1,4,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,24,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,L U T L R S,5,2,0.333,1,5,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
-Kitty-N (BAG1),36,7,mix,25,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,R S R R D X,5,2,0.333,1,4,1,2,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
+Kitty-N (BAG1),36,7,mix,25,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,R S U R D X,5,2,0.333,1,5,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,26,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,O T L D D X,5,3,0.5,2,5,1,2,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,27,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,T O D U U D O,6,3,0.429,2,4,1,2,132.38,own stage row 615 chart at 64,3.86,11.1,7,0
 Kitty-N (BAG1),36,7,mix,28,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,R T R L R T,5,2,0.333,1,3,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
@@ -6237,21 +6237,21 @@ Kitty-N (BAG1),36,7,mix,30,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,T L L R R O,5,2,0.333,
 Kitty-N (BAG1),36,7,mix,31,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,S O U D L T,5,3,0.5,2,6,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,32,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,S R U D R X,5,2,0.333,1,5,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,33,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,R X R L U S,5,2,0.333,1,5,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
-Kitty-N (BAG1),36,7,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,T D U U D R S,6,2,0.286,1,5,1,2,132.38,own stage row 615 chart at 64,3.86,11.1,7,0
-Kitty-N (BAG1),36,7,mix,35,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,O D U D U T,5,2,0.333,1,4,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
+Kitty-N (BAG1),36,7,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,T D R U D R S,6,2,0.286,1,5,0,1,132.38,own stage row 615 chart at 64,3.86,11.1,7,0
+Kitty-N (BAG1),36,7,mix,35,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,O U U D U T,5,2,0.333,1,4,1,2,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,36,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,T T D D L O,5,3,0.5,2,4,2,2,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,37,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,S X D L D R T,6,3,0.429,2,6,0,1,132.38,own stage row 615 chart at 64,3.86,11.1,7,0
 Kitty-N (BAG1),36,7,mix,38,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O U R R L U X,6,2,0.286,1,5,1,2,132.38,own stage row 615 chart at 64,3.86,11.1,7,0
 Kitty-N (BAG1),36,7,mix,39,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,X X U R U R T,6,3,0.429,2,4,1,2,132.38,own stage row 615 chart at 64,3.86,11.1,7,0
 Kitty-N (BAG1),36,7,mix,40,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,S L U D L X,5,2,0.333,1,5,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,41,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,S L D R U O,5,2,0.333,1,6,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
-Kitty-N (BAG1),36,7,mix,42,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,T U L R D S,5,2,0.333,1,6,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
+Kitty-N (BAG1),36,7,mix,42,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,T U R R D S,5,2,0.333,1,5,1,2,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,50,single,,c0s1 c0s2 c1s1 c1s2,1,4,S X D T,3,3,0.75,2,4,0,1,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
-Kitty-N (BAG1),36,7,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,4,T D D O,3,2,0.5,1,3,1,2,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
+Kitty-N (BAG1),36,7,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,4,T R D O,3,2,0.5,1,4,0,1,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
 Kitty-N (BAG1),36,7,mix,52,single,,c0s1 c0s2 c1s1 c1s2,1,4,O X R S,3,3,0.75,2,4,0,1,132.38,own stage row 615 chart at 64,2.21,22.2,7,0
-Kitty-N (BAG1),36,7,mix,53,pair,,c0s1 c0s2 c1s1 c1s2,1,6,X R D R D S,5,2,0.333,1,4,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
+Kitty-N (BAG1),36,7,mix,53,pair,,c0s1 c0s2 c1s1 c1s2,1,6,X R D U D S,5,2,0.333,1,5,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,6,S O R D R T,5,3,0.5,2,5,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
-Kitty-N (BAG1),36,7,mix,55,pair,,c0s1 c0s2 c1s1 c1s2,1,5,S L U L O,4,2,0.4,1,4,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
+Kitty-N (BAG1),36,7,mix,55,pair,,c0s1 c0s2 c1s1 c1s2,1,5,S L R L O,4,2,0.4,1,4,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
 Kitty-N (BAG1),36,7,mix,56,pair,,c0s1 c0s2 c1s1 c1s2,1,5,T D L D X,4,2,0.4,1,4,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
 Kitty-N (BAG1),36,7,mix,57,pair,,c0s1 c0s2 c1s1 c1s2,1,5,X U U D T,4,2,0.4,1,4,1,2,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
 Kitty-N (BAG1),36,7,mix,58,pair,,c0s1 c0s2 c1s1 c1s2,1,5,S R R L X,4,2,0.4,1,4,1,2,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
@@ -6269,7 +6269,7 @@ Kitty-N (BAG1),36,7,mix,69,chain,,c0s1 c0s2 c1s1 c1s2,1,5,S D L R X,4,2,0.4,1,5,
 Kitty-N (BAG1),36,7,mix,70,chain,,c0s1 c0s2 c1s1 c1s2,1,5,U O U L X,4,2,0.4,1,4,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
 Kitty-N (BAG1),36,7,mix,71,chain,,c0s1 c0s2 c1s1 c1s2,1,6,X O D R D T,5,3,0.5,2,5,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
 Kitty-N (BAG1),36,7,mix,72,chain,,c0s1 c0s2 c1s1 c1s2,1,6,S L U L U T,5,2,0.333,1,4,0,1,132.38,own stage row 615 chart at 64,3.31,13.3,7,0
-Kitty-N (BAG1),36,7,mix,73,chain,,c0s1 c0s2 c1s1 c1s2,1,5,S O D D X,4,3,0.6,2,4,1,2,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
+Kitty-N (BAG1),36,7,mix,73,chain,,c0s1 c0s2 c1s1 c1s2,1,5,S O R D X,4,3,0.6,2,5,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
 Kitty-N (BAG1),36,7,mix,74,chain,,c0s1 c0s2 c1s1 c1s2,1,5,U X U D S,4,2,0.4,1,4,0,1,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
 Kitty-N (BAG1),36,7,mix,75,chain,,c0s1 c0s2 c1s1 c1s2,1,5,S L R R T,4,2,0.4,1,4,1,2,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
 Kitty-N (BAG1),36,7,mix,76,chain,,c0s1 c0s2 c1s1 c1s2,1,5,T R R U O,4,2,0.4,1,4,1,2,132.38,own stage row 615 chart at 64,2.76,16.6,7,0
@@ -6430,32 +6430,32 @@ Capoeira (BAG1),37,10,mix,4,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,O O S,2,3,1.0,2,2,1,2
 Capoeira (BAG1),37,10,mix,5,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,R S X O,3,3,0.75,2,4,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,6,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,O O O X,3,4,1.0,3,2,2,3,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,7,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,T R T O,3,3,0.75,2,3,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
-Capoeira (BAG1),37,10,mix,8,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,S X S T,3,4,1.0,3,3,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
+Capoeira (BAG1),37,10,mix,8,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,S T S T,3,4,1.0,3,2,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,9,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,T D S S,3,3,0.75,2,3,1,2,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,10,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,O D T X,3,3,0.75,2,4,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,11,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,R T O O T,4,4,0.8,3,3,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,12,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,T O X T,3,4,1.0,3,3,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
-Capoeira (BAG1),37,10,mix,13,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,R O T O,3,3,0.75,2,3,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
-Capoeira (BAG1),37,10,mix,14,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,D T X S,3,3,0.75,2,4,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
+Capoeira (BAG1),37,10,mix,13,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,U O T O,3,3,0.75,2,3,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
+Capoeira (BAG1),37,10,mix,14,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,U T X S,3,3,0.75,2,4,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,15,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,X S X S,3,4,1.0,3,2,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,16,turn,2,c0s1 c0s2 c1s1 c1s2,1,4,T O R S,3,3,0.75,2,4,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,17,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,X T D S S,4,4,0.8,3,4,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,18,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,S L S X X,4,4,0.8,3,3,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,19,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,T O T X O,4,5,1.0,4,3,0,1,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
-Capoeira (BAG1),37,10,mix,20,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,O T L X O X,5,5,0.833,4,4,0,1,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
+Capoeira (BAG1),37,10,mix,20,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,O T R X O X,5,5,0.833,4,4,0,1,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
 Capoeira (BAG1),37,10,mix,21,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,O T D X X,4,4,0.8,3,4,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,22,turn,3,c0s1 c0s2 c1s1 c1s2,1,5,R O O X X,4,4,0.8,3,3,2,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,23,turn,4,c0s1 c0s2 c1s1 c1s2,1,5,T T X X S,4,5,1.0,4,3,2,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,24,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,O X O X L T,5,5,0.833,4,4,0,1,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
-Capoeira (BAG1),37,10,mix,25,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,T S X X L X,5,5,0.833,4,4,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
-Capoeira (BAG1),37,10,mix,26,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,U T O T O O,5,5,0.833,4,3,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
-Capoeira (BAG1),37,10,mix,27,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,O T O T D T,5,5,0.833,4,3,0,1,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
+Capoeira (BAG1),37,10,mix,25,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,T S X X U X,5,5,0.833,4,4,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
+Capoeira (BAG1),37,10,mix,26,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,R T O T O O,5,5,0.833,4,3,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
+Capoeira (BAG1),37,10,mix,27,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,O T O T U T,5,5,0.833,4,3,0,1,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
 Capoeira (BAG1),37,10,mix,28,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,S O O T L O,5,5,0.833,4,4,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
-Capoeira (BAG1),37,10,mix,29,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,X X O L X O,5,5,0.833,4,3,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
+Capoeira (BAG1),37,10,mix,29,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,X X O R X O,5,5,0.833,4,3,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
 Capoeira (BAG1),37,10,mix,30,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,U O S S S X,5,5,0.833,4,4,2,3,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
 Capoeira (BAG1),37,10,mix,31,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,R X X T T S,5,5,0.833,4,4,2,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
 Capoeira (BAG1),37,10,mix,32,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,D X X O O S,5,5,0.833,4,4,2,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
-Capoeira (BAG1),37,10,mix,33,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,D T X O X X,5,5,0.833,4,4,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
+Capoeira (BAG1),37,10,mix,33,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,U T X O X X,5,5,0.833,4,4,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
 Capoeira (BAG1),37,10,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,T S T D T S,5,5,0.833,4,3,0,1,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
 Capoeira (BAG1),37,10,mix,35,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,O U X O X O O,6,6,0.857,5,3,1,2,110.31,own stage row 623 chart at 64,3.22,13.8,7,0
 Capoeira (BAG1),37,10,mix,36,turn,4,c0s1 c0s2 c1s1 c1s2,1,6,X T X D T X,5,5,0.833,4,3,0,1,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
@@ -6469,14 +6469,14 @@ Capoeira (BAG1),37,10,mix,50,single,,c0s1 c0s2 c1s1 c1s2,1,4,R X T O,3,3,0.75,2,
 Capoeira (BAG1),37,10,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,4,O O O S,3,4,1.0,3,2,2,3,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,52,single,,c0s1 c0s2 c1s1 c1s2,1,3,D X O,2,2,0.667,1,3,0,1,110.31,own stage row 623 chart at 64,1.38,41.5,7,0
 Capoeira (BAG1),37,10,mix,53,pair,,c0s1 c0s2 c1s1 c1s2,1,6,X U X T T X,5,5,0.833,4,3,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
-Capoeira (BAG1),37,10,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,6,S S D X O X,5,5,0.833,4,4,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
+Capoeira (BAG1),37,10,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,6,S S U X O X,5,5,0.833,4,4,1,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
 Capoeira (BAG1),37,10,mix,55,pair,,c0s1 c0s2 c1s1 c1s2,1,6,R X T T X X,5,5,0.833,4,3,2,2,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
-Capoeira (BAG1),37,10,mix,56,pair,,c0s1 c0s2 c1s1 c1s2,1,5,S U S O O,4,4,0.8,3,3,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
+Capoeira (BAG1),37,10,mix,56,pair,,c0s1 c0s2 c1s1 c1s2,1,5,S D S O O,4,4,0.8,3,3,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,57,pair,,c0s1 c0s2 c1s1 c1s2,1,5,X R S S O,4,4,0.8,3,4,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
-Capoeira (BAG1),37,10,mix,58,pair,,c0s1 c0s2 c1s1 c1s2,1,5,O T S S S,4,5,1.0,4,3,2,3,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
+Capoeira (BAG1),37,10,mix,58,pair,,c0s1 c0s2 c1s1 c1s2,1,5,O T T S S,4,5,1.0,4,3,2,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,59,pair,,c0s1 c0s2 c1s1 c1s2,1,5,O X U X O,4,4,0.8,3,3,0,1,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
-Capoeira (BAG1),37,10,mix,60,pair,,c0s1 c0s2 c1s1 c1s2,1,5,R X O O S,4,4,0.8,3,4,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
-Capoeira (BAG1),37,10,mix,61,pair,,c0s1 c0s2 c1s1 c1s2,1,4,T T O T,3,4,1.0,3,2,1,2,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
+Capoeira (BAG1),37,10,mix,60,pair,,c0s1 c0s2 c1s1 c1s2,1,5,D X O O S,4,4,0.8,3,4,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
+Capoeira (BAG1),37,10,mix,61,pair,,c0s1 c0s2 c1s1 c1s2,1,4,T T X T,3,4,1.0,3,2,1,2,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,62,pair,,c0s1 c0s2 c1s1 c1s2,1,5,L O T O O,4,4,0.8,3,3,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,63,pair,,c0s1 c0s2 c1s1 c1s2,1,4,O R O O,3,3,0.75,2,2,1,2,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,64,pair,,c0s1 c0s2 c1s1 c1s2,1,4,R T O X,3,3,0.75,2,4,0,1,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
@@ -6490,7 +6490,7 @@ Capoeira (BAG1),37,10,mix,71,chain,,c0s1 c0s2 c1s1 c1s2,1,6,S O S X U O,5,5,0.83
 Capoeira (BAG1),37,10,mix,72,chain,,c0s1 c0s2 c1s1 c1s2,1,6,T X D T X T,5,5,0.833,4,3,0,1,110.31,own stage row 623 chart at 64,2.76,16.6,7,0
 Capoeira (BAG1),37,10,mix,73,chain,,c0s1 c0s2 c1s1 c1s2,1,5,X U O X X,4,4,0.8,3,3,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,74,chain,,c0s1 c0s2 c1s1 c1s2,1,5,L X X X T,4,4,0.8,3,3,2,3,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
-Capoeira (BAG1),37,10,mix,75,chain,,c0s1 c0s2 c1s1 c1s2,1,5,D X T S O,4,4,0.8,3,5,0,1,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
+Capoeira (BAG1),37,10,mix,75,chain,,c0s1 c0s2 c1s1 c1s2,1,5,U X T S O,4,4,0.8,3,5,0,1,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,76,chain,,c0s1 c0s2 c1s1 c1s2,1,5,T T S X O,4,5,1.0,4,4,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
 Capoeira (BAG1),37,10,mix,77,chain,,c0s1 c0s2 c1s1 c1s2,1,4,T T X O,3,4,1.0,3,3,1,2,110.31,own stage row 623 chart at 64,1.84,27.6,7,0
 Capoeira (BAG1),37,10,mix,78,chain,,c0s1 c0s2 c1s1 c1s2,1,5,O D O O X,4,4,0.8,3,3,1,2,110.31,own stage row 623 chart at 64,2.3,20.7,7,0
@@ -6644,7 +6644,7 @@ Robo-Z (BAG1),38,11,normal,79,chain,,c0s1 c0s2 c1s1 c1s2,1,4,L R L O,3,1,0.25,0,
 Robo-Z (BAG1),38,11,normal,80,chain,,c0s1 c0s2 c1s1 c1s2,1,4,R R R O,3,1,0.25,0,2,2,3,140.43,own stage row 631 chart at 64,2.34,20.6,7,0
 Robo-Z (BAG1),38,11,mix,1,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,O O O,2,3,1.0,2,1,2,3,140.43,own stage row 631 chart at 64,1.76,31.0,7,0
 Robo-Z (BAG1),38,11,mix,2,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,X X X,2,3,1.0,2,1,2,3,140.43,own stage row 631 chart at 64,1.76,31.0,7,0
-Robo-Z (BAG1),38,11,mix,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,S S S,2,3,1.0,2,1,2,3,140.43,own stage row 631 chart at 64,1.76,31.0,7,0
+Robo-Z (BAG1),38,11,mix,3,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,S X S,2,3,1.0,2,2,0,1,140.43,own stage row 631 chart at 64,1.76,31.0,7,0
 Robo-Z (BAG1),38,11,mix,4,turn,0,c0s1 c0s2 c1s1 c1s2,1,3,T T T,2,3,1.0,2,1,2,3,140.43,own stage row 631 chart at 64,1.76,31.0,7,0
 Robo-Z (BAG1),38,11,mix,5,turn,1,c0s1 c0s2 c1s1 c1s2,1,4,R O O O,3,3,0.75,2,2,2,3,140.43,own stage row 631 chart at 64,2.34,20.6,7,0
 Robo-Z (BAG1),38,11,mix,6,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,D X X D X,4,3,0.6,2,2,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
@@ -6653,13 +6653,13 @@ Robo-Z (BAG1),38,11,mix,8,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,U T T U T,4,3,0.6,2,2,1
 Robo-Z (BAG1),38,11,mix,9,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,R O O R O,4,3,0.6,2,2,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
 Robo-Z (BAG1),38,11,mix,10,turn,1,c0s1 c0s2 c1s1 c1s2,1,5,U T T D X,4,3,0.6,2,4,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
 Robo-Z (BAG1),38,11,mix,11,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,R O O D X,4,3,0.6,2,4,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
-Robo-Z (BAG1),38,11,mix,12,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,D X X L S,4,3,0.6,2,4,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
+Robo-Z (BAG1),38,11,mix,12,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,R X X L S,4,3,0.6,2,4,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
 Robo-Z (BAG1),38,11,mix,13,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,L S S U T,4,3,0.6,2,4,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
 Robo-Z (BAG1),38,11,mix,14,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,U T T R O,4,3,0.6,2,4,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
 Robo-Z (BAG1),38,11,mix,15,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,R O O L S,4,3,0.6,2,4,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
 Robo-Z (BAG1),38,11,mix,16,turn,2,c0s1 c0s2 c1s1 c1s2,1,5,D X X U T,4,3,0.6,2,4,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
 Robo-Z (BAG1),38,11,mix,17,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,R R O O D X,5,3,0.5,2,4,2,2,140.43,own stage row 631 chart at 64,3.51,12.4,7,0
-Robo-Z (BAG1),38,11,mix,18,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,D D X X U T,5,3,0.5,2,4,2,2,140.43,own stage row 631 chart at 64,3.51,12.4,7,0
+Robo-Z (BAG1),38,11,mix,18,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,R D X X U T,5,3,0.5,2,5,1,2,140.43,own stage row 631 chart at 64,3.51,12.4,7,0
 Robo-Z (BAG1),38,11,mix,19,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,L L S S U T,5,3,0.5,2,4,2,2,140.43,own stage row 631 chart at 64,3.51,12.4,7,0
 Robo-Z (BAG1),38,11,mix,20,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,U U T T R O,5,3,0.5,2,4,2,2,140.43,own stage row 631 chart at 64,3.51,12.4,7,0
 Robo-Z (BAG1),38,11,mix,21,turn,3,c0s1 c0s2 c1s1 c1s2,1,6,R R O O R O,5,3,0.5,2,2,2,2,140.43,own stage row 631 chart at 64,3.51,12.4,7,0
@@ -6668,11 +6668,11 @@ Robo-Z (BAG1),38,11,mix,23,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,R R O O D D X,6,3,0.42
 Robo-Z (BAG1),38,11,mix,24,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D D X X U U T,6,3,0.429,2,4,3,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,25,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U U T T L L S,6,3,0.429,2,4,3,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,26,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L L S S R R O,6,3,0.429,2,4,3,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
-Robo-Z (BAG1),38,11,mix,27,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,R R O O U U T,6,3,0.429,2,4,3,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
-Robo-Z (BAG1),38,11,mix,28,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U U T T D D X,6,3,0.429,2,4,3,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
+Robo-Z (BAG1),38,11,mix,27,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U R O O U U T,6,3,0.429,2,4,2,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
+Robo-Z (BAG1),38,11,mix,28,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U U T T L D X,6,3,0.429,2,5,2,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,29,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D D X X R R O,6,3,0.429,2,4,3,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,30,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,R R O O L L S,6,3,0.429,2,4,3,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
-Robo-Z (BAG1),38,11,mix,31,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L R S O L R O,6,3,0.429,2,4,0,1,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
+Robo-Z (BAG1),38,11,mix,31,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L R S O L U O,6,3,0.429,2,5,0,1,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,32,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U D T X U D X,6,3,0.429,2,4,0,1,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,33,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,R U O T U D X,6,3,0.429,2,6,0,1,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,34,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,D L X S L D X,6,3,0.429,2,4,0,1,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
@@ -6685,34 +6685,34 @@ Robo-Z (BAG1),38,11,mix,40,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,R U T S L D X,6,3,0.42
 Robo-Z (BAG1),38,11,mix,41,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,U R S X D L O,6,3,0.429,2,7,0,1,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,42,turn,4,c0s1 c0s2 c1s1 c1s2,1,7,L U O T U U T,6,3,0.429,2,4,1,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,50,single,,c0s1 c0s2 c1s1 c1s2,1,5,X D D S S,4,3,0.6,2,3,2,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
-Robo-Z (BAG1),38,11,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,5,X D D X X,4,3,0.6,2,2,2,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
+Robo-Z (BAG1),38,11,mix,51,single,,c0s1 c0s2 c1s1 c1s2,1,5,X U D X X,4,3,0.6,2,3,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
 Robo-Z (BAG1),38,11,mix,52,single,,c0s1 c0s2 c1s1 c1s2,1,3,R R O,2,1,0.333,0,2,1,2,140.43,own stage row 631 chart at 64,1.76,31.0,7,0
 Robo-Z (BAG1),38,11,mix,53,pair,,c0s1 c0s2 c1s1 c1s2,1,7,T X U D X S T,6,5,0.714,4,5,0,1,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,54,pair,,c0s1 c0s2 c1s1 c1s2,1,7,T O U R O X S,6,5,0.714,4,6,0,1,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
-Robo-Z (BAG1),38,11,mix,55,pair,,c0s1 c0s2 c1s1 c1s2,1,7,S O L R S O O,6,5,0.714,4,4,1,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
+Robo-Z (BAG1),38,11,mix,55,pair,,c0s1 c0s2 c1s1 c1s2,1,7,S O L D S O O,6,5,0.714,4,4,1,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,56,pair,,c0s1 c0s2 c1s1 c1s2,1,7,T X U D T X X,6,5,0.714,4,4,1,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,57,pair,,c0s1 c0s2 c1s1 c1s2,1,7,T T U U S S S,6,5,0.714,4,3,4,3,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
-Robo-Z (BAG1),38,11,mix,58,pair,,c0s1 c0s2 c1s1 c1s2,1,7,S S L L O O O,6,5,0.714,4,3,4,3,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
+Robo-Z (BAG1),38,11,mix,58,pair,,c0s1 c0s2 c1s1 c1s2,1,7,S S L R O O O,6,5,0.714,4,4,3,3,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,59,pair,,c0s1 c0s2 c1s1 c1s2,1,6,S S L L T T,5,4,0.667,3,3,3,2,140.43,own stage row 631 chart at 64,3.51,12.4,7,0
 Robo-Z (BAG1),38,11,mix,60,pair,,c0s1 c0s2 c1s1 c1s2,1,6,T T U U O O,5,4,0.667,3,3,3,2,140.43,own stage row 631 chart at 64,3.51,12.4,7,0
 Robo-Z (BAG1),38,11,mix,61,pair,,c0s1 c0s2 c1s1 c1s2,1,5,S L L T T,4,3,0.6,2,3,2,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
-Robo-Z (BAG1),38,11,mix,62,pair,,c0s1 c0s2 c1s1 c1s2,1,5,T U U O O,4,3,0.6,2,3,2,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
+Robo-Z (BAG1),38,11,mix,62,pair,,c0s1 c0s2 c1s1 c1s2,1,5,T U R O O,4,3,0.6,2,4,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
 Robo-Z (BAG1),38,11,mix,63,pair,,c0s1 c0s2 c1s1 c1s2,1,3,L L S,2,1,0.333,0,2,1,2,140.43,own stage row 631 chart at 64,1.76,31.0,7,0
 Robo-Z (BAG1),38,11,mix,64,pair,,c0s1 c0s2 c1s1 c1s2,1,3,U U S,2,1,0.333,0,2,1,2,140.43,own stage row 631 chart at 64,1.76,31.0,7,0
 Robo-Z (BAG1),38,11,mix,65,chain,,c0s1 c0s2 c1s1 c1s2,1,7,X O R U T S S,6,5,0.714,4,6,1,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,66,chain,,c0s1 c0s2 c1s1 c1s2,1,7,S X D R O T T,6,5,0.714,4,6,1,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
-Robo-Z (BAG1),38,11,mix,67,chain,,c0s1 c0s2 c1s1 c1s2,1,7,T O L D X S O,6,5,0.714,4,6,0,1,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
+Robo-Z (BAG1),38,11,mix,67,chain,,c0s1 c0s2 c1s1 c1s2,1,7,T O D D X S O,6,5,0.714,4,5,1,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,68,chain,,c0s1 c0s2 c1s1 c1s2,1,7,S T R U T T T,6,5,0.714,4,4,2,3,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
-Robo-Z (BAG1),38,11,mix,69,chain,,c0s1 c0s2 c1s1 c1s2,1,7,O T R U T X X,6,5,0.714,4,5,1,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
+Robo-Z (BAG1),38,11,mix,69,chain,,c0s1 c0s2 c1s1 c1s2,1,7,O T U U T X X,6,5,0.714,4,4,2,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,70,chain,,c0s1 c0s2 c1s1 c1s2,1,7,X S D L S X X,6,5,0.714,4,4,1,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,71,chain,,c0s1 c0s2 c1s1 c1s2,1,7,X O D R O T T,6,5,0.714,4,5,1,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,72,chain,,c0s1 c0s2 c1s1 c1s2,1,7,T S U L S O O,6,5,0.714,4,5,1,2,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,73,chain,,c0s1 c0s2 c1s1 c1s2,1,7,O O R R T T T,6,5,0.714,4,3,4,3,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
-Robo-Z (BAG1),38,11,mix,74,chain,,c0s1 c0s2 c1s1 c1s2,1,7,T T U U X X X,6,5,0.714,4,3,4,3,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
+Robo-Z (BAG1),38,11,mix,74,chain,,c0s1 c0s2 c1s1 c1s2,1,7,T T U D X X X,6,5,0.714,4,4,3,3,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,75,chain,,c0s1 c0s2 c1s1 c1s2,1,7,X X D D O O O,6,5,0.714,4,3,4,3,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
 Robo-Z (BAG1),38,11,mix,76,chain,,c0s1 c0s2 c1s1 c1s2,1,7,O O R R S S S,6,5,0.714,4,3,4,3,140.43,own stage row 631 chart at 64,4.1,10.3,7,0
-Robo-Z (BAG1),38,11,mix,77,chain,,c0s1 c0s2 c1s1 c1s2,1,3,U U T,2,1,0.333,0,2,1,2,140.43,own stage row 631 chart at 64,1.76,31.0,7,0
-Robo-Z (BAG1),38,11,mix,78,chain,,c0s1 c0s2 c1s1 c1s2,1,4,T U R O,3,2,0.5,1,4,0,1,140.43,own stage row 631 chart at 64,2.34,20.6,7,0
+Robo-Z (BAG1),38,11,mix,77,chain,,c0s1 c0s2 c1s1 c1s2,1,3,U R T,2,1,0.333,0,3,0,1,140.43,own stage row 631 chart at 64,1.76,31.0,7,0
+Robo-Z (BAG1),38,11,mix,78,chain,,c0s1 c0s2 c1s1 c1s2,1,4,T U U O,3,2,0.5,1,3,1,2,140.43,own stage row 631 chart at 64,2.34,20.6,7,0
 Robo-Z (BAG1),38,11,mix,79,chain,,c0s1 c0s2 c1s1 c1s2,1,5,O R L S S,4,3,0.6,2,4,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
 Robo-Z (BAG1),38,11,mix,80,chain,,c0s1 c0s2 c1s1 c1s2,1,5,S L D X X,4,3,0.6,2,4,1,2,140.43,own stage row 631 chart at 64,2.93,15.5,7,0
 Robo-Z (BAG1),38,11,easy,1,turn,0,c0s1 c0s2 c1s1 c1s2,1,1,D,0,0,0.0,0,1,0,1,140.43,own stage row 631 chart at 64,0.59,,7,0

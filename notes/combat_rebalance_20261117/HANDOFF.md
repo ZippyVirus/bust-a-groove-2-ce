@@ -417,6 +417,11 @@ lists are applied to the image (`17E3B0DE`, gate 842 OK).
   `tools/combat/mix_lists.py --offline` (edits.json for the Studio programs, the ports' C tables).
 - **Studio reconciliation:** the character-program edits exist only in this checkout's `patches/ghidra/edits.json`;
   apply them to canonical Studio when integrating.
+- **Follow-up, same day (user):** the rebalanced lists replace the originals completely; BAG1 ports keep no
+  original Mix data (checked); 1st Groove versions now vary 15 commands by one step from their counterpart
+  (`mix_rebalance.vary`, gate rule 1b relaxed to "same length and final, at most one step changed"). Keeping the
+  originals as an option fits only past the end of each overlay, not in its list space; not built, waiting
+  for the user's choice (`MIX_REBALANCE.md`).
 - **Pitfalls:**
   - Runtime scripts must read game globals through the relink: `drv.read`/`drv.raw`, or the harness's `val`/`raw`.
     `drv.rt` is a literal runtime address, only for table and list pointers read from RAM.

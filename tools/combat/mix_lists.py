@@ -186,9 +186,14 @@ def asset_text(path, character, entry):
     body, sep2, tail = rest.partition('\n    },\n    [2] = {')
     assert sep2, f'{path.name}: MIX block end not found'
     source = entry['source']
-    note = ('        /* rebalanced Mix (tools/combat/mix_lists.json, 2026-11-19): '
-            + (f'{source} (BAG2 counterpart, user request)' if source.startswith('inherits') else 'new lists for this character')
-            + ' */')
+    if source.startswith('varies'):
+        what = (f"{entry['parent']}'s rebalanced lists (BAG2 counterpart), {len(entry['varied'])} commands varied "
+                'by one step (user request)')
+    elif source.startswith('inherits'):
+        what = f'{source} (user request)'
+    else:
+        what = 'new lists for this character'
+    note = f'        /* rebalanced Mix (tools/combat/mix_lists.json, 2026-11-19): {what} */'
     return head + sep + '\n'.join([note] + c_rows(entry['lists'])) + sep2 + tail
 
 

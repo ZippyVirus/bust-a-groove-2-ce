@@ -39,9 +39,14 @@ that changed.
   - Pinky: arrow and button take turns like Strike's U T U T; buttons T and O.
   - Gas-O: a doubled puff in the middle, after his template Bi-O; buttons T and S.
 - **Inheritance:**
-  - Burger Dog dances Hamm's new lists.
-  - The 1st Groove versions dance their counterpart's: Heat, Strike, Kelly, Shorty, Hiro, Kitty-N, Capoeira, and
-    Robo-Z (unchanged).
+  - Burger Dog dances Hamm's new lists, as he dances Hamm's moves in every mode.
+  - The 1st Groove versions (Heat, Strike, Kelly, Shorty, Hiro, Kitty-N, Capoeira, Robo-Z) take their counterpart's
+    rebalanced lists and vary slightly (user, 2026-11-19, follow-up):
+    - 15 of the 73 commands change in one preliminary step;
+    - the length and final button stay, so pace and tempo stay the same;
+    - the change prefers an arrow from the character's own BAG1 move for that command (e.g. Heat (BAG1)
+      4: R R T O -> R D T O); otherwise another of the counterpart's face buttons, or two neighbouring steps
+      traded.
 - **Checks:**
   - no two characters share a list for the same id;
   - the generator is deterministic;
@@ -94,9 +99,11 @@ counterpart: Heat (BAG1) at 140 BPM, Shorty (BAG1) at 132.
 
 ## Reviewed gate changes (no invariant removed)
 
-- **`tools/test_port_identity.py` rule 1b** still demands that a 1st Groove version's Mix lists equal its
-  counterpart's exactly. The reference is now the counterpart's overlay in the same build, which carries the
-  rebalanced lists, instead of retail.
+- **`tools/test_port_identity.py` rule 1b:** a 1st Groove version's Mix lists must be its counterpart's as built
+  (the rebalanced lists, not retail), varied slightly, on both sides. Per id that means the same length and final
+  button, and at most one preliminary step changed (or two neighbouring steps traded). This replaces "exactly
+  equal" on the user's instruction that 1st Groove versions may vary slightly. `tools/test_mix_lists.py` pins the
+  exact lists.
 - **The "BAG2 X is untouched" guards** of the Heat (BAG1), Strike (BAG1), Burger Dog, Kelly (BAG1), Shorty (BAG1)
   and Hiro (BAG1) ports, and the Kitty claw check, now strip exactly this change with `tools/mix_review.unlist`.
   It works like `stage11_view.unview` does for the rider-view patches: the command bytes go back to retail only if
@@ -105,7 +112,7 @@ counterpart: Heat (BAG1) at 140 BPM, Shorty (BAG1) at 132.
 - **`tools/hiro_jp.py`** (JPN smoke on BAG2 Hiro's four overlays) also accepts differences that lie only inside
   Hiro's command lists and tables.
 
-## Evidence (image CRC32 `17E3B0DE`, `BAG2_build/tests/combat-rebalance`, port gate 842 OK)
+## Evidence (image CRC32 `17E3B0DE`; with the 1st Groove variations `A0851861`, gate 842 OK, built lists checked, VS and 1P cold boots pass, `BAG2_build/tests/combat-rebalance`, port gate 842 OK)
 
 - **Built image:** `tools/test_mix_lists.py` (data checks, and `MixBuild` with `BAG2_MIX_BUILD` set). All 31
   characters' built Mix lists equal `mix_lists.json`, Normal and Easy are unchanged, and every costume and side
@@ -126,6 +133,30 @@ counterpart: Heat (BAG1) at 140 BPM, Shorty (BAG1) at 132.
   attract demo, pause/RETRY/challenger and the attack matrix all pass.
   - The first matrix run reached 3 outcome kinds where its check wants 4. Which outcomes a run reaches is random;
     the rerun (`matrix_mixreb2`) reached 5.
+
+## Replacing the originals, and keeping them as an option
+
+The rebalanced lists replace the original Mix lists completely, in every character's program and port; no copy of
+the originals is kept.
+
+- **BAG1 ports:** in all 13 of them (Frida, Hamm, Pinky, Gas-O, Burger Dog and the eight 1st Groove versions), every
+  byte of their list space outside the lists their tables point at is zero, checked on the built image.
+- **Robo-Z and Pander** keep their own lists as the reference.
+- **COMBAT RULES = CLASSIC** dances the new lists too.
+
+Keeping the originals as a selectable option, measured 2026-11-19:
+
+- **Inside the list space: no room.** Each retail program would need 554-760 bytes more for its original Mix lists
+  plus a 292-byte fourth pointer table (73 x 4). Each has 4-304 bytes free, so each copy is 668-978 bytes short.
+- **Past the end of each overlay, in its load window (0x7654 bytes per side): room.** After code and bss, the
+  changed characters have 3,183 bytes free (Comet) up to 20,831 (Columbo). Robo-Z has 2, but he is not changed.
+  tools/hiro_jp.py already grows Hiro's overlays into this space for the JPN smoke code.
+- **What an option would take:**
+  - a build step that appends each retail character's original Mix lists and table to its 62 overlay copies (bss
+    becomes explicit zeros, as hiro_jp does: about 1-7 KB more per copy on the disc);
+  - the unused fourth command mode slot of the executable's command rows (cfg 3, zero today) pointing at them;
+  - a switch that swaps the Mix pointers to it: a TWEAKS or DEBUG item, or the COMBAT RULES = CLASSIC setting.
+- **Not built:** waiting for the user's choice of where the option lives.
 
 ## Not covered
 

@@ -6,10 +6,11 @@ which is how Hamm ended up dancing Heat's command lists and Pinky Kelly's lists 
 routine (found 2026-10-28). This test reads the built candidate and fails when:
 
 1. a port's NORMAL command lists are not its BAG1 commands (tools/bag1_commands.normal);
-1b. a 1st Groove variant (bag1_commands.counterpart_ports) does not keep its BAG2 counterpart's
-   MIX lists exactly, on both sides (user request 2026-11-11), as built: since 2026-11-19 the
-   counterpart's Mix lists are the rebalanced ones (tools/combat/mix_lists.json, user request), so the
-   reference is the counterpart's overlay in the same build, not retail;
+1b. a 1st Groove variant's (bag1_commands.counterpart_ports) MIX lists are not its BAG2 counterpart's as
+   built, varied slightly, on both sides: per id the same length and final button with at most one
+   preliminary step changed (two when two neighbouring steps traded places). User requests: 2026-11-11
+   inherit the counterpart's MIX lists; 2026-11-19 the counterparts' lists are rebalanced
+   (tools/combat/mix_lists.json) and a 1st Groove version's may vary slightly from them;
 2. any clip of a port's model/alt/Fever packages is byte-identical to a clip of its template;
 3. a port's Fever load does not resolve to its own Fever row;
 4. (native-id ports) a per-character table row equals the template's without a reviewed reason
@@ -356,8 +357,8 @@ class PortIdentity(unittest.TestCase):
                 self.assertEqual(bad, [], f'{name} {label}: NORMAL ids not from BAG1')
 
     def test_variant_mix_is_counterparts(self):
-        """1st Groove variants dance their BAG1 NORMAL lists but take their BAG2 counterpart's MIX lists unchanged
-        (the counterpart as built: its rebalanced Mix lists since 2026-11-19)."""
+        """1st Groove variants dance their BAG1 NORMAL lists and their BAG2 counterpart's MIX lists (as built, the
+        rebalanced ones), varied slightly since 2026-11-19: same length and final button, at most one step changed."""
         variants = [n for n in b.counterpart_ports() if n in PORTS]
         self.assertTrue(variants)
         rows = f.kids((ce_paths.CANDIDATE/'prelink/BUST2.BIN').read_bytes())
@@ -373,8 +374,15 @@ class PortIdentity(unittest.TestCase):
                 side = 0 if p1 else 1
                 dbi = next(k for k in f.kids(rows[row]) if k[:4] == b'DBI_')
                 got = b.read_lists(dbi[12:], (0x801CC510, 0x801D3B64)[side], tpl, side)[1]
-                bad = sorted(cid for cid in set(got) | set(want[side]) if got.get(cid) != want[side].get(cid))
-                self.assertEqual(bad, [], f'{name} row {row}: MIX ids differ from the BAG2 counterpart')
+                def slight(a, b):
+                    if a == b:
+                        return True
+                    if a is None or b is None or len(a) != len(b) or a[-1] != b[-1]:
+                        return False
+                    d = [i for i in range(len(a)) if a[i] != b[i]]
+                    return len(d) <= 1 or (len(d) == 2 and d[1] == d[0] + 1 and (a[d[0]], a[d[1]]) == (b[d[1]], b[d[0]]))
+                bad = sorted(cid for cid in set(got) | set(want[side]) if not slight(got.get(cid), want[side].get(cid)))
+                self.assertEqual(bad, [], f'{name} row {row}: MIX ids are not the BAG2 counterpart lists, varied slightly')
 
     def test_no_template_clips(self):
         game, retail = _prelink(), f.kids(f.BAG2_BIN.read_bytes())
