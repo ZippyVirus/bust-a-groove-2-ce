@@ -107,18 +107,22 @@ class Registry(unittest.TestCase):
 
     def test_every_current_song_starts_at_100(self):
         """User decision 2026-11-18: every console and port song starts at weight 100 (two versions: 50/50); the arcade
-        songs (tools/arcade_songs.py, 2026-11-18) take 25 % and are offered after the stage's first play."""
+        songs (tools/arcade_songs.py) start at weight 25 (user decision 2026-11-19: 25 % on the bar, the originals 100 %)
+        and are offered after the stage's first play."""
         import arcade_songs as A
         arcade = {s['track'] for s in A.table()}
+        seen = set()
         for g in T.load()['groups']:
             w = T.default_weights(g)
             for e, x in zip(g['entries'], w):
                 if e['track'] in arcade:
-                    self.assertEqual((e.get('share'), e.get('after_first_play')), (0.25, True), e)
-                    self.assertAlmostEqual(x / sum(w), 0.25, delta=0.01)
+                    seen.add(e['track'])
+                    self.assertEqual((e.get('default'), e.get('share'), e.get('after_first_play')), (25, None, True), e)
+                    self.assertEqual(x, 25, e)
                 else:
                     self.assertEqual(x, 100, g['name'])
                     self.assertFalse(e.get('after_first_play'))
+        self.assertEqual(seen, arcade)
 
     def test_the_songs_with_two_versions(self):
         groups = {g['name']: [e['track'] for e in g['entries']] for g in T.load()['groups']}
@@ -274,7 +278,7 @@ class Pick(unittest.TestCase):
         m.new_scene()
         m.pick(5)
         self.assertEqual(m.tail()[5:7], bytes((100, 100)))
-        self.assertEqual(weights_of(T.load(), 5, m.tail()), [(5, 100), (21, 100), (219, 100), (213, 100)])   # played once
+        self.assertEqual(weights_of(T.load(), 5, m.tail()), [(5, 100), (21, 100), (219, 25), (213, 25)])   # played once
 
 
 class Hooks(unittest.TestCase):

@@ -236,7 +236,7 @@ NEO ROBOZ (023), is the wiki's unnamed song ("Unknown"), and Pander's and Robo-Z
 in the ROM. The Korean strip archive is in stage order (Pander and Robo-Z skipped); the Japan/English one is not.
 Titles used for those two (2026-11-19): Pander's **맨발의 청춘** (user), Robo-Z's **현명한 선택** (the wiki's remaining Korean
 title; confirmed by the user), lettered in Hangul by `tools/arcade_lettering.py` HangulLettering. All twelve Korean songs are offered in BAG2CE since
-2026-11-19 (SOUNDTRACK, 25 %, after the stage's first play).
+2026-11-19 (SOUNDTRACK default weight 25, the originals 100; offered after the stage's first play).
 
 **D3, text (Fact).** A Shift-JIS and EUC-KR sweep of the cold-boot RAM, `u19` and `u20`
 (`research/text_sweep.py`, output `text_sweep.txt`) finds no song, artist or composer text: every hit is a mirror-symmetric

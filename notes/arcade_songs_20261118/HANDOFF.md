@@ -12,7 +12,7 @@ replaced its pair list; that branch and `claude/xa-track-remap-25100e` are super
 ## Result
 
 **Delivered (steps 1-7 of the plan, the six alternates):** the arcade's six alternate songs play on their BAG2 stages
-with their own arcade charts, are offered in Options > SOUND OPTION > SOUNDTRACK (25 % each, offered after the stage's
+with their own arcade charts, are offered in Options > SOUND OPTION > SOUNDTRACK (default weight 25, the originals 100; offered after the stage's
 first play) and show their arcade titles in the match intro and the SOUNDTRACK list:
 
 | Stage | Song | Logical track | Disc slot | Length / level |
@@ -24,7 +24,7 @@ first play) and show their arcade titles in the match intro and the SOUNDTRACK l
 | Bi-O | Over Shade (NEO BIO, 019) | 202 | BUST2E22 ch2 | 154 s / 129 |
 | Robo-Z | Unknown (NEO ROBOZ, 023) | 205 | BUST2E22 ch5 | 150 s / 189 |
 
-**Step 8, the Korean twelve (2026-11-19): delivered.** Each stage's Korean song is in its SOUNDTRACK group (25 %, after
+**Step 8, the Korean twelve (2026-11-19): delivered.** Each stage's Korean song is in its SOUNDTRACK group (weight 25, after
 the stage's first play; five new groups STRIKE, TSUTOMU, PANDER, HIRO, CAPOEIRA, save slots 25..41), plays with its arcade
 chart and shows its title:
 
@@ -84,8 +84,10 @@ What changed, in one line each (details in the files' headers):
 
 ## Decisions taken without the user (please confirm)
 
-1. **Two arcade songs on one stage** (Heat, Comet, Kelly, Shorty, Bi-O, Robo-Z): each gets 25 % (`share: 0.25`), so e.g.
-   Comet's four songs are 25 % each and Heat's native song 50 %, each arcade song 25 %. Not confirmed by the user.
+1. **Default weights (user decision 2026-11-19):** every arcade song starts at weight 25 (`default: 25`, the bar at
+   25 %), every original US/JP song at 100. The planner's `share: 0.25` (25 % of the draws each, weights 50..100) is
+   gone. Draw chance = weight / group sum, e.g. Strike's KR 25/125 = 20 %, Heat's JP or KR 25/150, Comet's arcade
+   songs 25/250 each.
 2. **Unknown:** lettered in the alternates' mixed case ("Unknown"); U and w come from the fallback font (no strip has
    them). Preview: `notes/arcade_songs_20261118/runtime/shots/` intro screenshots.
 3. **Pander's and Robo-Z's Korean songs** (no strip, no ROM name): the user named Pander's **맨발의 청춘** (2026-11-19);
