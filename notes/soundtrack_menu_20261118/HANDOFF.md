@@ -159,7 +159,12 @@ checks passed for all 12 ports; BIN SHA256 `71e0fcdf0f723428e3a477d10e230dd2e25e
 mirrored into `BAG2_build/candidate` and synced by sync-rom.ps1 (OneDrive copy SHA verified).
 Cold boot (own DuckStation, MCP 2471, real pad input, no save states): ui_shots.py cand_* — SOUND OPTION > SOUNDTRACK
 opens the select, grid preview dim, list, bar draw-in/note/labels, Triangle preview track 18, Square stop -> 13,
-lavender card; persistent memory card byte-identical before and after. Not pushed, not published.
+lavender card; persistent memory card byte-identical before and after.
+Then (user): the lavender is reverted, 8734bf0 restores the deep violet card (bar greens unchanged); merged as 2d11c7e,
+rebuilt with all gates OK (885 + 12 ports), BIN SHA256 `26fae7ef057930d7777ce04564f45e360bf298514d80bd4f28128ec060d07a1c`,
+mirrored + synced, cold boot ui_shots.py violet_* (violet card, Triangle 18 / Square 13, card byte-identical).
+Pushed origin/candidate-20261110 (user request; fast-forward from f861399). Not published.
 Live Studio NOT updated: the Studio import (sound_soundtrack --apply, select_soundtrack --apply, ce_c sync, remap /
-widescreen / debug_page) under the ghidra lock is still to do; candidate builds read the merged offline edits.json.Remaining binary dependencies: Song_Table has room for about three more entries (arcade tracks need a bigger home);
+widescreen / debug_page) under the ghidra lock is still to do; candidate builds read the merged offline edits.json.
+Remaining binary dependencies: Song_Table has room for about three more entries (arcade tracks need a bigger home);
 the BGM TEST heading/page-2 assets stay in the generator baseline unused.
