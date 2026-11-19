@@ -53,6 +53,7 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define DIM             0x60     /* the list's brightness while browsing the grid (user: darkened unless selecting) */
 #define ARROW_ROOM      8        /* rows kept at the top and bottom of the card for the scroll arrows */
 #define SHADOW          0x50     /* right-edge shadow of a cut-off title: subtractive strength at the edge (of 0xFF) */
+#define SHADOW_H        6        /* half its height: 12 rows on the lettering's ink, thinner than the 16-row strip (user) */
 #define SHADOW_W        14       /* its width; it weakens as the text end nears the edge, gone once it is inside */
 #define TAG_GAP         3        /* texels between a title and its US / JP / KR tag in the scrolling strip */
 #define NOTE_SCALE      0x100    /* 8.8: the music note cursor's size: native 26 x 16, as in the match */
@@ -537,19 +538,19 @@ static GAP("d") int strip_w(const StSong *s)
 static GAP("a") void row(const StSong *s, int x, int y, int scale, int shade, int skip, int clip1)
 {
     const StTitle *t = &st_titles[s->title];
-    int avail, over;
-    if (skip < 0)                           /* rows away from the focus: from the start, clipped (no fractional shrink) */
+    int avail, over, lit = skip >= 0;       /* the highlighted title: the only one with shadows (user) */
+    if (skip < 0)                           /* the others: from the start, clipped (no fractional shrink) */
         skip = 0;
     avail = ((clip1 - x) << 16) / (scale * X_STRETCH);
     piece(x, y, scale, shade, t->u, t->tpage, 0, t->w, skip, avail);
     if (s->tag < ST_TAGS)
         piece(x, y, scale, shade, st_tag_u[s->tag], ST_TAG_TPAGE, t->w + TAG_GAP, st_tag_w[s->tag], skip, avail);
     over = ((strip_w(s) - skip) * scale * X_STRETCH >> 16) - (clip1 - x);     /* pixels of text past the edge */
-    if (over > 0)
-        shadow(clip1, y, SONG_H * scale >> 9, (over < SHADOW_W ? over : SHADOW_W) * SHADOW / SHADOW_W * shade >> 7, 0);
+    if (lit && over > 0)
+        shadow(clip1, y, SHADOW_H, (over < SHADOW_W ? over : SHADOW_W) * SHADOW / SHADOW_W * shade >> 7, 0);
     over = skip * scale * X_STRETCH >> 16;                  /* scrolled: text cut at the left edge (user) */
-    if (over > 0)
-        shadow(x, y, SONG_H * scale >> 9, (over < SHADOW_W ? over : SHADOW_W) * SHADOW / SHADOW_W * shade >> 7, 1);
+    if (lit && over > 0)
+        shadow(x, y, SHADOW_H, (over < SHADOW_W ? over : SHADOW_W) * SHADOW / SHADOW_W * shade >> 7, 1);
 }
 
 /* The card on this screen always holds the hovered entry's song list instead of the stats (user, 2026-11-18): dark
@@ -597,7 +598,7 @@ static NOINLINE void draw(void)
             continue;                                        /* only whole rows inside the view */
         if (k == st.focus) {
             focus_y = y;
-            skip = 0;
+            skip = lit == OPEN_FRAMES ? 0 : -1;               /* highlighted: marquee and shadows */
             if (lit == OPEN_FRAMES && (w * TITLE_SCALE * X_STRETCH >> 16) > rx - lx) {   /* marquee while selected */
                 if (st.marquee_wait < MARQUEE_REST)
                     st.marquee_wait++;

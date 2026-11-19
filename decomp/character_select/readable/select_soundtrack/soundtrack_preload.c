@@ -43,6 +43,7 @@ extern int PolyFT4_DrawRect(u8 r, u8 g, u8 b, int x0, int y0, int x1, int y1, u8
                             u8 th, unsigned short tpage, int semi, u32 *ot);           /* select 80095830 */
 typedef struct { char *name; s16 a, b, c, d, e; u8 u, v; s16 w, h; unsigned short clut, tpage; } FontSheet;   /* TimSprite */
 #define LABEL_PALETTE 5                                    /* select_variants.c HINT_PALETTE */
+#define LABEL_BRIGHT  0xE0                                 /* brighter than the hint (0x80) on the deep blue card (user) */
 
 void Soundtrack_SelectPreload(void)
 {
@@ -88,7 +89,7 @@ void Soundtrack_SmallText(const char *text, int x, int y, int right)
             continue;
         }
         g = table + 4 + 3 * (*p - 32);
-        PolyFT4_DrawRect(0x80, 0x80, 0x80, x + a * 3 / 4, y, x + (a + g[2]) * 3 / 4, y + table[2] * 3 / 4, sheet->u + g[0],
+        PolyFT4_DrawRect(LABEL_BRIGHT, LABEL_BRIGHT, LABEL_BRIGHT, x + a * 3 / 4, y, x + (a + g[2]) * 3 / 4, y + table[2] * 3 / 4, sheet->u + g[0],
                          sheet->v + g[1], sheet->clut + LABEL_PALETTE * 0x40, g[2], table[2], sheet->tpage, 0,
                          (u32 *)(*(u8 * volatile *)LINKED_ORDERING_TABLE + 0x6C));   /* the bar's slot: under the note (0x68), user */
         a += g[2];

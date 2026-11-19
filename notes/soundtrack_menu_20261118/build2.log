@@ -1,32 +1,32 @@
 ﻿python.exe : ...
-At line:4 char:388
+At line:4 char:315
 + ... r.py apply; & $py tools\ce_build.py build --experiment community --ou ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (...:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
 ----------------------------------------------------------------------
-Ran 3 tests in 0.266s
+Ran 3 tests in 0.283s
 
 OK
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.113s
+Ran 15 tests in 0.094s
 
 OK
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 0.548s
+Ran 9 tests in 0.595s
 
 OK
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 1.381s
+Ran 14 tests in 1.547s
 
 OK
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 6.270s
+Ran 10 tests in 7.353s
 
 OK
 C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\bag2gltf.py:45: ResourceWarning: 
@@ -51,7 +51,7 @@ CE\\.claude\\worktrees\\opus-soundtrack-menu-feature-6afafb\\tools\\bag2_primtab
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 .................
 ----------------------------------------------------------------------
-Ran 35 tests in 21.327s
+Ran 35 tests in 26.396s
 
 OK
 Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
@@ -91,7 +91,7 @@ manifest: C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6
 .......................................................................................................................
 ....................................................
 ----------------------------------------------------------------------
-Ran 885 tests in 271.219s
+Ran 885 tests in 295.941s
 
 OK
 archive compacted: 14013 unreferenced sectors removed, 44213 left
@@ -119,7 +119,7 @@ CE\\.claude\\worktrees\\opus-soundtrack-menu-feature-6afafb\\tools\\bag2_primtab
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ..
 ----------------------------------------------------------------------
-Ran 3 tests in 0.758s
+Ran 3 tests in 0.790s
 
 OK
 Test build: OneDrive ROM copy skipped. Output: C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\BAG2_build\tests\soundtrack-2
