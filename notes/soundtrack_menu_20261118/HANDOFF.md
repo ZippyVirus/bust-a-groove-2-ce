@@ -171,8 +171,14 @@ the BGM TEST heading/page-2 assets stay in the generator baseline unused.
 
 ## Follow-up 2026-11-18 (late): six user changes and the card colour
 
-From the user via the planning session (local_ff1c08c1), plus the card colour asked here directly. Feature branch only;
-NOT merged into candidate-20261110, not pushed (asked to stop before that).
+From the user via the planning session (local_ff1c08c1), plus the card colour asked here directly. Committed 3b8c6ba
+on the feature branch; then (user: "Merge and push", 2026-11-19) cherry-picked onto the rewritten candidate line as
+a117b03 (edits.json auto-merged; a repeat select_soundtrack --offline plan was empty), candidate rebuilt: gates OK,
+886 port tests OK, BAG1 checks passed for all 12 ports, BIN SHA256
+`1252a61767a64b909ad47f3448674911ce60dd7c80dfea36a881f16f036a026d`, mirrored into BAG2_build/candidate, synced to
+OneDrive; cold boot rt_followup.py on it (Square PLAY/STOP, 0 frames without a track, Triangle closes, card #6475BE,
+both memory cards byte-identical). Pushed origin/candidate-20261110 e8dddcb..a117b03, then this record. Not published;
+the live Ghidra Studio still lacks the SOUNDTRACK edits.
 
 1. **Song tempos (BPMs) in the menu's data.** `tools/soundtrack_songs.json` entries carry `tempo` [first beat, beat
    length] in XA clock ticks, and `select_music` (track 13). All 16 stage songs are MEASURED from the chart the game
