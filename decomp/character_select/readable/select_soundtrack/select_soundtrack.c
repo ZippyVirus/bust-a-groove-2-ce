@@ -34,12 +34,11 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 
 /* ===== Editable controls =============================================== */
 #define CARD_Y          0x4B     /* Profile_Draw's card; the list stays inside it (user, 2026-11-18: no vertical growth) */
-/* The card's tint, modulating the retail light-blue card (~#ACD8E8) to a deep violet (~#3C2366): opposite the yellow note,
- * clear under the cyan titles and both bar greens, and of a family with the select's purple/indigo portrait backdrops
- * against its sky blue (user, 2026-11-18; a deep blue before). */
-#define CARD_R          0x2C
-#define CARD_G          0x15
-#define CARD_B          0x38
+/* The card's tint, modulating the retail light-blue card (~#ACD8E8) to lavender (~#B8A2E8): of a family with the select's
+ * purple/indigo portrait backdrops against its sky blue (user, 2026-11-18: lavender; deep blue, then deep violet before). */
+#define CARD_R          0x89
+#define CARD_G          0x60
+#define CARD_B          0x80
 #define OPEN_FRAMES     8        /* the native panel animation length */
 #define CAP             10       /* card frame rows kept unscaled at top and bottom */
 #define INSET           6        /* card border to content */
@@ -73,8 +72,8 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define POOL_DIM        0x30     /* icon brightness of a dark entry (the pool editor's) */
 #define SFX_MOVE        0x200
 #define SFX_OK          0x201
-#define BAR_EDGE        0x3C1224 /* BGR: the bar's surround, a shade darker than the violet card */
-#define BAR_FILL        0xF0A8C8 /* BGR: lavender fill (user, 2026-11-18; was the command bar's green) */
+#define DARK_GREEN      0x004000 /* the flashing command bar's colours (timing_display.c, CLUT rows 67/66) */
+#define LIGHT_GREEN     0x00D850
 /* ===== End of editable controls ======================================== */
 
 #define RAM(type, addr)  (*(volatile type *)(addr))
@@ -450,7 +449,7 @@ void Soundtrack_SmallText(const char *text, int x, int y, int right);
 void Soundtrack_Hint(int x, int y);                      /* soundtrack_preload.c: Triangle PLAY  Square STOP */
 #define small_text Soundtrack_SmallText
 
-/* The bar under the focused title: a thin rounded bar, dark violet surround, lavender fill from the left to the 8.8
+/* The bar under the focused title: a thin rounded bar, dark green surround, light green fill from the left to the 8.8
  * value (one unit per pixel), and the music note riding on it as its cursor at the fill's end (user, 2026-11-18: a bar
  * instead of the planned wedge, so the note can be the indicator, with rounded ends). `grown` frames after it opened it
  * draws in from left to right over BAR_GROW frames (after BAR_DELAY), and only then the note jumps onto it (user). It
@@ -472,10 +471,10 @@ static GAP("e") int bar(int x0, int y0, int grown)
     }
     x0 += sx; y0 += sy;
     if (v >= 4)
-        pill(x0, y0, x0 + v, BAR_H, BAR_FILL);
+        pill(x0, y0, x0 + v, BAR_H, LIGHT_GREEN);
     /* the surround under the fill, in the same slot: a slot's last-linked packet is drawn first. (It was slot byte
      * 0x6E, not word-aligned: the first bar frame faulted and hung the game, runtime 2026-11-18.) */
-    pill(x0 - 1, y0 - 1, x0 + w + 1, BAR_H + 2, BAR_EDGE);
+    pill(x0 - 1, y0 - 1, x0 + w + 1, BAR_H + 2, DARK_GREEN);
     if (w < BAR_W)
         return 0;
     /* under the bar's ends with the same inset at both (user: RARELY / OFTEN, evenly spaced) */
