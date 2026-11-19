@@ -404,6 +404,26 @@ before; `combat.c` now rewards first.
   checked against her BAG1 tree, the shipped lists since 2026-10-28; the test could not run on relinked builds
   before).
 
+## Mix command rebalance (2026-11-19, Phase 3 steps 25 and 26)
+
+The user asked to balance every character's Mix commands toward Robo-Z and Pander, keep each character's
+personality, make up Mix lists for Frida, Hamm, Pinky and Gas-O, and have the 1st Groove versions inherit. The
+lists are applied to the image (`17E3B0DE`, gate 842 OK).
+
+- **Full record:** `MIX_REBALANCE.md`. It covers the method, the before/after table, how the lists are applied,
+  the reviewed gate changes and the evidence.
+- **Chart:** `mix_chart.html` (artifact WNAP8NhQY3J5U1A948dyGn).
+- **Source of the lists:** `tools/combat/mix_lists.json`, from `tools/combat/mix_rebalance.py`. Applied by
+  `tools/combat/mix_lists.py --offline` (edits.json for the Studio programs, the ports' C tables).
+- **Studio reconciliation:** the character-program edits exist only in this checkout's `patches/ghidra/edits.json`;
+  apply them to canonical Studio when integrating.
+- **Pitfalls:**
+  - Runtime scripts must read game globals through the relink: `drv.read`/`drv.raw`, or the harness's `val`/`raw`.
+    `drv.rt` is a literal runtime address, only for table and list pointers read from RAM.
+  - The harness select grid no longer matches the roster: ids 21 and 22 pick Gas-O and Burger Dog.
+  - Debug Stage Select always confirms Normal; set the mode bytes 8005FBBC/BD through `drv.write` while the scene
+    loads.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

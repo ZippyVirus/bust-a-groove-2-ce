@@ -147,14 +147,35 @@ def smoke_overlay(dbi, base):
     return b'DBI_' + struct.pack('<II', len(body), 0) + bytes(body)
 
 
-def view_patched(kid, retail):
-    """kid is retail apart from stage11_view.py's one-word offset patches (lbu x, 0(r) -> 3; lh x, 4(r) -> 6)."""
+def command_ranges(retail, base):
+    """DBI_ child offsets (header included) of Hiro's command lists and per-mode pointer tables in this overlay
+    copy, from the retail bytes. NEW CE 2026-11-19: the Mix rebalance (tools/combat/mix_lists.py) repacks the
+    lists inside this region and repoints the tables; the smoke code (smoke_overlay) touches neither."""
+    import bag1_commands
+    body, side = retail[12:], 0 if base == 0x801CC510 else 1
+    ranges, at = [], {}
+    for (_, _, n), t in bag1_commands._tables(8, side).items():
+        ranges.append((12 + t - base, 12 + t - base + 4 * n))
+        for i in range(n):
+            p = struct.unpack_from('<I', body, t - base + 4 * i)[0]
+            if base <= p < base + len(body):
+                at[p - base] = 2 * len(bag1_commands._read_list(body, p - base)) + 2
+    return ranges + [(12 + min(at), 12 + max(o + n for o, n in at.items()))]
+
+
+def view_patched(kid, retail, base=None):
+    """kid is retail apart from stage11_view.py's one-word offset patches (lbu x, 0(r) -> 3; lh x, 4(r) -> 6)
+    and, given the copy's load address, words inside Hiro's command lists and pointer tables (command_ranges)."""
     if len(kid) != len(retail) or kid[:12] != retail[:12]:
         return False
+    lists = command_ranges(retail, base) if base is not None else []
     changed = 0
     for o in range(12, len(kid) - 3, 4):
         a, b = struct.unpack_from('<I', kid, o)[0], struct.unpack_from('<I', retail, o)[0]
         if a == b:
+            continue
+        if all(kid[k] == retail[k] or any(lo <= k < hi for lo, hi in lists) for k in range(o, o + 4)):
+            changed += 1
             continue
         if a & ~0xFFFF != b & ~0xFFFF or (b >> 26, b & 0xFFFF, a & 0xFFFF) not in ((0x24, 0, 3), (0x21, 4, 6)):
             return False
@@ -449,7 +470,7 @@ def restore(data, us, jp, log=print):
         if md5(kid) in overlays:
             return overlays[md5(kid)]
         for retail, base in retails:
-            if view_patched(kid, retail):
+            if view_patched(kid, retail, base):
                 return smoke_overlay(kid, base)
         return None
     current = table(bytes(out))

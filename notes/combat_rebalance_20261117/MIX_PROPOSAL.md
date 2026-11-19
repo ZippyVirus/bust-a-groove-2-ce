@@ -1,7 +1,9 @@
 # Mix command audit and list proposal (combat rebalance Phase 3, steps 24 and 25)
 
-2026-11-19. **Proposal only: no command list has changed.** Plan section 10.3 and step 25 stop here for the
-user's approval.
+2026-11-19. **Superseded the same day.** The user asked for a broader rebalance instead ("characters that are not
+Robo-Z or Pander have way easier mix mode commands"). It is built and documented in `MIX_REBALANCE.md`
+and `mix_chart.html`. The audit below is still the "before" record (`mix_audit_before.csv`); Proposal A and
+Question B were not applied as written.
 
 ## The audit (step 24)
 

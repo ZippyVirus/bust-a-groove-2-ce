@@ -93,10 +93,13 @@ class ShortyBag1PortTests(unittest.TestCase):
             self.assertEqual(self.game[row], self.retail[row], row)
         sheet = lambda c: c[:4] == b'\x10\0\0\0' and \
             struct.unpack_from('<4H', c, 12 + struct.unpack_from('<I', c, 8)[0])[0] == 960
-        for row in (105, 106, 177, 178):
+        for k, row in enumerate((105, 106, 177, 178)):
             mine, retail = f.kids(self.game[row]), f.kids(self.retail[row])
             import stage11_view as V                  # the rider-view offset patches are the only change
-            mine = [V.unview(m, r) for m, r in zip(mine, retail)] if len(mine) == len(retail) else mine
+            import mix_review as R                    # and the reviewed Mix rebalance (tools/mix_review.py)
+            base = (0x801CC510, 0x801D3B64)[k % 2]
+            mine = [V.unview(R.unlist(m, r, 5, base) if m[:4] == b'DBI_' else m, r)
+                    for m, r in zip(mine, retail)] if len(mine) == len(retail) else mine
             self.assertEqual([c for c in mine if not sheet(c)], [c for c in retail if not sheet(c)], row)
         self.assertEqual(struct.unpack('<H', exe_row(self.exe, 'CharAnimBlock', 5, 0))[0], 29)
 

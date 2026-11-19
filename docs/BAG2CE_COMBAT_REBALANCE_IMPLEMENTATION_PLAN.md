@@ -1406,6 +1406,8 @@ approval stops named below (command lists in Phase 3, remaining roster rows in P
     step 25 proposal in `notes/combat_rebalance_20261117/MIX_PROPOSAL.md`.)
 25. Write a per-character command proposal from the audit and the tempo budget. **Stop for user
     approval before changing any command list.**
+    (2026-11-19: the user asked for a broader rebalance instead; built, see
+    `notes/combat_rebalance_20261117/MIX_REBALANCE.md` and `mix_chart.html`.)
 26. Apply approved lists through the Move Studio pipeline and port scripts; run the port gate.
 
 ### Phase 4: solo routes, card page, roster

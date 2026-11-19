@@ -76,6 +76,7 @@ class ClawVisibility(unittest.TestCase):
     if e['component']==name:
      at=int(e['address'],16)-load;new=bytes.fromhex(e['new']);expected[at:at+len(new)]=new
    import stage11_view as V  # the rider-view offset patches (stage11_view.py) are reviewed separately
-   self.assertEqual(V.unview(archive[offset:offset+size],bytes(expected)),bytes(expected),name)
+   import mix_review as R  # and the reviewed Mix rebalance lists (tools/mix_review.py)
+   self.assertEqual(V.unview(R.unlist(archive[offset:offset+size],bytes(expected),7,load),bytes(expected)),bytes(expected),name)
 
 if __name__=='__main__':unittest.main()

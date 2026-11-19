@@ -93,7 +93,8 @@ class HiroBag1PortTests(unittest.TestCase):
         for row, child, base in hiro_jp.OVERLAYS:
             import stage11_view as V              # the rider-view offset patches are kept under the smoke code
             want = hiro_jp.smoke_overlay(f.kids(self.retail[row])[child], base)
-            self.assertEqual(V.unview(f.kids(self.game[row])[child], want), want, row)
+            import mix_review as R                # and the reviewed Mix rebalance (tools/mix_review.py)
+            self.assertEqual(V.unview(R.unlist(f.kids(self.game[row])[child], want, 8, base), want), want, row)
         for row in (95, 96, 167, 168):
             mine, retail = f.kids(self.game[row]), f.kids(self.retail[row])
             self.assertEqual(len(mine), len(retail), row)

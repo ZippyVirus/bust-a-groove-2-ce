@@ -1,6 +1,6 @@
 """Mix command-list proposal (combat rebalance plan 10.3 step 3), NEW CE 2026-11-19. PROPOSAL ONLY.
 
-Reads notes/combat_rebalance_20261117/mix_audit.csv (tools/bag2_moves.py --audit) and writes
+Reads notes/combat_rebalance_20261117/mix_audit_before.csv (tools/bag2_moves.py --audit, before the rebalance) and writes
 notes/combat_rebalance_20261117/mix_proposal.csv: for the characters whose Mix lists are arrows and one
 final button, the same commands with face buttons placed in preliminary steps at levels 2 to 4. It changes no
 game file; lists change only after the user approves (plan 17, step 25), through the Move Studio pipeline and
@@ -71,7 +71,7 @@ def propose(inputs, level, pair, placement):
 
 
 def main():
-    rows = list(csv.DictReader((NOTES / 'mix_audit.csv').open(encoding='utf-8')))
+    rows = list(csv.DictReader((NOTES / 'mix_audit_before.csv').open(encoding='utf-8')))
     mix = {}
     for r in rows:
         if r['mode'] == 'mix':
