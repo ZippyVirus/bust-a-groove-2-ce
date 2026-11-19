@@ -344,9 +344,8 @@ profile matches above are Debug Stage Select with forced attacks, not natural pl
   relocates). `SceneLoadDifferential` (5 mutations) and `RelinkedFrameAndSetup.test_scene_load`.
   Match_Prepare and GameFlow_FinishMatch were not taken: the first calls three exe CE helpers with custom
   register conventions, the second is already mostly a CE rewrite.
-- Cues (no HUD-unit change; the HUD unit's packing cannot grow): PARRY hides against a heavy (`hud_popups.c
-  hints()` shows the hint draw an ended section, the only thing that draw reads `g_SectionBeatsLeft` for);
-  an orange band pulses where DODGE shows while a heavy flies at that side; a green band lies over a Gravity
+- Cues (no HUD-unit change; the HUD unit's packing cannot grow): PARRY hid against a heavy until 2026-11-19
+  (see below); an orange band pulses where DODGE shows while a heavy flies at that side; a green band lies over a Gravity
   victim's command row (pulsing while it waits, steady while active). Half-blended: additive vanished on
   bright stages. Checked in the running game (`runtime/cue_probe.py`, the packets in the frame's buffer, and
   `cue_zoom_2.png`); `test_combat_rules.Phase2Statuses.test_heavy_incoming`.
@@ -355,6 +354,49 @@ profile matches above are Debug Stage Select with forced attacks, not natural pl
   (`test_match_judge_decomp`, `test_combat_rules`, `test_song_title`, `test_timing_display`) 111 OK, 4 skipped;
   relinked suite 8 OK, 2 skipped; cold boots `*_p2load_results.json` (VS, Practice to its result screen, 1P,
   pause, attract demo, Classic) and `matrix_p2cues*_results.json` all pass.
+
+## PARRY against a heavy (2026-11-19, user decision 17)
+
+"heavy's should not work against a normal parry, but should against a just parry": the matrix is unchanged
+(Good R1 against a heavy = full hit, Just R1 = Reflect), but the PARRY hint stays shown against a heavy,
+since a Just parry beats it (`hud_popups.c hints()` no longer hides it; pool free 508 bytes). Found on the way: the
+Counter's leader bonus was computed after the Counter removed both sides' points, the model (and plan 7.2)
+before; `combat.c` now rewards first.
+
+## Phase 3 step 23: command level from groove points (2026-11-19, "move to phase 3")
+
+- Rules (plan 10.2): `combat.c Combat_OnAward` adds groove points to `CombatSide.progress` for every completed
+  move (Good 2, Just 3, a two-bar move 4 more) and takes 1 for a miss (0x7C..0x81, not below 0); attacks,
+  defences and stolen points give none. `match_flow.c Tier_Update` (the native `Score_UpdateTier` entry, called
+  only from D6) runs its native loop over the score under Classic and in Practice, and over the groove points
+  against `{16, 32, 48, 64} x N / 256` otherwise, never lowering the level. Score still decides the winner,
+  Fever, hype and the panel colours.
+- Thresholds measured (balance harness, image E3F5F681, `{19, 38, 57, 76}` as planned): scripted Accurate reached
+  level 4 at 54% / 57% of the song on stage 0 (Accurate vs Accurate, no attacks), 70% on stage 2 (Accurate vs
+  Good, both attacking), 55% on stage 4 (vs Beginner, attacking); the Beginner stayed at level 1. Interpolating
+  those arrivals gave `{16, 32, 48, 64}` (about 48 to 50% without attacks); now in `combat_tuning.json`.
+- Space: Tier_Update grew from the native-sized loop to 244 bytes and Combat_OnAward by about 60. The pool had
+  room in total but not in one piece (the exact packer proved no arrangement fits); combat.c is now compiled with
+  `-fno-inline-functions-called-once` and meter_hud.c with `-fno-inline-small-functions` (measured 36 bytes
+  smaller, and smaller pieces fill the gaps); the rule byte is read inline (`combat.h combat_classic()`) so
+  Tier_Update needs no stack frame. `timing_display.pack()` takes a step budget for the late units and then
+  falls back to seeded best fit (the exact search ran over 20 minutes on a near-full pool; the HUD unit keeps
+  the exact search). Pool free: 256 bytes.
+- Tests: `test_combat_rules.Phase3Progress` (groove points per command and rule set; the level at the native
+  entry under Rebalance, Classic and Practice). `MatchFlowDifferential` still compares Tier_Update with the
+  native under Classic. `runtime/level_report.py` reads harness traces for acceptance rows 1 and 2.
+- Evidence (image CRC32 `8BEF5F9E`, `BAG2_build/tests/combat-rebalance`, port gate 842 OK): prelink suite 120 OK,
+  4 skipped (run on the code with the planned thresholds; only the constants changed after); `test_combat_rules`
+  27 OK on the final tuning; relinked suite 8 OK, 2 skipped on the final image. Harness, final thresholds
+  (`runtime/level_p3_results.json`): the level never fell in any of the 4 matches (row 1 PASS). Scripted Accurate
+  reached level 4 at 50% / 51% (stage 0), 44% / 49% (stage 2), 37% / 34% (stage 4), and 66% on stage 2 with both
+  sides attacking: row 2 passes on stages 0 and 2, stage 4 is early (its song puts more commands per scoring
+  beat; the native score table scales the same way, by N). Cold boots on 8BEF5F9E (`*_p3final_results.json`):
+  1P to CONTINUE and replay, attract demo, Practice to QUIT; on E3F5F681 (same code, planned thresholds,
+  `*_p3*_results.json`): VS, Practice, Classic (second run; the first had no CPU launch, a 1-in-32 roll),
+  1P, demo, pause/RETRY/challenger, the attack matrix: all pass.
+- Not done in Phase 3 yet: steps 24 to 26 (repair `bag2_moves.py`, the command audit CSV, the per-character
+  list proposal, which stops for the user's approval).
 
 ## Studio reconciliation (integration owner)
 

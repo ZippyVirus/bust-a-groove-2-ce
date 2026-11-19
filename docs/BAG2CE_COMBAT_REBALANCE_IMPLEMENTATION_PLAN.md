@@ -754,7 +754,8 @@ is incoming is a defence; strength does not apply. No button is added.
 gets nothing extra and is otherwise identical, so normal timing stays fully usable.
 
 **Telegraph.** The defender has one full bar. A heavy drains both circles at launch, plays sound
-`0x0F`, and tints the defender's PARRY/DODGE hint. Counter is not offered against a heavy.
+`0x0F`, and shows a warning band at the defender's hints. A Good R1 (Counter) fails against a heavy and
+a Just R1 (Reflect) beats it, so PARRY stays offered (decision 17, 2026-11-19).
 
 ### 7.2 Defence matrix
 
@@ -1037,7 +1038,9 @@ computed from **groove points** in `CombatSide.progress`.
 | Miss | -1 (not below 0) |
 | Hit, theft, curse, Block, Counter | 0 |
 
-- Level thresholds `{19, 38, 57, 76} * N / 256`, in the same form as the native table. The level
+- Level thresholds `{16, 32, 48, 64} * N / 256` (the planned `{19, 38, 57, 76}` measured late on
+  2026-11-19: a scripted Accurate side reached level 4 at 54 to 57% of the song without attacks and 55 to 70%
+  with them; `notes/combat_rebalance_20261117/HANDOFF.md`), in the same form as the native table. The level
   never falls.
 - Expected arrival at level 4 on Heat's stage: Expert about 40% of the song, Accurate about 45%,
   Good about 60%; a Beginner tops out at level 1 to 3. (Arithmetic from the profile models; confirm
@@ -1119,7 +1122,7 @@ ports and come after the combat prototype is stable.
 | --- | --- | --- |
 | Blue circles | gain handling, bottom-up fill of the next circle | 1 |
 | JAMMER hint | hidden while the opponent is down; tinted when a heavy is available | 2 |
-| PARRY / DODGE hints | tinted when the incoming attack is heavy | 2 |
+| PARRY / DODGE hints | a warning band while the incoming attack is heavy; PARRY stays (only a Just one works) | 2 |
 | Status marker | small glyph by the score panel while a siphon, curse or gravity is active, with the purify count for a curse | 2 |
 | Command row | mirror and rotate transforms, frame tint | 2 |
 | Lettering | reuse existing hint words where possible; new words go through `tools/hud_hints.py` into free HUD sheet rows (free rows not yet counted) | 2 |
@@ -1322,6 +1325,7 @@ The numbers are decision numbers only; they are unrelated to the code sections D
 | 13 | Look of a Block (2026-11-18) | **The blocking animation, tinted blue like Rebel's Guard** (5.8); a Just Dodge is not tinted. | user |
 | 14 | Filling circle and full meter (2026-11-18) | **A filling circle is slightly darker and does not glow; only a full circle glows. Reaching two full circles plays the combo finisher's flash sound (Sfx 0x0F)** (5.7). | user |
 | 16 | Which miss clip is the one-foot stagger (2026-11-18) | **`0x7C`**, picked from captures of the six on Heat and Shorty (9.2). | user |
+| 17 | Is PARRY offered against a heavy? (2026-11-19) | **Yes. A heavy fails against a normal (Good) parry and is reflected by a Just parry**, so the PARRY hint stays shown; the matrix is unchanged. | user |
 | 15 | Aura (2026-11-18) | **A blue magical aura like Rebel's Guard on the dancer collecting the orbs, while they fly in; an original CE effect: blue flame wisps drawn from glowing polygons, chosen by the user** (5.7 item 4); not on the Block. | user |
 
 Still open, but technical rather than design: the items of section 3.11.

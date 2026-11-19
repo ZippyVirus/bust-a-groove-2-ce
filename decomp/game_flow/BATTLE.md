@@ -353,6 +353,17 @@ weaker or equal one. A diamond by the circles shows a status (gold Siphon, viole
 comeback deficit, never at a downed opponent; heavy with probability level/128; against a heavy, a non-Just
 Jammer answer becomes a Dodge with probability level/128.
 
+**Hints against a heavy (2026-11-19).** PARRY stays shown: a heavy beats a Good R1 (Counter) but not a Just
+one (Reflect). An orange band behind the DODGE hint warns that the attack is heavy.
+
+**Command level from groove points (Phase 3, plan 10.2, 2026-11-19).** Outside Practice, the level that picks
+the offered commands no longer follows the score. Every completed move earns groove points (Good 2, Just 3, a
+two-bar move 4 more; a miss costs 1, not below 0; attacks, defences and stolen points give none), and the
+level is the count of {16, 32, 48, 64} x N / 256 reached (N = scoring beats, as the native score table). It
+never falls, so theft and curses no longer lock a player out of harder commands. Score still decides the
+winner, Fever, hype and the panel colours. Classic and Practice keep the score level. Code: `combat.c`
+`Combat_OnAward` (the points, `CombatSide.progress`) and `match_flow.c` `Tier_Update` (the level).
+
 ## 12. Open items
 
 - Runtime confirmation in DuckStation of the scoring formulas and the attack

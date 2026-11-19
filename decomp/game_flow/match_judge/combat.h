@@ -28,6 +28,17 @@ _Static_assert(sizeof(CombatSide) == 16, "CombatSide is 16 bytes");
 
 extern CombatSide CE_Combat[2];
 
+/* The rule byte (1 = CLASSIC) sits in the vacated VsNames slot next to the CPU LEVEL bytes (800527FC/FD) and
+ * is addressed from 0x80052840 for the same reason (tools/options_menus/cpu_level.c): a lui/lo pair aimed
+ * inside 800527F4..8005283F would be retargeted to the relocated VsNames table by the relink. Inline for
+ * leaf callers; Combat_Classic() is the shared call. */
+static inline __attribute__((always_inline)) int combat_classic(void)
+{
+    u32 end;
+    __asm__("lui %0, 0x8005\n\tori %0, %0, 0x2840" : "=r"(end));
+    return *(volatile u8 *)(end - 0x42) == 1;
+}
+
 int  Combat_Classic(void);           /* 1 when DEBUG COMBAT RULES is CLASSIC (exe byte 800527FE == 1) */
 void Combat_Reset(void);             /* after Match_ResetState's per-side loop */
 void Combat_ResetThenSelect(void);   /* Match_ResetState's call site 80099958: reset, then Command_SelectNext */

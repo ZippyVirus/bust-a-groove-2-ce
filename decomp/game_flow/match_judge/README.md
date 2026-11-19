@@ -78,7 +78,7 @@ Routines without a listed address in the table above have no outside caller and 
 
 Second batch in `match_flow.c` (2026-11-18): Match_StopAudio 80096A58, LoopSfx_StartPair 800976E4,
 LoopSfx_FadeSwell/FadeUp/FadeDown 80097778/800977B4/800977F4, Sfx_PlayQueuedOnBeat 80097AAC, Hiro_PlayVoice 80097B14,
-Score_UpdateTier 800986A8 (body Tier_Update), Match_StartMusic 80098740, the three beat waits 80098834..800988CB,
+Score_UpdateTier 800986A8 (body Tier_Update; NEW CE groove level under Rebalance, Phase 3), Match_StartMusic 80098740, the three beat waits 80098834..800988CB,
 VsMatch_Update 8009D65C, VsMatch_Init 8009D7B8; without entries: VsMatch_Exit, the three PracticeResult helpers,
 Practice_ExitToMenu, Continue_DrawCountdown. PolyFT4_DrawRotScaledCentered (80090EA8) is folded into
 `lamp_meter.c`'s lamp(), its only caller. Campaign_RecordClearUnlocks and GameFlow_Init stay native (they touch

@@ -37,10 +37,10 @@
 #define CB_PROGRESS_JUST             3
 #define CB_PROGRESS_FINISHER         4
 #define CB_PROGRESS_MISS             -1
-#define CB_LEVEL_1                   19
-#define CB_LEVEL_2                   38
-#define CB_LEVEL_3                   57
-#define CB_LEVEL_4                   76
+#define CB_LEVEL_1                   16
+#define CB_LEVEL_2                   32
+#define CB_LEVEL_3                   48
+#define CB_LEVEL_4                   64
 #define CB_SIPHON_AWARDS             6
 #define CB_SIPHON_CAP                1200
 #define CB_SIPHON_PCT_0              0

@@ -30,15 +30,7 @@ extern void Dancer_StartVibration(void *actor);          /* Game Flow 800976AC *
 extern s16 g_SfxSide;                                    /* @0x80080676 */
 extern const u8 g_HitReactionClip[][2];                  /* @0x800527D0 {clip, effect} per attacker id */
 
-/* The rule byte sits in the vacated VsNames slot next to the CPU LEVEL bytes (800527FC/FD) and is
- * addressed from 0x80052840 for the same reason (tools/options_menus/cpu_level.c): a lui/lo pair aimed
- * inside 800527F4..8005283F would be retargeted to the relocated VsNames table by the relink. */
-int Combat_Classic(void)
-{
-    u32 end;
-    __asm__("lui %0, 0x8005\n\tori %0, %0, 0x2840" : "=r"(end));
-    return *(volatile u8 *)(end - 0x42) == 1;
-}
+int Combat_Classic(void) { return combat_classic(); }
 
 /* attack_stock = meter / circle; the capacity is two circles (gen_tuning.py checks it). */
 static void sync(MatchSide *S, CombatSide *C) { S->attack_stock = C->meter >= 2 * CB_CIRCLE_Q8 ? 2 : C->meter >= CB_CIRCLE_Q8; }
@@ -280,9 +272,9 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
         defence_reward(side, CB_DODGE_REWARD);
         return 1;
     case CB_COUNTER:                              /* points removed from both, not moved; clash effect */
+        defence_reward(side, CB_COUNTER_REWARD);  /* the leader's edge from the score before the Counter */
         lose(side, CB_COUNTER_DEFENDER_LOSS);
         lose(side ^ 1, CB_COUNTER_ATTACKER_LOSS);
-        defence_reward(side, CB_COUNTER_REWARD);
         J->next_clip = 0xAC;
         result[side] = 0;
         /* effect 0x15 times itself from char+0x1726 (it divides by half of it, exe 80019064): set one bar
@@ -382,11 +374,19 @@ void Combat_OnAward(int side, int cmd)
     MATCH_BSS;
     MatchSide *S = &g_MatchSide[side];
     CombatSide *C = &CE_Combat[side];
-    int base, m;
+    int base, m, two;
     if (g_GameType == 3 || Combat_Classic()) return;
+    if ((u32)(cmd - 0x7C) < 6) {                  /* Phase 3 (plan 10.2): a miss costs groove points, not below 0 */
+        m = C->progress + CB_PROGRESS_MISS;
+        C->progress = m > 0 ? m : 0;
+        return;
+    }
     if (!((u32)(cmd - 1) < 42 || (u32)(cmd - 50) < 31)) return;   /* only completed dance commands */
+    two = !(cmd & 1) && cmd < 64 && (TWO_BAR_MASK >> (cmd >> 1) & 1);
+    /* Phase 3 (plan 10.2): groove points, which set the command level (match_flow.c Tier_Update) */
+    C->progress += (S->perfect ? CB_PROGRESS_JUST : CB_PROGRESS_GOOD) + (two ? CB_PROGRESS_FINISHER : 0);
     base = S->perfect ? CB_GAIN_JUST : CB_GAIN_GOOD;
-    if (!(cmd & 1) && cmd < 64 && (TWO_BAR_MASK >> (cmd >> 1) & 1)) base *= CB_TWO_BAR_FACTOR;
+    if (two) base *= CB_TWO_BAR_FACTOR;
     if ((u32)(S->streak - 6) < 3) base += StreakBonus[S->streak - 6];   /* the pop-up words 6..8 */
     m = C->meter + Combat_GainQ8(side, base);
     if (m > CB_CAPACITY_Q8) m = CB_CAPACITY_Q8;

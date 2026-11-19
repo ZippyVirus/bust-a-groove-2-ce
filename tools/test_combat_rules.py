@@ -526,7 +526,7 @@ class Phase2Statuses(Phase2Rules):
                 self.fail(f'no row drawn for level {level}')
 
     def test_heavy_incoming(self):
-        """The cue and PARRY rule: a heavy in flight to this side (the opponent's with odd power, or its own
+        """The heavy warning cue: a heavy in flight to this side (the opponent's with odd power, or its own
         reflected with even power)."""
         for st0, p0, st1, p1, f0, f1 in ((0, 0, 1, 1, 0, 2), (0, 0, 1, 1, 0, 1), (2, 2, 0, 0, 2, 0), (2, 2, 0, 0, 1, 0),
                                          (0, 0, 2, 2, 0, 2), (1, 1, 0, 0, 2, 0), (0, 0, 0, 0, 2, 2)):
@@ -537,6 +537,61 @@ class Phase2Statuses(Phase2Rules):
             self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), int(bool(want)), (st0, p0, st1, p1, f0, f1))
 
     test_defence_matrix = test_launch_costs = test_intent = test_end_bar = test_block_tint = None
+
+
+
+# ---- Phase 3 (plan 10.2): groove points and the level from them ----------------------------------------
+PR = TUNING['progress']
+
+
+def model_progress(cmd, perfect, progress):
+    if 0x7C <= cmd <= 0x81:
+        return max(0, progress + PR['miss'])
+    if not (1 <= cmd <= 42 or 50 <= cmd <= 80):
+        return progress
+    return progress + (PR['just'] if perfect else PR['good']) + (PR['finisher_bonus'] if cmd in TUNING['gain']['two_bar_ids'] else 0)
+
+
+def model_level(progress, n, level):
+    i = sum(progress >= t * n // 256 for t in PR['thresholds'])
+    return max(i, level)
+
+
+class Phase3Progress(CombatRules):
+    """T-Phase 3 rows 1 (unit part): groove points per command, the level from them, never falling;
+    Classic and Practice keep the score-derived level."""
+
+    def test_groove_points(self):
+        rng = random.Random(31)
+        cmds = list(range(0, 90)) + [0x6E, 0x7B, 0x7C, 0x7F, 0x81, 0xAA, 0xAC]
+        for _ in range(500):
+            side, cmd, perfect = rng.randrange(2), rng.choice(cmds), rng.randrange(2)
+            gt, rules = rng.choice([1, 1, 2, 0, 3]), rng.choice([0, 0, 0, 1])
+            prog = rng.choice([0, 1, 2, 18, 75, 300])
+            mem = self.side_mem(side, 25600, game_type=gt, rules=rules, perfect=perfect) + [(self.combat + 16 * side + 2, prog, 2)]
+            m = self.call('Combat_OnAward', (side, cmd), mem)
+            want = prog if gt == 3 or rules == 1 else model_progress(cmd, perfect, prog)
+            self.assertEqual(m.r(self.combat + 16 * side + 2, 2), want, (cmd, perfect, gt, rules, prog))
+
+    def test_level(self):
+        """Tier_Update at the native Score_UpdateTier entry: groove level under Rebalance (never falls),
+        the native score table under Classic and in Practice."""
+        rng = random.Random(32)
+        main_base, main = self.main
+        table = [int.from_bytes(main[0x80052794 - main_base + 2 * i:][:2], 'little', signed=True) for i in range(4)]
+        for _ in range(400):
+            side, n = rng.randrange(2), rng.choice([200, 224, 248, 256, 384])
+            gt, rules = rng.choice([1, 2, 0, 3]), rng.choice([0, 0, 1])
+            prog, level = rng.choice([0, 18, 19, 40, 57, 75, 76, 200, rng.randrange(120)]), rng.randrange(5)
+            score = rng.choice([0, 4000, 9300, 20000, rng.randrange(25000)])
+            mem = self.side_mem(side, 25600, n=n, game_type=gt, rules=rules) + [
+                (self.combat + 16 * side + 2, prog, 2), (MS + side * 0x32 + 0x1C, level, 2), (SCORE + 4 * side, score, 4)]
+            m = self.call('Tier_Update', (side,), mem)
+            if gt == 3 or rules == 1:
+                want = sum(score >= t * n // 256 for t in table)
+            else:
+                want = model_level(prog, n, level)
+            self.assertEqual(m.r(MS + side * 0x32 + 0x1C, 2), want, (gt, rules, prog, level, score, n))
 
 
 if __name__ == '__main__':

@@ -335,23 +335,18 @@ static void UpdateSide(u8 side, u8 streak)
     }
 }
 
-/* NEW CE (plan 5.5, 7.1, 9.1): the hints drawn inside Hud_DrawButtonPopup (HUD unit, fixed) are steered by
- * the state they read, for this draw only: the JAMMER hint hides at zero stock, so it is shown a zero stock
- * while the opponent is knocked down; PARRY hides when the section ends too soon to reflect (its only reader
- * of g_SectionBeatsLeft in that draw), so against a heavy, where a Good R1 Counter fails, it is shown a
- * section that has ended. DODGE stays. */
+/* NEW CE (plan 5.5, 9.1): the JAMMER hint (inside Hud_DrawButtonPopup, HUD unit, fixed) hides at zero
+ * stock, so for this draw it is shown a zero stock while the opponent is knocked down and a launch would be
+ * refused. PARRY stays shown against a heavy: a Just R1 (Reflect) beats one, a Good R1 fails (user,
+ * 2026-11-19; it was hidden until then). */
 static void hints(int s)
 {
     MATCH_BSS;
     u8 *stock = &g_MatchSide[s].attack_stock, keep = *stock;
-    s16 left = g_SectionBeatsLeft;
     if (CE_Combat[s ^ 1].kd_bars)
         *stock = 0;
-    if (Combat_HeavyIncoming(s))
-        g_SectionBeatsLeft = -0x4000;
     Hud_DrawButtonPopup(s);
     *stock = keep;
-    g_SectionBeatsLeft = left;
 }
 
 static void DrawBothSides(void)

@@ -43,7 +43,10 @@ MATCH_BSS = ROOT / 'decomp/game_flow/match_judge/match_bss.h'
 REBUILT = ['-fno-ipa-ra', '-fschedule-insns', '-fno-aggressive-loop-optimizations', '-fno-strict-aliasing',
            '-fno-jump-tables',  # the relink cannot follow a value into an indirect jump
            '-fno-zero-initialized-in-bss']  # zero state as data: a NOBITS section cannot open a slot (ld)
-SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT, MATCH_FLOW: REBUILT, RETRY_MENU: REBUILT, COMBAT: REBUILT, METER_HUD: REBUILT, MATCH_FRAME: REBUILT, MATCH_SETUP: REBUILT, MATCH_LOAD: REBUILT}
+# NEW CE units (2026-11-19, Phase 3 space): measured smaller this way, and smaller pieces pack into the pool's gaps.
+SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT, MATCH_FLOW: REBUILT, RETRY_MENU: REBUILT,
+           COMBAT: REBUILT + ['-fno-inline-functions-called-once'], METER_HUD: REBUILT + ['-fno-inline-small-functions'],
+           MATCH_FRAME: REBUILT, MATCH_SETUP: REBUILT, MATCH_LOAD: REBUILT}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [
@@ -289,12 +292,40 @@ def inputs():
     return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
 
 
-def pack(items, capacities):
-    """Place whole compiler sections. Never split instructions or spill a slot."""
+class _PackBudget(Exception):
+    pass
+
+
+def pack_fallback(items, capacities, tries=4000):
+    """Seeded best-fit decreasing (2026-11-19, combat rebalance Phase 3): try 0 is plain best fit; later tries
+    pick among the three tightest slots that fit. Deterministic; the same whole-section rule as pack()."""
+    import random
+    for seed in range(tries):
+        rng, caps, bins = random.Random(seed), list(capacities), [[] for _ in capacities]
+        for name, size in items:
+            fit = sorted((k for k in range(len(caps)) if caps[k] >= size), key=lambda k: caps[k])
+            if not fit:
+                break
+            k = fit[0] if seed == 0 else rng.choice(fit[:3])
+            caps[k] -= size; bins[k].append(name)
+        else:
+            capacities[:] = caps
+            return bins
+    return None
+
+
+def pack(items, capacities, budget=None):
+    """Place whole compiler sections. Never split instructions or spill a slot. With `budget`, an exact
+    search that has not finished after that many steps hands over to pack_fallback (a near-full pool makes
+    the exact search exponential); without it (the HUD unit) the exact search alone decides, as before."""
     items = sorted(items, key=lambda p: -p[1])
     bins = [[] for _ in capacities]
     failed=set()
+    start, steps = list(capacities), [0]
     def visit(i):
+        steps[0] += 1
+        if budget is not None and steps[0] > budget:
+            raise _PackBudget
         if i == len(items):
             return True
         key=(i,tuple(sorted(capacities)))
@@ -309,9 +340,16 @@ def pack(items, capacities):
             bins[k].pop(); capacities[k] += size
         failed.add(key)
         return False
-    if sum(n for _,n in items)>sum(capacities) or not visit(0):
-        raise ValueError(f'Timing HUD needs {sum(n for _,n in items)} bytes; cannot fit reviewed slots')
-    return bins
+    if sum(n for _,n in items)<=sum(capacities):
+        try:
+            if visit(0):
+                return bins
+        except _PackBudget:
+            capacities[:] = start
+            found = pack_fallback(items, capacities)
+            if found is not None:
+                return found
+    raise ValueError(f'Timing HUD needs {sum(n for _,n in items)} bytes; cannot fit reviewed slots')
 
 
 def compile_code(work=None, override=None):
@@ -347,7 +385,7 @@ def compile_code(work=None, override=None):
     for i in late: capacities[i] = 0
     placements = pack([(n,z) for n,z in sections if n not in roots and ':' not in n], capacities)
     for i, room in late.items(): capacities[i] = room
-    placements = [a+b for a,b in zip(placements, pack([(n,z) for n,z in sections if ':' in n], capacities))]
+    placements = [a+b for a,b in zip(placements, pack([(n,z) for n,z in sections if ':' in n], capacities, budget=300000))]
     placements = [(['.text.'+name] if name in direct else [])+items
                   for (name,_,_),items in zip(SLOTS,placements)]
     ld.write_text('OUTPUT_ARCH(mips)\n'+''.join(f'PROVIDE({n} = 0x{a:X});\n' for n,a in BINDINGS.items())+

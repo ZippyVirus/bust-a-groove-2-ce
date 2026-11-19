@@ -1,0 +1,221 @@
+{
+ "runs": [
+  {
+   "run": "20261119T164015Z_4c67689d",
+   "scenario": [
+    "accurate",
+    "accurate"
+   ],
+   "stage": 0,
+   "characters": [
+    0,
+    7
+   ],
+   "tactics": [
+    "none",
+    "none"
+   ],
+   "status": "completed",
+   "rows": 9091,
+   "final_level": [
+    4,
+    4
+   ],
+   "first_reached": [
+    {
+     "0": 0.0,
+     "1": 0.214,
+     "2": 0.286,
+     "3": 0.429,
+     "4": 0.5
+    },
+    {
+     "0": 0.0,
+     "1": 0.186,
+     "2": 0.343,
+     "3": 0.414,
+     "4": 0.514
+    }
+   ],
+   "level_fell": [
+    [],
+    []
+   ],
+   "accurate_level4": [
+    0.5,
+    0.514
+   ]
+  },
+  {
+   "run": "20261119T164428Z_f569f042",
+   "scenario": [
+    "accurate",
+    "accurate"
+   ],
+   "stage": 2,
+   "characters": [
+    0,
+    7
+   ],
+   "tactics": [
+    "none",
+    "none"
+   ],
+   "status": "completed",
+   "rows": 9647,
+   "final_level": [
+    4,
+    4
+   ],
+   "first_reached": [
+    {
+     "0": 0.0,
+     "1": 0.2,
+     "2": 0.275,
+     "3": 0.338,
+     "4": 0.438
+    },
+    {
+     "0": 0.0,
+     "1": 0.188,
+     "2": 0.275,
+     "3": 0.35,
+     "4": 0.487
+    }
+   ],
+   "level_fell": [
+    [],
+    []
+   ],
+   "accurate_level4": [
+    0.438,
+    0.487
+   ]
+  },
+  {
+   "run": "20261119T164854Z_a2e8ff7a",
+   "scenario": [
+    "accurate",
+    "accurate"
+   ],
+   "stage": 4,
+   "characters": [
+    0,
+    7
+   ],
+   "tactics": [
+    "none",
+    "none"
+   ],
+   "status": "completed",
+   "rows": 9085,
+   "final_level": [
+    4,
+    4
+   ],
+   "first_reached": [
+    {
+     "0": 0.0,
+     "1": 0.096,
+     "2": 0.192,
+     "3": 0.288,
+     "4": 0.37
+    },
+    {
+     "0": 0.0,
+     "1": 0.096,
+     "2": 0.178,
+     "3": 0.26,
+     "4": 0.342
+    }
+   ],
+   "level_fell": [
+    [],
+    []
+   ],
+   "accurate_level4": [
+    0.37,
+    0.342
+   ]
+  },
+  {
+   "run": "20261119T165309Z_bc5ce708",
+   "scenario": [
+    "accurate",
+    "good"
+   ],
+   "stage": 2,
+   "characters": [
+    0,
+    7
+   ],
+   "tactics": [
+    "mixed",
+    "mixed"
+   ],
+   "status": "completed",
+   "rows": 9647,
+   "final_level": [
+    4,
+    4
+   ],
+   "first_reached": [
+    {
+     "0": 0.0,
+     "1": 0.2,
+     "2": 0.35,
+     "3": 0.438,
+     "4": 0.662
+    },
+    {
+     "0": 0.0,
+     "1": 0.225,
+     "2": 0.375,
+     "3": 0.613,
+     "4": 0.762
+    }
+   ],
+   "level_fell": [
+    [],
+    []
+   ],
+   "accurate_level4": [
+    0.662
+   ]
+  }
+ ],
+ "checks": {
+  "level_never_falls": true,
+  "accurate_level4_40_to_55": [
+   [
+    0,
+    0.5
+   ],
+   [
+    0,
+    0.514
+   ],
+   [
+    2,
+    0.438
+   ],
+   [
+    2,
+    0.487
+   ],
+   [
+    4,
+    0.37
+   ],
+   [
+    4,
+    0.342
+   ],
+   [
+    2,
+    0.662
+   ]
+  ],
+  "accurate_in_window": false
+ }
+}

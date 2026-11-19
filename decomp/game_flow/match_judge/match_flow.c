@@ -17,6 +17,7 @@
  * Rebuilt for space.
  */
 #include "match_bss.h"
+#include "combat.h"                          /* NEW CE: groove level (Tier_Update) */
 
 #define g_WaitCondE520      AT(s32, 0x8005E520u)
 #define g_XaWaitStart       AT(s32, 0x8005F7C4u)
@@ -540,14 +541,22 @@ void Hiro_PlayVoice(int side)
     Sfx_Play(id & 0xFFFF, -1, -1, -1);
 }
 
-/* The command level from the score: thresholds {4500, 9300, 14100, 18900} x N / 256 (unsigned compare). */
+/* The command level from the score: thresholds {4500, 9300, 14100, 18900} x N / 256 (unsigned compare).
+ * NEW CE (plan 10.2, Phase 3): under Rebalance, outside Practice, the same loop reads the side's groove
+ * points (combat.c Combat_OnAward) against {16, 32, 48, 64} x N / 256 and the level never falls, so theft
+ * and curses no longer cost command access. Classic and Practice keep the score level. */
 void Tier_Update(int side)
 {
     MATCH_BSS;
-    int i;
+    static const s16 Groove[4] = {CB_LEVEL_1, CB_LEVEL_2, CB_LEVEL_3, CB_LEVEL_4};
+    MatchSide *S = &g_MatchSide[side];
+    int i, groove = g_GameType != 3 && !combat_classic();
+    u32 v = groove ? CE_Combat[side].progress : (u32)g_Score[side];
+    const s16 *t = groove ? Groove : g_ScoreTierThresholds;
     for (i = 0; i < 4; i++)
-        if ((u32)g_Score[side] < (u32)(g_ScoreTierThresholds[i] * g_ChartScoringBeats / 256)) break;
-    g_MatchSide[side].level = i;
+        if (v < (u32)(t[i] * g_ChartScoringBeats / 256)) break;
+    if (!groove || i > S->level)
+        S->level = i;
 }
 
 /* Start the stage's XA song (track = the scene's stage) once nothing plays; 1 when the stream has moved. */
