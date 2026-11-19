@@ -47,7 +47,8 @@ SELECT_MUSIC = 13
 DEFAULT_BEAT = 30.0                 # XA ticks (60 a second) per beat when a song's tempo is not measured: 120 BPM
 ROUTINES = dict(Font_DrawText=0x8001F970, Sfx_Play=0x8002D230, PolyFT4_DrawRect=0x80095830, Xa_Play=0x80035760,
                 Xa_StopNow=0x800358C8, Xa_SeekFile=0x80035930, Xa_ApplyTrackVolume=0x80035BE0,
-                MemCard_ProbeRetry=0x80023D90, MemCard_SaveRetry=0x80023E3C, LoadImage=0x80048234, DrawSync=0x80047F88)
+                MemCard_ProbeRetry=0x80023D90, MemCard_SaveRetry=0x80023E3C, LoadImage=0x80048234, DrawSync=0x80047F88,
+                SelectState_EnterStageSelect=0x80090670, Xa_RequestFade=0x80035A80)   # the stage select (2026-11-19)
 PRELOAD_BINDINGS = dict(Archive_LoadEntry=0x8001F6C0, Archive_Valid=0x8001F86C, Archive_GetChild=0x8001F8CC,
                         LoadImage=0x80048234, DrawSync=0x80047F88, Gaso_SelectSetup=GASO_SETUP,
                         PolyFT4_DrawRect=0x80095830)
@@ -130,8 +131,35 @@ def identity(variant):
     raise ValueError(f'soundtrack owner variant {variant!r}: no such port in tools/bag1_ports.json')
 
 
+def port_registry_ring():
+    """The stage ring (stage id per slot, RANDOM last): tools/stage_ring.py writes it at its RING table."""
+    import port_registry
+    return port_registry.STAGE_RING
+
+
+def ring_table():
+    import stage_ring
+    return stage_ring.RING
+
+
+def stage_lists(doc=None):
+    """[(stage id, group)] in registry order: the SOUNDTRACK screen's lists, one per stage (the stage select, 2026-11-19).
+    Only groups of two or more songs; a stage owns at most one group."""
+    import soundtrack_songs as T
+    doc = doc or T.load()
+    out, seen = [], set()
+    for g in doc['groups']:
+        if len(g['entries']) < 2:
+            continue
+        if g['stage'] in seen or not 0 <= g['stage'] < 31:
+            raise ValueError(f"stage {g['stage']}: two song groups, or not a ring stage id")
+        seen.add(g['stage'])
+        out.append((g['stage'], g))
+    return out
+
+
 def lists(doc=None):
-    """[(object, identity, [entry with its group])] in registry order."""
+    """[(object, identity, [entry with its group])] in registry order (the select entries that own a group)."""
     import soundtrack_songs as T
     doc = doc or T.load()
     out, seen = [], set()
@@ -230,12 +258,9 @@ def data_header(doc=None):
     doc = doc or T.load()
     recs, defines = title_records()
     tags = T.shown_tags(doc, song_title.NAMES)
-    titles, songs, rows, beats, firsts = [], [], [], [], {}
-    for obj, ident, g in lists(doc):
-        if g['name'] in firsts:                         # a group's other owners share its rows (identical bytes: same
-            rows.append(f"    {{ {obj}, {ident}, {firsts[g['name']]}, {len(g['entries'])} }},   /* {g['name']} */")
-            continue                                    # slots, weights, titles; 2026-11-19, 114 bytes of the package)
-        first = firsts[g['name']] = len(songs)
+    titles, songs, rows, beats = [], [], [], []
+    for stage, g in stage_lists(doc):
+        first = len(songs)
         weights = T.default_weights(g)
         for e, w in zip(g['entries'], weights):
             if e['track'] not in recs:
@@ -246,9 +271,11 @@ def data_header(doc=None):
             if beat(e) not in beats:                    # distinct (first, length) pairs: StSong holds an index
                 beats.append(beat(e))                  # (6-byte songs since 2026-11-19, the arcade songs' room)
             name = song_title.NAMES[e['track']].encode('ascii', 'backslashreplace').decode()
+            if e.get('after_stage_clear'):              # bit 7: 0 until its stage is cleared in 1P (as Song_Table)
+                w |= 0x80
             songs.append(f"    {{ {e['track']}, {e['slot']}, {[t for t, _ in titles].index(e['track'])}, {tag}, {w}, "
                          f"{beats.index(beat(e))} }},   /* {name} */")
-        rows.append(f"    {{ {obj}, {ident}, {first}, {len(g['entries'])} }},   /* {g['name']} */")
+        rows.append(f"    {{ {stage}, 0, {first}, {len(g['entries'])} }},   /* {g['name']} */")
     sel_first, sel_len = beat(doc.get('select_music', {}))
     labels = doc.get('bar_labels', {})
     keep = ('SONG_H', 'SONG_CLUT_TITLE', 'SONG_CLUT_NOTE', 'SONG_TPAGE_NOTE', 'SONG_U_NOTE', 'SONG_NOTE_W',
@@ -257,6 +284,8 @@ def data_header(doc=None):
     out += [f'#define {k} {defines[k]}' for k in keep]
     out += [f'#define SONG_TAIL_SIZE {T.TAIL_SIZE}', f'#define SONG_RAM 0x{__import__("soundtrack_pick").song_ram():08X}u',
             f'#define ST_LISTS {len(rows)}', f'#define ST_SONGS {len(songs)}', f'#define ST_TAGS {len(TAGS)}',
+            f'#define ST_STAGES 0x{sum(1 << s for s, _ in stage_lists(doc)):08X}u',
+            f'#define ST_RING 0x{ring_table():08X}u', f'#define ST_RING_SLOTS {len(port_registry_ring())}',
             f'#define ST_SELECT_FIRST {sel_first}', f'#define ST_SELECT_BEAT {sel_len}',
             f'#define ST_LEFT_LABEL "{labels.get("left", "")}"', f'#define ST_RIGHT_LABEL "{labels.get("right", "")}"',
             'static const StList st_lists[ST_LISTS] = {', *rows, '};',
@@ -277,11 +306,39 @@ def data_header(doc=None):
 # The art the preloader uploads after the title bands travels as HUD pack child ART_CHILD (tools/song_title.py install):
 # the preloader reads that pack into a dead buffer anyway, so it costs no resident memory. (CE Select Assets has no free
 # block: its zero runs are transparent pixels of Hamm's and Burger Dog's select art, test_hamm_port caught one, 2026-11-18.)
-ART_CHILD, ART_SIZE = 13, 0x2000
+# ART_SIZE is this block's own cap (0x2000 until the heading, 2026-11-19); what bounds the whole pack is its buffers:
+# song_title.install checks it against the smaller, the select's (HUD_PACK_LIMIT).
+ART_CHILD, ART_SIZE = 13, 0x2800
 # The list's controller hint (soundtrack_hint_art.py): VRAM texels right of title band B, rows 496..509 (free on this screen,
 # runtime/vram_map.txt), CLUT rows 247..249 at x 432 (under the arrow's).
 HINT_X, HINT_Y, HINT_CLUT_Y = 512, 496, 247
 HINT_ORDER = ('sq', 'play', 'stop')          # Square alone plays and stops (user, 2026-11-18: no Triangle PLAY)
+
+
+# The screen's heading (user, 2026-11-19: "Soundtrack" in place of "Stage Select", in the Tengoku Mix lettering of the
+# Lettering Studio, BAG2_build/generated/typeface/BAG2_Lettering_Studio.html). Exported by the Studio's own encoder
+# (BAG2Studio.encodeTim / metadata: Custom canvas 208 x 20, Character select palette and style, Keep proportions, no
+# CLUT, VRAM words 576,256) and committed (*.tim is git-ignored: git add -f). It replaces the stage heading's 208 x 20
+# rows of the select UI sheet (SelectUiSprites[3], 4-bit page 576,256, v 0..19; Heading_Draw variant 0), which
+# SelectAssets_Load uploads before the preloader runs (CE_Select_LoadRow40's chain) and every select entry uploads
+# again, so only this screen shows it; drawn with the heading's own CLUT (indices 5 and 7..15: its rust and yellow).
+HEADING_TIM = ROOT / 'tools/assets/select/soundtrack_heading.tim'
+HEADING_JSON = ROOT / 'tools/assets/select/soundtrack_heading.json'
+HEADING_RECT = (576, 256, 52, 20)
+
+
+def heading_texture():
+    tim = HEADING_TIM.read_bytes()
+    meta = json.loads(HEADING_JSON.read_text())
+    tag, flag = struct.unpack_from('<II', tim)
+    _, x, y, w, h = struct.unpack_from('<I4H', tim, 8)
+    if (tag, flag, (x, y, w, h)) != (16, 0, HEADING_RECT) or len(tim) != 20 + 2 * 52 * 20:
+        raise ValueError('soundtrack_heading.tim must be the Lettering Studio export: 208x20 4bpp, no CLUT, VRAM (576,256)')
+    if (meta.get('text'), meta.get('width'), meta.get('height'), meta.get('palette'), meta.get('font_family'),
+            meta.get('image_xy_vram_words'), meta.get('clut_xy')) != ('Soundtrack', 208, 20, 'select', 'Tengoku Mix',
+                                                                     [576, 256], None):
+        raise ValueError('soundtrack_heading.json does not record the Soundtrack heading export')
+    return tim[20:]
 
 
 def art_layout():
@@ -315,6 +372,7 @@ def art_layout():
         add((432, HINT_CLUT_Y + cy, 16, 1), b''.join(int(v).to_bytes(2, 'little') for v in art[name][1]))
     if S.SLOT_TRACKS:                                 # the Korean songs' titles (2026-11-19, korean_layout)
         add(*korean_layout()[1])
+    add(HEADING_RECT, heading_texture())               # "Soundtrack" over "Stage Select" (2026-11-19)
     if len(blob) > ART_SIZE:
         raise ValueError(f'the SOUNDTRACK art needs {len(blob)} bytes; keep it under {ART_SIZE}')
     return bytes(blob), uploads, hint
@@ -461,8 +519,8 @@ def write_receipt(receipt):
 if __name__ == '__main__':
     parts = compile_package()
     print(', '.join(f'{len(d)} B at {a:08X}' for a, d in parts), f'(main room {PACKAGE_LIMIT - PACKAGE_ADDR} B)')
-    for obj, ident, g in lists():
-        print(f'  object {obj:2} identity {ident:3}: {g["name"]} {[e["track"] for e in g["entries"]]}')
+    for stage, g in stage_lists():
+        print(f'  stage {stage:2}: {g["name"]} {[e["track"] for e in g["entries"]]}')
     if '--offline' in sys.argv or '--apply' in sys.argv:
         import hamm_studio as hs
         p = hs.Plan()

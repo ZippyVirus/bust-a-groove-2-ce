@@ -1,6 +1,7 @@
 /* Enabled C: complete GameFlow_FinishMatch reconstructed in readable/
  * game_flow/flow_pause_sound_gauge.c and checked against its raw listing.
- * Only the debug-match early exit is new; retail route logic is retained.
+ * Only the debug-match early exit and the SOUNDTRACK stage-clear mark (2026-11-19) are new; retail route logic is
+ * retained.
  * CE_DebugScene_LoadStep is an ordinary o32 wrapper around the complete native
  * scene loader. It selects VS presentation only during synchronous loader
  * calls, then restores the 1P mode used for CPU input and match judgement.
@@ -13,6 +14,14 @@
 extern u8 CE_DebugMode; /* resident request/active-match byte at 8002ED48 */
 void Match_StopAudio(void);
 void Campaign_RecordClearUnlocks(void);
+
+/* NEW CE (2026-11-19, user): a SOUNDTRACK entry marked after_stage_clear (the arcade songs, tools/soundtrack_songs.json)
+ * weighs 0 until its stage is completed in the one-player game; from then on its registry default (25) applies. On a
+ * one-player win this calls the resident Song_StageClear (decomp/main_executable/c_build/soundtrack_pick.c, at the
+ * fixed SONG_STAGE_CLEAR of tools/soundtrack_pick.py; this function has 24 bytes to spare, the marking loop needs
+ * more): it writes the Song_Table default byte into each unset save-tail byte of the group rolled for this match. */
+#define Song_StageClear ((void (*)(void))0x8004BF60)
+
 void GameFlow_FinishMatch(void)
 {
     u32 i;
@@ -52,6 +61,7 @@ void GameFlow_FinishMatch(void)
         if (g_FeverMode == 0)                          /* 0x8005FBB0: no Fever Time */
             g_RouteBranchFlagB = 1;                   /* 0x8005FBBE */
         Match_StopAudio();
+        Song_StageClear();                             /* NEW CE: this stage's arcade songs from now on */
 
         if (g_RouteNode == 7 || g_RouteNode == 12 || g_RouteNode == 16) {
             /* Final boss beaten: ending. */

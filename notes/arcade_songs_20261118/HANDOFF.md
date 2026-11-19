@@ -260,3 +260,35 @@ chart (35, 300), slot title.
 - Pre-existing, not from this branch: `test_ce_c_functions.test_real_mips_symbols_and_budget` expects 20 translation
   units, finds 21 (same at e8dddcb/1b448ef sources); not in the gate.
 Build `BAG2_build/tests/arcade-6`: BIN sha256 40f4d129b9a1..., gate 931 OK; image tests 107 OK against it.
+
+### Follow-ups 2026-11-19 (user), round 3: stage-clear default, SOUNDTRACK on the stage select
+
+- **Arcade songs get their default (25) only once their stage is completed in the one-player game** (user). Before,
+  the first roll of the group (any mode) wrote the default byte. Now: registry field `after_stage_clear` (renamed from
+  after_first_play); Song_Walk no longer marks at a roll, it has a mark mode (a3 = -1; 12 bytes saved by always
+  summing and a shorter default test, so it still fits old_save, 128/132 B); `Song_StageClear` (resident, 8004BF60,
+  libapi region after Song_Pick, 224/232 B) checks g_GameType == 1 and marks the group rolled for this scene;
+  `GameFlow_FinishMatch` (decomp/game_flow/c_build/debug_match.c, 872/880 B of its slot) calls it on a one-player win
+  (normal and final-boss paths; the Debug Stage Select exit returns before). The SOUNDTRACK bar shows 0 for an
+  unmarked arcade entry (StSong default byte bit 7, `weight()`). Tests: test_soundtrack_songs `test_after_stage_clear`,
+  `test_unset_bytes_stay_unset_after_a_roll`, `StageClear` (runs the built GameFlow_FinishMatch: win marks, loss /
+  VS / debug match / no roll do not).
+- **SOUNDTRACK uses the stage select** (user): the select loads as before (marker 5, the pool editor's path), then
+  `enter()` goes straight to state 3 in the one-player game type (no dancers, names or VS), grid origin 256, panels
+  -152/512 (blue everywhere), icons parked below, RANDOM's ring entry set to stage 31 (never offered), the stage
+  cursor on the first offered stage. Offered stages: groups with two or more songs (ST_STAGES: 0..11, 20, 21, 23,
+  24) limited by the main select's unlocks (stage n < 12 = object n). Cross/Circle: the preview shakes (anim_timer 0)
+  and the song box opens left of the preview (x centred in 0..163, y CARD_Y), growing from its middle over 8 frames
+  like the difficulty box (PlayerPanel_DrawCommandMode, 80095070); Triangle leaves as the select's own exit (fade,
+  exit state 6 / mode 4). Lists are keyed by stage (StList.stage). Package 3864/3904 B. Not using StageSelect_Open:
+  it uploads both dancers' portraits (P2's cursor is idle in the one-player select).
+- **"Soundtrack" heading** (user): the Lettering Studio (Tengoku Mix; custom canvas 208x20, Character select palette,
+  Keep proportions, no CLUT, VRAM 576,256) export `tools/assets/select/soundtrack_heading.tim` / `.json` (Studio's own
+  encodeTim, SHA-256 checked against the page), uploaded by the preloader over the stage heading's rows (SelectUiSprites[3]
+  v 0..19) on this screen only; SelectAssets_Load runs before the preloader and every select entry re-uploads the sheet.
+  ART_SIZE 0x2000 -> 0x2800 (art block 9,820 B); new guard: the whole HUD pack must fit the select's row-212 window
+  (HUD_PACK_LIMIT 200,952 B; in a match it loads into player 1's 488,092-byte model buffer).
+Build `BAG2_build/tests/arcade-8` (BIN d9e0862251c4...), gate 933 OK. Runtime `runtime/stage_soundtrack_rt.py` ->
+`stage_soundtrack_rt.json`: state 3 at entry, heading in VRAM = the export, the ring offers exactly 0..11, 20, 21, 23,
+24 (no RANDOM, Pander included), Comet's box: bars 100/100/0/0 (arcade songs 0: stage not cleared on this card),
+Square 207 then 13, Triangle closes, Pander's list opens, Triangle on the stage select returns to SOUND OPTION.

@@ -18,8 +18,10 @@
  *
  * Saved weights. Song_Ram + SONG_TAIL holds the save tail: [0] format marker (0 until Options > SOUNDTRACK has
  * cleared the retired US/JP bits once), [1 + slot] one byte per registry entry: bit 7 set = an explicit weight in
- * bits 0..6 (set by the player, or an after_first_play entry once its group was rolled); bit 7 clear = not set: the
- * registry default (an after_first_play entry weighs 0 until its group has been rolled once). The card keeps it in
+ * bits 0..6 (set by the player, or an after_stage_clear entry once its stage was completed in the one-player game:
+ * Song_MarkStageCleared in GameFlow_FinishMatch, decomp/game_flow/c_build/debug_match.c, since 2026-11-19; before, the
+ * first roll of its group did it); bit 7 clear = not set: the registry default (an after_stage_clear entry weighs 0
+ * until then). The card keeps it in
  * each record at +0x94 (inside the 63 checksummed words, bytes that were always zero), so an old card reads as all
  * defaults:
  *   - Song_TailPack: MemCard_Save (800239CC) calls it where it used to `move v0, a1` (80023A64), after zeroing the
@@ -33,7 +35,7 @@ typedef unsigned char u8;
 typedef unsigned int u32;
 
 enum { SONG_FLAG, SONG_ROLLED, SONG_CHOSEN, SONG_TAIL = 4 };
-enum { SET = 0x80, VALUE = 0x7F, AFTER_FIRST_PLAY = 0x80, END = 0xFF, EXACT = 0x100 };
+enum { SET = 0x80, VALUE = 0x7F, AFTER_STAGE_CLEAR = 0x80, END = 0xFF, EXACT = 0x100 };
 
 extern u8 Song_Ram[];                 /* linked BSS: the old g_SaveBackupA slot */
 #define STR_(x) #x
@@ -51,13 +53,12 @@ extern int rand(void);                /* BIOS A0:2Fh, executable stub 8004B5DC *
  *       unsigned sum = 0, chosen;
  *       for (e = Song_Table, t = Song_Ram + SONG_TAIL + 1; e[1] != END; e += 3, t++) {
  *           if (e[1] != key) continue;
- *           w = (s8)*t < 0 ? *t & 0x7F : (s8)e[2] < 0 ? 0 : e[2];    // explicit / after_first_play / default
+ *           w = (s8)*t < 0 ? *t & 0x7F : (s8)e[2] < 0 ? 0 : e[2];    // explicit / after_stage_clear / default
  *           w += add;
  *           if (!pick) { sum += w; continue; }
  *           if ((unsigned)r < (unsigned)w) chosen = e[0];
  *           r -= w;
- *           if (!*t) *t = e[2];        // played once: an after_first_play default (bit 7) becomes explicit; other
- *       }                              // entries keep a byte without bit 7, which still means the registry default
+ *       }                              // no marking here since 2026-11-19 (Song_MarkStageCleared does it)
  *       return sum;
  *   }
  *   unsigned Song_Pick(unsigned key)
@@ -79,7 +80,7 @@ __asm__(".section .text.Song_Walk,\"ax\",@progbits\n"
         ".globl Song_Walk\n"
         ".set noreorder\n"
         ".set noat\n"
-        "Song_Walk:\n"                         /* a0 key, a1 r, a2 add, a3 pick (0: sum); t0..t5, t9 */
+        "Song_Walk:\n"                         /* a0 key, a1 r, a2 add, a3 0 sum / 1 pick / -1 mark; t0..t5, t9 */
         "    lui   $t0, %hi(Song_Table - 3)\n"
         "    addiu $t0, $t0, %lo(Song_Table - 3)\n"
         "    lui   $t1, %hi(Song_Ram + 5)\n"
@@ -95,22 +96,21 @@ __asm__(".section .text.Song_Walk,\"ax\",@progbits\n"
         "    bne   $t2, $a0, 1b\n"
         "    addiu $t1, $t1, 1\n"              /* both ways: the next entry's byte */
         "    bltz  $t3, 2f\n"                  /* bit 7: an explicit weight */
-        "    nop\n"
-        "    bltz  $t4, 2f\n"                  /* after_first_play and not played yet: 0 */
-        "    move  $t5, $zero\n"
-        "    move  $t5, $t4\n"                 /* the registry default */
+        "    sra   $t2, $t4, 31\n"
+        "    nor   $t2, $t2, $zero\n"
+        "    and   $t5, $t4, $t2\n"            /* the registry default; after_stage_clear (bit 7), not cleared: 0 */
         "2:  addu  $t5, $t5, $a2\n"
-        "    beqz  $a3, 4f\n"
+        "    addu  $v0, $v0, $t5\n"            /* the sum (every mode: pick and mark ignore v0) */
         "    sltu  $t2, $a1, $t5\n"
         "    beqz  $t2, 3f\n"
         "    subu  $a1, $a1, $t5\n"
-        "    lbu   $v1, 0($t0)\n"              /* r falls in this entry */
-        "3:  bnez  $t3, 1b\n"
+        "    lbu   $v1, 0($t0)\n"              /* r falls in this entry (the sum ignores v1, mark passes a huge r) */
+        "3:  bgez  $a3, 1b\n"                  /* sum and pick end here (no marking at a roll since 2026-11-19) */
+        "    nop\n"
+        "    bnez  $t3, 1b\n"                  /* mark: an unset byte takes the default byte, bit 7 included */
         "    nop\n"
         "    b     1b\n"
         "    sb    $t4, -1($t1)\n"
-        "4:  b     1b\n"
-        "    addu  $v0, $v0, $t5\n"
         "9:  jr    $ra\n"
         "    nop\n"
         ".set at\n"
@@ -164,6 +164,31 @@ __asm__(".section .text.Song_Pick,\"ax\",@progbits\n"
         "    lw    $v0, 16($sp)\n"
         "    jr    $ra\n"
         "    addiu $sp, $sp, 24\n"
+        ".set reorder\n"
+        ".previous\n");
+
+/* NEW CE (2026-11-19, user): an after_stage_clear entry (the arcade songs) gets its registry default once its stage is
+ * completed in the one-player game. GameFlow_FinishMatch (decomp/game_flow/c_build/debug_match.c) calls this on a win:
+ * in the one-player game (g_GameType 1), the group Song_Pick rolled for this match's song has each unset tail byte
+ * set to its Song_Table default byte (Song_Walk's mark mode, a3 = -1; r huge so nothing is picked). A scene without a
+ * roll has key -1, which no entry has. Placed right after Song_Pick at SONG_STAGE_CLEAR (tools/soundtrack_pick.py). */
+__asm__(".section .text.Song_StageClear,\"ax\",@progbits\n"
+        ".globl Song_StageClear\n"
+        ".set noreorder\n"
+        "Song_StageClear:\n"
+        "    lui   $t0, %hi(GAME_TYPE)\n"
+        "    lh    $t0, %lo(GAME_TYPE)($t0)\n"
+        "    lui   $t1, %hi(Song_Ram + 1)\n"
+        "    lbu   $a0, %lo(Song_Ram + 1)($t1)\n" /* the rolled key + 1 (0: no roll) */
+        "    addiu $t0, $t0, -1\n"
+        "    bnez  $t0, 1f\n"                  /* not the one-player game */
+        "    lui   $a1, 0x7FFF\n"
+        "    move  $a2, $zero\n"
+        "    addiu $a0, $a0, -1\n"
+        "    j     Song_Walk\n"
+        "    li    $a3, -1\n"
+        "1:  jr    $ra\n"
+        "    nop\n"
         ".set reorder\n"
         ".previous\n");
 

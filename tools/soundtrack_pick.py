@@ -39,9 +39,11 @@ REGIONS = (('stub', 0x8002ECF0, 0x8002ED44, ('.text.Song_XaHook', '.text.Song_Sc
            ('api', 0x8002ED44, 0x8002ED48, ('.rodata.Song_Api',)),
            ('route', 0x8002EF8C, 0x8002EFD0, ('.text.Song_TailPack',)),
            ('old_save', 0x8004F650, 0x8004F6D4, ('.text.Song_Walk',)),
-           ('libapi', 0x8004BEB4, 0x8004BF9C, ('.text.Song_Pick',)),
+           ('libapi', 0x8004BEB4, 0x8004BF9C, ('.text.Song_Pick', '.text.Song_StageClear')),
            ('table', 0x8001F720, 0x8001F7E0, ('.rodata.Song_Table',)))   # XA name strings' freed block B (2026-11-18/19)
 SONG_PICK = 0x8004BEB4                    # roster.c calls it from Roster_StageLoad (tools/roster.py symbols)
+SONG_STAGE_CLEAR = 0x8004BF60             # GameFlow_FinishMatch calls it on a one-player win (debug_match.c)
+GAME_TYPE = 0x8005E6A4                    # g_GameType (Studio address; linked by relayout.linked)
 SONG_API = 0x8002ED44
 SITES = {   # address: (expected word, description)
     0x80023A64: (0x00A01021, 'MemCard_Save: move v0, a1'),
@@ -72,7 +74,8 @@ def song_ram():
 
 
 def symbols(roster_scene_entry):
-    return dict(Song_Ram=song_ram(), rand=RAND, Roster_SceneEntry=roster_scene_entry)
+    import relayout
+    return dict(Song_Ram=song_ram(), rand=RAND, Roster_SceneEntry=roster_scene_entry, GAME_TYPE=relayout.linked(GAME_TYPE))
 
 
 def j(op, target):
@@ -107,8 +110,9 @@ def compile_code(roster_scene_entry=0x80000000, registry=None, work=WORK):
                                                                           text=True), newline='\n')
     listing = subprocess.run([tool('nm'), str(elf)], check=True, capture_output=True, text=True).stdout
     syms = {p[2]: int(p[0], 16) & 0xFFFFFFFF for p in (l.split() for l in listing.splitlines()) if len(p) == 3}
-    if syms['Song_Pick'] != SONG_PICK or syms['Song_Api'] != SONG_API or syms['Song_XaHook'] != 0x8002ECF0:
-        raise ValueError('soundtrack_pick: Song_Pick / Song_Api / Song_XaHook moved')
+    if (syms['Song_Pick'] != SONG_PICK or syms['Song_Api'] != SONG_API or syms['Song_XaHook'] != 0x8002ECF0
+            or syms['Song_StageClear'] != SONG_STAGE_CLEAR):
+        raise ValueError('soundtrack_pick: Song_Pick / Song_Api / Song_XaHook / Song_StageClear moved')
     return out, syms
 
 

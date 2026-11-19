@@ -2,7 +2,7 @@
 
 Runs the resident MIPS of decomp/main_executable/c_build/soundtrack_pick.c, linked exactly as tools/soundtrack_pick.py
 installs it, in Unicorn: the draw under the BIOS rand LCG against the chances the registry's weights give, the
-equal-chance and single-weight cases, after_first_play with a fixture registry, the once-per-scene roll, the XA hook's
+equal-chance and single-weight cases, after_stage_clear with a fixture registry, the once-per-scene roll, the XA hook's
 exact-track path, the save tail's pack into both card records, its unpack on load and the merge flag. With a built
 candidate (CE_TEST_BUILD or BAG2_build/candidate) it also checks that the executable holds this code and hooks.
 """
@@ -94,7 +94,7 @@ def weights_of(doc, key, tail):
     for slot, g, e in T.entries(doc):
         if g['entries'][0]['track'] != key:
             continue
-        b, d = tail[1 + slot], T.default_weights(g)[g['entries'].index(e)] | (0x80 if e.get('after_first_play') else 0)
+        b, d = tail[1 + slot], T.default_weights(g)[g['entries'].index(e)] | (0x80 if e.get('after_stage_clear') else 0)
         out.append((e['track'], b & 0x7F if b & 0x80 else 0 if d & 0x80 else d))
     return out if len(out) >= 2 else None
 
@@ -117,11 +117,11 @@ class Registry(unittest.TestCase):
             for e, x in zip(g['entries'], w):
                 if e['track'] in arcade:
                     seen.add(e['track'])
-                    self.assertEqual((e.get('default'), e.get('share'), e.get('after_first_play')), (25, None, True), e)
+                    self.assertEqual((e.get('default'), e.get('share'), e.get('after_stage_clear')), (25, None, True), e)
                     self.assertEqual(x, 25, e)
                 else:
                     self.assertEqual(x, 100, g['name'])
-                    self.assertFalse(e.get('after_first_play'))
+                    self.assertFalse(e.get('after_stage_clear'))
         self.assertEqual(seen, arcade)
 
     def test_the_songs_with_two_versions(self):
@@ -141,7 +141,7 @@ class Registry(unittest.TestCase):
     def test_a_share_becomes_the_weight_that_gives_it(self):
         """'25 %' (plan s4.1, the planner's reading): two songs at 100 and one share 0.25 give 67."""
         g = group('X', 2, dict(track=2, slot=0, default=100), dict(track=18, slot=1, default=100),
-                  dict(track=30, slot=2, share=0.25, after_first_play=True))
+                  dict(track=30, slot=2, share=0.25, after_stage_clear=True))
         self.assertEqual(T.default_weights(g), [100, 100, 67])
         w = T.default_weights(g)
         self.assertAlmostEqual(w[2] / sum(w), 0.25, delta=0.002)
@@ -243,16 +243,20 @@ class Pick(unittest.TestCase):
             t = m.pick(16)
             self.assertEqual(m.pick(t), t)
 
-    def test_after_first_play(self):
-        """A fixture arcade track: weight 0 until its stage was rolled once, then its share; a player value applies
-        from the start."""
+    def test_after_stage_clear(self):
+        """A fixture arcade track: weight 0, and never drawn, however often its group is rolled (user 2026-11-19: only a
+        one-player clear of its stage gives it its default; StageClear runs that part); once its byte holds the default
+        (as GameFlow_FinishMatch writes it) its share applies; a player value applies from the start."""
         doc = fixture([group('COMET', 2, dict(track=2, slot=0, default=100), dict(track=18, slot=1, default=100),
-                             dict(track=40, slot=2, share=0.25, after_first_play=True))])
+                             dict(track=40, slot=2, share=0.25, after_stage_clear=True))])
         m = Machine(doc, seed=13)
-        self.assertEqual(m.tail()[3], 0)
-        m.new_scene()
-        self.assertIn(m.pick(2), (2, 18))
-        self.assertEqual(m.tail()[3], 0x80 | 67)        # from now on its default weight applies, kept on the card
+        for i in range(400):
+            m.new_scene()
+            m.vcount = i * 7919
+            self.assertIn(m.pick(2), (2, 18))
+        self.assertEqual(m.tail()[1:4], bytes(3))       # rolling marks nothing
+        m.tail(2, T.picker_table(doc)[2 * 3 + 2])        # the stage cleared in 1P: its default byte, 0x80 | 67
+        self.assertEqual(m.tail()[3], 0x80 | 67)
         counts = {}
         for i in range(3000):
             m.new_scene()
@@ -260,11 +264,7 @@ class Pick(unittest.TestCase):
             t = m.pick(2)
             counts[t] = counts.get(t, 0) + 1
         self.assertAlmostEqual(counts[40] / 3000, 67 / 267, delta=0.03)
-        # unplayed, never chosen
-        m = Machine(doc, seed=17)
-        m.new_scene()
-        self.assertNotEqual(m.pick(2), 40)
-        # set by the player before the stage was ever played
+        # set by the player before the stage was ever cleared
         m = Machine(doc, seed=19)
         m.tail(2, 0x80 | 100)
         m.tail(0, 0x80 | 0)
@@ -272,13 +272,86 @@ class Pick(unittest.TestCase):
         m.new_scene()
         self.assertEqual(m.pick(2), 40)
 
-    def test_unset_bytes_keep_meaning_the_default(self):
-        """After a roll the group's unset bytes hold their default without bit 7: still 'the registry default'."""
+    def test_unset_bytes_stay_unset_after_a_roll(self):
+        """A roll writes nothing (2026-11-19): unset bytes keep meaning the registry default, the arcade songs 0."""
         m = Machine(seed=21)
         m.new_scene()
         m.pick(5)
-        self.assertEqual(m.tail()[5:7], bytes((100, 100)))
-        self.assertEqual(weights_of(T.load(), 5, m.tail()), [(5, 100), (21, 100), (219, 25), (213, 25)])   # played once
+        self.assertEqual(m.tail()[1:], bytes(len(m.tail()) - 1))
+        self.assertEqual(weights_of(T.load(), 5, m.tail()), [(5, 100), (21, 100), (219, 0), (213, 0)])
+
+
+class StageClear(unittest.TestCase):
+    """GameFlow_FinishMatch of the built image (decomp/game_flow/c_build/debug_match.c), every callee stubbed: a
+    one-player win writes the rolled group's unset save-tail bytes from Song_Table (the arcade songs: 0x80 | 25); a loss,
+    a VS match, a Debug Stage Select match and a scene without a roll write nothing (user 2026-11-19)."""
+    FINISH, SLOT = 0x80096A94, 0x370
+
+    @classmethod
+    def setUpClass(cls):
+        import ce_paths
+        import relayout
+        build = ROOT / os.environ['CE_TEST_BUILD'] if os.environ.get('CE_TEST_BUILD') else ce_paths.CANDIDATE
+        if not (build / 'files/SLUS_011.59').exists():
+            raise unittest.SkipTest('no built executable')
+        _, files, mods = relayout.load(build)
+        cls.mods = {n: (b, d) for n, b, d in mods if n in ('Main Executable', 'Game Flow')}
+        cls.exe = files['SLUS_011.59']
+        if cls.word(cls, 0x8002ED44) != P.song_ram():
+            raise unittest.SkipTest('the build predates the song choice')
+        cls.linked = lambda self, a: relayout.linked(a, cls.exe)
+
+    def word(self, a):
+        base, body = self.mods['Main Executable']
+        return struct.unpack_from('<I', body, a - base)[0]
+
+    def finish(self, key, game_type=1, won=True, marker=0, tail=None):
+        u = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 | UC_MODE_LITTLE_ENDIAN)
+        u.mem_map(0, 0x200000)
+        for base, body in self.mods.values():
+            u.mem_write(base & 0x1FFFFFFF, bytes(body))
+        put = lambda a, data: u.mem_write(a & 0x1FFFFFFF, data)
+        ram = P.song_ram()
+        put(ram, bytes(4 + T.TAIL_SIZE))
+        put(ram + 1, bytes((key + 1 if key is not None else 0,)))
+        if tail:
+            put(ram + 4, tail)
+        put(0x8002ED48, bytes((marker,)))
+        put(self.linked(0x8005E6A4), struct.pack('<h', game_type))
+        put(self.linked(0x8005FB71), b'\0')                          # no challenger
+        put(self.linked(0x8005FBB8), b'\0')                          # P1 active
+        put(self.linked(0x8005FB89), bytes((1 if won else 2,)))       # the winner
+        put(self.linked(0x8005FC7C), b'\1')                          # route node 1: not a final fight
+        end = 0x80010000
+        runs = [(self.FINISH, self.FINISH + self.SLOT)] + [(lo, hi) for n, lo, hi, _ in P.REGIONS if n in ('libapi', 'old_save')]
+        def stub(uc, pc, size, _):                                   # every other callee returns at once
+            if pc != end and not any(lo <= pc < hi for lo, hi in runs):  # the resident Song_StageClear / Song_Walk run
+                uc.reg_write(r.UC_MIPS_REG_PC, uc.reg_read(r.UC_MIPS_REG_RA))
+        u.hook_add(UC_HOOK_CODE, stub)
+        u.reg_write(r.UC_MIPS_REG_SP, 0x801FF000)
+        u.reg_write(r.UC_MIPS_REG_RA, end)
+        u.emu_start(self.FINISH, end, count=200000)
+        self.assertEqual(u.reg_read(r.UC_MIPS_REG_PC), end)
+        return bytes(u.mem_read((ram + 4) & 0x1FFFFFFF, T.TAIL_SIZE))
+
+    def test_a_one_player_win_marks_its_stage(self):
+        doc = T.load()
+        table = T.picker_table(doc)
+        comet = [s for s, g, e in T.entries(doc) if g['name'] == 'COMET']
+        arcade = [s for s, g, e in T.entries(doc) if g['name'] == 'COMET' and e.get('after_stage_clear')]
+        tail = self.finish(2)
+        for s in range(len(T.entries(doc))):
+            want = table[3 * s + 2] if s in comet else 0
+            self.assertEqual(tail[1 + s], want, s)
+        self.assertEqual([tail[1 + s] for s in arcade], [0x80 | 25] * len(arcade))
+        # a weight the player set stays
+        mine = bytearray(T.TAIL_SIZE); mine[1 + arcade[0]] = 0x80 | 60
+        self.assertEqual(self.finish(2, tail=bytes(mine))[1 + arcade[0]], 0x80 | 60)
+
+    def test_nothing_else_marks(self):
+        for kwargs in (dict(won=False), dict(game_type=2), dict(marker=3)):
+            self.assertEqual(self.finish(2, **kwargs), bytes(T.TAIL_SIZE), kwargs)
+        self.assertEqual(self.finish(None), bytes(T.TAIL_SIZE))
 
 
 class Hooks(unittest.TestCase):

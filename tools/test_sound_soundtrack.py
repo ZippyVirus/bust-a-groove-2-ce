@@ -189,21 +189,30 @@ class Package(unittest.TestCase):
             lo, hi = next((lo, hi) for lo, hi in SS.GAPS.values() if lo == a)
             self.assertLessEqual(a + len(data), hi)
 
-    def test_offered_follows_the_registry(self):
-        """L1/R1 and lighting: an entry is offered exactly when it owns a song group (two or more songs)."""
+    def test_lists_by_stage(self):
+        """The stage select (2026-11-19): one list per stage with two or more songs; the variant package is offered no
+        character variants on this screen; the offered-stage mask holds exactly those stages, RANDOM excluded."""
         m = Machine()
         for a, data in self.parts:
             m.blob(a, data)
         offered = struct.unpack_from('<I', self.parts[0][1], 8)[0]
-        owners = {(o, i) for o, i, _ in self.SS.lists()}
-        self.assertIn((4, 33), owners)                                       # Kelly (1G)
-        for obj in range(16):
-            for ident in (-1, 33, 34, 36, 37):
-                m.run(offered, obj, ident & 0xFFFFFFFF)
-                self.assertEqual(m.regs[2], int((obj, ident) in owners), (obj, ident))
+        for obj in range(24):
+            m.run(offered, obj, 0xFFFFFFFF)
+            self.assertEqual(m.regs[2], 0, obj)
+        stages = [s for s, _ in self.SS.stage_lists()]
+        self.assertEqual(stages, sorted(set(stages)))
+        self.assertEqual(set(stages), {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 20, 21, 23, 24})
+        header = self.SS.data_header()
+        mask = sum(1 << s for s in stages)
+        self.assertIn(f'#define ST_STAGES 0x{mask:08X}u', header)
+        self.assertFalse(mask >> 31 & 1, 'stage bit 31 stands for RANDOM on this screen')
+        ring = self.SS.port_registry_ring()
+        self.assertIn(f'#define ST_RING_SLOTS {len(ring)}', header)
+        for s in stages:
+            self.assertIn(s, ring[:-1], s)                             # every listed stage is on the ring
 
     def test_every_group_has_two_songs_and_titles(self):
-        for obj, ident, g in self.SS.lists():
+        for stage, g in self.SS.stage_lists():
             self.assertGreaterEqual(len(g['entries']), 2, g['name'])
         header = self.SS.data_header()
         # the bar end labels the user chose (2026-11-18): RARELY at the left end, OFTEN at the right

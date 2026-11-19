@@ -594,6 +594,12 @@ def header_text(table, recs):
     return '\n'.join(lines)
 
 
+# The whole HUD pack is read into two buffers: in a match player 1's model buffer at 800DDF98 (488,092 bytes,
+# docs/MODEL_EDITING.md), on the SOUNDTRACK select the row-212 window 800C7800..800F8CF8 that the extras row loads
+# into afterwards (soundtrack_preload.c BUFFER, select_variants ROW_BASE / ROW_LIMIT): the smaller bounds it.
+HUD_PACK_LIMIT = 0x800F8CF8 - 0x800C7800
+
+
 def install(archive):
     """Build step (tools/build.py, after hud_hints): the HUD pack gains children 11 and 12 (and 13, the SOUNDTRACK art;
     14, the stage slot's titles)."""
@@ -612,6 +618,8 @@ def install(archive):
     import select_soundtrack                         # child 13: the SOUNDTRACK select's art (NEW CE 2026-11-18): the select
     art = select_soundtrack.art_layout()[0]           # preloader uploads it; a match loads only children 11 and 12
     new = dfs(old + [band_a, titles, art, slot_child()])   # child 14: the stage slot's titles (2026-11-19)
+    if len(new) > HUD_PACK_LIMIT:
+        raise ValueError(f'the HUD pack is {len(new)} bytes; its select buffer holds {HUD_PACK_LIMIT}')
     if kids(new)[:STATIC_CHILD] != old:
         raise AssertionError('HUD pack children changed while appending')
     out = bytearray(archive)

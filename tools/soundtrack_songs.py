@@ -18,7 +18,7 @@ TAIL_SIZE = 52                  # save tail bytes: [0] format marker, [1 + slot]
 CAPACITY = TAIL_SIZE - 1        # entries
 MAX_TRACK = 224                 # Xa_Play refuses tracks >= 224 (80035774 slti s1, 224)
 TAGS = ('US', 'JP', 'KR')
-AFTER_FIRST_PLAY = 0x80         # picker table default byte, bit 7
+AFTER_STAGE_CLEAR = 0x80        # picker table default byte, bit 7
 END = 0xFF                      # picker table key that ends it
 OBJECTS = 24
 
@@ -77,7 +77,7 @@ def validate(doc):
             slots.add(s)
         if shares >= 1:
             raise ValueError(f"{g['name']}: shares add up to 1 or more")
-        if 'share' in g['entries'][0] or g['entries'][0].get('after_first_play'):
+        if 'share' in g['entries'][0] or g['entries'][0].get('after_stage_clear'):
             raise ValueError(f"{g['name']}: the first entry is the stage's own track: give it a default weight")
     if slots != set(range(len(slots))):
         raise ValueError(f'soundtrack registry: slots must be 0..{len(slots) - 1} without gaps (append-only)')
@@ -96,11 +96,11 @@ def default_weights(group):
 
 def picker_table(doc):
     """Bytes of Song_Table: {track, key (the group's default track), default byte} per entry in slot order, then a
-    key END. Default byte: the weight, bit 7 = after_first_play."""
+    key END. Default byte: the weight, bit 7 = after_stage_clear."""
     out = bytearray()
     for slot, g, e in entries(doc):
         w = default_weights(g)[g['entries'].index(e)]
-        out += bytes((e['track'], g['entries'][0]['track'], w | (AFTER_FIRST_PLAY if e.get('after_first_play') else 0)))
+        out += bytes((e['track'], g['entries'][0]['track'], w | (AFTER_STAGE_CLEAR if e.get('after_stage_clear') else 0)))
     return bytes(out + bytes((0, END, 0)))
 
 

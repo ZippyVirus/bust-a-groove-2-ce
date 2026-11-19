@@ -1,22 +1,28 @@
 /*
- * select_soundtrack.c -- NEW CE CODE (not a decompilation), 2026-11-18: Options > SOUND OPTION > SOUNDTRACK on the
- * character-select screen (CE marker 5). User request and design: notes/soundtrack_menu_20261118/PLAN.md s1, s4.5-4.7.
+ * select_soundtrack.c -- NEW CE CODE (not a decompilation), 2026-11-18: Options > SOUND OPTION > SOUNDTRACK (CE marker
+ * 5). User request and design: notes/soundtrack_menu_20261118/PLAN.md s1, s4.5-4.7; on the stage select since
+ * 2026-11-19 (user: the VERSUS stage select with only the blue around it, the stages with more than one song, and the
+ * song box forming as the difficulty box does).
  *
- * The screen is the CHARACTER POOL editor's select (CE_Pool_SelectUpdate treats marker 5 as the editor: pad ownership,
- * exit to Options; CharacterSelect_LoadUnlocks / IconGrid_Initialize give it the editor's roster), with:
- *   - lighting: an entry is lit when it has two or more songs (tools/soundtrack_songs.json owners); L1/R1 offer only
- *     such entries (the variant package asks offered()); a family with none is dark and Cross does nothing on it;
- *   - Cross/Circle on a lit entry: the stats card keeps its size (user, 2026-11-18: it does not grow), its stats fade, the name
- *     and prompts hide (the `card` byte gates Profile_Draw and NameLabel_Draw, select_panels.c) and the entry's song
- *     titles appear as a list: the arcade titles of the match intro HUD (VRAM bands of HUD pack children 11/12,
- *     uploaded by Soundtrack_SelectPreload before row 212 loads, tools/select_soundtrack.py), focus centred, the others
- *     smaller and darker, Up/Down scroll smoothly; a title wider than the card scrolls sideways after a rest;
+ * The screen is loaded as the CHARACTER POOL editor's select (CE_Pool_SelectUpdate treats marker 5 as the editor: pad
+ * ownership, exit to Options; CharacterSelect_LoadUnlocks gives it the main select's unlocks), then:
+ *   - it goes straight to the stage select (state 3, enter()) in the one-player game type, so the state draws the
+ *     stage preview, its name, the heading and the blue, and no dancers, names or VS emblem (select_flow.c); the
+ *     stages offered are those with two or more songs (tools/soundtrack_songs.json groups) that the main select has
+ *     unlocked; RANDOM is never offered;
+ *   - Cross/Circle on a stage: the preview shakes as a decided stage does and the song box opens where the difficulty
+ *     box opens (the left panel), full width and growing from its middle over 8 frames (PlayerPanel_DrawCommandMode,
+ *     80095070: height h * frame / 8); the stage's song titles appear as a list: the arcade titles of the match intro
+ *     HUD (VRAM bands of HUD pack children 11/12, uploaded by Soundtrack_SelectPreload before row 212 loads,
+ *     tools/select_soundtrack.py), the others darker, Up/Down scroll smoothly; a title wider than the card scrolls
+ *     sideways after a rest;
  *   - the arcade music note is the cursor and bounces on the beat of the music playing (the select music, or the song
  *     Square previews; Square again on that song stops it; the confirm sound first, the track a few frames later);
  *   - Cross opens the bar under the focused title: a bar whose fill (0..100) is the version's weight, moved freely
- *     with Left/Right (no snapping); Cross or Triangle closes it; Triangle (or Circle) closes the list;
- *   - leaving the screen (Triangle on the grid) saves to the memory card at the dark frame of the exit fade when a
- *     weight changed (MemCard_ProbeRetry / MemCard_SaveRetry, as Controller Remap's commit).
+ *     with Left/Right (no snapping); Cross or Triangle closes it; Triangle (or Circle) closes the list, the box
+ *     closing the way it opened;
+ *   - leaving the screen (Triangle on the stage select) saves to the memory card at the dark frame of the exit fade
+ *     when a weight changed (MemCard_ProbeRetry / MemCard_SaveRetry, as Controller Remap's commit).
  * Weights live in the save tail (Song_Ram + 4, decomp/main_executable/c_build/soundtrack_pick.c): byte [1 + slot],
  * bit 7 set = a weight in bits 0..6, else the registry default.
  *
@@ -27,7 +33,7 @@
 #include "../select_variants/select_variants.h"
 #include "select_soundtrack.h"
 
-typedef struct { s8 object, identity; u8 first, count; } StList;
+typedef struct { s8 stage, pad; u8 first, count; } StList;          /* one per song group, by stage id (2026-11-19) */
 typedef struct { u8 track, slot, title, tag, deflt, beat; } StSong;   /* beat: st_beats index (6 bytes since 2026-11-19) */
 typedef struct { u16 first, len; } StBeat;                           /* XA ticks, 8.8 */
 typedef struct { u8 width, u, tpage, w; } StTitle;
@@ -35,6 +41,8 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 
 /* ===== Editable controls =============================================== */
 #define CARD_Y          0x4B     /* Profile_Draw's card; the list stays inside it (user, 2026-11-18: no vertical growth) */
+#define CARD_RIGHT      163      /* the box sits centred left of the stage preview (x 163..349), where P1's difficulty
+                                    box opens (CommandModeLabel_Draw x 19, user 2026-11-19) */
 /* The card's tint, modulating the retail light-blue card (~#ACD8E8) to a deep violet (~#3C2366): opposite the yellow note,
  * clear under the cyan titles and both bar greens (user, 2026-11-18; restored by the user 2026-11-19 after the blue
  * violet of the portrait backdrop, #6477C0, modulation 0x4A/0x46/0x6A; deep blue and lavender before). */
@@ -52,7 +60,6 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
                                     emulator output, a select dot is ~5 % wider than a match dot (1.96 vs 1.87 px), and any
                                     fractional scale blurs the arcade lettering (1.25 / 1.5 / 0.84 all did) */
 #define ROW_DIM         0x68     /* 8.8 of the focus's brightness for the other rows (darker, not smaller) */
-#define DIM             0x60     /* the list's brightness while browsing the grid (user: darkened unless selecting) */
 #define ARROW_ROOM      8        /* rows kept at the top and bottom of the card for the scroll arrows */
 #define SHADOW          0x50     /* right-edge shadow of a cut-off title: subtractive strength at the edge (of 0xFF) */
 #define SHADOW_H        6        /* half its height: 12 rows on the lettering's ink, thinner than the 16-row strip (user) */
@@ -72,7 +79,6 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define LABEL_GAP       6        /* rows between the bar and its end labels (clear of the note riding on the bar) */
 #define LABEL_INSET     2        /* the labels' inset from the bar's two ends, the same at both */
 #define START_DELAY     12       /* frames from the confirm sound to the preview's start, so it is heard whole (user) */
-#define POOL_DIM        0x30     /* icon brightness of a dark entry (the pool editor's) */
 #define SFX_MOVE        0x200
 #define SFX_OK          0x201
 #define DARK_GREEN      0x004000 /* the flashing command bar's colours (timing_display.c, CLUT rows 67/66) */
@@ -84,6 +90,12 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define CURSORS          ((SelectCursor *)0x80096EFC)
 #define ICONS            (((SelectIconGroup *)0x80097000)->icon)
 #define CARD_SPRITE      ((const TimSprite *)0x80096970)       /* SelectUiSprites[7] */
+#define GROUP            ((SelectIconGroup *)0x80097000)       /* g_SelectIconGroup */
+#define PANELS           ((SelectMotion *)0x80096F5C)          /* g_PanelSlot: [0] P1, [1] P2, [2] the stage panel */
+#define RING             ((s8 *)ST_RING)                       /* StageRing_StageIds (tools/stage_ring.py) */
+#define NO_STAGE         31       /* RANDOM's ring entry on this screen: a stage bit never offered */
+#define SELECT_CHOOSING  1        /* SelectScreenState.state: SelectState_Choosing */
+#define SELECT_STAGE     3        /* SelectState_StageSelect */
 #define PRIM_NEXT        RAM(u32 *, 0x80052E10)
 #define OT(off)          ((u32 *)((u8 *)RAM(u32 *, LINKED_ORDERING_TABLE) + (off)))
 #define PAD_HELD(s)      RAM(u16, LINKED_PAD + (s) * 8)
@@ -117,8 +129,10 @@ int  MemCard_ProbeRetry(int port);
 int  MemCard_SaveRetry(int port);
 int  LoadImage(const s16 *rect, const void *pixels);   /* 80048234 PsyQ LIBGPU (RECT: x, y, w, h) */
 int  DrawSync(int mode);                              /* 80047F88 */
+int  SelectState_EnterStageSelect(void);              /* 80090670: state 3 and the preview upload */
+void Xa_RequestFade(int v);                           /* 80035A80 */
 
-enum { GRID, OPENING, LIST, BAR, CLOSING };
+enum { STAGE, OPENING, LIST, BAR, CLOSING };
 
 #define NOINLINE __attribute__((noinline))
 #define GAP(name) __attribute__((noinline, section(".text.gap." name)))   /* placed in a small row-212 gap */
@@ -130,32 +144,31 @@ static struct {
     int marquee, marquee_wait;
     int value;                     /* the bar, 8.8 weight units */
     u8  snapshot[SONG_TAIL_SIZE];  /* the tail on entry: save only when it changed */
-    int shown;                     /* the hovered entry's list (grid preview), -1 none */
+    int entered;                   /* the stage select has been entered (enter()) */
 } st;
 
-/* The variant a side shows (frame_body keeps it): its identity, or -1. */
-static NOINLINE int shown_identity(int side, int object)
-{
-    const VariantPackage *p = VARIANT_PACKAGE;
-    const SelectFamily *f = &p->families[object];
-    if (p->magic != VARIANT_MAGIC || !f->count)
-        return -1;
-    return p->variants[f->first + (p->state[2 + side] == object ? p->state[4 + side] : 0)].identity;
-}
-
-/* The list of a select entry (identity -2: any entry of the family), or -1. */
-static GAP("i") int list_of(int object, int identity)     /* gap: 2026-11-19, the songs' tempos */
+/* The list of a stage, or -1. */
+static GAP("i") int list_of(int stage)     /* gap: 2026-11-19, the songs' tempos */
 {
     int k;
     for (k = 0; k < ST_LISTS; k++)
-        if (st_lists[k].object == object && (identity == -2 || st_lists[k].identity == identity))
+        if (st_lists[k].stage == stage)
             return k;
     return -1;
 }
 
-static GAP("d") int offered(int object, int identity)     /* gap: 2026-11-19 (variant package pointer) */
+/* The variant package's L1/R1 question (select_variants.c offers a variant on this screen only when this says so):
+ * no character's variants on the stage select (2026-11-19). */
+static GAP("d") int offered(int object, int identity)
 {
-    return list_of(object, identity) >= 0;
+    return 0;
+}
+
+/* The stages this screen offers: those with two or more songs (ST_STAGES, generated) that the main select has unlocked
+ * (stage n < 12 is object n's, Pander's and Robo-Z's included; the added stages are always there). */
+static GAP("d") u32 offered_stages(void)
+{
+    return ST_STAGES & (SCREEN.unlocked_mask | 0xFFFFF000u);
 }
 
 static GAP("b") void sfx(int id)     /* gap: 2026-11-19 */
@@ -163,11 +176,13 @@ static GAP("b") void sfx(int id)     /* gap: 2026-11-19 */
     Sfx_Play(id, -1, -1, -1);
 }
 
-/* A song's weight as the picker reads it (soundtrack_pick.c): bit 7 = explicit, else the registry default. */
+/* A song's weight as the picker reads it (soundtrack_pick.c): bit 7 = explicit, else the registry default; a default
+ * with bit 7 (after_stage_clear, the arcade songs) is 0 until its stage is completed in the one-player game, which
+ * writes it into the tail (GameFlow_FinishMatch, 2026-11-19). */
 static GAP("e") int weight(const StSong *s)      /* gap: 2026-11-18, the arcade songs' data */
 {
     int b = TAIL[1 + s->slot];
-    return b & 0x80 ? b & 0x7F : s->deflt;
+    return b & 0x80 ? b & 0x7F : s->deflt & 0x80 ? 0 : s->deflt;
 }
 
 /* No Xa_SeekFile before the start (2026-11-18): its CdlSeekL waits for the seek to finish (CdControlB, ~20 frames
@@ -219,7 +234,7 @@ static GAP("c") void stop_preview(void)
 static GAP("b") void leaving(void)
 {
     int k;
-    st.ui = GRID;
+    st.ui = STAGE;
     if (SCREEN.fade_timer >= 16 && !st.saved) {
         st.saved = 1;
         for (k = 0; k < SONG_TAIL_SIZE; k++)
@@ -230,28 +245,69 @@ static GAP("b") void leaving(void)
     }
 }
 
-/* The grid: lighting (two or more songs), and Cross/Circle on a lit entry opens its list. */
-static GAP("b") void grid(int side, int pressed)
+/* Straight to the stage select (state 3) once the select has set itself up (state 1): the grid origin centred as in
+ * VERSUS (the heading and the stage panel follow it), the blue across the whole screen (PanelBackground_Draw spans
+ * panel 0's x + 152 to panel 1's x), the icons parked below the screen (state 3 stops them there), the stage panel at
+ * its place, RANDOM's slot never offered (it stands for every stage), the stage cursor on the first offered stage.
+ * StageSelect_Open (80090358) is not used: it scatters the icons, slides the panel and uploads both dancers' portraits,
+ * one of them the idle P2 cursor's. The one-player game type stays, so state 3 draws no dancers, names or VS. */
+static GAP("b") void enter(void)
 {
-    SelectScreenState *s = &SCREEN;
-    SelectCursor *c = &CURSORS[side];
-    int ident = shown_identity(side, c->index), lit = 0, n, k;
-    for (n = 0; n < 24; n++) {
-        int on = (s->unlocked_mask >> n & 1) && list_of(n, n == c->index ? ident : -2) >= 0;
-        ICONS[n].shade = on ? 0x80 : POOL_DIM;
-        lit |= on << n;
+    SelectCursor *c = &CURSORS[2];
+    u32 mask = offered_stages();
+    int k;
+    GROUP->origin.x = 256;
+    PANELS[0].x = PANELS[0].home_x = -152;
+    PANELS[1].x = PANELS[1].home_x = 512;
+    PANELS[2].x = PANELS[2].home_x = 256 - 93;            /* as StageSelect_Open: the grid origin - 93 */
+    PANELS[2].y = PANELS[2].home_y = 79;
+    for (k = 0; k < 24; k++) {
+        ICONS[k].pos.y = 300;
+        ICONS[k].pos.vy = 0;
     }
-    s->selectable_mask = lit;
-    k = list_of(c->index, ident);
-    if (k != st.shown) {                    /* the card previews the hovered entry's list from its top (user) */
-        st.shown = k;
-        st.focus = st.pos = st.marquee = st.marquee_wait = 0;
-        if (k >= 0)
-            st.list = k;
+    RING[ST_RING_SLOTS - 1] = NO_STAGE;                    /* the overlay is reloaded with every select */
+    for (k = 0; !(mask >> RING[k] & 1); k++)
+        ;                                                  /* Heat's stage is always offered */
+    c->index = c->prev_index = k;
+    c->stage_id = RING[k];
+    c->state = CURSOR_CHOOSING;
+    c->anim_timer = 99;                                    /* no decide shake */
+    c->repeat_timer[0] = 0;
+    c->repeat_step[0] = 1;
+    SCREEN.stage_mask = mask;
+    SelectState_EnterStageSelect();
+}
+
+/* The stage select: Left/Right are the native ring (StageCursor_Input); Cross/Circle open the stage's songs instead of
+ * deciding it (the preview shakes as a decided stage does); Triangle leaves for Options as the select's own exit does
+ * (CharacterSelect_Update: fade, exit state 6 and mode 4, which CE_Pool_SelectUpdate turns into Options). */
+static NOINLINE void stage(int side, int pressed)
+{
+    SelectCursor *c = &CURSORS[2];
+    int k;
+    if (!st.entered && SCREEN.state == SELECT_CHOOSING) {
+        st.entered = 1;
+        enter();
     }
-    if (c->state == CURSOR_CHOOSING && (pressed & (PAD_CROSS | PAD_CIRCLE)) && (lit >> c->index & 1) && k >= 0)
-        set_ui(OPENING);
-    strip(side, ~(PAD_CROSS | PAD_CIRCLE | PAD_START | PAD_SELECT | PAD_SQUARE));
+    SCREEN.stage_mask = offered_stages();                  /* every frame: nothing else may add a stage */
+    if (SCREEN.state == SELECT_STAGE && c->state == CURSOR_CHOOSING) {
+        if (pressed & (PAD_CROSS | PAD_CIRCLE)) {
+            k = list_of(c->stage_id);
+            if (k >= 0) {
+                st.list = k;
+                st.focus = st.pos = st.marquee = st.marquee_wait = 0;
+                c->anim_timer = 0;
+                set_ui(OPENING);
+            }
+        } else if ((pressed & PAD_TRIANGLE) && !SCREEN.exiting) {
+            Xa_RequestFade(15);
+            SCREEN.exiting = 1;
+            SCREEN.fade_timer = 0;
+            SCREEN.exit_state = 6;
+            SCREEN.exit_mode = 4;
+        }
+    }
+    strip(side, PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT);  /* the native decide, cancel, exit and variant keys */
 }
 
 static void update(void)
@@ -264,7 +320,6 @@ static void update(void)
         for (k = 0; k < SONG_TAIL_SIZE; k++)
             st.snapshot[k] = TAIL[k];
         st.preview = -1;
-        st.shown = -2;
         st.inited = 1;
     }
     PAD_PRESSED(side ^ 1) = 0;
@@ -283,19 +338,18 @@ static void update(void)
     }
     pressed = PAD_PRESSED(side);
     held = PAD_HELD(side);
-    if (st.ui == GRID) {
-        grid(side, pressed);
-        SOUNDTRACK->open = 0;            /* the name and the variant hint stay */
-        SOUNDTRACK->card = 0x80;         /* no stats on this screen: the card holds the song list (user) */
+    if (st.ui == STAGE) {
+        stage(side, pressed);
+        SOUNDTRACK->open = 0;
         return;
     }
-    strip(side, 0);                 /* the grid and the native exit do not react while the panel is up */
+    strip(side, 0);                 /* the stage ring and the native exit do not react while the box is up */
     SOUNDTRACK->open = 1;
     if (st.ui == OPENING || st.ui == CLOSING) {
         k = ++st.t;
         if (k >= OPEN_FRAMES) {
             st.t = OPEN_FRAMES;
-            st.ui = st.ui == CLOSING ? GRID : LIST;
+            st.ui = st.ui == CLOSING ? STAGE : LIST;
         }
         return;
     }
@@ -382,14 +436,17 @@ static GAP("c") void flat_rect(int x0, int y0, int x1, int y1, u32 bgr, u32 *ot)
     p[5] = (u32)(u16)x1 | (u32)y1 << 16;
 }
 
-/* The card frame stretched to rows top..bottom: the caps unscaled, the middle rows scaled. */
+/* The card frame stretched to rows top..bottom: the caps unscaled, the middle rows scaled; shorter than its two caps
+ * (the box opening or closing) the caps shrink with it, as the difficulty box's scaled frames do. */
 static GAP("c") void card(int x, int top, int bottom)
 {
     const TimSprite *f = CARD_SPRITE;
-    int part, y0, y1, v, h;
+    int part, y0, y1, v, h, cap = (bottom - top) >> 1;
+    if (cap > CAP)
+        cap = CAP;
     for (part = 0; part < 3; part++) {
-        y0 = part == 0 ? top : part == 1 ? top + CAP : bottom - CAP;
-        y1 = part == 0 ? top + CAP : part == 1 ? bottom - CAP : bottom;
+        y0 = part == 0 ? top : part == 1 ? top + cap : bottom - cap;
+        y1 = part == 0 ? top + cap : part == 1 ? bottom - cap : bottom;
         v = part == 0 ? 0 : part == 1 ? CAP : f->h - CAP;
         h = part == 1 ? f->h - 2 * CAP : CAP;
         PolyFT4_DrawRect(CARD_R, CARD_G, CARD_B, x, y0, x + f->w, y1, f->u, f->v + v, f->clut, f->w, h, f->tpage, 0, OT(0x78));
@@ -555,24 +612,27 @@ static GAP("a") void row(const StSong *s, int x, int y, int scale, int shade, in
         shadow(x, y, SHADOW_H, (over < SHADOW_W ? over : SHADOW_W) * SHADOW / SHADOW_W * shade >> 7, 1);
 }
 
-/* The card on this screen always holds the hovered entry's song list instead of the stats (user, 2026-11-18): dark
- * while browsing the grid, brightening over OPEN_FRAMES as the list is selected, dark again as it closes. Layout (user):
- * a menu drawn from the top of the card; the note (cursor) beside the focused title; the list scrolls smoothly only
- * when the focus leaves the view, and a bobbing yellow arrow (Controller Remap's P1/P2 arrow, turned) shows that more
- * titles lie above or below. BAR: room opens under the focused title, the bar draws in from left to right, then the note
- * jumps onto it at its value. Every title and the note are drawn texel for texel with the match's two-pass blending. */
+/* The song box (user, 2026-11-19): nothing on the stage select; once a stage is chosen it opens as the difficulty box
+ * does, full width, its height growing from its middle over OPEN_FRAMES (closing the same way), and the list shows
+ * once it is open. Layout (user, 2026-11-18): a menu drawn from the top of the card; the note (cursor) beside the
+ * focused title; the list scrolls smoothly only when the focus leaves the view, and a bobbing yellow arrow (Controller
+ * Remap's P1/P2 arrow, turned) shows that more titles lie above or below. BAR: room opens under the focused title, the
+ * bar draws in from left to right, then the note jumps onto it at its value. Every title and the note are drawn texel
+ * for texel with the match's two-pass blending. */
 static NOINLINE void draw(void)
 {
     const TimSprite *f = CARD_SPRITE;
-    int x = ACTIVE_SIDE * (0xBC - f->w) + 0xA3, top = CARD_Y, bottom = CARD_Y + f->h, k, lx, rx, gap, focus_y = 0;
-    int vt = top + CAP, vh = f->h - 2 * CAP - ARROW_ROOM, target, scroll, grown, lit, a;   /* from the very top (user) */
+    int x = (CARD_RIGHT - f->w) >> 1, top = CARD_Y, bottom = CARD_Y + f->h, k, lx, rx, gap, focus_y = 0;
+    int vt = top + CAP, vh = f->h - 2 * CAP - ARROW_ROOM, target, scroll, grown, lit, a = 0x80;   /* from the top (user) */
     const StList *l = &st_lists[st.list];
 
-    if (st.ui == GRID && st.shown < 0)
-        return;                                              /* not selectable here: nothing at all (user, 2026-11-18) */
-    card(x, top, bottom);                                    /* Profile_Draw draws no stats and no frame here */
-    lit = st.ui == OPENING ? st.t : st.ui == CLOSING ? OPEN_FRAMES - st.t : st.ui == GRID ? 0 : OPEN_FRAMES;
-    a = DIM + ((0x80 - DIM) * lit >> 3);                     /* the focused title's brightness */
+    if (st.ui == STAGE)
+        return;
+    lit = st.ui == OPENING ? st.t : st.ui == CLOSING ? OPEN_FRAMES - st.t : OPEN_FRAMES;
+    k = f->h * lit / (2 * OPEN_FRAMES);                      /* half the open height */
+    card(x, top + f->h / 2 - k, top + f->h / 2 + k);
+    if (lit < OPEN_FRAMES)
+        return;
     grown = st.ui == BAR ? st.bar_t : 0;                     /* frames since the bar opened */
     gap = BAR_ROOM * (grown > OPEN_FRAMES ? OPEN_FRAMES : grown) >> 3;
     target = st.pos >> 8;                                    /* scroll (pixels): keep the focus and its bar in view */
@@ -600,8 +660,8 @@ static NOINLINE void draw(void)
             continue;                                        /* only whole rows inside the view */
         if (k == st.focus) {
             focus_y = y;
-            skip = lit == OPEN_FRAMES ? 0 : -1;               /* highlighted: marquee and shadows */
-            if (lit == OPEN_FRAMES && (w * TITLE_SCALE * X_STRETCH >> 16) > rx - lx) {   /* marquee while selected */
+            skip = 0;                                         /* highlighted: marquee and shadows */
+            if ((w * TITLE_SCALE * X_STRETCH >> 16) > rx - lx) {   /* marquee while selected */
                 if (st.marquee_wait < MARQUEE_REST)
                     st.marquee_wait++;
                 else if (st.marquee < w - ((rx - lx) << 16) / (TITLE_SCALE * X_STRETCH))
@@ -620,8 +680,8 @@ static NOINLINE void draw(void)
     if (l->count * ROW_STEP + gap - scroll > vh)
         arrow(x + f->w / 2 - 6, bottom - CAP - 12 + k, 1);
     window(OT(0x70), TWIN_ROWS);                             /* linked last: runs before the titles */
-    if (lit < OPEN_FRAMES || !focus_y)
-        return;                                              /* no cursor while browsing */
+    if (!focus_y)
+        return;
     if (st.ui == LIST)                                       /* where the variant hint is (hidden while a list is open) */
         Soundtrack_Hint(480, HINT_ROW, st.preview == st_songs[l->first + st.focus].track);   /* STOP on the song playing */
     if (!(st.ui == BAR && bar(x + (f->w - BAR_W) / 2, focus_y + ROW_STEP / 2 + (gap - BAR_H) / 2 - 5, grown)))
