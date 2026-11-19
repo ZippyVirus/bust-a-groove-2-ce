@@ -1260,6 +1260,17 @@ gate `test_kelly1_port`, `test_kelly1_overlay`. Handoff: `notes/kelly1_port/HAND
   (`eligible_physical`). The final link installs one map byte per logical track (file 5 bits, channel 3 bits);
   `xa_track` in `bag1_ports.json` stays the logical track. Test: `test_xa_track_map` (in the gate). Build worktree tests
   with `BAG2CE_MAIN` set (Pinky pitfall).
+- **A song's own chart on a native stage (2026-11-18; `tools/song_charts.py`, `decomp/main_executable/c_build/song_charts.c`):**
+  Chart_Load asks ChartFor, which keeps the stage's chart unless `Song_Pick(stage)` (this scene's version of the stage's
+  song) is one of `CHART_SOURCES`' tracks; then the chart comes from one archive row (64 bytes per chart, read through the
+  stage window row at chart time). Slot 0 holding another value than Heat's own chart means an added or roster stage is
+  loaded: it keeps its own chart (Kitty-N (1G) still switches its two charts in its stage init). A new song with its own
+  tempo on a BAG2 stage: add `(track, chart bytes)` to a `charts()` source; at most 32 charts. Test: `test_song_charts`.
+- **Arcade songs (2026-11-18, `tools/arcade_songs.py`):** the arcade's six alternates are on their BAG2 stages (SOUNDTRACK
+  25 %, offered after the stage's first play), encoded by the in-repo `tools/xa_encode.py` (no outside encoder; pinned in
+  `tools/audio_assets/arcade_songs.json`). Titles: `tools/song_title.py` NAMES; whole arcade strips (`arcade_lettering.WHOLE`)
+  and mixed-case lettering (`MixedLettering`) exist for them. The title record is compact (one line, u8 track) to fit the
+  timing HUD slots, and the SOUNDTRACK select reserves its band B tag and arrow texels from the title packer.
 - **SOUNDTRACK rows for ports (history; removed 2026-11-18):** `tools/options_menus/soundtrack_ports.c` (CE Options Menus 800A6600..800A6DEF, the unused
   tail of the DEBUG heading slot) extends navigation past the packed controller's last row, opens and stores the popup
   itself and draws the row; CE Options Pages holds the label and a six-entry row-y table for the popup choices. Options

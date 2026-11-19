@@ -106,14 +106,24 @@ class Registry(unittest.TestCase):
         self.assertLessEqual(len(T.entries(doc)), T.CAPACITY)
 
     def test_every_current_song_starts_at_100(self):
-        """User decision 2026-11-18: every song in the game today starts at weight 100 (two versions: 50/50)."""
+        """User decision 2026-11-18: every console and port song starts at weight 100 (two versions: 50/50); the arcade
+        songs (tools/arcade_songs.py, 2026-11-18) take 25 % and are offered after the stage's first play."""
+        import arcade_songs as A
+        arcade = {s['track'] for s in A.table()}
         for g in T.load()['groups']:
-            self.assertEqual(T.default_weights(g), [100] * len(g['entries']), g['name'])
-            self.assertFalse(any(e.get('after_first_play') for e in g['entries']))
+            w = T.default_weights(g)
+            for e, x in zip(g['entries'], w):
+                if e['track'] in arcade:
+                    self.assertEqual((e.get('share'), e.get('after_first_play')), (0.25, True), e)
+                    self.assertAlmostEqual(x / sum(w), 0.25, delta=0.01)
+                else:
+                    self.assertEqual(x, 100, g['name'])
+                    self.assertFalse(e.get('after_first_play'))
 
     def test_the_songs_with_two_versions(self):
         groups = {g['name']: [e['track'] for e in g['entries']] for g in T.load()['groups']}
-        self.assertEqual(groups, {'COMET': [2, 18], 'KELLY': [4, 20], 'SHORTY': [5, 21], 'KITTY-N': [7, 23],
+        self.assertEqual(groups, {'HEAT': [0, 209], 'COMET': [2, 18, 214], 'KELLY': [4, 20, 210], 'SHORTY': [5, 21, 219],
+                                  'KITTY-N': [7, 23], 'BI-O': [9, 202], 'ROBO-Z': [11, 205],
                                   'KELLY (1G)': [16, 19], 'SHORTY (1G)': [200, 203], 'KITTY-N (1G)': [193, 195],
                                   'CAPOEIRA (1G)': [179, 182]})
 
@@ -161,6 +171,7 @@ class Pick(unittest.TestCase):
         """Chance of a version = its weight / its group's sum, under the BIOS LCG (2000 scenes per case)."""
         doc = T.load()
         m = Machine(seed=7)
+        m.tail(22, 0x80 | 0)                                # Comet's arcade song out of this two-version test
         for a, b in ((100, 100), (100, 25), (10, 90), (1, 100)):
             m.tail(0, 0x80 | a)
             m.tail(1, 0x80 | b)
@@ -169,16 +180,17 @@ class Pick(unittest.TestCase):
             p = a / (a + b)
             self.assertAlmostEqual(counts.get(2, 0) / 2000, p, delta=4 * (p * (1 - p) / 2000) ** 0.5 + 0.01, msg=(a, b))
         # the model agrees with what the machine used
-        self.assertEqual(weights_of(doc, 2, m.tail()), [(2, 1), (18, 100)])
+        self.assertEqual(weights_of(doc, 2, m.tail()), [(2, 1), (18, 100), (214, 0)])
 
     def test_a_zero_weight_never_plays_and_all_zero_is_equal(self):
         m = Machine(seed=3)
+        m.tail(23, 0x80 | 0)                                # Kelly's arcade song out of this test
         m.tail(2, 0x80 | 0)
         m.tail(3, 0x80 | 60)
         self.assertEqual(set(self.distribution(m, 4, 300)), {20})
         m.tail(3, 0x80 | 0)
         counts = self.distribution(m, 4, 2000)
-        self.assertAlmostEqual(counts[4] / 2000, 0.5, delta=0.05)
+        self.assertAlmostEqual(counts[4] / 2000, 1 / 3, delta=0.05)   # three versions since the arcade song (2026-11-18)
 
     def test_defaults_are_fifty_fifty_on_an_old_card(self):
         m = Machine(seed=11)
@@ -188,7 +200,7 @@ class Pick(unittest.TestCase):
 
     def test_a_request_outside_the_registry_is_untouched_and_draws_nothing(self):
         m = Machine()
-        for track in (0, 1, 3, 13, 14, 18, 24, 206):
+        for track in (1, 3, 13, 14, 18, 24, 206):
             m.new_scene()
             self.assertEqual(m.pick(track), track)
         self.assertEqual(m.rand_calls, 0)
@@ -197,6 +209,7 @@ class Pick(unittest.TestCase):
         """Retry, Continue, loop restarts and Practice replays ask again without a scene load: the same song,
         no new draw. A scene load rolls again."""
         m = Machine(seed=5)
+        m.tail(22, 0x80 | 0)                                # Comet's arcade song out of this test
         m.new_scene()
         first = m.pick(2)
         calls = m.rand_calls
@@ -256,7 +269,7 @@ class Pick(unittest.TestCase):
         m.new_scene()
         m.pick(5)
         self.assertEqual(m.tail()[5:7], bytes((100, 100)))
-        self.assertEqual(weights_of(T.load(), 5, m.tail()), [(5, 100), (21, 100)])
+        self.assertEqual(weights_of(T.load(), 5, m.tail()), [(5, 100), (21, 100), (219, 67)])   # 219: played once
 
 
 class Hooks(unittest.TestCase):
@@ -362,6 +375,7 @@ class LoadDelays(unittest.TestCase):
 
     def test_xa_path_runs_and_picks_both_versions(self):
         m, ram = self.m, P.song_ram()
+        m.put(ram + 5 + 22, 0x80 | 0, 1)                        # Comet's arcade song out of this two-version test
         counts = {}
         for i in range(400):
             m.put(ram + 1, 0, 1)                               # a new scene

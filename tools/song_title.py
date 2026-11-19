@@ -93,8 +93,12 @@ KOREAN_NAMES = {218: '많이많이', 178: '우리는', 207: 'DOC와 춤을', 215
 import soundtrack_songs
 VARIANT_TRACKS = soundtrack_songs.variant_tracks()
 # Texture-page bins for pieces: (x, y, words). A piece never crosses a page (64 words).
+# Band B keeps two areas free for the SOUNDTRACK select (tools/select_soundtrack.py checks them): its US/JP/KR tags in
+# page 22 texels 208.. (words 436..447) and its scroll arrow in page 20 texels 240.. (words 316..319). 2026-11-18: the
+# arcade titles filled the band far enough to reach them, so the bins stop short of both.
+SELECT_RESERVED = ((436, 448), (316, 320))
 BINS = [(x, 240, 64) for x in range(0, 384, 64)] + [(448, 240, 64), (32, 496, 32)] + \
-       [(x, 496, 64) for x in range(64, 512, 64)]
+       [(x, 496, 64 - sum(hi - lo for lo, hi in SELECT_RESERVED if x <= lo < x + 64)) for x in range(64, 512, 64)]
 BOX_PAD = 2                          # rows of box above/below the ink
 OPTIONS_ENTRY, HUD_ENTRY = 11, 8
 STRIP_ROWS = (3, 19)                # the 16 rows of a one-line title's piece within its strip
@@ -345,7 +349,7 @@ def title_blocks(static=None):
         if source not in drawn:
             drawn[source] = pieces(strip(source))
         width, ps = drawn[source]
-        if len(ps) > 2 or width > 255:
+        if len(ps) > 1 or width > 255:            # one line: the compact record (2026-11-18)
             raise ValueError(f'title for track {track} has {len(ps)} pieces, width {width}')
         made.append((track, name, source, width, ps))
     # 2026-11-18: tracks with the same title (US/JP pairs, "Unknown") share one copy of its pieces in VRAM
@@ -379,7 +383,7 @@ def title_blocks(static=None):
         line = 0
         if len(ps) == 2:
             lines.append((u[1], tp[1], w[1], dx[1], dy[1])); line = len(lines)
-        recs.append(struct.pack('<hBBBBbbBB', track, width, u[0], tp[0], w[0], dy[0], top, bottom - top, line))
+        recs.append(struct.pack('<BBBBBb', track, width, u[0], tp[0], w[0], dy[0]))
         table.append(dict(track=track, width=width, pieces=len(ps), vram=[[(t & 15) * 64 + uu // 4, 496 if t & 16 else 240]
                           for uu, t in zip(u[:len(ps)], tp[:len(ps)])], name=name,
                           source='arcade strip' if source[0] in ('ARC', 'WHOLE') else 'lettered'))
@@ -407,18 +411,15 @@ def header_text(table, recs):
              f'#define SONG_NOTE_W {NOTE_SIZE[0]}', f'#define SONG_NOTE_H {NOTE_SIZE[1]}',
              f'#define SONG_GROWN_W {GROWN_RECT[2]}', f'#define SONG_GROWN_H {GROWN_RECT[3]}',
              '/* One record per titled XA track: its first line\'s texel u and texture page (bit 4 =',
-             ' * the y 256 band) in VRAM, width and dy (from the one-line rows; dx is 0), the',
-             ' * backing box rows from the title origin, and line = 1 + index of a second line',
-             ' * in song_title_lines[] (0: one line). width is the whole title\'s. */',
-             'typedef struct { s16 track; u8 width,u,tpage,w; s8 dy,box_top; u8 box_h,line; } SongTitleRec;',
-             'typedef struct { u8 u,tpage,w,dx; s8 dy; } SongTitleLine;',
+             ' * the y 256 band) in VRAM, width and dy (from the one-line rows; dx is 0). Compact since',
+             ' * 2026-11-18 (the arcade songs\' titles had to fit the timing HUD slots): the track is a u8',
+             ' * (every XA track is < 224; the playing track -1 matches none), one line only, and the',
+             ' * box rows, which title_box never read, are left out. */',
+             'typedef struct { u8 track,width,u,tpage,w; s8 dy; } SongTitleRec;',
              f'#define SONG_TITLE_COUNT {len(recs[0])}',
              f'/* {len(table)} titles: ' + '; '.join(f"{t['track']} {t['name']}" for t in table) + ' */',
              'static const SongTitleRec song_titles[SONG_TITLE_COUNT]={',
-             *['    {' + ','.join(map(str, struct.unpack('<hBBBBbbBB', r))) + '},' for r in recs[0]],
-             '};',
-             f'static const SongTitleLine song_title_lines[{max(1, len(recs[1]))}]={{',
-             *['    {' + ','.join(map(str, l)) + '},' for l in recs[1]],
+             *['    {' + ','.join(map(str, struct.unpack('<BBBBBb', r))) + '},' for r in recs[0]],
              '};',
              '#endif', '']
     return '\n'.join(lines)

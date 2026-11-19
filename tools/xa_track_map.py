@@ -11,8 +11,9 @@ The final link installs decomp/main_executable/c_build/xa_map.c (install(), call
   hooks        800357D0 / 80035810 (Xa_Play channel and file), 80035960 (Xa_SeekFile file): j to 5-word stubs that
                          read XaMap, at 80056B78 (the retail XA length/level/name tables, unread since the CE tables)
   Xa_Init      80035670..800356BC rewritten in place: each name is built by XaName (80010E00) in a template
-                         (8004F518) instead of read from the pointer table 80048F50 and its 28 strings, so those
-                         strings (8004BBC8.., 8001F720.., 80010E00..) and the table are free RAM (PLAN.md s6.5)
+                         (80056BB4) instead of read from the pointer table 80048F50 and its 28 strings, so those
+                         strings (8004BBC8.., 8001F720.., 80010E00..) and the table are free RAM (PLAN.md s6.5);
+                         the template and the chart track list sit after the stubs in block D
 The freed blocks are shared out here (BLOCKS); every block is guarded by its current bytes and checked unreferenced by
 tools/test_xa_track_map.py. B (8001F720) holds Song_Table (tools/soundtrack_pick.py), C (80048F50) and the tail of A
 the chart switch (tools/song_charts.py), the tail of F its track list.
@@ -51,13 +52,15 @@ BLOCKS = dict(
     A=(0x8004BBC8, 0x8004BD0C),   # strings BUST2E01..E18: XaMap [xa_track_map], then ChartRead [song_charts]
     B=(0x8001F720, 0x8001F78C),   # strings BUST2E19..E24: Song_Table [soundtrack_pick]
     C=(0x80048F50, 0x80048FC0),   # the 28-pointer name table: ChartFor [song_charts]
-    D=(0x80056B78, 0x80056BE8),   # retail name pointers (4) + retail XA length/level tables: the three stubs
+    D=(0x80056B78, 0x80056BE8),   # retail name pointers (4) + retail XA length/level tables: the three stubs, the name
+                                  # template [here], ChartTracks [song_charts]
     E=(0x80010E00, 0x80010E50),   # strings BUST2_01..04: XaName
-    F=(0x8004F518, 0x8004F53C),   # unused tail of widescreen's .ws_poly slot: template [here], ChartTracks [song_charts]
 )
+# (The 2026-11-12 map used the tail of widescreen's .ws_poly slot, 8004F518..8004F53C; widescreen's code fills it now.)
 MAP_AT = BLOCKS['A'][0]
 MAP_END = MAP_AT + TRACKS                       # 8004BCA8: ChartRead follows
-TEMPLATE_AT, TEMPLATE_SIZE = BLOCKS['F'][0], 18
+STUBS_SIZE = 60                                 # three 5-word stubs
+TEMPLATE_AT, TEMPLATE_SIZE = BLOCKS['D'][0] + STUBS_SIZE, 18
 NAME_TABLE = BLOCKS['C'][0]
 # Where file k's name string sits (the name table's word k): BUST2_01..04 at 80010E3C, E28, E14, E00 (reverse order),
 # BUST2E01..E18 every 18 bytes from 8004BBC8, BUST2E19..E24 every 18 bytes from 8001F720.
@@ -76,7 +79,7 @@ SYMBOLS = dict(CdSearchFile=0x80040FCC)
 REGIONS = (('loop', LOOP, LOOP_END, ('.text.XaInit_Loop',)),
            ('name', BLOCKS['E'][0], BLOCKS['E'][1], ('.text.XaName',)),
            ('template', TEMPLATE_AT, TEMPLATE_AT + TEMPLATE_SIZE, ('.data.XaNameTemplate',)),
-           ('stubs', BLOCKS['D'][0], BLOCKS['D'][1], ('.text.XaMap_Channel', '.text.XaMap_File', '.text.XaMap_Seek')),
+           ('stubs', BLOCKS['D'][0], BLOCKS['D'][0] + STUBS_SIZE, ('.text.XaMap_Channel', '.text.XaMap_File', '.text.XaMap_Seek')),
            ('map', MAP_AT, MAP_END, ('.rodata.XaMap',)))
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
          '-Os', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector',
@@ -217,13 +220,11 @@ def check_blocks(exe):
             raise ValueError(f'{a:08X}: not the XA name string {s!r}')
     if struct.unpack_from('<28I', exe, off(NAME_TABLE)) != NAME_ADDRESSES:
         raise ValueError('80048F50 is not the 28-entry XA name table')
-    for name in ('D', 'F'):
-        lo, hi = BLOCKS[name]
-        if name == 'D' and exe[off(lo):off(lo) + 16] != struct.pack('<4I', *NAME_ADDRESSES[:4]):
-            raise ValueError('80056B78: not the retail name pointers')
-        start = lo + 16 if name == 'D' else lo
-        if exe[off(start):off(hi)] != retail[off(start):off(hi)]:
-            raise ValueError(f'block {name} ({lo:08X}) was changed by something else')
+    lo, hi = BLOCKS['D']
+    if exe[off(lo):off(lo) + 16] != struct.pack('<4I', *NAME_ADDRESSES[:4]):
+        raise ValueError('80056B78: not the retail name pointers')
+    if exe[off(lo + 16):off(hi)] != retail[off(lo + 16):off(hi)]:
+        raise ValueError(f'block D ({lo:08X}) was changed by something else')
 
 
 def install(exe):
@@ -237,7 +238,7 @@ def install(exe):
             raise ValueError(f'{site:08X}: expected {old:08X}, found {struct.unpack_from("<I", exe, off(site))[0]:08X}')
     code, syms = compile_code()
     for n, lo, hi, _ in REGIONS:
-        if n in ('loop', 'template', 'map'):
+        if n in ('loop', 'map'):
             exe[off(lo):off(lo) + len(code[n])] = code[n]
         else:
             exe[off(lo):off(hi)] = code[n].ljust(hi - lo, b'\0')
@@ -248,7 +249,7 @@ def install(exe):
         lo, hi = BLOCKS[name]
         exe[off(lo):off(hi)] = bytes(hi - lo)
     exe[off(MAP_END):off(BLOCKS['A'][1])] = bytes(BLOCKS['A'][1] - MAP_END)
-    exe[off(TEMPLATE_AT + TEMPLATE_SIZE):off(BLOCKS['F'][1])] = bytes(BLOCKS['F'][1] - TEMPLATE_AT - TEMPLATE_SIZE)
+    exe[off(TEMPLATE_AT + TEMPLATE_SIZE):off(BLOCKS['D'][1])] = bytes(BLOCKS['D'][1] - TEMPLATE_AT - TEMPLATE_SIZE)
     return syms
 
 

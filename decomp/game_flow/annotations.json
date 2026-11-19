@@ -684,8 +684,8 @@
      "entry": "8009999C",
      "name": "Chart_Load",
      "prototype": "void Chart_Load(int chart)",
-     "confidence": "Likely",
-     "evidence": "Reads pointer 0x8004F280[chart] (per-stage chart table, notes/FRIDA_PORT_RESEARCH.md stage loading list) and four header halfwords (8009999C-80099A30); builds 0x1B0 beat times at 0x8005F7E0. Called with *0x8008A2C8 by both scene loaders and with 12 by FeverTime_Begin. 0x8005FBDA (reset here) is the judge beat counter in notes/FRIDA_PORT_RESEARCH.md.",
+     "confidence": "Confirmed",
+     "evidence": "2026-11-18: linked listing 8009999C..80099A40 read for the arcade songs (prologue: table 8004F280 via lui/addiu, sll/addu, lw at 800999C0; then the four header halfwords and the beat-time loop); the chart format (header first beat, duration, beats, intro beats; u16 section words, 0xFFFF end) matches the arcade's charts in u19 (tools/test_song_charts.py). NEW CE: the final link rewrites 800999A0..800999C0 so the table entry goes through ChartFor 80048F50 (tools/song_charts.py). Reads pointer 0x8004F280[chart] (per-stage chart table, notes/FRIDA_PORT_RESEARCH.md stage loading list) and four header halfwords (8009999C-80099A30); builds 0x1B0 beat times at 0x8005F7E0. Called with *0x8008A2C8 by both scene loaders and with 12 by FeverTime_Begin. 0x8005FBDA (reset here) is the judge beat counter in notes/FRIDA_PORT_RESEARCH.md.",
      "comment": "Loads dance chart 'chart': stores start time (0x8005FB5A), duration (0x8005FB44), beat count (0x8005FCA2), header[3] (0x8005FBCC), scoring beats = count - header[3] (0x8005F7D8) and the body pointer (0x8005FBAC/0x8005FBC0). Fills the beat time table 0x8005F7E0[432] with start + round(i * duration / count), resets the beat/measure/turn counters, derives 0x8005FC04 (4-beat length) and 0x8005F7CA (3-beat length) and calls TimingGauge_BuildTimes and TimingGauge_ScaleToPixels(0xB6)."
     },
     {

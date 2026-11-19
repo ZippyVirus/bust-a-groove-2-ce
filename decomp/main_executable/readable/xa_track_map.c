@@ -85,3 +85,31 @@ void Xa_SeekFile(int track)
         while (!CdControlB(CdlSeekL, g_XaFilePos[track >> 3], 0))
             ;
 }
+
+/* 8003564C Xa_Init (Confirmed, every instruction 8003564C..800356F4 read against the candidate listing on
+ * 2026-11-18): waits for libcd, then finds each of the 28 XA files by name and keeps its position.
+ *
+ *     int Xa_Init(void)
+ *     {
+ *         CdlFILE fp;                                    // sp + 0x10
+ *         const char **name = g_XaFileNames;            // 80048F50 (CE; retail 80056B78 held 4 of them)
+ *         CdlLOC *pos = g_XaFilePos;                    // 80038988
+ *         int left;
+ *         while (!CdInit_Ready())                       // 80040DFC polled until non-zero
+ *             ;
+ *         for (left = 27; left >= 0; left--, name++, pos++) {
+ *             while ((unsigned)(CdSearchFile(&fp, *name) + 1) < 2)   // 80040FCC: retry on 0 and -1
+ *                 ;
+ *             *pos = fp.pos;                            // lwl/lwr + swl/swr: the 4-byte CdlLOC
+ *         }
+ *         Xa_Reset();                                   // 800356F8: stop, g_XaTrack = -1, CdlPause (0x0B)
+ *         g_XaVolumeByte = 0x7F;                        // 8008B7D2
+ *         Xa_SetVolume(0x7F);                           // 800359A0
+ *         return 0;
+ *     }
+ *
+ * NEW CE (2026-11-18, decomp/main_executable/c_build/xa_map.c XaInit_Loop + XaName): the loop counts the file
+ * index up from 0 and builds each name in one 18-byte template (\XA\BUST2_0n.XA;1 for 0..3, \XA\BUST2Enn.XA;1 for
+ * 4..27) instead of reading the pointer table and its 28 strings, which are free RAM since (tools/xa_track_map.py).
+ * The search order, the retry rule and the stored positions are unchanged (tools/test_xa_track_map.py runs it).
+ */

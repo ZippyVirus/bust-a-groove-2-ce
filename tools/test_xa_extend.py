@@ -101,13 +101,17 @@ class Extend(unittest.TestCase):
 
 class Policy(unittest.TestCase):
     def test_eligible_channels_are_silent_in_retail(self):
+        """Silent in the retail file; for a file a moved clip left (tools/xa_track_map.py SOURCES, 2026-11-18), silent in
+        its cleared copy: exactly the retail-silent channels plus the channels the clips left."""
+        import xa_track_map as M
         for n in range(1, 25):
             name = f'BUST2E{n:02d}.XA'
             counts = X.audio_counts((X.RETAIL / name).read_bytes())
-            self.assertEqual(X.eligible(name), [ch for ch in range(8) if not counts[ch]])
+            left = {ch for _, src, ch, _, _, _ in M.MOVES if src == name}
+            self.assertEqual(X.eligible(name), sorted({ch for ch in range(8) if not counts[ch]} | left))
         self.assertIn(0, X.eligible('BUST2E22.XA'))
         self.assertIn(3, X.eligible('BUST2E22.XA'))
-        self.assertNotIn(1, X.eligible('BUST2E22.XA'))        # Bi-O's backstory clip (track 201)
+        self.assertIn(1, X.eligible('BUST2E22.XA'))           # Bi-O's backstory clip (track 201) moved to BUST2E02
 
 
 class ShortySongs(unittest.TestCase):

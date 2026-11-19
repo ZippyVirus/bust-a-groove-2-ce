@@ -269,7 +269,14 @@
    "component": "Main Executable",
    "name": "Xa_SeekFile",
    "confidence": "Confirmed",
-   "evidence": "If no track plays (0x8008A350 == -1), retries CD command 0x15 (CdlSeekL) via 800441CC to the position of XA file track/8."
+   "evidence": "If no track plays (0x8008A350 == -1), retries CD command 0x15 (CdlSeekL) via 800441CC to the position of XA file track/8. NEW CE 2026-11-18: 80035960 jumps to XaMap_Seek (the file of the track's physical slot, tools/xa_track_map.py)."
+  },
+  {
+   "address": "8003564C",
+   "component": "Main Executable",
+   "name": "Xa_Init",
+   "confidence": "Confirmed",
+   "evidence": "Listing 8003564C..800356F4 read 2026-11-18 (decomp/main_executable/readable/xa_track_map.c): polls 80040DFC until non-zero, then for 28 files CdSearchFile(sp+0x10, name) (80040FCC, retried while it returns 0 or -1) and copies the CdlLOC into g_XaFilePos 80038988; then 800356F8 (stop/reset), 8008B7D2 = 0x7F, 800359A0(0x7F). Names from the CE pointer table 80048F50 (retail 80056B78). NEW CE 2026-11-18: the loop 80035670..800356BC builds the names with XaName (80010E00) in one template (80056BB4), freeing the 28 strings and the table (tools/xa_track_map.py)."
   },
   {
    "address": "80035A80",

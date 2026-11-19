@@ -81,8 +81,8 @@ def sprites(packets):
 def table():
     """{track: record fields} and the second lines, as compiled into the HUD code."""
     _, _, _, (recs, lines) = S.title_blocks()
-    keys = ('track', 'width', 'u', 'tpage', 'w', 'dy', 'box_top', 'box_h', 'line')
-    return {r[0]: dict(zip(keys, r)) for r in (struct.unpack('<hBBBBbbBB', x) for x in recs)}, lines
+    keys = ('track', 'width', 'u', 'tpage', 'w', 'dy')
+    return {r[0]: dict(zip(keys, r)) for r in (struct.unpack('<BBBBBb', x) for x in recs)}, lines
 
 
 REC, LINES = table()
@@ -207,19 +207,9 @@ class SongTitleTests(unittest.TestCase):
                              [(456 - r['width'], 21 + r['dy'], r['u'], 240, r['w'], r['tpage'])] * 2, track)
             self.assertEqual(len(quads), 2, track)
         self.assertNotEqual((REC[5]['u'], REC[5]['tpage']), (REC[21]['u'], REC[21]['tpage']))   # Comet US / JP
-        # A two-line title (none today; the C keeps the path): record 0 given line 1.
-        line = (40, 4 | 16, 60, 30, 9)                        # u, tpage, w, dx, dy
-        def two_lines(m):
-            at = self.symbols['song_titles']
-            rec = bytearray(m.read(at, 10)); rec[9] = 1; m.write(at, bytes(rec))
-            m.write(self.symbols['song_title_lines'], struct.pack('<4Bb', *line))
-        got, _ = title_sprites(REC[0]['track'], two_lines)
-        x = 456 - REC[0]['width']
-        # (dy is left out: with no real second line the table is all zeros and the compiler
-        # may fold that read; u, w, dx and the page still come from the patched entry)
-        self.assertEqual([(s[0], s[2], s[5], s[8] & 0x1F) for s in got],
-                         [(x, REC[0]['u'], REC[0]['w'], REC[0]['tpage'])] * 2 +
-                         [(x + 30, 40, 60, 4 | 16)] * 2)
+        # Two-line titles were dropped on 2026-11-18 (compact records); every title is one sprite pair.
+        for track in REC:
+            self.assertEqual(len(title_sprites(track)[0]), 2, track)
         none, quads = title_sprites(99)                       # a track without a title
         self.assertEqual((none, quads), ([], []))
 

@@ -19,7 +19,7 @@
  * pointer table (80048F50) of 18-byte strings (80010E00.., 8001F720.., 8004BBC8..), read nowhere else
  * (notes/arcade_songs_20261118/research/ref_scan.py). Xa_Init's search loop (80035670..800356BC, rewritten in place,
  * same 20 words) now builds each name in one template with XaName and searches it, so the strings and the table are
- * free: XaMap 8004BBC8 (224 bytes), XaName 80010E00, the template 8004F518 (unused tail of widescreen's .ws_poly slot).
+ * free: XaMap 8004BBC8 (224 bytes), XaName 80010E00, the template 80056BB4 (after the stubs, in the retail XA tables slot).
  */
 typedef unsigned char u8;
 

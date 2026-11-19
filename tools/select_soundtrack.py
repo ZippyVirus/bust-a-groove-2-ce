@@ -65,9 +65,9 @@ def title_records():
     text = TITLE_DATA.read_text(encoding='utf-8')
     defines = dict(re.findall(r'#define (SONG_\w+) (\S+)', text))
     recs = {}
-    for m in re.finditer(r'\{(-?\d+),(\d+),(\d+),(\d+),(\d+),(-?\d+),(-?\d+),(\d+),(\d+)\}', text):
-        track, width, u, tpage, w, _, _, _, line = map(int, m.groups())
-        recs[track] = (width, u, tpage, w, line)
+    for m in re.finditer(r'\{(\d+),(\d+),(\d+),(\d+),(\d+),(-?\d+)\}', text):   # the compact record (2026-11-18)
+        track, width, u, tpage, w, _ = map(int, m.groups())
+        recs[track] = (width, u, tpage, w, 0)
     return recs, defines
 
 

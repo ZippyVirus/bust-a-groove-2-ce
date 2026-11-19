@@ -7,7 +7,7 @@ each have their own chart, so the final link (tools/relayout.py apply) makes Cha
                             of jal ChartFor; t6/t7/t3 are set after the call instead of before
   install(exe, files)       the chart row (CHART_SOURCES' charts, 64 bytes each) appended to BUST2.BIN as a row of the
                             file directory, then ChartFor (80048F50, block C), ChartRead (8004BCA8, after XaMap in
-                            block A) and ChartTracks (8004F52A, after the XA name template in block F) with the row's
+                            block A) and ChartTracks (80056BC6, after the XA name template in block D) with the row's
                             directory entry compiled in. The blocks are the XA name strings' freed RAM
                             (tools/xa_track_map.py BLOCKS), cleared by xa_track_map.install, which runs first.
 
@@ -45,7 +45,7 @@ def regions():
     import xa_track_map as M
     return (('chart_for', M.BLOCKS['C'][0], M.BLOCKS['C'][1], ('.text.ChartFor',)),
             ('chart_read', M.MAP_END, M.BLOCKS['A'][1], ('.text.ChartRead',)),
-            ('tracks', M.TEMPLATE_AT + M.TEMPLATE_SIZE, M.BLOCKS['F'][1], ('.rodata.ChartTracks',)))
+            ('tracks', M.TEMPLATE_AT + M.TEMPLATE_SIZE, M.TEMPLATE_AT + M.TEMPLATE_SIZE + 18, ('.rodata.ChartTracks',)))
 
 
 def charts():

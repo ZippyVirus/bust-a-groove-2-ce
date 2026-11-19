@@ -1054,14 +1054,11 @@ void CE_IntroHud(int t)
      * end up in g_XaTrackPlaying. A track without a title shows neither name nor note.
      * Name pieces, note, then the box, linked last so it draws first, beneath them. */
     {
-        const SongTitleRec *t=song_titles; const SongTitleLine *l; int i,x;
+        const SongTitleRec *t=song_titles; int i,x;
         for(i=0;i<SONG_TITLE_COUNT;i++,t++) if(t->track==g_XaTrackPlaying) {
             x=SONG_RIGHT-t->width;
             fade_sprite(XY(x,SONG_TOP+t->dy),t->u|SONG_Y<<8,XY(t->w,SONG_H),SONG_CLUT_TITLE,t->tpage,alpha);
-            if(t->line) {
-                l=&song_title_lines[t->line-1];
-                fade_sprite(XY(x+l->dx,SONG_TOP+l->dy),l->u|SONG_Y<<8,XY(l->w,SONG_H),SONG_CLUT_TITLE,l->tpage,alpha);
-            }
+            /* One line per title since 2026-11-18 (compact records; two-line titles had none). */
             song_note(x-NOTE_GAP-SONG_NOTE_W/2,st->timer,alpha);
             title_box(t,x,alpha);
             break;

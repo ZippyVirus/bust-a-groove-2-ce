@@ -25,47 +25,51 @@
 #define SONG_GROWN_W 50
 #define SONG_GROWN_H 32
 /* One record per titled XA track: its first line's texel u and texture page (bit 4 =
- * the y 256 band) in VRAM, width and dy (from the one-line rows; dx is 0), the
- * backing box rows from the title origin, and line = 1 + index of a second line
- * in song_title_lines[] (0: one line). width is the whole title's. */
-typedef struct { s16 track; u8 width,u,tpage,w; s8 dy,box_top; u8 box_h,line; } SongTitleRec;
-typedef struct { u8 u,tpage,w,dx; s8 dy; } SongTitleLine;
-#define SONG_TITLE_COUNT 32
-/* 32 titles: 0 THE HEAT IS ON; 1 HERE COMES TROUBLE; 2 MAGIC TOWER; 3 GOT TO BE HAPPY; 4 MOON LIGHT PARTY; 5 HAPPY HEART IN THE SUNSHINE; 6 ENKA 1; 7 HELLO KITTY; 8 LET THE MUSIC TAKE CONTROL; 9 ZOMBIE HOPPER; 10 ALLEGRETTO BREAK; 11 ACID-LINE; 18 MAGIC TOWER; 20 MOON LIGHT PARTY; 21 HIZASHINO OKUNO HAPPY HEART; 23 HELLO KITTY-N; 24 2BAD; 29 SORA TO UMI TO NIJI NO YUME; 17 POWER; 27 I LUV HAMBURGERS; 200 SHORTY AND THE EZ MOUSE; 203 WARATTE PON; 16 TRANSFORM; 19 TRANSFORM; 25 CHEMICAL LOVE; 26 I KNOW; 206 THE NATURAL PLAYBOY; 193 BUST A GROOVE; 195 AOZORA NO KNIFE; 179 CAPOEIRA; 182 UWASA NO CAPOEIRA; 198 FLY'N TO YOUR SOUL */
+ * the y 256 band) in VRAM, width and dy (from the one-line rows; dx is 0). Compact since
+ * 2026-11-18 (the arcade songs' titles had to fit the timing HUD slots): the track is a u8
+ * (every XA track is < 224; the playing track -1 matches none), one line only, and the
+ * box rows, which title_box never read, are left out. */
+typedef struct { u8 track,width,u,tpage,w; s8 dy; } SongTitleRec;
+#define SONG_TITLE_COUNT 38
+/* 38 titles: 0 THE HEAT IS ON; 1 HERE COMES TROUBLE; 2 MAGIC TOWER; 3 GOT TO BE HAPPY; 4 MOON LIGHT PARTY; 5 HAPPY HEART IN THE SUNSHINE; 6 ENKA 1; 7 HELLO KITTY; 8 LET THE MUSIC TAKE CONTROL; 9 ZOMBIE HOPPER; 10 ALLEGRETTO BREAK; 11 ACID-LINE; 18 MAGIC TOWER; 20 MOON LIGHT PARTY; 21 HIZASHINO OKUNO HAPPY HEART; 23 HELLO KITTY-N; 24 2BAD; 29 SORA TO UMI TO NIJI NO YUME; 17 POWER; 27 I LUV HAMBURGERS; 200 SHORTY AND THE EZ MOUSE; 203 WARATTE PON; 16 TRANSFORM; 19 TRANSFORM; 25 CHEMICAL LOVE; 26 I KNOW; 206 THE NATURAL PLAYBOY; 193 BUST A GROOVE; 195 AOZORA NO KNIFE; 179 CAPOEIRA; 182 UWASA NO CAPOEIRA; 198 FLY'N TO YOUR SOUL; 209 Dragon Breaker; 214 BLADE; 210 Debt Girl; 219 Cookie Cookie; 202 Over Shade; 205 Unknown */
 static const SongTitleRec song_titles[SONG_TITLE_COUNT]={
-    {0,92,0,21,92,0,1,15,0},
-    {1,135,0,5,135,0,1,15,0},
-    {2,84,172,4,84,0,1,15,0},
-    {3,106,0,19,106,0,1,15,0},
-    {4,115,136,5,115,0,1,15,0},
-    {5,185,0,1,185,0,1,15,0},
-    {6,40,168,22,40,0,1,15,0},
-    {7,77,176,3,77,0,1,15,0},
-    {8,182,0,2,182,0,1,15,0},
-    {9,97,108,19,97,0,1,15,0},
-    {10,122,124,17,122,0,1,15,0},
-    {11,57,188,1,57,0,1,15,0},
-    {18,84,0,22,84,0,1,15,0},
-    {20,115,136,7,115,0,1,15,0},
-    {21,194,0,0,194,0,0,16,0},
-    {23,87,92,21,87,0,1,15,0},
-    {24,30,220,18,30,0,1,15,0},
-    {29,176,0,3,176,0,1,15,0},
-    {17,43,208,19,43,0,1,15,0},
-    {27,112,0,18,112,0,1,15,0},
-    {200,169,0,4,169,0,1,15,0},
-    {203,84,84,22,84,0,1,15,0},
-    {16,71,184,2,71,0,1,15,0},
-    {19,71,180,21,71,0,1,15,0},
-    {25,94,96,20,94,0,1,15,0},
-    {26,43,192,20,43,0,1,15,0},
-    {206,134,0,7,134,0,1,15,0},
-    {193,95,0,20,95,0,1,15,0},
-    {195,108,112,18,108,0,1,15,0},
-    {179,60,196,0,60,0,1,15,0},
-    {182,126,128,16,126,0,1,15,0},
-    {198,123,0,17,123,0,1,15,0},
-};
-static const SongTitleLine song_title_lines[1]={
+    {0,92,0,21,92,0},
+    {1,135,0,5,135,0},
+    {2,84,172,4,84,0},
+    {3,106,108,18,106,0},
+    {4,115,136,5,115,0},
+    {5,185,0,1,185,0},
+    {6,40,216,18,40,0},
+    {7,77,176,3,77,0},
+    {8,182,0,2,182,0},
+    {9,97,0,19,97,0},
+    {10,122,124,17,122,0},
+    {11,57,0,23,57,0},
+    {18,84,172,4,84,0},
+    {20,115,136,5,115,0},
+    {21,194,0,0,194,0},
+    {23,87,0,22,87,0},
+    {24,30,172,22,30,0},
+    {29,176,0,3,176,0},
+    {17,43,192,20,43,0},
+    {27,112,136,7,112,0},
+    {200,169,0,4,169,0},
+    {203,84,88,22,84,0},
+    {16,71,184,21,71,0},
+    {19,71,184,21,71,0},
+    {25,94,96,20,94,0},
+    {26,43,60,23,43,0},
+    {206,134,0,7,134,0},
+    {193,95,0,20,95,0},
+    {195,108,0,18,108,0},
+    {179,60,196,0,60,0},
+    {182,126,128,16,126,0},
+    {198,123,0,17,123,0},
+    {209,97,100,19,97,0},
+    {214,42,104,23,42,0},
+    {210,55,200,19,55,0},
+    {219,89,92,21,89,0},
+    {202,72,184,2,72,0},
+    {205,59,188,1,59,0},
 };
 #endif

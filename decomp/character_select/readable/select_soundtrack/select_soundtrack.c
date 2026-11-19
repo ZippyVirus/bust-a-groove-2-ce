@@ -162,7 +162,7 @@ static NOINLINE void sfx(int id)
 }
 
 /* A song's weight as the picker reads it (soundtrack_pick.c): bit 7 = explicit, else the registry default. */
-static NOINLINE int weight(const StSong *s)
+static GAP("c") int weight(const StSong *s)      /* gap: 2026-11-18, the arcade songs' data */
 {
     int b = TAIL[1 + s->slot];
     return b & 0x80 ? b & 0x7F : s->deflt;
@@ -191,7 +191,7 @@ static GAP("f") void save(void)
     MemCard_SaveRetry(0);
 }
 
-static NOINLINE void strip(int side, int keep)
+static GAP("b") void strip(int side, int keep)     /* gap: 2026-11-18 */
 {
     PAD_PRESSED(side) &= keep;
     PAD_HELD(side) &= keep;
@@ -347,7 +347,7 @@ static void update(void)
 
 /* ---------------------------------------------------------------- drawing */
 
-static NOINLINE u32 *prim(int words, u32 *ot)
+static GAP("f") u32 *prim(int words, u32 *ot)     /* gap: 2026-11-18 */
 {
     u32 *p = (u32 *)PRIM_NEXT;
     PRIM_NEXT = p + words + 1;
@@ -358,7 +358,7 @@ static NOINLINE u32 *prim(int words, u32 *ot)
 
 /* Rows 240..255 (title bands A and B) end at their page's edge, where a polygon's v cannot reach 256: the texture
  * window maps v 0..15 onto them (timing_display.c TWIN_ROWS). Linked around a group: set last, reset first. */
-static NOINLINE void window(u32 *ot, u32 word)
+static GAP("e") void window(u32 *ot, u32 word)     /* gap: 2026-11-18 */
 {
     prim(1, ot)[1] = word;
 }

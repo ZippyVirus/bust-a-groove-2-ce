@@ -73,6 +73,9 @@ class ExecutableImage(unittest.TestCase):
                 uc.mem_write(a[0] & 0x1FFFFFFF, bytes((n, 0x40 + n, 0x80 + n, 0)))
         for fn in (CD_CONTROL, CD_CONTROL_B, CD_SEARCH):                  # succeed at once
             u.mem_write(fn - 0x80000000, struct.pack('<2I', 0x03E00008, 0x24020001))
+        # BIOS A0 functions (Song_Pick's rand, entered at 0xA0 with t1 = 0x2F): return 0, so a group's roll keeps its
+        # default track (the entry weights of an unset save tail favour it at r = 0)
+        u.mem_write(0xA0, struct.pack('<2I', 0x03E00008, 0x24020000))
         for fn in (CD_CONTROL, CD_CONTROL_B, CD_SEARCH):
             u.hook_add(UC_HOOK_CODE, hook, begin=fn, end=fn)
         return u, calls

@@ -77,16 +77,14 @@ class Image:
 
 
 def pair_list(exe):
-    """The (logical, physical) pairs a built executable carries (xa_track_map.PAIRS_AT), or [] for a retail-layout exe."""
+    """(logical, physical) for every track the executable's map moves, or [] for a retail-layout exe. Reads the full
+    224-byte map (2026-11-18, xa_track_map.MAP_AT); the 2026-11-12 pair-list layout is no longer built."""
     import xa_track_map as M
-    hook = struct.unpack_from('<I', exe, EXE_AT(M.SITE_CHANNEL))[0]
-    if hook == M.OLD_CHANNEL:
-        return []                                                   # unpatched Xa_Play: identity
-    out, at = [], EXE_AT(M.PAIRS_AT)
-    while exe[at] and len(out) < M.MAX_PAIRS:
-        out.append((exe[at], exe[at + 1]))
-        at += 2
-    return out
+    hook = struct.unpack_from('<I', exe, EXE_AT(0x800357D0))[0]
+    if hook == 0x32230007:                                          # unpatched Xa_Play (andi v1, s1, 7): identity
+        return []
+    table = exe[EXE_AT(M.MAP_AT):EXE_AT(M.MAP_AT) + M.TRACKS]
+    return [(t, p) for t, p in enumerate(table) if t != p]
 
 
 def track_hashes(image_path):
