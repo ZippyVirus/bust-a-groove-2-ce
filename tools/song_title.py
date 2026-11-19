@@ -89,7 +89,7 @@ NAMES = {0: 'THE HEAT IS ON', 1: 'HERE COMES TROUBLE', 2: 'MAGIC TOWER', 3: 'GOT
 KOREAN_NAMES = {218: '많이많이', 178: '우리는', 207: 'DOC와 춤을', 215: '여름 이야기', 196: '그래', 213: '3!4!',
                 194: '이브의 경고', 180: 'LOVE IS', 204: 'We Are The Future', 212: '행복',
                 # no strip in the arcade (Pander and Robo-Z are not on its stage select): Pander's from the user
-                # (2026-11-19), Robo-Z's the wiki's other Korean title by elimination; lettered (HangulLettering)
+                # (2026-11-19), Robo-Z's the wiki's other Korean title (user-confirmed); lettered (HangulLettering)
                 211: '맨발의 청춘', 217: '현명한 선택'}
 # Song versions (2026-11-18): {version track: its stage's default track}, from the song registry (tools/soundtrack_songs.json,
 # Options > SOUND OPTION > SOUNDTRACK); was the TWEAKS > SOUNDTRACK US/JP list ALT_TRACK.

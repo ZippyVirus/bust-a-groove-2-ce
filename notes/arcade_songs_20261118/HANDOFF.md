@@ -65,7 +65,7 @@ What changed, in one line each (details in the files' headers):
 2. **Unknown:** lettered in the alternates' mixed case ("Unknown"); U and w come from the fallback font (no strip has
    them). Preview: `notes/arcade_songs_20261118/runtime/shots/` intro screenshots.
 3. **Pander's and Robo-Z's Korean songs** (no strip, no ROM name): the user named Pander's **맨발의 청춘** (2026-11-19);
-   Robo-Z's is the wiki's other Korean title, **현명한 선택**, by elimination (not confirmed by the user or the ROM). Both are
+   Robo-Z's is the wiki's other Korean title, **현명한 선택** (by elimination; confirmed by the user 2026-11-19). Both are
    lettered in Hangul (`arcade_lettering.HangulLettering`: Malgun Gothic Bold fitted to the Hangul strips' syllable box,
    pitch, word space and stroke weight; compared against the lettering of two existing strips). Preview of all twelve
    Korean titles: `runtime/shots/korean_titles_preview.png`. Korean titles stay in Hangul.
