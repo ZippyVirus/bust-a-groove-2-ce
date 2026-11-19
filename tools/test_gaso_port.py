@@ -167,6 +167,7 @@ class GasoPortTests(unittest.TestCase):
         for gap, first, rows in S.OLD_PARTS:            # the first import's misplaced copy is gone
             # 2026-11-18: the freed 800A8330 copy now holds the SOUNDTRACK preloader (and zeros after it)
             n = 8 + 88 * rows
+            # 2026-11-18: the freed 800A8330 copy now holds the SOUNDTRACK preloader (and zeros after it)
             want = (preload + bytes(n))[:n] if gap == ST.PRELOAD else bytes(n)
             self.assertEqual(get(gap, 8 + 88 * rows), want)
         self.assertEqual(get(S.IDENTITY, len(S.identity_code())), S.identity_code())

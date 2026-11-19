@@ -48,8 +48,8 @@ typedef struct { char *name; s16 a, b, c, d, e; u8 u, v; s16 w, h; unsigned shor
 void Soundtrack_SelectPreload(void)
 {
     static const s16 band_a[4] = { 0, 240, 512, 16 }, band_b[4] = { 32, 496, 480, 16 };
-    static const s16 tag_rect[4] = TAG_RECT, arrow_rect[4] = ARROW_RECT, arrow_clut_rect[4] = ARROW_CLUT_RECT;
     u32 *child;
+    int k;
 
     if (CE_MARKER == 5) {
         do                          /* as the match's HUD pack loader (8003227C) */
@@ -62,12 +62,15 @@ void Soundtrack_SelectPreload(void)
             Archive_GetChild(BUFFER, TITLE_CHILD, &child);
             LoadImage(band_b, child);
             DrawSync(0);
-            /* then the US / JP / KR tags into band B page 22's free texels and the scroll arrow (page 20's tail) with its
-             * CLUT under the title CLUT rows: free on this screen (select_soundtrack.py tag_strips / arrow_data) */
-            LoadImage(tag_rect, tag_pixels);
-            LoadImage(arrow_rect, arrow_pixels);
-            LoadImage(arrow_clut_rect, arrow_clut);
-            DrawSync(0);
+            /* then the SOUNDTRACK art (HUD pack child ART_CHILD, song_title.py install): the US / JP / KR tags into band B
+             * page 22's free texels, the scroll arrow (page 20's tail), the controller hint beside band B, and their CLUTs
+             * under the title CLUT rows, all free on this screen (select_soundtrack.py art_layout) */
+            if (((u32 *)BUFFER)[1] > ART_CHILD) {
+                Archive_GetChild(BUFFER, ART_CHILD, &child);
+                for (k = 0; k < ART_UPLOADS; k++)
+                    LoadImage(art_rect[k], (const u8 *)child + art_offset[k]);
+                DrawSync(0);
+            }
         }
     }
     Gaso_SelectSetup();
@@ -93,5 +96,20 @@ void Soundtrack_SmallText(const char *text, int x, int y, int right)
                          sheet->v + g[1], sheet->clut + LABEL_PALETTE * 0x40, g[2], table[2], sheet->tpage, 0,
                          (u32 *)(*(u8 * volatile *)LINKED_ORDERING_TABLE + 0x6C));   /* the bar's slot: under the note (0x68), user */
         a += g[2];
+    }
+}
+
+/* The SOUNDTRACK list's controller hint, "Triangle PLAY  Square STOP" in the Options screen's own prompt art (tools/
+ * soundtrack_hint_art.py), drawn texel for texel with its end at x where the variant hint ends (user, 2026-11-18), icons
+ * 14 rows from y, words centred on them. NEW CE. */
+void Soundtrack_Hint(int x, int y)
+{
+    const short *p;
+    int k;
+    x -= HINT_W;
+    for (k = 0; k < 4; k++) {
+        p = hint_piece[k];
+        PolyFT4_DrawRect(0x80, 0x80, 0x80, x + p[5], y + p[6], x + p[5] + p[2], y + p[6] + p[3], p[0], p[1], p[4], p[2],
+                         p[3], HINT_TPAGE, 0, *(u32 * volatile *)LINKED_FONT_OT_TOP);
     }
 }

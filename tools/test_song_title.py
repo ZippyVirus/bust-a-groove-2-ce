@@ -343,7 +343,9 @@ class SongTitleTests(unittest.TestCase):
         retail = S.kids(S.kids(archive)[S.HUD_ENTRY])
         self.assertEqual(S.kids(pack)[:11], retail)
         band_a, band_b, table, recs = S.title_blocks(S.static_block(archive))
-        self.assertEqual(S.kids(pack)[11:], [band_a, band_b])
+        # child 13 (2026-11-18): the SOUNDTRACK select's art, uploaded by its preloader; a match loads 11 and 12 only
+        import select_soundtrack
+        self.assertEqual(S.kids(pack)[11:], [band_a, band_b, select_soundtrack.art_layout()[0]])
         a = np.frombuffer(band_a, '<u2').reshape(S.H, 512)
         self.assertEqual(a[:, S.STATIC_X:S.STATIC_X + S.STATIC_W].tobytes(), S.static_block(archive))
         self.assertEqual(S.HEADER.read_text(), S.header_text(receipt['titles'], recs))

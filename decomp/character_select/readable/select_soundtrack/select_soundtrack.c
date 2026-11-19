@@ -67,6 +67,7 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define BAR_ROOM        28       /* rows the opened bar and its labels add under the focused title */
 #define BAR_DELAY       4        /* frames the room takes to open before the bar draws in */
 #define BAR_GROW        10       /* frames the bar takes to draw in from left to right; then the note jumps onto it */
+#define HINT_ROW        214      /* the controller hint's top row (the variant hint's text sits at 219) */
 #define LABEL_GAP       6        /* rows between the bar and its end labels (clear of the note riding on the bar) */
 #define LABEL_INSET     2        /* the labels' inset from the bar's two ends, the same at both */
 #define POOL_DIM        0x30     /* icon brightness of a dark entry (the pool editor's) */
@@ -305,18 +306,17 @@ static void update(void)
             sfx(SFX_MOVE);
         }
         k = st_songs[l->first + st.focus].track;
-        if (pressed & PAD_SQUARE) {                         /* preview; again on the same song: stop */
-            if (st.preview == k) {
-                stop_preview();
-            } else {
-                st.preview = k;
-                play(0x100 | k);
-            }
+        if (pressed & PAD_TRIANGLE) {                       /* Triangle PLAY, Square STOP (the hint; user, 2026-11-18) */
+            st.preview = k;
+            play(0x100 | k);
+            sfx(SFX_OK);
+        } else if (pressed & PAD_SQUARE) {
+            stop_preview();
             sfx(SFX_OK);
         } else if (pressed & PAD_CROSS) {
             st.value = weight(&st_songs[l->first + st.focus]) << 8;
             set_ui(BAR);
-        } else if (pressed & PAD_TRIANGLE) {
+        } else if (pressed & PAD_CIRCLE) {                  /* Circle closes the list (Triangle now plays) */
             stop_preview();
             set_ui(CLOSING);
         }
@@ -447,6 +447,7 @@ static GAP("e") void pill(int x0, int y0, int x1, int h, u32 bgr)
 /* Small text in the stats font at 3/4 size, as CHANGE VARIANT: L1/R1 (soundtrack_preload.c: resident in CE Select
  * Assets and Hooks, linked by tools/select_soundtrack.py; the package had no room). */
 void Soundtrack_SmallText(const char *text, int x, int y, int right);
+void Soundtrack_Hint(int x, int y);                      /* soundtrack_preload.c: Triangle PLAY  Square STOP */
 #define small_text Soundtrack_SmallText
 
 /* The bar under the focused title: a thin rounded bar, dark green surround, light green fill from the left to the 8.8
@@ -621,6 +622,8 @@ static NOINLINE void draw(void)
     window(OT(0x70), TWIN_ROWS);                             /* linked last: runs before the titles */
     if (lit < OPEN_FRAMES || !focus_y)
         return;                                              /* no cursor while browsing */
+    if (st.ui == LIST)                                       /* where the variant hint is (hidden while a list is open) */
+        Soundtrack_Hint(480, HINT_ROW);
     if (!(st.ui == BAR && bar(x + (f->w - BAR_W) / 2, focus_y + ROW_STEP / 2 + (gap - BAR_H) / 2 - 5, grown)))
         note(x + INSET, focus_y);                            /* beside the title until it jumps onto the drawn bar */
 }

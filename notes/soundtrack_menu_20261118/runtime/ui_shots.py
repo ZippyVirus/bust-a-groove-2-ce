@@ -47,10 +47,13 @@ time.sleep(.12); s('bar_drawing')
 time.sleep(.5); s('bar_note_labels')
 hold('Left', 1.0); s('bar_moved')
 tap('Triangle', .6); s('back_to_list')
-tap('Triangle', 1.0); s('closed_grid')
+tap('Triangle', 1.5); s('list_playing_hint')
+print('preview track', read(XA, 2, signed=True))
+tap('Square', 1.0); print('after stop', read(XA, 2, signed=True))
+tap('Circle', 1.0); s('closed_grid')
 choose(5); tap('Cross', 1.0); time.sleep(3.0); s('shorty_marquee_left_shadow')
 time.sleep(1.0); s('shorty_marquee_later')
-tap('Triangle', 1.0)
+tap('Circle', 1.0)
 crops = [Image.open(n).crop((420, 420, 760, 990)) for n in names]
 w, h = crops[0].size
 rows = (len(crops) + 5) // 6

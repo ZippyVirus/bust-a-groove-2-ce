@@ -379,7 +379,7 @@ def header_text(table, recs):
 
 
 def install(archive):
-    """Build step (tools/build.py, after hud_hints): the HUD pack gains children 11 and 12."""
+    """Build step (tools/build.py, after hud_hints): the HUD pack gains children 11 and 12 (and 13, the SOUNDTRACK art)."""
     from hiro_jp import table as toc_of, room
     band_a, titles, table, recs = title_blocks(static_block(archive))
     if not HEADER.is_file() or HEADER.read_text() != header_text(table, recs):
@@ -392,7 +392,9 @@ def install(archive):
     if len(old) != STATIC_CHILD:
         raise ValueError(f'HUD pack has {len(old)} children; expected the retail {STATIC_CHILD}')
     from build_frida_model import dfs
-    new = dfs(old + [band_a, titles])
+    import select_soundtrack                         # child 13: the SOUNDTRACK select's art (NEW CE 2026-11-18): the select
+    art = select_soundtrack.art_layout()[0]           # preloader uploads it; a match loads only children 11 and 12
+    new = dfs(old + [band_a, titles, art])
     if kids(new)[:STATIC_CHILD] != old:
         raise AssertionError('HUD pack children changed while appending')
     out = bytearray(archive)

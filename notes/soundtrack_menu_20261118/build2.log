@@ -1,32 +1,32 @@
 ﻿python.exe : ...
-At line:4 char:315
+At line:1 char:570
 + ... r.py apply; & $py tools\ce_build.py build --experiment community --ou ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (...:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
 ----------------------------------------------------------------------
-Ran 3 tests in 0.288s
+Ran 3 tests in 0.265s
 
 OK
 ...............
 ----------------------------------------------------------------------
-Ran 15 tests in 0.097s
+Ran 15 tests in 0.085s
 
 OK
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 0.590s
+Ran 9 tests in 0.533s
 
 OK
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 1.456s
+Ran 14 tests in 1.663s
 
 OK
 ..........
 ----------------------------------------------------------------------
-Ran 10 tests in 7.068s
+Ran 10 tests in 7.146s
 
 OK
 C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\bag2gltf.py:45: ResourceWarning: 
@@ -51,7 +51,7 @@ CE\\.claude\\worktrees\\opus-soundtrack-menu-feature-6afafb\\tools\\bag2_primtab
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 .................
 ----------------------------------------------------------------------
-Ran 35 tests in 26.468s
+Ran 35 tests in 25.956s
 
 OK
 Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
@@ -79,7 +79,7 @@ WARNING: System duration > 71 minutes
   hiro_jp: 8 texture pages, 61 icon sheets, 4 model entries, 4 overlays with smoke, select icon art offset (-1, 0), 1 select package icon sheet
   restored Hiro JPN model, textures, attack and select icons, and cigarette smoke
 archive compacted: 14013 unreferenced sectors removed, 44213 left
-relinked: 20333 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+relinked: 20335 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
 built C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\BAG2_build\tests\soundtrack-2\BAG2CE_USA.bin
 manifest: C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\BAG2_build\tests\soundtrack-2\MANIFEST.txt
 .......................................................................................................................
@@ -91,11 +91,11 @@ manifest: C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6
 .......................................................................................................................
 ....................................................
 ----------------------------------------------------------------------
-Ran 885 tests in 299.321s
+Ran 885 tests in 296.694s
 
 OK
 archive compacted: 14013 unreferenced sectors removed, 44213 left
-relinked: 20333 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+relinked: 20335 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
 BAG1 compatibility checks passed: Frida, Hamm, Gas-O, Heat (BAG1), Strike (BAG1), Burger Dog, Kelly (BAG1), Shorty (BAG1), Hiro (BAG1), Kitty-N (BAG1), Capoeira (BAG1), Robo-Z (BAG1)
 .C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\bag2gltf.py:45: ResourceWarning: 
 unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 
@@ -119,7 +119,7 @@ CE\\.claude\\worktrees\\opus-soundtrack-menu-feature-6afafb\\tools\\bag2_primtab
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ..
 ----------------------------------------------------------------------
-Ran 3 tests in 0.780s
+Ran 3 tests in 0.817s
 
 OK
 Test build: OneDrive ROM copy skipped. Output: C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\BAG2_build\tests\soundtrack-2
