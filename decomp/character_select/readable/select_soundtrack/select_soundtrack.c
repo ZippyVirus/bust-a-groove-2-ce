@@ -28,7 +28,8 @@
 #include "select_soundtrack.h"
 
 typedef struct { s8 object, identity; u8 first, count; } StList;
-typedef struct { u8 track, slot, title, tag, deflt, pad; u16 beat_first, beat_len; } StSong;  /* beat: XA ticks, 8.8 */
+typedef struct { u8 track, slot, title, tag, deflt, beat; } StSong;   /* beat: st_beats index (6 bytes since 2026-11-19) */
+typedef struct { u16 first, len; } StBeat;                           /* XA ticks, 8.8 */
 typedef struct { u8 width, u, tpage, w; } StTitle;
 #include "soundtrack_data.h"                /* generated: st_lists, st_songs, st_titles, tag/label strings */
 
@@ -197,7 +198,7 @@ static GAP("b") void strip(int side, int keep)     /* gap: 2026-11-18 */
     PAD_HELD(side) &= keep;
 }
 
-static NOINLINE void set_ui(int ui)
+static GAP("h") void set_ui(int ui)     /* gap: 2026-11-19 */
 {
     st.ui = ui;
     st.t = st.bar_t = st.hold = 0;
@@ -409,7 +410,7 @@ static GAP("d") void note(int x, int y)
     u32 *ot = OT(0x68);
     for (k = 0; k < ST_SONGS; k++)
         if (st_songs[k].track == track)
-            first = st_songs[k].beat_first, len = st_songs[k].beat_len;
+            first = st_beats[st_songs[k].beat].first, len = st_beats[st_songs[k].beat].len;
     if (len > 0 && clock >= first && (k = (clock - first) % len) < 16 << 8)
         grow = ((16 << 8) - k) * 3 >> 12;                   /* 16 ticks after a beat: up to +3 px a side, then settle */
     window(ot, TWIN_OFF);

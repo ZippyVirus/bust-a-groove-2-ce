@@ -35,7 +35,10 @@ child 11 = band A, (0,240) 512x16 words: pieces plus the static block; child 12 
 (32,496) 480x16 words. The SongTitleRec table is compiled into the timing HUD C
 (song_title_data.h, song_titles[]).
 
-Every title is resident for the whole match: the stage cannot tell which song will play
+Stage slot (2026-11-19): the Korean arcade songs' titles do not fit the bands with the rest, and every stage has
+exactly one, so the bands keep one slot (SONG_SLOT) that CE_SongTitle_Load fills for the stage being loaded from HUD
+pack child 14, writing that title's record into song_titles[]'s last entry. Every other title is resident for the
+whole match: the stage cannot tell which song will play
 (added stages share host stage 0 and are chosen by marker, CPU identity or roster), but
 the intro can, from g_XaTrackPlaying, looking it up in song_titles[] (one SongTitleRec per
 titled track, compiled into the HUD code). An earlier version kept table and drawing code in
@@ -83,14 +86,24 @@ NAMES = {0: 'THE HEAT IS ON', 1: 'HERE COMES TROUBLE', 2: 'MAGIC TOWER', 3: 'GOT
          # the alternates' mixed case. Pander's and Robo-Z's Korean songs have no strip either: "Unknown" until the
          # user picks their titles (notes/arcade_songs_20261118/HANDOFF.md).
          209: 'Dragon Breaker', 214: 'BLADE', 210: 'Debt Girl', 219: 'Cookie Cookie', 202: 'Over Shade', 205: 'Unknown'}
-# The Korean songs' titles (step 8 of notes/arcade_songs_20261118/PLAN.md). Not in NAMES yet: with them every title no
-# longer fits the two resident VRAM bands (1,025 of 928 words after sharing; measured 2026-11-18), so they wait for a
-# loader that uploads only the current stage's arcade titles.
+# The Korean songs' titles (step 8 of notes/arcade_songs_20261118/PLAN.md, 2026-11-19). With them every title no longer
+# fits the two resident VRAM bands (1,025 of 928 words after sharing; measured 2026-11-18), and every stage has exactly
+# one Korean song, so they are SLOT titles: the bands keep one SLOT_W-word slot, CE_SongTitle_Load uploads the current
+# stage's Korean title into it from HUD pack child SLOT_CHILD (one slot image per stage) and copies that title's record
+# from the child's header into RAM (CE_SlotTitle): slot titles have no record in song_titles[]. The SOUNDTRACK select
+# shows them from its own VRAM (tools/select_soundtrack.py korean_layout).
 KOREAN_NAMES = {218: '많이많이', 178: '우리는', 207: 'DOC와 춤을', 215: '여름 이야기', 196: '그래', 213: '3!4!',
                 194: '이브의 경고', 180: 'LOVE IS', 204: 'We Are The Future', 212: '행복',
                 # no strip in the arcade (Pander and Robo-Z are not on its stage select): Pander's from the user
                 # (2026-11-19), Robo-Z's the wiki's other Korean title (user-confirmed); lettered (HangulLettering)
                 211: '맨발의 청춘', 217: '현명한 선택'}
+NAMES.update(KOREAN_NAMES)
+SLOT_TRACKS = set(KOREAN_NAMES)
+SLOT_CHILD = 14                     # HUD pack child: 32 x 8-byte heads (the title's record, 0, 0), then 32 images
+SLOT_STRIDE = 1024                  # bytes per image (SLOT_W words x 16 rows, padded: the loader shifts, never multiplies)
+SLOT_STAGE_IDS = 32                 # stage ids the header covers (natives, the hidden characters' 12..17, the rest none)
+SLOT_HEAD = 8 * SLOT_STAGE_IDS
+SECRET_STAGES = 0x80052E14          # retail byte table: hidden character 12..17 -> the stage it plays on
 # Song versions (2026-11-18): {version track: its stage's default track}, from the song registry (tools/soundtrack_songs.json,
 # Options > SOUND OPTION > SOUNDTRACK); was the TWEAKS > SOUNDTRACK US/JP list ALT_TRACK.
 import soundtrack_songs
@@ -342,22 +355,59 @@ def static_block(archive):
 
 
 def place(widths):
-    """First fit, widest first: piece index -> (x, y) in BINS."""
+    """Piece index -> (x, y) in BINS. First fit, widest first, as before 2026-11-19; when that fails (the bands are 99 %
+    full with the stage slot), an exhaustive search over bins (widest piece first, bins of equal free room tried once).
+    Deterministic: the same widths always give the same places."""
+    words = [(w + 3) // 4 for w in widths]
+    order = sorted(range(len(widths)), key=lambda i: (-words[i], i))
     free = [list(b) for b in BINS]
     at = {}
-    for i in sorted(range(len(widths)), key=lambda i: -widths[i]):
-        words = (widths[i] + 3) // 4
+    for i in order:
         for b in free:
-            if b[2] >= words:
-                at[i] = (b[0], b[1]); b[0] += words; b[2] -= words; break
+            if b[2] >= words[i]:
+                at[i] = (b[0], b[1]); b[0] += words[i]; b[2] -= words[i]; break
         else:
-            raise ValueError('song title pieces do not fit the VRAM bins')
+            break
+    else:
+        return at
+    room = [b[2] for b in BINS]
+    choice, failed = {}, set()
+
+    def visit(k):
+        if k == len(order):
+            return True
+        key = (k, tuple(sorted(room)))
+        if key in failed:
+            return False
+        i, seen = order[k], set()
+        for n in range(len(room)):
+            if room[n] < words[i] or room[n] in seen:
+                continue
+            seen.add(room[n]); room[n] -= words[i]; choice[i] = n
+            if visit(k + 1):
+                return True
+            room[n] += words[i]
+        failed.add(key)
+        return False
+    if sum(words) > sum(room) or not visit(0):
+        raise ValueError('song title pieces do not fit the VRAM bins')
+    x = [b[0] for b in BINS]
+    at = {}
+    for i in order:
+        n = choice[i]
+        at[i] = (x[n], BINS[n][1]); x[n] += words[i]
     return at
 
 
-def title_blocks(static=None):
-    """(band A bytes, child 12 bytes = table + band B, table rows). Band A carries the
-    static block when it is given (install); without it that area stays zero."""
+_LAYOUT = []
+
+
+def layout():
+    """(made, placed, first, slot): every title drawn once per source; the base titles' pieces and one slot of SLOT_W words
+    placed in the bands (first fit, widest first); slot = (vx, vy, words), the place every slot title's record points at.
+    Cached: the lettering is slow and every caller wants the same result."""
+    if _LAYOUT:
+        return _LAYOUT[0]
     made, drawn = [], {}
     for track, name, source in titles():
         if source not in drawn:
@@ -367,12 +417,25 @@ def title_blocks(static=None):
             raise ValueError(f'title for track {track} has {len(ps)} pieces, width {width}')
         made.append((track, name, source, width, ps))
     # 2026-11-18: tracks with the same title (US/JP pairs, "Unknown") share one copy of its pieces in VRAM
-    order = list(drawn)
+    slot_sources = {s for track, _, s, _, _ in made if track in SLOT_TRACKS}
+    if slot_sources & {s for track, _, s, _, _ in made if track not in SLOT_TRACKS}:
+        raise ValueError('a slot title shares its source with a resident title')
+    order = [s for s in drawn if s not in slot_sources]
     flat = [a for s in order for a, _, _ in drawn[s][1]]
-    placed = place([a.shape[1] for a in flat])
+    slot_words = max((drawn[s][1][0][0].shape[1] + 3) // 4 for s in slot_sources)
+    placed = place([a.shape[1] for a in flat] + [slot_words * 4])
     first, k = {}, 0
     for s in order:
         first[s] = k; k += len(drawn[s][1])
+    slot = (*placed[len(flat)], slot_words)
+    _LAYOUT.append((made, placed, first, slot))
+    return _LAYOUT[0]
+
+
+def title_blocks(static=None):
+    """(band A bytes, child 12 bytes = table + band B, table rows). Band A carries the
+    static block when it is given (install); without it that area stays zero. The slot stays zero in the bands."""
+    made, placed, first, (sx, sy, swords) = layout()
     bands = {240: np.zeros((H, BAND_A[2]), np.uint16), 496: np.zeros((H, BAND_B[2]), np.uint16)}
     origin = {240: BAND_A[0], 496: BAND_B[0]}
     if static is not None:
@@ -381,27 +444,80 @@ def title_blocks(static=None):
     for track, name, source, width, ps in made:
         u, tp, w, dx, dy = [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]
         ink = []
+        slot = track in SLOT_TRACKS
         for i, (a, x, y) in enumerate(ps):
-            vx, vy = placed[first[source] + i]
+            vx, vy = (sx, sy) if slot else placed[first[source] + i]
             u[i], tp[i] = vx % 64 * 4, vx // 64 | (16 if vy >= 256 else 0)
             w[i], dx[i], dy[i] = a.shape[1], x, y
-            words = (a.shape[1] + 3) // 4
-            block = np.zeros((H, words * 4), np.uint8); block[:, :a.shape[1]] = a
-            x0 = vx - origin[vy]
-            bands[vy][:, x0:x0 + words] = pack4(block)
+            if not slot:
+                words = (a.shape[1] + 3) // 4
+                block = np.zeros((H, words * 4), np.uint8); block[:, :a.shape[1]] = a
+                x0 = vx - origin[vy]
+                bands[vy][:, x0:x0 + words] = pack4(block)
             rows = np.flatnonzero((a > 0).any(axis=1))
             ink += [y + rows[0], y + rows[-1]]
-        top, bottom = min(ink) - BOX_PAD, max(ink) + BOX_PAD + 1
         if dx[0] != 0:
             raise ValueError(f'title for track {track}: its first line does not start the title')
         line = 0
         if len(ps) == 2:
             lines.append((u[1], tp[1], w[1], dx[1], dy[1])); line = len(lines)
-        recs.append(struct.pack('<BBBBBb', track, width, u[0], tp[0], w[0], dy[0]))
+        if not slot:                                 # a slot title's record travels in the slot child (slot_child)
+            recs.append(struct.pack('<BBBBBb', track, width, u[0], tp[0], w[0], dy[0]))
         table.append(dict(track=track, width=width, pieces=len(ps), vram=[[(t & 15) * 64 + uu // 4, 496 if t & 16 else 240]
-                          for uu, t in zip(u[:len(ps)], tp[:len(ps)])], name=name,
+                          for uu, t in zip(u[:len(ps)], tp[:len(ps)])], name=name, slot=slot,
                           source='arcade strip' if source[0] in ('ARC', 'WHOLE') else 'lettered'))
     return bands[240].astype('<u2').tobytes(), bands[496].astype('<u2').tobytes(), table, (recs, lines)
+
+
+def slot_pad(n):
+    """Zero records before the slot entry so that it starts on a 4-byte boundary (6-byte records)."""
+    return next(k for k in range(2) if (n + k) * 6 % 4 == 0)
+
+
+def slot_stage_of():
+    """{stage id 0..SLOT_STAGE_IDS-1: the native stage it plays on}: natives are themselves, the hidden characters'
+    ids 12..17 their retail stage (SECRET_STAGES, read from the retail executable), every other id none."""
+    retail = (ROOT / 'extracted/USA/SLUS_011.59').read_bytes()
+    at = 0x800 + SECRET_STAGES - 0x80010000
+    out = {s: s for s in range(12)}
+    for k, stage in enumerate(retail[at:at + 6]):
+        if stage >= 12:
+            raise ValueError(f'secret stage table entry {k}: {stage}')
+        out[12 + k] = stage
+    return out
+
+
+def slot_child():
+    """HUD pack child SLOT_CHILD: SLOT_STAGE_IDS 8-byte heads {the title's SongTitleRec (track, width, u, tpage, w, dy)
+    pointing at the slot, 0, 0} (all zero = no slot title for that stage id), then one image per stage id every
+    SLOT_STRIDE bytes (SLOT_W words x 16 rows, the stage's Korean title left-aligned; zero = none)."""
+    import arcade_songs
+    made, _, _, (sx, sy, swords) = layout()
+    stage_of_track = {s['track']: s['stage'] for s in arcade_songs.table()}
+    by_stage = {}
+    for track, name, source, width, ps in made:
+        if track in SLOT_TRACKS:
+            stage = stage_of_track[track]
+            if stage in by_stage:
+                raise ValueError(f'stage {stage} has two slot titles ({by_stage[stage][0]}, {track})')
+            a, dx, dy = ps[0]
+            rec = struct.pack('<BBBBBb', track, width, sx % 64 * 4, sx // 64 | (16 if sy >= 256 else 0), a.shape[1], dy)
+            by_stage[stage] = (track, a, rec)
+    head = bytearray(SLOT_HEAD)
+    for sid, stage in slot_stage_of().items():
+        if stage in by_stage:
+            head[8 * sid:8 * sid + 8] = by_stage[stage][2] + bytes(2)
+    if swords * H * 2 > SLOT_STRIDE:
+        raise ValueError(f'a {swords}-word slot image does not fit SLOT_STRIDE')
+    images = bytearray()
+    stage_of = slot_stage_of()
+    for sid in range(SLOT_STAGE_IDS):
+        block = np.zeros((H, swords * 4), np.uint8)
+        if stage_of.get(sid) in by_stage:
+            a = by_stage[stage_of[sid]][1]
+            block[:, :a.shape[1]] = a
+        images += pack4(block).astype('<u2').tobytes().ljust(SLOT_STRIDE, b'\0')
+    return bytes(head) + bytes(images)
 
 
 def header_text(table, recs):
@@ -430,17 +546,31 @@ def header_text(table, recs):
              ' * (every XA track is < 224; the playing track -1 matches none), one line only, and the',
              ' * box rows, which title_box never read, are left out. */',
              'typedef struct { u8 track,width,u,tpage,w; s8 dy; } SongTitleRec;',
-             f'#define SONG_TITLE_COUNT {len(recs[0])}',
-             f'/* {len(table)} titles: ' + '; '.join(f"{t['track']} {t['name']}" for t in table) + ' */',
-             'static const SongTitleRec song_titles[SONG_TITLE_COUNT]={',
+             '/* The stage slot (2026-11-19): one title per stage (the Korean arcade song) is uploaded here from child',
+             ' * SONG_SLOT_CHILD at load: SONG_SLOT_STAGES 8-byte heads by stage id (that title\'s SongTitleRec, 0, 0),',
+             ' * then an image per stage id every SONG_SLOT_STRIDE bytes. Its record is copied to CE_SlotTitle. */',
+             f'#define SONG_SLOT_CHILD {SLOT_CHILD}',
+             f'#define SONG_SLOT {{{layout()[3][0]}, {layout()[3][1]}, {layout()[3][2]}, {H}}}',
+             f'#define SONG_SLOT_STAGES {SLOT_STAGE_IDS}',
+             f'#define SONG_SLOT_HEAD {SLOT_HEAD}',
+             f'#define SONG_SLOT_STRIDE {SLOT_STRIDE}',
+             f'#define SONG_TITLE_COUNT {len(recs[0]) + slot_pad(len(recs[0])) + 1}',
+             f'#define SONG_SLOT_ENTRY {len(recs[0]) + slot_pad(len(recs[0]))}',
+             f'/* {len(table)} titles: ' + '; '.join(f"{t['track']} {t['name']}" for t in table)
+             .encode('ascii', 'backslashreplace').decode() + ' */',          # the header stays ASCII (Hangul escaped)
+             '/* Not const: the last entry is the stage slot\'s, written at load (4-aligned; zero records track 0, which',
+             ' * the Heat record before them always matches first). */',
+             'static SongTitleRec __attribute__((aligned(4))) song_titles[SONG_TITLE_COUNT]={',
              *['    {' + ','.join(map(str, struct.unpack('<BBBBBb', r))) + '},' for r in recs[0]],
+             *['    {0,0,0,0,0,0},' for _ in range(slot_pad(len(recs[0])) + 1)],
              '};',
              '#endif', '']
     return '\n'.join(lines)
 
 
 def install(archive):
-    """Build step (tools/build.py, after hud_hints): the HUD pack gains children 11 and 12 (and 13, the SOUNDTRACK art)."""
+    """Build step (tools/build.py, after hud_hints): the HUD pack gains children 11 and 12 (and 13, the SOUNDTRACK art;
+    14, the stage slot's titles)."""
     from hiro_jp import table as toc_of, room
     band_a, titles, table, recs = title_blocks(static_block(archive))
     if not HEADER.is_file() or HEADER.read_text() != header_text(table, recs):
@@ -455,7 +585,7 @@ def install(archive):
     from build_frida_model import dfs
     import select_soundtrack                         # child 13: the SOUNDTRACK select's art (NEW CE 2026-11-18): the select
     art = select_soundtrack.art_layout()[0]           # preloader uploads it; a match loads only children 11 and 12
-    new = dfs(old + [band_a, titles, art])
+    new = dfs(old + [band_a, titles, art, slot_child()])   # child 14: the stage slot's titles (2026-11-19)
     if kids(new)[:STATIC_CHILD] != old:
         raise AssertionError('HUD pack children changed while appending')
     out = bytearray(archive)
@@ -474,6 +604,7 @@ def install(archive):
                    hud_pack_bytes=len(new), moved=where != offset,
                    band_a_sha256=hashlib.sha256(kids(new)[STATIC_CHILD]).hexdigest(),
                    titles_sha256=hashlib.sha256(titles).hexdigest(),
+                   slot=list(layout()[3]), slot_sha256=hashlib.sha256(kids(new)[SLOT_CHILD]).hexdigest(),
                    arcade_rom_sha256=hashlib.sha256(rom()).hexdigest(),
                    source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                    lettering_sha256=hashlib.sha256((ROOT / 'tools/arcade_lettering.py').read_bytes()).hexdigest())
@@ -510,6 +641,7 @@ def preview(out):
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(errors='backslashreplace')         # Hangul titles on a cp932 console
     _, _, table, recs = title_blocks()
     HEADER.write_text(header_text(table, recs), newline='\n')
     print('wrote', HEADER.relative_to(ROOT), table)

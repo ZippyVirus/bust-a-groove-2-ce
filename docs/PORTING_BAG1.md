@@ -1271,6 +1271,11 @@ gate `test_kelly1_port`, `test_kelly1_overlay`. Handoff: `notes/kelly1_port/HAND
   `tools/audio_assets/arcade_songs.json`). Titles: `tools/song_title.py` NAMES; whole arcade strips (`arcade_lettering.WHOLE`)
   and mixed-case lettering (`MixedLettering`) exist for them. The title record is compact (one line, u8 track) to fit the
   timing HUD slots, and the SOUNDTRACK select reserves its band B tag and arrow texels from the title packer.
+  The twelve Korean songs (2026-11-19) use the **stage slot**: one 26-word slot in the title bands that
+  CE_SongTitle_Load fills with the loaded stage's Korean title from HUD pack child 14 (and writes its record into
+  song_titles[]'s last entry); the SOUNDTRACK select shows them from its own VRAM right of the controller hint
+  (`select_soundtrack.korean_layout`). Hangul without an arcade strip is lettered by `HangulLettering`. A future title
+  that does not fit the bands must be a slot title (one per stage) or find VRAM of its own: the bands are 99 % full.
 - **SOUNDTRACK rows for ports (history; removed 2026-11-18):** `tools/options_menus/soundtrack_ports.c` (CE Options Menus 800A6600..800A6DEF, the unused
   tail of the DEBUG heading slot) extends navigation past the packed controller's last row, opens and stores the popup
   itself and draws the row; CE Options Pages holds the label and a six-entry row-y table for the popup choices. Options

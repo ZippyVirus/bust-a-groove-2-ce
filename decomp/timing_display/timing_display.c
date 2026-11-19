@@ -883,6 +883,9 @@ extern int Archive_GetChild(void *archive,int index,void *child);
 extern void DrawSync(int mode);
 #undef g_XaTrackPlaying
 extern s16 g_XaTrackPlaying; /* @0x8008A350 */
+#undef g_StageId
+extern s16 g_StageId; /* @0x8005FB56 */
+extern u8 CE_StageMarker; /* @0x8002ED49 */
 
 enum { SONG_RIGHT=456,        /* right edge of the name: mirrors STAGE's x 0x38 */
        SONG_TOP=21,           /* block top; its ink centre meets the label's (y 29) */
@@ -904,14 +907,31 @@ enum { SONG_RIGHT=456,        /* right edge of the name: mirrors STAGE's x 0x38 
  * where each title's pieces sit. */
 void CE_SongTitle_Load(void *buffer,u8 *scratch)
 {
-    static const s16 band_a[4]=SONG_BAND_A,band_b[4]=SONG_BAND_B;
-    u32 *child;
+    /* Children 11 (band A: pieces and the static block), 12 (band B) and 14 (the stage slot, NEW CE 2026-11-19).
+     * Every stage has one Korean arcade song; the slot gets its title for the stage being loaded: the Debug Stage
+     * Select marker (0x80 | stage, 13 -> 0, as CE_SelectedStage reads it in Match_Prepare) or g_StageId, which the 1P
+     * route, VS and Practice set before this call. The slot child holds an 8-byte head per stage id (that title's
+     * record and 0, 0; the hidden characters' 12..17 as the stage they play on, the rest zero) and an image per stage
+     * id every SONG_SLOT_STRIDE bytes; the record goes into song_titles[SONG_SLOT_ENTRY] (the overlay's RAM; a
+     * 4-aligned spare entry, track 0 when empty: Heat's own record comes first, so it never matches), where
+     * CE_IntroHud's scan finds it. A wrong stage only leaves the Korean title out: the record names its own track. One
+     * loop for the three uploads keeps the timing HUD inside its slots. */
+    static const s16 rect[3][4]={SONG_BAND_A,SONG_BAND_B,SONG_SLOT};
+    u32 *child,*slot=(u32 *)&song_titles[SONG_SLOT_ENTRY]; unsigned k,s;
     Match_LoadSharedArchive(buffer,scratch);
-    if(*(u32*)(scratch+4)<=SONG_TITLE_CHILD) return;   /* a pack without the CE children */
-    Archive_GetChild(scratch,SONG_STATIC_CHILD,&child);
-    LoadImage(band_a,child); DrawSync(0);              /* pieces and the static block */
-    Archive_GetChild(scratch,SONG_TITLE_CHILD,&child);
-    LoadImage(band_b,child); DrawSync(0);
+    slot[0]=0;                                             /* track 0: no slot title */
+    for(k=0;k<3;k++) {
+        if(*(u32*)(scratch+4)<=SONG_STATIC_CHILD+k+(k>>1)) return;    /* 11, 12, 14; a pack without them: done */
+        Archive_GetChild(scratch,SONG_STATIC_CHILD+k+(k>>1),&child);
+        if(k==2) {
+            s=(u8)g_StageId;
+            if(CE_StageMarker&0x80) { s=CE_StageMarker&0x7F; if(s==13) s=0; }
+            if(s>=SONG_SLOT_STAGES || !(u8)child[2*s]) return;
+            slot[0]=child[2*s]; ((u16 *)slot)[2]=(u16)child[2*s+1];
+            child+=(SONG_SLOT_HEAD+s*SONG_SLOT_STRIDE)/4;
+        }
+        LoadImage(rect[k],child); DrawSync(0);
+    }
 }
 
 /* A packet of `words` words after its tag, linked at the front of top-table
@@ -1054,7 +1074,7 @@ void CE_IntroHud(int t)
      * end up in g_XaTrackPlaying. A track without a title shows neither name nor note.
      * Name pieces, note, then the box, linked last so it draws first, beneath them. */
     {
-        const SongTitleRec *t=song_titles; int i,x;
+        const SongTitleRec *t=song_titles; int i,x;      /* the last entry is the stage slot's (2026-11-19) */
         for(i=0;i<SONG_TITLE_COUNT;i++,t++) if(t->track==g_XaTrackPlaying) {
             x=SONG_RIGHT-t->width;
             fade_sprite(XY(x,SONG_TOP+t->dy),t->u|SONG_Y<<8,XY(t->w,SONG_H),SONG_CLUT_TITLE,t->tpage,alpha);

@@ -307,6 +307,65 @@ class SongTitleTests(unittest.TestCase):
             self.assertEqual([d for _, _, d in loads], [scratch + offsets[11], scratch + offsets[12]])
             self.assertEqual(len([c for c in calls if c[0] == T.BINDINGS['DrawSync']]), 2)
 
+    def slot_load(self, stage, marker=0):
+        """CE_SongTitle_Load on a pack with all four CE children; returns (LoadImage calls, the slot entry's bytes)."""
+        from build_frida_model import dfs
+        children = [bytes(4)] + [bytes([i]) * 8 for i in range(1, 11)]
+        slot = S.slot_child()
+        pack = dfs(children + [bytes(512 * 16 * 2), bytes(480 * 16 * 2), bytes(8), slot])
+        m = Machine(True)
+        scratch, calls = 0x80100000, []
+        m.write(scratch, pack)
+        m.put(0x8005FB56, stage, 'h')                         # g_StageId
+        m.put(0x8002ED49, marker, 'B')                        # the Debug Stage Select marker
+        entry = self.symbols['song_titles'] + 6 * S.slot_pad(len(REC)) + 6 * len(REC)
+        m.write(entry, bytes((0xAA,)) * 6)                    # stale: the load must rewrite it
+        names = ('Match_LoadSharedArchive', 'LoadImage', 'DrawSync')
+        for name in names:
+            m.write(T.BINDINGS[name], struct.pack('<2I', 0x03E00008, 0))
+        def hook(u, address, size, data):
+            if address == T.BINDINGS['LoadImage']:
+                calls.append((struct.unpack('<4h', m.read(u.reg_read(UC_MIPS_REG_A0), 8)), u.reg_read(UC_MIPS_REG_A1)))
+        m.u.hook_add(UC_HOOK_CODE, hook)
+        m.call(self.symbols['CE_SongTitle_Load'], 0x800DDF88, scratch)
+        offsets = [o for o, _ in struct.iter_unpack('<II', pack[8:8 + 8 * 15])]
+        return calls, m.read(entry, 6), scratch + offsets[S.SLOT_CHILD], slot, m
+
+    def test_stage_slot_upload(self):
+        """Every stage id gets its own Korean title (2026-11-19); the hidden characters' stages their host's; the Debug
+        Stage Select marker wins over g_StageId (13 -> 0, as CE_SelectedStage); other stages get none."""
+        import arcade_songs
+        kr = {s['stage']: s['track'] for s in arcade_songs.table() if s['set'] == 'kr_main'}
+        alias = S.slot_stage_of()
+        slot_rect = S.layout()[3]
+        for stage, marker, want in [(s, 0, s) for s in range(12)] + [(12 + k, 0, alias[12 + k]) for k in range(6)] + \
+                                   [(9, 0x80 | 2, 2), (9, 0x80 | 13, 0), (20, 0, None), (31, 0, None), (40, 0, None)]:
+            calls, rec, child, slot, _ = self.slot_load(stage, marker)
+            if want is None:
+                self.assertEqual(len(calls), 2, stage)          # the two bands only
+                self.assertEqual(rec[0], 0, stage)              # track 0: no slot title
+                continue
+            sid = marker & 0x7F if marker & 0x80 else stage
+            sid = 0 if marker & 0x80 and sid == 13 else sid
+            self.assertEqual(len(calls), 3, stage)
+            self.assertEqual(calls[2][0], (slot_rect[0], slot_rect[1], slot_rect[2], S.H), stage)
+            self.assertEqual(calls[2][1], child + S.SLOT_HEAD + sid * S.SLOT_STRIDE, stage)
+            self.assertEqual(rec, slot[8 * sid:8 * sid + 6], stage)
+            self.assertEqual(rec[0], kr[want], stage)
+
+    def test_slot_title_draws_only_its_own_track(self):
+        calls, rec, child, slot, m = self.slot_load(2)        # Comet's stage: DOC (track 207) in the slot
+        track = rec[0]
+        m.put(self.state, 200, 'h'); m.put(self.state + 2, 128, 'B')
+        got = sprites(m.intro(300, beat_index=2, beats_left=8, game_type=2, track=track))
+        x = 456 - rec[1]
+        self.assertEqual([(s[0], s[2], s[5], s[8] & 0x1F) for s in got],
+                         [(x, rec[2], rec[4], rec[3] & 0x1F)] * 2)
+        other = next(t for t in S.SLOT_TRACKS if t != track)   # another stage's Korean song: no title, no note
+        self.assertEqual(sprites(m.intro(300, beat_index=2, beats_left=8, game_type=2, track=other)), [])
+        heat = sprites(m.intro(300, beat_index=2, beats_left=8, game_type=2, track=0))   # Heat's own title still wins
+        self.assertEqual(heat[0][2], REC[0]['u'])
+
     def test_assets(self):
         note, grown, palette = S.notes()
         self.assertEqual((note.shape, grown.shape), ((16, 26), (32, 50)))
@@ -335,7 +394,7 @@ class SongTitleTests(unittest.TestCase):
         band_a, band_b, table, recs = S.title_blocks(S.static_block(archive))
         # child 13 (2026-11-18): the SOUNDTRACK select's art, uploaded by its preloader; a match loads 11 and 12 only
         import select_soundtrack
-        self.assertEqual(S.kids(pack)[11:], [band_a, band_b, select_soundtrack.art_layout()[0]])
+        self.assertEqual(S.kids(pack)[11:], [band_a, band_b, select_soundtrack.art_layout()[0], S.slot_child()])
         a = np.frombuffer(band_a, '<u2').reshape(S.H, 512)
         self.assertEqual(a[:, S.STATIC_X:S.STATIC_X + S.STATIC_W].tobytes(), S.static_block(archive))
         self.assertEqual(S.HEADER.read_text(), S.header_text(receipt['titles'], recs))

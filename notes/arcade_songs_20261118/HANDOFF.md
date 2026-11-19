@@ -24,13 +24,36 @@ first play) and show their arcade titles in the match intro and the SOUNDTRACK l
 | Bi-O | Over Shade (NEO BIO, 019) | 202 | BUST2E22 ch2 | 154 s / 129 |
 | Robo-Z | Unknown (NEO ROBOZ, 023) | 205 | BUST2E22 ch5 | 150 s / 189 |
 
-**Built but not offered yet (step 8, the Korean twelve):** all twelve Korean songs are encoded, on the disc, mapped,
-charted (the chart row holds all 18) and have length/level entries. They have no registry entry and no title, so nothing
-can pick them. Two limits stop them, both measured: (1) every title no longer fits the two resident VRAM bands (1,025 of
-928 words even with shared copies); the fix the plan named is a title loader that uploads only the current stage's
-arcade titles (timing HUD C, about 190 bytes of slot room left after this work); (2) `Song_Table` grows to 42 entries
-(eight new groups need their native entries too), 127 bytes, larger than any freed block (B holds 108). Their titles are
-ready in `tools/song_title.py` `KOREAN_NAMES`.
+**Step 8, the Korean twelve (2026-11-19): delivered.** Each stage's Korean song is in its SOUNDTRACK group (25 %, after
+the stage's first play; five new groups STRIKE, TSUTOMU, PANDER, HIRO, CAPOEIRA, save slots 25..41), plays with its arcade
+chart and shows its title:
+
+| Stage | Korean song | Track | Stage | Korean song | Track |
+|---|---|---|---|---|---|
+| Heat | 많이많이 | 218 | Pander | 맨발의 청춘 (lettered) | 211 |
+| Strike | 우리는 | 178 | Kitty-N | 이브의 경고 | 194 |
+| Comet | DOC와 춤을 | 207 | Hiro | LOVE IS | 180 |
+| Tsutomu | 여름 이야기 | 215 | Bi-O | We Are The Future | 204 |
+| Kelly | 그래 | 196 | Capoeira | 행복 | 212 |
+| Shorty | 3!4! | 213 | Robo-Z | 현명한 선택 (lettered) | 217 |
+
+How the two blockers were solved:
+- **Titles: the stage slot.** All titles no longer fit the two resident bands (1,025 of 912 usable words), but every
+  stage has exactly one Korean song. The bands keep one 26-word slot (band B x 192); `CE_SongTitle_Load` (timing HUD C)
+  uploads the loaded stage's Korean title into it from HUD pack child 14 (an 8-byte head per stage id 0..31, then an image
+  per stage id every 1,024 bytes) and writes that title's record into `song_titles[]`'s last entry, which the intro's
+  unchanged scan finds. The stage is the Debug Stage Select marker (as `CE_SelectedStage` reads it) or `g_StageId`
+  (1P route, VS and Practice set it before the call); hidden characters' stage ids 12..17 map to the stages they play on
+  (retail table 80052E14). A wrong stage only leaves the title out (the record names its own track). The SOUNDTRACK
+  select shows the Korean titles from its own VRAM (x 549..752, rows 496..511, right of the controller hint; free on
+  that screen), uploaded by the preloader with the rest of its art. Fitting it: the six alternates and every other title
+  now pack with an exhaustive search when first fit fails (bands 99 % full); the timing HUD's upload became one loop;
+  the select package's song record shrank from 10 to 6 bytes (beat timing via a small table) and one function moved
+  into a new row-212 gap h (800F5DC0, the tail of Capoeira (1G)'s preview slot).
+- **Song_Table: block B grows to 192 bytes.** After the six E19..E24 name strings, block B continues into the rest of the
+  retail dead range they were put in (hamm_studio CAVES 8001F720+192: three retail functions). Checked on the build: no
+  pointer, lui pair, j/jal or branch anywhere reaches 8001F720..8001F7DF, and the tail still holds the retail bytes (the
+  install guards both). `Song_Table` is 129 of 192 bytes.
 
 What changed, in one line each (details in the files' headers):
 - **Full XA track map** (`tools/xa_track_map.py`, `decomp/main_executable/c_build/xa_map.c`): one byte per logical track
@@ -61,7 +84,8 @@ What changed, in one line each (details in the files' headers):
 
 ## Decisions taken without the user (please confirm)
 
-1. **Two arcade songs on one stage:** each gets 25 % (`share: 0.25`); only matters for the Korean step.
+1. **Two arcade songs on one stage** (Heat, Comet, Kelly, Shorty, Bi-O, Robo-Z): each gets 25 % (`share: 0.25`), so e.g.
+   Comet's four songs are 25 % each and Heat's native song 50 %, each arcade song 25 %. Not confirmed by the user.
 2. **Unknown:** lettered in the alternates' mixed case ("Unknown"); U and w come from the fallback font (no strip has
    them). Preview: `notes/arcade_songs_20261118/runtime/shots/` intro screenshots.
 3. **Pander's and Robo-Z's Korean songs** (no strip, no ROM name): the user named Pander's **맨발의 청춘** (2026-11-19);
@@ -69,7 +93,7 @@ What changed, in one line each (details in the files' headers):
    lettered in Hangul (`arcade_lettering.HangulLettering`: Malgun Gothic Bold fitted to the Hangul strips' syllable box,
    pitch, word space and stroke weight; compared against the lettering of two existing strips). Preview of all twelve
    Korean titles: `runtime/shots/korean_titles_preview.png`. Korean titles stay in Hangul.
-4. Tags: the alternates carry tag JP (shown only where two titles of a list are equal: Robo-Z's two "Unknown" later).
+4. Tags: the alternates carry tag JP, the Korean songs KR (shown only where two titles of a list are equal; none are).
 
 ## Evidence
 
@@ -94,8 +118,10 @@ What changed, in one line each (details in the files' headers):
   rule; Chart_Load patch and chart row in the image; ChartFor on the R3000 model for Fever, every native pick, added
   stage on slot 0, every chart track, Heat), `test_xa_encode` (bit-exact round trip, framing, resampler, SNR, pins).
 - Changed expectations (each because this feature changes the behaviour): `test_soundtrack_songs` (arcade entries 25 %
-  after first play; groups; arcade entry pinned to 0 in two-version tests; all-zero Kelly is 1/3),
-  `test_xa_extend` (cleared bases), `test_song_title` (compact record; the two-line case removed).
+  after first play; groups; arcade entries pinned to 0 in two-version tests; all-zero Kelly is 1/4; 0..11 are groups),
+  `test_xa_extend` (cleared bases), `test_song_title` (compact record; the two-line case removed; HUD pack child 14).
+- Step 8 tests: `test_song_title` (now in the port gate) `KoreanTitles`, `test_stage_slot_upload` (every stage id 0..31,
+  hidden characters' aliases, the marker incl. 13 -> 0, non-native ids), `test_slot_title_draws_only_its_own_track`.
 
 ### Runtime (own DuckStation `C:/workspace/ds_arcade_songs_20261118`, MCP 2491, PID 65792; private card
 `memcards/arcade_private.mcd` copied from `BAG2_build/memorycards/BAG2CE.mcd` (sha256 7322A7FB...A586, never mounted);
@@ -121,10 +147,41 @@ the arcade's own chart; every native case keeps the stage's own chart. "Ended" =
 after the song stopped (XA idle or the select music 15). Beat timing against the audio was not measured beyond the chart
 reaching its last beats as the song ends; the stage camera and events ran (screenshots) but were not logged per section.
 
-**Not tested:** one-player campaign, VS, Practice, Dance View and Retry with an arcade song; Fever during an arcade song;
-`after_first_play` on a fresh save vs after one play (covered on the R3000 model only); the SOUNDTRACK select with the new
-groups (lit entries, list scroll, Square preview of an arcade song, weight save/reload); listening (levels are measured,
-not judged by ear); real hardware. The Korean twelve are not offered, so not playable.
+#### Step 8, the Korean songs (2026-11-19; image `BAG2_build/tests/arcade-2`, BIN F5C51971..., same DuckStation, PID 15864)
+Driver `runtime/kr_rt.py` (results `runtime/kr_rt.json`, log `kr_rt.log`); contact sheets
+`runtime/shots/korean_intro_titles.png`, `regression_titles.png`, select screens `runtime/shots/select_*.png`.
+
+| Case | XA track | Chart (first beat, beats) | Slot record (track, width) | Intro title |
+|---|---|---|---|---|
+| Heat (played to the end) | 218 | 8, 288; beat 289 | 218, 55 | 많이많이 |
+| Strike | 178 | 7, 264 | 178, 42 | 우리는 |
+| Comet | 207 | 116, 320 | 207, 76 | DOC와 춤을 |
+| Tsutomu | 215 | 9, 288 | 215, 79 | 여름 이야기 |
+| Kelly | 196 | 109, 264 | 196, 32 | 그래 |
+| Shorty | 213 | 126, 264 | 213, 43 | 3!4! |
+| Pander (played to the end, 164 BPM) | 211 | 96, 384; beat 385 | 211, 78 | 맨발의 청춘 |
+| Kitty-N | 194 | 61, 288 | 194, 78 | 이브의 경고 |
+| Hiro | 180 | 8, 288 | 180, 44 | LOVE IS |
+| Bi-O | 204 | 8, 308 | 204, 102 | We Are The Future |
+| Capoeira | 212 | 118, 296 | 212, 33 | 행복 |
+| Robo-Z | 217 | 35, 300 | 217, 77 | 현명한 선택 |
+| 1P campaign, first match (marker 0, g_StageId 1) | 178 | 7, 264 | 178, 42 | 우리는 |
+| Practice, Hiro on Hiro's stage (Practice sets marker 0x88) | 180 | 8, 288 | 180, 44 | LOVE IS |
+
+Every chart is ChartBuf+8 (80061DE0) with the arcade's own first beat and beat count. SOUNDTRACK select: the lists of
+Bi-O, Robo-Z, Hiro, Comet (four entries: scrolls) and Kitty-N show their Korean title from the select-only VRAM, and
+Triangle PLAY on the Korean entry plays it (204, 217, 180, 207, 194); after browsing every cell the uploaded block reads
+back from VRAM unchanged (texel mask equal). Regression on arcade-2 (resident titles re-packed): Dragon Breaker, Debt
+Girl, THE HEAT IS ON (Heat's stage with its Korean title in the slot) and ACID-LINE draw as before. Gate on arcade-2:
+910 tests OK, 12 ports; the arcade test modules (81 tests, `test_song_title` included) OK on the image. Final build
+`BAG2_build/tests/arcade-3` (after adding `test_song_title` to the port gate): gate **929 tests OK**, 12 ports, BIN
+byte-identical to arcade-2 (sha256 `f5c519716f82f3f0041939365cd2ad6b08c0d87d912dc1d6d2fc7192f7b06ed4`, 319,622 sectors;
+SLUS md5 `E12DC4401C14CFC2D23B2F2B26AD0E28`). Persistent card unchanged (7322A7FB...A586).
+
+**Not tested:** VS mode and Dance View with an arcade song (VS sets g_StageId like the campaign; the slot code is the
+same path); Retry; Fever during an arcade song; `after_first_play` on a fresh save vs after one play (R3000 model only);
+SOUNDTRACK weight save/reload with the new slots (the save tail has room for 51 slots; 42 used); Pander's SOUNDTRACK list
+(Pander's cell is locked on the test card); listening (levels measured, not judged by ear); real hardware.
 
 ### MAME (datamine, read-only)
 Bundled MAME 0.274, private cfg/nvram/CHD diff copies in the session scratchpad (service DIP off, region by script);
@@ -139,11 +196,18 @@ written.
 - `edits.json` must stay CRLF; `widescreen.write_offline` writes LF (convert back).
 - MAME bam2 boots into TEST MODE with the shipped cfg (DSW mask 2 value 0); start is P1 Start/Jammar, not SYSTEM start.
 - Python 3.14 + PowerShell: Set-Content -Encoding utf8 adds a BOM (commit messages, ini files).
+- Generated C headers must stay ASCII (song names escaped): the console is cp932 and Path.write_text/read_text default
+  to it.
+- The SOUNDTRACK list's buttons: Triangle PLAY, Square STOP, Circle closes (Triangle on the grid leaves the screen).
+- Timing HUD slots and the select package are nearly full again (timing about 200 B, package 3,856 / 3,904 B; title
+  bands 99 %): the next title or select feature needs space work first.
 
 ## Integration
 
 Not merged, not pushed, `BAG2_build/candidate` untouched. Before merging into `candidate-20261110`: live Studio import of
 the Main Executable length/level edits (`tools/arcade_songs_studio.py --apply`) and of the timing HUD C
-(`tools/timing_display.py --apply`) under the Studio lock, export, candidate rebuild, cold boot. Allocations taken: the XA
-name strings' blocks A..E (BLOCKS in `tools/xa_track_map.py`), Song_Ram + 56..119 (ChartBuf), row-212 gaps b/c/e/f
-(four select functions), one BUST2.BIN file-directory row (the chart row, appended at the final link).
+(`tools/timing_display.py --apply`) and of the SOUNDTRACK preloader (`tools/select_soundtrack.py --apply`) under the
+Studio lock, export, candidate rebuild, cold boot. Allocations taken: the XA name strings' blocks A..E (BLOCKS in
+`tools/xa_track_map.py`; B now 8001F720..8001F7DF), Song_Ram + 56..119 (ChartBuf), row-212 gaps b/c/e/f and the new gap h
+800F5DC0..800F5DFF (five select functions), title band B x 192..217 (the stage slot), select-screen VRAM x 549..752 rows
+496..511 (Korean titles, SOUNDTRACK screen only), HUD pack child 14, one BUST2.BIN file-directory row (the chart row).

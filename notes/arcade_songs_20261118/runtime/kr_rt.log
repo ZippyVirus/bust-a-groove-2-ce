@@ -1,0 +1,30 @@
+﻿{"case": "kr_heat_full", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 218, "want": 218, "chart_sections": "0x80061de0", "first_beat": 8, "beats": 288, "slot": [218, 55, 0, 19, 55, 0], "max_beat": 289}
+{"case": "kr_strike", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 178, "want": 178, "chart_sections": "0x80061de0", "first_beat": 7, "beats": 264, "slot": [178, 42, 0, 19, 42, 0]}
+{"case": "kr_comet", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 207, "want": 207, "chart_sections": "0x80061de0", "first_beat": 116, "beats": 320, "slot": [207, 76, 0, 19, 76, 0]}
+{"case": "kr_tsutomu", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 215, "want": 215, "chart_sections": "0x80061de0", "first_beat": 9, "beats": 288, "slot": [215, 79, 0, 19, 79, 0]}
+{"case": "kr_kelly", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 196, "want": 196, "chart_sections": "0x80061de0", "first_beat": 109, "beats": 264, "slot": [196, 32, 0, 19, 32, 0]}
+{"case": "kr_shorty", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 213, "want": 213, "chart_sections": "0x80061de0", "first_beat": 126, "beats": 264, "slot": [213, 43, 0, 19, 43, 0]}
+{"case": "kr_pander_full", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 211, "want": 211, "chart_sections": "0x80061de0", "first_beat": 96, "beats": 384, "slot": [211, 78, 0, 19, 78, 0], "max_beat": 385}
+{"case": "kr_kitty", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 194, "want": 194, "chart_sections": "0x80061de0", "first_beat": 61, "beats": 288, "slot": [194, 78, 0, 19, 78, 0]}
+{"case": "kr_hiro", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 180, "want": 180, "chart_sections": "0x80061de0", "first_beat": 8, "beats": 288, "slot": [180, 44, 0, 19, 44, 0]}
+{"case": "kr_capoeira", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 212, "want": 212, "chart_sections": "0x80061de0", "first_beat": 118, "beats": 296, "slot": [212, 33, 0, 19, 33, 0]}
+{"case": "kr_roboz", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 217, "want": 217, "chart_sections": "0x80061de0", "first_beat": 35, "beats": 300, "slot": [217, 77, 0, 19, 77, 0]}
+{"case": "practice_hiro", "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-2\\BAG2CE_USA.cue", "track": 180, "want": 180, "chart_sections": "0x80061de0", "first_beat": 8, "beats": 288, "slot": [180, 44, 0, 19, 44, 0], "marker": 136, "stage_id": 8}
+python : Traceback (most recent call last):
+At line:1 char:463
++ ... tion).Path; python notes\arcade_songs_20261118\runtime\kr_rt.py kr_he ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Bust a Groove 2 
+CE\.claude\worktrees\arcade-songs-plan-7fbbd4\notes\arcade_songs_20261118\runtime\kr_rt.py", line 133, in <module>
+    r = select_case()
+  File "C:\Bust a Groove 2 
+CE\.claude\worktrees\arcade-songs-plan-7fbbd4\notes\arcade_songs_20261118\runtime\kr_rt.py", line 102, in select_case
+    A.drv.choose(obj)
+    ~~~~~~~~~~~~^^^^^
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\arcade-songs-plan-7fbbd4\notes\gaso_port\runtime\drv.py", line 165, in 
+choose
+    raise RuntimeError(('no grid path', cur, index, hex(unlocked)))
+RuntimeError: ('no grid path', 9, 6, '0x7fffbf')

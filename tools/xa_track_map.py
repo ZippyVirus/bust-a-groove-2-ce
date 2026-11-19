@@ -50,7 +50,9 @@ RETAIL = ROOT / 'extracted/USA/XA'
 # Freed blocks (linked addresses, end exclusive). Owner modules in brackets.
 BLOCKS = dict(
     A=(0x8004BBC8, 0x8004BD0C),   # strings BUST2E01..E18: XaMap [xa_track_map], then ChartRead [song_charts]
-    B=(0x8001F720, 0x8001F78C),   # strings BUST2E19..E24: Song_Table [soundtrack_pick]
+    B=(0x8001F720, 0x8001F7E0),   # strings BUST2E19..E24 (..8001F78C) and the rest of the retail dead range they were put
+                                  # in (hamm_studio CAVES 8001F720+192: three retail functions, no reference of any kind in
+                                  # the build, checked 2026-11-19): Song_Table [soundtrack_pick]
     C=(0x80048F50, 0x80048FC0),   # the 28-pointer name table: ChartFor [song_charts]
     D=(0x80056B78, 0x80056BE8),   # retail name pointers (4) + retail XA length/level tables: the three stubs, the name
                                   # template [here], ChartTracks [song_charts]
@@ -213,11 +215,14 @@ def off(a):
 
 def check_blocks(exe):
     """Raise unless every freed block holds what the relink leaves there: the 28 strings, the pointer table, the
-    retail tables slot and the .ws_poly tail (tools/xa_track_map.py owns the guard for all six)."""
+    retail tables slot and the retail dead code after the strings in block B (this tool guards all five blocks)."""
     retail = (ROOT / 'extracted/USA/SLUS_011.59').read_bytes()
     for a, s in strings_image().items():
         if exe[off(a):off(a) + len(s)] != s:
             raise ValueError(f'{a:08X}: not the XA name string {s!r}')
+    tail = 0x8001F78C                                  # block B after the strings: retail dead code, unchanged
+    if exe[off(tail):off(BLOCKS['B'][1])] != retail[off(tail):off(BLOCKS['B'][1])]:
+        raise ValueError('block B (8001F78C..) is not the retail dead code it was')
     if struct.unpack_from('<28I', exe, off(NAME_TABLE)) != NAME_ADDRESSES:
         raise ValueError('80048F50 is not the 28-entry XA name table')
     lo, hi = BLOCKS['D']

@@ -31,9 +31,10 @@ TITLE_DATA = ROOT / 'decomp/timing_display/song_title_data.h'
 PACKAGE_ADDR, PACKAGE_LIMIT = 0x800E60C0, 0x800E7000     # select_soundtrack.h; Kelly (BAG1)'s preview at 800E7000
 # Smaller row-212 gaps for single functions (section .text.gap.<name>): the unused tails of the 0x3000 slots of the
 # 11704-byte (0x2DB8) stage-preview TIMs and the gap after the ROBO-Z name image. Each part is checked against its gap.
+# h (2026-11-19): the tail of Capoeira (1G)'s preview slot (the TIM ends 800F5DB8; Robo-Z (1G)'s starts 800F5E00).
 GAPS = {'a': (0x800E9DC0, 0x800EA000), 'b': (0x800ECDC0, 0x800ED000), 'c': (0x800EFDC0, 0x800F0000),
         'd': (0x800F2DC0, 0x800F3000), 'e': (0x800DCDC0, 0x800DD000), 'f': (0x800D9E20, 0x800DA000),
-        'g': (0x800F8BB8, 0x800F8CF8)}   # g: after Robo-Z (1G)'s preview (ends 800F8BB8) to the row's load budget
+        'g': (0x800F8BB8, 0x800F8CF8), 'h': (0x800F5DC0, 0x800F5E00)}   # g: after Robo-Z (1G)'s preview (ends 800F8BB8) to the row's load budget
 PORTRAIT_CLUT = 0x800CFDC0          # 512 bytes after Heat (BAG1)'s preview: the variant package's fixture CLUT buffer
 MAGIC = 0x53540000
 ASSETS = 'CE Select Assets and Hooks'
@@ -67,8 +68,53 @@ def title_records():
     recs = {}
     for m in re.finditer(r'\{(\d+),(\d+),(\d+),(\d+),(\d+),(-?\d+)\}', text):   # the compact record (2026-11-18)
         track, width, u, tpage, w, _ = map(int, m.groups())
+        if not width:                                  # the stage slot's entry and its padding (filled in a match)
+            continue
         recs[track] = (width, u, tpage, w, 0)
+    # The match's stage-slot titles (the Korean songs, 2026-11-19) have no record in the header; on this screen each has
+    # its own place (korean_layout)
+    import song_title as S
+    if S.SLOT_TRACKS:
+        places, _ = korean_layout()
+        if set(places) != S.SLOT_TRACKS or set(places) & set(recs):
+            raise ValueError(f'the select screen\'s Korean titles {sorted(places)} != the slot titles {sorted(S.SLOT_TRACKS)}')
+        recs.update(places)
     return recs, defines
+
+
+# The Korean songs' titles on this screen (2026-11-19). In a match they share one stage slot in the title bands
+# (tools/song_title.py); here a list of any group can open, so each has its own place in the VRAM rows 496..511 right of
+# the controller hint, up to x 832 (free on this screen: runtime/vram_map.txt, rows 124..127 = y 496..511, x 512..831
+# empty after a list was opened and closed; checked again at runtime with every Korean list open). The preloader uploads
+# them as one block with the rest of the art.
+KOREAN_X_END = 832
+
+
+def korean_layout():
+    """({track: (width, u, tpage, w, 0)}, (rect, block bytes)): each Korean title inside one texture page."""
+    import numpy as np
+    import song_title as S
+    import soundtrack_hint_art as Hh
+    art = Hh.art()
+    x0 = HINT_X + sum((art[name][0].shape[1] + 3) // 4 for name in HINT_ORDER)
+    made = S.layout()[0]
+    x, places, parts = x0, {}, []
+    for track, name, source, width, ps in made:
+        if track not in S.SLOT_TRACKS:
+            continue
+        a = ps[0][0]
+        words = (a.shape[1] + 3) // 4
+        if x // 64 != (x + words - 1) // 64:         # a title never crosses a texture page (u wraps)
+            x = (x // 64 + 1) * 64
+        places[track] = (width, x % 64 * 4, x // 64 | 16, a.shape[1], 0)
+        parts.append((x - x0, a))
+        x += words
+    if x > KOREAN_X_END:
+        raise ValueError(f'the Korean titles need x {x0}..{x}; the free VRAM ends at {KOREAN_X_END}')
+    block = np.zeros((16, (x - x0) * 4), np.uint8)
+    for at, a in parts:
+        block[:, at * 4:at * 4 + a.shape[1]] = a
+    return places, ((x0, 496, x - x0, 16), S.pack4(block).astype('<u2').tobytes())
 
 
 def identity(variant):
@@ -180,7 +226,7 @@ def data_header(doc=None):
     doc = doc or T.load()
     recs, defines = title_records()
     tags = T.shown_tags(doc, song_title.NAMES)
-    titles, songs, rows = [], [], []
+    titles, songs, rows, beats = [], [], [], []
     for obj, ident, g in lists(doc):
         first = len(songs)
         weights = T.default_weights(g)
@@ -190,9 +236,11 @@ def data_header(doc=None):
             if e['track'] not in [t for t, _ in titles]:
                 titles.append((e['track'], recs[e['track']]))
             tag = TAGS.index(tags[e['track']]) if e['track'] in tags else 0xFF
-            b0, b1 = beat(e)
-            songs.append(f"    {{ {e['track']}, {e['slot']}, {[t for t, _ in titles].index(e['track'])}, {tag}, {w}, 0, "
-                         f"{b0}, {b1} }},   /* {song_title.NAMES[e['track']]} */")
+            if beat(e) not in beats:                    # distinct (first, length) pairs: StSong holds an index
+                beats.append(beat(e))                  # (6-byte songs since 2026-11-19, the arcade songs' room)
+            name = song_title.NAMES[e['track']].encode('ascii', 'backslashreplace').decode()
+            songs.append(f"    {{ {e['track']}, {e['slot']}, {[t for t, _ in titles].index(e['track'])}, {tag}, {w}, "
+                         f"{beats.index(beat(e))} }},   /* {name} */")
         rows.append(f"    {{ {obj}, {ident}, {first}, {len(g['entries'])} }},   /* {g['name']} */")
     sel_first, sel_len = beat(doc.get('select_music', {}))
     labels = doc.get('bar_labels', {})
@@ -206,6 +254,7 @@ def data_header(doc=None):
             f'#define ST_LEFT_LABEL "{labels.get("left", "")}"', f'#define ST_RIGHT_LABEL "{labels.get("right", "")}"',
             'static const StList st_lists[ST_LISTS] = {', *rows, '};',
             'static const StSong st_songs[ST_SONGS] = {', *songs, '};',
+            f'static const StBeat st_beats[{len(beats)}] = {{ ' + ', '.join(f'{{ {a}, {b} }}' for a, b in beats) + ' };',
             f'static const StTitle st_titles[{len(titles)}] = {{']
     for track, (width, u, tpage, w, line) in titles:
         out.append(f'    {{ {width}, {u}, {tpage}, {w} }},   /* track {track}{" (first line of two)" if line else ""} */')
@@ -257,6 +306,8 @@ def art_layout():
         x += words
     for cy, name in ((0, 'tri'), (1, 'sq'), (2, 'play')):
         add((432, HINT_CLUT_Y + cy, 16, 1), b''.join(int(v).to_bytes(2, 'little') for v in art[name][1]))
+    if S.SLOT_TRACKS:                                 # the Korean songs' titles (2026-11-19, korean_layout)
+        add(*korean_layout()[1])
     if len(blob) > ART_SIZE:
         raise ValueError(f'the SOUNDTRACK art needs {len(blob)} bytes; keep it under {ART_SIZE}')
     return bytes(blob), uploads, hint

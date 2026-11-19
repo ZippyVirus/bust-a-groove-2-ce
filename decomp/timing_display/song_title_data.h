@@ -30,46 +30,58 @@
  * (every XA track is < 224; the playing track -1 matches none), one line only, and the
  * box rows, which title_box never read, are left out. */
 typedef struct { u8 track,width,u,tpage,w; s8 dy; } SongTitleRec;
-#define SONG_TITLE_COUNT 38
-/* 38 titles: 0 THE HEAT IS ON; 1 HERE COMES TROUBLE; 2 MAGIC TOWER; 3 GOT TO BE HAPPY; 4 MOON LIGHT PARTY; 5 HAPPY HEART IN THE SUNSHINE; 6 ENKA 1; 7 HELLO KITTY; 8 LET THE MUSIC TAKE CONTROL; 9 ZOMBIE HOPPER; 10 ALLEGRETTO BREAK; 11 ACID-LINE; 18 MAGIC TOWER; 20 MOON LIGHT PARTY; 21 HIZASHINO OKUNO HAPPY HEART; 23 HELLO KITTY-N; 24 2BAD; 29 SORA TO UMI TO NIJI NO YUME; 17 POWER; 27 I LUV HAMBURGERS; 200 SHORTY AND THE EZ MOUSE; 203 WARATTE PON; 16 TRANSFORM; 19 TRANSFORM; 25 CHEMICAL LOVE; 26 I KNOW; 206 THE NATURAL PLAYBOY; 193 BUST A GROOVE; 195 AOZORA NO KNIFE; 179 CAPOEIRA; 182 UWASA NO CAPOEIRA; 198 FLY'N TO YOUR SOUL; 209 Dragon Breaker; 214 BLADE; 210 Debt Girl; 219 Cookie Cookie; 202 Over Shade; 205 Unknown */
-static const SongTitleRec song_titles[SONG_TITLE_COUNT]={
-    {0,92,0,21,92,0},
+/* The stage slot (2026-11-19): one title per stage (the Korean arcade song) is uploaded here from child
+ * SONG_SLOT_CHILD at load: SONG_SLOT_STAGES 8-byte heads by stage id (that title's SongTitleRec, 0, 0),
+ * then an image per stage id every SONG_SLOT_STRIDE bytes. Its record is copied to CE_SlotTitle. */
+#define SONG_SLOT_CHILD 14
+#define SONG_SLOT {192, 496, 26, 16}
+#define SONG_SLOT_STAGES 32
+#define SONG_SLOT_HEAD 256
+#define SONG_SLOT_STRIDE 1024
+#define SONG_TITLE_COUNT 39
+#define SONG_SLOT_ENTRY 38
+/* 50 titles: 0 THE HEAT IS ON; 1 HERE COMES TROUBLE; 2 MAGIC TOWER; 3 GOT TO BE HAPPY; 4 MOON LIGHT PARTY; 5 HAPPY HEART IN THE SUNSHINE; 6 ENKA 1; 7 HELLO KITTY; 8 LET THE MUSIC TAKE CONTROL; 9 ZOMBIE HOPPER; 10 ALLEGRETTO BREAK; 11 ACID-LINE; 18 MAGIC TOWER; 20 MOON LIGHT PARTY; 21 HIZASHINO OKUNO HAPPY HEART; 23 HELLO KITTY-N; 24 2BAD; 29 SORA TO UMI TO NIJI NO YUME; 17 POWER; 27 I LUV HAMBURGERS; 200 SHORTY AND THE EZ MOUSE; 203 WARATTE PON; 16 TRANSFORM; 19 TRANSFORM; 25 CHEMICAL LOVE; 26 I KNOW; 206 THE NATURAL PLAYBOY; 193 BUST A GROOVE; 195 AOZORA NO KNIFE; 179 CAPOEIRA; 182 UWASA NO CAPOEIRA; 198 FLY'N TO YOUR SOUL; 209 Dragon Breaker; 214 BLADE; 210 Debt Girl; 219 Cookie Cookie; 202 Over Shade; 205 Unknown; 218 \ub9ce\uc774\ub9ce\uc774; 178 \uc6b0\ub9ac\ub294; 207 DOC\uc640 \ucda4\uc744; 215 \uc5ec\ub984 \uc774\uc57c\uae30; 196 \uadf8\ub798; 213 3!4!; 194 \uc774\ube0c\uc758 \uacbd\uace0; 180 LOVE IS; 204 We Are The Future; 212 \ud589\ubcf5; 211 \ub9e8\ubc1c\uc758 \uccad\ucd98; 217 \ud604\uba85\ud55c \uc120\ud0dd */
+/* Not const: the last entry is the stage slot's, written at load (4-aligned; zero records track 0, which
+ * the Heat record before them always matches first). */
+static SongTitleRec __attribute__((aligned(4))) song_titles[SONG_TITLE_COUNT]={
+    {0,92,0,22,92,0},
     {1,135,0,5,135,0},
     {2,84,172,4,84,0},
-    {3,106,108,18,106,0},
+    {3,106,0,18,106,0},
     {4,115,136,5,115,0},
     {5,185,0,1,185,0},
     {6,40,216,18,40,0},
     {7,77,176,3,77,0},
     {8,182,0,2,182,0},
-    {9,97,0,19,97,0},
-    {10,122,124,17,122,0},
-    {11,57,0,23,57,0},
+    {9,97,104,19,97,0},
+    {10,122,0,17,122,0},
+    {11,57,196,0,57,0},
     {18,84,172,4,84,0},
     {20,115,136,5,115,0},
     {21,194,0,0,194,0},
-    {23,87,0,22,87,0},
-    {24,30,172,22,30,0},
+    {23,87,96,21,87,0},
+    {24,30,176,22,30,0},
     {29,176,0,3,176,0},
-    {17,43,192,20,43,0},
+    {17,43,204,19,43,0},
     {27,112,136,7,112,0},
     {200,169,0,4,169,0},
-    {203,84,88,22,84,0},
-    {16,71,184,21,71,0},
-    {19,71,184,21,71,0},
-    {25,94,96,20,94,0},
-    {26,43,60,23,43,0},
+    {203,84,92,22,84,0},
+    {16,71,184,2,71,0},
+    {19,71,184,2,71,0},
+    {25,94,100,20,94,0},
+    {26,43,196,20,43,0},
     {206,134,0,7,134,0},
-    {193,95,0,20,95,0},
-    {195,108,0,18,108,0},
-    {179,60,196,0,60,0},
+    {193,95,0,21,95,0},
+    {195,108,108,18,108,0},
+    {179,60,188,1,60,0},
     {182,126,128,16,126,0},
-    {198,123,0,17,123,0},
-    {209,97,100,19,97,0},
-    {214,42,104,23,42,0},
-    {210,55,200,19,55,0},
-    {219,89,92,21,89,0},
-    {202,72,184,2,72,0},
-    {205,59,188,1,59,0},
+    {198,123,124,17,123,0},
+    {209,97,0,20,97,0},
+    {214,42,208,23,42,0},
+    {210,55,152,23,55,0},
+    {219,89,0,23,89,0},
+    {202,72,184,21,72,0},
+    {205,59,92,23,59,0},
+    {0,0,0,0,0,0},
 };
 #endif
