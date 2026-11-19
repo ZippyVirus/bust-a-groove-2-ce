@@ -1,6 +1,6 @@
 """Tests for tools/roster_template_branches.py (NEW CE code, 2026-11-09, Shorty (1G) port).
 
-The four rewritten id selectors are run under the small R3000 interpreter of test_soundtrack_pages.py, an executable
+The four rewritten id selectors are run under the small R3000 interpreter of tools/r3000_machine.py, an executable
 with the retail selectors against the same image with the rewrite installed (the build under test's final executable
 while it still has the retail selectors, else its prelink copy, else retail; see image()): every
 id 0..26 must take the same exit with the same observable state, and a slot whose BRANCH byte names template 5 must
@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import roster_template_branches as T
-from test_soundtrack_pages import Machine
+from r3000_machine import Machine
 
 import ce_paths
 

@@ -143,7 +143,12 @@ class GasoPortTests(unittest.TestCase):
         get = lambda a, n: row43[a - 0x800A8000:a - 0x800A8000 + n]
         setup = S.compile_setup()
         self.assertEqual(get(S.SETUP, len(setup)), setup)
-        self.assertEqual(get(S.BURGER_TAIL, 4), struct.pack('<I', 0x08000000 | (S.SETUP >> 2) & 0x3FFFFFF))
+        # Burger Dog's tail enters the SOUNDTRACK preloader (2026-11-18), which calls this setup.
+        import select_soundtrack as ST
+        self.assertEqual(get(S.BURGER_TAIL, 4), struct.pack('<I', 0x08000000 | (ST.PRELOAD >> 2) & 0x3FFFFFF))
+        preload = ST.compile_preload()
+        self.assertEqual(get(ST.PRELOAD, len(preload)), preload)
+        self.assertEqual(ST.PRELOAD_BINDINGS['Gaso_SelectSetup'], S.SETUP)
         row = self.game[N.GASO_ROWS['preview']]
         label = S.label_block()
         self.assertEqual(row[S.LABEL_OFFSET:S.LABEL_OFFSET + len(label)], label)
@@ -160,7 +165,11 @@ class GasoPortTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<I', row, V.PACKAGE_OFFSET)[0], V.MAGIC)
         self.assertLessEqual(V.ROW_BASE + len(row), V.ROW_LIMIT)
         for gap, first, rows in S.OLD_PARTS:            # the first import's misplaced copy is gone
-            self.assertEqual(get(gap, 8 + 88 * rows), bytes(8 + 88 * rows))
+            # 2026-11-18: the freed 800A8330 copy now holds the SOUNDTRACK preloader (and zeros after it)
+            n = 8 + 88 * rows
+            # 2026-11-18: the freed 800A8330 copy now holds the SOUNDTRACK preloader (and zeros after it)
+            want = (preload + bytes(n))[:n] if gap == ST.PRELOAD else bytes(n)
+            self.assertEqual(get(gap, 8 + 88 * rows), want)
         self.assertEqual(get(S.IDENTITY, len(S.identity_code())), S.identity_code())
         # Select Extension package (row 40, a DFS_ image) is loaded at 80098000; its tables are C.
         ext, base = self.game[40], 0x80098000

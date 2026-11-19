@@ -741,7 +741,9 @@ def apply(src, dst):
     import roster
     old_tables = {t.name: bodies_by_name[t.module][1][t.old - bodies_by_name[t.module][0]:][:t.size]
                   for t in native_tables.TABLES if t.name != 'CampaignRoutePristine'}
-    roster.install(exe, files, old_tables)  # slot binding code, Scene_LoadStep's hook, roster records, pool entries
+    entries = roster.install(exe, files, old_tables)  # slot binding code, Scene_LoadStep's hook, roster records, pool entries
+    import soundtrack_pick
+    soundtrack_pick.install(exe, entries)   # per-scene song choice and the save tail (2026-11-18), after Scene_LoadStep's hook
     archive_dir.check_limits(files['BUST2.BIN'])
     for n, d in files.items():
         if isinstance(dst, dict):

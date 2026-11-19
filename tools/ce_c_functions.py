@@ -371,14 +371,16 @@ def allocation_specs():
 
 # The select variant package is NEW CE C built by its own generator (tools/select_variants.py,
 # appended to archive row 212); only its header, included by the two enabled hooks, is an input here.
+# The SOUNDTRACK package and preloader (select_soundtrack/, NEW CE 2026-11-18) are built by tools/select_soundtrack.py
+# the same way; only select_soundtrack.h (included by select_variants.c and select_panels.c) is an input.
 def readable_sources():
-    variants = READABLE / 'select_variants'          # READABLE is read at call time (tests relocate it)
-    return [p for p in sorted(READABLE.rglob('*.c')) if variants not in p.parents]
+    packages = (READABLE / 'select_variants', READABLE / 'select_soundtrack')   # READABLE is read at call time
+    return [p for p in sorted(READABLE.rglob('*.c')) if not any(d in p.parents for d in packages)]
 
 
 def inputs():
     return [Path(__file__), FRIDA_READABLE / 'bag1_presentation.h', PROTOTYPES, READABLE / 'bag2_select_externals.h',
-            READABLE / 'select_variants/select_variants.h',
+            READABLE / 'select_variants/select_variants.h', READABLE / 'select_soundtrack/select_soundtrack.h',
             *readable_sources(), *sorted(OPTIONS_READABLE.glob('*.c')), *sorted(FRIDA_READABLE.glob('*.c')), *sorted(FLOW_BUILD.glob('*.c')),
             OPTIONS_READABLE / 'options.h',
             ROOT / 'decomp/game_flow/readable/bag2_game_flow_types.h',

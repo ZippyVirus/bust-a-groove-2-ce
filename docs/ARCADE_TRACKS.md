@@ -85,7 +85,8 @@ and where the arcade keeps its button charts, is **Unknown** (needs RE of `u19`;
 - The **button chart and dance timing per song**: location **Unknown**. Ruled out: SEDT blocks are sound banks
   (VAB headers + samples, **Confirmed** 2026-10-16), so the charts are probably in the character or stage DBI_ overlays.
 - So a new track can be used in three ways, in rising difficulty:
-  1. **Swap the audio of an existing song**, like `soundtrack_select.patch` does for the JP themes. Only works if the
+  1. **Swap the audio of an existing song**, like the soundtrack variants do for the JP themes (2026-11-18: weighted per
+     scene by Options > SOUND OPTION > SOUNDTRACK, `tools/soundtrack_songs.json`; earlier `soundtrack_select.patch`). Only works if the
      new track has the same tempo and structure as the chart it replaces (remixes of a theme might; new songs won't).
   2. **Menu / title / attract music**: no chart needed. Only the XA work in 3b.
   3. **A new playable song**: needs a chart, dance animations synced to it, a stage (reuse one of the 15), a way to
@@ -120,7 +121,11 @@ and where the arcade keeps its button charts, is **Unknown** (needs RE of `u19`;
 ### What has actually been added
 
 - The four US/JP theme choices select recordings already present on the USA
-  disc. They do not require adding audio files.
+  disc. They do not require adding audio files. Since 2026-11-18 they are soundtrack variant groups
+  (`tools/soundtrack_songs.json`) weighted in Options > SOUND OPTION > SOUNDTRACK and rolled once per scene; an
+  arcade track added later joins its stage's group (optional `share` / `after_first_play`). `Song_Table` (resident
+  picker table, 3 bytes an entry after the picker at 8004BEB4) has room for about three more entries; the arcade set
+  needs a larger home.
 - Frida's song is copied from BAG1 `DANCEXA1.XA` channel 2 into an otherwise
   unused playback slot: BAG2 `BUST2_04.XA` channel 5, track 29. This replaces
   a duplicate Fever recording and filler, without increasing the file length.

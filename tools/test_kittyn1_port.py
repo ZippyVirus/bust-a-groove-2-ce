@@ -69,8 +69,7 @@ class KittyNBag1PortTests(unittest.TestCase):
         self.assertEqual((ID, ME['template'], ME['overlay']), (36, 7, 'kittyn1_overlay'))
         self.assertTrue(all(r >= D.RAM_ROWS for r in ROWS.values()), ROWS)
         self.assertEqual(sorted(ROWS.values()), list(range(608, 616)))
-        self.assertEqual(ME['stage'], dict(id=23, track=B.TRACK, module='kittyn1_stage', name_from=7,
-                                           alt_track=B.ALT_TRACK, alt_bit=4))
+        self.assertEqual(ME['stage'], dict(id=23, track=B.TRACK, module='kittyn1_stage', name_from=7))
         self.assertEqual(ME['name_label'], list(K.label_record()))
         self.assertEqual(ME['draw_param'], K.draw_param())
         self.assertEqual(ME['vs_name']['text'], 'KITTY-N')
@@ -84,9 +83,11 @@ class KittyNBag1PortTests(unittest.TestCase):
         ring = P.STAGE_RING
         self.assertEqual(ring[ring.index(7) + 1], 23, "her stage follows BAG2 Kitty-N's in the ring")
         self.assertIn([7, ID], P.POOL_ENTRIES)
-        # the soundtrack bit is hers alone
-        bits = [r['stage']['alt_bit'] for r in P.ROSTER if (r.get('stage') or {}).get('alt_bit')]
-        self.assertEqual(bits.count(4), 1, bits)
+        # both songs are one group of the song registry (Options > SOUND OPTION > SOUNDTRACK, 2026-11-18; was a
+        # TWEAKS > SOUNDTRACK bit of save +0x3B): the default first, then the JP version
+        import soundtrack_songs as T
+        group = T.group_of_default(T.load(), B.TRACK)
+        self.assertEqual([e['track'] for e in group['entries']], [B.TRACK, B.ALT_TRACK])
 
     def test_bag2_kitty_is_untouched(self):
         """BAG2 Kitty-N (id 7, costumes 0/1) keeps her packages' sounds and her Fever row."""
@@ -156,7 +157,7 @@ class KittyNBag1PortTests(unittest.TestCase):
         _, rows = D.read_header(self.archive)
         self.assertEqual(head['stage'], roster.directory_entry(rows, ROWS['stage']))
         self.assertEqual((head['track'], head['has_stage'], head['alt_track'], head['alt_bit']),
-                         (B.TRACK, 1, B.ALT_TRACK, 4))
+                         (B.TRACK, 1, 0, 0))                      # alt fields retired 2026-11-18 (Song_Pick)
         self.assertEqual(head['values'], N.reserved('GasoValues'))
 
     def test_song_entries(self):

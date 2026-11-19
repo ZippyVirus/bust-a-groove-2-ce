@@ -158,6 +158,27 @@
      "confidence": "Confirmed",
      "evidence": "Live Studio decompiler and byte-reconciled native_popup.asm, 2026-11-02; raw/studio/800952DC.c and .json. Drawing/setup excerpts in boolean_popup_reference.c.",
      "comment": "Retail Vibration/save-confirmation popup. ON at frame x+8,y+3; OFF y+14. CLUT +64 selects choice 0/1. Frame 42x10 inner, 8px borders. Keep CE styling consistent; docs/OPTIONS_STYLE.md."
+    },
+    {
+     "entry": "8009387C",
+     "name": "Sound_OptionsPage",
+     "confidence": "Confirmed",
+     "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/sound_options.c. Heading 1, Triangle back with BGM TEST fade, five rows (SOUND MODE popup, BGM VOLUME slider, BGM TEST, SE VOLUME slider, VOICE TEST), prompts.",
+     "comment": "SOUND OPTION page (submenu 1), input and drawing. CE: row 2 label 8008F7A8 reads SOUNDTRACK, the BGM TEST song sprite is 0x0 (80093D98/80093DA0), and CE_SoundtrackRowUpdate (tools/options_menus/sound_soundtrack.c) owns Cross/Start/Left/Right on row 2."
+    },
+    {
+     "entry": "800972B4",
+     "name": "Options_DrawSlider",
+     "confidence": "Likely",
+     "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/sound_options.c. Called (240,99,BGM volume>>2,0) and (240,143,SE volume>>7,1).",
+     "comment": "Volume slider drawing (x, y, value, which)."
+    },
+    {
+     "entry": "80097054",
+     "name": "Options_SliderInput",
+     "confidence": "Likely",
+     "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/sound_options.c. Called with 0 on row 1 (BGM) and 1 on row 3 (SE) when no popup is open.",
+     "comment": "Volume slider Left/Right input (0 BGM, 1 SE)."
     }
    ],
    "labels": []

@@ -55,14 +55,15 @@ class OptionsStyle(unittest.TestCase):
                    for i in range(c.get(0x801E1000))]
 
     def test_widescreen_on_above_off_with_correct_highlight(self):
+        # TWEAKS row 2 since 2026-11-18 (TWEAKS > SOUNDTRACK removed; row 3, y 149/160 before): y 62 + 2 * 28 + 3 / + 14
         for choice in (0,1):
-            c, calls = self.draw(self.wide,W.MENU_BASE,self.ws['CE_WidescreenDispatch'],[0],1,3,choice)
+            c, calls = self.draw(self.wide,W.MENU_BASE,self.ws['CE_WidescreenDispatch'],[0],1,2,choice)
             self.assertEqual([(r[3],r[4],r[5]) for r in calls],
-                             [(312,149,6 if choice else 5),(312,160,5 if choice else 6)])
+                             [(312,121,6 if choice else 5),(312,132,5 if choice else 6)])
             def label(a):
                 return bytes(c.mem[a&0x1fffff:(a&0x1fffff)+4]).split(b'\0')[0]
             self.assertEqual([label(r[8]) for r in calls],[b'ON',b'OFF'])
-        _, calls=self.draw(self.wide,W.MENU_BASE,self.ws['CE_WidescreenDispatch'],[0],1,3,popup=0)
+        _, calls=self.draw(self.wide,W.MENU_BASE,self.ws['CE_WidescreenDispatch'],[0],1,2,popup=0)
         self.assertEqual(calls,[], 'Like Vibration, no closed-row value label')
 
     def test_rivals_moves_choices_only_and_preserves_highlight(self):
@@ -71,12 +72,7 @@ class OptionsStyle(unittest.TestCase):
                 args=[128,128,128,312,62+row*28+off,6,0,1,0x801E2000]
                 _, calls=self.draw(self.rivals,0x800A0A00,self.rv['CE_RivalsText'],args,5,row)
                 self.assertEqual(calls,[args[:4]+[62+(row-1)*28+expected]+args[5:]])
-        args=[128,128,128,312,93,6,0,1,0x801E2000]
-        _, calls=self.draw(self.rivals,0x800A0A00,self.rv['CE_RivalsText'],args,2,1)
-        self.assertEqual(calls,[args], 'Soundtrack US/JP order must remain unchanged')
-        args=[128,128,128,312,77,6,0,1,0x801E2000]
-        _, calls=self.draw(self.rivals,0x800A0A00,self.rv['CE_RivalsText'],args,2,1)
-        self.assertEqual(calls,[args[:4]+[76]+args[5:]], 'Soundtrack lower baseline matches Vibration')
+        # The two TWEAKS > SOUNDTRACK (page 2) US/JP assertions went with that page on 2026-11-18 (it is unreachable).
 
     def test_imported_style_matches_compiled_sources(self):
         p=Plan()

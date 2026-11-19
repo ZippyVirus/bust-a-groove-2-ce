@@ -9,6 +9,7 @@
  */
 #include "../bag2_select_externals.h"
 #include "../select_variants/select_variants.h"
+#include "../select_soundtrack/select_soundtrack.h"   /* NEW CE 2026-11-18: the SOUNDTRACK screen's card/name gates */
 
 extern TimSprite Select_PortraitSprites[24];  /* 800A2900, runtime-filled */
 extern TimSprite Retail_PortraitSprites[19];  /* 80096160 (only .w/.h read here) */
@@ -228,6 +229,10 @@ static __attribute__((noinline)) void variants_label(int side, int object, int x
 int NameLabel_Draw(int side, int object, int dx, int dy, int scale, u8 shade)
 {
     SelectNameLabel *lab = &Select_NameLabels[object];      /* CE thunk 800A24F0 */
+    /* NEW CE 2026-11-18: no name while the SOUNDTRACK screen's song list is selected (select_soundtrack.h open; while
+     * browsing the grid the card holds the list but the name stays). */
+    if (SOUNDTRACK->open)
+        return 1;
     /* Burger Dog (22), Pinky (20, decomp/pinky/select/pinky_select.c) and Gas-O (21,
      * decomp/gaso/select/gaso_select.c) have dedicated sheets; Pinky's and Gas-O's are 0x40
      * apart (computed: a three-way choice becomes a CSWTCH table this link has no room for). */
@@ -347,33 +352,40 @@ int Profile_Draw(void)
     int base = L + 0xA5;                                    /* label column */
     DR_TPAGE *mode;
     SPRT *s;
+    /* NEW CE 2026-11-18: while the SOUNDTRACK screen's card grows, the stats fade (brightness k) and the package
+     * draws the frame; at full size nothing is drawn here (select_soundtrack.h). Retail: k = 0x80, card = 0. */
+    int card = SOUNDTRACK->card, k = 0x80 - card;
+    if (card >= 0x80)
+        return 1;
 
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x52, 3, 0, 1, s_AGE);
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x60, 3, 0, 1, s_HGT);
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x6E, 3, 0, 1, s_WGT);
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x7C, 3, 0, 1, s_B);
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x8A, 3, 0, 1, s_W);
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x97, 3, 0, 1, s_H);
+    Font_DrawText(k, k, k, base, 0x52, 3, 0, 1, s_AGE);
+    Font_DrawText(k, k, k, base, 0x60, 3, 0, 1, s_HGT);
+    Font_DrawText(k, k, k, base, 0x6E, 3, 0, 1, s_WGT);
+    Font_DrawText(k, k, k, base, 0x7C, 3, 0, 1, s_B);
+    Font_DrawText(k, k, k, base, 0x8A, 3, 0, 1, s_W);
+    Font_DrawText(k, k, k, base, 0x97, 3, 0, 1, s_H);
     /* Values right-aligned at L + 0x108; units just after. */
-    Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_AGE, 1), 0x52, 3, 0, 1, TXT_AGE);
-    Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_HGT, 1), 0x60, 3, 0, 1, TXT_HGT);
-    Font_DrawText(0x80, 0x80, 0x80, L + 0x108, 0x60, 3, 0, 1, TXT_UNIT_H);
-    Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_WGT, 1), 0x6E, 3, 0, 1, TXT_WGT);
-    Font_DrawText(0x80, 0x80, 0x80, L + 0x108, 0x6E, 3, 0, 1, TXT_UNIT_W);
+    Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_AGE, 1), 0x52, 3, 0, 1, TXT_AGE);
+    Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_HGT, 1), 0x60, 3, 0, 1, TXT_HGT);
+    Font_DrawText(k, k, k, L + 0x108, 0x60, 3, 0, 1, TXT_UNIT_H);
+    Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_WGT, 1), 0x6E, 3, 0, 1, TXT_WGT);
+    Font_DrawText(k, k, k, L + 0x108, 0x6E, 3, 0, 1, TXT_UNIT_W);
     if (TXT_B[0] == '?') {                                  /* unknown measurements: right-align */
-        Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_B, 1), 0x7C, 3, 0, 1, TXT_B);
-        Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_W, 1), 0x8A, 3, 0, 1, TXT_W);
-        Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_H, 1), 0x97, 3, 0, 1, TXT_H);
+        Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_B, 1), 0x7C, 3, 0, 1, TXT_B);
+        Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_W, 1), 0x8A, 3, 0, 1, TXT_W);
+        Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_H, 1), 0x97, 3, 0, 1, TXT_H);
     } else {                                                /* centred at L + 0xF7 */
-        Font_DrawText(0x80, 0x80, 0x80, L + 0xF7 - (Font_TextWidth(TXT_B, 1) >> 1), 0x7C, 3, 0, 1, TXT_B);
-        Font_DrawText(0x80, 0x80, 0x80, L + 0xF7 - (Font_TextWidth(TXT_W, 1) >> 1), 0x8A, 3, 0, 1, TXT_W);
-        Font_DrawText(0x80, 0x80, 0x80, L + 0xF7 - (Font_TextWidth(TXT_H, 1) >> 1), 0x97, 3, 0, 1, TXT_H);
+        Font_DrawText(k, k, k, L + 0xF7 - (Font_TextWidth(TXT_B, 1) >> 1), 0x7C, 3, 0, 1, TXT_B);
+        Font_DrawText(k, k, k, L + 0xF7 - (Font_TextWidth(TXT_W, 1) >> 1), 0x8A, 3, 0, 1, TXT_W);
+        Font_DrawText(k, k, k, L + 0xF7 - (Font_TextWidth(TXT_H, 1) >> 1), 0x97, 3, 0, 1, TXT_H);
     }
     /* Sex word centred under the card. */
-    Font_DrawText(0x80, 0x80, 0x80,
+    Font_DrawText(k, k, k,
                   g_ActiveSide * (0xBD - frame->w) + 0xA2 + (frame->w >> 1) - (Font_TextWidth(TXT_SEX, 1) >> 1),
                   0xA5, 3, 0, 1, TXT_SEX);
 
+    if (card)                                               /* the package draws the growing card */
+        return 1;
     s = alloc_sprt(&mode);                                  /* card frame */
     s->r0 = s->g0 = s->b0 = 0x80;
     s->x0 = (s16)(g_ActiveSide * (0xBC - frame->w) + 0xA3);

@@ -61,10 +61,10 @@ def song_edits(p):
 
 
 def options_edits(p):
-    """Guarded SOUNDTRACK pages edits; returns the import receipt (written on --offline / --apply)."""
-    sys.path.insert(0, str(ROOT / 'tools/options_menus'))
-    import soundtrack_pages
-    return soundtrack_pages.options_edits(p)
+    """Retired 2026-11-18: TWEAKS > SOUNDTRACK (soundtrack_pages.py) was removed. The port's two songs are a group of
+    tools/soundtrack_songs.json, chosen per scene by the Options > SOUND OPTION > SOUNDTRACK weights; that row and
+    TWEAKS' layout belong to tools/options_menus/sound_soundtrack.py. Returns None (no edits, no receipt)."""
+    return None
 
 
 def make():
@@ -83,9 +83,6 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK / 'plan.json').write_text(json.dumps(p.changes, indent=2) + '\n')
     print(json.dumps(p.changes, indent=1))
-    if a.offline or a.apply:
-        import soundtrack_pages
-        soundtrack_pages.write_receipt(receipt)         # decomp/options/soundtrack_ports_import.json
     if a.offline:
         import widescreen
         widescreen.write_offline(p)

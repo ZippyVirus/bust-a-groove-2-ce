@@ -1,4 +1,4 @@
-﻿"""Options > DEBUG paged page (UNLOCK ALL, STAGE SKIP, CPU LEVEL): compile debug_page.c and plan guarded Studio edits.
+"""Options > DEBUG paged page (UNLOCK ALL, STAGE SKIP, CPU LEVEL): compile debug_page.c and plan guarded Studio edits.
 NEW CE tool (2026-11-18; user request: "Create a debug option to unlock everything in game, and a separate option
 for enabling the stage skip code for arcade. enable paging within the debug menu if the options become too large").
 Supersedes the menu half of tools/options_menus/cpu_level.py (its Game Flow CPU LEVEL edits are unchanged and are
@@ -143,12 +143,22 @@ def _target(p, a):
     return (w & 0x3FFFFFF) * 4 | 0x80000000
 
 
-def plan(work=WORK):
-    """(hamm_studio.Plan with the edits, receipt)."""
+def remap_entries():
+    """Controller Remap's current update/dispatch entries (its importer's symbols), or None."""
+    try:
+        import controller_remapping as CR
+        menu = json.loads((CR.WORK / 'symbols.json').read_text())['menu']
+        return dict(PreviousUpdate=menu['CE_RemapUpdate'], PreviousDispatch=menu['CE_RemapDispatch'])
+    except (OSError, KeyError, ValueError):
+        return None
+
+
+def plan(work=WORK, p=None):
+    """(hamm_studio.Plan with the edits, receipt). p: an existing plan to add to (default: a new one)."""
     import hamm_studio as hs
     import cpu_level
     import native_tables as N
-    p = hs.Plan()
+    p = p or hs.Plan()
     old = json.loads(RECEIPT.read_text()) if RECEIPT.exists() else None
 
     # Resident bytes and the chain this page sits in.
@@ -177,6 +187,11 @@ def plan(work=WORK):
             struct.pack_into('<I', expected, a - ENTRY, w)
         if region != expected:
             raise ValueError(f'{MENUS} {ENTRY:08X}..{ENTRY_LIMIT - 1:08X} is neither CPU LEVEL\'s nor this receipt\'s')
+    # 2026-11-18: Controller Remap's entries can move when it is re-imported (its TWEAKS row moved from 2 to 1 and its
+    # dispatch entry from 800A2C70 to 800A2C6C); the page wraps whatever Remap's importer recorded last.
+    follow = remap_entries()
+    if follow and follow != previous and all(REMAP_RANGE[0] <= v < REMAP_RANGE[1] for v in follow.values()):
+        previous = follow
     if not all(REMAP_RANGE[0] <= v < REMAP_RANGE[1] for v in previous.values()):
         raise ValueError(f'DEBUG page predecessors {previous} are not Controller Remap\'s entries; reconcile')
     for edit in cpu['studio_edits'][FLOW]:                # the CPU LEVEL Game Flow edits stay as imported

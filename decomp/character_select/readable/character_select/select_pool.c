@@ -346,14 +346,14 @@ __attribute__((used)) static void CE_Pool_SelectUpdate(void)
         return;
     }
 
-    if (mode == POOL_MODE) {
+    if (mode >= POOL_MODE) {                        /* the pool editor and (marker 5, NEW CE 2026-11-18) SOUNDTRACK */
         if (VARIANT_PACKAGE->magic == VARIANT_MAGIC)
             VARIANT_PACKAGE->pool_frame(pool_load, pool_store);
     } else if (mode == 0 && (TWEAK_BYTE & RANDOM_SELECT) && g_GameType == 1 && g_RouteNode == 0)
         rivals_refill();
     CharacterSelect_Update();                    /* 8008F9B0, compiled in place since 2026-11-04 */
     variants_frame();
-    if (mode != POOL_MODE || !s->exiting)
+    if (mode < POOL_MODE || !s->exiting)
         return;
     if (s->exit_state == 6)
         s->exit_state = 20;                          /* back to Options instead of the title */

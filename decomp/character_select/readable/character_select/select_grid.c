@@ -47,7 +47,7 @@ int CharacterSelect_LoadUnlocks(void)
      * IconGrid_Initialize also leaves his cell empty. Robo-Z (11) was hidden the same way until
      * 2026-11-17; his cell now holds the final-fight entries (Gold and 1st Groove). (The count
      * below is not used by the caller.) */
-    if (g_CE_DebugRoute[0] == POOL_EDITOR)
+    if (g_CE_DebugRoute[0] >= POOL_EDITOR)            /* and SOUNDTRACK (marker 5, NEW CE 2026-11-18): the editor's roster */
         sel &= ~POOL_BOSSES;
     g_SelectScreen.selectable_mask = sel;
     g_SelectScreen.unlocked_mask = sel;
@@ -164,7 +164,7 @@ int IconGrid_Initialize(SelectIcon *icons, void *unused_args, SelectIconUV *uv,
             }
         }
     /* Pool editor: no tile at all for Pander (not even the locked one). */
-    if (g_CE_DebugRoute[0] == POOL_EDITOR)
+    if (g_CE_DebugRoute[0] >= POOL_EDITOR)            /* and SOUNDTRACK (marker 5, NEW CE 2026-11-18): the editor's roster */
         icons[6].pos.y = HIDDEN_Y;
     return 1;
 }

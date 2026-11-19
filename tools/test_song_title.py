@@ -343,7 +343,9 @@ class SongTitleTests(unittest.TestCase):
         retail = S.kids(S.kids(archive)[S.HUD_ENTRY])
         self.assertEqual(S.kids(pack)[:11], retail)
         band_a, band_b, table, recs = S.title_blocks(S.static_block(archive))
-        self.assertEqual(S.kids(pack)[11:], [band_a, band_b])
+        # child 13 (2026-11-18): the SOUNDTRACK select's art, uploaded by its preloader; a match loads 11 and 12 only
+        import select_soundtrack
+        self.assertEqual(S.kids(pack)[11:], [band_a, band_b, select_soundtrack.art_layout()[0]])
         a = np.frombuffer(band_a, '<u2').reshape(S.H, 512)
         self.assertEqual(a[:, S.STATIC_X:S.STATIC_X + S.STATIC_W].tobytes(), S.static_block(archive))
         self.assertEqual(S.HEADER.read_text(), S.header_text(receipt['titles'], recs))
@@ -359,10 +361,12 @@ class SongTitleTests(unittest.TestCase):
         registry = json.loads((S.ROOT / 'tools/bag1_ports.json').read_text())
         tracks = {p['xa_track'] for p in registry['ports'] if 'xa_track' in p}
         tracks |= {s['track'] for s in registry['added_stages']}
-        tracks |= {r['stage']['alt_track'] for r in registry['roster'] if r.get('stage', {}).get('alt_track')}
+        # every version of a song in the song registry (2026-11-18; was the roster records' alt_track and ALT_TRACK)
+        import soundtrack_songs
+        tracks |= set(soundtrack_songs.tracks())
         titled = {t for t, _, _ in S.titles()}
         self.assertEqual(tracks - titled, set())
-        self.assertEqual(set(S.ALT_TRACK.values()) - titled, set())
+        self.assertEqual(set(S.VARIANT_TRACKS) | set(S.VARIANT_TRACKS.values()), set(soundtrack_songs.tracks()))
 
 
     def test_lettering_matches_the_strips(self):

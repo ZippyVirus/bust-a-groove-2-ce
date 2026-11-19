@@ -24,10 +24,14 @@ class BurgerSelect(unittest.TestCase):
         self.assertIn('addiu $t1, $zero, 0x1f',setup)
         self.assertIn('lui $a0, 0x800c',setup)
         self.assertIn('addiu $a0, $a0, -0x6234',setup)
-        # Burger Dog's setup continues into Gas-O's (decomp/gaso/select/gaso_select.c at 800A8260),
-        # then Pinky's (decomp/pinky/select/pinky_select.c at 800A8A68), which ends in Hamm's setup
-        # at 800A8100: the chain still reaches Hamm.
-        self.assertIn('j 0x800a8260',setup)
+        # Burger Dog's setup continues into the SOUNDTRACK preloader (2026-11-18,
+        # decomp/character_select/readable/select_soundtrack/soundtrack_preload.c at 800A8330), which
+        # calls Gas-O's (decomp/gaso/select/gaso_select.c at 800A8260), then Pinky's
+        # (decomp/pinky/select/pinky_select.c at 800A8A68), which ends in Hamm's setup at 800A8100:
+        # the chain still reaches Hamm.
+        self.assertIn('j 0x800a8330',setup)
+        preload=[f'{i.mnemonic} {i.op_str}' for i in md.disasm(game[43][0x330:0x800],0x800A8330)]
+        self.assertIn('jal 0x800a8260',preload)
         gaso=[f'{i.mnemonic} {i.op_str}' for i in md.disasm(game[43][0x260:0x2F8],0x800A8260)]
         self.assertIn('j 0x800a8a68',gaso)
         pinky=[f'{i.mnemonic} {i.op_str}' for i in md.disasm(game[43][0xA68:0xB00],0x800A8A68)]
