@@ -33,6 +33,7 @@ points into `8009AD44..8009C5FB`, so that range is plain room in the compiled po
 | --- | --- |
 | `match_frame.c` | Match_UpdateFrame 8009A058 (body `Match_Frame`): pause, phase steps (its switch table 8008F7D4 is room now), one-shot flags, beat engine D0..D5, command bars, Ready/GO, song end, Fever, animation flush |
 | `match_setup.c` | Match_ResetState 80099748 (`Match_Reset`), Chart_Load 8009999C (`Chart_Read`), Cpu_AdvanceCommandInput 80099DC0 (`Cpu_StepInput`; its switch table 8008F7BC is room now) |
+| `match_load.c` | VsMatch_LoadScene 80099B5C and Practice_LoadScene 8009D824 as one body (`VsMatch_Load`, `Practice_Load` entries) |
 
 Both keep the CE edits that were in the native bytes: the DEBUG CPU LEVEL human flags (D5) and per-side
 level (match reset, CPU miss chance), the timing-feedback calls `CE_TimingRead` / `CE_TimingCpu` /

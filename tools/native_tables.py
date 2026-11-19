@@ -373,13 +373,6 @@ RANGE_FIXES = {
          _beqz(0x800293A0, AT, 0x800293CC), _i(LUI, 0, V1, 0x8005),
          _i(LUI, 0, AT, 0x8005), _i(ADDIU, AT, AT, 0x2C9C), _sll(V0, V0, 1), _addu(AT, AT, V0),
          _i(LH, AT, 4, 0), 0, _i(SW, SP, 4, 0x14), 0, 0x3C038005]),
-    # Game Flow: secret -> stage table 80052E14[id - 12] (v0 = id)
-    ('Game Flow', 0x8009D960): (
-        [0x2C42000C, 0x14400007, 0x3C028005, 0x90A3A308, 0x24422E14, 0x00621821, 0x9064FFF4, 0x00000000,
-         0xA0A4A308],
-        [_i(ADDIU, V0, V1, -12), _i(SLTIU, V1, V1, 7), _beqz(0x8009D968, V1, 0x8009D984),
-         _i(LUI, 0, V1, 0x8005), _i(ADDIU, V1, V1, 0x2E14), _addu(V1, V1, V0), _i(LBU, V1, 4, -12), 0,
-         _i(SB, A1, 4, -0x5CF8)]),
     # Mode 1: the same lookup (v1 = id)
     ('Mode 1', 0x80091CF0): (
         [0x2C63000C, 0x14600009, 0x00002021, 0x3C028005, 0x90A3A308, 0x24422E14, 0x00621821, 0x9064FFF4,
@@ -387,6 +380,20 @@ RANGE_FIXES = {
         [_i(ADDIU, V1, V0, -12), _i(SLTIU, V0, V0, 7), _beqz(0x80091CF8, V0, 0x80091D1C), 0x00002021,
          _i(LUI, 0, V0, 0x8005), _i(ADDIU, V0, V0, 0x2E14), _addu(V1, V1, V0), _i(LBU, V1, 4, -12), 0,
          _i(SB, A1, 4, -0x5CF8), 0x00002021]),
+}
+
+# Range fixes whose code is compiled C now: the C implements the fixed range itself, so the native words are
+# gone from the image. Kept for the differential test, which applies them to the native image it compares
+# against (tools/test_match_judge_decomp.py).
+# Practice_LoadScene (Game Flow 8009D960, secret -> stage table 80052E14[id - 12], v0 = id) is
+# decomp/game_flow/match_judge/match_load.c since 2026-11-18.
+RETIRED_RANGE_FIXES = {
+    ('Game Flow', 0x8009D960): (
+        [0x2C42000C, 0x14400007, 0x3C028005, 0x90A3A308, 0x24422E14, 0x00621821, 0x9064FFF4, 0x00000000,
+         0xA0A4A308],
+        [_i(ADDIU, V0, V1, -12), _i(SLTIU, V1, V1, 7), _beqz(0x8009D968, V1, 0x8009D984),
+         _i(LUI, 0, V1, 0x8005), _i(ADDIU, V1, V1, 0x2E14), _addu(V1, V1, V0), _i(LBU, V1, 4, -12), 0,
+         _i(SB, A1, 4, -0x5CF8)]),
 }
 
 

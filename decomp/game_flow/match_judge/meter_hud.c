@@ -215,21 +215,47 @@ static void liquid(int side, int u, int v, int dx, int dy, int shown)
 }
 
 /* Orbs of both sides and the auras, once per frame (after P2's circles). */
-/* NEW CE (Phase 2): a pulsing status diamond beside the side's circles (additive): gold Siphon, violet Curse,
- * green Gravity. */
-static __attribute__((noinline)) void status_mark(int s, int status, int wave)
+/* NEW CE (Phase 2) cues, half-blended (the HUD's own mode is restored after them):
+ *  - a pulsing status diamond beside the side's circles: gold Siphon, violet Curse, green Gravity;
+ *  - a warm glow behind the DODGE hint while a heavy is on its way (plan 7.1 telegraph);
+ *  - a green band over a Gravity victim's command row: pulsing while it waits for the victim to get up,
+ *    steady while the transformed commands show (plan 6.4). */
+static void band(int x0, int y0, int x1, int y1, u32 c)
+{
+    int t[6] = {x0, y0, x1, y0, x0, y1};
+    tri(t, c, c);
+    t[0] = x1; t[1] = y1;
+    tri(t, c, c);
+}
+
+static __attribute__((noinline)) void cues(int s, int wave)
 {
     static const u32 hue[3] = {0x20B0E0, 0xD020A0, 0x60E030};
-    int x = s ? 456 : 56, y = 212, d = (sn(wave * 64) >> 10) + 5;
-    u32 c = hue[status - 1], *mode;
-    int t[6] = {x, y - d - 2, x - 5, y, x + 5, y};
+    CombatSide *C = &CE_Combat[s];
+    int x = s ? 456 : 56, y = 212, d = (sn(wave * 64) >> 10) + 5, pulse = (sn(wave * 96) >> 7) + 40, hv;
+    u32 *mode;
+    hv = Combat_HeavyIncoming(s);
+    if (!C->status && !hv)
+        return;
     mode = packet(2, 1);
     mode[1] = 0xE1000200 | (g_HudSprites[0].tpage & 0x1FF);
-    tri(t, c, c);
-    t[1] = y + d + 2;
-    tri(t, c, c);
+    if (C->status) {
+        int t[6] = {x, y - d - 2, x - 5, y, x + 5, y};
+        tri(t, hue[C->status - 1], hue[C->status - 1]);
+        t[1] = y + d + 2;
+        tri(t, hue[C->status - 1], hue[C->status - 1]);
+        if (C->status == CB_GRAVITY) {
+            int g = C->kd_bars ? pulse + 0x70 : 0xB0, rx = s ? 0x11D : 0x1E;
+            band(rx, 0x70, rx + 0xC4, 0x80, g << 8 | (g >> 2));
+        }
+    }
+    if (hv) {                                    /* DODGE hint row: y 104, binding centre x 214 / 469 */
+        int cx = 214 + s * 255;
+        int r = 0x98 + pulse;                    /* strong red-orange, half-blended (additive vanished on bright stages) */
+        band(cx - 70, 97, cx + 14, 111, (r >> 2) << 8 | r);
+    }
     mode = packet(2, 1);
-    mode[1] = 0xE1000220;
+    mode[1] = 0xE1000200;                        /* 50/50 blend (abr 0): added light saturated on bright stages */
 }
 
 void Meter_DrawEffects(void)
@@ -250,8 +276,7 @@ void Meter_DrawEffects(void)
         s16 h[2], f[2];
         int cx, cy, rx, ry, i, b, glow, rim;
         u32 *mode;
-        if (CE_Combat[s].status)
-            status_mark(s, CE_Combat[s].status, V->wave);
+        cues(s, V->wave);
         if (!V->aura) continue;
         mode = packet(2, 1);                      /* linked first, runs last: the HUD's own mode again */
         mode[1] = 0xE1000200 | (g_HudSprites[0].tpage & 0x1FF);

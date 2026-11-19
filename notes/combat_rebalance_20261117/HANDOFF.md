@@ -333,6 +333,29 @@ screen, attract demo, Classic (start 2, no gain): all pass. Not run in Phase 2: 
 status into a solo, T17 high-tempo input offsets, T19 a pass per port, T20 campaign stages, T26/T27; the four
 profile matches above are Debug Stage Select with forced attacks, not natural play.
 
+## Space round 4 and the remaining cues (2026-11-18, "Yes, free space")
+
+- `match_load.c`: VsMatch_LoadScene (80099B5C) and Practice_LoadScene (8009D824) are one compiled body with two
+  8-byte entries (they differ only in Practice's single-dancer packing, stage remap and record buffer). Their
+  song-title call sites (80099C14, 8009D8D4) are made by the C (ABSORBED). Two relink details: Practice's
+  remap is the CE range 12..18 (`native_tables` range fix, moved to `RETIRED_RANGE_FIXES`, which the
+  differential test applies to the native image), and the alias table is addressed from 80052E14 with
+  stage - 12 as the native did (an address below 80052E10 lies in CharOverlay_HandlerB, which the relink
+  relocates). `SceneLoadDifferential` (5 mutations) and `RelinkedFrameAndSetup.test_scene_load`.
+  Match_Prepare and GameFlow_FinishMatch were not taken: the first calls three exe CE helpers with custom
+  register conventions, the second is already mostly a CE rewrite.
+- Cues (no HUD-unit change; the HUD unit's packing cannot grow): PARRY hides against a heavy (`hud_popups.c
+  hints()` shows the hint draw an ended section, the only thing that draw reads `g_SectionBeatsLeft` for);
+  an orange band pulses where DODGE shows while a heavy flies at that side; a green band lies over a Gravity
+  victim's command row (pulsing while it waits, steady while active). Half-blended: additive vanished on
+  bright stages. Checked in the running game (`runtime/cue_probe.py`, the packets in the frame's buffer, and
+  `cue_zoom_2.png`); `test_combat_rules.Phase2Statuses.test_heavy_incoming`.
+- Pool free after both: 504 bytes. The cues are visible but modest in size; tune in Phase 5 if wanted.
+- Evidence (image CRC32 `DB656286`, `BAG2_build/tests/combat-rebalance`, port gate 842 OK): prelink suite
+  (`test_match_judge_decomp`, `test_combat_rules`, `test_song_title`, `test_timing_display`) 111 OK, 4 skipped;
+  relinked suite 8 OK, 2 skipped; cold boots `*_p2load_results.json` (VS, Practice to its result screen, 1P,
+  pause, attract demo, Classic) and `matrix_p2cues*_results.json` all pass.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

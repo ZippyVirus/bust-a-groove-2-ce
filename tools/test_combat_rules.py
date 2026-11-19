@@ -525,6 +525,17 @@ class Phase2Statuses(Phase2Rules):
             else:
                 self.fail(f'no row drawn for level {level}')
 
+    def test_heavy_incoming(self):
+        """The cue and PARRY rule: a heavy in flight to this side (the opponent's with odd power, or its own
+        reflected with even power)."""
+        for st0, p0, st1, p1, f0, f1 in ((0, 0, 1, 1, 0, 2), (0, 0, 1, 1, 0, 1), (2, 2, 0, 0, 2, 0), (2, 2, 0, 0, 1, 0),
+                                         (0, 0, 2, 2, 0, 2), (1, 1, 0, 0, 2, 0), (0, 0, 0, 0, 2, 2)):
+            mem = [(MS + 0x2C, st0, 1), (MS + 0x26, p0, 2), (MS + 0x32 + 0x2C, st1, 1), (MS + 0x32 + 0x26, p1, 2),
+                   (self.combat + 7, f0, 1), (self.combat + 23, f1, 1)]
+            m = self.call('Combat_HeavyIncoming', (0,), mem)
+            want = (st1 and p1 & 1 and f1 == 2) or (not (st1 and p1 & 1) and st0 and not p0 & 1 and f0 == 2)
+            self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), int(bool(want)), (st0, p0, st1, p1, f0, f1))
+
     test_defence_matrix = test_launch_costs = test_intent = test_end_bar = test_block_tint = None
 
 

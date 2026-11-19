@@ -11,6 +11,13 @@
       "program": "/CE Workspace/Game Flow",
       "functions": [
         {
+          "entry": "80090350",
+          "name": "CE_C_Hud_DrawMatchOverlay",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
           "entry": "800905C0",
           "name": "CE_Timing_Attack_stock",
           "confidence": "Confirmed",
@@ -363,13 +370,6 @@
         {
           "entry": "800999A4",
           "name": "CE_C_Hud_ResetMatchState",
-          "confidence": "Confirmed",
-          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
-          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
-        },
-        {
-          "entry": "8009E5D8",
-          "name": "CE_C_Hud_DrawMatchOverlay",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."

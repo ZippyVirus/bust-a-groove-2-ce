@@ -21,6 +21,8 @@ unchanged; rebuilt units add `-fno-ipa-ra -fschedule-insns -fno-aggressive-loop-
 | + second flow batch (match_flow.c) and the lamp's rotated quad folded in (Phase 1 commit) | **47,688** | **45,028** | **2,660** |
 | + the rest of Match_UpdateFrame (match_frame.c) and its switch table | 54,900 | 51,216 | 3,684 |
 | + Match_ResetState, Chart_Load, Cpu_AdvanceCommandInput (match_setup.c) and its switch table | **56,632** | **52,004** | **4,628** |
+| Phase 2 rules, profiles, statuses, CPU policy, cues (combat.c and friends) | 56,632 | 56,176 | 456 |
+| + VsMatch_LoadScene and Practice_LoadScene as one body (match_load.c), then the three HUD cues | **57,980** | **57,476** | **504** |
 | Plan: Phases 1 to 3 need (before 2026-11-18) | | | 3,700 to 4,900 |
 | Plan: Phases 1 to 3 with the liquid fill, orbs, shake, aura and blue Block (plan 4.6, 2026-11-18) | | | 5,150 to 7,050 (with a procedural aura on the collecting dancer) |
 | Plan: Phase 0 target | | | 5,000 |

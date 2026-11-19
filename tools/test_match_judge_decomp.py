@@ -58,7 +58,8 @@ STUBS = {0x80011F00: 'PadJudge_FinishBar', 0x80030600: 'Actor_SendEvent', 0x8001
 # stub), the compiled D6 its current one (receipt symbols here; images() adds the fresh compile's).
 STUBS.setdefault(json.loads(T.RECEIPT.read_text())['symbols']['CE_TimingNext'], 'CE_TimingNext')
 # Stubs that return a value: lui v0,hi / jr ra / lw v0,lo(v0) from a slot their hook fills from the state.
-RET_SLOTS = {'Actor_GetAnimStatus': 0x80170020, 'Fever_LoadStep': 0x80170024, 'Font_TextWidth': 0x80170028}
+RET_SLOTS = {'Actor_GetAnimStatus': 0x80170020, 'Fever_LoadStep': 0x80170024, 'Font_TextWidth': 0x80170028,
+             'Scene_LoadStep': 0x8017002C}
 NUMW_SLOT = 0x80170010      # Font_DrawNumber's returned width (set per state)
 RET = 0x80000300            # return sentinel for whole-routine runs (never executed)
 # D6 entry for the compiled image (2026-11-18: Match_UpdateFrame is compiled C, so its D6 stub is gone):
@@ -124,6 +125,11 @@ def images(work=None, override=None):
                 native[a - GF_BASE] = retail[a - GF_BASE]
         for a, w in words:
             native[a - GF_BASE:a - GF_BASE + len(w)] = w
+    import native_tables as N                    # range fixes the C now makes: the native compares as shipped
+    for (name, start), (old, new) in N.RETIRED_RANGE_FIXES.items():
+        if name == 'Game Flow':
+            at = start - GF_BASE
+            native[at:at + 4 * len(new)] = struct.pack(f'<{len(new)}I', *new)
     assert T.digest(bytes(native[lo:hi])) == T.D6_ADOPTED_SHA256, 'pre-import D6 not reproduced'
     blobs, symbols = T.compile_code(work=work, override=override)
     SYMBOLS.clear(); SYMBOLS.update(symbols)
@@ -249,10 +255,12 @@ class Machine:
             self.calls.append((name, *regs, self.r(sp + 16, 4)))
         elif name in ('Sfx_SetSlotVolume', 'Xa_Update', 'Xa_RequestFade', 'Xa_ApplyTrackVolume', 'Xa_Play',
                       'Chart_Load', 'Hiro_PlayVoice', 'Continue_DrawCountdown', 'LoopSfx_FadeUp', 'LoopSfx_FadeDown',
-                      'Hud_DrawCommandRow', 'CE_TimingRead', 'CE_TimingCpu', 'CE_IntroHud', 'CE_TimingScale'):
+                      'Hud_DrawCommandRow', 'CE_TimingRead', 'CE_TimingCpu', 'CE_IntroHud', 'CE_TimingScale',
+                      'Actor_BindData', 'CE_SongTitle_Load'):
             self.calls.append((name, *regs[:{'Sfx_SetSlotVolume': 3, 'Xa_Play': 2, 'LoopSfx_FadeUp': 2,
                                              'LoopSfx_FadeDown': 2, 'Hud_DrawCommandRow': 4, 'CE_TimingRead': 3,
-                                             'CE_TimingCpu': 2}.get(name, 1)]))
+                                             'CE_TimingCpu': 2, 'Actor_BindData': 2,
+                                             'CE_SongTitle_Load': 2}.get(name, 1)]))
         elif name == 'memset':           # a BIOS call in PsyQ; the test records it instead
             self.calls.append((name, regs[0], regs[1] & 0xFF, regs[2]))
         elif name in ('Sound_CloseBanksFrom', 'Sound_SetMixLevel'):
@@ -1273,6 +1281,77 @@ class ChartLoadDifferential(MatchSetupDifferential):
                  ('g_BarJudgeOffset = g_BeatTimes[3] - g_BeatTimes[0];', 'g_BarJudgeOffset = g_BeatTimes[3];')]
 
 
+def load_stubs(symbols):
+    """Callees of match_load.c: exe scene and sound routines and the Game Flow natives at their entries."""
+    return {**STUBS, 0x80093954: 'Hud_ResetMatchState', 0x800356F8: 'Xa_Stop', 0x8002CA20: 'Frame_ResetGraphics',
+            symbols['CE_SongTitle_Load']: 'CE_SongTitle_Load', 0x80033324: 'Scene_LoadStep', 0x80013E50: 'Camera_InitMatch',
+            0x80029088: 'Actor_BindData', 0x80099748: 'Match_ResetState', 0x800976E4: 'LoopSfx_StartPair'}
+
+
+def load_state(rng):
+    """VsMatch_LoadScene / Practice_LoadScene: every step (and others), retry, active side, characters and
+    costumes, stage ids including the remapped ones (>= 12), actors and work buffers, the load poll result."""
+    mem = []
+    add = lambda a, v, n: mem.append((a, v, n))
+    add(0x8005E7BC, rng.choice([0, 0, 1, 2, 3, 3, 4, 0xFFFFFFFF]), 4)
+    add(0x8005E7B8, rng.randrange(3), 4)
+    add(0x8005E7C0, rng.randrange(4), 4)
+    add(0x8005FC92, rng.choice([0, 0, 1, 0xFF]), 1)
+    add(0x8005FBB8, rng.choice([0, 1, 1, 0xFF]), 1)
+    for k in range(2):
+        add(0x8005FB90 + 4 * k, rng.choice([0, 2, 8, 19, 21, 25, rng.randrange(40)]), 4)
+        add(0x8005FB58 + k, rng.randrange(6), 1)
+        add(0x80060E30 + 8 * k, ACTOR[k], 4)
+        add(0x80060E34 + 8 * k, OTHER + 0x900 * k, 4)
+        add(0x80060E40 + 4 * k, 0x80178000 + 0x1000 * k, 4)
+        add(0x8008A318 + k, rng.randrange(256), 1)
+        add(0x8005E2E8 + 0x24 * k + 0x18, rng.randrange(0x10000), 2)
+    add(0x8005FB56, rng.choice([0, 5, 11, 12, 13, 15, 17, 18, rng.randrange(20)]), 2)
+    stage = 0x80173000
+    add(0x8008A2C8, stage, 4)
+    add(stage, rng.randrange(20), 1)
+    for a in (0x8006EE78, 0x8005E6CC, 0x8005F7C4, 0x801CC500):
+        add(a, rng.randrange(1 << 32), 4)
+    add(0x8005F7C8, rng.randrange(256), 1)
+    return dict(mem=mem, rets={'Scene_LoadStep': [rng.choice([0, 1]), rng.choice([0, 0, 1])]}), []
+
+
+class SceneLoadDifferential(MatchSetupDifferential):
+    """VsMatch_LoadScene (80099B5C) and Practice_LoadScene (8009D824) against match_load.c's shared body."""
+    state = staticmethod(load_state)
+    entries = (0x80099B5C, 0x8009D824)
+    source = T.MATCH_LOAD if hasattr(T, 'MATCH_LOAD') else None
+    mutations = [('if ((u32)k < 7)', 'if ((u32)k < 8)'),
+                 ('? g_PlayerCharacter[s] + (g_PlayerCostume[s] << 5) : 0xFF;', '? g_PlayerCharacter[s] + (g_PlayerCostume[s] << 4) : 0xFF;'),
+                 ('u8 *rec = g_SideWorkBuffer[(s8)(g_ActiveSide ^ 1)];', 'u8 *rec = g_SideWorkBuffer[(s8)g_ActiveSide];'),
+                 ('Actor_BindData(g_SideAnimCtrl + 0x4C, g_Actors[0].obj);', 'Actor_BindData(g_SideAnimCtrl + 0x4C, g_Actors[1].obj);'),
+                 ('            g_FlowStep = 3;\n            return;', '            g_FlowStep = 2;\n            return;')]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.work = Path(tempfile.mkdtemp(prefix='scene_load_'))
+        native, compiled, cls.main = images(cls.work)
+        cls.pairs = [(Machine(native, cls.main, entry=e, stop=RET, stubs=load_stubs(SYMBOLS)),
+                      Machine(compiled, cls.main, entry=e, stop=RET, stubs=load_stubs(SYMBOLS))) for e in cls.entries]
+
+    def test_mutations_are_detected(self):
+        src = self.source.read_text()
+        for old, new in self.mutations:
+            with self.subTest(old[:30]):
+                self.assertIn(old, src)
+                path = self.source.with_name(self.source.stem + '_mutant.c')
+                try:
+                    path.write_bytes(src.replace(old, new, 1).encode())
+                    _, compiled, _ = images(self.work / 'mutant', {self.source: path})
+                    found = None
+                    for e, (a, _) in zip(self.entries, self.pairs):
+                        found = found or self.compare(a, Machine(compiled, self.main, entry=e, stop=RET,
+                                                                 stubs=load_stubs(SYMBOLS)), 3000, 5)
+                    self.assertIsNotNone(found, f'mutation not detected: {new[:40]}')
+                finally:
+                    path.unlink(missing_ok=True)
+
+
 class RelinkedDifferential(MatchJudgeDifferential):
     """The same comparison on two BUILT images after the CE relink: the native D6 of a reference
     image (BAG2_D6_NATIVE_BUILD, default the candidate) against the compiled D6 of a test image
@@ -1406,6 +1485,14 @@ class RelinkedFrameAndSetup(unittest.TestCase):
         for state, entry in ((setup_state, 0x80099748), (setup_state, 0x80099DC0), (chart_state, 0x8009999C)):
             with self.subTest(hex(entry)):
                 problem = self.run_pair(state, entry, native, compiled)
+                self.assertIsNone(problem, problem)
+
+    def test_scene_load(self):
+        rs = self.new_state
+        for entry, site in ((0x80099B5C, 0x80099C14), (0x8009D824, 0x8009D8D4)):
+            with self.subTest(hex(entry)):
+                native = {**load_stubs(rs), self.target(site): 'CE_SongTitle_Load'}
+                problem = self.run_pair(load_state, entry, native, load_stubs(rs))
                 self.assertIsNone(problem, problem)
 
 

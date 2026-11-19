@@ -196,6 +196,16 @@ int Combat_Gravity(int side)
     return D->status == CB_GRAVITY && !D->kd_bars ? D->status_level : 0;
 }
 
+/* A heavy is on its way to `side`: the opponent's (odd power) or its own reflected one (even power). */
+int Combat_HeavyIncoming(int side)
+{
+    MATCH_BSS;
+    MatchSide *o = &g_MatchSide[side ^ 1], *m = &g_MatchSide[side];
+    if (o->attack_state && (o->attack_power & 1))
+        return CE_Combat[side ^ 1].flight == 2;
+    return m->attack_state && !(m->attack_power & 1) && CE_Combat[side].flight == 2;
+}
+
 /* Plan 7.3: a CPU side launches on (1 + full circles) in 32, doubled while it trails by more than half the
  * comeback deficit; never at a knocked-down opponent (the launch would be refused). */
 int Combat_CpuLaunch(int side)

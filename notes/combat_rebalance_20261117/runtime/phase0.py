@@ -484,7 +484,18 @@ def matrix():
         drv.write(MS + 0x32 * a + 0x26, struct.pack('<h', 1))
         drv.write(MS + 0x32 * a + 0x2C, bytes([1]))
         drv.write(COMBAT + 16 * a + 7, bytes([2 if heavy else 1]))
-        if not judged():
+        resolved = False
+        if heavy and n <= 8:                      # the defender's hints while the heavy flies (warm DODGE, no PARRY)
+            seen0 = False
+            for f in range(6):
+                time.sleep(.3)
+                j = read(0x8005FC01, 1)
+                seen0 |= j == 0
+                if seen0 and j == 1:              # the judgement came: classify now, do not wait a bar
+                    resolved = True
+                    break
+                save(f'heavycue_{n:02d}_f{f}')
+        if not resolved and not judged():
             stalled = read(FLOW, 4, True) == 3
             break
         post = [side(0), side(1)]

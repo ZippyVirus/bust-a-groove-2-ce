@@ -39,6 +39,7 @@ void Combat_Tint(void);                     /* every frame, between the light up
 int  Combat_Points(int side, int points, int cmd);  /* D6e: curse and siphon on an award (plan 8.4) */
 int  Combat_Gravity(int side);              /* 0, or the Gravity level showing on this side's command row */
 int  Combat_CpuLaunch(int side);            /* plan 7.3: launch chance in 32 for a CPU side */
+int  Combat_HeavyIncoming(int side);        /* 1 while a heavy attack is on its way to this side */
 
 /* statuses (plan 6) */
 enum { CB_SIPHON = 1, CB_CURSE, CB_GRAVITY };

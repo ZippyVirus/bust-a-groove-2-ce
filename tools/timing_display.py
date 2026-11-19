@@ -35,6 +35,7 @@ METER_HUD = ROOT / 'decomp/game_flow/match_judge/meter_hud.c'
 # 2026-11-18, for space: the rest of Match_UpdateFrame (everything but D6) as compiled C.
 MATCH_FRAME = ROOT / 'decomp/game_flow/match_judge/match_frame.c'
 MATCH_SETUP = ROOT / 'decomp/game_flow/match_judge/match_setup.c'
+MATCH_LOAD = ROOT / 'decomp/game_flow/match_judge/match_load.c'
 MATCH_BSS = ROOT / 'decomp/game_flow/match_judge/match_bss.h'
 # Rebuilt native routines (2026-11-18): -fschedule-insns fills more load/branch delay slots (smaller).
 # -fno-aggressive-loop-optimizations / -fno-strict-aliasing: retail indexes run past small arrays
@@ -42,7 +43,7 @@ MATCH_BSS = ROOT / 'decomp/game_flow/match_judge/match_bss.h'
 REBUILT = ['-fno-ipa-ra', '-fschedule-insns', '-fno-aggressive-loop-optimizations', '-fno-strict-aliasing',
            '-fno-jump-tables',  # the relink cannot follow a value into an indirect jump
            '-fno-zero-initialized-in-bss']  # zero state as data: a NOBITS section cannot open a slot (ld)
-SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT, MATCH_FLOW: REBUILT, RETRY_MENU: REBUILT, COMBAT: REBUILT, METER_HUD: REBUILT, MATCH_FRAME: REBUILT, MATCH_SETUP: REBUILT}
+SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT, MATCH_FLOW: REBUILT, RETRY_MENU: REBUILT, COMBAT: REBUILT, METER_HUD: REBUILT, MATCH_FRAME: REBUILT, MATCH_SETUP: REBUILT, MATCH_LOAD: REBUILT}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [
@@ -98,6 +99,10 @@ SLOTS = [
     ('Match_Reset', 0x80099748, 0x8009999C - 0x80099748),
     ('Chart_Read', 0x8009999C, 0x80099B5C - 0x8009999C),
     ('Cpu_StepInput', 0x80099DC0, 0x8009A058 - 0x80099DC0),
+    # VsMatch_LoadScene and Practice_LoadScene: one body (match_load.c), 8-byte entries; their song-title
+    # call sites are made by the C (ABSORBED).
+    ('VsMatch_Load', 0x80099B5C, 0x80099DC0 - 0x80099B5C),
+    ('Practice_Load', 0x8009D824, 0x8009DB04 - 0x8009D824),
     # 2026-11-18, for space: native routines rebuilt as compact C (decomp/game_flow/match_judge/),
     # exact instruction ranges, entry kept as j body / nop. No CE edits and no references into them.
     ('Command_SelectNext', 0x80099280, 0x4C8),
@@ -172,7 +177,7 @@ SLOTS = [
     ('Pause_UpdateMenu', 0x8009752C, 0x180),
 ]
 # Slots added after the HUD unit's placement was fixed: the HUD is packed without them first.
-LATE_SLOTS = {0x8009A058, 0x80099748, 0x8009999C, 0x80099DC0, 0x80099280, 0x8008FA3C, 0x800905B8, 0x8008F6C4, 0x8009DB04, 0x8009DDE0, 0x80091C00, 0x8008F744, 0x8008F864,
+LATE_SLOTS = {0x8009A058, 0x80099748, 0x8009999C, 0x80099DC0, 0x80099B5C, 0x8009D824, 0x80099280, 0x8008FA3C, 0x800905B8, 0x8008F6C4, 0x8009DB04, 0x8009DDE0, 0x80091C00, 0x8008F744, 0x8008F864,
               0x80091128, 0x80091F40, 0x80093954, 0x80093AD4, 0x80093CA0, 0x8008F72C,
               0x80096E04, 0x800966A4, 0x800988CC, 0x80098F04, 0x80099190, 0x8009E5D0, 0x8009E2F0, 0x80097834, 0x8008F7A4,
               0x80096A58, 0x800976E4, 0x80097778, 0x800977B4, 0x800977F4, 0x80097AAC, 0x80097B14, 0x800986A8,
@@ -213,7 +218,10 @@ BINDINGS.update(Pause_UpdateMenu_N=0x8009752C, Match_StartMusic_N=0x80098740, Ma
     Match_SetExitPhase=0x80099270, TimingGauge_BuildTimes=0x80097C40, Hiro_PlayVoice_N=0x80097B14,
     Command_SelectNext_N=0x80099280, LoopSfx_FadeUp_N=0x800977B4, LoopSfx_FadeDown_N=0x800977F4,
     Hud_DrawCommandRow_N=0x800981D4, Hud_AddResetDrawMode_N=0x80098610, Sfx_PlayQueuedOnBeat_N=0x80097AAC,
-    Hud_DrawMatchOverlay_N=0x80093AD4, PadJudge_ResetSides=0x80012084)
+    Hud_DrawMatchOverlay_N=0x80093AD4, PadJudge_ResetSides=0x80012084,
+    Hud_ResetMatchState_N=0x80093954, Xa_Stop=0x800356F8, Frame_ResetGraphics=0x8002CA20, Scene_LoadStep=0x80033324,
+    Camera_InitMatch=0x80013E50, Actor_BindData=0x80029088, Chart_Load_N=0x8009999C, Match_ResetState_N=0x80099748,
+    LoopSfx_StartPair_N=0x800976E4)
 # The four input hooks 8009AC6C/8009ACA4 (PadJudge_ReadBar -> CE_TimingRead) and 8009AC88/8009ACC0
 # (Cpu_AdvanceCommandInput -> CE_TimingCpu) and 8009C5EC (Command_SelectNext -> CE_TimingNext) were inside
 # Match_UpdateFrame: match_frame.c and match_judge.c make those calls.
@@ -223,9 +231,8 @@ CALLS = {
          # Song title: the match setups load the HUD pack themselves (runtime 2026-11-12:
          # breakpoint on SharedArchive_LoadEntry8 returned to 800964F4 in a 1P match;
          # FUN_8001DFE8 below never ran). 1P, VS and Practice setup, case 1.
-         0x800964EC: ('Match_LoadSharedArchive', 'CE_SongTitle_Load'),
-         0x80099C14: ('Match_LoadSharedArchive', 'CE_SongTitle_Load'),
-         0x8009D8D4: ('Match_LoadSharedArchive', 'CE_SongTitle_Load')}
+         # (80099C14 VS and 8009D8D4 Practice are made by match_load.c since 2026-11-18)
+         0x800964EC: ('Match_LoadSharedArchive', 'CE_SongTitle_Load')}
 # Song title (2026-11-12). Match_UpdateFrame section F chose the intro banner in
 # 8009CCEC..8009CD78 (36 instructions, t in s2, continuing at 8009CD7C). CE_IntroHud
 # makes the same choice; until 2026-11-18 the block was: jal CE_IntroHud / move a0,s2 /
@@ -265,6 +272,8 @@ ABSORBED = {
         {0x80099958: 'Combat_ResetThenSelect'}),
     0x8009999C: (0x80099B5C, [], {0x80099B20: 'CE_TimingScale'}),
     0x80099DC0: (0x8009A058, [(0x80099E70, bytes.fromhex('30002392'))], {}),
+    0x80099B5C: (0x80099DC0, [], {0x80099C14: 'CE_SongTitle_Load'}),
+    0x8009D824: (0x8009DB04, [], {0x8009D8D4: 'CE_SongTitle_Load'}),
 }
 
 
@@ -274,7 +283,7 @@ def digest(data):
 
 def inputs():
     paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, LAMP_METER, PRACTICE_SCREENS, HUD_POPUP, HUD_POPUPS, MATCH_FLOW, RETRY_MENU, RETRY_MENU.with_suffix('.h'), COMBAT, COMBAT.with_suffix('.h'), METER_HUD,
-        MATCH_FRAME, MATCH_SETUP,
+        MATCH_FRAME, MATCH_SETUP, MATCH_LOAD,
         COMBAT.with_name('combat_tuning.h'), ROOT/'tools/combat/combat_tuning.json', MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
     return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
