@@ -13,6 +13,7 @@
 #include "combat.h"
 
 #define g_ChartScoringBeats AT(s16, 0x8005F7D8u)
+#define g_PlayerCostume     ARR(u8, 0x8005FB58u)    /* [side]; Heat costumes 4/5 are Hamm (CE) */
 extern s32 g_FrameStep;                                  /* @0x8006EE8C */
 
 typedef struct CombatProfile { u8 rate_q7; u8 category; u8 kd[2]; u16 transfer[2]; u8 effect; u8 effect_arg[2]; u8 flags; } CombatProfile;
@@ -42,6 +43,17 @@ int Combat_Classic(void)
 /* attack_stock = meter / circle; the capacity is two circles (gen_tuning.py checks it). */
 static void sync(MatchSide *S, CombatSide *C) { S->attack_stock = C->meter >= 2 * CB_CIRCLE_Q8 ? 2 : C->meter >= CB_CIRCLE_Q8; }
 
+/* Plan 4.4 identity for the Phase 2 prototypes: Hiro 8, Pander 6, Pinky 21, and Hamm, who dances as Heat
+ * (id 0) in costume 4 or 5. Everyone else, roster slots 25/26 and every alternate version (Hiro (1G) is
+ * roster id 35) included, uses the generic row (decision 4). */
+static int profile_for(int s)
+{
+    MATCH_BSS;
+    u8 ch = g_Actors[s].actor[4];
+    return ch == 8 ? CB_PROFILE_HIRO : ch == 6 ? CB_PROFILE_PANDER : ch == 21 ? CB_PROFILE_PINKY :
+           ch == 0 && (g_PlayerCostume[s] | 1) == 5 ? CB_PROFILE_HAMM : CB_PROFILE_GENERIC;
+}
+
 void Combat_Reset(void)
 {
     MATCH_BSS;
@@ -52,7 +64,7 @@ void Combat_Reset(void)
         int k;
         for (k = 0; k < (int)sizeof(*C); k++) p[k] = 0;
         C->meter = classic ? CB_CLASSIC_START_Q8 : CB_START_Q8;
-        C->profile = CB_PROFILE_GENERIC;          /* Phase 1: one row for the whole roster */
+        C->profile = profile_for(s);
         sync(&g_MatchSide[s], C);
     }
 }
@@ -130,6 +142,74 @@ int Combat_GainQ8(int side, int base)
     return gain;
 }
 
+/* Status lengths and caps per strength (plan 6.1, 6.3, 6.4): [effect - 1][heavy] */
+static const u8  StatusBars[3][2] = { {0, CB_SIPHON_AWARDS}, {CB_CURSE_BARS_0, CB_CURSE_BARS_1},
+                                      {CB_GRAVITY_COMMANDS_0, CB_GRAVITY_COMMANDS_1} };
+static const u16 StatusBudget[2][2] = { {0, CB_SIPHON_CAP}, {CB_CURSE_CAP_0, CB_CURSE_CAP_1} };
+static const u8  StatusPct[2][2] = { {CB_SIPHON_PCT_0, CB_SIPHON_PCT_1}, {CB_CURSE_PCT_0, CB_CURSE_PCT_1} };
+
+/* One status per side: a new one replaces a weaker or equal one and restarts its counters; a weaker one is
+ * ignored while a stronger is active (plan 6.3). Siphon is heavy-only (its light share is 0). */
+static void apply_status(CombatSide *D, int effect, int heavy, int owner)
+{
+    int bars = StatusBars[effect - 1][heavy];
+    if (!bars || (D->status && D->status_level > heavy + 1))
+        return;
+    D->status = effect;
+    D->status_level = heavy + 1;
+    D->status_owner = owner;
+    D->status_bars = bars;
+    D->status_budget = effect < CB_GRAVITY ? StatusBudget[effect - 1][heavy] : 0;
+    D->purify = heavy ? CB_CURSE_PURIFY_1 : CB_CURSE_PURIFY_0;
+}
+
+/* D6e, after bonus doubling (plan 8.4): a curse removes its share of each judged bar's award (cleansed by
+ * Justs: purify), a siphon diverts its share of each successful award to its owner; both stop at their cap
+ * (status_budget) or bar count. Meter gain is not affected (it uses the base table). */
+int Combat_Points(int side, int points, int cmd)
+{
+    MATCH_BSS;
+    CombatSide *D = &CE_Combat[side];
+    int completed = (u32)(cmd - 1) < 42 || (u32)(cmd - 50) < 31, cut;
+    if (D->status != CB_CURSE && D->status != CB_SIPHON)
+        return points;
+    if (!completed && !(D->status == CB_CURSE && (u32)(cmd - 0x7C) < 6))
+        return points;                            /* only judged bars count (a miss does, for a curse) */
+    cut = points * StatusPct[D->status - 1][D->status_level - 1] / 100;
+    if (cut > D->status_budget)
+        cut = D->status_budget;
+    D->status_budget -= cut;
+    points -= cut;
+    if (D->status == CB_SIPHON)
+        g_Score[D->status_owner] += cut;
+    else if (completed && g_MatchSide[side].perfect && !--D->purify)
+        D->status_bars = 1;                       /* cleansed: ends below */
+    if (!--D->status_bars || !D->status_budget)
+        D->status = 0;
+    return points;
+}
+
+/* Gravity shows on the victim's command row once the victim is back up, from the next command on (6.4). */
+int Combat_Gravity(int side)
+{
+    CombatSide *D = &CE_Combat[side];
+    return D->status == CB_GRAVITY && !D->kd_bars ? D->status_level : 0;
+}
+
+/* Plan 7.3: a CPU side launches on (1 + full circles) in 32, doubled while it trails by more than half the
+ * comeback deficit; never at a knocked-down opponent (the launch would be refused). */
+int Combat_CpuLaunch(int side)
+{
+    MATCH_BSS;
+    int chance = CB_CPU_LAUNCH_BASE + g_MatchSide[side].attack_stock;
+    if (CE_Combat[side ^ 1].kd_bars)
+        return 0;
+    if (CB_CPU_LAUNCH_DOUBLE &&
+        (g_Score[side ^ 1] - g_Score[side]) * 512 > CB_COMEBACK_DEFICIT * g_ChartScoringBeats)
+        chance <<= 1;
+    return chance;
+}
+
 /* the side's lead as a Q8 fraction of the comeback deficit (0..256) */
 static int lead_q8(int side)
 {
@@ -195,6 +275,10 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
         defence_reward(side, CB_COUNTER_REWARD);
         J->next_clip = 0xAC;
         result[side] = 0;
+        /* effect 0x15 times itself from char+0x1726 (it divides by half of it, exe 80019064): set one bar
+         * first, as the vanilla Reflect does. Left unset it was 0 on a dancer that never reflected, and the
+         * effect trapped (divide by zero), live run 2026-11-18. */
+        *(s16 *)(victim + 0x1726) = (u16)g_BeatTimes[g_BarBeat + 7] - (u16)g_BeatTimes[g_BarBeat + 3];
         Actor_StartEffect(victim, 0x15);
         return 1;
     case CB_GUARD_BREAK:                          /* no knockdown, no status, half the transfer */
@@ -219,6 +303,8 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
             if (g_HitReactionClip[ch][1])
                 Actor_StartEffect(victim, g_HitReactionClip[ch][1]);
         }
+        if (P->effect)
+            apply_status(D, P->effect, heavy, side ^ 1);
         g_BonusBars[side] = 0;
         g_QueuedBeatSound = (rand() & 1) ? 0x10A : 0x107;
     }
@@ -268,9 +354,13 @@ void Combat_Tint(void)
 void Combat_EndBar(void)
 {
     int s;
-    for (s = 0; s < 2; s++)
-        if (CE_Combat[s].kd_bars)
-            CE_Combat[s].kd_bars--;
+    for (s = 0; s < 2; s++) {
+        CombatSide *C = &CE_Combat[s];
+        if (Combat_Gravity(s) && !--C->status_bars)  /* one affected command per bar shown */
+            C->status = 0;
+        if (C->kd_bars)
+            C->kd_bars--;
+    }
 }
 
 /* The eight two-bar moves 4, 10, 16, 22, 30, 36, 40, 42 (all even): bit cmd/2 of the mask. */

@@ -120,6 +120,27 @@ extern void CE_TimingCpu(MatchSide *side, SideAnim *anim);
 extern void CE_IntroHud(int t);
 extern void Match_JudgeBar(int human0, int human1);
 extern void Combat_Tint(void);                               /* combat.c, NEW CE */
+extern int  Combat_Gravity(int side);                        /* combat.c, NEW CE */
+extern u8   CE_TimingMode;                                   /* timing_display.c: 0 hides the feedback row */
+
+/* NEW CE (plan 6.4): Pander's Gravity is drawn by handing the unchanged row drawer a transformed copy of the
+ * command: level 1 mirrored (order reversed), level 2 rotated 180 degrees (reversed, each arrow its
+ * opposite). The accepted input never changes. While it shows, the progress shading and (level 2) the
+ * timing feedback row are suppressed: they would point at the untransformed positions. */
+static const u16 *gravity_row(const u16 *seq, int level)
+{
+    static u16 row[9];
+    int n = 0, i;
+    while (seq[n] && n < 8) n++;
+    for (i = 0; i < n; i++) {
+        u16 m = seq[n - 1 - i];
+        if (level > 1)
+            m ^= m & 0x5000 ? 0x5000 : m & 0xA000 ? 0xA000 : 0;   /* up <-> down, right <-> left */
+        row[i] = m;
+    }
+    row[n] = 0;
+    return row;
+}
 
 #define CLIP_HOLD 0xF8000000u          /* clip_param: play to the end */
 
@@ -595,8 +616,18 @@ void Match_Frame(void)
                 if (ch != 0xFF) {
                     u16 id = g_MatchSide[s].command_id;
                     int row = ch * 8 + g_PlayerCommandMode[s] * 2 + s;
-                    Hud_DrawCommandRow_N(s ? 0x11D : 0x1E, 0x71,
-                                         id < 50 ? g_CommandTableShort[row][id] : g_CommandTableLong[row][id - 50], s);
+                    const u16 *seq = id < 50 ? g_CommandTableShort[row][id] : g_CommandTableLong[row][id - 50];
+                    int g = Combat_Gravity(s);           /* NEW CE: 0 unless Pander's Gravity shows */
+                    s8 steps = g_SideAnim[s].steps_entered;
+                    u8 mode = CE_TimingMode;
+                    if (g) {
+                        seq = gravity_row(seq, g);
+                        if (steps > 0) g_SideAnim[s].steps_entered = 0;
+                        if (g > 1) CE_TimingMode = 0;
+                    }
+                    Hud_DrawCommandRow_N(s ? 0x11D : 0x1E, 0x71, seq, s);
+                    g_SideAnim[s].steps_entered = steps;
+                    CE_TimingMode = mode;
                 }
             } else
                 g_SideAnim[s].input_gauge_x = -1;

@@ -232,6 +232,8 @@ class Phase2Rules(CombatRules):
     def resolve(self, side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, owner_char):
         owner = side ^ 1
         mem = [(M.RULES, 0, 1), (GAME_TYPE, 1, 2), (BEATS_N, n, 2), (BEATS_LEFT, 8, 2), (BAR_FRAMES, 96, 2),
+               (0x8005FB74, 0, 2)] + [(M.BEATS + 2 * i, 100 + 24 * i, 2) for i in range(12)] + [
+               (M.ACTOR[side] + 0x1726, 0, 2),
                (self.combat + 16 * side + 15, 0, 1),
                (SCORE, score[0], 4), (SCORE + 4, score[1], 4), (ARGS + 4 * side, res, 4), (ARGS + 8 + 4 * side, 1, 4),
                (MS + side * 0x32 + 0x2B, perfect, 1), (MS + side * 0x32 + 0x28, big_move, 1),
@@ -294,6 +296,8 @@ class Phase2Rules(CombatRules):
                                 for f in (0x20, 0x22):
                                     self.assertEqual(m.r(MS + side * 0x32 + f, 2), e['bars'], ('sitout/recover',) + case)
                             self.assertEqual(bool(m.r(FLASH + owner, 1)), e.get('flash', False), ('flash',) + case)
+                            if e.get('effect') == 0x15:      # the clash spark divides by this duration
+                                self.assertGreater(m.r(M.ACTOR[side] + 0x1726, 2), 0, ('effect 0x15 duration',) + case)
                             effects = [c[2] for c in m.calls if c[0] == 'Actor_StartEffect']
                             self.assertEqual(effects, [e['effect']] if e.get('effect') else [], ('effect',) + case)
                             vib = [c for c in m.calls if c[0] == 'Dancer_StartVibration']
@@ -369,6 +373,159 @@ class Phase2Rules(CombatRules):
     # the Phase 1 cases are inherited and need not run twice
     test_reset_starts_with_one_circle = test_gain_matches_the_model = test_comeback_table = None
     test_award = test_spend = test_simulator_reproduces_plan_table_8_2 = test_tuning_header_is_current = None
+
+
+# ---- Phase 2 step 19: identity, Siphon, Curse, Gravity (plan 4.4, 6, 8.4) ------------------------------
+ST = TUNING['status']
+COSTUME = 0x8005FB58
+PROFILE = {p['name']: i for i, p in enumerate(PROFILES)}
+EFFECT = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3}
+
+
+def model_status(effect, heavy, cur=None):
+    """apply_status: (status, level, bars, budget, purify) after a hit, or the current one if kept."""
+    bars = [[0, ST['siphon']['awards']], ST['curse']['bars'], ST['gravity']['commands']][effect - 1][heavy]
+    if not bars or (cur and cur[0] and cur[1] > heavy + 1):
+        return cur
+    budget = [[0, ST['siphon']['cap']], ST['curse']['cap']][effect - 1][heavy] if effect < 3 else 0
+    return (effect, heavy + 1, bars, budget, ST['curse']['purify'][heavy])
+
+
+class Phase2Statuses(Phase2Rules):
+    """Identity (4.4), statuses applied by hits, Combat_Points (8.4), Combat_Gravity and its countdown."""
+
+    def status(self, m, side):
+        b = self.combat + 16 * side
+        return (m.r(b + 10, 1), m.r(b + 11, 1), m.r(b + 12, 1), m.r(b + 4, 2), m.r(b + 13, 1))
+
+    def test_identity(self):
+        cases = [(8, 0, 'hiro'), (6, 0, 'pander'), (21, 0, 'pinky'), (0, 4, 'hamm'), (0, 5, 'hamm'),
+                 (0, 0, 'generic'), (0, 2, 'generic'), (25, 0, 'generic'), (26, 0, 'generic'), (35, 0, 'generic'),
+                 (2, 0, 'generic'), (23, 0, 'generic')]
+        for k in range(0, len(cases), 2):
+            pair = cases[k:k + 2]
+            mem = [(M.RULES, 0, 1)]
+            for side, (ch, costume, _) in enumerate(pair):
+                mem += [(ACTORS + 8 * side, M.ACTOR[side], 4), (M.ACTOR[side] + 4, ch, 1), (COSTUME + side, costume, 1)]
+            m = self.call('Combat_Reset', mem=mem)
+            for side, (ch, costume, name) in enumerate(pair):
+                self.assertEqual(m.r(self.combat + 16 * side + 6, 1), PROFILE[name], (ch, costume, name))
+
+    def test_hit_applies_status(self):
+        rng = random.Random(19)
+        for prof in ('hiro', 'pinky', 'pander', 'hamm', 'generic'):
+            for heavy in (0, 1):
+                for cur in (None, (2, 1, 5, 300, 1), (2, 2, 9, 900, 3), (3, 2, 2, 0, 2)):
+                    side = rng.randrange(2)
+                    owner = side ^ 1
+                    mem_extra = []
+                    if cur:
+                        b = self.combat + 16 * side
+                        mem_extra = [(b + 10, cur[0], 1), (b + 11, cur[1], 1), (b + 12, cur[2], 1), (b + 4, cur[3], 2),
+                                     (b + 13, cur[4], 1)]
+                    m = self.resolve_with(side, prof, heavy, mem_extra)
+                    self.assertTrue(m.r(MS + side * 0x32 + 0x2D, 1), 'it was a hit')
+                    eff = EFFECT[PROFILES[PROFILE[prof]]['effect']]
+                    want = model_status(eff, heavy, cur) if eff else cur
+                    got = self.status(m, side)
+                    if want is None:
+                        self.assertEqual(got[0], 0, (prof, heavy, cur))
+                        continue
+                    self.assertEqual(got[:4], want[:4], (prof, heavy, cur))
+                    if want[0] == 2:
+                        self.assertEqual(got[4], want[4], ('purify', prof, heavy, cur))
+                    if eff and want is not cur:
+                        self.assertEqual(m.r(self.combat + 16 * side + 14, 1), owner, 'status owner = the sender')
+
+    def resolve_with(self, side, prof, heavy, extra):
+        owner = side ^ 1
+        mem = [(M.RULES, 0, 1), (GAME_TYPE, 1, 2), (BEATS_N, 256, 2), (BEATS_LEFT, 8, 2), (BAR_FRAMES, 96, 2),
+               (SCORE, 5000, 4), (SCORE + 4, 5000, 4), (ARGS + 4 * side, 5, 4), (ARGS + 8 + 4 * side, 1, 4),
+               (MS + side * 0x32 + 0x2B, 0, 1), (MS + side * 0x32 + 0x28, 0, 1), (MS + owner * 0x32 + 0x26, 1, 2),
+               (MS + owner * 0x32 + 0x2C, 1, 1), (self.combat + 16 * side + 9, 0, 1), (self.combat + 16 * side + 10, 0, 1),
+               (self.combat + 16 * owner + 6, PROFILE[prof], 1), (self.combat + 16 * owner + 7, 2 if heavy else 1, 1)]
+        for k, a in enumerate(M.ACTOR):
+            mem += [(ACTORS + 8 * k, a, 4), (a + 4, 3, 1), (a + 7, 0, 1)]
+        return self.call('Combat_Resolve', (side, owner), mem + extra)
+
+    def test_points(self):
+        """8.4: curse share removed (capped, cleansed by Justs, judged bars incl. misses), siphon share moved to
+        its owner on successful awards (capped), both end at their bar count or cap."""
+        rng = random.Random(84)
+        for _ in range(400):
+            side = rng.randrange(2)
+            st = rng.choice([0, 1, 2, 3])
+            lvl = rng.choice([1, 2])
+            bars, budget, purify = rng.choice([1, 2, 6]), rng.choice([0, 10, 300, 1500]), rng.choice([1, 2, 4])
+            cmd = rng.choice([0, 5, 0x2A, 60, 0x6E, 0x7C, 0x80, 0x81, 0xAA])
+            perfect, points = rng.randrange(2), rng.choice([0, 1, 100, 460, 920])
+            score = [rng.randrange(0, 20000), rng.randrange(0, 20000)]
+            b = self.combat + 16 * side
+            mem = [(b + 10, st, 1), (b + 11, lvl, 1), (b + 12, bars, 1), (b + 4, budget, 2), (b + 13, purify, 1),
+                   (b + 14, side ^ 1, 1), (MS + side * 0x32 + 0x2B, perfect, 1), (SCORE, score[0], 4), (SCORE + 4, score[1], 4)]
+            m = self.call('Combat_Points', (side, points, cmd), mem)
+            got = m.uc.reg_read(M.R.UC_MIPS_REG_V0)
+            completed = 1 <= cmd <= 42 or 50 <= cmd <= 80
+            if st not in (1, 2) or not (completed or (st == 2 and 0x7C <= cmd <= 0x81)):
+                self.assertEqual(got, points, (st, cmd))
+                self.assertEqual(self.status(m, side)[0], st)
+                continue
+            pct = ST['siphon' if st == 1 else 'curse']['share_pct'][lvl - 1]
+            cut = min(points * pct // 100, budget)
+            self.assertEqual(got, points - cut, (st, lvl, points, budget))
+            owner_gain = m.r(SCORE + 4 * (side ^ 1), 4) - score[side ^ 1]
+            self.assertEqual(owner_gain, cut if st == 1 else 0, 'only a siphon gives the share away')
+            left = bars - 1
+            p = purify
+            if st == 2 and completed and perfect:
+                p -= 1
+                if p == 0:
+                    left = 0
+            ends = left == 0 or budget - cut == 0
+            self.assertEqual(self.status(m, side)[0], 0 if ends else st, (st, bars, budget, cut, p))
+
+    def test_gravity(self):
+        """Gravity shows only while its owner's victim is up; one command per bar; ends after its count."""
+        for kd in (0, 2):
+            for lvl in (1, 2):
+                for bars in (1, 3):
+                    b = self.combat
+                    mem = [(b + 10, 3, 1), (b + 11, lvl, 1), (b + 12, bars, 1), (b + 9, kd, 1)]
+                    m = self.call('Combat_Gravity', (0,), mem)
+                    self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), 0 if kd else lvl)
+                    m = self.call('Combat_EndBar', (), mem)
+                    left = bars - (0 if kd else 1)
+                    self.assertEqual(m.r(b + 10, 1), 3 if left else 0, (kd, lvl, bars))
+                    self.assertEqual(m.r(b + 9, 1), max(0, kd - 1))
+
+    def test_gravity_row(self):
+        """6.4 on the real frame: the command row handed to the drawer is the offered command (level 0),
+        mirrored (1) or rotated 180 degrees (2); the progress counter is restored after the draw."""
+        mach = M.Machine(self.gf, self.main, entry=0x8009A058, stop=M.RET, stubs=M.frame_stubs(self.sym))
+        TAB, SEQ = 0x80177000, 0x80177100
+        stored = [0x20, 0x1000, 0x2000, 0x8000]          # final-first: drawn Left, Right, Up, O
+        want = {0: stored, 1: stored[::-1], 2: [0x2000, 0x8000, 0x4000, 0x20]}
+        rng = random.Random(64)
+        for level, row in want.items():
+            for _ in range(80):
+                st, rv = M.frame_state(rng)
+                st['mem'] += [(0x8005FC02, 0, 1), (0x8005FC06, 0, 1), (0x8005FC07, 0, 1), (0x8005F7C8, 1, 1),
+                              (0x8005E7BC, 3, 4), (M.ACTOR[1] + 4, 2, 1), (0x8005FBBD, 0, 1), (MS + 0x32 + 2, 12, 2),
+                              (SA + 0x24 + 0x10, 2, 1), (0x8004EDCC + 4 * 17, TAB, 4), (TAB + 48, SEQ, 4), (M.RULES, 0, 1),
+                              (self.combat + 26, 3 if level else 0, 1), (self.combat + 27, level, 1), (self.combat + 25, 0, 1)]
+                st['mem'] += [(SEQ + 2 * i, v, 2) for i, v in enumerate(stored + [0])]
+                ram, calls, *_ = mach.run(st, rv)
+                drawn = [c for c in calls if c[0] == 'Hud_DrawCommandRow' and c[4] == 1]
+                if drawn:
+                    o = drawn[0][3] & 0x1FFFFF
+                    got = [int(ram[o + 2 * i]) | int(ram[o + 2 * i + 1]) << 8 for i in range(5)]
+                    self.assertEqual(got, row + [0], level)
+                    self.assertEqual(int(ram[(SA + 0x34) & 0x1FFFFF]), 2, 'steps restored')
+                    break
+            else:
+                self.fail(f'no row drawn for level {level}')
+
+    test_defence_matrix = test_launch_costs = test_intent = test_end_bar = test_block_tint = None
 
 
 if __name__ == '__main__':

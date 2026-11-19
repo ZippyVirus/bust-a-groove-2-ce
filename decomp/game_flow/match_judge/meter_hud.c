@@ -215,6 +215,23 @@ static void liquid(int side, int u, int v, int dx, int dy, int shown)
 }
 
 /* Orbs of both sides and the auras, once per frame (after P2's circles). */
+/* NEW CE (Phase 2): a pulsing status diamond beside the side's circles (additive): gold Siphon, violet Curse,
+ * green Gravity. */
+static __attribute__((noinline)) void status_mark(int s, int status, int wave)
+{
+    static const u32 hue[3] = {0x20B0E0, 0xD020A0, 0x60E030};
+    int x = s ? 456 : 56, y = 212, d = (sn(wave * 64) >> 10) + 5;
+    u32 c = hue[status - 1], *mode;
+    int t[6] = {x, y - d - 2, x - 5, y, x + 5, y};
+    mode = packet(2, 1);
+    mode[1] = 0xE1000200 | (g_HudSprites[0].tpage & 0x1FF);
+    tri(t, c, c);
+    t[1] = y + d + 2;
+    tri(t, c, c);
+    mode = packet(2, 1);
+    mode[1] = 0xE1000220;
+}
+
 void Meter_DrawEffects(void)
 {
     Orb *o;
@@ -233,6 +250,8 @@ void Meter_DrawEffects(void)
         s16 h[2], f[2];
         int cx, cy, rx, ry, i, b, glow, rim;
         u32 *mode;
+        if (CE_Combat[s].status)
+            status_mark(s, CE_Combat[s].status, V->wave);
         if (!V->aura) continue;
         mode = packet(2, 1);                      /* linked first, runs last: the HUD's own mode again */
         mode[1] = 0xE1000200 | (g_HudSprites[0].tpage & 0x1FF);

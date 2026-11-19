@@ -287,6 +287,52 @@ tint, countdown; 12 tests OK); Classic differentials still equal. Live (`runtime
 heavy), Block (light and heavy, blue), Dodge, Counter and whiff; all checks pass; captures in
 `phase2_matrix_sheet.png` (local, png ignored). Pool free about 2,400 bytes after this step.
 
+## Phase 2 steps 19 to 21 (2026-11-18): profiles, statuses, CPU policy, cues
+
+- Identity (`profile_for` in `Combat_Reset`, plan 4.4): Hiro 8, Pander 6, Pinky 21, Hamm = Heat (id 0) in costume
+  4/5 (`g_PlayerCostume` 8005FB58); everything else, roster slots 25/26 and every alternate version, generic.
+- Statuses (`apply_status` on a hit, `Combat_Points` in D6e after bonus doubling, plan 6 and 8.4): Siphon (Hiro,
+  heavy only), Curse (Pinky; purify by Justs on completed moves), Gravity (Pander; counts one command per bar
+  once the victim is up). One status per side; a weaker one is ignored while a stronger is active.
+- Gravity on screen: the HUD unit cannot grow (its first-stage packing is fixed and full), so `match_frame.c`
+  hands the unchanged row drawer a transformed copy of the command (mirrored; or reversed with each arrow its
+  opposite) and suppresses the progress shading and, for the heavy, the timing feedback row during that draw.
+  Checked on the real frame with a known command (`test_combat_rules.Phase2Statuses.test_gravity_row`). Not
+  done: the plan's tinted, pulsing command frame before the first affected command (HUD unit).
+- CPU (plan 7.3, `cpu_judge` + `Combat_CpuLaunch`): (1 + full circles) in 32, doubled when trailing by more than
+  half the comeback deficit, never at a downed opponent; heavy with probability level/128; against a heavy a
+  non-Just Jammer becomes a Dodge with probability level/128; Gravity adds a per-frame slip chance to a CPU
+  victim (`Cpu_StepInput`, about 35% / 60% per bar).
+- Cues: the JAMMER hint hides while the opponent is down (`hud_popups.c hints()` shows the hint a zero stock);
+  a pulsing status diamond by the circles (gold Siphon, violet Curse, green Gravity; `meter_hud.c status_mark`).
+  Not done: the heavy telegraph tint on the defender's PARRY/DODGE hint, and dropping PARRY from the hint against
+  a heavy (both inside the HUD unit's `hint_word`); the heavy's finisher flash is the telegraph for now.
+- Space: pool free 456 bytes. The two items above, any further cue, and Phase 3 need another space round first
+  (candidates: Match_Prepare 944 and GameFlow_FinishMatch 880, both with CE edits to absorb).
+- Crash found live and fixed (2026-11-18, Pinky run): the Counter started effect 0x15 (the clash spark) without
+  setting its duration at char+0x1726; that effect divides by half of it (exe 80019064, `break 7` at 80019078),
+  so on a dancer that had never reflected the game trapped into the BIOS exception loop (music clock frozen at
+  beat 152). Vanilla sets 0x1726 just before 0x15 on a Reflect; the Counter now does the same, and the unit test
+  checks it. `runtime/phase0.py matrix` now fails a run whose judgements stop while the song still plays.
+- Build: `-fno-zero-initialized-in-bss` for the rebuilt units and explicit zero initialisers in `meter_hud.c`:
+  a NOBITS section that opens a slot fails the link ("type changed to PROGBITS").
+
+Live (`runtime/phase0.py matrix [slot] [object]`, forced attacks on CPU-vs-CPU, image of this step, gate 842 OK):
+Hiro (object 8): profile 1, light 450, heavy 500 + Siphon (6 awards, 1,200). Pander (object 6): profile 4,
+kd 1/2, 200/500, Gravity 2/3 commands, a weaker Gravity kept out by a stronger one. Gas-O (object 21): generic
+row. Pinky (object 20): profile 3, light 150 + Curse 1 (8 bars, 600), heavy 400 + Curse 2 (16 bars, 1,500), a
+weaker Curse kept out by a stronger one, a Counter without the old crash. Hamm (object 19): profile 2, kd 1/2,
+200/600, no status. A run can reach fewer than four matrix cells by chance (the CPU picks its defence at random);
+every rule check and the liveness check passed in the final runs.
+
+Final evidence (image CRC32 `B2C7706A`, `BAG2_build/tests/combat-rebalance`, port gate 842 OK): full prelink
+suite 108 OK (4 relinked skipped there); relinked against `base-robopool-20261117` 7 OK (D6, command select,
+routines, frame and setup; mutation checks skipped there by design); `test_combat_rules.py` 17 OK; cold boots
+`*_p2final_results.json`: 1P loss -> CONTINUE -> replay, VS, pause / RETRY / challenger, Practice to its result
+screen, attract demo, Classic (start 2, no gain): all pass. Not run in Phase 2: T11 solo-steal timing, T12
+status into a solo, T17 high-tempo input offsets, T19 a pass per port, T20 campaign stages, T26/T27; the four
+profile matches above are Debug Stage Select with forced attacks, not natural play.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

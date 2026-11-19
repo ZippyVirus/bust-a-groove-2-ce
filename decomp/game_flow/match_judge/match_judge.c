@@ -77,7 +77,7 @@ static int end_pose(const u8 *actor)
 }
 
 /* D6b, the CPU part: decide what a CPU side entered this bar. */
-static void cpu_judge(int s, MatchSide *S, SideAnim *J, u8 *actor, int incoming)
+static void cpu_judge(int s, MatchSide *S, SideAnim *J, u8 *actor, int incoming, int classic)
 {
     MATCH_BSS;
     int v;
@@ -103,9 +103,15 @@ static void cpu_judge(int s, MatchSide *S, SideAnim *J, u8 *actor, int incoming)
     if (incoming && rand() % 200 < S->cpu_level + 0x3C) {
         /* answer the incoming attack: Dodge or Jammer */
         v = (S->cpu_level + 0x32 < rand() % 0x118) ? CMD_DODGE : CMD_JAMMER;
+        /* NEW CE (plan 7.3, Rebalance): against a heavy, a Good Jammer would be a failed Counter; switch
+         * to Dodge with probability level / 128. The incoming attack is the opponent's or its own reflected. */
+        if (!classic && v == CMD_JAMMER && !S->perfect &&
+            CE_Combat[incoming == 1 ? s ^ 1 : s].flight == 2 && (rand() & 127) < S->cpu_level)
+            v = CMD_DODGE;
     } else {
         /* maybe start an attack in a "both" section */
-        if (g_SectionTurn != 3 || S->attack_stock == 0 || (rand() & 0x1F) != 0 ||
+        /* NEW CE (plan 7.3): Rebalance launches on Combat_CpuLaunch(s) in 32; Classic on 1 in 32 */
+        if (g_SectionTurn != 3 || S->attack_stock == 0 || (rand() & 0x1F) >= (classic ? 1 : Combat_CpuLaunch(s)) ||
             rand() % 0x5A >= S->cpu_level + 0x1E)
             return;
         if (actor[4] == 6 && actor[0] == 0)
@@ -164,7 +170,7 @@ void Match_JudgeBar(int human0, int human1)
 
         /* CE: CPU judgement when game type < 3 and the side is not human this frame. */
         if ((u16)g_GameType < 3 && !human[s] && S->sitout_bars == 0)
-            cpu_judge(s, S, J, actor, incoming[s]);
+            cpu_judge(s, S, J, actor, incoming[s], classic);
 
         bars[s] = 1;
         S->miss = 0;
@@ -424,7 +430,7 @@ void Match_JudgeBar(int human0, int human1)
             points = 1;
         }
         if (g_BonusBars[s] != 0) points <<= 1;
-        g_Score[s] += points;
+        g_Score[s] += Combat_Points(s, points, cmd);   /* NEW CE: curse and siphon (none under Classic) */
         Score_UpdateTier(s);
         Combat_OnAward(s, cmd);                   /* NEW CE: meter for a completed command (plan 5.2) */
 

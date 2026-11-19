@@ -335,6 +335,18 @@ static void UpdateSide(u8 side, u8 streak)
     }
 }
 
+/* NEW CE (plan 5.5, 9.1): the JAMMER hint (inside Hud_DrawButtonPopup, which hides it at zero stock) is
+ * hidden while the opponent is knocked down, so a refused launch is never suggested. */
+static void hints(int s)
+{
+    MATCH_BSS;
+    u8 *stock = &g_MatchSide[s].attack_stock, keep = *stock;
+    if (CE_Combat[s ^ 1].kd_bars)
+        *stock = 0;
+    Hud_DrawButtonPopup(s);
+    *stock = keep;
+}
+
 static void DrawBothSides(void)
 {
     MATCH_BSS;
@@ -349,8 +361,8 @@ static void DrawBothSides(void)
     UpdateSide(0, (u8)g_MatchSide[0].streak);
     UpdateSide(1, (u8)g_MatchSide[1].streak);
     LampMeter_Handlers[g_LampMeter.finale]();
-    Hud_DrawButtonPopup(0);
-    Hud_DrawButtonPopup(1);
+    hints(0);
+    hints(1);
 }
 
 void Hud_DrawMatchOverlay(void)

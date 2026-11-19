@@ -304,7 +304,56 @@ These steps are `MatchEnd_DecideWinner` `800988CC`:
 | Kelly (4), Comet (2), Kitty-N (7) | D6e | random voice 0x106 on certain moves |
 | Capoeira (10), Chichi & Sally (14) | H, result | own shared-dance clips; counter ring between both bodies; VS winner call 0x1A08 |
 
-## 11. Open items
+## 11. NEW CE: Rebalance rules (combat rebalance, 2026-11-18)
+
+Everything above is the vanilla battle, which DEBUG > COMBAT RULES = CLASSIC (exe byte 800527FE = 1) still runs
+unchanged (the differential tests compare the compiled C with the native bytes under Classic). Under REVISED
+(the default on this experiment branch) these NEW CE rules apply. Values are in
+`tools/combat/combat_tuning.json`; code in `decomp/game_flow/match_judge/combat.c`; design in
+`docs/BAG2CE_COMBAT_REBALANCE_IMPLEMENTATION_PLAN.md`.
+
+**Meter.** One meter per side, two circles (200 points). Start at one circle. Completed commands earn 12 (Good)
+or 18 (Just), doubled for two-bar moves, plus 4/6/8 at streak words 6/7/8; scaled by the character's rate, a
+comeback factor up to 1.40x when trailing (deficit scaled by the chart's scoring beats), and halved in solos.
+`attack_stock` = full circles, so every native reader still works. Practice earns and spends nothing.
+
+**Launch (D6d).** R1 in a shared section: a light costs one circle. Entering every arrow of the offered command
+and then R1 instead of its final button asks for a heavy (two circles; a command of 3+ buttons; with one circle
+it is a light). The heavy plays the finisher flash. A Just launch refunds 15. No launch while the opponent is
+knocked down (refused like vanilla, the bar is spent); the JAMMER hint hides then.
+
+**Defence (D6c), against an attack arriving this bar:**
+
+| Defender | Light | Heavy |
+| --- | --- | --- |
+| R2 Good: Block | no damage; clip 0xAB; the defender turns blue (Block guard); sender +25 meter | same, and 200 points pass to the attacker |
+| R2 Just: Dodge | nothing lost; defender +10 meter (up to 1.5x when leading) | same |
+| R1 Good: Counter | no damage; defender -250, attacker -150 (removed); defender +20 meter; clash effect | fails: a full heavy hit |
+| R1 Just: Reflect | sent back, strength and owner kept, power +1 (vanilla path); cancelled in the last bar before a solo | same |
+| anything else | hit | hit |
+| knocked down | whiff | whiff |
+| second bar of a two-bar move | whiff | guard break: half the transfer, no knockdown, no status |
+
+**Hit.** The attacker's profile row gives the transfer (+100 per reflect) and the knockdown turns T: the victim
+sits out T bars after the hit bar (vanilla was 2). T = 0 plays the victim's one-foot stagger, clip 0x7C (the
+miss chain does not advance); T >= 1 plays the attacker's reaction clip fitted to T + 1 bars. Only a hit the row
+arms (heavy, by default) sets `hit_flag_b`, which hands the next solo over (section 6). The vanilla autohit
+group (last attacker 6, 7, 15) is not used.
+
+**Profiles (plan 6).** Generic (everyone else, every alternate version included): kd 0/1, transfer 250/700.
+Hiro (8): rate 1.10, kd 0/1, 450/500, a heavy puts **Siphon** on the victim (25% of its next 6 successful awards
+go to Hiro, at most 1,200). Hamm (Heat in costume 4/5): rate 0.85, kd 1/2, 200/600. Pinky (21): rate 0.95,
+kd 0/1, 150/400, **Curse** (light 10% for 8 judged bars, at most 600, two Justs cleanse; heavy 25% for 16 bars,
+at most 1,500, four Justs). Pander (6): rate 0.90, kd 1/2, 200/500, **Gravity**: once the victim is up, its next 2
+(light) or 3 (heavy) commands are drawn mirrored, or rotated 180 degrees with the timing feedback hidden; the
+accepted input never changes; a CPU victim gets an extra slip chance. One status per side: a new one replaces a
+weaker or equal one. A diamond by the circles shows a status (gold Siphon, violet Curse, green Gravity).
+
+**CPU.** Launches on (1 + full circles) in 32 per shared bar, doubled when trailing by more than half the
+comeback deficit, never at a downed opponent; heavy with probability level/128; against a heavy, a non-Just
+Jammer answer becomes a Dodge with probability level/128.
+
+## 12. Open items
 
 - Runtime confirmation in DuckStation of the scoring formulas and the attack
   outcomes; all of §3–§8 is static.

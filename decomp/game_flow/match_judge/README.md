@@ -93,6 +93,11 @@ the save block, which the CE relink moves).
 | `hud_popups.c` | Hud_ResetMatchState starts the stock display at the meter's start and resets the meter display |
 | `match_judge.c` | D6d pays a launch through Combat_Spend; D6e calls Combat_OnAward |
 
+Phase 2 (2026-11-18, `combat.c`, `match_judge.c`, `match_frame.c`, `match_setup.c`, `hud_popups.c`, `meter_hud.c`):
+light/heavy launches, the defence matrix with the blue Block guard, knockdown turns and the 0x7C stagger, pose
+guard, the four prototype profiles with Siphon / Curse / Gravity, CPU policy, the JAMMER hint hidden at a downed
+opponent and a status diamond. Rules: `decomp/game_flow/BATTLE.md` section 11. Classic keeps the vanilla code.
+
 Rule switch: exe byte 800527FE (0 REBALANCE, 1 CLASSIC), RAM-only, set by Options > DEBUG > COMBAT RULES
 (`tools/options_menus/cpu_level.c`). Match_ResetState's call 80099958 becomes Combat_ResetThenSelect.
 

@@ -444,11 +444,15 @@ def matrix():
     (attack_state 1, power 1, CE flight light or heavy, alternating sides and strengths), so it resolves on
     the other side at the next judgement; the CPU defender's own Dodge/Jammer choice and timing roll decide
     the cell. Each resolution is classified from the state it leaves; Blocks and hits are photographed."""
+    slot = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+    obj = int(sys.argv[3]) if len(sys.argv) > 3 else None
     boot(speed=1)
     drv.call('write_memory', address=hex(RULES), data='00')
-    drv.debug_stage(0, obj=None, p1_cpu=80)
+    drv.debug_stage(slot, obj=obj, p1_cpu=80)
     snap, ok = watch(90, until=lambda s: s['flow'] == 3)
     check('match dancing', ok, flow=snap['flow'])
+    RESULTS['characters'] = [drv.read(drv.read(0x80060E30 + 8 * k) + 4, 1) for k in (0, 1)]
+    RESULTS['profiles'] = None
     def cb(k, o, n=1):                      # CE_Combat[k] field (overlay data: no relink translation)
         return struct.unpack_from('<H' if n == 2 else '<B', drv.rt(COMBAT + 16 * k + o, n))[0]
 
@@ -463,9 +467,10 @@ def matrix():
             time.sleep(.005)
         return False
 
-    seen, n = [], 0
+    seen, n, stalled = [], 0, False
     while len(seen) < 24 and read(FLOW, 4, True) == 3:
         if not judged():
+            stalled = read(FLOW, 4, True) == 3       # judgements stopped while the song still plays
             break
         turn, left = read(0x8005FB4A, 1), read(0x8005FB48, 2, True)
         sd = [side(0), side(1)]
@@ -480,6 +485,7 @@ def matrix():
         drv.write(MS + 0x32 * a + 0x2C, bytes([1]))
         drv.write(COMBAT + 16 * a + 7, bytes([2 if heavy else 1]))
         if not judged():
+            stalled = read(FLOW, 4, True) == 3
             break
         post = [side(0), side(1)]
         tint, kd = cb(b, 15), cb(b, 9)
@@ -500,16 +506,31 @@ def matrix():
             out = 'whiff'
         else:
             out = 'other'
-        rec = dict(attacker=a, heavy=heavy, out=out, defender_cmd=hex(read(0x8005E2E8 + 0x24 * b + 0x16, 2)),
+        if RESULTS['profiles'] is None:
+            RESULTS['profiles'] = [cb(k, 6) for k in (0, 1)]
+        rec = dict(attacker=a, heavy=heavy, out=out, status=[cb(b, 10), cb(b, 11), cb(b, 12), cb(b, 4, 2)], defender_cmd=hex(read(0x8005E2E8 + 0x24 * b + 0x16, 2)),
                    perfect=post[b]['perfect'], kd=kd, tint=tint, hit_b=post[b]['hit_b'], sitout=post[b]['sitout'],
                    score=[pre['score'], score], meter=[pre['meter'], meter])
         seen.append(rec)
         print(rec, flush=True)
+        if out == 'hit' and rec['status'][0] == 3 and not any(r.get('gravity_shot') for r in seen[:-1]):
+            for _ in range(400):                  # Gravity shows once the victim is back up (kd 0)
+                if not cb(b, 9) or read(FLOW, 4, True) != 3:
+                    break
+                time.sleep(.02)
+            time.sleep(.3)
+            rec['gravity_shot'] = True
+            for f in range(3):
+                save(f'gravity_l{rec["status"][1]}_{len(seen):02d}_f{f}')
+                time.sleep(.4)
         if out in ('block', 'hit') and sum(1 for r in seen if r['out'] == out and r['heavy'] == heavy) <= 2:
             for f in range(5):
                 time.sleep(.15)
                 save(f'{out}_{"heavy" if heavy else "light"}_{len(seen):02d}_f{f}')
     RESULTS['resolutions'] = seen
+    beat = read(0x8005F7C0, 2); time.sleep(1.5)
+    check('the game keeps running (no hang or crash)', not stalled and (read(FLOW, 4, True) != 3 or read(0x8005F7C0, 2) != beat),
+          beat=beat, flow=read(FLOW, 4, True))
     outs = {r['out'] for r in seen}
     check('several cells reached', len(outs) >= 4, outcomes=sorted(outs), count=len(seen))
     check('no unclassified resolution', 'other' not in outs)
@@ -517,10 +538,13 @@ def matrix():
     check('a light Jammer that is not Just is a Counter, a heavy one is a hit',
           all((r['out'] == 'counter') == (not r['heavy']) for r in seen
               if r['defender_cmd'] == '0x6e' and not r['perfect'] and r['out'] in ('counter', 'hit')))
-    check('only heavy hits arm the steal (generic row)', all(r['hit_b'] == r['heavy'] for r in seen if r['out'] == 'hit'))
-    # read after the same judgement's end-of-bar countdown: kd = turns (light 0, heavy 1 on the generic row)
-    check('knockdown: light 0 turns, heavy 1 turn (generic row)',
-          all(r['kd'] == r['heavy'] and r['sitout'] == r['heavy'] for r in seen if r['out'] == 'hit'))
+    # read after the same judgement's end-of-bar countdown: kd = turns of the attacker's profile row
+    rows = json.loads((ROOT / 'tools/combat/combat_tuning.json').read_text())['profiles']
+    check('knockdown turns follow the profile row of the attacker',
+          all(r['kd'] == rows[RESULTS['profiles'][r['attacker']]]['kd'][r['heavy']] == r['sitout']
+              for r in seen if r['out'] == 'hit'))
+    check('only heavy hits arm the steal',
+          all(r['hit_b'] == rows[RESULTS['profiles'][r['attacker']]]['steal'][r['heavy']] for r in seen if r['out'] == 'hit'))
     finish()
 
 

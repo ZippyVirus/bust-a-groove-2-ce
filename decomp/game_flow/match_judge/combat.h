@@ -36,6 +36,12 @@ int  Combat_Intent(int side, int human);    /* D6b: strength a Jammer launch ask
 int  Combat_Resolve(int side, int owner, int *result, int *bars);  /* D6c, Rebalance (7.2, 9); 0 = Reflect */
 void Combat_EndBar(void);                   /* D6f: knockdown countdown */
 void Combat_Tint(void);                     /* every frame, between the light update and the dancer draw */
+int  Combat_Points(int side, int points, int cmd);  /* D6e: curse and siphon on an award (plan 8.4) */
+int  Combat_Gravity(int side);              /* 0, or the Gravity level showing on this side's command row */
+int  Combat_CpuLaunch(int side);            /* plan 7.3: launch chance in 32 for a CPU side */
+
+/* statuses (plan 6) */
+enum { CB_SIPHON = 1, CB_CURSE, CB_GRAVITY };
 
 /* Phase 2 outcome of an incoming attack (plan 7.2, 9.1, 9.5) */
 enum { CB_HIT = 1, CB_BLOCK, CB_DODGE, CB_COUNTER, CB_REFLECT, CB_WHIFF, CB_GUARD_BREAK };

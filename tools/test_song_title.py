@@ -25,7 +25,10 @@ TRAMPOLINE = 0x80170200
 
 def intro_hud():
     """CE_IntroHud's address in the rebuilt image (the compile that filled H.TimingTests.blobs)."""
-    return (getattr(SongTitleTests, 'symbols', None) or RewriteTests.symbols)['CE_IntroHud']
+    for owner in (SongTitleTests, RewriteTests, H.TimingTests):   # whichever compiled the rebuilt image
+        if getattr(owner, 'symbols', None):
+            return owner.symbols['CE_IntroHud']
+    raise RuntimeError('no compiled symbols yet')
 BOX_MODE = 0xE1000640                                       # the name box's subtractive mode
 FONT_TABLE, STATE_PAD = 0x801C4000, 0
 GLYPHS = {c: (8 * i, 40, 9 + i % 3) for i, c in enumerate('STAGE0123456789')}
