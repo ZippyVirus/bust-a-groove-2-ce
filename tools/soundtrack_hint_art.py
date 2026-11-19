@@ -84,12 +84,10 @@ def art():
                 sq[yy, xx] = disc                            # clear the cross
     circle = icons[14:28]                                    # the Circle glyph's shades, drawn as a square of the
     bright, mid = int(circle[7, 3]), int(circle[5, 2])         # Triangle's size with its 2-pixel stroke (E, D)
-    for yy in range(2, 12):                                  # 12 x 10 (user: slightly bigger than 10 x 8)
-        for xx in range(4, 16):
-            if yy in (2, 11) or xx in (4, 15):
-                sq[yy, xx] = bright
-            elif yy in (3, 10) or xx in (5, 14):
-                sq[yy, xx] = mid
+    for yy in range(3, 11):                                  # 14 x 8 texels: square on screen (select pixels are about
+        for xx in range(3, 17):                              # twice as tall as wide), bigger than the first 10 x 8 (user)
+            if yy in (3, 10) or xx in (3, 4, 15, 16):
+                sq[yy, xx] = bright if yy in (3, 10) or xx in (3, 16) else mid
     rows = [iclut[r * 16:(r + 1) * 16] for r in range(3)]
     return dict(tri=(tri, rows[2]), sq=(sq, rows[1]), play=(word([P, l, a, Y]), wclut[:16]),
                 stop=(word([S, t, o, P]), wclut[:16]))
