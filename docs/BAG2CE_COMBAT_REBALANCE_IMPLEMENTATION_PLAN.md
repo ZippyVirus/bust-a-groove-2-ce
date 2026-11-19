@@ -1402,7 +1402,8 @@ approval stops named below (command lists in Phase 3, remaining roster rows in P
 ### Phase 3: Mix progression and command difficulty
 
 23. Implement groove points and the level under Rebalance; run the Phase 3 acceptance rows 1 and 2.
-24. Repair `bag2_moves.py`; produce `mix_audit.csv`.
+24. Repair `bag2_moves.py`; produce `mix_audit.csv`. (Done 2026-11-19: `bag2_moves.py --audit`; findings and the
+    step 25 proposal in `notes/combat_rebalance_20261117/MIX_PROPOSAL.md`.)
 25. Write a per-character command proposal from the audit and the tempo budget. **Stop for user
     approval before changing any command list.**
 26. Apply approved lists through the Move Studio pipeline and port scripts; run the port gate.

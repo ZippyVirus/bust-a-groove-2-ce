@@ -395,8 +395,14 @@ before; `combat.c` now rewards first.
   1P to CONTINUE and replay, attract demo, Practice to QUIT; on E3F5F681 (same code, planned thresholds,
   `*_p3*_results.json`): VS, Practice, Classic (second run; the first had no CPU launch, a 1-in-32 roll),
   1P, demo, pause/RETRY/challenger, the attack matrix: all pass.
-- Not done in Phase 3 yet: steps 24 to 26 (repair `bag2_moves.py`, the command audit CSV, the per-character
-  list proposal, which stops for the user's approval).
+- Steps 24 and 25 (2026-11-19, "Continue"): `tools/bag2_moves.py` reads the relinked build again (moved command
+  tables 8005E970/8005ECD0, overlay rows 8005F210, several DBI_ children per entry, roster ports on their
+  template's tables) and writes the audit (`--audit`): `mix_audit.csv` (6,789 rows, 31 characters x 3 modes x 73
+  ids, tempo from each song's chart) and `mix_audit_summary.csv`. `tools/combat/mix_proposal.py` writes
+  `mix_proposal.csv` (212 Mix commands, old -> new). Findings and the proposal: `MIX_PROPOSAL.md`. Waiting for
+  the user's approval (step 25); no list has changed. `test_bag2_moves.py` 8 OK (Frida's NORMAL 1-42 now
+  checked against her BAG1 tree, the shipped lists since 2026-10-28; the test could not run on relinked builds
+  before).
 
 ## Studio reconciliation (integration owner)
 
