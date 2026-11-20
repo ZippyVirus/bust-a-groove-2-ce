@@ -21,6 +21,8 @@ Sites (all CE Studio code; retail where noted):
        addu v0, a2, v0 ; jr ra ; sb zero, 0(v0)
    The route value stays the CPU's id, and the native mirror rule just before it (same id -> other costume) now
    covers Frida and Hamm like every native character. 800187F0.. (the old frida_cpu body) is not referenced.
+   Since 2026-11-19 roster.retry_cpu_hook (applied after this) turns the jr ra into `j Roster_RetryCpu` (a roster
+   CPU re-picked on a Retry goes back to its bound slot; roster.c).
 2. Main 8003FA1C (VS store fix-up chain, after 800A8B00): select object 19 -> id 20 (was id 0, costume |4).
 3. Main 8002DA6C Frida_Select_PreserveCostume (the chain's last link, then SelectState_BeginExit): object 18 -> id
    19 (was id 0, costume |2). The costume the select stored (0/1) stays. The 1P/challenger commit is select C

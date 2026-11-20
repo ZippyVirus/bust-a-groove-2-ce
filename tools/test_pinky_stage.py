@@ -36,6 +36,17 @@ class PinkyStageTests(unittest.TestCase):
         at = 0x800 + A.FINISH - 0x80010000
         self.assertEqual(exe[at:at + len(code['.finish'])], code['.finish'])
 
+    def test_pander_stage_read_takes_the_added_stage_loader(self):
+        """NEW 2026-11-19: Scene_LoadStep's stage-6 read (Pander's random row) goes through the same Dance View
+        wrapper as every other stage, so an earlier added/roster stage's per-frame jal (80013E18) and track are
+        reset by the native path (Frida_StageLoad's host-word restore)."""
+        exe = linked_exe()
+        jal = lambda a: 0x0C000000 | (a >> 2) & 0x3FFFFFF
+        self.assertEqual(word(exe, A.PANDER_READ), jal(A.WRAPPER))
+        self.assertEqual(word(exe, 0x800341C0), jal(A.WRAPPER))
+        self.assertEqual(word(exe, A.PANDER_READ - 4) >> 16, 0x9444)        # lhu a0, 0(v0): the row, before the call
+        self.assertEqual(word(exe, A.PANDER_READ + 4), 0)                    # nop delay slot
+
     def test_song_route_reads_the_installed_track(self):
         exe = (ce_paths.CANDIDATE/'prelink/SLUS_011.59').read_bytes()
         for address, (old, new) in A.ROUTE_EDITS.items():

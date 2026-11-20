@@ -99,7 +99,12 @@ class FridaHammIds(unittest.TestCase):
 
     def test_edits_applied(self):
         for address, (_, new) in F.EDITS.items():
-            self.assertEqual(struct.unpack_from(f'<{len(new)}I', self.exe, at(address)), new, f'{address:08X}')
+            want = list(new)
+            k = (roster.RETRY_HOOK - address) // 4
+            if 0 <= k < len(new):           # 2026-11-19: roster.retry_cpu_hook turns the helper's jr ra into j RETRY_CPU
+                self.assertEqual(want[k], roster.JR_RA)
+                want[k] = 0x08000000 | (roster.RETRY_CPU[0] >> 2) & 0x3FFFFFF
+            self.assertEqual(struct.unpack_from(f'<{len(new)}I', self.exe, at(address)), tuple(want), f'{address:08X}')
 
     def run_mips(self, start, stop, ids, costumes, regs=None):
         from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
@@ -134,6 +139,48 @@ class FridaHammIds(unittest.TestCase):
                 got = self.run_mips(0x800187E8, RET, ids, [1, 1], dict(A2=other, V0=COSTUME, T2=CHAR))
                 want_c = [1, 1]; want_c[other] = 0
                 self.assertEqual(got, (ids, want_c))
+
+    def test_cpu_retry_keeps_the_roster_slot(self):
+        """NEW 2026-11-19 (roster.retry_cpu_hook): on a Retry Match_Prepare re-picks the CPU from the route (a roster
+        character's raw id) and skips the scene load; the helper puts the bound slot id and its loaded costume back.
+        Not a retry, a native id, or a character other than the bound one: the retail result (costume 0, id kept)."""
+        from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
+        import unicorn.mips_const as r
+        retry, packed = R.linked(0x8005FC92, self.exe), R.linked(0x8008A318, self.exe)
+        bound = N.reserved('RosterState') + 2
+        self.assertEqual(struct.unpack_from('<I', self.exe, at(roster.RETRY_HOOK))[0],
+                         0x08000000 | (roster.RETRY_CPU[0] >> 2) & 0x3FFFFFF)
+
+        def run(other, route, retrying, bound_id, packed_byte, mine=0):
+            u = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 | UC_MODE_LITTLE_ENDIAN)
+            u.mem_map(0, 0x200000)
+            u.mem_write(0x10000, bytes(self.exe[0x800:]))
+            ids = [mine, mine]; ids[other] = route
+            u.mem_write(CHAR & 0x1FFFFFFF, struct.pack('<2i', *ids))
+            u.mem_write(COSTUME & 0x1FFFFFFF, bytes([1, 1]))
+            u.mem_write(retry & 0x1FFFFFFF, bytes([retrying]))
+            u.mem_write((bound + other) & 0x1FFFFFFF, bytes([bound_id]))
+            u.mem_write((packed + other) & 0x1FFFFFFF, bytes([packed_byte]))
+            for k, v in dict(RA=RET, SP=0x801FF000, A2=other, V0=COSTUME, T2=CHAR).items():
+                u.reg_write(getattr(r, 'UC_MIPS_REG_' + k), v)
+            u.emu_start(0x800187E8, RET, count=200)
+            self.assertEqual(u.reg_read(r.UC_MIPS_REG_PC), RET)
+            return list(struct.unpack('<2i', u.mem_read(CHAR & 0x1FFFFFFF, 8))), list(u.mem_read(COSTUME & 0x1FFFFFFF, 2))
+
+        for other in (0, 1):
+            slot = roster.SLOT_FIRST + other
+            pair = lambda me, cpu: [me, cpu] if other else [cpu, me]
+            # Retry against Robo-Z (1G) (38) bound in the CPU's slot, loaded with costume 1 (mirror flip) or 0
+            for costume in (0, 1):
+                self.assertEqual(run(other, 38, 1, 38, slot | costume << 5, mine=7),
+                                 (pair(7, slot), pair(1, costume)), (other, costume))
+            # first attempt (no retry): the route id stays for Roster_Bind, costume 0
+            self.assertEqual(run(other, 38, 0, 38, slot, mine=7), (pair(7, 38), pair(1, 0)))
+            # a native CPU on a retry, a stale binding, another character bound, the slot not loaded
+            self.assertEqual(run(other, 3, 1, 0, 3, mine=7), (pair(7, 3), pair(1, 0)))
+            self.assertEqual(run(other, 3, 1, 3, 3, mine=7), (pair(7, 3), pair(1, 0)))
+            self.assertEqual(run(other, 38, 1, 36, slot, mine=7), (pair(7, 38), pair(1, 0)))
+            self.assertEqual(run(other, 38, 1, 38, 2, mine=7), (pair(7, 38), pair(1, 0)))
 
 
 if __name__ == '__main__':

@@ -14,7 +14,8 @@ Layout (Kitty-N (1G)'s, the package lives in his roster stage row):
   BASE+0x000 timeline (28 B, Heat's)  BASE+0x040 chart
   BASE+0x100 stub / init wrapper / roster reader / fixed-slot SFX wrapper   BASE+0x500 draw wrapper
   BASE+0x700 hype, +0x701 previous hype, +0x704 BAG1 game-flow flags word (80068704), +0x708 last beat (Kitty's)
-  BASE+0x70C ROBO_STATE (boss side, giant mask, depth flag, giant actor, giant +0x43A0), BASE+0x728 second giant, BASE+0x718 emulated BAG1 bytes (80061560,
+  BASE+0x70C ROBO_STATE (boss side, giant mask, depth flag, landed flags, giant actor, giant +0x43A0), BASE+0x728 second giant,
+             BASE+0x72C shake count seen (2026-11-19), BASE+0x718 emulated BAG1 bytes (80061560,
              80067498, 8006872A), BASE+0x720 the director's fake stage pointer, BASE+0x730 the fake stage object
              (byte 0 = 11, +0x68 = ROBO_PATHS), BASE+0x7A0 ROBO_PATHS (17 words, filled per frame)
   BASE+0x800 texture records (8 + terminator; BAG1 80058DE4 = per-stage table 80058F94[11])
@@ -93,6 +94,7 @@ MODE, SOUND_MODE, PRACTICE_SIDE = BASE+0x718, BASE+0x71C, BASE+0x71A   # emulate
 FAKE_PTR, FAKE_STAGE, PATHS = BASE+0x720, BASE+0x730, BASE+0x7A0
 TINY = BASE+0x724                       # u8[4]: tiny dancer per actor slot (for a root-motion edit in the exe)
 GIANT2 = BASE+0x728                     # u32: side 0's giant actor when both sides are giants (NEW CE 2026-11-14)
+SHAKE_SEEN = BASE+0x72C                 # s32: g_CameraShake as the stage frame left it (robo1_stage.c Robo1_ReapplyShake, NEW CE 2026-11-19)
 GIANTS = STATE+1                        # u8: giant sides mask (robo1_stage.c ROBO_GIANTS)
 LEFT_BUILDING = 37                      # stage model node 37 (+ children 38..40): the left building, hidden for two giants
 HYPE1, HYPE2 = 5000, 14999
@@ -346,7 +348,7 @@ def compile_c(base, camera_base, creport, symbols):
     shadow = lambda old: state+old-0x800612B0
     defs = [f'-DBAG1_CAMERA_STATE={state:#x}u', f'-DBAG1_CAMERA_EXTRA={extras:#x}u',
             f'-DBAG1_SOLO_TICKS={creport["solo_ticks"]}', f'-DROBO_STATE={STATE:#x}u', f'-DROBO_PATHS={PATHS:#x}u',
-            f'-DROBO_PATHS_AT={ROBO_PATHS_AT}', f'-DROBO_HEAP_PATHS={HEAP_PATHS}', f'-DROBO_DBI_PATHS={DBI_PATHS:#x}u', f'-DROBO_TINY={TINY:#x}u', f'-DROBO_GIANT2={GIANT2:#x}u', f'-DROBO_ROSTER={ROSTER_ID}', f'-DSLOT_FIRST={SLOT_FIRST}',
+            f'-DROBO_PATHS_AT={ROBO_PATHS_AT}', f'-DROBO_HEAP_PATHS={HEAP_PATHS}', f'-DROBO_DBI_PATHS={DBI_PATHS:#x}u', f'-DROBO_TINY={TINY:#x}u', f'-DROBO_GIANT2={GIANT2:#x}u', f'-DROBO_SHAKE_SEEN={SHAKE_SEEN:#x}u', f'-DROBO_ROSTER={ROSTER_ID}', f'-DSLOT_FIRST={SLOT_FIRST}',
             f'-DROBO_EYE={shadow(0x80061418):#x}u', f'-DROBO_TARGET={shadow(0x80061398):#x}u']
     objs = []
     for src, extra in ((ROOT/'decomp/frida_stage/readable/camera.c', ['-DBAG1_PRESENTATION_EXTERNAL', '-DBAG1_SCALE_EXTERNAL']),
@@ -358,7 +360,7 @@ def compile_c(base, camera_base, creport, symbols):
     script.write_text('OUTPUT_ARCH(mips)\n' + ''.join(f'{k} = {v:#x};\n' for k, v in {
         'Bag1Camera_Decode': camera_base, 'Bag1Camera_Direct': camera_base+DIRECTOR-START,
         'Camera_LookAt': 0x80017998, 'Camera_BuildMatrix': 0x80017A50, 'Hud_DrawBanner_80092A10': 0x80092A10,
-        'Hud_DrawBanner_80092B28': 0x80092B28, 'Math_SquareRoot': 0x800452DC, **symbols}.items()) + f'''SECTIONS {{
+        'Hud_DrawBanner_80092B28': 0x80092B28, 'Math_SquareRoot': 0x800452DC, 'Sfx_Play': 0x8002D230, **symbols}.items()) + f'''SECTIONS {{
  .text {base:#x} : {{ *(.text.Robo1Stage_Frame) KEEP(*(.text.Robo1Stage_InitState)) KEEP(*(.text.Robo1_GiantQuery))
    *(.text*) *(.rodata*) }}
  .data : {{ *(.data*) *(.bss*) *(.sbss*) *(COMMON) }}
@@ -652,6 +654,7 @@ sfx:
     struct.pack_into('<B', prefix, STATE-BASE, 2)
     struct.pack_into('<i', prefix, STATE+8-BASE, 0x7FFFFFFF)
     assert PATHS+17*4 <= TEX and FAKE_STAGE+0x6C <= PATHS
+    assert GIANT2+4 <= SHAKE_SEEN and SHAKE_SEEN+4 <= FAKE_STAGE and TINY+4 <= GIANT2
     record = struct.pack('<I2B4h', 0x80010D54, 0, 0, -1, -1, -1, -1)+bytes(34)
     prefix[0x800:0x800+(TEX_COUNT+1)*48] = record*TEX_COUNT+struct.pack('<I', 0x80010D50)+bytes(44)
     private = b''.join(blobs)+hooks

@@ -1359,6 +1359,13 @@
    "name": "Pad_Read",
    "confidence": "Confirmed",
    "evidence": "2026-11-19: decomp/main_executable/readable/pad_read.c. Fills the 8-byte held/pressed/released/previous records (g_Pad 8005FD60, or the match copy 80060700 from the VSync sampler 8001ED0C) from the controller buffers 8005FD70 (status 0xFF or a type other than 4/7 = no buttons) and g_PadStatus 800606FC. Rewritten in place by tools/menu_circle_back.py (Circle = Triangle in states 7/13/21); tools/test_menu_circle_back.py runs both."
+  },
+  {
+   "address": "8001510C",
+   "component": "Main Executable",
+   "name": "Camera_ApplyShake",
+   "confidence": "Confirmed",
+   "evidence": "Decompiled 2026-11-19 (notes/robo1_stage_fixes_20261119/HANDOFF.md, decomp/robo1/stage/robo1_stage.c Robo1_ReapplyShake): n = g_CameraShake 8005E4C8; dx = sin[(n*481)&0xFFF]*n/3072, dy = sin[(n*333)&0xFFF]*n/1536, dz = sin[(n*249)&0xFFF]*n/3072 (mult-hi 0x2AAAAAAB >>9/>>8, truncating); eye 8005E538 and target 8005E4A8 += (dx,dy,dz); g_CameraShake -= g_FrameStep 8006EE8C. Leaf; only caller Exe_FrameUpdateA 80013DF8 while the count is > 0, just before Camera_BuildView 80017A50 (80013E18, the call a ported stage replaces)."
   }
  ],
  "globals": [
@@ -1859,6 +1866,14 @@
    "name": "g_XaMapPairs",
    "confidence": "Confirmed",
    "evidence": "NEW CE 2026-11-12: up to 17 {logical, physical} byte pairs and a 0 terminator, written by the final link (tools/xa_track_map.py) into the unused tail of widescreen's .ws_poly slot (vacated CharDanceBytes). Clips of tracks 22/28/30 are the first three pairs."
+  },
+  {
+   "address": "8005E4C8",
+   "name": "g_CameraShake",
+   "type": "int",
+   "confidence": "Confirmed",
+   "evidence": "Frames of camera shake left: read at 80013DE8 (Camera_ApplyShake 8001510C while > 0), counted down by g_FrameStep there; written 0x18 by Robo-Z Gold hand code 0x834 (801D0ED0) and Robo-Z (1G) hand code 2100; also accessed by Camera_InitMatch at 80013F28 (not read here). BAG1 800613AC. Relinked to 8005F968 in CE.",
+   "comment": "Main executable global. decomp/robo1/stage/robo1_stage.c (CAMERA_SHAKE)"
   }
  ]
 }

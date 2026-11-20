@@ -36,6 +36,11 @@ typedef unsigned int u32;
 #define ROBO_BOSS    (ROBO_STATE + 0x0)     /* u8: the camera's boss side 0/1 (side 1 when both are giants), 2 = none */
 #define ROBO_GIANTS  (ROBO_STATE + 0x1)     /* u8: giant sides, bit 0 = side 0, bit 1 = side 1 (NEW CE 2026-11-14) */
 #define ROBO_DEPTHED (ROBO_STATE + 0x2)     /* u8: the stage's node depth biases were pushed back (once per load) */
+#define ROBO_LANDED  (ROBO_STATE + 0x3)     /* u8: giant sides whose landing events fired (NEW CE 2026-11-19) */
+#ifndef ROBO_SHAKE_SEEN
+#error "ROBO_SHAKE_SEEN must come from tools/robo1_stage.py"
+#endif
+/* ROBO_SHAKE_SEEN (s32): g_CameraShake as this stage frame left it (NEW CE 2026-11-19, Robo1_ReapplyShake). */
 
 /* BAG1 800379D8 (stage 11, every match): the stage nodes are drawn with the OT base 800774E4 + 0x90, i.e. sorted 0x24
  * OT entries deeper, so the 1/8-size dancers on the rooftops are not hidden behind the large roof polygons (whose OT
@@ -94,6 +99,13 @@ typedef unsigned int u32;
 #define XA_CLOCK       R(s32,0x8008A354)
 #define BEAT_TIME(i)   R(s16,0x8005F7E0u+(i)*2)    /* BAG1 80068458 */
 #define SONG_START     R(s16,0x8005FB5A)
+#define CAMERA_SHAKE   R(s32,0x8005E4C8)    /* g_CameraShake: frames of shake left (BAG1 800613AC) */
+#define FRAME_STEP     R(s32,0x8006EE8C)    /* g_FrameStep: vsyncs since the last frame */
+#define EYE_AT         0x8005E538u          /* BAG2 camera eye (s32[3]) and target, Camera_LookAt's inputs */
+#define TARGET_AT      0x8005E4A8u
+#define FEVER_STARTED  R(u8,0x8005FC81)
+#define RESULT_POSES   R(u8,0x8005FBCA)
+#define SIN(a)         R(s16,0x8004F800u+((a)&0xFFF)*2)   /* g_SinTable (BAG1 80051B74, byte-identical) */
 
 /* Actor fields (BAG2): base scale, current scale, model offsets, permanent anchor, current, spawn. */
 #define A_BASE   0x1514
@@ -110,6 +122,8 @@ typedef unsigned int u32;
 extern int Robo1_RosterOf(void);            /* asm (tools/robo1_stage.py): g_Roster[0] | g_Roster[1] << 8 */
 extern int Math_SquareRoot(int);            /* BAG1 8004A48C -> BAG2 800452DC */
 extern void FridaCamera_Update(void), FridaCamera_Angle(void), Camera_BuildMatrix(void);
+extern void Camera_LookAt(const void *target);  /* 80017998: angles from eye EYE_AT to target TARGET_AT */
+extern int Sfx_Play(int id, int left, int right, int pitch);   /* 8002D230 (BAG1 800350E4) */
 extern void Bag1Stage_ApplyActorScale(u32 actor);
 
 #define ROBO_GOLD 11                        /* BAG2 Robo-Z Gold's native character id */
@@ -237,24 +251,94 @@ void Bag1Stage_ApplyFraming(void)
     }
 }
 
-/* The giant under the street until the rise, then up over the rise clip's 4 beats. BAG1 hides him at +0x1000 and
- * the clip itself carries the rise (an approximation: the clip is not played here, see STAGE.md). Absolute writes,
- * so the restarted clock of a Retry replays it. */
-static void Robo1_Rise(u32 giant)
+/* BAG1 clip 84 (0x54, the rise clip; decomp/robo1/assets/robo1_rise.c) frame 44 carries two events: sound 0x2D04
+ * (BAG1 0x1B04, his crash; robo1_assets renumbers 0x1B00.. to 0x2D00..) and hand code 2100, which his hand handler
+ * (BAG1 801DA8B8 case 2100 = robo1_overlay.c robo1_hand -> robo1_camera_shake) turns into 0x18 frames of camera
+ * shake. The clip is not played here (STAGE.md section 8), so the landing at the end of the stand-in descent fires
+ * the same two events (NEW CE 2026-11-19, user report: "the crashing sound and screen-shake effect ... are not
+ * implemented when he lands"). The crash is in Robo-Z (1G)'s own bank only; a Robo-Z Gold giant (whose bank has
+ * no such sound) gets the shake. */
+#define LAND_SOUND   0x2D04
+#define LAND_SHAKE   0x18
+static void Robo1_Land(int side)
 {
-    int t = XA_CLOCK - Robo1_RiseTick(), length = 4 * (BEAT_TIME(1) - BEAT_TIME(0)), off;
+    CAMERA_SHAKE = LAND_SHAKE;
+    if (PLAYER_CHAR(side) != ROBO_GOLD)
+        Sfx_Play(LAND_SOUND, -1, -1, -1);
+}
+
+/* The giant hidden above the street until the rise tick (his current Y = anchor + 0x1000; Y is up in these
+ * coordinates, so the stand-in for the rise clip is a descent), then down over the rise clip's 4 beats, landing at
+ * its end (Robo1_Land, once per descent: a Retry restarts the XA clock, so the descent and the landing replay).
+ * BAG1 hides him at +0x1000 and the clip itself carries the motion (an approximation: the clip is not played here,
+ * see STAGE.md). Absolute writes. */
+static void Robo1_Rise(u32 giant, int side)
+{
+    int t = XA_CLOCK - Robo1_RiseTick(), length = 4 * (BEAT_TIME(1) - BEAT_TIME(0)), off, bit = 1 << side;
     if (length <= 0)
         length = 1;
+    if (t < length)
+        R(u8,ROBO_LANDED) &= ~bit;
+    else if (!(R(u8,ROBO_LANDED) & bit)) {
+        R(u8,ROBO_LANDED) |= bit;
+        Robo1_Land(side);
+    }
     if (t >= length + 2)
         return;                             /* risen: the engine owns his Y again */
     off = t < 0 ? HIDDEN_Y : t >= length ? 0 : HIDDEN_Y - HIDDEN_Y * t / length;
     R(s32,giant+A_CUR+4) = R(s32,giant+A_ANCHOR+4) + off;
 }
 
+/* BAG2's camera shake, decompiled (Main 8001510C, retail; Exe_FrameUpdateA 80013DE4..80013DFC calls it while
+ * g_CameraShake > 0, just before the 80013E18 call this stage takes over):
+ *     n = g_CameraShake;
+ *     dx = sin[(n * 481) & 0xFFF] * n / 3072;  dy = sin[(n * 333) & 0xFFF] * n / 1536;
+ *     dz = sin[(n * 249) & 0xFFF] * n / 3072;          (mult-hi by 0x2AAAAAAB, >> 9 / >> 8: C division)
+ *     eye += (dx, dy, dz); target += (dx, dy, dz); g_CameraShake = n - g_FrameStep;
+ * The BAG1 director then rebuilds eye and target from its own state (FridaCamera_Angle copies the BAG1 pose over
+ * them), so on this stage every shake (his landing, Robo-Z Gold's hand code 0x834) vanished. NEW CE 2026-11-19:
+ * when the director replaced the pose this frame and the count moved since this frame last ran (the native call
+ * ran with n = now + g_FrameStep), the same offsets go onto the final pose. Paths that keep BAG2's own pose
+ * (Fever, results) already carry the native shake and are left alone. Returns 1 when the pose changed. */
+static int Robo1_ReapplyShake(int replaced)
+{
+    int now = CAMERA_SHAKE, n = now + FRAME_STEP, d[3], i;
+    int moved = now != R(s32,ROBO_SHAKE_SEEN);
+    R(s32,ROBO_SHAKE_SEEN) = now;
+    if (!replaced || !moved || n <= 0)
+        return 0;
+    d[0] = SIN(n * 481) * n / 3072;
+    d[1] = SIN(n * 333) * n / 1536;
+    d[2] = SIN(n * 249) * n / 3072;
+    for (i = 0; i < 3; ++i) {
+        R(s32,EYE_AT+4*i) += d[i];
+        R(s32,TARGET_AT+4*i) += d[i];
+    }
+    return 1;
+}
+
+/* NEW CE 2026-11-19 (user report: "the camera on Robo-Z's 1st groove stage needs to be higher when two small
+ * players are fighting"): with no giant (VS layout, both dancers 1/8 on the rooftops) the BAG1 director's dancer
+ * shots and wide stage shots sit near rooftop height, behind the street-side buildings. During the dance (song
+ * started, not Fever or the results) the eye goes up by a quarter of its horizontal distance from the target, a
+ * constant extra elevation (about 14 degrees) at every shot distance, so close-ups do not turn into top-down views.
+ * The director's own state is not touched (the lift is applied to the rendered pose each frame). */
+#define LIFT_DEN 4
+static int Robo1_LiftSmallCamera(int mask, int replaced)
+{
+    int dx, dz;
+    if (mask || !replaced || XA_CLOCK < SONG_START || FEVER_STARTED || RESULT_POSES)
+        return 0;
+    dx = R(s32,EYE_AT) - R(s32,TARGET_AT);
+    dz = R(s32,EYE_AT+8) - R(s32,TARGET_AT+8);
+    R(s32,EYE_AT+4) += Math_SquareRoot(dx * dx + dz * dz) / LIFT_DEN;
+    return 1;
+}
+
 /* Per-frame entry (Main 80013E18 calls it in place of Camera_BuildMatrix on this stage). */
 void Robo1Stage_Frame(void)
 {
-    int mask = Robo1_GiantMask(), boss = Robo1_BossOf(mask), i;
+    int mask = Robo1_GiantMask(), boss = Robo1_BossOf(mask), i, replaced;
     u32 giant = boss < 2 ? ACTOR(boss * 2) : 0, giant2 = mask == 3 ? ACTOR(0) : 0;
     const u32 *paths = R(const u32 *,STAGE_OBJECT+0xA4);
     if (!R(u8,ROBO_DEPTHED)) {
@@ -314,15 +398,24 @@ void Robo1Stage_Frame(void)
     for (i = 12; i < 17; ++i)
         R(u32,ROBO_PATH_TABLE+4*i) = R(u32,ROBO_DBI_PATHS+4*(i-12));
     FridaCamera_Update();
+    /* The director's pose is on screen when BAG2's target is the BAG1 state's (Bag1Camera_CopyPose copies it
+     * exactly; the native Fever/result paths keep BAG2's own pose, which carries the native shake). */
+    replaced = R(s32,TARGET_AT) == R(s32,ROBO_TARGET) && R(s32,TARGET_AT+4) == R(s32,ROBO_TARGET+4)
+        && R(s32,TARGET_AT+8) == R(s32,ROBO_TARGET+8);
     if (giant)
-        Robo1_Rise(giant);
+        Robo1_Rise(giant, boss);
     if (giant2)
-        Robo1_Rise(giant2);
+        Robo1_Rise(giant2, 0);
     /* BAG1 800197B4: with the giant on side 0 the intro shot is mirrored (focus flag 4 negates eye and target X). */
     if (boss == 0 && XA_CLOCK < SONG_START) {
         R(s32,ROBO_EYE) = -R(s32,ROBO_EYE);
         R(s32,ROBO_TARGET) = -R(s32,ROBO_TARGET);
         FridaCamera_Angle();
+        Camera_BuildMatrix();
+    }
+    /* NEW CE 2026-11-19: the small-dancer lift and BAG2's camera shake on the final pose, then the matrix again. */
+    if (Robo1_LiftSmallCamera(mask, replaced) | Robo1_ReapplyShake(replaced)) {
+        Camera_LookAt((const void *)TARGET_AT);
         Camera_BuildMatrix();
     }
 }
