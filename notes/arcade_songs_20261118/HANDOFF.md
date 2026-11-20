@@ -476,3 +476,15 @@ override 50. Screenshots `shots/vs1_css.png`, `vs1_p2_steer.png`, `vs1_stage.png
 runtime: plugging a controller in mid-select (DuckStation's MCP cannot change controllers; covered by test_versus_cpu).
 - Studio import pending for this round too: `tools/versus_one_pad.py --apply`, `tools/options_menus/debug_page.py
   --apply`, the C import (BAG2CE_CompileC; offline `c_import_offline.py`).
+
+### Integration 2026-11-19: Hamm despawn + Robo-Z (1G) stage fixes on c07bce7
+
+Branch `claude/integrate-candidate-20261119`: c07bce7 + merge of `claude/hamm-despawn-20261119` (a2f3439, Hamm's floor
+clipper + CE_HammStageCull, WIDESCREEN edge cull / Heat near clipper removed) + merge of
+`claude/robo1-stage-fixes-20261119` (1daacd7, Retry giant, landing shake, small-camera lift, Pander stage read). One
+conflict: decomp/main_executable/annotations.json (Pad_Read and Camera_ApplyShake both appended; both kept).
+Left out on purpose: experiment/combat-rebalance-phase1 (experiment), claude/banbi-slot (older, unrequested).
+Build `BAG2_build/tests/integrate-20261119`: gate 944 OK, BAG1 compatibility passed for all 12 ports, BIN sha256
+569f747f..., ghidra_edits receipt = HEAD edits.json. Runtime (`runtime/integrate_rt.py`, my DuckStation 2491, cold
+boots): ONE PLAYER match (state 15, track 17); VERSUS on Hamm's stage 14 (track 27, floor and burger stack whole) and
+on Robo-Z (1G)'s stage 25 (track 198), both still in state 19 after 14 s.
