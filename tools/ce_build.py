@@ -157,8 +157,8 @@ def main():
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_mesh_draw_skip.py')], check=True)
             # The stage overlay routines of tools/stage_speed.py against the retail routines they replace.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_stage_speed.py')], check=True)
-            # Heat's stage WIDESCREEN near-plane clipper (tools/heat_near_clip.py) against its reference model.
-            subprocess.run([sys.executable, str(PROJECT / 'tools/test_heat_near_clip.py')], check=True)
+            # Hamm's stage floor (tools/hamm_floor.py, Hamm - Stage edits): near tiles clipped, none from below.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_hamm_floor.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_menu.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_random_rivals.py')], check=True)
         extra = []

@@ -282,14 +282,6 @@ def main():
         with open(copies['BUST2.BIN'], 'wb') as stream:
             stream.write(hiro_archive)
         print('  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke')
-        # WIDESCREEN near-plane clipping appended to Heat's stage overlay (its BSS folded in); before the relink,
-        # whose overlay scan takes the grown DBI size and retargets the clipper's executable globals.
-        from heat_near_clip import install as add_heat_clip
-        with open(copies['BUST2.BIN'], 'rb') as stream:
-            clip_archive = add_heat_clip(stream.read())
-        with open(copies['BUST2.BIN'], 'wb') as stream:
-            stream.write(clip_archive)
-        print("  added WIDESCREEN near-plane clipping to Heat's stage")
     relinked = False
     if region == 'USA' and not a.no_patches and {'SLUS_011.59', 'BUST2.BIN'} <= set(copies):
         # Final link step: move the executable's globals to make room for larger tables
@@ -326,7 +318,6 @@ def main():
         if ghidra_digest:
             m.write(f'  - Ghidra workspace edits [patches/ghidra/edits.json] sha256 {ghidra_digest}\n')
             m.write('  - Hiro JPN model, textures, attack and select icons, cigarette smoke [tools/hiro_jp.py]\n')
-            m.write("  - WIDESCREEN near-plane clipping on Heat's stage [tools/heat_near_clip.py]\n")
             m.write('  - Song title lettering and arcade music note in the HUD pack [tools/song_title.py]\n')
         if region == 'USA' and not a.no_patches:
             m.write('  - Community Edition title artwork [tools/build_title_logo.py]\n')

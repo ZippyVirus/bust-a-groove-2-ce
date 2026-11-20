@@ -45,10 +45,10 @@ SLOTS = {
     '.ws_rect': (0x800448CC, 0x800449EC, 'CharOverlayRows'),
     '.ws_poly': (0x8004F4C8, 0x8004F53C, 'CharDanceBytes tail (after added_stages, 8004F4C8)'),
     '.ws_tile': (0x80056990, 0x800569D8, 'LoadPortraits'),
-    '.ws_cull': (0x8004BD18, 0x8004BD90, 'dead PsyQ routine FUN_8004BD18'),
 }
 # Slots that are not vacated tables but unreferenced library code: install checks the retail bytes.
-DEAD_SLOTS = {'.ws_cull': 'b35bde426de4e1b19238a6bc06a601db2535aeac07de29c5a45461dd62283c01'}
+# Empty since 2026-11-19: the stage edge cull (.ws_cull, FUN_8004BD18) was removed at the user's request.
+DEAD_SLOTS = {}
 LIBGPU = dict(PutDispEnv=0x800487B8, DrawOTagEnv=0x800486AC)
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls',
          '-fno-pic', '-G0', '-Os', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common',
@@ -148,14 +148,9 @@ def exe_edits(symbols):
          + _li(LUI, 0, V0, 0x1F80) + _li(SH, S0, V1, 0x12),
          'Camera_BuildView: horizontal scale from g_ViewAspectX; 3D-frame mark'),
     ]
-    # Exe_FrameUpdateB 8002F1EC stage object visibility. Retail: lw v0,84h(sp) (the GTE FLAG);
-    # nop; bltz v0,8002F378 (reject on any error bit); nop. The jal returns v0 for the same bltz,
-    # which now sits one word later: its delay slot is the divu that already followed it.
-    # Evidence and measurements: notes/widescreen_edges_20261113/HANDOFF.md.
-    edits.append((0x8002F314,
-                  struct.pack('<III', 0, 0x04400017, 0),
-                  jal(symbols['CE_WsCullFlag']) + struct.pack('<II', 0, 0x04400016),
-                  'stage object visibility: widescreen rejects on divide overflow only, not x/y saturation'))
+    # Exe_FrameUpdateB 8002F1EC stage object visibility is retail again (2026-11-19, user: the WIDESCREEN edge
+    # fixes cost frame time for little gain). History: notes/widescreen_edges_20261113, ws_shorty_20261116,
+    # ws_heat_strike_20261118; removal record notes/hamm_despawn_20261119/HANDOFF.md.
     # The five billboard routines (Sprite3D_DrawFT4 8002DDE4 and its four siblings) divide
     # (w * k) << 5 by 5 with the magic 0x66666667 (lui/ori around one mflo); the magic now
     # comes from g_BillboardMagic (lw in the ori's place: its user is two instructions on).
