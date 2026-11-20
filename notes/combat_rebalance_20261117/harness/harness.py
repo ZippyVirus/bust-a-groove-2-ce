@@ -23,6 +23,9 @@ N.layout()
 ENV=json.loads((HERE/'environment.json').read_text())
 EXE=(Path(ENV['disc']).parent/'files/SLUS_011.59').read_bytes()
 DATA=Path(ENV.get('data',str(HERE/'data')))
+# NEW CE 2026-11-19: the groove bar (lamp_meter.c, REBALANCE): owners[9], ages[9], next, newest, pop; its address
+# comes from the compiled pool's receipt, so it follows the build being tested (None before the groove import).
+GROOVE=json.loads((PROJECT/'decomp/timing_display/imported.json').read_text())['symbols'].get('G')
 BUTTONS={0x10:'Triangle',0x20:'Circle',0x40:'Cross',0x80:'Square',0x1000:'Up',0x2000:'Right',0x4000:'Down',0x8000:'Left',8:'R1',4:'L1',2:'R2',1:'L2'}
 
 class PersistentMCP(NativeMCP):
@@ -176,6 +179,7 @@ class Game:
             bar_judged=v(0x8005FC01,1),commands_started=v(0x8005FC06,1),
             columns=[lamp[s*76+72] for s in range(3)],shown=[lamp[s*76+73] for s in range(3)],
             delivered=list(lamp[228:230]),matched=lamp[232],handler=lamp[233],finale_state=lamp[234],
+            pulse=list(lamp[235:237]),groove=list(self.raw(GROOVE,21)) if GROOVE else None,
             stage_events=xa[:32].hex(),sides=sides,
             stage_camera_gate=int.from_bytes(anim[0x1D4:0x1D8],'little',signed=True),
             stage_effect_id=v(0x8005FB46,1,True),stage_camera_event_id=v(0x8005FC03,1,True),

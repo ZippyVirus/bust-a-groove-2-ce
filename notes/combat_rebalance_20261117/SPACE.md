@@ -24,6 +24,8 @@ unchanged; rebuilt units add `-fno-ipa-ra -fschedule-insns -fno-aggressive-loop-
 | Phase 2 rules, profiles, statuses, CPU policy, cues (combat.c and friends) | 56,632 | 56,176 | 456 |
 | + VsMatch_LoadScene and Practice_LoadScene as one body (match_load.c), then the three HUD cues | **57,980** | **57,476** | **504** |
 | PARRY shown against a heavy (2026-11-19), then Phase 3 groove level; combat.c / meter_hud.c inlining flags (-36) | **57,980** | **57,724** | **256** |
+| Groove bar (lamp_meter.c, about +1,600 as first written); `-mno-check-zero-division` on every rebuilt unit (−532); per-file `-fno-expensive-optimizations` / `-fno-thread-jumps` / `-fno-move-loop-invariants` / `-fno-tree-loop-im -fno-tree-sink` where each measured smaller (about −880); OnePlayer_Load (`800962F4`, the Match_Prepare slot, 944 bytes) as compiled C in match_load.c (2026-11-19) | **58,924** | **58,632** | **292** |
+| Robo-Z and Pander attack rows (a sixth profile row and its identity lookup, 2026-11-19) | **58,924** | **58,652** | **272** |
 | Plan: Phases 1 to 3 need (before 2026-11-18) | | | 3,700 to 4,900 |
 | Plan: Phases 1 to 3 with the liquid fill, orbs, shake, aura and blue Block (plan 4.6, 2026-11-18) | | | 5,150 to 7,050 (with a procedural aura on the collecting dancer) |
 | Plan: Phase 0 target | | | 5,000 |
@@ -66,8 +68,8 @@ function, so a function larger than the largest free piece does not fit even whe
 
 None left without CE edits: VsMatch_Update, Hiro_PlayVoice, Continue_DrawCountdown, VsMatch_Exit, the LoopSfx
 setters and PolyFT4_DrawRotScaledCentered were rebuilt in the second flow batch; Campaign_RecordClearUnlocks and
-GameFlow_Init stay native (save block). Not candidates without more work: Hud_DrawNameLabel (Frida label hook in its bytes), Match_Prepare and
-GameFlow_FinishMatch (CE edits; 944 and 880 bytes), Practice_Init / Practice_LoadScene (one CE word each),
+GameFlow_Init stay native (save block). Not candidates without more work: Hud_DrawNameLabel (Frida label hook in its bytes), GameFlow_FinishMatch (CE
+edits; 880 bytes; Match_Prepare / OnePlayer_Load was rebuilt on 2026-11-19 with its CE helpers reproduced in C), Practice_Init / Practice_LoadScene (one CE word each),
 VsMatch_LoadScene (CE costume packing and the song-title hook). The TimingGauge_* trio (352 bytes) is already
 compact native code.
 

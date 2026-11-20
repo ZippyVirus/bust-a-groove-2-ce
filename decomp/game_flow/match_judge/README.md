@@ -33,7 +33,7 @@ points into `8009AD44..8009C5FB`, so that range is plain room in the compiled po
 | --- | --- |
 | `match_frame.c` | Match_UpdateFrame 8009A058 (body `Match_Frame`): pause, phase steps (its switch table 8008F7D4 is room now), one-shot flags, beat engine D0..D5, command bars, Ready/GO, song end, Fever, animation flush |
 | `match_setup.c` | Match_ResetState 80099748 (`Match_Reset`), Chart_Load 8009999C (`Chart_Read`), Cpu_AdvanceCommandInput 80099DC0 (`Cpu_StepInput`; its switch table 8008F7BC is room now) |
-| `match_load.c` | VsMatch_LoadScene 80099B5C and Practice_LoadScene 8009D824 as one body (`VsMatch_Load`, `Practice_Load` entries) |
+| `match_load.c` | VsMatch_LoadScene 80099B5C, Practice_LoadScene 8009D824 and OnePlayer_Load 800962F4 (the 1P scene, with its rival pick and the CE route / mirror / Frida-Hamm helpers it carried) as one body (`VsMatch_Load`, `Practice_Load`, `OnePlayer_Load` entries) |
 
 Both keep the CE edits that were in the native bytes: the DEBUG CPU LEVEL human flags (D5) and per-side
 level (match reset, CPU miss chance), the timing-feedback calls `CE_TimingRead` / `CE_TimingCpu` /
@@ -67,7 +67,7 @@ checks, and relinked against the candidate):
 | --- | --- |
 | `match_bss.h` | NEW CE: one base pointer for the match globals (uniform relink shift) |
 | `command_select.c` | Command_SelectNext 80099280 |
-| `lamp_meter.c` | LampMeter_Update 8008FA3C, LampMeter_UpdateMatchFinale 800905B8, LampMeter_Init 8008F864 |
+| `lamp_meter.c` | LampMeter_Update 8008FA3C, LampMeter_UpdateMatchFinale 800905B8, LampMeter_Init 8008F864; NEW CE: the REBALANCE groove bar (owned lamps, weighted draw, `Groove_Knock`) |
 | `practice_screens.c` | Practice_DrawHud 8009DB04, PracticeResult_DrawAndInput 8009DDE0 |
 | `hud_popup.c` | HudPopup_JitterGlyph 80091C00 |
 | `hud_popups.c` | the judgement-word pop-ups and letter fly-out (HudPopup_ResetSide .. _DrawSpinningGlyph), Hud_ResetMatchState 80093954, Hud_DrawMatchOverlay 80093AD4, Hud_DrawBothSides |

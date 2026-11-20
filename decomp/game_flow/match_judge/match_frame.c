@@ -129,7 +129,7 @@ extern u8   CE_TimingMode;                                   /* timing_display.c
  * timing feedback row are suppressed: they would point at the untransformed positions. */
 static const u16 *gravity_row(const u16 *seq, int level)
 {
-    static u16 row[9];
+    static u16 row[9] = {0};                 /* initialised: kept in .data (a NOBITS input cannot share a slot) */
     int n = 0, i;
     while (seq[n] && n < 8) n++;
     for (i = 0; i < n; i++) {

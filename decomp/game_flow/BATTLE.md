@@ -284,13 +284,21 @@ These steps are `MatchEnd_DecideWinner` `800988CC`:
   the leading score passes `{10500, 21000} × N / 256` (`0x8009EDB0`). It is read
   outside Game Flow (not traced). Voice 0x10F plays once in such a section while a
   lamp match is active.
-- **Lamp meter.** Streak pop-up words of types 3–5 fly into the three lamp columns
-  (hud_lamp_meter_and_popups.c).
-- **Bonus bars.** When the meter "matches", the side(s) recorded in
-  `g_LampMatchLatched` get `g_BonusBars = 8`, i.e. **double points for 8 bars**
-  (latched once per match in section C of `Match_UpdateFrame`). The pulsing score panel shows them.
-- **Open.** What exactly completes a lamp match, and who sets `g_LampMatchPlayers`
-  to −1, is not yet traced (coverage.md).
+- **Lamp meter.** Streak pop-up words of types 3–5 (COOL, CHILLIN', FREEZE: streaks of 6, 7, 8) fly into the
+  three lamp columns, one column per word, from either player. Each word bumps its column's count 1→2→3→1;
+  `LampMeter_Init` starts the columns at random counts (match_judge/lamp_meter.c, reconstructed 2026-11-18).
+- **Match.** When a word leaves all three counts equal, the meter matches: `match_by` records the side(s) whose
+  word did it. Once the lamps have settled, the finale (`LampMeter_UpdateMatchFinale`) pulses the top row and
+  sets `g_LampMatchPlayers` = `g_LampMatchLatched` = that side bit (1 = P1, 2 = P2, 3 = both). In the next
+  shared section with 8+ beats left the hype voice 0x10F plays; the stage then takes the match (it also drives
+  the stage transformation and the 1P campaign route) and `g_LampMatchPlayers` becomes −1.
+- **Bonus bars.** On −1, the side(s) recorded in `g_LampMatchLatched` get `g_BonusBars = 8`, i.e. **double
+  points for 8 bars** (latched once per song in section C of `Match_UpdateFrame`). The pulsing score panel shows
+  them.
+- **How lucky it is (measured 2026-11-19).** In 11 scripted matches (Accurate players, no misses) only 4
+  matched, at 64–90% of the song: the random start, counters both players push and that wrap, and whose word
+  lands last decide it, and FREEZE is the bottleneck column. REBALANCE replaces it (§11, groove bar).
+- **Open.** The writer of −1 is outside Game Flow (the stage overlay) and is not traced.
 
 ## 10. Character-specific code in the battle
 
@@ -344,9 +352,11 @@ group (last attacker 6, 7, 15) is not used.
 Hiro (8): rate 1.10, kd 0/1, 450/500, a heavy puts **Siphon** on the victim (25% of its next 6 successful awards
 go to Hiro, at most 1,200). Hamm (Heat in costume 4/5): rate 0.85, kd 1/2, 200/600. Pinky (21): rate 0.95,
 kd 0/1, 150/400, **Curse** (light 10% for 8 judged bars, at most 600, two Justs cleanse; heavy 25% for 16 bars,
-at most 1,500, four Justs). Pander (6): rate 0.90, kd 1/2, 200/500, **Gravity**: once the victim is up, its next 2
+at most 1,500, four Justs). Pander (6): rate 1.00, kd 1/2, 350/850, **Gravity**: once the victim is up, its next 2
 (light) or 3 (heavy) commands are drawn mirrored, or rotated 180 degrees with the timing feedback hidden; the
-accepted input never changes; a CPU victim gets an extra slip chance. One status per side: a new one replaces a
+accepted input never changes; a CPU victim gets an extra slip chance. Robo-Z Gold (11) and Robo-Z (1G) (38):
+rate 1.00, kd 1/2, 350/900. Pander and Robo-Z keep the hardest Mix commands, so they hit hardest (user,
+2026-11-19; Pander was 0.90 and 200/500 before). One status per side: a new one replaces a
 weaker or equal one. A diamond by the circles shows a status (gold Siphon, violet Curse, green Gravity).
 
 **CPU.** Launches on (1 + full circles) in 32 per shared bar, doubled when trailing by more than half the
@@ -364,13 +374,36 @@ never falls, so theft and curses no longer lock a player out of harder commands.
 winner, Fever, hype and the panel colours. Classic and Practice keep the score level. Code: `combat.c`
 `Combat_OnAward` (the points, `CombatSide.progress`) and `match_flow.c` `Tier_Update` (the level).
 
+**Groove bar (2026-11-19, user decisions: owned lamps + weighted draw; words worth 1/2/3; once per song, never
+super early; a heavy knocks a lamp).** The retail lottery (§9) is replaced under REBALANCE; Classic runs it
+unchanged.
+
+- **Lighting.** One shared bar of 9 lamps that starts empty. COOL lights 1 lamp, CHILLIN' 2, FREEZE 3, in the
+  player's colour, like the score panels: P1 a warm purple-red, P2 green (the HUD's own lamp palettes, chosen by
+  owner instead of column). Lamps fill bottom-up,
+  row by row, so the bar rises evenly; the newest lamp pops in from twice its size.
+- **Contest.** A word that finds the bar full repaints the opponent's oldest lamp(s) to its own colour.
+- **Heavy hit.** A heavy that lands (Combat_Resolve CB_HIT) turns the victim's newest lamp off. Light hits do
+  nothing, and nothing changes once the draw has started.
+- **The draw.** A full bar blinks. The draw opens when the bar is full, the newest lamp has settled and the song
+  has passed `earliest_q8` / 256 of its beats (102 = 40%). Streak words, FREEZE most of all, come late in a song
+  (in scripted matches where both sides attack, the bar filled only at 97 to 100%), so from `deadline_q8` / 256
+  (166 = 65%) a bar with `deadline_lamps` (3) or more lamps opens it too (user, 2026-11-19). A highlight runs over
+  the lamps, slows down and stops on a lit one: its owner wins. Each lit lamp is one ticket (`rand() % 9`, drawn
+  again on an empty lamp), so owning 6 of 9 lamps gives a 2-in-3 chance.
+- **The prize.** The winner's bit goes through the native chain unchanged (`g_LampMatchPlayers`, hype voice,
+  stage event and campaign route, the 8 double bars), once per song. The retail fly-off then clears the bar.
+
+Tuning: `combat_tuning.json` `groove` (values, earliest_q8, heavy_knocks, tints). Code: `lamp_meter.c`
+(`groove_frame`, `groove_light`, `draw_bar`, `groove_draw`, `Groove_Knock`) and `combat.c` (the knock call).
+
 ## 12. Open items
 
 - Runtime confirmation in DuckStation of the scoring formulas and the attack
   outcomes; all of §3–§8 is static.
 - `MatchSide` +0x24 (`timer_0x24`) has no reader in Game Flow or the main
   executable; it is probably read by a stage or character overlay.
-- Lamp-meter match condition (§9). The effect routines behind `Actor_StartEffect`
-  are named but not decompiled (visual only).
+- Who sets `g_LampMatchPlayers` to −1 (§9: the stage overlay). The effect routines behind
+  `Actor_StartEffect` are named but not decompiled (visual only).
 - `Actor_RequestClip` (`80027B10`, 1374 instructions) remains a verified excerpt,
   not a full reconstruction; it belongs to the animation system.

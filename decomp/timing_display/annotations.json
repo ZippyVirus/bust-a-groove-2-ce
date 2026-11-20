@@ -11,13 +11,6 @@
       "program": "/CE Workspace/Game Flow",
       "functions": [
         {
-          "entry": "800905C0",
-          "name": "CE_Timing_Attack_stock",
-          "confidence": "Confirmed",
-          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
-          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
-        },
-        {
           "entry": "80091A00",
           "name": "CE_C_TimingGauge_Draw",
           "confidence": "Confirmed",
@@ -193,6 +186,13 @@
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
+          "entry": "80093ADC",
+          "name": "CE_C_Hud_ResetMatchState",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
           "entry": "80093FA4",
           "name": "CE_C_Hud_DrawScorePanelP1",
           "confidence": "Confirmed",
@@ -361,8 +361,8 @@
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "800999A4",
-          "name": "CE_C_Hud_ResetMatchState",
+          "entry": "8009CA98",
+          "name": "CE_Timing_Attack_stock",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."

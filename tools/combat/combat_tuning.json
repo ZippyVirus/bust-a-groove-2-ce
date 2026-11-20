@@ -48,6 +48,17 @@
     "miss": -1,
     "thresholds": [16, 32, 48, 64]
   },
+  "groove": {
+    "_doc": "Groove bar under REBALANCE (user decisions 2026-11-19): a word lights 'values' lamps (COOL, CHILLIN', FREEZE) owned by its player; a full bar of 'lamps' opens the draw once the song has passed earliest_q8 / 256 of its beats, and (because FREEZE and the other streak words come late in a song, user 2026-11-19) a bar with deadline_lamps or more opens it from deadline_q8 / 256; a landed heavy knocks 'heavy_knocks' of the victim's lamps off. A lamp is drawn with its owner's lamp palette ('clut': 0 green, 1 purple, 2 blue, the HUD's column palettes) times 'tint' / 128: P1 a warm purple, P2 green, like the score panels.",
+    "values": [1, 2, 3],
+    "lamps": 9,
+    "earliest_q8": 102,
+    "deadline_q8": 166,
+    "deadline_lamps": 3,
+    "heavy_knocks": 1,
+    "clut": {"p1": 1, "p2": 0},
+    "tint": {"p1": [176, 96, 96], "p2": [128, 128, 128]}
+  },
   "status": {
     "siphon": {"share_pct": [0, 25], "awards": 6, "cap": 1200},
     "curse": {"share_pct": [10, 25], "purify": [2, 4], "cap": [600, 1500], "bars": [8, 16]},
@@ -58,6 +69,7 @@
     {"name": "hiro", "ids": [8], "rate": 1.10, "kd": [0, 1], "transfer": [450, 500], "effect": "siphon", "steal": [0, 1], "category": ["trickster", "rushdown"]},
     {"name": "hamm", "ids": ["heat costume 4", "heat costume 5"], "rate": 0.85, "kd": [1, 2], "transfer": [200, 600], "effect": "none", "steal": [0, 1], "category": ["power", "balanced"]},
     {"name": "pinky", "ids": [21], "rate": 0.95, "kd": [0, 1], "transfer": [150, 400], "effect": "curse", "steal": [0, 1], "category": ["disruptor", "trickster"]},
-    {"name": "pander", "ids": [6], "rate": 0.90, "kd": [1, 2], "transfer": [200, 500], "effect": "gravity", "steal": [0, 1], "category": ["control", "power"]}
+    {"name": "pander", "ids": [6], "rate": 1.00, "kd": [1, 2], "transfer": [350, 850], "effect": "gravity", "steal": [0, 1], "category": ["control", "power"]},
+    {"name": "robo", "ids": [11, 38], "rate": 1.00, "kd": [1, 2], "transfer": [350, 900], "effect": "none", "steal": [0, 1], "category": ["power", "control"]}
   ]
 }

@@ -41,6 +41,18 @@
 #define CB_LEVEL_2                   32
 #define CB_LEVEL_3                   48
 #define CB_LEVEL_4                   64
+#define CB_GROOVE_VALUE_0            1
+#define CB_GROOVE_VALUE_1            2
+#define CB_GROOVE_VALUE_2            3
+#define CB_GROOVE_LAMPS              9
+#define CB_GROOVE_EARLIEST_Q8        102
+#define CB_GROOVE_DEADLINE_Q8        166
+#define CB_GROOVE_DEADLINE_LAMPS     3
+#define CB_GROOVE_HEAVY_KNOCKS       1
+#define CB_GROOVE_TINT_1             0x6060B0
+#define CB_GROOVE_CLUT_1             1
+#define CB_GROOVE_TINT_2             0x808080
+#define CB_GROOVE_CLUT_2             0
 #define CB_SIPHON_AWARDS             6
 #define CB_SIPHON_CAP                1200
 #define CB_SIPHON_PCT_0              0
@@ -57,17 +69,19 @@
 #define CB_GRAVITY_COMMANDS_1        3
 
 /* Profile rows: {rate_q7, category, {kd light, kd heavy}, {transfer light, heavy}, effect, flags} */
-#define CB_PROFILE_COUNT 5
+#define CB_PROFILE_COUNT 6
 #define CB_PROFILE_GENERIC 0
 #define CB_PROFILE_HIRO 1
 #define CB_PROFILE_HAMM 2
 #define CB_PROFILE_PINKY 3
 #define CB_PROFILE_PANDER 4
+#define CB_PROFILE_ROBO 5
 #define CB_PROFILE_ROWS \
     {128, 0x66, {0, 1}, {250, 700}, 0, {0, 0}, 2}, /* generic */ \
     {141, 0x52, {0, 1}, {450, 500}, 1, {0, 0}, 2}, /* hiro */ \
     {109, 0x61, {1, 2}, {200, 600}, 0, {0, 0}, 2}, /* hamm */ \
     {122, 0x23, {0, 1}, {150, 400}, 2, {0, 0}, 2}, /* pinky */ \
-    {115, 0x14, {1, 2}, {200, 500}, 3, {0, 0}, 2}, /* pander */ \
+    {128, 0x14, {1, 2}, {350, 850}, 3, {0, 0}, 2}, /* pander */ \
+    {128, 0x41, {1, 2}, {350, 900}, 0, {0, 0}, 2}, /* robo */ \
 
 #endif

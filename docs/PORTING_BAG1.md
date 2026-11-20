@@ -913,7 +913,11 @@ Selection_ApplyMirrorCostume uses visual object groups, bounds the native
 18-entry table, and groups Burger Dog with its Hamm gameplay alias. New ports
 must audit BOTH the select and campaign mirror paths. The mandatory gate runs
 test_visual_identity.py against actual candidate instructions with R3000 load
-and branch delays. Also cold-boot Heat versus each port in both orientations,
+and branch delays. Since 2026-11-19 (combat rebalance branch) the 1P load
+(Match_Prepare 800962F4) can be compiled C: decomp/game_flow/match_judge/
+match_load.c pick_opponent makes the same rule in C, and the gate then runs
+that compiled code from the candidate (unicorn) over every character, costume,
+opponent and side. A port that changes the rule changes it there. Also cold-boot Heat versus each port in both orientations,
 and a native Heat mirror as a control.
 
 DEBUG > STAGE SELECT uses CE_DebugSelect_Update at 800A8C00 in CE Select Assets

@@ -36,13 +36,16 @@ int Combat_Classic(void) { return combat_classic(); }
 static void sync(MatchSide *S, CombatSide *C) { S->attack_stock = C->meter >= 2 * CB_CIRCLE_Q8 ? 2 : C->meter >= CB_CIRCLE_Q8; }
 
 /* Plan 4.4 identity for the Phase 2 prototypes: Hiro 8, Pander 6, Pinky 21, and Hamm, who dances as Heat
- * (id 0) in costume 4 or 5. Everyone else, roster slots 25/26 and every alternate version (Hiro (1G) is
+ * (id 0) in costume 4 or 5; and (user, 2026-11-19: "Robo-Z and Pander's commands can still be the most
+ * difficult, their attack powers can just be stronger") Robo-Z Gold 11 and Robo-Z (1G) 38, whose Mix lists
+ * are the reference pace. Everyone else, roster slots 25/26 and the other alternate versions (Hiro (1G) is
  * roster id 35) included, uses the generic row (decision 4). */
 static int profile_for(int s)
 {
     MATCH_BSS;
     u8 ch = g_Actors[s].actor[4];
     return ch == 8 ? CB_PROFILE_HIRO : ch == 6 ? CB_PROFILE_PANDER : ch == 21 ? CB_PROFILE_PINKY :
+           ch == 11 || ch == 38 ? CB_PROFILE_ROBO :
            ch == 0 && (g_PlayerCostume[s] | 1) == 5 ? CB_PROFILE_HAMM : CB_PROFILE_GENERIC;
 }
 
@@ -307,6 +310,8 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
         }
         if (P->effect)
             apply_status(D, P->effect, heavy, side ^ 1);
+        if (heavy)                                /* user, 2026-11-19: a heavy knocks a groove lamp off */
+            Groove_Knock(side);
         g_BonusBars[side] = 0;
         g_QueuedBeatSound = (rand() & 1) ? 0x10A : 0x107;
     }

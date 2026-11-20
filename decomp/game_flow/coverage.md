@@ -67,7 +67,9 @@ authoritative entry list.
     (probably a stage/character overlay). Resolved 2026-11-06 (BATTLE.md, types header):
     `SideAnim` +0x00 window_open, +0x04 last_read_clock, +0x0E just_flash, +0x12 pressed
     final button; `MatchSide` +0x04 is the command's final button; +0x22/+0x2D Likely; +0x30 is CE.
-  - **Lamp meter:** what a lamp-meter "match" does in gameplay (`g_LampMatchPlayers`).
+  - **Lamp meter:** resolved 2026-11-19 (BATTLE.md §9): a match is three equal column counts; it gives the
+    side(s) whose word completed it 8 double-point bars once per song. Still open: the writer of −1 to
+    `g_LampMatchPlayers` (outside Game Flow, the stage overlay).
   - **Main-exe globals:** `g_ScorePanelPulse`, `g_DanceRateTotal`, `g_BigMoveCount`, `g_JustCommandTotal`, `g_SceneParam304/310/314`, the XA driver words `0x8008A34C/58`.
   - **Main-exe routines:** all named on 2026-11-06 (`Match_LoadSharedArchive`,
     `Camera_InitMatch`, `PadJudge_ResetSides`, `PadJudge_OpenWindow`, `Actor_StartEffect`). The

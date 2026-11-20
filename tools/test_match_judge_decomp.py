@@ -59,7 +59,7 @@ STUBS = {0x80011F00: 'PadJudge_FinishBar', 0x80030600: 'Actor_SendEvent', 0x8001
 STUBS.setdefault(json.loads(T.RECEIPT.read_text())['symbols']['CE_TimingNext'], 'CE_TimingNext')
 # Stubs that return a value: lui v0,hi / jr ra / lw v0,lo(v0) from a slot their hook fills from the state.
 RET_SLOTS = {'Actor_GetAnimStatus': 0x80170020, 'Fever_LoadStep': 0x80170024, 'Font_TextWidth': 0x80170028,
-             'Scene_LoadStep': 0x8017002C}
+             'Scene_LoadStep': 0x8017002C, 'CE_DebugScene_LoadStep': 0x80170030}
 NUMW_SLOT = 0x80170010      # Font_DrawNumber's returned width (set per state)
 RET = 0x80000300            # return sentinel for whole-routine runs (never executed)
 # D6 entry for the compiled image (2026-11-18: Match_UpdateFrame is compiled C, so its D6 stub is gone):
@@ -599,6 +599,7 @@ def lamp_state(rng):
     add(0x8005FBC5, rng.choice([0, 1, 2, 3, 0xFF]), 1)
     add(0x8005FBF4, rng.randrange(4), 1)
     add(0x8005E6A4, rng.choice([0, 1, 2, 3]), 2)
+    add(RULES, 1, 1)               # COMBAT RULES = CLASSIC: the retail lottery (REBALANCE's groove bar: test_combat_rules)
     # g_HudSprites[0..2] (48-byte TimSprite records): u, v, clut and tpage are drawn with
     add(0x80055FCC, rng.randrange(1 << (8 * 0x90)), 0x90)
     rand_values = [rng.randrange(0, 32768) for _ in range(40)]
@@ -1285,12 +1286,16 @@ def load_stubs(symbols):
     """Callees of match_load.c: exe scene and sound routines and the Game Flow natives at their entries."""
     return {**STUBS, 0x80093954: 'Hud_ResetMatchState', 0x800356F8: 'Xa_Stop', 0x8002CA20: 'Frame_ResetGraphics',
             symbols['CE_SongTitle_Load']: 'CE_SongTitle_Load', 0x80033324: 'Scene_LoadStep', 0x80013E50: 'Camera_InitMatch',
-            0x80029088: 'Actor_BindData', 0x80099748: 'Match_ResetState', 0x800976E4: 'LoopSfx_StartPair'}
+            0x80029088: 'Actor_BindData', 0x80099748: 'Match_ResetState', 0x800976E4: 'LoopSfx_StartPair',
+            0x8002D8D8: 'CE_DebugScene_LoadStep'}
 
 
 def load_state(rng):
     """VsMatch_LoadScene / Practice_LoadScene: every step (and others), retry, active side, characters and
-    costumes, stage ids including the remapped ones (>= 12), actors and work buffers, the load poll result."""
+    costumes, stage ids including the remapped ones (>= 12), actors and work buffers, the load poll result.
+    Match_Prepare (1P, 2026-11-19): Heat's CE costumes 2..5, route ids 12, 19 (Frida) and 20 (Hamm), the campaign
+    route (index, node, node states: secret encounters), command modes and the CE stage marker (bit 7 set or not,
+    ids above 12). The exe CE helpers Match_Prepare calls run for real in the main image."""
     mem = []
     add = lambda a, v, n: mem.append((a, v, n))
     add(0x8005E7BC, rng.choice([0, 0, 1, 2, 3, 3, 4, 0xFFFFFFFF]), 4)
@@ -1299,7 +1304,8 @@ def load_state(rng):
     add(0x8005FC92, rng.choice([0, 0, 1, 0xFF]), 1)
     add(0x8005FBB8, rng.choice([0, 1, 1, 0xFF]), 1)
     for k in range(2):
-        add(0x8005FB90 + 4 * k, rng.choice([0, 2, 8, 19, 21, 25, rng.randrange(40)]), 4)
+        add(0x8005FB90 + 4 * k, rng.choice([0, 0, 2, 5, 8, 12, 19, 20, 21, 25, rng.randrange(40)]), 4)
+        add(0x8005FBBC + k, rng.randrange(3), 1)
         add(0x8005FB58 + k, rng.randrange(6), 1)
         add(0x80060E30 + 8 * k, ACTOR[k], 4)
         add(0x80060E34 + 8 * k, OTHER + 0x900 * k, 4)
@@ -1313,18 +1319,35 @@ def load_state(rng):
     for a in (0x8006EE78, 0x8005E6CC, 0x8005F7C4, 0x801CC500):
         add(a, rng.randrange(1 << 32), 4)
     add(0x8005F7C8, rng.randrange(256), 1)
-    return dict(mem=mem, rets={'Scene_LoadStep': [rng.choice([0, 1]), rng.choice([0, 0, 1])]}), []
+    route, node = rng.choice([0, 1, 2, 3, 4, 5, 6, 7, rng.randrange(10)]), rng.randrange(17)
+    add(0x8005FB50, route, 1)                                                      # route index
+    add(0x8005FC7C, node, 1)                                                       # route node
+    if rng.random() < 0.7:                                                         # the node's value: stages, the
+        add(0x800526AC + route * 17 + node, rng.choice([0, 3, 11, 12, 15, 18, 19, 20, 25, 126, 127, 128, 200,
+                                                        rng.randrange(256)]), 1)   # aliases, Frida 19, Hamm 20, markers
+    for k in range(17):
+        add(0x8005FB78 + k, rng.choice([0, 0, 1, 2, 3]), 1)                          # node states (>= 2 secret)
+    add(0x8002ED49, rng.choice([0, 0, 0x80 | rng.randrange(13), 0x8D, 0x80 | rng.randrange(128), rng.randrange(256)]), 1)
+    add(0x8005FC0C, rng.randrange(256), 1)                                         # CONTINUE count
+    return dict(mem=mem, rets={'Scene_LoadStep': [rng.choice([0, 1]), rng.choice([0, 0, 1])],
+                               'CE_DebugScene_LoadStep': [rng.choice([0, 1]), rng.choice([0, 0, 1])]}), []
 
 
 class SceneLoadDifferential(MatchSetupDifferential):
-    """VsMatch_LoadScene (80099B5C) and Practice_LoadScene (8009D824) against match_load.c's shared body."""
+    """VsMatch_LoadScene (80099B5C), Practice_LoadScene (8009D824) and Match_Prepare (800962F4, 1P) against
+    match_load.c's shared body."""
     state = staticmethod(load_state)
-    entries = (0x80099B5C, 0x8009D824)
+    entries = (0x80099B5C, 0x8009D824, 0x800962F4)
     source = T.MATCH_LOAD if hasattr(T, 'MATCH_LOAD') else None
     mutations = [('if ((u32)k < 7)', 'if ((u32)k < 8)'),
                  ('? g_PlayerCharacter[s] + (g_PlayerCostume[s] << 5) : 0xFF;', '? g_PlayerCharacter[s] + (g_PlayerCostume[s] << 4) : 0xFF;'),
                  ('u8 *rec = g_SideWorkBuffer[(s8)(g_ActiveSide ^ 1)];', 'u8 *rec = g_SideWorkBuffer[(s8)g_ActiveSide];'),
                  ('Actor_BindData(g_SideAnimCtrl + 0x4C, g_Actors[0].obj);', 'Actor_BindData(g_SideAnimCtrl + 0x4C, g_Actors[1].obj);'),
+                 ('            g_ContinueCount = -1;', '            g_ContinueCount = 0;'),
+                 ('    if ((u32)(v - 19) < 109)', '    if ((u32)(v - 19) < 108)'),
+                 ('    if (mine == 0 && g_PlayerCostume[me] >= 2)', '    if (mine == 0 && g_PlayerCostume[me] >= 3)'),
+                 ('4 + (g_PlayerCharacter[p] == 0 && g_PlayerCostume[p] == 4)', '4 + (g_PlayerCharacter[p] == 0 && g_PlayerCostume[p] == 5)'),
+                 ('(m & 0x7F) < 13 ? m & 0x7F : 0', '(m & 0x7F) < 14 ? m & 0x7F : 0'),
                  ('            g_FlowStep = 3;\n            return;', '            g_FlowStep = 2;\n            return;')]
 
     @classmethod

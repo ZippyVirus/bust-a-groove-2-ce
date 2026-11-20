@@ -429,6 +429,114 @@ lists are applied to the image (`17E3B0DE`, gate 842 OK).
   - Debug Stage Select always confirms Normal; set the mode bytes 8005FBBC/BD through `drv.write` while the scene
     loads.
 
+## Groove bar: owned lamps and a weighted draw (2026-11-19, plan step "lamp meter")
+
+The user: the harder Mix commands make FREEZE rarer, and the lottery was already too luck-based ("both players
+influence the bars"), but it should keep a bit of luck. Decisions: owned lamps + weighted draw; words worth 1 / 2 /
+3 lamps; once per song, never super early; a landed heavy knocks a lamp. Rules: BATTLE.md section 11 ("Groove
+bar"); retail lottery traced and written up in section 9 (only 4 of 11 scripted Accurate matches matched, at 64 to
+90% of the song).
+
+- **Code:** `lamp_meter.c`, a NEW CE block: `groove_frame` (words, drawing, opening the draw), `groove_light`,
+  `draw_bar`, `groove_draw` (the roulette in finale states 1 and 2), `Groove_Knock` (called from `combat.c` CB_HIT
+  when heavy). `lamp()` takes its colour from `lamp_rgb` (0x808080 = the retail grey, byte for byte). State: a
+  21-byte `G` (owners, ages, counter, newest, pop clock), cleared by `LampMeter_Init` under REBALANCE only (an
+  unconditional clear added a `memset` to Classic's call log, which `HudPopupsDifferential` caught). The draw reuses the retail
+  fields (`pulse_count` = steps, `pulse_limit` = 18 + rand() % 9, the landing lamp is `pulse_limit % 9`), hands
+  the owner's bit to `g_LampMatchPlayers` / `g_LampMatchLatched` like retail, waits for the stage's −1, then lets
+  the retail fly-off (states 3 and 4) clear the bar. Classic never reaches any of it (`combat_classic()`), and
+  Practice never runs the meter.
+- **Deadline (user, 2026-11-19: "ensure that changes regarding being less likely to encounter freeze combos until
+  end of stages are taken into account"):** the first scripted matches (image 3444DC42) opened the draw at 40 to 56%
+  without attacks but at 97 to 100% when both sides attacked (too late for the native payout). From `deadline_q8`
+  (166, 65%) a bar of `deadline_lamps` (3) or more opens the draw; the roulette redraws `rand() % 9` until it lands
+  on a lit lamp (`groove_draw`), so every lit lamp is one ticket. `Phase4Groove` covers both.
+- **Tuning:** `combat_tuning.json` `groove`: values [1, 2, 3], earliest_q8 102 (40%), deadline_q8 166 (65%),
+  deadline_lamps 3, heavy_knocks 1, owner palette P1 1 (purple) with tint (176, 96, 96), P2 0 (green) with no
+  tint -> `CB_GROOVE_*` (gen_tuning.py packs the tint as 0xBBGGRR). The first version kept the column palettes and
+  only tinted them; on screen the owner was hard to tell (screenshots 2026-11-19), so the palette follows the
+  owner now.
+- **Space:** the first version was about 1,600 bytes over. Made room with: helpers kept out of line (`noinline`),
+  byte arrays, a separate draw path instead of threading the colour through the retail lamp states,
+  `-mno-check-zero-division` on every rebuilt unit (−532: the `break 7` traps; the native code had none on these
+  paths), per-file `-fno-*` options in `timing_display.SOURCES` where each measured smaller (about −880), and the
+  OnePlayer_Load slot (`800962F4`, 944 bytes, called Match_Prepare in SPACE.md) as compiled C. Pool: 58,632 of
+  58,924, 292 free (SPACE.md).
+- **OnePlayer_Load in C (`match_load.c`):** one body for VS, Practice and 1P scene loading (`load_scene(mode)`),
+  plus `pick_opponent()`, which reproduces the CE helpers that were in the native bytes: the route remap
+  (`(u32)(v - 19) < 109` -> 0; `v >= 12` -> `g_StageAliasTable[v - 12]`), the visual-identity mirror rule (Heat
+  in costume 2+ counts as none, id 12 counts as id 5), and Frida / Hamm on BAG2 ids 19 / 20 (char 0,
+  costume 2 / 4, plus 1 against the same costume). The song-title hook (`800964EC`, CE_SongTitle_Load) is now a
+  plain C call (CALLS is empty); the ABSORBED guard pins the four CE words that were in the slot.
+  `SceneLoadDifferential` compares all three entries with the native bytes on random states (route tables planted
+  at `800526AC + route * 17 + node`), with mutations for the route remap and the Hamm rule.
+  The port gate's `test_visual_identity` checked that the 1P load calls exe `8002DB10`; with the slot compiled it
+  now runs the candidate's compiled `pick_opponent` (unicorn, from the receipt) over every character, costume,
+  opponent and side and asserts the same rule (a wrong "costume >= 3" rule fails it). The native call-site check
+  still applies to images without the compiled slot. `docs/PORTING_BAG1.md` says so.
+- **Tests:** `test_combat_rules.Phase4Groove` (6 tests: words light lamps; a full bar repaints the opponent's oldest;
+  the draw opens only when full, settled and past `earliest`; roulette odds equal the lamp shares, checked over
+  all 9 rand results; a heavy knocks the newest lamp, nothing after the draw; Classic leaves the retail path and
+  Init clears G under REBALANCE only). `LampMeterDifferential` and `HudPopupsDifferential` still compare the
+  retail lottery and its Init under Classic with the native bytes.
+- **Runtime tools:** the harness snapshot now records `groove` (G) and `pulse`; `runtime/groove_report.py` reads
+  harness runs: fill times, when the draw opened (checked against earliest), the share at the draw, the landing
+  lamp vs the winner, who got the 8 double bars, knocks.
+- **Pitfalls:**
+  - An extern's `/* @0x... */` address comment must not contain `*`, or the BINDINGS regex misses it and ld
+    reports the symbol undefined.
+  - `memset` is stubbed in the unicorn tests: assert the call log (`('memset', G, 0, 21)`), not the memory.
+  - Forcing `add_lamp` inline or calling `Combat_Classic()` from lamp_meter.c made the pool larger; keep the
+    inline byte read `combat_classic()`.
+  - The per-file `-fno-*` options trade a little speed for size; frame time not yet re-measured.
+  - `lamp_state` (test_match_judge_decomp) did not set COMBAT RULES; the prelink check passed only because its
+    executable holds a nonzero byte there. On a built image (byte 0 = REBALANCE) RelinkedRoutines compared the
+    groove bar with the retail lottery. It now sets CLASSIC explicitly, like the D6 and pop-up states.
+- **Evidence (2026-11-19, final image CRC32 `96E57B64`, `BAG2_build/tests/combat-rebalance`, port gate 842 OK on
+  each of the four builds):**
+  - `test_combat_rules` 41 OK; prelink suite (`test_match_judge_decomp`, `test_song_title`, `test_timing_display`)
+    93 OK, 4 skipped (the relinked classes; the owner-palette change landed during that run and touches only the
+    REBALANCE drawing, `LampMeterDifferential` rerun on the final code OK); relinked against
+    `base-robopool-20261117` 6 OK, 2 skipped by design; `test_mix_lists` 9 OK and `test_visual_identity` on the image.
+  - Harness (`runtime/groove_report.py`; `groove_bar_results.json`, `groove_deadline_results.json`,
+    `groove_final_results.json`): every draw opened at or after its point, the roulette always stopped on a lamp of
+    the winner, only the winner was paid.
+
+    | Image | Matches | Draw opened | Paid |
+    | --- | --- | --- | --- |
+    | 3444DC42, full bar only | 4 without attacks (stages 0/2/4, Normal and Mix) | 40 to 56% | 4 of 4 |
+    | 3444DC42, full bar only | 3 with both sides attacking | 97 to 100% | 0 of 3 (no shared section left) |
+    | BA575FB7, with deadline | the same 3 attack seeds | 65% (3 to 5 lamps) | 3 of 3, at 67 to 88% |
+    | BA575FB7, with deadline | no-attack control (stage 0) | 52%, full bar (unchanged) | yes |
+    | 96E57B64 (final) | attack seed 204 | 65%, 4 lamps | yes, at 67.5% |
+
+    Lamp counts follow the words exactly (each side's lamps = its COOL + 2 CHILLIN' + 3 FREEZE, plus repaints).
+  - Cold boots (`*_groove`, `*_final`, `*_pander`, `*_robo`, `*_knock`, `*_final2`, `*_final3` results): 1P (the
+    compiled 1P load) to CONTINUE and replay, VS, Practice to QUIT, pause / RETRY / challenger, attract demo, Classic
+    (launch check passed on the second and third runs; zero launches in a song is a normal outcome of its 1-in-32
+    roll), the attack matrix for Heat, Pander and Robo-Z Gold (every rule check passes; Robo-Z 350 / 900, Pander
+    350 / 850, generic 250 / 700 measured). With lamps seeded (`GROOVE_SEED_LAMPS=1`), a heavy hit turned off the
+    victim's newest lamp; blocks and hits after the draw took nothing. Screenshots `shots/groove_final_*`
+    (`groove_final_lamps_zoom.png`: P1 red, P2 green, the roulette's lamp enlarged).
+  - Open: the matrix's "several cells reached" failed in 4 of 5 runs today, missing Dodge and Reflect (Just
+    defences 6 of 74 resolutions against 12 of 58 in earlier runs; the CPU defence code is unchanged and covered by
+    the differentials, so probably chance, worth a larger sample). Streak words stay rare early in a song; the
+    deadline values (65%, 3 lamps) are a first tuning. Frame time with the per-file options not measured.
+
+## Robo-Z and Pander hit harder (2026-11-19)
+
+The user, during the groove work: "keep in mind that Robo-Z and Pander's commands can still be the most difficult,
+their attack powers can just be stronger to account for that". Their Mix lists were already the untouched reference
+(MIX_REBALANCE.md). `combat_tuning.json`: Pander rate 0.90 -> 1.00, transfers 200 / 500 -> 350 / 850 (kd 1 / 2 and
+Gravity kept); new `robo` row for Robo-Z Gold (11) and Robo-Z (1G) (38): rate 1.00, kd 1 / 2, 350 / 900, no
+status. `combat.c profile_for` maps 11 and 38; `test_combat_rules` covers both ids and the row's hits. Pool +20
+bytes (58,652 of 58,924, 272 free). Not yet measured in play; values are a first pass for tuning.
+
+Found on the way: `match_frame.c gravity_row`'s `static u16 row[9]` was zero-filled (.bss). When a packing put it
+first in a slot with code, ld warned ("type changed to PROGBITS", fatal) - one `MatchSetupDifferential` mutant did.
+It is now `= {0}` (kept in .data by `-fno-zero-initialized-in-bss`), and `timing_display.compile_code` refuses a
+zero-filled static in any rebuilt unit with a clear message (the HUD unit keeps its fixed placement).
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

@@ -8,6 +8,9 @@
  * Checked by tools/test_match_judge_decomp.py (LampMeterDifferential). Rebuilt for space.
  */
 #include "match_bss.h"
+#include "combat.h"                          /* NEW CE: combat_classic(), the groove tuning (combat_tuning.h) */
+
+#define g_BeatIndex AT(s16, 0x8005F7C0u)
 
 extern LampMeter g_LampMeter;                /* @0x8009EE80 Game Flow BSS (not moved by the relink) */
 extern const HudSprite g_HudSprites[3];      /* @0x80055FCC */
@@ -28,6 +31,8 @@ extern int rand(void);
  * (Game Flow 80090EA8..80091127), whose only caller this is, folded in with the lamp's constant
  * arguments (white, w 15, h 6, the top ordering-table slot 0). Corner offsets are the top byte of a
  * 32-bit product, read as a signed char, as in the original. */
+static u32 lamp_rgb = 0x808080;              /* NEW CE: the lamp's colour, 0x80 grey (retail) or its owner's tint */
+
 static void lamp(int x, int y, int c, int scale, int angle)
 {
     u32 *p = g_PrimNextPtr, *ot = g_OrderingTableTop;
@@ -38,7 +43,7 @@ static void lamp(int x, int y, int c, int scale, int angle)
     s8 xa = (u32)((cs * 7 - sn * 3) * scale) >> 24, xb = (u32)((cs * -7 - sn * 3) * scale) >> 24;
     g_PrimNextPtr = p + 10;
     SetPolyFT4(p);
-    b[4] = b[5] = b[6] = 0x80;
+    b[4] = lamp_rgb; b[5] = lamp_rgb >> 8; b[6] = lamp_rgb >> 16;   /* retail: 0x80, 0x80, 0x80 */
     b[12] = b[28] = u;  b[20] = b[36] = u + 15;
     b[13] = b[21] = v;  b[29] = b[37] = v + 6;
     ((u16 *)p)[7] = g_HudSprites[1].clut + (c + 1) * 0x40;
@@ -69,6 +74,133 @@ static void add_lamp(int ev, int other, int second)
     }
 }
 
+/* ---- NEW CE (combat rebalance, user decisions 2026-11-19): the groove bar under REBALANCE -------------------
+ * One shared bar of 9 lamps (lamp n = row n / 3, column n % 3: it fills bottom-up and evenly). A streak word lights
+ * CB_GROOVE_VALUE_0/1/2 lamps (COOL, CHILLIN', FREEZE) in its player's colour; a word that finds the bar full
+ * repaints the opponent's oldest lamp(s). A full bar blinks, and opens the draw once the song has passed
+ * CB_GROOVE_EARLIEST_Q8 / 256 of its beats; because streak words (FREEZE most of all) come late in a song, the
+ * draw also opens at CB_GROOVE_DEADLINE_Q8 / 256 on a bar with CB_GROOVE_DEADLINE_LAMPS or more lamps (user,
+ * 2026-11-19). A roulette over the lit lamps stops on one, so each player's odds are
+ * the share of lamps they own; the winner goes through the native chain (g_LampMatchPlayers: hype voice, stage
+ * callback, the 8 bonus bars), once per song. A landed heavy turns the victim's newest lamp off (Groove_Knock,
+ * combat.c). Under REBALANCE the bar is drawn here instead of by the retail lamp states; COMBAT RULES = CLASSIC
+ * runs the retail lottery below, unchanged. */
+static const u8 GrooveValue[3] = {CB_GROOVE_VALUE_0, CB_GROOVE_VALUE_1, CB_GROOVE_VALUE_2};
+static const u32 Tint[3] = {0x808080, CB_GROOVE_TINT_1, CB_GROOVE_TINT_2};
+#define NOINLINE __attribute__((noinline))
+/* Lamp n's owner (0 none, 1 P1, 2 P2) and age (the order lit; next = the latest), the newest lamp, its pop-in
+ * clock; cleared by LampMeter_Init for every REBALANCE match. */
+static struct { u8 own[9], age[9], next, newest, pop; } G = {{0}, {0}, 0, 0, 0};
+
+/* Draw the bar: lamp `hi` at scale `hs`, the others at `bs`; returns how many lamps are lit. A lamp takes its
+ * owner's palette and tint, not its column's (with the column palettes the owner was hard to read, 2026-11-19). */
+static NOINLINE int draw_bar(int hi, int hs, int bs)
+{
+    int r, c, n = 0, lit = 0;
+    for (r = 0; r < 3; r++)
+        for (c = 0; c < 3; c++, n++)
+            if (G.own[n]) {
+                lit++;
+                lamp_rgb = Tint[G.own[n]];
+                lamp(LAMP_X(c), LAMP_Y(r), G.own[n] == 1 ? CB_GROOVE_CLUT_1 : CB_GROOVE_CLUT_2, n == hi ? hs : bs, 0);
+            }
+    lamp_rgb = 0x808080;
+    return lit;
+}
+
+/* Light `value` lamps for side: the lowest empty lamp, or, on a full bar, the opponent's oldest. */
+static NOINLINE void groove_light(int side, int value)
+{
+    int n, k, best;
+    while (value-- > 0) {
+        for (n = 9, best = 256, k = 0; k < 9; k++) {
+            if (!G.own[k]) {
+                n = k;
+                break;
+            }
+            if (G.own[k] != side + 1 && G.age[k] < best)
+                best = G.age[n = k];
+        }
+        if (n == 9)
+            return;
+        G.own[n] = side + 1;
+        G.age[n] = ++G.next;
+        G.newest = n;
+        G.pop = 0;
+    }
+}
+
+/* The frame under REBALANCE (returns 0 under CLASSIC): the words, the bar (the newest lamp pops in from twice its
+ * size; a full bar blinks), and the draw's opening: a full bar from the earliest point, a bar with enough lamps
+ * from the deadline. */
+static NOINLINE int groove_frame(void)
+{
+    MATCH_BSS;
+    int i, lit, q;
+    if (combat_classic())
+        return 0;
+    for (i = 0; i < 2; i++)
+        if (g_LampMeter.event[i] > 5)
+            groove_light(i, GrooveValue[g_LampMeter.event[i] - 6]);
+    g_LampMeter.event[0] = g_LampMeter.event[1] = 0;
+    if (G.pop < 16)
+        G.pop += g_FrameStep;
+    g_LampMeter.pulse_count += g_FrameStep;          /* the blink clock (the draw resets it) */
+    lit = draw_bar(G.newest, G.pop < 16 ? 0x2000 - G.pop * 0x100 : 0x1000,
+                   (g_LampMeter.pulse_count & 16) ? 0x1300 : 0x1000);
+    q = lit == 9 ? CB_GROOVE_EARLIEST_Q8 : lit >= CB_GROOVE_DEADLINE_LAMPS ? CB_GROOVE_DEADLINE_Q8 : 0;
+    if (q && G.pop >= 16 && g_BeatIndex * 256 >= q * g_ChartTotalBeats) {
+        g_LampMeter.matched = 1;                     /* the draw opens */
+        g_LampMeter.finale = 1;
+    }
+    return 1;
+}
+
+void Groove_Knock(int side)
+{
+    MATCH_BSS;
+    int n, k, at;
+    if (combat_classic() || g_LampMeter.matched || g_GameType == 3)
+        return;
+    for (k = 0; k < CB_GROOVE_HEAVY_KNOCKS; k++) {
+        for (at = 9, n = 0; n < 9; n++)          /* the victim's newest lamp */
+            if (G.own[n] == side + 1 && (at == 9 || G.age[n] > G.age[at]))
+                at = n;
+        if (at == 9)
+            return;
+        G.own[at] = 0;                           /* it goes dark */
+    }
+}
+
+/* The draw (finale states 1 and 2 under REBALANCE). A highlight runs over the lamps, slowing down (pulse_count =
+ * steps taken, pulse_limit = two laps plus the winning ticket, rand() % 9 drawn again until it is a lit lamp, so
+ * every lit lamp is one ticket), and stops on a lamp; its owner's bit is
+ * handed over as retail hands over match_by (g_LampMatchPlayers, g_LampMatchLatched). The winner stays lit up until
+ * the stage takes the bonus (g_LampMatchPlayers == -1); then the retail fly-off (states 3 and 4) clears the bar. */
+static NOINLINE void groove_draw(void)
+{
+    MATCH_BSS;
+    if (g_LampMeter.finale_state == 1) {
+        g_LampMeter.pulse_count = 0;
+        do
+            g_LampMeter.pulse_limit = 18 + rand() % 9;
+        while (!G.own[g_LampMeter.pulse_limit % 9]);
+        g_LampMeter.col[0].count = g_LampMeter.col[1].count = g_LampMeter.col[2].count = 3;   /* fly-off rows */
+        g_LampMeter.finale_state = 2;
+        G.pop = 0;
+    }
+    draw_bar(g_LampMeter.pulse_count % 9, 0x1C00, 0x1000);
+    if (g_LampMeter.pulse_count < g_LampMeter.pulse_limit) {
+        G.pop += g_FrameStep;                        /* the step clock */
+        if (G.pop >= 2 + g_LampMeter.pulse_count / 3) {
+            G.pop = 0;
+            if (++g_LampMeter.pulse_count == g_LampMeter.pulse_limit)
+                g_LampMatchPlayers = g_LampMatchLatched = G.own[g_LampMeter.pulse_limit % 9];
+        }
+    } else if (g_LampMatchPlayers == -1)
+        g_LampMeter.finale_state = 3;
+}
+
 void LampMeter_Update(void)
 {
     MATCH_BSS;
@@ -78,6 +210,8 @@ void LampMeter_Update(void)
     MeterLamp *L;
     (void)B;
 
+    if (groove_frame())                              /* NEW CE: the groove bar (REBALANCE) */
+        return;
     if (g_LampMeter.event[0] > 5) add_lamp(g_LampMeter.event[0], g_LampMeter.event[1], 0);
     if (g_LampMeter.event[1] > 5) add_lamp(g_LampMeter.event[1], g_LampMeter.event[0], 1);
     if (g_LampMeter.event[0] != 0 || g_LampMeter.event[1] != 0) {
@@ -197,6 +331,10 @@ void LampMeter_UpdateMatchFinale(void)
     int c, k, row, r;
     MeterLamp *L;
 
+    if ((u32)(g_LampMeter.finale_state - 1) < 2 && !combat_classic()) {
+        groove_draw();                               /* NEW CE: the groove draw */
+        return;
+    }
     switch (g_LampMeter.finale_state) {
     case 1:
         row = (g_LampMeter.col[0].count - 1) & 0xFF;
@@ -298,6 +436,8 @@ void LampMeter_Init(void)
     MeterColumn *col;
 
     memset(&g_LampMeter, 0, 0xEE);
+    if (!combat_classic())                       /* NEW CE: an empty groove bar for every REBALANCE match; */
+        memset(&G, 0, sizeof G);                 /* CLASSIC never reads it and keeps the retail calls */
     g_LampMatchPlayers = 0;
     g_LampMatchLatched = 0;
     if (g_GameType == 3) {

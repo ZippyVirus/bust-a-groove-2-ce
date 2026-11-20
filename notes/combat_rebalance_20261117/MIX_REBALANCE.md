@@ -141,7 +141,9 @@ the originals is kept.
 
 - **BAG1 ports:** in all 13 of them (Frida, Hamm, Pinky, Gas-O, Burger Dog and the eight 1st Groove versions), every
   byte of their list space outside the lists their tables point at is zero, checked on the built image.
-- **Robo-Z and Pander** keep their own lists as the reference.
+- **Robo-Z and Pander** keep their own lists as the reference, still the hardest. The user (2026-11-19): "their
+  attack powers can just be stronger to account for that": Pander's and Robo-Z's (Gold and 1G) attack profiles
+  move more points (350 / 850 and 350 / 900, generic 250 / 700) at full meter rate (BATTLE.md section 11).
 - **COMBAT RULES = CLASSIC** dances the new lists too.
 
 Keeping the originals as a selectable option, measured 2026-11-19:

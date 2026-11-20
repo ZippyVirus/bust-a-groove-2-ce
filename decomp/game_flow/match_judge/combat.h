@@ -59,5 +59,6 @@ enum { CB_SIPHON = 1, CB_CURSE, CB_GRAVITY };
 enum { CB_HIT = 1, CB_BLOCK, CB_DODGE, CB_COUNTER, CB_REFLECT, CB_WHIFF, CB_GUARD_BREAK };
 #define CB_STAGGER_CLIP 0x7C                /* 0-turn hit: the victim's one-foot stagger (user pick 2026-11-18) */
 void Combat_OnAward(int side, int cmd);  /* D6e: meter for a completed command */
+void Groove_Knock(int side);            /* lamp_meter.c: a landed heavy knocks the victim's newest lamp off */
 int  Combat_GainQ8(int side, int base);  /* base meter points -> Q8 gain with rate, comeback, section */
 #endif

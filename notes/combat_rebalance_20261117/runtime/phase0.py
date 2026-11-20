@@ -28,6 +28,8 @@ SHOTS = HERE / 'shots'; SHOTS.mkdir(exist_ok=True)
 RESULTS = {'mode': MODE, 'image': str(drv.CUE), 'endpoint': drv.URL, 'checks': [], 'bars': []}
 FLOW, STATE_A = 0x8005E7BC, 0x8005E7B4
 MS, SCORE, DANCE = 0x8005FC18, 0x8005FBE8, 0x8005FB98
+# NEW CE 2026-11-19: the groove bar's state (lamp_meter.c G, in the Game Flow overlay, not relinked)
+GROOVE = json.loads((ROOT / 'decomp/timing_display/imported.json').read_text())['symbols'].get('G')
 
 
 def check(name, ok, **info):
@@ -59,7 +61,9 @@ def snapshot():
     dance = struct.unpack('<2i', raw(DANCE, 8))
     return dict(t=round(time.monotonic(), 2), state=read(STATE_A), flow=read(FLOW, 4, True), beat=read(0x8005F7C0, 2),
                 score=list(sc), dance=list(dance), turn=read(0x8005FB4A, 1), left=read(0x8005FB48, 2, True),
-                s=[side(0), side(1)], game_type=read(0x8005E6A4, 2))
+                s=[side(0), side(1)], game_type=read(0x8005E6A4, 2),
+                lamps=list(raw(GROOVE, 9)) if GROOVE else None, draw=list(raw(0x8009EF68, 5)),
+                lottery=[read(0x8005FBC5, 1, True), read(0x8005FBF4, 1)], bonus=list(raw(0x8005FBDC, 2)))
 
 
 def watch(seconds, until=None, press=None):
@@ -67,7 +71,7 @@ def watch(seconds, until=None, press=None):
     t0 = time.monotonic(); last = None; snap = None; n = 0
     while time.monotonic() - t0 < seconds:
         snap = snapshot()
-        key = tuple(snap['dance'])
+        key = (tuple(snap['dance']), tuple(snap['lamps'] or ()), tuple(snap['draw'][:3]), tuple(snap['lottery']))
         if key != last:
             RESULTS['bars'].append(snap); last = key
         if press:
@@ -87,8 +91,14 @@ def summarise(label):
                    if b['s'][k]['stock'] < a['s'][k]['stock'])
     hits = sum(1 for b in bars for k in (0, 1) if b['s'][k]['hit_a'])
     reflects = sum(1 for b in bars for k in (0, 1) if b['s'][k]['state'] == 2)
+    first = lambda f: next(({k: b[k] for k in ('beat', 'lamps', 'draw', 'lottery', 'bonus')} for b in bars if f(b)),
+                           None)
     s = dict(records=len(bars), judged=len(judged), stocks=sorted(stocks), launches=launches, hit_bars=hits,
-             reflect_bars=reflects, final=bars[-1] if bars else None)
+             reflect_bars=reflects, groove=dict(full=first(lambda b: b['lamps'] and all(b['lamps'])),
+                                                opened=first(lambda b: b['draw'][0]),
+                                                won=first(lambda b: b['lottery'][0] in (1, 2, 3)),
+                                                paid=first(lambda b: any(b['bonus']))),
+             final=bars[-1] if bars else None)
     RESULTS[label] = s
     print(label, {k: v for k, v in s.items() if k != 'final'}, flush=True)
     return s
@@ -478,7 +488,13 @@ def matrix():
             continue
         kd_pre = 0
         a = n % 2; b = a ^ 1; heavy = (n // 2) % 2; n += 1
-        pre = dict(score=list(struct.unpack('<2i', raw(SCORE, 8))), meter=[cb(k, 0, 2) for k in (0, 1)])
+        if heavy and GROOVE and os.environ.get('GROOVE_SEED_LAMPS') and not read(0x8009EF68, 1):
+            # (NEW CE 2026-11-19) forced attacks leave no streak words, so no lamps: give both sides three lamps
+            # (oldest first P1, P2, ...) so that the heavy's knock has something to take
+            drv.call('write_memory', address=hex(GROOVE),
+                     data=bytes([1, 2, 1, 2, 1, 2, 0, 0, 0, 1, 2, 3, 4, 5, 6, 0, 0, 0, 6, 5, 16]).hex())
+        pre = dict(score=list(struct.unpack('<2i', raw(SCORE, 8))), meter=[cb(k, 0, 2) for k in (0, 1)],
+                   lamps=list(raw(GROOVE, 18)) if GROOVE else None, draw=read(0x8009EF68, 1))
         bar = read(0x8005FC04, 2, True)
         drv.write(MS + 0x32 * a + 0x1E, struct.pack('<h', 2 * bar))
         drv.write(MS + 0x32 * a + 0x26, struct.pack('<h', 1))
@@ -521,7 +537,8 @@ def matrix():
             RESULTS['profiles'] = [cb(k, 6) for k in (0, 1)]
         rec = dict(attacker=a, heavy=heavy, out=out, status=[cb(b, 10), cb(b, 11), cb(b, 12), cb(b, 4, 2)], defender_cmd=hex(read(0x8005E2E8 + 0x24 * b + 0x16, 2)),
                    perfect=post[b]['perfect'], kd=kd, tint=tint, hit_b=post[b]['hit_b'], sitout=post[b]['sitout'],
-                   score=[pre['score'], score], meter=[pre['meter'], meter])
+                   score=[pre['score'], score], meter=[pre['meter'], meter],
+                   lamps=[pre['lamps'], list(raw(GROOVE, 18)) if GROOVE else None], draw_open=pre['draw'])
         seen.append(rec)
         print(rec, flush=True)
         if out == 'hit' and rec['status'][0] == 3 and not any(r.get('gravity_shot') for r in seen[:-1]):
@@ -544,6 +561,21 @@ def matrix():
           beat=beat, flow=read(FLOW, 4, True))
     outs = {r['out'] for r in seen}
     check('several cells reached', len(outs) >= 4, outcomes=sorted(outs), count=len(seen))
+    # NEW CE 2026-11-19 (groove bar): a landed heavy turns the victim's newest lamp off (Groove_Knock). Cases: heavy
+    # hits on a victim that owned lamps, before the draw. Words landing in the same bar can relight the lamp, so the
+    # check asks for at least one clean case and reports all of them.
+    knocks = []
+    for r in seen:
+        if r['out'] == 'hit' and r['heavy'] and r['lamps'][0] and not r['draw_open']:
+            v = (r['attacker'] ^ 1) + 1
+            before, after = r['lamps']
+            mine = [k for k in range(9) if before[k] == v]
+            if mine:
+                newest = max(mine, key=lambda k: before[9 + k])
+                knocks.append(dict(victim=v, lamp=newest, before=before[:9], after=after[:9], dark=after[newest] != v))
+    RESULTS['groove_knocks'] = knocks
+    check("a heavy hit turns off its victim's newest lamp", not knocks or any(k['dark'] for k in knocks),
+          cases=len(knocks), dark=sum(k['dark'] for k in knocks))
     check('no unclassified resolution', 'other' not in outs)
     check('Block tints the defender blue (guard timer set)', all(r['tint'] > 0 for r in seen if r['out'] == 'block'))
     check('a light Jammer that is not Just is a Counter, a heavy one is a hit',

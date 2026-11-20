@@ -79,6 +79,20 @@ def build(t):
     need(len(th) == 4 and th == sorted(th), 'progress.thresholds: four rising values')
     for i, v in enumerate(th):
         out[f'CB_LEVEL_{i + 1}'] = rng(v, 1, 255, 'progress.thresholds')
+    gr = t['groove']
+    need(len(gr['values']) == 3, "groove.values: COOL, CHILLIN', FREEZE")
+    for i, v in enumerate(gr['values']):
+        out[f'CB_GROOVE_VALUE_{i}'] = rng(v, 1, 9, 'groove.values')
+    need(gr['lamps'] == 9, 'groove.lamps: the HUD bar has 9 lamps (3 columns of 3)')
+    out.update(CB_GROOVE_LAMPS=gr['lamps'],
+               CB_GROOVE_EARLIEST_Q8=rng(gr['earliest_q8'], 1, 255, 'groove.earliest_q8'),
+               CB_GROOVE_DEADLINE_Q8=rng(gr['deadline_q8'], gr['earliest_q8'], 255, 'groove.deadline_q8'),
+               CB_GROOVE_DEADLINE_LAMPS=rng(gr['deadline_lamps'], 1, 8, 'groove.deadline_lamps'),
+               CB_GROOVE_HEAVY_KNOCKS=rng(gr['heavy_knocks'], 0, 3, 'groove.heavy_knocks'))
+    for k, side in (('p1', 1), ('p2', 2)):
+        rgb = [rng(v, 0, 255, f'groove.tint.{k}') for v in gr['tint'][k]]
+        out[f'CB_GROOVE_TINT_{side}'] = f'0x{rgb[2]:02X}{rgb[1]:02X}{rgb[0]:02X}'
+        out[f'CB_GROOVE_CLUT_{side}'] = rng(gr['clut'][k], 0, 2, f'groove.clut.{k}')
     st = t['status']
     out.update(CB_SIPHON_AWARDS=rng(st['siphon']['awards'], 1, 50, 'status.siphon.awards'),
                CB_SIPHON_CAP=rng(st['siphon']['cap'], 0, 30000, 'status.siphon.cap'))

@@ -42,11 +42,20 @@ MATCH_BSS = ROOT / 'decomp/game_flow/match_judge/match_bss.h'
 # (LampMeter's relight writes lit[3]); GCC must not assume they stay in bounds.
 REBUILT = ['-fno-ipa-ra', '-fschedule-insns', '-fno-aggressive-loop-optimizations', '-fno-strict-aliasing',
            '-fno-jump-tables',  # the relink cannot follow a value into an indirect jump
-           '-fno-zero-initialized-in-bss']  # zero state as data: a NOBITS section cannot open a slot (ld)
+           '-fno-zero-initialized-in-bss',  # zero state as data: a NOBITS section cannot open a slot (ld)
+           '-mno-check-zero-division']      # no trap after each division (2026-11-19, 532 bytes): no reachable state
+                                            # divides by zero (the differential tests keep divisors as play makes them)
 # NEW CE units (2026-11-19, Phase 3 space): measured smaller this way, and smaller pieces pack into the pool's gaps.
-SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT, COMMAND_SELECT: REBUILT, LAMP_METER: REBUILT, PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT, MATCH_FLOW: REBUILT, RETRY_MENU: REBUILT,
-           COMBAT: REBUILT + ['-fno-inline-functions-called-once'], METER_HUD: REBUILT + ['-fno-inline-small-functions'],
-           MATCH_FRAME: REBUILT, MATCH_SETUP: REBUILT, MATCH_LOAD: REBUILT}
+# Per unit (2026-11-19, for the groove bar's space): the option set measured smallest for each unit
+# (-fno-expensive-optimizations A, -fno-thread-jumps B, -fno-move-loop-invariants C, -fno-tree-loop-im and
+# -fno-tree-sink D); about 880 bytes together. Behaviour is pinned by the differential and unit tests.
+_A, _B, _C, _D = (['-fno-expensive-optimizations'], ['-fno-thread-jumps'], ['-fno-move-loop-invariants'],
+                  ['-fno-tree-loop-im', '-fno-tree-sink'])
+SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT + _A + _C, COMMAND_SELECT: REBUILT + _C, LAMP_METER: REBUILT + _A + _C + _D,
+           PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT + _C, MATCH_FLOW: REBUILT + _B + _C,
+           RETRY_MENU: REBUILT, COMBAT: REBUILT + ['-fno-inline-functions-called-once'] + _A,
+           METER_HUD: REBUILT + ['-fno-inline-small-functions'] + _C,
+           MATCH_FRAME: REBUILT + _A + _C + _D, MATCH_SETUP: REBUILT + _A + _C + _D, MATCH_LOAD: REBUILT + _A}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [
@@ -106,6 +115,9 @@ SLOTS = [
     # call sites are made by the C (ABSORBED).
     ('VsMatch_Load', 0x80099B5C, 0x80099DC0 - 0x80099B5C),
     ('Practice_Load', 0x8009D824, 0x8009DB04 - 0x8009D824),
+    # 2026-11-19, for the groove bar's space: Match_Prepare (the 1P setup) joins them; its entry jumps to
+    # OnePlayer_Load (the opponent pick, then the shared load).
+    ('OnePlayer_Load', 0x800962F4, 0x800966A4 - 0x800962F4),
     # 2026-11-18, for space: native routines rebuilt as compact C (decomp/game_flow/match_judge/),
     # exact instruction ranges, entry kept as j body / nop. No CE edits and no references into them.
     ('Command_SelectNext', 0x80099280, 0x4C8),
@@ -180,7 +192,7 @@ SLOTS = [
     ('Pause_UpdateMenu', 0x8009752C, 0x180),
 ]
 # Slots added after the HUD unit's placement was fixed: the HUD is packed without them first.
-LATE_SLOTS = {0x8009A058, 0x80099748, 0x8009999C, 0x80099DC0, 0x80099B5C, 0x8009D824, 0x80099280, 0x8008FA3C, 0x800905B8, 0x8008F6C4, 0x8009DB04, 0x8009DDE0, 0x80091C00, 0x8008F744, 0x8008F864,
+LATE_SLOTS = {0x800962F4, 0x8009A058, 0x80099748, 0x8009999C, 0x80099DC0, 0x80099B5C, 0x8009D824, 0x80099280, 0x8008FA3C, 0x800905B8, 0x8008F6C4, 0x8009DB04, 0x8009DDE0, 0x80091C00, 0x8008F744, 0x8008F864,
               0x80091128, 0x80091F40, 0x80093954, 0x80093AD4, 0x80093CA0, 0x8008F72C,
               0x80096E04, 0x800966A4, 0x800988CC, 0x80098F04, 0x80099190, 0x8009E5D0, 0x8009E2F0, 0x80097834, 0x8008F7A4,
               0x80096A58, 0x800976E4, 0x80097778, 0x800977B4, 0x800977F4, 0x80097AAC, 0x80097B14, 0x800986A8,
@@ -224,7 +236,7 @@ BINDINGS.update(Pause_UpdateMenu_N=0x8009752C, Match_StartMusic_N=0x80098740, Ma
     Hud_DrawMatchOverlay_N=0x80093AD4, PadJudge_ResetSides=0x80012084,
     Hud_ResetMatchState_N=0x80093954, Xa_Stop=0x800356F8, Frame_ResetGraphics=0x8002CA20, Scene_LoadStep=0x80033324,
     Camera_InitMatch=0x80013E50, Actor_BindData=0x80029088, Chart_Load_N=0x8009999C, Match_ResetState_N=0x80099748,
-    LoopSfx_StartPair_N=0x800976E4)
+    LoopSfx_StartPair_N=0x800976E4, CE_DebugScene_LoadStep=0x8002D8D8)
 # The four input hooks 8009AC6C/8009ACA4 (PadJudge_ReadBar -> CE_TimingRead) and 8009AC88/8009ACC0
 # (Cpu_AdvanceCommandInput -> CE_TimingCpu) and 8009C5EC (Command_SelectNext -> CE_TimingNext) were inside
 # Match_UpdateFrame: match_frame.c and match_judge.c make those calls.
@@ -233,9 +245,9 @@ CALLS = {
          # and 80099B20 (Chart_Load: TimingGauge_ScaleToPixels -> CE_TimingScale) are made by match_setup.c.
          # Song title: the match setups load the HUD pack themselves (runtime 2026-11-12:
          # breakpoint on SharedArchive_LoadEntry8 returned to 800964F4 in a 1P match;
-         # FUN_8001DFE8 below never ran). 1P, VS and Practice setup, case 1.
-         # (80099C14 VS and 8009D8D4 Practice are made by match_load.c since 2026-11-18)
-         0x800964EC: ('Match_LoadSharedArchive', 'CE_SongTitle_Load')}
+         # FUN_8001DFE8 below never ran). 1P, VS and Practice setup, case 1: 80099C14 VS and 8009D8D4
+         # Practice are made by match_load.c since 2026-11-18, 800964EC 1P since 2026-11-19.
+}
 # Song title (2026-11-12). Match_UpdateFrame section F chose the intro banner in
 # 8009CCEC..8009CD78 (36 instructions, t in s2, continuing at 8009CD7C). CE_IntroHud
 # makes the same choice; until 2026-11-18 the block was: jal CE_IntroHud / move a0,s2 /
@@ -277,6 +289,11 @@ ABSORBED = {
     0x80099DC0: (0x8009A058, [(0x80099E70, bytes.fromhex('30002392'))], {}),
     0x80099B5C: (0x80099DC0, [], {0x80099C14: 'CE_SongTitle_Load'}),
     0x8009D824: (0x8009DB04, [], {0x8009D8D4: 'CE_SongTitle_Load'}),
+    # Match_Prepare's Studio edits: 800963E4 jal 8002DB10 (visual identity), 80096564 jal 8002D944
+    # (CE_SelectedStage), 80096574 / 80096584 jal 8002D8D8 (CE_DebugScene_LoadStep, low halves).
+    0x800962F4: (0x800966A4, [(0x800963E4, bytes.fromhex('c4b6000c')), (0x80096564, bytes.fromhex('51b6000c')),
+                              (0x80096574, bytes.fromhex('36b6')), (0x80096584, bytes.fromhex('36b6'))],
+                 {0x800964EC: 'CE_SongTitle_Load'}),
 }
 
 
@@ -369,6 +386,14 @@ def compile_code(work=None, override=None):
         listing = subprocess.check_output([str(tc['objdump']), '-h', str(o)], text=True)
         found = [(m[1], (int(m[2],16)+3)&~3) for m in
             re.finditer(r'\d+ (\.(?:text|rodata|data|bss)\.\S+)\s+([0-9a-f]+)', listing)]
+        # A zero-filled (NOBITS) input packed first into a slot that also takes code makes ld warn "type changed
+        # to PROGBITS", fatal here, and whether it happens depends on the packing (2026-11-19, a mutant build).
+        # The rebuilt units are packed afresh each build, so they may not have one; the HUD unit keeps the
+        # placement it always had (its statics included).
+        bss = [n for n, z in found if n.startswith('.bss.') and z]
+        if bss and source != SOURCE:
+            raise SystemExit(f'{source.name}: zero-filled statics {bss}; initialise them (= {{0}}) so '
+                             '-fno-zero-initialized-in-bss keeps them in .data')
         # Sections of further units are named per file so that equal names cannot merge;
         # the HUD unit keeps its plain names (and its placement).
         sections += found if source == SOURCE else [(f'{o.name}:{n}', z) for n, z in found]

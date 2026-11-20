@@ -701,9 +701,9 @@ All numbers are provisional defaults in `combat_tuning.json`.
 
 ### 6.4 Pander: Gravity Shift
 
-- **Light.** 1-turn knockdown, 200 points, **Gravity 1**: the victim's next 2 offered commands are
-  drawn **mirrored** (the row reads right to left).
-- **Heavy.** 2-turn knockdown, 500 points, **Gravity 2**: the next 3 offered commands are drawn
+- **Light.** 1-turn knockdown, 350 points (200 until 2026-11-19), **Gravity 1**: the victim's next 2 offered
+  commands are drawn **mirrored** (the row reads right to left).
+- **Heavy.** 2-turn knockdown, 850 points (500 until 2026-11-19), **Gravity 2**: the next 3 offered commands are drawn
   **rotated 180 degrees** (order reversed and each arrow drawn as its opposite), and the four-beat
   guidance is hidden for those commands.
 - **The valid inputs never change.** Only the drawing changes, so there is no mismatch between what
@@ -718,6 +718,11 @@ All numbers are provisional defaults in `combat_tuning.json`.
   chance (`steps_entered = -1` with probability `gravity_cpu_slip`, default 35% and 60%).
 - These transforms (mirror for light, rotation with hidden guidance for heavy) are confirmed by the
   user.
+- **Stronger, because his commands stay the hardest (user, 2026-11-19):** "Robo-Z and Pander's commands can
+  still be the most difficult, their attack powers can just be stronger to account for that". Pander's
+  meter rate is 1.00 (was 0.90) and his transfers 350 / 850 (generic 250 / 700). Robo-Z Gold (11) and
+  Robo-Z (1G) (38), whose Mix lists are the other reference, get a row of their own: rate 1.00, knockdown
+  1 / 2 turns, transfers 350 / 900, no status effect.
 
 ---
 
@@ -1081,6 +1086,23 @@ computed from **groove points** in `CombatSide.progress`.
 Progression (10.2) is small and is the first Phase 3 task, because Phase 2's theft and curse make the
 score-derived level worse. Command-table revisions (10.3) are data work across 36 overlays and all
 ports and come after the combat prototype is stable.
+
+### 10.5 Groove bar (lamp meter) redesign (user decisions, 2026-11-19)
+
+Harder Mix lists make FREEZE (an 8-move streak) rarer, and the retail lottery already depended on luck: three
+shared columns that both players push and that wrap, a random start, and whoever's word lands last. Only 4 of 11
+scripted Accurate matches reached the bonus, at 64 to 90% of the song. Under REBALANCE (Classic keeps the retail
+lottery):
+
+| Decision | Rule |
+| --- | --- |
+| Owned lamps + weighted draw | One shared bar of 9 lamps, each in its owner's colour. A full bar opens a roulette over the lamps: each lamp is one ticket, so your odds are your share of the bar. |
+| Words worth 1 / 2 / 3 lamps | COOL 1, CHILLIN' 2, FREEZE 3. A word that finds the bar full repaints the opponent's oldest lamps. |
+| Once per song, never super early | The draw opens when the bar is full and the song has passed `earliest_q8` / 256 of its beats (40%), or, because FREEZE and the other streak words come late in a song (user, 2026-11-19), from `deadline_q8` / 256 (65%) on a bar of 3 or more lamps, with the roulette over the lit lamps. The prize is the native one: 8 double-point bars, the hype voice, the stage event and the campaign route. |
+| A heavy knocks a lamp | A landed heavy turns the victim's newest lamp off (not after the draw has started). |
+
+Rules in full: `decomp/game_flow/BATTLE.md` section 11; implementation, space and evidence:
+`notes/combat_rebalance_20261117/HANDOFF.md` ("Groove bar"). Tuning: `combat_tuning.json` `groove`.
 
 ---
 
