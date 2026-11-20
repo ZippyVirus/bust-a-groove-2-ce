@@ -90,7 +90,6 @@ __attribute__((noinline)) static u8 *pool_block(void)
  * which the relink left at the old address (the refill then saw every route as already filled). */
 #define ROUTE_PRISTINE   ({ const u8 *p_; __asm__("lui %0, 0x8003; addiu %0, %0, -0x1076" : "=r"(p_)); p_; })
 
-void CE_DebugSelect_Update(void);
 
 /* The game never seeds the BIOS generator (no srand call or stub anywhere), so
  * every reset replayed the same rand() sequence and the first pool rival was
@@ -340,12 +339,8 @@ __attribute__((used)) static void CE_Pool_SelectUpdate(void)
     SelectScreenState *s = &g_SelectScreen;
     u8 mode = g_CE_DebugRoute[0];
 
-    if (mode == 2) {
-        CE_DebugSelect_Update();
-        variants_frame();
-        return;
-    }
-
+    /* (mode 2, the Debug Stage Select, was routed here until 2026-11-19; its DEBUG row is gone and its slot holds
+     * the VERSUS CPU routine (versus_cpu.c, same name), which the variant package's pool_frame calls on every select.) */
     /* The variant package's pool_frame decides (2026-11-19): the pool editor (marker 4) runs there; SOUNDTRACK (marker 5,
      * NEW CE 2026-11-18) and the VERSUS select (whose stage select lists a stage's songs, NEW CE 2026-11-19) go to the
      * SOUNDTRACK package; any other select returns at once. */

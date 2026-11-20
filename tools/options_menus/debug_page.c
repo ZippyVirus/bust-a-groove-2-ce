@@ -7,7 +7,8 @@
  *                                      and the yellow selector arrows show beside the number; Cross/Start,
  *                                      Triangle or Up/Down disarm it.
  *   1..4   items           y 90..174
- * Page 1: STAGE SELECT, ENDING VIEWER, P1 CPU LEVEL, P2 CPU LEVEL. Page 2: UNLOCK ALL, STAGE SKIP.
+ * Page 1: ENDING VIEWER, P1 CPU LEVEL, P2 CPU LEVEL, UNLOCK ALL. Page 2: STAGE SKIP. (STAGE SELECT, the first item until
+ * 2026-11-19, was removed at the user's request: VERSUS now runs without a second controller, P1 steering a CPU P2.)
  *
  * The packed controller (CE Options Pages) keeps the two launches it owns: Cross on its DEBUG row 0 starts
  * STAGE SELECT (panel flash, then character select), on any other DEBUG row ENDING VIEWER. This wrapper owns
@@ -56,9 +57,9 @@ enum { LABEL_X = 94, VALUE_X = OPTIONS_VALUE_X, ARROW_LEFT_X = 288, ARROW_RIGHT_
 enum { PAD_UP = 0x1000, PAD_RIGHT = 0x2000, PAD_DOWN = 0x4000, PAD_LEFT = 0x8000,
        PAD_BACK = 0x0010, PAD_OK = 0x0840 /* Cross | Start */ };
 enum { OFF = 0xFF, MAX_LEVEL = 100, STEP = 10 };
-enum { STAGE_SELECT, ENDING_VIEWER, P1_CPU_LEVEL, P2_CPU_LEVEL, UNLOCK_ALL, STAGE_SKIP, ITEMS };
-/* The packed controller's DEBUG rows: 0 launches STAGE SELECT, any other ENDING VIEWER. */
-enum { PACKED_STAGE_SELECT = 0, PACKED_ENDING_VIEWER = 1 };
+enum { ENDING_VIEWER, P1_CPU_LEVEL, P2_CPU_LEVEL, UNLOCK_ALL, STAGE_SKIP, ITEMS };
+/* The packed controller's DEBUG rows: 0 launches STAGE SELECT (no longer offered), any other ENDING VIEWER. */
+enum { PACKED_ENDING_VIEWER = 1 };
 /* g_Save offsets, expanded layout (tools/save_block.py). */
 enum { SAVE_UNLOCKS = 0x17, UNLOCKS = 8, SAVE_CLEARED = 0x1F, RETAIL_IDS = 18, SAVE_ROUTES = 0x41, ROUTES = 4 };
 
@@ -69,11 +70,11 @@ extern void Effect(int,int,int,int);
 extern void LoadImage(const short *,const void *);
 extern void DrawScaled(int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,void *);
 /* CE Options Pages strings (the labels the packed controller drew before 2026-11-18). */
-extern const char CE_DebugStageSelect[], CE_DebugEndingViewer[];
+extern const char CE_DebugEndingViewer[];
 extern const u8 CE_SelectorArrowTim[];   /* CE Options Menus 800A3600 */
 
 static const char *const labels[ITEMS] = {
-    CE_DebugStageSelect, CE_DebugEndingViewer, "P1 CPU LEVEL", "P2 CPU LEVEL", "UNLOCK ALL", "STAGE SKIP"
+    CE_DebugEndingViewer, "P1 CPU LEVEL", "P2 CPU LEVEL", "UNLOCK ALL", "STAGE SKIP"
 };
 enum { PAGES = (ITEMS + PER_PAGE - 1) / PER_PAGE };
 static const char *const value[2] = { "OFF", "ON" };
@@ -156,10 +157,10 @@ static NOINLINE void navigate(u16 keys, int row)
             sound(0x200);
         }
     } else if (keys & PAD_OK) {
-        if (item == STAGE_SELECT || item == ENDING_VIEWER) {
+        if (item == ENDING_VIEWER) {
             /* The packed controller launches it (and plays the confirm sound) on this same press. */
             restore_row = row;
-            ROW = item == STAGE_SELECT ? PACKED_STAGE_SELECT : PACKED_ENDING_VIEWER;
+            ROW = PACKED_ENDING_VIEWER;
             owned &= ~PAD_OK;
         } else if (item == UNLOCK_ALL) {
             unlocked(1);

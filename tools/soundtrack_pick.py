@@ -40,7 +40,9 @@ REGIONS = (('stub', 0x8002ECF0, 0x8002ED44, ('.text.Song_XaHook', '.text.Song_Sc
            ('route', 0x8002EF8C, 0x8002EFD0, ('.text.Song_TailPack', '.text.Song_LoadMerge')),   # LoadMerge since 2026-11-19
            ('old_save', 0x8004F650, 0x8004F6D4, ('.text.Song_Walk',)),
            ('libapi', 0x8004BEB4, 0x8004BF9C, ('.text.Song_Pick', '.text.Song_StageClear')),
-           ('table', 0x8001F720, 0x8001F7E0, ('.rodata.Song_Table',)))   # XA name strings' freed block B (2026-11-18/19)
+           ('table', 0x8001F720, 0x8001F7DE, ('.rodata.Song_Table',)))   # XA name strings' freed block B (2026-11-18/19)
+# The block's last two bytes, 8001F7DE/DF, are the VERSUS CPU state (select_variants.h VERSUS_CPU, 2026-11-19): zero in
+# the image, written only at run time by the select, so the table must end before them.
 SONG_PICK = 0x8004BEB4                    # roster.c calls it from Roster_StageLoad (tools/roster.py symbols)
 SONG_STAGE_CLEAR = 0x8004BF60             # GameFlow_FinishMatch calls it on a one-player win (debug_match.c)
 GAME_TYPE = 0x8005E6A4                    # g_GameType (Studio address; linked by relayout.linked)
@@ -145,7 +147,7 @@ REGION_SHA = {
     'route': '6f776bb01e849d9561fa0fcfb85598249274e26a8031e5824ca2092fd05c0841',     # old CampaignRoutePristine
     'old_save': 'b02fa903fc6021734d51d03336894190dff557c82c5fbe002d2d943047f69b99',  # old g_Save default image
     'libapi': '66c4a74028b8da10546d2b5e2270f7237761ea0e9baa33fbecc4313b04937f53',    # _patch_pad + _remove_ChgclrPAD
-    'table': __import__('hashlib').sha256(bytes(0xC0)).hexdigest(),                    # cleared by xa_track_map.install
+    'table': __import__('hashlib').sha256(bytes(0xBE)).hexdigest(),                    # cleared by xa_track_map.install
 }
 
 

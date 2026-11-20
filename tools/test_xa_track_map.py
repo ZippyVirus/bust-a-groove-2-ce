@@ -142,7 +142,10 @@ class RamBlocks(unittest.TestCase):
         for n, lo, hi, _ in M.REGIONS + C.regions() + tuple(r for r in P.REGIONS if r[0] in ('table', 'libapi', 'old_save')):
             own |= {f'{a:08X}' for a in range(lo, hi, 4)}
         own |= {f'{a:08X}' for a in M.SITES}
-        bad = [h for h in hits if not (h[0] == 'exe' and h[1] in own)]
+        # block B's last two bytes are the VERSUS CPU state (select_variants.h VERSUS_CPU, 2026-11-19): the select's C
+        # (versus_cpu.c, select_grid.c) reads and writes them from its own modules
+        versus = range(0x8001F7DE, 0x8001F7E0)
+        bad = [h for h in hits if not (h[0] == 'exe' and h[1] in own) and h[3] not in versus]
         self.assertEqual(bad, [], 'something else references a freed XA-name block')
 
 

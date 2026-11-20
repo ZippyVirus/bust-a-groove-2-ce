@@ -281,7 +281,7 @@ static void draw_small_text(const char *caption,int right,int y,int palette,int 
     int width=0,advance=0,left;
     for(text=caption;*text;text++)
         width+=*text==' '?9:caption_glyph(*text,table)->width;
-    left=right-width*quarters/4;
+    left=right<0?-right-width*quarters/8:right-width*quarters/4;   /* right < 0: centred on -right (VERSUS hint) */
     for(text=caption;*text;text++) {
         const CaptionGlyph *g;
         if(*text==' ') {advance+=9;continue;}
@@ -446,6 +446,11 @@ static u32 robo_bits(void)
  * while the pool is not empty. Unfocused families show whether any entry is enabled;
  * the focused icon, portrait and name all follow the particular entry shown. Robo-Z's entries do not count
  * towards "not empty": they fill only the final fight (2026-11-17). */
+/* VERSUS without a second controller (NEW CE 2026-11-19, user): CE_DebugSelect_Update (decomp/character_select/readable/
+ * character_select/versus_cpu.c, compiled C in the retired Debug Stage Select's slot 800A8C00) routes the pads and
+ * locks P2 as the CPU; called first on every select, before CharacterSelect_Update. */
+#define VERSUS_CPU_UPDATE ((void (*)(void))0x800A8C00u)
+
 static void pool_frame(u32 (*load)(void), void (*store)(u32))
 {
     SelectScreenState *s = &SCREEN;
@@ -459,6 +464,7 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
     /* Called before CharacterSelect_Update on every select since 2026-11-19 (CE_Pool_SelectUpdate). The SOUNDTRACK screen
      * (marker 5) owns its pad and lighting, and the VERSUS select (game type 2) hands its stage select's songs to the same
      * package; only the pool editor (marker 4) goes on here; any other select returns at once. */
+    VERSUS_CPU_UPDATE();
     if (CE_MARKER != 4) {
         if ((CE_MARKER == SOUNDTRACK_MARKER || GAME_TYPE == 2) && SOUNDTRACK->magic == SOUNDTRACK_MAGIC)
             SOUNDTRACK->frame();
@@ -523,7 +529,7 @@ static void frame_body(void)
         return;
     stage_label();
     if(s->state==SELECT_STATE_CHOOSING && !s->exiting)
-        draw_small_text("CHANGE VARIANT: L1/R1",480,HINT_Y,HINT_PALETTE,3);
+        draw_small_text("CHANGE VARIANT: L1/R1",GAME_TYPE==2?-256:480,HINT_Y,HINT_PALETTE,3);   /* VERSUS: centred (user) */
     for (side = 0; side < 2; side++) {
         SelectCursor *c = &CURSORS[side];
         int object = c->index, key;

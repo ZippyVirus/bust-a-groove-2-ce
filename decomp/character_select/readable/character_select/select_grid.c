@@ -225,6 +225,10 @@ static SPRT *alloc_sprt(DR_TPAGE **mode_out)
     return (SPRT *)(p + 2);
 }
 
+#ifndef VERSUS_CPU   /* select_variants.h (NEW CE 2026-11-19): [0] != 0 while P2 is the VERSUS CPU */
+#define VERSUS_CPU ((volatile unsigned char *)0x8001F7DEu)
+#endif
+
 /* ------------------------------------------------------------------------ */
 /* 80092A94  IconGrid_DrawCursor                        Confirmed (layout)  */
 /* Colour formula transcribed from raw/linked 80092A94; 8-bit wraparound as
@@ -237,9 +241,16 @@ int IconGrid_DrawCursor(s16 x, s16 y, int p1, int p2)
     int w = g_SinTable[(g_SelectFrameCounter & 0x3F) * 0x40];
 
     s = alloc_sprt(&mode);                                  /* 40x24 frame */
-    s->r0 = (u8)((((w * 23) >> 11) - 0x76) * p1 + (((w * -5) >> 10) + 60) * p2);
-    s->g0 = (u8)((((w * 3) >> 11) + 18) * p1 + ((-w >> 8) + 48) * p2);
-    s->b0 = (u8)((((w * 24) >> 13) + 36) * p1 + (((w * -7) >> 9) - 0x58) * p2);
+    /* NEW CE 2026-11-19 (user): P2's blue turns grey while P2 is the CPU (VERSUS without a second controller,
+     * select_variants.h VERSUS_CPU), and blue again once a controller is plugged in. */
+    {
+        int r2 = ((w * -5) >> 10) + 60, g2 = (-w >> 8) + 48, b2 = ((w * -7) >> 9) - 0x58;
+        if (VERSUS_CPU[0])
+            r2 = g2 = b2 = (-w >> 8) + 0x50;
+        s->r0 = (u8)((((w * 23) >> 11) - 0x76) * p1 + r2 * p2);
+        s->g0 = (u8)((((w * 3) >> 11) + 18) * p1 + g2 * p2);
+        s->b0 = (u8)((((w * 24) >> 13) + 36) * p1 + b2 * p2);
+    }
     s->x0 = x; s->y0 = y;
     s->u0 = f->u; s->v0 = f->v; s->clut = f->clut;
     s->w = 40; s->h = 24;

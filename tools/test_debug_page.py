@@ -91,19 +91,20 @@ class Page(unittest.TestCase):
         self.assertEqual((self.sym['CE_DebugPageUpdate'], self.sym['CE_DebugPageDispatch']), (D.UPDATE, D.DISPATCH))
 
     def test_page_one_rows(self):
-        m = self.machine(row=3, ram=b'\x50\xff\x00')
+        # 2026-11-19: STAGE SELECT removed (user); VERSUS runs with one controller instead (versus_cpu.c)
+        m = self.machine(row=2, ram=b'\x50\xff\x00')
         t = texts(m, self.dispatch(m))
         self.assertEqual(t, [(94, Y[0], 5, 'PAGE'), (t[1][0], Y[0], 5, '1'),
-                             (94, Y[1], 5, 'STAGE SELECT'), (94, Y[2], 5, 'ENDING VIEWER'),
-                             (94, Y[3], 6, 'P1 CPU LEVEL'), (312, Y[3], 6, '80'),
-                             (94, Y[4], 5, 'P2 CPU LEVEL'), (312, Y[4], 5, 'OFF')])
+                             (94, Y[1], 5, 'ENDING VIEWER'),
+                             (94, Y[2], 6, 'P1 CPU LEVEL'), (312, Y[2], 6, '80'),
+                             (94, Y[3], 5, 'P2 CPU LEVEL'), (312, Y[3], 5, 'OFF'),
+                             (94, Y[4], 5, 'UNLOCK ALL')])
 
     def test_page_two_rows_and_unlock(self):
         save = bytearray(0x94)
         save[0x1F + 24], save[0x1F + 27], save[0x1F + 28], save[0x47] = 0x0F, 0x85, 0x03, 0x10
-        m = self.machine(row=1, page=1, save=bytes(save))
-        self.assertEqual(texts(m, self.dispatch(m))[2:], [(94, Y[1], 6, 'UNLOCK ALL'), (94, Y[2], 5, 'STAGE SKIP'),
-                                                          (312, Y[2], 5, 'OFF')])
+        m = self.machine(row=4, page=0, save=bytes(save))
+        self.assertEqual(texts(m, self.dispatch(m))[-1], (94, Y[4], 6, 'UNLOCK ALL'))
         m.put(PADS[0], CROSS, 2)
         self.assertEqual(effects(self.update(m)), [0x201])
         self.assertEqual(m.get(PADS[0], 2), 0, 'Cross must not reach the packed controller (ENDING VIEWER)')
@@ -112,7 +113,9 @@ class Page(unittest.TestCase):
         expected[0x17:0x31] = b'\x01' * 26
         expected[0x41:0x45] = b'\x01' * 4
         self.assertEqual(after, expected, 'only unlocks, cleared[0..17] and route cleared change')
-        self.assertIn((312, Y[1], 6, 'DONE'), texts(m, self.dispatch(m)))
+        self.assertIn((312, Y[4], 6, 'DONE'), texts(m, self.dispatch(m)))
+        m = self.machine(row=1, page=1)
+        self.assertEqual(texts(m, self.dispatch(m))[2:], [(94, Y[1], 6, 'STAGE SKIP'), (312, Y[1], 6, 'OFF')])
 
     def test_paging_wraps_and_navigation_stays_on_page(self):
         m = self.machine(row=0, armed=1, keys=RIGHT)
@@ -126,7 +129,7 @@ class Page(unittest.TestCase):
         self.assertEqual(m.get(self.sym['page'], 1), 1)
         m.put(PADS[0], UP, 2)
         self.update(m)
-        self.assertEqual((m.get(ROW, 1), m.get(self.sym['armed'], 1)), (2, 0), 'Up from PAGE wraps to page 2 row 2')
+        self.assertEqual((m.get(ROW, 1), m.get(self.sym['armed'], 1)), (1, 0), 'Up from PAGE wraps to page 2 row 1')
         m.put(PADS[0], DOWN, 2)
         self.update(m)
         self.assertEqual(m.get(ROW, 1), 0)
@@ -144,38 +147,38 @@ class Page(unittest.TestCase):
         self.assertEqual(calls[-1][2]['pad'], BACK, 'unarmed Triangle leaves DEBUG (packed controller)')
 
     def test_launches_present_the_packed_rows(self):
-        for row, packed in ((1, 0), (2, 1)):
+        for row, packed in ((1, 1),):                  # ENDING VIEWER only (STAGE SELECT removed 2026-11-19)
             m = self.machine(row=row, keys=CROSS)
             calls = self.update(m)
             self.assertEqual(calls[-1][2], dict(row=packed, pad=CROSS))
             self.assertEqual(m.get(ROW, 1), row, 'cursor row restored after the packed controller')
 
     def test_cpu_level_steps(self):
-        m = self.machine(row=3, keys=RIGHT)
+        m = self.machine(row=2, keys=RIGHT)
         self.update(m)
         self.assertEqual(m.get(RAM, 1), 0)
         m.put(PADS[0], LEFT, 2)
         self.update(m)
         self.assertEqual(m.get(RAM, 1), 0xFF)
-        m.put(PADS[0], LEFT, 2); m.put(ROW, 4, 1)
+        m.put(PADS[0], LEFT, 2); m.put(ROW, 3, 1)
         self.update(m)
         self.assertEqual(m.get(RAM + 1, 1), 100)
         m.put(PADS[0], CROSS, 2)
         self.assertEqual(self.update(m)[-1][2]['pad'], 0, 'Cross on CPU LEVEL launches nothing')
 
     def test_stage_skip_box(self):
-        m = self.machine(row=2, page=1, keys=CROSS)
+        m = self.machine(row=1, page=1, keys=CROSS)
         self.update(m)
         self.assertEqual((m.get(STATE + 1, 1), m.get(STATE + 3, 1)), (1, 0))
         for choice in (0, 1):
             m.put(STATE + 3, choice, 1)
-            self.assertEqual(texts(m, self.dispatch(m))[-2:], [(312, Y[2] + 3, 6 if choice else 5, 'ON'),
-                                                               (312, Y[2] + 14, 5 if choice else 6, 'OFF')])
+            self.assertEqual(texts(m, self.dispatch(m))[-2:], [(312, Y[1] + 3, 6 if choice else 5, 'ON'),
+                                                               (312, Y[1] + 14, 5 if choice else 6, 'OFF')])
         m.put(PADS[0], CROSS, 2)
         calls = self.update(m)
         self.assertEqual((m.get(RAM + 2, 1), calls[-1][2]['pad']), (1, CROSS), 'stored; packed closes the box')
         m.put(STATE + 1, 0, 1)
-        self.assertIn((312, Y[2], 6, 'ON'), texts(m, self.dispatch(m)))
+        self.assertIn((312, Y[1], 6, 'ON'), texts(m, self.dispatch(m)))
 
     def test_game_flow_loop(self):
         """GameFlow_Init 8009732C..8009735F: retail truth value with STAGE SKIP OFF, always enabled when ON."""

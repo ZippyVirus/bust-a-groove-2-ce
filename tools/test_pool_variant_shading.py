@@ -27,7 +27,8 @@ class PoolVariantShading(unittest.TestCase):
         # Existing callback ABI: load() returns mask, store(mask) updates it.
         for at,words in ((0x801C0000,[0x3C02801C,0x8C420100,0x03E00008,0]),
                          (0x801C0020,[0x3C08801C,0xAD040100,0x03E00008,0]),
-                         (V.FUNCTIONS['Sfx_Play'] if hasattr(V,'FUNCTIONS') else 0x8002D230,[0x03E00008,0])):
+                         (V.FUNCTIONS['Sfx_Play'] if hasattr(V,'FUNCTIONS') else 0x8002D230,[0x03E00008,0]),
+                         (0x800A8C00,[0x03E00008,0])):   # VERSUS CPU (versus_cpu.c): returns
             u.mem_write(at&0x1fffff,struct.pack('<'+'I'*len(words),*words))
         def run(pressed=0):
             put(globals['LINKED_PAD']+2+side*8,pressed,2)

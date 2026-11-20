@@ -388,6 +388,9 @@ static void update(void)
             st.ui = STAGE;
             return;
         }
+        k = PANELS[2].home_y - PANELS[2].y;     /* the native slide stops 3 rows short of its home (34 for 37): the */
+        if ((unsigned)(k + 3) < 7)              /* preview sits where SOUNDTRACK's does (user, 2026-11-19) */
+            PANELS[2].y = PANELS[2].home_y;
         pressed = PAD_PRESSED(0) | PAD_PRESSED(1);   /* either player steers, as the native stage select */
         held = PAD_HELD(0) | PAD_HELD(1);
     } else {

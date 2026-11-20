@@ -31,7 +31,7 @@ FUNCTIONS = {
 # Whole original function ranges, exclusive of the following routine/data.
 # New code must fit these slots; unused tail bytes become NOPs.
 IN_PLACE = {
-    'CE_DebugSelect_Update': (0x800A8C00, 0x300),
+    'CE_DebugSelect_Update': (0x800A8C00, 0x300),   # since 2026-11-19 VERSUS CPU (versus_cpu.c; the name is the slot's region key)
     'CE_DebugGameFlowInit': (0x8002DAD0, 0x40),
     'CE_EndingViewerDispatch': (0x8002ED4C, 0x40),
     'GameFlow_FinishMatch': (0x80096A94, 0x370),
@@ -106,9 +106,12 @@ LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCurso
                      'pool_without_clones': 'Profile_Draw', 'rivals_seed': 'Profile_Draw',
                      # Equal-chance clone rule (2026-10-30), in the debug select's padding (resident at select).
                      'rivals_slots': 'CE_DebugSelect_Update',
+                     # VERSUS CPU (versus_cpu.c, 2026-11-19): the CPU LEVEL bytes' address helper.
+                     'cpu_override': 'CE_DebugSelect_Update',
                      'rand_below': 'LineG2_Draw', 'bit_count': 'LineG2_Draw',
-                     # Final-fight Robo-Z entries (2026-11-17): the select exit code's padding is full.
-                     'rivals_final': 'CE_DebugSelect_Update',
+                     # Final-fight Robo-Z entries (2026-11-17): the select exit code's padding is full. In a Character
+                     # Select slot's tail since 2026-11-19 (the debug select's slot holds the VERSUS CPU routine now).
+                     'rivals_final': 'IconGrid_Initialize',
                      # CE select variant package hooks (select_variants.h, 2026-11-01).
                      'variants_frame': 'Profile_FormatText', 'variants_label': 'CommandModeLabel_Draw',
                   # 1P select path (2026-11-04): NEW CE C identity chain in the cursor input's spare bytes.

@@ -76,6 +76,12 @@ int Portrait_Upload(SelectCursor *c)
 int PlayerPanel_Draw(SelectCursor *c)
 {
     int side = c->side, wob, a;
+    /* NEW CE 2026-11-19 (user): in VERSUS the 1P / 2P tag sits at the top of its portrait (x 28 / 388: the 96-wide
+     * tag centred on x 0..151 / 360..511, y 10) and the name, 3/4 of its size, is centred on its portrait (x 82 /
+     * 430: 13/16 at 76 / 436 ran Strike's off the screen's right edge), clear of the middle column and the song box under the stage select. Passed as PlayerTag_Draw's and
+     * NameLabel_Draw's own offsets and scale (both functions are full in place). */
+    int k = g_GameType == 2 ? side * 2 - 1 : 0;          /* -1 P1, +1 P2 in VERSUS, else 0 */
+    int tx = k * 88, ty = k ? -32 : 0, nx = k * 40;
     u8 shade = 0x20;                                     /* dim when not selectable */
     SelectColor rgb;
     TimSprite *slot = &Select_PortraitSprites[side];
@@ -94,15 +100,16 @@ int PlayerPanel_Draw(SelectCursor *c)
     if (c->anim_timer < 9) {                             /* animating after move/decision */
         if (c->state == CURSOR_COMMAND_MODE) {
             PlayerPanel_DrawCommandMode(c, &rgb.r);
-            PlayerTag_Draw(c, 0, 0, 0x1000, 0x1000);
+            PlayerTag_Draw(c, tx, ty, 0x1000, 0x1000);
         } else if (c->state == CURSOR_CHOOSING) {
             PlayerPanel_DrawChoosing(c, &rgb.r, shade);
-            PlayerTag_Draw(c, (side * 2 - 1) * c->anim_timer * 4, 0, 0x1000, 0x1000);
+            PlayerTag_Draw(c, tx + (side * 2 - 1) * c->anim_timer * 4, ty, 0x1000, 0x1000);
         } else if (c->state == CURSOR_DECIDED) {
             PlayerPanel_DrawDecided(c);
-            PlayerTag_Draw(c, 0, 0, 0x1000, 0x1000);
+            PlayerTag_Draw(c, tx, ty, 0x1000, 0x1000);
         }
-        NameLabel_Draw(side, c->index, 0, 0, c->anim_timer * 0x80 + 0xC00, shade);
+        a = c->anim_timer * 0x80 + 0xC00;
+        NameLabel_Draw(side, c->index, nx, 0, k ? a * 3 >> 2 : a, shade);
     } else {                                             /* settled: plain portrait */
         DR_TPAGE *mode;
         SPRT *s = alloc_sprt(&mode);
@@ -117,12 +124,12 @@ int PlayerPanel_Draw(SelectCursor *c)
         /* Idle "breathing" of the player tag, phase-shifted per side. */
         wob = (int)(u16)g_SinTable[((g_SelectFrameCounter * 0x40 + side * 0x400) & 0xFFF) + 0x400] << 16;
         if (c->state == CURSOR_DECIDED) {
-            PlayerTag_Draw(c, 0, 0, 0x1000, 0x1000);
+            PlayerTag_Draw(c, tx, ty, 0x1000, 0x1000);
         } else {
             a = wob >> 21;
-            PlayerTag_Draw(c, 0, wob >> 26, a + 0x1000, 0x1000 - a);
+            PlayerTag_Draw(c, tx, ty + (wob >> 26), a + 0x1000, 0x1000 - a);
         }
-        NameLabel_Draw(side, c->index, 0, 0, 0x1000, shade);
+        NameLabel_Draw(side, c->index, nx, 0, k ? 0xC00 : 0x1000, shade);
     }
     /* Tinted backdrop. Its size comes from the RETAIL portrait record [side]
      * (0x80096170/72 + side*0x30), the one remaining direct read of 0x80096160. */

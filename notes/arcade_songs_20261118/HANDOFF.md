@@ -435,3 +435,44 @@ Final build `BAG2_build/tests/arcade-13` (arcade-12 plus RARELY / OFTEN at 0x80 
   NOTE_W/2 .. BAR_W - NOTE_W/2 for 0..100) so it never covers them; bar track 86 dots (was 100); the group is centred
   in the box. pill() moved to the main package (3,876 / 3,904 B). Build `arcade-14`: BIN `7b060e4d09396a215ae02add00fc7ba7ea307d62f7be424610830f41fe02851f`, gate 939 OK;
   `shots/r6_bar_0.png`.
+
+### Follow-ups 2026-11-19 (user), round 7: VERSUS with one controller, VERSUS layout, DEBUG STAGE SELECT removed
+
+- **VERSUS with one controller.** The title's VS flag (80191CC0, set only with two usable pads) is always set
+  (`tools/versus_one_pad.py`, guarded Title and Options edit 80098B88 `bnez` -> `b 80098BD0`; receipt
+  `decomp/options/versus_one_pad.json`). In the select, `CE_DebugSelect_Update` (800A8C00, the retired Debug Stage
+  Select's compiled-C slot; the name is kept as the slot's region key) is now the VERSUS CPU routine
+  (`decomp/character_select/readable/character_select/versus_cpu.c`, was debug_select.c), called first on every select
+  by the variant package's pool_frame: with controller 2 missing (g_PadStatus[1] not status 0 + type 4/7) P2 is the CPU,
+  controller 1 steers P2 once P1 has decided (Triangle on P2's grid steps P1 back); P2's choice locks the CPU for the
+  select and its match and sets the P2 CPU LEVEL override (800527FD; 50 unless DEBUG > P2 CPU LEVEL is set), which
+  Match_UpdateFrame already treats as "not human" and Match_ResetState as the level; controller 2 is ignored from then
+  on, also in the match. A controller plugged in before the lock gives P2 back. The next select restores the override.
+  State: two resident bytes 8001F7DE/DF after Song_Table (select_variants.h VERSUS_CPU; soundtrack_pick 'table' region
+  now ends at 8001F7DE; test_xa_track_map allows references to exactly these bytes).
+- **Grey CPU cursor**: IconGrid_DrawCursor (select_grid.c) uses a grey pulse instead of P2's blue while VERSUS_CPU[0]
+  is set; blue again with a controller.
+- **VERSUS layout**: PlayerPanel_Draw passes VERSUS offsets to PlayerTag_Draw / NameLabel_Draw (both full in place):
+  the 1P / 2P tags at the top of the portraits (x 28 / 388, y 10), the names at 3/4 size centred on the portraits
+  (x 82 / 430; 13/16 at 76 / 436 ran Strike's name off the right edge, arcade-15). The CHANGE VARIANT hint is centred (x 256) in VERSUS (select_variants.c draw_small_text, a negative
+  right edge centres). The VERSUS stage preview snaps to its home y 37 (the native slide stopped 3 rows short, at 34):
+  select_soundtrack.c update, package 3,900 / 3,904 B.
+- **DEBUG > STAGE SELECT removed** (user): page 1 ENDING VIEWER, P1 / P2 CPU LEVEL, UNLOCK ALL; page 2 STAGE SKIP
+  (`tools/options_menus/debug_page.c`, offline import; test_debug_page updated). CE_Pool_SelectUpdate's mode-2 branch
+  is gone. Runtime drivers that used Debug Stage Select (arcade_rt.start_match, level_rt, stage_shot, ...) need VERSUS
+  with one controller now.
+- **Space work**: choosing_input_pass (select_flow.c) handles one cursor per call (SelectState_Choosing calls it four
+  times, same order): the two-side helper (144 B) no longer fitted a slot tail after PlayerPanel_Draw grew; rivals_final
+  moved to a Character Select slot tail (the old debug slot holds the VERSUS routine and rivals_slots).
+- Tests: `tools/test_versus_cpu.py` (8, in the gate: routing, lock and level, DEBUG level kept, restore at the next
+  select, late controller ignored, early controller gives P2 back, other selects untouched, Triangle steps P1 back),
+  test_debug_page (new rows), test_pool_variant_shading (stub for the call), test_xa_track_map (VERSUS bytes).
+Build `BAG2_build/tests/arcade-16`: BIN sha256 `a5fdb25fb7cf95e80f9a2d2eafad5a43feb06f049f09bc9011c7f1357bef9288`, gate 939 OK (`build16.log`; arcade-15 the same with names at
+13/16). Runtime (own DuckStation 2491 restarted with controller 2 unplugged, settings.ini [Pad2] Type = None, restored
+afterwards; `runtime/vs_cpu_rt.py` -> `vs_cpu_rt.json`): Title > VS opens the select in game type 2 with one
+controller; VERSUS_CPU 1 at entry (P2 grey); P1 picks; controller 1 then moves P2's cursor; P2's pick locks it
+(VERSUS_CPU 2, saved 0xFF) and sets the P2 override to 50; stage preview at y 37; the match runs (state 19) with the
+override 50. Screenshots `shots/vs1_css.png`, `vs1_p2_steer.png`, `vs1_stage.png`, `vs1_match.png`. Not run at
+runtime: plugging a controller in mid-select (DuckStation's MCP cannot change controllers; covered by test_versus_cpu).
+- Studio import pending for this round too: `tools/versus_one_pad.py --apply`, `tools/options_menus/debug_page.py
+  --apply`, the C import (BAG2CE_CompileC; offline `c_import_offline.py`).
