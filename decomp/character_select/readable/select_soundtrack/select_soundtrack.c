@@ -79,7 +79,8 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define NOTE_H          (SONG_NOTE_H * NOTE_SCALE >> 8)
 #define MARQUEE_REST    120      /* frames on a too-wide title before it scrolls */
 #define MARQUEE_END     60       /* frames at its end before it scrolls back (user, 2026-11-19: no jump to the start) */
-#define BAR_W           100      /* the bar: one weight unit per pixel */
+#define BAR_W           86       /* the bar's track (100 until 2026-11-19 round 6, one unit per pixel: RARELY / OFTEN now
+                                    sit beside it, user); the 0..100 weight maps onto the thumb's travel */
 #define BAR_H           6        /* thin, rounded ends (user, 2026-11-18): the note on it is the cursor */
 #define BAR_ROOM        18       /* rows the opened bar and its labels add under the focused title (28 until 2026-11-19) */
 #define BAR_SPEED       0x200    /* 8.8 weight units per frame held: constant, no acceleration (user, 2026-11-19) */
@@ -88,8 +89,10 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define HINT_ROW        214      /* the controller hint's top row (the variant hint's text sits at 219) */
 #define VS_HINT_ROW     114      /* VERSUS: "Select SONGS" under the stage name, where the box opens (163 until round 5) */
 #define VS_HINT_END     (256 + 47)   /* VERSUS: the hints' right end, "Select SONGS" (94 wide) centred under the stage */
-#define LABEL_GAP       3        /* rows between the bar and its end labels (6 until 2026-11-19, the shorter bar room) */
-#define LABEL_INSET     2        /* the labels' inset from the bar's two ends, the same at both */
+#define LABEL_GAP       4        /* dots between the bar's ends and RARELY / OFTEN beside them (round 6, user: at the very
+                                    edge of the bar; they were under it) */
+#define LABEL_LEFT_W    43       /* RARELY and OFTEN at 3/4 of font 2 (58 and 49 texels, runtime 2026-11-19): the group */
+#define LABEL_RIGHT_W   36       /* label, bar, label is centred in the box */
 #define START_DELAY     12       /* frames from the confirm sound to the preview's start, so it is heard whole (user) */
 #define SFX_MOVE        0x200
 #define SFX_OK          0x201
@@ -580,7 +583,7 @@ static GAP("r") void arrow(int x, int y, int flip)   /* gap r since 2026-11-19 *
 
 /* A bar with rounded ends: three stacked rectangles (full height inset 2, two rows less inset 1, four less flush), for
  * h >= 5 and x1 - x0 >= 4. */
-static GAP("e") void pill(int x0, int y0, int x1, int h, u32 bgr)
+static NOINLINE void pill(int x0, int y0, int x1, int h, u32 bgr)   /* main part since round 6 (gap e full) */
 {
     flat_rect(x0 + 2, y0, x1 - 2, y0 + h, bgr, OT(0x6C));
     flat_rect(x0 + 1, y0 + 1, x1 - 1, y0 + h - 1, bgr, OT(0x6C));
@@ -594,8 +597,12 @@ static GAP("e") void pill(int x0, int y0, int x1, int h, u32 bgr)
  * In the resident part since 2026-11-19 (it was in soundtrack_preload.c). */
 typedef struct { char *name; s16 a, b, c, d, e; u8 u, v; s16 w, h; unsigned short clut, tpage; } FontSheet;   /* TimSprite */
 #define LABEL_PALETTE 5                                    /* select_variants.c HINT_PALETTE */
-#define LABEL_BRIGHT  0x80                                 /* the hint's own level (user 2026-11-19: 0xE0 and 0xB0 too bright,
-                                                              0x60 too dark) */
+/* The song titles' colour (user, 2026-11-19 round 6): the label ramp's top, #D8D8D8 in palette 5, modulated to the title
+ * CLUT's full cyan 73A0 (#00E8E0); the dark outline (#585058) becomes a dark teal like the titles' glow. Grey at 0x80 before
+ * (0xE0 and 0xB0 too bright, 0x60 too dark). */
+#define LABEL_R       0x00
+#define LABEL_G       0x89
+#define LABEL_B       0x84
 #include "soundtrack_preload_data.h"                       /* generated: the hint pieces (tools/select_soundtrack.py) */
 
 static GAP("r") void small_text(const char *text, int x, int y, int right)
@@ -614,7 +621,7 @@ static GAP("r") void small_text(const char *text, int x, int y, int right)
             continue;
         }
         g = table + 4 + 3 * (*p - 32);
-        PolyFT4_DrawRect(LABEL_BRIGHT, LABEL_BRIGHT, LABEL_BRIGHT, x + a * 3 / 4, y, x + (a + g[2]) * 3 / 4,
+        PolyFT4_DrawRect(LABEL_R, LABEL_G, LABEL_B, x + a * 3 / 4, y, x + (a + g[2]) * 3 / 4,
                          y + table[2] * 3 / 4, sheet->u + g[0], sheet->v + g[1], sheet->clut + LABEL_PALETTE * 0x40, g[2],
                          table[2], sheet->tpage, 0, OT(0x6C));   /* the bar's slot: under the note (0x68), user */
         a += g[2];
@@ -637,14 +644,16 @@ static GAP("r") void Soundtrack_Hint(int x, int y, int mode)
     }
 }
 
-/* The bar under the focused title: a thin rounded bar, dark green surround, light green fill from the left to the 8.8
- * value (one unit per pixel), and the music note riding on it as its cursor at the fill's end (user, 2026-11-18: a bar
- * instead of the planned wedge, so the note can be the indicator, with rounded ends). `grown` frames after it opened it
- * draws in from left to right over BAR_GROW frames (after BAR_DELAY), and only then the note jumps onto it (user). It
- * holds still while the value moves (user, 2026-11-18: the shake is gone). Returns 1 once the note is on the bar. */
+/* The bar under the focused title: a thin rounded bar, dark green surround, light green fill from the left to the note,
+ * and the music note riding on it as its cursor (user, 2026-11-18: a bar instead of the planned wedge, so the note can be
+ * the indicator, with rounded ends). The note is the bar's thumb: its centre travels NOTE_W / 2 .. BAR_W - NOTE_W / 2 for
+ * the weight 0..100, so it never covers RARELY / OFTEN beside the bar's ends (round 6; it was centred on the value, one
+ * unit per pixel). `grown` frames after it opened it draws in from left to right over BAR_GROW frames (after BAR_DELAY),
+ * and only then the note jumps onto it (user). It holds still while the value moves (user, 2026-11-18: the shake is
+ * gone). Returns 1 once the note is on the bar. */
 static GAP("e") int bar(int x0, int y0, int grown)
 {
-    int v = st.value >> 8, w;
+    int v = NOTE_W / 2 + (st.value >> 8) * (BAR_W - NOTE_W) / 100, w;   /* the thumb's centre */
     grown -= BAR_DELAY;
     w = grown <= 0 ? 0 : grown >= BAR_GROW ? BAR_W : BAR_W * grown / BAR_GROW;
     if (w < 4)
@@ -658,10 +667,10 @@ static GAP("e") int bar(int x0, int y0, int grown)
     pill(x0 - 1, y0 - 1, x0 + w + 1, BAR_H + 2, DARK_GREEN);
     if (w < BAR_W)
         return 0;
-    /* under the bar's ends with the same inset at both (user: RARELY / OFTEN, evenly spaced) */
-    small_text(ST_LEFT_LABEL, x0 + LABEL_INSET - 1, y0 + BAR_H + LABEL_GAP, 0);   /* -1: the glyphs' blank first column */
-    small_text(ST_RIGHT_LABEL, x0 + BAR_W - LABEL_INSET - 1, y0 + BAR_H + LABEL_GAP, 1);   /* measured 2026-11-18 */
-    note(x0 + v - NOTE_W / 2, y0 + BAR_H / 2);           /* centred on the bar at the value */
+    /* beside the bar's ends, centred on its line (user, round 6: at the very edge of the bar; under it before) */
+    small_text(ST_LEFT_LABEL, x0 - LABEL_GAP, y0 + BAR_H / 2 - 4, 1);             /* the ink ends LABEL_GAP before it */
+    small_text(ST_RIGHT_LABEL, x0 + BAR_W + LABEL_GAP - 1, y0 + BAR_H / 2 - 4, 0);   /* -1: the glyphs' blank first column */
+    note(x0 + v - NOTE_W / 2, y0 + BAR_H / 2);           /* the thumb */
     return 1;
 }
 
@@ -817,7 +826,8 @@ static NOINLINE void draw(void)
         Soundtrack_Hint(480, HINT_ROW, st.preview == st_songs[l->first + st.focus].track);   /* STOP on the song playing */
     /* the bar 14 rows under the focused title's centre, 8 under its lettering (user, 2026-11-19: 2 more than round 5;
      * the labels still end 4 rows above the next title's lettering) */
-    if (!(st.ui == BAR && bar(x + (w - BAR_W) / 2, focus_y + ROW_STEP / 2 + (gap - BAR_H) / 2 - 3, grown)))
+    if (!(st.ui == BAR && bar(x + (w - LABEL_LEFT_W - LABEL_RIGHT_W - BAR_W - 2 * LABEL_GAP) / 2 + LABEL_LEFT_W + LABEL_GAP,
+                              focus_y + ROW_STEP / 2 + (gap - BAR_H) / 2 - 3, grown)))
         note(x + INSET, focus_y);                            /* beside the title until it jumps onto the drawn bar */
 }
 

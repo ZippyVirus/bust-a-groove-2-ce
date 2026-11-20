@@ -430,3 +430,8 @@ Final build `BAG2_build/tests/arcade-13` (arcade-12 plus RARELY / OFTEN at 0x80 
 `e72cd29b0e717c72dd0838aa852847888c612fd5bccb8e5b3a4e4f347cfe4e54`, gate 939 OK (`build13.log`); `r5_rt.py soundtrack` on it: the same results, `shots/r5_st_comet_bar.png`.
 - Live Studio lacks this round too (offline edits.json): `tools/select_soundtrack.py --apply` (preloader, layout),
   `tools/menu_circle_back.py --apply`, `tools/timing_display.py --apply`; the Pad_Read annotation.
+- Round 6 (user): RARELY / OFTEN beside the bar's ends on its line, in the song titles' colour (palette 5's grey ramp
+  modulated 0x00/0x89/0x84 to the title CLUT's #00E8E0). The note is now the bar's thumb (its centre travels
+  NOTE_W/2 .. BAR_W - NOTE_W/2 for 0..100) so it never covers them; bar track 86 dots (was 100); the group is centred
+  in the box. pill() moved to the main package (3,876 / 3,904 B). Build `arcade-14`: BIN `7b060e4d09396a215ae02add00fc7ba7ea307d62f7be424610830f41fe02851f`, gate 939 OK;
+  `shots/r6_bar_0.png`.
