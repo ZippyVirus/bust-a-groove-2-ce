@@ -47,7 +47,8 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
  * left of the preview, the 128-wide card at y 0x4B. */
 /* STAGE_Y, the preview's top (retail 79; 37 since round 5, just under the heading band, rows 12..34), comes from
  * tools/select_soundtrack.py (soundtrack_data.h), which also moves the native name and arrows with it. */
-#define BOX_Y           112      /* the box's top: under the stage name and its arrows (rows 98..110) */
+#define BOX_Y           116      /* the box's top: under the stage name and its arrows (rows 102..114 since round 8: the name
+                                    sits 5 rows under the preview as in retail VERSUS; 112 under rows 98..110 before) */
 #define BOX_ROWS        4        /* titles the box shows (user) */
 #define BOX_TOP         7        /* box top to the first row */
 #define BOX_BOTTOM      6        /* last row to the box bottom (closed: 112..213; with the bar open: ..231, the last line) */
@@ -86,9 +87,10 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define BAR_SPEED       0x200    /* 8.8 weight units per frame held: constant, no acceleration (user, 2026-11-19) */
 #define BAR_DELAY       4        /* frames the room takes to open before the bar draws in */
 #define BAR_GROW        10       /* frames the bar takes to draw in from left to right; then the note jumps onto it */
-#define HINT_ROW        214      /* the controller hint's top row (the variant hint's text sits at 219) */
-#define VS_HINT_ROW     114      /* VERSUS: "Select SONGS" under the stage name, where the box opens (163 until round 5) */
-#define VS_HINT_END     (256 + 47)   /* VERSUS: the hints' right end, "Select SONGS" (94 wide) centred under the stage */
+#define HINT_BELOW      2        /* the Square hint's top under the box's bottom, its end at the box's right edge (round 8,
+                                    user: under the list's bottom right; at the screen's bottom right, row 214, before) */
+#define VS_HINT_BELOW   87       /* VERSUS: "Select TRACKS" under the stage name: rows from the preview's top (163 at rest) */
+#define VS_HINT_END     (256 + 51)   /* VERSUS: the hint's right end, "Select TRACKS" (102 wide) centred under the stage */
 #define LABEL_GAP       4        /* dots between the bar's ends and RARELY / OFTEN beside them (round 6, user: at the very
                                     edge of the bar; they were under it) */
 #define LABEL_LEFT_W    43       /* RARELY and OFTEN at 3/4 of font 2 (58 and 49 texels, runtime 2026-11-19): the group */
@@ -121,6 +123,7 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define CE_MARKER        RAM(u8, LINKED_CE_MARKER)
 #define XA_TRACK         RAM(s16, LINKED_XA_TRACK)
 #define XA_CLOCK         RAM(s32, LINKED_XA_CLOCK)
+#define VERSUS_CPU_NOW   RAM(u8, LINKED_VERSUS_CPU)          /* select_variants.h VERSUS_CPU[0]: P2 is the VERSUS CPU */
 #define SAVE             ((u8 *)LINKED_SAVE)
 #define TAIL             ((u8 *)(SONG_RAM + 4))               /* [0] marker, [1 + slot] */
 #define PAD_UP 0x1000
@@ -162,6 +165,7 @@ static struct {
     int value;                     /* the bar, 8.8 weight units */
     u8  snapshot[SONG_TAIL_SIZE];  /* the tail on entry: save only when it changed */
     int entered;                   /* the stage select has been entered (enter()) */
+    int rest;                      /* VERSUS: the preview's y when the list opened (round 8), where it returns */
 } st;
 
 /* The list of a stage, or -1. */
@@ -301,6 +305,7 @@ static GAP("r") void open_list(int k)
     if (k < 0)
         return;
     st.list = k;
+    st.rest = PANELS[2].y;
     st.focus = st.pos = st.marquee = st.marquee_wait = st.marquee_back = 0;
     CURSORS[2].anim_timer = 0;
     set_ui(OPENING);
@@ -370,6 +375,26 @@ static GAP("r") void choose(const StList *l)
     sfx(SFX_OK);
 }
 
+/* BAR: free movement, no fixed steps (gap d since round 8: the main part's room). */
+static GAP("d") void bar_update(const StList *l, int held, int pressed)
+{
+    int k = held & PAD_LEFT ? -1 : held & PAD_RIGHT ? 1 : 0;
+    if (st.bar_t < BAR_DELAY + BAR_GROW)    /* the room opens, the bar draws in, the note jumps (draw) */
+        st.bar_t++;
+    if (k) {
+        st.value += k * BAR_SPEED;          /* constant (user, 2026-11-19: it started slow and sped up while held) */
+        if (st.value < 0)
+            st.value = 0;
+        if (st.value > 100 << 8)
+            st.value = 100 << 8;
+        TAIL[1 + st_songs[l->first + st.focus].slot] = 0x80 | ((st.value + 0x80) >> 8);   /* no shake (user) */
+    }
+    if (pressed & (PAD_CROSS | PAD_TRIANGLE | PAD_CIRCLE)) {   /* Circle too (user, 2026-11-19: Circle is back) */
+        st.ui = LIST;
+        sfx(SFX_OK);
+    }
+}
+
 static void update(void)
 {
     SelectScreenState *s = &SCREEN;
@@ -388,9 +413,6 @@ static void update(void)
             st.ui = STAGE;
             return;
         }
-        k = PANELS[2].home_y - PANELS[2].y;     /* the native slide stops 3 rows short of its home (34 for 37): the */
-        if ((unsigned)(k + 3) < 7)              /* preview sits where SOUNDTRACK's does (user, 2026-11-19) */
-            PANELS[2].y = PANELS[2].home_y;
         pressed = PAD_PRESSED(0) | PAD_PRESSED(1);   /* either player steers, as the native stage select */
         held = PAD_HELD(0) | PAD_HELD(1);
     } else {
@@ -426,6 +448,8 @@ static void update(void)
         if (k >= OPEN_FRAMES) {
             st.t = OPEN_FRAMES;
             st.ui = st.ui == CLOSING ? STAGE : LIST;
+            if (st.ui == STAGE)
+                PANELS[2].y = st.rest;          /* VERSUS: the preview back where it was (SOUNDTRACK: unchanged) */
         }
         return;
     }
@@ -464,22 +488,7 @@ static void update(void)
         }
         return;
     }
-    /* BAR: free movement, a slow start that speeds up while held, no fixed steps. */
-    k = held & PAD_LEFT ? -1 : held & PAD_RIGHT ? 1 : 0;
-    if (st.bar_t < BAR_DELAY + BAR_GROW)    /* the room opens, the bar draws in, the note jumps (draw) */
-        st.bar_t++;
-    if (k) {
-        st.value += k * BAR_SPEED;          /* constant (user, 2026-11-19: it started slow and sped up while held) */
-        if (st.value < 0)
-            st.value = 0;
-        if (st.value > 100 << 8)
-            st.value = 100 << 8;
-        TAIL[1 + st_songs[l->first + st.focus].slot] = 0x80 | ((st.value + 0x80) >> 8);   /* no shake (user) */
-    }
-    if (pressed & (PAD_CROSS | PAD_TRIANGLE | PAD_CIRCLE)) {   /* Circle too (user, 2026-11-19: Circle is back) */
-        st.ui = LIST;
-        sfx(SFX_OK);
-    }
+    bar_update(l, held, pressed);
 }
 
 /* ---------------------------------------------------------------- drawing */
@@ -633,12 +642,12 @@ static GAP("r") void small_text(const char *text, int x, int y, int right)
 
 /* The controller hint in the Options screen's own prompt art (tools/soundtrack_hint_art.py), texel for texel, the icon 14
  * rows from y, its word centred on it 3 texels after; x is the hint's end. mode 0 "Square PLAY", 1 "Square STOP" (user,
- * 2026-11-18: Square alone plays and stops), 2 "Select SONGS" (the VERSUS stage select, 2026-11-19, a Select button drawn
- * for it). In the resident part since 2026-11-19 (it was in soundtrack_preload.c). */
+ * 2026-11-18: Square alone plays and stops), 2 "Select TRACKS" (the VERSUS stage select, 2026-11-19, a Select button drawn
+ * for it; "SONGS" until round 8, user). In the resident part since 2026-11-19 (it was in soundtrack_preload.c). */
 static GAP("r") void Soundtrack_Hint(int x, int y, int mode)
 {
     const short *p;
-    int k, sel = mode >> 1;                                 /* pieces: 0 Square, 1 PLAY, 2 STOP, 3 Select, 4 SONGS */
+    int k, sel = mode >> 1;                                 /* pieces: 0 Square, 1 PLAY, 2 STOP, 3 Select, 4 TRACKS */
     x -= HINT_W + sel * (HINT_SEL_W - HINT_W);
     for (k = 0; k < 2; k++) {
         p = hint_piece[k ? mode + 1 + sel : 3 * sel];      /* the icon, then its word */
@@ -759,12 +768,12 @@ static NOINLINE void draw(void)
 {
     int x = PANELS[2].x, w = PREVIEW_SPRITE->w, top = BOX_Y, h, bottom, k, lx, rx, gap, focus_y = 0;
     int vt = top + BOX_TOP, vh, target, scroll, grown, lit, a = 0x80;   /* from the top (user) */
+    int vs = CE_MARKER != SOUNDTRACK_MARKER;
     const StList *l = &st_lists[st.list];
 
-    if (st.ui == STAGE) {                                    /* VERSUS: "Select SONGS" under a stage that has songs */
-        if (CE_MARKER != SOUNDTRACK_MARKER && SCREEN.state == SELECT_STAGE && CURSORS[2].state == CURSOR_CHOOSING
-                && vs_list() >= 0)
-            Soundtrack_Hint(VS_HINT_END, VS_HINT_ROW, 2);
+    if (st.ui == STAGE) {                                    /* VERSUS: "Select TRACKS" under a stage that has songs */
+        if (vs && SCREEN.state == SELECT_STAGE && CURSORS[2].state == CURSOR_CHOOSING && vs_list() >= 0)
+            Soundtrack_Hint(VS_HINT_END, PANELS[2].y + VS_HINT_BELOW, 2);
         return;
     }
     grown = st.ui == BAR ? st.bar_t : 0;                     /* frames since the bar opened */
@@ -773,8 +782,16 @@ static NOINLINE void draw(void)
     h = BOX_TOP + vh + BOX_BOTTOM;
     bottom = top + h;
     lit = st.ui == OPENING ? st.t : st.ui == CLOSING ? OPEN_FRAMES - st.t : OPEN_FRAMES;
-    k = h * lit / (2 * OPEN_FRAMES);                         /* half the open height */
-    card(x, top + h / 2 - k, top + h / 2 + k, w);
+    k = h * lit / OPEN_FRAMES;                               /* the open height */
+    /* VERSUS (round 8, user): the stage select stays at its retail place until the tracks are listed; then the box grows
+     * up from its bottom and pushes the preview (and the name and arrows, which follow it) up to STAGE_Y, and back down
+     * as it closes. SOUNDTRACK: the box grows from its middle (the difficulty box's way) under the raised stage. */
+    if (vs) {
+        PANELS[2].y = st.rest + (STAGE_Y - st.rest) * lit / OPEN_FRAMES;
+        card(x, bottom - k, bottom, w);
+    } else {
+        card(x, top + (h - k) / 2, top + (h + k) / 2, w);
+    }
     if (lit < OPEN_FRAMES)
         return;
     target = st.pos >> 8;                                    /* scroll (pixels): keep the focus and its bar in view */
@@ -825,13 +842,60 @@ static NOINLINE void draw(void)
     window(OT(0x70), TWIN_ROWS);                             /* linked last: runs before the titles */
     if (!focus_y)
         return;
-    if (st.ui == LIST)                                       /* bottom right on both screens (the box is under the stage) */
-        Soundtrack_Hint(480, HINT_ROW, st.preview == st_songs[l->first + st.focus].track);   /* STOP on the song playing */
+    if (st.ui == LIST)                                       /* under the box's bottom right, both screens (round 8, user) */
+        Soundtrack_Hint(x + w, bottom + HINT_BELOW, st.preview == st_songs[l->first + st.focus].track);   /* STOP: playing */
     /* the bar 14 rows under the focused title's centre, 8 under its lettering (user, 2026-11-19: 2 more than round 5;
      * the labels still end 4 rows above the next title's lettering) */
     if (!(st.ui == BAR && bar(x + (w - LABEL_LEFT_W - LABEL_RIGHT_W - BAR_W - 2 * LABEL_GAP) / 2 + LABEL_LEFT_W + LABEL_GAP,
                               focus_y + ROW_STEP / 2 + (gap - BAR_H) / 2 - 3, grown)))
         note(x + INSET, focus_y);                            /* beside the title until it jumps onto the drawn bar */
+}
+
+/* VERSUS stage select (round 8, user: the VS emblem is not drawn while the tracks are listed): SelectState_StageSelect's
+ * call of CenterEmblem_Draw (80090814) is redirected here (tools/select_soundtrack.py EMBLEM_CALL). That state draws the
+ * emblem only in VERSUS, where this package (and its resident gap r) is loaded. First in gap r (its own section, linked
+ * first): the redirect is a fixed jal, and compile_package checks the address. */
+int CenterEmblem_Draw(int scale, int angle);              /* 80093D04, Character Select */
+__attribute__((noinline, section(".text.gap.r.first"))) int Soundtrack_Emblem(int scale, int angle)
+{
+    if (st.ui == STAGE)
+        CenterEmblem_Draw(scale, angle);
+    return 1;
+}
+
+/* The 2P tags' blue (round 8, user: grey behind both 2P tags while P2 is the CPU, blue once a controller is in, as the
+ * grid cursor, select_grid.c). Both tags are 4-bit sprites whose blue CLUT entries no 1P tag, cursor frame or other
+ * select sprite uses (runtime/tag_clut_probe.py, 2026-11-19): the portrait tags (SelectUiSprites[1], CLUT 512,481)
+ * entries 4 and 9, the grid tags (SelectUiSprites[6], CLUT 528,485) entries 3, 4 and 6. Every VERSUS frame two GPU
+ * image loads (GP0 A0, PsyQ's DR_LOAD) in the portraits' slot 0x190 write those entries, grey or the sheet's own blue,
+ * before the tags (slot 0x28) are drawn; the words between them are the sheet's own colours. Each ends with GP0 01 (clear
+ * the texture cache, which also drops the cached CLUT): without it the grid tags kept the cached blue while VRAM held the
+ * grey (runtime 2026-11-19). Slot 0x1B8 (PlayerPanel_Draw's backdrop) is past the drawn part of the table: a load linked
+ * there never ran. Grey keeps each blue's
+ * brightness order (portrait 9 / 16 of 31, grid 19 / 14 / 27). The blue words are the select UI sheet's CLUT as the
+ * disc has it: a change to that sheet's palette must update them. */
+static const u32 tag_words[2][5] __attribute__((section(".rodata.gap.b"))) = {   /* blue, grey */
+    { 0x397A48C0u, 0x2D6B0C17u, 0x7520101Fu, 0x6D2C69D2u, 0x7B5A28B6u },
+    { 0x397A2529u, 0x2D6B0C17u, 0x4210101Fu, 0x39CE4E73u, 0x6F7B28B6u } };
+
+static GAP("c") void tag_colours(int grey)
+{
+    const u32 *w = tag_words[grey];
+    u32 *p = prim(7, OT(0x190));
+    p[1] = 0xA0000000u;
+    p[2] = 481u << 16 | 516;                          /* portrait tag CLUT entries 4..9: 4 blue/grey, 5, 6..8 (1P), */
+    p[3] = 1u << 16 | 6;                              /* 9 blue/grey */
+    p[4] = w[0];
+    p[5] = w[1];
+    p[6] = w[2];
+    p[7] = 0x01000000u;                               /* GP0 01: clear the cache */
+    p = prim(6, OT(0x190));
+    p[1] = 0xA0000000u;
+    p[2] = 485u << 16 | 531;                          /* grid tag CLUT entries 3..6: 3, 4 blue/grey, 5 (1P), 6 */
+    p[3] = 1u << 16 | 4;
+    p[4] = w[3];
+    p[5] = w[4];
+    p[6] = 0x01000000u;
 }
 
 /* Before CharacterSelect_Update (the variant package's pool_frame). The ordering table is cleared by the frame routine
@@ -840,6 +904,8 @@ static void frame(void)
 {
     update();
     draw();
+    if (CE_MARKER != SOUNDTRACK_MARKER)
+        tag_colours(VERSUS_CPU_NOW != 0);
 }
 
 __attribute__((section(".header"), used))

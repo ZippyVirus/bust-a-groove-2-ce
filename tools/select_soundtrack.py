@@ -49,21 +49,34 @@ PORTRAIT_CLUT = 0x800CFDC0          # 512 bytes after Heat (BAG1)'s preview: the
 MAGIC = 0x53540000
 ASSETS = 'CE Select Assets and Hooks'
 SELECT = 'Character Select'
-# The stage select's height (user, 2026-11-19 round 5: move it up, the song box below it). Retail StageSelect_Open sets
-# the stage panel's home y 79 and StagePanel_DrawName draws the stage name at preview h + 81 and its two arrows centred
-# at h + 86 (absolute rows, not from the panel): the three immediates follow STAGE_Y (decomp/character_select/readable/
-# character_select/select_stage.c). Every stage select moves: VERSUS (its dancers, names and VS emblem are to be
-# redesigned around the new elements, user), Debug Stage Select and SOUNDTRACK (enter() sets the same y).
+# The stage select's height. Retail StageSelect_Open sets the stage panel's home y 79 (the slide stops 3 rows short, at
+# 76) and StagePanel_DrawName draws the stage name at preview h + 81 and its two arrows centred at h + 86: absolute rows,
+# 5 and 10 under the preview at rest (decomp/character_select/readable/character_select/select_stage.c).
+# Round 5 (user, 2026-11-19: the song box under the stage select) moved every stage select up: home y STAGE_Y and the
+# three immediates with it. Round 8 (user, 2026-11-19: VERSUS's stage select back at its place, the box pushing it up
+# when the tracks are listed; the name had come too close to the preview): the home y is retail again, and the name and
+# arrows follow the preview: each `lhu v0, 0x12(s3)` (StagePreviewSprites[0].h) reads g_PanelSlot[2].y instead
+# (`lhu v0, 0x1A(s2)`, s2 = g_PanelSlot), the name at y + 65 and the arrows at y + 70, so VERSUS at rest is retail
+# (76: 141 and 146) and the raised preview (SOUNDTRACK's enter(), VERSUS's list) carries them up. STAGE_Y is that raised
+# preview's top (select_soundtrack.c).
 STAGE_Y = 37
-LAYOUT = ((0x80090418, 0x2403004F, 0, 'StageSelect_Open: addiu v1, zero, 79 (home y of the panel)'),
-          (0x80093B80, 0x24420051, 2, 'StagePanel_DrawName: addiu v0, v0, 81 (name y after the preview h)'),
-          (0x80093BE0, 0x24420056, 7, 'StagePanel_DrawName: addiu v0, v0, 86 (left arrow centre y)'),
-          (0x80093C7C, 0x24420056, 7, 'StagePanel_DrawName: addiu v0, v0, 86 (right arrow centre y)'))
+NAME_BELOW, ARROWS_BELOW = 65, 70           # rows from the preview's top: retail at the VERSUS rest (76 + 65 = 141)
+LAYOUT = ((0x80090418, 0x2403004F, 0x2403004F, 'StageSelect_Open: addiu v1, zero, 79 (home y of the panel, retail again)'),
+          (0x80093B74, 0x96620012, 0x9642001A, 'StagePanel_DrawName: lhu v0, g_PanelSlot[2].y (was the preview h)'),
+          (0x80093B80, 0x24420051, 0x24420000 | NAME_BELOW, 'StagePanel_DrawName: addiu v0, v0, 65 (name y)'),
+          (0x80093BC8, 0x96620012, 0x9642001A, 'StagePanel_DrawName: lhu v0, g_PanelSlot[2].y (left arrow)'),
+          (0x80093BE0, 0x24420056, 0x24420000 | ARROWS_BELOW, 'StagePanel_DrawName: addiu v0, v0, 70 (left arrow centre y)'),
+          (0x80093C58, 0x96620012, 0x9642001A, 'StagePanel_DrawName: lhu v0, g_PanelSlot[2].y (right arrow)'),
+          (0x80093C7C, 0x24420056, 0x24420000 | ARROWS_BELOW, 'StagePanel_DrawName: addiu v0, v0, 70 (right arrow centre y)'))
+# SelectState_StageSelect's call of CenterEmblem_Draw (VERSUS only) goes through the package's Soundtrack_Emblem, which
+# leaves the emblem out while a stage's tracks are listed (round 8, user).
+EMBLEM_CALL, EMBLEM_RETAIL = 0x80090814, 0x0C024F41            # jal CenterEmblem_Draw (80093D04)
+EMBLEM_AT = 0x800A7578                                         # Soundtrack_Emblem: first in gap r (compile_package checks)
 
 
 def layout_edits():
-    """[(address, retail word, new word, why)]: each immediate = STAGE_Y + its offset from the retail panel y 79."""
-    return [(a, old, (old & 0xFFFF0000) | (STAGE_Y + d), why) for a, old, d, why in LAYOUT]
+    """[(address, retail word, new word, why)]."""
+    return list(LAYOUT)
 PRELOAD, PRELOAD_LIMIT = 0x800A8330, 0x800A8800
 BURGER_TAIL, GASO_SETUP = 0x800A8A60, 0x800A8260
 RECEIPT = ROOT / 'decomp/character_select/soundtrack_preload_import.json'
@@ -72,7 +85,8 @@ DEFAULT_BEAT = 30.0                 # XA ticks (60 a second) per beat when a son
 ROUTINES = dict(Font_DrawText=0x8001F970, Sfx_Play=0x8002D230, PolyFT4_DrawRect=0x80095830, Xa_Play=0x80035760,
                 Xa_StopNow=0x800358C8, Xa_SeekFile=0x80035930, Xa_ApplyTrackVolume=0x80035BE0,
                 MemCard_ProbeRetry=0x80023D90, MemCard_SaveRetry=0x80023E3C, LoadImage=0x80048234, DrawSync=0x80047F88,
-                SelectState_EnterStageSelect=0x80090670, Xa_RequestFade=0x80035A80)   # the stage select (2026-11-19)
+                SelectState_EnterStageSelect=0x80090670, Xa_RequestFade=0x80035A80,   # the stage select (2026-11-19)
+                CenterEmblem_Draw=0x80093D04)                                        # the VS emblem (round 8)
 PRELOAD_BINDINGS = dict(Archive_LoadEntry=0x8001F6C0, Archive_Valid=0x8001F86C, Archive_GetChild=0x8001F8CC,
                         LoadImage=0x80048234, DrawSync=0x80047F88, Gaso_SelectSetup=GASO_SETUP,
                         PolyFT4_DrawRect=0x80095830, FlushCache=0x8004B60C)
@@ -81,7 +95,7 @@ GLOBALS = dict(LINKED_PAD=0x8005FD60, LINKED_ORDERING_TABLE=0x8006EE88, LINKED_A
                LINKED_CE_MARKER=0x8002ED48, LINKED_XA_TRACK=0x8008A350, LINKED_XA_CLOCK=0x8008A354,
                LINKED_SAVE=0x8004F650, LINKED_SOUND_MODE=0x8005E6B8, LINKED_BGM_VOLUME=0x8008A332,
                LINKED_SE_VOLUME=0x8006EFA8, LINKED_FONT_TABLES=0x8005F7A8, LINKED_FONT_SHEETS=0x80052048,
-               LINKED_FONT_OT_TOP=0x8006EE74)
+               LINKED_FONT_OT_TOP=0x8006EE74, LINKED_VERSUS_CPU=0x8001F7DE)   # VERSUS_CPU: round 8 tag colours
 TAGS = ('US', 'JP', 'KR')
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
          '-Os', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector',
@@ -350,7 +364,8 @@ ART_CHILD, ART_SIZE = 13, 0x2800
 # The list's controller hint (soundtrack_hint_art.py): VRAM texels right of title band B, rows 496..509 (free on this screen,
 # runtime/vram_map.txt), CLUT rows 247..249 at x 432 (under the arrow's).
 HINT_X, HINT_Y, HINT_CLUT_Y = 512, 496, 247
-HINT_ORDER = ('sq', 'play', 'stop', 'sel', 'songs')   # Square PLAY / STOP; Select SONGS on the VERSUS stage select (2026-11-19)
+HINT_ORDER = ('sq', 'play', 'stop', 'sel', 'tracks')  # Square PLAY / STOP; Select TRACKS on the VERSUS stage select (2026-11-19;
+                                                      # SONGS until round 8, user)
 
 
 # The screen's heading (user, 2026-11-19: "Soundtrack" in place of "Stage Select", in the Tengoku Mix lettering of the
@@ -431,16 +446,16 @@ def preload_header():
     for name in HINT_ORDER:                                  # an icon, then its word after it
         u, v, w, h, clut = hint[name]
         icon = name in ('sq', 'sel')
-        x = 0 if icon else hint['sel' if name == 'songs' else 'sq'][2] + 3
+        x = 0 if icon else hint['sel' if name == 'tracks' else 'sq'][2] + 3
         pieces.append((u, v, w, h, clut, x, (14 - h) // 2))
     hint_w = max(hint['sq'][2] + 3 + hint[n][2] for n in ('play', 'stop'))
-    sel_w = hint['sel'][2] + 3 + hint['songs'][2]
+    sel_w = hint['sel'][2] + 3 + hint['tracks'][2]
     lo, hi = GAPS[RESIDENT_GAP]
     out = ['/* GENERATED by tools/select_soundtrack.py (art_layout). */',
            f'#define ART_CHILD {ART_CHILD}', f'#define CODE_CHILD {CODE_CHILD}', f'#define RESIDENT 0x{lo:08X}u',
            f'#define CODE_WORDS {(hi - lo) // 4}',
            '#define HINT_TPAGE 24                                   /* x 512, y 256: 4-bit page 8 of the lower half */',
-           '/* Square, PLAY, STOP, Select, SONGS: u, v, w, h, clut, x from the hint start, y from its top */',
+           '/* Square, PLAY, STOP, Select, TRACKS: u, v, w, h, clut, x from the hint start, y from its top */',
            f'#define HINT_W {hint_w}', f'#define HINT_SEL_W {sel_w}',
            f'static const short hint_piece[{len(pieces)}][7] = {{ ' + ', '.join('{ ' + ', '.join(map(str, p)) + ' }'
                                                                          for p in pieces) + ' };']
@@ -464,7 +479,8 @@ def compile_package(doc=None, work=WORK):
     subprocess.run([str(tools['gcc']), *FLAGS, *defines, '-I', str(work), '-I', str(SOURCE_DIR),
                     '-c', str(SOURCE_DIR / 'select_soundtrack.c'), '-o', str(obj)], check=True)
     script = work / 'select_soundtrack.ld'
-    gaps = ''.join(f' .gap_{n} 0x{lo:08X} : {{ *(.text.gap.{n}) *(.rodata.gap.{n}) }}\n' for n, (lo, _) in GAPS.items())
+    gaps = ''.join(f' .gap_{n} 0x{lo:08X} : {{ *(.text.gap.{n}.first) *(.text.gap.{n}) *(.rodata.gap.{n}) }}\n'
+                   for n, (lo, _) in GAPS.items())
     compile_preload(work)
     script.write_text(''.join(f'{k} = 0x{v:08X};\n' for k, v in ROUTINES.items()) + 'SECTIONS {\n' + gaps +
                       f' .text 0x{PACKAGE_ADDR:08X} : {{ KEEP(*(.header)) *(.text*) *(.rodata*) *(.data*) }}\n'
@@ -494,6 +510,10 @@ def compile_package(doc=None, work=WORK):
             RESIDENT[:] = [data.ljust(hi - lo, b'\0')]
         elif data:
             parts.append((lo, data))
+    listing = subprocess.run([tool('nm'), str(elf)], check=True, capture_output=True, text=True).stdout
+    emblem = [int(q[0], 16) & 0xFFFFFFFF for q in (l.split() for l in listing.splitlines()) if q[-1:] == ['Soundtrack_Emblem']]
+    if emblem != [EMBLEM_AT]:
+        raise ValueError(f'Soundtrack_Emblem must start gap {RESIDENT_GAP} ({EMBLEM_AT:08X}): the emblem call is a fixed jal')
     (work / 'select_soundtrack.dis.txt').write_text(subprocess.run([tool('objdump'), '-d', str(elf)], check=True,
                                                     capture_output=True, text=True).stdout, newline='\n')
     (work / 'package.bin').write_bytes(blob)
@@ -552,6 +572,10 @@ def j(target):
     return struct.pack('<I', 0x08000000 | (target >> 2) & 0x3FFFFFF)
 
 
+def jal(target):
+    return struct.pack('<I', 0x0C000000 | (target >> 2) & 0x3FFFFFF)
+
+
 def plan(p):
     """The preloader's guarded edits into hamm_studio.Plan p; returns its receipt."""
     old = json.loads(RECEIPT.read_text()) if RECEIPT.exists() else None
@@ -565,12 +589,22 @@ def plan(p):
         raise ValueError(f'{ASSETS} {BURGER_TAIL:08X}: Burger Dog setup tail is not j Gaso_SelectSetup ({tail.hex()})')
     p.put(ASSETS, PRELOAD, desired, 'SOUNDTRACK select preloader (soundtrack_preload.c): title bands in marker 5', True)
     p.put(ASSETS, BURGER_TAIL, j(PRELOAD), 'select setup chain: Burger Dog -> SOUNDTRACK preloader -> Gas-O', True)
+    round5 = {0x80090418: 0x24030025, 0x80093B80: 0x24420027, 0x80093BE0: 0x2442002C, 0x80093C7C: 0x2442002C}
     for a, old, new, why in layout_edits():
         cur = struct.unpack('<I', p.get(SELECT, a, 4))[0]
-        if cur not in (old, new):
+        if cur not in (old, new, round5.get(a)):
             raise ValueError(f'{SELECT} {a:08X}: {cur:08X} is neither retail {old:08X} nor the layout edit; reconcile it')
-        p.put(SELECT, a, struct.pack('<I', new), 'stage select height (SOUNDTRACK round 5): ' + why, True)
-    return dict(schema=1, layout={f'{a:08X}': f'{new:08X}' for a, _, new, _ in layout_edits()}, source='decomp/character_select/readable/select_soundtrack/soundtrack_preload.c',
+        p.put(SELECT, a, struct.pack('<I', new), 'stage select layout (SOUNDTRACK round 5, round 8): ' + why, True)
+    compile_package()                                        # checks Soundtrack_Emblem is at EMBLEM_AT
+    emblem = jal(EMBLEM_AT)
+    cur = p.get(SELECT, EMBLEM_CALL, 4)
+    word = struct.unpack('<I', cur)[0]
+    earlier = word >> 26 == 3 and GAPS[RESIDENT_GAP][0] <= (0x80000000 | (word & 0x3FFFFFF) << 2) < GAPS[RESIDENT_GAP][1]
+    if word != EMBLEM_RETAIL and cur != emblem and not earlier:    # earlier: a redirect into gap r before the pin
+        raise ValueError(f'{SELECT} {EMBLEM_CALL:08X}: {cur.hex()} is neither jal CenterEmblem_Draw nor the redirect')
+    p.put(SELECT, EMBLEM_CALL, emblem, 'VERSUS stage select: the VS emblem via Soundtrack_Emblem (round 8)', True)
+    return dict(schema=1, layout={f'{a:08X}': f'{new:08X}' for a, _, new, _ in layout_edits()}, emblem=emblem.hex(),
+                source='decomp/character_select/readable/select_soundtrack/soundtrack_preload.c',
                 source_sha256=hashlib.sha256((SOURCE_DIR / 'soundtrack_preload.c').read_bytes().replace(b'\r\n', b'\n'))
                 .hexdigest(), allocation=desired.hex(),
                 chain=dict(address=f'{BURGER_TAIL:08X}', new=j(PRELOAD).hex()))

@@ -9,8 +9,9 @@ icon is the Cross icon's disc with a square drawn in the Cross glyph's shades.
 
 2026-11-19 (user: the VERSUS stage select opens a stage's songs with Select; the game has no Select button graphic, so
 one is made): 'sel', the Select button as a slim capsule (the DualShock's) in the icon sheet's disc grey with its rim
-shade, on the Square icon's palette; 'songs', SONGS in the Options letters (S drawn, O from OK, N from CANCEL) and a G
-drawn from their C with a bar at mid height.
+shade, on the Square icon's palette; 'tracks', TRACKS in the Options letters (T from EXIT, A and C from CANCEL, K from
+OK; R drawn as P with a leg, S drawn). Until round 8 (2026-11-19, user: "TRACKS" instead) it said SONGS (N from CANCEL,
+a G drawn from the C).
 
     python tools/soundtrack_hint_art.py      writes a 4x preview PNG to BAG2_build/generated/select_soundtrack/
 """
@@ -60,6 +61,7 @@ def _glyph(rows):
 P = _glyph(['FCCCCCCA8 ', 'FC     8CF', 'FC       F', 'FC     8CF', 'FCCCCCCA8 ', 'FC        ', 'FC        ', 'FC        '])
 Y = _glyph(['FA       AF', '8FA     AF8', ' 8FA   AF8 ', '  8FCCCF8  ', '    CF     ', '    CF     ', '    CF     ', '    CF     '])
 S = _glyph(['  8CFCCCCA8', ' CF8       ', ' CF8       ', '  8ACCCCA8 ', '        8FC', '        8FC', 'A8      8FC', ' 8ACCCCCF8 '])
+R = _glyph(['FCCCCCCA8 ', 'FC     8CF', 'FC       F', 'FC     8CF', 'FCCCCCCA8 ', 'FC   AF8  ', 'FC    8FA ', 'FC      FC'])   # P + a leg
 
 
 def art():
@@ -103,10 +105,8 @@ def art():
             if end and xx in (2, 17):
                 continue                                     # rounded ends
             sel[yy, xx] = rim if end or xx in (2, 17) else fill
-    g = c.copy()                                             # G: the C with a bar into its mouth at mid height
-    g[4, 8:14] = [8, 12, 12, 15, 12, 11]
     return dict(tri=(tri, rows[2]), sq=(sq, rows[1]), play=(word([P, l, a, Y]), wclut[:16]),
-                stop=(word([S, t, o, P]), wclut[:16]), sel=(sel, rows[1]), songs=(word([S, o, n, g, S]), wclut[:16]))
+                stop=(word([S, t, o, P]), wclut[:16]), sel=(sel, rows[1]), tracks=(word([t, R, a, c, k, S]), wclut[:16]))
 
 
 if __name__ == '__main__':
@@ -114,7 +114,7 @@ if __name__ == '__main__':
     import tim2png
     a = art()
     pieces = []
-    for key in ('tri', 'play', 'sq', 'stop', 'sel', 'songs'):
+    for key in ('tri', 'play', 'sq', 'stop', 'sel', 'tracks'):
         idx, clut = a[key]
         rgba = np.zeros(idx.shape + (4,), np.uint8)
         for v in range(16):

@@ -88,11 +88,12 @@ def strip(offset, data=None):
     return np.roll(px, BASE - solid[-1], axis=0)
 
 
-def whole(offset, data=None):
+def whole(offset, data=None, raw=False):
     """A WHOLE strip as shared-palette indices (ROWS x w), at its own rows (no baseline roll: the Hangul fills all 14
     rows and the mixed-case titles have descenders), cropped to its ink columns. A strip with its own CLUT (the
     mixed-case set) is mapped index by index to the shared ramp entry of the nearest colour, so it looks as the
-    arcade draws it."""
+    arcade draws it. A Korean-set strip (KOREAN_SET) keeps its strokes and takes the Latin titles' glow (reglow) unless
+    raw."""
     data = data or rom()
     px, clut = tim(data, offset - BANK)
     shared = palette()
@@ -100,6 +101,8 @@ def whole(offset, data=None):
         g = lambda c: (c >> 5 & 31) + (c >> 10 & 31)
         lut = np.array([0] + [min(range(1, 16), key=lambda k: abs(g(shared[k]) - g(c))) for c in clut[1:]], np.uint8)
         px = lut[px]
+    if offset in KOREAN_SET and not raw:
+        px = reglow(px, latin_glow(data))
     if px.shape[0] < ROWS:
         px = np.pad(px, ((0, ROWS - px.shape[0]), (0, 0)))
     px = px[:ROWS]
@@ -307,6 +310,44 @@ def neighbours(core):
     return orth, diag
 
 
+# The Korean set's strips (2026-11-19 round 8, user: dimmed Korean titles were a different colour from the other dimmed
+# titles). Their glow is darker than the Latin titles' (mean index next to a stroke about 4.0 against 5 to 10; the
+# Hangul glow table runs 1..7 where the Latin one runs 4..11), and in a dimmed row the coverage mask still takes the full
+# card out under it while the colour is dimmed: a navy rim. These strips keep their strokes and take the Latin glow.
+KOREAN_SET = HANGUL + (0x75505C, 0x755650)          # + "DOC" + Hangul, and "3!4!" (the Korean set's lettering)
+_LATIN_GLOW = []
+
+
+def latin_glow(data=None):
+    """{(orthogonal, diagonal) stroke neighbours: median glow index} of the Latin title strips (STRIPS, cropped one
+    excluded): what a glow texel of the capitals looks like for its count of stroke neighbours."""
+    if not _LATIN_GLOW:
+        data = data or rom()
+        glow = defaultdict(list)
+        for off in STRIPS:
+            if off in CROP:
+                continue
+            raw = strip(off, data)
+            core = raw >= CORE
+            orth, diag = neighbours(core)
+            for y, x in zip(*np.nonzero(~core)):
+                glow[orth[y, x], diag[y, x]].append(int(raw[y, x]))
+        _LATIN_GLOW.append({k: int(np.median(v)) for k, v in glow.items()})
+    return _LATIN_GLOW[0]
+
+
+def reglow(px, glow):
+    """Strokes (index >= CORE) kept; every other texel the glow for its stroke neighbours (a pattern the table lacks:
+    the table's own trend, 3 per orthogonal and 1 per diagonal neighbour, at most 10)."""
+    core = px >= CORE
+    orth, diag = neighbours(core)
+    out = np.where(core, px, 0).astype(np.uint8)
+    for y, x in zip(*np.nonzero(~core)):
+        o, d = int(orth[y, x]), int(diag[y, x])
+        out[y, x] = glow.get((o, d), min(10, 3 * o + d))
+    return out
+
+
 class HangulLettering:
     """Hangul titles the arcade has no strip for (2026-11-19: Pander's and Robo-Z's Korean songs, titles from the user and
     the wiki). The arcade's Hangul is a bitmap font with nothing to cut a new syllable from, so each syllable is drawn from
@@ -314,20 +355,16 @@ class HangulLettering:
     and word space (measured from HANGUL). Since 2026-11-19 (user: the first version looked awful, a blurred fill) in the
     strips' own style: crisp full-strength strokes (vertical strokes two texels wide, as the arcade's: 359 of its 413 stroke
     runs are 2 wide) and around them the arcade's glow, each glow texel the median arcade value for its count of
-    orthogonal and diagonal stroke neighbours (GLOW, learned from the HANGUL strips)."""
+    orthogonal and diagonal stroke neighbours: learned from the HANGUL strips until round 8 (2026-11-19), from the Latin
+    title strips since (latin_glow: the Hangul glow read as a navy rim on dimmed rows, user)."""
     SS = 8
     THRESHOLD = .4                  # coverage that becomes a stroke texel (previews compared 2026-11-19)
 
     def __init__(self):
         data = rom()
         tops, bottoms, pitches, spaces, stems = [], [], [], [], []
-        glow = defaultdict(list)
         for off in HANGUL:
-            raw = whole(off, data)
-            core = raw >= CORE
-            orth, diag = neighbours(core)
-            for y, x in zip(*np.nonzero(~core)):
-                glow[orth[y, x], diag[y, x]].append(int(raw[y, x]))
+            raw = whole(off, data, raw=True)
             px = raw / 15
             ys = np.flatnonzero((px > .5).any(axis=1))
             tops.append(ys[0]); bottoms.append(ys[-1])
@@ -342,7 +379,7 @@ class HangulLettering:
             pitches.append(width / len(text))
             rows = (px > .5).sum(axis=1)
             stems.append(float(np.median(rows[rows > 0])))
-        self.glow = {k: int(np.median(v)) for k, v in glow.items()}
+        self.glow = latin_glow(data)            # the Latin titles' glow since round 8 (the Hangul strips' was darker)
         self.top, self.bottom = int(np.median(tops)), int(np.median(bottoms))
         self.pitch = float(np.median(pitches))
         self.space = int(round(np.median(spaces))) if spaces else 5

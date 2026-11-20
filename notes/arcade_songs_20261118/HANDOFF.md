@@ -488,3 +488,37 @@ Build `BAG2_build/tests/integrate-20261119`: gate 944 OK, BAG1 compatibility pas
 569f747f..., ghidra_edits receipt = HEAD edits.json. Runtime (`runtime/integrate_rt.py`, my DuckStation 2491, cold
 boots): ONE PLAYER match (state 15, track 17); VERSUS on Hamm's stage 14 (track 27, floor and burger stack whole) and
 on Robo-Z (1G)'s stage 25 (track 198), both still in state 19 after 14 s.
+
+### Follow-ups 2026-11-19 (user), round 8: grey 2P tags, TRACKS, VERSUS stage select at its place, Korean glow
+
+- **Grey 2P tags while P2 is the CPU** (user: the blue behind both 2P's grey, blue with a controller). Both tags are
+  4-bit sprites whose blue CLUT entries nothing else uses (`runtime/tag_clut_probe.py`): portrait tags
+  (SelectUiSprites[1], CLUT 512,481) entries 4 and 9, grid tags (SelectUiSprites[6], CLUT 528,485) entries 3, 4, 6.
+  The SOUNDTRACK package's frame (every VERSUS frame, select_soundtrack.c `tag_colours`, gap c, words in gap b) links
+  two GP0 A0 image loads + GP0 01 into OT slot 0x190 (the portraits'): grey or the sheet's own blue. Pitfalls found at
+  runtime: slot 0x1B8 (PlayerPanel_Draw's backdrop Tile) lies past the drawn part of the table (a load there never
+  ran: VRAM watch, no hit); without GP0 01 the grid tags kept the cached blue CLUT while VRAM held grey.
+- **"Select TRACKS"** instead of SONGS (tools/soundtrack_hint_art.py: T from EXIT, A/C from CANCEL, K from OK, R drawn
+  as P + a leg, S drawn; select_soundtrack.py HINT_ORDER 'tracks'). VS_HINT_END centres the 102-wide hint.
+- **VERSUS stage select at its retail place; the box pushes it up** (user). tools/select_soundtrack.py LAYOUT: the home
+  y is retail 79 again (rests at 76), and StagePanel_DrawName's three `lhu v0, 0x12(s3)` (preview h) read
+  g_PanelSlot[2].y (`lhu v0, 0x1A(s2)`): name at y + 65, arrows at y + 70 (retail at the VERSUS rest: 141 / 146; the
+  name sits 5 rows under the preview everywhere, user: it had come too close). Select opens the list: the box grows up
+  from its bottom (BOX_Y 116..217) and the preview goes from its rest to STAGE_Y 37 over the 8 opening frames, back on
+  closing (`st.rest`). SOUNDTRACK keeps the preview at 37 (its name 3 rows lower than round 5, box at 116, growing from
+  the middle as before). The round-7 snap to home y is gone.
+- **VS emblem hidden while the tracks are listed**: SelectState_StageSelect's `jal CenterEmblem_Draw` (80090814) goes to
+  Soundtrack_Emblem, pinned first in gap r (800A7578, own section `.text.gap.r.first`; compile_package refuses another
+  address). Receipt `decomp/character_select/soundtrack_preload_import.json` (layout + emblem).
+- **Play hint under the box's bottom right** on both screens (x + w, bottom + 2).
+- **Korean titles' glow** (user: dimmed Korean a different colour): the Korean-set strips' glow was darker (index ~4 next
+  to a stroke against ~6 for the Latin titles); over a dimmed row the full-strength mask left a navy rim. arcade_lettering
+  `reglow`/`latin_glow`: KOREAN_SET strips (HANGUL + DOC + 3!4!) keep their strokes and take the Latin glow; the
+  synthesized Hangul (HangulLettering) uses the same table.
+- Space: pill back in the main part, bar input in gap d (`bar_update`), tag colours in gap c; main 3,884 / 3,904.
+- Build `BAG2_build/tests/arcade-18`: gate 944 OK, BAG1 compatibility passed, BIN sha256 8698fdc2... Runtime
+  (`runtime/r8_rt.py`, my DuckStation 2491, cold boots): SOUNDTRACK preview at 37 with Heat's list open (dimmed Korean
+  row now the same teal as Dragon Breaker); VERSUS with controller 2: tag entries blue, preview rests at 76, Select
+  pushes it to 37 frame by frame (76 72 67 62 57 52 47 42 37) and Triangle brings it back the same way, emblem gone and
+  PLAY hint under the box; VERSUS without controller 2: VERSUS_CPU 1, tag entries grey and both tags drawn grey (2P
+  letters still yellow). Live Studio import still pending (select_soundtrack --apply).
