@@ -237,127 +237,14 @@ class DisplayStep(unittest.TestCase):
         self.assertEqual(self.frame(m, True, 0), m.sym['ws_pillar'])
 
 
-class StageCullFlag(unittest.TestCase):
-    """Exe_FrameUpdateB 8002F314: CE_WsCullFlag turns the GTE FLAG into the value the retail bltz tests
-    (the caller reads only its sign). Inputs are FLAG values read on Shorty's stage 5 (2026-11-13):
-    object 14 (sx saturated), objects 1/3 (sy saturated) and objects 2/4/5/11/13 (divide overflow,
-    otz 0). The change applies on BAG2 Shorty's stage (kind 5) and Strike (1G)'s prison (host kind 0 with
-    g_AddedStageTrack 17) only (2026-11-16), and since 2026-11-18 BAG2 Heat's stage (kind 0, track 0), which follows
-    Shorty's rules. On the prison with WIDESCREEN on it sets the caller's cull scale s1 to 0x240000 and rejects only
-    a divide overflow; everywhere else s1 is left alone."""
-
-    K0 = 0xC0000                                                 # g_StageCullScale[0] (host stage 0)
-
-    def run_flag(self, flag, aspect, kind=5, track=0, regs=False):
-        from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
-        from unicorn.mips_const import UC_MIPS_REG_V0, UC_MIPS_REG_RA, UC_MIPS_REG_S3, UC_MIPS_REG_S1, UC_MIPS_REG_V1
-        data = W.receipt()
-        sym = {k: int(v, 16) for k, v in data['symbols'].items()}
-        u = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 + UC_MODE_LITTLE_ENDIAN)
-        u.mem_map(0, 0x200000)
-        # The routine is spread over several vacated slots. unicorn has no GTE: the COP2 moves (mfc2/cfc2)
-        # become nops; only the paths that do not use them are run.
-        for slot in data['slots'].values():
-            code = bytes.fromhex(slot['code'])
-            code = b''.join(bytes(4) if struct.unpack('<I', code[i:i+4])[0] >> 26 == 0x12 else code[i:i+4]
-                            for i in range(0, len(code), 4))
-            u.mem_write(int(slot['address'], 16) & 0x1fffff, code)
-        u.mem_write(sym['g_ViewAspectX'] & 0x1fffff, struct.pack('<H', aspect))
-        u.mem_write(0x1000, bytes(4))
-        # g_StageObject (8008A2C8 + 14A0 = 8008B768 = s3 - 0x4898) -> a stage record whose byte 0 is the kind
-        u.mem_write(0x8B768, struct.pack('<I', 0x80180000))
-        u.mem_write(0x180000, bytes((kind, 33)))
-        u.mem_write(0x52684, bytes((track,)))                   # g_AddedStageTrack
-        u.reg_write(UC_MIPS_REG_S3, 0x80090000)
-        u.reg_write(UC_MIPS_REG_S1, self.K0)
-        u.reg_write(UC_MIPS_REG_V1, 0x123)                         # otz: the caller divides by it afterwards
-        u.reg_write(UC_MIPS_REG_V0, flag)
-        u.reg_write(UC_MIPS_REG_RA, 0x80001000)
-        u.emu_start(sym['CE_WsCullFlag'], 0x80001000)
-        if regs:
-            return u.reg_read(UC_MIPS_REG_V0), u.reg_read(UC_MIPS_REG_S1), u.reg_read(UC_MIPS_REG_V1)
-        return u.reg_read(UC_MIPS_REG_V0)
-
-    def rejects(self, flag, aspect, kind=5, track=0):
-        return bool(self.run_flag(flag, aspect, kind, track) & 0x80000000)
-
-    FLAGS = (0, 0x1000, 0x80005000, 0x80003000, 0x8006F000, 0x8006B000, 0x80001000, 0x80004000)
-
-    STAGES_ON = ((5, 0), (0, 17), (0, 0))                        # (kind, g_AddedStageTrack)
-    STAGES_OFF = ((0, 24), (0, 25), (0, 26), (0, 27), (1, 0), (2, 0), (3, 0), (4, 0), (6, 0), (7, 0),
-                  (12, 0), (13, 0), (16, 0), (18, 0), (21, 0), (25, 0), (37, 0), (2, 17), (5 | 32, 0), (255, 17))
-
-    def test_off_is_retail(self):
-        for kind, track in self.STAGES_ON + self.STAGES_OFF:
-            for flag in self.FLAGS:
-                self.assertEqual(self.rejects(flag, 0x199A, kind, track), bool(flag & 0x80000000))
-
-    def test_other_stages_are_retail_with_widescreen_on(self):
-        for kind, track in self.STAGES_OFF:                       # Comet's stage is kind 2
-            for flag in self.FLAGS:
-                self.assertEqual(self.rejects(flag, 0x1334, kind, track), bool(flag & 0x80000000),
-                                 (kind, track, hex(flag)))
-
-    def test_on_without_saturation_follows_the_flag(self):
-        # No x/y saturation: accepted unless divide overflow (bit 17), exactly as retail's sign test.
-        for kind, track in ((5, 0), (0, 0)):
-            for flag in (0, 0x1000, 0x80001000):
-                self.assertFalse(self.rejects(flag, 0x1334, kind, track))
-            for flag in (0x8006F000, 0x8006B000, 0x80003000):   # divide overflow; y saturated (object 1)
-                self.assertTrue(self.rejects(flag, 0x1334, kind, track))
-
-    def test_prison_rejects_only_divide_overflow(self):
-        # Strike (1G)'s prison, WIDESCREEN on (2026-11-18): x/y saturated origins go to the caller's range test
-        # (with K = 0x240000); only a divide overflow (origin at the camera) is rejected here.
-        for track in (17,):
-            for flag in self.FLAGS + (0x80007000, 0x80025000, 0x80020000):
-                self.assertEqual(self.rejects(flag, 0x1334, 0, track), bool(flag & 0x20000), (track, hex(flag)))
-
-    def test_allowance_only_on_the_prison_with_widescreen_on(self):
-        # s1 is the caller's K for r = K / otz (8002F320) and for the saturated bound; v1 (otz) is kept.
-        for aspect in (0x1334, 0x199A):
-            for kind, track in self.STAGES_ON + self.STAGES_OFF:
-                for flag in self.FLAGS:
-                    if flag & 0x4000 and aspect == 0x1334 and (kind, track) in ((5, 0), (0, 0)):
-                        continue                                  # GTE path: not runnable here
-                    v0, s1, v1 = self.run_flag(flag, aspect, kind, track, regs=True)
-                    want = 0x240000 if (kind, track, aspect) == (0, 17, 0x1334) else self.K0
-                    self.assertEqual(s1, want, (kind, track, hex(aspect), hex(flag)))
-                    self.assertEqual(v1, 0x123)
-
-    def test_no_error_bit_returns_a_non_negative_value(self):
-        for aspect in (0x1334, 0x199A):
-            for kind, track in self.STAGES_ON + self.STAGES_OFF:
-                for flag in (0, 0x1000, 0x781000):                 # bits 22..19 and 12 do not set bit 31
-                    self.assertLess(self.run_flag(flag, aspect, kind, track), 0x80000000)
-
-    def test_one_high_half_serves_both_globals(self):
-        # CE_WsCullFlag reads g_AddedStageTrack through g_ViewAspectX's lui.
-        sym = {k: int(v, 16) for k, v in W.receipt()['symbols'].items()}
-        self.assertEqual(sym['g_ViewAspectX'] >> 16, 0x8005)
-        self.assertLess(sym['g_ViewAspectX'] & 0xFFFF, 0x8000)
-        code = bytes.fromhex(W.receipt()['slots']['.ws_cull']['code'])
-        self.assertEqual(struct.unpack_from('<I', code, 0)[0], 0x3C048005)            # lui a0,0x8005
-        self.assertEqual(struct.unpack_from('<I', code, 8)[0], 0x908B2684)            # lbu t3,0x2684(a0)
-
-    def test_host_stage_0_tracks(self):
-        # The track mask admits 0 and 17 and none of the other added stages on host 0 (24..27).
-        import port_registry as P
-        tracks = {e['track'] for e in P.ADDED_STAGES}
-        self.assertEqual({t for t in tracks | {0} if not t & 0xEE}, {0, 17})
-
-    # Saturated x/y (FLAG 0x80005000 / 0x80003000) reads the GTE (mfc2/cfc2), which the unicorn model lacks; that
-    # path was measured at runtime: notes/widescreen_edges_20261113/HANDOFF.md section 12.
-
-    def test_exe_edit_keeps_the_branch_and_delay_slot(self):
-        sym = {k: int(v, 16) for k, v in W.receipt()['symbols'].items()}
-        edit = next(e for e in W.exe_edits(sym) if e[0] == 0x8002F314)
-        self.assertEqual(edit[1], struct.pack('<III', 0, 0x04400017, 0))
-        words = struct.unpack('<III', edit[2])
-        self.assertEqual(words[0] >> 26, 3)                      # jal CE_WsCullFlag
-        self.assertEqual(words[1], 0)                            # its delay slot
-        self.assertEqual(words[2], 0x04400016)                   # bltz v0,8002F378 from 8002F31C
-        self.assertEqual(0x8002F31C + 4 + 4 * 0x16, 0x8002F378)
+class StageCull(unittest.TestCase):
+    """The stage edge cull (CE_WsCullFlag, 2026-11-13..18) was removed on 2026-11-19 (user): Exe_FrameUpdateB's
+    origin test is retail on every stage, WIDESCREEN on or off."""
+    def test_visibility_flag_test_is_retail(self):
+        symbols = {k: int(v, 16) for k, v in W.receipt()['symbols'].items()}
+        self.assertFalse(any(e[0] == 0x8002F314 for e in W.exe_edits(symbols)))
+        self.assertNotIn('.ws_cull', W.SLOTS)
+        self.assertNotIn('CE_WsCullFlag', symbols)
 
 
 class Install(unittest.TestCase):
