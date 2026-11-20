@@ -43,6 +43,24 @@ VACATED = ('CharDanceBytes', 0x8004F41C, 0x8004F53C)   # old slot of a moved tab
 TRACK = 0x80052684
 WRAPPER_CALL = 0x80038EE4
 OLD_LOADER = 0x800403E0
+# NEW CE 2026-11-19 (user report, relayed: STAGE SKIP from Robo-Z (1G)'s stage into the final Pander match: the song
+# plays, the screen stays black, no pause menu). Scene_LoadStep (Main 80033324) state 4, decompiled from the listing:
+#     if (g_SceneStage == 6)                                     // 8003413C..80034148: Pander's stage
+#         Archive_StartRead(PanderRows[rand() % 3], g_SceneBuffer); // 80034150..80034198: rows 238/239/240 (80056974)
+#     else
+#         Archive_StartRead(StageRows[g_SceneStage], g_SceneBuffer); // 800341A8..800341C4 (80056958)
+#     state = 5;
+# CE routes only the second read through the Dance View wrapper (800341C0 jal 80038EBC -> AddedStage_Load ->
+# Roster_StageLoad -> Frida_StageLoad 80018818), which zeroes g_AddedStageTrack and restores the 13 host words of
+# native stage 0, among them the per-frame call at 80013E18 (jal Camera_BuildView). Pander's read skipped all that:
+# after any added or roster stage (Robo-Z (1G) at campaign node 15 is the only one that can precede Pander's node 16;
+# in VS / Debug Stage Select any of them), stage 6 kept the previous stage's per-frame jal into the stage window and
+# its track, and the frame jumped into Pander's overlay. PANDER_READ takes the same wrapper (a0 = row, a1 = buffer
+# are set the same way; no added stage or roster record matches Pander's identity or marker, so the native path
+# reads the same row).
+PANDER_READ = 0x80034198
+WRAPPER = 0x80038EBC
+ARCHIVE_START_READ = 0x8001F5E8
 def gaso_values_address():
     """Gas-O's values: a block of the new data area (tools/native_tables.py RESERVED)."""
     import native_tables
@@ -237,6 +255,13 @@ def install(exe):
     values = gaso_values()
     exe[off(GASO_VALUES):off(GASO_VALUES) + len(values)] = values
     struct.pack_into('<I', exe, off(WRAPPER_CALL), 0x0C000000 | (LOAD >> 2) & 0x3FFFFFF)
+    jal = lambda a: 0x0C000000 | (a >> 2) & 0x3FFFFFF
+    if struct.unpack_from('<I', exe, off(0x800341C0))[0] != jal(WRAPPER):
+        raise ValueError('800341C0 no longer calls the Dance View wrapper 80038EBC')
+    old = struct.unpack_from('<I', exe, off(PANDER_READ))[0]
+    if old != jal(ARCHIVE_START_READ):
+        raise ValueError(f'Pander stage read at {PANDER_READ:08X} is {old:08X}')
+    struct.pack_into('<I', exe, off(PANDER_READ), jal(WRAPPER))
 
 
 if __name__ == '__main__':

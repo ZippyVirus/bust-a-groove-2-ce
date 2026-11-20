@@ -584,6 +584,11 @@ void Match_Prepare(void)
              * Since 2026-11-18 (tools/frida_hamm_ids.py) CE_FridaCpuCostumeJump does just that
              * (addu v0, a2, v0; jr ra; sb zero, 0(v0)): routes 19/20 are Frida's and Hamm's ids,
              * and the mirror rule above covers them like every native character.
+             * Since 2026-11-19 (tools/roster.py retry_cpu_hook) its jr ra is `j Roster_RetryCpu`
+             * (decomp/main_executable/c_build/roster.c): this opponent pick also runs on a Retry
+             * (g_FlowSubStep is 0 again) while case 0 below skips the scene load, so a roster
+             * character's raw route id never reached Roster_Bind; Roster_RetryCpu puts the
+             * still-bound slot id and its loaded costume back when g_RetryRequested is set.
              * Before (Heat costumes 2..5):
              * CE: jal CE_FridaCpuCostumeJump -> j 0x800449EC with a2 = other,
              * v0 = &g_PlayerCostume[0] (delay slot), t2 = &g_PlayerCharacter[0]:

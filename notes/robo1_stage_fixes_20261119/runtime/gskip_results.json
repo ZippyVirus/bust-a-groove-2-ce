@@ -1,0 +1,1075 @@
+{
+ "mode": "gskip",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\great-bassi-85f3ae\\BAG2_build\\tests\\fix2\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2519/mcp",
+ "checks": [
+  {
+   "name": "campaign heat v CPU robo1 at node 15: dances past beat 6",
+   "ok": true,
+   "beats": [
+    8,
+    26
+   ],
+   "p": [
+    [
+     0,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "skip ran to node 16",
+   "ok": true,
+   "last": {
+    "k": 44,
+    "state": 15,
+    "phase": 1,
+    "step": 3,
+    "node": 16,
+    "players": [
+     0,
+     6
+    ],
+    "packed": [
+     0,
+     6
+    ],
+    "track": 0,
+    "xa": 5948,
+    "stage_ptr": "0x800b1d6c",
+    "pc": "0x8003640C",
+    "started": 1
+   }
+  },
+  {
+   "name": "pause menu opens on the Pander match",
+   "ok": true,
+   "paused": 1
+  }
+ ],
+ "before": {
+  "t": 754031.27,
+  "stage_kind": 0,
+  "track": 198,
+  "game_type": 1,
+  "route": "0000",
+  "players": [
+   0,
+   26
+  ],
+  "a": [
+   {
+    "id": 0,
+    "side": 0,
+    "cpu": 0,
+    "scale": [
+     16,
+     16,
+     16
+    ],
+    "base": [
+     16,
+     16,
+     16
+    ],
+    "cur": [
+     -1482,
+     1000,
+     -1481
+    ],
+    "anchor": [
+     -1462,
+     1000,
+     -1506
+    ],
+    "world": [
+     -1485,
+     1098,
+     -1485
+    ],
+    "clip": 0
+   },
+   {
+    "id": 26,
+    "side": 1,
+    "cpu": 1,
+    "scale": [
+     132,
+     132,
+     132
+    ],
+    "base": [
+     132,
+     132,
+     132
+    ],
+    "cur": [
+     -127,
+     0,
+     -147
+    ],
+    "anchor": [
+     0,
+     0,
+     0
+    ],
+    "world": [
+     -327,
+     701,
+     -154
+    ],
+    "clip": 11
+   }
+  ],
+  "beat": 29,
+  "eye": [
+   1508,
+   1981,
+   1629
+  ],
+  "cam": [
+   -772,
+   576,
+   3129,
+   0,
+   -12,
+   136,
+   22,
+   0
+  ],
+  "s25": {
+   "boss": 1,
+   "mask": 2,
+   "giant": "0x8019b634",
+   "giant2": "0x0",
+   "tiny": [
+    1,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "shots": [
+  "gskip_node15.png",
+  "gskip_after04.png",
+  "gskip_after09.png",
+  "gskip_after14.png",
+  "gskip_after19.png",
+  "gskip_after24.png",
+  "gskip_after29.png",
+  "gskip_after34.png",
+  "gskip_after39.png",
+  "gskip_after44.png",
+  "gskip_pause_try.png"
+ ],
+ "rows": [
+  {
+   "k": 0,
+   "state": 15,
+   "phase": 0,
+   "step": 2,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 198,
+   "xa": 185,
+   "stage_ptr": "0x800b7688",
+   "pc": "0x800402F4",
+   "started": 1
+  },
+  {
+   "k": 1,
+   "state": 15,
+   "phase": 0,
+   "step": 2,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 328,
+   "stage_ptr": "0x800b7688",
+   "pc": "0x800402F4",
+   "started": 1
+  },
+  {
+   "k": 2,
+   "state": 15,
+   "phase": 0,
+   "step": 2,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 471,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402F4",
+   "started": 1
+  },
+  {
+   "k": 3,
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 37,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 0
+  },
+  {
+   "k": 4,
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 180,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x80036640",
+   "started": 0
+  },
+  {
+   "k": 5,
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 327,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402F4",
+   "started": 0
+  },
+  {
+   "k": 6,
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 471,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402F4",
+   "started": 0
+  },
+  {
+   "k": 7,
+   "state": 15,
+   "phase": 1,
+   "step": 2,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 615,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 0
+  },
+  {
+   "k": 8,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 759,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 9,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 903,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 10,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 1050,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x80035F7C",
+   "started": 1
+  },
+  {
+   "k": 11,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 1193,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402F4",
+   "started": 1
+  },
+  {
+   "k": 12,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 1338,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x8002968C",
+   "started": 1
+  },
+  {
+   "k": 13,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 1482,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x8003633C",
+   "started": 1
+  },
+  {
+   "k": 14,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 1625,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 15,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 1771,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 16,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 1914,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x80036640",
+   "started": 1
+  },
+  {
+   "k": 17,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 2057,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402F4",
+   "started": 1
+  },
+  {
+   "k": 18,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 2200,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x8003633C",
+   "started": 1
+  },
+  {
+   "k": 19,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 2343,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402F4",
+   "started": 1
+  },
+  {
+   "k": 20,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 2490,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x80036640",
+   "started": 1
+  },
+  {
+   "k": 21,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 2633,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402F4",
+   "started": 1
+  },
+  {
+   "k": 22,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 2777,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 23,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 2920,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x80036640",
+   "started": 1
+  },
+  {
+   "k": 24,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 3063,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 25,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 3211,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 26,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 3355,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 27,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 3498,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800360E8",
+   "started": 1
+  },
+  {
+   "k": 28,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 3641,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 29,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 3785,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402F4",
+   "started": 1
+  },
+  {
+   "k": 30,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 3933,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 31,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 4076,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x80035F7C",
+   "started": 1
+  },
+  {
+   "k": 32,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 4219,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402F4",
+   "started": 1
+  },
+  {
+   "k": 33,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 4362,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x8003640C",
+   "started": 1
+  },
+  {
+   "k": 34,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 4506,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800360E8",
+   "started": 1
+  },
+  {
+   "k": 35,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 4653,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402F4",
+   "started": 1
+  },
+  {
+   "k": 36,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 4796,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x00002628",
+   "started": 1
+  },
+  {
+   "k": 37,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 4940,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x80036024",
+   "started": 1
+  },
+  {
+   "k": 38,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 5083,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 39,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 5228,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x80036C14",
+   "started": 1
+  },
+  {
+   "k": 40,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 5374,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800368A0",
+   "started": 1
+  },
+  {
+   "k": 41,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 5517,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402AC",
+   "started": 1
+  },
+  {
+   "k": 42,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 5660,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x80036094",
+   "started": 1
+  },
+  {
+   "k": 43,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 5805,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x800402F4",
+   "started": 1
+  },
+  {
+   "k": 44,
+   "state": 15,
+   "phase": 1,
+   "step": 3,
+   "node": 16,
+   "players": [
+    0,
+    6
+   ],
+   "packed": [
+    0,
+    6
+   ],
+   "track": 0,
+   "xa": 5948,
+   "stage_ptr": "0x800b1d6c",
+   "pc": "0x8003640C",
+   "started": 1
+  }
+ ],
+ "pause": {
+  "paused": 1
+ }
+}

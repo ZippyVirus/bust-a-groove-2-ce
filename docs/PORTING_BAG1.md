@@ -1469,6 +1469,41 @@ stage, in 1P, VS and Debug Stage Select; supersedes the 2026-11-13/14 "CPU Robo-
   size; Hamm's rise), Frida's wolf (frida_fx.py reflect build, asm). A new port with a constant-size effect must
   take port_rider() too.
 
+### Retry, landing and camera fixes on Robo-Z (1G)'s stage (2026-11-19): shared findings
+
+Record: `notes/robo1_stage_fixes_20261119/HANDOFF.md`.
+- **Retry re-picks a 1P CPU opponent from the route table** (every roster port, every stage). Pause > RETRY re-enters
+  Match_Prepare (Game Flow 800962F4) with g_FlowSubStep 0: 80096374..800963D0 writes the route value (a roster
+  character's raw id, e.g. 38) into g_PlayerCharacter[cpu] and the CPU costume helper resets its costume, but step 0
+  skips Scene_LoadStep while g_RetryRequested is set, so Roster_Bind never mapped it back to slot 25/26; step 3 re-runs
+  Actor_BindData (a ported stage sees a fresh bind). Robo-Z (1G)'s giant rule then failed and he was placed tiny on
+  the other rooftop. Fix: the helper at Main 800187E8 tail-jumps to RETRY_CPU (`roster.retry_cpu_hook`, in Frida's
+  retired CPU costume helper 800449EC): on a retry, a re-picked id equal to g_RosterBound[cpu] whose loaded packed
+  byte is the slot gets the slot id and the loaded costume back. Test 1P campaign Retry against a roster CPU, not only
+  Debug Stage Select (where the human side holds the roster character and is never re-picked). Still open (not
+  roster-specific, retail-shaped): in Debug Stage Select the CPU P2's id is re-picked from the debug route on Retry
+  (Comet's id became 1 or 8 while Comet's model stayed).
+- **BAG2's camera shake never reached a BAG1-director stage.** Exe_FrameUpdateA applies g_CameraShake (8005E4C8;
+  shake 8001510C, decompiled in `robo1_stage.c` Robo1_ReapplyShake) to eye/target at 80013DF8, just before the
+  80013E18 call a ported stage takes over; the BAG1 director then copies its own pose over both. Robo-Z (1G)'s stage
+  re-applies the same offsets on the final pose. The other ported stages (shared `camera.c`, receipt-hashed) still
+  drop every shake (e.g. Robo-Z Gold's hand code 0x834 there): move Robo1_ReapplyShake into the shared camera with a
+  Studio C import.
+- **Robo-Z (1G)'s landing**: CE stands a 4-beat descent (Y is up in actor coordinates: hidden at anchor + 0x1000)
+  in for BAG1 clip 84; that clip's frame-44 events (sound 0x2D04, hand code 2100 = 0x18 frames of shake) now fire at
+  the landing. His ordinary intro clip (BAG2 clip 72 = BAG1 62) also plays 0x2D04 at its frame 15, mid-descent; left
+  as is.
+- **Pander's stage (stage 6) after any added or roster stage** (black screen, song playing, no pause; first seen as
+  STAGE SKIP from Robo-Z (1G) at campaign node 15 into Pander's node 16, but not specific to Robo-Z or to the skip).
+  Scene_LoadStep state 4 reads stage 6's random row (238..240) with a direct Archive_StartRead at 80034198; only the
+  other branch (800341C0) goes through the Dance View wrapper 80038EBC -> AddedStage_Load -> Roster_StageLoad ->
+  Frida_StageLoad, which zeroes g_AddedStageTrack and restores native stage 0's 13 host words, among them the per-frame
+  `jal` at 80013E18. So Pander's stage kept the previous ported stage's per-frame jal into the stage window.
+  `added_stages.install` (PANDER_READ) points 80034198 at the same wrapper. Any new stage path that bypasses that
+  wrapper must reset the same state.
+- **Small-vs-small camera on stage 25** sits near rooftop height in the director's shots; the eye is lifted by a
+  quarter of its horizontal distance to the target while no giant dances (song started, not Fever/results).
+
 ## 7a. Adding a character (2026-11-02, read this first)
 
 Adding a character is a registry record plus assets. Design, measured limits and evidence:

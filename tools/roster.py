@@ -368,6 +368,88 @@ def stage_entry(character, exe=None):
                                       stride=4))
 
 
+# NEW CE 2026-11-19 (user report: after Pause > RETRY against the giant Robo-Z (1G) he "turns back small and goes to
+# the other tower"). A Retry re-enters Match_Prepare (Game Flow 800962F4, decomp/game_flow/readable/game_flow/
+# hud_score_and_match_setup.c) with g_FlowSubStep 0, so the node's opponent is picked from the route table again
+# (80096374..800963D0: g_PlayerCharacter[other] = the route value, a roster character's raw id) and its costume reset
+# (80096434: the CPU costume helper below), but step 0 skips Scene_LoadStep when g_RetryRequested is set, so
+# Roster_Bind never maps the id to its slot; step 3 re-runs Actor_BindData, and every reader of g_PlayerCharacter
+# (a ported stage's giant rule, per-id tables indexed past their capacity) saw the raw id for the retried match.
+# The scene is still loaded and the slot's rows still hold that character, so RETRY_CPU restores what Roster_Bind
+# set for the first attempt: the slot id and the costume the packed byte was loaded with (Roster_Bind's mirror rule
+# may have flipped it). Any other id (a native CPU, or a different character) keeps the retail result.
+#   Main 800187E8 (frida_hamm_ids EDITS): addu v0, a2, v0; jr ra; sb zero, 0(v0)   (a2 = other, t2 = &ids[0])
+#   ->                                    addu v0, a2, v0; j RETRY_CPU; sb zero, 0(v0)
+# RETRY_CPU lives in Frida's retired CPU costume helper (800449EC..80044A4F, 25 words; since frida_hamm_ids its only
+# reference is the retired Hamm helper's tail 800481F0, itself unreferenced). Match_Prepare reloads everything it
+# uses after the call (80096440..: fresh lui/lw and s registers), so t3..t7 are free. No room in the roster code
+# (1200 of 1232 bytes), hence asm.
+RETRY_HOOK = 0x800187EC
+JR_RA = 0x03E00008
+RETRY_CPU = (0x800449EC, 0x80044A50)
+
+
+def retry_cpu_source(exe=None):
+    import relayout as R
+    import native_tables
+    retry, packed = R.linked(0x8005FC92, exe), R.linked(0x8008A318, exe)
+    bound = native_tables.reserved('RosterState') + 2
+    hi = lambda a: ((a + 0x8000) >> 16) & 0xFFFF
+    lo = lambda a: (a & 0xFFFF) - (0x10000 if a & 0x8000 else 0)
+    return f'''
+    lui t3, {hi(retry)}
+    lbu t3, {lo(retry)}(t3)           # g_RetryRequested
+    sll t4, a2, 2
+    beq t3, zero, out
+    addu t4, t4, t2                   # &g_PlayerCharacter[other]
+    lw t5, 0(t4)                      # the id just picked from the route
+    lui t6, {hi(bound)}
+    addu t6, t6, a2
+    lbu t6, {lo(bound)}(t6)           # g_RosterBound[other]
+    lui t7, {hi(packed)}
+    addu t7, t7, a2
+    lbu t7, {lo(packed)}(t7)          # g_PackedPlayer[other], as the scene was loaded
+    bne t6, t5, out
+    andi t6, t7, 31                   # its id
+    addiu t3, a2, {SLOT_FIRST}
+    bne t6, t3, out
+    srl t7, t7, 5                     # its costume
+    sw t6, 0(t4)                      # g_PlayerCharacter[other] = the slot
+    sb t7, 0(v0)                      # g_PlayerCostume[other] = the loaded costume
+out:
+    jr ra
+    nop
+'''
+
+
+def retry_cpu_words(exe=None):
+    from frida_extasm import ExtAssembler
+    a = ExtAssembler(RETRY_CPU[0])
+    a.add(retry_cpu_source(exe))
+    code = a.finish()
+    if RETRY_CPU[0] + len(code) > RETRY_CPU[1]:
+        raise ValueError(f'RETRY_CPU is {len(code)} bytes, room {RETRY_CPU[1] - RETRY_CPU[0]}')
+    return code
+
+
+# Frida's retired CPU costume helper as the Studio executable holds it (guard: a changed region stops the build)
+RETRY_CPU_STUDIO = (0x00C21021, 0xA0400000, 0x00066080, 0x018A6021, 0x8D8D0000, 0x240E0013, 0x15AE0010, 0x240E0002, 0xAD800000, 0x38CF0001, 0x000FC080, 0x030AC021, 0x8F180000, 0x3C198006, 0x17000007, 0x032FC821, 0x932F0FF8, 0x00000000, 0x39F80002, 0x2F180001, 0x01D87021, 0x00000000, 0xA04E0000, 0x03E00008, 0x00000000)
+
+
+def retry_cpu_hook(exe):
+    off = lambda a: 0x800 + a - 0x80010000
+    word = struct.unpack_from('<I', exe, off(RETRY_HOOK))[0]
+    if word != JR_RA:
+        raise ValueError(f'{RETRY_HOOK:08X} holds {word:08X}: not the CPU costume helper jr ra')
+    have = struct.unpack_from(f'<{len(RETRY_CPU_STUDIO)}I', exe, off(RETRY_CPU[0]))
+    if have != RETRY_CPU_STUDIO:
+        raise ValueError(f'{RETRY_CPU[0]:08X}: not the retired Frida CPU costume helper')
+    code = retry_cpu_words(exe)
+    room = RETRY_CPU[1] - RETRY_CPU[0]
+    exe[off(RETRY_CPU[0]):off(RETRY_CPU[0]) + room] = code + bytes(room - len(code))
+    struct.pack_into('<I', exe, off(RETRY_HOOK), 0x08000000 | (RETRY_CPU[0] >> 2) & 0x3FFFFFF)
+
+
 def install(exe, files, old_tables):
     """Place the code in the relinked executable and the records in the relinked archive."""
     off = lambda a: 0x800 + a - 0x80010000
@@ -403,6 +485,7 @@ def install(exe, files, old_tables):
     VS.install(exe, port_registry.NATIVE)   # VS screen route per id (2026-11-17); records write the slots' bytes
     import frida_hamm_ids
     frida_hamm_ids.install(exe)     # Frida id 19, Hamm id 20 instead of Heat costumes 2..5 (2026-11-18)
+    retry_cpu_hook(exe)             # Retry keeps a roster CPU in its slot (2026-11-19)
     import vs_first_groove
     vs_first_groove.install(exe)    # 1st Groove label on the US VS screen, in the retired Frida/Hamm hooks (2026-11-18)
     draw_offset_hook(exe)
