@@ -24,6 +24,7 @@ RAND = P.RAND
 VCOUNT = 0x80058790
 ROSTER_SCENE_ENTRY = 0x80012000  # stand-in: Song_SceneEntry jumps here
 XA_CONTINUE = 0x80035770
+XA_VOLUME = 0x80035BE0             # Xa_ApplyTrackVolume (Song_XaHook: a picked version's own level)
 
 
 def fixture(groups):
@@ -51,6 +52,7 @@ class Machine:
         for n, lo, hi, _ in P.REGIONS:
             self.write(lo, self.code[n])
         self.write(RAND, struct.pack('<2I', 0x03E00008, 0))         # jr ra; nop (the hook supplies v0)
+        self.write(XA_VOLUME, struct.pack('<2I', 0x03E00008, 0))    # Xa_ApplyTrackVolume: returns
         self.state, self.rand_calls, self.vcount = seed, 0, 0x1234
         self.u.hook_add(UC_HOOK_CODE, self._rand, begin=RAND, end=RAND)
 
@@ -473,6 +475,7 @@ class LoadDelays(unittest.TestCase):
         out = (0x3C010000 | self.OUT >> 16, 0xAC310000 | self.OUT & 0xFFFF, 0xAC250000 | (self.OUT + 4) & 0xFFFF,
                0x03E00008, 0)
         m.blob(XA_CONTINUE, struct.pack('<5I', *out))
+        m.hooks[XA_VOLUME] = 'Xa_ApplyTrackVolume'
 
     def test_xa_path_runs_and_picks_both_versions(self):
         m, ram = self.m, P.song_ram()
@@ -482,19 +485,24 @@ class LoadDelays(unittest.TestCase):
         for i in range(400):
             m.put(ram + 1, 0, 1)                               # a new scene
             m.put(VCOUNT, i * 2654435761 & 0xFFFFFFFF)
+            m.calls.clear()
             m.run(self.syms['Song_XaHook'], 2, 0x5A5A)
             t = m.get(self.OUT)
             self.assertEqual(m.get(self.OUT + 4), 0x5A5A)
+            # 2026-11-19: a version other than the request gets its own level; the request keeps the caller's
+            self.assertEqual([c[1][0] for c in m.calls if c[0] == 'Xa_ApplyTrackVolume'], [] if t == 2 else [t])
             self.assertEqual(m.regs[29], 0x801FF000)
             counts[t] = counts.get(t, 0) + 1
             m.run(self.syms['Song_XaHook'], 2, 0)               # the same scene asks again: the same song
             self.assertEqual(m.get(self.OUT), t)
         self.assertEqual(set(counts), {2, 18})
         self.assertAlmostEqual(counts[2] / 400, 0.5, delta=0.1)
+        m.calls.clear()
         m.run(self.syms['Song_XaHook'], 13, 0)                  # not a group: untouched
         self.assertEqual(m.get(self.OUT), 13)
         m.run(self.syms['Song_XaHook'], 0x100 | 18, 0)          # exact track
         self.assertEqual(m.get(self.OUT), 18)
+        self.assertEqual(m.calls, [])                           # neither touches the level
 
     def test_pick_returns_to_its_caller(self):
         m = self.m

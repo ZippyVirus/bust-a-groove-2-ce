@@ -1352,6 +1352,13 @@
    "name": "SaveRecord_Bad",
    "confidence": "Likely",
    "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/memcard_save.c: MemCard_Load tries record A then B; 0 means usable (checksum)."
+  },
+  {
+   "address": "80022940",
+   "component": "Main Executable",
+   "name": "Pad_Read",
+   "confidence": "Confirmed",
+   "evidence": "2026-11-19: decomp/main_executable/readable/pad_read.c. Fills the 8-byte held/pressed/released/previous records (g_Pad 8005FD60, or the match copy 80060700 from the VSync sampler 8001ED0C) from the controller buffers 8005FD70 (status 0xFF or a type other than 4/7 = no buttons) and g_PadStatus 800606FC. Rewritten in place by tools/menu_circle_back.py (Circle = Triangle in states 7/13/21); tools/test_menu_circle_back.py runs both."
   }
  ],
  "globals": [

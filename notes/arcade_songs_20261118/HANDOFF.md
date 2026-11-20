@@ -365,3 +365,68 @@ Runtime (own DuckStation 2491, private card, cold boots, real pads on both contr
   (BAG2CE_CompileC sync; offline equivalent `c_import_offline.py`), `tools/select_soundtrack.py --apply`, and the
   renames in `decomp/endings/annotations.json` (Ending_Update, EndingBank_Load, EndingStage_Command,
   CE_EndingPictureFrame).
+
+### Follow-ups 2026-11-19 (user), round 5: box under the stage select, Circle is back, titles, song levels
+
+- **Layout.** The stage select moved up and the song box opens under it (user). `STAGE_Y` 37 (retail 79), one value in
+  `tools/select_soundtrack.py`: it writes the header define and four guarded Character Select immediates, the panel's
+  home y in StageSelect_Open (80090418) and StagePanel_DrawName's name y (80093B80, h + 39) and arrow centre y
+  (80093BE0 / 80093C7C, h + 44): those two draw at absolute rows, not from the panel. Every stage select moves
+  (VERSUS, Debug Stage Select, SOUNDTRACK); the VERSUS badges, names and VS emblem now overlap and are to be redesigned
+  (user). Box: x and width of the stage preview (163, 186), BOX_Y 112, four titles (BOX_ROWS), growing downward by the
+  bar's room while the bar is open (BAR_ROOM 28 -> 18, LABEL_GAP 6 -> 3) so four titles and the bar fit (closed
+  112..213, open ..231): no scroll arrows unless a stage has more than four songs. The card is drawn in nine slices
+  (corners unscaled). Hints: VERSUS "Select SONGS" under the stage name (row 114); PLAY / STOP bottom right on both
+  screens.
+- **Scroll arrows** are the stage name's own arrow (SelectUiSprites[4]) turned a quarter by texture coordinates, 19 x 8
+  (the 12 x 12 art at the screen's 0.625 pixel aspect), 4 rows inside the box edge; own OT slot 0x74 with the texture
+  window off.
+- **Slider**: constant 2 weight units per frame held (no acceleration; runtime 38 units in 20 frames). RARELY / OFTEN
+  brightness 0xB0 -> 0x60, then 0x80 (user: 0x60 too dark; the hint's own level). The bar sits 2 rows
+  further below the focused title (user: slightly too close; bar top 8 rows under the lettering, arcade-13).
+- **Marquee**: out to the end, a 1 s rest, back at the same speed, a 2 s rest (no jump to the start).
+- **Space**: card() and arrow() moved to the resident gap r, which grew to 800A7578..800A7FFF (2,696 B; 2,556 used)
+  after a wider RAM canary (`runtime/ram_canary.py 800A7578 800A8000` -> `ram_canary_wide.json`: untouched through the
+  VERSUS select and SOUNDTRACK, overwritten only by the match overlay). Main package 3,720 / 3,904 B.
+- **Korean dots**: the dotted row under every Korean title in the user's screenshots is the stage preview's CLUT
+  (row 511) over the Korean strips' last row in builds before arcade-9 (920ca92 moved the strips to rows 240..255).
+  Reproduced on arcade-8 (`shots/fb_a8_top_box.png`), absent on arcade-10 1:1 frame-buffer captures
+  (`shots/fb_top_box.png`): already fixed in the pushed candidate.
+- **"Unknown"** (user: U and w too big, another colour): both are now built from arcade texels, U from the arcade O
+  (lower half kept, side strokes carried up), w from two half-turned arcade n's sharing a stroke
+  (`arcade_lettering.MixedLettering.letter_u / letter_w`); no synth() letters remain in it.
+- **Synthesized Hangul** (현명한 선택, 맨발의 청춘; user: looked awful): Malgun Gothic regular thresholded to crisp
+  strokes (vertical strokes widened to the arcade's 2 texels) with the arcade's glow around them, each glow texel the
+  median arcade value for its count of orthogonal / diagonal stroke neighbours (learned from the six Hangul strips).
+  Title header regenerated, timing HUD imported offline (`notes/arcade_songs_20261118/timing_import_offline.py`).
+- **Circle is back in every menu** (user): `tools/menu_circle_back.py` rewrites the resident pad routine Pad_Read
+  (80022940, decompiled: `decomp/main_executable/readable/pad_read.c`, annotation added) in its own 47 words: in
+  g_GlobalState 7 (title menu), 13 (every select) and 21 (Options) Circle is folded into Triangle in the held buttons
+  before the edges are derived; matches (15/19/23), endings and movies keep Circle. `tools/test_menu_circle_back.py`
+  (gate): identical to retail in the other 31 states on random inputs. Runtime: Circle in Options returns to the title.
+  The CHARACTER POOL editor's Circle toggle is now its back key as well (rule: all menus).
+- **Song levels** (user: Strike's Korean songs too quiet): the match applies Xa_ApplyTrackVolume for the stage's own
+  request before Xa_Play, and Song_XaHook swapped in the picked version afterwards, so every alternate played at the
+  default song's level byte. Song_XaHook now applies the picked track's own level when it differs from the request
+  (2 words, the stub region is full: 84 / 84 B). Strike's Korean song (178, -17.2 dBFS RMS, 5.4 dB under the native
+  median) now plays at its 255 instead of track 1's 165; it and NEO Comet's BLADE (214, -17.3) stay about 1.5 dB under
+  the median because 255 is the byte's ceiling (their peaks are at 0 dBFS, so more needs re-encoding with a limiter).
+Build `BAG2_build/tests/arcade-12`: BIN sha256 `8820b00f21d44fc271e10d3c6f4737c578b5093323c54de18742a1e2895f0176`,
+319,625 sectors, gate 939 OK (`build12.log`; arcade-11, the same without the level fix, 939 OK). Runtime (own
+DuckStation 2491, private card, cold boots):
+- `runtime/r5_rt.py menus` (arcade-11): Circle in Options returns to the title (state 21 -> 7); on the title menu
+  Circle confirms nothing (state stays 7).
+- `r5_rt.py soundtrack` (arcade-11): stage panel at (163, 37); Heat's and Comet's boxes under the stage, four titles,
+  the bar under Comet's fourth title with all four still shown and no arrows (`shots/r5_st_comet_bar.png`); slider 0 ->
+  38 in 20 held frames and back to 0; Circle closes the bar, then the list; the marquee on stage 5's first title runs
+  out to 44 texels and back at one texel a frame with rests between (trace in `r5_rt.json`).
+- `r5_rt.py versus` (arcade-11): the same layout on the VERSUS stage select (`shots/r5_vs_list.png`); Select opens,
+  Circle closes.
+- `runtime/level_rt.py` -> `level_rt.json`: Strike's Korean song in a match applied CD volume 165 on arcade-11 (track
+  1's level), 255 on arcade-12 (its own); BLADE 255; Strike's default song 165 on both.
+- Korean dots: `runtime/layout_probe.py`, `shots/korean_vram_r5.png` (clean texels), `fb_top_box.png` (arcade-10) vs
+  `fb_a8_top_box.png` (arcade-8, dots).
+Final build `BAG2_build/tests/arcade-13` (arcade-12 plus RARELY / OFTEN at 0x80 and the bar 2 rows lower): BIN sha256
+`e72cd29b0e717c72dd0838aa852847888c612fd5bccb8e5b3a4e4f347cfe4e54`, gate 939 OK (`build13.log`); `r5_rt.py soundtrack` on it: the same results, `shots/r5_st_comet_bar.png`.
+- Live Studio lacks this round too (offline edits.json): `tools/select_soundtrack.py --apply` (preloader, layout),
+  `tools/menu_circle_back.py --apply`, `tools/timing_display.py --apply`; the Pad_Read annotation.

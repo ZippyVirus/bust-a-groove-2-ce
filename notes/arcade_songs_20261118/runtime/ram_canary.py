@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / 'notes/soundtrack_menu_20261118/runtime'))
 import arcade_rt as A
 from arcade_rt import read, tap, boot, wait, options
 
-LO, HI = 0x800A7600, 0x800A7F00
+LO, HI = (int(sys.argv[1], 16), int(sys.argv[2], 16)) if len(sys.argv) > 2 else (0x800A7600, 0x800A7F00)   # 2026-11-19 round 5: wider
 PATTERN = bytes((i * 37 + 11) & 0xFF for i in range(HI - LO))
 pat = ME / 'canary.bin'
 pat.write_bytes(PATTERN)
@@ -78,4 +78,4 @@ for _ in range(5):
     tap('Right', .4)
 out['st_after_use'] = intact()
 print(json.dumps(out))
-(ME / 'ram_canary.json').write_text(json.dumps(out, indent=1) + '\n')
+(ME / (sys.argv[3] if len(sys.argv) > 3 else 'ram_canary.json')).write_text(json.dumps(out, indent=1) + '\n')

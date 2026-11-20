@@ -254,24 +254,81 @@ class MixedLettering(Lettering):
         over = whole(0x7538B0, data) / 15
         self.space = 35 - 30                # "Over Shade": r ends at 30, S starts at 35
         self.synthetic = set()
+        # 2026-11-19 (user: the synthesized U and w were too big and a different colour): both are built from cut
+        # arcade texels instead of synth(), so their stroke weight and coverage ramp are the strips' own.
+        self.glyph['U'] = self.letter_u(self.glyph['O'])
+        self.glyph['w'] = self.letter_w(self.glyph['n'])
+
+    @staticmethod
+    def letter_u(o):
+        """U from the arcade O: its lower half as it is, its two side strokes at the widest row carried straight up to
+        the cap top (the O's first ink row)."""
+        ink = np.flatnonzero((o > .3).any(axis=1))
+        top, bottom = ink[0], ink[-1]
+        mid = (top + bottom) // 2
+        u = o.copy()
+        row = o[mid]
+        cols = np.flatnonzero(row > .3)
+        left = cols[cols < o.shape[1] / 2]
+        right = cols[cols >= o.shape[1] / 2]
+        u[top:mid] = 0
+        for c in list(left) + list(right):
+            u[top:mid, c] = row[c]
+        return u
+
+    @staticmethod
+    def letter_w(n):
+        """w from the arcade n: turned half a turn it is a u (the n's full stem becomes the u's right stroke); two of
+        them sharing the middle stroke, as a rounded w."""
+        rows = np.flatnonzero((n > .3).any(axis=1))
+        top, bottom = rows[0], rows[-1]
+        u = np.zeros_like(n)
+        u[top:bottom + 1] = n[top:bottom + 1][::-1, ::-1]       # same x-height rows, turned
+        stem = int(np.flatnonzero(u[(top + bottom) // 2] > .3)[-1]) - int(np.flatnonzero(u[(top + bottom) // 2] > .3)[0])
+        right = np.flatnonzero((u > .3).any(axis=0))
+        w0 = right[-1] - 1 if stem else right[-1]                 # overlap the shared stroke's two columns
+        out = np.zeros((n.shape[0], w0 + u.shape[1]))
+        out[:, :u.shape[1]] = u
+        out[:, w0:w0 + u.shape[1]] = np.maximum(out[:, w0:w0 + u.shape[1]], u)
+        xs = np.flatnonzero((out > .02).any(axis=0))
+        return out[:, xs[0]:xs[-1] + 1]
 
 
-HANGUL_FONT = 'C:/Windows/Fonts/malgunbd.ttf'
+HANGUL_FONT = 'C:/Windows/Fonts/malgun.ttf'           # regular: the bold clogged dense syllables (2026-11-19)
 HANGUL = (0x754D04, 0x754EE8, 0x7552CC, 0x755530, 0x7557C4, 0x755EDC)   # the all-Hangul strips (metrics sources)
+CORE = 12                       # an arcade index at or above this is a stroke texel; below it, the stroke's glow
+
+
+def neighbours(core):
+    """(orthogonal, diagonal) counts of stroke texels around each texel."""
+    p = np.pad(core, 1).astype(int)
+    orth = p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]
+    diag = p[:-2, :-2] + p[:-2, 2:] + p[2:, :-2] + p[2:, 2:]
+    return orth, diag
 
 
 class HangulLettering:
     """Hangul titles the arcade has no strip for (2026-11-19: Pander's and Robo-Z's Korean songs, titles from the user and
     the wiki). The arcade's Hangul is a bitmap font with nothing to cut a new syllable from, so each syllable is drawn from
-    Malgun Gothic Bold, fitted to the Hangul strips: the same ink rows (syllable box height and top), the same stem weight,
-    the same syllable pitch and word space (measured from HANGUL), coverage in sixteenths like every strip."""
+    Malgun Gothic, fitted to the Hangul strips: the same ink rows (syllable box height and top), the same syllable pitch
+    and word space (measured from HANGUL). Since 2026-11-19 (user: the first version looked awful, a blurred fill) in the
+    strips' own style: crisp full-strength strokes (vertical strokes two texels wide, as the arcade's: 359 of its 413 stroke
+    runs are 2 wide) and around them the arcade's glow, each glow texel the median arcade value for its count of
+    orthogonal and diagonal stroke neighbours (GLOW, learned from the HANGUL strips)."""
     SS = 8
+    THRESHOLD = .4                  # coverage that becomes a stroke texel (previews compared 2026-11-19)
 
     def __init__(self):
         data = rom()
         tops, bottoms, pitches, spaces, stems = [], [], [], [], []
+        glow = defaultdict(list)
         for off in HANGUL:
-            px = whole(off, data) / 15
+            raw = whole(off, data)
+            core = raw >= CORE
+            orth, diag = neighbours(core)
+            for y, x in zip(*np.nonzero(~core)):
+                glow[orth[y, x], diag[y, x]].append(int(raw[y, x]))
+            px = raw / 15
             ys = np.flatnonzero((px > .5).any(axis=1))
             tops.append(ys[0]); bottoms.append(ys[-1])
             text = WHOLE[off].replace(' ', '')
@@ -285,6 +342,7 @@ class HangulLettering:
             pitches.append(width / len(text))
             rows = (px > .5).sum(axis=1)
             stems.append(float(np.median(rows[rows > 0])))
+        self.glow = {k: int(np.median(v)) for k, v in glow.items()}
         self.top, self.bottom = int(np.median(tops)), int(np.median(bottoms))
         self.pitch = float(np.median(pitches))
         self.space = int(round(np.median(spaces))) if spaces else 5
@@ -301,13 +359,26 @@ class HangulLettering:
         bb = f.getbbox(ch); ref = f.getbbox('한')
         w = bb[2] - bb[0] + 2 * SS
         img = Image.new('L', (w, ROWS * SS), 0)
-        # A 1/8 px stroke and a contrast curve give the strips' bold 2-px strokes while dense syllables (름 발 명 택)
-        # keep their gaps; a 2/8 px stroke matched the total ink better but clogged them (previews compared 2026-11-19).
-        ImageDraw.Draw(img).text((SS - bb[0], self.top * SS - ref[1]), ch, font=f, fill=255, stroke_width=1, stroke_fill=255)
+        ImageDraw.Draw(img).text((SS - bb[0], self.top * SS - ref[1]), ch, font=f, fill=255)
         a = np.asarray(img.resize((max(1, w // SS), ROWS), Image.BOX), float) / 255
-        a = np.clip((a - .2) / .45, 0, 1)
-        xs = np.flatnonzero((a > .02).any(axis=0))
-        return a[:, xs[0]:xs[-1] + 1]
+        core = a >= self.THRESHOLD
+        # a one-texel-wide vertical stroke (3+ rows) takes its stronger side neighbour: two texels, as the arcade's
+        for y, x in zip(*np.nonzero(core.copy())):
+            if (x and core[y, x - 1]) or (x + 1 < core.shape[1] and core[y, x + 1]):
+                continue
+            if core[max(0, y - 1):y + 2, x].sum() < 3:
+                continue
+            l = a[y, x - 1] if x else -1
+            r = a[y, x + 1] if x + 1 < core.shape[1] else -1
+            core[y, x + 1 if r >= l else x - 1] = True
+        orth, diag = neighbours(core)
+        out = np.zeros(core.shape)
+        for y, x in zip(*np.nonzero(~core)):
+            o, g = orth[y, x], diag[y, x]           # a pattern the strips never show: the glow's own trend
+            out[y, x] = self.glow.get((o, g), min(7, 2 * o + g)) / 15
+        out[core] = 1
+        xs = np.flatnonzero((out > .02).any(axis=0))
+        return out[:, xs[0]:xs[-1] + 1]
 
     def render(self, text):
         cols, x = [], 0.0

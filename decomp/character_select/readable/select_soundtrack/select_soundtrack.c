@@ -40,9 +40,17 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #include "soundtrack_data.h"                /* generated: st_lists, st_songs, st_titles, tag/label strings */
 
 /* ===== Editable controls =============================================== */
-#define CARD_Y          0x4B     /* Profile_Draw's card; the list stays inside it (user, 2026-11-18: no vertical growth) */
-#define CARD_RIGHT      163      /* the box sits centred left of the stage preview (x 163..349), where P1's difficulty
-                                    box opens (CommandModeLabel_Draw x 19, user 2026-11-19) */
+/* Layout (user, 2026-11-19 round 5): the stage select moved up (the preview's top at STAGE_Y; StagePanel_DrawName's
+ * name and arrows follow it, tools/select_soundtrack.py layout edits) and the song box opens BELOW it, as wide as the
+ * stage preview (186), four titles tall; it grows downward by the bar's room when the bar opens, so a list of four
+ * with its bar still fits (no scroll arrows unless a stage has more than four songs). Until 2026-11-19 the box sat
+ * left of the preview, the 128-wide card at y 0x4B. */
+/* STAGE_Y, the preview's top (retail 79; 37 since round 5, just under the heading band, rows 12..34), comes from
+ * tools/select_soundtrack.py (soundtrack_data.h), which also moves the native name and arrows with it. */
+#define BOX_Y           112      /* the box's top: under the stage name and its arrows (rows 98..110) */
+#define BOX_ROWS        4        /* titles the box shows (user) */
+#define BOX_TOP         7        /* box top to the first row */
+#define BOX_BOTTOM      6        /* last row to the box bottom (closed: 112..213; with the bar open: ..231, the last line) */
 /* The card's tint, modulating the retail light-blue card (~#ACD8E8) to a deep violet (~#3C2366): opposite the yellow note,
  * clear under the cyan titles and both bar greens (user, 2026-11-18; restored by the user 2026-11-19 after the blue
  * violet of the portrait backdrop, #6477C0, modulation 0x4A/0x46/0x6A; deep blue and lavender before). */
@@ -50,7 +58,7 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define CARD_G          0x15
 #define CARD_B          0x38
 #define OPEN_FRAMES     8        /* the native panel animation length */
-#define CAP             10       /* card frame rows kept unscaled at top and bottom */
+#define CAP             10       /* card frame texels kept unscaled at each edge (nine slices since 2026-11-19) */
 #define INSET           6        /* card border to content */
 #define NOTE_GAP        5
 #define ROW_STEP        22       /* list rows, centre to centre (16-row titles, 6 rows between) */
@@ -60,7 +68,8 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
                                     emulator output, a select dot is ~5 % wider than a match dot (1.96 vs 1.87 px), and any
                                     fractional scale blurs the arcade lettering (1.25 / 1.5 / 0.84 all did) */
 #define ROW_DIM         0x68     /* 8.8 of the focus's brightness for the other rows (darker, not smaller) */
-#define ARROW_ROOM      8        /* rows kept at the top and bottom of the card for the scroll arrows */
+#define ARROW_W         19       /* the scroll arrow: the stage name's 12x12 arrow turned a quarter (user: the same size as */
+#define ARROW_H         8        /* those). Pixels are 0.625 as wide as tall, so 12 rows across = 19 dots, 12 dots = 8 rows */
 #define SHADOW          0x50     /* right-edge shadow of a cut-off title: subtractive strength at the edge (of 0xFF) */
 #define SHADOW_H        6        /* half its height: 12 rows on the lettering's ink, thinner than the 16-row strip (user) */
 #define SHADOW_W        14       /* its width; it weakens as the text end nears the edge, gone once it is inside */
@@ -69,16 +78,17 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define NOTE_W          (SONG_NOTE_W * NOTE_SCALE >> 8)
 #define NOTE_H          (SONG_NOTE_H * NOTE_SCALE >> 8)
 #define MARQUEE_REST    120      /* frames on a too-wide title before it scrolls */
-#define MARQUEE_END     60       /* frames at its end before it returns */
+#define MARQUEE_END     60       /* frames at its end before it scrolls back (user, 2026-11-19: no jump to the start) */
 #define BAR_W           100      /* the bar: one weight unit per pixel */
 #define BAR_H           6        /* thin, rounded ends (user, 2026-11-18): the note on it is the cursor */
-#define BAR_ROOM        28       /* rows the opened bar and its labels add under the focused title */
+#define BAR_ROOM        18       /* rows the opened bar and its labels add under the focused title (28 until 2026-11-19) */
+#define BAR_SPEED       0x200    /* 8.8 weight units per frame held: constant, no acceleration (user, 2026-11-19) */
 #define BAR_DELAY       4        /* frames the room takes to open before the bar draws in */
 #define BAR_GROW        10       /* frames the bar takes to draw in from left to right; then the note jumps onto it */
 #define HINT_ROW        214      /* the controller hint's top row (the variant hint's text sits at 219) */
-#define VS_HINT_ROW     163      /* VERSUS: the hints' top row, under the stage name, above the VS emblem (2026-11-19) */
+#define VS_HINT_ROW     114      /* VERSUS: "Select SONGS" under the stage name, where the box opens (163 until round 5) */
 #define VS_HINT_END     (256 + 47)   /* VERSUS: the hints' right end, "Select SONGS" (94 wide) centred under the stage */
-#define LABEL_GAP       6        /* rows between the bar and its end labels (clear of the note riding on the bar) */
+#define LABEL_GAP       3        /* rows between the bar and its end labels (6 until 2026-11-19, the shorter bar room) */
 #define LABEL_INSET     2        /* the labels' inset from the bar's two ends, the same at both */
 #define START_DELAY     12       /* frames from the confirm sound to the preview's start, so it is heard whole (user) */
 #define SFX_MOVE        0x200
@@ -92,6 +102,8 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define CURSORS          ((SelectCursor *)0x80096EFC)
 #define ICONS            (((SelectIconGroup *)0x80097000)->icon)
 #define CARD_SPRITE      ((const TimSprite *)0x80096970)       /* SelectUiSprites[7] */
+#define ARROW_SPRITE     ((const TimSprite *)0x800968E0)       /* SelectUiSprites[4]: the stage name's arrow, pointing left */
+#define PREVIEW_SPRITE   ((const TimSprite *)0x800964F0)       /* StagePreviewSprites[0]: the stage preview, 186 x 60 */
 #define GROUP            ((SelectIconGroup *)0x80097000)       /* g_SelectIconGroup */
 #define PANELS           ((SelectMotion *)0x80096F5C)          /* g_PanelSlot: [0] P1, [1] P2, [2] the stage panel */
 #define RING             ((s8 *)ST_RING)                       /* StageRing_StageIds (tools/stage_ring.py) */
@@ -143,7 +155,7 @@ static struct {
     int ui, t, list, inited, saved, bar_t, start_t, repeat, hold;   /* start_t: frames until `preview` starts, 0 none */
     int focus, preview;            /* preview: the track Square plays, -1 none */
     int pos;                       /* list position, 8.8 rows, eases toward focus */
-    int marquee, marquee_wait;
+    int marquee, marquee_wait, marquee_back;   /* back: scrolling back to the start */
     int value;                     /* the bar, 8.8 weight units */
     u8  snapshot[SONG_TAIL_SIZE];  /* the tail on entry: save only when it changed */
     int entered;                   /* the stage select has been entered (enter()) */
@@ -262,7 +274,7 @@ static GAP("b") void enter(void)
     PANELS[0].x = PANELS[0].home_x = -152;
     PANELS[1].x = PANELS[1].home_x = 512;
     PANELS[2].x = PANELS[2].home_x = 256 - 93;            /* as StageSelect_Open: the grid origin - 93 */
-    PANELS[2].y = PANELS[2].home_y = 79;
+    PANELS[2].y = PANELS[2].home_y = STAGE_Y;
     for (k = 0; k < 24; k++) {
         ICONS[k].pos.y = 300;
         ICONS[k].pos.vy = 0;
@@ -286,7 +298,7 @@ static GAP("r") void open_list(int k)
     if (k < 0)
         return;
     st.list = k;
-    st.focus = st.pos = st.marquee = st.marquee_wait = 0;
+    st.focus = st.pos = st.marquee = st.marquee_wait = st.marquee_back = 0;
     CURSORS[2].anim_timer = 0;
     set_ui(OPENING);
 }
@@ -421,7 +433,7 @@ static void update(void)
             st.repeat = 0;
         if (step && (unsigned)(st.focus + step) < l->count) {
             st.focus += step;
-            st.marquee = st.marquee_wait = 0;
+            st.marquee = st.marquee_wait = st.marquee_back = 0;
             sfx(SFX_MOVE);
         }
         k = st_songs[l->first + st.focus].track;
@@ -451,16 +463,12 @@ static void update(void)
     if (st.bar_t < BAR_DELAY + BAR_GROW)    /* the room opens, the bar draws in, the note jumps (draw) */
         st.bar_t++;
     if (k) {
-        int speed = 24 + st.hold * 6;
-        st.hold++;
-        st.value += k * (speed > 640 ? 640 : speed);
+        st.value += k * BAR_SPEED;          /* constant (user, 2026-11-19: it started slow and sped up while held) */
         if (st.value < 0)
             st.value = 0;
         if (st.value > 100 << 8)
             st.value = 100 << 8;
         TAIL[1 + st_songs[l->first + st.focus].slot] = 0x80 | ((st.value + 0x80) >> 8);   /* no shake (user) */
-    } else {
-        st.hold = 0;
     }
     if (pressed & (PAD_CROSS | PAD_TRIANGLE | PAD_CIRCLE)) {   /* Circle too (user, 2026-11-19: Circle is back) */
         st.ui = LIST;
@@ -498,12 +506,13 @@ static GAP("c") void flat_rect(int x0, int y0, int x1, int y1, u32 bgr, u32 *ot)
     p[5] = (u32)(u16)x1 | (u32)y1 << 16;
 }
 
-/* The card frame stretched to rows top..bottom: the caps unscaled, the middle rows scaled; shorter than its two caps
- * (the box opening or closing) the caps shrink with it, as the difficulty box's scaled frames do. */
-static GAP("c") void card(int x, int top, int bottom)
+/* The card frame stretched to x..x + w and rows top..bottom in nine slices: the corners unscaled, the edges and the middle
+ * stretched (2026-11-19: the box is the preview's width, 186, the card texture 128); shorter than its two caps (the box
+ * opening or closing) the caps shrink with it, as the difficulty box's scaled frames do. */
+static GAP("r") void card(int x, int top, int bottom, int w)   /* gap r since 2026-11-19 (nine slices) */
 {
     const TimSprite *f = CARD_SPRITE;
-    int part, y0, y1, v, h, cap = (bottom - top) >> 1;
+    int part, col, y0, y1, v, h, cap = (bottom - top) >> 1;
     if (cap > CAP)
         cap = CAP;
     for (part = 0; part < 3; part++) {
@@ -511,7 +520,11 @@ static GAP("c") void card(int x, int top, int bottom)
         y1 = part == 0 ? top + cap : part == 1 ? bottom - cap : bottom;
         v = part == 0 ? 0 : part == 1 ? CAP : f->h - CAP;
         h = part == 1 ? f->h - 2 * CAP : CAP;
-        PolyFT4_DrawRect(CARD_R, CARD_G, CARD_B, x, y0, x + f->w, y1, f->u, f->v + v, f->clut, f->w, h, f->tpage, 0, OT(0x78));
+        for (col = 0; col < 3; col++) {
+            int x0 = col == 0 ? x : col == 1 ? x + CAP : x + w - CAP, u = col == 0 ? 0 : col == 1 ? CAP : f->w - CAP;
+            PolyFT4_DrawRect(CARD_R, CARD_G, CARD_B, x0, y0, col == 0 ? x + CAP : col == 1 ? x + w - CAP : x + w, y1,
+                             f->u + u, f->v + v, f->clut, col == 1 ? f->w - 2 * CAP : CAP, h, f->tpage, 0, OT(0x78));
+        }
     }
 }
 
@@ -544,21 +557,25 @@ static GAP("d") void note(int x, int y)
     window(ot, TWIN_ROWS);
 }
 
-/* The scroll arrow: Controller Remap's P1/P2 selector arrow (the Japanese select's 12x12 arrow), turned to point up at
- * build time and uploaded beside the title bands with its own CLUT (tools/select_soundtrack.py); flip draws it pointing
- * down. Opaque, one pass. Linked into the titles' slot, inside their TWIN_ROWS window (v relative to rows 240..255). */
-static GAP("d") void arrow(int x, int y, int flip)
+/* The scroll arrow (2026-11-19, user: the same size as the arrows beside the stage name): that arrow (SelectUiSprites[4],
+ * 12x12, pointing left) turned a quarter by the polygon's texture coordinates, its 12 rows across ARROW_W dots and its 12
+ * dots down ARROW_H rows (the screen's pixel aspect); flip points it down. Until round 5 Controller Remap's 12x12 arrow,
+ * turned at build time and drawn 12x12 (which looked twice as tall). Its own slot (0x74) with the texture window off
+ * (linked after it: runs first), outside the titles' TWIN_ROWS window. */
+static GAP("r") void arrow(int x, int y, int flip)   /* gap r since 2026-11-19 */
 {
-    u32 *p = prim(9, OT(0x70)), v0 = flip ? ST_ARROW_V + 11 : ST_ARROW_V, v1 = flip ? ST_ARROW_V - 1 : ST_ARROW_V + 12;
+    const TimSprite *a = ARROW_SPRITE;
+    u32 *p = prim(9, OT(0x74)), tip = flip ? a->u + 12 : a->u, base = flip ? a->u : a->u + 12, v0 = a->v, v1 = a->v + 12;
     p[1] = 0x2C808080u;
     p[2] = (u32)(u16)x | (u32)y << 16;
-    p[3] = ST_ARROW_U | v0 << 8 | (u32)ST_ARROW_CLUT << 16;
-    p[4] = (u32)(u16)(x + 12) | (u32)y << 16;
-    p[5] = (ST_ARROW_U + 12) | v0 << 8 | (u32)ST_ARROW_TPAGE << 16;
-    p[6] = (u32)(u16)x | (u32)(y + 12) << 16;
-    p[7] = ST_ARROW_U | v1 << 8;
-    p[8] = (u32)(u16)(x + 12) | (u32)(y + 12) << 16;
-    p[9] = (ST_ARROW_U + 12) | v1 << 8;
+    p[3] = tip | v0 << 8 | (u32)a->clut << 16;                  /* top left: the tip's side, the art's top */
+    p[4] = (u32)(u16)(x + ARROW_W) | (u32)y << 16;
+    p[5] = tip | v1 << 8 | (u32)a->tpage << 16;
+    p[6] = (u32)(u16)x | (u32)(y + ARROW_H) << 16;
+    p[7] = base | v0 << 8;
+    p[8] = (u32)(u16)(x + ARROW_W) | (u32)(y + ARROW_H) << 16;
+    p[9] = base | v1 << 8;
+    window(OT(0x74), TWIN_OFF);
 }
 
 /* A bar with rounded ends: three stacked rectangles (full height inset 2, two rows less inset 1, four less flush), for
@@ -577,7 +594,8 @@ static GAP("e") void pill(int x0, int y0, int x1, int h, u32 bgr)
  * In the resident part since 2026-11-19 (it was in soundtrack_preload.c). */
 typedef struct { char *name; s16 a, b, c, d, e; u8 u, v; s16 w, h; unsigned short clut, tpage; } FontSheet;   /* TimSprite */
 #define LABEL_PALETTE 5                                    /* select_variants.c HINT_PALETTE */
-#define LABEL_BRIGHT  0xB0                                 /* between the hint's 0x80 and the 0xE0 the user found too bright */
+#define LABEL_BRIGHT  0x80                                 /* the hint's own level (user 2026-11-19: 0xE0 and 0xB0 too bright,
+                                                              0x60 too dark) */
 #include "soundtrack_preload_data.h"                       /* generated: the hint pieces (tools/select_soundtrack.py) */
 
 static GAP("r") void small_text(const char *text, int x, int y, int right)
@@ -718,17 +736,17 @@ static GAP("a") void row(const StSong *s, int x, int y, int scale, int shade, in
 }
 
 /* The song box (user, 2026-11-19): nothing on the stage select; once a stage is chosen it opens as the difficulty box
- * does, full width, its height growing from its middle over OPEN_FRAMES (closing the same way), and the list shows
- * once it is open. Layout (user, 2026-11-18): a menu drawn from the top of the card; the note (cursor) beside the
- * focused title; the list scrolls smoothly only when the focus leaves the view, and a bobbing yellow arrow (Controller
- * Remap's P1/P2 arrow, turned) shows that more titles lie above or below. BAR: room opens under the focused title, the
- * bar draws in from left to right, then the note jumps onto it at its value. Every title and the note are drawn texel
+ * does, its height growing from its middle over OPEN_FRAMES (closing the same way), and the list shows once it is open.
+ * Round 5 (user, 2026-11-19): under the stage select, the preview's x and width, BOX_ROWS titles tall, growing downward by
+ * the bar's room while the bar is open. Layout (user, 2026-11-18): a menu drawn from the top of the card; the note
+ * (cursor) beside the focused title; the list scrolls smoothly only when the focus leaves the view, and a bobbing arrow
+ * (the stage name's arrow, turned) shows that more titles lie above or below. BAR: room opens under the focused title,
+ * the bar draws in from left to right, then the note jumps onto it at its value. Every title and the note are drawn texel
  * for texel with the match's two-pass blending. */
 static NOINLINE void draw(void)
 {
-    const TimSprite *f = CARD_SPRITE;
-    int x = (CARD_RIGHT - f->w) >> 1, top = CARD_Y, bottom = CARD_Y + f->h, k, lx, rx, gap, focus_y = 0;
-    int vt = top + CAP, vh = f->h - 2 * CAP - ARROW_ROOM, target, scroll, grown, lit, a = 0x80;   /* from the top (user) */
+    int x = PANELS[2].x, w = PREVIEW_SPRITE->w, top = BOX_Y, h, bottom, k, lx, rx, gap, focus_y = 0;
+    int vt = top + BOX_TOP, vh, target, scroll, grown, lit, a = 0x80;   /* from the top (user) */
     const StList *l = &st_lists[st.list];
 
     if (st.ui == STAGE) {                                    /* VERSUS: "Select SONGS" under a stage that has songs */
@@ -737,13 +755,16 @@ static NOINLINE void draw(void)
             Soundtrack_Hint(VS_HINT_END, VS_HINT_ROW, 2);
         return;
     }
-    lit = st.ui == OPENING ? st.t : st.ui == CLOSING ? OPEN_FRAMES - st.t : OPEN_FRAMES;
-    k = f->h * lit / (2 * OPEN_FRAMES);                      /* half the open height */
-    card(x, top + f->h / 2 - k, top + f->h / 2 + k);
-    if (lit < OPEN_FRAMES)
-        return;
     grown = st.ui == BAR ? st.bar_t : 0;                     /* frames since the bar opened */
     gap = BAR_ROOM * (grown > OPEN_FRAMES ? OPEN_FRAMES : grown) >> 3;
+    vh = BOX_ROWS * ROW_STEP + gap;                          /* the view grows with the bar's room */
+    h = BOX_TOP + vh + BOX_BOTTOM;
+    bottom = top + h;
+    lit = st.ui == OPENING ? st.t : st.ui == CLOSING ? OPEN_FRAMES - st.t : OPEN_FRAMES;
+    k = h * lit / (2 * OPEN_FRAMES);                         /* half the open height */
+    card(x, top + h / 2 - k, top + h / 2 + k, w);
+    if (lit < OPEN_FRAMES)
+        return;
     target = st.pos >> 8;                                    /* scroll (pixels): keep the focus and its bar in view */
     k = st.focus * ROW_STEP;
     if (k < target)
@@ -760,23 +781,24 @@ static NOINLINE void draw(void)
         st.pos = target << 8;
     scroll = st.pos >> 8;
     lx = x + INSET + NOTE_W + NOTE_GAP;
-    rx = x + f->w - INSET - 2;
+    rx = x + w - INSET - 2;
     window(OT(0x70), TWIN_OFF);                              /* linked first: runs after the titles */
     for (k = 0; k < l->count; k++) {
         const StSong *s = &st_songs[l->first + k];
-        int y = vt + k * ROW_STEP + ROW_STEP / 2 - scroll + (k > st.focus ? gap : 0), skip = -1, w = strip_w(s);
+        int y = vt + k * ROW_STEP + ROW_STEP / 2 - scroll + (k > st.focus ? gap : 0), skip = -1, sw = strip_w(s);
         if (y - SONG_H / 2 < vt - 2 || y + SONG_H / 2 > vt + vh + 2)
             continue;                                        /* only whole rows inside the view */
         if (k == st.focus) {
             focus_y = y;
             skip = 0;                                         /* highlighted: marquee and shadows */
-            if ((w * TITLE_SCALE * X_STRETCH >> 16) > rx - lx) {   /* marquee while selected */
-                if (st.marquee_wait < MARQUEE_REST)
+            if ((sw * TITLE_SCALE * X_STRETCH >> 16) > rx - lx) {  /* marquee while selected: out to the end, a rest, */
+                int end = sw - ((rx - lx) << 16) / (TITLE_SCALE * X_STRETCH);   /* back to the start, a rest (user, */
+                if (st.marquee_wait < (st.marquee_back ? MARQUEE_END : MARQUEE_REST))   /* 2026-11-19: it jumped back) */
                     st.marquee_wait++;
-                else if (st.marquee < w - ((rx - lx) << 16) / (TITLE_SCALE * X_STRETCH))
-                    st.marquee++;
-                else if (++st.marquee_wait > MARQUEE_REST + MARQUEE_END)
-                    st.marquee = st.marquee_wait = 0;
+                else if (!st.marquee_back ? st.marquee < end : st.marquee > 0)
+                    st.marquee += st.marquee_back ? -1 : 1;
+                else
+                    st.marquee_back ^= 1, st.marquee_wait = 0;
                 skip = st.marquee;
             }
         }
@@ -784,19 +806,18 @@ static NOINLINE void draw(void)
     }
     k = (XA_CLOCK >> 3) & 3;                                 /* the arrows bob 0 1 2 1 px */
     k = k == 3 ? 1 : k;
-    if (scroll > 0)
-        arrow(x + f->w / 2 - 6, top + 1 - k, 0);
+    if (scroll > 0)                                          /* clear of the box's top edge (user) */
+        arrow(x + (w - ARROW_W) / 2, top + 4 - k, 0);
     if (l->count * ROW_STEP + gap - scroll > vh)
-        arrow(x + f->w / 2 - 6, bottom - CAP - 12 + k, 1);
+        arrow(x + (w - ARROW_W) / 2, bottom - 4 - ARROW_H + k, 1);
     window(OT(0x70), TWIN_ROWS);                             /* linked last: runs before the titles */
     if (!focus_y)
         return;
-    if (st.ui == LIST) {                                     /* SOUNDTRACK: where the variant hint is; VERSUS: under the stage */
-        k = CE_MARKER != SOUNDTRACK_MARKER;
-        Soundtrack_Hint(k ? 256 + 39 : 480, k ? VS_HINT_ROW : HINT_ROW,   /* PLAY / STOP (78 wide) centred */
-                        st.preview == st_songs[l->first + st.focus].track);   /* STOP on the song playing */
-    }
-    if (!(st.ui == BAR && bar(x + (f->w - BAR_W) / 2, focus_y + ROW_STEP / 2 + (gap - BAR_H) / 2 - 5, grown)))
+    if (st.ui == LIST)                                       /* bottom right on both screens (the box is under the stage) */
+        Soundtrack_Hint(480, HINT_ROW, st.preview == st_songs[l->first + st.focus].track);   /* STOP on the song playing */
+    /* the bar 14 rows under the focused title's centre, 8 under its lettering (user, 2026-11-19: 2 more than round 5;
+     * the labels still end 4 rows above the next title's lettering) */
+    if (!(st.ui == BAR && bar(x + (w - BAR_W) / 2, focus_y + ROW_STEP / 2 + (gap - BAR_H) / 2 - 3, grown)))
         note(x + INSET, focus_y);                            /* beside the title until it jumps onto the drawn bar */
 }
 

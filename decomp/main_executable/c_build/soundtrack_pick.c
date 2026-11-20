@@ -193,7 +193,11 @@ __asm__(".section .text.Song_StageClear,\"ax\",@progbits\n"
         ".previous\n");
 
 /* Xa_Play's request chain ends here (entered by `j` from the Frida hook, 8004AA64). Xa_Play has saved s0 and s1 in its
- * 64-byte frame and not yet ra (80035778 stores it): s1 must leave holding the track, a1 Xa_Play's second argument. */
+ * 64-byte frame and not yet ra (80035778 stores it): s1 must leave holding the track, a1 Xa_Play's second argument.
+ * A picked version other than the request gets its own level (2026-11-19, user: Strike's Korean song was too quiet): the
+ * match applies Xa_ApplyTrackVolume (80035BE0) for the stage's own request before Xa_Play, so until then every other
+ * version played at the default song's level byte (Strike's Korean song, 5.4 dB under the native median, at track 1's
+ * 165 instead of its own 255). An unchanged request keeps the level the caller set (fades, endings). */
 __asm__(".section .text.Song_XaHook,\"ax\",@progbits\n"
         ".globl Song_XaHook\n"
         ".set noreorder\n"
@@ -202,11 +206,13 @@ __asm__(".section .text.Song_XaHook,\"ax\",@progbits\n"
         "    bnez  $t0, 1f\n"
         "    andi  $s1, $a0, 0xFF\n"           /* an exact track: played as is */
         "    sw    $ra, 60($sp)\n"
-        "    move  $s0, $a1\n"
         "    jal   Song_Pick\n"
-        "    nop\n"
+        "    move  $s0, $a1\n"                 /* (Song_Pick reads a0 only) */
+        "    beq   $v0, $s1, 2f\n"             /* the request itself: its level is already set */
         "    move  $s1, $v0\n"
-        "    lw    $ra, 60($sp)\n"
+        "    jal   0x80035BE0\n"               /* Xa_ApplyTrackVolume(the picked track) */
+        "    move  $a0, $s1\n"
+        "2:  lw    $ra, 60($sp)\n"
         "    move  $a1, $s0\n"
         "1:  j     0x80035770\n"
         "    nop\n"

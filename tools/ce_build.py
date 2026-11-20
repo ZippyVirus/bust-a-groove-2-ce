@@ -143,6 +143,8 @@ def main():
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_widescreen.py')], check=True)
             # WIDESCREEN bars beside the endings' CG pictures (tools/ending_ws_bars.py, Stage Play edits), 2026-11-19.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_ending_ws_bars.py')], check=True)
+            # Circle is back in the menus (tools/menu_circle_back.py: Pad_Read rewritten in place), 2026-11-19.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_menu_circle_back.py')], check=True)
             # Options DEBUG page (paging, UNLOCK ALL, STAGE SKIP, CPU LEVEL) and its GameFlow_Init loop.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_debug_page.py')], check=True)
             # SOUND OPTION > SOUNDTRACK row (Options chain head, launch into select marker 5) and its

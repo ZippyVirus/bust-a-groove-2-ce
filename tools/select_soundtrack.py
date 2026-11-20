@@ -37,16 +37,33 @@ PACKAGE_ADDR, PACKAGE_LIMIT = 0x800E60C0, 0x800E7000     # select_soundtrack.h; 
 GAPS = {'a': (0x800E9DC0, 0x800EA000), 'b': (0x800ECDC0, 0x800ED000), 'c': (0x800EFDC0, 0x800F0000),
         'd': (0x800F2DC0, 0x800F3000), 'e': (0x800DCDC0, 0x800DD000), 'f': (0x800D9E20, 0x800DA000),
         'g': (0x800F8BB8, 0x800F8CF8), 'h': (0x800F5DC0, 0x800F5E00), 'i': (0x800D90A0, 0x800D9100),
-        'r': (0x800A7600, 0x800A7F00)}
+        'r': (0x800A7578, 0x800A8000)}
 # r (2026-11-19): not in row 212 but the package's RESIDENT part: RAM after the Select Extension package (row 40 at
 #   80098000 + 0xF574 = 800A7574) and before CE Select Assets (800A8000), unused while the select runs (runtime canary,
 #   notes/arcade_songs_20261118/runtime/ram_canary.py: intact through the VERSUS select and the SOUNDTRACK screen,
-#   overwritten only by the match's overlay after the exit). Its bytes travel as HUD pack child CODE_CHILD, padded to
+#   overwritten only by the match's overlay after the exit; 800A7600..800A7EFF first, the whole 800A7578..800A7FFF in
+#   round 5, ram_canary_wide.json, when the nine-slice card and the turned arrow moved here). Its bytes travel as HUD pack child CODE_CHILD, padded to
 #   the whole gap, and the preloader copies them there (soundtrack_preload.c) in the two selects that run the package.
 RESIDENT_GAP, CODE_CHILD = 'r', 15   # g: after Robo-Z (1G)'s preview (ends 800F8BB8) to the row's load budget
 PORTRAIT_CLUT = 0x800CFDC0          # 512 bytes after Heat (BAG1)'s preview: the variant package's fixture CLUT buffer
 MAGIC = 0x53540000
 ASSETS = 'CE Select Assets and Hooks'
+SELECT = 'Character Select'
+# The stage select's height (user, 2026-11-19 round 5: move it up, the song box below it). Retail StageSelect_Open sets
+# the stage panel's home y 79 and StagePanel_DrawName draws the stage name at preview h + 81 and its two arrows centred
+# at h + 86 (absolute rows, not from the panel): the three immediates follow STAGE_Y (decomp/character_select/readable/
+# character_select/select_stage.c). Every stage select moves: VERSUS (its dancers, names and VS emblem are to be
+# redesigned around the new elements, user), Debug Stage Select and SOUNDTRACK (enter() sets the same y).
+STAGE_Y = 37
+LAYOUT = ((0x80090418, 0x2403004F, 0, 'StageSelect_Open: addiu v1, zero, 79 (home y of the panel)'),
+          (0x80093B80, 0x24420051, 2, 'StagePanel_DrawName: addiu v0, v0, 81 (name y after the preview h)'),
+          (0x80093BE0, 0x24420056, 7, 'StagePanel_DrawName: addiu v0, v0, 86 (left arrow centre y)'),
+          (0x80093C7C, 0x24420056, 7, 'StagePanel_DrawName: addiu v0, v0, 86 (right arrow centre y)'))
+
+
+def layout_edits():
+    """[(address, retail word, new word, why)]: each immediate = STAGE_Y + its offset from the retail panel y 79."""
+    return [(a, old, (old & 0xFFFF0000) | (STAGE_Y + d), why) for a, old, d, why in LAYOUT]
 PRELOAD, PRELOAD_LIMIT = 0x800A8330, 0x800A8800
 BURGER_TAIL, GASO_SETUP = 0x800A8A60, 0x800A8260
 RECEIPT = ROOT / 'decomp/character_select/soundtrack_preload_import.json'
@@ -308,6 +325,7 @@ def data_header(doc=None):
             f'#define ST_RING 0x{ring_table():08X}u', f'#define ST_RING_SLOTS {len(port_registry_ring())}',
             f'#define ST_SELECT_FIRST {sel_first}', f'#define ST_SELECT_BEAT {sel_len}',
             f'#define ST_LEFT_LABEL "{labels.get("left", "")}"', f'#define ST_RIGHT_LABEL "{labels.get("right", "")}"',
+            f'#define STAGE_Y {STAGE_Y}',
             'static const StList st_lists[ST_LISTS] = {', *rows, '};',
             'static const StSong st_songs[ST_SONGS] = {', *songs, '};',
             f'static const StBeat st_beats[{len(beats)}] = {{ ' + ', '.join(f'{{ {a}, {b} }}' for a, b in beats) + ' };',
@@ -547,7 +565,12 @@ def plan(p):
         raise ValueError(f'{ASSETS} {BURGER_TAIL:08X}: Burger Dog setup tail is not j Gaso_SelectSetup ({tail.hex()})')
     p.put(ASSETS, PRELOAD, desired, 'SOUNDTRACK select preloader (soundtrack_preload.c): title bands in marker 5', True)
     p.put(ASSETS, BURGER_TAIL, j(PRELOAD), 'select setup chain: Burger Dog -> SOUNDTRACK preloader -> Gas-O', True)
-    return dict(schema=1, source='decomp/character_select/readable/select_soundtrack/soundtrack_preload.c',
+    for a, old, new, why in layout_edits():
+        cur = struct.unpack('<I', p.get(SELECT, a, 4))[0]
+        if cur not in (old, new):
+            raise ValueError(f'{SELECT} {a:08X}: {cur:08X} is neither retail {old:08X} nor the layout edit; reconcile it')
+        p.put(SELECT, a, struct.pack('<I', new), 'stage select height (SOUNDTRACK round 5): ' + why, True)
+    return dict(schema=1, layout={f'{a:08X}': f'{new:08X}' for a, _, new, _ in layout_edits()}, source='decomp/character_select/readable/select_soundtrack/soundtrack_preload.c',
                 source_sha256=hashlib.sha256((SOURCE_DIR / 'soundtrack_preload.c').read_bytes().replace(b'\r\n', b'\n'))
                 .hexdigest(), allocation=desired.hex(),
                 chain=dict(address=f'{BURGER_TAIL:08X}', new=j(PRELOAD).hex()))
