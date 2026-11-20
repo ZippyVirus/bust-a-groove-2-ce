@@ -360,8 +360,9 @@ rate 1.00, kd 1/2, 350/900. Pander and Robo-Z keep the hardest Mix commands, so 
 weaker or equal one. A diamond by the circles shows a status (gold Siphon, violet Curse, green Gravity).
 
 **CPU.** Launches on (1 + full circles) in 32 per shared bar, doubled when trailing by more than half the
-comeback deficit, never at a downed opponent; heavy with probability level/128; against a heavy, a non-Just
-Jammer answer becomes a Dodge with probability level/128.
+comeback deficit, never at a downed opponent; heavy with probability level/128, doubled while the opponent owns
+more lamps of the groove bar (a heavy knocks one; 2026-11-19); against a heavy, a non-Just Jammer answer becomes a
+Dodge with probability level/128. CPU sides earn meter, groove points and lamps by the same rules as players.
 
 **Hints against a heavy (2026-11-19).** PARRY stays shown: a heavy beats a Good R1 (Counter) but not a Just
 one (Reflect). An orange band behind the DODGE hint warns that the attack is heavy.
@@ -380,22 +381,29 @@ unchanged.
 
 - **Lighting.** One shared bar of 9 lamps that starts empty. COOL lights 1 lamp, CHILLIN' 2, FREEZE 3, in the
   player's colour, like the score panels: P1 a warm purple-red, P2 green (the HUD's own lamp palettes, chosen by
-  owner instead of column). Lamps fill bottom-up,
-  row by row, so the bar rises evenly; the newest lamp pops in from twice its size.
+  owner instead of column). Each word fills its own column bottom-up first, as on the retail meter (COOL the left
+  column, CHILLIN' the middle, FREEZE the right), then the lowest empty lamp; the word's letters fly to the lamp
+  it lights (the retail flight, aimed by the column counts the bar keeps). The newest lamp pops in from twice
+  its size.
 - **Contest.** A word that finds the bar full repaints the opponent's oldest lamp(s) to its own colour.
 - **Heavy hit.** A heavy that lands (Combat_Resolve CB_HIT) turns the victim's newest lamp off. Light hits do
   nothing, and nothing changes once the draw has started.
 - **The draw.** A full bar blinks. The draw opens when the bar is full, the newest lamp has settled and the song
   has passed `earliest_q8` / 256 of its beats (102 = 40%). Streak words, FREEZE most of all, come late in a song
   (in scripted matches where both sides attack, the bar filled only at 97 to 100%), so from `deadline_q8` / 256
-  (166 = 65%) a bar with `deadline_lamps` (3) or more lamps opens it too (user, 2026-11-19). A highlight runs over
-  the lamps, slows down and stops on a lit one: its owner wins. Each lit lamp is one ticket (`rand() % 9`, drawn
-  again on an empty lamp), so owning 6 of 9 lamps gives a 2-in-3 chance.
+  (166 = 65%) a bar with `deadline_lamps` (3) or more lamps opens it too (user, 2026-11-19). A highlight hops over
+  the lit lamps, slowing down (4 frames a step at first, up to 10), and stops on one: its owner wins. Each step
+  plays the game's own menu cursor click (sound 0x18) at about half volume, the stop the menu's decide sound
+  (0x17), so the roulette sounds like the game's menus and stays under the music. Each lit lamp is one ticket
+  (`rand() % 9`, drawn again on an empty lamp), so owning 6 of 9 lamps gives a 2-in-3 chance. The winner's lamp
+  stays enlarged until the stage takes the prize.
 - **The prize.** The winner's bit goes through the native chain unchanged (`g_LampMatchPlayers`, hype voice,
-  stage event and campaign route, the 8 double bars), once per song. The retail fly-off then clears the bar.
+  stage event and campaign route, the 8 double bars), once per song. The bar then shrinks away in its own colours
+  (16 frames); the retail fly-off would draw all nine lamps in the column colours, lit or not.
 
-Tuning: `combat_tuning.json` `groove` (values, earliest_q8, heavy_knocks, tints). Code: `lamp_meter.c`
-(`groove_frame`, `groove_light`, `draw_bar`, `groove_draw`, `Groove_Knock`) and `combat.c` (the knock call).
+Tuning: `combat_tuning.json` `groove` (values, earliest_q8, deadline, palettes and tints, step_frames, sfx ids and
+volumes). Code: `lamp_meter.c` (`groove_frame`, `next_lamp`, `groove_light`, `draw_bar`, `groove_draw`,
+`Groove_Knock`, `Groove_HeavyLevel`) and `combat.c` (the knock call, the CPU heavy choice).
 
 ## 12. Open items
 

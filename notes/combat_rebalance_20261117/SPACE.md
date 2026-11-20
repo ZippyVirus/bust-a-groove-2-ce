@@ -26,6 +26,7 @@ unchanged; rebuilt units add `-fno-ipa-ra -fschedule-insns -fno-aggressive-loop-
 | PARRY shown against a heavy (2026-11-19), then Phase 3 groove level; combat.c / meter_hud.c inlining flags (-36) | **57,980** | **57,724** | **256** |
 | Groove bar (lamp_meter.c, about +1,600 as first written); `-mno-check-zero-division` on every rebuilt unit (−532); per-file `-fno-expensive-optimizations` / `-fno-thread-jumps` / `-fno-move-loop-invariants` / `-fno-tree-loop-im -fno-tree-sink` where each measured smaller (about −880); OnePlayer_Load (`800962F4`, the Match_Prepare slot, 944 bytes) as compiled C in match_load.c (2026-11-19) | **58,924** | **58,632** | **292** |
 | Robo-Z and Pander attack rows (a sixth profile row and its identity lookup, 2026-11-19) | **58,924** | **58,652** | **272** |
+| Groove deadline, owner palettes; then roulette sounds, column-first lighting, CPU lamp preference, shrink-out (trimmed: single-pass lamp search, knock guards, per-file options) | **58,924** | **58,864** | **60** |
 | Plan: Phases 1 to 3 need (before 2026-11-18) | | | 3,700 to 4,900 |
 | Plan: Phases 1 to 3 with the liquid fill, orbs, shake, aura and blue Block (plan 4.6, 2026-11-18) | | | 5,150 to 7,050 (with a procedural aura on the collecting dancer) |
 | Plan: Phase 0 target | | | 5,000 |

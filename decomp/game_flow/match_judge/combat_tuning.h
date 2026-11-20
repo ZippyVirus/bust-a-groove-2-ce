@@ -53,6 +53,11 @@
 #define CB_GROOVE_CLUT_1             1
 #define CB_GROOVE_TINT_2             0x808080
 #define CB_GROOVE_CLUT_2             0
+#define CB_GROOVE_STEP_FRAMES        4
+#define CB_GROOVE_SFX_STEP           24
+#define CB_GROOVE_SFX_STEP_VOLUME    56
+#define CB_GROOVE_SFX_STOP           23
+#define CB_GROOVE_SFX_STOP_VOLUME    110
 #define CB_SIPHON_AWARDS             6
 #define CB_SIPHON_CAP                1200
 #define CB_SIPHON_PCT_0              0

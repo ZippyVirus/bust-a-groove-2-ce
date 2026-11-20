@@ -336,6 +336,17 @@ class Phase2Rules(CombatRules):
             mach.run(dict(mem=[(self.combat, 51200, 2), (MS + 0x30, level, 1)],
                           regs={M.R.UC_MIPS_REG_A0: 0, M.R.UC_MIPS_REG_A1: 0}), [roll])
             self.assertEqual(mach.uc.reg_read(M.R.UC_MIPS_REG_V0), 2 if roll < level else 1, (level, roll))
+        # NEW CE 2026-11-19: a CPU side behind on the groove bar (lamps as last drawn, G.cnt) doubles its heavy chance
+        cnt = self.sym['G'] + 21
+        for side, p1, p2, level, roll in ((0, 2, 5, 40, 60), (0, 5, 2, 40, 60), (1, 5, 2, 40, 60), (1, 3, 3, 40, 60),
+                                          (0, 0, 9, 60, 119), (0, 0, 9, 60, 120)):
+            mach = M.Machine(self.gf, self.main, entry=self.sym['Combat_Intent'], stop=M.RET)
+            mach.run(dict(mem=[(self.combat + 16 * side, 51200, 2), (MS + 0x32 * side + 0x30, level, 1),
+                               (cnt + 1, p1, 1), (cnt + 2, p2, 1)],
+                          regs={M.R.UC_MIPS_REG_A0: side, M.R.UC_MIPS_REG_A1: 0}), [roll])
+            behind = (p2, p1)[side] > (p1, p2)[side]
+            self.assertEqual(mach.uc.reg_read(M.R.UC_MIPS_REG_V0), 2 if roll < level << behind else 1,
+                             (side, p1, p2, level, roll))
 
     def test_block_tint(self):
         """Plan 5.8: while the guard lasts, the blocking dancer's colour matrix row R drops to 1/4, G to 1/2, row B
@@ -633,14 +644,21 @@ class Phase4Groove(CombatRules):
         return bytes(own) + bytes(ages) + bytes([max(ages), 0, pop, 0, 0, 0])
 
     def test_words_light_lamps(self):
+        """Words light their own column first (COOL 0, CHILLIN' 1, FREEZE 2; lamp n = column n % 3, row n / 3),
+        then the lowest empty lamp; draw_bar keeps each column's lamps in col[c].count, which the retail letter
+        flight aims with, and each owner's lamps in G.cnt."""
         st = self.frame('LampMeter_Update', self.with_events({}, 6, 0))                  # P1 COOL
         self.assertEqual(list(st['g'][:9]), [1, 0, 0, 0, 0, 0, 0, 0, 0])
-        st = self.frame('LampMeter_Update', self.with_events(st, 0, 8))                  # P2 FREEZE: 3 lamps
-        self.assertEqual(list(st['g'][:9]), [1, 2, 2, 2, 0, 0, 0, 0, 0])
+        st = self.frame('LampMeter_Update', self.with_events(st, 0, 8))                  # P2 FREEZE: column 2
+        self.assertEqual(list(st['g'][:9]), [1, 0, 2, 0, 0, 2, 0, 0, 2])
         st = self.frame('LampMeter_Update', self.with_events(st, 7, 6))                  # P1 CHILLIN', then P2 COOL
-        self.assertEqual(list(st['g'][:9]), [1, 2, 2, 2, 1, 1, 2, 0, 0])
-        self.assertEqual(list(st['g'][9:16]), [1, 2, 3, 4, 5, 6, 7], 'ages in the order lit')
+        self.assertEqual(list(st['g'][:9]), [1, 1, 2, 2, 1, 2, 0, 0, 2])
+        self.assertEqual([st['g'][9 + n] for n in (0, 2, 5, 8, 1, 4, 3)], [1, 2, 3, 4, 5, 6, 7], 'ages in the order lit')
         self.assertEqual(st['lm'][0xE4:0xE6], bytes(2), 'events consumed')
+        self.assertEqual([st['lm'][c * 0x4C + 0x48] for c in range(3)], [2, 2, 3], 'col[c].count = column c lamps')
+        self.assertEqual(list(st['g'][22:24]), [3, 4], 'G.cnt: P1 3 lamps, P2 4')
+        st = self.frame('LampMeter_Update', self.with_events(dict(g=self.bar([0, 0, 2, 0, 0, 2, 0, 0, 2])), 0, 8))
+        self.assertEqual(list(st['g'][:9]), [2, 2, 2, 2, 0, 2, 0, 0, 2], 'a full column spills to the lowest empty')
         self.assertEqual(self.GR['values'], [1, 2, 3])
 
     def test_full_bar_repaints_the_oldest_opponent_lamps(self):
@@ -696,6 +714,50 @@ class Phase4Groove(CombatRules):
             wins[st['players']] += 1
         self.assertEqual(wins, {1: 7, 2: 2})          # rand values 0, 3..8 roll on to lamp 0; 1, 2 are P2's
 
+    def test_roulette_sound_and_steps(self):
+        """Every step plays the menu cursor click softly and moves to the next lit lamp, slowing down; the stop
+        plays the decide sound once and hands the winner over; the winner then pulses (scale 0x1400..0x1C00)."""
+        sfx = self.GR['sfx']
+        own = [1, 0, 2, 0, 1, 0, 0, 2, 0]
+        lm = bytearray(0xEE)
+        lm[0xE8], lm[0xE9], lm[0xEA] = 1, 1, 1
+        st, seen, sounds, frames = dict(lm=bytes(lm), g=self.bar(own), step=1), [], [], 0
+        for k in range(400):
+            st = self.frame('LampMeter_UpdateMatchFinale', st, rand=[3, 5, 7] if k == 0 else [])   # tickets 3 and 5 are empty: drawn again
+            calls = [c for c in st['calls'] if c[0] == 'Sfx_Play']
+            sounds += [c[1:4] for c in calls]
+            if calls:
+                seen.append((frames, st['lm'][0xEB] % 9))
+            frames += 1
+            if st['players']:
+                break
+        positions = [p for _, p in seen]
+        self.assertTrue(all(own[p] for p in positions), ('only lit lamps', positions))
+        self.assertEqual(sounds[:-1], [(sfx['step'], sfx['step_volume'], sfx['step_volume'])] * (len(sounds) - 1))
+        self.assertEqual(sounds[-1], (sfx['stop'], sfx['stop_volume'], sfx['stop_volume']), 'one decide at the stop')
+        self.assertEqual(st['players'], own[positions[-1]])
+        gaps = [b[0] - a[0] for a, b in zip(seen, seen[1:])]
+        self.assertEqual(gaps, sorted(gaps), ('steps slow down', gaps))
+        self.assertGreaterEqual(min(gaps), self.GR['step_frames'])
+
+    def test_bar_shrinks_away_after_the_prize(self):
+        """Once the stage takes the prize (g_LampMatchPlayers -1) the bar shrinks away in its own colours for 16
+        frames, then the finale ends (state 0); the retail fly-off, which draws all nine lamps in the column colours,
+        never runs under REBALANCE."""
+        own = [1, 2, 0, 1, 0, 0, 0, 0, 0]
+        lm = bytearray(0xEE)
+        lm[0xE8], lm[0xE9], lm[0xEA], lm[0xEB], lm[0xEC] = 1, 1, 2, 21, 21      # landed on lamp 3
+        st = dict(lm=bytes(lm), g=self.bar(own), step=1, players=0xFF)
+        states = []
+        for k in range(20):
+            st = self.frame('LampMeter_UpdateMatchFinale', st)
+            states.append(st['lm'][0xEA])
+        self.assertEqual(states[0], 3, 'the prize taken: shrink')
+        self.assertIn(0, states, 'the finale ends')
+        self.assertEqual(states.index(0), 16, 'after 16 frames')
+        self.assertNotIn(4, states, 'no retail fly-off')
+        self.assertEqual([st['lm'][c * 0x4C + 0x48] for c in range(3)], [2, 1, 0], 'column counts: the lamps of the bar')
+
     def test_heavy_knocks_the_newest_lamp(self):
         own, ages = [1, 2, 1, 2, 1, 0, 0, 0, 0], [1, 2, 3, 4, 5, 0, 0, 0, 0]
         st = self.frame('Groove_Knock', dict(g=self.bar(own, ages)), args=(0,))
@@ -703,9 +765,9 @@ class Phase4Groove(CombatRules):
         st = self.frame('Groove_Knock', dict(g=self.bar(own, ages)), args=(1,))
         self.assertEqual(list(st['g'][:9]), [1, 2, 1, 0, 1, 0, 0, 0, 0], 'P2 loses its newest (age 4)')
         lm = bytearray(0xEE); lm[0xE8] = 1
-        for extra in (dict(rules=1), dict(lm=bytes(lm)), dict(gt=3)):              # CLASSIC, after the draw, Practice
-            st = self.frame('Groove_Knock', dict(dict(g=self.bar(own, ages)), **extra), args=(0,))
-            self.assertEqual(list(st['g'][:9]), own, extra)
+        st = self.frame('Groove_Knock', dict(g=self.bar(own, ages), lm=bytes(lm)), args=(0,))   # after the draw
+        self.assertEqual(list(st['g'][:9]), own)
+        # CLASSIC and Practice have no heavies, so they never call it (combat.c CB_HIT: `if (heavy)`)
 
     def test_classic_and_init(self):
         st = self.frame('LampMeter_Update', self.with_events(dict(rules=1), 6, 8))
@@ -714,7 +776,7 @@ class Phase4Groove(CombatRules):
         g = self.sym['G'] & 0x1FFFFFFF
         for rules in (0, 1):                     # memset is the exe routine (a stub here): its call is the check
             st = self.frame('LampMeter_Init', dict(rules=rules, g=self.bar([1] * 9)), rand=[0, 1, 2, 0, 1])
-            cleared = [c for c in st['calls'] if c[0] == 'memset' and c[1] & 0x1FFFFFFF == g and c[2:4] == (0, 21)]
+            cleared = [c for c in st['calls'] if c[0] == 'memset' and c[1] & 0x1FFFFFFF == g and c[2:4] == (0, 24)]
             self.assertEqual(len(cleared), 1 - rules,       # CLASSIC keeps the retail call log exactly
                              ('empty bar at every REBALANCE match', rules, st['calls'][:4]))
 

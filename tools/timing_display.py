@@ -51,9 +51,9 @@ REBUILT = ['-fno-ipa-ra', '-fschedule-insns', '-fno-aggressive-loop-optimization
 # -fno-tree-sink D); about 880 bytes together. Behaviour is pinned by the differential and unit tests.
 _A, _B, _C, _D = (['-fno-expensive-optimizations'], ['-fno-thread-jumps'], ['-fno-move-loop-invariants'],
                   ['-fno-tree-loop-im', '-fno-tree-sink'])
-SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT + _A + _C, COMMAND_SELECT: REBUILT + _C, LAMP_METER: REBUILT + _A + _C + _D,
-           PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT + _C, MATCH_FLOW: REBUILT + _B + _C,
-           RETRY_MENU: REBUILT, COMBAT: REBUILT + ['-fno-inline-functions-called-once'] + _A,
+SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT + _A + _C, COMMAND_SELECT: REBUILT + _C, LAMP_METER: REBUILT + _C + _D,
+           PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT + _C + _D, MATCH_FLOW: REBUILT + _B + _C,
+           RETRY_MENU: REBUILT, COMBAT: REBUILT + ['-fno-inline-functions-called-once'] + _A + _C,
            METER_HUD: REBUILT + ['-fno-inline-small-functions'] + _C,
            MATCH_FRAME: REBUILT + _A + _C + _D, MATCH_SETUP: REBUILT + _A + _C + _D, MATCH_LOAD: REBUILT + _A}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
@@ -313,7 +313,7 @@ class _PackBudget(Exception):
     pass
 
 
-def pack_fallback(items, capacities, tries=4000):
+def pack_fallback(items, capacities, tries=200000):   # stops at the first seed that fits: 4,000 until 2026-11-19; a pool with 56 bytes free needed ~10,000 seeds, a mutant build of it up to ~150,000 (17 s)
     """Seeded best-fit decreasing (2026-11-19, combat rebalance Phase 3): try 0 is plain best fit; later tries
     pick among the three tightest slots that fit. Deterministic; the same whole-section rule as pack()."""
     import random

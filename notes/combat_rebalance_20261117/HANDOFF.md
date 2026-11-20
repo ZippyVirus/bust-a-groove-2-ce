@@ -523,6 +523,54 @@ bar"); retail lottery traced and written up in section 9 (only 4 of 11 scripted 
     the differentials, so probably chance, worth a larger sample). Streak words stay rare early in a song; the
     deadline values (65%, 3 lamps) are a first tuning. Frame time with the per-file options not measured.
 
+## CPU, rubber band, roulette sound, groove look (2026-11-19, follow-up)
+
+The user: "ensure that cpu player utilize these new changes. As well, double check to make sure that the 10,000
+point rubber banding is set in place for meter fills. For the roulette and its sound effects, ensure it isn't a
+distracting roulette sound, or make a custom one if a satisfying roulette sound doesn't already exist in game. As
+well, ensure that all graphical and ui designs are appealing and match the games already established aesthetics."
+
+- **CPU.** CPU sides already launched light and heavy attacks, chose defences and earned meter, groove points and
+  lamps by the same code as players. New: a CPU side's heavy chance (level / 128) doubles while the opponent owns
+  more lamps (`Groove_HeavyLevel`, from the per-owner counts `draw_bar` keeps), since a heavy knocks a lamp. Natural
+  CPU-vs-CPU matches (level 80, `runtime/groove_shots.py`, `groove_shots_cpu_*.json`): Heat vs Kitty-N, P2 two
+  heavies, one knocked a P1 lamp, deadline draw and payout; Robo-Z vs Pander (profile rows 5 and 4), lights,
+  heavies, a Block and a knock on both sides, a draw and payout. CPU launch rate is the plan's (1 + circles) in 32
+  per shared bar, about three times vanilla; one match had no launch from one side.
+- **Rubber band.** In place as decided (plan 8.1, decision 5): meter gains x(1 + 0.40 x deficit / (10,000 x N /
+  256)), capped at 1.40x. New `runtime/comeback_report.py` replays every meter gain in a harness trace through the
+  formula (the harness now logs `CE_Combat` and N): Accurate vs Beginner, stage 4 (N = 292, full bonus at 11,406):
+  38 of 38 dance-award gains exact, 13 of them while trailing, multiplier up to 1.398x; Accurate vs Good, stage 2
+  (N = 288): 42 of 42, up to 1.184x. Attack and defence rewards (Block +25 to the sender, Dodge, Counter) are not
+  scaled by it and are counted apart.
+- **Roulette sound.** The common bank (BUST2.BIN entry 1, child 0) was decoded and measured (scratch
+  `common_sfx.py`): mostly short percussive sounds; 0x10/0x18 is the game's menu cursor click (0.13 s, used by the
+  title, menus and pause), 0x17 its decide sound. `Sfx_PlayInSlot` (exe 8002D050, disassembled) takes left and right
+  volume 0..127 replacing the table's 120 (-1 keeps it). Each roulette step plays 0x18 at 56 (about half), the
+  stop 0x17 at 110; steps start at 4 frames and slow to 10 and only visit lit lamps, so a partial bar ticks only
+  on lamps that light up. No custom sound was needed. `groove.sfx` and `groove.step_frames` in the tuning.
+- **Look.** Words fill their own column first (COOL left, CHILLIN' middle, FREEZE right), as on the retail meter;
+  `draw_bar` keeps `col[c].count` as column c's lamps, so the retail letter flight (hud_popups.c, unchanged) lands
+  on the lamp the word lights. The winner's lamp stays enlarged; after the prize the bar shrinks away in its own
+  colours (finale state 3 under REBALANCE) instead of the retail fly-off, which drew all nine lamps in the column
+  colours, lit or not (seen in the CPU-match screenshots). The full-bar blink is 1.0x / 1.125x.
+- **Space.** Pool 58,864 of 58,924 (60 free). Paid for by a single-pass lamp search, the knock without its unused
+  loop and Classic / Practice guards (only REBALANCE heavies call it), lamp counts kept while drawing, per-file
+  `-fno-*` options (lamp_meter C+D, hud_popups C+D, combat adds C), a static winner lamp (a sine pulse did not fit).
+  `pack_fallback` now tries up to 200,000 seeds (stops at the first fit; the build's placement is unchanged, a
+  mutant build needed ~150,000). Little room is left for mutation tests that grow code.
+- **Tests.** `test_combat_rules` 43: column-first lighting and column counts, the CPU heavy doubling, roulette
+  sounds and lit-lamp steps that slow down, the shrink-out (no retail fly-off), the knock after the draw.
+- **Evidence (final image CRC32 `0CA99DE6`, gate 842 OK):** `test_combat_rules` 43 OK; prelink suite 93 OK, 4
+  skipped (relinked classes); relinked against `base-robopool-20261117` and `test_mix_lists` on the image (see the
+  commit message). Harness seed 204 on the final image: deadline draw at 65%, paid. Natural CPU-vs-CPU on the
+  final image (`groove_shots_cpu_*2.json`, `shots/groove_final_cpu_zoom.png`): Heat vs Kitty-N, a light and a heavy,
+  deadline draw, P1 won, shrink-out, double bars; Robo-Z vs Pander, three heavies landed, draw, shrink-out, double
+  bars. Cold boots (`*_final4_results.json`): 1P to CONTINUE and replay, VS, Practice, Classic (1 launch), demo,
+  pause / RETRY / challenger, the matrix (every rule check; "several cells" again short by one, the known chance
+  coverage). On image `864B40F1` (same combat code): the comeback runs above and the matrix passed in full with a
+  natural heavy knock.
+
 ## Robo-Z and Pander hit harder (2026-11-19)
 
 The user, during the groove work: "keep in mind that Robo-Z and Pander's commands can still be the most difficult,

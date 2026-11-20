@@ -82,7 +82,8 @@ static void add_meter(int side, int q8)
 
 /* D6b: a Jammer asks for a heavy attack (plan 7.1 B) when the side holds two circles and entered every
  * preliminary step of the offered command before R1 (commands of 3+ buttons). A CPU side chooses heavy
- * with probability level / 128 (plan 7.3). */
+ * with probability level / 128 (plan 7.3), twice that while the opponent owns more of the groove bar: a heavy
+ * knocks one of its lamps (NEW CE 2026-11-19, "ensure that cpu players utilize these new changes"). */
 int Combat_Intent(int side, int human)
 {
     MATCH_BSS;
@@ -91,7 +92,7 @@ int Combat_Intent(int side, int human)
         return 1;
     if (human)
         return S->command_len >= 3 && g_SideAnim[side].steps_entered >= S->command_len - 1 ? 2 : 1;
-    return (rand() & 127) < S->cpu_level ? 2 : 1;
+    return (rand() & 127) < Groove_HeavyLevel(side, S->cpu_level) ? 2 : 1;
 }
 
 /* D6d: pay for a launch. Classic: vanilla, the stock is the resource. Rebalance: a light costs one

@@ -88,11 +88,15 @@ def build(t):
                CB_GROOVE_EARLIEST_Q8=rng(gr['earliest_q8'], 1, 255, 'groove.earliest_q8'),
                CB_GROOVE_DEADLINE_Q8=rng(gr['deadline_q8'], gr['earliest_q8'], 255, 'groove.deadline_q8'),
                CB_GROOVE_DEADLINE_LAMPS=rng(gr['deadline_lamps'], 1, 8, 'groove.deadline_lamps'),
-               CB_GROOVE_HEAVY_KNOCKS=rng(gr['heavy_knocks'], 0, 3, 'groove.heavy_knocks'))
+               CB_GROOVE_HEAVY_KNOCKS=rng(gr['heavy_knocks'], 1, 1, 'groove.heavy_knocks (the code knocks one lamp)'))
     for k, side in (('p1', 1), ('p2', 2)):
         rgb = [rng(v, 0, 255, f'groove.tint.{k}') for v in gr['tint'][k]]
         out[f'CB_GROOVE_TINT_{side}'] = f'0x{rgb[2]:02X}{rgb[1]:02X}{rgb[0]:02X}'
         out[f'CB_GROOVE_CLUT_{side}'] = rng(gr['clut'][k], 0, 2, f'groove.clut.{k}')
+    out['CB_GROOVE_STEP_FRAMES'] = rng(gr['step_frames'], 1, 16, 'groove.step_frames')
+    for k in ('step', 'stop'):                  # common-bank sound ids (menu cursor 0x18, decide 0x17) and volumes
+        out[f'CB_GROOVE_SFX_{k.upper()}'] = rng(gr['sfx'][k], 0, 0x1F, f'groove.sfx.{k}')
+        out[f'CB_GROOVE_SFX_{k.upper()}_VOLUME'] = rng(gr['sfx'][k + '_volume'], 0, 127, f'groove.sfx.{k}_volume')
     st = t['status']
     out.update(CB_SIPHON_AWARDS=rng(st['siphon']['awards'], 1, 50, 'status.siphon.awards'),
                CB_SIPHON_CAP=rng(st['siphon']['cap'], 0, 30000, 'status.siphon.cap'))
