@@ -25,7 +25,12 @@ RULES = [dict(name='full bar from 40% (current, no shortcut)', open=9, earliest=
          dict(name='7+ lamps from 40%', open=7, earliest=102),
          dict(name='6+ lamps from 40%', open=6, earliest=102),
          dict(name='7+ lamps from 40%, until 85%', open=7, earliest=102, latest=218),
-         dict(name='8+ lamps from 35%', open=8, earliest=90)]
+         dict(name='8+ lamps from 35%', open=8, earliest=90),
+         # a cutoff by beats left, so a draw only opens while the whole 8-bar prize can still follow
+         dict(name='7+ lamps from 40%, 48+ beats left', open=7, earliest=102, left=48),
+         dict(name='6+ lamps from 40%, 48+ beats left', open=6, earliest=102, left=48),
+         dict(name='6+ lamps from 40%, 56+ beats left', open=6, earliest=102, left=56),
+         dict(name='6+ lamps from 35%, 48+ beats left', open=6, earliest=90, left=48)]
 ROULETTE_FRAMES = 150          # roulette and finale before the native chain can pay (about 2.5 s at 60 fps)
 
 
@@ -55,34 +60,49 @@ def replay(rs, rule):
             continue
         if rule.get('latest') and r['beat'] * 256 >= rule['latest'] * r['total_beats']:
             return None
-        share = [own.count(1), own.count(2)]
-        pay = None                     # first frame of a shared section with 8+ beats left, after the roulette
-        for j in range(k + ROULETTE_FRAMES, len(rs)):
-            if rs[j]['section'] == 3 and rs[j]['section_beats_left'] >= 8:
-                pay = j
-                break
-        final = rs[-1]['scores']
-        swing = 0.0                    # chance the 8 double bars change the final leader
-        if pay is not None:
-            end = min(len(rs) - 1, pay + 8 * 4 * 30)   # about 8 bars (30 frames a beat at 120 BPM)
-            earned = [rs[end]['scores'][s] - rs[pay]['scores'][s] for s in (0, 1)]
-            for side in (0, 1):
-                p = share[side] / lit
-                with_bonus = list(final)
-                with_bonus[side] += max(0, earned[side])
-                if leader(with_bonus) != leader(final):
-                    swing += p
-        return dict(progress=round(r['progress'], 3), lamps=lit, share=share, payable=pay is not None,
-                    leader_before=leader(r['scores']), lead_before=r['scores'][0] - r['scores'][1],
-                    p_win=[round(share[0] / lit, 3), round(share[1] / lit, 3)], swing=round(swing, 3),
-                    p_leader_wins=round(share[leader(r['scores'])] / lit, 3) if leader(r['scores']) is not None else None)
+        if rule.get('left') and r['total_beats'] - r['beat'] < rule['left']:
+            return None
+        return draw(rs, k, [own.count(1), own.count(2)])
     return None
 
 
+def draw(rs, k, share):
+    """A draw opening at row k on a bar of `share` lamps (P1, P2): when the native chain can pay, whether the whole
+    prize fits, each side's chance, and the expected chance that the 8 double bars change the final leader."""
+    r, lit = rs[k], sum(share)
+    pay = None                     # first frame of a shared section with 8+ beats left, after the roulette
+    for j in range(k + ROULETTE_FRAMES, len(rs)):
+        if rs[j]['section'] == 3 and rs[j]['section_beats_left'] >= 8:
+            pay = j
+            break
+    final = rs[-1]['scores']
+    swing = 0.0                    # chance the 8 double bars change the final leader
+    if pay is not None:
+        end = min(len(rs) - 1, pay + 8 * 4 * 30)   # about 8 bars (30 frames a beat at 120 BPM)
+        earned = [rs[end]['scores'][s] - rs[pay]['scores'][s] for s in (0, 1)]
+        for side in (0, 1):
+            p = share[side] / lit
+            with_bonus = list(final)
+            with_bonus[side] += max(0, earned[side])
+            if leader(with_bonus) != leader(final):
+                swing += p
+    # the whole prize: 8 bars (32 beats) of song left once the native chain pays
+    full = pay is not None and rs[pay]['total_beats'] - rs[pay]['beat'] >= 32
+    return dict(progress=round(r['progress'], 3), lamps=lit, share=share, payable=pay is not None, full_prize=full,
+                beats_left_at_pay=rs[pay]['total_beats'] - rs[pay]['beat'] if pay is not None else None,
+                leader_before=leader(r['scores']), lead_before=r['scores'][0] - r['scores'][1],
+                p_win=[round(share[0] / lit, 3), round(share[1] / lit, 3)], swing=round(swing, 3),
+                p_leader_wins=round(share[leader(r['scores'])] / lit, 3) if leader(r['scores']) is not None else None)
+
+
 def classic(rs):
+    """The retail lottery: the match (g_LampMatchPlayers 1/2/3), and whether its double bars were paid at all (a
+    match after the song's last shared section, or after the song, never pays)."""
     for r in rs:
         if r.get('sentinel') in (1, 2, 3):
-            return dict(progress=round(r['progress'], 3), winner=r['sentinel'])
+            paid = [x for x in rs if max(x.get('bonus') or [0]) > 0]
+            return dict(progress=round(r['progress'], 3), winner=r['sentinel'], paid=bool(paid),
+                        paid_progress=round(paid[0]['progress'], 3) if paid else None)
     return None
 
 
@@ -112,7 +132,8 @@ def main(argv):
     cl = [r for r in runs if r['kind'] == 'classic' and r['complete']]
     if cl:
         summary['vanilla lottery (CLASSIC)'] = dict(runs=len(cl), draws=sum(1 for r in cl if r['classic']),
-                                                    rate=round(sum(1 for r in cl if r['classic']) / len(cl), 3))
+                                                    rate=round(sum(1 for r in cl if r['classic']) / len(cl), 3),
+                                                    paid=sum(1 for r in cl if r['classic'] and r['classic']['paid']))
     tr = [r for r in runs if r['kind'] == 'trace' and r['complete']]
     for rule in RULES:
         got = [r['rules'][rule['name']] for r in tr]
@@ -122,6 +143,7 @@ def main(argv):
         summary[rule['name']] = dict(
             runs=len(tr), draws=len(draws), rate=round(len(draws) / len(tr), 3),
             payable=sum(1 for d in draws if d['payable']),
+            full_prize=sum(1 for d in draws if d['full_prize']),
             mean_progress=round(sum(d['progress'] for d in draws) / len(draws), 3) if draws else None,
             leader_win_chance=round(sum(d['p_leader_wins'] for d in draws if d['p_leader_wins'] is not None) /
                                     max(1, sum(1 for d in draws if d['p_leader_wins'] is not None)), 3),

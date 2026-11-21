@@ -1,0 +1,3695 @@
+{
+ "summary": {
+  "vanilla lottery (CLASSIC)": {
+   "runs": 20,
+   "draws": 7,
+   "rate": 0.35,
+   "paid": 4
+  },
+  "full bar from 40% (current, no shortcut)": {
+   "runs": 20,
+   "draws": 13,
+   "rate": 0.65,
+   "payable": 9,
+   "full_prize": 7,
+   "mean_progress": 0.732,
+   "leader_win_chance": 0.752,
+   "expected_lead_changes": 1.33
+  },
+  "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+   "runs": 20,
+   "draws": 18,
+   "rate": 0.9,
+   "payable": 16,
+   "full_prize": 12,
+   "mean_progress": 0.7,
+   "leader_win_chance": 0.726,
+   "expected_lead_changes": 2.21
+  },
+  "8+ lamps from 40%": {
+   "runs": 20,
+   "draws": 13,
+   "rate": 0.65,
+   "payable": 12,
+   "full_prize": 7,
+   "mean_progress": 0.701,
+   "leader_win_chance": 0.744,
+   "expected_lead_changes": 1.33
+  },
+  "7+ lamps from 40%": {
+   "runs": 20,
+   "draws": 14,
+   "rate": 0.7,
+   "payable": 13,
+   "full_prize": 9,
+   "mean_progress": 0.676,
+   "leader_win_chance": 0.765,
+   "expected_lead_changes": 1.52
+  },
+  "6+ lamps from 40%": {
+   "runs": 20,
+   "draws": 15,
+   "rate": 0.75,
+   "payable": 14,
+   "full_prize": 9,
+   "mean_progress": 0.678,
+   "leader_win_chance": 0.737,
+   "expected_lead_changes": 1.65
+  },
+  "7+ lamps from 40%, until 85%": {
+   "runs": 20,
+   "draws": 9,
+   "rate": 0.45,
+   "payable": 9,
+   "full_prize": 9,
+   "mean_progress": 0.539,
+   "leader_win_chance": 0.796,
+   "expected_lead_changes": 0.97
+  },
+  "8+ lamps from 35%": {
+   "runs": 20,
+   "draws": 13,
+   "rate": 0.65,
+   "payable": 12,
+   "full_prize": 7,
+   "mean_progress": 0.7,
+   "leader_win_chance": 0.723,
+   "expected_lead_changes": 1.6
+  },
+  "7+ lamps from 40%, 48+ beats left": {
+   "runs": 20,
+   "draws": 9,
+   "rate": 0.45,
+   "payable": 9,
+   "full_prize": 9,
+   "mean_progress": 0.539,
+   "leader_win_chance": 0.796,
+   "expected_lead_changes": 0.97
+  },
+  "6+ lamps from 40%, 48+ beats left": {
+   "runs": 20,
+   "draws": 9,
+   "rate": 0.45,
+   "payable": 9,
+   "full_prize": 9,
+   "mean_progress": 0.514,
+   "leader_win_chance": 0.792,
+   "expected_lead_changes": 1.04
+  },
+  "6+ lamps from 40%, 56+ beats left": {
+   "runs": 20,
+   "draws": 9,
+   "rate": 0.45,
+   "payable": 9,
+   "full_prize": 9,
+   "mean_progress": 0.514,
+   "leader_win_chance": 0.792,
+   "expected_lead_changes": 1.04
+  },
+  "6+ lamps from 35%, 48+ beats left": {
+   "runs": 20,
+   "draws": 9,
+   "rate": 0.45,
+   "payable": 9,
+   "full_prize": 9,
+   "mean_progress": 0.512,
+   "leader_win_chance": 0.762,
+   "expected_lead_changes": 1.3
+  }
+ },
+ "runs": [
+  {
+   "run": "20261121T182929Z_1f4b3673",
+   "kind": "trace",
+   "scenario": [
+    "expert",
+    "expert"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    0,
+    7
+   ],
+   "stage": 0,
+   "complete": true,
+   "final": [
+    31770,
+    32820
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 0.479,
+     "lamps": 9,
+     "share": [
+      3,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 141,
+     "leader_before": 1,
+     "lead_before": -870,
+     "p_win": [
+      0.333,
+      0.667
+     ],
+     "swing": 0.333,
+     "p_leader_wins": 0.667
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.479,
+     "lamps": 9,
+     "share": [
+      3,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 141,
+     "leader_before": 1,
+     "lead_before": -870,
+     "p_win": [
+      0.333,
+      0.667
+     ],
+     "swing": 0.333,
+     "p_leader_wins": 0.667
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.479,
+     "lamps": 9,
+     "share": [
+      3,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 141,
+     "leader_before": 1,
+     "lead_before": -870,
+     "p_win": [
+      0.333,
+      0.667
+     ],
+     "swing": 0.333,
+     "p_leader_wins": 0.667
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.464,
+     "lamps": 7,
+     "share": [
+      3,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 145,
+     "leader_before": 1,
+     "lead_before": -870,
+     "p_win": [
+      0.429,
+      0.571
+     ],
+     "swing": 0.429,
+     "p_leader_wins": 0.571
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.464,
+     "lamps": 7,
+     "share": [
+      3,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 145,
+     "leader_before": 1,
+     "lead_before": -870,
+     "p_win": [
+      0.429,
+      0.571
+     ],
+     "swing": 0.429,
+     "p_leader_wins": 0.571
+    },
+    "7+ lamps from 40%, until 85%": {
+     "progress": 0.464,
+     "lamps": 7,
+     "share": [
+      3,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 145,
+     "leader_before": 1,
+     "lead_before": -870,
+     "p_win": [
+      0.429,
+      0.571
+     ],
+     "swing": 0.429,
+     "p_leader_wins": 0.571
+    },
+    "8+ lamps from 35%": {
+     "progress": 0.479,
+     "lamps": 9,
+     "share": [
+      3,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 141,
+     "leader_before": 1,
+     "lead_before": -870,
+     "p_win": [
+      0.333,
+      0.667
+     ],
+     "swing": 0.333,
+     "p_leader_wins": 0.667
+    },
+    "7+ lamps from 40%, 48+ beats left": {
+     "progress": 0.464,
+     "lamps": 7,
+     "share": [
+      3,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 145,
+     "leader_before": 1,
+     "lead_before": -870,
+     "p_win": [
+      0.429,
+      0.571
+     ],
+     "swing": 0.429,
+     "p_leader_wins": 0.571
+    },
+    "6+ lamps from 40%, 48+ beats left": {
+     "progress": 0.464,
+     "lamps": 7,
+     "share": [
+      3,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 145,
+     "leader_before": 1,
+     "lead_before": -870,
+     "p_win": [
+      0.429,
+      0.571
+     ],
+     "swing": 0.429,
+     "p_leader_wins": 0.571
+    },
+    "6+ lamps from 40%, 56+ beats left": {
+     "progress": 0.464,
+     "lamps": 7,
+     "share": [
+      3,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 145,
+     "leader_before": 1,
+     "lead_before": -870,
+     "p_win": [
+      0.429,
+      0.571
+     ],
+     "swing": 0.429,
+     "p_leader_wins": 0.571
+    },
+    "6+ lamps from 35%, 48+ beats left": {
+     "progress": 0.464,
+     "lamps": 7,
+     "share": [
+      3,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 145,
+     "leader_before": 1,
+     "lead_before": -870,
+     "p_win": [
+      0.429,
+      0.571
+     ],
+     "swing": 0.429,
+     "p_leader_wins": 0.571
+    }
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T183401Z_df01f813",
+   "kind": "classic",
+   "scenario": [
+    "expert",
+    "expert"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    0,
+    7
+   ],
+   "stage": 0,
+   "complete": true,
+   "final": [
+    31470,
+    32640
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T183834Z_d3641521",
+   "kind": "trace",
+   "scenario": [
+    "accurate",
+    "accurate"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    2,
+    5
+   ],
+   "stage": 2,
+   "complete": true,
+   "final": [
+    39390,
+    38400
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 0.4,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1440,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.4,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1440,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.4,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1440,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.4,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1440,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.4,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1440,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "7+ lamps from 40%, until 85%": {
+     "progress": 0.4,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1440,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "8+ lamps from 35%": {
+     "progress": 0.381,
+     "lamps": 8,
+     "share": [
+      5,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1860,
+     "p_win": [
+      0.625,
+      0.375
+     ],
+     "swing": 0.375,
+     "p_leader_wins": 0.625
+    },
+    "7+ lamps from 40%, 48+ beats left": {
+     "progress": 0.4,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1440,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "6+ lamps from 40%, 48+ beats left": {
+     "progress": 0.4,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1440,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "6+ lamps from 40%, 56+ beats left": {
+     "progress": 0.4,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1440,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "6+ lamps from 35%, 48+ beats left": {
+     "progress": 0.381,
+     "lamps": 8,
+     "share": [
+      5,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1860,
+     "p_win": [
+      0.625,
+      0.375
+     ],
+     "swing": 0.375,
+     "p_leader_wins": 0.625
+    }
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T184321Z_e3ed2231",
+   "kind": "classic",
+   "scenario": [
+    "accurate",
+    "accurate"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    2,
+    5
+   ],
+   "stage": 2,
+   "complete": true,
+   "final": [
+    36990,
+    36570
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T184808Z_f979dc8f",
+   "kind": "trace",
+   "scenario": [
+    "accurate",
+    "good"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    8,
+    12
+   ],
+   "stage": 8,
+   "complete": true,
+   "final": [
+    36360,
+    26250
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 0.523,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 80,
+     "leader_before": 0,
+     "lead_before": 4260,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.523,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 80,
+     "leader_before": 0,
+     "lead_before": 4260,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.523,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 80,
+     "leader_before": 0,
+     "lead_before": 4260,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.523,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 80,
+     "leader_before": 0,
+     "lead_before": 4260,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.508,
+     "lamps": 6,
+     "share": [
+      5,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 80,
+     "leader_before": 0,
+     "lead_before": 4980,
+     "p_win": [
+      0.833,
+      0.167
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.833
+    },
+    "7+ lamps from 40%, until 85%": {
+     "progress": 0.523,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 80,
+     "leader_before": 0,
+     "lead_before": 4260,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "8+ lamps from 35%": {
+     "progress": 0.523,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 80,
+     "leader_before": 0,
+     "lead_before": 4260,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "7+ lamps from 40%, 48+ beats left": {
+     "progress": 0.523,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 80,
+     "leader_before": 0,
+     "lead_before": 4260,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "6+ lamps from 40%, 48+ beats left": {
+     "progress": 0.508,
+     "lamps": 6,
+     "share": [
+      5,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 80,
+     "leader_before": 0,
+     "lead_before": 4980,
+     "p_win": [
+      0.833,
+      0.167
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.833
+    },
+    "6+ lamps from 40%, 56+ beats left": {
+     "progress": 0.508,
+     "lamps": 6,
+     "share": [
+      5,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 80,
+     "leader_before": 0,
+     "lead_before": 4980,
+     "p_win": [
+      0.833,
+      0.167
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.833
+    },
+    "6+ lamps from 35%, 48+ beats left": {
+     "progress": 0.508,
+     "lamps": 6,
+     "share": [
+      5,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 80,
+     "leader_before": 0,
+     "lead_before": 4980,
+     "p_win": [
+      0.833,
+      0.167
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.833
+    }
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T185252Z_0714c07e",
+   "kind": "classic",
+   "scenario": [
+    "accurate",
+    "good"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    8,
+    12
+   ],
+   "stage": 8,
+   "complete": true,
+   "final": [
+    39840,
+    25080
+   ],
+   "classic": {
+    "progress": 0.82,
+    "winner": 1,
+    "paid": true,
+    "paid_progress": 0.832
+   }
+  },
+  {
+   "run": "20261121T185736Z_0f149765",
+   "kind": "trace",
+   "scenario": [
+    "good",
+    "good"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    4,
+    9
+   ],
+   "stage": 4,
+   "complete": true,
+   "final": [
+    32820,
+    29940
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 0.651,
+     "lamps": 9,
+     "share": [
+      6,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 36,
+     "leader_before": 0,
+     "lead_before": 4140,
+     "p_win": [
+      0.667,
+      0.333
+     ],
+     "swing": 0.333,
+     "p_leader_wins": 0.667
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.651,
+     "lamps": 7,
+     "share": [
+      4,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 36,
+     "leader_before": 0,
+     "lead_before": 4140,
+     "p_win": [
+      0.571,
+      0.429
+     ],
+     "swing": 0.429,
+     "p_leader_wins": 0.571
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.651,
+     "lamps": 9,
+     "share": [
+      6,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 36,
+     "leader_before": 0,
+     "lead_before": 4140,
+     "p_win": [
+      0.667,
+      0.333
+     ],
+     "swing": 0.333,
+     "p_leader_wins": 0.667
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.637,
+     "lamps": 7,
+     "share": [
+      4,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 36,
+     "leader_before": 0,
+     "lead_before": 1740,
+     "p_win": [
+      0.571,
+      0.429
+     ],
+     "swing": 0.429,
+     "p_leader_wins": 0.571
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.541,
+     "lamps": 6,
+     "share": [
+      3,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1080,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.5,
+     "p_leader_wins": 0.5
+    },
+    "7+ lamps from 40%, until 85%": {
+     "progress": 0.637,
+     "lamps": 7,
+     "share": [
+      4,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 36,
+     "leader_before": 0,
+     "lead_before": 1740,
+     "p_win": [
+      0.571,
+      0.429
+     ],
+     "swing": 0.429,
+     "p_leader_wins": 0.571
+    },
+    "8+ lamps from 35%": {
+     "progress": 0.651,
+     "lamps": 9,
+     "share": [
+      6,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 36,
+     "leader_before": 0,
+     "lead_before": 4140,
+     "p_win": [
+      0.667,
+      0.333
+     ],
+     "swing": 0.333,
+     "p_leader_wins": 0.667
+    },
+    "7+ lamps from 40%, 48+ beats left": {
+     "progress": 0.637,
+     "lamps": 7,
+     "share": [
+      4,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 36,
+     "leader_before": 0,
+     "lead_before": 1740,
+     "p_win": [
+      0.571,
+      0.429
+     ],
+     "swing": 0.429,
+     "p_leader_wins": 0.571
+    },
+    "6+ lamps from 40%, 48+ beats left": {
+     "progress": 0.541,
+     "lamps": 6,
+     "share": [
+      3,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1080,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.5,
+     "p_leader_wins": 0.5
+    },
+    "6+ lamps from 40%, 56+ beats left": {
+     "progress": 0.541,
+     "lamps": 6,
+     "share": [
+      3,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1080,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.5,
+     "p_leader_wins": 0.5
+    },
+    "6+ lamps from 35%, 48+ beats left": {
+     "progress": 0.541,
+     "lamps": 6,
+     "share": [
+      3,
+      3
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 1080,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.5,
+     "p_leader_wins": 0.5
+    }
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T190212Z_eefcefea",
+   "kind": "classic",
+   "scenario": [
+    "good",
+    "good"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    4,
+    9
+   ],
+   "stage": 4,
+   "complete": true,
+   "final": [
+    29040,
+    27690
+   ],
+   "classic": {
+    "progress": 1.003,
+    "winner": 2,
+    "paid": false,
+    "paid_progress": null
+   }
+  },
+  {
+   "run": "20261121T190647Z_70f1d659",
+   "kind": "trace",
+   "scenario": [
+    "good",
+    "beginner"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    1,
+    3
+   ],
+   "stage": 1,
+   "complete": true,
+   "final": [
+    27420,
+    10470
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 0.977,
+     "lamps": 9,
+     "share": [
+      9,
+      0
+     ],
+     "payable": false,
+     "full_prize": false,
+     "beats_left_at_pay": null,
+     "leader_before": 0,
+     "lead_before": 16440,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.84,
+     "lamps": 3,
+     "share": [
+      3,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 36,
+     "leader_before": 0,
+     "lead_before": 13230,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.867,
+     "lamps": 8,
+     "share": [
+      8,
+      0
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 28,
+     "leader_before": 0,
+     "lead_before": 15240,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.867,
+     "lamps": 8,
+     "share": [
+      8,
+      0
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 28,
+     "leader_before": 0,
+     "lead_before": 15240,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.867,
+     "lamps": 8,
+     "share": [
+      8,
+      0
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 28,
+     "leader_before": 0,
+     "lead_before": 15240,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "7+ lamps from 40%, until 85%": null,
+    "8+ lamps from 35%": {
+     "progress": 0.867,
+     "lamps": 8,
+     "share": [
+      8,
+      0
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 28,
+     "leader_before": 0,
+     "lead_before": 15240,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "7+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 56+ beats left": null,
+    "6+ lamps from 35%, 48+ beats left": null
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T191044Z_8f29bddf",
+   "kind": "classic",
+   "scenario": [
+    "good",
+    "beginner"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    1,
+    3
+   ],
+   "stage": 1,
+   "complete": true,
+   "final": [
+    27840,
+    9540
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T191440Z_435bdb2f",
+   "kind": "trace",
+   "scenario": [
+    "beginner",
+    "beginner"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    10,
+    13
+   ],
+   "stage": 10,
+   "complete": true,
+   "final": [
+    12780,
+    10320
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": null,
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": null,
+    "8+ lamps from 40%": null,
+    "7+ lamps from 40%": null,
+    "6+ lamps from 40%": null,
+    "7+ lamps from 40%, until 85%": null,
+    "8+ lamps from 35%": null,
+    "7+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 56+ beats left": null,
+    "6+ lamps from 35%, 48+ beats left": null
+   },
+   "max_lamps": 1
+  },
+  {
+   "run": "20261121T191906Z_fbd946e1",
+   "kind": "classic",
+   "scenario": [
+    "beginner",
+    "beginner"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    10,
+    13
+   ],
+   "stage": 10,
+   "complete": true,
+   "final": [
+    12390,
+    10020
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T192330Z_b233dd84",
+   "kind": "trace",
+   "scenario": [
+    "accurate",
+    "beginner"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    6,
+    11
+   ],
+   "stage": 6,
+   "complete": true,
+   "final": [
+    21240,
+    7920
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": null,
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.677,
+     "lamps": 4,
+     "share": [
+      4,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 58,
+     "leader_before": 0,
+     "lead_before": 10170,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "8+ lamps from 40%": null,
+    "7+ lamps from 40%": {
+     "progress": 0.698,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 54,
+     "leader_before": 0,
+     "lead_before": 9810,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.698,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 54,
+     "leader_before": 0,
+     "lead_before": 9810,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "7+ lamps from 40%, until 85%": {
+     "progress": 0.698,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 54,
+     "leader_before": 0,
+     "lead_before": 9810,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "8+ lamps from 35%": null,
+    "7+ lamps from 40%, 48+ beats left": {
+     "progress": 0.698,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 54,
+     "leader_before": 0,
+     "lead_before": 9810,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "6+ lamps from 40%, 48+ beats left": {
+     "progress": 0.698,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 54,
+     "leader_before": 0,
+     "lead_before": 9810,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "6+ lamps from 40%, 56+ beats left": {
+     "progress": 0.698,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 54,
+     "leader_before": 0,
+     "lead_before": 9810,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "6+ lamps from 35%, 48+ beats left": {
+     "progress": 0.698,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 54,
+     "leader_before": 0,
+     "lead_before": 9810,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    }
+   },
+   "max_lamps": 7
+  },
+  {
+   "run": "20261121T192726Z_511e384b",
+   "kind": "classic",
+   "scenario": [
+    "accurate",
+    "beginner"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    6,
+    11
+   ],
+   "stage": 6,
+   "complete": true,
+   "final": [
+    19290,
+    7440
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T193123Z_21a0b60a",
+   "kind": "trace",
+   "scenario": [
+    "no_input",
+    "no_input"
+   ],
+   "cpu": [
+    40,
+    40
+   ],
+   "characters": [
+    14,
+    15
+   ],
+   "stage": 14,
+   "complete": true,
+   "final": [
+    16750,
+    19130
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": null,
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.892,
+     "lamps": 3,
+     "share": [
+      2,
+      1
+     ],
+     "payable": false,
+     "full_prize": false,
+     "beats_left_at_pay": null,
+     "leader_before": 1,
+     "lead_before": -1600,
+     "p_win": [
+      0.667,
+      0.333
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.333
+    },
+    "8+ lamps from 40%": null,
+    "7+ lamps from 40%": null,
+    "6+ lamps from 40%": null,
+    "7+ lamps from 40%, until 85%": null,
+    "8+ lamps from 35%": null,
+    "7+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 56+ beats left": null,
+    "6+ lamps from 35%, 48+ beats left": null
+   },
+   "max_lamps": 3
+  },
+  {
+   "run": "20261121T193619Z_2c13f573",
+   "kind": "classic",
+   "scenario": [
+    "no_input",
+    "no_input"
+   ],
+   "cpu": [
+    40,
+    40
+   ],
+   "characters": [
+    14,
+    15
+   ],
+   "stage": 14,
+   "complete": true,
+   "final": [
+    18210,
+    18180
+   ],
+   "classic": {
+    "progress": 0.875,
+    "winner": 1,
+    "paid": false,
+    "paid_progress": null
+   }
+  },
+  {
+   "run": "20261121T194116Z_9490a791",
+   "kind": "trace",
+   "scenario": [
+    "no_input",
+    "no_input"
+   ],
+   "cpu": [
+    80,
+    80
+   ],
+   "characters": [
+    16,
+    17
+   ],
+   "stage": 16,
+   "complete": true,
+   "final": [
+    24860,
+    17860
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": null,
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.934,
+     "lamps": 3,
+     "share": [
+      0,
+      3
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 12,
+     "leader_before": 0,
+     "lead_before": 6010,
+     "p_win": [
+      0.0,
+      1.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.0
+    },
+    "8+ lamps from 40%": null,
+    "7+ lamps from 40%": null,
+    "6+ lamps from 40%": {
+     "progress": 0.949,
+     "lamps": 6,
+     "share": [
+      0,
+      6
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 8,
+     "leader_before": 0,
+     "lead_before": 6430,
+     "p_win": [
+      0.0,
+      1.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.0
+    },
+    "7+ lamps from 40%, until 85%": null,
+    "8+ lamps from 35%": null,
+    "7+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 56+ beats left": null,
+    "6+ lamps from 35%, 48+ beats left": null
+   },
+   "max_lamps": 6
+  },
+  {
+   "run": "20261121T194616Z_48e2a686",
+   "kind": "classic",
+   "scenario": [
+    "no_input",
+    "no_input"
+   ],
+   "cpu": [
+    80,
+    80
+   ],
+   "characters": [
+    16,
+    17
+   ],
+   "stage": 16,
+   "complete": true,
+   "final": [
+    26790,
+    24810
+   ],
+   "classic": {
+    "progress": 1.004,
+    "winner": 3,
+    "paid": false,
+    "paid_progress": null
+   }
+  },
+  {
+   "run": "20261121T195140Z_21d79ebd",
+   "kind": "trace",
+   "scenario": [
+    "no_input",
+    "no_input"
+   ],
+   "cpu": [
+    100,
+    100
+   ],
+   "characters": [
+    5,
+    2
+   ],
+   "stage": 5,
+   "complete": true,
+   "final": [
+    23480,
+    26140
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 0.908,
+     "lamps": 9,
+     "share": [
+      1,
+      8
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 17,
+     "leader_before": 1,
+     "lead_before": -4220,
+     "p_win": [
+      0.111,
+      0.889
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.65,
+     "lamps": 4,
+     "share": [
+      2,
+      2
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 1820,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.5
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.908,
+     "lamps": 9,
+     "share": [
+      1,
+      8
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 17,
+     "leader_before": 1,
+     "lead_before": -4220,
+     "p_win": [
+      0.111,
+      0.889
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.908,
+     "lamps": 9,
+     "share": [
+      1,
+      8
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 17,
+     "leader_before": 1,
+     "lead_before": -4220,
+     "p_win": [
+      0.111,
+      0.889
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.892,
+     "lamps": 6,
+     "share": [
+      1,
+      5
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 21,
+     "leader_before": 1,
+     "lead_before": -4730,
+     "p_win": [
+      0.167,
+      0.833
+     ],
+     "swing": 0.167,
+     "p_leader_wins": 0.833
+    },
+    "7+ lamps from 40%, until 85%": null,
+    "8+ lamps from 35%": {
+     "progress": 0.908,
+     "lamps": 9,
+     "share": [
+      1,
+      8
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 17,
+     "leader_before": 1,
+     "lead_before": -4220,
+     "p_win": [
+      0.111,
+      0.889
+     ],
+     "swing": 0.111,
+     "p_leader_wins": 0.889
+    },
+    "7+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 56+ beats left": null,
+    "6+ lamps from 35%, 48+ beats left": null
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T195800Z_c4345773",
+   "kind": "classic",
+   "scenario": [
+    "no_input",
+    "no_input"
+   ],
+   "cpu": [
+    100,
+    100
+   ],
+   "characters": [
+    5,
+    2
+   ],
+   "stage": 5,
+   "complete": true,
+   "final": [
+    18170,
+    25540
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T201135Z_f7b16acd",
+   "kind": "trace",
+   "scenario": [
+    "accurate",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    40
+   ],
+   "characters": [
+    3,
+    9
+   ],
+   "stage": 3,
+   "complete": true,
+   "final": [
+    31060,
+    25490
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 0.678,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 8560,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.651,
+     "lamps": 8,
+     "share": [
+      7,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 7750,
+     "p_win": [
+      0.875,
+      0.125
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.875
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.493,
+     "lamps": 8,
+     "share": [
+      7,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 5260,
+     "p_win": [
+      0.875,
+      0.125
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.875
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.441,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 7680,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.441,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 7680,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "7+ lamps from 40%, until 85%": {
+     "progress": 0.441,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 7680,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "8+ lamps from 35%": {
+     "progress": 0.493,
+     "lamps": 8,
+     "share": [
+      7,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 5260,
+     "p_win": [
+      0.875,
+      0.125
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.875
+    },
+    "7+ lamps from 40%, 48+ beats left": {
+     "progress": 0.441,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 7680,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "6+ lamps from 40%, 48+ beats left": {
+     "progress": 0.441,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 7680,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "6+ lamps from 40%, 56+ beats left": {
+     "progress": 0.441,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 7680,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "6+ lamps from 35%, 48+ beats left": {
+     "progress": 0.441,
+     "lamps": 7,
+     "share": [
+      7,
+      0
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 128,
+     "leader_before": 0,
+     "lead_before": 7680,
+     "p_win": [
+      1.0,
+      0.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    }
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T202004Z_6f14d6db",
+   "kind": "trace",
+   "scenario": [
+    "accurate",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    80
+   ],
+   "characters": [
+    7,
+    1
+   ],
+   "stage": 7,
+   "complete": true,
+   "final": [
+    23650,
+    22820
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": null,
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.801,
+     "lamps": 3,
+     "share": [
+      1,
+      2
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 16,
+     "leader_before": 1,
+     "lead_before": -640,
+     "p_win": [
+      0.333,
+      0.667
+     ],
+     "swing": 0.667,
+     "p_leader_wins": 0.667
+    },
+    "8+ lamps from 40%": null,
+    "7+ lamps from 40%": null,
+    "6+ lamps from 40%": null,
+    "7+ lamps from 40%, until 85%": null,
+    "8+ lamps from 35%": null,
+    "7+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 56+ beats left": null,
+    "6+ lamps from 35%, 48+ beats left": null
+   },
+   "max_lamps": 4
+  },
+  {
+   "run": "20261121T202842Z_af6d3abb",
+   "kind": "trace",
+   "scenario": [
+    "accurate",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    100
+   ],
+   "characters": [
+    9,
+    4
+   ],
+   "stage": 9,
+   "complete": true,
+   "final": [
+    37610,
+    33220
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 0.467,
+     "lamps": 9,
+     "share": [
+      7,
+      2
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 188,
+     "leader_before": 0,
+     "lead_before": 1210,
+     "p_win": [
+      0.778,
+      0.222
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.778
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.467,
+     "lamps": 9,
+     "share": [
+      7,
+      2
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 188,
+     "leader_before": 0,
+     "lead_before": 1210,
+     "p_win": [
+      0.778,
+      0.222
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.778
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.456,
+     "lamps": 8,
+     "share": [
+      4,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 192,
+     "leader_before": 0,
+     "lead_before": 1600,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.5
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.456,
+     "lamps": 8,
+     "share": [
+      4,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 192,
+     "leader_before": 0,
+     "lead_before": 1600,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.5
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.456,
+     "lamps": 8,
+     "share": [
+      4,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 192,
+     "leader_before": 0,
+     "lead_before": 1600,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.5
+    },
+    "7+ lamps from 40%, until 85%": {
+     "progress": 0.456,
+     "lamps": 8,
+     "share": [
+      4,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 192,
+     "leader_before": 0,
+     "lead_before": 1600,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.5
+    },
+    "8+ lamps from 35%": {
+     "progress": 0.456,
+     "lamps": 8,
+     "share": [
+      4,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 192,
+     "leader_before": 0,
+     "lead_before": 1600,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.5
+    },
+    "7+ lamps from 40%, 48+ beats left": {
+     "progress": 0.456,
+     "lamps": 8,
+     "share": [
+      4,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 192,
+     "leader_before": 0,
+     "lead_before": 1600,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.5
+    },
+    "6+ lamps from 40%, 48+ beats left": {
+     "progress": 0.456,
+     "lamps": 8,
+     "share": [
+      4,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 192,
+     "leader_before": 0,
+     "lead_before": 1600,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.5
+    },
+    "6+ lamps from 40%, 56+ beats left": {
+     "progress": 0.456,
+     "lamps": 8,
+     "share": [
+      4,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 192,
+     "leader_before": 0,
+     "lead_before": 1600,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.5
+    },
+    "6+ lamps from 35%, 48+ beats left": {
+     "progress": 0.456,
+     "lamps": 8,
+     "share": [
+      4,
+      4
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 192,
+     "leader_before": 0,
+     "lead_before": 1600,
+     "p_win": [
+      0.5,
+      0.5
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.5
+    }
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T203936Z_6d562a30",
+   "kind": "trace",
+   "scenario": [
+    "good",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    40
+   ],
+   "characters": [
+    11,
+    0
+   ],
+   "stage": 11,
+   "complete": true,
+   "final": [
+    29140,
+    22400
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 1.003,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": false,
+     "full_prize": false,
+     "beats_left_at_pay": null,
+     "leader_before": 0,
+     "lead_before": 6740,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.894,
+     "lamps": 3,
+     "share": [
+      2,
+      1
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 28,
+     "leader_before": 0,
+     "lead_before": 4190,
+     "p_win": [
+      0.667,
+      0.333
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.667
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.919,
+     "lamps": 8,
+     "share": [
+      7,
+      1
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 20,
+     "leader_before": 0,
+     "lead_before": 5720,
+     "p_win": [
+      0.875,
+      0.125
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.875
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.919,
+     "lamps": 8,
+     "share": [
+      7,
+      1
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 20,
+     "leader_before": 0,
+     "lead_before": 5720,
+     "p_win": [
+      0.875,
+      0.125
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.875
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.919,
+     "lamps": 8,
+     "share": [
+      7,
+      1
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 20,
+     "leader_before": 0,
+     "lead_before": 5720,
+     "p_win": [
+      0.875,
+      0.125
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.875
+    },
+    "7+ lamps from 40%, until 85%": null,
+    "8+ lamps from 35%": {
+     "progress": 0.919,
+     "lamps": 8,
+     "share": [
+      7,
+      1
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 20,
+     "leader_before": 0,
+     "lead_before": 5720,
+     "p_win": [
+      0.875,
+      0.125
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.875
+    },
+    "7+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 56+ beats left": null,
+    "6+ lamps from 35%, 48+ beats left": null
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T204949Z_f3eb6b42",
+   "kind": "trace",
+   "scenario": [
+    "good",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    80
+   ],
+   "characters": [
+    12,
+    6
+   ],
+   "stage": 12,
+   "complete": true,
+   "final": [
+    22400,
+    22840
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 1.004,
+     "lamps": 9,
+     "share": [
+      7,
+      2
+     ],
+     "payable": false,
+     "full_prize": false,
+     "beats_left_at_pay": null,
+     "leader_before": 1,
+     "lead_before": -440,
+     "p_win": [
+      0.778,
+      0.222
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.222
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.879,
+     "lamps": 3,
+     "share": [
+      1,
+      2
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 29,
+     "leader_before": 1,
+     "lead_before": -2900,
+     "p_win": [
+      0.333,
+      0.667
+     ],
+     "swing": 0.333,
+     "p_leader_wins": 0.667
+    },
+    "8+ lamps from 40%": {
+     "progress": 1.004,
+     "lamps": 9,
+     "share": [
+      7,
+      2
+     ],
+     "payable": false,
+     "full_prize": false,
+     "beats_left_at_pay": null,
+     "leader_before": 1,
+     "lead_before": -440,
+     "p_win": [
+      0.778,
+      0.222
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.222
+    },
+    "7+ lamps from 40%": {
+     "progress": 1.004,
+     "lamps": 9,
+     "share": [
+      7,
+      2
+     ],
+     "payable": false,
+     "full_prize": false,
+     "beats_left_at_pay": null,
+     "leader_before": 1,
+     "lead_before": -440,
+     "p_win": [
+      0.778,
+      0.222
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.222
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.993,
+     "lamps": 6,
+     "share": [
+      4,
+      2
+     ],
+     "payable": false,
+     "full_prize": false,
+     "beats_left_at_pay": null,
+     "leader_before": 0,
+     "lead_before": 70,
+     "p_win": [
+      0.667,
+      0.333
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.667
+    },
+    "7+ lamps from 40%, until 85%": null,
+    "8+ lamps from 35%": {
+     "progress": 1.004,
+     "lamps": 9,
+     "share": [
+      7,
+      2
+     ],
+     "payable": false,
+     "full_prize": false,
+     "beats_left_at_pay": null,
+     "leader_before": 1,
+     "lead_before": -440,
+     "p_win": [
+      0.778,
+      0.222
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.222
+    },
+    "7+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 56+ beats left": null,
+    "6+ lamps from 35%, 48+ beats left": null
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T205907Z_0d59561f",
+   "kind": "trace",
+   "scenario": [
+    "good",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    100
+   ],
+   "characters": [
+    13,
+    8
+   ],
+   "stage": 13,
+   "complete": true,
+   "final": [
+    19875,
+    25995
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 0.959,
+     "lamps": 9,
+     "share": [
+      4,
+      5
+     ],
+     "payable": false,
+     "full_prize": false,
+     "beats_left_at_pay": null,
+     "leader_before": 1,
+     "lead_before": -6030,
+     "p_win": [
+      0.444,
+      0.556
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.556
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.652,
+     "lamps": 6,
+     "share": [
+      0,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 44,
+     "leader_before": 1,
+     "lead_before": -5970,
+     "p_win": [
+      0.0,
+      1.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.943,
+     "lamps": 8,
+     "share": [
+      2,
+      6
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 9,
+     "leader_before": 1,
+     "lead_before": -6030,
+     "p_win": [
+      0.25,
+      0.75
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.75
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.68,
+     "lamps": 7,
+     "share": [
+      1,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 44,
+     "leader_before": 1,
+     "lead_before": -6000,
+     "p_win": [
+      0.143,
+      0.857
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.857
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.582,
+     "lamps": 6,
+     "share": [
+      0,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 97,
+     "leader_before": 1,
+     "lead_before": -5552,
+     "p_win": [
+      0.0,
+      1.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "7+ lamps from 40%, until 85%": {
+     "progress": 0.68,
+     "lamps": 7,
+     "share": [
+      1,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 44,
+     "leader_before": 1,
+     "lead_before": -6000,
+     "p_win": [
+      0.143,
+      0.857
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.857
+    },
+    "8+ lamps from 35%": {
+     "progress": 0.943,
+     "lamps": 8,
+     "share": [
+      2,
+      6
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 9,
+     "leader_before": 1,
+     "lead_before": -6030,
+     "p_win": [
+      0.25,
+      0.75
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.75
+    },
+    "7+ lamps from 40%, 48+ beats left": {
+     "progress": 0.68,
+     "lamps": 7,
+     "share": [
+      1,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 44,
+     "leader_before": 1,
+     "lead_before": -6000,
+     "p_win": [
+      0.143,
+      0.857
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.857
+    },
+    "6+ lamps from 40%, 48+ beats left": {
+     "progress": 0.582,
+     "lamps": 6,
+     "share": [
+      0,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 97,
+     "leader_before": 1,
+     "lead_before": -5552,
+     "p_win": [
+      0.0,
+      1.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "6+ lamps from 40%, 56+ beats left": {
+     "progress": 0.582,
+     "lamps": 6,
+     "share": [
+      0,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 97,
+     "leader_before": 1,
+     "lead_before": -5552,
+     "p_win": [
+      0.0,
+      1.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "6+ lamps from 35%, 48+ beats left": {
+     "progress": 0.582,
+     "lamps": 6,
+     "share": [
+      0,
+      6
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 97,
+     "leader_before": 1,
+     "lead_before": -5552,
+     "p_win": [
+      0.0,
+      1.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    }
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T210909Z_b9028390",
+   "kind": "trace",
+   "scenario": [
+    "beginner",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    40
+   ],
+   "characters": [
+    15,
+    10
+   ],
+   "stage": 15,
+   "complete": true,
+   "final": [
+    8610,
+    15030
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": null,
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": null,
+    "8+ lamps from 40%": null,
+    "7+ lamps from 40%": null,
+    "6+ lamps from 40%": null,
+    "7+ lamps from 40%, until 85%": null,
+    "8+ lamps from 35%": null,
+    "7+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 56+ beats left": null,
+    "6+ lamps from 35%, 48+ beats left": null
+   },
+   "max_lamps": 1
+  },
+  {
+   "run": "20261121T211804Z_a30462ca",
+   "kind": "trace",
+   "scenario": [
+    "beginner",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    80
+   ],
+   "characters": [
+    2,
+    14
+   ],
+   "stage": 2,
+   "complete": true,
+   "final": [
+    10200,
+    27750
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": null,
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 1.003,
+     "lamps": 4,
+     "share": [
+      0,
+      4
+     ],
+     "payable": false,
+     "full_prize": false,
+     "beats_left_at_pay": null,
+     "leader_before": 1,
+     "lead_before": -17550,
+     "p_win": [
+      0.0,
+      1.0
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 1.0
+    },
+    "8+ lamps from 40%": null,
+    "7+ lamps from 40%": null,
+    "6+ lamps from 40%": null,
+    "7+ lamps from 40%, until 85%": null,
+    "8+ lamps from 35%": null,
+    "7+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 56+ beats left": null,
+    "6+ lamps from 35%, 48+ beats left": null
+   },
+   "max_lamps": 4
+  },
+  {
+   "run": "20261121T213038Z_f5a11d98",
+   "kind": "trace",
+   "scenario": [
+    "good",
+    "good"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    17,
+    12
+   ],
+   "stage": 0,
+   "complete": true,
+   "final": [
+    27120,
+    24870
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 0.921,
+     "lamps": 9,
+     "share": [
+      5,
+      4
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 17,
+     "leader_before": 0,
+     "lead_before": 2250,
+     "p_win": [
+      0.556,
+      0.444
+     ],
+     "swing": 0.444,
+     "p_leader_wins": 0.556
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.65,
+     "lamps": 3,
+     "share": [
+      2,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 56,
+     "leader_before": 0,
+     "lead_before": 3720,
+     "p_win": [
+      0.667,
+      0.333
+     ],
+     "swing": 0.333,
+     "p_leader_wins": 0.667
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.921,
+     "lamps": 9,
+     "share": [
+      5,
+      4
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 17,
+     "leader_before": 0,
+     "lead_before": 2250,
+     "p_win": [
+      0.556,
+      0.444
+     ],
+     "swing": 0.444,
+     "p_leader_wins": 0.556
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.921,
+     "lamps": 9,
+     "share": [
+      5,
+      4
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 17,
+     "leader_before": 0,
+     "lead_before": 2250,
+     "p_win": [
+      0.556,
+      0.444
+     ],
+     "swing": 0.444,
+     "p_leader_wins": 0.556
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.921,
+     "lamps": 9,
+     "share": [
+      5,
+      4
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 17,
+     "leader_before": 0,
+     "lead_before": 2250,
+     "p_win": [
+      0.556,
+      0.444
+     ],
+     "swing": 0.444,
+     "p_leader_wins": 0.556
+    },
+    "7+ lamps from 40%, until 85%": null,
+    "8+ lamps from 35%": {
+     "progress": 0.921,
+     "lamps": 9,
+     "share": [
+      5,
+      4
+     ],
+     "payable": true,
+     "full_prize": false,
+     "beats_left_at_pay": 17,
+     "leader_before": 0,
+     "lead_before": 2250,
+     "p_win": [
+      0.556,
+      0.444
+     ],
+     "swing": 0.444,
+     "p_leader_wins": 0.556
+    },
+    "7+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 48+ beats left": null,
+    "6+ lamps from 40%, 56+ beats left": null,
+    "6+ lamps from 35%, 48+ beats left": null
+   },
+   "max_lamps": 9
+  },
+  {
+   "run": "20261121T214807Z_bd710b3f",
+   "kind": "classic",
+   "scenario": [
+    "accurate",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    40
+   ],
+   "characters": [
+    3,
+    9
+   ],
+   "stage": 3,
+   "complete": true,
+   "final": [
+    43290,
+    26550
+   ],
+   "classic": {
+    "progress": 0.694,
+    "winner": 1,
+    "paid": true,
+    "paid_progress": 0.829
+   }
+  },
+  {
+   "run": "20261121T215313Z_b763ce4a",
+   "kind": "classic",
+   "scenario": [
+    "accurate",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    80
+   ],
+   "characters": [
+    7,
+    1
+   ],
+   "stage": 7,
+   "complete": true,
+   "final": [
+    24710,
+    26470
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T215740Z_1af09508",
+   "kind": "classic",
+   "scenario": [
+    "accurate",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    100
+   ],
+   "characters": [
+    9,
+    4
+   ],
+   "stage": 9,
+   "complete": true,
+   "final": [
+    33500,
+    33820
+   ],
+   "classic": {
+    "progress": 0.898,
+    "winner": 1,
+    "paid": true,
+    "paid_progress": 0.929
+   }
+  },
+  {
+   "run": "20261121T220300Z_14e285b9",
+   "kind": "classic",
+   "scenario": [
+    "good",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    40
+   ],
+   "characters": [
+    11,
+    0
+   ],
+   "stage": 11,
+   "complete": true,
+   "final": [
+    27770,
+    28570
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T220753Z_b807b389",
+   "kind": "classic",
+   "scenario": [
+    "good",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    80
+   ],
+   "characters": [
+    12,
+    6
+   ],
+   "stage": 12,
+   "complete": true,
+   "final": [
+    22770,
+    22950
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T221230Z_5a35c49a",
+   "kind": "classic",
+   "scenario": [
+    "good",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    100
+   ],
+   "characters": [
+    13,
+    8
+   ],
+   "stage": 13,
+   "complete": true,
+   "final": [
+    23340,
+    28950
+   ],
+   "classic": {
+    "progress": 0.963,
+    "winner": 2,
+    "paid": true,
+    "paid_progress": 0.971
+   }
+  },
+  {
+   "run": "20261121T221715Z_b283a1b4",
+   "kind": "classic",
+   "scenario": [
+    "beginner",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    40
+   ],
+   "characters": [
+    15,
+    10
+   ],
+   "stage": 15,
+   "complete": true,
+   "final": [
+    5140,
+    16070
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T222134Z_1d396435",
+   "kind": "classic",
+   "scenario": [
+    "beginner",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    80
+   ],
+   "characters": [
+    2,
+    14
+   ],
+   "stage": 2,
+   "complete": true,
+   "final": [
+    10010,
+    26890
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T222640Z_efb7e92f",
+   "kind": "classic",
+   "scenario": [
+    "expert",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    80
+   ],
+   "characters": [
+    5,
+    16
+   ],
+   "stage": 16,
+   "complete": true,
+   "final": [
+    33120,
+    28950
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T223115Z_0783bdf5",
+   "kind": "classic",
+   "scenario": [
+    "good",
+    "good"
+   ],
+   "cpu": [
+    -1,
+    -1
+   ],
+   "characters": [
+    17,
+    12
+   ],
+   "stage": 0,
+   "complete": true,
+   "final": [
+    26580,
+    23700
+   ],
+   "classic": null
+  },
+  {
+   "run": "20261121T223552Z_7c65cb33",
+   "kind": "trace",
+   "scenario": [
+    "expert",
+    "no_input"
+   ],
+   "cpu": [
+    -1,
+    80
+   ],
+   "characters": [
+    5,
+    16
+   ],
+   "stage": 16,
+   "complete": true,
+   "final": [
+    33820,
+    26300
+   ],
+   "rules": {
+    "full bar from 40% (current, no shortcut)": {
+     "progress": 0.551,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 6690,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "full bar from 40%, or 3+ lamps from 65% (2026-11-19)": {
+     "progress": 0.551,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 6690,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "8+ lamps from 40%": {
+     "progress": 0.551,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 6690,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "7+ lamps from 40%": {
+     "progress": 0.551,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 6690,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "6+ lamps from 40%": {
+     "progress": 0.537,
+     "lamps": 6,
+     "share": [
+      5,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 5850,
+     "p_win": [
+      0.833,
+      0.167
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.833
+    },
+    "7+ lamps from 40%, until 85%": {
+     "progress": 0.551,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 6690,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "8+ lamps from 35%": {
+     "progress": 0.551,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 6690,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "7+ lamps from 40%, 48+ beats left": {
+     "progress": 0.551,
+     "lamps": 9,
+     "share": [
+      8,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 6690,
+     "p_win": [
+      0.889,
+      0.111
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.889
+    },
+    "6+ lamps from 40%, 48+ beats left": {
+     "progress": 0.537,
+     "lamps": 6,
+     "share": [
+      5,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 5850,
+     "p_win": [
+      0.833,
+      0.167
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.833
+    },
+    "6+ lamps from 40%, 56+ beats left": {
+     "progress": 0.537,
+     "lamps": 6,
+     "share": [
+      5,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 5850,
+     "p_win": [
+      0.833,
+      0.167
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.833
+    },
+    "6+ lamps from 35%, 48+ beats left": {
+     "progress": 0.537,
+     "lamps": 6,
+     "share": [
+      5,
+      1
+     ],
+     "payable": true,
+     "full_prize": true,
+     "beats_left_at_pay": 64,
+     "leader_before": 0,
+     "lead_before": 5850,
+     "p_win": [
+      0.833,
+      0.167
+     ],
+     "swing": 0.0,
+     "p_leader_wins": 0.833
+    }
+   },
+   "max_lamps": 9
+  }
+ ]
+}

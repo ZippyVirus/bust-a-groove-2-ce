@@ -703,9 +703,10 @@ LM = 0x8009EE80                       # g_LampMeter (Game Flow BSS): event +E4, 
 
 
 class Phase4Groove(CombatRules):
-    """Words light 1/2/3 lamps owned by their player (lowest empty lamp first); a full bar repaints the opponent's
-    oldest lamps; the draw opens on a full, settled bar past earliest_q8 / 256 of the song, or on a bar of
-    open_lamps or more (CE_GrooveOpenLamps; no late shortcut since 2026-11-21); the roulette's winner owns lamp (18 + rand % 9) % 9, the draw
+    """Words light 2/3/4 lamps (1/2/3 until 2026-11-21) owned by their player (their column first, then the lowest
+    empty lamp); a full bar repaints the opponent's oldest lamps; the draw opens on a settled bar of open_lamps or more
+    (CE_GrooveOpenLamps; no late shortcut since 2026-11-21) past earliest_q8 / 256 of the song with left_beats left;
+    the roulette's winner owns lamp (18 + rand % 9) % 9, the draw
     repeated until that lamp is lit, so the odds are the lamp shares; a heavy knocks the victim's newest lamp;
     COMBAT RULES = CLASSIC never touches the groove state."""
     GR = TUNING['groove']
@@ -741,41 +742,48 @@ class Phase4Groove(CombatRules):
         """Words light their own column first (COOL 0, CHILLIN' 1, FREEZE 2; lamp n = column n % 3, row n / 3),
         then the lowest empty lamp; draw_bar keeps each column's lamps in col[c].count, which the retail letter
         flight aims with, and each owner's lamps in G.cnt."""
-        st = self.frame('LampMeter_Update', self.with_events({}, 6, 0))                  # P1 COOL
-        self.assertEqual(list(st['g'][:9]), [1, 0, 0, 0, 0, 0, 0, 0, 0])
-        st = self.frame('LampMeter_Update', self.with_events(st, 0, 8))                  # P2 FREEZE: column 2
-        self.assertEqual(list(st['g'][:9]), [1, 0, 2, 0, 0, 2, 0, 0, 2])
+        self.assertEqual(self.GR['values'], [2, 3, 4], 'the layouts below are for COOL 2, CHILLIN\' 3, FREEZE 4')
+        st = self.frame('LampMeter_Update', self.with_events({}, 6, 0))                  # P1 COOL: column 0
+        self.assertEqual(list(st['g'][:9]), [1, 0, 0, 1, 0, 0, 0, 0, 0])
+        st = self.frame('LampMeter_Update', self.with_events(st, 0, 8))                  # P2 FREEZE: column 2, lamp 1
+        self.assertEqual(list(st['g'][:9]), [1, 2, 2, 1, 0, 2, 0, 0, 2])
         st = self.frame('LampMeter_Update', self.with_events(st, 7, 6))                  # P1 CHILLIN', then P2 COOL
-        self.assertEqual(list(st['g'][:9]), [1, 1, 2, 2, 1, 2, 0, 0, 2])
-        self.assertEqual([st['g'][9 + n] for n in (0, 2, 5, 8, 1, 4, 3)], [1, 2, 3, 4, 5, 6, 7], 'ages in the order lit')
+        self.assertEqual(list(st['g'][:9]), [2, 2, 2, 2, 1, 2, 1, 1, 2], 'the full bar: P2 repaints P1\'s two oldest')
+        self.assertEqual(list(st['g'][9:18]), [10, 6, 3, 11, 7, 4, 9, 8, 5], 'ages in the order lit')
         self.assertEqual(st['lm'][0xE4:0xE6], bytes(2), 'events consumed')
-        self.assertEqual([st['lm'][c * 0x4C + 0x48] for c in range(3)], [2, 2, 3], 'col[c].count = column c lamps')
-        self.assertEqual(list(st['g'][22:24]), [3, 4], 'G.cnt: P1 3 lamps, P2 4')
+        self.assertEqual([st['lm'][c * 0x4C + 0x48] for c in range(3)], [3, 3, 3], 'col[c].count = column c lamps')
+        self.assertEqual(list(st['g'][22:24]), [3, 6], 'G.cnt: P1 3 lamps, P2 6')
         st = self.frame('LampMeter_Update', self.with_events(dict(g=self.bar([0, 0, 2, 0, 0, 2, 0, 0, 2])), 0, 8))
-        self.assertEqual(list(st['g'][:9]), [2, 2, 2, 2, 0, 2, 0, 0, 2], 'a full column spills to the lowest empty')
-        self.assertEqual(self.GR['values'], [1, 2, 3])
+        self.assertEqual(list(st['g'][:9]), [2, 2, 2, 2, 2, 2, 0, 0, 2], 'a full column spills to the lowest empty')
 
     def test_full_bar_repaints_the_oldest_opponent_lamps(self):
         own, ages = [1] * 9, [5, 3, 9, 1, 7, 2, 8, 4, 6]
-        st = self.frame('LampMeter_Update', self.with_events(dict(g=self.bar(own, ages)), 0, 7))    # P2 CHILLIN'
-        self.assertEqual(list(st['g'][:9]), [1, 1, 1, 2, 1, 2, 1, 1, 1], 'ages 1 and 2 become P2')
+        st = self.frame('LampMeter_Update', self.with_events(dict(g=self.bar(own, ages)), 0, 7))    # P2 CHILLIN' (3)
+        self.assertEqual(list(st['g'][:9]), [1, 2, 1, 2, 1, 2, 1, 1, 1], 'ages 1, 2 and 3 become P2')
         st = self.frame('LampMeter_Update', self.with_events(dict(g=self.bar([2] * 9)), 0, 6))      # all P2 already
         self.assertEqual(list(st['g'][:9]), [2] * 9)
 
     def test_draw_opens_only_full_settled_and_not_early(self):
-        """2026-11-21 (amendment s4): the draw opens on a settled bar of open_lamps (CE_GrooveOpenLamps, 9 by default) or
-        more past earliest_q8 / 256 of the song; with deadline_lamps 0 there is no late shortcut, so a partial bar never
-        opens it, however late (a song may end without a draw). The byte is the knob: 7 opens a 7-lamp bar, 10 never."""
+        """2026-11-21 (amendment s4): the draw opens on a settled bar of open_lamps (CE_GrooveOpenLamps; 5 from the
+        measured runs, LOTTERY.md) or more past earliest_q8 / 256 of the song; with deadline_lamps 0 there is no late
+        shortcut, so a shorter bar never opens it, however late (a song may end without a draw). The byte is the knob:
+        7 opens a 7-lamp bar, 10 never. And only while left_beats or more beats are left, so the whole 8-bar prize can
+        follow."""
         full = self.bar([1, 2, 1, 2, 1, 2, 1, 2, 1])
         cut = (self.GR['earliest_q8'] * 300 + 255) // 256                               # first beat allowed
+        last = 300 - self.GR['left_beats']                                               # last beat allowed (2026-11-21)
+        open_ = self.GR['open_lamps']
         seven = self.bar([1, 2, 1, 2, 1, 2, 1, 0, 0])
-        self.assertEqual(self.GR['open_lamps'], 9)
+        at = self.bar(([1, 2] * 5)[:open_] + [0] * (9 - open_))                         # exactly open_lamps
+        short = self.bar(([1, 2] * 5)[:open_ - 1] + [0] * (10 - open_))                 # one below open_lamps
         self.assertEqual(self.GR['deadline_lamps'], 0, 'the late shortcut is off')
-        cases = [(full, cut - 1, {}, 0), (full, cut, {}, 1), (full, 299, {}, 1),
-                 (self.bar([1] * 8 + [0]), 299, {}, 0), (self.bar([1, 2, 1] + [0] * 6), 299, {}, 0),
-                 (seven, 299, {}, 0), (seven, cut, dict(open=7), 1), (seven, cut - 1, dict(open=7), 0),
-                 (full, 299, dict(open=10), 0), (bytes(24), 299, {}, 0),
-                 (full[:20] + bytes([3]) + full[21:], 299, {}, 0)]                      # pop not settled
+        cases = [(full, cut - 1, {}, 0), (full, cut, {}, 1), (full, last, {}, 1),
+                 (full, last + 1, {}, 0), (full, 299, {}, 0),                            # too late for the whole prize
+                 (at, cut, {}, 1), (at, last, {}, 1), (at, cut - 1, {}, 0), (at, last + 1, {}, 0),
+                 (short, last, {}, 0), (short, cut, {}, 0),
+                 (seven, last, dict(open=9), 0), (seven, cut, dict(open=7), 1), (seven, cut - 1, dict(open=7), 0),
+                 (full, last, dict(open=10), 0), (bytes(24), last, {}, 0),
+                 (full[:20] + bytes([3]) + full[21:], last, {}, 0)]                      # pop not settled
         for g, beat, extra, opens in cases:
             st = self.frame('LampMeter_Update', dict(g=g, beat=beat, **extra))
             self.assertEqual((st['lm'][0xE8], st['lm'][0xE9]), (opens, opens), (beat, list(g[:9]), g[20], extra))

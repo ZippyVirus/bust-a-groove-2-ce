@@ -60,13 +60,15 @@ def snapshot():
     return out
 
 
-def statuses(seconds):
-    seen, end, last = [], time.monotonic() + seconds, None
+def statuses(seconds, every=10):
+    """Every status change, plus a sample every `every` seconds (score and meter show the match is running)."""
+    seen, end, last, tick = [], time.monotonic() + seconds, None, time.monotonic()
     while time.monotonic() < end:
         raw = drv.rt(COMBAT, 32)
         now = [(raw[16 * s + 10], raw[16 * s + 11], raw[16 * s + 12], raw[16 * s + 8], raw[16 * s + 14], raw[16 * s + 9],
                 raw[16 * s + 4] | raw[16 * s + 5] << 8) for s in (0, 1)]
-        if now != last:
+        if now != last or time.monotonic() - tick >= every:
+            tick = time.monotonic()
             score = [drv.read(0x8005FBE8 + 4 * s, 4, True) for s in (0, 1)]
             meter = [raw[16 * s] | raw[16 * s + 1] << 8 for s in (0, 1)]
             seen.append(dict(t=round(seconds - (end - time.monotonic()), 1), score=score, meter=meter,

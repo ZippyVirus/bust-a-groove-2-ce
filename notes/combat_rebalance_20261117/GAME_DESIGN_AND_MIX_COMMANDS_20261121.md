@@ -123,11 +123,14 @@ The original lottery, where both players pushed the same counters and luck decid
 replaced:
 
 - **One shared bar of 9 lamps**, empty at the start. Your streak words light lamps in **your colour** (P1 red, P2
-  blue): **COOL 1 lamp, CHILLIN' 2, FREEZE 3**. Each word fills its own column first, then the lowest empty lamp.
+  blue): **COOL 2 lamps, CHILLIN' 3, FREEZE 4**. One streak that reaches FREEZE fills the whole bar. Each word
+  fills its own column first, then the lowest empty lamp.
 - **Tug of war:** when the bar is full, your words repaint your opponent's oldest lamps to your colour.
 - **A heavy hit** that lands knocks the victim's newest lamp off.
-- **The draw:** a full bar blinks. The draw opens once the bar is full and settled and the song is at least 40%
-  through. From 65% of the song, a bar with 3 or more lamps opens it too, because streak words come late in songs.
+- **The draw:** it opens once the bar holds **5 or more lamps** (two words, from either player), the song is at
+  least 40% through, and **48 or more beats are left**, so the 8 bars of double points always fit in the song.
+- **Not guaranteed:** a match with fewer than two words before the cutoff ends without a draw. In 19 measured
+  matches, 63% had one (more than the original lottery); the leader on points won it 76% of the time.
 - **Roulette:** a highlight hops over the lit lamps, slowing down, with the menu cursor click, and stops on one.
   That lamp's owner wins. **Every lit lamp is one ticket**: owning 6 of 9 lamps gives a 2-in-3 chance.
 - **Prize:** as in the original game, once per song: 8 bars of double points, the hype voice, the stage event and

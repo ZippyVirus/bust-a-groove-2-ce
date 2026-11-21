@@ -741,6 +741,41 @@ disc plus an exe loader hook with no cave left); special solo routes (Phase F), 
 roster-wide balance simulations (matchup win rates need many full-length matches per pair; the harness and the
 CPU-vs-CPU scripts exist); hardware testing.
 
+## Lottery tuning and the effects at runtime (2026-11-21, amendment s4 and P1)
+
+**Effects (P1), image 327AF71C (`combat-rebalance-b`):** all six effect modules were seen working in cold-booted
+matches (`runtime/fx_probe*.json`, `fx_probe.py` now also samples every 10 s):
+- Heat drain, Pinky curse, Hiro siphon: seen earlier;
+- Columbo copy: status 5;
+- Pander gravity: light and heavy, each counting down;
+- Gas-O drain: run `20261121T214244Z_74d1c82e`, Gas-O CPU 80 vs an idle P1. A heavy at beat 244 set P1 to status 4,
+  level 2, 8 bars; they counted down once per bar after the knockdown and cleared at beat 280.
+
+**Lottery (P3), [LOTTERY.md](LOTTERY.md):**
+- Words light 2/3/4 lamps (were 1/2/3). The draw opens on 5+ lit lamps from 40% of the song, and only while 48+ beats
+  are left (new `CB_GROOVE_LEFT_BEATS`, `lamp_meter.c` `groove_frame`). There is no late shortcut.
+- Measured over 20 scenario pairs (trace + CLASSIC, cold boots; replayed with `runtime/lottery_sim.py`):
+  - draws: 13 of 20 (65%), all with the whole 8-bar prize;
+  - vanilla: 7 of 20 lottery matches, only 4 paid, 2 of them whole;
+  - the points leader wins the draw 75% of the time.
+- Tests: `test_combat_rules` 53 OK. The Phase4Groove layouts are for 2/3/4, plus exact open_lamps / one-below cases.
+- Build `BAG2_build/tests/combat-rebalance-c`: SHA-256 `8f216ff7...3f401a63a9`, CRC32 32C4DED2, port gate 945 OK
+  (1 skipped), pool 58,468 / 58,924 (unchanged). Log: `logs/build_lottery_20261121.log`.
+- Runtime on that image (the harness `environment.json` now points at it):
+  - `20261121T232424Z_18e99940` (expert vs expert, seed 1000): the draw opened at 45% with P1 2, P2 4 lamps (as the
+    replay predicted); P2 won; 8 double bars paid from 46% to 57%;
+  - `20261121T232913Z_097f6e98` (beginner vs CPU 40): at most 2 lamps, no draw, no bonus, as predicted;
+  - card hash unchanged.
+- Not checked on this image: the 1P campaign route after a draw, the attract demo, and Mix mode with the new values.
+
+**Harness pitfalls:**
+- `environment.json` fixes the disc; `BAG2CE_CANDIDATE` does not change it. Update it, with the SHA-256, for a new
+  image.
+- After about 20 back-to-back runs with the screen locked, DuckStation's window stopped responding and every
+  `boot_game` timed out (120 s). Only my instance was restarted (PID 42784 -> 1800).
+- `lottery_batch.py` now lists only runs that exited 0 and takes `--pick` to rerun scenarios. Stage 17 failed the
+  harness's stage check (`0x80096F56`), so set 2's expert scenario uses stage 16.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

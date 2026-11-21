@@ -409,11 +409,12 @@ never falls, so theft and curses no longer lock a player out of harder commands.
 winner, Fever, hype and the panel colours. Classic and Practice keep the score level. Code: `combat.c`
 `Combat_OnAward` (the points, `CombatSide.progress`) and `match_flow.c` `Tier_Update` (the level).
 
-**Groove bar (2026-11-19, user decisions: owned lamps + weighted draw; words worth 1/2/3; once per song, never
-super early; a heavy knocks a lamp).** The retail lottery (§9) is replaced under REBALANCE; Classic runs it
-unchanged.
+**Groove bar (2026-11-19, user decisions: owned lamps + weighted draw; words worth 1/2/3, 2/3/4 since
+2026-11-21; once per song, never super early; a heavy knocks a lamp).** The retail lottery (§9) is replaced under
+REBALANCE; Classic runs it unchanged.
 
-- **Lighting.** One shared bar of 9 lamps that starts empty. COOL lights 1 lamp, CHILLIN' 2, FREEZE 3, in the
+- **Lighting.** One shared bar of 9 lamps that starts empty. COOL lights 2 lamps, CHILLIN' 3, FREEZE 4 (1/2/3
+  until 2026-11-21), so one streak that reaches FREEZE fills the bar, in the
   player's colour, like the score panels: P1 red, P2 blue (the HUD's own lamp palettes, chosen by
   owner instead of column). Each word fills its own column bottom-up first, as on the retail meter (COOL the left
   column, CHILLIN' the middle, FREEZE the right), then the lowest empty lamp; the word's letters fly to the lamp
@@ -422,12 +423,15 @@ unchanged.
 - **Contest.** A word that finds the bar full repaints the opponent's oldest lamp(s) to its own colour.
 - **Heavy hit.** A heavy that lands (Combat_Resolve CB_HIT) turns the victim's newest lamp off. Light hits do
   nothing, and nothing changes once the draw has started.
-- **The draw.** A full bar blinks. The draw opens when the bar holds `open_lamps` lit lamps (the data byte
-  `CE_GrooveOpenLamps`; 9 = a full bar), the newest lamp has settled and the song has passed `earliest_q8` / 256 of
-  its beats (102 = 40%). Until 2026-11-21 a bar of `deadline_lamps` (3) or more also opened it from `deadline_q8` /
+- **The draw.** The bar blinks. The draw opens when the bar holds `open_lamps` (5) lit lamps (the data byte
+  `CE_GrooveOpenLamps`; 9 = a full bar, 10 = never, for measuring), the newest lamp has settled, the song has
+  passed `earliest_q8` / 256 of its beats (102 = 40%) and `left_beats` (48) or more beats are left, so the
+  roulette, the wait for a shared section and all 8 double bars fit in the song. Five lamps take two words, from
+  one player or both. Until 2026-11-21 a bar of `deadline_lamps` (3) or more also opened it from `deadline_q8` /
   256 (65%), which made a draw near-certain; the user's amendment (2026-11-21: more often than vanilla, never
-  certain, a song may end without one) turned that shortcut off (`deadline_lamps` 0) and `open_lamps` is tuned from
-  measured bar histories (notes/combat_rebalance_20261117/LOTTERY.md). A highlight hops over
+  certain, a song may end without one) turned that shortcut off (`deadline_lamps` 0), and the values, `open_lamps`
+  and `left_beats` were chosen by replaying 19 measured runs' streaks under each rule
+  (notes/combat_rebalance_20261117/LOTTERY.md: 63% of runs draw). A highlight hops over
   the lit lamps, slowing down (4 frames a step at first, up to 10), and stops on one: its owner wins. Each step
   plays the game's own menu cursor click (sound 0x18) at about half volume, the stop the menu's decide sound
   (0x17), so the roulette sounds like the game's menus and stays under the music. Each lit lamp is one ticket
@@ -437,7 +441,7 @@ unchanged.
   stage event and campaign route, the 8 double bars), once per song. The bar then shrinks away in its own colours
   (16 frames); the retail fly-off would draw all nine lamps in the column colours, lit or not.
 
-Tuning: `combat_tuning.json` `groove` (values, earliest_q8, deadline, palettes and tints, step_frames, sfx ids and
+Tuning: `combat_tuning.json` `groove` (values, open_lamps, earliest_q8, left_beats, deadline, palettes and tints, step_frames, sfx ids and
 volumes). Code: `lamp_meter.c` (`groove_frame`, `next_lamp`, `groove_light`, `draw_bar`, `groove_draw`,
 `Groove_Knock`, `Groove_HeavyLevel`) and `combat.c` (the knock call, the CPU heavy choice).
 

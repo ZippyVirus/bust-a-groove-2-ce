@@ -9,11 +9,11 @@
    "fxmod": "801D0B7C",
    "tag": "CEF10006",
    "module_bytes_equal_disc": true,
-   "module_span": "+0x464c..+0x4774"
+   "module_span": "+0x464c..+0x477c"
   },
   {
    "side": 1,
-   "character": 20,
+   "character": 1,
    "module": null,
    "fxmod": "00000000"
   }
@@ -21,6 +21,316 @@
  "statuses": [
   {
    "t": 0.1,
+   "score": [
+    300,
+    0
+   ],
+   "meter": [
+    28360,
+    25600
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 11.6,
+   "score": [
+    3890,
+    1060
+   ],
+   "meter": [
+    28220,
+    39652
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 3,
+     "level": 1,
+     "count": 2,
+     "fx": 1,
+     "owner": 0,
+     "kd": 1,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 13.9,
+   "score": [
+    3890,
+    1060
+   ],
+   "meter": [
+    28220,
+    39652
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 3,
+     "level": 1,
+     "count": 2,
+     "fx": 1,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 15.9,
+   "score": [
+    4580,
+    1060
+   ],
+   "meter": [
+    30290,
+    39652
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 3,
+     "level": 1,
+     "count": 1,
+     "fx": 1,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 18.2,
+   "score": [
+    5300,
+    1060
+   ],
+   "meter": [
+    32360,
+    39652
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 0,
+     "level": 1,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 96.0,
+   "score": [
+    20430,
+    11250
+   ],
+   "meter": [
+    2760,
+    14292
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 3,
+     "level": 2,
+     "count": 2,
+     "fx": 1,
+     "owner": 0,
+     "kd": 2,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 98.2,
+   "score": [
+    20970,
+    11250
+   ],
+   "meter": [
+    6440,
+    14292
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 3,
+     "level": 2,
+     "count": 2,
+     "fx": 1,
+     "owner": 0,
+     "kd": 1,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 100.2,
+   "score": [
+    21510,
+    11250
+   ],
+   "meter": [
+    10580,
+    14292
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 3,
+     "level": 2,
+     "count": 2,
+     "fx": 1,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 102.3,
+   "score": [
+    21510,
+    11670
+   ],
+   "meter": [
+    10580,
+    18588
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 3,
+     "level": 2,
+     "count": 1,
+     "fx": 1,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 104.6,
+   "score": [
+    21930,
+    12150
+   ],
+   "meter": [
+    13340,
+    25032
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 0,
+     "level": 2,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 151.7,
    "score": [
     0,
     0
@@ -59,7 +369,7 @@
    "fxmod": "801D0B7C",
    "tag": "CEF10006",
    "module_bytes_equal_disc": true,
-   "module_span": "+0x464c..+0x4774"
+   "module_span": "+0x464c..+0x477c"
   },
   {
    "side": 1,

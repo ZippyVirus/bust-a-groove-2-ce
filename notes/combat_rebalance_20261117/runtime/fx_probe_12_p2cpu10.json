@@ -9,11 +9,11 @@
    "fxmod": "801CEA28",
    "tag": "CEF1000C",
    "module_bytes_equal_disc": true,
-   "module_span": "+0x24f8..+0x26ac"
+   "module_span": "+0x24f8..+0x26b4"
   },
   {
    "side": 1,
-   "character": 20,
+   "character": 13,
    "module": null,
    "fxmod": "00000000"
   }
@@ -21,6 +21,68 @@
  "statuses": [
   {
    "t": 0.1,
+   "score": [
+    300,
+    300
+   ],
+   "meter": [
+    29296,
+    28672
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 135.1,
+   "score": [
+    24700,
+    22510
+   ],
+   "meter": [
+    29240,
+    51200
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 5,
+     "level": 1,
+     "count": 4,
+     "fx": 1,
+     "owner": 0,
+     "kd": 0,
+     "budget": 500
+    }
+   ]
+  },
+  {
+   "t": 152.0,
    "score": [
     0,
     0
@@ -59,13 +121,16 @@
    "fxmod": "801CEA28",
    "tag": "CEF1000C",
    "module_bytes_equal_disc": true,
-   "module_span": "+0x24f8..+0x26ac"
+   "module_span": "+0x24f8..+0x26b4"
   },
   {
    "side": 1,
-   "character": 20,
-   "module": null,
-   "fxmod": "00000000"
+   "character": 12,
+   "module": "columbo",
+   "fxmod": "801D607C",
+   "tag": "CEF1000C",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x24f8..+0x26b4"
   }
  ]
 }

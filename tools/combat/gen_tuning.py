@@ -91,6 +91,8 @@ def build(t):
                CB_GROOVE_DEADLINE_Q8=rng(gr['deadline_q8'], gr['earliest_q8'], 255, 'groove.deadline_q8'),
                CB_GROOVE_DEADLINE_LAMPS=rng(gr['deadline_lamps'], 0, 8, 'groove.deadline_lamps (0: no late shortcut)'),
                CB_GROOVE_OPEN_LAMPS=rng(gr['open_lamps'], 1, 10, 'groove.open_lamps (10: never, for measuring)'),
+               # 2026-11-21: at least the 8 prize bars (32 beats) plus the roulette and the wait for a shared section
+               CB_GROOVE_LEFT_BEATS=rng(gr['left_beats'], 40, 128, 'groove.left_beats (beats left for the draw to open)'),
                CB_GROOVE_HEAVY_KNOCKS=rng(gr['heavy_knocks'], 1, 1, 'groove.heavy_knocks (the code knocks one lamp)'))
     for k, side in (('p1', 1), ('p2', 2)):
         rgb = [rng(v, 0, 255, f'groove.tint.{k}') for v in gr['tint'][k]]

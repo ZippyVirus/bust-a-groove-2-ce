@@ -77,16 +77,17 @@
   "groove": {
     "_doc": "Groove bar under REBALANCE (user decisions 2026-11-19): a word lights 'values' lamps (COOL, CHILLIN', FREEZE) owned by its player; a full bar of 'lamps' opens the draw once the song has passed earliest_q8 / 256 of its beats, and (because FREEZE and the other streak words come late in a song, user 2026-11-19) a bar with deadline_lamps or more opens it from deadline_q8 / 256; a landed heavy knocks 'heavy_knocks' of the victim's lamps off. A lamp is drawn with its owner's lamp palette ('clut': 0 green, 1 purple, 2 blue, the HUD's column palettes) times 'tint' / 128: P1 a warm purple, P2 green, like the score panels.",
     "values": [
-      1,
       2,
-      3
+      3,
+      4
     ],
     "lamps": 9,
     "earliest_q8": 102,
     "deadline_q8": 166,
     "deadline_lamps": 0,
-    "open_lamps": 9,
-    "_doc_2026_11_21": "user amendment s4 (2026-11-21): the draw must happen more often than vanilla but never be certain; the late shortcut (deadline_lamps 3 from deadline_q8 65%, which made a draw near-certain) is off (0) and open_lamps (lit lamps that open the draw after earliest_q8) is the tuning knob, chosen from measured runs (LOTTERY.md)",
+    "open_lamps": 5,
+    "left_beats": 48,
+    "_doc_2026_11_21": "user amendment s4 (2026-11-21): the draw must happen more often than vanilla but never be certain; the late shortcut (deadline_lamps 3 from deadline_q8 65%, which made a draw near-certain) is off (0). Chosen from 19 measured runs replayed under every rule (notes/combat_rebalance_20261117/LOTTERY.md): words light 2/3/4 lamps (was 1/2/3; still COOL < CHILLIN' < FREEZE, and one streak to FREEZE fills the bar), open_lamps 5 (two words of one or both players) from earliest_q8 40%, and only while left_beats 48 are left so the whole 8-bar prize fits: 12 of 19 runs drew (63%), every prize complete, the leader's chance 76%; matches with fewer than two words (beginners, low CPU levels) end without one",
     "heavy_knocks": 1,
     "clut": {
       "p1": 1,

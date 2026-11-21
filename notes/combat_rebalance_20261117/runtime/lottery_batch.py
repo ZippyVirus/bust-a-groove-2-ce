@@ -1,11 +1,11 @@
-"""Lottery measurement batch (NEW CE 2026-11-21, combat rebalance amendment s4).
+﻿"""Lottery measurement batch (NEW CE 2026-11-21, combat rebalance amendment s4).
 
 Every scenario twice: a REVISED trace run with the draw disabled (--open-lamps 10; lottery_rules.py replays any
 opening rule on its bar history) and a CLASSIC run (the retail lottery, the vanilla baseline). Scenarios mix scripted
 skill profiles (harness PROFILES: expert, accurate, good, beginner) and CPU pairs, across characters and stages
 (different songs, lengths and tempos). Cold boot per run (the harness boots the disc).
 
-    python notes/combat_rebalance_20261117/runtime/lottery_batch.py [--repeat N] [--only trace|classic]
+    python notes/combat_rebalance_20261117/runtime/lottery_batch.py [--set 2] [--repeat N] [--only trace|classic] [--pick 0,8]
 Run folders: the harness data folder; their ids are appended to runtime/lottery_runs.txt.
 """
 import subprocess
@@ -24,11 +24,26 @@ SCENARIOS = [('expert', 'expert', -1, -1, 0, 7, 0), ('accurate', 'accurate', -1,
              ('no_input', 'no_input', 100, 100, 5, 2, 5)]
 
 
+# Set 2: a scripted player against the CPU (the 1P campaign's case) at three CPU levels, other characters and stages
+SET2 = [('accurate', 'no_input', -1, 40, 3, 9, 3), ('accurate', 'no_input', -1, 80, 7, 1, 7),
+        ('accurate', 'no_input', -1, 100, 9, 4, 9), ('good', 'no_input', -1, 40, 11, 0, 11),
+        ('good', 'no_input', -1, 80, 12, 6, 12), ('good', 'no_input', -1, 100, 13, 8, 13),
+        ('beginner', 'no_input', -1, 40, 15, 10, 15), ('beginner', 'no_input', -1, 80, 2, 14, 2),
+        ('expert', 'no_input', -1, 80, 5, 16, 16), ('good', 'good', -1, -1, 17, 12, 0)]
+
+
 def main(argv):
+    global SCENARIOS
+    if '--set' in argv and argv[argv.index('--set') + 1] == '2':
+        SCENARIOS = SET2
     repeat = int(argv[argv.index('--repeat') + 1]) if '--repeat' in argv else 1
     only = argv[argv.index('--only') + 1] if '--only' in argv else None
+    # --pick 0,8: only these scenario indices (to rerun failed runs)
+    pick = {int(x) for x in argv[argv.index('--pick') + 1].split(',')} if '--pick' in argv else None
     for k in range(repeat):
         for n, (p1, p2, c1, c2, ch1, ch2, stage) in enumerate(SCENARIOS):
+            if pick is not None and n not in pick:
+                continue
             for kind in ('trace', 'classic'):
                 if only and kind != only:
                     continue
@@ -41,7 +56,7 @@ def main(argv):
                 print(kind, p1, p2, c1, c2, ch1, ch2, stage, '->', run, 'exit', r.returncode, flush=True)
                 if r.returncode:
                     print(r.stderr[-1500:], flush=True)
-                if run:
+                if run and not r.returncode:
                     with LIST.open('a') as f:
                         f.write(f'{kind} {run}\n')
 

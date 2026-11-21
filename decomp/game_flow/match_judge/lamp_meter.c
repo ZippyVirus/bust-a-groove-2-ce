@@ -80,10 +80,11 @@ static void add_lamp(int ev, int other, int second)
  * (COOL, CHILLIN', FREEZE) in its player's colour, bottom-up in its own column first (COOL column 0, CHILLIN' 1,
  * FREEZE 2, as the retail meter), then the lowest empty lamp; a word that finds the bar full repaints the
  * opponent's oldest lamp(s). col[c].count holds column c's lamps, so the retail letter flight (hud_popups.c)
- * lands on the lamp its word lights. A full bar blinks, and opens the draw once the song has passed
- * CB_GROOVE_EARLIEST_Q8 / 256 of its beats; because streak words (FREEZE most of all) come late in a song, the
- * draw also opens at CB_GROOVE_DEADLINE_Q8 / 256 on a bar with CB_GROOVE_DEADLINE_LAMPS or more lamps (user,
- * 2026-11-19). A roulette over the lit lamps stops on one, so each player's odds are
+ * lands on the lamp its word lights. A bar of CE_GrooveOpenLamps or more lamps opens the draw once the song has
+ * passed CB_GROOVE_EARLIEST_Q8 / 256 of its beats, while CB_GROOVE_LEFT_BEATS or more beats are left (2026-11-21,
+ * amendment s4: more often than vanilla, never certain; values 2/3/4 and 5 lamps from measured runs, LOTTERY.md).
+ * The 2026-11-19 late shortcut (CB_GROOVE_DEADLINE_LAMPS from CB_GROOVE_DEADLINE_Q8) is off at 0 lamps. A roulette
+ * over the lit lamps stops on one, so each player's odds are
  * the share of lamps they own; the winner goes through the native chain (g_LampMatchPlayers: hype voice, stage
  * callback, the 8 bonus bars), once per song. A landed heavy turns the victim's newest lamp off (Groove_Knock,
  * combat.c). Under REBALANCE the bar is drawn here instead of by the retail lamp states; COMBAT RULES = CLASSIC
@@ -178,7 +179,10 @@ static NOINLINE int groove_frame(void)
      * when deadline_lamps is 0 */
     q = lit >= CE_GrooveOpenLamps ? CB_GROOVE_EARLIEST_Q8 :
         CB_GROOVE_DEADLINE_LAMPS && lit >= CB_GROOVE_DEADLINE_LAMPS ? CB_GROOVE_DEADLINE_Q8 : 0;
-    if (q && G.pop >= 16 && g_BeatIndex * 256 >= q * g_ChartTotalBeats) {
+    /* ... and only while CB_GROOVE_LEFT_BEATS or more beats are left, so the roulette, the wait for a shared section
+     * and the whole 8 double bars still fit in the song (amendment s4: the prize must be able to complete) */
+    if (q && G.pop >= 16 && g_BeatIndex * 256 >= q * g_ChartTotalBeats &&
+        g_ChartTotalBeats - g_BeatIndex >= CB_GROOVE_LEFT_BEATS) {
         g_LampMeter.matched = 1;                     /* the draw opens */
         g_LampMeter.finale = 1;
     }
