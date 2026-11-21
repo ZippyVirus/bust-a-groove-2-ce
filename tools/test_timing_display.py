@@ -34,7 +34,7 @@ class Machine:
         self.put(0x8006EE88,0x801EE000)
         self.put(0x8006EE8C,2)
         self.put(0x801EF010,0xC0DEF00D) # native top OT has exactly four entries
-        self.write(0x800527FE,b'\x01')   # COMBAT RULES = CLASSIC (combat.c): the stock circles as retail
+        self.write(0x800527FF,b'\x01')   # COMBAT RULES = CLASSIC (combat.c): the stock circles as retail
         for i in range(10):
             a=0x80055FCC+i*48
             self.write(a+14,bytes((16,96)))
@@ -149,6 +149,50 @@ class TimingTests(unittest.TestCase):
                         self.assertEqual(old.read(0x8009EE10+side*20,20),new.read(0x8009EE10+side*20,20),(side,effect,timer,pulse))
                         self.assertEqual(old.packets(),new.packets(),(side,effect,timer,pulse))
 
+    def test_miss_text_says_early_or_late_outside_the_good_window(self):
+        # 2026-11-17: HudPopup_DrawMissText 800916F8. MISS (retail packets, timer and
+        # slot release) unless the side's final press missed the Good window.
+        font=0x800524A0
+        def glyphs(m):
+            pk=m.packets();out=[]
+            for at in range(0,len(pk),28):
+                out.append(pk[at+8+12:at+8+14])
+            return out
+        def expect(m,text):
+            return [m.read(font+4+(ord(c)-0x20)*3,2) for c in text]
+        for side in (0,1):
+            for slot in (0,1):
+                # Bar of 120 ticks (g_BarFrames 8005FC04): a press more than half a bar
+                # before the 4th beat came after the previous one's judge: LATE.
+                for off,word in ((0,'MISS'),(5,'MISS'),(-5,'MISS'),(-6,'EARLY'),(6,'LATE'),(-40,'EARLY'),
+                                 (40,'LATE'),(-60,'EARLY'),(-61,'LATE'),(-110,'LATE')):
+                    for timer in (0,30):
+                        old,new=self.pair()
+                        p=0x8009EF70+side*0x226+slot*0x112
+                        for m in (old,new):
+                            # strlen 8004B59C is a BIOS A(0x1B) call: a plain loop here
+                            m.write(0x8004B59C,struct.pack('<10I',0x00001021,0x00824021,0x91090000,0,
+                                0x11200003,0,0x1000FFFA,0x24420001,0x03E00008,0))
+                            m.put(0x8005F7A8+8,font)
+                            m.put(0x8005FBF1,5,'b');m.put(0x8005E2E8+side*36+0xC,off,'h')
+                            m.put(0x8005FC04,120,'h')
+                            m.put(p+0x105,-1,'b');m.put(p+0x104,2,'B')
+                            m.put(p+0x108,timer,'h');m.put(p+0x10A,32,'h')
+                            m.put(p+0x10C,100+side*0x112,'h');m.put(p+0x10E,0xB4,'h')
+                            # the compiled routine's own address: on the combat rebalance branch 800916F8 is
+                            # inside the compiled pop-up code (hud_popups.c), which calls it (2026-11-20)
+                            m.call(0x800916F8 if m is old else self.symbols['HudPopup_DrawMissText'],p)
+                        case=(side,slot,off,timer)
+                        self.assertEqual(new.read(p+0x104,12),old.read(p+0x104,12),case)
+                        self.assertEqual(glyphs(new),expect(new,word),case)
+                        if word=='MISS':
+                            self.assertEqual(new.packets(),old.packets(),case)
+                        else:
+                            a,b=old.packets(),new.packets()
+                            # same position, size rule, palette 13 (yellow) and colour
+                            self.assertEqual(b[8+4:8+12],a[8+4:8+12],case)
+                            self.assertEqual(b[8+14:8+16],a[8+14:8+16],case)
+
     def hint_machine(self,side=0,profile=0,profile2=0,version=3):
         m=Machine(True);calls=[]
         m.put(0x8004F650+0x3F,profile,'H');m.put(0x8004F650+0x92,profile2,'H')
@@ -192,9 +236,10 @@ class TimingTests(unittest.TestCase):
             m,calls=self.hint_machine(side)
             self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
             other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
-            self.assertEqual(self.hints(m,side,calls),['Parry R1'])
-            m.put(0x8005F7C0,13,'h');self.assertEqual(self.hints(m,side,calls),['Parry R1'])
-            m.put(0x8005F7C0,14,'h');self.assertEqual(self.hints(m,side,calls),['Parry R1'])
+            # 2026-11-17: Dodge shows for the whole response bar, as Parry does.
+            self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
+            m.put(0x8005F7C0,13,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
+            m.put(0x8005F7C0,14,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
             m.put(0x8005F7C0,15,'h');self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
             self.assertEqual([(c['palette'],c['rgb']) for c in calls],[(4,[173,56,34]),(12,[128,128,128])])
             self.assertTrue(all(c['font']=='name' and '/' not in c['text'] for c in calls))
@@ -231,7 +276,7 @@ class TimingTests(unittest.TestCase):
             m.put(0x8005FC44+side*50,1,'B');m.put(0x8005FC3E+side*50,1,'h')
             self.assertEqual(self.hints(m,side,calls),[])
             m.put(0x8005FC44+side*50,2,'B');m.put(0x8005FC3E+side*50,2,'h')
-            self.assertEqual(self.hints(m,side,calls),['Parry R1'])
+            self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
             m.put(0x8005F7C0,15,'h')
             self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
 
@@ -248,7 +293,7 @@ class TimingTests(unittest.TestCase):
                     m.put(0x8005FBDA,12,'h');m.put(0x8005FB48,left,'h')
                     m.put(0x8005F7E0+(12+left-5)*2,30000,'h')      # far-off JAMMER cutoff
                     other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
-                    self.assertEqual(self.hints(m,side,calls),['Parry R1'] if parry else [],(side,judged,left))
+                    self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'] if parry else ['Dodge L1'],(side,judged,left))
                     m.put(0x8005F7C0,15,'h')
                     self.assertEqual(self.hints(m,side,calls),
                                      ['Dodge L1','Parry R1'] if parry else ['Dodge L1'],(side,judged,left))
@@ -259,7 +304,7 @@ class TimingTests(unittest.TestCase):
             m,calls=self.hint_machine(side);m.put(0x8005FC33+side*50,0,'B')
             self.assertEqual(self.hints(m,side,calls),[])
             other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
-            self.assertEqual(self.hints(m,side,calls),['Parry R1'])
+            self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
 
     def test_attack_hint_hides_for_solo_approach_knockdown_and_empty_stock(self):
         for side in (0,1):

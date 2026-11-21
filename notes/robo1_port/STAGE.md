@@ -128,6 +128,8 @@ every other stage, stage 11 included, keeps the retail result (test_robo1_studio
 
 - **Rise clip**: robo1_rise_clip (BAG1 clip 84 = 0x54, `decomp/robo1/assets/robo1_rise.c`) is not played; a 4-beat
   linear Y ramp stands in. Playing it needs a clip slot of his block.
+  Since 2026-11-19 the ramp's end (the landing) fires the clip's frame-44 events: sound 0x2D04 (Robo-Z (1G) only)
+  and 0x18 frames of camera shake, re-applied on the director's pose (`notes/robo1_stage_fixes_20261119/HANDOFF.md`).
 - **Second draw pass** for the giant (BAG1 80031470, exe-side) and the stage-11 **OT +0x90** stage sort (80037BE8):
   executable behaviour, not reproduced.
 - Tiny dancers keep BAG2's native Y offsets scaled /8.

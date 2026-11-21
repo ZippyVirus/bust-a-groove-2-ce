@@ -585,6 +585,130 @@ first in a slot with code, ld warned ("type changed to PROGBITS", fatal) - one `
 It is now `= {0}` (kept in .data by `-fno-zero-initialized-in-bss`), and `timing_display.compile_code` refuses a
 zero-filled static in any rebuilt unit with a clear message (the HUD unit keeps its fixed placement).
 
+## Candidate merge and the 2026-11-20 round (merge, HUD fixes, Mix recalibration, Phase C)
+
+The user, 2026-11-20: "merge all changes from candidate to this branch", the meter glow off centre, the spiky
+triangles, the Gravity band staying after a parried Pander attack, P1 red / P2 blue lamps, effects behind the command
+bar, a quieter meter-full sound; then the full spec "Complete Competitive Combat Rebalance" (Mix difficulty curve,
+profile rebalance, remaining character effects, testing), and "fix Heat's 2nd groove attack not rendering".
+
+**Merge (candidate-20261110 e6dc94d, 65 commits).** `patches/ghidra/edits.json` merged word by word against the merge
+base (scratch `edits_merge2.py`: a word changed by one side takes that side; both changed: Game Flow / Main
+Executable take this branch, since the timing import rewrites those ranges, everything else the candidate; CE Options
+Menus / Pages taken from the candidate wholesale, then `debug_page.py --offline` adds COMBAT RULES). Every `old` byte
+checked against the manifest baselines. Conflicts carried into this branch's C:
+- Frida (19) and Hamm (20) native ids: `match_load.c` pick_opponent sets the other side's costume to 0; Hamm's profile
+  is id 20 (was Heat in costume 4/5).
+- EARLY/LATE miss text: `hud_popups.c` calls `HudPopup_DrawMissText` (compiled; the candidate's native one sat at
+  800916F8, inside this branch's pool).
+- Paged DEBUG menu: COMBAT RULES is page 2 row 2; its byte moved 800527FE -> 800527FF (STAGE SKIP took 800527FE).
+  `cpu_level.c` retired (the page carries the CPU LEVEL rows); DebugSceneCall regions inside compiled slots skipped.
+- A song's own chart (arcade songs): the candidate rewrote retail `Chart_Load`'s table read to call `ChartFor`
+  (exe 80048F50); here Chart_Load is `match_setup.c Chart_Read`, which now calls ChartFor itself (inline asm, a0 =
+  chart, v0 = table chart; every caller-saved register clobbered). `song_charts.patch_chart_load` accepts either form
+  and refuses anything else (`compiled_chart_load_calls_chart_for`); `test_song_charts` and the new
+  `ChartLoadCallsChartFor` check it.
+- `select_variants.c`: git combined both sides' `name_image_draw` (an older 5-argument copy and the candidate's
+  6-argument one): the older copy removed, the file equals the candidate's.
+- `test_ending_ws_bars.test_nothing_enters_the_cave`: skips every overlay loaded into Stage Play's own slot (as it
+  skipped Mode 1): the compiled Game Flow branch at 8009268C is Game Flow's own code, never resident with Stage Play.
+- The C sync receipt (`BAG2_build/generated/c_source/applied.json`) was recorded from a plan with zero changes, with
+  the user's approval ("Yes, record it", 2026-11-20); the previous receipt is in the scratchpad.
+- Build inputs this worktree lacked: the arcade songs' encoded audio (copied from another worktree's
+  `BAG2_build/generated/arcade_songs`, every file checked against `arcade_songs` pins).
+First merged image BBD3AC33 (gate 944: OK once the Mix receipt matched, see below).
+
+**HUD fixes.** Glow centred on the chest node across (head/foot midpoint down); flame wisps removed; Gravity band only
+while its row shows; meter-full chime 0x04 at 64; P2 lamps blue. Effects behind the command bar: they first went to
+top-OT slot 4, which does not exist (Frame_Begin: `ClearOTagR(top, 4)`, 16 bytes per frame buffer): slot 4 is the
+other buffer's slot 0, and the first cold boots of BBD3AC33 hung as soon as a CPU dancer earned meter (1P, attract
+demo, pause; VS with idle humans and Practice, which earn nothing, passed). Fixed: slot 3, linked after the command
+row (reverse playback draws it first, behind the row, as timing_display.c's JUST burst); `_Static_assert` on the slot.
+
+**Mix recalibration (spec Part III).** `mix_rebalance.py`: the 85%-of-reference target is retired; per-level curve
+(L0 2.5, L1 3.3, L2 4.0, L3 4.7, L4 5.6, solos 3.8-4.5 inputs incl. the final button, at 120 BPM), tempo factor
+(120/bpm)^0.35, identity offsets from L2, growth at most 1 step in L0/L1 and 2 later, the original command kept
+exactly (no arrow/button swaps), no face band (shares never forced; arrows-only levels gain buttons only through
+inserted steps), retail lists of all characters reserved so growth never copies another character's list, new-list
+characters forced apart where their BAG1 moves coincide. Counting convention: the chart's and the spec's numbers
+include the final on-beat button. Results: `MIX_REBALANCE`-style table in `notes/combat_rebalance_20261117/
+MIX_DIFFICULTY.md` (new `tools/combat/mix_difficulty.py`: effort = inputs + turns + hand switches + face switches -
+repeats, pressure at 100/120/140/160 BPM): Pander 9.15 and the two Robo-Z versions 8.9-9.0 lead; next Heat (1G) 8.0.
+1,168 rebalanced commands, 243 differ from retail. `mix_lists.py` measured a retail character's region from the
+current bytes, which shrink once shorter lists are packed: now from the baseline program. Chart (original / 11-19 /
+now), PDF and the plain `MIX_MOVE_LIST.md` regenerate from `mix_lists.json` (`mix_chart.py`, `mix_move_list.py`).
+The 2026-11-19 lists are archived as `mix_lists_20261119_aggressive.json`.
+
+**CLASSIC and the Mix lists (audit).** COMBAT RULES = CLASSIC restores the battle rules only. The Mix lists live in
+each character's program and are not switched at run time; the original lists plus a second pointer table do not fit
+12 of the 16 retail characters' regions (Capoeira is 556 bytes short). Options: a disc-loaded list row read at match
+setup in CLASSIC (as ChartRead), or a changed-commands table. Not built.
+
+**Phase C (spec Part IX).** Hiro light 450 -> 250 plus a light Siphon (15%, 3 awards, cap 400); Hamm rate 0.95,
+300/850; Pander rate 0.90, heavy Gravity 3 -> 2 commands; Robo-Z Gold 0.95, 300/950; Robo-Z (1G) its own row, 0.95,
+400/850. CPU defence: the R1/R2 answer to a heavy is chosen without looking at the CPU's own timing roll (until now
+the switch was made only after a Good roll; a Good R2 is a Block, a Dodge still needs Just timing). Pool 58,760 of
+58,924 (164 free).
+
+**Test changes.** `test_mix_lists` follows the new design (never easier than retail, early levels accessible, Pander
+and Robo-Z hardest, shared lists only where retail shared them, originals kept exactly). Differential tests: a
+pass-through `ChartFor` stub; Font_DrawText's text compared by content; `flow_state` sets COMBAT RULES = CLASSIC (it
+relied on the old image default). `test_combat_rules`: per-strength Siphon, the Robo-Z (1G) row, Burger Dog generic.
+
+
+**Options crashed on entry (merge, found 2026-11-20 in cold boots).** Entering Options jumped to address 0 (reserved
+instruction, BIOS loop; breakpoint at 0 and single-stepping from the menu entry 800A66DC). The DEBUG page's update
+entry 800A7800 called Controller Remap's update at 800A2338, its pre-candidate address (the candidate re-imported Remap:
+800A2360 / 800A2C6C). `debug_page.py` took the chain from `BAG2_build/generated/controller_remapping/symbols.json`,
+stale in a worktree whose generated folder was copied from an older checkout. It now reads Remap's committed receipt
+(`decomp/controller_remapping/imported.json` symbols.menu) first; `test_debug_page.Chain` checks the receipt and the
+entry's call. Verified live by patching the three call words (800A7810, 800A798C, 800A79A8) into image BBD3AC33's RAM:
+Options, DEBUG and its rows work. (A RAM patch must use the relinked bytes: the plan's words carry pre-relink data
+addresses, e.g. the pads 8005FD62 instead of 80061202.)
+
+**Heat's 2nd Groove attack did not render (user report; present in the candidate too).** Heat's Jammer is a fire
+column coiled around him (8 trail points on a circle: Heat_ProjectileSetup 801CCE3C, radius = stage scale * 400 / 256,
+the scale being the stage object's +4 = 256 on every stage). `stage11_view.py` (2026-11-15) had moved that read to the
+rider-view scale +6, which is 0 away from the Robo-Z stages: every point sat on the centre and Heat_DrawAttack's
+helper 801CD150 emitted eight zero-width quads per frame (decoded GP0 packets). Retail evidence: the retail disc with
+side 2 Heat made a CPU (game type 1 written mid-match; the 1-in-32 launch roll at 8009B21C patched to always, test
+only) put the points on a radius-400 circle; a breakpoint at the radius load showed +4 = 256, +6 = 0 in both games.
+Cause: sites.json filed the test at 801CCF2C under 801CCC10 (StepAttack), not the leaf setup routine, so the "scale read
+reachable without a kind-11 decision" guard walked the wrong routine. Fix: the guard starts from the nearest call
+target at or below the test; `edits()` restores any rider-view read the selection no longer picks: 32 words (Heat 6 x
+4 programs, Columbo 2 x 4, whose attack had the same defect). Verified live (corrected words in RAM): the fire column
+engulfs Heat (`runtime/shots/heat_fixed_*`). Trade-off: on Robo-Z (1G)'s stage with a tiny rider these pre-decision
+reads use the host scale (the retail rule) instead of the rider scale. `test_stage11_view.ScaleReadsBeforeTheTest`.
+Tools: `runtime/heat_attack_probe.py` (per-frame attack slots and screenshots), `runtime/heat_prims_probe.py`
+(decoded draw packets).
+
+**CPU defence test.** `test_combat_rules.CpuDefence` drives the compiled bar judge (side 2 CPU, level 100, P1's heavy
+in flight) with one rand value: 30 Good -> R2, 72 Just -> R2 (Dodge), 110 -> R1. A mutant with the old `!S->perfect`
+condition answers R1 at 72 (checked).
+
+**Runtime driver.** DEBUG > STAGE SELECT was removed by the candidate; `drv.debug_stage` now sets the DEBUG CPU LEVEL
+overrides (rows 2/3) and starts a VERSUS match with two pads (both sides CPU: VERSUS picks P2 and the stage itself).
+
+
+**1P Retry and roster CPUs (found reviewing the merge's 1P differential, 2026-11-20).** match_load.c's pick_opponent
+wrote "the other side's costume = 0" itself; the native Match_Prepare reaches that through Main 800187E8, which the
+final link turns into `addu v0, a2, v0; j Roster_RetryCpu; sb zero, 0(v0)` (frida_hamm_ids site 1, roster.retry_cpu_hook):
+on a Retry a roster CPU goes back to its bound slot id and loaded costume (the giant Robo-Z (1G) fix of 2026-11-19).
+The compiled C skipped it. It now calls the helper with the registers it expects (a2 = other, v0 = &costumes[0],
+t2 = &characters[0]; inline asm). The differential's native image gets the helper's final-link words, and the native
+800916F8 jumps to the compiled HudPopup_DrawMissText (the candidate's EARLY/LATE routine); both differentials pass,
+with a mutation on the helper's costume base. Image ED3DC2B5 (gate 945 OK); pool 58,804 of 58,924.
+
+**Test evidence for the merged state.** Prelink suites (test_match_judge_decomp, test_song_title, test_combat_rules,
+test_timing_display): 142 tests, the two failures above fixed and re-run (HudPopups, SceneLoad, test_visual_identity:
+6 OK; SceneLoad mutations OK). Cold boots of image 6AF5360A (`*_final5_results.json`): 1P to CONTINUE and replay, VS,
+Practice, CLASSIC, attract demo, pause / RETRY / challenger, the defence matrix: all pass; CPU-vs-CPU Heat vs
+Kitty-N and Robo-Z Gold vs Pander: lights, heavies, Blocks, lamp knocks, the draw, roulette, winner, shrink-out and
+double bars (`groove_shots_final_*.json`, shots `groove_final_*`): P1 red / P2 blue lamps and the centred glow on screen.
+Image ED3DC2B5 (`*_final6*_results.json`): 1P, pause / RETRY / challenger, demo, VS pass; the matrix's first run
+timed out in the VERSUS load (flow 1 after its 90 s wait, game running), the re-run passed with five outcomes and a
+heavy lamp knock.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

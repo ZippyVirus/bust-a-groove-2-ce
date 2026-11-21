@@ -164,9 +164,29 @@ static __attribute__((noinline)) void load_scene(int mode)
  *     ids 12 and up go through g_StageAliasTable (retail: the value itself);
  *   - exe 8002DB10 (at 800963E4): the mirror rule compares the player's visual identity: Heat in a costume >= 2
  *     (Frida, Hamm) is not Heat (-1);
- *   - exe 800187E8 -> 8004819C -> 800449EC (at 80096434): when the opponent is not a mirror, route id 20 is Hamm
- *     (Heat in costume 4, or 5 against a Hamm) and route id 19 is Frida (Heat in costume 2, or 3 against a green
- *     Frida); any other opponent wears costume 0. */
+ *   - exe 800187E8 (at 80096434): when the opponent is not a mirror, it wears costume 0. Until 2026-11-18 the helper
+ *     went on to 8004819C / 800449EC, which made route ids 20 / 19 into Heat in costume 4|5 (Hamm) / 2|3 (Frida);
+ *     since Frida and Hamm have their own ids 19 and 20 (tools/frida_hamm_ids.py, merged 2026-11-20) it does what
+ *     retail did there, and the route id stays the opponent's id. */
+/* Main 800187E8, the CPU costume helper Match_Prepare calls when the CPU is not the human's character
+ * (80096434). Its final-link form (tools/frida_hamm_ids.py site 1, then tools/roster.retry_cpu_hook):
+ *     addu v0, a2, v0 ; j Roster_RetryCpu ; sb zero, 0(v0)
+ * with a2 = other, v0 = &g_PlayerCostume[0], t2 = &g_PlayerCharacter[0]: the costume is 0, and on a Retry a
+ * roster CPU goes back to its bound slot id and loaded costume (Roster_RetryCpu, Main 800449EC; t3..t7 free).
+ * Until 2026-11-20 this C wrote the 0 itself and skipped Roster_RetryCpu (found reviewing the merge's 1P
+ * differential); now it calls the helper with the registers it expects. */
+extern char CE_CpuCostumeHelper[];                 /* @0x800187E8 */
+static void cpu_costume(int other)
+{
+    MATCH_BSS;
+    register int a2 __asm__("$6") = other;
+    register u8 *v0 __asm__("$2") = &g_PlayerCostume[0];
+    register s32 *t2 __asm__("$10") = &g_PlayerCharacter[0];
+    __asm__ volatile ("jal CE_CpuCostumeHelper" : "+r"(v0), "+r"(a2), "+r"(t2) :
+                      : "$1", "$3", "$4", "$5", "$7", "$8", "$9", "$11", "$12", "$13", "$14", "$15",
+                        "$24", "$25", "$31", "hi", "lo", "memory");
+}
+
 static __attribute__((noinline)) void pick_opponent(void)
 {
     MATCH_BSS;
@@ -194,19 +214,8 @@ static __attribute__((noinline)) void pick_opponent(void)
     c = g_PlayerCharacter[other];
     if (mine == c)                                 /* mirror match: the other costume */
         g_PlayerCostume[other] = (g_PlayerCostume[me] + 1) & 1;
-    else {
-        int p = other ^ 1;                         /* the helpers index the player as other ^ 1 */
-        if (c == 20) {
-            g_PlayerCharacter[other] = 0;
-            g_PlayerCostume[other] = 4 + (g_PlayerCharacter[p] == 0 && g_PlayerCostume[p] == 4);
-        } else {
-            g_PlayerCostume[other] = 0;
-            if (c == 19) {
-                g_PlayerCharacter[other] = 0;
-                g_PlayerCostume[other] = 2 + (g_PlayerCharacter[p] == 0 && g_PlayerCostume[p] == 2);
-            }
-        }
-    }
+    else
+        cpu_costume(other);                        /* costume 0, and the roster Retry rule (Main 800187E8) */
     g_FlowSubStep = 1;
 }
 

@@ -1,0 +1,131 @@
+{
+ "about": "sha256 of the arcade songs' inputs and of their encoded XA (tools/arcade_songs.py, tools/xa_encode.py). Inputs: BAG2_decoded/ARCADE_HDD (tools/bam2hdd.py from MAME bam2). Re-pin only after a deliberate encoder change, and say so in the handoff.",
+ "songs": {
+  "neo_heat": {
+   "hdd": "021",
+   "wav_sha256": "17cae4b1208e28a488bb2105e5f643f09e2ab33c0c6617b713b11cf16113d0bb",
+   "xa_sha256": "62fbb839219182c3cf5d591d3852c04b2466b11d9d628eb01464d9d0cfdeb993",
+   "sectors": 2872,
+   "snr_db": 33.18
+  },
+  "neo_bio": {
+   "hdd": "019",
+   "wav_sha256": "89c93135dfbfa1339123fab0f34e51b60ea8d132c17fa7fc560be9c90f0a46ce",
+   "xa_sha256": "2f6d5333988c525c81decbcd58976a7b8a711c246392654f1045402b71c8de2a",
+   "sectors": 2869,
+   "snr_db": 34.97
+  },
+  "kr_bio": {
+   "hdd": "026",
+   "wav_sha256": "ea0e7540542728c515def9569feaaf6147be8d714a54cd3d6167d0ba67438726",
+   "xa_sha256": "c4de843b6c164a4d9d8ec7cf3f1b7add993235740a6e73f7beae52f6bc17c287",
+   "sectors": 2757,
+   "snr_db": 30.53
+  },
+  "neo_roboz": {
+   "hdd": "023",
+   "wav_sha256": "b7e509167ecca11acef88147bfdc0d08f528a439eb8f722f516f863a089032fc",
+   "xa_sha256": "4a8e75b6eb9b355e4a91d8f7f6be6c4ec7e7da4ee4f4094f76b5f7a6b448b455",
+   "sectors": 2807,
+   "snr_db": 33.45
+  },
+  "kr_comet": {
+   "hdd": "028",
+   "wav_sha256": "c6ae0ca5852b963f5b3e0633541874a3171f15f4bf62bcb43755a9326d68d6c7",
+   "xa_sha256": "43bb5e3d258d842542a522473b37bd511016b9c76d0146c8def85c050bd6247f",
+   "sectors": 2733,
+   "snr_db": 29.14
+  },
+  "neo_kelly": {
+   "hdd": "022",
+   "wav_sha256": "9626f07748d71fcb703c04cc01943827d74c561b6df53f02cf39f5d890fca7e8",
+   "xa_sha256": "6b775dba3a79bb4ac9d1d5d77c8860fb4ef018a8e2bb250201da0e752a1633f4",
+   "sectors": 2734,
+   "snr_db": 34.8
+  },
+  "kr_pander": {
+   "hdd": "033",
+   "wav_sha256": "dd46cf795a5d745f65b5104d11fd4b8582bf3a49f274037addf4e658f65e8dcd",
+   "xa_sha256": "d73da020d0dcdb7c7109b5eacaea508e62297157c12c6b253c4451f7ab6aff33",
+   "sectors": 2695,
+   "snr_db": 30.66
+  },
+  "kr_strike": {
+   "hdd": "036",
+   "wav_sha256": "871efb94831a2060a918007722ad70d0ca6dd378f501b9e20cbcd0a199fc4e34",
+   "xa_sha256": "99109fb01de858e73fa2df23f7b399b2ec4a29260cbad56f19f337f755d51846",
+   "sectors": 2602,
+   "snr_db": 32.97
+  },
+  "kr_hiro": {
+   "hdd": "030",
+   "wav_sha256": "37d1e52de8bd3987fae7eaa2add38a2a3f0bc5fb9fb97e5043bcfafc1a45745a",
+   "xa_sha256": "7e384a54295ba4acbfc2fb2db04ed2e4bcba8214d470e33d40b473fbb533399a",
+   "sectors": 2570,
+   "snr_db": 28.59
+  },
+  "kr_capoeira": {
+   "hdd": "027",
+   "wav_sha256": "82b5258b225efcad716fc6f6724cea839ff9aa6d33edf277dad5540a7df58832",
+   "xa_sha256": "4896b61479459564893b37877246fa96995a290d7039c29d32ca9896eac941f1",
+   "sectors": 2566,
+   "snr_db": 31.69
+  },
+  "kr_shorty": {
+   "hdd": "035",
+   "wav_sha256": "f1a28b0ff84384f88841ea9327d0e01de0821c76d5f4c946d85b5d6079e3ded0",
+   "xa_sha256": "964763bb4ed42010a3f6e1d6e0d79093fbf34ba97b8cfbbac9b683fabe531a7b",
+   "sectors": 2534,
+   "snr_db": 32.31
+  },
+  "neo_comet": {
+   "hdd": "020",
+   "wav_sha256": "36b7df66386a0ef062ace838d7706b1dcea5fe1a37f9564d89ccb78c609c6c78",
+   "xa_sha256": "e1600c39f7c6eb0accac0b7a624e622945d6c70b418bf39993730eb8e63883fd",
+   "sectors": 2527,
+   "snr_db": 32.84
+  },
+  "kr_tutomu": {
+   "hdd": "037",
+   "wav_sha256": "521b92397101de4bcf61c6774d26eefb5232a5ec637e602f7d144b3629fac76d",
+   "xa_sha256": "28165649ef7c94a946dcb0ae3a36966bbc6811750e06d59730ea39d5ef04253f",
+   "sectors": 2503,
+   "snr_db": 30.71
+  },
+  "kr_roboz": {
+   "hdd": "034",
+   "wav_sha256": "511d6c8adf5ecccc68aad068ba5f53bfcb4ba79bc79bc2cb740a0b9579949aab",
+   "xa_sha256": "61b88ebeab6d6e1c60cc293689f0415aa3814988ea8d7d09d20f78a9779a98b3",
+   "sectors": 2474,
+   "snr_db": 30.51
+  },
+  "kr_heat": {
+   "hdd": "029",
+   "wav_sha256": "84b5bc1a0d4e988194a9b947c6b24b5ad5f563ce99ab88f3d99b7f604152b639",
+   "xa_sha256": "3986cf1093aefc905d0267a1bf2b5a16cb71e434a9d9013264ea5089165ed365",
+   "sectors": 2437,
+   "snr_db": 29.54
+  },
+  "kr_kitty": {
+   "hdd": "032",
+   "wav_sha256": "728d9f8ddc3ce0960dce4bf5685b99c7235a8353dc633e26fbb8b86e10b7b5ce",
+   "xa_sha256": "87320c09b037d3b9f164d34a410d14002cce0f3bb30be8b8af23fa8bf1dd1e67",
+   "sectors": 2432,
+   "snr_db": 29.63
+  },
+  "kr_kelly": {
+   "hdd": "031",
+   "wav_sha256": "9f4e98581ed023cc7095dced2953ff1a7a5ae95eead4ae45583ab007dda03ba5",
+   "xa_sha256": "cb38194e6cddc36a8030972a3fc01f620eb4d96a8a6106cbb23cf58b51c61015",
+   "sectors": 2402,
+   "snr_db": 29.48
+  },
+  "neo_shorty": {
+   "hdd": "024",
+   "wav_sha256": "fd25dca14b64cd12bc18384785ffdd8efd8da77cb0b9a1c2954a76f3756a167a",
+   "xa_sha256": "e0c9ad54d106cc6266ae82a4f976da7fa8a6d4a6c972632cae6c416fd40c0736",
+   "sectors": 2245,
+   "snr_db": 31.61
+  }
+ }
+}

@@ -99,7 +99,7 @@ light/heavy launches, the defence matrix with the blue Block guard, knockdown tu
 guard, the four prototype profiles with Siphon / Curse / Gravity, CPU policy, the JAMMER hint hidden at a downed
 opponent and a status diamond. Rules: `decomp/game_flow/BATTLE.md` section 11. Classic keeps the vanilla code.
 
-Rule switch: exe byte 800527FE (0 REBALANCE, 1 CLASSIC), RAM-only, set by Options > DEBUG > COMBAT RULES
+Rule switch: exe byte 800527FF (800527FE until 2026-11-20) (0 REBALANCE, 1 CLASSIC), RAM-only, set by Options > DEBUG > COMBAT RULES
 (`tools/options_menus/cpu_level.c`). Match_ResetState's call 80099958 becomes Combat_ResetThenSelect.
 
 ## Space

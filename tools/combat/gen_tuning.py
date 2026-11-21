@@ -40,6 +40,8 @@ def build(t):
         'CB_CLASSIC_START_Q8': rng(m['classic_start'], 0, cap, 'meter.classic_start') * 256,
         'CB_LIGHT_COST_Q8': rng(m['light_cost'], 1, cap, 'meter.light_cost') * 256,
         'CB_HEAVY_COST_Q8': rng(m['heavy_cost'], 1, cap, 'meter.heavy_cost') * 256,
+        'CB_METER_FULL_SFX': rng(m['full_sfx'], 0, 0x1F, 'meter.full_sfx'),
+        'CB_METER_FULL_VOLUME': rng(m['full_volume'], 0, 127, 'meter.full_volume'),
         'CB_GAIN_GOOD': rng(g['good'], 0, 100, 'gain.good'),
         'CB_GAIN_JUST': rng(g['just'], 0, 100, 'gain.just'),
         'CB_TWO_BAR_FACTOR': rng(g['two_bar_factor'], 1, 4, 'gain.two_bar_factor'),
@@ -98,8 +100,9 @@ def build(t):
         out[f'CB_GROOVE_SFX_{k.upper()}'] = rng(gr['sfx'][k], 0, 0x1F, f'groove.sfx.{k}')
         out[f'CB_GROOVE_SFX_{k.upper()}_VOLUME'] = rng(gr['sfx'][k + '_volume'], 0, 127, f'groove.sfx.{k}_volume')
     st = t['status']
-    out.update(CB_SIPHON_AWARDS=rng(st['siphon']['awards'], 1, 50, 'status.siphon.awards'),
-               CB_SIPHON_CAP=rng(st['siphon']['cap'], 0, 30000, 'status.siphon.cap'))
+    for i in (0, 1):                            # per strength since 2026-11-20 (Hiro's light Siphon)
+        out[f'CB_SIPHON_AWARDS_{i}'] = rng(st['siphon']['awards'][i], 0, 50, 'status.siphon.awards')
+        out[f'CB_SIPHON_CAP_{i}'] = rng(st['siphon']['cap'][i], 0, 30000, 'status.siphon.cap')
     for i in (0, 1):
         out[f'CB_SIPHON_PCT_{i}'] = rng(st['siphon']['share_pct'][i], 0, 100, 'status.siphon.share_pct')
         out[f'CB_CURSE_PCT_{i}'] = rng(st['curse']['share_pct'][i], 0, 100, 'status.curse.share_pct')

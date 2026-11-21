@@ -58,6 +58,15 @@ typedef struct VariantPackage {
 
 #define VARIANT_PACKAGE ((const VariantPackage *)VARIANT_PACKAGE_ADDR)
 
+/* NEW CE 2026-11-19 (user): VERSUS without a second controller. Two resident bytes after Song_Table's block
+ * (tools/soundtrack_pick.py keeps the table out of them; zero at boot):
+ *   [0] 0 = P2 has its own controller (or not VERSUS); 1 = P2 is the CPU, steered by controller 1 once P1 decided;
+ *       2 = the same, locked once P2's character was chosen (a controller plugged in later is ignored) and the P2 CPU
+ *       LEVEL override (800527FD) set for the match;
+ *   [1] while [0] == 2: that override's value before (0xFF = OFF), put back when the next select starts.
+ * select_variants.c pool_frame owns them; IconGrid_DrawCursor draws P2's cursor grey while [0] != 0. */
+#define VERSUS_CPU ((volatile unsigned char *)0x8001F7DEu)
+
 /* NEW CE (2026-11-05): the character id a select object's first variant stores after the commit, or -1
  * for the family's native commit chain (also when no package is loaded). Burger Dog's cell 22 carries
  * his roster id once his port is registered (tools/select_variants.json); without it the cell is the

@@ -314,8 +314,12 @@ These steps are `MatchEnd_DecideWinner` `800988CC`:
 
 ## 11. NEW CE: Rebalance rules (combat rebalance, 2026-11-18)
 
-Everything above is the vanilla battle, which DEBUG > COMBAT RULES = CLASSIC (exe byte 800527FE = 1) still runs
-unchanged (the differential tests compare the compiled C with the native bytes under Classic). Under REVISED
+Everything above is the vanilla battle, which DEBUG > COMBAT RULES = CLASSIC (exe byte 800527FF = 1; 800527FE until 2026-11-20, when STAGE SKIP took it) still runs
+unchanged (the differential tests compare the compiled C with the native bytes under Classic). Classic covers
+the battle rules only: the Mix command lists are the rebalanced ones in both settings (they live in each
+character's program data and are not switched at run time; Normal and Easy lists are retail; audit 2026-11-20:
+the original Mix lists plus a second pointer table do not fit 12 of the 16 retail characters' list regions, so
+restoring them needs a disc-loaded list row or a changed-commands table). Under REVISED
 (the default on this experiment branch) these NEW CE rules apply. Values are in
 `tools/combat/combat_tuning.json`; code in `decomp/game_flow/match_judge/combat.c`; design in
 `docs/BAG2CE_COMBAT_REBALANCE_IMPLEMENTATION_PLAN.md`.
@@ -348,21 +352,35 @@ miss chain does not advance); T >= 1 plays the attacker's reaction clip fitted t
 arms (heavy, by default) sets `hit_flag_b`, which hands the next solo over (section 6). The vanilla autohit
 group (last attacker 6, 7, 15) is not used.
 
-**Profiles (plan 6).** Generic (everyone else, every alternate version included): kd 0/1, transfer 250/700.
-Hiro (8): rate 1.10, kd 0/1, 450/500, a heavy puts **Siphon** on the victim (25% of its next 6 successful awards
-go to Hiro, at most 1,200). Hamm (Heat in costume 4/5): rate 0.85, kd 1/2, 200/600. Pinky (21): rate 0.95,
-kd 0/1, 150/400, **Curse** (light 10% for 8 judged bars, at most 600, two Justs cleanse; heavy 25% for 16 bars,
-at most 1,500, four Justs). Pander (6): rate 1.00, kd 1/2, 350/850, **Gravity**: once the victim is up, its next 2
-(light) or 3 (heavy) commands are drawn mirrored, or rotated 180 degrees with the timing feedback hidden; the
-accepted input never changes; a CPU victim gets an extra slip chance. Robo-Z Gold (11) and Robo-Z (1G) (38):
-rate 1.00, kd 1/2, 350/900. Pander and Robo-Z keep the hardest Mix commands, so they hit hardest (user,
-2026-11-19; Pander was 0.90 and 200/500 before). One status per side: a new one replaces a
-weaker or equal one. A diamond by the circles shows a status (gold Siphon, violet Curse, green Gravity).
+**Profiles (plan 6; Phase C values 2026-11-20).** Generic (everyone without a row, alternate versions included):
+kd 0/1, transfer 250/700. Hiro (8): rate 1.10, kd 0/1, 250/500; **Siphon** from both strengths: light 15% of the
+victim's next 3 successful awards (at most 400), heavy 25% of the next 6 (at most 1,200), moved to Hiro. Hamm (20,
+his own roster id since the candidate merge; before: Heat in costume 4/5): rate 0.95, kd 1/2, 300/850, no status
+(his simplicity is his strength). Pinky (21): rate 0.95, kd 0/1, 150/400, **Curse** (light 10% for 8 judged bars,
+at most 600, two Justs cleanse; heavy 25% for 16 bars, at most 1,500, four Justs). Pander (6): rate 0.90, kd 1/2,
+350/850, **Gravity**: once the victim is up, its next 2 commands (light: mirrored; heavy: rotated 180 degrees with
+the timing feedback hidden) are drawn transformed; the accepted input never changes; a CPU victim gets an extra slip
+chance. Robo-Z Gold (11, missiles): rate 0.95, kd 1/2, 300/950. Robo-Z (1G) (38, beam): rate 0.95, kd 1/2, 400/850.
+Pander and Robo-Z keep the hardest Mix commands and the strongest attacks (user, 2026-11-19), with tradeoffs since
+2026-11-20: Pander recharges slowest and his strongest Gravity is shorter (was 1.00 and 3 commands); Robo-Z's two
+versions split light and heavy power. Before 2026-11-20: Hiro 450/500 with no light Siphon, Hamm 0.85 and 200/600,
+Robo-Z both 1.00 and 350/900. One
+status per side: a new one replaces a weaker or equal one. A diamond by the circles shows a status (gold Siphon,
+violet Curse, green Gravity).
 
 **CPU.** Launches on (1 + full circles) in 32 per shared bar, doubled when trailing by more than half the
 comeback deficit, never at a downed opponent; heavy with probability level/128, doubled while the opponent owns
-more lamps of the groove bar (a heavy knocks one; 2026-11-19); against a heavy, a non-Just Jammer answer becomes a
-Dodge with probability level/128. CPU sides earn meter, groove points and lamps by the same rules as players.
+more lamps of the groove bar (a heavy knocks one; 2026-11-19); against a heavy, a CPU that would answer with R1
+answers with R2 instead with probability level/128, chosen independently of its own timing roll (2026-11-20: until
+then only after a Good roll), so a Good answer is a Block and a Dodge still needs a Just roll
+(`test_combat_rules.CpuDefence`). CPU sides earn meter, groove points and lamps by the same rules as players.
+
+**Meter display (2026-11-20 changes).** The orbs, the collecting dancer's glow and the cue shapes draw on HUD
+ordering slot 4, behind the command row (slot 3); the liquid stays on slot 0. The glow is centred on the dancer's
+projected chest horizontally and halfway between head and feet vertically; the flame wisps around it were
+removed (user: they looked spiky). Two full circles play the soft rising chime 0x04 at volume 64, not the
+finisher flash 0x0F (it stacked with real finishers and attack launches). The green Gravity band shows only
+while the victim's command row is on screen (not after the match ends or outside its section turn).
 
 **Hints against a heavy (2026-11-19).** PARRY stays shown: a heavy beats a Good R1 (Counter) but not a Just
 one (Reflect). An orange band behind the DODGE hint warns that the attack is heavy.
@@ -380,7 +398,7 @@ super early; a heavy knocks a lamp).** The retail lottery (§9) is replaced unde
 unchanged.
 
 - **Lighting.** One shared bar of 9 lamps that starts empty. COOL lights 1 lamp, CHILLIN' 2, FREEZE 3, in the
-  player's colour, like the score panels: P1 a warm purple-red, P2 green (the HUD's own lamp palettes, chosen by
+  player's colour, like the score panels: P1 red, P2 blue (the HUD's own lamp palettes, chosen by
   owner instead of column). Each word fills its own column bottom-up first, as on the retail meter (COOL the left
   column, CHILLIN' the middle, FREEZE the right), then the lowest empty lamp; the word's letters fly to the lamp
   it lights (the retail flight, aimed by the column counts the bar keeps). The newest lamp pops in from twice

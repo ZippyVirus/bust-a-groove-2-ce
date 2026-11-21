@@ -195,7 +195,7 @@ ALIASED_TABLES = ('CharModelRows', 'CharOverlayRows')
 def character_overrides(p):
     """Table -> {coords: value} of one character. Costumes 2/3 of the row tables exist for Heat's CE costumes only."""
     out = {n: {} for n in ('CharOverlayRows', 'CharModelRows', 'WinnerVoiceId', 'HitReactionClip', 'CharAnimBlock',
-                           'VsNames', 'NameLabelRecords', 'CharDrawParam')}
+                           'VsNames', 'NameLabelRecords', 'CharDrawParam', 'LoadPortraits')}
     if True:
         i, r = p['id'], p['rows']
         for c in range(4):
@@ -203,7 +203,10 @@ def character_overrides(p):
                 out['CharOverlayRows'][(c, s, i)] = r[('alt_' if c == 1 else '') + f'tex{s + 1}']
                 out['CharModelRows'][(c, s, i)] = r['alt_model' if c == 1 else 'model']
         # the port's own SFX bank replaces the template's, so the winner voice is its own id range
-        out['WinnerVoiceId'][(i,)] = p['winner_voice']
+        if 'winner_voice' in p:                         # Frida, Hamm keep the template's (2026-11-18)
+            out['WinnerVoiceId'][(i,)] = p['winner_voice']
+        for s, row in enumerate(p.get('portraits', ())):     # VS portrait rows [side][id] (Frida, Hamm)
+            out['LoadPortraits'][(s, i)] = row
         for k, v in p.get('hit_reaction', {}).items():
             out['HitReactionClip'][(i, int(k))] = v     # victim state [0], victim effect [1]
         # Fever routine row (Fever_LoadStep 800313EC); the second entry (shared row 33) stays the template's
@@ -231,10 +234,11 @@ OVERRIDES = _overrides()
 # Strings for new characters, placed in a vacated table slot (VsNames' old home) by
 # install_strings at link time.
 STRINGS = {**{p['vs_name']['address']: p['vs_name']['text'].encode().ljust(8, b'\0')
-              for p in port_registry.NATIVE if 'vs_name' in p},
+              for p in port_registry.NATIVE if 'vs_name' in p and not p['vs_name'].get('in_code')},
            0x80052684: bytes(1),   # g_AddedStageTrack (tools/added_stages.py)
-           0x800527FC: b'\xff\xff',   # Options DEBUG P1/P2 CPU LEVEL, 0xFF = OFF (tools/options_menus/cpu_level.c)
-           0x800527FE: bytes(1)}       # DEBUG COMBAT RULES, 1 = CLASSIC (decomp/game_flow/match_judge/combat.c)
+           # Options DEBUG P1/P2 CPU LEVEL (0xFF = OFF), STAGE SKIP (0 = OFF) and COMBAT RULES (0 = REBALANCE,
+           # 1 = CLASSIC; decomp/game_flow/match_judge/combat.c), RAM-only (tools/options_menus/debug_page.c)
+           0x800527FC: b'\xff\xff\x00\x00'}
 
 
 def install_strings(exe):
@@ -373,11 +377,16 @@ RANGE_FIXES = {
          _beqz(0x800293A0, AT, 0x800293CC), _i(LUI, 0, V1, 0x8005),
          _i(LUI, 0, AT, 0x8005), _i(ADDIU, AT, AT, 0x2C9C), _sll(V0, V0, 1), _addu(AT, AT, V0),
          _i(LH, AT, 4, 0), 0, _i(SW, SP, 4, 0x14), 0, 0x3C038005]),
-    # Mode 1: the same lookup (v1 = id)
+    # Mode 1 (Dance View's scene setup, 80091C30): the same lookup (v1 = id). Range 12..20 since 2026-11-18
+    # (NEW CE): Frida (19) and Hamm (20) read indices 7 and 8, the zero bytes after the table (as the host 18
+    # reads index 6), so they take host stage 0 as when they were Heat's costumes; the stage hooks then load
+    # their own stage by P1's identity (notes/hamm_port/dance_view_fix.py). Without it id 20 loaded stage 20 and
+    # stopped in the sound-bank loader (SystemError 'V'). Ids 21..24 keep stage = id, as before
+    # (notes/hamm_frida_ids_20261118/HANDOFF.md). tools/test_frida_hamm_ids.py checks the two zero bytes.
     ('Mode 1', 0x80091CF0): (
         [0x2C63000C, 0x14600009, 0x00002021, 0x3C028005, 0x90A3A308, 0x24422E14, 0x00621821, 0x9064FFF4,
          0x00000000, 0xA0A4A308, 0x00002021],
-        [_i(ADDIU, V1, V0, -12), _i(SLTIU, V0, V0, 7), _beqz(0x80091CF8, V0, 0x80091D1C), 0x00002021,
+        [_i(ADDIU, V1, V0, -12), _i(SLTIU, V0, V0, 9), _beqz(0x80091CF8, V0, 0x80091D1C), 0x00002021,
          _i(LUI, 0, V0, 0x8005), _i(ADDIU, V0, V0, 0x2E14), _addu(V1, V1, V0), _i(LBU, V1, 4, -12), 0,
          _i(SB, A1, 4, -0x5CF8), 0x00002021]),
 }

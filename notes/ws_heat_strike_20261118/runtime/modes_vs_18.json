@@ -1,0 +1,35 @@
+{
+ "mode": "vs",
+ "arg": 18,
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "stage picker previews the stage",
+   "ok": true,
+   "shown": 18
+  },
+  {
+   "name": "match running, beat counter advances",
+   "ok": true,
+   "state": 19,
+   "stage": 0,
+   "beats": [
+    13,
+    31,
+    50,
+    68,
+    86
+   ]
+  },
+  {
+   "name": "emulator still running",
+   "ok": true
+  },
+  {
+   "name": "VS match is on the chosen stage",
+   "ok": false,
+   "stage": 0
+  }
+ ],
+ "added_stage_track": 17
+}

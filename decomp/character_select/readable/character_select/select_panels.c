@@ -9,6 +9,7 @@
  */
 #include "../bag2_select_externals.h"
 #include "../select_variants/select_variants.h"
+#include "../select_soundtrack/select_soundtrack.h"   /* NEW CE 2026-11-18: the SOUNDTRACK screen's card/name gates */
 
 extern TimSprite Select_PortraitSprites[24];  /* 800A2900, runtime-filled */
 extern TimSprite Retail_PortraitSprites[19];  /* 80096160 (only .w/.h read here) */
@@ -75,6 +76,12 @@ int Portrait_Upload(SelectCursor *c)
 int PlayerPanel_Draw(SelectCursor *c)
 {
     int side = c->side, wob, a;
+    /* NEW CE 2026-11-19 (user): in VERSUS the 1P / 2P tag sits at the top of its portrait (x 28 / 388: the 96-wide
+     * tag centred on x 0..151 / 360..511, y 10) and the name, 3/4 of its size, is centred on its portrait (x 82 /
+     * 430: 13/16 at 76 / 436 ran Strike's off the screen's right edge), clear of the middle column and the song box under the stage select. Passed as PlayerTag_Draw's and
+     * NameLabel_Draw's own offsets and scale (both functions are full in place). */
+    int k = g_GameType == 2 ? side * 2 - 1 : 0;          /* -1 P1, +1 P2 in VERSUS, else 0 */
+    int tx = k * 88, ty = k ? -32 : 0, nx = k * 40;
     u8 shade = 0x20;                                     /* dim when not selectable */
     SelectColor rgb;
     TimSprite *slot = &Select_PortraitSprites[side];
@@ -93,15 +100,16 @@ int PlayerPanel_Draw(SelectCursor *c)
     if (c->anim_timer < 9) {                             /* animating after move/decision */
         if (c->state == CURSOR_COMMAND_MODE) {
             PlayerPanel_DrawCommandMode(c, &rgb.r);
-            PlayerTag_Draw(c, 0, 0, 0x1000, 0x1000);
+            PlayerTag_Draw(c, tx, ty, 0x1000, 0x1000);
         } else if (c->state == CURSOR_CHOOSING) {
             PlayerPanel_DrawChoosing(c, &rgb.r, shade);
-            PlayerTag_Draw(c, (side * 2 - 1) * c->anim_timer * 4, 0, 0x1000, 0x1000);
+            PlayerTag_Draw(c, tx + (side * 2 - 1) * c->anim_timer * 4, ty, 0x1000, 0x1000);
         } else if (c->state == CURSOR_DECIDED) {
             PlayerPanel_DrawDecided(c);
-            PlayerTag_Draw(c, 0, 0, 0x1000, 0x1000);
+            PlayerTag_Draw(c, tx, ty, 0x1000, 0x1000);
         }
-        NameLabel_Draw(side, c->index, 0, 0, c->anim_timer * 0x80 + 0xC00, shade);
+        a = c->anim_timer * 0x80 + 0xC00;
+        NameLabel_Draw(side, c->index, nx, 0, k ? a * 3 >> 2 : a, shade);
     } else {                                             /* settled: plain portrait */
         DR_TPAGE *mode;
         SPRT *s = alloc_sprt(&mode);
@@ -116,12 +124,12 @@ int PlayerPanel_Draw(SelectCursor *c)
         /* Idle "breathing" of the player tag, phase-shifted per side. */
         wob = (int)(u16)g_SinTable[((g_SelectFrameCounter * 0x40 + side * 0x400) & 0xFFF) + 0x400] << 16;
         if (c->state == CURSOR_DECIDED) {
-            PlayerTag_Draw(c, 0, 0, 0x1000, 0x1000);
+            PlayerTag_Draw(c, tx, ty, 0x1000, 0x1000);
         } else {
             a = wob >> 21;
-            PlayerTag_Draw(c, 0, wob >> 26, a + 0x1000, 0x1000 - a);
+            PlayerTag_Draw(c, tx, ty + (wob >> 26), a + 0x1000, 0x1000 - a);
         }
-        NameLabel_Draw(side, c->index, 0, 0, 0x1000, shade);
+        NameLabel_Draw(side, c->index, nx, 0, k ? 0xC00 : 0x1000, shade);
     }
     /* Tinted backdrop. Its size comes from the RETAIL portrait record [side]
      * (0x80096170/72 + side*0x30), the one remaining direct read of 0x80096160. */
@@ -228,6 +236,10 @@ static __attribute__((noinline)) void variants_label(int side, int object, int x
 int NameLabel_Draw(int side, int object, int dx, int dy, int scale, u8 shade)
 {
     SelectNameLabel *lab = &Select_NameLabels[object];      /* CE thunk 800A24F0 */
+    /* NEW CE 2026-11-18: no name while the SOUNDTRACK screen's song list is selected (select_soundtrack.h open; while
+     * browsing the grid the card holds the list but the name stays). */
+    if (SOUNDTRACK->open)
+        return 1;
     /* Burger Dog (22), Pinky (20, decomp/pinky/select/pinky_select.c) and Gas-O (21,
      * decomp/gaso/select/gaso_select.c) have dedicated sheets; Pinky's and Gas-O's are 0x40
      * apart (computed: a three-way choice becomes a CSWTCH table this link has no room for). */
@@ -347,33 +359,40 @@ int Profile_Draw(void)
     int base = L + 0xA5;                                    /* label column */
     DR_TPAGE *mode;
     SPRT *s;
+    /* NEW CE 2026-11-18: while the SOUNDTRACK screen's card grows, the stats fade (brightness k) and the package
+     * draws the frame; at full size nothing is drawn here (select_soundtrack.h). Retail: k = 0x80, card = 0. */
+    int card = SOUNDTRACK->card, k = 0x80 - card;
+    if (card >= 0x80)
+        return 1;
 
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x52, 3, 0, 1, s_AGE);
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x60, 3, 0, 1, s_HGT);
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x6E, 3, 0, 1, s_WGT);
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x7C, 3, 0, 1, s_B);
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x8A, 3, 0, 1, s_W);
-    Font_DrawText(0x80, 0x80, 0x80, base, 0x97, 3, 0, 1, s_H);
+    Font_DrawText(k, k, k, base, 0x52, 3, 0, 1, s_AGE);
+    Font_DrawText(k, k, k, base, 0x60, 3, 0, 1, s_HGT);
+    Font_DrawText(k, k, k, base, 0x6E, 3, 0, 1, s_WGT);
+    Font_DrawText(k, k, k, base, 0x7C, 3, 0, 1, s_B);
+    Font_DrawText(k, k, k, base, 0x8A, 3, 0, 1, s_W);
+    Font_DrawText(k, k, k, base, 0x97, 3, 0, 1, s_H);
     /* Values right-aligned at L + 0x108; units just after. */
-    Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_AGE, 1), 0x52, 3, 0, 1, TXT_AGE);
-    Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_HGT, 1), 0x60, 3, 0, 1, TXT_HGT);
-    Font_DrawText(0x80, 0x80, 0x80, L + 0x108, 0x60, 3, 0, 1, TXT_UNIT_H);
-    Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_WGT, 1), 0x6E, 3, 0, 1, TXT_WGT);
-    Font_DrawText(0x80, 0x80, 0x80, L + 0x108, 0x6E, 3, 0, 1, TXT_UNIT_W);
+    Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_AGE, 1), 0x52, 3, 0, 1, TXT_AGE);
+    Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_HGT, 1), 0x60, 3, 0, 1, TXT_HGT);
+    Font_DrawText(k, k, k, L + 0x108, 0x60, 3, 0, 1, TXT_UNIT_H);
+    Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_WGT, 1), 0x6E, 3, 0, 1, TXT_WGT);
+    Font_DrawText(k, k, k, L + 0x108, 0x6E, 3, 0, 1, TXT_UNIT_W);
     if (TXT_B[0] == '?') {                                  /* unknown measurements: right-align */
-        Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_B, 1), 0x7C, 3, 0, 1, TXT_B);
-        Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_W, 1), 0x8A, 3, 0, 1, TXT_W);
-        Font_DrawText(0x80, 0x80, 0x80, L + 0x108 - Font_TextWidth(TXT_H, 1), 0x97, 3, 0, 1, TXT_H);
+        Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_B, 1), 0x7C, 3, 0, 1, TXT_B);
+        Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_W, 1), 0x8A, 3, 0, 1, TXT_W);
+        Font_DrawText(k, k, k, L + 0x108 - Font_TextWidth(TXT_H, 1), 0x97, 3, 0, 1, TXT_H);
     } else {                                                /* centred at L + 0xF7 */
-        Font_DrawText(0x80, 0x80, 0x80, L + 0xF7 - (Font_TextWidth(TXT_B, 1) >> 1), 0x7C, 3, 0, 1, TXT_B);
-        Font_DrawText(0x80, 0x80, 0x80, L + 0xF7 - (Font_TextWidth(TXT_W, 1) >> 1), 0x8A, 3, 0, 1, TXT_W);
-        Font_DrawText(0x80, 0x80, 0x80, L + 0xF7 - (Font_TextWidth(TXT_H, 1) >> 1), 0x97, 3, 0, 1, TXT_H);
+        Font_DrawText(k, k, k, L + 0xF7 - (Font_TextWidth(TXT_B, 1) >> 1), 0x7C, 3, 0, 1, TXT_B);
+        Font_DrawText(k, k, k, L + 0xF7 - (Font_TextWidth(TXT_W, 1) >> 1), 0x8A, 3, 0, 1, TXT_W);
+        Font_DrawText(k, k, k, L + 0xF7 - (Font_TextWidth(TXT_H, 1) >> 1), 0x97, 3, 0, 1, TXT_H);
     }
     /* Sex word centred under the card. */
-    Font_DrawText(0x80, 0x80, 0x80,
+    Font_DrawText(k, k, k,
                   g_ActiveSide * (0xBD - frame->w) + 0xA2 + (frame->w >> 1) - (Font_TextWidth(TXT_SEX, 1) >> 1),
                   0xA5, 3, 0, 1, TXT_SEX);
 
+    if (card)                                               /* the package draws the growing card */
+        return 1;
     s = alloc_sprt(&mode);                                  /* card frame */
     s->r0 = s->g0 = s->b0 = 0x80;
     s->x0 = (s16)(g_ActiveSide * (0xBC - frame->w) + 0xA3);

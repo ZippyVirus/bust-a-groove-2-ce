@@ -47,11 +47,15 @@ __attribute__((noinline)) static int select_stage_for_marker(u32 marker)
 /* The commit identity chain, in its fragment order and per side:
  *   800A8B00 (CE Select Assets): object 22 -> 19 (Burger Dog is Hamm), then
  *            21 -> 22 (Gas-O), then 20 -> 21 (Pinky); continues j 8003FA1C;
- *   8003FA1C (Main): object 19 -> id 0, costume (c & 1) | 4 (Hamm);
+ *   8003FA1C (Main): object 19 -> id 20 (Hamm);
  *   800A2124 (Select Extension): ids >= 23 (unsigned) -> 0 with costume 0;
  *   80096E00 -> 8002DA6C (Main, Frida_Select_PreserveCostume): object 18 ->
- *            id 0, costume (c & 1) | 2 (Frida);
- * and finally j SelectState_BeginExit. Each step finishes P1 before P2. */
+ *            id 19 (Frida);
+ * and finally j SelectState_BeginExit. Each step finishes P1 before P2.
+ * Until 2026-11-18 Hamm was id 0 with costume (c & 1) | 4 and Frida id 0 with
+ * (c & 1) | 2 (Heat's unused costumes); since then they have their own ids and
+ * keep the costume the select stored (NEW CE, tools/frida_hamm_ids.py rewrites
+ * the two Main fragments the VS path runs the same way). */
 __attribute__((noinline)) static void select_commit_identity(void)
 {
     s32 *id = g_PlayerCharacter;
@@ -65,9 +69,9 @@ __attribute__((noinline)) static void select_commit_identity(void)
         if (v == 22) v = 19;
         if (v == 21) v = 22;
         if (v == 20) v = 21;
-        if (v == 19) { v = 0; *costume = (*costume & 1) | 4; }
+        if (v == 19) v = 20;                         /* Hamm, NEW CE 2026-11-18 */
         if ((u32)v >= 23) { v = 0; *costume = 0; }
-        if (v == 18) { v = 0; *costume = (*costume & 1) | 2; }
+        if (v == 18) v = 19;                         /* Frida, NEW CE 2026-11-18 */
         *id = v;
     }
 }

@@ -8,6 +8,8 @@
 #define CB_CLASSIC_START_Q8          51200
 #define CB_LIGHT_COST_Q8             25600
 #define CB_HEAVY_COST_Q8             51200
+#define CB_METER_FULL_SFX            4
+#define CB_METER_FULL_VOLUME         64
 #define CB_GAIN_GOOD                 12
 #define CB_GAIN_JUST                 18
 #define CB_TWO_BAR_FACTOR            2
@@ -52,15 +54,17 @@
 #define CB_GROOVE_TINT_1             0x6060B0
 #define CB_GROOVE_CLUT_1             1
 #define CB_GROOVE_TINT_2             0x808080
-#define CB_GROOVE_CLUT_2             0
+#define CB_GROOVE_CLUT_2             2
 #define CB_GROOVE_STEP_FRAMES        4
 #define CB_GROOVE_SFX_STEP           24
 #define CB_GROOVE_SFX_STEP_VOLUME    56
 #define CB_GROOVE_SFX_STOP           23
 #define CB_GROOVE_SFX_STOP_VOLUME    110
-#define CB_SIPHON_AWARDS             6
-#define CB_SIPHON_CAP                1200
-#define CB_SIPHON_PCT_0              0
+#define CB_SIPHON_AWARDS_0           3
+#define CB_SIPHON_CAP_0              400
+#define CB_SIPHON_AWARDS_1           6
+#define CB_SIPHON_CAP_1              1200
+#define CB_SIPHON_PCT_0              15
 #define CB_CURSE_PCT_0               10
 #define CB_CURSE_PURIFY_0            2
 #define CB_CURSE_CAP_0               600
@@ -71,22 +75,24 @@
 #define CB_CURSE_PURIFY_1            4
 #define CB_CURSE_CAP_1               1500
 #define CB_CURSE_BARS_1              16
-#define CB_GRAVITY_COMMANDS_1        3
+#define CB_GRAVITY_COMMANDS_1        2
 
 /* Profile rows: {rate_q7, category, {kd light, kd heavy}, {transfer light, heavy}, effect, flags} */
-#define CB_PROFILE_COUNT 6
+#define CB_PROFILE_COUNT 7
 #define CB_PROFILE_GENERIC 0
 #define CB_PROFILE_HIRO 1
 #define CB_PROFILE_HAMM 2
 #define CB_PROFILE_PINKY 3
 #define CB_PROFILE_PANDER 4
 #define CB_PROFILE_ROBO 5
+#define CB_PROFILE_ROBO1 6
 #define CB_PROFILE_ROWS \
     {128, 0x66, {0, 1}, {250, 700}, 0, {0, 0}, 2}, /* generic */ \
-    {141, 0x52, {0, 1}, {450, 500}, 1, {0, 0}, 2}, /* hiro */ \
-    {109, 0x61, {1, 2}, {200, 600}, 0, {0, 0}, 2}, /* hamm */ \
+    {141, 0x52, {0, 1}, {250, 500}, 1, {0, 0}, 2}, /* hiro */ \
+    {122, 0x61, {1, 2}, {300, 850}, 0, {0, 0}, 2}, /* hamm */ \
     {122, 0x23, {0, 1}, {150, 400}, 2, {0, 0}, 2}, /* pinky */ \
-    {128, 0x14, {1, 2}, {350, 850}, 3, {0, 0}, 2}, /* pander */ \
-    {128, 0x41, {1, 2}, {350, 900}, 0, {0, 0}, 2}, /* robo */ \
+    {115, 0x14, {1, 2}, {350, 850}, 3, {0, 0}, 2}, /* pander */ \
+    {122, 0x41, {1, 2}, {300, 950}, 0, {0, 0}, 2}, /* robo */ \
+    {122, 0x61, {1, 2}, {400, 850}, 0, {0, 0}, 2}, /* robo1 */ \
 
 #endif

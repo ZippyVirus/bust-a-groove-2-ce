@@ -314,7 +314,7 @@ rect_done:
     j     CE_WsCommand
     move  $a1, $t6
 
-/* ---------------------------------------------------------------- 8004F4C8, 116 bytes */
+/* ---------------------------------------------------------------- 8004F4C8, 80 bytes */
 /* Polygon at a1 (t5 gouraud bytes, t6 vertex stride, t7 vertices): a polygon that spans the
  * whole screen (some x <= 0 and some x >= 511: a fade, flash or full-width band) keeps its
  * coordinates; any other continues to CE_WsPolySqueeze. */
@@ -341,64 +341,6 @@ CE_WsPolyScan:
     nop
     j     CE_WsCommand
     subu  $a1, $t0, $t5                 /* no colour word after the last vertex */
-
-/* ---------------------------------------------------------------- 8004BD18, 116 of 120 bytes */
-/* Exe_FrameUpdateB 8002F314 (stage object visibility, 8002F1EC). On entry v0 = the GTE FLAG that
- * RotTransPers returned for the object's origin, v1 = its otz, s1 = the stage's cull scale K, and
- * the GTE still holds that projection (IR1 = view x, SZ3 = 4 * otz, H). The caller rejects the object
- * when v0 < 0; the range tests that follow read the clamped sx/sy at sp+0x70/0x72.
- *
- * Retail rejects on ANY error bit, including x saturation (|sx| clamped at 1024), which drops a large
- * object whose origin lies far outside the picture while its mesh reaches into it. The wide view
- * shows more of such objects (Shorty's tunnel, stage 5, object 14: sx -1251, otz 260).
- * WIDESCREEN off (g_ViewAspectX 0x199A): v0 unchanged, i.e. retail. WIDESCREEN on (0x1334):
- *  - divide overflow (bit 17) or y saturation (bit 13): reject, as retail (the wide view adds no
- *    vertical range);
- *  - no x saturation: accept (the caller's own range tests decide);
- *  - x saturated: admit the object only if its TRUE projected x lies within R = K/(4 otz) = K/SZ3 of
- *    the 512-wide picture, a quarter of the allowance the caller grants an unsaturated object.
- *    sx = 256 + IR1*H/SZ3, so |sx - 256| < 256 + R  <=>  |IR1|*H < 256*SZ3 + K (no division).
- *    Admitting every saturated object cost frame time: of 104 measured on stage 5, 2 changed the
- *    picture, at 1.8 and 2.5 times less than this distance (notes/widescreen_edges_20261113/HANDOFF.md
- *    section 12).
- * An admitted object has |sx| > 1024, hence R > 1024 and the caller's range test (r = 4R) passes.
- * Clobbers a0, t0..t4, at. Home: the unreferenced PsyQ routine FUN_8004BD18 (an event/handler setup
- * that nothing calls; never reached in cold-boot, menu and match runs, 2026-11-13). */
-    .section .ws_cull, "ax"
-    .globl CE_WsCullFlag
-CE_WsCullFlag:
-    lui   $a0, %hi(g_ViewAspectX)
-    lhu   $a0, %lo(g_ViewAspectX)($a0)
-    andi  $at, $v0, 0x4000              /* SX2 saturated */
-    sltiu $a0, $a0, 0x1800              /* 1 = WIDESCREEN on */
-    beqz  $a0, cull_off                 /* off: unchanged */
-    sll   $a0, $v0, 14                  /* bit 17 (divide overflow) to bit 31 */
-    bltz  $a0, cull_reject
-    sll   $a0, $v0, 18                  /* bit 13 (SY2 saturated) to bit 31 */
-    bltz  $a0, cull_reject
-    mfc2  $t0, $19                      /* SZ3 (delay slot) */
-    beqz  $at, cull_accept              /* x not saturated: accept */
-    cfc2  $t1, $26                      /* H (delay slot) */
-    mfc2  $t2, $9                       /* IR1 */
-    sll   $t3, $t0, 8
-    addu  $t3, $t3, $s1                 /* 256 * SZ3 + K */
-    sra   $t4, $t2, 31
-    xor   $t2, $t2, $t4
-    subu  $t2, $t2, $t4                 /* |IR1| */
-    mult  $t2, $t1
-    mflo  $t2
-    sltu  $t2, $t2, $t3                 /* |IR1| * H < 256 * SZ3 + K */
-    beqz  $t2, cull_reject
-    nop
-cull_accept:
-    jr    $ra
-    move  $v0, $zero
-cull_reject:
-    jr    $ra
-    lui   $v0, 0x8000
-cull_off:
-    jr    $ra
-    nop
 
 /* ---------------------------------------------------------------- 80056990, 72 bytes */
 /* Variable-size tile (from CE_WsRect; t0 original xy, t1/t2 squeezed left/right, t7 width,

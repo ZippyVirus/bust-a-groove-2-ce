@@ -4,7 +4,7 @@ NEW CE port test (2026-11-09), part of the mandatory port gate (check_port_compa
 test_kelly1_port.py (roster record, own stage, two songs) and test_bdog_port.py (prop). Her table rows are the
 blocks of her record, written into slot 25 (P1) or 26 (P2) when she binds. Runtime evidence is separate
 (notes/shorty1_port/HANDOFF.md). BAG2 Shorty (id 5) must be untouched. Stage checks: test_shorty1_stage.py;
-overlay checks: test_shorty1_overlay.py; SOUNDTRACK pages: test_soundtrack_pages.py.
+overlay checks: test_shorty1_overlay.py; songs: test_soundtrack_songs.py.
 """
 import struct
 import sys
@@ -70,8 +70,9 @@ class ShortyBag1PortTests(unittest.TestCase):
         self.assertEqual((ID, ME['template'], ME['overlay']), (34, 5, 'shorty1_overlay'))
         self.assertTrue(all(r >= D.RAM_ROWS for r in ROWS.values()), ROWS)
         self.assertEqual(sorted(ROWS.values()), list(range(592, 600)))
-        self.assertEqual(ME['stage'], dict(id=21, track=B.TRACK, module='shorty1_stage', name_from=5,
-                                           alt_track=B.ALT_TRACK, alt_bit=2))
+        self.assertEqual(ME['stage'], dict(id=21, track=B.TRACK, module='shorty1_stage', name_from=5))
+        import soundtrack_songs as T          # her two songs: a song registry group (2026-11-18)
+        self.assertEqual([e['track'] for e in T.group_of_default(T.load(), B.TRACK)['entries']], [B.TRACK, B.ALT_TRACK])
         self.assertEqual(ME['name_label'], list(K.label_record()))
         self.assertEqual(ME['draw_param'], K.draw_param())
         self.assertEqual(ME['vs_name']['text'], 'SHORTY')
@@ -161,7 +162,7 @@ class ShortyBag1PortTests(unittest.TestCase):
         _, rows = D.read_header(self.archive)
         self.assertEqual(head['stage'], roster.directory_entry(rows, ROWS['stage']))
         self.assertEqual((head['track'], head['has_stage'], head['alt_track'], head['alt_bit']),
-                         (B.TRACK, 1, B.ALT_TRACK, 2))
+                         (B.TRACK, 1, 0, 0))                      # alt fields retired 2026-11-18 (Song_Pick)
         self.assertEqual(head['values'], N.reserved('GasoValues'))
 
     def test_stage_package(self):

@@ -19,7 +19,9 @@ extern TimSprite SelectUiSprites[11];         /* [6] = cursor frame / 1P-2P tags
 #define GRID_COLS 4
 #define ICON_COUNT 24   /* CE edits 800924DC, 800925F8, 800929A8, ...: 18 -> 24 */
 #define POOL_EDITOR 4   /* CE marker 8002ED48 (select_pool.c POOL_MODE) */
-#define POOL_BOSSES (1u << 6 | 1u << 11)   /* Pander, Robo-Z */
+/* Pander only since 2026-11-17: Robo-Z Gold and Robo-Z (1G) are pool entries again, used only for
+ * the final fight (select_pool.c rivals_refill, user request 2026-11-17). */
+#define POOL_BOSSES (1u << 6)   /* Pander */
 #define HIDDEN_Y 400    /* below the 240-line screen, inside the GPU's 11-bit vertex range */
 
 /* ------------------------------------------------------------------------ */
@@ -40,10 +42,13 @@ int CharacterSelect_LoadUnlocks(void)
         | (u32)g_SaveUnlockFlags[2] << 12 | (u32)g_SaveUnlockFlags[3] << 13
         | (u32)g_SaveUnlockFlags[4] << 14 | (u32)g_SaveUnlockFlags[5] << 15
         | (u32)g_SaveUnlockFlags[6] << 16 | (u32)g_SaveUnlockFlags[7] << 17;
-    /* CE Character Pool editor (marker 4): the bosses Pander (6) and Robo-Z (11) are not pool
-     * members (user request 2026-10-29). Locked, so the cursor skips their cells and X cannot
-     * add them; IconGrid_Initialize also leaves their cells empty. (The count below is not
-     * used by the caller.) */
+    /* CE Character Pool editor (marker 4): the boss Pander (6) is not a pool member (user
+     * request 2026-10-29). Locked, so the cursor skips his cell and X cannot add him;
+     * IconGrid_Initialize also leaves his cell empty. Robo-Z (11) was hidden the same way until
+     * 2026-11-17; his cell now holds the final-fight entries (Gold and 1st Groove). (The count
+     * below is not used by the caller.) */
+    /* SOUNDTRACK (marker 5) shares the editor's screen but not this rule since 2026-11-19 (user: Pander's song is
+     * chosen there too): it shows exactly the main select's unlocks, Pander once his save flag is set. */
     if (g_CE_DebugRoute[0] == POOL_EDITOR)
         sel &= ~POOL_BOSSES;
     g_SelectScreen.selectable_mask = sel;
@@ -67,7 +72,7 @@ int CharacterSelect_LoadUnlocks(void)
      * and Strike (BAG1)'s stage 18 (2026-11-02, tools/heat1_studio.py, tools/strike1_studio.py). */
     g_SelectScreen.stage_mask = (mask & 0x7FF) | 0xFFFF1000u;   /* every added stage id; the ring lists the real ones */
     /* The rival pool uses this same normal roster, including added characters, except the
-     * bosses removed above. Reserved cells remain excluded by the mask above. */
+     * boss removed above. Reserved cells remain excluded by the mask above. */
     return count;
 }
 
@@ -160,9 +165,9 @@ int IconGrid_Initialize(SelectIcon *icons, void *unused_args, SelectIconUV *uv,
                 icons[v - 1].pos.y = (s16)(row * 28);
             }
         }
-    /* Pool editor: no tile at all for the bosses (not even the locked one). */
-    if (g_CE_DebugRoute[0] == POOL_EDITOR)
-        icons[6].pos.y = icons[11].pos.y = HIDDEN_Y;
+    /* Pool editor: no tile at all for Pander (not even the locked one). */
+    if (g_CE_DebugRoute[0] == POOL_EDITOR)            /* not SOUNDTRACK (marker 5) since 2026-11-19: Pander's tile shows */
+        icons[6].pos.y = HIDDEN_Y;
     return 1;
 }
 
@@ -220,6 +225,10 @@ static SPRT *alloc_sprt(DR_TPAGE **mode_out)
     return (SPRT *)(p + 2);
 }
 
+#ifndef VERSUS_CPU   /* select_variants.h (NEW CE 2026-11-19): [0] != 0 while P2 is the VERSUS CPU */
+#define VERSUS_CPU ((volatile unsigned char *)0x8001F7DEu)
+#endif
+
 /* ------------------------------------------------------------------------ */
 /* 80092A94  IconGrid_DrawCursor                        Confirmed (layout)  */
 /* Colour formula transcribed from raw/linked 80092A94; 8-bit wraparound as
@@ -232,9 +241,16 @@ int IconGrid_DrawCursor(s16 x, s16 y, int p1, int p2)
     int w = g_SinTable[(g_SelectFrameCounter & 0x3F) * 0x40];
 
     s = alloc_sprt(&mode);                                  /* 40x24 frame */
-    s->r0 = (u8)((((w * 23) >> 11) - 0x76) * p1 + (((w * -5) >> 10) + 60) * p2);
-    s->g0 = (u8)((((w * 3) >> 11) + 18) * p1 + ((-w >> 8) + 48) * p2);
-    s->b0 = (u8)((((w * 24) >> 13) + 36) * p1 + (((w * -7) >> 9) - 0x58) * p2);
+    /* NEW CE 2026-11-19 (user): P2's blue turns grey while P2 is the CPU (VERSUS without a second controller,
+     * select_variants.h VERSUS_CPU), and blue again once a controller is plugged in. */
+    {
+        int r2 = ((w * -5) >> 10) + 60, g2 = (-w >> 8) + 48, b2 = ((w * -7) >> 9) - 0x58;
+        if (VERSUS_CPU[0])
+            r2 = g2 = b2 = (-w >> 8) + 0x50;
+        s->r0 = (u8)((((w * 23) >> 11) - 0x76) * p1 + r2 * p2);
+        s->g0 = (u8)((((w * 3) >> 11) + 18) * p1 + g2 * p2);
+        s->b0 = (u8)((((w * 24) >> 13) + 36) * p1 + b2 * p2);
+    }
     s->x0 = x; s->y0 = y;
     s->u0 = f->u; s->v0 = f->v; s->clut = f->clut;
     s->w = 40; s->h = 24;

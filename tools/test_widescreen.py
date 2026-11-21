@@ -237,59 +237,14 @@ class DisplayStep(unittest.TestCase):
         self.assertEqual(self.frame(m, True, 0), m.sym['ws_pillar'])
 
 
-class StageCullFlag(unittest.TestCase):
-    """Exe_FrameUpdateB 8002F314: CE_WsCullFlag turns the GTE FLAG into the value the retail bltz tests.
-    Inputs are FLAG values read on Shorty's stage 5 (2026-11-13): object 14 (sx saturated), objects 1/3
-    (sy saturated) and objects 2/4/5/11/13 (divide overflow, otz 0)."""
-
-    def run_flag(self, flag, aspect):
-        from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
-        from unicorn.mips_const import UC_MIPS_REG_V0, UC_MIPS_REG_RA
-        data = W.receipt()
-        sym = {k: int(v, 16) for k, v in data['symbols'].items()}
-        u = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 + UC_MODE_LITTLE_ENDIAN)
-        u.mem_map(0, 0x200000)
-        # The routine is spread over several vacated slots. unicorn has no GTE: the COP2 moves (mfc2/cfc2)
-        # become nops; only the paths that do not use them are run.
-        for slot in data['slots'].values():
-            code = bytes.fromhex(slot['code'])
-            code = b''.join(bytes(4) if struct.unpack('<I', code[i:i+4])[0] >> 26 == 0x12 else code[i:i+4]
-                            for i in range(0, len(code), 4))
-            u.mem_write(int(slot['address'], 16) & 0x1fffff, code)
-        u.mem_write(sym['g_ViewAspectX'] & 0x1fffff, struct.pack('<H', aspect))
-        u.mem_write(0x1000, bytes(4))
-        u.reg_write(UC_MIPS_REG_V0, flag)
-        u.reg_write(UC_MIPS_REG_RA, 0x80001000)
-        u.emu_start(sym['CE_WsCullFlag'], 0x80001000)
-        return u.reg_read(UC_MIPS_REG_V0)
-
-    def rejects(self, flag, aspect):
-        return bool(self.run_flag(flag, aspect) & 0x80000000)
-
-    def test_off_is_retail(self):
-        for flag in (0, 0x1000, 0x80005000, 0x80003000, 0x8006F000, 0x8006B000):
-            self.assertEqual(self.run_flag(flag, 0x199A), flag)
-            self.assertEqual(self.rejects(flag, 0x199A), bool(flag & 0x80000000))
-
-    def test_on_without_saturation_follows_the_flag(self):
-        # No x/y saturation: accepted unless divide overflow (bit 17), exactly as retail's sign test.
-        for flag in (0, 0x1000):
-            self.assertEqual(self.run_flag(flag, 0x1334), 0)
-        for flag in (0x8006F000, 0x8006B000, 0x80003000):   # divide overflow; y saturated (object 1)
-            self.assertTrue(self.rejects(flag, 0x1334))
-
-    # Saturated x/y (FLAG 0x80005000 / 0x80003000) reads the GTE (mfc2/cfc2), which the unicorn model lacks; that
-    # path was measured at runtime: notes/widescreen_edges_20261113/HANDOFF.md section 12.
-
-    def test_exe_edit_keeps_the_branch_and_delay_slot(self):
-        sym = {k: int(v, 16) for k, v in W.receipt()['symbols'].items()}
-        edit = next(e for e in W.exe_edits(sym) if e[0] == 0x8002F314)
-        self.assertEqual(edit[1], struct.pack('<III', 0, 0x04400017, 0))
-        words = struct.unpack('<III', edit[2])
-        self.assertEqual(words[0] >> 26, 3)                      # jal CE_WsCullFlag
-        self.assertEqual(words[1], 0)                            # its delay slot
-        self.assertEqual(words[2], 0x04400016)                   # bltz v0,8002F378 from 8002F31C
-        self.assertEqual(0x8002F31C + 4 + 4 * 0x16, 0x8002F378)
+class StageCull(unittest.TestCase):
+    """The stage edge cull (CE_WsCullFlag, 2026-11-13..18) was removed on 2026-11-19 (user): Exe_FrameUpdateB's
+    origin test is retail on every stage, WIDESCREEN on or off."""
+    def test_visibility_flag_test_is_retail(self):
+        symbols = {k: int(v, 16) for k, v in W.receipt()['symbols'].items()}
+        self.assertFalse(any(e[0] == 0x8002F314 for e in W.exe_edits(symbols)))
+        self.assertNotIn('.ws_cull', W.SLOTS)
+        self.assertNotIn('CE_WsCullFlag', symbols)
 
 
 class Install(unittest.TestCase):

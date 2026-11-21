@@ -8,18 +8,24 @@ Pinky, Gas-O); the 1st Groove ports inherit their BAG2 counterpart's rebalanced 
 Writes tools/combat/mix_lists.json, the single source of the new Mix lists (tools/combat/mix_lists.py applies
 it). Deterministic: the same inputs give the same lists.
 
+Recalibrated 2026-11-20 (user spec "Complete Competitive Combat Rebalance", Part III): the 2026-11-19 version moved
+every level to 85% of Robo-Z's and Pander's pace, which raised the floor (L0) too sharply and too uniformly. Its
+output is archived as notes/combat_rebalance_20261117/mix_lists_20261119_aggressive.json.
+
 Method, per character (read from notes/combat_rebalance_20261117/mix_audit_before.csv):
-- Pace. The reference is Robo-Z's and Pander's Mix pace in inputs per second per level (and per solo group).
-  Each level's mean length moves to TARGET_SHARE of that pace at the character's own song tempo, capped by the
-  tempo limit (7 steps up to 140 BPM, 6 up to 165). Commands only get longer, by at most MAX_GROWTH steps;
-  the shortest commands of a level grow first (raise the floor).
+- Curve. Each level (and solo group) moves to a mean length from CURVE (inputs per command, the final button
+  included, as the chart counts them) at 120 BPM, scaled by (120 / bpm) ** TEMPO_EXP for the character's own
+  song tempo, plus the character's OFFSET from L2 on (identity: Hamm simple, Strike/Kitty-N/Kelly technical),
+  capped by the tempo limit (7 steps up to 140 BPM, 6 up to 165). Commands only get longer, by at most
+  GROWTH[group] steps; a level already at or above its target keeps its original lists. Growth goes to a seeded
+  mix of short and longer commands (not strictly shortest first), so a level keeps easier and harder commands.
 - Shape. Every original command stays inside its new version: steps are inserted, never reordered or
   dropped, and the final button is kept. Inserted arrows follow the character's own habit between adjacent
   arrows (repeat, mirror, turn), measured from its retail Mix lists; inserted face buttons follow its own face
   buttons and where it puts them.
-- Ratio. Each level's preliminary face-button share is moved into FACE_BAND, only as far as the band edge:
-  arrows-only characters get some face buttons, all-face characters get some arrows (taken from the same
-  move's Normal command, so the arrows are that move's own).
+- Ratio. No original button is removed and no original arrow becomes a button: inserted steps follow the level's own
+  face-button share (Capoeira and the face-button characters keep theirs; a level's share can dilute slightly when
+  arrows are inserted), and a near arrows-only level reaches FACE_FLOOR through inserted steps only.
 - Characters with no face habit of their own get a declared pair and placement (STYLES).
 - Robo-Z and Pander are the reference and stay as they are.
 
@@ -42,9 +48,18 @@ OPPOSITE = {'U': 'D', 'D': 'U', 'L': 'R', 'R': 'L'}
 CW = {'U': 'R', 'R': 'D', 'D': 'L', 'L': 'U'}
 CCW = {v: k for k, v in CW.items()}
 REFERENCE = ('Robo-Z Gold', 'Pander')
-TARGET_SHARE = 0.85          # of the reference pace (inputs per second)
-MAX_GROWTH = 2               # steps added to one command at most (3 for the characters given new lists)
-FACE_BAND = (0.25, 0.80)     # preliminary face-button share per level
+# Mean inputs per command (final button included) at 120 BPM (user spec 2026-11-20: L0 2-3, L1 3-4, L2 4-5,
+# L3 4-6, L4 5-7 as broad averages; solos between L2 and L4).
+CURVE = {'L0': 2.5, 'L1': 3.3, 'L2': 4.0, 'L3': 4.7, 'L4': 5.6, 'single': 3.8, 'pair': 4.3, 'chain': 4.5}
+TEMPO_EXP = 0.35             # 100 BPM: x1.07, 140 BPM: x0.95
+GROWTH = {'L0': 1, 'L1': 1, 'L2': 2, 'L3': 2, 'L4': 2, 'single': 2, 'pair': 2, 'chain': 2}
+# Per-character identity, added from L2 on (L0 and L1 stay accessible for everyone).
+OFFSET = {'Hamm': -0.3, 'Gas-O': -0.2, 'Pinky': -0.1, 'Strike': 0.2, 'Kitty-N': 0.2, 'Kelly': 0.2, 'Michael Doi': 0.1,
+          'Heat': 0.1, 'Capoeira': 0.0}
+EARLY = ('L0', 'L1')
+FACE_FLOOR = 0.15            # preliminary face-button share of a near arrows-only level
+TARGET_SHARE = None          # retired 2026-11-20 (was 0.85 of the reference pace)
+FACE_BAND = (FACE_FLOOR, 1.0)
 
 # Characters whose own Mix lists have no face habit to learn from, and the four BAG1 characters given new
 # lists: a button pair and a placement, plus (for the new ones) the BAG2 character whose style inspired it.
@@ -273,6 +288,13 @@ def rebalance():
     for name in REFERENCE:
         for mid, steps in chars[name]['mix'].items():
             used[mid].add(' '.join(steps))
+    # 2026-11-20: every retail character's own Mix lists are reserved up front, so a command that grows never
+    # turns into a list a character processed later keeps from retail
+    reserved = defaultdict(set)
+    for name, c in chars.items():
+        if name not in NEW and name not in INHERIT and name not in VARIANT:
+            for mid, steps in c['mix'].items():
+                reserved[mid].add(' '.join(steps))
     order = [n for n in chars if n in REFERENCE] + [n for n in chars if n not in REFERENCE]
     for name in order:
         c = chars[name]
@@ -288,27 +310,29 @@ def rebalance():
             h['moves'] = own['moves']
         base = {m: (list(s) if name not in NEW else [x for x in c['normal'][m] if x in DIRS] + [c['mix'][m][-1]])
                 for m, s in c['mix'].items()}
-        growth = 3 if name in NEW else MAX_GROWTH
-        share_of_pace = TARGET_SHARE
+        scale = 1.0
         while True:
           lists, report = {}, {}
           for g in sorted(set(c['grp'].values())):
               ids = [m for m in sorted(base) if c['grp'][m] == g]
-              want = min(c['cap'], share_of_pace * pace[g] * 240 / c['bpm'])
+              growth = GROWTH[g] + (1 if name in NEW and g not in EARLY else 0)
+              off = 0 if g in EARLY else OFFSET.get(name, 0)
+              want = min(c['cap'], scale * (CURVE[g] * (120 / c['bpm']) ** TEMPO_EXP + off))
               lengths = {m: len(base[m]) for m in ids}
               deficit = round(want * len(ids)) - sum(lengths.values())
               while deficit > 0:
                   grow_ids = [m for m in ids if lengths[m] < c['cap'] and lengths[m] - len(base[m]) < growth]
                   if not grow_ids:
                       break
-                  m = min(grow_ids, key=lambda k: (lengths[k], seed(name, g, k)))
+                  # mostly the shorter commands, with a seeded spread so a level keeps easy and hard commands
+                  m = min(grow_ids, key=lambda k: (lengths[k] + 1.6 * (seed(name, g, k, lengths[k]) % 1000) / 1000, k))
                   lengths[m] += 1
                   deficit -= 1
               pre_now = sum(len(base[m]) - 1 for m in ids)
               face_now = sum(x in FACE for m in ids for x in base[m][:-1])
               pre_new = sum(lengths[m] - 1 for m in ids)
               share = face_now / pre_now if pre_now else 0
-              share_new = min(max(share, FACE_BAND[0]), FACE_BAND[1])
+              share_new = max(share, FACE_FLOOR)
               total_faces = round(share_new * pre_new)
               # spread the level's face budget over its commands, longest first (error diffusion)
               budget, carry = {}, 0.0
@@ -316,10 +340,26 @@ def rebalance():
                   exact = share_new * (lengths[m] - 1) + carry
                   budget[m] = max(0, min(lengths[m] - 1, round(exact)))
                   carry = exact - budget[m]
+                  # 2026-11-20: the face floor only uses inserted steps; an original arrow is never turned into a
+                  # button (a command that does not grow keeps its own inputs)
+                  own = sum(x in FACE for x in base[m][:-1])
+                  if budget[m] > own:
+                      budget[m] = min(budget[m], own + lengths[m] - len(base[m]))
+                  budget[m] = max(budget[m], own)     # and never loses one of its own buttons
               for m in ids:
                   mine = {' '.join(v) for k, v in lists.items()}
+                  taken = used[m] | mine | (reserved[m] - {' '.join(base[m])})
                   lists[m] = grow(name, m, base[m], lengths[m], budget[m], h, style, c['normal'][m], c['cap'],
-                                  avoid=used[m] | mine)
+                                  avoid=taken)
+                  # 2026-11-20: a list another character already has for this id is kept only when it is this
+                  # character's own retail list (a shared retail list stays as the game had it); otherwise one more
+                  # step makes it its own (the four new-list characters share BAG1 moves at the higher levels)
+                  own_retail = name not in NEW and lists[m] == base[m]
+                  extra = 0
+                  while ' '.join(lists[m]) in taken and not own_retail and extra < 2 and len(lists[m]) < c['cap']:
+                      extra += 1
+                      lists[m] = grow(name, m, base[m], lengths[m] + extra, budget[m] + (extra if name in NEW else 0),
+                                      h, style, c['normal'][m], c['cap'], avoid=taken)
               new_pre = sum(len(lists[m]) - 1 for m in ids)
               report[g] = dict(steps_before=round(sum(len(base[m]) for m in ids) / len(ids), 2),
                                steps_after=round(sum(len(lists[m]) for m in ids) / len(ids), 2),
@@ -328,13 +368,13 @@ def rebalance():
                                face_after=round(sum(x in FACE for m in ids for x in lists[m][:-1]) / new_pre, 2) if new_pre else 0)
 
           size = packed(list(c['normal'].values()) + list(c['easy'].values()) + list(lists.values()))
-          if size <= REGION[name] or share_of_pace <= 0.5:
+          if size <= REGION[name] or scale <= 0.6:
               break
-          share_of_pace -= 0.01
+          scale -= 0.01
         for m, v in lists.items():
             used[m].add(' '.join(v))
         out[name] = dict(source='new (no Mix lists of its own)' if name in NEW else 'rebalanced', bpm=round(c['bpm'], 2),
-                         pace_share=round(share_of_pace, 2), packed_bytes=size, region_bytes=REGION[name],
+                         curve_scale=round(scale, 2), packed_bytes=size, region_bytes=REGION[name],
                          style=style or dict(learned=True, moves=dict(h['moves']), faces=dict(h['faces']), place=dict(h['place'])),
                          report=report, lists={m: ' '.join(s) for m, s in sorted(lists.items())},
                          old={m: ' '.join(c['mix'][m]) for m in sorted(c['mix'])})
@@ -344,7 +384,8 @@ def rebalance():
         out[name] = vary(name, parent, out[parent]['lists'], chars[name], used)
     checks(chars, out)
     doc = dict(schema='bag2ce-mix-lists/v1', generator='tools/combat/mix_rebalance.py', reference=list(REFERENCE),
-               pace=pace, target_share=TARGET_SHARE, face_band=FACE_BAND, characters=out)
+               pace=pace, curve=CURVE, tempo_exp=TEMPO_EXP, offsets=OFFSET, face_floor=FACE_FLOOR,
+               previous='notes/combat_rebalance_20261117/mix_lists_20261119_aggressive.json', characters=out)
     OUT.write_text(json.dumps(doc, indent=1) + '\n', encoding='utf-8')
     return doc
 

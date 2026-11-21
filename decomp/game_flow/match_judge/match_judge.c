@@ -103,9 +103,12 @@ static void cpu_judge(int s, MatchSide *S, SideAnim *J, u8 *actor, int incoming,
     if (incoming && rand() % 200 < S->cpu_level + 0x3C) {
         /* answer the incoming attack: Dodge or Jammer */
         v = (S->cpu_level + 0x32 < rand() % 0x118) ? CMD_DODGE : CMD_JAMMER;
-        /* NEW CE (plan 7.3, Rebalance): against a heavy, a Good Jammer would be a failed Counter; switch
-         * to Dodge with probability level / 128. The incoming attack is the opponent's or its own reflected. */
-        if (!classic && v == CMD_JAMMER && !S->perfect &&
+        /* NEW CE (plan 7.3, Rebalance): against a heavy, a CPU that read it answers with R2 (Block or Dodge)
+         * instead of R1 with probability level / 128. 2026-11-20 (user spec s65): chosen without looking at its
+         * own timing roll above, so a Good answer is a Block and only a Just one is a Dodge (until then the switch
+         * was made only after a Good roll, as if the CPU knew its timing before choosing). The incoming attack
+         * is the opponent's or its own reflected. */
+        if (!classic && v == CMD_JAMMER &&
             CE_Combat[incoming == 1 ? s ^ 1 : s].flight == 2 && (rand() & 127) < S->cpu_level)
             v = CMD_DODGE;
     } else {

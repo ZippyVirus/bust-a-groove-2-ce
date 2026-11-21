@@ -9,6 +9,8 @@ typedef unsigned int u32;
 #define PAGE B(0x8009E58C)
 #define ROW B(0x80191AD5)
 #define POPUP_HEIGHT 56 /* Native frame adds an eight-pixel border on each side. */
+/* TWEAKS row of CONTROLLER REMAP: 1 since 2026-11-18 (TWEAKS > SOUNDTRACK removed, rows below moved up; was 2). */
+#define REMAP_ROW 1
 /* A pointer word is intentional: the relinker moves the save base, while +63
  * addresses the two reserved bytes in the expanded save, before route flags. */
 extern u8 * volatile save;
@@ -97,7 +99,7 @@ static void selector_arrow(int x,int right) {
 }
 void CE_RemapUpdate(void) {
     u16 keys=H(0x8005FD62)|H(0x8005FD6A);
-    if (PAGE==1 && ROW==2 && !W(0x80191BE4) && (keys&0x840) && !pending) {
+    if (PAGE==1 && ROW==REMAP_ROW && !W(0x80191BE4) && (keys&0x840) && !pending) {
         transition(6); block();
     }
     if (pending && TransitionPeak()) {
@@ -120,7 +122,7 @@ void CE_RemapUpdate(void) {
             LoadImage((const short *)(tim+12),tim+20);
             LoadImage((const short *)(tim+56),tim+64);
         }
-        PAGE=pending; ROW=pending==6?0:2; pending=0;
+        PAGE=pending; ROW=pending==6?0:REMAP_ROW; pending=0;
         B(0x80191AB8)=3; W(0x80191B50)=2; W(0x80191B54)=0;
     }
     if (PAGE!=6) { if(pending)block(); PreviousUpdate(); return; }

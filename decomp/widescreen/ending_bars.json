@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "source": "tools/ending_ws_bars.py",
+ "source_sha256": "15617d0e0ceee222069128951517ba8280b3265297aafda131b53be98446c30f",
+ "component": "Stage Play",
+ "edits": [
+  {
+   "address": "800926C8",
+   "old": "1e80023ca4924224ac926324789e22ad1e80023cb49242247c9e43ad809e62ad06000224030002161e80023cc1490208945b42241e80023c9c924224749e82ad",
+   "new": "e8ffbd271400bfaf874d000c000000000980083c042709911400bf8f03002011042700a106800a3ce2e440a50800e0031800bd27000000000000000000000000",
+   "reason": "WIDESCREEN ending pictures: CE_EndingPictureFrame + flag (over unreachable code)"
+  },
+  {
+   "address": "80093678",
+   "old": "0a80023c9c9a558cc04d020800000000",
+   "new": "0980023c01000324c04d0208042743a0",
+   "reason": "WIDESCREEN ending pictures: unreachable type-4 slot flags a full-screen picture"
+  },
+  {
+   "address": "80093690",
+   "old": "c04d0208",
+   "new": "9e4d0208",
+   "reason": "WIDESCREEN ending pictures: type 2 picture -> flag slot"
+  },
+  {
+   "address": "800936A0",
+   "old": "c04d0208",
+   "new": "9e4d0208",
+   "reason": "WIDESCREEN ending pictures: type 3 picture -> flag slot"
+  },
+  {
+   "address": "80093AE8",
+   "old": "874d000c",
+   "new": "b249020c",
+   "reason": "WIDESCREEN ending pictures: camera director via CE_EndingPictureFrame"
+  }
+ ]
+}

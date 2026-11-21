@@ -64,6 +64,8 @@ def code_rows():
     """(module name, load address, row, DBI_ child) of each character's code rows."""
     out = []
     for p in characters():
+        if p.get('studio_rows'):             # Frida, Hamm (2026-11-18): their code rows are Studio components
+            continue
         r, n = p['rows'], p['name']
         out += [(f'{n} - P1', P1_BASE, r['tex1'], 1), (f'{n} - P2', P2_BASE, r['tex2'], 0),
                 (f'{n} - Alt - P1', P1_BASE, r['alt_tex1'], 1), (f'{n} - Alt - P2', P2_BASE, r['alt_tex2'], 0)]

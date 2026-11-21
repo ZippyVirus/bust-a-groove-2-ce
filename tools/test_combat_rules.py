@@ -395,10 +395,10 @@ EFFECT = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3}
 
 def model_status(effect, heavy, cur=None):
     """apply_status: (status, level, bars, budget, purify) after a hit, or the current one if kept."""
-    bars = [[0, ST['siphon']['awards']], ST['curse']['bars'], ST['gravity']['commands']][effect - 1][heavy]
+    bars = [ST['siphon']['awards'], ST['curse']['bars'], ST['gravity']['commands']][effect - 1][heavy]   # per strength since 2026-11-20
     if not bars or (cur and cur[0] and cur[1] > heavy + 1):
         return cur
-    budget = [[0, ST['siphon']['cap']], ST['curse']['cap']][effect - 1][heavy] if effect < 3 else 0
+    budget = [ST['siphon']['cap'], ST['curse']['cap']][effect - 1][heavy] if effect < 3 else 0
     return (effect, heavy + 1, bars, budget, ST['curse']['purify'][heavy])
 
 
@@ -410,9 +410,10 @@ class Phase2Statuses(Phase2Rules):
         return (m.r(b + 10, 1), m.r(b + 11, 1), m.r(b + 12, 1), m.r(b + 4, 2), m.r(b + 13, 1))
 
     def test_identity(self):
-        cases = [(8, 0, 'hiro'), (6, 0, 'pander'), (21, 0, 'pinky'), (0, 4, 'hamm'), (0, 5, 'hamm'),
+        cases = [(8, 0, 'hiro'), (6, 0, 'pander'), (21, 0, 'pinky'), (20, 0, 'hamm'), (20, 1, 'hamm'), (0, 4, 'generic'),
                  (0, 0, 'generic'), (0, 2, 'generic'), (25, 0, 'generic'), (26, 0, 'generic'), (35, 0, 'generic'),
-                 (2, 0, 'generic'), (23, 0, 'generic'), (11, 0, 'robo'), (38, 0, 'robo'), (11, 2, 'robo'), (37, 0, 'generic')]
+                 (2, 0, 'generic'), (23, 0, 'generic'), (11, 0, 'robo'), (38, 0, 'robo1'), (11, 2, 'robo'), (37, 0, 'generic'),
+                 (38, 1, 'robo1'), (32, 0, 'generic')]   # 2026-11-20: Robo-Z (1G) has its own row; Burger Dog 32 generic
         for k in range(0, len(cases), 2):
             pair = cases[k:k + 2]
             mem = [(M.RULES, 0, 1)]
@@ -424,7 +425,7 @@ class Phase2Statuses(Phase2Rules):
 
     def test_hit_applies_status(self):
         rng = random.Random(19)
-        for prof in ('hiro', 'pinky', 'pander', 'hamm', 'robo', 'generic'):
+        for prof in ('hiro', 'pinky', 'pander', 'hamm', 'robo', 'robo1', 'generic'):
             for heavy in (0, 1):
                 for cur in (None, (2, 1, 5, 300, 1), (2, 2, 9, 900, 3), (3, 2, 2, 0, 2)):
                     side = rng.randrange(2)
@@ -783,3 +784,37 @@ class Phase4Groove(CombatRules):
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
+
+
+class CpuDefence(CombatRules):
+    """User spec 2026-11-20 s65: a CPU's answer to a heavy is chosen without looking at its own timing roll. Through
+    the compiled bar judge (Match_JudgeBar, side 1 CPU at level 100, P1's heavy in flight, REVISED): every rand()
+    returns one value, so the order of the draws does not matter. 30: Good roll, switch -> R2 (a Block downstream);
+    72: Just roll, switch -> R2 (a Dodge; until 2026-11-20 the switch was skipped after a Just roll, R1 = Reflect);
+    110: Just roll, no switch (110 >= level) -> R1 (Jammer, a Reflect)."""
+    def judge(self, value):
+        import random
+        st, _ = M.random_state(random.Random(4))
+        mem = [m for m in st['mem'] if m[0] != M.RULES]
+        beats = sorted((m for m in mem if M.BEATS <= m[0] < M.BEATS + 160), key=lambda m: m[0])
+        bar = 8
+        raw3 = struct.unpack('<h', struct.pack('<H', beats[bar + 3][1] & 0xFFFF))[0]
+        good = 5
+        sets = {M.G['XaClock'][0]: (raw3 + good, 4), M.G['FlowStep'][0]: (3, 4), M.G['BarJudged'][0]: (0, 1),
+                M.G['BarBeat'][0]: (bar, 2), M.G['Good'][0]: (good, 1), M.G['Perfect'][0]: (1, 1),
+                M.G['SectionTurn'][0]: (3, 1), M.G['Started'][0]: (1, 1), M.G['GameType'][0]: (2, 2),
+                M.G['BeatsLeft'][0]: (12, 2), M.RULES: (0, 1),
+                M.MS + 0x08: (1, 1), M.MS + 0x2C: (1, 1), M.MS + 0x26: (1, 2), M.MS + 0x28: (0, 1),      # P1: heavy out
+                M.MS + 0x32 + 0x08: (4, 1), M.MS + 0x32 + 0x30: (100, 1), M.MS + 0x32 + 0x2C: (0, 1),
+                M.MS + 0x32 + 0x20: (0, 2), M.MS + 0x32 + 0x22: (0, 2), M.MS + 0x32 + 0x28: (0, 1),
+                M.SA + 0x24 + 0x10: (3, 1), M.ACTOR[1] + 0: (1, 1), M.ACTOR[1] + 4: (0, 1),
+                self.combat + 7: (2, 1), self.combat + 16 + 0x0C: (0, 1)}
+        mem = [m for m in mem if m[0] not in sets] + [(a, v, n) for a, (v, n) in sets.items()]
+        m = M.Machine(self.gf, self.main, entry=self.sym['Match_JudgeBar'], stop=M.RET)
+        m.run(dict(mem=mem, regs={M.R.UC_MIPS_REG_A0: 1, M.R.UC_MIPS_REG_A1: 0}), [value] * 64)
+        return m.r(M.SA + 0x24 + 0x14, 2), m.r(M.MS + 0x32 + 0x2B, 1)
+
+    def test_answer_does_not_depend_on_the_timing_roll(self):
+        self.assertEqual(self.judge(30), (0xAA, 0), 'Good roll, switch: R2 (Block)')
+        self.assertEqual(self.judge(72), (0xAA, 1), 'Just roll, switch: R2 (Dodge), not R1')
+        self.assertEqual(self.judge(110), (0x6E, 1), 'Just roll, no switch: R1 (Reflect)')

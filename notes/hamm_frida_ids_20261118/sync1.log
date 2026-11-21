@@ -1,0 +1,18 @@
+﻿python : Traceback (most recent call last):
+At line:1 char:353
++ ... oove 2 CE'; python notes\robo_z_pool_20261117\sync_mine.py *> notes\r ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Bust a Groove 2 
+CE\.claude\worktrees\gas-o-animation-timing-1f911d\notes\robo_z_pool_20261117\sync_mine.py", line 21, in <module>
+    ce_c.run_studio(False)
+    ~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\ce_c.py", line 305, in run_studio
+    run_studio_script('BAG2CE_CompileC.java', [str(ROOT), 'build' if build else 'sync'])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\gas-o-animation-timing-1f911d\tools\ce_c.py", line 300, in 
+run_studio_script
+    raise RuntimeError(result.get('error') or result.get('log') or str(result))
+RuntimeError: java.lang.IllegalStateException: C compilation/import planning failed. No C bytes imported.

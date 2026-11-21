@@ -1,0 +1,77 @@
+﻿cpu_frida error {'packed': ['0x0', '0x0'], 'actors': [None, None], 'prop': ['0x0', '0x0'], 'stage_call': '0x801e51cc', 'state': 13, 'game_type': 2}
+cpu_hamm error {'packed': ['0x0', '0x0'], 'actors': [None, None], 'prop': ['0x0', '0x0'], 'stage_call': '0x801e51cc', 'state': 13, 'game_type': 2}
+cpu_hamm_v_hamm {'packed': ['0x14', '0x2'], 'actors': [{'id': 20, 'costume': 0}, {'id': 2, 'costume': 0}], 'prop': ['0x8014609c', '0x0'], 'stage_call': '0x801db6b8', 'state': 15, 'game_type': 1}
+{
+ "cpu_frida": {
+  "error": "RuntimeError(('cursor failed', 0, 18))",
+  "facts": {
+   "packed": [
+    "0x0",
+    "0x0"
+   ],
+   "actors": [
+    null,
+    null
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 13,
+   "game_type": 2
+  }
+ },
+ "cpu_hamm": {
+  "error": "RuntimeError(('cursor failed', 0, 19))",
+  "facts": {
+   "packed": [
+    "0x0",
+    "0x0"
+   ],
+   "actors": [
+    null,
+    null
+   ],
+   "prop": [
+    "0x0",
+    "0x0"
+   ],
+   "stage_call": "0x801e51cc",
+   "state": 13,
+   "game_type": 2
+  }
+ },
+ "cpu_hamm_v_hamm": {
+  "match": {
+   "packed": [
+    "0x14",
+    "0x2"
+   ],
+   "actors": [
+    {
+     "id": 20,
+     "costume": 0
+    },
+    {
+     "id": 2,
+     "costume": 0
+    }
+   ],
+   "prop": [
+    "0x8014609c",
+    "0x0"
+   ],
+   "stage_call": "0x801db6b8",
+   "state": 15,
+   "game_type": 1
+  },
+  "route0": [
+   2
+  ],
+  "shots": [
+   "cpu_hamm_v_hamm_match_0.png",
+   "cpu_hamm_v_hamm_match_1.png"
+  ]
+ }
+}

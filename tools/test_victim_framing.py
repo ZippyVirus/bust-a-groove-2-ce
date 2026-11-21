@@ -5,7 +5,7 @@ Retail Tsutomu reads his attack-camera distance from an 18-row overlay table ind
 so his attack was not on screen against Shorty (1G)).
 
 Differential: the retail and the patched attack start (Tsutomu_AttackCamera_Start) and reframe
-(Tsutomu_AttackCamera_Reframe) run under the R3000 interpreter of test_soundtrack_pages.py for victim ids 0..26, in
+(Tsutomu_AttackCamera_Reframe) run under the R3000 interpreter of tools/r3000_machine.py for victim ids 0..26, in
 the P1 and P2 layouts, with and without an active victim companion. The patched overlay must leave exactly retail's
 state for ids 0..17, and for an added id the state retail leaves for its template (BaseCharacter[id]). Then the build
 under test (ce_paths.CANDIDATE): its four overlays carry the change and their headers the grown bss, BaseCharacter
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ce_paths
 import port_registry
 import victim_framing as VF
-from test_soundtrack_pages import Machine
+from r3000_machine import Machine
 
 FINAL = ce_paths.CANDIDATE / 'files'
 PRELINK = ce_paths.CANDIDATE / 'prelink'        # Studio layout: the overlays as retail has them

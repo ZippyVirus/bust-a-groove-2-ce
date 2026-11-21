@@ -122,11 +122,27 @@ void Match_Reset(void)
     g_SideAnim[1].input_gauge_x = -1;
 }
 
+/* CE (candidate merge 2026-11-20, tools/song_charts.py): a song's own chart. ChartFor (exe, the cleared XA-name
+ * block C) takes a0 = chart and v0 = g_ChartTable[chart] and returns v0 = the chart to load: the table's, or the
+ * arcade song's own chart copied into ChartBuf. On the candidate the final link rewrote retail Chart_Load's table
+ * read to call it; here Chart_Load is this C, so the call is made here and the link only checks it. ChartFor
+ * reads the CD and calls Song_Pick: every caller-saved register is clobbered. */
+extern char ChartFor[];                             /* @0x80048F50 */
+static const s16 *chart_for(int chart, const s16 *h)
+{
+    register int a0 __asm__("$4") = chart;
+    register const s16 *v0 __asm__("$2") = h;
+    __asm__ volatile ("jal ChartFor" : "+r"(v0), "+r"(a0) :
+                      : "$1", "$3", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15",
+                        "$24", "$25", "$31", "hi", "lo", "memory");
+    return v0;
+}
+
 /* 8009999C: the chart's header and its beat-time table */
 void Chart_Read(int chart)
 {
     MATCH_BSS;
-    const s16 *h = g_ChartTable[chart];
+    const s16 *h = chart_for(chart, g_ChartTable[chart]);
     s16 start = h[0], dur = h[1], beats = h[2], intro = h[3];
     int i, acc = beats / 2;
     g_ChartCursor = (s16 *)h + 4;

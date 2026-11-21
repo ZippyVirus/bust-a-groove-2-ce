@@ -62,7 +62,9 @@ class KellyBag1PortTests(unittest.TestCase):
     def test_registry(self):
         self.assertEqual((ID, ME['template']), (33, 4))
         self.assertTrue(all(r >= D.RAM_ROWS for r in ROWS.values()), ROWS)
-        self.assertEqual(ME['stage'], dict(id=20, track=16, module='kelly1_stage', name_from=4, alt_track=19, alt_bit=1))
+        self.assertEqual(ME['stage'], dict(id=20, track=16, module='kelly1_stage', name_from=4))
+        import soundtrack_songs as T          # her two songs: a song registry group (2026-11-18)
+        self.assertEqual([e['track'] for e in T.group_of_default(T.load(), 16)['entries']], [16, 19])
         self.assertEqual(ME['name_label'], list(K.label_record()))
         self.assertEqual(ME['draw_param'], K.draw_param())
         self.assertEqual(ME['vs_name']['text'], 'KELLY')
@@ -139,7 +141,7 @@ class KellyBag1PortTests(unittest.TestCase):
         head, _ = roster.parse_record(roster.record_of(self.archive, ID))
         _, rows = D.read_header(self.archive)
         self.assertEqual(head['stage'], roster.directory_entry(rows, ROWS['stage']))
-        self.assertEqual((head['track'], head['has_stage'], head['alt_track'], head['alt_bit']), (16, 1, 19, 1))
+        self.assertEqual((head['track'], head['has_stage'], head['alt_track'], head['alt_bit']), (16, 1, 0, 0))   # alt fields retired 2026-11-18
         self.assertEqual(head['values'], N.reserved('GasoValues'))
 
     def test_stage_package(self):
@@ -177,11 +179,12 @@ class KellyBag1PortTests(unittest.TestCase):
         self.assertEqual((self.exe[at(0x80048E70 + 16)], self.exe[at(0x80048E70 + 19)]), (165, 255))
 
     def test_roster_loader_picks_the_jp_track(self):
-        """Roster_StageLoad reads g_Save+0x3B (relinked) and the record's alt fields (roster.c)."""
+        """Roster_StageLoad takes Song_Pick(track): the per-scene choice between her two songs (roster.c, 2026-11-18)."""
         import relayout as R
-        self.assertEqual(roster.symbols()['g_Save'], R.linked(0x8004F650))
+        import soundtrack_pick
+        self.assertEqual(roster.symbols()['Song_Pick'], soundtrack_pick.SONG_PICK)
         src = (ROOT/'decomp/main_executable/c_build/roster.c').read_text(encoding='utf-8')
-        self.assertIn('g_AddedStageTrack = g_Save[0x3B] & h->alt_bit ? h->alt_track : h->track;', src)
+        self.assertIn('g_AddedStageTrack = Song_Pick(h->track);', src)
 
     def test_fever_is_hers(self):
         a = K.build_assets()

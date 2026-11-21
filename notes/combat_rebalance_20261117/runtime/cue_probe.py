@@ -14,7 +14,7 @@ call = drv.call
 COMBAT = json.loads((ROOT / 'decomp/timing_display/imported.json').read_text())['symbols']['CE_Combat']
 MS = 0x8005FC18
 drv.boot(speed=1)
-call('write_memory', address=hex(0x800527FE), data='00')
+call('write_memory', address=hex(0x800527FF), data='00')
 drv.debug_stage(0, obj=None, p1_cpu=80)
 for _ in range(400):
     if drv.read(0x8005E7BC, 4) == 3 and drv.read(0x8005F7C0, 2) > 24:

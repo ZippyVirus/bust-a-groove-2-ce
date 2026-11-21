@@ -589,7 +589,9 @@ void HudPopup_LayoutGlyphs(PopupGlyphDef *def, u8 count, HudPopup *p, s16 x, s16
 /* Checked: raw/linked 800916F8; instructions 800916F8..800917AC (string =
  * first entry of g_ChallengerTextSets[g_TextSetIndex] (0x80052B40, i.e.
  * g_MessageGroups[2 + index]); "MISS" for 0. g_TextSetIndex is read with lbu
- * here although the global is declared s8). */
+ * here although the global is declared s8).
+ * CE 2026-11-17: replaced by the compiled copy in decomp/timing_display/timing_display.c
+ * (same packets for MISS; EARLY/LATE for a press outside the Good window). */
 void HudPopup_DrawMissText(HudPopup *p)
 {
     Font_DrawText(0x80, 0x80, 0x80, p->text_x, p->text_y, 13, 0, 2,

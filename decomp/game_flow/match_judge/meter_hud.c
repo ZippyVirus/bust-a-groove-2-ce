@@ -36,6 +36,17 @@ extern void SetRotMatrix(void *m);                                    /* exe 800
 extern void SetTransMatrix(void *m);                                  /* exe 80045FDC */
 extern s32 RotTransPers(SVECTOR *v, s32 *sxy, s32 *p, s32 *flag);     /* exe 800460AC */
 
+/* Ordering-table slot of the orbs, the aura and the cues (user, 2026-11-20: "orbs and other visual effects remain
+ * BEHIND the command bar"). The top table has exactly four entries (Frame_Begin 8002C7F0: ClearOTagR(top, 4), 16
+ * bytes per frame buffer) and is played in reverse: slot 3 draws first, slot 0 last, and inside a slot the packet
+ * linked last draws first. The command row is linked into slot 3 earlier in the frame (match_frame.c, before
+ * Hud_DrawMatchOverlay calls Meter_StockP2), so these effects, linked into slot 3 afterwards, draw before it:
+ * behind the row, as timing_display.c's JUST burst. (A first try on 2026-11-20 used slot 4: past the table, it
+ * linked into the other frame buffer's slot 0 and hung the GPU as soon as a dancer earned meter.) The meter liquid
+ * stays on slot 0, over its circle sprite. */
+#define FX_SLOT        3
+_Static_assert(FX_SLOT >= 0 && FX_SLOT < 4, "the top ordering table has four entries (ClearOTagR(top, 4))");
+#define g_MatchFinished AT(u8, 0x8005FC02u)
 #define CHAR_NODES     0x28
 #define CHAR_HEAD      0x80A
 #define CHAR_CHEST     0x80B
@@ -95,10 +106,10 @@ static u32 *packet(int n, int slot)
     return p;
 }
 
-/* A textured quad (POLY_FT4) on slot 0; u0 > u1 mirrors. */
-static void ft4(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1, int clut, int rgb)
+/* A textured quad (POLY_FT4) on `slot`; u0 > u1 mirrors. */
+static void ft4(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1, int clut, int rgb, int slot)
 {
-    u32 *p = packet(10, 0);
+    u32 *p = packet(10, slot);
     p[1] = 0x2C000000 | rgb;
     p[2] = (u16)x0 | y0 << 16;  p[3] = (u8)u0 | (u8)v0 << 8 | clut << 16;
     p[4] = (u16)x1 | y0 << 16;  p[5] = (u8)u1 | (u8)v0 << 8 | g_HudSprites[0].tpage << 16;
@@ -106,11 +117,11 @@ static void ft4(int x0, int y0, int x1, int y1, int u0, int v0, int u1, int v1, 
     p[8] = (u16)x1 | y1 << 16;  p[9] = (u8)u1 | (u8)v1 << 8;
 }
 
-/* A semi-transparent gouraud triangle (POLY_G3) on slot 1: v = {x0, y0, x1, y1, x2, y2}; colour c0 at the
+/* A semi-transparent gouraud triangle (POLY_G3) on FX_SLOT: v = {x0, y0, x1, y1, x2, y2}; colour c0 at the
  * first vertex, c1 at the other two. The blend mode comes from the DR_TPAGE linked after it. */
 static void tri(const int *v, u32 c0, u32 c1)
 {
-    u32 *p = packet(7, 1);
+    u32 *p = packet(7, FX_SLOT);
     p[1] = 0x32000000 | c0; p[2] = (u16)v[0] | v[1] << 16;
     p[3] = c1;              p[4] = (u16)v[2] | v[3] << 16;
     p[5] = c1;              p[6] = (u16)v[4] | v[5] << 16;
@@ -182,10 +193,8 @@ int Meter_Frame(int side, s16 *dx)
     V->disp += (int)(V->shown - V->disp + 3) >> 2;
     if (V->disp > V->shown) V->disp = V->shown;
     full = V->disp >= 2 * CB_CIRCLE_Q8 ? 2 : V->disp >= CB_CIRCLE_Q8;
-    if (full == 2 && !V->flashed) {               /* two full circles: the finisher's flash sound */
-        g_SfxSide = side;
-        Sfx_Play(0x0F, -1, -1, -1);
-    }
+    if (full == 2 && !V->flashed)                 /* two full circles: a soft chime (the finisher's flash sound */
+        Sfx_Play(CB_METER_FULL_SFX, CB_METER_FULL_VOLUME, CB_METER_FULL_VOLUME, -1);   /* until 2026-11-20) */
     V->flashed = full == 2;
     V->wave += 9;
     if (V->slosh) V->slosh--;
@@ -210,7 +219,7 @@ static void liquid(int side, int u, int v, int dx, int dy, int shown)
         if (y < top) y = top;
         if (y >= bot) continue;
         ft4(sx + dx, 205 - dy + y, sx + dx + 2, 205 - dy + bot, u + 2 + c + side * 2, v + y,
-            u + 2 + c + (side ? 0 : 2), v + bot, g_HudSprites[6].clut, 0x606060);
+            u + 2 + c + (side ? 0 : 2), v + bot, g_HudSprites[6].clut, 0x606060, 0);
     }
 }
 
@@ -219,7 +228,8 @@ static void liquid(int side, int u, int v, int dx, int dy, int shown)
  *  - a pulsing status diamond beside the side's circles: gold Siphon, violet Curse, green Gravity;
  *  - a warm glow behind the DODGE hint while a heavy is on its way (plan 7.1 telegraph);
  *  - a green band over a Gravity victim's command row: pulsing while it waits for the victim to get up,
- *    steady while the transformed commands show (plan 6.4). */
+ *    steady while the transformed commands show (plan 6.4); only on frames that draw that row (match_frame.c
+ *    section E's test), so it no longer stays on screen while the rows are hidden (user, 2026-11-20). */
 static void band(int x0, int y0, int x1, int y1, u32 c)
 {
     int t[6] = {x0, y0, x1, y0, x0, y1};
@@ -230,6 +240,7 @@ static void band(int x0, int y0, int x1, int y1, u32 c)
 
 static __attribute__((noinline)) void cues(int s, int wave)
 {
+    MATCH_BSS;
     static const u32 hue[3] = {0x20B0E0, 0xD020A0, 0x60E030};
     CombatSide *C = &CE_Combat[s];
     int x = s ? 456 : 56, y = 212, d = (sn(wave * 64) >> 10) + 5, pulse = (sn(wave * 96) >> 7) + 40, hv;
@@ -237,14 +248,14 @@ static __attribute__((noinline)) void cues(int s, int wave)
     hv = Combat_HeavyIncoming(s);
     if (!C->status && !hv)
         return;
-    mode = packet(2, 1);
+    mode = packet(2, FX_SLOT);
     mode[1] = 0xE1000200 | (g_HudSprites[0].tpage & 0x1FF);
     if (C->status) {
         int t[6] = {x, y - d - 2, x - 5, y, x + 5, y};
         tri(t, hue[C->status - 1], hue[C->status - 1]);
         t[1] = y + d + 2;
         tri(t, hue[C->status - 1], hue[C->status - 1]);
-        if (C->status == CB_GRAVITY) {
+        if (C->status == CB_GRAVITY && !g_MatchFinished && (!g_CommandsStarted || (g_SectionTurn & (s + 1)))) {
             int g = C->kd_bars ? pulse + 0x70 : 0xB0, rx = s ? 0x11D : 0x1E;
             band(rx, 0x70, rx + 0xC4, 0x80, g << 8 | (g >> 2));
         }
@@ -254,7 +265,7 @@ static __attribute__((noinline)) void cues(int s, int wave)
         int r = 0x98 + pulse;                    /* strong red-orange, half-blended (additive vanished on bright stages) */
         band(cx - 70, 97, cx + 14, 111, (r >> 2) << 8 | r);
     }
-    mode = packet(2, 1);
+    mode = packet(2, FX_SLOT);
     mode[1] = 0xE1000200;                        /* 50/50 blend (abr 0): added light saturated on bright stages */
 }
 
@@ -269,42 +280,38 @@ void Meter_DrawEffects(void)
         x = curve(o->sx, o->sx + o->fan, o->side == 2 ? 477 : 36, t);
         y = curve(o->sy, o->sy - 60, 211, t);
         ft4(x - 4, y - 3, x + 4, y + 3, u, v, u + 12, v + 7, g_HudSprites[6].clut + ((t >> 1) & 3) * 0x40,
-            0x808080);                            /* the stock's own glowing rows 0..3 */
+            0x808080, FX_SLOT);                   /* the stock's own glowing rows 0..3 */
     }
     for (s = 0; s < 2; s++) {
         MeterView *V = &View[s];
-        s16 h[2], f[2];
-        int cx, cy, rx, ry, i, b, glow, rim;
+        s16 h[2], f[2], c[2];
+        int cx, cy, rx, ry, i, b, glow;
         u32 *mode;
         cues(s, V->wave);
         if (!V->aura) continue;
-        mode = packet(2, 1);                      /* linked first, runs last: the HUD's own mode again */
+        mode = packet(2, FX_SLOT);                /* linked first, runs last: the HUD's own mode again */
         mode[1] = 0xE1000200 | (g_HudSprites[0].tpage & 0x1FF);
         project(s, CHAR_HEAD, h);
         project(s, CHAR_FOOT, f);
-        cx = (h[0] + f[0]) >> 1; cy = (h[1] + f[1]) >> 1;
+        project(s, CHAR_CHEST, c);
+        /* Across: the chest, the body's middle. (Until 2026-11-20 the head / foot midpoint: one foot node, so a
+         * step to the side pulled the glow off the dancer.) Down: halfway from head to foot. */
+        cx = c[0]; cy = (h[1] + f[1]) >> 1;
         ry = ((f[1] - h[1]) >> 1) + 14;
         if (ry < 20) ry = 20;
         rx = (ry * 5 >> 3) + 6;                   /* a wider oval (tuned on screen 2026-11-18) */
         b = V->aura * 20;                         /* fades over the last 8 frames */
         if (b > 0xA0) b = 0xA0;                   /* first capture at 0x60 read too faint */
         glow = b << 16 | (b / 3) << 8 | b >> 3;   /* blue, a little green */
-        rim = (b + 0x50 > 0xFF ? 0xFF : b + 0x50) << 16 | (b * 3 >> 2) << 8 | b >> 1;   /* wisps: blue-white */
-        for (i = 0; i < 12; i++) {
-            const s8 *p = Ring[i], *q = Ring[(i + 1) % 12];
-            int sway = sn(V->wave * 24 + i * 0x370) >> 10, t[6];
+        for (i = 0; i < 12; i++) {                /* a soft glow: a fan, bright at the middle. The flame wisps */
+            const s8 *p = Ring[i], *q = Ring[(i + 1) % 12];   /* (spiky triangles) went on 2026-11-20 (user) */
+            int t[6];
             t[0] = cx; t[1] = cy;
             t[2] = cx + (rx * p[0] >> 7); t[3] = cy + (ry * p[1] >> 7);
             t[4] = cx + (rx * q[0] >> 7); t[5] = cy + (ry * q[1] >> 7);
-            tri(t, glow, 0);                      /* soft glow: a fan, bright at the middle */
-            if (i & 1) {                          /* a flame wisp: sways, flickers, licks upward */
-                t[0] = t[2] + (p[0] * (12 + sway) >> 7) + sway;
-                t[1] = t[3] + (p[1] * 10 >> 7) - 12 - 2 * sway;
-                t[4] = t[2] + 3; t[2] -= 3; t[5] = t[3];
-                tri(t, 0, rim);
-            }
+            tri(t, glow, 0);
         }
-        mode = packet(2, 1);                      /* linked last, runs first: additive (abr 1), dithered */
+        mode = packet(2, FX_SLOT);                /* linked last, runs first: additive (abr 1), dithered */
         mode[1] = 0xE1000220;
         V->aura--;                                /* Meter_Frame sets 8 while this side's orbs fly */
     }

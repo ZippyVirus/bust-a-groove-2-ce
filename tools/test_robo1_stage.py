@@ -9,7 +9,8 @@ hang class), the colour-matrix map, SFX renumbering, the director's actor tests 
 PACKAGE_LIMIT, Gas-O's host values except the per-frame call, the g_Roster reads kept out of the relink.
 Executed (unicorn, the built package at its load address): the boss predicate for every game type / debug route /
 side / roster value, the placement and scale of 1P (boss either side) and VS, the once-per-bind guard, the rise,
-the giant query, the trampolines, the path table and the mirrored intro.
+the giant query, the trampolines, the path table and the mirrored intro; since 2026-11-19 the landing's crash and
+shake, BAG2's camera shake on the director's pose and the small-dancer camera lift.
 """
 import struct
 import sys
@@ -32,6 +33,7 @@ ACTORS, STAGE_PTR, XA_CLOCK, BEATS, SONG_START = 0x80060E30, 0x8008A2C8, 0x8008A
 NATIVE_SCALE = 0x80052C7C
 STAGE_OBJ, NODES, MESH, PATH_LIST = 0x80100000, 0x80101000, 0x80102000, 0x80103000
 ACTOR_AT = (0x80110000, 0x80114000, 0x80118000, 0x8011C000)     # side0, side0 companion, side1, side1 companion
+CAMERA_SHAKE, FRAME_STEP, EYE, TARGET, FEVER = 0x8005E4C8, 0x8006EE8C, 0x8005E538, 0x8005E4A8, 0x8005FC81   # NEW 2026-11-19
 
 
 def word(b, at):
@@ -381,8 +383,10 @@ class Robo1StageTests(unittest.TestCase):
 
     # ---------------------------------------------------------------- executed C
     def match(self, game_type=1, active=0, debug=0, slots=(25, 26), roster=(0, 38), boss_actors=True):
-        e = Emu(self.full, {self.sym['FridaCamera_Update']: None, 0x80017A50: None,
-                            self.sym['FridaCamera_Angle']: None, 0x800452DC: lambda m: m.reg('v0', int(m.reg('a0')**0.5))})
+        e = Emu(self.full, {self.sym['FridaCamera_Update']: None, 0x80017A50: None, 0x80017998: None,
+                            self.sym['FridaCamera_Angle']: None, 0x800452DC: lambda m: m.reg('v0', int(m.reg('a0')**0.5)),
+                            0x8002D230: lambda m: m.sounds.append(m.reg('a0'))})
+        e.sounds = []
         e.put(GAME_TYPE, game_type, 2); e.put(ACTIVE_SIDE, active, 1); e.put(DEBUG_ROUTE, debug, 1)
         e.put(PLAYER_CHAR, slots[0]); e.put(PLAYER_CHAR+4, slots[1])
         rs = S.roster_state()
@@ -597,6 +601,82 @@ class Robo1StageTests(unittest.TestCase):
         e.put(XA_CLOCK, rise+length+5); e.put(g+0x14BC, 77)
         e.call(self.sym['Robo1Stage_Frame'])
         self.assertEqual(e.get(g+0x14BC), 77)                                  # risen: the engine owns Y
+
+    def test_landing_crash_and_shake(self):
+        """NEW 2026-11-19: the end of the descent fires BAG1 clip 84 frame 44's events once (sound 0x2D04, camera
+        shake 0x18 frames); a Retry (the XA clock restarts) replays them; a Robo-Z Gold giant gets the shake only."""
+        rise, length = 2*818-844-0x1DB, 4*(844-818)
+        for kw, sound in ((dict(), [0x2D04]), (dict(slots=(25, 11), roster=(0, 0)), [])):
+            e, _ = self.place(**kw)
+            for attempt in range(2):
+                e.sounds.clear(); e.put(CAMERA_SHAKE, 0)
+                for clock in (rise - 3, rise + length // 2, rise + length - 1):
+                    e.put(XA_CLOCK, clock)
+                    e.call(self.sym['Robo1Stage_Frame'])
+                self.assertEqual((e.sounds, e.get(CAMERA_SHAKE)), ([], 0), (kw, attempt))
+                for clock in (rise + length, rise + length + 1, rise + length + 40):
+                    e.put(XA_CLOCK, clock)
+                    e.call(self.sym['Robo1Stage_Frame'])
+                self.assertEqual(e.sounds, sound, (kw, attempt))
+                self.assertEqual(e.get(CAMERA_SHAKE), 0x18, (kw, attempt))
+        # two giants: both land
+        e, _ = self.place(roster=(38, 38))
+        e.put(XA_CLOCK, rise - 3); e.call(self.sym['Robo1Stage_Frame'])
+        e.put(XA_CLOCK, rise + length); e.call(self.sym['Robo1Stage_Frame'])
+        self.assertEqual(e.sounds, [0x2D04, 0x2D04])
+
+    def pose(self, e, eye, target, shadow_target=None):
+        state = int(self.report['camera']['state'], 16)
+        for k in range(3):
+            e.put(EYE + 4*k, eye[k]); e.put(TARGET + 4*k, target[k])
+            e.put(state + 0x80061398 - 0x800612B0 + 4*k, (shadow_target or target)[k])
+
+    def test_small_dancers_camera_lift(self):
+        """NEW 2026-11-19: no giant, song started, the director's pose: eye up by a quarter of its horizontal
+        distance from the target. Not with a giant, before the song, in Fever / results, or on a native pose."""
+        cases = ((dict(game_type=2, roster=(0, 0)), 900, None, 0, 1000 + 5000 // 4),
+                 (dict(game_type=2, roster=(0, 38)), 900, None, 0, 1000),             # a giant: BAG1 boss camera
+                 (dict(game_type=2, roster=(0, 0)), 700, None, 0, 1000),              # before the song
+                 (dict(game_type=2, roster=(0, 0)), 900, (1, 2, 3), 0, 1000),         # BAG2's own pose kept
+                 (dict(game_type=2, roster=(0, 0)), 900, None, 1, 1000))              # Fever
+        for kw, clock, shadow, fever, want in cases:
+            e = self.match(**kw)
+            e.put(XA_CLOCK, 0); self.frame(e)
+            e.put(XA_CLOCK, clock); e.put(FEVER, fever, 1)
+            self.pose(e, (3000, 1000, 4000), (0, 600, 0), shadow)
+            e.calls.clear()
+            e.call(self.sym['Robo1Stage_Frame'])
+            self.assertEqual(e.get(EYE + 4), want, (kw, clock, shadow, fever))
+            self.assertEqual((e.get(EYE), e.get(EYE + 8), e.get(TARGET + 4)), (3000, 4000, 600))
+            if not kw['roster'][1]:                                         # (a giant's landing shakes)
+                self.assertEqual(0x80017998 in e.calls, want != 1000)      # Camera_LookAt again when lifted
+
+    def test_camera_shake_reapplied(self):
+        """NEW 2026-11-19: BAG2's shake (8001510C) ran on the pose the director then replaced; the same offsets go onto
+        the final pose with the count that call used (now + g_FrameStep), once per count change."""
+        e = self.match(game_type=2, roster=(0, 38))                         # a giant: no lift
+        e.put(XA_CLOCK, 0); self.frame(e)
+        e.put(XA_CLOCK, 900); e.put(FRAME_STEP, 2)
+        e.call(self.sym['Robo1Stage_Frame'])                                # (his landing's own shake)
+        n = 0x12
+        sin = {(n * 481) & 0xFFF: 3000, (n * 333) & 0xFFF: -2000, (n * 249) & 0xFFF: 1000}
+        for i, v in sin.items():
+            e.put(0x8004F800 + 2 * i, v, 2)
+        trunc = lambda a, b: int(a / b)
+        d = (trunc(3000 * n, 3072), trunc(-2000 * n, 1536), trunc(1000 * n, 3072))
+        e.put(S.SHAKE_SEEN, n); e.put(CAMERA_SHAKE, n - 2)                  # the native call ran with n this frame
+        self.pose(e, (100, 200, 300), (10, 20, 30))
+        e.call(self.sym['Robo1Stage_Frame'])
+        self.assertEqual([e.get(EYE + 4*k) for k in range(3)], [100 + d[0], 200 + d[1], 300 + d[2]])
+        self.assertEqual([e.get(TARGET + 4*k) for k in range(3)], [10 + d[0], 20 + d[1], 30 + d[2]])
+        self.assertEqual(e.get(S.SHAKE_SEEN), n - 2)
+        self.pose(e, (100, 200, 300), (10, 20, 30))                        # count unchanged (ended / paused)
+        e.call(self.sym['Robo1Stage_Frame'])
+        self.assertEqual([e.get(EYE + 4*k) for k in range(3)], [100, 200, 300])
+        e.put(CAMERA_SHAKE, n - 4)                                          # a native pose (Fever/results): left
+        self.pose(e, (100, 200, 300), (10, 20, 30), (9, 9, 9))
+        e.call(self.sym['Robo1Stage_Frame'])
+        self.assertEqual([e.get(EYE + 4*k) for k in range(3)], [100, 200, 300])
 
     def test_path_table(self):
         e, _ = self.place()

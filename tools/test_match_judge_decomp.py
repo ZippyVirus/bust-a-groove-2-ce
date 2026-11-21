@@ -67,7 +67,7 @@ RET = 0x80000300            # return sentinel for whole-routine runs (never exec
 # lui v1,0x8006.
 TRAMPOLINE = 0x80170200
 TRAMPOLINE_END = 0x80170280   # where the trampoline continues (the compiled image has code at RESUME)
-RAW = {0x800527FE, 0x800527FC, 0x800527FD}   # exe bytes read through unmoved run-time addresses (CE)
+RAW = {0x800527FF, 0x800527FE, 0x800527FC, 0x800527FD}   # exe bytes read through unmoved run-time addresses (CE)
 # Late-packed callees of absorbed CE call sites: the native image calls them at a parked address (their
 # fresh address may lie inside a native range restored in that image).
 PARKED = {'Combat_ResetThenSelect': 0x80170300}
@@ -81,7 +81,7 @@ G = dict(FlowStep=(0x8005E7BC, 4), BarJudged=(0x8005FC01, 1), BarBeat=(0x8005FB7
 ARRAYS = dict(DanceRate=0x8005FB98, JustTotal=0x8005FBF8, PerfectCount=0x8005FC88, GoodCount=0x8005FC98,
               Score=0x8005FBE8, BigMove=0x8005FBD0)
 BEATS = 0x8005F7E0
-RULES = 0x800527FE                 # NEW CE: DEBUG COMBAT RULES byte (combat.c), 1 = CLASSIC
+RULES = 0x800527FF                 # NEW CE: DEBUG COMBAT RULES byte (combat.c), 1 = CLASSIC (800527FE until 2026-11-20)
 SYMBOLS = {}                       # symbols of the last compile_code() in images()
 NEW_STATE = {'CE_Combat': 32, 'Orbs': 64, 'View': 24}   # NEW CE data written by the compiled side only
 RECEIPT_SYMBOLS = json.loads(T.RECEIPT.read_text())['symbols']   # the last import (= the built image under test)
@@ -145,6 +145,17 @@ def images(work=None, override=None):
     for a, b in blobs.items():
         compiled[a - GF_BASE:a - GF_BASE + len(b)] = b
     mbase, main = p.data['Main Executable']
+    main = bytearray(main)
+    # Final-link CE changes the compiled C relies on and Studio does not hold (candidate merge, 2026-11-20):
+    # - Main 800187E8, the CPU costume helper (tools/frida_hamm_ids.py site 1): addu v0, a2, v0; jr ra; sb zero, 0(v0)
+    #   (the native Match_Prepare and match_load.c's pick_opponent both call it);
+    struct.pack_into('<3I', main, 0x800187E8 - mbase, 0x00C21021, 0x03E00008, 0xA0400000)
+    # - Game Flow 800916F8 HudPopup_DrawMissText: the candidate rebuilt it in the HUD unit (EARLY / LATE, 2026-11-17)
+    #   and its native callers reach that code; here the compiled routine is elsewhere, so the native slot jumps to it.
+    #   (the native reference only: in the compiled image 800916F8 can be compiled pool code)
+    native = bytearray(native)
+    struct.pack_into('<2I', native, 0x800916F8 - GF_BASE,
+                     0x08000000 | (symbols['HudPopup_DrawMissText'] >> 2) & 0x3FFFFFF, 0)
     return bytes(native), bytes(compiled), (mbase, bytes(main))
 
 
@@ -212,7 +223,7 @@ class Machine:
     def on_stub(self, uc, a, size, _):
         a |= 0x80000000
         name = self.stubs.get(a)
-        if name is None:
+        if name is None or name == 'ChartFor':     # ChartFor: a pass-through (ChartLoadCallsChartFor checks it)
             return
         regs = [uc.reg_read(r) for r in (R.UC_MIPS_REG_A0, R.UC_MIPS_REG_A1, R.UC_MIPS_REG_A2, R.UC_MIPS_REG_A3)]
         if name in RET_SLOTS:
@@ -243,7 +254,12 @@ class Machine:
             sp = uc.reg_read(R.UC_MIPS_REG_SP)
             st = [self.r(sp + 16 + 4 * k, 4) for k in range(5)]
             masks = (0xFF, 0xFF, 0xFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFF, 0xFFFF, 0xFFFFFFFF)
-            self.calls.append((name,) + tuple(v & m for v, m in zip(regs + st, masks)))
+            call = [v & m for v, m in zip(regs + st, masks)]
+            if name == 'Font_DrawText' and 0x80000000 <= call[8] < 0x80200000:
+                # the text by content: a compiled routine keeps its string in the pool, the native one elsewhere
+                # (EARLY/LATE: native 80010EC4, compiled in the timing pool, candidate merge 2026-11-20)
+                call[8] = bytes(uc.mem_read(call[8] & 0x1FFFFFFF, 40)).split(b'\0')[0]
+            self.calls.append((name,) + tuple(call))
         elif name == 'RotMatrix':        # the GTE calls are recorded with the data they read
             self.calls.append((name, regs[0], bytes(uc.mem_read(regs[0] & 0x1FFFFFFF, 6))))
         elif name == 'SetRotMatrix':
@@ -832,6 +848,9 @@ def flow_state(rng):
     screen run too, so the Practice state (practice_state) is laid down first."""
     mem = list(practice_state(rng)[0]['mem'])
     add = lambda a, v, n: mem.append((a, v, n))
+    # COMBAT RULES = CLASSIC: Score_UpdateTier follows the score as retail (REVISED's groove level is
+    # test_combat_rules'). Left at the image default (REVISED since 2026-11-20) the level differed.
+    add(RULES, 1, 1)
     add(0x8005E7B8, rng.choice([0, 1, 1, 1, 2, 3, 4]), 4)
     add(0x8005E7BC, rng.choice(range(10)), 4)
     add(0x8005E7C0, rng.choice([0, 1, 2, 3, 4, 5, 6, 7, -1 & 0xFFFFFFFF]), 4)
@@ -1182,8 +1201,12 @@ class MatchFrameDifferential(MatchJudgeDifferential):
 def setup_stubs(symbols, native=False):
     """Callees of match_setup.c outside it: the CE meter reset (parked in the native image) and gauge
     scaling, the exe pad reset."""
+    # ChartFor (song_charts, candidate merge 2026-11-20) is a pass-through here (jr ra keeps v0 = the table's chart):
+    # the native image is retail Chart_Load, which reads the table itself; the ChartFor call is checked by
+    # ChartLoadCallsChartFor below.
     return {**STUBS, 0x80012084: 'PadJudge_ResetSides', symbols['CE_TimingScale']: 'CE_TimingScale',
-            (PARKED['Combat_ResetThenSelect'] if native else symbols['Combat_ResetThenSelect']): 'Combat_ResetThenSelect'}
+            (PARKED['Combat_ResetThenSelect'] if native else symbols['Combat_ResetThenSelect']): 'Combat_ResetThenSelect',
+            0x80048F50: 'ChartFor'}
 
 
 def setup_state(rng):
@@ -1282,6 +1305,28 @@ class ChartLoadDifferential(MatchSetupDifferential):
                  ('g_BarJudgeOffset = g_BeatTimes[3] - g_BeatTimes[0];', 'g_BarJudgeOffset = g_BeatTimes[3];')]
 
 
+class ChartLoadCallsChartFor(unittest.TestCase):
+    """Chart_Read asks ChartFor (a0 = chart, v0 = g_ChartTable[chart]) and loads the chart it returns: here ChartFor
+    returns another header (and records a0), whose values must land in the chart globals."""
+    def test_uses_chart_for(self):
+        import random
+        import song_charts
+        self.assertEqual(song_charts.chart_for_address(), 0x80048F50, 'ChartFor moved: update match_setup.c')
+        _, compiled, main = images(Path(tempfile.mkdtemp(prefix='chart_for_')))
+        own = 0x801F0000
+        # lui v0, 0x801F / lui at, 0x801F / jr ra / sw a0, 0x10(at)
+        stub = struct.pack('<4I', 0x3C02801F, 0x3C01801F, 0x03E00008, 0xAC240010)
+        stubs = {k: v for k, v in setup_stubs(SYMBOLS).items() if v != 'ChartFor'}
+        m = Machine(compiled, main, entry=0x8009999C, stop=RET, stubs=stubs, extra={0x80048F50: stub})
+        for seed in range(8):
+            st, rv = chart_state(random.Random(seed))
+            st['mem'] += [(own, 7, 2), (own + 2, 4000, 2), (own + 4, 200, 2), (own + 6, 8, 2)]
+            m.run(st, rv)
+            self.assertEqual(m.r(own + 0x10, 4), st['regs'][R.UC_MIPS_REG_A0], 'ChartFor got the chart index')
+            self.assertEqual((m.r(0x8005FB5A, 2, True), m.r(0x8005FB44, 2, True), m.r(0x8005F7D8, 2, True)),
+                             (7, 4000, 192), 'the chart ChartFor returned was loaded')
+
+
 def load_stubs(symbols):
     """Callees of match_load.c: exe scene and sound routines and the Game Flow natives at their entries."""
     return {**STUBS, 0x80093954: 'Hud_ResetMatchState', 0x800356F8: 'Xa_Stop', 0x8002CA20: 'Frame_ResetGraphics',
@@ -1346,7 +1391,9 @@ class SceneLoadDifferential(MatchSetupDifferential):
                  ('            g_ContinueCount = -1;', '            g_ContinueCount = 0;'),
                  ('    if ((u32)(v - 19) < 109)', '    if ((u32)(v - 19) < 108)'),
                  ('    if (mine == 0 && g_PlayerCostume[me] >= 2)', '    if (mine == 0 && g_PlayerCostume[me] >= 3)'),
-                 ('4 + (g_PlayerCharacter[p] == 0 && g_PlayerCostume[p] == 4)', '4 + (g_PlayerCharacter[p] == 0 && g_PlayerCostume[p] == 5)'),
+                 # the helper call's costume base (2026-11-20): one side off writes the wrong side's costume
+                 ('register u8 *v0 __asm__("$2") = &g_PlayerCostume[0];',
+                  'register u8 *v0 __asm__("$2") = &g_PlayerCostume[1];'),
                  ('(m & 0x7F) < 13 ? m & 0x7F : 0', '(m & 0x7F) < 14 ? m & 0x7F : 0'),
                  ('            g_FlowStep = 3;\n            return;', '            g_FlowStep = 2;\n            return;')]
 

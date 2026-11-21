@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "about": "Stage Play (overlay #3, BUST2.BIN entry 3, RAM 8008F6C0) ending functions, Studio addresses (identical to the USA bytes except the CE entry). Readable C: readable/ending_subtitles.c, readable/ending_music.c, readable/ending_pictures.c. Recorded 2026-11-19 for the next Studio import (no Studio session in the arcade-songs worktree).",
+ "globals": [],
+ "externals": [],
+ "sections": [
+  {
+   "component": "Stage Play",
+   "program": "/CE Workspace/Stage Play",
+   "functions": [
+    {
+     "entry": "800927F8",
+     "name": "Ending_Update",
+     "confidence": "Confirmed",
+     "evidence": "patches/ending_host_events.patch names it the US ending update; its display pass 80093428..80093924 (16 slots of g_EndingDisplay 801C9DA8, type 4 image lists, types 0..7 through jump table 8008F7C4) and its camera director call 80093AE8 (jal Exe_FrameUpdateA) read instruction by instruction 2026-11-19, readable/ending_pictures.c."
+    },
+    {
+     "entry": "80091F50",
+     "name": "EndingBank_Load",
+     "confidence": "Confirmed",
+     "evidence": "readable/ending_subtitles.c (2026-11-05): reads BUST2.BIN row g_EndingBankFiles[winner][bank], uploads its TIMs, remembers the descriptor list in 801C9E68."
+    },
+    {
+     "entry": "8009218C",
+     "name": "EndingStage_Command",
+     "confidence": "Confirmed",
+     "evidence": "readable/ending_subtitles.c: 26-case jump table 8008F72C; cases 0..3 read (CG streaming, bank load)."
+    },
+    {
+     "entry": "800926C8",
+     "name": "CE_EndingPictureFrame",
+     "confidence": "Confirmed",
+     "evidence": "NEW CE 2026-11-19 (tools/ending_ws_bars.py, receipt decomp/widescreen/ending_bars.json): runs Exe_FrameUpdateA, then on a frame that drew a CG picture (flag byte 80092704, set by the former type-4 slot 80093678) clears the camera's 3D mark 8005E4E2 so WIDESCREEN pillarboxes the frame. Placed over the dead tail of the retail no-ending set-up code (ending_pointers.patch jumps over it).",
+     "comment": "NEW CE code, not retail."
+    }
+   ]
+  }
+ ]
+}

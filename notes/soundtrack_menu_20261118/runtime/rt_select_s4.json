@@ -1,0 +1,204 @@
+{
+ "grid": {
+  "ui": 0,
+  "focus": 0,
+  "preview": -1,
+  "value": 0,
+  "card": "0000",
+  "xa": 13,
+  "song_ram": "000000000100008c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "heat_cross": {
+  "ui": 0,
+  "focus": 0,
+  "preview": -1,
+  "value": 0,
+  "card": "0000",
+  "xa": 13,
+  "cursor": 0
+ },
+ "kelly_r1_cycle": {
+  "states": [
+   {
+    "object": 4,
+    "variant": 0
+   },
+   {
+    "object": 4,
+    "variant": 2
+   },
+   {
+    "object": 4,
+    "variant": 0
+   },
+   {
+    "object": 4,
+    "variant": 2
+   },
+   {
+    "object": 4,
+    "variant": 0
+   }
+  ]
+ },
+ "kelly_open": {
+  "mid": {
+   "ui": 2,
+   "focus": 0,
+   "preview": -1,
+   "value": 0,
+   "card": "8001",
+   "xa": 13
+  },
+  "done": {
+   "ui": 2,
+   "focus": 0,
+   "preview": -1,
+   "value": 0,
+   "card": "8001",
+   "xa": 13
+  }
+ },
+ "kelly_up_down": {
+  "after_down": {
+   "ui": 2,
+   "focus": 1,
+   "preview": -1,
+   "value": 0,
+   "card": "8001",
+   "xa": 13
+  },
+  "after_down2": {
+   "ui": 2,
+   "focus": 1,
+   "preview": -1,
+   "value": 0,
+   "card": "8001",
+   "xa": 13
+  },
+  "after_up": {
+   "ui": 2,
+   "focus": 0,
+   "preview": -1,
+   "value": 0,
+   "card": "8001",
+   "xa": 13
+  }
+ },
+ "kelly_preview": {
+  "playing": {
+   "ui": 2,
+   "focus": 0,
+   "preview": 4,
+   "value": 0,
+   "card": "8001",
+   "xa": 4
+  },
+  "stopped": {
+   "ui": 2,
+   "focus": 0,
+   "preview": -1,
+   "value": 0,
+   "card": "8001",
+   "xa": 13
+  }
+ },
+ "kelly_bar": {
+  "full": {
+   "ui": 3,
+   "focus": 0,
+   "preview": -1,
+   "value": 25600,
+   "card": "8001",
+   "xa": 13,
+   "tail": "010000e400000000"
+  },
+  "between": {
+   "ui": 3,
+   "focus": 0,
+   "preview": -1,
+   "value": 13918,
+   "card": "8001",
+   "xa": 13,
+   "tail": "010000b600000000"
+  },
+  "zero": {
+   "ui": 3,
+   "focus": 0,
+   "preview": -1,
+   "value": 0,
+   "card": "8001",
+   "xa": 13,
+   "tail": "0100008000000000"
+  }
+ },
+ "kelly_bar_triangle": {
+  "after_right": {
+   "ui": 3,
+   "focus": 0,
+   "preview": -1,
+   "value": 3132,
+   "card": "8001",
+   "xa": 13,
+   "tail": "0100008c00000000"
+  },
+  "back": {
+   "ui": 2,
+   "focus": 0,
+   "preview": -1,
+   "value": 3132,
+   "card": "8001",
+   "xa": 13
+  }
+ },
+ "kelly_list_triangle": {
+  "ui": 0,
+  "focus": 0,
+  "preview": -1,
+  "value": 3132,
+  "card": "0000",
+  "xa": 13
+ },
+ "shorty_list": {
+  "ui": 2,
+  "focus": 0,
+  "preview": -1,
+  "value": 3132,
+  "card": "8001",
+  "xa": 13,
+  "marquee": 56
+ },
+ "comet_list": {
+  "ui": 2,
+  "focus": 0,
+  "preview": -1,
+  "value": 3132,
+  "card": "8001",
+  "xa": 13
+ },
+ "capoeira": {
+  "before": {
+   "object": 10,
+   "variant": 2
+  },
+  "cross_on_bag2": {
+   "ui": 2,
+   "focus": 0,
+   "preview": -1,
+   "value": 3132,
+   "card": "8001",
+   "xa": 13
+  },
+  "after_r1": {
+   "object": 10,
+   "variant": 2
+  }
+ },
+ "returned": {
+  "state": 21,
+  "marker": 0,
+  "submenu": 1,
+  "row": 2,
+  "song_ram": "000000000100008c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+ }
+}

@@ -1,6 +1,9 @@
 {
   "_doc": "Combat rebalance tuning (NEW CE, 2026-11-18). The only place values are typed: tools/combat/gen_tuning.py emits decomp/game_flow/match_judge/combat_tuning.h; the simulator and the harness read this file. Defaults from docs/BAG2CE_COMBAT_REBALANCE_IMPLEMENTATION_PLAN.md sections 5 to 10. Meter points are whole points; the game keeps them in Q8 (x256).",
   "meter": {
+    "_doc_full_sound": "full_sfx: common-bank sound when the meter reaches two circles, at full_volume (0..127; the table's own is 120). 4 is the top step of the soft rising 0..4 series (user 2026-11-20: the finisher flash, 0x0F, was overwhelming next to combo finishers).",
+    "full_sfx": 4,
+    "full_volume": 64,
     "circle": 100,
     "capacity": 200,
     "start": 100,
@@ -12,8 +15,21 @@
     "good": 12,
     "just": 18,
     "two_bar_factor": 2,
-    "two_bar_ids": [4, 10, 16, 22, 30, 36, 40, 42],
-    "streak_bonus": {"6": 4, "7": 6, "8": 8},
+    "two_bar_ids": [
+      4,
+      10,
+      16,
+      22,
+      30,
+      36,
+      40,
+      42
+    ],
+    "streak_bonus": {
+      "6": 4,
+      "7": 6,
+      "8": 8
+    },
     "solo_q8": 128
   },
   "comeback": {
@@ -39,39 +55,268 @@
     "launch_double_when_trailing": 1,
     "heavy_level_div": 128,
     "defence_switch_level_div": 128,
-    "gravity_slip_pct": [35, 60]
+    "gravity_slip_pct": [
+      35,
+      60
+    ]
   },
   "progress": {
     "good": 2,
     "just": 3,
     "finisher_bonus": 4,
     "miss": -1,
-    "thresholds": [16, 32, 48, 64]
+    "thresholds": [
+      16,
+      32,
+      48,
+      64
+    ]
   },
   "groove": {
     "_doc": "Groove bar under REBALANCE (user decisions 2026-11-19): a word lights 'values' lamps (COOL, CHILLIN', FREEZE) owned by its player; a full bar of 'lamps' opens the draw once the song has passed earliest_q8 / 256 of its beats, and (because FREEZE and the other streak words come late in a song, user 2026-11-19) a bar with deadline_lamps or more opens it from deadline_q8 / 256; a landed heavy knocks 'heavy_knocks' of the victim's lamps off. A lamp is drawn with its owner's lamp palette ('clut': 0 green, 1 purple, 2 blue, the HUD's column palettes) times 'tint' / 128: P1 a warm purple, P2 green, like the score panels.",
-    "values": [1, 2, 3],
+    "values": [
+      1,
+      2,
+      3
+    ],
     "lamps": 9,
     "earliest_q8": 102,
     "deadline_q8": 166,
     "deadline_lamps": 3,
     "heavy_knocks": 1,
-    "clut": {"p1": 1, "p2": 0},
+    "clut": {
+      "p1": 1,
+      "p2": 2
+    },
     "step_frames": 4,
-    "sfx": {"step": 24, "step_volume": 56, "stop": 23, "stop_volume": 110},
-    "tint": {"p1": [176, 96, 96], "p2": [128, 128, 128]}
+    "sfx": {
+      "step": 24,
+      "step_volume": 56,
+      "stop": 23,
+      "stop_volume": 110
+    },
+    "tint": {
+      "p1": [
+        176,
+        96,
+        96
+      ],
+      "p2": [
+        128,
+        128,
+        128
+      ]
+    }
   },
   "status": {
-    "siphon": {"share_pct": [0, 25], "awards": 6, "cap": 1200},
-    "curse": {"share_pct": [10, 25], "purify": [2, 4], "cap": [600, 1500], "bars": [8, 16]},
-    "gravity": {"commands": [2, 3]}
+    "siphon": {
+      "share_pct": [
+        15,
+        25
+      ],
+      "awards": [
+        3,
+        6
+      ],
+      "cap": [
+        400,
+        1200
+      ],
+      "_doc_2026_11_20": "user spec Part IX s33: Hiro steals the spotlight; a light now steals a little (15% of the next 3 successful awards, at most 400) instead of moving 450 at once"
+    },
+    "curse": {
+      "share_pct": [
+        10,
+        25
+      ],
+      "purify": [
+        2,
+        4
+      ],
+      "cap": [
+        600,
+        1500
+      ],
+      "bars": [
+        8,
+        16
+      ]
+    },
+    "gravity": {
+      "commands": [
+        2,
+        2
+      ],
+      "_doc_2026_11_20": "user spec s36: the strongest Gravity (rotated, timing feedback hidden) is shorter (3 -> 2 commands); the light (mirrored) keeps 2"
+    }
   },
   "profiles": [
-    {"name": "generic", "ids": [], "rate": 1.00, "kd": [0, 1], "transfer": [250, 700], "effect": "none", "steal": [0, 1], "category": ["balanced", "balanced"]},
-    {"name": "hiro", "ids": [8], "rate": 1.10, "kd": [0, 1], "transfer": [450, 500], "effect": "siphon", "steal": [0, 1], "category": ["trickster", "rushdown"]},
-    {"name": "hamm", "ids": ["heat costume 4", "heat costume 5"], "rate": 0.85, "kd": [1, 2], "transfer": [200, 600], "effect": "none", "steal": [0, 1], "category": ["power", "balanced"]},
-    {"name": "pinky", "ids": [21], "rate": 0.95, "kd": [0, 1], "transfer": [150, 400], "effect": "curse", "steal": [0, 1], "category": ["disruptor", "trickster"]},
-    {"name": "pander", "ids": [6], "rate": 1.00, "kd": [1, 2], "transfer": [350, 850], "effect": "gravity", "steal": [0, 1], "category": ["control", "power"]},
-    {"name": "robo", "ids": [11, 38], "rate": 1.00, "kd": [1, 2], "transfer": [350, 900], "effect": "none", "steal": [0, 1], "category": ["power", "control"]}
-  ]
+    {
+      "name": "generic",
+      "ids": [],
+      "rate": 1.0,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        250,
+        700
+      ],
+      "effect": "none",
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "balanced",
+        "balanced"
+      ]
+    },
+    {
+      "name": "hiro",
+      "ids": [
+        8
+      ],
+      "rate": 1.1,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        250,
+        500
+      ],
+      "effect": "siphon",
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "trickster",
+        "rushdown"
+      ]
+    },
+    {
+      "name": "hamm",
+      "ids": [
+        20
+      ],
+      "rate": 0.95,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        300,
+        850
+      ],
+      "effect": "none",
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "power",
+        "balanced"
+      ]
+    },
+    {
+      "name": "pinky",
+      "ids": [
+        21
+      ],
+      "rate": 0.95,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        150,
+        400
+      ],
+      "effect": "curse",
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "trickster"
+      ]
+    },
+    {
+      "name": "pander",
+      "ids": [
+        6
+      ],
+      "rate": 0.9,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        350,
+        850
+      ],
+      "effect": "gravity",
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "control",
+        "power"
+      ]
+    },
+    {
+      "name": "robo",
+      "ids": [
+        11
+      ],
+      "rate": 0.95,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        300,
+        950
+      ],
+      "effect": "none",
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "power",
+        "control"
+      ]
+    },
+    {
+      "name": "robo1",
+      "ids": [
+        38
+      ],
+      "rate": 0.95,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        400,
+        850
+      ],
+      "effect": "none",
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "power",
+        "balanced"
+      ]
+    }
+  ],
+  "_doc_profiles_2026_11_20": "User spec 2026-11-20 Part IX (Phase C). Hiro: light transfer 450 -> 250 with a light Siphon (point theft is his identity, not one large transfer). Hamm: rate 0.85 -> 0.95, transfers 200/600 -> 300/850 (he trailed Pander in every category; simplicity stays his strength: no status). Pander: rate 1.00 -> 0.90 and the heavy Gravity 3 -> 2 commands (high ceiling, real tradeoffs). Robo-Z Gold (2G missile cannon): rate 0.95, 300/950, the strongest heavy. Robo-Z (1G, beam): its own row, rate 0.95, 400/850, a stronger light and a lighter heavy."
 }

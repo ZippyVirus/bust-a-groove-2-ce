@@ -4,7 +4,9 @@ Reads tools/combat/mix_lists.json (tools/combat/mix_rebalance.py) and the audit
 notes/combat_rebalance_20261117/mix_audit_before.csv (the lists before the change) and writes
 notes/combat_rebalance_20261117/mix_chart.html: per character the both-dancer commands as BAG2's own command
 flow (Cmd_BothTurnPairTable, Game Flow 8009EC98: each level is a chain; a Just at some steps drops to the
-next chain one step further on), the solo commands, and the previous command under every changed one.
+next chain one step further on), the solo commands, and under every changed command the original (struck through)
+and, where it differs, the 2026-11-19 version (notes/combat_rebalance_20261117/mix_lists_20261119_aggressive.json,
+dashed; 2026-11-20 recalibration).
 
     python tools/combat/mix_chart.py
 """
@@ -19,6 +21,7 @@ import bag1_commands as b      # noqa: E402
 
 DATA = ROOT / 'tools/combat/mix_lists.json'
 AUDIT = ROOT / 'notes/combat_rebalance_20261117/mix_audit_before.csv'
+PREVIOUS = ROOT / 'notes/combat_rebalance_20261117/mix_lists_20261119_aggressive.json'
 OUT = ROOT / 'notes/combat_rebalance_20261117/mix_chart.html'
 FINISHERS = [4, 10, 16, 22, 30, 36, 40, 42]
 
@@ -57,6 +60,7 @@ def flow():
 
 def main():
     doc = json.loads(DATA.read_text(encoding='utf-8'))
+    prev = json.loads(PREVIOUS.read_text(encoding='utf-8'))['characters'] if PREVIOUS.exists() else {}
     before = {}
     for r in csv.DictReader(AUDIT.open(encoding='utf-8')):
         if r['mode'] == 'mix':
@@ -66,11 +70,12 @@ def main():
         parent = d.get('parent')                  # a 1st Groove version is compared with its counterpart's lists
         chars.append(dict(name=name, source=d['source'], bpm=d['bpm'], lists=d['lists'],
                           old=doc['characters'][parent]['lists'] if parent else before[name], cmp=parent,
-                          report=d.get('report'), style=d.get('style'), share=d.get('pace_share'),
+                          report=d.get('report'), style=d.get('style'), share=d.get('curve_scale'),
+                          prev=prev.get(name, {}).get('lists'), prev_report=prev.get(name, {}).get('report'),
                           packed=d.get('packed_bytes'), region=d.get('region_bytes')))
     rows, col, branches = flow()
     data = dict(chars=chars, rows=rows, col={str(k): v for k, v in col.items()}, branches=branches,
-                finishers=FINISHERS, pace=doc['pace'], target=doc['target_share'], band=doc['face_band'])
+                finishers=FINISHERS, pace=doc['pace'], curve=doc.get('curve'), offsets=doc.get('offsets', {}))
     html = TEMPLATE.replace('__DATA__', json.dumps(data, separators=(',', ':')))
     OUT.write_text(html, encoding='utf-8', newline='\n')
     print(f'wrote {OUT.relative_to(ROOT)} ({len(html)} bytes, {len(chars)} characters)')
@@ -148,6 +153,11 @@ h3::after { content: ""; flex: 1; height: 2px; background: var(--rule) }
 .cmd.old { position: relative }
 .cmd.old::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; background: var(--old) }
 .same { font: 500 12px/1 var(--label); color: var(--muted); margin-top: 5px; letter-spacing: .04em }
+.cmd.prev { margin-top: 4px; gap: 2px; opacity: .85; position: relative; padding-bottom: 3px; border-bottom: 2px dashed var(--old) }
+.cmd.prev svg { width: 13px; height: 13px }
+.vtag { font: 700 10px/1 var(--label); letter-spacing: .06em; color: var(--muted); margin-right: 3px; align-self: center;
+  position: relative; z-index: 1; background: var(--panel); padding: 1px 2px }
+.cell .v .pv { font-size: 12px; font-weight: 500; color: var(--muted) }
 .solo { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px }
 .solo .grp { grid-column: 1 / -1; font: 700 14px/1 var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 6px }
 .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px }
@@ -173,10 +183,11 @@ footer { color: var(--muted); padding-block: 26px 40px; font-size: 13px; border-
 </style>
 
 <header class="mast"><div class="wrap">
-  <div class="eyebrow">Bust A Groove 2 CE &middot; Mix mode &middot; rebalance 2026-11-19</div>
+  <div class="eyebrow">Bust A Groove 2 CE &middot; Mix mode &middot; recalibrated 2026-11-20</div>
   <h1>Mix Command <span>Chart</span></h1>
   <p>Every character's Mix commands after the rebalance, laid out as the game chains them: each level is a row,
-  and a Just at a branch point drops you one row down. Under every changed command is the one it replaced.</p>
+  and a Just at a branch point drops you one row down. Under every changed command: the original (struck through) and,
+  where it differs, the 2026-11-19 version (dashed).</p>
 </div></header>
 
 <main class="wrap">
@@ -227,8 +238,11 @@ function node(c, id) {
   const lab = document.createElement('span'); lab.className = 'id'; lab.textContent = id; n.appendChild(lab);
   if (D.finishers.includes(+id)) { const f = document.createElement('span'); f.className = 'fl'; f.textContent = 'FINISH'; n.appendChild(f); }
   n.appendChild(cmd(c.lists[id]));
-  if (c.old[id] && c.old[id] !== c.lists[id]) n.appendChild(cmd(c.old[id], true));
+  if (c.old[id] && c.old[id] !== c.lists[id]) { const o = cmd(c.old[id], true); o.prepend(el('span', 'vtag', c.cmp ? c.cmp.toUpperCase() : 'ORIG')); n.appendChild(o); }
   else { const s = document.createElement('div'); s.className = 'same'; s.textContent = c.cmp ? 'as ' + c.cmp : 'unchanged'; n.appendChild(s); }
+  if (c.prev && c.prev[id] && c.prev[id] !== c.lists[id] && c.prev[id] !== c.old[id]) {
+    const p = cmd(c.prev[id]); p.className = 'cmd prev'; p.setAttribute('aria-label', '2026-11-19 command'); p.prepend(el('span', 'vtag', '11-19')); n.appendChild(p);
+  }
   return n;
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -301,12 +315,14 @@ function strip(c) {
     const r = c.report[gk]; const cell = el('div', 'cell');
     cell.appendChild(el('div', 'g', gk.startsWith('L') ? 'Level ' + gk.slice(1) : GROUP[gk]));
     const v = el('div', 'v'); const s = el('s', null, r.steps_before.toFixed(1)); v.appendChild(s);
+    const pr = c.prev_report && c.prev_report[gk];
+    if (pr) v.appendChild(el('span', 'pv', ' · 11-19: ' + pr.steps_after.toFixed(1)));
     v.appendChild(document.createTextNode(' → ' + r.steps_after.toFixed(1)));
     cell.appendChild(v);
     const ipsRef = D.pace[gk]; const ips = r.steps_after * c.bpm / 240;
     const bar = el('div', 'bar'); const fill = el('span'); fill.style.width = Math.min(100, 100 * ips / ipsRef) + '%';
-    const mark = el('em'); mark.style.left = (100 * D.target) + '%'; bar.appendChild(fill); bar.appendChild(mark); cell.appendChild(bar);
-    cell.appendChild(el('div', 'f', `${Math.round(100 * ips / ipsRef)}% of reference pace · buttons ${Math.round(100 * r.face_before)}→${Math.round(100 * r.face_after)}%`));
+    bar.appendChild(fill); cell.appendChild(bar);
+    cell.appendChild(el('div', 'f', `${Math.round(100 * ips / ipsRef)}% of Pander/Robo-Z pace · buttons ${Math.round(100 * r.face_before)}→${Math.round(100 * r.face_after)}%`));
     d.appendChild(cell);
   });
   return d;
@@ -347,11 +363,11 @@ function charView(c) {
   left.appendChild(tag); left.appendChild(el('h2', null, c.name));
   const facts = el('div', 'facts'); head.appendChild(facts);
   const changed = Object.keys(c.lists).filter(k => c.old[k] !== c.lists[k]).length;
-  [['BPM', Math.round(c.bpm)], [c.cmp ? 'varied from ' + c.cmp : 'changed', changed + ' / 73'], ['pace share', c.share != null ? Math.round(c.share * 100) + '%' : '—']].forEach(([k, v]) => {
+  [['BPM', Math.round(c.bpm)], [c.cmp ? 'varied from ' + c.cmp : 'changed', changed + ' / 73'], ['L0 / L4 inputs', c.report ? c.report.L0.steps_after.toFixed(1) + ' / ' + c.report.L4.steps_after.toFixed(1) : '—']].forEach(([k, v]) => {
     const f = el('div'); const b = el('b', null, String(v)); f.appendChild(b); f.appendChild(document.createTextNode(k)); facts.appendChild(f);
   });
   s.appendChild(styleText(c));
-  if (c.report) { s.appendChild(el('h3', null, 'Length per level, before → after')); s.appendChild(strip(c)); }
+  if (c.report) { s.appendChild(el('h3', null, 'Inputs per command by level: original · 11-19 → now')); s.appendChild(strip(c)); }
   s.appendChild(el('h3', null, 'Both-dancer commands'));
   s.appendChild(flowchart(c));
   s.appendChild(el('h3', null, 'Solo commands'));
@@ -366,12 +382,13 @@ function overview() {
   left.appendChild(el('span', 'tag reference', 'All characters')); left.appendChild(el('h2', null, 'Overview'));
   const ul = el('ul', 'notes');
   [
-    'Reference pace: Robo-Z and Pander, measured in inputs per second at their own song tempo, per level and solo group. Everyone else moves to ' + Math.round(D.target * 100) + '% of it, capped at 7 steps up to 140 BPM and 6 up to 165.',
-    'Commands only grow, by at most 2 steps (3 for the four characters given new lists); the shortest commands of a level grow first. Every original command stays inside its new version and keeps its final button.',
-    'Button share: each level\'s share of face buttons among the steps before the final moves into ' + Math.round(D.band[0] * 100) + '–' + Math.round(D.band[1] * 100) + '%, only as far as the edge. Arrows-only lists gain a few buttons; all-button lists gain a few arrows, taken from that move\'s own Normal command.',
-    'Frida, Hamm, Pinky and Gas-O had no Mix lists of their own: theirs start from their BAG1 moves. Burger Dog dances Hamm\'s lists. The 1st Groove versions take their BAG2 counterpart\'s rebalanced lists and vary about a fifth of the commands by one step, using an arrow from their own BAG1 move where they can.',
-    'These lists replace the original Mix lists completely; the originals are not kept anywhere (Robo-Z and Pander, the reference, keep theirs, and commands the rebalance left alone are part of the new set).',
-    'Capoeira\'s lists had to fit the space his program reserves for commands, so he moves to 77% of the reference pace instead of 85%.',
+    "Recalibrated 2026-11-20: the 2026-11-19 lists moved every level to 85% of Robo-Z and Pander's pace, which made the first levels hard for everyone. Each level now follows a gradual curve (inputs per command, the final button included, at 120 BPM): L0 2.5, L1 3.3, L2 4.0, L3 4.7, L4 5.6; solos 3.8 to 4.5. Slower songs get slightly more inputs, faster songs slightly fewer.",
+    "From level 2 on a character keeps a small identity offset: Hamm, Gas-O and Pinky stay simpler; Strike, Kitty-N, Kelly, Michael Doi and Heat a little more technical. Levels 0 and 1 stay accessible for everyone.",
+    "Robo-Z and Pander are unchanged and remain the hardest characters to execute (tools/combat/mix_difficulty.py measures direction turns, hand switches and repeats, not only input counts).",
+    "Commands only grow (at most 1 step in levels 0 and 1, 2 later); a level already at its target keeps its original lists. Every original command stays inside its new version exactly, final button included. Growth is spread so a level keeps easier and harder commands.",
+    "Button share is never forced into a band: no original button is removed and no original arrow becomes a button; inserted steps follow the character's own habits, so Capoeira and the face-button characters stay face-button characters. Arrows-only levels gain a few buttons only through inserted steps.",
+    "Frida, Hamm, Pinky and Gas-O had no Mix lists of their own: theirs start from their BAG1 moves. Burger Dog dances Hamm's lists. The 1st Groove versions take their BAG2 counterpart's lists and vary about a fifth of the commands by one step.",
+    "COMBAT RULES = CLASSIC restores the original battle rules but not the original Mix lists (Normal and Easy lists are unchanged).",
   ].forEach(t => ul.appendChild(el('li', null, t)));
   s.appendChild(ul);
   s.appendChild(el('h3', null, 'Pace at level 4 and in chains, before → after'));
@@ -413,7 +430,7 @@ const key = document.getElementById('key');
 [['var(--sun)', 'Rebalanced'], ['var(--hot)', 'New Mix lists'], ['var(--cyan)', 'From a counterpart'], ['var(--muted)', 'Reference, unchanged']].forEach(([col, t]) => {
   const s = el('span'); const i = el('i'); i.style.background = col; s.appendChild(i); s.appendChild(document.createTextNode(t)); key.appendChild(s);
 });
-const leg = el('span'); leg.appendChild(document.createTextNode('Grey arrow: next command. Pink dashed arrow: after a Just. Struck-through row: the previous command.')); key.appendChild(leg);
+const leg = el('span'); leg.appendChild(document.createTextNode('Grey arrow: next command. Pink dashed arrow: after a Just. Struck-through row: the original command. Dashed row: the 2026-11-19 version.')); key.appendChild(leg);
 window.addEventListener('hashchange', render);
 render();
 </script>

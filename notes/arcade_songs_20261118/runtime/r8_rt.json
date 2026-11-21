@@ -1,0 +1,66 @@
+[
+ {
+  "case": "soundtrack",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-17\\BAG2CE_USA.cue",
+  "panel_y": 37,
+  "list_panel_y": 37,
+  "pass": true
+ },
+ {
+  "case": "vs_two_pad",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-17\\BAG2CE_USA.cue",
+  "vs_cpu": 0,
+  "tags": "blue",
+  "stage": 0,
+  "rest_y": 76,
+  "mid_y": 37,
+  "list_y": 37,
+  "closed_y": 76,
+  "pass": true
+ },
+ {
+  "case": "vs_one_pad",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-17\\BAG2CE_USA.cue",
+  "vs_cpu": 1,
+  "tags": "blue",
+  "pass": false
+ },
+ {
+  "case": "vs_one_pad",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-18\\BAG2CE_USA.cue",
+  "error": "RuntimeError('title timeout')",
+  "pass_": false
+ },
+ {
+  "case": "vs_one_pad",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-18\\BAG2CE_USA.cue",
+  "error": "RuntimeError('title timeout')",
+  "pass_": false
+ },
+ {
+  "case": "vs_one_pad",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-18\\BAG2CE_USA.cue",
+  "vs_cpu": 1,
+  "tags": "grey",
+  "pass": true
+ },
+ {
+  "case": "soundtrack",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-18\\BAG2CE_USA.cue",
+  "panel_y": 37,
+  "list_panel_y": 37,
+  "pass": true
+ },
+ {
+  "case": "vs_two_pad",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-18\\BAG2CE_USA.cue",
+  "vs_cpu": 0,
+  "tags": "blue",
+  "stage": 0,
+  "rest_y": 76,
+  "mid_y": 37,
+  "list_y": 37,
+  "closed_y": 76,
+  "pass": true
+ }
+]

@@ -3,7 +3,7 @@
 Unicorn has no GTE. `GTE.attach(uc, lo, hi)` adds a code hook over [lo, hi) that executes every mfc2/cfc2/mtc2/ctc2,
 lwc2/swc2 and GTE command found there on this model and skips the instruction. Commands not modelled raise, so a test
 never passes by ignoring one. Modelled: the register file's packing (16-bit pairs, sign extension, LZCS/LZCR), and
-the commands GPF, GPL, OP, SQR with their sf/lm bits, IR saturation and the colour FIFO push of GPF/GPL. FLAG is not
+the commands GPF, GPL, OP, SQR (and since 2026-11-18 RTPS, with the UNR divide) with their sf/lm bits, IR saturation and the colour FIFO push of GPF/GPL. FLAG is not
 modelled (nothing tested reads it). Exactness against hardware matters less than determinism and faithful register
 packing: retail and new code run on the same model, so a different command, operand or register access shows up.
 """
@@ -14,6 +14,7 @@ S32 = lambda v: ((v & 0xFFFFFFFF) ^ 0x80000000) - 0x80000000
 U32 = lambda v: v & 0xFFFFFFFF
 PAIRS_D = {0: (0, 1), 2: (2, 3), 4: (4, 5)}         # VXY0..2 -> their halves in self.v
 PAIRS_C = (0, 1, 2, 3)                              # R11R12, R13R21, R22R23, R31R32
+UNR = [max(0, (0x40000 // (i + 0x100) + 1) // 2 - 0x101) for i in range(0x101)]   # the GTE's divide table (psx-spx)
 
 
 class GTE:
@@ -121,6 +122,30 @@ class GTE:
         elif op == 0x28:                                     # SQR
             self._set([ir1 * ir1, ir2 * ir2, ir3 * ir3], sf, lm)
             name = 'SQR'
+        elif op == 0x01:                                     # RTPS (2026-11-18; psx-spx, UNR divide, FLAG not modelled)
+            v, r = (self.v[0], self.v[1], self.vz[0]), self.rot
+            tr = [S32(self.c[5]), S32(self.c[6]), S32(self.c[7])]
+            self._set([(tr[i] << 12) + r[3 * i] * v[0] + r[3 * i + 1] * v[1] + r[3 * i + 2] * v[2] for i in range(3)],
+                      sf, lm)
+            sz = max(0, min(0xFFFF, self.mac[3] if sf else self.mac[3] >> 12))
+            self.d[16:20] = self.d[17:20] + [sz]
+            h = self.c[26] & 0xFFFF
+            if h < sz * 2:
+                z = 16 - sz.bit_length()
+                n, d = h << z, sz << z
+                u = UNR[(d - 0x7FC0) >> 7] + 0x101
+                d = (0x2000080 - d * u) >> 8
+                d = (0x0000080 + d * u) >> 8
+                q = min(0x1FFFF, (n * d + 0x8000) >> 16)
+            else:
+                q = 0x1FFFF
+            sat = lambda x, lo, hi: max(lo, min(hi, x))
+            sx = sat((q * self.ir[1] + S32(self.c[24])) >> 16, -0x400, 0x3FF)
+            sy = sat((q * self.ir[2] + S32(self.c[25])) >> 16, -0x400, 0x3FF)
+            self.d[12:15] = self.d[13:15] + [U32((sy << 16) | (sx & 0xFFFF))]
+            self.mac[0] = S32(q * S16(self.c[27]) + S32(self.c[28]))
+            self.ir[0] = sat(self.mac[0] >> 12, 0, 0x1000)
+            name = 'RTPS'
         else:
             raise NotImplementedError(f'GTE command {word:08X} not modelled')
         self.ops.append((name, sf, lm))

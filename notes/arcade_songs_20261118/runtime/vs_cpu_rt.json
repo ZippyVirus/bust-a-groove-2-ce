@@ -1,0 +1,218 @@
+[
+ {
+  "case": "vs_one_pad",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-15\\BAG2CE_USA.cue",
+  "game_type": 2,
+  "entry": {
+   "state": 13,
+   "select": 1,
+   "vs_cpu": [
+    1,
+    0
+   ],
+   "override": [
+    255,
+    255
+   ],
+   "p1": {
+    "index": 0,
+    "state": 1
+   },
+   "p2": {
+    "index": 2,
+    "state": 1
+   },
+   "pad_status": "0073ff00"
+  },
+  "p1_decided": {
+   "state": 13,
+   "select": 1,
+   "vs_cpu": [
+    1,
+    0
+   ],
+   "override": [
+    255,
+    255
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 2,
+    "state": 1
+   },
+   "pad_status": "0073ff00"
+  },
+  "p2_steered": {
+   "state": 13,
+   "select": 1,
+   "vs_cpu": [
+    1,
+    0
+   ],
+   "override": [
+    255,
+    255
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 1,
+    "state": 1
+   },
+   "pad_status": "0073ff00"
+  },
+  "stage_select": {
+   "state": 13,
+   "select": 3,
+   "vs_cpu": [
+    2,
+    255
+   ],
+   "override": [
+    255,
+    50
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 1,
+    "state": 3
+   },
+   "pad_status": "0073ff00"
+  },
+  "panel": [
+   163,
+   37,
+   0,
+   0,
+   163,
+   37
+  ],
+  "match": {
+   "state": 19,
+   "override": [
+    255,
+    50
+   ],
+   "vs_cpu": [
+    2,
+    255
+   ]
+  }
+ },
+ {
+  "case": "vs_one_pad",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-16\\BAG2CE_USA.cue",
+  "game_type": 2,
+  "entry": {
+   "state": 13,
+   "select": 1,
+   "vs_cpu": [
+    1,
+    0
+   ],
+   "override": [
+    255,
+    255
+   ],
+   "p1": {
+    "index": 0,
+    "state": 1
+   },
+   "p2": {
+    "index": 2,
+    "state": 1
+   },
+   "pad_status": "0073ff00"
+  },
+  "p1_decided": {
+   "state": 13,
+   "select": 1,
+   "vs_cpu": [
+    1,
+    0
+   ],
+   "override": [
+    255,
+    255
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 2,
+    "state": 1
+   },
+   "pad_status": "0073ff00"
+  },
+  "p2_steered": {
+   "state": 13,
+   "select": 1,
+   "vs_cpu": [
+    1,
+    0
+   ],
+   "override": [
+    255,
+    255
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 1,
+    "state": 1
+   },
+   "pad_status": "0073ff00"
+  },
+  "stage_select": {
+   "state": 13,
+   "select": 3,
+   "vs_cpu": [
+    2,
+    255
+   ],
+   "override": [
+    255,
+    50
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 1,
+    "state": 3
+   },
+   "pad_status": "0073ff00"
+  },
+  "panel": [
+   163,
+   37,
+   0,
+   0,
+   163,
+   37
+  ],
+  "match": {
+   "state": 19,
+   "override": [
+    255,
+    50
+   ],
+   "vs_cpu": [
+    2,
+    255
+   ]
+  }
+ }
+]

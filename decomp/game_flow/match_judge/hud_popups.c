@@ -32,6 +32,9 @@ extern ScorePanelFx g_ScorePanelFx[2];       /* @0x8009EE10 */
 extern AttackStockAnim g_AttackStockAnim[2]; /* @0x8009EE40 */
 extern ScoreCounter g_ScoreCounter[2];       /* @0x8009EE50 */
 extern ButtonPopup g_ButtonPopup[2];         /* @0x8009EE70 */
+/* NEW CE (Gas-O jar timing, 2026-11-17; merged here 2026-11-20): the miss text says EARLY or LATE for a timing miss.
+ * timing_display.c HudPopup_DrawMissText is retail's 800916F8 with that change (draw, 3/4-bar timer, free). */
+extern void HudPopup_DrawMissText(HudPopup *p);
 extern const u8 PopupGlyphCount[6];          /* @0x8009E93C */
 extern PopupGlyphDef *const PopupGlyphTables[6]; /* @0x8009EA30 */
 extern const s16 PopupWordWidth[6];          /* @0x8009EA48 */
@@ -300,16 +303,8 @@ static void UpdateSide(u8 side, u8 streak)
             p->state++;
         }   /* fall through */
         case 2:
-            if (p->text_duration > 0) {            /* HudPopup_DrawMissText */
-                Font_DrawText(0x80, 0x80, 0x80, p->text_x, p->text_y, 13, 0, 2,
-                              *g_ChallengerTextSets[g_TextSetIndex]);
-                p->text_timer += g_FrameStep;
-                if (p->text_timer >= p->text_duration) {
-                    p->text_timer = 0;
-                    p->text_duration = 0;
-                    if (p->type < 0) p->state = 0;
-                }
-            }
+            if (p->text_duration > 0)              /* HudPopup_DrawMissText (MISS, or EARLY / LATE: CE) */
+                HudPopup_DrawMissText(p);
             if (p->step_time > 0) {                /* HudPopup_DrawGlyphs */
                 int i;
                 p->jitter_tick += g_FrameStep;

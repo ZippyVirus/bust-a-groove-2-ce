@@ -255,18 +255,16 @@ int SelectCursors_Setup(void)
  * back reads the state after PlayerPanel_Draw; `other` is (s8)(side ^ 1)
  * (lbu, xori, sign extension); the challenger stores the group pointer into
  * the idle cursor before Challenger_Begin.                                  */
-/* One input pass of SelectState_Choosing: P1 then P2, each only if its state
- * (re-read per side) equals `state`; the cursor is marked on its icon after
- * the input. The original repeats this pattern inline for both passes. */
-__attribute__((noinline)) static void choosing_input_pass(int state, int (*input)(SelectCursor *))
+/* One cursor of an input pass of SelectState_Choosing: if its state equals `state`, its input, then the cursor is
+ * marked on its icon. The original repeats this pattern inline for both sides of both passes. (One cursor per call
+ * since 2026-11-19: the two-side helper, 144 bytes, no longer fitted a slot's tail once PlayerPanel_Draw took the
+ * VERSUS placement; SelectState_Choosing calls it four times in the same order.) */
+__attribute__((noinline)) static void choosing_input_pass(SelectCursor *c, int state, int (*input)(SelectCursor *))
 {
-    int side;
-
-    for (side = 0; side < 2; side++)
-        if (g_SelectCursor[side].state == state) {
-            input(&g_SelectCursor[side]);
-            Cursor_MarkIcon(&g_SelectCursor[side]);
-        }
+    if (c->state == state) {
+        input(c);
+        Cursor_MarkIcon(c);
+    }
 }
 
 int SelectState_Choosing(void)
@@ -275,8 +273,10 @@ int SelectState_Choosing(void)
 
     IconGrid_ClearCursorBits(&g_SelectIconGroup);
     /* Order matters: command-mode cursors first, then choosing cursors. */
-    choosing_input_pass(CURSOR_COMMAND_MODE, CommandMode_Input);
-    choosing_input_pass(CURSOR_CHOOSING, CharacterCursor_Input);
+    choosing_input_pass(&g_SelectCursor[0], CURSOR_COMMAND_MODE, CommandMode_Input);
+    choosing_input_pass(&g_SelectCursor[1], CURSOR_COMMAND_MODE, CommandMode_Input);
+    choosing_input_pass(&g_SelectCursor[0], CURSOR_CHOOSING, CharacterCursor_Input);
+    choosing_input_pass(&g_SelectCursor[1], CURSOR_CHOOSING, CharacterCursor_Input);
     for (side = 0; side < 2; side++) {
         SelectCursor *c = &g_SelectCursor[side];
         if (c->state == CURSOR_INACTIVE)

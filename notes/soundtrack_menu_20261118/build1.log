@@ -1,0 +1,270 @@
+﻿python.exe : ...
+At line:1 char:424
++ ... CE_MAIN=$w; & "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+----------------------------------------------------------------------
+Ran 3 tests in 0.312s
+
+OK
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.095s
+
+OK
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.546s
+
+OK
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 6.286s
+
+OK
+C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\bag2gltf.py:45: ResourceWarning: 
+unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\opus-soundtrack-menu-feature-6afafb\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\bag2gltf.py:46: ResourceWarning: 
+unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\opus-soundtrack-menu-feature-6afafb\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\bag2gltf.py:45: 
+ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\opus-soundtrack-menu-feature-6afafb\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\bag2gltf.py:46: ResourceWarning: 
+unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\opus-soundtrack-menu-feature-6afafb\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.................
+----------------------------------------------------------------------
+Ran 35 tests in 22.503s
+
+OK
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+WARNING: System duration > 71 minutes
+
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\BAG2_build\tests\soundtrack-1\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+  added action hints in native HUD name lettering
+  added song title lettering and the arcade music note to the HUD pack
+  added matching CSS colon and slash in blank resident font texels
+  added Options-font parentheses in blank resident font texels
+  hiro_jp: entry 131: 305376 -> 305916 bytes, in place
+  hiro_jp: entry 203: 315164 -> 317332 bytes, in place
+  hiro_jp: entry 360: 184336 -> 184876 bytes, in place
+  hiro_jp: entry 361: 191016 -> 193184 bytes, appended
+  hiro_jp: 8 texture pages, 61 icon sheets, 4 model entries, 4 overlays with smoke, select icon art offset (-1, 0), 1 select package icon sheet
+  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke
+archive compacted: 14013 unreferenced sectors removed, 44213 left
+relinked: 20329 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+built C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\BAG2_build\tests\soundtrack-1\BAG2CE_USA.bin
+manifest: C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\BAG2_build\tests\soundtrack-1\MANIFEST.txt
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................F..F.F.FFE.FF........................................F..........
+.............................
+======================================================================
+ERROR: test_bad_registry_rows (test_soundtrack_pages.Rows.test_bad_registry_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\test_soundtrack_pages.py", 
+line 212, in test_bad_registry_rows
+    k = max(i for i, e in enumerate(doc['roster']) if 'alt_track' in (e.get('stage') or {}))
+ValueError: max() iterable argument is empty
+
+======================================================================
+FAIL: test_draws_page_two_with_arrows_when_armed 
+(test_soundtrack_pages.Pages.test_draws_page_two_with_arrows_when_armed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\test_soundtrack_pages.py", 
+line 320, in test_draws_page_two_with_arrows_when_armed
+    self.assertEqual(texts(m, calls), [
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+        (94, 62, 6, 'PAGE'), (325 - 15 // 2, 62, 6, '2'),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        (94, 90, 5, 'KELLY (1G)'), (312, 90, 5, 'US'), (94, 118, 5, 'SHORTY (1G)'), (312, 118, 5, 'JP'),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        (94, 146, 5, 'KITTY-N (1G)'), (312, 146, 5, 'US'), (94, 174, 5, 'CAPOEIRA (1G)'), (312, 174, 5, 'US')])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [(94,[29 chars] '2')] != [(94,[29 chars] '2'), (94, 90, 5, 'KELLY (1G)'), (312, 90, 
+5,[155 chars]US')]
+
+Second list contains 8 additional elements.
+First extra element 2:
+(94, 90, 5, 'KELLY (1G)')
+
+- [(94, 62, 6, 'PAGE'), (318, 62, 6, '2')]
++ [(94, 62, 6, 'PAGE'),
++  (318, 62, 6, '2'),
++  (94, 90, 5, 'KELLY (1G)'),
++  (312, 90, 5, 'US'),
++  (94, 118, 5, 'SHORTY (1G)'),
++  (312, 118, 5, 'JP'),
++  (94, 146, 5, 'KITTY-N (1G)'),
++  (312, 146, 5, 'US'),
++  (94, 174, 5, 'CAPOEIRA (1G)'),
++  (312, 174, 5, 'US')]
+
+======================================================================
+FAIL: test_ghidra_annotations_name_the_linked_entries 
+(test_soundtrack_pages.Pages.test_ghidra_annotations_name_the_linked_entries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\test_soundtrack_pages.py", 
+line 254, in test_ghidra_annotations_name_the_linked_entries
+    self.assertEqual(named[name], self.f.sym[name], f'{name}: refresh menus_annotations.json')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2148165536 != 2148165516 : CE_SoundtrackPortsUpdate: refresh menus_annotations.json
+
+======================================================================
+FAIL: test_open_box_and_store_a_port_song (test_soundtrack_pages.Pages.test_open_box_and_store_a_port_song)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\test_soundtrack_pages.py", 
+line 335, in test_open_box_and_store_a_port_song
+    self.assertEqual((m.get(SAVE + 0x3B, 1), m.get(SAVE + 0x37, 1)), (0x03, 0x0F))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (1, 15) != (3, 15)
+
+First differing element 0:
+1
+3
+
+- (1, 15)
+?  ^
+
++ (3, 15)
+?  ^
+
+
+======================================================================
+FAIL: test_page_row_arms_and_pages_with_left_right 
+(test_soundtrack_pages.Pages.test_page_row_arms_and_pages_with_left_right)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\test_soundtrack_pages.py", 
+line 288, in test_page_row_arms_and_pages_with_left_right
+    self.assertEqual(m.get(f.sym['page'], 1), want)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_up_down_wrap_within_each_page (test_soundtrack_pages.Pages.test_up_down_wrap_within_each_page)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\test_soundtrack_pages.py", 
+line 273, in test_up_down_wrap_within_each_page
+    self.assertEqual(m.get(ROW, 1), want, (page, row, key))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 5 : (1, 1, 4096)
+
+======================================================================
+FAIL: test_registry_rows (test_soundtrack_pages.Rows.test_registry_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\test_soundtrack_pages.py", 
+line 204, in test_registry_rows
+    self.assertEqual([r[0] for r in rows], ['COMET', 'SHORTY', 'KITTY-N', 'KELLY', 'KELLY (1G)', 'SHORTY (1G)',
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                            'KITTY-N (1G)', 'CAPOEIRA (1G)'])
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['COM[28 chars]ELLY'] != ['COM[28 chars]ELLY', 'KELLY (1G)', 'SHORTY (1G)', 'KITTY-N 
+([17 chars]1G)']
+
+Second list contains 4 additional elements.
+First extra element 4:
+'KELLY (1G)'
+
+- ['COMET', 'SHORTY', 'KITTY-N', 'KELLY']
++ ['COMET',
++  'SHORTY',
++  'KITTY-N',
++  'KELLY',
++  'KELLY (1G)',
++  'SHORTY (1G)',
++  'KITTY-N (1G)',
++  'CAPOEIRA (1G)']
+
+======================================================================
+FAIL: test_guarded_edits_and_repeat (test_soundtrack_pages.StudioPlan.test_guarded_edits_and_repeat)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\test_soundtrack_pages.py", 
+line 385, in test_guarded_edits_and_repeat
+    self.assertEqual([r['label'] for r in first['rows']][4:], ['KELLY (1G)', 'SHORTY (1G)', 'KITTY-N (1G)', 'CAPOEIRA 
+(1G)'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^
+AssertionError: Lists differ: [] != ['KELLY (1G)', 'SHORTY (1G)', 'KITTY-N (1G)', 'CAPOEIRA (1G)']
+
+Second list contains 4 additional elements.
+First extra element 0:
+'KELLY (1G)'
+
+- []
++ ['KELLY (1G)', 'SHORTY (1G)', 'KITTY-N (1G)', 'CAPOEIRA (1G)']
+
+======================================================================
+FAIL: test_scene_load_enters_the_bind_step (test_port_registry.Built.test_scene_load_enters_the_bind_step)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\test_port_registry.py", line 
+120, in test_scene_load_enters_the_bind_step
+    self.assertEqual(word, 0x08000000 | (entries['Roster_SceneEntry'] >> 2) & 0x3FFFFFF)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 134265672 != 134315990
+
+----------------------------------------------------------------------
+Ran 862 tests in 275.717s
+
+FAILED (failures=8, errors=1)
+archive compacted: 14013 unreferenced sectors removed, 44213 left
+relinked: 20329 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 
+CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\check_port_compatibility.py", line 160, in <module>
+    report=validate(ce_paths.CANDIDATE)
+  File "C:\Bust a Groove 2 
+CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\check_port_compatibility.py", line 155, in validate
+    if not result.wasSuccessful():raise ValueError('BAG1 candidate compatibility tests failed')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: BAG1 candidate compatibility tests failed
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\ce_build.py", line 278, in 
+<module>
+    main()
+    ~~~~^^
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\opus-soundtrack-menu-feature-6afafb\tools\ce_build.py", line 183, in 
+main
+    subprocess.run([sys.executable, str(PROJECT / 'tools/check_port_compatibility.py')], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 
+'C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\opus-soundtrack-menu-feature-6afafb\\tools\\check_port_compatibility.py']' returned non-zero 
+exit status 1.

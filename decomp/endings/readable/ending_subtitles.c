@@ -91,7 +91,8 @@ void EndingSlot3_Run(void)
  * Type 4 (Confirmed) draws an image of the winner's list, one textured sprite (SPRT, 0x8004AECC) per
  * record; count <= 0 draws nothing (blez 800934D4). Types 0..7 other than 4 pick a descriptor for
  * full-screen pictures (jump table 0x8008F7C4): 0 -> *0x80099A98, 1 -> g_EndingLastBankDescs,
- * 2/3/4 -> CG halves 0x80099A9C/A0/A4, 5/6/7 = fades and blanks (0x80094BA0). */
+ * 2 -> CG half 0x80099AA0, 3 -> 0x80099AA4 (the table's entry 4, 0x80099A9C, is unreachable),
+ * 5/6/7 = fades and blanks (0x80094BA0). Details: ending_pictures.c (2026-11-19). */
 void EndingDisplay_DrawImage(EndingDisplay *d)
 {
     EndingImage *img = &g_EndingImageLists[g_Player1->character][d->image];

@@ -35,8 +35,15 @@ SYMS={f[-1]:int(f[0],16) for line in listing.splitlines() if len(f:=line.split()
 SAVE=0x800548CC
 PAIRS=[(5,12),(2,13),(10,14),(7,15),(4,16),(8,17)]
 MASK=sum(1<<i for i in range(23))     # every select object but reserved 23 (21 = Gas-O, 2026-10-29)
-HIDDEN=1<<6|1<<11                      # Pander, Robo-Z: never pool members (user request 2026-10-29)
+HIDDEN=1<<6|1<<11                      # Pander, Robo-Z: never drawn for the ordinary nodes (user request 2026-10-29)
 POOLABLE=MASK&~HIDDEN
+PANDER=1<<6                            # the only cell the editor hides since 2026-11-17
+GOLD=1<<11                             # Robo-Z Gold: final fight only (2026-11-17)
+ROBO1=1<<31                            # Robo-Z (1G): pool entry 7, final fight only (2026-11-17)
+def expect(pool):
+ """pool_load after pool_store(pool): Pander never loads; Gold stays unless Robo-Z (1G) replaces him."""
+ pool&=~PANDER
+ return pool if pool&(GOLD|ROBO1) else pool|GOLD
 PORT=1<<24                             # the 1st Groove entry (Heat (BAG1), route value 23)
 STRIKE=1<<25                           # the 1st Groove entry of object 1 (Strike (BAG1), route value 24)
 PATHS=[[n for n in range(17) if p>>n&1] for p in (0x000FF,0x01C1F,0x01F07,0x1E307)]
@@ -78,13 +85,13 @@ class Pool(unittest.TestCase):
    self.call('CE_Pool_SelectUpdate')
   self.assertEqual(self.read(0x80096cdc,2),struct.pack('<H',20))
   self.assertEqual(self.read(SAVE,148),before)
-  self.assertEqual(self.call('pool_load'),POOLABLE)
+  self.assertEqual(self.call('pool_load'),expect(MASK))
  def test_extended_pool_roundtrips_and_preserves_settings(self):
   rng=random.Random(19)
   for pool in [0,MASK]+[1<<i for i in range(24) if MASK>>i&1]+[rng.getrandbits(23)&MASK for _ in range(100)]:
    before=bytearray(range(148));before[0x91]=0xC2;before[0x47]=0x3f
    self.write(SAVE,bytes(before));self.store(pool)
-   self.assertEqual(self.call('pool_load'),pool&~HIDDEN)
+   self.assertEqual(self.call('pool_load'),expect(pool))
    after=self.read(SAVE,148)
    self.assertEqual(after[0x47]&63,63)
    for i in range(148):
@@ -93,24 +100,25 @@ class Pool(unittest.TestCase):
   for k in range(8):
    self.write(SAVE,bytes(148));self.write(SAVE+0x91,bytes([3]));self.store(0x7bf|1<<(24+k))
    self.assertEqual(self.call('pool_load')>>24,1<<k,k)
-   if k>=2:self.assertEqual(self.read(SAVE+0x3A,1)[0],1<<(k-2),k)
+   if k>=2:self.assertEqual(self.read(SAVE+0x3A,1)[0],1<<(k-2)|0x40,k)   # +0x40: Gold left out
   self.write(SAVE,bytes(148));self.assertEqual(self.call('pool_load')>>24,0,'an old card has no entry in the pool')
  def test_legacy_shared_remaps_migrate_without_losing_p2(self):
   self.write(SAVE+0x3f,b'\x54\x98');self.write(SAVE+0x91,b'\x01\x00\x00')
   self.store(MASK);self.assertEqual(self.read(SAVE+0x92,2),b'\x54\x98')
  def test_legacy_default_and_frida_do_not_invent_robo(self):
-  self.assertEqual(self.call('pool_load'),0x7bf)
+  self.assertEqual(self.call('pool_load'),0x7bf|GOLD)   # Gold: the retail final fight
   self.write(SAVE+0x45,b'\x40\x08')
-  self.assertEqual(self.call('pool_load'),0x7bf|(1<<18))
+  self.assertEqual(self.call('pool_load'),0x7bf|(1<<18)|GOLD)
  def test_normal_and_pool_share_unlocked_roster(self):
   for unlocked in (0,1):
    self.write(SAVE+0x17,bytes([unlocked])*8)
    masks=[]
-   for mode in (0,4):
+   for mode in (0,4,5):
     self.write(0x8002ed48,bytes([mode]));self.write(0x80096ccc,bytes(4))
     self.call('CharacterSelect_LoadUnlocks')
     masks.append(int.from_bytes(self.read(0x80096ccc,4),'little'))
-   self.assertEqual(masks[1],masks[0]&~HIDDEN)   # the editor has no Pander/Robo-Z cells
+   self.assertEqual(masks[1],masks[0]&~PANDER)   # the editor has no Pander cell (Robo-Z's since 2026-11-17)
+   self.assertEqual(masks[2],masks[0])           # SOUNDTRACK (marker 5): exactly the main select's unlocks, Pander too (user 2026-11-19)
    self.assertEqual(masks[0]&1<<23,0)
    self.assertEqual(masks[0]&(1<<19|1<<20|1<<21|1<<22),1<<19|1<<20|1<<21|1<<22)
    self.assertEqual(bool(masks[0]&1<<6),bool(unlocked))
@@ -130,7 +138,7 @@ class Pool(unittest.TestCase):
   # User rule 2026-11-02: BAG1 Heat is pool bit 24 beside BAG2 Heat, in or out independently.
   for pool in (1,PORT,1|PORT,MASK&~HIDDEN|PORT,MASK&~HIDDEN&~1|PORT):
    self.store(pool)
-   self.assertEqual(self.call('pool_load'),pool)
+   self.assertEqual(self.call('pool_load'),expect(pool))
  def test_first_groove_is_bound_by_repeat_rivals(self):
   row=0x801ef000
   for previous,excluded in ((0,PORT),(23,1)):
@@ -152,7 +160,7 @@ class Pool(unittest.TestCase):
  def test_second_first_groove_entry_is_independent_and_saved(self):
   for pool in (2,STRIKE,2|STRIKE,PORT|STRIKE,MASK&~HIDDEN|PORT|STRIKE,MASK&~HIDDEN&~2|STRIKE):
    self.store(pool)
-   self.assertEqual(self.call('pool_load'),pool)
+   self.assertEqual(self.call('pool_load'),expect(pool))
  def test_second_first_groove_is_bound_by_repeat_rivals(self):
   row=0x801ef000
   for previous,excluded in ((1,STRIKE),(24,2)):
@@ -171,8 +179,42 @@ class Pool(unittest.TestCase):
  def route_rows(self,pool,repeat):
   return self.lcg_routes(pool,repeat,60)
  def test_hidden_bosses_never_load_from_a_saved_pool(self):
-  self.store(MASK)                       # a pool saved before the bosses were hidden
-  self.assertEqual(self.call('pool_load')&HIDDEN,0)
+  self.store(MASK)                       # a pool saved before Pander was hidden
+  self.assertEqual(self.call('pool_load')&PANDER,0)
+ # Robo-Z final fight (user request 2026-11-17): Gold and/or Robo-Z (1G) fill only the boss nodes 7, 12, 15.
+ def test_robo_z_first_groove_is_pool_entry_seven(self):
+  import port_registry
+  self.assertEqual(port_registry.POOL_ENTRIES[7],[11,38])   # select_pool.c ROBO_ENTRY / ROBO_ROUTE
+ def test_gold_is_saved_as_left_out_and_one_robo_z_always_stays(self):
+  for pool,stored,loaded in ((0x7bf,0x40,0x7bf|GOLD),(0x7bf|GOLD,0,0x7bf|GOLD),(0x7bf|ROBO1,0x60,0x7bf|ROBO1),
+                             (0x7bf|GOLD|ROBO1,0x20,0x7bf|GOLD|ROBO1)):
+   self.write(SAVE,bytes(148));self.write(SAVE+0x3A,b'\x80');self.store(pool)
+   self.assertEqual(self.read(SAVE+0x3A,1)[0],stored|0x80,hex(pool))   # bit 7 preserved
+   self.assertEqual(self.call('pool_load'),loaded,hex(pool))
+  self.write(SAVE,bytes(148));self.write(SAVE+0x3A,b'\x40')   # a pre-layout-3 card: bit 6 is not a choice
+  self.assertEqual(self.call('pool_load')&GOLD,GOLD)
+ def final_rows(self,pool,runs=40):
+  rows=self.lcg_routes(pool,0,runs)
+  exe=(ROOT/'extracted/USA/SLUS_011.59').read_bytes();pristine=exe[0x800+0x426ac:0x800+0x426ac+68]
+  for run,row in enumerate(rows):
+   p=pristine[(run&3)*17:(run&3)*17+17]
+   self.assertEqual({p[n] for n in (7,12,15)},{11},"retail: Robo-Z on every route's boss nodes")
+   self.assertEqual(row[16],p[16],'Pander stays')
+   self.assertEqual(len({row[n] for n in (7,12,15)}),1,'one final-fight Robo-Z per campaign')
+   self.assertFalse({row[n] for n in range(17) if n not in (7,12,15,16)}&{11,38},'Robo-Z only in the final fight')
+  return [row[15] for row in rows]
+ def test_final_fight_is_gold_by_default(self):
+  self.assertEqual(set(self.final_rows(POOLABLE)),{11})
+  self.assertEqual(set(self.final_rows(POOLABLE|GOLD)),{11})
+ def test_final_fight_is_first_groove_alone(self):
+  self.assertEqual(set(self.final_rows(POOLABLE|ROBO1)),{38})
+ def test_final_fight_draws_either_robo_z(self):
+  picks=self.final_rows(POOLABLE|GOLD|ROBO1,200)
+  self.assertEqual(set(picks),{11,38})
+  self.assertLess(abs(picks.count(38)/len(picks)-.5),.15)
+ def test_a_robo_z_only_pool_falls_back_to_the_default_rivals(self):
+  for row in self.lcg_routes(GOLD|ROBO1,0,8):
+   self.assertFalse({row[n] for n in range(17) if n not in (7,12,15,16)}-set(range(11)),row.hex())
  def test_ports_are_not_their_template_clones(self):
   row=0x801ef000
   for previous in (0,18,19,20,21,22):

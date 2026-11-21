@@ -32,6 +32,19 @@ BAG2 one: pool bit 24, saved in Robo-Z's unused raw bit 11, drawn as route value
 treats them as a pair. Legacy saves (version < 3) do not invent the entry. Tests: `test_rival_pool.py`,
 `test_ported_end_shots.py`.
 
+2026-11-17 update (user request: "Make Robo-Z Gold, along with Robo-Z, appear in the random rival pool
+selection. However, it will only randomize the final fight, and either 1st Groove or 2nd Groove have to be
+selected"): Robo-Z's cell is back in the pool editor (Pander stays hidden). Its entries, Robo-Z Gold (object 11)
+and Robo-Z (1G) (pool entry 7, route 38, picked with L1/R1), are final-fight entries: with RANDOM SELECT on, the
+boss nodes 7, 12 and 15 that retail gives Robo-Z take one of the chosen ones (50/50 when both are on; the same one
+on every path of that campaign), and no other node ever draws them. The pool always keeps at least one: removing
+the last one does nothing (no sound), and a pool with neither loads Gold. Gold is saved as "left out" in bit 6 of
+the pool-entry byte (+0x3A, cleared[27]), so old cards and the default pool keep retail's Gold final fight. Triangle
+needs at least one ordinary member besides the Robo-Zs. Source: `select_pool.c` (`ROBO_BITS`, `rivals_final`,
+placed in `CE_DebugSelect_Update`'s spare room), `select_grid.c`, `select_variants.c` (`pool_frame`, `robo_bits`).
+Tests: `test_rival_pool.py` (`test_final_fight_*`, `test_gold_is_saved_*`). Record:
+`robo_z_pool_20261117/HANDOFF.md`.
+
 The sections below describe the original 2026-10-22 version, including its now
 removed reserved-character filter and superseded save layout.
 

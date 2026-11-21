@@ -54,13 +54,18 @@ int CE_LoadStagePickerThenMusic(void)
  *    -> 800A211C (Select Extension)   j 800A8B00
  *    -> 800A8B00 (CE Select Assets)   object 22 -> 19 (Burger Dog is Hamm),
  *                                     then 21 -> 22 (Gas-O), then 20 -> 21 (Pinky)
- *    -> 8003FA1C (Main)               object 19 -> id 0, costume (c & 1) | 4 (Hamm);
+ *    -> 8003FA1C (Main)               object 19 -> id 20 (Hamm);
  *                                     j 800A2124 with t1 = P1's id in the delay slot
  *    -> 800A2124 (Select Extension)   ids >= 23 -> 0 with costume 0 (reserved cell 23)
  *    -> 80096E00 (Character Select)   j 8002DA6C
- *    -> 8002DA6C (Main)               object 18 -> id 0, costume (c & 1) | 2 (Frida)
+ *    -> 8002DA6C (Main)               object 18 -> id 19 (Frida)
  *    -> 80090B34 SelectState_BeginExit, whose jr ra returns to the committer.
- * The order matters: Gas-O's 21 -> 22 runs before Pinky's 20 -> 21.            */
+ * The order matters: Gas-O's 21 -> 22 runs before Pinky's 20 -> 21, and Frida's
+ * 18 -> 19 runs last, after Hamm's 19 -> 20.
+ * NEW CE 2026-11-18 (tools/frida_hamm_ids.py, applied at final link; Studio
+ * keeps the old words): until then 8003FA1C made Hamm id 0 with costume
+ * (c & 1) | 4 and 8002DA6C made Frida id 0 with costume (c & 1) | 2, i.e.
+ * Heat's unused costumes. Now both keep the costume the select stored. */
 void Frida_Select_PreserveCostume(void);
 void CE_Select_CommitIdentity(void)
 {
@@ -73,10 +78,8 @@ void CE_Select_CommitIdentity(void)
         if (*id == 20) *id = 21;                          /* 800A8B60 */
     }
     for (side = 0; side < 2; side++)                      /* 8003FA1C */
-        if (g_PlayerCharacter[side] == 19) {
-            g_PlayerCharacter[side] = 0;
-            g_PlayerCostume[side] = (g_PlayerCostume[side] & 1) | 4;
-        }
+        if (g_PlayerCharacter[side] == 19)
+            g_PlayerCharacter[side] = 20;                 /* Hamm's id (2026-11-18) */
     for (side = 0; side < 2; side++)                      /* 800A2124 */
         if ((u32)g_PlayerCharacter[side] >= 23) {
             g_PlayerCharacter[side] = 0;
@@ -86,16 +89,16 @@ void CE_Select_CommitIdentity(void)
 }
 
 /* 8002DA6C  Frida_Select_PreserveCostume (main exe, frida_select_costumes.s)
- * Entered by j from 80096E00. Object 18 is Frida = Heat (id 0) with costume
- * 2 or 3 (bit 0 keeps the Cross/Circle costume choice). Re-checked 2026-11-01. */
+ * Entered by j from 80096E00. Object 18 is Frida, id 19 since 2026-11-18
+ * (tools/frida_hamm_ids.py); the costume the select stored (0/1) stays. Until
+ * then she was Heat (id 0) with costume 2 or 3 (bit 0 kept the Cross/Circle
+ * costume choice). Re-checked 2026-11-01; rewritten 2026-11-18. */
 void Frida_Select_PreserveCostume(void)
 {
     int side;
     for (side = 0; side < 2; side++)
-        if (g_PlayerCharacter[side] == 18) {
-            g_PlayerCharacter[side] = 0;
-            g_PlayerCostume[side] = (g_PlayerCostume[side] & 1) | 2;
-        }
+        if (g_PlayerCharacter[side] == 18)
+            g_PlayerCharacter[side] = 19;
     SelectState_BeginExit();                         /* continues at 80090B34 (j) */
 }
 

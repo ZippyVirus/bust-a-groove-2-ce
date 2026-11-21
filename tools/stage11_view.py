@@ -24,6 +24,15 @@ Not patched (they keep the real kind): group c; Game Flow (match flow, not attac
 function indexes actor[g_Stage11Side] (side 2 = "both tiny" would read past the actor table); any `lbu` that also
 feeds a group-c test. tools/test_stage11_view.py checks the selection and runs the retail/edited code side by side.
 
+Fix 2026-11-20 (user: "fix Heat's 2nd groove attack not rendering"): sites.json filed some tests under the routine
+before their own when the real one is a leaf without a prologue (Heat's projectile setup 801CCE3C under 801CCC10), so
+the "reachable without a kind-11 decision" guard walked the wrong routine and a scale read made BEFORE the test was
+moved to +6. Heat's setup reads the stage scale first and uses it on every stage (radius = scale * 400 / 256): with
++6 = 0 away from the Robo-Z stages, the fire spiral's points all sat on its centre and drew as zero-width quads
+(retail radius 400; runtime/heat_attack_probe.py, heat_setup_bp evidence in HANDOFF.md). The guard now starts from
+the nearest call target at or below the test when it is closer than the recorded routine, and edits() puts back
+any +6 / +3 read an earlier run patched that the selection no longer picks.
+
     python tools/stage11_view.py           # print the selection
 """
 import json
@@ -204,6 +213,14 @@ def select(plan):
         unsafe = UNSAFE_SIDE_INDEX.get(char)
         if unsafe and p2:
             unsafe += P2_SHIFT
+        # call targets inside this program: a test's real routine is the nearest one at or below it (2026-11-20)
+        calls = set()
+        for o in range(0, size - 3, 4):
+            w = code.w(base + o)
+            if w >> 26 == 3:
+                tgt = (base & 0xF0000000) | (w & 0x3FFFFFF) << 2
+                if base <= tgt < base + size:
+                    calls.add(tgt)
         c_reads = set()
         for t in mod['tests']:
             if t['group'] == 'c':
@@ -245,6 +262,7 @@ def select(plan):
                 continue
             picks.append((d[0], d[1], (d[1] & ~0xFFFF) | KIND_VIEW, f'kind-11 test {cmp_at:08X}: kind from +3'))
             fn = int(t['func'], 16)
+            fn = max([fn] + [e for e in calls if fn < e <= cmp_at])
             if fn not in entry_reach:
                 entry_reach[fn] = code.reach([fn], only=non11)
             free = entry_reach[fn]
@@ -299,7 +317,29 @@ def edits(p):
             continue
         assert have == old, f'{name} {a:08X}: {have:08X}, expected {old:08X}'
         p.put(name, a, struct.pack('<I', new), why + ' (NEW CE rider view, stage11_view.py)', True)
+    report['reverted'] = revert_unpicked(p, {(n, a) for n, a, *_ in picks})
     return report
+
+
+def revert_unpicked(p, picked):
+    """Put back every rider-view offset patch (baseline `lbu x, 0(r)` / `lh x, 4(r)` now at offset 3 / 6) in the
+    dancer overlays that the current selection does not pick (2026-11-20: Heat's setup scale read)."""
+    out = []
+    names = set(components(p).values())
+    for c in p.m['components']:
+        if c['name'] not in names:
+            continue
+        base, size = int(c['base'], 16), c['size']
+        retail = Path(c['baseline']).read_bytes()
+        cur = p.get(c['name'], base, size)
+        for o in range(0, min(len(retail), size) - 3, 4):
+            a, b = struct.unpack_from('<I', cur, o)[0], struct.unpack_from('<I', retail, o)[0]
+            if a != b and a & ~0xFFFF == b & ~0xFFFF and (b >> 26, b & 0xFFFF, a & 0xFFFF) in \
+                    ((0x24, 0, KIND_VIEW), (0x21, 4, SCALE_VIEW)) and (c['name'], base + o) not in picked:
+                p.put(c['name'], base + o, struct.pack('<I', b), 'rider view patch no longer selected: retail read '
+                      'back (stage11_view.py fix 2026-11-20)', True)
+                out.append((c['name'], f'{base + o:08X}'))
+    return out
 
 
 def main():

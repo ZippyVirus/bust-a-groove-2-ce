@@ -40,7 +40,7 @@
 /* CE 2026-10-28: Options DEBUG P1/P2 CPU LEVEL overrides, 0xFF = OFF (installed by
  * tools/native_tables.py STRINGS in the vacated VsNames slot; RAM-only). The edited
  * instructions address them as 0x80052840 - 0x44 + side so the relinker does not
- * mistake them for VsNames readers (tools/options_menus/cpu_level.c). */
+ * mistake them for VsNames readers (tools/options_menus/debug_page.c, was cpu_level.c). */
 #define g_CpuLevelOverride ((volatile u8 *)0x800527FC)
 #define BaseCharacter   ((u8 *)0x80052684)   /* [char] compared for the two intro poses */
 #define VoiceGroup      ((u8 *)0x80052698)   /* [char] 1 -> Voice_BigMoveA_Group1 */

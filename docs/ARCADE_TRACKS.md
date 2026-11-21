@@ -49,6 +49,8 @@ At banked-ROM offsets `0x400000`-`0x9B2BC8` there are **18 animation blocks** in
 Only 2 of the 18 are byte-identical to a JPN block. Everything else in the ROM that is shared with the console matches
 exactly, so these are **likely new choreography**, possibly for the 18 new tracks. Which song each one belongs to,
 and where the arcade keeps its button charts, is **Unknown** (needs RE of `u19`; MAME does not run the game).
+**Correction (2026-11-18, section 7):** the 18 songs do not use new dance blocks. Each has a chart in the console's own
+format inside the stage overlays in `u19`, and the stage's own dancing follows it. MAME runs the game (section 7).
 
 ## 3. Console limits for adding tracks (USA CE)
 
@@ -85,7 +87,8 @@ and where the arcade keeps its button charts, is **Unknown** (needs RE of `u19`;
 - The **button chart and dance timing per song**: location **Unknown**. Ruled out: SEDT blocks are sound banks
   (VAB headers + samples, **Confirmed** 2026-10-16), so the charts are probably in the character or stage DBI_ overlays.
 - So a new track can be used in three ways, in rising difficulty:
-  1. **Swap the audio of an existing song**, like `soundtrack_select.patch` does for the JP themes. Only works if the
+  1. **Swap the audio of an existing song**, like the soundtrack variants do for the JP themes (2026-11-18: weighted per
+     scene by Options > SOUND OPTION > SOUNDTRACK, `tools/soundtrack_songs.json`; earlier `soundtrack_select.patch`). Only works if the
      new track has the same tempo and structure as the chart it replaces (remixes of a theme might; new songs won't).
   2. **Menu / title / attract music**: no chart needed. Only the XA work in 3b.
   3. **A new playable song**: needs a chart, dance animations synced to it, a stage (reuse one of the 15), a way to
@@ -120,7 +123,11 @@ and where the arcade keeps its button charts, is **Unknown** (needs RE of `u19`;
 ### What has actually been added
 
 - The four US/JP theme choices select recordings already present on the USA
-  disc. They do not require adding audio files.
+  disc. They do not require adding audio files. Since 2026-11-18 they are soundtrack variant groups
+  (`tools/soundtrack_songs.json`) weighted in Options > SOUND OPTION > SOUNDTRACK and rolled once per scene; an
+  arcade track added later joins its stage's group (optional `share` / `after_first_play`). `Song_Table` (resident
+  picker table, 3 bytes an entry after the picker at 8004BEB4) has room for about three more entries; the arcade set
+  needs a larger home.
 - Frida's song is copied from BAG1 `DANCEXA1.XA` channel 2 into an otherwise
   unused playback slot: BAG2 `BUST2_04.XA` channel 5, track 29. This replaces
   a duplicate Fever recording and filler, without increasing the file length.
@@ -193,3 +200,57 @@ Sources:
   https://www.verbatim.com/en/cd/products/97488-cd-r-80min-700mb-52x-50pk-wrap?country=US
 - Existing port implementation: `tools/build_frida_xa.py`,
   `notes/FRIDA_PORT_RESEARCH.md`, `notes/FRIDA_MOVES.md`.
+
+## 7. The 18 arcade songs: datamine results (2026-11-18)
+
+Plan and full tables: `notes/arcade_songs_20261118/PLAN.md` (sections 2 and 4) and `arcade_songs.json`. Implementation:
+`notes/arcade_songs_20261118/HANDOFF.md`.
+
+**What a song is (Fact).** The arcade keeps the console's XA track ids (0..11 character songs, 16 + c the alternate
+"NEO" of character c). Per song it changes only the hard-disk file (`80069C10`), the stop time (`80069C90`), the level
+(`80069D10`) and the chart pointer (`8005E390`, [JP main, JP NEO, KR main, KR NEO][16]). Each chart is in the console's
+`Chart_Load` format: the arcade's main charts equal the console's except for the first beat and length, a few frames
+apart (`tools/test_song_charts.py`). Files 019-024 are the six alternates (NEO BIO, COMET, HEAT, KELLY, ROBOZ, SHORTY),
+026-037 the Korean songs in slot order. File 025 is the Korean title jingle.
+
+**D1, titles (Fact, runtime).** MAME `bam2` (bundled 0.274) driven by `research/mame_drive.lua`, with private copies of
+cfg, nvram and the CHD diff and the service DIP switch off: coin, start, then the cursor walked over the arcade's
+**Stage Select**. For the highlighted stage it lists two songs: the note (Rhythm) button plays the first one and the J
+(Jammer) button the second. Screenshots: `notes/arcade_songs_20261118/runtime/d1_english/` and `d1_korean/`.
+
+| Stage | English/Japan cabinet | Korea cabinet |
+|---|---|---|
+| Heat | **Dragon Breaker** (NEO HEAT, 021) / THE HEAT IS ON | 많이많이 / THE HEAT IS ON |
+| Strike | HERE COMES TROUBLE | 우리는 / HERE COMES TROUBLE |
+| Comet | MAGIC TOWER / **BLADE** (NEO COMET, 020) | DOC와 춤을 / MAGIC TOWER |
+| Tsutomu | GOT TO BE HAPPY | 여름 이야기 / GOT TO BE HAPPY |
+| Kelly | **Debt Girl** (NEO KELLY, 022) / MOON LIGHT PARTY | 그래 |
+| Shorty | HIZASHINO OKUNO HAPPY HEART / **Cookie Cookie** (NEO SHORTY, 024) | 3!4! |
+| Kitty-N | HELLO! KETTY-N | 이브의 경고 |
+| Hiro | LET THE MUSIC TAKE CONTROL | LOVE IS / LET THE MUSIC TAKE CONTROL |
+| Bi-O | **Over Shade** (NEO BIO, 019) / ZOMBIE HOPPER | We Are The Future |
+| Capoeira | ALLEGRETTO BREAK | 행복 / ALLEGRETTO BREAK |
+
+Pander's and Robo-Z's stages are not on the arcade's Stage Select, so their songs never get a strip: the sixth alternate,
+NEO ROBOZ (023), is the wiki's unnamed song ("Unknown"), and Pander's and Robo-Z's Korean songs (033, 034) have no title
+in the ROM. The Korean strip archive is in stage order (Pander and Robo-Z skipped); the Japan/English one is not.
+Titles used for those two (2026-11-19): Pander's **맨발의 청춘** (user), Robo-Z's **현명한 선택** (the wiki's remaining Korean
+title; confirmed by the user), lettered in Hangul by `tools/arcade_lettering.py` HangulLettering. All twelve Korean songs are offered in BAG2CE since
+2026-11-19 (SOUNDTRACK default weight 25, the originals 100; offered after the stage's first play).
+
+**D3, text (Fact).** A Shift-JIS and EUC-KR sweep of the cold-boot RAM, `u19` and `u20`
+(`research/text_sweep.py`, output `text_sweep.txt`) finds no song, artist or composer text: every hit is a mirror-symmetric
+numeric table read as text. The staff roll credits the console's music director only. No composer is named anywhere.
+
+**D4, regions (Fact / Likely).** The cabinet region is DIP switch `:DSW Region` (mask 12): 0 English, 4 Japanese (2),
+8 Korean, 12 Japanese (MAME's own settings, read by the driver script). English and Japanese show the alternates, Korean
+the Korean songs (runtime above). The region byte 8007F5A1 and the mode byte 8007F538 are written together at
+80045990..80045A30 (four store pairs) and read by the play, stop and level code (80045BF0.., 80045D38..) and the sound
+test (8003DF38..). **Likely** that block maps the DIP setting to (mode, region); 800723D8, the file-set byte (in mode 1
+the play code adds 39 * it to the file number), is written at 8001ADA0 / 8001B288 / 8001C380. Not decompiled further.
+
+**D2, per-song differences.** The four tables above are what the play (80045BB8), stop check (80045F00), level
+(8004603C) and sound-test (8003DEE0) code read by song; the three per-stage pointer tables (80065768 / 8006579C /
+800657D0) are indexed by stage only. Not decompiled in a separate Ghidra project (the plan's suggestion); the runtime
+stage select and the port's own runtime tests stand in for it. Recorded as owed.
+

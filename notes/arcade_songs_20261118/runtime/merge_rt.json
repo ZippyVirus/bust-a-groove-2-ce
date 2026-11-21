@@ -1,0 +1,500 @@
+[
+ {
+  "case": "select",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-4\\BAG2CE_USA.cue",
+  "lists": {
+   "heat": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 0,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 209,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     },
+     {
+      "track": 218,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "playing": 218,
+    "preview": 218,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 218
+   },
+   "comet": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 2,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 18,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 214,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     },
+     {
+      "track": 207,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "playing": 207,
+    "preview": 207,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 207
+   },
+   "roboz": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 11,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 205,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     },
+     {
+      "track": 217,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "playing": 217,
+    "preview": 217,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 217
+   },
+   "hiro": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 8,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 180,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "playing": 180,
+    "preview": 180,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 180
+   }
+  },
+  "tail_unchanged": true,
+  "skipped": [
+   [
+    6,
+    "('no grid path', 5, 6, '0x7fffbf')"
+   ],
+   [
+    23,
+    "('no grid path', 22, 23, '0x7fffbf')"
+   ]
+  ],
+  "vram_matches_block": true,
+  "pass": true
+ },
+ {
+  "case": "select",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-4\\BAG2CE_USA.cue",
+  "lists": {
+   "heat": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 0,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 209,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     },
+     {
+      "track": 218,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "row_centres": [
+     94.5,
+     120.5,
+     142.3
+    ],
+    "card_rgb": [
+     96,
+     184,
+     232
+    ],
+    "row_steps": [
+     26.0,
+     21.8
+    ],
+    "playing": 218,
+    "preview": 218,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 218
+   },
+   "comet": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 2,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 18,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 214,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     },
+     {
+      "track": 207,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "row_centres": [
+     110.8,
+     135.6,
+     158.7
+    ],
+    "card_rgb": [
+     96,
+     184,
+     232
+    ],
+    "row_steps": [
+     24.8,
+     23.1
+    ],
+    "playing": 207,
+    "preview": 207,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 207
+   },
+   "roboz": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 11,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 205,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     },
+     {
+      "track": 217,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "row_centres": [
+     94.9,
+     120.4,
+     142.1
+    ],
+    "card_rgb": [
+     96,
+     184,
+     232
+    ],
+    "row_steps": [
+     25.5,
+     21.7
+    ],
+    "playing": 217,
+    "preview": 217,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 217
+   },
+   "hiro": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 8,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 180,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "row_centres": [
+     94.6,
+     118.4
+    ],
+    "card_rgb": [
+     96,
+     184,
+     232
+    ],
+    "row_steps": [
+     23.8
+    ],
+    "playing": 180,
+    "preview": 180,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 180
+   }
+  },
+  "tail_unchanged": true,
+  "skipped": [
+   [
+    6,
+    "('no grid path', 5, 6, '0x7fffbf')"
+   ],
+   [
+    23,
+    "('no grid path', 22, 23, '0x7fffbf')"
+   ]
+  ],
+  "vram_matches_block": false,
+  "rows_even": false,
+  "pass": false
+ },
+ {
+  "case": "select",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\arcade-songs-plan-7fbbd4\\BAG2_build\\tests\\arcade-6\\BAG2CE_USA.cue",
+  "lists": {
+   "heat": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 0,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 209,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     },
+     {
+      "track": 218,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "row_centres": [
+     96.4,
+     119.8,
+     140.7
+    ],
+    "card_rgb": [
+     59,
+     35,
+     100
+    ],
+    "row_steps": [
+     23.4,
+     20.9
+    ],
+    "playing": 218,
+    "preview": 218,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 218
+   },
+   "comet": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 2,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 18,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 214,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     },
+     {
+      "track": 207,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "row_centres": [
+     111.3,
+     134.3,
+     155.9
+    ],
+    "card_rgb": [
+     59,
+     35,
+     100
+    ],
+    "row_steps": [
+     23.0,
+     21.6
+    ],
+    "playing": 207,
+    "preview": 207,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 207
+   },
+   "roboz": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 11,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 205,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     },
+     {
+      "track": 217,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "row_centres": [
+     96.4,
+     119.4,
+     141.3
+    ],
+    "card_rgb": [
+     59,
+     35,
+     100
+    ],
+    "row_steps": [
+     23.0,
+     21.9
+    ],
+    "playing": 217,
+    "preview": 217,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 217
+   },
+   "hiro": {
+    "open_ui": 2,
+    "weights": [
+     {
+      "track": 8,
+      "bar_ui": 3,
+      "weight": 100,
+      "want": 100
+     },
+     {
+      "track": 180,
+      "bar_ui": 3,
+      "weight": 25,
+      "want": 25
+     }
+    ],
+    "row_centres": [
+     96.4,
+     118.4
+    ],
+    "card_rgb": [
+     59,
+     35,
+     100
+    ],
+    "row_steps": [
+     22.0
+    ],
+    "playing": 180,
+    "preview": 180,
+    "after_stop": 13,
+    "closed_ui": 0,
+    "want_track": 180
+   }
+  },
+  "tail_unchanged": true,
+  "skipped": [
+   [
+    23,
+    "('no grid path', 22, 23, '0x7fffff')"
+   ]
+  ],
+  "vram_matches_block": true,
+  "pass": true
+ }
+]

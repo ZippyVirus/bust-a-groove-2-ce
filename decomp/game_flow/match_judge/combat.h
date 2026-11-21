@@ -36,10 +36,10 @@ static inline __attribute__((always_inline)) int combat_classic(void)
 {
     u32 end;
     __asm__("lui %0, 0x8005\n\tori %0, %0, 0x2840" : "=r"(end));
-    return *(volatile u8 *)(end - 0x42) == 1;
+    return *(volatile u8 *)(end - 0x41) == 1;   /* 800527FF (800527FE until 2026-11-20: STAGE SKIP took it) */
 }
 
-int  Combat_Classic(void);           /* 1 when DEBUG COMBAT RULES is CLASSIC (exe byte 800527FE == 1) */
+int  Combat_Classic(void);           /* 1 when DEBUG COMBAT RULES is CLASSIC (exe byte 800527FF == 1) */
 void Combat_Reset(void);             /* after Match_ResetState's per-side loop */
 void Combat_ResetThenSelect(void);   /* Match_ResetState's call site 80099958: reset, then Command_SelectNext */
 void Combat_Spend(int side, int intent);   /* D6d: pay a launch; intent 1 light, 2 heavy (Phase 2) */

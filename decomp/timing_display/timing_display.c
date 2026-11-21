@@ -219,10 +219,12 @@ static __attribute__((noinline)) __attribute__((optimize("no-thread-jumps"))) in
      * as the ahead index advances, so the sum is constant in a section). */
     end=g_BeatAheadIndex+g_SectionBeatsLeft;
     if(source) {
-        /* Parry spans all four response beats. Dodge appears only on3/4;
-         * launch is judged just after the previous fourth beat. Tracking
-         * power also starts a new response window for a reflected attack. */
-        dodge=((unsigned)(g_BeatIndex-h->beat-3)<2)<<4;
+        /* Parry and Dodge both span the whole response bar: the launch is
+         * judged just after the previous fourth beat (offset 0), the response
+         * beats are offsets 1..4. Dodge showed only on beats 3/4 until
+         * 2026-11-17 (user: "throughout the 4 beats"). Tracking power also
+         * starts a new response window for a reflected attack. */
+        dodge=((unsigned)(g_BeatIndex-h->beat)<5)<<4;
         /* D6c (match_update_frame.c): a counter judged with fewer than four
          * section beats left only cancels the attack, never reflects it. The
          * response bar is the next unjudged one, and its judge runs with the
@@ -294,6 +296,47 @@ void Result_DrawP2Wins(void){banner(0x26);}
 void Result_DrawDraw(void){banner(0x18);}
 void Hud_DrawReady(void){banner(0x19);}
 void Hud_DrawGo(void){banner(0x1A);}
+
+/* 800916F8 HudPopup_DrawMissText (hud_lamp_meter_and_popups.c), rebuilt here
+ * 2026-11-17. Retail: Font_DrawText(0x80,0x80,0x80, text_x, text_y, palette 13
+ * (the yellow), 0, font 2, first string of g_ChallengerTextSets[g_TextSetIndex]
+ * = "MISS"), then the 3/4-bar timer; a text-only pop-up frees its slot at the end.
+ * NEW CE (user, 2026-11-17): a miss whose final press fell outside the Good
+ * window says EARLY or LATE instead, in the same font, palette and place as MISS.
+ * The word comes from the side's timing_offset (press - 4th beat, written only
+ * by PadJudge_FinishBar at the bar judge, so it holds for the text's 3/4 bar;
+ * D6b's miss test is |offset| > Good), judged against the nearest 4th beat: the
+ * window opens 5 ticks after the previous judge, so a press more than half a bar
+ * (g_BarFrames / 2) before this bar's 4th beat came after the previous one: LATE. A wrong command inside the window, and
+ * every CPU miss (CPU offsets are only ever the Good or Just window), keeps MISS. */
+#undef g_HudPopups
+extern HudPopupSide g_HudPopups[2]; /* @0x8009EF70 */
+#undef g_ChallengerTextSets
+extern char **g_ChallengerTextSets[]; /* @0x80052B40 */
+#undef g_TextSetIndex
+extern u8 g_TextSetIndex; /* @0x8005E6A6 */
+#undef g_JudgeWindowGood
+extern s8 g_JudgeWindowGood; /* @0x8005FBF1 */
+/* Drawn from MISS's left edge (font 2 advances, retail glyph table 800524A0:
+ * MISS 38, EARLY 48, LATE 39 pixels). */
+static const char miss_words[2][8]={"EARLY","LATE"};
+void HudPopup_DrawMissText(HudPopup *p)
+{
+    const char *text=*g_ChallengerTextSets[g_TextSetIndex];
+    int good=g_JudgeWindowGood,w=0,
+        off=g_SideAnim[p>=g_HudPopups[1].popup].timing_offset;
+    /* A press after the judge (beat 4 + Good) belongs to the next bar's window and
+     * reads as more than half a bar early: it was late for the beat before. */
+    if(off+(g_BarFrames>>1)<0||off>good) w=2;
+    else if(off+good<0) w=1;
+    if(w) text=miss_words[w-1];
+    Font_DrawText(0x80,0x80,0x80,p->text_x,p->text_y,13,0,2,text);
+    /* int sum: the s16 timer never nears 32767 (duration 3/4 bar) */
+    if((p->text_timer=w=p->text_timer+g_FrameStep),w>=p->text_duration) {
+        p->text_timer=p->text_duration=0;
+        if(p->type<0) p->state=0;
+    }
+}
 
 /* Preserve the original 12-vblank sine-envelope button animation. */
 void Hud_DrawButtonPopup(u8 side)
@@ -802,6 +845,9 @@ extern int Archive_GetChild(void *archive,int index,void *child);
 extern void DrawSync(int mode);
 #undef g_XaTrackPlaying
 extern s16 g_XaTrackPlaying; /* @0x8008A350 */
+#undef g_StageId
+extern s16 g_StageId; /* @0x8005FB56 */
+extern u8 CE_StageMarker; /* @0x8002ED49 */
 
 enum { SONG_RIGHT=456,        /* right edge of the name: mirrors STAGE's x 0x38 */
        SONG_TOP=21,           /* block top; its ink centre meets the label's (y 29) */
@@ -823,14 +869,31 @@ enum { SONG_RIGHT=456,        /* right edge of the name: mirrors STAGE's x 0x38 
  * where each title's pieces sit. */
 void CE_SongTitle_Load(void *buffer,u8 *scratch)
 {
-    static const s16 band_a[4]=SONG_BAND_A,band_b[4]=SONG_BAND_B;
-    u32 *child;
+    /* Children 11 (band A: pieces and the static block), 12 (band B) and 14 (the stage slot, NEW CE 2026-11-19).
+     * Every stage has one Korean arcade song; the slot gets its title for the stage being loaded: the Debug Stage
+     * Select marker (0x80 | stage, 13 -> 0, as CE_SelectedStage reads it in Match_Prepare) or g_StageId, which the 1P
+     * route, VS and Practice set before this call. The slot child holds an 8-byte head per stage id (that title's
+     * record and 0, 0; the hidden characters' 12..17 as the stage they play on, the rest zero) and an image per stage
+     * id every SONG_SLOT_STRIDE bytes; the record goes into song_titles[SONG_SLOT_ENTRY] (the overlay's RAM; a
+     * 4-aligned spare entry, track 0 when empty: Heat's own record comes first, so it never matches), where
+     * CE_IntroHud's scan finds it. A wrong stage only leaves the Korean title out: the record names its own track. One
+     * loop for the three uploads keeps the timing HUD inside its slots. */
+    static const s16 rect[3][4]={SONG_BAND_A,SONG_BAND_B,SONG_SLOT};
+    u32 *child,*slot=(u32 *)&song_titles[SONG_SLOT_ENTRY]; unsigned k,s;
     Match_LoadSharedArchive(buffer,scratch);
-    if(*(u32*)(scratch+4)<=SONG_TITLE_CHILD) return;   /* a pack without the CE children */
-    Archive_GetChild(scratch,SONG_STATIC_CHILD,&child);
-    LoadImage(band_a,child); DrawSync(0);              /* pieces and the static block */
-    Archive_GetChild(scratch,SONG_TITLE_CHILD,&child);
-    LoadImage(band_b,child); DrawSync(0);
+    slot[0]=0;                                             /* track 0: no slot title */
+    for(k=0;k<3;k++) {
+        if(*(u32*)(scratch+4)<=SONG_STATIC_CHILD+k+(k>>1)) return;    /* 11, 12, 14; a pack without them: done */
+        Archive_GetChild(scratch,SONG_STATIC_CHILD+k+(k>>1),&child);
+        if(k==2) {
+            s=(u8)g_StageId;
+            if(CE_StageMarker&0x80) { s=CE_StageMarker&0x7F; if(s==13) s=0; }
+            if(s>=SONG_SLOT_STAGES || !(u8)child[2*s]) return;
+            slot[0]=child[2*s]; ((u16 *)slot)[2]=(u16)child[2*s+1];
+            child+=(SONG_SLOT_HEAD+s*SONG_SLOT_STRIDE)/4;
+        }
+        LoadImage(rect[k],child); DrawSync(0);
+    }
 }
 
 /* A packet of `words` words after its tag, linked at the front of top-table
@@ -973,14 +1036,11 @@ void CE_IntroHud(int t)
      * end up in g_XaTrackPlaying. A track without a title shows neither name nor note.
      * Name pieces, note, then the box, linked last so it draws first, beneath them. */
     {
-        const SongTitleRec *t=song_titles; const SongTitleLine *l; int i,x;
+        const SongTitleRec *t=song_titles; int i,x;      /* the last entry is the stage slot's (2026-11-19) */
         for(i=0;i<SONG_TITLE_COUNT;i++,t++) if(t->track==g_XaTrackPlaying) {
             x=SONG_RIGHT-t->width;
             fade_sprite(XY(x,SONG_TOP+t->dy),t->u|SONG_Y<<8,XY(t->w,SONG_H),SONG_CLUT_TITLE,t->tpage,alpha);
-            if(t->line) {
-                l=&song_title_lines[t->line-1];
-                fade_sprite(XY(x+l->dx,SONG_TOP+l->dy),l->u|SONG_Y<<8,XY(l->w,SONG_H),SONG_CLUT_TITLE,l->tpage,alpha);
-            }
+            /* One line per title since 2026-11-18 (compact records; two-line titles had none). */
             song_note(x-NOTE_GAP-SONG_NOTE_W/2,st->timer,alpha);
             title_box(t,x,alpha);
             break;

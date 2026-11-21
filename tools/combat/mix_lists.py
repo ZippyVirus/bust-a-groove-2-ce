@@ -98,13 +98,15 @@ def current_lists(body, base, pid, side, where=None):
     return lists, at
 
 
-def refill(body, base, pid, side, kind, mix):
-    """New overlay bytes with the Mix lists replaced; returns (bytes, allowed ranges, region)."""
+def refill(body, base, pid, side, kind, mix, baseline=None):
+    """New overlay bytes with the Mix lists replaced; returns (bytes, allowed ranges, region).
+    A retail character's region is the extent of its lists in the baseline program (2026-11-20: measured on the
+    current bytes it shrank after shorter lists had been packed once, and a re-apply then found too little room)."""
     body = bytearray(body)
     where = {}
     lists, at = current_lists(body, base, pid, side, where)
     if kind == 'own':
-        lo, hi = extent(at)
+        lo, hi = extent(current_lists(bytes(baseline), base, pid, side)[1] if baseline is not None else at)
     elif kind == 'heat':
         lo, hi = heat_region(side)
         clo, chi = extent(at)
@@ -163,7 +165,8 @@ def plan_studio(doc):
             cur[q['offset']:q['offset'] + len(new)] = new
         base = int(comp['base'], 16)
         side = SIDE_BASE.index(base)
-        new, allowed, region = refill(bytes(cur), base, pid, side, kind, mix_masks(doc['characters'][name]['lists']))
+        new, allowed, region = refill(bytes(cur), base, pid, side, kind, mix_masks(doc['characters'][name]['lists']),
+                                      baseline=baseline)
         bad = [i for i in range(len(new)) if new[i] != cur[i] and not any(a <= i < e for a, e in allowed)]
         assert not bad, f'{program}: change outside the command data at {bad[:4]}'
         out[program] = dict(character=name, base=base, current=bytes(cur), new=new, region=region,

@@ -2,10 +2,14 @@
 2026-11-19.
 
 Data checks: every character the build fields has 73 Mix lists; each list is 1 to 7 steps (the tempo cap of its
-song) ending on a face button; a rebalanced command keeps its old command inside it and its final button; Robo-Z
-and Pander (the reference) are unchanged; the four BAG1 characters with no Mix lists of their own have new ones;
-every inheritance equals its parent; no two characters share a list for the same id; each retail character's
-lists fit its program's list region; the generator is deterministic.
+song) ending on a face button; a rebalanced command keeps its old command inside it exactly (same order, same
+inputs, same final button: since 2026-11-20 no arrow/button swaps); Robo-Z and Pander (the reference) are
+unchanged; the four BAG1 characters with no Mix lists of their own have new ones; every inheritance equals its
+parent; two characters share a list for the same id only where the retail game already did; each retail
+character's lists fit its program's list region; the generator is deterministic.
+Difficulty curve (2026-11-20 recalibration, user spec Part III): no character gets easier than retail; levels 0 and
+1 stay accessible (mean inputs at most the curve target + 0.5, or the retail mean where retail was already
+longer); Pander and Robo-Z remain the two hardest characters by tools/combat/mix_difficulty.py.
 
 Build check (set BAG2_MIX_BUILD to a build folder, e.g. BAG2_build/tests/combat-rebalance): the audit of the built
 image (tools/bag2_moves.audit) has exactly these Mix lists for every character, and Normal and Easy as before.
@@ -63,13 +67,13 @@ class MixData(unittest.TestCase):
                 new, was = s.split(), old[(name, 'mix')][cid].split()
                 self.assertEqual(new[-1], was[-1], (name, cid))
                 self.assertGreaterEqual(len(new), len(was), (name, cid))
-                j = 0                    # the old command inside the new one (a step may swap arrow <-> button)
+                j = 0                    # the old command inside the new one, exactly (2026-11-20: no swaps)
                 for x in new[:-1]:
-                    if j < len(was) - 1 and (x == was[j] or (x in 'OXTS') != (was[j] in 'OXTS')):
+                    if j < len(was) - 1 and x == was[j]:
                         j += 1
                 self.assertEqual(j, len(was) - 1, (name, cid, ' '.join(was), s))
                 grew += len(new) > len(was)
-            self.assertGreater(grew, 0, name)
+            # 2026-11-20: a character already at the curve keeps its retail lists (Bi-O); growth is not required
 
     def test_reference_unchanged_new_lists_and_inheritance(self):
         old = before()
@@ -78,7 +82,8 @@ class MixData(unittest.TestCase):
         for name in ('Frida', 'Hamm', 'Pinky', 'Gas-O'):
             d = DOC['characters'][name]
             self.assertTrue(d['source'].startswith('new'), name)
-            self.assertGreater(sum(d['lists'][c] != old[(name, 'mix')][c] for c in IDS), 60, name)
+            # built from the character's own BAG1 moves: most commands differ from the placeholder lists it had
+            self.assertGreater(sum(d['lists'][c] != old[(name, 'mix')][c] for c in IDS), 36, name)
         for name, d in DOC['characters'].items():
             if d['source'].startswith('inherits'):
                 self.assertEqual(d['lists'], DOC['characters'][d['source'].split(' ', 1)[1]]['lists'], name)
@@ -112,18 +117,48 @@ class MixData(unittest.TestCase):
                 for cid, s in d['lists'].items():
                     seen[(cid, s)].append(name)
         family = lambda v: len(v) == 2 and any(DOC['characters'][n].get('parent') in v for n in v)
-        self.assertEqual({k: v for k, v in seen.items() if len(v) > 1 and not family(v)}, {})
+        old = before()
+        # allowed: a list the retail game already shared (every non-variant character involved keeps its own
+        # retail list there); a 1st Groove version may share its counterpart's
+        retail = lambda cid, s, v: all(old[(n, 'mix')].get(cid) == s for n in v
+                                       if not DOC['characters'][n].get('parent'))
+        self.assertEqual({k: v for k, v in seen.items() if len(v) > 1 and not family(v) and not retail(*k, v)}, {})
 
     def test_harder_and_fits(self):
         import mix_rebalance as G
         old = before()
         for name, d in DOC['characters'].items():
             if d['source'] in ('rebalanced',) or d['source'].startswith('new'):
-                self.assertGreater(sum(len(s.split()) for s in d['lists'].values()),
-                                   sum(len(s.split()) for s in old[(name, 'mix')].values()), name)
+                # 2026-11-20: never easier than retail (equal when retail was already at the curve)
+                self.assertGreaterEqual(sum(len(s.split()) for s in d['lists'].values()),
+                                        sum(len(s.split()) for s in old[(name, 'mix')].values()), name)
                 size = G.packed([s.split() for s in list(old[(name, 'normal')].values()) + list(old[(name, 'easy')].values())
                                  + list(d['lists'].values())])
                 self.assertLessEqual(size, G.REGION[name], name)
+
+    def test_early_levels_stay_accessible(self):
+        """User spec 2026-11-20: L0 2-3 and L1 3-4 inputs on average (final button included)."""
+        import mix_rebalance as G
+        old = before()
+        levels = {'L0': range(1, 5), 'L1': range(5, 11)}
+        for name, d in DOC['characters'].items():
+            if not (d['source'] == 'rebalanced' or d['source'].startswith('new')):
+                continue
+            for g, ids in levels.items():
+                mean = lambda lists: sum(len(lists[str(i)].split()) for i in ids) / len(ids)
+                limit = max(G.CURVE[g] * (120 / d['bpm']) ** G.TEMPO_EXP + 0.5,
+                            mean(old[(name, 'mix')]) if not d['source'].startswith('new') else 0)
+                self.assertLessEqual(mean(d['lists']), limit, (name, g))
+
+    def test_pander_and_robo_stay_hardest(self):
+        import mix_difficulty as M
+        rows = sorted(M.report(), key=lambda r: -r['pressure_home'])
+        top = []
+        for r in rows:
+            fam = 'Robo-Z' if r['name'].startswith('Robo-Z') else r['name']
+            if fam not in top:
+                top.append(fam)
+        self.assertEqual(set(top[:2]), {'Pander', 'Robo-Z'}, top[:4])
 
     def test_generator_is_deterministic(self):
         import mix_rebalance as G

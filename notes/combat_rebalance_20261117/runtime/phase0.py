@@ -251,7 +251,7 @@ def fever():
 
 
 COMBAT = json.loads((ROOT / 'decomp/timing_display/imported.json').read_text())['symbols']['CE_Combat']
-RULES = 0x800527FE            # literal address (not relinked): DEBUG COMBAT RULES, 1 = CLASSIC
+RULES = 0x800527FF            # literal address (not relinked): DEBUG COMBAT RULES, 1 = CLASSIC
 
 
 def meters():

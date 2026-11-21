@@ -138,3 +138,22 @@ class Stage11Init(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ScaleReadsBeforeTheTest(unittest.TestCase):
+    """2026-11-20 ("Heat's 2nd groove attack not rendering"): a stage-scale read made before the kind-11 test feeds
+    every stage, so it must keep reading +4. Heat's projectile setup (radius = scale * 400 / 256) and Columbo's two
+    reads were moved to +6 (0 away from the Robo-Z stages): Heat's fire spiral drew as zero-width quads."""
+    SITES = {'Heat - Costume 1 - P1': (0x801CCF00, 0x801CDE2C, 0x801CDE4C, 0x801CDE6C, 0x801CDF98, 0x801CE648),
+             'Columbo - Costume 1 - P1': (0x801CC980, 0x801CC998)}
+
+    def test_retail_scale_reads_kept(self):
+        import hamm_studio as hs
+        p = hs.Plan()
+        picks, _ = V.select(p)
+        picked = {(n, a) for n, a, *_ in picks}
+        for name, sites in self.SITES.items():
+            for a in sites:
+                self.assertNotIn((name, a), picked, (name, hex(a)))
+                w = struct.unpack('<I', p.get(name, a, 4))[0]
+                self.assertEqual((w >> 26, w & 0xFFFF), (0x21, 4), (name, hex(a), hex(w)))

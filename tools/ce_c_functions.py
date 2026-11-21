@@ -31,7 +31,7 @@ FUNCTIONS = {
 # Whole original function ranges, exclusive of the following routine/data.
 # New code must fit these slots; unused tail bytes become NOPs.
 IN_PLACE = {
-    'CE_DebugSelect_Update': (0x800A8C00, 0x300),
+    'CE_DebugSelect_Update': (0x800A8C00, 0x300),   # since 2026-11-19 VERSUS CPU (versus_cpu.c; the name is the slot's region key)
     'CE_DebugGameFlowInit': (0x8002DAD0, 0x40),
     'CE_EndingViewerDispatch': (0x8002ED4C, 0x40),
     'GameFlow_FinishMatch': (0x80096A94, 0x370),
@@ -106,7 +106,12 @@ LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCurso
                      'pool_without_clones': 'Profile_Draw', 'rivals_seed': 'Profile_Draw',
                      # Equal-chance clone rule (2026-10-30), in the debug select's padding (resident at select).
                      'rivals_slots': 'CE_DebugSelect_Update',
+                     # VERSUS CPU (versus_cpu.c, 2026-11-19): the CPU LEVEL bytes' address helper.
+                     'cpu_override': 'CE_DebugSelect_Update',
                      'rand_below': 'LineG2_Draw', 'bit_count': 'LineG2_Draw',
+                     # Final-fight Robo-Z entries (2026-11-17): the select exit code's padding is full. In a Character
+                     # Select slot's tail since 2026-11-19 (the debug select's slot holds the VERSUS CPU routine now).
+                     'rivals_final': 'IconGrid_Initialize',
                      # CE select variant package hooks (select_variants.h, 2026-11-01).
                      'variants_frame': 'Profile_FormatText', 'variants_label': 'CommandModeLabel_Draw',
                   # 1P select path (2026-11-04): NEW CE C identity chain in the cursor input's spare bytes.
@@ -369,14 +374,16 @@ def allocation_specs():
 
 # The select variant package is NEW CE C built by its own generator (tools/select_variants.py,
 # appended to archive row 212); only its header, included by the two enabled hooks, is an input here.
+# The SOUNDTRACK package and preloader (select_soundtrack/, NEW CE 2026-11-18) are built by tools/select_soundtrack.py
+# the same way; only select_soundtrack.h (included by select_variants.c and select_panels.c) is an input.
 def readable_sources():
-    variants = READABLE / 'select_variants'          # READABLE is read at call time (tests relocate it)
-    return [p for p in sorted(READABLE.rglob('*.c')) if variants not in p.parents]
+    packages = (READABLE / 'select_variants', READABLE / 'select_soundtrack')   # READABLE is read at call time
+    return [p for p in sorted(READABLE.rglob('*.c')) if not any(d in p.parents for d in packages)]
 
 
 def inputs():
     return [Path(__file__), FRIDA_READABLE / 'bag1_presentation.h', PROTOTYPES, READABLE / 'bag2_select_externals.h',
-            READABLE / 'select_variants/select_variants.h',
+            READABLE / 'select_variants/select_variants.h', READABLE / 'select_soundtrack/select_soundtrack.h',
             *readable_sources(), *sorted(OPTIONS_READABLE.glob('*.c')), *sorted(FRIDA_READABLE.glob('*.c')), *sorted(FLOW_BUILD.glob('*.c')),
             OPTIONS_READABLE / 'options.h',
             ROOT / 'decomp/game_flow/readable/bag2_game_flow_types.h',
@@ -712,7 +719,12 @@ def plan_functions(previous, components, images):
     # Both ordinary o32 Scene_LoadStep call sites in Match_Prepare. The
     # complete native loader is a binding; no jump into its interior occurs.
     target = symbols['CE_DebugScene_LoadStep']['address']
+    import timing_display
     for address in (0x80096574,0x80096584):
+        # Since 2026-11-19 Match_Prepare is compiled C (match_load.c OnePlayer_Load, a timing_display slot), which
+        # calls CE_DebugScene_LoadStep itself (SceneLoadDifferential); these native call sites are gone.
+        if any(a <= address < a + n for _, a, n in timing_display.SLOTS):
+            continue
         regions[f'DebugSceneCall_{address:08X}'] = dict(component='Game Flow',
             address=f'{address:08X}',bytes=struct.pack('<I',0x0c000000 | (target>>2 & 0x3ffffff)).hex())
     for name, (component, address) in POINTER_HOOKS.items():

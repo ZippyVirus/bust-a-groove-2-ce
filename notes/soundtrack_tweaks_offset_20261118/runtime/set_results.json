@@ -1,0 +1,56 @@
+{
+ "mode": "set",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\nifty-moore-7a581b\\BAG2_build\\tests\\soundtrack-offset-20261118\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2474/mcp",
+ "checks": [
+  {
+   "name": "SOUNDTRACK page",
+   "ok": true,
+   "page": 2
+  },
+  {
+   "name": "COMET JP sets g_Save+0x47 bit 3",
+   "ok": true,
+   "before": 0,
+   "after": 8
+  },
+  {
+   "name": "cleared[24] (+0x37) untouched",
+   "ok": true,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "name": "nothing else in cleared[] changed",
+   "ok": true
+  }
+ ],
+ "before": {
+  "plus37": 0,
+  "plus47": 0,
+  "plus3b": 0,
+  "cleared": "0000000000000000000000000000000000000000000000000000000000000000",
+  "version": 1
+ },
+ "shots": [
+  "set_box_open.png",
+  "set_comet_jp.png",
+  "set_card_menu.png",
+  "set_save_prompt.png",
+  "set_save_result.png"
+ ],
+ "after": {
+  "plus37": 0,
+  "plus47": 8,
+  "plus3b": 0,
+  "cleared": "0000000000000000000000000000000000000000000000000000000000000000",
+  "version": 1
+ },
+ "after_save": {
+  "plus37": 0,
+  "plus47": 8,
+  "plus3b": 0,
+  "cleared": "0000000000000000000000000000000000000000000000000000000000000000",
+  "version": 1
+ }
+}

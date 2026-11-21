@@ -1,0 +1,188 @@
+﻿python : ...
+At line:1 char:453
++ ... tion).Path; python tools/ce_build.py build --experiment community --o ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+----------------------------------------------------------------------
+Ran 3 tests in 0.305s
+
+OK
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 0.676s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.321s
+
+OK
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.450s
+
+OK
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 3.275s
+
+OK
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 7.649s
+
+OK
+C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\bag2gltf.py:45: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\great-bassi-85f3ae\\tools\\bag2_handtable.json' 
+mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\bag2gltf.py:46: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\great-bassi-85f3ae\\tools\\bag2_primtable.json' 
+mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\bag2gltf.py:45: ResourceWarning: 
+unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\great-bassi-85f3ae\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\bag2gltf.py:46: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\great-bassi-85f3ae\\tools\\bag2_primtable.json' 
+mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......................
+----------------------------------------------------------------------
+Ran 40 tests in 32.499s
+
+OK
+C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\bag2gltf.py:45: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\great-bassi-85f3ae\\tools\\bag2_handtable.json' 
+mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\bag2gltf.py:46: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\great-bassi-85f3ae\\tools\\bag2_primtable.json' 
+mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\bag2gltf.py:45: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\great-bassi-85f3ae\\tools\\bag2_handtable.json' 
+mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\bag2gltf.py:46: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\great-bassi-85f3ae\\tools\\bag2_primtable.json' 
+mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......
+----------------------------------------------------------------------
+Ran 9 tests in 37.672s
+
+OK
+pieces 818 worst guard-band overshoot 6
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+WARNING: System duration > 71 minutes
+
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\BAG2_build\tests\fix1\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+  added action hints in native HUD name lettering
+  added song title lettering and the arcade music note to the HUD pack
+  added matching CSS colon and slash in blank resident font texels
+  added Options-font parentheses in blank resident font texels
+  hiro_jp: entry 131: 305376 -> 305916 bytes, in place
+  hiro_jp: entry 203: 315164 -> 317332 bytes, in place
+  hiro_jp: entry 360: 184336 -> 184876 bytes, in place
+  hiro_jp: entry 361: 191016 -> 193184 bytes, appended
+  hiro_jp: 8 texture pages, 61 icon sheets, 4 model entries, 4 overlays with smoke, select icon art offset (-1, 0), 1 select package icon sheet
+  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke
+  added WIDESCREEN near-plane clipping to Heat's stage
+archive compacted: 14244 unreferenced sectors removed, 44241 left
+relinked: 20358 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+built C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\BAG2_build\tests\fix1\BAG2CE_USA.bin
+manifest: C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\BAG2_build\tests\fix1\MANIFEST.txt
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.................................................................................................F.F..........
+======================================================================
+FAIL: test_cpu_retry_keeps_the_roster_slot (test_frida_hamm_ids.FridaHammIds.test_cpu_retry_keeps_the_roster_slot)
+NEW 2026-11-19 (roster.retry_cpu_hook): on a Retry Match_Prepare re-picks the CPU from the route (a roster
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\test_frida_hamm_ids.py", line 146, in 
+test_cpu_retry_keeps_the_roster_slot
+    self.assertEqual(struct.unpack_from('<I', self.exe, at(roster.RETRY_HOOK))[0],
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     0x08000000 | (roster.RETRY_CPU[0] >> 2))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 134287995 != 671158907
+
+======================================================================
+FAIL: test_edits_applied (test_frida_hamm_ids.FridaHammIds.test_edits_applied)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\test_frida_hamm_ids.py", line 102, in 
+test_edits_applied
+    self.assertEqual(struct.unpack_from(f'<{len(new)}I', self.exe, at(address)), new, f'{address:08X}')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (12718113, 134287995, 2688548864) != (12718113, 65011720, 2688548864)
+
+First differing element 1:
+134287995
+65011720
+
+- (12718113, 134287995, 2688548864)
+?             ^^ ^^^^^
+
++ (12718113, 65011720, 2688548864)
+?            +++ ^^ ^
+ : 800187E8
+
+----------------------------------------------------------------------
+Ran 943 tests in 329.433s
+
+FAILED (failures=2)
+archive compacted: 14244 unreferenced sectors removed, 44241 left
+relinked: 20358 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+Timing code/data plus entry veneers: 16336 bytes, capacity 16348
+Timing code/data plus entry veneers: 16336 bytes, capacity 16348
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\check_port_compatibility.py", line 160, in 
+<module>
+    report=validate(ce_paths.CANDIDATE)
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\check_port_compatibility.py", line 155, in 
+validate
+    if not result.wasSuccessful():raise ValueError('BAG1 candidate compatibility tests failed')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: BAG1 candidate compatibility tests failed
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\ce_build.py", line 286, in <module>
+    main()
+    ~~~~^^
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\great-bassi-85f3ae\tools\ce_build.py", line 191, in main
+    subprocess.run([sys.executable, str(PROJECT / 'tools/check_port_compatibility.py')], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 
+'C:\\Bust a Groove 2 CE\\.claude\\worktrees\\great-bassi-85f3ae\\tools\\check_port_compatibility.py']' returned 
+non-zero exit status 1.

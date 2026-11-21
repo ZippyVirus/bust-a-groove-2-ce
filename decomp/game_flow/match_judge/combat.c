@@ -13,7 +13,7 @@
 #include "combat.h"
 
 #define g_ChartScoringBeats AT(s16, 0x8005F7D8u)
-#define g_PlayerCostume     ARR(u8, 0x8005FB58u)    /* [side]; Heat costumes 4/5 are Hamm (CE) */
+#define g_PlayerCostume     ARR(u8, 0x8005FB58u)    /* [side] */
 extern s32 g_FrameStep;                                  /* @0x8006EE8C */
 
 typedef struct CombatProfile { u8 rate_q7; u8 category; u8 kd[2]; u16 transfer[2]; u8 effect; u8 effect_arg[2]; u8 flags; } CombatProfile;
@@ -35,8 +35,8 @@ int Combat_Classic(void) { return combat_classic(); }
 /* attack_stock = meter / circle; the capacity is two circles (gen_tuning.py checks it). */
 static void sync(MatchSide *S, CombatSide *C) { S->attack_stock = C->meter >= 2 * CB_CIRCLE_Q8 ? 2 : C->meter >= CB_CIRCLE_Q8; }
 
-/* Plan 4.4 identity for the Phase 2 prototypes: Hiro 8, Pander 6, Pinky 21, and Hamm, who dances as Heat
- * (id 0) in costume 4 or 5; and (user, 2026-11-19: "Robo-Z and Pander's commands can still be the most
+/* Plan 4.4 identity for the Phase 2 prototypes: Hiro 8, Pander 6, Pinky 21, and Hamm 20 (Heat in costume 4 or 5
+ * until his own id, tools/frida_hamm_ids.py, merged 2026-11-20); and (user, 2026-11-19: "Robo-Z and Pander's commands can still be the most
  * difficult, their attack powers can just be stronger") Robo-Z Gold 11 and Robo-Z (1G) 38, whose Mix lists
  * are the reference pace. Everyone else, roster slots 25/26 and the other alternate versions (Hiro (1G) is
  * roster id 35) included, uses the generic row (decision 4). */
@@ -44,9 +44,9 @@ static int profile_for(int s)
 {
     MATCH_BSS;
     u8 ch = g_Actors[s].actor[4];
+    /* 2026-11-20 (user spec s37): Robo-Z (1G, 38: the beam) has its own row, apart from Robo-Z Gold's missiles */
     return ch == 8 ? CB_PROFILE_HIRO : ch == 6 ? CB_PROFILE_PANDER : ch == 21 ? CB_PROFILE_PINKY :
-           ch == 11 || ch == 38 ? CB_PROFILE_ROBO :
-           ch == 0 && (g_PlayerCostume[s] | 1) == 5 ? CB_PROFILE_HAMM : CB_PROFILE_GENERIC;
+           ch == 11 ? CB_PROFILE_ROBO : ch == 38 ? CB_PROFILE_ROBO1 : ch == 20 ? CB_PROFILE_HAMM : CB_PROFILE_GENERIC;
 }
 
 void Combat_Reset(void)
@@ -139,13 +139,14 @@ int Combat_GainQ8(int side, int base)
 }
 
 /* Status lengths and caps per strength (plan 6.1, 6.3, 6.4): [effect - 1][heavy] */
-static const u8  StatusBars[3][2] = { {0, CB_SIPHON_AWARDS}, {CB_CURSE_BARS_0, CB_CURSE_BARS_1},
+static const u8  StatusBars[3][2] = { {CB_SIPHON_AWARDS_0, CB_SIPHON_AWARDS_1}, {CB_CURSE_BARS_0, CB_CURSE_BARS_1},
                                       {CB_GRAVITY_COMMANDS_0, CB_GRAVITY_COMMANDS_1} };
-static const u16 StatusBudget[2][2] = { {0, CB_SIPHON_CAP}, {CB_CURSE_CAP_0, CB_CURSE_CAP_1} };
+static const u16 StatusBudget[2][2] = { {CB_SIPHON_CAP_0, CB_SIPHON_CAP_1}, {CB_CURSE_CAP_0, CB_CURSE_CAP_1} };
 static const u8  StatusPct[2][2] = { {CB_SIPHON_PCT_0, CB_SIPHON_PCT_1}, {CB_CURSE_PCT_0, CB_CURSE_PCT_1} };
 
 /* One status per side: a new one replaces a weaker or equal one and restarts its counters; a weaker one is
- * ignored while a stronger is active (plan 6.3). Siphon is heavy-only (its light share is 0). */
+ * ignored while a stronger is active (plan 6.3). Since 2026-11-20 Hiro's light also siphons (a smaller share, fewer
+ * awards, a lower cap); a strength whose bar count is 0 applies nothing. */
 static void apply_status(CombatSide *D, int effect, int heavy, int owner)
 {
     int bars = StatusBars[effect - 1][heavy];

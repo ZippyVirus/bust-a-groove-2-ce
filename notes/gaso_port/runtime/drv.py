@@ -196,8 +196,8 @@ def practice(obj, slot):
 
 
 def cpu_level(side, level):
-    """On the DEBUG page: P1/P2 CPU LEVEL rows (2/3) stepped with Right to `level` (RAM-only bytes
-    800527FC/FD, OFF = 0xFF at boot)."""
+    """On the DEBUG page 1: P1/P2 CPU LEVEL rows stepped with Right to `level` (RAM-only bytes 800527FC/FD, OFF = 0xFF
+    at boot). Rows 2/3 since DEBUG > STAGE SELECT was removed (candidate c07bce7, 2026-11-19); were 3/4 under it."""
     options_row(2 + side)
     for _ in range(14):
         if read(0x800527FC + side, 1) == level:
@@ -207,27 +207,39 @@ def cpu_level(side, level):
 
 
 def debug_stage(slot, obj=None, p1_cpu=None, p2_cpu=None):
-    """Options > DEBUG > STAGE SELECT: optional CPU levels first, pick P1 (`obj`, default the
-    cursor's), the CPU rival, then stage ring slot `slot`; starts the match."""
+    """A CPU match on stage ring slot `slot`. DEBUG > STAGE SELECT was removed by the candidate (c07bce7,
+    2026-11-19: "runtime drivers that used it must use one-pad VERSUS"); this keeps the old call working with
+    two pads: Options > DEBUG sets the CPU LEVEL overrides (P2 always CPU, 50 when `p2_cpu` is None, as the
+    one-pad VERSUS sets it; P1 CPU when `p1_cpu` is given), back to the title, Title > VS, P1 picks `obj` (default
+    the cursor's), P2 keeps its cursor, NORMAL commands, then the stage. (Combat rebalance worktree, 2026-11-20.)"""
     options()
     for _ in range(4):
         tap('Down', .15)
     tap('Cross', .8); assert read(0x8009E58C, 1) == 3
     if p1_cpu is not None:
         cpu_level(0, p1_cpu)
-    if p2_cpu is not None:
-        cpu_level(1, p2_cpu)
-    options_row(0)
-    tap('Cross', 1); wait(0x8005E7B4, 13); time.sleep(1)
+    cpu_level(1, 50 if p2_cpu is None else p2_cpu)
+    for _ in range(8):
+        if state() == 7:
+            break
+        tap('Triangle', 1)
+    assert state() == 7, ('not back at the title', state())
+    tap('Down'); tap('Cross', 1.2)
+    wait(0x8005E7B4, 13); time.sleep(1.5)
     if obj is not None:
         choose(obj)
-    for _ in range(10):
+    for side in (0, 1):
+        tap('Cross', .6, side); tap('Cross', .8, side)        # dancer, then NORMAL
+    for _ in range(40):
         if read(0x80096CBC) == 3:
             break
-        tap('Cross', .8)
+        if state() != 13:                  # both sides CPU: VERSUS picks P2 and the stage itself and starts
+            return
+        time.sleep(.3)
     else:
-        raise RuntimeError('debug picker did not reach the stage choice')
-    for _ in range(24):                     # the ring has 20+ slots since the ports (was 18)
+        raise RuntimeError('VS select did not reach the stage choice')
+    time.sleep(1)
+    for _ in range(30):                     # the ring has 20+ slots since the ports (was 18)
         if read(0x80096F56, 1) == slot:
             break
         tap('Right', .35)

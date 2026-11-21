@@ -97,8 +97,8 @@ def sprites(packets):
 def table():
     """{track: record fields} and the second lines, as compiled into the HUD code."""
     _, _, _, (recs, lines) = S.title_blocks()
-    keys = ('track', 'width', 'u', 'tpage', 'w', 'dy', 'box_top', 'box_h', 'line')
-    return {r[0]: dict(zip(keys, r)) for r in (struct.unpack('<hBBBBbbBB', x) for x in recs)}, lines
+    keys = ('track', 'width', 'u', 'tpage', 'w', 'dy')
+    return {r[0]: dict(zip(keys, r)) for r in (struct.unpack('<BBBBBb', x) for x in recs)}, lines
 
 
 REC, LINES = table()
@@ -223,19 +223,9 @@ class SongTitleTests(unittest.TestCase):
                              [(456 - r['width'], 21 + r['dy'], r['u'], 240, r['w'], r['tpage'])] * 2, track)
             self.assertEqual(len(quads), 2, track)
         self.assertNotEqual((REC[5]['u'], REC[5]['tpage']), (REC[21]['u'], REC[21]['tpage']))   # Comet US / JP
-        # A two-line title (none today; the C keeps the path): record 0 given line 1.
-        line = (40, 4 | 16, 60, 30, 9)                        # u, tpage, w, dx, dy
-        def two_lines(m):
-            at = self.symbols['song_titles']
-            rec = bytearray(m.read(at, 10)); rec[9] = 1; m.write(at, bytes(rec))
-            m.write(self.symbols['song_title_lines'], struct.pack('<4Bb', *line))
-        got, _ = title_sprites(REC[0]['track'], two_lines)
-        x = 456 - REC[0]['width']
-        # (dy is left out: with no real second line the table is all zeros and the compiler
-        # may fold that read; u, w, dx and the page still come from the patched entry)
-        self.assertEqual([(s[0], s[2], s[5], s[8] & 0x1F) for s in got],
-                         [(x, REC[0]['u'], REC[0]['w'], REC[0]['tpage'])] * 2 +
-                         [(x + 30, 40, 60, 4 | 16)] * 2)
+        # Two-line titles were dropped on 2026-11-18 (compact records); every title is one sprite pair.
+        for track in REC:
+            self.assertEqual(len(title_sprites(track)[0]), 2, track)
         none, quads = title_sprites(99)                       # a track without a title
         self.assertEqual((none, quads), ([], []))
 
@@ -333,6 +323,65 @@ class SongTitleTests(unittest.TestCase):
             self.assertEqual([d for _, _, d in loads], [scratch + offsets[11], scratch + offsets[12]])
             self.assertEqual(len([c for c in calls if c[0] == T.BINDINGS['DrawSync']]), 2)
 
+    def slot_load(self, stage, marker=0):
+        """CE_SongTitle_Load on a pack with all four CE children; returns (LoadImage calls, the slot entry's bytes)."""
+        from build_frida_model import dfs
+        children = [bytes(4)] + [bytes([i]) * 8 for i in range(1, 11)]
+        slot = S.slot_child()
+        pack = dfs(children + [bytes(512 * 16 * 2), bytes(480 * 16 * 2), bytes(8), slot])
+        m = Machine(True)
+        scratch, calls = 0x80100000, []
+        m.write(scratch, pack)
+        m.put(0x8005FB56, stage, 'h')                         # g_StageId
+        m.put(0x8002ED49, marker, 'B')                        # the Debug Stage Select marker
+        entry = self.symbols['song_titles'] + 6 * S.slot_pad(len(REC)) + 6 * len(REC)
+        m.write(entry, bytes((0xAA,)) * 6)                    # stale: the load must rewrite it
+        names = ('Match_LoadSharedArchive', 'LoadImage', 'DrawSync')
+        for name in names:
+            m.write(T.BINDINGS[name], struct.pack('<2I', 0x03E00008, 0))
+        def hook(u, address, size, data):
+            if address == T.BINDINGS['LoadImage']:
+                calls.append((struct.unpack('<4h', m.read(u.reg_read(UC_MIPS_REG_A0), 8)), u.reg_read(UC_MIPS_REG_A1)))
+        m.u.hook_add(UC_HOOK_CODE, hook)
+        m.call(self.symbols['CE_SongTitle_Load'], 0x800DDF88, scratch)
+        offsets = [o for o, _ in struct.iter_unpack('<II', pack[8:8 + 8 * 15])]
+        return calls, m.read(entry, 6), scratch + offsets[S.SLOT_CHILD], slot, m
+
+    def test_stage_slot_upload(self):
+        """Every stage id gets its own Korean title (2026-11-19); the hidden characters' stages their host's; the Debug
+        Stage Select marker wins over g_StageId (13 -> 0, as CE_SelectedStage); other stages get none."""
+        import arcade_songs
+        kr = {s['stage']: s['track'] for s in arcade_songs.table() if s['set'] == 'kr_main'}
+        alias = S.slot_stage_of()
+        slot_rect = S.layout()[3]
+        for stage, marker, want in [(s, 0, s) for s in range(12)] + [(12 + k, 0, alias[12 + k]) for k in range(6)] + \
+                                   [(9, 0x80 | 2, 2), (9, 0x80 | 13, 0), (20, 0, None), (31, 0, None), (40, 0, None)]:
+            calls, rec, child, slot, _ = self.slot_load(stage, marker)
+            if want is None:
+                self.assertEqual(len(calls), 2, stage)          # the two bands only
+                self.assertEqual(rec[0], 0, stage)              # track 0: no slot title
+                continue
+            sid = marker & 0x7F if marker & 0x80 else stage
+            sid = 0 if marker & 0x80 and sid == 13 else sid
+            self.assertEqual(len(calls), 3, stage)
+            self.assertEqual(calls[2][0], (slot_rect[0], slot_rect[1], slot_rect[2], S.H), stage)
+            self.assertEqual(calls[2][1], child + S.SLOT_HEAD + sid * S.SLOT_STRIDE, stage)
+            self.assertEqual(rec, slot[8 * sid:8 * sid + 6], stage)
+            self.assertEqual(rec[0], kr[want], stage)
+
+    def test_slot_title_draws_only_its_own_track(self):
+        calls, rec, child, slot, m = self.slot_load(2)        # Comet's stage: DOC (track 207) in the slot
+        track = rec[0]
+        m.put(self.state, 200, 'h'); m.put(self.state + 2, 128, 'B')
+        got = sprites(m.intro(300, beat_index=2, beats_left=8, game_type=2, track=track))
+        x = 456 - rec[1]
+        self.assertEqual([(s[0], s[2], s[5], s[8] & 0x1F) for s in got],
+                         [(x, rec[2], rec[4], rec[3] & 0x1F)] * 2)
+        other = next(t for t in S.SLOT_TRACKS if t != track)   # another stage's Korean song: no title, no note
+        self.assertEqual(sprites(m.intro(300, beat_index=2, beats_left=8, game_type=2, track=other)), [])
+        heat = sprites(m.intro(300, beat_index=2, beats_left=8, game_type=2, track=0))   # Heat's own title still wins
+        self.assertEqual(heat[0][2], REC[0]['u'])
+
     def test_assets(self):
         note, grown, palette = S.notes()
         self.assertEqual((note.shape, grown.shape), ((16, 26), (32, 50)))
@@ -359,7 +408,15 @@ class SongTitleTests(unittest.TestCase):
         retail = S.kids(S.kids(archive)[S.HUD_ENTRY])
         self.assertEqual(S.kids(pack)[:11], retail)
         band_a, band_b, table, recs = S.title_blocks(S.static_block(archive))
-        self.assertEqual(S.kids(pack)[11:], [band_a, band_b])
+        # child 13 (2026-11-18): the SOUNDTRACK select's art, uploaded by its preloader; a match loads 11 and 12 only
+        # child 15 (2026-11-19): the package's resident functions, copied to gap r by the same preloader
+        import select_soundtrack
+        self.assertEqual(select_soundtrack.CODE_CHILD, 15)
+        lo, hi = select_soundtrack.GAPS[select_soundtrack.RESIDENT_GAP]
+        resident = select_soundtrack.resident_code()
+        self.assertEqual(len(resident), hi - lo)
+        self.assertEqual(S.kids(pack)[11:], [band_a, band_b, select_soundtrack.art_layout()[0], S.slot_child(),
+                                             resident])
         a = np.frombuffer(band_a, '<u2').reshape(S.H, 512)
         self.assertEqual(a[:, S.STATIC_X:S.STATIC_X + S.STATIC_W].tobytes(), S.static_block(archive))
         self.assertEqual(S.HEADER.read_text(), S.header_text(receipt['titles'], recs))
@@ -375,10 +432,12 @@ class SongTitleTests(unittest.TestCase):
         registry = json.loads((S.ROOT / 'tools/bag1_ports.json').read_text())
         tracks = {p['xa_track'] for p in registry['ports'] if 'xa_track' in p}
         tracks |= {s['track'] for s in registry['added_stages']}
-        tracks |= {r['stage']['alt_track'] for r in registry['roster'] if r.get('stage', {}).get('alt_track')}
+        # every version of a song in the song registry (2026-11-18; was the roster records' alt_track and ALT_TRACK)
+        import soundtrack_songs
+        tracks |= set(soundtrack_songs.tracks())
         titled = {t for t, _, _ in S.titles()}
         self.assertEqual(tracks - titled, set())
-        self.assertEqual(set(S.ALT_TRACK.values()) - titled, set())
+        self.assertEqual(set(S.VARIANT_TRACKS) | set(S.VARIANT_TRACKS.values()), set(soundtrack_songs.tracks()))
 
 
     def test_lettering_matches_the_strips(self):
@@ -394,6 +453,55 @@ class SongTitleTests(unittest.TestCase):
         self.assertEqual(L.synthetic & set('ABCDEGHIKLMNOPRSTUVWYZ'), set())  # only 1 2 F J are drawn
         idx = A.indices(L.render('TRANSFORM'))
         self.assertTrue(set(np.unique(idx)) <= set(range(16)) and (idx == 0).any() and (idx == 15).any())
+
+
+    def test_every_title_has_the_same_box_and_sits_inside_it(self):
+        """User 2026-11-19: Dragon Breaker sat too low and seemed to grow its box. The box's rows never depend on the
+        title (only its width does); every title's ink lies inside them; a title lettered at the resident capital height
+        is drawn on the resident rows through its record's dy (song_title.intro_dy), its texels untouched, so the
+        SOUNDTRACK list (which ignores dy) looks as before. Retail HIZASHINO's strip sits a row higher and is left alone."""
+        def box_rows(track):
+            m = Machine(True)
+            m.put(self.state, 200, 'h'); m.put(self.state + 2, 128, 'B'); m.put(0x8005FB5E, 40, 'h')
+            tiles = [p for p in prims(m.intro(300, beat_index=2, beats_left=8, game_type=2, track=track))
+                     if len(p) == 3 and p[0] >> 24 == 0x62]
+            return [(struct.unpack('<hh', struct.pack('<I', p[1]))[1], struct.unpack('<hh', struct.pack('<I', p[2]))[1])
+                    for p in tiles]
+        want = [(18, 1), (19, 1), (20, 19), (39, 1), (40, 1)]          # rows 18..40 whatever the title
+        for track in (0, 2, 21, 209, 214, 210, 219, 202, 205):          # resident and the six alternates
+            self.assertEqual(box_rows(track), want, track)
+        made, _, _, _ = S.layout()
+        for track, name, source, width, ps in made:
+            a, _, dy = ps[0]
+            dy += S.intro_dy(a)
+            if track in REC:
+                self.assertEqual(REC[track]['dy'], dy, track)          # the header carries it
+            rows = [r for r in range(a.shape[0]) if (a[r] > 0).any()]
+            self.assertGreaterEqual(21 + dy + rows[0], 18 + 4, track)     # at least 4 box rows above the ink
+            self.assertLessEqual(21 + dy + rows[-1], 40 - 4, track)       # and below it
+            b0, b1 = S.body_rows(a)
+            if b1 - b0 == S.BODY_ROWS[1] - S.BODY_ROWS[0] and track != 21:
+                self.assertEqual((b0 + dy, b1 + dy), S.BODY_ROWS, track)
+        alternates = {t: (ps[0][0], S.intro_dy(ps[0][0])) for t, _, _, _, ps in made if t in (209, 214, 210, 219, 202, 205)}
+        for track, (a, d) in alternates.items():
+            self.assertEqual((S.body_rows(a), d), ((4, 14), -1), track)  # texels on their own rows; the intro lifts them
+
+class KoreanTitles(unittest.TestCase):
+    """The Korean arcade songs' titles (tools/song_title.py KOREAN_NAMES, not in NAMES until the per-stage title loader
+    exists): ten are the arcade's own strips used whole, the two without a strip are lettered in Hangul. Each must draw as
+    one 16-row piece no wider than a title record allows."""
+
+    def test_every_korean_title_draws(self):
+        import arcade_lettering as A
+        whole = set(A.WHOLE.values()) | set(A.STRIPS.values())
+        for track, name in S.KOREAN_NAMES.items():
+            kind, value = S.source_of(name)
+            self.assertEqual(kind == 'hangul', name not in whole and name != 'LOVE IS', name)
+            width, pieces = S.pieces(S.strip((kind, value)))
+            self.assertEqual(len(pieces), 1, name)
+            self.assertLessEqual(width, 255, name)
+        self.assertEqual(S.source_of(S.KOREAN_NAMES[211])[0], 'hangul')
+        self.assertEqual(S.source_of(S.KOREAN_NAMES[217])[0], 'hangul')
 
 
 class RewriteTests(unittest.TestCase):

@@ -43,13 +43,14 @@ EXPERIMENTS = {
                'tools/xa_extend.py'],
               ['patches/experimental/frida', 'patches/experimental/frida_select', 'patches/experimental/frida_cpu',
                'patches/experimental/frida_stage'],
-              [('BUST2.BIN', 'BAG2_build/generated/frida_model/BUST2.BIN'),
-               ('XA/BUST2_03.XA', 'BAG2_build/generated/frida_model/BUST2_03.XA'),
-               ('XA/BUST2_04.XA', 'BAG2_build/generated/frida_model/BUST2_04.XA')]
-              # the later entry wins: BUST2E22 carries Shorty (BAG1)'s two songs (tools/xa_extend.py)
-              + [('XA/BUST2E19.XA', 'BAG2_build/generated/port_songs/BUST2E19.XA'),   # Capoeira (BAG1)'s two songs (2026-11-13)
-                 ('XA/BUST2E21.XA', 'BAG2_build/generated/port_songs/BUST2E21.XA'),   # Kitty-N (BAG1)'s two songs, Robo-Z (BAG1)'s (2026-11-13)
-                 ('XA/BUST2E22.XA', 'BAG2_build/generated/port_songs/BUST2E22.XA')]),
+              [('BUST2.BIN', 'BAG2_build/generated/frida_model/BUST2.BIN')]
+              # tools/xa_extend.py output (port_songs, after build_frida_model/build_frida_xa): BUST2_03/04 are
+              # frida_model's with the moved clips 22/28/30 out and arcade songs in (tools/xa_track_map.py MOVES,
+              # tools/arcade_songs.py); E01/E02/E04/E05/E06 take the moved clips; E19/E21/E22 carry the port songs
+              # (Capoeira, Kitty-N, Robo-Z, Shorty, Hiro (BAG1)) and the arcade songs in the clips' old channels.
+              + [(f'XA/{name}', f'BAG2_build/generated/port_songs/{name}')
+                 for name in ('BUST2_03.XA', 'BUST2_04.XA', 'BUST2E01.XA', 'BUST2E02.XA', 'BUST2E04.XA', 'BUST2E05.XA',
+                              'BUST2E06.XA', 'BUST2E19.XA', 'BUST2E21.XA', 'BUST2E22.XA')]),
 }
 
 
@@ -140,11 +141,24 @@ def main():
             # Vibration is the permanent style reference, including ON/OFF order.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_options_style.py')], check=True)
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_widescreen.py')], check=True)
+            # WIDESCREEN bars beside the endings' CG pictures (tools/ending_ws_bars.py, Stage Play edits), 2026-11-19.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_ending_ws_bars.py')], check=True)
+            # Circle is back in the menus (tools/menu_circle_back.py: Pad_Read rewritten in place), 2026-11-19.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_menu_circle_back.py')], check=True)
+            # VERSUS with one controller: P2 as a locked CPU (versus_cpu.c), 2026-11-19.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_versus_cpu.py')], check=True)
+            # Options DEBUG page (paging, UNLOCK ALL, STAGE SKIP, CPU LEVEL) and its GameFlow_Init loop.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_debug_page.py')], check=True)
+            # SOUND OPTION > SOUNDTRACK row (Options chain head, launch into select marker 5) and its
+            # select package / preloader (tools/select_soundtrack.py), NEW CE 2026-11-18.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_sound_soundtrack.py')], check=True)
             # The mesh draw tail, CE_MeshBoxCull and their hooks are generated code held as Studio edits:
             # execute the generator's output against the retail routine and a GTE model.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_mesh_draw_skip.py')], check=True)
             # The stage overlay routines of tools/stage_speed.py against the retail routines they replace.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_stage_speed.py')], check=True)
+            # Hamm's stage floor (tools/hamm_floor.py, Hamm - Stage edits): near tiles clipped, none from below.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_hamm_floor.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_menu.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_random_rivals.py')], check=True)
         extra = []

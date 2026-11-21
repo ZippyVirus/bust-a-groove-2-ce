@@ -1,5 +1,10 @@
 # Options, DEBUG and TWEAKS code
 
+2026-11-18: the DEBUG page is paged and owned by `tools/options_menus/debug_page.c` (PAGE row, STAGE
+SELECT, ENDING VIEWER, P1/P2 CPU LEVEL; page 2 UNLOCK ALL, STAGE SKIP). It supersedes `cpu_level.c`; the
+packed controller keeps only the two DEBUG launches and the STAGE SKIP box's choice/close. Receipt
+`debug_page_import.json`; details in `notes/OPTIONS_TWEAKS_IMPLEMENTATION.md` (last section).
+
 2026-10-27: Soundtrack US/JP and Rivals OFF/ON popups now call the existing
 `Options_PopupAnimateOpen` through `CE_MenuPopupHook` in CE Options Menus.
 They use Vibration's armed phase, 8x2 growth steps and 42x10 target; choices

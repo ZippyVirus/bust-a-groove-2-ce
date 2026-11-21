@@ -35,6 +35,7 @@
  */
 #include "../bag2_select_types.h"
 #include "select_variants.h"
+#include "../select_soundtrack/select_soundtrack.h"   /* NEW CE 2026-11-18: SOUND OPTION > SOUNDTRACK (CE marker 5) */
 /* NEW CE 2026-11-16: the variant's name is the package's name image (registry "name_image"), not the family's
  * rectangle in the label sheet (tools/select_variants.py FLAG_NAME_IMAGE). Defined here, not in select_variants.h,
  * whose hash belongs to the Studio C import receipt. */
@@ -135,9 +136,12 @@ typedef struct VariantState {
     u8  shown[2];              /* portrait key believed to be in the side's VRAM slot */
     u8  confirmed[2];          /* the side confirmed this family/variant itself */
     u32 switched[2];           /* VSync(-1) at the last L1/R1 (0: none since the family changed) */
-    u16 portrait_clut[256];    /* VARIANT_SWAP_RB fixture CLUT */
     s8  stage_timer;           /* stage cursor anim_timer seen last frame (stage label shake) */
 } VariantState;
+/* VARIANT_SWAP_RB fixture CLUT and the empty portrait's CLUT: 512 bytes in the select extras row's gap after Heat
+ * (BAG1)'s stage preview (tools/select_soundtrack.py PORTRAIT_CLUT), moved out of the package's .bss on 2026-11-18 to
+ * give it room for the SOUNDTRACK screen's hooks. */
+#define PORTRAIT_CLUT          ((u16 *)PORTRAIT_CLUT_ADDR)
 
 static VariantState st = { 0xFF, 0, { 0xFF, 0xFF } };
 
@@ -232,15 +236,15 @@ static void upload_portrait(int side, int key)
     LoadImage(slot->pixel_rect, pixels);
     if (key & 0x40) {
         for (i = 0; i < 256; i++)
-            st.portrait_clut[i] = 0;  /* every index transparent, including the prior portrait */
-        clut = st.portrait_clut;
+            PORTRAIT_CLUT[i] = 0;     /* every index transparent, including the prior portrait */
+        clut = PORTRAIT_CLUT;
     } else if (key & 0x80) {
         const u16 *src = clut;
         for (i = 0; i < 256; i++) {
             u16 c = src[i];
-            st.portrait_clut[i] = (c & 0x83E0) | (c >> 10 & 31) | (c & 31) << 10;
+            PORTRAIT_CLUT[i] = (c & 0x83E0) | (c >> 10 & 31) | (c & 31) << 10;
         }
-        clut = st.portrait_clut;
+        clut = PORTRAIT_CLUT;
     }
     LoadImage2(slot->clut_rect, clut);
     st.shown[side] = (u8)key;
@@ -277,7 +281,7 @@ static void draw_small_text(const char *caption,int right,int y,int palette,int 
     int width=0,advance=0,left;
     for(text=caption;*text;text++)
         width+=*text==' '?9:caption_glyph(*text,table)->width;
-    left=right-width*quarters/4;
+    left=right<0?-right-width*quarters/8:right-width*quarters/4;   /* right < 0: centred on -right (VERSUS hint) */
     for(text=caption;*text;text++) {
         const CaptionGlyph *g;
         if(*text==' ') {advance+=9;continue;}
@@ -388,11 +392,19 @@ static int pool_entry(const SelectFamily *f, int i)
     return i == 0 || variant_table[f->first + i].identity != variant_table[f->first + i - 1].identity;
 }
 
-static int pool_entries(const SelectFamily *f, int upto)
+/* An L1/R1 entry of the pool editor: a pool entry. (2026-11-18 to 2026-11-19 also the SOUNDTRACK character screen's
+ * entries with songs, and panel_open() hid the hints under its song card; SOUNDTRACK is on the stage select since
+ * 2026-11-19, so both went, for the room the VERSUS song list needed.) */
+static __attribute__((noinline)) int entry_ok(const SelectFamily *f, int object, int i)
+{
+    return pool_entry(f, i);
+}
+
+static __attribute__((noinline)) int pool_entries(const SelectFamily *f, int object, int upto)
 {
     int i, n = 0;
     for (i = 0; i <= upto; i++)
-        n += pool_entry(f, i);
+        n += entry_ok(f, object, i);
     return n;
 }
 
@@ -414,20 +426,51 @@ static u32 pool_bit(int side, int object)
     return 1u << (k >= 0 ? POOL_PORT_BIT + k : object);
 }
 
+/* NEW CE 2026-11-17 (user request): Robo-Z's entries, Gold (object 11) and his 1st Groove self, are the
+ * final fight's candidates only (select_pool.c rivals_refill); the pool keeps at least one of them. */
+#define OBJ_ROBO_Z       11
+static u32 robo_bits(void)
+{
+    const SelectFamily *f = &variant_families[OBJ_ROBO_Z];
+    u32 m = 1u << OBJ_ROBO_Z;
+    int i, k;
+    for (i = 0; i < f->count; i++)
+        if (variant_table[f->first + i].identity >= 0
+                && (k = pool_entry_of(variant_table[f->first + i].identity)) >= 0)
+            m |= 1u << (POOL_PORT_BIT + k);
+    return m;
+}
+
 /* The pool editor, before the native update (moved here from select_pool.c, 2026-11-02, to share
  * the variant state). X or Circle adds or removes the entry under the cursor; Triangle leaves only
  * while the pool is not empty. Unfocused families show whether any entry is enabled;
- * the focused icon, portrait and name all follow the particular entry shown. */
+ * the focused icon, portrait and name all follow the particular entry shown. Robo-Z's entries do not count
+ * towards "not empty": they fill only the final fight (2026-11-17). */
+/* VERSUS without a second controller (NEW CE 2026-11-19, user): CE_DebugSelect_Update (decomp/character_select/readable/
+ * character_select/versus_cpu.c, compiled C in the retired Debug Stage Select's slot 800A8C00) routes the pads and
+ * locks P2 as the CPU; called first on every select, before CharacterSelect_Update. */
+#define VERSUS_CPU_UPDATE ((void (*)(void))0x800A8C00u)
+
 static void pool_frame(u32 (*load)(void), void (*store)(u32))
 {
     SelectScreenState *s = &SCREEN;
     int side = ACTIVE_SIDE, object, n;
     SelectCursor *c = &CURSORS[side];
     SelectIcon *icon = ICON_GROUP->icon;
-    u32 pool = load(), bit, allowed = s->unlocked_mask | POOL_PORTS;
+    u32 pool, bit, allowed = s->unlocked_mask | POOL_PORTS;
     u32 lit;
     u16 pressed;
 
+    /* Called before CharacterSelect_Update on every select since 2026-11-19 (CE_Pool_SelectUpdate). The SOUNDTRACK screen
+     * (marker 5) owns its pad and lighting, and the VERSUS select (game type 2) hands its stage select's songs to the same
+     * package; only the pool editor (marker 4) goes on here; any other select returns at once. */
+    VERSUS_CPU_UPDATE();
+    if (CE_MARKER != 4) {
+        if ((CE_MARKER == SOUNDTRACK_MARKER || GAME_TYPE == 2) && SOUNDTRACK->magic == SOUNDTRACK_MAGIC)
+            SOUNDTRACK->frame();
+        return;
+    }
+    pool = load();
     /* LoadUnlocks supplies the normal unlocked roster, including added dancers. */
     if (s->state == SELECT_STATE_SETUP_CURSORS
             && ((u32)PLAYER_CHAR(side) >= 24 || !(s->unlocked_mask >> PLAYER_CHAR(side) & 1)))
@@ -437,13 +480,15 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
     if (!s->exiting && c->state == CURSOR_CHOOSING) {
         pressed = PAD_PRESSED(side);
         bit = pool_bit(side, object);
-        if ((pressed & (0x0040 | 0x0020)) && (s->unlocked_mask >> object & 1)) {
+        /* NEW CE 2026-11-17: the last chosen Robo-Z (Gold or 1st Groove) cannot be removed */
+        if ((pressed & (0x0040 | 0x0020)) && (s->unlocked_mask >> object & 1)
+                && !((pool & bit & robo_bits()) && !(pool & robo_bits() & ~bit))) {
             pool ^= bit;
             store(pool);
             Sfx_Play(pool & bit ? SFX_POOL_ADD : SFX_POOL_REMOVE, -1, -1, -1);
         }
         pressed &= PAD_POOL_KEEP;
-        if (!(pool & allowed))
+        if (!(pool & allowed & ~robo_bits()))   /* Robo-Z fills only the final fight */
             pressed &= ~PAD_TRIANGLE_;
         PAD_PRESSED(side) = pressed;
     }
@@ -475,7 +520,7 @@ static void frame_body(void)
         upload_assets();
     st.screen_state = (u8)s->state;
     debug = CE_MARKER == 2 || CE_MARKER == 3;        /* Debug Stage Select (3 once it exits) */
-    in_pool = CE_MARKER == 4;                        /* the pool editor shares all of this */
+    in_pool = CE_MARKER >= 4;                        /* the pool editor (4) and SOUNDTRACK (5) share all of this */
     /* DEBUG > ENDING VIEWER (marker 1) is the ONE PLAYER select (game type 1) without command mode, so
      * it takes the whole 1P variant layer: L1/R1, the variant's costume, explicit identities at the
      * exit fade. 2026-11-06 fix: it used to return here, so the viewer committed the native chain's
@@ -484,7 +529,7 @@ static void frame_body(void)
         return;
     stage_label();
     if(s->state==SELECT_STATE_CHOOSING && !s->exiting)
-        draw_small_text("CHANGE VARIANT: L1/R1",480,HINT_Y,HINT_PALETTE,3);
+        draw_small_text("CHANGE VARIANT: L1/R1",GAME_TYPE==2?-256:480,HINT_Y,HINT_PALETTE,3);   /* VERSUS: centred (user) */
     for (side = 0; side < 2; side++) {
         SelectCursor *c = &CURSORS[side];
         int object = c->index, key;
@@ -499,13 +544,18 @@ static void frame_body(void)
         if (object != st.family[side]) {
             st.family[side] = (u8)object;
             st.variant[side] = 0;
+            /* SOUNDTRACK: start on the first entry that has songs; a family with none stays on 0 (runtime
+             * 2026-11-18: the earlier forward walk left Heat on its last variant, BAG1 Heat) */
+            for (key = f->count; in_pool && key-- > 0; )
+                if (entry_ok(f, object, key))
+                    st.variant[side] = (u8)key;
             st.switched[side] = 0;
             st.shown[side] = (u8)object;              /* the native move uploaded record [object] */
         } else if (c->state != st.cursor_state[side] || screen_changed) {
             st.shown[side] = (u8)object;              /* back-steps and stage select re-upload it */
         }
         if (s->state == SELECT_STATE_CHOOSING && !s->exiting && c->state == CURSOR_CHOOSING
-                && (in_pool ? pool_entries(f, f->count - 1) > 1 : f->count > 1)
+                && (in_pool ? pool_entries(f, object, f->count - 1) > 1 : f->count > 1)
                 && !(debug && side && CURSORS[0].state != CURSOR_DECIDED)) {
             /* Debug Stage Select: controller 1 for P1, then (once P1 decided) for P2 */
             u16 pressed = PAD_PRESSED(debug ? 0 : side) & (PAD_L1 | PAD_R1);
@@ -515,7 +565,7 @@ static void frame_body(void)
                  * are not offered there either): skip variants with their own identity. */
                 for (k = 0; k < n; k++) {
                     i = (i + step) % n;
-                    if (in_pool ? pool_entry(f, i)
+                    if (in_pool ? entry_ok(f, object, i)
                                 : GAME_TYPE != 4 || variant_table[f->first + i].identity < 0)
                         break;
                 }
@@ -547,10 +597,10 @@ static void frame_body(void)
         if (key != st.shown[side])
             upload_portrait(side, key);
         if (s->state == SELECT_STATE_CHOOSING && !s->exiting
-                && (in_pool ? pool_entries(f, f->count - 1) > 1 : f->count > 1)
+                && (in_pool ? pool_entries(f, object, f->count - 1) > 1 : f->count > 1)
                 && !(debug && side && CURSORS[0].state != CURSOR_DECIDED))
-            draw_stats_labels(side, v, in_pool ? pool_entries(f, st.variant[side]) : st.variant[side] + 1,
-                         in_pool?pool_entries(f,f->count-1):f->count);
+            draw_stats_labels(side, v, in_pool ? pool_entries(f, object, st.variant[side]) : st.variant[side] + 1,
+                         in_pool?pool_entries(f,object,f->count-1):f->count);
     }
     if (s->state == SELECT_STATE_EXIT_FADE && !in_pool) {
         if (!st.applied)
@@ -572,8 +622,9 @@ static u16 name_clut(int side, int object, const SelectNameLabel *lab)
 /* 1st Groove beneath the name: x, y = the name box's unscaled top left (after dx/dy);
  * scale = NameLabel_Draw's final scale. Drawn with the name's own CLUT (command-mode row
  * included) and PlayerPanel_Draw's shade rule (0x20 when the object cannot be chosen), so it
- * takes the name's colours and dimming. */
-static void label_draw(int side, int object, int x, int y, int scale)
+ * takes the name's colours and dimming. Returns the label's top line (LABEL_NONE without a label). */
+#define LABEL_NONE       0x7FFF
+static int label_draw(int side, int object, int x, int y, int scale)
 {
     const SelectNameLabel *lab;
     const SelectVariant *v;
@@ -582,10 +633,10 @@ static void label_draw(int side, int object, int x, int y, int scale)
     u16 clut;
 
     if ((unsigned)object >= 24)
-        return;
+        return LABEL_NONE;
     v = current(side, object);
     if (!v || !(v->flags & VARIANT_FIRST_GROOVE))
-        return;
+        return LABEL_NONE;
     lab = &NAME_LABELS[object];
     clut = name_clut(side, object, lab);
     w = lab->w;
@@ -612,12 +663,18 @@ static void label_draw(int side, int object, int x, int y, int scale)
                      cx - (lw >> 1) + lw, bottom + lh, LABEL_U, LABEL_V, clut,
                      LABEL_W, LABEL_H, LABEL_TPAGE, scale == 0x1000 ? 0 : 1,
                      (u32 *)((u8 *)ORDERING_TABLE + 0x50));
+    return bottom;
 }
 
 /* The name image in place of the family's rectangle, placed and scaled as NameLabel_Draw places a 164x28 name:
  * x = the centre (name_crop sets the width to 0), y = the top for an unscaled draw, its asymmetric centring when
- * scaled; the name's CLUT (command-mode row included) and shade rule, as label_draw. */
-static void name_image_draw(int side, int object, int x, int y, int scale)
+ * scaled; the name's CLUT (command-mode row included) and shade rule, as label_draw.
+ * label_top: the 1st Groove label's top line under it (LABEL_NONE for none). NEW CE 2026-11-17 (user report: ROBO-Z
+ * cut off above 1st Groove): LABEL_RAISE assumes the retail names' empty bottom rows, but the image's outline reaches
+ * row NAME_IMAGE_INK - 1, and the label sits at the overscan-safe floor (SAFE_BOTTOM), so it covered ROBO-Z's
+ * bottom outline. The image rises until its last ink row is LABEL_GAP above the label. */
+#define NAME_IMAGE_INK   28      /* rows 0..27 hold ink (tools/test_robo1_port checks the generated image) */
+static void name_image_draw(int side, int object, int x, int y, int scale, int label_top)
 {
     const SelectVariant *v;
     int sw, sh;
@@ -629,6 +686,8 @@ static void name_image_draw(int side, int object, int x, int y, int scale)
     sh = (NAME_IMAGE_H * scale) >> 12;
     if (scale != 0x1000)
         y -= (NAME_IMAGE_H - sh) >> 1;
+    if (y + ((NAME_IMAGE_INK * scale) >> 12) + LABEL_GAP > label_top)
+        y = label_top - LABEL_GAP - ((NAME_IMAGE_INK * scale) >> 12);
     x -= sw >> 1;
     PolyFT4_DrawRect(shade, shade, shade, x, y, x + sw, y + sh, 0, NAME_IMAGE_V,
                      name_clut(side, object, &NAME_LABELS[object]), NAME_IMAGE_W, NAME_IMAGE_H, LABEL_TPAGE,
@@ -643,8 +702,8 @@ static void frame(void)
 
 static void label(int side, int object, int x, int y, int scale)
 {
-    name_image_draw(side, object, x, y, scale);
-    label_draw(side, object, x, y, scale);           /* with this side's (possibly cropped) rectangle */
+    /* with this side's (possibly cropped) rectangle; the name image keeps clear of the label */
+    name_image_draw(side, object, x, y, scale, label_draw(side, object, x, y, scale));
     if (side == 0)
         name_crop(1);                                /* side 1's name comes next */
     else

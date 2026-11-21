@@ -33,16 +33,17 @@ The sections below are history; this is the order that actually ran for a roster
    entries are Studio edits in `<port>_studio.song_edits()`. The file grows to 8 x (longest song's cutoff + 150 silent
    rows): a song must never end at the end of its file, because the track is only stopped at the duration entry (up
    to a second later) and the XA filter also passes the next file on the disc (`notes/shorty1_port/SONGS.md`).
-7. **Registry**: `tools/bag1_ports.json` `ports` + `roster` (`stage.alt_track` / `alt_bit` = next free bit of save
-   +0x3B), `stage_ring`, `pool_entries`; select stage entry with `counterpart`; named preview in row 212
-   (`select_variants.NAMED_PREVIEWS`). SOUNDTRACK rows follow the registry (`tools/options_menus/soundtrack_rows.py`).
+7. **Registry**: `tools/bag1_ports.json` `ports` + `roster`, `stage_ring`, `pool_entries`; select stage entry with
+   `counterpart`; named preview in row 212 (`select_variants.NAMED_PREVIEWS`). A stage with two or more songs (regional
+   versions) gets a group in `tools/soundtrack_songs.json` (2026-11-18; replaces `stage.alt_track` / `alt_bit` and the
+   TWEAKS SOUNDTRACK rows): see "Soundtrack variants" below.
 8. **Gate**: `test_<port>_port`, `_overlay`, `_stage` in `check_port_compatibility.py`, entries in `test_port_identity`
    (template rows; twins such as 142/214 are reused by native ports, so exclude them from "untouched" checks) and
    `test_ported_end_shots`.
 9. **Test build**: `<port>_studio.py --offline`, `ce_build.py build --experiment community --out BAG2_build/tests/<port>`.
    At integration the offline edits must come out of `edits.json` again before `--apply` (export canonical Studio
-   first: the plan's old bytes are Studio's), and an import receipt the offline run rewrote (SOUNDTRACK:
-   `decomp/options/soundtrack_ports_import.json`) must be the base's version, or its guard stops the apply
+   first: the plan's old bytes are Studio's), and an import receipt the offline run rewrote (for example
+   `decomp/options/sound_soundtrack_import.json`) must be the base's version, or its guard stops the apply
    (`notes/shorty1_port/integrate.py`). Data edits over words Studio lists as instructions go in as code.
    A new stage grows the ring, so `SelectCursors_Setup`'s RANDOM-slot `li` needs `ce_c.py build` with Studio open
    (integration): until then only `test_stage_ring_places_ports_before_random` fails. Any edit to a C receipt input
@@ -111,12 +112,29 @@ well as regenerated ports. Evidence: notes/opening_neutral_20261105/HANDOFF.md.
   Studio; portraits and select art come from the user or are left as an
   explicit placeholder that is reported. BAG1 3D data (models, their model
   textures, clips, stages, sounds, songs) is still the port's source.
-- **VS screen: BAG1 characters use the Japanese-style name-only VS screen**
+- **VS screen: BAG1-only characters use the Japanese-style name-only VS screen**
   (user rule, 2026-10-28): names, VS and NOW LOADING, no side portraits. A
-  conditional Main Executable helper selects that route for Frida and Hamm
-  (`notes/port_regressions_20261024/HANDOFF.md`); every new port, including
-  native ids (Pinky 21), must satisfy its condition. Only the character's name
-  is needed, lettered from BAG2 glyphs; no VS portrait art.
+  conditional Main Executable helper selects that route (`CE_VsPresentationMode`
+  800483AC; `notes/port_regressions_20261024/HANDOFF.md`). Only the character's
+  name is needed, lettered from BAG2 glyphs; no VS portrait art.
+  **1st Groove versions of BAG2 characters keep the US VS screen** (user rule,
+  2026-11-17): they show their BAG2 counterpart's VS portrait (inherited
+  `LoadPortraits` rows). Mark such a port `"vs_screen": "portrait"` in its
+  `native_ids` / `roster` record; `tools/vs_presentation.py` (installed at final
+  link by `tools/roster.install`) reads ids 19..26 from a per-id byte table and
+  roster records write their slot's byte. Frida, Hamm, Pinky, Gas-O and Burger
+  Dog stay name-only; when either side is name-only, the whole screen is.
+  Test: `tools/test_vs_presentation.py`.
+  **"1st Groove" under the name on that US screen** (user request 2026-11-18,
+  "like it is on the CSS"): `decomp/main_executable/c_build/vs_first_groove.c`
+  (`tools/vs_first_groove.py`, final link) draws the select screen's 1st Groove
+  texture (still in VRAM at (960,376) from the select screen) under every side
+  with an id >= 19 in that name's palette and lifts the name to keep the label
+  inside line 231; the names' centre lines are halfwords in the TimTable
+  terminator records (800563C0 / 800564B0). A new 1st Groove port needs nothing
+  for it. Its code sits in the retired Frida/Hamm VS and loader hooks (the
+  helpers are compact native copies at 8003ACCC). Test:
+  `tools/test_vs_first_groove.py`.
 
 - **Code and assets are C (user rule, 2026-10-28).** Overlay routines are written in C
   and compiled per side at the base character's routine addresses
@@ -174,15 +192,40 @@ well as regenerated ports. Evidence: notes/opening_neutral_20261105/HANDOFF.md.
 
 ## 1. Identity: how an added character exists
 
-BAG2's roster tables are full, so a BAG1 character is **Heat's id 0 with an
-unused costume number**. Every `[id]` table (commands, attack routine, node
+**Update 2026-11-18: no port uses Heat's costume index any more.** Frida is
+native id 19 and Hamm native id 20, costumes 0/1 (packed `13`/`33`, `14`/`34`),
+by user request ("ensure that Hamm, and any other ported characters are not
+using Heat's costume index"). Their rows come from their `native_ids` records
+(`tools/bag1_ports.json`, `studio_rows: true`: the code rows stay Studio
+components), and `tools/frida_hamm_ids.py` (final link, guarded) changes the
+code that made or recognised the costumes: VS select fragments `8003FA1C` and
+`8002DA6C` store id 20/19, the 1P commit (`select_commit_identity`,
+`select_cursor.c`) the same, the CPU costume helper `800187E8` does retail's
+`costume = 0` (route values 19/20 are the ids, the native mirror rule covers
+them), Frida's SFX remap `8002D894`, stage `8002D9A8`/`80018830` and ending
+model `80048538` test id 19, Hamm's added stage has identity 20, and the
+prop-class table starts at id 19 (Hamm's burger). Dance View's Mode 1 takes
+the stage from the id: its secret range fix (`native_tables.RANGE_FIXES`, Mode 1
+80091CF0) now covers ids 12..20, so Frida and Hamm get host stage 0 (zero bytes
+after 80052E14) and their stage hooks load their stage; without it id 20 loaded
+stage 20 and stopped in the sound-bank loader (SystemError 'V'). The costume hooks listed
+below (loader rows, Fever, VS portrait/name, HUD label, ending clamps, campaign
+mirror exception) are left in place but never match; their values are the
+registry rows. Heat v Frida/Hamm no longer flips Heat's costume, and Frida v
+Frida / Hamm v Hamm mirror as native characters do. Gate:
+`tools/test_frida_hamm_ids.py`. Record: `notes/hamm_frida_ids_20261118/HANDOFF.md`.
+A new port takes a native id (if one is left) or a roster id, never a costume.
+
+The rest of this section is the history (2026-10-24): BAG2's roster tables
+were full, so a BAG1 character was **Heat's id 0 with an unused costume
+number**. Every `[id]` table (commands, attack routine, node
 map, overlay handlers, endings) stays valid through a cloned Heat overlay; only
 `[costume][id]` tables and loader hooks need new rows.
 
-| Character | Costumes (packed byte `costume<<5 | id`) | Select object | Stage slot | CPU route value |
-|---|---|---|---|---|---|
-| Frida | 2 / 3 (`40` / `60`) | 18 | 13 | 19 |
-| Hamm  | 4 / 5 (`80` / `A0`) | 19 | 14 | 20 |
+| Character | Costumes (packed byte `costume<<5 | id`) until 2026-11-18 | Since 2026-11-18 | Select object | Stage slot | CPU route value |
+|---|---|---|---|---|---|---|
+| Frida | 2 / 3 (`40` / `60`) | id 19 (`13` / `33`) | 18 | 13 | 19 |
+| Hamm  | 4 / 5 (`80` / `A0`) | id 20 (`14` / `34`) | 19 | 14 | 20 |
 
 Every resident check must test the exact costume range. Pitfall found
 2026-10-24: the CPU-Frida mirror helper treated any human costume >= 2 as
@@ -623,12 +666,32 @@ TEMPLATE_TEX_ROWS for a new counterpart). A new variant port passes `counterpart
   asset provenance: notes/gameplay_fixes_20261103/PROGRESS.md and
   tools/audio_assets/hamm_level.json.
 
+### Soundtrack variants (shared, 2026-11-18)
+
+Options > SOUND OPTION > SOUNDTRACK (it replaced BGM TEST; TWEAKS > SOUNDTRACK US/JP is gone) lets the player weight the
+songs of every stage that has more than one. The data is `tools/soundtrack_songs.json` (schema 1): one group per stage
+song set, each with its owners (the select entries that open it: `object` and `variant`, `bag2` or a port name from
+`bag1_ports.json`) and its entries (`track`, save `slot` 0..50, `tag` US/JP/KR, `default` weight). Nothing assumes two
+entries. A port with regional songs adds:
+
+- its group (both tracks; owners = the select entry that plays that stage), slots from the next free ones (the tail has
+  51; `soundtrack_songs.validate` checks them), and each track in `song_title.py NAMES` (the list shows those titles);
+- nothing in the roster record: the stage's `xa_track` is the group's first track, and `Roster_StageLoad` asks
+  `Song_Pick(track)` (`tools/soundtrack_pick.py`), as `Xa_Play`'s route does for every other request;
+- for a song whose chart differs by region (Kitty-N (1G)), the overlay reads the chosen track (`Song_Ram[2]`, written by
+  the pick) as before it read the save bit.
+
+The choice is rolled once per scene load (`Song_SceneEntry` clears the key on `Scene_LoadStep(0)`), weight / sum of the
+group's weights; all-zero means uniform. Future arcade tracks may set `share` and `after_first_play` (25 % share
+only after their stage was played once, unless the player set a weight). Weights live in a 52-byte save tail after the
+save record (records +0x94, inside the checksum) and in `Song_Ram` (linked 80061DA0). Tests: `test_soundtrack_songs`,
+`test_sound_soundtrack` (gate). Implementation record: `notes/soundtrack_menu_20261118/HANDOFF.md`.
 ### Song titles in the match intro (shared, 2026-11-13)
 
 Every ported song's XA track needs an entry in `NAMES` in `tools/song_title.py` (arcade
 capitals, lettered from the arcade glyphs when the arcade has no strip), then
 `python tools/song_title.py`, `timing_display.py --apply` under the Studio lock and an export.
-A JP alternate track gets its own entry (`ALT_TRACK` maps US -> JP for SOUNDTRACK). Use the
+A JP alternate track gets its own entry (the variant groups of `tools/soundtrack_songs.json` list both). Use the
 **simplified** titles (user rule): the US title for US recordings, the romanized JP title for
 JP recordings, no subtitles.
 
@@ -1189,12 +1252,35 @@ gate `test_kelly1_port`, `test_kelly1_overlay`. Handoff: `notes/kelly1_port/HAND
 - **Zero-fill dead overlay ranges you do not fill.** A template's retired code left behind a smaller C block is still
   analysed by the global relink, which stopped on a retail lui pair (`unexplained use`). `kelly1_overlay.compile_side`
   returns every replaced extent padded with zeros, so `native_tables.linked_ranges` keeps all of it as built.
-- **Two songs for one stage:** the record header's last halfword is `alt_track` / `alt_bit` (`roster.py`, `roster.c`
+- **Two songs for one stage (history; superseded 2026-11-18 by the soundtrack variant groups):** the record header's last halfword was `alt_track` / `alt_bit` (`roster.py`, `roster.c`
   `Roster_StageLoad`): the alternate track plays while that bit of save byte +0x3B (cleared[28], expanded layout, which
   no id uses) is set. Kelly: USA track 16 (default), JP 19 (BUST2_03 channels 0/3, the last filler channels), one chart
   (the regions' charts are identical). Duration and level entries are Studio edits. The next port needs extended
   BUST2Exx channels (s7a Song).
-- **SOUNDTRACK rows for ports:** `tools/options_menus/soundtrack_ports.c` (CE Options Menus 800A6600..800A6DEF, the unused
+- **XA track map (2026-11-12; full map 2026-11-18, `tools/xa_track_map.py`, `notes/arcade_songs_20261118/`):** a song's *logical*
+  track (length/level tables, route, chart, registry) no longer has to equal its disc slot. A song placement from
+  `song_placements()` may carry `track` (a number from `python tools/xa_extend.py logical`) with `file`/`channel` any slot
+  from `python tools/xa_extend.py slots N`; a mapped slot's own number must not be requested by an ending list
+  (`eligible_physical`). The final link installs one map byte per logical track (file 5 bits, channel 3 bits);
+  `xa_track` in `bag1_ports.json` stays the logical track. Test: `test_xa_track_map` (in the gate). Build worktree tests
+  with `BAG2CE_MAIN` set (Pinky pitfall).
+- **A song's own chart on a native stage (2026-11-18; `tools/song_charts.py`, `decomp/main_executable/c_build/song_charts.c`):**
+  Chart_Load asks ChartFor, which keeps the stage's chart unless `Song_Pick(stage)` (this scene's version of the stage's
+  song) is one of `CHART_SOURCES`' tracks; then the chart comes from one archive row (64 bytes per chart, read through the
+  stage window row at chart time). Slot 0 holding another value than Heat's own chart means an added or roster stage is
+  loaded: it keeps its own chart (Kitty-N (1G) still switches its two charts in its stage init). A new song with its own
+  tempo on a BAG2 stage: add `(track, chart bytes)` to a `charts()` source; at most 32 charts. Test: `test_song_charts`.
+- **Arcade songs (2026-11-18, `tools/arcade_songs.py`):** the arcade's six alternates are on their BAG2 stages (SOUNDTRACK
+  25 %, offered after the stage's first play), encoded by the in-repo `tools/xa_encode.py` (no outside encoder; pinned in
+  `tools/audio_assets/arcade_songs.json`). Titles: `tools/song_title.py` NAMES; whole arcade strips (`arcade_lettering.WHOLE`)
+  and mixed-case lettering (`MixedLettering`) exist for them. The title record is compact (one line, u8 track) to fit the
+  timing HUD slots, and the SOUNDTRACK select reserves its band B tag and arrow texels from the title packer.
+  The twelve Korean songs (2026-11-19) use the **stage slot**: one 26-word slot in the title bands that
+  CE_SongTitle_Load fills with the loaded stage's Korean title from HUD pack child 14 (and writes its record into
+  song_titles[]'s last entry); the SOUNDTRACK select shows them from its own VRAM right of the controller hint
+  (`select_soundtrack.korean_layout`). Hangul without an arcade strip is lettered by `HangulLettering`. A future title
+  that does not fit the bands must be a slot title (one per stage) or find VRAM of its own: the bands are 99 % full.
+- **SOUNDTRACK rows for ports (history; removed 2026-11-18):** `tools/options_menus/soundtrack_ports.c` (CE Options Menus 800A6600..800A6DEF, the unused
   tail of the DEBUG heading slot) extends navigation past the packed controller's last row, opens and stores the popup
   itself and draws the row; CE Options Pages holds the label and a six-entry row-y table for the popup choices. Options
   font 1 has no lowercase and had no parentheses: `tools/font_parens.py` adds `(` `)` in blank resident font texels and
@@ -1228,7 +1314,7 @@ SOUNDTRACK.md, TEMPLATE_BRANCHES.md).
   stands at BAG2 Kelly's id-4 pose entry +0x3AEC and her record takes `template_branches`
   (`notes/kelly1_port/OVERLAY.md` s9).
 - **Columbo's jump-off** is on (`notes/shorty1_port/TEMPLATE_BRANCHES.md` s6).
-- **SOUNDTRACK pages** replaced Kelly's single row 5: a PAGE row with the Controller Remap arrows, four songs a page, rows
+- **SOUNDTRACK pages** (history; removed 2026-11-18) replaced Kelly's single row 5: a PAGE row with the Controller Remap arrows, four songs a page, rows
   from the registry (`soundtrack_rows.py`); `kelly1_studio.py` no longer compiles the row.
 
 ### JPN character, USA stage, one song: Hiro (BAG1) ("Hiro (1G)", roster id 35, 2026-11-13)
@@ -1386,6 +1472,41 @@ stage, in 1P, VS and Debug Stage Select; supersedes the 2026-11-13/14 "CPU Robo-
   stage-11 stage (BAG1's own tiny-dancer rule), unchanged elsewhere. Users: Hamm's and Burger Dog's burger (draw
   size; Hamm's rise), Frida's wolf (frida_fx.py reflect build, asm). A new port with a constant-size effect must
   take port_rider() too.
+
+### Retry, landing and camera fixes on Robo-Z (1G)'s stage (2026-11-19): shared findings
+
+Record: `notes/robo1_stage_fixes_20261119/HANDOFF.md`.
+- **Retry re-picks a 1P CPU opponent from the route table** (every roster port, every stage). Pause > RETRY re-enters
+  Match_Prepare (Game Flow 800962F4) with g_FlowSubStep 0: 80096374..800963D0 writes the route value (a roster
+  character's raw id, e.g. 38) into g_PlayerCharacter[cpu] and the CPU costume helper resets its costume, but step 0
+  skips Scene_LoadStep while g_RetryRequested is set, so Roster_Bind never mapped it back to slot 25/26; step 3 re-runs
+  Actor_BindData (a ported stage sees a fresh bind). Robo-Z (1G)'s giant rule then failed and he was placed tiny on
+  the other rooftop. Fix: the helper at Main 800187E8 tail-jumps to RETRY_CPU (`roster.retry_cpu_hook`, in Frida's
+  retired CPU costume helper 800449EC): on a retry, a re-picked id equal to g_RosterBound[cpu] whose loaded packed
+  byte is the slot gets the slot id and the loaded costume back. Test 1P campaign Retry against a roster CPU, not only
+  Debug Stage Select (where the human side holds the roster character and is never re-picked). Still open (not
+  roster-specific, retail-shaped): in Debug Stage Select the CPU P2's id is re-picked from the debug route on Retry
+  (Comet's id became 1 or 8 while Comet's model stayed).
+- **BAG2's camera shake never reached a BAG1-director stage.** Exe_FrameUpdateA applies g_CameraShake (8005E4C8;
+  shake 8001510C, decompiled in `robo1_stage.c` Robo1_ReapplyShake) to eye/target at 80013DF8, just before the
+  80013E18 call a ported stage takes over; the BAG1 director then copies its own pose over both. Robo-Z (1G)'s stage
+  re-applies the same offsets on the final pose. The other ported stages (shared `camera.c`, receipt-hashed) still
+  drop every shake (e.g. Robo-Z Gold's hand code 0x834 there): move Robo1_ReapplyShake into the shared camera with a
+  Studio C import.
+- **Robo-Z (1G)'s landing**: CE stands a 4-beat descent (Y is up in actor coordinates: hidden at anchor + 0x1000)
+  in for BAG1 clip 84; that clip's frame-44 events (sound 0x2D04, hand code 2100 = 0x18 frames of shake) now fire at
+  the landing. His ordinary intro clip (BAG2 clip 72 = BAG1 62) also plays 0x2D04 at its frame 15, mid-descent; left
+  as is.
+- **Pander's stage (stage 6) after any added or roster stage** (black screen, song playing, no pause; first seen as
+  STAGE SKIP from Robo-Z (1G) at campaign node 15 into Pander's node 16, but not specific to Robo-Z or to the skip).
+  Scene_LoadStep state 4 reads stage 6's random row (238..240) with a direct Archive_StartRead at 80034198; only the
+  other branch (800341C0) goes through the Dance View wrapper 80038EBC -> AddedStage_Load -> Roster_StageLoad ->
+  Frida_StageLoad, which zeroes g_AddedStageTrack and restores native stage 0's 13 host words, among them the per-frame
+  `jal` at 80013E18. So Pander's stage kept the previous ported stage's per-frame jal into the stage window.
+  `added_stages.install` (PANDER_READ) points 80034198 at the same wrapper. Any new stage path that bypasses that
+  wrapper must reset the same state.
+- **Small-vs-small camera on stage 25** sits near rooftop height in the director's shots; the eye is lifted by a
+  quarter of its horizontal distance to the target while no giant dances (song started, not Fever/results).
 
 ## 7a. Adding a character (2026-11-02, read this first)
 

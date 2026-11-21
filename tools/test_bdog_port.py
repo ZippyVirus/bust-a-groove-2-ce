@@ -178,16 +178,16 @@ class BurgerDogPortTests(unittest.TestCase):
         self.assertEqual(values[A.CALL_SLOT] & 0xFFFF, head['call'])
 
     def test_prop_class_hook(self):
-        """Ids 22..26 take their prop class from PropClass (Gas-O 2 objects, 23/24 none, slots by record);
-        lower ids keep id | (costume & 4)."""
+        """Ids 19..26 (22..26 until 2026-11-18) take their prop class from PropClass (Hamm 20 the burger as
+        id 4's class, Gas-O 2 objects, 19/21/23/24 none, slots by record); lower ids keep id | (costume & 4)."""
         prop = N.reserved('PropClass')
         words = struct.unpack_from('<10I', self.exe, at(roster.PROP_HOOK))
         base = prop - roster.PROP_FIRST
         self.assertEqual(words, (0x93C30004, 0x93C80006, 0x2C690000 | roster.PROP_FIRST, 0x15200004, 0x31080004,
                                  0x3C090000 | (base + 0x8000) >> 16, 0x01234821, 0x91280000 | base & 0xFFFF,
                                  0x0800C443, 0x00681826))
-        self.assertEqual(self.exe[at(prop):at(prop) + 5], roster.prop_table())
-        self.assertEqual([x ^ i for i, x in enumerate(roster.prop_table(), roster.PROP_FIRST)], [7, 0, 0, 0, 0])
+        self.assertEqual(self.exe[at(prop):at(prop) + 8], roster.prop_table())
+        self.assertEqual([x ^ i for i, x in enumerate(roster.prop_table(), roster.PROP_FIRST)], [0, 4, 0, 7, 0, 0, 0, 0])
 
     def test_fever_is_his(self):
         a = H.build_assets()

@@ -51,6 +51,8 @@ class Limits(unittest.TestCase):
             for key, row in p['rows'].items():
                 if row == 212:            # the select variant package, shared by design
                     continue
+                if key == 'alt_model' and row == p['rows']['model']:   # Frida: one model for both costumes
+                    continue
                 self.assertNotIn(row, seen, f"{p['name']} {key} reuses {seen.get(row)}")
                 seen[row] = p['name']
                 self.assertLess(row, D.FILE_ROWS, f"{p['name']} {key}")
@@ -115,7 +117,15 @@ class Built(unittest.TestCase):
     def test_scene_load_enters_the_bind_step(self):
         _, entries = roster.compile_code()
         word = struct.unpack_from('<I', self.exe, at(roster.SCENE_LOAD))[0]
-        self.assertEqual(word, 0x08000000 | (entries['Roster_SceneEntry'] >> 2) & 0x3FFFFFF)
+        # 2026-11-18: Scene_LoadStep enters Song_SceneEntry (tools/soundtrack_pick.py: clears the rolled
+        # soundtrack key on a new scene), which continues at Roster_SceneEntry.
+        import soundtrack_pick
+        regions, syms = soundtrack_pick.compile_code(entries['Roster_SceneEntry'])
+        self.assertEqual(word, 0x08000000 | (syms['Song_SceneEntry'] >> 2) & 0x3FFFFFF)
+        jump = struct.pack('<I', 0x08000000 | (entries['Roster_SceneEntry'] >> 2) & 0x3FFFFFF)
+        entry = at(syms['Song_SceneEntry'])
+        # 2026-11-19: 7 instructions (it also hands a VERSUS song choice, Song_Ram[3], to the new scene's roll)
+        self.assertIn(jump, self.exe[entry:entry + 28])
         code, _ = roster.compile_code()
         self.assertEqual(self.exe[at(roster.code_start()):at(roster.code_start()) + len(code)], code)
 

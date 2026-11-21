@@ -61,7 +61,7 @@ def main():
     tag = sys.argv[3] if len(sys.argv) > 3 else 'cpu'
     lists = json.loads((ROOT / 'tools/combat/mix_lists.json').read_text(encoding='utf-8'))['characters']
     drv.boot(speed=1)
-    drv.call('write_memory', address=hex(0x800527FE), data='00')          # COMBAT RULES = REBALANCE
+    drv.call('write_memory', address=hex(0x800527FF), data='00')          # COMBAT RULES = REBALANCE
     drv.debug_stage(stage, obj=obj, p1_cpu=80, p2_cpu=80)
     want_mode = int(os.environ.get('MIX_CPU_MODE', '1'))   # 1 Mix; 0 Normal for the baseline
     drv.write(MODE, bytes([want_mode, want_mode]))          # while the scene loads, before any command is chosen
