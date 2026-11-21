@@ -709,6 +709,38 @@ Image ED3DC2B5 (`*_final6*_results.json`): 1P, pause / RETRY / challenger, demo,
 timed out in the VERSUS load (flow 1 after its 90 s wait, game running), the re-run passed with five outcomes and a
 heavy lamp knock.
 
+
+## Phase D, space, frame cost and open items (2026-11-21)
+
+**Phase D group 1 (Gas-O drain, Heat drain + meter burn, Columbo copy; id -> profile byte table): written, not
+built.** `notes/combat_rebalance_20261117/phase_d_group1.patch` (applies cleanly to be86ee2): new statuses CB_DRAIN /
+CB_COPY set up once at apply time (purify = the cut in 1/256 from the sender's effect_arg, status_budget = the drain's
+Just-exempt flag or the copy cap), burn in the profile flags, `combat_tuning.json` rows gaso (22) / heat (0) / columbo
+(12). It does not fit: combat.c grows 4,398 -> 4,729 bytes (+331, +8 in meter_hud) against 120 free; the best per-file
+option search (`flag_search.py` in the scratchpad) gains 24. Space options, in order of value:
+1. Move GameFlow_FinishMatch (880 bytes, compiled in place by the character-select C pipeline at -Os) into the timing
+   pool (-Oz, the match base pointer): an estimated +150..270 net. It changes the C pipeline's region set, so its
+   receipt needs a sync with Studio open or a user decision (the 2026-11-20 approval covered a zero-change plan only).
+2. Hud_DrawNameLabel (its Frida label hook rebuilt in C) and the TimingGauge trio (352 bytes, already compact).
+3. Host per-character effect code in the attacker's own overlay: the recalibrated Mix lists leave 200..400 free bytes
+   at the end of most retail characters' list regions (P1 / P2 copies, assembled per base); the pool would only need
+   a dispatch. The larger families (forbidden inputs, command transformations, presentation, timing cues) need this
+   or several space rounds: they cannot fit the pool as it stands.
+
+**Frame cost (accurate mode, image ED3DC2B5, `runtime/frame_cost.py`, `frame_cost_*.csv`).** CPU-vs-CPU VERSUS,
+1,800 frames each: REVISED cpu_end avg 106,288 / p90 118,411 / max 128,904 ticks (91% of the 141,500 budget), CLASSIC
+107,702 / 111,009 / 117,460 (83%); every frame 2 vblanks (no 20 fps frame) in both. VERSUS chose stage and P2 itself,
+so the runs are not paired; DuckStation is not hardware. `tools/frame_profile.py` now honours DUCKSTATION_MCP_URL.
+
+**Balance table.** `BALANCE_TABLE.md` (generated, `tools/combat/balance_table.py`): every character and version with
+category, rate, cost, knockdown, transfer, effects, counterplay, solo interaction and build state.
+
+**Still open (not built):** the rest of Phase D (above); CLASSIC with the original Mix lists (they do not fit the list
+regions; a disc-loaded list row needs a RAM buffer the match does not have, or second overlay copies on a nearly full
+disc plus an exe loader hook with no cave left); special solo routes (Phase F), flippable character cards (Phase G);
+roster-wide balance simulations (matchup win rates need many full-length matches per pair; the harness and the
+CPU-vs-CPU scripts exist); hardware testing.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

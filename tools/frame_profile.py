@@ -56,7 +56,8 @@ def shift(m):
 
 def record(vblanks, out, accurate):
     rows = []
-    with NativeMCP() as m:
+    import os                                  # 2026-11-20: honour DUCKSTATION_MCP_URL like the runtime drivers
+    with NativeMCP(os.environ.get('DUCKSTATION_MCP_URL', 'http://127.0.0.1:2346/mcp'), timeout=60) as m:
         d = shift(m)
         lo = FIELDS['start'] + d
         size = FIELDS['vsync_arg'] + d + 4 - lo

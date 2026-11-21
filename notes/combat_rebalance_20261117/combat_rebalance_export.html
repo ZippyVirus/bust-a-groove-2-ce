@@ -98,14 +98,14 @@ html { scroll-behavior: smooth; }
 
 <h2 id="status">Where it stands</h2>
 <div class="status">
-  <div class="card"><h4><span class="pill ok">Committed</span>Through the groove bar</h4>
-    <p>Branch <code>experiment/combat-rebalance-phase1-20261118</code>, last commit <code>480a6b7</code>. Image CRC32 <code>0CA99DE6</code> built, gated (842 port tests) and cold-booted. Not pushed.</p></div>
-  <div class="card"><h4><span class="pill warn">In progress</span>Candidate merge</h4>
-    <p>All 65 commits of <code>candidate-20261110</code> (<code>e6dc94d</code>) merged and resolved in the worktree. Uncommitted: the build stops at the C-source sync receipt (see Open items).</p></div>
-  <div class="card"><h4><span class="pill warn">Coded, untested</span>2026-11-20 fixes</h4>
-    <p>Meter glow centred, spikes removed, effects behind the command bar, Gravity band only with its row, quieter meter-full sound, P2 lamps blue.</p></div>
-  <div class="card"><h4><span class="pill crit">Not started</span>Rest of the roster</h4>
-    <p>Profiles and attack effects for the characters beyond Hiro, Hamm, Pinky, Pander and Robo-Z.</p></div>
+  <div class="card"><h4><span class="pill ok">Committed</span>Candidate merge and fixes</h4>
+    <p>Merge commit <code>be86ee2</code> (local, not pushed): all 65 candidate commits, Mix recalibration, Phase C profiles, HUD fixes, Options crash and Heat spiral fixes. Image <code>ED3DC2B5</code>: 945 gate tests, cold boots pass.</p></div>
+  <div class="card"><h4><span class="pill ok">Verified in play</span>2026-11-20 HUD fixes</h4>
+    <p>Glow centred, spikes removed, effects behind the command bar (slot 3; slot 4 hung the GPU), Gravity band with its row, soft meter-full chime, P1 red / P2 blue lamps.</p></div>
+  <div class="card"><h4><span class="pill warn">Written, does not fit</span>Phase D group 1</h4>
+    <p>Gas-O drain, Heat drain + burn, Columbo copy: code saved as a patch; needs about 220 more bytes of match code space.</p></div>
+  <div class="card"><h4><span class="pill crit">Not built</span>Rest of the roster, CLASSIC Mix, solos, cards</h4>
+    <p>Designed in BALANCE_TABLE.md; blocked by match RAM / code space (details in Open items).</p></div>
 </div>
 
 <h2 id="switch">Rule switch</h2>
@@ -268,10 +268,12 @@ html { scroll-behavior: smooth; }
 <p>For the merge in progress: 116 quick tests pass (rules, DEBUG page, timing HUD with EARLY/LATE, Frida/Hamm ids); the 93-test differential run is in progress; no disc has been built yet.</p>
 
 <h2 id="open">Open items</h2>
-<div class="note"><strong>Blocking:</strong> the build requires a receipt proving the character-select C code was last synced through Studio. The candidate changed that code; the merged data already equals what it compiles to (the sync plan has zero changes), but writing the receipt needs your approval, or a sync with Studio open.</div>
+<div class="note"><strong>Space is the blocker:</strong> the match code pool has 120 bytes free. Phase D group 1 needs 339. The best next source, moving GameFlow_FinishMatch into the pool (about +150 to 270 bytes), changes the character-select C pipeline, so its sync receipt needs your decision or a sync with Studio open. The larger effect families (traps, command transformations, presentation, timing cues) need per-character code hosted in each attacker's own data, or several more space rounds.</div>
 <ul class="tight">
-  <li>Build, test and screenshot the 11-20 fixes, then commit the merge.</li>
-  <li>Profiles and attack effects for the rest of the roster (needs a design per character and a space round first).</li>
+  <li>Mix lists recalibrated 2026-11-20: gradual curve (L0 2.5 to L4 5.6 inputs at 120 BPM), Pander and Robo-Z still hardest; the chart PDF shows original, 11-19 and current commands.</li>
+  <li>CLASSIC restores the battle rules but not the original Mix lists (they do not fit the characters' list regions).</li>
+  <li>Frame cost: REVISED stays at 30 fps in accurate emulation (max 91% of the frame budget); not measured on hardware.</li>
+  <li>Special solo routes, character info cards and roster-wide balance simulations are not started.</li>
   <li>Whether to keep the original Mix lists as a selectable option (not built; waiting for a decision).</li>
   <li>Frame time with the size-saving compiler options is not yet measured.</li>
   <li>The attack-matrix test sometimes reaches only three defence outcomes (random CPU timing); a larger sample would settle it.</li>
