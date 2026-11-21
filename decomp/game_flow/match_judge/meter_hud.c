@@ -241,7 +241,7 @@ static void band(int x0, int y0, int x1, int y1, u32 c)
 static __attribute__((noinline)) void cues(int s, int wave)
 {
     MATCH_BSS;
-    static const u32 hue[3] = {0x20B0E0, 0xD020A0, 0x60E030};
+    static const u32 hue[5] = {0x20B0E0, 0xD020A0, 0x60E030, 0x2060E0, 0xE0C020};   /* + drain ember, copy cyan (Phase D) */
     CombatSide *C = &CE_Combat[s];
     int x = s ? 456 : 56, y = 212, d = (sn(wave * 64) >> 10) + 5, pulse = (sn(wave * 96) >> 7) + 40, hv;
     u32 *mode;

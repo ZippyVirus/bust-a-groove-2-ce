@@ -304,7 +304,7 @@ def digest(data):
 def inputs():
     paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, LAMP_METER, PRACTICE_SCREENS, HUD_POPUP, HUD_POPUPS, MATCH_FLOW, RETRY_MENU, RETRY_MENU.with_suffix('.h'), COMBAT, COMBAT.with_suffix('.h'), METER_HUD,
         MATCH_FRAME, MATCH_SETUP, MATCH_LOAD,
-        COMBAT.with_name('combat_tuning.h'), ROOT/'tools/combat/combat_tuning.json', MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
+        COMBAT.with_name('combat_tuning.h'), COMBAT.with_name('combat_fx.h'), ROOT/'tools/combat/combat_tuning.json', MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
     return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
 

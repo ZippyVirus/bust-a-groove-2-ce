@@ -94,7 +94,10 @@ class HiroBag1PortTests(unittest.TestCase):
             import stage11_view as V              # the rider-view offset patches are kept under the smoke code
             want = hiro_jp.smoke_overlay(f.kids(self.retail[row])[child], base)
             import mix_review as R                # and the reviewed Mix rebalance (tools/mix_review.py)
-            self.assertEqual(V.unview(R.unlist(f.kids(self.game[row])[child], want, 8, base), want), want, row)
+            sys.path.insert(0, str(Path(__file__).resolve().parent / 'combat'))
+            import fx_modules as FX               # and his effect module after the smoke code (Phase D)
+            mine = FX.unmodule(f.kids(self.game[row])[child], want, base)
+            self.assertEqual(V.unview(R.unlist(mine, want, 8, base), want), want, row)
         for row in (95, 96, 167, 168):
             mine, retail = f.kids(self.game[row]), f.kids(self.retail[row])
             self.assertEqual(len(mine), len(retail), row)

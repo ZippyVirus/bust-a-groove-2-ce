@@ -9,7 +9,9 @@
     "start": 100,
     "classic_start": 200,
     "light_cost": 100,
-    "heavy_cost": 200
+    "heavy_cost": 200,
+    "_doc_burn": "burn (profiles): meter points taken from the victim on a landed hit, per strength, in steps of burn_step (2026-11-20, Heat)",
+    "burn_step": 10
   },
   "gain": {
     "good": 12,
@@ -82,7 +84,9 @@
     "lamps": 9,
     "earliest_q8": 102,
     "deadline_q8": 166,
-    "deadline_lamps": 3,
+    "deadline_lamps": 0,
+    "open_lamps": 9,
+    "_doc_2026_11_21": "user amendment s4 (2026-11-21): the draw must happen more often than vanilla but never be certain; the late shortcut (deadline_lamps 3 from deadline_q8 65%, which made a draw near-certain) is off (0) and open_lamps (lit lamps that open the draw after earliest_q8) is the tuning knob, chosen from measured runs (LOTTERY.md)",
     "heavy_knocks": 1,
     "clut": {
       "p1": 1,
@@ -148,6 +152,24 @@
         2
       ],
       "_doc_2026_11_20": "user spec s36: the strongest Gravity (rotated, timing feedback hidden) is shorter (3 -> 2 commands); the light (mirrored) keeps 2"
+    },
+    "drain": {
+      "bars": [
+        6,
+        8
+      ],
+      "_doc": "user spec s40/s43 (2026-11-20): Gas-O and Heat cut the victim's meter gain by the attacker profile's effect_arg percent per strength for `bars` judged bars, counted only once the victim is up again (a heavy: after recovery); `just_exempt` keeps a Just award at full value"
+    },
+    "copy": {
+      "awards": [
+        4,
+        6
+      ],
+      "cap": [
+        500,
+        1200
+      ],
+      "_doc": "user spec s48 (2026-11-20): Columbo copies the profile's effect_arg percent of the victim's next `awards` successful awards, at most `cap`; the victim keeps its points (a copy of 500 is a 500 swing; Hiro's Siphon of 500 is a 1,000 swing)"
     }
   },
   "profiles": [
@@ -316,7 +338,119 @@
         "power",
         "balanced"
       ]
+    },
+    {
+      "name": "gaso",
+      "ids": [
+        22
+      ],
+      "rate": 0.95,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        200,
+        600
+      ],
+      "effect": "drain",
+      "effect_arg": [
+        40,
+        60
+      ],
+      "just_exempt": [
+        1,
+        0
+      ],
+      "burn": [
+        0,
+        0
+      ],
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "control",
+        "balanced"
+      ],
+      "_doc": "Toxic Gas / Containment: light -40% meter on Good awards (Just keeps full value) for 6 bars; heavy -60% on every award for 8 bars after recovery"
+    },
+    {
+      "name": "heat",
+      "ids": [
+        0
+      ],
+      "rate": 0.95,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "drain",
+      "effect_arg": [
+        25,
+        35
+      ],
+      "just_exempt": [
+        0,
+        0
+      ],
+      "burn": [
+        1,
+        3
+      ],
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "power",
+        "control"
+      ],
+      "_doc": "Heat Haze / Overheat (2nd Groove fire spiral): a landed hit burns 10 / 30 meter, then -25% / -35% meter gain for 6 / 8 bars"
+    },
+    {
+      "name": "columbo",
+      "ids": [
+        12
+      ],
+      "rate": 1.2,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        150,
+        500
+      ],
+      "effect": "copy",
+      "effect_arg": [
+        20,
+        30
+      ],
+      "just_exempt": [
+        0,
+        0
+      ],
+      "burn": [
+        0,
+        0
+      ],
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "trickster",
+        "rushdown"
+      ],
+      "_doc": "Copycat / Imitation: copies 20% / 30% of the victim's next 4 / 6 awards, at most 500 / 1,200"
     }
   ],
-  "_doc_profiles_2026_11_20": "User spec 2026-11-20 Part IX (Phase C). Hiro: light transfer 450 -> 250 with a light Siphon (point theft is his identity, not one large transfer). Hamm: rate 0.85 -> 0.95, transfers 200/600 -> 300/850 (he trailed Pander in every category; simplicity stays his strength: no status). Pander: rate 1.00 -> 0.90 and the heavy Gravity 3 -> 2 commands (high ceiling, real tradeoffs). Robo-Z Gold (2G missile cannon): rate 0.95, 300/950, the strongest heavy. Robo-Z (1G, beam): its own row, rate 0.95, 400/850, a stronger light and a lighter heavy."
+  "_doc_profiles_2026_11_20": "User spec 2026-11-20 Part IX (Phase C). Hiro: light transfer 450 -> 250 with a light Siphon (point theft is his identity, not one large transfer). Hamm: rate 0.85 -> 0.95, transfers 200/600 -> 300/850 (he trailed Pander in every category; simplicity stays his strength: no status). Pander: rate 1.00 -> 0.90 and the heavy Gravity 3 -> 2 commands (high ceiling, real tradeoffs). Robo-Z Gold (2G missile cannon): rate 0.95, 300/950, the strongest heavy. Robo-Z (1G, beam): its own row, rate 0.95, 400/850, a stronger light and a lighter heavy.",
+  "_doc_profiles_phase_d1": "2026-11-20 Phase D group 1 (spec Part X, resource and scoring effects): Gas-O, Heat (BAG2, id 0; Heat (1G) keeps the generic row until his own effect), Columbo."
 }

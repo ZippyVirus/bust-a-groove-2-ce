@@ -41,7 +41,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 AUDIT = ROOT / 'notes/combat_rebalance_20261117/mix_audit_before.csv'
-OUT = ROOT / 'tools/combat/mix_lists.json'
+# 2026-11-21: this generator's output is the archived 2026-11-20 dataset; tools/combat/mix_middle.py writes the
+# live tools/combat/mix_lists.json from it and the 2026-11-19 lists
+OUT = ROOT / 'notes/combat_rebalance_20261117/mix_lists_20261120_recalibrated.json'
 FACE = 'OXTS'
 DIRS = 'URDL'
 OPPOSITE = {'U': 'D', 'D': 'U', 'L': 'R', 'R': 'L'}

@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).with_name('combat_tuning.json')
 HEADER = ROOT / 'decomp/game_flow/match_judge/combat_tuning.h'
-EFFECTS = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3}
+EFFECTS = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5}   # drain, copy: 2026-11-20
 CATEGORIES = {'power': 1, 'trickster': 2, 'disruptor': 3, 'control': 4, 'rushdown': 5, 'balanced': 6}
 
 
@@ -89,7 +89,8 @@ def build(t):
     out.update(CB_GROOVE_LAMPS=gr['lamps'],
                CB_GROOVE_EARLIEST_Q8=rng(gr['earliest_q8'], 1, 255, 'groove.earliest_q8'),
                CB_GROOVE_DEADLINE_Q8=rng(gr['deadline_q8'], gr['earliest_q8'], 255, 'groove.deadline_q8'),
-               CB_GROOVE_DEADLINE_LAMPS=rng(gr['deadline_lamps'], 1, 8, 'groove.deadline_lamps'),
+               CB_GROOVE_DEADLINE_LAMPS=rng(gr['deadline_lamps'], 0, 8, 'groove.deadline_lamps (0: no late shortcut)'),
+               CB_GROOVE_OPEN_LAMPS=rng(gr['open_lamps'], 1, 10, 'groove.open_lamps (10: never, for measuring)'),
                CB_GROOVE_HEAVY_KNOCKS=rng(gr['heavy_knocks'], 1, 1, 'groove.heavy_knocks (the code knocks one lamp)'))
     for k, side in (('p1', 1), ('p2', 2)):
         rgb = [rng(v, 0, 255, f'groove.tint.{k}') for v in gr['tint'][k]]
@@ -110,6 +111,10 @@ def build(t):
         out[f'CB_CURSE_CAP_{i}'] = rng(st['curse']['cap'][i], 0, 30000, 'status.curse.cap')
         out[f'CB_CURSE_BARS_{i}'] = rng(st['curse']['bars'][i], 1, 64, 'status.curse.bars')
         out[f'CB_GRAVITY_COMMANDS_{i}'] = rng(st['gravity']['commands'][i], 0, 8, 'status.gravity.commands')
+        out[f'CB_DRAIN_BARS_{i}'] = rng(st['drain']['bars'][i], 0, 32, 'status.drain.bars')
+        out[f'CB_COPY_AWARDS_{i}'] = rng(st['copy']['awards'][i], 0, 32, 'status.copy.awards')
+        out[f'CB_COPY_CAP_{i}'] = rng(st['copy']['cap'][i], 0, 30000, 'status.copy.cap')
+    out['CB_BURN_STEP'] = rng(t['meter']['burn_step'], 1, 50, 'meter.burn_step')
     rows = []
     for p in t['profiles']:
         rate = p['rate']
@@ -119,7 +124,13 @@ def build(t):
         need(p['effect'] in EFFECTS, f'{p["name"]}: unknown effect {p["effect"]}')
         steal = [rng(v, 0, 1, f'{p["name"]}.steal') for v in p['steal']]
         cat = [CATEGORIES[c] for c in p['category']]
-        rows.append((p['name'], round(rate * 128), cat[0] | cat[1] << 4, kd, tr, EFFECTS[p['effect']], steal[0] | steal[1] << 1))
+        # 2026-11-20: effect_arg = drain / copy percent per strength (emitted as a cut in 1/256); flags bits 2-3
+        # Just-exempt drain, 4-5 / 6-7 burn in burn_step meter points
+        arg = [round(rng(v, 0, 90, f'{p["name"]}.effect_arg') * 256 / 100) for v in p.get('effect_arg', [0, 0])]
+        just = [rng(v, 0, 1, f'{p["name"]}.just_exempt') for v in p.get('just_exempt', [0, 0])]
+        burn = [rng(v, 0, 3, f'{p["name"]}.burn (x burn_step)') for v in p.get('burn', [0, 0])]
+        flags = steal[0] | steal[1] << 1 | just[0] << 2 | just[1] << 3 | burn[0] << 4 | burn[1] << 6
+        rows.append((p['name'], round(rate * 128), cat[0] | cat[1] << 4, kd, tr, EFFECTS[p['effect']], flags, arg, p.get('ids', [])))
     need(rows and rows[0][0] == 'generic', 'profiles[0] must be the generic row')
     return out, rows
 
@@ -130,13 +141,30 @@ def render(t):
              ' * Do not edit; change the JSON and regenerate. NEW CE (combat rebalance). Q8 = meter points x 256. */',
              '#ifndef COMBAT_TUNING_H', '#define COMBAT_TUNING_H']
     lines += [f'#define {k:<28} {v}' for k, v in out.items()]
-    lines += ['', '/* Profile rows: {rate_q7, category, {kd light, kd heavy}, {transfer light, heavy}, effect, flags} */',
-              f'#define CB_PROFILE_COUNT {len(rows)}']
-    for i, r in enumerate(rows):
+    row = lambda r: f'{{{r[1]}, 0x{r[2]:02X}, {{{r[3][0]}, {r[3][1]}}}, {{{r[4][0]}, {r[4][1]}}}, {r[5]}, {{{r[7][0]}, {r[7][1]}}}, {r[6]}}}'
+    seen = set()
+    for r in rows:
+        for cid in r[8]:
+            need(0 <= cid < 64 and cid not in seen, f'{r[0]}: id {cid} out of range or listed twice')
+            seen.add(cid)
+    # 2026-11-21: a profile with an effect is hosted by its character's effect module in the character's overlay
+    # (tools/combat/fx_modules.py, decomp/combat_fx); the pool keeps the effect-less rows only.
+    pool = [r for r in rows if not r[5]]
+    fx = [r for r in rows if r[5]]
+    need(all(r[8] for r in fx), 'a profile with an effect needs its character ids (its module goes into their overlays)')
+    lines += ['', '/* Pool profile rows: {rate_q7, category, {kd light, kd heavy}, {transfer light, heavy}, effect, '
+              '{effect_arg}, flags} */', f'#define CB_PROFILE_COUNT {len(pool)}']
+    for i, r in enumerate(pool):
         lines.append(f'#define CB_PROFILE_{r[0].upper()} {i}')
     lines.append('#define CB_PROFILE_ROWS \\')
-    lines += [f'    {{{r[1]}, 0x{r[2]:02X}, {{{r[3][0]}, {r[3][1]}}}, {{{r[4][0]}, {r[4][1]}}}, {r[5]}, {{0, 0}}, {r[6]}}}, /* {r[0]} */ \\'
-              for r in rows]
+    lines += [f'    {row(r)}, /* {r[0]} */ \\' for r in pool]
+    chain = ''.join(f'(ch) == {cid} ? CB_PROFILE_{r[0].upper()} : ' for r in pool for cid in r[8])
+    lines += ['', '/* character id -> pool row; a character with an effect module gets its row from the module */',
+              f'#define CB_POOL_PROFILE(ch) ({chain}CB_PROFILE_GENERIC)', '',
+              '/* Effect-module rows (decomp/combat_fx/combat_fx_module.c, compiled per character with -DFX=NAME) */']
+    for r in fx:
+        lines += [f'#define CB_FX_{r[0].upper()}_ROW {row(r)}',
+                  f'#define CB_FX_{r[0].upper()}_IDS {", ".join(map(str, r[8]))}']
     lines += ['', '#endif', '']
     return '\n'.join(lines)
 

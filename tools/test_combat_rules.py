@@ -17,9 +17,15 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'combat'))
 import test_match_judge_decomp as M
+import fx_modules as FX
 
 TUNING = json.loads((Path(__file__).resolve().parent / 'combat/combat_tuning.json').read_text())
+# Phase D (2026-11-21): effect profiles live in effect modules (decomp/combat_fx), the rest in the pool's table
+POOL_ROWS = [p['name'] for p in TUNING['profiles'] if p['effect'] == 'none']
+FX_PROFILES = {p['name']: (p['ids'][0], FX.EFFECTS[p['effect']]) for p in TUNING['profiles'] if p['effect'] != 'none'}
+FX_AT = 0x80190000                      # test addresses of the compiled modules, 0x400 apart
 MS, SCORE, GAME_TYPE, TURN, BEATS_N = 0x8005FC18, 0x8005FBE8, 0x8005E6A4, 0x8005FB4A, 0x8005F7D8
 CIRCLE = TUNING['meter']['circle'] * 256
 CAP = TUNING['meter']['capacity'] * 256
@@ -56,9 +62,25 @@ class CombatRules(unittest.TestCase):
         _, cls.gf, cls.main = M.images(cls.work)
         cls.sym = dict(M.SYMBOLS)
         cls.combat = cls.sym['CE_Combat']
+        cls.fxmod = cls.sym['CE_FxMod']
+        # every effect module, compiled for each side against this pool's symbols (tools/combat/fx_modules.py)
+        FX.WORK = cls.work / 'fx'
+        cls.fx, cls.extra = {}, {}
+        pool = {n: cls.sym[n] for n in FX.POOL_SYMBOLS}
+        for k, (name, (cid, effect)) in enumerate(FX_PROFILES.items()):
+            for side in (0, 1):
+                at = FX_AT + 0x800 * k + 0x400 * side
+                cls.extra[at] = FX.compile_module(name, cid, effect, side, at, pool)
+                cls.fx[name, side] = at
+
+    def profile_mem(self, side, name):
+        """Memory that gives `side` the named profile: a pool row, or an effect module registered for the side."""
+        if name in POOL_ROWS:
+            return [(self.combat + 16 * side + 6, POOL_ROWS.index(name), 1), (self.fxmod + 4 * side, 0, 4)]
+        return [(self.combat + 16 * side + 6, 0, 1), (self.fxmod + 4 * side, self.fx[name, side], 4)]
 
     def call(self, fn, args=(), mem=()):
-        m = M.Machine(self.gf, self.main, entry=self.sym[fn], stop=M.RET)
+        m = M.Machine(self.gf, self.main, entry=self.sym[fn], stop=M.RET, extra=self.extra)
         regs = dict(zip((M.R.UC_MIPS_REG_A0, M.R.UC_MIPS_REG_A1, M.R.UC_MIPS_REG_A2), args))
         m.run(dict(mem=list(mem), regs=regs), [])
         return m
@@ -179,7 +201,7 @@ def lead_q8(side, score, n):
 
 def model_resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, reaction):
     """Expected outcome of Combat_Resolve (plan 7.2 / 9.1 / 9.2 / 9.5) as a dict of changes."""
-    P = PROFILES[prof]
+    P = next(p for p in PROFILES if p['name'] == prof)
     score, meter = list(score), list(meter)
     clamp = lambda m: max(0, min(CAP, m))
     if kd:
@@ -216,6 +238,8 @@ def model_resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, m
     elif out == 'hit':
         t = P['kd'][heavy]
         e.update(flash=True, hit_a=1, hit_b=P['steal'][heavy], bars=t + 1, kd=t + 1)
+        burn = P.get('burn', [0, 0])[heavy]     # Phase D: Heat's hit burns the victim's meter (its effect module)
+        meter[side] = clamp(meter[side] - burn * TUNING['meter']['burn_step'] * 256)
         if t == 0:
             e['clip'] = 0x7C
         else:
@@ -240,7 +264,7 @@ class Phase2Rules(CombatRules):
                (MS + owner * 0x32 + 0x26, power, 2), (MS + owner * 0x32 + 0x2C, 1, 1),
                (MS + side * 0x32 + 0x2D, 0, 1), (MS + side * 0x32 + 0x2E, 0, 1),
                (self.combat + 16 * side, meter[side], 2), (self.combat + 16 * owner, meter[owner], 2),
-               (self.combat + 16 * side + 9, kd, 1), (self.combat + 16 * owner + 6, prof, 1),
+               (self.combat + 16 * side + 9, kd, 1), *self.profile_mem(owner, prof), (self.fxmod + 4 * side, 0, 4),
                (self.combat + 16 * owner + 7, 2 if heavy else 1, 1),
                (SA + 0x24 * side + 0x18, 0xFFFF, 2), (FLASH + owner, 0, 1), (SHAKE + side, 0, 1)]
         for k, a in enumerate(M.ACTOR):
@@ -250,7 +274,7 @@ class Phase2Rules(CombatRules):
 
     def call(self, fn, args=(), mem=()):
         if fn == 'Combat_Resolve':           # four arguments: result[] and bars[] pointers
-            m = M.Machine(self.gf, self.main, entry=self.sym[fn], stop=M.RET)
+            m = M.Machine(self.gf, self.main, entry=self.sym[fn], stop=M.RET, extra=self.extra)
             regs = {M.R.UC_MIPS_REG_A0: args[0], M.R.UC_MIPS_REG_A1: args[1],
                     M.R.UC_MIPS_REG_A2: ARGS, M.R.UC_MIPS_REG_A3: ARGS + 8}
             m.run(dict(mem=list(mem), regs=regs), [1, 0, 1, 0])
@@ -266,7 +290,7 @@ class Phase2Rules(CombatRules):
             for perfect in (0, 1):
                 for big_move, kd in ((0, 0), (0, 2), (1, 0)):
                     for heavy in (0, 1):
-                        for prof in range(len(PROFILES)):
+                        for prof in [p['name'] for p in PROFILES]:
                             side, power, ch = rng.randrange(2), rng.choice([1, 1, 2, 3]), rng.choice([0, 6, 8, 2, 12])
                             n = rng.choice([200, 256, 300])
                             score = [rng.choice([0, 100, 5000, 20000]) for _ in range(2)]
@@ -318,7 +342,6 @@ class Phase2Rules(CombatRules):
                     self.assertEqual(self.meter(m, 0), want, case)
                     self.assertEqual(self.stock(m, 0), want // CIRCLE, case)
                     self.assertEqual(m.r(self.combat + 7, 1), 2 if heavy else 1, ('flight',) + case)
-                    self.assertEqual(m.r(self.combat + 8, 1), perfect, ('flight_just',) + case)
                     self.assertEqual(any(c[0] == 'Sfx_Play' and c[1] == 0x0F for c in m.calls), heavy, ('flash',) + case)
 
     def test_intent(self):
@@ -386,68 +409,97 @@ class Phase2Rules(CombatRules):
     test_award = test_spend = test_simulator_reproduces_plan_table_8_2 = test_tuning_header_is_current = None
 
 
-# ---- Phase 2 step 19: identity, Siphon, Curse, Gravity (plan 4.4, 6, 8.4) ------------------------------
+# ---- Phase 2 step 19 and Phase D: identity, statuses (plan 4.4, 6, 8.4; spec Part X) ----------------------
+# Since 2026-11-21 the status rules run in the effect modules (decomp/combat_fx/combat_fx_module.c), reached
+# through CE_FxMod and CombatSide.fx; these tests run the pool and the compiled modules together.
 ST = TUNING['status']
 COSTUME = 0x8005FB58
-PROFILE = {p['name']: i for i, p in enumerate(PROFILES)}
-EFFECT = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3}
+PROFILE = {p['name']: p for p in PROFILES}
+EFFECT = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5}
+BY_EFFECT = {e: name for name, (_, e) in FX_PROFILES.items()}     # one module per family for the dispatch tests
 
 
-def model_status(effect, heavy, cur=None):
-    """apply_status: (status, level, bars, budget, purify) after a hit, or the current one if kept."""
-    bars = [ST['siphon']['awards'], ST['curse']['bars'], ST['gravity']['commands']][effect - 1][heavy]   # per strength since 2026-11-20
-    if not bars or (cur and cur[0] and cur[1] > heavy + 1):
+def arg256(p, heavy):
+    return round(p.get('effect_arg', [0, 0])[heavy] * 256 / 100)
+
+
+def model_status(prof, heavy, cur=None):
+    """A hit's status: (status, level, count, budget, purify), or the current one if kept."""
+    p = PROFILE[prof]
+    effect = EFFECT[p['effect']]
+    count = {1: ST['siphon']['awards'], 2: ST['curse']['bars'], 3: ST['gravity']['commands'],
+             4: ST['drain']['bars'], 5: ST['copy']['awards']}[effect][heavy]
+    # same family: equal or stronger refreshes; another family: only strictly stronger replaces (2026-11-21)
+    if not count or (cur and cur[0] and cur[1] > heavy + 1 - (cur[0] != effect)):
         return cur
-    budget = [ST['siphon']['cap'], ST['curse']['cap']][effect - 1][heavy] if effect < 3 else 0
-    return (effect, heavy + 1, bars, budget, ST['curse']['purify'][heavy])
+    budget = {1: ST['siphon']['cap'][heavy], 2: ST['curse']['cap'][heavy], 3: 0,
+              4: p.get('just_exempt', [0, 0])[heavy], 5: ST['copy']['cap'][heavy]}[effect]
+    purify = {2: ST['curse']['purify'][heavy], 4: arg256(p, heavy), 5: arg256(p, heavy)}.get(effect, 0)
+    return (effect, heavy + 1, count, budget, purify)
 
 
 class Phase2Statuses(Phase2Rules):
-    """Identity (4.4), statuses applied by hits, Combat_Points (8.4), Combat_Gravity and its countdown."""
+    """Identity (4.4) and the module registration check, statuses applied by hits, Combat_Points (8.4), the drain
+    on meter gain, Combat_Gravity and the bar countdowns."""
 
     def status(self, m, side):
         b = self.combat + 16 * side
         return (m.r(b + 10, 1), m.r(b + 11, 1), m.r(b + 12, 1), m.r(b + 4, 2), m.r(b + 13, 1))
 
     def test_identity(self):
-        cases = [(8, 0, 'hiro'), (6, 0, 'pander'), (21, 0, 'pinky'), (20, 0, 'hamm'), (20, 1, 'hamm'), (0, 4, 'generic'),
-                 (0, 0, 'generic'), (0, 2, 'generic'), (25, 0, 'generic'), (26, 0, 'generic'), (35, 0, 'generic'),
-                 (2, 0, 'generic'), (23, 0, 'generic'), (11, 0, 'robo'), (38, 0, 'robo1'), (11, 2, 'robo'), (37, 0, 'generic'),
-                 (38, 1, 'robo1'), (32, 0, 'generic')]   # 2026-11-20: Robo-Z (1G) has its own row; Burger Dog 32 generic
+        """Pool rows by id; a registered module is kept only when its tag names the side's character."""
+        cases = [(8, 'hiro', 'hiro'), (6, 'pander', 'pander'), (21, 'pinky', 'pinky'), (22, 'gaso', 'gaso'),
+                 (0, 'heat', 'heat'), (12, 'columbo', 'columbo'),
+                 (20, None, 'hamm'), (11, None, 'robo'), (38, None, 'robo1'), (25, None, 'generic'), (35, None, 'generic'),
+                 (23, None, 'generic'), (32, None, 'generic'), (2, None, 'generic'),
+                 (2, 'heat', 'generic'), (8, 'pander', 'generic'), (23, 'heat', 'generic'), (0, 'columbo', 'generic')]
         for k in range(0, len(cases), 2):
             pair = cases[k:k + 2]
             mem = [(M.RULES, 0, 1)]
-            for side, (ch, costume, _) in enumerate(pair):
-                mem += [(ACTORS + 8 * side, M.ACTOR[side], 4), (M.ACTOR[side] + 4, ch, 1), (COSTUME + side, costume, 1)]
+            for side, (ch, module, _) in enumerate(pair):
+                mem += [(ACTORS + 8 * side, M.ACTOR[side], 4), (M.ACTOR[side] + 4, ch, 1),
+                        (self.fxmod + 4 * side, self.fx[module, side] if module else 0, 4)]
             m = self.call('Combat_Reset', mem=mem)
-            for side, (ch, costume, name) in enumerate(pair):
-                self.assertEqual(m.r(self.combat + 16 * side + 6, 1), PROFILE[name], (ch, costume, name))
+            for side, (ch, module, want) in enumerate(pair):
+                kept = m.r(self.fxmod + 4 * side, 4)
+                case = (ch, module, want)
+                if want in FX_PROFILES:
+                    self.assertEqual(kept, self.fx[want, side], ('module kept',) + case)
+                    self.assertEqual(m.r(self.combat + 16 * side + 6, 1), 0, case)
+                else:
+                    self.assertEqual(kept, 0, ('no module, or one left by another character: dropped',) + case)
+                    self.assertEqual(m.r(self.combat + 16 * side + 6, 1), POOL_ROWS.index(want), case)
 
     def test_hit_applies_status(self):
         rng = random.Random(19)
-        for prof in ('hiro', 'pinky', 'pander', 'hamm', 'robo', 'robo1', 'generic'):
+        for prof in [p['name'] for p in PROFILES]:
             for heavy in (0, 1):
-                for cur in (None, (2, 1, 5, 300, 1), (2, 2, 9, 900, 3), (3, 2, 2, 0, 2)):
+                for cur in (None, (2, 1, 5, 300, 1), (2, 2, 9, 900, 3), (3, 2, 2, 0, 2), (3, 1, 1, 0, 0),
+                            (1, 1, 2, 100, 0), (4, 1, 3, 0, 64), (5, 2, 2, 600, 77)):
                     side = rng.randrange(2)
                     owner = side ^ 1
-                    mem_extra = []
+                    mem_extra = [(self.combat + 16 * side, 40000, 2)]
                     if cur:
                         b = self.combat + 16 * side
-                        mem_extra = [(b + 10, cur[0], 1), (b + 11, cur[1], 1), (b + 12, cur[2], 1), (b + 4, cur[3], 2),
-                                     (b + 13, cur[4], 1)]
+                        mem_extra += [(b + 10, cur[0], 1), (b + 11, cur[1], 1), (b + 12, cur[2], 1), (b + 4, cur[3], 2),
+                                      (b + 13, cur[4], 1), (b + 8, 1, 1)]
                     m = self.resolve_with(side, prof, heavy, mem_extra)
                     self.assertTrue(m.r(MS + side * 0x32 + 0x2D, 1), 'it was a hit')
-                    eff = EFFECT[PROFILES[PROFILE[prof]]['effect']]
-                    want = model_status(eff, heavy, cur) if eff else cur
+                    eff = EFFECT[PROFILE[prof]['effect']]
+                    want = model_status(prof, heavy, cur) if eff else cur
                     got = self.status(m, side)
+                    case = (prof, heavy, cur)
+                    burn = PROFILE[prof].get('burn', [0, 0])[heavy] * TUNING['meter']['burn_step'] * 256
+                    self.assertEqual(self.meter(m, side), 40000 - burn, ('burn',) + case)
                     if want is None:
-                        self.assertEqual(got[0], 0, (prof, heavy, cur))
+                        self.assertEqual(got[0], 0, case)
                         continue
-                    self.assertEqual(got[:4], want[:4], (prof, heavy, cur))
-                    if want[0] == 2:
-                        self.assertEqual(got[4], want[4], ('purify', prof, heavy, cur))
+                    self.assertEqual(got[:4], want[:4], case)
+                    if want[0] in (2, 4, 5):
+                        self.assertEqual(got[4], want[4], ('purify / cut',) + case)
                     if eff and want is not cur:
                         self.assertEqual(m.r(self.combat + 16 * side + 14, 1), owner, 'status owner = the sender')
+                        self.assertEqual(m.r(self.combat + 16 * side + 8, 1), owner + 1, 'the sender\'s module owns it')
 
     def resolve_with(self, side, prof, heavy, extra):
         owner = side ^ 1
@@ -455,60 +507,99 @@ class Phase2Statuses(Phase2Rules):
                (SCORE, 5000, 4), (SCORE + 4, 5000, 4), (ARGS + 4 * side, 5, 4), (ARGS + 8 + 4 * side, 1, 4),
                (MS + side * 0x32 + 0x2B, 0, 1), (MS + side * 0x32 + 0x28, 0, 1), (MS + owner * 0x32 + 0x26, 1, 2),
                (MS + owner * 0x32 + 0x2C, 1, 1), (self.combat + 16 * side + 9, 0, 1), (self.combat + 16 * side + 10, 0, 1),
-               (self.combat + 16 * owner + 6, PROFILE[prof], 1), (self.combat + 16 * owner + 7, 2 if heavy else 1, 1)]
+               *self.profile_mem(owner, prof), (self.fxmod + 4 * side, 0, 4),
+               (self.combat + 16 * owner + 7, 2 if heavy else 1, 1)]
         for k, a in enumerate(M.ACTOR):
             mem += [(ACTORS + 8 * k, a, 4), (a + 4, 3, 1), (a + 7, 0, 1)]
         return self.call('Combat_Resolve', (side, owner), mem + extra)
 
+    def status_mem(self, side, st, lvl, bars, budget, purify, kd=0):
+        """A status on `side` owned by the other side's module for that family (st 0: none)."""
+        b, other = self.combat + 16 * side, side ^ 1
+        mem = [(b + 10, st, 1), (b + 11, lvl, 1), (b + 12, bars, 1), (b + 4, budget, 2), (b + 13, purify, 1),
+               (b + 14, other, 1), (b + 9, kd, 1), (b + 8, other + 1 if st else 0, 1),
+               (self.fxmod + 4 * other, self.fx[BY_EFFECT[st], other] if st else 0, 4)]
+        return mem
+
     def test_points(self):
         """8.4: curse share removed (capped, cleansed by Justs, judged bars incl. misses), siphon share moved to
-        its owner on successful awards (capped), both end at their bar count or cap."""
+        its owner on successful awards (capped); Phase D copy: its share given to its owner, the victim keeps it;
+        all end at their count or cap (the module's ownership with them). Gravity and drain leave points alone."""
         rng = random.Random(84)
-        for _ in range(400):
+        for _ in range(500):
             side = rng.randrange(2)
-            st = rng.choice([0, 1, 2, 3])
+            st = rng.choice([0, 1, 2, 3, 4, 5])
             lvl = rng.choice([1, 2])
-            bars, budget, purify = rng.choice([1, 2, 6]), rng.choice([0, 10, 300, 1500]), rng.choice([1, 2, 4])
+            bars, budget, purify = rng.choice([1, 2, 6]), rng.choice([0, 10, 300, 1500]), rng.choice([1, 2, 4, 51, 77])
             cmd = rng.choice([0, 5, 0x2A, 60, 0x6E, 0x7C, 0x80, 0x81, 0xAA])
             perfect, points = rng.randrange(2), rng.choice([0, 1, 100, 460, 920])
             score = [rng.randrange(0, 20000), rng.randrange(0, 20000)]
-            b = self.combat + 16 * side
-            mem = [(b + 10, st, 1), (b + 11, lvl, 1), (b + 12, bars, 1), (b + 4, budget, 2), (b + 13, purify, 1),
-                   (b + 14, side ^ 1, 1), (MS + side * 0x32 + 0x2B, perfect, 1), (SCORE, score[0], 4), (SCORE + 4, score[1], 4)]
+            mem = self.status_mem(side, st, lvl, bars, budget, purify) + [
+                (MS + side * 0x32 + 0x2B, perfect, 1), (SCORE, score[0], 4), (SCORE + 4, score[1], 4)]
             m = self.call('Combat_Points', (side, points, cmd), mem)
             got = m.uc.reg_read(M.R.UC_MIPS_REG_V0)
             completed = 1 <= cmd <= 42 or 50 <= cmd <= 80
-            if st not in (1, 2) or not (completed or (st == 2 and 0x7C <= cmd <= 0x81)):
-                self.assertEqual(got, points, (st, cmd))
-                self.assertEqual(self.status(m, side)[0], st)
+            case = (st, lvl, cmd, points, budget, purify)
+            if st not in (1, 2, 5) or not (completed or (st == 2 and 0x7C <= cmd <= 0x81)):
+                self.assertEqual(got, points, case)
+                self.assertEqual(self.status(m, side)[0], st, case)
                 continue
-            pct = ST['siphon' if st == 1 else 'curse']['share_pct'][lvl - 1]
-            cut = min(points * pct // 100, budget)
-            self.assertEqual(got, points - cut, (st, lvl, points, budget))
+            if st == 5:
+                cut = min(points * purify >> 8, budget)
+            else:
+                cut = min(points * ST['siphon' if st == 1 else 'curse']['share_pct'][lvl - 1] // 100, budget)
+            self.assertEqual(got, points if st == 5 else points - cut, case)
             owner_gain = m.r(SCORE + 4 * (side ^ 1), 4) - score[side ^ 1]
-            self.assertEqual(owner_gain, cut if st == 1 else 0, 'only a siphon gives the share away')
-            left = bars - 1
-            p = purify
+            self.assertEqual(owner_gain, 0 if st == 2 else cut, ('a curse gives nothing away',) + case)
+            left, p = bars - 1, purify
             if st == 2 and completed and perfect:
                 p -= 1
                 if p == 0:
                     left = 0
             ends = left == 0 or budget - cut == 0
-            self.assertEqual(self.status(m, side)[0], 0 if ends else st, (st, bars, budget, cut, p))
+            self.assertEqual(self.status(m, side)[0], 0 if ends else st, case)
+            self.assertEqual(m.r(self.combat + 16 * side + 8, 1), 0 if ends else (side ^ 1) + 1, ('owner',) + case)
+
+    def test_drain_cuts_meter_gain(self):
+        """Phase D (Heat, Gas-O): a completed command's meter gain loses the drain's cut (1/256), except a Just
+        while the strength is Just-exempt; a gravity or copy status leaves the gain alone."""
+        rng = random.Random(43)
+        for _ in range(200):
+            side, st = rng.randrange(2), rng.choice([0, 3, 4, 4, 5])
+            cut, exempt, perfect = rng.choice([64, 90, 102, 154]), rng.randrange(2), rng.randrange(2)
+            cmd = rng.choice([5, 0x2A, 60])
+            mem = self.side_mem(side, 10000, (10000, 10000), 256, 3, 1, 0, perfect, 1) + \
+                self.status_mem(side, st, 1, 6, exempt, cut)
+            m = self.call('Combat_OnAward', (side, cmd), mem)
+            g = model_gain(model_base(cmd, perfect, 1), 0, 256)
+            if st == 4 and not (perfect and exempt):
+                g -= g * cut >> 8
+            self.assertEqual(self.meter(m, side), min(CAP, 10000 + g), (st, cut, exempt, perfect, cmd))
 
     def test_gravity(self):
         """Gravity shows only while its owner's victim is up; one command per bar; ends after its count."""
         for kd in (0, 2):
             for lvl in (1, 2):
                 for bars in (1, 3):
-                    b = self.combat
-                    mem = [(b + 10, 3, 1), (b + 11, lvl, 1), (b + 12, bars, 1), (b + 9, kd, 1)]
+                    mem = self.status_mem(0, 3, lvl, bars, 0, 0, kd)
                     m = self.call('Combat_Gravity', (0,), mem)
                     self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), 0 if kd else lvl)
                     m = self.call('Combat_EndBar', (), mem)
                     left = bars - (0 if kd else 1)
-                    self.assertEqual(m.r(b + 10, 1), 3 if left else 0, (kd, lvl, bars))
-                    self.assertEqual(m.r(b + 9, 1), max(0, kd - 1))
+                    self.assertEqual(m.r(self.combat + 10, 1), 3 if left else 0, (kd, lvl, bars))
+                    self.assertEqual(m.r(self.combat + 8, 1), 2 if left else 0, ('owner', kd, lvl, bars))
+                    self.assertEqual(m.r(self.combat + 9, 1), max(0, kd - 1))
+
+    def test_bar_countdowns(self):
+        """Phase D drain: its bars count only once the victim is up; siphon, curse and copy count awards, not bars."""
+        for st in (1, 2, 4, 5):
+            for kd in (0, 2):
+                for bars in (1, 3):
+                    m = self.call('Combat_EndBar', (), self.status_mem(1, st, 1, bars, 100, 64, kd))
+                    left = bars - 1 if st == 4 and not kd else bars
+                    self.assertEqual((m.r(self.combat + 16 + 10, 1), m.r(self.combat + 16 + 12, 1)),
+                                     (st if left else 0, left), (st, kd, bars))
+                    self.assertEqual(m.r(self.combat + 16 + 9, 1), max(0, kd - 1))
 
     def test_gravity_row(self):
         """6.4 on the real frame: the command row handed to the drawer is the offered command (level 0),
@@ -614,7 +705,7 @@ LM = 0x8009EE80                       # g_LampMeter (Game Flow BSS): event +E4, 
 class Phase4Groove(CombatRules):
     """Words light 1/2/3 lamps owned by their player (lowest empty lamp first); a full bar repaints the opponent's
     oldest lamps; the draw opens on a full, settled bar past earliest_q8 / 256 of the song, or on a bar of
-    deadline_lamps or more past deadline_q8 / 256; the roulette's winner owns lamp (18 + rand % 9) % 9, the draw
+    open_lamps or more (CE_GrooveOpenLamps; no late shortcut since 2026-11-21); the roulette's winner owns lamp (18 + rand % 9) % 9, the draw
     repeated until that lamp is lit, so the odds are the lamp shares; a heavy knocks the victim's newest lamp;
     COMBAT RULES = CLASSIC never touches the groove state."""
     GR = TUNING['groove']
@@ -628,6 +719,8 @@ class Phase4Groove(CombatRules):
                (0x8005FBC5, st.get('players', 0) & 0xFF, 1), (0x8005FBF4, 0, 1)]
         mem += [(LM + i, b, 1) for i, b in enumerate(st.get('lm', bytes(0xEE)))]
         mem += [(g + i, b, 1) for i, b in enumerate(st.get('g', bytes(24)))]
+        if 'open' in st:                                   # 2026-11-21: the lamps that open the draw (a data byte)
+            mem.append((self.sym['CE_GrooveOpenLamps'], st['open'], 1))
         m.run(dict(mem=mem, regs=dict(zip((M.R.UC_MIPS_REG_A0,), args))), list(rand))
         read = lambda a, n: bytes(m.uc.mem_read(a & 0x1FFFFFFF, n))
         return dict(st, lm=read(LM, 0xEE), g=read(g, 24), players=read(0x8005FBC5, 1)[0], latched=read(0x8005FBF4, 1)[0],
@@ -670,17 +763,22 @@ class Phase4Groove(CombatRules):
         self.assertEqual(list(st['g'][:9]), [2] * 9)
 
     def test_draw_opens_only_full_settled_and_not_early(self):
+        """2026-11-21 (amendment s4): the draw opens on a settled bar of open_lamps (CE_GrooveOpenLamps, 9 by default) or
+        more past earliest_q8 / 256 of the song; with deadline_lamps 0 there is no late shortcut, so a partial bar never
+        opens it, however late (a song may end without a draw). The byte is the knob: 7 opens a 7-lamp bar, 10 never."""
         full = self.bar([1, 2, 1, 2, 1, 2, 1, 2, 1])
         cut = (self.GR['earliest_q8'] * 300 + 255) // 256                               # first beat allowed
-        late = (self.GR['deadline_q8'] * 300 + 255) // 256                              # partial bars from here
-        few = self.GR['deadline_lamps']
-        part = self.bar([1, 2] + [1] * (few - 2) + [0] * (9 - few))
-        for g, beat, opens in ((full, cut - 1, 0), (full, cut, 1), (self.bar([1] * 8 + [0]), late - 1, 0),
-                               (self.bar([1] * 8 + [0]), late, 1), (part, late, 1),
-                               (self.bar([2] * (few - 1) + [0] * (10 - few)), 299, 0), (bytes(24), 299, 0),
-                               (full[:20] + bytes([3]) + full[21:], 299, 0)):            # pop not settled
-            st = self.frame('LampMeter_Update', dict(g=g, beat=beat))
-            self.assertEqual((st['lm'][0xE8], st['lm'][0xE9]), (opens, opens), (beat, list(g[:9]), g[20]))
+        seven = self.bar([1, 2, 1, 2, 1, 2, 1, 0, 0])
+        self.assertEqual(self.GR['open_lamps'], 9)
+        self.assertEqual(self.GR['deadline_lamps'], 0, 'the late shortcut is off')
+        cases = [(full, cut - 1, {}, 0), (full, cut, {}, 1), (full, 299, {}, 1),
+                 (self.bar([1] * 8 + [0]), 299, {}, 0), (self.bar([1, 2, 1] + [0] * 6), 299, {}, 0),
+                 (seven, 299, {}, 0), (seven, cut, dict(open=7), 1), (seven, cut - 1, dict(open=7), 0),
+                 (full, 299, dict(open=10), 0), (bytes(24), 299, {}, 0),
+                 (full[:20] + bytes([3]) + full[21:], 299, {}, 0)]                      # pop not settled
+        for g, beat, extra, opens in cases:
+            st = self.frame('LampMeter_Update', dict(g=g, beat=beat, **extra))
+            self.assertEqual((st['lm'][0xE8], st['lm'][0xE9]), (opens, opens), (beat, list(g[:9]), g[20], extra))
 
     def test_roulette_odds_follow_the_lamps(self):
         own = [1, 1, 2, 1, 1, 2, 1, 1, 2]
@@ -699,7 +797,7 @@ class Phase4Groove(CombatRules):
         self.assertEqual(wins, {1: 6, 2: 3}, 'each lamp is one ticket')
 
     def test_partial_bar_roulette_lands_on_lit_lamps(self):
-        own = [1, 2, 2, 0, 0, 0, 0, 0, 0]            # a deadline draw: three lit lamps
+        own = [1, 2, 2, 0, 0, 0, 0, 0, 0]            # a partial bar (open_lamps below 9): three lit lamps
         wins = {1: 0, 2: 0}
         for r in range(9):
             lm = bytearray(0xEE)

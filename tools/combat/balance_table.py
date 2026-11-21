@@ -20,8 +20,8 @@ ROSTER = [(0, 'Heat'), (1, 'Strike'), (2, 'Comet'), (3, 'Tsutomu'), (4, 'Kelly')
           (32, 'Burger Dog'), (33, 'Kelly (1G)'), (34, 'Shorty (1G)'), (35, 'Hiro (1G)'), (36, 'Kitty-N (1G)'),
           (37, 'Capoeira (1G)'), (38, 'Robo-Z (1G)')]
 # Spec Part X designs for characters still on the generic row: (category, light, heavy, rate hypothesis, state)
-PATCH = 'designed; code ready in notes/combat_rebalance_20261117/phase_d_group1.patch (does not fit: +339 bytes, 120 free)'
-DESIGN = 'designed (spec Part X); not built: needs pool space and its effect family'
+PATCH = 'built for the BAG2 version (effect module, 2026-11-21); this version keeps the generic row'
+DESIGN = 'designed (spec Part X); not built: its effect family needs its own pool hooks (command row, pad judge or HUD)'
 DESIGNS = {
     'Heat': ('power / control', 'Heat Haze: burn 10 meter, -25% meter gain 6 bars', 'Overheat: burn 30, -35% 8 bars', 0.95, PATCH),
     'Gas-O': ('control / balanced', 'Toxic Gas: -40% meter on Good awards (Just exempt) 6 bars', 'Containment: -60% 8 bars after recovery', 0.95, PATCH),
@@ -55,6 +55,13 @@ def effect_text(row, heavy):
         return f"Curse {c['share_pct'][heavy]}% for {c['bars'][heavy]} judged bars, cap {c['cap'][heavy]}, {c['purify'][heavy]} Justs cleanse"
     if e == 'gravity':
         return f"Gravity: next {st['gravity']['commands'][heavy]} commands {'rotated, feedback hidden' if heavy else 'mirrored'}"
+    if e == 'drain':
+        burn = row.get('burn', [0, 0])[heavy] * T['meter']['burn_step']
+        just = ' (a Just keeps full value)' if row.get('just_exempt', [0, 0])[heavy] else ''
+        return (f"{'burn ' + str(burn) + ' meter, then ' if burn else ''}-{row['effect_arg'][heavy]}% meter gain{just} "
+                f"for {st['drain']['bars'][heavy]} bars once up")
+    if e == 'copy':
+        return f"Copy {row['effect_arg'][heavy]}% of the next {st['copy']['awards'][heavy]} awards, cap {st['copy']['cap'][heavy]}"
     return 'none'
 
 
@@ -62,14 +69,16 @@ def counterplay(row):
     e = row['effect']
     base = 'Block (R2 Good), Dodge (R2 Just); Counter (R1 Good) beats a light; Reflect (R1 Just) beats both'
     extra = {'siphon': '; score well while siphoned: the cap limits theft', 'curse': '; Just commands cleanse',
-             'gravity': '; read the real inputs (accepted input unchanged)'}.get(e, '')
+             'gravity': '; read the real inputs (accepted input unchanged)', 'drain': '; Justs keep meter flowing (light)' if any(row.get('just_exempt', [])) else '; the drain counts bars only once you are up',
+             'copy': '; the victim keeps its points; the cap limits the swing'}.get(e, '')
     return base + extra
 
 
 def solo(row):
     e = row['effect']
     return {'siphon': 'continues into the victim\'s solo awards (capped)', 'curse': 'continues into solos; Justs keep cleansing',
-            'gravity': 'counts commands shown, solo rows included'}.get(e, 'heavy hands the next solo to the attacker')
+            'gravity': 'counts commands shown, solo rows included', 'drain': 'continues into solos (meter gain only)',
+            'copy': "continues into the victim's solo awards (capped)"}.get(e, 'heavy hands the next solo to the attacker')
 
 
 def main():
@@ -92,7 +101,7 @@ def main():
         if built:
             cat = ' / '.join(row.get('category', []))
             le, he = effect_text(row, 0), effect_text(row, 1)
-            state = 'built'
+            state = 'built' + (' (effect module in the character overlay)' if row['effect'] != 'none' else '')
             rate = row['rate']
         else:
             d = DESIGNS.get(name) or (DESIGNS.get(fam) if fam else None)

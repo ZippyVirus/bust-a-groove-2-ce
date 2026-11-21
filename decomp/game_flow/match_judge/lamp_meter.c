@@ -95,6 +95,9 @@ static const u32 Tint[3] = {0x808080, CB_GROOVE_TINT_1, CB_GROOVE_TINT_2};
  * clock, and each owner's lamps as last drawn (cnt[1], cnt[2]); cleared by LampMeter_Init for every REBALANCE
  * match. */
 static struct { u8 own[9], age[9], next, newest, pop, cnt[3]; } G = {{0}, {0}, 0, 0, 0, {0}};
+/* Lit lamps that open the draw (2026-11-21). Data, not a constant, so a measuring run can write 10 (no draw) and get
+ * the bar's whole history; its address is in the pool receipt's symbols. */
+u8 CE_GrooveOpenLamps = CB_GROOVE_OPEN_LAMPS;
 
 /* Draw the bar: lamp `hi` at scale `hs`, the others at `bs`; returns how many lamps are lit. A lamp takes its
  * owner's palette and tint, not its column's (with the column palettes the owner was hard to read, 2026-11-19). */
@@ -170,7 +173,11 @@ static NOINLINE int groove_frame(void)
     g_LampMeter.pulse_count += g_FrameStep;          /* the blink clock (the draw resets it) */
     lit = draw_bar(G.newest, G.pop < 16 ? 0x2000 - G.pop * 0x100 : 0x1000,
                    0x1000 | (g_LampMeter.pulse_count & 16) << 5);   /* a full bar blinks: 1.0x / 1.125x */
-    q = lit == 9 ? CB_GROOVE_EARLIEST_Q8 : lit >= CB_GROOVE_DEADLINE_LAMPS ? CB_GROOVE_DEADLINE_Q8 : 0;
+    /* 2026-11-21 (amendment s4: more often than vanilla, never certain): the lamps that open the draw are a data byte
+     * (CE_GrooveOpenLamps, combat_tuning.json open_lamps; 10 = never, for measuring), and the late shortcut is off
+     * when deadline_lamps is 0 */
+    q = lit >= CE_GrooveOpenLamps ? CB_GROOVE_EARLIEST_Q8 :
+        CB_GROOVE_DEADLINE_LAMPS && lit >= CB_GROOVE_DEADLINE_LAMPS ? CB_GROOVE_DEADLINE_Q8 : 0;
     if (q && G.pop >= 16 && g_BeatIndex * 256 >= q * g_ChartTotalBeats) {
         g_LampMeter.matched = 1;                     /* the draw opens */
         g_LampMeter.finale = 1;

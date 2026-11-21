@@ -1,0 +1,71 @@
+{
+ "obj": 21,
+ "mode": "VERSUS CPU 80 vs CPU 10",
+ "at_start": [
+  {
+   "side": 0,
+   "character": 22,
+   "module": "gaso",
+   "fxmod": "801D2CE4",
+   "tag": "CEF10016",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x67b4..+0x6974"
+  },
+  {
+   "side": 1,
+   "character": 19,
+   "module": null,
+   "fxmod": "00000000"
+  }
+ ],
+ "statuses": [
+  {
+   "t": 0.1,
+   "score": [
+    0,
+    300
+   ],
+   "meter": [
+    25600,
+    28672
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  }
+ ],
+ "after_play": [
+  {
+   "side": 0,
+   "character": 22,
+   "module": "gaso",
+   "fxmod": "801D2CE4",
+   "tag": "CEF10016",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x67b4..+0x6974"
+  },
+  {
+   "side": 1,
+   "character": 19,
+   "module": null,
+   "fxmod": "00000000"
+  }
+ ]
+}

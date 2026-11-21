@@ -96,12 +96,17 @@ class MixData(unittest.TestCase):
         pairs = {'Heat (BAG1)': 'Heat', 'Strike (BAG1)': 'Strike', 'Kelly (BAG1)': 'Kelly', 'Shorty (BAG1)': 'Shorty',
                  'Hiro (BAG1)': 'Hiro', 'Kitty-N (BAG1)': 'Kitty-N', 'Capoeira (BAG1)': 'Capoeira',
                  'Robo-Z (BAG1)': 'Robo-Z Gold'}
+        import mix_middle as Mid
+        n20 = json.loads(Mid.NOV20.read_text(encoding='utf-8'))['characters']
         for child, parent in pairs.items():
             d, p = DOC['characters'][child], DOC['characters'][parent]
             self.assertEqual((d['source'], d['parent']), (f'varies {parent}', parent))
             differ = []
             for cid in IDS:
                 a, b = d['lists'][cid].split(), p['lists'][cid].split()
+                if d.get('pressure_capped') and (len(a), a[-1]) != (len(b), b[-1]):
+                    # 2026-11-21: a version on a faster song may take its counterpart's 2026-11-20 command back
+                    b = n20[parent]['lists'][cid].split()
                 self.assertEqual((len(a), a[-1]), (len(b), b[-1]), (child, cid))
                 n = sum(x != y for x, y in zip(a, b))
                 self.assertLessEqual(n, 2, (child, cid))          # one changed step, or two traded places
@@ -137,18 +142,21 @@ class MixData(unittest.TestCase):
                 self.assertLessEqual(size, G.REGION[name], name)
 
     def test_early_levels_stay_accessible(self):
-        """User spec 2026-11-20: L0 2-3 and L1 3-4 inputs on average (final button included)."""
-        import mix_rebalance as G
-        old = before()
-        levels = {'L0': range(1, 5), 'L1': range(5, 11)}
+        """User, 2026-11-21 (middle ground): L0 accessible, L1 moderate. Each stays at most halfway from the gentle
+        2026-11-20 lists toward the 2026-11-19 ones in execution effort (mix_difficulty.py), and below the
+        character's own level 3."""
+        import mix_difficulty as Dif
+        import mix_middle as Mid
+        n19 = json.loads(Mid.NOV19.read_text(encoding='utf-8'))['characters']
+        n20 = json.loads(Mid.NOV20.read_text(encoding='utf-8'))['characters']
+        e = lambda lists, ids: sum(Dif.metrics(lists[str(i)])['effort'] for i in ids) / len(ids)
         for name, d in DOC['characters'].items():
             if not (d['source'] == 'rebalanced' or d['source'].startswith('new')):
                 continue
-            for g, ids in levels.items():
-                mean = lambda lists: sum(len(lists[str(i)].split()) for i in ids) / len(ids)
-                limit = max(G.CURVE[g] * (120 / d['bpm']) ** G.TEMPO_EXP + 0.5,
-                            mean(old[(name, 'mix')]) if not d['source'].startswith('new') else 0)
-                self.assertLessEqual(mean(d['lists']), limit, (name, g))
+            for g, ids in (('L0', range(1, 5)), ('L1', range(5, 11))):
+                lo, hi = e(n20[name]['lists'], ids), e(n19[name]['lists'], ids)
+                self.assertLessEqual(e(d['lists'], ids), lo + 0.5 * max(0.0, hi - lo) + 1e-9, (name, g))
+                self.assertLess(e(d['lists'], ids), e(d['lists'], range(17, 23)), (name, g, 'below level 3'))
 
     def test_pander_and_robo_stay_hardest(self):
         import mix_difficulty as M
@@ -161,13 +169,17 @@ class MixData(unittest.TestCase):
         self.assertEqual(set(top[:2]), {'Pander', 'Robo-Z'}, top[:4])
 
     def test_generator_is_deterministic(self):
+        """Both generators reproduce their files: mix_rebalance the archived 2026-11-20 dataset, mix_middle (2026-11-21)
+        the live lists from it and the 2026-11-19 archive."""
         import mix_rebalance as G
-        data = G.OUT.read_bytes()
-        try:
-            G.rebalance()
-            self.assertEqual(G.OUT.read_bytes(), data)
-        finally:
-            G.OUT.write_bytes(data)
+        import mix_middle as Mid
+        for gen, run in ((G, G.rebalance), (Mid, Mid.build)):
+            data = gen.OUT.read_bytes()
+            try:
+                run()
+                self.assertEqual(gen.OUT.read_bytes(), data, gen.__name__)
+            finally:
+                gen.OUT.write_bytes(data)
 
 
 @unittest.skipUnless(os.environ.get('BAG2_MIX_BUILD'), 'set BAG2_MIX_BUILD to a build folder')

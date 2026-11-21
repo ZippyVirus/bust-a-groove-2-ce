@@ -247,7 +247,14 @@ def run(g,args):
     points=list(struct.unpack('<82H',EXE[0x800526F0-0x80010000+0x800:0x800526F0-0x80010000+0x800+164]))
     try:
         cpu=[None if x<0 else x for x in (args.cpu1,args.cpu2)]
+        # NEW CE 2026-11-21 (lottery measurement): the only RAM writes, both recorded in the metadata. The COMBAT RULES
+        # byte (RAM-only DEBUG setting) before the match; the draw-opening knob once the match dances (read from 40%).
+        meta['ram_writes']=[]
+        if args.classic:
+            g.call('write_memory',address='0x800527ff',data='01');meta['ram_writes'].append('COMBAT RULES = CLASSIC (800527FF = 1)')
         g.prepare(args.char1,args.char2,args.stage,args.mode,cpu if any(x is not None for x in cpu) else None)
+        if args.classic and g.raw(0x800527FF,1,False)!=b'':
+            g.call('write_memory',address='0x800527ff',data='01')
         g.call('set_speed',speed=args.capture_speed)
         for index in range(args.max_frames):
             frame=g.step();row=g.snapshot(frame);row.update(run_id=runid,experiment_id=args.experiment)
@@ -273,6 +280,10 @@ def run(g,args):
                         expected=EXE[a-0x80010000+0x800:a-0x80010000+0x800+n]
                         assert g.raw(a,n,False)==expected,('resident executable mismatch',hex(a))
                     meta['loaded_code_verified']=True;save()
+                    if args.open_lamps is not None:
+                        at=_SYMS['CE_GrooveOpenLamps']
+                        g.call('write_memory',address=hex(at),data=f'{args.open_lamps:02x}')
+                        meta['ram_writes'].append(f'CE_GrooveOpenLamps ({at:08X}) = {args.open_lamps}');save()
                     private=DATA.parent/'private';private.mkdir(parents=True,exist_ok=True)  # fork: game RAM stays out of the repo
                     g.call('read_memory',address='0x80000000',size=2097152,path=str(private/(runid+'.ram')))
                     try:
@@ -433,6 +444,8 @@ def main():
     r.add_argument('--tactic1',default='none',choices=['none','early','random','solo','save','block','dodge','reverse','mixed'])
     r.add_argument('--tactic2',default='none',choices=['none','early','random','solo','save','block','dodge','reverse','mixed'])
     r.add_argument('--experiment',default='instrumentation-pilot')
+    r.add_argument('--classic',action='store_true',help='COMBAT RULES = CLASSIC (the retail lottery)')
+    r.add_argument('--open-lamps',dest='open_lamps',type=int,default=None,help='lit lamps that open the draw (10: never)')
     a=p.parse_args()
     if a.port!=2433:ENV=json.loads((HERE/f'environment_{a.port}.json').read_text())
     with Game() as g:

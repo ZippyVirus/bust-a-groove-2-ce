@@ -173,7 +173,7 @@ const Bag2Command robo1_commands[3][81] = {
         [75] = {{ CROSS, CROSS, DOWN, DOWN, CIRCLE, CIRCLE, CIRCLE }},
         [76] = {{ CIRCLE, CIRCLE, RIGHT, RIGHT, SQUARE, SQUARE, SQUARE }},
         [77] = {{ UP, RIGHT, TRIANGLE }},
-        [78] = {{ TRIANGLE, DOWN, RIGHT, CIRCLE }},
+        [78] = {{ TRIANGLE, UP, UP, CIRCLE }},
         [79] = {{ CIRCLE, RIGHT, LEFT, SQUARE, SQUARE }},
         [80] = {{ SQUARE, LEFT, DOWN, CROSS, CROSS }},
     },

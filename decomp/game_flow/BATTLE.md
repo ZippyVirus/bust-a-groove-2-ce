@@ -365,8 +365,24 @@ Pander and Robo-Z keep the hardest Mix commands and the strongest attacks (user,
 2026-11-20: Pander recharges slowest and his strongest Gravity is shorter (was 1.00 and 3 commands); Robo-Z's two
 versions split light and heavy power. Before 2026-11-20: Hiro 450/500 with no light Siphon, Hamm 0.85 and 200/600,
 Robo-Z both 1.00 and 350/900. One
-status per side: a new one replaces a weaker or equal one. A diamond by the circles shows a status (gold Siphon,
-violet Curse, green Gravity).
+status per side, no stacking (explicit since 2026-11-21): the same family refreshes at equal or higher strength
+(counters restarted), another family replaces it only when strictly stronger (a heavy over a light), so an unrelated
+status of equal strength never wipes or cleanses the one in place; hits on a downed side whiff; statuses run through
+solos and end at their own count or cap; RETRY and a new match clear them; only a Curse is purified. A diamond by the circles shows a status (gold Siphon,
+violet Curse, green Gravity, orange drain, cyan copy).
+
+**Phase D group 1 (spec Part X, built 2026-11-21).** Heat (0): rate 0.95, kd 0/1, 250/650; a landed hit **burns**
+10 / 30 of the victim's meter, then a **drain**: the victim's meter gain loses 25% / 35% for 6 / 8 bars, counted
+once the victim is up. Gas-O (22): rate 0.95, kd 0/1, 200/600, drain 40% (a Just keeps its full value) / 60% for
+6 / 8 bars. Columbo (12): rate 1.20, kd 0/1, 150/500, **copy**: 20% / 30% of the victim's next 4 / 6 successful
+awards are given to Columbo, at most 500 / 1,200; the victim keeps its points.
+
+**Where the code is (2026-11-21).** The status rules (siphon, curse, gravity, drain, burn, copy) are not in the
+Game Flow pool: each character with an effect carries an effect module in its own overlay, after its code and bss
+in the side's load window, registered by its Setup routine (`combat_fx.h`, `decomp/combat_fx/combat_fx_module.c`,
+`tools/combat/fx_modules.py`, notes/combat_rebalance_20261117/FX_MODULES.md). The module holds the character's
+profile row; the pool keeps the effect-less rows (generic, Hamm, both Robo-Z, whose overlays are full) and calls the
+module on a landed hit, on the victim's awards and meter gain, and at the end of each bar.
 
 **CPU.** Launches on (1 + full circles) in 32 per shared bar, doubled when trailing by more than half the
 comeback deficit, never at a downed opponent; heavy with probability level/128, doubled while the opponent owns
@@ -406,10 +422,12 @@ unchanged.
 - **Contest.** A word that finds the bar full repaints the opponent's oldest lamp(s) to its own colour.
 - **Heavy hit.** A heavy that lands (Combat_Resolve CB_HIT) turns the victim's newest lamp off. Light hits do
   nothing, and nothing changes once the draw has started.
-- **The draw.** A full bar blinks. The draw opens when the bar is full, the newest lamp has settled and the song
-  has passed `earliest_q8` / 256 of its beats (102 = 40%). Streak words, FREEZE most of all, come late in a song
-  (in scripted matches where both sides attack, the bar filled only at 97 to 100%), so from `deadline_q8` / 256
-  (166 = 65%) a bar with `deadline_lamps` (3) or more lamps opens it too (user, 2026-11-19). A highlight hops over
+- **The draw.** A full bar blinks. The draw opens when the bar holds `open_lamps` lit lamps (the data byte
+  `CE_GrooveOpenLamps`; 9 = a full bar), the newest lamp has settled and the song has passed `earliest_q8` / 256 of
+  its beats (102 = 40%). Until 2026-11-21 a bar of `deadline_lamps` (3) or more also opened it from `deadline_q8` /
+  256 (65%), which made a draw near-certain; the user's amendment (2026-11-21: more often than vanilla, never
+  certain, a song may end without one) turned that shortcut off (`deadline_lamps` 0) and `open_lamps` is tuned from
+  measured bar histories (notes/combat_rebalance_20261117/LOTTERY.md). A highlight hops over
   the lit lamps, slowing down (4 frames a step at first, up to 10), and stops on one: its owner wins. Each step
   plays the game's own menu cursor click (sound 0x18) at about half volume, the stop the menu's decide sound
   (0x17), so the roulette sounds like the game's menus and stays under the music. Each lit lamp is one ticket

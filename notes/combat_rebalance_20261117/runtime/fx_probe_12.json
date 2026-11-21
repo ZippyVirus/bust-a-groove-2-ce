@@ -1,0 +1,67 @@
+{
+ "obj": 12,
+ "mode": "VERSUS CPU vs CPU",
+ "at_start": [
+  {
+   "side": 0,
+   "character": 12,
+   "module": "columbo",
+   "fxmod": "801CEA28",
+   "tag": "CEF1000C",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x24f8..+0x26ac"
+  },
+  {
+   "side": 1,
+   "character": 8,
+   "module": "hiro",
+   "fxmod": "801D8E18",
+   "tag": "CEF10008",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x5294..+0x546c"
+  }
+ ],
+ "statuses": [
+  {
+   "t": 0.0,
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0
+    },
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0
+    }
+   ]
+  }
+ ],
+ "after_play": [
+  {
+   "side": 0,
+   "character": 12,
+   "module": "columbo",
+   "fxmod": "801CEA28",
+   "tag": "CEF1000C",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x24f8..+0x26ac"
+  },
+  {
+   "side": 1,
+   "character": 8,
+   "module": "hiro",
+   "fxmod": "801D8E18",
+   "tag": "CEF10008",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x5294..+0x546c"
+  }
+ ]
+}

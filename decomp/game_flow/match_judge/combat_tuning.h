@@ -49,7 +49,8 @@
 #define CB_GROOVE_LAMPS              9
 #define CB_GROOVE_EARLIEST_Q8        102
 #define CB_GROOVE_DEADLINE_Q8        166
-#define CB_GROOVE_DEADLINE_LAMPS     3
+#define CB_GROOVE_DEADLINE_LAMPS     0
+#define CB_GROOVE_OPEN_LAMPS         9
 #define CB_GROOVE_HEAVY_KNOCKS       1
 #define CB_GROOVE_TINT_1             0x6060B0
 #define CB_GROOVE_CLUT_1             1
@@ -70,29 +71,47 @@
 #define CB_CURSE_CAP_0               600
 #define CB_CURSE_BARS_0              8
 #define CB_GRAVITY_COMMANDS_0        2
+#define CB_DRAIN_BARS_0              6
+#define CB_COPY_AWARDS_0             4
+#define CB_COPY_CAP_0                500
 #define CB_SIPHON_PCT_1              25
 #define CB_CURSE_PCT_1               25
 #define CB_CURSE_PURIFY_1            4
 #define CB_CURSE_CAP_1               1500
 #define CB_CURSE_BARS_1              16
 #define CB_GRAVITY_COMMANDS_1        2
+#define CB_DRAIN_BARS_1              8
+#define CB_COPY_AWARDS_1             6
+#define CB_COPY_CAP_1                1200
+#define CB_BURN_STEP                 10
 
-/* Profile rows: {rate_q7, category, {kd light, kd heavy}, {transfer light, heavy}, effect, flags} */
-#define CB_PROFILE_COUNT 7
+/* Pool profile rows: {rate_q7, category, {kd light, kd heavy}, {transfer light, heavy}, effect, {effect_arg}, flags} */
+#define CB_PROFILE_COUNT 4
 #define CB_PROFILE_GENERIC 0
-#define CB_PROFILE_HIRO 1
-#define CB_PROFILE_HAMM 2
-#define CB_PROFILE_PINKY 3
-#define CB_PROFILE_PANDER 4
-#define CB_PROFILE_ROBO 5
-#define CB_PROFILE_ROBO1 6
+#define CB_PROFILE_HAMM 1
+#define CB_PROFILE_ROBO 2
+#define CB_PROFILE_ROBO1 3
 #define CB_PROFILE_ROWS \
     {128, 0x66, {0, 1}, {250, 700}, 0, {0, 0}, 2}, /* generic */ \
-    {141, 0x52, {0, 1}, {250, 500}, 1, {0, 0}, 2}, /* hiro */ \
     {122, 0x61, {1, 2}, {300, 850}, 0, {0, 0}, 2}, /* hamm */ \
-    {122, 0x23, {0, 1}, {150, 400}, 2, {0, 0}, 2}, /* pinky */ \
-    {115, 0x14, {1, 2}, {350, 850}, 3, {0, 0}, 2}, /* pander */ \
     {122, 0x41, {1, 2}, {300, 950}, 0, {0, 0}, 2}, /* robo */ \
     {122, 0x61, {1, 2}, {400, 850}, 0, {0, 0}, 2}, /* robo1 */ \
+
+/* character id -> pool row; a character with an effect module gets its row from the module */
+#define CB_POOL_PROFILE(ch) ((ch) == 20 ? CB_PROFILE_HAMM : (ch) == 11 ? CB_PROFILE_ROBO : (ch) == 38 ? CB_PROFILE_ROBO1 : CB_PROFILE_GENERIC)
+
+/* Effect-module rows (decomp/combat_fx/combat_fx_module.c, compiled per character with -DFX=NAME) */
+#define CB_FX_HIRO_ROW {141, 0x52, {0, 1}, {250, 500}, 1, {0, 0}, 2}
+#define CB_FX_HIRO_IDS 8
+#define CB_FX_PINKY_ROW {122, 0x23, {0, 1}, {150, 400}, 2, {0, 0}, 2}
+#define CB_FX_PINKY_IDS 21
+#define CB_FX_PANDER_ROW {115, 0x14, {1, 2}, {350, 850}, 3, {0, 0}, 2}
+#define CB_FX_PANDER_IDS 6
+#define CB_FX_GASO_ROW {122, 0x64, {0, 1}, {200, 600}, 4, {102, 154}, 6}
+#define CB_FX_GASO_IDS 22
+#define CB_FX_HEAT_ROW {122, 0x41, {0, 1}, {250, 650}, 4, {64, 90}, 210}
+#define CB_FX_HEAT_IDS 0
+#define CB_FX_COLUMBO_ROW {154, 0x52, {0, 1}, {150, 500}, 5, {51, 77}, 2}
+#define CB_FX_COLUMBO_IDS 12
 
 #endif

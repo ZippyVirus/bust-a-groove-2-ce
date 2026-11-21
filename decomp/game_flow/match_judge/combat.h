@@ -13,9 +13,10 @@ typedef struct CombatSide {     /* 16 bytes per side, in the compiled unit's dat
     u16 meter;                  /* Q8 meter points, 0..CB_CAPACITY_Q8; CB_CIRCLE_Q8 = one circle */
     u16 progress;               /* Phase 3: groove points */
     u16 status_budget;          /* Phase 2: points the active status may still move */
-    u8  profile;                /* row of the profile table, resolved at match reset */
+    u8  profile;                /* row of the pool profile table, resolved at match reset (unused with a module) */
     u8  flight;                 /* Phase 2: strength in flight */
-    u8  flight_just;
+    u8  fx;                     /* Phase D (2026-11-21): 1 + side whose effect module owns this side's status, or 0
+                                   (was flight_just, written and never read) */
     u8  kd_bars;
     u8  status;
     u8  status_level;
@@ -52,8 +53,9 @@ int  Combat_Gravity(int side);              /* 0, or the Gravity level showing o
 int  Combat_CpuLaunch(int side);            /* plan 7.3: launch chance in 32 for a CPU side */
 int  Combat_HeavyIncoming(int side);        /* 1 while a heavy attack is on its way to this side */
 
-/* statuses (plan 6) */
-enum { CB_SIPHON = 1, CB_CURSE, CB_GRAVITY };
+/* statuses (plan 6); drain and copy: Phase D group 1, 2026-11-20. Their code is in the effect modules
+ * (combat_fx.h); the pool reads only CB_GRAVITY (the command row and the pad judge) */
+enum { CB_SIPHON = 1, CB_CURSE, CB_GRAVITY, CB_DRAIN, CB_COPY };
 
 /* Phase 2 outcome of an incoming attack (plan 7.2, 9.1, 9.5) */
 enum { CB_HIT = 1, CB_BLOCK, CB_DODGE, CB_COUNTER, CB_REFLECT, CB_WHIFF, CB_GUARD_BREAK };

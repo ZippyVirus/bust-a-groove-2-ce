@@ -10,17 +10,18 @@
  * D6 against this code under Classic.
  */
 #include "match_bss.h"
-#include "combat.h"
+#include "combat_fx.h"
 
 #define g_ChartScoringBeats AT(s16, 0x8005F7D8u)
 #define g_PlayerCostume     ARR(u8, 0x8005FB58u)    /* [side] */
 extern s32 g_FrameStep;                                  /* @0x8006EE8C */
 
-typedef struct CombatProfile { u8 rate_q7; u8 category; u8 kd[2]; u16 transfer[2]; u8 effect; u8 effect_arg[2]; u8 flags; } CombatProfile;
-_Static_assert(sizeof(CombatProfile) == 12, "CombatProfile is 12 bytes");
+/* Effect-less profiles only (generic, Hamm, both Robo-Z); a character with an effect brings its row in its effect
+ * module (combat_fx.h, Phase D 2026-11-21) */
 static const CombatProfile Profiles[CB_PROFILE_COUNT] = { CB_PROFILE_ROWS };
 
 CombatSide CE_Combat[2] = {{0}};
+CombatFx *CE_FxMod[2] = {0};
 
 extern void Command_SelectNext(void);
 extern int  rand(void);                                  /* exe 8004B5DC */
@@ -35,33 +36,34 @@ int Combat_Classic(void) { return combat_classic(); }
 /* attack_stock = meter / circle; the capacity is two circles (gen_tuning.py checks it). */
 static void sync(MatchSide *S, CombatSide *C) { S->attack_stock = C->meter >= 2 * CB_CIRCLE_Q8 ? 2 : C->meter >= CB_CIRCLE_Q8; }
 
-/* Plan 4.4 identity for the Phase 2 prototypes: Hiro 8, Pander 6, Pinky 21, and Hamm 20 (Heat in costume 4 or 5
- * until his own id, tools/frida_hamm_ids.py, merged 2026-11-20); and (user, 2026-11-19: "Robo-Z and Pander's commands can still be the most
- * difficult, their attack powers can just be stronger") Robo-Z Gold 11 and Robo-Z (1G) 38, whose Mix lists
- * are the reference pace. Everyone else, roster slots 25/26 and the other alternate versions (Hiro (1G) is
- * roster id 35) included, uses the generic row (decision 4). */
-static int profile_for(int s)
-{
-    MATCH_BSS;
-    u8 ch = g_Actors[s].actor[4];
-    /* 2026-11-20 (user spec s37): Robo-Z (1G, 38: the beam) has its own row, apart from Robo-Z Gold's missiles */
-    return ch == 8 ? CB_PROFILE_HIRO : ch == 6 ? CB_PROFILE_PANDER : ch == 21 ? CB_PROFILE_PINKY :
-           ch == 11 ? CB_PROFILE_ROBO : ch == 38 ? CB_PROFILE_ROBO1 : ch == 20 ? CB_PROFILE_HAMM : CB_PROFILE_GENERIC;
-}
-
+/* Plan 4.4 identity. Since Phase D (2026-11-21) a character with an effect (Hiro 8, Pander 6, Pinky 21, Gas-O 22,
+ * Heat 0, Columbo 12) brings its row in its effect module, accepted here only when the module's tag names the
+ * side's character (combat_fx.h). The pool keeps Hamm 20 and (user, 2026-11-19: "Robo-Z and Pander's commands can
+ * still be the most difficult, their attack powers can just be stronger") Robo-Z Gold 11 and Robo-Z (1G) 38, whose
+ * Mix lists are the reference pace and whose overlays are full. Everyone else, roster slots 25/26 and the other
+ * alternate versions included, uses the generic row (decision 4). */
 void Combat_Reset(void)
 {
     MATCH_BSS;
     int s, classic = Combat_Classic();
     for (s = 0; s < 2; s++) {
         CombatSide *C = &CE_Combat[s];
-        u8 *p = (u8 *)C;
+        u8 *p = (u8 *)C, ch = g_Actors[s].actor[4];
         int k;
         for (k = 0; k < (int)sizeof(*C); k++) p[k] = 0;
         C->meter = classic ? CB_CLASSIC_START_Q8 : CB_START_Q8;
-        C->profile = profile_for(s);
+        C->profile = CB_POOL_PROFILE(ch);
+        if (CE_FxMod[s] && CE_FxMod[s]->tag != (CB_FX_TAG | ch))
+            CE_FxMod[s] = 0;                      /* left by another character's overlay */
         sync(&g_MatchSide[s], C);
     }
+}
+
+/* the side's profile row: its effect module's, else the pool's */
+static const CombatProfile *profile(int side)
+{
+    CombatFx *m = CE_FxMod[side];
+    return m ? &m->profile : &Profiles[CE_Combat[side].profile];
 }
 
 void Combat_ResetThenSelect(void)
@@ -70,8 +72,9 @@ void Combat_ResetThenSelect(void)
     Command_SelectNext();
 }
 
-/* meter change by q8 (either sign), clamped to 0..capacity; the stock follows */
-static void add_meter(int side, int q8)
+/* meter change by q8 (either sign), clamped to 0..capacity; the stock follows. Public since Phase D: the effect
+ * modules burn meter with it */
+void Combat_AddMeter(int side, int q8)
 {
     MATCH_BSS;
     CombatSide *C = &CE_Combat[side];
@@ -110,8 +113,7 @@ void Combat_Spend(int side, int intent)
     }
     heavy = intent == 2 && C->meter >= CB_HEAVY_COST_Q8;
     C->flight = 1 + heavy;
-    C->flight_just = S->perfect;
-    add_meter(side, -(heavy ? CB_HEAVY_COST_Q8 : CB_LIGHT_COST_Q8) + (S->perfect ? CB_JUST_LAUNCH_REFUND * 256 : 0));
+    Combat_AddMeter(side, -(heavy ? CB_HEAVY_COST_Q8 : CB_LIGHT_COST_Q8) + (S->perfect ? CB_JUST_LAUNCH_REFUND * 256 : 0));
     if (heavy) {
         g_SfxSide = side;
         Sfx_Play(0x0F, -1, -1, -1);
@@ -131,59 +133,22 @@ int Combat_GainQ8(int side, int base)
         if (f > 256) f = 256;
     }
     gain = base * 256;
-    gain = gain * Profiles[CE_Combat[side].profile].rate_q7 >> 7;
+    gain = gain * profile(side)->rate_q7 >> 7;
     gain = gain * (256 + (CB_COMEBACK_SLOPE_Q8 * f >> 8)) >> 8;
     if (g_SectionTurn != 3)                       /* a solo bar */
         gain = gain * CB_SOLO_Q8 >> 8;
     return gain;
 }
 
-/* Status lengths and caps per strength (plan 6.1, 6.3, 6.4): [effect - 1][heavy] */
-static const u8  StatusBars[3][2] = { {CB_SIPHON_AWARDS_0, CB_SIPHON_AWARDS_1}, {CB_CURSE_BARS_0, CB_CURSE_BARS_1},
-                                      {CB_GRAVITY_COMMANDS_0, CB_GRAVITY_COMMANDS_1} };
-static const u16 StatusBudget[2][2] = { {CB_SIPHON_CAP_0, CB_SIPHON_CAP_1}, {CB_CURSE_CAP_0, CB_CURSE_CAP_1} };
-static const u8  StatusPct[2][2] = { {CB_SIPHON_PCT_0, CB_SIPHON_PCT_1}, {CB_CURSE_PCT_0, CB_CURSE_PCT_1} };
+/* D6e, after bonus doubling (plan 8.4): the award of a side under a status goes through the status's effect module
+ * (siphon, curse, copy: decomp/combat_fx/combat_fx_module.c, which holds the plan 6 rules that were here until
+ * 2026-11-21). The module side is valid for the whole match: CE_Combat is cleared by Combat_Reset. */
+static CombatFx *status_fx(CombatSide *D) { return D->fx ? CE_FxMod[D->fx - 1] : 0; }
 
-/* One status per side: a new one replaces a weaker or equal one and restarts its counters; a weaker one is
- * ignored while a stronger is active (plan 6.3). Since 2026-11-20 Hiro's light also siphons (a smaller share, fewer
- * awards, a lower cap); a strength whose bar count is 0 applies nothing. */
-static void apply_status(CombatSide *D, int effect, int heavy, int owner)
-{
-    int bars = StatusBars[effect - 1][heavy];
-    if (!bars || (D->status && D->status_level > heavy + 1))
-        return;
-    D->status = effect;
-    D->status_level = heavy + 1;
-    D->status_owner = owner;
-    D->status_bars = bars;
-    D->status_budget = effect < CB_GRAVITY ? StatusBudget[effect - 1][heavy] : 0;
-    D->purify = heavy ? CB_CURSE_PURIFY_1 : CB_CURSE_PURIFY_0;
-}
-
-/* D6e, after bonus doubling (plan 8.4): a curse removes its share of each judged bar's award (cleansed by
- * Justs: purify), a siphon diverts its share of each successful award to its owner; both stop at their cap
- * (status_budget) or bar count. Meter gain is not affected (it uses the base table). */
 int Combat_Points(int side, int points, int cmd)
 {
-    MATCH_BSS;
-    CombatSide *D = &CE_Combat[side];
-    int completed = (u32)(cmd - 1) < 42 || (u32)(cmd - 50) < 31, cut;
-    if (D->status != CB_CURSE && D->status != CB_SIPHON)
-        return points;
-    if (!completed && !(D->status == CB_CURSE && (u32)(cmd - 0x7C) < 6))
-        return points;                            /* only judged bars count (a miss does, for a curse) */
-    cut = points * StatusPct[D->status - 1][D->status_level - 1] / 100;
-    if (cut > D->status_budget)
-        cut = D->status_budget;
-    D->status_budget -= cut;
-    points -= cut;
-    if (D->status == CB_SIPHON)
-        g_Score[D->status_owner] += cut;
-    else if (completed && g_MatchSide[side].perfect && !--D->purify)
-        D->status_bars = 1;                       /* cleansed: ends below */
-    if (!--D->status_bars || !D->status_budget)
-        D->status = 0;
-    return points;
+    CombatFx *m = status_fx(&CE_Combat[side]);
+    return m ? m->points(side, points, cmd) : points;
 }
 
 /* Gravity shows on the victim's command row once the victim is back up, from the next command on (6.4). */
@@ -230,7 +195,7 @@ static int lead_q8(int side)
 /* Dodge and Counter meter rewards; the leader earns up to 1.5x (plan 7.2) */
 static void defence_reward(int side, int points)
 {
-    add_meter(side, points * (256 + (CB_LEADER_BONUS_Q8 * lead_q8(side) >> 8)));
+    Combat_AddMeter(side, points * (256 + (CB_LEADER_BONUS_Q8 * lead_q8(side) >> 8)));
 }
 
 static void lose(int side, int points)
@@ -250,7 +215,7 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
     MatchSide *S = &g_MatchSide[side], *T = &g_MatchSide[owner];
     SideAnim *J = &g_SideAnim[side];
     CombatSide *D = &CE_Combat[side], *A = &CE_Combat[owner];
-    const CombatProfile *P = &Profiles[A->profile];
+    const CombatProfile *P = profile(owner);
     u8 *victim = g_Actors[side].actor;
     int heavy = A->flight == 2, res = result[side], out, x;
 
@@ -270,7 +235,7 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
     case CB_BLOCK:                                /* safe: refund to the sender; a heavy still moves 200 */
         J->next_clip = 0xAB;
         D->tint = g_BarFrames > 255 ? 255 : g_BarFrames;   /* the blue guard lasts the block clip (5.8) */
-        add_meter(side ^ 1, CB_BLOCK_REFUND * 256);
+        Combat_AddMeter(side ^ 1, CB_BLOCK_REFUND * 256);
         x = heavy ? CB_BLOCK_HEAVY_TRANSFER : 0;
         goto move;
     case CB_DODGE:
@@ -310,8 +275,8 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
             if (g_HitReactionClip[ch][1])
                 Actor_StartEffect(victim, g_HitReactionClip[ch][1]);
         }
-        if (P->effect)
-            apply_status(D, P->effect, heavy, side ^ 1);
+        if (CE_FxMod[owner])                      /* the attack's effect (a reflected one keeps its owner's) */
+            CE_FxMod[owner]->hit(side, heavy, side ^ 1);
         if (heavy)                                /* user, 2026-11-19: a heavy knocks a groove lamp off */
             Groove_Knock(side);
         g_BonusBars[side] = 0;
@@ -365,8 +330,9 @@ void Combat_EndBar(void)
     int s;
     for (s = 0; s < 2; s++) {
         CombatSide *C = &CE_Combat[s];
-        if (Combat_Gravity(s) && !--C->status_bars)  /* one affected command per bar shown */
-            C->status = 0;
+        CombatFx *m = status_fx(C);
+        if (m)                                    /* the status counts its bars (Gravity: commands shown) */
+            m->bar(s);
         if (C->kd_bars)
             C->kd_bars--;
     }
@@ -381,6 +347,7 @@ void Combat_OnAward(int side, int cmd)
     MATCH_BSS;
     MatchSide *S = &g_MatchSide[side];
     CombatSide *C = &CE_Combat[side];
+    CombatFx *fx;
     int base, m, two;
     if (g_GameType == 3 || Combat_Classic()) return;
     if ((u32)(cmd - 0x7C) < 6) {                  /* Phase 3 (plan 10.2): a miss costs groove points, not below 0 */
@@ -395,7 +362,10 @@ void Combat_OnAward(int side, int cmd)
     base = S->perfect ? CB_GAIN_JUST : CB_GAIN_GOOD;
     if (two) base *= CB_TWO_BAR_FACTOR;
     if ((u32)(S->streak - 6) < 3) base += StreakBonus[S->streak - 6];   /* the pop-up words 6..8 */
-    m = C->meter + Combat_GainQ8(side, base);
+    m = Combat_GainQ8(side, base);
+    if ((fx = status_fx(C)))                      /* Phase D: a drain cuts the gain */
+        m = fx->gain(side, m);
+    m += C->meter;
     if (m > CB_CAPACITY_Q8) m = CB_CAPACITY_Q8;
     C->meter = m;
     sync(S, C);
