@@ -89,7 +89,9 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define BAR_GROW        10       /* frames the bar takes to draw in from left to right; then the note jumps onto it */
 #define HINT_BELOW      2        /* the Square hint's top under the box's bottom, its end at the box's right edge (round 8,
                                     user: under the list's bottom right; at the screen's bottom right, row 214, before) */
-#define VS_HINT_BELOW   87       /* VERSUS: "Select TRACKS" under the stage name: rows from the preview's top (163 at rest) */
+#define VS_HINT_BELOW   77       /* VERSUS: "Select TRACKS" under the stage name: rows from the preview's top (153 at rest;
+                                  * user 2026-11-20 "too low" at 87: now its lettering starts 5 rows under the name, as
+                                  * the name sits 5 rows under the preview, clear of the VS emblem) */
 #define VS_HINT_END     (256 + 51)   /* VERSUS: the hint's right end, "Select TRACKS" (102 wide) centred under the stage */
 #define LABEL_GAP       4        /* dots between the bar's ends and RARELY / OFTEN beside them (round 6, user: at the very
                                     edge of the bar; they were under it) */

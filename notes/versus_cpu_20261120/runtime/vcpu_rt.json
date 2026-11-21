@@ -1,0 +1,282 @@
+[
+ {
+  "case": "vs_cpu_fixes",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\two-player-cpu-issues-3b3f1e\\BAG2_build\\tests\\vcpu-1\\BAG2CE_USA.cue",
+  "game_type": 2,
+  "entry": {
+   "state": 13,
+   "select": 1,
+   "vs_cpu": [
+    1,
+    0
+   ],
+   "override": [
+    255,
+    255
+   ],
+   "p1": {
+    "index": 0,
+    "state": 1
+   },
+   "p2": {
+    "index": 2,
+    "state": 1
+   }
+  },
+  "p1_decided": {
+   "state": 13,
+   "select": 1,
+   "vs_cpu": [
+    1,
+    0
+   ],
+   "override": [
+    255,
+    255
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 2,
+    "state": 1
+   }
+  },
+  "stage_select": {
+   "state": 13,
+   "select": 3,
+   "vs_cpu": [
+    2,
+    255
+   ],
+   "override": [
+    255,
+    50
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 5,
+    "state": 3
+   }
+  },
+  "backed_out": {
+   "state": 13,
+   "select": 1,
+   "vs_cpu": [
+    1,
+    255
+   ],
+   "override": [
+    255,
+    255
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 5,
+    "state": 1
+   }
+  },
+  "p2_moved": {
+   "state": 13,
+   "select": 1,
+   "vs_cpu": [
+    1,
+    255
+   ],
+   "override": [
+    255,
+    255
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 1,
+    "state": 1
+   },
+   "moved": true
+  },
+  "stage_again": {
+   "state": 13,
+   "select": 3,
+   "vs_cpu": [
+    2,
+    255
+   ],
+   "override": [
+    255,
+    50
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 1,
+    "state": 3
+   }
+  },
+  "ring": 0,
+  "list_closed": {
+   "state": 13,
+   "select": 3,
+   "vs_cpu": [
+    2,
+    255
+   ],
+   "override": [
+    255,
+    50
+   ],
+   "p1": {
+    "index": 0,
+    "state": 3
+   },
+   "p2": {
+    "index": 1,
+    "state": 3
+   }
+  },
+  "match": {
+   "samples": [
+    [
+     0.0,
+     33,
+     0
+    ],
+    [
+     1.1,
+     19,
+     0
+    ],
+    [
+     2.1,
+     19,
+     0
+    ],
+    [
+     3.2,
+     19,
+     0
+    ],
+    [
+     4.2,
+     19,
+     0
+    ],
+    [
+     5.3,
+     19,
+     0
+    ],
+    [
+     6.3,
+     19,
+     0
+    ],
+    [
+     7.4,
+     19,
+     0
+    ],
+    [
+     8.5,
+     19,
+     0
+    ],
+    [
+     9.5,
+     19,
+     0
+    ],
+    [
+     10.6,
+     19,
+     0
+    ],
+    [
+     11.6,
+     19,
+     0
+    ],
+    [
+     12.7,
+     19,
+     0
+    ],
+    [
+     13.7,
+     19,
+     0
+    ],
+    [
+     14.8,
+     19,
+     0
+    ],
+    [
+     15.8,
+     19,
+     0
+    ],
+    [
+     16.9,
+     19,
+     0
+    ],
+    [
+     17.9,
+     19,
+     0
+    ],
+    [
+     19.0,
+     19,
+     0
+    ],
+    [
+     20.0,
+     19,
+     0
+    ],
+    [
+     21.1,
+     19,
+     0
+    ],
+    [
+     22.1,
+     19,
+     0
+    ],
+    [
+     23.2,
+     19,
+     0
+    ],
+    [
+     24.3,
+     19,
+     0
+    ]
+   ],
+   "override": [
+    255,
+    50
+   ],
+   "vs_cpu": [
+    2,
+    255
+   ],
+   "pad_status": "0073ff00"
+  }
+ }
+]

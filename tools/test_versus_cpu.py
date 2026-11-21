@@ -105,6 +105,26 @@ class VersusCpu(unittest.TestCase):
             self.assertEqual(self.get(STATE, 1)[0], 0, (game_type, marker))
             self.assertEqual(self.pads()[:2] + self.pads()[4:6], (RIGHT, RIGHT, 0x1111, 0x2222))
 
+    def test_back_on_the_stage_select_goes_to_the_cpus_choice(self):
+        # 2026-11-20 (user: unable to change the CPU after backing out): controller 1's Triangle is P2's there, so the
+        # native stage select returns P2's cursor alone; Left/Right/Cross stay controller 1's
+        for state in (STAGE, 4):
+            self.machine(state=state, p2=C_DECIDED, cpu=2, saved=0xFF, override=50, held=TRIANGLE | RIGHT,
+                         pressed=TRIANGLE | CROSS).go()
+            p = self.pads()
+            self.assertEqual((p[0], p[1], p[4], p[5]), (TRIANGLE | RIGHT, CROSS, 0, TRIANGLE), state)
+            self.assertEqual((self.get(STATE, 1)[0], self.get(OVERRIDE + 1, 1)[0]), (2, 50), state)
+
+    def test_the_cpus_dancer_open_again_unlocks_and_controller_1_steers_it(self):
+        for saved in (0xFF, 30):
+            self.machine(p2=C_CHOOSING, cpu=2, saved=saved, override=50 if saved == 0xFF else saved,
+                         held=RIGHT, pressed=RIGHT).go()
+            self.assertEqual((self.get(STATE, 1)[0], self.get(OVERRIDE + 1, 1)[0]), (1, saved))
+            self.assertEqual(self.pads()[:2] + self.pads()[4:6], (0, 0, RIGHT, RIGHT))
+            # and P2's next choice locks it again
+            self.machine(p2=C_DECIDED, cpu=1, saved=0, override=saved).go()
+            self.assertEqual(self.get(STATE, 2), bytes((2, saved)))
+
     def test_triangle_on_p2s_grid_steps_p1_back(self):
         self.machine(pressed=TRIANGLE).go()
         self.assertEqual(self.get(CURSORS + 0x1E, 1)[0], C_CHOOSING)
