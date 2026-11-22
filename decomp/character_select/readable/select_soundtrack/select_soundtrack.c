@@ -87,11 +87,16 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define BAR_SPEED       0x200    /* 8.8 weight units per frame held: constant, no acceleration (user, 2026-11-19) */
 #define BAR_DELAY       4        /* frames the room takes to open before the bar draws in */
 #define BAR_GROW        10       /* frames the bar takes to draw in from left to right; then the note jumps onto it */
-#define HINT_BELOW      2        /* the Square hint's top under the box's bottom, its end at the box's right edge (round 8,
-                                    user: under the list's bottom right; at the screen's bottom right, row 214, before) */
-#define VS_HINT_BELOW   77       /* VERSUS: "Select TRACKS" under the stage name: rows from the preview's top (153 at rest;
-                                  * user 2026-11-20 "too low" at 87: now its lettering starts 5 rows under the name, as
-                                  * the name sits 5 rows under the preview, clear of the VS emblem) */
+#define HINT_RIGHT      488      /* the Square PLAY / STOP hint's right end and top: the screen's bottom right corner (user,
+                                    2026-11-21: "move the square Play and stop button hint up a few pixels as its touching
+                                    the very bottom of the screen, and position it to the bottom corner of the screen when
+                                    it appears"; 2 rows under the box's bottom right since round 8, its icon to row 232;
+                                    500 touched the screen's right edge at runtime) */
+#define HINT_TOP        214      /* icon rows 214..227: 4 rows above the last line shown (231) */
+#define VS_HINT_ABOVE   19       /* VERSUS: "Select TRACKS" above the stage preview: its top this many rows above the
+                                  * preview's top, the 14-row icon ending 5 rows above it (57..70 at rest), in the free
+                                  * band under the heading (user 2026-11-21: "Move the tracks button hint to be above the
+                                  * stage image preview"; under the stage name before, rows 153.. at rest) */
 #define VS_HINT_END     (256 + 51)   /* VERSUS: the hint's right end, "Select TRACKS" (102 wide) centred under the stage */
 #define LABEL_GAP       4        /* dots between the bar's ends and RARELY / OFTEN beside them (round 6, user: at the very
                                     edge of the bar; they were under it) */
@@ -773,9 +778,9 @@ static NOINLINE void draw(void)
     int vs = CE_MARKER != SOUNDTRACK_MARKER;
     const StList *l = &st_lists[st.list];
 
-    if (st.ui == STAGE) {                                    /* VERSUS: "Select TRACKS" under a stage that has songs */
+    if (st.ui == STAGE) {                                    /* VERSUS: "Select TRACKS" above a stage that has songs */
         if (vs && SCREEN.state == SELECT_STAGE && CURSORS[2].state == CURSOR_CHOOSING && vs_list() >= 0)
-            Soundtrack_Hint(VS_HINT_END, PANELS[2].y + VS_HINT_BELOW, 2);
+            Soundtrack_Hint(VS_HINT_END, PANELS[2].y - VS_HINT_ABOVE, 2);
         return;
     }
     grown = st.ui == BAR ? st.bar_t : 0;                     /* frames since the bar opened */
@@ -844,8 +849,8 @@ static NOINLINE void draw(void)
     window(OT(0x70), TWIN_ROWS);                             /* linked last: runs before the titles */
     if (!focus_y)
         return;
-    if (st.ui == LIST)                                       /* under the box's bottom right, both screens (round 8, user) */
-        Soundtrack_Hint(x + w, bottom + HINT_BELOW, st.preview == st_songs[l->first + st.focus].track);   /* STOP: playing */
+    if (st.ui == LIST)                                       /* the screen's bottom right corner, both screens (2026-11-21) */
+        Soundtrack_Hint(HINT_RIGHT, HINT_TOP, st.preview == st_songs[l->first + st.focus].track);   /* STOP: playing */
     /* the bar 14 rows under the focused title's centre, 8 under its lettering (user, 2026-11-19: 2 more than round 5;
      * the labels still end 4 rows above the next title's lettering) */
     if (!(st.ui == BAR && bar(x + (w - LABEL_LEFT_W - LABEL_RIGHT_W - BAR_W - 2 * LABEL_GAP) / 2 + LABEL_LEFT_W + LABEL_GAP,

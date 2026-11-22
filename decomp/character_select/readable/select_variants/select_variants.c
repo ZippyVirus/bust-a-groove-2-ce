@@ -3,11 +3,15 @@
  *
  * Each select icon is a family; L1/R1 cycle the highlighted family's variants (costumes and
  * game versions) from a data-driven registry (tools/select_variants.json -> registry.c, built by
- * tools/select_variants.py). Shows a persistent current/total counter below the stats, ALT above them on even variants,
- * a persistent L1/R1 hint while a family with several variants is highlighted, and the shared
+ * tools/select_variants.py). Shows the current/total variant number at the portrait's top left and ALT at its top right
+ * for the alt costume (beside the 1P stats card until 2026-11-21), a persistent L1/R1 hint while a family with several
+ * variants is highlighted, and the shared
  * "1st Groove" label beneath the name of every BAG1 variant and over the stage-select preview of
  * every BAG1 stage. Both players are independent. Whether a label is drawn comes only from origin
  * metadata in the registry (variant `game`, stage `game`), never from character or stage ids.
+ * NEW CE 2026-11-21: the RANDOM cell (object 23, RANDOM_OBJECT): a cycling portrait, the RANDOM name, and a rolled
+ * dancer and variant (frame_body, random_pick). Functions marked EXT1/EXT2/EXT3 are linked into three more free pieces
+ * of row 212 (tools/select_variants.py EXT_SECTIONS), as the package's own room ran out.
  *
  * Built by tools/select_variants.py into a package appended to the select extras row (archive
  * row 212, loaded to 800C7800 by Gaso_SelectSetup at every CharacterSelect_Init; the package
@@ -45,9 +49,24 @@
 #define HINT_PALETTE     5       /* native blue hint font palette */
 #define FONT             1       /* native stats font */
 #define HINT_Y           219     /* lowered five pixels from214 */
-#define STATS_INSET      8       /* from the card's right edge (4 until 2026-11-05: "slightly to the left") */
-#define COUNTER_GAP      4       /* below the stats frame */
-#define ALT_GAP          12      /* above the stats frame */
+#define HINT_SIZE        11      /* sixteenths: CHANGE VARIANT: L1/R1 at 11/16 of the stats font (3/4 until 2026-11-21,
+                                    user: "shrink ... slightly so its not protruding into the characters portraits") */
+/* The variant number (current/total) at a portrait's top left and ALT at its top right while its costume is the alt
+ * costume (costume 1) (user, 2026-11-21: "on the top left of both portraits, add the alt slot indicator, and to the top
+ * right of the portrait, add the alt indicator if the costume is classified as an alt"). Beside the 1P stats card
+ * (below it / above it, odd variants) until then. */
+#define MARK_INSET       6       /* from the portrait's left / right edge (the portrait is 152 wide) */
+#define MARK_Y           10      /* from the portrait's top: the first lines shown are 8.. */
+#define MARK_EDGE        14      /* ... and at least this far inside the screen's left and right edges: the overscan
+                                    crop hides ~8 columns there (runtime 2026-11-21: "02/04" lost its 0 at inset 6) */
+/* NEW CE 2026-11-21 (user): the last free cell, object 23, is RANDOM in the ONE PLAYER and VERSUS selects
+ * (CharacterSelect_LoadUnlocks unlocks it only there). Its portrait cycles through the dancers at the RANDOM stage's
+ * pace (StageCursor_Input: a new stage every 4th frame); its name is RANDOM in the stage select's own lettering (the
+ * stats font, palette 3: StagePanel_DrawName); the dancer and variant are rolled when the stage is chosen (VERSUS) or
+ * when the choice is made (ONE PLAYER, which has no stage select). */
+#define RANDOM_OBJECT    23
+#define RANDOM_PALETTE   3
+#define RANDOM_PACE      3       /* g_SelectFrameCounter & RANDOM_PACE == RANDOM_PACE: every 4th frame */
 #define LABEL_GAP        1       /* pixels between the name box and the 1st Groove label */
 #define LABEL_RAISE      7       /* ... minus the name box's empty bottom rows: the label sits right
                                     under the lettering (user requests 2026-11-02: "much higher" from
@@ -108,7 +127,11 @@
 #define STAGE_PREVIEW    ((const TimSprite *)0x800964F0)      /* StagePreviewSprites[0]: the panel's slot */
 #define STAGE_RING       ((const s8 *)0x800960F8)             /* StageRing_StageIds[ring slot] */
 #define STAGE_IDS        32
+#define PANEL_COLORS     ((u32 *)0x800A2E80)                  /* Select_PanelColors, {r, g, b, 0} per object */
+#define FRAME_COUNTER    RAM(s32, 0x80096F80)                 /* g_SelectFrameCounter */
 
+int  rand(void);                                              /* exe 8004B5DC */
+int  Profile_FormatText(s8 object);                           /* Character Select 80093D90 */
 int  LoadImage(const s16 *rect, const void *data);
 int  LoadImage2(const s16 *rect, const void *data);
 int  Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 font, const char *text);
@@ -137,10 +160,16 @@ typedef struct VariantState {
     u8  confirmed[2];          /* the side confirmed this family/variant itself */
     u32 switched[2];           /* VSync(-1) at the last L1/R1 (0: none since the family changed) */
     s8  stage_timer;           /* stage cursor anim_timer seen last frame (stage label shake) */
+    u8  random_shown[2];       /* NEW CE 2026-11-21: the dancer the RANDOM cell's portrait shows */
+    u8  rolled;                /* NEW CE 2026-11-21: bit per side rolled at the VERSUS exit (the mirror rule after) */
 } VariantState;
 /* VARIANT_SWAP_RB fixture CLUT and the empty portrait's CLUT: 512 bytes in the select extras row's gap after Heat
  * (BAG1)'s stage preview (tools/select_soundtrack.py PORTRAIT_CLUT), moved out of the package's .bss on 2026-11-18 to
- * give it room for the SOUNDTRACK screen's hooks. */
+ * give it room for the SOUNDTRACK screen's hooks; since 2026-11-21 in RAM outside the row (800C4400), where its old
+ * place holds section ext1. */
+#define EXT1 __attribute__((noinline, section(".text.ext1")))   /* tools/select_variants.py EXT_SECTIONS */
+#define EXT2 __attribute__((noinline, section(".text.ext2")))
+#define EXT3 __attribute__((noinline, section(".text.ext3")))
 #define PORTRAIT_CLUT          ((u16 *)PORTRAIT_CLUT_ADDR)
 
 static VariantState st = { 0xFF, 0, { 0xFF, 0xFF } };
@@ -197,7 +226,7 @@ static void name_crop(int side)
 #define GASO_PORTRAIT_RECORD   21
 
 /* Portrait key: record, plus 0x80 for the red/blue fixture CLUT. */
-static int portrait_key(int object, const SelectVariant *v)
+static EXT2 int portrait_key(int object, const SelectVariant *v)
 {
     if (!v)
         return object;
@@ -209,31 +238,47 @@ static int portrait_key(int object, const SelectVariant *v)
            | (v->flags & VARIANT_SWAP_RB ? 0x80 : 0);
 }
 
+/* Heat's supplied art (tools/select_variants.py heat_portrait) is 152x227, bottom-aligned in the 152x240 slot: its top
+ * HEAT_BLANK rows are index 0 (transparent). Since 2026-11-21 only the first of them is in the row; the RAM of the
+ * others holds section ext3 (tools/select_variants.py EXT_SECTIONS), and the upload sends that one zero row
+ * HEAT_BLANK times. */
+#define HEAT_PORTRAIT_TIM      0x800D0000u
+#define HEAT_BLANK             13
+
 /* Portrait_Upload (80092100) with the variant's image. */
-static void upload_portrait(int side, int key)
+static EXT1 void upload_portrait(int side, int key)
 {
     TimSprite *slot = &PORTRAITS[side], *img = &PORTRAITS[key & 0x1F];
     const void *clut = img->clut_data;
-    const void *pixels = img->pixel_data;
-    int i;
+    const u8 *pixels = img->pixel_data;
+    s16 rect[4];
+    int i, skip = 0;
 
     /* NEW CE asset: both Heat versions share the supplied art. The row is
      * loaded before the native update; never alter the retail archive or descriptor. */
     if ((key & 0x1F) == 0) {
-        clut = (const void *)0x800D0014;
-        pixels = (const void *)0x800D0220;
+        clut = (const void *)(HEAT_PORTRAIT_TIM + 0x14);
+        pixels = (const u8 *)(HEAT_PORTRAIT_TIM + 0x220);
+        skip = HEAT_BLANK;
     }
     /* NEW CE asset: Gas-O's supplied art replaces his record's inherited image the same way. */
     if ((key & 0x1F) == GASO_PORTRAIT_RECORD) {
         clut = (const void *)(GASO_PORTRAIT + 0x14);
-        pixels = (const void *)(GASO_PORTRAIT + 0x220);
+        pixels = (const u8 *)(GASO_PORTRAIT + 0x220);
     }
 
     slot->w = 152;
     slot->h = 240;
     slot->pixel_rect[2] = 76;
     slot->pixel_rect[3] = 240;
-    LoadImage(slot->pixel_rect, pixels);
+    rect[0] = slot->pixel_rect[0];
+    rect[1] = slot->pixel_rect[1];
+    rect[2] = 76;
+    rect[3] = 1;
+    for (i = 0; i < skip; i++, rect[1]++)
+        LoadImage(rect, pixels);      /* Heat: the blank top rows, all from its first (LoadImage queues the rect) */
+    rect[3] = 240 - skip;
+    LoadImage(rect, pixels + skip * 152);
     if (key & 0x40) {
         for (i = 0; i < 256; i++)
             PORTRAIT_CLUT[i] = 0;     /* every index transparent, including the prior portrait */
@@ -273,7 +318,9 @@ static const CaptionGlyph *caption_glyph(int c,const u8 *table)
     if(c=='/')return &caption_punctuation[1];
     return (const CaptionGlyph *)(table+4+(c-32)*3);
 }
-static void draw_small_text(const char *caption,int right,int y,int palette,int quarters)
+/* x: the text's left (align 0), centre (1) or right end (2); size in sixteenths of the stats font (16 = its own size;
+ * quarters until 2026-11-21, when the variant hint went to 11/16 and RANDOM's name needed 2x). */
+static EXT3 void draw_small_text(const char *caption,int x,int align,int y,int palette,int size)
 {
     const char *text;
     const u8 *table=(*(const u8 * volatile *)(LINKED_FONT_TABLES+FONT*4));
@@ -281,36 +328,59 @@ static void draw_small_text(const char *caption,int right,int y,int palette,int 
     int width=0,advance=0,left;
     for(text=caption;*text;text++)
         width+=*text==' '?9:caption_glyph(*text,table)->width;
-    left=right<0?-right-width*quarters/8:right-width*quarters/4;   /* right < 0: centred on -right (VERSUS hint) */
+    left=x-width*size*align/32;
     for(text=caption;*text;text++) {
         const CaptionGlyph *g;
         if(*text==' ') {advance+=9;continue;}
         g=caption_glyph(*text,table);
-        PolyFT4_DrawRect(0x80,0x80,0x80,left+advance*quarters/4,y,
-            left+(advance+g->width)*quarters/4,y+table[2]*quarters/4,
+        PolyFT4_DrawRect(0x80,0x80,0x80,left+advance*size/16,y,
+            left+(advance+g->width)*size/16,y+table[2]*size/16,
             sheet->u+g->u,sheet->v+g->v,sheet->clut+palette*0x40,
             g->width,table[2],sheet->tpage,0,(*(u32 * volatile *)LINKED_FONT_OT_TOP));
         advance+=g->width;
     }
 }
-static void draw_stats_labels(int side,const SelectVariant *v,int number,int total)
+/* The variant number at the portrait's top left, ALT at its top right for the alt costume (2026-11-21, user; see
+ * MARK_INSET). Full stats-text size in the CHANGE VARIANT caption's blue (user, 2026-11-05). The portrait is the side's
+ * panel slot (PlayerPanel_Draw draws it at panel x, y), so the marks follow its slides. */
+static EXT3 void draw_marks(int side,const SelectVariant *v,int number,int total)
 {
-    const TimSprite *card=(const TimSprite *)0x80096970; /* SelectUiSprites[7] */
-    int right;
+    const SelectMotion *p=CURSORS[side].panel;
+    int left=p->x+MARK_INSET,right=p->x+152-MARK_INSET;
     char text[6];
     if (v && (v->flags & VARIANT_TEMP_PORTRAIT))
         Font_DrawText(0x80, 0x80, 0x80, side ? 512 - 8 - Font_TextWidth("TEMP ART", FONT) : 8, 150,
                       HINT_PALETTE + 1, 0, FONT, "TEMP ART");
-    /* Profile_Draw (80093FB0) draws this card only for the active side,
-     * outside VS, while the other cursor is inactive. Match its real frame
-     * geometry so these labels follow the stats on either side. */
-    if(side!=ACTIVE_SIDE || GAME_TYPE==2 || CURSORS[side^1].state!=CURSOR_INACTIVE)return;
-    right=0xA3+card->w+side*(0xBC-card->w)-STATS_INSET;
     text[0]='0'+number/10; text[1]='0'+number%10; text[2]='/';
     text[3]='0'+total/10; text[4]='0'+total%10; text[5]=0;
-    /* Full stats-text size in the CHANGE VARIANT caption's blue (user, 2026-11-05). */
-    draw_small_text(text,right,0x4B+card->h+COUNTER_GAP,HINT_PALETTE,4);
-    if(st.variant[side]&1)draw_small_text("ALT",right,0x4B-ALT_GAP,HINT_PALETTE,4);
+    if(left<MARK_EDGE)left=MARK_EDGE;
+    if(right>512-MARK_EDGE)right=512-MARK_EDGE;
+    draw_small_text(text,left,0,p->y+MARK_Y,HINT_PALETTE,16);
+    if(v && (v->costume&1))draw_small_text("ALT",right,2,p->y+MARK_Y,HINT_PALETTE,16);
+}
+
+/* NEW CE 2026-11-21: RANDOM (RANDOM_OBJECT). A dancer among the selectable ones (never RANDOM, nor `avoid`) and one of
+ * its variants; for the cycling portrait (`shown`) only variants that have a portrait (Hamm and Pinky have none). */
+static EXT3 const SelectVariant *random_pick(int *object, int avoid, int shown)
+{
+    const SelectFamily *f;
+    const SelectVariant *v;
+    int o;
+    do {
+        o = rand() % RANDOM_OBJECT;
+        f = &variant_families[o];
+        v = f->count ? &variant_table[f->first + rand() % f->count] : 0;
+    } while (!v || !(SCREEN.selectable_mask >> o & 1) || o == avoid || (shown && v->portrait < 0));
+    *object = o;
+    return v;
+}
+
+/* The character id the native commit chain stores for select object o (select_cursor.c select_commit_identity:
+ * Burger Dog 22 and Hamm 19 -> 20, Gas-O 21 -> 22, Pinky 20 -> 21, Frida 18 -> 19); identity variants are applied
+ * after it by apply_identities. */
+static EXT3 int commit_id(int o)
+{
+    return o == 22 || o == 19 ? 20 : o == 21 ? 22 : o == 20 ? 21 : o == 18 ? 19 : o;
 }
 
 /* Explicit identities (separate BAG1 ports): after the native commit chain has stored and fixed
@@ -528,8 +598,8 @@ static void frame_body(void)
     if (CE_MARKER != 0 && CE_MARKER != 1 && !debug && !in_pool)
         return;
     stage_label();
-    if(s->state==SELECT_STATE_CHOOSING && !s->exiting)
-        draw_small_text("CHANGE VARIANT: L1/R1",GAME_TYPE==2?-256:480,HINT_Y,HINT_PALETTE,3);   /* VERSUS: centred (user) */
+    if(s->state==SELECT_STATE_CHOOSING && !s->exiting)   /* VERSUS: centred (user) */
+        draw_small_text("CHANGE VARIANT: L1/R1",GAME_TYPE==2?256:480,GAME_TYPE==2?1:2,HINT_Y,HINT_PALETTE,HINT_SIZE);
     for (side = 0; side < 2; side++) {
         SelectCursor *c = &CURSORS[side];
         int object = c->index, key;
@@ -539,6 +609,40 @@ static void frame_body(void)
         if (c->state == CURSOR_INACTIVE || (unsigned)object >= 24) {
             st.cursor_state[side] = c->state;
             continue;
+        }
+        /* RANDOM (NEW CE 2026-11-21): unlocked only in the ONE PLAYER and VERSUS selects. VERSUS rolls at its exit (the
+         * stage was chosen; the native commit stored id 0 for the cell, so the rolled id is stored here, and the identity
+         * and mirror rules below follow); ONE PLAYER (and a challenger) rolls once the choice is decided, 8 frames
+         * before CharacterSelect_TryCommit stores it, so the native commit, mirror rule and rival routes see the dancer.
+         * Until then the portrait shows a new dancer every 4th frame and the panel takes its colour. */
+        if (object == RANDOM_OBJECT && (s->unlocked_mask >> RANDOM_OBJECT & 1)) {
+            int vs = GAME_TYPE == 2 && !CHALLENGER;
+            if (!(vs ? s->state == SELECT_STATE_EXIT_FADE : c->state == CURSOR_DECIDED)) {
+                if (object != st.family[side] || (FRAME_COUNTER & RANDOM_PACE) == RANDOM_PACE) {
+                    v = random_pick(&key, st.random_shown[side], 1);
+                    st.random_shown[side] = (u8)key;
+                    upload_portrait(side, portrait_key(key, v));
+                    PANEL_COLORS[RANDOM_OBJECT] = PANEL_COLORS[key];
+                }
+                st.family[side] = RANDOM_OBJECT;
+                st.cursor_state[side] = c->state;
+                continue;
+            }
+            v = random_pick(&object, -1, 0);
+            f = &variant_families[object];
+            c->index = c->prev_index = (s8)object;
+            c->costume = v->costume;
+            st.family[side] = (u8)object;
+            st.variant[side] = (u8)(v - &variant_table[f->first]);
+            st.confirmed[side] = 1;
+            upload_portrait(side, portrait_key(object, v));   /* the cycle left another dancer's image in the slot */
+            if (vs) {
+                PLAYER_CHAR(side) = commit_id(object);
+                PLAYER_COSTUME(side) = v->costume;
+                st.rolled |= 1 << side;
+            } else {
+                Profile_FormatText(CURSORS[ACTIVE_SIDE].index);
+            }
         }
         f = &variant_families[object];
         if (object != st.family[side]) {
@@ -596,15 +700,22 @@ static void frame_body(void)
         key = portrait_key(object, v);
         if (key != st.shown[side])
             upload_portrait(side, key);
-        if (s->state == SELECT_STATE_CHOOSING && !s->exiting
+        /* on the portraits while they are drawn: the choosing state, and in VERSUS the stage select with its icon
+         * flights and the exit fade (states 2..5) */
+        if ((s->state == SELECT_STATE_CHOOSING ? !s->exiting : GAME_TYPE == 2 && (unsigned)(s->state - 2) < 4)
                 && (in_pool ? pool_entries(f, object, f->count - 1) > 1 : f->count > 1)
                 && !(debug && side && CURSORS[0].state != CURSOR_DECIDED))
-            draw_stats_labels(side, v, in_pool ? pool_entries(f, object, st.variant[side]) : st.variant[side] + 1,
+            draw_marks(side, v, in_pool ? pool_entries(f, object, st.variant[side]) : st.variant[side] + 1,
                          in_pool?pool_entries(f,object,f->count-1):f->count);
     }
     if (s->state == SELECT_STATE_EXIT_FADE && !in_pool) {
-        if (!st.applied)
+        if (!st.applied) {
             apply_identities();
+            /* a rolled VERSUS side missed the native mirror rule (it compared the RANDOM cell): two equal dancers in
+             * equal costumes give the rolled side (P2 when both rolled) the other costume, as that rule would */
+            if (st.rolled && PLAYER_CHAR(0) == PLAYER_CHAR(1) && PLAYER_COSTUME(0) == PLAYER_COSTUME(1))
+                PLAYER_COSTUME(st.rolled >> 1) ^= 1;
+        }
         st.applied = 1;
     }
 }
@@ -704,6 +815,12 @@ static void label(int side, int object, int x, int y, int scale)
 {
     /* with this side's (possibly cropped) rectangle; the name image keeps clear of the label */
     name_image_draw(side, object, x, y, scale, label_draw(side, object, x, y, scale));
+    /* RANDOM (NEW CE 2026-11-21): its name rectangle is empty (0 x 0, Select_NameLabels[23]), so x, y are the name's
+     * centre; the stage select's RANDOM lettering at 1.5x its size, scaled as the names are (VERSUS 3/4 of that).
+     * 2x ran off the screen's left edge in VERSUS (runtime 2026-11-21). */
+    if (object == RANDOM_OBJECT && (SCREEN.unlocked_mask >> RANDOM_OBJECT & 1))
+        draw_small_text("RANDOM", x, 1, y - ((*(const u8 * volatile *)(LINKED_FONT_TABLES + FONT * 4))[2] * scale * 3 >> 14),
+                        RANDOM_PALETTE, scale * 3 >> 9);
     if (side == 0)
         name_crop(1);                                /* side 1's name comes next */
     else

@@ -77,14 +77,15 @@ int PlayerPanel_Draw(SelectCursor *c)
 {
     int side = c->side, wob, a;
     /* NEW CE 2026-11-19 (user): in VERSUS the 1P / 2P tag sits at the top of its portrait (x 28 / 388: the 96-wide
-     * tag centred on x 0..151 / 360..511, y 10, 18 since 2026-11-20) and the name, 3/4 of its size, is centred on its portrait (x 82 /
+     * tag centred on x 0..151 / 360..511, y 10, 18 since 2026-11-20, 26 since 2026-11-21) and the name, 3/4 of its size, is centred on its portrait (x 82 /
      * 430: 13/16 at 76 / 436 ran Strike's off the screen's right edge), clear of the middle column and the song box under the stage select. Passed as PlayerTag_Draw's and
      * NameLabel_Draw's own offsets and scale (both functions are full in place).
      * 2026-11-20 (user: "the 1p and 2p indicators ... slightly lower", "the characters names ... on the same level as
      * the 'vs' text"): tags 8 rows lower (y 18); names 17 rows lower, their middle (216) on the VS emblem's lettering
-     * (rows 205..227 on the stage select). */
+     * (rows 205..227 on the stage select). 2026-11-21 (user: "move the 1p and 2p indicators down more"; the variant
+     * number and ALT now sit in the portraits' top corners, select_variants.c draw_marks): 8 rows lower again (y 26). */
     int k = g_GameType == 2 ? side * 2 - 1 : 0;          /* -1 P1, +1 P2 in VERSUS, else 0 */
-    int tx = k * 88, ty = k ? -24 : 0, nx = k * 40, ny = k ? 17 : 0;
+    int tx = k * 88, ty = k ? -16 : 0, nx = k * 40, ny = k ? 17 : 0;
     u8 shade = 0x20;                                     /* dim when not selectable */
     SelectColor rgb;
     TimSprite *slot = &Select_PortraitSprites[side];

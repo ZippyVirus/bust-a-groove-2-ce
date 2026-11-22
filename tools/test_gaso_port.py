@@ -155,8 +155,13 @@ class GasoPortTests(unittest.TestCase):
         # Row 212 is the select extras row: preview, Gas-O's label, then the character-select
         # variant package (tools/select_variants.py) at its fixed offset, exactly as built.
         import select_variants as V
-        self.assertEqual(row[S.LABEL_OFFSET + len(label):V.PACKAGE_OFFSET],
-                         bytes(V.PACKAGE_OFFSET - S.LABEL_OFFSET - len(label)))
+        # 2026-11-21: the package's section ext2 (select_variants.EXT_SECTIONS) in the label's tail, zeros around it
+        ext2, ext2_end = V.EXT_SECTIONS['.ext2']
+        gap = row[S.LABEL_OFFSET + len(label):V.PACKAGE_OFFSET]
+        at = ext2 - V.ROW_BASE - S.LABEL_OFFSET - len(label)
+        self.assertGreaterEqual(at, 0)
+        part = (V.WORK / 'select_variants.ext2.bin').read_bytes()   # written with package.bin by the build
+        self.assertEqual(gap, bytes(at) + part + bytes(len(gap) - at - len(part)))
         package = (V.WORK / 'package.bin').read_bytes()
         self.assertEqual(row[V.PACKAGE_OFFSET:V.PACKAGE_OFFSET + len(package)], package)
         # then Heat (BAG1)'s stage preview at HEAT1_PREVIEW (test_heat1_port checks its bytes)

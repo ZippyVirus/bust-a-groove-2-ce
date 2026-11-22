@@ -45,7 +45,11 @@ GAPS = {'a': (0x800E9DC0, 0x800EA000), 'b': (0x800ECDC0, 0x800ED000), 'c': (0x80
 #   round 5, ram_canary_wide.json, when the nine-slice card and the turned arrow moved here). Its bytes travel as HUD pack child CODE_CHILD, padded to
 #   the whole gap, and the preloader copies them there (soundtrack_preload.c) in the two selects that run the package.
 RESIDENT_GAP, CODE_CHILD = 'r', 15   # g: after Robo-Z (1G)'s preview (ends 800F8BB8) to the row's load budget
-PORTRAIT_CLUT = 0x800CFDC0          # 512 bytes after Heat (BAG1)'s preview: the variant package's fixture CLUT buffer
+# The variant package's runtime CLUT buffer (512 bytes, the fixture and empty portraits): after Heat (BAG1)'s preview in
+# row 212 (800CFDC0) until 2026-11-21, now in RAM no row fills: between row 43's end (800C40A0, its last CD sector
+# reaches 800C4800) and Pinky's stage preview (row 156 at 800C4800), unused once entry 13 is decompressed
+# (pinky_select.c). Its old place holds the package's section ext1 (select_variants.EXT_SECTIONS).
+PORTRAIT_CLUT = 0x800C4400
 MAGIC = 0x53540000
 ASSETS = 'CE Select Assets and Hooks'
 SELECT = 'Character Select'

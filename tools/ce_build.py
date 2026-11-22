@@ -149,6 +149,8 @@ def main():
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_versus_cpu.py')], check=True)
             # ... and its match needs controller 1 only (tools/versus_cpu_pad_check.py), 2026-11-20.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_versus_cpu_pad_check.py')], check=True)
+            # The RANDOM cell and the wrapping grid (select_variants.c, select_grid.c), 2026-11-21.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_select_random.py')], check=True)
             # Options DEBUG page (paging, UNLOCK ALL, STAGE SKIP, CPU LEVEL) and its GameFlow_Init loop.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_debug_page.py')], check=True)
             # SOUND OPTION > SOUNDTRACK row (Options chain head, launch into select marker 5) and its

@@ -56,7 +56,11 @@ class Edits(unittest.TestCase):
 
     def test_nothing_enters_the_cave(self):
         for name, (base, data) in plan().data.items():
-            if name == 'Mode 1':          # another overlay at the same address (its own branch at 800922CC)
+            # Another overlay at the cave's own addresses branches into its own code there, never into Stage Play's:
+            # Mode 1 (its branch at 800922CC), Character Select (CharacterSelect_LoadUnlocks' loop at 800927A8 since
+            # 2026-11-21's RANDOM cell).
+            if name == 'Mode 1' or (name != E.STAGE_PLAY and base <= E.CAVE and E.CAVE_END <= base + len(data)
+                                    and name != 'Main Executable'):
                 continue
             if name == E.STAGE_PLAY:
                 data = bytearray(data)

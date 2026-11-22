@@ -43,7 +43,7 @@ SelectIconUV Select_Icon_UV[24] = {
     { 132, 84, 44, 28 },  /* 20 Pinky (native id 21): diamond tile */
     { 132, 112, 44, 28 },  /* 21 Gas-O (native id 22): gas-mask G tile */
     { 132, 140, 44, 28 },  /* 22 Heat test */
-    { 132, 168, 44, 28 },  /* 23 Heat test */
+    { 88, 0, 44, 28 },  /* 23 RANDOM (NEW CE 2026-11-21): the secret dancers' question mark tile (Columbo's cell art) */
 };
 
 /* 800A2E80  Select_PanelColors (indexed by OBJECT id) */
@@ -71,7 +71,7 @@ SelectColor Select_PanelColors[24] = {
     { 240, 120, 184, 0 },  /* 20 Pinky: placeholder pink, no supplied background */
     { 64, 72, 144, 0 },  /* 21 Gas-O: Bi-O's tint, matching the Bi-O portrait he uses (user request) */
     { 74, 166, 184, 0 },  /* 22 Burger Dog: supplied background */
-    { 232, 200, 40, 0 },  /* 23 Heat test */
+    { 232, 200, 40, 0 },  /* 23 RANDOM: rewritten every 4th frame with the shown dancer's colour (select_variants.c) */
 };
 
 /* 800A2F00  Select_NameLabels (indexed by OBJECT id) */
@@ -99,7 +99,7 @@ SelectNameLabel Select_NameLabels[24] = {
     { 0, 0, 176, 34, 1 },  /* 20 Pinky: supplied TIM, dedicated sheet 800A2E00 (pinky_select.c) */
     { 0, 0, 176, 34, 1 },  /* 21 Gas-O: supplied TIM, dedicated sheet 800A2E40 (gaso_select.c) */
     { 0, 0, 177, 48, 1 },  /* 22 Burger Dog: native pixels, same area as Hustle Kong */
-    { 0, 81, 140, 29, 1 },  /* 23 Heat test */
+    { 0, 0, 0, 0, 1 },  /* 23 RANDOM: empty rectangle; the variant package letters RANDOM at the name's centre */
 };
 
 /* 800A3000  Select_Profiles (indexed by OBJECT id) */
@@ -127,7 +127,7 @@ SelectProfile Select_Profiles[24] = {
     { 1, -1, 176, 540, 88, 58, 90 },  /* 20 Pinky: user-supplied 2026-10-28 (age ???) */
     { 0, 15, 160, 560, 82, 66, 82 },  /* 21 Gas-O: user-supplied 2026-10-29 */
     { 0, -1, -1, -1, -1, -1, -1 },  /* 22 Burger Dog: male, other stats unknown */
-    { 0, 20, 171, 600, 81, 62, 84 },  /* 23 Heat test */
+    { -1, -1, -1, -1, -1, -1, -1 },  /* 23 RANDOM: every field unknown, as Capoeira's and McLoad's (NEW CE 2026-11-21) */
 };
 
 /* Character Select data that the stage select uses. The two stage-ring tables are Ghidra-owned
