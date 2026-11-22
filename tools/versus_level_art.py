@@ -188,6 +188,7 @@ def tags():
 
 EMBLEM_YELLOW = (10, 11, 12, 13)         # the emblems' letter fill (CLUT 512,481 row 0)
 EMBLEM_INK = (15, 2, 14, 7)               # their outline inks (the streaks' edges use them too)
+EMBLEM_UNDER_P = ((17, 23), (52, 62))     # rows, columns right of the p's stem below its bowl (closed in black)
 # Until 2026-11-22 the old letters' removal also took the streak's grey and edge near them (user: "ensure the grey by
 # the C is not broken in game"): emblems() keeps ink within 2 of the streak's colours.
 
@@ -268,6 +269,22 @@ def emblems():
         for k in (1, 2, 3):
             lr |= near(1, k); rl |= near(1, -k); ud |= near(0, k); du |= near(0, -k)
         e[gone & ~m & ((lr & rl) | (ud & du))] = 15
+        # under the p (2026-11-22, user: "ensure the stroke is connected under the p"): the clear notch between the p's
+        # stem and the streak / u below its bowl is black, so the outline runs on under the bowl on both sides
+        (r0, r1), (c0, c1) = EMBLEM_UNDER_P
+        nz = e != 0
+        lft = np.zeros_like(nz); rgt = np.zeros_like(nz)
+        for k in range(1, 6):
+            lft |= np.roll(nz, k, 1); rgt |= np.roll(nz, -k, 1)
+        box = np.zeros_like(nz); box[r0:r1, c0:c1] = True
+        e[box & ~nz & lft & rgt] = 15
+        # a hole of 1-2 pixels in a row where an old letter's outline met the streak's edge gets its retail ink back
+        # (2026-11-22, user: "There's some pixel bothering under the left cursor C": P1 had a lone black pixel there)
+        nz = e != 0
+        lft = np.roll(nz, 1, 1) | np.roll(nz, 2, 1)
+        rgt = np.roll(nz, -1, 1) | np.roll(nz, -2, 1)
+        hole = gone & ~nz & lft & rgt
+        e[hole] = own[hole]
         out[f'cpu{side + 1}'], out[f'{side + 1}p'] = e, own
     return out
 

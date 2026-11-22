@@ -382,3 +382,18 @@ margin became gap bridging (black only between new letters, across or down), whi
 C-p joint. test_versus_join: retail streak pixels unchanged outside the lettering, the moved p. Build
 `BAG2_build/tests/vsjoin-8`: gate passed, BAG1 compatibility passed, BIN sha256 `bb7b3a608ff81527a8314ca92298f62689699da971e4cec8134c15676f472254`; runtime `square`: both "Cpu"
 emblems with the streak whole (`runtime/shots/vj_emblems_crop.png`); card restored, [Pad2] None.
+
+# Round 9, 2026-11-22: the outline under the p, P1's stray pixel under the C
+
+User: "And ensure the lettering looks the same on both p1 and p2 / It needs to have a single solid color, and all strokes
+connected"; a one-colour, closed-outline proposal (`art/cpu_emblem_solid_proposal.png`) was rejected: "No, this isn't
+correct. Maintain the top version, but ensure the stroke is connected under the p", then "There's some pixel bothering
+under the left cursor C" (approved preview `art/cpu_emblem_under_p.png`, "Build"). The lettering is round 8's, unchanged
+and the same on both sides. tools/versus_level_art.py emblems(): EMBLEM_UNDER_P (rows 17..22, columns 52..61): the clear
+notch right of the p's stem below its bowl (blank pixels with art within 5 on both sides of the row) is black on both
+sides; a 1-2 pixel hole in a row of the art where the old letters were gets the retail pixel back (P1's lone black pixel
+under the C sat between two such holes: the streak's bottom edge is the retail 1p's again). 9 pixels change on P1, 16 on
+P2. Open: P2 keeps two 1-pixel notches where the streak meets the lettering (row 5 column 22 by the C, row 22 column 47
+left of the p's stem); not changed without approval. test_versus_join: no row holes in P1's emblem or under P2's p, P1's
+edge under the C as retail. Build `BAG2_build/tests/vsjoin-9`: gate passed, BIN sha256 `12581c4130ed5f78e4dbb02b2d8f22a3d7b54ffe710ef88355d95c0241bda4e1`; runtime `square`: both
+"Cpu" emblems (`runtime/shots/vj9_emblems_crop.png`); card restored, [Pad2] None.

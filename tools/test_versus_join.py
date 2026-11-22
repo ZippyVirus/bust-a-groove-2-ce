@@ -292,6 +292,18 @@ class Join(unittest.TestCase):
             colour = ~np.isin(o, art.EMBLEM_YELLOW + art.EMBLEM_INK + (0,))
             streak = colour | (np.isin(o, art.EMBLEM_INK) & art._dilate(colour, 2))
             self.assertFalse((streak & ~m & (e[k] != o)).any(), k)
+        # no 1-2 pixel holes in a row of the art (user 2026-11-22: "There's some pixel bothering under the left cursor C"),
+        # and the outline closed under the p ("ensure the stroke is connected under the p")
+        (r0, r1), (c0, c1) = art.EMBLEM_UNDER_P
+        for k in ('cpu1', 'cpu2'):
+            nz = e[k] != 0
+            holes = [(r, c) for r in range(28) for c in range(1, 94) for w in (1, 2)
+                     if nz[r, c - 1] and nz[r, c + w] and not nz[r, c:c + w].any()]
+            if k == 'cpu2':                                        # P2's approved art: only right of the p's stem
+                holes = [(r, c) for r, c in holes if r0 <= r < r1 and c0 <= c < c1]
+            self.assertEqual(holes, [], k)
+        edge = np.zeros_like(m); edge[19:21, 36:47] = True             # P1's edge under the C: the retail's ink
+        self.assertTrue((e['cpu1'][edge & ~m] == px[0:28][edge & ~m]).all())
 
 
 if __name__ == '__main__':
