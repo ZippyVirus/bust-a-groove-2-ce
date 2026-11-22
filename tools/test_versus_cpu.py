@@ -40,9 +40,13 @@ class VersusCpu(unittest.TestCase):
         ss.compile_package()
         cls.resident = [(ss.GAPS[n][0], ss.RESIDENT[n]) for n in ss.RESIDENT_GAPS]
         cls.L = staticmethod(relayout.linked)
+        import soundtrack_pick
+        import soundtrack_songs
+        cls.saved_level = soundtrack_pick.song_ram() + 4 + soundtrack_songs.CPU_LEVEL_AT   # the save tail's byte
 
     def machine(self, game_type=2, marker=0, state=CHOOSING, p1=C_DECIDED, p2=C_CHOOSING, pad1=ANALOG, pad2=NO_PAD,
-                held=0, pressed=0, held2=0x1111, pressed2=0x2222, cpu=1, saved=0, override=(0xFF, 0xFF), level=(0, 70)):
+                held=0, pressed=0, held2=0x1111, pressed2=0x2222, cpu=1, saved=0, override=(0xFF, 0xFF), level=(0, 70),
+                kept=0):
         from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN, UC_HOOK_CODE
         u = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 + UC_MODE_LITTLE_ENDIAN)
         u.mem_map(0, 0x200000)
@@ -66,6 +70,7 @@ class VersusCpu(unittest.TestCase):
         put(self.L(0x800606FC), struct.pack('<2H', pad1, pad2))
         put(STATE, bytes((cpu, saved)))
         put(OVERRIDE, bytes(override))
+        put(self.saved_level, bytes((kept,)))
         self.u = u
         return self
 
@@ -100,6 +105,15 @@ class VersusCpu(unittest.TestCase):
             self.machine(cpu=3, pad2=pad2, pressed2=pressed2, held=RIGHT, pressed=RIGHT).go()
             self.assertEqual(self.cpu(), 1, pad2)
             self.assertEqual(self.pads(), (0, 0, RIGHT, RIGHT))
+
+    def test_the_last_cpu_level_is_kept_in_the_save_tail(self):
+        # every select opens both CPU LEVEL boxes on the kept level (30 on a card that never had one)
+        for kept, want in ((0, 30), (60, 60), (95, 30), (5, 30)):
+            self.machine(state=SETUP, p1=C_CHOOSING, p2=C_CHOOSING, pad2=NO_PAD, cpu=0, level=(0, 0), kept=kept).go()
+            self.assertEqual((self.get(CURSORS + 0x1D, 1)[0], self.get(CURSORS + 0x3D, 1)[0]), (want, want), kept)
+        # a CPU locked at a level keeps it there for the card
+        self.machine(p2=C_DECIDED, level=(0, 80), kept=30).go()
+        self.assertEqual(self.get(self.saved_level, 1)[0], 80)
 
     def test_the_cpus_choice_locks_it_at_its_cpu_level(self):
         self.machine(p2=C_DECIDED, level=(0, 70)).go()

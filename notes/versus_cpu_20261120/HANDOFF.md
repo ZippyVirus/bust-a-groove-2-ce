@@ -293,3 +293,46 @@ controller pressing any button takes it back; "the project site" = the Lettering
   the planner re-placed helpers after IconGrid_DrawCursor), `tools/select_soundtrack.py --apply` (preloader).
 - The large 1P/2P emblem on the portraits still says 1P/2P (only its colour greys for a CPU side); the user asked for
   the cursor text.
+
+# Round 4, 2026-11-22: CPU level kept on the card, "Random", P1's mark, the "Cpu" portrait emblem
+
+User (verbatim): "Ensure that the selected cpu level persists through saves, as in when you go select the cpu level in the
+menu, the cursor is already highlighted on the last selected cursor / Only the R in random should be capitalized. Also,
+the capital D here looks broken anyways / The 01/04 on the top left of the first character should be a couple of pixels
+to the left. And remember that the 2p should say CPU on its cursor on its portrait. Remember to use Tengoku mix to
+generate it. Only the C should be capitalized, and it should be in the same font. You can reuse the the lowercase p in 2p"
+
+## Changes (all NEW CE)
+
+1. CPU level on the card: the save tail (Song_Ram + 4; soundtrack_pick.c packs it into each card record at +0x94)
+   grows 52 -> 56 bytes (tools/soundtrack_songs.py TAIL_SIZE; CAPACITY stays 51 entries); byte CPU_LEVEL_AT 52 (record
+   +0xC8, always zero on older cards) = the last locked CPU level. Versus_Update: every select seeds both cursors'
+   level from it (30 when 0 or out of 10..90); a lock writes it. vs_save (gap c): at the select's exit fade (match or
+   title), dark frame, a level changed in this select is saved to the card with the SOUNDTRACK screen's save() (its
+   update() snapshots the tail on entry in VERSUS too). A level set and kept without leaving the select is saved at the
+   next exit.
+2. RANDOM's name: "Random" (tools/random_name_art.py TEXT; same preset, palette and VRAM place).
+3. P1's variant number 2 pixels further left (select_variants.c MARK_LEFT_EDGE 12; MARK_EDGE 14 stays for ALT on the
+   right). In DuckStation's default overscan crop the left edge of its first digit is now just cut.
+4. Portrait emblem "Cpu" for the CPU side (P1 or P2): tools/cpu_emblem_art.py renders C and u with the Lettering
+   Studio's Tengoku Mix renderer (fill, boxes 30x20 and 24x16) mapped onto the emblem's inks (outline 15, yellow ramp
+   10..13), committed as tools/assets/select/cpu_emblem_glyphs.json; tools/versus_level_art.py emblems() composes them on
+   the retail emblem (its p kept, the digit's yellow turned outline black, C at x 18 / 21, u at 67, 3) and uploads the
+   two "Cpu" emblems and the two retail ones to x 832..879, y 64..119; versus_players.c tags() copies the CPU side's
+   "Cpu" emblem (else the retail one) over the emblems (VRAM 534,320 / 534,348) every VERSUS frame (prim 32 words). Tag
+   tables moved to gap q (gap t room). Art child cap 0x5000.
+5. Tests: test_versus_cpu 13 (the kept level: seeding, out-of-range values, the lock writing it), test_versus_join 9
+   (emblem sources per side, emblem uploads and the kept p).
+
+## Build and runtime (round 4)
+
+- `BAG2_build/tests/vsjoin-3` (before the card save at exit): gate passed; runtime `persist`: entry tail 0 -> box 30,
+  locked at 60 (tail 60), back to the title and VERSUS again: both cursors 60, the box opens on 60; P2's "Cpu" emblem
+  (`vj_persist_60`). `card`: the SOUNDTRACK screen did not save (its snapshot already held the new level), cold boot
+  read 0: hence item 1's vs_save.
+- `BAG2_build/tests/vsjoin-4` (final): gate passed (`build9.log`), BAG1 compatibility passed for all 12 ports, BIN sha256
+  `7ec721b74543ab8ec4d0bdbe85475696312a9bdd31e5626c7c0f3bbac01565e5`. Runtime: `card`: locked at 80, back to the title
+  (the exit saved: the private card changed), cold boot: tail 80; `persist` after that cold boot: entry level 80 on both
+  cursors, the box opens on 80; `square` ([Pad2] DigitalController): P1 Square -> CPU, P1's "Cpu" emblem and grey tags
+  (`vj_sq_p1_level`), P1's box opened on 80, locked at 90 (P1 override 0x5A), the match ran. The private card was
+  restored from BAG2_build/memorycards/BAG2CE.mcd (7322A7FB) and [Pad2] set back to None.

@@ -36,7 +36,11 @@
  *     other player then picks for it after its own pick: command mode, then the CPU LEVEL box);
  *   - waiting: P1's decided dancer makes P2 the CPU;
  *   - the CPU's cursor decided: locked, its override = the level its CPU LEVEL box chose (the cursor's byte +1D,
- *     stage_id, which only the stage cursor uses; 30 at first), over any DEBUG > CPU LEVEL value.
+ *     stage_id, which only the stage cursor uses), over any DEBUG > CPU LEVEL value. That level is also kept in the
+ *     save tail (Song_Ram + 4, byte SONG_CPU_LEVEL: tools/soundtrack_songs.py CPU_LEVEL_AT; the card stores the tail in
+ *     each record, soundtrack_pick.c), and every select opens both boxes on it (30 when never set; user 2026-11-22:
+ *     "Ensure that the selected cpu level persists through saves"); a level changed in this select is written to the
+ *     card at the exit fade's dark frame (save(), as the SOUNDTRACK screen does).
  * Pads (route): while the player has decided on the grid, its controller steers the CPU (Triangle on the CPU's grid
  * steps the player back); on the stage select (and while the icons fly back) the player's back button is the CPU's, so
  * the native stage select returns the CPU's cursor; otherwise the CPU side's pad words are cleared.
@@ -109,11 +113,13 @@ static COMPACT GAP("c") void quad(u32 xy0, u32 xy1, int uv, int wh, u32 ct, u32 
  * while that side is the CPU (P2 also while it waits): the portrait tags' CLUT (512,481) entries 1..10 (P1's red streak
  * 1, 3, 6, 8; P2's blue 4, 9) and the grid tags' (528,485) entries 2..9 (P1's tag 2, 5, 8; P2's 3, 4, 6). Then each grid
  * tag's texels: its CPU tag while its side is the CPU, else its retail tag again. Until 2026-11-22 tag_colours (P2's
- * colours only). The sheet words are the disc's: a change to the select UI sheet's palettes must update them. */
-static const u16 tag_sheet[18] __attribute__((section(".rodata.gap.t"))) = {
+ * colours only). Since 2026-11-22 (user: "the 2p should say CPU on its cursor on its portrait") the portrait emblems too:
+ * the CPU side's "Cpu" (Tengoku Mix C and u with the emblem's own p, tools/cpu_emblem_art.py), else the retail one. The
+ * sheet words are the disc's: a change to the select UI sheet's palettes must update them. */
+static const u16 tag_sheet[18] __attribute__((section(".rodata.gap.q"))) = {
     0x0407, 0x1084, 0x080F, 0x48C0, 0x397A, 0x0C17, 0x2D6B, 0x101F, 0x7520, 0x01B0,   /* portrait 1..10 */
     0x51DF, 0x69D2, 0x6D2C, 0x28B6, 0x7B5A, 0x1A7A, 0x673F, 0x1F3F };                /* grid 2..9 */
-static const u16 tag_grey[18] __attribute__((section(".rodata.gap.t"))) = {
+static const u16 tag_grey[18] __attribute__((section(".rodata.gap.q"))) = {
     0x1084, 0, 0x2108, 0x2529, 0, 0x318C, 0, 0x4210, 0x4210, 0,
     0x4E73, 0x4E73, 0x39CE, 0x39CE, 0x6F7B, 0, 0x6F7B, 0 };
 #define TAG_P1           (1u << 0 | 1u << 2 | 1u << 5 | 1u << 7 | 1u << 10 | 1u << 13 | 1u << 16)
@@ -121,7 +127,7 @@ static const u16 tag_grey[18] __attribute__((section(".rodata.gap.t"))) = {
 
 static COMPACT GAP("t") void tags(int v)
 {
-    u32 *p = prim(24, OT(0x190)), grey = (v & V_P1 ? TAG_P1 : v ? TAG_P2 : 0);
+    u32 *p = prim(32, OT(0x190)), grey = (v & V_P1 ? TAG_P1 : v ? TAG_P2 : 0);
     u16 *h = (u16 *)&p[4];
     int k;
 
@@ -142,7 +148,13 @@ static COMPACT GAP("t") void tags(int v)
     p[18] = VS_TAG_DST;
     p[22] = VS_TAG_DST + 0x80000;
     p[19] = p[23] = VS_TAG_SIZE;
-    p[24] = 0x01000000u;
+    p[24] = p[28] = 0x80000000u;                      /* the portrait emblems: "Cpu" or the retail "1p" / "2p" */
+    p[25] = v & V_P1 ? VS_EMBLEM_CPU1 : VS_EMBLEM_1P;
+    p[29] = v && !(v & V_P1) ? VS_EMBLEM_CPU2 : VS_EMBLEM_2P;
+    p[26] = VS_EMBLEM_DST;
+    p[30] = VS_EMBLEM_DST + 0x1C0000;
+    p[27] = p[31] = VS_EMBLEM_SIZE;
+    p[32] = 0x01000000u;
 }
 
 /* grow 1..8: P2's portrait (Comet's, uploaded at the join) and Comet's panel colour, grow / 8 of their size about the
@@ -212,42 +224,56 @@ static COMPACT GAP("s") void route(int side, int state)
     s[0] = s[1] = 0;
 }
 
+/* The select's exit fade (a match or the title), at its dark frame: a CPU level changed in this select goes to the card
+ * now, as the SOUNDTRACK screen saves its weights (save(); st.snapshot: the tail on entry, taken by update()). */
+static COMPACT GAP("c") void vs_save(void)
+{
+    if (SCREEN.exiting && SCREEN.fade_timer >= 16 && !st.saved) {
+        st.saved = 1;
+        if (TAIL[SONG_CPU_LEVEL] != st.snapshot[SONG_CPU_LEVEL])
+            save();
+    }
+}
+
 /* o: the CPU LEVEL override bytes (800527FC: [0] P1, [1] P2; 0xFF = OFF), from versus_cpu.c. */
 COMPACT __attribute__((noinline, section(".text.gap.s.first"))) void Versus_Update(u8 *o)
 {
     SelectCursor *c = CURSORS;
     u8 *v = VCPU;
-    int state = SCREEN.state, side = v[0] & V_P1 ? 0 : 1, st = v[0] & 0xF, k;
+    int state = SCREEN.state, side = v[0] & V_P1 ? 0 : 1, mode = v[0] & 0xF, k;
     u16 *p;
 
-    if (st == V_LOCKED && c[side].state == C_CHOOSING) {   /* the CPU's dancer open again (backed out of the stage) */
+    if (mode == V_LOCKED && c[side].state == C_CHOOSING) {   /* the CPU's dancer open again (backed out of the stage) */
         o[side] = v[1];
-        st = V_CPU;
+        mode = V_CPU;
     }
     if (state == S_SETUP) {                           /* every select: P2 waits, hidden */
-        st = V_WAITING;
+        mode = V_WAITING;
         side = 1;
+        k = TAIL[SONG_CPU_LEVEL];                     /* both CPU LEVEL boxes open on the last level chosen */
+        c[0].stage_id = c[1].stage_id = (unsigned)(k - 10) <= 80 ? k : LEVEL_FIRST;
     }
     p = PADW(side);
     k = PAD_STATUS(side);
-    if ((st & 1) && p[1] && !(k & 0xFF) && (0x90 >> (k >> 12) & 1)) {
-        st = V_HUMAN;                                 /* the CPU side's own controller: its player again */
+    if ((mode & 1) && p[1] && !(k & 0xFF) && (0x90 >> (k >> 12) & 1)) {
+        mode = V_HUMAN;                                 /* the CPU side's own controller: its player again */
         p[0] = p[1] = 0;
     }
-    for (k = 0; k < 2 && st == V_HUMAN; k++)          /* Square while choosing: that side to the CPU */
+    for (k = 0; k < 2 && mode == V_HUMAN; k++)          /* Square while choosing: that side to the CPU */
         if ((PADW(k)[1] & PAD_SQUARE) && c[k].state == C_CHOOSING) {
             side = k;
-            st = V_CPU;
+            mode = V_CPU;
             PADW(k)[1] = 0;
         }
-    if (st == V_WAITING && c[0].state == C_DECIDED)
-        st = V_CPU;                                   /* P1 chosen: the CPU takes P2 */
-    if (st == V_CPU && c[side].state == C_DECIDED) {
-        st = V_LOCKED;                                /* its dancer, command mode and CPU LEVEL chosen */
+    if (mode == V_WAITING && c[0].state == C_DECIDED)
+        mode = V_CPU;                                   /* P1 chosen: the CPU takes P2 */
+    if (mode == V_CPU && c[side].state == C_DECIDED) {
+        mode = V_LOCKED;                                /* its dancer, command mode and CPU LEVEL chosen */
         v[1] = o[side];
-        o[side] = c[side].stage_id;
+        o[side] = TAIL[SONG_CPU_LEVEL] = c[side].stage_id;   /* kept in the save tail: the card keeps it */
     }
-    v[0] = (u8)(st ? st | (side ? 0 : V_P1) : 0);
-    if (st)
+    v[0] = (u8)(mode ? mode | (side ? 0 : V_P1) : 0);
+    if (mode)
         route(side, state);
+    vs_save();
 }

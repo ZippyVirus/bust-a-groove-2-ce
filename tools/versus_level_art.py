@@ -37,6 +37,13 @@ TITLE_V, DIGITS_V = 0, 8                # rows inside the page (u 0 for each)
 TAG_V = {'cpu1': 20, '1p': 28, 'cpu2': 36, '2p': 44}   # the tags, 5 words x 8 rows each at u 0
 BLANK_CLUT_XY = (PAGE_X, 56)            # 16 entries; CLUT id = y << 6 | x >> 4
 TAG_RECT = (544, 376, 5, 8)             # the 1P tag in VRAM (sheet x 534 + u 40 / 4, y 376); the 2P tag 8 rows lower
+# The portrait emblems (entry 13 child 2, VRAM 534,320: 1p rows 320..347, 2p 348..375; 2026-11-22, user: "the 2p should
+# say CPU on its cursor on its portrait"): each side's "Cpu" version and a copy of its own, 24 words x 28 rows each, in
+# x 832..879, y 64..119 (free on all three screens checked: notes/versus_cpu_20261120/runtime/vram_vs_*.txt).
+EMBLEM_XY = {'cpu1': (832, 64), '1p': (856, 64), 'cpu2': (832, 92), '2p': (856, 92)}
+EMBLEM_RECT = (534, 320, 24, 28)        # the 1p emblem; the 2p emblem 28 rows lower
+EMBLEM_C_X = (18, 21)                   # the C's left column over each side's digit (P1's p starts 3 columns further left)
+EMBLEM_U_XY = (67, 3)
 DIGIT_W = 12                            # digit cell (outline included), 10 rows
 TITLE_ROWS = 6
 
@@ -176,6 +183,27 @@ def tags():
     return out
 
 
+def emblems():
+    """{'cpu1', '1p', 'cpu2', '2p'}: 28x96 indices. "Cpu": the retail emblem's p, its digit's fill turned into outline
+    black (15), the Tengoku Mix C over the digit and u after the p (tools/cpu_emblem_art.py glyphs)."""
+    import cpu_emblem_art
+    px, _ = sheet(2)
+    g = cpu_emblem_art.glyphs()
+    out = {}
+    for side in (0, 1):
+        own = px[28 * side:28 * side + 28].copy()
+        e = own.copy()
+        digit = np.isin(e, (10, 11, 12, 13))
+        digit[:, 49:] = False                     # the yellow left of the p (column 49 on)
+        e[digit] = 15
+        for ch, (x, y) in (('C', (EMBLEM_C_X[side], 1)), ('u', EMBLEM_U_XY)):
+            h, w = g[ch].shape
+            m = g[ch] != 0
+            e[y:y + h, x:x + w][m] = g[ch][m]
+        out[f'cpu{side + 1}'], out[f'{side + 1}p'] = e, own
+    return out
+
+
 def blank_clut():
     """The command box's CLUT row 0 with the words (6..14) as the interior (1) and the header ink (4, 15) as the teal
     (2): the box frame, header band and interior alone."""
@@ -199,7 +227,10 @@ def uploads():
     for v, px in [(TITLE_V, t), (DIGITS_V, d)] + [(TAG_V[k], tag[k]) for k in TAG_V]:
         words = pack4(px)
         out.append(((PAGE_X, PAGE_Y + v, words.shape[1], words.shape[0]), words.tobytes()))
-    out.append(((*BLANK_CLUT_XY, 16, 1), blank_clut().astype('<u2').tobytes()))
+    for k, px in emblems().items():
+        words = pack4(px)
+        out.append(((*EMBLEM_XY[k], words.shape[1], words.shape[0]), words.tobytes()))
+    out.append(((*BLANK_CLUT_XY, 16, 1), blank_clut().astype('<u2').tobytes()))   # last (tests rely on it)
     return out
 
 
@@ -218,7 +249,13 @@ def header():
         f'#define VS_TAG_SRC        0x{PAGE_Y + TAG_V["cpu1"]:04X}{PAGE_X:04X}u   /* GP0 80 source (y << 16 | x): '
         f'P1\'s CPU tag; + 0x80000 its own, + 0x100000 P2\'s CPU tag, + 0x180000 its own */',
         f'#define VS_TAG_DST        0x{TAG_RECT[1]:04X}{TAG_RECT[0]:04X}u   /* the 1P tag; + 0x80000 the 2P tag */',
-        f'#define VS_TAG_SIZE       0x{TAG_RECT[3]:04X}{TAG_RECT[2]:04X}u', ''])
+        f'#define VS_TAG_SIZE       0x{TAG_RECT[3]:04X}{TAG_RECT[2]:04X}u',
+        f'#define VS_EMBLEM_CPU1    0x{EMBLEM_XY["cpu1"][1]:04X}{EMBLEM_XY["cpu1"][0]:04X}u   /* GP0 80 sources (y << 16 | x) */',
+        f'#define VS_EMBLEM_1P      0x{EMBLEM_XY["1p"][1]:04X}{EMBLEM_XY["1p"][0]:04X}u',
+        f'#define VS_EMBLEM_CPU2    0x{EMBLEM_XY["cpu2"][1]:04X}{EMBLEM_XY["cpu2"][0]:04X}u',
+        f'#define VS_EMBLEM_2P      0x{EMBLEM_XY["2p"][1]:04X}{EMBLEM_XY["2p"][0]:04X}u',
+        f'#define VS_EMBLEM_DST     0x{EMBLEM_RECT[1]:04X}{EMBLEM_RECT[0]:04X}u   /* the 1p emblem; + 0x1C0000 the 2p */',
+        f'#define VS_EMBLEM_SIZE    0x{EMBLEM_RECT[3]:04X}{EMBLEM_RECT[2]:04X}u', ''])
 
 
 def preview(path):

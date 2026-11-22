@@ -60,6 +60,8 @@
 #define MARK_Y           10      /* from the portrait's top: the first lines shown are 8.. */
 #define MARK_EDGE        14      /* ... and at least this far inside the screen's left and right edges: the overscan
                                     crop hides ~8 columns there (runtime 2026-11-21: "02/04" lost its 0 at inset 6) */
+#define MARK_LEFT_EDGE   12      /* ... the left one 2 pixels further out (user 2026-11-22: "The 01/04 on the top left of
+                                    the first character should be a couple of pixels to the left") */
 /* NEW CE 2026-11-21 (user): the last free cell, object 23, is RANDOM in the ONE PLAYER and VERSUS selects
  * (CharacterSelect_LoadUnlocks unlocks it only there). Its portrait cycles through the dancers at the RANDOM stage's
  * pace (StageCursor_Input: a new stage every 4th frame); its name is RANDOM in the stage select's own lettering (the
@@ -360,7 +362,7 @@ static EXT3 void draw_marks(int side,const SelectVariant *v,int number,int total
                       HINT_PALETTE + 1, 0, FONT, "TEMP ART");
     text[0]='0'+number/10; text[1]='0'+number%10; text[2]='/';
     text[3]='0'+total/10; text[4]='0'+total%10; text[5]=0;
-    if(left<MARK_EDGE)left=MARK_EDGE;
+    if(left<MARK_LEFT_EDGE)left=MARK_LEFT_EDGE;
     if(right>512-MARK_EDGE)right=512-MARK_EDGE;
     draw_small_text(text,left,0,p->y+MARK_Y,HINT_PALETTE,16);
     if(v && (v->costume&1))draw_small_text("ALT",right,2,p->y+MARK_Y,HINT_PALETTE,16);

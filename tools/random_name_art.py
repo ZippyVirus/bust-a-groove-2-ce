@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 TIM = ROOT / 'tools/assets/select/random_name.tim'
 META = ROOT / 'tools/assets/select/random_name.json'
-TEXT, WIDTH, HEIGHT = 'RANDOM', 176, 34
+TEXT, WIDTH, HEIGHT = 'Random', 176, 34     # 'RANDOM' until 2026-11-22 (user: "Only the R in random should be capitalized")
 XY = (960, 420)                                    # VRAM words: page 31 (960, 256), v 164
 
 

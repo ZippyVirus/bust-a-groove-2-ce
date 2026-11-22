@@ -17,6 +17,13 @@ square ([Pad2] DigitalController, 2026-11-22 "Square ... back to a CPU, even for
       P2 picks; controller 2 steers P1 to Strike, its command box, the CPU LEVEL box on the left, Down, Cross: locked
       (0x12, P1's override 40); the stage select, the match with P1 the CPU.
 onep  (ONE PLAYER): the RANDOM cell's Tengoku Mix name (screenshot), the 1P select loading as before.
+persist ([Pad2] None, 2026-11-22 "the selected cpu level persists ... the cursor is already highlighted on the last
+      selected"): P1 picks, the CPU's command box, CPU LEVEL at 30 (or the kept level), Up/Down to 60, Cross: locked at 60
+      (save tail byte 52 = 60); the CPU's "Cpu" emblem (screenshot); back out to the title, VERSUS again: both cursors'
+      level 60, the box opens on 60 (screenshot).
+card  ([Pad2] None): the CPU locked at a level other than the kept one, back to the title, Options > SOUND OPTION >
+      SOUNDTRACK and out again (that screen writes the card when the save tail changed, and the level is in the tail),
+      then a cold boot: the tail's level after the card load (the private card changes; restore it afterwards).
 Screenshots shots/vj_*, results appended to vsjoin_rt.json.
 """
 import json, struct, sys, time
@@ -207,6 +214,92 @@ def square_case():
     return out
 
 
+def tail_level():
+    import soundtrack_pick, soundtrack_songs
+    return rt(soundtrack_pick.song_ram() + 4 + soundtrack_songs.CPU_LEVEL_AT, 1)[0]
+
+
+def to_cpu_box():
+    tap('Cross', .8); tap('Cross', 1.2)                         # P1: Heat, decided; the CPU grows in
+    tap('Cross', 1.0)                                           # the CPU's dancer (Comet): its command box
+    tap('Cross', 1.0)                                           # its difficulty: the CPU LEVEL box
+
+
+def persist_case():
+    out = dict(case='persist', image=str(drv.CUE))
+    to_select()
+    out['entry'] = dict(p2(), tail=tail_level())
+    to_cpu_box()
+    out['box'] = p2()
+    for _ in range(6):
+        if p2()['level'] >= 60:
+            break
+        tap('Down', .4)
+    out['at60'] = p2()
+    shot('vj_persist_60', SHOTS)
+    tap('Cross', 1.5)
+    out['locked'] = dict(p2(), tail=tail_level())
+    shot('vj_persist_emblem', SHOTS)
+    for _ in range(3):                                          # stage select -> CPU back -> P1 back -> the title
+        tap('Triangle', 1.2)
+    until = time.monotonic() + 20
+    while time.monotonic() < until and read(STATE) == 13:
+        time.sleep(.3)
+    out['left'] = dict(state=read(STATE), tail=tail_level())
+    time.sleep(2)
+    for _ in range(20):
+        if read(STATE) == 7:
+            break
+        tap('Start', .6)
+    tap('Down', .4)
+    tap('Cross', 1.5)
+    wait(STATE, 13, 20)
+    time.sleep(1.5)
+    out['again'] = dict(p2(), p1_level=rt(CURSORS + 0x1D, 1)[0], tail=tail_level())
+    to_cpu_box()
+    out['box_again'] = p2()
+    shot('vj_persist_again', SHOTS)
+    return out
+
+
+def card_case():
+    sys.path.insert(0, str(ME.parents[2] / 'notes/soundtrack_menu_20261118/runtime'))
+    import st
+    out = dict(case='card', image=str(drv.CUE))
+    to_select()
+    to_cpu_box()
+    want = 80 if p2()['level'] != 80 else 50
+    for _ in range(9):
+        lv = p2()['level']
+        if lv == want:
+            break
+        tap('Down' if lv < want else 'Up', .4)
+    tap('Cross', 1.5)
+    out['locked'] = dict(p2(), tail=tail_level(), want=want)
+    for _ in range(3):
+        tap('Triangle', 1.2)
+    until = time.monotonic() + 20
+    while time.monotonic() < until and read(STATE) == 13:
+        time.sleep(.3)
+    time.sleep(2)
+    for _ in range(20):
+        if read(STATE) == 7:
+            break
+        tap('Start', .6)
+    time.sleep(1)
+    st.to_sound_options(0)
+    st.open_soundtrack()
+    tap('Triangle', 1.0)                                        # leave: the card save at the exit fade's dark frame
+    until = time.monotonic() + 30
+    while time.monotonic() < until and read(STATE) == 13:
+        time.sleep(.3)
+    time.sleep(4)
+    out['left_soundtrack'] = dict(state=read(STATE), tail=tail_level())
+    boot(speed=3)                                               # cold boot: the card load fills the tail
+    out['after_boot'] = dict(tail=tail_level())
+    return out
+
+
 def onep_case():
     out = dict(case='onep', image=str(drv.CUE))
     boot(speed=3)
@@ -226,7 +319,8 @@ if __name__ == '__main__':
     SHOTS.mkdir(exist_ok=True)
     path = ME / 'vsjoin_rt.json'
     log = json.loads(path.read_text()) if path.exists() else []
-    r = dict(human=human_case, square=square_case, onep=onep_case).get((sys.argv[1:] or ['cpu'])[0], cpu_case)()
+    r = dict(human=human_case, square=square_case, onep=onep_case, persist=persist_case, card=card_case).get(
+        (sys.argv[1:] or ['cpu'])[0], cpu_case)()
     print(json.dumps(r))
     log.append(r)
     path.write_text(json.dumps(log, indent=1) + '\n', newline='\n')

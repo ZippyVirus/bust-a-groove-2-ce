@@ -104,6 +104,7 @@ class Join(unittest.TestCase):
         """The tags' packet: (portrait CLUT entries 1..10, grid entries 2..9, 1P tag source, 2P tag source)."""
         w = next(w for c, w in self.all_prims(m) if c == 0xA0)
         h = struct.unpack('<10H', struct.pack('<5I', *w[3:8])), struct.unpack('<8H', struct.pack('<4I', *w[11:15]))
+        self.emblems = w[24], w[28]                                  # the portrait emblems' sources
         return h[0], h[1], w[16], w[20]
 
     def prims(self, m):
@@ -232,6 +233,8 @@ class Join(unittest.TestCase):
             self.assertEqual(grid[0] == 0x4E73, p1g, cpu)            # P1's tag fill (entry 2)
             self.assertEqual(src1 >> 16, art.TAG_V['cpu1' if p1g else '1p'], cpu)
             self.assertEqual(src2 >> 16, art.TAG_V['cpu2' if p2g else '2p'], cpu)
+            want = [art.EMBLEM_XY[k][1] << 16 | art.EMBLEM_XY[k][0] for k in ('cpu1' if p1g else '1p', 'cpu2' if p2g else '2p')]
+            self.assertEqual(list(self.emblems), want, cpu)
 
     def test_square_and_join_sounds(self):
         m = self.frame(self.machine(0, CHOOSING))
@@ -261,8 +264,17 @@ class Join(unittest.TestCase):
         self.assertLessEqual(art.values().shape[1], 255)
         rects = [r for r, _ in art.uploads()]
         for x, y, w, h in rects[:-1]:                              # page 13: empty on the VERSUS and SOUNDTRACK selects
-            self.assertTrue(832 <= x and x + w <= 896 and y + h <= 64, (x, y, w, h))
+            self.assertTrue(832 <= x and x + w <= 896 and y + h <= 120, (x, y, w, h))
         self.assertEqual(rects[-1], (832, 56, 16, 1))
+        for k, (x, y) in art.EMBLEM_XY.items():                    # the emblems: 24 x 28 in x 832..879, y 64..119
+            self.assertIn((x, y, 24, 28), rects, k)
+            self.assertTrue(x + 24 <= 880 and y + 28 <= 120, k)
+        e = art.emblems()
+        px, _ = art.sheet(2)
+        for side in (0, 1):
+            self.assertEqual(e[f'{side + 1}p'].tolist(), px[28 * side:28 * side + 28].tolist())   # retail, restored
+            self.assertEqual(e[f'cpu{side + 1}'][:, 52:66].tolist() == px[28 * side:28 * side + 28, 52:66].tolist(),
+                             True, side)                                                       # its own p kept
 
 
 if __name__ == '__main__':
