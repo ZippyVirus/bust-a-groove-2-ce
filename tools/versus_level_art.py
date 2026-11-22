@@ -1,0 +1,264 @@
+"""VERSUS CPU art (NEW CE, 2026-11-22, user): the CPU LEVEL box's title, its 10..90 digits and the CPU cursor tag.
+
+User request: "When the cursor is a cpu, the cursor text should say "CPU" in the same Tengoku mix font, size, and color.
+After choosing a cpus difficulty (Easy, Normal, or Mix), another box appears (in the same style) titled "CPU LEVEL"
+(ensure the sizing works). By default, the cursor is selected on 30. But the options range from 10-90."
+
+Everything is drawn here in the select UI sheet's own pixel styles and palettes (BUST2.BIN entry 13, decompressed):
+  - child 10, the command box (112x56 4bpp, VRAM 608,336, CLUTs 512,487..489: one row per mode; SelectUiSprites[9]).
+    Its header lettering ("COMMAND", 6 rows: index 15 ink, 4 its light edge, on the teal 2) gives the style of the
+    CPU LEVEL title; its words (EASY/NORMAL/MIX, 10 rows: 9 outline, 10 edge, 11 fill for NORMAL, which CLUT row 0
+    shows yellow on red and row 1 grey) give the style of the digits. The box itself is the command box drawn with
+    BLANK_CLUT: row 0 with the words' and the header ink's entries turned into the interior's and the header's colour,
+    so the frame, header band and translucent interior stay the retail pixels.
+  - child 7, the cursor sheet (60x24 4bpp, VRAM 534,376, CLUT 528,485; SelectUiSprites[6]): the 20x8 1P / 2P tags at
+    u 40, v 0 / 8. Each side's CPU tag is its own tag's box with CPU in its letters' inks (1P: 1 white, 8 shade on the
+    pink 2; 2P: 1 white, 6 shade on the blue 3), so the grey the VERSUS code gives a CPU side's tag palette entries
+    (select_soundtrack/versus_players.c) applies to it unchanged; copies of the retail tags put them back.
+The pieces travel in the SOUNDTRACK art child (tools/select_soundtrack.py art_layout) to VRAM that the VERSUS select
+leaves empty (notes/versus_cpu_20261120/runtime/vram_vs.py, both the choosing state and the stage select: x 752..895,
+y 0..119 empty) and the SOUNDTRACK screen too (notes/soundtrack_menu_20261118/runtime/vram_map.txt: x 816..895, y
+0..68; it holds texels at 768..815, so page 12 was left on 2026-11-22): page 13 (832, 0).
+
+    python tools/versus_level_art.py      # writes notes/versus_cpu_20261120/art/preview.png
+"""
+import struct
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+
+PAGE_X, PAGE_Y = 832, 0                 # VRAM words: 4-bit texture page 13 of the upper half (tpage 13)
+TPAGE = PAGE_X // 64 | PAGE_Y // 256 << 4
+TITLE_V, DIGITS_V = 0, 8                # rows inside the page (u 0 for each)
+TAG_V = {'cpu1': 20, '1p': 28, 'cpu2': 36, '2p': 44}   # the tags, 5 words x 8 rows each at u 0
+BLANK_CLUT_XY = (PAGE_X, 56)            # 16 entries; CLUT id = y << 6 | x >> 4
+TAG_RECT = (544, 376, 5, 8)             # the 1P tag in VRAM (sheet x 534 + u 40 / 4, y 376); the 2P tag 8 rows lower
+DIGIT_W = 12                            # digit cell (outline included), 10 rows
+TITLE_ROWS = 6
+
+# "CPU LEVEL" in the COMMAND header's lettering: C from the retail art (columns 9..18), the rest drawn to match its
+# weight (four-pixel stems, two- or three-pixel bowls, light edge '+').
+TITLE_GLYPHS = {
+    'C': ['  +#####++',
+          ' ####++###',
+          '+##+      ',
+          '+##+      ',
+          ' ####++###',
+          '  +#####++'],
+    'P': ['########+',
+          '####   ##',
+          '####   ##',
+          '#######+ ',
+          '####     ',
+          '####     '],
+    'U': ['####   ###',
+          '####   ###',
+          '####   ###',
+          '####   ###',
+          '+###++###+',
+          ' +######+ '],
+    'L': ['####    ',
+          '####    ',
+          '####    ',
+          '####    ',
+          '####    ',
+          '########'],
+    'E': ['#########',
+          '####     ',
+          '#######  ',
+          '####     ',
+          '####     ',
+          '#########'],
+    'V': ['####    ###',
+          '####    ###',
+          '+###   ###+',
+          ' +###+###+ ',
+          '  +#####+  ',
+          '   +###+   '],
+}
+TITLE_GAP, TITLE_SPACE = 2, 5
+
+# Digit cores (10x8, four-pixel stems) for the 10..90 values; outline and edge are added as the NORMAL word has them.
+DIGIT_CORES = {
+    '0': ['.########.', '####..####', '####..####', '####..####', '####..####', '####..####', '####..####', '.########.'],
+    '1': ['..#####...', '.######...', '...####...', '...####...', '...####...', '...####...', '...####...', '...####...'],
+    '2': ['.########.', '####..####', '......####', '...######.', '.######...', '####......', '####......', '##########'],
+    '3': ['#########.', '......####', '......####', '..#######.', '......####', '......####', '......####', '#########.'],
+    '4': ['####..####', '####..####', '####..####', '##########', '......####', '......####', '......####', '......####'],
+    '5': ['##########', '####......', '####......', '#########.', '......####', '......####', '####..####', '.########.'],
+    '6': ['.########.', '####......', '####......', '#########.', '####..####', '####..####', '####..####', '.########.'],
+    '7': ['##########', '......####', '......####', '.....####.', '....####..', '....####..', '....####..', '....####..'],
+    '8': ['.########.', '####..####', '####..####', '.########.', '####..####', '####..####', '####..####', '.########.'],
+    '9': ['.########.', '####..####', '####..####', '####..####', '.#########', '......####', '......####', '.########.'],
+}
+
+# The CPU tag's letters in the 1P / 2P tags' lettering (five rows, '#' white = 1, '+' light shade = 6), on the 2P tag's
+# own box (rows 8..15 of the sheet's tag column); 16 columns between the box's two-pixel left edge and its right edge.
+CPU_LETTERS = ['+###  ####+ ## ##',
+               '###   ### # ## ##',
+               '##    ####+ ## ##',
+               '###   ###   ## ##',
+               '+###  ###   +###+']
+
+
+def sheet(child):
+    """(indices HxW, CLUT rows) of entry 13's 4-bit child."""
+    from bpe import decompress
+    from bust2inv import table
+    data = (ROOT / 'extracted/USA/BUST2.BIN').read_bytes()
+    off, size = table(data)[13]
+    pack = decompress(data[off:off + size])
+    off, size = table(pack)[child]
+    t = pack[off:off + size]
+    s, _, _, cw, ch = struct.unpack_from('<I4H', t, 8)
+    clut = np.frombuffer(t[20:8 + s], '<u2').reshape(ch, cw).copy()
+    p = 8 + s
+    _, _, _, w, h = struct.unpack_from('<I4H', t, p)
+    raw = np.frombuffer(t[p + 12:p + 12 + w * 2 * h], np.uint8).reshape(h, w * 2)
+    px = np.empty((h, w * 4), np.uint8)
+    px[:, ::2], px[:, 1::2] = raw & 15, raw >> 4
+    return px, clut
+
+
+def title():
+    """'CPU LEVEL', TITLE_ROWS x width: 15 ink, 4 edge, 0 clear (the blanked header's teal shows)."""
+    cols = []
+    for k, ch in enumerate('CPU LEVEL'):
+        if ch == ' ':
+            cols.append(np.zeros((TITLE_ROWS, TITLE_SPACE), np.uint8))
+            continue
+        g = np.array([[{'#': 15, '+': 4, ' ': 0}[c] for c in row] for row in TITLE_GLYPHS[ch]], np.uint8)
+        if cols and 'CPU LEVEL'[k - 1] != ' ':
+            cols.append(np.zeros((TITLE_ROWS, TITLE_GAP), np.uint8))
+        cols.append(g)
+    return np.concatenate(cols, axis=1)
+
+
+def digit(core):
+    """One 12x10 digit: 9 outline, 10 edge (a stroke's left column), 11 fill, 0 clear."""
+    fill = np.zeros((10, DIGIT_W), bool)
+    fill[1:9, 1:DIGIT_W - 1] = np.array([[c == '#' for c in row] for row in core])
+    grow = np.zeros_like(fill)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            grow |= np.roll(np.roll(fill, dy, 0), dx, 1)
+    out = np.where(grow & ~fill, 9, 0).astype(np.uint8)
+    side = fill & ~np.roll(fill, 1, 1)                # the stroke's left column: NORMAL's red edge
+    out[fill] = 11
+    out[side] = 10
+    return out
+
+
+def values():
+    """The levels 10, 20 .. 90 side by side, 2 * DIGIT_W columns each (216: one quad draws a value)."""
+    zero = digit(DIGIT_CORES['0'])
+    return np.concatenate([np.concatenate([digit(DIGIT_CORES[str(d)]), zero], axis=1) for d in range(1, 10)], axis=1)
+
+
+def tags():
+    """{'cpu1', '1p', 'cpu2', '2p'}: 20x8 indices, each side's CPU letters on a blank copy of its retail tag."""
+    px, _ = sheet(7)
+    out = {}
+    for side, (fill, shade) in enumerate(((2, 8), (3, 6))):
+        own = px[8 * side:8 * side + 8, 40:60].copy()
+        cpu = own.copy()
+        inner = cpu[1:6, 2:18]
+        inner[np.isin(inner, (1, shade))] = fill  # the box fill under the old letters
+        for r, row in enumerate(CPU_LETTERS):
+            for c, ch in enumerate(row[:16]):
+                if ch != ' ':
+                    inner[r, c] = {'#': 1, '+': shade}[ch]
+        out[f'cpu{side + 1}'], out[f'{side + 1}p'] = cpu, own
+    return out
+
+
+def blank_clut():
+    """The command box's CLUT row 0 with the words (6..14) as the interior (1) and the header ink (4, 15) as the teal
+    (2): the box frame, header band and interior alone."""
+    _, clut = sheet(10)
+    row = clut[0].copy()
+    row[6:15] = row[1]
+    row[4] = row[15] = row[2]
+    return row
+
+
+def pack4(px):
+    px = np.pad(px.astype(np.uint16), ((0, 0), (0, -px.shape[1] & 3)))
+    return (px[:, 0::4] | px[:, 1::4] << 4 | px[:, 2::4] << 8 | px[:, 3::4] << 12).astype('<u2')
+
+
+def uploads():
+    """[(VRAM rect, bytes)] for the SOUNDTRACK art child (VERSUS select)."""
+    t, d = title(), values()
+    tag = tags()
+    out = []
+    for v, px in [(TITLE_V, t), (DIGITS_V, d)] + [(TAG_V[k], tag[k]) for k in TAG_V]:
+        words = pack4(px)
+        out.append(((PAGE_X, PAGE_Y + v, words.shape[1], words.shape[0]), words.tobytes()))
+    out.append(((*BLANK_CLUT_XY, 16, 1), blank_clut().astype('<u2').tobytes()))
+    return out
+
+
+def header():
+    """C defines for select_soundtrack.c (soundtrack_data.h)."""
+    t = title()
+    return '\n'.join([
+        f'/* GENERATED by tools/versus_level_art.py: the VERSUS CPU art in VRAM page ({PAGE_X}, {PAGE_Y}). */',
+        f'#define VS_ART_TPAGE      {TPAGE}',
+        f'#define VS_TITLE_V        {TITLE_V}',
+        f'#define VS_TITLE_W        {t.shape[1]}',
+        f'#define VS_TITLE_H        {TITLE_ROWS}',
+        f'#define VS_DIGITS_V       {DIGITS_V}',
+        f'#define VS_VALUE_W        {2 * DIGIT_W}             /* "10" at u 0, "20" at u {2 * DIGIT_W} .. "90" */',
+        f'#define VS_BLANK_CLUT     {BLANK_CLUT_XY[1] << 6 | BLANK_CLUT_XY[0] >> 4}',
+        f'#define VS_TAG_SRC        0x{PAGE_Y + TAG_V["cpu1"]:04X}{PAGE_X:04X}u   /* GP0 80 source (y << 16 | x): '
+        f'P1\'s CPU tag; + 0x80000 its own, + 0x100000 P2\'s CPU tag, + 0x180000 its own */',
+        f'#define VS_TAG_DST        0x{TAG_RECT[1]:04X}{TAG_RECT[0]:04X}u   /* the 1P tag; + 0x80000 the 2P tag */',
+        f'#define VS_TAG_SIZE       0x{TAG_RECT[3]:04X}{TAG_RECT[2]:04X}u', ''])
+
+
+def preview(path):
+    """The pieces next to the retail art they follow, at 4x."""
+    from PIL import Image
+    box, clut = sheet(10)
+    cur, cclut = sheet(7)
+
+    def rgba(px, row):
+        c = row.astype(np.uint32)
+        pal = np.stack([(c & 31) << 3, (c >> 5 & 31) << 3, (c >> 10 & 31) << 3, np.where(c == 0, 0, 255)], 1)
+        return pal[px].astype(np.uint8)
+    blank = rgba(box, blank_clut())
+    t = title()
+    x0 = (112 - t.shape[1]) // 2
+    over = blank.copy()
+    tr = rgba(t, clut[0])
+    m = t != 0
+    over[3:3 + TITLE_ROWS, x0:x0 + t.shape[1]][m] = tr[m]
+    d = values()
+    for r, (val, row) in enumerate(((20, 1), (30, 0), (40, 1))):
+        y = 14 + 14 * r
+        g = d[:, (val // 10 - 1) * 2 * DIGIT_W:(val // 10) * 2 * DIGIT_W]
+        gr = rgba(g, clut[row])
+        gm = g != 0
+        x = 56 - DIGIT_W
+        over[y:y + 10, x:x + 2 * DIGIT_W][gm] = gr[gm]
+    t4 = tags()
+    gap = np.zeros((8, 4, 4), np.uint8)
+    tag = np.concatenate([rgba(t4['1p'], cclut[0]), gap, rgba(t4['cpu1'], cclut[0]), gap,
+                          rgba(t4['2p'], cclut[0]), gap, rgba(t4['cpu2'], cclut[0])], 1)
+    canvas = np.zeros((56 + 8 + 8, 112 * 2 + 8, 4), np.uint8)
+    canvas[:56, :112] = rgba(box, clut[0])
+    canvas[:56, 120:232] = over
+    canvas[64:72, :tag.shape[1]] = tag
+    Image.fromarray(canvas, 'RGBA').resize((canvas.shape[1] * 4, canvas.shape[0] * 4), Image.NEAREST).save(path)
+
+
+if __name__ == '__main__':
+    out = ROOT / 'notes/versus_cpu_20261120/art'
+    out.mkdir(parents=True, exist_ok=True)
+    preview(out / 'preview.png')
+    print(f'title {title().shape}, values {values().shape}, uploads {[r for r, _ in uploads()]}')

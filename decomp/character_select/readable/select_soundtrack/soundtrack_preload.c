@@ -40,12 +40,13 @@ extern void FlushCache(void);                               /* exe 8004B60C: the
 void Soundtrack_SelectPreload(void)
 {
     static const s16 band_a[4] = { 0, 240, 512, 16 }, band_b[4] = { 32, 496, 480, 16 };
-    u32 *child;
+    u32 *child, *to;
     int k, n;
 
     /* SOUNDTRACK (marker 5), and since 2026-11-19 the VERSUS select, whose stage select lists a stage's songs too
-     * (select_soundtrack.c); VERSUS leaves out the last upload, the SOUNDTRACK heading */
-    if (CE_MARKER == 5 || GAME_TYPE == 2) {
+     * (select_soundtrack.c); since 2026-11-22 also the ONE PLAYER select (the RANDOM cell's name) and, with it, any
+     * select of game types 1 and 2 without a CE marker; all but SOUNDTRACK leave out the last upload, its heading */
+    if (CE_MARKER == 5 || (!CE_MARKER && (unsigned short)(GAME_TYPE - 1) < 2)) {
         do                          /* as the match's HUD pack loader (8003227C) */
             Archive_LoadEntry(HUD_PACK_ROW, BUFFER);
         while (!Archive_Valid(BUFFER));
@@ -67,13 +68,16 @@ void Soundtrack_SelectPreload(void)
                     LoadImage((const s16 *)&child[1 + 3 * k], (const u8 *)child + child[3 + 3 * k]);
                 DrawSync(0);
             }
-            /* the package's resident part (select_soundtrack.c GAP("r"): 800A7600.., after the Select Extension package,
-             * unused while the select runs; HUD pack child CODE_CHILD, 2026-11-19), copied word for word, then the
-             * instruction cache flushed as the ending viewer does before running its unpacked code */
+            /* the package's resident parts (select_soundtrack.c GAP("r"), "q", "s", "t": RAM unused while the select runs;
+             * HUD pack child CODE_CHILD, 2026-11-19; a table of {address, words, words...} since 2026-11-22), copied word
+             * for word, then the instruction cache flushed as the ending viewer does before running its unpacked code */
             if (((u32 *)BUFFER)[1] > CODE_CHILD) {
                 Archive_GetChild(BUFFER, CODE_CHILD, &child);
-                for (k = 0; k < CODE_WORDS; k++)
-                    ((u32 *)RESIDENT)[k] = child[k];
+                for (n = *child++; n > 0; n--) {
+                    to = (u32 *)*child++;
+                    for (k = *child++; k > 0; k--)
+                        *to++ = *child++;
+                }
                 FlushCache();
             }
         }

@@ -186,3 +186,110 @@ the icon on the same column at the bottom, and etc".
 - Pre-existing, not fixed: a port mirror match in ONE PLAYER (e.g. Gas-O v Gas-O, possible with RANDOM SELECT rivals)
   stays black in state 15.
 - Nothing committed for round 2; BAG2_build/candidate not rebuilt.
+
+# Round 3, 2026-11-22: P2 waits, joins as the CPU or controller 2, CPU tag, CPU LEVEL box
+
+Round 2 committed first (7dd9dd8, local candidate-20261110 fast-forwarded in `C:/workspace/candidate-build-20261112`).
+
+User request (verbatim): "Ensure that even when a second controller, the second player appears as a cpu on the 2 player
+css until a input from the second player is detected. The second cursor and portrait shouldn't appear until either the
+first players character is selected (cpu), or the second controller input is detected (human player). When either of
+these happens, the second portrait grows to show comets color and portrait. The default background color (when the
+second player is selected) should be the default blue (that's behind the CSS). When the 2nd controller input is
+confirmed in the game, the standard confirm sound that is already in the sound bank should be emitted. When the cursor is
+a cpu, the cursor text should say "CPU" in the same Tengoku mix font, size, and color. After choosing a cpus difficulty
+(Easy, Normal, or Mix), another box appears (in the same style) titled "CPU LEVEL" (ensure the sizing works). By default,
+the cursor is selected on 30. But the options range from 10-90. The selected cpu level should override the debug menu's
+cpu level choice"
+
+Readings taken: "the default background ... when the second player is [not there]" = P2's panel shows the middle
+column's blue bands until it joins; "the cursor text" = the grid cursor's 2P tag (the 20x8 tag over the cursor), not the
+large 2P emblem on the portrait; "difficulty (Easy, Normal, or Mix)" = the native command box.
+
+## Baselines
+
+- Retail: VERSUS needs two pads; both cursors choose from the start (SelectCursors_Setup); P2 starts on its last
+  character; the command box (SelectUiSprites[9], entry 13 child 10, 112x56 4bpp, CLUT rows 487..489 one per mode: 0
+  NORMAL, 1 MIX, 2 EASY highlighted) is drawn by CommandModeLabel_Draw (CommandMode_Input when anim_timer > 8,
+  PlayerPanel_DrawCommandMode growing it from its middle over 8 frames). Decompiled already: select_cursor.c,
+  select_panels.c, select_flow.c (SelectState_Choosing skips inactive cursors; CharacterSelect_TryCommit needs both
+  anim_timers >= 8), PanelBackground_Draw (the bands span g_PanelSlot[0].x + 152 .. g_PanelSlot[1].x).
+- CE before this round (7dd9dd8): P2 was the CPU only while controller 2 was missing (pad status), from the start of
+  the select, its cursor and portrait shown at once; P2's level 50 unless DEBUG > P2 CPU LEVEL was set; the grid tag
+  said 2P (grey for the CPU).
+
+Mid-task (verbatim): "Square should be the button to revert the player character back to a CPU, even for player 1. And
+make sure that you shrunk the size of the change variant text hint slightly / The square button only works when
+selecting a character, not when the the character is already confirmed. No controller hint is needed as of now / The
+Random character name should be in the Tengoku Mix font, generated from the project site". Readings: Square hands a
+choosing player's own side to the CPU only while both sides are players (someone always plays); the CPU side's own
+controller pressing any button takes it back; "the project site" = the Lettering Studio (its renderer).
+
+## Changes (all NEW CE)
+
+1. Who plays each side (`select_soundtrack/versus_players.c` Versus_Update + route, resident; `versus_cpu.c` is now a
+   thin wrapper in the 800A8C00 slot: restores a locked CPU's override at a new select, clears the state outside
+   VERSUS, calls Versus_Update at 800C40A0). VERSUS_CPU[0]: bits 0..3 = 0 both players, 1 CPU (steered by the other
+   player once it decided), 2 locked, 3 P2 waiting; bit 4 = the CPU side is P1. Every VERSUS select starts at 3; P1's
+   decided dancer -> 1; the CPU side's own controller (status 0, digital/analog) pressing anything before the lock ->
+   0 (the press only joins); Square on a choosing player's own pad while both are players -> that side 1; the CPU's
+   decided cursor -> 2, override[side] = its CPU LEVEL (cursor byte +1D), the DEBUG value saved in [1] and put back.
+   Routing generic per side (steering, Triangle steps the player back, stage-select back button). The match pause check
+   still reads [0] == 2 (P2 locked: controller 1 only); a locked P1 (0x12) keeps the retail check (both pads are in).
+2. Screen (`select_variants.c` versus_ui + vs_box, row 212): P2 hidden while waiting (cursor inactive, anim 0 blocks
+   TryCommit, panel slot x 512 so PanelBackground_Draw's bands reach the edge); join -> Comet, Portrait_Upload, 8-frame
+   grow of portrait + Comet's colour (Soundtrack_VersusDraw), then the native wipe-in; confirm sound 0x201 when a player
+   takes a side or Square hands it over; CPU LEVEL box for the CPU side (P1's at x 19, P2's at 383): Cross on the
+   command box opens it (native box hidden: SelectUiSprites[9].h = 0 while open), Up/Down 10..90 (held: every 15
+   frames), Cross decides, Triangle reopens the command box; 30 at first.
+3. Drawing (`versus_players.c` Soundtrack_VersusDraw at 800A8560, tags, quad): the box = retail command box with
+   VS_BLANK_CLUT + title + values (tools/versus_level_art.py); the tags: every VERSUS frame GP0 A0 loads of the portrait
+   tags' CLUT (512,481) entries 1..10 and the grid tags' (528,485) 2..9 (grey for the CPU side: P1 1,3,6,8 / 2,5,8; P2
+   4,9 / 3,4,6) and GP0 80 copies of each side's CPU tag or retail tag over the grid tags (544,376 / 544,384), then GP0
+   01. Replaces round 8's tag_colours.
+4. IconGrid_DrawCursor (select_grid.c): the CPU side's frame colour grey (P1 too); the two tag blocks are one loop
+   (slot room); alloc_sprt noinline (it is a placed local function).
+5. Art: tools/versus_level_art.py (page 13, VRAM 832,0: free on the VERSUS select and the SOUNDTRACK screen; 768,0 held
+   texels on the SOUNDTRACK screen): CPU LEVEL title (91x6, the COMMAND header's lettering, C from retail, P U L E V
+   drawn), values 10..90 (216x10, NORMAL's style), CPU tags for both sides, retail tag copies, the blank CLUT.
+   tools/random_name_art.py: RANDOM in Tengoku Mix via the Lettering Studio renderer (lettering_font.studio_font /
+   native_pixels, select one-line preset 176x34 fill, select palette), committed as tools/assets/select/random_name.tim
+   + .json (git add -f), uploaded to (960,420) = page 31 v 164; select_variants.c label() draws it with the name CLUT and
+   command-mode row at the name's scale (draw_small_text lettering before). Needs pip fontTools, skia-pathops, aggdraw
+   only to regenerate.
+6. Resident room: tools/select_soundtrack.py RESIDENT_GAPS r, q (800A8560..800A87FF: the preloader's own zero tail),
+   s (800C40A0..800C43FF) and t (800C4600..800C47FF) (RAM after row 43's data / around PORTRAIT_CLUT, dead once the
+   select's rows load, before Pinky's row 156 at 800C4800); the code child is a table {count; address, words, words}
+   and soundtrack_preload.c copies each (preloader 560/560 bytes). The preloader now runs (HUD pack read) in the ONE
+   PLAYER select too (marker 0, game types 1 and 2), for the RANDOM name; the art child cap 0x4000.
+7. CHANGE VARIANT hint 10/16 (was 11/16).
+8. Tests: test_versus_cpu (12, rewritten: slot + resident together), test_versus_join (9, new, in the gate),
+   test_song_title (code child table), test_sound_soundtrack (all resident gaps), test_pool_variant_shading (loads the
+   package's ext sections).
+
+## Build and runtime (round 3)
+
+- `BAG2_build/tests/vsjoin-1` (P2-only version, before the Square request): built, gate passed; runtime `cpu` case
+  passed (P2 hidden at entry, Comet growing in, CPU tag in VRAM, CPU LEVEL 30 -> 40 -> 10 -> 30, Triangle, locked 40,
+  match with P2's override 40).
+- `BAG2_build/tests/vsjoin-2` (final): gate passed (`build7.log`), BAG1 compatibility passed for all 12 ports, BIN
+  sha256 `f3a270eb484b3f198e45717c0bdbce0f1c1be4ec101e0c938bcdaf98bec4b8a0`. Runtime (`runtime/vsjoin_rt.py` -> `vsjoin_rt.json`, own DuckStation 2517, cold boots):
+  - `cpu` ([Pad2] None): as vsjoin-1; the match ran 19 s in state 19, VERSUS_CPU 2, P2 override 40.
+  - `onep`: the ONE PLAYER select loads in 1.1 s with the HUD pack read; RANDOM's Tengoku Mix name (`vj_1p_random`).
+  - `square` ([Pad2] DigitalController): controller 2's Start joins (0); its Square: P2 the CPU (1, grid tag CPU);
+    its Cross: a player again (0, 2P tag); P1's Square: 0x11 (P1's tag CPU, P2's 2P; grey 1P cursor/tag/streak,
+    `vj_sq_p1cpu`); P2 picks; controller 2 steers P1 to Strike, P1's CPU LEVEL box on the left (`vj_sq_p1_level`),
+    Down, Cross: 0x12, P1 override 40; the match ran 19 s with P1 the CPU.
+  - `human` ([Pad2] DigitalController): P2 hidden at entry with the pad in (3); controller 2's Start: grow, 0, 2P tag;
+    both pick (P2 through the native command box), match with no override.
+  - Private card sha 7322A7FB... unchanged; [Pad2] back to None; emulator shut down.
+- Not run at runtime: holding Up/Down in the CPU LEVEL box (unit-tested), backing out of the stage select with P1 as the
+  CPU (unit-tested), the SOUNDTRACK screen after the preloader change (its uploads go to VRAM free there, unit-tested
+  layout), the pool editor.
+
+## Remaining binary dependencies / not done (round 3)
+
+- Live Studio import pending (as rounds 1-2): the C (BAG2CE_CompileC; offline c_import_offline.py was run: 10 regions,
+  the planner re-placed helpers after IconGrid_DrawCursor), `tools/select_soundtrack.py --apply` (preloader).
+- The large 1P/2P emblem on the portraits still says 1P/2P (only its colour greys for a CPU side); the user asked for
+  the cursor text.

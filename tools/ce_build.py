@@ -151,6 +151,8 @@ def main():
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_versus_cpu_pad_check.py')], check=True)
             # The RANDOM cell and the wrapping grid (select_variants.c, select_grid.c), 2026-11-21.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_select_random.py')], check=True)
+            # VERSUS P2 waits, joins (CPU or controller 2) and the CPU LEVEL box (select_variants.c), 2026-11-22.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_versus_join.py')], check=True)
             # Options DEBUG page (paging, UNLOCK ALL, STAGE SKIP, CPU LEVEL) and its GameFlow_Init loop.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_debug_page.py')], check=True)
             # SOUND OPTION > SOUNDTRACK row (Options chain head, launch into select marker 5) and its

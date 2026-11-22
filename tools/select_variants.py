@@ -90,7 +90,8 @@ FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abica
 ROUTINES = dict(LoadImage=0x80048234, LoadImage2=0x8004A6A4, Font_DrawText=0x8001F970,
                 Font_TextWidth=0x8001FD40, Sfx_Play=0x8002D230, VSync=0x8004010C,
                 PolyFT4_DrawRect=0x80095830,
-                rand=0x8004B5DC, Profile_FormatText=0x80093D90)   # NEW CE 2026-11-21: the RANDOM cell
+                rand=0x8004B5DC, Profile_FormatText=0x80093D90,   # NEW CE 2026-11-21: the RANDOM cell
+                Portrait_Upload=0x80092100)                      # NEW CE 2026-11-22: VERSUS P2 (versus_p2)
 # Studio addresses of Main Executable globals; the package uses their relinked addresses.
 GLOBALS = dict(LINKED_PAD=0x8005FD60, LINKED_PLAYER_CHARACTER=0x8005FB90,
                LINKED_FONT_TABLES=0x8005F7A8, LINKED_FONT_SHEETS=0x80052048,
@@ -98,7 +99,8 @@ GLOBALS = dict(LINKED_PAD=0x8005FD60, LINKED_PLAYER_CHARACTER=0x8005FB90,
                LINKED_PLAYER_COSTUME=0x8005FB58, LINKED_ORDERING_TABLE=0x8006EE88,
                LINKED_GAME_TYPE=0x8005E6A4, LINKED_CHALLENGER=0x8005FB71, LINKED_CE_MARKER=0x8002ED48,
                LINKED_ACTIVE_SIDE=0x8005FBB8,
-               LINKED_SIN_TABLE=0x8004F800, LINKED_POOL_ENTRIES=0x8005E9A8, LINKED_SELECT_OBJECTS=0x8005EEC0)
+               LINKED_SIN_TABLE=0x8004F800, LINKED_POOL_ENTRIES=0x8005E9A8, LINKED_SELECT_OBJECTS=0x8005EEC0,
+               LINKED_VERSUS_CPU=0x8001F7DE)   # NEW CE 2026-11-22: select_variants.h VERSUS_CPU (versus_p2)
 
 
 def registry_path():

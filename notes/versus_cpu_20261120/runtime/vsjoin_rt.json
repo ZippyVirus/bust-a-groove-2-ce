@@ -1,0 +1,983 @@
+[
+ {
+  "case": "cpu",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\two-player-cpu-issues-3b3f1e\\BAG2_build\\tests\\vsjoin-1\\BAG2CE_USA.cue",
+  "entry": {
+   "index": 2,
+   "state": 0,
+   "level": 30,
+   "anim": 0,
+   "x": 512,
+   "box_h": 56,
+   "vcpu": "0300",
+   "override": "ffff"
+  },
+  "grow": [
+   {
+    "index": 2,
+    "state": 0,
+    "level": 30,
+    "anim": 0,
+    "x": 512,
+    "box_h": 56,
+    "vcpu": "0100",
+    "override": "ffff"
+   },
+   {
+    "index": 2,
+    "state": 1,
+    "level": 30,
+    "anim": 6,
+    "x": 360,
+    "box_h": 56,
+    "vcpu": "0100",
+    "override": "ffff"
+   }
+  ],
+  "joined": {
+   "index": 2,
+   "state": 1,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "tag": "cpu",
+  "steered": {
+   "index": 0,
+   "state": 1,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "command": {
+   "index": 0,
+   "state": 2,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "box": {
+   "index": 0,
+   "state": 2,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 0,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "down": {
+   "index": 0,
+   "state": 2,
+   "level": 40,
+   "anim": 9,
+   "x": 360,
+   "box_h": 0,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "up3": {
+   "index": 0,
+   "state": 2,
+   "level": 10,
+   "anim": 9,
+   "x": 360,
+   "box_h": 0,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "back_to_30": {
+   "index": 0,
+   "state": 2,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 0,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "triangle": {
+   "index": 0,
+   "state": 2,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "decided": {
+   "index": 0,
+   "state": 3,
+   "level": 40,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "02ff",
+   "override": "ff28"
+  },
+  "stage": {
+   "index": 0,
+   "state": 3,
+   "level": 40,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "02ff",
+   "override": "ff28"
+  },
+  "match": [
+   [
+    0.0,
+    33,
+    0,
+    2,
+    40
+   ],
+   [
+    1.1,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    2.3,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    3.4,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    4.5,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    5.6,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    6.7,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    7.9,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    9.0,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    10.1,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    11.2,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    12.3,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    13.5,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    14.6,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    15.7,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    16.8,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    17.9,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    19.1,
+    19,
+    0,
+    2,
+    40
+   ]
+  ]
+ },
+ {
+  "case": "cpu",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\two-player-cpu-issues-3b3f1e\\BAG2_build\\tests\\vsjoin-2\\BAG2CE_USA.cue",
+  "entry": {
+   "index": 2,
+   "state": 0,
+   "level": 30,
+   "anim": 0,
+   "x": 512,
+   "box_h": 56,
+   "vcpu": "0300",
+   "override": "ffff"
+  },
+  "grow": [
+   {
+    "index": 2,
+    "state": 0,
+    "level": 30,
+    "anim": 0,
+    "x": 512,
+    "box_h": 56,
+    "vcpu": "0100",
+    "override": "ffff"
+   },
+   {
+    "index": 2,
+    "state": 1,
+    "level": 30,
+    "anim": 6,
+    "x": 360,
+    "box_h": 56,
+    "vcpu": "0100",
+    "override": "ffff"
+   }
+  ],
+  "joined": {
+   "index": 2,
+   "state": 1,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "tag": "cpu",
+  "steered": {
+   "index": 0,
+   "state": 1,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "command": {
+   "index": 0,
+   "state": 2,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "box": {
+   "index": 0,
+   "state": 2,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 0,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "down": {
+   "index": 0,
+   "state": 2,
+   "level": 40,
+   "anim": 9,
+   "x": 360,
+   "box_h": 0,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "up3": {
+   "index": 0,
+   "state": 2,
+   "level": 10,
+   "anim": 9,
+   "x": 360,
+   "box_h": 0,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "back_to_30": {
+   "index": 0,
+   "state": 2,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 0,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "triangle": {
+   "index": 0,
+   "state": 2,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0100",
+   "override": "ffff"
+  },
+  "decided": {
+   "index": 0,
+   "state": 3,
+   "level": 40,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "02ff",
+   "override": "ff28"
+  },
+  "stage": {
+   "index": 0,
+   "state": 3,
+   "level": 40,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "02ff",
+   "override": "ff28"
+  },
+  "match": [
+   [
+    0.0,
+    33,
+    0,
+    2,
+    40
+   ],
+   [
+    1.1,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    2.3,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    3.4,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    4.5,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    5.6,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    6.7,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    7.9,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    9.0,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    10.1,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    11.2,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    12.3,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    13.5,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    14.6,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    15.7,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    16.8,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    17.9,
+    19,
+    0,
+    2,
+    40
+   ],
+   [
+    19.1,
+    19,
+    0,
+    2,
+    40
+   ]
+  ]
+ },
+ {
+  "case": "onep",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\two-player-cpu-issues-3b3f1e\\BAG2_build\\tests\\vsjoin-2\\BAG2CE_USA.cue",
+  "select_load_s": 1.1,
+  "cursor": 23
+ },
+ {
+  "case": "square",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\two-player-cpu-issues-3b3f1e\\BAG2_build\\tests\\vsjoin-2\\BAG2CE_USA.cue",
+  "joined": {
+   "index": 2,
+   "state": 1,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0000",
+   "override": "ffff"
+  },
+  "p2_square": {
+   "index": 2,
+   "state": 1,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0100",
+   "override": "ffff",
+   "tag": "cpu"
+  },
+  "p2_back": {
+   "index": 2,
+   "state": 1,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0000",
+   "override": "ffff",
+   "tag": "own"
+  },
+  "p1_square": {
+   "index": 0,
+   "state": 1,
+   "level": 30,
+   "vcpu": "1100",
+   "override": "ffff",
+   "tag1": "cpu",
+   "tag2": "own"
+  },
+  "p2_decided": {
+   "index": 2,
+   "state": 3,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "1100",
+   "override": "ffff"
+  },
+  "p1_steered": {
+   "index": 1,
+   "state": 1,
+   "level": 30,
+   "vcpu": "1100",
+   "override": "ffff"
+  },
+  "p1_command": {
+   "index": 1,
+   "state": 2,
+   "level": 30,
+   "vcpu": "1100",
+   "override": "ffff"
+  },
+  "p1_box": {
+   "index": 1,
+   "state": 2,
+   "level": 30,
+   "vcpu": "1100",
+   "override": "ffff",
+   "box_h": 0
+  },
+  "p1_decided": {
+   "index": 1,
+   "state": 3,
+   "level": 40,
+   "vcpu": "12ff",
+   "override": "28ff"
+  },
+  "stage": {
+   "index": 1,
+   "state": 3,
+   "level": 40,
+   "vcpu": "12ff",
+   "override": "28ff",
+   "screen": 3
+  },
+  "match": [
+   [
+    0.0,
+    33,
+    0,
+    18,
+    255
+   ],
+   [
+    1.1,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    2.3,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    3.4,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    4.5,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    5.6,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    6.7,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    7.9,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    9.0,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    10.1,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    11.2,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    12.3,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    13.5,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    14.6,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    15.7,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    16.8,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    17.9,
+    19,
+    0,
+    18,
+    255
+   ],
+   [
+    19.1,
+    19,
+    0,
+    18,
+    255
+   ]
+  ]
+ },
+ {
+  "case": "human",
+  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\two-player-cpu-issues-3b3f1e\\BAG2_build\\tests\\vsjoin-2\\BAG2CE_USA.cue",
+  "entry": {
+   "index": 2,
+   "state": 0,
+   "level": 30,
+   "anim": 0,
+   "x": 512,
+   "box_h": 56,
+   "vcpu": "0300",
+   "override": "ffff"
+  },
+  "p1_moved": {
+   "index": 2,
+   "state": 0,
+   "level": 30,
+   "anim": 0,
+   "x": 512,
+   "box_h": 56,
+   "vcpu": "0300",
+   "override": "ffff"
+  },
+  "grow": [
+   {
+    "index": 2,
+    "state": 0,
+    "level": 30,
+    "anim": 0,
+    "x": 512,
+    "box_h": 56,
+    "vcpu": "0000",
+    "override": "ffff"
+   },
+   {
+    "index": 2,
+    "state": 1,
+    "level": 30,
+    "anim": 7,
+    "x": 360,
+    "box_h": 56,
+    "vcpu": "0000",
+    "override": "ffff"
+   }
+  ],
+  "joined": {
+   "index": 2,
+   "state": 1,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0000",
+   "override": "ffff"
+  },
+  "tag": "own",
+  "p2_moved": {
+   "index": 5,
+   "state": 1,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0000",
+   "override": "ffff"
+  },
+  "p2_command": {
+   "index": 5,
+   "state": 2,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0000",
+   "override": "ffff"
+  },
+  "p2_decided": {
+   "index": 5,
+   "state": 3,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0000",
+   "override": "ffff"
+  },
+  "stage": {
+   "index": 5,
+   "state": 3,
+   "level": 30,
+   "anim": 9,
+   "x": 360,
+   "box_h": 56,
+   "vcpu": "0000",
+   "override": "ffff"
+  },
+  "match": [
+   [
+    0.0,
+    33,
+    0,
+    0,
+    255
+   ],
+   [
+    1.1,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    2.3,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    3.4,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    4.5,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    5.6,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    6.7,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    7.9,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    9.0,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    10.1,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    11.2,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    12.4,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    13.5,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    14.6,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    15.7,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    16.8,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    18.0,
+    19,
+    0,
+    0,
+    255
+   ],
+   [
+    19.1,
+    19,
+    0,
+    0,
+    255
+   ]
+  ]
+ }
+]

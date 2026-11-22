@@ -49,8 +49,9 @@
 #define HINT_PALETTE     5       /* native blue hint font palette */
 #define FONT             1       /* native stats font */
 #define HINT_Y           219     /* lowered five pixels from214 */
-#define HINT_SIZE        11      /* sixteenths: CHANGE VARIANT: L1/R1 at 11/16 of the stats font (3/4 until 2026-11-21,
-                                    user: "shrink ... slightly so its not protruding into the characters portraits") */
+#define HINT_SIZE        10      /* sixteenths: CHANGE VARIANT: L1/R1 at 10/16 of the stats font (3/4 until 2026-11-21,
+                                    user: "shrink ... slightly so its not protruding into the characters portraits"; 11/16
+                                    until 2026-11-22, user: "make sure that you shrunk the size ... slightly") */
 /* The variant number (current/total) at a portrait's top left and ALT at its top right while its costume is the alt
  * costume (costume 1) (user, 2026-11-21: "on the top left of both portraits, add the alt slot indicator, and to the top
  * right of the portrait, add the alt indicator if the costume is classified as an alt"). Beside the 1P stats card
@@ -65,7 +66,13 @@
  * stats font, palette 3: StagePanel_DrawName); the dancer and variant are rolled when the stage is chosen (VERSUS) or
  * when the choice is made (ONE PLAYER, which has no stage select). */
 #define RANDOM_OBJECT    23
-#define RANDOM_PALETTE   3
+/* RANDOM's name: the Lettering Studio's Tengoku Mix lettering (tools/random_name_art.py, user 2026-11-22: "The Random
+ * character name should be in the Tengoku Mix font, generated from the project site"; the stage select's RANDOM
+ * lettering, stats font palette 3, until then), 176 x 34 4-bit in texture page 31 at v 164, uploaded by the
+ * SOUNDTRACK preloader in the ONE PLAYER and VERSUS selects, drawn with the name sheets' CLUT and command-mode row. */
+#define RANDOM_NAME_W    176
+#define RANDOM_NAME_H    34
+#define RANDOM_NAME_V    164
 #define RANDOM_PACE      3       /* g_SelectFrameCounter & RANDOM_PACE == RANDOM_PACE: every 4th frame */
 #define LABEL_GAP        1       /* pixels between the name box and the 1st Groove label */
 #define LABEL_RAISE      7       /* ... minus the name box's empty bottom rows: the label sits right
@@ -489,7 +496,7 @@ static int pool_entry_of(int identity)
 }
 
 /* The pool bit of the entry the side shows. */
-static u32 pool_bit(int side, int object)
+static EXT3 u32 pool_bit(int side, int object)     /* ext3 since 2026-11-22 (room) */
 {
     const SelectVariant *v = current(side, object);
     int k = v && v->identity >= 0 ? pool_entry_of(v->identity) : -1;
@@ -521,6 +528,127 @@ static u32 robo_bits(void)
  * locks P2 as the CPU; called first on every select, before CharacterSelect_Update. */
 #define VERSUS_CPU_UPDATE ((void (*)(void))0x800A8C00u)
 
+/* NEW CE 2026-11-22 (user, two requests): "Ensure that even when a second controller [is in], the second player appears
+ * as a cpu on the 2 player css until a input from the second player is detected. The second cursor and portrait
+ * shouldn't appear until either the first players character is selected (cpu), or the second controller input is
+ * detected (human player). When either of these happens, the second portrait grows to show comets color and portrait.
+ * The default background color (when the second player is [not there]) should be the default blue (that's behind the
+ * CSS). When the 2nd controller input is confirmed in the game, the standard confirm sound that is already in the sound
+ * bank should be emitted. [...] After choosing a cpus difficulty (Easy, Normal, or Mix), another box appears (in the
+ * same style) titled "CPU LEVEL" (ensure the sizing works). By default, the cursor is selected on 30. But the options
+ * range from 10-90. The selected cpu level should override the debug menu's cpu level choice." and "Square should be the
+ * button to revert the player character back to a CPU, even for player 1. [...]"
+ * Who plays each side is decided by VERSUS_CPU_UPDATE (versus_cpu.c -> Versus_Update, select_soundtrack/
+ * versus_players.c, whose header has the rules and VERSUS_CPU[0]'s states); this is the screen's side of it, every
+ * VERSUS frame before CharacterSelect_Update:
+ *   - P2 waiting: its cursor is inactive, so SelectState_Choosing neither draws its panel nor marks its icon, and its
+ *     anim_timer 0 keeps CharacterSelect_TryCommit from committing P1 alone; P2's panel slot sits at the screen's right
+ *     edge, so PanelBackground_Draw's blue bands (the middle column's) reach it;
+ *   - joining: P2 starts on Comet; its portrait and Comet's panel colour grow from the panel's centre over VS_GROW
+ *     frames (Soundtrack_VersusDraw), then the cursor is choosing with the native wipe-in (anim_timer 0);
+ *   - a side taken by its player, or handed to the CPU with Square, plays the confirm sound 0x201
+ *     (CharacterCursor_Input's);
+ *   - Cross on the CPU's command box (its difficulty) opens the CPU LEVEL box in its place (Soundtrack_VersusDraw) and
+ *     hides the native box (its sprite record's height 0, put back whenever the CPU LEVEL box is closed); the cursor
+ *     stays in command mode, so TryCommit waits. Up/Down move the level (10..90, held: every VS_REPEAT frames), Cross
+ *     decides (Versus_Update then sets the level as that side's override, over any DEBUG level), Triangle reopens the
+ *     command box. The level is the CPU cursor's byte +1D (stage_id, which only the stage cursor uses), 30 at first;
+ *   - the tags: Soundtrack_VersusDraw greys the CPU side's and writes CPU into its grid tag. */
+#define VS_STATE          RAM(u8, LINKED_VERSUS_CPU)                  /* select_variants.h VERSUS_CPU[0] */
+#define VS_P1             0x10                                         /* ... the CPU side is P1 */
+#define VS_DRAW           ((void (*)(u32, u32, u32, int, int))0x800A8560u)   /* Soundtrack_VersusDraw (gap q) */
+#define VS_BOX_H          RAM(s16, 0x800969E2)                        /* SelectUiSprites[9].h: the command box */
+#define VS_PANEL_X        RAM(s16, 0x80096F68)                        /* g_PanelSlot[1].x */
+#define VS_COMET          2
+#define VS_GROW           8
+#define VS_REPEAT         15      /* CommandMode_Input repeats a held Up/Down after 15 frames */
+int  Portrait_Upload(SelectCursor *c);                               /* 80092100, Character Select */
+
+static struct { u8 v, grow, open, t, rep; } vsp;                     /* zero at every select (row 212 is reloaded) */
+/* GCC 12 threads this branchy code into copies of its paths at -Os (versus_p2 was 1108 bytes): kept from that. */
+#define VS_COMPACT __attribute__((noinline, optimize("Os", "no-thread-jumps", "no-tree-dominator-opts", "no-tree-vrp", \
+                                                       "no-shrink-wrap")))
+
+static EXT2 VS_COMPACT void vs_sfx(int id)
+{
+    Sfx_Play(id, -1, -1, -1);
+}
+
+/* The CPU in command mode: Cross opens the CPU LEVEL box; while it is open, Up/Down move the level, Triangle reopens the
+ * command box and Cross decides. pad: the CPU side's pad words, [0] held, [1] pressed (the steering player's). Returns
+ * whether the box is open. */
+static EXT3 VS_COMPACT int vs_box(SelectCursor *c, u16 *pad)
+{
+    int pressed = pad[1], held = pad[0], level = c->stage_id, k;
+
+    if (!vsp.open) {
+        if (pressed & 0x0040) {                 /* Cross: its difficulty chosen, the CPU LEVEL box instead */
+            vsp.t = 0;
+            vs_sfx(SFX_POOL_ADD);
+            pad[1] = 0;
+            return 1;
+        }
+        return 0;
+    }
+    if (!(held & 0x5000))                       /* Up, Down */
+        vsp.rep = 0;
+    else if (++vsp.rep > VS_REPEAT) {
+        vsp.rep = 0;
+        pressed |= held;
+    }
+    k = (pressed & 0x4000 ? 10 : 0) - (pressed & 0x1000 ? 10 : 0);
+    if (k && (unsigned)(level + k - 10) <= 80) {
+        c->stage_id = (s8)(level + k);
+        vs_sfx(SFX_SWITCH);
+    }
+    pad[0] = pad[1] = 0;
+    if (!(pressed & (0x0010 | 0x0040)))         /* Triangle: the command box again; Cross: decided at this level */
+        return 1;
+    c->anim_timer = 0;
+    if (pressed & 0x0040) {
+        c->state = CURSOR_DECIDED;
+        vs_sfx(SFX_POOL_ADD);
+    }
+    return 0;
+}
+
+static VS_COMPACT void versus_ui(void)
+{
+    int v = VS_STATE, st = v & 0xF, was = vsp.v & 0xF, k = vsp.grow, g, open = 0;
+    SelectCursor *p2 = &CURSORS[1], *c = &CURSORS[v & VS_P1 ? 0 : 1];
+
+    if (!c->stage_id)
+        c->stage_id = 30;
+    if (was == 3 && st != 3) {                  /* P2 joins: Comet, growing in */
+        p2->index = p2->prev_index = VS_COMET;
+        p2->costume = 0;
+        Portrait_Upload(p2);
+        k = 1;
+    }
+    if (vsp.v != v && st != 3 && (!st || !was))
+        vs_sfx(SFX_POOL_ADD);                   /* a player takes its side, or hands it to the CPU */
+    vsp.v = (u8)v;
+    if (st == 3 || k) {
+        p2->state = CURSOR_INACTIVE;
+        p2->anim_timer = 0;
+        VS_PANEL_X = 512;
+    }
+    g = k;
+    if (k && ++k > VS_GROW) {
+        k = 0;
+        p2->state = CURSOR_CHOOSING;
+        VS_PANEL_X = 360;
+    }
+    vsp.grow = (u8)k;
+    if (st == 1 && c->state == CURSOR_COMMAND_MODE)
+        open = vs_box(c, (u16 *)(LINKED_PAD + c->side * 8));
+    vsp.open = (u8)open;
+    VS_BOX_H = open ? 0 : 56;
+    if (open && vsp.t < VS_GROW)
+        vsp.t++;
+    VS_DRAW(g, open ? c->stage_id : 0, vsp.t, c->side * 364 + 19, v);
+}
+
 static void pool_frame(u32 (*load)(void), void (*store)(u32))
 {
     SelectScreenState *s = &SCREEN;
@@ -535,6 +663,8 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
      * (marker 5) owns its pad and lighting, and the VERSUS select (game type 2) hands its stage select's songs to the same
      * package; only the pool editor (marker 4) goes on here; any other select returns at once. */
     VERSUS_CPU_UPDATE();
+    if (GAME_TYPE == 2)
+        versus_ui();                                 /* NEW CE 2026-11-22: P2 waiting and joining, CPU LEVEL, tags */
     if (CE_MARKER != 4) {
         if ((CE_MARKER == SOUNDTRACK_MARKER || GAME_TYPE == 2) && SOUNDTRACK->magic == SOUNDTRACK_MAGIC)
             SOUNDTRACK->frame();
@@ -816,11 +946,17 @@ static void label(int side, int object, int x, int y, int scale)
     /* with this side's (possibly cropped) rectangle; the name image keeps clear of the label */
     name_image_draw(side, object, x, y, scale, label_draw(side, object, x, y, scale));
     /* RANDOM (NEW CE 2026-11-21): its name rectangle is empty (0 x 0, Select_NameLabels[23]), so x, y are the name's
-     * centre; the stage select's RANDOM lettering at 1.5x its size, scaled as the names are (VERSUS 3/4 of that).
-     * 2x ran off the screen's left edge in VERSUS (runtime 2026-11-21). */
-    if (object == RANDOM_OBJECT && (SCREEN.unlocked_mask >> RANDOM_OBJECT & 1))
-        draw_small_text("RANDOM", x, 1, y - ((*(const u8 * volatile *)(LINKED_FONT_TABLES + FONT * 4))[2] * scale * 3 >> 14),
-                        RANDOM_PALETTE, scale * 3 >> 9);
+     * centre; since 2026-11-22 its Tengoku Mix name image (RANDOM_NAME_*) centred there at the name's scale (VERSUS 3/4),
+     * with the names' CLUT, command-mode row and dimming (the stage select's RANDOM lettering at 1.5x before). */
+    if (object == RANDOM_OBJECT && (SCREEN.unlocked_mask >> RANDOM_OBJECT & 1)) {
+        int sw = RANDOM_NAME_W * scale >> 12, sh = RANDOM_NAME_H * scale >> 12;
+        u8 shade = SCREEN.selectable_mask >> object & 1 ? 0x80 : 0x20;
+        x -= sw >> 1;
+        y -= sh >> 1;
+        PolyFT4_DrawRect(shade, shade, shade, x, y, x + sw, y + sh, 0, RANDOM_NAME_V,
+                         name_clut(side, object, &NAME_LABELS[object]), RANDOM_NAME_W, RANDOM_NAME_H, LABEL_TPAGE,
+                         scale == 0x1000 ? 0 : 1, (u32 *)((u8 *)ORDERING_TABLE + 0x50));
+    }
     if (side == 0)
         name_crop(1);                                /* side 1's name comes next */
     else

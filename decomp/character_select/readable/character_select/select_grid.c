@@ -236,7 +236,7 @@ int IconGrid_Draw(SelectIconGroup *group)
 }
 
 /* NOTATION (inline at every use in the original): DR_TPAGE + SPRT, 7 words. */
-static SPRT *alloc_sprt(DR_TPAGE **mode_out)
+static __attribute__((noinline)) SPRT *alloc_sprt(DR_TPAGE **mode_out)
 {
     u32 *p = g_PrimNext;
     g_PrimNext = p + 7;
@@ -245,7 +245,7 @@ static SPRT *alloc_sprt(DR_TPAGE **mode_out)
     return (SPRT *)(p + 2);
 }
 
-#ifndef VERSUS_CPU   /* select_variants.h (NEW CE 2026-11-19): [0] != 0 while P2 is the VERSUS CPU */
+#ifndef VERSUS_CPU   /* select_variants.h (NEW CE 2026-11-19): [0] != 0 while a VERSUS side is the CPU (bit 4: P1) */
 #define VERSUS_CPU ((volatile unsigned char *)0x8001F7DEu)
 #endif
 
@@ -258,18 +258,22 @@ int IconGrid_DrawCursor(s16 x, s16 y, int p1, int p2)
     TimSprite *f = &SelectUiSprites[6];
     DR_TPAGE *mode;
     SPRT *s;
-    int w = g_SinTable[(g_SelectFrameCounter & 0x3F) * 0x40];
+    int w = g_SinTable[(g_SelectFrameCounter & 0x3F) * 0x40], cpu = VERSUS_CPU[0], k;
 
     s = alloc_sprt(&mode);                                  /* 40x24 frame */
-    /* NEW CE 2026-11-19 (user): P2's blue turns grey while P2 is the CPU (VERSUS without a second controller,
-     * select_variants.h VERSUS_CPU), and blue again once a controller is plugged in. */
+    /* NEW CE 2026-11-19 (user): the CPU side's colour (P2's blue, since 2026-11-22 also P1's pink: select_variants.h
+     * VERSUS_CPU, bit 4 = P1) turns grey, and back once a player takes the side. */
     {
+        int r1 = ((w * 23) >> 11) - 0x76, g1 = ((w * 3) >> 11) + 18, b1 = ((w * 24) >> 13) + 36;
         int r2 = ((w * -5) >> 10) + 60, g2 = (-w >> 8) + 48, b2 = ((w * -7) >> 9) - 0x58;
-        if (VERSUS_CPU[0])
-            r2 = g2 = b2 = (-w >> 8) + 0x50;
-        s->r0 = (u8)((((w * 23) >> 11) - 0x76) * p1 + r2 * p2);
-        s->g0 = (u8)((((w * 3) >> 11) + 18) * p1 + g2 * p2);
-        s->b0 = (u8)((((w * 24) >> 13) + 36) * p1 + b2 * p2);
+        int grey = (-w >> 8) + 0x50;
+        if (cpu & 0x10)
+            r1 = g1 = b1 = grey;
+        else if (cpu)
+            r2 = g2 = b2 = grey;
+        s->r0 = (u8)(r1 * p1 + r2 * p2);
+        s->g0 = (u8)(g1 * p1 + g2 * p2);
+        s->b0 = (u8)(b1 * p1 + b2 * p2);
     }
     s->x0 = x; s->y0 = y;
     s->u0 = f->u; s->v0 = f->v; s->clut = f->clut;
@@ -278,21 +282,15 @@ int IconGrid_DrawCursor(s16 x, s16 y, int p1, int p2)
     OT_LINK(OT_SLOT(0x78), s);
     OT_LINK(OT_SLOT(0x78), mode);
 
-    if (p1) {                                               /* 20x8 tag above, left */
+    /* 20x8 tags above: P1's left (v 0), P2's right (v 8). The original repeats this block for each; one loop since
+     * 2026-11-22 (slot room for the P1 colour above). */
+    for (k = 0; k < 2; k++) {
+        if (!(k ? p2 : p1))
+            continue;
         s = alloc_sprt(&mode);
         s->r0 = s->g0 = s->b0 = 0x80;
-        s->x0 = x; s->y0 = y - 7;
-        s->u0 = f->u + 40; s->v0 = f->v; s->clut = f->clut;
-        s->w = 20; s->h = 8;
-        SetDrawTPage(mode, 1, 1, f->tpage);
-        OT_LINK(OT_SLOT(0x28), s);
-        OT_LINK(OT_SLOT(0x28), mode);
-    }
-    if (p2) {                                               /* 20x8 tag above, right */
-        s = alloc_sprt(&mode);
-        s->r0 = s->g0 = s->b0 = 0x80;
-        s->x0 = x + 22; s->y0 = y - 7;
-        s->u0 = f->u + 40; s->v0 = f->v + 8; s->clut = f->clut;
+        s->x0 = x + k * 22; s->y0 = y - 7;
+        s->u0 = f->u + 40; s->v0 = f->v + k * 8; s->clut = f->clut;
         s->w = 20; s->h = 8;
         SetDrawTPage(mode, 1, 1, f->tpage);
         OT_LINK(OT_SLOT(0x28), s);

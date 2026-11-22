@@ -37,14 +37,26 @@ PACKAGE_ADDR, PACKAGE_LIMIT = 0x800E60C0, 0x800E7000     # select_soundtrack.h; 
 GAPS = {'a': (0x800E9DC0, 0x800EA000), 'b': (0x800ECDC0, 0x800ED000), 'c': (0x800EFDC0, 0x800F0000),
         'd': (0x800F2DC0, 0x800F3000), 'e': (0x800DCDC0, 0x800DD000), 'f': (0x800D9E20, 0x800DA000),
         'g': (0x800F8BB8, 0x800F8CF8), 'h': (0x800F5DC0, 0x800F5E00), 'i': (0x800D90A0, 0x800D9100),
-        'r': (0x800A7578, 0x800A8000)}
+        'r': (0x800A7578, 0x800A8000), 'q': (0x800A8560, 0x800A8800),
+        's': (0x800C40A0, 0x800C4400), 't': (0x800C4600, 0x800C4800)}
 # r (2026-11-19): not in row 212 but the package's RESIDENT part: RAM after the Select Extension package (row 40 at
 #   80098000 + 0xF574 = 800A7574) and before CE Select Assets (800A8000), unused while the select runs (runtime canary,
 #   notes/arcade_songs_20261118/runtime/ram_canary.py: intact through the VERSUS select and the SOUNDTRACK screen,
 #   overwritten only by the match's overlay after the exit; 800A7600..800A7EFF first, the whole 800A7578..800A7FFF in
 #   round 5, ram_canary_wide.json, when the nine-slice card and the turned arrow moved here). Its bytes travel as HUD pack child CODE_CHILD, padded to
 #   the whole gap, and the preloader copies them there (soundtrack_preload.c) in the two selects that run the package.
-RESIDENT_GAP, CODE_CHILD = 'r', 15   # g: after Robo-Z (1G)'s preview (ends 800F8BB8) to the row's load budget
+# q (NEW CE 2026-11-22, the VERSUS P2 join and CPU LEVEL box, select_soundtrack.c versus_p2): also resident, the tail
+#   of the preloader's own zero region in CE Select Assets (800A8330..800A87FF, PRELOAD..PRELOAD_END; the preloader's
+#   code ends before 800A8560 since 2026-11-22), filled the same way: the code child holds gap r, then gap q, and the preloader copies both.
+#   Studio keeps that tail zero (the receipt's allocation); only the VERSUS select and the SOUNDTRACK screen run it.
+# s, t (NEW CE 2026-11-22, the VERSUS players, versus_players.c): resident as well, RAM no row fills while the select runs:
+#   after row 43's end (800C40A0; its last CD sector reaches 800C4800, so the select's load leaves it dead) up to the
+#   variant package's CLUT buffer (PORTRAIT_CLUT 800C4400..800C45FF), and after that buffer up to Pinky's stage preview
+#   (row 156 at 800C4800, loaded after the preloader). Since 2026-11-22 the code child is a table: u32 count, then per gap
+#   u32 address, u32 words and the gap's used words (soundtrack_preload.c copies each).
+RESIDENT_GAP, CODE_CHILD = 'r', 15
+RESIDENT_GAPS = ('r', 'q', 's', 't')
+VS_UPDATE_AT = 0x800C40A0   # Versus_Update: first in gap s; versus_cpu.c (CE_DebugSelect_Update) calls it (2026-11-22)
 # The variant package's runtime CLUT buffer (512 bytes, the fixture and empty portraits): after Heat (BAG1)'s preview in
 # row 212 (800CFDC0) until 2026-11-21, now in RAM no row fills: between row 43's end (800C40A0, its last CD sector
 # reaches 800C4800) and Pinky's stage preview (row 156 at 800C4800), unused once entry 13 is decompressed
@@ -81,7 +93,7 @@ EMBLEM_AT = 0x800A7578                                         # Soundtrack_Embl
 def layout_edits():
     """[(address, retail word, new word, why)]."""
     return list(LAYOUT)
-PRELOAD, PRELOAD_LIMIT = 0x800A8330, 0x800A8800
+PRELOAD, PRELOAD_LIMIT, PRELOAD_END = 0x800A8330, 0x800A8560, 0x800A8800   # its code; its Studio region ends at END
 BURGER_TAIL, GASO_SETUP = 0x800A8A60, 0x800A8260
 RECEIPT = ROOT / 'decomp/character_select/soundtrack_preload_import.json'
 SELECT_MUSIC = 13
@@ -90,7 +102,8 @@ ROUTINES = dict(Font_DrawText=0x8001F970, Sfx_Play=0x8002D230, PolyFT4_DrawRect=
                 Xa_StopNow=0x800358C8, Xa_SeekFile=0x80035930, Xa_ApplyTrackVolume=0x80035BE0,
                 MemCard_ProbeRetry=0x80023D90, MemCard_SaveRetry=0x80023E3C, LoadImage=0x80048234, DrawSync=0x80047F88,
                 SelectState_EnterStageSelect=0x80090670, Xa_RequestFade=0x80035A80,   # the stage select (2026-11-19)
-                CenterEmblem_Draw=0x80093D04)                                        # the VS emblem (round 8)
+                CenterEmblem_Draw=0x80093D04,                                        # the VS emblem (round 8)
+                Portrait_Upload=0x80092100)                                          # VERSUS players (2026-11-22)
 PRELOAD_BINDINGS = dict(Archive_LoadEntry=0x8001F6C0, Archive_Valid=0x8001F86C, Archive_GetChild=0x8001F8CC,
                         LoadImage=0x80048234, DrawSync=0x80047F88, Gaso_SelectSetup=GASO_SETUP,
                         PolyFT4_DrawRect=0x80095830, FlushCache=0x8004B60C)
@@ -99,7 +112,8 @@ GLOBALS = dict(LINKED_PAD=0x8005FD60, LINKED_ORDERING_TABLE=0x8006EE88, LINKED_A
                LINKED_CE_MARKER=0x8002ED48, LINKED_XA_TRACK=0x8008A350, LINKED_XA_CLOCK=0x8008A354,
                LINKED_SAVE=0x8004F650, LINKED_SOUND_MODE=0x8005E6B8, LINKED_BGM_VOLUME=0x8008A332,
                LINKED_SE_VOLUME=0x8006EFA8, LINKED_FONT_TABLES=0x8005F7A8, LINKED_FONT_SHEETS=0x80052048,
-               LINKED_FONT_OT_TOP=0x8006EE74, LINKED_VERSUS_CPU=0x8001F7DE)   # VERSUS_CPU: round 8 tag colours
+               LINKED_FONT_OT_TOP=0x8006EE74, LINKED_VERSUS_CPU=0x8001F7DE,
+               LINKED_PAD_STATUS=0x800606FC, LINKED_GAME_TYPE=0x8005E6A4)   # VERSUS_CPU: round 8 tag colours; the rest: VERSUS players (2026-11-22)
 TAGS = ('US', 'JP', 'KR')
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
          '-Os', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector',
@@ -364,7 +378,7 @@ def data_header(doc=None):
 # block: its zero runs are transparent pixels of Hamm's and Burger Dog's select art, test_hamm_port caught one, 2026-11-18.)
 # ART_SIZE is this block's own cap (0x2000 until the heading, 2026-11-19); what bounds the whole pack is its buffers:
 # song_title.install checks it against the smaller, the select's (HUD_PACK_LIMIT).
-ART_CHILD, ART_SIZE = 13, 0x2800
+ART_CHILD, ART_SIZE = 13, 0x4000      # 0x2800 until 2026-11-22 (then the VERSUS CPU art, versus_level_art.py, and the RANDOM name)
 # The list's controller hint (soundtrack_hint_art.py): VRAM texels right of title band B, rows 496..509 (free on this screen,
 # runtime/vram_map.txt), CLUT rows 247..249 at x 432 (under the arrow's).
 HINT_X, HINT_Y, HINT_CLUT_Y = 512, 496, 247
@@ -430,6 +444,11 @@ def art_layout():
     if S.SLOT_TRACKS:                                 # the Korean songs' titles (2026-11-19, korean_layout)
         for rect, data in korean_layout()[1]:
             add(rect, data)
+    import versus_level_art                            # the VERSUS CPU LEVEL box and CPU tags (2026-11-22)
+    for rect, data in versus_level_art.uploads():
+        add(rect, data)
+    import random_name_art                             # the RANDOM cell's name (2026-11-22; ONE PLAYER and VERSUS)
+    add(*random_name_art.texture())
     add(HEADING_RECT, heading_texture())               # LAST: "Soundtrack" over "Stage Select", skipped in VERSUS
     # The upload table travels with the pieces (2026-11-19; it was preloader data): u32 count, then per upload
     # s16 x, y, w, h and u32 offset from the child's start (soundtrack_preload.c).
@@ -454,10 +473,9 @@ def preload_header():
         pieces.append((u, v, w, h, clut, x, (14 - h) // 2))
     hint_w = max(hint['sq'][2] + 3 + hint[n][2] for n in ('play', 'stop'))
     sel_w = hint['sel'][2] + 3 + hint['tracks'][2]
-    lo, hi = GAPS[RESIDENT_GAP]
+    import versus_level_art
     out = ['/* GENERATED by tools/select_soundtrack.py (art_layout). */',
-           f'#define ART_CHILD {ART_CHILD}', f'#define CODE_CHILD {CODE_CHILD}', f'#define RESIDENT 0x{lo:08X}u',
-           f'#define CODE_WORDS {(hi - lo) // 4}',
+           f'#define ART_CHILD {ART_CHILD}', f'#define CODE_CHILD {CODE_CHILD}', versus_level_art.header(),
            '#define HINT_TPAGE 24                                   /* x 512, y 256: 4-bit page 8 of the lower half */',
            '/* Square, PLAY, STOP, Select, TRACKS: u, v, w, h, clut, x from the hint start, y from its top */',
            f'#define HINT_W {hint_w}', f'#define HINT_SEL_W {sel_w}',
@@ -510,27 +528,34 @@ def compile_package(doc=None, work=WORK):
         data = out.read_bytes() if out.exists() else b''
         if lo + len(data) > hi:
             raise ValueError(f'SOUNDTRACK gap {n} ({lo:08X}) needs {len(data)} bytes; room {hi - lo}')
-        if n == RESIDENT_GAP:                                # HUD pack child CODE_CHILD, not row 212
-            RESIDENT[:] = [data.ljust(hi - lo, b'\0')]
+        if n in RESIDENT_GAPS:                               # HUD pack child CODE_CHILD, not row 212
+            RESIDENT[n] = data + bytes(-len(data) & 3)
         elif data:
             parts.append((lo, data))
     listing = subprocess.run([tool('nm'), str(elf)], check=True, capture_output=True, text=True).stdout
     emblem = [int(q[0], 16) & 0xFFFFFFFF for q in (l.split() for l in listing.splitlines()) if q[-1:] == ['Soundtrack_Emblem']]
     if emblem != [EMBLEM_AT]:
         raise ValueError(f'Soundtrack_Emblem must start gap {RESIDENT_GAP} ({EMBLEM_AT:08X}): the emblem call is a fixed jal')
+    update = [int(q[0], 16) & 0xFFFFFFFF for q in (l.split() for l in listing.splitlines()) if q[-1:] == ['Versus_Update']]
+    if update != [VS_UPDATE_AT]:
+        raise ValueError(f'Versus_Update must start gap s ({VS_UPDATE_AT:08X}): versus_cpu.c calls it there')
     (work / 'select_soundtrack.dis.txt').write_text(subprocess.run([tool('objdump'), '-d', str(elf)], check=True,
                                                     capture_output=True, text=True).stdout, newline='\n')
     (work / 'package.bin').write_bytes(blob)
     return parts
 
 
-RESIDENT = []                                                # the last compile's resident part (gap r), whole
+RESIDENT = {}                                                # the last compile's resident gaps: {name: used bytes}
 
 
 def resident_code():
-    """HUD pack child CODE_CHILD: the package's resident functions, the whole gap r (tools/song_title.py install)."""
+    """HUD pack child CODE_CHILD: the package's resident functions (tools/song_title.py install), as the table
+    soundtrack_preload.c copies: u32 count, then per gap u32 address, u32 words, the words."""
     compile_package()
-    return RESIDENT[0]
+    out = struct.pack('<I', len(RESIDENT_GAPS))
+    for n in RESIDENT_GAPS:
+        out += struct.pack('<II', GAPS[n][0], len(RESIDENT[n]) // 4) + RESIDENT[n]
+    return out
 
 
 def attach_parts():
@@ -584,10 +609,10 @@ def plan(p):
     """The preloader's guarded edits into hamm_studio.Plan p; returns its receipt."""
     old = json.loads(RECEIPT.read_text()) if RECEIPT.exists() else None
     code = compile_preload()
-    desired = code + bytes(PRELOAD_LIMIT - PRELOAD - len(code))
-    region = p.get(ASSETS, PRELOAD, PRELOAD_LIMIT - PRELOAD)
+    desired = code + bytes(PRELOAD_END - PRELOAD - len(code))   # gap q (PRELOAD_LIMIT..PRELOAD_END) stays zero in Studio
+    region = p.get(ASSETS, PRELOAD, PRELOAD_END - PRELOAD)
     if region != bytes(len(region)) and not (old and region.hex() == old['allocation']):
-        raise ValueError(f'{ASSETS} {PRELOAD:08X}..{PRELOAD_LIMIT - 1:08X} has an independent edit; reconcile it')
+        raise ValueError(f'{ASSETS} {PRELOAD:08X}..{PRELOAD_END - 1:08X} has an independent edit; reconcile it')
     tail = p.get(ASSETS, BURGER_TAIL, 4)
     if tail not in (j(GASO_SETUP), j(PRELOAD)):
         raise ValueError(f'{ASSETS} {BURGER_TAIL:08X}: Burger Dog setup tail is not j Gaso_SelectSetup ({tail.hex()})')
