@@ -336,3 +336,12 @@ generate it. Only the C should be capitalized, and it should be in the same font
   cursors, the box opens on 80; `square` ([Pad2] DigitalController): P1 Square -> CPU, P1's "Cpu" emblem and grey tags
   (`vj_sq_p1_level`), P1's box opened on 80, locked at 90 (P1 override 0x5A), the match ran. The private card was
   restored from BAG2_build/memorycards/BAG2CE.mcd (7322A7FB) and [Pad2] set back to None.
+
+# Round 5, 2026-11-22: the slit in Random's a
+
+User: "The Random title has a little slit on the a". The Tengoku Mix contours join the a's hook to its stem (and the d's
+bowl to its stem) with a gap thinner than a pixel, which the 34-row raster showed as a 1-pixel darker column inside the
+yellow. tools/random_name_art.py close_seams(): a fill pixel between two bright fill pixels takes the darker of them, and
+the seam's anti-aliased top pixel the average of its neighbours (6 pixels changed: the a rows 14..16, the d, n and m
+joins). Build `BAG2_build/tests/vsjoin-5`: gate passed, BAG1 compatibility passed, BIN sha256 `5aebd76e091fcf9853069ef1d3ff712003ea9c9740c0dfe4d9cd98295a1d547f`; runtime ONE
+PLAYER RANDOM cell (`vj_1p_random`): the a is solid. Private card unchanged.

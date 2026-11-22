@@ -26,12 +26,28 @@ TEXT, WIDTH, HEIGHT = 'Random', 176, 34     # 'RANDOM' until 2026-11-22 (user: "
 XY = (960, 420)                                    # VRAM words: page 31 (960, 256), v 164
 
 
+def close_seams(pixels):
+    """Close the font's hairline joins (user 2026-11-22: "The Random title has a little slit on the a"): where a stroke
+    meets another (the a's hook and its stem, the d's bowl and its stem) the Tengoku Mix contours leave a gap thinner
+    than a pixel, which the 34-row raster shows as a 1-pixel darker column inside the yellow fill. A fill pixel (ink
+    7..15) between two bright fill pixels (13..15) takes the darker of the two; then the pixel above it, if it is darker
+    than both of its own neighbours (the seam's anti-aliased top), takes their average."""
+    import numpy as np
+    p = pixels.astype(int)
+    left, right = np.roll(p, 1, 1), np.roll(p, -1, 1)
+    seam = (p >= 7) & (p < 13) & (left >= 13) & (right >= 13)
+    p[seam] = np.minimum(left, right)[seam]
+    top = np.roll(seam, -1, 0) & ~seam & (p >= 7) & (p < np.minimum(left, right))
+    p[top] = ((left + right) // 2)[top]
+    return p.astype(pixels.dtype)
+
+
 def render():
     import numpy as np
     import bag2font as font
     from lettering_font import FONT_PATH, native_pixels, studio_font
     manifest = json.loads((ROOT / 'BAG2_build/generated/typeface/font.json').read_text())
-    pixels = native_pixels(TEXT, studio_font(manifest), WIDTH, HEIGHT, fill=True)
+    pixels = close_seams(native_pixels(TEXT, studio_font(manifest), WIDTH, HEIGHT, fill=True))
     palette = font.lettering_palettes()['select']
     packed = (pixels[:, ::2] | (pixels[:, 1::2] << 4)).astype(np.uint8).tobytes()
     tim = struct.pack('<II', 16, 0) + struct.pack('<I4H', 12 + len(packed), XY[0], XY[1], WIDTH // 4, HEIGHT) + packed
