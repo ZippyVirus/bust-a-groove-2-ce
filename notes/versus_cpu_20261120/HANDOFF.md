@@ -411,3 +411,15 @@ Runtime `runtime/random_shown_rt.py` (200 stepped frames each): completed card, 
 Pander, Robo-Z or 12..17, one panel colour. test_select_random: the panel colour, and 200 cycle frames + 40 rolls on a
 locked mask. Some portraits paint their own background (Shorty's purple), which covers the panel as before. Build
 `BAG2_build/tests/vsjoin-10`: gate passed, BIN sha256 `dd0c5b5064392ac74764d702c49d482d6db02858cfc8bf9cf91da6de49299163`; GIF `art/random_cycle_one_colour.gif`; card unchanged.
+# Round 11, 2026-11-22: no RANDOM tile in the Character Pool editor
+
+User: "Ensure that random is not a character that appears in the pool select menu, have its icon gone there". RANDOM was
+already locked there (CharacterSelect_LoadUnlocks unlocks object 23 only for marker 0 in game types 1 and 2), so the
+cursor skipped it and Cross could not add it, but its retail locked tile showed (`runtime/shots/pool_before.png`).
+select_variants.c pool_frame (marker 4 only) now puts icon 23 at y 400 every frame, as IconGrid_Initialize does for
+Pander there. First tried in IconGrid_Initialize (select_grid.c), but that is an in-place Studio C function and the build
+refuses it until `tools/ce_c.py build` runs with Studio open, so the package does it instead. SOUNDTRACK (marker 5),
+the ending viewer, Dance View and the other selects still show the locked tile in that cell. Runtime
+`runtime/pool_cell_rt.py` (Options > TWEAKS > RIVALS, now the first TWEAKS row, > CHARACTER POOL): icon 6 and 23 at y 400,
+the cell empty (`runtime/shots/pool_after.png`); ONE PLAYER still cycles RANDOM on one panel colour. Build
+`BAG2_build/tests/vsjoin-11`: gate passed, BIN sha256 `6ddd3bf9fb524f32875f8d7664919bed6318b69512e29680ad69e07dca158220`; card unchanged.

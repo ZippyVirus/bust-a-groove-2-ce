@@ -715,6 +715,12 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
             }
         icon[n].shade = (n == object ? bit : lit >> n & 1) ? 0x80 : POOL_DIM;
     }
+    /* NEW CE 2026-11-22 (user: "Ensure that random is not a character that appears in the pool select menu, have its icon
+     * gone there"): no tile in the RANDOM cell, as IconGrid_Initialize does for Pander here (HIDDEN_Y, below the screen).
+     * LoadUnlocks leaves RANDOM locked in this editor, so the cursor links already skip it and Cross cannot add it; only
+     * its locked tile showed. Done here every frame, after IconGrid_Initialize's layout, rather than in that in-place
+     * Studio function. */
+    icon[RANDOM_OBJECT].pos.y = 400;
     /* Portrait and name follow the entry under the cursor. */
     s->selectable_mask = bit ? lit | 1u << object : lit & ~(1u << object);
 }
