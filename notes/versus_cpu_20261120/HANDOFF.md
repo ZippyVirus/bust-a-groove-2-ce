@@ -345,3 +345,18 @@ yellow. tools/random_name_art.py close_seams(): a fill pixel between two bright 
 the seam's anti-aliased top pixel the average of its neighbours (6 pixels changed: the a rows 14..16, the d, n and m
 joins). Build `BAG2_build/tests/vsjoin-5`: gate passed, BAG1 compatibility passed, BIN sha256 `5aebd76e091fcf9853069ef1d3ff712003ea9c9740c0dfe4d9cd98295a1d547f`; runtime ONE
 PLAYER RANDOM cell (`vj_1p_random`): the a is solid. Private card unchanged.
+
+# Round 6, 2026-11-22: one "Cpu" lettering for both emblems
+
+User: "The p on the player 1 cursor appears differently, and the positioning of the letters is completely different
+between the first and second players cpu cursor. As well, some pixels can be seen between the C and p on the second
+cursor". tools/versus_level_art.py emblem_word(): one 28x96 lettering for both sides (Tengoku Mix C at x 21, the 2p
+emblem's p as its connected yellow shape plus the outline within 2 of it, so no pixel of the 2 comes along, the Tengoku
+Mix u at 67, 3); emblems(): each side's emblem with its old letters removed (yellow and outline ink within 6 of it: the
+1p's outline reaches that far up), the lettering put in, and where old letters were, black within 2 of the new
+lettering (no notches where the old outlines merged). The round-4 version kept each emblem's own p, placed the C per side
+and turned the 2's yellow into black up to column 48, which left the 2's column-49 yellow between C and p. Test:
+test_versus_join (equal lettering on both sides, the 2p's p, no stray yellow). Build `BAG2_build/tests/vsjoin-6`: gate
+passed, BAG1 compatibility passed, BIN sha256 `f976101fdd212ac673c379ef2485e8353bddf6efecc7e70561f8e053ed932765`; runtime `square` ([Pad2] DigitalController): P2 and P1 as the CPU
+show the same "Cpu" (`vj_sq_p2cpu`, `vj_sq_p1cpu`, crop `vj_emblems_crop`). The VERSUS exit saved the level to the
+private card (as designed); the card was restored from BAG2_build/memorycards/BAG2CE.mcd, [Pad2] back to None.

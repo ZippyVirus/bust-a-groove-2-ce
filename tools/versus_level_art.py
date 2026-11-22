@@ -42,7 +42,7 @@ TAG_RECT = (544, 376, 5, 8)             # the 1P tag in VRAM (sheet x 534 + u 40
 # x 832..879, y 64..119 (free on all three screens checked: notes/versus_cpu_20261120/runtime/vram_vs_*.txt).
 EMBLEM_XY = {'cpu1': (832, 64), '1p': (856, 64), 'cpu2': (832, 92), '2p': (856, 92)}
 EMBLEM_RECT = (534, 320, 24, 28)        # the 1p emblem; the 2p emblem 28 rows lower
-EMBLEM_C_X = (18, 21)                   # the C's left column over each side's digit (P1's p starts 3 columns further left)
+EMBLEM_C_X = 21                         # the C's left column (both sides: one lettering since 2026-11-22)
 EMBLEM_U_XY = (67, 3)
 DIGIT_W = 12                            # digit cell (outline included), 10 rows
 TITLE_ROWS = 6
@@ -183,23 +183,68 @@ def tags():
     return out
 
 
-def emblems():
-    """{'cpu1', '1p', 'cpu2', '2p'}: 28x96 indices. "Cpu": the retail emblem's p, its digit's fill turned into outline
-    black (15), the Tengoku Mix C over the digit and u after the p (tools/cpu_emblem_art.py glyphs)."""
+EMBLEM_YELLOW = (10, 11, 12, 13)         # the emblems' letter fill (CLUT 512,481 row 0)
+EMBLEM_INK = (15, 2, 14, 7)               # their outline inks (the streaks' edges use them too)
+
+
+def _dilate(m, r):
+    out = m.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            out |= np.roll(np.roll(m, dy, 0), dx, 1)
+    return out
+
+
+def _component(m, seed):
+    """The 4-connected part of mask m that holds seed (row, col)."""
+    out = np.zeros_like(m)
+    todo = [seed]
+    while todo:
+        r, c = todo.pop()
+        if 0 <= r < m.shape[0] and 0 <= c < m.shape[1] and m[r, c] and not out[r, c]:
+            out[r, c] = True
+            todo += [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]
+    return out
+
+
+def emblem_word():
+    """"Cpu", 28x96 (0 = clear), the same for both sides (2026-11-22, user: "The p on the player 1 cursor appears
+    differently, and the positioning of the letters is completely different between the first and second players cpu
+    cursor"): the Tengoku Mix C at (EMBLEM_C_X, 1), the retail 2p emblem's p in its own place (its yellow as one
+    connected shape and the outline within 2 of it, none of the 2), the Tengoku Mix u at EMBLEM_U_XY."""
     import cpu_emblem_art
     px, _ = sheet(2)
     g = cpu_emblem_art.glyphs()
+    two = px[28:56]
+    p = _component(np.isin(two, EMBLEM_YELLOW), (9, 60))
+    p |= _dilate(p, 2) & np.isin(two, EMBLEM_INK)
+    word = np.zeros((28, 96), np.uint8)
+    for ch, (x, y) in (('C', (EMBLEM_C_X, 1)), ('u', EMBLEM_U_XY)):
+        h, w = g[ch].shape
+        m = g[ch] != 0
+        word[y:y + h, x:x + w][m] = g[ch][m]
+        if ch == 'C':
+            word[p] = two[p]                       # the p over the C's outline, then the u
+    return word
+
+
+def emblems():
+    """{'cpu1', '1p', 'cpu2', '2p'}: 28x96 indices. "Cpu" on each side's streak: the retail emblem with its letters
+    taken out (their yellow and the outline ink within 6 of it: the 1p's outline reaches that far), emblem_word() put in,
+    and where the old letters were the new outline 2 wider (no notches where the old outlines had merged); pixels of the
+    old letters farther out are left clear (the user saw the 2's leftover pixels between C and p)."""
+    px, _ = sheet(2)
+    word = emblem_word()
+    m = word != 0
     out = {}
     for side in (0, 1):
         own = px[28 * side:28 * side + 28].copy()
         e = own.copy()
-        digit = np.isin(e, (10, 11, 12, 13))
-        digit[:, 49:] = False                     # the yellow left of the p (column 49 on)
-        e[digit] = 15
-        for ch, (x, y) in (('C', (EMBLEM_C_X[side], 1)), ('u', EMBLEM_U_XY)):
-            h, w = g[ch].shape
-            m = g[ch] != 0
-            e[y:y + h, x:x + w][m] = g[ch][m]
+        y = np.isin(e, EMBLEM_YELLOW)
+        gone = y | (_dilate(y, 6) & np.isin(e, EMBLEM_INK))
+        e[gone] = 0
+        e[m] = word[m]
+        e[gone & ~m & _dilate(m, 2)] = 15
         out[f'cpu{side + 1}'], out[f'{side + 1}p'] = e, own
     return out
 

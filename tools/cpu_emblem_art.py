@@ -3,9 +3,11 @@ portrait. Remember to use Tengoku mix to generate it. Only the C should be capit
 font. You can reuse the the lowercase p in 2p").
 
 The portrait emblems (BUST2.BIN entry 13 child 2, SelectUiSprites[1]: 96x28 4-bit "1p" / "2p", yellow letters with a
-black outline on a red / blue streak, CLUT 512,481) say "Cpu" while their side is the VERSUS CPU: the retail emblem with
-its own "p", its digit's fill turned into outline black, a Tengoku Mix "C" over the digit and a Tengoku Mix "u" after the
-p (tools/versus_level_art.py emblems()). The two letters are rendered here by the Lettering Studio's renderer
+black outline on a red / blue streak, CLUT 512,481) say "Cpu" while their side is the VERSUS CPU: one lettering for
+both sides (a Tengoku Mix "C", the retail 2p emblem's "p", a Tengoku Mix "u", tools/versus_level_art.py emblem_word())
+on each side's streak with its old letters taken out (emblems(); since 2026-11-22 evening, user: "The p on the player 1
+cursor appears differently, and the positioning of the letters is completely different between the first and second
+players cpu cursor. As well, some pixels can be seen between the C and p on the second cursor"). The two letters are rendered here by the Lettering Studio's renderer
 (tools/lettering_font.py studio_font / native_pixels, the supplied Tengoku Mix TTF, Fill available area) and mapped onto
 the emblem's own inks (outline -> 15 black, the fill's coverage ramp -> the yellow ramp 10..13), then committed as
 tools/assets/select/cpu_emblem_glyphs.json so a build needs no font tooling.

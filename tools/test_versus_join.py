@@ -273,8 +273,16 @@ class Join(unittest.TestCase):
         px, _ = art.sheet(2)
         for side in (0, 1):
             self.assertEqual(e[f'{side + 1}p'].tolist(), px[28 * side:28 * side + 28].tolist())   # retail, restored
-            self.assertEqual(e[f'cpu{side + 1}'][:, 52:66].tolist() == px[28 * side:28 * side + 28, 52:66].tolist(),
-                             True, side)                                                       # its own p kept
+        # one "Cpu" for both sides (user 2026-11-22: same p, same places): the lettering's pixels are equal on both, the p
+        # is the 2p emblem's, and no yellow of the old digits or of the 1p's p is left outside it
+        import numpy as np
+        word = art.emblem_word()
+        m = word != 0
+        self.assertTrue((e['cpu1'][m] == e['cpu2'][m]).all())
+        p_cols = m.copy(); p_cols[:, :52] = False; p_cols[:, 66:] = False
+        self.assertTrue((word[p_cols] == px[28:56][p_cols]).all())
+        for k in ('cpu1', 'cpu2'):
+            self.assertFalse((np.isin(e[k], (10, 11, 12, 13)) & ~m).any(), k)
 
 
 if __name__ == '__main__':
