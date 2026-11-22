@@ -397,3 +397,17 @@ P2. Open: P2 keeps two 1-pixel notches where the streak meets the lettering (row
 left of the p's stem); not changed without approval. test_versus_join: no row holes in P1's emblem or under P2's p, P1's
 edge under the C as retail. Build `BAG2_build/tests/vsjoin-9`: gate passed, BIN sha256 `12581c4130ed5f78e4dbb02b2d8f22a3d7b54ffe710ef88355d95c0241bda4e1`; runtime `square`: both
 "Cpu" emblems (`runtime/shots/vj9_emblems_crop.png`); card restored, [Pad2] None.
+# Round 10, 2026-11-22: RANDOM's panel one colour; its cycle checked against the unlocks
+
+User: "Pick a single color for the background of random to avoid potential seizures. And ensure the portraits correctly
+reflect what characters are actually unlocked" (after `art/random_cycle.gif`, `runtime/random_gif_rt.py`: the panel
+took each shown dancer's colour every 4th frame). select_variants.c: RANDOM_PANEL 0x00E8B860 (r 60 g B8 b E8, the
+select's own blue: PanelBackground_Draw's lower band, the colour behind the waiting P2) written as Select_PanelColors[23]
+by upload_assets whenever the screen changes; the per-pick copy of the dancer's colour is gone. Unlocks: random_pick
+already took selectable_mask (= unlocked_mask outside Dance View); the cells with "?" art in the GIF are the six secret
+dancers (objects 12..17, Columbo .. Hustle Kong), whose icon is "?" even when unlocked, and the test card has them all.
+Runtime `runtime/random_shown_rt.py` (200 stepped frames each): completed card, masks 0xFFFFFF, one panel colour;
+`locked` (save flags 8004F667..6E cleared at the title, as a new card), masks 0xFC07BF, shown 0-5, 7-10, 18, 21, 22, never
+Pander, Robo-Z or 12..17, one panel colour. test_select_random: the panel colour, and 200 cycle frames + 40 rolls on a
+locked mask. Some portraits paint their own background (Shorty's purple), which covers the panel as before. Build
+`BAG2_build/tests/vsjoin-10`: gate passed, BIN sha256 `dd0c5b5064392ac74764d702c49d482d6db02858cfc8bf9cf91da6de49299163`; GIF `art/random_cycle_one_colour.gif`; card unchanged.

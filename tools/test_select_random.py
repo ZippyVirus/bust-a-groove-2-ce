@@ -7,7 +7,7 @@ Runs compiled code in unicorn:
   addresses, decomp/character_select/readable/character_select/select_grid.c): the cursor links wrap at the grid's edges,
   a ring of locked cells leaves no move, and object 23 (RANDOM) is unlocked only in the ONE PLAYER and VERSUS selects.
 - the select variant package (tools/select_variants.py build, its main part and sections ext1..ext3, linked addresses):
-  on the RANDOM cell the portrait shows a selectable dancer and the panel takes its colour; ONE PLAYER rolls a dancer and
+  on the RANDOM cell the portrait shows a selectable dancer on one panel colour (since 2026-11-22); ONE PLAYER rolls a dancer and
   variant once the cursor is decided (before the native commit); VERSUS rolls at the exit fade and stores the dancer's
   character id and costume, with the mirror rule for equal dancers.
 """
@@ -193,7 +193,7 @@ class Package(unittest.TestCase):
         path, doc = sv.load_registry()
         cls.families, cls.variants, _ = sv.resolve(doc, sv.build_facts())
 
-    def machine(self, game_type, state, p1, p2, p1_index, p2_index=0, challenger=0):
+    def machine(self, game_type, state, p1, p2, p1_index, p2_index=0, challenger=0, unlocked=0xFFFFFF):
         sv, L = self.sv, self.L
         m = Machine()
         m.put(sv.PACKAGE_ADDR, self.blob)
@@ -210,7 +210,6 @@ class Package(unittest.TestCase):
         m.put(font, bytes((0, 0, 14, 0)) + bytes((0, 0, 8)) * 96)
         m.put(L(0x8005F7A8), struct.pack('<4I', font, font, font, font))
         m.put(L(0x8006EE74), struct.pack('<I', 0x80180000))
-        unlocked = 0xFFFFFF
         m.put(SCREEN, struct.pack('<iiiIII', state, 0, 0, 0, unlocked, unlocked) + bytes(0x10))
         for side, (st, index) in enumerate(((p1, p1_index), (p2, p2_index))):
             c = struct.pack('<II', 0x80097000, PANELS + side * 0xC) + bytes(16) + struct.pack('<bbbbBbbb', 99, side, index, index, 0, 0, st, 0)
@@ -252,7 +251,9 @@ class Package(unittest.TestCase):
         self.assertNotEqual(shown, RANDOM)
         o = self.state(m)[0x15]                                       # random_shown[0]
         self.assertNotIn(o, (RANDOM, 19, 20))                         # Hamm and Pinky have no portrait
-        self.assertEqual(m.get(COLORS + RANDOM * 4, 4), m.get(COLORS + o * 4, 4))
+        # one panel colour (user 2026-11-22: "Pick a single color for the background of random to avoid potential
+        # seizures"): the select's blue, not the shown dancer's, and the same on every later frame
+        self.assertEqual(m.get(COLORS + RANDOM * 4, 4), bytes((0x60, 0xB8, 0xE8, 0)))
         self.assertEqual(m.get(CURSORS + 0x1A, 1)[0], RANDOM)         # still the RANDOM cell
         # the next frames: a new dancer only every 4th frame
         before = len(m.calls)
@@ -262,6 +263,26 @@ class Package(unittest.TestCase):
         m.put(FRAME, struct.pack('<i', 7))
         self.frame(m)
         self.assertNotEqual(self.state(m)[0x15], o)
+        self.assertEqual(m.get(COLORS + RANDOM * 4, 4), bytes((0x60, 0xB8, 0xE8, 0)))
+
+    def test_random_cell_shows_and_rolls_only_unlocked_dancers(self):
+        # a new card (user 2026-11-22: "ensure the portraits correctly reflect what characters are actually unlocked"):
+        # Pander (6), Robo-Z (11) and the six secret dancers (12..17) locked; many cycle frames and rolls never show them
+        locked = (1 << 6) | (0x7F << 11)
+        mask = 0xFFFFFF & ~locked
+        seen = set()
+        m = self.machine(2, S_CHOOSING, CHOOSING, CHOOSING, RANDOM, 0, unlocked=mask)
+        for k in range(200):
+            m.put(FRAME, struct.pack('<i', 4 * k + 3))
+            self.frame(m)
+            seen.add(self.state(m)[0x15])
+        self.assertFalse(seen & {6, 11, 12, 13, 14, 15, 16, 17}, sorted(seen))
+        self.assertGreater(len(seen), 8)
+        for k in range(40):
+            m = self.machine(1, S_CHOOSING, DECIDED, 0, RANDOM, unlocked=mask)
+            m.put(FRAME, struct.pack('<i', k))
+            self.frame(m)
+            self.assertTrue(mask >> m.get(CURSORS + 0x1A, 1)[0] & 1)
 
     def test_one_player_rolls_when_decided(self):
         m = self.machine(1, S_CHOOSING, DECIDED, 0, RANDOM)
