@@ -326,8 +326,9 @@ void Meter_DrawEffects(void)
  * their 10 px gap. The word stays at 0.75x; only the binding pulses around that smaller base. Name gray row 4 ends
  * at RGB5(23,23,23); Dodge's modulation makes RGB5(31,10,6), the Circle icon's red ink, scaled by its own alpha.
  * NEW CE (user, 2026-11-22): while a heavy is ready (JAMMER with both circles full) the word and its binding glow
- * bright blue with the stock circles' own pulse (their palette steps 0,1,2,3,2,1, one about every 8 ticks here) over
- * an additive halo (the same glyphs at 1.125x; 1.25x read as a doubled outline at runtime), and a shine runs across
+ * bright blue and breathe (a smooth sine of about 1.6 s; "make the glow animated", the same day: until then they
+ * stepped through the stock circles' 0,1,2,3,2,1 pulse, which read as still): the letters brighten and dim, and an
+ * additive halo of the same glyphs grows from 1.0x to 1.25x and back, brightest at its widest. A shine runs across
  * the letters: a 7-texel additive slice of the
  * same glyphs. Each draw links at the slot's head, so the layers go shine, letters, halo and the GPU draws halo,
  * letters, shine. */
@@ -341,15 +342,13 @@ static const u8 hint_words[9][3] = {{0, 224, 21}, {28, 224, 27}, {60, 224, 24}, 
 void Meter_HintLabel(int side, int word, int button, int alpha, int scale)
 {
     MATCH_BSS;
-    static const u8 step[6] = {0, 1, 2, 3, 2, 1};
-    /* per pulse step: the letters' bright blue, then the halo's additive blue; the shine's colour last */
-    static const u8 glow[5][6] = {{0x58, 0xA0, 0xFF, 0x10, 0x30, 0x60}, {0x70, 0xB8, 0xFF, 0x10, 0x40, 0x80},
-                                  {0x88, 0xD0, 0xFF, 0x10, 0x50, 0xA0}, {0xA0, 0xE8, 0xFF, 0x10, 0x60, 0xC0},
-                                  {0x90, 0xA0, 0xB0}};
-    const u8 *g = glow[step[(g_XaClock >> 3) % 6]], *d, *c;
-    int i, l, dodge = word == 7, x = 214 + side * 255, sc = scale, t = ((g_XaClock * 2) & 127) - 22 -
-        hint_words[word][2], half = hint_words[button][2] * 3u / 4 / 2;
+    static const u8 shine[3] = {0x90, 0xA0, 0xB0};
+    /* the breath (user, 2026-11-22: "make the glow animated"): a smooth sine of about 1.6 s, 0..64 */
+    int w = (sn(g_XaClock * 40) + 4096) >> 7, i, l, dodge = word == 7, x = 214 + side * 255, sc = scale,
+        t = ((g_XaClock * 2) & 127) - 22 - hint_words[word][2], half = hint_words[button][2] * 3u / 4 / 2;
     int ready = word == 6 && g_MatchSide[side].attack_stock >= 2;
+    u8 lit[3] = {0x50 + w, 0x98 + w, 0xFF}, halo[3] = {0x10, 0x28 + (w >> 1), 0x50 + w};
+    const u8 *d, *c;
     for (i = 0; i < 2; i++) {                     /* the binding, then the word */
         d = hint_words[i ? word : button];
         if (i) {
@@ -359,7 +358,7 @@ void Meter_HintLabel(int side, int word, int button, int alpha, int scale)
         }
         for (l = !ready; l < 2 + ready; l++) {    /* 0 shine, 1 letters, 2 halo */
             int u = d[0], n = d[2], xx = x;
-            c = l == 1 ? (ready ? g : hint_rgb[dodge]) : l ? g + 3 : glow[4];
+            c = l == 1 ? (ready ? lit : hint_rgb[dodge]) : l ? halo : shine;
             if (!l) {
                 if ((unsigned)t >= (unsigned)(n - 3))
                     continue;
@@ -370,7 +369,7 @@ void Meter_HintLabel(int side, int word, int button, int alpha, int scale)
             PolyFT4_DrawScaledCentered_Exe(c[0] * alpha >> 7, c[1] * alpha >> 7, c[2] * alpha >> 7, xx,
                                            141 - dodge * 37, g_HudSprites[0].u + u, g_HudSprites[0].v + d[1],
                                            g_HudSprites[1].clut + (12 - dodge * 8) * 0x40, n, 7,
-                                           g_HudSprites[0].tpage, l == 2 ? sc * 9 >> 3 : sc, l != 1 ? 2 : 0,
+                                           g_HudSprites[0].tpage, l == 2 ? sc + (sc * w >> 8) : sc, l != 1 ? 2 : 0,
                                            g_OrderingTableTop);
         }
     }

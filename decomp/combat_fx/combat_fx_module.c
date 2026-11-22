@@ -331,22 +331,33 @@ static int length(const u16 *a)
 
 /* The marked button (user, 2026-11-22: "inside the command bar, glowing a bright red, like how the attack balls
  * glow"; until then its icon sat left of the bar on a red frame, crossed by a slash). It is the button's own icon,
- * inside the bar left of the command (just left of the bar when the command fills it), modulated bright red and
- * pulsing with the stock circles' own steps (0,1,2,3,2,1, one about every 8 ticks), over an additive red halo of two
- * soft rectangles; dark grey without a halo once sprung. Spliced into the row's own list right after its first
- * icon's page (drawn after the bar's frame, so on top of it): halo page (additive), halo, the row's page again, the
- * icon, then the row's icons. */
+ * inside the bar left of the command (just left of the bar when the command fills it), modulated bright red over an
+ * additive red halo of two rectangles; dark grey without a halo once sprung. Animated ("make the glow animated",
+ * the same day): the glow breathes (a triangle wave of 64 ticks, about a second): the icon brightens, the halo
+ * brightens and its outer rectangle grows by up to 4 pixels each way; a white-hot shine, a 4-pixel slice of the
+ * icon drawn bright over it, sweeps across it once each 32 ticks then rests. Spliced into the row's own list right
+ * after its first icon's page (drawn after the bar's frame, so on top of it): halo page (additive), halo, the row's
+ * page again, the icon, the shine, then the row's icons. */
 static void draw(int side, int b, int sprung, u32 *icons, int n)
 {
-    static const u8 step[6] = {0, 1, 2, 3, 2, 1};
     const u8 *e = Icon[b < 8 ? b - 4 : b - 8];
-    int rel = !(e[2] & 0x80), k = step[(g_XaClock >> 3) % 6], bar = side ? 0x11D : 0x1E;
+    int rel = !(e[2] & 0x80), w = (g_XaClock * 2) & 63, bar = side ? 0x11D : 0x1E, s = g_XaClock & 31;
     int left = (s16)icons[7 * (n - 1) + 4], y = (s16)(icons[4] >> 16), x = bar + 28 <= left ? bar + 4 : left - 26;
-    u32 *q = words(5);
-    q[1] = 0x64000000 | (sprung ? 0x303030 : (0x30u + 8 * k) << 16 | (0x30u + 8 * k) << 8 | 0xFF);
+    u32 uv = (u8)(e[0] + (rel ? g_HudSprites[0].u : 0)) | (u8)(e[1] + (rel ? g_HudSprites[0].v : 0)) << 8 |
+             (u32)(u16)(g_HudSprites[e[2] & 15].clut + e[3] * 0x40) << 16, *q;
+    w = w < 32 ? w : 63 - w;                      /* 0..31..0 */
+    if (!sprung && s < 18) {                      /* the shine: drawn after the icon */
+        q = words(5);
+        q[1] = 0x64C0C0FF;
+        q[2] = XY(x + s, y);
+        q[3] = uv + s;
+        q[4] = 4 | 0x0D << 16;
+        splice(icons, q, 5);
+    }
+    q = words(5);
+    q[1] = 0x64000000 | (sprung ? 0x303030 : (0x30u + w) << 16 | (0x30u + w) << 8 | 0xFF);
     q[2] = XY(x, y);
-    q[3] = (u8)(e[0] + (rel ? g_HudSprites[0].u : 0)) | (u8)(e[1] + (rel ? g_HudSprites[0].v : 0)) << 8 |
-           (u32)(u16)(g_HudSprites[e[2] & 15].clut + e[3] * 0x40) << 16;
+    q[3] = uv;
     q[4] = 0x15 | 0x0D << 16;
     splice(icons, q, 5);
     q = words(2);
@@ -354,11 +365,12 @@ static void draw(int side, int b, int sprung, u32 *icons, int n)
     splice(icons, q, 2);
     if (sprung)
         return;
-    for (b = 0; b < 2; b++) {                     /* the halo: an outer and an inner additive rectangle */
+    for (b = 0; b < 2; b++) {                     /* the halo: an outer (breathing) and an inner additive rectangle */
+        int o = b ? 3 : 6 + (w >> 3);
         q = words(4);
-        q[1] = 0x62000000 | (0x28u + 0x10 * k);      /* red only; the inner one doubles the centre */
-        q[2] = XY(x - 6 + 3 * b, y - 5 + 3 * b);
-        q[3] = (33 - 6 * b) | (23u - 6 * b) << 16;
+        q[1] = 0x62000000 | (0x20u + w * 2);      /* red only; the inner one doubles the centre */
+        q[2] = XY(x - o, y - o + 1);
+        q[3] = (21 + 2 * o) | (13u + 2 * o - 2) << 16;
         splice(icons, q, 4);
     }
     q = words(2);

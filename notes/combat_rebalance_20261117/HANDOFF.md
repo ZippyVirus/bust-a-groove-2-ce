@@ -1114,6 +1114,23 @@ status):**
 - VERSUS with one controller on this merged image: the gate's unit tests cover the pad rule; no runtime run.
 - The candidate's select-screen changes were not re-run here.
 
+## Animated glows (2026-11-22, user: "make the glow animated in some way")
+
+The first glows stepped through the stock circles' 0,1,2,3,2,1 pulse every 8 ticks, which read as still.
+- JAMMER R1 (`meter_hud.c` `Meter_HintLabel`) breathes on a smooth sine of about 1.6 s. The letters brighten and dim
+  (blue 0x50..0x90 / 0x98..0xD8 / 0xFF), and the additive halo grows from 1.0x to 1.25x and back, brightest at its
+  widest. The shine sweep stays.
+- The forbidden input (trap `draw`) breathes on a 64-tick triangle wave: the icon brightens, the halo brightens and
+  its outer rectangle grows by up to 4 pixels each way. A white-hot shine, a 4-pixel bright slice of the icon, sweeps
+  across it in 18 of every 32 ticks. Sprung: grey, still.
+- Pool 58,720 / 58,924 (204 free).
+- Tests: `test_marker_glows_inside_the_bar` covers the breath, the outer tile's size and the shine slice;
+  `test_combat_rules` 74 OK.
+- Build `BAG2_build/tests/combat-rebalance-i`: CRC32 2663D4F7, port gate 945 OK, BAG1 compatibility checks passed
+  (`logs/build_glow_anim_20261122.log`).
+- Runtime: frame-stepped GIFs `runtime/glow_jammer.gif` and `runtime/glow_trap.gif` (`runtime/glow_gif.py`,
+  test-only meter / stock / status writes).
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

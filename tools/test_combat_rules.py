@@ -1198,15 +1198,18 @@ class Phase4Traps(Phase2Statuses):
             # a command whose only free face/arrow is this button, for the 'any' kind (Tsutomu), Mix mode
             seq = [b for b in (0x1000, 0x2000, 0x4000, 0x8000, 0x10, 0x20, 0x40, 0x80) if b != 1 << bit]
             m, got = self.row(0, 'tsutomu', key=900, budget=900, purify=2, mode=1, seq=seq, clock=905)
-            self.assertEqual(got['prim'], PRIM_BUF + 4 * 17, 'icon, page, two halo tiles, halo page')
-            self.assertEqual(m.r(PRIM_BUF + 12, 4), native_word, hex(1 << bit))
+            shine = 5 if 905 & 31 < 18 else 0                   # the shine slice comes first while it sweeps
+            self.assertEqual(got['prim'], PRIM_BUF + 4 * (17 + shine), '(shine,) icon, page, two halo tiles, halo page')
+            self.assertEqual(m.r(PRIM_BUF + 4 * shine + 12, 4), native_word, hex(1 << bit))
 
     def test_marker_glows_inside_the_bar(self):
         """2026-11-22 (user): the marked button sits inside the command bar (left of the command; just left of the bar
-        when the command fills it), bright red with the stock circles' pulse over an additive red halo, spliced into
-        the row's list after its first page: halo page (abr 1), two halo tiles, the row's page again, the icon, then
-        the row's first SPRT. Sprung: dark grey, no halo."""
-        for n, sprung, clock in ((2, 0, 0), (6, 0, 24), (7, 0, 8), (2, 1, 0)):
+        when the command fills it), bright red over an additive red halo, spliced into the row's list after its first
+        page: halo page (abr 1), the inner and the outer halo tile, the row's page again, the icon, the shine (while
+        it sweeps), then the row's first SPRT. Animated: the glow breathes (a 64-tick triangle wave: icon and halo
+        brightness, the outer tile's size) and the shine (a 4-pixel bright slice of the icon) crosses the icon in the
+        first 18 of every 32 ticks. Sprung: dark grey, no halo, no shine."""
+        for n, sprung, clock in ((2, 0, 0), (6, 0, 24), (7, 0, 8), (2, 1, 0), (3, 0, 15), (3, 0, 40)):
             seq = [0x20] + [0x1000] * (n - 1)
             m, got = self.row(0, 'strike', key=900, budget=900, purify=2 | sprung, seq=seq, clock=clock)
             chain = []
@@ -1218,19 +1221,29 @@ class Phase4Traps(Phase2Statuses):
                 a = tag & 0xFFFFFF
             case = (n, sprung, clock, [[hex(w) for w in c] for c in chain])
             lens = [len(c) for c in chain]
+            w = (clock * 2) & 63
+            w = w if w < 32 else 63 - w
+            s, shine = clock & 31, not sprung and (clock & 31) < 18
             if sprung:
                 self.assertEqual(lens[:4], [1, 1, 4, 4], ('page, page again, icon, the row SPRT',) + case)
                 icon = chain[2]
                 self.assertEqual(icon[0], 0x64303030, ('grey',) + case)
             else:
-                self.assertEqual(lens[:7], [1, 1, 3, 3, 1, 4, 4], case)
+                self.assertEqual(lens[:7 + shine], [1, 1, 3, 3, 1, 4] + [4] * (1 + shine), case)
                 self.assertEqual(chain[1][0], 0xE100063F & ~0x60 | 0x20, ('additive halo',) + case)
                 self.assertEqual(chain[4][0], 0xE100063F, ("the row's page again",) + case)
-                k = (0, 1, 2, 3, 2, 1)[(clock >> 3) % 6]
                 icon = chain[5]
-                self.assertEqual(icon[0], 0x64000000 | (0x30 + 8 * k) << 16 | (0x30 + 8 * k) << 8 | 0xFF,
-                                 ('bright red, pulsing',) + case)
-                self.assertEqual(chain[2][0], 0x62000000 | 0x28 + 0x10 * k, case)
+                self.assertEqual(icon[0], 0x64000000 | (0x30 + w) << 16 | (0x30 + w) << 8 | 0xFF,
+                                 ('bright red, breathing',) + case)
+                o, x, y = 6 + (w >> 3), icon[1] & 0xFFFF, icon[1] >> 16
+                xy = lambda dx, dy: (x + dx) & 0xFFFF | (y + dy) << 16
+                self.assertEqual(chain[2], [0x62000000 | 0x20 + 2 * w, xy(-3, -2), 27 | 17 << 16], case)
+                self.assertEqual(chain[3], [0x62000000 | 0x20 + 2 * w, xy(-o, 1 - o), (21 + 2 * o) | (11 + 2 * o) << 16],
+                                 ('the outer tile breathes',) + case)
+                if shine:
+                    self.assertEqual(chain[6], [0x64C0C0FF, xy(s, 0), icon[2] + s, 4 | 13 << 16],
+                                     ('the shine slice',) + case)
+                    self.assertEqual(chain[7][1], (0x1E + 0xAD) | 0x73 << 16, case)
             left = 0x1E + 0xAD - 30 - 28 * (n - 2)
             want = 0x1E + 4 if 0x1E + 28 <= left else left - 26
             self.assertEqual(icon[1] & 0xFFFF, want, ('inside the bar unless it is full',) + case)

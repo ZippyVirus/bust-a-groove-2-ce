@@ -396,9 +396,11 @@ uses (deceptive, still marked), 2 commands; Burger Slam 1 command. Rules, built 
   no command becomes ambiguous or impossible.
 - It is shown with the command, from the first frame the row shows it. Since 2026-11-22 (user: "inside the command
   bar, glowing a bright red, like how the attack balls glow") it is the button's own icon (the row's sprite) inside
-  the bar, left of the command (just left of the bar when a 7-button command fills it), modulated bright red and
-  pulsing with the stock circles' own steps (0,1,2,3,2,1) over an additive red halo; it turns dark grey without the
-  halo once sprung. (Until then: left of the row's frame, on a red frame with a red slash through it.) Its place
+  the bar, left of the command (just left of the bar when a 7-button command fills it), modulated bright red over
+  an additive red halo. Animated (user, the same day): the glow breathes on a 64-tick triangle wave (the icon and
+  the halo brighten, the halo's outer rectangle grows by up to 4 pixels each way) and a white-hot shine, a 4-pixel
+  bright slice of the icon, sweeps across it once every 32 ticks. It turns dark grey without halo or shine once
+  sprung. (Until then: left of the row's frame, on a red frame with a red slash through it.) Its place
   outside the command, its glow and halo set it apart from the required inputs.
 - A press of it between the window's opening and the bar's judgement (beat 4 + the Good window) costs 120 points
   (light) or 200 (heavy), not below 0, and Shorty's 10 meter, once per command. The native step counter forgives
@@ -481,9 +483,10 @@ every arrow its opposite's texture, and the entered-step shading is dropped. Its
 bytes freed, and the restore that undid every module's CPU slip is gone.
 
 **Heavy ready: JAMMER R1 glows (user, 2026-11-22).** While a side's stock holds both circles (a heavy can be
-launched), its JAMMER hint and binding glow bright blue with the stock circles' own pulse (palette steps 0,1,2,3,2,1),
-over an additive halo of the same glyphs at 1.125x, with a 7-texel additive shine running across the letters about
-twice a second. The hint's drawing moved from `timing_display.c` `action_label` to `meter_hud.c`
+launched), its JAMMER hint and binding glow bright blue and breathe: a smooth sine of about 1.6 s brightens and dims
+the letters while an additive halo of the same glyphs grows from 1.0x to 1.25x and back, brightest at its widest
+("make the glow animated", user, 2026-11-22; first built with the stock circles' stepped 0,1,2,3,2,1 pulse), and a
+7-texel additive shine runs across the letters about twice a second. The hint's drawing moved from `timing_display.c` `action_label` to `meter_hud.c`
 `Meter_HintLabel` (the HUD unit's slots were full); PARRY and DODGE are drawn as before.
 
 **CPU.** Launches on (1 + full circles) in 32 per shared bar, doubled when trailing by more than half the
