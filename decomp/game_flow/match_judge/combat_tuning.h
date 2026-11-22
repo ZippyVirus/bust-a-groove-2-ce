@@ -110,7 +110,7 @@
 
 /* Effect-module rows (decomp/combat_fx/combat_fx_module.c, compiled per character with -DFX=NAME) */
 #define CB_FX_HIRO_ROW {141, 0x52, {0, 1}, {250, 500}, 1, {0, 0}, 2}
-#define CB_FX_HIRO_IDS 8
+#define CB_FX_HIRO_IDS 8, 35
 #define CB_FX_PINKY_ROW {122, 0x23, {0, 1}, {150, 400}, 2, {0, 0}, 2}
 #define CB_FX_PINKY_IDS 21
 #define CB_FX_PANDER_ROW {115, 0x14, {1, 2}, {350, 850}, 3, {0, 0}, 2}
@@ -122,7 +122,7 @@
 #define CB_FX_COLUMBO_ROW {154, 0x52, {0, 1}, {150, 500}, 5, {51, 77}, 2}
 #define CB_FX_COLUMBO_IDS 12
 #define CB_FX_STRIKE_ROW {115, 0x71, {0, 2}, {250, 750}, 6, {2, 0}, 2}
-#define CB_FX_STRIKE_IDS 1
+#define CB_FX_STRIKE_IDS 1, 24
 #define CB_FX_TSUTOMU_ROW {154, 0x75, {0, 1}, {200, 600}, 6, {2, 2}, 78}
 #define CB_FX_TSUTOMU_IDS 3
 #define CB_FX_SHORTY_ROW {154, 0x25, {0, 1}, {200, 600}, 6, {2, 1}, 22}
@@ -138,8 +138,16 @@
 #define CB_FX_KITTY_ROW {141, 0x13, {0, 2}, {250, 700}, 8, {3, 0}, 2}
 #define CB_FX_KITTY_IDS 7, 15
 #define CB_FX_KELLY_ROW {147, 0x23, {0, 1}, {200, 600}, 8, {2, 2}, 22}
-#define CB_FX_KELLY_IDS 4, 16
+#define CB_FX_KELLY_IDS 4, 16, 33
 #define CB_FX_BIO_ROW {128, 0x43, {0, 1}, {250, 650}, 8, {3, 4}, 42}
 #define CB_FX_BIO_IDS 9
+#define CB_FX_HEAT1_ROW {122, 0x41, {0, 1}, {250, 650}, 4, {38, 64}, 226}
+#define CB_FX_HEAT1_IDS 23
+#define CB_FX_SHORTY1_ROW {154, 0x25, {0, 1}, {200, 600}, 6, {2, 2}, 22}
+#define CB_FX_SHORTY1_IDS 34
+#define CB_FX_KITTY1_ROW {141, 0x23, {0, 1}, {250, 650}, 8, {3, 4}, 2}
+#define CB_FX_KITTY1_IDS 36
+#define CB_FX_CAPOEIRA1_ROW {134, 0x83, {0, 1}, {250, 650}, 7, {2, 3}, 42}
+#define CB_FX_CAPOEIRA1_IDS 37
 
 #endif

@@ -224,7 +224,8 @@
     {
       "name": "hiro",
       "ids": [
-        8
+        8,
+        35
       ],
       "rate": 1.1,
       "kd": [
@@ -479,7 +480,8 @@
     {
       "name": "strike",
       "ids": [
-        1
+        1,
+        24
       ],
       "rate": 0.9,
       "kd": [
@@ -740,7 +742,8 @@
       "name": "kelly",
       "ids": [
         4,
-        16
+        16,
+        33
       ],
       "rate": 1.15,
       "kd": [
@@ -802,11 +805,146 @@
         "control"
       ],
       "_doc": "spec s51 (Bi-O): Blood Veil (a translucent blood splat over the lower part of one earlier icon of the next three commands, never the final button); Infection: 1-turn knockdown, then four commands with two splats; every Just takes one command off the count"
+    },
+    {
+      "name": "heat1",
+      "ids": [
+        23
+      ],
+      "rate": 0.95,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "drain",
+      "effect_arg": [
+        15,
+        25
+      ],
+      "just_exempt": [
+        0,
+        0
+      ],
+      "burn": [
+        2,
+        3
+      ],
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "power",
+        "control"
+      ],
+      "_doc": "Heat (1G), amendment s9 / spec s43 (a large flame falls on the opponent; 2G is the fire spiral): Flame Drop burns 20 / 30 meter at once, then a shorter-felt drain of -15% / -25% meter gain (Heat 2G: burn 10 / 30, then -25% / -35%)"
+    },
+    {
+      "name": "shorty1",
+      "ids": [
+        34
+      ],
+      "rate": 1.2,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        200,
+        600
+      ],
+      "effect": "trap",
+      "trap_kind": "face",
+      "commands": [
+        2,
+        2
+      ],
+      "meter_penalty": 1,
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "rushdown",
+        "trickster"
+      ],
+      "_doc": "Shorty (1G), amendment s9 / spec s39 (1G: candy falls on the opponent; no cake): Candy Trap on both strengths, the heavy a 1-turn knockdown and two trapped commands (Shorty 2G: Cake Crush, one)"
+    },
+    {
+      "name": "kitty1",
+      "ids": [
+        36
+      ],
+      "rate": 1.1,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "interfere",
+      "interfere": [
+        "dazzle",
+        "dazzle"
+      ],
+      "commands": [
+        3,
+        4
+      ],
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "trickster"
+      ],
+      "_doc": "Kitty-N (1G), amendment s9 / spec s41 (1G: a pink boomerang of light dazzles the opponent; no claw): Dazzle on both strengths, the heavy a 1-turn knockdown and four dazzled commands (Kitty-N 2G / Michael Doi: Claw Drop, a 2-turn knockdown and no status)"
+    },
+    {
+      "name": "capoeira1",
+      "ids": [
+        37
+      ],
+      "rate": 1.05,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "transform",
+      "transform": [
+        "wobble",
+        "wobble"
+      ],
+      "commands": [
+        2,
+        3
+      ],
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "hybrid"
+      ],
+      "_doc": "Capoeira (1G), amendment s9 / spec s46 (1G: an energy wave; no shrink ray): Alien Transmission on both strengths, the heavy a 1-turn knockdown and three wobbling commands (2G / Chichi & Sally: Shrink Ray)"
     }
   ],
   "_doc_profiles_2026_11_20": "User spec 2026-11-20 Part IX (Phase C). Hiro: light transfer 450 -> 250 with a light Siphon (point theft is his identity, not one large transfer). Hamm: rate 0.85 -> 0.95, transfers 200/600 -> 300/850 (he trailed Pander in every category; simplicity stays his strength: no status). Pander: rate 1.00 -> 0.90 and the heavy Gravity 3 -> 2 commands (high ceiling, real tradeoffs). Robo-Z Gold (2G missile cannon): rate 0.95, 300/950, the strongest heavy. Robo-Z (1G, beam): its own row, rate 0.95, 400/850, a stronger light and a lighter heavy.",
   "_doc_profiles_phase_d1": "2026-11-20 Phase D group 1 (spec Part X, resource and scoring effects): Gas-O, Heat (BAG2, id 0; Heat (1G) keeps the generic row until his own effect), Columbo.",
   "_doc_profiles_p4a": "2026-11-22 (P4 group A): Strike, Tsutomu, Shorty and Burger Dog get the forbidden-input trap (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses. Their 1st Groove versions (Strike 24, Shorty 34) keep the generic row until their own designs (amendment s9).",
   "_doc_profiles_p4b": "2026-11-22 (P4 group B): Frida, Comet / Sushi Boy and Capoeira / Chichi & Sally get the command transformations (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses.",
-  "_doc_profiles_p4c": "2026-11-22 (P4 group C): Kitty-N / Michael Doi, Kelly / McLoad and Bi-O get the visual and timing interference (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses; Tsutomu's Pop Quiz adds the false 4th-beat pulse."
+  "_doc_profiles_p4c": "2026-11-22 (P4 group C): Kitty-N / Michael Doi, Kelly / McLoad and Bi-O get the visual and timing interference (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses; Tsutomu's Pop Quiz adds the false 4th-beat pulse.",
+  "_doc_profiles_1g": "2026-11-22 (amendment s9): 1st Groove versions. Strike (1G) 24, Kelly (1G) 33 and Hiro (1G) 35 have their BAG2 counterpart's attack concept and share its profile; Heat (1G), Shorty (1G), Kitty-N (1G) and Capoeira (1G) get their own rows where the 1G Jammer differs; Robo-Z (1G) keeps its Power row; Hustle Kong stays standard."
 }

@@ -459,6 +459,7 @@ class Phase2Statuses(Phase2Rules):
                  (20, None, 'hamm'), (11, None, 'robo'), (38, None, 'robo1'), (25, None, 'generic'), (35, None, 'generic'),
                  (23, None, 'generic'), (32, None, 'generic'), (2, None, 'generic'),
                  (7, 'kitty', 'kitty'), (4, 'kelly', 'kelly'), (9, 'bio', 'bio'), (16, None, 'generic'),
+                 (23, 'heat1', 'heat1'), (36, 'kitty1', 'kitty1'), (37, 'capoeira1', 'capoeira1'), (23, 'heat', 'generic'),
                  (2, 'heat', 'generic'), (8, 'pander', 'generic'), (23, 'heat', 'generic'), (0, 'columbo', 'generic')]
         for k in range(0, len(cases), 2):
             pair = cases[k:k + 2]

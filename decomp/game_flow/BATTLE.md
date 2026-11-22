@@ -455,6 +455,20 @@ of the next three commands; Infection: four commands, two splats when the comman
   added (it runs on `Combat_Row`); the status diamond is gold. Tuning: profiles' `interfere` and `commands`,
   `status.interfere`, `cpu.interfere_slip_pct`, Tsutomu's `false_cue`.
 
+**1st Groove versions (amendment s9, 2026-11-22).** Each 1G version gets its attack from its own Jammer:
+- Strike (1G) 24, Kelly (1G) 33 and Hiro (1G) 35 have the same attack concept as their BAG2 versions (feet shot,
+  noise cue, spotlight) and share those profiles; their modules go into their own overlays.
+- Heat (1G) 23 (a large flame falls): Flame Drop burns 20 / 30 meter at once, then -15% / -25% meter gain for 6 / 8
+  bars (Heat 2G's spiral: burn 10 / 30, then -25% / -35%).
+- Shorty (1G) 34 (candy, no cake): Candy Trap on both strengths, the heavy a 1-turn knockdown and two trapped
+  commands.
+- Kitty-N (1G) 36 (a pink boomerang of light, no claw): Dazzle on both strengths (3 / 4 commands), the heavy a
+  1-turn knockdown.
+- Capoeira (1G) 37 (an energy wave, no shrink ray): Alien Transmission on both strengths (2 / 3 commands).
+- Robo-Z (1G) 38 keeps its Power row; Hustle Kong stays standard (amendment).
+A roster version dances as slot 25/26; `Combat_Reset`'s identity check reads its bound id (`g_Roster`), so its
+own module is accepted.
+
 **Gravity's row moved into Pander's module (P4 space round, 2026-11-22).** Until then `match_frame.c` drew a
 transformed copy of the command (`gravity_row`), zeroed `steps_entered` for the draw and restored it after
 `Combat_Row`; `match_setup.c` added Gravity's CPU slip. Now the row is drawn from the offered command and Pander's

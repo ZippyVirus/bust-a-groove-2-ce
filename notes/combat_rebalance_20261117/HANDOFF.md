@@ -1013,6 +1013,44 @@ BAG1 compatibility checks passed. Log: `logs/build_groupc_20261122.log`.
 - 1G versions keep their generic rows.
 - Balance (P5) and real hardware.
 
+## 1st Groove versions (2026-11-22, amendment s9)
+
+**Audit.** The 1G versions and how they load:
+- Heat (1G) 23 and Strike (1G) 24 are native ids.
+- Kelly 33, Shorty 34, Hiro 35, Kitty-N 36, Capoeira 37 and Robo-Z 38 (1G) are roster characters: they dance as
+  slot 25/26, and `identity()` reads `g_Roster`.
+- Each loads its own overlay rows, so its effect module goes there (`fx_modules.copies` via
+  `port_registry.code_rows`).
+
+**Assignments.** Rules are in BATTLE.md section 11 ("1st Groove versions").
+- Shared with their BAG2 counterparts (same attack concept):
+  - Strike (1G) 24: the strike profile;
+  - Kelly (1G) 33: kelly (false 4th-beat cue);
+  - Hiro (1G) 35: hiro (siphon).
+- Own rows, where the 1G Jammer differs:
+  - `heat1`: a bigger burn, a lighter drain;
+  - `shorty1`: candy on both strengths;
+  - `kitty1`: Dazzle on both strengths, a 1-turn heavy knockdown;
+  - `capoeira1`: wobble on both strengths.
+- Robo-Z (1G) keeps its Power row; Hustle Kong stays standard.
+
+**Build** `BAG2_build/tests/combat-rebalance-g`: CRC32 F8B19408, port gate 945 OK, BAG1 compatibility checks passed.
+Log: `logs/build_1g_20261122.log`.
+- Windows left: Kelly (1G) 1,276, Kitty-N (1G) P1 1,560, Heat (1G) 4,148 bytes; every other 1G version has more.
+- The port tests (`test_overlay_routines_are_*` of kelly1, shorty1, hiro1, kittyn1, capoeira1) now undo the module
+  exactly (`FX.unmodule_inferred`) before comparing the port's own routines.
+
+**Runtime (image g).** A scripted perfect P1 (Heat) against each 1G version at CPU 100
+(`runtime/run_1g.py`: character 100 + base presses R1 twice on the cell). The status P1 received shows which row
+acted:
+- Kitty-N (1G) `20261122T210801Z_52d07f32`: interference level 2, 4 commands. Only `kitty1` has a heavy status
+  (2G Kitty-N's heavy has none), so her module was registered through the roster slot.
+- Heat (1G) `20261122T211251Z_2d0d5610`: drain level 2, 8 bars, cut 64/256 = 25% (Heat 2G: 35%).
+- Shorty (1G) `20261122T211739Z_bbb020c2`: trap level 2 with 2 commands (Shorty 2G: 1), then a light trap.
+- Capoeira (1G) `20261122T212228Z_c7dd9ece`: transformation level 2, 3 commands (Capoeira 2G: 2).
+- Kelly (1G): `20261122T212716Z_855a31bb`: interference level 1, 2 commands (the shared kelly row, through her own module; without it a roster slot gets the generic row and no status).
+- Not run: Strike (1G) and Hiro (1G), which share their counterparts' rows; their modules installed (build log).
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.
