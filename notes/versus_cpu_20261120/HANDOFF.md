@@ -360,3 +360,12 @@ test_versus_join (equal lettering on both sides, the 2p's p, no stray yellow). B
 passed, BAG1 compatibility passed, BIN sha256 `f976101fdd212ac673c379ef2485e8353bddf6efecc7e70561f8e053ed932765`; runtime `square` ([Pad2] DigitalController): P2 and P1 as the CPU
 show the same "Cpu" (`vj_sq_p2cpu`, `vj_sq_p1cpu`, crop `vj_emblems_crop`). The VERSUS exit saved the level to the
 private card (as designed); the card was restored from BAG2_build/memorycards/BAG2CE.mcd, [Pad2] back to None.
+
+# Round 7, 2026-11-22: P1's mark to the right, the u closer and lower
+
+User: "The 01/04 needed to shift to the right, not the left / The u on the second Cpu is also too high / The p and u need
+to be way closer, and the u needs to be slightly lower". select_variants.c MARK_LEFT_EDGE 12 -> 16 (2 pixels right of
+the original 14). tools/versus_level_art.py EMBLEM_U_XY (67, 3) -> (66, 5); the u is drawn after the p, over its outline
+but never its yellow, and a u-yellow pixel next to the p's yellow becomes outline (a 1-pixel line between them; the u's
+slanted left stem leans into the bowl). Build `BAG2_build/tests/vsjoin-7`: gate passed, BAG1 compatibility passed, BIN
+sha256 `ef1201de777b681ff5b170a2cee0d6c6fcfb58f4cc63a45b099d88bb83d3aa3d`; runtime `square`: P2 and P1 "Cpu" emblems and P1's "01/04" whole (`vj_sq_p2cpu`); card restored.

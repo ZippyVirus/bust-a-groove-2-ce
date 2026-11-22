@@ -60,8 +60,9 @@
 #define MARK_Y           10      /* from the portrait's top: the first lines shown are 8.. */
 #define MARK_EDGE        14      /* ... and at least this far inside the screen's left and right edges: the overscan
                                     crop hides ~8 columns there (runtime 2026-11-21: "02/04" lost its 0 at inset 6) */
-#define MARK_LEFT_EDGE   12      /* ... the left one 2 pixels further out (user 2026-11-22: "The 01/04 on the top left of
-                                    the first character should be a couple of pixels to the left") */
+#define MARK_LEFT_EDGE   16      /* ... the left one 2 pixels further in (user 2026-11-22: "The 01/04 on the top left of
+                                    the first character should be a couple of pixels to the left", then "needed to shift to
+                                    the right, not the left": 12 for a build, 16 since) */
 /* NEW CE 2026-11-21 (user): the last free cell, object 23, is RANDOM in the ONE PLAYER and VERSUS selects
  * (CharacterSelect_LoadUnlocks unlocks it only there). Its portrait cycles through the dancers at the RANDOM stage's
  * pace (StageCursor_Input: a new stage every 4th frame); its name is RANDOM in the stage select's own lettering (the

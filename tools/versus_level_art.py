@@ -43,7 +43,8 @@ TAG_RECT = (544, 376, 5, 8)             # the 1P tag in VRAM (sheet x 534 + u 40
 EMBLEM_XY = {'cpu1': (832, 64), '1p': (856, 64), 'cpu2': (832, 92), '2p': (856, 92)}
 EMBLEM_RECT = (534, 320, 24, 28)        # the 1p emblem; the 2p emblem 28 rows lower
 EMBLEM_C_X = 21                         # the C's left column (both sides: one lettering since 2026-11-22)
-EMBLEM_U_XY = (67, 3)
+EMBLEM_U_XY = (66, 5)                   # (67, 3) until 2026-11-22 (user: "The p and u need to be way closer, and the u needs
+                                        # to be slightly lower"): its yellow 2 columns from the p's, its bottom on the p's bowl
 DIGIT_W = 12                            # digit cell (outline included), 10 rows
 TITLE_ROWS = 6
 
@@ -219,12 +220,19 @@ def emblem_word():
     p = _component(np.isin(two, EMBLEM_YELLOW), (9, 60))
     p |= _dilate(p, 2) & np.isin(two, EMBLEM_INK)
     word = np.zeros((28, 96), np.uint8)
+    p_yellow = p & np.isin(two, EMBLEM_YELLOW)
     for ch, (x, y) in (('C', (EMBLEM_C_X, 1)), ('u', EMBLEM_U_XY)):
         h, w = g[ch].shape
-        m = g[ch] != 0
-        word[y:y + h, x:x + w][m] = g[ch][m]
+        m = np.zeros((28, 96), bool)
+        m[y:y + h, x:x + w] = g[ch] != 0
+        if ch == 'u':
+            m &= ~p_yellow                         # the u over the p's outline, never over its yellow
+        word[m] = np.pad(g[ch], ((y, 28 - y - h), (x, 96 - x - w)))[m]
+        if ch == 'u':                              # and a 1-pixel black line wherever its yellow meets the p's
+            touch = m & np.isin(word, EMBLEM_YELLOW) & _dilate(p_yellow, 1)
+            word[touch] = 15
         if ch == 'C':
-            word[p] = two[p]                       # the p over the C's outline, then the u
+            word[p] = two[p]                       # the p over the C's outline
     return word
 
 
