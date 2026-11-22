@@ -928,6 +928,91 @@ BAG1 compatibility checks passed. Log: `logs/build_transforms_20261122.log`.
 - Balance of the counts and slips (P5).
 - Real hardware.
 
+## Frida freeze, P4 group C, space round (2026-11-22, amendment s8)
+
+**Frida freeze: found and fixed.**
+- **Cause.** `match_judge.c` `end_pose` picks the end-of-section pose as `rand() % g_EndPoseCount[id] + 0x65` when a
+  section ends on a two-bar move or a perfect final command. `g_EndPoseCount` (exe 80052B48, u8[20]) holds 0 for
+  ids 18 and 19 (retail never used them), so for Frida the pool's division (built with `-mno-check-zero-division`)
+  returned garbage. Caught with `runtime/clip_watch.py` (a write watchpoint on P2's `SideAnim.next_clip`): the
+  writer at Game Flow 8009C488 stored 0x640A at beat 160 (`runtime/clip_watch_image_e.json`). `Actor_RequestClip`
+  maps an id above 299 to clip -1, and the clip routine 8002AA5C read the word before Frida's clip table. That gave
+  an address error at 8002AA90 (seed 2208: `next_clip` 0x26E0), or the `break` at 8002AB14 when that word's +2 was
+  0. All earlier freezes match: commands 4, 30 and 36 are two-bar moves, and 32 was a perfect final command, each
+  at a section end.
+- **Fix.**
+  - Frida's own entry, `g_EndPoseCount[19] = 2` (her template Heat's count), as a guarded data edit
+    (`tools/frida_hamm_ids.py` edit 7, word 80052B58). Clips 0x65/0x66 are her table entries 67/68, which her
+    role map fills.
+  - `end_pose` gives the first pose for a count of 0 (NEW CE guard, +8 pool bytes).
+- **Runtime, image f.**
+  - Seed 2208 with the watchpoint: the end-pose writer stored 102, no out-of-range value, the match completed.
+  - Seed 2209 (the run that caught the bad write on image e): completed, every write a valid clip (at most 125);
+    this match did not reach the end-pose path.
+  - Ids 20 and up read the bytes after the table (the old WinPoseCount slot, 3), so they never divide by 0; roster
+    characters dance as slots 25/26 (3).
+
+**P4 group C: what was built.** The interference family (status 8, `CB_INTERFERE`; BATTLE.md section 11):
+- Kitty-N (7) / Michael Doi (15): Dazzle, pink afterimages; Claw Drop, a 2-turn knockdown with no status.
+- Kelly (4) / McLoad (16): False Alarm / Sonic Shock, false 4th-beat pulses; the heavy also shakes the row.
+- Bi-O (9): Blood Veil / Infection, translucent splats over earlier icons; every Just takes a command off.
+- Tsutomu's Pop Quiz adds the false pulse to his light trap.
+
+It is module code only: no pool hook was added; the pool got one status colour. Modules are 2,172 to 2,184 bytes;
+the smallest windows left are Kelly (P1/P2) 1,276 bytes, Comet 1,456, Kitty-N P1 1,560 (`logs/build_groupc_20261122.log`).
+
+**Space round.**
+- Gravity's row rewrite and CPU slip moved into Pander's module (`row` hook, 1,028 bytes).
+- The `steps_entered` save/restore in `match_frame.c` is gone. It had undone every module's CPU slip since group B,
+  so a CPU victim of a transformation never slipped in play (only in the unit tests, which call `Combat_Row`
+  directly).
+- Per-unit option search (`tools/timing_display.py`).
+- Pool: 58,860 at the start of this round (after group C), 58,472 / 58,924 at the end (452 free; SPACE.md).
+- Pitfalls:
+  - `-fno-optimize-sibling-calls` breaks the relink.
+  - A tail-call-only routine packed before another one confused `Program.return_sites` (`load_step` now makes real
+    calls). The relink's error message now lists every flagged lui of a group.
+- **Found, not changed:** the current relink rewrites Pinky's overlay word 801CC79C (`addiu v0, v1, 0xBB0` ->
+  `0x2050`) through a `lui v1, 0x8007` at 801D11F0 that reaches it only via a return-site path. `v1` there is loaded
+  from memory just before, so this looks like a mislink in every current build. It needs its own check
+  (SPACE.md).
+
+**Tests.**
+- `test_combat_rules.Phase4Interference` (8 tests): the count and the skipped judged command; afterimages under
+  every icon with the icons unchanged; pulse rings only in the 8 ticks after a half-beat, never on a beat; the shake
+  only in a pulse; blood never on the final button, its own blend mode and the icon's page restored; Justs shorten
+  Bi-O's count only; CPU slip; the hit's status; Tsutomu's light-trap pulse.
+- `Phase2Statuses.test_gravity_module` (the moved Gravity row: mirrored x, opposite arrows' own texture words,
+  shading dropped, CPU slip).
+- `test_gravity_row` now checks that the frame leaves `steps_entered` alone.
+- Port gate: `test_kitty_claw_visibility` and `test_kelly1_port` undo the new modules exactly (`FX.unmodule*`) before
+  comparing with retail.
+- Full suites: see the commit message.
+
+**Build** `BAG2_build/tests/combat-rebalance-f`: CRC32 89669A80, SHA-256 `f3dabf8f...19d83bcb0`, port gate 945 OK,
+BAG1 compatibility checks passed. Log: `logs/build_groupc_20261122.log`.
+
+**Runtime (image f).**
+- Screenshots (`runtime/interfere_shots.py`, test-only status writes on P1):
+  - Kitty-N's afterimages: `kitty_sheet_1.png`.
+  - Bi-O's blood, light and heavy: `bio_sheet_*.png`; the final button is clean and the icons readable.
+  - Gravity after the move, level 2 rotated: `gravity_sheet_2.png`, the same picture as before.
+  - Kelly's false pulse, frame-exact (`runtime/pulse_shot.py 4 2`): `pulse_sheet_4_2.png`, a thin red outline around
+    the 4th-beat box at the half-beat, distinct from the real cue's filled box (last frame of that sheet).
+- Natural play, a scripted perfect P1 (Heat) against each character at CPU 100 (`runtime/jam_trace.py`):
+  - Kelly `20261122T193807Z_40fa5a50`: 3 statuses, 8 bars shown, no miss.
+  - Bi-O `20261122T194255Z_6e89658e`: 3 statuses, 9 bars, no miss; the heavy's count fell 4 -> 2 across one
+    command (a Just).
+  - Kitty-N `20261122T194742Z_fb2107b8`: 1 status, 4 bars, no miss.
+  - The rows whose judged id differs are each status's last bar, where the trace pairing reads the next command.
+
+**Not done or not verified.**
+- Tsutomu's light-trap pulse was not runtime-checked (unit-tested only).
+- The transformation CPU slip after the fix was not measured in play.
+- Bi-O's optional "limited forbidden-command hazard" was not built (the spec says "may").
+- 1G versions keep their generic rows.
+- Balance (P5) and real hardware.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

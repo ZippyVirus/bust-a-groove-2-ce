@@ -43,7 +43,7 @@ SETUP_TABLE, OVERLAY_ROWS = 0x800549FC, 0x800448CC      # [side][19] words; CE's
 TAG, TAG_MASK = 0xCEF10000, 0xFFFFFF00
 STUB_WORDS = 8
 POOL_SYMBOLS = ('CE_Combat', 'CE_FxMod', 'Combat_AddMeter', 'Combat_Gravity')
-EFFECTS = {'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6, 'transform': 7}
+EFFECTS = {'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6, 'transform': 7, 'interfere': 8}
 # exe routines a module calls (P4 group A, 2026-11-22); globals come from the source's `/* @0x... */` externs
 FUNCTIONS = {'rand': 0x8004B5DC}
 CALLBACKS = 6                           # CombatFx: hit, points, gain, bar, row, pick (combat_fx.h)

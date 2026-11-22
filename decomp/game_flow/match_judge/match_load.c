@@ -70,7 +70,10 @@ extern void LoopSfx_StartPair_N(void);       /* Game Flow 800976E4 (match_flow.c
 
 enum { VS, PRACTICE, ONE_P };
 
-static __attribute__((noinline)) int load_step(int mode, int poll)
+/* CE (2026-11-22): real calls, not tail calls. Made only of `j`, this routine had no `jr ra`, and when the pool
+ * packed it right before FeverTime_Update the relink took its callers for FeverTime_Update's return sites
+ * (tools/relayout.py Program.return_sites: "Game Flow lui 8009D62C: unexplained use"). */
+static __attribute__((noinline, optimize("no-optimize-sibling-calls"))) int load_step(int mode, int poll)
 {
     return mode == ONE_P ? CE_DebugScene_LoadStep(poll) : Scene_LoadStep(poll);
 }

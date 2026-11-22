@@ -31,6 +31,15 @@ Sites (all CE Studio code; retail where noted):
 5. Frida's stage: Main 8002D978 (Debug Stage Select stage 13 gives 0x13, was 0x40) and Frida_StageLoad 80018830/34
    (P2 & 0xDF == 0x13; was P2 & 0xE0 == 0x40).
 6. Main 80048520 (ending, game type 5): Frida's model row 37 for P1 packed & 0xDF == 0x13 (was 0x40).
+7. Data g_EndPoseCount (exe 80052B48, u8[20], one count per id; retail filled ids 0..17 and left 18/19 at 0): Frida's
+   entry, id 19, = 2, her template Heat's count (2026-11-22). match_judge.c end_pose picks the end-of-section pose
+   as rand() % count + 0x65 when a section ends on a two-bar move or a perfect final command. With 0 the pool's
+   division (built without zero-division traps) gave a garbage clip (0x640A, 0x26E0 at runtime); Actor_RequestClip
+   maps it to clip -1 and the clip routine 8002AA5C read the word before Frida's clip table: the game stopped
+   (address error at 8002AA90, or `break` at 8002AB14 when that word's +2 was 0). Clips 0x65/0x66 are table
+   entries 67/68, which her role map fills (notes/FRIDA_PORT_RESEARCH.md: unmapped roles play her basic step).
+   The table is not relocated (tools/native_tables.TABLES: 20 entries already cover id 19); ids 20 and up read
+   the bytes after it (the old WinPoseCount slot: 3) and are not affected.
 
 Hooks that recognised costume >= 2 / >= 4 and now never match (left in place, retired; their values are the
 registry rows): Hamm's texture/model rows 80047DDC..80047E18, VS portraits/names 8004A940/96C/998/9C8 (800482B8,
@@ -73,6 +82,8 @@ EDITS = {
     0x80018830: ((0x314A00E0, 0x24090040), (0x314A00DF, 0x24090013)),
     # 6. ending model row 37 for Frida
     0x80048538: ((0x240F0040,), (0x240F0013,)),
+    # 7. g_EndPoseCount[16..19] = McLoad 1, Hustle Kong 2, (18) 0, Frida 0 -> Frida 2 (data, little-endian bytes)
+    0x80052B58: ((0x00000201,), (0x02000201,)),
 }
 
 

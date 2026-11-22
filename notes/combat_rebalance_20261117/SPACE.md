@@ -27,6 +27,11 @@ unchanged; rebuilt units add `-fno-ipa-ra -fschedule-insns -fno-aggressive-loop-
 | Groove bar (lamp_meter.c, about +1,600 as first written); `-mno-check-zero-division` on every rebuilt unit (−532); per-file `-fno-expensive-optimizations` / `-fno-thread-jumps` / `-fno-move-loop-invariants` / `-fno-tree-loop-im -fno-tree-sink` where each measured smaller (about −880); OnePlayer_Load (`800962F4`, the Match_Prepare slot, 944 bytes) as compiled C in match_load.c (2026-11-19) | **58,924** | **58,632** | **292** |
 | Robo-Z and Pander attack rows (a sixth profile row and its identity lookup, 2026-11-19) | **58,924** | **58,652** | **272** |
 | Groove deadline, owner palettes; then roulette sounds, column-first lighting, CPU lamp preference, shrink-out (trimmed: single-pass lamp search, knock guards, per-file options) | **58,924** | **58,864** | **60** |
+| P4 groups A and B (trap and transformation hooks: `Combat_Row`, `Combat_Pick`, the status colours), 2026-11-22 | **58,924** | **58,856** | **68** |
+| P4 group C (one status colour; the family is module code) | 58,924 | 58,860 | 64 |
+| P4 space round: Gravity's row rewrite and CPU slip moved into Pander's module (`gravity_row`, the `steps_entered` save/restore and the `match_setup.c` slip leave the pool) | 58,924 | 58,608 | 316 |
+| P4 space round: per-unit option search over 24 more optimisation switches (`tools/timing_display.py` `_E` and per-unit lists) | 58,924 | 58,248 | 676 |
+| Without `-fno-optimize-sibling-calls` (the relink could not follow a returned register; about 190 bytes back), the `end_pose` zero-count guard (+8) and `load_step` with real calls (+32; see below) | **58,924** | **58,472** | **452** |
 | Plan: Phases 1 to 3 need (before 2026-11-18) | | | 3,700 to 4,900 |
 | Plan: Phases 1 to 3 with the liquid fill, orbs, shake, aura and blue Block (plan 4.6, 2026-11-18) | | | 5,150 to 7,050 (with a procedural aura on the collecting dancer) |
 | Plan: Phase 0 target | | | 5,000 |
@@ -64,6 +69,25 @@ Practice result screen) is now one NEW CE helper (retry_menu.c).
 Free space after 2026-11-18 by slot: 2,932 bytes in the LampMeter_Update slot, 816 in HudPopup_JitterGlyph's,
 596 in the pop-up room at 80091F40, the rest in pieces under 60 bytes. New code is placed per compiled
 function, so a function larger than the largest free piece does not fit even when the total does.
+
+## P4 space round (2026-11-22)
+
+- Status code that only draws on the row belongs in the attacker's effect module (overlay window space), not in the
+  pool: Gravity's row rewrite went there (252 bytes), and group C added no pool code at all.
+- Option search: `flag_search` (greedy, one switch at a time, keep while the unit's `.text`/`.rodata`/`.data`
+  shrink) over `-fno-caller-saves`, `-fno-tree-ter`, `-fno-tree-tail-merge`, `-fno-optimize-sibling-calls`,
+  `-fno-ivopts`, `-fno-gcse`, `-fno-tree-vrp`, `-fno-ipa-cp`, `-fno-tree-dominator-opts` and 15 others. Gains per
+  unit: match_frame.c, match_judge.c, lamp_meter.c, match_flow.c, meter_hud.c, hud_popups.c; 360 bytes in the
+  packed pool. All are pure optimisation switches; the differential and unit tests pin the behaviour.
+- Two relink pitfalls found while building it (`tools/relayout.py`):
+  - `-fno-optimize-sibling-calls` is not usable: it left a returned register live where the relink's data flow
+    needs it dead ("Game Flow lui 8009D62C: unexplained use", FeverTime_Update).
+  - A routine made only of tail calls (`j`) has no `jr ra`, and `Program.return_sites` scans back to the previous
+    `jr ra`: when the packer put `load_step` (match_load.c) right before FeverTime_Update, `load_step`'s callers
+    became FeverTime_Update's return sites. `load_step` now makes real calls. Stopping the scan at `j` too would
+    have changed one relinked word in Pinky's overlay (801CC79C `addiu v0, v1, 0xBB0`, relinked today to 0x2050
+    through a `lui v1, 0x8007` at 801D11F0); that word looks like a mislink in every current build and is left
+    for its own check.
 
 ## Remaining candidates (no CE edits, no references into the body)
 

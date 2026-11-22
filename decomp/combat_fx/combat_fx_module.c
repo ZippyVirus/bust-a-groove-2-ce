@@ -11,7 +11,8 @@
  * Another family: only a strictly stronger hit (a heavy over a light) replaces it. A strength whose count is 0
  * applies nothing. Hits on a downed side whiff (no status). Statuses run on through solos and end at their own
  * count or cap; Combat_Reset clears them (match start, RETRY). Only a Curse can be purified (Justs).
- * The forbidden-input trap (P4 group A) and the command transformations (group B, 2026-11-22) are near the end.
+ * The forbidden-input trap (P4 group A), the command transformations (group B) and the visual and timing
+ * interference (group C, all 2026-11-22) are near the end.
  */
 #include "../game_flow/match_judge/match_bss.h"
 #include "../game_flow/match_judge/combat_fx.h"
@@ -24,11 +25,13 @@
 #define FXE_COPY 5
 #define FXE_TRAP 6
 #define FXE_TRANSFORM 7
+#define FXE_INTERFERE 8
 _Static_assert(FXE_SIPHON == CB_SIPHON && FXE_CURSE == CB_CURSE && FXE_GRAVITY == CB_GRAVITY &&
                FXE_DRAIN == CB_DRAIN && FXE_COPY == CB_COPY && FXE_TRAP == CB_TRAP &&
-               FXE_TRANSFORM == CB_TRANSFORM, "status numbers");
+               FXE_TRANSFORM == CB_TRANSFORM && FXE_INTERFERE == CB_INTERFERE, "status numbers");
 
 #define XROW(n) CB_FX_##n##_ROW
+#define KIND(D) (P->flags >> (2 * (D)->status_level) & 3)   /* per-strength kind: flags bits 2-3 light, 4-5 heavy */
 #define ROW(n) XROW(n)
 
 static void hit(int victim, int heavy, int sender);
@@ -105,6 +108,17 @@ static int points(int victim, int pts, int cmd)
         end(D);
     return pts;
 }
+#elif FX_EFFECT == FXE_INTERFERE
+/* P4 group C (Bi-O, Blood Veil / Infection): every Just takes one command off the blood's count (spec s51:
+ * "consecutive Just commands gradually help remove the effect"); the command on the row keeps its splats */
+static int points(int victim, int pts, int cmd)
+{
+    MATCH_BSS;
+    CombatSide *D = &CE_Combat[victim];
+    if (KIND(D) == 2 && completed(cmd) && g_MatchSide[victim].perfect && D->status_bars > 1)
+        D->status_bars--;
+    return pts;
+}
 #else
 static int points(int victim, int pts, int cmd) { (void)victim; (void)cmd; return pts; }
 #endif
@@ -140,7 +154,7 @@ static void bar(int victim)
 static void bar(int victim) { (void)victim; }
 #endif
 
-#if FX_EFFECT == FXE_TRAP || FX_EFFECT == FXE_TRANSFORM
+#if FX_EFFECT >= FXE_TRAP || FX_EFFECT == FXE_GRAVITY
 /* the D5 human test of match_frame.c, with the CE DEBUG CPU LEVEL override (exe 800527FC + side). It is reached
  * from 80052840 as there: a lui/lo pair inside 800527F4..8005283F would follow the relocated VsNames table. */
 static int human(int side)
@@ -152,6 +166,92 @@ static int human(int side)
         return 0;
     __asm__("lui %0, 0x8005\n\tori %0, %0, 0x2840" : "=r"(end));
     return t >= 3 || *(volatile u8 *)(end - 0x44 + side) == 0xFF;
+}
+
+/* Packets for the row's overlays (P4 groups A to C). packet() links into the row's ordering-table slot
+ * (OT_TOP_SLOT(3)), so it is drawn before (under) the row's own packets linked earlier this frame: linked front to
+ * back, the last packet linked into a slot is drawn first. words() only allocates, for splice() and over(). */
+extern s32 g_XaClock;                     /* @0x8008A354 */
+extern s32 g_FrameStep;                   /* @0x8006EE8C */
+extern u32 *g_PrimNextPtr;                /* @0x80052E10 */
+extern u32 *g_OrderingTableTop;           /* @0x8006EE74 */
+extern int rand(void);                    /* exe 8004B5DC (fx_modules.py FUNCTIONS) */
+
+#define XY(x, y) ((u16)(x) | (u32)(u16)(y) << 16)
+
+static __attribute__((unused)) u32 *packet(int n)
+{
+    u32 *p = g_PrimNextPtr, *ot = g_OrderingTableTop + 3;    /* the row's slot (OT_TOP_SLOT(3)) */
+    g_PrimNextPtr = p + n;
+    p[0] = (n - 1) << 24 | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    return p;
+}
+
+static __attribute__((unused)) void tile(int x, int y, int w, int h, u32 rgb)
+{
+    u32 *p = packet(4);
+    p[1] = 0x60000000 | rgb;
+    p[2] = XY(x, y);
+    p[3] = w | h << 16;
+}
+
+static __attribute__((unused)) u32 *words(int n)
+{
+    u32 *q = g_PrimNextPtr;
+    g_PrimNextPtr = q + n;
+    return q;
+}
+
+/* Put packet q (n words, its tag written here) into the row's list right after the icon's DR_TPAGE p, so it is
+ * drawn with the icon (after the row's frame, before the icon's SPRT at p + 2). */
+static __attribute__((unused)) void splice(u32 *p, u32 *q, int n)
+{
+    q[0] = (u32)(n - 1) << 24 | ((u32)(p + 2) & 0xFFFFFF);
+    p[0] = (p[0] & 0xFF000000) | ((u32)q & 0xFFFFFF);
+}
+
+/* A CPU victim cannot read a picture: like Gravity it slips (its command fails) with about pct% per bar, decided
+ * per frame (2/13 of the chance in 1000 per frame) */
+static __attribute__((unused)) void cpu_slip(int victim, int pct)
+{
+    MATCH_BSS;
+    int k;
+    if (!human(victim))
+        for (k = 0; k < g_FrameStep; k++)
+            if (rand() % 1000 < pct * 2 / 13)
+                g_SideAnim[victim].steps_entered = -1;
+}
+#endif
+
+#if FX_EFFECT == FXE_TRAP || FX_EFFECT == FXE_INTERFERE
+/* ---- P4 group C (2026-11-22): the false 4th-beat cue (Kelly / McLoad; Tsutomu's Pop Quiz). NEW CE. ----
+ * A hollow red ring around the row's 4th-beat box (the native red box: piece 6 of Hud_DrawCommandFrame, centre
+ * x 214 / 469, y 0x71 + 8), growing for 8 ticks from a time halfway between two beats. Its own shape: a 2-pixel
+ * outline around the box, never the box's filled red bounce, and never on a beat. The real cue, the judge and the
+ * music are unchanged (spec s45: "real timing and finishing commands remain intact"; s52: a false fourth-beat
+ * prompt is marked by its shape, not by colour alone). */
+static int pulse(int side, int t)
+{
+    int age = g_XaClock - t, x = 214 + side * 255, y = 0x71 + 8, w = 17 + age, h = 11 + age / 2;
+    if ((u32)age >= 8)
+        return 0;
+    tile(x - w, y - h, 2 * w, 2, 0x1818D0);
+    tile(x - w, y + h - 2, 2 * w, 2, 0x1818D0);
+    tile(x - w, y - h, 2, 2 * h, 0x1818D0);
+    tile(x + w - 2, y - h, 2, 2 * h, 0x1818D0);
+    return 1;
+}
+
+/* the false pulses of the bar on the row: halfway between beats 3 and 4, and (two) between beats 2 and 3 */
+static int false_cues(int side, int two)
+{
+    MATCH_BSS;
+    const s16 *b = &g_BeatTimes[g_BarBeat];
+    int on = pulse(side, (b[2] + b[3]) / 2);
+    if (two)
+        on |= pulse(side, (b[1] + b[2]) / 2);
+    return on;
 }
 #endif
 
@@ -185,12 +285,7 @@ static int human(int side)
  *     trap_cpu_slip - level (at least 8), decided when the command appears and sprung at the middle of the bar
  *     (beat 2.5).
  */
-extern s32 g_XaClock;                     /* @0x8008A354 */
-extern s32 g_FrameStep;                   /* @0x8006EE8C */
-extern u32 *g_PrimNextPtr;                /* @0x80052E10 */
-extern u32 *g_OrderingTableTop;           /* @0x8006EE74 */
 extern const HudSprite g_HudSprites[10];  /* @0x80055FCC */
-extern int rand(void);                    /* exe 8004B5DC (fx_modules.py FUNCTIONS) */
 
 #define g_BeatPosition  AT(s32, 0x8005FBB4u)
 #define g_HistoryIndex  AT(s32, 0x800606F8u)
@@ -223,23 +318,6 @@ static int trap_button(int side, const u16 *seq, u32 key)
 static const u8 Icon[8][4] = {
     {0xB6, 0x4D, 0x80 | 4, 0x0E}, {0xD8, 0x40, 3, 0}, {0x80, 0x4D, 3, 0}, {0xCC, 0x4D, 0x80 | 4, 0x0E},
     {0xAC, 0x40, 9, 0}, {0x80, 0x40, 9, 3}, {0xC2, 0x40, 9, 1}, {0x96, 0x40, 9, 2}};
-
-static u32 *packet(int n)
-{
-    u32 *p = g_PrimNextPtr, *ot = g_OrderingTableTop + 3;    /* the row's slot (OT_TOP_SLOT(3)) */
-    g_PrimNextPtr = p + n;
-    p[0] = (n - 1) << 24 | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
-    return p;
-}
-
-static void tile(int x, int y, int w, int h, u32 rgb)
-{
-    u32 *p = packet(4);
-    p[1] = 0x60000000 | rgb;
-    p[2] = (u16)x | y << 16;
-    p[3] = w | h << 16;
-}
 
 /* linked front to back: the last packet linked into the slot is drawn first */
 static void draw(int side, int b, int sprung)
@@ -328,6 +406,8 @@ static void row(int victim, const u16 *seq, u32 *icons)
         }
     }
     draw(victim, bit - 1, D->purify & 1);
+    if ((P->flags & 0x40) && D->status_level == 1 && !(D->purify & 1))
+        false_cues(victim, 0);                    /* Pop Quiz (P4 group C): the false 4th-beat pulse as well */
 }
 #endif
 
@@ -358,14 +438,9 @@ static void row(int victim, const u16 *seq, u32 *icons)
  * transformed, status_budget = the command it replaced. A CPU victim gets a slip chance on a transformed command,
  * as under Gravity (cpu.transform_slip_pct per strength, per bar). */
 extern const u16 **const g_CommandTableShort[];    /* @0x8004EDCC */
-extern s32 g_XaClock;                              /* @0x8008A354 */
-extern s32 g_FrameStep;                            /* @0x8006EE8C */
-extern u32 *g_PrimNextPtr;                         /* @0x80052E10 */
-extern int rand(void);                             /* exe 8004B5DC (fx_modules.py FUNCTIONS) */
 
 #define TWO_BAR(c) (!((c) & 1) && ((1u << 2 | 1u << 5 | 1u << 8 | 1u << 11 | 1u << 15 | 1u << 18 | 1u << 20 | \
                                     1u << 21) >> ((c) >> 1) & 1))
-#define KIND(D) (P->flags >> (2 * (D)->status_level) & 3)
 
 static const u16 *const *table(int side)
 {
@@ -437,35 +512,16 @@ static int pick(int victim, int id)
     return k;
 }
 
-/* Put packet q (n words, its tag written here) into the row's list right after the icon's DR_TPAGE p, so it is
- * drawn with the icon (after the row's frame, before the icon's SPRT at p + 2). */
-static void splice(u32 *p, u32 *q, int n)
-{
-    q[0] = (u32)(n - 1) << 24 | ((u32)(p + 2) & 0xFFFFFF);
-    p[0] = (p[0] & 0xFF000000) | ((u32)q & 0xFFFFFF);
-}
-
-static u32 *words(int n)
-{
-    u32 *q = g_PrimNextPtr;
-    g_PrimNextPtr = q + n;
-    return q;
-}
-
 static void row(int victim, const u16 *seq, u32 *icons)
 {
-    MATCH_BSS;
     CombatSide *D = &CE_Combat[victim];
     static const s8 wob[8] = {0, 2, 3, 2, 0, -2, -3, -2};
     static const u8 slip[2] = {CB_CPU_TRANSFORM_SLIP_0, CB_CPU_TRANSFORM_SLIP_1};
-    int kind = KIND(D), n = length(seq), i, k;
+    int kind = KIND(D), n = length(seq), i;
     const u16 *was = 0;
     if (!(D->purify & 1))
         return;
-    if (!human(victim))                           /* a CPU cannot read the change: a slip chance, per frame */
-        for (k = 0; k < g_FrameStep; k++)
-            if (rand() % 1000 < slip[D->status_level - 1] * 2 / 13)
-                g_SideAnim[victim].steps_entered = -1;
+    cpu_slip(victim, slip[D->status_level - 1]);  /* a CPU cannot read the change */
     if (kind == 1)
         was = table(victim)[D->status_budget];
     for (i = 0; i < n; i++) {
@@ -496,7 +552,147 @@ static void row(int victim, const u16 *seq, u32 *icons)
 }
 #endif
 
-#if FX_EFFECT != FXE_TRAP && FX_EFFECT != FXE_TRANSFORM
+#if FX_EFFECT == FXE_INTERFERE
+/* ---- P4 group C (2026-11-22): visual and timing interference (Kitty-N / Michael Doi, Kelly / McLoad, Bi-O). ----
+ * NEW CE. User spec s41/s45/s51, amendment s8 group C: "do not alter actual musical tempo"; "never obscure all
+ * legitimate inputs"; "keep effects readable and visually consistent with the original game". Only the drawing
+ * changes: the command, its input, the judge and the music are the game's own.
+ * The kind is per strength (profile flags bits 2-3 light, 4-5 heavy):
+ *   0 Dazzle (Kitty-N, Michael Doi): a pink afterimage of every icon drifts beside it, 2 to 9 pixels, drawn behind
+ *     the real icon (which stays on top, unchanged).
+ *   1 False Alarm / Sonic Shock (Kelly, McLoad): the false 4th-beat pulse above (between beats 3 and 4); the heavy
+ *     adds one between beats 2 and 3 and shakes the row by 2 pixels during each.
+ *   2 Blood Veil / Infection (Bi-O): a translucent blood splat (a band over the lower part, a drop and a drip) over
+ *     one earlier icon (the heavy: two, when the command has three buttons or more). Never the final button (the
+ *     first icon), never the whole icon: each icon stays visible through it. Every Just takes one command off the
+ *     count (points above).
+ * Count: commands shown once the victim is up (effect_arg per strength), as the trap counts them: status_budget is
+ * the command's window clock (SideAnim.field_0x00), purify bit 1 = counting started. The command on the row when the
+ * hit lands has been judged and is skipped. A CPU victim slips with cpu.interfere_slip_pct per bar instead. */
+
+/* Put packet q (n words, its tag written here) right after the icon's SPRT (p + 2): drawn over the icon. */
+static void over(u32 *p, u32 *q, int n)
+{
+    q[0] = (u32)(n - 1) << 24 | (p[2] & 0xFFFFFF);
+    p[2] = (p[2] & 0xFF000000) | ((u32)q & 0xFFFFFF);
+}
+
+/* a translucent blood quad over the icon (POLY_F4, semi-transparent) */
+static void blood(u32 *p, int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3)
+{
+    u32 *q = words(6);
+    q[1] = 0x2A000000 | 0x100090;
+    q[2] = XY(x0, y0);
+    q[3] = XY(x1, y1);
+    q[4] = XY(x2, y2);
+    q[5] = XY(x3, y3);
+    over(p, q, 6);
+}
+
+/* a draw-mode packet (DR_TPAGE) over the icon: the icon's own page with blend mode `abr` */
+static void mode(u32 *p, u32 e1)
+{
+    u32 *q = words(2);
+    q[1] = e1;
+    over(p, q, 2);
+}
+
+static int length(const u16 *a)
+{
+    int n = 0;
+    while (a[n])
+        n++;
+    return n;
+}
+
+static void row(int victim, const u16 *seq, u32 *icons)
+{
+    MATCH_BSS;
+    CombatSide *D = &CE_Combat[victim];
+    static const u8 slip[2] = {CB_CPU_INTERFERE_SLIP_0, CB_CPU_INTERFERE_SLIP_1};
+    u32 key = (u16)g_SideAnim[victim].field_0x00;
+    int kind = KIND(D), heavy = D->status_level - 1, n = length(seq), i, shake = 0, a = 0, b = 0;
+    if (key != D->status_budget) {                /* a new command on the row */
+        if ((D->purify & 2) && !--D->status_bars) {
+            end(D);
+            return;
+        }
+        D->status_budget = key;
+        D->purify = 2;
+    }
+    if (!(D->purify & 2))
+        return;
+    cpu_slip(victim, slip[heavy]);
+    if (kind == 1)
+        shake = false_cues(victim, heavy) && heavy;
+    if (kind == 2 && n > 1) {                     /* the blood's icons: earlier steps only */
+        a = 1 + key % (n - 1);
+        if (heavy && n > 2)
+            b = 1 + (key + 1) % (n - 1);
+    }
+    for (i = 0; i < n; i++) {
+        u32 *p = icons + 7 * i, *q;
+        int x = (s16)p[4], y = (s16)(p[4] >> 16), d;
+        if (shake) {
+            x += g_XaClock & 2 ? 2 : -2;
+            p[4] = XY(x, y);
+        }
+        if (kind == 0) {                          /* Dazzle: the afterimage, spliced before (under) the icon */
+            d = ((g_XaClock >> 1) + 5 * i) & 15;
+            d = 2 + (d < 8 ? d : 15 - d);
+            q = words(5);
+            q[1] = 0x64000000 | 0x704078;         /* the icon modulated pink and dim (opaque: HUD texels are) */
+            q[2] = XY(i & 1 ? x - d : x + d, y - 2);
+            q[3] = p[5];
+            q[4] = p[6];
+            splice(p, q, 5);
+        } else if (i && (i == a || i == b)) {     /* Blood: linked in reverse, so drawn mode, band, drop, drip, page */
+            d = 2 + ((g_XaClock >> 3) + i) % 6;
+            mode(p, p[1]);                        /* the icon's own page back for whatever follows */
+            blood(p, x + 8, y + 12, x + 11, y + 12, x + 8, y + 13 + d, x + 11, y + 13 + d);
+            blood(p, x + 6, y + 1, x + 10, y + 5, x + 2, y + 5, x + 6, y + 9);
+            blood(p, x - 1, y + 6, x + 22, y + 5, x - 1, y + 14, x + 22, y + 14);
+            mode(p, p[1] & ~0x60u);               /* blend 0: half the icon, half the blood */
+        }
+    }
+}
+#endif
+
+#if FX_EFFECT == FXE_GRAVITY
+/* Gravity's row (plan 6.4; Pander). Moved here from match_frame.c (gravity_row) and match_setup.c (the CPU slip)
+ * in the P4 space round, 2026-11-22. The row is drawn natively from the offered command; this rewrites its packets:
+ * level 1 mirrored (the icons' order reversed), level 2 rotated 180 degrees (reversed, each arrow its opposite). The
+ * progress shading (0x40 on entered steps) is dropped, as the transformed copy never showed it: it would point at
+ * the untransformed positions (match_frame.c still hides level 2's timing feedback). The accepted input never
+ * changes. A CPU victim slips (cpu.gravity_slip_pct), as Cpu_AdvanceCommandInput did. */
+extern const HudSprite g_HudSprites[10];  /* @0x80055FCC */
+
+static void row(int victim, const u16 *seq, u32 *icons)
+{
+    CombatSide *D = &CE_Combat[victim];
+    static const u8 slip[2] = {CB_CPU_GRAVITY_SLIP_0, CB_CPU_GRAVITY_SLIP_1};
+    /* the opposite of Up, Right, Down, Left: its icon's u (v 0x40) and CLUT row of sheet 9 (Hud_DrawCommandRow) */
+    static const u8 flip[4][2] = {{0xC2, 1}, {0x96, 2}, {0xAC, 0}, {0x80, 3}};
+    u16 x[8];
+    int n = 0, i, b;
+    cpu_slip(victim, slip[D->status_level - 1]);
+    for (; seq[n] && n < 8; n++)
+        x[n] = icons[7 * n + 4];
+    for (i = 0; i < n; i++) {
+        u32 *p = icons + 7 * i;
+        p[4] = (p[4] & 0xFFFF0000) | x[n - 1 - i];
+        if ((p[3] & 0xFFFFFF) == 0x404040)
+            p[3] += 0x404040;
+        if (D->status_level > 1 && (b = seq[i] >> 12)) {
+            const u8 *f = flip[b == 1 ? 0 : b == 2 ? 1 : b == 4 ? 2 : 3];
+            p[5] = (u8)(f[0] + g_HudSprites[0].u) | (u8)(0x40 + g_HudSprites[0].v) << 8 |
+                   (u32)(u16)(g_HudSprites[9].clut + f[1] * 0x40) << 16;
+        }
+    }
+}
+#endif
+
+#if FX_EFFECT != FXE_TRAP && FX_EFFECT != FXE_TRANSFORM && FX_EFFECT != FXE_INTERFERE && FX_EFFECT != FXE_GRAVITY
 static void row(int victim, const u16 *seq, u32 *icons) { (void)victim; (void)seq; (void)icons; }
 #endif
 #if FX_EFFECT != FXE_TRANSFORM
@@ -533,6 +729,10 @@ static void hit(int victim, int heavy, int sender)
 #elif FX_EFFECT == FXE_TRANSFORM
     /* the count of commands offered while the victim is up (Combat_Pick); none is transformed yet */
     apply(victim, heavy, sender, P->effect_arg[heavy], 0, 0);
+#elif FX_EFFECT == FXE_INTERFERE
+    /* the count of commands shown once the victim is up; the command on the row now has been judged and is skipped */
+    MATCH_BSS;
+    apply(victim, heavy, sender, P->effect_arg[heavy], (u16)g_SideAnim[victim].field_0x00, 0);
 #else
 #error "FX_EFFECT names no effect family"
 #endif

@@ -80,6 +80,12 @@ not with the actor id. Another roster character bound to the slot, or any other 
 and their costume-2 rows, laid out as a retail character's, Setup = Heat's +0x3C80). Capoeira's costume-2 overlay
 (rows 161/162) is larger than his costume-1 one, so each distinct copy gets its own module at its own header.
 
+**P4 group C and the space round (2026-11-22).** The interference family (status 8: Kitty-N / Michael Doi,
+Kelly / McLoad, Bi-O) is module code only; its modules are 2,172 to 2,184 bytes. Pander's module now also holds
+Gravity's row rewrite and CPU slip (moved out of the pool). The shared row helpers (`packet`, `tile`, `words`,
+`splice`, `cpu_slip`) and `human` are compiled for every family that draws on the row (Gravity, trap,
+transformation, interference); Tsutomu's trap module also carries the false 4th-beat pulse.
+
 ## Open
 
 - Runtime: cold boots with each module character on both sides; module bytes intact in RAM after a match; the

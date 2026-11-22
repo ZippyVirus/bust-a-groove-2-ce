@@ -67,7 +67,12 @@
       15,
       30
     ],
-    "_doc_transform_slip": "P4 group B (2026-11-22): a CPU victim cannot read a transformed command; like Gravity (gravity_slip_pct) it slips with about this chance per bar on one, per strength"
+    "_doc_transform_slip": "P4 group B (2026-11-22): a CPU victim cannot read a transformed command; like Gravity (gravity_slip_pct) it slips with about this chance per bar on one, per strength",
+    "interfere_slip_pct": [
+      10,
+      20
+    ],
+    "_doc_interfere_slip": "P4 group C (2026-11-22): a CPU victim is not misled by a picture; like Gravity it slips with about this chance per bar on a command shown with interference, per strength"
   },
   "progress": {
     "good": 2,
@@ -187,7 +192,10 @@
       "_doc": "P4 group A (2026-11-22, spec Part XI s52, amendment s8): a trap marks one button the victim must not press during its next `commands` (profile, per strength) commands shown once it is up. A press takes `penalty` points (per strength; not below 0) and the profile's meter_penalty x burn_step meter, at most once per command. The marked button is never in the command, never R1/R2, and always one the command mode reads; a command with no such button is not trapped or counted."
     },
     "transform": {
-      "_doc": "P4 group B (2026-11-22, spec s42/s46/s49/s53, amendment s8 group B): a transformation acts on the victim's next `commands` (profile, per strength) commands offered once it is up. Kinds per strength (profile `transform`): swap = another command of the victim's own list with as many buttons; paint = the same, with the same final button and 1 (light) or 1..2 (heavy) different earlier steps; wobble = the icons wobble (input unchanged); shrink = the icons at 3/4 size (input unchanged). Only normal one-bar moves are changed; specials and two-bar moves are offered unchanged and not counted."
+      "_doc": "P4 group B (2026-11-22, spec s42/s46/s49/s53, amendment s8 group B): a transformation acts on the victim's next `commands` (profile, per strength) commands offered once it is up. Kinds per strength (profile `transform`): swap = another command of the victim's own list with as many buttons; paint = the nearest other command of the same length (fewest changed steps, the final button kept when it can; the heavy up to one step further; changed 2026-11-22 after xform_coverage.py); wobble = the icons wobble (input unchanged); shrink = the icons at 3/4 size (input unchanged). Only normal one-bar moves are changed; specials and two-bar moves are offered unchanged and not counted."
+    },
+    "interfere": {
+      "_doc": "P4 group C (2026-11-22, spec s41/s45/s50/s51, amendment s8 group C): visual and timing interference on the victim's next `commands` (profile, per strength) commands shown once it is up. Kinds per strength (profile `interfere`): dazzle = pink afterimages behind the icons; false_cue = a hollow ring pulses on the 4th-beat box between beats 3 and 4 (the heavy: also between 2 and 3, with a row shake); blood = translucent splats over one (heavy: two) earlier icons, never the final button, and every Just takes one command off the count. The input, the timing and the music are unchanged; the real icons and the real 4th-beat cue always stay readable. A trap profile with false_cue (Tsutomu's Pop Quiz) adds the false pulse to its trapped commands."
     }
   },
   "profiles": [
@@ -528,7 +536,8 @@
         "rushdown",
         "trap"
       ],
-      "_doc": "spec s50: Pop Quiz (any button the mode reads, small penalty); Bucket Prank: 1-turn knockdown, then a slightly stronger trick (2 commands at the heavy penalty). The false 4th-beat cue half of Pop Quiz belongs to the timing-cue family (group C)"
+      "_doc": "spec s50: Pop Quiz (any button the mode reads, small penalty); Bucket Prank: 1-turn knockdown, then a slightly stronger trick (2 commands at the heavy penalty). The false 4th-beat cue half of Pop Quiz belongs to the timing-cue family (group C)",
+      "false_cue": 1
     },
     {
       "name": "shorty",
@@ -623,7 +632,7 @@
         "trickster",
         "hybrid"
       ],
-      "_doc": "spec s42: Wet Paint (one earlier step of the next command changed, shown first; low knockdown); Wolf Hunt: 1-turn knockdown, then two commands with one or two steps changed"
+      "_doc": "spec s42: Wet Paint (the next command becomes the nearest other command of the same length, shown first; low knockdown); Wolf Hunt: 1-turn knockdown, then two commands up to one step further than the nearest"
     },
     {
       "name": "comet",
@@ -692,10 +701,112 @@
         "hybrid"
       ],
       "_doc": "spec s46 (Capoeira, Chichi & Sally): Alien Transmission (the next two commands' icons wobble; timing and input unchanged); Shrink Ray: 1-turn knockdown, then two commands with icons at 3/4 size (readable). Capoeira (1G) keeps the generic row until its own design (amendment s9)"
+    },
+    {
+      "name": "kitty",
+      "ids": [
+        7,
+        15
+      ],
+      "rate": 1.1,
+      "kd": [
+        0,
+        2
+      ],
+      "transfer": [
+        250,
+        700
+      ],
+      "effect": "interfere",
+      "interfere": [
+        "dazzle",
+        "dazzle"
+      ],
+      "commands": [
+        3,
+        0
+      ],
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "power"
+      ],
+      "_doc": "spec s41 (Kitty-N, Michael Doi): Dazzle (pink afterimages of the next three commands' icons drift beside them, behind the real icons; the input is unchanged); Claw Drop: a stronger knockdown (2 turns), no lingering status"
+    },
+    {
+      "name": "kelly",
+      "ids": [
+        4,
+        16
+      ],
+      "rate": 1.15,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        200,
+        600
+      ],
+      "effect": "interfere",
+      "interfere": [
+        "false_cue",
+        "false_cue"
+      ],
+      "commands": [
+        2,
+        2
+      ],
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "trickster"
+      ],
+      "_doc": "spec s45 (Kelly, McLoad): False Alarm (a hollow red ring pulses on the 4th-beat box halfway between beats 3 and 4 of the next two commands; the real cue and timing are unchanged); Sonic Shock: 1-turn knockdown, then two commands with false pulses before beats 3 and 4 and a short row shake at each"
+    },
+    {
+      "name": "bio",
+      "ids": [
+        9
+      ],
+      "rate": 1.0,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "interfere",
+      "interfere": [
+        "blood",
+        "blood"
+      ],
+      "commands": [
+        3,
+        4
+      ],
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "control"
+      ],
+      "_doc": "spec s51 (Bi-O): Blood Veil (a translucent blood splat over the lower part of one earlier icon of the next three commands, never the final button); Infection: 1-turn knockdown, then four commands with two splats; every Just takes one command off the count"
     }
   ],
   "_doc_profiles_2026_11_20": "User spec 2026-11-20 Part IX (Phase C). Hiro: light transfer 450 -> 250 with a light Siphon (point theft is his identity, not one large transfer). Hamm: rate 0.85 -> 0.95, transfers 200/600 -> 300/850 (he trailed Pander in every category; simplicity stays his strength: no status). Pander: rate 1.00 -> 0.90 and the heavy Gravity 3 -> 2 commands (high ceiling, real tradeoffs). Robo-Z Gold (2G missile cannon): rate 0.95, 300/950, the strongest heavy. Robo-Z (1G, beam): its own row, rate 0.95, 400/850, a stronger light and a lighter heavy.",
   "_doc_profiles_phase_d1": "2026-11-20 Phase D group 1 (spec Part X, resource and scoring effects): Gas-O, Heat (BAG2, id 0; Heat (1G) keeps the generic row until his own effect), Columbo.",
   "_doc_profiles_p4a": "2026-11-22 (P4 group A): Strike, Tsutomu, Shorty and Burger Dog get the forbidden-input trap (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses. Their 1st Groove versions (Strike 24, Shorty 34) keep the generic row until their own designs (amendment s9).",
-  "_doc_profiles_p4b": "2026-11-22 (P4 group B): Frida, Comet / Sushi Boy and Capoeira / Chichi & Sally get the command transformations (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses."
+  "_doc_profiles_p4b": "2026-11-22 (P4 group B): Frida, Comet / Sushi Boy and Capoeira / Chichi & Sally get the command transformations (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses.",
+  "_doc_profiles_p4c": "2026-11-22 (P4 group C): Kitty-N / Michael Doi, Kelly / McLoad and Bi-O get the visual and timing interference (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses; Tsutomu's Pop Quiz adds the false 4th-beat pulse."
 }

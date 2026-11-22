@@ -1582,7 +1582,7 @@
    "name": "g_EndPoseCount",
    "type": "u8[20]",
    "confidence": "Confirmed",
-   "evidence": "[character] number of end-of-section poses, clips 0x65 + rand % n (2 for most, McLoad 1). Match_UpdateFrame D6e.",
+   "evidence": "[character] number of end-of-section poses, clips 0x65 + rand % n (2 for most, McLoad 1). Match_UpdateFrame D6e. Retail ids 18/19 hold 0; CE sets Frida (19) to 2 (tools/frida_hamm_ids.py edit 7, 2026-11-22: a 0 divided by zero and stopped the game).",
    "comment": "Number of end-of-match poses per character (Match_UpdateFrame)."
   },
   {

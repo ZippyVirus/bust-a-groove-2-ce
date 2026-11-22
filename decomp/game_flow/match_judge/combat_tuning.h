@@ -89,6 +89,8 @@
 #define CB_TRAP_CPU_SLIP             96
 #define CB_CPU_TRANSFORM_SLIP_0      15
 #define CB_CPU_TRANSFORM_SLIP_1      30
+#define CB_CPU_INTERFERE_SLIP_0      10
+#define CB_CPU_INTERFERE_SLIP_1      20
 #define CB_BURN_STEP                 10
 
 /* Pool profile rows: {rate_q7, category, {kd light, kd heavy}, {transfer light, heavy}, effect, {effect_arg}, flags} */
@@ -121,7 +123,7 @@
 #define CB_FX_COLUMBO_IDS 12
 #define CB_FX_STRIKE_ROW {115, 0x71, {0, 2}, {250, 750}, 6, {2, 0}, 2}
 #define CB_FX_STRIKE_IDS 1
-#define CB_FX_TSUTOMU_ROW {154, 0x75, {0, 1}, {200, 600}, 6, {2, 2}, 14}
+#define CB_FX_TSUTOMU_ROW {154, 0x75, {0, 1}, {200, 600}, 6, {2, 2}, 78}
 #define CB_FX_TSUTOMU_IDS 3
 #define CB_FX_SHORTY_ROW {154, 0x25, {0, 1}, {200, 600}, 6, {2, 1}, 22}
 #define CB_FX_SHORTY_IDS 5
@@ -133,5 +135,11 @@
 #define CB_FX_COMET_IDS 2, 13
 #define CB_FX_CAPOEIRA_ROW {134, 0x83, {0, 1}, {250, 650}, 7, {2, 2}, 58}
 #define CB_FX_CAPOEIRA_IDS 10, 14
+#define CB_FX_KITTY_ROW {141, 0x13, {0, 2}, {250, 700}, 8, {3, 0}, 2}
+#define CB_FX_KITTY_IDS 7, 15
+#define CB_FX_KELLY_ROW {147, 0x23, {0, 1}, {200, 600}, 8, {2, 2}, 22}
+#define CB_FX_KELLY_IDS 4, 16
+#define CB_FX_BIO_ROW {128, 0x43, {0, 1}, {250, 650}, 8, {3, 4}, 42}
+#define CB_FX_BIO_IDS 9
 
 #endif

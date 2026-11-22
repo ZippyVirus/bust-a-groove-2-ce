@@ -563,6 +563,13 @@ BAG1 `RotMatrix 8004BCEC` is BAG2 `800465CC` (both start like `8004633C`).
   BaseCharacter template's row. A scan of all native character overlays found no other such table.
 - New native-side code that needs a port's "body" should use BaseCharacter[id] (template for ids >= 18; roster
   records write the slots' rows). Test a native attacker against a port, not only a port's attack on a native.
+- Per-id count tables used as divisors must not be 0 for a port's id (2026-11-22). `g_EndPoseCount` (exe 80052B48,
+  u8[20], not relocated by `tools/native_tables.py`) held 0 for ids 18/19: Frida's end-of-section pose
+  (`match_judge.c end_pose`, on a two-bar move or a perfect final command at a section end) divided by 0, the pool
+  (built without zero-division traps) gave a garbage clip, and the game stopped in the clip routine 8002AA5C. Fixed
+  by Frida's own entry (`tools/frida_hamm_ids.py` edit 7) and a guard in `end_pose`. A new native id below 20 needs
+  its entry; ids 20+ read the old WinPoseCount bytes after it (3). Watch a side's `SideAnim.next_clip` with a write
+  watchpoint (`notes/combat_rebalance_20261117/runtime/clip_watch.py`) to find who requests an impossible clip.
 
 ### Parry reflect: a countered attack comes back (shared, 2026-11-12)
 

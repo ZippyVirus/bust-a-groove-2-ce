@@ -11,15 +11,15 @@
       "program": "/CE Workspace/Game Flow",
       "functions": [
         {
-          "entry": "80091A00",
-          "name": "CE_C_TimingGauge_Draw",
+          "entry": "8008FA44",
+          "name": "CE_Timing_Attack_stock",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
         },
         {
-          "entry": "80092644",
-          "name": "CE_C_Hud_ResetMatchState",
+          "entry": "80091A00",
+          "name": "CE_C_TimingGauge_Draw",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
@@ -160,6 +160,13 @@
         {
           "entry": "80093848",
           "name": "CE_Timing_Glyphs",
+          "confidence": "Confirmed",
+          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
+          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
+        },
+        {
+          "entry": "80093ADC",
+          "name": "CE_C_Hud_ResetMatchState",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
@@ -370,13 +377,6 @@
         {
           "entry": "80099600",
           "name": "CE_C_HudPopup_JitterGlyph",
-          "confidence": "Confirmed",
-          "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
-          "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."
-        },
-        {
-          "entry": "8009CAA0",
-          "name": "CE_Timing_Attack_stock",
           "confidence": "Confirmed",
           "comment": "Compiled implementation in timing_display.c; native clock and judgement are authoritative.",
           "evidence": "Guarded Studio import, compiler symbols, MIPS GPU-packet differential tests."

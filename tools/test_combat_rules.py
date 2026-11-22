@@ -416,7 +416,8 @@ class Phase2Rules(CombatRules):
 ST = TUNING['status']
 COSTUME = 0x8005FB58
 PROFILE = {p['name']: p for p in PROFILES}
-EFFECT = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6, 'transform': 7}
+EFFECT = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6, 'transform': 7,
+          'interfere': 8}
 BY_EFFECT = {e: name for name, (_, e) in FX_PROFILES.items()}     # one module per family for the dispatch tests
 
 
@@ -430,12 +431,12 @@ def model_status(prof, heavy, cur=None):
     effect = EFFECT[p['effect']]
     count = {1: ST['siphon']['awards'], 2: ST['curse']['bars'], 3: ST['gravity']['commands'],
              4: ST['drain']['bars'], 5: ST['copy']['awards'], 6: p.get('commands', [0, 0]),
-             7: p.get('commands', [0, 0])}[effect][heavy]
+             7: p.get('commands', [0, 0]), 8: p.get('commands', [0, 0])}[effect][heavy]
     # same family: equal or stronger refreshes; another family: only strictly stronger replaces (2026-11-21)
     if not count or (cur and cur[0] and cur[1] > heavy + 1 - (cur[0] != effect)):
         return cur
     # a trap's budget is the victim's window clock (SideAnim +0, zero in these cases): the judged command is skipped
-    budget = {1: ST['siphon']['cap'][heavy], 2: ST['curse']['cap'][heavy], 3: 0, 6: 0, 7: 0,
+    budget = {1: ST['siphon']['cap'][heavy], 2: ST['curse']['cap'][heavy], 3: 0, 6: 0, 7: 0, 8: 0,
               4: p.get('just_exempt', [0, 0])[heavy], 5: ST['copy']['cap'][heavy]}[effect]
     purify = {2: ST['curse']['purify'][heavy], 4: arg256(p, heavy), 5: arg256(p, heavy)}.get(effect, 0)
     return (effect, heavy + 1, count, budget, purify)
@@ -457,6 +458,7 @@ class Phase2Statuses(Phase2Rules):
                  (19, 'frida', 'frida'), (2, 'comet', 'comet'), (10, 'capoeira', 'capoeira'), (37, None, 'generic'),
                  (20, None, 'hamm'), (11, None, 'robo'), (38, None, 'robo1'), (25, None, 'generic'), (35, None, 'generic'),
                  (23, None, 'generic'), (32, None, 'generic'), (2, None, 'generic'),
+                 (7, 'kitty', 'kitty'), (4, 'kelly', 'kelly'), (9, 'bio', 'bio'), (16, None, 'generic'),
                  (2, 'heat', 'generic'), (8, 'pander', 'generic'), (23, 'heat', 'generic'), (0, 'columbo', 'generic')]
         for k in range(0, len(cases), 2):
             pair = cases[k:k + 2]
@@ -550,7 +552,7 @@ class Phase2Statuses(Phase2Rules):
         rng = random.Random(84)
         for _ in range(500):
             side = rng.randrange(2)
-            st = rng.choice([0, 1, 2, 3, 4, 5, 6, 7])
+            st = rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8])
             lvl = rng.choice([1, 2])
             bars, budget, purify = rng.choice([1, 2, 6]), rng.choice([0, 10, 300, 1500]), rng.choice([1, 2, 4, 51, 77])
             cmd = rng.choice([0, 5, 0x2A, 60, 0x6E, 0x7C, 0x80, 0x81, 0xAA])
@@ -624,12 +626,13 @@ class Phase2Statuses(Phase2Rules):
                     self.assertEqual(m.r(self.combat + 16 + 9, 1), max(0, kd - 1))
 
     def test_gravity_row(self):
-        """6.4 on the real frame: the command row handed to the drawer is the offered command (level 0),
-        mirrored (1) or rotated 180 degrees (2); the progress counter is restored after the draw."""
+        """6.4 on the real frame since the P4 space round (2026-11-22): the drawer always gets the offered command
+        (Pander's module rewrites the drawn packets, test_gravity_module) and the frame leaves the progress counter
+        alone, so a status module's CPU slip (steps_entered = -1 in Combat_Row) is no longer undone."""
         mach = M.Machine(self.gf, self.main, entry=0x8009A058, stop=M.RET, stubs=M.frame_stubs(self.sym))
         TAB, SEQ = 0x80177000, 0x80177100
         stored = [0x20, 0x1000, 0x2000, 0x8000]          # final-first: drawn Left, Right, Up, O
-        want = {0: stored, 1: stored[::-1], 2: [0x2000, 0x8000, 0x4000, 0x20]}
+        want = {0: stored, 1: stored, 2: stored}
         rng = random.Random(64)
         for level, row in want.items():
             for _ in range(80):
@@ -645,10 +648,53 @@ class Phase2Statuses(Phase2Rules):
                     o = drawn[0][3] & 0x1FFFFF
                     got = [int(ram[o + 2 * i]) | int(ram[o + 2 * i + 1]) << 8 for i in range(5)]
                     self.assertEqual(got, row + [0], level)
-                    self.assertEqual(int(ram[(SA + 0x34) & 0x1FFFFF]), 2, 'steps restored')
+                    self.assertEqual(int(ram[(SA + 0x34) & 0x1FFFFF]), 2, 'steps untouched')
                     break
             else:
                 self.fail(f'no row drawn for level {level}')
+
+    def test_gravity_module(self):
+        """Pander's module on the drawn row: level 1 mirrors the icons' x, level 2 also gives each arrow its
+        opposite's texture (u, v, CLUT of Hud_DrawCommandRow's icon for that button); entered-step shading is
+        dropped (a failed row's black stays); a CPU victim slips."""
+        seq = [0x20, 0x1000, 0x2000, 0x8000]
+        opposite = {0x1000: 0x4000, 0x2000: 0x8000, 0x4000: 0x1000, 0x8000: 0x2000}
+        icon_word = {}
+        for bit in (0x1000, 0x2000, 0x4000, 0x8000):     # the native row's texture word per arrow
+            nat = M.Machine(self.gf, self.main, entry=0x800981D4, stop=M.RET, stubs={})
+            mem = [(PRIM, PRIM_BUF, 4), (OT, OT_BUF, 4), (GAME_TYPE, 1, 2), (SEQ_AT, bit, 2), (SEQ_AT + 2, 0, 2),
+                   (SA + 0x10, 0, 1)] + [(OT_BUF + 4 * i, 0x00FFFFFF, 4) for i in range(8)]
+            nat.run(dict(mem=mem, regs={M.R.UC_MIPS_REG_A0: 0x1E, M.R.UC_MIPS_REG_A1: 0x71, M.R.UC_MIPS_REG_A2: SEQ_AT,
+                                        M.R.UC_MIPS_REG_A3: 0}), [])
+            icon_word[bit] = nat.r(PRIM_BUF + 4 * 5, 4)
+        xs = [200, 170, 142, 114]
+        for lvl in (1, 2):
+            for shade, want_shade in ((0x808080, 0x808080), (0x404040, 0x808080), (0, 0)):
+                at = 0x8017B000
+                mem = [(SEQ_AT + 2 * i, v, 2) for i, v in enumerate(seq + [0])] + [
+                    (PRIM, PRIM_BUF, 4), (FRAME_STEP, 1, 4), (GAME_TYPE, 1, 2), (ACTIVE, 0, 1), (OVERRIDE, 0xFF, 1)]
+                for i, b in enumerate(seq):
+                    p = at + 28 * i
+                    nxt = (p + 28) & 0xFFFFFF if i < 3 else 0xABCDEF
+                    words = [0x01000000 | (p + 8) & 0xFFFFFF, 0xE100061F, 0x04000000 | nxt, 0x64000000 | shade,
+                             xs[i] | 115 << 16, icon_word.get(b, 0x0E4DB6), 21 | 13 << 16]
+                    mem += [(p + 4 * k, w, 4) for k, w in enumerate(words)]
+                mem += self.status_mem(0, 3, lvl, 2, 0, 0)
+                m = self.call('Combat_Row', (0, SEQ_AT, at), mem)
+                for i, b in enumerate(seq):
+                    p = at + 28 * i
+                    case = (lvl, hex(shade), i)
+                    self.assertEqual(m.r(p + 16, 4), xs[3 - i] | 115 << 16, ('mirrored',) + case)
+                    self.assertEqual(m.r(p + 12, 4) & 0xFFFFFF, want_shade, ('shading',) + case)
+                    tex = icon_word[opposite[b]] if lvl == 2 and b in opposite else icon_word.get(b, 0x0E4DB6)
+                    self.assertEqual(m.r(p + 20, 4), tex, ('rotated arrows',) + case)
+        for r, slips in ((0, True), (999, False)):
+            mem = self.status_mem(0, 3, 2, 2, 0, 0) + [(SEQ_AT, 0, 2), (FRAME_STEP, 1, 4), (GAME_TYPE, 1, 2),
+                                                        (ACTIVE, 0, 1), (OVERRIDE, 40, 1), (SA + 0x10, 1, 1)]
+            m = M.Machine(self.gf, self.main, entry=self.sym['Combat_Row'], stop=M.RET, extra=self.extra)
+            m.run(dict(mem=mem, regs={M.R.UC_MIPS_REG_A0: 0, M.R.UC_MIPS_REG_A1: SEQ_AT, M.R.UC_MIPS_REG_A2: 0x8017B000}),
+                  [r])
+            self.assertEqual(m.r(SA + 0x10, 1, True), -1 if slips else 1, ('CPU slip', r))
 
     def test_heavy_incoming(self):
         """The heavy warning cue: a heavy in flight to this side (the opponent's with odd power, or its own
@@ -982,7 +1028,7 @@ class Phase4Traps(Phase2Statuses):
     the row's own icon for that button (Hud_DrawCommandRow, run natively)."""
     TRAPS = [p['name'] for p in PROFILES if p['effect'] == 'trap']
     test_identity = test_hit_applies_status = test_points = test_drain_cuts_meter_gain = test_gravity = None
-    test_bar_countdowns = test_gravity_row = test_heavy_incoming = test_roster_slot_identity = None
+    test_bar_countdowns = test_gravity_row = test_heavy_incoming = test_roster_slot_identity = test_gravity_module = None
 
     def row_mem(self, victim, prof, *, st=6, lvl=1, bars=2, budget=0, purify=0, kd=0, key=400, mode=0, seq=(),
                 presses=(), clock=420, step=2, beat3=450, good=5, score=3000, meter=15000, human=True, cpu=40, pos=0):
@@ -1151,7 +1197,7 @@ class Phase4Transforms(Phase2Statuses):
     slips; a downed or effect-less side is never changed."""
     TRANSFORMS = [p['name'] for p in PROFILES if p['effect'] == 'transform']
     test_identity = test_hit_applies_status = test_points = test_drain_cuts_meter_gain = test_gravity = None
-    test_bar_countdowns = test_gravity_row = test_heavy_incoming = test_roster_slot_identity = None
+    test_bar_countdowns = test_gravity_row = test_heavy_incoming = test_roster_slot_identity = test_gravity_module = None
 
     def table_mem(self, side, ch, mode, seqs):
         row = side + mode * 2 + ch * 8
@@ -1299,3 +1345,166 @@ class Phase4Transforms(Phase2Statuses):
                    (GAME_TYPE, 1, 2), (ACTIVE, 1, 1), (SA + 0x10, 1, 1)])
             m = self.call_rand('Combat_Row', (0, SEQ_AT, at), mem, [r])
             self.assertEqual(m.r(SA + 0x10, 1, True), -1 if slips else 1, r)
+
+
+# ---- P4 group C (2026-11-22): visual and timing interference (decomp/combat_fx/combat_fx_module.c) ---------------
+INTERFERE_KIND = {'dazzle': 0, 'false_cue': 1, 'blood': 2}
+BEAT_T = (100, 124, 148, 172)            # the bar's beats 1..4 (g_BeatTimes[g_BarBeat..+3]); false pulses at 160, 136
+
+
+class Phase4Interference(Phase4Transforms):
+    """The interference family: commands counted as they are shown once the victim is up (the judged command at the
+    hit skipped), the status ending at the change after its count; Dazzle splices a dim pink afterimage before
+    (under) every icon, the icons unchanged; the false 4th-beat pulse (Kelly; Tsutomu's light trap) draws a hollow
+    ring of four tiles only during the 8 ticks after a point halfway between two beats, never on a beat, and the
+    heavy shakes the row only then; Bi-O's blood covers one (heavy: two) earlier icons, never the final one, with
+    its own blend mode and the icon's page restored; every Just takes a command off Bi-O's count; a CPU slips."""
+    INTERFERES = [p['name'] for p in PROFILES if p['effect'] == 'interfere']
+    test_pick = test_pick_needs_an_effect_and_an_up_victim = test_presentation_and_marks = test_cpu_slip = None
+
+    def status8(self, victim, prof, lvl, bars, budget=0, purify=2, kd=0):
+        return [(a, v, n) for a, v, n in self.status7(victim, prof, lvl, bars, budget, purify, kd)
+                if a != self.combat + 16 * victim + 10] + [(self.combat + 16 * victim + 10, 8, 1)]
+
+    def run_row(self, victim, prof, lvl, seq, *, bars=2, key=900, budget=900, purify=2, kd=0, clock=40, human=True,
+                rand=(), step=1, effect=8):
+        icons, at = self.icons_mem(len(seq), x0=200 if not victim else 455, tpage=0x3F)
+        st = self.status8 if effect == 8 else self.status7
+        mem = (st(victim, prof, lvl, bars, budget, purify, kd) + icons +
+               [(SEQ_AT + 2 * i, v, 2) for i, v in enumerate(list(seq) + [0])] +
+               [(PRIM, PRIM_BUF, 4), (OT, OT_BUF, 4), (XA, clock, 4), (FRAME_STEP, step, 4), (GAME_TYPE, 1, 2),
+                (ACTIVE, victim, 1), (OVERRIDE + victim, 0xFF if human else 40, 1), (SA + 0x24 * victim, key, 4),
+                (SA + 0x24 * victim + 0x10, 1, 1), (BAR_BEAT, 0, 2), (MODE + victim, 0, 1), (GOOD_W, 5, 1),
+                (HIST_I, 20, 4)] +
+               [(M.BEATS + 2 * i, t, 2) for i, t in enumerate(BEAT_T)] +
+               [(OT_BUF + 4 * i, 0x00FFFFFF, 4) for i in range(8)])
+        if effect == 6:
+            mem = [x for x in mem if x[0] != self.combat + 16 * victim + 10] + [(self.combat + 16 * victim + 10, 6, 1)]
+        m = self.call_rand('Combat_Row', (victim, SEQ_AT, at), mem, list(rand))
+        return m, self.state(m, victim), at
+
+    def tiles(self, m):
+        """The packets linked into the row's OT slot 3: [(code, words)]."""
+        out, a = [], m.r(OT_BUF + 12, 4)
+        while a & 0xFFFFFF != 0xFFFFFF and len(out) < 40:
+            a |= 0x80000000
+            tag = m.r(a, 4)
+            out.append([m.r(a + 4 * (k + 1), 4) for k in range(tag >> 24)])
+            a = tag & 0xFFFFFF
+        return out
+
+    def test_countdown(self):
+        seq = [0x20, 0x1000, 0x2000]
+        for prof in self.INTERFERES:
+            for purify, bars, key, budget, want_st, want_bars, want_purify in (
+                    (0, 2, 900, 400, 8, 2, 2),        # the first command after the hit: counting starts, no count
+                    (2, 2, 900, 400, 8, 1, 2),        # a later new command: counted
+                    (2, 1, 900, 400, 0, 0, None),     # the count ends at the change
+                    (2, 2, 900, 900, 8, 2, 2),        # the same command: nothing
+                    (0, 2, 900, 900, 8, 2, 0)):       # the judged command at the hit: skipped, not drawn
+                m, got, _ = self.run_row(0, prof, 1, seq, bars=bars, key=key, budget=budget, purify=purify)
+                case = (prof, purify, bars, key, budget)
+                self.assertEqual((got['st'], got['bars']), (want_st, want_bars), case)
+                if want_st:
+                    self.assertEqual((got['budget'], got['purify']), (key, want_purify), case)
+                else:
+                    self.assertEqual(got['fx'], 0, ('the module lets go',) + case)
+                if not want_purify:
+                    self.assertEqual(m.r(PRIM, 4), PRIM_BUF, ('nothing drawn',) + case)
+            m, got, _ = self.run_row(0, prof, 1, seq, bars=1, key=900, budget=400, kd=1)
+            self.assertEqual((got['st'], got['bars'], m.r(PRIM, 4)), (8, 1, PRIM_BUF), ('downed: no hook', prof))
+
+    def test_dazzle(self):
+        seq = [0x20, 0x1000, 0x2000, 0x4000]
+        for clock in (0, 7, 13, 40):
+            m, _, at = self.run_row(1, 'kitty', 1, seq, clock=clock)
+            chain = self.walk(m, at)
+            real = [w for a, n, w in chain if n == 4 and w[0] >> 24 == 0x64 and w[0] & 0xFFFFFF == 0x808080]
+            ghost = [(k, w) for k, (a, n, w) in enumerate(chain) if n == 4 and w[0] == 0x64704078]
+            self.assertEqual([w[1] for w in real], [(455 - 28 * i) | 115 << 16 for i in range(4)], 'icons unchanged')
+            self.assertEqual(len(ghost), 4, clock)
+            for i, (k, w) in enumerate(ghost):
+                dx = (w[1] & 0xFFFF) - (455 - 28 * i)
+                self.assertTrue(2 <= abs(dx) <= 9 and (dx < 0) == bool(i & 1), (clock, i, dx))
+                self.assertEqual(w[1] >> 16, 113, 'two pixels up')
+                self.assertEqual((w[2], w[3]), (0x0E4DB6, 21 | 13 << 16), 'the icon\'s own texture and size')
+                self.assertEqual(chain[k + 1][2][0], 0x64808080, ('drawn just before its real icon', clock, i))
+            self.assertEqual(self.tiles(m), [], 'no false cue')
+
+    def test_false_cue(self):
+        seq = [0x20, 0x1000, 0x2000]
+        for lvl in (1, 2):
+            for clock in (100, 124, 136, 140, 143, 144, 148, 159, 160, 167, 168, 172):
+                m, _, at = self.run_row(0, 'kelly', lvl, seq, clock=clock)
+                rings = [w for w in self.tiles(m) if len(w) == 3 and w[0] == 0x601818D0]
+                pulse = 0 <= clock - 160 < 8 or (lvl == 2 and 0 <= clock - 136 < 8)
+                case = (lvl, clock)
+                self.assertEqual(len(rings), 4 if pulse else 0, case)
+                if pulse:
+                    age = clock - (160 if 0 <= clock - 160 < 8 else 136)
+                    w, h = 17 + age, 11 + age // 2
+                    xs = sorted(r[1] & 0xFFFF for r in rings)
+                    self.assertEqual((xs[0], xs[-1]), (214 - w, 214 + w - 2), ('a ring around the box',) + case)
+                    self.assertEqual(sorted(r[1] >> 16 for r in rings)[0], 0x71 + 8 - h, case)
+                xs = [w[1] & 0xFFFF for a, n, w in self.walk(m, at) if n == 4 and w[0] >> 24 == 0x64]
+                shaken = lvl == 2 and pulse
+                self.assertEqual(xs == [200 - 28 * i for i in range(3)], not shaken, ('shake only in a pulse',) + case)
+                if shaken:
+                    self.assertTrue(all(abs(x - (200 - 28 * i)) == 2 for i, x in enumerate(xs)), case)
+
+    def test_blood(self):
+        for seq in ([0x20], [0x20, 0x1000], [0x20, 0x1000, 0x2000], [0x40, 0x1000, 0x2000, 0x4000, 0x8000]):
+            n = len(seq)
+            for lvl in (1, 2):
+                for key in (900, 901, 902, 903):
+                    m, _, at = self.run_row(0, 'bio', lvl, seq, key=key, budget=key, clock=50)
+                    chain = self.walk(m, at, limit=80)
+                    covered, i = [], -1
+                    for k, (a, ln, w) in enumerate(chain):
+                        if ln == 4 and w[0] >> 24 == 0x64:
+                            i += 1
+                            if k + 2 < len(chain) and chain[k + 1][1] == 1 and chain[k + 2][1] == 5:
+                                covered.append(i)
+                                after = chain[k + 1:k + 6]
+                                self.assertEqual([c[1] for c in after], [1, 5, 5, 5, 1])
+                                self.assertEqual(after[0][2][0], 0xE100061F, 'blend mode 0')
+                                self.assertEqual(after[-1][2][0], 0xE100063F, "the icon's page back")
+                                self.assertTrue(all(c[2][0] == 0x2A100090 for c in after[1:4]), 'translucent red')
+                    want = [] if n < 2 else sorted({1 + key % (n - 1)} | ({1 + (key + 1) % (n - 1)} if lvl == 2 and n > 2 else set()))
+                    self.assertEqual(covered, want, (seq, lvl, key))
+                    self.assertNotIn(0, covered, 'never the final button')
+                    self.assertLess(len(covered), n if n > 1 else 2, 'never the whole row')
+
+    def test_justs_shorten_the_blood(self):
+        for prof, perfect, cmd, bars, want in (('bio', 1, 5, 3, 2), ('bio', 0, 5, 3, 3), ('bio', 1, 0x7C, 3, 3),
+                                               ('bio', 1, 5, 1, 1), ('kelly', 1, 5, 3, 3), ('kitty', 1, 60, 3, 3)):
+            mem = self.status8(0, prof, 2 if prof == 'bio' else 1, bars) + [(MS + 0x2B, perfect, 1)]
+            m = self.call('Combat_Points', (0, 460, cmd), mem)
+            self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), 460, 'points unchanged')
+            self.assertEqual((self.state(m, 0)['bars'], self.state(m, 0)['st']), (want, 8), (prof, perfect, cmd, bars))
+
+    def test_cpu_slip(self):
+        seq = [0x20, 0x1000]
+        for r, slips in ((0, True), (999, False)):
+            m, _, _ = self.run_row(0, 'bio', 2, seq, human=False, rand=[r])
+            self.assertEqual(m.r(SA + 0x10, 1, True), -1 if slips else 1, r)
+        m, _, _ = self.run_row(0, 'bio', 2, seq, human=True, rand=[0])
+        self.assertEqual(m.r(SA + 0x10, 1, True), 1, 'a human never slips')
+
+    def test_hit_skips_the_judged_command(self):
+        for prof in self.INTERFERES:
+            for heavy in (0, 1):
+                m = self.resolve_with(0, prof, heavy, [(SA, 777, 4)])
+                count = PROFILE[prof]['commands'][heavy]
+                self.assertEqual(self.status(m, 0)[:4], (8, heavy + 1, count, 777) if count else (0, 0, 0, 0),
+                                 (prof, heavy))
+
+    def test_pop_quiz_cue(self):
+        """Tsutomu's light trap (false_cue) adds the false pulse while armed and not sprung; Strike's never."""
+        seq = [0x20, 0x1000]
+        for prof, lvl, purify, clock, want in (('tsutomu', 1, 2, 162, 2), ('tsutomu', 1, 3, 162, 0),
+                                               ('tsutomu', 2, 2, 162, 0), ('tsutomu', 1, 2, 150, 0),
+                                               ('strike', 1, 2, 162, 0)):
+            m, _, _ = self.run_row(0, prof, lvl, seq, purify=purify, clock=clock, effect=6, step=0)
+            rings = [w for w in self.tiles(m) if len(w) == 3 and w[0] == 0x601818D0 and w[2] >> 16 == 2]
+            self.assertEqual(len(rings), want, (prof, lvl, purify, clock))

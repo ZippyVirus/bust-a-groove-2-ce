@@ -71,9 +71,13 @@ static int big_move_voice(const u8 *actor)
     return Voice_BigMoveA_Other[(u32)rand() % 3];
 }
 
+/* NEW CE guard (2026-11-22): a count of 0 (retail ids 18/19 before Frida's entry, tools/frida_hamm_ids.py edit 7)
+ * gives the first pose instead of dividing by zero: the pool is built without zero-division traps, so the retail
+ * expression gave a garbage clip that stopped the game in the clip routine (Frida as P2). */
 static int end_pose(const u8 *actor)
 {
-    return rand() % g_EndPoseCount[actor[4]] + 0x65;
+    int n = g_EndPoseCount[actor[4]];
+    return (n ? rand() % n : 0) + 0x65;
 }
 
 /* D6b, the CPU part: decide what a CPU side entered this bar. */

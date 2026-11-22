@@ -125,24 +125,11 @@ extern void Combat_Row(int side, const u16 *seq, u32 *icons); /* combat.c, NEW C
 extern u32 *g_PrimNextPtr;                                    /* @0x80052E10 */
 extern u8   CE_TimingMode;                                   /* timing_display.c: 0 hides the feedback row */
 
-/* NEW CE (plan 6.4): Pander's Gravity is drawn by handing the unchanged row drawer a transformed copy of the
- * command: level 1 mirrored (order reversed), level 2 rotated 180 degrees (reversed, each arrow its
- * opposite). The accepted input never changes. While it shows, the progress shading and (level 2) the
- * timing feedback row are suppressed: they would point at the untransformed positions. */
-static const u16 *gravity_row(const u16 *seq, int level)
-{
-    static u16 row[9] = {0};                 /* initialised: kept in .data (a NOBITS input cannot share a slot) */
-    int n = 0, i;
-    while (seq[n] && n < 8) n++;
-    for (i = 0; i < n; i++) {
-        u16 m = seq[n - 1 - i];
-        if (level > 1)
-            m ^= m & 0x5000 ? 0x5000 : m & 0xA000 ? 0xA000 : 0;   /* up <-> down, right <-> left */
-        row[i] = m;
-    }
-    row[n] = 0;
-    return row;
-}
+/* NEW CE (plan 6.4): Pander's Gravity mirrors (level 1) or rotates (level 2) the drawn row. Since the P4 space
+ * round (2026-11-22) Pander's effect module does it on the row's packets (combat_fx_module.c, Gravity's row);
+ * here only level 2's timing feedback row is hidden for the draw (it would point at the untransformed positions).
+ * Until then this unit drew a transformed copy (gravity_row) and zeroed, then restored, steps_entered around the
+ * draw: the restore also undid every CPU slip a status module set in Combat_Row (group B's transformations). */
 
 #define CLIP_HOLD 0xF8000000u          /* clip_param: play to the end */
 
@@ -619,19 +606,12 @@ void Match_Frame(void)
                     u16 id = g_MatchSide[s].command_id;
                     int row = ch * 8 + g_PlayerCommandMode[s] * 2 + s;
                     const u16 *seq = id < 50 ? g_CommandTableShort[row][id] : g_CommandTableLong[row][id - 50];
-                    int g = Combat_Gravity(s);           /* NEW CE: 0 unless Pander's Gravity shows */
-                    s8 steps = g_SideAnim[s].steps_entered;
                     u8 mode = CE_TimingMode;
-                    const u16 *offered = seq;
                     u32 *icons = g_PrimNextPtr;
-                    if (g) {
-                        seq = gravity_row(seq, g);
-                        if (steps > 0) g_SideAnim[s].steps_entered = 0;
-                        if (g > 1) CE_TimingMode = 0;
-                    }
+                    if (Combat_Gravity(s) > 1)           /* NEW CE: a rotated row hides the timing feedback */
+                        CE_TimingMode = 0;
                     Hud_DrawCommandRow_N(s ? 0x11D : 0x1E, 0x71, seq, s);
-                    Combat_Row(s, offered, icons);       /* NEW CE: the status module's row hook (P4) */
-                    g_SideAnim[s].steps_entered = steps;
+                    Combat_Row(s, seq, icons);           /* NEW CE: the status module's row hook (P4) */
                     CE_TimingMode = mode;
                 }
             } else

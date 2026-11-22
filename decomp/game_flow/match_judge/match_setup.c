@@ -55,7 +55,6 @@ extern int  rand(void);                      /* exe 8004B5DC */
 extern void PadJudge_ResetSides(void);       /* exe 80012084 */
 extern void TimingGauge_BuildTimes(void);    /* Game Flow 80097C40, native */
 extern void CE_TimingScale(int centre_x);    /* timing_display.c: then TimingGauge_ScaleToPixels */
-extern int  Combat_Gravity(int side);        /* combat.c, NEW CE */
 
 /* 80099748 */
 void Match_Reset(void)
@@ -197,14 +196,10 @@ void Cpu_StepInput(MatchSide *cmd, SideAnim *ctl)
     if (cmd->cpu_variant == 0 && cmd->command_len >= 2)
         cmd->cpu_variant = rand() % CpuTiming_VariantCount[cmd->command_len - 2] + 1;
     for (i = 0; i < g_FrameStep; i++) {
-        int g;
         if (rand() % ((cmd->cpu_level + 50) * 8) <= 0)   /* CE: the side's own level */
             ctl->steps_entered = -1;
-        /* NEW CE (plan 6.4): a CPU cannot see a transformed row; Gravity adds a slip chance per frame,
-         * permille = percent * 2 / 13, about 35% / 60% over a 90-frame bar (CB_CPU_GRAVITY_SLIP_*) */
-        if ((g = Combat_Gravity(ctl != g_SideAnim)) &&
-            rand() % 1000 < (g > 1 ? CB_CPU_GRAVITY_SLIP_1 : CB_CPU_GRAVITY_SLIP_0) * 2 / 13)
-            ctl->steps_entered = -1;
+        /* NEW CE (plan 6.4): Gravity's CPU slip moved to Pander's effect module (its row hook) in the P4 space
+         * round, 2026-11-22 */
     }
     ctl->gauge_flash_req = 0;
     st = ctl->steps_entered;

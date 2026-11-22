@@ -425,9 +425,43 @@ commands are drawn at 3/4 size. Rules:
   (Frida). Presentation kinds change only the drawing; the input is the offered command's.
 - Counted per command offered while the victim is up (solo rows included); a CPU victim slips with 15% / 30% per bar
   on a transformed command, as under Gravity. One status per side (another family replaces it only when stronger).
+  (Until the P4 space round, 2026-11-22, `match_frame.c` restored `steps_entered` after `Combat_Row`, which undid
+  this slip every frame: in play a CPU victim never slipped on a transformed command. Fixed with the Gravity move
+  below.)
 - Code: `combat_fx_module.c` (`pick`, `distance`, `row`, `splice`), `combat.c` `Combat_Pick` and `Combat_Row` (now
   called right after the row is drawn, with the row's first packet), `command_select.c`; tuning: profiles' `transform`
   and `commands`, `status.transform`, `cpu.transform_slip_pct`.
+
+**P4 group C: visual and timing interference (spec s41/s45/s50/s51, amendment s8 group C, built 2026-11-22).**
+Status 8. A landed hit disturbs the drawing of the victim's next commands once it is up; the command, its input, the
+judge and the music are never changed, and the real icons and the real 4th-beat cue always stay readable.
+Kitty-N (7) and Michael Doi (15): rate 1.10, kd 0/2, 250/700; Dazzle: a dim pink afterimage of every icon of the
+next three commands drifts 2 to 9 pixels beside it, behind the real icon; Claw Drop: a two-turn knockdown and no
+lingering status. Kelly (4) and McLoad (16): rate 1.15, kd 0/1, 200/600; False Alarm: for the next two commands a
+hollow red ring pulses on the 4th-beat box halfway between beats 3 and 4; Sonic Shock: two commands with pulses
+between beats 2 and 3 and between 3 and 4, the row shaking by 2 pixels during each. Bi-O (9): rate 1.00, kd 0/1,
+250/650; Blood Veil: a translucent blood splat (a band over the lower part, a drop and a drip) over one earlier icon
+of the next three commands; Infection: four commands, two splats when the command has three buttons or more. Rules:
+- The false pulse is marked by its shape: a 2-pixel outline around the box, never the box's own filled red bounce,
+  and never on a beat (spec s52: a false fourth-beat prompt must not rely on colour alone). Tsutomu's Pop Quiz (light
+  trap) adds the same pulse to its trapped commands (profile `false_cue`).
+- Blood never covers the final button (the first icon) and never a whole icon: it is drawn half-blended over the
+  icon's lower part, with the icon's own texture page restored after it. Every Just takes one command off Bi-O's
+  count (spec s51: "consecutive Just commands gradually help remove the effect").
+- Counted per command shown once the victim is up (solo rows included), as the trap counts them: the command on the
+  row when the hit lands has been judged and is skipped. A CPU victim slips with 10% / 20% per bar
+  (`cpu.interfere_slip_pct`).
+- Code: `combat_fx_module.c` (the interference `row`, `points`, `pulse`, `false_cues`, `over`); no pool hook was
+  added (it runs on `Combat_Row`); the status diamond is gold. Tuning: profiles' `interfere` and `commands`,
+  `status.interfere`, `cpu.interfere_slip_pct`, Tsutomu's `false_cue`.
+
+**Gravity's row moved into Pander's module (P4 space round, 2026-11-22).** Until then `match_frame.c` drew a
+transformed copy of the command (`gravity_row`), zeroed `steps_entered` for the draw and restored it after
+`Combat_Row`; `match_setup.c` added Gravity's CPU slip. Now the row is drawn from the offered command and Pander's
+module rewrites the drawn packets in its `row` hook: level 1 reverses the icons' x positions, level 2 also gives
+every arrow its opposite's texture, and the entered-step shading is dropped. Its CPU slip moved there too
+(`cpu_slip`). `match_frame.c` still hides level 2's timing feedback for the draw. Same picture and rules; 252 pool
+bytes freed, and the restore that undid every module's CPU slip is gone.
 
 **CPU.** Launches on (1 + full circles) in 32 per shared bar, doubled when trailing by more than half the
 comeback deficit, never at a downed opponent; heavy with probability level/128, doubled while the opponent owns

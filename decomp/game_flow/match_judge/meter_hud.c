@@ -242,8 +242,9 @@ static void band(int x0, int y0, int x1, int y1, u32 c)
 static __attribute__((noinline)) void cues(int s, int wave)
 {
     MATCH_BSS;
-    /* + drain ember, copy cyan (Phase D); trap red, transform magenta (P4, 2026-11-22: a trap read past hue[4]) */
-    static const u32 hue[7] = {0x20B0E0, 0xD020A0, 0x60E030, 0x2060E0, 0xE0C020, 0x2020E0, 0xE040C0};
+    /* + drain ember, copy cyan (Phase D); trap red, transform magenta (P4, 2026-11-22: a trap read past hue[4]);
+     * interference gold (P4 group C) */
+    static const u32 hue[8] = {0x20B0E0, 0xD020A0, 0x60E030, 0x2060E0, 0xE0C020, 0x2020E0, 0xE040C0, 0x30D0F0};
     CombatSide *C = &CE_Combat[s];
     int x = s ? 456 : 56, y = 212, d = (sn(wave * 64) >> 10) + 5, pulse = (sn(wave * 96) >> 7) + 40, hv;
     u32 *mode;

@@ -160,6 +160,10 @@ class Program:
                         self._calls[0x80000000 | (w & 0x3FFFFFF) << 2].append((cm, ci + 2))
         mod = self.mods[m]; out = []
         for k in range(min(i, first + 1) - 1, -1, -1):
+            # Only `jr ra` ends the scan: a function made only of tail calls (`j`) has none, so the entries before
+            # it count too (2026-11-22: the pool's load_step was packed right before FeverTime_Update and its
+            # callers became FeverTime_Update's return sites; load_step now returns normally, match_load.c).
+            # Stopping at `j` as well changed one relinked word in Pinky's overlay (801CC79C), so it was not done.
             if mod.W[k] == 0x03E00008:
                 break
             out += [(cm, ci) for cm, ci in self._calls.get(mod.base + 4 * k, ()) if cm == m]
@@ -609,7 +613,7 @@ def relink(prog, flows, tables=True):
         if len({f.hi for f in fs}) != 1:
             raise ValueError(f'{where}: luis sharing uses have different upper halves')
         if any(f.flags for f in fs):
-            raise ValueError(f'{where}: unexplained use {fs[0].flags[:2]}')
+            raise ValueError(f'{where}: unexplained use {[(f"{prog.mods[f.m].base + 4 * f.lui:08X}", f.flags[:2]) for f in fs if f.flags]}')
         hi = fs[0].hi
         for k, t in cons.values():
             if DIRCACHE + 44 * DIR_SLOTS <= t < DIRCACHE_END:

@@ -23,6 +23,7 @@ ROSTER = [(0, 'Heat'), (1, 'Strike'), (2, 'Comet'), (3, 'Tsutomu'), (4, 'Kelly')
 PATCH = 'built for the BAG2 version (effect module, 2026-11-21); this version keeps the generic row'
 TRAP = 'built for the BAG2 version (trap module, 2026-11-22); this version keeps the generic row'
 XFORM = 'built for the BAG2 version (transformation module, 2026-11-22); this version keeps the generic row'
+JAM = 'built for the BAG2 version (interference module, 2026-11-22); this version keeps the generic row'
 DESIGN = 'designed (spec Part X); not built: its effect family needs its own pool hooks (command row, pad judge or HUD)'
 DESIGNS = {
     'Heat': ('power / control', 'Heat Haze: burn 10 meter, -25% meter gain 6 bars', 'Overheat: burn 30, -35% 8 bars', 0.95, PATCH),
@@ -37,11 +38,11 @@ DESIGNS = {
     'Sushi Boy': ('trickster / transformation', 'as Comet', 'as Comet', 1.00, XFORM),
     'Capoeira': ('disruptor / hybrid', 'Alien Transmission: wobbling icons', 'Shrink Ray: 1-turn knockdown, resized icons', 1.05, XFORM),
     'Chichi & Sally': ('disruptor / hybrid', 'as Capoeira (shrink ray)', 'as Capoeira', 1.05, XFORM),
-    'Kitty-N': ('disruptor / precision', 'Dazzle: afterimages over the row', 'Claw Drop: strong knockdown', 1.10, DESIGN + ' (presentation family)'),
-    'Michael Doi': ('disruptor / precision', 'as Kitty-N (claw)', 'as Kitty-N', 1.10, DESIGN + ' (presentation family)'),
-    'Kelly': ('disruptor / trickster', 'False Alarm: misleading 4th-beat cue', 'Sonic Shock: 1-turn knockdown, brief cue interference', 1.15, DESIGN + ' (timing-cue family)'),
-    'McLoad': ('disruptor / trickster', 'as Kelly (megaphone words)', 'as Kelly', 1.15, DESIGN + ' (timing-cue family)'),
-    'Bi-O': ('disruptor / infection', 'Blood Veil: partial row cover', 'Infection: 1-turn knockdown, Justs cleanse', 1.00, DESIGN + ' (presentation family)'),
+    'Kitty-N': ('disruptor / precision', 'Dazzle: afterimages over the row', 'Claw Drop: strong knockdown', 1.10, JAM),
+    'Michael Doi': ('disruptor / precision', 'as Kitty-N (claw)', 'as Kitty-N', 1.10, JAM),
+    'Kelly': ('disruptor / trickster', 'False Alarm: misleading 4th-beat cue', 'Sonic Shock: 1-turn knockdown, brief cue interference', 1.15, JAM),
+    'McLoad': ('disruptor / trickster', 'as Kelly (megaphone words)', 'as Kelly', 1.15, JAM),
+    'Bi-O': ('disruptor / infection', 'Blood Veil: partial row cover', 'Infection: 1-turn knockdown, Justs cleanse', 1.00, JAM),
 }
 FAMILY = {'Heat (1G)': 'Heat', 'Strike (1G)': 'Strike', 'Kelly (1G)': 'Kelly', 'Shorty (1G)': 'Shorty', 'Hiro (1G)': 'Hiro',
           'Kitty-N (1G)': 'Kitty-N', 'Capoeira (1G)': 'Capoeira', 'Hustle Kong': None}
@@ -81,6 +82,16 @@ def effect_text(row, heavy):
                          f"steps, the final button kept when it can{'; up to one step more' if heavy else ''}; shown first)",
                 'wobble': f'Alien Transmission: the icons of {cmds} wobble (input unchanged)',
                 'shrink': f'Shrink Ray: the icons of {cmds} at 3/4 size (input unchanged)'}[k]
+    if e == 'interfere':
+        n, k = row['commands'][heavy], row['interfere'][heavy]
+        if not n:
+            return 'no status'
+        cmds = f"the next {n} command{'s' if n > 1 else ''} once up"
+        return {'dazzle': f'Dazzle: pink afterimages beside the icons of {cmds} (input unchanged)',
+                'false_cue': f"False Alarm: a hollow ring pulses on the 4th-beat box between beats "
+                             f"{'2-3 and 3-4, the row shaking' if heavy else '3 and 4'} for {cmds} (timing unchanged)",
+                'blood': f"Blood: translucent splats over {'two earlier icons' if heavy else 'one earlier icon'} of {cmds}, "
+                         f"never the final button; each Just takes a command off"}[k]
     return 'none'
 
 
@@ -92,7 +103,9 @@ def counterplay(row):
              'copy': '; the victim keeps its points; the cap limits the swing',
              'trap': '; never press the marked button (it is never one of the command\'s); one stray press does not '
                      'break the command',
-             'transform': '; read the row: the changed command is shown before its input starts'}.get(e, '')
+             'transform': '; read the row: the changed command is shown before its input starts',
+             'interfere': '; the real icons and the real 4th-beat cue stay readable: ignore the hollow ring and '
+                          'afterimages'}.get(e, '')
     return base + extra
 
 
@@ -102,7 +115,8 @@ def solo(row):
             'gravity': 'counts commands shown, solo rows included', 'drain': 'continues into solos (meter gain only)',
             'copy': "continues into the victim's solo awards (capped)",
             'trap': 'counts commands shown, solo rows included; heavy hands the next solo to the attacker',
-            'transform': 'counts commands offered, solo rows included (specials and two-bar moves are not changed)'}.get(
+            'transform': 'counts commands offered, solo rows included (specials and two-bar moves are not changed)',
+            'interfere': 'counts commands shown, solo rows included'}.get(
         e, 'heavy hands the next solo to the attacker')
 
 

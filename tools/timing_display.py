@@ -51,11 +51,21 @@ REBUILT = ['-fno-ipa-ra', '-fschedule-insns', '-fno-aggressive-loop-optimization
 # -fno-tree-sink D); about 880 bytes together. Behaviour is pinned by the differential and unit tests.
 _A, _B, _C, _D = (['-fno-expensive-optimizations'], ['-fno-thread-jumps'], ['-fno-move-loop-invariants'],
                   ['-fno-tree-loop-im', '-fno-tree-sink'])
-SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT + _A + _C, COMMAND_SELECT: REBUILT + _C, LAMP_METER: REBUILT + _C + _D,
-           PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT, HUD_POPUPS: REBUILT + _C + _D, MATCH_FLOW: REBUILT + _B + _C,
+# P4 space round (2026-11-22): a greedy search per unit over 24 more pure optimisation switches (adding or dropping one
+# at a time while the unit shrinks; notes/combat_rebalance_20261117/SPACE.md) chose these extra sets. Never
+# -fno-optimize-sibling-calls: plain calls where tail calls were left a returned register live for the relink's data
+# flow (relayout: Game Flow lui 8009D62C, FeverTime_Update, 'unexplained use').
+_E = ['-fno-caller-saves', '-fno-tree-ter']
+SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT + _A + _C + ['-fno-ivopts', '-fno-tree-tail-merge', '-fno-gcse', '-fno-tree-vrp'],
+           COMMAND_SELECT: REBUILT + _C,
+           LAMP_METER: REBUILT + _C + _D + _E + ['-fno-ipa-cp'],
+           PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT,
+           HUD_POPUPS: REBUILT + _C + _D + ['-fno-tree-ter'],
+           MATCH_FLOW: REBUILT + _B + _C + _E + ['-fno-tree-dominator-opts'],
            RETRY_MENU: REBUILT, COMBAT: REBUILT + ['-fno-inline-functions-called-once'] + _A + _C,
-           METER_HUD: REBUILT + ['-fno-inline-small-functions'] + _C,
-           MATCH_FRAME: REBUILT + _A + _C + _D, MATCH_SETUP: REBUILT + _A + _C + _D, MATCH_LOAD: REBUILT + _A}
+           METER_HUD: REBUILT + ['-fno-inline-small-functions'] + _A + _C + ['-fno-tree-tail-merge'],
+           MATCH_FRAME: REBUILT + _A + _C + ['-fno-tree-sink', '-fno-caller-saves', '-fno-tree-tail-merge'],
+           MATCH_SETUP: REBUILT + _A + _C + _D, MATCH_LOAD: REBUILT + _A}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [
