@@ -369,3 +369,16 @@ the original 14). tools/versus_level_art.py EMBLEM_U_XY (67, 3) -> (66, 5); the 
 but never its yellow, and a u-yellow pixel next to the p's yellow becomes outline (a 1-pixel line between them; the u's
 slanted left stem leans into the bowl). Build `BAG2_build/tests/vsjoin-7`: gate passed, BAG1 compatibility passed, BIN
 sha256 `ef1201de777b681ff5b170a2cee0d6c6fcfb58f4cc63a45b099d88bb83d3aa3d`; runtime `square`: P2 and P1 "Cpu" emblems and P1's "01/04" whole (`vj_sq_p2cpu`); card restored.
+
+# Round 8, 2026-11-22: approved Cpu spacing, the streak kept whole
+
+User: "Ask for my approval for the Cpu design before building. The p and u needs to move to the left, and the u needs to
+be a couple of pixels to the right" (preview `art/cpu_emblem_proposal.png` sent, then "Approved, just ensure the grey by
+the C is not broken in game"). tools/versus_level_art.py: EMBLEM_P_DX -5 (the p 5 left: 2 pixels of black after the C),
+EMBLEM_U_XY (63, 5) (3 left: 2 further right of the p than round 7). Streak: the old letters' removal now takes their
+yellow and their ink within 9 of it except ink within 2 of the streak's own colours (red / blue), so the streak's grey
+shading and edges stay as retail (the 6-pixel removal had cut P2's grey under the C and P1's edge); the 2-pixel outline
+margin became gap bridging (black only between new letters, across or down), which removed P1's black point above the
+C-p joint. test_versus_join: retail streak pixels unchanged outside the lettering, the moved p. Build
+`BAG2_build/tests/vsjoin-8`: gate passed, BAG1 compatibility passed, BIN sha256 `bb7b3a608ff81527a8314ca92298f62689699da971e4cec8134c15676f472254`; runtime `square`: both "Cpu"
+emblems with the streak whole (`runtime/shots/vj_emblems_crop.png`); card restored, [Pad2] None.

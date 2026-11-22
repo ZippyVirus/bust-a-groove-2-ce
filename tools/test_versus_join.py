@@ -279,10 +279,19 @@ class Join(unittest.TestCase):
         word = art.emblem_word()
         m = word != 0
         self.assertTrue((e['cpu1'][m] == e['cpu2'][m]).all())
-        p_cols = m.copy(); p_cols[:, :52] = False; p_cols[:, 66:] = False
-        self.assertTrue((word[p_cols] == px[28:56][p_cols]).all())
+        dx = art.EMBLEM_P_DX                                       # the p moved left in the word (approved design)
+        two = np.roll(px[28:56], dx, 1)
+        p_cols = np.isin(two, art.EMBLEM_YELLOW); p_cols[:, :52 + dx] = False; p_cols[:, 66 + dx:] = False
+        self.assertTrue((word[p_cols] == two[p_cols]).all())        # the p's yellow, moved
         for k in ('cpu1', 'cpu2'):
             self.assertFalse((np.isin(e[k], (10, 11, 12, 13)) & ~m).any(), k)
+        # the streaks stay whole (user 2026-11-22: "ensure the grey by the C is not broken in game"): every pixel of the
+        # retail streak (its red / blue and the ink within 2 of them) outside the lettering is unchanged
+        for side, k in ((0, 'cpu1'), (1, 'cpu2')):
+            o = px[28 * side:28 * side + 28]
+            colour = ~np.isin(o, art.EMBLEM_YELLOW + art.EMBLEM_INK + (0,))
+            streak = colour | (np.isin(o, art.EMBLEM_INK) & art._dilate(colour, 2))
+            self.assertFalse((streak & ~m & (e[k] != o)).any(), k)
 
 
 if __name__ == '__main__':

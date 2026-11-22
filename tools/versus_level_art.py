@@ -43,7 +43,9 @@ TAG_RECT = (544, 376, 5, 8)             # the 1P tag in VRAM (sheet x 534 + u 40
 EMBLEM_XY = {'cpu1': (832, 64), '1p': (856, 64), 'cpu2': (832, 92), '2p': (856, 92)}
 EMBLEM_RECT = (534, 320, 24, 28)        # the 1p emblem; the 2p emblem 28 rows lower
 EMBLEM_C_X = 21                         # the C's left column (both sides: one lettering since 2026-11-22)
-EMBLEM_U_XY = (66, 5)                   # (67, 3) until 2026-11-22 (user: "The p and u need to be way closer, and the u needs
+EMBLEM_P_DX = -5                        # the 2p's p moved left (2026-11-22, user: "The p and u needs to move to the
+                                        # left, and the u needs to be a couple of pixels to the right")
+EMBLEM_U_XY = (63, 5)                   # (67, 3) until 2026-11-22 (user: "The p and u need to be way closer, and the u needs
                                         # to be slightly lower"): its yellow 2 columns from the p's, its bottom on the p's bowl
 DIGIT_W = 12                            # digit cell (outline included), 10 rows
 TITLE_ROWS = 6
@@ -186,6 +188,8 @@ def tags():
 
 EMBLEM_YELLOW = (10, 11, 12, 13)         # the emblems' letter fill (CLUT 512,481 row 0)
 EMBLEM_INK = (15, 2, 14, 7)               # their outline inks (the streaks' edges use them too)
+# Until 2026-11-22 the old letters' removal also took the streak's grey and edge near them (user: "ensure the grey by
+# the C is not broken in game"): emblems() keeps ink within 2 of the streak's colours.
 
 
 def _dilate(m, r):
@@ -219,6 +223,8 @@ def emblem_word():
     two = px[28:56]
     p = _component(np.isin(two, EMBLEM_YELLOW), (9, 60))
     p |= _dilate(p, 2) & np.isin(two, EMBLEM_INK)
+    two = np.roll(two, EMBLEM_P_DX, 1)            # the p in its place in the word (its mask is clear of the edges)
+    p = np.roll(p, EMBLEM_P_DX, 1)
     word = np.zeros((28, 96), np.uint8)
     p_yellow = p & np.isin(two, EMBLEM_YELLOW)
     for ch, (x, y) in (('C', (EMBLEM_C_X, 1)), ('u', EMBLEM_U_XY)):
@@ -249,10 +255,19 @@ def emblems():
         own = px[28 * side:28 * side + 28].copy()
         e = own.copy()
         y = np.isin(e, EMBLEM_YELLOW)
-        gone = y | (_dilate(y, 6) & np.isin(e, EMBLEM_INK))
+        # the old letters: their yellow and their outline ink (within 9: the 1's flag is that wide), except ink within 2 of
+        # the streak's own colours (red / blue: neither yellow nor ink), which is the streak's edge and grey shading
+        colour = ~np.isin(e, EMBLEM_YELLOW + EMBLEM_INK + (0,))
+        gone = y | (_dilate(y, 9) & np.isin(e, EMBLEM_INK) & ~_dilate(colour, 2))
         e[gone] = 0
         e[m] = word[m]
-        e[gone & ~m & _dilate(m, 2)] = 15
+        # where the old letters were, a gap between new letters (lettering within 3 on both sides, across or down) is black,
+        # as the retail joins; nothing more, so the silhouette is the same on both sides
+        near = lambda axis, k: np.roll(m, k, axis)
+        lr = np.zeros_like(m); rl = np.zeros_like(m); ud = np.zeros_like(m); du = np.zeros_like(m)
+        for k in (1, 2, 3):
+            lr |= near(1, k); rl |= near(1, -k); ud |= near(0, k); du |= near(0, -k)
+        e[gone & ~m & ((lr & rl) | (ud & du))] = 15
         out[f'cpu{side + 1}'], out[f'{side + 1}p'] = e, own
     return out
 
