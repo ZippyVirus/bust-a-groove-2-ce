@@ -225,7 +225,8 @@ static void liquid(int side, int u, int v, int dx, int dy, int shown)
 
 /* Orbs of both sides and the auras, once per frame (after P2's circles). */
 /* NEW CE (Phase 2) cues, half-blended (the HUD's own mode is restored after them):
- *  - a pulsing status diamond beside the side's circles: gold Siphon, violet Curse, green Gravity;
+ *  - a pulsing status diamond beside the side's circles: gold Siphon, violet Curse, green Gravity (drain ember,
+ *    copy cyan, trap red, transform magenta);
  *  - a warm glow behind the DODGE hint while a heavy is on its way (plan 7.1 telegraph);
  *  - a green band over a Gravity victim's command row: pulsing while it waits for the victim to get up,
  *    steady while the transformed commands show (plan 6.4); only on frames that draw that row (match_frame.c
@@ -241,7 +242,8 @@ static void band(int x0, int y0, int x1, int y1, u32 c)
 static __attribute__((noinline)) void cues(int s, int wave)
 {
     MATCH_BSS;
-    static const u32 hue[5] = {0x20B0E0, 0xD020A0, 0x60E030, 0x2060E0, 0xE0C020};   /* + drain ember, copy cyan (Phase D) */
+    /* + drain ember, copy cyan (Phase D); trap red, transform magenta (P4, 2026-11-22: a trap read past hue[4]) */
+    static const u32 hue[7] = {0x20B0E0, 0xD020A0, 0x60E030, 0x2060E0, 0xE0C020, 0x2020E0, 0xE040C0};
     CombatSide *C = &CE_Combat[s];
     int x = s ? 456 : 56, y = 212, d = (sn(wave * 64) >> 10) + 5, pulse = (sn(wave * 96) >> 7) + 40, hv;
     u32 *mode;

@@ -43,10 +43,10 @@ SETUP_TABLE, OVERLAY_ROWS = 0x800549FC, 0x800448CC      # [side][19] words; CE's
 TAG, TAG_MASK = 0xCEF10000, 0xFFFFFF00
 STUB_WORDS = 8
 POOL_SYMBOLS = ('CE_Combat', 'CE_FxMod', 'Combat_AddMeter', 'Combat_Gravity')
-EFFECTS = {'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6}
+EFFECTS = {'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6, 'transform': 7}
 # exe routines a module calls (P4 group A, 2026-11-22); globals come from the source's `/* @0x... */` externs
 FUNCTIONS = {'rand': 0x8004B5DC}
-CALLBACKS = 5                           # CombatFx: hit, points, gain, bar, row (combat_fx.h)
+CALLBACKS = 6                           # CombatFx: hit, points, gain, bar, row, pick (combat_fx.h)
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0', '-Oz',
          '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector', '-fno-unwind-tables',
          '-fno-asynchronous-unwind-tables', '-fno-zero-initialized-in-bss', '-Wall', '-Werror']
@@ -96,6 +96,11 @@ def copies(exe, cid):
         template = cid
     else:
         p = next(p for p in port_registry.characters() if p['id'] == cid)
+        if p.get('studio_rows'):          # Frida (19): her own rows, laid out as a retail character's (P4 group B)
+            r = p['rows']
+            rows = [(0, r['tex1'], 1), (1, r['tex2'], 0), (0, r['alt_tex1'], 1), (1, r['alt_tex2'], 0)]
+            setup = [exe.word(SETUP_TABLE + 4 * (side * 19 + p['template'])) - BASE[side] for side in (0, 1)]
+            return rows, setup
         names = {f"{p['name']} - P1": 0, f"{p['name']} - P2": 1, f"{p['name']} - Alt - P1": 0,
                  f"{p['name']} - Alt - P2": 1}
         rows = [(names[n], row, child) for n, _, row, child in port_registry.code_rows() if n in names]
@@ -247,19 +252,21 @@ def plan(data, exe_bytes, symbols=None, log=print):
         rows, setup = copies(exe, cid)
         for side in (0, 1):
             kids = [(row, child, H.children(H.entry(data, toc, row))[child]) for s, row, child in rows if s == side]
-            dbis = {k for _, _, k in kids}
-            if len(dbis) != 1 or next(iter(dbis))[:4] != b'DBI_':
-                raise ValueError(f'fx_modules: {name} P{side + 1}: the copies differ or are not overlays')
-            dbi = kids[0][2]
-            size, bss = struct.unpack_from('<II', dbi, 4)
-            header = (size + bss + 3 & ~3) + 4 * STUB_WORDS
-            module = compile_module(name, cid, effect, side, BASE[side] + header, symbols)
-            new = grown(dbi, side, setup[side], module, header, symbols)
-            for row, child, _ in kids:
-                out[(row, child)] = new
-            headers[side][header] = cid
-            log(f'{name} (id {cid}) P{side + 1}: module {len(module)} bytes at +{header:#06x}, '
-                f'window {WINDOW - len(new) + 12} bytes left, rows {[r for r, _, _ in kids]}')
+            if any(k[:4] != b'DBI_' for _, _, k in kids):
+                raise ValueError(f'fx_modules: {name} P{side + 1}: a copy is not an overlay')
+            # Usually both costume rows hold the same bytes; where CE made them differ (Capoeira's costume 2,
+            # 2026-11-22) each distinct overlay gets its own module at its own header (same Setup offset).
+            for dbi in dict.fromkeys(k for _, _, k in kids):
+                mine = [(row, child) for row, child, k in kids if k == dbi]
+                size, bss = struct.unpack_from('<II', dbi, 4)
+                header = (size + bss + 3 & ~3) + 4 * STUB_WORDS
+                module = compile_module(name, cid, effect, side, BASE[side] + header, symbols)
+                new = grown(dbi, side, setup[side], module, header, symbols)
+                for row, child in mine:
+                    out[(row, child)] = new
+                headers[side][header] = cid
+                log(f'{name} (id {cid}) P{side + 1}: module {len(module)} bytes at +{header:#06x}, '
+                    f'window {WINDOW - len(new) + 12} bytes left, rows {[r for r, _ in mine]}')
     return out, headers
 
 

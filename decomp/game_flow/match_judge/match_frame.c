@@ -121,7 +121,8 @@ extern void CE_IntroHud(int t);
 extern void Match_JudgeBar(int human0, int human1);
 extern void Combat_Tint(void);                               /* combat.c, NEW CE */
 extern int  Combat_Gravity(int side);                        /* combat.c, NEW CE */
-extern void Combat_Row(int side, const u16 *seq);            /* combat.c, NEW CE (P4 group A) */
+extern void Combat_Row(int side, const u16 *seq, u32 *icons); /* combat.c, NEW CE (P4 groups A and B) */
+extern u32 *g_PrimNextPtr;                                    /* @0x80052E10 */
 extern u8   CE_TimingMode;                                   /* timing_display.c: 0 hides the feedback row */
 
 /* NEW CE (plan 6.4): Pander's Gravity is drawn by handing the unchanged row drawer a transformed copy of the
@@ -621,13 +622,15 @@ void Match_Frame(void)
                     int g = Combat_Gravity(s);           /* NEW CE: 0 unless Pander's Gravity shows */
                     s8 steps = g_SideAnim[s].steps_entered;
                     u8 mode = CE_TimingMode;
-                    Combat_Row(s, seq);                  /* NEW CE: the status module's row hook (traps) */
+                    const u16 *offered = seq;
+                    u32 *icons = g_PrimNextPtr;
                     if (g) {
                         seq = gravity_row(seq, g);
                         if (steps > 0) g_SideAnim[s].steps_entered = 0;
                         if (g > 1) CE_TimingMode = 0;
                     }
                     Hud_DrawCommandRow_N(s ? 0x11D : 0x1E, 0x71, seq, s);
+                    Combat_Row(s, offered, icons);       /* NEW CE: the status module's row hook (P4) */
                     g_SideAnim[s].steps_entered = steps;
                     CE_TimingMode = mode;
                 }

@@ -93,7 +93,7 @@ def harness_match(p1, p2, cpu):
         g.call('continue')                      # prepare() leaves the emulator paused
 
 
-def run(mode, obj, seconds, victim_cpu):
+def run(mode, obj, seconds, victim_cpu, status=6):
     if mode == 'cpu':
         drv.boot(speed=2)
         vs_match(obj, None, 80, victim_cpu)
@@ -117,7 +117,15 @@ def run(mode, obj, seconds, victim_cpu):
             rec['log'].append(entry)
             print(json.dumps(entry))
             last = now
-        if v['status'] == 6 and v['purify'] & 2:
+        if status == 7 and v['status'] == 7 and v['purify'] & 1:     # a transformed command on the row
+            cid = drv.read(0x8005FC18 + 0x32 * victim + 2, 2)
+            if cid not in rec.setdefault('transformed', {}).values():
+                rec['transformed'][str(len(rec['transformed']))] = cid
+                print('transformed', v, 'command', cid, 'replaced', v['key'])
+                if len(shots) < 3:
+                    shots.add(len(shots))
+                    rec['shots'].append(str(drv.shot(f'xform_{obj}_{len(shots)}', HERE).name))
+        if status == 6 and v['status'] == 6 and v['purify'] & 2:
             tag = 'sprung' if v['purify'] & 1 else 'armed'
             if tag not in shots:
                 shots.add(tag)
@@ -143,7 +151,7 @@ def run(mode, obj, seconds, victim_cpu):
                 else:
                     left_alone.add(v['key'])
         time.sleep(.1)
-    out = HERE / f'trap_probe_{mode}_{obj}.json'
+    out = HERE / f'{"trap" if status == 6 else "xform"}_probe_{mode}_{obj}.json'
     out.write_text(json.dumps(rec, indent=1))
     print('wrote', out.name)
     return rec
@@ -153,4 +161,4 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     seconds = int(a[a.index('--seconds') + 1]) if '--seconds' in a else (120 if a[0] == 'cpu' else 150)
     vc = int(a[a.index('--victim-cpu') + 1]) if '--victim-cpu' in a else 40
-    run(a[0], int(a[1]), seconds, vc)
+    run(a[0], int(a[1]), seconds, vc, int(a[a.index('--status') + 1]) if '--status' in a else 6)

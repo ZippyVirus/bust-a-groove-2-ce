@@ -11,7 +11,7 @@
  * Another family: only a strictly stronger hit (a heavy over a light) replaces it. A strength whose count is 0
  * applies nothing. Hits on a downed side whiff (no status). Statuses run on through solos and end at their own
  * count or cap; Combat_Reset clears them (match start, RETRY). Only a Curse can be purified (Justs).
- * The forbidden-input trap (P4 group A, 2026-11-22) is near the end of this file.
+ * The forbidden-input trap (P4 group A) and the command transformations (group B, 2026-11-22) are near the end.
  */
 #include "../game_flow/match_judge/match_bss.h"
 #include "../game_flow/match_judge/combat_fx.h"
@@ -23,8 +23,10 @@
 #define FXE_DRAIN 4
 #define FXE_COPY 5
 #define FXE_TRAP 6
+#define FXE_TRANSFORM 7
 _Static_assert(FXE_SIPHON == CB_SIPHON && FXE_CURSE == CB_CURSE && FXE_GRAVITY == CB_GRAVITY &&
-               FXE_DRAIN == CB_DRAIN && FXE_COPY == CB_COPY && FXE_TRAP == CB_TRAP, "status numbers");
+               FXE_DRAIN == CB_DRAIN && FXE_COPY == CB_COPY && FXE_TRAP == CB_TRAP &&
+               FXE_TRANSFORM == CB_TRANSFORM, "status numbers");
 
 #define XROW(n) CB_FX_##n##_ROW
 #define ROW(n) XROW(n)
@@ -33,11 +35,12 @@ static void hit(int victim, int heavy, int sender);
 static int  points(int victim, int pts, int cmd);
 static int  gain(int victim, int q8);
 static void bar(int victim);
-static void row(int victim, const u16 *seq);
+static void row(int victim, const u16 *seq, u32 *icons);
+static int  pick(int victim, int id);
 
 /* the module's header: CE_FxMod points here (the Setup stub before it is written by fx_modules.py) */
 __attribute__((section(".fxhead"), used))
-const CombatFx FxHeader = { CB_FX_TAG | FX_ID, ROW(FX_NAME), hit, points, gain, bar, row };
+const CombatFx FxHeader = { CB_FX_TAG | FX_ID, ROW(FX_NAME), hit, points, gain, bar, row, pick };
 #define P (&FxHeader.profile)
 
 static __attribute__((unused)) int completed(int cmd) { return (u32)(cmd - 1) < 42 || (u32)(cmd - 50) < 31; }
@@ -137,6 +140,21 @@ static void bar(int victim)
 static void bar(int victim) { (void)victim; }
 #endif
 
+#if FX_EFFECT == FXE_TRAP || FX_EFFECT == FXE_TRANSFORM
+/* the D5 human test of match_frame.c, with the CE DEBUG CPU LEVEL override (exe 800527FC + side). It is reached
+ * from 80052840 as there: a lui/lo pair inside 800527F4..8005283F would follow the relocated VsNames table. */
+static int human(int side)
+{
+    MATCH_BSS;
+    int t = g_GameType;
+    u32 end;
+    if (t == 0 || (t != 2 && (g_ActiveSide != 0) != side))
+        return 0;
+    __asm__("lui %0, 0x8005\n\tori %0, %0, 0x2840" : "=r"(end));
+    return t >= 3 || *(volatile u8 *)(end - 0x44 + side) == 0xFF;
+}
+#endif
+
 #if FX_EFFECT == FXE_TRAP
 /* ---- P4 group A (2026-11-22): forbidden-input traps (Shorty, Strike, Burger Dog, Tsutomu). NEW CE. ----
  *
@@ -177,19 +195,6 @@ extern int rand(void);                    /* exe 8004B5DC (fx_modules.py FUNCTIO
 #define g_BeatPosition  AT(s32, 0x8005FBB4u)
 #define g_HistoryIndex  AT(s32, 0x800606F8u)
 #define g_History       ARR(u8, 0x8005FDB8u)     /* [side * 0x4A0 + index * 8 + 2]: newly pressed buttons */
-
-/* the D5 human test of match_frame.c, with the CE DEBUG CPU LEVEL override (exe 800527FC + side). It is reached
- * from 80052840 as there: a lui/lo pair inside 800527F4..8005283F would follow the relocated VsNames table. */
-static int human(int side)
-{
-    MATCH_BSS;
-    int t = g_GameType;
-    u32 end;
-    if (t == 0 || (t != 2 && (g_ActiveSide != 0) != side))
-        return 0;
-    __asm__("lui %0, 0x8005\n\tori %0, %0, 0x2840" : "=r"(end));
-    return t >= 3 || *(volatile u8 *)(end - 0x44 + side) == 0xFF;
-}
 
 /* the marked button's bit number + 1 for this command, 0 for none; stable while the command is on the row */
 static int trap_button(int side, const u16 *seq, u32 key)
@@ -275,11 +280,12 @@ static void spring(int victim, CombatSide *D)
         Combat_AddMeter(victim, -m * CB_BURN_STEP * 256);
 }
 
-static void row(int victim, const u16 *seq)
+static void row(int victim, const u16 *seq, u32 *icons)
 {
     MATCH_BSS;
     CombatSide *D = &CE_Combat[victim];
     SideAnim *A = &g_SideAnim[victim];
+    (void)icons;
     u32 key = (u16)A->field_0x00;
     int bit = trap_button(victim, seq, key >> 2);
     if (key != D->status_budget) {                /* a new command on the row */
@@ -323,8 +329,178 @@ static void row(int victim, const u16 *seq)
     }
     draw(victim, bit - 1, D->purify & 1);
 }
-#else
-static void row(int victim, const u16 *seq) { (void)victim; (void)seq; }
+#endif
+
+#if FX_EFFECT == FXE_TRANSFORM
+/* ---- P4 group B (2026-11-22): command transformations (Frida, Comet / Sushi Boy, Capoeira / Chichi & Sally). ----
+ * NEW CE. User spec s42/s46/s49/s53, amendment s8 group B: "changes to actual accepted inputs must be clearly
+ * communicated before the command begins"; "visual transformations must have predictable behavior"; never an
+ * impossible or invisible requirement; one command transformation at a time (the single-status rule).
+ *
+ * The kind is per strength (profile flags bits 2-3 light, 4-5 heavy):
+ *   0 Transmutation (Comet): the offered command becomes another command of the victim's own list with as many
+ *     buttons (any final button);
+ *   1 Wet Paint / Wolf Hunt (Frida): the nearest other command of the victim's own list with as many buttons: the
+ *     fewest changed steps, a changed final button counting 8 (so the final stays when it can); the heavy takes up to
+ *     one step more than the nearest. (Until 2026-11-22 it had to differ in exactly 1 / 1..2 earlier steps with the
+ *     same final; that left 0 to 30% of the Mix moves and 29 to 71% of the Normal ones with no change possible,
+ *     runtime/xform_coverage.py, so the status could wait for most of a match.)
+ *   2 Alien Transmission (Capoeira, light): the row's icons wobble up and down (at most 3 pixels);
+ *   3 Shrink Ray (Capoeira, heavy): the row's icons drawn at 3/4 size.
+ * Kinds 0 and 1 change what is accepted, so they act where the game chooses the command (Command_SelectNext,
+ * Combat_Pick -> pick): the row, the pad judge (its forward step count against command_len) and the CPU all read the
+ * new command from its first frame, before its input window opens. Only normal one-bar moves (1..42 but the
+ * two-bar 4, 10, 16, 22, 30, 36, 40, 42) are changed, into normal one-bar moves of the same length; specials and
+ * two-bar moves are offered unchanged and not counted. The changed icons get a coloured frame (violet: Comet, every
+ * icon; paint orange: Frida, the changed steps). Kinds 2 and 3 change only the drawing; the input is the offered
+ * command's.
+ * Count: commands offered while the victim is up (effect_arg per strength); purify bit 0 = this command is
+ * transformed, status_budget = the command it replaced. A CPU victim gets a slip chance on a transformed command,
+ * as under Gravity (cpu.transform_slip_pct per strength, per bar). */
+extern const u16 **const g_CommandTableShort[];    /* @0x8004EDCC */
+extern s32 g_XaClock;                              /* @0x8008A354 */
+extern s32 g_FrameStep;                            /* @0x8006EE8C */
+extern u32 *g_PrimNextPtr;                         /* @0x80052E10 */
+extern int rand(void);                             /* exe 8004B5DC (fx_modules.py FUNCTIONS) */
+
+#define TWO_BAR(c) (!((c) & 1) && ((1u << 2 | 1u << 5 | 1u << 8 | 1u << 11 | 1u << 15 | 1u << 18 | 1u << 20 | \
+                                    1u << 21) >> ((c) >> 1) & 1))
+#define KIND(D) (P->flags >> (2 * (D)->status_level) & 3)
+
+static const u16 *const *table(int side)
+{
+    MATCH_BSS;
+    return g_CommandTableShort[side + g_PlayerCommandMode[side] * 2 + g_Actors[side].actor[4] * 8];
+}
+
+static int length(const u16 *a)
+{
+    int n = 0;
+    while (a[n])
+        n++;
+    return n;
+}
+
+/* how far b is from a: 99 for another length; else 8 for another final button plus one per changed earlier step */
+static int distance(const u16 *a, const u16 *b)
+{
+    int n = length(a), i, d;
+    if (length(b) != n)
+        return 99;
+    d = (a[0] != b[0]) * 8;
+    for (i = 1; i < n; i++)
+        d += a[i] != b[i];
+    return d;
+}
+
+/* k may replace id: a normal one-bar move, not the same buttons, within `limit` */
+static int candidate(const u16 *const *t, int id, int k, int limit)
+{
+    int d = distance(t[id], t[k]);
+    return k != id && !TWO_BAR(k) && d && d <= limit;
+}
+
+static int pick(int victim, int id)
+{
+    CombatSide *D = &CE_Combat[victim];
+    int kind = KIND(D), k, n = 0, r, limit = 98;
+    const u16 *const *t;
+    if (!D->status_bars) {                        /* the count ended with the previous command */
+        end(D);
+        return id;
+    }
+    D->purify = 0;
+    if (kind >= 2) {                              /* a presentation change: every offered command counts */
+        D->purify = 1;
+        D->status_bars--;
+        return id;
+    }
+    if ((u32)(id - 1) >= 42 || TWO_BAR(id))
+        return id;
+    t = table(victim);
+    if (kind == 1) {                              /* paint: the nearest distance (+1 for the heavy) */
+        for (k = 1; k <= 42; k++)
+            if (candidate(t, id, k, limit))
+                limit = distance(t[id], t[k]);
+        limit += D->status_level - 1;
+    }
+    for (k = 1; k <= 42; k++)
+        n += candidate(t, id, k, limit);
+    if (!n)
+        return id;                                /* nothing fits: offered unchanged, not counted */
+    r = rand() % n;
+    for (k = 1; !candidate(t, id, k, limit) || r--; k++)
+        ;
+    D->status_budget = id;
+    D->purify = 1;
+    D->status_bars--;
+    return k;
+}
+
+/* Put packet q (n words, its tag written here) into the row's list right after the icon's DR_TPAGE p, so it is
+ * drawn with the icon (after the row's frame, before the icon's SPRT at p + 2). */
+static void splice(u32 *p, u32 *q, int n)
+{
+    q[0] = (u32)(n - 1) << 24 | ((u32)(p + 2) & 0xFFFFFF);
+    p[0] = (p[0] & 0xFF000000) | ((u32)q & 0xFFFFFF);
+}
+
+static u32 *words(int n)
+{
+    u32 *q = g_PrimNextPtr;
+    g_PrimNextPtr = q + n;
+    return q;
+}
+
+static void row(int victim, const u16 *seq, u32 *icons)
+{
+    MATCH_BSS;
+    CombatSide *D = &CE_Combat[victim];
+    static const s8 wob[8] = {0, 2, 3, 2, 0, -2, -3, -2};
+    static const u8 slip[2] = {CB_CPU_TRANSFORM_SLIP_0, CB_CPU_TRANSFORM_SLIP_1};
+    int kind = KIND(D), n = length(seq), i, k;
+    const u16 *was = 0;
+    if (!(D->purify & 1))
+        return;
+    if (!human(victim))                           /* a CPU cannot read the change: a slip chance, per frame */
+        for (k = 0; k < g_FrameStep; k++)
+            if (rand() % 1000 < slip[D->status_level - 1] * 2 / 13)
+                g_SideAnim[victim].steps_entered = -1;
+    if (kind == 1)
+        was = table(victim)[D->status_budget];
+    for (i = 0; i < n; i++) {
+        u32 *p = icons + 7 * i, *q;
+        int x = (s16)p[4], y = (s16)(p[4] >> 16);
+        if (kind == 2) {                          /* Alien Transmission */
+            y += wob[((g_XaClock >> 2) + 3 * i) & 7];
+            p[4] = (u16)x | (u32)(u16)y << 16;
+        } else if (kind == 3) {                   /* Shrink Ray: a 16 x 10 quad of the 21 x 13 icon, centred */
+            u32 uv = p[5];
+            int u = uv & 0xFF, v = uv >> 8 & 0xFF;
+            q = words(10);
+            q[1] = 0x2C000000 | (p[3] & 0xFFFFFF);
+            q[2] = (u16)(x + 3) | (u32)(u16)(y + 2) << 16;   q[3] = uv;
+            q[4] = (u16)(x + 19) | (u32)(u16)(y + 2) << 16;  q[5] = (u8)(u + 21) | v << 8 | (p[1] & 0x9FF) << 16;
+            q[6] = (u16)(x + 3) | (u32)(u16)(y + 12) << 16;  q[7] = u | (u8)(v + 13) << 8;
+            q[8] = (u16)(x + 19) | (u32)(u16)(y + 12) << 16; q[9] = (u8)(u + 21) | (u8)(v + 13) << 8;
+            splice(p, q, 10);
+            p[2] &= 0x00FFFFFF;                   /* the SPRT becomes an empty packet */
+        } else if (kind == 0 || seq[i] != was[i]) {   /* the changed icons: a frame drawn just behind each */
+            q = words(4);
+            q[1] = 0x60000000 | (kind ? 0x1878E8 : 0xD040A0);
+            q[2] = (u16)(x - 1) | (u32)(u16)(y - 1) << 16;
+            q[3] = 23 | 15 << 16;
+            splice(p, q, 4);
+        }
+    }
+}
+#endif
+
+#if FX_EFFECT != FXE_TRAP && FX_EFFECT != FXE_TRANSFORM
+static void row(int victim, const u16 *seq, u32 *icons) { (void)victim; (void)seq; (void)icons; }
+#endif
+#if FX_EFFECT != FXE_TRANSFORM
+static int pick(int victim, int id) { (void)victim; return id; }
 #endif
 
 static void hit(int victim, int heavy, int sender)
@@ -354,6 +530,9 @@ static void hit(int victim, int heavy, int sender)
     /* the count of commands per strength; the command on the row now has been judged and is skipped */
     MATCH_BSS;
     apply(victim, heavy, sender, P->effect_arg[heavy], (u16)g_SideAnim[victim].field_0x00, 0);
+#elif FX_EFFECT == FXE_TRANSFORM
+    /* the count of commands offered while the victim is up (Combat_Pick); none is transformed yet */
+    apply(victim, heavy, sender, P->effect_arg[heavy], 0, 0);
 #else
 #error "FX_EFFECT names no effect family"
 #endif

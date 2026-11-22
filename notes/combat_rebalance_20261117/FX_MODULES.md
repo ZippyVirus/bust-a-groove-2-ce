@@ -30,8 +30,10 @@ module would cost about 22 KB of disc, his bss made explicit in four copies, to 
   on a landed hit, `points(victim, points, cmd)` (D6e), `gain(victim, q8)` (meter gain), `bar(victim)` (end of
   bar) and, since P4 group A (2026-11-22), `row(victim, seq)`: every frame the victim's command row is drawn,
   once it is up, with the offered command (match_frame.c section E, `Combat_Row`, before Gravity transforms it).
-  The last four run only while the module's status is on the victim (`CombatSide.fx` = module side + 1). The
-  header is 36 bytes.
+  The last four run only while the module's status is on the victim (`CombatSide.fx` = module side + 1). Since
+  group B (2026-11-22) `row` runs right after the row's draw and gets its first packet (`icons`), and a sixth
+  callback `pick(victim, id)` lets `Command_SelectNext` offer another command (`Combat_Pick`). The header is 40
+  bytes.
 - **Pool** (`combat.c`): `CE_FxMod[2]`; `Combat_Reset` keeps a side's pointer only when the tag names the side's
   character; `profile(side)` = the module's row or the pool's; four dispatch sites. The plan 6 status rules
   (siphon, curse, gravity) moved out to the modules. Pool: 120 bytes free before, 480 after, with Phase D's
@@ -73,6 +75,10 @@ effect is in the module's `row` hook; the pool only gained `Combat_Row`, its cal
 **Roster characters (2026-11-22).** A roster character (id 32+, Burger Dog) dances as slot 25 or 26, so
 `Combat_Reset` compares the tag with the slot's bound character (`g_Roster[slot - 25]`, `combat.c` `identity()`),
 not with the actor id. Another roster character bound to the slot, or any other overlay, fails the check as before.
+
+**Studio-row characters and differing copies (2026-11-22).** Frida (19) has her own rows (`studio_rows`: tex1/tex2
+and their costume-2 rows, laid out as a retail character's, Setup = Heat's +0x3C80). Capoeira's costume-2 overlay
+(rows 161/162) is larger than his costume-1 one, so each distinct copy gets its own module at its own header.
 
 ## Open
 

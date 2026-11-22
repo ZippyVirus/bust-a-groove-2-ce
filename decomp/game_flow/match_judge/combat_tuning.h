@@ -87,6 +87,8 @@
 #define CB_TRAP_PENALTY_0            120
 #define CB_TRAP_PENALTY_1            200
 #define CB_TRAP_CPU_SLIP             96
+#define CB_CPU_TRANSFORM_SLIP_0      15
+#define CB_CPU_TRANSFORM_SLIP_1      30
 #define CB_BURN_STEP                 10
 
 /* Pool profile rows: {rate_q7, category, {kd light, kd heavy}, {transfer light, heavy}, effect, {effect_arg}, flags} */
@@ -125,5 +127,11 @@
 #define CB_FX_SHORTY_IDS 5
 #define CB_FX_BDOG_ROW {160, 0x25, {0, 1}, {200, 550}, 6, {2, 1}, 10}
 #define CB_FX_BDOG_IDS 32
+#define CB_FX_FRIDA_ROW {128, 0x82, {0, 1}, {250, 650}, 7, {1, 2}, 22}
+#define CB_FX_FRIDA_IDS 19
+#define CB_FX_COMET_ROW {128, 0x92, {0, 1}, {250, 650}, 7, {1, 2}, 2}
+#define CB_FX_COMET_IDS 2, 13
+#define CB_FX_CAPOEIRA_ROW {134, 0x83, {0, 1}, {250, 650}, 7, {2, 2}, 58}
+#define CB_FX_CAPOEIRA_IDS 10, 14
 
 #endif

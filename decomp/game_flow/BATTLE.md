@@ -408,6 +408,27 @@ uses (deceptive, still marked), 2 commands; Burger Slam 1 command. Rules, built 
   character (`combat.c` `identity()`). Code: `combat_fx_module.c` (`trap_button`, `row`, `spring`, `draw`), `combat.c` `Combat_Row`,
   called by `match_frame.c` section E; tuning: `combat_tuning.json` (profiles, `status.trap`, `cpu.trap_slip`).
 
+**P4 group B: command transformations (spec s42/s46/s49/s53, amendment s8, built 2026-11-22).** Status 7. A landed
+hit transforms the victim's next commands once it is up. Frida (19): rate 1.00, kd 0/1, 250/650; Wet Paint: the
+next command becomes the nearest other command of the victim's own list with as many buttons (fewest changed steps,
+the final button kept when one exists); Wolf Hunt: two commands, up to one step further than the nearest. Comet (2)
+and Sushi Boy (13): rate 1.00, kd 0/1, 250/650; Transmutation: the next command becomes any other command of the same
+length; Transformation: two commands. Capoeira (10) and Chichi & Sally (14): rate 1.05, kd 0/1, 250/650; Alien
+Transmission: the icons of the next two commands wobble (at most 3 pixels); Shrink Ray: the icons of the next two
+commands are drawn at 3/4 size. Rules:
+- A change of the accepted command is made where the game chooses it: `Command_SelectNext` asks `Combat_Pick`
+  (`combat.c`), which asks the attacker's module (`pick`). The row, the pad judge (its forward count against
+  `command_len`) and the CPU all read the new command from its first frame, before its input window opens. It is
+  always a real command of the victim's own table (no invented sequence) and a normal one-bar move (1..42 but the
+  two-bar 4, 10, 16, 22, 30, 36, 40, 42); specials and two-bar moves are offered unchanged and not counted.
+- The changed command is marked: violet cards behind every icon (Comet), paint-orange cards behind the changed icons
+  (Frida). Presentation kinds change only the drawing; the input is the offered command's.
+- Counted per command offered while the victim is up (solo rows included); a CPU victim slips with 15% / 30% per bar
+  on a transformed command, as under Gravity. One status per side (another family replaces it only when stronger).
+- Code: `combat_fx_module.c` (`pick`, `distance`, `row`, `splice`), `combat.c` `Combat_Pick` and `Combat_Row` (now
+  called right after the row is drawn, with the row's first packet), `command_select.c`; tuning: profiles' `transform`
+  and `commands`, `status.transform`, `cpu.transform_slip_pct`.
+
 **CPU.** Launches on (1 + full circles) in 32 per shared bar, doubled when trailing by more than half the
 comeback deficit, never at a downed opponent; heavy with probability level/128, doubled while the opponent owns
 more lamps of the groove bar (a heavy knocks one; 2026-11-19); against a heavy, a CPU that would answer with R1

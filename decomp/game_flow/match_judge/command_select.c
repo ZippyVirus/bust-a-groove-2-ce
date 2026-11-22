@@ -23,6 +23,7 @@ extern const u8 g_CmdByLevel[];          /* @0x8004ED8C */
 extern const u16 **const g_CommandTableShort[]; /* @0x8004EDCC */
 extern const u16 **const g_CommandTableLong[];  /* @0x8004F00C */
 extern void PadJudge_OpenWindow(int delay);      /* exe 80011700 */
+extern int  Combat_Pick(int side, int id);       /* combat.c, NEW CE (P4 group B) */
 
 /* First free candidate of a band: start at k, step down over used slots, keep k if all are used.
  * Indexes are not clamped (as the original). */
@@ -68,7 +69,7 @@ void Command_SelectNext(void)
             }
         } else
             id = 0;
-        p->command_id = id;
+        p->command_id = Combat_Pick(side, id);    /* NEW CE (P4 group B): a command transformation's pick */
 
         p->prev_first_mask = p->first_mask;
         {

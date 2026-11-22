@@ -852,6 +852,82 @@ and tuning: `decomp/game_flow/BATTLE.md` section 11 and `combat_fx_module.c` (`t
 - A sound when a trap springs: none yet; feedback is the score shake and the greyed marker.
 - Not run on real hardware.
 
+## P4 group B: command transformations (2026-11-22, amendment s8)
+
+**What was built.** A transformation status (7, `CB_TRANSFORM`) for Frida (19), Comet (2), Sushi Boy (13),
+Capoeira (10) and Chichi & Sally (14). Rules and values: `decomp/game_flow/BATTLE.md` section 11.
+- **Pool.**
+  - `Command_SelectNext` asks `Combat_Pick`, so a transformation offers another real command of the victim's own
+    table where the game chooses one. The row, the pad judge and the CPU all see it from its first frame.
+  - `Combat_Row` is now called right after the row's draw, with the row's first packet, for the presentation kinds
+    and the marks.
+  - The status diamond's colour table covers statuses 6 and 7. A trap (6) read past `hue[4]` until now: it was
+    committed in 703c100 and is fixed here.
+  - Pool 58,624 / 58,672 -> 58,856 of 58,924 bytes (68 left; group C needs a space round first).
+- **ABI.** `CombatFx` gained `pick` (40 bytes, `fx_modules.CALLBACKS` = 6). `row` takes the row's first packet.
+- **fx_modules.**
+  - Frida's overlays are her own Studio rows (`studio_rows`: tex1/tex2, alt_tex1/alt_tex2), with Heat's Setup.
+  - Capoeira's costume-2 overlay (rows 161/162) differs from costume 1, so each distinct copy gets its own module.
+  - Modules are 1.7 to 2.1 KB. The smallest room left is Comet's window, 1,428 bytes.
+- **Frida's paint rule was changed after measuring.**
+  - The first rule (same final button, exactly 1 / 1..2 changed earlier steps) could change 0 to 30% of the Mix
+    moves and 29 to 71% of the Normal ones (`runtime/xform_coverage.py`). An unchangeable command is not counted,
+    so the status could wait most of a match.
+  - Paint now takes the nearest command of the same length: fewest changed steps, and the final button kept when it
+    can. The heavy may go one step further.
+  - A light paint therefore changes as few steps as a real command allows. That is sometimes more than the one step
+    the spec names; a single-step change would need a sequence that is not in the victim's table.
+
+**Tests.**
+- `test_combat_rules.Phase4Transforms` (4 tests):
+  - picks against a model on synthetic tables: kinds, strengths, specials and two-bar moves unchanged and not
+    counted, the countdown, the status ending at the pick after its count;
+  - no pick on a downed or effect-less side;
+  - wobble y within 3 px with x kept; shrink empties the SPRTs and adds 16 x 10 quads with the icon's UV, CLUT and
+    page; the frames are spliced just before their icons;
+  - CPU slip.
+- The identity cases cover Frida, Comet and Capoeira.
+- The unit modules are now 4 KB apart (`FX_AT` 0x80110000). At 0x800 apart the second side's module overwrote the
+  first's tail once the modules passed 2 KB.
+- Full `test_combat_rules` + `test_match_judge_decomp`: 89 OK, 4 skipped, both before the paint change and on the final
+  code.
+
+**Build** `BAG2_build/tests/combat-rebalance-e`: CRC32 5E0CEF09, SHA-256 `2ed43264...0f3ed2e31`, port gate 945 OK,
+BAG1 compatibility checks passed. Log: `logs/build_transforms_20261122.log`.
+
+**Runtime.**
+- With the harness's scripted perfect P1 (Heat) against each character at CPU 100
+  (`runtime/xform_trace.py RUN_ID`; the judgement of bar k is read with bar k + 4):
+  - Comet `20261122T091449Z_b5ea3d2c`: 17 -> 18 and 25 -> 24, both judged as the new command, no miss.
+  - Frida `20261122T102130Z_9272b987`: 23 -> 14, 21 -> 28, 23 -> 20, 27 -> 34, all judged as the new command.
+    Specials 65..68 were offered unchanged and not counted.
+  - Capoeira `20261122T094431Z_7647a0c9`: Shrink Ray on commands 65 and 66, judged as offered (input unchanged).
+- Screenshots (`runtime/xform_shots.py`, test-only RAM writes: the status and 200 groove points on P1):
+  - wobble and shrink: `xform_shot_10_*`;
+  - Comet's violet cards: `xform_shot_2_*`;
+  - Frida's orange cards on the changed arrows, the final button unmarked: `xform_shot_18_*`.
+
+**Found, not caused by this work: Frida as a CPU opponent can freeze the game.**
+- The animation clip-transition routine divides by a clip's frame count of 0 and executes `break` at `8002AB14`. The
+  BIOS exception handler then holds the game. This is the empty clip-alias failure described in PORTING_BAG1.md
+  step 4(c).
+- Seen three times with Frida (CPU 100) against a perfect Heat:
+  - image e: at beat 160 after her command 30, and at beat 280 after 32;
+  - image d (group A only, no Frida module): at beat 64 after her command 4.
+- A Frida run on image d with another seed finished.
+- The trigger is likely one of her two-bar or late commands; not investigated further here.
+
+**Harness and probe pitfalls (this round).**
+- DuckStation stopped answering MCP after many runs (`initialize` timed out). I restarted only my instance:
+  PID 1800 -> 45204.
+- The first `boot` after a `shutdown_system` can take over 120 s (the harness's timeout); retrying works.
+- The DEBUG CPU LEVEL menu cannot step to 1 (40 is the lowest used).
+
+**Not done in this group.**
+- Capoeira (1G) (37) keeps the generic row until its own design.
+- Balance of the counts and slips (P5).
+- Real hardware.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

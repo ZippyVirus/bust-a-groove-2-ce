@@ -175,15 +175,24 @@ int Combat_Gravity(int side)
     return D->status == CB_GRAVITY && !D->kd_bars ? D->status_level : 0;
 }
 
-/* P4 group A (2026-11-22): the side's command row is being drawn (match_frame.c E, every frame, before Gravity
- * transforms it). A status module with a row hook (the forbidden-input trap) marks, reads and draws it there, once
- * the side is up again. */
-void Combat_Row(int side, const u16 *seq)
+/* P4 group A (2026-11-22): the side's command row has just been drawn (match_frame.c E, every frame; `seq` the
+ * offered command, `icons` the row's first packet). A status module's row hook (the trap, group B's presentation
+ * changes) reads, rewrites and adds to it there, once the side is up again. */
+void Combat_Row(int side, const u16 *seq, u32 *icons)
 {
     CombatSide *D = &CE_Combat[side];
     CombatFx *m = status_fx(D);
     if (m && !D->kd_bars)
-        m->row(side, seq);
+        m->row(side, seq, icons);
+}
+
+/* P4 group B (2026-11-22): Command_SelectNext offers `id`; a transformation may offer another real command of the
+ * victim's own list instead (combat_fx_module.c pick), so the row, the pad judge and the CPU all see that one. */
+int Combat_Pick(int side, int id)
+{
+    CombatSide *D = &CE_Combat[side];
+    CombatFx *m = status_fx(D);
+    return m && id && !D->kd_bars ? m->pick(side, id) : id;
 }
 
 /* A heavy is on its way to `side`: the opponent's (odd power) or its own reflected one (even power). */

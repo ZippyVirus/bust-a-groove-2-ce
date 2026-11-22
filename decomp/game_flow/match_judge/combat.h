@@ -50,13 +50,14 @@ void Combat_EndBar(void);                   /* D6f: knockdown countdown */
 void Combat_Tint(void);                     /* every frame, between the light update and the dancer draw */
 int  Combat_Points(int side, int points, int cmd);  /* D6e: curse and siphon on an award (plan 8.4) */
 int  Combat_Gravity(int side);              /* 0, or the Gravity level showing on this side's command row */
-void Combat_Row(int side, const u16 *seq);  /* every frame the side's row is drawn: its status module's row hook */
+void Combat_Row(int side, const u16 *seq, u32 *icons);  /* every frame after the side's row is drawn: the row hook */
+int  Combat_Pick(int side, int id);         /* Command_SelectNext: the command to offer (a transformation's pick) */
 int  Combat_CpuLaunch(int side);            /* plan 7.3: launch chance in 32 for a CPU side */
 int  Combat_HeavyIncoming(int side);        /* 1 while a heavy attack is on its way to this side */
 
-/* statuses (plan 6); drain and copy: Phase D group 1, 2026-11-20; trap: P4 group A, 2026-11-22. Their code is in the effect modules
+/* statuses (plan 6); drain and copy: Phase D group 1, 2026-11-20; trap: P4 group A, transform: group B, 2026-11-22. Their code is in the effect modules
  * (combat_fx.h); the pool reads only CB_GRAVITY (the command row and the pad judge) */
-enum { CB_SIPHON = 1, CB_CURSE, CB_GRAVITY, CB_DRAIN, CB_COPY, CB_TRAP };
+enum { CB_SIPHON = 1, CB_CURSE, CB_GRAVITY, CB_DRAIN, CB_COPY, CB_TRAP, CB_TRANSFORM };
 
 /* Phase 2 outcome of an incoming attack (plan 7.2, 9.1, 9.5) */
 enum { CB_HIT = 1, CB_BLOCK, CB_DODGE, CB_COUNTER, CB_REFLECT, CB_WHIFF, CB_GUARD_BREAK };

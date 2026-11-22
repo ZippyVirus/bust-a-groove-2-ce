@@ -22,6 +22,7 @@ ROSTER = [(0, 'Heat'), (1, 'Strike'), (2, 'Comet'), (3, 'Tsutomu'), (4, 'Kelly')
 # Spec Part X designs for characters still on the generic row: (category, light, heavy, rate hypothesis, state)
 PATCH = 'built for the BAG2 version (effect module, 2026-11-21); this version keeps the generic row'
 TRAP = 'built for the BAG2 version (trap module, 2026-11-22); this version keeps the generic row'
+XFORM = 'built for the BAG2 version (transformation module, 2026-11-22); this version keeps the generic row'
 DESIGN = 'designed (spec Part X); not built: its effect family needs its own pool hooks (command row, pad judge or HUD)'
 DESIGNS = {
     'Heat': ('power / control', 'Heat Haze: burn 10 meter, -25% meter gain 6 bars', 'Overheat: burn 30, -35% 8 bars', 0.95, PATCH),
@@ -31,11 +32,11 @@ DESIGNS = {
     'Strike': ('power / trap', 'Foot Trap: a marked forbidden arrow', 'Suppressing Fire: strong knockdown', 0.90, TRAP),
     'Burger Dog': ('rushdown / trickster', 'Grease Trap: a marked forbidden input', 'Burger Slam: 1-turn knockdown, short trap', 1.25, TRAP),
     'Tsutomu': ('rushdown / trap', 'Pop Quiz: false 4th-beat cue or forbidden input', 'Bucket Prank: 1-turn knockdown, stronger trick', 1.20, TRAP),
-    'Frida': ('trickster / hybrid', 'Wet Paint: one upcoming input changed (shown first)', 'Wolf Hunt: 1-turn knockdown, larger change', 1.00, DESIGN + ' (command-transformation family)'),
-    'Comet': ('trickster / transformation', 'Transmutation: next command replaced by a valid one', 'Transformation: longer change', 1.00, DESIGN + ' (command-transformation family)'),
-    'Sushi Boy': ('trickster / transformation', 'as Comet', 'as Comet', 1.00, DESIGN + ' (command-transformation family)'),
-    'Capoeira': ('disruptor / hybrid', 'Alien Transmission: wobbling icons', 'Shrink Ray: 1-turn knockdown, resized icons', 1.05, DESIGN + ' (presentation family)'),
-    'Chichi & Sally': ('disruptor / hybrid', 'as Capoeira (shrink ray)', 'as Capoeira', 1.05, DESIGN + ' (presentation family)'),
+    'Frida': ('trickster / hybrid', 'Wet Paint: one upcoming input changed (shown first)', 'Wolf Hunt: 1-turn knockdown, larger change', 1.00, XFORM),
+    'Comet': ('trickster / transformation', 'Transmutation: next command replaced by a valid one', 'Transformation: longer change', 1.00, XFORM),
+    'Sushi Boy': ('trickster / transformation', 'as Comet', 'as Comet', 1.00, XFORM),
+    'Capoeira': ('disruptor / hybrid', 'Alien Transmission: wobbling icons', 'Shrink Ray: 1-turn knockdown, resized icons', 1.05, XFORM),
+    'Chichi & Sally': ('disruptor / hybrid', 'as Capoeira (shrink ray)', 'as Capoeira', 1.05, XFORM),
     'Kitty-N': ('disruptor / precision', 'Dazzle: afterimages over the row', 'Claw Drop: strong knockdown', 1.10, DESIGN + ' (presentation family)'),
     'Michael Doi': ('disruptor / precision', 'as Kitty-N (claw)', 'as Kitty-N', 1.10, DESIGN + ' (presentation family)'),
     'Kelly': ('disruptor / trickster', 'False Alarm: misleading 4th-beat cue', 'Sonic Shock: 1-turn knockdown, brief cue interference', 1.15, DESIGN + ' (timing-cue family)'),
@@ -72,6 +73,14 @@ def effect_text(row, heavy):
         meter = row.get('meter_penalty', 0) * T['meter']['burn_step']
         return (f"Trap: {what} marked as forbidden for the next {n} command{'s' if n > 1 else ''} once up; a press costs "
                 f"{st['trap']['penalty'][heavy]} points{f' and {meter} meter' if meter else ''}, once per command")
+    if e == 'transform':
+        n, k = row['commands'][heavy], row['transform'][heavy]
+        cmds = f"the next {n} command{'s' if n > 1 else ''} once up"
+        return {'swap': f'Transmutation: {cmds}, each replaced by another command of the same length (shown first)',
+                'paint': f"Paint: {cmds}, each changed into the nearest other command of the same length (fewest changed "
+                         f"steps, the final button kept when it can{'; up to one step more' if heavy else ''}; shown first)",
+                'wobble': f'Alien Transmission: the icons of {cmds} wobble (input unchanged)',
+                'shrink': f'Shrink Ray: the icons of {cmds} at 3/4 size (input unchanged)'}[k]
     return 'none'
 
 
@@ -82,7 +91,8 @@ def counterplay(row):
              'gravity': '; read the real inputs (accepted input unchanged)', 'drain': '; Justs keep meter flowing (light)' if any(row.get('just_exempt', [])) else '; the drain counts bars only once you are up',
              'copy': '; the victim keeps its points; the cap limits the swing',
              'trap': '; never press the marked button (it is never one of the command\'s); one stray press does not '
-                     'break the command'}.get(e, '')
+                     'break the command',
+             'transform': '; read the row: the changed command is shown before its input starts'}.get(e, '')
     return base + extra
 
 
@@ -91,7 +101,8 @@ def solo(row):
     return {'siphon': 'continues into the victim\'s solo awards (capped)', 'curse': 'continues into solos; Justs keep cleansing',
             'gravity': 'counts commands shown, solo rows included', 'drain': 'continues into solos (meter gain only)',
             'copy': "continues into the victim's solo awards (capped)",
-            'trap': 'counts commands shown, solo rows included; heavy hands the next solo to the attacker'}.get(
+            'trap': 'counts commands shown, solo rows included; heavy hands the next solo to the attacker',
+            'transform': 'counts commands offered, solo rows included (specials and two-bar moves are not changed)'}.get(
         e, 'heavy hands the next solo to the attacker')
 
 

@@ -26,7 +26,7 @@ TUNING = json.loads((Path(__file__).resolve().parent / 'combat/combat_tuning.jso
 # Phase D (2026-11-21): effect profiles live in effect modules (decomp/combat_fx), the rest in the pool's table
 POOL_ROWS = [p['name'] for p in TUNING['profiles'] if p['effect'] == 'none']
 FX_PROFILES = {p['name']: (p['ids'][0], FX.EFFECTS[p['effect']]) for p in TUNING['profiles'] if p['effect'] != 'none'}
-FX_AT = 0x80180000                      # test addresses of the compiled modules, 0x800 apart
+FX_AT = 0x80110000                      # test addresses of the compiled modules, 0x1000 apart (2 KB+ since group B)
 MS, SCORE, GAME_TYPE, TURN, BEATS_N = 0x8005FC18, 0x8005FBE8, 0x8005E6A4, 0x8005FB4A, 0x8005F7D8
 CIRCLE = TUNING['meter']['circle'] * 256
 CAP = TUNING['meter']['capacity'] * 256
@@ -70,7 +70,7 @@ class CombatRules(unittest.TestCase):
         pool = {n: cls.sym[n] for n in FX.POOL_SYMBOLS}
         for k, (name, (cid, effect)) in enumerate(FX_PROFILES.items()):
             for side in (0, 1):
-                at = FX_AT + 0x1000 * k + 0x800 * side      # 2 KB each since the traps (2026-11-22)
+                at = FX_AT + 0x2000 * k + 0x1000 * side     # 4 KB each since the transformations (2026-11-22)
                 cls.extra[at] = FX.compile_module(name, cid, effect, side, at, pool)
                 cls.fx[name, side] = at
 
@@ -416,7 +416,7 @@ class Phase2Rules(CombatRules):
 ST = TUNING['status']
 COSTUME = 0x8005FB58
 PROFILE = {p['name']: p for p in PROFILES}
-EFFECT = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6}
+EFFECT = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6, 'transform': 7}
 BY_EFFECT = {e: name for name, (_, e) in FX_PROFILES.items()}     # one module per family for the dispatch tests
 
 
@@ -429,12 +429,13 @@ def model_status(prof, heavy, cur=None):
     p = PROFILE[prof]
     effect = EFFECT[p['effect']]
     count = {1: ST['siphon']['awards'], 2: ST['curse']['bars'], 3: ST['gravity']['commands'],
-             4: ST['drain']['bars'], 5: ST['copy']['awards'], 6: p.get('commands', [0, 0])}[effect][heavy]
+             4: ST['drain']['bars'], 5: ST['copy']['awards'], 6: p.get('commands', [0, 0]),
+             7: p.get('commands', [0, 0])}[effect][heavy]
     # same family: equal or stronger refreshes; another family: only strictly stronger replaces (2026-11-21)
     if not count or (cur and cur[0] and cur[1] > heavy + 1 - (cur[0] != effect)):
         return cur
     # a trap's budget is the victim's window clock (SideAnim +0, zero in these cases): the judged command is skipped
-    budget = {1: ST['siphon']['cap'][heavy], 2: ST['curse']['cap'][heavy], 3: 0, 6: 0,
+    budget = {1: ST['siphon']['cap'][heavy], 2: ST['curse']['cap'][heavy], 3: 0, 6: 0, 7: 0,
               4: p.get('just_exempt', [0, 0])[heavy], 5: ST['copy']['cap'][heavy]}[effect]
     purify = {2: ST['curse']['purify'][heavy], 4: arg256(p, heavy), 5: arg256(p, heavy)}.get(effect, 0)
     return (effect, heavy + 1, count, budget, purify)
@@ -453,6 +454,7 @@ class Phase2Statuses(Phase2Rules):
         cases = [(8, 'hiro', 'hiro'), (6, 'pander', 'pander'), (21, 'pinky', 'pinky'), (22, 'gaso', 'gaso'),
                  (0, 'heat', 'heat'), (12, 'columbo', 'columbo'),
                  (3, 'tsutomu', 'tsutomu'), (21, 'pinky', 'pinky'), (1, 'strike', 'strike'), (5, 'shorty', 'shorty'),
+                 (19, 'frida', 'frida'), (2, 'comet', 'comet'), (10, 'capoeira', 'capoeira'), (37, None, 'generic'),
                  (20, None, 'hamm'), (11, None, 'robo'), (38, None, 'robo1'), (25, None, 'generic'), (35, None, 'generic'),
                  (23, None, 'generic'), (32, None, 'generic'), (2, None, 'generic'),
                  (2, 'heat', 'generic'), (8, 'pander', 'generic'), (23, 'heat', 'generic'), (0, 'columbo', 'generic')]
@@ -548,7 +550,7 @@ class Phase2Statuses(Phase2Rules):
         rng = random.Random(84)
         for _ in range(500):
             side = rng.randrange(2)
-            st = rng.choice([0, 1, 2, 3, 4, 5, 6])
+            st = rng.choice([0, 1, 2, 3, 4, 5, 6, 7])
             lvl = rng.choice([1, 2])
             bars, budget, purify = rng.choice([1, 2, 6]), rng.choice([0, 10, 300, 1500]), rng.choice([1, 2, 4, 51, 77])
             cmd = rng.choice([0, 5, 0x2A, 60, 0x6E, 0x7C, 0x80, 0x81, 0xAA])
@@ -612,7 +614,7 @@ class Phase2Statuses(Phase2Rules):
 
     def test_bar_countdowns(self):
         """Phase D drain: its bars count only once the victim is up; siphon, curse and copy count awards, not bars."""
-        for st in (1, 2, 4, 5, 6):
+        for st in (1, 2, 4, 5, 6, 7):
             for kd in (0, 2):
                 for bars in (1, 3):
                     m = self.call('Combat_EndBar', (), self.status_mem(1, st, 1, bars, 100, 64, kd))
@@ -1115,3 +1117,185 @@ class Phase4Traps(Phase2Statuses):
             self.assertEqual(got['prim'], PRIM_BUF + 4 * 21, 'slash quad, icon, page, two tiles')
             icon = PRIM_BUF + 4 * 6                                # after the 6-word slash quad
             self.assertEqual(m.r(icon + 12, 4), native_word, hex(1 << bit))
+
+
+# ---- P4 group B (2026-11-22): command transformations (decomp/combat_fx/combat_fx_module.c) --------------------
+TRANSFORM_KIND = {'swap': 0, 'paint': 1, 'wobble': 2, 'shrink': 3}
+TWO_BAR_IDS = (4, 10, 16, 22, 30, 36, 40, 42)
+TABLE_PTR, TABLE, SEQS = 0x8004EDCC, 0x80178800, 0x80179000
+
+
+def distance(a, b):
+    if len(a) != len(b):
+        return 99
+    return (a[0] != b[0]) * 8 + sum(x != y for x, y in zip(a[1:], b[1:]))
+
+
+def model_pick(seqs, id_, kind, level, r):
+    """The transformed command for offered id (None: unchanged) with rand() returning r. Swap: any other normal
+    one-bar move of the same length; paint: those at the nearest distance (+1 for the heavy)."""
+    if not 1 <= id_ <= 42 or id_ in TWO_BAR_IDS:
+        return None
+    ok = [k for k in range(1, 43) if k != id_ and k not in TWO_BAR_IDS and 0 < distance(seqs[id_], seqs[k]) < 99]
+    if kind == 1 and ok:
+        limit = min(distance(seqs[id_], seqs[k]) for k in ok) + level - 1
+        ok = [k for k in ok if distance(seqs[id_], seqs[k]) <= limit]
+    return ok[r % len(ok)] if ok else None
+
+
+class Phase4Transforms(Phase2Statuses):
+    """The transformation family: Combat_Pick offers another real command of the victim's own list (same length;
+    Frida's the nearest such command, +1 step for the heavy), only for normal one-bar moves, counted
+    per transformed command, ending at the next pick after the count; presentation kinds count every command and
+    rewrite the drawn row (wobble y, 3/4-size quads); the changed icons get frames spliced behind them; a CPU victim
+    slips; a downed or effect-less side is never changed."""
+    TRANSFORMS = [p['name'] for p in PROFILES if p['effect'] == 'transform']
+    test_identity = test_hit_applies_status = test_points = test_drain_cuts_meter_gain = test_gravity = None
+    test_bar_countdowns = test_gravity_row = test_heavy_incoming = test_roster_slot_identity = None
+
+    def table_mem(self, side, ch, mode, seqs):
+        row = side + mode * 2 + ch * 8
+        mem = [(TABLE_PTR + 4 * row, TABLE, 4), (MODE + side, mode, 1),
+               (ACTORS + 8 * side, M.ACTOR[side], 4), (M.ACTOR[side] + 4, ch, 1)]
+        at = SEQS
+        for k in range(43):
+            mem.append((TABLE + 4 * k, at, 4))
+            for i, b in enumerate(list(seqs[k]) + [0]):
+                mem.append((at + 2 * i, b, 2))
+            at += 2 * (len(seqs[k]) + 1)
+        return mem
+
+    def status7(self, victim, prof, lvl, bars, budget=0, purify=0, kd=0):
+        other, b = victim ^ 1, self.combat + 16 * victim
+        return [(b + 10, 7, 1), (b + 11, lvl, 1), (b + 12, bars, 1), (b + 4, budget, 2), (b + 13, purify, 1),
+                (b + 14, other, 1), (b + 9, kd, 1), (b + 8, other + 1, 1), (M.RULES, 0, 1),
+                (self.fxmod + 4 * other, self.fx[prof, other], 4)]
+
+    def state(self, m, victim):
+        b = self.combat + 16 * victim
+        return dict(st=m.r(b + 10, 1), bars=m.r(b + 12, 1), budget=m.r(b + 4, 2), purify=m.r(b + 13, 1),
+                    fx=m.r(b + 8, 1))
+
+    @staticmethod
+    def random_seqs(rng):
+        arrows = [0x1000, 0x2000, 0x4000, 0x8000]
+        seqs = [[]]
+        for k in range(1, 43):
+            n = rng.choice([2, 3, 3, 4, 4, 5])
+            seqs.append([rng.choice([0x20, 0x40])] + [rng.choice(arrows) for _ in range(n - 1)])
+        return seqs
+
+    def test_pick(self):
+        rng = random.Random(49)
+        for _ in range(300):
+            prof = rng.choice(self.TRANSFORMS)
+            lvl = rng.choice([1, 2])
+            kind = TRANSFORM_KIND[PROFILE[prof]['transform'][lvl - 1]]
+            victim, mode, ch = rng.randrange(2), rng.randrange(3), rng.choice([0, 3, 7])
+            seqs = self.random_seqs(rng)
+            id_ = rng.choice([rng.randrange(1, 43), 4, 22, 50, 0x33, 12, 7])
+            bars, r = rng.choice([0, 1, 2]), rng.randrange(0, 1000)
+            mem = self.table_mem(victim, ch, mode, seqs) + self.status7(victim, prof, lvl, bars, 0, 1)
+            m = self.call_rand('Combat_Pick', (victim, id_), mem, [r])
+            got, st = m.uc.reg_read(M.R.UC_MIPS_REG_V0), self.state(m, victim)
+            case = (prof, lvl, kind, id_, bars, r)
+            if not bars:
+                self.assertEqual((got, st['st'], st['fx']), (id_, 0, 0), ('the count ended: unchanged, status ends',) + case)
+                continue
+            if kind >= 2:
+                self.assertEqual((got, st['bars'], st['purify']), (id_, bars - 1, 1), ('presentation counts',) + case)
+                continue
+            want = model_pick(seqs, id_, kind, lvl, r)
+            if want is None:
+                self.assertEqual((got, st['bars'], st['purify']), (id_, bars, 0), ('unchanged, not counted',) + case)
+                continue
+            self.assertEqual(got, want, case)
+            self.assertEqual((st['bars'], st['purify'], st['budget']), (bars - 1, 1, id_), case)
+            self.assertNotIn(got, TWO_BAR_IDS)
+            self.assertEqual(len(seqs[got]), len(seqs[id_]), ('same length',) + case)
+
+    def call_rand(self, fn, args, mem, rand):
+        m = M.Machine(self.gf, self.main, entry=self.sym[fn], stop=M.RET, extra=self.extra)
+        m.run(dict(mem=list(mem), regs=dict(zip((M.R.UC_MIPS_REG_A0, M.R.UC_MIPS_REG_A1, M.R.UC_MIPS_REG_A2),
+                                                args))), list(rand))
+        return m
+
+    def test_pick_needs_an_effect_and_an_up_victim(self):
+        seqs = self.random_seqs(random.Random(3))
+        for kd, st in ((1, 7), (0, 0)):
+            mem = self.table_mem(0, 3, 0, seqs) + self.status7(0, 'comet', 1, 2, kd=kd)
+            if not st:
+                mem += [(self.combat + 10, 0, 1), (self.combat + 8, 0, 1)]
+            m = self.call_rand('Combat_Pick', (0, 7), mem, [5])
+            self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), 7, (kd, st))
+
+    def icons_mem(self, n, at=0x8017B000, x0=200, y=115, rgb=0x808080, uv=0x0E4DB6, tpage=0x1F):
+        """A row as Hud_DrawCommandRow leaves it: per icon a DR_TPAGE (tag -> its SPRT) and a SPRT (tag -> the next
+        icon's DR_TPAGE, the last one -> END)."""
+        mem, END = [], 0x00ABCDEF
+        for i in range(n):
+            p = at + 28 * i
+            nxt = (at + 28 * (i + 1)) & 0xFFFFFF if i + 1 < n else END
+            words = [0x01000000 | (p + 8) & 0xFFFFFF, 0xE1000600 | tpage, 0x04000000 | nxt, 0x64000000 | rgb,
+                     (x0 - 28 * i) & 0xFFFF | y << 16, uv, 21 | 13 << 16]
+            mem += [(p + 4 * k, w, 4) for k, w in enumerate(words)]
+        return mem, at
+
+    def walk(self, m, start, limit=40):
+        """The GPU's walk of the list from `start`: (address, length, words)."""
+        out, a = [], start
+        while a & 0xFFFFFF != 0xABCDEF and len(out) < limit:
+            tag = m.r(a, 4)
+            out.append((a, tag >> 24, [m.r(a + 4 * (k + 1), 4) for k in range(tag >> 24)]))
+            a = 0x80000000 | (tag & 0xFFFFFF)
+        return out
+
+    def test_presentation_and_marks(self):
+        seq = [0x20, 0x1000, 0x8000, 0x4000]
+        for prof, lvl in (('capoeira', 1), ('capoeira', 2), ('comet', 1), ('frida', 2)):
+            kind = TRANSFORM_KIND[PROFILE[prof]['transform'][lvl - 1]]
+            was = [0x20, 0x1000, 0x2000, 0x4000]                  # Frida: step 2 changed (Right -> Left)
+            seqs = [[0x20, 0x1000]] * 43
+            seqs = list(seqs)
+            seqs[9] = was
+            icons, at = self.icons_mem(len(seq))
+            mem = (self.table_mem(1, 3, 0, seqs) + self.status7(1, prof, lvl, 1, budget=9, purify=1) + icons +
+                   [(SEQ_AT + 2 * i, v, 2) for i, v in enumerate(seq + [0])] + [(PRIM, PRIM_BUF, 4), (XA, 8, 4),
+                   (FRAME_STEP, 2, 4), (GAME_TYPE, 1, 2), (ACTIVE, 1, 1), (OVERRIDE + 1, 0xFF, 1)])
+            m = self.call_rand('Combat_Row', (1, SEQ_AT, at), mem, [])
+            chain = self.walk(m, at)
+            case = (prof, lvl, kind)
+            sprites = [(a, w) for a, n, w in chain if n == 4 and w[0] >> 24 == 0x64]
+            if kind == 2:                                          # wobble: x kept, y within 3 px, not all equal
+                ys = [w[1] >> 16 for _, w in sprites]
+                self.assertEqual(len(sprites), 4, case)
+                self.assertTrue(all(abs(y - 115) <= 3 for y in ys) and len(set(ys)) > 1, (ys,) + case)
+                self.assertEqual([w[1] & 0xFFFF for _, w in sprites], [200 - 28 * i for i in range(4)], case)
+            elif kind == 3:                                        # shrink: empty SPRTs, a 16 x 10 FT4 each
+                quads = [w for a, n, w in chain if n == 9 and w[0] >> 24 == 0x2C]
+                self.assertEqual(len(sprites), 0, ('the SPRTs are empty packets',) + case)
+                self.assertEqual(len(quads), 4, case)
+                for i, q in enumerate(quads):
+                    x, y = 200 - 28 * i, 115
+                    self.assertEqual([q[1] & 0xFFFF, q[1] >> 16, q[7] & 0xFFFF, q[7] >> 16], [x + 3, y + 2, x + 19, y + 12])
+                    self.assertEqual(q[2], 0x0E4DB6, 'same u/v and CLUT')
+                    self.assertEqual(q[4] >> 16, 0x1F, 'the icon texture page')
+            else:                                                  # frames behind the changed icons
+                tiles = [(a, w) for a, n, w in chain if n == 3 and w[0] >> 24 == 0x60]
+                want = 4 if kind == 0 else sum(a != b for a, b in zip(seq, was))
+                self.assertEqual(len(tiles), want, case)
+                self.assertEqual(len(sprites), 4, 'the icons are still drawn')
+                for (a, w) in tiles:
+                    nxt = [c for c in chain if c[0] > 0 and chain.index(c) == chain.index((a, 3, w)) + 1][0]
+                    self.assertEqual(nxt[1], 4, ('a frame is drawn just before its icon',) + case)
+            self.assertEqual(chain[-1][0] & 0xFFFFFF != 0xABCDEF, True)
+
+    def test_cpu_slip(self):
+        seq = [0x20, 0x1000]
+        for r, slips in ((0, True), (999, False)):
+            icons, at = self.icons_mem(2)
+            mem = (self.status7(0, 'comet', 2, 1, budget=9, purify=1) + icons + self.table_mem(0, 3, 0, [seq] * 43) +
+                   [(SEQ_AT + 2 * i, v, 2) for i, v in enumerate(seq + [0])] + [(PRIM, PRIM_BUF, 4), (FRAME_STEP, 1, 4),
+                   (GAME_TYPE, 1, 2), (ACTIVE, 1, 1), (SA + 0x10, 1, 1)])
+            m = self.call_rand('Combat_Row', (0, SEQ_AT, at), mem, [r])
+            self.assertEqual(m.r(SA + 0x10, 1, True), -1 if slips else 1, r)
