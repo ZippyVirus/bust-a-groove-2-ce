@@ -87,9 +87,16 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define BAR_SPEED       0x200    /* 8.8 weight units per frame held: constant, no acceleration (user, 2026-11-19) */
 #define BAR_DELAY       4        /* frames the room takes to open before the bar draws in */
 #define BAR_GROW        10       /* frames the bar takes to draw in from left to right; then the note jumps onto it */
-#define HINT_BELOW      2        /* the Square hint's top under the box's bottom, its end at the box's right edge (round 8,
-                                    user: under the list's bottom right; at the screen's bottom right, row 214, before) */
-#define VS_HINT_BELOW   87       /* VERSUS: "Select TRACKS" under the stage name: rows from the preview's top (163 at rest) */
+#define HINT_RIGHT      488      /* the Square PLAY / STOP hint's right end and top: the screen's bottom right corner (user,
+                                    2026-11-21: "move the square Play and stop button hint up a few pixels as its touching
+                                    the very bottom of the screen, and position it to the bottom corner of the screen when
+                                    it appears"; 2 rows under the box's bottom right since round 8, its icon to row 232;
+                                    500 touched the screen's right edge at runtime) */
+#define HINT_TOP        214      /* icon rows 214..227: 4 rows above the last line shown (231) */
+#define VS_HINT_ABOVE   19       /* VERSUS: "Select TRACKS" above the stage preview: its top this many rows above the
+                                  * preview's top, the 14-row icon ending 5 rows above it (57..70 at rest), in the free
+                                  * band under the heading (user 2026-11-21: "Move the tracks button hint to be above the
+                                  * stage image preview"; under the stage name before, rows 153.. at rest) */
 #define VS_HINT_END     (256 + 51)   /* VERSUS: the hint's right end, "Select TRACKS" (102 wide) centred under the stage */
 #define LABEL_GAP       4        /* dots between the bar's ends and RARELY / OFTEN beside them (round 6, user: at the very
                                     edge of the bar; they were under it) */
@@ -123,7 +130,6 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 #define CE_MARKER        RAM(u8, LINKED_CE_MARKER)
 #define XA_TRACK         RAM(s16, LINKED_XA_TRACK)
 #define XA_CLOCK         RAM(s32, LINKED_XA_CLOCK)
-#define VERSUS_CPU_NOW   RAM(u8, LINKED_VERSUS_CPU)          /* select_variants.h VERSUS_CPU[0]: P2 is the VERSUS CPU */
 #define SAVE             ((u8 *)LINKED_SAVE)
 #define TAIL             ((u8 *)(SONG_RAM + 4))               /* [0] marker, [1 + slot] */
 #define PAD_UP 0x1000
@@ -771,9 +777,9 @@ static NOINLINE void draw(void)
     int vs = CE_MARKER != SOUNDTRACK_MARKER;
     const StList *l = &st_lists[st.list];
 
-    if (st.ui == STAGE) {                                    /* VERSUS: "Select TRACKS" under a stage that has songs */
+    if (st.ui == STAGE) {                                    /* VERSUS: "Select TRACKS" above a stage that has songs */
         if (vs && SCREEN.state == SELECT_STAGE && CURSORS[2].state == CURSOR_CHOOSING && vs_list() >= 0)
-            Soundtrack_Hint(VS_HINT_END, PANELS[2].y + VS_HINT_BELOW, 2);
+            Soundtrack_Hint(VS_HINT_END, PANELS[2].y - VS_HINT_ABOVE, 2);
         return;
     }
     grown = st.ui == BAR ? st.bar_t : 0;                     /* frames since the bar opened */
@@ -842,8 +848,8 @@ static NOINLINE void draw(void)
     window(OT(0x70), TWIN_ROWS);                             /* linked last: runs before the titles */
     if (!focus_y)
         return;
-    if (st.ui == LIST)                                       /* under the box's bottom right, both screens (round 8, user) */
-        Soundtrack_Hint(x + w, bottom + HINT_BELOW, st.preview == st_songs[l->first + st.focus].track);   /* STOP: playing */
+    if (st.ui == LIST)                                       /* the screen's bottom right corner, both screens (2026-11-21) */
+        Soundtrack_Hint(HINT_RIGHT, HINT_TOP, st.preview == st_songs[l->first + st.focus].track);   /* STOP: playing */
     /* the bar 14 rows under the focused title's centre, 8 under its lettering (user, 2026-11-19: 2 more than round 5;
      * the labels still end 4 rows above the next title's lettering) */
     if (!(st.ui == BAR && bar(x + (w - LABEL_LEFT_W - LABEL_RIGHT_W - BAR_W - 2 * LABEL_GAP) / 2 + LABEL_LEFT_W + LABEL_GAP,
@@ -863,40 +869,9 @@ __attribute__((noinline, section(".text.gap.r.first"))) int Soundtrack_Emblem(in
     return 1;
 }
 
-/* The 2P tags' blue (round 8, user: grey behind both 2P tags while P2 is the CPU, blue once a controller is in, as the
- * grid cursor, select_grid.c). Both tags are 4-bit sprites whose blue CLUT entries no 1P tag, cursor frame or other
- * select sprite uses (runtime/tag_clut_probe.py, 2026-11-19): the portrait tags (SelectUiSprites[1], CLUT 512,481)
- * entries 4 and 9, the grid tags (SelectUiSprites[6], CLUT 528,485) entries 3, 4 and 6. Every VERSUS frame two GPU
- * image loads (GP0 A0, PsyQ's DR_LOAD) in the portraits' slot 0x190 write those entries, grey or the sheet's own blue,
- * before the tags (slot 0x28) are drawn; the words between them are the sheet's own colours. Each ends with GP0 01 (clear
- * the texture cache, which also drops the cached CLUT): without it the grid tags kept the cached blue while VRAM held the
- * grey (runtime 2026-11-19). Slot 0x1B8 (PlayerPanel_Draw's backdrop) is past the drawn part of the table: a load linked
- * there never ran. Grey keeps each blue's
- * brightness order (portrait 9 / 16 of 31, grid 19 / 14 / 27). The blue words are the select UI sheet's CLUT as the
- * disc has it: a change to that sheet's palette must update them. */
-static const u32 tag_words[2][5] __attribute__((section(".rodata.gap.b"))) = {   /* blue, grey */
-    { 0x397A48C0u, 0x2D6B0C17u, 0x7520101Fu, 0x6D2C69D2u, 0x7B5A28B6u },
-    { 0x397A2529u, 0x2D6B0C17u, 0x4210101Fu, 0x39CE4E73u, 0x6F7B28B6u } };
-
-static GAP("c") void tag_colours(int grey)
-{
-    const u32 *w = tag_words[grey];
-    u32 *p = prim(7, OT(0x190));
-    p[1] = 0xA0000000u;
-    p[2] = 481u << 16 | 516;                          /* portrait tag CLUT entries 4..9: 4 blue/grey, 5, 6..8 (1P), */
-    p[3] = 1u << 16 | 6;                              /* 9 blue/grey */
-    p[4] = w[0];
-    p[5] = w[1];
-    p[6] = w[2];
-    p[7] = 0x01000000u;                               /* GP0 01: clear the cache */
-    p = prim(6, OT(0x190));
-    p[1] = 0xA0000000u;
-    p[2] = 485u << 16 | 531;                          /* grid tag CLUT entries 3..6: 3, 4 blue/grey, 5 (1P), 6 */
-    p[3] = 1u << 16 | 4;
-    p[4] = w[3];
-    p[5] = w[4];
-    p[6] = 0x01000000u;
-}
+/* The VERSUS players (who plays each side, P2's waiting and joining, the CPU LEVEL box, the CPU tags): NEW CE
+ * 2026-11-19..22, resident (tools/select_soundtrack.py RESIDENT_GAPS). The 2P tags' grey (round 8) is there too. */
+#include "versus_players.c"
 
 /* Before CharacterSelect_Update (the variant package's pool_frame). The ordering table is cleared by the frame routine
  * before the state's update (frame_display.c), so the panel's packets can be linked here as well. */
@@ -904,8 +879,7 @@ static void frame(void)
 {
     update();
     draw();
-    if (CE_MARKER != SOUNDTRACK_MARKER)
-        tag_colours(VERSUS_CPU_NOW != 0);
+    /* VERSUS: the tags' colours moved to versus_players.c tags() (2026-11-22) */
 }
 
 __attribute__((section(".header"), used))

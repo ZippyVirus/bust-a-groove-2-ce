@@ -260,7 +260,13 @@ void GameFlow_Init(void)
 
 /* ------------------------------------------------------------------------ */
 /* 80097384  Pad_ReadPressedCheckConnected  Likely */
-/* Checked: raw/linked 80097384; instructions 80097384..80097478 */
+/* Checked: raw/linked 80097384; instructions 80097384..80097478. The executable has the same routine at
+ * 80035554 (its own pause 80034FC8: CANCEL / QUIT / CONTROLLER REMOVED).
+ * NEW CE 2026-11-20 (tools/versus_cpu_pad_check.py, both copies rewritten in place; user report "2 player mode with
+ * a cpu ... pauses and says controller removed"): while P2 is the locked VERSUS CPU (VERSUS_CPU[0] == 2, 8001F7DE,
+ * decomp/character_select/readable/character_select/versus_cpu.c) the VS branch reads controller 1 alone:
+ *     if (g_GameType == 2 && VERSUS_CPU[0] == 2) { *pressed = PAD_PRESSED(0); return usable(g_PadStatus[0]); }
+ * The retail logic below is unchanged otherwise (tools/test_versus_cpu_pad_check.py runs both on unicorn). */
 int Pad_ReadPressedCheckConnected(u32 *pressed)
 {
     u16 s0, s1;

@@ -41,6 +41,13 @@ int Pad_PressedConnected(u32 *pressed)
     MATCH_BSS;
     int s = g_ActiveSide;
     if (g_GameType == 2) {                         /* VS: either pad, both connected */
+        /* CE (candidate 2026-11-20, tools/versus_cpu_pad_check.py; in this C since the 2026-11-22 merge): while P2 is
+         * the locked VERSUS CPU (VERSUS_CPU[0] = 2, exe 8001F7DE, initialised data the relink does not move), only
+         * controller 1 counts, for both its pressed buttons and the connected test */
+        if (*(volatile u8 *)0x8001F7DEu == 2) {
+            *pressed = g_Pad[1];
+            return pad_ok(g_PadStatus[0]);
+        }
         *pressed = g_Pad[1] | g_Pad[5];
         return pad_ok(g_PadStatus[0]) && pad_ok(g_PadStatus[1]);
     }

@@ -58,13 +58,18 @@ typedef struct VariantPackage {
 
 #define VARIANT_PACKAGE ((const VariantPackage *)VARIANT_PACKAGE_ADDR)
 
-/* NEW CE 2026-11-19 (user): VERSUS without a second controller. Two resident bytes after Song_Table's block
+/* NEW CE 2026-11-19 (user): who plays each VERSUS side. Two resident bytes after Song_Table's block
  * (tools/soundtrack_pick.py keeps the table out of them; zero at boot):
- *   [0] 0 = P2 has its own controller (or not VERSUS); 1 = P2 is the CPU, steered by controller 1 once P1 decided;
- *       2 = the same, locked once P2's character was chosen (a controller plugged in later is ignored) and the P2 CPU
- *       LEVEL override (800527FD) set for the match;
- *   [1] while [0] == 2: that override's value before (0xFF = OFF), put back when the next select starts.
- * select_variants.c pool_frame owns them; IconGrid_DrawCursor draws P2's cursor grey while [0] != 0. */
+ *   [0] bits 0..3: 0 = both sides are players (or not VERSUS); 1 = one side is the CPU, steered by the other player once
+ *       that player has decided; 2 = the same, locked once the CPU's dancer, command mode and CPU LEVEL were chosen (its
+ *       CPU LEVEL override, 800527FC + side, set for the match); 3 = P2 waiting, hidden (every VERSUS select starts so,
+ *       2026-11-22). Bit 4 (2026-11-22): the CPU side is P1 (else P2). The match's pause check reads [0] == 2 (P2 the
+ *       locked CPU: controller 1 alone, tools/versus_cpu_pad_check.py).
+ *   [1] while locked: that override's value before (0xFF = OFF), put back when the CPU's dancer is open again or the
+ *       next select starts.
+ * Until 2026-11-22 only P2 could be the CPU, and only while controller 2 was missing. The rules: select_soundtrack/
+ * versus_players.c (entered from versus_cpu.c); the screen: select_variants.c versus_ui; IconGrid_DrawCursor draws the
+ * CPU side's cursor grey. */
 #define VERSUS_CPU ((volatile unsigned char *)0x8001F7DEu)
 
 /* NEW CE (2026-11-05): the character id a select object's first variant stores after the commit, or -1

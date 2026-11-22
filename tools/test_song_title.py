@@ -409,12 +409,20 @@ class SongTitleTests(unittest.TestCase):
         self.assertEqual(S.kids(pack)[:11], retail)
         band_a, band_b, table, recs = S.title_blocks(S.static_block(archive))
         # child 13 (2026-11-18): the SOUNDTRACK select's art, uploaded by its preloader; a match loads 11 and 12 only
-        # child 15 (2026-11-19): the package's resident functions, copied to gap r by the same preloader
+        # child 15 (2026-11-19): the package's resident functions, copied by the same preloader; since 2026-11-22 a table
+        # of gaps (r, q, s, t): count, then per gap its address, its words and the words, each inside its gap
         import select_soundtrack
         self.assertEqual(select_soundtrack.CODE_CHILD, 15)
-        lo, hi = select_soundtrack.GAPS[select_soundtrack.RESIDENT_GAP]
         resident = select_soundtrack.resident_code()
-        self.assertEqual(len(resident), hi - lo)
+        n, at = struct.unpack_from('<I', resident)[0], 4
+        self.assertEqual(n, len(select_soundtrack.RESIDENT_GAPS))
+        for name in select_soundtrack.RESIDENT_GAPS:
+            lo, hi = select_soundtrack.GAPS[name]
+            address, words = struct.unpack_from('<II', resident, at)
+            self.assertEqual(address, lo, name)
+            self.assertLessEqual(lo + 4 * words, hi, name)
+            at += 8 + 4 * words
+        self.assertEqual(at, len(resident))
         self.assertEqual(S.kids(pack)[11:], [band_a, band_b, select_soundtrack.art_layout()[0], S.slot_child(),
                                              resident])
         a = np.frombuffer(band_a, '<u2').reshape(S.H, 512)

@@ -95,14 +95,18 @@ class HammPortTests(unittest.TestCase):
         self.assertEqual(self.code(exe,base,0x80038E80,1),['andi $t5, $a0, 0xffef'])   # tracks 0 and 16
         sel=self.candidate[5][12:]
         unlocks=self.code(sel,0x8008F6C0,0x800926B4,90)
+        # 2026-11-21: the routine outgrew its slot (the RANDOM cell); the C build leaves `j body` at its entry
+        if unlocks[0].startswith('j 0x'):
+            unlocks=self.code(sel,0x8008F6C0,int(unlocks[0].split()[1],16),90)
         # Select: Frida/Hamm, Pinky (object 20, native id 21), Gas-O (object 21, native id 22,
         # 2026-10-29) and the explicitly enabled Burger Dog alias (object 22). Dance View:
         # 18/19/22 only (the native-id ports are not wired for it yet).
-        # Object 23 remains reserved. No blanket final-row unlock.
+        # Object 23 is not in the constant masks: since 2026-11-21 it is the RANDOM cell, unlocked
+        # by its own game-type test (tools/test_select_random.py). No blanket final-row unlock.
         self.assertEqual(sum(i.startswith('lui') and i.endswith(', 0x7c') for i in unlocks),1,'select mask bits 18..22')
         self.assertEqual(sum(i.startswith('lui') and i.endswith(', 0x4c') for i in unlocks),1,'Dance View mask bits 18/19/22')
         self.assertFalse(any(i.startswith('lui') and i.endswith((', 0xfc', ', 0xdc')) for i in unlocks),
-                         'object 23 must stay reserved')
+                         'object 23 must not be in the constant masks')
 
     def test_reused_model_rows_have_no_executable_users(self):
         exe=self.exe()

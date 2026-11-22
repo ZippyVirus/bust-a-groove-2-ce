@@ -31,6 +31,7 @@ unchanged; rebuilt units add `-fno-ipa-ra -fschedule-insns -fno-aggressive-loop-
 | P4 group C (one status colour; the family is module code) | 58,924 | 58,860 | 64 |
 | P4 space round: Gravity's row rewrite and CPU slip moved into Pander's module (`gravity_row`, the `steps_entered` save/restore and the `match_setup.c` slip leave the pool) | 58,924 | 58,608 | 316 |
 | P4 space round: per-unit option search over 24 more optimisation switches (`tools/timing_display.py` `_E` and per-unit lists) | 58,924 | 58,248 | 676 |
+| Glow round and candidate merge, 2026-11-22: JAMMER R1's glow (`meter_hud.c` `Meter_HintLabel`, 900 bytes, with the hint's drawing moved out of the full HUD unit), Gravity's green band moved into Pander's module, candidate's VERSUS pad rule in `retry_menu.c`, `meter_hud.c` `-fno-tree-loop-im` | **58,924** | **58,684** | **240** |
 | Without `-fno-optimize-sibling-calls` (the relink could not follow a returned register; about 190 bytes back), the `end_pose` zero-count guard (+8) and `load_step` with real calls (+32; see below) | **58,924** | **58,472** | **452** |
 | Plan: Phases 1 to 3 need (before 2026-11-18) | | | 3,700 to 4,900 |
 | Plan: Phases 1 to 3 with the liquid fill, orbs, shake, aura and blue Block (plan 4.6, 2026-11-18) | | | 5,150 to 7,050 (with a procedural aura on the collecting dancer) |

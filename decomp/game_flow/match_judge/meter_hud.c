@@ -241,7 +241,6 @@ static void band(int x0, int y0, int x1, int y1, u32 c)
 
 static __attribute__((noinline)) void cues(int s, int wave)
 {
-    MATCH_BSS;
     /* + drain ember, copy cyan (Phase D); trap red, transform magenta (P4, 2026-11-22: a trap read past hue[4]);
      * interference gold (P4 group C) */
     static const u32 hue[8] = {0x20B0E0, 0xD020A0, 0x60E030, 0x2060E0, 0xE0C020, 0x2020E0, 0xE040C0, 0x30D0F0};
@@ -258,10 +257,7 @@ static __attribute__((noinline)) void cues(int s, int wave)
         tri(t, hue[C->status - 1], hue[C->status - 1]);
         t[1] = y + d + 2;
         tri(t, hue[C->status - 1], hue[C->status - 1]);
-        if (C->status == CB_GRAVITY && !g_MatchFinished && (!g_CommandsStarted || (g_SectionTurn & (s + 1)))) {
-            int g = C->kd_bars ? pulse + 0x70 : 0xB0, rx = s ? 0x11D : 0x1E;
-            band(rx, 0x70, rx + 0xC4, 0x80, g << 8 | (g >> 2));
-        }
+        /* Gravity's green band over the victim's row moved to Pander's effect module (its row hook), 2026-11-22 */
     }
     if (hv) {                                    /* DODGE hint row: y 104, binding centre x 214 / 469 */
         int cx = 214 + s * 255;
@@ -317,6 +313,66 @@ void Meter_DrawEffects(void)
         mode = packet(2, FX_SLOT);                /* linked last, runs first: additive (abr 1), dithered */
         mode[1] = 0xE1000220;
         V->aura--;                                /* Meter_Frame sets 8 while this side's orbs fly */
+    }
+}
+
+/* ---- The JAMMER / PARRY / DODGE hint word and its binding (moved from timing_display.c action_label, 2026-11-22) ----
+ * action_label picks the word (6 Attack, 7 Dodge, 8 Parry) and the binding (the remapping profile) and the binding's
+ * fourth-beat bounce (`scale`); this draws them. Sheet rectangles {u, v, w} from tools/hud_hints.py: the seven-row
+ * letters are the exact retail name-label pixels with the native blue name CLUT row 12; L1/L2/CIRCLE are 2 px
+ * narrower since 2026-11-05 (L is cut where KELLY's L starts). Shared binding centre: the bright timing window,
+ * x = 214 / 469, fixed for Attack, Parry, Dodge and remapped bindings; words end at one fixed right edge (the widest
+ * shoulder binding's half, 11), so the stacked Dodge and Attack/Parry rows align; wider Circle/Cross fallbacks keep
+ * their 10 px gap. The word stays at 0.75x; only the binding pulses around that smaller base. Name gray row 4 ends
+ * at RGB5(23,23,23); Dodge's modulation makes RGB5(31,10,6), the Circle icon's red ink, scaled by its own alpha.
+ * NEW CE (user, 2026-11-22): while a heavy is ready (JAMMER with both circles full) the word and its binding glow
+ * bright blue with the stock circles' own pulse (their palette steps 0,1,2,3,2,1, one about every 8 ticks here) over
+ * an additive halo (the same glyphs at 1.125x; 1.25x read as a doubled outline at runtime), and a shine runs across
+ * the letters: a 7-texel additive slice of the
+ * same glyphs. Each draw links at the slot's head, so the layers go shine, letters, halo and the GPU draws halo,
+ * letters, shine. */
+extern void PolyFT4_DrawScaledCentered_Exe(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
+                                           u16 tpage, int scale, int semi, void *ot);   /* exe 8002D68C */
+extern s32 g_XaClock;                        /* @0x8008A354 */
+static const u8 hint_rgb[2][3] = {{128, 128, 128}, {173, 56, 34}};   /* neutral; Dodge's red */
+static const u8 hint_words[9][3] = {{0, 224, 21}, {28, 224, 27}, {60, 224, 24}, {90, 224, 30}, {0, 232, 78},
+                                    {84, 232, 71}, {124, 224, 99}, {156, 232, 75}, {0, 240, 76}};
+
+void Meter_HintLabel(int side, int word, int button, int alpha, int scale)
+{
+    MATCH_BSS;
+    static const u8 step[6] = {0, 1, 2, 3, 2, 1};
+    /* per pulse step: the letters' bright blue, then the halo's additive blue; the shine's colour last */
+    static const u8 glow[5][6] = {{0x58, 0xA0, 0xFF, 0x10, 0x30, 0x60}, {0x70, 0xB8, 0xFF, 0x10, 0x40, 0x80},
+                                  {0x88, 0xD0, 0xFF, 0x10, 0x50, 0xA0}, {0xA0, 0xE8, 0xFF, 0x10, 0x60, 0xC0},
+                                  {0x90, 0xA0, 0xB0}};
+    const u8 *g = glow[step[(g_XaClock >> 3) % 6]], *d, *c;
+    int i, l, dodge = word == 7, x = 214 + side * 255, sc = scale, t = ((g_XaClock * 2) & 127) - 22 -
+        hint_words[word][2], half = hint_words[button][2] * 3u / 4 / 2;
+    int ready = word == 6 && g_MatchSide[side].attack_stock >= 2;
+    for (i = 0; i < 2; i++) {                     /* the binding, then the word */
+        d = hint_words[i ? word : button];
+        if (i) {
+            x -= (half < 11 ? 11 : half) + 10 + (d[2] * 3u / 4 + 1) / 2;
+            sc = 3072;
+            t = ((g_XaClock * 2) & 127) - 8;
+        }
+        for (l = !ready; l < 2 + ready; l++) {    /* 0 shine, 1 letters, 2 halo */
+            int u = d[0], n = d[2], xx = x;
+            c = l == 1 ? (ready ? g : hint_rgb[dodge]) : l ? g + 3 : glow[4];
+            if (!l) {
+                if ((unsigned)t >= (unsigned)(n - 3))
+                    continue;
+                xx += ((2 * t + 7 - n) * sc >> 13);
+                u += t;
+                n = 7;
+            }
+            PolyFT4_DrawScaledCentered_Exe(c[0] * alpha >> 7, c[1] * alpha >> 7, c[2] * alpha >> 7, xx,
+                                           141 - dodge * 37, g_HudSprites[0].u + u, g_HudSprites[0].v + d[1],
+                                           g_HudSprites[1].clut + (12 - dodge * 8) * 0x40, n, 7,
+                                           g_HudSprites[0].tpage, l == 2 ? sc * 9 >> 3 : sc, l != 1 ? 2 : 0,
+                                           g_OrderingTableTop);
+        }
     }
 }
 

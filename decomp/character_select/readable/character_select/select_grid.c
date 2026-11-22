@@ -23,10 +23,11 @@ extern TimSprite SelectUiSprites[11];         /* [6] = cursor frame / 1P-2P tags
  * the final fight (select_pool.c rivals_refill, user request 2026-11-17). */
 #define POOL_BOSSES (1u << 6)   /* Pander */
 #define HIDDEN_Y 400    /* below the 240-line screen, inside the GPU's 11-bit vertex range */
+#define RANDOM_OBJECT 23   /* NEW CE 2026-11-21: the RANDOM cell (select_variants.c RANDOM_OBJECT) */
 
 /* ------------------------------------------------------------------------ */
 /* 800926B4  CharacterSelect_LoadUnlocks                Confirmed           */
-/* Object 23 stays reserved; 20 is Pinky (native id 21) and 21 is Gas-O (native id 22),
+/* Object 23 is RANDOM in the ONE PLAYER and VERSUS selects (2026-11-21), reserved elsewhere; 20 is Pinky (native id 21) and 21 is Gas-O (native id 22),
  * both stored by the select fix-up at 800A8B30; 22 is the explicitly enabled Burger Dog alias. */
 int CharacterSelect_LoadUnlocks(void)
 {
@@ -51,6 +52,12 @@ int CharacterSelect_LoadUnlocks(void)
      * chosen there too): it shows exactly the main select's unlocks, Pander once his save flag is set. */
     if (g_CE_DebugRoute[0] == POOL_EDITOR)
         sel &= ~POOL_BOSSES;
+    /* NEW CE 2026-11-21 (user): the last free cell (object 23) is RANDOM in the ONE PLAYER and VERSUS selects (marker 0:
+     * not the ending viewer, pool editor or SOUNDTRACK screen). The variant package (select_variants.c) cycles its
+     * portrait and rolls the dancer. The stage mask below takes `mask`, without it; the rival pool reads
+     * unlocked_mask, but its saved pool never has bit 23 (select_pool.c pool_load). */
+    if (g_CE_DebugRoute[0] == 0 && (u16)(g_GameType - 1) < 2)
+        sel |= 1u << RANDOM_OBJECT;
     g_SelectScreen.selectable_mask = sel;
     g_SelectScreen.unlocked_mask = sel;
 
@@ -126,14 +133,18 @@ int IconGrid_Initialize(SelectIcon *icons, void *unused_args, SelectIconUV *uv,
                 break;
         }
 
-        /* 3) Links from the neighbouring cells. The original reads outside
-         * the table/row at edges, then overwrites those results with zero.
-         * Guard those reads in compiled C to avoid undefined array indexing;
-         * the validated 1..24 permutation guarantees row<6 and col<4 here. */
-        ic->link_up    = row == 0 ? 0 : link_for(Select_Grid_ObjectIDs[row - 1][col]);
-        ic->link_down  = link_for(Select_Grid_ObjectIDs[row + 1][col]);   /* row 6 = zero sentinel */
-        ic->link_left  = col == 0 ? 0 : link_for(Select_Grid_ObjectIDs[row][col - 1]);
-        ic->link_right = col == 3 ? 0 : link_for(Select_Grid_ObjectIDs[row][col + 1]);
+        /* 3) Links from the neighbouring cells. Retail: none past an edge (the
+         * original reads outside the table/row there, then overwrites those
+         * results with zero). NEW CE 2026-11-21 (user: "allow for pushing
+         * through the icons at the very edge"): the links wrap, Up on the top
+         * row to the bottom cell of the same column, Left on the first column
+         * to the last cell of the same row, and so on; held directions repeat
+         * through them as before. The validated 1..24 permutation guarantees
+         * row<6 and col<4 here. */
+        ic->link_up    = link_for(Select_Grid_ObjectIDs[(row + GRID_ROWS - 1) % GRID_ROWS][col]);
+        ic->link_down  = link_for(Select_Grid_ObjectIDs[(row + 1) % GRID_ROWS][col]);
+        ic->link_left  = link_for(Select_Grid_ObjectIDs[row][(col + GRID_COLS - 1) % GRID_COLS]);
+        ic->link_right = link_for(Select_Grid_ObjectIDs[row][(col + 1) % GRID_COLS]);
 
         /* 4) Every locked object, including the final four reserved cells,
          * uses the retail locked tile. Cursor links skip these same cells. */
@@ -145,13 +156,22 @@ int IconGrid_Initialize(SelectIcon *icons, void *unused_args, SelectIconUV *uv,
     }
 
     /* 5) Resolve negative ("locked") links by walking in the same direction
-     * until a non-negative link is found. A zero link stays zero. */
+     * until a non-negative link is found. A zero link stays zero. Wrapped
+     * links make a row or column of locked cells a ring (the secret row on a
+     * new card): a walk stops after the 6 cells of a column and leaves 0, no
+     * move, as an edge did. */
     for (n = 0; n < ICON_COUNT; n++) {
         ic = &icons[n];
-        while (ic->link_down < 0) ic->link_down = icons[-ic->link_down - 1].link_down;
-        while (ic->link_up < 0)   ic->link_up   = icons[-ic->link_up - 1].link_up;
-        while (ic->link_right < 0) ic->link_right = icons[-ic->link_right - 1].link_right;
-        while (ic->link_left < 0) ic->link_left = icons[-ic->link_left - 1].link_left;
+        for (k = 0; k < GRID_ROWS && ic->link_down < 0; k++) ic->link_down = icons[-ic->link_down - 1].link_down;
+        for (k = 0; k < GRID_ROWS && ic->link_up < 0; k++)   ic->link_up   = icons[-ic->link_up - 1].link_up;
+        for (k = 0; k < GRID_ROWS && ic->link_right < 0; k++) ic->link_right = icons[-ic->link_right - 1].link_right;
+        for (k = 0; k < GRID_ROWS && ic->link_left < 0; k++) ic->link_left = icons[-ic->link_left - 1].link_left;
+        /* ... and a link back to the cell itself (the only open cell of its
+         * row or column) is no move either, not a restart of the panel */
+        if (ic->link_down < 0 || ic->link_down == n + 1) ic->link_down = 0;
+        if (ic->link_up < 0 || ic->link_up == n + 1) ic->link_up = 0;
+        if (ic->link_right < 0 || ic->link_right == n + 1) ic->link_right = 0;
+        if (ic->link_left < 0 || ic->link_left == n + 1) ic->link_left = 0;
         /* Note: the original walks a chain per direction and copies the first
          * non-negative value it reaches; the loop above is the same result. */
     }
@@ -216,7 +236,7 @@ int IconGrid_Draw(SelectIconGroup *group)
 }
 
 /* NOTATION (inline at every use in the original): DR_TPAGE + SPRT, 7 words. */
-static SPRT *alloc_sprt(DR_TPAGE **mode_out)
+static __attribute__((noinline)) SPRT *alloc_sprt(DR_TPAGE **mode_out)
 {
     u32 *p = g_PrimNext;
     g_PrimNext = p + 7;
@@ -225,7 +245,7 @@ static SPRT *alloc_sprt(DR_TPAGE **mode_out)
     return (SPRT *)(p + 2);
 }
 
-#ifndef VERSUS_CPU   /* select_variants.h (NEW CE 2026-11-19): [0] != 0 while P2 is the VERSUS CPU */
+#ifndef VERSUS_CPU   /* select_variants.h (NEW CE 2026-11-19): [0] != 0 while a VERSUS side is the CPU (bit 4: P1) */
 #define VERSUS_CPU ((volatile unsigned char *)0x8001F7DEu)
 #endif
 
@@ -238,18 +258,22 @@ int IconGrid_DrawCursor(s16 x, s16 y, int p1, int p2)
     TimSprite *f = &SelectUiSprites[6];
     DR_TPAGE *mode;
     SPRT *s;
-    int w = g_SinTable[(g_SelectFrameCounter & 0x3F) * 0x40];
+    int w = g_SinTable[(g_SelectFrameCounter & 0x3F) * 0x40], cpu = VERSUS_CPU[0], k;
 
     s = alloc_sprt(&mode);                                  /* 40x24 frame */
-    /* NEW CE 2026-11-19 (user): P2's blue turns grey while P2 is the CPU (VERSUS without a second controller,
-     * select_variants.h VERSUS_CPU), and blue again once a controller is plugged in. */
+    /* NEW CE 2026-11-19 (user): the CPU side's colour (P2's blue, since 2026-11-22 also P1's pink: select_variants.h
+     * VERSUS_CPU, bit 4 = P1) turns grey, and back once a player takes the side. */
     {
+        int r1 = ((w * 23) >> 11) - 0x76, g1 = ((w * 3) >> 11) + 18, b1 = ((w * 24) >> 13) + 36;
         int r2 = ((w * -5) >> 10) + 60, g2 = (-w >> 8) + 48, b2 = ((w * -7) >> 9) - 0x58;
-        if (VERSUS_CPU[0])
-            r2 = g2 = b2 = (-w >> 8) + 0x50;
-        s->r0 = (u8)((((w * 23) >> 11) - 0x76) * p1 + r2 * p2);
-        s->g0 = (u8)((((w * 3) >> 11) + 18) * p1 + g2 * p2);
-        s->b0 = (u8)((((w * 24) >> 13) + 36) * p1 + b2 * p2);
+        int grey = (-w >> 8) + 0x50;
+        if (cpu & 0x10)
+            r1 = g1 = b1 = grey;
+        else if (cpu)
+            r2 = g2 = b2 = grey;
+        s->r0 = (u8)(r1 * p1 + r2 * p2);
+        s->g0 = (u8)(g1 * p1 + g2 * p2);
+        s->b0 = (u8)(b1 * p1 + b2 * p2);
     }
     s->x0 = x; s->y0 = y;
     s->u0 = f->u; s->v0 = f->v; s->clut = f->clut;
@@ -258,21 +282,15 @@ int IconGrid_DrawCursor(s16 x, s16 y, int p1, int p2)
     OT_LINK(OT_SLOT(0x78), s);
     OT_LINK(OT_SLOT(0x78), mode);
 
-    if (p1) {                                               /* 20x8 tag above, left */
+    /* 20x8 tags above: P1's left (v 0), P2's right (v 8). The original repeats this block for each; one loop since
+     * 2026-11-22 (slot room for the P1 colour above). */
+    for (k = 0; k < 2; k++) {
+        if (!(k ? p2 : p1))
+            continue;
         s = alloc_sprt(&mode);
         s->r0 = s->g0 = s->b0 = 0x80;
-        s->x0 = x; s->y0 = y - 7;
-        s->u0 = f->u + 40; s->v0 = f->v; s->clut = f->clut;
-        s->w = 20; s->h = 8;
-        SetDrawTPage(mode, 1, 1, f->tpage);
-        OT_LINK(OT_SLOT(0x28), s);
-        OT_LINK(OT_SLOT(0x28), mode);
-    }
-    if (p2) {                                               /* 20x8 tag above, right */
-        s = alloc_sprt(&mode);
-        s->r0 = s->g0 = s->b0 = 0x80;
-        s->x0 = x + 22; s->y0 = y - 7;
-        s->u0 = f->u + 40; s->v0 = f->v + 8; s->clut = f->clut;
+        s->x0 = x + k * 22; s->y0 = y - 7;
+        s->u0 = f->u + 40; s->v0 = f->v + k * 8; s->clut = f->clut;
         s->w = 20; s->h = 8;
         SetDrawTPage(mode, 1, 1, f->tpage);
         OT_LINK(OT_SLOT(0x28), s);

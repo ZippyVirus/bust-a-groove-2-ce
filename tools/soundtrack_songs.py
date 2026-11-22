@@ -14,8 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / 'tools/soundtrack_songs.json'
-TAIL_SIZE = 52                  # save tail bytes: [0] format marker, [1 + slot]; record +0x94..+0xC7 (< checksum 0xFC)
-CAPACITY = TAIL_SIZE - 1        # entries
+TAIL_SIZE = 56                  # save tail bytes: [0] format marker, [1 + slot], [CPU_LEVEL_AT]; record +0x94..+0xCB (< checksum 0xFC)
+CPU_LEVEL_AT = 52               # the VERSUS CPU LEVEL box's last level (select_soundtrack/versus_players.c, 2026-11-22; 0 = never set)
+CAPACITY = 51                   # entries ([1 + slot]; TAIL_SIZE - 1 until 2026-11-22, when the tail grew by a word for the CPU level)
 MAX_TRACK = 224                 # Xa_Play refuses tracks >= 224 (80035774 slti s1, 224)
 TAGS = ('US', 'JP', 'KR')
 AFTER_STAGE_CLEAR = 0x80        # picker table default byte, bit 7

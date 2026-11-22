@@ -680,7 +680,8 @@ class Phase2Statuses(Phase2Rules):
                     words = [0x01000000 | (p + 8) & 0xFFFFFF, 0xE100061F, 0x04000000 | nxt, 0x64000000 | shade,
                              xs[i] | 115 << 16, icon_word.get(b, 0x0E4DB6), 21 | 13 << 16]
                     mem += [(p + 4 * k, w, 4) for k, w in enumerate(words)]
-                mem += self.status_mem(0, 3, lvl, 2, 0, 0)
+                mem += self.status_mem(0, 3, lvl, 2, 0, 0) + [(OT, OT_BUF, 4)] + \
+                    [(OT_BUF + 4 * i, 0x00FFFFFF, 4) for i in range(8)]
                 m = self.call('Combat_Row', (0, SEQ_AT, at), mem)
                 for i, b in enumerate(seq):
                     p = at + 28 * i
@@ -689,9 +690,28 @@ class Phase2Statuses(Phase2Rules):
                     self.assertEqual(m.r(p + 12, 4) & 0xFFFFFF, want_shade, ('shading',) + case)
                     tex = icon_word[opposite[b]] if lvl == 2 and b in opposite else icon_word.get(b, 0x0E4DB6)
                     self.assertEqual(m.r(p + 20, 4), tex, ('rotated arrows',) + case)
+        for kd in (0, 1):                               # the green band: steady while up, pulsing while down
+            for clock in (0, 5, 11):
+                mem = self.status_mem(0, 3, 2, 2, 0, 0, kd) + [(SEQ_AT, 0x1000, 2), (SEQ_AT + 2, 0, 2),
+                    (PRIM, PRIM_BUF, 4), (OT, OT_BUF, 4), (XA, clock, 4), (FRAME_STEP, 1, 4), (GAME_TYPE, 1, 2),
+                    (ACTIVE, 0, 1), (OVERRIDE, 0xFF, 1)] + [(OT_BUF + 4 * i, 0x00FFFFFF, 4) for i in range(8)] + \
+                    [(0x8017B000 + 4 * k, w, 4) for k, w in enumerate([0x01ABCDEF, 0xE100061F, 0x04ABCDEF,
+                                                                       0x64404040, 200 | 115 << 16, 0, 0])]
+                m = self.call('Combat_Row', (0, SEQ_AT, 0x8017B000), mem)
+                b = (clock * 3) & 63
+                g = 0x78 + 2 * (b if b < 32 else 63 - b) if kd else 0xB0
+                head = m.r(OT_BUF + 12, 4) | 0x80000000
+                self.assertEqual(m.r(head + 4, 4) >> 24, 0xE1, ('mode first', kd, clock))
+                tile = m.r(head, 4) & 0xFFFFFF | 0x80000000
+                self.assertEqual(m.r(tile + 4, 4), 0x62000000 | g << 8 | g >> 2, (kd, clock))
+                self.assertEqual(m.r(tile + 8, 4), 0x1E | 0x70 << 16)
+                self.assertEqual(m.r(0x8017B000 + 12, 4), 0x64404040 if kd else 0x64808080,
+                                 ('the rewrite only while up', kd))
         for r, slips in ((0, True), (999, False)):
             mem = self.status_mem(0, 3, 2, 2, 0, 0) + [(SEQ_AT, 0, 2), (FRAME_STEP, 1, 4), (GAME_TYPE, 1, 2),
-                                                        (ACTIVE, 0, 1), (OVERRIDE, 40, 1), (SA + 0x10, 1, 1)]
+                                                        (ACTIVE, 0, 1), (OVERRIDE, 40, 1), (SA + 0x10, 1, 1),
+                                                        (PRIM, PRIM_BUF, 4), (OT, OT_BUF, 4)] + \
+                [(OT_BUF + 4 * i, 0x00FFFFFF, 4) for i in range(8)]
             m = M.Machine(self.gf, self.main, entry=self.sym['Combat_Row'], stop=M.RET, extra=self.extra)
             m.run(dict(mem=mem, regs={M.R.UC_MIPS_REG_A0: 0, M.R.UC_MIPS_REG_A1: SEQ_AT, M.R.UC_MIPS_REG_A2: 0x8017B000}),
                   [r])
@@ -1050,10 +1070,27 @@ class Phase4Traps(Phase2Statuses):
             mem.append((HIST + victim * 0x4A0 + ((20 - age) % 148) * 8 + 2, bits, 2))
         return mem
 
+    ICONS = 0x8017B000
+
+    def bar_icons(self, victim, n):
+        """The row's icon packets as Hud_DrawCommandRow leaves them (2026-11-22: the marked button is spliced into
+        this list): per icon a DR_TPAGE and a SPRT, final button first at frame x + 0xAD, then 30 and 28 px apart."""
+        mem, END, x = [], 0x00ABCDEF, (0x11D if victim else 0x1E) + 0xAD
+        for i in range(n):
+            a = self.ICONS + 28 * i
+            nxt = (a + 28) & 0xFFFFFF if i + 1 < n else END
+            mem += [(a + 4 * k, w, 4) for k, w in enumerate(
+                [0x01000000 | (a + 8) & 0xFFFFFF, 0xE100063F, 0x04000000 | nxt, 0x64808080, x | 0x73 << 16,
+                 0x0E4DB6, 21 | 13 << 16])]
+            x -= 30 if i == 0 else 28
+        return mem
+
     def row(self, victim, prof, rand=(), **kw):
         m = M.Machine(self.gf, self.main, entry=self.sym['Combat_Row'], stop=M.RET, extra=self.extra)
-        m.run(dict(mem=self.row_mem(victim, prof, **kw), regs={M.R.UC_MIPS_REG_A0: victim,
-                                                               M.R.UC_MIPS_REG_A1: SEQ_AT}), list(rand))
+        seq = kw.get('seq', ())
+        m.run(dict(mem=self.row_mem(victim, prof, **kw) + self.bar_icons(victim, len(seq)),
+                   regs={M.R.UC_MIPS_REG_A0: victim, M.R.UC_MIPS_REG_A1: SEQ_AT, M.R.UC_MIPS_REG_A2: self.ICONS}),
+              list(rand))
         b = self.combat + 16 * victim
         return m, dict(st=m.r(b + 10, 1), bars=m.r(b + 12, 1), budget=m.r(b + 4, 2), purify=m.r(b + 13, 1),
                        fx=m.r(b + 8, 1), score=m.r(SCORE + 4 * victim, 4), meter=m.r(b, 2),
@@ -1161,9 +1198,43 @@ class Phase4Traps(Phase2Statuses):
             # a command whose only free face/arrow is this button, for the 'any' kind (Tsutomu), Mix mode
             seq = [b for b in (0x1000, 0x2000, 0x4000, 0x8000, 0x10, 0x20, 0x40, 0x80) if b != 1 << bit]
             m, got = self.row(0, 'tsutomu', key=900, budget=900, purify=2, mode=1, seq=seq, clock=905)
-            self.assertEqual(got['prim'], PRIM_BUF + 4 * 21, 'slash quad, icon, page, two tiles')
-            icon = PRIM_BUF + 4 * 6                                # after the 6-word slash quad
-            self.assertEqual(m.r(icon + 12, 4), native_word, hex(1 << bit))
+            self.assertEqual(got['prim'], PRIM_BUF + 4 * 17, 'icon, page, two halo tiles, halo page')
+            self.assertEqual(m.r(PRIM_BUF + 12, 4), native_word, hex(1 << bit))
+
+    def test_marker_glows_inside_the_bar(self):
+        """2026-11-22 (user): the marked button sits inside the command bar (left of the command; just left of the bar
+        when the command fills it), bright red with the stock circles' pulse over an additive red halo, spliced into
+        the row's list after its first page: halo page (abr 1), two halo tiles, the row's page again, the icon, then
+        the row's first SPRT. Sprung: dark grey, no halo."""
+        for n, sprung, clock in ((2, 0, 0), (6, 0, 24), (7, 0, 8), (2, 1, 0)):
+            seq = [0x20] + [0x1000] * (n - 1)
+            m, got = self.row(0, 'strike', key=900, budget=900, purify=2 | sprung, seq=seq, clock=clock)
+            chain = []
+            a = self.ICONS
+            while a & 0xFFFFFF != 0xABCDEF and len(chain) < 12:
+                a |= 0x80000000
+                tag = m.r(a, 4)
+                chain.append([m.r(a + 4 * (k + 1), 4) for k in range(tag >> 24)])
+                a = tag & 0xFFFFFF
+            case = (n, sprung, clock, [[hex(w) for w in c] for c in chain])
+            lens = [len(c) for c in chain]
+            if sprung:
+                self.assertEqual(lens[:4], [1, 1, 4, 4], ('page, page again, icon, the row SPRT',) + case)
+                icon = chain[2]
+                self.assertEqual(icon[0], 0x64303030, ('grey',) + case)
+            else:
+                self.assertEqual(lens[:7], [1, 1, 3, 3, 1, 4, 4], case)
+                self.assertEqual(chain[1][0], 0xE100063F & ~0x60 | 0x20, ('additive halo',) + case)
+                self.assertEqual(chain[4][0], 0xE100063F, ("the row's page again",) + case)
+                k = (0, 1, 2, 3, 2, 1)[(clock >> 3) % 6]
+                icon = chain[5]
+                self.assertEqual(icon[0], 0x64000000 | (0x30 + 8 * k) << 16 | (0x30 + 8 * k) << 8 | 0xFF,
+                                 ('bright red, pulsing',) + case)
+                self.assertEqual(chain[2][0], 0x62000000 | 0x28 + 0x10 * k, case)
+            left = 0x1E + 0xAD - 30 - 28 * (n - 2)
+            want = 0x1E + 4 if 0x1E + 28 <= left else left - 26
+            self.assertEqual(icon[1] & 0xFFFF, want, ('inside the bar unless it is full',) + case)
+            self.assertEqual(icon[1] >> 16, 0x73, case)
 
 
 # ---- P4 group B (2026-11-22): command transformations (decomp/combat_fx/combat_fx_module.c) --------------------

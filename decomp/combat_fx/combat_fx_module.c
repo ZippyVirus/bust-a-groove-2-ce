@@ -204,10 +204,12 @@ static __attribute__((unused)) u32 *words(int n)
 }
 
 /* Put packet q (n words, its tag written here) into the row's list right after the icon's DR_TPAGE p, so it is
- * drawn with the icon (after the row's frame, before the icon's SPRT at p + 2). */
+ * drawn with the icon (after the row's frame, before the icon's SPRT at p + 2). q goes before whatever p linked to,
+ * so several splices on one icon all stay in the list, the last one drawn first (2026-11-22; until then q linked to
+ * p + 2 directly, which kept only the last of several). */
 static __attribute__((unused)) void splice(u32 *p, u32 *q, int n)
 {
-    q[0] = (u32)(n - 1) << 24 | ((u32)(p + 2) & 0xFFFFFF);
+    q[0] = (u32)(n - 1) << 24 | (p[0] & 0xFFFFFF);
     p[0] = (p[0] & 0xFF000000) | ((u32)q & 0xFFFFFF);
 }
 
@@ -268,9 +270,9 @@ static int false_cues(int side, int two)
  *     (PadJudge_CountCommandSteps), so one trap press does not by itself break the command. The trap adds its own
  *     small penalty: points (status.trap.penalty per strength, not below 0) and, for a profile with meter_penalty,
  *     meter. At most once per command, so a trap's whole cost is bounded by its command count.
- *   - It is shown with the command, from the moment the row shows it: the button's own icon on a red frame,
- *     crossed by a red slash (a thin quad), left of the row's frame (a symbol and a border, not colour alone). It greys out
- *     when sprung.
+ *   - It is shown with the command, from the moment the row shows it: since 2026-11-22 the button's own icon inside
+ *     the bar, left of the command, glowing bright red over a red halo (draw() below); dark grey once sprung. Until
+ *     then it sat left of the row's frame on a red frame crossed by a red slash.
  *   - Kinds (profile flags bits 2-3):
  *       0 an arrow the command does not use (Strike, Foot Trap);
  *       1 a face button (Shorty, Candy Trap);
@@ -319,31 +321,49 @@ static const u8 Icon[8][4] = {
     {0xB6, 0x4D, 0x80 | 4, 0x0E}, {0xD8, 0x40, 3, 0}, {0x80, 0x4D, 3, 0}, {0xCC, 0x4D, 0x80 | 4, 0x0E},
     {0xAC, 0x40, 9, 0}, {0x80, 0x40, 9, 3}, {0xC2, 0x40, 9, 1}, {0x96, 0x40, 9, 2}};
 
-/* linked front to back: the last packet linked into the slot is drawn first */
-static void draw(int side, int b, int sprung)
+static int length(const u16 *a)
 {
+    int n = 0;
+    while (a[n])
+        n++;
+    return n;
+}
+
+/* The marked button (user, 2026-11-22: "inside the command bar, glowing a bright red, like how the attack balls
+ * glow"; until then its icon sat left of the bar on a red frame, crossed by a slash). It is the button's own icon,
+ * inside the bar left of the command (just left of the bar when the command fills it), modulated bright red and
+ * pulsing with the stock circles' own steps (0,1,2,3,2,1, one about every 8 ticks), over an additive red halo of two
+ * soft rectangles; dark grey without a halo once sprung. Spliced into the row's own list right after its first
+ * icon's page (drawn after the bar's frame, so on top of it): halo page (additive), halo, the row's page again, the
+ * icon, then the row's icons. */
+static void draw(int side, int b, int sprung, u32 *icons, int n)
+{
+    static const u8 step[6] = {0, 1, 2, 3, 2, 1};
     const u8 *e = Icon[b < 8 ? b - 4 : b - 8];
-    /* left of the row's frame, on the row's line: above the final button it covered the native JAMMER / DODGE hint
-     * (runtime 2026-11-22) */
-    int x = (side ? 0x11D : 0x1E) - 24, y = 0x71 + 2;
-    int rel = !(e[2] & 0x80);
-    u32 red = sprung ? 0x404040 : 0x1818D0, *p;
-    p = packet(6);                                /* the slash: a 3-pixel flat quad (POLY_F4) corner to corner; GPU */
-    p[1] = 0x28000000 | red;                      /* lines (LINE_F2) did not show in DuckStation, 2026-11-22 */
-    p[2] = (u16)x | y << 16;
-    p[3] = (u16)(x + 3) | y << 16;
-    p[4] = (u16)(x + 18) | (y + 13) << 16;
-    p[5] = (u16)(x + 21) | (y + 13) << 16;
-    p = packet(5);                                /* the icon */
-    p[1] = 0x64000000 | (sprung ? 0x303030 : 0x808080);
-    p[2] = (u16)x | y << 16;
-    p[3] = (u8)(e[0] + (rel ? g_HudSprites[0].u : 0)) | (u8)(e[1] + (rel ? g_HudSprites[0].v : 0)) << 8 |
+    int rel = !(e[2] & 0x80), k = step[(g_XaClock >> 3) % 6], bar = side ? 0x11D : 0x1E;
+    int left = (s16)icons[7 * (n - 1) + 4], y = (s16)(icons[4] >> 16), x = bar + 28 <= left ? bar + 4 : left - 26;
+    u32 *q = words(5);
+    q[1] = 0x64000000 | (sprung ? 0x303030 : (0x30u + 8 * k) << 16 | (0x30u + 8 * k) << 8 | 0xFF);
+    q[2] = XY(x, y);
+    q[3] = (u8)(e[0] + (rel ? g_HudSprites[0].u : 0)) | (u8)(e[1] + (rel ? g_HudSprites[0].v : 0)) << 8 |
            (u32)(u16)(g_HudSprites[e[2] & 15].clut + e[3] * 0x40) << 16;
-    p[4] = 0x15 | 0x0D << 16;
-    p = packet(2);                                /* its texture page, as the row sets it (SetDrawTPage 1, 1) */
-    p[1] = 0xE1000600 | (g_HudSprites[0].tpage & 0x9FF);
-    tile(x, y, 0x15, 0x0D, 0x101010);             /* dark inside */
-    tile(x - 2, y - 2, 0x19, 0x11, red);          /* the frame */
+    q[4] = 0x15 | 0x0D << 16;
+    splice(icons, q, 5);
+    q = words(2);
+    q[1] = icons[1];                              /* the row's page, for the icon and the row after it */
+    splice(icons, q, 2);
+    if (sprung)
+        return;
+    for (b = 0; b < 2; b++) {                     /* the halo: an outer and an inner additive rectangle */
+        q = words(4);
+        q[1] = 0x62000000 | (0x28u + 0x10 * k);      /* red only; the inner one doubles the centre */
+        q[2] = XY(x - 6 + 3 * b, y - 5 + 3 * b);
+        q[3] = (33 - 6 * b) | (23u - 6 * b) << 16;
+        splice(icons, q, 4);
+    }
+    q = words(2);
+    q[1] = (icons[1] & ~0x60u) | 0x20;            /* additive blending (abr 1) for the halo */
+    splice(icons, q, 2);
 }
 
 static void spring(int victim, CombatSide *D)
@@ -363,8 +383,9 @@ static void row(int victim, const u16 *seq, u32 *icons)
     MATCH_BSS;
     CombatSide *D = &CE_Combat[victim];
     SideAnim *A = &g_SideAnim[victim];
-    (void)icons;
     u32 key = (u16)A->field_0x00;
+    if (D->kd_bars)
+        return;
     int bit = trap_button(victim, seq, key >> 2);
     if (key != D->status_budget) {                /* a new command on the row */
         if ((D->purify & 2) && !--D->status_bars) {
@@ -405,7 +426,8 @@ static void row(int victim, const u16 *seq, u32 *icons)
             }
         }
     }
-    draw(victim, bit - 1, D->purify & 1);
+    if (seq[0])
+        draw(victim, bit - 1, D->purify & 1, icons, length(seq));
     if ((P->flags & 0x40) && D->status_level == 1 && !(D->purify & 1))
         false_cues(victim, 0);                    /* Pop Quiz (P4 group C): the false 4th-beat pulse as well */
 }
@@ -519,7 +541,7 @@ static void row(int victim, const u16 *seq, u32 *icons)
     static const u8 slip[2] = {CB_CPU_TRANSFORM_SLIP_0, CB_CPU_TRANSFORM_SLIP_1};
     int kind = KIND(D), n = length(seq), i;
     const u16 *was = 0;
-    if (!(D->purify & 1))
+    if (!(D->purify & 1) || D->kd_bars)
         return;
     cpu_slip(victim, slip[D->status_level - 1]);  /* a CPU cannot read the change */
     if (kind == 1)
@@ -612,6 +634,8 @@ static void row(int victim, const u16 *seq, u32 *icons)
     static const u8 slip[2] = {CB_CPU_INTERFERE_SLIP_0, CB_CPU_INTERFERE_SLIP_1};
     u32 key = (u16)g_SideAnim[victim].field_0x00;
     int kind = KIND(D), heavy = D->status_level - 1, n = length(seq), i, shake = 0, a = 0, b = 0;
+    if (D->kd_bars)
+        return;
     if (key != D->status_budget) {                /* a new command on the row */
         if ((D->purify & 2) && !--D->status_bars) {
             end(D);
@@ -674,7 +698,18 @@ static void row(int victim, const u16 *seq, u32 *icons)
     /* the opposite of Up, Right, Down, Left: its icon's u (v 0x40) and CLUT row of sheet 9 (Hud_DrawCommandRow) */
     static const u8 flip[4][2] = {{0xC2, 1}, {0x96, 2}, {0xAC, 0}, {0x80, 3}};
     u16 x[8];
-    int n = 0, i, b;
+    int n = 0, i, b = (g_XaClock * 3) & 63, g = D->kd_bars ? 0x78 + 2 * (b < 32 ? b : 63 - b) : 0xB0;
+    u32 *q;
+    /* the green band over the row (moved from meter_hud.c cues, 2026-11-22): pulsing while the victim is down and
+     * waits to get up, steady while the transformed commands show; half-blended, under the row */
+    q = packet(4);
+    q[1] = 0x62000000 | g << 8 | g >> 2;
+    q[2] = XY(victim ? 0x11D : 0x1E, 0x70);
+    q[3] = 0xC4 | 0x10 << 16;
+    q = packet(2);
+    q[1] = 0xE1000200 | (g_HudSprites[0].tpage & 0x1FF);
+    if (D->kd_bars)
+        return;
     cpu_slip(victim, slip[D->status_level - 1]);
     for (; seq[n] && n < 8; n++)
         x[n] = icons[7 * n + 4];

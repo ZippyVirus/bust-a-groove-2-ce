@@ -14,6 +14,7 @@ class PoolVariantShading(unittest.TestCase):
         u=Uc(UC_ARCH_MIPS,UC_MODE_MIPS32|UC_MODE_LITTLE_ENDIAN);u.mem_map(0,0x200000)
         def put(a,value,n=4):u.mem_write(a&0x1fffff,(value&((1<<(n*8))-1)).to_bytes(n,'little'))
         u.mem_write(V.PACKAGE_ADDR&0x1fffff,self.blob)
+        for at,part in V.EXT_PARTS:u.mem_write(at&0x1fffff,part)   # sections ext1..ext3 (pool_bit is in ext3 since 2026-11-22)
         header=struct.unpack_from('<8I',self.blob);state=header[5]
         put(state+2+side,object,1);put(state+4+side,variant,1)
         globals={k:int(v,16) for k,v in self.report['globals'].items()}

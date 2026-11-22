@@ -59,8 +59,10 @@ class Edits(unittest.TestCase):
         for name, (base, data) in plan().data.items():
             # Overlays loaded into Stage Play's own slot (Mode 1, Game Flow, Title and Options, Character Select)
             # are never resident with it, so their words at the cave's addresses are their own code (Mode 1's
-            # branch at 800922CC; the combat rebalance's compiled Game Flow branch at 8009268C, 2026-11-20).
-            if name != E.STAGE_PLAY and base == stage_base:
+            # branch at 800922CC; the combat rebalance's compiled Game Flow branch at 8009268C, 2026-11-20;
+            # CharacterSelect_LoadUnlocks' loop at 800927A8 since 2026-11-21's RANDOM cell).
+            if name != E.STAGE_PLAY and (base == stage_base or name == 'Mode 1' or (
+                    base <= E.CAVE and E.CAVE_END <= base + len(data) and name != 'Main Executable')):
                 continue
             if name == E.STAGE_PLAY:
                 data = bytearray(data)

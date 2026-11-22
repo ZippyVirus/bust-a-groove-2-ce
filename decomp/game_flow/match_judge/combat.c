@@ -182,7 +182,7 @@ void Combat_Row(int side, const u16 *seq, u32 *icons)
 {
     CombatSide *D = &CE_Combat[side];
     CombatFx *m = status_fx(D);
-    if (m && !D->kd_bars)
+    if (m)                                        /* a downed victim too (2026-11-22): the hooks check kd_bars */
         m->row(side, seq, icons);
 }
 

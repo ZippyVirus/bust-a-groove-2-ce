@@ -53,6 +53,17 @@ ROBO1_PREVIEW = 0x800F5E00         # Robo-Z (BAG1) stage preview TIM after Capoe
 FIRST_GROOVE_PIXELS = 0x800D9100   # 1st Groove texels (1056 B) in the gap after the Heat portrait (ends 800D90A0)
 NAME_IMAGE_PIXELS = 0x800D9520     # name image texels (164x28 4bpp, 2296 B) after the 1st Groove texels (NEW CE 2026-11-16)
                                    # (moved out of the package 2026-11-15: the package had no room for name crops)
+# NEW CE 2026-11-21 (the RANDOM cell and the portrait marks outgrew the package's room before HEAT1_PREVIEW): two more
+# pieces of the same link, functions in sections .text.ext1 / .text.ext2. ext1 is the 584 bytes after Heat (BAG1)'s
+# preview (ends 800CFDB8), which held the package's runtime CLUT buffer until then (select_soundtrack.PORTRAIT_CLUT, moved
+# out of the row); ext2 is the tail after Gas-O's select label (gaso_select: the label block, its rect and 88 x 34 bytes, ends 800CB178); ext3 is the
+# RAM of rows 1..12 of Heat's portrait TIM, which are blank (index 0, the art is bottom-aligned): the upload sends row 0
+# for all 13 blank rows (select_variants.c upload_portrait, HEAT_BLANK), so only row 0 of them is in the row.
+HEAT_BLANK = 13                    # select_variants.c HEAT_BLANK: 240 - 227
+HEAT_KEEP = 0x220 + 152            # the TIM's header, CLUT and pixel row 0
+EXT_SECTIONS = {'.ext1': (0x800CFDB8, 0x800D0000), '.ext2': (0x800CB178, PACKAGE_ADDR),
+                '.ext3': (HEAT_PORTRAIT + HEAT_KEEP, HEAT_PORTRAIT + 0x220 + HEAT_BLANK * 152)}
+EXT_PARTS = []                     # [(address, bytes)] of the last compile_package, for attach()
 GASO_PORTRAIT = 0x800DD000         # supplied Gas-O art, top-aligned in the fixed 152x240 TIM slot (2026-11-03)
 GASO_CROP_LEFT, GASO_CROP_BOTTOM = 66, 540   # source pixels: the portrait window ends at the upper leg
 # Named stage previews stored in this row: registry name -> (address, registered port, builder module)
@@ -78,7 +89,9 @@ FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abica
 # Main Executable routines (code is never moved by the relink) and the routine in Character Select.
 ROUTINES = dict(LoadImage=0x80048234, LoadImage2=0x8004A6A4, Font_DrawText=0x8001F970,
                 Font_TextWidth=0x8001FD40, Sfx_Play=0x8002D230, VSync=0x8004010C,
-                PolyFT4_DrawRect=0x80095830)
+                PolyFT4_DrawRect=0x80095830,
+                rand=0x8004B5DC, Profile_FormatText=0x80093D90,   # NEW CE 2026-11-21: the RANDOM cell
+                Portrait_Upload=0x80092100)                      # NEW CE 2026-11-22: VERSUS P2 (versus_p2)
 # Studio addresses of Main Executable globals; the package uses their relinked addresses.
 GLOBALS = dict(LINKED_PAD=0x8005FD60, LINKED_PLAYER_CHARACTER=0x8005FB90,
                LINKED_FONT_TABLES=0x8005F7A8, LINKED_FONT_SHEETS=0x80052048,
@@ -86,7 +99,8 @@ GLOBALS = dict(LINKED_PAD=0x8005FD60, LINKED_PLAYER_CHARACTER=0x8005FB90,
                LINKED_PLAYER_COSTUME=0x8005FB58, LINKED_ORDERING_TABLE=0x8006EE88,
                LINKED_GAME_TYPE=0x8005E6A4, LINKED_CHALLENGER=0x8005FB71, LINKED_CE_MARKER=0x8002ED48,
                LINKED_ACTIVE_SIDE=0x8005FBB8,
-               LINKED_SIN_TABLE=0x8004F800, LINKED_POOL_ENTRIES=0x8005E9A8, LINKED_SELECT_OBJECTS=0x8005EEC0)
+               LINKED_SIN_TABLE=0x8004F800, LINKED_POOL_ENTRIES=0x8005E9A8, LINKED_SELECT_OBJECTS=0x8005EEC0,
+               LINKED_VERSUS_CPU=0x8001F7DE)   # NEW CE 2026-11-22: select_variants.h VERSUS_CPU (versus_p2)
 
 
 def registry_path():
@@ -365,7 +379,8 @@ def compile_package(families, variants, stage_flags=None):
         objects.append(str(obj))
     script = WORK / 'select_variants.ld'
     script.write_text(''.join(f'{k} = 0x{v:08X};\n' for k, v in ROUTINES.items()) +
-                      'SECTIONS {\n'
+                      'SECTIONS {\n' +
+                      ''.join(f' {name} 0x{lo:08X} : {{ *(.text{name}*) }}\n' for name, (lo, _) in EXT_SECTIONS.items()) +
                       f' .text 0x{PACKAGE_ADDR:08X} : {{ KEEP(*(.header)) *(.text*) *(.rodata*) *(.data*) }}\n'
                       ' .bss : { *(.bss*) *(.sbss*) *(COMMON) }\n'
                       ' /DISCARD/ : { *(.comment) *(.MIPS.*) *(.reginfo) *(.pdr) *(.gnu.*) *(.note*) }\n}\n')
@@ -381,6 +396,14 @@ def compile_package(families, variants, stage_flags=None):
     bss = [l.split() for l in head.splitlines() if ' .bss ' in l]
     bss_end = int(bss[0][3], 16) + int(bss[0][2], 16) if bss else 0
     blob = code.read_bytes()
+    EXT_PARTS.clear()
+    for name, (lo, hi) in EXT_SECTIONS.items():
+        part = WORK / f'select_variants{name}.bin'
+        subprocess.run([tool('objcopy'), '-O', 'binary', '-j', name, str(elf), str(part)], check=True)
+        data = part.read_bytes() if part.exists() else b''
+        if lo + len(data) > hi:
+            raise ValueError(f'select variants section {name}: {len(data)} bytes, room {hi - lo} at 0x{lo:08X}')
+        EXT_PARTS.append((lo, data))
     total = max(len(blob), bss_end - PACKAGE_ADDR)
     blob += bytes(total - len(blob))                      # .bss is zero on the disc
     if PACKAGE_ADDR + len(blob) > HEAT1_PREVIEW:
@@ -418,12 +441,22 @@ def attach(row):
     blob, report = build()
     print(f"select variants: {report['registry']} ({'FIXTURE' if report['fixture'] else 'release'}), "
           f"{len(blob)} bytes at 0x{PACKAGE_ADDR:08X}; dropped {len(report['dropped'])} unavailable variants")
+    for address, data in EXT_PARTS:                       # ext2, between Gas-O's label and the package
+        if address < PACKAGE_ADDR and data:
+            if ROW_BASE + len(row) > address:
+                raise ValueError(f'row 212 runs into select variants section at {address:08X}')
+            row = row + bytes(address - ROW_BASE - len(row)) + data
     row = row + bytes(PACKAGE_OFFSET - len(row)) + blob
     parts = [(address, named_preview(name)) for name, (address, _, _) in NAMED_PREVIEWS.items()]
-    parts.append((HEAT_PORTRAIT, heat_portrait()))
+    heat = heat_portrait()
+    if any(heat[0x220:0x220 + HEAT_BLANK * 152]):
+        raise ValueError(f'Heat portrait: the top {HEAT_BLANK} rows must be blank (index 0); section ext3 uses rows 1..')
+    parts.append((HEAT_PORTRAIT, heat[:HEAT_KEEP]))
+    parts.append((HEAT_PORTRAIT + 0x220 + HEAT_BLANK * 152, heat[0x220 + HEAT_BLANK * 152:]))
     parts.append((GASO_PORTRAIT, gaso_portrait()))
     parts.append((FIRST_GROOVE_PIXELS, label_texture()))
     parts.append((NAME_IMAGE_PIXELS, name_image_robo_z()))
+    parts += [(address, data) for address, data in EXT_PARTS if address > PACKAGE_ADDR]   # ext1 (ext2: before the package)
     import select_soundtrack                              # the SOUNDTRACK screen (CE marker 5), NEW CE 2026-11-18
     parts += select_soundtrack.attach_parts()
     for address, data in sorted(parts):

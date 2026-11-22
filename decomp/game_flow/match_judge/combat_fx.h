@@ -31,8 +31,8 @@ typedef struct CombatFx {
     int  (*points)(int victim, int points, int cmd); /* D6e, the victim's award while this module's status is on it */
     int  (*gain)(int victim, int q8);                /* the victim's meter gain while this module's status is on it */
     void (*bar)(int victim);                         /* end of every bar while this module's status is on it */
-    /* every frame the victim's command row is drawn while this module's status is on it and the victim is up,
-     * right after the row's draw: `seq` is the offered command (final button first, 0-terminated), as the native
+    /* every frame the victim's command row is drawn while this module's status is on it (a downed victim's too
+     * since 2026-11-22, for Gravity's waiting band: every hook checks kd_bars itself), right after the row's draw: `seq` is the offered command (final button first, 0-terminated), as the native
      * tables hold it; `icons` the row's first packet (Hud_DrawCommandRow: one 7-word DR_TPAGE + SPRT packet per
      * icon, final button first). P4 group A (2026-11-22): the trap marks, reads and draws here; group B: the
      * presentation changes (wobble, shrink) rewrite the icons and the command changes mark theirs */

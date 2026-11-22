@@ -269,7 +269,7 @@ class Versus(unittest.TestCase):
         import soundtrack_pick
         cls.SS = SS
         cls.parts = SS.compile_package(work=S.ROOT / 'BAG2_build/generated/select_soundtrack/test')
-        cls.resident = SS.RESIDENT[0]
+        cls.resident = [(SS.GAPS[n][0], SS.RESIDENT[n]) for n in SS.RESIDENT_GAPS]   # gaps r, q, s, t (2026-11-22)
         cls.g = {k: relayout.linked(v) for k, v in SS.GLOBALS.items()}
         cls.song_ram = soundtrack_pick.song_ram()
         cls.lists = SS.stage_lists()
@@ -278,7 +278,8 @@ class Versus(unittest.TestCase):
         m = Machine()
         for a, data in self.parts:
             m.blob(a, data)
-        m.blob(self.SS.GAPS[self.SS.RESIDENT_GAP][0], self.resident)
+        for a, data in self.resident:
+            m.blob(a, data)
         m.hooks = {v: k for k, v in self.SS.ROUTINES.items()}
         m.put(0x80052E10, 0x80180000)                       # g_PrimNext
         m.put(self.g['LINKED_ORDERING_TABLE'], 0x80170000)

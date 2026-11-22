@@ -1051,6 +1051,69 @@ acted:
 - Kelly (1G): `20261122T212716Z_855a31bb`: interference level 1, 2 commands (the shared kelly row, through her own module; without it a roster slot gets the generic row and no status).
 - Not run: Strike (1G) and Hiro (1G), which share their counterparts' rows; their modules installed (build log).
 
+## Glows and the candidate merge (2026-11-22)
+
+**User request:**
+- JAMMER R1 glows bright blue with a moving shine when a heavy is ready (both balls full).
+- Forbidden inputs sit inside the command bar and glow bright red "like how the attack balls glow".
+- Then merge candidate into this branch before building and committing.
+
+**What the balls' glow is.** The stock circles step through four glowing palette rows: CE_StockTables steps
+0,1,2,3,2,1, one about every 12 frames. A glyph sprite cannot use those palette rows, so both new glows use the same
+6-step cycle as a colour pulse (one step every 8 XA ticks).
+
+**JAMMER R1** (`meter_hud.c` `Meter_HintLabel`):
+- While `attack_stock >= 2` the word and binding are drawn bright blue (4 pulse colours).
+- An additive halo of the same glyphs at 1.125x sits under them. At 1.25x it read as a doubled outline at runtime.
+- A 7-texel additive slice of the glyphs sweeps across the letters as a shine.
+- The hint's drawing moved out of `timing_display.c` `action_label`, because the HUD unit's fixed slots were full;
+  `action_label` keeps the binding choice and bounce.
+- PARRY and DODGE are unchanged.
+
+**Forbidden input** (`combat_fx_module.c` trap `draw`):
+- The button's own icon sits inside the bar, left of the command (just left of the bar for a 7-button command).
+- It is modulated bright red with the pulse, over two additive red halo rectangles; dark grey once sprung.
+- It is spliced into the row's own packet list, so it draws over the bar.
+- `splice()` now chains onto the icon's current link: until then several splices on one icon kept only the last.
+  The existing single uses are unchanged.
+- The slash-and-frame marker is gone.
+- The spec's "do not rely on colour alone" is met by its place outside the command plus the glow and halo. This
+  layout is the user's own request.
+
+**Space** (pool 58,684 / 58,924, SPACE.md):
+- Gravity's green band moved from `meter_hud.c` cues into Pander's module.
+- To keep its pulse while the victim is down, `Combat_Row` now calls the hook while down too; every row hook
+  checks `kd_bars` itself.
+
+**Merge of local candidate-20261110 (c01f286, 8 commits: VERSUS against the CPU, select screen round 2, CPU
+emblem):**
+- `edits.json`:
+  - merged per component: candidate's for the four components only it changed (Main Executable, Character Select,
+    Select Extension, CE Select Assets and Hooks), this branch's for the rest;
+  - Game Flow is this branch's: candidate's only Game Flow change was its in-place pad-check rewrite at 80097384.
+    That routine is compiled C here (`retry_menu.c` `Pad_PressedConnected`), now with the same rule (VERSUS_CPU[0]
+    = 2: controller 1 alone).
+- `tools/versus_cpu_pad_check.py` now rewrites only the executable's copy.
+- `test_versus_cpu_pad_check.CompiledGameFlowCopy` checks the C copy against the executable copy in every case.
+- `test_ending_ws_bars`: both sides' exceptions kept.
+- The C-source receipt was refreshed offline (`ce_c.py compile` + `notes/arcade_songs_20261118/c_import_offline.py`;
+  0 regions, candidate's C bytes were already in its edits.json).
+
+**Build** `BAG2_build/tests/combat-rebalance-h`: CRC32 0236FC89, SHA-256 `6e0fe3dd...2a50e5258`, port gate 945 OK,
+BAG1 compatibility checks passed. Log: `logs/build_glow_merge2_20261122.log`; the first build log was overwritten by
+a run that stopped early.
+
+**Runtime (image h, cold boots; test-only RAM writes in `runtime/glow_shots.py`: meter and `attack_stock`, a trap
+status):**
+- `glow_jammer_sheet.png` / `glow_jammer_zoom.png`: bright blue JAMMER R1 with its pulse, halo and the shine on a
+  different letter in each frame.
+- `glow_trap_sheet.png`: Strike's marked arrow inside the bar, red and pulsing.
+- `glow_before_sheet.png`: the look before.
+
+**Not checked:**
+- VERSUS with one controller on this merged image: the gate's unit tests cover the pad rule; no runtime run.
+- The candidate's select-screen changes were not re-run here.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

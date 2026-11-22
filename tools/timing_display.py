@@ -63,7 +63,7 @@ SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT + _A + _C + ['-fno-ivopts', '-fno-tr
            HUD_POPUPS: REBUILT + _C + _D + ['-fno-tree-ter'],
            MATCH_FLOW: REBUILT + _B + _C + _E + ['-fno-tree-dominator-opts'],
            RETRY_MENU: REBUILT, COMBAT: REBUILT + ['-fno-inline-functions-called-once'] + _A + _C,
-           METER_HUD: REBUILT + ['-fno-inline-small-functions'] + _A + _C + ['-fno-tree-tail-merge'],
+           METER_HUD: REBUILT + ['-fno-inline-small-functions'] + _A + _C + ['-fno-tree-tail-merge', '-fno-tree-loop-im'],
            MATCH_FRAME: REBUILT + _A + _C + ['-fno-tree-sink', '-fno-caller-saves', '-fno-tree-tail-merge'],
            MATCH_SETUP: REBUILT + _A + _C + _D, MATCH_LOAD: REBUILT + _A}
 WORK = ROOT / 'BAG2_build/generated/timing_display'

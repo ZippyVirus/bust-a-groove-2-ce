@@ -89,6 +89,7 @@ extern u32 TimingGauge_TimeToX(int t);
 extern void Command_SelectNext(void);
 extern void TimingGauge_ScaleToPixels(int centre);
 extern void PolyFT4_DrawScaledCentered_Exe(u8,u8,u8,s16,s16,u8,u8,u16,s16,s16,u16,int,int,void*);
+extern void Meter_HintLabel(int side,int word,int button,int alpha,int scale); /* meter_hud.c */
 extern Rgb4 ButtonGlowColor[8];
 extern s16 ButtonPopup_X[2];
 
@@ -150,13 +151,8 @@ __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rgb,int s
 }
 #define XY(x,y) ((u16)(x)|((u32)(u16)(y)<<16))
 #define UVC(u,v,c) ((u8)(u)|((u32)(u8)(v)<<8)|((u32)(u16)(c)<<16))
-/* New CE sheet rectangles from tools/hud_hints.py. The seven-row letters are
- * the exact retail name-label pixels, using the native blue name CLUT row 12.
- * L1/L2/CIRCLE are 2 px narrower since 2026-11-05: L is cut where KELLY's L
- * starts, without the preceding E's arm tips. */
-static const u8 hint_rgb[2][3]={{128,128,128},{173,56,34}}; /* neutral; Dodge's red */
-static const u8 hint_words[9][3]={{0,224,21},{28,224,27},{60,224,24},{90,224,30},
-    {0,232,78},{84,232,71},{124,224,99},{156,232,75},{0,240,76}};
+/* The hint words' sheet rectangles and colours (tools/hud_hints.py) moved to meter_hud.c with the drawing,
+ * 2026-11-22. */
 enum { FILL_FLASH=0xF8, BEAT_FX_TICKS=8, FILL_STEP=56 };
 static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
 static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void action_label(int side,int word,u8 alpha,int bounce)
@@ -164,8 +160,7 @@ static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void a
     u8 *save=hint_save(); unsigned at=side && save[0x91]>=2?0x92:0x3F;
     unsigned profile=ce_remap_profile(save[at]|((unsigned)save[at+1]<<8)),mode=g_PlayerCommandMode[side];
     int dodge=word==7; unsigned priorities=dodge?0x9C:0xC6; /* low two bits first: L1/R2/L2/R1 or R1/L2/L1/R2 */
-    const u8 *red=hint_rgb[dodge];
-    int i,row=-1,button,cx=214+side*255,half,age,scale=3072,action=2+dodge,y=141-dodge*37;
+    int i,row=-1,button,age,scale=3072,action=2+dodge;
 
     for(i=4;i--;priorities>>=2) {
         unsigned r=priorities&3,id=(profile>>(r*4))&15;
@@ -174,31 +169,14 @@ static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void a
     }
     if(row<0 && mode<2)return;
     button=row<0?action+2:row;
-    /* Shared binding center: the bright timing window is x=214/469.
-     * Keep it fixed for Attack, Parry, Dodge and remapped bindings. Words end
-     * at one fixed right edge (the widest shoulder binding's half, 11), so the
-     * stacked Dodge and Attack/Parry rows align whatever their bindings are
-     * (2026-11-05). Wider Circle/Cross fallbacks keep their 10 px gap. */
-    half=(hint_words[button][2]*3u/4)/2; if(half<11)half=11;
     /* The JUST button popup's pop (Hud_DrawButtonPopup, 12 ticks of half a sine):
      * on the fourth beat the binding grows from its 0.75x rest to 1.75x, about
      * the popup's own on-screen size, and settles back (user, 2026-11-05). */
     age=g_XaClock-g_BeatTimes[g_BarBeat+3];
     if(bounce && (unsigned)age<12)scale+=g_SinTable[(age<<11)/12];
-    /* Name gray row4 ends at RGB5(23,23,23). This modulation produces
-     * RGB5(31,10,6), the Circle icon's bright red ink (palette index7);
-     * Dodge fades by scaling that red with its own alpha. */
-
-    for(i=2;i--;) {
-        const u8 *d=hint_words[i?word:button];
-        /* The native fourth-box renderer expands around a fixed center. Keep
-         * the word at 0.75x; pulse only the binding around that smaller base. */
-        PolyFT4_DrawScaledCentered_Exe(red[0]*alpha>>7,red[1]*alpha>>7,red[2]*alpha>>7,
-            i?cx-half-10-(d[2]*3u/4+1)/2:cx,y,
-            g_HudSprites[0].u+d[0],g_HudSprites[0].v+d[1],
-            g_HudSprites[1].clut+(12-dodge*8)*0x40,d[2],7,
-            g_HudSprites[0].tpage,i?3072:scale,0,OT_TOP_SLOT(0));
-    }
+    /* The word and its binding: meter_hud.c Meter_HintLabel (moved there 2026-11-22 with the glow it gained, as
+     * this unit's slots were full). */
+    Meter_HintLabel(side,word,button,alpha,scale);
 }
 /* Which hints are available this frame: the Attack/Parry word (6/8, 0 none)
  * plus 16 while Dodge is. Early returns keep one shared fade tail below. */

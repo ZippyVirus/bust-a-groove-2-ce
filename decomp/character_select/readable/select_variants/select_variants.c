@@ -3,11 +3,15 @@
  *
  * Each select icon is a family; L1/R1 cycle the highlighted family's variants (costumes and
  * game versions) from a data-driven registry (tools/select_variants.json -> registry.c, built by
- * tools/select_variants.py). Shows a persistent current/total counter below the stats, ALT above them on even variants,
- * a persistent L1/R1 hint while a family with several variants is highlighted, and the shared
+ * tools/select_variants.py). Shows the current/total variant number at the portrait's top left and ALT at its top right
+ * for the alt costume (beside the 1P stats card until 2026-11-21), a persistent L1/R1 hint while a family with several
+ * variants is highlighted, and the shared
  * "1st Groove" label beneath the name of every BAG1 variant and over the stage-select preview of
  * every BAG1 stage. Both players are independent. Whether a label is drawn comes only from origin
  * metadata in the registry (variant `game`, stage `game`), never from character or stage ids.
+ * NEW CE 2026-11-21: the RANDOM cell (object 23, RANDOM_OBJECT): a cycling portrait, the RANDOM name, and a rolled
+ * dancer and variant (frame_body, random_pick). Functions marked EXT1/EXT2/EXT3 are linked into three more free pieces
+ * of row 212 (tools/select_variants.py EXT_SECTIONS), as the package's own room ran out.
  *
  * Built by tools/select_variants.py into a package appended to the select extras row (archive
  * row 212, loaded to 800C7800 by Gaso_SelectSetup at every CharacterSelect_Init; the package
@@ -45,9 +49,34 @@
 #define HINT_PALETTE     5       /* native blue hint font palette */
 #define FONT             1       /* native stats font */
 #define HINT_Y           219     /* lowered five pixels from214 */
-#define STATS_INSET      8       /* from the card's right edge (4 until 2026-11-05: "slightly to the left") */
-#define COUNTER_GAP      4       /* below the stats frame */
-#define ALT_GAP          12      /* above the stats frame */
+#define HINT_SIZE        10      /* sixteenths: CHANGE VARIANT: L1/R1 at 10/16 of the stats font (3/4 until 2026-11-21,
+                                    user: "shrink ... slightly so its not protruding into the characters portraits"; 11/16
+                                    until 2026-11-22, user: "make sure that you shrunk the size ... slightly") */
+/* The variant number (current/total) at a portrait's top left and ALT at its top right while its costume is the alt
+ * costume (costume 1) (user, 2026-11-21: "on the top left of both portraits, add the alt slot indicator, and to the top
+ * right of the portrait, add the alt indicator if the costume is classified as an alt"). Beside the 1P stats card
+ * (below it / above it, odd variants) until then. */
+#define MARK_INSET       6       /* from the portrait's left / right edge (the portrait is 152 wide) */
+#define MARK_Y           10      /* from the portrait's top: the first lines shown are 8.. */
+#define MARK_EDGE        14      /* ... and at least this far inside the screen's left and right edges: the overscan
+                                    crop hides ~8 columns there (runtime 2026-11-21: "02/04" lost its 0 at inset 6) */
+#define MARK_LEFT_EDGE   16      /* ... the left one 2 pixels further in (user 2026-11-22: "The 01/04 on the top left of
+                                    the first character should be a couple of pixels to the left", then "needed to shift to
+                                    the right, not the left": 12 for a build, 16 since) */
+/* NEW CE 2026-11-21 (user): the last free cell, object 23, is RANDOM in the ONE PLAYER and VERSUS selects
+ * (CharacterSelect_LoadUnlocks unlocks it only there). Its portrait cycles through the dancers at the RANDOM stage's
+ * pace (StageCursor_Input: a new stage every 4th frame); its name is RANDOM in the stage select's own lettering (the
+ * stats font, palette 3: StagePanel_DrawName); the dancer and variant are rolled when the stage is chosen (VERSUS) or
+ * when the choice is made (ONE PLAYER, which has no stage select). */
+#define RANDOM_OBJECT    23
+/* RANDOM's name: the Lettering Studio's Tengoku Mix lettering (tools/random_name_art.py, user 2026-11-22: "The Random
+ * character name should be in the Tengoku Mix font, generated from the project site"; the stage select's RANDOM
+ * lettering, stats font palette 3, until then), 176 x 34 4-bit in texture page 31 at v 164, uploaded by the
+ * SOUNDTRACK preloader in the ONE PLAYER and VERSUS selects, drawn with the name sheets' CLUT and command-mode row. */
+#define RANDOM_NAME_W    176
+#define RANDOM_NAME_H    34
+#define RANDOM_NAME_V    164
+#define RANDOM_PACE      3       /* g_SelectFrameCounter & RANDOM_PACE == RANDOM_PACE: every 4th frame */
 #define LABEL_GAP        1       /* pixels between the name box and the 1st Groove label */
 #define LABEL_RAISE      7       /* ... minus the name box's empty bottom rows: the label sits right
                                     under the lettering (user requests 2026-11-02: "much higher" from
@@ -108,7 +137,11 @@
 #define STAGE_PREVIEW    ((const TimSprite *)0x800964F0)      /* StagePreviewSprites[0]: the panel's slot */
 #define STAGE_RING       ((const s8 *)0x800960F8)             /* StageRing_StageIds[ring slot] */
 #define STAGE_IDS        32
+#define PANEL_COLORS     ((u32 *)0x800A2E80)                  /* Select_PanelColors, {r, g, b, 0} per object */
+#define FRAME_COUNTER    RAM(s32, 0x80096F80)                 /* g_SelectFrameCounter */
 
+int  rand(void);                                              /* exe 8004B5DC */
+int  Profile_FormatText(s8 object);                           /* Character Select 80093D90 */
 int  LoadImage(const s16 *rect, const void *data);
 int  LoadImage2(const s16 *rect, const void *data);
 int  Font_DrawText(u8 r, u8 g, u8 b, s16 x, s16 y, u16 palette, int semi, s16 font, const char *text);
@@ -137,10 +170,16 @@ typedef struct VariantState {
     u8  confirmed[2];          /* the side confirmed this family/variant itself */
     u32 switched[2];           /* VSync(-1) at the last L1/R1 (0: none since the family changed) */
     s8  stage_timer;           /* stage cursor anim_timer seen last frame (stage label shake) */
+    u8  random_shown[2];       /* NEW CE 2026-11-21: the dancer the RANDOM cell's portrait shows */
+    u8  rolled;                /* NEW CE 2026-11-21: bit per side rolled at the VERSUS exit (the mirror rule after) */
 } VariantState;
 /* VARIANT_SWAP_RB fixture CLUT and the empty portrait's CLUT: 512 bytes in the select extras row's gap after Heat
  * (BAG1)'s stage preview (tools/select_soundtrack.py PORTRAIT_CLUT), moved out of the package's .bss on 2026-11-18 to
- * give it room for the SOUNDTRACK screen's hooks. */
+ * give it room for the SOUNDTRACK screen's hooks; since 2026-11-21 in RAM outside the row (800C4400), where its old
+ * place holds section ext1. */
+#define EXT1 __attribute__((noinline, section(".text.ext1")))   /* tools/select_variants.py EXT_SECTIONS */
+#define EXT2 __attribute__((noinline, section(".text.ext2")))
+#define EXT3 __attribute__((noinline, section(".text.ext3")))
 #define PORTRAIT_CLUT          ((u16 *)PORTRAIT_CLUT_ADDR)
 
 static VariantState st = { 0xFF, 0, { 0xFF, 0xFF } };
@@ -197,7 +236,7 @@ static void name_crop(int side)
 #define GASO_PORTRAIT_RECORD   21
 
 /* Portrait key: record, plus 0x80 for the red/blue fixture CLUT. */
-static int portrait_key(int object, const SelectVariant *v)
+static EXT2 int portrait_key(int object, const SelectVariant *v)
 {
     if (!v)
         return object;
@@ -209,31 +248,47 @@ static int portrait_key(int object, const SelectVariant *v)
            | (v->flags & VARIANT_SWAP_RB ? 0x80 : 0);
 }
 
+/* Heat's supplied art (tools/select_variants.py heat_portrait) is 152x227, bottom-aligned in the 152x240 slot: its top
+ * HEAT_BLANK rows are index 0 (transparent). Since 2026-11-21 only the first of them is in the row; the RAM of the
+ * others holds section ext3 (tools/select_variants.py EXT_SECTIONS), and the upload sends that one zero row
+ * HEAT_BLANK times. */
+#define HEAT_PORTRAIT_TIM      0x800D0000u
+#define HEAT_BLANK             13
+
 /* Portrait_Upload (80092100) with the variant's image. */
-static void upload_portrait(int side, int key)
+static EXT1 void upload_portrait(int side, int key)
 {
     TimSprite *slot = &PORTRAITS[side], *img = &PORTRAITS[key & 0x1F];
     const void *clut = img->clut_data;
-    const void *pixels = img->pixel_data;
-    int i;
+    const u8 *pixels = img->pixel_data;
+    s16 rect[4];
+    int i, skip = 0;
 
     /* NEW CE asset: both Heat versions share the supplied art. The row is
      * loaded before the native update; never alter the retail archive or descriptor. */
     if ((key & 0x1F) == 0) {
-        clut = (const void *)0x800D0014;
-        pixels = (const void *)0x800D0220;
+        clut = (const void *)(HEAT_PORTRAIT_TIM + 0x14);
+        pixels = (const u8 *)(HEAT_PORTRAIT_TIM + 0x220);
+        skip = HEAT_BLANK;
     }
     /* NEW CE asset: Gas-O's supplied art replaces his record's inherited image the same way. */
     if ((key & 0x1F) == GASO_PORTRAIT_RECORD) {
         clut = (const void *)(GASO_PORTRAIT + 0x14);
-        pixels = (const void *)(GASO_PORTRAIT + 0x220);
+        pixels = (const u8 *)(GASO_PORTRAIT + 0x220);
     }
 
     slot->w = 152;
     slot->h = 240;
     slot->pixel_rect[2] = 76;
     slot->pixel_rect[3] = 240;
-    LoadImage(slot->pixel_rect, pixels);
+    rect[0] = slot->pixel_rect[0];
+    rect[1] = slot->pixel_rect[1];
+    rect[2] = 76;
+    rect[3] = 1;
+    for (i = 0; i < skip; i++, rect[1]++)
+        LoadImage(rect, pixels);      /* Heat: the blank top rows, all from its first (LoadImage queues the rect) */
+    rect[3] = 240 - skip;
+    LoadImage(rect, pixels + skip * 152);
     if (key & 0x40) {
         for (i = 0; i < 256; i++)
             PORTRAIT_CLUT[i] = 0;     /* every index transparent, including the prior portrait */
@@ -273,7 +328,9 @@ static const CaptionGlyph *caption_glyph(int c,const u8 *table)
     if(c=='/')return &caption_punctuation[1];
     return (const CaptionGlyph *)(table+4+(c-32)*3);
 }
-static void draw_small_text(const char *caption,int right,int y,int palette,int quarters)
+/* x: the text's left (align 0), centre (1) or right end (2); size in sixteenths of the stats font (16 = its own size;
+ * quarters until 2026-11-21, when the variant hint went to 11/16 and RANDOM's name needed 2x). */
+static EXT3 void draw_small_text(const char *caption,int x,int align,int y,int palette,int size)
 {
     const char *text;
     const u8 *table=(*(const u8 * volatile *)(LINKED_FONT_TABLES+FONT*4));
@@ -281,36 +338,59 @@ static void draw_small_text(const char *caption,int right,int y,int palette,int 
     int width=0,advance=0,left;
     for(text=caption;*text;text++)
         width+=*text==' '?9:caption_glyph(*text,table)->width;
-    left=right<0?-right-width*quarters/8:right-width*quarters/4;   /* right < 0: centred on -right (VERSUS hint) */
+    left=x-width*size*align/32;
     for(text=caption;*text;text++) {
         const CaptionGlyph *g;
         if(*text==' ') {advance+=9;continue;}
         g=caption_glyph(*text,table);
-        PolyFT4_DrawRect(0x80,0x80,0x80,left+advance*quarters/4,y,
-            left+(advance+g->width)*quarters/4,y+table[2]*quarters/4,
+        PolyFT4_DrawRect(0x80,0x80,0x80,left+advance*size/16,y,
+            left+(advance+g->width)*size/16,y+table[2]*size/16,
             sheet->u+g->u,sheet->v+g->v,sheet->clut+palette*0x40,
             g->width,table[2],sheet->tpage,0,(*(u32 * volatile *)LINKED_FONT_OT_TOP));
         advance+=g->width;
     }
 }
-static void draw_stats_labels(int side,const SelectVariant *v,int number,int total)
+/* The variant number at the portrait's top left, ALT at its top right for the alt costume (2026-11-21, user; see
+ * MARK_INSET). Full stats-text size in the CHANGE VARIANT caption's blue (user, 2026-11-05). The portrait is the side's
+ * panel slot (PlayerPanel_Draw draws it at panel x, y), so the marks follow its slides. */
+static EXT3 void draw_marks(int side,const SelectVariant *v,int number,int total)
 {
-    const TimSprite *card=(const TimSprite *)0x80096970; /* SelectUiSprites[7] */
-    int right;
+    const SelectMotion *p=CURSORS[side].panel;
+    int left=p->x+MARK_INSET,right=p->x+152-MARK_INSET;
     char text[6];
     if (v && (v->flags & VARIANT_TEMP_PORTRAIT))
         Font_DrawText(0x80, 0x80, 0x80, side ? 512 - 8 - Font_TextWidth("TEMP ART", FONT) : 8, 150,
                       HINT_PALETTE + 1, 0, FONT, "TEMP ART");
-    /* Profile_Draw (80093FB0) draws this card only for the active side,
-     * outside VS, while the other cursor is inactive. Match its real frame
-     * geometry so these labels follow the stats on either side. */
-    if(side!=ACTIVE_SIDE || GAME_TYPE==2 || CURSORS[side^1].state!=CURSOR_INACTIVE)return;
-    right=0xA3+card->w+side*(0xBC-card->w)-STATS_INSET;
     text[0]='0'+number/10; text[1]='0'+number%10; text[2]='/';
     text[3]='0'+total/10; text[4]='0'+total%10; text[5]=0;
-    /* Full stats-text size in the CHANGE VARIANT caption's blue (user, 2026-11-05). */
-    draw_small_text(text,right,0x4B+card->h+COUNTER_GAP,HINT_PALETTE,4);
-    if(st.variant[side]&1)draw_small_text("ALT",right,0x4B-ALT_GAP,HINT_PALETTE,4);
+    if(left<MARK_LEFT_EDGE)left=MARK_LEFT_EDGE;
+    if(right>512-MARK_EDGE)right=512-MARK_EDGE;
+    draw_small_text(text,left,0,p->y+MARK_Y,HINT_PALETTE,16);
+    if(v && (v->costume&1))draw_small_text("ALT",right,2,p->y+MARK_Y,HINT_PALETTE,16);
+}
+
+/* NEW CE 2026-11-21: RANDOM (RANDOM_OBJECT). A dancer among the selectable ones (never RANDOM, nor `avoid`) and one of
+ * its variants; for the cycling portrait (`shown`) only variants that have a portrait (Hamm and Pinky have none). */
+static EXT3 const SelectVariant *random_pick(int *object, int avoid, int shown)
+{
+    const SelectFamily *f;
+    const SelectVariant *v;
+    int o;
+    do {
+        o = rand() % RANDOM_OBJECT;
+        f = &variant_families[o];
+        v = f->count ? &variant_table[f->first + rand() % f->count] : 0;
+    } while (!v || !(SCREEN.selectable_mask >> o & 1) || o == avoid || (shown && v->portrait < 0));
+    *object = o;
+    return v;
+}
+
+/* The character id the native commit chain stores for select object o (select_cursor.c select_commit_identity:
+ * Burger Dog 22 and Hamm 19 -> 20, Gas-O 21 -> 22, Pinky 20 -> 21, Frida 18 -> 19); identity variants are applied
+ * after it by apply_identities. */
+static EXT3 int commit_id(int o)
+{
+    return o == 22 || o == 19 ? 20 : o == 21 ? 22 : o == 20 ? 21 : o == 18 ? 19 : o;
 }
 
 /* Explicit identities (separate BAG1 ports): after the native commit chain has stored and fixed
@@ -419,7 +499,7 @@ static int pool_entry_of(int identity)
 }
 
 /* The pool bit of the entry the side shows. */
-static u32 pool_bit(int side, int object)
+static EXT3 u32 pool_bit(int side, int object)     /* ext3 since 2026-11-22 (room) */
 {
     const SelectVariant *v = current(side, object);
     int k = v && v->identity >= 0 ? pool_entry_of(v->identity) : -1;
@@ -451,6 +531,127 @@ static u32 robo_bits(void)
  * locks P2 as the CPU; called first on every select, before CharacterSelect_Update. */
 #define VERSUS_CPU_UPDATE ((void (*)(void))0x800A8C00u)
 
+/* NEW CE 2026-11-22 (user, two requests): "Ensure that even when a second controller [is in], the second player appears
+ * as a cpu on the 2 player css until a input from the second player is detected. The second cursor and portrait
+ * shouldn't appear until either the first players character is selected (cpu), or the second controller input is
+ * detected (human player). When either of these happens, the second portrait grows to show comets color and portrait.
+ * The default background color (when the second player is [not there]) should be the default blue (that's behind the
+ * CSS). When the 2nd controller input is confirmed in the game, the standard confirm sound that is already in the sound
+ * bank should be emitted. [...] After choosing a cpus difficulty (Easy, Normal, or Mix), another box appears (in the
+ * same style) titled "CPU LEVEL" (ensure the sizing works). By default, the cursor is selected on 30. But the options
+ * range from 10-90. The selected cpu level should override the debug menu's cpu level choice." and "Square should be the
+ * button to revert the player character back to a CPU, even for player 1. [...]"
+ * Who plays each side is decided by VERSUS_CPU_UPDATE (versus_cpu.c -> Versus_Update, select_soundtrack/
+ * versus_players.c, whose header has the rules and VERSUS_CPU[0]'s states); this is the screen's side of it, every
+ * VERSUS frame before CharacterSelect_Update:
+ *   - P2 waiting: its cursor is inactive, so SelectState_Choosing neither draws its panel nor marks its icon, and its
+ *     anim_timer 0 keeps CharacterSelect_TryCommit from committing P1 alone; P2's panel slot sits at the screen's right
+ *     edge, so PanelBackground_Draw's blue bands (the middle column's) reach it;
+ *   - joining: P2 starts on Comet; its portrait and Comet's panel colour grow from the panel's centre over VS_GROW
+ *     frames (Soundtrack_VersusDraw), then the cursor is choosing with the native wipe-in (anim_timer 0);
+ *   - a side taken by its player, or handed to the CPU with Square, plays the confirm sound 0x201
+ *     (CharacterCursor_Input's);
+ *   - Cross on the CPU's command box (its difficulty) opens the CPU LEVEL box in its place (Soundtrack_VersusDraw) and
+ *     hides the native box (its sprite record's height 0, put back whenever the CPU LEVEL box is closed); the cursor
+ *     stays in command mode, so TryCommit waits. Up/Down move the level (10..90, held: every VS_REPEAT frames), Cross
+ *     decides (Versus_Update then sets the level as that side's override, over any DEBUG level), Triangle reopens the
+ *     command box. The level is the CPU cursor's byte +1D (stage_id, which only the stage cursor uses), 30 at first;
+ *   - the tags: Soundtrack_VersusDraw greys the CPU side's and writes CPU into its grid tag. */
+#define VS_STATE          RAM(u8, LINKED_VERSUS_CPU)                  /* select_variants.h VERSUS_CPU[0] */
+#define VS_P1             0x10                                         /* ... the CPU side is P1 */
+#define VS_DRAW           ((void (*)(u32, u32, u32, int, int))0x800A8560u)   /* Soundtrack_VersusDraw (gap q) */
+#define VS_BOX_H          RAM(s16, 0x800969E2)                        /* SelectUiSprites[9].h: the command box */
+#define VS_PANEL_X        RAM(s16, 0x80096F68)                        /* g_PanelSlot[1].x */
+#define VS_COMET          2
+#define VS_GROW           8
+#define VS_REPEAT         15      /* CommandMode_Input repeats a held Up/Down after 15 frames */
+int  Portrait_Upload(SelectCursor *c);                               /* 80092100, Character Select */
+
+static struct { u8 v, grow, open, t, rep; } vsp;                     /* zero at every select (row 212 is reloaded) */
+/* GCC 12 threads this branchy code into copies of its paths at -Os (versus_p2 was 1108 bytes): kept from that. */
+#define VS_COMPACT __attribute__((noinline, optimize("Os", "no-thread-jumps", "no-tree-dominator-opts", "no-tree-vrp", \
+                                                       "no-shrink-wrap")))
+
+static EXT2 VS_COMPACT void vs_sfx(int id)
+{
+    Sfx_Play(id, -1, -1, -1);
+}
+
+/* The CPU in command mode: Cross opens the CPU LEVEL box; while it is open, Up/Down move the level, Triangle reopens the
+ * command box and Cross decides. pad: the CPU side's pad words, [0] held, [1] pressed (the steering player's). Returns
+ * whether the box is open. */
+static EXT3 VS_COMPACT int vs_box(SelectCursor *c, u16 *pad)
+{
+    int pressed = pad[1], held = pad[0], level = c->stage_id, k;
+
+    if (!vsp.open) {
+        if (pressed & 0x0040) {                 /* Cross: its difficulty chosen, the CPU LEVEL box instead */
+            vsp.t = 0;
+            vs_sfx(SFX_POOL_ADD);
+            pad[1] = 0;
+            return 1;
+        }
+        return 0;
+    }
+    if (!(held & 0x5000))                       /* Up, Down */
+        vsp.rep = 0;
+    else if (++vsp.rep > VS_REPEAT) {
+        vsp.rep = 0;
+        pressed |= held;
+    }
+    k = (pressed & 0x4000 ? 10 : 0) - (pressed & 0x1000 ? 10 : 0);
+    if (k && (unsigned)(level + k - 10) <= 80) {
+        c->stage_id = (s8)(level + k);
+        vs_sfx(SFX_SWITCH);
+    }
+    pad[0] = pad[1] = 0;
+    if (!(pressed & (0x0010 | 0x0040)))         /* Triangle: the command box again; Cross: decided at this level */
+        return 1;
+    c->anim_timer = 0;
+    if (pressed & 0x0040) {
+        c->state = CURSOR_DECIDED;
+        vs_sfx(SFX_POOL_ADD);
+    }
+    return 0;
+}
+
+static VS_COMPACT void versus_ui(void)
+{
+    int v = VS_STATE, st = v & 0xF, was = vsp.v & 0xF, k = vsp.grow, g, open = 0;
+    SelectCursor *p2 = &CURSORS[1], *c = &CURSORS[v & VS_P1 ? 0 : 1];
+
+    if (!c->stage_id)
+        c->stage_id = 30;
+    if (was == 3 && st != 3) {                  /* P2 joins: Comet, growing in */
+        p2->index = p2->prev_index = VS_COMET;
+        p2->costume = 0;
+        Portrait_Upload(p2);
+        k = 1;
+    }
+    if (vsp.v != v && st != 3 && (!st || !was))
+        vs_sfx(SFX_POOL_ADD);                   /* a player takes its side, or hands it to the CPU */
+    vsp.v = (u8)v;
+    if (st == 3 || k) {
+        p2->state = CURSOR_INACTIVE;
+        p2->anim_timer = 0;
+        VS_PANEL_X = 512;
+    }
+    g = k;
+    if (k && ++k > VS_GROW) {
+        k = 0;
+        p2->state = CURSOR_CHOOSING;
+        VS_PANEL_X = 360;
+    }
+    vsp.grow = (u8)k;
+    if (st == 1 && c->state == CURSOR_COMMAND_MODE)
+        open = vs_box(c, (u16 *)(LINKED_PAD + c->side * 8));
+    vsp.open = (u8)open;
+    VS_BOX_H = open ? 0 : 56;
+    if (open && vsp.t < VS_GROW)
+        vsp.t++;
+    VS_DRAW(g, open ? c->stage_id : 0, vsp.t, c->side * 364 + 19, v);
+}
+
 static void pool_frame(u32 (*load)(void), void (*store)(u32))
 {
     SelectScreenState *s = &SCREEN;
@@ -465,6 +666,8 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
      * (marker 5) owns its pad and lighting, and the VERSUS select (game type 2) hands its stage select's songs to the same
      * package; only the pool editor (marker 4) goes on here; any other select returns at once. */
     VERSUS_CPU_UPDATE();
+    if (GAME_TYPE == 2)
+        versus_ui();                                 /* NEW CE 2026-11-22: P2 waiting and joining, CPU LEVEL, tags */
     if (CE_MARKER != 4) {
         if ((CE_MARKER == SOUNDTRACK_MARKER || GAME_TYPE == 2) && SOUNDTRACK->magic == SOUNDTRACK_MAGIC)
             SOUNDTRACK->frame();
@@ -528,8 +731,8 @@ static void frame_body(void)
     if (CE_MARKER != 0 && CE_MARKER != 1 && !debug && !in_pool)
         return;
     stage_label();
-    if(s->state==SELECT_STATE_CHOOSING && !s->exiting)
-        draw_small_text("CHANGE VARIANT: L1/R1",GAME_TYPE==2?-256:480,HINT_Y,HINT_PALETTE,3);   /* VERSUS: centred (user) */
+    if(s->state==SELECT_STATE_CHOOSING && !s->exiting)   /* VERSUS: centred (user) */
+        draw_small_text("CHANGE VARIANT: L1/R1",GAME_TYPE==2?256:480,GAME_TYPE==2?1:2,HINT_Y,HINT_PALETTE,HINT_SIZE);
     for (side = 0; side < 2; side++) {
         SelectCursor *c = &CURSORS[side];
         int object = c->index, key;
@@ -539,6 +742,40 @@ static void frame_body(void)
         if (c->state == CURSOR_INACTIVE || (unsigned)object >= 24) {
             st.cursor_state[side] = c->state;
             continue;
+        }
+        /* RANDOM (NEW CE 2026-11-21): unlocked only in the ONE PLAYER and VERSUS selects. VERSUS rolls at its exit (the
+         * stage was chosen; the native commit stored id 0 for the cell, so the rolled id is stored here, and the identity
+         * and mirror rules below follow); ONE PLAYER (and a challenger) rolls once the choice is decided, 8 frames
+         * before CharacterSelect_TryCommit stores it, so the native commit, mirror rule and rival routes see the dancer.
+         * Until then the portrait shows a new dancer every 4th frame and the panel takes its colour. */
+        if (object == RANDOM_OBJECT && (s->unlocked_mask >> RANDOM_OBJECT & 1)) {
+            int vs = GAME_TYPE == 2 && !CHALLENGER;
+            if (!(vs ? s->state == SELECT_STATE_EXIT_FADE : c->state == CURSOR_DECIDED)) {
+                if (object != st.family[side] || (FRAME_COUNTER & RANDOM_PACE) == RANDOM_PACE) {
+                    v = random_pick(&key, st.random_shown[side], 1);
+                    st.random_shown[side] = (u8)key;
+                    upload_portrait(side, portrait_key(key, v));
+                    PANEL_COLORS[RANDOM_OBJECT] = PANEL_COLORS[key];
+                }
+                st.family[side] = RANDOM_OBJECT;
+                st.cursor_state[side] = c->state;
+                continue;
+            }
+            v = random_pick(&object, -1, 0);
+            f = &variant_families[object];
+            c->index = c->prev_index = (s8)object;
+            c->costume = v->costume;
+            st.family[side] = (u8)object;
+            st.variant[side] = (u8)(v - &variant_table[f->first]);
+            st.confirmed[side] = 1;
+            upload_portrait(side, portrait_key(object, v));   /* the cycle left another dancer's image in the slot */
+            if (vs) {
+                PLAYER_CHAR(side) = commit_id(object);
+                PLAYER_COSTUME(side) = v->costume;
+                st.rolled |= 1 << side;
+            } else {
+                Profile_FormatText(CURSORS[ACTIVE_SIDE].index);
+            }
         }
         f = &variant_families[object];
         if (object != st.family[side]) {
@@ -596,15 +833,22 @@ static void frame_body(void)
         key = portrait_key(object, v);
         if (key != st.shown[side])
             upload_portrait(side, key);
-        if (s->state == SELECT_STATE_CHOOSING && !s->exiting
+        /* on the portraits while they are drawn: the choosing state, and in VERSUS the stage select with its icon
+         * flights and the exit fade (states 2..5) */
+        if ((s->state == SELECT_STATE_CHOOSING ? !s->exiting : GAME_TYPE == 2 && (unsigned)(s->state - 2) < 4)
                 && (in_pool ? pool_entries(f, object, f->count - 1) > 1 : f->count > 1)
                 && !(debug && side && CURSORS[0].state != CURSOR_DECIDED))
-            draw_stats_labels(side, v, in_pool ? pool_entries(f, object, st.variant[side]) : st.variant[side] + 1,
+            draw_marks(side, v, in_pool ? pool_entries(f, object, st.variant[side]) : st.variant[side] + 1,
                          in_pool?pool_entries(f,object,f->count-1):f->count);
     }
     if (s->state == SELECT_STATE_EXIT_FADE && !in_pool) {
-        if (!st.applied)
+        if (!st.applied) {
             apply_identities();
+            /* a rolled VERSUS side missed the native mirror rule (it compared the RANDOM cell): two equal dancers in
+             * equal costumes give the rolled side (P2 when both rolled) the other costume, as that rule would */
+            if (st.rolled && PLAYER_CHAR(0) == PLAYER_CHAR(1) && PLAYER_COSTUME(0) == PLAYER_COSTUME(1))
+                PLAYER_COSTUME(st.rolled >> 1) ^= 1;
+        }
         st.applied = 1;
     }
 }
@@ -704,6 +948,18 @@ static void label(int side, int object, int x, int y, int scale)
 {
     /* with this side's (possibly cropped) rectangle; the name image keeps clear of the label */
     name_image_draw(side, object, x, y, scale, label_draw(side, object, x, y, scale));
+    /* RANDOM (NEW CE 2026-11-21): its name rectangle is empty (0 x 0, Select_NameLabels[23]), so x, y are the name's
+     * centre; since 2026-11-22 its Tengoku Mix name image (RANDOM_NAME_*) centred there at the name's scale (VERSUS 3/4),
+     * with the names' CLUT, command-mode row and dimming (the stage select's RANDOM lettering at 1.5x before). */
+    if (object == RANDOM_OBJECT && (SCREEN.unlocked_mask >> RANDOM_OBJECT & 1)) {
+        int sw = RANDOM_NAME_W * scale >> 12, sh = RANDOM_NAME_H * scale >> 12;
+        u8 shade = SCREEN.selectable_mask >> object & 1 ? 0x80 : 0x20;
+        x -= sw >> 1;
+        y -= sh >> 1;
+        PolyFT4_DrawRect(shade, shade, shade, x, y, x + sw, y + sh, 0, RANDOM_NAME_V,
+                         name_clut(side, object, &NAME_LABELS[object]), RANDOM_NAME_W, RANDOM_NAME_H, LABEL_TPAGE,
+                         scale == 0x1000 ? 0 : 1, (u32 *)((u8 *)ORDERING_TABLE + 0x50));
+    }
     if (side == 0)
         name_crop(1);                                /* side 1's name comes next */
     else
