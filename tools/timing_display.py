@@ -301,12 +301,23 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def roster_state():
+    """g_Roster[2] (the roster character bound to slots 25/26), a final-link address in the freed RAM
+    (tools/roster.py, native_tables RESERVED 'RosterState'). combat.c reads it to identify a roster character's
+    effect module (combat rebalance P4 group A, 2026-11-22)."""
+    import native_tables
+    native_tables.layout()
+    return native_tables.reserved('RosterState')
+
+
 def inputs():
     paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, LAMP_METER, PRACTICE_SCREENS, HUD_POPUP, HUD_POPUPS, MATCH_FLOW, RETRY_MENU, RETRY_MENU.with_suffix('.h'), COMBAT, COMBAT.with_suffix('.h'), METER_HUD,
         MATCH_FRAME, MATCH_SETUP, MATCH_LOAD,
         COMBAT.with_name('combat_tuning.h'), COMBAT.with_name('combat_fx.h'), ROOT/'tools/combat/combat_tuning.json', MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
-    return {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
+    out = {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
+    out['native_tables:RosterState'] = f'{roster_state():08X}'
+    return out
 
 
 class _PackBudget(Exception):
@@ -378,7 +389,8 @@ def compile_code(work=None, override=None):
     flags = ['-march=r3000','-mtune=r3000','-mabi=32','-msoft-float','-mno-abicalls',
         '-fno-pic','-G0','-Oz','-std=c11','-ffreestanding','-fno-builtin','-fno-common',
         '-fno-stack-protector','-fno-unwind-tables','-fno-asynchronous-unwind-tables',
-        '-ffunction-sections','-fdata-sections','-fno-ipa-sra','-Wall','-Werror']
+        '-ffunction-sections','-fdata-sections','-fno-ipa-sra','-Wall','-Werror',
+        f'-DROSTER_STATE=0x{roster_state():08X}u']
     objects, sections = [], []
     for source, extra in SOURCES.items():
         o = obj if source == SOURCE else WORK/(source.stem+'.o')

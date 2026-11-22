@@ -26,15 +26,21 @@ module would cost about 22 KB of disc, his bss made explicit in four copies, to 
 ## Design
 
 - **ABI** (`decomp/game_flow/match_judge/combat_fx.h`): a module starts with `CombatFx` = tag
-  (`0xCEF10000 | character id`), the character's profile row, and four callbacks: `hit(victim, heavy, sender)`
-  on a landed hit, `points(victim, points, cmd)` (D6e), `gain(victim, q8)` (meter gain) and `bar(victim)` (end of
-  bar). The last three run only while the module's status is on the victim (`CombatSide.fx` = module side + 1).
+  (`0xCEF10000 | character id`), the character's profile row, and five callbacks: `hit(victim, heavy, sender)`
+  on a landed hit, `points(victim, points, cmd)` (D6e), `gain(victim, q8)` (meter gain), `bar(victim)` (end of
+  bar) and, since P4 group A (2026-11-22), `row(victim, seq)`: every frame the victim's command row is drawn,
+  once it is up, with the offered command (match_frame.c section E, `Combat_Row`, before Gravity transforms it).
+  The last four run only while the module's status is on the victim (`CombatSide.fx` = module side + 1). The
+  header is 36 bytes.
 - **Pool** (`combat.c`): `CE_FxMod[2]`; `Combat_Reset` keeps a side's pointer only when the tag names the side's
   character; `profile(side)` = the module's row or the pool's; four dispatch sites. The plan 6 status rules
   (siphon, curse, gravity) moved out to the modules. Pool: 120 bytes free before, 480 after, with Phase D's
   drain, burn and copy built.
 - **Module** (`decomp/combat_fx/combat_fx_module.c`): one source compiled per character and side
-  (`-DFX_NAME/FX_ID/FX_EFFECT/FX_SIDE`). 264 (Pander) to 520 (Pinky) bytes.
+  (`-DFX_NAME/FX_ID/FX_EFFECT/FX_SIDE`). 284 (Pander) to 540 (Pinky) bytes; the trap modules are about 1,712
+  (Strike, Tsutomu, Shorty) and 1,752 (Burger Dog) bytes. Address-marked externs in the source
+  (`extern T name; /* @0x8006EE8C */`) and `fx_modules.FUNCTIONS` (rand) are bound at their prelink addresses,
+  as the pool's own build binds them; the relink moves them like any overlay code's.
 - **Install** (`tools/combat/fx_modules.py`, build step after `hiro_jp`, before the relink): the overlay's bss
   becomes explicit zeros, an 8-word stub and the module follow; Setup's first two words move into the stub (they
   must not be branches, calls or register jumps; a `j` with its delay slot is allowed: Hamm-style trampolines), and
@@ -57,9 +63,20 @@ module would cost about 22 KB of disc, his bss made explicit in four copies, to 
   check (stale modules rejected), every family's hit, points, drain gain, bar countdowns, the defence matrix with
   Heat's burn. 53 tests OK (2026-11-21).
 
+## Forbidden-input traps (P4 group A, 2026-11-22)
+
+Status 6 (`CB_TRAP`), profiles strike (1), tsutomu (3), shorty (5), bdog (32) in `combat_tuning.json`. The whole
+effect is in the module's `row` hook; the pool only gained `Combat_Row`, its call and the roster identity (pool
+58,468 -> 58,672 of 58,924 bytes). Rules and the per-character kinds: the comment above `trap_button` in `combat_fx_module.c` and
+`decomp/game_flow/BATTLE.md` section 11.
+
+**Roster characters (2026-11-22).** A roster character (id 32+, Burger Dog) dances as slot 25 or 26, so
+`Combat_Reset` compares the tag with the slot's bound character (`g_Roster[slot - 25]`, `combat.c` `identity()`),
+not with the actor id. Another roster character bound to the slot, or any other overlay, fails the check as before.
+
 ## Open
 
 - Runtime: cold boots with each module character on both sides; module bytes intact in RAM after a match; the
   Setup/Combat_Reset order on load and on retry.
-- The remaining families (forbidden input, command transformation, presentation, timing cue) need their own pool
-  hooks (command row, pad judge, HUD) in addition to these four.
+- The remaining families (command transformation, presentation, timing cue) can use the `row` hook for the
+  command row; the timing-cue family will need a hook at the 4th-beat cue as well.

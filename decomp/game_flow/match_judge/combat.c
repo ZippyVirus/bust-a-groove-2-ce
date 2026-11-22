@@ -36,6 +36,22 @@ int Combat_Classic(void) { return combat_classic(); }
 /* attack_stock = meter / circle; the capacity is two circles (gen_tuning.py checks it). */
 static void sync(MatchSide *S, CombatSide *C) { S->attack_stock = C->meter >= 2 * CB_CIRCLE_Q8 ? 2 : C->meter >= CB_CIRCLE_Q8; }
 
+/* NEW CE (P4 group A, 2026-11-22): the character a side's actor id stands for. Ids 25 and 26 are the loaded roster
+ * slots of P1 and P2 (tools/roster.py, decomp/main_executable/c_build/roster.c): the bound roster character (Burger
+ * Dog 32, ...) is g_Roster[id - 25], at ROSTER_STATE, a final-link address in the freed RAM that the pool build
+ * passes in (tools/timing_display.py roster_state). The pool is linked in prelink layout and that address lies in
+ * the span the relink shifts, so it is built at run time from the unmoved 80052840 (as combat_classic) plus an
+ * offset the relink cannot see. */
+static int identity(int ch)
+{
+    u32 base, off = ROSTER_STATE - 0x80052840u;
+    if ((u32)(ch - 25) >= 2)
+        return ch;
+    __asm__("lui %0, 0x8005\n\tori %0, %0, 0x2840" : "=r"(base));
+    __asm__("" : "+r"(off));
+    return *(volatile u8 *)(base + off + ch - 25);
+}
+
 /* Plan 4.4 identity. Since Phase D (2026-11-21) a character with an effect (Hiro 8, Pander 6, Pinky 21, Gas-O 22,
  * Heat 0, Columbo 12) brings its row in its effect module, accepted here only when the module's tag names the
  * side's character (combat_fx.h). The pool keeps Hamm 20 and (user, 2026-11-19: "Robo-Z and Pander's commands can
@@ -53,8 +69,9 @@ void Combat_Reset(void)
         for (k = 0; k < (int)sizeof(*C); k++) p[k] = 0;
         C->meter = classic ? CB_CLASSIC_START_Q8 : CB_START_Q8;
         C->profile = CB_POOL_PROFILE(ch);
-        if (CE_FxMod[s] && CE_FxMod[s]->tag != (CB_FX_TAG | ch))
-            CE_FxMod[s] = 0;                      /* left by another character's overlay */
+        if (CE_FxMod[s] && CE_FxMod[s]->tag != (CB_FX_TAG | identity(ch)))
+            CE_FxMod[s] = 0;                      /* left by another character's overlay (a roster slot: its bound
+                                                     character's, since 2026-11-22) */
         sync(&g_MatchSide[s], C);
     }
 }
@@ -156,6 +173,17 @@ int Combat_Gravity(int side)
 {
     CombatSide *D = &CE_Combat[side];
     return D->status == CB_GRAVITY && !D->kd_bars ? D->status_level : 0;
+}
+
+/* P4 group A (2026-11-22): the side's command row is being drawn (match_frame.c E, every frame, before Gravity
+ * transforms it). A status module with a row hook (the forbidden-input trap) marks, reads and draws it there, once
+ * the side is up again. */
+void Combat_Row(int side, const u16 *seq)
+{
+    CombatSide *D = &CE_Combat[side];
+    CombatFx *m = status_fx(D);
+    if (m && !D->kd_bars)
+        m->row(side, seq);
 }
 
 /* A heavy is on its way to `side`: the opponent's (odd power) or its own reflected one (even power). */

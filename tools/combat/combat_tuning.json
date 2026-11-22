@@ -60,7 +60,9 @@
     "gravity_slip_pct": [
       35,
       60
-    ]
+    ],
+    "trap_slip": 96,
+    "_doc_trap_slip": "P4 group A (2026-11-22): a CPU victim springs an armed trap with chance (trap_slip - level) / 256, at least 8: about 22% at level 40, 6% at 80, 3% at 100"
   },
   "progress": {
     "good": 2,
@@ -171,6 +173,13 @@
         1200
       ],
       "_doc": "user spec s48 (2026-11-20): Columbo copies the profile's effect_arg percent of the victim's next `awards` successful awards, at most `cap`; the victim keeps its points (a copy of 500 is a 500 swing; Hiro's Siphon of 500 is a 1,000 swing)"
+    },
+    "trap": {
+      "penalty": [
+        120,
+        200
+      ],
+      "_doc": "P4 group A (2026-11-22, spec Part XI s52, amendment s8): a trap marks one button the victim must not press during its next `commands` (profile, per strength) commands shown once it is up. A press takes `penalty` points (per strength; not below 0) and the profile's meter_penalty x burn_step meter, at most once per command. The marked button is never in the command, never R1/R2, and always one the command mode reads; a command with no such button is not trapped or counted."
     }
   },
   "profiles": [
@@ -450,8 +459,133 @@
         "rushdown"
       ],
       "_doc": "Copycat / Imitation: copies 20% / 30% of the victim's next 4 / 6 awards, at most 500 / 1,200"
+    },
+    {
+      "name": "strike",
+      "ids": [
+        1
+      ],
+      "rate": 0.9,
+      "kd": [
+        0,
+        2
+      ],
+      "transfer": [
+        250,
+        750
+      ],
+      "effect": "trap",
+      "trap_kind": "arrow",
+      "commands": [
+        2,
+        0
+      ],
+      "meter_penalty": 0,
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "power",
+        "trap"
+      ],
+      "_doc": "spec s44: Foot Trap (a marked arrow, limited penalty, moderate pressure); Suppressing Fire: strong knockdown (2 turns), more points, no status"
+    },
+    {
+      "name": "tsutomu",
+      "ids": [
+        3
+      ],
+      "rate": 1.2,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        200,
+        600
+      ],
+      "effect": "trap",
+      "trap_kind": "any",
+      "commands": [
+        2,
+        2
+      ],
+      "meter_penalty": 0,
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "rushdown",
+        "trap"
+      ],
+      "_doc": "spec s50: Pop Quiz (any button the mode reads, small penalty); Bucket Prank: 1-turn knockdown, then a slightly stronger trick (2 commands at the heavy penalty). The false 4th-beat cue half of Pop Quiz belongs to the timing-cue family (group C)"
+    },
+    {
+      "name": "shorty",
+      "ids": [
+        5
+      ],
+      "rate": 1.2,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        200,
+        600
+      ],
+      "effect": "trap",
+      "trap_kind": "face",
+      "commands": [
+        2,
+        1
+      ],
+      "meter_penalty": 1,
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "rushdown",
+        "trickster"
+      ],
+      "_doc": "spec s39: Candy Trap (a marked face button; a small score and meter penalty, low damage); Cake Crush: 1-turn knockdown, a short candy trap (1 command) after recovery"
+    },
+    {
+      "name": "bdog",
+      "ids": [
+        32
+      ],
+      "rate": 1.25,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        200,
+        550
+      ],
+      "effect": "trap",
+      "trap_kind": "mirror",
+      "commands": [
+        2,
+        1
+      ],
+      "meter_penalty": 0,
+      "steal": [
+        0,
+        1
+      ],
+      "category": [
+        "rushdown",
+        "trickster"
+      ],
+      "_doc": "spec (Burger Dog): Grease Trap (the mirror of an arrow the command uses: deceptive but marked; small score penalty); Burger Slam: 1-turn knockdown, a modest trap (1 command); weaker than Hamm (300/850, kd 1/2)"
     }
   ],
   "_doc_profiles_2026_11_20": "User spec 2026-11-20 Part IX (Phase C). Hiro: light transfer 450 -> 250 with a light Siphon (point theft is his identity, not one large transfer). Hamm: rate 0.85 -> 0.95, transfers 200/600 -> 300/850 (he trailed Pander in every category; simplicity stays his strength: no status). Pander: rate 1.00 -> 0.90 and the heavy Gravity 3 -> 2 commands (high ceiling, real tradeoffs). Robo-Z Gold (2G missile cannon): rate 0.95, 300/950, the strongest heavy. Robo-Z (1G, beam): its own row, rate 0.95, 400/850, a stronger light and a lighter heavy.",
-  "_doc_profiles_phase_d1": "2026-11-20 Phase D group 1 (spec Part X, resource and scoring effects): Gas-O, Heat (BAG2, id 0; Heat (1G) keeps the generic row until his own effect), Columbo."
+  "_doc_profiles_phase_d1": "2026-11-20 Phase D group 1 (spec Part X, resource and scoring effects): Gas-O, Heat (BAG2, id 0; Heat (1G) keeps the generic row until his own effect), Columbo.",
+  "_doc_profiles_p4a": "2026-11-22 (P4 group A): Strike, Tsutomu, Shorty and Burger Dog get the forbidden-input trap (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses. Their 1st Groove versions (Strike 24, Shorty 34) keep the generic row until their own designs (amendment s9)."
 }

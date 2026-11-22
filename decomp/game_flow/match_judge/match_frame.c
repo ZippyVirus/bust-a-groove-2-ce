@@ -121,6 +121,7 @@ extern void CE_IntroHud(int t);
 extern void Match_JudgeBar(int human0, int human1);
 extern void Combat_Tint(void);                               /* combat.c, NEW CE */
 extern int  Combat_Gravity(int side);                        /* combat.c, NEW CE */
+extern void Combat_Row(int side, const u16 *seq);            /* combat.c, NEW CE (P4 group A) */
 extern u8   CE_TimingMode;                                   /* timing_display.c: 0 hides the feedback row */
 
 /* NEW CE (plan 6.4): Pander's Gravity is drawn by handing the unchanged row drawer a transformed copy of the
@@ -620,6 +621,7 @@ void Match_Frame(void)
                     int g = Combat_Gravity(s);           /* NEW CE: 0 unless Pander's Gravity shows */
                     s8 steps = g_SideAnim[s].steps_entered;
                     u8 mode = CE_TimingMode;
+                    Combat_Row(s, seq);                  /* NEW CE: the status module's row hook (traps) */
                     if (g) {
                         seq = gravity_row(seq, g);
                         if (steps > 0) g_SideAnim[s].steps_entered = 0;

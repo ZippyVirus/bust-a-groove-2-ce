@@ -384,6 +384,30 @@ in the side's load window, registered by its Setup routine (`combat_fx.h`, `deco
 profile row; the pool keeps the effect-less rows (generic, Hamm, both Robo-Z, whose overlays are full) and calls the
 module on a landed hit, on the victim's awards and meter gain, and at the end of each bar.
 
+**P4 group A: forbidden-input traps (spec Part XI s52, amendment s8, built 2026-11-22).** A landed hit marks one
+button that the victim must not press during its next commands. Strike (1): rate 0.90, kd 0/2, 250/750; Foot Trap
+marks an arrow, 2 commands; Suppressing Fire knocks down for 2 turns with no status. Tsutomu (3): rate 1.20, kd 0/1,
+200/600; Pop Quiz marks any button the mode reads, 2 commands; Bucket Prank 2 commands at the heavy penalty. Shorty
+(5): rate 1.20, kd 0/1, 200/600; Candy Trap marks a face button, 2 commands, and a press also costs 10 meter; Cake
+Crush 1 command. Burger Dog (32): rate 1.25, kd 0/1, 200/550; Grease Trap marks the mirror of an arrow the command
+uses (deceptive, still marked), 2 commands; Burger Slam 1 command. Rules, built on the native parser (§2):
+- The marked button is never one of the command's buttons, never R1/R2, and always one the victim's command mode
+  reads (Normal 0xF06A, Mix 0xF0FA, Easy 0xF060). A command with no such button is not trapped and not counted, so
+  no command becomes ambiguous or impossible.
+- It is shown with the command, from the first frame the row shows it, left of the row's frame: the button's
+  own icon (the row's sprite) on a red frame with a red slash through it, so it does not rely on colour alone. It
+  greys out once sprung.
+- A press of it between the window's opening and the bar's judgement (beat 4 + the Good window) costs 120 points
+  (light) or 200 (heavy), not below 0, and Shorty's 10 meter, once per command. The native step counter forgives
+  up to two wrong buttons between correct steps, so one stray press does not by itself break the command.
+- Counted per command shown once the victim is up again (solo rows included); the command already judged when the
+  hit lands is skipped. A CPU victim's pad is never read; it springs an armed trap with a chance of (96 - level) /
+  256, at least 8 / 256, at the middle of the bar.
+- One status per side, as for the other families. The false 4th-beat cue half of Pop Quiz belongs to the timing-cue
+  family (group C). Burger Dog dances as a roster slot (25/26); his module is accepted through the slot's bound
+  character (`combat.c` `identity()`). Code: `combat_fx_module.c` (`trap_button`, `row`, `spring`, `draw`), `combat.c` `Combat_Row`,
+  called by `match_frame.c` section E; tuning: `combat_tuning.json` (profiles, `status.trap`, `cpu.trap_slip`).
+
 **CPU.** Launches on (1 + full circles) in 32 per shared bar, doubled when trailing by more than half the
 comeback deficit, never at a downed opponent; heavy with probability level/128, doubled while the opponent owns
 more lamps of the groove bar (a heavy knocks one; 2026-11-19); against a heavy, a CPU that would answer with R1

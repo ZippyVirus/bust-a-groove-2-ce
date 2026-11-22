@@ -776,6 +776,82 @@ matches (`runtime/fx_probe*.json`, `fx_probe.py` now also samples every 10 s):
 - `lottery_batch.py` now lists only runs that exited 0 and takes `--pick` to rerun scenarios. Stage 17 failed the
   harness's stage check (`0x80096F56`), so set 2's expert scenario uses stage 16.
 
+## P4 group A: forbidden-input traps (2026-11-22, amendment s8)
+
+**What was built.** A trap status (6, `CB_TRAP`) for Strike (1), Tsutomu (3), Shorty (5) and Burger Dog (32). Rules
+and tuning: `decomp/game_flow/BATTLE.md` section 11 and `combat_fx_module.c` (`trap_button`, `row`, `spring`,
+`draw`).
+- **Pool.** One new hook, `Combat_Row` (match_frame.c section E, every frame the victim's row is drawn, before
+  Gravity transforms it), and `identity()` in `Combat_Reset`. Pool 58,468 -> 58,672 of 58,924 bytes.
+- **ABI.** `CombatFx` gained a fifth callback, `row` (36 bytes; `fx_modules.CALLBACKS`). Every module carries it (an
+  empty one when not a trap).
+- **Modules.** About 1.7 KB each, in each character's overlay window: Tsutomu P1 3,640 bytes left, Burger Dog
+  2,864, Strike 9,496, Shorty 6,676. Address-marked externs in the source are bound by `fx_modules.externs()`.
+- **Roster identity (found at runtime).** Burger Dog dances as roster slot 26 (P2) or 25 (P1), so the tag check
+  against the actor id dropped his module, and his attacks were generic. `Combat_Reset` now reads the slot's bound
+  roster character, `g_Roster[id - 25]`, at `RosterState` (a final-link address in freed RAM, passed to the pool
+  compile as `-DROSTER_STATE` by `timing_display.roster_state()`, and part of the receipt's inputs). The pool reaches
+  it from the unmoved `80052840` plus an offset the relink cannot see, as `combat_classic()` does.
+- **Tsutomu's attack camera** (`tools/victim_framing.py`). Its `g_FramingH` follows the module when there is one
+  (the DBI_ bss is explicit then, 0 -> 4). In P2 that is past `801D8000`, so the compacted `Tsutomu_GetActors` loads
+  `hi(g_FramingH)` itself in one of its two spare words. With the halves equal, the code is the same as before.
+- **Guards.** `test_strike1_port` and `test_shorty1_port` strip the install with `FX.unmodule`, as Heat's and Hiro's
+  guards already did. `test_bdog_port`'s routine check uses the new `FX.unmodule_inferred`, which checks the stub, the
+  moved words and the Setup jump exactly. Everything else in these guards still fails on any other change.
+- **The slash.** It was two `LINE_F2` packets at first, which did not show in DuckStation (the frame and icon did);
+  it is now a 3-pixel `POLY_F4`. The marker sat above the final button at first, where it covered the native
+  JAMMER / DODGE hint; it is now left of the row's frame.
+
+**Tests.**
+- `test_combat_rules`: `Phase4Traps`, 6 tests:
+  - the marked button is never a command button nor R1/R2, and always one the mode reads; the mirror rule;
+  - the penalty only for presses inside the window (opening to beat 4 + Good, the next bar's beat 4 when the window
+    opened late, as match_frame D5), once per command, not below 0, plus Shorty's meter;
+  - the countdown counts trapped commands only; the module lets go at the end; a downed victim gets no hook;
+  - CPU slip odds and the mid-bar spring; a CPU side's pad is ignored;
+  - the hit skips the command already judged;
+  - the icon's texture word equals the native `Hud_DrawCommandRow`'s for all 8 buttons, run natively.
+- `test_roster_slot_identity`.
+- Full `test_combat_rules` + `test_match_judge_decomp` (MatchFrameDifferential with the new call): 84 OK, 4 skipped,
+  before the roster fix. The rerun with it is recorded below.
+- `test_victim_framing` OK on the built image.
+
+**Build** `BAG2_build/tests/combat-rebalance-d`: CRC32 B74291A7, SHA-256 `8c0a5279...3ce5f655`, port gate 945 OK
+(1 skipped). Log: `logs/build_traps_20261122.log`. The harness `environment.json` points at it (the SHA-256 is the
+.bin's).
+
+**Runtime** (`runtime/trap_probe.py`, cold boots; `trap_probe_*.json`, `trap_*_*.png`):
+- Strike CPU 80 vs CPU 40: Suppressing Fire knocked down 2 turns with no status (the profile row is live).
+- Tsutomu heavy on a CPU P2: status 6, level 2, 2 commands. It armed on the first command after the knockdown; one
+  press cost exactly 200 once; the next command, left alone, cost nothing; then it ended.
+- Shorty heavy: 1 command; a press cost 200 points and 10 meter.
+- Strike light: 2 commands; a press cost 120.
+- CPU path: a slip armed the trap (`purify` 14) and sprang it at mid-bar (-120); presses on that CPU side's pad
+  counted for nothing.
+- Human path: the match harness set up a human P1 (`harness.Game.prepare`) against Tsutomu or Burger Dog at CPU 100.
+  P1's trap armed without the CPU flag, and pressing the marked button sprang it (Cross, Tsutomu). P1's score stays
+  0, because it presses nothing, so there the penalty shows only as the sprung flag.
+- Burger Dog through slot 26: Grease Trap 2 commands, sprung by the human P1; Burger Slam, a 1-turn knockdown, then
+  1 command.
+- Screenshots: the marked icon in a red frame with the red slash, greyed when sprung, left of the row; the JAMMER
+  hint is unaffected.
+
+**Probe pitfalls.**
+- One-pad VERSUS makes P2 a CPU (game type and active side), so a "human P2" is a CPU. Use the harness's `prepare()`,
+  which picks both cursors before confirming, with P1 as the human.
+- DuckStation's unpause tool is `continue`; `pause` only pauses.
+- A press reaches the history about 13 ticks after the MCP call. Wait until the window has opened (key + 8) before
+  pressing. Some presses in a quick burst of 8 never arrived.
+- The match must be shut down (`shutdown_system`) before rebuilding into the same `--out`: mkpsxiso cannot write an
+  image DuckStation holds open.
+
+**Not done in this group.**
+- The false 4th-beat cue half of Tsutomu's Pop Quiz (timing-cue family, group C).
+- 1st Groove versions (Strike 24, Shorty 34) keep the generic row until their own designs (amendment s9).
+- Balance of the trap values (P5).
+- A sound when a trap springs: none yet; feedback is the score shake and the greyed marker.
+- Not run on real hardware.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

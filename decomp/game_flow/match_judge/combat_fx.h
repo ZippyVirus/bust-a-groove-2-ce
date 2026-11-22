@@ -4,7 +4,7 @@
  * its own overlay: tools/combat/fx_modules.py compiles decomp/combat_fx/combat_fx_module.c once per character and
  * side and appends it after the overlay's code and bss, inside the side's load window (0x7654 bytes; the window
  * past an overlay's bss is unused, notes/combat_rebalance_20261117/FX_MODULES.md). The pool holds only this
- * dispatcher's side: the module's profile row replaces a pool row, and four calls reach its code.
+ * dispatcher's side: the module's profile row replaces a pool row, and five calls reach its code.
  *
  * Registration: the build moves the first two instructions of the overlay's Setup routine (exe table
  * CharOverlay_Setup, called on every load and every retry) into a stub at the module's start, which stores the
@@ -31,8 +31,12 @@ typedef struct CombatFx {
     int  (*points)(int victim, int points, int cmd); /* D6e, the victim's award while this module's status is on it */
     int  (*gain)(int victim, int q8);                /* the victim's meter gain while this module's status is on it */
     void (*bar)(int victim);                         /* end of every bar while this module's status is on it */
+    /* every frame the victim's command row is drawn while this module's status is on it and the victim is up;
+     * `seq` is the offered command (final button first, 0-terminated), as the native tables hold it. P4 group A
+     * (forbidden inputs, 2026-11-22): the trap marks, reads and draws here */
+    void (*row)(int victim, const u16 *seq);
 } CombatFx;
-_Static_assert(sizeof(CombatFx) == 32, "CombatFx is 32 bytes (fx_modules.py reads it)");
+_Static_assert(sizeof(CombatFx) == 36, "CombatFx is 36 bytes (fx_modules.py reads it)");
 
 extern CombatFx *CE_FxMod[2];            /* written by the overlays' Setup stubs, checked by Combat_Reset */
 

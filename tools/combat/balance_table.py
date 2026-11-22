@@ -21,15 +21,16 @@ ROSTER = [(0, 'Heat'), (1, 'Strike'), (2, 'Comet'), (3, 'Tsutomu'), (4, 'Kelly')
           (37, 'Capoeira (1G)'), (38, 'Robo-Z (1G)')]
 # Spec Part X designs for characters still on the generic row: (category, light, heavy, rate hypothesis, state)
 PATCH = 'built for the BAG2 version (effect module, 2026-11-21); this version keeps the generic row'
+TRAP = 'built for the BAG2 version (trap module, 2026-11-22); this version keeps the generic row'
 DESIGN = 'designed (spec Part X); not built: its effect family needs its own pool hooks (command row, pad judge or HUD)'
 DESIGNS = {
     'Heat': ('power / control', 'Heat Haze: burn 10 meter, -25% meter gain 6 bars', 'Overheat: burn 30, -35% 8 bars', 0.95, PATCH),
     'Gas-O': ('control / balanced', 'Toxic Gas: -40% meter on Good awards (Just exempt) 6 bars', 'Containment: -60% 8 bars after recovery', 0.95, PATCH),
     'Columbo': ('trickster / rushdown', 'Copycat: copy 20% of the next 4 awards, cap 500', 'Imitation: copy 30% of 6, cap 1,200', 1.20, PATCH),
-    'Shorty': ('rushdown / trickster', 'Candy Trap: a marked forbidden input', 'Cake Crush: 1-turn knockdown, short trap', 1.20, DESIGN + ' (forbidden-input family)'),
-    'Strike': ('power / trap', 'Foot Trap: a marked forbidden arrow', 'Suppressing Fire: strong knockdown', 0.90, DESIGN + ' (forbidden-input family)'),
-    'Burger Dog': ('rushdown / trickster', 'Grease Trap: a marked forbidden input', 'Burger Slam: 1-turn knockdown, short trap', 1.25, DESIGN + ' (forbidden-input family)'),
-    'Tsutomu': ('rushdown / trap', 'Pop Quiz: false 4th-beat cue or forbidden input', 'Bucket Prank: 1-turn knockdown, stronger trick', 1.20, DESIGN + ' (forbidden-input family)'),
+    'Shorty': ('rushdown / trickster', 'Candy Trap: a marked forbidden input', 'Cake Crush: 1-turn knockdown, short trap', 1.20, TRAP),
+    'Strike': ('power / trap', 'Foot Trap: a marked forbidden arrow', 'Suppressing Fire: strong knockdown', 0.90, TRAP),
+    'Burger Dog': ('rushdown / trickster', 'Grease Trap: a marked forbidden input', 'Burger Slam: 1-turn knockdown, short trap', 1.25, TRAP),
+    'Tsutomu': ('rushdown / trap', 'Pop Quiz: false 4th-beat cue or forbidden input', 'Bucket Prank: 1-turn knockdown, stronger trick', 1.20, TRAP),
     'Frida': ('trickster / hybrid', 'Wet Paint: one upcoming input changed (shown first)', 'Wolf Hunt: 1-turn knockdown, larger change', 1.00, DESIGN + ' (command-transformation family)'),
     'Comet': ('trickster / transformation', 'Transmutation: next command replaced by a valid one', 'Transformation: longer change', 1.00, DESIGN + ' (command-transformation family)'),
     'Sushi Boy': ('trickster / transformation', 'as Comet', 'as Comet', 1.00, DESIGN + ' (command-transformation family)'),
@@ -62,6 +63,15 @@ def effect_text(row, heavy):
                 f"for {st['drain']['bars'][heavy]} bars once up")
     if e == 'copy':
         return f"Copy {row['effect_arg'][heavy]}% of the next {st['copy']['awards'][heavy]} awards, cap {st['copy']['cap'][heavy]}"
+    if e == 'trap':
+        n = row['commands'][heavy]
+        if not n:
+            return 'no status'
+        what = {'arrow': 'an arrow', 'face': 'a face button', 'mirror': 'the mirror of a used arrow',
+                'any': 'any button the mode reads'}[row['trap_kind']]
+        meter = row.get('meter_penalty', 0) * T['meter']['burn_step']
+        return (f"Trap: {what} marked as forbidden for the next {n} command{'s' if n > 1 else ''} once up; a press costs "
+                f"{st['trap']['penalty'][heavy]} points{f' and {meter} meter' if meter else ''}, once per command")
     return 'none'
 
 
@@ -70,7 +80,9 @@ def counterplay(row):
     base = 'Block (R2 Good), Dodge (R2 Just); Counter (R1 Good) beats a light; Reflect (R1 Just) beats both'
     extra = {'siphon': '; score well while siphoned: the cap limits theft', 'curse': '; Just commands cleanse',
              'gravity': '; read the real inputs (accepted input unchanged)', 'drain': '; Justs keep meter flowing (light)' if any(row.get('just_exempt', [])) else '; the drain counts bars only once you are up',
-             'copy': '; the victim keeps its points; the cap limits the swing'}.get(e, '')
+             'copy': '; the victim keeps its points; the cap limits the swing',
+             'trap': '; never press the marked button (it is never one of the command\'s); one stray press does not '
+                     'break the command'}.get(e, '')
     return base + extra
 
 
@@ -78,7 +90,9 @@ def solo(row):
     e = row['effect']
     return {'siphon': 'continues into the victim\'s solo awards (capped)', 'curse': 'continues into solos; Justs keep cleansing',
             'gravity': 'counts commands shown, solo rows included', 'drain': 'continues into solos (meter gain only)',
-            'copy': "continues into the victim's solo awards (capped)"}.get(e, 'heavy hands the next solo to the attacker')
+            'copy': "continues into the victim's solo awards (capped)",
+            'trap': 'counts commands shown, solo rows included; heavy hands the next solo to the attacker'}.get(
+        e, 'heavy hands the next solo to the attacker')
 
 
 def main():

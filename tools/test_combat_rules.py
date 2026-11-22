@@ -8,6 +8,7 @@ earning nothing, and spending. Test cases T02 to T06 of plan section 15 (unit pa
 
     python -m unittest tools.test_combat_rules -v
 """
+import functools
 import json
 import random
 import struct
@@ -25,7 +26,7 @@ TUNING = json.loads((Path(__file__).resolve().parent / 'combat/combat_tuning.jso
 # Phase D (2026-11-21): effect profiles live in effect modules (decomp/combat_fx), the rest in the pool's table
 POOL_ROWS = [p['name'] for p in TUNING['profiles'] if p['effect'] == 'none']
 FX_PROFILES = {p['name']: (p['ids'][0], FX.EFFECTS[p['effect']]) for p in TUNING['profiles'] if p['effect'] != 'none'}
-FX_AT = 0x80190000                      # test addresses of the compiled modules, 0x400 apart
+FX_AT = 0x80180000                      # test addresses of the compiled modules, 0x800 apart
 MS, SCORE, GAME_TYPE, TURN, BEATS_N = 0x8005FC18, 0x8005FBE8, 0x8005E6A4, 0x8005FB4A, 0x8005F7D8
 CIRCLE = TUNING['meter']['circle'] * 256
 CAP = TUNING['meter']['capacity'] * 256
@@ -69,7 +70,7 @@ class CombatRules(unittest.TestCase):
         pool = {n: cls.sym[n] for n in FX.POOL_SYMBOLS}
         for k, (name, (cid, effect)) in enumerate(FX_PROFILES.items()):
             for side in (0, 1):
-                at = FX_AT + 0x800 * k + 0x400 * side
+                at = FX_AT + 0x1000 * k + 0x800 * side      # 2 KB each since the traps (2026-11-22)
                 cls.extra[at] = FX.compile_module(name, cid, effect, side, at, pool)
                 cls.fx[name, side] = at
 
@@ -415,7 +416,7 @@ class Phase2Rules(CombatRules):
 ST = TUNING['status']
 COSTUME = 0x8005FB58
 PROFILE = {p['name']: p for p in PROFILES}
-EFFECT = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5}
+EFFECT = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6}
 BY_EFFECT = {e: name for name, (_, e) in FX_PROFILES.items()}     # one module per family for the dispatch tests
 
 
@@ -428,11 +429,12 @@ def model_status(prof, heavy, cur=None):
     p = PROFILE[prof]
     effect = EFFECT[p['effect']]
     count = {1: ST['siphon']['awards'], 2: ST['curse']['bars'], 3: ST['gravity']['commands'],
-             4: ST['drain']['bars'], 5: ST['copy']['awards']}[effect][heavy]
+             4: ST['drain']['bars'], 5: ST['copy']['awards'], 6: p.get('commands', [0, 0])}[effect][heavy]
     # same family: equal or stronger refreshes; another family: only strictly stronger replaces (2026-11-21)
     if not count or (cur and cur[0] and cur[1] > heavy + 1 - (cur[0] != effect)):
         return cur
-    budget = {1: ST['siphon']['cap'][heavy], 2: ST['curse']['cap'][heavy], 3: 0,
+    # a trap's budget is the victim's window clock (SideAnim +0, zero in these cases): the judged command is skipped
+    budget = {1: ST['siphon']['cap'][heavy], 2: ST['curse']['cap'][heavy], 3: 0, 6: 0,
               4: p.get('just_exempt', [0, 0])[heavy], 5: ST['copy']['cap'][heavy]}[effect]
     purify = {2: ST['curse']['purify'][heavy], 4: arg256(p, heavy), 5: arg256(p, heavy)}.get(effect, 0)
     return (effect, heavy + 1, count, budget, purify)
@@ -450,6 +452,7 @@ class Phase2Statuses(Phase2Rules):
         """Pool rows by id; a registered module is kept only when its tag names the side's character."""
         cases = [(8, 'hiro', 'hiro'), (6, 'pander', 'pander'), (21, 'pinky', 'pinky'), (22, 'gaso', 'gaso'),
                  (0, 'heat', 'heat'), (12, 'columbo', 'columbo'),
+                 (3, 'tsutomu', 'tsutomu'), (21, 'pinky', 'pinky'), (1, 'strike', 'strike'), (5, 'shorty', 'shorty'),
                  (20, None, 'hamm'), (11, None, 'robo'), (38, None, 'robo1'), (25, None, 'generic'), (35, None, 'generic'),
                  (23, None, 'generic'), (32, None, 'generic'), (2, None, 'generic'),
                  (2, 'heat', 'generic'), (8, 'pander', 'generic'), (23, 'heat', 'generic'), (0, 'columbo', 'generic')]
@@ -470,6 +473,23 @@ class Phase2Statuses(Phase2Rules):
                     self.assertEqual(kept, 0, ('no module, or one left by another character: dropped',) + case)
                     self.assertEqual(m.r(self.combat + 16 * side + 6, 1), POOL_ROWS.index(want), case)
 
+    def test_roster_slot_identity(self):
+        """A roster character dances as slot 25 (P1) or 26 (P2); its module is kept only while g_Roster[side] binds
+        that character (Burger Dog 32), and dropped for another bound roster character or another character's
+        module (2026-11-22: Burger Dog's trap was dropped at runtime, the slot id is not his)."""
+        import timing_display
+        state = timing_display.roster_state()
+        for (m0, r0, w0), (m1, r1, w1) in ((('bdog', 32, 1), ('bdog', 32, 1)), (('bdog', 34, 0), ('bdog', 33, 0)),
+                                           ((None, 32, 0), ('shorty', 32, 0)), (('shorty', 35, 0), ('bdog', 32, 1))):
+            mem = [(M.RULES, 0, 1), (state, r0, 1), (state + 1, r1, 1)]
+            for side, module in enumerate((m0, m1)):
+                mem += [(ACTORS + 8 * side, M.ACTOR[side], 4), (M.ACTOR[side] + 4, 25 + side, 1),
+                        (self.fxmod + 4 * side, self.fx[module, side] if module else 0, 4)]
+            m = self.call('Combat_Reset', mem=mem)
+            for side, (module, roster, keep) in enumerate(((m0, r0, w0), (m1, r1, w1))):
+                self.assertEqual(m.r(self.fxmod + 4 * side, 4), self.fx[module, side] if keep else 0,
+                                 (side, module, roster))
+
     def test_hit_applies_status(self):
         rng = random.Random(19)
         for prof in [p['name'] for p in PROFILES]:
@@ -478,7 +498,7 @@ class Phase2Statuses(Phase2Rules):
                             (1, 1, 2, 100, 0), (4, 1, 3, 0, 64), (5, 2, 2, 600, 77)):
                     side = rng.randrange(2)
                     owner = side ^ 1
-                    mem_extra = [(self.combat + 16 * side, 40000, 2)]
+                    mem_extra = [(self.combat + 16 * side, 40000, 2), (SA + 0x24 * side, 0, 4)]
                     if cur:
                         b = self.combat + 16 * side
                         mem_extra += [(b + 10, cur[0], 1), (b + 11, cur[1], 1), (b + 12, cur[2], 1), (b + 4, cur[3], 2),
@@ -528,7 +548,7 @@ class Phase2Statuses(Phase2Rules):
         rng = random.Random(84)
         for _ in range(500):
             side = rng.randrange(2)
-            st = rng.choice([0, 1, 2, 3, 4, 5])
+            st = rng.choice([0, 1, 2, 3, 4, 5, 6])
             lvl = rng.choice([1, 2])
             bars, budget, purify = rng.choice([1, 2, 6]), rng.choice([0, 10, 300, 1500]), rng.choice([1, 2, 4, 51, 77])
             cmd = rng.choice([0, 5, 0x2A, 60, 0x6E, 0x7C, 0x80, 0x81, 0xAA])
@@ -592,7 +612,7 @@ class Phase2Statuses(Phase2Rules):
 
     def test_bar_countdowns(self):
         """Phase D drain: its bars count only once the victim is up; siphon, curse and copy count awards, not bars."""
-        for st in (1, 2, 4, 5):
+        for st in (1, 2, 4, 5, 6):
             for kd in (0, 2):
                 for bars in (1, 3):
                     m = self.call('Combat_EndBar', (), self.status_mem(1, st, 1, bars, 100, 64, kd))
@@ -924,3 +944,174 @@ class CpuDefence(CombatRules):
         self.assertEqual(self.judge(30), (0xAA, 0), 'Good roll, switch: R2 (Block)')
         self.assertEqual(self.judge(72), (0xAA, 1), 'Just roll, switch: R2 (Dodge), not R1')
         self.assertEqual(self.judge(110), (0x6E, 1), 'Just roll, no switch: R1 (Reflect)')
+
+
+# ---- P4 group A (2026-11-22): forbidden-input traps (decomp/combat_fx/combat_fx_module.c) ------------------------
+TRAP_KIND = {'arrow': 0, 'face': 1, 'mirror': 2, 'any': 3}
+ENTRY = (0xF06A, 0xF0FA, 0xF060)
+HIST, HIST_I, XA, MODE, ACTIVE, OVERRIDE = 0x8005FDB8, 0x800606F8, 0x8008A354, 0x8005FBBC, 0x8005FBB8, 0x800527FC
+BAR_BEAT, GOOD_W, BEAT_POS, PRIM, OT = 0x8005FB74, 0x8005FBF1, 0x8005FBB4, 0x80052E10, 0x8006EE74
+PRIM_BUF, OT_BUF, SEQ_AT = 0x80178000, 0x8017A000, 0x80177100
+
+
+def model_trap(kind, mode, seq, key):
+    """trap_button: the bit number of the marked button for a command, or None."""
+    used = 0
+    for b in seq:
+        used |= b
+    cand = ENTRY[mode % 3] & (0xF000, 0x00F0, 0xF000, 0xF0F0)[kind] & ~used
+    if kind == 2 and used & 0xF000:
+        m = ((used & 0x3000) << 2 | (used & 0xC000) >> 2) & cand
+        if m:
+            cand = m
+    k = key & 15
+    while cand:
+        if cand >> k & 1:
+            return k
+        k = (k + 1) & 15
+    return None
+
+
+class Phase4Traps(Phase2Statuses):
+    """The trap family on the compiled pool and modules: which button is marked (never one of the command's, never
+    R1/R2, always one the mode reads; Grease Trap prefers the mirror of a used arrow); a press inside the window
+    costs the penalty once per command; presses outside the window or of other buttons cost nothing; commands count
+    only when trapped; a CPU victim springs by chance at mid-bar; the hit skips the judged command; the drawn icon is
+    the row's own icon for that button (Hud_DrawCommandRow, run natively)."""
+    TRAPS = [p['name'] for p in PROFILES if p['effect'] == 'trap']
+    test_identity = test_hit_applies_status = test_points = test_drain_cuts_meter_gain = test_gravity = None
+    test_bar_countdowns = test_gravity_row = test_heavy_incoming = test_roster_slot_identity = None
+
+    def row_mem(self, victim, prof, *, st=6, lvl=1, bars=2, budget=0, purify=0, kd=0, key=400, mode=0, seq=(),
+                presses=(), clock=420, step=2, beat3=450, good=5, score=3000, meter=15000, human=True, cpu=40, pos=0):
+        other = victim ^ 1
+        b = self.combat + 16 * victim
+        mem = [(b + 10, st, 1), (b + 11, lvl, 1), (b + 12, bars, 1), (b + 4, budget, 2), (b + 13, purify, 1),
+               (b + 14, other, 1), (b + 9, kd, 1), (b + 8, other + 1, 1), (b, meter, 2),
+               (self.fxmod + 4 * other, self.fx[prof, other], 4), (M.RULES, 0, 1),
+               (SA + 0x24 * victim, key, 4), (MODE + victim, mode, 1), (GAME_TYPE, 1, 2), (ACTIVE, victim, 1),
+               (OVERRIDE + victim, 0xFF if human else cpu, 1), (MS + 0x32 * victim + 0x30, cpu, 1),
+               (XA, clock, 4), (FRAME_STEP, step, 4), (HIST_I, 20, 4), (BAR_BEAT, 0, 2), (M.BEATS + 6, beat3, 2),
+               (M.BEATS + 14, beat3 + 96, 2), (GOOD_W, good, 1), (SCORE + 4 * victim, score, 4), (SHAKE + victim, 0, 1),
+               (BEAT_POS, pos, 4), (PRIM, PRIM_BUF, 4), (OT, OT_BUF, 4)]
+        mem += [(OT_BUF + 4 * i, 0x00FFFFFF, 4) for i in range(8)]
+        mem += [(SEQ_AT + 2 * i, v, 2) for i, v in enumerate(list(seq) + [0])]
+        mem += [(HIST + victim * 0x4A0 + i * 8 + 2, 0, 2) for i in range(148)]
+        for age, bits in presses:                   # age 0 = the newest sample (index 20, at `clock`)
+            mem.append((HIST + victim * 0x4A0 + ((20 - age) % 148) * 8 + 2, bits, 2))
+        return mem
+
+    def row(self, victim, prof, rand=(), **kw):
+        m = M.Machine(self.gf, self.main, entry=self.sym['Combat_Row'], stop=M.RET, extra=self.extra)
+        m.run(dict(mem=self.row_mem(victim, prof, **kw), regs={M.R.UC_MIPS_REG_A0: victim,
+                                                               M.R.UC_MIPS_REG_A1: SEQ_AT}), list(rand))
+        b = self.combat + 16 * victim
+        return m, dict(st=m.r(b + 10, 1), bars=m.r(b + 12, 1), budget=m.r(b + 4, 2), purify=m.r(b + 13, 1),
+                       fx=m.r(b + 8, 1), score=m.r(SCORE + 4 * victim, 4), meter=m.r(b, 2),
+                       shake=m.r(SHAKE + victim, 1), prim=m.r(PRIM, 4))
+
+    def test_marked_button_and_penalty(self):
+        rng = random.Random(52)
+        steps = [0x1000, 0x2000, 0x4000, 0x8000, 0x20, 0x40, 0x10, 0x80]
+        for _ in range(400):
+            prof = rng.choice(self.TRAPS)
+            p = PROFILE[prof]
+            kind = TRAP_KIND[p['trap_kind']]
+            victim, mode, lvl = rng.randrange(2), rng.randrange(3), rng.choice([1, 2])
+            seq = [rng.choice([0x20, 0x40] if mode != 2 else steps[:4])] + \
+                [rng.choice(steps[:4]) for _ in range(rng.randrange(1, 6))]
+            key = rng.randrange(5, 0x8000)
+            want = model_trap(kind, mode, seq, key >> 2)
+            press = rng.choice(steps + [0x08, 0x02] + ([1 << want] if want is not None else []) * 4)
+            age = rng.choice([0, 1, 1, 3])          # 3: older than this frame's two samples
+            clock = rng.choice([key + 30, key + 1, key, key - 1 + age, 460, 456])
+            case = (prof, mode, [hex(b) for b in seq], key, want, hex(press), age, clock)
+            _, got = self.row(victim, prof, lvl=lvl, key=key, budget=key, purify=2, mode=mode, seq=seq,
+                              presses=[(age, press)], clock=clock, beat3=450)
+            if want is None:
+                self.assertEqual(got['purify'], 2, ('no button to mark: unchanged',) + case)
+                continue
+            mark = 1 << want
+            used = functools.reduce(lambda a, b: a | b, seq)
+            self.assertFalse(mark & used or mark & 0x0A, ('never a command button or R1/R2',) + case)
+            self.assertTrue(mark & ENTRY[mode], ('a button the mode reads',) + case)
+            if kind == 2 and any(b & 0xF000 for b in seq):
+                used &= 0xF000
+                mirror = ((used & 0x3000) << 2 | (used & 0xC000) >> 2) & ~used & 0xF000
+                if mirror:
+                    self.assertTrue(mark & mirror, ('Grease Trap: a mirror of a used arrow',) + case)
+            sample_clock = clock - age
+            jt = (450 if 450 >= key else 450 + 96) + 5     # match_frame.c D5: a window opened after beat 4 -> next bar
+            sprung = press == mark and age < 2 and key <= sample_clock <= jt
+            pen = ST['trap']['penalty'][lvl - 1]
+            self.assertEqual(got['score'], 3000 - pen if sprung else 3000, case)
+            self.assertEqual(got['purify'], 3 if sprung else 2, case)
+            self.assertEqual(got['shake'], int(sprung), case)
+            mp = p.get('meter_penalty', 0) * TUNING['meter']['burn_step'] * 256
+            self.assertEqual(got['meter'], 15000 - mp if sprung else 15000, ('meter penalty',) + case)
+
+    def test_once_per_command_and_score_floor(self):
+        seq = [0x20, 0x1000]
+        mark = 1 << model_trap(0, 0, seq, 400 >> 2)
+        _, got = self.row(0, 'strike', key=400, budget=400, purify=3, seq=seq, presses=[(0, mark)])
+        self.assertEqual((got['score'], got['purify']), (3000, 3), 'a sprung trap costs nothing more')
+        _, got = self.row(0, 'strike', key=400, budget=400, purify=2, seq=seq, presses=[(0, mark)], score=50)
+        self.assertEqual(got['score'], 0, 'not below 0')
+
+    def test_countdown(self):
+        seq = [0x20, 0x1000]
+        full = [0x40, 0x1000, 0x2000, 0x4000, 0x8000]          # every arrow used: an arrow trap has nothing to mark
+        for purify, bars, s, want_bars, want_st in ((2, 2, seq, 1, 6), (2, 1, seq, 0, 0), (3, 1, seq, 0, 0),
+                                                    (0, 1, seq, 1, 6), (2, 2, full, 1, 6), (0, 2, full, 2, 6)):
+            _, got = self.row(1, 'strike', key=900, budget=400, purify=purify, bars=bars, seq=s, clock=905)
+            case = (purify, bars, s)
+            self.assertEqual((got['st'], got['bars']), (want_st, want_bars), case)
+            if want_st:
+                armed = model_trap(0, 0, s, 900 >> 2) is not None
+                self.assertEqual((got['budget'], got['purify']), (900, 2 if armed else 0), case)
+                self.assertEqual(got['prim'] != PRIM_BUF, armed, ('drawn only when armed',) + case)
+            else:
+                self.assertEqual(got['fx'], 0, ('the module lets go',) + case)
+        _, got = self.row(1, 'strike', key=900, budget=900, purify=2, bars=1, seq=seq, clock=905)
+        self.assertEqual((got['st'], got['bars']), (6, 1), 'the same command: no count')
+        _, got = self.row(1, 'strike', key=900, budget=400, purify=2, bars=1, seq=seq, kd=1)
+        self.assertEqual((got['st'], got['bars'], got['prim']), (6, 1, PRIM_BUF), 'a downed victim: no hook')
+
+    def test_cpu_slip(self):
+        seq = [0x20, 0x1000]
+        for cpu, r, slip in ((40, 55, 1), (40, 56, 0), (100, 7, 1), (100, 8, 0)):
+            _, got = self.row(0, 'tsutomu', key=900, budget=400, purify=0, seq=seq, human=False, cpu=cpu,
+                              rand=[r], pos=0x100, clock=905)
+            self.assertEqual(got['purify'], 2 | 8 | slip << 2, (cpu, r))
+            self.assertEqual(got['score'], 3000, 'decided now, sprung at mid-bar')
+            _, got = self.row(0, 'tsutomu', key=900, budget=900, purify=2 | 8 | slip << 2, seq=seq, human=False,
+                              cpu=cpu, pos=0x280 + 0x400, clock=905, presses=[(0, 0xF0F0)])
+            self.assertEqual(got['score'], 3000 - ST['trap']['penalty'][0] * slip, ('mid-bar', cpu, r))
+            if not slip:                            # a CPU side's pad is never read
+                _, got = self.row(0, 'tsutomu', key=900, budget=900, purify=10, seq=seq, human=False, cpu=cpu,
+                                  clock=905, presses=[(0, 0xF0F0)])
+                self.assertEqual((got['score'], got['purify']), (3000, 10), ('CPU pad ignored', cpu))
+
+    def test_hit_skips_the_judged_command(self):
+        for prof in self.TRAPS:
+            for heavy in (0, 1):
+                m = self.resolve_with(0, prof, heavy, [(SA, 777, 4)])
+                count = PROFILE[prof]['commands'][heavy]
+                got = self.status(m, 0)
+                self.assertEqual(got[:4], (6, heavy + 1, count, 777) if count else (0, 0, 0, 0), (prof, heavy))
+
+    def test_icon_is_the_rows_own(self):
+        """The marked icon's texture word (u, v, CLUT) equals the native row's for the same button."""
+        for bit in (4, 5, 6, 7, 12, 13, 14, 15):
+            nat = M.Machine(self.gf, self.main, entry=0x800981D4, stop=M.RET, stubs={})
+            mem = [(PRIM, PRIM_BUF, 4), (OT, OT_BUF, 4), (GAME_TYPE, 1, 2), (SEQ_AT, 1 << bit, 2), (SEQ_AT + 2, 0, 2),
+                   (SA + 0x10, 0, 1)] + [(OT_BUF + 4 * i, 0x00FFFFFF, 4) for i in range(8)]
+            nat.run(dict(mem=mem, regs={M.R.UC_MIPS_REG_A0: 0x1E, M.R.UC_MIPS_REG_A1: 0x71, M.R.UC_MIPS_REG_A2: SEQ_AT,
+                                        M.R.UC_MIPS_REG_A3: 0}), [])
+            native_word = nat.r(PRIM_BUF + 4 * 5, 4)               # SPRT at mode + 2 words; its u/v/clut is word 3
+            # a command whose only free face/arrow is this button, for the 'any' kind (Tsutomu), Mix mode
+            seq = [b for b in (0x1000, 0x2000, 0x4000, 0x8000, 0x10, 0x20, 0x40, 0x80) if b != 1 << bit]
+            m, got = self.row(0, 'tsutomu', key=900, budget=900, purify=2, mode=1, seq=seq, clock=905)
+            self.assertEqual(got['prim'], PRIM_BUF + 4 * 21, 'slash quad, icon, page, two tiles')
+            icon = PRIM_BUF + 4 * 6                                # after the 6-word slash quad
+            self.assertEqual(m.r(icon + 12, 4), native_word, hex(1 << bit))

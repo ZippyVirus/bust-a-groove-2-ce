@@ -14,8 +14,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).with_name('combat_tuning.json')
 HEADER = ROOT / 'decomp/game_flow/match_judge/combat_tuning.h'
-EFFECTS = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5}   # drain, copy: 2026-11-20
-CATEGORIES = {'power': 1, 'trickster': 2, 'disruptor': 3, 'control': 4, 'rushdown': 5, 'balanced': 6}
+EFFECTS = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6}   # drain, copy: 2026-11-20; trap: 2026-11-22
+TRAP_KINDS = {'arrow': 0, 'face': 1, 'mirror': 2, 'any': 3}   # combat_fx_module.c trap_button (P4 group A)
+CATEGORIES = {'power': 1, 'trickster': 2, 'disruptor': 3, 'control': 4, 'rushdown': 5, 'balanced': 6, 'trap': 7}
 
 
 def need(cond, what):
@@ -116,6 +117,9 @@ def build(t):
         out[f'CB_DRAIN_BARS_{i}'] = rng(st['drain']['bars'][i], 0, 32, 'status.drain.bars')
         out[f'CB_COPY_AWARDS_{i}'] = rng(st['copy']['awards'][i], 0, 32, 'status.copy.awards')
         out[f'CB_COPY_CAP_{i}'] = rng(st['copy']['cap'][i], 0, 30000, 'status.copy.cap')
+    for i in (0, 1):                            # P4 group A (2026-11-22): points per sprung trap, per strength
+        out[f'CB_TRAP_PENALTY_{i}'] = rng(st['trap']['penalty'][i], 0, 1000, 'status.trap.penalty')
+    out['CB_TRAP_CPU_SLIP'] = rng(t['cpu']['trap_slip'], 8, 255, 'cpu.trap_slip (chance in 256 + level)')
     out['CB_BURN_STEP'] = rng(t['meter']['burn_step'], 1, 50, 'meter.burn_step')
     rows = []
     for p in t['profiles']:
@@ -132,6 +136,15 @@ def build(t):
         just = [rng(v, 0, 1, f'{p["name"]}.just_exempt') for v in p.get('just_exempt', [0, 0])]
         burn = [rng(v, 0, 3, f'{p["name"]}.burn (x burn_step)') for v in p.get('burn', [0, 0])]
         flags = steal[0] | steal[1] << 1 | just[0] << 2 | just[1] << 3 | burn[0] << 4 | burn[1] << 6
+        if p['effect'] == 'trap':
+            # P4 group A (2026-11-22): effect_arg = trapped commands per strength (raw); flags bits 2-3 the kind,
+            # bits 4-5 the meter taken per sprung trap in burn_step points
+            need('effect_arg' not in p and 'just_exempt' not in p and 'burn' not in p,
+                 f'{p["name"]}: a trap takes commands, trap_kind and meter_penalty')
+            arg = [rng(v, 0, 4, f'{p["name"]}.commands') for v in p['commands']]
+            need(p['trap_kind'] in TRAP_KINDS, f'{p["name"]}: unknown trap_kind {p["trap_kind"]}')
+            flags = steal[0] | steal[1] << 1 | TRAP_KINDS[p['trap_kind']] << 2 | \
+                rng(p.get('meter_penalty', 0), 0, 3, f'{p["name"]}.meter_penalty (x burn_step)') << 4
         rows.append((p['name'], round(rate * 128), cat[0] | cat[1] << 4, kd, tr, EFFECTS[p['effect']], flags, arg, p.get('ids', [])))
     need(rows and rows[0][0] == 'generic', 'profiles[0] must be the generic row')
     return out, rows

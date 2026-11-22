@@ -98,8 +98,10 @@ class ShortyBag1PortTests(unittest.TestCase):
             mine, retail = f.kids(self.game[row]), f.kids(self.retail[row])
             import stage11_view as V                  # the rider-view offset patches are the only change
             import mix_review as R                    # and the reviewed Mix rebalance (tools/mix_review.py)
+            sys.path.insert(0, str(Path(__file__).resolve().parent / 'combat'))
+            import fx_modules as FX                   # and her effect module (P4 group A, tools/combat/fx_modules.py)
             base = (0x801CC510, 0x801D3B64)[k % 2]
-            mine = [V.unview(R.unlist(m, r, 5, base) if m[:4] == b'DBI_' else m, r)
+            mine = [V.unview(R.unlist(FX.unmodule(m, r, base), r, 5, base) if m[:4] == b'DBI_' else m, r)
                     for m, r in zip(mine, retail)] if len(mine) == len(retail) else mine
             self.assertEqual([c for c in mine if not sheet(c)], [c for c in retail if not sheet(c)], row)
         self.assertEqual(struct.unpack('<H', exe_row(self.exe, 'CharAnimBlock', 5, 0))[0], 29)

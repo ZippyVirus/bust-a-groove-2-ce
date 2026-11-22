@@ -43,7 +43,10 @@ SETUP_TABLE, OVERLAY_ROWS = 0x800549FC, 0x800448CC      # [side][19] words; CE's
 TAG, TAG_MASK = 0xCEF10000, 0xFFFFFF00
 STUB_WORDS = 8
 POOL_SYMBOLS = ('CE_Combat', 'CE_FxMod', 'Combat_AddMeter', 'Combat_Gravity')
-EFFECTS = {'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5}
+EFFECTS = {'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6}
+# exe routines a module calls (P4 group A, 2026-11-22); globals come from the source's `/* @0x... */` externs
+FUNCTIONS = {'rand': 0x8004B5DC}
+CALLBACKS = 5                           # CombatFx: hit, points, gain, bar, row (combat_fx.h)
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0', '-Oz',
          '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector', '-fno-unwind-tables',
          '-fno-asynchronous-unwind-tables', '-fno-zero-initialized-in-bss', '-Wall', '-Werror']
@@ -114,6 +117,16 @@ def movable(w0, w1):
     return kind(w0) in ('ok', 'j') and kind(w1) == 'ok'
 
 
+def externs():
+    """Address-marked externs of the module source (`extern T name; /* @0x8006EE8C */`), as the pool's own build
+    binds them (tools/timing_display.py), plus FUNCTIONS. Prelink addresses: the relink moves them like any
+    overlay code's."""
+    out = dict(FUNCTIONS)
+    for m in re.finditer(r'extern [^;]*?\b(\w+)(?:\[[^\]]*\])*;\s*/\* @0x([0-9A-Fa-f]{8})\b', SOURCE.read_text()):
+        out[m[1]] = int(m[2], 16)
+    return out
+
+
 def compile_module(name, cid, effect, side, address, symbols):
     """Linked bytes of one module (its header first) at `address`."""
     tc = toolchain()
@@ -122,7 +135,8 @@ def compile_module(name, cid, effect, side, address, symbols):
     o, elf, ld, out = (stem.with_suffix(s) for s in ('.o', '.elf', '.ld', '.bin'))
     defines = [f'-DFX_NAME={name.upper()}', f'-DFX_ID={cid}', f'-DFX_EFFECT={effect}', f'-DFX_SIDE={side}']
     subprocess.run([str(tc['gcc']), *FLAGS, *defines, '-c', str(SOURCE), '-o', str(o)], check=True)
-    ld.write_text('OUTPUT_ARCH(mips)\n' + ''.join(f'PROVIDE({n} = 0x{a:08X});\n' for n, a in symbols.items()) +
+    ld.write_text('OUTPUT_ARCH(mips)\n' + ''.join(f'PROVIDE({n} = 0x{a:08X});\n' for n, a in
+                                                  {**externs(), **symbols}.items()) +
                   'PROVIDE(g_MatchBss = 0x8005E2E8);\n'
                   f'SECTIONS {{\n.fx 0x{address:08X} : {{ *(.fxhead) *(.text*) *(.rodata*) *(.data*) *(.bss*) '
                   '*(COMMON) . = ALIGN(4); }\n'
@@ -141,7 +155,7 @@ def compile_module(name, cid, effect, side, address, symbols):
     (stem.with_suffix('.dis.txt')).write_text(subprocess.check_output([str(tc['objdump']), '-d', str(elf)], text=True))
     blob = out.read_bytes()
     tag, = struct.unpack_from('<I', blob, 0)
-    fns = struct.unpack_from('<4I', blob, 16)
+    fns = struct.unpack_from(f'<{CALLBACKS}I', blob, 16)
     if tag != TAG | cid or not all(address < f < address + len(blob) for f in fns):
         raise ValueError(f'fx_modules: {name} P{side + 1}: bad header {tag:08X} {fns}')
     return blob
@@ -187,7 +201,7 @@ def unmodule(mine, want, base):
     stub_at = size + bss + 3 & ~3
     header = stub_at + 4 * STUB_WORDS
     body = mine[12:]
-    if mbss or msize != len(body) or len(body) < header + 32 or any(body[size:stub_at]):
+    if mbss or msize != len(body) or len(body) < header + 16 + 4 * CALLBACKS or any(body[size:stub_at]):
         return mine
     w = struct.unpack_from(f'<{STUB_WORDS}I', body, stub_at)
     head, slot = base + header, None
@@ -205,6 +219,23 @@ def unmodule(mine, want, base):
     out = bytearray(body[:size])
     struct.pack_into('<2I', out, setup, w[4], w[5])
     return b'DBI_' + struct.pack('<II', size, bss) + bytes(out)
+
+
+def unmodule_inferred(mine, base):
+    """mine with its effect-module install undone, for an overlay whose pre-module DBI_ is not at hand (a port's
+    own overlay, test_bdog_port): the pre-module body is taken to end at the stub (its bss counted as explicit
+    zeros), and unmodule() then checks the stub, the moved words and the single Setup jump exactly. Anything else
+    returns mine unchanged."""
+    if mine[:4] != b'DBI_':
+        return mine
+    body = mine[12:]
+    for h in range(4 * STUB_WORDS, len(body) - 16 - 4 * CALLBACKS + 1, 4):
+        if struct.unpack_from('<I', body, h)[0] & TAG_MASK == TAG:
+            at = h - 4 * STUB_WORDS
+            out = unmodule(mine, b'DBI_' + struct.pack('<II', at, 0) + body[:at], base)
+            if out is not mine:
+                return out
+    return mine
 
 
 def plan(data, exe_bytes, symbols=None, log=print):
